@@ -105,7 +105,9 @@ namespace SecondFace.Game.Play
         public static System.Func<string> DifficultyName;
 
         private float _talkAt = -100f;
-        private float _quietUntil = -100f;   // (a fight that broke off: not taken up again at once)
+        // (a fight that broke off: not taken up again at once. On the game's clock, the one the save keeps, so a pause or a menu holds
+        // it: on unscaled time a truce ran out while the game was paused, ruled 2026-11-28)
+        private double _quietUntil = double.NegativeInfinity;
 
         /// <summary>A game begun, loaded or left (<see cref="Walkabout.Drop"/>): the session's timers back to their start. A load returns
         /// to the saved moment, not to the last timeline's truce: a fight that did not end in a win held its hostiles off for two
@@ -114,21 +116,24 @@ namespace SecondFace.Game.Play
         {
             _nextCheck = 0f;
             _talkAt = -100f;
-            _quietUntil = -100f;
+            _quietUntil = double.NegativeInfinity;
         }
 
-        /// <summary>The game clock's minutes per real second (the quiet window runs on unscaled time; the save keeps game minutes).</summary>
+        /// <summary>The game's clock now (minutes; the clock the save keeps), and its minutes per real second (the quiet window's lengths
+        /// are set in real seconds at this rate).</summary>
+        private double Clock => Walkabout != null && Walkabout.Stage != null && Walkabout.Stage.Clock != null ? Walkabout.Stage.Clock.Minutes : Walkabout?.Game?.Minutes ?? 0;
         private float ClockRate => Walkabout != null && Walkabout.Stage != null && Walkabout.Stage.Clock != null && Walkabout.Stage.Clock.MinutesPerSecond > 0f
             ? Walkabout.Stage.Clock.MinutesPerSecond : 1f;
 
         /// <summary>The truce still holding, as the game clock's minutes left (0: none): what a save keeps of the quiet window
         /// (ruled 2026-11-28: a load returns to the saved moment, and a truce that moment held is part of it).</summary>
-        public double TruceMinutesLeft() => Mathf.Max(0f, _quietUntil - Time.unscaledTime) * ClockRate;
+        public double TruceMinutesLeft() => System.Math.Max(0, _quietUntil - Clock);
 
-        /// <summary>A truce from a save, its minutes left counted from now (after <see cref="Clear"/>; 0: none).</summary>
-        public void Truce(double minutesLeft)
+        /// <summary>A truce from a save, its minutes left counted from the loaded game's clock <paramref name="fromMinutes"/> (after
+        /// <see cref="Clear"/>; 0: none). The stage's clock is set to the loaded game's as it is placed, before any check.</summary>
+        public void Truce(double minutesLeft, double fromMinutes)
         {
-            if (minutesLeft > 0) _quietUntil = Mathf.Max(_quietUntil, Time.unscaledTime + (float)(minutesLeft / ClockRate));
+            if (minutesLeft > 0) _quietUntil = System.Math.Max(_quietUntil, fromMinutes + minutesLeft);
         }
 
         /// <summary>The fight left by a load or the title (<see cref="Walkabout.Drop"/>): stopped where it stands, nothing of it written
@@ -167,7 +172,7 @@ namespace SecondFace.Game.Play
         {
             if (fromTalk) _talkAt = Time.unscaledTime;
             if (Active || Walkabout?.Walker == null || People == null) return false;
-            if (People.Settling || Time.unscaledTime < _quietUntil) return false;
+            if (People.Settling || Clock < _quietUntil) return false;
             if (Walkabout.Game?.Pc?.Sheet != null && Walkabout.Game.Pc.Sheet.Hp <= 0) return false;   // (down: the defeat is under way)   // (the people the story just moved are still being stood up: looked at again soon)
             var hostile = Turned();
             if (hostile.Count == 0) return false;
@@ -224,7 +229,7 @@ namespace SecondFace.Game.Play
                 if (target != null && target.Def != null && !Dead(g, target) && !hostile.Contains(target)) hostile.Insert(0, target);
             }
             if (hostile.Count == 0) return false;
-            _quietUntil = -100f;
+            _quietUntil = double.NegativeInfinity;
             _talkAt = Time.unscaledTime;
             Starting?.Invoke();
             StartCoroutine(Fight(hostile, true, pit));
@@ -415,7 +420,7 @@ namespace SecondFace.Game.Play
                 if (_controlled.Contains(u)) yield return PlayerTurn(u);
                 else yield return AiTurn(u);
                 quiet = u.C.Ap >= CombatRules.MaxAp(u.C) && _battle.Log.Count == logged ? quiet + 1 : 0;
-                if (quiet >= _battle.Order.Count * 3 || _battle.Stalemate) { _battle.Standoff(); _quietUntil = Time.unscaledTime + 60f; }
+                if (quiet >= _battle.Order.Count * 3 || _battle.Stalemate) { _battle.Standoff(); _quietUntil = Clock + 60f * ClockRate; }
                 _battle.EndTurn();
                 FlushLog(ref shown);
                 yield return null;
@@ -465,7 +470,7 @@ namespace SecondFace.Game.Play
                 }
             }
             // (a fight that did not end in a win is not taken up again by itself at once: the beaten get up, a truce holds)
-            if (outcome != "victory") _quietUntil = Mathf.Max(_quietUntil, Time.unscaledTime + 120f);
+            if (outcome != "victory") _quietUntil = System.Math.Max(_quietUntil, Clock + 120f * ClockRate);
             Say(Strings.Get(outcome == "defeat" || outcome == "beaten" ? "combat.lost" : outcome == "truce" ? "combat.truce" : "combat.won"));
             // (B11: how it ended, in words: the dead, the prisoners, those who got away, the XP)
             LastSummary = FightSummary.Of(_battle, Strings.Get, outcome);

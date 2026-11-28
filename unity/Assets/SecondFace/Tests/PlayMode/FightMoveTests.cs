@@ -358,16 +358,14 @@ namespace SecondFace.Tests
             while (Time.realtimeSinceStartup - t0 < 60f && walk.Combat.Active) yield return null;
             Assert.That(walk.Combat.Active, Is.False, "the fight ended");
             Assert.That(walk.Combat.LastSummary?.Outcome, Is.EqualTo("truce"), "in a truce");
-            var quiet = typeof(Combat).GetField("_quietUntil", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
-            Assert.That(quiet, Is.Not.Null, "the fight's quiet window (a private field, read by reflection)");
-            Assert.That((float)quiet.GetValue(walk.Combat), Is.GreaterThan(Time.unscaledTime + 60f), "in that game the truce holds the hostiles off (else this proves nothing)");
+            Assert.That(walk.Combat.TruceMinutesLeft(), Is.GreaterThan(60.0 * boot.Stage.Clock.MinutesPerSecond), "in that game the truce holds the hostiles off for over a minute (else this proves nothing)");
             // the save from before it: the truce was the last timeline's
             Assert.That(boot.Load("fight_truce"), Is.True, "loaded");
             yield return null;
             t0 = Time.realtimeSinceStartup;
             while (Time.realtimeSinceStartup - t0 < 300f && (boot.Walkabout == null || !boot.Walkabout.Ready || !boot.Walkabout.Placed)) yield return null;
             walk = boot.Walkabout; g = walk.Game;
-            Assert.That((float)quiet.GetValue(walk.Combat), Is.LessThan(Time.unscaledTime), "the quiet window back to its start");
+            Assert.That(walk.Combat.TruceMinutesLeft(), Is.EqualTo(0.0), "no truce after the load: the save is from before the fight");
             yield return BootTests.TownSettled(() => walk.Townsfolk, "the town's people");
             t0 = Time.realtimeSinceStartup;
             while (Time.realtimeSinceStartup - t0 < 60f && !walk.People.StandingPeople.Any(p => p != null && p.Def != null && p.Def.Id == "npc_rd_t1")) { PartyTests.Quiet(walk); yield return null; }
@@ -417,27 +415,34 @@ namespace SecondFace.Tests
             t0 = Time.realtimeSinceStartup;
             while (Time.realtimeSinceStartup - t0 < 60f && walk.Combat.Active) yield return null;
             Assert.That(walk.Combat.LastSummary?.Outcome, Is.EqualTo("truce"), "in a truce");
-            var quiet = typeof(Combat).GetField("_quietUntil", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
-            Assert.That(quiet, Is.Not.Null, "the fight's quiet window (a private field, read by reflection)");
+            var rate = boot.Stage.Clock.MinutesPerSecond;
             yield return Wait(8f);
-            var leftAtSave = (float)quiet.GetValue(walk.Combat) - Time.unscaledTime;
-            Assert.That(leftAtSave, Is.InRange(30f, 115f), "saved inside the truce's window, some seconds into it (else this proves nothing)");
+            // the window runs on the game's clock: a pause (time stopped, as the pause screen stops it) holds it
+            var beforePause = walk.Combat.TruceMinutesLeft();
+            Time.timeScale = 0f;
+            yield return Wait(3f);
+            var afterPause = walk.Combat.TruceMinutesLeft();
+            Time.timeScale = 1f;
+            Assert.That(afterPause, Is.EqualTo(beforePause).Within(1e-6), "the truce does not fall while the game is paused");
+            var leftAtSave = walk.Combat.TruceMinutesLeft();
+            Assert.That(leftAtSave, Is.InRange(30.0 * rate, 115.0 * rate), "saved inside the truce's window, some seconds into it (else this proves nothing)");
             Assert.That(boot.Save("fight_truce_kept"), Is.Not.Null, "saved inside the truce");
-            Assert.That(Saved(boot, "fight_truce_kept")["TruceMinutesLeft"]?.ToObject<double>() ?? 0, Is.GreaterThan(0), "the save keeps the truce's time left");
+            var saved = Saved(boot, "fight_truce_kept")["TruceMinutesLeft"]?.ToObject<double>() ?? 0;
+            Assert.That(saved, Is.InRange(leftAtSave - 0.2 * rate, leftAtSave), "the save keeps the truce's time left, in the game clock's minutes");
             // the save loaded: the window's end counted from the load, by the time left at the save
-            var loadAt = Time.unscaledTime;
+            var loadAt = Time.realtimeSinceStartup;
             Assert.That(boot.Load("fight_truce_kept"), Is.True, "loaded");
-            var leftAtLoad = (float)quiet.GetValue(boot.Walkabout.Combat) - loadAt;
-            Assert.That(leftAtLoad, Is.InRange(leftAtSave - 1f, leftAtSave + 0.05f), $"the truce's time left after the load is the saved one's ({leftAtSave:0.0} s), not a fresh window");
             yield return null;
             t0 = Time.realtimeSinceStartup;
             while (Time.realtimeSinceStartup - t0 < 300f && (boot.Walkabout == null || !boot.Walkabout.Ready || !boot.Walkabout.Placed)) yield return null;
             walk = boot.Walkabout;
+            var leftAtLoad = walk.Combat.TruceMinutesLeft();
+            Assert.That(leftAtLoad, Is.InRange(saved - (Time.realtimeSinceStartup - loadAt + 0.5) * rate, saved), $"the truce's time left after the load is the saved one's ({saved:0.0} game minutes) less what ran since, not a fresh window");
             yield return BootTests.TownSettled(() => walk.Townsfolk, "the town's people");
             t0 = Time.realtimeSinceStartup;
             while (Time.realtimeSinceStartup - t0 < 10f) { PartyTests.Quiet(walk); if (!walk.Busy) walk.Combat.Check(); yield return Wait(0.5f); }
             Assert.That(walk.Combat.Active, Is.False, "no fight while the saved truce holds");
-            Assert.That((float)quiet.GetValue(walk.Combat) - Time.unscaledTime, Is.LessThan(leftAtSave), "and it holds for its remaining time only");
+            Assert.That(walk.Combat.TruceMinutesLeft(), Is.LessThan(leftAtLoad), "and it holds for its remaining time only");
         }
 
         /// <summary>A save's game state as the save holds it, without the walker's footing and the play time (a placing and the clock

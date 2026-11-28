@@ -157,7 +157,7 @@ namespace SecondFace.Game.Play
             _arriving = null;
             Drop();
             // (the saved moment's truce, if it held one, from now: Drop has set every other timer back to its start)
-            if (Combat != null && Game.TruceMinutesLeft > 0) Combat.Truce(Game.TruceMinutesLeft);
+            if (Combat != null && Game.TruceMinutesLeft > 0) Combat.Truce(Game.TruceMinutesLeft, Game.Minutes);
             Game.TruceMinutesLeft = 0;
             Begun = true;
             if (fresh || state == null)
