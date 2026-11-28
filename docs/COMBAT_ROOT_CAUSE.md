@@ -356,3 +356,24 @@ fight's feet then folded one knee to reach (K1 in the club's second strike, Kb i
 **20. Next: the fight's remaining groups by count, as item 18 found them** (each clip bare on its own actor against the same measure,
 then the retarget, the runtime, the prop, the state machine; the waived fight keys first, `docs/qa/gates/motion_waivers.json`), after
 the next batch's trunk convention (`docs/MOTION_ROOT_CAUSE.md` §17), which changes both ends of the retarget at once.
+
+## 2026-11-28: the fight's moves (editor owner)
+
+**21. The fight's moves, each failure traced to its cause and removed there (`docs/MOTION_ROOT_CAUSE.md` §19.6).** FightMoveTests fights
+the same fight from the same save and seed four times and judges every watched move as it is walked; its trace set the batch's walk
+against main's. The causes and their fixes, each removed once at its source:
+- The battle followed the presentation: `MoveUnit` planned from the body's place and gave the battle the place where the body
+  ended. Now it plans from the unit's logical place and the battle takes the planned goal; the four fights' logs are alike line for line,
+  and moves off their goal went from 58 to 0.
+- R1, the arrival: the agent braked only in its last 0.4 m (9-14 m/s², past the spot and back, or a dead stop). F1, `Arrival`: a
+  person's own deceleration, 3.68 m/s² (sourced), set a frame ahead, with the legs' speed from the same profile. The dead stops are gone.
+- R2, the corners: the agent swung up to 1.1 m wide at a jog. F2, `Arrival.Corners`: each corner taken at the speed that keeps the
+  swing within 0.28 m (sourced).
+- R3, the stop-start chains between two moves of one unit: F3 (ruled), the next move walked on through the joint.
+- Findings 165 over 116 moves -> 38 over 72. The 33 left in the last half metre are 0.1-4 mm, and come from two definitions of the
+  distance left: the agent's 3D path against the judge's straight line. Ruled: one definition, the flat distance left along the planned
+  path, in both.
+
+**22. Next: R4, the stop's foot slide** (21.3 % of a stop's frames over 15 cm/s after F2, a look): the locomotion's gait steps while
+braking (`Pace.For`), traced against the planted foot through a stop, then a proposal. A captured walk-to-stand and jog-to-stand clip is
+on PROGRESS's list.

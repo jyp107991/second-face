@@ -824,6 +824,30 @@ tested, reviewed as a critic) before it is handed over. Order (each line is seve
         choice) are not continuous in their inputs, so a rounding-sized change flips them for a frame and the hand snaps out and
         back (0.1 mm twins: 0.82 cm, 0.99°; the job against managed: 2.17 cm, 16.8°; at Shale: 5.3 cm, 9.5°; H3's limit is 10°).
         A defect of the algorithm, managed and job alike: the choices exposed and made continuous, with gate evidence. Not built.
+    11. People who fall back to the MakeHuman bases in play (found 2026-11-28; owner questions; nothing changed). The player is a
+        Rocketbox person (the creation sets `Look.rb`; `PlayerBody.Base`), but `PeopleService.AssignPeople` leaves on the player's two
+        MakeHuman bases (made to their look) anyone `RbPeople.Pick` gives no free Rocketbox person: (a) everyone under 16 (12 of the
+        content's 425 named people, and extras whose ages are set under 16): the built catalogue is the library's 79 adults, while
+        Rocketbox's own library has four children (Female_Child_01/02, Male_Child_01/02), not installed; (b) adults past the free pool:
+        none at a new game's start; with every condition true, 6, all women and all visiting extras (4 in Shale, one each in two of
+        Meridian's districts), against a built pool of 54 men and 25 women. The probe (2026-11-28, edit mode, `AssignPeople` over the 13
+        places and Meridian's 13 maps from their data): 479 people at the start and 519 with every condition true; 19 children fall back
+        in both (7 named, 12 extras, in 5 places and 4 of Meridian's maps).
+        Their fight and sit poses are uncorrected (no `ClipTurn` or `SeatTurn` for the bases' skeletons: hips up to 9-14°, shanks and
+        feet 5-17° off the actors in most clips, the sits' hips 18°), and the gate's cast does not hold them. Companions always get a
+        Rocketbox person (`PartyFollowers.Make`), but a child. The variation route (`tools/unity/people/rb_variations.py`) needs Blender.
+    12. Old saves without a Rocketbox look load the player on the MakeHuman bases: `Saves.Migrations` is at version 1 with no step
+        for it, and `PlayerLook.From` leaves `Rb` null. The owner's two releases, play-walkabout and play-people (both 2026-10-29),
+        predate the Rocketbox look (`Look.rb`, 2026-11-05, 79360eaf); the save module dates from 2026-10-28 (4a5c7e94). A migration
+        (the nearest of `RbPeople.PlayerChoices`) only if a save from them is kept. Low priority.
+    13. A captured walk-to-stand and jog-to-stand (CMU or ACCAD, the licence checked before use): the locomotion has no captured
+        stop, so the idle's crossfade starts after the body stops and the feet slide (`docs/MOTION_ROOT_CAUSE.md` §19.6; with the
+        fight's stop profile 21.3 % of a stop's frames still slide over 15 cm/s, a look). Goes with item 8.
+    14. Every NavMeshAgent stops dead on its arrival frame (§19.6): the companions, the townsfolk and the walker's GoTo stop from
+        1.3-2.3 m/s in one frame. The fight's moves have their own profile (`Arrival`); one profile shared by every agent, with a
+        test that no arrival frame decelerates faster than `Arrival.Deceleration`, is to be proposed.
+    15. The walker turning back into a companion shoves it at up to 4.5 m/s on contact (§19.6, the agents' avoidance): to trace
+        and fix at its source.
   - The arm clearance's level of detail stays as it is (the perf item below).
 - **2026-11-27, the gate batch committed under the waiver policy: the runtime reads the drawn body (editor owner).**
   Gate: red, 3,351 (the whole cast, 2026-11-27 04:34; dfc732a4's 6,460; the fight's new FY1/FY2, 667, exempt as introduced).

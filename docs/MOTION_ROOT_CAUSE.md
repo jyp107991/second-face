@@ -1259,6 +1259,10 @@ do not give the same records. What decides it, measured on main's code (4dab5c07
   - PlaceNav and WorldNav build NavMeshes asynchronously, and PlaceNav waits up to 10 s of real time for its pad.
   - CombatTurn works the reachable area out within a millisecond budget a frame; only its drawing waits on it.
   - PeopleService's spawns are counted (2 a frame), not timed.
+- **The tests' own clock (§19.4, 2026-11-28).** A person made in the frame that sets `Time.captureDeltaTime` steps that frame on
+  real time (0.00083 s) and parts from one made a frame later. It is very likely the source of the rifle variants above and of a
+  share of the rise and club2 noise. The harnesses that compare runs start the clock a frame early; the gate's own harness gets
+  the same cure only on the owner's word.
 
 ## 19. The game's people at 16 km: float32 precision, the survey, and the frame decision (editor owner, 2026-11-28)
 
@@ -1400,7 +1404,21 @@ hit. The scan found:
 - every field, property or static of a position-bearing type: Vector3, Vector2, Bounds, Ray, Plane, Matrix4x4, NavMeshPath,
   Quaternion, lists, dictionaries and tuples of them;
 - every int, float or double field named as a coordinate;
-- every coroutine local of such a type, or set from a position, that lives across a `yield`.
+- every coroutine local of such a type, or set from a position, that lives across a `yield`;
+- (amended 2026-11-28, §19.3) the members of every nested type, struct or class, declared inside another: a world point kept in a
+  struct (FootPlant's locks, Fighter's feet) is a holder like any field;
+- (amended 2026-11-28, §19.5) every array or buffer a method fills through a parameter (`last[i] = ...`) and reads the next frame:
+  FootPlant's `_solePtsL`/`_solePtsR`, each foot's sole points the frame before, were read as written before read and escaped both
+  scans; in a rebase's frame each sole read the shift as one frame's motion;
+- (amended 2026-11-28, §19.5) a sweep by pattern over Game/ and Core/ for every difference of a stored earlier point from a current
+  one (`(x - last) / dt`, `Distance(now, was)`, member access and parameter buffers included). The stored points it found, each
+  shifted in OnRebase: FootPlant's `_was`, `_lastL`/`_lastR`, the locks' `At`, the feet's `Pin`, `_endL`/`_endR` (filled by `End`),
+  and `_solePtsL`/`_solePtsR` (the one not shifted: fixed); Fighter's feet `Was` and `Pin`; OrbitRig's `_lastLeader`, `_focus`,
+  `_focusAt`; ConversationCamera's `_ph`, `_oh`, `_goalPos`; Fighter's `_aimAt` and the feet's `From`; and one more not shifted:
+  CombatHud's floating numbers' anchors (`FloatNum.At`, a nested class's field: each rising number's place over a fighter, kept
+  while it floats; fixed). The rest are differences within one frame (the skin's points, the arms' contacts, a grip's centre now),
+  directions, turns and velocities (the springs' angles, `RightAx`, the rig's `_focusVel`), constant ranges, screen space (the map),
+  or in the world's own terms (a place's centre against the focus in the world, Core).
 
 A rebase is a translation, so turns (every Quaternion), directions, local or bind-space values and measures are unchanged by it.
 Values written afresh every frame before they are read are also safe, because the rebase runs at the frame's start. What must move
@@ -1509,3 +1527,320 @@ detection off, as the device proxy).**
   - No vehicle is built yet; transport's rides are fast travel (`TripLeg` on a network). A vehicle in continuous motion rebases at
     its own stops where it has them. Otherwise the box is widened with speed (4 km at speed, a step of at most 0.49 mm), so it
     rebases every few minutes, not every two.
+
+### 19.3 Stage 5's first findings: the twins' ground, the containers, FootPlant's first frame (2026-11-28)
+
+**The twins' ground was not synced.** The physics' auto-sync is off, so a cube made and moved in the same frame keeps its creation pose
+(the origin, 1 m wide) for the physics until the next simulation step. The twin harnesses made each twin's own cube that way, and
+FootPlant's first rays then found different ground under the two twins.
+- With the ground made the way the tests made it, the twins 16 m apart: legs 98.3° (one body; 36.3° in an earlier order). With the
+  cubes synced (`Physics.SyncTransforms()` after they are made): legs 0.33° at 16 m and 0.43° at 908 m, and every foot ray hits the same
+  point (to 0.1 mm at 908 m, its rounding).
+- The harnesses now sync their ground: FloatingOriginTests, FloatingOriginPrecisionTests, ClearanceJobTests (and the TEMP survey).
+- The rows of §19 that FootPlant drove were measured on that ground. Re-measured on synced ground at Shale:
+  - FootPlant alone, town: hips 13.9 mm (was 124.1), calves 52.8 / 169.1 mm and 11.9° / 40.7° (was 120 / 266 mm, 25.4° / 172.7°),
+    feet 102 / 84 mm and 13.3° / 160° (was 131 / 575 mm, 17.9° / 174.4°). The 124 mm hips were the set-up. The calf's 169 mm / 41°
+    is FootPlant's own: the same event shows with the twin 16 m out (§19.4, (a2)).
+  - e3, both managed, town: 17.8° and 43.6 mm (was 17.9° and 122.7 mm); its fight, 16.8° and 95 mm, and the sections' path, 4.4° and
+    37.7 mm, are unchanged. On the job: town 24.4° and 83.1 mm.
+  - e5, every clearance off, town: 23.7 mm (was 12.3 cm "above the hips"); the arms' own turns stay within 0.18-0.78°.
+  - These rows stand as measured: every row with FootPlant off (the Animator alone 26.7°, ArmClearance alone 17.5°, Fighter's TwoBone
+    47°, the springs, PistolAim, the ragdoll), and the "all on" rows (the ground had synced by the time they ran).
+
+**The containers.** The rebase moved every scene root, and the objects that only hold others (the boot's object, the townsfolk's holders,
+the party's, the terrain's, the props', the places') stood at Unity's origin. The walk's first rebase took them 16 km out, so their children
+kept 16 km in their local coordinates: their world places stayed rounded to a millimetre, and the floating origin gave them nothing.
+- Found by the party's step: the follower stood 0.1-0.53 mm off its own agent all frame long, the gap changing frame to frame (the
+  step 0.54 mm past its top speed). A bare agent, a root, never showed it.
+- The fix: `WorldOrigin.Container` marks a holder; it keeps an identity transform and the rebase moves its children instead (through
+  nested containers). Marked: the boot's object, the stage's World, Streamer and Sky, Terrain, Props, Places, the party, each
+  people_<id>.
+- The check, by machine: after a rebase, no transform's local place may be farther out than its world place plus the hard box
+  (FloatingOriginTests: in town, three steps out and back, in a fight before and after a rebase, after a fast travel and a rebase there).
+  Without the fix it listed Props (4,877), people_shale (26-31) and Terrain (16-31) in every phase. With it, none. The follower's local
+  place is its world place, and its step stays within its top speed (-0.020 mm).
+
+**Two holders stage 1 missed, and the world NavMesh's bounds.** (b)'s continuity check caught a foot jumping 1,048 mm and 94° in a
+rebase's frame: FootPlant's locks (`Lock.At`, `Lock.From`) and Fighter's feet (`Foot.Pin`, `From`, `Was`) hold world points inside
+nested structs, which stage 1's scan did not read. Both now move in `OnRebase`, and a re-scan of every nested type's members found no other
+world point (the rest are local, bind-space or already shifted). BootTests.PeopleComeAndGo found the third: `UpdateNavMeshDataAsync` takes
+its bounds in the data's own space (as NavMeshSurface computes them; the sources stay in the world's), and WorldNav passed world bounds, so
+once a rebase had moved the data a build round the walker went that far off (a walker set down at Cistern 9 after a 1,024 m rebase stood
+off the mesh). The bounds are now the data's own: with the data moved 512 m, twelve rebuilds over a 135 m walk kept the walker on every one
+(NavProbe2). The set-down at Cistern 9 had a second cause: `Walkabout.Place` rebased to the target while the box's leader was still the old
+walker, which then stood 897 m out, so the keeper rebased straight back and the place's Unity point, kept across its waits, set the new
+walker down 1,024 m off. The leader is now cleared before a placement's rebase and set again when the new walker stands.
+
+**A word held the world still for a whole fight.** A fight begun from a word was never re-centred: the word's sequence waits on the
+conversation and then on what it asked for (`With(who)`, true for the whole fight), and its hold lasted to its 30 s expiry. Its only Unity
+points are in its approach and its turn to face; the hold now covers those alone, and such a fight re-centres before its first turn.
+
+**FootPlant's first frame.** Its last place started at (0, 0, 0), so a body made within half a metre of the world's origin was taken as
+already standing there and did not arrive. The first frame is now an arrival wherever the body is made (a counter, `Arrivals`, for the
+test). The twins' first parting at 128 m was not this: it was a lock's release one frame apart (Male_Adult_08, 3.6-4.7° for 7 frames),
+a branch choice for item (iv).
+
+### 19.4 The float step's curve, the box, and the fight re-centred (2026-11-28)
+
+**The curve.** Each system alone, twin against twin on synced ground, four dressed bodies, the twin at (d, 0, d) with three offsets each
+(the scatter), the worst of them: place (mm) and local turn (°), the skin's drawn vertices (mm). A float's step at d in brackets.
+
+| System | 16 m (1.9 µm) | 128 m (15 µm) | 512 m (61 µm) | 908 m (61 µm) | 1024 m (0.12 mm) | 2048 m (0.24 mm) | Shale (0.98 mm) |
+|---|---|---|---|---|---|---|---|
+| Animator, town | 0.006, 0.025° | 0.039, 0.025° | 0.21, 0.051° | 0.21, 0.051° | 0.31, 0.071° | 0.59, 0.12° | 2.18, 0.30° |
+| Animator, fight layer | 0.18, 0.057° | 0.54, 0.17° | 2.8-4.9, 0.9-1.5° | 4.9, 1.54° | 8.4, 2.37° | 20-23, 5.8-7.1° | 93, 26.7° |
+| TwoBone, the rifle | 0.059, 0.041° | 1.08, 0.85° | 39, 11.1° (calves) | 39, 11.1° | 38, 11.3° | 39, 11.2° | 127, 37° |
+| PistolAim | 0.60, 0.195° | 0.62, 0.20° | 0.98, 0.21° | 0.98, 0.21° | 1.11, 0.22° | 3.1, 0.48° | 7.4, 1.50° |
+| The springs | 0.57, 0.157° | 0.57, 0.164° | 1.08, 0.18° | 1.08, 0.18° | 1.09, 0.19° | 3.9, 0.52° | 8.6, 1.08° |
+| Skin (systems off, town) | 0.004 | 0.028 | 0.11 | 0.11 | 0.21 | 0.43 | 1.5 |
+
+- PistolAim and the springs stay at the near-origin level up to 1024 m.
+- The Animator in town grows smoothly, about 2.5 float steps: 0.21 mm and 0.05° at the box's farthest point.
+- The Animator's fight layer (Unity's own foot IK in the fight states) gains 35-95 float steps from the origin on: no plateau.
+- TwoBone's forearm grows to 0.85° at 128 m, and from 512 m on the calves part by 39 mm and 11° at every distance alike: a discrete event.
+
+**The box.** e1, the basis first written for it, was not a 0.1 mm disturbance: two twins 0.1 mm apart on flat ground differ only by
+rounding (about 1e-7 m near the origin). The box comes from the curve instead (ruled 2026-11-28):
+- The town box stays 768 m (`WorldOrigin.Box`): the town's systems at its farthest standing person (908 m) part by 0.21 mm and 0.05°.
+- A fight is re-centred as it begins (`WorldOrigin.Recentre`, `Combat.Recentre`): once no sequence holds the world (at most 2 s), a
+  rebase in whole 64 m steps (`FightStep`) brings the fighters' middle within 32 m of the origin along x and z, before the fight's views,
+  camera and first turn. Fighters spanning more than 64 m are said in the log (the farthest then stand that much off the origin).
+- What a rebase rounds: a shift that is a multiple of every float step under it moves a point carried toward the origin exactly; a point
+  carried outward into a larger power of two rounds to that range's step. Only things far from the walker move that way.
+
+**The tests' bases (FloatingOriginPrecisionTests, (a1)).**
+- The town's systems at the box's farthest point (908 m): within the curve's own value there ×1.5 (0.32 mm, 0.077°, the skin 0.165 mm).
+- The fight's systems (the fight layer, PistolAim, the springs and the skin) at 32, 64 and 112 m (a re-centred fight's centre; its
+  farthest fighter with allies: 32 m plus the half-extent `Combat.AllyReach`, 80 m, allows) within one pixel at the closest fight view:
+  the rig's nearest distance 8 m, its 28° lens and steepest pitch 62°, a 1.8 m person's head nearest the camera at 6.41 m, where the
+  view is 3.20 m high; on the Mid tier's 1080 rows a pixel is 2.96 mm, and a turn within it at the end of a 0.5 m thigh 0.34°. (The
+  control ×2 first ruled for 32 m left no room for the scatter: the fight layer grows with the float step, and 16 m to 32 m doubles it.)
+  Measured, three offsets each: the fight layer 0.45 mm and 0.14° at 32 m, 0.71 mm and 0.20° at 64 m, 0.42 mm and 0.12° at 112 m;
+  PistolAim 0.61 mm and 0.20° (its skin 0.24 mm, ×3.4 the control's: for item (iv)); the springs 0.57-0.69 mm and 0.16-0.18°. TwoBone
+  is recorded only: 0.21 mm and 0.16° at 32 m, 0.73 mm and 0.58° at 64 m (its singular gain and reach clamp: item (iv)).
+- Shale through the origin (the twin about 115 m out): the town's systems within the curve at 128 m ×1.5.
+- FloatingOriginTests (b) and the rest keep their continuity checks (no bone jumps in a rebase's frames); how far the twins part with
+  the branching systems on is recorded, not bounded.
+
+**(a2) The branching systems' spread** (four offsets; the control at 16 m, the box's edge at 908 m):
+- FootPlant, town: 16 m 22-170 mm, 4.7-41.3°; 908 m 22-25 mm, 4.6-5.0°. The edge within the control's spread.
+- ArmClearance, town: managed 16 m 20-31 mm, 4.7-11.0°, 908 m 45 mm, 16.6-18.9°; the job 16 m 35 mm, 7.5°, 908 m 45 mm, 9.6°. The
+  edge ×1.3-1.7 the control: waits for item (iv).
+- ArmClearance, the fight's layer: both up to 179 mm and 33.7°.
+
+**For item (iv)'s inventory.** TwoBone's calf event (39 mm, 11°, from 512 m on); the fight layer's high gain (35-95 float steps), which may
+mark near-singular legs; FootPlant's lock release one frame apart (§19.3) and its 169 mm / 41° calf event; ArmClearance's flips (§19).
+
+**The tests' own clock.** Two runs of the same twins differed from their first frame whenever one was made in the frame that set
+`Time.captureDeltaTime`: that frame still runs on real time (its step was 0.00083 s), and every later frame on the fixed one. Made a frame
+after the clock is set, every run is bit-identical, every people system on (d4). In play there is no capture clock, so the first person
+made moves as every other. The harnesses that compare runs (FloatingOriginTests (b), the people stack's bit-identity test) start the clock a
+frame before anyone is made. It is very likely the source of §18's rifle variants and of a share of its rise and club2 noise; the gate's
+own harness gets the same cure only on the owner's word (the owner's determinism question: "start the capture's fixed clock one frame
+before the cast is made").
+
+### 19.5 The fight's course, the NavMesh's sources, the fall and the explicit orders (2026-11-28)
+
+**The fight's course, re-centred and not.** PartyTests' second fight ran differently in the batch. The same fight from the same save and
+seed, re-centred and with the re-centring switched off (c5, c6), starts from the same logical state (the units, their places, hp, the
+seed), and still parts:
+- c5: the first decision (the player's move) differs. Its 180 candidates are bit-identical, but 14 of their 175 path lengths differ by
+  1-82 cm: in B the paths detour round a point near the player. That is the mesh, not precision.
+- c6: both runs fought on the same mesh build (none was made between them; the walkable cells round the player are identical). The first
+  6 decisions are alike; then a move's goal parts by 3.9 cm. `Combat.MoveUnit` plans the path from the body's Unity place (`body.position`),
+  not the unit's logical place, and the goal along it becomes the unit's next place: the battle's logic follows the presentation's timing.
+- The reach job (the player's reachable area, 4 ms of real time a frame) shares the AI's path cache (keys at 1/8 m) but did not change
+  c5's first decision (the same 175 paths were asked of the field in both runs).
+- c7, after the NavMesh fix (below), the same fight four times interleaved, re-centred (A, A') and not (B, B'): the start is identical in
+  all four (every unit's place, hp and the seed; every body at its unit's place to 0.0 mm). The controls part as early as the pair: A/A'
+  and B/B' are alike for two lines of the battle's log and part at the third, where A/B and A'/B' part. The first difference is the
+  same in every pair: a townsperson's first watched move ends with the body 397-480 mm short of its goal, and `MoveUnit` puts the unit
+  where the body ended (`_battle.Moved` with the body's place); its next move is planned from there. So the course follows the
+  presentation's real time, not the re-centring and not precision. Proposed then, built since (§19.6): `MoveUnit` plans from the unit's logical place
+  and the battle takes the planned goal on both paths (the unseen path already does), the body brought onto it after its walk; a test
+  that the same fight from the same save and seed gives the same battle log.
+
+**The NavMesh took people.** `PlaceNav.Collect` took every render mesh in the build's volume. A person's held and holstered weapons are
+unreadable meshes, so each stood in the mesh as its bounding box at 0.6-0.8 m above the ground (c6: the walker's knife, the raiders'
+crowbar, pistol and magazine, revolver, sawn-off) and cut a hole round its carrier at every build; builds come at real-time moments (the
+streamer's changes, at most every 2 s, the walker leaving the inner square), so paths hung on where the armed had stood at the last one.
+A bundle on the ground and the fight's own marks were taken the same way. The fix (ruled): the mesh is built from the world's own static
+geometry alone, `PlaceNav.WorldSources`: the render meshes and terrains under the streamer's terrain root, the scatter's props root
+(each registered by its spawner, `PlaceNav.WorldGeometry`) and each place's root. Doors are built open at a fixed angle and never move;
+they stay out of the build so the doorways stay open. NavSourcesTests: (a) an armed person on flat ground (a bolt rifle in the right hand, at 0.82 m): the scene-wide collection took
+2 of their meshes and cut 85 of the 198 points round them out of the mesh; the world's own sources, none. (b) Shale's whole build volume
+(160 m), its people about, an armed body standing beside the walker (outside a fight no one in town carries a weapon, so without it the
+control had nothing a person carries to take) and a bundle dropped at the walker's feet: the scene-wide collection took 516 sources in
+13.7 ms, 3 of them moving (the bundle, and two of the weapon's meshes); the world's own took 513 in 36.5 ms, none under a person, a
+weapon, a bundle or the walkabout's own objects, and every one of the world's own the scene-wide collection took (nothing of the world
+lost). The world's own collection costs about 2.7 times the old one: where its time goes is to be measured (the search for the
+markups, each root's collection, the volume's filter) and a cache of each root's sources proposed (not built).
+
+**The fall does not repeat, with Enhanced Determinism or without.** Two runs of the same twins are bit-identical through the walk and the
+fight's states (the people stack's test). Their falls part at the first step after the ragdoll is handed the body (record 1051 of a fall
+from 1050), with PhysX's Enhanced Determinism off, as the project has it, and on (4 runs each, the editor's checks off). Its cost: the
+physics step a frame 0.465 ms median, 0.776 ms p98 off; 0.504 / 0.761 on; the frame 13.81 / 34.51 ms off, 13.53 / 34.90 on. Not turned on
+(it does not make the falls repeat). The physics phase was ruled out before (d5); the cause is not named. The stack's test and (b)'s
+precondition cover the walk and the fight's states; the fall is recorded, and a missed holder in it would still show as a jump in a
+twin's own step (Jumps).
+
+**The explicit orders.** Ties at the same execution order ran in no set order. Set (ruled):
+- SeatTurn −31, before ClipTurnFirst −30 (the sit's turn first). Measured on two of the cast with seat turns baked and the two MakeHuman
+  bases (none baked), seated with the fight's whole-body layer at full weight: SeatTurn acted in none of 60 frames (the fight's layer
+  leaves it nothing to act on), and through the aim ClipTurnFirst turned the cast up to 4.6-4.7° while the sit's turn stayed at 0; the two
+  never acted in the same frame (0 of 90), with the orders and without alike. So the order cannot change a pose in a sit-to-fight; it
+  stays, by the code's reading. (The first A/B, ab2, was on two bodies with no seat turn baked, so it tested nothing.)
+- Ragdoll −1, before the gaze (0); the two never act on a body at once.
+- The cameras after every people system: the fight camera's tick 40 (CombatCameraTick, taken out of Combat's LateUpdate), OrbitRig 41,
+  ConversationCamera 42; Cinemachine's brain moves the camera at 100.
+- Ambient's Update 10, after the movers that set the Speed it reads.
+- Pre-checks, the orders on against off:
+  - The conversation's framing, like for like: the heads within 0.002 of the screen, the middle off the free part 0.0771 both, the
+    rig's pitch 48° at 9 m; only the blend's first frames differ, one frame apart (its largest step 2.06 m off, 2.74 m on). The fight's
+    camera defect of the time (§19.6) reproduced with the orders off: neither their cause nor their cure.
+  - The four tests that waited or jumped on CI (BootTests' PeopleComeAndGoWithTheWalker and TheWalkerSneaksPastInTheDark, KnockTests,
+    PartyTests) pass with the orders, and so does the people stack's bit-identity test.
+  - The fight screen (the whole cast's fights, the orders on) against main's two runs: every key within main's range, one more person
+    in C1's rise (FA13, at most 4.25, clear in both of main's runs). Ruled: for C1's rise and any key a ragdoll's fall makes, the
+    per-person rule is withdrawn (the falls do not repeat on identical code, above): judged by count within main's band. The orders stay.
+
+**(b)'s guard: the sole points, and the floor it is judged against.** With the explicit orders on and off alike, (b) read a rebase's
+frame 221.8 float steps off its control mid-walk (Construction_Male_03's right foot 6.77 mm, where a float step is 0.0305 mm). Traced system
+by system (rf1: the same twins and walk with each people system off in turn and each alone), it was FootPlant's alone: its sole points the
+frame before (`_solePtsL`/`_solePtsR`, for the sole's speed along the ground) were not shifted, so each sole read the shift as one frame's
+motion. Shifted in `OnRebase`, (b) then read 4.4 float steps mid-walk (a hand, 0.27 mm: rf1's "only ArmClearance" to the digit) and 4.0
+mid-fight (a calf, 0.24 mm).
+- *The floor.* With every people system off, a rebase's frame still read 2.2 float steps (0.068 mm on a foot): the engine's own rounding
+  when the bones' world coordinates move across magnitudes in a 512 m shift. So one float step was too strict a bound. The bound now (ruled
+  2026-11-28): in the rebase's frame and the next, each bone's step off its control is at most the same bone's step off its control with
+  every people system off, measured in the same test, plus one float step at the bone's coordinate for the continuous systems, and ten with
+  the branching ones on (option B, below). Anything above it is a people system's.
+- *The first three sets*, each with its own bit-identical control: every people system off (the floor); every one on but ArmClearance,
+  asserted at the floor and one float step; every one on, recorded only. The asserted set failed on FootPlant: 1.5 float steps over its
+  bound mid-walk and 3.6 mid-fight.
+- *The fight's 4.0, system by system* (rf2: the fight's rebase segment with each people system off in turn, and each alone): every
+  configuration with FootPlant on reads 4.0 float steps (a lower leg, 0.245 mm, where a step is 0.061 mm), every one without it 2.0, the
+  floor's own (a foot, 0.124 mm). By reading, no stored point of FootPlant's is left unshifted: every world point it keeps across frames
+  (its ends, from, was, last, shown, sole points, the legs' pins and the locks' places) moves in `OnRebase`; each re-rounds at its new
+  coordinate by up to half a float step, and the sole's speed and the locks' pull difference two such points. Its 2-4 steps are that
+  arithmetic; a holder reads the whole 512 m (221.8 float steps and more, as `_solePtsL`/`_solePtsR` did).
+- *Option B* (ruled 2026-11-28), three sets, each with its own bit-identical control: (0) every people system off, the floor; (1) the
+  continuous systems alone (Gaze, HandPose, SeatTurn and BodySkin on; FootPlant and ArmClearance off), asserted at the floor and one
+  float step (alone each reads the floor exactly, rf1 and rf2); (2) every system on, asserted at the floor and ten float steps, an excess
+  read as a holder and named with its bone. The ten from two populations measured apart: the precision excess of the branching
+  systems, 1.5-4.4 float steps over the floor (all on 4.1 mid-walk on a hand and 3.6 mid-fight on a shank; ArmClearance alone 4.4,
+  FootPlant alone 4.0), and a missed holder, 221.8 steps and more: the bound is 2.3 times the largest precision excess and 22 times below
+  the smallest holder. Mid-fall the floor's bound does not apply (the fall does not repeat, above); Jumps is asserted there in sets 1
+  and 2. The populations and the derivation are written in the test.
+- *Its first run* (2026-11-28): passes. The floor 2.2 float steps mid-walk (a right foot, 0.068 mm, a step 0.0305 mm) and 2.0 mid-fight
+  (a left foot, 0.124 mm, a step 0.061 mm); set 1 0.0 steps over the floor mid-walk and mid-fight; set 2 4.1 mid-walk (a left hand,
+  0.266 mm against the floor's 0.014) and 3.6 mid-fight (a lower leg, 0.245 mm against the floor's 0.024). Mid-fall, recorded: sets 1
+  and 2 part by 6,755 and 3,670 float steps (the ragdoll's own chaos, §19.2), Jumps none. The twins apart, recorded: the walk 0.026° and
+  0.1 mm without the branching systems, 11.6° and 26.8 mm with every one on (a hand: ArmClearance's flips, item (iv)).
+- *Jumps* (a twin's own step against its neighbours' frames) is kept for the fall only, where the control parts at the fall's first step.
+  Where a bit-identical control exists it flagged the walk's own hand swing at its peak (57.8 mm against its neighbours' 54.7), which the
+  control shares.
+- *The sweep of the class* (ruled 2026-11-28; §19.1's method): one more stored point, not shifted: CombatHud's floating numbers
+  (`FloatNum.At`, a nested class's field, each rising number's place over a fighter for as long as it floats). Shifted now.
+
+### 19.6 The fight's camera hand-over, a load mid-fight, the fight's moves, and the arrival (2026-11-28)
+
+**The fight's camera.** The camera tests (CombatQolTests, with assertions on the live camera and on the followed unit being on the
+screen) found a fight begun from a word running all but one of its frames (1,490 of 1,491) under a conversation's camera. A talk asked
+for by an event (a bystander's) opened nine frames into the fight (`RespondingBody` -> `OpenConversation` -> `ConversationCamera.Begin`)
+and was never closed. It was not the explicit orders (§19.5): it reproduced with them off. The fixes, at the source:
+- `OpenConversation` refuses while a fight is on. A talk an event asked for waits for the fight's end and is dropped if its condition
+  no longer holds then (the decision is written beside the event logic).
+- A fight's start closes an open conversation, as a talk's end does, before the fight's camera.
+- `OpenTree` and `LookAt` refuse in a fight too. No fight action opens either (`CombatTurn.Tapped` takes every tap in a fight), and
+  dialogue and reverie events wait for the fight's end (`TreeAfter`).
+- *The hand-over.* A conversation closed as the fight began still left its camera live for one more frame. `ConversationCamera.End`
+  dropped the camera's priority, but Cinemachine re-sorts its queue of cameras only in a camera's own Update, on enable or on
+  `Prioritize`. A priority dropped after the frame's Updates (a coroutine; a fight's first step closing the talk) waited a frame. `End`
+  now calls `Prioritize`, and the tests assert the 0.6 s blend toward the rig from that frame.
+- *The settle.* The followed unit was off the screen in 3 frames, each a pan 0-1 frames after the fight's director turned to a new unit,
+  inside the rig's own settle. The rig's focus eases there by SmoothDamp over smoothTime = FocusSeconds / 2 and is within 2 % at
+  ωt = 5.834, that is after 2.92 smoothTimes (0.66 s at the fight's base 0.45 s). The test counts a followed unit off the screen only
+  after that settle (ruled), and counts the fight's frames only while the fight is on.
+- Result: the camera tests pass (the rig's camera live on all 490 of the fight's frames; the followed unit on the screen in every
+  counted frame; the bystander's talk after the fight, the fighter's dropped). The conversation's framing is unchanged (the heads within
+  0.0026 of the screen).
+
+**A load mid-fight.** FightMoveTests' set-up found the second of its fights never beginning. The Combat component is made once per
+session, and its quiet window (120 s after any fight not won, a flee or a truce, with the hostiles held off) survived a load: a pre-fight
+save loaded after a truce left its hostiles idle for two minutes. The sweep of the class (what lives once per session across a load)
+found two more defects:
+- `Combat.Clear()` in `Walkabout.Begin` sets the session's timers back to their start (test `AFightNotWonHoldsNoTruceOverALoad`).
+- Every routine that waits across frames now checks the load's era (`Walkabout._era`, advanced in Begin, in End and before
+  Bootstrap.Begin's CloseAll): Comes, Provoke.Run, AfterTalk, TimeFollows' end, Respond and RespondingBody, UseBody.
+- A load mid-fight left the old fight running, writing its deaths and wounds into the game just loaded. `Combat.Abandon()` stops it where
+  it stands and writes nothing of it to the game. Every coroutine the component runs while a fight is on stops. The turns' holds on
+  the floating origin are released there, since a stopped coroutine runs no finally. The presentation is torn down as `Finish` does,
+  without the results, and no Ended is raised. A load's `Walkabout.Drop` calls Abandon, then Clear. Test
+  `AFightLeftByALoadLeavesNothingInTheLoadedGame`: the fight still on at the load, none on after it, no hold left on the floating origin,
+  and the loaded game saved again equal to the save it came from.
+- Result: both tests pass.
+
+**The fight's moves.** `MoveUnit` now plans from the unit's logical place, and the battle takes the planned goal on both paths (the
+unseen path already did, §19.5); the body is brought onto the goal after its walk. FightMoveTests fights the same fight from the same
+save and seed four times (re-centred and not, each twice): the battle logs are alike line for line (55 lines each), and every watched
+move is judged as it is walked. The moves were traced, the batch's walk against main's. With the plan fixed, moves ending off their
+goal went from 58 to 0. The rest had three root causes:
+- R1, the arrival. The NavMeshAgent slows only within about two of its radii of its destination, whatever its speed. A fight's jog
+  (3.2 m/s) stopped at 9-14 m/s² in its last 0.4 m. At the editor's 45-100 ms frames it stepped past the spot and back by 1-2 cm, or
+  stopped dead from 1.6-2.6 m/s in one frame while the legs, eased from its speed, still walked.
+- R2, the corners. The agent turns at its 6 m/s² lateral limit whatever the corner, at about a 1.7 m radius at 3.2 m/s: up to 1.1 m
+  wide of the planned line, the walk 30-70 % longer than the path (a 2.13 m path walked 3.65 m).
+- R3, the stop-start chains. The AI takes one action at a time, and the presenter stops between two moves of the same unit.
+- There is no captured stop: the idle's crossfade starts after the body stops, so the feet slide (a captured walk-to-stand and
+  jog-to-stand is on PROGRESS's list).
+
+The fixes, ruled:
+- *F1, `Arrival`.* The body comes to a stop at a person's own deceleration, never at the agent's: 3.68 m/s². That is a 3.2 m/s jog
+  shed over 2.5 of its steps, at the preferred running cadence of 172.6 steps a minute (Heiderscheit et al. 2011). For scale, a maximal
+  stop runs at about 11 m/s² (Cesar and Sigward 2015), and a walk stops within one step at this rate (Hase and Stein 1998). The speed for
+  the next frame is set from where the body will be after this one: a speed set in a frame moves the body in the next, so a speed read
+  from the present place was a frame late, and the body reached the last centimetres at 0.8-1.2 m/s and passed the spot by 6-20 mm.
+  No step goes past what is left. The legs' Speed comes from the same profile, so the eased legs come to a stand with the body. The
+  dead stops are gone.
+- *F2, `Arrival.Corners`.* At each corner ahead the body is slow enough that its turn swings no wider than 0.28 m outside the planned
+  line: v = sqrt(a_turn × w / (1 - cos θ)) at the agent's 6 m/s² (a right angle 1.30 m/s, 45° 2.21 m/s; under about 25° a jog goes
+  straight on), braking to it at F1's deceleration. 6 m/s² lies within what people turn at (Hicheur et al. 2005, walking turns; Chang
+  and Kram 2007, running curves).
+- *The judge* (FightMoveTests). Each watched move's walk is within 5 % of its planned path. No step in its last half metre goes past
+  the stop's own profile, min(sqrt(2 × 6 × s), sqrt(2 × a × d)) over the distance walked s and the distance left d. The body ends on
+  its spot, never past it and back, with no rise or drop. The half second after the stop is judged, up to the unit's next move.
+- Result: the findings went from 165 over 116 moves to 55 over 96 with F1 (32 of them the test's own: a move cut short by the next
+  lost its end frame, fixed) and to 38 over 72 with F2 and the look-ahead. Stop drops, steps after the stop, past and back, rises and
+  moves off their goal are all 0. 5 moves walk more than 5 % over their path. 33 steps in the last half metre go 0.1-4 mm past the
+  profile, every one where the game read the agent's `remainingDistance` (the 3D path left, longer on corners and slopes) and the judge
+  the flat straight distance to the goal. Ruled: both read the flat distance left along the battle's planned path (the game from
+  `Arrival.Corners`' projection, the judge from the corners the move began with).
+- The stop's foot slide, read from the trace (a look, not the gate's measure): 27.7 % of the stop's frames over 15 cm/s, a mean of
+  10.5 cm/s, before F1; 21.3 % and 9.1 cm/s after F2. Next, R4: the locomotion's gait steps between clips while braking
+  (`Pace.For`), traced against the planted foot through a stop.
+- Next for R3 (F3, ruled): a move with no reactions is committed as its walk begins, and the next decision is taken while the body
+  walks, with the same unit's next move walked on through the joint without braking. The rules' height for a unit becomes the NavMesh
+  height at its logical place, cached when the place is committed, not the body's (battle logs on uneven ground may then differ from
+  before, because until then the rules read the body's height).
+
+**The arrival's dead stop is game-wide.** PartyTests' step check, split (ruled), measured on a bare agent:
+- *No placement.* A step is at most the larger of the agent's own velocity this frame and the last, times the frame's time, plus two
+  float steps at its distance from the origin.
+- *No speed past the top.* The velocity is at most the top speed times (1 + 0.000771): the bare agent's own overshoot, at most 0.000423
+  over 22,160 frames at a jog, plus the repeats' spread of their maxima, 0.000348.
+
+The bare agent's one exception to the first is its arrival frame. In the frame it lands on its destination it reports no velocity
+after a last step taken at the last frame's speed (10 such frames in 36,000, each step 16-98 mm): a dead stop from 1.3-2.3 m/s in one
+frame. Every NavMeshAgent the game drives stops that way: the companions, the townsfolk and the walker's GoTo. F1 cures it in a fight
+only. To be proposed: one arrival profile shared by every agent, from `Arrival.Deceleration`, with a test that no arrival frame's
+deceleration exceeds it. PartyTests passes with the split.
+
+**The shove.** In PartyTests' trace (q7), the walker turning back into a companion shoved it at up to 4.5 m/s for 14 frames on
+contact, faster than the party ever sends it: the agents' avoidance putting the follower out of the walker's way. To be traced (the
+avoidance's priorities, the follower's step aside) and fixed at its source; not yet.
+
+**The local environment's limit.** This container has no texture library. `Assets/External` is empty here (gitignored; library.json has
+0 entries and there is no Textures/), so the CC0 set CI fetches by its manifest is missing. `PlacePlayTests`' materials assert therefore
+fails here on any code: its prebuild rebuilds the places' materials from the empty library and leaves all 43 of Shale's shell slots null
+(the committed prefab has none null). CI judges that test; a session here does not chase it.
