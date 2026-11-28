@@ -104,20 +104,30 @@ namespace SecondFace.Tests
         private sealed class Watch
         {
             public float Nearest = float.MaxValue, Pace;
-            /// <summary>The frame whose step went furthest past what the follower can walk in it: by how much (m; at or under
-            /// nought, a walk), the step and what their top speed walks in that frame.</summary>
+            /// <summary>The frame whose step went furthest past the agent's own velocity (this frame's or the last's, the larger) times
+            /// the frame's time: by how much (m; at or under nought, a walk), the step and what that velocity walks in the frame (no
+            /// placement).</summary>
             public float Excess = float.NegativeInfinity, Step, Allow;
+            /// <summary>The fastest the follower's agent went, against their top speed (no speed past the top).</summary>
+            public float Fastest, Top;
         }
 
         /// <summary>
-        /// A follower's step each frame against what they can walk in it: measured in LateUpdate, after the frame's
-        /// navigation has moved them (the agent moves in the frame's AI update, before the scripts' LateUpdate, by that frame's
-        /// time step), against their top speed times the frame's <see cref="Time.deltaTime"/>. The top speed is the agent's
-        /// configured speed now or the fastest the party sends a follower at, <see cref="Walker.JogSpeed"/> (PartyFollowers
-        /// uses only the walker's walk and jog), whichever is more; the only allowance beyond it is float32's spacing at their
-        /// distance from the world's origin (each coordinate of the two positions rounded to it: 2 of its steps; 2 mm in
-        /// Shale, 16 km out). A step past that is a placement, not a walk. A fixed 1 m a frame failed on a slow runner's
-        /// 440-590 ms frames as the companion jogged (1.067 m, CI on 71ce5403, 2026-11-28).
+        /// A follower's step each frame, measured in LateUpdate, after the frame's navigation has moved them (the agent moves in
+        /// the frame's AI update, before the scripts' LateUpdate, by that frame's time step), judged twice (ruled 2026-11-28):
+        /// (1) no placement: the step is at most the larger of the agent's own velocity this frame and the last, times the frame's
+        /// <see cref="Time.deltaTime"/> (the agent moves the body by exactly its velocity times the frame's time, nextPosition on
+        /// the transform, except in the frame it lands on its destination, where it reports no velocity after a last step taken
+        /// at the last frame's: a bare agent, 10 such frames in 36,000, each step 16-98 mm and under the last |v| x dt, relaunch
+        /// 20's q8b), plus float32's spacing at their distance from the world's origin (each coordinate of the two positions rounded
+        /// to it: 2 of its steps; 2 mm in Shale, 16 km out); a step past that is a placement, not a walk. (2) no speed past the top: the velocity is at most the top speed times
+        /// (1 + 0.000771). The top speed is the agent's configured speed now or the fastest the party sends a follower at,
+        /// <see cref="Walker.JogSpeed"/> (PartyFollowers uses only the walker's walk and jog), whichever is more. The allowance
+        /// is the bare NavMeshAgent's own overshoot of its speed: |v| / top - 1 at most 0.000423 over 22,160 frames at a jog (130 m and 700 m from the origin, frame times 30-70 ms, jog only and walk/jog switched, 3 repeats each), the repeats' maxima spread 0.000348; the allowance their sum (relaunch 20's q8, 2026-11-28).
+        /// A single bound (the top speed times the frame's time) failed by 0.046 mm on the agent's own overshoot (1.000204,
+        /// relaunch 19's q7), and a fixed 1 m a frame failed on a slow runner's 440-590 ms frames as the companion jogged
+        /// (1.067 m, CI on 71ce5403, 2026-11-28). A shove (another agent's avoidance pushing the follower at up to 4.5 m/s, q7)
+        /// still fails (2).
         /// </summary>
         [DefaultExecutionOrder(10000)]
         private sealed class StepWatch : MonoBehaviour
@@ -125,6 +135,7 @@ namespace SecondFace.Tests
             public Townsperson Follower;
             public Watch Into;
             private Vector3 _last;
+            private float _lastV;
             private bool _have;
 
             private static float Spacing(float v)
@@ -135,14 +146,18 @@ namespace SecondFace.Tests
 
             private void LateUpdate()
             {
-                if (Follower == null || Into == null) { _have = false; return; }
+                if (Follower == null || Into == null) { _have = false; _lastV = 0f; return; }
                 var p = Follower.transform.position;
                 var agent = Follower.Agent;
                 if (_have && agent != null && agent.enabled)
                 {
                     var step = Flat(p, _last);
-                    var allow = Mathf.Max(agent.speed, Walker.JogSpeed) * Time.deltaTime + 2f * Spacing(Mathf.Max(Mathf.Abs(p.x), Mathf.Abs(p.z)));
+                    var v = agent.velocity; v.y = 0f;
+                    var allow = Mathf.Max(v.magnitude, _lastV) * Time.deltaTime + 2f * Spacing(Mathf.Max(Mathf.Max(Mathf.Abs(p.x), Mathf.Abs(p.z)), Mathf.Max(Mathf.Abs(_last.x), Mathf.Abs(_last.z))));
                     if (step - allow > Into.Excess) { Into.Excess = step - allow; Into.Step = step; Into.Allow = allow; }
+                    var top = Mathf.Max(agent.speed, Walker.JogSpeed);
+                    if (v.magnitude / top > (Into.Top > 0f ? Into.Fastest / Into.Top : 0f)) { Into.Fastest = v.magnitude; Into.Top = top; }
+                    _lastV = v.magnitude;
                 }
                 _last = p; _have = true;
             }
@@ -255,11 +270,12 @@ namespace SecondFace.Tests
             yield return WalkTo(walk, dest.Value, follower, watch);
             yield return Settled(walk, follower, watch);
             var gap = Flat(follower.transform.position, walk.Walker.transform.position);
-            Debug.Log($"PartyTests: after 30 m the companion stands {gap:0.00} m off (nearest {watch.Nearest:0.00} m, the step furthest past its frame's walk {watch.Step:0.000} m against {watch.Allow:0.000}, top pace {watch.Pace:0.00})");
+            Debug.Log($"PartyTests: after 30 m the companion stands {gap:0.00} m off (nearest {watch.Nearest:0.00} m, the step furthest past its frame's walk {watch.Step:0.000} m against {watch.Allow:0.000}, the fastest {watch.Fastest:0.0000} m/s against a top of {watch.Top:0.00}, top pace {watch.Pace:0.00})");
             Assert.That(gap, Is.LessThanOrEqualTo(4f), "kept up: a few metres off when the player stops");
             Assert.That(gap, Is.GreaterThan(0.9f), "beside, not on top of the player");
             Assert.That(watch.Nearest, Is.GreaterThan(0.45f), "never inside the player");
-            Assert.That(watch.Excess, Is.LessThanOrEqualTo(0f), $"walked the whole way (no jump in view): a step of {watch.Step:0.000} m in a frame its top speed walks {watch.Allow:0.000} m in");
+            Assert.That(watch.Excess, Is.LessThanOrEqualTo(0f), $"walked the whole way (no placement in view): a step of {watch.Step:0.0000} m in a frame its velocity walks {watch.Allow:0.0000} m in");
+            Assert.That(watch.Fastest, Is.LessThanOrEqualTo(watch.Top * (1f + 0.000771f)), $"never past their top speed: {watch.Fastest:0.0000} m/s against {watch.Top:0.00} (the agent's own overshoot allowed: 0.000771)");
             Assert.That(watch.Pace, Is.GreaterThan(1f), "their legs went at the pace (the locomotion's Speed)");
 
             // ---- a fight: they are among the player's side; down, they get up, never dead ----

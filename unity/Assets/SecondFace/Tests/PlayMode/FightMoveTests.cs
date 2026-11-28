@@ -22,12 +22,16 @@ namespace SecondFace.Tests
 
         private static IEnumerator Wait(float s) { var t = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup - t < s) yield return null; }
 
+        /// <summary>How long a move is watched after its end (s of time, not frames: 30 frames were 1.3 s at the editor's 42-45 ms frames
+        /// and ran into the unit's next move), cut short by the same unit's next move (T1, ruled 2026-11-28).</summary>
+        private const float AfterSeconds = 0.5f;
+
         /// <summary>Each watched move, frame by frame: the body's place on the ground, the frame's time and the locomotion's Speed.</summary>
         private sealed class Move
         {
             public string Unit; public Vector3 From, Goal; public float Planned; public float Settle = -1f; public bool Done;
             public readonly List<Vector3> At = new(); public readonly List<float> Dt = new(); public readonly List<float> Speed = new();
-            public Transform Body; public Animator Animator; public int After; public int EndAt = -1;
+            public Transform Body; public Animator Animator; public int EndAt = -1; public float EndTime = -1f; public bool Cut;
         }
 
         [DefaultExecutionOrder(10000)]
@@ -38,8 +42,7 @@ namespace SecondFace.Tests
             {
                 foreach (var m in Moves)
                 {
-                    if (m.Body == null || (m.Done && m.After <= 0)) continue;
-                    if (m.Done) m.After--;
+                    if (m.Body == null || (m.Done && (m.Cut || Time.time - m.EndTime > AfterSeconds))) continue;
                     var p = m.Body.position; m.At.Add(new Vector3(p.x, 0f, p.z)); m.Dt.Add(Time.deltaTime);
                     m.Speed.Add(m.Animator != null ? m.Animator.GetFloat("Speed") : float.NaN);
                 }
@@ -77,7 +80,7 @@ namespace SecondFace.Tests
             PartyTests.Quiet(walk);
             Assert.That(boot.Save("fight_moves"), Is.Not.Null, "saved before the fight");
             var logs = new List<(string Tag, List<string> Lines)>();
-            var bad = new List<string>(); var seen = 0;
+            var bad = new List<string>(); var seen = 0; var cut = 0;
             foreach (var (tag, recentre) in new[] { ("A", true), ("B", false), ("A'", true), ("B'", false) })
             {
                 Assert.That(boot.Load("fight_moves"), Is.True, "loaded");
@@ -99,12 +102,13 @@ namespace SecondFace.Tests
                 void Begun(BattleUnit u, Transform body, Vector3 from, Vector3 goal, float planned)
                 {
                     var m = new Move { Unit = u.C.Id, From = from, Goal = goal, Planned = planned, Body = body, Animator = body.GetComponentInChildren<Animator>() };
+                    foreach (var o in watch.Moves) if (o.Unit == m.Unit && o.Done && !o.Cut && Time.time - o.EndTime <= AfterSeconds) o.Cut = true;
                     watch.Moves.Add(m); watch.Now = m;
                 }
                 void Ended(BattleUnit u, Transform body, Vector3 goal)
                 {
                     if (watch.Now == null) return;
-                    watch.Now.Settle = PlaceholderUnitView.LastSettleAny; watch.Now.EndAt = watch.Now.At.Count; watch.Now.Done = true; watch.Now.After = 30; watch.Now = null;
+                    watch.Now.Settle = PlaceholderUnitView.LastSettleAny; watch.Now.EndAt = watch.Now.At.Count; watch.Now.Done = true; watch.Now.EndTime = Time.time; watch.Now = null;
                 }
                 g.SetFlag("tribute_fight", true);
                 walk.Settle();
@@ -168,7 +172,8 @@ namespace SecondFace.Tests
                     {
                         var peak = sp.Max();
                         for (var i = 1; i < sp.Count; i++) if (sp[i - 1] - sp[i] > 0.25f * Mathf.Max(0.5f, peak)) { bad.Add($"{who}: the locomotion's Speed drops {sp[i - 1]:0.00} -> {sp[i]:0.00} in a frame (no stop blend)"); break; }
-                        if (sp[^1] > 0.15f) bad.Add($"{who}: the locomotion's Speed still {sp[^1]:0.00} half a second after the stop");
+                        if (!m.Cut && sp[^1] > 0.15f) bad.Add($"{who}: the locomotion's Speed still {sp[^1]:0.00} half a second after the stop");
+                        if (m.Cut) cut++;
                     }
                     var frameStep = Walker.WalkSpeed / 60f;
                     if (m.Settle > frameStep) bad.Add($"{who}: settled {m.Settle * 1000f:0.0} mm onto its spot, more than a walking frame's step ({frameStep * 1000f:0.0} mm)");
@@ -180,7 +185,7 @@ namespace SecondFace.Tests
                 Assert.That(walk.Combat.Active, Is.False, $"{tag}: the fight ended before the next load");
             }
             Combat.Recentres = true;
-            Debug.Log($"FightMoveTests: {logs.Count} fights ({string.Join(", ", logs.Select(l => $"{l.Tag} {l.Lines.Count} lines"))}), {seen} watched moves judged");
+            Debug.Log($"FightMoveTests: {logs.Count} fights ({string.Join(", ", logs.Select(l => $"{l.Tag} {l.Lines.Count} lines"))}), {seen} watched moves judged ({cut} with the unit's next move within half a second of the stop)");
             var a0 = logs[0].Lines;
             foreach (var (t, l) in logs.Skip(1))
             {

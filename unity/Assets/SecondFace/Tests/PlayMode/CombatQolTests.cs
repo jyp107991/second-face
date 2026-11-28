@@ -244,7 +244,15 @@ namespace SecondFace.Tests
         /// how many frames a conversation was open, the live camera was not the rig's, the followed was off the screen while the
         /// rig's focus was on them (within 0.5 m), and a conversation's camera stood past its blend out. A frame counts only while the
         /// fight is still on when it is sampled: the frame it ends in is not the fight's (a tree asked for mid-fight opens in it, once it
-        /// is over, as ruled 2026-11-28; counted, it read as a conversation open during the fight).</summary>
+        /// is over, as ruled 2026-11-28; counted, it read as a conversation open during the fight). The followed is judged on the
+        /// screen once the rig has settled on them after the director turned to them (<see cref="SettleSeconds"/>): until then the
+        /// camera pans to them, as any game's does.</summary>
+        /// <summary>The rig's settle on a new focus: its focus eases there by SmoothDamp over smoothTime = FocusSeconds / 2 (OrbitRig's
+        /// own, at least 0.02 s), a critically damped spring (omega = 2 / smoothTime) whose residual after a step is (1 + omega t) e^(-omega t);
+        /// it is within 2 % at omega t = 5.834, so 2.92 smoothTimes (0.66 s at the fight's base 0.45 s and pace 1). Ruled 2026-11-28: the
+        /// frames a fighter is off the screen within it are the camera's pan to them (u11: 2 frames, 0 and 1 after a switch).</summary>
+        internal static float SettleSeconds(OrbitRig rig) => 2.917f * Mathf.Max(0.02f, rig.FocusSeconds * 0.5f);
+
         private static IEnumerator Watched(Walkabout walk, Camera cam, int[] n, List<string> first, float limit, System.Action<int> atFrame = null)
         {
             var c = walk.Combat; var rig = RigCamera(walk);
@@ -252,6 +260,7 @@ namespace SecondFace.Tests
             IEnumerator Play() { while (c.Active && running) { if (c.PlayersTurn) yield return c.PlayerTurnByAi(); yield return null; } }
             var co = walk.StartCoroutine(Play());
             var t0 = Time.realtimeSinceStartup; var f = 0;
+            Transform folWas = null; var folSince = 0f;
             try
             {
                 while (c.Active && Time.realtimeSinceStartup - t0 < limit)
@@ -265,7 +274,8 @@ namespace SecondFace.Tests
                     if (open) n[1]++;
                     if (live != rig) n[2]++;
                     var fol = c.CameraDirector != null ? c.CameraDirector.Following : null;
-                    if (fol != null && walk.Rig.Focus is { } fc && new Vector2(fc.x - fol.position.x, fc.z - fol.position.z).magnitude < 0.5f && !OnScreen(cam, fol)) n[3]++;
+                    if (fol != folWas) { folWas = fol; folSince = Time.time; }
+                    if (fol != null && Time.time - folSince >= SettleSeconds(walk.Rig) && walk.Rig.Focus is { } fc && new Vector2(fc.x - fol.position.x, fc.z - fol.position.z).magnitude < 0.5f && !OnScreen(cam, fol)) n[3]++;
                     if (Time.realtimeSinceStartup - t0 > ConversationCamera.Blend + 0.5f && Object.FindAnyObjectByType<ConversationCamera>() != null) n[4]++;
                     if (first.Count < 3 && (open || live != rig)) first.Add($"f{f}: conversation {(open ? "open" : "closed")}, live {live ?? "-"}");
                 }
@@ -322,7 +332,7 @@ namespace SecondFace.Tests
             Assert.That(c.Active, Is.False, "the fight ended within the limit");
             Assert.That(n[1], Is.Zero, "no conversation open during the fight");
             Assert.That(n[2], Is.Zero, $"the live camera the rig's from the fight's first frame ({string.Join("; ", first)})");
-            Assert.That(n[3], Is.Zero, "the followed on the screen whenever the rig's focus is on them");
+            Assert.That(n[3], Is.Zero, "the followed on the screen whenever the rig's focus is on them, once the rig has settled on them");
             Assert.That(n[4], Is.Zero, "no conversation's camera past its blend out");
             // after it: the tree the world asked for opens first (it waits for nobody's walk)
             var treeOpened = false;
