@@ -258,6 +258,8 @@ namespace SecondFace.Game.Play
         /// the legs' speed from the same profile (<see cref="Arrival.Legs"/>). The agent's own braking is off for the move (see Walk).
         /// The distance left is the flat distance along the battle's planned path (<see cref="Arrival.Left"/>, ruled 2026-11-28), not
         /// the agent's remainingDistance; with no path, the flat distance to the goal.</summary>
+        /// <summary>TraceTemp (relaunch 21): each frame's profile (left, dt, |v|, pace, sqrt(2a after), left/dt, corners, speed set, frame).</summary>
+        public static System.Action<NavMeshAgent, float[]> TraceTemp;
         private static float Profile(NavMeshAgent ag, Vector3 goal, float pace, float damp, IReadOnlyList<Vector3> path)
         {
             float left;
@@ -266,6 +268,7 @@ namespace SecondFace.Game.Play
             // (and slow enough at each corner ahead on the battle's path to turn within its own radius, at its own acceleration: F2)
             var v = ag.velocity; v.y = 0f;
             ag.speed = Mathf.Min(Arrival.Top(pace, left, Time.deltaTime, v.magnitude), Arrival.Corners(pace, path, ag.transform.position, ag.acceleration, ag.radius));
+            TraceTemp?.Invoke(ag, new[] { left, Time.deltaTime, v.magnitude, pace, Mathf.Sqrt(2f * Arrival.Deceleration * Mathf.Max(0f, left - v.magnitude * Time.deltaTime)), left / Mathf.Max(1e-4f, Time.deltaTime), Arrival.Corners(pace, path, ag.transform.position, ag.acceleration, ag.radius), ag.speed, Time.frameCount });   // TraceTemp (relaunch 21)
             return Arrival.Legs(v.magnitude, left, damp);
         }
 

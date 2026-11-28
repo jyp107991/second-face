@@ -158,6 +158,7 @@ namespace SecondFace.Game.Play
             var hostile = Turned();
             if (hostile.Count == 0) return false;
             Starting?.Invoke();   // (saved first: a fight lost goes back to just before it)
+            Debug.Log($"TraceTemp fight begins (Check, fromTalk {fromTalk}) at {Time.unscaledTime:0.0}: {string.Join(",", hostile.Select(p => p.Def.Id + (p.Def.HostileIf != null && Logic.Test(p.Def.HostileIf, Walkabout.Game) ? ":if" : "") + (Walkabout.Game.Npcs.TryGetValue(p.Def.Id, out var ns) && ns.Hostile == true ? ":save" : "")))}; quiet until {_quietUntil:0.0}\n{System.Environment.StackTrace}");   // TraceTemp (relaunch 21)
             StartCoroutine(Fight(hostile, Time.unscaledTime - _talkAt < 5f));
             return true;
         }
@@ -213,6 +214,7 @@ namespace SecondFace.Game.Play
             _quietUntil = -100f;
             _talkAt = Time.unscaledTime;
             Starting?.Invoke();
+            Debug.Log($"TraceTemp fight begins (Begin, target {target?.Def?.Id}, pit {pit != null}) at {Time.unscaledTime:0.0}: {string.Join(",", hostile.Select(p => p.Def.Id + (p.Def.HostileIf != null && Logic.Test(p.Def.HostileIf, Walkabout.Game) ? ":if" : "") + (Walkabout.Game.Npcs.TryGetValue(p.Def.Id, out var ns) && ns.Hostile == true ? ":save" : "")))}\n{System.Environment.StackTrace}");   // TraceTemp (relaunch 21)
             StartCoroutine(Fight(hostile, true, pit));
             return true;
         }
