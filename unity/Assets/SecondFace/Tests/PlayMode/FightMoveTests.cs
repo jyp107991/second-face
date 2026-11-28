@@ -56,6 +56,8 @@ namespace SecondFace.Tests
             public readonly List<Vector3> At = new(); public readonly List<float> Dt = new(); public readonly List<float> Speed = new();
             public Transform Body; public Animator Animator; public int EndAt = -1; public float EndTime = -1f; public bool Cut;
             public readonly List<Vector3> Corners = new();
+            /// <summary>The body's agent's radius and acceleration as the move began (a fallen body may be gone by the judging).</summary>
+            public float Radius = 0.28f, TurnAccel = 6f;
         }
 
         /// <summary>A move's distance left from <paramref name="at"/> (ruled 2026-11-28, the game's own definition, Arrival.Left, written
@@ -148,6 +150,7 @@ namespace SecondFace.Tests
                 {
                     var m = new Move { Unit = u.C.Id, From = from, Goal = goal, Planned = planned, Body = body, Animator = body.GetComponentInChildren<Animator>() };
                     if (corners != null) m.Corners.AddRange(corners);
+                    if (body.GetComponent<UnityEngine.AI.NavMeshAgent>() is { } bag) { m.Radius = bag.radius; m.TurnAccel = bag.acceleration; }
                     foreach (var o in watch.Moves) if (o.Unit == m.Unit && o.Done && !o.Cut && Time.time - o.EndTime <= AfterSeconds) o.Cut = true;
                     watch.Moves.Add(m); watch.Now = m;
                 }
@@ -197,7 +200,7 @@ namespace SecondFace.Tests
                     // float steps at its place; not the path's length (ruled 2026-11-28: F2 was designed on the swing, not on the length)
                     if (m.Corners.Count >= 2)
                     {
-                        var rad = m.Body.GetComponent<UnityEngine.AI.NavMeshAgent>() is { } lag ? lag.radius : 0.28f;
+                        var rad = m.Radius;
                         var worst = 0f; var worstAt = 0;
                         for (var i = 0; i <= end; i++) { var l = Lateral(m.Corners, m.At[i]); if (l > worst) { worst = l; worstAt = i; } }
                         var lim = rad + 2f * FloatStep(Mathf.Max(Mathf.Abs(m.At[worstAt].x), Mathf.Abs(m.At[worstAt].z)));
