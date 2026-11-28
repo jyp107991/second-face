@@ -117,6 +117,36 @@ namespace SecondFace.Game.Play
             _quietUntil = -100f;
         }
 
+        /// <summary>The fight left by a load or the title (<see cref="Walkabout.Drop"/>): stopped where it stands, nothing of it written
+        /// to the game (ruled 2026-11-28: a fight that ran on over a load wrote its deaths and wounds into the game loaded). Every
+        /// coroutine this component runs while a fight is on is the fight's (the fight, its turns, the player's actions), so all stop;
+        /// the turns' holds on the floating origin are released here, as a stopped coroutine runs no finally; the presentation is torn
+        /// down as <see cref="Finish"/> does, without the results; no <see cref="Ended"/> is raised (what follows is the load's).</summary>
+        public void Abandon()
+        {
+            if (!Active) return;
+            StopAllCoroutines();
+            foreach (var h in _holds) WorldOrigin.Release(h);
+            _holds.Clear();
+            if (Walkabout != null && Walkabout.Input != null) Walkabout.Input.GroundTap = null;
+            if (Walkabout != null && Walkabout.Pad != null) Walkabout.Pad.Fight = null;
+            ClearPreview();
+            _overlay?.Clear();
+            _camera?.End();
+            foreach (var ev in _views.Values)
+            {
+                try { ev.OnEnd(); }
+                catch (System.Exception e) { Debug.LogWarning($"Combat: a fighter's view did not end with the fight left: {e.Message}"); }
+            }
+            ShowBar(false);
+            _battle = null; _acting = null; _pit = null; _undo = null; _playerDone = false; LastSummary = null;
+            _bodies.Clear(); _people.Clear(); _controlled.Clear(); _companions.Clear(); _fallen.Clear(); _views.Clear(); _portraits.Clear(); _intents.Clear();
+            Debug.Log("Combat: the fight left (a load or the title): stopped, nothing of it written to the game");
+        }
+
+        /// <summary>The floating origin's holds the fight's turns have taken and not yet released (<see cref="Abandon"/>).</summary>
+        private readonly HashSet<int> _holds = new();
+
         /// <summary>Starts a fight if anyone standing near has turned hostile. <paramref name="fromTalk"/>: the story just
         /// moved on in words (a conversation's choice): a fight that starts from it is the player's side's move first.</summary>
         public bool Check(bool fromTalk = false)

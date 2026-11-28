@@ -196,7 +196,7 @@ namespace SecondFace.Game.Play
         public void Drop()
         {
             _era++;
-            if (Combat != null) Combat.Clear();
+            if (Combat != null) { Combat.Abandon(); Combat.Clear(); }
         }
         private int _era;
 
@@ -715,12 +715,13 @@ namespace SecondFace.Game.Play
                     Provoke(person, pit, true);
                     break;
                 case "dialogue":
+                    // (never into a fight: TreeAfter)
                     var tree = (string)data?["tree"];
-                    if (!string.IsNullOrEmpty(tree)) StartCoroutine(AfterTalk(() => OpenTree(tree, (string)data["name"] ?? "")));
+                    if (!string.IsNullOrEmpty(tree)) StartCoroutine(TreeAfter(tree, () => OpenTree(tree, (string)data["name"] ?? "")));
                     break;
                 case "reverie":
                     var memory = (string)data?["tree"];
-                    if (!string.IsNullOrEmpty(memory)) StartCoroutine(AfterTalk(() => OpenReverie(memory, (string)data["name"])));
+                    if (!string.IsNullOrEmpty(memory)) StartCoroutine(TreeAfter(memory, () => OpenReverie(memory, (string)data["name"])));
                     break;
                 case "title":
                     ShowTitle((string)data?["text"] ?? "");
@@ -766,6 +767,8 @@ namespace SecondFace.Game.Play
         /// tree is unknown or has nothing to say now.</summary>
         public DialoguePanel OpenTree(string tree, string name)
         {
+            // (never while a fight is on, ruled 2026-11-28: no fight action opens one; the world's ask waits, TreeAfter)
+            if (Combat != null && Combat.Active) return null;
             var ui = UIService.Instance;
             if (ui == null || string.IsNullOrEmpty(tree) || !Registry.Dialogues.TryGetValue(tree, out var def)) return null;
             ClockToGame();
@@ -900,6 +903,22 @@ namespace SecondFace.Game.Play
             return !Combat.Hostile(Game, p);
         }
 
+        /// <summary>A tree the world asks for (the content's dialogue and reverie events) opens as the conversation that asked
+        /// closes, as <see cref="AfterTalk"/>; never into a fight (ruled 2026-11-28): asked for while a fight is on or about to
+        /// start, it waits until the fight is wholly over (and any conversation then open has closed) and opens only if it still
+        /// has something to say, its conditions read then; otherwise it is dropped (said in the log).</summary>
+        private IEnumerator TreeAfter(string tree, System.Func<DialoguePanel> open)
+        {
+            var era = _era;
+            yield return null;
+            if (era != _era) yield break;
+            if (Conversation != null && Conversation.IsOpen) Conversation.Close();
+            var fought = false;
+            while (_provoking > 0 || (Combat != null && Combat.Active)) { fought = true; yield return null; if (era != _era) yield break; }
+            if (fought) while (Conversation != null && Conversation.IsOpen) { yield return null; if (era != _era) yield break; }
+            if (open() == null && fought) Debug.Log($"Walkabout: the tree {tree} dropped: the fight overtook it (it has nothing to say now)");
+        }
+
         /// <summary>Closes the conversation (after the choice that asked has run) and then does something.</summary>
         private IEnumerator AfterTalk(System.Action then)
         {
@@ -1014,6 +1033,7 @@ namespace SecondFace.Game.Play
         /// <summary>A talking prop's conversation (a sign, the pumps, a bed): false when it has none to give.</summary>
         public bool LookAt(Interactable thing, MapDef map)
         {
+            if (Combat != null && Combat.Active) return false;   // (never while a fight is on, as OpenConversation)
             var ui = UIService.Instance;
             if (ui == null || thing == null || map?.Talk == null || !map.Talk.TryGetValue(thing.Id, out var talk)
                 || !Registry.Dialogues.TryGetValue(talk.Dialogue, out var def)) return false;

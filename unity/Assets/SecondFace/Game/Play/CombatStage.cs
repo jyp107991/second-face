@@ -107,8 +107,9 @@ namespace SecondFace.Game.Play
         {
             // (a sequence in flight that keeps Unity points across frames: the floating origin waits for it, §19.1)
             var hold = WorldOrigin.Hold("a fighter's turn", 60f);
+            _holds.Add(hold);   // (released by Abandon if the fight is left mid-turn)
             try { yield return AiTurnBody(u); }
-            finally { WorldOrigin.Release(hold); }
+            finally { WorldOrigin.Release(hold); _holds.Remove(hold); }
         }
 
                 private IEnumerator AiTurnBody(BattleUnit u)

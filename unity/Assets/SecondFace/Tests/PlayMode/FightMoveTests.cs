@@ -253,5 +253,92 @@ namespace SecondFace.Tests
             t0 = Time.realtimeSinceStartup;
             while (Time.realtimeSinceStartup - t0 < 60f && walk.Combat.Active) yield return null;
         }
+        /// <summary>A save's game state as the save holds it, without the walker's footing and the play time (a placing and the clock
+        /// rewrite them; nothing a fight does is in either).</summary>
+        private static Newtonsoft.Json.Linq.JObject Saved(Bootstrap boot, string slot)
+        {
+            var f = boot.Session.Read(slot);
+            Assert.That(f?.State, Is.Not.Null, $"the save {slot} read back");
+            var j = Newtonsoft.Json.Linq.JObject.FromObject(f.State, Newtonsoft.Json.JsonSerializer.Create(SecondFace.Core.Save.SaveManager.Json));
+            j.Remove("Spot"); j.Remove("PlaytimeSec"); j.Remove("Minutes");
+            return j;
+        }
+
+        /// <summary>A fight left by a load writes nothing into the game loaded (ruled 2026-11-28: the fight ran on over a load, and its end
+        /// wrote its deaths and wounds into the loaded game). Shale's raiders' fight from a save runs until someone is down or six of its
+        /// actions are taken; the save from before it is loaded mid-fight: the fight is gone in the same call, no hold of it is left on the
+        /// floating origin, the loaded game saved again is the save it came from (the walker's footing, the clock and the play time
+        /// aside), and the same fight begins again as soon as its people stand.</summary>
+        [UnityTest, Timeout(1200000)]
+        public IEnumerator AFightLeftByALoadLeavesNothingInTheLoadedGame()
+        {
+            Bootstrap boot = null;
+            yield return BootTests.Boot(b => boot = b);
+            var walk = boot.Walkabout;
+            yield return BootTests.TownSettled(() => walk.Townsfolk, "the town's people");
+            var g = walk.Game;
+            foreach (var id in new[] { "npc_rd_t1", "npc_rd_t2", "npc_rd_t3", "npc_rd_t4" }) g.Npcs[id] = new SecondFace.Core.State.NpcSave { Hp = 1 };
+            g.SetFlag("tribute_day", true);
+            walk.Settle();
+            var t0 = Time.realtimeSinceStartup;
+            Townsperson raider = null;
+            while (Time.realtimeSinceStartup - t0 < 60f && (raider = walk.People.StandingPeople.FirstOrDefault(p => p != null && p.Def != null && p.Def.Id == "npc_rd_t1")) == null) { PartyTests.Quiet(walk); yield return null; }
+            Assert.That(raider, Is.Not.Null, "the raiders came");
+            var near = raider.transform.position + (walk.Walker.transform.position - raider.transform.position).normalized * 9f;
+            if (UnityEngine.AI.NavMesh.SamplePosition(near, out var nh, 4f, UnityEngine.AI.NavMesh.AllAreas) && walk.Walker.GoTo(nh.position))
+            {
+                t0 = Time.realtimeSinceStartup;
+                while (Time.realtimeSinceStartup - t0 < 60f && walk.Walker.Goal != null) { PartyTests.Quiet(walk); yield return null; }
+            }
+            yield return Wait(3f);
+            PartyTests.Quiet(walk);
+            Assert.That(boot.Save("fight_left"), Is.Not.Null, "saved before the fight");
+            var before = Saved(boot, "fight_left");
+            // the fight, run until it has done something to the world
+            g.SetFlag("tribute_fight", true);
+            walk.Settle();
+            t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < 30f && !walk.Combat.Active) { PartyTests.Quiet(walk); if (!walk.Busy) walk.Combat.Check(true); yield return Wait(0.5f); }
+            Assert.That(walk.Combat.Active, Is.True, "the fight began");
+            int acts = 0, downs = 0;
+            void Count(string msg, string st, LogType lt) { if (msg.StartsWith("Combat AI:")) acts++; if (msg.StartsWith("Combat log:") && msg.Contains(" is down")) downs++; }
+            Application.logMessageReceived += Count;
+            t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < 120f && walk.Combat.Active && downs == 0 && acts < 6) { if (walk.Combat.PlayersTurn) yield return walk.Combat.PlayerTurnByAi(); yield return null; }
+            Application.logMessageReceived -= Count;
+            Assert.That(walk.Combat.Active, Is.True, $"the fight still on when the game is loaded ({acts} actions, {downs} down; else this proves nothing)");
+            // the save from before it, loaded mid-fight
+            Assert.That(boot.Load("fight_left"), Is.True, "loaded");
+            Assert.That(walk.Combat.Active, Is.False, "the fight left in the same call as the load");
+            yield return null;
+            t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < 300f && (boot.Walkabout == null || !boot.Walkabout.Ready || !boot.Walkabout.Placed)) yield return null;
+            walk = boot.Walkabout; g = walk.Game;
+            Assert.That(walk.Combat.Active, Is.False, "no fight on in the game loaded");
+            t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < 5f && SecondFace.Game.World.WorldOrigin.Held) yield return null;
+            Assert.That(SecondFace.Game.World.WorldOrigin.Held, Is.False, "no hold of the fight left on the floating origin (its turns hold it 30-60 s)");
+            // the round trip: the game loaded, saved again, is the save it came from
+            Assert.That(boot.Save("fight_left_again"), Is.Not.Null, "the game loaded saved again");
+            var again = Saved(boot, "fight_left_again");
+            var differ = before.Properties().Select(q => q.Name).Union(again.Properties().Select(q => q.Name))
+                .Where(k => !Newtonsoft.Json.Linq.JToken.DeepEquals(before[k], again[k])).ToList();
+            Assert.That(differ, Is.Empty, "the game loaded is the save it came from; differ: " + string.Join(", ", differ.Select(k => $"{k}: {Clip(before[k])} against {Clip(again[k])}")));
+            // and the same fight begins again at once
+            yield return BootTests.TownSettled(() => walk.Townsfolk, "the town's people");
+            t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < 60f && !walk.People.StandingPeople.Any(p => p != null && p.Def != null && p.Def.Id == "npc_rd_t1")) { PartyTests.Quiet(walk); yield return null; }
+            PartyTests.Quiet(walk);
+            g.SetFlag("tribute_fight", true);
+            walk.Settle();
+            t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < 10f && !walk.Combat.Active) { PartyTests.Quiet(walk); if (!walk.Busy) walk.Combat.Check(true); yield return Wait(0.5f); }
+            Assert.That(walk.Combat.Active, Is.True, "the same fight began again after the load");
+            walk.Combat.Battle.Standoff();
+            t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < 60f && walk.Combat.Active) yield return null;
+        }
+
+        private static string Clip(Newtonsoft.Json.Linq.JToken t) { var x = t == null ? "(none)" : t.ToString(Newtonsoft.Json.Formatting.None); return x.Length > 300 ? x.Substring(0, 300) + "..." : x; }
     }
 }

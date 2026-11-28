@@ -511,8 +511,9 @@ namespace SecondFace.Game.Play
         {
             // (a sequence in flight that keeps Unity points across frames: the floating origin waits for it, §19.1)
             var hold = WorldOrigin.Hold("the player's action in a fight", 30f);
+            _holds.Add(hold);   // (released by Abandon if the fight is left mid-action)
             try { yield return RunBody(step, keepUndo); }
-            finally { WorldOrigin.Release(hold); }
+            finally { WorldOrigin.Release(hold); _holds.Remove(hold); }
         }
 
                 private IEnumerator RunBody(IEnumerator step, bool keepUndo = false)

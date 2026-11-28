@@ -243,7 +243,7 @@ namespace SecondFace.Tests
         /// <summary>Every frame of a fight from its first until it is over (the player's turns played by the AI), within a limit:
         /// how many frames a conversation was open, the live camera was not the rig's, the followed was off the screen while the
         /// rig's focus was on them (within 0.5 m), and a conversation's camera stood past its blend out.</summary>
-        private static IEnumerator Watched(Walkabout walk, Camera cam, int[] n, List<string> first, float limit)
+        private static IEnumerator Watched(Walkabout walk, Camera cam, int[] n, List<string> first, float limit, System.Action<int> atFrame = null)
         {
             var c = walk.Combat; var rig = RigCamera(walk);
             var running = true;
@@ -256,6 +256,7 @@ namespace SecondFace.Tests
                 {
                     yield return null;
                     f++; n[0]++;
+                    atFrame?.Invoke(f);
                     var open = walk.Conversation != null && walk.Conversation.IsOpen;
                     var live = Live(cam);
                     if (open) n[1]++;
@@ -272,8 +273,8 @@ namespace SecondFace.Tests
         /// <summary>The fight's camera from a fight's first turn, and a talk asked for with the fight waits for its end (ruled
         /// 2026-11-28): a word with a person comes to blows and, in the same choice, asks a bystander and the fighter to come and
         /// talk. The fight is framed by the rig's camera from its first frame, the followed on the screen, and no conversation opens
-        /// while it is on; once it is over the bystander's talk opens (they stand, alive, not turned) and the fighter's is dropped
-        /// (they turned).</summary>
+        /// while it is on, nor a tree the world asks for mid-fight (the content's dialogue event); once it is over the tree opens,
+        /// then the bystander's talk (they stand, alive, not turned), and the fighter's is dropped (they turned).</summary>
         [UnityTest, Timeout(1800000)]
         public IEnumerator AFightFromAWordHasTheFightsCameraAndATalkAskedForWaitsForItsEnd()
         {
@@ -307,14 +308,30 @@ namespace SecondFace.Tests
             while (Time.realtimeSinceStartup - t0 < 10f && !c.Active) yield return null;
             Assert.That(c.Active, Is.True, "the fight started");
             var n = new int[5]; var first = new List<string>();
-            yield return Watched(walk, cam, n, first, 600f);
+            // a tree the world asks for mid-fight (the content's dialogue event, through the walkabout's own handler)
+            var later = Tree("t_qol_later", "[]");
+            var onEvent = typeof(Walkabout).GetMethod("OnEvent", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+            Assert.That(onEvent, Is.Not.Null, "the walkabout's event handler");
+            var asked = -1;
+            yield return Watched(walk, cam, n, first, 600f, f => { if (f == 30 && c.Active) { asked = f; onEvent.Invoke(walk, new object[] { "dialogue", JToken.Parse($"{{\"tree\":\"{later}\",\"name\":\"Test\"}}") }); } });
+            Assert.That(asked, Is.EqualTo(30), "the tree asked for in the fight's 30th frame");
             Debug.Log($"CombatQolTests: a fight from a word: {n[0]} frames, a conversation open {n[1]}, the live camera not the rig's {n[2]}, the followed off the screen under the rig's focus {n[3]}, a conversation's camera past its blend {n[4]}; {string.Join("; ", first)}");
             Assert.That(c.Active, Is.False, "the fight ended within the limit");
             Assert.That(n[1], Is.Zero, "no conversation open during the fight");
             Assert.That(n[2], Is.Zero, $"the live camera the rig's from the fight's first frame ({string.Join("; ", first)})");
             Assert.That(n[3], Is.Zero, "the followed on the screen whenever the rig's focus is on them");
             Assert.That(n[4], Is.Zero, "no conversation's camera past its blend out");
-            // after it: the bystander's talk opens, the fighter's is dropped
+            // after it: the tree the world asked for opens first (it waits for nobody's walk)
+            var treeOpened = false;
+            t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < 10f && !treeOpened)
+            {
+                treeOpened = walk.Conversation != null && walk.Conversation.IsOpen && walk.Conversation.View != null && walk.Conversation.View.Options.Any(o => o.Id == later + ".go");
+                yield return null;
+            }
+            Assert.That(treeOpened, Is.True, "the tree asked for mid-fight opened after it");
+            walk.Conversation.Close();
+            // then the bystander's talk opens, the fighter's is dropped
             ConversationCamera shots = null;
             t0 = Time.realtimeSinceStartup;
             while (Time.realtimeSinceStartup - t0 < 45f && shots == null)
