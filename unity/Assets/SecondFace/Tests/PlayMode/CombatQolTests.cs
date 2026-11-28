@@ -198,6 +198,19 @@ namespace SecondFace.Tests
         }
 
         /// <summary>The rig's own camera's name (the game's view).</summary>
+        /// <summary>The brain's blend now (by reflection, as <see cref="Live"/>): whether one is under way, its target (the incoming
+        /// camera: what <see cref="Live"/> reads during a blend) and its length in seconds.</summary>
+        internal static (bool Blending, string To, float Duration) BlendNow(Camera cam)
+        {
+            var brain = cam != null ? cam.GetComponents<MonoBehaviour>().FirstOrDefault(m => m != null && m.GetType().Name == "CinemachineBrain") : null;
+            if (brain == null || !(bool)(brain.GetType().GetProperty("IsBlending")?.GetValue(brain) ?? false)) return (false, null, 0f);
+            var blend = brain.GetType().GetProperty("ActiveBlend")?.GetValue(brain);
+            if (blend == null) return (false, null, 0f);
+            var to = blend.GetType().GetField("CamB")?.GetValue(blend);
+            var name = to != null ? (string)to.GetType().GetProperty("Name")?.GetValue(to) : null;
+            return (true, name, (float)(blend.GetType().GetField("Duration")?.GetValue(blend) ?? 0f));
+        }
+
         internal static string RigCamera(Walkabout walk) => (typeof(OrbitRig).GetProperty("Virtual")?.GetValue(walk.Rig) as Component)?.name;
 
         /// <summary>A body's chest on the screen.</summary>
@@ -333,10 +346,20 @@ namespace SecondFace.Tests
             Assert.That(walk.OpenConversation(them.GetComponent<Interactable>(), talk), Is.True, "a conversation open");
             yield return Wait(ConversationCamera.Blend + 0.2f);
             Assert.That(Live(cam), Is.Not.EqualTo(RigCamera(walk)), "the conversation's camera live (else this set-up proves nothing)");
+            var began = Time.time;   // (the frame the fight begins and the conversation's camera hands over)
             Assert.That(c.Begin(them), Is.True, "the fight begun");
             Assert.That(walk.Conversation == null || !walk.Conversation.IsOpen, Is.True, "the conversation closed as the fight began");
             yield return null;
             Assert.That(Live(cam), Is.EqualTo(RigCamera(walk)), "the rig's camera live from the fight's first frame");
+            // the fight's view eases in, as the overhead rule allows (ruled 2026-11-28; no cut asserted): from the next frame the brain
+            // blends with the rig's camera as its target, and the blend is over by its own time and one frame
+            var ease = BlendNow(cam);
+            Assert.That(ease.Blending, Is.True, "the brain blending toward the fight's view from the next frame");
+            Assert.That(ease.To, Is.EqualTo(RigCamera(walk)), "the blend's target the rig's camera");
+            Assert.That(ease.Duration, Is.GreaterThan(0f), "a blend with a length");
+            while (Time.time - began < ease.Duration) yield return null;
+            yield return null;
+            Assert.That(BlendNow(cam).Blending, Is.False, $"the blend over by its own time ({ease.Duration:0.00} s) and one frame");
             yield return Wait(ConversationCamera.Blend + 0.3f);
             Assert.That(Object.FindAnyObjectByType<ConversationCamera>(), Is.Null, "the conversation's camera gone once its blend is out");
             yield return MyTurn(walk);

@@ -57,8 +57,14 @@ namespace SecondFace.Game.Play
 
         /// <summary>Starts the conversation view on a camera (a brain is added if it has none), from the yaw the game view
         /// has now. blend: seconds to blend in and out (0 cuts).</summary>
+        /// <summary>TEMP (relaunch 17, never committed): every life of the conversation's camera.</summary>
+        public static System.Collections.Generic.List<string> TraceTemp;
+        private static void TraceTempAdd(string what) => TraceTemp?.Add($"{what} f{Time.frameCount} t{Time.time:0.000}\n{System.Environment.StackTrace}");
+        private void OnDestroy() => TraceTempAdd($"DESTROYED {GetInstanceID()}");
+
         public static ConversationCamera Begin(Camera camera, Transform player, Transform other, float blend = Blend)
         {
+            TraceTempAdd($"BEGIN (player {(player != null ? player.name : "-")}, other {(other != null ? other.name : "-")})");
             var go = new GameObject("Conversation camera");
             var cc = go.AddComponent<ConversationCamera>();
             cc.Player = player;
@@ -192,10 +198,13 @@ namespace SecondFace.Game.Play
             return true;
         }
 
-        /// <summary>Back to the game camera (blended), then gone.</summary>
+        /// <summary>Back to the game camera (blended), then gone. The hand-over is made in this call: Cinemachine re-sorts its queue
+        /// of cameras only in a camera's own Update, on enable or on <c>Prioritize</c>, so a priority dropped after the frame's
+        /// Updates (a coroutine; a fight's first step closing the conversation) left this camera live one frame more (2026-11-28).</summary>
         public void End()
         {
-            if (Virtual != null) Virtual.Priority = -1;
+            TraceTempAdd($"END {GetInstanceID()}");
+            if (Virtual != null) { Virtual.Priority = -1; Virtual.Prioritize(); }
             Destroy(gameObject, Blend + 0.1f);
         }
     }

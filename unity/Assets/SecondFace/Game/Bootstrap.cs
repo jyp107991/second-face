@@ -190,6 +190,7 @@ namespace SecondFace.Game
         public void Begin(GameState g, bool fresh = false)
         {
             if (Walkabout == null) return;
+            Walkabout.Drop();   // (the last game's queue first: a conversation closed for the load asks for nothing)
             UI?.CloseAll();
             Title = null;
             _awaitingSetDown = true;

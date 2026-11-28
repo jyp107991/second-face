@@ -107,6 +107,16 @@ namespace SecondFace.Game.Play
         private float _talkAt = -100f;
         private float _quietUntil = -100f;   // (a fight that broke off: not taken up again at once)
 
+        /// <summary>A game begun, loaded or left (<see cref="Walkabout.Drop"/>): the session's timers back to their start. A load returns
+        /// to the saved moment, not to the last timeline's truce: a fight that did not end in a win held its hostiles off for two
+        /// minutes over a load (found 2026-11-28, FightMoveTests).</summary>
+        public void Clear()
+        {
+            _nextCheck = 0f;
+            _talkAt = -100f;
+            _quietUntil = -100f;
+        }
+
         /// <summary>Starts a fight if anyone standing near has turned hostile. <paramref name="fromTalk"/>: the story just
         /// moved on in words (a conversation's choice): a fight that starts from it is the player's side's move first.</summary>
         public bool Check(bool fromTalk = false)
@@ -142,10 +152,11 @@ namespace SecondFace.Game.Play
         /// <paramref name="target"/> (the person being talked to) they turn hostile and are in it; with
         /// <paramref name="pit"/> it is a pit bout with them alone (<see cref="Pit"/>: fists and blades, nobody dies, the
         /// terms pay by the outcome). A truce that held after a lost fight does not stop it: the story asked.</summary>
-        public IEnumerator Provoke(Townsperson target = null, PitTerms pit = null)
+        public IEnumerator Provoke(Townsperson target = null, PitTerms pit = null, System.Func<bool> still = null)
         {
             var t0 = Time.unscaledTime;
             while (People != null && People.Settling && Time.unscaledTime - t0 < 5f) yield return null;
+            if (still != null && !still()) yield break;   // (the game it was asked in was left meanwhile: a load, the title)
             Begin(target, pit);
         }
 

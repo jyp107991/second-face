@@ -190,5 +190,68 @@ namespace SecondFace.Tests
             Assert.That(seen, Is.GreaterThan(0), "some moves were watched");
             Assert.That(bad, Is.Empty, string.Join("\n", bad));
         }
+
+        /// <summary>A fight that did not end in a win holds no truce over a load (found 2026-11-28: FightMoveTests' second fight never began,
+        /// the first having ended "fled"). Shale's raiders' fight from a save ends at once in a truce; in that game its quiet window holds
+        /// the hostiles off (the precondition: else this proves nothing); the save from before the fight is loaded and the same fight begins
+        /// again as soon as its people stand.</summary>
+        [UnityTest, Timeout(1200000)]
+        public IEnumerator AFightNotWonHoldsNoTruceOverALoad()
+        {
+            Bootstrap boot = null;
+            yield return BootTests.Boot(b => boot = b);
+            var walk = boot.Walkabout;
+            yield return BootTests.TownSettled(() => walk.Townsfolk, "the town's people");
+            var g = walk.Game;
+            foreach (var id in new[] { "npc_rd_t1", "npc_rd_t2", "npc_rd_t3", "npc_rd_t4" }) g.Npcs[id] = new SecondFace.Core.State.NpcSave { Hp = 1 };
+            g.SetFlag("tribute_day", true);
+            walk.Settle();
+            var t0 = Time.realtimeSinceStartup;
+            Townsperson raider = null;
+            while (Time.realtimeSinceStartup - t0 < 60f && (raider = walk.People.StandingPeople.FirstOrDefault(p => p != null && p.Def != null && p.Def.Id == "npc_rd_t1")) == null) { PartyTests.Quiet(walk); yield return null; }
+            Assert.That(raider, Is.Not.Null, "the raiders came");
+            var near = raider.transform.position + (walk.Walker.transform.position - raider.transform.position).normalized * 9f;
+            if (UnityEngine.AI.NavMesh.SamplePosition(near, out var nh, 4f, UnityEngine.AI.NavMesh.AllAreas) && walk.Walker.GoTo(nh.position))
+            {
+                t0 = Time.realtimeSinceStartup;
+                while (Time.realtimeSinceStartup - t0 < 60f && walk.Walker.Goal != null) { PartyTests.Quiet(walk); yield return null; }
+            }
+            yield return Wait(3f);
+            PartyTests.Quiet(walk);
+            Assert.That(boot.Save("fight_truce"), Is.Not.Null, "saved before the fight");
+            // the fight, ended at once in a truce
+            g.SetFlag("tribute_fight", true);
+            walk.Settle();
+            t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < 30f && !walk.Combat.Active) { PartyTests.Quiet(walk); if (!walk.Busy) walk.Combat.Check(true); yield return Wait(0.5f); }
+            Assert.That(walk.Combat.Active, Is.True, "the fight began");
+            walk.Combat.Battle.Standoff();
+            t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < 60f && walk.Combat.Active) yield return null;
+            Assert.That(walk.Combat.Active, Is.False, "the fight ended");
+            Assert.That(walk.Combat.LastSummary?.Outcome, Is.EqualTo("truce"), "in a truce");
+            var quiet = typeof(Combat).GetField("_quietUntil", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+            Assert.That(quiet, Is.Not.Null, "the fight's quiet window (a private field, read by reflection)");
+            Assert.That((float)quiet.GetValue(walk.Combat), Is.GreaterThan(Time.unscaledTime + 60f), "in that game the truce holds the hostiles off (else this proves nothing)");
+            // the save from before it: the truce was the last timeline's
+            Assert.That(boot.Load("fight_truce"), Is.True, "loaded");
+            yield return null;
+            t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < 300f && (boot.Walkabout == null || !boot.Walkabout.Ready || !boot.Walkabout.Placed)) yield return null;
+            walk = boot.Walkabout; g = walk.Game;
+            Assert.That((float)quiet.GetValue(walk.Combat), Is.LessThan(Time.unscaledTime), "the quiet window back to its start");
+            yield return BootTests.TownSettled(() => walk.Townsfolk, "the town's people");
+            t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < 60f && !walk.People.StandingPeople.Any(p => p != null && p.Def != null && p.Def.Id == "npc_rd_t1")) { PartyTests.Quiet(walk); yield return null; }
+            PartyTests.Quiet(walk);
+            g.SetFlag("tribute_fight", true);
+            walk.Settle();
+            t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < 10f && !walk.Combat.Active) { PartyTests.Quiet(walk); if (!walk.Busy) walk.Combat.Check(true); yield return Wait(0.5f); }
+            Assert.That(walk.Combat.Active, Is.True, $"the same fight began again after the load (within {Time.realtimeSinceStartup - t0:0.0} s; the truce held 120 s)");
+            walk.Combat.Battle.Standoff();
+            t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < 60f && walk.Combat.Active) yield return null;
+        }
     }
 }
