@@ -252,6 +252,7 @@ namespace SecondFace.Tests
             IEnumerator Play() { while (c.Active && running) { if (c.PlayersTurn) yield return c.PlayerTurnByAi(); yield return null; } }
             var co = walk.StartCoroutine(Play());
             var t0 = Time.realtimeSinceStartup; var f = 0;
+            Transform folWas = null; var folSince = 0;   // TEMP (relaunch 20, never committed): OFFTRACE
             try
             {
                 while (c.Active && Time.realtimeSinceStartup - t0 < limit)
@@ -265,7 +266,13 @@ namespace SecondFace.Tests
                     if (open) n[1]++;
                     if (live != rig) n[2]++;
                     var fol = c.CameraDirector != null ? c.CameraDirector.Following : null;
-                    if (fol != null && walk.Rig.Focus is { } fc && new Vector2(fc.x - fol.position.x, fc.z - fol.position.z).magnitude < 0.5f && !OnScreen(cam, fol)) n[3]++;
+                    if (fol != folWas) { folWas = fol; folSince = 0; } else folSince++;   // TEMP OFFTRACE
+                    if (fol != null && walk.Rig.Focus is { } fc && new Vector2(fc.x - fol.position.x, fc.z - fol.position.z).magnitude < 0.5f && !OnScreen(cam, fol))
+                    {
+                        n[3]++;
+                        var vp = cam.WorldToViewportPoint(fol.position + Vector3.up);   // TEMP OFFTRACE
+                        Debug.Log($"OFFTRACE TEMP f{f} frame {Time.frameCount} dt {Time.deltaTime * 1000f:0.0} ms, following {fol.name} for {folSince} frames, at {fol.position:F2}; focus {fc:F2}; camera {cam.transform.position:F2} fwd {cam.transform.forward:F3}; viewport {vp:F3}; live {Live(cam)}; players' turn {c.PlayersTurn}");
+                    }
                     if (Time.realtimeSinceStartup - t0 > ConversationCamera.Blend + 0.5f && Object.FindAnyObjectByType<ConversationCamera>() != null) n[4]++;
                     if (first.Count < 3 && (open || live != rig)) first.Add($"f{f}: conversation {(open ? "open" : "closed")}, live {live ?? "-"}");
                 }
