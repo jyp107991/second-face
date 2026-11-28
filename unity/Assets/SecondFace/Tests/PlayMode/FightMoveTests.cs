@@ -228,6 +228,97 @@ namespace SecondFace.Tests
             Assert.That(bad, Is.Empty, string.Join("\n", bad));
         }
 
+        /// <summary>Runs a callback in every frame's LateUpdate, after the fight's own (the test's eyes between its yields).</summary>
+        [DefaultExecutionOrder(10000)]
+        private sealed class EachFrame : MonoBehaviour
+        {
+            public System.Action Tick;
+            private void LateUpdate() => Tick?.Invoke();
+        }
+
+        /// <summary>An unseen walk reads its own path (ruled 2026-11-28). A walk out of the player's sight is not waited for: its body walks
+        /// on, its stop's profile reading the move's planned corners every frame (the distance left, the corners ahead), while the next
+        /// unit's move and the player's path preview run. Those corners were the turn's one shared buffer, which both refill, so such a walk
+        /// could read another move's path. Here the player's side is blinded (the game's own status: none of them sees past 2 m, so the
+        /// others' walks go unseen), and in every frame an unseen walk's body still walks the shared buffer is refilled, as the preview
+        /// fills it: the corners each unseen walk reads are not that buffer, and stay those it began with until its body stops.</summary>
+        [UnityTest, Timeout(1200000)]
+        public IEnumerator AnUnseenWalkReadsItsOwnPath()
+        {
+            LogAssert.ignoreFailingMessages = true;
+            Bootstrap boot = null;
+            yield return BootTests.Boot(b => boot = b);
+            var walk = boot.Walkabout;
+            yield return BootTests.TownSettled(() => walk.Townsfolk, "the town's people");
+            var g = walk.Game;
+            foreach (var id in new[] { "npc_rd_t1", "npc_rd_t2", "npc_rd_t3", "npc_rd_t4" }) g.Npcs[id] = new SecondFace.Core.State.NpcSave { Hp = 1 };
+            g.SetFlag("tribute_day", true);
+            walk.Settle();
+            var t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < 60f && !walk.People.StandingPeople.Any(p => p != null && p.Def != null && p.Def.Id == "npc_rd_t1")) { PartyTests.Quiet(walk); yield return null; }
+            Assert.That(walk.People.StandingPeople.Any(p => p != null && p.Def != null && p.Def.Id == "npc_rd_t1"), Is.True, "the raiders came");
+            yield return Wait(3f);
+            PartyTests.Quiet(walk);
+            g.SetFlag("tribute_fight", true);
+            walk.Settle();
+            t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < 30f && !walk.Combat.Active) { PartyTests.Quiet(walk); if (!walk.Busy) walk.Combat.Check(true); yield return Wait(0.5f); }
+            Assert.That(walk.Combat.Active, Is.True, "the fight began");
+            var shared = typeof(Combat).GetField("_corners", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)?.GetValue(walk.Combat) as List<Vector3>;
+            Assert.That(shared, Is.Not.Null, "the turn's shared path buffer, the preview's (a private field, read by reflection)");
+            foreach (var o in walk.Combat.Battle.Units.Where(o => !o.Hostile && o.InFight)) Status.Add(o.C, Status.Blinded, 99);
+            var walks = new List<(string Unit, IReadOnlyList<Vector3> Corners, Vector3[] Start, Transform Body, float T0)>();
+            var done = new HashSet<int>(); var frames = new Dictionary<int, int>(); var bad = new List<string>(); var overlaps = 0;
+            bool Walking(int i) => !done.Contains(i);
+            void Unseen(BattleUnit u, Transform body, IReadOnlyList<Vector3> corners)
+            {
+                if (Enumerable.Range(0, walks.Count).Any(Walking)) overlaps++;
+                walks.Add((u.C.Id, corners, corners?.ToArray() ?? new Vector3[0], body, Time.time));
+            }
+            void Begun(BattleUnit u, Transform body, Vector3 from, Vector3 goal, float planned, IReadOnlyList<Vector3> corners)
+            {
+                if (Enumerable.Range(0, walks.Count).Any(Walking)) overlaps++;
+            }
+            var eye = new GameObject("unseen walks' watch").AddComponent<EachFrame>();
+            eye.Tick = () =>
+            {
+                for (var i = 0; i < walks.Count; i++)
+                {
+                    if (!Walking(i)) continue;
+                    var w = walks[i];
+                    var ag = w.Body != null ? w.Body.GetComponent<UnityEngine.AI.NavMeshAgent>() : null;
+                    var age = Time.time - w.T0;
+                    var still = ag == null || !ag.enabled || ag.velocity.magnitude < 0.05f;
+                    if (w.Body == null || age > 6.5f || (age > 0.5f && still)) { done.Add(i); continue; }
+                    var who = $"{w.Unit}'s unseen walk ({w.Start.Length} corners) at {age:0.00} s";
+                    if (ReferenceEquals(w.Corners, shared)) { bad.Add($"{who}: reads the turn's shared buffer"); done.Add(i); continue; }
+                    var same = w.Corners != null && w.Corners.Count == w.Start.Length && Enumerable.Range(0, w.Start.Length).All(k => (w.Corners[k] - w.Start[k]).sqrMagnitude < 1e-12f);
+                    if (!same) { bad.Add($"{who}: its corners changed while it walked"); done.Add(i); continue; }
+                    // the preview's refill, as PreviewWalk makes it (another path's corners)
+                    var p = w.Body.position;
+                    shared.Clear(); shared.Add(p + new Vector3(3f, 0f, 0f)); shared.Add(p + new Vector3(3f, 0f, 4f)); shared.Add(p + new Vector3(-2f, 0f, 6f));
+                    frames[i] = frames.TryGetValue(i, out var n) ? n + 1 : 1;
+                }
+            };
+            walk.Combat.WalkUnseen += Unseen; walk.Combat.MoveBegun += Begun;
+            t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < 240f && walk.Combat.Active && (done.Count < 3 || done.Count < walks.Count))
+            {
+                if (walk.Combat.PlayersTurn) yield return walk.Combat.PlayerTurnByAi();
+                yield return null;
+            }
+            walk.Combat.WalkUnseen -= Unseen; walk.Combat.MoveBegun -= Begun;
+            Object.Destroy(eye.gameObject);
+            Debug.Log($"FightMoveTests: {walks.Count} unseen walks, {done.Count} watched to their stop, {frames.Values.Sum()} frames with the shared buffer refilled, {overlaps} begun while another walked");
+            if (walk.Combat.Active && walk.Combat.Battle != null) walk.Combat.Battle.Standoff();
+            t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < 60f && walk.Combat.Active) yield return null;
+            Assert.That(walks.Count, Is.GreaterThan(0), "some of the others' walks went unseen (the player's side blinded; else this proves nothing)");
+            Assert.That(Enumerable.Range(0, walks.Count).Where(i => done.Contains(i) && !frames.ContainsKey(i) && !bad.Any(b => b.StartsWith(walks[i].Unit))).Select(i => $"{walks[i].Unit}'s walk at {walks[i].T0:0.0} s"), Is.Empty,
+                "the shared buffer refilled while each unseen walk's body walked (else it proves nothing)");
+            Assert.That(bad, Is.Empty, "an unseen walk reads its own path: " + string.Join("\n", bad));
+        }
+
         /// <summary>A fight that did not end in a win holds no truce over a load (found 2026-11-28: FightMoveTests' second fight never began,
         /// the first having ended "fled"). Shale's raiders' fight from a save ends at once in a truce; in that game its quiet window holds
         /// the hostiles off (the precondition: else this proves nothing); the save from before the fight is loaded and the same fight begins

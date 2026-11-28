@@ -211,6 +211,9 @@ namespace SecondFace.Game.Play
         /// the way onto the battle's goal, FightMoveTests).</summary>
         public event System.Action<BattleUnit, Transform, Vector3, Vector3, float, IReadOnlyList<Vector3>> MoveBegun;
         public event System.Action<BattleUnit, Transform, Vector3> MoveEnded;
+        /// <summary>Each move walked out of the player's sight (not waited for), as its walk begins: the unit, its body and the planned
+        /// path's corners its walk reads, frame by frame, while the fight goes on (the tests: they stay the move's own, FightMoveTests).</summary>
+        public event System.Action<BattleUnit, Transform, IReadOnlyList<Vector3>> WalkUnseen;
 
         private IEnumerator MoveUnit(BattleUnit u, Vector3 to)
         {
@@ -259,6 +262,7 @@ namespace SecondFace.Game.Play
             else
             {
                 // (out of the player's sight at both ends: made at once, the body catching up while the others act)
+                WalkUnseen?.Invoke(u, body, corners);
                 yield return v.OnMove(goal, corners, false);
                 moved = _battle.Moved(u, goalX, goalZ, Mathf.Max(0.5f, metres));
                 if (moved.Reactions.Count > 0) yield return Arrive(u);
