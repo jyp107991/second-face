@@ -6,7 +6,6 @@ using SecondFace.Core.Npc;
 using SecondFace.Core.State;
 using SecondFace.Game.People;
 using SecondFace.Game.UI;
-using SecondFace.Game.World;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -30,11 +29,8 @@ namespace SecondFace.Game.Play
     /// content's own placements stand them anywhere after (<see cref="Party.PlacedByContent"/>). A placement of a companion
     /// that still holds while they are with the player is kept out of sight (<see cref="Townsfolk.Elsewhere"/>).
     /// </summary>
-    public sealed class PartyFollowers : MonoBehaviour, WorldOrigin.IRebase
+    public sealed class PartyFollowers : MonoBehaviour
     {
-        /// <summary>The floating origin's rebase (§19.1): where each companion was sent moves with the world.</summary>
-        public void OnRebase(Vector3 d) { foreach (var m in _members.Values) m.Asked += d; }
-
         /// <summary>How often the followers are looked at (s) and the party reconciled with the story (s).</summary>
         public const float Step = 0.2f, SyncEvery = 0.5f;
         /// <summary>The band a follower stands in when the player stops (m from the player): nearer, they step away.</summary>
@@ -157,7 +153,7 @@ namespace SecondFace.Game.Play
             foreach (var m in _members.Values)
             {
                 if (m.Person == null || Party.StateOf(_game, m.Id) != CompanionState.Waiting) continue;
-                var p = WorldOrigin.ToWorld(m.Person.transform.position);   // (saved in the world's own terms)
+                var p = m.Person.transform.position;
                 var loc = Party.Spot(_game, m.Id)?.Location ?? _game.LocationId;
                 Party.WaitAt(_game, m.Id, loc, p.x, p.y, p.z, m.Person.transform.eulerAngles.y);
             }
@@ -222,11 +218,11 @@ namespace SecondFace.Game.Play
                 if (!spot.HasPoint)
                 {
                     // (dismissed while no body of theirs stood: they wait where the player was then)
-                    var at = WorldOrigin.ToWorld(Beside(0, lead));
+                    var at = Beside(0, lead);
                     Party.WaitAt(g, id, spot.Location ?? g.LocationId, at.x, at.y, at.z, Yaw(_heading));
                     spot = Party.Spot(g, id);
                 }
-                var where = WorldOrigin.ToUnity(new Vector3(spot.X, spot.Y, spot.Z));
+                var where = new Vector3(spot.X, spot.Y, spot.Z);
                 if (Flat(where, lead) > WaitNear) continue;
                 Spawn(id, def, where, Quaternion.Euler(0f, spot.Yaw, 0f), Mode.Waiting);
             }
@@ -548,7 +544,7 @@ namespace SecondFace.Game.Play
             m.Mode = Mode.Waiting;
             var a = m.Person.Agent;
             if (a != null && a.enabled && a.isOnNavMesh) a.ResetPath();
-            var p = WorldOrigin.ToWorld(m.Person.transform.position);
+            var p = m.Person.transform.position;
             var loc = Party.Spot(_game, m.Id)?.Location ?? _game.LocationId;
             Party.WaitAt(_game, m.Id, loc, p.x, p.y, p.z, m.Person.transform.eulerAngles.y);
         }
@@ -683,7 +679,7 @@ namespace SecondFace.Game.Play
             get
             {
                 // under the walkabout's own object as the townsfolk are (never under a place: a place hides what is under it)
-                if (_root == null) { _root = WorldOrigin.Contain(new GameObject("party")).transform; _root.SetParent(transform, false); }
+                if (_root == null) { _root = new GameObject("party").transform; _root.SetParent(transform, false); }
                 return _root;
             }
         }

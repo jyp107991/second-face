@@ -56,14 +56,6 @@ namespace SecondFace.Game.UI
         private readonly Dictionary<string, Button> _actions = new();
         private readonly Dictionary<string, Label> _notes = new();
         private Vector3? _pointAt;
-        /// <summary>The floating origin's rebase (§19.1): the point's, the shields' and the floating numbers' anchors move with the world.</summary>
-        public void Shift(Vector3 d)
-        {
-            if (_pointAt is { } p) _pointAt = p + d;
-            for (var i = 0; i < _shieldAt.Count; i++) _shieldAt[i] = (_shieldAt[i].At + d, _shieldAt[i].Level);
-            // (each rising number's place over a fighter, kept while it floats: a nested class's field, which stage 1's scan did not read)
-            foreach (var n in _nums) n.At += d;
-        }
         private float _bannerUntil;
 
         /// <summary>A cluster button pressed (its id: stance, throw, swap, heal, undo, reload, overwatch, end_turn).</summary>

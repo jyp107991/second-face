@@ -237,49 +237,26 @@ namespace SecondFace.Game.Play
             _walk = null;
         }
 
-        /// <summary>A fight's move is there when its agent is this near its spot (m).</summary>
-        public const float Arrived = 0.01f;
-        /// <summary>The last of a move settled onto its spot: at most this far (m), under a walking frame's step (1.4 m/s at 60 fps is
-        /// 2.3 cm); a body farther off is left where it stands (the fight's move tests report it).</summary>
-        public const float SettleMax = 0.02f;
-        /// <summary>How far the last move of any body was settled onto its spot (m; the tests read it).</summary>
-        public static float LastSettleAny { get; private set; }
-
-        private void Settle(UnityEngine.AI.NavMeshAgent ag, Vector3 goal)
-        {
-            if (Body == null || ag == null) return;
-            var d = goal - Body.position; d.y = 0f;
-            LastSettleAny = d.magnitude;
-            if (d.magnitude > 1e-5f && d.magnitude <= SettleMax && ag.isOnNavMesh) ag.Warp(new Vector3(goal.x, Body.position.y, goal.z));
-        }
-
         private IEnumerator Walk(Vector3 goal)
         {
             var t0 = Time.time;
             // a fight's moves are at a jog (a walk across a square under fire reads as a stroll, and drags the turn)
-            // (the fight's own move goes onto its spot: at stopping distance 0, braking as a walk does, there when under Arrived; the
-            // routines' distances, a townsperson's 0.4 m and the walker's 0.15, stop short of a place on purpose and once left the body
-            // 0.4-0.5 m off the battle's goal, MRC §19.5; the routine's distance back after)
             if (_walker != null)
             {
-                _walker.GoTo(goal, 0f);
-                var ag = _walker.Agent;
-                ag.speed = Speed ?? Mathf.Max(ag.speed, Walker.JogSpeed);
-                yield return null;
-                while (_walker != null && ag != null && ag.isOnNavMesh && (ag.pathPending || ag.remainingDistance > Arrived) && Time.time - t0 < 6f) yield return null;
-                if (_walker != null && ag != null) { Settle(ag, goal); ag.stoppingDistance = Walker.Stop; }
+                _walker.GoTo(goal);
+                _walker.Agent.speed = Speed ?? Mathf.Max(_walker.Agent.speed, Walker.JogSpeed);
+                while (_walker != null && _walker.Goal != null && Time.time - t0 < 6f) yield return null;
             }
             else if (_person != null && _person.Agent != null && _person.Agent.enabled && _person.Agent.isOnNavMesh)
             {
-                var ag = _person.Agent;
-                var pace = ag.speed; var stop = ag.stoppingDistance;
-                ag.speed = Speed ?? Walker.JogSpeed;
-                ag.stoppingDistance = 0f;
-                ag.SetDestination(goal);
+                var pace = _person.Agent.speed;
+                _person.Agent.speed = Speed ?? Walker.JogSpeed;
+                _person.Agent.SetDestination(goal);
                 yield return null;
-                while (_person != null && ag.pathPending && Time.time - t0 < 2f) yield return null;
-                while (_person != null && ag.isOnNavMesh && ag.remainingDistance > Arrived && Time.time - t0 < 6f) yield return null;
-                if (_person != null && ag != null) { Settle(ag, goal); ag.speed = pace; ag.stoppingDistance = stop; }
+                while (_person != null && _person.Agent.pathPending && Time.time - t0 < 2f) yield return null;
+                // there when within the agent's own stopping distance (a townsperson stops 0.4 m short)
+                while (_person != null && _person.Agent.isOnNavMesh && _person.Agent.remainingDistance > _person.Agent.stoppingDistance + 0.1f && Time.time - t0 < 6f) yield return null;
+                if (_person != null && _person.Agent != null) _person.Agent.speed = pace;
             }
             else if (Body != null) { Body.position = goal; yield return null; }
         }

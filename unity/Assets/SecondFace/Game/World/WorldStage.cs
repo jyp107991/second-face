@@ -27,14 +27,14 @@ namespace SecondFace.Game.World
         public IEnumerator Raise()
         {
             if (Assets == null || !Assets.Complete) { Status = "world assets missing (Second Face/Build world assets)"; yield break; }
-            World = WorldOrigin.Contain(new GameObject("World")).AddComponent<WorldService>();
+            World = new GameObject("World").AddComponent<WorldService>();
             yield return World.Load();
             if (!World.Ready) { Status = "world failed: " + World.Error; yield break; }
-            Streamer = WorldOrigin.Contain(new GameObject("Streamer")).AddComponent<WorldStreamer>();
+            Streamer = new GameObject("Streamer").AddComponent<WorldStreamer>();
             Streamer.World = World; Streamer.Layers = Assets.Layers; Streamer.Catalog = Assets.Catalog; Streamer.Details = Assets.Details; Streamer.Places = Assets.Places;
             yield return Streamer.Prewarm();
 
-            var skyGo = WorldOrigin.Contain(new GameObject("Sky"));
+            var skyGo = new GameObject("Sky");
             Clock = skyGo.AddComponent<TimeService>(); Clock.Paused = true; Clock.SetHour(Hour);
             // the world's sun: the scene's own directional light, never the studio's (portraits light their faces with
             // lights of their own, off between pictures, on their own layer: taken for the sun, the sky turned a dead
@@ -66,8 +66,7 @@ namespace SecondFace.Game.World
             var t0 = Time.realtimeSinceStartup;
             while (Time.realtimeSinceStartup - t0 < timeout)
             {
-                var cw = WorldOrigin.ToWorld(centre);
-                var ground = WorldGrid.Around(cw.x, cw.z, 1).All(c => Streamer.IsBuilt(c.cx, c.cz));
+                var ground = WorldGrid.Around(centre.x, centre.z, 1).All(c => Streamer.IsBuilt(c.cx, c.cz));
                 var town = place == null || (Streamer.PlaceSpawner != null && Streamer.PlaceSpawner.IsShown(place));
                 if (ground && town && Streamer.Spawner != null && Streamer.Spawner.Idle) break;
                 Status = $"raising the world… {Streamer.Built.Count} chunks{(town && place != null ? ", " + place : "")}";
@@ -79,8 +78,7 @@ namespace SecondFace.Game.World
         /// <summary>The ground's height at a point (the terrain's; the fallback where no chunk is built).</summary>
         public float Ground(Vector3 p, float fallback)
         {
-            var pw = WorldOrigin.ToWorld(p);
-            var (cx, cz) = WorldGrid.ChunkAt(pw.x, pw.z);
+            var (cx, cz) = WorldGrid.ChunkAt(p.x, p.z);
             var t = Streamer != null ? Streamer.TerrainAt(cx, cz) : null;
             return t != null ? t.SampleHeight(p) + t.transform.position.y : fallback;
         }

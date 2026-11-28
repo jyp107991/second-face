@@ -155,7 +155,6 @@ namespace SecondFace.Game.Play
             Game = state ?? States.NewGame(StartAt, 0, 0);
             _quests = null;
             _arriving = null;
-            Drop();
             Begun = true;
             if (fresh || state == null)
             {
@@ -178,7 +177,7 @@ namespace SecondFace.Game.Play
             if (Party != null) Party.Keep();   // where the waiting stand
             if (Walker != null)
             {
-                var p = WorldOrigin.ToWorld(Walker.Footing);   // (saved in the world's own terms: no format change)
+                var p = Walker.Footing;
                 Game.Spot = new WorldSpot
                 {
                     X = p.x, Y = p.y, Z = p.z, Yaw = Walker.transform.eulerAngles.y,
@@ -189,23 +188,10 @@ namespace SecondFace.Game.Play
             return Game;
         }
 
-        /// <summary>What the last game had queued is dropped as a game begins, loads or ends (2026-11-28): a talk to come, a fight to
-        /// provoke, what a closing conversation asked for, a walk to someone or something; and the fight's session timers go back to
-        /// their start (<see cref="Combat.Clear"/>). A load returns to the saved moment, not to the last timeline's. Each queued
-        /// routine reads the era after its waits and leaves (its finally blocks run).</summary>
-        public void Drop()
-        {
-            _era++;
-            if (Combat != null) Combat.Clear();
-        }
-        private int _era;
-
         /// <summary>Leaves the game (back to the title): the walker goes; the world and the town stay.</summary>
         public void End()
         {
             Begun = false;
-            Drop();
-            WorldOrigin.Keeper.Leader = null;
             _arriving = null;
             _placing++;   // a setting down under way is dropped
             if (Walker != null) Destroy(Walker.gameObject);
@@ -240,19 +226,9 @@ namespace SecondFace.Game.Play
             var ticket = ++_placing;
             var assets = Stage.Assets;
             var spot = Game.Spot;
-            // the world rebased about where the walker will stand, the saved spot or the place's centre (in the world's own terms),
-            // before anything of the walk is placed: a journey's rebase comes under its card (docs/MOTION_ROOT_CAUSE.md §19)
-            {
-                var placeId = string.IsNullOrEmpty(Game.LocationId) || !Stage.World.Layout.Places.ContainsKey(Game.LocationId) ? "shale" : Game.LocationId;
-                var target = spot != null ? new Vector3(spot.X, spot.Y, spot.Z) : Stage.World.PlaceCentreWorld(placeId);
-                // (no leader while placing: the old walker, a chunk off after this rebase, made the keeper rebase straight back, and the
-                // Unity points kept across the waits below set the new walker down that far off, MRC §19.3; the new walker leads once it stands)
-                WorldOrigin.Keeper.Leader = null;
-                WorldOrigin.Rebase(WorldOrigin.ShiftFor(WorldOrigin.ToUnity(target)));
-            }
             Vector3 at;
             float yaw;
-            if (spot != null) { at = WorldOrigin.ToUnity(new Vector3(spot.X, spot.Y, spot.Z)); yaw = spot.Yaw; }
+            if (spot != null) { at = new Vector3(spot.X, spot.Y, spot.Z); yaw = spot.Yaw; }
             else
             {
                 var place = string.IsNullOrEmpty(Game.LocationId) || !Stage.World.Layout.Places.ContainsKey(Game.LocationId) ? "shale" : Game.LocationId;
@@ -282,8 +258,6 @@ namespace SecondFace.Game.Play
             var body = PlayerBody.Base(pcLook, assets.PlayerF, assets.PlayerM, assets.Rocketbox);
             var pcMale = body == null || (pcLook?.Rb != null ? RbPeople.Of(pcLook.Rb)?.Male ?? pcLook.Body == "m" : pcLook?.Body == "m");
             Walker = Walker.Create(body != null ? body : assets.Walker, assets.Locomotion, at, yaw, pcMale);
-            WorldOrigin.Keeper.Ensure();
-            WorldOrigin.Keeper.Leader = Walker.transform;   // (the box is kept about the walker)
             _down = ticket;
             if (body != null) PlayerBody.Apply(Walker.gameObject, Game.Pc);
             if (Nav == null) Nav = gameObject.AddComponent<WorldNav>();
@@ -493,16 +467,7 @@ namespace SecondFace.Game.Play
         /// talking prop's conversation begins.</summary>
         public IEnumerator Use(Interactable thing, string verb, string placeId, MapDef map)
         {
-            // (a sequence in flight that keeps Unity points across frames: the floating origin waits for it, §19.1)
-            var hold = WorldOrigin.Hold("a use (" + verb + ")", 30f);
-            try { yield return UseBody(thing, verb, placeId, map); }
-            finally { WorldOrigin.Release(hold); }
-        }
-
-                public IEnumerator UseBody(Interactable thing, string verb, string placeId, MapDef map)
-        {
             if (Walker == null || thing == null) yield break;
-            var era = _era;
             var at = thing.transform.position;
             var away = Walker.transform.position - at;
             away.y = 0f;
@@ -514,7 +479,7 @@ namespace SecondFace.Game.Play
                 var t0 = Time.time;
                 while (Walker != null && Walker.Goal != null && Time.time - t0 < 30f) yield return null;
             }
-            if (Walker == null || thing == null || era != _era) yield break;
+            if (Walker == null || thing == null) yield break;
             var off = at - Walker.transform.position;
             off.y = 0f;
             if (off.magnitude > Reach) { Said?.Invoke(Strings.Get("loot.cannot_reach")); yield break; }
@@ -536,7 +501,7 @@ namespace SecondFace.Game.Play
                 // stoop to it, and open it as the hands reach the ground
                 var stoop = Walker.PickUp();
                 if (stoop > 0f) yield return new WaitForSeconds(stoop);
-                if (thing != null && era == _era) OpenPile(thing);
+                if (thing != null) OpenPile(thing);
                 yield break;
             }
             if (verb == "open") OpenContainer(thing, placeId, map);
@@ -554,7 +519,7 @@ namespace SecondFace.Game.Play
             if (ui == null || Walker == null) return null;
             if (Camping != null && Camping.IsOpen) return Camping;
             if (!force && Indoors() && !NearFire()) { Said?.Invoke(Strings.Get("camp.not_here")); return null; }
-            var at = WorldOrigin.ToWorld(Walker.transform.position);   // (the world's own: the places, the biomes, the snares)
+            var at = Walker.transform.position;
             var place = Here();
             var inPlace = place != null && place.Contains(at.x, at.z);
             var mapId = inPlace ? (string.IsNullOrEmpty(place.Map) ? place.Id : place.Map) : null;
@@ -654,7 +619,7 @@ namespace SecondFace.Game.Play
         {
             var layout = Stage != null && Stage.World != null ? Stage.World.Layout : null;
             if (layout == null || Walker == null) return null;
-            var at = WorldOrigin.ToWorld(Walker.transform.position);
+            var at = Walker.transform.position;
             PlaceInfo best = null;
             var d2 = float.MaxValue;
             foreach (var p in layout.Places.Values)
@@ -692,9 +657,7 @@ namespace SecondFace.Game.Play
                     break;
                 case "heal": Camp.HealAll(Game); break;
                 case "talk":
-                    // someone comes to talk (a trigger: the stranger at the door, the riders in the square); never into a fight:
-                    // a talk asked for while a fight is on or about to start waits for its end, then opens only if it still can
-                    // (ruled 2026-11-28; Comes)
+                    // someone comes to talk (a trigger: the stranger at the door, the riders in the square)
                     StartCoroutine(Comes(data?["npc"]?.ToString()));
                     break;
                 case "goto":
@@ -744,17 +707,14 @@ namespace SecondFace.Game.Play
         private void Provoke(Townsperson target, PitTerms pit, bool close)
         {
             _provoking++;
-            var era = _era;
             IEnumerator Run()
             {
                 try
                 {
                     yield return null;   // (the choice that asked runs to its end first)
-                    if (era != _era) yield break;
                     if (close && Conversation != null && Conversation.IsOpen) Conversation.Close();
                     while (Conversation != null && Conversation.IsOpen) yield return null;
-                    if (era != _era) yield break;
-                    yield return Combat.Provoke(target, pit, () => era == _era);
+                    yield return Combat.Provoke(target, pit);
                 }
                 finally { _provoking--; }
             }
@@ -852,16 +812,10 @@ namespace SecondFace.Game.Play
         }
 
         /// <summary>Someone comes to talk: once they stand (the trigger that brings them may have just placed them, and the
-        /// people service stands a few a frame), their conversation opens; a few seconds at most.
-        /// <para>Never into a fight (ruled 2026-11-28): a talk asked for while a fight is on, or with one about to start (a word
-        /// that comes to blows can ask for the fight and the talk together), waits until the fight is wholly over, then opens
-        /// only if it still can: the person still stands, alive, and has not turned on the player. Otherwise it is dropped, the
-        /// fight having overtaken it (said in the log). Before, such a talk opened nine frames into the fight and its
-        /// conversation's camera held the screen to the fight's end, the fighters off it.</para></summary>
+        /// people service stands a few a frame), their conversation opens; a few seconds at most.</summary>
         private IEnumerator Comes(string id)
         {
             if (string.IsNullOrEmpty(id)) yield break;
-            var era = _era;
             var t = Time.unscaledTime;
             Interactable it = null;
             while (Time.unscaledTime - t < 8f)
@@ -870,42 +824,16 @@ namespace SecondFace.Game.Play
                 it = person != null ? person.GetComponent<Interactable>() : null;
                 if (it != null) break;
                 yield return null;
-                if (era != _era) yield break;
             }
             if (it == null) { Debug.LogWarning($"Walkabout: {id} was to come and talk, and is not standing"); yield break; }
-            var fought = false;
-            while ((Conversation != null && Conversation.IsOpen) || _provoking > 0 || (Combat != null && Combat.Active))
-            {
-                fought |= _provoking > 0 || (Combat != null && Combat.Active);
-                yield return null;
-                if (era != _era) yield break;
-            }
-            if (fought)
-            {
-                // (looked up again by id: who stands may have changed over the fight)
-                var now = People?.StandingPeople.FirstOrDefault(p => p.Def != null && (p.Def.Id == id || p.Id == id));
-                if (now == null || !StillTalks(now)) { Debug.Log($"Walkabout: {id}'s talk dropped: the fight overtook it (they no longer stand, are dead or have turned)"); yield break; }
-                it = now.GetComponent<Interactable>();
-                if (it == null) yield break;
-            }
+            while (Conversation != null && Conversation.IsOpen) yield return null;
             yield return Respond(it, "talk");
-        }
-
-        /// <summary>Whether a talk that waited out a fight can still open: the person, standing, is alive and has not turned on
-        /// the player (<see cref="Comes"/>).</summary>
-        private bool StillTalks(Townsperson p)
-        {
-            if (p == null || !p.isActiveAndEnabled) return false;
-            if (p.Def != null && Game.Npcs.TryGetValue(p.Def.Id, out var n) && n.Dead == true) return false;
-            return !Combat.Hostile(Game, p);
         }
 
         /// <summary>Closes the conversation (after the choice that asked has run) and then does something.</summary>
         private IEnumerator AfterTalk(System.Action then)
         {
-            var era = _era;
             yield return null;
-            if (era != _era) yield break;
             if (Conversation != null && Conversation.IsOpen) Conversation.Close();
             then();
         }
@@ -982,7 +910,6 @@ namespace SecondFace.Game.Play
             if (Walker == null) return null;
             var at = Walker.transform.position + Walker.transform.forward * 0.45f;   // at the feet, a little ahead
             at.y = Walker.transform.position.y;
-            at = WorldOrigin.ToWorld(at);   // (a pile lies where the world says: saved in its own terms)
             var pile = Ground.Drop(Game, Game.Pc.Inventory, index, count, at.x, at.y, at.z);
             if (pile != null && Piles != null) Piles.Sync(Game);
             return pile;
@@ -1001,14 +928,13 @@ namespace SecondFace.Game.Play
         private void TimeFollows(DialoguePanel panel)
         {
             var minutes = Game.Minutes;
-            var era = _era;   // (a conversation closed for a load asks for nothing in the game loaded)
             void Follow()
             {
                 Quests.Update();   // a choice's effects may move a quest on
                 if (Stage != null && Stage.Clock != null && Game.Minutes != minutes) { Stage.Clock.Minutes += Game.Minutes - minutes; minutes = Game.Minutes; }
             }
             panel.Presented += _ => Follow();
-            panel.Ended += () => { if (era != _era) return; Follow(); Settle(); };
+            panel.Ended += () => { Follow(); Settle(); };
         }
 
         /// <summary>A talking prop's conversation (a sign, the pumps, a bed): false when it has none to give.</summary>
@@ -1082,7 +1008,6 @@ namespace SecondFace.Game.Play
         {
             // their routine waits while they deal with the walker
             var townsperson = who != null ? who.GetComponent<Townsperson>() : null;
-            var era = _era;
             if (townsperson != null)
             {
                 townsperson.Held = true;
@@ -1092,15 +1017,12 @@ namespace SecondFace.Game.Play
             try { yield return Responding(who, verb); }
             finally { _responding--; }
             if (townsperson != null) townsperson.Held = false;
-            if (era == _era) Settle();
+            Settle();
         }
 
-        private IEnumerator Responding(Interactable who, string verb) => RespondingBody(who, verb);
-
-        private IEnumerator RespondingBody(Interactable who, string verb)
+        private IEnumerator Responding(Interactable who, string verb)
         {
             if (Walker == null || who == null) yield break;
-            var era = _era;
             var person = who.transform;
             var anim = who.GetComponentInChildren<Animator>();
             var gaze = anim != null ? anim.GetComponent<Gaze>() : null;
@@ -1111,25 +1033,18 @@ namespace SecondFace.Game.Play
             var walkerHead = walkerAnim != null && walkerAnim.isHuman ? walkerAnim.GetBoneTransform(HumanBodyBones.Head) : Walker.transform;
             if (verb == "talk" || verb == "trade")
             {
-                // (the approach and the turn keep Unity points across frames: the floating origin waits for them, §19.1; what follows
-                // waits on states and transforms, so a fight begun from the word re-centres at once, MRC §19.4)
-                var hold = WorldOrigin.Hold("a word's approach (" + verb + ")", 30f);
-                try
+                var away = Walker.transform.position - person.position;
+                away.y = 0;
+                var spot = person.position + (away.sqrMagnitude > 0.01f ? away.normalized : person.forward) * 1.3f;
+                if (Walker.GoTo(spot))
                 {
-                    var away = Walker.transform.position - person.position;
-                    away.y = 0;
-                    var spot = person.position + (away.sqrMagnitude > 0.01f ? away.normalized : person.forward) * 1.3f;
-                    if (Walker.GoTo(spot))
-                    {
-                        var t0 = Time.time;
-                        while (Walker != null && Walker.Goal != null && Time.time - t0 < 10f) yield return null;
-                    }
-                    if (Walker == null || person == null || era != _era) yield break;
-                    yield return Face(person, Walker.transform.position);
+                    var t0 = Time.time;
+                    while (Walker != null && Walker.Goal != null && Time.time - t0 < 10f) yield return null;
                 }
-                finally { WorldOrigin.Release(hold); }
+                if (Walker == null || person == null) yield break;
+                yield return Face(person, Walker.transform.position);
             }
-            if (person == null || era != _era) yield break;
+            if (person == null) yield break;
             if (gaze != null) gaze.Target = walkerHead;
             if (walkerGaze != null) walkerGaze.Target = head;
             if (ambient != null) ambient.Gesture(verb == "talk" ? "talk" : "wave");   // not ?. on a component
@@ -1139,7 +1054,7 @@ namespace SecondFace.Game.Play
                 // what the conversation asked for with them (a trade, a table, a fight) opens as it closes: they stay with
                 // the player until it is done
                 for (var i = 0; i < 2; i++) yield return null;
-                while (With(who) && era == _era) yield return null;
+                while (With(who)) yield return null;
             }
             else if (verb == "trade" && OpenTrade(who))
                 while (Trade != null && Trade.IsOpen) yield return null;
@@ -1158,14 +1073,6 @@ namespace SecondFace.Game.Play
         /// second for a glance round, 1.3 s for about-face) so their feet step round (FootPlant). The motion and posture gate
         /// plays this (docs/PEOPLE_MOTION.md §2.3).</summary>
         public static IEnumerator Face(Transform person, Vector3 point, float seconds = -1f)
-        {
-            // (a sequence in flight that keeps Unity points across frames: the floating origin waits for it, §19.1)
-            var hold = WorldOrigin.Hold("a turn to face", 30f);
-            try { yield return FaceBody(person, point, seconds); }
-            finally { WorldOrigin.Release(hold); }
-        }
-
-                public static IEnumerator FaceBody(Transform person, Vector3 point, float seconds = -1f)
         {
             var to = point - person.position;
             to.y = 0;
@@ -1187,9 +1094,6 @@ namespace SecondFace.Game.Play
         /// <paramref name="tree"/> with them.</summary>
         public bool OpenConversation(Interactable who, string tree = null)
         {
-            // (never while a fight is on, ruled 2026-11-28: its camera would take the fight's view; a talk the content asks for
-            // then waits for the fight's end, Comes)
-            if (Combat != null && Combat.Active) return false;
             var ui = UIService.Instance;
             var npc = NpcOf(who);
             tree ??= who.GetComponent<Townsperson>()?.Placement?.Dialogue ?? npc?.Dialogue;   // a placement may say other things

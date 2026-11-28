@@ -1,6 +1,5 @@
 using System.Collections;
 using SecondFace.Core.World;
-using SecondFace.Game.World;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -13,11 +12,8 @@ namespace SecondFace.Game.Play
     /// clips' own speeds are the blend's thresholds). Turns are the agent's, quick. The P4 player replaces it.
     /// </summary>
     [RequireComponent(typeof(NavMeshAgent))]
-    public sealed class Walker : MonoBehaviour, WorldOrigin.IRebase
+    public sealed class Walker : MonoBehaviour
     {
-        /// <summary>The floating origin's rebase (§19.1): the walk's goal and the seat's stand point move with the world.</summary>
-        public void OnRebase(Vector3 d) { if (Goal is { } g) Goal = g + d; _standAt += d; }
-
         public const float WalkSpeed = 1.4f, JogSpeed = 3.2f, JogBeyond = 22f, SampleRadius = 4f;
         /// <summary>How fast the player's body gets up to pace and slows to a stop (m/s²), as the townsfolk's: at 10 it went
         /// from standing to a jog in 0.32 s, one step, and stopped as short; the clips' strides lagged the body by up to
@@ -56,7 +52,7 @@ namespace SecondFace.Game.Play
             var agent = go.AddComponent<NavMeshAgent>();
             agent.radius = 0.3f; agent.height = 1.8f;
             agent.speed = WalkSpeed; agent.acceleration = Acceleration; agent.angularSpeed = 720f;
-            agent.stoppingDistance = Stop; agent.autoBraking = true;
+            agent.stoppingDistance = 0.15f; agent.autoBraking = true;
             agent.obstacleAvoidanceType = ObstacleAvoidanceType.LowQualityObstacleAvoidance;
             var w = go.AddComponent<Walker>();
             w.Agent = agent;
@@ -90,16 +86,9 @@ namespace SecondFace.Game.Play
             Animator ??= GetComponentInChildren<Animator>();
         }
 
-        /// <summary>How far short of a place a walk stops (m): the routine's (a tap's errand, a word's approach).</summary>
-        public const float Stop = 0.15f;
-
         /// <summary>Sends it to the walkable point nearest a world point (false if there is none near).</summary>
-        public bool GoTo(Vector3 point) => GoTo(point, Stop);
-
-        /// <summary>The same, stopping <paramref name="stopping"/> short of it (a fight's move: 0, onto its spot).</summary>
-        public bool GoTo(Vector3 point, float stopping)
+        public bool GoTo(Vector3 point)
         {
-            Agent.stoppingDistance = stopping;
             if (Seated) Stand();
             if (!Agent.isOnNavMesh && !Settle()) return false;
             if (!NavMesh.SamplePosition(point, out var hit, SampleRadius, NavMesh.AllAreas)) return false;
@@ -201,14 +190,6 @@ namespace SecondFace.Game.Play
         }
 
         private IEnumerator Moving(Vector3 to, Quaternion facing)
-        {
-            // (a sequence in flight that keeps Unity points across frames: the floating origin waits for it, §19.1)
-            var hold = WorldOrigin.Hold("the walker sitting or standing", 30f);
-            try { yield return MovingBody(to, facing); }
-            finally { WorldOrigin.Release(hold); }
-        }
-
-                private IEnumerator MovingBody(Vector3 to, Quaternion facing)
         {
             var from = transform.position;
             var turn = transform.rotation;

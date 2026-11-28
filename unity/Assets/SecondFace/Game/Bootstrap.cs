@@ -110,7 +110,6 @@ namespace SecondFace.Game
             if (UI != null) UI.BackUnhandled += () => { if (Walkabout != null && Walkabout.Walker != null && Tour == null) OpenPause(); };
             var overlay = DebugOverlay.Ensure();
             if (World == null) yield break;
-            WorldOrigin.Contain(gameObject);   // (the boot's object holds the walk's people, piles and overlays: it stays at the origin)
             Stage = gameObject.AddComponent<WorldStage>();
             Stage.Assets = World;
             Stage.Camera = Camera.main;
@@ -190,7 +189,6 @@ namespace SecondFace.Game
         public void Begin(GameState g, bool fresh = false)
         {
             if (Walkabout == null) return;
-            Walkabout.Drop();   // (the last game's queue first: a conversation closed for the load asks for nothing)
             UI?.CloseAll();
             Title = null;
             _awaitingSetDown = true;
@@ -499,7 +497,7 @@ namespace SecondFace.Game
             if (UI == null || Walkabout == null || Walkabout.Walker == null || layout == null) return null;
             if (UI.Top is MapScreen open) return open;
             var g = Walkabout.Game;
-            var at = WorldOrigin.ToWorld(Walkabout.Walker.transform.position);   // (the map is the world's)
+            var at = Walkabout.Walker.transform.position;
             var here = Nearest().Id;
             var known = new System.Collections.Generic.HashSet<string>(g.World.KnownLocations);
             if (here != null) known.Add(here);

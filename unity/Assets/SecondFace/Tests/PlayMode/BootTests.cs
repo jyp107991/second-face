@@ -63,9 +63,6 @@ namespace SecondFace.Tests
             Time.timeScale = 1f;
             WorldView.SetUnderground(false);
             PlaceNav.Disabled = false;
-            // (the world back at Unity's origin for the next test: nothing of this one is left to move)
-            WorldOrigin.Keeper.Leader = null;
-            WorldOrigin.Reset();
             yield return null;
         }
 
@@ -105,7 +102,7 @@ namespace SecondFace.Tests
 
         /// <summary>Loads the Boot scene, goes from the title through a new game (an origin, a name, begin: P5.3j) and
         /// waits until the walker stands on the NavMesh.</summary>
-        internal static IEnumerator Boot(System.Action<Bootstrap> done)
+        private static IEnumerator Boot(System.Action<Bootstrap> done)
         {
             if (Directory.Exists(SavesDir)) Directory.Delete(SavesDir, true);
             Bootstrap.MakeSession = () => new Session(new DirectoryBackend(SavesDir));
@@ -910,7 +907,7 @@ namespace SecondFace.Tests
             Debug.Log($"BootTests: Shale {residents} people, {standing} standing; near 25 m: some gone, back again {town.People.Count}");
             // another place: set down at Cistern 9's mouth, its people stand; Shale (770 m off, still standing) keeps its
             // people as data, none of them in the world
-            var mouth = boot.Stage.World.PlaceCentreWorld("cistern9");   // (a saved spot is the world's own place)
+            var mouth = boot.Stage.World.PlaceCentre("cistern9");
             walk.Game.Spot = new SecondFace.Core.State.WorldSpot { X = mouth.x, Y = mouth.y, Z = mouth.z, CamYaw = 30f, CamPitch = 50f, CamDistance = 20f };
             walk.Begin(walk.Game);
             var t0 = Time.realtimeSinceStartup;
@@ -931,7 +928,7 @@ namespace SecondFace.Tests
                 Assert.That(p.Body.StartsWith("base_") ? p.Body == "base_m" : cast[p.Body].Male, Is.EqualTo(SecondFace.Core.Npc.Routine.Male(p.Def.Look)), $"{p.Id} in a body of their sex");
             // down in the shelter among them
             var one = shelter.People.OrderBy(p => p.Id).First();
-            var at = WorldOrigin.ToWorld(one.transform.position + one.transform.forward * 1.6f);   // (the world's own place)
+            var at = one.transform.position + one.transform.forward * 1.6f;
             walk.Game.Spot = new SecondFace.Core.State.WorldSpot { X = at.x, Y = one.transform.position.y, Z = at.z, Yaw = one.transform.eulerAngles.y + 180f, CamYaw = one.transform.eulerAngles.y + 200f, CamPitch = 45f, CamDistance = 9f };
             var before = walk.Walker;
             walk.Begin(walk.Game);   // as a load does: the people are brought again for the game

@@ -3,7 +3,6 @@ using System.Linq;
 using System.Collections.Generic;
 using SecondFace.Core.Combat;
 using SecondFace.Game.People;
-using SecondFace.Game.World;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -33,16 +32,8 @@ namespace SecondFace.Game.Fighting
     /// </summary>
     [RequireComponent(typeof(Animator))]
     [DefaultExecutionOrder(30)]   // after the foot plant (-20), the gaze (0), the hands (5) and the arms' clearance (10)
-    public sealed class Fighter : MonoBehaviour, WorldOrigin.IRebase
+    public sealed class Fighter : MonoBehaviour
     {
-        /// <summary>The floating origin's rebase (§19.1): the aim's target and the feet's pins move with the world (the feet's: missed by
-        /// stage 1's scan, which read no struct's members, MRC §19.3).</summary>
-        public void OnRebase(Vector3 d)
-        {
-            if (_haveAim) _aimAt += d;
-            _fl.Pin += d; _fl.From += d; _fl.Was += d; _fr.Pin += d; _fr.From += d; _fr.Was += d;
-        }
-
         public CombatSet Set;
         public bool Female;
         /// <summary>The body that moves (the agent's transform; the animator may sit under it).</summary>
