@@ -81,18 +81,38 @@ namespace SecondFace.Tests
         private static bool Walkable(Vector3 p) =>
             NavMesh.SamplePosition(p + Vector3.up * 0.2f, out var hit, 0.6f, NavMesh.AllAreas) && new Vector2(hit.position.x - p.x, hit.position.z - p.z).magnitude < 0.03f && Mathf.Abs(hit.position.y - p.y) < 0.15f;
 
+        /// <summary>An armed person standing at <paramref name="at"/>: the longest of the fight's weapons in the right hand, named as the
+        /// game names a held weapon; the walk and the agent off.</summary>
+        private (Walker, CombatSet.Weapon) Armed(RocketboxCatalog cat, RuntimeAnimatorController controller, WorldAssets assets, Vector3 at, float yaw)
+        {
+            var w = Walker.Create(cat.Get("Male_Adult_08"), controller, at, yaw, true);
+            Made(w.gameObject);
+            if (w.Agent != null) w.Agent.enabled = false;
+            w.enabled = false;
+            var weapon = assets.Combat.Weapons.Where(x => x != null && x.Prefab != null)
+                .OrderByDescending(x => x.Prefab.GetComponentsInChildren<MeshFilter>().Where(f => f.sharedMesh != null).Select(f => f.sharedMesh.bounds.size.magnitude).DefaultIfEmpty(0f).Max()).First();
+            var held = weapon.Spawn("held_" + weapon.Id);
+            held.transform.SetParent(w.Animator.GetBoneTransform(HumanBodyBones.RightHand), false);
+            return (w, weapon);
+        }
+
+        private static (RocketboxCatalog, RuntimeAnimatorController, WorldAssets) Assets()
+        {
+#if UNITY_EDITOR
+            return (AssetDatabase.LoadAssetAtPath<RocketboxCatalog>("Assets/SecondFace/People/Rocketbox/RocketboxCatalog.asset"),
+                    AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>("Assets/SecondFace/People/Locomotion.controller"),
+                    AssetDatabase.LoadAssetAtPath<WorldAssets>("Assets/SecondFace/World/WorldAssets.asset"));
+#else
+            return (null, null, null);
+#endif
+        }
+
         /// <summary>(a) An armed person standing on flat ground: after a build the ground round them, under their weapon too, is walkable.
         /// The control, the scene-wide collection, cuts it (the set-up is one the old build got wrong).</summary>
         [UnityTest, Timeout(600000)]
         public IEnumerator AnArmedPersonLeavesTheGroundRoundThemWalkable()
         {
-#if UNITY_EDITOR
-            var cat = AssetDatabase.LoadAssetAtPath<RocketboxCatalog>("Assets/SecondFace/People/Rocketbox/RocketboxCatalog.asset");
-            var controller = AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>("Assets/SecondFace/People/Locomotion.controller");
-            var assets = AssetDatabase.LoadAssetAtPath<WorldAssets>("Assets/SecondFace/World/WorldAssets.asset");
-#else
-            RocketboxCatalog cat = null; RuntimeAnimatorController controller = null; WorldAssets assets = null;
-#endif
+            var (cat, controller, assets) = Assets();
             if (cat == null || controller == null || assets == null || assets.Combat == null) { Assert.Ignore("the cast, the locomotion controller or the combat set are not built"); yield break; }
             var at = new Vector3(200f, 0f, 200f);   // (away from anything another test left)
             // the ground: a readable 24 m square under a root of the world's geometry, as the streamed terrain is
@@ -108,14 +128,7 @@ namespace SecondFace.Tests
             ground.AddComponent<MeshFilter>().sharedMesh = quad;
             ground.AddComponent<MeshRenderer>();
             // an armed person: the longest of the fight's weapons in the right hand, standing
-            var w = Walker.Create(cat.Get("Male_Adult_08"), controller, at, 0f, true);
-            Made(w.gameObject);
-            if (w.Agent != null) w.Agent.enabled = false;
-            w.enabled = false;
-            var weapon = assets.Combat.Weapons.Where(x => x != null && x.Prefab != null)
-                .OrderByDescending(x => x.Prefab.GetComponentsInChildren<MeshFilter>().Where(f => f.sharedMesh != null).Select(f => f.sharedMesh.bounds.size.magnitude).DefaultIfEmpty(0f).Max()).First();
-            var held = weapon.Spawn("held_" + weapon.Id);
-            held.transform.SetParent(w.Animator.GetBoneTransform(HumanBodyBones.RightHand), false);
+            var (w, weapon) = Armed(cat, controller, assets, at, 0f);
             for (var i = 0; i < 30; i++) yield return null;
             var hand = w.Animator.GetBoneTransform(HumanBodyBones.RightHand).position;
             var volume = new Bounds(at, new Vector3(30f, 20f, 30f));
@@ -145,9 +158,11 @@ namespace SecondFace.Tests
             Assert.That(cut.Select(p => $"({p.x - at.x:0.00}, {p.z - at.z:0.00})"), Is.Empty, "the ground round the armed person is walkable");
         }
 
-        /// <summary>(b) Shale's whole build volume, its people about (the guards armed, the walker's knife), a bundle dropped at the walker's
-        /// feet: no source lies under a person, a weapon, a bundle or the walkabout's own objects, and every one of the world's own the
-        /// scene-wide collection took is still there (nothing of the world lost).</summary>
+        /// <summary>(b) Shale's whole build volume, its people about, an armed body standing beside the walker (as (a)'s: outside a fight
+        /// no one in town carries a weapon, so without it the control had nothing a person carries to take, 2026-11-28), a bundle dropped
+        /// at the walker's feet: the control takes the armed body's weapon and the bundle; no source of the world's own lies under a
+        /// person, a weapon, a bundle or the walkabout's own objects, and every one of the world's own the scene-wide collection took is
+        /// still there (nothing of the world lost).</summary>
         [UnityTest, Timeout(1800000)]
         public IEnumerator ShalesBuildTakesTheWorldAlone()
         {
@@ -163,6 +178,11 @@ namespace SecondFace.Tests
             walk.Piles.Sync(g);
             yield return null;
             Assert.That(walk.Piles.Count, Is.GreaterThan(0), "a bundle lies on the ground");
+            // an armed body beside the walker, standing
+            var (cat, controller, assets) = Assets();
+            if (cat == null || controller == null || assets == null || assets.Combat == null) { Assert.Ignore("the cast, the locomotion controller or the combat set are not built"); yield break; }
+            var (armed, weapon) = Armed(cat, controller, assets, walk.Walker.transform.position + walk.Walker.transform.right * 1.5f, walk.Walker.transform.eulerAngles.y);
+            for (var i = 0; i < 30; i++) yield return null;
             var volume = walk.Nav.Area;
             Assert.That(volume.size.x, Is.GreaterThan(0f), "the world's NavMesh has an area");
             bool Moving(NavMeshBuildSource s, out string what)
@@ -187,8 +207,10 @@ namespace SecondFace.Tests
             var movingWide = wide.Where(s => Moving(s, out _)).ToList();
             var whatWide = movingWide.Select(s => { Moving(s, out var w); return w; }).GroupBy(x => x).ToDictionary(x => x.Key, x => x.Count());
             Debug.Log($"NavSourcesTests: Shale's volume {volume.size.x:0} m: the scene-wide collection {wide.Count} sources in {wideMs:0.0} ms ({movingWide.Count} moving: {string.Join(", ", whatWide.Select(kv => kv.Value + " " + kv.Key))}); the world's own {world.Count} in {worldMs:0.0} ms");
-            Assert.That(whatWide.ContainsKey("a person") || whatWide.ContainsKey("a weapon"), Is.True, "the control: the scene-wide collection took something a person carries (else this set-up proves nothing)");
+            Assert.That(volume.Contains(armed.transform.position), Is.True, "the armed body stands in Shale's volume");
+            Assert.That(movingWide.Any(s => s.component.transform.IsChildOf(armed.transform) && Moving(s, out var w) && w == "a weapon"), Is.True, $"the control: the scene-wide collection took the armed body's {weapon.Id} (else this set-up proves nothing)");
             Assert.That(movingWide.Any(s => s.component.transform.IsChildOf(walk.Piles.transform) && s.component.name.StartsWith("pile_")), Is.True, "the control: the scene-wide collection took the bundle");
+            Assert.That(world.Where(s => s.component != null && s.component.transform.IsChildOf(armed.transform)).Select(Path), Is.Empty, "nothing of the armed body is a source of the world's own");
             Assert.That(world.Where(s => Moving(s, out _)).Select(s => { Moving(s, out var w); return w + ": " + Path(s); }), Is.Empty, "no source under a person, a weapon, a bundle or the walkabout's own objects");
             var wideKeys = new HashSet<(int, NavMeshBuildSourceShape, int)>(wide.Select(Key));
             Assert.That(world.Where(s => !wideKeys.Contains(Key(s))).Select(Path), Is.Empty, "nothing the scene-wide collection did not take");

@@ -678,7 +678,9 @@ namespace SecondFace.Game.Play
                     break;
                 case "heal": Camp.HealAll(Game); break;
                 case "talk":
-                    // someone comes to talk (a trigger: the stranger at the door, the riders in the square)
+                    // someone comes to talk (a trigger: the stranger at the door, the riders in the square); never into a fight:
+                    // a talk asked for while a fight is on or about to start waits for its end, then opens only if it still can
+                    // (ruled 2026-11-28; Comes)
                     StartCoroutine(Comes(data?["npc"]?.ToString()));
                     break;
                 case "goto":
@@ -833,7 +835,12 @@ namespace SecondFace.Game.Play
         }
 
         /// <summary>Someone comes to talk: once they stand (the trigger that brings them may have just placed them, and the
-        /// people service stands a few a frame), their conversation opens; a few seconds at most.</summary>
+        /// people service stands a few a frame), their conversation opens; a few seconds at most.
+        /// <para>Never into a fight (ruled 2026-11-28): a talk asked for while a fight is on, or with one about to start (a word
+        /// that comes to blows can ask for the fight and the talk together), waits until the fight is wholly over, then opens
+        /// only if it still can: the person still stands, alive, and has not turned on the player. Otherwise it is dropped, the
+        /// fight having overtaken it (said in the log). Before, such a talk opened nine frames into the fight and its
+        /// conversation's camera held the screen to the fight's end, the fighters off it.</para></summary>
         private IEnumerator Comes(string id)
         {
             if (string.IsNullOrEmpty(id)) yield break;
@@ -847,8 +854,30 @@ namespace SecondFace.Game.Play
                 yield return null;
             }
             if (it == null) { Debug.LogWarning($"Walkabout: {id} was to come and talk, and is not standing"); yield break; }
-            while (Conversation != null && Conversation.IsOpen) yield return null;
+            var fought = false;
+            while ((Conversation != null && Conversation.IsOpen) || _provoking > 0 || (Combat != null && Combat.Active))
+            {
+                fought |= _provoking > 0 || (Combat != null && Combat.Active);
+                yield return null;
+            }
+            if (fought)
+            {
+                // (looked up again by id: who stands may have changed over the fight)
+                var now = People?.StandingPeople.FirstOrDefault(p => p.Def != null && (p.Def.Id == id || p.Id == id));
+                if (now == null || !StillTalks(now)) { Debug.Log($"Walkabout: {id}'s talk dropped: the fight overtook it (they no longer stand, are dead or have turned)"); yield break; }
+                it = now.GetComponent<Interactable>();
+                if (it == null) yield break;
+            }
             yield return Respond(it, "talk");
+        }
+
+        /// <summary>Whether a talk that waited out a fight can still open: the person, standing, is alive and has not turned on
+        /// the player (<see cref="Comes"/>).</summary>
+        private bool StillTalks(Townsperson p)
+        {
+            if (p == null || !p.isActiveAndEnabled) return false;
+            if (p.Def != null && Game.Npcs.TryGetValue(p.Def.Id, out var n) && n.Dead == true) return false;
+            return !Combat.Hostile(Game, p);
         }
 
         /// <summary>Closes the conversation (after the choice that asked has run) and then does something.</summary>
@@ -1133,6 +1162,9 @@ namespace SecondFace.Game.Play
         /// <paramref name="tree"/> with them.</summary>
         public bool OpenConversation(Interactable who, string tree = null)
         {
+            // (never while a fight is on, ruled 2026-11-28: its camera would take the fight's view; a talk the content asks for
+            // then waits for the fight's end, Comes)
+            if (Combat != null && Combat.Active) return false;
             var ui = UIService.Instance;
             var npc = NpcOf(who);
             tree ??= who.GetComponent<Townsperson>()?.Placement?.Dialogue ?? npc?.Dialogue;   // a placement may say other things

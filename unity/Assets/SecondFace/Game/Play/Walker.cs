@@ -56,7 +56,7 @@ namespace SecondFace.Game.Play
             var agent = go.AddComponent<NavMeshAgent>();
             agent.radius = 0.3f; agent.height = 1.8f;
             agent.speed = WalkSpeed; agent.acceleration = Acceleration; agent.angularSpeed = 720f;
-            agent.stoppingDistance = 0.15f; agent.autoBraking = true;
+            agent.stoppingDistance = Stop; agent.autoBraking = true;
             agent.obstacleAvoidanceType = ObstacleAvoidanceType.LowQualityObstacleAvoidance;
             var w = go.AddComponent<Walker>();
             w.Agent = agent;
@@ -90,9 +90,16 @@ namespace SecondFace.Game.Play
             Animator ??= GetComponentInChildren<Animator>();
         }
 
+        /// <summary>How far short of a place a walk stops (m): the routine's (a tap's errand, a word's approach).</summary>
+        public const float Stop = 0.15f;
+
         /// <summary>Sends it to the walkable point nearest a world point (false if there is none near).</summary>
-        public bool GoTo(Vector3 point)
+        public bool GoTo(Vector3 point) => GoTo(point, Stop);
+
+        /// <summary>The same, stopping <paramref name="stopping"/> short of it (a fight's move: 0, onto its spot).</summary>
+        public bool GoTo(Vector3 point, float stopping)
         {
+            Agent.stoppingDistance = stopping;
             if (Seated) Stand();
             if (!Agent.isOnNavMesh && !Settle()) return false;
             if (!NavMesh.SamplePosition(point, out var hit, SampleRadius, NavMesh.AllAreas)) return false;

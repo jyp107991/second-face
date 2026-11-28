@@ -433,24 +433,44 @@ namespace SecondFace.Tests
         /// with all of them off.</summary>
         private static readonly System.Type[] PeopleSystems = { typeof(FootPlant), typeof(Gaze), typeof(ArmClearance), typeof(HandPose), typeof(SeatTurn), typeof(BodySkin) };
 
+        /// <summary>The people systems that choose between branches (a foot's lock held or let go, the arm's side and contact chosen by a
+        /// largest-of): a rounding-sized change of input can change their output by more than its own size. The others (Gaze, HandPose,
+        /// SeatTurn, BodySkin) are continuous in their inputs.</summary>
+        private static readonly System.Type[] BranchingSystems = { typeof(FootPlant), typeof(ArmClearance) };
+
+        /// <summary>(b)'s bound for the branching systems, in float steps over the floor (ruled 2026-11-28, option B, MRC §19.5).</summary>
+        private const float BranchingBound = 10f;
+
         /// <summary>(b) A rebase mid-walk, mid-fight's states and mid-fall moves no bone of anyone. Against a control: the same twins and
         /// sequence twice, without the rebase and with it, bit-identical on every frame before the rebase (a drifting control, the capture
         /// clock's real-time start, §18, proves nothing: the test fails on it and says so).
-        /// <para>The bound (ruled 2026-11-28, MRC §19.5): in the rebase's frame and the next, each bone's root-relative step may differ from
-        /// the control's by no more than the same bone's difference in the same frame with every people system off, plus one float step at
-        /// the bone's coordinate. The floor is the engine's own: a 512 m shift moves the bones' world coordinates across magnitudes, and the
-        /// Animator's and the transforms' arithmetic rounds differently at the new place (with every people system off a rebase's frame
-        /// read 2.2 float steps, 0.068 mm on a foot, rf1). It is measured here, per bone and frame, each run, not assumed; anything above it
-        /// and one float step is a people system's.</para>
-        /// <para>Three sets, each its own control: every people system off (the floor, the walk and the fight); every one on but
-        /// ArmClearance (asserted, every bone, mid-walk and mid-fight); every one on (recorded only: the clearance's branch choices flip on a
-        /// rounding-sized change, MRC §19 item (iv); rf1 put its share at 4.4 float steps on a hand, 0.27 mm, the twins 26 mm apart after;
-        /// recorded until item (iv) makes those choices continuous).</para>
+        /// <para>The floor (ruled 2026-11-28, MRC §19.5): in the rebase's frame and the next, each bone's root-relative step off the
+        /// control's, measured in the same frame with every people system off. It is the engine's own: a 512 m shift moves the bones' world
+        /// coordinates across magnitudes, and the Animator's and the transforms' arithmetic rounds differently at the new place (with every
+        /// people system off a rebase's frame read 2.0-2.2 float steps, 0.068 mm on a foot mid-walk and 0.12 mm mid-fight, rf1 and u1). It is
+        /// measured here, per bone and frame, each run, not assumed.</para>
+        /// <para>The bounds (ruled 2026-11-28, option B), from two populations measured apart. Precision: a shifted stored point re-rounds
+        /// at its new coordinate, and a system that differences two of them or branches on them carries that rounding on, 1.5-4.4 float
+        /// steps over the floor (all on: 4.1 mid-walk on a hand, 3.6 mid-fight on a shank; ArmClearance alone 4.4, FootPlant alone 4.0;
+        /// rf1, rf2, u1). Holders: a world point kept across the rebase and not shifted reads the whole 512 m as a speed or a pull, 221.8
+        /// float steps and more (FootPlant's sole points before they were shifted, b1; a locked foot 1 m, §19.3). The continuous systems are
+        /// asserted at the floor and one float step (alone they read the floor exactly, rf1 and rf2: 2.0 steps, as with every system off);
+        /// the branching systems at the floor and <see cref="BranchingBound"/> steps, 2.3 times the largest precision excess (4.4) and 22
+        /// times below the smallest holder (221.8). More than that is read as a holder: a world point the rebase did not shift (§19.1).
+        /// FootPlant's own 2-4 steps are its arithmetic, by reading its stored points: every world point it keeps across frames (its
+        /// ends, from, was, last, shown, sole points, the legs' pins and the locks' places) is shifted in <c>OnRebase</c>; each re-rounds
+        /// at its new coordinate by up to half a float step, and the sole's speed and the locks' pull difference two such points over one
+        /// frame, so the leg's solve carries a few float steps to the shank (0.24 mm against a 0.061 mm step there, rf2); a missed point
+        /// would read hundreds.</para>
+        /// <para>Three sets, each its own control: every people system off (the floor, the walk and the fight); the continuous systems
+        /// only, FootPlant and ArmClearance off (asserted at the floor and one float step, every bone, mid-walk and mid-fight); every
+        /// system on (asserted at the floor and <see cref="BranchingBound"/> steps, every bone, mid-walk and mid-fight). Nothing is
+        /// recorded only.</para>
         /// <para>Mid-fall the control parts at the fall's first step (the ragdoll does not repeat, the reason below), so the control's
         /// guard is recorded only and the check there is each twin's own step against its neighbours' (Jumps), asserted in both sets with
-        /// the systems on. Where a bit-identical control exists the neighbour check is not used: it flagged the walk's own hand swing at its
-        /// peak (57.8 mm against its neighbours' 54.7), which the control shares. How far the twins part is recorded: the branching
-        /// systems have no bound until item (iv).</para></summary>
+        /// systems on. Where a bit-identical control exists the neighbour check is not used: it flagged the walk's own hand swing at its
+        /// peak (57.8 mm against its neighbours' 54.7), which the control shares. How far the twins part after the rebase is recorded:
+        /// the branching systems' choices can part them until item (iv) makes those choices continuous.</para></summary>
         [UnityTest, Timeout(3600000)]
         public IEnumerator ARebaseMovesNoBoneMidWalkMidFightAndMidFall()
         {
@@ -467,11 +487,11 @@ namespace SecondFace.Tests
                 // PhysX's Enhanced Determinism off, as the project has it, and on alike (measured both ways, 2026-11-28), the actors added and
                 // removed between runs; the walk and the fight's states before it are bit-identical, and a missed holder in the fall shows as a
                 // jump in a twin's own step, which is checked there)
-                var sets = new (string Name, HashSet<System.Type> Off, int Segments)[]
+                var sets = new (string Name, HashSet<System.Type> Off, int Segments, float Bound)[]
                 {
-                    ("every people system off (the floor)", new HashSet<System.Type>(PeopleSystems), 2),
-                    ("every people system on but ArmClearance", new HashSet<System.Type> { typeof(ArmClearance) }, 3),
-                    ("every people system on", new HashSet<System.Type>(), 3),
+                    ("every people system off (the floor)", new HashSet<System.Type>(PeopleSystems), 2, 0f),
+                    ("the continuous systems only (FootPlant and ArmClearance off)", new HashSet<System.Type>(BranchingSystems), 3, 1f),
+                    ("every people system on", new HashSet<System.Type>(), 3, BranchingBound),
                 };
                 var controls = new List<float[]>[sets.Length]; var moveds = new List<float[]>[sets.Length][]; var ats = new List<int>[sets.Length];
                 var jumpsOf = new List<string>[sets.Length]; var apartOf = new List<string>[sets.Length];
@@ -534,8 +554,10 @@ namespace SecondFace.Tests
                                 if (over > worst) { worst = over; worstFloor = floor; where = $"record {k}, {Bone(e)}: {d * 1000f:0.0000} mm against the floor's {floor * 1000f:0.0000} mm, a step there {step * 1000f:0.0000} mm"; }
                             }
                         }
-                        parts.Add($"{segs[r]} {worst:0.0} float steps {(s == 0 ? "off the control" : "over the floor")} ({where}){(inFall ? ", recorded only (the fall)" : "")}");
-                        if (s == 1 && !inFall && worst > 1f) fails.Add($"{sets[s].Name}, {segs[r]}: a bone's step {worst:0.0} float steps over the floor and one float step ({where})");
+                        parts.Add($"{segs[r]} {worst:0.0} float steps {(s == 0 ? "off the control" : $"over the floor (bound {sets[s].Bound:0})")} ({where}){(inFall ? ", recorded only (the fall)" : "")}");
+                        if (s > 0 && !inFall && worst > sets[s].Bound)
+                            fails.Add($"{sets[s].Name}, {segs[r]}: a bone's step {worst:0.0} float steps over the floor, past the bound of {sets[s].Bound:0} ({where})" +
+                                      (s == 2 ? "; read as a holder: a world point kept across the rebase and not shifted (§19.1)" : "; a continuous system's step above the floor and one float step"));
                     }
                     var fallJumps = jumpsOf[s].Count > 2 ? jumpsOf[s][2] : "";
                     if (s > 0 && !string.IsNullOrEmpty(fallJumps)) fails.Add($"{sets[s].Name}, mid-fall: a bone jumps in the rebase's frames ({fallJumps})");

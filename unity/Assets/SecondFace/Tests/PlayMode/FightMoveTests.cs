@@ -1,0 +1,194 @@
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using NUnit.Framework;
+using SecondFace.Core.Combat;
+using SecondFace.Game;
+using SecondFace.Game.Play;
+using SecondFace.Game.World;
+using UnityEngine;
+using UnityEngine.TestTools;
+
+namespace SecondFace.Tests
+{
+    /// <summary>A fight's moves are the battle's (MRC §19.5, 2026-11-28). A watched move once ended with the body 0.4-0.5 m short of its goal
+    /// (the routine's stopping distance) and the battle put the unit where the body stopped, so the same fight from the same save and seed
+    /// went its own way every time. Now the battle plans from the unit's own place and takes the planned goal, and the body walks all the
+    /// way onto it.</summary>
+    public class FightMoveTests
+    {
+        [UnityTearDown]
+        public IEnumerator TearDown() { Combat.Recentres = true; yield return BootTests.Clear(); }
+
+        private static IEnumerator Wait(float s) { var t = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup - t < s) yield return null; }
+
+        /// <summary>Each watched move, frame by frame: the body's place on the ground, the frame's time and the locomotion's Speed.</summary>
+        private sealed class Move
+        {
+            public string Unit; public Vector3 From, Goal; public float Planned; public float Settle = -1f; public bool Done;
+            public readonly List<Vector3> At = new(); public readonly List<float> Dt = new(); public readonly List<float> Speed = new();
+            public Transform Body; public Animator Animator; public int After; public int EndAt = -1;
+        }
+
+        [DefaultExecutionOrder(10000)]
+        private sealed class Watch : MonoBehaviour
+        {
+            public readonly List<Move> Moves = new(); public Move Now;
+            private void LateUpdate()
+            {
+                foreach (var m in Moves)
+                {
+                    if (m.Body == null || (m.Done && m.After <= 0)) continue;
+                    if (m.Done) m.After--;
+                    var p = m.Body.position; m.At.Add(new Vector3(p.x, 0f, p.z)); m.Dt.Add(Time.deltaTime);
+                    m.Speed.Add(m.Animator != null ? m.Animator.GetFloat("Speed") : float.NaN);
+                }
+            }
+        }
+
+        /// <summary>The same fight (Shale's raiders, from one save and seed) four times, re-centred twice and not twice: the battle's log
+        /// alike in all four; and every move the player sees ends with the body on the battle's goal: walked all the way (its length within
+        /// 5 % of the path's, never past the goal and back), braking as a walk does (its speed over the last half metre falls, no frame's
+        /// step above the walk's own, the locomotion's Speed easing to a stand), the last of it settled by no more than a walking frame's
+        /// step (1.4 m/s at 60 fps). A body held off its spot by another's avoidance fails here, with both agents' radii and spacing.</summary>
+        [UnityTest, Timeout(3600000)]
+        public IEnumerator TheSameFightGoesTheSameWayAndEveryMoveEndsOnItsSpot()
+        {
+            LogAssert.ignoreFailingMessages = true;
+            Bootstrap boot = null;
+            yield return BootTests.Boot(b => boot = b);
+            var walk = boot.Walkabout;
+            yield return BootTests.TownSettled(() => walk.Townsfolk, "the town's people");
+            var g = walk.Game;
+            foreach (var id in new[] { "npc_rd_t1", "npc_rd_t2", "npc_rd_t3", "npc_rd_t4" }) g.Npcs[id] = new SecondFace.Core.State.NpcSave { Hp = 1 };
+            g.SetFlag("tribute_day", true);
+            walk.Settle();
+            var t0 = Time.realtimeSinceStartup;
+            Townsperson raider = null;
+            while (Time.realtimeSinceStartup - t0 < 60f && (raider = walk.People.StandingPeople.FirstOrDefault(p => p != null && p.Def != null && p.Def.Id == "npc_rd_t1")) == null) { PartyTests.Quiet(walk); yield return null; }
+            Assert.That(raider, Is.Not.Null, "the raiders came");
+            var near = raider.transform.position + (walk.Walker.transform.position - raider.transform.position).normalized * 9f;
+            if (UnityEngine.AI.NavMesh.SamplePosition(near, out var nh, 4f, UnityEngine.AI.NavMesh.AllAreas) && walk.Walker.GoTo(nh.position))
+            {
+                t0 = Time.realtimeSinceStartup;
+                while (Time.realtimeSinceStartup - t0 < 60f && walk.Walker.Goal != null) { PartyTests.Quiet(walk); yield return null; }
+            }
+            yield return Wait(3f);
+            PartyTests.Quiet(walk);
+            Assert.That(boot.Save("fight_moves"), Is.Not.Null, "saved before the fight");
+            var logs = new List<(string Tag, List<string> Lines)>();
+            var bad = new List<string>(); var seen = 0;
+            foreach (var (tag, recentre) in new[] { ("A", true), ("B", false), ("A'", true), ("B'", false) })
+            {
+                Assert.That(boot.Load("fight_moves"), Is.True, "loaded");
+                yield return null;
+                t0 = Time.realtimeSinceStartup;
+                while (Time.realtimeSinceStartup - t0 < 300f && (boot.Walkabout == null || !boot.Walkabout.Ready || !boot.Walkabout.Placed)) yield return null;
+                walk = boot.Walkabout; g = walk.Game;
+                if (boot.Stage.Clock != null) { boot.Stage.Clock.Minutes = g.Minutes; boot.Stage.Clock.Paused = true; }
+                yield return BootTests.TownSettled(() => walk.Townsfolk, "the town's people");
+                t0 = Time.realtimeSinceStartup;
+                while (Time.realtimeSinceStartup - t0 < 60f && !walk.People.StandingPeople.Any(p => p != null && p.Def != null && p.Def.Id == "npc_rd_t1")) { PartyTests.Quiet(walk); yield return null; }
+                yield return Wait(5f);
+                PartyTests.Quiet(walk);
+                Combat.Recentres = recentre;
+                var lines = new List<string>();
+                void Grab(string msg, string st, LogType lt) { if (msg.StartsWith("Combat AI:") || msg.StartsWith("Combat log:")) lines.Add(System.Text.RegularExpressions.Regex.Replace(msg, @" at [\d.]+s \([\d.]+ ms\)", "")); }
+                Application.logMessageReceived += Grab;
+                var watch = new GameObject("fight moves' watch").AddComponent<Watch>();
+                void Begun(BattleUnit u, Transform body, Vector3 from, Vector3 goal, float planned)
+                {
+                    var m = new Move { Unit = u.C.Id, From = from, Goal = goal, Planned = planned, Body = body, Animator = body.GetComponentInChildren<Animator>() };
+                    watch.Moves.Add(m); watch.Now = m;
+                }
+                void Ended(BattleUnit u, Transform body, Vector3 goal)
+                {
+                    if (watch.Now == null) return;
+                    watch.Now.Settle = PlaceholderUnitView.LastSettleAny; watch.Now.EndAt = watch.Now.At.Count; watch.Now.Done = true; watch.Now.After = 30; watch.Now = null;
+                }
+                g.SetFlag("tribute_fight", true);
+                walk.Settle();
+                t0 = Time.realtimeSinceStartup;
+                while (Time.realtimeSinceStartup - t0 < 30f && !walk.Combat.Active) { PartyTests.Quiet(walk); if (!walk.Busy) walk.Combat.Check(true); yield return Wait(0.5f); }
+                Assert.That(walk.Combat.Active, Is.True, $"{tag}: the fight began");
+                walk.Combat.MoveBegun += Begun; walk.Combat.MoveEnded += Ended;
+                t0 = Time.realtimeSinceStartup;
+                while (Time.realtimeSinceStartup - t0 < 400f && walk.Combat.Active && lines.Count(l => l.StartsWith("Combat AI:")) < 40)
+                {
+                    if (walk.Combat.PlayersTurn) yield return walk.Combat.PlayerTurnByAi();
+                    yield return null;
+                }
+                Application.logMessageReceived -= Grab;
+                walk.Combat.MoveBegun -= Begun; walk.Combat.MoveEnded -= Ended;
+                logs.Add((tag, lines));
+                // every watched move, judged
+                foreach (var m in watch.Moves.Where(m => m.Done && m.At.Count >= 3))
+                {
+                    seen++;
+                    // (the frame it ended in: recorded after the walk's settle, in the watch's LateUpdate of that frame)
+                    var end = Mathf.Clamp(m.EndAt, 1, m.At.Count - 1);
+                    var stop = m.At[end]; var goal = new Vector3(m.Goal.x, 0f, m.Goal.z);
+                    var off = (stop - goal).magnitude;
+                    float walked = 0f, top = 0f;
+                    for (var i = 1; i <= end; i++)
+                    {
+                        var st = (m.At[i] - m.At[i - 1]).magnitude; walked += st;
+                        if ((m.At[i] - goal).magnitude >= 0.5f) top = Mathf.Max(top, st);   // the walk's own steps, before its last half metre
+                    }
+                    var who = $"{tag} {m.Unit}'s move of {m.Planned:0.00} m";
+                    if (off > 0.005f)
+                    {
+                        // (who stood near: another agent's avoidance holding it off its spot)
+                        var others = Object.FindObjectsByType<UnityEngine.AI.NavMeshAgent>(FindObjectsSortMode.None).Where(a => a != null && a.transform != m.Body && a.enabled)
+                            .Select(a => (a, d: (new Vector3(a.transform.position.x, 0f, a.transform.position.z) - goal).magnitude)).OrderBy(x => x.d).FirstOrDefault();
+                        var self = m.Body.GetComponent<UnityEngine.AI.NavMeshAgent>();
+                        bad.Add($"{who}: the body stopped {off * 1000f:0.0} mm off the battle's goal" + (others.a != null ? $" (the nearest agent {others.a.name} {others.d:0.00} m from the goal, radius {others.a.radius:0.00}; its own {(self != null ? self.radius.ToString("0.00") : "-")})" : ""));
+                    }
+                    if (m.Planned > 0.3f && Mathf.Abs(walked - m.Planned) > 0.05f * m.Planned + 0.03f) bad.Add($"{who}: walked {walked:0.00} m (not within 5 % of the path)");
+                    // never past the goal and back: once within half a metre, the distance to it never grows
+                    for (var i = 1; i <= end; i++)
+                    {
+                        float a = (m.At[i - 1] - goal).magnitude, b = (m.At[i] - goal).magnitude;
+                        if (a < 0.5f && b > a + 0.002f) { bad.Add($"{who}: past its goal and back ({a * 1000f:0} -> {b * 1000f:0} mm at frame {i})"); break; }
+                    }
+                    // braking: over the last half metre each frame's step no more than the walk's own, the speed falling
+                    // (the frame it ended in is the settle's, judged on its own below)
+                    var last = Enumerable.Range(1, end - 1).Where(i => (m.At[i] - goal).magnitude < 0.5f).ToList();
+                    foreach (var i in last)
+                    {
+                        var st = (m.At[i] - m.At[i - 1]).magnitude;
+                        if (top > 0f && st > top + 1e-4f) { bad.Add($"{who}: a step of {st * 1000f:0.0} mm in its last half metre, above the walk's own {top * 1000f:0.0}"); break; }
+                    }
+                    var speeds = last.Select(i => (m.At[i] - m.At[i - 1]).magnitude / Mathf.Max(1e-4f, m.Dt[i])).ToList();
+                    for (var i = 2; i < speeds.Count; i++)
+                        if (speeds[i] > speeds[i - 1] * 1.15f + 0.05f) { bad.Add($"{who}: its speed rises in its last half metre ({speeds[i - 1]:0.00} -> {speeds[i]:0.00} m/s)"); break; }
+                    // the stop blend: the locomotion's Speed eases to a stand (no frame's fall over a quarter of the walk's own Speed)
+                    var sp = (last.Count > 0 ? m.Speed.Skip(last[0]) : m.Speed.Skip(end)).Where(x => !float.IsNaN(x)).ToList();
+                    if (sp.Count > 2)
+                    {
+                        var peak = sp.Max();
+                        for (var i = 1; i < sp.Count; i++) if (sp[i - 1] - sp[i] > 0.25f * Mathf.Max(0.5f, peak)) { bad.Add($"{who}: the locomotion's Speed drops {sp[i - 1]:0.00} -> {sp[i]:0.00} in a frame (no stop blend)"); break; }
+                        if (sp[^1] > 0.15f) bad.Add($"{who}: the locomotion's Speed still {sp[^1]:0.00} half a second after the stop");
+                    }
+                    var frameStep = Walker.WalkSpeed / 60f;
+                    if (m.Settle > frameStep) bad.Add($"{who}: settled {m.Settle * 1000f:0.0} mm onto its spot, more than a walking frame's step ({frameStep * 1000f:0.0} mm)");
+                }
+                Object.Destroy(watch.gameObject);
+                if (walk.Combat.Active && walk.Combat.Battle != null) walk.Combat.Battle.Standoff();
+                t0 = Time.realtimeSinceStartup;
+                while (Time.realtimeSinceStartup - t0 < 120f && walk.Combat.Active) { if (walk.Combat.PlayersTurn) yield return walk.Combat.PlayerTurnByAi(); yield return null; }
+                Assert.That(walk.Combat.Active, Is.False, $"{tag}: the fight ended before the next load");
+            }
+            Combat.Recentres = true;
+            Debug.Log($"FightMoveTests: {logs.Count} fights ({string.Join(", ", logs.Select(l => $"{l.Tag} {l.Lines.Count} lines"))}), {seen} watched moves judged");
+            var a0 = logs[0].Lines;
+            foreach (var (t, l) in logs.Skip(1))
+            {
+                var k = 0; while (k < a0.Count && k < l.Count && a0[k] == l[k]) k++;
+                Assert.That(k == a0.Count && k == l.Count, Is.True, $"{t} against A: alike for {k} lines (of {l.Count} and {a0.Count}){(k < a0.Count && k < l.Count ? $": {l[k]} against {a0[k]}" : "")}");
+            }
+            Assert.That(seen, Is.GreaterThan(0), "some moves were watched");
+            Assert.That(bad, Is.Empty, string.Join("\n", bad));
+        }
+    }
+}

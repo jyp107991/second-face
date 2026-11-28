@@ -205,20 +205,29 @@ namespace SecondFace.Game.Play
         /// unless it is theirs and out of the player's sight at both ends); then the rules move the unit and fire the shots
         /// held for it, each played (a tracer, a flinch, the number); the walk of one under the player's hand may be undone if
         /// nobody saw it.</summary>
+        /// <summary>Each move the player watches, as it begins (the unit, its body, the planned start and goal in Unity terms, the path's
+        /// length to the goal) and as its walk ends (the tests: the body walks all the way onto the battle's goal, FightMoveTests).</summary>
+        public event System.Action<BattleUnit, Transform, Vector3, Vector3, float> MoveBegun;
+        public event System.Action<BattleUnit, Transform, Vector3> MoveEnded;
+
         private IEnumerator MoveUnit(BattleUnit u, Vector3 to)
         {
             var v = ViewOf(u);
             if (v?.Body == null) yield break;
             var body = v.Body;
-            if (!NavMesh.SamplePosition(new Vector3(to.x, body.position.y, to.z), out var hit, 3f, NavMesh.AllAreas)) yield break;
+            // (planned from the unit's own place, the battle's, never from where its body happened to stand: the watched move once ended
+            // with the body 0.4-0.5 m short and the unit put there, so the fight's course followed the frames' real time, MRC §19.5)
+            var from = new Vector3((float)WorldOrigin.UnityX(u.PX), body.position.y, (float)WorldOrigin.UnityZ(u.PZ));
+            if (NavMesh.SamplePosition(from, out var fromHit, 1f, NavMesh.AllAreas)) from = fromHit.position;
+            if (!NavMesh.SamplePosition(new Vector3(to.x, from.y, to.z), out var hit, 3f, NavMesh.AllAreas)) yield break;
             var path = new NavMeshPath();
-            if (!NavMesh.CalculatePath(body.position, hit.position, NavMesh.AllAreas, path) || path.status == NavMeshPathStatus.PathInvalid) yield break;
+            if (!NavMesh.CalculatePath(from, hit.position, NavMesh.AllAreas, path) || path.status == NavMeshPathStatus.PathInvalid) yield break;
             // as far along the path as the AP goes (at the stance's pace: a crouch or a crawl goes less far for the AP)
             var metres = Mathf.Min(PathLength(path), (float)_battle.Reach(u));
             var goal = PointAlong(path, metres);
             _corners.Clear();
             var left = metres;
-            _corners.Add(body.position);
+            _corners.Add(from);
             for (var i = 1; i < path.corners.Length && left > 0f; i++)
             {
                 var seg = Vector3.Distance(path.corners[i - 1], path.corners[i]);
@@ -237,9 +246,11 @@ namespace SecondFace.Game.Play
             if (_pace.WaitsForWalk(theirs, seenStart, seenEnd))
             {
                 _camera?.Follow(body, theirs, seenStart || seenEnd);
+                MoveBegun?.Invoke(u, body, from, goal, metres);
                 yield return v.OnMove(goal, _corners, true);
-                var end = body.position;
-                moved = _battle.Moved(u, WorldOrigin.WorldX(end.x), WorldOrigin.WorldZ(end.z), Mathf.Max(0.5f, metres));
+                MoveEnded?.Invoke(u, body, goal);
+                // (the battle takes the planned goal, as the unseen path does; the body has walked onto it, CombatPresenter)
+                moved = _battle.Moved(u, goalX, goalZ, Mathf.Max(0.5f, metres));
             }
             else
             {

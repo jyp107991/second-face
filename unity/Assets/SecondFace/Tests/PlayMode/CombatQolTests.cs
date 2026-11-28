@@ -40,12 +40,15 @@ namespace SecondFace.Tests
             _trees.Clear();
             foreach (var (def, cond) in _hostileIf) def.HostileIf = cond;
             _hostileIf.Clear();
+            foreach (var (def, tree) in _dialogue) def.Dialogue = tree;
+            _dialogue.Clear();
             Combat.Pace = null;
             yield return BootTests.Clear();
         }
 
         private readonly List<string> _trees = new();
         private readonly List<(SecondFace.Core.Npc.NpcDef Def, JObject Cond)> _hostileIf = new();
+        private readonly List<(SecondFace.Core.Npc.NpcDef Def, string Tree)> _dialogue = new();
 
         private static string SavesDir => Path.Combine(Application.temporaryCachePath, "combat-qol-saves");
 
@@ -173,10 +176,172 @@ namespace SecondFace.Tests
             while (Time.realtimeSinceStartup - t0 < limit && c.Active && !(c.PlayersTurn && c.Acting == me) && c.Battle.Current == me) yield return null;
         }
 
+        /// <summary>A point of the battle's (its world terms) on the ground in Unity's (since the floating origin they differ by the
+        /// world's offset, MRC §19.1: taken as Unity's the point stood 15 km off in Shale, and the walk's preview found no way).</summary>
         private static Vector3 Ground(BattleUnit me, Combat c, double x, double z)
         {
             var y = c.BodyOf(me).position.y;
-            return NavMesh.SamplePosition(new Vector3((float)x, y, (float)z), out var hit, 2f, NavMesh.AllAreas) ? hit.position : new Vector3((float)x, y, (float)z);
+            var u = SecondFace.Game.World.WorldOrigin.ToUnity(x, y, z);
+            return NavMesh.SamplePosition(u, out var hit, 2f, NavMesh.AllAreas) ? hit.position : u;
+        }
+
+        // ---- the fight's camera (ruled 2026-11-28): the live camera and the followed on the screen -------------------
+        // (until then these tests read the director's framing and the rig's pitch only: a conversation's camera that held the
+        // screen through a whole fight, the fighters off it, passed them)
+
+        /// <summary>The live camera's name, read from the Cinemachine brain (the tests do not reference Cinemachine).</summary>
+        internal static string Live(Camera cam)
+        {
+            var brain = cam != null ? cam.GetComponents<MonoBehaviour>().FirstOrDefault(m => m != null && m.GetType().Name == "CinemachineBrain") : null;
+            var v = brain != null ? brain.GetType().GetProperty("ActiveVirtualCamera")?.GetValue(brain) : null;
+            return v != null ? (string)v.GetType().GetProperty("Name")?.GetValue(v) : null;
+        }
+
+        /// <summary>The rig's own camera's name (the game's view).</summary>
+        internal static string RigCamera(Walkabout walk) => (typeof(OrbitRig).GetProperty("Virtual")?.GetValue(walk.Rig) as Component)?.name;
+
+        /// <summary>A body's chest on the screen.</summary>
+        internal static bool OnScreen(Camera cam, Transform t)
+        {
+            var v = cam.WorldToViewportPoint(t.position + Vector3.up);
+            return v.z > 0f && v.x >= 0f && v.x <= 1f && v.y >= 0f && v.y <= 1f;
+        }
+
+        /// <summary>A tree of the test's own: one line and one way out, with these effects.</summary>
+        private string Tree(string id, string effects)
+        {
+            Registry.Dialogues[id] = new DialogueDef
+            {
+                Id = id,
+                Start = new List<StartDef> { new() { Node = "n" } },
+                Nodes = new Dictionary<string, NodeDef>
+                {
+                    ["n"] = new()
+                    {
+                        Speaker = "narrator", Text = "Well.",
+                        Options = new List<OptionDef> { new() { Id = id + ".go", Text = "Go on.", Effects = JArray.Parse(effects), Exit = true } },
+                    },
+                },
+            };
+            _trees.Add(id);
+            return id;
+        }
+
+        /// <summary>Every frame of a fight from its first until it is over (the player's turns played by the AI), within a limit:
+        /// how many frames a conversation was open, the live camera was not the rig's, the followed was off the screen while the
+        /// rig's focus was on them (within 0.5 m), and a conversation's camera stood past its blend out.</summary>
+        private static IEnumerator Watched(Walkabout walk, Camera cam, int[] n, List<string> first, float limit)
+        {
+            var c = walk.Combat; var rig = RigCamera(walk);
+            var running = true;
+            IEnumerator Play() { while (c.Active && running) { if (c.PlayersTurn) yield return c.PlayerTurnByAi(); yield return null; } }
+            var co = walk.StartCoroutine(Play());
+            var t0 = Time.realtimeSinceStartup; var f = 0;
+            try
+            {
+                while (c.Active && Time.realtimeSinceStartup - t0 < limit)
+                {
+                    yield return null;
+                    f++; n[0]++;
+                    var open = walk.Conversation != null && walk.Conversation.IsOpen;
+                    var live = Live(cam);
+                    if (open) n[1]++;
+                    if (live != rig) n[2]++;
+                    var fol = c.CameraDirector != null ? c.CameraDirector.Following : null;
+                    if (fol != null && walk.Rig.Focus is { } fc && new Vector2(fc.x - fol.position.x, fc.z - fol.position.z).magnitude < 0.5f && !OnScreen(cam, fol)) n[3]++;
+                    if (Time.realtimeSinceStartup - t0 > ConversationCamera.Blend + 0.5f && Object.FindAnyObjectByType<ConversationCamera>() != null) n[4]++;
+                    if (first.Count < 3 && (open || live != rig)) first.Add($"f{f}: conversation {(open ? "open" : "closed")}, live {live ?? "-"}");
+                }
+            }
+            finally { running = false; if (co != null) walk.StopCoroutine(co); }
+        }
+
+        /// <summary>The fight's camera from a fight's first turn, and a talk asked for with the fight waits for its end (ruled
+        /// 2026-11-28): a word with a person comes to blows and, in the same choice, asks a bystander and the fighter to come and
+        /// talk. The fight is framed by the rig's camera from its first frame, the followed on the screen, and no conversation opens
+        /// while it is on; once it is over the bystander's talk opens (they stand, alive, not turned) and the fighter's is dropped
+        /// (they turned).</summary>
+        [UnityTest, Timeout(1800000)]
+        public IEnumerator AFightFromAWordHasTheFightsCameraAndATalkAskedForWaitsForItsEnd()
+        {
+            Bootstrap boot = null;
+            yield return Boot(x => boot = x);
+            var walk = boot.Walkabout; var cam = boot.Stage.Camera; var g = walk.Game; var c = walk.Combat;
+            yield return Quiet(walk);
+            Arm(walk);
+            var them = Nearest(walk);
+            Assert.That(them, Is.Not.Null, "someone stands near");
+            var at = walk.Walker.transform.position;
+            var by = walk.People.StandingPeople
+                .Where(p => p != them && p.Def != null && !p.Inside && p.GetComponent<Interactable>() != null && !g.World.Party.Contains(p.Def.Id)
+                            && p.Placement?.Dialogue == null && !Combat.Hostile(g, p) && Flat(p.transform.position, at) < 25f)
+                .OrderBy(p => Flat(p.transform.position, at)).FirstOrDefault();
+            Assert.That(by, Is.Not.Null, "a bystander stands near");
+            _hostileIf.Add((them.Def, them.Def.HostileIf));
+            them.Def.HostileIf = JObject.Parse("{\"flag\":\"t_qol_turned\"}");
+            if (!g.Npcs.TryGetValue(them.Def.Id, out var save)) g.Npcs[them.Def.Id] = save = new SecondFace.Core.State.NpcSave();
+            save.Hp = 1;   // (a short fight)
+            _dialogue.Add((by.Def, by.Def.Dialogue));
+            by.Def.Dialogue = Tree("t_qol_after", "[]");
+            var word = Tree("t_qol_word", $"[{{\"set\":\"t_qol_turned\"}},{{\"event\":\"talk\",\"data\":{{\"npc\":\"{by.Def.Id}\"}}}},{{\"event\":\"talk\",\"data\":{{\"npc\":\"{them.Def.Id}\"}}}},{{\"event\":\"combat\"}}]");
+            LogAssert.Expect(LogType.Log, new System.Text.RegularExpressions.Regex(System.Text.RegularExpressions.Regex.Escape(them.Def.Id) + "'s talk dropped"));
+            Assert.That(walk.OpenConversation(them.GetComponent<Interactable>(), word), Is.True, "the word opened, face to face");
+            yield return null;
+            Assert.That(Object.FindAnyObjectByType<ConversationCamera>(), Is.Not.Null, "with the conversation's camera");
+            walk.Conversation.Finish();
+            walk.Conversation.Choose(word + ".go");
+            var t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < 10f && !c.Active) yield return null;
+            Assert.That(c.Active, Is.True, "the fight started");
+            var n = new int[5]; var first = new List<string>();
+            yield return Watched(walk, cam, n, first, 600f);
+            Debug.Log($"CombatQolTests: a fight from a word: {n[0]} frames, a conversation open {n[1]}, the live camera not the rig's {n[2]}, the followed off the screen under the rig's focus {n[3]}, a conversation's camera past its blend {n[4]}; {string.Join("; ", first)}");
+            Assert.That(c.Active, Is.False, "the fight ended within the limit");
+            Assert.That(n[1], Is.Zero, "no conversation open during the fight");
+            Assert.That(n[2], Is.Zero, $"the live camera the rig's from the fight's first frame ({string.Join("; ", first)})");
+            Assert.That(n[3], Is.Zero, "the followed on the screen whenever the rig's focus is on them");
+            Assert.That(n[4], Is.Zero, "no conversation's camera past its blend out");
+            // after it: the bystander's talk opens, the fighter's is dropped
+            ConversationCamera shots = null;
+            t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < 45f && shots == null)
+            {
+                if (walk.Conversation != null && walk.Conversation.IsOpen) shots = Object.FindAnyObjectByType<ConversationCamera>();
+                yield return null;
+            }
+            Assert.That(shots, Is.Not.Null, "a conversation opened after the fight");
+            Assert.That(shots.Other, Is.Not.Null);
+            Assert.That(shots.Other.GetComponentInParent<Townsperson>()?.Def?.Id, Is.EqualTo(by.Def.Id), "with the bystander, who asked to talk");
+            yield return Quiet(walk);
+            yield return Wait(2f);
+        }
+
+        /// <summary>A fight that begins while a conversation is open closes it first and the rig's camera takes the view (ruled
+        /// 2026-11-28, as a choice's AfterTalk does): from the fight's first frame the live camera is the rig's, the conversation's
+        /// camera is gone once its blend is out, and the player is on the screen at their first turn.</summary>
+        [UnityTest, Timeout(1200000)]
+        public IEnumerator AFightBegunWithAConversationOpenClosesItAndTakesTheView()
+        {
+            Bootstrap boot = null;
+            yield return Boot(x => boot = x);
+            var walk = boot.Walkabout; var cam = boot.Stage.Camera; var g = walk.Game; var c = walk.Combat;
+            yield return Quiet(walk);
+            Arm(walk);
+            var them = Nearest(walk);
+            Assert.That(them, Is.Not.Null, "someone stands near");
+            var talk = Tree("t_qol_open", "[]");
+            Assert.That(walk.OpenConversation(them.GetComponent<Interactable>(), talk), Is.True, "a conversation open");
+            yield return Wait(ConversationCamera.Blend + 0.2f);
+            Assert.That(Live(cam), Is.Not.EqualTo(RigCamera(walk)), "the conversation's camera live (else this set-up proves nothing)");
+            Assert.That(c.Begin(them), Is.True, "the fight begun");
+            Assert.That(walk.Conversation == null || !walk.Conversation.IsOpen, Is.True, "the conversation closed as the fight began");
+            yield return null;
+            Assert.That(Live(cam), Is.EqualTo(RigCamera(walk)), "the rig's camera live from the fight's first frame");
+            yield return Wait(ConversationCamera.Blend + 0.3f);
+            Assert.That(Object.FindAnyObjectByType<ConversationCamera>(), Is.Null, "the conversation's camera gone once its blend is out");
+            yield return MyTurn(walk);
+            Assert.That(Live(cam), Is.EqualTo(RigCamera(walk)), "the rig's camera live at the player's first turn");
+            Assert.That(OnScreen(cam, c.BodyOf(c.Acting)), Is.True, "the player on the screen at their first turn");
         }
 
         // ---- B1, B2, B4, B5, B6, B8 ---------------------------------------------------------------------------------
@@ -191,6 +356,9 @@ namespace SecondFace.Tests
             yield return Fight(walk, x => them = x);
             yield return MyTurn(walk);
             var c = walk.Combat; var b = c.Battle; var me = c.Acting;
+            // the live camera the rig's and the player on the screen at their first turn (ruled 2026-11-28)
+            Assert.That(Live(boot.Stage.Camera), Is.EqualTo(RigCamera(walk)), "the rig's camera live at the player's first turn");
+            Assert.That(OnScreen(boot.Stage.Camera, c.BodyOf(me)), Is.True, "the player on the screen at their first turn");
 
             // ---- B1: the bands on the ground, worked out over frames ----
             var t0 = Time.realtimeSinceStartup;

@@ -240,6 +240,10 @@ namespace SecondFace.Game.Play
             return u;
         }
 
+        /// <summary>The tests' switch: false leaves a fight where it stands (to show that its course does not depend on the re-centring,
+        /// FightMoveTests).</summary>
+        public static bool Recentres = true;
+
         /// <summary>The last fight's fighters' extent (m, the larger of x and z) and the re-centring's shift (tests).</summary>
         public float LastSpan { get; private set; }
         public Vector3 LastRecentre { get; private set; }
@@ -259,6 +263,7 @@ namespace SecondFace.Game.Play
             if (x0 > x1) return;
             LastSpan = Mathf.Max(x1 - x0, z1 - z0);
             if (LastSpan > WorldOrigin.FightStep) Debug.Log($"Combat: the fighters span {LastSpan:0} m, more than a re-centring step ({WorldOrigin.FightStep:0} m): the farthest stand about {LastSpan * 0.5f:0} m from the origin");
+            if (!Recentres) { Debug.Log("Combat: the fight not re-centred: switched off (a test)"); return; }
             if (WorldOrigin.Held) { Debug.Log($"Combat: the fight not re-centred: the world held still by {WorldOrigin.Holding}"); return; }
             LastRecentre = WorldOrigin.Recentre(new Vector3((x0 + x1) * 0.5f, 0f, (z0 + z1) * 0.5f));
         }
@@ -266,6 +271,9 @@ namespace SecondFace.Game.Play
         private IEnumerator Fight(List<Townsperson> hostiles, bool ourMove = false, PitTerms pit = null)
         {
             var g = Walkabout.Game;
+            // a conversation open as the fight begins closes first, as AfterTalk closes one for what a choice opens: its camera
+            // gives the view to the fight's from the first turn (ruled 2026-11-28; no conversation opens during a fight, Walkabout)
+            if (Walkabout.Conversation != null && Walkabout.Conversation.IsOpen) Walkabout.Conversation.Close();
             _bodies.Clear(); _people.Clear(); _controlled.Clear(); _companions.Clear(); _fallen.Clear(); _views.Clear(); _portraits.Clear(); _intents.Clear();
             _acting = null;
             _pit = pit;
