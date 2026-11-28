@@ -29,6 +29,26 @@ namespace SecondFace.Tests
         /// and ran into the unit's next move), cut short by the same unit's next move (T1, ruled 2026-11-28).</summary>
         private const float AfterSeconds = 0.5f;
 
+        /// <summary>The agent's own error in applying a velocity set on it (m/s): the bare-agent probe (relaunch 21's u19, 2026-11-28:
+        /// straight, round a right-angle corner, past a standing agent, 30-70 ms frames) measured the step's speed against the velocity
+        /// set at most 0.0002 m/s off. The braking is commanded through that velocity (CombatPresenter.Profile), on the profile itself,
+        /// so a step can go past it by this times the frame's time; the same kind of basis as PartyTests' allowance for the agent's own
+        /// overshoot of its speed.</summary>
+        private const float AgentVelocityError = 0.0002f;
+
+        /// <summary>A body's offset from the planned path on the ground (the nearest point of its corners' segments).</summary>
+        private static float Lateral(IReadOnlyList<Vector3> c, Vector3 at)
+        {
+            var best = float.MaxValue;
+            for (var i = 1; i < c.Count; i++)
+            {
+                var a = new Vector3(c[i - 1].x, 0f, c[i - 1].z); var ab = new Vector3(c[i].x, 0f, c[i].z) - a;
+                var t = ab.sqrMagnitude > 1e-12f ? Mathf.Clamp01(Vector3.Dot(at - a, ab) / ab.sqrMagnitude) : 0f;
+                best = Mathf.Min(best, (at - (a + ab * t)).magnitude);
+            }
+            return best;
+        }
+
         /// <summary>Each watched move, frame by frame: the body's place on the ground, the frame's time and the locomotion's Speed.</summary>
         private sealed class Move
         {
@@ -104,6 +124,7 @@ namespace SecondFace.Tests
             PartyTests.Quiet(walk);
             Assert.That(boot.Save("fight_moves"), Is.Not.Null, "saved before the fight");
             var logs = new List<(string Tag, List<string> Lines)>();
+            var lateralMax = 0f; var lateralWho = "";
             var bad = new List<string>(); var seen = 0; var cut = 0;
             foreach (var (tag, recentre) in new[] { ("A", true), ("B", false), ("A'", true), ("B'", false) })
             {
@@ -172,7 +193,17 @@ namespace SecondFace.Tests
                         var self = m.Body.GetComponent<UnityEngine.AI.NavMeshAgent>();
                         bad.Add($"{who}: the body stopped {off * 1000f:0.0} mm off the battle's goal" + (others.a != null ? $" (the nearest agent {others.a.name} {others.d:0.00} m from the goal, radius {others.a.radius:0.00}; its own {(self != null ? self.radius.ToString("0.00") : "-")})" : ""));
                     }
-                    if (m.Planned > 0.3f && Mathf.Abs(walked - m.Planned) > 0.05f * m.Planned + 0.03f) bad.Add($"{who}: walked {walked:0.00} m (not within 5 % of the path)");
+                    // the walk keeps to its planned path as F2 holds it: a turn's swing within the body's width (the agent's radius), plus the
+                    // float steps at its place; not the path's length (ruled 2026-11-28: F2 was designed on the swing, not on the length)
+                    if (m.Corners.Count >= 2)
+                    {
+                        var rad = m.Body.GetComponent<UnityEngine.AI.NavMeshAgent>() is { } lag ? lag.radius : 0.28f;
+                        var worst = 0f; var worstAt = 0;
+                        for (var i = 0; i <= end; i++) { var l = Lateral(m.Corners, m.At[i]); if (l > worst) { worst = l; worstAt = i; } }
+                        var lim = rad + 2f * FloatStep(Mathf.Max(Mathf.Abs(m.At[worstAt].x), Mathf.Abs(m.At[worstAt].z)));
+                        if (worst > lateralMax) { lateralMax = worst; lateralWho = $"{who} (walked {walked:0.00} m)"; }
+                        if (worst > lim) bad.Add($"{who}: {worst * 1000f:0} mm off its planned path at frame {worstAt} (F2 holds a turn within the body's width, {rad * 1000f:0} mm; walked {walked:0.00} m)");
+                    }
                     // never past the goal and back: once within half a metre, the distance to it never grows
                     for (var i = 1; i <= end; i++)
                     {
@@ -192,7 +223,7 @@ namespace SecondFace.Tests
                         var st = (m.At[i] - m.At[i - 1]).magnitude; gone += st;
                         if (Left(m, m.At[i]) >= 0.5f || i >= end) continue;
                         var prof = Mathf.Min(Mathf.Sqrt(2f * Walker.Acceleration * gone), Mathf.Sqrt(2f * Arrival.Deceleration * Left(m, m.At[i - 1])));
-                        var allow = prof * m.Dt[i] + 2f * FloatStep(Mathf.Max(Mathf.Max(Mathf.Abs(m.At[i].x), Mathf.Abs(m.At[i].z)), Mathf.Max(Mathf.Abs(m.At[i - 1].x), Mathf.Abs(m.At[i - 1].z))));
+                        var allow = prof * m.Dt[i] + AgentVelocityError * m.Dt[i] + 2f * FloatStep(Mathf.Max(Mathf.Max(Mathf.Abs(m.At[i].x), Mathf.Abs(m.At[i].z)), Mathf.Max(Mathf.Abs(m.At[i - 1].x), Mathf.Abs(m.At[i - 1].z))));
                         if (st > allow) { bad.Add($"{who}: a step of {st * 1000f:0.0} mm in its last half metre, past the stop's profile there ({prof:0.00} m/s x {m.Dt[i] * 1000f:0} ms = {allow * 1000f:0.0} mm)"); break; }
                     }
                     var speeds = last.Select(i => (m.At[i] - m.At[i - 1]).magnitude / Mathf.Max(1e-4f, m.Dt[i])).ToList();
@@ -217,6 +248,7 @@ namespace SecondFace.Tests
                 Assert.That(walk.Combat.Active, Is.False, $"{tag}: the fight ended before the next load");
             }
             Combat.Recentres = true;
+            Debug.Log($"FightMoveTests: the largest offset from a planned path {lateralMax * 1000f:0} mm, {lateralWho}");
             Debug.Log($"FightMoveTests: {logs.Count} fights ({string.Join(", ", logs.Select(l => $"{l.Tag} {l.Lines.Count} lines"))}), {seen} watched moves judged ({cut} with the unit's next move within half a second of the stop)");
             var a0 = logs[0].Lines;
             foreach (var (t, l) in logs.Skip(1))
