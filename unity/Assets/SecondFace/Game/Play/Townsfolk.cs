@@ -26,6 +26,9 @@ namespace SecondFace.Game.Play
         public NavMeshAgent Agent;
         public Animator Animator;
         public Ambient Ambient;
+        /// <summary>The speed their legs are set to instead of their agent's, while something drives them to a stop at a person's
+        /// deceleration (a fight's move, <see cref="Arrival"/>); null: their agent's.</summary>
+        public float? PaceSpeed;
         /// <summary>Their post when their routine has nothing to say (where the place put them).</summary>
         public Vector3 Post;
         /// <summary>Held still: talked to, traded with (their routine waits, and the way they were walking stops there).</summary>
@@ -65,7 +68,7 @@ namespace SecondFace.Game.Play
             // the pace as the walker and the gate set it (by this body's legs, one clip at a time: PEOPLE_MOTION W1, W2), eased
             // over AgentDamp: an agent's speed changes as smoothly as its acceleration lets it, and eased as the walker's, a
             // companion's stride ran 0.12 s behind their agent's stop from a jog and slid the held foot (W1, the follow state)
-            if (Animator != null) SecondFace.Game.People.Pace.Set(Animator, Agent.velocity.magnitude, false, AgentDamp);
+            if (Animator != null) SecondFace.Game.People.Pace.Set(Animator, PaceSpeed ?? Agent.velocity.magnitude, false, AgentDamp);
             if (Agent.isOnNavMesh && !Agent.pathPending && Agent.hasPath && Agent.pathStatus == NavMeshPathStatus.PathPartial && Agent.remainingDistance < 0.3f) Short = true;
         }
     }

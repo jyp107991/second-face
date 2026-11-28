@@ -47,6 +47,11 @@ namespace SecondFace.Game.Play
         public Animator Animator { get; private set; }
         /// <summary>Where it was last sent (null when it has arrived or was never sent).</summary>
         public Vector3? Goal { get; private set; }
+        /// <summary>The speed the legs are set to instead of the agent's, while something drives the body to a stop at a person's
+        /// deceleration (a fight's move, <see cref="Arrival"/>); null: the agent's.</summary>
+        public float? PaceSpeed { get; set; }
+        /// <summary>How long the locomotion's Speed is eased over behind the speed it is given (s: <see cref="SecondFace.Game.People.Pace.Set"/>'s own).</summary>
+        public const float PaceDamp = 0.12f;
 
         /// <summary>Makes a walker from a person model with the locomotion controller, standing at a point.</summary>
         public static Walker Create(GameObject model, RuntimeAnimatorController locomotion, Vector3 at, float yaw, bool male)
@@ -241,7 +246,7 @@ namespace SecondFace.Game.Play
             if (Goal is { } g && Agent.isOnNavMesh && !Agent.pathPending && Agent.remainingDistance <= Agent.stoppingDistance + 0.05f) Goal = null;
             if (Animator != null)
             {
-                SecondFace.Game.People.Pace.Set(Animator, Agent.velocity.magnitude, Sneaking);
+                SecondFace.Game.People.Pace.Set(Animator, PaceSpeed ?? Agent.velocity.magnitude, Sneaking, PaceDamp);
             }
         }
     }
