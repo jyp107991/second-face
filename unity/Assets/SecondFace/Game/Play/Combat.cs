@@ -117,6 +117,20 @@ namespace SecondFace.Game.Play
             _quietUntil = -100f;
         }
 
+        /// <summary>The game clock's minutes per real second (the quiet window runs on unscaled time; the save keeps game minutes).</summary>
+        private float ClockRate => Walkabout != null && Walkabout.Stage != null && Walkabout.Stage.Clock != null && Walkabout.Stage.Clock.MinutesPerSecond > 0f
+            ? Walkabout.Stage.Clock.MinutesPerSecond : 1f;
+
+        /// <summary>The truce still holding, as the game clock's minutes left (0: none): what a save keeps of the quiet window
+        /// (ruled 2026-11-28: a load returns to the saved moment, and a truce that moment held is part of it).</summary>
+        public double TruceMinutesLeft() => Mathf.Max(0f, _quietUntil - Time.unscaledTime) * ClockRate;
+
+        /// <summary>A truce from a save, its minutes left counted from now (after <see cref="Clear"/>; 0: none).</summary>
+        public void Truce(double minutesLeft)
+        {
+            if (minutesLeft > 0) _quietUntil = Mathf.Max(_quietUntil, Time.unscaledTime + (float)(minutesLeft / ClockRate));
+        }
+
         /// <summary>The fight left by a load or the title (<see cref="Walkabout.Drop"/>): stopped where it stands, nothing of it written
         /// to the game (ruled 2026-11-28: a fight that ran on over a load wrote its deaths and wounds into the game loaded). Every
         /// coroutine this component runs while a fight is on is the fight's (the fight, its turns, the player's actions), so all stop;

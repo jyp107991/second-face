@@ -23,17 +23,17 @@ namespace SecondFace.Game.Play
         /// <summary>The deceleration of a stop (m/s²): the fight's jog shed over <see cref="StopSteps"/> of its steps, 3.68.</summary>
         public static readonly float Deceleration = Walker.JogSpeed / (StopSteps * 60f / JogStepsPerMinute);
 
-        /// <summary>The fastest a body <paramref name="left"/> metres from its spot, going at <paramref name="now"/>, may go in the next
-        /// frame: no faster than <paramref name="top"/>; slow enough to stop on the spot at <see cref="Deceleration"/> from where it
-        /// will be after that frame at its present speed (sqrt(2 a d): a speed set in a frame moves the body in the next, so read
-        /// from here it was a frame late, and the agent, shedding speed at no more than its own acceleration, reached the last
-        /// centimetres at 0.8-1.2 m/s and passed the spot by 6-20 mm, u13); and no further in a frame of the last frame's time
-        /// <paramref name="dt"/> than what is left (it never steps past the spot while the frames hold their length).</summary>
-        public static float Top(float top, float left, float dt, float now)
+        /// <summary>The fastest a body <paramref name="left"/> metres from its spot may go in the next frame's step: no faster than
+        /// <paramref name="top"/>; slow enough to stop on the spot at <see cref="Deceleration"/> from here (sqrt(2 a d)); and no further
+        /// in a frame of the last frame's time <paramref name="dt"/> than what is left (it never steps past the spot while the frames
+        /// hold their length). The command acts on the next step: a fight's move sets it as the agent's velocity, which the agent
+        /// applies in its next step (CombatPresenter.Profile). Set as the agent's speed alone it acted two frames late and then at
+        /// the agent's acceleration (the bare-agent probe, u19), so the stops ran 0.0-3.3 mm past this profile, and F1's look-ahead
+        /// of one frame, from that diagnosis, was short of the lag (MRC §19.6).</summary>
+        public static float Top(float top, float left, float dt)
         {
             left = Mathf.Max(0f, left); dt = Mathf.Max(1e-4f, dt);
-            var after = Mathf.Max(0f, left - Mathf.Max(0f, now) * dt);
-            return Mathf.Min(top, Mathf.Min(Mathf.Sqrt(2f * Deceleration * after), left / dt));
+            return Mathf.Min(top, Mathf.Min(Mathf.Sqrt(2f * Deceleration * left), left / dt));
         }
 
         /// <summary>

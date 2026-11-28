@@ -82,6 +82,9 @@ namespace SecondFace.Core.State
         public Dictionary<string, MerchantState> Merchants;
         public uint RngState;
         public double PlaytimeSec;
+        /// <summary>A truce the saved moment held (2026-11-28): the game clock's minutes still left of the quiet a fight not won keeps
+        /// its hostiles to (Combat's quiet window), restored relative to the load. 0, or absent in a save from before it: none.</summary>
+        public double TruceMinutesLeft;
 
         // --- flags --------------------------------------------------------------------------------------------
         public object Flag(string key) => Flags.TryGetValue(key, out var v) ? v : null;

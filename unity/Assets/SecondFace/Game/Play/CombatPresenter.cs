@@ -265,8 +265,25 @@ namespace SecondFace.Game.Play
             else { var d = goal - ag.transform.position; d.y = 0f; left = d.magnitude; }
             // (and slow enough at each corner ahead on the battle's path to turn within its own radius, at its own acceleration: F2)
             var v = ag.velocity; v.y = 0f;
-            ag.speed = Mathf.Min(Arrival.Top(pace, left, Time.deltaTime, v.magnitude), Arrival.Corners(pace, path, ag.transform.position, ag.acceleration, ag.radius));
+            var s = Mathf.Min(Arrival.Top(pace, left, Time.deltaTime), Arrival.Corners(pace, path, ag.transform.position, ag.acceleration, ag.radius));
+            ag.speed = s;
+            Brake(ag, s, v.magnitude);
             return Arrival.Legs(v.magnitude, left, damp);
+        }
+
+        /// <summary>Slower than the body goes now: the command on the channel the agent applies in its next step, its velocity, along its
+        /// own steering (desiredVelocity: the path's corners and its avoidance), at <paramref name="s"/> on the ground. The agent applies
+        /// a speed alone two frames late and then at its acceleration, a velocity in its next step, with its path and avoidance kept
+        /// (the bare-agent probe, u19, 2026-11-28: straight, a right-angle corner, past a standing agent). Speeding up stays the agent's
+        /// own, at its acceleration.</summary>
+        private static void Brake(NavMeshAgent ag, float s, float now)
+        {
+            if (s >= now) return;
+            var d = ag.desiredVelocity;
+            var flat = new Vector2(d.x, d.z).magnitude;
+            if (flat < 1e-4f) { d = ag.velocity; flat = new Vector2(d.x, d.z).magnitude; }
+            if (flat < 1e-4f) return;
+            ag.velocity = d * (s / flat);
         }
 
         /// <summary>The move's end: the agent's braking and the routine's distance back, no path left, no speed left.</summary>
