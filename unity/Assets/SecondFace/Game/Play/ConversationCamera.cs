@@ -57,8 +57,14 @@ namespace SecondFace.Game.Play
 
         /// <summary>Starts the conversation view on a camera (a brain is added if it has none), from the yaw the game view
         /// has now. blend: seconds to blend in and out (0 cuts).</summary>
+        /// <summary>TEMP (relaunch 17, never committed): every life of the conversation's camera.</summary>
+        public static System.Collections.Generic.List<string> TraceTemp;
+        private static void TraceTempAdd(string what) => TraceTemp?.Add($"{what} f{Time.frameCount} t{Time.time:0.000}\n{System.Environment.StackTrace}");
+        private void OnDestroy() => TraceTempAdd($"DESTROYED {GetInstanceID()}");
+
         public static ConversationCamera Begin(Camera camera, Transform player, Transform other, float blend = Blend)
         {
+            TraceTempAdd($"BEGIN (player {(player != null ? player.name : "-")}, other {(other != null ? other.name : "-")})");
             var go = new GameObject("Conversation camera");
             var cc = go.AddComponent<ConversationCamera>();
             cc.Player = player;
@@ -195,6 +201,7 @@ namespace SecondFace.Game.Play
         /// <summary>Back to the game camera (blended), then gone.</summary>
         public void End()
         {
+            TraceTempAdd($"END {GetInstanceID()}");
             if (Virtual != null) Virtual.Priority = -1;
             Destroy(gameObject, Blend + 0.1f);
         }

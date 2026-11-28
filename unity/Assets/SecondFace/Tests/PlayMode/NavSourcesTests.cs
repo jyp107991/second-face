@@ -38,7 +38,8 @@ namespace SecondFace.Tests
             _meshes.Clear();
             foreach (var o in _made) if (o != null) Object.Destroy(o);
             _made.Clear();
-            yield return null;
+            // (and what the app made: (b) boots the game, whose bootstrap and overlay outlive scenes, as BootTests' own teardown)
+            yield return BootTests.Clear();
         }
 
         /// <summary>The scene-wide collection the build made until 2026-11-28 (every render mesh and terrain in the volume), the control.</summary>

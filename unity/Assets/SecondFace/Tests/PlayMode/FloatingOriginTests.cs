@@ -281,15 +281,22 @@ namespace SecondFace.Tests
         /// walk, the fight's states, the fall; one rebase, in segment <paramref name="segment"/> (0 the walk, 150 frames in; 1 the fight's
         /// states, 200 frames in; 2 the fall, 40 frames in; -1 none: the control). Every frame recorded into <paramref name="rec"/>; each
         /// segment's rebase point (whether or not it rebases) into <paramref name="atRecord"/>; the rebased segment's Jumps and every
-        /// segment's twins apart into the lists.</summary>
+        /// segment's twins apart into the lists. The people systems in <paramref name="off"/> are switched off on both twins.</summary>
         /// <summary>The record at which the last sequence's fall began (its records from there on), or -1 with no fall.</summary>
         private int _fallAt = -1;
 
-        private IEnumerator BSequence(int segment, List<float[]> rec, List<int> atRecord, List<string> jumps, List<string> apart)
+        private IEnumerator BSequence(int segment, List<float[]> rec, List<int> atRecord, List<string> jumps, List<string> apart, HashSet<System.Type> off = null)
         {
             _fallAt = -1;
             var pairs = new List<Pair>();
             yield return Make(pairs, Vector3.zero, new Vector3(WorldOrigin.Step, 0f, 0f));
+            // (the people systems named in <paramref name="off"/> switched off on both twins: (b)'s floor and its sets)
+            if (off != null)
+                foreach (var p in pairs)
+                    foreach (var root in new[] { p.RA, p.RB })
+                        foreach (var ty in off)
+                            foreach (var c in root.GetComponentsInChildren(ty, true))
+                                if (c is Behaviour b) b.enabled = false;
             var (w, _) = Watch(pairs);
             w.Rec = rec;
             yield return Frames(30);
@@ -422,14 +429,29 @@ namespace SecondFace.Tests
             finally { Time.captureDeltaTime = keep; }
         }
 
+        /// <summary>Every people system that acts on the twins' bones here (they have no fighter until the fall): the guard's floor runs
+        /// with all of them off.</summary>
+        private static readonly System.Type[] PeopleSystems = { typeof(FootPlant), typeof(Gaze), typeof(ArmClearance), typeof(HandPose), typeof(SeatTurn), typeof(BodySkin) };
+
         /// <summary>(b) A rebase mid-walk, mid-fight's states and mid-fall moves no bone of anyone. Against a control: the same twins and
-        /// sequence twice, without the rebase and with it. The two must be bit-identical on every frame of the walk and the fight's states
-        /// before the rebase (a drifting control, the capture clock's real-time start, §18, proves nothing: the test fails on it and says
-        /// so); in the rebase's frame and the next, every bone's root-relative step equals the control's within the float step at the
-        /// bone's coordinates. Mid-fall the control's guard is recorded only (the fall does not repeat: the reason below); each twin's own
-        /// step in every rebase's frames is no more than its neighbours' (Jumps). How far the twins part is recorded: the branching
-        /// systems have no bound until item (iv).</summary>
-        [UnityTest, Timeout(1800000)]
+        /// sequence twice, without the rebase and with it, bit-identical on every frame before the rebase (a drifting control, the capture
+        /// clock's real-time start, §18, proves nothing: the test fails on it and says so).
+        /// <para>The bound (ruled 2026-11-28, MRC §19.5): in the rebase's frame and the next, each bone's root-relative step may differ from
+        /// the control's by no more than the same bone's difference in the same frame with every people system off, plus one float step at
+        /// the bone's coordinate. The floor is the engine's own: a 512 m shift moves the bones' world coordinates across magnitudes, and the
+        /// Animator's and the transforms' arithmetic rounds differently at the new place (with every people system off a rebase's frame
+        /// read 2.2 float steps, 0.068 mm on a foot, rf1). It is measured here, per bone and frame, each run, not assumed; anything above it
+        /// and one float step is a people system's.</para>
+        /// <para>Three sets, each its own control: every people system off (the floor, the walk and the fight); every one on but
+        /// ArmClearance (asserted, every bone, mid-walk and mid-fight); every one on (recorded only: the clearance's branch choices flip on a
+        /// rounding-sized change, MRC §19 item (iv); rf1 put its share at 4.4 float steps on a hand, 0.27 mm, the twins 26 mm apart after;
+        /// recorded until item (iv) makes those choices continuous).</para>
+        /// <para>Mid-fall the control parts at the fall's first step (the ragdoll does not repeat, the reason below), so the control's
+        /// guard is recorded only and the check there is each twin's own step against its neighbours' (Jumps), asserted in both sets with
+        /// the systems on. Where a bit-identical control exists the neighbour check is not used: it flagged the walk's own hand swing at its
+        /// peak (57.8 mm against its neighbours' 54.7), which the control shares. How far the twins part is recorded: the branching
+        /// systems have no bound until item (iv).</para></summary>
+        [UnityTest, Timeout(3600000)]
         public IEnumerator ARebaseMovesNoBoneMidWalkMidFightAndMidFall()
         {
             var keep = Time.captureDeltaTime; Time.captureDeltaTime = 1f / 60f;
@@ -440,53 +462,86 @@ namespace SecondFace.Tests
             try
             {
                 var segs = new[] { "mid-walk", "mid-fight", "mid-fall" };
-                var control = new List<float[]>(); var atC = new List<int>();
-                yield return BSequence(-1, control, atC, new List<string>(), new List<string>());
-                var fallC = _fallAt;
+                const int Stride = 8;
                 // (the fall is recorded only, ruled 2026-11-28: two runs' falls part at their first step after the ragdoll is handed the body, with
                 // PhysX's Enhanced Determinism off, as the project has it, and on alike (measured both ways, 2026-11-28), the actors added and
                 // removed between runs; the walk and the fight's states before it are bit-identical, and a missed holder in the fall shows as a
-                // jump in a twin's own step, which (b) checks)
-                var worst = new List<string>(); var fails = new List<string>(); var jumpsAll = new List<string>(); var apartAll = new List<string>();
-                const int Stride = 8;
-                for (var r = 0; r < segs.Length && r < atC.Count; r++)
+                // jump in a twin's own step, which is checked there)
+                var sets = new (string Name, HashSet<System.Type> Off, int Segments)[]
                 {
-                    var moved = new List<float[]>(); var atM = new List<int>(); var jumps = new List<string>(); var apart = new List<string>();
-                    yield return BSequence(r, moved, atM, jumps, apart);
-                    Assert.That(atM, Is.EqualTo(atC), $"{segs[r]}: the rebase points at the same records in both runs");
-                    Assert.That(moved.Count, Is.EqualTo(control.Count), $"{segs[r]}: the same frames in both runs");
-                    Assert.That(_fallAt, Is.EqualTo(fallC), $"{segs[r]}: the fall begins at the same record in both runs");
-                    // the precondition: bit-identical on every frame before the rebase, the fall's excepted
-                    var pre = fallC >= 0 ? System.Math.Min(atC[r], fallC) : atC[r];
-                    for (var k = 0; k < pre; k++)
-                        for (var e = 0; e < control[k].Length; e++)
-                            if (control[k][e] != moved[k][e])
-                                Assert.Fail($"{segs[r]}: the control is not bit-identical to the rebased run before the rebase (record {k} of {atC[r]}, entry {e}: {control[k][e]:R} against {moved[k][e]:R}); a guard against a drifting control proves nothing (§18: the capture clock's real-time start)");
-                    // the guard: in the rebase's frame and the next, each bone's root-relative step the control's within the float step there
-                    float maxUlps = 0f; var where = "";
-                    for (var k = atC[r]; k <= atC[r] + 1 && k < control.Count; k++)
+                    ("every people system off (the floor)", new HashSet<System.Type>(PeopleSystems), 2),
+                    ("every people system on but ArmClearance", new HashSet<System.Type> { typeof(ArmClearance) }, 3),
+                    ("every people system on", new HashSet<System.Type>(), 3),
+                };
+                var controls = new List<float[]>[sets.Length]; var moveds = new List<float[]>[sets.Length][]; var ats = new List<int>[sets.Length];
+                var jumpsOf = new List<string>[sets.Length]; var apartOf = new List<string>[sets.Length];
+                int fallC = -1;
+                for (var s = 0; s < sets.Length; s++)
+                {
+                    controls[s] = new List<float[]>(); ats[s] = new List<int>(); moveds[s] = new List<float[]>[segs.Length];
+                    jumpsOf[s] = new List<string>(); apartOf[s] = new List<string>();
+                    yield return BSequence(-1, controls[s], ats[s], new List<string>(), new List<string>(), sets[s].Off);
+                    if (s == 0) fallC = _fallAt;
+                    Assert.That(_fallAt, Is.EqualTo(fallC), $"{sets[s].Name}: the fall begins at the same record as the floor's");
+                    Assert.That(ats[s], Is.EqualTo(ats[0]), $"{sets[s].Name}: the rebase points at the same records as the floor's");
+                    var control = controls[s]; var atC = ats[s];
+                    for (var r = 0; r < sets[s].Segments && r < atC.Count; r++)
                     {
-                        if (k < 1) continue;
-                        for (var e = 0; e + Stride <= control[k].Length; e += Stride)
-                        {
-                            var sc = new Vector3(control[k][e] - control[k - 1][e], control[k][e + 1] - control[k - 1][e + 1], control[k][e + 2] - control[k - 1][e + 2]);
-                            var sm = new Vector3(moved[k][e] - moved[k - 1][e], moved[k][e + 1] - moved[k - 1][e + 1], moved[k][e + 2] - moved[k - 1][e + 2]);
-                            var mag = Mathf.Max(Mathf.Max(control[k][e + 7], control[k - 1][e + 7]), Mathf.Max(moved[k][e + 7], moved[k - 1][e + 7]));
-                            var ulps = (sm - sc).magnitude / Spacing(mag);
-                            if (ulps > maxUlps) { maxUlps = ulps; where = $"record {k}, {Chain[(e / Stride) % Chain.Length]}: {(sm - sc).magnitude * 1000f:0.0000} mm, a step there {Spacing(mag) * 1000f:0.0000} mm"; }
-                        }
+                        var moved = new List<float[]>(); var atM = new List<int>(); var jumps = new List<string>(); var apart = new List<string>();
+                        yield return BSequence(r, moved, atM, jumps, apart, sets[s].Off);
+                        Assert.That(atM, Is.EqualTo(atC), $"{sets[s].Name}, {segs[r]}: the rebase points at the same records in both runs");
+                        Assert.That(moved.Count, Is.EqualTo(control.Count), $"{sets[s].Name}, {segs[r]}: the same frames in both runs");
+                        Assert.That(_fallAt, Is.EqualTo(fallC), $"{sets[s].Name}, {segs[r]}: the fall begins at the same record in both runs");
+                        // the precondition: bit-identical on every frame before the rebase, the fall's excepted
+                        var pre = fallC >= 0 ? System.Math.Min(atC[r], fallC) : atC[r];
+                        for (var k = 0; k < pre; k++)
+                            for (var e = 0; e < control[k].Length; e++)
+                                if (control[k][e] != moved[k][e])
+                                    Assert.Fail($"{sets[s].Name}, {segs[r]}: the control is not bit-identical to the rebased run before the rebase (record {k} of {atC[r]}, entry {e}: {control[k][e]:R} against {moved[k][e]:R}); a guard against a drifting control proves nothing (§18: the capture clock's real-time start)");
+                        moveds[s][r] = moved;
+                        jumpsOf[s].Add(r < jumps.Count ? jumps[r] : ""); apartOf[s].Add(r < apart.Count ? apart[r] : "");
                     }
-                    var inFall = fallC >= 0 && atC[r] >= fallC;
-                    var partedAt = -1;
-                    for (var k = pre; k < atC[r] && partedAt < 0; k++)
-                        for (var e = 0; e < control[k].Length; e++)
-                            if (control[k][e] != moved[k][e]) { partedAt = k; break; }
-                    worst.Add($"{segs[r]} {maxUlps:0.0} float steps ({where}){(inFall ? $", recorded only (the fall from record {fallC}: the control {(partedAt < 0 ? "bit-identical to the rebased run up to the rebase" : $"parted from the rebased run at record {partedAt}")})" : "")}");
-                    if (maxUlps > 1f && !inFall) fails.Add($"{segs[r]}: a bone's step {maxUlps:0.0} float steps off the control's ({where})");
-                    jumpsAll.Add(jumps[r]); apartAll.Add(r < apart.Count ? apart[r] : "");
                 }
-                Debug.Log($"FloatingOriginTests: (b) against the control: {string.Join("; ", worst)}; Jumps [{string.Join("] [", jumpsAll)}]; the twins apart (recorded): {string.Join("; ", apartAll)}");
-                for (var r = 0; r < jumpsAll.Count; r++) Assert.That(jumpsAll[r], Is.Empty, $"{segs[r]}: no bone jumps in the rebase's frames");
+                // a bone's step off its control in record k (m), and the largest world coordinate it stood at over the two records
+                static float Off(List<float[]> c, List<float[]> m, int k, int e)
+                {
+                    var sc = new Vector3(c[k][e] - c[k - 1][e], c[k][e + 1] - c[k - 1][e + 1], c[k][e + 2] - c[k - 1][e + 2]);
+                    var sm = new Vector3(m[k][e] - m[k - 1][e], m[k][e + 1] - m[k - 1][e + 1], m[k][e + 2] - m[k - 1][e + 2]);
+                    return (sm - sc).magnitude;
+                }
+                static float Mag(List<float[]> c, List<float[]> m, int k, int e) => Mathf.Max(Mathf.Max(c[k][e + 7], c[k - 1][e + 7]), Mathf.Max(m[k][e + 7], m[k - 1][e + 7]));
+                string Bone(int e) => $"{Bodies[e / Stride / (2 * Chain.Length)]} {((e / Stride / Chain.Length) % 2 == 0 ? "A" : "B")} {Chain[(e / Stride) % Chain.Length]}";
+                var lines = new List<string>(); var fails = new List<string>();
+                for (var s = 0; s < sets.Length; s++)
+                {
+                    var parts = new List<string>();
+                    for (var r = 0; r < segs.Length; r++)
+                    {
+                        if (moveds[s][r] == null) continue;
+                        var control = controls[s]; var moved = moveds[s][r]; var at = ats[s][r];
+                        var inFall = fallC >= 0 && at >= fallC;
+                        float worst = 0f, worstFloor = 0f; var where = "";
+                        for (var k = at; k <= at + 1 && k < control.Count; k++)
+                        {
+                            if (k < 1) continue;
+                            for (var e = 0; e + Stride <= control[k].Length; e += Stride)
+                            {
+                                var d = Off(control, moved, k, e);
+                                var floor = !inFall && moveds[0][r] != null ? Off(controls[0], moveds[0][r], k, e) : 0f;
+                                if (s == 0) floor = 0f;   // (the floor's own set: its steps off the control, in float steps)
+                                var step = Spacing(Mag(control, moved, k, e));
+                                var over = (d - floor) / step;
+                                if (over > worst) { worst = over; worstFloor = floor; where = $"record {k}, {Bone(e)}: {d * 1000f:0.0000} mm against the floor's {floor * 1000f:0.0000} mm, a step there {step * 1000f:0.0000} mm"; }
+                            }
+                        }
+                        parts.Add($"{segs[r]} {worst:0.0} float steps {(s == 0 ? "off the control" : "over the floor")} ({where}){(inFall ? ", recorded only (the fall)" : "")}");
+                        if (s == 1 && !inFall && worst > 1f) fails.Add($"{sets[s].Name}, {segs[r]}: a bone's step {worst:0.0} float steps over the floor and one float step ({where})");
+                    }
+                    var fallJumps = jumpsOf[s].Count > 2 ? jumpsOf[s][2] : "";
+                    if (s > 0 && !string.IsNullOrEmpty(fallJumps)) fails.Add($"{sets[s].Name}, mid-fall: a bone jumps in the rebase's frames ({fallJumps})");
+                    lines.Add($"{sets[s].Name}: {string.Join("; ", parts)}{(s > 0 ? $"; mid-fall Jumps [{fallJumps}]" : "")}; the twins apart (recorded): {string.Join("; ", apartOf[s])}");
+                }
+                Debug.Log($"FloatingOriginTests: (b) against the control, three sets: {string.Join(" || ", lines)}");
                 Assert.That(fails, Is.Empty, string.Join("\n", fails));
             }
             finally { Time.captureDeltaTime = keep; }
