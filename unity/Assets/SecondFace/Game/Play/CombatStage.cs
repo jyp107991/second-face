@@ -205,6 +205,9 @@ namespace SecondFace.Game.Play
         /// unless it is theirs and out of the player's sight at both ends); then the rules move the unit and fire the shots
         /// held for it, each played (a tracer, a flinch, the number); the walk of one under the player's hand may be undone if
         /// nobody saw it.</summary>
+        /// <summary>TEMP (relaunch 16, never committed): every move's start.</summary>
+        public static System.Collections.Generic.List<string> MoveTraceTemp;
+
         private IEnumerator MoveUnit(BattleUnit u, Vector3 to)
         {
             var v = ViewOf(u);
@@ -229,6 +232,7 @@ namespace SecondFace.Game.Play
             var record = theirs ? null : _battle.BeginMove(u);
             var startAt = body.position; var startFacing = body.rotation;
             double goalX = WorldOrigin.WorldX(goal.x), goalZ = WorldOrigin.WorldZ(goal.z);   // (the battle's own terms, kept across the walk's yields)
+            MoveTraceTemp?.Add($"MoveUnit {u.C.Id}: unit {u.PX:R},{u.PZ:R}; body {WorldOrigin.WorldX(body.position.x):R},{body.position.y:R},{WorldOrigin.WorldZ(body.position.z):R}; asked {WorldOrigin.WorldX(to.x):R},{WorldOrigin.WorldZ(to.z):R}; goal {goalX:R},{goalZ:R}; metres {metres:R}");   // TEMP (relaunch 16)
             var corePath = _battle.PathFor(u, goalX, goalZ);
             var seenStart = !theirs || SeenByUs(u.PX, u.PZ);
             var seenEnd = !theirs || SeenByUs(goalX, goalZ);
@@ -239,6 +243,7 @@ namespace SecondFace.Game.Play
                 _camera?.Follow(body, theirs, seenStart || seenEnd);
                 yield return v.OnMove(goal, _corners, true);
                 var end = body.position;
+                MoveTraceTemp?.Add($"MoveUnit {u.C.Id} ended (watched): body {WorldOrigin.WorldX(end.x):R},{WorldOrigin.WorldZ(end.z):R}; the goal {goalX:R},{goalZ:R}; the body off the goal {System.Math.Sqrt((WorldOrigin.WorldX(end.x) - goalX) * (WorldOrigin.WorldX(end.x) - goalX) + (WorldOrigin.WorldZ(end.z) - goalZ) * (WorldOrigin.WorldZ(end.z) - goalZ)) * 1000:0.0} mm (the unit is put where the body ended)");   // TEMP (relaunch 16)
                 moved = _battle.Moved(u, WorldOrigin.WorldX(end.x), WorldOrigin.WorldZ(end.z), Mathf.Max(0.5f, metres));
             }
             else
