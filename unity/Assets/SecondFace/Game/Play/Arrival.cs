@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace SecondFace.Game.Play
@@ -22,14 +23,58 @@ namespace SecondFace.Game.Play
         /// <summary>The deceleration of a stop (m/s²): the fight's jog shed over <see cref="StopSteps"/> of its steps, 3.68.</summary>
         public static readonly float Deceleration = Walker.JogSpeed / (StopSteps * 60f / JogStepsPerMinute);
 
-        /// <summary>The fastest a body <paramref name="left"/> metres from its spot may go: no faster than <paramref name="top"/>, slow
-        /// enough to stop there at <see cref="Deceleration"/> (sqrt(2 a d)), and no further in a frame of the last frame's time
+        /// <summary>The fastest a body <paramref name="left"/> metres from its spot, going at <paramref name="now"/>, may go in the next
+        /// frame: no faster than <paramref name="top"/>; slow enough to stop on the spot at <see cref="Deceleration"/> from where it
+        /// will be after that frame at its present speed (sqrt(2 a d): a speed set in a frame moves the body in the next, so read
+        /// from here it was a frame late, and the agent, shedding speed at no more than its own acceleration, reached the last
+        /// centimetres at 0.8-1.2 m/s and passed the spot by 6-20 mm, u13); and no further in a frame of the last frame's time
         /// <paramref name="dt"/> than what is left (it never steps past the spot while the frames hold their length).</summary>
-        public static float Top(float top, float left, float dt)
+        public static float Top(float top, float left, float dt, float now)
         {
-            left = Mathf.Max(0f, left);
-            return Mathf.Min(top, Mathf.Min(Mathf.Sqrt(2f * Deceleration * left), left / Mathf.Max(1e-4f, dt)));
+            left = Mathf.Max(0f, left); dt = Mathf.Max(1e-4f, dt);
+            var after = Mathf.Max(0f, left - Mathf.Max(0f, now) * dt);
+            return Mathf.Min(top, Mathf.Min(Mathf.Sqrt(2f * Deceleration * after), left / dt));
         }
+
+        /// <summary>
+        /// The fastest a body at <paramref name="at"/> on a planned path may go for the corners still ahead (F2, ruled 2026-11-28): slow
+        /// enough at each corner that its turn swings no wider than <paramref name="width"/> outside the planned line, braking to that at
+        /// <see cref="Deceleration"/>. A body turning at its lateral limit <paramref name="turnAccel"/> rounds a corner at radius
+        /// v²/turnAccel and comes out of a turn of angle θ that radius times (1 - cos θ) outside the new line, so at a corner
+        /// v = sqrt(turnAccel × width / (1 - cos θ)): a right angle at 6 m/s² within 0.28 m, 1.30 m/s (a walk); 45°, 2.21 m/s; under about 25°
+        /// a jog goes straight on (the fight-move trace, u9: a 2.13 m path walked 3.65 m, 1.13 m wide of it, at a jog round a corner).
+        /// <para>The agent's 6 m/s² lies within what people turn at: walking turns, about 1.2 m/s² at a 1 m radius and 2.4 at 0.25 m
+        /// (Hicheur et al. 2005, Exp Brain Res 162:145-154: V = K R^β, β 0.25, log K 0.04, on a cloverleaf), and running flat curves at
+        /// maximal effort, over 10 m/s² on circles of 1-6 m (Chang and Kram 2007, J Exp Biol 210:971-982).</para>
+        /// </summary>
+        public static float Corners(float top, IReadOnlyList<Vector3> path, Vector3 at, float turnAccel, float width)
+        {
+            if (path == null || path.Count < 3 || turnAccel <= 0f || width <= 0f) return top;
+            // where the body is along the path: its nearest point on the ground
+            float best = float.MaxValue, along = 0f, run = 0f;
+            for (var i = 1; i < path.Count; i++)
+            {
+                var a = Flat(path[i - 1]); var ab = Flat(path[i]) - a; var len = ab.magnitude;
+                var t = len > 1e-6f ? Mathf.Clamp01(Vector3.Dot(Flat(at) - a, ab) / (len * len)) : 0f;
+                var d = (Flat(at) - (a + ab * t)).sqrMagnitude;
+                if (d < best) { best = d; along = run + t * len; }
+                run += len;
+            }
+            var limit = top; run = 0f;
+            for (var k = 1; k < path.Count - 1; k++)
+            {
+                var inn = Flat(path[k]) - Flat(path[k - 1]); var outn = Flat(path[k + 1]) - Flat(path[k]);
+                run += inn.magnitude;
+                if (run <= along || inn.sqrMagnitude < 1e-8f || outn.sqrMagnitude < 1e-8f) continue;
+                var turn = 1f - Vector3.Dot(inn.normalized, outn.normalized);   // 1 - cos θ
+                if (turn < 1e-4f) continue;
+                var v = Mathf.Sqrt(turnAccel * width / turn);
+                limit = Mathf.Min(limit, Mathf.Sqrt(v * v + 2f * Deceleration * (run - along)));
+            }
+            return limit;
+        }
+
+        private static Vector3 Flat(Vector3 v) => new(v.x, 0f, v.z);
 
         /// <summary>The speed a body's legs are given while it stops (the locomotion's Speed is eased over <paramref name="damp"/>
         /// seconds behind it): the profile's speed that far ahead, so the eased legs come to a stand with the body rather than

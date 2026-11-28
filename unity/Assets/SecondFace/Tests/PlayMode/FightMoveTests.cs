@@ -22,6 +22,9 @@ namespace SecondFace.Tests
 
         private static IEnumerator Wait(float s) { var t = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup - t < s) yield return null; }
 
+        /// <summary>float32's spacing at a coordinate's magnitude (a position rounds to it).</summary>
+        private static float FloatStep(float v) { v = Mathf.Abs(v); return v < 1e-30f ? 0f : Mathf.Pow(2f, Mathf.Floor(Mathf.Log(v, 2f)) - 23f); }
+
         /// <summary>How long a move is watched after its end (s of time, not frames: 30 frames were 1.3 s at the editor's 42-45 ms frames
         /// and ran into the unit's next move), cut short by the same unit's next move (T1, ruled 2026-11-28).</summary>
         private const float AfterSeconds = 0.5f;
@@ -42,7 +45,7 @@ namespace SecondFace.Tests
             {
                 foreach (var m in Moves)
                 {
-                    if (m.Body == null || (m.Done && (m.Cut || Time.time - m.EndTime > AfterSeconds))) continue;
+                    if (m.Body == null || (m.Done && ((m.Cut && m.At.Count > m.EndAt) || Time.time - m.EndTime > AfterSeconds))) continue;   // (a cut move keeps its end frame)
                     var p = m.Body.position; m.At.Add(new Vector3(p.x, 0f, p.z)); m.Dt.Add(Time.deltaTime);
                     m.Speed.Add(m.Animator != null ? m.Animator.GetFloat("Speed") : float.NaN);
                 }
@@ -133,11 +136,10 @@ namespace SecondFace.Tests
                     var end = Mathf.Clamp(m.EndAt, 1, m.At.Count - 1);
                     var stop = m.At[end]; var goal = new Vector3(m.Goal.x, 0f, m.Goal.z);
                     var off = (stop - goal).magnitude;
-                    float walked = 0f, top = 0f;
+                    float walked = 0f;
                     for (var i = 1; i <= end; i++)
                     {
                         var st = (m.At[i] - m.At[i - 1]).magnitude; walked += st;
-                        if ((m.At[i] - goal).magnitude >= 0.5f) top = Mathf.Max(top, st);   // the walk's own steps, before its last half metre
                     }
                     var who = $"{tag} {m.Unit}'s move of {m.Planned:0.00} m";
                     if (off > 0.005f)
@@ -155,13 +157,20 @@ namespace SecondFace.Tests
                         float a = (m.At[i - 1] - goal).magnitude, b = (m.At[i] - goal).magnitude;
                         if (a < 0.5f && b > a + 0.002f) { bad.Add($"{who}: past its goal and back ({a * 1000f:0} -> {b * 1000f:0} mm at frame {i})"); break; }
                     }
-                    // braking: over the last half metre each frame's step no more than the walk's own, the speed falling
+                    // braking: over the last half metre no frame's step past the stop's own profile at that point (the game's, Arrival: the
+                    // least of the speed reachable from the start at the agent's acceleration, sqrt(2 x 6 m/s² x s), and the speed it can
+                    // still stop from on the spot, sqrt(2 a d) with a = Arrival.Deceleration; not a margin) times the frame's time, plus 2
+                    // float steps at its distance from the origin; for every move, a short one peaking inside its last half metre too
                     // (the frame it ended in is the settle's, judged on its own below)
                     var last = Enumerable.Range(1, end - 1).Where(i => (m.At[i] - goal).magnitude < 0.5f).ToList();
-                    foreach (var i in last)
+                    var gone = 0f;
+                    for (var i = 1; i <= end; i++)
                     {
-                        var st = (m.At[i] - m.At[i - 1]).magnitude;
-                        if (top > 0f && st > top + 1e-4f) { bad.Add($"{who}: a step of {st * 1000f:0.0} mm in its last half metre, above the walk's own {top * 1000f:0.0}"); break; }
+                        var st = (m.At[i] - m.At[i - 1]).magnitude; gone += st;
+                        if ((m.At[i] - goal).magnitude >= 0.5f || i >= end) continue;
+                        var prof = Mathf.Min(Mathf.Sqrt(2f * Walker.Acceleration * gone), Mathf.Sqrt(2f * Arrival.Deceleration * (m.At[i - 1] - goal).magnitude));
+                        var allow = prof * m.Dt[i] + 2f * FloatStep(Mathf.Max(Mathf.Max(Mathf.Abs(m.At[i].x), Mathf.Abs(m.At[i].z)), Mathf.Max(Mathf.Abs(m.At[i - 1].x), Mathf.Abs(m.At[i - 1].z))));
+                        if (st > allow) { bad.Add($"{who}: a step of {st * 1000f:0.0} mm in its last half metre, past the stop's profile there ({prof:0.00} m/s x {m.Dt[i] * 1000f:0} ms = {allow * 1000f:0.0} mm)"); break; }
                     }
                     var speeds = last.Select(i => (m.At[i] - m.At[i - 1]).magnitude / Mathf.Max(1e-4f, m.Dt[i])).ToList();
                     for (var i = 2; i < speeds.Count; i++)
