@@ -210,6 +210,7 @@ namespace SecondFace.Tests
             // (a point about 3.5 m off, inside the move-and-act band)
             var p = c.ReachMap.Points.Where(x => x.Act && x.Ap >= 1).OrderBy(x => System.Math.Abs(Tactics.Dist(x.X, x.Z, me.PX, me.PZ) - 3.5)).First();
             var at = Ground(me, c, p.X, p.Z);
+            Debug.Log($"TEMP QOL GROUND: the point {p.X:R},{p.Z:R}; the origin {SecondFace.Game.World.WorldOrigin.Stamp.X:R},{SecondFace.Game.World.WorldOrigin.Stamp.Z:R}; the helper's {at.x:R},{at.y:R},{at.z:R}; sampled there {NavMesh.SamplePosition(new Vector3((float)p.X, c.BodyOf(me).position.y, (float)p.Z), out var tq, 2f, NavMesh.AllAreas)}; its Unity place {SecondFace.Game.World.WorldOrigin.ToUnity(p.X, 0, p.Z)}, sampled {NavMesh.SamplePosition(SecondFace.Game.World.WorldOrigin.ToUnity(p.X, c.BodyOf(me).position.y, p.Z), out var tu, 2f, NavMesh.AllAreas)} {tu.position}; me at {c.BodyOf(me).position} ({me.PX:R},{me.PZ:R})");   // TEMP (relaunch 17)
             Assert.That(c.PreviewWalk(at), Is.True);
             yield return null;
             Assert.That(c.PreviewCard, Is.Not.Null);
