@@ -107,6 +107,16 @@ namespace SecondFace.Game.Play
         private float _talkAt = -100f;
         private float _quietUntil = -100f;   // (a fight that broke off: not taken up again at once)
 
+        /// <summary>A game begun, loaded or left (<see cref="Walkabout.Drop"/>): the session's timers back to their start. A load returns
+        /// to the saved moment, not to the last timeline's truce: a fight that did not end in a win held its hostiles off for two
+        /// minutes over a load (found 2026-11-28, FightMoveTests).</summary>
+        public void Clear()
+        {
+            _nextCheck = 0f;
+            _talkAt = -100f;
+            _quietUntil = -100f;
+        }
+
         /// <summary>Starts a fight if anyone standing near has turned hostile. <paramref name="fromTalk"/>: the story just
         /// moved on in words (a conversation's choice): a fight that starts from it is the player's side's move first.</summary>
         public bool Check(bool fromTalk = false)
@@ -142,10 +152,11 @@ namespace SecondFace.Game.Play
         /// <paramref name="target"/> (the person being talked to) they turn hostile and are in it; with
         /// <paramref name="pit"/> it is a pit bout with them alone (<see cref="Pit"/>: fists and blades, nobody dies, the
         /// terms pay by the outcome). A truce that held after a lost fight does not stop it: the story asked.</summary>
-        public IEnumerator Provoke(Townsperson target = null, PitTerms pit = null)
+        public IEnumerator Provoke(Townsperson target = null, PitTerms pit = null, System.Func<bool> still = null)
         {
             var t0 = Time.unscaledTime;
             while (People != null && People.Settling && Time.unscaledTime - t0 < 5f) yield return null;
+            if (still != null && !still()) yield break;   // (the game it was asked in was left meanwhile: a load, the title)
             Begin(target, pit);
         }
 
@@ -211,7 +222,7 @@ namespace SecondFace.Game.Play
                 Morale = CombatRules.InitialMorale(def?.Courage ?? 60), Courage = def?.Courage, Natural = def?.Natural,
             };
             var u = new BattleUnit { C = c, Hostile = false };
-            u.Place(body.transform.position.x, body.transform.position.z);
+            u.Place(WorldOrigin.WorldX(body.transform.position.x), WorldOrigin.WorldZ(body.transform.position.z));   // (the battle keeps the world's own terms)
             _bodies[u] = body.transform;
             _people[u] = body;
             body.Held = true;
@@ -232,7 +243,7 @@ namespace SecondFace.Game.Play
                 Morale = CombatRules.InitialMorale(p.Def.Courage ?? 50), Courage = p.Def.Courage, Natural = p.Def.Natural,
             };
             var u = new BattleUnit { C = c, Hostile = hostile, Leader = p.Def.Leader == true };
-            u.Place(p.transform.position.x, p.transform.position.z);
+            u.Place(WorldOrigin.WorldX(p.transform.position.x), WorldOrigin.WorldZ(p.transform.position.z));
             _bodies[u] = p.transform;
             _people[u] = p;
             p.Held = true;
@@ -240,9 +251,40 @@ namespace SecondFace.Game.Play
             return u;
         }
 
+        /// <summary>The tests' switch: false leaves a fight where it stands (to show that its course does not depend on the re-centring,
+        /// FightMoveTests).</summary>
+        public static bool Recentres = true;
+
+        /// <summary>The last fight's fighters' extent (m, the larger of x and z) and the re-centring's shift (tests).</summary>
+        public float LastSpan { get; private set; }
+        public Vector3 LastRecentre { get; private set; }
+
+        /// <summary>Re-centres the world on the fighters (their bodies' extent's middle): unless a sequence still holds it, a rebase in whole
+        /// <see cref="WorldOrigin.FightStep"/>s; a fight wider than a step is said (its farthest fighters then stand that much off the origin).</summary>
+        private void Recentre(List<BattleUnit> units)
+        {
+            LastRecentre = Vector3.zero;
+            float x0 = float.MaxValue, x1 = float.MinValue, z0 = float.MaxValue, z1 = float.MinValue;
+            foreach (var u in units)
+                if (_bodies.TryGetValue(u, out var b) && b != null)
+                {
+                    var p = b.position;
+                    x0 = Mathf.Min(x0, p.x); x1 = Mathf.Max(x1, p.x); z0 = Mathf.Min(z0, p.z); z1 = Mathf.Max(z1, p.z);
+                }
+            if (x0 > x1) return;
+            LastSpan = Mathf.Max(x1 - x0, z1 - z0);
+            if (LastSpan > WorldOrigin.FightStep) Debug.Log($"Combat: the fighters span {LastSpan:0} m, more than a re-centring step ({WorldOrigin.FightStep:0} m): the farthest stand about {LastSpan * 0.5f:0} m from the origin");
+            if (!Recentres) { Debug.Log("Combat: the fight not re-centred: switched off (a test)"); return; }
+            if (WorldOrigin.Held) { Debug.Log($"Combat: the fight not re-centred: the world held still by {WorldOrigin.Holding}"); return; }
+            LastRecentre = WorldOrigin.Recentre(new Vector3((x0 + x1) * 0.5f, 0f, (z0 + z1) * 0.5f));
+        }
+
         private IEnumerator Fight(List<Townsperson> hostiles, bool ourMove = false, PitTerms pit = null)
         {
             var g = Walkabout.Game;
+            // a conversation open as the fight begins closes first, as AfterTalk closes one for what a choice opens: its camera
+            // gives the view to the fight's from the first turn (ruled 2026-11-28; no conversation opens during a fight, Walkabout)
+            if (Walkabout.Conversation != null && Walkabout.Conversation.IsOpen) Walkabout.Conversation.Close();
             _bodies.Clear(); _people.Clear(); _controlled.Clear(); _companions.Clear(); _fallen.Clear(); _views.Clear(); _portraits.Clear(); _intents.Clear();
             _acting = null;
             _pit = pit;
@@ -256,7 +298,7 @@ namespace SecondFace.Game.Play
             };
             _player = new BattleUnit { C = pc };
             var wp = Walkabout.Walker.transform.position;
-            _player.Place(wp.x, wp.z);
+            _player.Place(WorldOrigin.WorldX(wp.x), WorldOrigin.WorldZ(wp.z));
             _bodies[_player] = Walkabout.Walker.transform;
             _controlled.Add(_player);
             units.Add(_player);
@@ -288,6 +330,12 @@ namespace SecondFace.Game.Play
             if (unaware.Count > 0) _battle.Surprise(unaware);
             Debug.Log("Combat: " + string.Join(", ", units.Select(x => $"{x.C.Name} ({(x == _player ? "you" : x.Hostile ? "hostile" : "ally")}, hp {x.C.Sheet.Hp})")) + (unaware.Count > 0 ? $"; {unaware.Count} caught unaware" : ""));
             Walkabout.Walker.GoTo(Walkabout.Walker.transform.position);
+            // the fight re-centred before its views, its camera and its first turn (MRC §19.4): once no sequence in flight holds the world
+            // still (a word or a use ending; at most 2 s), a rebase brings its centre within 32 m of Unity's origin, where the fight's own
+            // systems keep the precision they have there
+            var held0 = Time.unscaledTime;
+            while (WorldOrigin.Held && Time.unscaledTime - held0 < 2f) yield return null;
+            Recentre(units);
             // the views, the ground's marks, the camera
             _fx ??= new CombatFx(transform);
             foreach (var u in units) ViewOf(u);
@@ -295,6 +343,8 @@ namespace SecondFace.Game.Play
             _overlay.Clear();
             _pace = Pace != null ? Pace() : CombatPace.Normal;
             _camera = new CombatCamera(Walkabout.Rig) { Pace = _pace };
+            if (!TryGetComponent<CombatCameraTick>(out var tick)) tick = gameObject.AddComponent<CombatCameraTick>();
+            tick.Combat = this;
             ShowBar(true);
             Say(Strings.Get("combat.start"));
             if (unaware.Count > 0)
@@ -472,9 +522,11 @@ namespace SecondFace.Game.Play
 
         /// <summary>The turn order and the bars over heads, every frame of a fight (people move; the camera turns); their
         /// marks (cover, flank, sight of the preview, held shots, intents, a throw's catch) when anything has changed.</summary>
+        /// <summary>The fight camera's tick, from <see cref="CombatCameraTick"/> at 40 (with the cameras, after the people).</summary>
+        internal void TickCamera() { if (_camera != null && Active) _camera.Tick(); }
+
         private void LateUpdate()
         {
-            if (_camera != null && Active) _camera.Tick();
             // (on through the fight's last seconds too: the last numbers rise, the end is read)
             if (_hud == null || _battle == null || _hud.Root.parent == null) return;
             _cam = Walkabout != null && Walkabout.Stage != null ? Walkabout.Stage.Camera : UnityEngine.Camera.main;
@@ -602,7 +654,7 @@ namespace SecondFace.Game.Play
 
             public double Height(double x, double z)
             {
-                var p = new Vector3((float)x, HintY, (float)z);
+                var p = WorldOrigin.ToUnity(x, HintY, z);
                 return NavMesh.SamplePosition(p, out var hit, 6f, NavMesh.AllAreas) ? hit.position.y : HintY;
             }
 
@@ -632,7 +684,7 @@ namespace SecondFace.Game.Play
                 var path = new NavMeshPath();
                 if (!NavMesh.CalculatePath(from, to, NavMesh.AllAreas, path) || path.status != NavMeshPathStatus.PathComplete) return System.Array.Empty<(double, double)>();
                 var l = new List<(double X, double Z)>(path.corners.Length + 1) { (u.PX, u.PZ) };
-                for (var i = 1; i < path.corners.Length; i++) l.Add((path.corners[i].x, path.corners[i].z));
+                for (var i = 1; i < path.corners.Length; i++) l.Add((WorldOrigin.WorldX(path.corners[i].x), WorldOrigin.WorldZ(path.corners[i].z)));
                 return l;
             }
 
@@ -648,7 +700,7 @@ namespace SecondFace.Game.Play
 
             private Vector3 Ground(double x, double z, float y)
             {
-                var p = new Vector3((float)x, y, (float)z);
+                var p = WorldOrigin.ToUnity(x, y, z);
                 return NavMesh.SamplePosition(p, out var hit, 3f, NavMesh.AllAreas) ? hit.position : p;
             }
 
@@ -674,15 +726,15 @@ namespace SecondFace.Game.Play
             public bool LineOfSightFrom(double x, double z, BattleUnit b) => LineOfSightFrom(x, z, b, YOf(b));
             private bool LineOfSightFrom(double x, double z, BattleUnit b, float y)
             {
-                var eye = new Vector3((float)x, y + 1.5f, (float)z);
-                var at = new Vector3((float)b.PX, YOf(b) + 1.1f, (float)b.PZ);
+                var eye = WorldOrigin.ToUnity(x, y + 1.5f, z);
+                var at = WorldOrigin.ToUnity(b.PX, YOf(b) + 1.1f, b.PZ);
                 return Clear(eye, at);
             }
 
             public string Cover(BattleUnit att, BattleUnit def)
             {
-                var d = new Vector3((float)def.PX, YOf(def), (float)def.PZ);
-                var a = new Vector3((float)att.PX, YOf(att), (float)att.PZ);
+                var d = WorldOrigin.ToUnity(def.PX, YOf(def), def.PZ);
+                var a = WorldOrigin.ToUnity(att.PX, YOf(att), att.PZ);
                 var dir = a - d; dir.y = 0f;
                 if (dir.magnitude < 2f) return "none";
                 dir.Normalize();
@@ -707,8 +759,8 @@ namespace SecondFace.Game.Play
                     for (var k = 0; k < 12; k++)
                     {
                         var ang = k * Mathf.PI / 6 + r * 0.37;
-                        var p = new Vector3((float)(u.PX + System.Math.Cos(ang) * r), y, (float)(u.PZ + System.Math.Sin(ang) * r));
-                        if (NavMesh.SamplePosition(p, out var hit, 1f, NavMesh.AllAreas)) yield return (hit.position.x, hit.position.z);
+                        var p = WorldOrigin.ToUnity(u.PX + System.Math.Cos(ang) * r, y, u.PZ + System.Math.Sin(ang) * r);
+                        if (NavMesh.SamplePosition(p, out var hit, 1f, NavMesh.AllAreas)) yield return (WorldOrigin.WorldX(hit.position.x), WorldOrigin.WorldZ(hit.position.z));
                     }
             }
         }

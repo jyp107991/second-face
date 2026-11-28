@@ -1,4 +1,5 @@
 using Unity.Cinemachine;
+using SecondFace.Game.World;
 using UnityEngine;
 
 namespace SecondFace.Game.Play
@@ -12,8 +13,15 @@ namespace SecondFace.Game.Play
     /// A wall or roof in the way turns it a little further round, then raises it. It never drops to eye level and never
     /// cuts between shots: every line keeps the one view. The world keeps running behind; <see cref="End"/> blends back.
     /// </summary>
-    public sealed class ConversationCamera : MonoBehaviour
+    // (the cameras last, after every people system and in a set order: the fight's camera tick at 40 (CombatCameraTick) sets the rig's
+    // focus, the rig at 41 eases to it, the conversation's camera at 42; Cinemachine's brain moves the camera at 100. A correction,
+    // 2026-11-28: all three ran at 0, in no set order with each other and with the people's own LateUpdates at 0)
+    [DefaultExecutionOrder(42)]
+    public sealed class ConversationCamera : MonoBehaviour, WorldOrigin.IRebase
     {
+        /// <summary>The floating origin's rebase (§19.1): the conversation's framing moves with the world.</summary>
+        public void OnRebase(Vector3 d) { Subject += d; _ph += d; _oh += d; _goalPos += d; }
+
         /// <summary>Kept for callers: every shot is the one overhead view.</summary>
         public enum Shot { TwoShot, Other, Player }
 
@@ -184,10 +192,12 @@ namespace SecondFace.Game.Play
             return true;
         }
 
-        /// <summary>Back to the game camera (blended), then gone.</summary>
+        /// <summary>Back to the game camera (blended), then gone. The hand-over is made in this call: Cinemachine re-sorts its queue
+        /// of cameras only in a camera's own Update, on enable or on <c>Prioritize</c>, so a priority dropped after the frame's
+        /// Updates (a coroutine; a fight's first step closing the conversation) left this camera live one frame more (2026-11-28).</summary>
         public void End()
         {
-            if (Virtual != null) Virtual.Priority = -1;
+            if (Virtual != null) { Virtual.Priority = -1; Virtual.Prioritize(); }
             Destroy(gameObject, Blend + 0.1f);
         }
     }

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using SecondFace.Core.Combat;
 using SecondFace.Game.UI;
+using SecondFace.Game.World;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -104,6 +105,14 @@ namespace SecondFace.Game.Play
 
         private IEnumerator AiTurn(BattleUnit u)
         {
+            // (a sequence in flight that keeps Unity points across frames: the floating origin waits for it, §19.1)
+            var hold = WorldOrigin.Hold("a fighter's turn", 60f);
+            try { yield return AiTurnBody(u); }
+            finally { WorldOrigin.Release(hold); }
+        }
+
+                private IEnumerator AiTurnBody(BattleUnit u)
+        {
             var theirs = Theirs(u);
             var visible = !u.Hostile || SeenByUs(u.PX, u.PZ);
             _camera?.Follow(BodyOf(u), theirs, visible);
@@ -118,7 +127,7 @@ namespace SecondFace.Game.Play
                 {
                     case "wait": step = 99; break;
                     case "attack": case "burst": yield return AttackUnit(u, a.Target, a.Aimed, a.Kind == "burst"); break;
-                    case "move": yield return MoveUnit(u, new Vector3((float)a.X, 0f, (float)a.Z)); break;
+                    case "move": yield return MoveUnit(u, WorldOrigin.ToUnity(a.X, 0f, a.Z)); break;
                     case "surrender":
                     {
                         var pic = Floats.Picture(_battle);
@@ -133,7 +142,7 @@ namespace SecondFace.Game.Play
                         var pic = Floats.Picture(_battle);
                         _battle.Flee(u);
                         ShowChanges(pic, null);
-                        yield return MoveUnit(u, new Vector3((float)a.X, 0f, (float)a.Z));
+                        yield return MoveUnit(u, WorldOrigin.ToUnity(a.X, 0f, a.Z));
                         // (no exits known to the field: out of the fight at the move, as before)
                         if (!u.Fled && !_battle.HasExits(u)) u.Fled = true;
                         if (u.Fled) { Say(Strings.Get("combat.fled", u.C.Name)); step = 99; }
@@ -163,7 +172,7 @@ namespace SecondFace.Game.Play
             _stepDone = r.Done;
             if (r.Throw != null && v?.Body != null)
             {
-                var land = new Vector3((float)r.Throw.X, from.y, (float)r.Throw.Z);
+                var land = WorldOrigin.ToUnity(r.Throw.X, from.y, r.Throw.Z);
                 if (_overlay != null) land.y = _overlay.GroundY(land.x, land.z, from.y);
                 PlaceholderUnitView.ArcPoints(from + Vector3.up * 1.5f, land, _arc);
                 _camera?.Frame(from, land, theirs);
@@ -196,20 +205,29 @@ namespace SecondFace.Game.Play
         /// unless it is theirs and out of the player's sight at both ends); then the rules move the unit and fire the shots
         /// held for it, each played (a tracer, a flinch, the number); the walk of one under the player's hand may be undone if
         /// nobody saw it.</summary>
+        /// <summary>Each move the player watches, as it begins (the unit, its body, the planned start and goal in Unity terms, the path's
+        /// length to the goal) and as its walk ends (the tests: the body walks all the way onto the battle's goal, FightMoveTests).</summary>
+        public event System.Action<BattleUnit, Transform, Vector3, Vector3, float> MoveBegun;
+        public event System.Action<BattleUnit, Transform, Vector3> MoveEnded;
+
         private IEnumerator MoveUnit(BattleUnit u, Vector3 to)
         {
             var v = ViewOf(u);
             if (v?.Body == null) yield break;
             var body = v.Body;
-            if (!NavMesh.SamplePosition(new Vector3(to.x, body.position.y, to.z), out var hit, 3f, NavMesh.AllAreas)) yield break;
+            // (planned from the unit's own place, the battle's, never from where its body happened to stand: the watched move once ended
+            // with the body 0.4-0.5 m short and the unit put there, so the fight's course followed the frames' real time, MRC §19.5)
+            var from = new Vector3((float)WorldOrigin.UnityX(u.PX), body.position.y, (float)WorldOrigin.UnityZ(u.PZ));
+            if (NavMesh.SamplePosition(from, out var fromHit, 1f, NavMesh.AllAreas)) from = fromHit.position;
+            if (!NavMesh.SamplePosition(new Vector3(to.x, from.y, to.z), out var hit, 3f, NavMesh.AllAreas)) yield break;
             var path = new NavMeshPath();
-            if (!NavMesh.CalculatePath(body.position, hit.position, NavMesh.AllAreas, path) || path.status == NavMeshPathStatus.PathInvalid) yield break;
+            if (!NavMesh.CalculatePath(from, hit.position, NavMesh.AllAreas, path) || path.status == NavMeshPathStatus.PathInvalid) yield break;
             // as far along the path as the AP goes (at the stance's pace: a crouch or a crawl goes less far for the AP)
             var metres = Mathf.Min(PathLength(path), (float)_battle.Reach(u));
             var goal = PointAlong(path, metres);
             _corners.Clear();
             var left = metres;
-            _corners.Add(body.position);
+            _corners.Add(from);
             for (var i = 1; i < path.corners.Length && left > 0f; i++)
             {
                 var seg = Vector3.Distance(path.corners[i - 1], path.corners[i]);
@@ -219,23 +237,26 @@ namespace SecondFace.Game.Play
             var theirs = Theirs(u);
             var record = theirs ? null : _battle.BeginMove(u);
             var startAt = body.position; var startFacing = body.rotation;
-            var corePath = _battle.PathFor(u, goal.x, goal.z);
+            double goalX = WorldOrigin.WorldX(goal.x), goalZ = WorldOrigin.WorldZ(goal.z);   // (the battle's own terms, kept across the walk's yields)
+            var corePath = _battle.PathFor(u, goalX, goalZ);
             var seenStart = !theirs || SeenByUs(u.PX, u.PZ);
-            var seenEnd = !theirs || SeenByUs(goal.x, goal.z);
+            var seenEnd = !theirs || SeenByUs(goalX, goalZ);
             var pic = Floats.Picture(_battle);
             MoveOutcome moved;
             if (_pace.WaitsForWalk(theirs, seenStart, seenEnd))
             {
                 _camera?.Follow(body, theirs, seenStart || seenEnd);
+                MoveBegun?.Invoke(u, body, from, goal, metres);
                 yield return v.OnMove(goal, _corners, true);
-                var end = body.position;
-                moved = _battle.Moved(u, end.x, end.z, Mathf.Max(0.5f, metres));
+                MoveEnded?.Invoke(u, body, goal);
+                // (the battle takes the planned goal, as the unseen path does; the body has walked onto it, CombatPresenter)
+                moved = _battle.Moved(u, goalX, goalZ, Mathf.Max(0.5f, metres));
             }
             else
             {
                 // (out of the player's sight at both ends: made at once, the body catching up while the others act)
                 yield return v.OnMove(goal, _corners, false);
-                moved = _battle.Moved(u, goal.x, goal.z, Mathf.Max(0.5f, metres));
+                moved = _battle.Moved(u, goalX, goalZ, Mathf.Max(0.5f, metres));
                 if (moved.Reactions.Count > 0) yield return Arrive(u);
             }
             // the shots held for the walk (overwatch, cover fire, a suppressor): a tracer each, a flinch, the number
@@ -290,7 +311,7 @@ namespace SecondFace.Game.Play
             var melee = CombatRules.IsMelee(hit.Weapon);
             if (hit.Kind == "throw")
             {
-                var land = new Vector3((float)hit.BlastX, d.position.y, (float)hit.BlastZ);
+                var land = WorldOrigin.ToUnity(hit.BlastX, d.position.y, hit.BlastZ);
                 PlaceholderUnitView.ArcPoints(a.position + Vector3.up * 1.5f, land, _arc);
                 yield return av.OnThrow(_arc);
                 _events.Clear(); Floats.FromHit(hit, _events, Strings.Get); Floats_(_events, shown);
@@ -363,9 +384,9 @@ namespace SecondFace.Game.Play
             var from = v.Body.position;
             _camera?.Frame(from, at, false);
             var pic = Floats.Picture(_battle);
-            var t = _battle.Throw(u, item, at.x, at.z);
+            var t = _battle.Throw(u, item, WorldOrigin.WorldX(at.x), WorldOrigin.WorldZ(at.z));
             if (t == null) { _camera?.Release(); yield break; }
-            var land = new Vector3((float)t.X, at.y, (float)t.Z);
+            var land = WorldOrigin.ToUnity(t.X, at.y, t.Z);
             if (_overlay != null) land.y = _overlay.GroundY(land.x, land.z, at.y);
             PlaceholderUnitView.ArcPoints(from + Vector3.up * 1.5f, land, _arc);
             yield return v.OnThrow(_arc, item);
