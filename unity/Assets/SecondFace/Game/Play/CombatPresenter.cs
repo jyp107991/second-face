@@ -255,11 +255,14 @@ namespace SecondFace.Game.Play
 
         /// <summary>One frame of a fight's move on its way to the spot: the agent's top speed from the stop's profile
         /// (<see cref="Arrival.Top"/>: its pace, slow enough to stop on the spot at a person's deceleration, never past it in a frame) and
-        /// the legs' speed from the same profile (<see cref="Arrival.Legs"/>). The agent's own braking is off for the move (see Walk).</summary>
+        /// the legs' speed from the same profile (<see cref="Arrival.Legs"/>). The agent's own braking is off for the move (see Walk).
+        /// The distance left is the flat distance along the battle's planned path (<see cref="Arrival.Left"/>, ruled 2026-11-28), not
+        /// the agent's remainingDistance; with no path, the flat distance to the goal.</summary>
         private static float Profile(NavMeshAgent ag, Vector3 goal, float pace, float damp, IReadOnlyList<Vector3> path)
         {
-            var left = ag.remainingDistance;
-            if (float.IsInfinity(left) || float.IsNaN(left)) { var d = goal - ag.transform.position; d.y = 0f; left = d.magnitude; }
+            float left;
+            if (path != null && path.Count >= 2) left = Arrival.Left(path, ag.transform.position);
+            else { var d = goal - ag.transform.position; d.y = 0f; left = d.magnitude; }
             // (and slow enough at each corner ahead on the battle's path to turn within its own radius, at its own acceleration: F2)
             var v = ag.velocity; v.y = 0f;
             ag.speed = Mathf.Min(Arrival.Top(pace, left, Time.deltaTime, v.magnitude), Arrival.Corners(pace, path, ag.transform.position, ag.acceleration, ag.radius));

@@ -35,6 +35,27 @@ namespace SecondFace.Tests
             public string Unit; public Vector3 From, Goal; public float Planned; public float Settle = -1f; public bool Done;
             public readonly List<Vector3> At = new(); public readonly List<float> Dt = new(); public readonly List<float> Speed = new();
             public Transform Body; public Animator Animator; public int EndAt = -1; public float EndTime = -1f; public bool Cut;
+            public readonly List<Vector3> Corners = new();
+        }
+
+        /// <summary>A move's distance left from <paramref name="at"/> (ruled 2026-11-28, the game's own definition, Arrival.Left, written
+        /// here apart): on the ground, from the nearest point of the planned path (the corners the move began with) along its corners
+        /// to its end; with no corners, the distance to the goal on the ground.</summary>
+        private static float Left(Move m, Vector3 at)
+        {
+            static Vector3 F(Vector3 v) => new(v.x, 0f, v.z);
+            var c = m.Corners;
+            if (c.Count < 2) return (F(at) - F(m.Goal)).magnitude;
+            float best = float.MaxValue, along = 0f, run = 0f;
+            for (var i = 1; i < c.Count; i++)
+            {
+                var a = F(c[i - 1]); var ab = F(c[i]) - a; var len = ab.magnitude;
+                var t = len > 1e-6f ? Mathf.Clamp01(Vector3.Dot(F(at) - a, ab) / (len * len)) : 0f;
+                var d = (F(at) - (a + ab * t)).sqrMagnitude;
+                if (d < best) { best = d; along = run + t * len; }
+                run += len;
+            }
+            return Mathf.Max(0f, run - along);
         }
 
         [DefaultExecutionOrder(10000)]
@@ -102,9 +123,10 @@ namespace SecondFace.Tests
                 void Grab(string msg, string st, LogType lt) { if (msg.StartsWith("Combat AI:") || msg.StartsWith("Combat log:")) lines.Add(System.Text.RegularExpressions.Regex.Replace(msg, @" at [\d.]+s \([\d.]+ ms\)", "")); }
                 Application.logMessageReceived += Grab;
                 var watch = new GameObject("fight moves' watch").AddComponent<Watch>();
-                void Begun(BattleUnit u, Transform body, Vector3 from, Vector3 goal, float planned)
+                void Begun(BattleUnit u, Transform body, Vector3 from, Vector3 goal, float planned, IReadOnlyList<Vector3> corners)
                 {
                     var m = new Move { Unit = u.C.Id, From = from, Goal = goal, Planned = planned, Body = body, Animator = body.GetComponentInChildren<Animator>() };
+                    if (corners != null) m.Corners.AddRange(corners);
                     foreach (var o in watch.Moves) if (o.Unit == m.Unit && o.Done && !o.Cut && Time.time - o.EndTime <= AfterSeconds) o.Cut = true;
                     watch.Moves.Add(m); watch.Now = m;
                 }
@@ -161,14 +183,15 @@ namespace SecondFace.Tests
                     // least of the speed reachable from the start at the agent's acceleration, sqrt(2 x 6 m/s² x s), and the speed it can
                     // still stop from on the spot, sqrt(2 a d) with a = Arrival.Deceleration; not a margin) times the frame's time, plus 2
                     // float steps at its distance from the origin; for every move, a short one peaking inside its last half metre too
-                    // (the frame it ended in is the settle's, judged on its own below)
-                    var last = Enumerable.Range(1, end - 1).Where(i => (m.At[i] - goal).magnitude < 0.5f).ToList();
+                    // (the frame it ended in is the settle's, judged on its own below). The last half metre and d are the distance left
+                    // as the game reads it (Left: along the planned path on the ground, ruled 2026-11-28)
+                    var last = Enumerable.Range(1, end - 1).Where(i => Left(m, m.At[i]) < 0.5f).ToList();
                     var gone = 0f;
                     for (var i = 1; i <= end; i++)
                     {
                         var st = (m.At[i] - m.At[i - 1]).magnitude; gone += st;
-                        if ((m.At[i] - goal).magnitude >= 0.5f || i >= end) continue;
-                        var prof = Mathf.Min(Mathf.Sqrt(2f * Walker.Acceleration * gone), Mathf.Sqrt(2f * Arrival.Deceleration * (m.At[i - 1] - goal).magnitude));
+                        if (Left(m, m.At[i]) >= 0.5f || i >= end) continue;
+                        var prof = Mathf.Min(Mathf.Sqrt(2f * Walker.Acceleration * gone), Mathf.Sqrt(2f * Arrival.Deceleration * Left(m, m.At[i - 1])));
                         var allow = prof * m.Dt[i] + 2f * FloatStep(Mathf.Max(Mathf.Max(Mathf.Abs(m.At[i].x), Mathf.Abs(m.At[i].z)), Mathf.Max(Mathf.Abs(m.At[i - 1].x), Mathf.Abs(m.At[i - 1].z))));
                         if (st > allow) { bad.Add($"{who}: a step of {st * 1000f:0.0} mm in its last half metre, past the stop's profile there ({prof:0.00} m/s x {m.Dt[i] * 1000f:0} ms = {allow * 1000f:0.0} mm)"); break; }
                     }

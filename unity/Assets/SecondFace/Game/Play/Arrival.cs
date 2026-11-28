@@ -50,17 +50,8 @@ namespace SecondFace.Game.Play
         public static float Corners(float top, IReadOnlyList<Vector3> path, Vector3 at, float turnAccel, float width)
         {
             if (path == null || path.Count < 3 || turnAccel <= 0f || width <= 0f) return top;
-            // where the body is along the path: its nearest point on the ground
-            float best = float.MaxValue, along = 0f, run = 0f;
-            for (var i = 1; i < path.Count; i++)
-            {
-                var a = Flat(path[i - 1]); var ab = Flat(path[i]) - a; var len = ab.magnitude;
-                var t = len > 1e-6f ? Mathf.Clamp01(Vector3.Dot(Flat(at) - a, ab) / (len * len)) : 0f;
-                var d = (Flat(at) - (a + ab * t)).sqrMagnitude;
-                if (d < best) { best = d; along = run + t * len; }
-                run += len;
-            }
-            var limit = top; run = 0f;
+            var along = Along(path, at, out _);
+            float limit = top, run = 0f;
             for (var k = 1; k < path.Count - 1; k++)
             {
                 var inn = Flat(path[k]) - Flat(path[k - 1]); var outn = Flat(path[k + 1]) - Flat(path[k]);
@@ -72,6 +63,39 @@ namespace SecondFace.Game.Play
                 limit = Mathf.Min(limit, Mathf.Sqrt(v * v + 2f * Deceleration * (run - along)));
             }
             return limit;
+        }
+
+        /// <summary>
+        /// The distance a body at <paramref name="at"/> has left to walk on a planned path (ruled 2026-11-28): on the ground, from the
+        /// body's nearest point on the path along the path's corners to its end. It is the one definition of a fight move's distance left,
+        /// read by the stop's profile (<see cref="Top"/>, <see cref="Legs"/>, through CombatPresenter) and, in its own code, by the fight's
+        /// move tests' judge. The agent's remainingDistance is not it: that is the length of the agent's own path in 3D, longer on a slope
+        /// and round corners, and with the game braking on it and the judge reading the straight distance to the goal on the ground, 33 of
+        /// 72 moves stepped 0.1-4 mm past the profile the judge read in their last half metre (u14).
+        /// </summary>
+        public static float Left(IReadOnlyList<Vector3> path, Vector3 at)
+        {
+            if (path == null || path.Count == 0) return 0f;
+            if (path.Count == 1) return (Flat(path[0]) - Flat(at)).magnitude;
+            var along = Along(path, at, out var total);
+            return Mathf.Max(0f, total - along);
+        }
+
+        /// <summary>Where a body is along a planned path, on the ground: the distance along it to the path's nearest point to
+        /// <paramref name="at"/>; <paramref name="total"/>, the path's own length on the ground.</summary>
+        private static float Along(IReadOnlyList<Vector3> path, Vector3 at, out float total)
+        {
+            float best = float.MaxValue, along = 0f, run = 0f;
+            for (var i = 1; i < path.Count; i++)
+            {
+                var a = Flat(path[i - 1]); var ab = Flat(path[i]) - a; var len = ab.magnitude;
+                var t = len > 1e-6f ? Mathf.Clamp01(Vector3.Dot(Flat(at) - a, ab) / (len * len)) : 0f;
+                var d = (Flat(at) - (a + ab * t)).sqrMagnitude;
+                if (d < best) { best = d; along = run + t * len; }
+                run += len;
+            }
+            total = run;
+            return along;
         }
 
         private static Vector3 Flat(Vector3 v) => new(v.x, 0f, v.z);
