@@ -258,8 +258,6 @@ namespace SecondFace.Game.Play
         /// the legs' speed from the same profile (<see cref="Arrival.Legs"/>). The agent's own braking is off for the move (see Walk).
         /// The distance left is the flat distance along the battle's planned path (<see cref="Arrival.Left"/>, ruled 2026-11-28), not
         /// the agent's remainingDistance; with no path, the flat distance to the goal.</summary>
-        /// <summary>TraceTemp (relaunch 21): each frame's profile (left, dt, |v|, pace, sqrt(2a after), left/dt, corners, speed set, frame).</summary>
-        public static System.Action<NavMeshAgent, float[]> TraceTemp;
         private static float Profile(NavMeshAgent ag, Vector3 goal, float pace, float damp, IReadOnlyList<Vector3> path)
         {
             float left;
@@ -269,19 +267,21 @@ namespace SecondFace.Game.Play
             var v = ag.velocity; v.y = 0f;
             var s = Mathf.Min(Arrival.Top(pace, left, Time.deltaTime), Arrival.Corners(pace, path, ag.transform.position, ag.acceleration, ag.radius));
             ag.speed = s;
-            Brake(ag, s, v.magnitude);
-            TraceTemp?.Invoke(ag, new[] { left, Time.deltaTime, v.magnitude, pace, Mathf.Sqrt(2f * Arrival.Deceleration * left), left / Mathf.Max(1e-4f, Time.deltaTime), Arrival.Corners(pace, path, ag.transform.position, ag.acceleration, ag.radius), ag.speed, Time.frameCount, new Vector2(ag.velocity.x, ag.velocity.z).magnitude, ag.velocity.y });   // TraceTemp (relaunch 21)
+            Command(ag, s, v.magnitude, pace);
             return Arrival.Legs(v.magnitude, left, damp);
         }
 
-        /// <summary>Slower than the body goes now: the command on the channel the agent applies in its next step, its velocity, along its
-        /// own steering (desiredVelocity: the path's corners and its avoidance), at <paramref name="s"/> on the ground. The agent applies
-        /// a speed alone two frames late and then at its acceleration, a velocity in its next step, with its path and avoidance kept
-        /// (the bare-agent probe, u19, 2026-11-28: straight, a right-angle corner, past a standing agent). Speeding up stays the agent's
-        /// own, at its acceleration.</summary>
-        private static void Brake(NavMeshAgent ag, float s, float now)
+        /// <summary>While the stop's profile binds (<paramref name="s"/> under the walk's <paramref name="pace"/>): the command on the
+        /// channel the agent applies in its next step, its velocity, along its own steering (desiredVelocity: the path's corners and its
+        /// avoidance), at the profile's speed or, where the body is slower, its present speed plus the agent's own acceleration over the
+        /// frame, on the ground. The agent applies a speed alone two frames late and then at its acceleration, a velocity in its next
+        /// step, with its path and avoidance kept (the bare-agent probe, u19, 2026-11-28: straight, a right-angle corner, past a standing
+        /// agent). Commanded only when braking, a body below the profile (from a start, or slowed by avoidance) sped up on the speed's
+        /// lag past the falling bound, 1.3-7.6 mm (u24); where the profile does not bind, the walk stays the agent's own.</summary>
+        private static void Command(NavMeshAgent ag, float s, float now, float pace)
         {
-            if (s >= now) return;
+            if (s >= pace) return;
+            s = Mathf.Min(s, now + ag.acceleration * Time.deltaTime);
             var d = ag.desiredVelocity;
             var flat = new Vector2(d.x, d.z).magnitude;
             if (flat < 1e-4f) { d = ag.velocity; flat = new Vector2(d.x, d.z).magnitude; }

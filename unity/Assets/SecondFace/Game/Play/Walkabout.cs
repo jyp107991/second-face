@@ -152,7 +152,6 @@ namespace SecondFace.Game.Play
         /// the world round them is in. Called while walking (a load), the walker goes there at once.</summary>
         public void Begin(GameState state, bool fresh = false)
         {
-            Debug.Log($"TraceTemp Walkabout.Begin (fresh {fresh}, state {(state != null)}) at {Time.unscaledTime:0.0}");   // TraceTemp (relaunch 21)
             Game = state ?? States.NewGame(StartAt, 0, 0);
             _quests = null;
             _arriving = null;
