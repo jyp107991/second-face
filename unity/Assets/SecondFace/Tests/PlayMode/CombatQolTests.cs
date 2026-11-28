@@ -242,7 +242,9 @@ namespace SecondFace.Tests
 
         /// <summary>Every frame of a fight from its first until it is over (the player's turns played by the AI), within a limit:
         /// how many frames a conversation was open, the live camera was not the rig's, the followed was off the screen while the
-        /// rig's focus was on them (within 0.5 m), and a conversation's camera stood past its blend out.</summary>
+        /// rig's focus was on them (within 0.5 m), and a conversation's camera stood past its blend out. A frame counts only while the
+        /// fight is still on when it is sampled: the frame it ends in is not the fight's (a tree asked for mid-fight opens in it, once it
+        /// is over, as ruled 2026-11-28; counted, it read as a conversation open during the fight).</summary>
         private static IEnumerator Watched(Walkabout walk, Camera cam, int[] n, List<string> first, float limit, System.Action<int> atFrame = null)
         {
             var c = walk.Combat; var rig = RigCamera(walk);
@@ -255,6 +257,7 @@ namespace SecondFace.Tests
                 while (c.Active && Time.realtimeSinceStartup - t0 < limit)
                 {
                     yield return null;
+                    if (!c.Active) break;   // (the fight ended in this frame: not one of its frames)
                     f++; n[0]++;
                     atFrame?.Invoke(f);
                     var open = walk.Conversation != null && walk.Conversation.IsOpen;
