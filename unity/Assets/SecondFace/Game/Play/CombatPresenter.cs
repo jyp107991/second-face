@@ -31,6 +31,10 @@ namespace SecondFace.Game.Play
         IEnumerator OnMove(Vector3 goal, IReadOnlyList<Vector3> path, bool wait = true);
         /// <summary>Still walking a walk begun without waiting.</summary>
         bool Moving { get; }
+        /// <summary>Walks on to <paramref name="goal"/> along <paramref name="path"/> (its first corner the walk's present goal) after
+        /// the walk under way, through that goal without braking (F3); <paramref name="atJoint"/> is called as the body turns onto
+        /// it. False when no walk begun without waiting is under way (the caller walks it as a move of its own).</summary>
+        bool Queue(Vector3 goal, IReadOnlyList<Vector3> path, System.Action atJoint);
         /// <summary>Turns to face a point and raises the weapon (A3, A4: aim; the placeholder only turns).</summary>
         IEnumerator OnAim(Vector3 at);
         /// <summary>One round fired at a point (A3: muzzle flash, recoil, shell, tracer); <paramref name="hit"/> whether it
@@ -216,7 +220,8 @@ namespace SecondFace.Game.Play
         public IEnumerator OnMove(Vector3 goal, IReadOnlyList<Vector3> path, bool wait = true)
         {
             if (Body == null) yield break;
-            if (_walk != null) { _host.StopCoroutine(_walk); _walk = null; }
+            // (a walk replaced by this one is stopped where it is: StopCoroutine runs no finally, so its agent is put back here)
+            if (_walk != null) { _host.StopCoroutine(_walk); _walk = null; Release(); }
             _walking = false;
             var run = Walk(goal, path);
             if (!wait)
@@ -257,20 +262,23 @@ namespace SecondFace.Game.Play
         /// (<see cref="Arrival.Top"/>: its pace, slow enough to stop on the spot at a person's deceleration, never past it in a frame) and
         /// the legs' speed from the same profile (<see cref="Arrival.Legs"/>). The agent's own braking is off for the move (see Walk).
         /// The distance left is the flat distance along the battle's planned path (<see cref="Arrival.Left"/>, ruled 2026-11-28), not
-        /// the agent's remainingDistance; with no path, the flat distance to the goal.</summary>
-        /// <summary>TraceTemp (relaunch 21): each frame's profile (left, dt, |v|, pace, sqrt(2a after), left/dt, corners, speed set, frame).</summary>
-        public static System.Action<NavMeshAgent, float[]> TraceTemp;
-        private static float Profile(NavMeshAgent ag, Vector3 goal, float pace, float damp, IReadOnlyList<Vector3> path)
+        /// the agent's remainingDistance; with no path, the flat distance to the goal. With legs queued (F3) the path is the joined one,
+        /// <paramref name="joined"/>, the body placed on it by its present leg <paramref name="leg"/> (the joined path's first part).</summary>
+        private static float Profile(NavMeshAgent ag, Vector3 goal, float pace, float damp, IReadOnlyList<Vector3> leg, IReadOnlyList<Vector3> joined)
         {
-            float left;
-            if (path != null && path.Count >= 2) left = Arrival.Left(path, ag.transform.position);
+            float left, corner = pace;
+            if (leg != null && leg.Count >= 2)
+            {
+                var along = Arrival.Along(leg, ag.transform.position, out _);
+                left = Mathf.Max(0f, Arrival.Length(joined) - along);
+                // (and slow enough at each corner ahead on the battle's path, the joints included, to turn within its own radius, F2)
+                corner = Arrival.CornersFrom(pace, joined, along, ag.acceleration, ag.radius);
+            }
             else { var d = goal - ag.transform.position; d.y = 0f; left = d.magnitude; }
-            // (and slow enough at each corner ahead on the battle's path to turn within its own radius, at its own acceleration: F2)
             var v = ag.velocity; v.y = 0f;
-            var s = Mathf.Min(Arrival.Top(pace, left, Time.deltaTime), Arrival.Corners(pace, path, ag.transform.position, ag.acceleration, ag.radius));
+            var s = Mathf.Min(Arrival.Top(pace, left, Time.deltaTime), corner);
             ag.speed = s;
             Command(ag, s, v.magnitude, pace);
-            TraceTemp?.Invoke(ag, new[] { left, Time.deltaTime, v.magnitude, pace, Mathf.Sqrt(2f * Arrival.Deceleration * left), left / Mathf.Max(1e-4f, Time.deltaTime), Arrival.Corners(pace, path, ag.transform.position, ag.acceleration, ag.radius), ag.speed, Time.frameCount, new Vector2(ag.velocity.x, ag.velocity.z).magnitude, ag.velocity.y });   // TraceTemp (relaunch 21)
             return Arrival.Legs(v.magnitude, left, damp);
         }
 
@@ -301,58 +309,143 @@ namespace SecondFace.Game.Play
             if (ag.isOnNavMesh) ag.velocity = Vector3.zero;
         }
 
+        // ---- a walk's legs (F3, ruled 2026-11-28) ---------------------------------------------------------------------------
+        private readonly List<(Vector3 Goal, IReadOnlyList<Vector3> Path, System.Action Joint)> _legs = new();
+        private readonly List<Vector3> _joined = new();
+        private IReadOnlyList<Vector3> _now;
+        // (the agent as the walk found it, put back at its end; kept here and not in the routine, since a walk replaced by the next
+        // is stopped with StopCoroutine, which runs no finally)
+        private bool _held, _braking0; private float _speed0, _stop0;
+
+        public bool Queue(Vector3 goal, IReadOnlyList<Vector3> path, System.Action atJoint)
+        {
+            if (!_walking || _walk == null || Body == null || path == null || path.Count < 2) return false;
+            _legs.Add((goal, path, atJoint));
+            Join();
+            return true;
+        }
+
+        /// <summary>The planned path from here to the last goal queued: this leg's corners, then each queued leg's after its first
+        /// (its start is the goal before it, a corner of the joined path: F2 slows for the joint's angle).</summary>
+        private void Join()
+        {
+            _joined.Clear();
+            if (_now != null) _joined.AddRange(_now);
+            foreach (var l in _legs) for (var k = 1; k < l.Path.Count; k++) _joined.Add(l.Path[k]);
+        }
+
+        private NavMeshAgent Agent => _walker != null ? _walker.Agent : _person != null ? _person.Agent : null;
+
+        /// <summary>The agent put back as the walk found it (its braking, its speed and stopping distance), its pace dropped.</summary>
+        private void Release()
+        {
+            if (_walker != null) _walker.PaceSpeed = null;
+            if (_person != null) _person.PaceSpeed = null;
+            _legs.Clear(); _now = null; _joined.Clear();
+            var ag = Agent;
+            if (!_held || ag == null) { _held = false; return; }
+            _held = false;
+            Stand(ag, _braking0);
+            if (_walker != null) ag.stoppingDistance = Walker.Stop;
+            else { ag.speed = _speed0; ag.stoppingDistance = _stop0; }
+        }
+
+        /// <summary>The next leg, before the agent reaches this one's goal (on its destination it would stop dead in one frame,
+        /// MRC §19.6): when what is left of this leg is within the next frame's step.</summary>
+        private bool AtJoint(NavMeshAgent ag)
+        {
+            if (_legs.Count == 0 || _now == null || ag.pathPending) return false;
+            var v = ag.velocity; v.y = 0f;
+            return Arrival.Left(_now, ag.transform.position) <= v.magnitude * Time.deltaTime + Arrived;
+        }
+
+        /// <summary>Legs still queued when a walk gave up (its 6 s a leg): each said reached, so the moves' ends stay paired, the
+        /// body left where it stands (the fight's move tests report it off its goal); the last goal.</summary>
+        private Vector3 Unwalked(Vector3 goal)
+        {
+            if (_legs.Count > 0) Debug.LogWarning($"Combat: a walk gave up with {_legs.Count} leg(s) still queued ({Unit?.C?.Id})");
+            while (_legs.Count > 0) { var next = _legs[0]; _legs.RemoveAt(0); goal = next.Goal; next.Joint?.Invoke(); }
+            return goal;
+        }
+
         private IEnumerator Walk(Vector3 goal, IReadOnlyList<Vector3> path)
         {
             var t0 = Time.time;
+            _legs.Clear(); _now = path; Join();
             // a fight's moves are at a jog (a walk across a square under fire reads as a stroll, and drags the turn)
             // (the fight's own move goes onto its spot: at stopping distance 0, there when under Arrived; the routines' distances, a
             // townsperson's 0.4 m and the walker's 0.15, stop short of a place on purpose and once left the body 0.4-0.5 m off the
             // battle's goal, MRC §19.5; the routine's distance back after. It brakes as a person does, Arrival: the agent's own braking,
-            // off for the move, stopped a jog at 9-14 m/s² within two of its radii of the spot)
+            // off for the move, stopped a jog at 9-14 m/s² within two of its radii of the spot. Queued legs are walked on through their
+            // joints, F3: the profile reads the joined path, so it brakes only for the last goal and for the joints' angles)
             if (_walker != null)
             {
                 _walker.GoTo(goal, 0f);
                 var ag = _walker.Agent;
                 var pace = Speed ?? Mathf.Max(ag.speed, Walker.JogSpeed);
                 ag.speed = pace;
-                var braking = ag.autoBraking; ag.autoBraking = false;
+                _braking0 = ag.autoBraking; _held = true; ag.autoBraking = false;
                 var w = _walker;
                 try
                 {
                     yield return null;
-                    while (w != null && ag != null && ag.isOnNavMesh && (ag.pathPending || ag.remainingDistance > Arrived) && Time.time - t0 < 6f)
+                    while (w != null && ag != null && ag.isOnNavMesh && (ag.pathPending || ag.remainingDistance > Arrived || _legs.Count > 0) && Time.time - t0 < 6f)
                     {
-                        if (!ag.pathPending) w.PaceSpeed = Profile(ag, goal, pace, Walker.PaceDamp, path);
+                        if (AtJoint(ag) || (_legs.Count > 0 && !ag.pathPending && ag.remainingDistance <= Arrived))
+                        {
+                            var next = _legs[0]; _legs.RemoveAt(0);
+                            goal = next.Goal; _now = next.Path; Join();
+                            w.GoTo(goal, 0f); t0 = Time.time;
+                            next.Joint?.Invoke();
+                        }
+                        if (!ag.pathPending) w.PaceSpeed = Profile(ag, goal, pace, Walker.PaceDamp, _now, _joined);
                         yield return null;
                     }
                 }
-                finally { if (w != null) w.PaceSpeed = null; Stand(ag, braking); }
+                finally { if (w != null) w.PaceSpeed = null; if (_held && ag != null) { Stand(ag, _braking0); _held = false; } }
+                goal = Unwalked(goal);
                 if (_walker != null && ag != null) { Settle(ag, goal); ag.stoppingDistance = Walker.Stop; }
+                _now = null; _joined.Clear();
             }
             else if (_person != null && _person.Agent != null && _person.Agent.enabled && _person.Agent.isOnNavMesh)
             {
                 var ag = _person.Agent;
-                var pace = ag.speed; var stop = ag.stoppingDistance;
+                _speed0 = ag.speed; _stop0 = ag.stoppingDistance;
                 var top = Speed ?? Walker.JogSpeed;
                 ag.speed = top;
                 ag.stoppingDistance = 0f;
-                var braking = ag.autoBraking; ag.autoBraking = false;
+                _braking0 = ag.autoBraking; _held = true; ag.autoBraking = false;
                 var p = _person;
                 try
                 {
                     ag.SetDestination(goal);
                     yield return null;
                     while (p != null && ag != null && ag.pathPending && Time.time - t0 < 2f) yield return null;
-                    while (p != null && ag != null && ag.isOnNavMesh && ag.remainingDistance > Arrived && Time.time - t0 < 6f)
+                    while (p != null && ag != null && ag.isOnNavMesh && (ag.remainingDistance > Arrived || _legs.Count > 0) && Time.time - t0 < 6f)
                     {
-                        p.PaceSpeed = Profile(ag, goal, top, Townsperson.AgentDamp, path);
+                        if (AtJoint(ag) || (_legs.Count > 0 && !ag.pathPending && ag.remainingDistance <= Arrived))
+                        {
+                            var next = _legs[0]; _legs.RemoveAt(0);
+                            goal = next.Goal; _now = next.Path; Join();
+                            ag.SetDestination(goal); t0 = Time.time;
+                            next.Joint?.Invoke();
+                        }
+                        if (!ag.pathPending) p.PaceSpeed = Profile(ag, goal, top, Townsperson.AgentDamp, _now, _joined);
                         yield return null;
                     }
                 }
-                finally { if (p != null) p.PaceSpeed = null; Stand(ag, braking); }
-                if (_person != null && ag != null) { Settle(ag, goal); ag.speed = pace; ag.stoppingDistance = stop; }
+                finally { if (p != null) p.PaceSpeed = null; if (_held && ag != null) { Stand(ag, _braking0); _held = false; } }
+                goal = Unwalked(goal);
+                if (_person != null && ag != null) { Settle(ag, goal); ag.speed = _speed0; ag.stoppingDistance = _stop0; }
+                _now = null; _joined.Clear();
             }
-            else if (Body != null) { Body.position = goal; yield return null; }
+            else
+            {
+                Body.position = goal; yield return null;
+                // (no agent: each queued leg is its goal at once)
+                while (_legs.Count > 0) { var next = _legs[0]; _legs.RemoveAt(0); Body.position = next.Goal; next.Joint?.Invoke(); yield return null; }
+                _now = null; _joined.Clear();
+            }
         }
 
         public IEnumerator OnAim(Vector3 at)

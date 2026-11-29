@@ -49,12 +49,34 @@ namespace SecondFace.Game.Play
             return false;
         }
 
-        /// <summary>Waits for a body still walking a walk begun without waiting (a few seconds at most).</summary>
+        /// <summary>Waits for a body still walking a walk begun without waiting (a few seconds a leg at most: each queued leg
+        /// is walked within its own 6 s), then says its watched move ended.</summary>
         private IEnumerator Arrive(BattleUnit u)
         {
             var v = ViewOf(u);
             var t0 = Time.time;
-            while (v != null && v.Moving && Time.time - t0 < 4f) yield return null;
+            while (v != null && v.Moving && Time.time - t0 < 4f + 6f * _legsLeft.GetValueOrDefault(u)) yield return null;
+            RaiseEnd(u);
+        }
+
+        // ---- F3: watched moves walked on while the fight goes on (ruled 2026-11-28) ---------------------------------------------
+        /// <summary>A watched move walked on without waiting, by unit: its body and goal, for its MoveEnded when the body stops.</summary>
+        private readonly Dictionary<BattleUnit, (Transform Body, Vector3 Goal)> _ends = new();
+        /// <summary>Legs queued and not yet reached, by unit (Arrive's patience).</summary>
+        private readonly Dictionary<BattleUnit, int> _legsLeft = new();
+
+        private void RaiseEnd(BattleUnit u)
+        {
+            if (u == null || !_ends.TryGetValue(u, out var e)) return;
+            _ends.Remove(u); _legsLeft.Remove(u);
+            MoveEnded?.Invoke(u, e.Body, e.Goal);
+        }
+
+        /// <summary>Each frame: the watched moves walked on whose bodies have stopped, said ended.</summary>
+        private void RaiseEnds()
+        {
+            if (_ends.Count == 0) return;
+            foreach (var u in _ends.Keys.ToList()) { var v = ViewOf(u); if (v == null || !v.Moving) RaiseEnd(u); }
         }
 
         private IEnumerator Beat(float seconds, bool theirs) => CombatFx.Wait(_pace.Seconds(seconds, theirs));
@@ -124,6 +146,8 @@ namespace SecondFace.Game.Play
                 var ap = u.C.Ap; var minor = u.C.MinorUsed; var stance = u.C.Stance;
                 var a = _battle.Choose(u);
                 Debug.Log($"Combat AI: {u.C.Name} ({u.C.Ap} AP) {a} at {Time.realtimeSinceStartup:0.0}s ({_battle.LastDecisionMs:0.0} ms)");
+                // (F3: the next decision is taken while the body may still walk its last move; anything but another move waits for it)
+                if (a.Kind != "move") yield return Arrive(u);
                 switch (a.Kind)
                 {
                     case "wait": step = 99; break;
@@ -157,6 +181,8 @@ namespace SecondFace.Game.Play
                 if (u.C.Ap == ap && u.C.MinorUsed == minor && u.C.Stance == stance) break;
                 Refresh();
             }
+            // (the turn ends with the body on its spot: no walk outlives its turn)
+            yield return Arrive(u);
         }
 
         /// <summary>Carries out and plays an AI step that is not a walk or an attack (Core <see cref="Battle.Execute"/>):
@@ -222,7 +248,9 @@ namespace SecondFace.Game.Play
             var body = v.Body;
             // (planned from the unit's own place, the battle's, never from where its body happened to stand: the watched move once ended
             // with the body 0.4-0.5 m short and the unit put there, so the fight's course followed the frames' real time, MRC §19.5)
-            var from = new Vector3((float)WorldOrigin.UnityX(u.PX), body.position.y, (float)WorldOrigin.UnityZ(u.PZ));
+            var from = new Vector3((float)WorldOrigin.UnityX(u.PX), PlaceY(u), (float)WorldOrigin.UnityZ(u.PZ));
+            // (the same unit's body still walking its last move, begun without waiting: this one may walk on from it, F3)
+            var chained = v.Moving;
             if (NavMesh.SamplePosition(from, out var fromHit, 1f, NavMesh.AllAreas)) from = fromHit.position;
             if (!NavMesh.SamplePosition(new Vector3(to.x, from.y, to.z), out var hit, 3f, NavMesh.AllAreas)) yield break;
             var path = new NavMeshPath();
@@ -253,18 +281,50 @@ namespace SecondFace.Game.Play
             if (_pace.WaitsForWalk(theirs, seenStart, seenEnd))
             {
                 _camera?.Follow(body, theirs, seenStart || seenEnd);
-                MoveBegun?.Invoke(u, body, from, goal, metres, corners);
-                yield return v.OnMove(goal, corners, true);
-                MoveEnded?.Invoke(u, body, goal);
-                // (the battle takes the planned goal, as the unseen path does; the body has walked onto it, CombatPresenter)
+                // (F3, ruled 2026-11-28: the battle takes the planned goal as the walk begins, as the unseen path does; the body walks
+                // all the way onto it, CombatPresenter)
                 moved = _battle.Moved(u, goalX, goalZ, Mathf.Max(0.5f, metres));
+                PlaceY(u, goalX, goalZ, goal.y);
+                if (record == null && moved.Reactions.Count == 0)
+                {
+                    // nothing to play at its end: walked on while the next decision is taken; the same unit's next move walks on through
+                    // this one's goal without braking (its MoveEnded and the next one's MoveBegun as the body turns onto it)
+                    var was = _ends.TryGetValue(u, out var e) ? e.Goal : goal;
+                    if (chained && _ends.ContainsKey(u) && v.Queue(goal, corners, () =>
+                        {
+                            MoveEnded?.Invoke(u, body, was);
+                            _ends[u] = (body, goal);
+                            if (_legsLeft.TryGetValue(u, out var n)) _legsLeft[u] = System.Math.Max(0, n - 1);
+                            MoveBegun?.Invoke(u, body, from, goal, metres, corners);
+                        }))
+                        _legsLeft[u] = _legsLeft.GetValueOrDefault(u) + 1;
+                    else
+                    {
+                        if (chained) yield return Arrive(u);
+                        MoveBegun?.Invoke(u, body, from, goal, metres, corners);
+                        _ends[u] = (body, goal);
+                        yield return v.OnMove(goal, corners, false);
+                        if (!v.Moving) RaiseEnd(u);
+                    }
+                }
+                else
+                {
+                    if (chained) yield return Arrive(u);
+                    MoveBegun?.Invoke(u, body, from, goal, metres, corners);
+                    _walkingNow = u;
+                    try { yield return v.OnMove(goal, corners, true); }
+                    finally { _walkingNow = null; }
+                    MoveEnded?.Invoke(u, body, goal);
+                }
             }
             else
             {
                 // (out of the player's sight at both ends: made at once, the body catching up while the others act)
+                if (chained) yield return Arrive(u);
                 WalkUnseen?.Invoke(u, body, corners);
                 yield return v.OnMove(goal, corners, false);
                 moved = _battle.Moved(u, goalX, goalZ, Mathf.Max(0.5f, metres));
+                PlaceY(u, goalX, goalZ, goal.y);
                 if (moved.Reactions.Count > 0) yield return Arrive(u);
             }
             // the shots held for the walk (overwatch, cover fire, a suppressor): a tracer each, a flinch, the number

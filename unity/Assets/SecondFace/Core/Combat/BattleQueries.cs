@@ -105,7 +105,9 @@ namespace SecondFace.Core.Combat
         private readonly Dictionary<(long, long), double> _paths = new();
         private readonly Dictionary<(long, long), IReadOnlyList<(double X, double Z)>> _walks = new();
 
-        private static long Pt(double x, double z) => ((long)Math.Round(x * 8) << 32) ^ (uint)(int)Math.Round(z * 8);
+        /// <summary>The field's cell (m): cover, heights, sight and paths are asked of the field once a cell of this size, 1/8 m.</summary>
+        public const double CacheCell = 1.0 / 8;
+        private static long Pt(double x, double z) => ((long)Math.Round(x / CacheCell) << 32) ^ (uint)(int)Math.Round(z / CacheCell);
 
         private void ClearCaches() { _cover.Clear(); _height.Clear(); ClearTurnCaches(); }
         /// <summary>Forget sight lines and paths (someone moved, a cloud rose): the next questions go to the field.</summary>

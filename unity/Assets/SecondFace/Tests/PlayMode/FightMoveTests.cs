@@ -56,6 +56,9 @@ namespace SecondFace.Tests
             public readonly List<Vector3> At = new(); public readonly List<float> Dt = new(); public readonly List<float> Speed = new();
             public Transform Body; public Animator Animator; public int EndAt = -1; public float EndTime = -1f; public bool Cut;
             public readonly List<Vector3> Corners = new();
+            /// <summary>F3: walked on into the same unit's next move (<see cref="Next"/>) through its goal, in the frame it ended; its
+            /// speed as it began (<see cref="V0"/>: at a joint, the speed it came through it at).</summary>
+            public bool Joined; public Move Next; public float V0; public int EndFrame = -1;
             /// <summary>The body's agent's radius and acceleration as the move began (a fallen body may be gone by the judging).</summary>
             public float Radius = 0.28f, TurnAccel = 6f;
         }
@@ -80,12 +83,77 @@ namespace SecondFace.Tests
             return Mathf.Max(0f, run - along);
         }
 
+        private static Vector3 F(Vector3 v) => new(v.x, 0f, v.z);
+
+        /// <summary>The closest the body's track (the segments between its frames) comes to a point, on the ground.</summary>
+        private static float Closest(IEnumerable<Vector3> track, Vector3 p)
+        {
+            var best = float.MaxValue; Vector3? last = null;
+            foreach (var x in track)
+            {
+                if (last is { } a)
+                {
+                    var ab = x - a; var t = ab.sqrMagnitude > 1e-12f ? Mathf.Clamp01(Vector3.Dot(p - a, ab) / ab.sqrMagnitude) : 0f;
+                    best = Mathf.Min(best, (p - (a + ab * t)).magnitude);
+                }
+                else best = Mathf.Min(best, (p - x).magnitude);
+                last = x;
+            }
+            return best;
+        }
         [DefaultExecutionOrder(10000)]
         private sealed class Watch : MonoBehaviour
         {
             public readonly List<Move> Moves = new(); public Move Now;
+            // (F3: the mover's marks and the rules' height, read from the fight as it runs, by reflection on its private state)
+            public Combat C; public readonly List<string> Bad = new(); public int MarkFrames, GoalDiffers, YFrames, YOff;
+            private const System.Reflection.BindingFlags Np = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+            private static readonly System.Reflection.MethodInfo WalkingM = typeof(Combat).GetMethod("Walking", Np);
+            private static readonly System.Reflection.FieldInfo MarksAtF = typeof(Combat).GetField("_marksAt", Np), FightersF = typeof(Combat).GetField("_fighters", Np),
+                SlotsF = typeof(Combat).GetField("_slots", Np), CountF = typeof(Combat).GetField("_fighterCount", Np), BodiesF = typeof(Combat).GetField("_bodies", Np),
+                YsF = typeof(Combat).GetField("_ys", Np), PreviewF = typeof(Combat).GetField("_preview", Np);
+            private void Mover()
+            {
+                if (C == null || !C.Active || C.Battle?.Current is not { } acting) return;
+                if (!(bool)WalkingM.Invoke(C, new object[] { acting }) || PreviewF.GetValue(C) != null) return;
+                var bodies = (Dictionary<BattleUnit, Transform>)BodiesF.GetValue(C);
+                if (!bodies.TryGetValue(acting, out var body) || body == null) return;
+                // the marks: read from the body, never from the goal
+                if (MarksAtF.GetValue(C) is Vector3 ma)
+                {
+                    MarkFrames++;
+                    var behind = (F(body.position) - F(ma)).magnitude;
+                    if (behind >= (float)Battle.CacheCell + 1e-4f) Bad.Add($"{acting.C.Id}'s marks read {behind:0.000} m behind its body (more than a field cell, {Battle.CacheCell} m)");
+                    var fighters = (List<SecondFace.Game.UI.CombatHud.Fighter>)FightersF.GetValue(C); var slots = (List<TurnSlot>)SlotsF.GetValue(C); var count = (int)CountF.GetValue(C);
+                    double ax = WorldOrigin.WorldX(ma.x), az = WorldOrigin.WorldZ(ma.z);
+                    for (var i = 0; i < count && i < fighters.Count && i < slots.Count; i++)
+                    {
+                        var u = slots[i].Unit; var f = fighters[i];
+                        if (f.Cover == null || u == acting) continue;
+                        var cs = C.Battle.CoverAt(acting, ax, az, u, u.PX, u.PZ); var lvl = cs.Level == "half" && cs.HighGround ? "none" : cs.Level;
+                        if (f.Cover != lvl) Bad.Add($"{acting.C.Id} walking: {u.C.Id}'s mark {f.Cover}, the cover from the body's place {lvl}");
+                        var cg = C.Battle.CoverAt(acting, acting.PX, acting.PZ, u, u.PX, u.PZ); var lg = cg.Level == "half" && cg.HighGround ? "none" : cg.Level;
+                        if (lg != lvl) GoalDiffers++;
+                    }
+                }
+                // the rules' height: the NavMesh's at the logical place, whatever the body does (read from the cache the rules read)
+                var ys = (System.Collections.IDictionary)YsF.GetValue(C);
+                if (ys != null && ys.Contains(acting))
+                {
+                    var (x, z, y) = ((double X, double Z, float Y))ys[acting];
+                    if (x == acting.PX && z == acting.PZ)
+                    {
+                        YFrames++;
+                        var p = WorldOrigin.ToUnity(x, y, z);
+                        if (!UnityEngine.AI.NavMesh.SamplePosition(p, out var hit, 0.5f, UnityEngine.AI.NavMesh.AllAreas) || (hit.position - p).magnitude > 0.002f)
+                            Bad.Add($"{acting.C.Id}: the rules' height {y:0.000} is not the NavMesh's at its place (nearest mesh point {(hit.hit ? (hit.position - p).magnitude.ToString("0.000") : "none")} m off)");
+                        if (Mathf.Abs(body.position.y - y) > 0.02f) YOff++;
+                    }
+                }
+            }
             private void LateUpdate()
             {
+                Mover();
                 foreach (var m in Moves)
                 {
                     if (m.Body == null || (m.Done && ((m.Cut && m.At.Count > m.EndAt) || Time.time - m.EndTime > AfterSeconds))) continue;   // (a cut move keeps its end frame)
@@ -127,7 +195,7 @@ namespace SecondFace.Tests
             Assert.That(boot.Save("fight_moves"), Is.Not.Null, "saved before the fight");
             var logs = new List<(string Tag, List<string> Lines)>();
             var lateralMax = 0f; var lateralWho = "";
-            var bad = new List<string>(); var seen = 0; var cut = 0;
+            var bad = new List<string>(); var seen = 0; var cut = 0; var joints = 0; int markFrames = 0, goalDiffers = 0, yFrames = 0, yOff = 0;
             foreach (var (tag, recentre) in new[] { ("A", true), ("B", false), ("A'", true), ("B'", false) })
             {
                 Assert.That(boot.Load("fight_moves"), Is.True, "loaded");
@@ -146,10 +214,16 @@ namespace SecondFace.Tests
                 void Grab(string msg, string st, LogType lt) { if (msg.StartsWith("Combat AI:") || msg.StartsWith("Combat log:")) lines.Add(System.Text.RegularExpressions.Regex.Replace(msg, @" at [\d.]+s \([\d.]+ ms\)", "")); }
                 Application.logMessageReceived += Grab;
                 var watch = new GameObject("fight moves' watch").AddComponent<Watch>();
+                watch.C = walk.Combat;
                 void Begun(BattleUnit u, Transform body, Vector3 from, Vector3 goal, float planned, IReadOnlyList<Vector3> corners)
                 {
                     var m = new Move { Unit = u.C.Id, From = from, Goal = goal, Planned = planned, Body = body, Animator = body.GetComponentInChildren<Animator>() };
                     if (corners != null) m.Corners.AddRange(corners);
+                    var mag = body.GetComponent<UnityEngine.AI.NavMeshAgent>();
+                    if (mag != null) { var v0 = mag.velocity; v0.y = 0f; m.V0 = v0.magnitude; }
+                    // (a joint: the same unit's last move ended in this frame, walked on into this one, F3)
+                    var prev = watch.Moves.LastOrDefault(o => o.Unit == m.Unit && o.Done);
+                    if (prev != null && prev.EndFrame == Time.frameCount) { prev.Joined = true; prev.Next = m; }
                     if (body.GetComponent<UnityEngine.AI.NavMeshAgent>() is { } bag) { m.Radius = bag.radius; m.TurnAccel = bag.acceleration; }
                     foreach (var o in watch.Moves) if (o.Unit == m.Unit && o.Done && !o.Cut && Time.time - o.EndTime <= AfterSeconds) o.Cut = true;
                     watch.Moves.Add(m); watch.Now = m;
@@ -157,7 +231,7 @@ namespace SecondFace.Tests
                 void Ended(BattleUnit u, Transform body, Vector3 goal)
                 {
                     if (watch.Now == null) return;
-                    watch.Now.Settle = PlaceholderUnitView.LastSettleAny; watch.Now.EndAt = watch.Now.At.Count; watch.Now.Done = true; watch.Now.EndTime = Time.time; watch.Now = null;
+                    watch.Now.Settle = PlaceholderUnitView.LastSettleAny; watch.Now.EndAt = watch.Now.At.Count; watch.Now.Done = true; watch.Now.EndTime = Time.time; watch.Now.EndFrame = Time.frameCount; watch.Now = null;
                 }
                 g.SetFlag("tribute_fight", true);
                 walk.Settle();
@@ -188,7 +262,7 @@ namespace SecondFace.Tests
                         var st = (m.At[i] - m.At[i - 1]).magnitude; walked += st;
                     }
                     var who = $"{tag} {m.Unit}'s move of {m.Planned:0.00} m";
-                    if (off > 0.005f)
+                    if (!m.Joined && off > 0.005f)
                     {
                         // (who stood near: another agent's avoidance holding it off its spot)
                         var others = Object.FindObjectsByType<UnityEngine.AI.NavMeshAgent>(FindObjectsSortMode.None).Where(a => a != null && a.transform != m.Body && a.enabled)
@@ -206,6 +280,33 @@ namespace SecondFace.Tests
                         var lim = rad + 2f * FloatStep(Mathf.Max(Mathf.Abs(m.At[worstAt].x), Mathf.Abs(m.At[worstAt].z)));
                         if (worst > lateralMax) { lateralMax = worst; lateralWho = $"{who} (walked {walked:0.00} m)"; }
                         if (worst > lim) bad.Add($"{who}: {worst * 1000f:0} mm off its planned path at frame {worstAt} (F2 holds a turn within the body's width, {rad * 1000f:0} mm; walked {walked:0.00} m)");
+                    }
+                    // F3, ruled 2026-11-28: a joint is not a stop. The speed over it stays at or above its floor: F2's corner limit for the
+                    // joint's angle (v = sqrt(turn accel x width / (1 - cos θ)), the agent's own), no higher than the walk's own top, the
+                    // speed reachable from its start (sqrt(v0² + 2 x 6 m/s² x s)) and the speed the rest of the chain can stop from at a
+                    // person's deceleration (sqrt(2 a d)); and the body passes within F2's width of the goal it walks through
+                    if (m.Joined)
+                    {
+                        joints++;
+                        var n = m.Next;
+                        float turnA = m.TurnAccel, width = m.Radius;
+                        var inn = F(m.Corners[^1]) - F(m.Corners[m.Corners.Count - 2]);
+                        var outn = n.Corners.Count > 1 ? F(n.Corners[1]) - F(n.Corners[0]) : inn;
+                        var cosT = inn.sqrMagnitude > 1e-8f && outn.sqrMagnitude > 1e-8f ? Vector3.Dot(inn.normalized, outn.normalized) : 1f;
+                        var vk = 1f - cosT > 1e-4f ? Mathf.Sqrt(turnA * width / (1f - cosT)) : float.PositiveInfinity;
+                        var top = 0f; for (var i = 1; i <= end; i++) top = Mathf.Max(top, (m.At[i] - m.At[i - 1]).magnitude / Mathf.Max(1e-4f, m.Dt[i]));
+                        var reach = Mathf.Sqrt(m.V0 * m.V0 + 2f * Walker.Acceleration * walked);
+                        var rest = 0f; for (var c = n; c != null; c = c.Joined ? c.Next : null) rest += c.Planned;
+                        var stopFrom = Mathf.Sqrt(2f * Arrival.Deceleration * rest);
+                        var floor = Mathf.Min(Mathf.Min(vk, top), Mathf.Min(reach, stopFrom));
+                        var over = new List<(float V, float Tol)>();
+                        for (var i = Mathf.Max(1, end - 1); i <= end; i++) over.Add(((m.At[i] - m.At[i - 1]).magnitude / Mathf.Max(1e-4f, m.Dt[i]), 2f * FloatStep(Mathf.Max(Mathf.Abs(m.At[i].x), Mathf.Abs(m.At[i].z))) / Mathf.Max(1e-4f, m.Dt[i])));
+                        for (var i = 1; i <= 2 && i < n.At.Count; i++) over.Add(((n.At[i] - n.At[i - 1]).magnitude / Mathf.Max(1e-4f, n.Dt[i]), 2f * FloatStep(Mathf.Max(Mathf.Abs(n.At[i].x), Mathf.Abs(n.At[i].z))) / Mathf.Max(1e-4f, n.Dt[i])));
+                        var slow = over.OrderBy(o => o.V - o.Tol).First();
+                        if (slow.V + slow.Tol < floor) bad.Add($"{who}: braked at its joint ({slow.V:0.00} m/s over it against its floor {floor:0.00}: F2's corner {vk:0.00} m/s for {Mathf.Acos(Mathf.Clamp(cosT, -1f, 1f)) * Mathf.Rad2Deg:0}°, top {top:0.00}, reach {reach:0.00}, the rest's stop {stopFrom:0.00})");
+                        var nearGoal = Closest(m.At.Skip(Mathf.Max(0, end - 3)).Take(Mathf.Min(4, end + 1)).Concat(n.At.Skip(1).Take(3)), goal);
+                        if (nearGoal > width) bad.Add($"{who}: walked on {nearGoal * 1000f:0} mm from its goal at the joint (more than F2's width, {width * 1000f:0} mm)");
+                        continue;
                     }
                     // never past the goal and back: once within half a metre, the distance to it never grows
                     for (var i = 1; i <= end; i++)
@@ -225,11 +326,19 @@ namespace SecondFace.Tests
                     {
                         var st = (m.At[i] - m.At[i - 1]).magnitude; gone += st;
                         if (Left(m, m.At[i]) >= 0.5f || i >= end) continue;
-                        var prof = Mathf.Min(Mathf.Sqrt(2f * Walker.Acceleration * gone), Mathf.Sqrt(2f * Arrival.Deceleration * Left(m, m.At[i - 1])));
+                        var prof = Mathf.Min(Mathf.Sqrt(m.V0 * m.V0 + 2f * Walker.Acceleration * gone), Mathf.Sqrt(2f * Arrival.Deceleration * Left(m, m.At[i - 1])));
                         var allow = prof * m.Dt[i] + AgentVelocityError * m.Dt[i] + 2f * FloatStep(Mathf.Max(Mathf.Max(Mathf.Abs(m.At[i].x), Mathf.Abs(m.At[i].z)), Mathf.Max(Mathf.Abs(m.At[i - 1].x), Mathf.Abs(m.At[i - 1].z))));
                         if (st > allow) { bad.Add($"{who}: a step of {st * 1000f:0.0} mm in its last half metre, past the stop's profile there ({prof:0.00} m/s x {m.Dt[i] * 1000f:0} ms = {allow * 1000f:0.0} mm)"); break; }
                     }
-                    var speeds = last.Select(i => (m.At[i] - m.At[i - 1]).magnitude / Mathf.Max(1e-4f, m.Dt[i])).ToList();
+                    // a rise only after the move's speed peak (ruled 2026-11-28): there it is the defect this was written for, speeding up
+                    // again while it should brake. Before the peak a move is still getting up to speed, at the agent's acceleration, which the
+                    // profile's own from-the-start term bounds step by step above (sqrt(v0² + 2 x 6 m/s² x s)). From rest the peak is where
+                    // sqrt(2 x 6 x s) meets the stop's sqrt(2 a d), at s / (s + d) = a / (a + 6) = 0.38 of the move, so a move shorter than
+                    // 0.5 / 0.62 = 0.81 m peaks inside its last half metre (0.7 m peaks 0.43 m from its spot; the pc's 0.61 m moves in u22a,
+                    // +0.25-0.31 m/s a frame at 40-50 ms, the agent's 6 m/s², were flagged here before)
+                    var peakAt = 1; var peakV = 0f;
+                    for (var i = 1; i <= end; i++) { var v = (m.At[i] - m.At[i - 1]).magnitude / Mathf.Max(1e-4f, m.Dt[i]); if (v > peakV) { peakV = v; peakAt = i; } }
+                    var speeds = last.Where(i => i >= peakAt).Select(i => (m.At[i] - m.At[i - 1]).magnitude / Mathf.Max(1e-4f, m.Dt[i])).ToList();
                     for (var i = 2; i < speeds.Count; i++)
                         if (speeds[i] > speeds[i - 1] * 1.15f + 0.05f) { bad.Add($"{who}: its speed rises in its last half metre ({speeds[i - 1]:0.00} -> {speeds[i]:0.00} m/s)"); break; }
                     // the stop blend: the locomotion's Speed eases to a stand (no frame's fall over a quarter of the walk's own Speed)
@@ -244,6 +353,8 @@ namespace SecondFace.Tests
                     var frameStep = Walker.WalkSpeed / 60f;
                     if (m.Settle > frameStep) bad.Add($"{who}: settled {m.Settle * 1000f:0.0} mm onto its spot, more than a walking frame's step ({frameStep * 1000f:0.0} mm)");
                 }
+                bad.AddRange(watch.Bad.Distinct().Select(b => $"{tag} {b}"));
+                markFrames += watch.MarkFrames; goalDiffers += watch.GoalDiffers; yFrames += watch.YFrames; yOff += watch.YOff;
                 Object.Destroy(watch.gameObject);
                 if (walk.Combat.Active && walk.Combat.Battle != null) walk.Combat.Battle.Standoff();
                 t0 = Time.realtimeSinceStartup;
@@ -259,8 +370,12 @@ namespace SecondFace.Tests
                 var k = 0; while (k < a0.Count && k < l.Count && a0[k] == l[k]) k++;
                 Assert.That(k == a0.Count && k == l.Count, Is.True, $"{t} against A: alike for {k} lines (of {l.Count} and {a0.Count}){(k < a0.Count && k < l.Count ? $": {l[k]} against {a0[k]}" : "")}");
             }
+            Debug.Log($"FightMoveTests: {joints} joints; the mover's marks read in {markFrames} frames ({goalDiffers} foes' marks the goal's would have got wrong); the rules' height in {yFrames} frames ({yOff} with the body more than 2 cm off its place's height); {bad.Count} findings");
             Assert.That(seen, Is.GreaterThan(0), "some moves were watched");
             Assert.That(bad, Is.Empty, string.Join("\n", bad));
+            Assert.That(joints, Is.GreaterThan(0), "some moves walked on through a joint (else the joint checks prove nothing)");
+            Assert.That(goalDiffers, Is.GreaterThan(0), "some mark the goal's place would have shown wrong while the body walked (else the marks check proves nothing)");
+            Assert.That(yOff, Is.GreaterThan(0), "some walking frame with the body's height more than 2 cm off its place's, a slope or a step (else the height check proves nothing)");
         }
 
         /// <summary>Runs a callback in every frame's LateUpdate, after the fight's own (the test's eyes between its yields).</summary>

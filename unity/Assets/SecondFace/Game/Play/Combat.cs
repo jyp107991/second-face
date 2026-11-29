@@ -177,7 +177,6 @@ namespace SecondFace.Game.Play
             var hostile = Turned();
             if (hostile.Count == 0) return false;
             Starting?.Invoke();   // (saved first: a fight lost goes back to just before it)
-            Debug.Log($"TraceTemp fight begins (Check, fromTalk {fromTalk}) at {Time.unscaledTime:0.0}: {string.Join(",", hostile.Select(p => p.Def.Id + (p.Def.HostileIf != null && Logic.Test(p.Def.HostileIf, Walkabout.Game) ? ":if" : "") + (Walkabout.Game.Npcs.TryGetValue(p.Def.Id, out var ns) && ns.Hostile == true ? ":save" : "")))}; quiet until {_quietUntil:0.0}\n{System.Environment.StackTrace}");   // TraceTemp (relaunch 21)
             StartCoroutine(Fight(hostile, Time.unscaledTime - _talkAt < 5f));
             return true;
         }
@@ -233,7 +232,6 @@ namespace SecondFace.Game.Play
             _quietUntil = double.NegativeInfinity;
             _talkAt = Time.unscaledTime;
             Starting?.Invoke();
-            Debug.Log($"TraceTemp fight begins (Begin, target {target?.Def?.Id}, pit {pit != null}) at {Time.unscaledTime:0.0}: {string.Join(",", hostile.Select(p => p.Def.Id + (p.Def.HostileIf != null && Logic.Test(p.Def.HostileIf, Walkabout.Game) ? ":if" : "") + (Walkabout.Game.Npcs.TryGetValue(p.Def.Id, out var ns) && ns.Hostile == true ? ":save" : "")))}\n{System.Environment.StackTrace}");   // TraceTemp (relaunch 21)
             StartCoroutine(Fight(hostile, true, pit));
             return true;
         }
@@ -373,6 +371,7 @@ namespace SecondFace.Game.Play
                     if (p.Def?.Ally != null && !hostiles.Contains(p) && (wp - p.transform.position).sqrMagnitude < AllyReach * AllyReach && Logic.Test(p.Def.Ally, g) && !Dead(g, p) && !WithPlayer(g, p))
                         units.Add(UnitOf(p, false));
             }
+            _ys.Clear(); _marksAt = null; _ends.Clear(); _legsLeft.Clear();
             _battle = new Battle(new NavField(this), new Rng(g.RngState != 0 ? g.RngState : 7u));
             var (hitMod, dmgMul) = Difficulty != null ? Difficulty() : (0, 1.0);
             _battle.Difficulty = CombatDifficulty.For(DifficultyName != null ? DifficultyName() : "normal");
@@ -571,6 +570,37 @@ namespace SecondFace.Game.Play
 
         private void MarksDirty() => _marksDirty = true;
 
+        /// <summary>Where the mover's body stood when its marks were last read from it (null: not read from a body).</summary>
+        private Vector3? _marksAt;
+
+        /// <summary>A unit whose body walks a move the battle has already taken (F3: committed as its walk begins): waited for
+        /// (<see cref="_walkingNow"/>) or walked on while the fight goes on (its view's Moving).</summary>
+        private bool Walking(BattleUnit u) => u != null && (u == _walkingNow || (_views.TryGetValue(u, out var v) && v != null && v.Moving));
+        private BattleUnit _walkingNow;
+
+        // ---- the rules' height for a unit (ruled 2026-11-28) ----------------------------------------------------------------
+        // The NavMesh's height at the unit's logical place, never its body's. Its moves are the battle's as their walks begin (F3),
+        // so its body is often still on the way, at the start's height. Kept per place and taken again whenever the battle has
+        // moved the unit (a walk, a knock, a shove). Battle logs on uneven ground may differ from before this change, because
+        // until then the rules read the body's height (Ground and LineOfSight's eye heights).
+        private readonly Dictionary<BattleUnit, (double X, double Z, float Y)> _ys = new();
+
+        /// <summary>The NavMesh's height at <paramref name="u"/>'s logical place (see above).</summary>
+        internal float PlaceY(BattleUnit u)
+        {
+            if (u == null) return 0f;
+            if (_ys.TryGetValue(u, out var c) && c.X == u.PX && c.Z == u.PZ) return c.Y;
+            var y = _ys.TryGetValue(u, out c) ? c.Y : _bodies.TryGetValue(u, out var t) && t != null ? t.position.y : 0f;
+            // (twice: the nearest point on the mesh to a point above a slope lies a little to one side; the second is at the place)
+            for (var k = 0; k < 2; k++)
+                if (NavMesh.SamplePosition(WorldOrigin.ToUnity(u.PX, y, u.PZ), out var hit, 3f, NavMesh.AllAreas)) y = hit.position.y; else break;
+            _ys[u] = (u.PX, u.PZ, y);
+            return y;
+        }
+
+        /// <summary>The height of a place just committed (its NavMesh point, as the move found it), kept when it is the unit's place.</summary>
+        private void PlaceY(BattleUnit u, double x, double z, float y) { if (u != null && u.PX == x && u.PZ == z) _ys[u] = (x, z, y); }
+
         /// <summary>The turn order and the bars over heads, every frame of a fight (people move; the camera turns); their
         /// marks (cover, flank, sight of the preview, held shots, intents, a throw's catch) when anything has changed.</summary>
         /// <summary>The fight camera's tick, from <see cref="CombatCameraTick"/> at 40 (with the cameras, after the people).</summary>
@@ -578,10 +608,15 @@ namespace SecondFace.Game.Play
 
         private void LateUpdate()
         {
+            RaiseEnds();
             // (on through the fight's last seconds too: the last numbers rise, the end is read)
             if (_hud == null || _battle == null || _hud.Root.parent == null) return;
             _cam = Walkabout != null && Walkabout.Stage != null ? Walkabout.Stage.Camera : UnityEngine.Camera.main;
             if (_cam == null || UIService.Instance == null) return;
+            // the mover's marks again each time its body has gone one of the field's cells (Battle.CacheCell, 1/8 m: the cover and
+            // the heights the marks are made of are the field's per cell)
+            if (_battle.Current is { } mover && Walking(mover) && _bodies.TryGetValue(mover, out var mbody) && mbody != null
+                && (_marksAt is not { } ma || new Vector2(mbody.position.x - ma.x, mbody.position.z - ma.z).magnitude >= (float)Battle.CacheCell)) MarksDirty();
             if (_marksDirty) { _marksDirty = false; Marks(); }
             for (var i = 0; i < _fighterCount; i++)
             {
@@ -623,6 +658,13 @@ namespace SecondFace.Game.Play
             var acting = _battle.Current;
             var gun = acting != null && !CombatRules.IsMelee(CombatRules.WeaponOf(acting.C).def);
             double ax = acting?.PX ?? 0, az = acting?.PZ ?? 0;
+            // (F3: a move is the battle's as its walk begins; while the mover's body is on its way its marks are read from where the
+            // body is, so they change as it passes cover, never at once from the goal)
+            _marksAt = null;
+            if (Walking(acting) && _bodies.TryGetValue(acting, out var mb) && mb != null)
+            {
+                ax = WorldOrigin.WorldX(mb.position.x); az = WorldOrigin.WorldZ(mb.position.z); _marksAt = mb.position;
+            }
             if (_preview != null && acting == _acting) { ax = _preview.X; az = _preview.Z; }
             for (var i = 0; i < _fighterCount; i++)
             {
@@ -755,7 +797,7 @@ namespace SecondFace.Game.Play
                 return NavMesh.SamplePosition(p, out var hit, 3f, NavMesh.AllAreas) ? hit.position : p;
             }
 
-            private float YOf(BattleUnit u) => _c._bodies.TryGetValue(u, out var t) && t != null ? t.position.y : 0f;
+            private float YOf(BattleUnit u) => _c.PlaceY(u);
 
             public double PathLength(BattleUnit u, double x, double z)
             {

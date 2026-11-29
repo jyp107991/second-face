@@ -151,6 +151,16 @@ namespace SecondFace.Game.Fighting
 
         // ------------------------------------------------------------------------------------------- IUnitView
 
+        /// <summary>A leg queued on the walk under way (F3): the body is already walking, so nothing starts again (no locomotion
+        /// start, no break from cover); the stance is the walk's own (a change of stance is an action of its own, after it).</summary>
+        public bool Queue(Vector3 goal, IReadOnlyList<Vector3> path, System.Action atJoint)
+        {
+            if (Body == null || !_walking) return false;
+            if (!_walk.Queue(goal, path, atJoint)) return false;
+            _moves++;
+            return true;
+        }
+
         public IEnumerator OnMove(Vector3 goal, IReadOnlyList<Vector3> path, bool wait = true)
         {
             if (Body == null) yield break;

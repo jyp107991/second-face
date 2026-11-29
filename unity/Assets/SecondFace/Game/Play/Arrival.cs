@@ -50,7 +50,13 @@ namespace SecondFace.Game.Play
         public static float Corners(float top, IReadOnlyList<Vector3> path, Vector3 at, float turnAccel, float width)
         {
             if (path == null || path.Count < 3 || turnAccel <= 0f || width <= 0f) return top;
-            var along = Along(path, at, out _);
+            return CornersFrom(top, path, Along(path, at, out _), turnAccel, width);
+        }
+
+        /// <summary><see cref="Corners"/> for a body <paramref name="along"/> metres along the path on the ground.</summary>
+        public static float CornersFrom(float top, IReadOnlyList<Vector3> path, float along, float turnAccel, float width)
+        {
+            if (path == null || path.Count < 3 || turnAccel <= 0f || width <= 0f) return top;
             float limit = top, run = 0f;
             for (var k = 1; k < path.Count - 1; k++)
             {
@@ -83,7 +89,7 @@ namespace SecondFace.Game.Play
 
         /// <summary>Where a body is along a planned path, on the ground: the distance along it to the path's nearest point to
         /// <paramref name="at"/>; <paramref name="total"/>, the path's own length on the ground.</summary>
-        private static float Along(IReadOnlyList<Vector3> path, Vector3 at, out float total)
+        public static float Along(IReadOnlyList<Vector3> path, Vector3 at, out float total)
         {
             float best = float.MaxValue, along = 0f, run = 0f;
             for (var i = 1; i < path.Count; i++)
@@ -96,6 +102,14 @@ namespace SecondFace.Game.Play
             }
             total = run;
             return along;
+        }
+
+        /// <summary>A planned path's length on the ground.</summary>
+        public static float Length(IReadOnlyList<Vector3> path)
+        {
+            var run = 0f;
+            if (path != null) for (var i = 1; i < path.Count; i++) run += (Flat(path[i]) - Flat(path[i - 1])).magnitude;
+            return run;
         }
 
         private static Vector3 Flat(Vector3 v) => new(v.x, 0f, v.z);
