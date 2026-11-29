@@ -157,8 +157,8 @@ namespace SecondFace.Game.Play
             _arriving = null;
             Drop();
             // (the saved moment's truce, if it held one, from now: Drop has set every other timer back to its start)
-            if (Combat != null && Game.TruceMinutesLeft > 0) Combat.Truce(Game.TruceMinutesLeft, Game.Minutes);
-            Game.TruceMinutesLeft = 0;
+            if (Combat != null && Game.TruceSecondsLeft > 0) Combat.Truce(Game.TruceSecondsLeft, Game.PlaytimeSec);
+            Game.TruceSecondsLeft = 0;
             Begun = true;
             if (fresh || state == null)
             {
@@ -189,7 +189,7 @@ namespace SecondFace.Game.Play
                 };
             }
             if (Stage != null && Stage.Clock != null) Game.Minutes = Stage.Clock.Minutes;
-            Game.TruceMinutesLeft = Combat != null ? Combat.TruceMinutesLeft() : 0;   // (a truce the moment holds, 2026-11-28)
+            Game.TruceSecondsLeft = Combat != null ? Combat.TruceSecondsLeft() : 0;   // (a truce the moment holds, 2026-11-28)
             return Game;
         }
 
