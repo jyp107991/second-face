@@ -662,11 +662,9 @@ namespace SecondFace.Game.Fighting
             _ => (_gazeYaw0, _gazeRoll0),
         };
 
-        private string _rmTempState; private Vector3 _rmTempSum;   // TraceTemp
         private void OnAnimatorMove()
         {
             if (!Ready || _a == null) return;
-            if (Current != _rmTempState) { if (_rmTempSum.magnitude > 0.01f) Debug.Log($"TraceTemp RM {Who} {_rmTempState} applied {_rmTempSum.magnitude * 100f:0.0} cm (x {_rmTempSum.x * 100f:0.0} z {_rmTempSum.z * 100f:0.0}) f{Time.frameCount}"); _rmTempState = Current; _rmTempSum = Vector3.zero; }   // TraceTemp
             var s = CombatMotion.State(Current);
             if (s == null || _fullW < 0.5f || Moving) return;
             var clip = CombatMotion.Clip(s.ClipFor(Female));
@@ -674,7 +672,6 @@ namespace SecondFace.Game.Fighting
             var d = _a.deltaPosition; d.y = 0f;
             if (d.sqrMagnitude > 0f)
             {
-                _rmTempSum += d;   // TraceTemp
                 if (_agent != null && _agent.enabled && _agent.isOnNavMesh) _agent.Move(d);
                 else if (Body != null) Body.position += d;
             }
