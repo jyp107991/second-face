@@ -235,7 +235,6 @@ namespace SecondFace.Game.World
                 a.Warp(a.transform.position);
                 if (!a.isOnNavMesh) continue;
                 a.isStopped = stopped;
-                if (has && SecondFace.Game.Play.TraceTemp22.IsFighter(a.transform)) SecondFace.Game.Play.TraceTemp22.L($"SETDEST {a.name} rebase to={SecondFace.Game.Play.TraceTemp22.P(goal + d)}");   // TraceTemp
                 if (has) a.SetDestination(goal + d);
             }
             HeldAgents.Clear();

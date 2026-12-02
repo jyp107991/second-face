@@ -68,7 +68,6 @@ namespace SecondFace.Game.World
             {
                 if (!_build.isDone) return;
                 _build = null; Area = _pending; Ready = true; Builds++;
-                SecondFace.Game.Play.TraceTemp22.NavChanged = Time.frameCount; SecondFace.Game.Play.TraceTemp22.L($"NAVMESH rebuilt #{Builds} area {Area.center} seen {_seen}");   // TraceTemp
                 if (_rebuildAfter && Target != null) { _rebuildAfter = false; Rebuild(Target.position); return; }
             }
             var p = Target.position;
@@ -98,7 +97,6 @@ namespace SecondFace.Game.World
                 _instance = NavMesh.AddNavMeshData(_data);
             }
             _pending = new Bounds(new Vector3(centre.x, centre.y, centre.z), new Vector3(Size, Height, Size));
-            SecondFace.Game.Play.TraceTemp22.L($"NAVMESH rebuild asked: centre {centre}, seen {_seen} -> {Seen()}");   // TraceTemp
             _seen = Seen(); _lastBuild = Time.unscaledTime;
             // (the bounds in the data's own space, as NavMeshSurface gives them; the sources stay in the world's: once a rebase has moved
             // the data, world bounds built the walker's surroundings that far off, MRC §19.3)

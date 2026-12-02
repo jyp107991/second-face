@@ -227,7 +227,6 @@ namespace SecondFace.Game.Play
         {
             if (Body == null) yield break;
             // (a walk replaced by this one is stopped where it is: StopCoroutine runs no finally, so its agent is put back here)
-            if (_walk != null) TraceTemp22.L($"REPLACED {Unit?.C?.Id} pos={TraceTemp22.P(Body.position)} legs={_legs.Count}");   // TraceTemp
             if (_walk != null) { _host.StopCoroutine(_walk); _walk = null; Release(); }
             _walking = false;
             var run = Walk(goal, path);
@@ -262,7 +261,6 @@ namespace SecondFace.Game.Play
             if (Body == null || ag == null) return;
             var d = goal - Body.position; d.y = 0f;
             LastSettleAny = d.magnitude;
-            TraceTemp22.L($"SETTLE {Unit?.C?.Id} d={d.magnitude:0.0000} onmesh={ag.isOnNavMesh}");   // TraceTemp
             if (d.magnitude > 1e-5f && d.magnitude <= SettleMax && ag.isOnNavMesh) ag.Warp(new Vector3(goal.x, Body.position.y, goal.z));
         }
 
@@ -394,16 +392,13 @@ namespace SecondFace.Game.Play
                 ag.speed = pace;
                 _braking0 = ag.autoBraking; _held = true; ag.autoBraking = false;
                 var w = _walker;
-                TraceTemp22.L($"WALK start {Unit?.C?.Id} walker goal={TraceTemp22.P(goal)} pos={TraceTemp22.P(Body.position)} pace={pace:0.00} legs={_legs.Count}");   // TraceTemp
                 try
                 {
                     yield return null;
                     while (w != null && ag != null && ag.isOnNavMesh && (ag.pathPending || ag.remainingDistance > Arrived || _legs.Count > 0) && Time.time - t0 < LegSeconds)
                     {
-                        TraceTemp22.Row(Unit?.C?.Id, ag, _now, _legs.Count);   // TraceTemp
                         if (AtJoint(ag) || (_legs.Count > 0 && !ag.pathPending && ag.remainingDistance <= Arrived))
                         {
-                            TraceTemp22.L($"JOINT {Unit?.C?.Id} cond={(AtJoint(ag) ? "at" : "rd")} left={Arrival.Left(_now, ag.transform.position):0.000} pos={TraceTemp22.P(ag.transform.position)} goal={TraceTemp22.P(goal)} next={TraceTemp22.P(_legs[0].Goal)} lateral1={TraceTemp22.Lat(_now, ag.transform.position):0.000}");   // TraceTemp
                             var next = _legs[0]; _legs.RemoveAt(0);
                             goal = next.Goal; _now = next.Path; Join();
                             w.GoTo(goal, 0f); t0 = Time.time;
@@ -414,7 +409,6 @@ namespace SecondFace.Game.Play
                     }
                 }
                 finally { if (w != null) w.PaceSpeed = null; if (_held && ag != null) { Stand(ag, _braking0); _held = false; } }
-                TraceTemp22.L($"WALK exit {Unit?.C?.Id} legs={_legs.Count} t={Time.time - t0:0.00} onmesh={ag != null && ag.isOnNavMesh} pos={TraceTemp22.P(Body.position)} goal={TraceTemp22.P(goal)}");   // TraceTemp
                 goal = Unwalked(goal);
                 if (_walker != null && ag != null) { Settle(ag, goal); ag.stoppingDistance = Walker.Stop; }
                 _now = null; _joined.Clear();
@@ -433,13 +427,10 @@ namespace SecondFace.Game.Play
                     ag.SetDestination(goal);
                     yield return null;
                     while (p != null && ag != null && ag.pathPending && Time.time - t0 < 2f) yield return null;
-                    TraceTemp22.L($"WALK start {Unit?.C?.Id} person goal={TraceTemp22.P(goal)} pos={TraceTemp22.P(Body.position)} pace={top:0.00} legs={_legs.Count}");   // TraceTemp
                     while (p != null && ag != null && ag.isOnNavMesh && (ag.remainingDistance > Arrived || _legs.Count > 0) && Time.time - t0 < LegSeconds)
                     {
-                        TraceTemp22.Row(Unit?.C?.Id, ag, _now, _legs.Count);   // TraceTemp
                         if (AtJoint(ag) || (_legs.Count > 0 && !ag.pathPending && ag.remainingDistance <= Arrived))
                         {
-                            TraceTemp22.L($"JOINT {Unit?.C?.Id} cond={(AtJoint(ag) ? "at" : "rd")} left={Arrival.Left(_now, ag.transform.position):0.000} pos={TraceTemp22.P(ag.transform.position)} goal={TraceTemp22.P(goal)} next={TraceTemp22.P(_legs[0].Goal)} lateral1={TraceTemp22.Lat(_now, ag.transform.position):0.000}");   // TraceTemp
                             var next = _legs[0]; _legs.RemoveAt(0);
                             goal = next.Goal; _now = next.Path; Join();
                             ag.SetDestination(goal); t0 = Time.time;
@@ -450,7 +441,6 @@ namespace SecondFace.Game.Play
                     }
                 }
                 finally { if (p != null) p.PaceSpeed = null; if (_held && ag != null) { Stand(ag, _braking0); _held = false; } }
-                TraceTemp22.L($"WALK exit {Unit?.C?.Id} legs={_legs.Count} t={Time.time - t0:0.00} onmesh={ag != null && ag.isOnNavMesh} pos={TraceTemp22.P(Body.position)} goal={TraceTemp22.P(goal)}");   // TraceTemp
                 goal = Unwalked(goal);
                 if (_person != null && ag != null) { Settle(ag, goal); ag.speed = _speed0; ag.stoppingDistance = _stop0; }
                 _now = null; _joined.Clear();
@@ -559,78 +549,6 @@ namespace SecondFace.Game.Play
                 p.y += apex * 4f * t * (1f - t);
                 into.Add(p);
             }
-        }
-    }
-}
-
-namespace SecondFace.Game.Play
-{
-    using System.Linq;
-    /// <summary>TraceTemp (relaunch 22, never committed): the F3 events and the bodies' walks, to test-results/f3_trace.txt.</summary>
-    internal static class TraceTemp22
-    {
-        private static System.IO.StreamWriter _w;
-        public static void L(string s)
-        {
-            if (_w == null)
-            {
-                var dir = System.IO.Path.Combine(Application.dataPath, "..", "test-results"); System.IO.Directory.CreateDirectory(dir);
-                _w = new System.IO.StreamWriter(System.IO.Path.Combine(dir, "f3_trace.txt"), true) { AutoFlush = true };
-            }
-            _w.WriteLine($"{Time.frameCount} {Time.time:0.000} {s}");
-        }
-        public static string P(Vector3 v) => $"({v.x:0.000},{v.z:0.000})";
-        public static readonly HashSet<Transform> FightBodies = new();
-        public static bool IsFighter(Transform t) => t != null && FightBodies.Contains(t);
-        public static string Stack() => string.Join(" < ", System.Environment.StackTrace.Split((char)10).Where(l => l.Contains("SecondFace") && !l.Contains("TraceTemp22")).Take(6).Select(l => { var t = l.Trim(); var i = t.IndexOf(" in "); return (i > 0 ? t.Substring(0, i) : t).Replace("at SecondFace.", ""); }));
-        public static string Nearest(Transform self)
-        {
-            string best = "-"; var bd = float.MaxValue;
-            foreach (var a in Object.FindObjectsByType<UnityEngine.AI.NavMeshAgent>(FindObjectsSortMode.None))
-            {
-                if (a == null || !a.isActiveAndEnabled || a.transform == self) continue;
-                var d = new Vector2(a.transform.position.x - self.position.x, a.transform.position.z - self.position.z).magnitude;
-                if (d < bd) { bd = d; best = $"{a.name}{(IsFighter(a.transform) ? "[f]" : "")}:{d:0.00}:v{new Vector2(a.velocity.x, a.velocity.z).magnitude:0.00}:r{a.radius:0.00}:path{a.hasPath}"; }
-            }
-            return best;
-        }
-        public static float Lat(IReadOnlyList<Vector3> path, Vector3 at)
-        {
-            if (path == null || path.Count < 2) return -1f;
-            var best = float.MaxValue; var f = new Vector3(at.x, 0f, at.z);
-            for (var i = 1; i < path.Count; i++)
-            {
-                var a = new Vector3(path[i - 1].x, 0f, path[i - 1].z); var ab = new Vector3(path[i].x, 0f, path[i].z) - a;
-                var t = ab.sqrMagnitude > 1e-9f ? Mathf.Clamp01(Vector3.Dot(f - a, ab) / ab.sqrMagnitude) : 0f;
-                best = Mathf.Min(best, (f - (a + ab * t)).magnitude);
-            }
-            return best;
-        }
-        public static int NavChanged = -100;
-        private static readonly Dictionary<int, (int N, Vector3 End, Vector3 First)> _paths = new();
-        public static string Bystander(Transform self)
-        {
-            string best = "-"; var bd = float.MaxValue;
-            foreach (var a in Object.FindObjectsByType<UnityEngine.AI.NavMeshAgent>(FindObjectsSortMode.None))
-            {
-                if (a == null || !a.isActiveAndEnabled || a.transform == self || IsFighter(a.transform)) continue;
-                var d = new Vector2(a.transform.position.x - self.position.x, a.transform.position.z - self.position.z).magnitude;
-                if (d < bd) { bd = d; best = $"{a.name}:{d:0.00}:{P(a.transform.position)}:v{new Vector2(a.velocity.x, a.velocity.z).magnitude:0.00}"; }
-            }
-            return best;
-        }
-        public static void Row(string id, UnityEngine.AI.NavMeshAgent ag, IReadOnlyList<Vector3> now, int legs)
-        {
-            var p = ag.transform.position;
-            {   // every change of the agent's own path (its corners' count, its first corner ahead, its end), with what stands beside it
-                var c = ag.hasPath ? ag.path.corners : System.Array.Empty<Vector3>();
-                var cur = (c.Length, c.Length > 0 ? c[c.Length - 1] : Vector3.zero, c.Length > 1 ? c[1] : Vector3.zero);
-                var key = ag.GetInstanceID();
-                if (_paths.TryGetValue(key, out var was) && (was.N != cur.Item1 || (was.End - cur.Item2).magnitude > 0.01f || (c.Length > 1 && (was.First - cur.Item3).magnitude > 0.05f && was.N == cur.Item1)))
-                    L($"PATH {id} corners {was.N}->{cur.Item1} first {P(was.First)}->{P(cur.Item3)} end {P(was.End)}->{P(cur.Item2)} pend={ag.pathPending} stale={ag.isPathStale} status={ag.pathStatus} navchange={(Time.frameCount - NavChanged <= 2 ? "yes f" + NavChanged : "no")} at={P(p)} left={Arrival.Left(now, p):0.000} bystander={Bystander(ag.transform)} agent={Nearest(ag.transform)}");
-                _paths[key] = cur;
-            }
-            L($"W {id} pos={P(p)} v={new Vector2(ag.velocity.x, ag.velocity.z).magnitude:0.000} spd={ag.speed:0.000} pend={ag.pathPending} rd={(ag.pathPending ? -1f : ag.remainingDistance):0.000} left={Arrival.Left(now, p):0.000} lat={Lat(now, p):0.000} legs={legs} des={new Vector2(ag.desiredVelocity.x, ag.desiredVelocity.z).magnitude:0.000} corners={(ag.hasPath ? ag.path.corners.Length : 0)} dt={Time.deltaTime:0.000}");
         }
     }
 }

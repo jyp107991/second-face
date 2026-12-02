@@ -670,7 +670,6 @@ namespace SecondFace.Game.Fighting
             var clip = CombatMotion.Clip(s.ClipFor(Female));
             if (clip == null || clip.XZ != RootXZ.Apply) return;
             var d = _a.deltaPosition; d.y = 0f;
-            if (d.sqrMagnitude > 0f && SecondFace.Game.Play.TraceTemp22.IsFighter(Body)) SecondFace.Game.Play.TraceTemp22.L($"ROOT {Body.name} state={Current} d={d.magnitude * 1000f:0.0}mm agent={(_agent != null && _agent.enabled && _agent.isOnNavMesh)}");   // TraceTemp
             if (d.sqrMagnitude > 0f)
             {
                 if (_agent != null && _agent.enabled && _agent.isOnNavMesh) _agent.Move(d);
