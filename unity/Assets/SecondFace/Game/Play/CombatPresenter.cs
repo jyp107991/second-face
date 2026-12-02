@@ -208,6 +208,8 @@ namespace SecondFace.Game.Play
         public CombatPace Pace { get; set; } = CombatPace.Normal;
         public bool Theirs { get; }
         public bool Moving => _walking;
+        /// <summary>The pace of the body's last walk (m/s, as it began): its stance's, or the fight's jog (the fight's move tests read it).</summary>
+        public float WalkPace { get; private set; }
         /// <summary>The pace a walk goes at (m/s; null: the fight's jog). The animation package walks a crouched fighter at
         /// the captured sneak's pace, so its feet keep to the ground.</summary>
         public float? Speed { get; set; }
@@ -278,26 +280,51 @@ namespace SecondFace.Game.Play
             var v = ag.velocity; v.y = 0f;
             var s = Mathf.Min(Arrival.Top(pace, left, Time.deltaTime), corner);
             ag.speed = s;
-            Command(ag, s, v.magnitude, pace);
+            Command(ag, s);
             return Arrival.Legs(v.magnitude, left, damp);
         }
 
-        /// <summary>While the stop's profile binds (<paramref name="s"/> under the walk's <paramref name="pace"/>): the command on the
-        /// channel the agent applies in its next step, its velocity, along its own steering (desiredVelocity: the path's corners and its
-        /// avoidance), at the profile's speed or, where the body is slower, its present speed plus the agent's own acceleration over the
-        /// frame, on the ground. The agent applies a speed alone two frames late and then at its acceleration, a velocity in its next
-        /// step, with its path and avoidance kept (the bare-agent probe, u19, 2026-11-28: straight, a right-angle corner, past a standing
-        /// agent). Commanded only when braking, a body below the profile (from a start, or slowed by avoidance) sped up on the speed's
-        /// lag past the falling bound, 1.3-7.6 mm (u24); where the profile does not bind, the walk stays the agent's own.</summary>
-        private static void Command(NavMeshAgent ag, float s, float now, float pace)
+        /// <summary>Each frame of a fight's move, its corners and joints included (ruled 2026-11-29): the command on the channel the agent
+        /// applies in its next step, its velocity. The agent applies a speed alone two frames late and then at its acceleration, a velocity
+        /// in its next step, with its path and avoidance kept (the bare-agent probe, u19, 2026-11-28: straight, a right-angle corner, past a
+        /// standing agent); a body below the profile sped up on the speed's lag past the falling bound, 1.3-7.6 mm (u24).
+        /// <para>Its direction is the agent's own steering (desiredVelocity: the path's corners and its avoidance), the body's present
+        /// velocity turned towards it at the agent's lateral limit, ω = a / v (a turn at radius v²/a: the turn F2's corner speeds are
+        /// derived from, <see cref="Arrival.Corners"/>). Through a turn its speed is held, at most the profile's <paramref name="s"/> (the
+        /// turn takes the agent's whole acceleration), so a corner or a joint is walked at min(pace, F2's speed for its angle); lined up,
+        /// it speeds up at the agent's acceleration to the profile. Left to itself the agent moved its velocity towards the desired one by
+        /// its acceleration a step, along the chord between the two, so its speed dipped to v cos(θ/2) through a turn of θ (joints walked
+        /// at 3.13 m/s against a jog's 3.20, the fight-move test, u22b). With no steering yet (a joint's path just asked for) the body
+        /// holds its line.</para></summary>
+        private static void Command(NavMeshAgent ag, float s)
         {
-            if (s >= pace) return;
-            s = Mathf.Min(s, now + ag.acceleration * Time.deltaTime);
-            var d = ag.desiredVelocity;
-            var flat = new Vector2(d.x, d.z).magnitude;
-            if (flat < 1e-4f) { d = ag.velocity; flat = new Vector2(d.x, d.z).magnitude; }
-            if (flat < 1e-4f) return;
-            ag.velocity = d * (s / flat);
+            var v = ag.velocity; var cur = new Vector2(v.x, v.z); var now = cur.magnitude;
+            var d = ag.desiredVelocity; var want = new Vector2(d.x, d.z); var wantLen = want.magnitude;
+            var dt = Time.deltaTime; var a = ag.acceleration;
+            Vector2 dir; float speed, rise;
+            if (wantLen < 1e-4f)
+            {
+                if (now < 1e-4f) return;
+                dir = cur / now; speed = Mathf.Min(s, now); rise = v.y / now;
+            }
+            else
+            {
+                want /= wantLen; rise = d.y / wantLen;
+                if (now < 1e-4f) { dir = want; speed = Mathf.Min(s, a * dt); }
+                else
+                {
+                    cur /= now;
+                    var angle = Vector2.SignedAngle(cur, want) * Mathf.Deg2Rad;
+                    var turn = a / now * dt;
+                    if (Mathf.Abs(angle) <= turn) { dir = want; speed = Mathf.Min(s, now + a * dt); }
+                    else
+                    {
+                        var th = Mathf.Sign(angle) * turn; float c = Mathf.Cos(th), sn = Mathf.Sin(th);
+                        dir = new Vector2(cur.x * c - cur.y * sn, cur.x * sn + cur.y * c); speed = Mathf.Min(s, now);
+                    }
+                }
+            }
+            ag.velocity = new Vector3(dir.x * speed, rise * speed, dir.y * speed);
         }
 
         /// <summary>The move's end: the agent's braking and the routine's distance back, no path left, no speed left.</summary>
@@ -383,7 +410,7 @@ namespace SecondFace.Game.Play
                 _walker.GoTo(goal, 0f);
                 var ag = _walker.Agent;
                 var pace = Speed ?? Mathf.Max(ag.speed, Walker.JogSpeed);
-                ag.speed = pace;
+                ag.speed = pace; WalkPace = pace;
                 _braking0 = ag.autoBraking; _held = true; ag.autoBraking = false;
                 var w = _walker;
                 try
@@ -398,7 +425,8 @@ namespace SecondFace.Game.Play
                             w.GoTo(goal, 0f); t0 = Time.time;
                             next.Joint?.Invoke();
                         }
-                        if (!ag.pathPending) w.PaceSpeed = Profile(ag, goal, pace, Walker.PaceDamp, _now, _joined);
+                        // (every frame, a path asked for at a joint included: the agent's own steering would brake for that frame)
+                        w.PaceSpeed = Profile(ag, goal, pace, Walker.PaceDamp, _now, _joined);
                         yield return null;
                     }
                 }
@@ -411,7 +439,7 @@ namespace SecondFace.Game.Play
             {
                 var ag = _person.Agent;
                 _speed0 = ag.speed; _stop0 = ag.stoppingDistance;
-                var top = Speed ?? Walker.JogSpeed;
+                var top = Speed ?? Walker.JogSpeed; WalkPace = top;
                 ag.speed = top;
                 ag.stoppingDistance = 0f;
                 _braking0 = ag.autoBraking; _held = true; ag.autoBraking = false;
@@ -430,7 +458,7 @@ namespace SecondFace.Game.Play
                             ag.SetDestination(goal); t0 = Time.time;
                             next.Joint?.Invoke();
                         }
-                        if (!ag.pathPending) p.PaceSpeed = Profile(ag, goal, top, Townsperson.AgentDamp, _now, _joined);
+                        p.PaceSpeed = Profile(ag, goal, top, Townsperson.AgentDamp, _now, _joined);
                         yield return null;
                     }
                 }

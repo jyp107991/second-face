@@ -35,6 +35,7 @@ namespace SecondFace.Tests
         /// so a step can go past it by this times the frame's time; the same kind of basis as PartyTests' allowance for the agent's own
         /// overshoot of its speed.</summary>
         private const float AgentVelocityError = 0.0002f;
+        private static readonly System.Reflection.FieldInfo ViewsF = typeof(Combat).GetField("_views", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
 
         /// <summary>A body's offset from the planned path on the ground (the nearest point of its corners' segments).</summary>
         private static float Lateral(IReadOnlyList<Vector3> c, Vector3 at)
@@ -61,6 +62,8 @@ namespace SecondFace.Tests
             public bool Joined; public Move Next; public float V0; public int EndFrame = -1;
             /// <summary>The body's agent's radius and acceleration as the move began (a fallen body may be gone by the judging).</summary>
             public float Radius = 0.28f, TurnAccel = 6f;
+            /// <summary>The pace of the walk the move ended in (m/s, from its view: a joint's floor).</summary>
+            public float Pace;
         }
 
         /// <summary>A move's distance left from <paramref name="at"/> (ruled 2026-11-28, the game's own definition, Arrival.Left, written
@@ -231,7 +234,10 @@ namespace SecondFace.Tests
                 void Ended(BattleUnit u, Transform body, Vector3 goal)
                 {
                     if (watch.Now == null) return;
-                    watch.Now.Settle = PlaceholderUnitView.LastSettleAny; watch.Now.EndAt = watch.Now.At.Count; watch.Now.Done = true; watch.Now.EndTime = Time.time; watch.Now.EndFrame = Time.frameCount; watch.Now = null;
+                    watch.Now.Settle = PlaceholderUnitView.LastSettleAny; watch.Now.EndAt = watch.Now.At.Count; watch.Now.Done = true; watch.Now.EndTime = Time.time; watch.Now.EndFrame = Time.frameCount;
+                    // (the walk's pace, from its view: the joint's floor)
+                    if (ViewsF.GetValue(walk.Combat) is System.Collections.IDictionary views && views.Contains(u) && views[u] is { } view && view.GetType().GetProperty("WalkPace") is { } wp) watch.Now.Pace = (float)wp.GetValue(view);
+                    watch.Now = null;
                 }
                 g.SetFlag("tribute_fight", true);
                 walk.Settle();
@@ -282,9 +288,11 @@ namespace SecondFace.Tests
                         if (worst > lim) bad.Add($"{who}: {worst * 1000f:0} mm off its planned path at frame {worstAt} (F2 holds a turn within the body's width, {rad * 1000f:0} mm; walked {walked:0.00} m)");
                     }
                     // F3, ruled 2026-11-28: a joint is not a stop. The speed over it stays at or above its floor: F2's corner limit for the
-                    // joint's angle (v = sqrt(turn accel x width / (1 - cos θ)), the agent's own), no higher than the walk's own top, the
+                    // joint's angle (v = sqrt(turn accel x width / (1 - cos θ)), the agent's own), no higher than the walk's pace (the
+                    // speed commanded through it, ruled 2026-11-29; until then the move's own top, which a joint at the pace equalled), the
                     // speed reachable from its start (sqrt(v0² + 2 x 6 m/s² x s)) and the speed the rest of the chain can stop from at a
-                    // person's deceleration (sqrt(2 a d)); and the body passes within F2's width of the goal it walks through
+                    // person's deceleration (sqrt(2 a d)), less the float steps and the agent's measured velocity error (u19); and the body
+                    // passes within F2's width of the goal it walks through
                     if (m.Joined)
                     {
                         joints++;
@@ -298,12 +306,12 @@ namespace SecondFace.Tests
                         var reach = Mathf.Sqrt(m.V0 * m.V0 + 2f * Walker.Acceleration * walked);
                         var rest = 0f; for (var c = n; c != null; c = c.Joined ? c.Next : null) rest += c.Planned;
                         var stopFrom = Mathf.Sqrt(2f * Arrival.Deceleration * rest);
-                        var floor = Mathf.Min(Mathf.Min(vk, top), Mathf.Min(reach, stopFrom));
+                        var floor = Mathf.Min(Mathf.Min(vk, m.Pace > 0f ? m.Pace : top), Mathf.Min(reach, stopFrom));
                         var over = new List<(float V, float Tol)>();
                         for (var i = Mathf.Max(1, end - 1); i <= end; i++) over.Add(((m.At[i] - m.At[i - 1]).magnitude / Mathf.Max(1e-4f, m.Dt[i]), 2f * FloatStep(Mathf.Max(Mathf.Abs(m.At[i].x), Mathf.Abs(m.At[i].z))) / Mathf.Max(1e-4f, m.Dt[i])));
                         for (var i = 1; i <= 2 && i < n.At.Count; i++) over.Add(((n.At[i] - n.At[i - 1]).magnitude / Mathf.Max(1e-4f, n.Dt[i]), 2f * FloatStep(Mathf.Max(Mathf.Abs(n.At[i].x), Mathf.Abs(n.At[i].z))) / Mathf.Max(1e-4f, n.Dt[i])));
                         var slow = over.OrderBy(o => o.V - o.Tol).First();
-                        if (slow.V + slow.Tol < floor) bad.Add($"{who}: braked at its joint ({slow.V:0.00} m/s over it against its floor {floor:0.00}: F2's corner {vk:0.00} m/s for {Mathf.Acos(Mathf.Clamp(cosT, -1f, 1f)) * Mathf.Rad2Deg:0}°, top {top:0.00}, reach {reach:0.00}, the rest's stop {stopFrom:0.00})");
+                        if (slow.V + slow.Tol + AgentVelocityError < floor) bad.Add($"{who}: braked at its joint ({slow.V:0.000} m/s over it against its floor {floor:0.000}: F2's corner {vk:0.00} m/s for {Mathf.Acos(Mathf.Clamp(cosT, -1f, 1f)) * Mathf.Rad2Deg:0}°, pace {m.Pace:0.00}, top {top:0.00}, reach {reach:0.00}, the rest's stop {stopFrom:0.00})");
                         var nearGoal = Closest(m.At.Skip(Mathf.Max(0, end - 3)).Take(Mathf.Min(4, end + 1)).Concat(n.At.Skip(1).Take(3)), goal);
                         if (nearGoal > width) bad.Add($"{who}: walked on {nearGoal * 1000f:0} mm from its goal at the joint (more than F2's width, {width * 1000f:0} mm)");
                         continue;

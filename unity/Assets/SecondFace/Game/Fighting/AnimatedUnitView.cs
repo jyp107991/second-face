@@ -33,6 +33,8 @@ namespace SecondFace.Game.Fighting
         public CombatPace Pace { get; set; } = CombatPace.Normal;
         public bool Theirs { get; }
         public bool Moving => _walk.Moving;
+        /// <summary>The pace of the body's last walk (m/s; <see cref="PlaceholderUnitView.WalkPace"/>).</summary>
+        public float WalkPace => _walk.WalkPace;
         /// <summary>Getting up off the ground (the get-up playing).</summary>
         public bool Rising => _rising;
         /// <summary>On the ground (fallen, not yet up).</summary>

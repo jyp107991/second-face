@@ -589,16 +589,40 @@ namespace SecondFace.Game.Play
         {
             if (u == null) return 0f;
             if (_ys.TryGetValue(u, out var c) && c.X == u.PX && c.Z == u.PZ) return c.Y;
-            var y = _ys.TryGetValue(u, out c) ? c.Y : _bodies.TryGetValue(u, out var t) && t != null ? t.position.y : 0f;
-            // (twice: the nearest point on the mesh to a point above a slope lies a little to one side; the second is at the place)
-            for (var k = 0; k < 2; k++)
-                if (NavMesh.SamplePosition(WorldOrigin.ToUnity(u.PX, y, u.PZ), out var hit, 3f, NavMesh.AllAreas)) y = hit.position.y; else break;
+            var y = MeshY(u.PX, u.PZ, _ys.TryGetValue(u, out c) ? c.Y : _bodies.TryGetValue(u, out var t) && t != null ? t.position.y : 0f);
             _ys[u] = (u.PX, u.PZ, y);
             return y;
         }
 
-        /// <summary>The height of a place just committed (its NavMesh point, as the move found it), kept when it is the unit's place.</summary>
-        private void PlaceY(BattleUnit u, double x, double z, float y) { if (u != null && u.PX == x && u.PZ == z) _ys[u] = (x, z, y); }
+        /// <summary>The height of a place just committed, kept when it is the unit's place: the mesh's under it (<see cref="MeshY"/>),
+        /// from <paramref name="y"/>, the move's goal's. That goal lies on the planned path's straight line between two of its corners,
+        /// which runs above or below the mesh where the ground between them curves.</summary>
+        private void PlaceY(BattleUnit u, double x, double z, float y) { if (u != null && u.PX == x && u.PZ == z) _ys[u] = (x, z, MeshY(x, z, y)); }
+
+        /// <summary>Within this of the place on the ground (m), the mesh's nearest point is taken as the point under it: its height is
+        /// then within this times the slope's tangent of the mesh's at the place, a millimetre at the steepest the agents walk (45°).</summary>
+        internal const float MeshYTolerance = 0.001f;
+        /// <summary>The most nearest-point samples <see cref="MeshY"/> takes: at the steepest slope (45°) each leaves half the height's
+        /// error (below), so 12 bring the worst start the 3 m search finds, 3 m off, under the millimetre.</summary>
+        internal const int MeshYSamples = 12;
+
+        /// <summary>The NavMesh's height under a place on the ground (<paramref name="x"/>, <paramref name="z"/>, the battle's terms),
+        /// from a first guess <paramref name="y"/>. The mesh's nearest point to a point h above (or below) a slope of θ lies
+        /// h sin θ cos θ to one side of the place, its height leaving h sin² θ of the error; so the nearest point is taken again from the
+        /// place at each height found until it lies under the place within <see cref="MeshYTolerance"/> (ruled 2026-11-29). Two samples
+        /// (the rule until then) left the rules' height 6-118 mm off the mesh on the square's slopes (the fight-move test, u22b).</summary>
+        internal static float MeshY(double x, double z, float y)
+        {
+            for (var k = 0; k < MeshYSamples; k++)
+            {
+                var p = WorldOrigin.ToUnity(x, y, z);
+                if (!NavMesh.SamplePosition(p, out var hit, 3f, NavMesh.AllAreas)) break;
+                y = hit.position.y;
+                float dx = hit.position.x - p.x, dz = hit.position.z - p.z;
+                if (dx * dx + dz * dz < MeshYTolerance * MeshYTolerance) break;
+            }
+            return y;
+        }
 
         /// <summary>The turn order and the bars over heads, every frame of a fight (people move; the camera turns); their
         /// marks (cover, flank, sight of the preview, held shots, intents, a throw's catch) when anything has changed.</summary>
