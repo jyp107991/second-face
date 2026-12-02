@@ -181,7 +181,7 @@ measured: nothing of this has been seen in the editor yet.
 the impact or release frames read off its own curves (`tools/unity/combat/clip_events.py`), and the 13 lore-textured weapons
 in `Combat/Weapons`, with stable GUIDs (`tools/unity/combat/stage_combat.py`). Core `CombatMotion` is the one table of the
 fight's motion: every state's clip by sex (a women's take as `<state>_f`), root motion per clip from the travel table (since 2026-12-02 by
-the step rule, below; applied:
+the min-residual rule, below; applied:
 get-ups, stumbles, the crouch down, a step into a blow, the run out of cover; the rest baked in place; the height as captured
 for crouches and get-ups, from the feet otherwise; the turn kept in the pose from the clip's start, applied for get-ups,
 dropped for the stumble that spins), where each state goes at its cut, the grips, the holsters, each content weapon as a model.
@@ -214,7 +214,7 @@ at its end (the step mechanism); the residual slide where two stances meet at a 
 own foot measures (COMBAT_ROOT_CAUSE.md keeps the offsets table as evidence of where crossfades must be absorbed).
 
 **Tests.** Core/EditMode `CombatMotionTests` (9, pass here): every state's clip staged for both sexes, no state left hanging,
-loops as sidecars say, root motion by the step rule (below), each sex its own takes (the women's guard and slash body
+loops as sidecars say, root motion by the min-residual rule (below), each sex its own takes (the women's guard and slash body
 flagged), blows, throws and shots with their frames, every content weapon a staged model, every model's grips staged, the
 pace's rate. Editor `Tests/CombatBuild/CombatBuildTests` (6): the layers built from the table on a copy of the controller,
 rebuilt without leftovers, clip settings by the table, beats from the sidecars, each weapon's paints and nulls where its

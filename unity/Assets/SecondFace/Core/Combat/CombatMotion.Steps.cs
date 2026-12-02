@@ -139,7 +139,7 @@ namespace SecondFace.Core.Combat
             };
         }
 
-        /// <summary>The steps' state family: each step a one-shot state of its own (gate "step"), played in place on the root.</summary>
+        /// <summary>The steps' state family: each step a one-shot state of its own (gate "step"), its root baked or applied by the min-residual rule (docs/COMBAT.md).</summary>
         public static string StepState(string clip) => "step:" + clip;
 
         /// <summary>The captured step (or chain of two) that carries the feet from one stance to the next (staging combat/v4_3

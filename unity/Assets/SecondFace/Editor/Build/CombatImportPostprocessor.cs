@@ -29,7 +29,7 @@ namespace SecondFace.EditorTools
     {
         /// <summary>Bump when the rules below change (Unity reimports only on a new version); also when Core's table of the clips'
         /// root motion changes (4: 2026-12-02, root motion by step events).</summary>
-        public override uint GetVersion() => 4;
+        public override uint GetVersion() => 5;
 
         public const string MotionDir = CombatMotion.Folder + "/";
         public const string WeaponDir = CombatMotion.WeaponFolder + "/";
