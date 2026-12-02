@@ -15,6 +15,10 @@ namespace SecondFace.Core.State
         public int? X;
         public int? Y;
         public bool? Hostile;
+        /// <summary>They surrendered to the player in a fight that has ended, and have not turned on them since (null: no; ruled 2026-12-02):
+        /// no fight starts with them by itself, whatever their content's hostility says; only the story turning them again ends it
+        /// (Combat.Turn). Never leaving them or time.</summary>
+        public bool? Yielded;
         public Inventory.Inventory Inventory;
     }
 

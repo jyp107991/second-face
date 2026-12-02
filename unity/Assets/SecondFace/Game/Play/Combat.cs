@@ -182,14 +182,20 @@ namespace SecondFace.Game.Play
             return true;
         }
 
-        /// <summary>Everyone standing near the walker who is hostile now (and alive, and not travelling with them).</summary>
+        /// <summary>Everyone standing near the walker who is hostile now (and alive, not travelling with them, and not yielded to them:
+        /// one who surrendered in a fight that ended is not fought again by itself, ruled 2026-12-02 after u31, where their content's
+        /// hostility still held after the victory and the fight began again at once).</summary>
         private List<Townsperson> Turned()
         {
             var g = Walkabout.Game;
             var at = Walkabout.Walker.transform.position;
             return People.StandingPeople.Where(p => p.Def != null && (at - p.transform.position).sqrMagnitude < Reach * Reach
-                                                    && Hostile(g, p) && !Dead(g, p) && !WithPlayer(g, p)).ToList();
+                                                    && Hostile(g, p) && !Dead(g, p) && !WithPlayer(g, p) && !Yielded(g, p)).ToList();
         }
+
+        /// <summary>They surrendered to the player in a fight that has ended and the story has not turned them since (their save's
+        /// <see cref="NpcSave.Yielded"/>).</summary>
+        public static bool Yielded(GameState g, Townsperson p) => p.Def != null && g.Npcs.TryGetValue(p.Def.Id, out var s) && s.Yielded == true;
 
         /// <summary>Hostile now: their content's condition holds (a camp that turns on the player once a flag is set), or a
         /// word came to blows (the content's <c>fight</c>: their save says so, as the web game kept it).</summary>
@@ -238,13 +244,14 @@ namespace SecondFace.Game.Play
         }
 
         /// <summary>Someone turns on the player (a word that came to blows): their save says hostile from now on, as the web
-        /// game kept it, so a fight near them takes them in.</summary>
+        /// game kept it, so a fight near them takes them in; a yield of theirs ends here (the story turned them again).</summary>
         public void Turn(Townsperson person)
         {
             var g = Walkabout != null ? Walkabout.Game : null;
             if (g == null || person == null || person.Def == null || Dead(g, person)) return;
             if (!g.Npcs.TryGetValue(person.Def.Id, out var save)) g.Npcs[person.Def.Id] = save = new NpcSave();
             save.Hostile = true;
+            save.Yielded = null;
         }
 
         /// <summary>The bout on now is a pit bout (null otherwise).</summary>
@@ -503,13 +510,15 @@ namespace SecondFace.Game.Play
             // (the fight's carves go first: their clears are verified alongside the end's beat, then the agents come back, then the routines)
             ClearCarves();
             if (_pit != null) { yield return FinishBout(g); yield break; }
-            // what the fight did to the world: the dead stay dead, the living keep their wounds
+            // what the fight did to the world: the dead stay dead, the living keep their wounds; who surrendered and lives has yielded
+            // (no fight with them starts by itself again, Turned)
             foreach (var u in _battle.Units)
             {
                 if (u == _player || _companions.Contains(u)) continue;   // (a companion's wounds are on their own sheet)
                 if (!g.Npcs.TryGetValue(u.C.Id, out var save)) g.Npcs[u.C.Id] = save = new NpcSave();
                 save.Hp = u.C.Sheet.Hp;
                 if (!u.Alive) save.Dead = true;
+                if (u.Alive && u.Surrendered) save.Yielded = true;
             }
             // companions who went down get up wounded, never dead
             if (Walkabout.Party != null) Walkabout.Party.AfterFight((int)g.Minutes);

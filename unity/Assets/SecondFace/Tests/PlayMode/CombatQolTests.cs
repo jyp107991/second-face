@@ -511,7 +511,34 @@ namespace SecondFace.Tests
             yield return Fight(walk, x => them = x);
             yield return MyTurn(walk);
             var c = walk.Combat; var b = c.Battle; var me = c.Acting;
-            var foe = b.Units.First(u => u.Hostile && u.InFight);
+            // (its own precondition, ruled 2026-12-02 after u31, whose nearest person was out of sight: the test ended inconclusive): the
+            // nearest foe the player has a shot at from where they stand; else the cheapest spot on the ground the player walks to with the
+            // AP left for a shot at a foe from there, walked by the player's own two taps; the shot then asserted possible from where they stand
+            var foes = b.Units.Where(u => u.Hostile && u.InFight && u.Alive).OrderBy(u => Battle.Distance(me, u)).ToList();
+            var foe = foes.FirstOrDefault(u => b.Preview(me, u, ShotOptions.Snap).Ok);
+            if (foe == null)
+            {
+                Vector3 spot = default; BattleUnit at = null; var cheapest = int.MaxValue;
+                for (var r = 1.5; r <= b.Reach(me) + 1e-6; r += 1.5)
+                    for (var k = 0; k < 16; k++)
+                    {
+                        var g = Ground(me, c, me.PX + r * System.Math.Cos(k * System.Math.PI / 8.0), me.PZ + r * System.Math.Sin(k * System.Math.PI / 8.0));
+                        double x = SecondFace.Game.World.WorldOrigin.WorldX(g.x), z = SecondFace.Game.World.WorldOrigin.WorldZ(g.z);
+                        var cost = b.MoveCost(me, x, z);
+                        if (cost >= cheapest || cost > me.C.Ap) continue;
+                        var f = foes.FirstOrDefault(u => b.Preview(me, u, new ShotOptions { FromX = x, FromZ = z }) is { Ok: true } pv && cost + pv.Ap <= me.C.Ap);
+                        if (f != null) { spot = g; at = f; cheapest = cost; }
+                    }
+                Assert.That(at, Is.Not.Null, "a spot the player walks to with the AP left for a shot at a foe from there (else this proves nothing)");
+                Debug.Log($"CombatQolTests: no shot from where the player stands; walking {cheapest} AP to a spot with a shot at {at.C.Id}");
+                c.TapGround(spot);
+                c.TapGround(spot);
+                yield return Played(c, me);
+                foe = at;
+            }
+            var pre = b.Preview(me, foe, ShotOptions.Snap);
+            Assert.That(c.PlayersTurn && c.Acting == me, Is.True, "the player's turn still (the precondition)");
+            Assert.That(pre.Ok, Is.True, $"the precondition: a shot at {foe.C.Id} from where the player stands ({pre.Reason})");
             var cam = walk.Stage.Camera;
 
             // ---- B5: a throw aimed at their feet: its footprint, arc and card; put away again ----
@@ -559,7 +586,7 @@ namespace SecondFace.Tests
             else
             {
                 c.LastRadial.Close();
-                Assert.Inconclusive($"no shot at the nearest person from here ({preview.Reason})");
+                Assert.Fail($"no shot at {foe.C.Id} from here, after its precondition held ({preview.Reason})");
             }
             Assert.That(c.Hud.CardShown, Is.False, "the card goes with the radial");
         }

@@ -95,11 +95,15 @@ namespace SecondFace.Tests
             st.SetFlag("test", 5);
             st.World.Knowledge.Add("k");
             st.World.Quests["q"] = new QuestState { Stage = "s", Status = "active", StartedAt = 1, Log = { "a" } };
+            st.Npcs["npc_test_yielded"] = new NpcSave { Hostile = true, Hp = 2, Yielded = true };
+            st.Npcs["npc_test_plain"] = new NpcSave { Hp = 4 };
             await sm.Write("slot1", new SaveMeta { Label = "x", LocationId = "dev_yard", LocationName = "Yard", Minutes = st.Minutes, PlaytimeSec = 1 }, st);
             var back = await sm.Read("slot1");
             Assert.That(JToken.DeepEquals(JToken.FromObject(back.State, Newtonsoft.Json.JsonSerializer.Create(SaveManager.Json)), JToken.FromObject(st, Newtonsoft.Json.JsonSerializer.Create(SaveManager.Json))), Is.True);
             Assert.That(back.State.FlagNumber("test"), Is.EqualTo(5));
             Assert.That(back.State.World.Knowledge, Does.Contain("k"));
+            Assert.That(back.State.Npcs["npc_test_yielded"].Yielded, Is.True, "a yield is kept (ruled 2026-12-02)");
+            Assert.That(back.State.Npcs["npc_test_plain"].Yielded, Is.Null, "and none where there was none");
             Assert.That((await sm.List()).Keys, Is.EqualTo(new[] { "slot1" }));
             Assert.That((await sm.Latest()).Slot, Is.EqualTo("slot1"));
         }

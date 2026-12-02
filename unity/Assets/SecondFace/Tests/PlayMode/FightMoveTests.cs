@@ -248,16 +248,15 @@ namespace SecondFace.Tests
             var allies = b.Units.Where(u => !u.Hostile && u.InFight && u.Alive && !controlled.Contains(u)).ToList();
             Assert.That(allies.Count, Is.GreaterThanOrEqualTo(1), "an ally the AI moves");
             // (1) the case built (ruled 2026-12-02: u29's fight had no ally with a standing fighter 2-5 m off): an ally and a standing fighter
-            // 1.5-7 m apart; the ally put by the fight's own move on the spot 3 m from the standing fighter on its side, the goal 2.5 m past the
-            // standing fighter on the line from that spot through it (each sampled within 0.5 m, clear of everyone, the straight line between
-            // them through the standing fighter's hole); the precondition asserted once the ally stands there
+            // whose spot 3 m from it on the ally's side the ally reaches in one move at its most AP (ruled 2026-12-02 after u31: a band of
+            // 1.5-7 m apart found none, the nearest pair 7.83 m); the ally put there by the fight's own move, the goal 2.5 m past the standing
+            // fighter on the line from that spot through it (each sampled within 0.5 m, clear of everyone, the straight line between them
+            // through the standing fighter's hole); the precondition asserted once the ally stands there
             BattleUnit mover = null, still = null; Vector3 goal = default, setAt = default;
             foreach (var m in allies)
             {
                 foreach (var s in b.Units.Where(s => s != m && s.Alive && c.Carved(s)).OrderBy(s => Tactics.Dist(s.PX, s.PZ, m.PX, m.PZ)))
                 {
-                    var d = Tactics.Dist(s.PX, s.PZ, m.PX, m.PZ);
-                    if (d < 1.5 || d > 7.0) continue;
                     var sAt0 = WorldOrigin.ToUnity(s.PX, c.BodyOf(s).position.y, s.PZ);
                     var dir = WorldOrigin.ToUnity(m.PX, sAt0.y, m.PZ) - sAt0; dir.y = 0f; dir.Normalize();
                     if (!UnityEngine.AI.NavMesh.SamplePosition(sAt0 + dir * 3f, out var ph, 0.5f, UnityEngine.AI.NavMesh.AllAreas)) continue;
@@ -265,11 +264,15 @@ namespace SecondFace.Tests
                     if (SegmentDistance(F(ph.position), F(gh.position), F(sAt0)) >= c.HoleOf(s)) continue;
                     double px = WorldOrigin.WorldX(ph.position.x), pz = WorldOrigin.WorldZ(ph.position.z), gx = WorldOrigin.WorldX(gh.position.x), gz = WorldOrigin.WorldZ(gh.position.z);
                     if (b.Units.Any(o => o != m && o.Alive && (Tactics.Dist(o.PX, o.PZ, px, pz) < 1.2 || Tactics.Dist(o.PX, o.PZ, gx, gz) < 1.2))) continue;
+                    // (the set-up move's reach: its path on the battle's field within the metres the ally's most AP walks at its stance)
+                    var reachMax = CombatRules.MaxAp(m.C) * Battle.MetresPerAp / Stances.MoveMul(m.C.Stance);
+                    var pathTo = b.Field.PathLength(m, px, pz);
+                    if (double.IsNaN(pathTo) || pathTo > reachMax) continue;
                     mover = m; still = s; setAt = ph.position; goal = gh.position; break;
                 }
                 if (mover != null) break;
             }
-            Assert.That(mover, Is.Not.Null, "an ally and a standing fighter 1.5-7 m apart, open ground 3 m on the ally's side and 2.5 m past it, the line between through its hole (else this proves nothing)");
+            Assert.That(mover, Is.Not.Null, "an ally and a standing fighter whose spot 3 m off on the ally's side the ally reaches in one move at its most AP, open ground there and 2.5 m past it, the line between through its hole (else this proves nothing)");
             yield return Free(c, mover);
             mover.C.Ap = CombatRules.MaxAp(mover.C);
             c.StartCoroutine((IEnumerator)moveM.Invoke(c, new object[] { mover, setAt }));
@@ -1238,6 +1241,54 @@ namespace SecondFace.Tests
             t0 = Time.realtimeSinceStartup;
             while (Time.realtimeSinceStartup - t0 < 60f && walk.Combat.Active) yield return null;
         }
+        /// <summary>Who surrendered in a fight that was won has yielded (ruled 2026-12-02 after u31, where the raiders' content still had
+        /// them hostile after the victory and the fight began again at once): Shale's raiders' fight, every raider surrendering in the
+        /// player's turn, ends in a victory, and each one's save says yielded; ten seconds near them, the fight looked for every half second,
+        /// none begins (the precondition: one of them stands within the fight's reach and their content still has them hostile); then the
+        /// story's fight with one of them (Combat.Begin with them, as the content's fight event asks) begins with them in it, their yield
+        /// over. (The player attacking one who yielded outside a fight ends it too, once the game has such an attack: not yet.)</summary>
+        [UnityTest, Timeout(1200000)]
+        public IEnumerator WhoSurrenderedInAFightWonIsNotFoughtAgainUntilTheStoryTurnsThem()
+        {
+            Walkabout walk = null;
+            yield return TributeFight(w => walk = w);
+            var c = walk.Combat; var g = walk.Game;
+            var t0 = Time.realtimeSinceStartup;
+            while (c.Active && !c.PlayersTurn && Time.realtimeSinceStartup - t0 < 300f) yield return null;
+            Assert.That(c.PlayersTurn, Is.True, "the player's turn");
+            var b = c.Battle;
+            var yielding = b.Units.Where(u => u.Hostile && u.InFight && u.Alive).ToList();
+            Assert.That(yielding, Is.Not.Empty, "hostiles in the fight");
+            foreach (var u in yielding) b.Surrender(u);
+            b.CheckEnd();
+            t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < 60f && c.Active) yield return null;
+            Assert.That(c.Active, Is.False, "the fight ended");
+            Assert.That(c.LastSummary?.Outcome, Is.EqualTo("victory"), "in a victory");
+            var ids = yielding.Select(u => u.C.Id).ToList();
+            foreach (var id in ids) Assert.That(g.Npcs.TryGetValue(id, out var ns) && ns.Yielded == true, Is.True, $"{id}'s save: yielded");
+            yield return null;
+            var near = walk.People.StandingPeople.Where(p => p != null && p.Def != null && ids.Contains(p.Def.Id) && Combat.Hostile(g, p)
+                && (walk.Walker.transform.position - p.transform.position).sqrMagnitude < c.Reach * c.Reach).ToList();
+            Debug.Log($"FightMoveTests: yielded {string.Join(", ", ids)}; standing within the fight's reach and hostile by their content: {string.Join(", ", near.Select(p => p.Def.Id))}");
+            Assert.That(near, Is.Not.Empty, "the precondition: one who yielded stands within the fight's reach and their content still has them hostile (else this proves nothing)");
+            var began = false;
+            t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < 10f) { PartyTests.Quiet(walk); if (!walk.Busy) began |= c.Check(); began |= c.Active; yield return Wait(0.5f); }
+            Assert.That(began, Is.False, "no fight began with those who yielded in ten seconds near them");
+            // the story turns one of them: the content's fight with them
+            var person = near[0];
+            Assert.That(c.Begin(person), Is.True, "the story's fight with one who yielded begins");
+            t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < 30f && !(c.Active && c.Battle != null)) yield return null;
+            Assert.That(c.Active, Is.True, "the fight is on");
+            Assert.That(c.Battle.Units.Any(u => u.C.Id == person.Def.Id && u.Hostile && u.InFight), Is.True, $"{person.Def.Id} in it");
+            Assert.That(g.Npcs[person.Def.Id].Yielded, Is.Null, "their yield over");
+            c.Battle.Standoff();
+            t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < 60f && c.Active) yield return null;
+        }
+
         /// <summary>A truce the saved moment held holds after the load, for its remaining time only (ruled 2026-11-28): Shale's raiders'
         /// fight ends at once in a truce; some seconds into its quiet window the game is saved; that save loaded, the window ends where
         /// the saved one would have (its remaining time counted from the load, never a fresh two minutes), and no fight starts in it.
@@ -1399,6 +1450,34 @@ namespace SecondFace.Tests
             Assert.That(clock, Is.Not.Null, "the game's clock");
             var folks = Object.FindObjectsByType<Townsfolk>(FindObjectsSortMode.None);
             Townsfolk FolkOf(Townsperson p) => folks.FirstOrDefault(f => f != null && f.People.Contains(p));
+            // TraceTemp u32 (never committed): the candidate filter, per person
+            try
+            {
+                var tt = new System.Text.StringBuilder();
+                tt.AppendLine($"load test candidates: clock {clock.Hour:0.000} h, {walk.People.StandingPeople.Count()} standing, {folks.Length} folks");
+                foreach (var p in walk.People.StandingPeople)
+                {
+                    if (p == null) { tt.AppendLine("(null)"); continue; }
+                    var fo = FolkOf(p);
+                    var en = p.Def != null ? SecondFace.Core.Npc.Routine.Of(p.Placement, p.Def) : null;
+                    tt.Append($"{p.Def?.Id ?? p.name} act {p.isActiveAndEnabled} in {p.Inside} held {p.Held} def {p.Def != null} folk {fo != null} map {(p.Map == null ? "null" : p.Map.Id)} placement {(p.Placement == null ? "null" : "ok")} entries {(en == null ? -1 : en.Count)}");
+                    if (en != null)
+                        foreach (var e in en)
+                            foreach (var at in new[] { e.From, e.To })
+                            {
+                                var was = SecondFace.Core.Npc.Routine.Now(p.Placement, p.Def, (at - 1.0 / 120.0 + 24.0) % 24.0);
+                                var then = SecondFace.Core.Npc.Routine.Now(p.Placement, p.Def, (at + 1.0 / 120.0) % 24.0);
+                                var dd = -1f;
+                                if (fo != null && then != null) { try { dd = FlatTo(fo.Where(p, then), fo.Where(p, was)); } catch { dd = -2f; } }
+                                tt.Append($" | {at:0.00} {was?.Activity ?? "-"}>{then?.Activity ?? "-"} {dd:0.0}");
+                            }
+                    tt.AppendLine();
+                }
+                var tdir = System.IO.Path.GetFullPath(System.IO.Path.Combine(Application.dataPath, "..", "test-results"));
+                System.IO.Directory.CreateDirectory(tdir);
+                System.IO.File.WriteAllText(System.IO.Path.Combine(tdir, "load_people.txt"), tt.ToString());
+            }
+            catch (System.Exception tex) { Debug.LogWarning("TraceTemp load log: " + tex.Message); }
             var hourNow = clock.Hour; var ahead = double.MaxValue; string whose = null;
             foreach (var p in walk.People.StandingPeople.Where(p => p != null && p.isActiveAndEnabled && !p.Inside && !p.Held && p.Def != null && FolkOf(p) != null))
             {

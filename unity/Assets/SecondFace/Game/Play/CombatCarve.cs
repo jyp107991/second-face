@@ -412,8 +412,8 @@ namespace SecondFace.Game.Play
         /// polygon round the hole's circle, up to 5 cm past its radius (u29's probe: 0.56-0.61 m for a 0.56 m hole), so a point sampled at the
         /// radius and a centimetre could miss it, and the walk then began at the far side's edge, about 0.9 m round. A hit counts only within
         /// that polygon, an octagon whose apothem is the hole (its circumradius, hole / cos 22.5°, and a centimetre): a hit farther off is
-        /// another obstacle's face, beyond which a straight leg would pass through it. Else the point at the radius and a centimetre, sampled
-        /// within 5 cm (<see cref="EdgeSampled"/>); null when neither (the caller samples as before).</summary>
+        /// another obstacle's face, beyond which a straight leg would pass through it. Else the point at the radius and a centimetre, the
+        /// mesh's nearest within 5 cm (<see cref="EdgeSampled"/>); null when neither (the caller samples as before).</summary>
         private Vector3? Edge(Carve c, Vector3 inside, Vector3 toward)
         {
             var d = toward - inside; d.y = 0f;
@@ -434,28 +434,42 @@ namespace SecondFace.Game.Play
         private static readonly float OctagonOut = 1f / Mathf.Cos(22.5f * Mathf.Deg2Rad);
 
         /// <summary>D4's edge by a ray on the mesh (see <see cref="Edge"/>): from the line's point at twice the hole's radius from the centre
-        /// (no farther than the point it goes to), on the mesh there within 5 cm, back to the centre; its first boundary hit, within the
-        /// carve's polygon; null when the start is off the mesh, nothing is hit or the hit is not the hole's.</summary>
+        /// (no farther than the point it goes to), when it is on the mesh (<see cref="OnMesh"/>: the ray starts from the mesh's nearest
+        /// point to it), back to the centre; its first boundary hit, within the carve's polygon; null when the start is off the mesh,
+        /// nothing is hit or the hit is not the hole's.</summary>
         private Vector3? EdgeOnMesh(Carve c, Vector3 inside, Vector3 d, Vector3 o, float b, float far)
         {
             var big = 2f * c.Hole;
             var disc = b * b - (o.sqrMagnitude - big * big);
             if (disc < 0f) return null;
             var sp = inside + d * Mathf.Min(-b + Mathf.Sqrt(disc), far);
-            var y = MeshY(WorldOrigin.WorldX(sp.x), WorldOrigin.WorldZ(sp.z), c.At.y);
-            if (!NavMesh.SamplePosition(new Vector3(sp.x, y, sp.z), out var from, 0.05f, NavMesh.AllAreas)) return null;
-            if (!NavMesh.Raycast(from.position, new Vector3(c.At.x, from.position.y, c.At.z), out var hit, NavMesh.AllAreas)) return null;
+            if (!OnMesh(sp, c.At.y, CarveSlack, out var from)) return null;
+            if (!NavMesh.Raycast(from, new Vector3(c.At.x, from.y, c.At.z), out var hit, NavMesh.AllAreas)) return null;
             if (Flat(hit.position, c.At) > c.Hole * OctagonOut + CarveSlack) return null;
             return hit.position;
         }
 
-        /// <summary>D4's edge as first built: the line's point at the hole's radius and a centimetre (<paramref name="e"/>), on the mesh there,
-        /// sampled within 5 cm; null when there is none.</summary>
-        private Vector3? EdgeSampled(Carve c, Vector3 e)
+        /// <summary>D4's edge as first built: the line's point at the hole's radius and a centimetre (<paramref name="e"/>), the mesh's
+        /// nearest point to it by the same search as <see cref="OnMesh"/>, when within the carve's polygon's overshoot of it, flat (ruled
+        /// 2026-12-02: the octagon's reach past the hole's circle, hole × (1/cos 22.5° − 1), and a centimetre: the geometry of D4's own
+        /// guard, 5.8 cm for a 0.58 m hole); null when there is none.</summary>
+        private Vector3? EdgeSampled(Carve c, Vector3 e) => OnMesh(e, c.At.y, c.Hole * (OctagonOut - 1f) + CarveSlack, out var at) ? at : null;
+
+        /// <summary>The search of the on-mesh judge (m): <see cref="MeshY"/>'s. A query of 5 cm missed points on the mesh (u31: 84 % of D4's
+        /// starts), its box as small up and down as across while the mesh's height there can be off the point's by more.</summary>
+        private const float OnMeshSearch = 3f;
+
+        /// <summary>Whether a point is on the mesh (ruled 2026-12-02, after u31): the mesh's nearest point within the 3 m search, sought
+        /// from the point at the mesh's height there (<see cref="MeshY"/>, from <paramref name="hintY"/>), lies within
+        /// <paramref name="flat"/> of it, flat (<see cref="CarveSlack"/>, a centimetre, for D4's ray); that point in
+        /// <paramref name="at"/>.</summary>
+        private static bool OnMesh(Vector3 p, float hintY, float flat, out Vector3 at)
         {
-            var y = MeshY(WorldOrigin.WorldX(e.x), WorldOrigin.WorldZ(e.z), c.At.y);
-            if (!NavMesh.SamplePosition(new Vector3(e.x, y, e.z), out var hit, 0.05f, NavMesh.AllAreas)) return null;
-            return hit.position;
+            at = p;
+            var y = MeshY(WorldOrigin.WorldX(p.x), WorldOrigin.WorldZ(p.z), hintY);
+            if (!NavMesh.SamplePosition(new Vector3(p.x, y, p.z), out var hit, OnMeshSearch, NavMesh.AllAreas) || Flat(hit.position, p) > flat) return false;
+            at = hit.position;
+            return true;
         }
 
         /// <summary>A walk on the mesh between a unit's place and a point, D4 included: from inside a standing unit's own hole it starts at the
