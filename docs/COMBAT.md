@@ -209,9 +209,15 @@ PlayMode test `RootMotionTableTests.WriteTheRootMotionStepTable` (each clip on i
 the gate's foot contact and on the balls of the feet, the feet's and the root's travel, and the feet's offset from the transform at
 the start, the end baked and the end applied), one row per clip with the SHA-256 of its .fbx. `CombatMotionTests.RootMotionAgreesWithEachClipsTravel`
 fails a one-shot with no row, a row whose hash is not its .fbx's, and an import against the table's choice. When a clip is added or
-changed, run the generator by name and commit the table it writes. A played clip that ends applied hands its net travel to the battle
-at its end (the step mechanism); the residual slide where two stances meet at a crossfade is the foot plant's, judged by the gate's
-own foot measures (COMBAT_ROOT_CAUSE.md keeps the offsets table as evidence of where crossfades must be absorbed).
+changed, run the generator by name and commit the table it writes. A played clip that ends applied gives the battle its body's place
+at its end (the step mechanism, `Battle.Shifted`, ruled 2026-12-02): always, however short, at no AP and drawing no held shot; the
+body's height is set to the mesh's at the new place (the height the rules read), and a place off the mesh or inside another's carve is
+put on the mesh's nearest point, the body with it (a snap, counted). A standing unit's carve is cleared first and the mesh read once
+the clear is in (its own hole covers every step), then it is carved again at the new place. The one exception is a move's lead-in (the
+break from cover, the rise from prone), whose root stops applying because the walk takes the body: the battle took the move's goal as
+its walk began (F3), before the lead-in played, and the walk ends on that goal; synced at the lead-in, the committed goal would be
+pulled back to the start. The residual slide where two stances meet at a crossfade is the foot plant's, judged by the gate's own foot
+measures (COMBAT_ROOT_CAUSE.md keeps the offsets table as evidence of where crossfades must be absorbed).
 
 **Tests.** Core/EditMode `CombatMotionTests` (9, pass here): every state's clip staged for both sexes, no state left hanging,
 loops as sidecars say, root motion by the min-residual rule (below), each sex its own takes (the women's guard and slash body

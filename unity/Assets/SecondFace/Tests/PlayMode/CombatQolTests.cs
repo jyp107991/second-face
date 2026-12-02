@@ -460,6 +460,7 @@ namespace SecondFace.Tests
             c.PreviewWalk(Ground(me, c, seen.X, seen.Z));
             t0 = Time.realtimeSinceStartup;
             while (Time.realtimeSinceStartup - t0 < 5f && (c.Hud.Marks().Watching == 0 || c.Hud.Marks().Eyes == 0)) yield return null;
+            { var tfl = typeof(SecondFace.Game.UI.CombatHud).GetField("_floating", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)?.GetValue(c.Hud) as System.Collections.IEnumerable; var tsb = new System.Text.StringBuilder(); if (tfl != null) foreach (var tb in tfl) { var tt = tb.GetType(); var troot = tt.GetField("Root")?.GetValue(tb) as UnityEngine.UIElements.VisualElement; var tw = tt.GetField("Watch")?.GetValue(tb) as UnityEngine.UIElements.VisualElement; tsb.Append($"[{troot?.style.display.value}/{tw?.style.display.value}] "); } var tbody = c.BodyOf(foe); var tvp = Camera.main != null && tbody != null ? Camera.main.WorldToViewportPoint(tbody.position) : Vector3.zero; Debug.Log($"TraceTemp B5: foe {foe.C.Id} hidden {foe.Hidden} watch {foe.Watch != null} inFight {foe.InFight} marks {c.Hud.Marks()} overlay {c.Overlay.WatchesShown} viewport {tvp} floating {tsb}"); }   // TraceTemp
             Assert.That(c.Overlay.WatchesShown, Is.True, "their held shot on the ground");
             Assert.That(c.Hud.Marks().Watching, Is.GreaterThanOrEqualTo(1), "and marked over them");
             Assert.That(c.Hud.Marks().Eyes, Is.GreaterThanOrEqualTo(1), "an eye: they would see the point");

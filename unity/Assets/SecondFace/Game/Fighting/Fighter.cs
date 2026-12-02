@@ -99,6 +99,15 @@ namespace SecondFace.Game.Fighting
         private float _fullW, _fullWant, _fullRate = 4f, _armsW, _armsWant, _armsRate = 4f;
         /// <summary>The whole-body state playing (or being crossfaded into) on the fight's layer.</summary>
         public string Current { get; private set; }
+
+        /// <summary>The step mechanism's clip end (ruled 2026-12-02): a clip whose root the transform took (<see cref="Applying"/>) stopped
+        /// applying it this frame. Gives the fighter, the state, and whether the walk took the body from it (a move's lead-in, which is not
+        /// synced: the move's walk ends on the battle's goal). Raised once per play (a restart counts), in the fighter's LateUpdate.</summary>
+        public static event System.Action<Fighter, string, bool> AppliedRootEnded;
+        /// <summary>The state whose clip's root the transform takes now (null: none; the standing judge skips such a body).</summary>
+        public string Applying => _applied;
+        private string _applied;
+        private int _appliedPlay, _plays;
         /// <summary>The weapon carried over the walk (the arms layer's state), null: none.</summary>
         public string Carrying { get; private set; }
         public float FullWeight => _fullW;
@@ -401,7 +410,7 @@ namespace SecondFace.Game.Fighting
             var length = Set != null ? Set.Length(state, Female) : 1f;
             _a.CrossFadeInFixedTime(s.AnimName(Female), f, layer, (from ?? s.From) * length);
             Bring(layer, f);
-            if (layer == _full) { Current = state; _askedFull = Time.frameCount; } else { Carrying = state; _askedArms = Time.frameCount; }
+            if (layer == _full) { Current = state; _askedFull = Time.frameCount; _plays++; } else { Carrying = state; _askedArms = Time.frameCount; }
             return true;
         }
 
@@ -418,7 +427,7 @@ namespace SecondFace.Game.Fighting
             _a.Play(s.AnimName(Female), _full, s.From);
             _fullW = _fullWant = 1f; _armsW = _armsWant = 0f;
             _a.SetLayerWeight(_full, 1f); _a.SetLayerWeight(_armsLayer, 0f);
-            Current = state;
+            Current = state; _plays++;
             _a.Update(0f);
         }
 
@@ -662,9 +671,35 @@ namespace SecondFace.Game.Fighting
             _ => (_gazeYaw0, _gazeRoll0),
         };
 
+        /// <summary>The state whose clip's root the transform takes now: the same test as <see cref="OnAnimatorMove"/>'s (the state's clip
+        /// applied, the whole-body layer in, not walking), with the Animator running; null when none.</summary>
+        private string AppliesRoot()
+        {
+            if (!Ready || _a == null || !_a.enabled) return null;
+            var s = CombatMotion.State(Current);
+            if (s == null || _fullW < 0.5f || Moving) return null;
+            var clip = CombatMotion.Clip(s.ClipFor(Female));
+            return clip != null && clip.XZ == RootXZ.Apply ? Current : null;
+        }
+
+        /// <summary>Raises <see cref="AppliedRootEnded"/> when the root stopped being applied for the play under way (another state, a
+        /// restart, the layer let go, the walk, the Animator stopped), and starts following a new play.</summary>
+        private void FollowApplied()
+        {
+            var now = AppliesRoot();
+            if (_applied != null && (now != _applied || _plays != _appliedPlay))
+            {
+                var was = _applied; _applied = null;
+                AppliedRootEnded?.Invoke(this, was, Moving);
+            }
+            if (now != null && _applied == null) { _applied = now; _appliedPlay = _plays; }
+        }
+
+        private string _rmTempState; private Vector3 _rmTempSum;   // TraceTemp
         private void OnAnimatorMove()
         {
             if (!Ready || _a == null) return;
+            if (Current != _rmTempState) { if (_rmTempSum.magnitude > 0.01f) Debug.Log($"TraceTemp RM {Who} {_rmTempState} applied {_rmTempSum.magnitude * 100f:0.0} cm (x {_rmTempSum.x * 100f:0.0} z {_rmTempSum.z * 100f:0.0}) f{Time.frameCount}"); _rmTempState = Current; _rmTempSum = Vector3.zero; }   // TraceTemp
             var s = CombatMotion.State(Current);
             if (s == null || _fullW < 0.5f || Moving) return;
             var clip = CombatMotion.Clip(s.ClipFor(Female));
@@ -672,6 +707,7 @@ namespace SecondFace.Game.Fighting
             var d = _a.deltaPosition; d.y = 0f;
             if (d.sqrMagnitude > 0f)
             {
+                _rmTempSum += d;   // TraceTemp
                 if (_agent != null && _agent.enabled && _agent.isOnNavMesh) _agent.Move(d);
                 else if (Body != null) Body.position += d;
             }
@@ -686,10 +722,11 @@ namespace SecondFace.Game.Fighting
         private void LateUpdate()
         {
             OffError = -1f; MainError = -1f;
-            if (!Ready || _a == null || !_a.enabled) return;
+            if (!Ready || _a == null || !_a.enabled) { FollowApplied(); return; }
             var dt = Time.deltaTime;
             var info = _a.IsInTransition(_full) ? _a.GetNextAnimatorStateInfo(_full) : _a.GetCurrentAnimatorStateInfo(_full);
             if (_fullWant > 0.5f && Names.TryGetValue(info.shortNameHash, out var now)) Current = now;
+            FollowApplied();
             // (the full layer's state now and its clip's normalized time: the clip's own plant record is read there)
             _fullState = Names.TryGetValue(info.shortNameHash, out var playing) ? playing : null;
             _fullT = info.loop ? info.normalizedTime - Mathf.Floor(info.normalizedTime) : Mathf.Clamp01(info.normalizedTime);

@@ -456,6 +456,7 @@ namespace SecondFace.Game.Play
             // (the carving build, ruled 2026-12-02: every living fighter stands carved into the mesh, the one acting uncarved at its turn's
             // start; the bystanders in the fight's area held and carved; every carve cut for the largest mover)
             HeldAgents.RemoveWhere(a => a == null);
+            _shifts.Clear(); _turnUnit = null;
             _moverR = 0f;
             foreach (var x in units) { var ag = AgentOf(x); if (ag != null) _moverR = Mathf.Max(_moverR, ag.radius); }
             if (_moverR <= 0f) _moverR = PlaceNav.AgentRadius;
@@ -482,6 +483,7 @@ namespace SecondFace.Game.Play
                 MarksDirty();
                 // (the fight's area re-taken; the one acting has its carve cleared, the clear waited for within its turn's opening)
                 TakeArea();
+                _turnUnit = u;
                 Uncarve(u);
                 if (_controlled.Contains(u)) yield return PlayerTurn(u);
                 else yield return AiTurn(u);
@@ -665,9 +667,11 @@ namespace SecondFace.Game.Play
 
         // ---- the rules' height for a unit (ruled 2026-11-28) ----------------------------------------------------------------
         // The NavMesh's height at the unit's logical place, never its body's. Its moves are the battle's as their walks begin (F3),
-        // so its body is often still on the way, at the start's height. Kept per place and taken again whenever the battle has
-        // moved the unit (a walk, a knock, a shove). Battle logs on uneven ground may differ from before this change, because
-        // until then the rules read the body's height (Ground and LineOfSight's eye heights).
+        // so its body is often still on the way, at the start's height. Kept per place: read from the mesh again whenever the unit's
+        // place is not the one it was read at (a walk, Battle.Moved; the step at the end of a clip that applies its root, Battle.Shifted,
+        // which also sets the body to this height; the fight's start, from the bodies; a battle restored, from its save). Battle logs on
+        // uneven ground may differ from before this change, because until then the rules read the body's height (Ground and LineOfSight's
+        // eye heights).
         private readonly Dictionary<BattleUnit, (double X, double Z, float Y)> _ys = new();
 
         /// <summary>The NavMesh's height at <paramref name="u"/>'s logical place (see above).</summary>
@@ -723,7 +727,7 @@ namespace SecondFace.Game.Play
 
         private void LateUpdate()
         {
-            if (_pending.Count > 0) VerifyCarves();   // (every carve made or cleared, verified each frame: its frames kept)
+            if (_pending.Count > 0 || _shifts.Count > 0) VerifyCarves();   // (every carve made or cleared, verified each frame: its frames kept; the shifts waiting for a clear)
             RaiseEnds();
             // (on through the fight's last seconds too: the last numbers rise, the end is read)
             if (_hud == null || _battle == null || _hud.Root.parent == null) return;

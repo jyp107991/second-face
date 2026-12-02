@@ -142,6 +142,7 @@ namespace SecondFace.Game.Play
                 if (CarveFrames.Count < 100000) CarveFrames.Add(frames);
                 _pending.RemoveAt(i);
             }
+            if (_shifts.Count > 0) SettleShifts();
         }
 
         /// <summary>The frames a carve's change takes to reach the mesh: Unity applies an obstacle's carve in the NavMesh update after the
@@ -157,10 +158,14 @@ namespace SecondFace.Game.Play
         /// opening presentation); one that is not is logged as an error and given up (never a hang).</summary>
         private IEnumerator CarvesSettled()
         {
+            var tf0 = Time.frameCount; var tdurs = new List<int>(); var tbuild = 0; var tn0 = _pending.Count;   // TraceTemp
+            var tnav = Object.FindFirstObjectByType<SecondFace.Game.World.WorldNav>();   // TraceTemp
+            var tbf = typeof(SecondFace.Game.World.WorldNav).GetField("_build", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);   // TraceTemp
             while (true)
             {
+                if (tnav != null && tbf?.GetValue(tnav) is AsyncOperation tao && !tao.isDone) tbuild++;   // TraceTemp
                 VerifyCarves();
-                if (_pending.Count == 0) yield break;
+                if (_pending.Count == 0) { if (Time.frameCount - tf0 >= 2) Debug.Log($"TraceTemp carvewait: {tn0} changes cleared in {Time.frameCount - tf0} frames (bound {_carveBound:0.00} s), frames ms [{string.Join(",", tdurs)}], rebuild in flight {tbuild} of them"); yield break; }   // TraceTemp
                 var late = false;
                 foreach (var p in _pending) if (Late(p)) late = true;
                 if (late)
@@ -168,6 +173,7 @@ namespace SecondFace.Game.Play
                     foreach (var p in _pending)
                     {
                         if (!Late(p)) continue;
+                        { var tok = NavMesh.SamplePosition(p.At, out var th, 3f, NavMesh.AllAreas); var tcov = ""; foreach (var tc in _allCarves) if (Flat(tc.At, p.At) < tc.Hole) tcov += $"{tc.Who}@{Flat(tc.At, p.At):0.000}/{tc.Hole:0.000} "; Debug.Log($"TraceTemp carvewait FAIL: {p.Who} {(p.Made ? "made" : "cleared")} after {Time.frameCount - p.Frame} frames, {Time.time - p.Time:0.000} s (bound {_carveBound:0.00}); frames ms [{string.Join(",", tdurs)}]; rebuild in flight {tbuild}; nearest {(tok ? $"{Flat(th.position, p.At):0.0000} m flat, dy {th.position.y - p.At.y:0.0000}" : "none in 3 m")}; covered by [{tcov}]"); }   // TraceTemp
                         CarveErrors++;
                         Debug.LogError($"Combat: a carve not {(p.Made ? "made" : "cleared")} within the hand-over's {_carveBound:0.00} s ({p.Who}, {Time.frameCount - p.Frame} frames): the fight goes on");
                     }
@@ -175,6 +181,7 @@ namespace SecondFace.Game.Play
                     if (_pending.Count == 0) yield break;
                 }
                 yield return null;
+                if (tdurs.Count < 16) tdurs.Add(Mathf.RoundToInt(Time.unscaledDeltaTime * 1000f));   // TraceTemp
             }
         }
 
@@ -183,7 +190,7 @@ namespace SecondFace.Game.Play
         /// <summary>A living fighter standing: its agent stopped, put on its logical place and turned off, and its carve cut there.</summary>
         private void Stand(BattleUnit u)
         {
-            if (u == null || !u.Alive || _carves.ContainsKey(u)) return;
+            if (u == null || !u.Alive || _carves.ContainsKey(u) || Shifting(u)) return;
             var body = BodyOf(u);
             if (body == null) return;
             var at = PlaceOf(u);   // (its height first, from the uncarved mesh: inside its own hole the mesh's nearest point is the hole's edge)
@@ -232,6 +239,7 @@ namespace SecondFace.Game.Play
         private IEnumerator StandAll()
         {
             if (_battle == null) yield break;
+            _turnUnit = null;
             foreach (var u in _battle.Units)
                 if (_views.TryGetValue(u, out var v) && v != null && v.Moving) yield return Arrive(u);
             foreach (var u in _battle.Units) if (u.Alive) Stand(u);
@@ -239,6 +247,125 @@ namespace SecondFace.Game.Play
 
         /// <summary>A fighter fallen (dead or down: Core no longer blocks it) loses its carve at once (D6: the next decision waits for the clear).</summary>
         private void Uncarved(BattleUnit u) { if (u != null && !u.Alive) Uncarve(u); }
+
+        // ---- the step mechanism (ruled 2026-12-02) ------------------------------------------------------------------------
+
+        /// <summary>A shift as taken (tests): the unit, its body, the clip's state, the metres its place moved, the snap onto the mesh (m;
+        /// 0: none), the body's height off the mesh at its new place before it was set (m), and whether the body was on the ground (its
+        /// height left to the ragdoll or the get-up).</summary>
+        public sealed class ShiftRecord
+        {
+            public BattleUnit Unit; public Transform Body; public string Why;
+            public double Metres; public float Snap, Dy; public bool Grounded; public int Frame;
+        }
+
+        /// <summary>Each shift as taken (tests).</summary>
+        public event System.Action<ShiftRecord> ShiftTaken;
+        /// <summary>Shifts taken since the game began; the snaps among them; the shifts of a body on the ground; the largest height a standing
+        /// body stood off the mesh at its new place before it was set (m).</summary>
+        public int ShiftsTaken { get; private set; }
+        public int ShiftSnaps { get; private set; }
+        public int ShiftsGrounded { get; private set; }
+        public float ShiftDyMax { get; private set; }
+
+        /// <summary>The shifts waiting for their unit's own carve to clear: its hole covers every step a clip takes, so the mesh under the
+        /// body is read once the clear is on it. The body's place is read then (it stands still after the clip).</summary>
+        private readonly List<(BattleUnit U, string Why)> _shifts = new();
+        /// <summary>The unit uncarved for its turn (from its turn's start to the hand-over): a shift never carves it.</summary>
+        private BattleUnit _turnUnit;
+
+        private bool Shifting(BattleUnit u) { foreach (var x in _shifts) if (x.U == u) return true; return false; }
+
+        private void OnEnable() { SecondFace.Game.Fighting.Fighter.AppliedRootEnded -= AppliedEnded; SecondFace.Game.Fighting.Fighter.AppliedRootEnded += AppliedEnded; }
+        private void OnDisable() => SecondFace.Game.Fighting.Fighter.AppliedRootEnded -= AppliedEnded;
+
+        /// <summary>A clip that applied its root ended (<see cref="SecondFace.Game.Fighting.Fighter.AppliedRootEnded"/>): the battle takes the
+        /// body's place as the unit's, always (Core <see cref="Battle.Shifted"/>: no AP, no reactions). The one exception: a clip whose root
+        /// stops applying because the walk takes the body (a move's lead-in: the break from cover, the rise from prone) is not synced: the
+        /// battle took the move's goal as its walk began (F3), before the lead-in played, and the walk ends on it; synced at the lead-in, the
+        /// goal would be pulled back to the start. The one acting (its agent on, kept on the mesh) shifts at once; a standing unit's carve is
+        /// cleared first and its shift waits for the clear.</summary>
+        private void AppliedEnded(SecondFace.Game.Fighting.Fighter f, string state, bool intoWalk)
+        {
+            if (intoWalk || f == null || _battle == null || !_battle.Active) return;
+            BattleUnit u = null;
+            foreach (var kv in _views) if (kv.Value is SecondFace.Game.Fighting.AnimatedUnitView av && av.Fighter == f) { u = kv.Key; break; }
+            if (u == null || Shifting(u)) return;
+            if (_carves.ContainsKey(u)) { Uncarve(u); _shifts.Add((u, state)); }
+            else Shift(u, state);
+        }
+
+        /// <summary>The shifts whose unit's clear is on the mesh, taken (from <see cref="VerifyCarves"/>: the next decision and the hand-over
+        /// wait for them as for any carve's change, D6).</summary>
+        private void SettleShifts()
+        {
+            for (var i = 0; i < _shifts.Count; i++)
+            {
+                var (u, why) = _shifts[i];
+                var id = u?.C?.Id; var waits = false;
+                foreach (var p in _pending) if (p.Who == id) { waits = true; break; }
+                if (waits) continue;
+                _shifts.RemoveAt(i--);
+                if (u != null && _battle != null) Shift(u, why);
+            }
+        }
+
+        /// <summary>The unit's place taken from its body: the mesh under the body by <see cref="MeshY"/>'s own samples; off the mesh or inside
+        /// another's hole, the mesh's nearest point, the body put there (a snap, counted). The body's height is set to the mesh's at the new
+        /// place, the same height the rules read (<see cref="PlaceY(BattleUnit)"/>), unless it lies on the ground (the ragdoll or the get-up
+        /// owns it then). A standing unit is carved again at its new place.</summary>
+        private void Shift(BattleUnit u, string why)
+        {
+            var body = BodyOf(u);
+            if (body == null || _battle == null) return;
+            var grounded = !u.Alive || ViewOf(u) is { Grounded: true };
+            var p = body.position;
+            double x = WorldOrigin.WorldX(p.x), z = WorldOrigin.WorldZ(p.z);
+            var snap = 0f;
+            var under = MeshUnder(x, z, p.y, out var near);
+            if (!under && near.HasValue)
+            {
+                snap = Flat(near.Value, p);
+                x = WorldOrigin.WorldX(near.Value.x); z = WorldOrigin.WorldZ(near.Value.z);
+                ShiftSnaps++;
+            }
+            else if (!under) Debug.LogError($"Combat: {u.C.Id}'s step ended with no mesh within reach: its place taken from the body as it stands");
+            var d = _battle.Shifted(u, x, z, why);
+            PlaceY(u, x, z, near?.y ?? p.y);
+            var y = PlaceY(u);
+            var dy = p.y - y;
+            ShiftsTaken++;
+            if (grounded) ShiftsGrounded++;
+            else
+            {
+                ShiftDyMax = Mathf.Max(ShiftDyMax, Mathf.Abs(dy));
+                var to = snap > 0f ? WorldOrigin.ToUnity(x, y, z) : new Vector3(p.x, y, p.z);
+                var ag = AgentOf(u);
+                if (ag != null && ag.enabled && ag.isOnNavMesh) { if (snap > 0f || Mathf.Abs(dy) > MeshYTolerance) ag.Warp(to); }
+                else body.position = to;
+            }
+            if (d >= Battle.ShiftLogMin || snap > 0f)
+                Debug.Log($"Combat STEP: {u.C.Id} {why} {d * 1000:0.0} mm, body dy {dy * 1000f:0.0} mm{(snap > 0f ? $", snapped {snap * 1000f:0.0} mm onto the mesh" : "")}{(grounded ? ", on the ground (height left to the body)" : "")}");
+            MarksDirty();
+            ShiftTaken?.Invoke(new ShiftRecord { Unit = u, Body = body, Why = why, Metres = d, Snap = snap, Dy = dy, Grounded = grounded, Frame = Time.frameCount });
+            if (u.Alive && u != _turnUnit) Stand(u);
+        }
+
+        /// <summary>The mesh's point under a place by <see cref="MeshY"/>'s samples (true), else the nearest point they end on (false: the
+        /// place is off the mesh or inside a hole; <paramref name="at"/> null when no mesh lies within their reach).</summary>
+        internal static bool MeshUnder(double x, double z, float y, out Vector3? at)
+        {
+            at = null;
+            for (var k = 0; k < MeshYSamples; k++)
+            {
+                var p = WorldOrigin.ToUnity(x, y, z);
+                if (!NavMesh.SamplePosition(p, out var hit, 3f, NavMesh.AllAreas)) return false;
+                at = hit.position; y = hit.position.y;
+                float dx = hit.position.x - p.x, dz = hit.position.z - p.z;
+                if (dx * dx + dz * dz < MeshYTolerance * MeshYTolerance) return true;
+            }
+            return false;
+        }
 
         // ---- the fight's area and its bystanders --------------------------------------------------------------------------
 
@@ -298,6 +425,7 @@ namespace SecondFace.Game.Play
         {
             foreach (var c in _carves.Values) Uncut(c);
             _carves.Clear();
+            _shifts.Clear(); _turnUnit = null;
             foreach (var (c, _) in _bystanders.Values) Uncut(c);
             Townsperson.FightArea = null; Townsperson.FightEnter = null;
         }
@@ -512,12 +640,15 @@ namespace SecondFace.Game.Play
             foreach (var (u, c) in _carves)
             {
                 var b = BodyOf(u);
-                if (b == null || !u.Alive || ViewOf(u) is { Grounded: true }) continue;
+                if (b == null || !u.Alive || ViewOf(u) is { Grounded: true } || Applying(u)) continue;
                 var d = Flat(b.position, c.At);
                 if (d > worst) { worst = d; who = u.C.Id; }
             }
             return (worst, who);
         }
+
+        /// <summary>Whether the unit's body is in a clip whose root the transform takes (the step mechanism: judged at the clip's end).</summary>
+        private bool Applying(BattleUnit u) => ViewOf(u) is SecondFace.Game.Fighting.AnimatedUnitView av && av.Fighter != null && av.Fighter.Applying != null;
 
         /// <summary>Whether the unit stands carved now (tests).</summary>
         public bool Carved(BattleUnit u) => u != null && _carves.ContainsKey(u);
