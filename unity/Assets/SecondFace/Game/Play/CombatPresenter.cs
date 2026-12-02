@@ -340,7 +340,6 @@ namespace SecondFace.Game.Play
             if (!_walking || _walk == null || Body == null || path == null || path.Count < 2) return false;
             _legs.Add((goal, path, atJoint));
             Join();
-            TraceTemp24.Queued(Unit?.C?.Id, Agent, _now, _legs.Count);   // TraceTemp
             return true;
         }
 
@@ -410,10 +409,8 @@ namespace SecondFace.Game.Play
                     yield return null;
                     while (w != null && ag != null && ag.isOnNavMesh && (ag.pathPending || ag.remainingDistance > Arrived || _legs.Count > 0) && Time.time - t0 < LegSeconds)
                     {
-                        TraceTemp24.Row(Unit?.C?.Id, ag, _now, _legs.Count);   // TraceTemp
                         if (AtJoint(ag) || (_legs.Count > 0 && !ag.pathPending && ag.remainingDistance <= Arrived))
                         {
-                            TraceTemp24.Joint(Unit?.C?.Id, ag, AtJoint(ag), _now);   // TraceTemp
                             var next = _legs[0]; _legs.RemoveAt(0);
                             goal = next.Goal; _now = next.Path; Join();
                             w.GoTo(goal, 0f); t0 = Time.time;
@@ -444,10 +441,8 @@ namespace SecondFace.Game.Play
                     while (p != null && ag != null && ag.pathPending && Time.time - t0 < 2f) yield return null;
                     while (p != null && ag != null && ag.isOnNavMesh && (ag.remainingDistance > Arrived || _legs.Count > 0) && Time.time - t0 < LegSeconds)
                     {
-                        TraceTemp24.Row(Unit?.C?.Id, ag, _now, _legs.Count);   // TraceTemp
                         if (AtJoint(ag) || (_legs.Count > 0 && !ag.pathPending && ag.remainingDistance <= Arrived))
                         {
-                            TraceTemp24.Joint(Unit?.C?.Id, ag, AtJoint(ag), _now);   // TraceTemp
                             var next = _legs[0]; _legs.RemoveAt(0);
                             goal = next.Goal; _now = next.Path; Join();
                             ag.SetDestination(goal); t0 = Time.time;
@@ -566,89 +561,6 @@ namespace SecondFace.Game.Play
                 p.y += apex * 4f * t * (1f - t);
                 into.Add(p);
             }
-        }
-    }
-}
-
-namespace SecondFace.Game.Play
-{
-    /// <summary>TraceTemp (relaunch 24, never committed): u30's trace.</summary>
-    public static class TraceTemp24
-    {
-        private static System.IO.StreamWriter _w;
-        private static readonly System.Collections.Generic.Dictionary<string, object> Started = new();
-        private static UnityEngine.AI.NavMeshAgent[] _all = new UnityEngine.AI.NavMeshAgent[0]; private static float _allAt = -10f;
-        public static bool D4;
-        public static string EdgeWhy; public static UnityEngine.Vector3? EdgeHit;
-        private static int _edges, _edgeDiff, _edgeLines; private static readonly System.Collections.Generic.Dictionary<string, int> Why = new();
-        public static void L(string s)
-        {
-            try
-            {
-                if (_w == null)
-                {
-                    var dir = System.IO.Path.Combine(UnityEngine.Application.dataPath, "../test-results"); System.IO.Directory.CreateDirectory(dir);
-                    _w = new System.IO.StreamWriter(System.IO.Path.Combine(dir, "f3_trace.txt"), true) { AutoFlush = true };
-                }
-                _w.WriteLine($"{UnityEngine.Time.frameCount} {UnityEngine.Time.time:0.000} {s}");
-            }
-            catch { }
-        }
-        public static string P(UnityEngine.Vector3 v) => $"({v.x:0.000},{v.y:0.000},{v.z:0.000})";
-        private static float Flat(UnityEngine.Vector3 a, UnityEngine.Vector3 b) { a.y = 0f; b.y = 0f; return UnityEngine.Vector3.Distance(a, b); }
-        public static void Row(string id, UnityEngine.AI.NavMeshAgent ag, System.Collections.Generic.IReadOnlyList<UnityEngine.Vector3> plan, int legs)
-        {
-            if (ag == null || !ag.isOnNavMesh) return;
-            id ??= "?";
-            if (!ag.pathPending && ag.hasPath && plan != null && (!Started.TryGetValue(id, out var was) || !ReferenceEquals(was, plan)))
-            {
-                Started[id] = plan;
-                var c = ag.path.corners;
-                var sb = new System.Text.StringBuilder();
-                sb.Append($"START {id} agent {c.Length}:"); foreach (var x in c) sb.Append(' ').Append(P(x));
-                sb.Append($" | plan {plan.Count}:"); foreach (var x in plan) sb.Append(' ').Append(P(x));
-                if (c.Length > 1 && plan.Count > 1)
-                {
-                    var a = c[1] - c[0]; a.y = 0f; var b = plan[1] - plan[0]; b.y = 0f;
-                    sb.Append($" | head {UnityEngine.Vector3.SignedAngle(b, a, UnityEngine.Vector3.up):0.00}deg startoff {new UnityEngine.Vector2(c[0].x - plan[0].x, c[0].z - plan[0].z).magnitude:0.0000} body {P(ag.transform.position)}");
-                }
-                L(sb.ToString());
-            }
-            if (UnityEngine.Time.time - _allAt > 0.5f) { _all = UnityEngine.Object.FindObjectsByType<UnityEngine.AI.NavMeshAgent>(UnityEngine.FindObjectsSortMode.None); _allAt = UnityEngine.Time.time; }
-            UnityEngine.AI.NavMeshAgent near = null; var nd = float.MaxValue;
-            foreach (var o in _all)
-            {
-                if (o == null || o == ag || !o.isActiveAndEnabled) continue;
-                var d = o.transform.position - ag.transform.position; d.y = 0f;
-                if (d.magnitude < nd) { nd = d.magnitude; near = o; }
-            }
-            L($"ROW {id} pos={P(ag.transform.position)} v={P(ag.velocity)} dv={P(ag.desiredVelocity)} steer={P(ag.steeringTarget)} next={P(ag.nextPosition)} pend={ag.pathPending} stale={ag.isPathStale} status={ag.pathStatus} corners={(ag.hasPath ? ag.path.corners.Length : 0)} near={(near != null ? near.name : "-")}@{nd:0.000} cap={ag.speed:0.000} legs={legs} dt={UnityEngine.Time.deltaTime:0.0000}");
-        }
-        public static void Queued(string id, UnityEngine.AI.NavMeshAgent ag, System.Collections.Generic.IReadOnlyList<UnityEngine.Vector3> now, int legs)
-        {
-            if (ag == null || !ag.isOnNavMesh) { L($"QUEUED {id ?? "?"} legs={legs} noagent"); return; }
-            var v = ag.velocity; v.y = 0f; var sp = v.magnitude;
-            var left = now != null && now.Count >= 2 ? Arrival.Left(now, ag.transform.position) : -1f;
-            var stopd = sp * sp / (2f * Arrival.Deceleration);
-            L($"QUEUED {id ?? "?"} legs={legs} left={left:0.000} v={sp:0.000} stopd={stopd:0.000} cap={ag.speed:0.000} pend={ag.pathPending} late={(left >= 0f && left < stopd + sp * UnityEngine.Time.deltaTime)}");
-        }
-        public static void Joint(string id, UnityEngine.AI.NavMeshAgent ag, bool atJoint, System.Collections.Generic.IReadOnlyList<UnityEngine.Vector3> now)
-        {
-            var v = ag.velocity; v.y = 0f;
-            var left = now != null && now.Count >= 2 ? Arrival.Left(now, ag.transform.position) : -1f;
-            L($"JOINT {id ?? "?"} trigger={(atJoint ? "atjoint" : "arrived")} left={left:0.000} v={v.magnitude:0.000} cap={ag.speed:0.000} pend={ag.pathPending} rem={(ag.pathPending ? -1f : ag.remainingDistance):0.000} pos={P(ag.transform.position)}");
-        }
-        public static void EdgeRow(string who, UnityEngine.Vector3 at, float hole, UnityEngine.Vector3 inside, UnityEngine.Vector3 toward, UnityEngine.Vector3? nw, UnityEngine.Vector3? old)
-        {
-            _edges++;
-            var why = EdgeWhy ?? "?"; Why[why] = Why.TryGetValue(why, out var n) ? n + 1 : 1;
-            var diff = nw.HasValue && old.HasValue ? Flat(nw.Value, old.Value) : (nw.HasValue != old.HasValue ? 99f : 0f);
-            if (diff > 0.02f) _edgeDiff++;
-            var hitd = EdgeHit.HasValue ? Flat(EdgeHit.Value, at) / UnityEngine.Mathf.Max(1e-4f, hole) : -1f;
-            var line = $"{who} hole={hole:0.000} inside={P(inside)} toward={P(toward)} new={(nw.HasValue ? P(nw.Value) + $"@{Flat(nw.Value, at):0.000}" : "null")} old={(old.HasValue ? P(old.Value) + $"@{Flat(old.Value, at):0.000}" : "null")} why={why} hit/hole={hitd:0.000} diff={diff:0.000}";
-            if (D4) L("EDGE D4 " + line);
-            else if (diff > 0.02f && _edgeLines < 400) { _edgeLines++; L("EDGE " + line); }
-            if (_edges % 500 == 0) L($"EDGESUM calls={_edges} differ>2cm={_edgeDiff} why={string.Join(",", System.Linq.Enumerable.Select(Why, kv => kv.Key + ":" + kv.Value))}");
         }
     }
 }

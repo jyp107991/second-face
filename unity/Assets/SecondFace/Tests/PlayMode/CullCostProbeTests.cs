@@ -11,7 +11,7 @@ using UnityEngine.TestTools;
 
 namespace SecondFace.Tests
 {
-    /// <summary>TEMP probe (relaunch 24, u30; never committed): the fighters' Animator cost off-screen, culled only in their transforms
+    /// <summary>TEMP probe v2 (relaunch 24, after u30; never committed): the fighters' Animator cost off-screen, culled only in their transforms
     /// (the fight's setting, ruled 2026-12-02) against culled completely (a townsperson's own), at the player's turn of Shale's raiders'
     /// fight: the animation's player-loop markers per frame over 120 frames each way, with the cameras as they are and with them off.</summary>
     public class CullCostProbeTests
@@ -42,35 +42,47 @@ namespace SecondFace.Tests
             var handles = new List<ProfilerRecorderHandle>(); ProfilerRecorderHandle.GetAvailable(handles);
             var named = handles.Select(h => (H: h, D: ProfilerRecorderHandle.GetDescription(h))).Where(x => x.D.Name != null && (x.D.Name.Contains("Animat") || x.D.Name.Contains("Director"))).ToList();
             Debug.Log("CULLPROBE markers: " + string.Join("; ", named.Select(x => $"{x.D.Name} [{x.D.Category.Name}]").Take(80)));
-            var want = named.Where(x => x.D.Name == "PreLateUpdate.DirectorUpdateAnimationBegin" || x.D.Name == "PreLateUpdate.DirectorUpdateAnimationEnd"
-                                        || x.D.Name.StartsWith("Animators.") || x.D.Name.StartsWith("Animator.")).GroupBy(x => x.D.Name).Select(g => g.First()).Take(16).ToList();
+            // (v2: the animators' whole update and its jobs by name; v1 took the first 16 "Animator." markers and missed them)
+            var names = new[] { "Animators.Update", "Animators.PrepareFirstPass", "Animators.PrepareSecondPass", "Animators.ProcessGraphJob", "Animators.ProcessAnimationsJob",
+                                "Animator.ProcessGraph", "Animator.ProcessAnimations", "Animators.WriteJob", "Animators.RetargeterJob", "Animators.IKAndTwistBoneJob",
+                                "Animators.FireAnimationEventsAndBehaviours", "Animators.ApplyOnAnimatorMove", "Animators.WriteProperties", "Director.ProcessFrame", "Director.PrepareFrame" };
+            // (and skinning, ruled 2026-12-02: the markers whose names hold "Skin")
+            var skin = handles.Select(h => (H: h, D: ProfilerRecorderHandle.GetDescription(h))).Where(x => x.D.Name != null && x.D.Name.Contains("Skin")).ToList();
+            Debug.Log("CULLPROBE skinning markers: " + string.Join("; ", skin.Select(x => $"{x.D.Name} [{x.D.Category.Name}]").Take(40)));
+            var want = named.Where(x => names.Contains(x.D.Name)).Concat(skin.Where(x => x.D.Name.StartsWith("Skin") || x.D.Name.StartsWith("MeshSkinning") || x.D.Name.Contains("SkinnedMesh")).Take(8))
+                            .GroupBy(x => x.D.Name).Select(g => g.First()).ToList();
+            Debug.Log("CULLPROBE recording: " + string.Join(", ", want.Select(x => x.D.Name)) + $" (asked {names.Length})");
             var recs = want.Select(x => new ProfilerRecorder(x.H, 1, ProfilerRecorderOptions.Default)).ToList();
             foreach (var r in recs) r.Start();
             var cams = Camera.allCameras.Where(x => x != null && x.enabled).ToList();
             var rows = new List<string>();
-            IEnumerator Window(string name, bool camsOn, bool complete)
+            // (three modes for the changed fighters, ruled 2026-12-02: CullCompletely, CullUpdateTransforms, AlwaysAnimate; each twice, in the
+            // order 1 2 3 3 2 1 against drift; the cameras as they are: under the test runner no renderer is ever visible, u30's v1)
+            var sums = new Dictionary<AnimatorCullingMode, double[]>(); var offs = new Dictionary<AnimatorCullingMode, double>(); var dts = new Dictionary<AnimatorCullingMode, double>(); var ns = new Dictionary<AnimatorCullingMode, int>();
+            IEnumerator Window(AnimatorCullingMode mode)
             {
-                foreach (var x in changed) x.A.cullingMode = complete ? AnimatorCullingMode.CullCompletely : AnimatorCullingMode.CullUpdateTransforms;
-                foreach (var cam in cams) if (cam != null) cam.enabled = camsOn;
+                foreach (var x in changed) x.A.cullingMode = mode;
                 for (var i = 0; i < 10; i++) yield return null;
-                var sums = new double[recs.Count]; var off = 0.0; var dt = 0.0; const int n = 120;
+                if (!sums.ContainsKey(mode)) { sums[mode] = new double[recs.Count]; offs[mode] = 0; dts[mode] = 0; ns[mode] = 0; }
+                const int n = 120;
                 for (var i = 0; i < n; i++)
                 {
                     yield return null;
-                    for (var k = 0; k < recs.Count; k++) sums[k] += recs[k].LastValue / 1e6;
-                    off += changed.Count(x => !x.R.Any(r => r != null && r.isVisible));
-                    dt += Time.unscaledDeltaTime * 1000.0;
+                    for (var k = 0; k < recs.Count; k++) sums[mode][k] += recs[k].LastValue / 1e6;
+                    offs[mode] += changed.Count(x => !x.R.Any(r => r != null && r.isVisible));
+                    dts[mode] += Time.unscaledDeltaTime * 1000.0; ns[mode] += 1;
                 }
-                var line = $"CULLPROBE window {name}: cameras {(camsOn ? "on" : "off")}, changed fighters {(complete ? "CullCompletely" : "CullUpdateTransforms")}, off-screen of them {off / n:0.00} of {changed.Count}, frame {dt / n:0.00} ms; " +
-                           string.Join("; ", Enumerable.Range(0, recs.Count).Select(k => $"{want[k].D.Name} {sums[k] / n:0.0000} ms"));
-                rows.Add(line); Debug.Log(line);
             }
-            yield return Window("A", true, false);
-            yield return Window("B", true, true);
-            yield return Window("C", false, false);
-            yield return Window("D", false, true);
+            foreach (var m in new[] { AnimatorCullingMode.CullCompletely, AnimatorCullingMode.CullUpdateTransforms, AnimatorCullingMode.AlwaysAnimate, AnimatorCullingMode.AlwaysAnimate, AnimatorCullingMode.CullUpdateTransforms, AnimatorCullingMode.CullCompletely })
+                yield return Window(m);
+            foreach (var m in sums.Keys)
+            {
+                var off = offs[m] / ns[m];
+                var line = $"CULLPROBE mode {m}: {ns[m]} frames, off-screen fighters {off:0.00} of {changed.Count}, frame {dts[m] / ns[m]:0.00} ms; " +
+                           string.Join("; ", Enumerable.Range(0, recs.Count).Select(k => $"{want[k].D.Name} {sums[m][k] / ns[m]:0.0000} ms ({(sums[m][k] - sums[AnimatorCullingMode.CullCompletely][k]) / ns[m] / System.Math.Max(1.0, off):+0.0000;-0.0000} per off-screen fighter vs CullCompletely)"));
+                Debug.Log(line);
+            }
             foreach (var x in changed) x.A.cullingMode = AnimatorCullingMode.CullUpdateTransforms;
-            foreach (var cam in cams) if (cam != null) cam.enabled = true;
             foreach (var r in recs) r.Dispose();
             Assert.That(recs.Count, Is.GreaterThan(0), "an animation marker to read");
         }

@@ -1174,6 +1174,7 @@ namespace SecondFace.Game.Fighting
         {
             yield return steps;
             _handingBack = false;
+            HandedBack();
         }
 
         private void StopHandBack()
@@ -1181,7 +1182,23 @@ namespace SecondFace.Game.Fighting
             _handingBack = false; _sheatheDue = false;
             if (_handBack != null) { StopCoroutine(_handBack); _handBack = null; }
             if (_sheathing != null) { StopCoroutine(_sheathing); _sheathing = null; }
+            HandedBack();
         }
+
+        private System.Action _afterHandBack;
+
+        /// <summary>Runs <paramref name="then"/> once this body's hand-back has ended: at once when none runs; also when it is stopped (a later
+        /// fight's view takes the body, <see cref="Ensure"/>) or the body is put away (<see cref="OnDisable"/>). The fight puts the body's
+        /// Animator culling back here (ruled 2026-12-02: the hand-back reads the Animator's state, which a completely culled Animator
+        /// off-screen never moves on).</summary>
+        public void AfterHandBack(System.Action then)
+        {
+            if (then == null) return;
+            if (!_handingBack) { then(); return; }
+            _afterHandBack += then;
+        }
+
+        private void HandedBack() { var t = _afterHandBack; _afterHandBack = null; t?.Invoke(); }
 
         private IEnumerator SheatheLater(float after)
         {

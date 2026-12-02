@@ -157,7 +157,7 @@ namespace SecondFace.Game.Play
                 catch (System.Exception e) { Debug.LogWarning($"Combat: a fighter's view did not end with the fight left: {e.Message}"); }
             }
             AbandonCarves();
-            Uncull();
+            UncullAfterHandBacks();
             ShowBar(false);
             _battle = null; _acting = null; _pit = null; _undo = null; _playerDone = false; LastSummary = null;
             _bodies.Clear(); _people.Clear(); _controlled.Clear(); _companions.Clear(); _fallen.Clear(); _views.Clear(); _portraits.Clear(); _intents.Clear();
@@ -304,7 +304,8 @@ namespace SecondFace.Game.Play
         /// <summary>The fighters' Animators whose culling the fight changed, with what they had (ruled 2026-12-02). A townsperson's is culled
         /// completely (<see cref="PeopleService.Animate"/>), which stops its state machine while no camera sees it, and the fight reads that
         /// state back (the fighter's Current: a crouch into cover off-screen stood 4 s mid-transition, u29). For the fight they run with only
-        /// their transforms culled, put back as the fight ends (<see cref="Finish"/>, <see cref="FinishBout"/>) or is left (<see cref="Abandon"/>).</summary>
+        /// their transforms culled, each put back when its own hand-back ends (<see cref="UncullAfterHandBacks"/>), as the fight ends
+        /// (<see cref="Finish"/>, <see cref="FinishBout"/>) or is left (<see cref="Abandon"/>).</summary>
         private readonly Dictionary<Animator, AnimatorCullingMode> _culls = new();
 
         private void CullForTheFight()
@@ -322,6 +323,22 @@ namespace SecondFace.Game.Play
         private void Uncull()
         {
             foreach (var kv in _culls) if (kv.Key != null) kv.Key.cullingMode = kv.Value;
+            _culls.Clear();
+        }
+
+        /// <summary>Each fighter's culling put back once its own hand-back has ended (ruled 2026-12-02): the hand-back waits on the Animator's
+        /// state (the relax, a get-up), which a completely culled Animator off-screen never moves on, so put back at the fight's end it waited
+        /// out its bound (3 s, a get-up's 14 s) while the routine walked the body. At once for a body with no fighter or no hand-back.</summary>
+        private void UncullAfterHandBacks()
+        {
+            foreach (var kv in _culls)
+            {
+                var a = kv.Key; var mode = kv.Value;
+                if (a == null) continue;
+                var f = a.GetComponent<SecondFace.Game.Fighting.Fighter>();
+                if (f != null) f.AfterHandBack(() => { if (a != null) a.cullingMode = mode; });
+                else a.cullingMode = mode;
+            }
             _culls.Clear();
         }
 
@@ -534,7 +551,7 @@ namespace SecondFace.Game.Play
             // (their routines back last, once the fight is over (ruled 2026-12-02): released before its end sequence, the town's routines
             // walked the fighters off while the fight still held the stage, u27)
             foreach (var p in _people.Values) if (p != null) p.Held = false;
-            Uncull();
+            UncullAfterHandBacks();
             LetBystandersGo();
             if (Walkabout.Nav != null) Walkabout.Nav.Changed -= NavChanged;
             Walkabout.Quests.Update();
@@ -562,7 +579,7 @@ namespace SecondFace.Game.Play
             _battle = null;
             _pit = null;
             foreach (var p in _people.Values) if (p != null) p.Held = false;   // (their routines back last, as Finish's)
-            Uncull();
+            UncullAfterHandBacks();
             LetBystandersGo();
             if (Walkabout.Nav != null) Walkabout.Nav.Changed -= NavChanged;
             Walkabout.Quests.Update();

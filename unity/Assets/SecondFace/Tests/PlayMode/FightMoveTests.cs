@@ -61,7 +61,6 @@ namespace SecondFace.Tests
             public bool Joined; public Move Next; public float V0; public int EndFrame = -1;
             /// <summary>The body's agent's radius and acceleration as the move began (a fallen body may be gone by the judging).</summary>
             public float Radius = 0.28f, TurnAccel = 6f;
-            public int F0Temp;   // TraceTemp
         }
 
         /// <summary>A move's distance left from <paramref name="at"/> (ruled 2026-11-28, the game's own definition, Arrival.Left, written
@@ -392,18 +391,14 @@ namespace SecondFace.Tests
                 double dx = WorldOrigin.WorldX(dest.Value.x), dz = WorldOrigin.WorldZ(dest.Value.z);
                 var hole = c.HoleOf(s);
                 b.ClearPaths();
-                SecondFace.Game.Play.TraceTemp24.D4 = true; SecondFace.Game.Play.TraceTemp24.L($"D4CASE {s.C.Id} carved: from, then into");   // TraceTemp
                 var from = b.Geometry.Path(s, dx, dz); var into = b.Geometry.Path(me, s.PX, s.PZ);
-                SecondFace.Game.Play.TraceTemp24.D4 = false;   // TraceTemp
                 Assert.That(from.Count, Is.GreaterThanOrEqualTo(2), $"{s.C.Id}: a whole path from its carved place");
                 Assert.That(into.Count, Is.GreaterThanOrEqualTo(2), $"{s.C.Id}: a whole path to its carved place");
                 double lc = Len(from), lcTo = Len(into);
                 typeof(Combat).GetMethod("Uncarve", Np).Invoke(c, new object[] { s });
                 for (var i = 0; i < 3; i++) yield return null;
                 b.ClearPaths();
-                SecondFace.Game.Play.TraceTemp24.D4 = true; SecondFace.Game.Play.TraceTemp24.L($"D4CASE {s.C.Id} uncarved: from, then into");   // TraceTemp
                 var fromU = b.Geometry.Path(s, dx, dz); var intoU = b.Geometry.Path(me, s.PX, s.PZ);
-                SecondFace.Game.Play.TraceTemp24.D4 = false;   // TraceTemp
                 double lu = Len(fromU), luTo = Len(intoU);
                 Stand(c, s);
                 for (var i = 0; i < 3; i++) yield return null;
@@ -449,14 +444,10 @@ namespace SecondFace.Tests
                 double bx = WorldOrigin.WorldX(beyond.x), bz = WorldOrigin.WorldZ(beyond.z), ox = me.PX, oz = me.PZ;
                 double Into() { b.BeginTrial(); try { me.Place(bx, bz); return Len(b.Geometry.Path(me, tgt.PX, tgt.PZ)); } finally { me.Place(ox, oz); b.EndTrial(); } }
                 var hole = c.HoleOf(tgt);
-                SecondFace.Game.Play.TraceTemp24.D4 = true; SecondFace.Game.Play.TraceTemp24.L($"D4CASE obstacle {tgt.C.Id} carved into");   // TraceTemp
                 var lcTo = Into();
-                SecondFace.Game.Play.TraceTemp24.D4 = false;   // TraceTemp
                 typeof(Combat).GetMethod("Uncarve", Np).Invoke(c, new object[] { tgt });
                 for (var i = 0; i < 3; i++) yield return null;
-                SecondFace.Game.Play.TraceTemp24.D4 = true; SecondFace.Game.Play.TraceTemp24.L($"D4CASE obstacle {tgt.C.Id} uncarved into");   // TraceTemp
                 var luTo = Into();
-                SecondFace.Game.Play.TraceTemp24.D4 = false;   // TraceTemp
                 Stand(c, tgt);
                 for (var i = 0; i < 3; i++) yield return null;
                 Debug.Log($"FightMoveTests: D4 beside an obstacle: {tgt.C.Id} at ({spot.Value.X:0.00},{spot.Value.Z:0.00}) (hole {hole:0.000}), the walker's place 3 m beyond it: into it {lcTo:0.000} m carved, {luTo:0.000} uncarved");
@@ -616,19 +607,6 @@ namespace SecondFace.Tests
             // (as the game brings a body into cover, ruled 2026-12-02: crouched, an aim, and the aim lowered with nothing done, the view's own
             // Lower after its quiet; the crouch alone left the body at its idle, u28)
             a1.C.Stance = Stances.Crouch; v1.OnStance(Stances.Crouch);
-            var tfa = v1.Fighter.Animator;   // TraceTemp
-            var trs = v1.Body.GetComponentsInChildren<Renderer>();   // TraceTemp
-            var tnames = (Dictionary<int, string>)typeof(SecondFace.Game.Fighting.Fighter).GetField("Names", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static).GetValue(null);   // TraceTemp
-            var tfull = typeof(SecondFace.Game.Fighting.Fighter).GetField("_full", Np); var twant = typeof(SecondFace.Game.Fighting.Fighter).GetField("_fullWant", Np);   // TraceTemp
-            string TN(int h) => tnames.TryGetValue(h, out var n) ? n : h.ToString();   // TraceTemp
-            string TRow(float tt)   // TraceTemp
-            {
-                var full = (int)tfull.GetValue(v1.Fighter);
-                var cur = tfa.GetCurrentAnimatorStateInfo(full); var nxt = tfa.GetNextAnimatorStateInfo(full); var tr = tfa.IsInTransition(full);
-                return $"CROUCHTRACE f={Time.frameCount} t={tt:0.000} Current={v1.Fighter.Current} cur={TN(cur.shortNameHash)}@{cur.normalizedTime:0.00} next={(tr ? TN(nxt.shortNameHash) : "-")} w={tfa.GetLayerWeight(full):0.00} want={twant.GetValue(v1.Fighter)} vis={trs.Any(r => r != null && r.isVisible)} cull={tfa.cullingMode} animOn={tfa.isActiveAndEnabled} stance={a1.C.Stance} who={a1.C.Id}";
-            }
-            var tTT = Time.realtimeSinceStartup; var tN = 0;   // TraceTemp: the crouch and the walk from cover, each frame (at most 1500), not waited on
-            var tw = new GameObject("crouch trace").AddComponent<EachFrame>(); tw.Tick = () => { if (tN++ < 1500 && v1 != null && tfa != null) Debug.Log(TRow(Time.realtimeSinceStartup - tTT)); };   // TraceTemp
             var foe1 = b.Units.First(h => h.Hostile && h.Alive && c.BodyOf(h) != null);
             yield return v1.OnAim(c.BodyOf(foe1).position);
             t0 = Time.realtimeSinceStartup;
@@ -639,13 +617,11 @@ namespace SecondFace.Tests
             var g1 = Spot(a1, v1.Body.position, 3f, 0);
             Assert.That(g1, Is.Not.Null, "a spot for the move from cover");
             a1.C.Stance = Stances.Stand; v1.OnStance(Stances.Stand);
-            Debug.Log("ASK " + TRow(-1f));   // TraceTemp
             Assert.That(v1.Fighter.Current, Does.StartWith("cover_hold"), "still in cover as the walk is asked for");
             c.StartCoroutine((IEnumerator)moveM.Invoke(c, new object[] { a1, g1.Value }));
             t0 = Time.realtimeSinceStartup;
             while (Time.realtimeSinceStartup - t0 < 15f && !ended.Any(e => e.U == a1)) yield return null;
             Arrived(a1, "a move from cover", 1);
-            Object.Destroy(tw.gameObject);   // TraceTemp
             Stand(c, a1);
             // (2) from prone: the rise to a crouch before the walk
             var a2 = allies[1]; var v2 = (SecondFace.Game.Fighting.AnimatedUnitView)views[a2];
@@ -876,7 +852,6 @@ namespace SecondFace.Tests
                 void Begun(BattleUnit u, Transform body, Vector3 from, Vector3 goal, float planned, IReadOnlyList<Vector3> corners)
                 {
                     var m = new Move { Unit = u.C.Id, From = from, Goal = goal, Planned = planned, Body = body, Animator = body.GetComponentInChildren<Animator>() };
-                    m.F0Temp = Time.frameCount;   // TraceTemp
                     if (corners != null) m.Corners.AddRange(corners);
                     var mag = body.GetComponent<UnityEngine.AI.NavMeshAgent>();
                     if (mag != null) { var v0 = mag.velocity; v0.y = 0f; m.V0 = v0.magnitude; }
@@ -920,7 +895,7 @@ namespace SecondFace.Tests
                     {
                         var st = (m.At[i] - m.At[i - 1]).magnitude; walked += st;
                     }
-                    var who = $"{tag} {m.Unit}'s move of {m.Planned:0.00} m [f{m.F0Temp}-{m.EndFrame}]";   // TraceTemp
+                    var who = $"{tag} {m.Unit}'s move of {m.Planned:0.00} m";
                     metres += walked;
                     if (!m.Joined && off > 0.005f)
                     {
@@ -1006,7 +981,7 @@ namespace SecondFace.Tests
                     if (sp.Count > 2)
                     {
                         var peak = sp.Max();
-                        for (var i = 1; i < sp.Count; i++) if (sp[i - 1] - sp[i] > 0.25f * Mathf.Max(0.5f, peak)) { bad.Add($"{who}: the locomotion's Speed drops {sp[i - 1]:0.00} -> {sp[i]:0.00} in a frame (no stop blend) [TraceTemp at move frame {(last.Count > 0 ? last[0] : end) + i}]"); break; }
+                        for (var i = 1; i < sp.Count; i++) if (sp[i - 1] - sp[i] > 0.25f * Mathf.Max(0.5f, peak)) { bad.Add($"{who}: the locomotion's Speed drops {sp[i - 1]:0.00} -> {sp[i]:0.00} in a frame (no stop blend)"); break; }
                         if (!m.Cut && sp[^1] > 0.15f) bad.Add($"{who}: the locomotion's Speed still {sp[^1]:0.00} half a second after the stop");
                         if (m.Cut) cut++;
                     }
