@@ -117,11 +117,22 @@ namespace SecondFace.Tests
         }
 
         /// <summary>README v2 §2: one-shots that travel over 15 cm are applied (or cut); none is baked in place to slide back
-        /// at its end. A loop or an in-place one-shot is baked.</summary>
+        /// at its end. A loop or an in-place one-shot is baked. Since 2026-12-02 (ruled on the root-motion probe, u32) a one-shot whose
+        /// played window has no step event (a foot lifting and landing 1 cm or more from its lift, by the gate's foot contact) bakes
+        /// its travel whatever it travels: the transform marks where the person stands (<see cref="NoStepEvent"/>).</summary>
+        /// <summary>The played clips with no step event in their window though their sidecars say they travel (the root-motion
+        /// probe v2, u32: steps read on each clip's own actor at 60 Hz over each state's window).</summary>
+        private static readonly HashSet<string> NoStepEvent = new()
+        {
+            "crouch_down_f_accad", "rise_f_built", "rise_long_f_built", "cover_leave_m_built", "cover_leave_f_built", "step_pivot_u_1323", "step_pivot_u_1323_mir",
+        };
+
         [Test]
         public void RootMotionAgreesWithEachClipsTravel()
         {
             var wrong = new List<string>();
+            foreach (var n in NoStepEvent)
+                if (CombatMotion.Clip(n) is not { } nc || nc.XZ != RootXZ.Bake) wrong.Add($"{n}: no step event in its window, but not baked");
             foreach (var c in CombatMotion.Clips.Concat(CombatMotion.Spare))
             {
                 var side = Side(c.Name);
@@ -129,7 +140,7 @@ namespace SecondFace.Tests
                 var root = side.Value<bool?>("root") ?? false;
                 var travel = side["travel_m"] is JArray arr && arr.Count >= 2 ? System.Math.Sqrt(arr[0].Value<double>() * arr[0].Value<double>() + arr[1].Value<double>() * arr[1].Value<double>()) : 0.0;
                 if (loop && c.XZ != RootXZ.Bake) wrong.Add($"{c.Name}: a loop plays in place");
-                if (!loop && root && c.XZ != RootXZ.Apply) wrong.Add($"{c.Name}: travels {travel:0.00} m (root: true) but is baked in place");
+                if (!loop && root && c.XZ != RootXZ.Apply && !NoStepEvent.Contains(c.Name)) wrong.Add($"{c.Name}: travels {travel:0.00} m (root: true) but is baked in place");
                 if (!root && c.XZ == RootXZ.Apply) wrong.Add($"{c.Name}: applied, but its sidecar says it stays within 15 cm");
                 if (c.Turn && c.XZ != RootXZ.Apply) wrong.Add($"{c.Name}: a turn applied without its travel");
                 if (c.Turn && c.DropTurn) wrong.Add($"{c.Name}: its turn both applied and dropped");

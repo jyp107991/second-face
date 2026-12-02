@@ -1423,6 +1423,33 @@ namespace SecondFace.Tests
             while (Time.realtimeSinceStartup - t0 < 5f && Combat.HeldAgents.Any(a => a != null)) yield return null;
             Assert.That(Combat.HeldAgents.Where(a => a != null), Is.Empty, "the fight left holds no agent off");
             Assert.That(Object.FindObjectsByType<UnityEngine.AI.NavMeshObstacle>(FindObjectsSortMode.None).Count(o => o.name.StartsWith("carve ")), Is.EqualTo(0), "no carve left after the load");
+            // the town stood again first (ruled 2026-12-02 after u32: two people stood when these checks and the routines' were read):
+            // its precondition, the standing set is the one the schedule and the town's reach make: every resident whose routine has them
+            // out at this hour (not asleep indoors, not away, not with the player) and whose place by it lies within the town's reach
+            // of the walker (PeopleService.Near), and nobody else
+            yield return BootTests.TownSettled(() => walk.Townsfolk, "the town's people after the load");
+            {
+                var hourAt = walk.Stage != null && walk.Stage.Clock != null ? walk.Stage.Clock.Hour : 12.0;
+                var towns = (System.Collections.IDictionary)typeof(PeopleService).GetField("_towns", Np).GetValue(walk.People);
+                var expected = new List<Resident>();
+                foreach (var tw in towns.Values)
+                {
+                    var tt = tw.GetType();
+                    if (tt.GetField("Place").GetValue(tw) == null || tt.GetField("Folk").GetValue(tw) is not Townsfolk folk) continue;
+                    foreach (Resident r in (System.Collections.IEnumerable)tt.GetField("Residents").GetValue(tw))
+                    {
+                        var e = SecondFace.Core.Npc.Routine.Now(r.Placement, r.Def, hourAt);
+                        if (SecondFace.Core.Npc.Routine.Hidden(e) || g.World.Party.Contains(r.Def.Id)) continue;
+                        if (FlatTo(folk.Where(r.Map, r.Post, e), walk.People.Focus.position) <= walk.People.Near) expected.Add(r);
+                    }
+                }
+                var standing = walk.People.StandingPeople.ToList();
+                var missing = expected.Where(r => r.Person == null || !standing.Contains(r.Person)).Select(r => r.Id).ToList();
+                var extra = standing.Where(p => !expected.Any(r => r.Person == p)).Select(p => p.Def?.Id ?? p.name).ToList();
+                Debug.Log($"FightMoveTests: after the load the town stood: {standing.Count} standing, {expected.Count} by the schedule at {hourAt:0.000} h");
+                Assert.That(expected, Is.Not.Empty, "residents the schedule has out near the walker (else this proves nothing)");
+                Assert.That(missing.Concat(extra), Is.Empty, $"the precondition: the town stood as its schedule has it (missing: {string.Join(", ", missing)}; extra: {string.Join(", ", extra)})");
+            }
             yield return null;
             var notOn = walk.People.StandingPeople.Where(p => p != null && p.isActiveAndEnabled && !p.Inside && p.Agent != null)
                 .Where(p => !(p.GetComponentInChildren<SecondFace.Game.People.Ragdoll>() is { } rg && (rg.Fallen || rg.Blending)))
