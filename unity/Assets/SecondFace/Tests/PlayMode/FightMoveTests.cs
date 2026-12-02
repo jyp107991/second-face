@@ -302,7 +302,7 @@ namespace SecondFace.Tests
             Assert.That(lateral, Is.LessThanOrEqualTo(ag.radius + 2f * FloatStep(1000f)), "the body keeps within its own radius of the plan");
             Assert.That(closest, Is.GreaterThanOrEqualTo(ag.radius + sR - 0.01f), "the mover never overlaps the standing body");
             Assert.That(Mathf.Abs(walked - mv.Planned), Is.LessThanOrEqualTo(0.05f * mv.Planned), "the metres walked are the planned path's");
-            Assert.That(mv.Planned, Is.LessThanOrEqualTo(spent * (float)Battle.MetresPerAp + 1e-3f), "the AP spent paid for the planned metres");
+            Assert.That(mv.Planned, Is.LessThanOrEqualTo(spent * (float)(Battle.MetresPerAp / Stances.MoveMul(mover.C.Stance)) + 1e-3f), "the AP spent paid for the planned metres (at the stance walked)");
             Assert.That(stillOff, Is.LessThanOrEqualTo(0.01f), "the standing body stayed on its place");
             Stand(c, mover);
             // (5) the melee move: to the spot just outside a standing enemy's hole on the mover's side
@@ -387,6 +387,52 @@ namespace SecondFace.Tests
                 checkedN++;
             }
             Assert.That(checkedN, Is.GreaterThan(0), "a standing unit with open ground 5 m off (else this proves nothing)");
+            // (ii) a target beside an obstacle, the straight line from the walker's place crossing it (ruled 2026-12-02): a standing unit moved
+            // by the fight's own move to a spot with an obstacle round it, the walker's place put beyond the obstacle (a trial's place)
+            {
+                var moveM = typeof(Combat).GetMethod("MoveUnit", Np);
+                var tgt = b.Units.Where(u => u != me && u.Alive && c.Carved(u) && !u.Hostile).OrderBy(u => Tactics.Dist(u.PX, u.PZ, me.PX, me.PZ)).FirstOrDefault()
+                          ?? b.Units.First(u => u != me && u.Alive && c.Carved(u));
+                (double X, double Z)? spot = null; Vector3 beyond = default; var tb = c.BodyOf(tgt);
+                for (var gx = -6.0; gx <= 6.0 && spot == null; gx += 0.5)
+                    for (var gz = -6.0; gz <= 6.0 && spot == null; gz += 0.5)
+                    {
+                        double x = tgt.PX + gx, z = tgt.PZ + gz;
+                        var pieces = b.Geometry.CoverAround(x, z);
+                        if (pieces.Count == 0 || b.Units.Any(o => o != tgt && o.Alive && Tactics.Dist(o.PX, o.PZ, x, z) < 1.2)) continue;
+                        if (!UnityEngine.AI.NavMesh.SamplePosition(WorldOrigin.ToUnity(x, tb.position.y, z), out var xh, 0.2f, UnityEngine.AI.NavMesh.AllAreas)) continue;
+                        foreach (var cp in pieces)
+                        {
+                            var dir = new Vector3((float)cp.DX, 0f, (float)cp.DZ);
+                            if (!UnityEngine.AI.NavMesh.SamplePosition(xh.position + dir * 3f, out var ph, 0.5f, UnityEngine.AI.NavMesh.AllAreas)) continue;
+                            if (!UnityEngine.AI.NavMesh.Raycast(ph.position, xh.position, out _, UnityEngine.AI.NavMesh.AllAreas)) continue;   // (the straight line must cross the obstacle)
+                            var pp = new UnityEngine.AI.NavMeshPath();
+                            if (!UnityEngine.AI.NavMesh.CalculatePath(ph.position, xh.position, UnityEngine.AI.NavMesh.AllAreas, pp) || pp.status != UnityEngine.AI.NavMeshPathStatus.PathComplete) continue;
+                            spot = (WorldOrigin.WorldX(xh.position.x), WorldOrigin.WorldZ(xh.position.z)); beyond = ph.position; break;
+                        }
+                    }
+                Assert.That(spot, Is.Not.Null, $"a spot beside an obstacle within 6 m of {tgt.C.Id}, with walkable ground 3 m beyond it whose straight line crosses it (else this proves nothing)");
+                yield return Free(c, tgt);
+                tgt.C.Ap = CombatRules.MaxAp(tgt.C);
+                yield return (IEnumerator)moveM.Invoke(c, new object[] { tgt, WorldOrigin.ToUnity(spot.Value.X, tb.position.y, spot.Value.Z) });
+                t0 = Time.realtimeSinceStartup;
+                while (Time.realtimeSinceStartup - t0 < 12f && c.ViewFor(tgt) is { Moving: true }) yield return null;
+                Stand(c, tgt);
+                for (var i = 0; i < 3; i++) yield return null;
+                double bx = WorldOrigin.WorldX(beyond.x), bz = WorldOrigin.WorldZ(beyond.z), ox = me.PX, oz = me.PZ;
+                double Into() { b.BeginTrial(); try { me.Place(bx, bz); return Len(b.Geometry.Path(me, tgt.PX, tgt.PZ)); } finally { me.Place(ox, oz); b.EndTrial(); } }
+                var hole = c.HoleOf(tgt);
+                var lcTo = Into();
+                typeof(Combat).GetMethod("Uncarve", Np).Invoke(c, new object[] { tgt });
+                for (var i = 0; i < 3; i++) yield return null;
+                var luTo = Into();
+                Stand(c, tgt);
+                for (var i = 0; i < 3; i++) yield return null;
+                Debug.Log($"FightMoveTests: D4 beside an obstacle: {tgt.C.Id} at ({spot.Value.X:0.00},{spot.Value.Z:0.00}) (hole {hole:0.000}), the walker's place 3 m beyond it: into it {lcTo:0.000} m carved, {luTo:0.000} uncarved");
+                Assert.That(lcTo, Is.GreaterThan(0.0), "a whole path to the target beside the obstacle, carved");
+                Assert.That(luTo, Is.GreaterThan(0.0), "and uncarved");
+                Assert.That(System.Math.Abs(lcTo - luTo), Is.LessThanOrEqualTo(hole), "a walk to a target beside an obstacle within its hole's radius of the uncarved mesh's");
+            }
             // the mesh built again mid-fight (once no build is under way): every carve reads again
             var nav = walk.Nav;
             var buildF = typeof(WorldNav).GetField("_build", Np);
@@ -539,21 +585,6 @@ namespace SecondFace.Tests
             // (as the game brings a body into cover, ruled 2026-12-02: crouched, an aim, and the aim lowered with nothing done, the view's own
             // Lower after its quiet; the crouch alone left the body at its idle, u28)
             a1.C.Stance = Stances.Crouch; v1.OnStance(Stances.Crouch);
-            {   // TraceTemp (relaunch 23): (c) the crouch, each frame for up to 4 s
-                var tfa = v1.Fighter.Animator;
-                var tnames = (Dictionary<int, string>)typeof(SecondFace.Game.Fighting.Fighter).GetField("Names", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static).GetValue(null);
-                var tfull = typeof(SecondFace.Game.Fighting.Fighter).GetField("_full", Np); var twant = typeof(SecondFace.Game.Fighting.Fighter).GetField("_fullWant", Np);
-                string TN(int h) => tnames.TryGetValue(h, out var n) ? n : h.ToString();
-                var tt = Time.realtimeSinceStartup;
-                while (true)
-                {
-                    var full = (int)tfull.GetValue(v1.Fighter);
-                    var cur = tfa.GetCurrentAnimatorStateInfo(full); var nxt = tfa.GetNextAnimatorStateInfo(full); var tr = tfa.IsInTransition(full);
-                    Debug.Log($"CROUCHTRACE f={Time.frameCount} t={Time.realtimeSinceStartup - tt:0.000} Current={v1.Fighter.Current} cur={TN(cur.shortNameHash)}@{cur.normalizedTime:0.00} next={(tr ? TN(nxt.shortNameHash) : "-")} w={tfa.GetLayerWeight(full):0.00} want={twant.GetValue(v1.Fighter)} crouchP={tfa.GetBool(SecondFace.Core.Combat.CombatMotion.CrouchParam)} arms={tfa.GetInteger(SecondFace.Core.Combat.CombatMotion.ArmsParam)} Crouched={v1.Fighter.Crouched} moving={v1.Fighter.Moving} stance={a1.C.Stance} animOn={tfa.isActiveAndEnabled}");
-                    if (Time.realtimeSinceStartup - tt >= 4f || (v1.Fighter.Current ?? "").StartsWith("cover_hold")) break;
-                    yield return null;
-                }
-            }
             var foe1 = b.Units.First(h => h.Hostile && h.Alive && c.BodyOf(h) != null);
             yield return v1.OnAim(c.BodyOf(foe1).position);
             t0 = Time.realtimeSinceStartup;
@@ -950,6 +981,51 @@ namespace SecondFace.Tests
             Assert.That(yOff, Is.GreaterThan(0), "some walking frame with the body's height more than 2 cm off its place's, a slope or a step (else the height check proves nothing)");
         }
 
+
+        /// <summary>A hypothetical evaluation leaves the fight's shared state as it was (ruled 2026-12-02): an intent's trial moves and a
+        /// threat's trial stand (Core PredictIntent, ThreatsAt) put a unit where it is not, and the heights the rules read (Combat's cache of
+        /// the units' places) are byte-identical before and after, the trials' own heights asked and not kept.</summary>
+        [UnityTest, Timeout(900000)]
+        public IEnumerator AnIntentsTrialMovesLeaveTheHeightsCacheAsItWas()
+        {
+            LogAssert.ignoreFailingMessages = true;
+            Walkabout walk = null;
+            yield return TributeFight(w => walk = w);
+            var c = walk.Combat;
+            var t0 = Time.realtimeSinceStartup;
+            while (c.Active && !c.PlayersTurn && Time.realtimeSinceStartup - t0 < 300f) yield return null;
+            Assert.That(c.PlayersTurn, Is.True, "the player's turn");
+            t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < 15f && !c.ReachReady) yield return null;
+            var b = c.Battle; var me = b.Current;
+            var placeY = typeof(Combat).GetMethod("PlaceY", Np, null, new[] { typeof(BattleUnit) }, null);
+            foreach (var u in b.Units) placeY.Invoke(c, new object[] { u });   // (every unit's real place in the cache first, as the fight reads them)
+            var ysF = typeof(Combat).GetField("_ys", Np);
+            string Bytes()
+            {
+                var d = (System.Collections.IDictionary)ysF.GetValue(c);
+                var l = new List<string>();
+                foreach (System.Collections.DictionaryEntry e in d)
+                {
+                    var (x, z, y) = ((double X, double Z, float Y))e.Value;
+                    l.Add($"{((BattleUnit)e.Key).C.Id}:{System.BitConverter.DoubleToInt64Bits(x):X16}:{System.BitConverter.DoubleToInt64Bits(z):X16}:{System.BitConverter.SingleToInt32Bits(y):X8}");
+                }
+                l.Sort(System.StringComparer.Ordinal);
+                return string.Join("\n", l);
+            }
+            var before = Bytes(); var trials0 = c.TrialHeights;
+            var intents = 0;
+            foreach (var foe in b.EnemiesOf(me).Where(f => f.InFight && !f.Surrendered).ToList()) { b.PredictIntent(foe); intents++; }
+            var stands = 0;
+            if (c.ReachMap != null)
+                foreach (var p in c.ReachMap.Points.Where(p => p.Metres >= 2.0).Take(12)) { b.ThreatsAt(me, p.X, p.Z); stands++; }
+            var after = Bytes();
+            Debug.Log($"FightMoveTests: trials: {intents} intents, {stands} threat stands, {c.TrialHeights - trials0} heights asked at trial places; the cache {before.Split('\n').Length} entries, {(before == after ? "byte-identical" : "CHANGED")}");
+            Assert.That(intents, Is.GreaterThan(0), "intents worked out");
+            Assert.That(c.TrialHeights - trials0, Is.GreaterThan(0), "heights asked at trial places (else this proves nothing)");
+            Assert.That(after, Is.EqualTo(before), "the heights' cache byte-identical after the trials");
+        }
+
         /// <summary>The same fight's fixed seeds (the battle's RNG; ruled 2026-12-02: several, each fight comparable run to run).</summary>
         private static readonly uint[] Seeds = { 7u, 20261202u, 4242u };
         /// <summary>The town's fixed seed (the patrols' turns as everyone is put where the hour has them).</summary>
@@ -1259,6 +1335,10 @@ namespace SecondFace.Tests
                 .Select(p => p.Def?.Id ?? p.name).ToList();
             Assert.That(notOn, Is.Empty, "every standing townsperson's agent on and on the mesh within 1 cm after the load");
             t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < 5f && walk.People.StandingPeople.Any(p => p != null && p.Held)) yield return null;
+            var stillHeld = walk.People.StandingPeople.Where(p => p != null && p.Held).Select(p => p.Def?.Id ?? p.name).ToList();
+            Assert.That(stillHeld, Is.Empty, "no resident held after the load (the fight's holds released, ruled 2026-12-02)");
+            t0 = Time.realtimeSinceStartup;
             while (Time.realtimeSinceStartup - t0 < 5f && SecondFace.Game.World.WorldOrigin.Held) yield return null;
             Assert.That(SecondFace.Game.World.WorldOrigin.Held, Is.False, "no hold of the fight left on the floating origin (its turns hold it 30-60 s)");
             // the round trip: the game loaded, saved again, is the save it came from
@@ -1267,6 +1347,17 @@ namespace SecondFace.Tests
             var differ = before.Properties().Select(q => q.Name).Union(again.Properties().Select(q => q.Name))
                 .Where(k => !Newtonsoft.Json.Linq.JToken.DeepEquals(before[k], again[k])).ToList();
             Assert.That(differ, Is.Empty, "the game loaded is the save it came from; differ: " + string.Join(", ", differ.Select(k => $"{k}: {Clip(before[k])} against {Clip(again[k])}")));
+            // the town lives after the load: a townsperson walks a metre or more to the place their routine has them
+            var startAt = walk.People.StandingPeople.Where(p => p != null && p.isActiveAndEnabled && !p.Inside).ToDictionary(p => p, p => p.transform.position);
+            Townsperson went = null;
+            t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < 90f && went == null)
+            {
+                went = startAt.Keys.FirstOrDefault(p => p != null && FlatTo(p.transform.position, startAt[p]) >= 1f && FlatTo(p.transform.position, p.Target) <= 0.6f);
+                yield return null;
+            }
+            Debug.Log($"FightMoveTests: after the load, {(went != null ? $"{went.Def?.Id ?? went.name} reached its routine's place in {Time.realtimeSinceStartup - t0:0.0} s" : "nobody reached a routine's place")}");
+            Assert.That(went, Is.Not.Null, "a townsperson walked to their routine's place after the load");
             // and the same fight begins again at once
             yield return BootTests.TownSettled(() => walk.Townsfolk, "the town's people");
             t0 = Time.realtimeSinceStartup;

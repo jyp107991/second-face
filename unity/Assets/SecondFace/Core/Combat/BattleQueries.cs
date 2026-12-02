@@ -349,9 +349,10 @@ namespace SecondFace.Core.Combat
             {
                 if (f.Watch != null && Triggers(f, u, x, z, 2)) t.Watching.Add(f);
                 if (!SeesPoint(f, x, z)) continue;
-                u.Place(x, z);
-                var o = OptsFor(f, u);
-                u.Place(ox, oz);
+                AttackOpts o;
+                BeginTrial();
+                try { u.Place(x, z); o = OptsFor(f, u); }
+                finally { u.Place(ox, oz); EndTrial(); }
                 var bd = CombatRules.Breakdown(f.C, u.C, o);
                 t.Seen.Add((f, bd.Chance));
                 if (bd.Cover == "none") t.Exposed = true;
@@ -380,6 +381,7 @@ namespace SecondFace.Core.Combat
         {
             if (!u.InFight) return (null, null);
             double ox = u.PX, oz = u.PZ; var oap = u.C.Ap; var ostance = u.C.Stance; var ominor = u.C.MinorUsed; var cur = Current;
+            BeginTrial();
             try
             {
                 u.C.Ap = TurnAp(u);
@@ -394,7 +396,7 @@ namespace SecondFace.Core.Combat
                 }
                 return (null, "move");
             }
-            finally { u.Place(ox, oz); u.C.Ap = oap; u.C.Stance = ostance; u.C.MinorUsed = ominor; Current = cur; ClearTurnCaches(); }
+            finally { u.Place(ox, oz); u.C.Ap = oap; u.C.Stance = ostance; u.C.MinorUsed = ominor; Current = cur; ClearTurnCaches(); EndTrial(); }
         }
 
         /// <summary>The statuses on a unit for its icons (with turns left).</summary>

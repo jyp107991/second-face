@@ -65,6 +65,9 @@ namespace SecondFace.Game.Play
         public int CarveErrors { get; private set; }
         /// <summary>The NavMesh changed under the fight (a build landed, a rebase moved it), since the game began.</summary>
         public int NavChanges { get; private set; }
+        /// <summary>Heights asked at a trial's places and not kept (<see cref="PlaceY(BattleUnit)"/>; tests: a trial was made, so the cache's
+        /// staying as it was proves something).</summary>
+        public int TrialHeights { get; private set; }
 
         /// <summary>The obstacle's radius for a body of agent radius <paramref name="own"/>: its own plus the largest mover's less the bake's.</summary>
         private float CarveR(float own) => Mathf.Max(0.01f, own + _moverR - PlaceNav.AgentRadius);
@@ -327,10 +330,13 @@ namespace SecondFace.Game.Play
         }
 
         /// <summary>A fight left by a load: its carves go now; the agents come back once the clears are verified (this component outlives the
-        /// load; a body gone with it is skipped), and the held bystanders are let go then.</summary>
+        /// load; a body gone with it is skipped), and then, last, every hold the fight set is released (ruled 2026-12-02: left held, the town's
+        /// residents stood still after the load and PeopleService.Refresh skipped their town): the fighters', and the bystanders' back to
+        /// what they were.</summary>
         private void AbandonCarves()
         {
             var back = new List<(NavMeshAgent Agent, Townsperson Bystander, bool WasHeld)>();
+            foreach (var p in _people.Values) if (p != null) back.Add((null, p, false));
             foreach (var u in _battle != null ? _battle.Units : new List<BattleUnit>())
             {
                 var ag = AgentOf(u);
@@ -351,11 +357,8 @@ namespace SecondFace.Game.Play
         {
             _carveBound = CombatCamera.BaseFocusSeconds;
             if (_pending.Count > 0) yield return CarvesSettled();
-            foreach (var (ag, p, was) in back)
-            {
-                if (ag != null && HeldAgents.Remove(ag)) On(ag);
-                if (p != null) p.Held = was;
-            }
+            foreach (var (ag, _, _) in back) if (ag != null && HeldAgents.Remove(ag)) On(ag);
+            foreach (var (_, p, was) in back) if (p != null) p.Held = was;   // (the holds last, once every agent is back)
             HeldAgents.RemoveWhere(a => a == null);   // (bodies gone with the load)
         }
 

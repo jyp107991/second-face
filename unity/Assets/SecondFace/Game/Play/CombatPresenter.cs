@@ -409,7 +409,6 @@ namespace SecondFace.Game.Play
                     yield return null;
                     while (w != null && ag != null && ag.isOnNavMesh && (ag.pathPending || ag.remainingDistance > Arrived || _legs.Count > 0) && Time.time - t0 < LegSeconds)
                     {
-                        TraceTemp23.Row(Unit?.C?.Id, ag, _now);   // TraceTemp
                         if (AtJoint(ag) || (_legs.Count > 0 && !ag.pathPending && ag.remainingDistance <= Arrived))
                         {
                             var next = _legs[0]; _legs.RemoveAt(0);
@@ -442,7 +441,6 @@ namespace SecondFace.Game.Play
                     while (p != null && ag != null && ag.pathPending && Time.time - t0 < 2f) yield return null;
                     while (p != null && ag != null && ag.isOnNavMesh && (ag.remainingDistance > Arrived || _legs.Count > 0) && Time.time - t0 < LegSeconds)
                     {
-                        TraceTemp23.Row(Unit?.C?.Id, ag, _now);   // TraceTemp
                         if (AtJoint(ag) || (_legs.Count > 0 && !ag.pathPending && ag.remainingDistance <= Arrived))
                         {
                             var next = _legs[0]; _legs.RemoveAt(0);
@@ -563,59 +561,6 @@ namespace SecondFace.Game.Play
                 p.y += apex * 4f * t * (1f - t);
                 into.Add(p);
             }
-        }
-    }
-}
-
-namespace SecondFace.Game.Play
-{
-    /// <summary>TraceTemp (relaunch 23, never committed): the walking agents' own paths against the plans, frame by frame.</summary>
-    internal static class TraceTemp23
-    {
-        private static System.IO.StreamWriter _w;
-        private static readonly System.Collections.Generic.Dictionary<string, object> Started = new();
-        private static UnityEngine.AI.NavMeshAgent[] _all = new UnityEngine.AI.NavMeshAgent[0]; private static float _allAt = -10f;
-        public static void L(string s)
-        {
-            try
-            {
-                if (_w == null)
-                {
-                    var dir = System.IO.Path.Combine(UnityEngine.Application.dataPath, "../test-results"); System.IO.Directory.CreateDirectory(dir);
-                    _w = new System.IO.StreamWriter(System.IO.Path.Combine(dir, "f3_trace.txt"), true) { AutoFlush = true };
-                }
-                _w.WriteLine($"{UnityEngine.Time.frameCount} {UnityEngine.Time.time:0.000} {s}");
-            }
-            catch { }
-        }
-        public static string P(UnityEngine.Vector3 v) => $"({v.x:0.000},{v.y:0.000},{v.z:0.000})";
-        public static void Row(string id, UnityEngine.AI.NavMeshAgent ag, System.Collections.Generic.IReadOnlyList<UnityEngine.Vector3> plan)
-        {
-            if (ag == null || !ag.isOnNavMesh) return;
-            id ??= "?";
-            if (!ag.pathPending && ag.hasPath && plan != null && (!Started.TryGetValue(id, out var was) || !ReferenceEquals(was, plan)))
-            {
-                Started[id] = plan;
-                var c = ag.path.corners;
-                var sb = new System.Text.StringBuilder();
-                sb.Append($"START {id} agent {c.Length}:"); foreach (var x in c) sb.Append(' ').Append(P(x));
-                sb.Append($" | plan {plan.Count}:"); foreach (var x in plan) sb.Append(' ').Append(P(x));
-                if (c.Length > 1 && plan.Count > 1)
-                {
-                    var a = c[1] - c[0]; a.y = 0f; var b = plan[1] - plan[0]; b.y = 0f;
-                    sb.Append($" | head {UnityEngine.Vector3.SignedAngle(b, a, UnityEngine.Vector3.up):0.00}deg startoff {new UnityEngine.Vector2(c[0].x - plan[0].x, c[0].z - plan[0].z).magnitude:0.0000} body {P(ag.transform.position)}");
-                }
-                L(sb.ToString());
-            }
-            if (UnityEngine.Time.time - _allAt > 0.5f) { _all = UnityEngine.Object.FindObjectsByType<UnityEngine.AI.NavMeshAgent>(UnityEngine.FindObjectsSortMode.None); _allAt = UnityEngine.Time.time; }
-            UnityEngine.AI.NavMeshAgent near = null; var nd = float.MaxValue;
-            foreach (var o in _all)
-            {
-                if (o == null || o == ag || !o.isActiveAndEnabled) continue;
-                var d = o.transform.position - ag.transform.position; d.y = 0f;
-                if (d.magnitude < nd) { nd = d.magnitude; near = o; }
-            }
-            L($"ROW {id} pos={P(ag.transform.position)} v={P(ag.velocity)} dv={P(ag.desiredVelocity)} steer={P(ag.steeringTarget)} next={P(ag.nextPosition)} pend={ag.pathPending} stale={ag.isPathStale} status={ag.pathStatus} corners={(ag.hasPath ? ag.path.corners.Length : 0)} near={(near != null ? near.name : "-")}@{nd:0.000}");
         }
     }
 }

@@ -386,6 +386,14 @@ namespace SecondFace.Core.Combat
         /// is widened by the farthest of these (ruled 2026-12-02).</summary>
         public double FarthestReach(BattleUnit u) => TurnAp(u) * MetresPerAp / Stances.MoveMul(Stances.Stand);
 
+        /// <summary>A hypothetical evaluation is under way (a unit put where it is not, to ask what would follow: an intent's moves, a threat's
+        /// stand): the field writes nothing it keeps of the units' real places then (ruled 2026-12-02: a trial changes no shared state).</summary>
+        public bool Trying => _trying > 0;
+        private int _trying;
+        /// <summary>A trial begins (<see cref="Trying"/>); each is ended by <see cref="EndTrial"/>, in a finally.</summary>
+        public void BeginTrial() => _trying++;
+        public void EndTrial() => _trying = Math.Max(0, _trying - 1);
+
         /// <summary>The walk to a point as corners: the geometry's path, else a straight line.</summary>
         public IReadOnlyList<(double X, double Z)> PathFor(BattleUnit u, double x, double z)
         {

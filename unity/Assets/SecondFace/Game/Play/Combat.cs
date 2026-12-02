@@ -625,7 +625,10 @@ namespace SecondFace.Game.Play
             if (_carves.TryGetValue(u, out var k) && k.X == u.PX && k.Z == u.PZ) return k.At.y;
             if (_ys.TryGetValue(u, out var c) && c.X == u.PX && c.Z == u.PZ) return c.Y;
             var y = MeshY(u.PX, u.PZ, _ys.TryGetValue(u, out c) ? c.Y : _bodies.TryGetValue(u, out var t) && t != null ? t.position.y : 0f);
-            _ys[u] = (u.PX, u.PZ, y);
+            // (a trial's place, a hypothetical evaluation's (Core Battle.Trying: an intent's moves, a threat's stand), is never written: the
+            // cache holds the units' real places only; written, a trial's height replaced the place's, ruled 2026-12-02)
+            if (_battle != null && _battle.Trying) TrialHeights++;
+            else _ys[u] = (u.PX, u.PZ, y);
             return y;
         }
 
