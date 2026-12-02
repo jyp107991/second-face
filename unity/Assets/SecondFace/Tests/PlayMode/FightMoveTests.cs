@@ -195,6 +195,46 @@ namespace SecondFace.Tests
             done(walk);
         }
 
+        /// <summary>During a fight only the fight moves its fighters (ruled 2026-12-02): every townsperson in it stays held from the
+        /// fight's start to its end, its end sequence included, and no path reaches a fighter that is not walking a move of the fight's;
+        /// once the fight is over their routines have them back. The raiders' fight played out to its end by the player's turn's AI.</summary>
+        [UnityTest, Timeout(900000)]
+        public IEnumerator OnlyTheFightMovesItsFightersUntilItHasEnded()
+        {
+            LogAssert.ignoreFailingMessages = true;
+            Walkabout walk = null;
+            yield return TributeFight(w => walk = w);
+            var c = walk.Combat;
+            const System.Reflection.BindingFlags np = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+            var people = (Dictionary<BattleUnit, Townsperson>)typeof(Combat).GetField("_people", np).GetValue(c);
+            var walkingM = typeof(Combat).GetMethod("Walking", np);
+            var fighters = people.ToList();
+            Assert.That(fighters.Count, Is.GreaterThan(0), "townspeople in the fight");
+            var bad = new List<string>(); var frames = 0; var ended = false;
+            c.Ended += _ => ended = true;
+            var t0 = Time.realtimeSinceStartup;
+            while (c.Active && Time.realtimeSinceStartup - t0 < 600f)
+            {
+                if (c.PlayersTurn) yield return c.PlayerTurnByAi();
+                yield return null;
+                if (!c.Active) break;
+                frames++;
+                foreach (var (u, p) in fighters)
+                {
+                    if (p == null || bad.Count > 20) continue;
+                    if (!p.Held) bad.Add($"{p.Def?.Id}: not held at frame {Time.frameCount} while the fight is on");
+                    var ag = p.Agent;
+                    if (ag != null && ag.enabled && ag.isOnNavMesh && (ag.hasPath || ag.pathPending) && u.Alive && !(bool)walkingM.Invoke(c, new object[] { u }))
+                        bad.Add($"{p.Def?.Id}: a path of its own at frame {Time.frameCount} while not walking a move of the fight's");
+                }
+            }
+            Assert.That(ended && !c.Active, Is.True, "the fight played out to its end (else this proves nothing)");
+            Debug.Log($"FightMoveTests: the fight's people watched for {frames} frames while it was on; {bad.Count} findings");
+            Assert.That(bad, Is.Empty);
+            yield return null;
+            Assert.That(fighters.Where(f => f.Value != null).All(f => !f.Value.Held), Is.True, "their routines back once the fight is over");
+        }
+
         /// <summary>F3's events at source (ruled 2026-11-29): a move walked on without waiting is said ended only once its body has
         /// arrived, the lead-in before its walk included (a break from cover; a rise from prone), and over a whole chain of legs that the
         /// unit's next action waits for (Arrive's patience is the walk's own); each leg queued onto a walk ends naming its own goal. The
@@ -249,15 +289,18 @@ namespace SecondFace.Tests
                 Assert.That(last.Moving, Is.False, $"{what}: said ended while still under way");
                 Assert.That(F(last.At - last.Goal).magnitude, Is.LessThanOrEqualTo(PlaceholderUnitView.SettleMax + 1e-3f), $"{what}: said ended {F(last.At - last.Goal).magnitude:0.000} m from its goal");
             }
-            // (1) from cover: the turn to face and the break from cover before the walk
+            // (1) from cover: the turn to face and the break from cover before the walk. As the game comes to it: crouched in cover, up
+            // to walk (the AI's "to walk") and the move in the same frame, so the body is still in cover_hold as its walk is asked for
             var a1 = allies[0]; var v1 = (SecondFace.Game.Fighting.AnimatedUnitView)views[a1];
-            a1.C.Stance = Stances.Stand;
-            v1.Fighter.Play(CombatMotion.Cover(v1.Fighter.Arms));
-            yield return Wait(0.8f);
-            Assert.That(v1.Fighter.Current, Does.StartWith("cover_hold"), "the first ally holds cover");
+            a1.C.Stance = Stances.Crouch; v1.OnStance(Stances.Crouch);
+            t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < 4f && !(v1.Fighter.Current ?? "").StartsWith("cover_hold")) yield return null;
+            Assert.That(v1.Fighter.Current, Does.StartWith("cover_hold"), "the first ally crouched in cover");
             a1.C.Ap = CombatRules.MaxAp(a1.C);
             var g1 = Spot(a1, v1.Body.position, 3f, 0);
             Assert.That(g1, Is.Not.Null, "a spot for the move from cover");
+            a1.C.Stance = Stances.Stand; v1.OnStance(Stances.Stand);
+            Assert.That(v1.Fighter.Current, Does.StartWith("cover_hold"), "still in cover as the walk is asked for");
             c.StartCoroutine((IEnumerator)moveM.Invoke(c, new object[] { a1, g1.Value }));
             t0 = Time.realtimeSinceStartup;
             while (Time.realtimeSinceStartup - t0 < 15f && !ended.Any(e => e.U == a1)) yield return null;
@@ -266,6 +309,7 @@ namespace SecondFace.Tests
             var a2 = allies[1]; var v2 = (SecondFace.Game.Fighting.AnimatedUnitView)views[a2];
             a2.C.Stance = Stances.Prone; v2.OnStance(Stances.Prone);
             yield return Wait(1.5f);
+            Assert.That(v2.Fighter.Current, Is.EqualTo("prone"), "the second ally lies prone (the rise before its walk follows)");
             a2.C.Ap = CombatRules.MaxAp(a2.C);
             var g2 = Spot(a2, v2.Body.position, 2f, 3);
             Assert.That(g2, Is.Not.Null, "a spot for the move from prone");
@@ -323,6 +367,33 @@ namespace SecondFace.Tests
                 var from = WorldOrigin.ToUnity(me.PX, body.position.y, me.PZ);
                 if (UnityEngine.AI.NavMesh.SamplePosition(from, out var fh, 1f, UnityEngine.AI.NavMesh.AllAreas)) from = fh.position;
                 var foes = b.Units.Where(u => u.Hostile && u.InFight && u.Alive).ToList();
+                // (a foe's cover from the mover changes only where the foe stands by something: one raider first moves, by the fight's
+                // own move, to the nearest spot in its reach with cover round it; u27 found the raiders in the open)
+                if (tries == 1 && foes.Count > 0)
+                {
+                    var foe = foes.OrderBy(f => Tactics.Dist(f.PX, f.PZ, me.PX, me.PZ)).First();
+                    (double X, double Z)? cover = null; var cd = double.MaxValue;
+                    for (var gx = -6.0; gx <= 6.0; gx += 0.5)
+                        for (var gz = -6.0; gz <= 6.0; gz += 0.5)
+                        {
+                            double x = foe.PX + gx, z = foe.PZ + gz; var d = System.Math.Sqrt(gx * gx + gz * gz);
+                            if (d < 1.0 || d >= cd || b.Geometry.CoverAround(x, z).Count == 0) continue;
+                            if (b.Units.Any(o => o != foe && o.Alive && Tactics.Dist(o.PX, o.PZ, x, z) < 1.2)) continue;
+                            if (!UnityEngine.AI.NavMesh.SamplePosition(WorldOrigin.ToUnity(x, body.position.y, z), out var ch, 0.3f, UnityEngine.AI.NavMesh.AllAreas)) continue;
+                            cover = (x, z); cd = d;
+                        }
+                    Debug.Log($"FightMoveTests: marks' set-up: {foe.C.Id} to cover {(cover != null ? $"{cd:0.0} m away" : "none within 6 m")}");
+                    if (cover != null)
+                    {
+                        foe.C.Ap = CombatRules.MaxAp(foe.C);
+                        var moveM = typeof(Combat).GetMethod("MoveUnit", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+                        var fb = c.BodyOf(foe);
+                        yield return (IEnumerator)moveM.Invoke(c, new object[] { foe, WorldOrigin.ToUnity(cover.Value.X, fb != null ? fb.position.y : body.position.y, cover.Value.Z) });
+                        t1 = Time.realtimeSinceStartup;
+                        while (Time.realtimeSinceStartup - t1 < 12f && (bool)walkingM.Invoke(c, new object[] { foe })) yield return null;
+                        yield return Wait(0.5f);
+                    }
+                }
                 Vector3 best = default; var bestN = 0; var bestWho = "";
                 var cands = c.ReachMap != null ? c.ReachMap.Points.Where(p => p.Ap >= 1 && p.Metres >= 2.0 && p.Metres <= 9.0).OrderBy(p => p.Metres).Take(160).ToList() : new List<ReachPoint>();
                 foreach (var p in cands)
@@ -402,7 +473,7 @@ namespace SecondFace.Tests
             Assert.That(boot.Save("fight_moves"), Is.Not.Null, "saved before the fight");
             var logs = new List<(string Tag, List<string> Lines)>();
             var lateralMax = 0f; var lateralWho = "";
-            var bad = new List<string>(); var seen = 0; var cut = 0; var joints = 0; int markFrames = 0, goalDiffers = 0, yFrames = 0, yOff = 0;
+            var bad = new List<string>(); var seen = 0; var cut = 0; var joints = 0; int markFrames = 0, goalDiffers = 0, yFrames = 0, yOff = 0; var metres = 0f;
             foreach (var (tag, recentre) in new[] { ("A", true), ("B", false), ("A'", true), ("B'", false) })
             {
                 Assert.That(boot.Load("fight_moves"), Is.True, "loaded");
@@ -469,6 +540,7 @@ namespace SecondFace.Tests
                         var st = (m.At[i] - m.At[i - 1]).magnitude; walked += st;
                     }
                     var who = $"{tag} {m.Unit}'s move of {m.Planned:0.00} m";
+                    metres += walked;
                     if (!m.Joined && off > 0.005f)
                     {
                         // (who stood near: another agent's avoidance holding it off its spot)
@@ -570,7 +642,7 @@ namespace SecondFace.Tests
             }
             Combat.Recentres = true;
             Debug.Log($"FightMoveTests: the largest offset from a planned path {lateralMax * 1000f:0} mm, {lateralWho}");
-            Debug.Log($"FightMoveTests: {logs.Count} fights ({string.Join(", ", logs.Select(l => $"{l.Tag} {l.Lines.Count} lines"))}), {seen} watched moves judged ({cut} with the unit's next move within half a second of the stop)");
+            Debug.Log($"FightMoveTests: {logs.Count} fights ({string.Join(", ", logs.Select(l => $"{l.Tag} {l.Lines.Count} lines"))}), {seen} watched moves judged, {metres:0.0} m walked ({cut} with the unit's next move within half a second of the stop); {bad.Count} findings: {(float)bad.Count / System.Math.Max(1, seen):0.000} a move, {bad.Count * 100f / System.Math.Max(1f, metres):0.00} per 100 m");
             var a0 = logs[0].Lines;
             foreach (var (t, l) in logs.Skip(1))
             {

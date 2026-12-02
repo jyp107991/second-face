@@ -451,7 +451,6 @@ namespace SecondFace.Game.Play
             // companions who went down get up wounded, never dead
             if (Walkabout.Party != null) Walkabout.Party.AfterFight((int)g.Minutes);
             else Party.AfterFight(g, (int)g.Minutes);
-            foreach (var p in _people.Values) if (p != null) p.Held = false;
             var outcome = _battle.Outcome ?? "truce";
             // losing forward: people whose content says what follows when they beat the player leave them on the ground, hurt,
             // and the story goes on (the opening's outriders: a lost fight sent the player back to the title, an hour of play
@@ -482,6 +481,9 @@ namespace SecondFace.Game.Play
             foreach (var u in _battle.Units) if (_views.TryGetValue(u, out var ev)) ev.OnEnd();
             ShowBar(false);
             _battle = null;
+            // (their routines back last, once the fight is over (ruled 2026-12-02): released before its end sequence, the town's routines
+            // walked the fighters off while the fight still held the stage, u27)
+            foreach (var p in _people.Values) if (p != null) p.Held = false;
             Walkabout.Quests.Update();
             Ended?.Invoke(outcome);
         }
@@ -501,10 +503,10 @@ namespace SecondFace.Game.Play
             yield return new WaitForSeconds(result == "lost" ? 2f : 1f);
             foreach (var u in _battle.Units) ViewOf(u)?.OnRise();
             foreach (var u in _battle.Units) if (_views.TryGetValue(u, out var ev)) ev.OnEnd();
-            foreach (var p in _people.Values) if (p != null) p.Held = false;
             ShowBar(false);
             _battle = null;
             _pit = null;
+            foreach (var p in _people.Values) if (p != null) p.Held = false;   // (their routines back last, as Finish's)
             Walkabout.Quests.Update();
             Ended?.Invoke("pit_" + result);
         }
@@ -613,14 +615,17 @@ namespace SecondFace.Game.Play
         /// (the rule until then) left the rules' height 6-118 mm off the mesh on the square's slopes (the fight-move test, u22b).</summary>
         internal static float MeshY(double x, double z, float y)
         {
+            var tr = new System.Text.StringBuilder(); var y0 = y; var ok = false;   // TraceTemp
             for (var k = 0; k < MeshYSamples; k++)
             {
                 var p = WorldOrigin.ToUnity(x, y, z);
-                if (!NavMesh.SamplePosition(p, out var hit, 3f, NavMesh.AllAreas)) break;
+                if (!NavMesh.SamplePosition(p, out var hit, 3f, NavMesh.AllAreas)) { tr.Append(" miss"); break; }
                 y = hit.position.y;
                 float dx = hit.position.x - p.x, dz = hit.position.z - p.z;
-                if (dx * dx + dz * dz < MeshYTolerance * MeshYTolerance) break;
+                tr.Append($" [{k}: dxz {Mathf.Sqrt(dx * dx + dz * dz):0.0000} y {y:0.000}]");   // TraceTemp
+                if (dx * dx + dz * dz < MeshYTolerance * MeshYTolerance) { ok = true; break; }
             }
+            if (!ok) TraceTemp22.L($"MESHY place={TraceTemp22.P(WorldOrigin.ToUnity(x, 0f, z))} y0={y0:0.000} ->{tr}");   // TraceTemp
             return y;
         }
 
@@ -629,9 +634,68 @@ namespace SecondFace.Game.Play
         /// <summary>The fight camera's tick, from <see cref="CombatCameraTick"/> at 40 (with the cameras, after the people).</summary>
         internal void TickCamera() { if (_camera != null && Active) _camera.Tick(); }
 
+        private readonly Dictionary<BattleUnit, (float D, bool W)> _traceOff = new();   // TraceTemp
+        private readonly Dictionary<BattleUnit, bool> _traceHidden = new();   // TraceTemp
+        /// <summary>TraceTemp: the rules' height before MeshY (two samples from the body's height).</summary>
+        private float TraceOldY(BattleUnit u)
+        {
+            var y = _bodies.TryGetValue(u, out var t) && t != null ? t.position.y : 0f;
+            for (var k = 0; k < 2; k++) if (NavMesh.SamplePosition(WorldOrigin.ToUnity(u.PX, y, u.PZ), out var hit, 3f, NavMesh.AllAreas)) y = hit.position.y; else break;
+            return y;
+        }
+        private static string TraceRay(Vector3 eye, Vector3 at)
+        {
+            var dir = at - eye;
+            var hits = Physics.RaycastAll(eye, dir.normalized, dir.magnitude - 0.4f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore).Where(h => h.collider.GetComponentInParent<Animator>() == null).OrderBy(h => h.distance).ToList();
+            return hits.Count == 0 ? "clear" : $"blocked by {hits[0].collider.name} at {hits[0].distance:0.00} m, y {hits[0].point.y:0.000} (eye y {eye.y:0.000}, target y {at.y:0.000})";
+        }
+        private void TraceHidden(BattleUnit h)   // TraceTemp
+        {
+            var lines = new System.Text.StringBuilder();
+            float NewY(BattleUnit u) => _ys.TryGetValue(u, out var cy) && cy.X == u.PX && cy.Z == u.PZ ? cy.Y : MeshY(u.PX, u.PZ, _bodies.TryGetValue(u, out var tb) && tb != null ? tb.position.y : 0f);   // (the rules' cache, untouched)
+            float yN = NewY(h), yO = TraceOldY(h);
+            foreach (var o in _battle.Units.Where(o => o.InFight && o.Alive && o.Hostile != h.Hostile))
+            {
+                float oN = NewY(o), oO = TraceOldY(o);
+                var nw = TraceRay(WorldOrigin.ToUnity(o.PX, oN + 1.5f, o.PZ), WorldOrigin.ToUnity(h.PX, yN + 1.1f, h.PZ));
+                var ol = TraceRay(WorldOrigin.ToUnity(o.PX, oO + 1.5f, o.PZ), WorldOrigin.ToUnity(h.PX, yO + 1.1f, h.PZ));
+                lines.Append($" | {o.C.Id} y new {oN:0.000} old {oO:0.000}: new {nw}; old {ol}");
+            }
+            TraceTemp22.L($"HIDDEN {h.C.Id} {h.Hidden} place={TraceTemp22.P(WorldOrigin.ToUnity(h.PX, 0f, h.PZ))} y new {yN:0.000} old {yO:0.000}{lines}");
+        }
+        private void TraceDrift()   // TraceTemp
+        {
+            if (!Active) { TraceTemp22.FightBodies.Clear(); return; }
+            SecondFace.Core.Combat.CombatAi.TraceTemp ??= TraceTemp22.L;
+            TraceTemp22.FightBodies.Clear();
+            foreach (var fu in _battle.Units) if (fu.InFight && _bodies.TryGetValue(fu, out var fb) && fb != null) TraceTemp22.FightBodies.Add(fb);
+            foreach (var hu in _battle.Units)
+            {
+                var hw = _traceHidden.TryGetValue(hu, out var hv) && hv;
+                if (hu.Hidden == hw && _traceHidden.ContainsKey(hu)) continue;
+                _traceHidden[hu] = hu.Hidden;
+                if (!_traceHidden.ContainsKey(hu) || hu.Hidden != hw) TraceHidden(hu);
+            }
+            foreach (var u in _battle.Units)
+            {
+                if (!u.InFight || !_bodies.TryGetValue(u, out var b) || b == null) continue;
+                var lp = WorldOrigin.ToUnity(u.PX, b.position.y, u.PZ); var d = new Vector2(b.position.x - lp.x, b.position.z - lp.z).magnitude;
+                var walking = Walking(u);
+                var had = _traceOff.TryGetValue(u, out var l);
+                if (had && l.W == walking && (walking || Mathf.Abs(d - l.D) <= 0.005f)) continue;
+                _traceOff[u] = (d, walking);
+                var ag = b.GetComponent<NavMeshAgent>();
+                var on = ag != null && ag.enabled && ag.isOnNavMesh;
+                string near = "-"; var nd = float.MaxValue;
+                foreach (var o in _battle.Units) if (o != u && _bodies.TryGetValue(o, out var ob) && ob != null) { var dd = ob.position - b.position; dd.y = 0f; if (dd.magnitude < nd) { nd = dd.magnitude; near = o.C.Id + (Walking(o) ? "*" : ""); } }
+                TraceTemp22.L($"OFF {u.C.Id} d={d:0.000} walking={walking} body={TraceTemp22.P(b.position)} logical=({lp.x:0.000},{lp.z:0.000}) ag={(ag == null ? "none" : $"{ag.enabled}/{on}/v{(on ? new Vector2(ag.velocity.x, ag.velocity.z).magnitude : 0f):0.000}/path{(on && ag.hasPath)}")} nearest={near}:{nd:0.00} agent={(walking ? "-" : TraceTemp22.Nearest(b))}");
+            }
+        }
+
         private void LateUpdate()
         {
             RaiseEnds();
+            TraceDrift();   // TraceTemp
             // (on through the fight's last seconds too: the last numbers rise, the end is read)
             if (_hud == null || _battle == null || _hud.Root.parent == null) return;
             _cam = Walkabout != null && Walkabout.Stage != null ? Walkabout.Stage.Camera : UnityEngine.Camera.main;

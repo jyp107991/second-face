@@ -58,7 +58,10 @@ namespace SecondFace.Game.Play
         {
             var v = ViewOf(u);
             var until = Time.time + PlaceholderUnitView.LegSeconds * (_legsLeft.GetValueOrDefault(u) + 1) + (v?.LeadInBound ?? 0f);
+            var t0 = Time.time;   // TraceTemp
+            TraceTemp22.L($"ARRIVE start {u?.C?.Id} moving={v?.Moving} legsLeft={_legsLeft.GetValueOrDefault(u)} patience={until - t0:0.00}");   // TraceTemp
             while (v != null && v.Moving && Time.time < until) yield return null;
+            TraceTemp22.L($"ARRIVE end {u?.C?.Id} waited={Time.time - t0:0.00} moving={v?.Moving}");   // TraceTemp
             RaiseEnd(u);
         }
 
@@ -74,6 +77,7 @@ namespace SecondFace.Game.Play
         {
             if (u == null || !_ends.TryGetValue(u, out var e)) return;
             _ends.Remove(u); _legsLeft.Remove(u); _queuedTo.Remove(u);
+            TraceTemp22.L($"RAISEEND {u.C.Id} body={TraceTemp22.P(e.Body.position)} goal={TraceTemp22.P(e.Goal)} d={new Vector2(e.Body.position.x - e.Goal.x, e.Body.position.z - e.Goal.z).magnitude:0.000} moving={ViewOf(u)?.Moving}");   // TraceTemp
             MoveEnded?.Invoke(u, e.Body, e.Goal);
         }
 
@@ -81,7 +85,7 @@ namespace SecondFace.Game.Play
         private void RaiseEnds()
         {
             if (_ends.Count == 0) return;
-            foreach (var u in _ends.Keys.ToList()) { var v = ViewOf(u); if (v == null || !v.Moving) RaiseEnd(u); }
+            foreach (var u in _ends.Keys.ToList()) { var v = ViewOf(u); if (v == null || !v.Moving) { TraceTemp22.L($"TICK-END {u.C.Id} view={(v != null)}"); RaiseEnd(u); } }   // TraceTemp
         }
 
         private IEnumerator Beat(float seconds, bool theirs) => CombatFx.Wait(_pace.Seconds(seconds, theirs));
@@ -151,6 +155,7 @@ namespace SecondFace.Game.Play
                 var ap = u.C.Ap; var minor = u.C.MinorUsed; var stance = u.C.Stance;
                 var a = _battle.Choose(u);
                 Debug.Log($"Combat AI: {u.C.Name} ({u.C.Ap} AP) {a} at {Time.realtimeSinceStartup:0.0}s ({_battle.LastDecisionMs:0.0} ms)");
+                TraceTemp22.L($"AI-STEP {u.C.Id} kind={a.Kind} why={a.Why} to={TraceTemp22.P(WorldOrigin.ToUnity(a.X, 0f, a.Z))} place={TraceTemp22.P(WorldOrigin.ToUnity(u.PX, 0f, u.PZ))} ap={u.C.Ap} moving={ViewOf(u)?.Moving} step={step}");   // TraceTemp
                 // (F3: the next decision is taken while the body may still walk its last move; anything but another move waits for it)
                 if (a.Kind != "move") yield return Arrive(u);
                 switch (a.Kind)
@@ -256,6 +261,7 @@ namespace SecondFace.Game.Play
             var from = new Vector3((float)WorldOrigin.UnityX(u.PX), PlaceY(u), (float)WorldOrigin.UnityZ(u.PZ));
             // (the same unit's body still walking its last move, begun without waiting: this one may walk on from it, F3)
             var chained = v.Moving;
+            TraceTemp22.L($"MU {u.C.Id} chained={chained} logical={TraceTemp22.P(from)} body={TraceTemp22.P(body.position)} off={new Vector2(body.position.x - from.x, body.position.z - from.z).magnitude:0.000} ends={_ends.ContainsKey(u)} legsLeft={_legsLeft.GetValueOrDefault(u)}");   // TraceTemp
             if (NavMesh.SamplePosition(from, out var fromHit, 1f, NavMesh.AllAreas)) from = fromHit.position;
             if (!NavMesh.SamplePosition(new Vector3(to.x, from.y, to.z), out var hit, 3f, NavMesh.AllAreas)) yield break;
             var path = new NavMeshPath();
@@ -299,18 +305,21 @@ namespace SecondFace.Game.Play
                     var was = _queuedTo.TryGetValue(u, out var q) ? q : _ends.TryGetValue(u, out var e) ? e.Goal : goal;
                     if (chained && _ends.ContainsKey(u) && v.Queue(goal, corners, () =>
                         {
+                            TraceTemp22.L($"J-END {u.C.Id} was={TraceTemp22.P(was)} body={TraceTemp22.P(body.position)} d={new Vector2(body.position.x - was.x, body.position.z - was.z).magnitude:0.000}");   // TraceTemp
                             MoveEnded?.Invoke(u, body, was);
                             _ends[u] = (body, goal);
                             if (_legsLeft.TryGetValue(u, out var n)) _legsLeft[u] = System.Math.Max(0, n - 1);
                             MoveBegun?.Invoke(u, body, from, goal, metres, corners);
                         }))
-                    { _legsLeft[u] = _legsLeft.GetValueOrDefault(u) + 1; _queuedTo[u] = goal; }
+                    { _legsLeft[u] = _legsLeft.GetValueOrDefault(u) + 1; _queuedTo[u] = goal; TraceTemp22.L($"QUEUED {u.C.Id} goal={TraceTemp22.P(goal)} was={TraceTemp22.P(was)} legsLeft={_legsLeft[u]}"); }   // TraceTemp
                     else
                     {
+                        TraceTemp22.L($"NOWAIT {u.C.Id} chained={chained} ends={_ends.ContainsKey(u)} goal={TraceTemp22.P(goal)}");   // TraceTemp
                         if (chained) yield return Arrive(u);
                         MoveBegun?.Invoke(u, body, from, goal, metres, corners);
                         _ends[u] = (body, goal); _queuedTo.Remove(u);
                         yield return v.OnMove(goal, corners, false);
+                        TraceTemp22.L($"AFTER-ONMOVE {u.C.Id} moving={v.Moving}");   // TraceTemp
                         if (!v.Moving) RaiseEnd(u);
                     }
                 }
@@ -321,6 +330,7 @@ namespace SecondFace.Game.Play
                     _walkingNow = u;
                     try { yield return v.OnMove(goal, corners, true); }
                     finally { _walkingNow = null; }
+                    TraceTemp22.L($"M-END-WAIT {u.C.Id} body={TraceTemp22.P(body.position)} goal={TraceTemp22.P(goal)} d={new Vector2(body.position.x - goal.x, body.position.z - goal.z).magnitude:0.000}");   // TraceTemp
                     MoveEnded?.Invoke(u, body, goal);
                 }
             }

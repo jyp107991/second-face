@@ -178,6 +178,7 @@ namespace SecondFace.Game.Fighting
             _moves++;
             Rate();
             _aiming = false; Fighter.ClearAim();
+            SecondFace.Game.Play.TraceTemp22.L($"AV-ONMOVE {Unit?.C?.Id} wait={wait} cur={Fighter.Current} stance={_stance} down={_down} yielded={_yielded} walkMoving={_walk.Moving}");   // TraceTemp
             if (_down || _yielded) { yield return _walk.OnMove(goal, path, wait); yield break; }
             // (a walk begun without waiting is under way from here: its lead-in included, until its walk has started)
             _leadIn = !wait; _leadInEnd = Time.time;
@@ -203,6 +204,7 @@ namespace SecondFace.Game.Fighting
             // (crouched: at the captured sneak's own pace for this body, so its feet keep to the ground)
             _walk.Speed = crouched ? (float)SecondFace.Core.World.Stealth.SneakSpeed : (float?)null;
             _walking = !wait;
+            SecondFace.Game.Play.TraceTemp22.L($"AV-WALK {Unit?.C?.Id} wait={wait}");   // TraceTemp
             yield return _walk.OnMove(goal, path, wait);
             _leadIn = false;
             if (wait)

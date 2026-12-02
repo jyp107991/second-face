@@ -67,6 +67,8 @@ namespace SecondFace.Core.Combat
             public Dictionary<BattleUnit, double> AllyHp = new();
         }
 
+        /// <summary>TraceTemp (relaunch 22): the decisions, to the game's trace.</summary>
+        public static System.Action<string> TraceTemp;
         public AiStep Choose(BattleUnit u)
         {
             var sw = Stopwatch.StartNew();
@@ -256,6 +258,7 @@ namespace SecondFace.Core.Combat
                 if (h < p.Noise && second.Kind != "wait" && second.Score >= best.Score * 0.6) best = second;
             }
 
+            var trBefore = best;   // TraceTemp
             // ---- the hard rules (D5) ------------------------------------------------------------------------------------
             // never waste a turn: nothing worth doing still holds a shot ready
             if (best.Kind == "wait" && u.C.Ap > 0 && !p.Instinct && _b.CanHold(u) && !x.Melee)
@@ -278,6 +281,7 @@ namespace SecondFace.Core.Combat
                     if (!shotAfter || margin < 8) best = new AiStep { Kind = "move", X = safe.X, Z = safe.Z, Score = best.Score, Why = "to cover" };
                 }
             }
+            var trR2 = best;   // TraceTemp
             // never end a turn in the open when cover is in reach (unless charging, fleeing, or an animal)
             if (EndsTurn(best) && exposedHere && !Exempt(x))
             {
@@ -285,6 +289,7 @@ namespace SecondFace.Core.Combat
                 if (safe.Cost <= 0) safe = SafeAnywhere(x);
                 if (safe.Cost > 0) best = new AiStep { Kind = "move", X = safe.X, Z = safe.Z, Score = best.Score, Why = "to cover" };
             }
+            var trR3 = best;   // TraceTemp
             // a crouch behind low cover to end the turn (the free minor action)
             if ((best.Kind == "wait" || best.Kind == "overwatch" || best.Kind == "cover") && !p.Instinct && u.C.Stance == Stances.Stand && !u.C.MinorUsed && HalfCoverHere(x))
                 best = new AiStep { Kind = "stance", Stance = Stances.Crouch, Score = 3, Why = "behind low cover" };
@@ -295,6 +300,12 @@ namespace SecondFace.Core.Combat
                 var stand = Stances.ChangeAp(u.C.Stance, Stances.Stand, !u.C.MinorUsed);
                 var cost = (int)Math.Ceiling(_b.PathCached(u, best.X, best.Z) / Battle.MetresPerAp - 1e-6) + stand;
                 if (cost < crouched && u.C.Ap >= stand) best = new AiStep { Kind = "stance", Stance = Stances.Stand, Score = best.Score, Why = "to walk" };
+            }
+            if (TraceTemp != null)   // TraceTemp
+            {
+                string S(AiStep a) => a == null ? "-" : $"{a.Kind}({a.X:0.00},{a.Z:0.00}){a.Score:0.0}:{a.Why}";
+                string E((double X, double Z, int Cost, double Score, bool Exposed) e) => $"({e.X:0.00},{e.Z:0.00})c{e.Cost}s{e.Score:0.0}{(e.Exposed ? "x" : "")}";
+                TraceTemp($"AI {u.C.Id} at ({u.PX:0.00},{u.PZ:0.00}) ap {u.C.Ap} exposedHere {exposedHere} here {here:0.0} pressure {pressure:0.00} | acts {string.Join("; ", acts.Take(4).Select(S))} | before {S(trBefore)} | r2 {S(trR2)} | r3 {S(trR3)} | final {S(best)} | safe {string.Join("; ", evals.Where(e => !e.Exposed).OrderByDescending(e => e.Score - e.Cost * 0.4).Take(3).Select(E))} | top {string.Join("; ", evals.OrderByDescending(e => e.Score - e.Cost * 0.4).Take(3).Select(E))}");
             }
             if (best.Kind == "shout") u.C.Used.Add("shout");
             return best;

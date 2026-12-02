@@ -230,6 +230,7 @@ namespace SecondFace.Game.Play
             if (Flat(p.Asked, to) < 0.5f && (p.Agent.pathPending || p.Agent.hasPath || p.Short)) return;
             p.Asked = to;
             p.Short = false;
+            if (TraceTemp22.IsFighter(p.transform)) TraceTemp22.L($"SETDEST {p.name} townsfolk to={TraceTemp22.P(to)} from={TraceTemp22.P(p.transform.position)} by {TraceTemp22.Stack()}");   // TraceTemp
             p.Agent.SetDestination(to);
         }
 

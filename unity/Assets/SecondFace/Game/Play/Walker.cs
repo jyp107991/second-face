@@ -109,6 +109,7 @@ namespace SecondFace.Game.Play
             if (!Agent.isOnNavMesh && !Settle()) return false;
             if (!NavMesh.SamplePosition(point, out var hit, SampleRadius, NavMesh.AllAreas)) return false;
             Agent.speed = Sneaking ? Stealth.SneakSpeed : Vector3.Distance(transform.position, hit.position) > JogBeyond ? JogSpeed : WalkSpeed;
+            if (TraceTemp22.IsFighter(transform)) TraceTemp22.L($"SETDEST {name} walker to={TraceTemp22.P(hit.position)} from={TraceTemp22.P(transform.position)} stop={stopping:0.00} by {TraceTemp22.Stack()}");   // TraceTemp
             if (!Agent.SetDestination(hit.position)) return false;
             Goal = hit.position;
             return true;

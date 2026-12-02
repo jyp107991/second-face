@@ -440,6 +440,7 @@ namespace SecondFace.Game.Play
             a.speed = speed;
             if (!float.IsNaN(asked.x) && Flat(asked, to) < again && (a.pathPending || a.hasPath)) return false;
             asked = to;
+            if (TraceTemp22.IsFighter(a.transform)) TraceTemp22.L($"SETDEST {a.name} party to={TraceTemp22.P(to)} from={TraceTemp22.P(a.transform.position)} by {TraceTemp22.Stack()}");   // TraceTemp
             a.SetDestination(to);
             return true;
         }
