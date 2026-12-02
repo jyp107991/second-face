@@ -154,8 +154,11 @@ namespace SecondFace.Game.Play
             {
                 var ap = u.C.Ap; var minor = u.C.MinorUsed; var stance = u.C.Stance;
                 // (D6: a carve changed during the turn, a fall or a bystander held: the next decision waits for it)
+                var tF0 = Time.frameCount; var tPend = _pending.Count; var tWho = string.Join(",", _pending.Select(x => (x.Made ? "+" : "-") + x.Who)); var tMov = ViewOf(u)?.Moving ?? false;   // TraceTemp
                 if (_pending.Count > 0) yield return CarvesSettled();
+                TraceTemp24.L($"DECIDE {u.C.Id} step={step} pending={tPend} [{tWho}] waited={Time.frameCount - tF0}f moving={tMov} nowMoving={ViewOf(u)?.Moving ?? false}");   // TraceTemp
                 var a = _battle.Choose(u);
+                TraceTemp24.L($"CHOSE {u.C.Id} {a.Kind} ms={_battle.LastDecisionMs:0.0}");   // TraceTemp
                 Debug.Log($"Combat AI: {u.C.Name} ({u.C.Ap} AP) {a} at {Time.realtimeSinceStartup:0.0}s ({_battle.LastDecisionMs:0.0} ms)");
                 // (F3: the next decision is taken while the body may still walk its last move; anything but another move waits for it)
                 if (a.Kind != "move") yield return Arrive(u);
@@ -313,6 +316,7 @@ namespace SecondFace.Game.Play
                     { _legsLeft[u] = _legsLeft.GetValueOrDefault(u) + 1; _queuedTo[u] = goal; }
                     else
                     {
+                        TraceTemp24.L($"UNQUEUED {u.C.Id} chained={chained} ends={_ends.ContainsKey(u)} moving={v.Moving}");   // TraceTemp
                         if (chained) yield return Arrive(u);
                         MoveBegun?.Invoke(u, body, from, goal, metres, corners);
                         _ends[u] = (body, goal); _queuedTo.Remove(u);
@@ -322,6 +326,7 @@ namespace SecondFace.Game.Play
                 }
                 else
                 {
+                    TraceTemp24.L($"WATCHED {u.C.Id} chained={chained} record={record != null} reactions={moved.Reactions.Count}");   // TraceTemp
                     if (chained) yield return Arrive(u);
                     MoveBegun?.Invoke(u, body, from, goal, metres, corners);
                     _walkingNow = u;

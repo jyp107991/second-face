@@ -61,6 +61,7 @@ namespace SecondFace.Tests
             public bool Joined; public Move Next; public float V0; public int EndFrame = -1;
             /// <summary>The body's agent's radius and acceleration as the move began (a fallen body may be gone by the judging).</summary>
             public float Radius = 0.28f, TurnAccel = 6f;
+            public int F0Temp;   // TraceTemp
         }
 
         /// <summary>A move's distance left from <paramref name="at"/> (ruled 2026-11-28, the game's own definition, Arrival.Left, written
@@ -247,23 +248,45 @@ namespace SecondFace.Tests
             c.MoveBegun += Begun; c.MoveEnded += Ended;
             var allies = b.Units.Where(u => !u.Hostile && u.InFight && u.Alive && !controlled.Contains(u)).ToList();
             Assert.That(allies.Count, Is.GreaterThanOrEqualTo(1), "an ally the AI moves");
-            // (1) a mover, a standing body 2-5 m off, and a goal 2.5 m past it on the line between them, clear of everyone
-            BattleUnit mover = null, still = null; Vector3 goal = default;
+            // (1) the case built (ruled 2026-12-02: u29's fight had no ally with a standing fighter 2-5 m off): an ally and a standing fighter
+            // 1.5-7 m apart; the ally put by the fight's own move on the spot 3 m from the standing fighter on its side, the goal 2.5 m past the
+            // standing fighter on the line from that spot through it (each sampled within 0.5 m, clear of everyone, the straight line between
+            // them through the standing fighter's hole); the precondition asserted once the ally stands there
+            BattleUnit mover = null, still = null; Vector3 goal = default, setAt = default;
             foreach (var m in allies)
             {
                 foreach (var s in b.Units.Where(s => s != m && s.Alive && c.Carved(s)).OrderBy(s => Tactics.Dist(s.PX, s.PZ, m.PX, m.PZ)))
                 {
                     var d = Tactics.Dist(s.PX, s.PZ, m.PX, m.PZ);
-                    if (d < 2.0 || d > 5.0) continue;
-                    var dir = (WorldOrigin.ToUnity(s.PX, 0f, s.PZ) - WorldOrigin.ToUnity(m.PX, 0f, m.PZ)).normalized;
-                    if (!UnityEngine.AI.NavMesh.SamplePosition(c.BodyOf(s).position + dir * 2.5f, out var gh, 0.3f, UnityEngine.AI.NavMesh.AllAreas)) continue;
-                    double gx = WorldOrigin.WorldX(gh.position.x), gz = WorldOrigin.WorldZ(gh.position.z);
-                    if (b.Units.Any(o => o != m && o.Alive && Tactics.Dist(o.PX, o.PZ, gx, gz) < 1.2)) continue;
-                    mover = m; still = s; goal = gh.position; break;
+                    if (d < 1.5 || d > 7.0) continue;
+                    var sAt0 = WorldOrigin.ToUnity(s.PX, c.BodyOf(s).position.y, s.PZ);
+                    var dir = WorldOrigin.ToUnity(m.PX, sAt0.y, m.PZ) - sAt0; dir.y = 0f; dir.Normalize();
+                    if (!UnityEngine.AI.NavMesh.SamplePosition(sAt0 + dir * 3f, out var ph, 0.5f, UnityEngine.AI.NavMesh.AllAreas)) continue;
+                    if (!UnityEngine.AI.NavMesh.SamplePosition(sAt0 - dir * 2.5f, out var gh, 0.5f, UnityEngine.AI.NavMesh.AllAreas)) continue;
+                    if (SegmentDistance(F(ph.position), F(gh.position), F(sAt0)) >= c.HoleOf(s)) continue;
+                    double px = WorldOrigin.WorldX(ph.position.x), pz = WorldOrigin.WorldZ(ph.position.z), gx = WorldOrigin.WorldX(gh.position.x), gz = WorldOrigin.WorldZ(gh.position.z);
+                    if (b.Units.Any(o => o != m && o.Alive && (Tactics.Dist(o.PX, o.PZ, px, pz) < 1.2 || Tactics.Dist(o.PX, o.PZ, gx, gz) < 1.2))) continue;
+                    mover = m; still = s; setAt = ph.position; goal = gh.position; break;
                 }
                 if (mover != null) break;
             }
-            Assert.That(mover, Is.Not.Null, "an ally with a standing fighter 2-5 m off and open ground 2.5 m past it (else this proves nothing)");
+            Assert.That(mover, Is.Not.Null, "an ally and a standing fighter 1.5-7 m apart, open ground 3 m on the ally's side and 2.5 m past it, the line between through its hole (else this proves nothing)");
+            yield return Free(c, mover);
+            mover.C.Ap = CombatRules.MaxAp(mover.C);
+            c.StartCoroutine((IEnumerator)moveM.Invoke(c, new object[] { mover, setAt }));
+            t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < 15f && !ended.Contains(mover)) yield return null;
+            Assert.That(ended.Contains(mover), Is.True, "the set-up's move ended");
+            Stand(c, mover);
+            for (var i = 0; i < 3; i++) yield return null;
+            ended.Clear(); begun.Clear();
+            {
+                var mAt = WorldOrigin.ToUnity(mover.PX, goal.y, mover.PZ); var sAt1 = WorldOrigin.ToUnity(still.PX, goal.y, still.PZ);
+                var apart = Tactics.Dist(mover.PX, mover.PZ, still.PX, still.PZ); var line = SegmentDistance(F(mAt), F(goal), F(sAt1));
+                Debug.Log($"FightMoveTests: carve move's set-up: {mover.C.Id} {apart:0.000} m from {still.C.Id}, the straight line to the goal {line:0.000} m from it (hole {c.HoleOf(still):0.000})");
+                Assert.That(apart, Is.InRange(2.5, 3.5), "the precondition: the mover stands about 3 m from the standing fighter");
+                Assert.That(line, Is.LessThan(c.HoleOf(still)), "the precondition: the straight line from the mover's place to the goal crosses the standing fighter's hole");
+            }
             yield return Free(c, mover);
             mover.C.Ap = CombatRules.MaxAp(mover.C);
             var ap0 = mover.C.Ap;
@@ -369,14 +392,18 @@ namespace SecondFace.Tests
                 double dx = WorldOrigin.WorldX(dest.Value.x), dz = WorldOrigin.WorldZ(dest.Value.z);
                 var hole = c.HoleOf(s);
                 b.ClearPaths();
+                SecondFace.Game.Play.TraceTemp24.D4 = true; SecondFace.Game.Play.TraceTemp24.L($"D4CASE {s.C.Id} carved: from, then into");   // TraceTemp
                 var from = b.Geometry.Path(s, dx, dz); var into = b.Geometry.Path(me, s.PX, s.PZ);
+                SecondFace.Game.Play.TraceTemp24.D4 = false;   // TraceTemp
                 Assert.That(from.Count, Is.GreaterThanOrEqualTo(2), $"{s.C.Id}: a whole path from its carved place");
                 Assert.That(into.Count, Is.GreaterThanOrEqualTo(2), $"{s.C.Id}: a whole path to its carved place");
                 double lc = Len(from), lcTo = Len(into);
                 typeof(Combat).GetMethod("Uncarve", Np).Invoke(c, new object[] { s });
                 for (var i = 0; i < 3; i++) yield return null;
                 b.ClearPaths();
+                SecondFace.Game.Play.TraceTemp24.D4 = true; SecondFace.Game.Play.TraceTemp24.L($"D4CASE {s.C.Id} uncarved: from, then into");   // TraceTemp
                 var fromU = b.Geometry.Path(s, dx, dz); var intoU = b.Geometry.Path(me, s.PX, s.PZ);
+                SecondFace.Game.Play.TraceTemp24.D4 = false;   // TraceTemp
                 double lu = Len(fromU), luTo = Len(intoU);
                 Stand(c, s);
                 for (var i = 0; i < 3; i++) yield return null;
@@ -422,10 +449,14 @@ namespace SecondFace.Tests
                 double bx = WorldOrigin.WorldX(beyond.x), bz = WorldOrigin.WorldZ(beyond.z), ox = me.PX, oz = me.PZ;
                 double Into() { b.BeginTrial(); try { me.Place(bx, bz); return Len(b.Geometry.Path(me, tgt.PX, tgt.PZ)); } finally { me.Place(ox, oz); b.EndTrial(); } }
                 var hole = c.HoleOf(tgt);
+                SecondFace.Game.Play.TraceTemp24.D4 = true; SecondFace.Game.Play.TraceTemp24.L($"D4CASE obstacle {tgt.C.Id} carved into");   // TraceTemp
                 var lcTo = Into();
+                SecondFace.Game.Play.TraceTemp24.D4 = false;   // TraceTemp
                 typeof(Combat).GetMethod("Uncarve", Np).Invoke(c, new object[] { tgt });
                 for (var i = 0; i < 3; i++) yield return null;
+                SecondFace.Game.Play.TraceTemp24.D4 = true; SecondFace.Game.Play.TraceTemp24.L($"D4CASE obstacle {tgt.C.Id} uncarved into");   // TraceTemp
                 var luTo = Into();
+                SecondFace.Game.Play.TraceTemp24.D4 = false;   // TraceTemp
                 Stand(c, tgt);
                 for (var i = 0; i < 3; i++) yield return null;
                 Debug.Log($"FightMoveTests: D4 beside an obstacle: {tgt.C.Id} at ({spot.Value.X:0.00},{spot.Value.Z:0.00}) (hole {hole:0.000}), the walker's place 3 m beyond it: into it {lcTo:0.000} m carved, {luTo:0.000} uncarved");
@@ -585,6 +616,19 @@ namespace SecondFace.Tests
             // (as the game brings a body into cover, ruled 2026-12-02: crouched, an aim, and the aim lowered with nothing done, the view's own
             // Lower after its quiet; the crouch alone left the body at its idle, u28)
             a1.C.Stance = Stances.Crouch; v1.OnStance(Stances.Crouch);
+            var tfa = v1.Fighter.Animator;   // TraceTemp
+            var trs = v1.Body.GetComponentsInChildren<Renderer>();   // TraceTemp
+            var tnames = (Dictionary<int, string>)typeof(SecondFace.Game.Fighting.Fighter).GetField("Names", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static).GetValue(null);   // TraceTemp
+            var tfull = typeof(SecondFace.Game.Fighting.Fighter).GetField("_full", Np); var twant = typeof(SecondFace.Game.Fighting.Fighter).GetField("_fullWant", Np);   // TraceTemp
+            string TN(int h) => tnames.TryGetValue(h, out var n) ? n : h.ToString();   // TraceTemp
+            string TRow(float tt)   // TraceTemp
+            {
+                var full = (int)tfull.GetValue(v1.Fighter);
+                var cur = tfa.GetCurrentAnimatorStateInfo(full); var nxt = tfa.GetNextAnimatorStateInfo(full); var tr = tfa.IsInTransition(full);
+                return $"CROUCHTRACE f={Time.frameCount} t={tt:0.000} Current={v1.Fighter.Current} cur={TN(cur.shortNameHash)}@{cur.normalizedTime:0.00} next={(tr ? TN(nxt.shortNameHash) : "-")} w={tfa.GetLayerWeight(full):0.00} want={twant.GetValue(v1.Fighter)} vis={trs.Any(r => r != null && r.isVisible)} cull={tfa.cullingMode} animOn={tfa.isActiveAndEnabled} stance={a1.C.Stance} who={a1.C.Id}";
+            }
+            var tTT = Time.realtimeSinceStartup; var tN = 0;   // TraceTemp: the crouch and the walk from cover, each frame (at most 1500), not waited on
+            var tw = new GameObject("crouch trace").AddComponent<EachFrame>(); tw.Tick = () => { if (tN++ < 1500 && v1 != null && tfa != null) Debug.Log(TRow(Time.realtimeSinceStartup - tTT)); };   // TraceTemp
             var foe1 = b.Units.First(h => h.Hostile && h.Alive && c.BodyOf(h) != null);
             yield return v1.OnAim(c.BodyOf(foe1).position);
             t0 = Time.realtimeSinceStartup;
@@ -595,11 +639,13 @@ namespace SecondFace.Tests
             var g1 = Spot(a1, v1.Body.position, 3f, 0);
             Assert.That(g1, Is.Not.Null, "a spot for the move from cover");
             a1.C.Stance = Stances.Stand; v1.OnStance(Stances.Stand);
+            Debug.Log("ASK " + TRow(-1f));   // TraceTemp
             Assert.That(v1.Fighter.Current, Does.StartWith("cover_hold"), "still in cover as the walk is asked for");
             c.StartCoroutine((IEnumerator)moveM.Invoke(c, new object[] { a1, g1.Value }));
             t0 = Time.realtimeSinceStartup;
             while (Time.realtimeSinceStartup - t0 < 15f && !ended.Any(e => e.U == a1)) yield return null;
             Arrived(a1, "a move from cover", 1);
+            Object.Destroy(tw.gameObject);   // TraceTemp
             Stand(c, a1);
             // (2) from prone: the rise to a crouch before the walk
             var a2 = allies[1]; var v2 = (SecondFace.Game.Fighting.AnimatedUnitView)views[a2];
@@ -661,6 +707,23 @@ namespace SecondFace.Tests
                 var t1 = Time.realtimeSinceStartup;
                 while (Time.realtimeSinceStartup - t1 < 15f && !c.ReachReady) yield return null;
                 tries++;
+                // (Combat.Marks gives a cover mark only when the acting unit's weapon is not a melee one: the mover given a firearm by the
+                // game's own equip, the pack's (ruled 2026-12-02; the player came to u29's fight unarmed and no foe had a mark))
+                {
+                    var held = CombatRules.WeaponOf(me.C).def;
+                    Debug.Log($"FightMoveTests: marks' set-up: {me.C.Id} holds {held.Kind} (melee {CombatRules.IsMelee(held)})");
+                    if (CombatRules.IsMelee(held))
+                    {
+                        SecondFace.Core.Inventory.Inv.AddItem(me.C.Inv, SecondFace.Core.Inventory.Inv.MakeItem("w_pistol9"));
+                        var gi = me.C.Inv.Items.FindIndex(x => x.Def == "w_pistol9");
+                        Assert.That(SecondFace.Core.Inventory.Inv.Equip(me.C.Inv, gi, "primary"), Is.True, "the firearm equipped");
+                        SecondFace.Core.Inventory.Inv.SyncGear(me.C.Sheet, me.C.Inv);
+                        me.C.Inv.Active = "primary";
+                        typeof(Combat).GetMethod("MarksDirty", Np).Invoke(c, null);
+                        yield return null; yield return null;
+                    }
+                    Assert.That(CombatRules.IsMelee(CombatRules.WeaponOf(me.C).def), Is.False, "the mover holds a firearm (Combat.Marks marks cover for a gun alone)");
+                }
                 // the walk: in reach; along its planned path, against some enemy, the cover differs from its goal's for the longest stretch
                 string Level(double x, double z, BattleUnit e) { var cs = b.CoverAt(me, x, z, e, e.PX, e.PZ); return cs.Level == "half" && cs.HighGround ? "none" : cs.Level; }
                 var body = c.BodyOf(me);
@@ -813,6 +876,7 @@ namespace SecondFace.Tests
                 void Begun(BattleUnit u, Transform body, Vector3 from, Vector3 goal, float planned, IReadOnlyList<Vector3> corners)
                 {
                     var m = new Move { Unit = u.C.Id, From = from, Goal = goal, Planned = planned, Body = body, Animator = body.GetComponentInChildren<Animator>() };
+                    m.F0Temp = Time.frameCount;   // TraceTemp
                     if (corners != null) m.Corners.AddRange(corners);
                     var mag = body.GetComponent<UnityEngine.AI.NavMeshAgent>();
                     if (mag != null) { var v0 = mag.velocity; v0.y = 0f; m.V0 = v0.magnitude; }
@@ -856,7 +920,7 @@ namespace SecondFace.Tests
                     {
                         var st = (m.At[i] - m.At[i - 1]).magnitude; walked += st;
                     }
-                    var who = $"{tag} {m.Unit}'s move of {m.Planned:0.00} m";
+                    var who = $"{tag} {m.Unit}'s move of {m.Planned:0.00} m [f{m.F0Temp}-{m.EndFrame}]";   // TraceTemp
                     metres += walked;
                     if (!m.Joined && off > 0.005f)
                     {
@@ -942,7 +1006,7 @@ namespace SecondFace.Tests
                     if (sp.Count > 2)
                     {
                         var peak = sp.Max();
-                        for (var i = 1; i < sp.Count; i++) if (sp[i - 1] - sp[i] > 0.25f * Mathf.Max(0.5f, peak)) { bad.Add($"{who}: the locomotion's Speed drops {sp[i - 1]:0.00} -> {sp[i]:0.00} in a frame (no stop blend)"); break; }
+                        for (var i = 1; i < sp.Count; i++) if (sp[i - 1] - sp[i] > 0.25f * Mathf.Max(0.5f, peak)) { bad.Add($"{who}: the locomotion's Speed drops {sp[i - 1]:0.00} -> {sp[i]:0.00} in a frame (no stop blend) [TraceTemp at move frame {(last.Count > 0 ? last[0] : end) + i}]"); break; }
                         if (!m.Cut && sp[^1] > 0.15f) bad.Add($"{who}: the locomotion's Speed still {sp[^1]:0.00} half a second after the stop");
                         if (m.Cut) cut++;
                     }
@@ -1078,10 +1142,12 @@ namespace SecondFace.Tests
             var shared = typeof(Combat).GetField("_corners", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)?.GetValue(walk.Combat) as List<Vector3>;
             Assert.That(shared, Is.Not.Null, "the turn's shared path buffer, the preview's (a private field, read by reflection)");
             foreach (var o in walk.Combat.Battle.Units.Where(o => !o.Hostile && o.InFight)) Status.Add(o.C, Status.Blinded, 99);
-            // (its own precondition, ruled 2026-12-02: blinded, nobody of the player's side sees any hostile's place)
+            // (its own precondition, ruled 2026-12-02 after u29: blinded, at least one hostile's place unseen by the whole of the player's side,
+            // and a walk this test watches is such a hostile's; one within the blinded's 2 m is still seen)
             var seers = walk.Combat.Battle.Units.Where(o => !o.Hostile && o.InFight).ToList();
-            var seenFoes = walk.Combat.Battle.Units.Where(h => h.Hostile && h.InFight && seers.Any(o => walk.Combat.Battle.SeesPoint(o, h.PX, h.PZ))).Select(h => h.C.Id).ToList();
-            Assert.That(seenFoes, Is.Empty, "blinded, the player's side sees no hostile's place (the precondition)");
+            var unseenFoes = walk.Combat.Battle.Units.Where(h => h.Hostile && h.InFight && !seers.Any(o => walk.Combat.Battle.SeesPoint(o, h.PX, h.PZ))).Select(h => h.C.Id).ToList();
+            Debug.Log($"FightMoveTests: blinded, the hostiles unseen: {string.Join(", ", unseenFoes)}");
+            Assert.That(unseenFoes, Is.Not.Empty, "blinded, at least one hostile's place unseen by the player's side (the precondition)");
             var walks = new List<(string Unit, IReadOnlyList<Vector3> Corners, Vector3[] Start, Transform Body, float T0)>();
             var done = new HashSet<int>(); var frames = new Dictionary<int, int>(); var bad = new List<string>(); var overlaps = 0;
             bool Walking(int i) => !done.Contains(i);
@@ -1117,7 +1183,7 @@ namespace SecondFace.Tests
             };
             walk.Combat.WalkUnseen += Unseen; walk.Combat.MoveBegun += Begun;
             t0 = Time.realtimeSinceStartup;
-            while (Time.realtimeSinceStartup - t0 < 240f && walk.Combat.Active && (done.Count < 3 || done.Count < walks.Count))
+            while (Time.realtimeSinceStartup - t0 < 240f && walk.Combat.Active && (done.Count < 3 || done.Count < walks.Count || !walks.Any(w => unseenFoes.Contains(w.Unit))))
             {
                 if (walk.Combat.PlayersTurn) yield return walk.Combat.PlayerTurnByAi();
                 yield return null;
@@ -1129,6 +1195,7 @@ namespace SecondFace.Tests
             t0 = Time.realtimeSinceStartup;
             while (Time.realtimeSinceStartup - t0 < 60f && walk.Combat.Active) yield return null;
             Assert.That(walks.Count, Is.GreaterThan(0), "some of the others' walks went unseen (the player's side blinded; else this proves nothing)");
+            Assert.That(walks.Any(w => unseenFoes.Contains(w.Unit)), Is.True, $"a watched unseen walk is a hostile's the precondition found unseen ({string.Join(", ", unseenFoes)}; walked: {string.Join(", ", walks.Select(w => w.Unit).Distinct())})");
             Assert.That(Enumerable.Range(0, walks.Count).Where(i => done.Contains(i) && !frames.ContainsKey(i) && !bad.Any(b => b.StartsWith(walks[i].Unit))).Select(i => $"{walks[i].Unit}'s walk at {walks[i].T0:0.0} s"), Is.Empty,
                 "the shared buffer refilled while each unseen walk's body walked (else it proves nothing)");
             Assert.That(bad, Is.Empty, "an unseen walk reads its own path: " + string.Join("\n", bad));

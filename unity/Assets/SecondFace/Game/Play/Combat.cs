@@ -157,6 +157,7 @@ namespace SecondFace.Game.Play
                 catch (System.Exception e) { Debug.LogWarning($"Combat: a fighter's view did not end with the fight left: {e.Message}"); }
             }
             AbandonCarves();
+            Uncull();
             ShowBar(false);
             _battle = null; _acting = null; _pit = null; _undo = null; _playerDone = false; LastSummary = null;
             _bodies.Clear(); _people.Clear(); _controlled.Clear(); _companions.Clear(); _fallen.Clear(); _views.Clear(); _portraits.Clear(); _intents.Clear();
@@ -300,6 +301,30 @@ namespace SecondFace.Game.Play
             return u;
         }
 
+        /// <summary>The fighters' Animators whose culling the fight changed, with what they had (ruled 2026-12-02). A townsperson's is culled
+        /// completely (<see cref="PeopleService.Animate"/>), which stops its state machine while no camera sees it, and the fight reads that
+        /// state back (the fighter's Current: a crouch into cover off-screen stood 4 s mid-transition, u29). For the fight they run with only
+        /// their transforms culled, put back as the fight ends (<see cref="Finish"/>, <see cref="FinishBout"/>) or is left (<see cref="Abandon"/>).</summary>
+        private readonly Dictionary<Animator, AnimatorCullingMode> _culls = new();
+
+        private void CullForTheFight()
+        {
+            Uncull();
+            foreach (var p in _people.Values)
+            {
+                var a = p != null ? p.Animator : null;
+                if (a == null || a.cullingMode != AnimatorCullingMode.CullCompletely || _culls.ContainsKey(a)) continue;
+                _culls[a] = a.cullingMode;
+                a.cullingMode = AnimatorCullingMode.CullUpdateTransforms;
+            }
+        }
+
+        private void Uncull()
+        {
+            foreach (var kv in _culls) if (kv.Key != null) kv.Key.cullingMode = kv.Value;
+            _culls.Clear();
+        }
+
         /// <summary>The tests' switch: false leaves a fight where it stands (to show that its course does not depend on the re-centring,
         /// FightMoveTests).</summary>
         public static bool Recentres = true;
@@ -412,6 +437,7 @@ namespace SecondFace.Game.Play
             if (_moverR <= 0f) _moverR = PlaceNav.AgentRadius;
             _fighting.Clear();
             foreach (var p in _people.Values) if (p != null) _fighting.Add(p);
+            CullForTheFight();
             if (Walkabout.Nav != null) { Walkabout.Nav.Changed -= NavChanged; Walkabout.Nav.Changed += NavChanged; }
             _carveBound = CombatCamera.BaseFocusSeconds / Mathf.Max(0.1f, _pace.Speed);
             TakeArea();
@@ -508,6 +534,7 @@ namespace SecondFace.Game.Play
             // (their routines back last, once the fight is over (ruled 2026-12-02): released before its end sequence, the town's routines
             // walked the fighters off while the fight still held the stage, u27)
             foreach (var p in _people.Values) if (p != null) p.Held = false;
+            Uncull();
             LetBystandersGo();
             if (Walkabout.Nav != null) Walkabout.Nav.Changed -= NavChanged;
             Walkabout.Quests.Update();
@@ -535,6 +562,7 @@ namespace SecondFace.Game.Play
             _battle = null;
             _pit = null;
             foreach (var p in _people.Values) if (p != null) p.Held = false;   // (their routines back last, as Finish's)
+            Uncull();
             LetBystandersGo();
             if (Walkabout.Nav != null) Walkabout.Nav.Changed -= NavChanged;
             Walkabout.Quests.Update();

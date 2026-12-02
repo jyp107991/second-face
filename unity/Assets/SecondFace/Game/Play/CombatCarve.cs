@@ -122,6 +122,7 @@ namespace SecondFace.Game.Play
         {
             _pending.RemoveAll(p => p.Who == c.Who && (p.At - c.At).sqrMagnitude < 1e-6f);
             _pending.Add(new Change { At = c.At, Hole = c.Hole, Made = made, Frame = Time.frameCount, Time = Time.time, Who = c.Who });
+            TraceTemp24.L($"CARVE {(made ? "made" : "cleared")} {c.Who}");   // TraceTemp
             // (the battle's paths were found round the carves as they stood: on every change they are found afresh)
             _battle?.ClearPaths();
         }
@@ -370,6 +371,7 @@ namespace SecondFace.Game.Play
         {
             if (_battle == null) return;
             NavChanges++;
+            TraceTemp24.L($"NAVCHANGED n={NavChanges} carves={_allCarves.Count}");   // TraceTemp
             _battle.ClearPaths();
             foreach (var c in _allCarves)
             {
@@ -407,9 +409,13 @@ namespace SecondFace.Game.Play
         }
 
         /// <summary>D4 (ruled 2026-12-02): the point where a straight line from <paramref name="inside"/> (in the hole of
-        /// <paramref name="c"/>) towards <paramref name="toward"/> leaves the hole (its radius and a centimetre), on the mesh there, sampled
-        /// within 5 cm; null when there is none (the caller samples as before). That ground was walkable before the carve: a place stands
-        /// at least the bake's radius from a wall face, and the far side's walkable ground begins the bake's radius past its other face.</summary>
+        /// <paramref name="c"/>) towards <paramref name="toward"/> leaves the hole, as the mesh has it (ruled 2026-12-02 after u29): a ray on
+        /// the mesh from about twice the hole's radius out on that line back to the centre, its first boundary hit. The carve's boundary is a
+        /// polygon round the hole's circle, up to 5 cm past its radius (u29's probe: 0.56-0.61 m for a 0.56 m hole), so a point sampled at the
+        /// radius and a centimetre could miss it, and the walk then began at the far side's edge, about 0.9 m round. A hit counts only within
+        /// that polygon, an octagon whose apothem is the hole (its circumradius, hole / cos 22.5°, and a centimetre): a hit farther off is
+        /// another obstacle's face, beyond which a straight leg would pass through it. Else the point at the radius and a centimetre, sampled
+        /// within 5 cm (<see cref="EdgeSampled"/>); null when neither (the caller samples as before).</summary>
         private Vector3? Edge(Carve c, Vector3 inside, Vector3 toward)
         {
             var d = toward - inside; d.y = 0f;
@@ -421,9 +427,39 @@ namespace SecondFace.Game.Play
             var disc = b * b - (o.sqrMagnitude - r * r);
             if (disc < 0f) return null;
             var t = -b + Mathf.Sqrt(disc);
-            var e = inside + d * t;
             var flatTo = toward - inside; flatTo.y = 0f;
             if (flatTo.magnitude <= t) return null;   // (the other point is inside the hole too)
+            TraceTemp24.EdgeWhy = "?"; TraceTemp24.EdgeHit = null;   // TraceTemp
+            var newTemp = EdgeOnMesh(c, inside, d, o, b, flatTo.magnitude); var oldTemp = EdgeSampled(c, inside + d * t);   // TraceTemp
+            TraceTemp24.EdgeRow(c.Who, c.At, c.Hole, inside, toward, newTemp, oldTemp);   // TraceTemp
+            return newTemp ?? oldTemp;   // TraceTemp
+        }
+
+        /// <summary>The carve's polygon round its hole: the octagon whose apothem is the hole (u29's probe), its circumradius over the hole.</summary>
+        private static readonly float OctagonOut = 1f / Mathf.Cos(22.5f * Mathf.Deg2Rad);
+
+        /// <summary>D4's edge by a ray on the mesh (see <see cref="Edge"/>): from the line's point at twice the hole's radius from the centre
+        /// (no farther than the point it goes to), on the mesh there within 5 cm, back to the centre; its first boundary hit, within the
+        /// carve's polygon; null when the start is off the mesh, nothing is hit or the hit is not the hole's.</summary>
+        private Vector3? EdgeOnMesh(Carve c, Vector3 inside, Vector3 d, Vector3 o, float b, float far)
+        {
+            var big = 2f * c.Hole;
+            var disc = b * b - (o.sqrMagnitude - big * big);
+            if (disc < 0f) { TraceTemp24.EdgeWhy = "no start"; return null; }   // TraceTemp
+            var sp = inside + d * Mathf.Min(-b + Mathf.Sqrt(disc), far);
+            var y = MeshY(WorldOrigin.WorldX(sp.x), WorldOrigin.WorldZ(sp.z), c.At.y);
+            if (!NavMesh.SamplePosition(new Vector3(sp.x, y, sp.z), out var from, 0.05f, NavMesh.AllAreas)) { TraceTemp24.EdgeWhy = "start off the mesh"; return null; }   // TraceTemp
+            if (!NavMesh.Raycast(from.position, new Vector3(c.At.x, from.position.y, c.At.z), out var hit, NavMesh.AllAreas)) { TraceTemp24.EdgeWhy = "no hit"; return null; }   // TraceTemp
+            TraceTemp24.EdgeHit = hit.position;   // TraceTemp
+            if (Flat(hit.position, c.At) > c.Hole * OctagonOut + CarveSlack) { TraceTemp24.EdgeWhy = "hit beyond the octagon"; return null; }   // TraceTemp
+            TraceTemp24.EdgeWhy = "ray";   // TraceTemp
+            return hit.position;
+        }
+
+        /// <summary>D4's edge as first built: the line's point at the hole's radius and a centimetre (<paramref name="e"/>), on the mesh there,
+        /// sampled within 5 cm; null when there is none.</summary>
+        private Vector3? EdgeSampled(Carve c, Vector3 e)
+        {
             var y = MeshY(WorldOrigin.WorldX(e.x), WorldOrigin.WorldZ(e.z), c.At.y);
             if (!NavMesh.SamplePosition(new Vector3(e.x, y, e.z), out var hit, 0.05f, NavMesh.AllAreas)) return null;
             return hit.position;
