@@ -13,8 +13,8 @@ namespace SecondFace.Tests
     /// The fight's motion table (COMBAT.md A1–A8; Core <see cref="CombatMotion"/>), checked against the combat set staged in
     /// the project (Assets/SecondFace/Combat/Motion: each clip's FBX and sidecar): every state plays a clip that is there, for
     /// both sexes; every one-shot goes somewhere when it ends (no state is left hanging); loops loop as their sidecars say;
-    /// root motion follows the step rule (docs/COMBAT.md: a one-shot with step events applies its travel, one without bakes it,
-    /// by the measured table tools/unity/motion/root_motion_steps.json); women play women's or unlabelled takes, men men's or unlabelled; strikes and throws carry their
+    /// root motion follows the min-residual rule (docs/COMBAT.md: each one-shot baked or applied by whichever leaves the transform
+    /// nearer where the state it enters expects it, by the measured table tools/unity/motion/root_motion_steps.json); women play women's or unlabelled takes, men men's or unlabelled; strikes and throws carry their
     /// impact and release frames, rifle shots their fire frames; every weapon of the content is held as a staged model.
     /// </summary>
     public class CombatMotionTests
@@ -116,13 +116,13 @@ namespace SecondFace.Tests
                 }
         }
 
-        /// <summary>The step rule (docs/COMBAT.md, "Root motion: the step rule"; ruled 2026-12-02 on the root-motion probe): a one-shot
-        /// whose played windows have no step event (a foot lifting and landing 1 cm or more from its lift, by the gate's foot contact)
-        /// bakes its travel, whatever it travels: the transform marks where the person stands; one with step events applies it. A loop
-        /// is baked. The step events are measured, not listed: tools/unity/motion/root_motion_steps.json, written by
-        /// RootMotionTableTests.WriteTheRootMotionStepTable (Explicit, run by name) with the SHA-256 of each clip's .fbx. A one-shot with
-        /// no row, or a row whose hash is not its .fbx's, fails: the table is run again for it. A clip that turns applies its root
-        /// (its turn and its travel together), whatever its steps.</summary>
+        /// <summary>The min-residual rule (docs/COMBAT.md, "Root motion: the min-residual rule"; ruled 2026-12-02 after u33b): baked or
+        /// applied, a clip draws the same world pose; the two differ only in where the transform ends, so each one-shot takes whichever
+        /// leaves the transform nearer where the state it enters expects it (the table's choice, from residualApply and residualBake, the
+        /// worst over the states, sexes and arms classes that play it). A loop is baked; a clip that turns applies its root (its turn and
+        /// its travel together); a one-shot no state plays enters nothing and is not judged. The residuals are measured, not listed:
+        /// tools/unity/motion/root_motion_steps.json, written by RootMotionTableTests.WriteTheRootMotionStepTable (Explicit, run by name)
+        /// with the SHA-256 of each clip's .fbx. A one-shot with no row, or a row whose hash is not its .fbx's, fails.</summary>
         private static JObject _steps;
 
         private static JObject StepTable()
@@ -159,10 +159,8 @@ namespace SecondFace.Tests
                 if (loop) continue;
                 if (rows[c.Name] is not JObject row) { wrong.Add($"{c.Name}: a one-shot with no row in root_motion_steps.json (run RootMotionTableTests by name)"); continue; }
                 if (row.Value<string>("fbx_sha256") != Sha256(Path.Combine(Dir(), c.Name + ".fbx"))) { wrong.Add($"{c.Name}: its row in root_motion_steps.json is for another .fbx (hash): run RootMotionTableTests by name"); continue; }
-                if (c.Turn) continue;
-                var steps = row.Value<int>("steps");
-                if (steps == 0 && c.XZ != RootXZ.Bake) wrong.Add($"{c.Name}: no step event in its played windows, but its travel is applied (bake it: the transform marks where the person stands)");
-                if (steps > 0 && c.XZ != RootXZ.Apply) wrong.Add($"{c.Name}: {steps} step event(s) in its played windows, but baked in place (apply it: the person steps)");
+                if (c.Turn || row.Value<string>("choice") is not { } choice) continue;
+                if (c.XZ.ToString() != choice) wrong.Add($"{c.Name}: imported {c.XZ}, but {choice} leaves the transform nearer where the next state expects it (apply {row["residualApply"]} cm, bake {row["residualBake"]} cm)");
             }
             foreach (var r in rows.Properties())
                 if (!clips.Any(c => c.Name == r.Name)) wrong.Add($"{r.Name}: a row in root_motion_steps.json for no clip of the table");

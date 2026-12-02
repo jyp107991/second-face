@@ -194,19 +194,24 @@ feet, root motion), `AnimatedUnitView` (the `IUnitView` hooks, every beat at its
 Hooks added: `OnMiss`, `OnEnd`, `OnFire(..., rounds)`, `OnThrow(arc, item)`; `ArmClearance.Holding` (the arms hold a weapon:
 neither rested nor swung, still cleared of the body).
 
-**Root motion: the step rule** (ruled 2026-12-02 on the root-motion probe). It replaces the travel rule of the staging combat
-README v2 §2 (a one-shot over 15 cm applied or cut, never baked), which is no longer in the repository: the staging README is gone,
-and this paragraph is the rule's home. A one-shot whose played windows (each state's From..Cut) have no step event bakes its travel
-into the pose (`RootXZ.Bake`), whatever it travels: the transform marks where the person stands. A one-shot with step events applies
-it (`RootXZ.Apply`): the person steps. A step event is a foot that lifts and lands 1 cm or more, flat, from where it lifted, by the
-gate's foot contact (MotionProbe F4: a foot is down while its ankle is within 2 cm of the lowest it has been in the window). Loops
-are baked; a clip that turns applies its root (its turn and its travel together). The step events are measured, never listed by
-name: `tools/unity/motion/root_motion_steps.json`, written by the Explicit PlayMode test
-`RootMotionTableTests.WriteTheRootMotionStepTable` (each clip on its own actor at 1/60 s, its root applied as `Fighter` applies it;
-per window the step events, the same read on the balls of the feet, the feet's and the root's travel, and the feet's offset from the
-transform at the window's start and end), one row per clip with the SHA-256 of its .fbx. `CombatMotionTests.RootMotionAgreesWithEachClipsTravel`
-fails a one-shot with no row, a row whose hash is not its .fbx's, and an import that breaks the rule. When a clip is added or
-changed, run the generator by name and commit the table it writes.
+**Root motion: the min-residual rule** (ruled 2026-12-02). It replaces the travel rule of the staging combat README v2 §2 (a
+one-shot over 15 cm applied or cut, never baked), which is no longer in the repository (the staging README is gone; this paragraph
+is the rule's home), and the step rule briefly put in its place. Baked (`RootXZ.Bake`) or applied (`RootXZ.Apply`), a clip draws the
+same world pose while it plays: the feet go where the capture put them either way. The two differ only in where the transform ends
+(where it started, or at the root's end), and so in what the next state is drawn relative to; step events therefore cannot decide it.
+Each one-shot takes whichever leaves the transform nearer where the state it enters expects it: residualApply = |the end offset
+applied - the entered state's offset| and residualBake = |the end offset baked - the same| (the feet's midpoint from the transform,
+flat, in the body's frame; a loop's mean, a one-shot's start; compared at the reference body), each the worst over the states, sexes
+and arms classes that play the clip (`CombatMotion.Next`, standing; get-ups their entered idle); the smaller wins, with no threshold.
+Loops are baked; a clip that turns applies its root (its turn and its travel together); a clip no state plays enters nothing and is
+not judged. The residuals are measured, never listed by name: `tools/unity/motion/root_motion_steps.json`, written by the Explicit
+PlayMode test `RootMotionTableTests.WriteTheRootMotionStepTable` (each clip on its own actor at 1/60 s; per window the step events by
+the gate's foot contact and on the balls of the feet, the feet's and the root's travel, and the feet's offset from the transform at
+the start, the end baked and the end applied), one row per clip with the SHA-256 of its .fbx. `CombatMotionTests.RootMotionAgreesWithEachClipsTravel`
+fails a one-shot with no row, a row whose hash is not its .fbx's, and an import against the table's choice. When a clip is added or
+changed, run the generator by name and commit the table it writes. A played clip that ends applied hands its net travel to the battle
+at its end (the step mechanism); the residual slide where two stances meet at a crossfade is the foot plant's, judged by the gate's
+own foot measures (COMBAT_ROOT_CAUSE.md keeps the offsets table as evidence of where crossfades must be absorbed).
 
 **Tests.** Core/EditMode `CombatMotionTests` (9, pass here): every state's clip staged for both sexes, no state left hanging,
 loops as sidecars say, root motion by the step rule (below), each sex its own takes (the women's guard and slash body

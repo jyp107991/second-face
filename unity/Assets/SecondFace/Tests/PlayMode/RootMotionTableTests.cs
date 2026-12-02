@@ -41,7 +41,7 @@ namespace SecondFace.Tests
         /// <summary>Clips played side by side at once (each on its own actor and graph, 4 m apart).</summary>
         private const int Batch = 8;
 
-        private sealed class Fr { public float T; public Vector3 L, R, BL, BR, Root, D; public float Yaw; public Quaternion Rot; }
+        private sealed class Fr { public float T; public Vector3 L, R, BL, BR, Root, D, Body; public float Yaw; public Quaternion Rot; }
 
         private sealed class Mover : MonoBehaviour
         {
@@ -61,7 +61,7 @@ namespace SecondFace.Tests
             private void LateUpdate()
             {
                 if (!On) return;
-                Frames.Add(new Fr { T = (float)Cp.GetTime(), L = FL.position, R = FR.position, BL = TL.position, BR = TR.position, Root = transform.position, D = _d, Yaw = _yaw, Rot = transform.rotation });
+                Frames.Add(new Fr { T = (float)Cp.GetTime(), L = FL.position, R = FR.position, BL = TL.position, BR = TR.position, Root = transform.position, Body = A.bodyPosition, D = _d, Yaw = _yaw, Rot = transform.rotation });
                 _d = Vector3.zero; _yaw = 0f;
             }
         }
@@ -119,12 +119,97 @@ namespace SecondFace.Tests
             w["offStart"] = new JArray(Xz(Off(mid0, f[0].Root, f[0].Rot)));
             w["offEnd"] = new JArray(Xz(Off(mid1, f[^1].Root, f[^1].Rot)));
             w["offEndKept"] = new JArray(Xz(Off(mid1, f[0].Root, f[0].Rot)));
+            // the end had the root been applied, whatever the import: the transform carried by the body's centre of mass across the ground
+            // (Unity's humanoid root motion, "based upon the centre of mass"); for a clip imported applied it is the measured end (applyCheck)
+            var bodyTravel = f[^1].Body - f[0].Body; bodyTravel.y = 0f;
+            w["offEndApplied"] = new JArray(Xz(Off(mid1, f[0].Root + bodyTravel, f[0].Rot)));
+            w["applyCheck"] = R1(Flat(Off(mid1, f[^1].Root, f[^1].Rot) - Off(mid1, f[0].Root + bodyTravel, f[0].Rot)) * 100f);
             if (loop)
             {
                 var om = Vector3.zero; foreach (var x in f) om += Off((x.L + x.R) * 0.5f, x.Root, x.Rot);
                 w["offMean"] = new JArray(Xz(om / f.Count));
             }
             return w;
+        }
+
+        /// <summary>The reference body's hip height (m): offsets compared across actors at it (each actor's offset over its humanScale).</summary>
+        private const double RefHip = CombatMotion.StepHip;
+
+        private static (double X, double Z) Norm(JToken v, double hs) => (v[0].Value<double>() / hs * RefHip, v[1].Value<double>() / hs * RefHip);
+
+        /// <summary>The states each arms class and sex can be given by the fight's choosers (Idle, Cover, StandUp, Aim, Carry, Reload, Yield,
+        /// Strike, Miss, Heavy, Rise).</summary>
+        private static HashSet<string> Chosen(Arms a, bool female)
+        {
+            var h = new HashSet<string> { CombatMotion.Idle(a), CombatMotion.Cover(a), CombatMotion.StandUp(a), CombatMotion.Aim(a), CombatMotion.Carry(a), CombatMotion.Reload(a), CombatMotion.Yield(a, female),
+                CombatMotion.Heavy(true, "torso"), CombatMotion.Heavy(false, "head"), CombatMotion.Heavy(false, "torso"), CombatMotion.Rise(1, false), CombatMotion.Rise(-1, false), CombatMotion.Rise(0, false), CombatMotion.Rise(0, true) };
+            for (var n = 0; n < 12; n++) h.Add(CombatMotion.Strike(a, female, n));
+            for (var n = 0; n < 4; n++) { h.Add(CombatMotion.Miss(a, female, true, n)); h.Add(CombatMotion.Miss(a, female, false, n)); }
+            h.Remove(null);
+            return h;
+        }
+
+        /// <summary>The min-residual rule's columns (ruled 2026-12-02 after u33b): for each one-shot, over every state that plays it, each sex
+        /// that plays it there and each arms class that state is played with (the choosers'; a state no chooser gives takes the arms of the
+        /// states of its gate that one does; none: every arms class), the state it enters standing (CombatMotion.Next) and the offset that
+        /// state expects (a loop's mean, a one-shot's start): residualApply = |the end applied - it|, residualBake = |the end baked - it|,
+        /// each the worst over them, at the reference body (cm). choice: the smaller; a clip that turns: Apply; nothing entered: none.</summary>
+        private static void Residuals(SortedDictionary<string, JObject> rows)
+        {
+            var arms = ((Arms[])System.Enum.GetValues(typeof(Arms))).ToList();
+            var chosen = new Dictionary<(Arms, bool), HashSet<string>>();
+            foreach (var a in arms) foreach (var fe in new[] { false, true }) chosen[(a, fe)] = Chosen(a, fe);
+            List<Arms> ArmsOf(MotionState s, bool fe)
+            {
+                var l = arms.Where(a => chosen[(a, fe)].Contains(s.Name)).ToList();
+                if (l.Count == 0) l = arms.Where(a => CombatMotion.States.Any(o => o.Gate == s.Gate && o != s && chosen[(a, fe)].Contains(o.Name))).ToList();
+                return l.Count > 0 ? l : arms;
+            }
+            (double X, double Z)? Expected(MotionState e, bool fe)
+            {
+                var clip = e.ClipFor(fe);
+                if (clip == null || !rows.TryGetValue(clip, out var er)) return null;
+                var hs = er.Value<double>("humanScale");
+                foreach (JObject w in er["windows"])
+                {
+                    if (!w["state"].Value<string>().Split('+').Contains(e.Name)) continue;
+                    var v = e.Loop ? w["offMean"] : w["offStart"];
+                    if (v != null) return Norm(v, hs);
+                }
+                return null;
+            }
+            foreach (var (name, row) in rows)
+            {
+                if (row.Value<bool>("loop")) continue;
+                var hs = row.Value<double>("humanScale"); var set = row.Value<string>("set");
+                double ra = -1, rb = -1; var enters = new SortedSet<string>(System.StringComparer.Ordinal);
+                foreach (JObject w in row["windows"])
+                {
+                    if (w["offEndApplied"] == null) continue;
+                    var ap = Norm(w["offEndApplied"], hs); var bk = Norm(w["offEndKept"], hs);
+                    foreach (var sn in w["state"].Value<string>().Split('+'))
+                    {
+                        var s = CombatMotion.State(sn);
+                        if (s == null || s.Loop) continue;
+                        foreach (var fe in new[] { false, true })
+                        {
+                            if (s.Only == "m" && fe || s.Only == "f" && !fe || set == "m" && fe || set == "f" && !fe || s.ClipFor(fe) != name) continue;
+                            foreach (var a in ArmsOf(s, fe))
+                            {
+                                var e = CombatMotion.State(CombatMotion.Next(s, a, false));
+                                if (e == null || Expected(e, fe) is not { } x) continue;
+                                enters.Add($"{e.Name}:{e.ClipFor(fe)}");
+                                ra = System.Math.Max(ra, System.Math.Sqrt((ap.X - x.X) * (ap.X - x.X) + (ap.Z - x.Z) * (ap.Z - x.Z)));
+                                rb = System.Math.Max(rb, System.Math.Sqrt((bk.X - x.X) * (bk.X - x.X) + (bk.Z - x.Z) * (bk.Z - x.Z)));
+                            }
+                        }
+                    }
+                }
+                row["enters"] = new JArray(enters);
+                row["residualApply"] = ra < 0 ? null : System.Math.Round(ra, 1);
+                row["residualBake"] = rb < 0 ? null : System.Math.Round(rb, 1);
+                row["choice"] = row.Value<bool>("turn") ? "Apply" : ra < 0 ? null : ra < rb ? "Apply" : "Bake";
+            }
         }
 
         private static string Sha256(string assetPath)
@@ -204,12 +289,13 @@ namespace SecondFace.Tests
             }
             Object.Destroy(holder);
             Time.captureDeltaTime = keep;
+            Residuals(rows);
             var sb = new StringBuilder();
             sb.Append("{\n");
-            sb.Append(" \"what\": \"The combat clips' step events, for the step rule (docs/COMBAT.md, Root motion: the step rule): a one-shot whose played windows have no step event bakes its travel (RootXZ.Bake); one with step events applies it (RootXZ.Apply). Read by CombatMotionTests.RootMotionAgreesWithEachClipsTravel; a row whose fbx_sha256 is not its clip's .fbx is stale.\",\n");
+            sb.Append(" \"what\": \"The combat clips' step events, for the root-motion rule (docs/COMBAT.md, Root motion: the min-residual rule): each one-shot is baked or applied by whichever leaves the transform nearer where the state it enters expects it (choice, from residualApply and residualBake); loops bake; a clip that turns applies. Read by CombatMotionTests.RootMotionAgreesWithEachClipsTravel; a row whose fbx_sha256 is not its clip's .fbx is stale.\",\n");
             sb.Append(" \"generator\": \"SecondFace.Tests.RootMotionTableTests.WriteTheRootMotionStepTable (PlayMode, Explicit: run by name, commit the result)\",\n");
             sb.Append(" \"generated\": \"" + System.DateTime.UtcNow.ToString("yyyy-MM-dd", Iv) + "\",\n");
-            sb.Append(" \"method\": \"each clip on its own actor (the .fbx's model and avatar), 1/60 s steps, speed 1, no foot IK, root XZ (and yaw where it turns) applied as Fighter.OnAnimatorMove does; per window (state From..Cut; a loop or a clip no state plays: whole). Contact (the gate's, MotionProbe F4): a foot is down while its ankle is within 2 cm of the lowest it has been in the window; a step event: a foot lifts and lands 1 cm or more, flat, from where it lifted; open: lifted, not landed by the window's end. ball*: the same on the toe joints (the balls of the feet). Lengths in cm on the clip's own actor (humanScale given); off*: the feet's midpoint minus the transform, flat, in the transform's frame (x right, z forward): at the window's start, its end, its end had the transform stayed (baked), a loop's mean. steps/open/ballOpen per clip: the most over its windows. xz: the import when measured (rootNet and offEnd depend on it; the steps do not).\",\n");
+            sb.Append(" \"method\": \"each clip on its own actor (the .fbx's model and avatar), 1/60 s steps, speed 1, no foot IK, root XZ (and yaw where it turns) applied as Fighter.OnAnimatorMove does; per window (state From..Cut; a loop or a clip no state plays: whole). Contact (the gate's, MotionProbe F4): a foot is down while its ankle is within 2 cm of the lowest it has been in the window; a step event: a foot lifts and lands 1 cm or more, flat, from where it lifted; open: lifted, not landed by the window's end. ball*: the same on the toe joints (the balls of the feet). Lengths in cm on the clip's own actor (humanScale given); off*: the feet's midpoint minus the transform, flat, in the transform's frame (x right, z forward): at the window's start, its end, its end had the transform stayed (baked), a loop's mean. steps/open/ballOpen per clip: the most over its windows. offEndApplied: the end had the root been applied, the transform carried by the body's centre of mass (import-independent; applyCheck: its distance from the measured end, 0 for a clip imported applied); offEndKept: the end baked. residualApply/residualBake (cm at the reference body, 0.935 m hips: each offset over its actor's humanScale): the end against the offset the entered state expects (a loop's offMean, a one-shot's offStart), the worst over every state, sex and arms class that plays the clip (the choosers'; a state no chooser gives: its gate's; else all), standing (CombatMotion.Next); enters: those states. choice: the smaller (turn: Apply; nothing entered: null). xz: the import when measured (rootNet and offEnd depend on it).\",\n");
             sb.Append(" \"clips\": {\n");
             var k = 0;
             foreach (var (name, row) in rows) sb.Append("  ").Append(JsonConvert.ToString(name)).Append(": ").Append(row.ToString(Formatting.None)).Append(++k < rows.Count ? ",\n" : "\n");
@@ -220,8 +306,9 @@ namespace SecondFace.Tests
             File.Move(outPath + ".tmp", outPath);
             var txt = new StringBuilder();
             foreach (var (name, row) in rows)
-                txt.AppendLine(string.Format(Iv, "{0,-34} {1,-5} loop {2,-5} steps {3} open {4} ballOpen {5} | {6}", name, row["xz"], row["loop"], row["steps"], row["open"], row["ballOpen"],
-                    string.Join(" ; ", row["windows"].Select(w => $"{w["state"]} {w["from"]}-{w["cut"]}: steps {w["steps"]} max {w["stepMax"]} [{w["stepList"]}] ballOpen {w["ballOpen"]} off0 {w["offStart"]?.ToString(Formatting.None)} offE {w["offEnd"]?.ToString(Formatting.None)} kept {w["offEndKept"]?.ToString(Formatting.None)} mean {w["offMean"]?.ToString(Formatting.None)}"))));
+                txt.AppendLine(string.Format(Iv, "{0,-34} {1,-5} loop {2,-5} steps {3} open {4} ballOpen {5} | rA {7} rB {8} choice {9} enters {10} | {6}", name, row["xz"], row["loop"], row["steps"], row["open"], row["ballOpen"],
+                    string.Join(" ; ", row["windows"].Select(w => $"{w["state"]} {w["from"]}-{w["cut"]}: steps {w["steps"]} max {w["stepMax"]} [{w["stepList"]}] ballOpen {w["ballOpen"]} off0 {w["offStart"]?.ToString(Formatting.None)} offE {w["offEnd"]?.ToString(Formatting.None)} kept {w["offEndKept"]?.ToString(Formatting.None)} applied {w["offEndApplied"]?.ToString(Formatting.None)} check {w["applyCheck"]} mean {w["offMean"]?.ToString(Formatting.None)}")),
+                    row["residualApply"], row["residualBake"], row["choice"], row["enters"]?.ToString(Formatting.None)));
             var res = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "test-results"));
             Directory.CreateDirectory(res);
             File.WriteAllText(Path.Combine(res, "root_motion_steps.txt"), txt.ToString());
