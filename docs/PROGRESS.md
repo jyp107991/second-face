@@ -717,6 +717,36 @@ tested, reviewed as a critic) before it is handed over. Order (each line is seve
   Earlier note: the upper arm's
   peaks of 23-25° (A1) are the skin push for the upper arm against the chest's side in the idles' weight shifts, at
   once and released at 90°/s, while the controller's own abduction stays 8-12°.
+- **2026-12-02, the fight's moves continued: causes found and removed at their sources (editor owner; in the uncommitted batch,
+  backed up on `wip/gate-batch`).** Gate: red, 3,351 (unchanged: the batch cannot commit until the owner's answers let the
+  waived keys clear). Details and evidence: `docs/COMBAT_ROOT_CAUSE.md` 23-24.
+  - Removed at source, with tests:
+    - the fight's ground height read from the NavMesh itself, by iterating to the mesh;
+    - chained moves ending on arrival (a fixed walk deadline);
+    - a move's lead-in counted as moving;
+    - each queued leg naming its own goal;
+    - the end of a fight handing the routines back only after its own end;
+    - a load mid-fight releasing everyone it held, so the town lives on;
+    - the AI's trial moves no longer writing the shared height cache.
+  - Standing fighters are carved into the NavMesh, and only the mover's agent is on. In the measured fights:
+    - no standing body is pushed (0 of 7,000 frames off its place before the root-motion find below);
+    - every carve change is verified within 1 frame;
+    - bystanders inside the fight's area are held.
+  - Found by the tests:
+    - under the batchmode test runner nothing is "visible", so a CullCompletely Animator never runs. On a device the same freeze
+      hits any fighter off the screen, and the fight read its frozen state back (a crouch that never showed). Fighters now use
+      CullUpdateTransforms for the fight: +0.010 ms per fighter on the editor's main thread, against AlwaysAnimate's +0.031. A
+      fall that starts off the screen is to be posed once at the event;
+    - the motion gate never measured a frozen body: its harness forces AlwaysAnimate;
+    - with the animators running, standing fighters drift by up to 12 cm under the root motion of some combat clips. This was a
+      real defect on a device. Each clip is being measured on its own actor: one that really travels moves the battle's place
+      with it; one whose root motion is an extraction artefact is fixed in its import.
+  - Open, in order:
+    - the per-clip root-motion table;
+    - why the D4 edge's start lands off the mesh (8,911 of 9,000 calls);
+    - a surrendered foe restarting the fight;
+    - the outside two-arc turn, with F2 re-derived for it (the joint braking and lateral findings are its work);
+    - the AI's path-dependent scoring together with D5 (held: its outcome check did not show "no weaker").
 - **2026-11-28, CI's four timing failures on 71ce5403 traced; the tests wait for what they wait for, and the people's cost has a
   test of its own (editor owner).** Gate: red, 3,351 (unchanged: no people input touched).
   - Cause A (all four): the batch's Gaze fix (correct) put the people of places away from the origin where they stand; until
