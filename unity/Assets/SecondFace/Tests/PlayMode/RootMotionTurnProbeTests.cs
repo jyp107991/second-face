@@ -15,7 +15,7 @@ using UnityEngine.TestTools;
 
 namespace SecondFace.Tests
 {
-    // TEMP probe v2 (relaunch 28, ruled 2026-12-02 on (i) after run A: never committed; not gate-hashed). v1 + (1) the slowest point
+    // TEMP probe v3 = v2 + leave-one-out (the decision on held-out residuals) + per-frame dump (relaunch 28, ruled 2026-12-02 on (i) after run A: never committed; not gate-hashed). v1 + (1) the slowest point
     // within the heading change's window (turn start..end by heading rate: the span round the peak heading rate where it is at least a
     // tenth of the peak), (2) two sourced candidates fitted across the valid captures and compared on min speed and path deviation:
     // (A) proportional, min = approach x f(theta), f = 1 - c (1 - cos theta) / 2, c by least squares on the min speeds; (B) the speed-
@@ -144,12 +144,12 @@ namespace SecondFace.Tests
             const double A = a, W = w;
             var vc = caps.Where(x => x.Valid).ToList();
             double G(double th) => (1 - System.Math.Cos(th * System.Math.PI / 180)) / 2;
-            double num = 0, den = 0;
-            foreach (var x in vc) { var ag = x.Appr * G(x.Theta); num += (x.Appr - x.VMin) * ag; den += ag * ag; }
-            var cA = den > 0 ? num / den : 0;
-            double Loss(double K, double beta) { double l = 0; foreach (var x in vc) foreach (var (v, kk) in x.Frames) { var p = System.Math.Min(x.Appr, K * System.Math.Pow(kk, -beta)); l += (v - p) * (v - p); } return l; }
-            double kB = 0, lB = double.MaxValue;
-            for (var q = 0; q <= 4000; q++) { var K = 0.05 * System.Math.Pow(100, q / 4000.0); var l = Loss(K, 1.0 / 3); if (l < lB) { lB = l; kB = K; } }
+            double FitC(List<Cap> on) { double num = 0, den = 0; foreach (var x in on) { var ag = x.Appr * G(x.Theta); num += (x.Appr - x.VMin) * ag; den += ag * ag; } return den > 0 ? num / den : 0; }
+            double LossOn(List<Cap> on, double K, double beta) { double l = 0; foreach (var x in on) foreach (var (v, kk) in x.Frames) { var p = System.Math.Min(x.Appr, K * System.Math.Pow(kk, -beta)); l += (v - p) * (v - p); } return l; }
+            double FitK(List<Cap> on) { double kb = 0, lb = double.MaxValue; for (var q = 0; q <= 4000; q++) { var K = 0.05 * System.Math.Pow(100, q / 4000.0); var l = LossOn(on, K, 1.0 / 3); if (l < lb) { lb = l; kb = K; } } return kb; }
+            double Loss(double K, double beta) => LossOn(vc, K, beta);
+            var cA = FitC(vc);
+            var kB = FitK(vc); var lB = Loss(kB, 1.0 / 3);
             double kF = 0, bF = 0, lF = double.MaxValue;
             for (var bq = 0; bq <= 50; bq++) { var beta = 0.1 + bq * 0.01; for (var q = 0; q <= 800; q++) { var K = 0.05 * System.Math.Pow(100, q / 800.0); var l = Loss(K, beta); if (l < lF) { lF = l; kF = K; bF = beta; } } }
             var nFr = vc.Sum(x => x.Frames.Count);
@@ -173,8 +173,37 @@ namespace SecondFace.Tests
             double R(double s2) => System.Math.Sqrt(s2 / nv);
             var aV = R(sAv) < R(sBv); var aD = R(sAd) < R(sBd);
             var verdict = aV && aD ? "A wins both" : !aV && !aD ? "B wins both" : "SPLIT (A " + (aV ? "speed" : "deviation") + ", B " + (aV ? "deviation" : "speed") + "): F2 stays";
-            sb.AppendLine(string.Format(Iv, "RMS residuals over {0} valid: min speed A {1:0.000} B {2:0.000} (F2 {3:0.000}) m/s; deviation A {4:0.000} B {5:0.000} (F2 {6:0.000}) m -> {7}",
+            sb.AppendLine(string.Format(Iv, "in-sample RMS (info) over {0} valid: min speed A {1:0.000} B {2:0.000} (F2 {3:0.000}) m/s; deviation A {4:0.000} B {5:0.000} (F2 {6:0.000}) m -> {7}",
                 vc.Count, R(sAv), R(sBv), R(sFv), R(sAd), R(sBd), R(sFd), verdict));
+            // leave-one-out (ruled 2026-12-02 after run B's launch): each valid capture predicted by c and K fitted on the others; the decision
+            // is taken on these held-out residuals
+            (double VA, double DA, double VB, double DB) Pred(Cap x, double c, double K)
+            {
+                var g = G(x.Theta); var omc = 2 * g;
+                var vt = omc > 1e-6 ? System.Math.Sqrt(2 * A * W / omc) : double.PositiveInfinity;
+                var va = System.Math.Min(System.Math.Min(System.Math.Max(0, x.Appr * (1 - c * g)), x.Appr), vt);
+                var rw = omc > 1e-6 ? 2 * W / omc : double.PositiveInfinity; var rs = System.Math.Min(rw, System.Math.Pow(x.Appr / K, 3));
+                return (va, va * va * omc / (2 * A), System.Math.Min(x.Appr, K * System.Math.Pow(rs, 1.0 / 3)), rs * omc / 2);
+            }
+            double lAv = 0, lAd = 0, lBv = 0, lBd = 0;
+            foreach (var x in vc)
+            {
+                var rest = vc.Where(y => y != x).ToList();
+                var c1 = FitC(rest); var k1 = FitK(rest);
+                var (va, da, vb, db) = Pred(x, c1, k1);
+                lAv += (x.VMin - va) * (x.VMin - va); lAd += (x.Dev - da) * (x.Dev - da); lBv += (x.VMin - vb) * (x.VMin - vb); lBd += (x.Dev - db) * (x.Dev - db);
+                sb.AppendLine(string.Format(Iv, "held out {0,-18}: c {1:0.000} K {2:0.000} | measured min {3:0.00} dev {4:0.000} | A: v {5:0.00} (res {6:+0.00;-0.00}) dev {7:0.000} (res {8:+0.000;-0.000}) | B: v {9:0.00} (res {10:+0.00;-0.00}) dev {11:0.000} (res {12:+0.000;-0.000})",
+                    x.Name, c1, k1, x.VMin, x.Dev, va, x.VMin - va, da, x.Dev - da, vb, x.VMin - vb, db, x.Dev - db));
+            }
+            var hAV = R(lAv) < R(lBv); var hAD = R(lAd) < R(lBd);
+            var hVerdict = vc.Count < 3 ? "too few valid captures" : hAV && hAD ? "A wins both" : !hAV && !hAD ? "B wins both" : "SPLIT (A " + (hAV ? "speed" : "deviation") + ", B " + (hAV ? "deviation" : "speed") + "): F2 stays";
+            sb.AppendLine(string.Format(Iv, "HELD-OUT RMS over {0} valid (the decision): min speed A {1:0.000} B {2:0.000} m/s; deviation A {3:0.000} B {4:0.000} m -> {5}",
+                vc.Count, R(lAv), R(lBv), R(lAd), R(lBd), hVerdict));
+            // the per-frame window data (offline re-fits)
+            var fr = new StringBuilder();
+            foreach (var x in caps) foreach (var (v, kk) in x.Frames) fr.AppendLine(string.Format(Iv, "{0} {1} {2:0.000} {3:0.0000} {4:0.000} {5:0.000} {6:0.0000} {7}", x.Name, x.Valid ? 1 : 0, x.Appr, v, kk, x.Theta, x.Dev, x.VMin));
+            var fdir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "test-results")); Directory.CreateDirectory(fdir);
+            File.WriteAllText(Path.Combine(fdir, "turn_capture_frames.txt"), fr.ToString());
             sb.AppendLine("caveat: the captures walk (approach 1.3-1.5 m/s); the fight's movers jog up to 3.2 m/s: any fit here is extrapolated to the jog (captured jogging turns queued, licence first).");
             Time.captureDeltaTime = keep;
             var dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "test-results")); Directory.CreateDirectory(dir);
