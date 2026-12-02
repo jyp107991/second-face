@@ -32,9 +32,18 @@ namespace SecondFace.Game.Fighting
         public Transform Body { get; }
         public CombatPace Pace { get; set; } = CombatPace.Normal;
         public bool Theirs { get; }
-        public bool Moving => _walk.Moving;
-        /// <summary>The pace of the body's last walk (m/s; <see cref="PlaceholderUnitView.WalkPace"/>).</summary>
-        public float WalkPace => _walk.WalkPace;
+        /// <summary>Walking a walk begun without waiting, from OnMove's start: its lead-in (the turn and the break from cover, the rise
+        /// from prone) comes before the body's walk, and read as standing then, the move just begun was said ended (ruled 2026-11-29).</summary>
+        public bool Moving => _leadIn || _walk.Moving;
+        /// <summary>The most the lead-in under way may still take (s): its turn's and its clip's own bounds; 0 when none.</summary>
+        public float LeadInBound => _leadIn ? Mathf.Max(0f, _leadInEnd - Time.time) : 0f;
+        private bool _leadIn; private float _leadInEnd;
+        /// <summary>The break from cover's clip, waited for at most this long (s).</summary>
+        public const float CoverLeaveBound = 1.5f;
+        /// <summary>The rise from prone before a crouched walk, waited for at most this long (s).</summary>
+        public const float ProneRiseBound = 4f;
+        /// <summary>The most a turn to face takes (s): its longest, a half turn, and the beat after a big one (<see cref="Face"/>).</summary>
+        private float FaceBound => Mathf.Max(0.12f, Secs(0.5f)) + Secs(0.12f);
         /// <summary>Getting up off the ground (the get-up playing).</summary>
         public bool Rising => _rising;
         /// <summary>On the ground (fallen, not yet up).</summary>
@@ -170,27 +179,32 @@ namespace SecondFace.Game.Fighting
             Rate();
             _aiming = false; Fighter.ClearAim();
             if (_down || _yielded) { yield return _walk.OnMove(goal, path, wait); yield break; }
+            // (a walk begun without waiting is under way from here: its lead-in included, until its walk has started)
+            _leadIn = !wait; _leadInEnd = Time.time;
             _stance = Unit?.C?.Stance ?? _stance;
             var crouched = _stance == "crouch" || _stance == "prone";
             // out of cover at a run: the captured break from the crouch, cut at its first stride (crossfading into the walk)
             if (!crouched && Fighter.Current != null && Fighter.Current.StartsWith("cover_hold") && path != null && path.Count > 1)
             {
+                _leadInEnd = Time.time + FaceBound + CoverLeaveBound;
                 yield return Face(path[1]);
                 Fighter.Crouched = false;
                 Fighter.Play("cover_leave");
-                yield return Fighter.Until("cover_leave", CombatMotion.State("cover_leave").Cut, 1.5f);
+                yield return Fighter.Until("cover_leave", CombatMotion.State("cover_leave").Cut, CoverLeaveBound);
             }
             else if (_stance == "prone")
             {
                 // (no crawl is captured: up to a crouch, a crouched walk, down again at the end)
+                _leadInEnd = Time.time + ProneRiseBound;
                 Fighter.Play("rise_crouch");
-                yield return Fighter.Until("rise_crouch", 0.8f, 4f);
+                yield return Fighter.Until("rise_crouch", 0.8f, ProneRiseBound);
             }
             Fighter.Locomote(true, crouched);
             // (crouched: at the captured sneak's own pace for this body, so its feet keep to the ground)
             _walk.Speed = crouched ? (float)SecondFace.Core.World.Stealth.SneakSpeed : (float?)null;
             _walking = !wait;
             yield return _walk.OnMove(goal, path, wait);
+            _leadIn = false;
             if (wait)
             {
                 _walking = false;
@@ -527,7 +541,7 @@ namespace SecondFace.Game.Fighting
         public void OnEnd()
         {
             if (_ended) return;
-            _ended = true;
+            _ended = true; _leadIn = false;
             if (_tick != null && _host != null) _host.StopCoroutine(_tick);
             // (the hand-back runs on the body itself (Fighter.HandBack), not on the fight's host: it ends with the body, and a
             // later fight's view on the same body stops it. Run by the host it outlived the body: a yielded fighter's end

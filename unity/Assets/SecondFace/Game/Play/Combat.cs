@@ -370,7 +370,7 @@ namespace SecondFace.Game.Play
                     if (p.Def?.Ally != null && !hostiles.Contains(p) && (wp - p.transform.position).sqrMagnitude < AllyReach * AllyReach && Logic.Test(p.Def.Ally, g) && !Dead(g, p) && !WithPlayer(g, p))
                         units.Add(UnitOf(p, false));
             }
-            _ys.Clear(); _marksAt = null; _ends.Clear(); _legsLeft.Clear();
+            _ys.Clear(); _marksAt = null; _ends.Clear(); _legsLeft.Clear(); _queuedTo.Clear();
             _battle = new Battle(new NavField(this), new Rng(g.RngState != 0 ? g.RngState : 7u));
             var (hitMod, dmgMul) = Difficulty != null ? Difficulty() : (0, 1.0);
             _battle.Difficulty = CombatDifficulty.For(DifficultyName != null ? DifficultyName() : "normal");

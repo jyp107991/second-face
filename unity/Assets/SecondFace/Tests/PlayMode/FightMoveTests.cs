@@ -35,7 +35,6 @@ namespace SecondFace.Tests
         /// so a step can go past it by this times the frame's time; the same kind of basis as PartyTests' allowance for the agent's own
         /// overshoot of its speed.</summary>
         private const float AgentVelocityError = 0.0002f;
-        private static readonly System.Reflection.FieldInfo ViewsF = typeof(Combat).GetField("_views", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
 
         /// <summary>A body's offset from the planned path on the ground (the nearest point of its corners' segments).</summary>
         private static float Lateral(IReadOnlyList<Vector3> c, Vector3 at)
@@ -62,8 +61,6 @@ namespace SecondFace.Tests
             public bool Joined; public Move Next; public float V0; public int EndFrame = -1;
             /// <summary>The body's agent's radius and acceleration as the move began (a fallen body may be gone by the judging).</summary>
             public float Radius = 0.28f, TurnAccel = 6f;
-            /// <summary>The pace of the walk the move ended in (m/s, from its view: a joint's floor).</summary>
-            public float Pace;
         }
 
         /// <summary>A move's distance left from <paramref name="at"/> (ruled 2026-11-28, the game's own definition, Arrival.Left, written
@@ -166,6 +163,213 @@ namespace SecondFace.Tests
             }
         }
 
+        /// <summary>Shale's raiders' fight, begun as the same fight's test begins it (the raiders at one hit point, the walker 9 m from
+        /// them), without its save: the walkabout once the fight is on.</summary>
+        private static IEnumerator TributeFight(System.Action<Walkabout> done)
+        {
+            Bootstrap boot = null;
+            yield return BootTests.Boot(x => boot = x);
+            var walk = boot.Walkabout;
+            yield return BootTests.TownSettled(() => walk.Townsfolk, "the town's people");
+            var g = walk.Game;
+            foreach (var id in new[] { "npc_rd_t1", "npc_rd_t2", "npc_rd_t3", "npc_rd_t4" }) g.Npcs[id] = new SecondFace.Core.State.NpcSave { Hp = 1 };
+            g.SetFlag("tribute_day", true);
+            walk.Settle();
+            var t0 = Time.realtimeSinceStartup;
+            Townsperson raider = null;
+            while (Time.realtimeSinceStartup - t0 < 60f && (raider = walk.People.StandingPeople.FirstOrDefault(p => p != null && p.Def != null && p.Def.Id == "npc_rd_t1")) == null) { PartyTests.Quiet(walk); yield return null; }
+            Assert.That(raider, Is.Not.Null, "the raiders came");
+            var near = raider.transform.position + (walk.Walker.transform.position - raider.transform.position).normalized * 9f;
+            if (UnityEngine.AI.NavMesh.SamplePosition(near, out var nh, 4f, UnityEngine.AI.NavMesh.AllAreas) && walk.Walker.GoTo(nh.position))
+            {
+                t0 = Time.realtimeSinceStartup;
+                while (Time.realtimeSinceStartup - t0 < 60f && walk.Walker.Goal != null) { PartyTests.Quiet(walk); yield return null; }
+            }
+            yield return Wait(3f);
+            PartyTests.Quiet(walk);
+            g.SetFlag("tribute_fight", true);
+            walk.Settle();
+            t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < 30f && !walk.Combat.Active) { PartyTests.Quiet(walk); if (!walk.Busy) walk.Combat.Check(true); yield return Wait(0.5f); }
+            Assert.That(walk.Combat.Active, Is.True, "the fight began");
+            done(walk);
+        }
+
+        /// <summary>F3's events at source (ruled 2026-11-29): a move walked on without waiting is said ended only once its body has
+        /// arrived, the lead-in before its walk included (a break from cover; a rise from prone), and over a whole chain of legs that the
+        /// unit's next action waits for (Arrive's patience is the walk's own); each leg queued onto a walk ends naming its own goal. The
+        /// moves are the fight's own (Combat.MoveUnit, by reflection), made for allies the AI moves, in the player's turn (when nobody
+        /// else acts), with no held shots (a reaction makes a move waited for).</summary>
+        [UnityTest, Timeout(900000)]
+        public IEnumerator AWalkedOnMoveEndsOnArrivalAndEachLegNamesItsOwnGoal()
+        {
+            LogAssert.ignoreFailingMessages = true;
+            Walkabout walk = null;
+            yield return TributeFight(w => walk = w);
+            var c = walk.Combat;
+            var t0 = Time.realtimeSinceStartup;
+            while (c.Active && !c.PlayersTurn && Time.realtimeSinceStartup - t0 < 300f) yield return null;
+            Assert.That(c.PlayersTurn, Is.True, "the player's turn");
+            var b = c.Battle;
+            const System.Reflection.BindingFlags np = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+            var moveM = typeof(Combat).GetMethod("MoveUnit", np); var arriveM = typeof(Combat).GetMethod("Arrive", np);
+            var views = (System.Collections.IDictionary)typeof(Combat).GetField("_views", np).GetValue(c);
+            var controlled = (HashSet<BattleUnit>)typeof(Combat).GetField("_controlled", np).GetValue(c);
+            foreach (var h in b.Units.Where(h => h.Hostile)) h.Watch = null;
+            var begun = new List<(BattleUnit U, Vector3 Goal)>(); var ended = new List<(BattleUnit U, Vector3 Goal, Vector3 At, bool Moving)>();
+            void Begun(BattleUnit u, Transform body, Vector3 from, Vector3 goal, float planned, IReadOnlyList<Vector3> corners) => begun.Add((u, goal));
+            void Ended(BattleUnit u, Transform body, Vector3 goal) => ended.Add((u, goal, body.position, views[u] is IUnitView ev && ev.Moving));
+            c.MoveBegun += Begun; c.MoveEnded += Ended;
+            var allies = b.Units.Where(u => !u.Hostile && u.InFight && u.Alive && !controlled.Contains(u) && views[u] is SecondFace.Game.Fighting.AnimatedUnitView).ToList();
+            Assert.That(allies.Count, Is.GreaterThanOrEqualTo(3), "three allies the AI moves");
+            // a spot about this far on the ground, its way open, clear of everyone's place by the battle's spacing
+            Vector3? Spot(BattleUnit u, Vector3 from, float metres, int k)
+            {
+                for (var i = 0; i < 16; i++)
+                {
+                    var ang = (k * 67f + i * 22.5f) * Mathf.Deg2Rad;
+                    if (!UnityEngine.AI.NavMesh.SamplePosition(from + new Vector3(Mathf.Cos(ang), 0f, Mathf.Sin(ang)) * metres, out var h, 0.5f, UnityEngine.AI.NavMesh.AllAreas)) continue;
+                    var path = new UnityEngine.AI.NavMeshPath();
+                    if (!UnityEngine.AI.NavMesh.CalculatePath(from, h.position, UnityEngine.AI.NavMesh.AllAreas, path) || path.status != UnityEngine.AI.NavMeshPathStatus.PathComplete) continue;
+                    var len = 0f; for (var j = 1; j < path.corners.Length; j++) len += Vector3.Distance(path.corners[j - 1], path.corners[j]);
+                    if (len > metres * 1.3f) continue;
+                    if (b.Units.Any(o => o != u && o.Alive && new Vector2((float)WorldOrigin.UnityX(o.PX) - h.position.x, (float)WorldOrigin.UnityZ(o.PZ) - h.position.z).magnitude < 1.2f)) continue;
+                    return h.position;
+                }
+                return null;
+            }
+            void Arrived(BattleUnit u, string what, int n)
+            {
+                var bs = begun.Where(x => x.U == u).ToList(); var es = ended.Where(x => x.U == u).ToList();
+                Assert.That(es.Count, Is.EqualTo(n), $"{what}: {n} move end(s) said ({bs.Count} begun)");
+                Assert.That(bs.Count, Is.EqualTo(n), $"{what}: {n} move(s) begun");
+                for (var i = 0; i < n; i++)
+                    Assert.That(F(es[i].Goal - bs[i].Goal).magnitude, Is.LessThan(1e-3f), $"{what}: move {i + 1}'s end names its own goal");
+                var last = es[^1];
+                Assert.That(last.Moving, Is.False, $"{what}: said ended while still under way");
+                Assert.That(F(last.At - last.Goal).magnitude, Is.LessThanOrEqualTo(PlaceholderUnitView.SettleMax + 1e-3f), $"{what}: said ended {F(last.At - last.Goal).magnitude:0.000} m from its goal");
+            }
+            // (1) from cover: the turn to face and the break from cover before the walk
+            var a1 = allies[0]; var v1 = (SecondFace.Game.Fighting.AnimatedUnitView)views[a1];
+            a1.C.Stance = Stances.Stand;
+            v1.Fighter.Play(CombatMotion.Cover(v1.Fighter.Arms));
+            yield return Wait(0.8f);
+            Assert.That(v1.Fighter.Current, Does.StartWith("cover_hold"), "the first ally holds cover");
+            a1.C.Ap = CombatRules.MaxAp(a1.C);
+            var g1 = Spot(a1, v1.Body.position, 3f, 0);
+            Assert.That(g1, Is.Not.Null, "a spot for the move from cover");
+            c.StartCoroutine((IEnumerator)moveM.Invoke(c, new object[] { a1, g1.Value }));
+            t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < 15f && !ended.Any(e => e.U == a1)) yield return null;
+            Arrived(a1, "a move from cover", 1);
+            // (2) from prone: the rise to a crouch before the walk
+            var a2 = allies[1]; var v2 = (SecondFace.Game.Fighting.AnimatedUnitView)views[a2];
+            a2.C.Stance = Stances.Prone; v2.OnStance(Stances.Prone);
+            yield return Wait(1.5f);
+            a2.C.Ap = CombatRules.MaxAp(a2.C);
+            var g2 = Spot(a2, v2.Body.position, 2f, 3);
+            Assert.That(g2, Is.Not.Null, "a spot for the move from prone");
+            c.StartCoroutine((IEnumerator)moveM.Invoke(c, new object[] { a2, g2.Value }));
+            t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < 20f && !ended.Any(e => e.U == a2)) yield return null;
+            Arrived(a2, "a move from prone", 1);
+            // (3) a chain of four legs, each onto the walk under way, its end waited for as the unit's next action waits (Arrive)
+            var a3 = allies[2]; var v3 = (IUnitView)views[a3];
+            var at = v3.Body.position;
+            for (var k = 0; k < 4; k++)
+            {
+                a3.C.Ap = CombatRules.MaxAp(a3.C);
+                var g = Spot(a3, at, 3f, k + 1);
+                Assert.That(g, Is.Not.Null, $"a spot for leg {k + 1}");
+                c.StartCoroutine((IEnumerator)moveM.Invoke(c, new object[] { a3, g.Value }));
+                at = WorldOrigin.ToUnity(a3.PX, g.Value.y, a3.PZ);
+                yield return null;
+            }
+            c.StartCoroutine((IEnumerator)arriveM.Invoke(c, new object[] { a3 }));
+            t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < 40f && ended.Count(e => e.U == a3) < 4) yield return null;
+            Arrived(a3, "a chain of four legs", 4);
+            c.MoveBegun -= Begun; c.MoveEnded -= Ended;
+        }
+
+        /// <summary>F3's marks (ruled 2026-11-28; set up so that it is tested, ruled 2026-11-29): while a watched move's body is on its way,
+        /// the mover's marks (the cover each fighter has from it) are read from where its body is, within a field cell, never from the goal
+        /// the battle already holds. The fight of the same fight's test met no cover change mid-walk (u22b: the cover from the goal never
+        /// differed from the body's), so here the player's walk is chosen for one: a point in reach whose planned path, against some
+        /// enemy, is in other cover than its goal for at least a metre.</summary>
+        [UnityTest, Timeout(900000)]
+        public IEnumerator AMoversMarksAreReadFromItsBodyAsItPassesCover()
+        {
+            LogAssert.ignoreFailingMessages = true;
+            Walkabout walk = null;
+            yield return TributeFight(w => walk = w);
+            var t0 = Time.realtimeSinceStartup;
+            var c = walk.Combat;
+            var walkingM = typeof(Combat).GetMethod("Walking", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+            var found = false; var tries = 0; var watch = new GameObject("marks' watch").AddComponent<Watch>(); watch.C = c;
+            t0 = Time.realtimeSinceStartup;
+            while (!found && tries < 3 && c.Active && Time.realtimeSinceStartup - t0 < 400f)
+            {
+                // to the player's turn (the others' turns played as they come)
+                while (c.Active && !c.PlayersTurn && Time.realtimeSinceStartup - t0 < 400f) yield return null;
+                if (!c.Active || !c.PlayersTurn) break;
+                var b = c.Battle; var me = b.Current;
+                var t1 = Time.realtimeSinceStartup;
+                while (Time.realtimeSinceStartup - t1 < 15f && !c.ReachReady) yield return null;
+                tries++;
+                // the walk: in reach; along its planned path, against some enemy, the cover differs from its goal's for the longest stretch
+                string Level(double x, double z, BattleUnit e) { var cs = b.CoverAt(me, x, z, e, e.PX, e.PZ); return cs.Level == "half" && cs.HighGround ? "none" : cs.Level; }
+                var body = c.BodyOf(me);
+                var from = WorldOrigin.ToUnity(me.PX, body.position.y, me.PZ);
+                if (UnityEngine.AI.NavMesh.SamplePosition(from, out var fh, 1f, UnityEngine.AI.NavMesh.AllAreas)) from = fh.position;
+                var foes = b.Units.Where(u => u.Hostile && u.InFight && u.Alive).ToList();
+                Vector3 best = default; var bestN = 0; var bestWho = "";
+                var cands = c.ReachMap != null ? c.ReachMap.Points.Where(p => p.Ap >= 1 && p.Metres >= 2.0 && p.Metres <= 9.0).OrderBy(p => p.Metres).Take(160).ToList() : new List<ReachPoint>();
+                foreach (var p in cands)
+                {
+                    var to = WorldOrigin.ToUnity(p.X, body.position.y, p.Z);
+                    if (!UnityEngine.AI.NavMesh.SamplePosition(to, out var th, 2f, UnityEngine.AI.NavMesh.AllAreas)) continue;
+                    var path = new UnityEngine.AI.NavMeshPath();
+                    if (!UnityEngine.AI.NavMesh.CalculatePath(from, th.position, UnityEngine.AI.NavMesh.AllAreas, path) || path.status != UnityEngine.AI.NavMeshPathStatus.PathComplete) continue;
+                    double gx = WorldOrigin.WorldX(th.position.x), gz = WorldOrigin.WorldZ(th.position.z);
+                    foreach (var e in foes)
+                    {
+                        var atGoal = Level(gx, gz, e); var n = 0;
+                        for (var i = 1; i < path.corners.Length; i++)
+                        {
+                            var a = path.corners[i - 1]; var ab = path.corners[i] - a; var len = new Vector2(ab.x, ab.z).magnitude;
+                            for (var d = 0.0; d < len; d += Battle.CacheCell)
+                            {
+                                var q = a + ab * (float)(d / System.Math.Max(1e-6, len));
+                                if (Level(WorldOrigin.WorldX(q.x), WorldOrigin.WorldZ(q.z), e) != atGoal) n++;
+                            }
+                        }
+                        if (n > bestN) { bestN = n; best = th.position; bestWho = $"{e.C.Id} ({atGoal} from the goal)"; }
+                    }
+                }
+                Debug.Log($"FightMoveTests: marks' walk for {me.C.Id}: {bestN} cells of other cover than the goal's against {bestWho}, of {cands.Count} points in reach");
+                if (bestN * Battle.CacheCell < 1.0) { yield return c.PlayerTurnByAi(); continue; }
+                found = true;
+                var ap = me.C.Ap; var frames0 = watch.MarkFrames; var differs0 = watch.GoalDiffers;
+                c.CancelPreview();
+                c.TapGround(best);
+                yield return null;
+                c.TapGround(best);
+                t1 = Time.realtimeSinceStartup;
+                while (Time.realtimeSinceStartup - t1 < 3f && !(bool)walkingM.Invoke(c, new object[] { me })) yield return null;
+                Assert.That((bool)walkingM.Invoke(c, new object[] { me }), Is.True, "the chosen walk began");
+                while (Time.realtimeSinceStartup - t1 < 20f && (bool)walkingM.Invoke(c, new object[] { me })) yield return null;
+                yield return null;
+                Assert.That(me.C.Ap, Is.LessThan(ap), "the walk's AP spent");
+                Debug.Log($"FightMoveTests: marks over the walk: {watch.MarkFrames - frames0} frames read from the body, {watch.GoalDiffers - differs0} where the cover from the goal differed");
+                Assert.That(watch.MarkFrames - frames0, Is.GreaterThan(0), "the mover's marks were read from its body while it walked");
+                Assert.That(watch.GoalDiffers - differs0, Is.GreaterThan(0), "and met a cover change mid-walk (else this proves nothing)");
+            }
+            Assert.That(found, Is.True, $"a walk past a cover change within reach in {tries} of the player's turns");
+            Assert.That(watch.Bad.Where(x => x.Contains("mark")), Is.Empty);
+            Object.Destroy(watch.gameObject);
+        }
+
         /// <summary>The same fight (Shale's raiders, from one save and seed) four times, re-centred twice and not twice: the battle's log
         /// alike in all four; and every move the player sees ends with the body on the battle's goal: walked all the way (its length within
         /// 5 % of the path's, never past the goal and back), braking as a walk does (its speed over the last half metre falls, no frame's
@@ -234,10 +438,7 @@ namespace SecondFace.Tests
                 void Ended(BattleUnit u, Transform body, Vector3 goal)
                 {
                     if (watch.Now == null) return;
-                    watch.Now.Settle = PlaceholderUnitView.LastSettleAny; watch.Now.EndAt = watch.Now.At.Count; watch.Now.Done = true; watch.Now.EndTime = Time.time; watch.Now.EndFrame = Time.frameCount;
-                    // (the walk's pace, from its view: the joint's floor)
-                    if (ViewsF.GetValue(walk.Combat) is System.Collections.IDictionary views && views.Contains(u) && views[u] is { } view && view.GetType().GetProperty("WalkPace") is { } wp) watch.Now.Pace = (float)wp.GetValue(view);
-                    watch.Now = null;
+                    watch.Now.Settle = PlaceholderUnitView.LastSettleAny; watch.Now.EndAt = watch.Now.At.Count; watch.Now.Done = true; watch.Now.EndTime = Time.time; watch.Now.EndFrame = Time.frameCount; watch.Now = null;
                 }
                 g.SetFlag("tribute_fight", true);
                 walk.Settle();
@@ -288,11 +489,9 @@ namespace SecondFace.Tests
                         if (worst > lim) bad.Add($"{who}: {worst * 1000f:0} mm off its planned path at frame {worstAt} (F2 holds a turn within the body's width, {rad * 1000f:0} mm; walked {walked:0.00} m)");
                     }
                     // F3, ruled 2026-11-28: a joint is not a stop. The speed over it stays at or above its floor: F2's corner limit for the
-                    // joint's angle (v = sqrt(turn accel x width / (1 - cos θ)), the agent's own), no higher than the walk's pace (the
-                    // speed commanded through it, ruled 2026-11-29; until then the move's own top, which a joint at the pace equalled), the
+                    // joint's angle (v = sqrt(turn accel x width / (1 - cos θ)), the agent's own), no higher than the walk's own top, the
                     // speed reachable from its start (sqrt(v0² + 2 x 6 m/s² x s)) and the speed the rest of the chain can stop from at a
-                    // person's deceleration (sqrt(2 a d)), less the float steps and the agent's measured velocity error (u19); and the body
-                    // passes within F2's width of the goal it walks through
+                    // person's deceleration (sqrt(2 a d)); and the body passes within F2's width of the goal it walks through
                     if (m.Joined)
                     {
                         joints++;
@@ -306,12 +505,12 @@ namespace SecondFace.Tests
                         var reach = Mathf.Sqrt(m.V0 * m.V0 + 2f * Walker.Acceleration * walked);
                         var rest = 0f; for (var c = n; c != null; c = c.Joined ? c.Next : null) rest += c.Planned;
                         var stopFrom = Mathf.Sqrt(2f * Arrival.Deceleration * rest);
-                        var floor = Mathf.Min(Mathf.Min(vk, m.Pace > 0f ? m.Pace : top), Mathf.Min(reach, stopFrom));
+                        var floor = Mathf.Min(Mathf.Min(vk, top), Mathf.Min(reach, stopFrom));
                         var over = new List<(float V, float Tol)>();
                         for (var i = Mathf.Max(1, end - 1); i <= end; i++) over.Add(((m.At[i] - m.At[i - 1]).magnitude / Mathf.Max(1e-4f, m.Dt[i]), 2f * FloatStep(Mathf.Max(Mathf.Abs(m.At[i].x), Mathf.Abs(m.At[i].z))) / Mathf.Max(1e-4f, m.Dt[i])));
                         for (var i = 1; i <= 2 && i < n.At.Count; i++) over.Add(((n.At[i] - n.At[i - 1]).magnitude / Mathf.Max(1e-4f, n.Dt[i]), 2f * FloatStep(Mathf.Max(Mathf.Abs(n.At[i].x), Mathf.Abs(n.At[i].z))) / Mathf.Max(1e-4f, n.Dt[i])));
                         var slow = over.OrderBy(o => o.V - o.Tol).First();
-                        if (slow.V + slow.Tol + AgentVelocityError < floor) bad.Add($"{who}: braked at its joint ({slow.V:0.000} m/s over it against its floor {floor:0.000}: F2's corner {vk:0.00} m/s for {Mathf.Acos(Mathf.Clamp(cosT, -1f, 1f)) * Mathf.Rad2Deg:0}°, pace {m.Pace:0.00}, top {top:0.00}, reach {reach:0.00}, the rest's stop {stopFrom:0.00})");
+                        if (slow.V + slow.Tol < floor) bad.Add($"{who}: braked at its joint ({slow.V:0.00} m/s over it against its floor {floor:0.00}: F2's corner {vk:0.00} m/s for {Mathf.Acos(Mathf.Clamp(cosT, -1f, 1f)) * Mathf.Rad2Deg:0}°, top {top:0.00}, reach {reach:0.00}, the rest's stop {stopFrom:0.00})");
                         var nearGoal = Closest(m.At.Skip(Mathf.Max(0, end - 3)).Take(Mathf.Min(4, end + 1)).Concat(n.At.Skip(1).Take(3)), goal);
                         if (nearGoal > width) bad.Add($"{who}: walked on {nearGoal * 1000f:0} mm from its goal at the joint (more than F2's width, {width * 1000f:0} mm)");
                         continue;

@@ -49,13 +49,16 @@ namespace SecondFace.Game.Play
             return false;
         }
 
-        /// <summary>Waits for a body still walking a walk begun without waiting (a few seconds a leg at most: each queued leg
-        /// is walked within its own 6 s), then says its watched move ended.</summary>
+        /// <summary>Waits for a body still walking a walk begun without waiting, then says its watched move ended. Its patience is
+        /// the walk's own bound, set once as the wait begins (ruled 2026-11-29): each leg, the one under way and each queued after it,
+        /// is walked within <see cref="PlaceholderUnitView.LegSeconds"/> or given up, and a lead-in under way within its own bound
+        /// (<see cref="IUnitView.LeadInBound"/>). Re-read each frame from the legs still queued, it shrank as the legs were reached:
+        /// a chain's last leg was said ended 1.5-1.6 m short of its goal, the body still walking (the fight-move trace, u26).</summary>
         private IEnumerator Arrive(BattleUnit u)
         {
             var v = ViewOf(u);
-            var t0 = Time.time;
-            while (v != null && v.Moving && Time.time - t0 < 4f + 6f * _legsLeft.GetValueOrDefault(u)) yield return null;
+            var until = Time.time + PlaceholderUnitView.LegSeconds * (_legsLeft.GetValueOrDefault(u) + 1) + (v?.LeadInBound ?? 0f);
+            while (v != null && v.Moving && Time.time < until) yield return null;
             RaiseEnd(u);
         }
 
@@ -64,11 +67,13 @@ namespace SecondFace.Game.Play
         private readonly Dictionary<BattleUnit, (Transform Body, Vector3 Goal)> _ends = new();
         /// <summary>Legs queued and not yet reached, by unit (Arrive's patience).</summary>
         private readonly Dictionary<BattleUnit, int> _legsLeft = new();
+        /// <summary>The goal of the last leg queued onto a unit's walk, by unit: the goal the next leg queued walks on from (its MoveEnded's).</summary>
+        private readonly Dictionary<BattleUnit, Vector3> _queuedTo = new();
 
         private void RaiseEnd(BattleUnit u)
         {
             if (u == null || !_ends.TryGetValue(u, out var e)) return;
-            _ends.Remove(u); _legsLeft.Remove(u);
+            _ends.Remove(u); _legsLeft.Remove(u); _queuedTo.Remove(u);
             MoveEnded?.Invoke(u, e.Body, e.Goal);
         }
 
@@ -289,7 +294,9 @@ namespace SecondFace.Game.Play
                 {
                     // nothing to play at its end: walked on while the next decision is taken; the same unit's next move walks on through
                     // this one's goal without braking (its MoveEnded and the next one's MoveBegun as the body turns onto it)
-                    var was = _ends.TryGetValue(u, out var e) ? e.Goal : goal;
+                    // (the goal this leg walks on from: the last leg queued, else the walk's own; ruled 2026-11-29: read from the walk's
+                    // end alone, which only a joint moves on, every queued leg's MoveEnded named the walk's first goal, u26)
+                    var was = _queuedTo.TryGetValue(u, out var q) ? q : _ends.TryGetValue(u, out var e) ? e.Goal : goal;
                     if (chained && _ends.ContainsKey(u) && v.Queue(goal, corners, () =>
                         {
                             MoveEnded?.Invoke(u, body, was);
@@ -297,12 +304,12 @@ namespace SecondFace.Game.Play
                             if (_legsLeft.TryGetValue(u, out var n)) _legsLeft[u] = System.Math.Max(0, n - 1);
                             MoveBegun?.Invoke(u, body, from, goal, metres, corners);
                         }))
-                        _legsLeft[u] = _legsLeft.GetValueOrDefault(u) + 1;
+                    { _legsLeft[u] = _legsLeft.GetValueOrDefault(u) + 1; _queuedTo[u] = goal; }
                     else
                     {
                         if (chained) yield return Arrive(u);
                         MoveBegun?.Invoke(u, body, from, goal, metres, corners);
-                        _ends[u] = (body, goal);
+                        _ends[u] = (body, goal); _queuedTo.Remove(u);
                         yield return v.OnMove(goal, corners, false);
                         if (!v.Moving) RaiseEnd(u);
                     }
