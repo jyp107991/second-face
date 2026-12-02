@@ -117,7 +117,8 @@ namespace SecondFace.Game.People
             if (agent != null)
             {
                 if (!on && agent.enabled && agent.isOnNavMesh) agent.ResetPath();
-                agent.enabled = on;
+                // (an agent a fight holds off stays off: the fight gives it back at the turn or the end)
+                if (!on || !SecondFace.Game.Play.Combat.Holds(agent)) agent.enabled = on;
             }
         }
 

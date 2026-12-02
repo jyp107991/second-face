@@ -48,6 +48,8 @@ namespace SecondFace.Game.Fighting
         public bool Rising => _rising;
         /// <summary>On the ground (fallen, not yet up).</summary>
         public bool Down => _down;
+        /// <summary>On the ground or getting up (the get-up gives the agent back at its end).</summary>
+        public bool Grounded => _down || _rising;
 
         private bool _down, _yielded, _holding, _aiming, _rising, _ended, _walking;
         private float _quietFor;   // the aim held with nothing done (s): since it was reached or the last round; lowers the weapon
@@ -397,7 +399,8 @@ namespace SecondFace.Game.Fighting
             Fighter.PickUp(inHand: !_ended);
             if (!_ended) Fighter.Play(Stanced());
             var agent = Body != null ? Body.GetComponent<NavMeshAgent>() : null;
-            if (agent != null && !agent.enabled) { agent.enabled = true; if (agent.isOnNavMesh) agent.Warp(Body.position); }
+            // (not while a fight holds it off where it stands: the fight gives it back at the turn or the end)
+            if (agent != null && !agent.enabled && !SecondFace.Game.Play.Combat.Holds(agent)) { agent.enabled = true; if (agent.isOnNavMesh) agent.Warp(Body.position); }
             _rising = false;
         }
 

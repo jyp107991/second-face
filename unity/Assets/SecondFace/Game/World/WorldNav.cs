@@ -29,7 +29,11 @@ namespace SecondFace.Game.World
             if (_instance.valid) _instance.Remove();
             _data.position += d;
             _instance = NavMesh.AddNavMeshData(_data);
+            Changed?.Invoke();
         }
+        /// <summary>The mesh changed under the world: a build landed, or the data moved with a rebase (a fight finds its paths afresh and
+        /// reads its carves again, ruled 2026-12-02).</summary>
+        public event System.Action Changed;
         public Transform Target;
         /// <summary>The streamer whose ground and places the mesh is built on: when ground comes in or a place is set down
         /// (its pad flattened into the terrain) after a build, the mesh is built again round the same middle, or the walker
@@ -68,6 +72,7 @@ namespace SecondFace.Game.World
             {
                 if (!_build.isDone) return;
                 _build = null; Area = _pending; Ready = true; Builds++;
+                Changed?.Invoke();
                 if (_rebuildAfter && Target != null) { _rebuildAfter = false; Rebuild(Target.position); return; }
             }
             var p = Target.position;

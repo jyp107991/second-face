@@ -478,6 +478,9 @@ namespace SecondFace.Tests
             var start = c.BodyOf(me).position;
             var ap = me.C.Ap;
             var go = Ground(me, c, p.X, p.Z);
+            // (its own precondition, ruled 2026-12-02: blinded, no hostile sees the walk's start or its end)
+            var seeing = b.Units.Where(h => h.Hostile && h.InFight && (b.SeesPoint(h, me.PX, me.PZ) || b.SeesPoint(h, p.X, p.Z))).Select(h => h.C.Id).ToList();
+            Assert.That(seeing, Is.Empty, "blinded, no hostile sees the walk's start or end (the precondition)");
             c.CancelPreview();
             Assert.That(c.PreviewCard, Is.Null, "nothing previewed");
             c.TapGround(go);

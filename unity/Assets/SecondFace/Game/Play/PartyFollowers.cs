@@ -526,6 +526,7 @@ namespace SecondFace.Game.Play
         {
             var a = m.Person.Agent;
             if (a == null || !m.Person.gameObject.activeInHierarchy) return false;
+            if (Combat.Holds(a)) return false;   // (a fight holds them off where they stand)
             if (a.enabled && a.isOnNavMesh) return true;
             if (!NavMesh.SamplePosition(m.Person.transform.position, out var hit, 4f, NavMesh.AllAreas)) return false;
             a.enabled = true;

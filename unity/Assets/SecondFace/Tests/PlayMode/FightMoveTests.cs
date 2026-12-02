@@ -107,6 +107,7 @@ namespace SecondFace.Tests
             public readonly List<Move> Moves = new(); public Move Now;
             // (F3: the mover's marks and the rules' height, read from the fight as it runs, by reflection on its private state)
             public Combat C; public readonly List<string> Bad = new(); public int MarkFrames, GoalDiffers, YFrames, YOff;
+            public int StandFrames, Pushed; public float StandMax; public string StandWho;
             private const System.Reflection.BindingFlags Np = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
             private static readonly System.Reflection.MethodInfo WalkingM = typeof(Combat).GetMethod("Walking", Np);
             private static readonly System.Reflection.FieldInfo MarksAtF = typeof(Combat).GetField("_marksAt", Np), FightersF = typeof(Combat).GetField("_fighters", Np),
@@ -154,6 +155,14 @@ namespace SecondFace.Tests
             private void LateUpdate()
             {
                 Mover();
+                // (2) every standing body on its place (1 cm): nothing pushes it, nothing moves it (the carving build, ruled 2026-12-02)
+                if (C != null && C.Active)
+                {
+                    var (off, who) = C.StandingOff();
+                    StandFrames++;
+                    if (off > StandMax) { StandMax = off; StandWho = who; }
+                    if (off > 0.01f) { Pushed++; Bad.Add($"{who}: a standing body more than 1 cm off its place (pushed or moved)"); }
+                }
                 foreach (var m in Moves)
                 {
                     if (m.Body == null || (m.Done && ((m.Cut && m.At.Count > m.EndAt) || Time.time - m.EndTime > AfterSeconds))) continue;   // (a cut move keeps its end frame)
@@ -195,6 +204,216 @@ namespace SecondFace.Tests
             done(walk);
         }
 
+        // ---- the carving build (ruled 2026-12-02) ------------------------------------------------------------------------------
+
+        private const System.Reflection.BindingFlags Np = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+
+        /// <summary>A unit moved out of its turn (the tests' own moves) freed as the fight frees the one acting: its carve cleared, the clear
+        /// waited for, its agent back on its place.</summary>
+        private static IEnumerator Free(Combat c, BattleUnit u)
+        {
+            typeof(Combat).GetMethod("Uncarve", Np).Invoke(c, new object[] { u });
+            yield return (IEnumerator)typeof(Combat).GetMethod("Unstood", Np).Invoke(c, new object[] { u });
+        }
+
+        /// <summary>The unit carved again at its place, as the fight's hand-over carves it.</summary>
+        private static void Stand(Combat c, BattleUnit u) => typeof(Combat).GetMethod("Stand", Np).Invoke(c, new object[] { u });
+
+        private static float FlatTo(Vector3 a, Vector3 b) { a.y = 0f; b.y = 0f; return (a - b).magnitude; }
+
+        /// <summary>The carving build's moves (ruled 2026-12-02). (1) A move past a standing fighter goes round its carve on the agent's own
+        /// path: the battle's planned corners are the agent's own (1 cm); the body keeps within its own radius of them and never comes closer
+        /// to the standing body than their two radii; the metres walked are the planned path's (within 5 %), which the AP spent paid for; the
+        /// standing body stays within 1 cm of its place. (5) A melee move to the spot next to a standing enemy succeeds, ending within a
+        /// blow's reach of it (Rules.MeleeReach, the fist's) and no closer than their two radii. Both by the fight's own move (Combat.MoveUnit,
+        /// by reflection) in the player's turn, for an ally the AI moves, freed and carved again as the fight does.</summary>
+        [UnityTest, Timeout(900000)]
+        public IEnumerator AMovePastAStandingFighterGoesRoundItsCarveAndAMeleeMoveEndsInReach()
+        {
+            LogAssert.ignoreFailingMessages = true;
+            Walkabout walk = null;
+            yield return TributeFight(w => walk = w);
+            var c = walk.Combat;
+            var t0 = Time.realtimeSinceStartup;
+            while (c.Active && !c.PlayersTurn && Time.realtimeSinceStartup - t0 < 300f) yield return null;
+            Assert.That(c.PlayersTurn, Is.True, "the player's turn");
+            var b = c.Battle;
+            var moveM = typeof(Combat).GetMethod("MoveUnit", Np);
+            var controlled = (HashSet<BattleUnit>)typeof(Combat).GetField("_controlled", Np).GetValue(c);
+            foreach (var h in b.Units.Where(h => h.Hostile)) h.Watch = null;
+            var begun = new List<(BattleUnit U, Vector3 Goal, float Planned, List<Vector3> Corners)>(); var ended = new List<BattleUnit>();
+            void Begun(BattleUnit u, Transform body, Vector3 from, Vector3 goal, float planned, IReadOnlyList<Vector3> corners) => begun.Add((u, goal, planned, corners.ToList()));
+            void Ended(BattleUnit u, Transform body, Vector3 goal) => ended.Add(u);
+            c.MoveBegun += Begun; c.MoveEnded += Ended;
+            var allies = b.Units.Where(u => !u.Hostile && u.InFight && u.Alive && !controlled.Contains(u)).ToList();
+            Assert.That(allies.Count, Is.GreaterThanOrEqualTo(1), "an ally the AI moves");
+            // (1) a mover, a standing body 2-5 m off, and a goal 2.5 m past it on the line between them, clear of everyone
+            BattleUnit mover = null, still = null; Vector3 goal = default;
+            foreach (var m in allies)
+            {
+                foreach (var s in b.Units.Where(s => s != m && s.Alive && c.Carved(s)).OrderBy(s => Tactics.Dist(s.PX, s.PZ, m.PX, m.PZ)))
+                {
+                    var d = Tactics.Dist(s.PX, s.PZ, m.PX, m.PZ);
+                    if (d < 2.0 || d > 5.0) continue;
+                    var dir = (WorldOrigin.ToUnity(s.PX, 0f, s.PZ) - WorldOrigin.ToUnity(m.PX, 0f, m.PZ)).normalized;
+                    if (!UnityEngine.AI.NavMesh.SamplePosition(c.BodyOf(s).position + dir * 2.5f, out var gh, 0.3f, UnityEngine.AI.NavMesh.AllAreas)) continue;
+                    double gx = WorldOrigin.WorldX(gh.position.x), gz = WorldOrigin.WorldZ(gh.position.z);
+                    if (b.Units.Any(o => o != m && o.Alive && Tactics.Dist(o.PX, o.PZ, gx, gz) < 1.2)) continue;
+                    mover = m; still = s; goal = gh.position; break;
+                }
+                if (mover != null) break;
+            }
+            Assert.That(mover, Is.Not.Null, "an ally with a standing fighter 2-5 m off and open ground 2.5 m past it (else this proves nothing)");
+            yield return Free(c, mover);
+            mover.C.Ap = CombatRules.MaxAp(mover.C);
+            var ap0 = mover.C.Ap;
+            var mb = c.BodyOf(mover); var ag = mb.GetComponent<UnityEngine.AI.NavMeshAgent>();
+            var sb = c.BodyOf(still); var sAt = WorldOrigin.ToUnity(still.PX, sb.position.y, still.PZ);
+            var sAg = sb.GetComponent<UnityEngine.AI.NavMeshAgent>(); var sR = sAg != null ? sAg.radius : 0.3f;
+            var track = new List<Vector3>(); Vector3[] agentCorners = null; var stillOff = 0f;
+            var eye = new GameObject("carve move's watch").AddComponent<EachFrame>();
+            eye.Tick = () =>
+            {
+                if (mb == null) return;
+                track.Add(F(mb.position));
+                if (agentCorners == null && ag.enabled && ag.isOnNavMesh && ag.hasPath && !ag.pathPending) agentCorners = ag.path.corners;
+                stillOff = Mathf.Max(stillOff, FlatTo(sb.position, sAt));
+            };
+            c.StartCoroutine((IEnumerator)moveM.Invoke(c, new object[] { mover, goal }));
+            t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < 15f && !ended.Contains(mover)) yield return null;
+            Object.Destroy(eye.gameObject);
+            Assert.That(ended.Contains(mover), Is.True, "the move past the standing body ended");
+            var mv = begun.First(x => x.U == mover);
+            var plan = mv.Corners.Select(F).ToList();
+            var clear = plan.Count < 2 ? 0f : Enumerable.Range(1, plan.Count - 1).Min(i => SegmentDistance(plan[i - 1], plan[i], F(sAt)));
+            Debug.Log($"FightMoveTests: carve move {mover.C.Id} past {still.C.Id}: {plan.Count} planned corners, the agent's {agentCorners?.Length ?? 0}, the plan {clear:0.000} m from the standing body (hole {c.HoleOf(still):0.000}), planned {mv.Planned:0.00} m");
+            Assert.That(plan.Count, Is.GreaterThanOrEqualTo(3), "the planned path bends round the standing body's carve (else this proves nothing)");
+            Assert.That(clear, Is.GreaterThanOrEqualTo(c.HoleOf(still) - 0.011f), "the planned path keeps out of the standing body's hole");
+            Assert.That(agentCorners, Is.Not.Null, "the agent's own path read as the walk began");
+            Assert.That(agentCorners.Length, Is.EqualTo(plan.Count), "the agent's own path has the plan's corners");
+            for (var i = 1; i < plan.Count; i++)
+                Assert.That((F(agentCorners[i]) - plan[i]).magnitude, Is.LessThanOrEqualTo(0.01f), $"corner {i}: the agent's own within 1 cm of the plan's");
+            var walked = 0f; for (var i = 1; i < track.Count; i++) walked += (track[i] - track[i - 1]).magnitude;
+            var lateral = track.Max(p => Lateral(plan, p));
+            var closest = track.Min(p => (p - F(sAt)).magnitude);
+            var spent = ap0 - mover.C.Ap;
+            Debug.Log($"FightMoveTests: carve move: walked {walked:0.000} m of {mv.Planned:0.000} planned, {spent} AP ({spent * Battle.MetresPerAp:0.0} m), lateral at most {lateral * 1000f:0} mm (radius {ag.radius:0.00}), the bodies' centres at least {closest:0.000} m apart (radii {ag.radius + sR:0.00}), the standing body {stillOff * 1000f:0.0} mm off its place");
+            Assert.That(lateral, Is.LessThanOrEqualTo(ag.radius + 2f * FloatStep(1000f)), "the body keeps within its own radius of the plan");
+            Assert.That(closest, Is.GreaterThanOrEqualTo(ag.radius + sR - 0.01f), "the mover never overlaps the standing body");
+            Assert.That(Mathf.Abs(walked - mv.Planned), Is.LessThanOrEqualTo(0.05f * mv.Planned), "the metres walked are the planned path's");
+            Assert.That(mv.Planned, Is.LessThanOrEqualTo(spent * (float)Battle.MetresPerAp + 1e-3f), "the AP spent paid for the planned metres");
+            Assert.That(stillOff, Is.LessThanOrEqualTo(0.01f), "the standing body stayed on its place");
+            Stand(c, mover);
+            // (5) the melee move: to the spot just outside a standing enemy's hole on the mover's side
+            var foe = b.Units.Where(h => h.Hostile && h.Alive && c.Carved(h)).OrderBy(h => Tactics.Dist(h.PX, h.PZ, mover.PX, mover.PZ)).FirstOrDefault();
+            Assert.That(foe, Is.Not.Null, "a standing enemy");
+            var fAt = WorldOrigin.ToUnity(foe.PX, c.BodyOf(foe).position.y, foe.PZ);
+            var toMover = (WorldOrigin.ToUnity(mover.PX, fAt.y, mover.PZ) - fAt); toMover.y = 0f; toMover.Normalize();
+            Assert.That(UnityEngine.AI.NavMesh.SamplePosition(fAt + toMover * (c.HoleOf(foe) + 0.05f), out var sh, 0.15f, UnityEngine.AI.NavMesh.AllAreas), Is.True, "the spot next to the enemy on the mesh");
+            yield return Free(c, mover);
+            mover.C.Ap = CombatRules.MaxAp(mover.C);
+            ended.Clear(); begun.Clear();
+            c.StartCoroutine((IEnumerator)moveM.Invoke(c, new object[] { mover, sh.position }));
+            t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < 15f && !ended.Contains(mover)) yield return null;
+            Assert.That(ended.Contains(mover), Is.True, "the melee move ended");
+            var mg = begun.First(x => x.U == mover).Goal;
+            var reach = CombatRules.MeleeReach(CombatRules.Fist);
+            var dist = Tactics.Dist(mover.PX, mover.PZ, foe.PX, foe.PZ);
+            var fR = c.BodyOf(foe).GetComponent<UnityEngine.AI.NavMeshAgent>() is { } fa ? fa.radius : 0.3f;
+            Debug.Log($"FightMoveTests: melee move {mover.C.Id} to {foe.C.Id}: ended {FlatTo(mb.position, mg) * 1000f:0.0} mm from its goal, {dist:0.000} m from the enemy (reach {reach:0.00}, radii {ag.radius + fR:0.00})");
+            Assert.That(FlatTo(mb.position, mg), Is.LessThanOrEqualTo(PlaceholderUnitView.SettleMax + 1e-3f), "the melee move arrived on its goal");
+            Assert.That(dist, Is.LessThanOrEqualTo(reach), "the attack position within a blow's reach");
+            Assert.That(dist, Is.GreaterThanOrEqualTo(ag.radius + fR - 0.01f), "and no closer than their two radii");
+            Stand(c, mover);
+            c.MoveBegun -= Begun; c.MoveEnded -= Ended;
+        }
+
+        private static float SegmentDistance(Vector3 a, Vector3 b, Vector3 p)
+        {
+            var ab = b - a; var t = ab.sqrMagnitude > 1e-12f ? Mathf.Clamp01(Vector3.Dot(p - a, ab) / ab.sqrMagnitude) : 0f;
+            return (p - (a + ab * t)).magnitude;
+        }
+
+        /// <summary>D4 and the carves over a rebuild (ruled 2026-12-02). A standing unit's own walk starts at its hole's edge on the straight
+        /// line, and a walk to a standing unit's place ends at its hole's edge on the straight line: each path's length differs from the same
+        /// path on the uncarved mesh (its carve cleared) by no more than the hole's own radius. And the mesh built again mid-fight keeps every
+        /// carve: the hole reads again at each standing fighter, every carve's change within a frame.</summary>
+        [UnityTest, Timeout(900000)]
+        public IEnumerator ACarvedUnitsPathsKeepToTheUncarvedMeshsAndItsCarveSurvivesTheMeshBuiltAgain()
+        {
+            LogAssert.ignoreFailingMessages = true;
+            Walkabout walk = null;
+            yield return TributeFight(w => walk = w);
+            var c = walk.Combat;
+            var t0 = Time.realtimeSinceStartup;
+            while (c.Active && !c.PlayersTurn && Time.realtimeSinceStartup - t0 < 300f) yield return null;
+            Assert.That(c.PlayersTurn, Is.True, "the player's turn");
+            var b = c.Battle; var me = b.Current;
+            static double Len(IReadOnlyList<(double X, double Z)> l) { var s = 0.0; for (var i = 1; i < l.Count; i++) s += Tactics.Dist(l[i - 1].X, l[i - 1].Z, l[i].X, l[i].Z); return s; }
+            var checkedN = 0;
+            foreach (var s in b.Units.Where(u => u != me && u.Alive && c.Carved(u)).OrderBy(u => Tactics.Dist(u.PX, u.PZ, me.PX, me.PZ)).Take(3).ToList())
+            {
+                var sAt = c.BodyOf(s).position;
+                Vector3? dest = null;
+                for (var k = 0; k < 16 && dest == null; k++)
+                {
+                    var ang = k * 22.5f * Mathf.Deg2Rad;
+                    if (!UnityEngine.AI.NavMesh.SamplePosition(sAt + new Vector3(Mathf.Cos(ang), 0f, Mathf.Sin(ang)) * 5f, out var h, 0.3f, UnityEngine.AI.NavMesh.AllAreas)) continue;
+                    double hx = WorldOrigin.WorldX(h.position.x), hz = WorldOrigin.WorldZ(h.position.z);
+                    if (b.Units.Any(o => o.Alive && Tactics.Dist(o.PX, o.PZ, hx, hz) < 1.2)) continue;
+                    dest = h.position;
+                }
+                if (dest == null) continue;
+                double dx = WorldOrigin.WorldX(dest.Value.x), dz = WorldOrigin.WorldZ(dest.Value.z);
+                var hole = c.HoleOf(s);
+                b.ClearPaths();
+                var from = b.Geometry.Path(s, dx, dz); var into = b.Geometry.Path(me, s.PX, s.PZ);
+                Assert.That(from.Count, Is.GreaterThanOrEqualTo(2), $"{s.C.Id}: a whole path from its carved place");
+                Assert.That(into.Count, Is.GreaterThanOrEqualTo(2), $"{s.C.Id}: a whole path to its carved place");
+                double lc = Len(from), lcTo = Len(into);
+                typeof(Combat).GetMethod("Uncarve", Np).Invoke(c, new object[] { s });
+                for (var i = 0; i < 3; i++) yield return null;
+                b.ClearPaths();
+                var fromU = b.Geometry.Path(s, dx, dz); var intoU = b.Geometry.Path(me, s.PX, s.PZ);
+                double lu = Len(fromU), luTo = Len(intoU);
+                Stand(c, s);
+                for (var i = 0; i < 3; i++) yield return null;
+                Debug.Log($"FightMoveTests: D4 {s.C.Id} (hole {hole:0.000}): from its place {lc:0.000} m carved, {lu:0.000} uncarved; into it from {me.C.Id} {lcTo:0.000} carved, {luTo:0.000} uncarved");
+                Assert.That(fromU.Count, Is.GreaterThanOrEqualTo(2), $"{s.C.Id}: a whole path from its place uncarved");
+                Assert.That(System.Math.Abs(lc - lu), Is.LessThanOrEqualTo(hole), $"{s.C.Id}: its own walk's length within its hole's radius of the uncarved mesh's");
+                Assert.That(System.Math.Abs(lcTo - luTo), Is.LessThanOrEqualTo(hole), $"{s.C.Id}: a walk to it within its hole's radius of the uncarved mesh's");
+                checkedN++;
+            }
+            Assert.That(checkedN, Is.GreaterThan(0), "a standing unit with open ground 5 m off (else this proves nothing)");
+            // the mesh built again mid-fight (once no build is under way): every carve reads again
+            var nav = walk.Nav;
+            var buildF = typeof(WorldNav).GetField("_build", Np);
+            t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < 30f && buildF.GetValue(nav) != null) yield return null;
+            var builds = nav.Builds; var changes = c.NavChanges; var errors = c.CarveErrors;
+            nav.Rebuild(nav.Area.center);
+            t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < 30f && nav.Builds == builds) yield return null;
+            Assert.That(nav.Builds, Is.GreaterThan(builds), "the mesh built again");
+            Assert.That(c.NavChanges, Is.GreaterThan(changes), "the fight heard the mesh change");
+            yield return null; yield return null;
+            var standing = b.Units.Where(u => u.Alive && c.Carved(u)).ToList();
+            var lost = new List<string>();
+            foreach (var u in standing)
+            {
+                var at = WorldOrigin.ToUnity(u.PX, c.BodyOf(u).position.y, u.PZ); var hole = c.HoleOf(u);
+                if (UnityEngine.AI.NavMesh.SamplePosition(at, out var h, hole + 0.5f, UnityEngine.AI.NavMesh.AllAreas) && FlatTo(h.position, at) < hole - 0.01f)
+                    lost.Add($"{u.C.Id}: the mesh {FlatTo(h.position, at):0.000} m from its place (hole {hole:0.000})");
+            }
+            Debug.Log($"FightMoveTests: the mesh built again mid-fight: {standing.Count} standing carves read, {lost.Count} lost; carve changes {c.CarveChanges}, the most frames {c.CarveFramesMax}, errors {c.CarveErrors - errors}");
+            Assert.That(standing.Count, Is.GreaterThan(0), "standing carves to read");
+            Assert.That(lost, Is.Empty, "every carve survives the mesh built again: " + string.Join("; ", lost));
+            Assert.That(c.CarveErrors - errors, Is.EqualTo(0), "no carve change unverified in its bound");
+            Assert.That(c.CarveFramesMax, Is.LessThanOrEqualTo(1), "every carve made or cleared within a frame");
+        }
+
         /// <summary>During a fight only the fight moves its fighters (ruled 2026-12-02): every townsperson in it stays held from the
         /// fight's start to its end, its end sequence included, and no path reaches a fighter that is not walking a move of the fight's;
         /// once the fight is over their routines have them back. The raiders' fight played out to its end by the player's turn's AI.</summary>
@@ -219,6 +438,9 @@ namespace SecondFace.Tests
                 yield return null;
                 if (!c.Active) break;
                 frames++;
+                // (2) every standing body on its place (1 cm) all fight: nothing pushes it, nothing moves it
+                var (soff, swho) = c.StandingOff();
+                if (soff > 0.01f && bad.Count <= 20) bad.Add($"{swho}: standing {soff * 1000f:0.0} mm off its place at frame {Time.frameCount} (pushed or moved)");
                 foreach (var (u, p) in fighters)
                 {
                     if (p == null || bad.Count > 20) continue;
@@ -233,6 +455,28 @@ namespace SecondFace.Tests
             Assert.That(bad, Is.Empty);
             yield return null;
             Assert.That(fighters.Where(f => f.Value != null).All(f => !f.Value.Held), Is.True, "their routines back once the fight is over");
+            // (3) nothing of the carving left: no carve, nobody held off, every living fighter's agent on and on the mesh within 1 cm (a
+            // body getting up has its agent back at the get-up's end: waited for)
+            Assert.That(c.CarveCount, Is.EqualTo(0), "no carve left after the fight");
+            Assert.That(Object.FindObjectsByType<UnityEngine.AI.NavMeshObstacle>(FindObjectsSortMode.None).Count(o => o.name.StartsWith("carve ")), Is.EqualTo(0), "no carve's obstacle left");
+            Assert.That(Combat.HeldAgents.Where(a => a != null), Is.Empty, "the fight holds no agent off");
+            var living = fighters.Where(f => f.Value != null && f.Key.Alive).Select(f => f.Value).ToList();
+            var agents = living.Select(p => p.Agent).Append(walk.Walker.Agent).Where(a => a != null).ToList();
+            t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < 20f && agents.Any(a => !a.enabled)) yield return null;
+            foreach (var a in agents)
+            {
+                Assert.That(a.enabled && a.isOnNavMesh, Is.True, $"{a.name}: its agent on and on the mesh after the fight");
+                Assert.That(UnityEngine.AI.NavMesh.SamplePosition(a.transform.position, out var ah, 1f, UnityEngine.AI.NavMesh.AllAreas) && FlatTo(ah.position, a.transform.position) <= 0.01f, Is.True, $"{a.name}: on the mesh within 1 cm");
+            }
+            // (4) the routines resume: a fighter whose routine has them a metre or more off walks there (read after the routine's ticks)
+            yield return Wait(1.5f);
+            var far = living.Where(p => p != null && p.isActiveAndEnabled && !p.Inside && FlatTo(p.transform.position, p.Target) >= 1f).ToList();
+            Debug.Log($"FightMoveTests: after the fight, {living.Count} living fighters, {far.Count} with their routine's place a metre or more off");
+            Assert.That(far.Count, Is.GreaterThan(0), "a fighter whose routine has them a metre or more off (else this proves nothing)");
+            t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < 90f && !far.Any(p => p != null && FlatTo(p.transform.position, p.Target) <= 0.6f)) yield return null;
+            Assert.That(far.Any(p => p != null && FlatTo(p.transform.position, p.Target) <= 0.6f), Is.True, "a fighter walked back to their routine's place");
         }
 
         /// <summary>F3's events at source (ruled 2026-11-29): a move walked on without waiting is said ended only once its body has
@@ -292,11 +536,31 @@ namespace SecondFace.Tests
             // (1) from cover: the turn to face and the break from cover before the walk. As the game comes to it: crouched in cover, up
             // to walk (the AI's "to walk") and the move in the same frame, so the body is still in cover_hold as its walk is asked for
             var a1 = allies[0]; var v1 = (SecondFace.Game.Fighting.AnimatedUnitView)views[a1];
+            // (as the game brings a body into cover, ruled 2026-12-02: crouched, an aim, and the aim lowered with nothing done, the view's own
+            // Lower after its quiet; the crouch alone left the body at its idle, u28)
             a1.C.Stance = Stances.Crouch; v1.OnStance(Stances.Crouch);
+            {   // TraceTemp (relaunch 23): (c) the crouch, each frame for up to 4 s
+                var tfa = v1.Fighter.Animator;
+                var tnames = (Dictionary<int, string>)typeof(SecondFace.Game.Fighting.Fighter).GetField("Names", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static).GetValue(null);
+                var tfull = typeof(SecondFace.Game.Fighting.Fighter).GetField("_full", Np); var twant = typeof(SecondFace.Game.Fighting.Fighter).GetField("_fullWant", Np);
+                string TN(int h) => tnames.TryGetValue(h, out var n) ? n : h.ToString();
+                var tt = Time.realtimeSinceStartup;
+                while (true)
+                {
+                    var full = (int)tfull.GetValue(v1.Fighter);
+                    var cur = tfa.GetCurrentAnimatorStateInfo(full); var nxt = tfa.GetNextAnimatorStateInfo(full); var tr = tfa.IsInTransition(full);
+                    Debug.Log($"CROUCHTRACE f={Time.frameCount} t={Time.realtimeSinceStartup - tt:0.000} Current={v1.Fighter.Current} cur={TN(cur.shortNameHash)}@{cur.normalizedTime:0.00} next={(tr ? TN(nxt.shortNameHash) : "-")} w={tfa.GetLayerWeight(full):0.00} want={twant.GetValue(v1.Fighter)} crouchP={tfa.GetBool(SecondFace.Core.Combat.CombatMotion.CrouchParam)} arms={tfa.GetInteger(SecondFace.Core.Combat.CombatMotion.ArmsParam)} Crouched={v1.Fighter.Crouched} moving={v1.Fighter.Moving} stance={a1.C.Stance} animOn={tfa.isActiveAndEnabled}");
+                    if (Time.realtimeSinceStartup - tt >= 4f || (v1.Fighter.Current ?? "").StartsWith("cover_hold")) break;
+                    yield return null;
+                }
+            }
+            var foe1 = b.Units.First(h => h.Hostile && h.Alive && c.BodyOf(h) != null);
+            yield return v1.OnAim(c.BodyOf(foe1).position);
             t0 = Time.realtimeSinceStartup;
-            while (Time.realtimeSinceStartup - t0 < 4f && !(v1.Fighter.Current ?? "").StartsWith("cover_hold")) yield return null;
-            Assert.That(v1.Fighter.Current, Does.StartWith("cover_hold"), "the first ally crouched in cover");
+            while (Time.realtimeSinceStartup - t0 < 6f && !(v1.Fighter.Current ?? "").StartsWith("cover_hold")) yield return null;
+            Assert.That(v1.Fighter.Current, Does.StartWith("cover_hold"), "the first ally crouched in cover (crouch, aim, lower)");
             a1.C.Ap = CombatRules.MaxAp(a1.C);
+            yield return Free(c, a1);
             var g1 = Spot(a1, v1.Body.position, 3f, 0);
             Assert.That(g1, Is.Not.Null, "a spot for the move from cover");
             a1.C.Stance = Stances.Stand; v1.OnStance(Stances.Stand);
@@ -305,20 +569,24 @@ namespace SecondFace.Tests
             t0 = Time.realtimeSinceStartup;
             while (Time.realtimeSinceStartup - t0 < 15f && !ended.Any(e => e.U == a1)) yield return null;
             Arrived(a1, "a move from cover", 1);
+            Stand(c, a1);
             // (2) from prone: the rise to a crouch before the walk
             var a2 = allies[1]; var v2 = (SecondFace.Game.Fighting.AnimatedUnitView)views[a2];
             a2.C.Stance = Stances.Prone; v2.OnStance(Stances.Prone);
             yield return Wait(1.5f);
             Assert.That(v2.Fighter.Current, Is.EqualTo("prone"), "the second ally lies prone (the rise before its walk follows)");
             a2.C.Ap = CombatRules.MaxAp(a2.C);
+            yield return Free(c, a2);
             var g2 = Spot(a2, v2.Body.position, 2f, 3);
             Assert.That(g2, Is.Not.Null, "a spot for the move from prone");
             c.StartCoroutine((IEnumerator)moveM.Invoke(c, new object[] { a2, g2.Value }));
             t0 = Time.realtimeSinceStartup;
             while (Time.realtimeSinceStartup - t0 < 20f && !ended.Any(e => e.U == a2)) yield return null;
             Arrived(a2, "a move from prone", 1);
+            Stand(c, a2);
             // (3) a chain of four legs, each onto the walk under way, its end waited for as the unit's next action waits (Arrive)
             var a3 = allies[2]; var v3 = (IUnitView)views[a3];
+            yield return Free(c, a3);
             var at = v3.Body.position;
             for (var k = 0; k < 4; k++)
             {
@@ -333,6 +601,7 @@ namespace SecondFace.Tests
             t0 = Time.realtimeSinceStartup;
             while (Time.realtimeSinceStartup - t0 < 40f && ended.Count(e => e.U == a3) < 4) yield return null;
             Arrived(a3, "a chain of four legs", 4);
+            Stand(c, a3);
             c.MoveBegun -= Begun; c.MoveEnded -= Ended;
         }
 
@@ -388,12 +657,20 @@ namespace SecondFace.Tests
                         foe.C.Ap = CombatRules.MaxAp(foe.C);
                         var moveM = typeof(Combat).GetMethod("MoveUnit", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
                         var fb = c.BodyOf(foe);
+                        yield return Free(c, foe);
                         yield return (IEnumerator)moveM.Invoke(c, new object[] { foe, WorldOrigin.ToUnity(cover.Value.X, fb != null ? fb.position.y : body.position.y, cover.Value.Z) });
                         t1 = Time.realtimeSinceStartup;
                         while (Time.realtimeSinceStartup - t1 < 12f && (bool)walkingM.Invoke(c, new object[] { foe })) yield return null;
+                        Stand(c, foe);
                         yield return Wait(0.5f);
                     }
                 }
+                // (only against fighters the HUD gives a cover mark, ruled 2026-12-02: the mover's marks are read for those alone)
+                var hudF = (List<SecondFace.Game.UI.CombatHud.Fighter>)typeof(Combat).GetField("_fighters", Np).GetValue(c);
+                var hudS = (List<TurnSlot>)typeof(Combat).GetField("_slots", Np).GetValue(c); var hudN = (int)typeof(Combat).GetField("_fighterCount", Np).GetValue(c);
+                var marked = new HashSet<BattleUnit>();
+                for (var i = 0; i < hudN && i < hudF.Count && i < hudS.Count; i++) if (hudF[i].Cover != null) marked.Add(hudS[i].Unit);
+                Debug.Log($"FightMoveTests: marks' foes with a HUD cover mark: {string.Join(", ", foes.Where(marked.Contains).Select(f => f.C.Id))} (of {foes.Count})");
                 Vector3 best = default; var bestN = 0; var bestWho = "";
                 var cands = c.ReachMap != null ? c.ReachMap.Points.Where(p => p.Ap >= 1 && p.Metres >= 2.0 && p.Metres <= 9.0).OrderBy(p => p.Metres).Take(160).ToList() : new List<ReachPoint>();
                 foreach (var p in cands)
@@ -403,7 +680,7 @@ namespace SecondFace.Tests
                     var path = new UnityEngine.AI.NavMeshPath();
                     if (!UnityEngine.AI.NavMesh.CalculatePath(from, th.position, UnityEngine.AI.NavMesh.AllAreas, path) || path.status != UnityEngine.AI.NavMeshPathStatus.PathComplete) continue;
                     double gx = WorldOrigin.WorldX(th.position.x), gz = WorldOrigin.WorldZ(th.position.z);
-                    foreach (var e in foes)
+                    foreach (var e in foes.Where(marked.Contains))
                     {
                         var atGoal = Level(gx, gz, e); var n = 0;
                         for (var i = 1; i < path.corners.Length; i++)
@@ -462,19 +739,26 @@ namespace SecondFace.Tests
             Townsperson raider = null;
             while (Time.realtimeSinceStartup - t0 < 60f && (raider = walk.People.StandingPeople.FirstOrDefault(p => p != null && p.Def != null && p.Def.Id == "npc_rd_t1")) == null) { PartyTests.Quiet(walk); yield return null; }
             Assert.That(raider, Is.Not.Null, "the raiders came");
+            // the fixed town state (ruled 2026-12-02: comparable run to run): the clock at ten in the morning, paused; everyone where the hour
+            // has them (snapped, the patrols' turns from a fixed seed); the walker set down 9 m from the first raider towards where it began
+            // (placed, not walked: a walk's stop varies with the frames)
+            if (boot.Stage.Clock != null) { boot.Stage.Clock.Minutes = System.Math.Floor(boot.Stage.Clock.Minutes / 1440) * 1440 + 600; boot.Stage.Clock.Paused = true; g.Minutes = boot.Stage.Clock.Minutes; }
+            Snap(boot);
+            yield return null;
             var near = raider.transform.position + (walk.Walker.transform.position - raider.transform.position).normalized * 9f;
-            if (UnityEngine.AI.NavMesh.SamplePosition(near, out var nh, 4f, UnityEngine.AI.NavMesh.AllAreas) && walk.Walker.GoTo(nh.position))
-            {
-                t0 = Time.realtimeSinceStartup;
-                while (Time.realtimeSinceStartup - t0 < 60f && walk.Walker.Goal != null) { PartyTests.Quiet(walk); yield return null; }
-            }
+            Assert.That(UnityEngine.AI.NavMesh.SamplePosition(near, out var nh, 4f, UnityEngine.AI.NavMesh.AllAreas), Is.True, "a spot 9 m from the raiders");
+            walk.Walker.GoTo(walk.Walker.transform.position);
+            walk.Walker.Agent.Warp(nh.position);
             yield return Wait(3f);
             PartyTests.Quiet(walk);
+            Debug.Log($"FightMoveTests: the fixed town state: minute {g.Minutes:0}, the walker at {walk.Walker.transform.position}, the first raider at {raider.transform.position}");
             Assert.That(boot.Save("fight_moves"), Is.Not.Null, "saved before the fight");
             var logs = new List<(string Tag, List<string> Lines)>();
             var lateralMax = 0f; var lateralWho = "";
             var bad = new List<string>(); var seen = 0; var cut = 0; var joints = 0; int markFrames = 0, goalDiffers = 0, yFrames = 0, yOff = 0; var metres = 0f;
-            foreach (var (tag, recentre) in new[] { ("A", true), ("B", false), ("A'", true), ("B'", false) })
+            int standFrames = 0, pushed = 0; var standMax = 0f; var standWho = "";
+            var carve0 = (Changes: walk.Combat.CarveChanges, Errors: walk.Combat.CarveErrors); walk.Combat.CarveFrames.Clear();
+            foreach (var (tag, recentre, seed) in Seeds.SelectMany(s => new[] { ($"{s}A", true, s), ($"{s}B", false, s) }))
             {
                 Assert.That(boot.Load("fight_moves"), Is.True, "loaded");
                 yield return null;
@@ -485,9 +769,11 @@ namespace SecondFace.Tests
                 yield return BootTests.TownSettled(() => walk.Townsfolk, "the town's people");
                 t0 = Time.realtimeSinceStartup;
                 while (Time.realtimeSinceStartup - t0 < 60f && !walk.People.StandingPeople.Any(p => p != null && p.Def != null && p.Def.Id == "npc_rd_t1")) { PartyTests.Quiet(walk); yield return null; }
+                Snap(boot);
                 yield return Wait(5f);
                 PartyTests.Quiet(walk);
                 Combat.Recentres = recentre;
+                g.RngState = seed;
                 var lines = new List<string>();
                 void Grab(string msg, string st, LogType lt) { if (msg.StartsWith("Combat AI:") || msg.StartsWith("Combat log:")) lines.Add(System.Text.RegularExpressions.Regex.Replace(msg, @" at [\d.]+s \([\d.]+ ms\)", "")); }
                 Application.logMessageReceived += Grab;
@@ -634,6 +920,7 @@ namespace SecondFace.Tests
                 }
                 bad.AddRange(watch.Bad.Distinct().Select(b => $"{tag} {b}"));
                 markFrames += watch.MarkFrames; goalDiffers += watch.GoalDiffers; yFrames += watch.YFrames; yOff += watch.YOff;
+                standFrames += watch.StandFrames; pushed += watch.Pushed; if (watch.StandMax > standMax) { standMax = watch.StandMax; standWho = $"{tag} {watch.StandWho}"; }
                 Object.Destroy(watch.gameObject);
                 if (walk.Combat.Active && walk.Combat.Battle != null) walk.Combat.Battle.Standoff();
                 t0 = Time.realtimeSinceStartup;
@@ -643,18 +930,37 @@ namespace SecondFace.Tests
             Combat.Recentres = true;
             Debug.Log($"FightMoveTests: the largest offset from a planned path {lateralMax * 1000f:0} mm, {lateralWho}");
             Debug.Log($"FightMoveTests: {logs.Count} fights ({string.Join(", ", logs.Select(l => $"{l.Tag} {l.Lines.Count} lines"))}), {seen} watched moves judged, {metres:0.0} m walked ({cut} with the unit's next move within half a second of the stop); {bad.Count} findings: {(float)bad.Count / System.Math.Max(1, seen):0.000} a move, {bad.Count * 100f / System.Math.Max(1f, metres):0.00} per 100 m");
-            var a0 = logs[0].Lines;
-            foreach (var (t, l) in logs.Skip(1))
+            var cv = walk.Combat;
+            Debug.Log($"FightMoveTests: the standing bodies read in {standFrames} frames, {pushed} frames with one more than 1 cm off its place (at most {standMax * 1000f:0.0} mm, {standWho}); carve changes {cv.CarveChanges - carve0.Changes} verified, frames {string.Join(",", cv.CarveFrames.GroupBy(x => x).OrderBy(x => x.Key).Select(x => $"{x.Key}:{x.Count()}"))}, errors {cv.CarveErrors - carve0.Errors}");
+            // (each seed's two fights alike, re-centred and not; the seeds' fights differ as they will)
+            for (var i = 0; i + 1 < logs.Count; i += 2)
             {
+                var a0 = logs[i].Lines; var (t, l) = logs[i + 1];
                 var k = 0; while (k < a0.Count && k < l.Count && a0[k] == l[k]) k++;
-                Assert.That(k == a0.Count && k == l.Count, Is.True, $"{t} against A: alike for {k} lines (of {l.Count} and {a0.Count}){(k < a0.Count && k < l.Count ? $": {l[k]} against {a0[k]}" : "")}");
+                Assert.That(k == a0.Count && k == l.Count, Is.True, $"{t} against {logs[i].Tag}: alike for {k} lines (of {l.Count} and {a0.Count}){(k < a0.Count && k < l.Count ? $": {l[k]} against {a0[k]}" : "")}");
             }
+            Assert.That(cv.CarveChanges - carve0.Changes, Is.GreaterThan(0), "carves made and cleared (else the carving checks prove nothing)");
+            Assert.That(cv.CarveErrors - carve0.Errors, Is.EqualTo(0), "no carve change unverified within its turn's presentation");
+            Assert.That(cv.CarveFrames.DefaultIfEmpty(0).Max(), Is.LessThanOrEqualTo(1), "every carve made or cleared within a frame");
             Debug.Log($"FightMoveTests: {joints} joints; the mover's marks read in {markFrames} frames ({goalDiffers} foes' marks the goal's would have got wrong); the rules' height in {yFrames} frames ({yOff} with the body more than 2 cm off its place's height); {bad.Count} findings");
             Assert.That(seen, Is.GreaterThan(0), "some moves were watched");
             Assert.That(bad, Is.Empty, string.Join("\n", bad));
             Assert.That(joints, Is.GreaterThan(0), "some moves walked on through a joint (else the joint checks prove nothing)");
             Assert.That(goalDiffers, Is.GreaterThan(0), "some mark the goal's place would have shown wrong while the body walked (else the marks check proves nothing)");
             Assert.That(yOff, Is.GreaterThan(0), "some walking frame with the body's height more than 2 cm off its place's, a slope or a step (else the height check proves nothing)");
+        }
+
+        /// <summary>The same fight's fixed seeds (the battle's RNG; ruled 2026-12-02: several, each fight comparable run to run).</summary>
+        private static readonly uint[] Seeds = { 7u, 20261202u, 4242u };
+        /// <summary>The town's fixed seed (the patrols' turns as everyone is put where the hour has them).</summary>
+        private const int TownSeed = 1202;
+
+        /// <summary>Everyone put where the hour has them at once (as a clock jump does), the patrols' turns from a fixed seed.</summary>
+        private static void Snap(Bootstrap boot)
+        {
+            var hour = boot.Stage.Clock != null ? boot.Stage.Clock.Hour : 10.0;
+            Random.InitState(TownSeed);
+            foreach (var f in Object.FindObjectsByType<Townsfolk>(FindObjectsSortMode.None).OrderBy(f => f.name)) f.Step(hour, true);
         }
 
         /// <summary>Runs a callback in every frame's LateUpdate, after the fight's own (the test's eyes between its yields).</summary>
@@ -696,6 +1002,10 @@ namespace SecondFace.Tests
             var shared = typeof(Combat).GetField("_corners", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)?.GetValue(walk.Combat) as List<Vector3>;
             Assert.That(shared, Is.Not.Null, "the turn's shared path buffer, the preview's (a private field, read by reflection)");
             foreach (var o in walk.Combat.Battle.Units.Where(o => !o.Hostile && o.InFight)) Status.Add(o.C, Status.Blinded, 99);
+            // (its own precondition, ruled 2026-12-02: blinded, nobody of the player's side sees any hostile's place)
+            var seers = walk.Combat.Battle.Units.Where(o => !o.Hostile && o.InFight).ToList();
+            var seenFoes = walk.Combat.Battle.Units.Where(h => h.Hostile && h.InFight && seers.Any(o => walk.Combat.Battle.SeesPoint(o, h.PX, h.PZ))).Select(h => h.C.Id).ToList();
+            Assert.That(seenFoes, Is.Empty, "blinded, the player's side sees no hostile's place (the precondition)");
             var walks = new List<(string Unit, IReadOnlyList<Vector3> Corners, Vector3[] Start, Transform Body, float T0)>();
             var done = new HashSet<int>(); var frames = new Dictionary<int, int>(); var bad = new List<string>(); var overlaps = 0;
             bool Walking(int i) => !done.Contains(i);
@@ -936,6 +1246,18 @@ namespace SecondFace.Tests
             while (Time.realtimeSinceStartup - t0 < 300f && (boot.Walkabout == null || !boot.Walkabout.Ready || !boot.Walkabout.Placed)) yield return null;
             walk = boot.Walkabout; g = walk.Game;
             Assert.That(walk.Combat.Active, Is.False, "no fight on in the game loaded");
+            // (3) nothing of the fight's carving left after the load: no carve, nobody held off, every standing townsperson's agent on and on
+            // the mesh within 1 cm (the clears verified first, a frame or so after the load; a body the fight left on the ground is the fall's)
+            t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < 5f && Combat.HeldAgents.Any(a => a != null)) yield return null;
+            Assert.That(Combat.HeldAgents.Where(a => a != null), Is.Empty, "the fight left holds no agent off");
+            Assert.That(Object.FindObjectsByType<UnityEngine.AI.NavMeshObstacle>(FindObjectsSortMode.None).Count(o => o.name.StartsWith("carve ")), Is.EqualTo(0), "no carve left after the load");
+            yield return null;
+            var notOn = walk.People.StandingPeople.Where(p => p != null && p.isActiveAndEnabled && !p.Inside && p.Agent != null)
+                .Where(p => !(p.GetComponentInChildren<SecondFace.Game.People.Ragdoll>() is { } rg && (rg.Fallen || rg.Blending)))
+                .Where(p => !p.Agent.enabled || !p.Agent.isOnNavMesh || !UnityEngine.AI.NavMesh.SamplePosition(p.transform.position, out var ph, 1f, UnityEngine.AI.NavMesh.AllAreas) || FlatTo(ph.position, p.transform.position) > 0.01f)
+                .Select(p => p.Def?.Id ?? p.name).ToList();
+            Assert.That(notOn, Is.Empty, "every standing townsperson's agent on and on the mesh within 1 cm after the load");
             t0 = Time.realtimeSinceStartup;
             while (Time.realtimeSinceStartup - t0 < 5f && SecondFace.Game.World.WorldOrigin.Held) yield return null;
             Assert.That(SecondFace.Game.World.WorldOrigin.Held, Is.False, "no hold of the fight left on the floating origin (its turns hold it 30-60 s)");

@@ -124,6 +124,7 @@ namespace SecondFace.Game.Play
         private void Fell(BattleUnit u, Vector3 from)
         {
             if (!_fallen.Add(u)) return;
+            Uncarved(u);   // (D6: a fallen fighter is no longer in anyone's way: its carve goes at once, the next decision waits for the clear)
             Say(Strings.Get("combat.down", u.C.Name));
             ViewOf(u)?.OnFall(from);
         }
@@ -144,11 +145,16 @@ namespace SecondFace.Game.Play
             var theirs = Theirs(u);
             var visible = !u.Hostile || SeenByUs(u.PX, u.PZ);
             _camera?.Follow(BodyOf(u), theirs, visible);
+            _carveBound = HandOver(u, theirs, visible);
             Say(Strings.Get("combat.their_turn", u.C.Name));
-            yield return Beat(0.35f, theirs && visible);
+            yield return Beat(OpeningBeat, theirs && visible);
+            // (its carve's clear, waited for alongside the opening above: its decisions read paths from its place)
+            yield return Unstood(u);
             for (var step = 0; step < 12 && _battle.Active && u.Alive && !u.Fled && u.C.Ap > 0; step++)
             {
                 var ap = u.C.Ap; var minor = u.C.MinorUsed; var stance = u.C.Stance;
+                // (D6: a carve changed during the turn, a fall or a bystander held: the next decision waits for it)
+                if (_pending.Count > 0) yield return CarvesSettled();
                 var a = _battle.Choose(u);
                 Debug.Log($"Combat AI: {u.C.Name} ({u.C.Ap} AP) {a} at {Time.realtimeSinceStartup:0.0}s ({_battle.LastDecisionMs:0.0} ms)");
                 // (F3: the next decision is taken while the body may still walk its last move; anything but another move waits for it)

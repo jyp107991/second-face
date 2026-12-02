@@ -112,6 +112,9 @@ namespace SecondFace.Core.Combat
         private void ClearCaches() { _cover.Clear(); _height.Clear(); ClearTurnCaches(); }
         /// <summary>Forget sight lines and paths (someone moved, a cloud rose): the next questions go to the field.</summary>
         public void ClearTurnCaches() { _los.Clear(); _sight.Clear(); _paths.Clear(); _walks.Clear(); }
+        /// <summary>Forget the paths (the walkable ground changed: a standing body carved into it or cleared from it, the mesh built again):
+        /// the next walks go to the field.</summary>
+        public void ClearPaths() { _paths.Clear(); _walks.Clear(); }
 
         internal IReadOnlyList<CoverPiece> CoverCached(double x, double z)
         {
@@ -379,7 +382,7 @@ namespace SecondFace.Core.Combat
             double ox = u.PX, oz = u.PZ; var oap = u.C.Ap; var ostance = u.C.Stance; var ominor = u.C.MinorUsed; var cur = Current;
             try
             {
-                u.C.Ap = Math.Max(0, CombatRules.MaxAp(u.C) - Status.ApChange(u.C));
+                u.C.Ap = TurnAp(u);
                 Current = u;
                 for (var i = 0; i < 3 && u.C.Ap > 0; i++)
                 {

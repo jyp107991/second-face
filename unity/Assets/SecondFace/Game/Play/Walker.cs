@@ -235,6 +235,7 @@ namespace SecondFace.Game.Play
         /// <summary>Puts it on the NavMesh under it once there is one (the mesh is built after it is set down).</summary>
         public bool Settle()
         {
+            if (Combat.Holds(Agent)) return false;   // (a fight holds it off where it stands)
             if (Agent.isOnNavMesh) return true;
             if (!NavMesh.SamplePosition(transform.position, out var hit, SampleRadius, NavMesh.AllAreas)) return false;
             return Agent.Warp(hit.position);
@@ -242,6 +243,12 @@ namespace SecondFace.Game.Play
 
         private void Update()
         {
+            if (Combat.Holds(Agent))
+            {
+                // (a fight holds its agent off: the legs ease to a stand, as on the agent's own zero speed)
+                if (Animator != null) SecondFace.Game.People.Pace.Set(Animator, PaceSpeed ?? 0f, Sneaking, PaceDamp);
+                return;
+            }
             if (!Agent.isOnNavMesh && !Seated) Settle();
             if (Goal is { } g && Agent.isOnNavMesh && !Agent.pathPending && Agent.remainingDistance <= Agent.stoppingDistance + 0.05f) Goal = null;
             if (Animator != null)

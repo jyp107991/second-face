@@ -62,9 +62,30 @@ namespace SecondFace.Game.Play
         /// all; past Suspicious they look; at Noticed they have seen them.</summary>
         public double Awareness { get; set; }
 
+        /// <summary>The fight's area (x and z in Unity's terms; null outside a fight), and who holds a bystander who walks into it
+        /// (<see cref="Combat"/>, ruled 2026-12-02).</summary>
+        public static Rect? FightArea;
+        public static System.Action<Townsperson> FightEnter;
+        /// <summary>Inside the fight's area, by their own radius.</summary>
+        public static bool InFightArea(Townsperson p)
+        {
+            if (FightArea is not { } a || p == null) return false;
+            var r = p.Agent != null ? p.Agent.radius : 0f;
+            var at = p.transform.position;
+            return at.x >= a.xMin - r && at.x <= a.xMax + r && at.z >= a.yMin - r && at.z <= a.yMax + r;
+        }
+
         private void Update()
         {
-            if (Agent == null || !Agent.enabled) return;
+            // (a bystander walking into a fight's area is held as they do: a cheap bounds check)
+            if (FightEnter != null && !Held && Agent != null && Agent.enabled && InFightArea(this)) FightEnter(this);
+            if (Agent == null) return;
+            if (!Agent.enabled)
+            {
+                // (held off by a fight: the legs ease to a stand, as they did on the agent's own zero speed)
+                if (Animator != null && Combat.Holds(Agent)) SecondFace.Game.People.Pace.Set(Animator, 0f, false, AgentDamp);
+                return;
+            }
             // the pace as the walker and the gate set it (by this body's legs, one clip at a time: PEOPLE_MOTION W1, W2), eased
             // over AgentDamp: an agent's speed changes as smoothly as its acceleration lets it, and eased as the walker's, a
             // companion's stride ran 0.12 s behind their agent's stop from a jog and slid the held foot (W1, the follow state)
@@ -214,6 +235,7 @@ namespace SecondFace.Game.Play
         private static bool Ready(Townsperson p)
         {
             if (p.Agent == null) return false;
+            if (Combat.Holds(p.Agent)) return false;   // (a fight holds them off where they stand)
             if (p.Agent.enabled && p.Agent.isOnNavMesh) return true;
             if (!NavMesh.SamplePosition(p.transform.position, out var hit, 4f, NavMesh.AllAreas)) return false;
             p.Agent.enabled = true;

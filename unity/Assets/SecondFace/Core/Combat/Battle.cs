@@ -218,7 +218,7 @@ namespace SecondFace.Core.Combat
                 foreach (var l in lines) Say(l);
                 if (dmg > 0) { _harm = true; Hurt(u, null, dmg); }
                 if (!u.Alive) { u.C.InTurn = false; Killed(u, UnitById(from)); if (CheckEnd()) return null; continue; }
-                u.C.Ap = Math.Max(0, CombatRules.MaxAp(u.C) - Status.ApChange(u.C) + (Leads(u) ? 1 : 0));
+                u.C.Ap = TurnAp(u);
                 if (u.Surprised) { u.Surprised = false; Say($"{u.C.Name} is caught off guard."); u.C.InTurn = false; Status.TurnEnd(u.C); continue; }
                 if (u.C.Stunned) { u.C.Stunned = false; Say($"{u.C.Name} is stunned and loses the turn."); u.C.InTurn = false; Status.TurnEnd(u.C); continue; }
                 Current = u;
@@ -376,6 +376,15 @@ namespace SecondFace.Core.Combat
 
         /// <summary>How far the unit can walk with the AP it has (metres, at its stance's pace).</summary>
         public double Reach(BattleUnit u) => u.C.Ap * MetresPerAp / Stances.MoveMul(u.C.Stance);
+
+        /// <summary>The AP a unit's turn starts with: its most, less what its statuses take (suppressed, choking) and plus what they give
+        /// (adrenaline), and one more under a leader's word. The one rule for it (<see cref="NextTurn"/>, the intents, the fight's area).</summary>
+        public int TurnAp(BattleUnit u) => Math.Max(0, CombatRules.MaxAp(u.C) - Status.ApChange(u.C) + (Leads(u) ? 1 : 0));
+
+        /// <summary>The farthest a unit can walk in its next turn (metres): its turn's AP all spent at the cheapest pace per metre, which is
+        /// standing's (<see cref="Stances.MoveMul"/>: stand 1.0, crouch 1.5, prone 2.0; a change of stance only costs AP). The fight's area
+        /// is widened by the farthest of these (ruled 2026-12-02).</summary>
+        public double FarthestReach(BattleUnit u) => TurnAp(u) * MetresPerAp / Stances.MoveMul(Stances.Stand);
 
         /// <summary>The walk to a point as corners: the geometry's path, else a straight line.</summary>
         public IReadOnlyList<(double X, double Z)> PathFor(BattleUnit u, double x, double z)

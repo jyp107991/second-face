@@ -23,6 +23,7 @@ namespace SecondFace.Game.Play
         /// <summary>The floating origin's rebase (§19.1): the turn's previews and the HUD's anchors move with the world.</summary>
         public void OnRebase(Vector3 d)
         {
+            ShiftCarves(d);
             for (var i = 0; i < _corners.Count; i++) _corners[i] += d;
             for (var i = 0; i < _shots.Count; i++) _shots[i] += d;
             for (var i = 0; i < _arc.Count; i++) _arc[i] += d;
@@ -117,6 +118,11 @@ namespace SecondFace.Game.Play
         /// <summary>A turn under the player's hand: their own, or a companion's (DESIGN_UNITY §5, direct control).</summary>
         private IEnumerator PlayerTurn(BattleUnit u)
         {
+            // (the camera eases to them as the turn is handed over, their carve's clear waited for meanwhile; only then is the turn theirs:
+            // nothing reads a path from their place while it is inside their own hole, ruled 2026-12-02)
+            _camera?.Follow(BodyOf(u), false);
+            _carveBound = HandOver(u, false, true);
+            yield return Unstood(u);
             _acting = u;
             _playerDone = false;
             _endArmed = false;
@@ -125,7 +131,6 @@ namespace SecondFace.Game.Play
             ClearPreview();
             ExitThrow();
             _cursorOn = false;
-            _camera?.Follow(BodyOf(u), false);
             _hud?.Banner(u == _player ? Strings.Get("combat.your_turn", u.C.Ap) : Strings.Get("combat.their_turn", u.C.Name));
             Refresh();
             Say(u == _player ? Strings.Get("combat.your_turn", u.C.Ap) : $"{Strings.Get("combat.their_turn", u.C.Name)} {Strings.Get("combat.ap", u.C.Ap, CombatRules.MaxAp(u.C))}");
@@ -150,6 +155,7 @@ namespace SecondFace.Game.Play
         {
             if (_endArmed && Time.unscaledTime - _endArmedAt > EndArmSeconds) { _endArmed = false; Refresh(); }
             if (!PlayersTurn) return;
+            if (_pending.Count > 0) return;   // (a carve changed: the reach and the intents wait for it to be verified)
             if (_throwItem == null)
             {
                 if (_reach == null || _reach.StaleFor(_acting)) { _reach = _battle.BeginReach(_acting, ReachStep); _reachDrawn = false; }

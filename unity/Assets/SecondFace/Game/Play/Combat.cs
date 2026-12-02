@@ -156,6 +156,7 @@ namespace SecondFace.Game.Play
                 try { ev.OnEnd(); }
                 catch (System.Exception e) { Debug.LogWarning($"Combat: a fighter's view did not end with the fight left: {e.Message}"); }
             }
+            AbandonCarves();
             ShowBar(false);
             _battle = null; _acting = null; _pit = null; _undo = null; _playerDone = false; LastSummary = null;
             _bodies.Clear(); _people.Clear(); _controlled.Clear(); _companions.Clear(); _fallen.Clear(); _views.Clear(); _portraits.Clear(); _intents.Clear();
@@ -403,6 +404,18 @@ namespace SecondFace.Game.Play
             }
             if (Walkabout.Input != null) Walkabout.Input.GroundTap = OnGround;
             if (Walkabout.Pad != null) Walkabout.Pad.Fight = OnPad;
+            // (the carving build, ruled 2026-12-02: every living fighter stands carved into the mesh, the one acting uncarved at its turn's
+            // start; the bystanders in the fight's area held and carved; every carve cut for the largest mover)
+            HeldAgents.RemoveWhere(a => a == null);
+            _moverR = 0f;
+            foreach (var x in units) { var ag = AgentOf(x); if (ag != null) _moverR = Mathf.Max(_moverR, ag.radius); }
+            if (_moverR <= 0f) _moverR = PlaceNav.AgentRadius;
+            _fighting.Clear();
+            foreach (var p in _people.Values) if (p != null) _fighting.Add(p);
+            if (Walkabout.Nav != null) { Walkabout.Nav.Changed -= NavChanged; Walkabout.Nav.Changed += NavChanged; }
+            _carveBound = CombatCamera.BaseFocusSeconds / Mathf.Max(0.1f, _pace.Speed);
+            TakeArea();
+            foreach (var x in units) Stand(x);
             var shown = 0;
             var quiet = 0;   // turns in a row in which nobody spent anything
             while (_battle.Active)
@@ -417,12 +430,17 @@ namespace SecondFace.Game.Play
                 FlushLog(ref shown);
                 var logged = _battle.Log.Count;
                 MarksDirty();
+                // (the fight's area re-taken; the one acting has its carve cleared, the clear waited for within its turn's opening)
+                TakeArea();
+                Uncarve(u);
                 if (_controlled.Contains(u)) yield return PlayerTurn(u);
                 else yield return AiTurn(u);
                 quiet = u.C.Ap >= CombatRules.MaxAp(u.C) && _battle.Log.Count == logged ? quiet + 1 : 0;
                 if (quiet >= _battle.Order.Count * 3 || _battle.Stalemate) { _battle.Standoff(); _quietUntil = Clock + 60.0; }
                 _battle.EndTurn();
                 FlushLog(ref shown);
+                // (the hand-over, D1 and D2: every body still walking stands, then every living fighter is carved at its place)
+                yield return StandAll();
                 yield return null;
             }
             FlushLog(ref shown);
@@ -439,6 +457,8 @@ namespace SecondFace.Game.Play
             ClearPreview();
             _overlay?.Clear();
             _camera?.End();
+            // (the fight's carves go first: their clears are verified alongside the end's beat, then the agents come back, then the routines)
+            ClearCarves();
             if (_pit != null) { yield return FinishBout(g); yield break; }
             // what the fight did to the world: the dead stay dead, the living keep their wounds
             foreach (var u in _battle.Units)
@@ -474,16 +494,22 @@ namespace SecondFace.Game.Play
             // (B11: how it ended, in words: the dead, the prisoners, those who got away, the XP)
             LastSummary = FightSummary.Of(_battle, Strings.Get, outcome);
             _hud?.Summary(LastSummary.Title, LastSummary.Lines);
-            yield return new WaitForSeconds(outcome == "defeat" || outcome == "beaten" ? 2.5f : 1.6f);
+            var beat = outcome == "defeat" || outcome == "beaten" ? 2.5f : 1.6f;
+            yield return new WaitForSeconds(beat);
             // (beaten, the player gets up off the ground and the story goes on: left lying, the walker stayed a ragdoll)
             if (outcome == "beaten" && _player != null) ViewOf(_player)?.OnRise();
             // (A1: the weapons back in their holsters and slings, the living back to their own motion)
             foreach (var u in _battle.Units) if (_views.TryGetValue(u, out var ev)) ev.OnEnd();
+            // (the clears verified within the end's beat; the living's agents back on the mesh where they stand)
+            _carveBound = beat;
+            yield return AgentsBack();
             ShowBar(false);
             _battle = null;
             // (their routines back last, once the fight is over (ruled 2026-12-02): released before its end sequence, the town's routines
             // walked the fighters off while the fight still held the stage, u27)
             foreach (var p in _people.Values) if (p != null) p.Held = false;
+            LetBystandersGo();
+            if (Walkabout.Nav != null) Walkabout.Nav.Changed -= NavChanged;
             Walkabout.Quests.Update();
             Ended?.Invoke(outcome);
         }
@@ -503,10 +529,14 @@ namespace SecondFace.Game.Play
             yield return new WaitForSeconds(result == "lost" ? 2f : 1f);
             foreach (var u in _battle.Units) ViewOf(u)?.OnRise();
             foreach (var u in _battle.Units) if (_views.TryGetValue(u, out var ev)) ev.OnEnd();
+            _carveBound = result == "lost" ? 2f : 1f;
+            yield return AgentsBack();
             ShowBar(false);
             _battle = null;
             _pit = null;
             foreach (var p in _people.Values) if (p != null) p.Held = false;   // (their routines back last, as Finish's)
+            LetBystandersGo();
+            if (Walkabout.Nav != null) Walkabout.Nav.Changed -= NavChanged;
             Walkabout.Quests.Update();
             Ended?.Invoke("pit_" + result);
         }
@@ -590,6 +620,9 @@ namespace SecondFace.Game.Play
         internal float PlaceY(BattleUnit u)
         {
             if (u == null) return 0f;
+            // (a standing unit's height kept from before its carve: inside its own hole the mesh's nearest point is the hole's edge, and an
+            // intent's trial moves overwrite the cache below)
+            if (_carves.TryGetValue(u, out var k) && k.X == u.PX && k.Z == u.PZ) return k.At.y;
             if (_ys.TryGetValue(u, out var c) && c.X == u.PX && c.Z == u.PZ) return c.Y;
             var y = MeshY(u.PX, u.PZ, _ys.TryGetValue(u, out c) ? c.Y : _bodies.TryGetValue(u, out var t) && t != null ? t.position.y : 0f);
             _ys[u] = (u.PX, u.PZ, y);
@@ -633,6 +666,7 @@ namespace SecondFace.Game.Play
 
         private void LateUpdate()
         {
+            if (_pending.Count > 0) VerifyCarves();   // (every carve made or cleared, verified each frame: its frames kept)
             RaiseEnds();
             // (on through the fight's last seconds too: the last numbers rise, the end is read)
             if (_hud == null || _battle == null || _hud.Root.parent == null) return;
@@ -773,6 +807,7 @@ namespace SecondFace.Game.Play
             public double Height(double x, double z)
             {
                 var p = WorldOrigin.ToUnity(x, HintY, z);
+                if (_c.InHole(p, out var hy)) return hy;
                 return NavMesh.SamplePosition(p, out var hit, 6f, NavMesh.AllAreas) ? hit.position.y : HintY;
             }
 
@@ -784,7 +819,7 @@ namespace SecondFace.Game.Play
 
             public IReadOnlyList<CoverPiece> CoverAround(double x, double z)
             {
-                var g = Ground(x, z, HintY);
+                var g = Floor(x, z, HintY);
                 var l = new List<CoverPiece>();
                 bool Blocked(Vector3 dir, float h) =>
                     Physics.Raycast(g + Vector3.up * h, dir, out var hit, 1.2f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) && hit.collider.GetComponentInParent<Animator>() == null;
@@ -798,18 +833,25 @@ namespace SecondFace.Game.Play
 
             public IReadOnlyList<(double X, double Z)> Path(BattleUnit u, double x, double z)
             {
-                var from = Ground(u.PX, u.PZ, YOf(u)); var to = Ground(x, z, YOf(u));
-                var path = new NavMeshPath();
-                if (!NavMesh.CalculatePath(from, to, NavMesh.AllAreas, path) || path.status != NavMeshPathStatus.PathComplete) return System.Array.Empty<(double, double)>();
-                var l = new List<(double X, double Z)>(path.corners.Length + 1) { (u.PX, u.PZ) };
-                for (var i = 1; i < path.corners.Length; i++) l.Add((WorldOrigin.WorldX(path.corners[i].x), WorldOrigin.WorldZ(path.corners[i].z)));
+                if (!Walk(u, x, z, out _)) return System.Array.Empty<(double, double)>();
+                var l = new List<(double X, double Z)>(_walk.Count + 1) { (u.PX, u.PZ) };
+                for (var i = 1; i < _walk.Count; i++) l.Add((WorldOrigin.WorldX(_walk[i].x), WorldOrigin.WorldZ(_walk[i].z)));
                 return l;
+            }
+
+            private readonly List<Vector3> _walk = new();
+            /// <summary>The walk from a unit's place to a point on the mesh (D4: from inside its own hole, and into another's, by the hole's
+            /// edge on the straight line, ruled 2026-12-02); false when there is no whole path.</summary>
+            private bool Walk(BattleUnit u, double x, double z, out float length)
+            {
+                var y = YOf(u);
+                return _c.WalkOf(WorldOrigin.ToUnity(u.PX, y, u.PZ), WorldOrigin.ToUnity(x, y, z), Ground(u.PX, u.PZ, y), Ground(x, z, y), _walk, out length);
             }
 
             public bool SightBetween(double ax, double az, double bx, double bz)
             {
                 var y = HintY;
-                return Clear(Ground(ax, az, y) + Vector3.up * 1.5f, Ground(bx, bz, y) + Vector3.up * 1.1f);
+                return Clear(Floor(ax, az, y) + Vector3.up * 1.5f, Floor(bx, bz, y) + Vector3.up * 1.1f);
             }
 
             public string GroundAt(double x, double z) => null;
@@ -822,15 +864,17 @@ namespace SecondFace.Game.Play
                 return NavMesh.SamplePosition(p, out var hit, 3f, NavMesh.AllAreas) ? hit.position : p;
             }
 
+            /// <summary>The ground under a point: inside a standing body's hole, the carve's own (kept from before it: the mesh's nearest
+            /// point there is the hole's edge, up to 0.6 m off), else the mesh's (<see cref="Ground"/>).</summary>
+            private Vector3 Floor(double x, double z, float y)
+            {
+                var p = WorldOrigin.ToUnity(x, y, z);
+                return _c.InHole(p, out var hy) ? new Vector3(p.x, hy, p.z) : Ground(x, z, y);
+            }
+
             private float YOf(BattleUnit u) => _c.PlaceY(u);
 
-            public double PathLength(BattleUnit u, double x, double z)
-            {
-                var from = Ground(u.PX, u.PZ, YOf(u)); var to = Ground(x, z, YOf(u));
-                var path = new NavMeshPath();
-                if (!NavMesh.CalculatePath(from, to, NavMesh.AllAreas, path) || path.status != NavMeshPathStatus.PathComplete) return double.PositiveInfinity;
-                return Combat.PathLength(path);
-            }
+            public double PathLength(BattleUnit u, double x, double z) => Walk(u, x, z, out var length) ? length : double.PositiveInfinity;
 
             private static bool Clear(Vector3 eye, Vector3 at)
             {
