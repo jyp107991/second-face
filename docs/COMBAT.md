@@ -180,7 +180,8 @@ measured: nothing of this has been seen in the editor yet.
 `use`, `use_with_ik` and `stopgap_hand_keyed`; `do_not_use` left out) in `Assets/SecondFace/Combat/Motion`, each sidecar with
 the impact or release frames read off its own curves (`tools/unity/combat/clip_events.py`), and the 13 lore-textured weapons
 in `Combat/Weapons`, with stable GUIDs (`tools/unity/combat/stage_combat.py`). Core `CombatMotion` is the one table of the
-fight's motion: every state's clip by sex (a women's take as `<state>_f`), root motion per clip from the travel table (applied:
+fight's motion: every state's clip by sex (a women's take as `<state>_f`), root motion per clip from the travel table (since 2026-12-02 by
+the step rule, below; applied:
 get-ups, stumbles, the crouch down, a step into a blow, the run out of cover; the rest baked in place; the height as captured
 for crouches and get-ups, from the feet otherwise; the turn kept in the pose from the clip's start, applied for get-ups,
 dropped for the stumble that spins), where each state goes at its cut, the grips, the holsters, each content weapon as a model.
@@ -193,8 +194,22 @@ feet, root motion), `AnimatedUnitView` (the `IUnitView` hooks, every beat at its
 Hooks added: `OnMiss`, `OnEnd`, `OnFire(..., rounds)`, `OnThrow(arc, item)`; `ArmClearance.Holding` (the arms hold a weapon:
 neither rested nor swung, still cleared of the body).
 
+**Root motion: the step rule** (ruled 2026-12-02 on the root-motion probe). It replaces the travel rule of the staging combat
+README v2 §2 (a one-shot over 15 cm applied or cut, never baked), which is no longer in the repository: the staging README is gone,
+and this paragraph is the rule's home. A one-shot whose played windows (each state's From..Cut) have no step event bakes its travel
+into the pose (`RootXZ.Bake`), whatever it travels: the transform marks where the person stands. A one-shot with step events applies
+it (`RootXZ.Apply`): the person steps. A step event is a foot that lifts and lands 1 cm or more, flat, from where it lifted, by the
+gate's foot contact (MotionProbe F4: a foot is down while its ankle is within 2 cm of the lowest it has been in the window). Loops
+are baked; a clip that turns applies its root (its turn and its travel together). The step events are measured, never listed by
+name: `tools/unity/motion/root_motion_steps.json`, written by the Explicit PlayMode test
+`RootMotionTableTests.WriteTheRootMotionStepTable` (each clip on its own actor at 1/60 s, its root applied as `Fighter` applies it;
+per window the step events, the same read on the balls of the feet, the feet's and the root's travel, and the feet's offset from the
+transform at the window's start and end), one row per clip with the SHA-256 of its .fbx. `CombatMotionTests.RootMotionAgreesWithEachClipsTravel`
+fails a one-shot with no row, a row whose hash is not its .fbx's, and an import that breaks the rule. When a clip is added or
+changed, run the generator by name and commit the table it writes.
+
 **Tests.** Core/EditMode `CombatMotionTests` (9, pass here): every state's clip staged for both sexes, no state left hanging,
-loops as sidecars say, root motion against each clip's travel, each sex its own takes (the women's guard and slash body
+loops as sidecars say, root motion by the step rule (below), each sex its own takes (the women's guard and slash body
 flagged), blows, throws and shots with their frames, every content weapon a staged model, every model's grips staged, the
 pace's rate. Editor `Tests/CombatBuild/CombatBuildTests` (6): the layers built from the table on a copy of the controller,
 rebuilt without leftovers, clip settings by the table, beats from the sidecars, each weapon's paints and nulls where its

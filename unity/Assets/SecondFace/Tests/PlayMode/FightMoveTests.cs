@@ -1096,7 +1096,8 @@ namespace SecondFace.Tests
         /// unit's move and the player's path preview run. Those corners were the turn's one shared buffer, which both refill, so such a walk
         /// could read another move's path. Here the player's side is blinded (the game's own status: none of them sees past 2 m, so the
         /// others' walks go unseen), and in every frame an unseen walk's body still walks the shared buffer is refilled, as the preview
-        /// fills it: the corners each unseen walk reads are not that buffer, and stay those it began with until its body stops.</summary>
+        /// fills it: the corners each unseen walk reads are not that buffer, and stay those it began with until its body stops. The unseen
+        /// walk is the test's own: a hostile unseen by the blinded side moved by the fight's own move to a place they do not see either.</summary>
         [UnityTest, Timeout(1200000)]
         public IEnumerator AnUnseenWalkReadsItsOwnPath()
         {
@@ -1162,14 +1163,46 @@ namespace SecondFace.Tests
                 }
             };
             walk.Combat.WalkUnseen += Unseen; walk.Combat.MoveBegun += Begun;
+            // the walk watched is the test's own (ruled 2026-12-02 after u33a: u33a's AI attacked instead of walking, and no unseen walk
+            // came): in the player's turn, a hostile the precondition found unseen is moved by the fight's own move (Combat.MoveUnit, by
+            // reflection, as test 1) to a place on the mesh 2.5-4 m off that none of the blinded side sees either, clear of everyone by
+            // 1.2 m and within its most AP's reach; its walk asserted unseen (the fight's WalkUnseen named it)
+            var c = walk.Combat; var b = c.Battle;
             t0 = Time.realtimeSinceStartup;
-            while (Time.realtimeSinceStartup - t0 < 240f && walk.Combat.Active && (done.Count < 3 || done.Count < walks.Count || !walks.Any(w => unseenFoes.Contains(w.Unit))))
+            while (c.Active && !c.PlayersTurn && Time.realtimeSinceStartup - t0 < 300f) yield return null;
+            Assert.That(c.PlayersTurn, Is.True, "the player's turn");
+            BattleUnit foe = null; var to = Vector3.zero;
+            foreach (var h in b.Units.Where(h => h.Hostile && h.InFight && h.Alive && unseenFoes.Contains(h.C.Id)))
             {
-                if (walk.Combat.PlayersTurn) yield return walk.Combat.PlayerTurnByAi();
-                yield return null;
+                var at = WorldOrigin.ToUnity(h.PX, c.BodyOf(h).position.y, h.PZ);
+                var reachMax = CombatRules.MaxAp(h.C) * Battle.MetresPerAp / Stances.MoveMul(h.C.Stance);
+                foreach (var r in new[] { 3f, 2.5f, 4f })
+                    for (var k = 0; k < 8 && foe == null; k++)
+                    {
+                        var dir = Quaternion.Euler(0f, k * 45f, 0f) * Vector3.forward;
+                        if (!UnityEngine.AI.NavMesh.SamplePosition(at + dir * r, out var hit, 0.5f, UnityEngine.AI.NavMesh.AllAreas)) continue;
+                        double gx = WorldOrigin.WorldX(hit.position.x), gz = WorldOrigin.WorldZ(hit.position.z);
+                        if (seers.Any(o => b.SeesPoint(o, gx, gz))) continue;
+                        if (b.Units.Any(o => o != h && o.Alive && Tactics.Dist(o.PX, o.PZ, gx, gz) < 1.2)) continue;
+                        var pathTo = b.Field.PathLength(h, gx, gz);
+                        if (double.IsNaN(pathTo) || pathTo > reachMax) continue;
+                        foe = h; to = hit.position;
+                    }
+                if (foe != null) break;
             }
+            Assert.That(foe, Is.Not.Null, "an unseen hostile with a place 2.5-4 m off on the mesh that the blinded side does not see, clear of everyone, within its reach (the precondition)");
+            yield return Free(c, foe);
+            foe.C.Ap = CombatRules.MaxAp(foe.C);
+            Debug.Log($"FightMoveTests: the unseen walk made: {foe.C.Id} to {FlatTo(to, c.BodyOf(foe).position):0.00} m off");
+            c.StartCoroutine((IEnumerator)typeof(Combat).GetMethod("MoveUnit", Np).Invoke(c, new object[] { foe, to }));
+            t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < 5f && !walks.Any(w => w.Unit == foe.C.Id)) yield return null;
+            Assert.That(walks.Any(w => w.Unit == foe.C.Id), Is.True, $"{foe.C.Id}'s move went unseen (the precondition: the fight's WalkUnseen named it)");
+            t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < 15f && done.Count < walks.Count) yield return null;
             walk.Combat.WalkUnseen -= Unseen; walk.Combat.MoveBegun -= Begun;
             Object.Destroy(eye.gameObject);
+            Stand(c, foe);
             Debug.Log($"FightMoveTests: {walks.Count} unseen walks, {done.Count} watched to their stop, {frames.Values.Sum()} frames with the shared buffer refilled, {overlaps} begun while another walked");
             if (walk.Combat.Active && walk.Combat.Battle != null) walk.Combat.Battle.Standoff();
             t0 = Time.realtimeSinceStartup;
@@ -1417,12 +1450,13 @@ namespace SecondFace.Tests
             while (Time.realtimeSinceStartup - t0 < 300f && (boot.Walkabout == null || !boot.Walkabout.Ready || !boot.Walkabout.Placed)) yield return null;
             walk = boot.Walkabout; g = walk.Game;
             Assert.That(walk.Combat.Active, Is.False, "no fight on in the game loaded");
-            // (3) nothing of the fight's carving left after the load: no carve, nobody held off, every standing townsperson's agent on and on
-            // the mesh within 1 cm (the clears verified first, a frame or so after the load; a body the fight left on the ground is the fall's)
-            t0 = Time.realtimeSinceStartup;
-            while (Time.realtimeSinceStartup - t0 < 5f && Combat.HeldAgents.Any(a => a != null)) yield return null;
-            Assert.That(Combat.HeldAgents.Where(a => a != null), Is.Empty, "the fight left holds no agent off");
-            Assert.That(Object.FindObjectsByType<UnityEngine.AI.NavMeshObstacle>(FindObjectsSortMode.None).Count(o => o.name.StartsWith("carve ")), Is.EqualTo(0), "no carve left after the load");
+            // the round trip at once (ruled 2026-12-02 after u33a: before any world tick; a trigger the walker stands in fired during
+            // the town's settling, the world moving on): the game loaded, saved again, is the save it came from
+            Assert.That(boot.Save("fight_left_again"), Is.Not.Null, "the game loaded saved again");
+            var again = Saved(boot, "fight_left_again");
+            var differ = before.Properties().Select(q => q.Name).Union(again.Properties().Select(q => q.Name))
+                .Where(k => !Newtonsoft.Json.Linq.JToken.DeepEquals(before[k], again[k])).ToList();
+            Assert.That(differ, Is.Empty, "the game loaded is the save it came from; differ: " + string.Join(", ", differ.Select(k => $"{k}: {Clip(before[k])} against {Clip(again[k])}")));
             // the town stood again first (ruled 2026-12-02 after u32: two people stood when these checks and the routines' were read):
             // its precondition, the standing set is the one the schedule and the town's reach make: every resident whose routine has them
             // out at this hour (not asleep indoors, not away, not with the player) and whose place by it lies within the town's reach
@@ -1450,6 +1484,12 @@ namespace SecondFace.Tests
                 Assert.That(expected, Is.Not.Empty, "residents the schedule has out near the walker (else this proves nothing)");
                 Assert.That(missing.Concat(extra), Is.Empty, $"the precondition: the town stood as its schedule has it (missing: {string.Join(", ", missing)}; extra: {string.Join(", ", extra)})");
             }
+            // (3) nothing of the fight's carving left after the load: no carve, nobody held off, every standing townsperson's agent on and on
+            // the mesh within 1 cm (the clears verified first, once the town has settled after the load; a body the fight left on the ground is the fall's)
+            t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < 5f && Combat.HeldAgents.Any(a => a != null)) yield return null;
+            Assert.That(Combat.HeldAgents.Where(a => a != null), Is.Empty, "the fight left holds no agent off");
+            Assert.That(Object.FindObjectsByType<UnityEngine.AI.NavMeshObstacle>(FindObjectsSortMode.None).Count(o => o.name.StartsWith("carve ")), Is.EqualTo(0), "no carve left after the load");
             yield return null;
             var notOn = walk.People.StandingPeople.Where(p => p != null && p.isActiveAndEnabled && !p.Inside && p.Agent != null)
                 .Where(p => !(p.GetComponentInChildren<SecondFace.Game.People.Ragdoll>() is { } rg && (rg.Fallen || rg.Blending)))
@@ -1463,12 +1503,6 @@ namespace SecondFace.Tests
             t0 = Time.realtimeSinceStartup;
             while (Time.realtimeSinceStartup - t0 < 5f && SecondFace.Game.World.WorldOrigin.Held) yield return null;
             Assert.That(SecondFace.Game.World.WorldOrigin.Held, Is.False, "no hold of the fight left on the floating origin (its turns hold it 30-60 s)");
-            // the round trip: the game loaded, saved again, is the save it came from
-            Assert.That(boot.Save("fight_left_again"), Is.Not.Null, "the game loaded saved again");
-            var again = Saved(boot, "fight_left_again");
-            var differ = before.Properties().Select(q => q.Name).Union(again.Properties().Select(q => q.Name))
-                .Where(k => !Newtonsoft.Json.Linq.JToken.DeepEquals(before[k], again[k])).ToList();
-            Assert.That(differ, Is.Empty, "the game loaded is the save it came from; differ: " + string.Join(", ", differ.Select(k => $"{k}: {Clip(before[k])} against {Clip(again[k])}")));
             // the town lives after the load (ruled 2026-12-02, u31): a load puts everyone where the hour has them, so only a change of
             // routine walks them. The game's own clock is taken to two minutes before the next change that has a standing townsperson's
             // place a metre and a half or more off (a jump: everyone put where the hour has them now) and runs on over it (no jump:

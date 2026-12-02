@@ -12,7 +12,7 @@ namespace SecondFace.EditorTools
     /// <list type="bullet">
     /// <item>Clips (Combat/Motion/*.fbx): Humanoid, the avatar from the clip's own skeleton in its bind pose (the converters'
     /// true T-pose at frame 0, outside the take), the whole take, looping as the sidecar says, root motion by Core
-    /// <see cref="CombatMotion.Clip"/> (README v2 §2's travel table): a clip whose travel is applied keeps it as root motion
+    /// <see cref="CombatMotion.Clip"/> (the step rule, docs/COMBAT.md, by the measured table tools/unity/motion/root_motion_steps.json): a clip whose travel is applied keeps it as root motion
     /// (the game's fighter applies it through the agent), the rest bake it into the pose and play in place; the height
     /// baked from the feet for a standing clip, as captured for a crouch, a get-up or a fall; the body's turn kept in the
     /// pose from its facing as the clip starts (a hook's hips, a throw's wind-up), extracted for a get-up whose turn the

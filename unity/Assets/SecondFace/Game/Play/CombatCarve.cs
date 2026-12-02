@@ -144,28 +144,43 @@ namespace SecondFace.Game.Play
             }
         }
 
+        /// <summary>The frames a carve's change takes to reach the mesh: Unity applies an obstacle's carve in the NavMesh update after the
+        /// frame it changed, and the query sees it the frame after (ruled 2026-12-02 after u32: a bound of time alone, 0.05 s for a skipped
+        /// beat, is shorter than an editor's frame, and a phone's hitch would do the same).</summary>
+        private const int CarveLatencyFrames = 2;
+
+        /// <summary>A change given up on: both its beat's time (<see cref="_carveBound"/>) and the carve's own latency in frames
+        /// (<see cref="CarveLatencyFrames"/>) have passed since it was made.</summary>
+        private bool Late(Change p) => Time.time - p.Time >= _carveBound && Time.frameCount - p.Frame >= CarveLatencyFrames;
+
         /// <summary>Waits frame by frame until every carve change is verified, each within <see cref="_carveBound"/> of its making (the turn's
         /// opening presentation); one that is not is logged as an error and given up (never a hang).</summary>
         private IEnumerator CarvesSettled()
         {
+            var tf0 = Time.frameCount; var tdurs = new List<int>(); var tbuild = 0; var tn0 = _pending.Count;   // TraceTemp
+            var tnav = Object.FindFirstObjectByType<SecondFace.Game.World.WorldNav>();   // TraceTemp
+            var tbf = typeof(SecondFace.Game.World.WorldNav).GetField("_build", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);   // TraceTemp
             while (true)
             {
+                if (tnav != null && tbf?.GetValue(tnav) is AsyncOperation tao && !tao.isDone) tbuild++;   // TraceTemp
                 VerifyCarves();
-                if (_pending.Count == 0) yield break;
+                if (_pending.Count == 0) { if (Time.frameCount - tf0 >= 2) Debug.Log($"TraceTemp carvewait: {tn0} changes cleared in {Time.frameCount - tf0} frames (bound {_carveBound:0.00} s), frames ms [{string.Join(",", tdurs)}], rebuild in flight {tbuild} of them"); yield break; }   // TraceTemp
                 var late = false;
-                foreach (var p in _pending) if (Time.time - p.Time >= _carveBound) late = true;
+                foreach (var p in _pending) if (Late(p)) late = true;
                 if (late)
                 {
                     foreach (var p in _pending)
                     {
-                        if (Time.time - p.Time < _carveBound) continue;
+                        if (!Late(p)) continue;
+                        { var tok = NavMesh.SamplePosition(p.At, out var th, 3f, NavMesh.AllAreas); var tcov = ""; foreach (var tc in _allCarves) if (Flat(tc.At, p.At) < tc.Hole) tcov += $"{tc.Who}@{Flat(tc.At, p.At):0.000}/{tc.Hole:0.000} "; Debug.Log($"TraceTemp carvewait FAIL: {p.Who} {(p.Made ? "made" : "cleared")} after {Time.frameCount - p.Frame} frames, {Time.time - p.Time:0.000} s (bound {_carveBound:0.00}); frames ms [{string.Join(",", tdurs)}]; rebuild in flight {tbuild}; nearest {(tok ? $"{Flat(th.position, p.At):0.0000} m flat, dy {th.position.y - p.At.y:0.0000}" : "none in 3 m")}; covered by [{tcov}]"); }   // TraceTemp
                         CarveErrors++;
                         Debug.LogError($"Combat: a carve not {(p.Made ? "made" : "cleared")} within the hand-over's {_carveBound:0.00} s ({p.Who}, {Time.frameCount - p.Frame} frames): the fight goes on");
                     }
-                    _pending.RemoveAll(p => Time.time - p.Time >= _carveBound);
+                    _pending.RemoveAll(Late);
                     if (_pending.Count == 0) yield break;
                 }
                 yield return null;
+                if (tdurs.Count < 16) tdurs.Add(Mathf.RoundToInt(Time.unscaledDeltaTime * 1000f));   // TraceTemp
             }
         }
 

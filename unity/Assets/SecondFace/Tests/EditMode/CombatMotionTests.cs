@@ -13,8 +13,8 @@ namespace SecondFace.Tests
     /// The fight's motion table (COMBAT.md A1–A8; Core <see cref="CombatMotion"/>), checked against the combat set staged in
     /// the project (Assets/SecondFace/Combat/Motion: each clip's FBX and sidecar): every state plays a clip that is there, for
     /// both sexes; every one-shot goes somewhere when it ends (no state is left hanging); loops loop as their sidecars say;
-    /// root motion agrees with each clip's travel (README v2 §2: a one-shot over 15 cm is applied or cut, never baked in
-    /// place to slide back); women play women's or unlabelled takes, men men's or unlabelled; strikes and throws carry their
+    /// root motion follows the step rule (docs/COMBAT.md: a one-shot with step events applies its travel, one without bakes it,
+    /// by the measured table tools/unity/motion/root_motion_steps.json); women play women's or unlabelled takes, men men's or unlabelled; strikes and throws carry their
     /// impact and release frames, rifle shots their fire frames; every weapon of the content is held as a staged model.
     /// </summary>
     public class CombatMotionTests
@@ -116,35 +116,56 @@ namespace SecondFace.Tests
                 }
         }
 
-        /// <summary>README v2 §2: one-shots that travel over 15 cm are applied (or cut); none is baked in place to slide back
-        /// at its end. A loop or an in-place one-shot is baked. Since 2026-12-02 (ruled on the root-motion probe, u32) a one-shot whose
-        /// played window has no step event (a foot lifting and landing 1 cm or more from its lift, by the gate's foot contact) bakes
-        /// its travel whatever it travels: the transform marks where the person stands (<see cref="NoStepEvent"/>).</summary>
-        /// <summary>The played clips with no step event in their window though their sidecars say they travel (the root-motion
-        /// probe v2, u32: steps read on each clip's own actor at 60 Hz over each state's window).</summary>
-        private static readonly HashSet<string> NoStepEvent = new()
+        /// <summary>The step rule (docs/COMBAT.md, "Root motion: the step rule"; ruled 2026-12-02 on the root-motion probe): a one-shot
+        /// whose played windows have no step event (a foot lifting and landing 1 cm or more from its lift, by the gate's foot contact)
+        /// bakes its travel, whatever it travels: the transform marks where the person stands; one with step events applies it. A loop
+        /// is baked. The step events are measured, not listed: tools/unity/motion/root_motion_steps.json, written by
+        /// RootMotionTableTests.WriteTheRootMotionStepTable (Explicit, run by name) with the SHA-256 of each clip's .fbx. A one-shot with
+        /// no row, or a row whose hash is not its .fbx's, fails: the table is run again for it. A clip that turns applies its root
+        /// (its turn and its travel together), whatever its steps.</summary>
+        private static JObject _steps;
+
+        private static JObject StepTable()
         {
-            "crouch_down_f_accad", "rise_f_built", "rise_long_f_built", "cover_leave_m_built", "cover_leave_f_built", "step_pivot_u_1323", "step_pivot_u_1323_mir",
-        };
+            if (_steps != null) return _steps;
+            for (var d = new DirectoryInfo(Dir()); d != null; d = d.Parent)
+            {
+                var f = Path.Combine(d.FullName, "tools", "unity", "motion", "root_motion_steps.json");
+                if (File.Exists(f)) return _steps = JObject.Parse(File.ReadAllText(f));
+            }
+            Assert.Fail("tools/unity/motion/root_motion_steps.json (RootMotionTableTests.WriteTheRootMotionStepTable writes it)");
+            return null;
+        }
+
+        private static string Sha256(string file)
+        {
+            using var sha = System.Security.Cryptography.SHA256.Create();
+            return string.Concat(sha.ComputeHash(File.ReadAllBytes(file)).Select(b => b.ToString("x2")));
+        }
 
         [Test]
         public void RootMotionAgreesWithEachClipsTravel()
         {
             var wrong = new List<string>();
-            foreach (var n in NoStepEvent)
-                if (CombatMotion.Clip(n) is not { } nc || nc.XZ != RootXZ.Bake) wrong.Add($"{n}: no step event in its window, but not baked");
-            foreach (var c in CombatMotion.Clips.Concat(CombatMotion.Spare))
+            var rows = (JObject)StepTable()["clips"];
+            var clips = CombatMotion.Clips.Concat(CombatMotion.Spare).GroupBy(c => c.Name).Select(g => g.First()).ToList();
+            foreach (var c in clips)
             {
                 var side = Side(c.Name);
                 var loop = side.Value<bool?>("loop") ?? false;
-                var root = side.Value<bool?>("root") ?? false;
-                var travel = side["travel_m"] is JArray arr && arr.Count >= 2 ? System.Math.Sqrt(arr[0].Value<double>() * arr[0].Value<double>() + arr[1].Value<double>() * arr[1].Value<double>()) : 0.0;
                 if (loop && c.XZ != RootXZ.Bake) wrong.Add($"{c.Name}: a loop plays in place");
-                if (!loop && root && c.XZ != RootXZ.Apply && !NoStepEvent.Contains(c.Name)) wrong.Add($"{c.Name}: travels {travel:0.00} m (root: true) but is baked in place");
-                if (!root && c.XZ == RootXZ.Apply) wrong.Add($"{c.Name}: applied, but its sidecar says it stays within 15 cm");
                 if (c.Turn && c.XZ != RootXZ.Apply) wrong.Add($"{c.Name}: a turn applied without its travel");
                 if (c.Turn && c.DropTurn) wrong.Add($"{c.Name}: its turn both applied and dropped");
+                if (loop) continue;
+                if (rows[c.Name] is not JObject row) { wrong.Add($"{c.Name}: a one-shot with no row in root_motion_steps.json (run RootMotionTableTests by name)"); continue; }
+                if (row.Value<string>("fbx_sha256") != Sha256(Path.Combine(Dir(), c.Name + ".fbx"))) { wrong.Add($"{c.Name}: its row in root_motion_steps.json is for another .fbx (hash): run RootMotionTableTests by name"); continue; }
+                if (c.Turn) continue;
+                var steps = row.Value<int>("steps");
+                if (steps == 0 && c.XZ != RootXZ.Bake) wrong.Add($"{c.Name}: no step event in its played windows, but its travel is applied (bake it: the transform marks where the person stands)");
+                if (steps > 0 && c.XZ != RootXZ.Apply) wrong.Add($"{c.Name}: {steps} step event(s) in its played windows, but baked in place (apply it: the person steps)");
             }
+            foreach (var r in rows.Properties())
+                if (!clips.Any(c => c.Name == r.Name)) wrong.Add($"{r.Name}: a row in root_motion_steps.json for no clip of the table");
             Assert.That(wrong, Is.Empty, string.Join("\n", wrong));
             // the long cover transitions are cut at their first stride
             foreach (var s in CombatMotion.States.Where(s => s.Name == "cover_leave" || s.Name == "hit_shove"))
