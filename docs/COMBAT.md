@@ -45,6 +45,7 @@ packs re-textured to the lore (salvaged, taped). Each new state is added to the 
 | B9 | AI turns fast: speed setting (exists), skip animations option, simultaneous moves for out-of-sight foes | BG3 | **done (WP3)**: Core `CombatPace` (every beat ÷ speed; new setting `combatSkip` "Their turns: skip the show": their pauses ≤ 0.05 s, no framing, walks still walked); a walk of theirs unseen at both ends is made at once and the body catches up while the next acts |
 | B10 | Touch first: tap to preview, tap again to commit; radial for actions; gamepad parity | — | **done (WP3)**: two-step ground taps (walks, throws); radial on fighters (Core `CombatActions.OnTarget`: attack, aimed, burst, suppress, demand; take prisoner; cover fire and patch up on ours); cluster of 8 at 100 units (stance, throw, switch, patch up; undo, reload, hold, end turn; `CombatActions.For` with notes); pad: left stick cursor, south act, d-pad cycle/undo, east cancel, west end turn, north to the cluster; keys ] [ X Z Enter |
 | B11 | Combat start from stealth (surprise round), and ending by talk/surrender/flight | BG3, DOS2 | **done (WP3)**: a fight begun while sneaking catches the unaware (awareness under noticed) off guard: Core `Battle.Surprise` (they lose their first turn; the player's side first; saved), a banner and floats; the end in words (Core `FightSummary`: victory, they ran, truce, defeat, beaten; down, prisoners, fled, slipped away, ours down, XP); yields and breaks float; the demand to yield on the radial. Talk to end a fight stays the content's (dialogue) |
+| B12 | Off-screen threats at the screen's edge: a foe holding a shot (or about to act) outside the view marked at the edge, toward it | XCOM 2, BG3 | **open** (queued 2026-12-02: B5's test caught a foe holding a shot off the screen with no indicator, u34a) |
 
 ## C. Strategic depth (rules, Core, tested)
 | # | Item | Benchmark | Status |
@@ -213,10 +214,13 @@ changed, run the generator by name and commit the table it writes. A played clip
 at its end (the step mechanism, `Battle.Shifted`, ruled 2026-12-02): always, however short, at no AP and drawing no held shot; the
 body's height is set to the mesh's at the new place (the height the rules read), and a place off the mesh or inside another's carve is
 put on the mesh's nearest point, the body with it (a snap, counted). A standing unit's carve is cleared first and the mesh read once
-the clear is in (its own hole covers every step), then it is carved again at the new place. The one exception is a move's lead-in (the
-break from cover, the rise from prone), whose root stops applying because the walk takes the body: the battle took the move's goal as
-its walk began (F3), before the lead-in played, and the walk ends on that goal; synced at the lead-in, the committed goal would be
-pulled back to the start. The residual slide where two stances meet at a crossfade is the foot plant's, judged by the gate's own foot
+the clear is in (its own hole covers every step), then it is carved again at the new place; every carve change is made in Update,
+before the frame's NavMesh update, so each reaches the mesh within a frame (made in LateUpdate, after it, the step's changes took two).
+The one exception is a move's lead-in, from the view's OnMove until the walk takes the body (the turn to face its path, the break from
+cover, the rise from prone), watched or unseen: the battle took the move's goal as its walk began (F3), before the lead-in played, and
+the walk ends on that goal; synced at the lead-in, the committed goal would be pulled back to the start. The exception is the lead-in,
+not "the walk took the body": a lead-in's own transition can end its root a frame before the walk starts (u34a: a break from cover
+synced so, a goal pulled back 2.9 m). The residual slide where two stances meet at a crossfade is the foot plant's, judged by the gate's own foot
 measures (COMBAT_ROOT_CAUSE.md keeps the offsets table as evidence of where crossfades must be absorbed).
 
 **Tests.** Core/EditMode `CombatMotionTests` (9, pass here): every state's clip staged for both sexes, no state left hanging,
