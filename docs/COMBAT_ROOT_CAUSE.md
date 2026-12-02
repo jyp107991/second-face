@@ -377,3 +377,54 @@ against main's. The causes and their fixes, each removed once at its source:
 **22. Next: R4, the stop's foot slide** (21.3 % of a stop's frames over 15 cm/s after F2, a look): the locomotion's gait steps while
 braking (`Pace.For`), traced against the planted foot through a stop, then a proposal. A captured walk-to-stand and jog-to-stand clip is
 on PROGRESS's list.
+
+## 2026-12-02: the fight's moves, continued (editor owner; in the uncommitted batch)
+
+**23. Each failure traced to its cause and removed there.** FightMoveTests now fights TheSameFight from a fixed town state at three
+fixed seeds, each fought twice, and judges findings per move and per 100 m, by cause (raw counts across fights that took different
+courses had confounded the comparisons).
+- **Height.** The fight's ground height came from the straight line between two path corners. It now comes from the NavMesh: the
+  sample is repeated until it lies within 1 mm under the place, at most 12 samples. Height findings went from 60 to 0.
+- **Chains that ended early.** Arrive's deadline was re-read each frame and shrank as joints passed. It is now fixed once at its start
+  from the walk's own bounds. Off-goal and speed-after findings went to 0.
+  - A move's lead-in (leaving cover, a prone rise) now counts as moving.
+  - Each queued leg names its own goal.
+- **The routines took fighters back too early.** Finish released them before its end sequence was over, and the routines walked the
+  fighters off. Now the release comes last, tested by `OnlyTheFightMovesItsFightersUntilItHasEnded`.
+  - Abandon (a load mid-fight) never released them at all, so the loaded town stopped living. It now releases them last.
+- **The AI's trial moves wrote shared state.** Evaluating a hypothetical move overwrote the fight's height cache. Trials are now marked
+  (`Battle.Trying`) and write nothing; a test compares the cache bit for bit.
+- **The rotation command (p22_turn) was reverted.** It failed its ruled condition. It exposed two flaws: F2 limits each corner on its
+  own (two 44° corners 0.4 m apart are one 88° turn), and at a joint the switch dropped the joint from the profile.
+  - Ruled for the rebuild: the outside two-arc turn. It starts at the corner, never cuts inside, because a shortest path's corners
+    are mesh-boundary vertices with the obstacle on the inside. F2 is re-derived for the walked geometry.
+- **The AI's back-and-forth (D5).** The "into the open" substitution never weighed staying. Fixed offline: walk-backs over 75 arena
+  fights fell 720 -> 185. It is HELD: 12 walk-backs from its own substitution remain, and "no weaker" was not shown. The cause is the
+  scoring's path dependence: a spot is valued from where the unit stands, and a shot promised from A is judged again from B. It
+  returns with one valuation per end state and commitment to a move's follow-up.
+
+**24. Standing fighters carved; what the running animators then showed.**
+- Standing fighters are NavMeshObstacles carving holes, and only the mover's agent is on.
+  - Capsule = own radius + the largest mover's radius − the bake radius, so two bodies just touch and never overlap.
+  - Hand-over to another unit waits for the last mover to stand and carve. Bystanders inside the fight's area are held.
+  - Measured: the carve is made and cleared in 1 frame; CalculatePath 3.4 µs, 9.3 µs with 8 carves.
+  - The re-path that pushed standing fighters is gone, and so is the pushing itself.
+- **Under the batchmode test runner no renderer is ever visible, so a CullCompletely Animator never runs in a play-mode test.**
+  - In a fight this froze the crouch: the logic read its frozen state back.
+  - On a device the same freeze hits any fighter off the screen.
+  - Fighters now use CullUpdateTransforms during the fight (editor main thread: +0.010 ms per off-screen fighter, against
+    AlwaysAnimate's +0.031; skinning 0 in every mode). Each fighter's mode is restored when its own hand-back ends.
+  - A fall starting off the screen is posed once at the event.
+  - The motion gate is not affected: its harness forces AlwaysAnimate on every person it measures.
+- **With the animators running, standing fighters drift by up to 12 cm.** `Fighter.OnAnimatorMove` applies the root XZ of clips
+  marked RootXZ.Apply to a body whose agent is off.
+  - Ruled per clip, on its own actor. If the feet stay planted with the root applied, the clip travels and the battle takes the step
+    through the carving's shove path (0 AP, logged).
+  - If the feet slide, the root motion is an extraction artefact, fixed in the clip's import.
+
+**25. Next:**
+- the per-clip root-motion table;
+- the D4 edge's start off the mesh;
+- a surrendered foe restarting the fight;
+- the outside two-arc turn;
+- the AI's scoring with D5.
