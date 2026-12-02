@@ -159,6 +159,11 @@ namespace SecondFace.Tests
                 if (loop) continue;
                 if (rows[c.Name] is not JObject row) { wrong.Add($"{c.Name}: a one-shot with no row in root_motion_steps.json (run RootMotionTableTests by name)"); continue; }
                 if (row.Value<string>("fbx_sha256") != Sha256(Path.Combine(Dir(), c.Name + ".fbx"))) { wrong.Add($"{c.Name}: its row in root_motion_steps.json is for another .fbx (hash): run RootMotionTableTests by name"); continue; }
+                // (a one-shot a state plays is judged: a spare that gains a state gains a choice when the table is run again; ruled
+                // 2026-12-02. A state that holds its end, then: none, enters nothing)
+                var playedBy = CombatMotion.States.Where(s => !s.Loop && (s.Clip == c.Name || s.ClipF == c.Name)).ToList();
+                if (!c.Turn && row.Value<string>("choice") == null && playedBy.Any(s => s.Then != null && s.Then != CombatMotion.None))
+                    wrong.Add($"{c.Name}: played ({string.Join(", ", playedBy.Select(s => s.Name))}) but its row has no choice (run RootMotionTableTests by name)");
                 if (c.Turn || row.Value<string>("choice") is not { } choice) continue;
                 if (c.XZ.ToString() != choice) wrong.Add($"{c.Name}: imported {c.XZ}, but {choice} leaves the transform nearer where the next state expects it (apply {row["residualApply"]} cm, bake {row["residualBake"]} cm)");
             }
