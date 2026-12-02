@@ -51,6 +51,7 @@ namespace SecondFace.Game.People
         /// <summary>Gives the body to physics, pushed by <paramref name="impulse"/> (N·s) at a point (the nearest part takes it).</summary>
         public void Fall(Vector3 impulse, Vector3 at)
         {
+            PoseNow();
             Build();
             if (_parts.Count == 0) return;
             _blendT = -1f;
@@ -68,6 +69,20 @@ namespace SecondFace.Game.People
                 if (d < best) { best = d; nearest = p; }
             }
             nearest?.Body.AddForceAtPosition(impulse, at, ForceMode.Impulse);
+        }
+
+        /// <summary>The pose the person is in now, on the bones, before a fall (ruled 2026-12-02): an unseen fighter's bones are culled
+        /// (<see cref="AnimatorCullingMode.CullUpdateTransforms"/>: its states run on, its bones keep the pose last drawn), so a fall that
+        /// starts off-screen would start from that pose; one evaluation at no time step, always animated, writes the pose now, and the
+        /// culling is put back.</summary>
+        private void PoseNow()
+        {
+            if (_animator == null || !_animator.isActiveAndEnabled || _animator.cullingMode == AnimatorCullingMode.AlwaysAnimate) return;
+            foreach (var r in GetComponentsInChildren<Renderer>()) if (r.isVisible) return;
+            var keep = _animator.cullingMode;
+            _animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+            _animator.Update(0f);
+            _animator.cullingMode = keep;
         }
 
         /// <summary>Back on their feet: under the hips, facing their way, the lying pose blended into the animation.</summary>

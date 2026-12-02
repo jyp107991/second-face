@@ -466,6 +466,64 @@ namespace SecondFace.Tests
             return Mathf.Atan2(d.y, new Vector2(d.x, d.z).magnitude) * Mathf.Rad2Deg;
         }
 
+        /// <summary>A fall that starts off-screen begins from the pose the person is in now (ruled 2026-12-02): a fight culls an unseen
+        /// fighter's bones (CullUpdateTransforms). Two people of one prefab, their own components off, walk the same steps in step on one
+        /// controller; one is culled and unseen (no camera draws), the other always animated (what a seen fighter is). The culled one's
+        /// bones are stale (else this proves nothing); both fall at the same moment, and the unseen one's fall begins from the seen one's
+        /// pose, every bone within a degree; its culling is put back.</summary>
+        [UnityTest, Timeout(300000)]
+        public IEnumerator AFallThatStartsOffScreenBeginsFromThePoseNow()
+        {
+#if UNITY_EDITOR
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(Person);
+            var controller = AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>("Assets/SecondFace/People/Locomotion.controller");
+#else
+            GameObject prefab = null; RuntimeAnimatorController controller = null;
+#endif
+            if (prefab == null || controller == null) { Assert.Ignore("the cast's prefabs or the locomotion controller are not built"); yield break; }
+            foreach (var cam in Object.FindObjectsByType<Camera>(FindObjectsSortMode.None)) cam.enabled = false;   // (no camera draws: nobody is seen)
+            var ground = Made(GameObject.CreatePrimitive(PrimitiveType.Cube));
+            ground.name = "floor";
+            ground.transform.localScale = new Vector3(12f, 0.2f, 12f);
+            ground.transform.position = new Vector3(0, -0.1f, 0);
+            Animator One(Vector3 at)
+            {
+                var go = Made(Object.Instantiate(prefab, at, Quaternion.identity));
+                foreach (var mb in go.GetComponentsInChildren<MonoBehaviour>(true)) mb.enabled = false;   // (the two alike: no gaze, no gestures)
+                var a = go.GetComponent<Animator>();
+                a.runtimeAnimatorController = controller;
+                a.applyRootMotion = false;
+                a.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+                return a;
+            }
+            var seen = One(new Vector3(-1.5f, 0f, 0f)); var unseen = One(new Vector3(1.5f, 0f, 0f));
+            var rs = seen.gameObject.AddComponent<Ragdoll>(); var ru = unseen.gameObject.AddComponent<Ragdoll>();
+            yield return Seconds(0.5f);
+            // (from here the culled one keeps the pose it was last drawn in; both walk on in place, in step)
+            unseen.cullingMode = AnimatorCullingMode.CullUpdateTransforms;
+            foreach (var a in new[] { seen, unseen }) a.SetFloat("Speed", 1.4f);
+            yield return Seconds(0.8f);
+            float Apart()
+            {
+                var worst = 0f;
+                for (var b = HumanBodyBones.Hips; b < HumanBodyBones.LastBone; b++)
+                {
+                    var x = seen.GetBoneTransform(b); var y = unseen.GetBoneTransform(b);
+                    if (x != null && y != null) worst = Mathf.Max(worst, Quaternion.Angle(x.localRotation, y.localRotation));
+                }
+                return worst;
+            }
+            Assert.That(unseen.GetComponentsInChildren<Renderer>().Any(r => r.isVisible), Is.False, "the culled one unseen");
+            var stale = Apart();
+            Assert.That(stale, Is.GreaterThan(5f), "the culled one's bones stale before the fall (else this proves nothing)");
+            rs.Fall(Vector3.zero, seen.transform.position + Vector3.up);
+            ru.Fall(Vector3.zero, unseen.transform.position + Vector3.up);
+            var after = Apart();
+            Debug.Log($"people_ragdoll_unseen: the culled one's bones {stale:0.0} deg off the seen one's before the fall, {after:0.00} deg as the falls begin");
+            Assert.That(after, Is.LessThan(1f), "the unseen one's fall begins from the pose it is in now (the seen one's)");
+            Assert.That(unseen.cullingMode, Is.EqualTo(AnimatorCullingMode.CullUpdateTransforms), "its culling put back");
+        }
+
         /// <summary>P4 step 5: a push to the chest and the body falls on the ground (none of it through), settles, and the
         /// person stands again under their hips, the animation back on (`people_ragdoll`).</summary>
         [UnityTest, Timeout(300000)]

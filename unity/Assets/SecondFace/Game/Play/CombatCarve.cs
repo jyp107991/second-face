@@ -122,6 +122,7 @@ namespace SecondFace.Game.Play
         {
             _pending.RemoveAll(p => p.Who == c.Who && (p.At - c.At).sqrMagnitude < 1e-6f);
             _pending.Add(new Change { At = c.At, Hole = c.Hole, Made = made, Frame = Time.frameCount, Time = Time.time, Who = c.Who });
+            TraceTemp24.L($"CARVE {(made ? "made" : "cleared")} {c.Who}");   // TraceTemp
             // (the battle's paths were found round the carves as they stood: on every change they are found afresh)
             _battle?.ClearPaths();
         }
@@ -370,6 +371,7 @@ namespace SecondFace.Game.Play
         {
             if (_battle == null) return;
             NavChanges++;
+            TraceTemp24.L($"NAVCHANGED n={NavChanges} carves={_allCarves.Count}");   // TraceTemp
             _battle.ClearPaths();
             foreach (var c in _allCarves)
             {
@@ -427,7 +429,10 @@ namespace SecondFace.Game.Play
             var t = -b + Mathf.Sqrt(disc);
             var flatTo = toward - inside; flatTo.y = 0f;
             if (flatTo.magnitude <= t) return null;   // (the other point is inside the hole too)
-            return EdgeOnMesh(c, inside, d, o, b, flatTo.magnitude) ?? EdgeSampled(c, inside + d * t);
+            TraceTemp24.EdgeWhy = "?"; TraceTemp24.EdgeHit = null;   // TraceTemp
+            var newTemp = EdgeOnMesh(c, inside, d, o, b, flatTo.magnitude); var oldTemp = EdgeSampled(c, inside + d * t);   // TraceTemp
+            TraceTemp24.EdgeRow(c.Who, c.At, c.Hole, inside, toward, newTemp, oldTemp);   // TraceTemp
+            return newTemp ?? oldTemp;   // TraceTemp
         }
 
         /// <summary>The carve's polygon round its hole: the octagon whose apothem is the hole (u29's probe), its circumradius over the hole.</summary>
@@ -440,13 +445,60 @@ namespace SecondFace.Game.Play
         {
             var big = 2f * c.Hole;
             var disc = b * b - (o.sqrMagnitude - big * big);
-            if (disc < 0f) return null;
+            if (disc < 0f) { TraceTemp24.EdgeWhy = "no start"; return null; }   // TraceTemp
             var sp = inside + d * Mathf.Min(-b + Mathf.Sqrt(disc), far);
             var y = MeshY(WorldOrigin.WorldX(sp.x), WorldOrigin.WorldZ(sp.z), c.At.y);
-            if (!NavMesh.SamplePosition(new Vector3(sp.x, y, sp.z), out var from, 0.05f, NavMesh.AllAreas)) return null;
-            if (!NavMesh.Raycast(from.position, new Vector3(c.At.x, from.position.y, c.At.z), out var hit, NavMesh.AllAreas)) return null;
-            if (Flat(hit.position, c.At) > c.Hole * OctagonOut + CarveSlack) return null;
+            if (!NavMesh.SamplePosition(new Vector3(sp.x, y, sp.z), out var from, 0.05f, NavMesh.AllAreas)) { TraceTemp24.EdgeWhy = "start off the mesh"; EdgeDiagTemp25(c, inside, d, sp, y, far); return null; }   // TraceTemp TraceTemp25
+            if (!NavMesh.Raycast(from.position, new Vector3(c.At.x, from.position.y, c.At.z), out var hit, NavMesh.AllAreas)) { TraceTemp24.EdgeWhy = "no hit"; return null; }   // TraceTemp
+            TraceTemp24.EdgeHit = hit.position;   // TraceTemp
+            if (Flat(hit.position, c.At) > c.Hole * OctagonOut + CarveSlack) { TraceTemp24.EdgeWhy = "hit beyond the octagon"; return null; }   // TraceTemp
+            TraceTemp24.EdgeWhy = "ray";   // TraceTemp
             return hit.position;
+        }
+
+        // TraceTemp25 (relaunch 25, u31): D4's start off the mesh, a sample of the calls
+        private static int _edgeDiagN25;
+        private void EdgeDiagTemp25(Carve c, Vector3 inside, Vector3 d, Vector3 sp, float y, float far)
+        {
+            _edgeDiagN25++;
+            if (!TraceTemp24.D4 && _edgeDiagN25 > 300 && _edgeDiagN25 % 20 != 0) return;
+            string P(Vector3 v) => TraceTemp24.P(v);
+            var sb = new System.Text.StringBuilder();
+            sb.Append($"EDGEDIAG TraceTemp25 n={_edgeDiagN25} d4={TraceTemp24.D4} who={c.Who} hole={c.Hole:0.000} at={P(c.At)} battle=({c.X:0.000},{c.Z:0.000}) at->battle=({WorldOrigin.WorldX(c.At.x) - c.X:0.0000},{WorldOrigin.WorldZ(c.At.z) - c.Z:0.0000}) origin=({WorldOrigin.WorldX(0.0):0.000},{WorldOrigin.WorldZ(0.0):0.000})");
+            sb.Append($" inside={P(inside)} sp={P(sp)} sp@centre={Flat(sp, c.At):0.000} far={far:0.000} y={y:0.0000} atY={c.At.y:0.0000}");
+            if (NavMesh.SamplePosition(new Vector3(sp.x, y, sp.z), out var n3, 3f, NavMesh.AllAreas))
+                sb.Append($" near={P(n3.position)} flat={Flat(n3.position, sp):0.0000} up={n3.position.y - y:0.0000} area={n3.mask}");
+            else sb.Append(" near=none(3m)");
+            sb.Append($" atYon={NavMesh.SamplePosition(new Vector3(sp.x, c.At.y, sp.z), out var nA, 0.05f, NavMesh.AllAreas)}");
+            Carve inHole = null; var inD = 0f; Carve nearC = null; var nearD = float.MaxValue;
+            foreach (var o in _allCarves)
+            {
+                if (o == c) continue;
+                var od = Flat(o.At, sp);
+                if (od < o.Hole && (inHole == null || od < inD)) { inHole = o; inD = od; }
+                var oc = Flat(o.At, c.At);
+                if (oc < nearD) { nearD = oc; nearC = o; }
+            }
+            sb.Append($" inHoleOf={(inHole != null ? $"{inHole.Who}@{inD:0.000}/{inHole.Hole:0.000}" : "-")} nearCarve={(nearC != null ? $"{nearC.Who}@{nearD:0.000}" : "-")} carves={_allCarves.Count}");
+            string nb = "-"; var nbd = float.MaxValue;
+            foreach (var (u, k) in _carves)
+            {
+                if (k == c) continue;
+                var tb = BodyOf(u);
+                if (tb == null) continue;
+                var bd = Flat(tb.position, c.At);
+                if (bd < nbd) { nbd = bd; nb = u.C.Id; }
+            }
+            sb.Append($" nearFighter={nb}@{(nbd < float.MaxValue ? nbd : -1f):0.000}");
+            var oldE = EdgeSampled(c, c.At + d * (c.Hole + CarveSlack));
+            if (oldE is { } oe)
+            {
+                var end = new Vector3(sp.x, oe.y, sp.z);
+                if (NavMesh.Raycast(oe, end, out var rh, NavMesh.AllAreas)) sb.Append($" walkableTo={Flat(rh.position, c.At):0.000}m(hit, area {rh.mask})");
+                else sb.Append($" walkableTo=beyond sp (no hit; raycast end {P(rh.position)})");
+            }
+            else sb.Append(" oldEdge=none");
+            TraceTemp24.L(sb.ToString());
         }
 
         /// <summary>D4's edge as first built: the line's point at the hole's radius and a centimetre (<paramref name="e"/>), on the mesh there,

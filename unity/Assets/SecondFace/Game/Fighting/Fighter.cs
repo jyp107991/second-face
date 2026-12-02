@@ -670,6 +670,7 @@ namespace SecondFace.Game.Fighting
             var clip = CombatMotion.Clip(s.ClipFor(Female));
             if (clip == null || clip.XZ != RootXZ.Apply) return;
             var d = _a.deltaPosition; d.y = 0f;
+            if (d.sqrMagnitude > 0f) SecondFace.Game.Play.TraceTemp24.L($"RM TraceTemp25 {Who} state={Current} clip={clip.Name} d=({d.x * 1000f:0.00},{d.z * 1000f:0.00})mm |d|={d.magnitude * 1000f:0.00}mm carved={SecondFace.Game.Play.Combat.Holds(_agent)} path={(_agent != null && _agent.enabled && _agent.isOnNavMesh ? "agent" : Body != null ? "body" : "none")} body={(Body != null ? SecondFace.Game.Play.TraceTemp24.P(Body.position) : "-")} fullW={_fullW:0.00}");   // TraceTemp25
             if (d.sqrMagnitude > 0f)
             {
                 if (_agent != null && _agent.enabled && _agent.isOnNavMesh) _agent.Move(d);
