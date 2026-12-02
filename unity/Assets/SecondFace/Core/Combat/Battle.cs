@@ -109,6 +109,15 @@ namespace SecondFace.Core.Combat
         public bool Escaped;
     }
 
+    /// <summary>A unit's place taken from its body at the end of a clip that applies its root (<see cref="Battle.Shifted"/>): who, from
+    /// where to where (m), how far, and the clip's state.</summary>
+    public sealed class BattleShift
+    {
+        public BattleUnit Unit;
+        public double FromX, FromZ, X, Z, Metres;
+        public string Why;
+    }
+
     /// <summary>
     /// Turn-based combat in the open world (P6.4; DESIGN_UNITY §5.2; COMBAT.md C, D): initiative order, AP each turn from
     /// the sheet, movement costing AP by distance over the ground (<see cref="MetresPerAp"/>, by stance, oil twice),
@@ -155,6 +164,10 @@ namespace SecondFace.Core.Combat
         public readonly CombatAi Ai;
         /// <summary>Everything that happened as records (for tests, replays and the UI's numbers): every attack and blast.</summary>
         public readonly List<BattleHit> History = new();
+        /// <summary>Every place taken from a body by <see cref="Shifted"/> that moved it <see cref="ShiftLogMin"/> or more (tests, the log).</summary>
+        public readonly List<BattleShift> Shifts = new();
+        /// <summary>A shift this long or longer is recorded (m).</summary>
+        public const double ShiftLogMin = 0.001;
         private int _idx;
         private bool _harm;
         private BattleUnit _lastHitTarget;
@@ -448,6 +461,23 @@ namespace SecondFace.Core.Combat
             }
             ClearTurnCaches();
             return o;
+        }
+
+        /// <summary>The step mechanism (ruled 2026-12-02): a clip that applies its root moves the body by the capture's own travel (a
+        /// stagger, a strike's or a dodge's step, a crouch, a get-up), and at the clip's end the unit's place becomes the body's (the Unity
+        /// side reads it), every time, however short. It is no walk: no AP is spent, no held shot answers it, and the ground acts on the
+        /// unit where it then stands as on anyone standing (at its turn's start), the place itself never treated otherwise. The turn's sight
+        /// lines and paths are asked again from the new place (the field's cover and heights are kept by place). A shift of
+        /// <see cref="ShiftLogMin"/> or more is recorded in <see cref="Shifts"/>. Returns the metres the place moved.</summary>
+        public double Shifted(BattleUnit u, double x, double z, string why)
+        {
+            if (u == null) return 0;
+            double ox = u.PX, oz = u.PZ;
+            var d = Tactics.Dist(ox, oz, x, z);
+            u.Place(x, z);
+            ClearTurnCaches();
+            if (d >= ShiftLogMin) Shifts.Add(new BattleShift { Unit = u, FromX = ox, FromZ = oz, X = x, Z = z, Metres = d, Why = why });
+            return d;
         }
 
         private MoveOutcome Travel(BattleUnit u, IReadOnlyList<(double X, double Z)> path)
