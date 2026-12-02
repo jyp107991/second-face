@@ -1450,34 +1450,6 @@ namespace SecondFace.Tests
             Assert.That(clock, Is.Not.Null, "the game's clock");
             var folks = Object.FindObjectsByType<Townsfolk>(FindObjectsSortMode.None);
             Townsfolk FolkOf(Townsperson p) => folks.FirstOrDefault(f => f != null && f.People.Contains(p));
-            // TraceTemp u32 (never committed): the candidate filter, per person
-            try
-            {
-                var tt = new System.Text.StringBuilder();
-                tt.AppendLine($"load test candidates: clock {clock.Hour:0.000} h, {walk.People.StandingPeople.Count()} standing, {folks.Length} folks");
-                foreach (var p in walk.People.StandingPeople)
-                {
-                    if (p == null) { tt.AppendLine("(null)"); continue; }
-                    var fo = FolkOf(p);
-                    var en = p.Def != null ? SecondFace.Core.Npc.Routine.Of(p.Placement, p.Def) : null;
-                    tt.Append($"{p.Def?.Id ?? p.name} act {p.isActiveAndEnabled} in {p.Inside} held {p.Held} def {p.Def != null} folk {fo != null} map {(p.Map == null ? "null" : p.Map.Id)} placement {(p.Placement == null ? "null" : "ok")} entries {(en == null ? -1 : en.Count)}");
-                    if (en != null)
-                        foreach (var e in en)
-                            foreach (var at in new[] { e.From, e.To })
-                            {
-                                var was = SecondFace.Core.Npc.Routine.Now(p.Placement, p.Def, (at - 1.0 / 120.0 + 24.0) % 24.0);
-                                var then = SecondFace.Core.Npc.Routine.Now(p.Placement, p.Def, (at + 1.0 / 120.0) % 24.0);
-                                var dd = -1f;
-                                if (fo != null && then != null) { try { dd = FlatTo(fo.Where(p, then), fo.Where(p, was)); } catch { dd = -2f; } }
-                                tt.Append($" | {at:0.00} {was?.Activity ?? "-"}>{then?.Activity ?? "-"} {dd:0.0}");
-                            }
-                    tt.AppendLine();
-                }
-                var tdir = System.IO.Path.GetFullPath(System.IO.Path.Combine(Application.dataPath, "..", "test-results"));
-                System.IO.Directory.CreateDirectory(tdir);
-                System.IO.File.WriteAllText(System.IO.Path.Combine(tdir, "load_people.txt"), tt.ToString());
-            }
-            catch (System.Exception tex) { Debug.LogWarning("TraceTemp load log: " + tex.Message); }
             var hourNow = clock.Hour; var ahead = double.MaxValue; string whose = null;
             foreach (var p in walk.People.StandingPeople.Where(p => p != null && p.isActiveAndEnabled && !p.Inside && !p.Held && p.Def != null && FolkOf(p) != null))
             {
