@@ -292,11 +292,12 @@ namespace SecondFace.Game.Play
                 _along = _plan.Along(at, _along);
                 left = _plan.Length - _along;
                 if (_now != null && _now.Count >= 2) left = Mathf.Min(left, Mathf.Max(0f, Arrival.Length(_joined) - Arrival.Along(_now, at, out _)));
-                limit = _plan.Limit(_along, pace);
+                limit = _plan.Limit(_along, pace, Time.deltaTime);
             }
             else { var d = goal - at; d.y = 0f; left = d.magnitude; }
             var v = ag.velocity; v.y = 0f;
             var s = Mathf.Min(Arrival.Top(pace, left, Time.deltaTime), limit);
+            if (TraceTempOn(Unit?.C?.Id)) { var gapT = -1f; if (_plan != null) foreach (var t in _plan.Turns) if (t.R <= 0f && t.S0 >= _along) { gapT = t.S0 - _along; break; } var velT = ag.velocity; Debug.Log($"TraceTemp F f{Time.frameCount} {Unit?.C?.Id} along {_along:0.000}/{(_plan != null ? _plan.Length : 0f):0.000} left {left:0.000} limit {limit:0.000} s {s:0.000} v {v.magnitude:0.000} gap {gapT:0.000} vel ({velT.x:0.000},{velT.z:0.000}) cmd ({_cmdTemp.x:0.000},{_cmdTemp.z:0.000}) dt {Time.deltaTime:0.000} pos ({ag.transform.position.x:0.000},{ag.transform.position.z:0.000}) legs {_legs.Count}"); }   // TraceTemp
             ag.speed = s;
             Command(ag, s, v.magnitude, pace);
             return Arrival.Legs(v.magnitude, left, damp);
@@ -311,6 +312,7 @@ namespace SecondFace.Game.Play
         /// the agent's own steering (desiredVelocity).</summary>
         private void Command(NavMeshAgent ag, float s, float now, float pace)
         {
+            _cmdTemp = new Vector3(-9f, 0f, -9f);   // TraceTemp
             var planned = _plan != null && _plan.Line.Count >= 2;
             if (!planned && s >= pace) return;
             s = Mathf.Min(s, now + ag.acceleration * Time.deltaTime);
@@ -320,6 +322,7 @@ namespace SecondFace.Game.Play
             if (flat < 1e-4f && !planned) { d = ag.velocity; flat = new Vector2(d.x, d.z).magnitude; }
             if (flat < 1e-4f) { if (planned) ag.velocity = Vector3.zero; return; }
             ag.velocity = d * (s / flat);
+            _cmdTemp = ag.velocity;   // TraceTemp
         }
 
         // ---- the walk's plan (design (i), ruled 2026-12-02 and 2026-12-03) -------------------------------------------------------
@@ -335,8 +338,24 @@ namespace SecondFace.Game.Play
             Replan(ag);
         }
 
-        private void Replan(NavMeshAgent ag) =>
-            _plan = ag != null && _route.Count >= 2 ? Arrival.Plan.Of(_route, _v0, _pace, ag.acceleration, ag.acceleration, ag.radius) : null;
+        // TraceTemp (relaunch 33's stall trace; reverted after the run)
+        private Vector3 _cmdTemp = new(-9f, 0f, -9f);   // TraceTemp
+        private static bool TraceTempOn(string id) => id == "npc_rd_t4" || id == "npc_rd_t3" || id == "npc_sh_01";   // TraceTemp
+        private void TraceTempPlan()   // TraceTemp
+        {
+            if (_plan == null) return;
+            var sb = new System.Text.StringBuilder();
+            foreach (var t in _plan.Turns) sb.Append($" [{t.S0:0.000}-{t.S1:0.000} V{t.V:0.000} R{t.R:0.000}{(t.Shrunk ? " SH" : "")} c{t.First}-{t.Last}]");
+            Debug.Log($"TraceTemp PLAN f{Time.frameCount} {Unit?.C?.Id} route {_route.Count} len {_plan.Length:0.000} v0 {_v0:0.00} pace {_pace:0.00} along {_along:0.000} turns{sb}");
+        }
+        // (the turns kept on the mesh the agent walks, ruled 2026-12-03: a straight step that meets none of its edges)
+        private void Replan(NavMeshAgent ag)
+        {
+            if (ag == null || _route.Count < 2) { _plan = null; return; }
+            var mask = ag.areaMask;
+            _plan = Arrival.Plan.Of(_route, _v0, _pace, ag.acceleration, ag.acceleration, ag.radius, (a, b) => !NavMesh.Raycast(a, b, out _, mask));
+            TraceTempPlan();   // TraceTemp
+        }
 
         /// <summary>What is left of the present leg (the walk's loop and its joints read the game's one definition, <see cref="Arrival.Left"/>,
         /// design (i)); with no planned path, the agent's remainingDistance.</summary>
@@ -446,6 +465,7 @@ namespace SecondFace.Game.Play
                         if (!ag.pathPending) w.PaceSpeed = Profile(ag, goal, pace, Walker.PaceDamp);
                         yield return null;
                     }
+                    if (Time.time - t0 >= LegSeconds) Debug.Log($"TraceTemp TIMEOUT f{Time.frameCount} {Unit?.C?.Id} left {LeftNow(ag):0.000} legs {_legs.Count} along {_along:0.000}/{(_plan != null ? _plan.Length : 0f):0.000}");   // TraceTemp
                 }
                 finally { if (w != null) w.PaceSpeed = null; if (_held && ag != null) { Stand(ag, _braking0); _held = false; } }
                 goal = Unwalked(goal);
@@ -479,6 +499,7 @@ namespace SecondFace.Game.Play
                         if (!ag.pathPending) p.PaceSpeed = Profile(ag, goal, top, Townsperson.AgentDamp);
                         yield return null;
                     }
+                    if (Time.time - t0 >= LegSeconds) Debug.Log($"TraceTemp TIMEOUT f{Time.frameCount} {Unit?.C?.Id} left {LeftNow(ag):0.000} legs {_legs.Count} along {_along:0.000}/{(_plan != null ? _plan.Length : 0f):0.000}");   // TraceTemp
                 }
                 finally { if (p != null) p.PaceSpeed = null; if (_held && ag != null) { Stand(ag, _braking0); _held = false; } }
                 goal = Unwalked(goal);
