@@ -548,7 +548,7 @@ namespace SecondFace.Tests
             Debug.Log($"FightMoveTests: after the fight, {living.Count} living fighters, {far.Count} with their routine's place a metre or more off");
             Assert.That(far.Count, Is.GreaterThan(0), "a fighter whose routine has them a metre or more off (else this proves nothing)");
             t0 = Time.realtimeSinceStartup;
-            while (Time.realtimeSinceStartup - t0 < 90f && !far.Any(p => p != null && FlatTo(p.transform.position, p.Target) <= 0.6f)) yield return null;
+            { var tnext = 0f; while (Time.realtimeSinceStartup - t0 < 90f && !far.Any(p => p != null && FlatTo(p.transform.position, p.Target) <= 0.6f)) { if (Time.realtimeSinceStartup - t0 >= tnext) { tnext += 10f; foreach (var tp in far) { if (tp == null) continue; var ta = tp.Agent; Debug.Log($"TraceTemp ROUTINE t{Time.realtimeSinceStartup - t0:0} {tp.Def?.Id} at {tp.transform.position} target {tp.Target} off {FlatTo(tp.transform.position, tp.Target):0.00} held {tp.Held} inside {tp.Inside} active {tp.isActiveAndEnabled} agent {(ta == null ? "none" : $"en {ta.enabled} on {ta.isOnNavMesh} stopped {(ta.enabled && ta.isOnNavMesh ? ta.isStopped.ToString() : "-")} path {ta.hasPath} pending {ta.pathPending} status {ta.pathStatus} dest {ta.destination} vel {ta.velocity.magnitude:0.00} speed {ta.speed:0.00}")}"); } } yield return null; } }   // TraceTemp
             Assert.That(far.Any(p => p != null && FlatTo(p.transform.position, p.Target) <= 0.6f), Is.True, "a fighter walked back to their routine's place");
         }
 
