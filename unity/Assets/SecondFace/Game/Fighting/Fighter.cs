@@ -104,34 +104,6 @@ namespace SecondFace.Game.Fighting
         /// applying it this frame. Gives the fighter, the state, and whether the walk took the body from it (a move's lead-in, which is not
         /// synced: the move's walk ends on the battle's goal). Raised once per play (a restart counts), in the fighter's LateUpdate.</summary>
         public static event System.Action<Fighter, string, bool> AppliedRootEnded;
-        /// <summary>The step mechanism's clip start (ruled 2026-12-03): a play whose root the transform takes began (the fighter, the state,
-        /// its clip), in the fighter's LateUpdate; the battle records the unit's logical place and facing then.</summary>
-        public static event System.Action<Fighter, string, string> AppliedRootStarted;
-        /// <summary>How the last applied play ended (read with <see cref="AppliedRootEnded"/>): the state's normalized time at its last
-        /// applied frame, and what ended it (the state that took over, "restart", "walk", "layer", "animator").</summary>
-        public float AppliedEndT { get; private set; }
-        public string AppliedEndCause { get; private set; }
-        private float _appliedT;
-        /// <summary>(ruled 2026-12-03, P4) The applied play under way follows the clip's own data, never the animator's deltas: the body is
-        /// put each frame at its anchor plus its window's path at the state's own normalized time (Core's <see cref="AppliedSteps"/>), turned by
-        /// the anchor's facing and scaled from the clip's actor to this body (<see cref="AnchorScale"/>); a clip that turns turns the body by
-        /// the path's turn. The anchor is the body's own place and yaw as the play begins, unless the battle gives its logical start then
-        /// (<see cref="Anchor"/>, from <see cref="AppliedRootStarted"/>).</summary>
-        public AppliedSteps.Step AnchorRow { get; private set; }
-        /// <summary>The play's anchor (Unity's frame), its facing (degrees, Unity's Euler y) and the scale from the row's actor to this body:
-        /// humanScale x the animator's lossy scale over the row's humanScale (P7).</summary>
-        public Vector3 AnchorAt { get; private set; }
-        public double AnchorFacing { get; private set; } = double.NaN;
-        public float AnchorScale { get; private set; } = 1f;
-        /// <summary>Who gave the anchor: "logic" (the battle), "body" (the body's own as the play began).</summary>
-        public string AnchorBy { get; private set; }
-        /// <summary>Applied plays whose clip has no path row (their root then taken from the animator's deltas, as before; counted, 0 expected).</summary>
-        public static int AppliedNoRow { get; private set; }
-        private bool _anchored;
-        /// <summary>The agent turned off for an applied play (the body follows the clip; "the agent stays off for the play"), and whether the
-        /// battle keeps it off past the play's end (its shift hands it back, <see cref="HandBackAgent"/>).</summary>
-        public bool HoldsAgent => _agentHeld;
-        private bool _agentHeld, _agentKept;
         /// <summary>The state whose clip's root the transform takes now (null: none; the standing judge skips such a body).</summary>
         public string Applying => _applied;
         private string _applied;
@@ -157,12 +129,24 @@ namespace SecondFace.Game.Fighting
 
         // ------------------------------------------------------------------------------------------- facing
 
+        private static readonly Dictionary<string, float> Facings = new();
+        private string FacingKey(string state) => state + (Female ? "/f" : "/m");
+
         /// <summary>A long gun's line against the body's front while a state holds it (degrees about up, + to the right):
         /// the captured stance blades the chest away from where the gun points, so a turn to face points the weapon, not the
-        /// chest, at the target. Measured once on the game's own people (Core's <see cref="AimBlades"/>, ruled 2026-12-03: it was learnt the
-        /// first time a body held the state, on whichever frame that was).</summary>
-        public float Facing(string state) => (float)AimBlades.Of(state, Female);
-        public bool KnowsFacing(string state) => AimBlades.Has(state, Female);
+        /// chest, at the target. Learned the first time the state is held (the clip's own geometry; the same on every body).</summary>
+        public float Facing(string state) => state != null && Facings.TryGetValue(FacingKey(state), out var d) ? d : 0f;
+        public bool KnowsFacing(string state) => state != null && Facings.ContainsKey(FacingKey(state));
+
+        private void LearnFacing()
+        {
+            if (Current == null || _weapon == null || !InHand || Held.Arms != Arms.Rifle || _fullW < 0.99f || _a.IsInTransition(_full)) return;
+            var s = CombatMotion.State(Current);
+            if (s == null || s.Gate != "aim" || KnowsFacing(Current) || Progress(Current) < 0.05f) return;
+            var line = _weapon.transform.forward; line.y = 0f;
+            if (line.sqrMagnitude < 1e-4f) return;
+            Facings[FacingKey(Current)] = Vector3.SignedAngle(Front, line.normalized, Vector3.up);
+        }
 
         // ------------------------------------------------------------------------------------------- springs
 
@@ -424,20 +408,10 @@ namespace SecondFace.Game.Fighting
             _a.SetBool(CrouchId, Crouched);
             if (!restart && Is(state) && s.Loop) { Bring(layer, f); return true; }
             var length = Set != null ? Set.Length(state, Female) : 1f;
-            if (layer == _full && _applied != null) T41Play("Play", state, $"restart {restart} fade {f:0.000}");
             _a.CrossFadeInFixedTime(s.AnimName(Female), f, layer, (from ?? s.From) * length);
             Bring(layer, f);
             if (layer == _full) { Current = state; _askedFull = Time.frameCount; _plays++; } else { Carrying = state; _askedArms = Time.frameCount; }
             return true;
-        }
-
-        // TEMP u50b trace (A2, ruled 2026-12-03): every whole-body play asked while an applied play is under way, with its caller
-        private void T41Play(string how, string state, string args)
-        {
-            var st = UnityEngine.StackTraceUtility.ExtractStackTrace().Split('\n');
-            var keep = new List<string>();
-            foreach (var l in st) { var t = l.Trim(); if (t.Length == 0 || t.StartsWith("UnityEngine.") || t.Contains("T41Play")) continue; keep.Add(t.Length > 110 ? t.Substring(0, 110) : t); if (keep.Count >= 9) break; }
-            Debug.Log($"TRACE41p: {name} {how}({state}) {args} over applied {_applied} at t {_appliedT:0.000} f{Time.frameCount}: {string.Join(" < ", keep)}");
         }
 
         // the frame a crossfade was last asked on each layer (the Animator takes it at its next update)
@@ -450,7 +424,6 @@ namespace SecondFace.Game.Fighting
             if (!Ready || s == null) return;
             _a.SetInteger(ArmsId, (int)Held.Arms);
             _a.SetBool(CrouchId, Crouched);
-            if (_applied != null) T41Play("PlayNow", state, "");
             _a.Play(s.AnimName(Female), _full, s.From);
             _fullW = _fullWant = 1f; _armsW = _armsWant = 0f;
             _a.SetLayerWeight(_full, 1f); _a.SetLayerWeight(_armsLayer, 0f);
@@ -481,8 +454,6 @@ namespace SecondFace.Game.Fighting
             Crouched = crouched;
             if (moving)
             {
-                // (the walk needs its agent: one held off for an applied play comes back now, where the body is)
-                if (_agentHeld) ReleaseAgent();
                 Moving = true;
                 _fullWant = 0f; _fullRate = 1f / 0.25f;
                 var carry = CombatMotion.Carry(Held.Arms);
@@ -718,81 +689,10 @@ namespace SecondFace.Game.Fighting
             var now = AppliesRoot();
             if (_applied != null && (now != _applied || _plays != _appliedPlay))
             {
-                var was = _applied; _applied = null; _anchored = false;
-                AppliedEndT = _appliedT;
-                // (A1, ruled 2026-12-03) the state that took over, named; "restart" only for the same state played again (another state's play
-                // that applies no root was called a restart, u50d)
-                AppliedEndCause = now != null && now != was ? now : _plays != _appliedPlay ? (now == was ? "restart" : Current ?? "none") : !Ready || _a == null || !_a.enabled ? "animator"
-                    : Moving ? "walk" : _fullW < 0.5f ? "layer" : Current ?? "none";
-                _agentKept = false;
+                var was = _applied; _applied = null;
                 AppliedRootEnded?.Invoke(this, was, Moving);
-                // (the agent held for the play comes back here unless the battle keeps it for its shift, or a play follows at once)
-                if (_agentHeld && !_agentKept && now == null) ReleaseAgent();
             }
-            if (now != null && _applied == null)
-            {
-                _applied = now; _appliedPlay = _plays; _appliedT = AppliedTime(now, 0f);
-                var clip = CombatMotion.State(now)?.ClipFor(Female);
-                // (P4) anchored on the body as the play begins; the battle gives its logical start in the event below
-                AnchorRow = AppliedSteps.TryGet(clip, now, out var row) ? row : null;
-                if (AnchorRow == null) { AppliedNoRow++; Debug.LogWarning($"Fighter: {name} {now} ({clip}) applies its root with no path row: its root from the animator's deltas"); }
-                AnchorScale = AnchorRow != null ? (float)(_a.humanScale * _a.transform.lossyScale.y / AnchorRow.HumanScale) : 1f;
-                AnchorAt = Body != null ? Body.position : transform.position;
-                AnchorFacing = Body != null ? Body.eulerAngles.y : transform.eulerAngles.y;
-                AnchorBy = "body";
-                _anchored = AnchorRow != null;
-                // (the agent stays off for the play: the body follows the clip, never the agent)
-                if (_anchored && _agent != null && _agent.enabled) { _agent.enabled = false; _agentHeld = true; }
-                AppliedRootStarted?.Invoke(this, now, clip);
-            }
-            else if (_applied != null) _appliedT = AppliedTime(_applied, _appliedT);
-        }
-
-        /// <summary>The battle's logical start for the play just begun (from <see cref="AppliedRootStarted"/>): its place (Unity's frame; the
-        /// body's height is kept) and facing (degrees, Unity's Euler y).</summary>
-        public void Anchor(Vector3 at, double facing)
-        {
-            if (!_anchored) return;
-            AnchorAt = at; AnchorFacing = facing; AnchorBy = "logic";
-        }
-
-        /// <summary>The battle keeps the agent off past the play's end (from <see cref="AppliedRootEnded"/>): its shift puts the body on its
-        /// place first and hands the agent back (<see cref="HandBackAgent"/>).</summary>
-        public void KeepAgent() { if (_agentHeld) _agentKept = true; }
-
-        /// <summary>The battle's shift took the agent back (it is on, or the unit's carve holds it off): the fighter no longer holds it.</summary>
-        public void HandBackAgent() { _agentHeld = false; _agentKept = false; }
-
-        private void ReleaseAgent()
-        {
-            _agentHeld = false; _agentKept = false;
-            if (_agent != null && !_agent.enabled && !SecondFace.Game.Play.Combat.Holds(_agent)) _agent.enabled = true;
-        }
-
-        /// <summary>Where the play's path puts the body at the state's normalized time <paramref name="t"/> (Unity's frame, the anchor's
-        /// height) and its yaw (NaN: a clip that does not turn).</summary>
-        public Vector3 PathAt(double t, out double yaw)
-        {
-            yaw = double.NaN;
-            if (AnchorRow == null) return AnchorAt;
-            AnchorRow.At(t, out var px, out var pz, out var py);
-            double k = AnchorScale, a = AnchorFacing * (System.Math.PI / 180.0), c = System.Math.Cos(a), sn = System.Math.Sin(a), dx = px * k, dz = pz * k;
-            if (AnchorRow.Turns) yaw = AnchorFacing + py;
-            return new Vector3((float)(AnchorAt.x + dx * c + dz * sn), AnchorAt.y, (float)(AnchorAt.z - dx * sn + dz * c));
-        }
-
-        /// <summary>The applied state's normalized time now (its own, current or next in a crossfade; else as it last was).</summary>
-        private float AppliedTime(string state, float was)
-        {
-            if (!Ready || _a == null || !_a.enabled || _full < 0) return was;
-            var cur = _a.GetCurrentAnimatorStateInfo(_full);
-            if (Names.TryGetValue(cur.shortNameHash, out var c) && c == state) return cur.normalizedTime;
-            if (_a.IsInTransition(_full))
-            {
-                var nx = _a.GetNextAnimatorStateInfo(_full);
-                if (Names.TryGetValue(nx.shortNameHash, out var n) && n == state) return nx.normalizedTime;
-            }
-            return was;
+            if (now != null && _applied == null) { _applied = now; _appliedPlay = _plays; }
         }
 
         private void OnAnimatorMove()
@@ -802,21 +702,6 @@ namespace SecondFace.Game.Fighting
             if (s == null || _fullW < 0.5f || Moving) return;
             var clip = CombatMotion.Clip(s.ClipFor(Female));
             if (clip == null || clip.XZ != RootXZ.Apply) return;
-            // (ruled 2026-12-03, P4) the body follows the clip's data: the play's anchor plus its path at the state's own time; the animator's
-            // deltas are never taken (they carried the outgoing state's root through a crossfade and the agent clamped them at an edge)
-            if (_applied != null)
-            {
-                if (_anchored && _applied == Current && _plays == _appliedPlay && Body != null)
-                {
-                    if (_agent != null && _agent.enabled) { _agent.enabled = false; _agentHeld = true; }
-                    var at = PathAt(AppliedTime(_applied, _appliedT), out var yaw);
-                    Body.position = new Vector3(at.x, Body.position.y, at.z);
-                    if (!double.IsNaN(yaw)) Body.rotation = Quaternion.Euler(0f, (float)yaw, 0f);
-                    return;
-                }
-                if (_anchored) return;
-            }
-            else if (AppliedSteps.TryGet(clip.Name, Current, out _)) return;   // (the play's first frame: it is anchored in this frame's LateUpdate; the path starts at 0)
             var d = _a.deltaPosition; d.y = 0f;
             if (d.sqrMagnitude > 0f)
             {
@@ -849,6 +734,7 @@ namespace SecondFace.Game.Fighting
             }
             if (_pausedPlant && _fullW > 0.01f) Feet(Smooth(_fullW), dt, Pins(CombatMotion.State(Current)?.Gate));
             else { _fl = default; _fr = default; _sink = 0f; }
+            LearnFacing();
             Springs(dt);
             Hands(dt);
         }
