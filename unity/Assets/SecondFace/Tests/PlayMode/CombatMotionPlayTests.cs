@@ -239,6 +239,79 @@ namespace SecondFace.Tests
             Assert.That(wrong, Is.Empty, string.Join("\n", wrong));
         }
 
+        /// <summary>Writes tools/unity/motion/aim_blades.json (ruled 2026-12-03, the determinism fix's facing): a long gun's line against
+        /// the body's front (degrees about up, + to the right) while rifle_aim holds, per sex: the mean over one cycle of the hold's loop
+        /// at full weight, in 1/60 s steps, on the game's own people holding the carbine, aimed at a point 8 m ahead as the game aims
+        /// (OnAim), with the spread over the frames. Core's AimBlades is generated from it (tools/unity/motion/export_applied_steps.py):
+        /// the logic faces a body that aims a long gun at the target's heading less it, so the gun, not the chest, points at the target.
+        /// AppliedStepsTests checks the generated table against the file and each row's hash against its clip's .fbx.</summary>
+        [UnityTest, Explicit("writes tools/unity/motion/aim_blades.json; run by name when an aim clip or a long gun's grip changes"), Timeout(600000)]
+        public IEnumerator WriteTheAimBladeTable()
+        {
+            var tools = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", "tools", "unity", "motion"));
+            Assert.That(Directory.Exists(tools), Is.True, tools);
+            var keep = Time.captureDeltaTime;
+            Time.captureDeltaTime = 1f / 60f;
+            yield return Arena();
+            var wrong = new List<string>();
+            var rows = new Newtonsoft.Json.Linq.JObject();
+            foreach (var id in new[] { Man, Woman })
+            {
+                var v = Person(id, Vector3.zero, "w_carbine556");
+                var f = v.Fighter;
+                yield return Wait(1.2f);
+                var at = v.Body.position + v.Body.forward * 8f;
+                yield return v.OnAim(at);
+                for (var w = 0f; w < 4f && !(f.Is("rifle_aim") && f.FullWeight > 0.99f); w += Time.deltaTime) yield return null;
+                if (!f.Is("rifle_aim") || f.Weapon == null) { wrong.Add($"{id}: never held rifle_aim with the gun in hand ({f.Current})"); continue; }
+                var clip = CombatMotion.State("rifle_aim").ClipFor(f.Female);
+                var len = f.Set.Length("rifle_aim", f.Female);
+                var a = new List<double>();
+                var since = 0f;
+                for (var t = 0f; t < len; t += Time.deltaTime)
+                {
+                    // (the hold kept: aimed again at the same point well inside the lowering delay; the body is already turned to it)
+                    if (since >= 0.4f) { since = 0f; yield return v.OnAim(at); }
+                    if (!f.Is("rifle_aim") || f.FullWeight < 0.99f || f.Weapon == null) { wrong.Add($"{id}: the hold left for {f.Current} after {t:0.00} s"); break; }
+                    var front = v.Body.forward; front.y = 0f;
+                    var line = f.Weapon.forward; line.y = 0f;
+                    a.Add(Vector3.SignedAngle(front.normalized, line.normalized, Vector3.up));
+                    since += Time.deltaTime;
+                    yield return null;
+                }
+                var toAt = at - v.Body.position; toAt.y = 0f;
+                var full = Path.GetFullPath(Path.Combine(Application.dataPath, "..", $"{CombatMotion.Folder}/{clip}.fbx"));
+                string hash;
+                using (var sha = System.Security.Cryptography.SHA256.Create()) hash = string.Concat(sha.ComputeHash(File.ReadAllBytes(full)).Select(b => b.ToString("x2")));
+                var sex = f.Female ? "f" : "m";
+                if (a.Count > 0)
+                    rows[sex] = new Newtonsoft.Json.Linq.JObject
+                    {
+                        ["state"] = "rifle_aim", ["clip"] = clip, ["fbx_sha256"] = hash, ["body"] = id, ["gun"] = "w_carbine556",
+                        ["deg"] = System.Math.Round(a.Average(), 3), ["min"] = System.Math.Round(a.Min(), 3), ["max"] = System.Math.Round(a.Max(), 3), ["frames"] = a.Count,
+                        ["learnt"] = System.Math.Round(f.Facing("rifle_aim"), 3), ["targetFromFront"] = System.Math.Round(Vector3.SignedAngle(v.Body.forward, toAt.normalized, Vector3.up), 3),
+                    };
+                Debug.Log($"CombatMotionPlayTests: aim blade {id} ({sex}) {clip}: mean {(a.Count > 0 ? a.Average() : double.NaN):0.000} deg over {a.Count} frames"
+                          + $" (min {(a.Count > 0 ? a.Min() : double.NaN):0.000}, max {(a.Count > 0 ? a.Max() : double.NaN):0.000}); learnt {f.Facing("rifle_aim"):0.000}; target from the front {Vector3.SignedAngle(v.Body.forward, toAt.normalized, Vector3.up):0.000}");
+                Object.Destroy(v.Body.gameObject);
+                yield return null;
+            }
+            Time.captureDeltaTime = keep;
+            Assert.That(wrong, Is.Empty, string.Join("\n", wrong));
+            var doc = new Newtonsoft.Json.Linq.JObject
+            {
+                ["what"] = "A long gun's line against the body's front while rifle_aim holds (degrees about up, + to the right), per sex: the logic faces an aiming body at the target's heading less it (docs/COMBAT.md, the STEP: the facing).",
+                ["generator"] = "SecondFace.Tests.CombatMotionPlayTests.WriteTheAimBladeTable (PlayMode, Explicit: run by name, commit the result)",
+                ["generated"] = System.DateTime.UtcNow.ToString("yyyy-MM-dd"),
+                ["method"] = "the game's own person (RbPeople, dressed, its Fighter) holding w_carbine556, OnAim at a point 8 m ahead, 1/60 s steps; once the hold weighs 0.99 or more, the gun's forward against the body's forward (both flat) each frame over one cycle of the hold's clip, aimed again at the same point every 0.4 s so it does not lower; deg = the mean, min/max = the frames' spread; learnt = the runtime value then (the old rule, removed with this table); targetFromFront = the aimed point from the body's front at the end.",
+                ["blades"] = rows,
+            };
+            var outPath = Path.Combine(tools, "aim_blades.json");
+            File.WriteAllText(outPath + ".tmp", doc.ToString(Newtonsoft.Json.Formatting.Indented) + "\n");
+            if (File.Exists(outPath)) File.Delete(outPath);
+            File.Move(outPath + ".tmp", outPath);
+        }
+
         /// <summary>A long gun's aim is held from the moment it is reached until it has been quiet for the lowering delay, however
         /// long the aim took (a wide turn onto a target at the side, the raise, the facing learnt: longer than the delay); and a
         /// shot asked while the gun is coming down raises it again before the round leaves it. (The quiet was counted from the

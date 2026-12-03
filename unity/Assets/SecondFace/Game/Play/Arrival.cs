@@ -24,33 +24,16 @@ namespace SecondFace.Game.Play
         public static readonly float Deceleration = Walker.JogSpeed / (StopSteps * 60f / JogStepsPerMinute);
 
         /// <summary>The fastest a body <paramref name="left"/> metres from its spot may go in the next frame's step: no faster than
-        /// <paramref name="top"/>; the frame's average of a stop on the spot at <see cref="Deceleration"/> from here (<see cref="Brake"/>,
-        /// ruled 2026-12-03: sqrt(2 a d) - a dt / 2 while the stop outlasts a frame of the last frame's time <paramref name="dt"/>, else what
-        /// is left over the frame's time, so it never steps past the spot while the frames hold their length, and lands on it). The command acts on the next step: a fight's move sets it as the agent's velocity, which the agent
+        /// <paramref name="top"/>; slow enough to stop on the spot at <see cref="Deceleration"/> from here (sqrt(2 a d)); and no further
+        /// in a frame of the last frame's time <paramref name="dt"/> than what is left (it never steps past the spot while the frames
+        /// hold their length). The command acts on the next step: a fight's move sets it as the agent's velocity, which the agent
         /// applies in its next step (CombatPresenter.Profile). Set as the agent's speed alone it acted two frames late and then at
         /// the agent's acceleration (the bare-agent probe, u19), so the stops ran 0.0-3.3 mm past this profile, and F1's look-ahead
         /// of one frame, from that diagnosis, was short of the lag (MRC §19.6).</summary>
         public static float Top(float top, float left, float dt)
         {
             left = Mathf.Max(0f, left); dt = Mathf.Max(1e-4f, dt);
-            return Mathf.Min(top, Brake(0f, left, dt));
-        }
-
-        /// <summary>The average speed over a frame of <paramref name="dt"/> of a brake at <see cref="Deceleration"/> D that reaches the speed
-        /// <paramref name="v"/> (0: a stop) <paramref name="d"/> metres on and holds it after (ruled 2026-12-03, one rule wherever the command
-        /// brakes: the stop, a stop at a turn in place, the braking to a turn's speed). With u = sqrt(v² + 2 D d), the speed it brakes from
-        /// here: u - D dt / 2 while the brake outlasts the frame (u - D dt >= v); else the brake's own distance d and the rest of the frame at
-        /// v, over the frame's time, (d + v (dt - (u - v) / D)) / dt (a stop: d / dt, on the spot as the frame ends). The two agree where the
-        /// brake ends with the frame. Successive commands fall by exactly D dt at a steady frame rate. Sampled at each frame's start, as the
-        /// profile was (sqrt(2 D d)), they fell by v - sqrt(v² - 2 D v dt), up to 4.5 m/s² in the last frames of a stop against D's 3.68,
-        /// at 20, 30 and 60 fps alike (Runner38, relaunch 37). With no frame time (<paramref name="dt"/> 0), the brake's speed here, u.</summary>
-        public static float Brake(float v, float d, float dt)
-        {
-            v = Mathf.Max(0f, v); d = Mathf.Max(0f, d);
-            var u = Mathf.Sqrt(v * v + 2f * Deceleration * d);
-            if (dt <= 0f) return u;
-            if (u - Deceleration * dt >= v) return u - 0.5f * Deceleration * dt;
-            return (d + v * (dt - (u - v) / Deceleration)) / dt;
+            return Mathf.Min(top, Mathf.Min(Mathf.Sqrt(2f * Deceleration * left), left / dt));
         }
 
         /// <summary>
@@ -315,9 +298,8 @@ namespace SecondFace.Game.Play
             }
 
             /// <summary>The fastest a body <paramref name="s"/> metres along the line may go for the turns ahead, at most
-            /// <paramref name="top"/>: braking to each at <see cref="Deceleration"/> (the frame's average, <see cref="Brake"/>, in a frame of
-            /// <paramref name="dt"/>; 0: the brake's speed here), at its speed from its start until it is lined up; to a turn in place, a stop on
-            /// its corner (the same, so never past it in a frame), and on from rest once within
+            /// <paramref name="top"/>: braking to each at <see cref="Deceleration"/>, at its speed from its start until it is lined up; to a turn
+            /// in place, a stop on its corner, never past it in a frame of <paramref name="dt"/> (0: unbounded), and on from rest once within
             /// <see cref="InPlace"/> of it; past a turn held to (<see cref="Turn.Hold"/>), at its speed to the end (the caller's stop profile below
             /// it, <see cref="Top"/>: min(V, the stop)).</summary>
             public float Limit(float s, float top, float dt = 0f)
@@ -330,10 +312,11 @@ namespace SecondFace.Game.Play
                     {
                         var gap = t.S0 - s;
                         if (gap <= InPlace) continue;
-                        lim = Mathf.Min(lim, Brake(0f, gap, dt));
+                        lim = Mathf.Min(lim, Mathf.Sqrt(2f * Deceleration * gap));
+                        if (dt > 0f) lim = Mathf.Min(lim, gap / dt);
                         continue;
                     }
-                    lim = Mathf.Min(lim, s >= t.S0 ? t.V : Brake(t.V, t.S0 - s, dt));
+                    lim = Mathf.Min(lim, s >= t.S0 ? t.V : Mathf.Sqrt(t.V * t.V + 2f * Deceleration * (t.S0 - s)));
                 }
                 return lim;
             }
