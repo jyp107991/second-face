@@ -37,38 +37,224 @@ namespace SecondFace.Game.Play
         }
 
         /// <summary>
-        /// The fastest a body at <paramref name="at"/> on a planned path may go for the corners still ahead (F2, ruled 2026-11-28): slow
-        /// enough at each corner that its turn swings no wider than <paramref name="width"/> outside the planned line, braking to that at
-        /// <see cref="Deceleration"/>. A body turning at its lateral limit <paramref name="turnAccel"/> rounds a corner at radius
-        /// v²/turnAccel and comes out of a turn of angle θ that radius times (1 - cos θ) outside the new line, so at a corner
-        /// v = sqrt(turnAccel × width / (1 - cos θ)): a right angle at 6 m/s² within 0.28 m, 1.30 m/s (a walk); 45°, 2.21 m/s; under about 25°
-        /// a jog goes straight on (the fight-move trace, u9: a 2.13 m path walked 3.65 m, 1.13 m wide of it, at a jog round a corner).
-        /// <para>The agent's 6 m/s² lies within what people turn at: walking turns, about 1.2 m/s² at a 1 m radius and 2.4 at 0.25 m
-        /// (Hicheur et al. 2005, Exp Brain Res 162:145-154: V = K R^β, β 0.25, log K 0.04, on a cloverleaf), and running flat curves at
-        /// maximal effort, over 10 m/s² on circles of 1-6 m (Chang and Kram 2007, J Exp Biol 210:971-982).</para>
+        /// The share c of its approach speed a body sheds over a turn, per unit of (1 - cos θ)/2 (model A, ruled 2026-12-03): at the slowest of a
+        /// turn a body keeps f(θ) = max(0, 1 - c (1 - cos θ)/2) of its approach (<see cref="Share"/>). c was fitted, least squares, to the
+        /// slowest speed within the heading change of the six valid captured walking turns (ACCAD's turn_180_b, turn_l90, turn_l90_b, turn_l90_f,
+        /// turn_r90 and turn_r90_f; the turn capture probe, 2026-12-03): f(90°) 0.51, f(180°) 0.02, so a reversal all but stops and turns on the
+        /// spot, with no switch rule. Held out one capture at a time it predicted the slowest speed at an RMS of 0.243 m/s and the path's widest
+        /// deviation at 0.108 m, against 0.366 and 0.191 for the speed-curvature power law (v = K κ^(-1/3): Vieilledent et al. 2001, Neurosci
+        /// Lett; Hicheur et al. 2005, Exp Brain Res). The captures walk (approach 1.3-1.5 m/s) and the fight's moves jog at up to 3.2 m/s: the
+        /// share is carried to the jog unmeasured (captured jogging turns are queued: docs/COMBAT.md).
         /// </summary>
-        public static float Corners(float top, IReadOnlyList<Vector3> path, Vector3 at, float turnAccel, float width)
-        {
-            if (path == null || path.Count < 3 || turnAccel <= 0f || width <= 0f) return top;
-            return CornersFrom(top, path, Along(path, at, out _), turnAccel, width);
-        }
+        public const float TurnShare = 0.982f;
 
-        /// <summary><see cref="Corners"/> for a body <paramref name="along"/> metres along the path on the ground.</summary>
-        public static float CornersFrom(float top, IReadOnlyList<Vector3> path, float along, float turnAccel, float width)
+        /// <summary>The share f(θ) of its approach speed a body keeps through a turn whose angle has the cosine <paramref name="cosT"/>.</summary>
+        public static float Share(float cosT) => Mathf.Max(0f, 1f - TurnShare * (1f - cosT) * 0.5f);
+
+        /// <summary>The fastest a body turning at its lateral limit <paramref name="turnAccel"/> takes a turn whose angle has the cosine
+        /// <paramref name="cosT"/> and swings no wider than <paramref name="width"/> outside the planned line (F2 re-derived for the walked turn,
+        /// ruled 2026-12-03): the outside two-arc turn from the corner, θ + φ and back φ at r = v²/turnAccel with cos φ = (1 + cos θ)/2, lands on
+        /// the next leg's line; on its first arc, a° into it, it is r (cos(a - θ) - cos θ) outside that line, widest where it runs parallel
+        /// to it (a = θ), r (1 - cos θ), as wide as a single arc (not the r (1 - cos θ)/2 at the arcs' junction first derived, corrected
+        /// 2026-12-03 when the walked line was measured), so v = sqrt(turnAccel width / (1 - cos θ)): a right angle at 6 m/s² within 0.28 m,
+        /// 1.30 m/s; 44°, 2.45 m/s. (The agent's 6 m/s² lies within what people turn at: walking turns, about 1.2 m/s² at a 1 m radius
+        /// and 2.4 at 0.25 m, Hicheur et al. 2005, Exp Brain Res 162:145-154; running flat curves at maximal effort, over 10 m/s² on circles
+        /// of 1-6 m, Chang and Kram 2007, J Exp Biol 210:971-982.)</summary>
+        public static float Swing(float cosT, float turnAccel, float width) =>
+            1f - cosT > 1e-6f ? Mathf.Sqrt(turnAccel * width / (1f - cosT)) : float.PositiveInfinity;
+
+        /// <summary>A turn's speed (model A, ruled 2026-12-03): its approach's times <see cref="Share"/>, no faster than <see cref="Swing"/>
+        /// keeps it within the width.</summary>
+        public static float TurnSpeed(float approach, float cosT, float turnAccel, float width) =>
+            Mathf.Min(approach * Share(cosT), Swing(cosT, turnAccel, width));
+
+        /// <summary>A turn of a <see cref="Plan"/>: where on its line it starts (its first corner, S0) and ends, lined up on the next leg (S1);
+        /// its speed V and its approach; the cosine of its angle; its radius R; the path's corners it turns (First to Last).</summary>
+        public struct Turn { public float S0, S1, V, Approach, CosT, R; public int First, Last; }
+
+        /// <summary>
+        /// The line a fight's move walks (design (i), ruled 2026-12-02 and 2026-12-03). The battle's planned path, its legs walked straight and
+        /// each corner turned outside it, in two arcs from the corner itself (θ + φ, then back φ, at r = v²/turnAccel), landing on the next
+        /// leg's line: never inside a corner, since a shortest path's corners are the walls' and the holes' own vertices, with the bake's 2 cm of
+        /// slack and then the wall inside them. Corners turning the same way within the turn's radius of the first are turned as one, landing on
+        /// the last one's leg (a chamfer's two 44° corners, one of 88°): cos φ = (1 + cos θ + e/r)/2, e the offset of that leg's line outside
+        /// the first corner (0 for a lone corner). Each turn's speed is <see cref="TurnSpeed"/> of its approach (the pace, or what the walk
+        /// reaches at its acceleration from the turn before or from its start), no faster than the rest of the walk can stop from at
+        /// <see cref="Deceleration"/>, and no faster than lets the turn be over before the next corner (the fastest that does, solved exactly:
+        /// in closed form for a lone corner, by bisection to the float's step for corners turned as one). The walk is steered along the line
+        /// (CombatPresenter: the plan's heading, fed forward) and braked for each turn ahead (<see cref="Limit"/>), at the turn's speed until it
+        /// is lined up.
+        /// </summary>
+        public sealed class Plan
         {
-            if (path == null || path.Count < 3 || turnAccel <= 0f || width <= 0f) return top;
-            float limit = top, run = 0f;
-            for (var k = 1; k < path.Count - 1; k++)
+            /// <summary>The line, sampled (the arcs every <see cref="ArcStep"/> or <see cref="ArcAngle"/>), at the corners' heights.</summary>
+            public readonly List<Vector3> Line = new();
+            /// <summary>The turns, in order along the line.</summary>
+            public readonly List<Turn> Turns = new();
+            private readonly List<float> _s = new();
+            /// <summary>The arcs' sampling: every <see cref="ArcStep"/> metres or <see cref="ArcAngle"/> radians (10°), the finer.</summary>
+            public const float ArcStep = 0.02f, ArcAngle = 0.1745329f;
+            /// <summary>The line's length on the ground.</summary>
+            public float Length => _s.Count > 0 ? _s[^1] : 0f;
+
+            private void Add(Vector3 p)
             {
-                var inn = Flat(path[k]) - Flat(path[k - 1]); var outn = Flat(path[k + 1]) - Flat(path[k]);
-                run += inn.magnitude;
-                if (run <= along || inn.sqrMagnitude < 1e-8f || outn.sqrMagnitude < 1e-8f) continue;
-                var turn = 1f - Vector3.Dot(inn.normalized, outn.normalized);   // 1 - cos θ
-                if (turn < 1e-4f) continue;
-                var v = Mathf.Sqrt(turnAccel * width / turn);
-                limit = Mathf.Min(limit, Mathf.Sqrt(v * v + 2f * Deceleration * (run - along)));
+                if (Line.Count > 0 && Flat(p - Line[^1]).sqrMagnitude < 1e-10f) return;
+                _s.Add(Line.Count == 0 ? 0f : _s[^1] + Flat(p - Line[^1]).magnitude);
+                Line.Add(p);
             }
-            return limit;
+
+            /// <summary>The plan of a walk on <paramref name="path"/> from the speed <paramref name="v0"/>, at most <paramref name="top"/>,
+            /// speeding up at <paramref name="accel"/>, turning at <paramref name="turnAccel"/> within <paramref name="width"/>.</summary>
+            public static Plan Of(IReadOnlyList<Vector3> path, float v0, float top, float accel, float turnAccel, float width)
+            {
+                var plan = new Plan();
+                var pts = new List<Vector3>();
+                if (path != null) foreach (var q in path) if (pts.Count == 0 || Flat(q - pts[^1]).sqrMagnitude > 1e-8f) pts.Add(q);
+                if (pts.Count == 0) return plan;
+                plan.Add(pts[0]);
+                var n = pts.Count;
+                var cum = new float[n];
+                for (var i = 1; i < n; i++) cum[i] = cum[i - 1] + Flat(pts[i] - pts[i - 1]).magnitude;
+                var vOut = Mathf.Max(0f, v0);
+                var k = 1;
+                while (k < n - 1)
+                {
+                    var dk = Bend(pts, k);
+                    if (Mathf.Abs(dk) < 1e-3f || turnAccel <= 0f || width <= 0f) { k++; continue; }
+                    var hand = Mathf.Sign(dk);
+                    var approach = Mathf.Min(top, Mathf.Sqrt(vOut * vOut + 2f * accel * Flat(pts[k] - plan.Line[^1]).magnitude));
+                    var stop = Mathf.Sqrt(2f * Deceleration * (cum[n - 1] - cum[k]));
+                    // (the corners turned as one: of the same hand, within the turn's radius of the first, half a turn at most)
+                    var j = k; var theta = Mathf.Abs(dk);
+                    var v = Speed(approach, theta, turnAccel, width, stop);
+                    while (j + 1 < n - 1)
+                    {
+                        var dn = Bend(pts, j + 1);
+                        if (Mathf.Abs(dn) < 1e-3f || Mathf.Sign(dn) != hand || theta + Mathf.Abs(dn) > Mathf.PI || cum[j + 1] - cum[k] >= v * v / turnAccel) break;
+                        j++; theta += Mathf.Abs(dn);
+                        v = Speed(approach, theta, turnAccel, width, stop);
+                    }
+                    // (landing on the last corner's leg, over before the next corner; a group that cannot is turned a corner less)
+                    Geometry g;
+                    while (!Solve(pts, k, j, hand, theta, v, turnAccel, out v, out g) && j > k) { theta -= Mathf.Abs(Bend(pts, j)); j--; v = Speed(approach, theta, turnAccel, width, stop); }
+                    plan.Add(pts[k]);
+                    var t = new Turn { S0 = plan.Length, V = v, Approach = approach, CosT = Mathf.Cos(theta), R = g.R, First = k, Last = j };
+                    foreach (var q in g.Points) plan.Add(q);
+                    t.S1 = plan.Length;
+                    plan.Turns.Add(t);
+                    vOut = v; k = j + 1;
+                }
+                plan.Add(pts[n - 1]);
+                return plan;
+            }
+
+            private static float Speed(float approach, float theta, float turnAccel, float width, float stop) =>
+                Mathf.Min(TurnSpeed(approach, Mathf.Cos(theta), turnAccel, width), stop);
+
+            /// <summary>The path's signed bend at corner <paramref name="k"/> on the ground (radians; positive one hand, negative the other).</summary>
+            private static float Bend(List<Vector3> pts, int k)
+            {
+                var a = Flat(pts[k] - pts[k - 1]); var b = Flat(pts[k + 1] - pts[k]);
+                return Mathf.Atan2(a.x * b.z - a.z * b.x, a.x * b.x + a.z * b.z);
+            }
+
+            private struct Geometry { public float R, TEnd; public List<Vector3> Points; }
+
+            /// <summary>The fastest speed up to <paramref name="top"/> at which the turn from corner <paramref name="k"/> lands on the leg after
+            /// corner <paramref name="j"/> and is over before that leg's end, in <paramref name="v"/>, its arcs in <paramref name="g"/>; false when
+            /// none does. The turn's end along that leg grows with its radius r = v²/turnAccel: for a lone corner it is r (2 sin φ + sin θ), so
+            /// r = room / (2 sin φ + sin θ); for corners turned as one, φ moves with r, and r is bisected down to the float's step.</summary>
+            private static bool Solve(List<Vector3> pts, int k, int j, float hand, float theta, float top, float turnAccel, out float v, out Geometry g)
+            {
+                v = top;
+                var room = Flat(pts[j + 1] - pts[j]).magnitude;
+                if (!Fit(pts, k, j, hand, theta, top, turnAccel, out g)) return false;
+                if (g.TEnd <= room) return true;
+                float rTop = Mathf.Max(1e-4f, top * top / turnAccel), r;
+                if (j == k)
+                {
+                    var phi = Mathf.Acos(Mathf.Clamp((1f + Mathf.Cos(theta)) * 0.5f, -1f, 1f));
+                    r = Mathf.Min(rTop, room / (2f * Mathf.Sin(phi) + Mathf.Sin(theta)));
+                }
+                else
+                {
+                    float lo = 0f, hi = rTop;
+                    while (hi - lo > 4f * float.Epsilon * Mathf.Max(1f, hi))
+                    {
+                        var mid = 0.5f * (lo + hi);
+                        if (mid <= lo || mid >= hi) break;
+                        if (Fit(pts, k, j, hand, theta, Mathf.Sqrt(mid * turnAccel), turnAccel, out var gm) && gm.TEnd <= room) lo = mid; else hi = mid;
+                    }
+                    r = lo;
+                    if (r <= 0f) return false;
+                }
+                v = Mathf.Sqrt(r * turnAccel);
+                return Fit(pts, k, j, hand, theta, v, turnAccel, out g);
+            }
+
+            /// <summary>The two arcs of a turn of <paramref name="theta"/> from corner <paramref name="k"/> at <paramref name="v"/>, landing on
+            /// the line of the leg after corner <paramref name="j"/> (in the turn's own frame: x along the leg into k, y to the turn's hand);
+            /// false when that line lies farther out than the arcs reach. TEnd: how far past corner j along its leg the turn ends.</summary>
+            private static bool Fit(List<Vector3> pts, int k, int j, float hand, float theta, float v, float turnAccel, out Geometry g)
+            {
+                g = new Geometry { Points = new List<Vector3>() };
+                var r = Mathf.Max(1e-4f, v * v / turnAccel); g.R = r;
+                var p = pts[k]; var x = Flat(pts[k] - pts[k - 1]).normalized; var y = new Vector3(-x.z, 0f, x.x) * hand;
+                var q = Flat(pts[j] - p); float qx = Vector3.Dot(q, x), qy = Vector3.Dot(q, y);
+                float ct = Mathf.Cos(theta), st = Mathf.Sin(theta);
+                var e = qx * st - qy * ct;
+                var cphi = (1f + ct + e / r) * 0.5f;
+                if (cphi > 1f + 1e-5f || cphi < -1f) return false;
+                var phi = Mathf.Acos(Mathf.Clamp(cphi, -1f, 1f)); var alpha = theta + phi;
+                var n1 = Mathf.Max(1, Mathf.Max(Mathf.CeilToInt(r * alpha / ArcStep), Mathf.CeilToInt(alpha / ArcAngle)));
+                for (var i = 1; i <= n1; i++) { var a = alpha * i / n1; g.Points.Add(p + x * (r * Mathf.Sin(a)) + y * (r * (1f - Mathf.Cos(a)))); }
+                float cx = 2f * r * Mathf.Sin(alpha), cy = r * (1f - 2f * Mathf.Cos(alpha));
+                var n2 = Mathf.Max(1, Mathf.Max(Mathf.CeilToInt(r * phi / ArcStep), Mathf.CeilToInt(phi / ArcAngle)));
+                for (var i = 1; i <= n2; i++) { var h = alpha - phi * i / n2; g.Points.Add(p + x * (cx - r * Mathf.Sin(h)) + y * (cy + r * Mathf.Cos(h))); }
+                g.TEnd = Vector3.Dot(Flat(g.Points[^1] - pts[j]), Flat(pts[j + 1] - pts[j]).normalized);
+                return true;
+            }
+
+            /// <summary>The fastest a body <paramref name="s"/> metres along the line may go for the turns ahead, at most
+            /// <paramref name="top"/>: braking to each at <see cref="Deceleration"/>, at its speed from its start until it is lined up.</summary>
+            public float Limit(float s, float top)
+            {
+                var lim = top;
+                foreach (var t in Turns)
+                {
+                    if (s > t.S1) continue;
+                    lim = Mathf.Min(lim, s >= t.S0 ? t.V : Mathf.Sqrt(t.V * t.V + 2f * Deceleration * (t.S0 - s)));
+                }
+                return lim;
+            }
+
+            /// <summary>Where a body at <paramref name="at"/> is along the line: its nearest point's distance along it, sought from where it
+            /// was, <paramref name="from"/>, half a metre back to two on, and never behind it (the line folds back on itself at a reversal).</summary>
+            public float Along(Vector3 at, float from)
+            {
+                float best = float.MaxValue, along = from;
+                for (var i = 1; i < Line.Count; i++)
+                {
+                    if (_s[i] < from - 0.5f) continue;
+                    if (_s[i - 1] > from + 2f) break;
+                    var a = Flat(Line[i - 1]); var ab = Flat(Line[i]) - a; var len = _s[i] - _s[i - 1];
+                    var t = len > 1e-6f ? Mathf.Clamp01(Vector3.Dot(Flat(at) - a, ab) / (len * len)) : 0f;
+                    var d = (Flat(at) - (a + ab * t)).sqrMagnitude;
+                    if (d < best) { best = d; along = _s[i - 1] + t * len; }
+                }
+                return Mathf.Max(from, along);
+            }
+
+            /// <summary>The line's point <paramref name="s"/> metres along it.</summary>
+            public Vector3 At(float s)
+            {
+                if (Line.Count == 0) return Vector3.zero;
+                if (s <= 0f) return Line[0];
+                for (var i = 1; i < Line.Count; i++)
+                    if (_s[i] >= s) { var len = _s[i] - _s[i - 1]; return len > 1e-6f ? Vector3.Lerp(Line[i - 1], Line[i], (s - _s[i - 1]) / len) : Line[i]; }
+                return Line[^1];
+            }
         }
 
         /// <summary>

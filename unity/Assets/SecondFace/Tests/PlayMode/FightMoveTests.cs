@@ -63,6 +63,115 @@ namespace SecondFace.Tests
             public float Radius = 0.28f, TurnAccel = 6f;
         }
 
+        // ---- design (i), written here apart from the game's (Arrival.Plan; ruled 2026-12-02 and 2026-12-03) ---------------------------
+        /// <summary>Model A: a turn of cosine <paramref name="cos"/> from the approach <paramref name="approach"/> is taken at approach × (1 - c
+        /// (1 - cos θ)/2), no faster than keeps its widest swing, r (1 - cos θ) at r = v²/a, within w: sqrt(a w / (1 - cos θ)).</summary>
+        private static float ModelA(float approach, float cos, float a, float w) =>
+            Mathf.Min(approach * Mathf.Max(0f, 1f - Arrival.TurnShare * (1f - cos) / 2f), 1f - cos > 1e-6f ? Mathf.Sqrt(a * w / (1f - cos)) : float.PositiveInfinity);
+
+        private static float Bend2(Vector3 a, Vector3 b) => Mathf.Atan2(a.x * b.z - a.z * b.x, a.x * b.x + a.z * b.z);
+
+        /// <summary>The turns of a walk on <paramref name="path"/>: each from its first corner, in two outside arcs (θ + φ, back φ, r = v²/a),
+        /// to its end on the last corner's leg; corners of one hand within the turn's radius turned as one (cos φ = (1 + cos θ + e/r)/2, e the
+        /// last leg's line's offset outside the first corner); each at model A's speed from its approach (<paramref name="top"/>, or reached
+        /// at <paramref name="a"/> from the turn before or <paramref name="v0"/>), no faster than the rest stops from at the stop's
+        /// deceleration, nor than lets it end before the next corner (bisected here). Each: its speed, radius, φ, θ, the straight before it.</summary>
+        private static List<(float V, float R, float Phi, float Th, float Straight)> Turns(IReadOnlyList<Vector3> path, float v0, float top, float a, float w, out float tail)
+        {
+            var res = new List<(float, float, float, float, float)>(); tail = 0f;
+            var p = new List<Vector3>(); foreach (var q in path) if (p.Count == 0 || (F(q) - F(p[^1])).sqrMagnitude > 1e-8f) p.Add(F(q));
+            if (p.Count < 2) return res;
+            var rest = new float[p.Count]; for (var i = p.Count - 2; i >= 0; i--) rest[i] = rest[i + 1] + (p[i + 1] - p[i]).magnitude;
+            var vOut = v0; var at = p[0]; var k = 1;
+            while (k < p.Count - 1)
+            {
+                var d = Bend2(p[k] - p[k - 1], p[k + 1] - p[k]);
+                if (Mathf.Abs(d) < 1e-3f) { k++; continue; }
+                var approach = Mathf.Min(top, Mathf.Sqrt(vOut * vOut + 2f * a * (p[k] - at).magnitude));
+                var stop = Mathf.Sqrt(2f * Arrival.Deceleration * rest[k]);
+                float th = Mathf.Abs(d), v = Mathf.Min(ModelA(approach, Mathf.Cos(th), a, w), stop); var j = k;
+                while (j + 1 < p.Count - 1)
+                {
+                    var dn = Bend2(p[j + 1] - p[j], p[j + 2] - p[j + 1]);
+                    if (Mathf.Abs(dn) < 1e-3f || Mathf.Sign(dn) != Mathf.Sign(d) || th + Mathf.Abs(dn) > Mathf.PI || rest[k] - rest[j + 1] >= v * v / a) break;
+                    j++; th += Mathf.Abs(dn); v = Mathf.Min(ModelA(approach, Mathf.Cos(th), a, w), stop);
+                }
+                float phi = float.NaN, end = 0f, rr = 0f;
+                for (; j >= k; j--)
+                {
+                    var x = (p[k] - p[k - 1]).normalized; var y = new Vector3(-x.z, 0f, x.x) * Mathf.Sign(d); var u = (p[j + 1] - p[j]).normalized; var q = p[j] - p[k];
+                    float ct = Mathf.Cos(th), st = Mathf.Sin(th), e = Vector3.Dot(q, x) * st - Vector3.Dot(q, y) * ct, qu = Vector3.Dot(q, u), room = (p[j + 1] - p[j]).magnitude;
+                    (float Phi, float End) Of(float r) { var c = (1f + ct + e / r) / 2f; if (c > 1f + 1e-5f || c < -1f) return (float.NaN, float.PositiveInfinity); var f = Mathf.Acos(Mathf.Clamp(c, -1f, 1f)); return (f, r * (2f * Mathf.Sin(f) + st) - qu); }
+                    rr = v * v / a; var o = Of(rr);
+                    if (float.IsNaN(o.Phi) || o.End > room)
+                    {
+                        float lo = 0f, hi = rr;
+                        for (var it = 0; it < 200 && hi - lo > 1e-7f; it++) { var mid = (lo + hi) / 2f; var mo = Of(mid); if (!float.IsNaN(mo.Phi) && mo.End <= room) lo = mid; else hi = mid; }
+                        rr = lo; o = rr > 0f ? Of(rr) : (float.NaN, 0f);
+                    }
+                    if (!float.IsNaN(o.Phi) || j == k) { phi = float.IsNaN(o.Phi) ? 0f : o.Phi; end = o.End; v = Mathf.Sqrt(rr * a); break; }
+                    th -= Mathf.Abs(Bend2(p[j] - p[j - 1], p[j + 1] - p[j])); v = Mathf.Min(ModelA(approach, Mathf.Cos(th), a, w), stop);
+                }
+                res.Add((v, rr, phi, th, (p[k] - at).magnitude));
+                at = p[j] + (p[j + 1] - p[j]).normalized * end; vOut = v; k = j + 1;
+            }
+            tail = (p[^1] - at).magnitude;
+            return res;
+        }
+
+        /// <summary>The planned curve's length (ruled 2026-12-03: the plan is the curve the body walks): the straights and each turn's arcs,
+        /// r (θ + 2φ).</summary>
+        private static float Curve(IReadOnlyList<Vector3> path, float v0, float top, float a, float w)
+        {
+            var len = 0f;
+            var turns = Turns(path, v0, top, a, w, out var tail);
+            foreach (var t in turns) len += t.Straight + t.R * (t.Th + 2f * t.Phi);
+            return len + tail;
+        }
+
+        private static int NearestSeg(IReadOnlyList<Vector3> c, Vector3 at)
+        {
+            var best = float.MaxValue; var seg = -1;
+            for (var i = 1; i < c.Count; i++)
+            {
+                var a = F(c[i - 1]); var ab = F(c[i]) - a; var t = ab.sqrMagnitude > 1e-10f ? Mathf.Clamp01(Vector3.Dot(F(at) - a, ab) / ab.sqrMagnitude) : 0f;
+                var d = (F(at) - (a + ab * t)).sqrMagnitude; if (d < best) { best = d; seg = i - 1; }
+            }
+            return seg;
+        }
+
+        private static Vector3 Dir(float deg) => new(Mathf.Cos(deg * Mathf.Deg2Rad), 0f, Mathf.Sin(deg * Mathf.Deg2Rad));
+
+        /// <summary>Design (i), the walked line (ruled 2026-12-02 and 2026-12-03): a lone 44° corner, a 147° one and a chamfer's two 44° corners
+        /// 0.1 m apart (turned as one), walked at a jog from a jog with the agent's 6 m/s² and 0.28 m: one turn, at model A's speed; the line
+        /// within the width of the path and never inside a corner (inside every leg's line on the turn's hand at once); its length the
+        /// curve's, as written here apart.</summary>
+        [TestCase(44f, 0f), TestCase(147f, 0f), TestCase(44f, 0.1f)]
+        public void AWalkedTurnKeepsOutsideItsCornerWithinTheWidth(float deg, float chamfer)
+        {
+            const float w = 0.28f, a = 6f, jog = Walker.JogSpeed;
+            var path = new List<Vector3> { -Dir(0f) * 6f, Vector3.zero };
+            var outDeg = chamfer > 0f ? 2f * deg : deg;
+            if (chamfer > 0f) path.Add(Dir(deg) * chamfer);
+            path.Add(path[^1] + Dir(outDeg) * 6f);
+            var plan = Arrival.Plan.Of(path, jog, jog, a, a, w);
+            Assert.That(plan.Turns.Count, Is.EqualTo(1), "one turn (a chamfer's corners as one)");
+            var cos = Mathf.Cos(outDeg * Mathf.Deg2Rad);
+            Assert.That(plan.Turns[0].V, Is.EqualTo(ModelA(jog, cos, a, w)).Within(1e-4f), "the turn at model A's speed");
+            Assert.That(plan.Length, Is.EqualTo(Curve(path, jog, jog, a, w)).Within(2e-3f), "the line as long as the curve");
+            var widest = 0f; var inside = 0f;
+            foreach (var q in plan.Line)
+            {
+                widest = Mathf.Max(widest, Lateral(path, q));
+                var deep = float.MaxValue;
+                for (var i = 1; i < path.Count; i++) { var ab = F(path[i]) - F(path[i - 1]); var ap = F(q) - F(path[i - 1]); deep = Mathf.Min(deep, (ab.x * ap.z - ab.z * ap.x) / ab.magnitude); }
+                inside = Mathf.Max(inside, deep);
+            }
+            Debug.Log($"FightMoveTests: walked turn {deg}° (chamfer {chamfer} m): V {plan.Turns[0].V:0.000} m/s, widest {widest * 1000f:0.0} mm, inside {inside * 1000f:0.00} mm, line {plan.Length:0.000} m");
+            Assert.That(widest, Is.LessThanOrEqualTo(w + 1e-4f), "within the width outside the path");
+            Assert.That(inside, Is.LessThanOrEqualTo(1e-4f), "never inside a corner");
+        }
+
         /// <summary>A move's distance left from <paramref name="at"/> (ruled 2026-11-28, the game's own definition, Arrival.Left, written
         /// here apart): on the ground, from the nearest point of the planned path (the corners the move began with) along its corners
         /// to its end; with no corners, the distance to the goal on the ground.</summary>
@@ -326,7 +435,10 @@ namespace SecondFace.Tests
             Debug.Log($"FightMoveTests: carve move: walked {walked:0.000} m of {mv.Planned:0.000} planned, {spent} AP ({spent * Battle.MetresPerAp:0.0} m), lateral at most {lateral * 1000f:0} mm (radius {ag.radius:0.00}), the bodies' centres at least {closest:0.000} m apart (radii {ag.radius + sR:0.00}), the standing body {stillOff * 1000f:0.0} mm off its place");
             Assert.That(lateral, Is.LessThanOrEqualTo(ag.radius + 2f * FloatStep(1000f)), "the body keeps within its own radius of the plan");
             Assert.That(closest, Is.GreaterThanOrEqualTo(ag.radius + sR - 0.01f), "the mover never overlaps the standing body");
-            Assert.That(Mathf.Abs(walked - mv.Planned), Is.LessThanOrEqualTo(0.05f * mv.Planned), "the metres walked are the planned path's");
+            // (the plan is the curve the body walks, ruled 2026-12-03: its legs and each turn's two outside arcs, written here apart)
+            var curve = Curve(mv.Corners, 0f, Walker.JogSpeed, ag.acceleration, ag.radius);
+            Debug.Log($"FightMoveTests: carve move: the planned curve {curve:0.000} m (its corners {mv.Planned:0.000} m)");
+            Assert.That(Mathf.Abs(walked - curve), Is.LessThanOrEqualTo(0.05f * curve), "the metres walked are the planned curve's");
             Assert.That(mv.Planned, Is.LessThanOrEqualTo(spent * (float)(Battle.MetresPerAp / Stances.MoveMul(mover.C.Stance)) + 1e-3f), "the AP spent paid for the planned metres (at the stance walked)");
             Assert.That(stillOff, Is.LessThanOrEqualTo(0.01f), "the standing body stayed on its place");
             Stand(c, mover);
@@ -1047,10 +1159,12 @@ namespace SecondFace.Tests
                         if (worst > lateralMax) { lateralMax = worst; lateralWho = $"{who} (walked {walked:0.00} m)"; }
                         if (worst > lim) bad.Add($"{who}: {worst * 1000f:0} mm off its planned path at frame {worstAt} (F2 holds a turn within the body's width, {rad * 1000f:0} mm; walked {walked:0.00} m)");
                     }
-                    // F3, ruled 2026-11-28: a joint is not a stop. The speed over it stays at or above its floor: F2's corner limit for the
-                    // joint's angle (v = sqrt(turn accel x width / (1 - cos θ)), the agent's own), no higher than the walk's own top, the
-                    // speed reachable from its start (sqrt(v0² + 2 x 6 m/s² x s)) and the speed the rest of the chain can stop from at a
-                    // person's deceleration (sqrt(2 a d)); and the body passes within F2's width of the goal it walks through
+                    // F3, ruled 2026-11-28: a joint is not a stop. The speed over it stays at or above its floor: the turn's speed by model A
+                    // (design (i), ruled 2026-12-03, written here apart: the approach's share 1 - c (1 - cos θ)/2, the approach the walk's own
+                    // top on the leg into the joint, no more than it reaches from its start; within the width, sqrt(a w / (1 - cos θ)); the
+                    // corners ahead of one hand within its radius turned with it; over before the next corner), no higher than the walk's own
+                    // top, the speed reachable from its start (sqrt(v0² + 2 x 6 m/s² x s)) and the speed the rest of the chain can stop from at
+                    // a person's deceleration (sqrt(2 a d)); and the body passes within the width of the goal it walks through
                     if (m.Joined)
                     {
                         joints++;
@@ -1059,11 +1173,17 @@ namespace SecondFace.Tests
                         var inn = F(m.Corners[^1]) - F(m.Corners[m.Corners.Count - 2]);
                         var outn = n.Corners.Count > 1 ? F(n.Corners[1]) - F(n.Corners[0]) : inn;
                         var cosT = inn.sqrMagnitude > 1e-8f && outn.sqrMagnitude > 1e-8f ? Vector3.Dot(inn.normalized, outn.normalized) : 1f;
-                        var vk = 1f - cosT > 1e-4f ? Mathf.Sqrt(turnA * width / (1f - cosT)) : float.PositiveInfinity;
                         var top = 0f; for (var i = 1; i <= end; i++) top = Mathf.Max(top, (m.At[i] - m.At[i - 1]).magnitude / Mathf.Max(1e-4f, m.Dt[i]));
                         var reach = Mathf.Sqrt(m.V0 * m.V0 + 2f * Walker.Acceleration * walked);
                         var rest = 0f; for (var c = n; c != null; c = c.Joined ? c.Next : null) rest += c.Planned;
                         var stopFrom = Mathf.Sqrt(2f * Arrival.Deceleration * rest);
+                        var approach = 0f;
+                        for (var i = 1; i <= end; i++) if (NearestSeg(m.Corners, m.At[i]) == m.Corners.Count - 2) approach = Mathf.Max(approach, (m.At[i] - m.At[i - 1]).magnitude / Mathf.Max(1e-4f, m.Dt[i]));
+                        approach = Mathf.Min(approach > 0f ? approach : top, reach);
+                        var ahead = new List<Vector3> { m.Corners[^2], m.Corners[^1] };
+                        for (var c = n; c != null; c = c.Joined ? c.Next : null) ahead.AddRange(c.Corners.Skip(1));
+                        var jt = Turns(ahead, approach, approach, turnA, width, out _);
+                        var vk = jt.Count > 0 && 1f - cosT > 1e-4f ? jt[0].V : float.PositiveInfinity;
                         var floor = Mathf.Min(Mathf.Min(vk, top), Mathf.Min(reach, stopFrom));
                         var over = new List<(float V, float Tol)>();
                         for (var i = Mathf.Max(1, end - 1); i <= end; i++) over.Add(((m.At[i] - m.At[i - 1]).magnitude / Mathf.Max(1e-4f, m.Dt[i]), 2f * FloatStep(Mathf.Max(Mathf.Abs(m.At[i].x), Mathf.Abs(m.At[i].z))) / Mathf.Max(1e-4f, m.Dt[i])));

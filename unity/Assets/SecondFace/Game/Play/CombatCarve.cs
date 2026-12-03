@@ -284,6 +284,7 @@ namespace SecondFace.Game.Play
         /// before the walk starts, u34a.) The end is taken in Combat's next Update (<see cref="TakeShifts"/>).</summary>
         private void AppliedEnded(SecondFace.Game.Fighting.Fighter f, string state, bool intoWalk)
         {
+            if (f != null) _endTemp[f] = (Time.frameCount, state, intoWalk);
             if (intoWalk || f == null || _battle == null || !_battle.Active) return;
             BattleUnit u = null; SecondFace.Game.Fighting.AnimatedUnitView view = null;
             foreach (var kv in _views) if (kv.Value is SecondFace.Game.Fighting.AnimatedUnitView av && av.Fighter == f) { u = kv.Key; view = av; break; }
@@ -656,9 +657,21 @@ namespace SecondFace.Game.Play
                 var b = BodyOf(u);
                 if (b == null || !u.Alive || ViewOf(u) is { Grounded: true } || Applying(u)) continue;
                 var d = Flat(b.position, c.At);
+                if (d > 0.01f) TraceStandTemp(u, c, b, d);
                 if (d > worst) { worst = d; who = u.C.Id; }
             }
             return (worst, who);
+        }
+
+        private int _standTemp; private readonly Dictionary<SecondFace.Game.Fighting.Fighter, (int F, string S, bool W)> _endTemp = new();
+        private void TraceStandTemp(BattleUnit u, Carve c, Transform b, float d)
+        {
+            if (_standTemp++ >= 400) return;
+            var av = ViewOf(u) as SecondFace.Game.Fighting.AnimatedUnitView; var f = av != null ? av.Fighter : null;
+            var ended = f != null && _endTemp.TryGetValue(f, out var e) ? $"{Time.frameCount - e.F} frames since {e.S} ended (into walk {e.W})" : "no applied end seen";
+            var pend = false; foreach (var x in _appliedEnds) if (x.U == u) pend = true;
+            var ag = AgentOf(u);
+            Debug.Log($"TraceTemp STAND f{Time.frameCount} {u.C.Id} off {d * 1000f:0.0} mm clip {(f != null ? f.Current : "-")} applying {(f != null ? f.Applying ?? "none" : "-")} {ended} endPending {pend} shifting {Shifting(u)} turnUnit {u == _turnUnit} leadIn {(av != null && av.LeadingIn)} agent {(ag == null ? "none" : $"en {ag.enabled} v {(ag.enabled && ag.isOnNavMesh ? ag.velocity.magnitude : 0f):0.000}")} body {b.position.x:0.000},{b.position.z:0.000} carve {c.At.x:0.000},{c.At.z:0.000}");
         }
 
         /// <summary>Whether the unit's body is in a clip whose root the transform takes (the step mechanism: judged at the clip's end).</summary>
