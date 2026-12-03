@@ -223,6 +223,51 @@ not "the walk took the body": a lead-in's own transition can end its root a fram
 synced so, a goal pulled back 2.9 m). The residual slide where two stances meet at a crossfade is the foot plant's, judged by the gate's own foot
 measures (COMBAT_ROOT_CAUSE.md keeps the offsets table as evidence of where crossfades must be absorbed).
 
+**The walked turn: design (i) on model A** (ruled 2026-12-02 and 2026-12-03; `Arrival.Plan`, `CombatPresenter.Profile`). A fight's move
+walks a planned curve, not the battle's corners. The legs are straight. Each corner is turned outside the path, in two arcs from the
+corner itself: θ + φ, then back φ, at r = v²/a, landing on the next leg's line. The curve never cuts inside a corner, because a
+shortest path's corners are the walls' and holes' own vertices, with only the bake's 2 cm of slack inside them. Corners of one hand
+within the turn's radius are turned as one (a chamfer's two 44° corners make one 88° turn), with cos φ = (1 + cos θ + e/r)/2, where e
+is the offset of the last leg's line outside the first corner. The body is steered along the curve every frame, fed forward: each
+frame's step is the curve's chord ahead of it. It brakes for each turn at the stop's deceleration, keeps the turn's speed until it is
+lined up, and the walk's loop and joints read `Arrival.Left`.
+- **The turn's speed, model A:** v = min(approach × f(θ), sqrt(a w / (1 − cos θ))), with f(θ) = max(0, 1 − c (1 − cos θ)/2) and
+  c = 0.982.
+  - The approach is the pace, or the speed reached at the agent's 6 m/s² from the turn before (or the start).
+  - v is no faster than the rest of the walk can stop from, and no faster than lets the turn end before the next corner. That last
+    bound is solved exactly: closed form for a lone corner, bisection for grouped corners.
+  - f(90°) = 0.51 and f(180°) = 0.02, so a reversal stops and turns on the spot with no switch rule.
+  - c was fitted (least squares) to the slowest speed within the heading change of the six valid captured walking turns (ACCAD;
+    the turn capture probe, 2026-12-03).
+- **The width bound, corrected (2026-12-03).** On the first arc, a° into it, the body is r (cos(a − θ) − cos θ) outside the next
+  leg's line. That is widest where it runs parallel to the line (a = θ): r (1 − cos θ), as wide as a single arc. The first derivation
+  took r (1 − cos θ)/2, the offset at the arcs' junction, and with it v = sqrt(2 a w/(1 − cos θ)). Measured on the walked curve
+  before the build, that let a 60° turn swing 486 mm and a 90° turn 442 mm, against w = 280 mm. The bound is F2's own,
+  sqrt(a w / (1 − cos θ)): 1.30 m/s at 90°, 2.45 at 44°, the widest swing exactly w.
+- **Model A was chosen on held-out data.** Leave-one-out over the six captures, it beat the speed-curvature power law
+  (v = K κ^(-1/3), Vieilledent et al. 2001; Hicheur et al. 2005) on both measures. Each fit below leaves its capture out:
+
+  | Capture held out | Its c | Measured slowest (m/s) | A predicts (res.) | Power law (res.) | Measured deviation (m) | A (res.) | Power law (res.) |
+  |---|---|---|---|---|---|---|---|
+  | turn_180_b_accad | 0.868 | 0.10 | 0.50 (−0.41) | 0.83 (−0.74) | 0.000 | 0.020 (−0.020) | 0.280 (−0.280) |
+  | turn_l90_accad | 0.968 | 0.73 | 0.77 (−0.04) | 0.83 (−0.10) | 0.084 | 0.042 (+0.042) | 0.280 (−0.196) |
+  | turn_l90_b_accad | 0.931 | 0.44 | 0.63 (−0.19) | 0.92 (−0.48) | 0.046 | 0.026 (+0.020) | 0.280 (−0.234) |
+  | turn_l90_f_accad | 1.093 | 0.73 | 0.43 (+0.29) | 0.82 (−0.10) | 0.218 | 0.016 (+0.201) | 0.280 (−0.062) |
+  | turn_r90_accad | 0.993 | 0.90 | 0.87 (+0.03) | 0.79 (+0.11) | 0.098 | 0.053 (+0.046) | 0.280 (−0.182) |
+  | turn_r90_f_accad | 1.049 | 0.86 | 0.61 (+0.26) | 0.90 (−0.04) | 0.181 | 0.023 (+0.157) | 0.280 (−0.099) |
+  | **RMS** | | | **0.243** | 0.366 | | **0.108** | 0.191 |
+
+- **Caveat: walk versus jog.** The captures walk (approach 1.3-1.5 m/s). The fight's moves jog at up to 3.2 m/s, so the share is
+  carried to the jog unmeasured. Captured jogging turns are queued (licence first).
+- **The plan is the curve.** A move's planned length for the tests is the curve's (its straights and arcs, r (θ + 2φ)), written apart
+  in `FightMoveTests` from the game's own. The AP charged stays the battle's, on its corners, unchanged.
+- **Tests.** `AWalkedTurnKeepsOutsideItsCornerWithinTheWidth` covers a 44° corner, a 147° corner and a 44 + 44 chamfer: model A's speed,
+  the widest swing ≤ w, never inside, and the curve's length. The fight's joint floor and the carve move's length are judged by the
+  test's own model A.
+- **Queued (QoL):** the move preview should draw the curve the body will walk.
+- (F2's note, for information: the agent's 6 m/s² lies within what people turn at. Walking turns run about 1.2 m/s² at a 1 m
+  radius and 2.4 at 0.25 m (Hicheur et al. 2005); running flat curves exceed 10 m/s² (Chang and Kram 2007).)
+
 **Tests.** Core/EditMode `CombatMotionTests` (9, pass here): every state's clip staged for both sexes, no state left hanging,
 loops as sidecars say, root motion by the min-residual rule (below), each sex its own takes (the women's guard and slash body
 flagged), blows, throws and shots with their frames, every content weapon a staged model, every model's grips staged, the
