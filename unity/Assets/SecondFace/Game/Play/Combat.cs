@@ -280,6 +280,7 @@ namespace SecondFace.Game.Play
                 Morale = CombatRules.InitialMorale(def?.Courage ?? 60), Courage = def?.Courage, Natural = def?.Natural,
             };
             var u = new BattleUnit { C = c, Hostile = false };
+            u.Facing = Battle.Wrap(body.transform.eulerAngles.y);   // (the body's facing, as its place: the battle's input; ruled 2026-12-03)
             u.Place(WorldOrigin.WorldX(body.transform.position.x), WorldOrigin.WorldZ(body.transform.position.z));   // (the battle keeps the world's own terms)
             _bodies[u] = body.transform;
             _people[u] = body;
@@ -302,6 +303,7 @@ namespace SecondFace.Game.Play
             };
             var u = new BattleUnit { C = c, Hostile = hostile, Leader = p.Def.Leader == true };
             u.Place(WorldOrigin.WorldX(p.transform.position.x), WorldOrigin.WorldZ(p.transform.position.z));
+            u.Facing = Battle.Wrap(p.transform.eulerAngles.y);
             _bodies[u] = p.transform;
             _people[u] = p;
             p.Held = true;
@@ -398,6 +400,7 @@ namespace SecondFace.Game.Play
             _player = new BattleUnit { C = pc };
             var wp = Walkabout.Walker.transform.position;
             _player.Place(WorldOrigin.WorldX(wp.x), WorldOrigin.WorldZ(wp.z));
+            _player.Facing = Battle.Wrap(Walkabout.Walker.transform.eulerAngles.y);
             _bodies[_player] = Walkabout.Walker.transform;
             _controlled.Add(_player);
             units.Add(_player);
@@ -729,6 +732,7 @@ namespace SecondFace.Game.Play
         private void LateUpdate()
         {
             if (_pending.Count > 0) VerifyCarves(settle: false);   // (every carve made or cleared, verified each frame: its frames kept; no change made here, after the frame's NavMesh update)
+            ProbeSteps();
             RaiseEnds();
             // (on through the fight's last seconds too: the last numbers rise, the end is read)
             if (_hud == null || _battle == null || _hud.Root.parent == null) return;
