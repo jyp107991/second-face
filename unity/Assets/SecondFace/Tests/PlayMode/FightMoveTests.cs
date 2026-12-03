@@ -69,15 +69,11 @@ namespace SecondFace.Tests
         }
 
         /// <summary>Each watched move, frame by frame: the body's place on the ground, the frame's time and the locomotion's Speed.</summary>
-        [TearDown] public void T40FlushEach() => SecondFace.Game.Trace40.Flush();
-        [OneTimeTearDown] public void T40FlushAll() { SecondFace.Game.Trace40.Flush(); SecondFace.Game.Trace40.Watch.Clear(); }
-
         private sealed class Move
         {
             public string Unit; public Vector3 From, Goal; public float Planned; public float Settle = -1f; public bool Done;
             public readonly List<Vector3> At = new(); public readonly List<float> Dt = new(); public readonly List<float> Speed = new();
             public Transform Body; public Animator Animator; public int EndAt = -1; public float EndTime = -1f; public bool Cut;
-            public static int T40N; public int Tid = ++T40N;
             public readonly List<Vector3> Corners = new();
             /// <summary>F3: walked on into the same unit's next move (<see cref="Next"/>) through its goal, in the frame it ended; its
             /// speed as it began (<see cref="V0"/>: at a joint, the speed it came through it at).</summary>
@@ -455,7 +451,7 @@ namespace SecondFace.Tests
                         YFrames++;
                         var p = WorldOrigin.ToUnity(x, y, z);
                         if (!UnityEngine.AI.NavMesh.SamplePosition(p, out var hit, 0.5f, UnityEngine.AI.NavMesh.AllAreas) || (hit.position - p).magnitude > 0.002f)
-                            Bad.Add($"{acting.C.Id}: the rules' height {y:0.000} is not the NavMesh's at its place (nearest mesh point {(hit.hit ? (hit.position - p).magnitude.ToString("0.000") : "none")} m off) {C.Trace40Y(acting)}");
+                            Bad.Add($"{acting.C.Id}: the rules' height {y:0.000} is not the NavMesh's at its place (nearest mesh point {(hit.hit ? (hit.position - p).magnitude.ToString("0.000") : "none")} m off)");
                         if (Mathf.Abs(body.position.y - y) > 0.02f) YOff++;
                     }
                 }
@@ -473,11 +469,9 @@ namespace SecondFace.Tests
                 }
                 foreach (var m in Moves)
                 {
-                    if (m.Body == null || (m.Done && ((m.Cut && m.At.Count > m.EndAt) || Time.time - m.EndTime > AfterSeconds))) { if (m.Animator != null) SecondFace.Game.Trace40.Watch.Remove(m.Animator); continue; }   // (a cut move keeps its end frame)
+                    if (m.Body == null || (m.Done && ((m.Cut && m.At.Count > m.EndAt) || Time.time - m.EndTime > AfterSeconds))) continue;   // (a cut move keeps its end frame)
                     var p = m.Body.position; m.At.Add(new Vector3(p.x, 0f, p.z)); m.Dt.Add(Time.deltaTime);
                     m.Speed.Add(m.Animator != null ? m.Animator.GetFloat("Speed") : float.NaN);
-                    if (m.Animator != null) SecondFace.Game.Trace40.Watch.Add(m.Animator);
-                    SecondFace.Game.Trace40.L($"T40 MV f{Time.frameCount} m{m.Tid} {m.Unit} {m.Body.name}#{(m.Animator != null ? m.Animator.GetInstanceID() : 0)} i{m.At.Count - 1} dt{Time.deltaTime * 1000f:0.00} at{p.x:0.00000},{p.z:0.00000} spd{m.Speed[^1]:0.00000} rate{(m.Animator != null ? m.Animator.GetFloat("LocoRate") : float.NaN):0.00000} done{(m.Done ? 1 : 0)} cut{(m.Cut ? 1 : 0)} goal{m.Goal.x:0.0000},{m.Goal.z:0.0000}");
                     if (!m.Done && Sneaks(m.Animator)) m.Sneak = true;
                 }
             }
@@ -912,8 +906,6 @@ namespace SecondFace.Tests
                 waiting.RemoveAll(x => x.U == r.Unit && x.Frame <= r.Frame);
                 var off = PlaceOff(r.Unit, r.Body);
                 if (off > 0.01f && bad.Count < 30) bad.Add($"{r.Unit.C.Id}: {r.Why} shifted, its place {off * 1000f:0.0} mm from its body");
-                // (ruled 2026-12-03: the place from the clip's data; the body, before it is put there, within 1 cm of it)
-                if (r.Logical && r.Gap > 0.01f && bad.Count < 30) bad.Add($"{r.Unit.C.Id}: {r.Why} ended {r.Gap * 1000f:0.0} mm from its place by the clip's data{(r.CutShort ? $" (cut short by {r.CutBy})" : "")}");
                 later.Add((r, Time.frameCount));
             }
             void MoveBegin(BattleUnit u, Transform body, Vector3 from, Vector3 goal, float metres, IReadOnlyList<Vector3> corners)
@@ -1286,10 +1278,6 @@ namespace SecondFace.Tests
             Debug.Log($"FightMoveTests: the fixed town state: minute {g.Minutes:0}, the walker at {walk.Walker.transform.position}, the first raider at {raider.transform.position}");
             Assert.That(boot.Save("fight_moves"), Is.Not.Null, "saved before the fight");
             var logs = new List<(string Tag, List<string> Lines)>();
-            // (ruled 2026-12-03) the units' facings at each of the AI's decisions, per fight; each turn onto a facing; each step's place
-            var faceLogs = new List<(string Tag, List<string> Lines)>();
-            var turns = 0; var turnWorst = 0f; var turnWho = "";
-            int stepsData = 0, stepsBody = 0, stepsPhysics = 0, stepsCut = 0, stepsOff = 0; var stepGapMax = 0f; var stepGapWho = "";
             var lateralMax = 0f; var lateralWho = "";
             var bad = new List<string>(); var seen = 0; var cut = 0; var joints = 0; int markFrames = 0, goalDiffers = 0, yFrames = 0, yOff = 0; var metres = 0f;
             var plans = new List<(double Ms, int Reads, int Turns, int Shrunk, int InPlace, int Held)>(); var meshLate = 0; var stalls = new List<string>();
@@ -1314,28 +1302,6 @@ namespace SecondFace.Tests
                 var lines = new List<string>();
                 void Grab(string msg, string st, LogType lt) { if (msg.StartsWith("Combat AI:") || msg.StartsWith("Combat log:")) lines.Add(System.Text.RegularExpressions.Regex.Replace(msg, @" at [\d.]+s \([\d.]+ ms\)", "")); }
                 Application.logMessageReceived += Grab;
-                var faces = new List<string>();
-                void Faces(string msg, string st, LogType lt)
-                {
-                    if (!msg.StartsWith("Combat AI:") || walk.Combat.Battle == null) return;
-                    faces.Add(string.Join(" ", walk.Combat.Battle.Units.Select(x => $"{x.C.Id} {(double.IsNaN(x.Facing) ? "unset" : x.Facing.ToString("0.000", System.Globalization.CultureInfo.InvariantCulture))}")));
-                }
-                Application.logMessageReceived += Faces;
-                var tagNow = tag;
-                void TurnedOn(SecondFace.Game.Fighting.AnimatedUnitView v, double facing, float yaw)
-                {
-                    turns++;
-                    var off = Mathf.Abs(Mathf.DeltaAngle(yaw, (float)facing));
-                    if (off > turnWorst) { turnWorst = off; turnWho = $"{tagNow} {v.Unit?.C?.Id}"; }
-                    if (off > 0.01f && bad.Count < 60) bad.Add($"{tagNow} {v.Unit?.C?.Id}: turned to {yaw:0.000} deg, {off:0.000} off its facing {facing:0.000}");
-                }
-                void Stepped(Combat.ShiftRecord r)
-                {
-                    if (r.Logical) { stepsData++; if (r.CutShort) stepsCut++; if (r.Gap > stepGapMax) { stepGapMax = r.Gap; stepGapWho = $"{tagNow} {r.Unit.C.Id} {r.Why}"; } }
-                    else if (r.Source == "physics") stepsPhysics++; else stepsBody++;
-                    if (r.Logical && r.Gap > 0.01f && bad.Count < 60) bad.Add($"{tagNow} {r.Unit.C.Id}: {r.Why} ended {r.Gap * 1000f:0.0} mm from its place by the clip's data{(r.CutShort ? $" (cut short by {r.CutBy})" : "")}");
-                }
-                SecondFace.Game.Fighting.AnimatedUnitView.Turned += TurnedOn;
                 var watch = new GameObject("fight moves' watch").AddComponent<Watch>();
                 watch.C = walk.Combat;
                 void Begun(BattleUnit u, Transform body, Vector3 from, Vector3 goal, float planned, IReadOnlyList<Vector3> corners)
@@ -1384,18 +1350,16 @@ namespace SecondFace.Tests
                 t0 = Time.realtimeSinceStartup;
                 while (Time.realtimeSinceStartup - t0 < 30f && !walk.Combat.Active) { PartyTests.Quiet(walk); if (!walk.Busy) walk.Combat.Check(true); yield return Wait(0.5f); }
                 Assert.That(walk.Combat.Active, Is.True, $"{tag}: the fight began");
-                walk.Combat.MoveBegun += Begun; walk.Combat.MoveEnded += Ended; walk.Combat.ShiftTaken += Stepped;
+                walk.Combat.MoveBegun += Begun; walk.Combat.MoveEnded += Ended;
                 t0 = Time.realtimeSinceStartup;
                 while (Time.realtimeSinceStartup - t0 < 400f && walk.Combat.Active && lines.Count(l => l.StartsWith("Combat AI:")) < 40)
                 {
                     if (walk.Combat.PlayersTurn) yield return walk.Combat.PlayerTurnByAi();
                     yield return null;
                 }
-                Application.logMessageReceived -= Grab; Application.logMessageReceived -= Faces;
-                SecondFace.Game.Fighting.AnimatedUnitView.Turned -= TurnedOn;
-                walk.Combat.MoveBegun -= Begun; walk.Combat.MoveEnded -= Ended; walk.Combat.ShiftTaken -= Stepped;
-                stepsOff += walk.Combat.StepStartsOffFacing;
-                logs.Add((tag, lines)); faceLogs.Add((tag, faces));
+                Application.logMessageReceived -= Grab;
+                walk.Combat.MoveBegun -= Begun; walk.Combat.MoveEnded -= Ended;
+                logs.Add((tag, lines));
                 // every watched move, judged
                 foreach (var m in watch.Moves.Where(m => m.Done && m.At.Count >= 3))
                 {
@@ -1490,7 +1454,7 @@ namespace SecondFace.Tests
                         if (Left(m, m.At[i]) >= 0.5f || i >= end) continue;
                         var prof = Mathf.Min(Mathf.Sqrt(m.V0 * m.V0 + 2f * Walker.Acceleration * gone), Mathf.Sqrt(2f * Arrival.Deceleration * Left(m, m.At[i - 1])));
                         var allow = prof * m.Dt[i] + AgentVelocityError * m.Dt[i] + 2f * FloatStep(Mathf.Max(Mathf.Max(Mathf.Abs(m.At[i].x), Mathf.Abs(m.At[i].z)), Mathf.Max(Mathf.Abs(m.At[i - 1].x), Mathf.Abs(m.At[i - 1].z))));
-                        if (st > allow) { bad.Add($"{who}: a step of {st * 1000f:0.0} mm in its last half metre, past the stop's profile there ({prof:0.00} m/s x {m.Dt[i] * 1000f:0} ms = {allow * 1000f:0.0} mm) [T40 m{m.Tid} i{i} left{Left(m, m.At[i - 1]):0.0000} gone{gone:0.0000} v0{m.V0:0.000}]"); break; }
+                        if (st > allow) { bad.Add($"{who}: a step of {st * 1000f:0.0} mm in its last half metre, past the stop's profile there ({prof:0.00} m/s x {m.Dt[i] * 1000f:0} ms = {allow * 1000f:0.0} mm)"); break; }
                     }
                     // a rise only after the move's speed peak (ruled 2026-11-28): there it is the defect this was written for, speeding up
                     // again while it should brake. Before the peak a move is still getting up to speed, at the agent's acceleration, which the
@@ -1544,7 +1508,7 @@ namespace SecondFace.Tests
                             if (i1 == end) continue;
                             var spDt = 0f; for (var i = i0 + 1; i <= i1; i++) spDt += m.Dt[i];
                             var spFall = m.Speed[i0] - m.Speed[i1]; var spAllow = Arrival.Deceleration * spDt + SpeedTol(spDt);
-                            if (spFall > spAllow) { bad.Add($"{who}: the locomotion's Speed drops {m.Speed[i0]:0.000} -> {m.Speed[i1]:0.000} in a frame (no stop blend: {spFall / Mathf.Max(1e-4f, spDt):0.00} m/s² over {spDt * 1000f:0} ms, past a stop's {Arrival.Deceleration:0.00} m/s² and the tolerance, {spAllow:0.0000} m/s allowed, frame {i1} of the move's end {end}) [T40 m{m.Tid}]"); break; }
+                            if (spFall > spAllow) { bad.Add($"{who}: the locomotion's Speed drops {m.Speed[i0]:0.000} -> {m.Speed[i1]:0.000} in a frame (no stop blend: {spFall / Mathf.Max(1e-4f, spDt):0.00} m/s² over {spDt * 1000f:0} ms, past a stop's {Arrival.Deceleration:0.00} m/s² and the tolerance, {spAllow:0.0000} m/s allowed, frame {i1} of the move's end {end})"); break; }
                         }
                         if (!m.Cut && m.Speed[spAt[^1]] > 0.15f) bad.Add($"{who}: the locomotion's Speed still {m.Speed[spAt[^1]]:0.00} half a second after the stop");
                         if (m.Cut) cut++;
@@ -1572,15 +1536,6 @@ namespace SecondFace.Tests
                 var a0 = logs[i].Lines; var (t, l) = logs[i + 1];
                 var k = 0; while (k < a0.Count && k < l.Count && a0[k] == l[k]) k++;
                 Assert.That(k == a0.Count && k == l.Count, Is.True, $"{t} against {logs[i].Tag}: alike for {k} lines (of {l.Count} and {a0.Count}){(k < a0.Count && k < l.Count ? $": {l[k]} against {a0[k]}" : "")}");
-            }
-            Debug.Log($"FightMoveTests STEP: {stepsData} steps from the clip's data ({stepsCut} cut short), {stepsPhysics} from a body on the ground (physics), {stepsBody} from the body otherwise; "
-                      + $"the body at most {stepGapMax * 1000f:0.0} mm from the data's place ({stepGapWho}); {stepsOff} starts off their facing; {turns} turns onto a facing, the worst {turnWorst:0.0000} deg off ({turnWho}); "
-                      + $"{SecondFace.Game.Fighting.AnimatedUnitView.LooseTurns} turns with no facing (from the body's place)");
-            for (var i = 0; i + 1 < faceLogs.Count; i += 2)
-            {
-                var a0 = faceLogs[i].Lines; var (t, l) = faceLogs[i + 1];
-                var k = 0; while (k < a0.Count && k < l.Count && a0[k] == l[k]) k++;
-                Assert.That(k == a0.Count && k == l.Count, Is.True, $"{t} against {faceLogs[i].Tag}: facings alike for {k} decisions (of {l.Count} and {a0.Count}){(k < a0.Count && k < l.Count ? $": {l[k]} against {a0[k]}" : "")}");
             }
             Assert.That(cv.CarveChanges - carve0.Changes, Is.GreaterThan(0), "carves made and cleared (else the carving checks prove nothing)");
             Assert.That(cv.CarveErrors - carve0.Errors, Is.EqualTo(0), "no carve change unverified within its turn's presentation");

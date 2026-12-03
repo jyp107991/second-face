@@ -280,7 +280,6 @@ namespace SecondFace.Game.Play
                 Morale = CombatRules.InitialMorale(def?.Courage ?? 60), Courage = def?.Courage, Natural = def?.Natural,
             };
             var u = new BattleUnit { C = c, Hostile = false };
-            u.Facing = Battle.Wrap(body.transform.eulerAngles.y);   // (the body's facing, as its place: the battle's input; ruled 2026-12-03)
             u.Place(WorldOrigin.WorldX(body.transform.position.x), WorldOrigin.WorldZ(body.transform.position.z));   // (the battle keeps the world's own terms)
             _bodies[u] = body.transform;
             _people[u] = body;
@@ -303,7 +302,6 @@ namespace SecondFace.Game.Play
             };
             var u = new BattleUnit { C = c, Hostile = hostile, Leader = p.Def.Leader == true };
             u.Place(WorldOrigin.WorldX(p.transform.position.x), WorldOrigin.WorldZ(p.transform.position.z));
-            u.Facing = Battle.Wrap(p.transform.eulerAngles.y);
             _bodies[u] = p.transform;
             _people[u] = p;
             p.Held = true;
@@ -400,7 +398,6 @@ namespace SecondFace.Game.Play
             _player = new BattleUnit { C = pc };
             var wp = Walkabout.Walker.transform.position;
             _player.Place(WorldOrigin.WorldX(wp.x), WorldOrigin.WorldZ(wp.z));
-            _player.Facing = Battle.Wrap(Walkabout.Walker.transform.eulerAngles.y);
             _bodies[_player] = Walkabout.Walker.transform;
             _controlled.Add(_player);
             units.Add(_player);
@@ -677,13 +674,6 @@ namespace SecondFace.Game.Play
         // uneven ground may differ from before this change, because until then the rules read the body's height (Ground and LineOfSight's
         // eye heights).
         private readonly Dictionary<BattleUnit, (double X, double Z, float Y)> _ys = new();
-        private readonly Dictionary<BattleUnit, string> _ysSrc = new();
-        internal static string T40Caller(int skip)
-        {
-            var st = new System.Diagnostics.StackTrace(skip, false);
-            var m = st.FrameCount > 0 ? st.GetFrame(0).GetMethod() : null;
-            return m != null ? $"{m.DeclaringType?.Name}.{m.Name}" : "?";
-        }
 
         /// <summary>The NavMesh's height at <paramref name="u"/>'s logical place (see above).</summary>
         internal float PlaceY(BattleUnit u)
@@ -697,14 +687,14 @@ namespace SecondFace.Game.Play
             // (a trial's place, a hypothetical evaluation's (Core Battle.Trying: an intent's moves, a threat's stand), is never written: the
             // cache holds the units' real places only; written, a trial's height replaced the place's, ruled 2026-12-02)
             if (_battle != null && _battle.Trying) TrialHeights++;
-            else { _ys[u] = (u.PX, u.PZ, y); _ysSrc[u] = $"PlaceY(u) from {T40Caller(2)} f{Time.frameCount} carve{(_carves.ContainsKey(u) ? 1 : 0)}"; }
+            else _ys[u] = (u.PX, u.PZ, y);
             return y;
         }
 
         /// <summary>The height of a place just committed, kept when it is the unit's place: the mesh's under it (<see cref="MeshY"/>),
         /// from <paramref name="y"/>, the move's goal's. That goal lies on the planned path's straight line between two of its corners,
         /// which runs above or below the mesh where the ground between them curves.</summary>
-        private void PlaceY(BattleUnit u, double x, double z, float y) { if (u != null && u.PX == x && u.PZ == z) { _ys[u] = (x, z, MeshY(x, z, y)); _ysSrc[u] = $"PlaceY(u,x,z) from {T40Caller(2)} f{Time.frameCount} y0 {y:0.000} carve{(_carves.ContainsKey(u) ? 1 : 0)}"; } }
+        private void PlaceY(BattleUnit u, double x, double z, float y) { if (u != null && u.PX == x && u.PZ == z) _ys[u] = (x, z, MeshY(x, z, y)); }
 
         /// <summary>Within this of the place on the ground (m), the mesh's nearest point is taken as the point under it: its height is
         /// then within this times the slope's tangent of the mesh's at the place, a millimetre at the steepest the agents walk (45°).</summary>
