@@ -70,8 +70,7 @@ namespace SecondFace.Game.Play
 
         /// <summary>A turn of a <see cref="Plan"/>: where on its line it starts (its first corner, S0) and ends, lined up on the next leg (S1);
         /// its speed V and its approach; the cosine of its angle; its radius R; the path's corners it turns (First to Last).</summary>
-        /// <summary>Shrunk: the walkable mesh shrank its radius, and with it its speed; a radius of 0 is a turn in place at its corner.</summary>
-        public struct Turn { public float S0, S1, V, Approach, CosT, R; public int First, Last; public bool Shrunk; }
+        public struct Turn { public float S0, S1, V, Approach, CosT, R; public int First, Last; }
 
         /// <summary>
         /// The line a fight's move walks (design (i), ruled 2026-12-02 and 2026-12-03). The battle's planned path, its legs walked straight and
@@ -85,12 +84,6 @@ namespace SecondFace.Game.Play
         /// in closed form for a lone corner, by bisection to the float's step for corners turned as one). The walk is steered along the line
         /// (CombatPresenter: the plan's heading, fed forward) and braked for each turn ahead (<see cref="Limit"/>), at the turn's speed until it
         /// is lined up.
-        /// <para>Each turn's arcs stay on the walkable mesh (ruled 2026-12-03): where they leave it, its radius, and with it its speed
-        /// (r = v²/turnAccel), shrinks until they fit, to a millimetre (<see cref="MeshStep"/>): a lone corner down to a turn in place on the corner
-        /// itself (radius and speed 0: the walk stops on the corner and goes on from rest), corners turned as one down to their single arc, else
-        /// turned a corner less. The outside arc swung off the mesh where a leg ran along its edge, and the agent, held on the mesh, cancelled
-        /// the velocity toward the line: the walk stood at the edge until it gave up (the stall trace, u38b: the line 0.06 and 0.25 m off the
-        /// mesh, no agent or obstacle near).</para>
         /// </summary>
         public sealed class Plan
         {
@@ -103,10 +96,6 @@ namespace SecondFace.Game.Play
             public const float ArcStep = 0.02f, ArcAngle = 0.1745329f;
             /// <summary>The line's length on the ground.</summary>
             public float Length => _s.Count > 0 ? _s[^1] : 0f;
-            /// <summary>The radius's precision when a turn is shrunk onto the mesh (m).</summary>
-            public const float MeshStep = 0.001f;
-            /// <summary>How near its corner a turn in place is reached (m): there the walk goes on from rest.</summary>
-            public const float InPlace = 0.001f;
 
             private void Add(Vector3 p)
             {
@@ -116,10 +105,8 @@ namespace SecondFace.Game.Play
             }
 
             /// <summary>The plan of a walk on <paramref name="path"/> from the speed <paramref name="v0"/>, at most <paramref name="top"/>,
-            /// speeding up at <paramref name="accel"/>, turning at <paramref name="turnAccel"/> within <paramref name="width"/>, its turns on
-            /// the mesh <paramref name="walkable"/> reads (a straight step from one point to another on it; none: everywhere).</summary>
-            public static Plan Of(IReadOnlyList<Vector3> path, float v0, float top, float accel, float turnAccel, float width,
-                System.Func<Vector3, Vector3, bool> walkable = null)
+            /// speeding up at <paramref name="accel"/>, turning at <paramref name="turnAccel"/> within <paramref name="width"/>.</summary>
+            public static Plan Of(IReadOnlyList<Vector3> path, float v0, float top, float accel, float turnAccel, float width)
             {
                 var plan = new Plan();
                 var pts = new List<Vector3>();
@@ -149,18 +136,10 @@ namespace SecondFace.Game.Play
                         v = Speed(approach, theta, turnAccel, width, stop);
                     }
                     // (landing on the last corner's leg, over before the next corner; a group that cannot is turned a corner less)
-                    Geometry g; var shrunk = false;
-                    while (true)
-                    {
-                        while (!Solve(pts, k, j, hand, theta, v, turnAccel, out v, out g) && j > k) { theta -= Mathf.Abs(Bend(pts, j)); j--; v = Speed(approach, theta, turnAccel, width, stop); }
-                        // (its arcs on the walkable mesh, else shrunk onto it; corners turned as one that cannot be are turned a corner less)
-                        if (walkable == null || Walks(pts, k, j, g, walkable)) break;
-                        shrunk = true;
-                        if (Shrink(pts, k, j, hand, theta, turnAccel, walkable, ref v, ref g)) break;
-                        theta -= Mathf.Abs(Bend(pts, j)); j--; v = Speed(approach, theta, turnAccel, width, stop);
-                    }
+                    Geometry g;
+                    while (!Solve(pts, k, j, hand, theta, v, turnAccel, out v, out g) && j > k) { theta -= Mathf.Abs(Bend(pts, j)); j--; v = Speed(approach, theta, turnAccel, width, stop); }
                     plan.Add(pts[k]);
-                    var t = new Turn { S0 = plan.Length, V = v, Approach = approach, CosT = Mathf.Cos(theta), R = g.R, First = k, Last = j, Shrunk = shrunk };
+                    var t = new Turn { S0 = plan.Length, V = v, Approach = approach, CosT = Mathf.Cos(theta), R = g.R, First = k, Last = j };
                     foreach (var q in g.Points) plan.Add(q);
                     t.S1 = plan.Length;
                     plan.Turns.Add(t);
@@ -237,57 +216,14 @@ namespace SecondFace.Game.Play
                 return true;
             }
 
-            /// <summary>Whether a turn's arcs <paramref name="g"/> from corner <paramref name="k"/>, as the line samples them, stay on the mesh
-            /// <paramref name="walkable"/> reads, and, where they land on the last corner's leg behind that corner, the stretch on to it.</summary>
-            private static bool Walks(List<Vector3> pts, int k, int j, Geometry g, System.Func<Vector3, Vector3, bool> walkable)
-            {
-                var a = pts[k];
-                foreach (var q in g.Points) { if (!walkable(a, q)) return false; a = q; }
-                return g.TEnd >= 0f || walkable(a, pts[j]);
-            }
-
-            /// <summary>The turn from corner <paramref name="k"/> to the leg after corner <paramref name="j"/> shrunk onto the mesh: the largest
-            /// radius below the one solved (in <paramref name="g"/>) at which its arcs stay on it and it is over before that leg's end, bisected
-            /// to <see cref="MeshStep"/>, its speed sqrt(r turnAccel) in <paramref name="v"/>. A lone corner always fits, at worst turned in place
-            /// (radius and speed 0, no arcs); corners turned as one go no smaller than their single arc (φ = 0, r = e / (1 - cos θ)), and false
-            /// when that leaves the mesh too.</summary>
-            private static bool Shrink(List<Vector3> pts, int k, int j, float hand, float theta, float turnAccel, System.Func<Vector3, Vector3, bool> walkable,
-                ref float v, ref Geometry g)
-            {
-                var room = Flat(pts[j + 1] - pts[j]).magnitude;
-                bool Fits(float r, out Geometry gr) => Fit(pts, k, j, hand, theta, Mathf.Sqrt(r * turnAccel), turnAccel, out gr) && gr.TEnd <= room && Walks(pts, k, j, gr, walkable);
-                float lo = 0f, hi = g.R;
-                var best = new Geometry { R = 0f, TEnd = 0f, Points = new List<Vector3>() };
-                if (j > k)
-                {
-                    var x = Flat(pts[k] - pts[k - 1]).normalized; var y = new Vector3(-x.z, 0f, x.x) * hand; var q = Flat(pts[j] - pts[k]);
-                    var e = Vector3.Dot(q, x) * Mathf.Sin(theta) - Vector3.Dot(q, y) * Mathf.Cos(theta);
-                    lo = e > 0f ? e / (1f - Mathf.Cos(theta)) : 0f;
-                    if (!(lo > 0f) || lo >= hi || !Fits(lo, out best)) return false;
-                }
-                while (hi - lo > MeshStep) { var mid = 0.5f * (lo + hi); if (Fits(mid, out var gm)) { lo = mid; best = gm; } else hi = mid; }
-                g = best; v = lo > 0f ? Mathf.Sqrt(lo * turnAccel) : 0f;
-                return true;
-            }
-
             /// <summary>The fastest a body <paramref name="s"/> metres along the line may go for the turns ahead, at most
-            /// <paramref name="top"/>: braking to each at <see cref="Deceleration"/>, at its speed from its start until it is lined up; to a turn
-            /// in place, a stop on its corner, never past it in a frame of <paramref name="dt"/> (0: unbounded), and on from rest once within
-            /// <see cref="InPlace"/> of it.</summary>
-            public float Limit(float s, float top, float dt = 0f)
+            /// <paramref name="top"/>: braking to each at <see cref="Deceleration"/>, at its speed from its start until it is lined up.</summary>
+            public float Limit(float s, float top)
             {
                 var lim = top;
                 foreach (var t in Turns)
                 {
                     if (s > t.S1) continue;
-                    if (t.R <= 0f)
-                    {
-                        var gap = t.S0 - s;
-                        if (gap <= InPlace) continue;
-                        lim = Mathf.Min(lim, Mathf.Sqrt(2f * Deceleration * gap));
-                        if (dt > 0f) lim = Mathf.Min(lim, gap / dt);
-                        continue;
-                    }
                     lim = Mathf.Min(lim, s >= t.S0 ? t.V : Mathf.Sqrt(t.V * t.V + 2f * Deceleration * (t.S0 - s)));
                 }
                 return lim;

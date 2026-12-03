@@ -61,24 +61,7 @@ namespace SecondFace.Tests
             public bool Joined; public Move Next; public float V0; public int EndFrame = -1;
             /// <summary>The body's agent's radius and acceleration as the move began (a fallen body may be gone by the judging).</summary>
             public float Radius = 0.28f, TurnAccel = 6f;
-            /// <summary>At a joint, the judge's reads of the walkable mesh made in the joint's frame (the mesh the walk found: the carves
-            /// change as others move later); the route from its chain's start and that start's speed (as the game plans it).</summary>
-            public Dictionary<(Vector3, Vector3), bool> Mesh; public readonly List<Vector3> Route = new(); public float RouteV0;
-            public float JointVTemp = -1f;   // TraceTemp
         }
-
-        /// <summary>The judge's own read of the walkable mesh: a straight step from one point to another that meets none of its edges
-        /// (NavMesh.Raycast); with <paramref name="seen"/>, answered from a read made there before, else read now (and <paramref name="late"/>
-        /// told) and kept.</summary>
-        private static System.Func<Vector3, Vector3, bool> Walkable(Dictionary<(Vector3, Vector3), bool> seen, System.Action late = null) =>
-            (a, b) =>
-            {
-                if (seen != null && seen.TryGetValue((a, b), out var known)) return known;
-                late?.Invoke();
-                var w = !UnityEngine.AI.NavMesh.Raycast(a, b, out _, UnityEngine.AI.NavMesh.AllAreas);
-                if (seen != null) seen[(a, b)] = w;
-                return w;
-            };
 
         // ---- design (i), written here apart from the game's (Arrival.Plan; ruled 2026-12-02 and 2026-12-03) ---------------------------
         /// <summary>Model A: a turn of cosine <paramref name="cos"/> from the approach <paramref name="approach"/> is taken at approach × (1 - c
@@ -92,16 +75,11 @@ namespace SecondFace.Tests
         /// to its end on the last corner's leg; corners of one hand within the turn's radius turned as one (cos φ = (1 + cos θ + e/r)/2, e the
         /// last leg's line's offset outside the first corner); each at model A's speed from its approach (<paramref name="top"/>, or reached
         /// at <paramref name="a"/> from the turn before or <paramref name="v0"/>), no faster than the rest stops from at the stop's
-        /// deceleration, nor than lets it end before the next corner (bisected here). With <paramref name="walk"/>, its arcs on the walkable
-        /// mesh it reads (ruled 2026-12-03), else its radius, and so its speed, shrunk until they are, to a millimetre: a lone corner down to a
-        /// turn in place, corners turned as one down to their single arc, else a corner less. Each: its speed, radius, φ, θ, the straight
-        /// before it, whether the mesh shrank it.</summary>
-        private static List<(float V, float R, float Phi, float Th, float Straight, bool Shrunk)> Turns(IReadOnlyList<Vector3> path, float v0, float top, float a, float w, out float tail,
-            System.Func<Vector3, Vector3, bool> walk = null)
+        /// deceleration, nor than lets it end before the next corner (bisected here). Each: its speed, radius, φ, θ, the straight before it.</summary>
+        private static List<(float V, float R, float Phi, float Th, float Straight)> Turns(IReadOnlyList<Vector3> path, float v0, float top, float a, float w, out float tail)
         {
-            var res = new List<(float, float, float, float, float, bool)>(); tail = 0f;
-            var p = new List<Vector3>(); var hy = new List<float>();
-            foreach (var q in path) if (p.Count == 0 || (F(q) - F(p[^1])).sqrMagnitude > 1e-8f) { p.Add(F(q)); hy.Add(q.y); }
+            var res = new List<(float, float, float, float, float)>(); tail = 0f;
+            var p = new List<Vector3>(); foreach (var q in path) if (p.Count == 0 || (F(q) - F(p[^1])).sqrMagnitude > 1e-8f) p.Add(F(q));
             if (p.Count < 2) return res;
             var rest = new float[p.Count]; for (var i = p.Count - 2; i >= 0; i--) rest[i] = rest[i + 1] + (p[i + 1] - p[i]).magnitude;
             var vOut = v0; var at = p[0]; var k = 1;
@@ -118,7 +96,7 @@ namespace SecondFace.Tests
                     if (Mathf.Abs(dn) < 1e-3f || Mathf.Sign(dn) != Mathf.Sign(d) || th + Mathf.Abs(dn) > Mathf.PI || rest[k] - rest[j + 1] >= v * v / a) break;
                     j++; th += Mathf.Abs(dn); v = Mathf.Min(ModelA(approach, Mathf.Cos(th), a, w), stop);
                 }
-                float phi = float.NaN, end = 0f, rr = 0f; var shrunk = false;
+                float phi = float.NaN, end = 0f, rr = 0f;
                 for (; j >= k; j--)
                 {
                     var x = (p[k] - p[k - 1]).normalized; var y = new Vector3(-x.z, 0f, x.x) * Mathf.Sign(d); var u = (p[j + 1] - p[j]).normalized; var q = p[j] - p[k];
@@ -131,39 +109,10 @@ namespace SecondFace.Tests
                         for (var it = 0; it < 200 && hi - lo > 1e-7f; it++) { var mid = (lo + hi) / 2f; var mo = Of(mid); if (!float.IsNaN(mo.Phi) && mo.End <= room) lo = mid; else hi = mid; }
                         rr = lo; o = rr > 0f ? Of(rr) : (float.NaN, 0f);
                     }
-                    // (the arcs at a radius as the line samples them, every ArcStep or ArcAngle (the body walks the line), at the corner's height,
-                    // round the first arc's centre and back round the second's, then on to the last corner where they land behind it: each step read)
-                    bool OnMesh(float r, float f, float endAt)
-                    {
-                        float al = th + f; var c1 = p[k] + y * r; var c2 = c1 + (x * Mathf.Sin(al) - y * Mathf.Cos(al)) * (2f * r);
-                        var up = Vector3.up * hy[k]; var prev = p[k] + up;
-                        var n1 = Mathf.Max(1, Mathf.Max(Mathf.CeilToInt(r * al / Arrival.Plan.ArcStep), Mathf.CeilToInt(al / Arrival.Plan.ArcAngle)));
-                        for (var i = 1; i <= n1; i++) { var ang = al * i / n1; var pt = c1 + (x * Mathf.Sin(ang) - y * Mathf.Cos(ang)) * r + up; if (!walk(prev, pt)) return false; prev = pt; }
-                        var n2 = Mathf.Max(1, Mathf.Max(Mathf.CeilToInt(r * f / Arrival.Plan.ArcStep), Mathf.CeilToInt(f / Arrival.Plan.ArcAngle)));
-                        for (var i = 1; i <= n2; i++) { var ang = al - f * i / n2; var pt = c2 - (x * Mathf.Sin(ang) - y * Mathf.Cos(ang)) * r + up; if (!walk(prev, pt)) return false; prev = pt; }
-                        return endAt >= 0f || walk(prev, p[j] + Vector3.up * hy[j]);
-                    }
-                    if (!float.IsNaN(o.Phi) || j == k)
-                    {
-                        phi = float.IsNaN(o.Phi) ? 0f : o.Phi; end = o.End; v = Mathf.Sqrt(rr * a);
-                        if (walk == null || rr <= 0f || OnMesh(rr, phi, end)) break;
-                        // (off the mesh: shrunk to the largest radius below whose arcs stay on it and end before the next corner, bisected to a
-                        // millimetre; a lone corner from 0, a turn in place; corners turned as one from their single arc, r = e / (1 - cos θ))
-                        shrunk = true;
-                        bool Ok(float r) { var g = Of(r); return !float.IsNaN(g.Phi) && g.End <= room && OnMesh(r, g.Phi, g.End); }
-                        float lo2 = j == k ? 0f : e > 0f ? e / (1f - ct) : 0f, hi2 = rr;
-                        if (j == k || (lo2 > 0f && lo2 < hi2 && Ok(lo2)))
-                        {
-                            while (hi2 - lo2 > 0.001f) { var mid = (lo2 + hi2) / 2f; if (Ok(mid)) lo2 = mid; else hi2 = mid; }
-                            rr = lo2;
-                            if (rr > 0f) { var g2 = Of(rr); phi = g2.Phi; end = g2.End; } else { phi = 0f; end = 0f; }
-                            v = Mathf.Sqrt(rr * a);
-                            break;
-                        }
-                    }
+                    if (!float.IsNaN(o.Phi) || j == k) { phi = float.IsNaN(o.Phi) ? 0f : o.Phi; end = o.End; v = Mathf.Sqrt(rr * a); break; }
                     th -= Mathf.Abs(Bend2(p[j] - p[j - 1], p[j + 1] - p[j])); v = Mathf.Min(ModelA(approach, Mathf.Cos(th), a, w), stop);
                 }
-                res.Add((v, rr, phi, th, (p[k] - at).magnitude, shrunk));
+                res.Add((v, rr, phi, th, (p[k] - at).magnitude));
                 at = p[j] + (p[j + 1] - p[j]).normalized * end; vOut = v; k = j + 1;
             }
             tail = (p[^1] - at).magnitude;
@@ -172,29 +121,12 @@ namespace SecondFace.Tests
 
         /// <summary>The planned curve's length (ruled 2026-12-03: the plan is the curve the body walks): the straights and each turn's arcs,
         /// r (θ + 2φ).</summary>
-        private static float Curve(IReadOnlyList<Vector3> path, float v0, float top, float a, float w, System.Func<Vector3, Vector3, bool> walk = null)
+        private static float Curve(IReadOnlyList<Vector3> path, float v0, float top, float a, float w)
         {
             var len = 0f;
-            var turns = Turns(path, v0, top, a, w, out var tail, walk);
+            var turns = Turns(path, v0, top, a, w, out var tail);
             foreach (var t in turns) len += t.Straight + t.R * (t.Th + 2f * t.Phi);
             return len + tail;
-        }
-
-        /// <summary>A joint's turns by the judge's own design (i) (F3): from the walk's own approach on the leg into the joint (its top there,
-        /// no more than it reaches from its start, sqrt(v0² + 2 x 6 m/s² x s)), on the chain's corners ahead as far as they are known, read on
-        /// <paramref name="walk"/>; the walk's top over the move and that reach as well.</summary>
-        private static List<(float V, float R, float Phi, float Th, float Straight, bool Shrunk)> JointTurns(Move m, System.Func<Vector3, Vector3, bool> walk, out float top, out float reach)
-        {
-            var end = Mathf.Clamp(m.EndAt, 1, m.At.Count - 1);
-            var walked = 0f; for (var i = 1; i <= end; i++) walked += (m.At[i] - m.At[i - 1]).magnitude;
-            top = 0f; for (var i = 1; i <= end; i++) top = Mathf.Max(top, (m.At[i] - m.At[i - 1]).magnitude / Mathf.Max(1e-4f, m.Dt[i]));
-            reach = Mathf.Sqrt(m.V0 * m.V0 + 2f * Walker.Acceleration * walked);
-            var approach = 0f;
-            for (var i = 1; i <= end; i++) if (NearestSeg(m.Corners, m.At[i]) == m.Corners.Count - 2) approach = Mathf.Max(approach, (m.At[i] - m.At[i - 1]).magnitude / Mathf.Max(1e-4f, m.Dt[i]));
-            approach = Mathf.Min(approach > 0f ? approach : top, reach);
-            var ahead = new List<Vector3> { m.Corners[^2], m.Corners[^1] };
-            for (var c = m.Next; c != null; c = c.Joined ? c.Next : null) ahead.AddRange(c.Corners.Skip(1));
-            return Turns(ahead, approach, approach, m.TurnAccel, m.Radius, out _, walk);
         }
 
         private static int NearestSeg(IReadOnlyList<Vector3> c, Vector3 at)
@@ -559,7 +491,7 @@ namespace SecondFace.Tests
             Assert.That(lateral, Is.LessThanOrEqualTo(ag.radius + 2f * FloatStep(1000f)), "the body keeps within its own radius of the plan");
             Assert.That(closest, Is.GreaterThanOrEqualTo(ag.radius + sR - 0.01f), "the mover never overlaps the standing body");
             // (the plan is the curve the body walks, ruled 2026-12-03: its legs and each turn's two outside arcs, written here apart)
-            var curve = Curve(mv.Corners, 0f, Walker.JogSpeed, ag.acceleration, ag.radius, Walkable(null));
+            var curve = Curve(mv.Corners, 0f, Walker.JogSpeed, ag.acceleration, ag.radius);
             Debug.Log($"FightMoveTests: carve move: the planned curve {curve:0.000} m (its corners {mv.Planned:0.000} m)");
             Assert.That(Mathf.Abs(walked - curve), Is.LessThanOrEqualTo(0.05f * curve), "the metres walked are the planned curve's");
             Assert.That(mv.Planned, Is.LessThanOrEqualTo(spent * (float)(Battle.MetresPerAp / Stances.MoveMul(mover.C.Stance)) + 1e-3f), "the AP spent paid for the planned metres (at the stance walked)");
@@ -1207,7 +1139,6 @@ namespace SecondFace.Tests
             var logs = new List<(string Tag, List<string> Lines)>();
             var lateralMax = 0f; var lateralWho = "";
             var bad = new List<string>(); var seen = 0; var cut = 0; var joints = 0; int markFrames = 0, goalDiffers = 0, yFrames = 0, yOff = 0; var metres = 0f;
-            var plans = new List<(double Ms, int Reads, int Turns, int Shrunk, int InPlace)>(); var meshLate = 0; var stalls = new List<string>();
             int standFrames = 0, pushed = 0; var standMax = 0f; var standWho = "";
             var carve0 = (Changes: walk.Combat.CarveChanges, Errors: walk.Combat.CarveErrors); walk.Combat.CarveFrames.Clear();
             foreach (var (tag, recentre, seed) in Seeds.SelectMany(s => new[] { ($"{s}A", true, s), ($"{s}B", false, s) }))
@@ -1243,19 +1174,6 @@ namespace SecondFace.Tests
                     var prev = watch.Moves.LastOrDefault(o => o.Unit == m.Unit && o.Done);
                     if (prev != null && prev.EndFrame == Time.frameCount && walk.Combat.BeginAtJoint) { prev.Joined = true; prev.Next = m; }
                     if (body.GetComponent<UnityEngine.AI.NavMeshAgent>() is { } bag) { m.Radius = bag.radius; m.TurnAccel = bag.acceleration; }
-                    // (the plan's cost, ruled 2026-12-03: the game's own plan of the route from the chain's start, on the mesh as the walk finds
-                    // it, timed with its mesh reads; at a joint, the judge's own turns read on that mesh in this frame, kept for the judging)
-                    var joint = prev != null && prev.Next == m;
-                    if (joint) { m.Route.AddRange(prev.Route); m.Route.AddRange(m.Corners.Skip(1)); m.RouteV0 = prev.RouteV0; } else { m.Route.AddRange(m.Corners); m.RouteV0 = m.V0; }
-                    if (m.Route.Count >= 2)
-                    {
-                        var reads = 0;
-                        var sw = System.Diagnostics.Stopwatch.StartNew();
-                        var pl = Arrival.Plan.Of(m.Route, m.RouteV0, Walker.JogSpeed, m.TurnAccel, m.TurnAccel, m.Radius, (a, b) => { reads++; return !UnityEngine.AI.NavMesh.Raycast(a, b, out _, UnityEngine.AI.NavMesh.AllAreas); });
-                        sw.Stop();
-                        plans.Add((sw.Elapsed.TotalMilliseconds, reads, pl.Turns.Count, pl.Turns.Count(t => t.Shrunk), pl.Turns.Count(t => t.R <= 0f)));
-                    }
-                    if (joint && prev.Corners.Count >= 2) { prev.Mesh = new Dictionary<(Vector3, Vector3), bool>(); var jtTemp = JointTurns(prev, Walkable(prev.Mesh), out _, out _); prev.JointVTemp = jtTemp.Count > 0 ? jtTemp[0].V : -1f; }   // TraceTemp (jt[0] at the joint's frame)
                     foreach (var o in watch.Moves) if (o.Unit == m.Unit && o.Done && !o.Cut && Time.time - o.EndTime <= AfterSeconds) o.Cut = true;
                     watch.Moves.Add(m); watch.Now = m;
                 }
@@ -1294,15 +1212,6 @@ namespace SecondFace.Tests
                     }
                     var who = $"{tag} {m.Unit}'s move of {m.Planned:0.00} m";
                     metres += walked;
-                    // (a stall, logged (ruled 2026-12-03: the stalls gone): half a second or more under 5 cm/s, once 10 cm on from its start and
-                    // more than 10 cm from its goal)
-                    var stillFor = 0f; var sinceTemp = 0f;   // TraceTemp (the stall count from 0.5 s into the move, not 10 cm from its start)
-                    for (var i = 1; i <= end; i++)
-                    {
-                        var still = (m.At[i] - m.At[i - 1]).magnitude / Mathf.Max(1e-4f, m.Dt[i]); sinceTemp += m.Dt[i];
-                        if (still < 0.05f && sinceTemp > 0.5f && (F(m.At[i]) - goal).magnitude > 0.1f) { stillFor += m.Dt[i]; if (stillFor >= 0.5f) { stalls.Add($"{who} at frame {i}"); break; } }
-                        else stillFor = 0f;
-                    }
                     if (!m.Joined && off > 0.005f)
                     {
                         // (who stood near: another agent's avoidance holding it off its spot)
@@ -1332,16 +1241,20 @@ namespace SecondFace.Tests
                     {
                         joints++;
                         var n = m.Next;
-                        var width = m.Radius;
+                        float turnA = m.TurnAccel, width = m.Radius;
                         var inn = F(m.Corners[^1]) - F(m.Corners[m.Corners.Count - 2]);
                         var outn = n.Corners.Count > 1 ? F(n.Corners[1]) - F(n.Corners[0]) : inn;
                         var cosT = inn.sqrMagnitude > 1e-8f && outn.sqrMagnitude > 1e-8f ? Vector3.Dot(inn.normalized, outn.normalized) : 1f;
+                        var top = 0f; for (var i = 1; i <= end; i++) top = Mathf.Max(top, (m.At[i] - m.At[i - 1]).magnitude / Mathf.Max(1e-4f, m.Dt[i]));
+                        var reach = Mathf.Sqrt(m.V0 * m.V0 + 2f * Walker.Acceleration * walked);
                         var rest = 0f; for (var c = n; c != null; c = c.Joined ? c.Next : null) rest += c.Planned;
                         var stopFrom = Mathf.Sqrt(2f * Arrival.Deceleration * rest);
-                        // (its turns read on the mesh as the walk found it, in the joint's frame; a read not made then is made now, and counted)
-                        var lateTemp = meshLate;   // TraceTemp
-                        var jt = JointTurns(m, Walkable(m.Mesh, () => meshLate++), out var top, out var reach);
-                        Debug.Log($"TraceTemp JOINT {who} vJoint {m.JointVTemp:0.00000} vJudge {(jt.Count > 0 ? jt[0].V : -1f):0.00000} turns {jt.Count} late {meshLate - lateTemp} cached {(m.Mesh != null ? m.Mesh.Count : -1)}");   // TraceTemp
+                        var approach = 0f;
+                        for (var i = 1; i <= end; i++) if (NearestSeg(m.Corners, m.At[i]) == m.Corners.Count - 2) approach = Mathf.Max(approach, (m.At[i] - m.At[i - 1]).magnitude / Mathf.Max(1e-4f, m.Dt[i]));
+                        approach = Mathf.Min(approach > 0f ? approach : top, reach);
+                        var ahead = new List<Vector3> { m.Corners[^2], m.Corners[^1] };
+                        for (var c = n; c != null; c = c.Joined ? c.Next : null) ahead.AddRange(c.Corners.Skip(1));
+                        var jt = Turns(ahead, approach, approach, turnA, width, out _);
                         var vk = jt.Count > 0 && 1f - cosT > 1e-4f ? jt[0].V : float.PositiveInfinity;
                         var floor = Mathf.Min(Mathf.Min(vk, top), Mathf.Min(reach, stopFrom));
                         var over = new List<(float V, float Tol)>();
@@ -1423,9 +1336,6 @@ namespace SecondFace.Tests
             Assert.That(cv.CarveErrors - carve0.Errors, Is.EqualTo(0), "no carve change unverified within its turn's presentation");
             Assert.That(cv.CarveFrames.DefaultIfEmpty(0).Max(), Is.LessThanOrEqualTo(1), "every carve made or cleared within a frame");
             Debug.Log($"FightMoveTests: {joints} joints; the mover's marks read in {markFrames} frames ({goalDiffers} foes' marks the goal's would have got wrong); the rules' height in {yFrames} frames ({yOff} with the body more than 2 cm off its place's height); {bad.Count} findings");
-            string Spread(IEnumerable<double> xs) { var l = xs.OrderBy(x => x).ToList(); return l.Count == 0 ? "none" : $"median {l[l.Count / 2]:0.000}, p99 {l[Mathf.Min(l.Count - 1, (int)(0.99 * l.Count))]:0.000}, max {l[^1]:0.000}"; }
-            Debug.Log($"FightMoveTests: the plans on the mesh (each move's route from its chain's start, the game's own plan, timed): {plans.Count} plans; ms {Spread(plans.Select(x => x.Ms))}; mesh reads {Spread(plans.Select(x => (double)x.Reads))}; turns {plans.Sum(x => x.Turns)}, shrunk onto the mesh {plans.Sum(x => x.Shrunk)}, in place {plans.Sum(x => x.InPlace)}; the joints' mesh reads made after their frame {meshLate}");
-            Debug.Log($"FightMoveTests: stalls (half a second or more under 5 cm/s mid-move): {stalls.Count}{(stalls.Count > 0 ? ": " + string.Join("; ", stalls) : "")}");
             Assert.That(seen, Is.GreaterThan(0), "some moves were watched");
             Assert.That(bad, Is.Empty, string.Join("\n", bad));
             Assert.That(joints, Is.GreaterThan(0), "some moves walked on through a joint (else the joint checks prove nothing)");
