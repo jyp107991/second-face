@@ -262,6 +262,7 @@ namespace SecondFace.Tests
             m1.Facing = Toward(m1, 21.5, 15.5, out var big); m1.BodyScale = big;
             var play = bt.OrderPlay(m1, "hit_front");
             Assert.That(play != null && play.Shifts && play.Snap == 0, Is.True, "the heavy hit's clip applies its root, its end standable");
+            Assert.That((play.FromX, play.FromZ), Is.EqualTo((14.5, 5.5)), "(ruling 1a) the play starts on the battle's place before it");
             var d = bt.Shifts.Count > 0 ? bt.Shifts[^1].Metres : 0;
 
             Assert.That(d, Is.EqualTo(Tactics.Dist(14.5, 5.5, 21.5, 15.5)).Within(1e-6));

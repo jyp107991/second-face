@@ -1915,7 +1915,7 @@ namespace SecondFace.Tests
                 while (Time.realtimeSinceStartup - t0 < 30f && !walk.Combat.Active) { PartyTests.Quiet(walk); if (!walk.Busy) walk.Combat.Check(true); yield return Wait(0.5f); }
                 Assert.That(walk.Combat.Active, Is.True, $"{tag}: the fight began");
                 walk.Combat.MoveBegun += Begun; walk.Combat.MoveEnded += Ended; walk.Combat.ShiftTaken += Stepped;
-                var bA1 = walk.Combat.Battle; var unordered0 = walk.Combat.UnorderedRootPlays; var unplayed0 = SecondFace.Game.Fighting.AnimatedUnitView.Unplayed;
+                var bA1 = walk.Combat.Battle; var unordered0 = walk.Combat.UnorderedRootPlays; var misch0 = walk.Combat.MisChained; var unplayed0 = SecondFace.Game.Fighting.AnimatedUnitView.Unplayed;
                 t0 = Time.realtimeSinceStartup;
                 while (Time.realtimeSinceStartup - t0 < 400f && walk.Combat.Active && lines.Count(l => l.StartsWith("Combat AI:")) < 40)
                 {
@@ -1948,8 +1948,12 @@ namespace SecondFace.Tests
                 // plays it did not order (0: each is an error); plays put on their end unplayed (counted; each listed as 'Combat PLAY unplayed')
                 var unordered = walk.Combat.UnorderedRootPlays - unordered0; var unplayed = SecondFace.Game.Fighting.AnimatedUnitView.Unplayed - unplayed0;
                 Debug.Log($"FightMoveTests A1: {tag}: {bA1?.PlaysOrdered ?? 0} plays ordered, {bA1?.Snaps.Count ?? 0} snapped [{string.Join("; ", (bA1?.Snaps ?? new List<AppliedPlay>()).Select(p => p.ToString()))}], "
-                          + $"{unordered} unordered root play(s), {unplayed} put on their end unplayed; ordered ends {walk.Combat.OrderedEnds}, carves moved {walk.Combat.CarvesMoved}, own-hole ends {walk.Combat.OwnHoleEnds} (the game's)");
+                          + $"{unordered} unordered root play(s), {unplayed} put on their end unplayed; ordered ends {walk.Combat.OrderedEnds}, carves moved {walk.Combat.CarvesMoved}, own-hole ends {walk.Combat.OwnHoleEnds} (the game's); "
+                          + $"walk field {walk.Combat.WalkTriangles} triangles, {walk.Combat.WalkMs:0.00} ms, {walk.Combat.WalkBytes / 1024.0:0.0} KB, settle wait {walk.Combat.SettleWaitMs:0.0} ms; "
+                          + $"ends off the walkable mesh {walk.Combat.EndsOffWalkable} (own hole {walk.Combat.OwnHoleOffWalkable}), not judged {walk.Combat.EndsUnverified}, on a stale field {walk.Combat.EndsOnStaleField}, "
+                          + $"nav rebuilds in fights {walk.Combat.NavRebuildsInFight}; mis-chained {walk.Combat.MisChained - misch0}; most pending {walk.Combat.MostPending}, longest lead {SecondFace.Game.Play.Combat.LeadNow():0.00} s (the game's)");
                 if (unordered > 0) bad.Add($"{tag}: {unordered} root-applying play(s) the battle did not order (A1, Q1)");
+                if (walk.Combat.MisChained > misch0) bad.Add($"{tag}: {walk.Combat.MisChained - misch0} play(s) not starting on the end of the play pending before them (A1, ruling 1a)");
                 logs.Add((tag, lines)); faceLogs.Add((tag, faces));
                 // every watched move, judged
                 foreach (var m in watch.Moves.Where(m => m.Done && m.At.Count >= 3))

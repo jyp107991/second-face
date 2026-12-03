@@ -807,7 +807,7 @@ namespace SecondFace.Game.Play
         {
             if (p == null || !p.Shifts || Body == null || Moving) return;
             PlaysPlaced++;
-            Combat.PlaysDone.Add(p);
+            Combat.Done(p);
             Place(SecondFace.Game.World.WorldOrigin.ToUnity(p.X, Body.position.y, p.Z), double.IsNaN(p.Facing) ? Body.rotation : Quaternion.Euler(0f, (float)p.Facing, 0f));
         }
 

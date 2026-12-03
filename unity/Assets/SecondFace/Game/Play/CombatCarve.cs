@@ -356,11 +356,42 @@ namespace SecondFace.Game.Play
         public int CarvesMoved { get; private set; }
         public int OwnHoleEnds { get; private set; }
         public int UnorderedRootPlays { get; private set; }
+        /// <summary>(A1, ruling 3 of 2026-12-03) Applied ends off the walkable ground as baked (<see cref="WalkField"/>), snapped there and listed
+        /// (C4 items), those inside the unit's own hole apart; ends the field could not judge (no field, outside it, or no ground within its
+        /// reach: judged on the carved mesh as before), and ends judged after the mesh was rebuilt in the fight (on the field taken before it);
+        /// plays that do not start on the end of the unit's play pending before them (ruling 1a: an error, 0 expected); the most plays a unit
+        /// had pending at once in the fight.</summary>
+        public int EndsOffWalkable { get; private set; }
+        public int OwnHoleOffWalkable { get; private set; }
+        public int EndsUnverified { get; private set; }
+        public int EndsOnStaleField { get; private set; }
+        public int MisChained { get; private set; }
+        public int MostPending { get; private set; }
+        /// <summary>(A1, ruling 3) The fight's field: its triangles, the time to take and index it (ms), the managed bytes that allocated, and the
+        /// wait for carve changes still pending at the fight's start (ms); the mesh's rebuilds during fights.</summary>
+        public int WalkTriangles { get; private set; }
+        public double WalkMs { get; private set; }
+        public long WalkBytes { get; private set; }
+        public double SettleWaitMs { get; private set; }
+        public int NavRebuildsInFight { get; private set; }
+        private const double ChainTolerance = 1e-9;
         /// <summary>(A1) Each unit's ordered plays that move it, resolved and not yet finished by its body (oldest first), and the plays the
         /// bodies have finished (played to their end, or put on it unplayed: the views add those). The battle's place leads the body by the
         /// unfinished ones.</summary>
         private readonly Dictionary<BattleUnit, List<AppliedPlay>> _toPlay = new();
         public static readonly HashSet<AppliedPlay> PlaysDone = new();
+        /// <summary>(A1) When each pending play was resolved (Time.time), and the longest a play has waited in the fight from its resolution to
+        /// its end on the body (played to it, or put on it unplayed), in seconds (ruling 1).</summary>
+        private static readonly Dictionary<AppliedPlay, float> ResolvedAt = new();
+        public static float LongestLead { get; private set; }
+        /// <summary>(A1) A play finished by its body (played to its end, or put on it unplayed): its lead behind the battle measured.</summary>
+        public static void Done(AppliedPlay p)
+        {
+            if (p == null || !PlaysDone.Add(p)) return;
+            if (ResolvedAt.Remove(p, out var t)) LongestLead = Mathf.Max(LongestLead, Time.time - t);
+        }
+        /// <summary>(A1) The longest lead so far, counting the plays still pending (their wait up to now).</summary>
+        public static float LeadNow() { var m = LongestLead; foreach (var t in ResolvedAt.Values) m = Mathf.Max(m, Time.time - t); return m; }
         /// <summary>(A1) Whether the body has ordered plays still to show, and where it stands as the fight has shown it: the first one's start.</summary>
         public bool Leads(BattleUnit u, out double x, out double z)
         {
@@ -707,8 +738,8 @@ namespace SecondFace.Game.Play
             if (p == null || body == null) { if (body != null && ViewOf(u) is SecondFace.Game.Fighting.AnimatedUnitView nv && nv.Fighter != null) nv.Fighter.HandBackBody(); return; }
             var at = body.position;
             // (the plays before it in the unit's list were skipped: their ends are this one's start)
-            if (_toPlay.TryGetValue(u, out var tl)) { var k = tl.IndexOf(p); for (var i = 0; i <= k; i++) PlaysDone.Add(tl[i]); }
-            PlaysDone.Add(p);
+            if (_toPlay.TryGetValue(u, out var tl)) { var k = tl.IndexOf(p); for (var i = 0; i <= k; i++) Done(tl[i]); }
+            Done(p);
             var gap = Flat(at, WorldOrigin.ToUnity(p.RawX, at.y, p.RawZ));
             var facing = double.IsNaN(p.Facing) ? p.FromFacing : p.Facing;
             var yawGap = double.IsNaN(facing) ? 0f : Mathf.Abs(Mathf.DeltaAngle(body.eulerAngles.y, (float)facing));
@@ -762,7 +793,21 @@ namespace SecondFace.Game.Play
         {
             if (p == null || !p.Shifts || p.Unit == null) return;
             if (!_toPlay.TryGetValue(p.Unit, out var tl)) _toPlay[p.Unit] = tl = new List<AppliedPlay>();
+            tl.RemoveAll(q => PlaysDone.Contains(q));
+            // (ruling 1a, the chain: a play starts on the end of the unit's play pending before it; with none pending, on the battle's place
+            // before it, which Core takes as its start)
+            if (tl.Count > 0)
+            {
+                var last = tl[tl.Count - 1];
+                if (System.Math.Abs(p.FromX - last.X) > ChainTolerance || System.Math.Abs(p.FromZ - last.Z) > ChainTolerance)
+                {
+                    MisChained++;
+                    Debug.LogError($"Combat PLAY mis-chained: {p.Unit.C.Id} {p} starts at ({p.FromX:0.000000}, {p.FromZ:0.000000}), not on the end of its pending play {last} ({last.X:0.000000}, {last.Z:0.000000}) (A1, ruling 1a)");
+                }
+            }
             tl.Add(p);
+            ResolvedAt[p] = Time.time;
+            MostPending = System.Math.Max(MostPending, tl.Count);
             if (!_carves.TryGetValue(p.Unit, out var c)) return;
             var u = p.Unit;
             var ag = AgentOf(u);
@@ -801,6 +846,18 @@ namespace SecondFace.Game.Play
         private void TakeArea()
         {
             if (_battle == null) return;
+            var area = FightRect();
+            if (area == null) { Townsperson.FightArea = null; return; }
+            Townsperson.FightArea = area;
+            Townsperson.FightEnter = Bystander;
+            if (People == null) return;
+            foreach (var p in People.StandingPeople) if (p != null && Townsperson.InFightArea(p)) Bystander(p);
+        }
+
+        /// <summary>The fight's area in Unity's frame (<see cref="TakeArea"/>): the box round the fighters still in it, widened by the farthest any
+        /// of them can walk in a turn and the largest mover's radius; null when no one is in it.</summary>
+        private Rect? FightRect()
+        {
             float x0 = float.MaxValue, x1 = float.MinValue, z0 = float.MaxValue, z1 = float.MinValue;
             var reach = 0.0;
             foreach (var u in _battle.Units)
@@ -810,12 +867,159 @@ namespace SecondFace.Game.Play
                 x0 = Mathf.Min(x0, p.x); x1 = Mathf.Max(x1, p.x); z0 = Mathf.Min(z0, p.z); z1 = Mathf.Max(z1, p.z);
                 reach = System.Math.Max(reach, _battle.FarthestReach(u));
             }
-            if (x0 > x1) { Townsperson.FightArea = null; return; }
+            if (x0 > x1) return null;
             var w = (float)reach + _moverR;
-            Townsperson.FightArea = Rect.MinMaxRect(x0 - w, z0 - w, x1 + w, z1 + w);
-            Townsperson.FightEnter = Bystander;
-            if (People == null) return;
-            foreach (var p in People.StandingPeople) if (p != null && Townsperson.InFightArea(p)) Bystander(p);
+            return Rect.MinMaxRect(x0 - w, z0 - w, x1 + w, z1 + w);
+        }
+
+        // ---- (A1, ruling 3 of 2026-12-03) the walkable ground as baked -----------------------------------------------------------------
+
+        private WalkField _walkField;
+        private int _walkBuilds = -1;
+        /// <summary>Whether the mesh was rebuilt since the field was taken (a streamed place's pieces coming in during the fight).</summary>
+        private bool WalkStale => _walkBuilds >= 0 && Walkabout != null && Walkabout.Nav != null && Walkabout.Nav.Builds != _walkBuilds;
+
+        /// <summary>The walkable ground as baked, taken at the fight's start before any carve (a carve hides the ground it stands on, and an
+        /// applied play mostly ends inside its own unit's hole): the mesh's triangles over the fight's area and the snap's reach, timed, with
+        /// the managed memory that allocated.</summary>
+        private void TakeWalkField()
+        {
+            _walkField = null; _walkBuilds = -1;
+            WalkTriangles = 0; WalkMs = 0; WalkBytes = 0;
+            if (_allCarves.Count > 0 || _pending.Count > 0)
+                Debug.LogError($"Combat WALK field taken with {_allCarves.Count} carve(s) standing and {_pending.Count} change(s) pending: the ground under them is missing from it (A1, ruling 3)");
+            var area = FightRect();
+            if (area == null) { Debug.Log("Combat WALK field: no one in the fight's area, none taken (A1, ruling 3)"); return; }
+            var a = area.Value;
+            var bytes0 = System.GC.GetAllocatedBytesForCurrentThread();
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            var t = NavMesh.CalculateTriangulation();
+            var tri = sw.Elapsed.TotalMilliseconds;
+            _walkField = new WalkField(t, WorldOrigin.WorldX(a.xMin - WalkField.Reach), WorldOrigin.WorldZ(a.yMin - WalkField.Reach),
+                                          WorldOrigin.WorldX(a.xMax + WalkField.Reach), WorldOrigin.WorldZ(a.yMax + WalkField.Reach));
+            sw.Stop();
+            WalkMs = sw.Elapsed.TotalMilliseconds;
+            WalkBytes = System.GC.GetAllocatedBytesForCurrentThread() - bytes0;
+            WalkTriangles = _walkField.Triangles;
+            _walkBuilds = Walkabout != null && Walkabout.Nav != null ? Walkabout.Nav.Builds : -1;
+            Debug.Log($"Combat WALK field: {WalkTriangles} of {t.indices.Length / 3} triangles, in the fight's area {a.width:0.0} x {a.height:0.0} m and {WalkField.Reach:0.0} m round it; "
+                      + $"triangulation {tri:0.00} ms + index {WalkMs - tri:0.00} ms, {WalkBytes / 1024.0:0.0} KB managed allocated; carve changes waited {SettleWaitMs:0.0} ms (A1, ruling 3)");
+        }
+
+        /// <summary>The walkable ground as baked: the mesh's own triangles (exact: no sampling) over a box, in world coordinates (a rebase leaves
+        /// it true), bucketed by metre. An end is standable on a triangle under it whose height is within <see cref="Reach"/> of the unit's
+        /// ground (the nearest such); off it, its nearest point on such a triangle within <see cref="Reach"/>, 1 mm inside.</summary>
+        private sealed class WalkField
+        {
+            /// <summary>How far an off end looks for ground, and how far above or below the unit's ground a floor counts (MeshUnder's reach).</summary>
+            public const float Reach = 3f;
+            private const double Cell = 1.0, Inset = 0.001, Eps = 1e-9;
+            private readonly List<double> _v = new();   // x, y, z per corner (world x and z, Unity y)
+            private readonly List<int> _t = new();       // three corners per triangle
+            private readonly Dictionary<long, List<int>> _cells = new();
+            private readonly double _x0, _z0, _x1, _z1;
+            public int Triangles => _t.Count / 3;
+
+            public WalkField(NavMeshTriangulation m, double x0, double z0, double x1, double z1)
+            {
+                _x0 = x0; _z0 = z0; _x1 = x1; _z1 = z1;
+                var ix = m.indices; var vs = m.vertices;
+                var map = new Dictionary<int, int>();
+                int Corner(int i)
+                {
+                    if (map.TryGetValue(i, out var k)) return k;
+                    k = _v.Count / 3; map[i] = k;
+                    _v.Add(WorldOrigin.WorldX(vs[i].x)); _v.Add(vs[i].y); _v.Add(WorldOrigin.WorldZ(vs[i].z));
+                    return k;
+                }
+                for (var i = 0; i + 2 < ix.Length; i += 3)
+                {
+                    Vector3 a = vs[ix[i]], b = vs[ix[i + 1]], c = vs[ix[i + 2]];
+                    double mnx = WorldOrigin.WorldX(Mathf.Min(a.x, Mathf.Min(b.x, c.x))), mxx = WorldOrigin.WorldX(Mathf.Max(a.x, Mathf.Max(b.x, c.x)));
+                    double mnz = WorldOrigin.WorldZ(Mathf.Min(a.z, Mathf.Min(b.z, c.z))), mxz = WorldOrigin.WorldZ(Mathf.Max(a.z, Mathf.Max(b.z, c.z)));
+                    if (mxx < x0 || mnx > x1 || mxz < z0 || mnz > z1) continue;
+                    var n = _t.Count / 3;
+                    _t.Add(Corner(ix[i])); _t.Add(Corner(ix[i + 1])); _t.Add(Corner(ix[i + 2]));
+                    for (var cx = Key1(System.Math.Max(mnx, x0)); cx <= Key1(System.Math.Min(mxx, x1)); cx++)
+                    for (var cz = Key1(System.Math.Max(mnz, z0)); cz <= Key1(System.Math.Min(mxz, z1)); cz++)
+                    {
+                        var key = Key(cx, cz);
+                        if (!_cells.TryGetValue(key, out var l)) _cells[key] = l = new List<int>(4);
+                        l.Add(n);
+                    }
+                }
+            }
+
+            private static int Key1(double v) => (int)System.Math.Floor(v / Cell);
+            private static long Key(int cx, int cz) => ((long)cx << 32) ^ (uint)cz;
+
+            private (double X, double Y, double Z) V(int corner) => (_v[3 * corner], _v[3 * corner + 1], _v[3 * corner + 2]);
+
+            /// <summary>The point's barycentric weights in the triangle's ground plane (false when the triangle has no area there).</summary>
+            private bool Bary(int n, double x, double z, out double wa, out double wb, out double wc)
+            {
+                var (ax, _, az) = V(_t[3 * n]); var (bx, _, bz) = V(_t[3 * n + 1]); var (cx, _, cz) = V(_t[3 * n + 2]);
+                var den = (bz - cz) * (ax - cx) + (cx - bx) * (az - cz);
+                wa = wb = wc = 0;
+                if (System.Math.Abs(den) < 1e-12) return false;
+                wa = ((bz - cz) * (x - cx) + (cx - bx) * (z - cz)) / den;
+                wb = ((cz - az) * (x - cx) + (ax - cx) * (z - cz)) / den;
+                wc = 1 - wa - wb;
+                return true;
+            }
+
+            private double HeightAt(int n, double wa, double wb, double wc) => wa * V(_t[3 * n]).Y + wb * V(_t[3 * n + 1]).Y + wc * V(_t[3 * n + 2]).Y;
+
+            private static (double X, double Z) OnSegment(double px, double pz, double ax, double az, double bx, double bz)
+            {
+                double dx = bx - ax, dz = bz - az, l2 = dx * dx + dz * dz;
+                var s = l2 < 1e-18 ? 0 : System.Math.Clamp(((px - ax) * dx + (pz - az) * dz) / l2, 0, 1);
+                return (ax + s * dx, az + s * dz);
+            }
+
+            /// <summary>True: standable where it is. False: off the ground (<paramref name="sx"/>, <paramref name="sz"/> its nearest point on it,
+            /// 1 mm inside; <paramref name="off"/> how far). Null: the field cannot judge it (outside the field, or no ground within reach).</summary>
+            public bool? Standable(double x, double z, double y, out double sx, out double sz, out double off)
+            {
+                sx = x; sz = z; off = 0;
+                if (x < _x0 || x > _x1 || z < _z0 || z > _z1) return null;
+                if (_cells.TryGetValue(Key(Key1(x), Key1(z)), out var here))
+                    foreach (var n in here)
+                        if (Bary(n, x, z, out var wa, out var wb, out var wc) && wa >= -Eps && wb >= -Eps && wc >= -Eps
+                            && System.Math.Abs(HeightAt(n, wa, wb, wc) - y) <= Reach) return true;
+                var best = double.PositiveInfinity; int bn = -1; double bx0 = x, bz0 = z;
+                var seen = new HashSet<int>();
+                for (var cx = Key1(x - Reach); cx <= Key1(x + Reach); cx++)
+                for (var cz = Key1(z - Reach); cz <= Key1(z + Reach); cz++)
+                {
+                    if (!_cells.TryGetValue(Key(cx, cz), out var l)) continue;
+                    foreach (var n in l)
+                    {
+                        if (!seen.Add(n)) continue;
+                        var (ax, _, az) = V(_t[3 * n]); var (bx, _, bz) = V(_t[3 * n + 1]); var (ccx, _, ccz) = V(_t[3 * n + 2]);
+                        (double X, double Z) q;
+                        if (Bary(n, x, z, out var wa, out var wb, out var wc) && wa >= -Eps && wb >= -Eps && wc >= -Eps) q = (x, z);
+                        else
+                        {
+                            q = OnSegment(x, z, ax, az, bx, bz);
+                            var q2 = OnSegment(x, z, bx, bz, ccx, ccz); if (D2(q2) < D2(q)) q = q2;
+                            var q3 = OnSegment(x, z, ccx, ccz, ax, az); if (D2(q3) < D2(q)) q = q3;
+                        }
+                        var d = System.Math.Sqrt(D2(q));
+                        if (d > Reach || d >= best) continue;
+                        if (!Bary(n, q.X, q.Z, out wa, out wb, out wc) || System.Math.Abs(HeightAt(n, wa, wb, wc) - y) > Reach) continue;
+                        best = d; bn = n; bx0 = q.X; bz0 = q.Z;
+                    }
+                }
+                double D2((double X, double Z) q) => (q.X - x) * (q.X - x) + (q.Z - z) * (q.Z - z);
+                if (bn < 0) return null;
+                // (1 mm inside, toward the triangle's middle)
+                var (mx, _, mz) = V(_t[3 * bn]); var (nx, _, nz) = V(_t[3 * bn + 1]); var (ox, _, oz) = V(_t[3 * bn + 2]);
+                double gx = (mx + nx + ox) / 3 - bx0, gz = (mz + nz + oz) / 3 - bz0, gl = System.Math.Sqrt(gx * gx + gz * gz);
+                var s = gl > 1e-12 ? System.Math.Min(Inset, gl) / gl : 0;
+                sx = bx0 + gx * s; sz = bz0 + gz * s; off = best;
+                return false;
+            }
         }
 
         /// <summary>A bystander in the fight's area held still where they stand, and carved there.</summary>
@@ -932,6 +1136,8 @@ namespace SecondFace.Game.Play
         {
             if (_battle == null) return;
             NavChanges++;
+            NavRebuildsInFight++;
+            Debug.Log($"Combat NAV rebuilt during the fight at frame {Time.frameCount}, turn of {_turnUnit?.C?.Id ?? "none"}: the walkable field taken at its start is stale from here; ends after it are judged on it and counted (A1, ruling 3)");
             _battle.ClearPaths();
             foreach (var c in _allCarves)
             {

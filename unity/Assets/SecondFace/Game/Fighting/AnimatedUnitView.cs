@@ -538,7 +538,7 @@ namespace SecondFace.Game.Fighting
         {
             if (p == null || !p.Shifts) return;
             Unplayed++;
-            SecondFace.Game.Play.Combat.PlaysDone.Add(p);
+            SecondFace.Game.Play.Combat.Done(p);
             var at = put && Body != null && !Moving;
             Debug.Log($"Combat PLAY unplayed: {Unit?.C?.Id} {p}: {why}{(at ? ": the body put on its end" : put ? ": the body walks on (not put)" : "")}");
             if (!at) return;

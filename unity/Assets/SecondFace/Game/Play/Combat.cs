@@ -427,7 +427,7 @@ namespace SecondFace.Game.Play
             _ys.Clear(); _marksAt = null; _ends.Clear(); _legsLeft.Clear(); _queuedTo.Clear();
             _battle = new Battle(new NavField(this), new Rng(g.RngState != 0 ? g.RngState : 7u));
             _battle.PlayResolved += Resolved;   // (A1) the carve moves at resolution
-            _toPlay.Clear(); PlaysDone.Clear();
+            _toPlay.Clear(); PlaysDone.Clear(); ResolvedAt.Clear(); LongestLead = 0f; MostPending = 0; _walkField = null; _walkBuilds = -1;
             var (hitMod, dmgMul) = Difficulty != null ? Difficulty() : (0, 1.0);
             _battle.Difficulty = CombatDifficulty.For(DifficultyName != null ? DifficultyName() : "normal");
             _battle.EnemyHitMod = hitMod; _battle.EnemyDmgMul = dmgMul;
@@ -466,6 +466,12 @@ namespace SecondFace.Game.Play
             _moverR = 0f;
             foreach (var x in units) { var ag = AgentOf(x); if (ag != null) _moverR = Mathf.Max(_moverR, ag.radius); }
             if (_moverR <= 0f) _moverR = PlaceNav.AgentRadius;
+            // (A1, ruling 3 of 2026-12-03: the walkable ground as baked, taken before any carve; carve changes still pending from before waited
+            // for first, the wait timed)
+            var settle0 = Time.realtimeSinceStartupAsDouble;
+            if (_pending.Count > 0) yield return CarvesSettled();
+            SettleWaitMs = (Time.realtimeSinceStartupAsDouble - settle0) * 1000.0;
+            TakeWalkField();
             _fighting.Clear();
             foreach (var p in _people.Values) if (p != null) _fighting.Add(p);
             CullForTheFight();
@@ -926,9 +932,11 @@ namespace SecondFace.Game.Play
 
             public IReadOnlyList<(double X, double Z)> Exits(BattleUnit u) => System.Array.Empty<(double, double)>();
 
-            /// <summary>(A1, ruled 2026-12-03 19:40Z) An applied play's end: inside another fighter's hole it is not (that hole's edge on the
-            /// mesh outward); inside the unit's own hole the mesh is hidden by it, and the ground it was carved on is taken as standable (counted:
-            /// <see cref="Combat.OwnHoleEnds"/>); else on the mesh (<see cref="MeshUnder"/>; its nearest point when off).</summary>
+            /// <summary>(A1, ruled 2026-12-03 19:40Z; ruling 3) An applied play's end: inside another fighter's hole it is not (that hole's edge
+            /// on the mesh outward); else the walkable ground as baked judges it (<see cref="WalkField"/>: a carve hides the ground under it, the
+            /// unit's own above all), and an end off it is snapped to its nearest point there (counted and logged: C4 items); an end the field
+            /// cannot judge (no field, outside it, no ground within reach) is judged as before (the own hole's ground taken, else the mesh's,
+            /// <see cref="MeshUnder"/>), counted.</summary>
             public bool Standable(BattleUnit u, double x, double z, out double sx, out double sz)
             {
                 sx = x; sz = z;
@@ -945,9 +953,42 @@ namespace SecondFace.Game.Play
                     else if (!MeshUnder(x, z, p.y, out var nb) && nb.HasValue) { sx = WorldOrigin.WorldX(nb.Value.x); sz = WorldOrigin.WorldZ(nb.Value.z); }
                     return false;
                 }
-                if (own != null) { var o = p - own.At; o.y = 0f; if (o.sqrMagnitude < own.Hole * own.Hole) { _c.OwnHoleEnds++; return true; } }
-                if (MeshUnder(x, z, p.y, out var near)) return true;
-                if (near.HasValue) { sx = WorldOrigin.WorldX(near.Value.x); sz = WorldOrigin.WorldZ(near.Value.z); }
+                var inOwn = false;
+                if (own != null) { var o = p - own.At; o.y = 0f; inOwn = o.sqrMagnitude < own.Hole * own.Hole; }
+                var f = _c._walkField;
+                double fx = x, fz = z, off = 0;
+                var judged = f != null ? f.Standable(x, z, p.y, out fx, out fz, out off) : null;
+                if (judged == null)
+                {
+                    _c.EndsUnverified++;
+                    Debug.Log($"Combat PLAY end not judged by the walkable field: {u.C.Id} at ({x:0.000}, {z:0.000}){(inOwn ? ", inside its own hole" : "")}: "
+                              + $"{(f == null ? "no field" : "outside it, or no ground within its reach")}; judged as before (A1, ruling 3)");
+                    if (inOwn) { _c.OwnHoleEnds++; return true; }
+                    if (MeshUnder(x, z, p.y, out var near)) return true;
+                    if (near.HasValue) { sx = WorldOrigin.WorldX(near.Value.x); sz = WorldOrigin.WorldZ(near.Value.z); }
+                    return false;
+                }
+                if (_c.WalkStale)
+                {
+                    _c.EndsOnStaleField++;
+                    Debug.Log($"Combat PLAY end judged on a stale walkable field (the mesh rebuilt in the fight): {u.C.Id} at ({x:0.000}, {z:0.000}), frame {Time.frameCount} (A1, ruling 3)");
+                }
+                if (judged == true) { if (inOwn) _c.OwnHoleEnds++; return true; }
+                _c.EndsOffWalkable++;
+                if (inOwn) _c.OwnHoleOffWalkable++;
+                var q = WorldOrigin.ToUnity(fx, p.y, fz);
+                foreach (var c in _c._allCarves)
+                {
+                    if (c == own) continue;
+                    var d = q - c.At; d.y = 0f;
+                    if (d.sqrMagnitude >= c.Hole * c.Hole) continue;
+                    if (!MeshUnder(x, z, p.y, out var nb) && nb.HasValue) { sx = WorldOrigin.WorldX(nb.Value.x); sz = WorldOrigin.WorldZ(nb.Value.z); }
+                    Debug.Log($"Combat PLAY end off the walkable mesh: {u.C.Id} at ({x:0.000}, {z:0.000}) {off * 1000:0.0} mm off it{(inOwn ? ", inside its own hole" : "")}; "
+                              + $"its nearest point there inside {c.Who}'s hole: snapped to the carved mesh's nearest, ({sx:0.000}, {sz:0.000}) (C4; A1, ruling 3)");
+                    return false;
+                }
+                sx = fx; sz = fz;
+                Debug.Log($"Combat PLAY end off the walkable mesh: {u.C.Id} at ({x:0.000}, {z:0.000}) {off * 1000:0.0} mm off it{(inOwn ? ", inside its own hole" : "")}: snapped to ({fx:0.000}, {fz:0.000}) (C4; A1, ruling 3)");
                 return false;
             }
 
