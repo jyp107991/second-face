@@ -195,6 +195,7 @@ namespace SecondFace.EditorTools
             }
             EditorUtility.SetDirty(ctl);
             AssetDatabase.SaveAssets();
+            Offsets(ctl);
             Steps(ctl);
             return ctl;
         }
@@ -318,6 +319,38 @@ namespace SecondFace.EditorTools
             Debug.Log($"LocomotionBuild: the record of contact for {rec.Clips.Length} of the base layer's {clips.Count} clips ({string.Join(", ", rec.Clips.Select(x => x.Name))}); stamp {rec.Stamp}");
             return rec;
         }
+
+        /// <summary>R4 (ruled 2026-12-03): every moving clip's cycle offset in the base layer's pace trees (those on "Speed"), so that its
+        /// left touchdown (its sidecar's contacts, <see cref="StepsOf"/>) falls on the tree's time 0. A change of gait then crossfades two
+        /// clips in step, contact on contact (Pace.Set); the pre-check found every clip's right touchdown within 0.065 of a cycle of its
+        /// set's once the left ones are aligned. The idles are left as they are. Returns how many clips it set.</summary>
+        public static int Offsets(AnimatorController ctl)
+        {
+            if (ctl == null) return 0;
+            var n = 0;
+            void Walk(BlendTree t)
+            {
+                var ch = t.children; var changed = false;
+                for (var i = 0; i < ch.Length; i++)
+                {
+                    if (ch[i].motion is BlendTree sub) { Walk(sub); continue; }
+                    if (t.blendParameter != "Speed" || !(ch[i].motion is AnimationClip c)) continue;
+                    var st = StepsOf(c);
+                    if (st == null || st.DownL == null || st.DownL.Length < 2) continue;
+                    if (Mathf.Abs(ch[i].cycleOffset - st.DownL[0]) > 1e-5f) { ch[i].cycleOffset = st.DownL[0]; changed = true; }
+                    n++;
+                }
+                if (changed) { t.children = ch; EditorUtility.SetDirty(t); }
+            }
+            foreach (var s in ctl.layers[0].stateMachine.states) if (s.state.motion is BlendTree bt) Walk(bt);
+            EditorUtility.SetDirty(ctl);
+            AssetDatabase.SaveAssets();
+            Debug.Log($"LocomotionBuild: {n} moving clips' cycle offsets set (each left touchdown at the tree's time 0)");
+            return n;
+        }
+
+        /// <summary>For the command line: the offsets set on the committed controller, in place (its layers, the fight's too, kept).</summary>
+        public static void ApplyOffsets() => Offsets(AssetDatabase.LoadAssetAtPath<AnimatorController>(ControllerPath));
 
         /// <summary>For the command line: the record of contact built again from the committed controller.</summary>
         public static void RefreshSteps() => Steps(AssetDatabase.LoadAssetAtPath<AnimatorController>(ControllerPath));

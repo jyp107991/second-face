@@ -248,6 +248,10 @@ namespace SecondFace.Game.Play
         /// the way onto the battle's goal, FightMoveTests).</summary>
         public event System.Action<BattleUnit, Transform, Vector3, Vector3, float, IReadOnlyList<Vector3>> MoveBegun;
         public event System.Action<BattleUnit, Transform, Vector3> MoveEnded;
+        /// <summary>True only while a queued leg's begin is raised from its joint (the walk walked on through the last leg's goal, F3): the
+        /// one joint there is. A next move begun after a separate decision, even in the frame of the last one's end (the player's, whose
+        /// walk is waited for), is a stop and a start (ruled 2026-12-03; the tests read it).</summary>
+        public bool BeginAtJoint { get; private set; }
         /// <summary>Each move walked out of the player's sight (not waited for), as its walk begins: the unit, its body and the planned
         /// path's corners its walk reads, frame by frame, while the fight goes on (the tests: they stay the move's own, FightMoveTests).</summary>
         public event System.Action<BattleUnit, Transform, IReadOnlyList<Vector3>> WalkUnseen;
@@ -308,7 +312,9 @@ namespace SecondFace.Game.Play
                             MoveEnded?.Invoke(u, body, was);
                             _ends[u] = (body, goal);
                             if (_legsLeft.TryGetValue(u, out var n)) _legsLeft[u] = System.Math.Max(0, n - 1);
-                            MoveBegun?.Invoke(u, body, from, goal, metres, corners);
+                            BeginAtJoint = true;
+                            try { MoveBegun?.Invoke(u, body, from, goal, metres, corners); }
+                            finally { BeginAtJoint = false; }
                         }))
                     { _legsLeft[u] = _legsLeft.GetValueOrDefault(u) + 1; _queuedTo[u] = goal; }
                     else

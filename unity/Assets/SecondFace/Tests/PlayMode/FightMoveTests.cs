@@ -725,8 +725,9 @@ namespace SecondFace.Tests
         /// frame later (unless another such clip or a walk has begun); a shift taken in the frame of the end, before this test hears of it,
         /// counts. (2) Every standing body is within 1 cm of its place outside those clips, all fight. (b) Every move's end is read
         /// (MoveEnded) before any stance clip starts: no mover is in cover_down then. (c) A move's lead-in is not synced (ruled after u34a):
-        /// no shift between a watched move's MoveBegun and its MoveEnded, and at each move's last MoveEnded (no next leg begun at its joint)
-        /// the unit's place is the move's goal (1 cm, read the frame after). The shifts by state, the snaps and the body's height off the
+        /// no shift between a watched move's MoveBegun and its MoveEnded, and at each move's last MoveEnded (no next leg begun at its joint,
+        /// Combat.BeginAtJoint) the unit's place is the move's goal (1 cm, read as it ends). The player's turn is played beside the reads, so
+        /// every check reads every frame of it (ruled 2026-12-03). The shifts by state, the snaps and the body's height off the
         /// mesh before it was set are logged for the run's report.</summary>
         [UnityTest, Timeout(900000)]
         public IEnumerator AnAppliedClipsEndGivesTheBattleTheBodysPlace()
@@ -747,7 +748,7 @@ namespace SecondFace.Tests
             var lastShift = new Dictionary<BattleUnit, int>();
             var latency = new List<int>();
             var inMove = new HashSet<BattleUnit>();
-            var goalChecks = new List<(BattleUnit U, Vector3 Goal, int Frame)>(); var goalsRead = 0;
+            var goalChecks = new List<(BattleUnit U, Vector3 Goal, int Frame, float Off)>(); var goalsRead = 0;
             float PlaceOff(BattleUnit u, Transform body) => FlatTo(body.position, WorldOrigin.ToUnity(u.PX, body.position.y, u.PZ));
             void End(SecondFace.Game.Fighting.Fighter f, string st, bool intoWalk)
             {
@@ -769,13 +770,17 @@ namespace SecondFace.Tests
             void MoveBegin(BattleUnit u, Transform body, Vector3 from, Vector3 goal, float metres, IReadOnlyList<Vector3> corners)
             {
                 inMove.Add(u);
-                goalChecks.RemoveAll(x => x.U == u && x.Frame == Time.frameCount);   // (a next leg begun at the joint: not the move's last end)
+                // (a next leg begun at its joint, raised from it: not the move's last end. A next move after a separate decision begun in the
+                // same frame is a stop and a start: the end is read as any other, ruled 2026-12-03)
+                if (c.BeginAtJoint) goalChecks.RemoveAll(x => x.U == u && x.Frame == Time.frameCount);
             }
             void MoveEnd(BattleUnit u, Transform body, Vector3 goal)
             {
                 moveEnds++;
                 inMove.Remove(u);
-                goalChecks.Add((u, goal, Time.frameCount));
+                // (the place as the move ends: a next move decided in the same frame (the player's, after a waited walk) takes the place on to
+                // its own goal before the frame after, u37t)
+                goalChecks.Add((u, goal, Time.frameCount, FlatTo(WorldOrigin.ToUnity(u.PX, goal.y, u.PZ), goal)));
                 var f = body != null ? body.GetComponentInChildren<SecondFace.Game.Fighting.Fighter>() : null;
                 if (f != null && (f.Current == "cover_down" || f.Applying == "cover_down") && bad.Count < 30) bad.Add($"{u.C.Id}: its move's end read with cover_down begun");
             }
@@ -783,12 +788,17 @@ namespace SecondFace.Tests
             SecondFace.Game.Fighting.Fighter.AppliedRootEnded += End; c.ShiftTaken += Took; c.MoveEnded += MoveEnd; c.MoveBegun += MoveBegin;
             Application.logMessageReceived += Grab;
             var snaps0 = c.ShiftSnaps; var frames = 0; var pushed = 0; var standMax = 0f;
+            // (the player's turn played as its own coroutine beside the frame-by-frame reads, never inside them: nested, it held every read
+            // below for the whole turn, and (c) read a move's end after the turn's next move had taken the place on, u36 and u37t; ruled
+            // 2026-12-03. The loop ends between turns, as before)
+            var playing = false;
+            IEnumerator PlayTurn() { try { yield return c.PlayerTurnByAi(); } finally { playing = false; } }
             var t0 = Time.realtimeSinceStartup;
             try
             {
-                while (c.Active && Time.realtimeSinceStartup - t0 < 480f && decisions < 60)
+                while (c.Active && Time.realtimeSinceStartup - t0 < 480f && (decisions < 60 || playing))
                 {
-                    if (c.PlayersTurn) yield return c.PlayerTurnByAi();
+                    if (c.PlayersTurn && !playing) { playing = true; walk.StartCoroutine(PlayTurn()); }
                     yield return null;
                     if (!c.Active) break;
                     frames++;
@@ -812,7 +822,7 @@ namespace SecondFace.Tests
                     foreach (var x in goalChecks.Where(x => Time.frameCount > x.Frame).ToList())
                     {
                         goalChecks.Remove(x); goalsRead++;
-                        var off = FlatTo(WorldOrigin.ToUnity(x.U.PX, x.Goal.y, x.U.PZ), x.Goal);
+                        var off = x.Off;
                         if (off > 0.01f && bad.Count < 30) bad.Add($"{x.U.C.Id}: at its move's end its place {off * 1000f:0.0} mm from the move's goal");
                     }
                     // (1) every end not handed to a walk shifted within the design latency, 2 frames (a standing unit's waits for its clear,
@@ -1158,9 +1168,11 @@ namespace SecondFace.Tests
                     if (corners != null) m.Corners.AddRange(corners);
                     var mag = body.GetComponent<UnityEngine.AI.NavMeshAgent>();
                     if (mag != null) { var v0 = mag.velocity; v0.y = 0f; m.V0 = v0.magnitude; }
-                    // (a joint: the same unit's last move ended in this frame, walked on into this one, F3)
+                    // (a joint: the same unit's last move ended in this frame and this one is a queued leg's begin raised from it, walked on,
+                    // F3 (Combat.BeginAtJoint). A stop between two separate decisions is a real stop and start, judged by the stop's and the
+                    // start's own measures (the arrival profile and the foot slide), not by the joint floor; ruled 2026-12-03)
                     var prev = watch.Moves.LastOrDefault(o => o.Unit == m.Unit && o.Done);
-                    if (prev != null && prev.EndFrame == Time.frameCount) { prev.Joined = true; prev.Next = m; }
+                    if (prev != null && prev.EndFrame == Time.frameCount && walk.Combat.BeginAtJoint) { prev.Joined = true; prev.Next = m; }
                     if (body.GetComponent<UnityEngine.AI.NavMeshAgent>() is { } bag) { m.Radius = bag.radius; m.TurnAccel = bag.acceleration; }
                     foreach (var o in watch.Moves) if (o.Unit == m.Unit && o.Done && !o.Cut && Time.time - o.EndTime <= AfterSeconds) o.Cut = true;
                     watch.Moves.Add(m); watch.Now = m;
