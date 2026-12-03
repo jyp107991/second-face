@@ -1281,22 +1281,32 @@ namespace SecondFace.Tests
             Assert.That(far.Any(p => p != null && FlatTo(p.transform.position, p.Target) <= 0.6f), Is.True, "a fighter walked back to their routine's place");
         }
 
-        /// <summary>The step mechanism (ruled 2026-12-02), in the raiders' fight at full strength (hits that stagger the living), played by
-        /// the AI for 60 decisions or to its end. (1) Every end of a clip that applied its root (Fighter.AppliedRootEnded) not handed to a walk
+        /// <summary>(R1, ruled 2026-12-03 21:05Z) What the step judge (<see cref="JudgeSteps"/>) read over a stretch of a fight.</summary>
+        private sealed class StepJudged
+        {
+            public List<string> Bad;
+            public List<(BattleUnit U, string State, bool IntoWalk, int Frame)> Ends;
+            public List<Combat.ShiftRecord> Shifts;
+            public int Frames, Decisions, MoveEnds, GoalsRead, Pushed;
+            public float StandMax;
+            /// <summary>The ends of clips that applied their root not handed to a walk: what the bodies played.</summary>
+            public List<(BattleUnit U, string State, bool IntoWalk, int Frame)> Applied => Ends.Where(e => !e.IntoWalk).ToList();
+        }
+
+        /// <summary>The step judge (ruled 2026-12-02; moved out of AnAppliedPlayEndsOnTheBattlesPlaceTakenAtResolution unchanged to serve two
+        /// cases, R1 ruled 2026-12-03 21:05Z), read every frame while the fight is on, <paramref name="goOn"/> holds (given the AI's
+        /// decisions so far) and <paramref name="limit"/> seconds have not passed; <paramref name="kick"/> runs each frame before it yields
+        /// (a case's own play beside the reads, never inside them). (1) Every end of a clip that applied its root (Fighter.AppliedRootEnded) not handed to a walk
         /// is followed by the battle taking the body's place (Combat.ShiftTaken), after which the place is the body's within 1 cm, then and a
         /// frame later (unless another such clip or a walk has begun); a shift taken in the frame of the end, before this test hears of it,
         /// counts. (2) Every standing body is within 1 cm of its place outside those clips, all fight. (b) Every move's end is read
         /// (MoveEnded) before any stance clip starts: no mover is in cover_down then. (c) A move's lead-in is not synced (ruled after u34a):
         /// no shift between a watched move's MoveBegun and its MoveEnded, and at each move's last MoveEnded (no next leg begun at its joint,
-        /// Combat.BeginAtJoint) the unit's place is the move's goal (1 cm, read as it ends). The player's turn is played beside the reads, so
-        /// every check reads every frame of it (ruled 2026-12-03). The shifts by state, the snaps and the body's height off the
+        /// Combat.BeginAtJoint) the unit's place is the move's goal (1 cm, read as it ends). A turn played beside the reads is read in every frame
+        /// (ruled 2026-12-03). The shifts by state, the snaps and the body's height off the
         /// mesh before it was set are logged for the run's report.</summary>
-        [UnityTest, Timeout(900000)]
-        public IEnumerator AnAppliedPlayEndsOnTheBattlesPlaceTakenAtResolution()
+        private static IEnumerator JudgeSteps(Walkabout walk, StepJudged j, System.Func<int, bool> goOn, System.Action kick, float limit)
         {
-            LogAssert.ignoreFailingMessages = true;
-            Walkabout walk = null;
-            yield return TributeFight(w => walk = w, weak: false, seed: TributeSeeds[1], who: "AnAppliedPlayEndsOnTheBattlesPlaceTakenAtResolution");
             var c = walk.Combat; var b = c.Battle;
             var fighters = new Dictionary<SecondFace.Game.Fighting.Fighter, BattleUnit>();
             foreach (var u in b.Units) { var body = c.BodyOf(u); var f = body != null ? body.GetComponentInChildren<SecondFace.Game.Fighting.Fighter>() : null; if (f != null) fighters[f] = u; }
@@ -1354,17 +1364,12 @@ namespace SecondFace.Tests
             SecondFace.Game.Fighting.Fighter.AppliedRootEnded += End; c.ShiftTaken += Took; c.MoveEnded += MoveEnd; c.MoveBegun += MoveBegin;
             Application.logMessageReceived += Grab;
             var snaps0 = c.ShiftSnaps; var frames = 0; var pushed = 0; var standMax = 0f;
-            // (the player's turn played as its own coroutine beside the frame-by-frame reads, never inside them: nested, it held every read
-            // below for the whole turn, and (c) read a move's end after the turn's next move had taken the place on, u36 and u37t; ruled
-            // 2026-12-03. The loop ends between turns, as before)
-            var playing = false;
-            IEnumerator PlayTurn() { try { yield return c.PlayerTurnByAi(); } finally { playing = false; } }
             var t0 = Time.realtimeSinceStartup;
             try
             {
-                while (c.Active && Time.realtimeSinceStartup - t0 < 480f && (decisions < 60 || playing))
+                while (c.Active && Time.realtimeSinceStartup - t0 < limit && goOn(decisions))
                 {
-                    if (c.PlayersTurn && !playing) { playing = true; walk.StartCoroutine(PlayTurn()); }
+                    kick?.Invoke();
                     yield return null;
                     if (!c.Active) break;
                     frames++;
@@ -1406,7 +1411,6 @@ namespace SecondFace.Tests
                 SecondFace.Game.Fighting.Fighter.AppliedRootEnded -= End; c.ShiftTaken -= Took; c.MoveEnded -= MoveEnd; c.MoveBegun -= MoveBegin;
                 Application.logMessageReceived -= Grab;
             }
-            var applied = ends.Where(e => !e.IntoWalk).ToList();
             Debug.Log($"FightMoveTests STEP: {frames} frames, {decisions} decisions, fight on {c.Active}; applied ends {ends.Count} ({ends.Count(e => e.IntoWalk)} into a walk: "
                       + $"{string.Join(",", ends.Where(e => e.IntoWalk).GroupBy(e => e.State).Select(g => $"{g.Key}:{g.Count()}"))}); shifts {shifts.Count}, "
                       + $"snaps {c.ShiftSnaps - snaps0}, on the ground {shifts.Count(r => r.Grounded)}; moves ended {moveEnds}, their goals read {goalsRead}; standing frames off over 1 cm {pushed} (most {standMax * 1000f:0.0} mm); "
@@ -1419,11 +1423,130 @@ namespace SecondFace.Tests
                           + $"{(st.Count > 0 ? st.Max(r => Mathf.Abs(r.Dy)) * 1000f : 0f):0.0} mm");
             }
             Debug.Log($"FightMoveTests STEP: body height off the mesh before it was set, most {c.ShiftDyMax * 1000f:0.0} mm over the game");
-            Assert.That(applied.Count, Is.GreaterThan(0), "applied clips ended in the fight, not handed to a walk (else this proves nothing)");
-            Assert.That(shifts.Count, Is.GreaterThan(0), "shifts taken (else this proves nothing)");
-            Assert.That(moveEnds, Is.GreaterThan(0), "moves ended (else (b) proves nothing)");
-            Assert.That(goalsRead, Is.GreaterThan(0), "moves' last ends read (else (c) proves nothing)");
-            Assert.That(bad, Is.Empty);
+            j.Bad = bad; j.Ends = ends; j.Shifts = shifts; j.Frames = frames; j.Decisions = decisions; j.MoveEnds = moveEnds; j.GoalsRead = goalsRead; j.Pushed = pushed; j.StandMax = standMax;
+        }
+
+        /// <summary>(R1, ruled 2026-12-03 21:05Z) The step judge (<see cref="JudgeSteps"/>, unchanged) on a CONSTRUCTED melee fight. Why: the
+        /// seeded raiders' fight this test read came to order no root-applying play once rifle_lower plays in place (A2 (ii); r50p: 0 applied
+        /// ends, so the judge proved nothing there); that fight is now its own broad case (<see cref="ASeededFightKeepsEveryStandingBodyOnItsPlace"/>).
+        /// This one is built so that the battle must order root-applying plays: in the player's turn, the first man of the player's side the
+        /// AI moves takes a machete by the game's own equip (Inv.Equip, SyncGear; the view takes a swap up, AnimatedUnitView.Tick); out of
+        /// reach of the nearest raider, he is moved by the fight's own move (Combat.MoveUnit) to the spot by it; he attacks it by the fight's
+        /// own attack (Combat.AttackUnit). A one-handed weapon's blows go slash, slash, strike (CombatMotion.Strike), both clips that apply
+        /// their root with a step row, so the battle orders them at each resolution (Battle.OrderPlay); a raider's answer (a slip, a heavy
+        /// hit) may add more. The raiders' overwatch is cleared, as the carving build's case does, so the set-up moves are not shot at. He is
+        /// freed for his moves and blows and carved again after, as the fight's hand-over does for the one acting. Attacks go on until the
+        /// battle has ordered 4 root-applying plays over 2 states (counted from its PlayResolved, never from the test's asks), at most 8; the
+        /// judge reads 120 frames more for the last ends. The seed fixes the fight for determinism only (no seed search). Precondition, from
+        /// what the bodies played (the judge's applied ends): at least 4 over at least 2 distinct root-applying states; then the judge's own
+        /// preconditions and its findings, as before.</summary>
+        [UnityTest, Timeout(900000)]
+        public IEnumerator AnAppliedPlayEndsOnTheBattlesPlaceTakenAtResolution()
+        {
+            LogAssert.ignoreFailingMessages = true;
+            Walkabout walk = null;
+            yield return TributeFight(w => walk = w, weak: false, seed: TributeSeeds[1], who: "AnAppliedPlayEndsOnTheBattlesPlaceTakenAtResolution");
+            var c = walk.Combat; var b = c.Battle;
+            var t0 = Time.realtimeSinceStartup;
+            while (c.Active && !c.PlayersTurn && Time.realtimeSinceStartup - t0 < 300f) yield return null;
+            Assert.That(c.PlayersTurn, Is.True, "the player's turn");
+            var controlled = (HashSet<BattleUnit>)typeof(Combat).GetField("_controlled", Np).GetValue(c);
+            SecondFace.Game.Fighting.Fighter FighterOf(BattleUnit u) { var body = c.BodyOf(u); return body != null ? body.GetComponentInChildren<SecondFace.Game.Fighting.Fighter>() : null; }
+            var att = b.Units.FirstOrDefault(u => !u.Hostile && u.InFight && u.Alive && !controlled.Contains(u) && !u.Female && FighterOf(u) != null && !FighterOf(u).Female);
+            Assert.That(att, Is.Not.Null, "a man of the player's side the AI moves (else this proves nothing)");
+            foreach (var h in b.Units.Where(h => h.Hostile)) h.Watch = null;
+            // the machete, by the game's own equip; the battle and the body both take it
+            var inv = att.C.Inv;
+            SecondFace.Core.Inventory.Inv.AddItem(inv, SecondFace.Core.Inventory.Inv.MakeItem("w_machete"));
+            var mi = inv.Items.FindIndex(x => x.Def == "w_machete");
+            Assert.That(SecondFace.Core.Inventory.Inv.Equip(inv, mi, "primary"), Is.True, "the machete equipped");
+            SecondFace.Core.Inventory.Inv.SyncGear(att.C.Sheet, inv);
+            inv.Active = "primary";
+            Assert.That(Battle.ArmsOf(att), Is.EqualTo(Arms.Melee), "the battle reads a one-handed weapon");
+            var fa = FighterOf(att);
+            t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < 5f && fa.Arms != Arms.Melee) yield return null;
+            Assert.That(fa.Arms, Is.EqualTo(Arms.Melee), "the body took the machete up");
+            var moveM = typeof(Combat).GetMethod("MoveUnit", Np);
+            var attackM = typeof(Combat).GetMethod("AttackUnit", Np);
+            // (the battle's own count: the root-applying plays it ordered, from its PlayResolved)
+            var ordered = new List<AppliedPlay>();
+            void Ordered(AppliedPlay p) { if (p != null && p.Shifts) ordered.Add(p); }
+            var moved = 0;
+            void Ended(BattleUnit u, Transform body, Vector3 goal, int move) { if (u == att) moved++; }
+            b.PlayResolved += Ordered; c.MoveEnded += Ended;
+            var driving = true; var attacks = 0; var notes = new List<string>();
+            IEnumerator Drive()
+            {
+                try
+                {
+                    yield return Free(c, att);
+                    while (c.Active && att.Alive && attacks < 8 && (ordered.Count < 4 || ordered.Select(p => p.State).Distinct().Count() < 2))
+                    {
+                        var def = b.Units.Where(h => h.Hostile && h.InFight && h.Alive).OrderBy(h => Tactics.Dist(h.PX, h.PZ, att.PX, att.PZ)).FirstOrDefault();
+                        if (def == null) { notes.Add("no raider left"); break; }
+                        att.C.Ap = CombatRules.MaxAp(att.C);
+                        if (!b.Preview(att, def).Ok)
+                        {
+                            var dAt = WorldOrigin.ToUnity(def.PX, c.BodyOf(def).position.y, def.PZ);
+                            var toAtt = WorldOrigin.ToUnity(att.PX, dAt.y, att.PZ) - dAt; toAtt.y = 0f; toAtt.Normalize();
+                            if (!UnityEngine.AI.NavMesh.SamplePosition(dAt + toAtt * (Mathf.Max(c.HoleOf(def), 0.5f) + 0.05f), out var sh, 0.5f, UnityEngine.AI.NavMesh.AllAreas)) { notes.Add($"no spot on the mesh by {def.C.Id}"); break; }
+                            var m0 = moved;
+                            yield return (IEnumerator)moveM.Invoke(c, new object[] { att, sh.position });
+                            var t1 = Time.realtimeSinceStartup;
+                            while (Time.realtimeSinceStartup - t1 < 15f && moved == m0) yield return null;
+                            att.C.Ap = CombatRules.MaxAp(att.C);
+                            var pv = b.Preview(att, def);
+                            if (!pv.Ok) { notes.Add($"{def.C.Id} out of reach after the move: {pv.Reason}"); break; }
+                        }
+                        attacks++;
+                        yield return (IEnumerator)attackM.Invoke(c, new object[] { att, def, null, false });
+                    }
+                    if (att.Alive) Stand(c, att);
+                }
+                finally { driving = false; }
+            }
+            var j = new StepJudged(); var after = 0;
+            walk.StartCoroutine(Drive());
+            try { yield return JudgeSteps(walk, j, _ => driving || ++after <= 120, null, 480f); }
+            finally { b.PlayResolved -= Ordered; c.MoveEnded -= Ended; }
+            var applied = j.Applied;
+            var states = applied.Select(e => e.State).Distinct().OrderBy(x => x, System.StringComparer.Ordinal).ToList();
+            Debug.Log($"FightMoveTests MELEE: {att.C.Id} with a machete, {attacks} attack(s); the battle ordered {ordered.Count} root-applying play(s) "
+                      + $"({string.Join(",", ordered.GroupBy(p => p.State).Select(g => $"{g.Key}:{g.Count()}"))}); the bodies ended {applied.Count} "
+                      + $"({string.Join(",", applied.GroupBy(e => e.State).Select(g => $"{g.Key}:{g.Count()}"))}); {att.C.Id} {(att.Alive ? "alive" : "dead")}"
+                      + (notes.Count > 0 ? $"; {string.Join("; ", notes)}" : ""));
+            Assert.That(applied.Count, Is.GreaterThanOrEqualTo(4), "applied clips ended in the fight, not handed to a walk: at least 4 (else this proves too little)");
+            Assert.That(states.Count, Is.GreaterThanOrEqualTo(2), $"over at least 2 distinct root-applying states (ended: {string.Join(",", states)})");
+            Assert.That(j.Shifts.Count, Is.GreaterThan(0), "shifts taken (else this proves nothing)");
+            Assert.That(j.MoveEnds, Is.GreaterThan(0), "moves ended (else (b) proves nothing)");
+            Assert.That(j.GoalsRead, Is.GreaterThan(0), "moves' last ends read (else (c) proves nothing)");
+            Assert.That(j.Bad, Is.Empty);
+        }
+
+        /// <summary>(R1, ruled 2026-12-03 21:05Z) The broad check on the seeded raiders' fight (20261202, at full strength, played by the AI
+        /// for 60 decisions or to its end): no standing body more than 1 cm off its place in any frame (the step judge's (2),
+        /// <see cref="JudgeSteps"/>). Why its own case: this fight was AnAppliedPlayEndsOnTheBattlesPlaceTakenAtResolution's until A2 (ii) put
+        /// rifle_lower in place; it then ordered no root-applying play (r50p: 0 applied ends) and could not prove the applied-end checks, which
+        /// moved to a constructed melee fight. Precondition: at least 40 AI decisions. The judge reads all of it as before, and any other
+        /// finding it makes still fails this case (nothing it reads is dropped).</summary>
+        [UnityTest, Timeout(900000)]
+        public IEnumerator ASeededFightKeepsEveryStandingBodyOnItsPlace()
+        {
+            LogAssert.ignoreFailingMessages = true;
+            Walkabout walk = null;
+            yield return TributeFight(w => walk = w, weak: false, seed: TributeSeeds[1], who: "ASeededFightKeepsEveryStandingBodyOnItsPlace");
+            var c = walk.Combat;
+            // (the player's turn played as its own coroutine beside the frame-by-frame reads, never inside them: nested, it held every read
+            // below for the whole turn, and (c) read a move's end after the turn's next move had taken the place on, u36 and u37t; ruled
+            // 2026-12-03. The loop ends between turns, as before)
+            var playing = false;
+            IEnumerator PlayTurn() { try { yield return c.PlayerTurnByAi(); } finally { playing = false; } }
+            var j = new StepJudged();
+            yield return JudgeSteps(walk, j, d => d < 60 || playing, () => { if (c.PlayersTurn && !playing) { playing = true; walk.StartCoroutine(PlayTurn()); } }, 480f);
+            Assert.That(j.Decisions, Is.GreaterThanOrEqualTo(40), "AI decisions read (else this proves too little)");
+            Assert.That(j.Pushed, Is.EqualTo(0), $"frames with a standing body more than 1 cm off its place (most {j.StandMax * 1000f:0.0} mm)");
+            Assert.That(j.Bad, Is.Empty);
         }
 
         /// <summary>(S4, ruled 2026-12-03 16:25Z) A chained move issued during a walk's end turn cancels the turn and walks on. In the raiders'
@@ -1949,7 +2072,7 @@ namespace SecondFace.Tests
                 var unordered = walk.Combat.UnorderedRootPlays - unordered0; var unplayed = SecondFace.Game.Fighting.AnimatedUnitView.Unplayed - unplayed0;
                 Debug.Log($"FightMoveTests A1: {tag}: {bA1?.PlaysOrdered ?? 0} plays ordered, {bA1?.Snaps.Count ?? 0} snapped [{string.Join("; ", (bA1?.Snaps ?? new List<AppliedPlay>()).Select(p => p.ToString()))}], "
                           + $"{unordered} unordered root play(s), {unplayed} put on their end unplayed; ordered ends {walk.Combat.OrderedEnds}, carves moved {walk.Combat.CarvesMoved}, own-hole ends {walk.Combat.OwnHoleEnds} (the game's); "
-                          + $"walk field {walk.Combat.WalkTriangles} triangles, {walk.Combat.WalkMs:0.00} ms, {walk.Combat.WalkBytes / 1024.0:0.0} KB, settle wait {walk.Combat.SettleWaitMs:0.0} ms; "
+                          + $"walk field {walk.Combat.WalkTriangles} triangles, {walk.Combat.WalkMs:0.00} ms, {walk.Combat.WalkBytes / 1024.0:0.0} KB by its structure, GC in its frame {walk.Combat.WalkGcFrameBytes / 1024.0:0.0} KB, settle wait {walk.Combat.SettleWaitMs:0.0} ms; "
                           + $"ends off the walkable mesh {walk.Combat.EndsOffWalkable} (own hole {walk.Combat.OwnHoleOffWalkable}), not judged {walk.Combat.EndsUnverified}, on a stale field {walk.Combat.EndsOnStaleField}, "
                           + $"nav rebuilds in fights {walk.Combat.NavRebuildsInFight}; mis-chained {walk.Combat.MisChained - misch0}; most pending {walk.Combat.MostPending}, longest lead {SecondFace.Game.Play.Combat.LeadNow():0.00} s (the game's)");
                 if (unordered > 0) bad.Add($"{tag}: {unordered} root-applying play(s) the battle did not order (A1, Q1)");

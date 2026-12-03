@@ -28,9 +28,27 @@ namespace SecondFace.Tests
             return null;
         }
 
+        /// <summary>The Unity project's root (the folder holding Assets/SecondFace), found by walking up from the working directory: the
+        /// first folder d with d/Assets/SecondFace (Unity runs from unity/), else with d/unity/Assets/SecondFace (then d/unity: the Core CI
+        /// runs these under dotnet from the test binary's folder, where the working directory held no clip, ruled 2026-12-03 21:3xZ). Not
+        /// found fails; a missing clip stays a failure.</summary>
+        private static string ProjectRoot()
+        {
+            for (var d = new DirectoryInfo(Environment.CurrentDirectory); d != null; d = d.Parent)
+            {
+                if (Directory.Exists(Path.Combine(d.FullName, "Assets", "SecondFace"))) return d.FullName;
+                if (Directory.Exists(Path.Combine(d.FullName, "unity", "Assets", "SecondFace"))) return Path.Combine(d.FullName, "unity");
+            }
+            Assert.Fail($"the Unity project (Assets/SecondFace) not found from {Environment.CurrentDirectory} up");
+            return null;
+        }
+
+        /// <summary>A clip's .fbx in the Unity project (<see cref="ProjectRoot"/>).</summary>
+        private static string Fbx(string clip) => Path.Combine(ProjectRoot(), CombatMotion.Folder, clip + ".fbx");
+
         private static string Sha(string clip)
         {
-            var fbx = Path.Combine(Environment.CurrentDirectory, CombatMotion.Folder, clip + ".fbx");
+            var fbx = Fbx(clip);
             if (!File.Exists(fbx)) return null;
             using var sha = System.Security.Cryptography.SHA256.Create();
             return string.Concat(sha.ComputeHash(File.ReadAllBytes(fbx)).Select(b => b.ToString("x2")));
@@ -121,7 +139,7 @@ namespace SecondFace.Tests
                 var state = r.Value<string>("state"); var female = sex == "f";
                 if (!AimBlades.Has(state, female)) { wrong.Add($"{state}/{sex}: no row"); continue; }
                 if (Math.Abs(AimBlades.Of(state, female) - r.Value<double>("deg")) > 1e-6) wrong.Add($"{state}/{sex}: {AimBlades.Of(state, female)} against {r["deg"]}");
-                var fbx = Path.Combine(Environment.CurrentDirectory, CombatMotion.Folder, r.Value<string>("clip") + ".fbx");
+                var fbx = Fbx(r.Value<string>("clip"));
                 if (!File.Exists(fbx)) { wrong.Add($"{state}/{sex}: no clip {fbx}"); continue; }
                 using var sha = System.Security.Cryptography.SHA256.Create();
                 var hash = string.Concat(sha.ComputeHash(File.ReadAllBytes(fbx)).Select(b => b.ToString("x2")));

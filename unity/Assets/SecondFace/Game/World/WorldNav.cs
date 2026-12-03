@@ -72,8 +72,9 @@ namespace SecondFace.Game.World
             {
                 if (!_build.isDone) return;
                 _build = null; Area = _pending; Ready = true; Builds++;
+                T51Landed();   // TEMP R3
                 Changed?.Invoke();
-                if (_rebuildAfter && Target != null) { _rebuildAfter = false; Rebuild(Target.position); return; }
+                if (_rebuildAfter && Target != null) { _rebuildAfter = false; _t51Why = "a rebase's build again"; Rebuild(Target.position); return; }   // TEMP R3 (_t51Why)
             }
             var p = Target.position;
             var inner = Size / 2 - Margin;
@@ -81,9 +82,11 @@ namespace SecondFace.Game.World
             {
                 // (at most every two seconds: a place's pieces come in over a few frames)
                 if (Streamer == null || Seen() == _seen || Time.unscaledTime - _lastBuild < 2f) return;
+                _t51Why = "Seen() changed";   // TEMP R3
                 Rebuild(Area.center);
                 return;
             }
+            _t51Why = Builds > 0 ? "the target outside the inner area" : "the first build";   // TEMP R3
             Rebuild(p);
         }
 
@@ -93,6 +96,7 @@ namespace SecondFace.Game.World
         /// <summary>Builds round a point now (also when the walker is set down somewhere new).</summary>
         public void Rebuild(Vector3 centre)
         {
+            T51Asked(centre);   // TEMP R3
             var settings = PlaceNav.Settings();
             settings.overrideVoxelSize = true;
             settings.voxelSize = Voxel;
@@ -107,6 +111,98 @@ namespace SecondFace.Game.World
             // the data, world bounds built the walker's surroundings that far off, MRC §19.3)
             var local = new Bounds(_pending.center - _data.position, _pending.size);
             _build = NavMeshBuilder.UpdateNavMeshDataAsync(_data, settings, PlaceNav.Collect(_pending), local);
+        }
+
+        // ---- TEMP R3 (ruled 2026-12-03 21:05Z): why the mesh is rebuilt during fights. For each rebuild: the frame, the fight's turn, why
+        // (which branch), which part of Seen() changed (the built chunks added and removed since the last build, the places live then and
+        // now), the target and its offset from the inner area's centre, and the triangulation inside the fight's area (its box widened by
+        // the walkable field's 3 m reach) before the build is asked and after it lands: the triangles, their area and an order-free hash of
+        // their corners in world millimetres. Editor only; written to unity/test-results/nav_trace51.txt and the log (TRACE51n). Removed once
+        // the cause is ruled.
+        private string _t51Why = "called from outside";
+        private readonly System.Collections.Generic.HashSet<(int cx, int cz)> _t51Chunks = new();
+        private int _t51Live = -1;
+        private string _t51Pending;
+        private int _t51Frame = -1;
+        private static bool _t51Begun;
+
+        private static void T51Write(string line)
+        {
+#if UNITY_EDITOR
+            Debug.Log(line);
+            try
+            {
+                var path = System.IO.Path.GetFullPath(System.IO.Path.Combine(Application.dataPath, "..", "test-results", "nav_trace51.txt"));
+                if (!_t51Begun) { _t51Begun = true; System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(path)); System.IO.File.AppendAllText(path, $"---- run {System.DateTime.UtcNow:O}\n"); }
+                System.IO.File.AppendAllText(path, line + "\n");
+            }
+            catch (System.Exception e) { Debug.Log($"TRACE51n: the trace file not written ({e.Message})"); }
+#endif
+        }
+
+        private static (string Turn, Rect? Area) T51Fight()
+        {
+            var c = Object.FindFirstObjectByType<SecondFace.Game.Play.Combat>();
+            return c == null || !c.Active ? ("no fight", null) : (c.T51Turn(), c.T51FightRect());
+        }
+
+        private static string T51Hash(Rect? area)
+        {
+            if (area == null) return "no fight area";
+            var a = area.Value; const float reach = 3f;
+            double x0 = WorldOrigin.WorldX(a.xMin - reach), z0 = WorldOrigin.WorldZ(a.yMin - reach), x1 = WorldOrigin.WorldX(a.xMax + reach), z1 = WorldOrigin.WorldZ(a.yMax + reach);
+            var t = NavMesh.CalculateTriangulation(); var ix = t.indices; var vs = t.vertices;
+            ulong sum = 0, xor = 0; var n = 0; var m2 = 0.0;
+            var k = new (long X, long Y, long Z)[3];
+            for (var i = 0; i + 2 < ix.Length; i += 3)
+            {
+                Vector3 p = vs[ix[i]], q = vs[ix[i + 1]], r = vs[ix[i + 2]];
+                double mnx = WorldOrigin.WorldX(Mathf.Min(p.x, Mathf.Min(q.x, r.x))), mxx = WorldOrigin.WorldX(Mathf.Max(p.x, Mathf.Max(q.x, r.x)));
+                double mnz = WorldOrigin.WorldZ(Mathf.Min(p.z, Mathf.Min(q.z, r.z))), mxz = WorldOrigin.WorldZ(Mathf.Max(p.z, Mathf.Max(q.z, r.z)));
+                if (mxx < x0 || mnx > x1 || mxz < z0 || mnz > z1) continue;
+                n++;
+                m2 += System.Math.Abs((double)(q.x - p.x) * (r.z - p.z) - (double)(r.x - p.x) * (q.z - p.z)) / 2.0;
+                (long, long, long) K(Vector3 v) => ((long)System.Math.Round(WorldOrigin.WorldX(v.x) * 1000.0), (long)System.Math.Round(v.y * 1000.0), (long)System.Math.Round(WorldOrigin.WorldZ(v.z) * 1000.0));
+                k[0] = K(p); k[1] = K(q); k[2] = K(r);
+                System.Array.Sort(k);
+                ulong h = 14695981039346656037UL;
+                foreach (var (x, y, z) in k) foreach (var w in new[] { x, y, z }) for (var b = 0; b < 8; b++) { h ^= (byte)(w >> (8 * b)); h *= 1099511628211UL; }
+                sum += h; xor ^= h;
+            }
+            return $"{n} triangles, {m2:0.000} m2, hash {sum:x16}/{xor:x16}";
+        }
+
+        private void T51Asked(Vector3 centre)
+        {
+            var why = _t51Why; _t51Why = "called from outside";
+            var (turn, area) = T51Fight();
+            var now = new System.Collections.Generic.HashSet<(int cx, int cz)>();
+            if (Streamer != null) foreach (var key in Streamer.Built) now.Add(key);
+            var added = new System.Collections.Generic.List<string>(); var removed = new System.Collections.Generic.List<string>();
+            foreach (var key in now) if (!_t51Chunks.Contains(key)) added.Add($"{key.cx},{key.cz}");
+            foreach (var key in _t51Chunks) if (!now.Contains(key)) removed.Add($"{key.cx},{key.cz}");
+            var live = Streamer != null && Streamer.PlaceSpawner != null ? Streamer.PlaceSpawner.LiveCount : -1;
+            string Few(System.Collections.Generic.List<string> l) => l.Count == 0 ? "none" : string.Join(" ", l.GetRange(0, System.Math.Min(8, l.Count))) + (l.Count > 8 ? $" (+{l.Count - 8})" : "");
+            var tp = Target != null ? Target.position : centre;
+            var inner = Size / 2 - Margin;
+            var off = Builds > 0 ? $"({tp.x - Area.center.x:0.00}, {tp.z - Area.center.z:0.00}) m from the inner area's centre ({Area.center.x:0.0}, {Area.center.z:0.0}), inner half {inner:0.0} m"
+                                 : "no area built yet";
+            var before = area != null ? T51Hash(area) : "no fight";
+            if (_t51Pending != null) T51Write($"TRACE51n: the build asked at f{_t51Frame} asked again before it landed");
+            _t51Pending = turn; _t51Frame = Time.frameCount;
+            T51Write($"TRACE51n: rebuild asked f{Time.frameCount} ({Time.unscaledTime:0.00} s), builds so far {Builds}, why: {why}; the fight's turn: {turn}; "
+                     + $"Seen(): chunks {_t51Chunks.Count} -> {now.Count} (added {Few(added)}; removed {Few(removed)}), places live {_t51Live} -> {live}; "
+                     + $"target ({tp.x:0.00}, {tp.z:0.00}) {off}; centre asked ({centre.x:0.00}, {centre.z:0.00}); in the fight's area before: {before}");
+            _t51Chunks.Clear(); foreach (var key in now) _t51Chunks.Add(key);
+            _t51Live = live;
+        }
+
+        private void T51Landed()
+        {
+            var (turn, area) = T51Fight();
+            T51Write($"TRACE51n: rebuild landed f{Time.frameCount} (asked f{_t51Frame}, +{Time.frameCount - _t51Frame}), builds {Builds}; the fight's turn: {turn}; "
+                     + $"in the fight's area after: {(area != null ? T51Hash(area) : "no fight")}");
+            _t51Pending = null;
         }
     }
 }
