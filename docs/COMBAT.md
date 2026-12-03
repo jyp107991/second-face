@@ -271,6 +271,76 @@ lined up, and the walk's loop and joints read `Arrival.Left`.
 - **A reversal is slower, as captured.** Model A brakes a 180° turn to f(180°) of its approach, about 0.06 m/s from a jog, at the joint
   itself. A reversal walk (6 m in, 6 m back from a jog) takes about 4.7 s, against 2.8 s when the body was taken round early. The captures
   show the same: turn_180_b's slowest speed is 0.10 m/s.
+- **The walks that stood: the causes, removed at source (ruled 2026-12-03).** A walk "stalls" when it stays under 5 cm/s for half a
+  second, from half a second into the move, more than 10 cm from its goal; it "gives up" when the walk's own watchdog ends it there. In
+  u39 and u41t the fight's walks stalled and gave up at turns; traced (u38b, u41t, the offline runner over 400 random plans at 20 and
+  60 fps), five causes, each removed once where it arises:
+  - **The turns on the walkable mesh (`Plan.Of`'s `walkable`).** Each turn's arcs, as the line samples them, stay on the mesh the agent
+    walks: a straight step from one sampled point to the next meets none of its edges (`NavMesh.Raycast`). Where they leave it, the
+    turn's radius, and with it its speed (r = v²/a), shrinks until they fit, bisected to a millimetre: a lone corner down to a turn in
+    place on the corner itself, corners turned as one down to their single arc (r = e / (1 − cos θ)), else a corner less. The cause (u38b):
+    the outside arc swung off the mesh where a leg ran along its edge, the agent, held on the mesh, cancelled the velocity toward the
+    line, and the walk stood at the edge until it gave up.
+  - **The floor: the slowest speed the played gait can render (`Arrival.WalkFloor`).** `Pace` plays a body's walk clip at the rate
+    speed × hip_clip / (hip × speed_clip × stride). Between rates 0.8 and 1.25 a clip plays at a cadence of its own; below 0.8 of the
+    slowest walk clip (`Pace.RateMin`) Pace blends the walk with the idle, a shuffle. So the slowest speed a body's walk renders is
+    0.8 × speed_clip × (hip / hip_clip) × stride for its slowest walk clip: 0.785 m/s for the men's gait set 0 (walk_slow_b: 0.880 m/s,
+    actor hip 0.9337 m, stride 1.114), 0.845 for set 1 (walk_slow: 0.959, 0.9317, 1.097) at the source hip 0.935 m, and 0.939 for the
+    women (walk_f_b: 1.110, 0.8747, 0.989) at that hip, each scaled by the body's own hip. A turn slower than that would be walked as an
+    arc at a speed the legs cannot show; at the u41t near-reversal, model A's turn of 0.017 m/s on a radius under 0.5 mm dithered across
+    the fold until the walk gave up. **The rule, as the mesh rule:** corners turned as one whose turn is slower than the floor are turned
+    a corner less, until the group is fast enough or a lone corner; only a lone corner slower than the floor is turned in place, on the
+    corner, whatever made it slow (model A's share past a sharp angle, from a 3.2 m/s jog past about 116-123°; the mesh; or the stop
+    ahead, a corner within 8-12 cm of the walk's end). The walk stops on the corner at the stop's deceleration, turns and sets off from
+    rest; the corners after it are planned anew from rest. (A first form turned every slow group in place at its first corner: it stopped
+    the walk at slight bends, offline, and was replaced; groups below the floor span under 0.1 m, so the corpus's 400 plans are alike
+    under both.) A crouched walk plays the sneak, whose rate has no floor in `Pace`, so it has none and keeps only the mesh rule.
+    (Queued with the R4 family: a sneak played at a very low rate is slow motion; whether it needs a floor of its own.)
+  - **No speeding up into the stop (`Turn.Hold`).** A turn that ends nearer the walk's end than a stop from the pace takes, pace² / (2D)
+    (1.39 m from the fight's 3.2 m/s jog at D = 3.68 m/s², 0.10 m from the sneak's 0.85), leaves no room to reach the pace again: past it
+    the walk could only speed up and brake again, a rise and fall in its last steps (u41t: a turn the mesh shrank 0.44 m before the
+    stop). Past such a turn the walk holds the turn's speed, or less where the stop asks: min(V, sqrt(2 D d)). An arc's V is never under
+    the floor, so the held speed is always one the gait renders.
+  - **One definition of a turn passed (`Plan.Along`).** A turn is passed once the body's read is within `InPlace` (1 mm) of the turn's
+    end, for every turn, arcs as well as turns in place, and the read is then taken from that end. Two definitions (exactly at the end
+    for arcs, within `InPlace` for turns in place) let the walk hold at an in-place corner it had reached and stand there.
+  - **One frame bound for every turn (`Plan.Ahead`, `Plan.Aim`).** A frame's step is never aimed past the end of the first turn the
+    walk has not passed (as a turn in place already was). On a frame so bounded the rest of the step, step − |end − body|, goes on along
+    the curve past the turn's end under the same bound, so the walk keeps its speed and stays on the line; the turn is recorded passed
+    when the aim passes its end. The cause (the offline pre-check): a sneak's arc of a fraction of a millimetre at a reversal was stepped
+    over in one frame at 20 fps onto the return leg, which at the fold lies on the leg in: the step aimed at the body's own spot and the
+    walk stood.
+  - **A plan commanded every frame (the leg's switch).** On the frame a queued leg is set, the agent's path is pending; the walk's loop
+    issued no command then, and the agent steered itself for that frame, 1.66 mm short of the plan's step (median over 46 joints, u44): a
+    dip under the joint's floor at every switch (the 3 m legs of one fighter in every fight, u39 too). Every loop that walks a plan
+    (`CombatPresenter.Walk`: the walker's and the townsperson's) now commands every frame while a plan exists, the switch included: the
+    agent's own steering never moves a body that has a plan.
+- **Judged apart (`FightMoveTests`).** The test plans the same turns with its own code: the floor from the clip tables and the body's hip,
+  the sneak read from the animator each frame of the move, the turns in place, the groups turned a corner less, the held turns. A joint's
+  floor is capped by a turn held to before it. A rise's peak is taken from the end of the last turn the walk reached (a new acceleration
+  from a turn is a bell, not a rise), and past a held turn the walk has its own no-rise check: no frame faster than 1.15 × the held speed
+  + 0.05 m/s, to the walk's end or to a turn in place after it. The stalls are logged as defined above (the first form, from 10 cm on
+  from the start, missed the walk that gave up where it began, u39).
+  A speed read from one frame's step is held to a speed the game plans within its measured error (ruled 2026-12-03): the step's error
+  against its command, at most 0.0054 mm a frame (u44, 46 joints: the agent's float integration), over the frame's time, and at a joint
+  the judge's turn speed against the game's, 1.0e-4 m/s (u44): a measured input, not a formula difference, since the judge reads the turn's
+  approach from the body's own top speed, Share(cos θ) × that frame's step error over its time (to be measured in the judged frames
+  themselves, ruled 2026-12-03, with the next step). The stop blend is judged
+  in physical units: a fall of the locomotion's Speed counts past the stop's deceleration D times the frame's time plus that tolerance
+  (the fall over a quarter of the walk's Speed in a frame it replaced was frame-rate dependent); the frame the move ends in is the stop's
+  end and settle checks'.
+- **The evidence.** Offline (the runner steps exactly as the presenter does, 400 random plans at 20 and 60 fps, with all 64 sneak
+  micro-arc paths and the u41t near-reversal): stalls and give-ups 207 → 0, rises in the last half metre 8 → 0, the held no-rise check
+  0, the judge's agreement with the game unchanged. A frame bounded at a turn's end leaves the line by more than `InPlace` once at
+  20 fps (1.03 mm) and never at 60 fps. In game (u45, FightMoveTests and CombatQolTests,
+  the switch command and the judges above with it): stalls 0, give-ups 0, rises 0 (u39: 0, 0, 2); the switch's dips gone (the 3 m legs'
+  slowest frame 3.1915 m/s against a floor of 3.1916); the joint findings 13 (u39, the judge then) → 1, at the floor's precision
+  (−0.2e-4 m/s, a step 0.0066 mm under its command); the battle logs alike in every seed pair.
+  The stop blend judged in physical units flags 103 moves in u45 (the per-frame quarter flagged 9; u39 7, the 2 more u39's rises at the
+  same stops): in the last frames of a stop the command, sqrt(2 D d) sampled at each frame's start, falls faster than D (to 4.5 m/s² at
+  20-60 fps), the cause removed next at source (the frame's average of the brake).
+- **Information, out of scope:** at 20 fps a frame's straight step across an arc cuts its chord, up to about 5 mm off the line on
+  unbounded frames (a pre-existing error of stepping a curve in straight frames, far inside the width w).
 - **Tests.** `AWalkedTurnKeepsOutsideItsCornerWithinTheWidth` covers a 44° corner, a 147° corner, a 44 + 44 chamfer and a 180° reversal:
   model A's speed, the widest swing ≤ w, never inside, and the curve's length. The reversal is also walked (`WalkAReversal`), with
   the return leg on the line and 2 cm to either side, with and without a seeded 5 mm tracking error. The test reads a body on the leg
