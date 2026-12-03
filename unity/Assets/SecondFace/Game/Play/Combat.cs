@@ -280,7 +280,6 @@ namespace SecondFace.Game.Play
                 Morale = CombatRules.InitialMorale(def?.Courage ?? 60), Courage = def?.Courage, Natural = def?.Natural,
             };
             var u = new BattleUnit { C = c, Hostile = false };
-            u.Facing = Battle.Wrap(body.transform.eulerAngles.y);   // (the body's facing, as its place: the battle's input; ruled 2026-12-03)
             u.Place(WorldOrigin.WorldX(body.transform.position.x), WorldOrigin.WorldZ(body.transform.position.z));   // (the battle keeps the world's own terms)
             _bodies[u] = body.transform;
             _people[u] = body;
@@ -303,7 +302,6 @@ namespace SecondFace.Game.Play
             };
             var u = new BattleUnit { C = c, Hostile = hostile, Leader = p.Def.Leader == true };
             u.Place(WorldOrigin.WorldX(p.transform.position.x), WorldOrigin.WorldZ(p.transform.position.z));
-            u.Facing = Battle.Wrap(p.transform.eulerAngles.y);
             _bodies[u] = p.transform;
             _people[u] = p;
             p.Held = true;
@@ -400,7 +398,6 @@ namespace SecondFace.Game.Play
             _player = new BattleUnit { C = pc };
             var wp = Walkabout.Walker.transform.position;
             _player.Place(WorldOrigin.WorldX(wp.x), WorldOrigin.WorldZ(wp.z));
-            _player.Facing = Battle.Wrap(Walkabout.Walker.transform.eulerAngles.y);
             _bodies[_player] = Walkabout.Walker.transform;
             _controlled.Add(_player);
             units.Add(_player);
@@ -430,7 +427,6 @@ namespace SecondFace.Game.Play
             _battle.Difficulty = CombatDifficulty.For(DifficultyName != null ? DifficultyName() : "normal");
             _battle.EnemyHitMod = hitMod; _battle.EnemyDmgMul = dmgMul;
             _battle.Start(units, pit != null, ourMove || unaware.Count > 0);
-            Debug.Log($"TRACE43o: f{Time.frameCount} a fight begins: the game's rng state {g.RngState}, ourMove {ourMove}, unaware {unaware.Count}, pit {pit != null}; order: " + string.Join(", ", _battle.Order.Select(x => $"{x.C.Id} ({x.PX:0.00},{x.PZ:0.00})")));   // TEMP u50b3 (Q3)
             if (unaware.Count > 0) _battle.Surprise(unaware);
             Debug.Log("Combat: " + string.Join(", ", units.Select(x => $"{x.C.Name} ({(x == _player ? "you" : x.Hostile ? "hostile" : "ally")}, hp {x.C.Sheet.Hp})")) + (unaware.Count > 0 ? $"; {unaware.Count} caught unaware" : ""));
             Walkabout.Walker.GoTo(Walkabout.Walker.transform.position);
@@ -733,7 +729,6 @@ namespace SecondFace.Game.Play
         private void LateUpdate()
         {
             if (_pending.Count > 0) VerifyCarves(settle: false);   // (every carve made or cleared, verified each frame: its frames kept; no change made here, after the frame's NavMesh update)
-            ProbeSteps();
             RaiseEnds();
             // (on through the fight's last seconds too: the last numbers rise, the end is read)
             if (_hud == null || _battle == null || _hud.Root.parent == null) return;

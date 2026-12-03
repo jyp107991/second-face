@@ -32,13 +32,6 @@ namespace SecondFace.Core.Combat
         public bool Hostile;
         public bool Fled, Surrendered, Leader;
         public double PX, PZ;
-        /// <summary>The way the body faces (degrees about up from +z towards +x, Unity's Euler y, in (-180, 180]), set by the logic
-        /// alone: a move's last leg (<see cref="Battle.Moved"/>), what it aims at or strikes (<see cref="Battle.Face"/>: a long gun's
-        /// aim less its blade, <see cref="AimBlades"/>), an applied clip's own turn (<see cref="Battle.Shifted"/>); at the fight's start,
-        /// the body's. The presenter turns the body to each action's facing; the step mechanism carries a clip's travel by it. NaN: unset.</summary>
-        public double Facing = double.NaN;
-        /// <summary>The body is a woman's (the clips and the aim's blade differ by sex): set by the Unity side with the body.</summary>
-        public bool Female;
         /// <summary>Overwatch, an ambush, cover fire or a suppression held until this unit's next turn (null: none).</summary>
         public Watch Watch;
         /// <summary>Running for an exit (their nerve broke); <see cref="Fled"/> once out.</summary>
@@ -112,8 +105,6 @@ namespace SecondFace.Core.Combat
         public readonly List<BattleHit> Reactions = new();
         public bool Stopped;
         public double X, Z;
-        /// <summary>The mover's facing at the move's end (its last leg; NaN: unchanged).</summary>
-        public double Facing = double.NaN;
         public readonly List<string> Entered = new();
         public bool Escaped;
     }
@@ -458,7 +449,6 @@ namespace SecondFace.Core.Combat
             var o = Travel(u, path);
             if (!o.Stopped) u.Place(x, z);
             o.X = u.PX; o.Z = u.PZ;
-            o.Facing = FaceAlong(u, path);
             if (u.Fleeing && u.Alive && !u.Fled)
             {
                 var exits = Geometry?.Exits(u);
@@ -479,68 +469,15 @@ namespace SecondFace.Core.Combat
         /// unit where it then stands as on anyone standing (at its turn's start), the place itself never treated otherwise. The turn's sight
         /// lines and paths are asked again from the new place (the field's cover and heights are kept by place). A shift of
         /// <see cref="ShiftLogMin"/> or more is recorded in <see cref="Shifts"/>. Returns the metres the place moved.</summary>
-        public double Shifted(BattleUnit u, double x, double z, string why, double facing = double.NaN)
+        public double Shifted(BattleUnit u, double x, double z, string why)
         {
             if (u == null) return 0;
             double ox = u.PX, oz = u.PZ;
             var d = Tactics.Dist(ox, oz, x, z);
             u.Place(x, z);
-            if (!double.IsNaN(facing)) u.Facing = Wrap(facing);
             ClearTurnCaches();
             if (d >= ShiftLogMin) Shifts.Add(new BattleShift { Unit = u, FromX = ox, FromZ = oz, X = x, Z = z, Metres = d, Why = why });
             return d;
-        }
-
-        /// <summary>A heading from one place to another (degrees, Unity's Euler y, in (-180, 180]).</summary>
-        public static double Heading(double fx, double fz, double tx, double tz) => Wrap(Math.Atan2(tx - fx, tz - fz) * (180.0 / Math.PI));
-
-        /// <summary>An angle put in (-180, 180].</summary>
-        public static double Wrap(double deg)
-        {
-            deg %= 360.0;
-            if (deg > 180.0) deg -= 360.0; else if (deg <= -180.0) deg += 360.0;
-            return deg;
-        }
-
-        /// <summary>The aim the unit's weapon holds (<see cref="CombatMotion.Aim"/> of its arms, as the Unity side equips it; null: none).</summary>
-        public static string AimState(BattleUnit u)
-        {
-            if (u?.C == null) return null;
-            var (_, inst) = CombatRules.WeaponOf(u.C);
-            var item = inst != null && SecondFace.Core.Inventory.Items.Has(inst.Def) ? SecondFace.Core.Inventory.Items.Def(inst.Def) : null;
-            return CombatMotion.Aim(CombatMotion.For(item, u.C.Id).Arms);
-        }
-
-        /// <summary>The unit turned to a place for an action (ruled 2026-12-03, the determinism fix): its <see cref="BattleUnit.Facing"/>
-        /// from the logical places alone; for an aim, the heading less the blade of the aim its weapon holds (<see cref="AimBlades"/>: the
-        /// gun, not the chest, points at the place). Unchanged when the place is its own. Returns the facing (the action records it).</summary>
-        public double Face(BattleUnit u, double x, double z, bool aims = false)
-        {
-            if (u == null) return double.NaN;
-            if (Tactics.Dist(u.PX, u.PZ, x, z) < 1e-6) return u.Facing;
-            var h = Heading(u.PX, u.PZ, x, z);
-            if (aims) h = Wrap(h - AimBlades.Of(AimState(u), u.Female));
-            return u.Facing = h;
-        }
-
-        /// <summary>A move's facing: the heading of the leg its unit ends on (the last; the one a shot or the ground stopped it on).</summary>
-        private static double FaceAlong(BattleUnit u, IReadOnlyList<(double X, double Z)> path)
-        {
-            if (path == null || path.Count < 2) return double.NaN;
-            var last = -1;
-            for (var i = path.Count - 1; i >= 1; i--)
-            {
-                var (ax, az) = path[i - 1]; var (bx, bz) = path[i];
-                var len = Tactics.Dist(ax, az, bx, bz);
-                if (len < 1e-6) continue;
-                if (last < 0) last = i;
-                var t = ((u.PX - ax) * (bx - ax) + (u.PZ - az) * (bz - az)) / (len * len);
-                t = Math.Max(0, Math.Min(1, t));
-                if (Tactics.Dist(u.PX, u.PZ, ax + t * (bx - ax), az + t * (bz - az)) < 1e-3) return u.Facing = Heading(ax, az, bx, bz);
-            }
-            if (last < 0) return double.NaN;
-            var (lx, lz) = path[last - 1]; var (mx, mz) = path[last];
-            return u.Facing = Heading(lx, lz, mx, mz);
         }
 
         private MoveOutcome Travel(BattleUnit u, IReadOnlyList<(double X, double Z)> path)
@@ -616,9 +553,8 @@ namespace SecondFace.Core.Combat
             opts.Reaction = true;
             opts.Steady = wt.Mode == Watch.Ambush || wt.Mode == Watch.Suppress || Sheet.HasFlag(w.C.Sheet, "overwatch");
             if (wt.Mode == Watch.Ambush && w.Hidden && Sheet.HasFlag(w.C.Sheet, "sneak_crit")) opts.SureCrit = true;
-            var facing = Face(w, target.PX, target.PZ, aims: true);
             var res = CombatRules.ResolveAttack(Rng, w.C, target.C, opts);
-            var hit = new BattleHit { Attacker = w, Defender = target, Facing = facing, Result = res, Weapon = CombatRules.WeaponOf(w.C).def, Kind = wt.Mode == Watch.Suppress ? "suppression" : "reaction" };
+            var hit = new BattleHit { Attacker = w, Defender = target, Result = res, Weapon = CombatRules.WeaponOf(w.C).def, Kind = wt.Mode == Watch.Suppress ? "suppression" : "reaction" };
             Say($"{w.C.Name} fires on {target.C.Name} ({wt.Mode}).");
             foreach (var m in res.Messages) Say(m);
             wt.Fired = true;
@@ -733,7 +669,7 @@ namespace SecondFace.Core.Combat
             }
             att.C.Ap -= pv.Ap;
             att.Hidden = false;
-            var hit = new BattleHit { Attacker = att, Defender = def, Weapon = w, Kind = "attack", Facing = Face(att, def.PX, def.PZ, aims: true) };
+            var hit = new BattleHit { Attacker = att, Defender = def, Weapon = w, Kind = "attack" };
             // cover fire: the other side's held shots that see the attacker answer first
             foreach (var cf in Units.Where(o => o.InFight && o.Hostile != att.Hostile && o.Watch != null && (o.Watch.Mode == Watch.Cover || o.Watch.Mode == Watch.Guard)).ToList())
             {
@@ -771,7 +707,7 @@ namespace SecondFace.Core.Combat
                 if (CombatRules.IsMelee(dw) && Distance(att, def) <= CombatRules.MeleeReach(dw) && CombatRules.CanAttack(def.C).Ok)
                 {
                     var rr = CombatRules.ResolveAttack(Rng, def.C, att.C, OptsFor(def, att));
-                    var riposte = new BattleHit { Attacker = def, Defender = att, Result = rr, Weapon = dw, Kind = "riposte", Facing = Face(def, att.PX, att.PZ, aims: true) };
+                    var riposte = new BattleHit { Attacker = def, Defender = att, Result = rr, Weapon = dw, Kind = "riposte" };
                     Say($"{def.C.Name} answers the blow.");
                     foreach (var m in rr.Messages) Say(m);
                     AfterHit(riposte); History.Add(riposte); hit.Followups.Add(riposte);
@@ -783,7 +719,7 @@ namespace SecondFace.Core.Combat
                 if (next != null && CombatRules.CanAttack(att.C).Ok)
                 {
                     var cr = CombatRules.ResolveAttack(Rng, att.C, next.C, OptsFor(att, next));
-                    var cleave = new BattleHit { Attacker = att, Defender = next, Result = cr, Weapon = w, Kind = "cleave", Facing = Face(att, next.PX, next.PZ, aims: true) };
+                    var cleave = new BattleHit { Attacker = att, Defender = next, Result = cr, Weapon = w, Kind = "cleave" };
                     Say($"{att.C.Name} carries the blow on to {next.C.Name}.");
                     foreach (var m in cr.Messages) Say(m);
                     AfterHit(cleave); History.Add(cleave); hit.Followups.Add(cleave);
@@ -932,8 +868,6 @@ namespace SecondFace.Core.Combat
     public sealed class BattleHit
     {
         public BattleUnit Attacker, Defender;
-        /// <summary>The attacker's facing for this action, from the logical places (NaN: no turn): the presenter turns the body to it.</summary>
-        public double Facing = double.NaN;
         public AttackResult Result;
         public SecondFace.Core.Inventory.WeaponDef Weapon;
         public double BlastX, BlastZ, Blast;

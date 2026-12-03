@@ -136,22 +136,6 @@ namespace SecondFace.Game.People
             return (Clips[best].Speed, Mathf.Clamp(rate, 0.5f, 1.6f));
         }
 
-        // TEMP u50b2 (R3, ruled 2026-12-03): the writer of the legs' Speed in the 0.6 s after a fight's walk ends, logged when it raises it
-        // (the stack names the branch), with its input, the agent's state and the body's own step over the frame
-        private static readonly System.Collections.Generic.Dictionary<Animator, (float Until, Vector3 At, int Frame)> _t42 = new();
-        public static void T42Watch(Animator a, float seconds) { if (a != null) _t42[a] = (Time.time + seconds, a.transform.position, Time.frameCount); }
-        private static void T42Wrote(Animator a, float was, float speed, float s, float damp, float dt, bool sneaking)
-        {
-            var w = _t42[a]; var at = a.transform.position; var step = at - w.At; step.y = 0f; var frames = Time.frameCount - w.Frame;
-            _t42[a] = (w.Until, at, Time.frameCount);
-            var now = a.GetFloat(SpeedId);
-            if (now <= was + 0.005f) return;
-            var ag = a.GetComponentInParent<UnityEngine.AI.NavMeshAgent>();
-            var on = ag != null && ag.enabled && ag.isOnNavMesh;
-            Vector3 v = on ? ag.velocity : Vector3.zero, dv = on ? ag.desiredVelocity : Vector3.zero; v.y = 0f; dv.y = 0f;
-            Debug.Log($"TRACE42v: {a.transform.root.name} f{Time.frameCount} dt {dt * 1000f:0.0} Speed {was:0.000} -> {now:0.000} from input {speed:0.0000} m/s (clip speed {s:0.000}, damp {damp:0.00}, sneaking {sneaking}); agent {(ag == null ? "none" : ag.enabled ? "on" : "off")} v {v.magnitude:0.0000} dv {dv.magnitude:0.0000} path {(on && ag.hasPath ? 1 : 0)} stopped {(on && ag.isStopped ? 1 : 0)}; the body's step {step.magnitude * 1000f:0.000} mm over {frames} frame(s) ({(frames > 0 && dt > 0f ? step.magnitude / (dt * frames) : 0f):0.0000} m/s)");
-        }
-
         /// <summary>Sets "Speed" and "LocoRate" (and "SneakRate" when sneaking) for a body moving at <paramref name="speed"/> m/s.</summary>
         public static void Set(Animator a, float speed, bool sneaking = false, float damp = 0.12f, float dt = -1f)
         {
@@ -159,10 +143,8 @@ namespace SecondFace.Game.People
             if (dt < 0f) dt = Time.deltaTime;
             var hip = Hip(a);
             var (s, rate) = For(speed, hip, ClipsOf(a), Female(a));
-            var t42 = _t42.Count > 0 && _t42.TryGetValue(a, out var w42) && Time.time <= w42.Until ? a.GetFloat(SpeedId) : float.NaN;   // TEMP u50b2 (R3)
             if (damp > 0f) { a.SetFloat(SpeedId, s, damp, dt); a.SetFloat(RateId, rate, damp, dt); }
             else { a.SetFloat(SpeedId, s); a.SetFloat(RateId, rate); }
-            if (!float.IsNaN(t42)) T42Wrote(a, t42, speed, s, damp, dt, sneaking);   // TEMP u50b2 (R3)
             if (sneaking) a.SetFloat(SneakRateId, Mathf.Clamp(speed * SneakHip / (hip * SneakSpeed), 0f, 1.6f), 0.1f, dt);
         }
     }

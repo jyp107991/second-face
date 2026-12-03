@@ -73,9 +73,7 @@ namespace SecondFace.Game.Play
         /// <summary>Shrunk: the walkable mesh shrank its radius, and with it its speed; a radius of 0 is a turn in place at its corner (the mesh's,
         /// or a lone corner slower than the played gait can render). Hold: it ends nearer the walk's end than a stop from the pace takes, so the walk holds
         /// its speed past it, never speeding up again into the stop (<see cref="Plan.Limit"/>).</summary>
-        /// <summary>A turn of a walk's plan: from S0 to S1 along its line, at V; its path corners First..Last; End, the index in the line of
-        /// its end's point (the line's last point when the turn ends on the walk's goal, ruled 2026-12-03, R2).</summary>
-        public struct Turn { public float S0, S1, V, Approach, CosT, R; public int First, Last, End; public bool Shrunk, Hold; }
+        public struct Turn { public float S0, S1, V, Approach, CosT, R; public int First, Last; public bool Shrunk, Hold; }
 
         /// <summary>The slowest speed a body's walk can render (ruled 2026-12-03): its slowest walk clip's natural speed on this body, the
         /// clip's speed scaled by the body's hip height over its actor's and by the clip's stride on the body, as <see cref="SecondFace.Game.People.Pace"/> plays
@@ -187,7 +185,7 @@ namespace SecondFace.Game.Play
                     plan.Add(pts[k]);
                     var t = new Turn { S0 = plan.Length, V = v, Approach = approach, CosT = Mathf.Cos(theta), R = g.R, First = k, Last = j, Shrunk = shrunk };
                     foreach (var q in g.Points) plan.Add(q);
-                    t.S1 = plan.Length; t.End = plan.Line.Count - 1;
+                    t.S1 = plan.Length;
                     plan.Turns.Add(t);
                     vOut = v; k = j + 1;
                 }
@@ -337,8 +335,8 @@ namespace SecondFace.Game.Play
             {
                 while (true)
                 {
-                    float ahead = from + 2f, entered = float.NegativeInfinity; bool bounded = false, last = false;
-                    foreach (var tn in Turns) if (tn.S1 > from) { if (tn.S1 <= ahead) { ahead = tn.S1; bounded = true; last = tn.End == Line.Count - 1; } break; }
+                    float ahead = from + 2f, entered = float.NegativeInfinity; var bounded = false;
+                    foreach (var tn in Turns) if (tn.S1 > from) { if (tn.S1 <= ahead) { ahead = tn.S1; bounded = true; } break; }
                     foreach (var tn in Turns) { if (tn.S0 > from) break; entered = tn.S0; }
                     float best = float.MaxValue, along = from;
                     for (var i = 1; i < Line.Count; i++)
@@ -351,10 +349,7 @@ namespace SecondFace.Game.Play
                         if (d < best) { best = d; along = t >= 1f ? _s[i] : _s[i - 1] + t * len; }
                     }
                     var next = Mathf.Max(from, along);
-                    // (a turn whose end is the line's last point has no stretch after it to read on from: it ends on the walk's spot, read as
-                    // it is, ruled 2026-12-03, R2; passed within InPlace of it, the plan's remainder read 0 with the body 0.2-0.99 mm short of
-                    // the goal and the walk stood there, the 8 "no closer" ends of u50b and u50x)
-                    if (!bounded || last || next < ahead - InPlace) return next;
+                    if (!bounded || next < ahead - InPlace) return next;
                     from = Mathf.Max(next, ahead);
                 }
             }
