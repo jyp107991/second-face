@@ -239,6 +239,59 @@ namespace SecondFace.Tests
             Assert.That(wrong, Is.Empty, string.Join("\n", wrong));
         }
 
+        /// <summary>(ruled 2026-12-03, P4 and P7) An applied clip's body follows the clip's own data at the body's own scale: a man and a woman,
+        /// each scaled 1.1 and turned 30 degrees, crouch into cover (cover_down, its root applied); at the play's end the body lies where its
+        /// anchor plus the window's path at the play's last time, turned by the anchor's facing and scaled by humanScale x the animator's lossy
+        /// scale over the row's, puts it, within 1 mm (computed here apart from the fighter), the play runs to its cut, and its scale is the
+        /// lossy one (unscaled, the end would lie a tenth of the travel off).</summary>
+        [UnityTest, Timeout(600000)]
+        public IEnumerator AnAppliedClipEndsOnItsDataAtTheBodysScale()
+        {
+            yield return Arena();
+            var wrong = new List<string>();
+            foreach (var id in new[] { Man, Woman })
+            {
+                var v = Person(id, new Vector3(id == Man ? -2f : 2f, 0f, 0f), "w_carbine556");
+                v.Body.localScale = Vector3.one * 1.1f;
+                v.Body.rotation = Quaternion.Euler(0f, 30f, 0f);
+                var f = v.Fighter;
+                yield return Wait(1.2f);
+                var started = false; var ended = false; var endAt = Vector3.zero; var endT = -1f; var endYaw = 0f;
+                void S(Fighter x, string state, string clip) { if (x == f && state == "cover_down") started = true; }
+                void E(Fighter x, string state, bool walk) { if (x == f && state == "cover_down") { ended = true; endAt = x.Body.position; endT = x.AppliedEndT; endYaw = x.Body.eulerAngles.y; } }
+                Fighter.AppliedRootStarted += S; Fighter.AppliedRootEnded += E;
+                try
+                {
+                    v.OnStance("crouch");
+                    for (var w = 0f; w < 2f && !started; w += Time.deltaTime) yield return null;
+                    if (!started) { wrong.Add($"{id}: cover_down never applied its root ({f.Current})"); continue; }
+                    var row = f.AnchorRow; var at = f.AnchorAt; var facing = f.AnchorFacing; var scale = f.AnchorScale;
+                    var a = f.Animator;
+                    var want = a.humanScale * a.transform.lossyScale.y / row.HumanScale;
+                    if (Mathf.Abs(a.transform.lossyScale.y - 1.1f) > 1e-4f) wrong.Add($"{id}: the animator's lossy scale {a.transform.lossyScale.y:0.0000}, not 1.1");
+                    if (Mathf.Abs(scale - (float)want) > 1e-5f) wrong.Add($"{id}: the play's scale {scale:0.00000}, not humanScale x lossy over the row's {want:0.00000}");
+                    for (var w = 0f; w < 4f && !ended; w += Time.deltaTime) yield return null;
+                    if (!ended) { wrong.Add($"{id}: cover_down still applying after 4 s"); continue; }
+                    row.At(endT, out var px, out var pz, out _);
+                    double k = a.humanScale * 1.1 / row.HumanScale, r = facing * System.Math.PI / 180.0, c = System.Math.Cos(r), sn = System.Math.Sin(r);
+                    var ex = at.x + (px * c + pz * sn) * k; var ez = at.z + (-px * sn + pz * c) * k;
+                    var off = new Vector2(endAt.x - (float)ex, endAt.z - (float)ez).magnitude;
+                    var unscaled = new Vector2((float)(px * (1.1 - 1.0) * a.humanScale / row.HumanScale), (float)(pz * (1.1 - 1.0) * a.humanScale / row.HumanScale)).magnitude;
+                    var len = f.Set.Length("cover_down", f.Female);
+                    var frame = 2f * Time.deltaTime / Mathf.Max(0.1f, len);
+                    Debug.Log($"CombatMotionPlayTests: {id} cover_down ({row.Clip}) at scale 1.1: ended {off * 1000f:0.00} mm from its data (unscaled it would be {unscaled * 1000f:0.0} mm off), "
+                              + $"end t {endT:0.000} of cut {row.Cut:0.000}, yaw {endYaw:0.000} against its facing {facing:0.000}, anchor by {f.AnchorBy}");
+                    if (off > 0.001f) wrong.Add($"{id}: cover_down ended {off * 1000f:0.00} mm from its data's end (anchor + path x humanScale x lossy)");
+                    if (endT < row.Cut - frame) wrong.Add($"{id}: cover_down's play ended at {endT:0.000}, short of its cut {row.Cut:0.000}");
+                    if (Mathf.Abs(Mathf.DeltaAngle(endYaw, (float)facing)) > 0.01f) wrong.Add($"{id}: the body turned {Mathf.DeltaAngle((float)facing, endYaw):0.000} deg in a clip that does not turn");
+                }
+                finally { Fighter.AppliedRootStarted -= S; Fighter.AppliedRootEnded -= E; }
+                Object.Destroy(v.Body.gameObject);
+                yield return null;
+            }
+            Assert.That(wrong, Is.Empty, string.Join("\n", wrong));
+        }
+
         /// <summary>A long gun's aim is held from the moment it is reached until it has been quiet for the lowering delay, however
         /// long the aim took (a wide turn onto a target at the side, the raise, the facing learnt: longer than the delay); and a
         /// shot asked while the gun is coming down raises it again before the round leaves it. (The quiet was counted from the
@@ -525,11 +578,13 @@ namespace SecondFace.Tests
                     var who = $"{id} with {item ?? "fists"}";
                     var low = new List<float>(); var planted = 0; var fast = 0; var knees = new List<float>();
                     Vector3 wasL = Vector3.zero, wasR = Vector3.zero; var have = false;
-                    var done = false;
+                    var done = false; var t41 = false;
                     IEnumerator Act()
                     {
                         yield return Wait(1.5f);
+                        t41 = arms == Arms.Rifle;
                         if (arms != Arms.Unarmed) { v.Unit.Watch = new Watch(); v.OnHold(Watch.Overwatch); yield return v.OnAim(target); yield return Wait(2f); v.Unit.Watch = null; }
+                        t41 = false;
                         v.OnStance("crouch"); yield return Wait(3f);
                         v.OnStance("stand"); yield return Wait(2f);
                         v.OnYield(); yield return Wait(2f);
@@ -539,6 +594,10 @@ namespace SecondFace.Tests
                     while (!done)
                     {
                         yield return null;
+                        // TEMP u50d trace (b): the long gun's aim, frame by frame: the body's yaw, each knee as measured and as the fight's feet found it
+                        if (t41) Debug.Log($"TRACE41b: {who} f{Time.frameCount} {f.Current} p {f.Progress(f.Current):0.000} tr {a.IsInTransition(a.GetLayerIndex(CombatMotion.FullLayer))} w {f.FullWeight:0.00} yaw {v.Body.eulerAngles.y:0.000} "
+                                           + $"knee {Knee(a, true):0.0}/{Knee(a, false):0.0} in {f.T41Feet.x:0.0}/{f.T41Feet.y:0.0} hold {f.T41Feet.z * 1000f:0.0}/{f.T41Feet.w * 1000f:0.0} mm sink {f.T41Sink * 1000f:0.0} "
+                                           + $"planted {f.Planted.x:0}/{f.Planted.y:0} step {f.T41Step.x:0}/{f.T41Step.y:0} sole {f.SoleOver.x * 1000f:0.0}/{f.SoleOver.y * 1000f:0.0} mm");
                         var s = CombatMotion.State(f.Current);
                         if (s == null || f.FullWeight < 0.99f || !(s.Gate is "guard" or "ready" or "aim" or "aim_pistol" or "crouch" or "yield")) { have = false; continue; }
                         low.Add(Mathf.Min(f.SoleOver.x, f.SoleOver.y));
