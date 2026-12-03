@@ -60,7 +60,7 @@ namespace SecondFace.Game.Play
             var until = Time.time + PlaceholderUnitView.LegSeconds * (_legsLeft.GetValueOrDefault(u) + 1) + (v?.LeadInBound ?? 0f);
             // (ruled 2026-12-03, P3: the move's end is the arrival, before its end turn; "done standing" is Stood's)
             while (v != null && v.Walking && Time.time < until) yield return null;
-            RaiseEnd(u, "arrive");   // TEMP u50b6d (B probe): the label
+            RaiseEnd(u);
         }
 
         /// <summary>The most a body's end turn may take after its arrival (s), the slowest pace's half turn and beat with room (P3's bound).</summary>
@@ -84,15 +84,10 @@ namespace SecondFace.Game.Play
         /// <summary>The goal of the last leg queued onto a unit's walk, by unit: the goal the next leg queued walks on from (its MoveEnded's).</summary>
         private readonly Dictionary<BattleUnit, Vector3> _queuedTo = new();
 
-        // TEMP u50b6d (B probe, ruled 2026-12-03 18:55Z, log only): a move id per Move, the id of the end kept for each unit
-        private int _t47N; private readonly Dictionary<BattleUnit, int> _t47Id = new();
-        private void T47(string what, BattleUnit u, int id, Vector3 goal) => Debug.Log($"TRACE47b: stage {what} {u?.C?.Id} f{Time.frameCount} move#{id} goal ({goal.x:0.000},{goal.z:0.000}){(u != null && _ends.TryGetValue(u, out var ke) ? $"; AN END STILL KEPT for move#{_t47Id.GetValueOrDefault(u)} goal ({ke.Goal.x:0.000},{ke.Goal.z:0.000})" : "")}");
-
-        private void RaiseEnd(BattleUnit u, string t47 = "frame")
+        private void RaiseEnd(BattleUnit u)
         {
             if (u == null || !_ends.TryGetValue(u, out var e)) return;
             _ends.Remove(u); _legsLeft.Remove(u); _queuedTo.Remove(u);
-            Debug.Log($"TRACE47b: stage end({t47}) {u.C.Id} f{Time.frameCount} move#{_t47Id.GetValueOrDefault(u)} goal ({e.Goal.x:0.000},{e.Goal.z:0.000})");   // TEMP u50b6d (B probe)
             MoveEnded?.Invoke(u, e.Body, e.Goal);
         }
 
@@ -309,7 +304,6 @@ namespace SecondFace.Game.Play
                 left -= seg;
             }
             var theirs = Theirs(u);
-            var t47Id = ++_t47N;   // TEMP u50b6d (B probe)
             var record = theirs ? null : _battle.BeginMove(u);
             var startAt = body.position; var startFacing = body.rotation;
             double goalX = WorldOrigin.WorldX(goal.x), goalZ = WorldOrigin.WorldZ(goal.z);   // (the battle's own terms, kept across the walk's yields)
@@ -335,12 +329,10 @@ namespace SecondFace.Game.Play
                     var t43Ends = _ends.ContainsKey(u); var t43View = T43View(v);   // TEMP u50b3 (Q3)
                     if (chained && _ends.ContainsKey(u) && v.Queue(goal, corners, () =>
                         {
-                            Debug.Log($"TRACE47b: stage end(joint) {u.C.Id} f{Time.frameCount} move#{_t47Id.GetValueOrDefault(u)} goal ({was.x:0.000},{was.z:0.000})");   // TEMP u50b6d (B probe)
                             MoveEnded?.Invoke(u, body, was);
-                            _ends[u] = (body, goal); _t47Id[u] = t47Id;   // TEMP u50b6d (B probe): the id
+                            _ends[u] = (body, goal);
                             if (_legsLeft.TryGetValue(u, out var n)) _legsLeft[u] = System.Math.Max(0, n - 1);
                             BeginAtJoint = true;
-                            T47("begin(joint)", u, t47Id, goal);   // TEMP u50b6d (B probe)
                             try { MoveBegun?.Invoke(u, body, from, goal, metres, corners); }
                             finally { BeginAtJoint = false; }
                         }))
@@ -351,25 +343,22 @@ namespace SecondFace.Game.Play
                         var t43F = Time.frameCount;   // TEMP u50b3 (Q3)
                         if (chained) Debug.Log($"TRACE43q: {u.C.Id} f{t43F} a chained move of {metres:0.00} m not walked on: its last move's end {(t43Ends ? "kept" : "gone")}; the view at the issue: {t43View}; after the queue's refusal: {T43View(v)}");   // TEMP u50b3 (Q3)
                         if (chained) { yield return Arrive(u); var t43A = Time.frameCount; /* (S4: no Stood: the move cancels the end turn) */ Debug.Log($"TRACE43q: {u.C.Id} f{Time.frameCount} the chained move begins: arrived f{t43A} (+{t43A - t43F}), stood +{Time.frameCount - t43A}"); }   // TEMP u50b3 (Q3)
-                        T47("begin(walked on)", u, t47Id, goal);   // TEMP u50b6d (B probe)
                         MoveBegun?.Invoke(u, body, from, goal, metres, corners);
-                        _ends[u] = (body, goal); _queuedTo.Remove(u); _t47Id[u] = t47Id;   // TEMP u50b6d (B probe): the id
+                        _ends[u] = (body, goal); _queuedTo.Remove(u);
                         v.FaceWalk(moved.Facing);
                         yield return v.OnMove(goal, corners, false);
-                        if (!v.Walking) RaiseEnd(u, "after its walk");   // TEMP u50b6d (B probe): the label
+                        if (!v.Walking) RaiseEnd(u);
                     }
                 }
                 else
                 {
                     if (chained) Debug.Log($"TRACE43q: {u.C.Id} f{Time.frameCount} a chained move of {metres:0.00} m not walked on: {(record != null ? "the player's record" : "")} {moved.Reactions.Count} reaction(s) to play at its end; the view: {T43View(v)}");   // TEMP u50b3 (Q3)
                     if (chained) yield return Arrive(u);   // (S4, ruled 2026-12-03 16:25Z: not done standing first; the move cancels its end turn and walks on)
-                    T47("begin(waited)", u, t47Id, goal);   // TEMP u50b6d (B probe)
                     MoveBegun?.Invoke(u, body, from, goal, metres, corners);
                     _walkingNow = u;
                     v.FaceWalk(moved.Facing);
                     try { yield return v.OnMove(goal, corners, true); }
                     finally { _walkingNow = null; }
-                    Debug.Log($"TRACE47b: stage end(waited) {u.C.Id} f{Time.frameCount} move#{t47Id} goal ({goal.x:0.000},{goal.z:0.000})");   // TEMP u50b6d (B probe)
                     MoveEnded?.Invoke(u, body, goal);
                 }
             }
