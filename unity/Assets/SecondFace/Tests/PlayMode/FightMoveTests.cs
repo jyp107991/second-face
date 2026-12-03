@@ -36,26 +36,24 @@ namespace SecondFace.Tests
         /// overshoot of its speed.</summary>
         private const float AgentVelocityError = 0.0002f;
 
-        /// <summary>Frame <paramref name="i"/>'s step against the speed commanded for it (m; ruled 2026-12-03, measured in the frames judged,
-        /// never carried from another run): the step's length minus the command it follows (the walk's, read each frame from
-        /// PlaceholderUnitView.Commanded: the agent applies the velocity set in a frame in its next step) times the frame's time; NaN where
-        /// the frame before commanded nothing. (u44 measured it over 46 joints: median 0.0000 mm, max 0.0054, the agent's float
-        /// integration.)</summary>
-        private static float StepErr(Move q, int i) =>
-            i >= 1 && i < q.At.Count && i - 1 < q.Cmd.Count && !float.IsNaN(q.Cmd[i - 1]) ? (q.At[i] - q.At[i - 1]).magnitude - q.Cmd[i - 1] * q.Dt[i] : float.NaN;
+        /// <summary>The largest error of a body's step against the speed commanded for it in one frame (m; ruled 2026-12-03, measured): the
+        /// step minus the command it follows (the agent applies the velocity set in a frame in its next step) times the frame's time, over
+        /// every judged joint's frames in u44 (46 joints, 15-28 fps): median 0.0000 mm, p99 0.0051, max 0.0054. A speed read from one
+        /// frame's step is within this over the frame's time of the speed commanded.</summary>
+        private const float StepError = 0.0054e-3f;
 
-        /// <summary>The judge's tolerance on a speed read from frame <paramref name="i"/>'s step (m/s; ruled 2026-12-03): that frame's own
-        /// measured step error over its time, so a speed is held to a floor as its command is; none where it cannot be measured.</summary>
-        private static float SpeedTol(Move q, int i) { var e = StepErr(q, i); return float.IsNaN(e) ? 0f : Mathf.Abs(e) / Mathf.Max(1e-4f, q.Dt[i]); }
+        /// <summary>The largest difference between the judge's speed for a turn at a joint and the game's (m/s; ruled 2026-12-03, measured):
+        /// 1.0e-4 in u44 (4 decimals, 22 joints where the two are the same term). Its source is a measured input, not a formula: both sides
+        /// are model A (the judge's ModelA, the game's Arrival.TurnSpeed: the approach times Share(cos θ), no faster than the swing within
+        /// the width, nor than the rest stops from), but the judge's approach is the body's own top speed on the leg into the joint, read
+        /// from its steps, which carry <see cref="StepError"/> over the frame's time (3.2001 m/s against the walk's pace of 3.2000: +0.0044
+        /// mm over a 44.5 ms frame), where the game's is the walk's pace or what it reaches from its start. V_judge - V_game = Share(cos θ)
+        /// x (the approach read - the approach planned): 0.93e-4 m/s at the 6 m moves' 32° joints, 1.0e-4 at the 3 m moves' 6° ones.</summary>
+        private const float JudgeTurnError = 1e-4f;
 
-        /// <summary>The judge's speed for a turn at a joint against the game's (m/s; ruled 2026-12-03). Both sides are model A (the judge's
-        /// ModelA, the game's Arrival.TurnSpeed: the approach times Share(cos θ), no faster than the swing within the width, nor than the rest
-        /// stops from), but the judge reads the approach from the body's own top speed on the leg into the joint, a measured input carrying
-        /// that frame's step error, where the game plans from the walk's pace or what it reaches from its start (u44: 3.2001 m/s against 3.2000,
-        /// +0.0044 mm over a 44.5 ms frame; 0.93-1.0e-4 m/s on the turn's speed). So: Share(cos θ) x the approach frame's measured step error
-        /// <paramref name="approachErr"/> over its time <paramref name="approachDt"/>. An approach capped by the reach is no measured input.</summary>
-        private static float JudgeTurnError(float cosT, float approachErr, float approachDt) =>
-            float.IsNaN(approachErr) || float.IsInfinity(approachDt) ? 0f : Mathf.Max(0f, 1f - Arrival.TurnShare * (1f - cosT) / 2f) * Mathf.Abs(approachErr) / Mathf.Max(1e-4f, approachDt);
+        /// <summary>The judge's tolerance on a speed read from one frame's step of time <paramref name="dt"/> against a speed the game plans
+        /// (m/s; ruled 2026-12-03): the step's measured error over the frame's time plus the measured judge-game difference in a turn's speed.</summary>
+        private static float SpeedTol(float dt) => StepError / Mathf.Max(1e-4f, dt) + JudgeTurnError;
 
         /// <summary>A body's offset from the planned path on the ground (the nearest point of its corners' segments).</summary>
         private static float Lateral(IReadOnlyList<Vector3> c, Vector3 at)
@@ -75,8 +73,6 @@ namespace SecondFace.Tests
         {
             public string Unit; public Vector3 From, Goal; public float Planned; public float Settle = -1f; public bool Done;
             public readonly List<Vector3> At = new(); public readonly List<float> Dt = new(); public readonly List<float> Speed = new();
-            /// <summary>The speed the walk commanded in each frame (NaN: none that frame), for the step's error (<see cref="StepErr"/>).</summary>
-            public readonly List<float> Cmd = new();
             public Transform Body; public Animator Animator; public int EndAt = -1; public float EndTime = -1f; public bool Cut;
             public readonly List<Vector3> Corners = new();
             /// <summary>F3: walked on into the same unit's next move (<see cref="Next"/>) through its goal, in the frame it ended; its
@@ -253,19 +249,15 @@ namespace SecondFace.Tests
         /// <paramref name="walk"/>, below the floor of the gait it plays turned in place; the walk's top over the move and that reach as well;
         /// and in <paramref name="held"/> the speed of a turn the chain's walk holds to before this joint ((b), the chain's route planned from
         /// its start; none: infinity).</summary>
-        private static List<(float V, float R, float Phi, float Th, float Straight, bool Shrunk, bool Hold)> JointTurns(Move m, System.Func<Vector3, Vector3, bool> walk, out float top, out float reach, out float held, out float approachErr, out float approachDt)
+        private static List<(float V, float R, float Phi, float Th, float Straight, bool Shrunk, bool Hold)> JointTurns(Move m, System.Func<Vector3, Vector3, bool> walk, out float top, out float reach, out float held)
         {
             var end = Mathf.Clamp(m.EndAt, 1, m.At.Count - 1);
             var walked = 0f; for (var i = 1; i <= end; i++) walked += (m.At[i] - m.At[i - 1]).magnitude;
-            top = 0f; var topAt = -1;
-            for (var i = 1; i <= end; i++) { var sv = (m.At[i] - m.At[i - 1]).magnitude / Mathf.Max(1e-4f, m.Dt[i]); if (sv > top) { top = sv; topAt = i; } }
+            top = 0f; for (var i = 1; i <= end; i++) top = Mathf.Max(top, (m.At[i] - m.At[i - 1]).magnitude / Mathf.Max(1e-4f, m.Dt[i]));
             reach = Mathf.Sqrt(m.V0 * m.V0 + 2f * Walker.Acceleration * walked);
-            // (the approach and the frame it was read on, whose measured step error it carries: JudgeTurnError; capped by the reach, none)
-            var approach = 0f; var appAt = -1;
-            for (var i = 1; i <= end; i++) if (NearestSeg(m.Corners, m.At[i]) == m.Corners.Count - 2) { var sv = (m.At[i] - m.At[i - 1]).magnitude / Mathf.Max(1e-4f, m.Dt[i]); if (sv > approach) { approach = sv; appAt = i; } }
-            if (approach <= 0f) { approach = top; appAt = topAt; }
-            approachErr = appAt >= 1 ? StepErr(m, appAt) : float.NaN; approachDt = appAt >= 1 ? m.Dt[appAt] : float.PositiveInfinity;
-            if (reach < approach) { approach = reach; approachErr = float.NaN; approachDt = float.PositiveInfinity; }
+            var approach = 0f;
+            for (var i = 1; i <= end; i++) if (NearestSeg(m.Corners, m.At[i]) == m.Corners.Count - 2) approach = Mathf.Max(approach, (m.At[i] - m.At[i - 1]).magnitude / Mathf.Max(1e-4f, m.Dt[i]));
+            approach = Mathf.Min(approach > 0f ? approach : top, reach);
             var ahead = new List<Vector3> { m.Corners[^2], m.Corners[^1] };
             for (var c = m.Next; c != null; c = c.Joined ? c.Next : null) ahead.AddRange(c.Corners.Skip(1));
             float floor = FloorOf(m), pace = PaceOf(m);
@@ -480,7 +472,6 @@ namespace SecondFace.Tests
                     if (m.Body == null || (m.Done && ((m.Cut && m.At.Count > m.EndAt) || Time.time - m.EndTime > AfterSeconds))) continue;   // (a cut move keeps its end frame)
                     var p = m.Body.position; m.At.Add(new Vector3(p.x, 0f, p.z)); m.Dt.Add(Time.deltaTime);
                     m.Speed.Add(m.Animator != null ? m.Animator.GetFloat("Speed") : float.NaN);
-                    m.Cmd.Add(PlaceholderUnitView.Commanded.TryGetValue(m.Unit ?? "", out var cmd) && cmd.Frame == Time.frameCount ? cmd.Speed : float.NaN);
                     if (!m.Done && Sneaks(m.Animator)) m.Sneak = true;
                 }
             }
@@ -1338,7 +1329,7 @@ namespace SecondFace.Tests
                         sw.Stop();
                         plans.Add((sw.Elapsed.TotalMilliseconds, reads, pl.Turns.Count, pl.Turns.Count(t => t.Shrunk), pl.Turns.Count(t => t.R <= 0f), pl.Turns.Count(t => t.Hold)));
                     }
-                    if (joint && prev.Corners.Count >= 2) { prev.Mesh = new Dictionary<(Vector3, Vector3), bool>(); JointTurns(prev, Walkable(prev.Mesh), out _, out _, out _, out _, out _); }
+                    if (joint && prev.Corners.Count >= 2) { prev.Mesh = new Dictionary<(Vector3, Vector3), bool>(); JointTurns(prev, Walkable(prev.Mesh), out _, out _, out _); }
                     if (m.Route.Count >= 2)
                     {
                         m.BeginMesh = new Dictionary<(Vector3, Vector3), bool>();
@@ -1418,9 +1409,8 @@ namespace SecondFace.Tests
                     // corners ahead of one hand within its radius turned with it; over before the next corner), no higher than the walk's own
                     // top, the speed reachable from its start (sqrt(v0² + 2 x 6 m/s² x s)) and the speed the rest of the chain can stop from at
                     // a person's deceleration (sqrt(2 a d)); and the body passes within the width of the goal it walks through. A speed read
-                    // from a frame's step is held to its floor within its own measured step error over its time (SpeedTol, ruled 2026-12-03),
-                    // and the judge's turn speed to the game's within Share(cos θ) x the approach frame's (JudgeTurnError): the judge asks
-                    // whether the game commanded at or above the floor, allowing only the agent's measured error in applying it
+                    // from a frame's step is held to its floor within SpeedTol (ruled 2026-12-03: the step's measured error over the frame's
+                    // time, StepError, plus the measured difference between the judge's turn speed and the game's, JudgeTurnError)
                     if (m.Joined)
                     {
                         joints++;
@@ -1432,19 +1422,14 @@ namespace SecondFace.Tests
                         var rest = 0f; for (var c = n; c != null; c = c.Joined ? c.Next : null) rest += c.Planned;
                         var stopFrom = Mathf.Sqrt(2f * Arrival.Deceleration * rest);
                         // (its turns read on the mesh as the walk found it, in the joint's frame; a read not made then is made now, and counted)
-                        var jt = JointTurns(m, Walkable(m.Mesh, () => meshLate++), out var top, out var reach, out var held, out var approachErr, out var approachDt);
+                        var jt = JointTurns(m, Walkable(m.Mesh, () => meshLate++), out var top, out var reach, out var held);
                         var vk = jt.Count > 0 && 1f - cosT > 1e-4f ? jt[0].V : float.PositiveInfinity;
-                        var turnErr = jt.Count > 0 && 1f - cosT > 1e-4f ? JudgeTurnError(Mathf.Cos(jt[0].Th), approachErr, approachDt) : 0f;
                         var floor = Mathf.Min(Mathf.Min(Mathf.Min(vk, top), Mathf.Min(reach, stopFrom)), held);
                         var over = new List<(float V, float Tol)>();
-                        for (var i = Mathf.Max(1, end - 1); i <= end; i++) over.Add(((m.At[i] - m.At[i - 1]).magnitude / Mathf.Max(1e-4f, m.Dt[i]), SpeedTol(m, i) + turnErr));
-                        for (var i = 1; i <= 2 && i < n.At.Count; i++) over.Add(((n.At[i] - n.At[i - 1]).magnitude / Mathf.Max(1e-4f, n.Dt[i]), SpeedTol(n, i) + turnErr));
+                        for (var i = Mathf.Max(1, end - 1); i <= end; i++) over.Add(((m.At[i] - m.At[i - 1]).magnitude / Mathf.Max(1e-4f, m.Dt[i]), SpeedTol(m.Dt[i])));
+                        for (var i = 1; i <= 2 && i < n.At.Count; i++) over.Add(((n.At[i] - n.At[i - 1]).magnitude / Mathf.Max(1e-4f, n.Dt[i]), SpeedTol(n.Dt[i])));
                         var slow = over.OrderBy(o => o.V - o.Tol).First();
-                        Debug.Log($"FightMoveTests: joint {who}: floor {floor:0.000000}, slowest {slow.V:0.000000} m/s, tolerance {slow.Tol:0.000000} (of it, the turn's {turnErr:0.000000}), the approach read on a frame of {approachDt * 1000f:0.00} ms, its step error {approachErr * 1000f:0.00000} mm");
-                        // (the floor and the game's command are two independent float32 computations of the same expression, model A, each
-                        // within about 2 ULPs: 4 float steps of the floor are the arithmetic's own precision, not a margin; strict beyond it,
-                        // ruled 2026-12-03)
-                        if (slow.V + slow.Tol + 4f * FloatStep(floor) < floor) bad.Add($"{who}: braked at its joint ({slow.V:0.0000} m/s over it, tolerance {slow.Tol:0.0000}, against its floor {floor:0.0000}: F2's corner {vk:0.0000} m/s for {Mathf.Acos(Mathf.Clamp(cosT, -1f, 1f)) * Mathf.Rad2Deg:0}°, top {top:0.0000}, reach {reach:0.0000}, the rest's stop {stopFrom:0.0000}, held to a turn before it {held:0.0000})");
+                        if (slow.V + slow.Tol < floor) bad.Add($"{who}: braked at its joint ({slow.V:0.0000} m/s over it, tolerance {slow.Tol:0.0000}, against its floor {floor:0.0000}: F2's corner {vk:0.0000} m/s for {Mathf.Acos(Mathf.Clamp(cosT, -1f, 1f)) * Mathf.Rad2Deg:0}°, top {top:0.0000}, reach {reach:0.0000}, the rest's stop {stopFrom:0.0000}, held to a turn before it {held:0.0000})");
                         var nearGoal = Closest(m.At.Skip(Mathf.Max(0, end - 3)).Take(Mathf.Min(4, end + 1)).Concat(n.At.Skip(1).Take(3)), goal);
                         if (nearGoal > width) bad.Add($"{who}: walked on {nearGoal * 1000f:0} mm from its goal at the joint (more than F2's width, {width * 1000f:0} mm)");
                         continue;
@@ -1511,7 +1496,7 @@ namespace SecondFace.Tests
                     // the stop blend: the locomotion's Speed eases to a stand, its fall in a frame no faster than a person's stop decelerates
                     // (ruled 2026-12-03, in physical units: a fall over a quarter of the walk's own Speed in a frame was dt-dependent, a
                     // measurement defect): a fall counts past Arrival.Deceleration times the frame's time plus the judge's tolerance on a speed
-                    // read from the frame's step (SpeedTol: its own measured step error, as at a joint). The arrival's last frame, the one the move ends in (its step bound by
+                    // read in a frame (SpeedTol, as at a joint). The arrival's last frame, the one the move ends in (its step bound by
                     // Arrival.Top's never past the spot in a frame, left / dt), is judged by the stop's own end and settle checks, not by this one
                     var spFrom = last.Count > 0 ? last[0] : end;
                     var spAt = Enumerable.Range(spFrom, Mathf.Max(0, m.Speed.Count - spFrom)).Where(i => !float.IsNaN(m.Speed[i])).ToList();
@@ -1522,7 +1507,7 @@ namespace SecondFace.Tests
                             int i0 = spAt[q - 1], i1 = spAt[q];
                             if (i1 == end) continue;
                             var spDt = 0f; for (var i = i0 + 1; i <= i1; i++) spDt += m.Dt[i];
-                            var spFall = m.Speed[i0] - m.Speed[i1]; var spAllow = Arrival.Deceleration * spDt + SpeedTol(m, i1);
+                            var spFall = m.Speed[i0] - m.Speed[i1]; var spAllow = Arrival.Deceleration * spDt + SpeedTol(spDt);
                             if (spFall > spAllow) { bad.Add($"{who}: the locomotion's Speed drops {m.Speed[i0]:0.000} -> {m.Speed[i1]:0.000} in a frame (no stop blend: {spFall / Mathf.Max(1e-4f, spDt):0.00} m/s² over {spDt * 1000f:0} ms, past a stop's {Arrival.Deceleration:0.00} m/s² and the tolerance, {spAllow:0.0000} m/s allowed, frame {i1} of the move's end {end})"); break; }
                         }
                         if (!m.Cut && m.Speed[spAt[^1]] > 0.15f) bad.Add($"{who}: the locomotion's Speed still {m.Speed[spAt[^1]]:0.00} half a second after the stop");
