@@ -14,6 +14,8 @@ namespace SecondFace.Core.Combat
         /// <summary>blast, fire, smoke, flash, chem, shock.</summary>
         public string Kind;
         public double AimX, AimZ, X, Z, Radius, Scatter;
+        /// <summary>The thrower's facing (towards the aimed point; NaN: no turn): the presenter turns the body to it.</summary>
+        public double Facing = double.NaN;
         public readonly List<(BattleUnit Unit, int Damage)> Hits = new();
         public readonly List<(BattleUnit Unit, string Status)> Statuses = new();
         public readonly List<BattleProp> Props = new();
@@ -25,7 +27,7 @@ namespace SecondFace.Core.Combat
             var onDef = Hits.FirstOrDefault(h => h.Unit == def);
             if (onDef.Unit != null) { res.Hits.Add(new HitResult { Hit = true, Damage = onDef.Damage, Part = "torso", Killed = !def.Alive }); res.Damage = onDef.Damage; res.Killed = !def.Alive; }
             else res.Hits.Add(new HitResult { Hit = false, Part = "torso" });
-            var hit = new BattleHit { Attacker = att, Defender = def, Weapon = w, Result = res, BlastX = X, BlastZ = Z, Blast = Radius, Kind = "throw" };
+            var hit = new BattleHit { Attacker = att, Defender = def, Weapon = w, Result = res, BlastX = X, BlastZ = Z, Blast = Radius, Kind = "throw", Facing = Facing };
             foreach (var h in Hits) if (h.Unit != def) hit.Splash.Add(h);
             return hit;
         }
@@ -168,7 +170,7 @@ namespace SecondFace.Core.Combat
             else Inv.RemoveItem(u.C.Inv, itemId, 1);
             var ang = Rng.Range(0, Math.PI * 2);
             var off = Rng.Next() * plan.Scatter;
-            var r = new ThrowResult { Item = itemId, Kind = plan.Kind, AimX = x, AimZ = z, X = x + Math.Cos(ang) * off, Z = z + Math.Sin(ang) * off, Radius = plan.Radius, Scatter = plan.Scatter };
+            var r = new ThrowResult { Facing = Face(u, x, z), Item = itemId, Kind = plan.Kind, AimX = x, AimZ = z, X = x + Math.Cos(ang) * off, Z = z + Math.Sin(ang) * off, Radius = plan.Radius, Scatter = plan.Scatter };
             Say($"{u.C.Name} throws {Items.Def(itemId).Name}.");
             Detonate(r, w, u);
             ClearTurnCaches();
@@ -362,7 +364,7 @@ namespace SecondFace.Core.Combat
                 Say($"{att.C.Name} hits the {p.Kind}.");
             }
             else { res.Hits.Add(new HitResult { Hit = false, Part = "prop" }); Say($"{att.C.Name} misses the {p.Kind}."); }
-            var hit = new BattleHit { Attacker = att, Weapon = w, Result = res, Kind = "prop", BlastX = p.X, BlastZ = p.Z };
+            var hit = new BattleHit { Attacker = att, Weapon = w, Result = res, Kind = "prop", BlastX = p.X, BlastZ = p.Z, Facing = Face(att, p.X, p.Z, aims: true) };
             History.Add(hit);
             if (p.Hp <= 0) Explode(p, att);
             return hit;
@@ -475,7 +477,7 @@ namespace SecondFace.Core.Combat
             att.Watch = new Watch { Mode = Watch.Suppress, Target = def };
             att.C.Ap = 0;
             Say($"{att.C.Name} pins {def.C.Name} down.");
-            var hit = new BattleHit { Attacker = att, Defender = def, Weapon = w, Kind = "suppress", Result = new AttackResult { RoundsFired = rounds } };
+            var hit = new BattleHit { Attacker = att, Defender = def, Weapon = w, Kind = "suppress", Result = new AttackResult { RoundsFired = rounds }, Facing = Face(att, def.PX, def.PZ, aims: true) };
             History.Add(hit);
             return hit;
         }

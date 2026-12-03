@@ -73,7 +73,9 @@ namespace SecondFace.Game.Play
         /// <summary>Shrunk: the walkable mesh shrank its radius, and with it its speed; a radius of 0 is a turn in place at its corner (the mesh's,
         /// or a lone corner slower than the played gait can render). Hold: it ends nearer the walk's end than a stop from the pace takes, so the walk holds
         /// its speed past it, never speeding up again into the stop (<see cref="Plan.Limit"/>).</summary>
-        public struct Turn { public float S0, S1, V, Approach, CosT, R; public int First, Last; public bool Shrunk, Hold; }
+        /// <summary>A turn of a walk's plan: from S0 to S1 along its line, at V; its path corners First..Last; End, the index in the line of
+        /// its end's point (the line's last point when the turn ends on the walk's goal, ruled 2026-12-03, R2).</summary>
+        public struct Turn { public float S0, S1, V, Approach, CosT, R; public int First, Last, End; public bool Shrunk, Hold; }
 
         /// <summary>The slowest speed a body's walk can render (ruled 2026-12-03): its slowest walk clip's natural speed on this body, the
         /// clip's speed scaled by the body's hip height over its actor's and by the clip's stride on the body, as <see cref="SecondFace.Game.People.Pace"/> plays
@@ -185,7 +187,7 @@ namespace SecondFace.Game.Play
                     plan.Add(pts[k]);
                     var t = new Turn { S0 = plan.Length, V = v, Approach = approach, CosT = Mathf.Cos(theta), R = g.R, First = k, Last = j, Shrunk = shrunk };
                     foreach (var q in g.Points) plan.Add(q);
-                    t.S1 = plan.Length;
+                    t.S1 = plan.Length; t.End = plan.Line.Count - 1;
                     plan.Turns.Add(t);
                     vOut = v; k = j + 1;
                 }
@@ -335,8 +337,8 @@ namespace SecondFace.Game.Play
             {
                 while (true)
                 {
-                    float ahead = from + 2f, entered = float.NegativeInfinity; var bounded = false;
-                    foreach (var tn in Turns) if (tn.S1 > from) { if (tn.S1 <= ahead) { ahead = tn.S1; bounded = true; } break; }
+                    float ahead = from + 2f, entered = float.NegativeInfinity; bool bounded = false, last = false;
+                    foreach (var tn in Turns) if (tn.S1 > from) { if (tn.S1 <= ahead) { ahead = tn.S1; bounded = true; last = tn.End == Line.Count - 1; } break; }
                     foreach (var tn in Turns) { if (tn.S0 > from) break; entered = tn.S0; }
                     float best = float.MaxValue, along = from;
                     for (var i = 1; i < Line.Count; i++)
@@ -349,7 +351,10 @@ namespace SecondFace.Game.Play
                         if (d < best) { best = d; along = t >= 1f ? _s[i] : _s[i - 1] + t * len; }
                     }
                     var next = Mathf.Max(from, along);
-                    if (!bounded || next < ahead - InPlace) return next;
+                    // (a turn whose end is the line's last point has no stretch after it to read on from: it ends on the walk's spot, read as
+                    // it is, ruled 2026-12-03, R2; passed within InPlace of it, the plan's remainder read 0 with the body 0.2-0.99 mm short of
+                    // the goal and the walk stood there, the 8 "no closer" ends of u50b and u50x)
+                    if (!bounded || last || next < ahead - InPlace) return next;
                     from = Mathf.Max(next, ahead);
                 }
             }
@@ -386,6 +391,21 @@ namespace SecondFace.Game.Play
                     if (rest <= 0f) return p;
                     passed = to; from = to; rem = rest;
                 }
+            }
+
+            /// <summary>One frame's step of a planned walk (CombatPresenter.Step): the command <paramref name="s"/> held to what the body's
+            /// last step <paramref name="vNow"/> reaches at <paramref name="accel"/> over <paramref name="dt"/>, min(left, s x dt) metres along
+            /// the line (<see cref="Aim"/>; a turn's end passed is read as <paramref name="along"/>); the move to make, or null under 0.1 mm.</summary>
+            public Vector3? Stride(Vector3 at, ref float along, float s, float left, float vNow, float accel, float dt)
+            {
+                s = Mathf.Min(s, vNow + accel * dt);
+                var step = Mathf.Max(0f, Mathf.Min(left, s * dt));
+                var d = Aim(at, along, step, out var passed) - at; d.y = 0f;
+                if (!float.IsNaN(passed)) along = Mathf.Max(along, passed);
+                var flat = new Vector2(d.x, d.z).magnitude;
+                if (flat < 1e-4f) return null;
+                // (a step that follows the line past a turn's end goes straight to its point, never over the step)
+                return d * ((float.IsNaN(passed) ? step : Mathf.Min(step, flat)) / flat);
             }
 
             /// <summary>The line's point <paramref name="s"/> metres along it.</summary>
@@ -431,6 +451,44 @@ namespace SecondFace.Game.Play
             total = run;
             return along;
         }
+
+        /// <summary>The distance a planned walk reads as left (CombatPresenter.Profile): the least of the plan's line left from its read
+        /// <paramref name="along"/> and, with a present leg <paramref name="now"/>, the joined path's length less the body's place along that
+        /// leg (<paramref name="joined"/>: the present leg, then each queued leg after its first point); <paramref name="was"/>, the leg the
+        /// body was walking when the present one was begun (null: none or left; dropped here once the body has left it).</summary>
+        public static float WalkLeft(Plan plan, float along, ref IReadOnlyList<Vector3> was, IReadOnlyList<Vector3> now, IReadOnlyList<Vector3> joined, Vector3 at)
+        {
+            var left = plan.Length - along;
+            if (now == null || now.Count < 2) { was = null; return left; }
+            // (S2, ruled 2026-12-03) the body's place on the whole planned path. A next leg is begun up to a step before its joint (AtJoint), the
+            // body still on the leg it was walking <was>: read on the next leg from its start, what is left was short by the body's distance to
+            // the joint (u50b3: up to 0.26 m at 83 ms frames). While the body has not left that leg (its place there short of the joint, and no
+            // further from it than from the next leg, within InPlace), what is left is its remainder there plus the joined path; once left, the leg is dropped
+            // and never read again (at a reversal the two legs lie on one line: the body is held on the corner, within InPlace, before it turns)
+            var on = was != null && was.Count >= 2 && Left(was, at) > 0f && Off(was, at) <= Off(now, at) + Plan.InPlace;
+            var path = on ? Left(was, at) + Length(joined) : Length(joined) - Along(now, at, out _);
+            if (!on || Left(was, at) <= Plan.InPlace) was = null;
+            return Mathf.Min(left, Mathf.Max(0f, path));
+        }
+
+        /// <summary>A body's distance on the ground from a path (its nearest point on any of the path's stretches).</summary>
+        public static float Off(IReadOnlyList<Vector3> path, Vector3 at)
+        {
+            if (path == null || path.Count == 0) return float.MaxValue;
+            if (path.Count == 1) return (Flat(path[0]) - Flat(at)).magnitude;
+            var best = float.MaxValue;
+            for (var i = 1; i < path.Count; i++)
+            {
+                var a = Flat(path[i - 1]); var ab = Flat(path[i]) - a; var len = ab.magnitude;
+                var t = len > 1e-6f ? Mathf.Clamp01(Vector3.Dot(Flat(at) - a, ab) / (len * len)) : 0f;
+                best = Mathf.Min(best, (Flat(at) - (a + ab * t)).sqrMagnitude);
+            }
+            return Mathf.Sqrt(best);
+        }
+
+        /// <summary>A walk's next leg is begun (CombatPresenter.AtJoint): what is left of the present leg <paramref name="now"/> is within
+        /// the next frame's step at <paramref name="speed"/> over <paramref name="dt"/>.</summary>
+        public static bool AtJoint(IReadOnlyList<Vector3> now, Vector3 at, float speed, float dt) => Left(now, at) <= speed * dt + PlaceholderUnitView.Arrived;
 
         /// <summary>A planned path's length on the ground.</summary>
         public static float Length(IReadOnlyList<Vector3> path)
