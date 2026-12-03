@@ -275,13 +275,51 @@ namespace SecondFace.Tests
                 var could = foes.Any(f => b.Preview(u, f).Ok);
                 if (!could)
                 {
-                    var near = foes.Min(f => Battle.Distance(u, f));
+                    // ("closer" by the walk, the line only with no path: a step towards a foe behind a wall is a step along the way round,
+                    // and the line called a step to the wall nearest an unseen foe closer; ruled 2026-12-03)
+                    double Walk(double x, double z) => foes.Min(f => { var w = b.PathFor(f, x, z); double l = 0; for (var i = 1; i < w.Count; i++) l += Tactics.Dist(w[i - 1].X, w[i - 1].Z, w[i].X, w[i].Z); return w.Count > 1 ? l : Tactics.Dist(f.PX, f.PZ, x, z); });
+                    // (and only the closer walks the rules allow, ruled 2026-12-03, one rule set, survival first: a closer spot in the open,
+                    // while cover is within the AP, counts only with an attack from it this turn (the AI's C3, read here by the battle's own
+                    // cover and preview); staying in cover rather than walking into the open is no wasted turn. The charging, the fleeing
+                    // and animals are exempt, as at the turn's end above)
+                    var near = Walk(u.PX, u.PZ);
+                    var free = u.Fleeing || arch == Archetypes.Animal || charging;
+                    var reach = new List<(double X, double Z, int Cost)>();
                     foreach (var (x, z) in b.Field.Candidates(u, b.Reach(u)))
                     {
                         var cost = b.MoveCost(u, x, z);
                         if (cost <= 0 || cost > u.C.Ap) continue;
-                        if (foes.Min(f => Tactics.Dist(f.PX, f.PZ, x, z)) < near - 1.5) { could = true; break; }
+                        // (a spot within 0.8 m of another unit is no spot the AI may stand on, as at the turn's end above: the checker
+                        // applies the rules' own feasibility, ruled 2026-12-03; counted, it made 3 turns in yard 21 "wasted")
+                        if (b.Units.Any(o => o != u && o.Alive && !o.Fled && Tactics.Dist(o.PX, o.PZ, x, z) < 0.8)) continue;
+                        // (nor a walk the rules refuse (D5, the AI's own definition in its Eval): onto a hazard, over one, or beside a prop about
+                        // to blow (within its radius, at 5 HP or less or with fire round it); ruled 2026-12-03 after round 4's yard 10, where the
+                        // checker counted a burning cell a metre from the foe as the closer spot a raider wasted its turn on)
+                        if (b.Surfaces.Count > 0 && (b.Surfaces.Peek(x, z)?.Hazard == true || b.Surfaces.HazardOn(b.PathFor(u, x, z)) != null)) continue;
+                        if (b.Props.Any(p => !p.Destroyed && Tactics.Dist(p.X, p.Z, x, z) <= p.Radius && (p.Hp <= 5 || (b.Surfaces.Count > 0 && Enumerable.Range(-1, 3).Any(i => Enumerable.Range(-1, 3).Any(j => (b.Surfaces.Peek(p.X + i, p.Z + j)?.Fire ?? 0) > 0)))))) continue;
+                        reach.Add((x, z, cost));
                     }
+                    bool Open(double x, double z) => b.CoverVsAll(u, x, z).Exposed;
+                    var safeNow = !Open(u.PX, u.PZ) || reach.Any(r => !b.Units.Any(o => o != u && o.Alive && !o.Fled && Tactics.Dist(o.PX, o.PZ, r.X, r.Z) < 0.8) && !Open(r.X, r.Z));
+                    bool AttackFrom(double x, double z, int cost)
+                    {
+                        double ox = u.PX, oz = u.PZ; var oap = u.C.Ap; b.BeginTrial();
+                        try { u.C.Ap -= cost; u.Place(x, z); b.ClearTurnCaches(); return foes.Any(f => { var pv = b.Preview(u, f); return pv.Ok && pv.Chance >= 30; }); }
+                        finally { u.Place(ox, oz); u.C.Ap = oap; b.ClearTurnCaches(); b.EndTrial(); }
+                    }
+                    // (C3 as the AI reads it, ruled 2026-12-03: a closer spot in the open counts only if the decision the unit would take there is an
+                    // attack, the AI's own trial, CombatAi.FollowUpAttacks; read by name, so an AI without it is checked as before)
+                    var follow = b.Ai.GetType().GetMethod("FollowUpAttacks");
+                    var trialsF = b.Ai.GetType().GetField("FollowUpTrials");   // (the checker's own trials are not the AI's: its count kept)
+                    bool FollowUp(double x, double z)
+                    {
+                        if (follow == null) return true;
+                        var n0 = trialsF?.GetValue(b.Ai);
+                        try { return (bool)follow.Invoke(b.Ai, new object[] { u, x, z }); }
+                        finally { if (trialsF != null) trialsF.SetValue(b.Ai, n0); }
+                    }
+                    foreach (var (x, z, cost) in reach)
+                        if (Walk(x, z) < near - 1.5 && (free || !safeNow || !Open(x, z) || (AttackFrom(x, z, cost) && FollowUp(x, z)))) { could = true; break; }
                 }
                 if (could) { st.Wasted++; st.Breaches.Add($"{u} wasted a turn with {u.C.Ap} AP (R{b.Round} {Context})"); }
             }

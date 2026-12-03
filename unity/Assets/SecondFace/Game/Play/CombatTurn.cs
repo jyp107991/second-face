@@ -176,7 +176,9 @@ namespace SecondFace.Game.Play
                 if (foe.InFight && !foe.Surrendered)
                 {
                     var keep = foe.Intent;
+                    TraceTempStart(foe);   // TraceTemp
                     var (target, _) = _battle.PredictIntent(foe);
+                    TraceTempEnd(foe, null, "INTENT");   // TraceTemp
                     foe.Intent = keep;
                     _intents[foe] = target;
                     MarksDirty();
