@@ -31,13 +31,22 @@ namespace SecondFace.Game.Play
         IEnumerator OnMove(Vector3 goal, IReadOnlyList<Vector3> path, bool wait = true);
         /// <summary>Still walking a walk begun without waiting, its lead-in included (the turn and break from cover, the rise from
         /// prone: a walk begun without waiting is under way from OnMove's start, ruled 2026-11-29).</summary>
+        /// (Ruled 2026-12-03, P1: and on through the walk's end turn, from the walker's stop frame: done standing when false.)
         bool Moving { get; }
+        /// <summary>(Ruled 2026-12-03, P3) The walk itself under way, its lead-in included: false from its arrival, the move's end (its
+        /// MoveEnded), before any end turn.</summary>
+        bool Walking { get; }
         /// <summary>The most the lead-in under way may still take (s), from its own bound; 0 when none (Arrive's patience).</summary>
         float LeadInBound { get; }
         /// <summary>Walks on to <paramref name="goal"/> along <paramref name="path"/> (its first corner the walk's present goal) after
         /// the walk under way, through that goal without braking (F3); <paramref name="atJoint"/> is called as the body turns onto
         /// it. False when no walk begun without waiting is under way (the caller walks it as a move of its own).</summary>
         bool Queue(Vector3 goal, IReadOnlyList<Vector3> path, System.Action atJoint);
+        /// <summary>The logical facing of the action presented next (Core's BattleHit/ThrowResult .Facing; ruled 2026-12-03): its turn
+        /// goes exactly there, never to the target's body.</summary>
+        void FaceNext(double facing);
+        /// <summary>The logical facing the walk under way ends on (Core's MoveOutcome.Facing), turned to as it ends.</summary>
+        void FaceWalk(double facing);
         /// <summary>Turns to face a point and raises the weapon (A3, A4: aim; the placeholder only turns).</summary>
         IEnumerator OnAim(Vector3 at);
         /// <summary>One round fired at a point (A3: muzzle flash, recoil, shell, tracer); <paramref name="hit"/> whether it
@@ -214,6 +223,9 @@ namespace SecondFace.Game.Play
         public CombatPace Pace { get; set; } = CombatPace.Normal;
         public bool Theirs { get; }
         public bool Moving => _walking;
+        public bool Walking => _walking;
+        /// <summary>(P1) A walk begun without waiting ended (raised in the frame it ended, from its own coroutine).</summary>
+        public event System.Action Stopped;
         public float LeadInBound => 0f;
         public bool Grounded
         {
@@ -258,23 +270,53 @@ namespace SecondFace.Game.Play
             yield return run;
             _walking = false;
             _walk = null;
+            Stopped?.Invoke();
         }
 
-        /// <summary>A fight's move is there when its agent is this near its spot (m).</summary>
+        /// <summary>A fight's move is at its spot for its legs' switch at a joint when its agent is this near it (m).</summary>
         public const float Arrived = 0.01f;
+        /// <summary>(D2, ruled 2026-12-03) A walk ends on its spot: it runs until the body is within this of it (m), the profile's left/dt term
+        /// putting the last steps on it (<see cref="Arrival.Top"/>). Above the float steps of a place within 64 m of the origin (under 8e-6 m)
+        /// and the agent's velocity error over a frame (2e-4 m/s, under 2e-5 m), below any step the plan's line commands (Command: 1e-4).
+        /// The 1 cm it ended within before was warped onto the spot in one frame (the settle: 1.4-9.1 mm on top of the walk's last step,
+        /// all 20 of u50d's steps past the stop's profile in the last half metre).</summary>
+        public const float OnSpot = 1e-4f;
+        /// <summary>(D2) Walks that ended off their spot (more than <see cref="OnSpot"/>), finished by the settle's warp as a fallback, counted
+        /// and logged with their cause: 0 expected.</summary>
+        public static int SettleFallbacks { get; private set; }
         /// <summary>The last of a move settled onto its spot: at most this far (m), under a walking frame's step (1.4 m/s at 60 fps is
         /// 2.3 cm); a body farther off is left where it stands (the fight's move tests report it).</summary>
         public const float SettleMax = 0.02f;
         /// <summary>How far the last move of any body was settled onto its spot (m; the tests read it).</summary>
         public static float LastSettleAny { get; private set; }
 
-        private void Settle(UnityEngine.AI.NavMeshAgent ag, Vector3 goal)
+        private void Settle(UnityEngine.AI.NavMeshAgent ag, Vector3 goal, string why)
         {
             if (Body == null || ag == null) return;
             var d = goal - Body.position; d.y = 0f;
             LastSettleAny = d.magnitude;
-            if (d.magnitude > 1e-5f && d.magnitude <= SettleMax && ag.isOnNavMesh) ag.Warp(new Vector3(goal.x, Body.position.y, goal.z));
+            // (D2) on its spot: no warp; off it, the settle's warp as a fallback, counted and logged with its cause
+            if (d.magnitude <= OnSpot) return;
+            SettleFallbacks++;
+            Debug.LogWarning($"Combat: a walk ended {d.magnitude * 1000f:0.00} mm off its spot ({Unit?.C?.Id}): {why}; the settle's fallback {(d.magnitude <= SettleMax ? "warped it there" : "left it where it stands (past SettleMax)")}");
+            if (d.magnitude <= SettleMax && ag.isOnNavMesh) ag.Warp(new Vector3(goal.x, Body.position.y, goal.z));
         }
+
+        // (D2) the walk's end: on its spot (within OnSpot), or, within its last centimetre, no closer for two frames (the settle's fallback then)
+        private float _leftWas; private int _still; private string _endWhy; private float _cmdDt;
+        private void BeginEnd() { _leftWas = float.MaxValue; _still = 0; _endWhy = null; }
+        private bool Walks(NavMeshAgent ag)
+        {
+            if (ag.pathPending || _legs.Count > 0) { _leftWas = float.MaxValue; _still = 0; return true; }
+            var left = LeftNow(ag);
+            if (left <= OnSpot) { _endWhy = $"its path read on the spot (the last step's frame {Time.deltaTime * 1000f:0.0} ms, its command's {_cmdDt * 1000f:0.0} ms)"; return false; }
+            if (left <= Arrived && left >= _leftWas - 0.1f * OnSpot) { if (++_still >= 2) { _endWhy = $"no closer for two frames at {left * 1000f:0.00} mm"; return false; } }
+            else _still = 0;
+            _leftWas = left;
+            return true;
+        }
+        private string EndWhy(NavMeshAgent ag, float t0) =>
+            ag == null || !ag.isOnNavMesh ? "its agent off the mesh" : Time.time - t0 >= LegSeconds ? $"gave up after {LegSeconds:0} s" : _endWhy ?? "ended";
 
         /// <summary>One frame of a fight's move on its way to the spot: the agent's top speed from the stop's profile
         /// (<see cref="Arrival.Top"/>: its pace, slow enough to stop on the spot at a person's deceleration, never past it in a frame) and
@@ -297,7 +339,7 @@ namespace SecondFace.Game.Play
             else { var d = goal - at; d.y = 0f; left = d.magnitude; }
             var v = ag.velocity; v.y = 0f;
             var s = Mathf.Min(Arrival.Top(pace, left, Time.deltaTime), limit);
-            ag.speed = s;
+            ag.speed = s; _cmdDt = Time.deltaTime;
             Command(ag, s, v.magnitude, pace);
             return Arrival.Legs(v.magnitude, left, damp);
         }
@@ -448,7 +490,8 @@ namespace SecondFace.Game.Play
                 try
                 {
                     yield return null;
-                    while (w != null && ag != null && ag.isOnNavMesh && (ag.pathPending || LeftNow(ag) > Arrived || _legs.Count > 0) && Time.time - t0 < LegSeconds)
+                    BeginEnd();
+                    while (w != null && ag != null && ag.isOnNavMesh && Walks(ag) && Time.time - t0 < LegSeconds)
                     {
                         if (AtJoint(ag) || (_legs.Count > 0 && !ag.pathPending && LeftNow(ag) <= Arrived))
                         {
@@ -465,8 +508,9 @@ namespace SecondFace.Game.Play
                     }
                 }
                 finally { if (w != null) w.PaceSpeed = null; if (_held && ag != null) { Stand(ag, _braking0); _held = false; } }
+                var why = EndWhy(ag, t0);
                 goal = Unwalked(goal);
-                if (_walker != null && ag != null) { Settle(ag, goal); ag.stoppingDistance = Walker.Stop; }
+                if (_walker != null && ag != null) { Settle(ag, goal, why); ag.stoppingDistance = Walker.Stop; }
                 _now = null; _joined.Clear(); _route.Clear(); _plan = null;
             }
             else if (_person != null && _person.Agent != null && _person.Agent.enabled && _person.Agent.isOnNavMesh)
@@ -484,7 +528,8 @@ namespace SecondFace.Game.Play
                     ag.SetDestination(goal);
                     yield return null;
                     while (p != null && ag != null && ag.pathPending && Time.time - t0 < 2f) yield return null;
-                    while (p != null && ag != null && ag.isOnNavMesh && (LeftNow(ag) > Arrived || _legs.Count > 0) && Time.time - t0 < LegSeconds)
+                    BeginEnd();
+                    while (p != null && ag != null && ag.isOnNavMesh && Walks(ag) && Time.time - t0 < LegSeconds)
                     {
                         if (AtJoint(ag) || (_legs.Count > 0 && !ag.pathPending && LeftNow(ag) <= Arrived))
                         {
@@ -499,8 +544,9 @@ namespace SecondFace.Game.Play
                     }
                 }
                 finally { if (p != null) p.PaceSpeed = null; if (_held && ag != null) { Stand(ag, _braking0); _held = false; } }
+                var why = EndWhy(ag, t0);
                 goal = Unwalked(goal);
-                if (_person != null && ag != null) { Settle(ag, goal); ag.speed = _speed0; ag.stoppingDistance = _stop0; }
+                if (_person != null && ag != null) { Settle(ag, goal, why); ag.speed = _speed0; ag.stoppingDistance = _stop0; }
                 _now = null; _joined.Clear(); _route.Clear(); _plan = null;
             }
             else
@@ -512,12 +558,17 @@ namespace SecondFace.Game.Play
             }
         }
 
+        private double _next = double.NaN;
+        public void FaceNext(double facing) => _next = facing;
+        public void FaceWalk(double facing) { }
+
         public IEnumerator OnAim(Vector3 at)
         {
             if (Body == null) yield break;
             var to = at - Body.position; to.y = 0f;
-            if (to.sqrMagnitude < 0.01f) yield break;
-            var from = Body.rotation; var goal = Quaternion.LookRotation(to.normalized, Vector3.up);
+            var next = _next; _next = double.NaN;
+            if (double.IsNaN(next) && to.sqrMagnitude < 0.01f) yield break;
+            var from = Body.rotation; var goal = !double.IsNaN(next) ? Quaternion.Euler(0f, (float)next, 0f) : Quaternion.LookRotation(to.normalized, Vector3.up);
             var secs = Mathf.Max(0.05f, Pace.Seconds(0.25f, Theirs));
             for (var t = 0f; t < 1f; t += Time.deltaTime / secs) { if (Body == null) yield break; Body.rotation = Quaternion.Slerp(from, goal, t); yield return null; }
             if (Body != null) Body.rotation = goal;
