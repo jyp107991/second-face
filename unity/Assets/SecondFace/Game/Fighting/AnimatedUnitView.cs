@@ -245,6 +245,36 @@ namespace SecondFace.Game.Fighting
             finally { if (Fighter != null) Fighter.TurnInProgress = false; }
         }
 
+        /// <summary>(relaunch 53, item 5, ruled (b)) A lead-in's own play hands the body to the walk as every other play does: from its clip's own
+        /// cut the walk waits, as every other walk, until nothing binds the body (the applied root ended and handed over), then takes the full
+        /// layer. Locomoting over the lead-in's own clip while it still applied let the layer go while bound (r52f: the prone rise at a hand-set
+        /// 0.8 below its cut 0.95; the female cover_leave has the same shape).</summary>
+        private IEnumerator LeadInHandOver(string state)
+        {
+            var f0 = Time.frameCount; var t0 = Time.time;   // TEMP r53 (the cost)
+            yield return Unbound("lead-in");
+            // TEMP r53 (ruled: the cost measured): the old hand-over, rise_crouch at 0.8 (that much of the clip before its cut); cover_leave's was at its cut
+            var st = CombatMotion.State(state);
+            var old = state == "rise_crouch" && st != null && Fighter.Set != null ? Secs((st.Cut - 0.8f) * Fighter.Set.Length(state, Fighter.Female) / Mathf.Max(0.1f, st.Speed)) : 0f;
+            if (_host != null && _host.isActiveAndEnabled && Body != null) _host.StartCoroutine(T53FirstMove(state, f0, t0, old));
+        }
+        // TEMP r53: from the clip's cut to the walk's take and to its first moving frame (the body's first horizontal move over 0.5 mm, within 2 s)
+        private IEnumerator T53FirstMove(string state, int f0, float t0, float old)
+        {
+            var fTake = Time.frameCount; var tTake = Time.time; var at = Body.position; var moved = false;
+            while (Body != null && Time.time - tTake < 2f)
+            {
+                yield return null;
+                if (Body == null) break;
+                var d = Body.position - at; d.y = 0f;
+                if (d.magnitude > 0.0005f) { moved = true; break; }
+            }
+            var stood = Time.time - t0;
+            Debug.Log($"TRACE53L: {Unit?.C?.Id} {state} lead-in ({(Fighter != null && Fighter.Female ? "f" : "m")}): the cut at f{f0}; the walk took the body at f{fTake} (+{fTake - f0} frames, {(tTake - t0) * 1000f:0} ms); "
+                + $"{(moved ? $"first moving frame f{Time.frameCount} (+{Time.frameCount - f0} frames, {stood * 1000f:0} ms from the cut)" : "NO MOVE within 2 s")}; the old hand-over {old * 1000f:0} ms before the cut, "
+                + $"so {(stood + old) * 1000f:0} ms later than before{(moved && stood > 0.15f ? "; STANDS OVER 150 ms" : "")}");
+        }
+
         /// <summary>(S1, guards 4 and 5) Waits while the body is bound (Fighter.Bound: a root play before its cut or still applying, or held for its
         /// end's shift) or a play waits in the funnel, before a turn or a walk takes the body; at most the funnel's bound (a failure: logged,
         /// counted). Counted with the frames waited.</summary>
@@ -310,18 +340,20 @@ namespace SecondFace.Game.Fighting
             // out of cover at a run: the captured break from the crouch, cut at its first stride (crossfading into the walk)
             if (!crouched && Fighter.Current != null && Fighter.Current.StartsWith("cover_hold") && path != null && path.Count > 1)
             {
-                _leadInEnd = Time.time + FaceBound + CoverLeaveBound;
+                _leadInEnd = Time.time + FaceBound + CoverLeaveBound + Fighter.DeferBound;
                 yield return Face(path[1]);
                 Fighter.Crouched = false;
                 Fighter.Play("cover_leave");
                 yield return Fighter.Until("cover_leave", CombatMotion.State("cover_leave").Cut, CoverLeaveBound);
+                yield return LeadInHandOver("cover_leave");
             }
             else if (_stance == "prone")
             {
                 // (no crawl is captured: up to a crouch, a crouched walk, down again at the end)
-                _leadInEnd = Time.time + ProneRiseBound;
+                _leadInEnd = Time.time + ProneRiseBound + Fighter.DeferBound;
                 Fighter.Play("rise_crouch");
-                yield return Fighter.Until("rise_crouch", 0.8f, ProneRiseBound);
+                yield return Fighter.Until("rise_crouch", CombatMotion.State("rise_crouch").Cut, ProneRiseBound);
+                yield return LeadInHandOver("rise_crouch");
             }
             Fighter.Locomote(true, crouched);
             _leadingIn = false;
