@@ -101,15 +101,18 @@ namespace SecondFace.Game.Play
         /// <summary>Sends it to the walkable point nearest a world point (false if there is none near).</summary>
         public bool GoTo(Vector3 point) => GoTo(point, Stop);
 
-        /// <summary>The same, stopping <paramref name="stopping"/> short of it (a fight's move: 0, onto its spot).</summary>
-        public bool GoTo(Vector3 point, float stopping)
+        /// <summary>The same, stopping <paramref name="stopping"/> short of it (a fight's move: 0, onto its spot). With <paramref name="path"/>
+        /// false, readied the same way with no path (S3 (ii), ruled 2026-12-03 20:00Z: a fight's planned walk, whose plan is its only path;
+        /// any path the agent had is dropped).</summary>
+        public bool GoTo(Vector3 point, float stopping, bool path = true)
         {
             Agent.stoppingDistance = stopping;
             if (Seated) Stand();
             if (!Agent.isOnNavMesh && !Settle()) return false;
             if (!NavMesh.SamplePosition(point, out var hit, SampleRadius, NavMesh.AllAreas)) return false;
             Agent.speed = Sneaking ? Stealth.SneakSpeed : Vector3.Distance(transform.position, hit.position) > JogBeyond ? JogSpeed : WalkSpeed;
-            if (!Agent.SetDestination(hit.position)) return false;
+            if (!path) Agent.ResetPath();
+            else if (!Agent.SetDestination(hit.position)) return false;
             Goal = hit.position;
             return true;
         }

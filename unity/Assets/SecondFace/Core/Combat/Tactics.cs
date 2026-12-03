@@ -47,6 +47,9 @@ namespace SecondFace.Core.Combat
         string GroundAt(double x, double z);
         /// <summary>Where a unit may leave the fight (a door, the map's edge, the road out); empty when nowhere.</summary>
         IReadOnlyList<(double X, double Z)> Exits(BattleUnit u);
+        /// <summary>(A1, ruled 2026-12-03 19:40Z) Whether the unit can stand at a point (an applied play's end, <see cref="Battle.OrderPlay"/>):
+        /// true with the point itself; else false with the nearest point it can stand on (the point itself when none is found).</summary>
+        bool Standable(BattleUnit u, double x, double z, out double sx, out double sz);
     }
 
     /// <summary>The cover a defender standing somewhere has against an attacker standing somewhere (before stances).</summary>

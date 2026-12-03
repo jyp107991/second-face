@@ -78,7 +78,11 @@ namespace SecondFace.Game.Play
 
         // ---- F3: watched moves walked on while the fight goes on (ruled 2026-11-28) ---------------------------------------------
         /// <summary>A watched move walked on without waiting, by unit: its body and goal, for its MoveEnded when the body stops.</summary>
-        private readonly Dictionary<BattleUnit, (Transform Body, Vector3 Goal)> _ends = new();
+        private readonly Dictionary<BattleUnit, (Transform Body, Vector3 Goal, int Move)> _ends = new();
+        /// <summary>(B2, ruled 2026-12-03 19:40Z) The id of the last leg queued onto a unit's walk, by unit (with <see cref="_queuedTo"/>).</summary>
+        private readonly Dictionary<BattleUnit, int> _queuedId = new();
+        /// <summary>(B2) The last move id given: every move has its own, carried by its MoveBegun and its MoveEnded.</summary>
+        private int _moveIds;
         /// <summary>Legs queued and not yet reached, by unit (Arrive's patience).</summary>
         private readonly Dictionary<BattleUnit, int> _legsLeft = new();
         /// <summary>The goal of the last leg queued onto a unit's walk, by unit: the goal the next leg queued walks on from (its MoveEnded's).</summary>
@@ -87,8 +91,8 @@ namespace SecondFace.Game.Play
         private void RaiseEnd(BattleUnit u)
         {
             if (u == null || !_ends.TryGetValue(u, out var e)) return;
-            _ends.Remove(u); _legsLeft.Remove(u); _queuedTo.Remove(u);
-            MoveEnded?.Invoke(u, e.Body, e.Goal);
+            _ends.Remove(u); _legsLeft.Remove(u); _queuedTo.Remove(u); _queuedId.Remove(u);
+            MoveEnded?.Invoke(u, e.Body, e.Goal, e.Move);
         }
 
         /// <summary>Each frame: the watched moves walked on whose bodies have stopped, said ended.</summary>
@@ -229,7 +233,7 @@ namespace SecondFace.Game.Play
                 PlaceholderUnitView.ArcPoints(from + Vector3.up * 1.5f, land, _arc);
                 _camera?.Frame(from, land, theirs);
                 v.FaceNext(r.Throw.Facing);
-                yield return v.OnThrow(_arc, a.Item);
+                yield return v.OnThrow(_arc, a.Item, r.Throw.Play);
                 _events.Clear(); Floats.FromThrow(r.Throw, _events, Strings.Get); Floats_(_events, shown);
                 _camera?.Release();
             }
@@ -246,8 +250,8 @@ namespace SecondFace.Game.Play
                 _camera?.Release();
             }
             if (a.Kind == "overwatch" || a.Kind == "cover" || a.Kind == "suppress") v?.OnHold(a.Kind);
-            if (a.Kind == "stance") v?.OnStance(u.C.Stance);
-            if (a.Kind == "reload" && r.Done && v != null) yield return v.OnReload();
+            if (a.Kind == "stance") v?.OnStance(u.C.Stance, r.Play);
+            if (a.Kind == "reload" && r.Done && v != null) yield return v.OnReload(r.Play);
             ShowChanges(pic, shown);
             ShowWatches();
             yield return Beat(0.3f, theirs);
@@ -262,8 +266,10 @@ namespace SecondFace.Game.Play
         /// <summary>Each move the player watches, as it begins (the unit, its body, the planned start and goal in Unity terms, the path's
         /// length to the goal, the planned path's corners from the start to the goal) and as its walk ends (the tests: the body walks all
         /// the way onto the battle's goal, FightMoveTests).</summary>
-        public event System.Action<BattleUnit, Transform, Vector3, Vector3, float, IReadOnlyList<Vector3>> MoveBegun;
-        public event System.Action<BattleUnit, Transform, Vector3> MoveEnded;
+        /// <summary>A move begun: the unit, its body, from, goal, metres, corners and (B2) the move's id.</summary>
+        public event System.Action<BattleUnit, Transform, Vector3, Vector3, float, IReadOnlyList<Vector3>, int> MoveBegun;
+        /// <summary>A move ended: the unit, its body, its goal and (B2) the id its MoveBegun carried.</summary>
+        public event System.Action<BattleUnit, Transform, Vector3, int> MoveEnded;
         /// <summary>True only while a queued leg's begin is raised from its joint (the walk walked on through the last leg's goal, F3): the
         /// one joint there is. A next move begun after a separate decision, even in the frame of the last one's end (the player's, whose
         /// walk is waited for), is a stop and a start (ruled 2026-12-03; the tests read it).</summary>
@@ -280,6 +286,7 @@ namespace SecondFace.Game.Play
             var v = ViewOf(u);
             if (v?.Body == null) yield break;
             var body = v.Body;
+            var move = ++_moveIds;   // (B2)
             // (planned from the unit's own place, the battle's, never from where its body happened to stand: the watched move once ended
             // with the body 0.4-0.5 m short and the unit put there, so the fight's course followed the frames' real time, MRC §19.5)
             var from = new Vector3((float)WorldOrigin.UnityX(u.PX), PlaceY(u), (float)WorldOrigin.UnityZ(u.PZ));
@@ -326,25 +333,26 @@ namespace SecondFace.Game.Play
                     // (the goal this leg walks on from: the last leg queued, else the walk's own; ruled 2026-11-29: read from the walk's
                     // end alone, which only a joint moves on, every queued leg's MoveEnded named the walk's first goal, u26)
                     var was = _queuedTo.TryGetValue(u, out var q) ? q : _ends.TryGetValue(u, out var e) ? e.Goal : goal;
+                    var wasId = _queuedId.TryGetValue(u, out var qi) ? qi : _ends.TryGetValue(u, out var e2) ? e2.Move : 0;   // (B2: the leg this joint ends)
                     var t43Ends = _ends.ContainsKey(u); var t43View = T43View(v);   // TEMP u50b3 (Q3)
                     if (chained && _ends.ContainsKey(u) && v.Queue(goal, corners, () =>
                         {
-                            MoveEnded?.Invoke(u, body, was);
-                            _ends[u] = (body, goal);
+                            MoveEnded?.Invoke(u, body, was, wasId);
+                            _ends[u] = (body, goal, move);
                             if (_legsLeft.TryGetValue(u, out var n)) _legsLeft[u] = System.Math.Max(0, n - 1);
                             BeginAtJoint = true;
-                            try { MoveBegun?.Invoke(u, body, from, goal, metres, corners); }
+                            try { MoveBegun?.Invoke(u, body, from, goal, metres, corners, move); }
                             finally { BeginAtJoint = false; }
                         }))
-                    { _legsLeft[u] = _legsLeft.GetValueOrDefault(u) + 1; _queuedTo[u] = goal; v.FaceWalk(moved.Facing); }
+                    { _legsLeft[u] = _legsLeft.GetValueOrDefault(u) + 1; _queuedTo[u] = goal; _queuedId[u] = move; v.FaceWalk(moved.Facing); }
                     else
                     {
                         // (P3: a move begins once the last is done standing, its end turn run)
                         var t43F = Time.frameCount;   // TEMP u50b3 (Q3)
                         if (chained) Debug.Log($"TRACE43q: {u.C.Id} f{t43F} a chained move of {metres:0.00} m not walked on: its last move's end {(t43Ends ? "kept" : "gone")}; the view at the issue: {t43View}; after the queue's refusal: {T43View(v)}");   // TEMP u50b3 (Q3)
                         if (chained) { yield return Arrive(u); var t43A = Time.frameCount; /* (S4: no Stood: the move cancels the end turn) */ Debug.Log($"TRACE43q: {u.C.Id} f{Time.frameCount} the chained move begins: arrived f{t43A} (+{t43A - t43F}), stood +{Time.frameCount - t43A}"); }   // TEMP u50b3 (Q3)
-                        MoveBegun?.Invoke(u, body, from, goal, metres, corners);
-                        _ends[u] = (body, goal); _queuedTo.Remove(u);
+                        MoveBegun?.Invoke(u, body, from, goal, metres, corners, move);
+                        _ends[u] = (body, goal, move); _queuedTo.Remove(u); _queuedId.Remove(u);
                         v.FaceWalk(moved.Facing);
                         yield return v.OnMove(goal, corners, false);
                         if (!v.Walking) RaiseEnd(u);
@@ -354,12 +362,12 @@ namespace SecondFace.Game.Play
                 {
                     if (chained) Debug.Log($"TRACE43q: {u.C.Id} f{Time.frameCount} a chained move of {metres:0.00} m not walked on: {(record != null ? "the player's record" : "")} {moved.Reactions.Count} reaction(s) to play at its end; the view: {T43View(v)}");   // TEMP u50b3 (Q3)
                     if (chained) yield return Arrive(u);   // (S4, ruled 2026-12-03 16:25Z: not done standing first; the move cancels its end turn and walks on)
-                    MoveBegun?.Invoke(u, body, from, goal, metres, corners);
+                    MoveBegun?.Invoke(u, body, from, goal, metres, corners, move);
                     _walkingNow = u;
                     v.FaceWalk(moved.Facing);
                     try { yield return v.OnMove(goal, corners, true); }
                     finally { _walkingNow = null; }
-                    MoveEnded?.Invoke(u, body, goal);
+                    MoveEnded?.Invoke(u, body, goal, move);
                 }
             }
             else
@@ -431,10 +439,12 @@ namespace SecondFace.Game.Play
                 var land = WorldOrigin.ToUnity(hit.BlastX, d.position.y, hit.BlastZ);
                 PlaceholderUnitView.ArcPoints(a.position + Vector3.up * 1.5f, land, _arc);
                 av.FaceNext(hit.Facing);
-                yield return av.OnThrow(_arc);
+                yield return av.OnThrow(_arc, null, hit.ThrowPlay);
                 _events.Clear(); Floats.FromHit(hit, _events, Strings.Get); Floats_(_events, shown);
             }
-            else if (hit.Result != null && att.Alive)
+            // (A1, Q3 ruled 2026-12-03 20:45Z) the logic's guards decide: rounds whose blows the battle ordered are shown even when a riposte
+            // then killed the attacker (shown, the blows were skipped while the battle had moved the bodies' places)
+            else if (hit.Result != null && (att.Alive || hit.Strikes.Any(p => p != null)))
             {
                 var rounds = Mathf.Max(1, hit.Result.RoundsFired);
                 for (var i = 0; i < rounds; i++)
@@ -443,11 +453,12 @@ namespace SecondFace.Game.Play
                     var struck = h != null && h.Hit;
                     var at = d.position + Vector3.up * 1.1f + (struck ? Vector3.zero : Random.insideUnitSphere * 0.9f);
                     if (!melee) yield return av.OnFire(at, struck, i, rounds);
-                    else yield return av.OnStrike(at, struck);
+                    else yield return av.OnStrike(at, struck, i < hit.Strikes.Count ? hit.Strikes[i] : null);
                     if (h == null) continue;
                     var kind = !h.Hit ? "miss" : h.Crit ? "crit" : h.Damage <= Floats.Graze ? "graze" : "hit";
-                    if (h.Hit) dv.OnHit(a.position, h.Part, kind);
-                    else dv.OnMiss(a.position, melee);
+                    var answer = i < hit.Reactions.Count ? hit.Reactions[i] : null;
+                    if (h.Hit) dv.OnHit(a.position, h.Part, kind, answer);
+                    else dv.OnMiss(a.position, melee, answer);
                     var text = kind == "miss" ? Strings.Get("combat.float.miss") : kind == "crit" ? Strings.Get("combat.float.crit", h.Damage) : kind == "graze" ? Strings.Get("combat.float.graze", h.Damage) : Strings.Get("combat.float.damage", h.Damage);
                     FloatOver(def, text, kind);
                     if (h.Hit) shown[def] = (shown.TryGetValue(def, out var s) ? s : 0) + h.Damage;
@@ -463,7 +474,7 @@ namespace SecondFace.Game.Play
                 {
                     fv.FaceNext(f.Facing);
                     yield return fv.OnAim(tv.Body.position);
-                    yield return fv.OnStrike(tv.Body.position, f.Result != null && f.Result.Hits.Any(x => x.Hit));
+                    yield return fv.OnStrike(tv.Body.position, f.Result != null && f.Result.Hits.Any(x => x.Hit), f.Strikes.Count > 0 ? f.Strikes[0] : null);
                 }
                 _events.Clear(); Floats.FromHit(f, _events, Strings.Get); Floats_(_events, shown);
             }
@@ -510,7 +521,7 @@ namespace SecondFace.Game.Play
             if (_overlay != null) land.y = _overlay.GroundY(land.x, land.z, at.y);
             PlaceholderUnitView.ArcPoints(from + Vector3.up * 1.5f, land, _arc);
             v.FaceNext(t.Facing);
-            yield return v.OnThrow(_arc, item);
+            yield return v.OnThrow(_arc, item, t.Play);
             var shown = new Dictionary<BattleUnit, int>();
             _events.Clear(); Floats.FromThrow(t, _events, Strings.Get); Floats_(_events, shown);
             ShowChanges(pic, shown);
@@ -521,14 +532,14 @@ namespace SecondFace.Game.Play
         private IEnumerator ReloadUnit(BattleUnit u)
         {
             var v = ViewOf(u);
-            if (!_battle.Reload(u)) { Say(Strings.Get("combat.why.no_ammo")); yield break; }
-            if (v != null) yield return v.OnReload();
+            if (!_battle.Reload(u, out var play)) { Say(Strings.Get("combat.why.no_ammo")); yield break; }
+            if (v != null) yield return v.OnReload(play);
         }
 
         private IEnumerator StanceUnit(BattleUnit u, string stance)
         {
             var pic = Floats.Picture(_battle);
-            if (_battle.SetStance(u, stance)) ViewOf(u)?.OnStance(stance);
+            if (_battle.SetStance(u, stance, out var play)) ViewOf(u)?.OnStance(stance, play);
             ShowChanges(pic, null);
             yield return Beat(0.15f, false);
         }

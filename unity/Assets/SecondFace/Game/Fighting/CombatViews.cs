@@ -33,7 +33,9 @@ namespace SecondFace.Game.Fighting
             var walk = fight.Walkabout;
             var walker = walk != null && walk.Walker != null && walk.Walker.transform == body ? walk.Walker : null;
             var female = Female(anim, person, walker != null ? walk.Game : null, body);
-            return ForBody(u, body, fight, fx, Set, female, !fight.UnderPlayer(u), walker, person);
+            var v = ForBody(u, body, fight, fx, Set, female, !fight.UnderPlayer(u), walker, person);
+            if (v != null) v.Ordered = true;   // (A1) the fight's own: its plays come from the battle
+            return v;
         }
 
         /// <summary>The view for a body as the fight makes it (the fighter on its animator, the weapon from the unit's own
@@ -47,6 +49,8 @@ namespace SecondFace.Game.Fighting
             if (anim == null || !anim.isHuman || !Fighter.HasLayers(anim)) return null;
             var f = Fighter.Ensure(anim, set, female, body, u?.C?.Id);
             if (f == null || !f.Ready) return null;
+            // (A1, ruled 2026-12-03 19:40Z) the body's scale against a clip's actor, with the body (as the sex): the battle moves the unit by it
+            if (u != null) u.BodyScale = anim.humanScale * anim.transform.lossyScale.y;
             return new AnimatedUnitView(u, body, host, fx, f, walker, person, theirs);
         }
 

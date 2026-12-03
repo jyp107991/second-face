@@ -38,7 +38,9 @@ namespace SecondFace.Game.Fighting
         public bool Moving => _leadIn || _walk.Moving || _walking || _endTurn || _bodyWait;
         /// <summary>(ruled 2026-12-03, P3) The walk itself under way, its lead-in included: false from its arrival (the move's end), before
         /// its end turn.</summary>
-        public bool Walking => _leadIn || _walk.Moving;
+        /// (B1, ruled 2026-12-03 19:40Z) and from OnMove's call: its wait for the body to be unbound (guard 5) is the move's own state, so
+        /// a move walked on is never said ended before its walk has begun (r47d: 226/226 ends raised in their begin's frame).
+        public bool Walking => _bodyWait || _leadIn || _walk.Moving;
         /// <summary>(P1) The walk's end turn pending (the walker stopped, its end not yet taken) or under way.</summary>
         private bool EndTurnPending => _endTurn || (_walking && !_walk.Moving);
         /// <summary>The most the lead-in under way may still take (s): its turn's and its clip's own bounds; 0 when none.</summary>
@@ -88,6 +90,15 @@ namespace SecondFace.Game.Fighting
         public string T43State => $"view walking {_walking}, lead-in {_leadIn}, end turn {_endTurn}, down {_down}; its walk: {_walk?.T43State}";
         private float _quietFor;   // the aim held with nothing done (s): since it was reached or the last round; lowers the weapon
         private int _blows, _misses, _moves;
+        /// <summary>(A1, ruled 2026-12-03 19:40Z) The fight's own view (<see cref="CombatViews.Make"/>): its blows and answers are the battle's
+        /// (Core <see cref="Battle.OrderPlay"/>), and without one it plays none of its own choosing. A view made apart from a fight (the gate's,
+        /// the tests') chooses as before when it is given none.</summary>
+        public bool Ordered { get; set; }
+        /// <summary>(A1) The ordered plays that move the body, asked of the fighter and not yet begun (the carve takes each as it begins).</summary>
+        private readonly List<AppliedPlay> _asked = new();
+        /// <summary>(A1, Q3) Ordered plays the view could not play: the body put on the play's end at once (counted, logged).</summary>
+        public static int Unplayed { get; private set; }
+        private const float BeginBound = 8f;
         private string _stance = "stand";
         private string _heldItem;
         private Coroutine _tick;
@@ -348,7 +359,9 @@ namespace SecondFace.Game.Fighting
             if (Fighter.Arms == Arms.Rifle && _stance == "stand")
             {
                 // to the shoulder: the captured raise's second half, quicker, into the hold
-                Fighter.Play("rifle_raise");
+                // (the knee, ruled 2026-12-03 19:40Z: a raise already under way, the hold's, is waited on, never played again: replayed, its
+                // pivot ran twice on feet already part-pivoted and bent the aim's straighter knee 14-21°, r47d)
+                if (!Fighter.Is("rifle_raise")) Fighter.Play("rifle_raise");
                 yield return Fighter.Until("rifle_raise", CombatMotion.State("rifle_raise").Cut, 1.6f);
                 if (!Fighter.Is("rifle_aim")) Fighter.Play("rifle_aim", 0.12f);
                 yield return Fighter.Started();   // (Q2) timed from the play's real start
@@ -426,16 +439,18 @@ namespace SecondFace.Game.Fighting
             _host.StartCoroutine(_fx.Tracer(muzzle, at, Mathf.Max(0.04f, Secs(0.07f)), 0f));
         }
 
-        public IEnumerator OnStrike(Vector3 at, bool hit)
+        public IEnumerator OnStrike(Vector3 at, bool hit, AppliedPlay play = null)
         {
-            if (Body == null || _down || _yielded) yield break;
+            if (Body == null || _down || _yielded) { Unplay(play, "down or yielded"); yield break; }
             Rate();
             yield return Stood();
             yield return Face(at);
             Fighter.AimAt(at + Vector3.up * 1.2f);
             if (!Fighter.InHand && Fighter.Held.Shown) Fighter.Draw();
-            var state = CombatMotion.Strike(Fighter.Arms, Fighter.Female, _blows++);
-            if (!Fighter.Play(state, null, restart: true)) { yield return Wait(Secs(0.2f)); yield break; }
+            // (A1) the battle's blow; a view apart from a fight chooses its own
+            var state = play != null ? play.State : Ordered ? null : CombatMotion.Strike(Fighter.Arms, Fighter.Female, _blows++);
+            if (state == null || !Fighter.Play(state, null, restart: true)) { Unplay(play, "the fighter could not play it"); yield return Wait(Secs(0.2f)); yield break; }
+            Asked(play);
             var impact = Fighter.Set != null ? Fighter.Set.Beat(state, Fighter.Female, "impact") : -1f;
             if (impact < 0f) impact = 0.45f;
             yield return Fighter.Until(state, impact, 2.5f);
@@ -447,33 +462,88 @@ namespace SecondFace.Game.Fighting
         // TEMP u50b3 (Q2): a fire or hit event while the attacker's play asked is still deferred (0 expected)
         private void T43Shot(string what) { if (Fighter != null && Fighter.Deferring) Debug.LogWarning($"TRACE43f: {Unit?.C?.Id}'s {what} at f{Time.frameCount} while its play asked is deferred (over {Fighter.Applying})"); }
 
-        public void OnHit(Vector3 from, string zone, string kind)
+        public void OnHit(Vector3 from, string zone, string kind, AppliedPlay play = null)
         {
-            if (Body == null || _down) return;
+            if (Body == null || _down) { Unplay(play, "down"); return; }
             Fighter.Hit(from, zone, kind);
-            if (kind != "crit" || _yielded || _stance != "stand") return;
+            // (A1, Q3) an answer the battle ordered plays whatever the view's own state (the logic's guards decided); without one a fight's
+            // view plays none, and a view apart from a fight chooses as before
+            if (play == null && (Ordered || kind != "crit" || _yielded || _stance != "stand")) return;
             AfterTurn(() =>
             {
-                if (Body == null || _down || _yielded || _stance != "stand") return;
-                var behind = Vector3.Dot(Body.forward, from - Body.position) < -0.3f;
+                if (Body == null || _down) { Unplay(play, "down"); return; }
+                if (play == null && (_yielded || _stance != "stand")) return;
+                var state = play != null ? play.State : CombatMotion.Heavy(Vector3.Dot(Body.forward, from - Body.position) < -0.3f, zone);
                 Rate();
-                Fighter.Play(CombatMotion.Heavy(behind, zone), null, restart: true);
+                if (!Fighter.Play(state, null, restart: true)) { Unplay(play, "the fighter could not play it"); return; }
+                Asked(play);
                 _aiming = false;
-            });
+            }, play);
         }
 
-        public void OnMiss(Vector3 from, bool melee)
+        public void OnMiss(Vector3 from, bool melee, AppliedPlay play = null)
         {
-            if (Body == null || _down || _yielded) return;
-            if (!melee) { Fighter.Hit(from, "torso", "miss"); return; }
-            if (_stance != "stand") return;
+            if (Body == null || _down || _yielded) { Unplay(play, "down or yielded"); return; }
+            if (!melee) { Fighter.Hit(from, "torso", "miss"); Unplay(play, "not a blow"); return; }
+            if (play == null && (Ordered || _stance != "stand")) return;
             AfterTurn(() =>
             {
-                if (Body == null || _down || _yielded || _stance != "stand") return;
-                var side = Vector3.Dot(Body.right, from - Body.position) < 0f;
+                if (Body == null || _down || _yielded) { Unplay(play, "down or yielded"); return; }
+                if (play == null && _stance != "stand") return;
+                var state = play != null ? play.State : CombatMotion.Miss(Fighter.Arms, Fighter.Female, Vector3.Dot(Body.right, from - Body.position) < 0f, _misses++);
                 Rate();
-                Fighter.Play(CombatMotion.Miss(Fighter.Arms, Fighter.Female, side, _misses++), null, restart: true);
-            });
+                if (!Fighter.Play(state, null, restart: true)) { Unplay(play, "the fighter could not play it"); return; }
+                Asked(play);
+            }, play);
+        }
+
+        /// <summary>(A1) An ordered play asked of the fighter: one that moves the body waits for the carve to take it as it begins
+        /// (<see cref="TakeOrdered"/>); one that never begins within <see cref="BeginBound"/> is put on its end (Q3).</summary>
+        private void Asked(AppliedPlay p)
+        {
+            if (p == null || !p.Shifts) return;
+            _asked.Add(p);
+            if (_host != null && _host.isActiveAndEnabled) _host.StartCoroutine(Begins(p));
+        }
+
+        private IEnumerator Begins(AppliedPlay p)
+        {
+            for (var w = 0f; _asked.Contains(p) && w < BeginBound; w += Time.deltaTime)
+            {
+                // (no fight to take it, a view apart from one: begun is enough, the body anchored on itself)
+                if (Fighter != null && Fighter.Applying == p.State && !Ordered) { _asked.Remove(p); yield break; }
+                yield return null;
+            }
+            if (_asked.Remove(p)) Unplay(p, $"never began within {BeginBound:0} s (playing {Fighter?.Current})");
+        }
+
+        /// <summary>(A1) The ordered play that has just begun on the fighter (from the carve's AppliedStarted): the oldest asked of that state;
+        /// any asked before it that never began are counted unplayed (their end is this one's start, where it anchors). Null: unordered.</summary>
+        internal AppliedPlay TakeOrdered(string state)
+        {
+            for (var i = 0; i < _asked.Count; i++)
+            {
+                if (_asked[i].State != state) continue;
+                var p = _asked[i];
+                for (var j = 0; j < i; j++) Unplay(_asked[j], $"never began (followed by {state} #{p.Index})", put: false);
+                _asked.RemoveRange(0, i + 1);
+                return p;
+            }
+            return null;
+        }
+
+        /// <summary>(A1, Q3 ruled 2026-12-03 20:45Z) An ordered play the view cannot play (or that never began): the body put on its end at
+        /// once, counted and logged; not while the body walks (a move asked since is the body's way to the battle's newer place).</summary>
+        private void Unplay(AppliedPlay p, string why, bool put = true)
+        {
+            if (p == null || !p.Shifts) return;
+            Unplayed++;
+            SecondFace.Game.Play.Combat.PlaysDone.Add(p);
+            var at = put && Body != null && !Moving;
+            Debug.Log($"Combat PLAY unplayed: {Unit?.C?.Id} {p}: {why}{(at ? ": the body put on its end" : put ? ": the body walks on (not put)" : "")}");
+            if (!at) return;
+            _walk.Place(SecondFace.Game.World.WorldOrigin.ToUnity(p.X, Body.position.y, p.Z), double.IsNaN(p.Facing) ? Body.rotation : Quaternion.Euler(0f, (float)p.Facing, 0f));
+            if (!double.IsNaN(p.Facing)) LogicalFacing = p.Facing;
         }
 
         public void OnFall(Vector3 from)
@@ -535,20 +605,27 @@ namespace SecondFace.Game.Fighting
             _rising = false;
         }
 
-        public void OnStance(string stance)
+        public void OnStance(string stance, AppliedPlay play = null)
         {
-            if (Body == null || _down || _yielded || stance == null) return;
-            AfterTurn(() => Stance(stance));
+            if (Body == null || _down || _yielded || stance == null) { Unplay(play, "down or yielded"); return; }
+            AfterTurn(() => Stance(stance, play), play);
         }
 
-        private void Stance(string stance)
+        private void Stance(string stance, AppliedPlay play = null)
         {
-            if (Body == null || _down || _yielded) return;
+            if (Body == null || _down || _yielded) { Unplay(play, "down or yielded"); return; }
             Rate();
             var was = _stance;
             _stance = stance;
             Fighter.Crouched = stance == "crouch";
             _aiming = false;
+            // (A1) the battle's clip for the change (Core Battle.StanceClip); none: the view's own (up from a crouch, no root)
+            if (play != null)
+            {
+                if (!Fighter.Play(play.State)) Unplay(play, "the fighter could not play it");
+                else Asked(play);
+                return;
+            }
             if (stance == "crouch")
             {
                 if (was == "prone") Fighter.Play("rise_crouch");
@@ -576,9 +653,9 @@ namespace SecondFace.Game.Fighting
             else Fighter.Play(CombatMotion.Idle(Fighter.Arms), 0.45f);
         }
 
-        public IEnumerator OnThrow(IReadOnlyList<Vector3> arc, string item = null)
+        public IEnumerator OnThrow(IReadOnlyList<Vector3> arc, string item = null, AppliedPlay play = null)
         {
-            if (arc == null || arc.Count < 2 || Body == null || _down || _yielded) yield break;
+            if (arc == null || arc.Count < 2 || Body == null || _down || _yielded) { Unplay(play, "no arc, down or yielded"); yield break; }
             yield return Stood();
             Rate();
             yield return Face(arc[arc.Count - 1]);
@@ -586,7 +663,8 @@ namespace SecondFace.Game.Fighting
             var thrown = CombatMotion.Thrown(def);
             var inHand = Fighter.InHand;
             Fighter.BeginThrow(thrown);
-            Fighter.Play("throw", null, restart: true);
+            if (!Fighter.Play(play?.State ?? "throw", null, restart: true)) Unplay(play, "the fighter could not play it");
+            else Asked(play);
             var release = Fighter.Set != null ? Fighter.Set.Beat("throw", Fighter.Female, "release") : -1f;
             if (release < 0f) release = 0.35f;
             // (combat set v4.5: a throw from a still stance resolves at its release, CombatMotion.ResolveAt: 2.4 s into the
@@ -619,17 +697,18 @@ namespace SecondFace.Game.Fighting
             if (t != null) Object.Destroy(t.gameObject);
         }
 
-        public IEnumerator OnReload()
+        public IEnumerator OnReload(AppliedPlay play = null)
         {
-            if (Body == null || _down || _yielded) yield break;
+            if (Body == null || _down || _yielded) { Unplay(play, "down or yielded"); yield break; }
             yield return Stood();
             Rate();
             _aiming = false; Fighter.ClearAim();
-            var state = CombatMotion.Reload(Fighter.Arms);
-            if (state == null || !Fighter.InHand) { yield return Wait(Secs(0.3f)); yield break; }
+            var state = play?.State ?? CombatMotion.Reload(Fighter.Arms);
+            if (state == null || !Fighter.InHand) { Unplay(play, "no weapon in hand"); yield return Wait(Secs(0.3f)); yield break; }
             // (a raised long gun comes down through its lower first: v4.1's routing)
             if (Raised()) { Fighter.Play("rifle_lower", null, restart: true); yield return Fighter.Until("rifle_lower", CombatMotion.State("rifle_lower").Cut, 3f); }
-            Fighter.Play(state, null, restart: true);
+            if (!Fighter.Play(state, null, restart: true)) Unplay(play, "the fighter could not play it");
+            else Asked(play);
             yield return Fighter.Until(state, CombatMotion.State(state).Cut, 4f);
         }
 
@@ -698,17 +777,18 @@ namespace SecondFace.Game.Fighting
 
         /// <summary>(P1) A clip asked while the walk's end turn is pending or under way starts once it has run (within the turn's bound;
         /// dropped if a new move or a fall came first): the body is on its facing as the clip starts, which its path is turned by.</summary>
-        private void AfterTurn(System.Action play)
+        private void AfterTurn(System.Action play, AppliedPlay ordered = null)
         {
             if (!EndTurnPending || _host == null || !_host.isActiveAndEnabled) { play(); return; }
-            _host.StartCoroutine(PlayAfterTurn(play, _moves));
+            _host.StartCoroutine(PlayAfterTurn(play, _moves, ordered));
         }
 
-        private IEnumerator PlayAfterTurn(System.Action play, int moves)
+        private IEnumerator PlayAfterTurn(System.Action play, int moves, AppliedPlay ordered)
         {
             var bound = FaceBound + 0.2f;
             for (var w = 0f; EndTurnPending && w < bound; w += Time.deltaTime) yield return null;
-            if (_moves != moves || _down || Body == null) yield break;
+            // (A1, Q3) an ordered play is never dropped: one a new move or a fall came before is put on its end
+            if (_moves != moves || _down || Body == null) { Unplay(ordered, _moves != moves ? "a move came first" : "down"); yield break; }
             play();
         }
 

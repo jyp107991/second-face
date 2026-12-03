@@ -89,6 +89,11 @@ namespace SecondFace.Core.Combat
     {
         public string Name;
         public string Layer = CombatMotion.FullLayer;
+        /// <summary>(A2, ruled 2026-12-03 19:40Z) Played in place: its clip's travel is never applied, the body held on its place, and it
+        /// never reaches the battle. The view's own gun handling (the long gun's lower: the quiet lower, the reload's and the hands-up's),
+        /// which the battle never orders: a play the view starts on its own never changes the logic (r48a: F4 0 over 10 cm/s, F1 within
+        /// 0.5 cm, the root 0 mm off its place, the arms as the applied play's).</summary>
+        public bool InPlace;
         /// <summary>Men's (and everyone's, when <see cref="ClipF"/> is null) clip.</summary>
         public string Clip;
         /// <summary>Women's take (null: the same as the men's).</summary>
@@ -279,9 +284,10 @@ namespace SecondFace.Core.Combat
         {
             var l = new List<MotionState>();
             MotionState S(string name, string clip, string clipF = null, bool loop = false, string then = ToIdle, float speed = 1f,
-                          float from = 0f, float cut = 1f, float fade = 0.2f, HandsIk hands = HandsIk.Clip, string gate = null, string layer = FullLayer, string only = null)
+                          float from = 0f, float cut = 1f, float fade = 0.2f, HandsIk hands = HandsIk.Clip, string gate = null, string layer = FullLayer, string only = null,
+                          bool inPlace = false)
             {
-                var s = new MotionState { Name = name, Clip = clip, ClipF = clipF, Loop = loop, Then = loop ? null : then, Speed = speed, From = from, Cut = cut, Fade = fade, Hands = hands, Gate = gate, Layer = layer, Only = only };
+                var s = new MotionState { Name = name, Clip = clip, ClipF = clipF, Loop = loop, Then = loop ? null : then, Speed = speed, From = from, Cut = cut, Fade = fade, Hands = hands, Gate = gate, Layer = layer, Only = only, InPlace = inPlace };
                 l.Add(s);
                 return s;
             }
@@ -299,7 +305,7 @@ namespace SecondFace.Core.Combat
             // he blades into the aim, and a crossfade straight between the ready and the aim turned the planted feet 9.8°
             S("rifle_raise", "rifle_raise_cmu", then: "rifle_aim", from: 0.42f, speed: 1.5f, cut: 0.95f, fade: 0.15f, hands: HandsIk.OffHand, gate: "aim");
             S("rifle_aim", "rifle_aim_cmu", loop: true, fade: 0.2f, hands: HandsIk.OffHand, gate: "aim");
-            S("rifle_lower", "rifle_lower_cmu", then: ToIdle, cut: 0.92f, fade: 0.3f, hands: HandsIk.OffHand, gate: "aim");
+            S("rifle_lower", "rifle_lower_cmu", then: ToIdle, cut: 0.92f, fade: 0.3f, hands: HandsIk.OffHand, gate: "aim", inPlace: true);
             S("rifle_reload", "reload_rifle_u_built", then: ToIdle, cut: 0.95f, fade: 0.2f, hands: HandsIk.Free, gate: "reload");
             // the pistol: its aim on each sex's own ready's stance (ACCAD Male2_A1, Female1_A01: one take a sex, v4.1), both hands
             // by IK (the shot is a recoil on it)
@@ -457,6 +463,18 @@ namespace SecondFace.Core.Combat
         }
 
         /// <summary>A heavy hit's state (a crit): shoved from behind, else from the front by where it struck.</summary>
+        /// <summary>(A1) Whether a state's clip for this sex applies its root and has a path row (<see cref="AppliedSteps"/>), and the row: the
+        /// plays the battle moves a unit by (the fighter's own test, Fighter.RootRow).</summary>
+        public static bool AppliesRoot(string state, bool female, out AppliedSteps.Step row)
+        {
+            row = null;
+            var s = State(state);
+            if (s == null || s.InPlace) return false;
+            var name = s.ClipFor(female);
+            var clip = name != null ? Clip(name) : null;
+            return clip != null && clip.XZ == RootXZ.Apply && AppliedSteps.TryGet(name, state, out row) && row != null;
+        }
+
         public static string Heavy(bool fromBehind, string zone) => fromBehind ? "hit_shove" : zone == "head" || zone == "eyes" ? "hit_head" : "hit_front";
 
         /// <summary>The get-up for the side the body lies on (the chest's front against up: 1 face up, -1 face down).</summary>

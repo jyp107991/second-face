@@ -19,6 +19,8 @@ namespace SecondFace.Core.Combat
         public readonly List<(BattleUnit Unit, int Damage)> Hits = new();
         public readonly List<(BattleUnit Unit, string Status)> Statuses = new();
         public readonly List<BattleProp> Props = new();
+        /// <summary>(A1) The throw's clip, ordered at its resolution.</summary>
+        public AppliedPlay Play;
 
         /// <summary>The throw as an attack record (the old area attack's shape: the blast point and the splash).</summary>
         public BattleHit AsHit(BattleUnit att, BattleUnit def, WeaponDef w)
@@ -27,7 +29,7 @@ namespace SecondFace.Core.Combat
             var onDef = Hits.FirstOrDefault(h => h.Unit == def);
             if (onDef.Unit != null) { res.Hits.Add(new HitResult { Hit = true, Damage = onDef.Damage, Part = "torso", Killed = !def.Alive }); res.Damage = onDef.Damage; res.Killed = !def.Alive; }
             else res.Hits.Add(new HitResult { Hit = false, Part = "torso" });
-            var hit = new BattleHit { Attacker = att, Defender = def, Weapon = w, Result = res, BlastX = X, BlastZ = Z, Blast = Radius, Kind = "throw", Facing = Facing };
+            var hit = new BattleHit { Attacker = att, Defender = def, Weapon = w, Result = res, BlastX = X, BlastZ = Z, Blast = Radius, Kind = "throw", Facing = Facing, ThrowPlay = Play };
             foreach (var h in Hits) if (h.Unit != def) hit.Splash.Add(h);
             return hit;
         }
@@ -52,6 +54,8 @@ namespace SecondFace.Core.Combat
         public bool Done;
         public readonly List<BattleHit> Hits = new();
         public ThrowResult Throw;
+        /// <summary>(A1) A stance's or a reload's clip, ordered at its resolution.</summary>
+        public AppliedPlay Play;
     }
 
     public sealed partial class Battle
@@ -171,6 +175,7 @@ namespace SecondFace.Core.Combat
             var ang = Rng.Range(0, Math.PI * 2);
             var off = Rng.Next() * plan.Scatter;
             var r = new ThrowResult { Facing = Face(u, x, z), Item = itemId, Kind = plan.Kind, AimX = x, AimZ = z, X = x + Math.Cos(ang) * off, Z = z + Math.Sin(ang) * off, Radius = plan.Radius, Scatter = plan.Scatter };
+            r.Play = OrderPlay(u, "throw");   // (A1) the throw's clip, before what it sets off
             Say($"{u.C.Name} throws {Items.Def(itemId).Name}.");
             Detonate(r, w, u);
             ClearTurnCaches();
@@ -374,15 +379,21 @@ namespace SecondFace.Core.Combat
 
         /// <summary>Takes a stance: the turn's free minor action covers one change, getting up from prone is 1 AP, any other
         /// change 1 AP. Dropping prone puts out the flames (if not lying in them).</summary>
-        public bool SetStance(BattleUnit u, string stance)
+        public bool SetStance(BattleUnit u, string stance) => SetStance(u, stance, out _);
+
+        /// <summary>A stance taken, and (A1) its clip ordered (<see cref="StanceClip"/>; null: the view's own, no root).</summary>
+        public bool SetStance(BattleUnit u, string stance, out AppliedPlay play)
         {
+            play = null;
             if (stance != Stances.Stand && stance != Stances.Crouch && stance != Stances.Prone) return false;
             if (u.C.Stance == stance) return false;
             var cost = Stances.ChangeAp(u.C.Stance, stance, !u.C.MinorUsed);
             if (u.C.Ap < cost) return false;
             u.C.Ap -= cost;
             if (cost == 0) u.C.MinorUsed = true;
+            var was = u.C.Stance;
             u.C.Stance = stance;
+            play = OrderPlay(u, StanceClip(was, stance));
             if (stance == Stances.Prone && Status.Has(u.C, Status.Burning) && (Surfaces.Peek(u.PX, u.PZ)?.Fire ?? 0) == 0) { Status.Doused(u.C); Say($"{u.C.Name} rolls the flames out."); }
             Say(stance == Stances.Prone ? $"{u.C.Name} drops flat." : stance == Stances.Crouch ? $"{u.C.Name} crouches." : $"{u.C.Name} stands.");
             return true;
@@ -541,8 +552,8 @@ namespace SecondFace.Core.Combat
                 case "overwatch": r.Done = Overwatch(u, a.X, a.Z, a.HalfAngle); break;
                 case "cover": r.Done = CoverFire(u, a.Target); break;
                 case "suppress": { var h = Suppress(u, a.Target); if (h != null) { r.Hits.Add(h); r.Done = true; } break; }
-                case "stance": r.Done = SetStance(u, a.Stance); break;
-                case "reload": r.Done = Reload(u); break;
+                case "stance": r.Done = SetStance(u, a.Stance, out r.Play); break;
+                case "reload": r.Done = Reload(u, out r.Play); break;
                 case "swap": r.Done = Swap(u); if (r.Done) Say($"{u.C.Name} switches to {(CombatRules.WeaponOf(u.C).item is Inventory.ItemInst wi ? Items.Def(wi.Def).Name : "bare hands")}."); break;
                 case "heal": r.Done = UseItem(u, a.Item ?? HealItems(u.C).FirstOrDefault() ?? HealItem, now); break;
                 case "heal_ally": r.Done = UseItemOn(u, a.Target, a.Item ?? HealItems(u.C).FirstOrDefault(), now); break;

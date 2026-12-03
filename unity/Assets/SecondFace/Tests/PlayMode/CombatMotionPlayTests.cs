@@ -111,6 +111,17 @@ namespace SecondFace.Tests
 
         private static IEnumerator Wait(float s) { for (var t = 0f; t < s; t += Time.deltaTime) yield return null; }
 
+        /// <summary>(A1) An open field with no geometry (no snap): a battle to order a lone body's plays through.</summary>
+        private sealed class OpenField : IBattleField
+        {
+            public double PathLength(BattleUnit u, double x, double z) => Tactics.Dist(u.PX, u.PZ, x, z);
+            public bool LineOfSight(BattleUnit a, BattleUnit b) => true;
+            public bool LineOfSightFrom(double x, double z, BattleUnit b) => true;
+            public string Cover(BattleUnit att, BattleUnit def) => "none";
+            public CombatContext Context(BattleUnit def) => new();
+            public IEnumerable<(double X, double Z)> Candidates(BattleUnit u, double reachMetres) => System.Array.Empty<(double, double)>();
+        }
+
         /// <summary>Runs <paramref name="act"/> and records every whole-body state the fighter goes through until
         /// <paramref name="after"/> seconds past its end.</summary>
         private IEnumerator Seen(AnimatedUnitView v, IEnumerator act, List<string> seen, float after)
@@ -262,7 +273,14 @@ namespace SecondFace.Tests
                 Fighter.AppliedRootStarted += S; Fighter.AppliedRootEnded += E;
                 try
                 {
-                    v.OnStance("crouch");
+                    // (A1, Q1 ruled 2026-12-03 20:45Z) ordered through the battle: its end taken at resolution from the unit's place and facing
+                    // (the body's) at the body's scale; the body ends on it within 1 cm (the STEP property from the battle's side)
+                    var u = v.Unit;
+                    u.Place(WorldOrigin.WorldX(v.Body.position.x), WorldOrigin.WorldZ(v.Body.position.z)); u.Facing = v.Body.eulerAngles.y;
+                    u.BodyScale = f.Animator.humanScale * f.Animator.transform.lossyScale.y;
+                    var play = new Battle(new OpenField(), new SecondFace.Core.Rng(1)).OrderPlay(u, Battle.StanceClip("stand", "crouch"));
+                    if (play == null || !play.Shifts) { wrong.Add($"{id}: the battle ordered no root-applying crouch ({play})"); continue; }
+                    v.OnStance("crouch", play);
                     for (var w = 0f; w < 2f && !started; w += Time.deltaTime) yield return null;
                     if (!started) { wrong.Add($"{id}: cover_down never applied its root ({f.Current})"); continue; }
                     var row = f.AnchorRow; var at = f.AnchorAt; var facing = f.AnchorFacing; var scale = f.AnchorScale;
@@ -282,6 +300,9 @@ namespace SecondFace.Tests
                     Debug.Log($"CombatMotionPlayTests: {id} cover_down ({row.Clip}) at scale 1.1: ended {off * 1000f:0.00} mm from its data (unscaled it would be {unscaled * 1000f:0.0} mm off), "
                               + $"end t {endT:0.000} of cut {row.Cut:0.000}, yaw {endYaw:0.000} against its facing {facing:0.000}, anchor by {f.AnchorBy}");
                     if (off > 0.001f) wrong.Add($"{id}: cover_down ended {off * 1000f:0.00} mm from its data's end (anchor + path x humanScale x lossy)");
+                    var onPlay = new Vector2(endAt.x - (float)WorldOrigin.ToUnity(play.X, 0f, play.Z).x, endAt.z - (float)WorldOrigin.ToUnity(play.X, 0f, play.Z).z).magnitude;
+                    Debug.Log($"CombatMotionPlayTests: {id} cover_down ended {onPlay * 1000f:0.00} mm from the battle's end {play}");
+                    if (onPlay > 0.01f) wrong.Add($"{id}: cover_down ended {onPlay * 1000f:0.00} mm from the end the battle took at resolution {play}");
                     if (endT < row.Cut - frame) wrong.Add($"{id}: cover_down's play ended at {endT:0.000}, short of its cut {row.Cut:0.000}");
                     if (Mathf.Abs(Mathf.DeltaAngle(endYaw, (float)facing)) > 0.01f) wrong.Add($"{id}: the body turned {Mathf.DeltaAngle((float)facing, endYaw):0.000} deg in a clip that does not turn");
                 }

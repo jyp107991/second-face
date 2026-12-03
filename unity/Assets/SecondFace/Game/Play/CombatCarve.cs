@@ -325,6 +325,8 @@ namespace SecondFace.Game.Play
             /// the body's distance from the logical place before it was put there (m; -1: from the body); the body's yaw off the facing
             /// then (degrees); the play cut short before its window's cut, and by what.</summary>
             public bool Logical; public float Gap = -1f, YawGap; public bool CutShort; public string Source, CutBy;
+            /// <summary>(A1) The battle's play whose end this is (its number; 0: a shift taken from the body or the old way).</summary>
+            public int Play;
         }
 
         /// <summary>Each shift as taken (tests).</summary>
@@ -347,6 +349,30 @@ namespace SecondFace.Game.Play
         public float StepSnapMax { get; private set; }
         public int StepsOverlapping { get; private set; }
         public int StepsTorsoOverlapping { get; private set; }
+        /// <summary>(A1, ruled 2026-12-03 19:40Z, Q1-Q3 20:45Z) Ordered plays' ends the body was put on; carves moved at a play's resolution;
+        /// ends the battle took inside the unit's own hole (the mesh hidden there: unverified, counted); root-applying plays the battle did not
+        /// order, held (an error: 0 expected).</summary>
+        public int OrderedEnds { get; private set; }
+        public int CarvesMoved { get; private set; }
+        public int OwnHoleEnds { get; private set; }
+        public int UnorderedRootPlays { get; private set; }
+        /// <summary>(A1) Each unit's ordered plays that move it, resolved and not yet finished by its body (oldest first), and the plays the
+        /// bodies have finished (played to their end, or put on it unplayed: the views add those). The battle's place leads the body by the
+        /// unfinished ones.</summary>
+        private readonly Dictionary<BattleUnit, List<AppliedPlay>> _toPlay = new();
+        public static readonly HashSet<AppliedPlay> PlaysDone = new();
+        /// <summary>(A1) Whether the body has ordered plays still to show, and where it stands as the fight has shown it: the first one's start.</summary>
+        public bool Leads(BattleUnit u, out double x, out double z)
+        {
+            x = u?.PX ?? 0; z = u?.PZ ?? 0;
+            if (u == null || !_toPlay.TryGetValue(u, out var l)) return false;
+            l.RemoveAll(p => PlaysDone.Contains(p));
+            if (l.Count == 0) return false;
+            x = l[0].FromX; z = l[0].FromZ;
+            return true;
+        }
+        /// <summary>(A1) The place the body stands on as the fight has shown it (<see cref="Leads"/>), else the battle's.</summary>
+        public (double X, double Z) ShownPlace(BattleUnit u) { Leads(u, out var x, out var z); return (x, z); }
         private static readonly Collider[] ProbeHits = new Collider[16];
 
         /// <summary>Each frame (Combat's LateUpdate, after the bodies moved): every applied play under way from a logical start, the body's
@@ -419,6 +445,8 @@ namespace SecondFace.Game.Play
             /// radius) met another collider, frames a 0.2 m torso met one, and the colliders met; the player's unit or the AI's.</summary>
             public int Frames, OverlapFrames, TorsoFrames; public string Overlaps = ""; public bool Player;
             public bool Computed; public double EndX, EndZ, EndFacing = double.NaN;
+            /// <summary>(A1) The battle's play (its start and end taken at resolution); a root play held (Q1).</summary>
+            public AppliedPlay Ordered; public bool Held;
             /// <summary>The end: start + R(facing) x the row's travel x scale; the facing turned by the row's turn (NaN: unchanged).</summary>
             public void End()
             {
@@ -444,6 +472,41 @@ namespace SecondFace.Game.Play
             var view = AnimatedOf(f, out var u);
             if (u == null) return;
             var body = BodyOf(u);
+            // (A1, ruled 2026-12-03 19:40Z) a play the battle ordered: from its start as the battle took it, to its end (taken then, before the
+            // snap: the body follows the clip's data there; the snap puts it on the battle's place at the end)
+            var ordered = view.TakeOrdered(state);
+            if (ordered != null)
+            {
+                var ohas = AppliedSteps.TryGet(clip, state, out var orow);
+                var ost = new StepStart
+                {
+                    State = state, Clip = clip, X = ordered.FromX, Z = ordered.FromZ, Facing = ordered.FromFacing, HasRow = ohas, Row = orow,
+                    ScaleA = ohas ? (float)(u.BodyScale / orow.HumanScale) : 1f, ScaleB = ohas ? f.AnchorScale : 1f, Body = body != null ? body.position : Vector3.zero,
+                    Player = _controlled.Contains(u), Ordered = ordered, Computed = true, EndX = ordered.RawX, EndZ = ordered.RawZ, EndFacing = ordered.Facing,
+                };
+                _stepStarts[u] = ost; _stepEnds.Remove(u);
+                if (ordered.Clip != clip || !ohas || Mathf.Abs(ost.ScaleA - ost.ScaleB) > 1e-5f)
+                    Debug.LogWarning($"Combat PLAY: {u.C.Id} #{ordered.Index} {state}: the battle's clip {ordered.Clip} / row {ohas}, the body's {clip}; scale {ost.ScaleA:0.00000} (battle) vs {ost.ScaleB:0.00000} (body)");
+                if (body == null || !ohas) return;
+                f.Anchor(WorldOrigin.ToUnity(ordered.FromX, body.position.y, ordered.FromZ), ordered.FromFacing);
+                var ooff = Mathf.Abs(Mathf.DeltaAngle(body.eulerAngles.y, (float)ordered.FromFacing));
+                var oat = Flat(body.position, WorldOrigin.ToUnity(ordered.FromX, body.position.y, ordered.FromZ));
+                if (ooff > 0.01f) StepStartsOffFacing++;
+                if (ooff > 0.01f || oat > 0.01f)
+                    Debug.Log($"Combat STEP start: {u.C.Id} {state} ({clip}) #{ordered.Index} body {oat * 1000f:0.0} mm off the play's start, yaw {ooff:0.000} deg off its facing {ordered.FromFacing:0.000}");
+                return;
+            }
+            // (A1, Q1 ruled 2026-12-03 20:45Z) a root-applying play the battle did not order changes no logic: played with its root held, an
+            // error (a game path that does it fails the tests); the lead-ins (the walk's: the battle took the goal) and the get-ups after a
+            // fall (the one body-to-logic write until the deterministic fall) go on as before
+            if (!view.LeadingIn && !view.Grounded && u.Alive)
+            {
+                f.HoldRoot();
+                UnorderedRootPlays++;
+                _stepStarts[u] = new StepStart { State = state, Clip = clip, Held = true, X = u.PX, Z = u.PZ, Facing = u.Facing, Body = body != null ? body.position : Vector3.zero };
+                Debug.LogError($"Combat: {u.C.Id}'s {state} ({clip}) applies its root unordered by the battle: played with its root held (A1, Q1)");
+                return;
+            }
             var lf = view.LogicalFacing;
             var facing = !double.IsNaN(lf) ? lf : u.Facing;
             double sx = u.PX, sz = u.PZ;
@@ -504,6 +567,7 @@ namespace SecondFace.Game.Play
             var view = AnimatedOf(f, out var u);
             if (u == null) return;
             _stepStarts.Remove(u, out var st);
+            if (st != null && st.Held && st.State == state) return;   // (A1, Q1) held: nothing taken
             if (intoWalk || view.LeadingIn) return;
             f.KeepBody(state);   // (S1, ruled 2026-12-03 17:00Z: the body held for its shift, the agent kept off as before)
             if (Shifting(u)) return;
@@ -522,6 +586,8 @@ namespace SecondFace.Game.Play
             foreach (var (u, why) in _appliedEnds)
             {
                 if (Shifting(u)) continue;
+                // (A1) an ordered play's end: the body on the battle's place (its carve moved at resolution: no clear to wait for)
+                if (_stepEnds.TryGetValue(u, out var oe) && oe.Ordered != null && oe.State == why) { PutOnEnd(u, why); continue; }
                 if (_carves.ContainsKey(u)) { Uncarve(u); _shifts.Add((u, why)); }
                 else Shift(u, why);
             }
@@ -627,6 +693,87 @@ namespace SecondFace.Game.Play
             ShiftTaken?.Invoke(new ShiftRecord { Unit = u, Body = body, Why = why, Metres = d, Snap = snap, Dy = dy, Grounded = grounded, Frame = Time.frameCount,
                 Logical = logical, Gap = gap, YawGap = yawGap, CutShort = cutShort, CutBy = st?.CutBy, Source = logical ? "data" : grounded ? "physics" : "body" });
             if (u.Alive && u != _turnUnit) Stand(u);
+        }
+
+        /// <summary>(A1, ruled 2026-12-03 19:40Z) An ordered play ended: the body put on the end the battle took at resolution (its place and
+        /// facing; the battle's snap included), without <see cref="Battle.Shifted"/> (the place was taken then). The body's distance from the
+        /// end before the snap and its yaw off the facing are logged and recorded as a shift's (the same STEP measure); the agent and the body
+        /// handed back as after a shift.</summary>
+        private void PutOnEnd(BattleUnit u, string why)
+        {
+            _stepEnds.Remove(u, out var st);
+            var p = st?.Ordered;
+            var body = BodyOf(u);
+            if (p == null || body == null) { if (body != null && ViewOf(u) is SecondFace.Game.Fighting.AnimatedUnitView nv && nv.Fighter != null) nv.Fighter.HandBackBody(); return; }
+            var at = body.position;
+            // (the plays before it in the unit's list were skipped: their ends are this one's start)
+            if (_toPlay.TryGetValue(u, out var tl)) { var k = tl.IndexOf(p); for (var i = 0; i <= k; i++) PlaysDone.Add(tl[i]); }
+            PlaysDone.Add(p);
+            var gap = Flat(at, WorldOrigin.ToUnity(p.RawX, at.y, p.RawZ));
+            var facing = double.IsNaN(p.Facing) ? p.FromFacing : p.Facing;
+            var yawGap = double.IsNaN(facing) ? 0f : Mathf.Abs(Mathf.DeltaAngle(body.eulerAngles.y, (float)facing));
+            var cutShort = false;
+            if (st.HasRow)
+            {
+                var len = ViewOf(u) is SecondFace.Game.Fighting.AnimatedUnitView lv && lv.Fighter?.Set != null ? lv.Fighter.Set.Length(why, lv.Fighter.Female) : 1f;
+                var frame = 3f * Time.deltaTime * (CombatMotion.State(why)?.Speed ?? 1f) / Mathf.Max(0.1f, len);
+                cutShort = st.EndT >= 0f && st.EndT < (float)st.Row.Cut - frame;
+            }
+            StepsLogical++; OrderedEnds++;
+            if (cutShort) StepsCutShort++;
+            if (p.Snap > 0) { StepsOffMesh++; StepSnapMax = Mathf.Max(StepSnapMax, (float)p.Snap); ShiftSnaps++; }
+            var d = Tactics.Dist(p.FromX, p.FromZ, p.X, p.Z);
+            Debug.Log($"Combat STEP data: {u.C.Id} {why} ({st.Clip}) #{p.Index} {(st.Player ? "player" : "AI")} ordered, scale {st.ScaleA:0.0000}/{st.ScaleB:0.0000} (lossy), body travelled {Flat(at, st.Body) * 1000f:0.0} mm, "
+                      + $"capsule met {st.OverlapFrames}/{st.Frames} frames (torso {st.TorsoFrames}){(st.Overlaps.Length > 0 ? " [" + st.Overlaps + "]" : "")}, "
+                      + $"body {gap * 1000f:0.0} mm and {yawGap:0.000} deg off the end and facing; end t {st.EndT:0.000} of cut {(st.HasRow ? st.Row.Cut : 0):0.000} ({st.CutBy}){(cutShort ? " CUT SHORT" : "")}"
+                      + $"{(p.Snap > 0 ? $", snapped {p.Snap * 1000:0.0} mm by the battle" : "")}");
+            if (p.X == u.PX && p.Z == u.PZ) PlaceY(u, p.X, p.Z, at.y);
+            var y = p.X == u.PX && p.Z == u.PZ ? PlaceY(u) : at.y;
+            var dy = at.y - y;
+            ShiftsTaken++;
+            ShiftDyMax = Mathf.Max(ShiftDyMax, Mathf.Abs(dy));
+            var to = WorldOrigin.ToUnity(p.X, y, p.Z);
+            var ag = AgentOf(u);
+            if (ag != null && ag.enabled && ag.isOnNavMesh) T46W.Warp(ag, to, $"PutOnEnd {why}");   // TEMP u50b5 (S3): the recorder
+            else { T46W.Wrote(body, $"PutOnEnd {why} set"); body.position = to; }   // TEMP u50b5 (S3): the recorder
+            if (ViewOf(u) is SecondFace.Game.Fighting.AnimatedUnitView hv && hv.Fighter != null && hv.Fighter.HoldsAgent && hv.Fighter.Applying == null)
+            {
+                hv.Fighter.HandBackAgent();
+                if (ag != null && !ag.enabled && u == _turnUnit && !HeldAgents.Contains(ag)) { ag.enabled = true; T46W.Warp(ag, to, $"PutOnEnd {why} hand-back"); }   // TEMP u50b5 (S3): the recorder
+            }
+            if (!double.IsNaN(p.Facing))
+            {
+                body.rotation = Quaternion.Euler(0f, (float)p.Facing, 0f);
+                if (ViewOf(u) is SecondFace.Game.Fighting.AnimatedUnitView fv) fv.Faced(p.Facing);
+            }
+            if (ViewOf(u) is SecondFace.Game.Fighting.AnimatedUnitView sv && sv.Fighter != null) sv.Fighter.HandBackBody();
+            if (d >= Battle.ShiftLogMin || p.Snap > 0)
+                Debug.Log($"Combat STEP: {u.C.Id} {why} {d * 1000:0.0} mm, body dy {dy * 1000f:0.0} mm{(p.Snap > 0 ? $", snapped {p.Snap * 1000:0.0} mm by the battle" : "")} (ordered #{p.Index})");
+            MarksDirty();
+            ShiftTaken?.Invoke(new ShiftRecord { Unit = u, Body = body, Why = why, Metres = d, Snap = (float)p.Snap, Dy = dy, Grounded = false, Frame = Time.frameCount,
+                Logical = true, Gap = gap, YawGap = yawGap, CutShort = cutShort, CutBy = st.CutBy, Source = "data", Play = p.Index });
+            if (u.Alive && u != _turnUnit) Stand(u);
+        }
+
+        /// <summary>(A1, ruled 2026-12-03 19:40Z) A play the battle ordered moved the unit's place at its resolution: a standing unit's carve
+        /// moves there then, through the pending changes (D6: the next decision and the hand-over wait for it). A move within the hole's own
+        /// reach is one change, the new hole's making (the old one's clear would read the new hole's edge and never verify).</summary>
+        private void Resolved(AppliedPlay p)
+        {
+            if (p == null || !p.Shifts || p.Unit == null) return;
+            if (!_toPlay.TryGetValue(p.Unit, out var tl)) _toPlay[p.Unit] = tl = new List<AppliedPlay>();
+            tl.Add(p);
+            if (!_carves.TryGetValue(p.Unit, out var c)) return;
+            var u = p.Unit;
+            var ag = AgentOf(u);
+            var to = PlaceOf(u);
+            _carves.Remove(u);
+            _allCarves.Remove(c);
+            if (c.Go != null) Destroy(c.Go);
+            if (Flat(c.At, to) >= c.Hole + c.Hole) Changed(c, false);
+            else _pending.RemoveAll(x => x.Who == c.Who && (x.At - c.At).sqrMagnitude < 1e-6f);
+            _carves[u] = Cut(to, u.PX, u.PZ, ag != null ? ag.radius : PlaceNav.AgentRadius, u.C.Id);
+            CarvesMoved++;
         }
 
         /// <summary>The mesh's point under a place by <see cref="MeshY"/>'s samples (true), else the nearest point they end on (false: the
@@ -922,7 +1069,8 @@ namespace SecondFace.Game.Play
             {
                 var b = BodyOf(u);
                 if (b == null || !u.Alive || ViewOf(u) is { Grounded: true } || Applying(u) || EndPending(u)) continue;
-                var d = Flat(b.position, c.At);
+                // (A1) a body with ordered plays still to show stands on the first one's start (its carve moved at resolution)
+                var d = Leads(u, out var sx, out var sz) ? Flat(b.position, WorldOrigin.ToUnity(sx, b.position.y, sz)) : Flat(b.position, c.At);
                 if (d > worst) { worst = d; who = u.C.Id; }
             }
             return (worst, who);

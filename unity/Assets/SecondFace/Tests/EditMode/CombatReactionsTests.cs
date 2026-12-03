@@ -247,10 +247,26 @@ namespace SecondFace.Tests
             var held = bt.Units.Select(u => (u.Watch, u.Watch?.Mode, u.Watch?.Shots, u.Watch?.HalfAngle, u.Watch?.DirX, u.Watch?.DirZ)).ToList();
             int hist = bt.History.Count, log = bt.Log.Count, hp = m1.C.Sheet.Hp;
 
-            var d = bt.Shifted(m1, 21.5, 15.5, "hit_front_torso");
+            // (A1, ruled 2026-12-03 19:40Z) the place is taken where the battle orders the clip, at resolution (Battle.OrderPlay), not from the
+            // body: a heavy hit's own row, turned (the facing) onto the way to the new place and scaled (the body's scale) to reach it, so the
+            // same properties are read across the wall. A real body's travel is centimetres; the facing and the scale are the test's levers, the
+            // formula is the game's.
+            double Toward(BattleUnit u, double tx, double tz, out double scale)
+            {
+                Assert.That(AppliedSteps.TryGet("hit_front_torso_built", "hit_front", out var row), Is.True, "the heavy hit's row");
+                double rx = row.X, rz = row.Z, dx = tx - u.PX, dz = tz - u.PZ;
+                scale = System.Math.Sqrt(dx * dx + dz * dz) / System.Math.Sqrt(rx * rx + rz * rz) * row.HumanScale;
+                // (the end is the place plus the row turned by minus the facing: the facing that turns it onto the way)
+                return Battle.Wrap((System.Math.Atan2(rz, rx) - System.Math.Atan2(dz, dx)) * 180.0 / System.Math.PI);
+            }
+            m1.Facing = Toward(m1, 21.5, 15.5, out var big); m1.BodyScale = big;
+            var play = bt.OrderPlay(m1, "hit_front");
+            Assert.That(play != null && play.Shifts && play.Snap == 0, Is.True, "the heavy hit's clip applies its root, its end standable");
+            var d = bt.Shifts.Count > 0 ? bt.Shifts[^1].Metres : 0;
 
-            Assert.That(d, Is.EqualTo(Tactics.Dist(14.5, 5.5, 21.5, 15.5)).Within(1e-9));
-            Assert.That((m1.PX, m1.PZ, m1.C.X, m1.C.Y), Is.EqualTo((21.5, 15.5, 22, 16)), "the place, and its cell");
+            Assert.That(d, Is.EqualTo(Tactics.Dist(14.5, 5.5, 21.5, 15.5)).Within(1e-6));
+            Assert.That(m1.PX, Is.EqualTo(21.5).Within(1e-6), "the place"); Assert.That(m1.PZ, Is.EqualTo(15.5).Within(1e-6), "the place");
+            Assert.That((m1.C.X, m1.C.Y), Is.EqualTo(((int)System.Math.Round(m1.PX), (int)System.Math.Round(m1.PZ))), "its cell with it");
             Assert.That(bt.Units.Select(u => u.C.Ap), Is.EqualTo(ap), "no AP spent by anyone");
             Assert.That(bt.Units.Select(u => (u.Watch, u.Watch?.Mode, u.Watch?.Shots, u.Watch?.HalfAngle, u.Watch?.DirX, u.Watch?.DirZ)), Is.EqualTo(held),
                         "every held shot as it was: none fired, none spent");
@@ -259,7 +275,8 @@ namespace SecondFace.Tests
             Assert.That(bt.Log.Count, Is.EqualTo(log), "nothing said in the fight's log");
             Assert.That(bt.Shifts.Count, Is.EqualTo(1));
             var sh = bt.Shifts[0];
-            Assert.That((sh.Unit, sh.FromX, sh.FromZ, sh.X, sh.Z, sh.Why), Is.EqualTo((m1, 14.5, 5.5, 21.5, 15.5, "hit_front_torso")));
+            Assert.That((sh.Unit, sh.FromX, sh.FromZ, sh.Why), Is.EqualTo((m1, 14.5, 5.5, "hit_front")));
+            Assert.That(sh.X, Is.EqualTo(21.5).Within(1e-6)); Assert.That(sh.Z, Is.EqualTo(15.5).Within(1e-6));
 
             // asked afresh: as a battle with the mover there from the start
             var bf = Make(21.5, 15.5, out var w2, out var a2, out var m2, out var h2);
@@ -275,8 +292,11 @@ namespace SecondFace.Tests
             Assert.That(bt.MoveCost(m1, 25.5, 20.5), Is.EqualTo(bf.MoveCost(m2, 25.5, 20.5)), "the walk's cost from the new place");
 
             // under a millimetre: taken, not recorded
-            Assert.That(bt.Shifted(m1, 21.5005, 15.5, "x"), Is.EqualTo(0.0005).Within(1e-9));
-            Assert.That((m1.PX, bt.Shifts.Count), Is.EqualTo((21.5005, 1)));
+            double px0 = m1.PX, pz0 = m1.PZ;
+            m1.Facing = Toward(m1, px0 + 0.0005, pz0, out var tiny); m1.BodyScale = tiny;
+            Assert.That(bt.OrderPlay(m1, "hit_front").Shifts, Is.True);
+            Assert.That(Tactics.Dist(px0, pz0, m1.PX, m1.PZ), Is.EqualTo(0.0005).Within(1e-9));
+            Assert.That(bt.Shifts.Count, Is.EqualTo(1));
         }
     }
 }

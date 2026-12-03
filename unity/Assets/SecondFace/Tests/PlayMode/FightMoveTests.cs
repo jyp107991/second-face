@@ -55,6 +55,22 @@ namespace SecondFace.Tests
         /// (m/s; ruled 2026-12-03): the step's measured error over the frame's time plus the measured judge-game difference in a turn's speed.</summary>
         private static float SpeedTol(float dt) => StepError / Mathf.Max(1e-4f, dt) + JudgeTurnError;
 
+        /// <summary>(S3 (ii)) A body's place along the planned path on the ground: the distance along its corners to the nearest point of
+        /// their segments.</summary>
+        private static float AlongCorners(IReadOnlyList<Vector3> c, Vector3 at)
+        {
+            float best = float.MaxValue, along = 0f, run = 0f;
+            for (var i = 1; i < c.Count; i++)
+            {
+                var a = new Vector3(c[i - 1].x, 0f, c[i - 1].z); var ab = new Vector3(c[i].x, 0f, c[i].z) - a;
+                var t = ab.sqrMagnitude > 1e-12f ? Mathf.Clamp01(Vector3.Dot(at - a, ab) / ab.sqrMagnitude) : 0f;
+                var d = (at - (a + ab * t)).magnitude;
+                if (d < best) { best = d; along = run + t * ab.magnitude; }
+                run += ab.magnitude;
+            }
+            return along;
+        }
+
         /// <summary>A body's offset from the planned path on the ground (the nearest point of its corners' segments).</summary>
         private static float Lateral(IReadOnlyList<Vector3> c, Vector3 at)
         {
@@ -71,6 +87,8 @@ namespace SecondFace.Tests
         /// <summary>Each watched move, frame by frame: the body's place on the ground, the frame's time and the locomotion's Speed.</summary>
         private sealed class Move
         {
+            /// <summary>(B2) The move's id, from its MoveBegun.</summary>
+            public int Id;
             public string Unit; public Vector3 From, Goal; public float Planned; public float Settle = -1f; public bool Done;
             public readonly List<Vector3> At = new(); public readonly List<float> Dt = new(); public readonly List<float> Speed = new();
             public Transform Body; public Animator Animator; public int EndAt = -1; public float EndTime = -1f; public bool Cut;
@@ -387,7 +405,9 @@ namespace SecondFace.Tests
         /// play with a second play deferred over it (miss_right then miss_right; rifle_lower then rifle_raise, played, and asked as the game asks
         /// it, the view's OnAim at a target 60° off), the second asked 3 frames on and 2 frames before the first's cut. For each: the frames of
         /// the deferred play's release, the first play's end and its shift, the body's place and yaw at each; the shift's body within 1 cm and
-        /// 0.01° of the first play's end by the clip's data, and no frame between the end and the shift in which the body moved or turned.</summary>
+        /// 0.01° of the first play's end by the clip's data, and no frame between the end and the shift in which the body moved or turned.
+        /// (Ruled 2026-12-03 20:20Z) The rifle_lower variants, a play in place since A2 (ii), assert the in-place invariant instead: the body on
+        /// its logical place and facing through the lowering, no shift, and the play or turn asked over it applying no root.</summary>
         [UnityTest, Timeout(900000)]
         public IEnumerator S1AnAppliedPlaysEndIsFixedBeforeAPlayDeferredOverItMovesTheBody()
         {
@@ -404,7 +424,7 @@ namespace SecondFace.Tests
             bool Root(SecondFace.Game.Fighting.Fighter f, string st)
             {
                 var ms = CombatMotion.State(st); var name = ms?.ClipFor(f.Female); var clip = name != null ? CombatMotion.Clip(name) : null;
-                return Fits(f, st) && clip != null && clip.XZ == RootXZ.Apply && AppliedSteps.TryGet(name, st, out var row) && row != null;
+                return Fits(f, st) && clip != null && clip.XZ == RootXZ.Apply && !ms.InPlace && AppliedSteps.TryGet(name, st, out var row) && row != null;   // (A2: rifle_lower plays in place)
             }
             var carves = (System.Collections.IDictionary)typeof(Combat).GetField("_carves", Np).GetValue(c);
             var shifting = typeof(Combat).GetMethod("Shifting", Np);
@@ -424,7 +444,9 @@ namespace SecondFace.Tests
                     {
                         var f = FighterOf(u); var body = c.BodyOf(u);
                         var who = $"{u.C.Id} ({(u == c.Acting ? "acting" : "standing")}, carved {carves.Contains(u)}, {f.Arms}) {first} then {second} ({how}, asked {(late ? "2 frames before the cut" : "3 frames on")})";
-                        if (!Root(f, first) || !Fits(f, second) || (first.StartsWith("rifle") && f.Arms.ToString() != "Rifle")) { if (!late) Debug.Log($"S1: {who}: skipped (not this body's)"); continue; }
+                        // (ruled 2026-12-03 20:20Z) a first play in place (A2) is not skipped: its case asserts the in-place invariant (below)
+                        var inPlace = CombatMotion.State(first)?.InPlace == true;
+                        if ((inPlace ? !Fits(f, first) : !Root(f, first)) || !Fits(f, second) || (first.StartsWith("rifle") && f.Arms.ToString() != "Rifle")) { if (!late) Debug.Log($"S1: {who}: skipped (not this body's)"); continue; }
                         if (late && !cutFrames.ContainsKey((u, first))) continue;
                         cases++;
                         // (ruled 2026-12-03 17:45Z (b), restated after r46a) each case isolated from the view's own quiet-timer lowering, which in
@@ -437,6 +459,72 @@ namespace SecondFace.Tests
                         var tRest = Time.realtimeSinceStartup;
                         while (Time.realtimeSinceStartup - tRest < 8f && (f.Bound || f.Deferring || !noLowering())) yield return null;
                         if (f.Bound || f.Deferring || !noLowering()) { bad.Add($"{who}: not at rest after 8 s ({(f.Bound ? f.BoundWhy : "not bound")}, deferring {f.Deferring}, a lowering pending in the view {!noLowering()})"); continue; }
+                        if (inPlace)
+                        {
+                            // (ruled 2026-12-03 20:20Z) a play in place (A2 (ii): rifle_lower). Its premise changed (no longer root-applying), so
+                            // the variant asserts the in-place invariant in place of the shift's: the body stays on its logical place (within
+                            // OnSpot) and facing (0.01 deg) through the lowering, Shifted is never called for it (no shift, the logical place
+                            // kept), and the play or turn asked over it applies no root and takes no shift (the aim's turn turns the body to the
+                            // battle's facing, its place kept). Coverage converted, not dropped. The lowering's cut, for the late ask, is read
+                            // once on the lowering played alone, which is held to the same invariant.
+                            var tol = PlaceholderUnitView.OnSpot + PlaceholderUnitView.StepTolerance;
+                            double lx = u.PX, lz = u.PZ; var lf = u.Facing;
+                            var shiftsIp = 0;
+                            void OnShiftIp(Combat.ShiftRecord r) { if (r.Unit == u) shiftsIp++; }
+                            float OffPlace() => FlatTo(body.position, WorldOrigin.ToUnity(u.PX, body.position.y, u.PZ));
+                            var p0 = body.position; var y0 = body.eulerAngles.y;
+                            float placeMax = OffPlace(), moveMax = 0f, yawMax = 0f, yawStart = double.IsNaN(lf) ? 0f : Mathf.Abs(Mathf.DeltaAngle(y0, (float)lf));
+                            int lowerEnd = -1, ipAsk1 = -1, ipAsk2 = -1; var aimDone = how != "aim"; var turning = false;
+                            void LookIp()
+                            {
+                                placeMax = Mathf.Max(placeMax, OffPlace()); moveMax = Mathf.Max(moveMax, FlatTo(body.position, p0));
+                                if (!turning) yawMax = Mathf.Max(yawMax, Mathf.Abs(Mathf.DeltaAngle(body.eulerAngles.y, y0)));
+                            }
+                            IEnumerator AimThen(Vector3 at) { yield return view.OnAim(at); aimDone = true; }
+                            c.ShiftTaken += OnShiftIp;
+                            try
+                            {
+                                if (!cutFrames.ContainsKey((u, first)))
+                                {
+                                    Assert.That(f.Play(first, restart: true), Is.True, $"{who}: {first} played alone");
+                                    var a0 = Time.frameCount; var tA = Time.realtimeSinceStartup;
+                                    while (Time.realtimeSinceStartup - tA < 6f) { yield return null; LookIp(); if (Time.frameCount > a0 + 1 && !f.Is(first)) break; }
+                                    cutFrames[(u, first)] = Time.frameCount - a0;
+                                    for (var i = 0; i < 30; i++) { yield return null; LookIp(); }
+                                }
+                                Assert.That(f.Play(first, restart: true), Is.True, $"{who}: {first} played");
+                                ipAsk1 = Time.frameCount;
+                                var waitIp = late ? Mathf.Max(1, cutFrames[(u, first)] - 2) : 3;
+                                for (var i = 0; i < waitIp; i++) { yield return null; LookIp(); if (lowerEnd < 0 && Time.frameCount > ipAsk1 + 1 && !f.Is(first)) lowerEnd = Time.frameCount; }
+                                ipAsk2 = Time.frameCount;
+                                if (how == "aim")
+                                {
+                                    // (as the game asks it, as below: the battle's facing for the aim set and given to the view before OnAim)
+                                    var ipAt = body.position + Quaternion.Euler(0f, 60f, 0f) * body.forward * 6f; var ipW = WorldOrigin.ToWorld(ipAt);
+                                    view.FaceNext(b.Face(u, ipW.x, ipW.z, aims: true));
+                                    turning = true;
+                                    walk.StartCoroutine(AimThen(ipAt));
+                                }
+                                else Assert.That(f.Play(second, restart: true), Is.True, $"{who}: {second} asked");
+                                var tB = Time.realtimeSinceStartup;
+                                while (Time.realtimeSinceStartup - tB < 6f && !(aimDone && Time.frameCount >= ipAsk2 + 30 && !f.Deferring))
+                                {
+                                    yield return null; LookIp();
+                                    if (lowerEnd < 0 && !f.Is(first)) lowerEnd = Time.frameCount;
+                                }
+                            }
+                            finally { c.ShiftTaken -= OnShiftIp; }
+                            var yawEnd = double.IsNaN(u.Facing) ? 0f : Mathf.Abs(Mathf.DeltaAngle(body.eulerAngles.y, (float)u.Facing));
+                            var kept = u.PX == lx && u.PZ == lz; var facingKept = u.Facing.Equals(lf);
+                            var lineIp = $"{who}: in place (A2): asked f{ipAsk1}/f{ipAsk2}, the lowering left f{lowerEnd} (its cut {cutFrames[(u, first)]} frames on its own); "
+                                + $"the body at most {moveMax * 1000f:0.000} mm off its start and {placeMax * 1000f:0.000} mm off its logical place, its yaw {yawStart:0.000} deg off the battle's facing at the start and at most {yawMax:0.000} deg off its start{(how == "aim" ? " until the turn asked" : "")}"
+                                + $"{(how == "aim" ? $", the aim {(aimDone ? "done" : "NOT DONE")} and the body {yawEnd:0.000} deg off the battle's facing after it" : "")}; shifts {shiftsIp}; the logical place {(kept ? "kept" : "MOVED")}{(how == "aim" ? "" : facingKept ? ", its facing kept" : ", its facing CHANGED")}";
+                            Debug.Log($"S1: {lineIp}");
+                            if (moveMax > tol || placeMax > tol || yawMax > 0.01f || yawStart > 0.01f || shiftsIp > 0 || !kept || (how != "aim" && !facingKept) || (how == "aim" && (!aimDone || yawEnd > 0.01f)))
+                                bad.Add(lineIp);
+                            yield return Wait(2.5f);
+                            continue;
+                        }
                         int ask1 = -1, ask2 = -1, release = -1, end = -1, shiftF = -1, queued = -1; string cause = null; Combat.ShiftRecord shift = null;
                         Vector3 pRel = default, pEnd = default; float yRel = 0f, yEnd = 0f;
                         var poses = new List<(int F, Vector3 P, float Y, bool Shifted)>();
@@ -449,10 +537,19 @@ namespace SecondFace.Tests
                             if (x == f && st == first && end < 0 && ask1 >= 0) { end = Time.frameCount; pEnd = body.position; yEnd = body.eulerAngles.y; cause = f.AppliedEndCause; }
                         }
                         void OnShift(Combat.ShiftRecord r) { if (r.Unit == u && r.Why == first && shift == null && end >= 0) { shift = r; shiftF = r.Frame; } }
+                        // (A1, Q1 ruled 2026-12-03 20:45Z) a root-applying play is the battle's: ordered at resolution (Battle.OrderPlay, its end
+                        // taken then) and played by the view as the fight plays a miss's answer; a play in place is asked of the fighter as before
+                        bool Ask(string st)
+                        {
+                            if (!Root(f, st)) return f.Play(st, restart: true);
+                            var ap = b.OrderPlay(u, st);
+                            view.OnMiss(body.position + body.forward, true, ap);
+                            return ap != null && ap.Shifts;
+                        }
                         Application.logMessageReceived += OnLog; SecondFace.Game.Fighting.Fighter.AppliedRootEnded += OnEnd; c.ShiftTaken += OnShift;
                         try
                         {
-                            Assert.That(f.Play(first, restart: true), Is.True, $"{who}: {first} played");
+                            Assert.That(Ask(first), Is.True, $"{who}: {first} played");
                             ask1 = Time.frameCount;
                             var wait = late ? Mathf.Max(1, cutFrames[(u, first)] - 2) : 3;
                             for (var i = 0; i < wait && end < 0; i++) yield return null;
@@ -465,7 +562,7 @@ namespace SecondFace.Tests
                                 view.FaceNext(b.Face(u, wAt.x, wAt.z, aims: true));
                                 walk.StartCoroutine(view.OnAim(aimAt));
                             }
-                            else Assert.That(f.Play(second, restart: true), Is.True, $"{who}: {second} asked");
+                            else Assert.That(Ask(second), Is.True, $"{who}: {second} asked");
                             var t1 = Time.realtimeSinceStartup;
                             while (Time.realtimeSinceStartup - t1 < 6f && (shift == null || Time.frameCount < shiftF + 3))
                             {
@@ -671,6 +768,8 @@ namespace SecondFace.Tests
         private sealed class Watch : MonoBehaviour
         {
             public readonly List<Move> Moves = new(); public Move Now;
+            /// <summary>(B2) Ends whose id matched no open move of that unit (0 expected).</summary>
+            public int Unmatched;
             // (F3: the mover's marks and the rules' height, read from the fight as it runs, by reflection on its private state)
             public Combat C; public readonly List<string> Bad = new(); public int MarkFrames, GoalDiffers, YFrames, YOff;
             public int StandFrames, Pushed; public float StandMax; public string StandWho;
@@ -852,9 +951,18 @@ namespace SecondFace.Tests
             var moveM = typeof(Combat).GetMethod("MoveUnit", Np);
             var controlled = (HashSet<BattleUnit>)typeof(Combat).GetField("_controlled", Np).GetValue(c);
             foreach (var h in b.Units.Where(h => h.Hostile)) h.Watch = null;
-            var begun = new List<(BattleUnit U, Vector3 Goal, float Planned, List<Vector3> Corners)>(); var ended = new List<BattleUnit>();
-            void Begun(BattleUnit u, Transform body, Vector3 from, Vector3 goal, float planned, IReadOnlyList<Vector3> corners) => begun.Add((u, goal, planned, corners.ToList()));
-            void Ended(BattleUnit u, Transform body, Vector3 goal) => ended.Add(u);
+            var begun = new List<(BattleUnit U, Vector3 Goal, float Planned, List<Vector3> Corners, int Id)>(); var ended = new List<(BattleUnit U, int Id)>();
+            void Begun(BattleUnit u, Transform body, Vector3 from, Vector3 goal, float planned, IReadOnlyList<Vector3> corners, int move) => begun.Add((u, goal, planned, corners.ToList(), move));
+            void Ended(BattleUnit u, Transform body, Vector3 goal, int move) => ended.Add((u, move));
+            bool EndedOf(BattleUnit u) => ended.Any(x => x.U == u);
+            // (B2, ruled 2026-12-03 19:40Z) the begin a unit's end pairs with, by the move's id
+            (BattleUnit U, Vector3 Goal, float Planned, List<Vector3> Corners, int Id) Paired(BattleUnit u)
+            {
+                var id = ended.First(x => x.U == u).Id;
+                var bs = begun.Where(x => x.U == u && x.Id == id).ToList();
+                Assert.That(bs.Count, Is.EqualTo(1), $"{u.C.Id}'s move end (id {id}) pairs with one begin by its id (B2)");
+                return bs[0];
+            }
             c.MoveBegun += Begun; c.MoveEnded += Ended;
             var allies = b.Units.Where(u => !u.Hostile && u.InFight && u.Alive && !controlled.Contains(u)).ToList();
             Assert.That(allies.Count, Is.GreaterThanOrEqualTo(1), "an ally the AI moves");
@@ -888,8 +996,8 @@ namespace SecondFace.Tests
             mover.C.Ap = CombatRules.MaxAp(mover.C);
             c.StartCoroutine((IEnumerator)moveM.Invoke(c, new object[] { mover, setAt }));
             t0 = Time.realtimeSinceStartup;
-            while (Time.realtimeSinceStartup - t0 < 15f && !ended.Contains(mover)) yield return null;
-            Assert.That(ended.Contains(mover), Is.True, "the set-up's move ended");
+            while (Time.realtimeSinceStartup - t0 < 15f && !EndedOf(mover)) yield return null;
+            Assert.That(EndedOf(mover), Is.True, "the set-up's move ended");
             Stand(c, mover);
             for (var i = 0; i < 3; i++) yield return null;
             ended.Clear(); begun.Clear();
@@ -906,30 +1014,37 @@ namespace SecondFace.Tests
             var mb = c.BodyOf(mover); var ag = mb.GetComponent<UnityEngine.AI.NavMeshAgent>();
             var sb = c.BodyOf(still); var sAt = WorldOrigin.ToUnity(still.PX, sb.position.y, still.PZ);
             var sAg = sb.GetComponent<UnityEngine.AI.NavMeshAgent>(); var sR = sAg != null ? sAg.radius : 0.3f;
-            var track = new List<Vector3>(); Vector3[] agentCorners = null; var stillOff = 0f; var mAnim = mb.GetComponentInChildren<Animator>(); var sneaked = false;
+            var track = new List<Vector3>(); var agentPathed = 0; var stillOff = 0f; var mAnim = mb.GetComponentInChildren<Animator>(); var sneaked = false;
             var eye = new GameObject("carve move's watch").AddComponent<EachFrame>();
             eye.Tick = () =>
             {
                 if (mb == null) return;
                 track.Add(F(mb.position)); if (Sneaks(mAnim)) sneaked = true;
-                if (agentCorners == null && ag.enabled && ag.isOnNavMesh && ag.hasPath && !ag.pathPending) agentCorners = ag.path.corners;
+                if (ag.enabled && ag.isOnNavMesh && (ag.hasPath || ag.pathPending)) agentPathed++;
                 stillOff = Mathf.Max(stillOff, FlatTo(sb.position, sAt));
             };
             c.StartCoroutine((IEnumerator)moveM.Invoke(c, new object[] { mover, goal }));
             t0 = Time.realtimeSinceStartup;
-            while (Time.realtimeSinceStartup - t0 < 15f && !ended.Contains(mover)) yield return null;
+            while (Time.realtimeSinceStartup - t0 < 15f && !EndedOf(mover)) yield return null;
             Object.Destroy(eye.gameObject);
-            Assert.That(ended.Contains(mover), Is.True, "the move past the standing body ended");
-            var mv = begun.First(x => x.U == mover);
+            Assert.That(EndedOf(mover), Is.True, "the move past the standing body ended");
+            var mv = Paired(mover);
             var plan = mv.Corners.Select(F).ToList();
             var clear = plan.Count < 2 ? 0f : Enumerable.Range(1, plan.Count - 1).Min(i => SegmentDistance(plan[i - 1], plan[i], F(sAt)));
-            Debug.Log($"FightMoveTests: carve move {mover.C.Id} past {still.C.Id}: {plan.Count} planned corners, the agent's {agentCorners?.Length ?? 0}, the plan {clear:0.000} m from the standing body (hole {c.HoleOf(still):0.000}), planned {mv.Planned:0.00} m");
+            Debug.Log($"FightMoveTests: carve move {mover.C.Id} past {still.C.Id}: {plan.Count} planned corners, the agent with a path on {agentPathed} frame(s), the plan {clear:0.000} m from the standing body (hole {c.HoleOf(still):0.000}), planned {mv.Planned:0.00} m");
             Assert.That(plan.Count, Is.GreaterThanOrEqualTo(3), "the planned path bends round the standing body's carve (else this proves nothing)");
             Assert.That(clear, Is.GreaterThanOrEqualTo(c.HoleOf(still) - 0.011f), "the planned path keeps out of the standing body's hole");
-            Assert.That(agentCorners, Is.Not.Null, "the agent's own path read as the walk began");
-            Assert.That(agentCorners.Length, Is.EqualTo(plan.Count), "the agent's own path has the plan's corners");
-            for (var i = 1; i < plan.Count; i++)
-                Assert.That((F(agentCorners[i]) - plan[i]).magnitude, Is.LessThanOrEqualTo(0.01f), $"corner {i}: the agent's own within 1 cm of the plan's");
+            // (S3 (ii), ruled 2026-12-03 20:00Z: a planned walk has no agent path, its plan its only path) the walk follows the battle's plan
+            // round the standing fighter: the same property the agent's corners within 1 cm of the plan's asserted, measured on the body. Its
+            // place along the planned corners never goes back (1 cm) and reaches the goal (1 cm); with the body within its own radius of them
+            // (below) and the plan out of the standing body's hole (above), it goes past the standing fighter on the plan's side
+            Assert.That(agentPathed, Is.EqualTo(0), "a planned walk gives its agent no path (S3 (ii))");
+            var total = 0f; for (var i = 1; i < plan.Count; i++) total += (plan[i] - plan[i - 1]).magnitude;
+            var back = 0f; var far = 0f; var alongMax = 0f;
+            foreach (var p in track) { var s = AlongCorners(plan, p); back = Mathf.Max(back, alongMax - s); alongMax = Mathf.Max(alongMax, s); far = s; }
+            Debug.Log($"FightMoveTests: carve move: the body's place along the plan went back at most {back * 1000f:0.0} mm, ended {(total - far) * 1000f:0.0} mm short of its {total:0.000} m");
+            Assert.That(back, Is.LessThanOrEqualTo(0.01f), "the body's track follows the plan: its place along it never goes back");
+            Assert.That(total - far, Is.LessThanOrEqualTo(0.01f), "the body's track follows the plan to its goal, past the standing fighter");
             var walked = 0f; for (var i = 1; i < track.Count; i++) walked += (track[i] - track[i - 1]).magnitude;
             var lateral = track.Max(p => Lateral(plan, p));
             var closest = track.Min(p => (p - F(sAt)).magnitude);
@@ -955,9 +1070,9 @@ namespace SecondFace.Tests
             ended.Clear(); begun.Clear();
             c.StartCoroutine((IEnumerator)moveM.Invoke(c, new object[] { mover, sh.position }));
             t0 = Time.realtimeSinceStartup;
-            while (Time.realtimeSinceStartup - t0 < 15f && !ended.Contains(mover)) yield return null;
-            Assert.That(ended.Contains(mover), Is.True, "the melee move ended");
-            var mg = begun.First(x => x.U == mover).Goal;
+            while (Time.realtimeSinceStartup - t0 < 15f && !EndedOf(mover)) yield return null;
+            Assert.That(EndedOf(mover), Is.True, "the melee move ended");
+            var mg = Paired(mover).Goal;
             var reach = CombatRules.MeleeReach(CombatRules.Fist);
             var dist = Tactics.Dist(mover.PX, mover.PZ, foe.PX, foe.PZ);
             var fR = c.BodyOf(foe).GetComponent<UnityEngine.AI.NavMeshAgent>() is { } fa ? fa.radius : 0.3f;
@@ -1177,11 +1292,11 @@ namespace SecondFace.Tests
         /// every check reads every frame of it (ruled 2026-12-03). The shifts by state, the snaps and the body's height off the
         /// mesh before it was set are logged for the run's report.</summary>
         [UnityTest, Timeout(900000)]
-        public IEnumerator AnAppliedClipsEndGivesTheBattleTheBodysPlace()
+        public IEnumerator AnAppliedPlayEndsOnTheBattlesPlaceTakenAtResolution()
         {
             LogAssert.ignoreFailingMessages = true;
             Walkabout walk = null;
-            yield return TributeFight(w => walk = w, weak: false, seed: TributeSeeds[1], who: "AnAppliedClipsEndGivesTheBattleTheBodysPlace");
+            yield return TributeFight(w => walk = w, weak: false, seed: TributeSeeds[1], who: "AnAppliedPlayEndsOnTheBattlesPlaceTakenAtResolution");
             var c = walk.Combat; var b = c.Battle;
             var fighters = new Dictionary<SecondFace.Game.Fighting.Fighter, BattleUnit>();
             foreach (var u in b.Units) { var body = c.BodyOf(u); var f = body != null ? body.GetComponentInChildren<SecondFace.Game.Fighting.Fighter>() : null; if (f != null) fighters[f] = u; }
@@ -1196,7 +1311,9 @@ namespace SecondFace.Tests
             var latency = new List<int>();
             var inMove = new HashSet<BattleUnit>();
             var goalChecks = new List<(BattleUnit U, Vector3 Goal, int Frame, float Off)>(); var goalsRead = 0;
-            float PlaceOff(BattleUnit u, Transform body) => FlatTo(body.position, WorldOrigin.ToUnity(u.PX, body.position.y, u.PZ));
+            // (A1, ruled 2026-12-03 20:45Z: inverted with the design) the battle takes an ordered play's end at its resolution and the body is put
+            // there at the play's end: the place read is the one the fight has shown (the battle's leads it by the plays not yet played)
+            float PlaceOff(BattleUnit u, Transform body) { var (sx, sz) = c.ShownPlace(u); return FlatTo(body.position, WorldOrigin.ToUnity(sx, body.position.y, sz)); }
             void End(SecondFace.Game.Fighting.Fighter f, string st, bool intoWalk)
             {
                 if (!c.Active || f == null || !fighters.TryGetValue(f, out var u)) return;
@@ -1216,14 +1333,14 @@ namespace SecondFace.Tests
                 if (r.Logical && r.Gap > 0.01f && bad.Count < 30) bad.Add($"{r.Unit.C.Id}: {r.Why} ended {r.Gap * 1000f:0.0} mm from its place by the clip's data{(r.CutShort ? $" (cut short by {r.CutBy})" : "")}");
                 later.Add((r, Time.frameCount));
             }
-            void MoveBegin(BattleUnit u, Transform body, Vector3 from, Vector3 goal, float metres, IReadOnlyList<Vector3> corners)
+            void MoveBegin(BattleUnit u, Transform body, Vector3 from, Vector3 goal, float metres, IReadOnlyList<Vector3> corners, int move)
             {
                 inMove.Add(u);
                 // (a next leg begun at its joint, raised from it: not the move's last end. A next move after a separate decision begun in the
                 // same frame is a stop and a start: the end is read as any other, ruled 2026-12-03)
                 if (c.BeginAtJoint) goalChecks.RemoveAll(x => x.U == u && x.Frame == Time.frameCount);
             }
-            void MoveEnd(BattleUnit u, Transform body, Vector3 goal)
+            void MoveEnd(BattleUnit u, Transform body, Vector3 goal, int move)
             {
                 moveEnds++;
                 inMove.Remove(u);
@@ -1348,7 +1465,7 @@ namespace SecondFace.Tests
                 return null;
             }
             var begun = new List<int>(); var turned = new List<(double Facing, float Yaw, int Frame)>();
-            void Begun(BattleUnit u, Transform body, Vector3 from, Vector3 goal, float planned, IReadOnlyList<Vector3> corners) { if (u == a) begun.Add(Time.frameCount); }
+            void Begun(BattleUnit u, Transform body, Vector3 from, Vector3 goal, float planned, IReadOnlyList<Vector3> corners, int move) { if (u == a) begun.Add(Time.frameCount); }
             void TurnedOn(SecondFace.Game.Fighting.AnimatedUnitView tv, double facing, float yaw) { if (tv == v) turned.Add((facing, yaw, Time.frameCount)); }
             c.MoveBegun += Begun; SecondFace.Game.Fighting.AnimatedUnitView.Turned += TurnedOn;
             var bad = new List<string>(); var exercised = 0;
@@ -1431,9 +1548,9 @@ namespace SecondFace.Tests
             var views = (System.Collections.IDictionary)typeof(Combat).GetField("_views", np).GetValue(c);
             var controlled = (HashSet<BattleUnit>)typeof(Combat).GetField("_controlled", np).GetValue(c);
             foreach (var h in b.Units.Where(h => h.Hostile)) h.Watch = null;
-            var begun = new List<(BattleUnit U, Vector3 Goal)>(); var ended = new List<(BattleUnit U, Vector3 Goal, Vector3 At, bool Moving)>();
-            void Begun(BattleUnit u, Transform body, Vector3 from, Vector3 goal, float planned, IReadOnlyList<Vector3> corners) => begun.Add((u, goal));
-            void Ended(BattleUnit u, Transform body, Vector3 goal) => ended.Add((u, goal, body.position, views[u] is IUnitView ev && ev.Walking));
+            var begun = new List<(BattleUnit U, Vector3 Goal, int Id)>(); var ended = new List<(BattleUnit U, Vector3 Goal, Vector3 At, bool Moving, int Id)>();
+            void Begun(BattleUnit u, Transform body, Vector3 from, Vector3 goal, float planned, IReadOnlyList<Vector3> corners, int move) => begun.Add((u, goal, move));
+            void Ended(BattleUnit u, Transform body, Vector3 goal, int move) => ended.Add((u, goal, body.position, views[u] is IUnitView ev && ev.Walking, move));
             c.MoveBegun += Begun; c.MoveEnded += Ended;
             var allies = b.Units.Where(u => !u.Hostile && u.InFight && u.Alive && !controlled.Contains(u) && views[u] is SecondFace.Game.Fighting.AnimatedUnitView).ToList();
             Assert.That(allies.Count, Is.GreaterThanOrEqualTo(3), "three allies the AI moves");
@@ -1459,7 +1576,12 @@ namespace SecondFace.Tests
                 Assert.That(es.Count, Is.EqualTo(n), $"{what}: {n} move end(s) said ({bs.Count} begun)");
                 Assert.That(bs.Count, Is.EqualTo(n), $"{what}: {n} move(s) begun");
                 for (var i = 0; i < n; i++)
-                    Assert.That(F(es[i].Goal - bs[i].Goal).magnitude, Is.LessThan(1e-3f), $"{what}: move {i + 1}'s end names its own goal");
+                {
+                    // (B2, ruled 2026-12-03 19:40Z) each end paired with its begin by the move's id
+                    var pb = bs.Where(x => x.Id == es[i].Id).ToList();
+                    Assert.That(pb.Count, Is.EqualTo(1), $"{what}: move {i + 1}'s end pairs with one begin by its id (B2)");
+                    Assert.That(F(es[i].Goal - pb[0].Goal).magnitude, Is.LessThan(1e-3f), $"{what}: move {i + 1}'s end names its own goal");
+                }
                 var last = es[^1];
                 Assert.That(last.Moving, Is.False, $"{what}: said ended while still under way");
                 Assert.That(F(last.At - last.Goal).magnitude, Is.LessThanOrEqualTo(PlaceholderUnitView.SettleMax + 1e-3f), $"{what}: said ended {F(last.At - last.Goal).magnitude:0.000} m from its goal");
@@ -1469,7 +1591,7 @@ namespace SecondFace.Tests
             var a1 = allies[0]; var v1 = (SecondFace.Game.Fighting.AnimatedUnitView)views[a1];
             // (as the game brings a body into cover, ruled 2026-12-02: crouched, an aim, and the aim lowered with nothing done, the view's own
             // Lower after its quiet; the crouch alone left the body at its idle, u28)
-            a1.C.Stance = Stances.Crouch; v1.OnStance(Stances.Crouch);
+            var was1 = a1.C.Stance; a1.C.Stance = Stances.Crouch; v1.OnStance(Stances.Crouch, b.OrderPlay(a1, Battle.StanceClip(was1, Stances.Crouch)));   // (A1, Q1: the crouch's clip ordered through the battle)
             var foe1 = b.Units.First(h => h.Hostile && h.Alive && c.BodyOf(h) != null);
             yield return v1.OnAim(c.BodyOf(foe1).position);
             t0 = Time.realtimeSinceStartup;
@@ -1743,9 +1865,9 @@ namespace SecondFace.Tests
                 SecondFace.Game.Fighting.AnimatedUnitView.Turned += TurnedOn;
                 var watch = new GameObject("fight moves' watch").AddComponent<Watch>();
                 watch.C = walk.Combat;
-                void Begun(BattleUnit u, Transform body, Vector3 from, Vector3 goal, float planned, IReadOnlyList<Vector3> corners)
+                void Begun(BattleUnit u, Transform body, Vector3 from, Vector3 goal, float planned, IReadOnlyList<Vector3> corners, int move)
                 {
-                    var m = new Move { Unit = u.C.Id, From = from, Goal = goal, Planned = planned, Body = body, Animator = body.GetComponentInChildren<Animator>() };
+                    var m = new Move { Id = move, Unit = u.C.Id, From = from, Goal = goal, Planned = planned, Body = body, Animator = body.GetComponentInChildren<Animator>() };
                     if (corners != null) m.Corners.AddRange(corners);
                     var mag = body.GetComponent<UnityEngine.AI.NavMeshAgent>();
                     if (mag != null) { var v0 = mag.velocity; v0.y = 0f; m.V0 = v0.magnitude; }
@@ -1779,10 +1901,13 @@ namespace SecondFace.Tests
                     foreach (var o in watch.Moves) if (o.Unit == m.Unit && o.Done && !o.Cut && Time.time - o.EndTime <= AfterSeconds) o.Cut = true;
                     watch.Moves.Add(m); watch.Now = m;
                 }
-                void Ended(BattleUnit u, Transform body, Vector3 goal)
+                void Ended(BattleUnit u, Transform body, Vector3 goal, int move)
                 {
-                    if (watch.Now == null) return;
-                    watch.Now.Settle = PlaceholderUnitView.LastSettleAny; watch.Now.EndAt = watch.Now.At.Count; watch.Now.Done = true; watch.Now.EndTime = Time.time; watch.Now.EndFrame = Time.frameCount; watch.Now = null;
+                    // (B2, ruled 2026-12-03 19:40Z: the move whose id ended, never the move in hand, which may be another unit's)
+                    var mv = watch.Moves.LastOrDefault(o => o.Id == move && o.Unit == u.C.Id && !o.Done);
+                    if (mv == null) { watch.Unmatched++; return; }
+                    mv.Settle = PlaceholderUnitView.LastSettleAny; mv.EndAt = mv.At.Count; mv.Done = true; mv.EndTime = Time.time; mv.EndFrame = Time.frameCount;
+                    if (watch.Now == mv) watch.Now = null;
                 }
                 g.SetFlag("tribute_fight", true);
                 walk.Settle();
@@ -1790,6 +1915,7 @@ namespace SecondFace.Tests
                 while (Time.realtimeSinceStartup - t0 < 30f && !walk.Combat.Active) { PartyTests.Quiet(walk); if (!walk.Busy) walk.Combat.Check(true); yield return Wait(0.5f); }
                 Assert.That(walk.Combat.Active, Is.True, $"{tag}: the fight began");
                 walk.Combat.MoveBegun += Begun; walk.Combat.MoveEnded += Ended; walk.Combat.ShiftTaken += Stepped;
+                var bA1 = walk.Combat.Battle; var unordered0 = walk.Combat.UnorderedRootPlays; var unplayed0 = SecondFace.Game.Fighting.AnimatedUnitView.Unplayed;
                 t0 = Time.realtimeSinceStartup;
                 while (Time.realtimeSinceStartup - t0 < 400f && walk.Combat.Active && lines.Count(l => l.StartsWith("Combat AI:")) < 40)
                 {
@@ -1815,6 +1941,15 @@ namespace SecondFace.Tests
                 // steps by anything else (0: the agent adds nothing)
                 var stepDrifts = PlaceholderUnitView.StepDrifts - stepDrifts0;
                 Debug.Log($"FightMoveTests Q1: {tag}: {PlaceholderUnitView.StepFrames - stepFrames0} planned frames by displacement, {PlaceholderUnitView.StepClamps - stepClamps0} clamped by the mesh, {stepDrifts} moved between steps by something else");
+                // (B2, ruled 2026-12-03 19:40Z) the ends whose id matched no open move of their unit: 0 expected
+                Debug.Log($"FightMoveTests B2: {tag}: {watch.Unmatched} move end(s) matched no open move of their unit by id");
+                if (watch.Unmatched > 0) bad.Add($"{tag}: {watch.Unmatched} move end(s) matched no open move of their unit by id (B2)");
+                // (A1, ruled 2026-12-03 19:40Z, Q1-Q3 20:45Z) the plays the battle ordered; the ends it snapped (listed: a C4 item for the AI); root
+                // plays it did not order (0: each is an error); plays put on their end unplayed (counted; each listed as 'Combat PLAY unplayed')
+                var unordered = walk.Combat.UnorderedRootPlays - unordered0; var unplayed = SecondFace.Game.Fighting.AnimatedUnitView.Unplayed - unplayed0;
+                Debug.Log($"FightMoveTests A1: {tag}: {bA1?.PlaysOrdered ?? 0} plays ordered, {bA1?.Snaps.Count ?? 0} snapped [{string.Join("; ", (bA1?.Snaps ?? new List<AppliedPlay>()).Select(p => p.ToString()))}], "
+                          + $"{unordered} unordered root play(s), {unplayed} put on their end unplayed; ordered ends {walk.Combat.OrderedEnds}, carves moved {walk.Combat.CarvesMoved}, own-hole ends {walk.Combat.OwnHoleEnds} (the game's)");
+                if (unordered > 0) bad.Add($"{tag}: {unordered} root-applying play(s) the battle did not order (A1, Q1)");
                 logs.Add((tag, lines)); faceLogs.Add((tag, faces));
                 // every watched move, judged
                 foreach (var m in watch.Moves.Where(m => m.Done && m.At.Count >= 3))
@@ -2157,7 +2292,7 @@ namespace SecondFace.Tests
                 if (Enumerable.Range(0, walks.Count).Any(Walking)) overlaps++;
                 walks.Add((u.C.Id, corners, corners?.ToArray() ?? new Vector3[0], body, Time.time));
             }
-            void Begun(BattleUnit u, Transform body, Vector3 from, Vector3 goal, float planned, IReadOnlyList<Vector3> corners)
+            void Begun(BattleUnit u, Transform body, Vector3 from, Vector3 goal, float planned, IReadOnlyList<Vector3> corners, int move)
             {
                 if (Enumerable.Range(0, walks.Count).Any(Walking)) overlaps++;
             }

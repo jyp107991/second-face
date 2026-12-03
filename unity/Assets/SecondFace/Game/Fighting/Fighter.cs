@@ -503,6 +503,7 @@ namespace SecondFace.Game.Fighting
             cut = 0;
             var name = s?.ClipFor(Female);
             var clip = name != null ? CombatMotion.Clip(name) : null;
+            if (s == null || s.InPlace) return false;   // (A2: played in place)
             if (clip == null || clip.XZ != RootXZ.Apply || !AppliedSteps.TryGet(name, state, out var row) || row == null) return false;
             cut = row.Cut; return true;
         }
@@ -841,7 +842,7 @@ namespace SecondFace.Game.Fighting
         {
             if (!Ready || _a == null || !_a.enabled) return null;
             var s = CombatMotion.State(Current);
-            if (s == null || _fullW < 0.5f || Moving) return null;
+            if (s == null || s.InPlace || _fullW < 0.5f || Moving) return null;   // (A2: a play in place applies nothing)
             var clip = CombatMotion.Clip(s.ClipFor(Female));
             return clip != null && clip.XZ == RootXZ.Apply ? Current : null;
         }
@@ -899,6 +900,11 @@ namespace SecondFace.Game.Fighting
             if (!_anchored) return;
             AnchorAt = at; AnchorFacing = facing; AnchorBy = "logic";
         }
+
+        /// <summary>(A1, Q1 ruled 2026-12-03 20:45Z) The play under way keeps the body where it stands: a root-applying play the battle did not
+        /// order changes no logic, so it plays with its root held (as a play in place); from the battle's <see cref="AppliedRootStarted"/>.</summary>
+        public void HoldRoot() { _heldRootPlay = _appliedPlay; }
+        private int _heldRootPlay = -1;
 
         /// <summary>The battle keeps the agent off past the play's end (from <see cref="AppliedRootEnded"/>): its shift puts the body on its
         /// place first and hands the agent back (<see cref="HandBackAgent"/>).</summary>
@@ -1060,7 +1066,8 @@ namespace SecondFace.Game.Fighting
                 return;
             }
             var s = CombatMotion.State(Current);
-            if (s == null || _fullW < 0.5f || Moving) return;
+            if (s == null || s.InPlace || _fullW < 0.5f || Moving) return;   // (A2: a play in place: the body held on its place)
+            if (_applied != null && _appliedPlay == _heldRootPlay) return;   // (A1, Q1: a root play the battle did not order: held)
             var clip = CombatMotion.Clip(s.ClipFor(Female));
             if (clip == null || clip.XZ != RootXZ.Apply) return;
             // (ruled 2026-12-03, P4) the body follows the clip's data: the play's anchor plus its path at the state's own time; the animator's

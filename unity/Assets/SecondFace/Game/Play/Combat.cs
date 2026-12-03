@@ -426,6 +426,8 @@ namespace SecondFace.Game.Play
             }
             _ys.Clear(); _marksAt = null; _ends.Clear(); _legsLeft.Clear(); _queuedTo.Clear();
             _battle = new Battle(new NavField(this), new Rng(g.RngState != 0 ? g.RngState : 7u));
+            _battle.PlayResolved += Resolved;   // (A1) the carve moves at resolution
+            _toPlay.Clear(); PlaysDone.Clear();
             var (hitMod, dmgMul) = Difficulty != null ? Difficulty() : (0, 1.0);
             _battle.Difficulty = CombatDifficulty.For(DifficultyName != null ? DifficultyName() : "normal");
             _battle.EnemyHitMod = hitMod; _battle.EnemyDmgMul = dmgMul;
@@ -923,6 +925,31 @@ namespace SecondFace.Game.Play
             public string GroundAt(double x, double z) => null;
 
             public IReadOnlyList<(double X, double Z)> Exits(BattleUnit u) => System.Array.Empty<(double, double)>();
+
+            /// <summary>(A1, ruled 2026-12-03 19:40Z) An applied play's end: inside another fighter's hole it is not (that hole's edge on the
+            /// mesh outward); inside the unit's own hole the mesh is hidden by it, and the ground it was carved on is taken as standable (counted:
+            /// <see cref="Combat.OwnHoleEnds"/>); else on the mesh (<see cref="MeshUnder"/>; its nearest point when off).</summary>
+            public bool Standable(BattleUnit u, double x, double z, out double sx, out double sz)
+            {
+                sx = x; sz = z;
+                var p = WorldOrigin.ToUnity(x, (float)Height(u.PX, u.PZ), z);
+                var own = u != null && _c._carves.TryGetValue(u, out var oc) ? oc : null;
+                foreach (var c in _c._allCarves)
+                {
+                    if (c == own) continue;
+                    var d = p - c.At; d.y = 0f;
+                    if (d.sqrMagnitude >= c.Hole * c.Hole) continue;
+                    var dir = d.sqrMagnitude > 1e-8f ? d.normalized : Vector3.forward;
+                    var e = _c.Edge(c, p, p + dir * (2f * c.Hole));
+                    if (e.HasValue) { sx = WorldOrigin.WorldX(e.Value.x); sz = WorldOrigin.WorldZ(e.Value.z); }
+                    else if (!MeshUnder(x, z, p.y, out var nb) && nb.HasValue) { sx = WorldOrigin.WorldX(nb.Value.x); sz = WorldOrigin.WorldZ(nb.Value.z); }
+                    return false;
+                }
+                if (own != null) { var o = p - own.At; o.y = 0f; if (o.sqrMagnitude < own.Hole * own.Hole) { _c.OwnHoleEnds++; return true; } }
+                if (MeshUnder(x, z, p.y, out var near)) return true;
+                if (near.HasValue) { sx = WorldOrigin.WorldX(near.Value.x); sz = WorldOrigin.WorldZ(near.Value.z); }
+                return false;
+            }
 
             private Vector3 Ground(double x, double z, float y)
             {

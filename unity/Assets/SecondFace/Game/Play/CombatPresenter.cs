@@ -116,22 +116,22 @@ namespace SecondFace.Game.Play
         /// struck its mark; <paramref name="round"/> of <paramref name="rounds"/> (a burst's rounds come one call each).</summary>
         IEnumerator OnFire(Vector3 at, bool hit, int round, int rounds = 1);
         /// <summary>A blow struck (A4: wind-up, strike, follow-through).</summary>
-        IEnumerator OnStrike(Vector3 at, bool hit);
+        IEnumerator OnStrike(Vector3 at, bool hit, AppliedPlay play = null);
         /// <summary>Struck (A5): from which way, where (head, torso, armL..., legL...), how hard (graze, hit, crit).</summary>
-        void OnHit(Vector3 from, string zone, string kind);
+        void OnHit(Vector3 from, string zone, string kind, AppliedPlay play = null);
         /// <summary>Missed (A5): a blow blocked or slipped (<paramref name="melee"/>), a shot flinched from.</summary>
-        void OnMiss(Vector3 from, bool melee);
+        void OnMiss(Vector3 from, bool melee, AppliedPlay play = null);
         /// <summary>Goes down (A8: the ragdoll), pushed away from <paramref name="from"/>.</summary>
         void OnFall(Vector3 from);
         /// <summary>Gets back up (A8).</summary>
         void OnRise();
         /// <summary>Takes a stance (A6, C2: stand, crouch, prone).</summary>
-        void OnStance(string stance);
+        void OnStance(string stance, AppliedPlay play = null);
         /// <summary>Throws along an arc (A7; the arc's points from the hand to where it lands); <paramref name="item"/>: what
         /// is thrown (an item id; null: the active weapon).</summary>
-        IEnumerator OnThrow(IReadOnlyList<Vector3> arc, string item = null);
+        IEnumerator OnThrow(IReadOnlyList<Vector3> arc, string item = null, AppliedPlay play = null);
         /// <summary>Reloads (A3).</summary>
-        IEnumerator OnReload();
+        IEnumerator OnReload(AppliedPlay play = null);
         /// <summary>Holds a shot (overwatch, cover fire, a suppression, a guard).</summary>
         void OnHold(string mode);
         /// <summary>Throws down the weapon (A8: hands up).</summary>
@@ -373,7 +373,7 @@ namespace SecondFace.Game.Play
         private void BeginEnd() { _leftWas = float.MaxValue; _still = 0; _endWhy = null; }
         private bool Walks(NavMeshAgent ag)
         {
-            if (ag.pathPending || _legs.Count > 0) { _leftWas = float.MaxValue; _still = 0; return true; }
+            if ((!Planned && ag.pathPending) || _legs.Count > 0) { _leftWas = float.MaxValue; _still = 0; return true; }
             var left = LeftNow(ag);
             if (left <= OnSpot) { _endWhy = $"its path read on the spot (the last step's frame {Time.deltaTime * 1000f:0.0} ms, its command's {_cmdDt * 1000f:0.0} ms)"; return false; }
             if (left <= Arrived && left >= _leftWas - 0.1f * OnSpot) { if (++_still >= 2) { _endWhy = $"no closer for two frames at {left * 1000f:0.00} mm"; return false; } }
@@ -445,9 +445,12 @@ namespace SecondFace.Game.Play
                 var err = Flat(moved - m);
                 took = Flat(moved);
                 _t43Err = Mathf.Max(_t43Err, err);   // TEMP u50b3 (Q1)
-                if (err > StepTolerance) Debug.Log($"TRACE45c: {Unit?.C?.Id} f{Time.frameCount} step {_stepN} of its walk clamped: dt {dt * 1000f:0.0} ms, planned {Flat(m) * 1000f:0.0} mm, moved {took * 1000f:0.0} mm; isOnNavMesh {ag.isOnNavMesh}; {(_host as Combat)?.T45Clamp(Unit, at, at + m) ?? "no fight"}; at the Move updatePosition {t46up}, enabled {t46on}, isStopped {t46st}; nextPosition off the transform {t46n0 * 1000f:0.0} mm before the Move, {Flat(ag.nextPosition - ag.transform.position) * 1000f:0.0} mm after (the agent's own place moved {Flat(ag.nextPosition - at) * 1000f:0.0} mm); last other writers: {T46W.Of(ag)}");   // TEMP u50b4 (S3), u50b5 fields
+                if (err > StepTolerance) Debug.Log($"TRACE45c: {Unit?.C?.Id} f{Time.frameCount} step {_stepN} of its walk clamped ({(took <= StepTolerance ? "refusal" : err < 1e-3f ? "edge" : "over 1 mm")}): dt {dt * 1000f:0.0} ms, planned {Flat(m) * 1000f:0.0} mm, moved {took * 1000f:0.0} mm; isOnNavMesh {ag.isOnNavMesh}; {(_host as Combat)?.T45Clamp(Unit, at, at + m) ?? "no fight"}; at the Move updatePosition {t46up}, enabled {t46on}, isStopped {t46st}; nextPosition off the transform {t46n0 * 1000f:0.0} mm before the Move, {Flat(ag.nextPosition - ag.transform.position) * 1000f:0.0} mm after (the agent's own place moved {Flat(ag.nextPosition - at) * 1000f:0.0} mm); last other writers: {T46W.Of(ag)}");   // TEMP u50b4 (S3), u50b5 fields
                 if (err > StepTolerance) T46Probe(ag, at, m);   // TEMP u50b6 (S3 probe)
-                if (err > StepTolerance) { StepClamps++; Debug.LogWarning($"Combat: a planned step of {Flat(m) * 1000f:0.000} mm moved the body {took * 1000f:0.000} mm ({Unit?.C?.Id}): the mesh clamped it, {err * 1000f:0.000} mm off ({StepClamps} so far)"); }
+                // (S3, ruled 2026-12-03 19:40Z: the clamps split) a refusal: the body not moved at all (0 mm, the step refused); a clamp: the body
+                // moved, off its step at a mesh edge (an edge clamp under a millimetre: r46b's 0.022 mm at a corner)
+                if (err > StepTolerance && took <= StepTolerance) { StepRefusals++; Debug.LogWarning($"Combat: a planned step of {Flat(m) * 1000f:0.000} mm was refused by the mesh, the body not moved ({Unit?.C?.Id}; {StepRefusals} refusal(s) so far)"); }
+                else if (err > StepTolerance) { StepClamps++; Debug.LogWarning($"Combat: a planned step of {Flat(m) * 1000f:0.000} mm moved the body {took * 1000f:0.000} mm ({Unit?.C?.Id}): the mesh clamped it {(err < 1e-3f ? "at an edge" : "by over a millimetre")}, {err * 1000f:0.000} mm off ({StepClamps} clamp(s) so far)"); }
             }
             _stepAt = ag.transform.position;
             T45Clear(ag);   // TEMP u50b4 (S5)
@@ -463,6 +466,8 @@ namespace SecondFace.Game.Play
         /// moved between its steps by anything else (each logged; 0 expected: the stopped agent adds nothing).</summary>
         public static int StepFrames { get; private set; }
         public static int StepClamps { get; private set; }
+        /// <summary>(S3) Planned steps the mesh refused, the body not moved at all (0 expected with no agent path, S3 (ii)).</summary>
+        public static int StepRefusals { get; private set; }
         public static int StepDrifts { get; private set; }
         private Vector3? _stepAt; private float _vNow;
         /// <summary>TEMP u50b3 (Q3): the walk's state (Queue's conditions).</summary>
@@ -548,6 +553,11 @@ namespace SecondFace.Game.Play
         // legs on both sides of it, and the body keeps to the line through the leg's switch)
         private readonly List<Vector3> _route = new();
         private Arrival.Plan _plan; private float _along, _v0, _pace, _floor;
+        /// <summary>(S3 (ii), ruled 2026-12-03 20:00Z) A planned walk: its plan is its only path. Its agent is given none (Begin drops any it
+        /// had; no leg assigns one), so every reader of the walk's path reads the plan (Walks, AtJoint, the legs' switch, the profile's gate,
+        /// the townsperson's wait, LeftNow, Stand): in game, 10 of 10 refused steps had a kept agent path with no corners, and none
+        /// occurred without one (r46b, r47d).</summary>
+        private bool Planned => _plan != null && _plan.Line.Count >= 2;
 
         private void Begin(NavMeshAgent ag, IReadOnlyList<Vector3> path, float pace)
         {
@@ -562,9 +572,9 @@ namespace SecondFace.Game.Play
             var anim = Speed == null && Body != null ? Body.GetComponentInChildren<Animator>() : null;
             _floor = anim != null ? Arrival.WalkFloor(anim) : 0f;
             Replan(ag);
-            // (Q1) a planned walk's agent is stopped from the walk's start, its path kept: only the walk's own steps move the body (measured
-            // from here)
-            if (_plan != null && ag.isOnNavMesh) { ag.isStopped = true; ag.velocity = Vector3.zero; _stepAt = ag.transform.position; }
+            // (Q1) a planned walk's agent is stopped from the walk's start: only the walk's own steps move the body (measured from here). (S3
+            // (ii), ruled 2026-12-03 20:00Z) with no path: any the agent had is dropped, and none is assigned (see Planned)
+            if (_plan != null && ag.isOnNavMesh) { if (Planned) ag.ResetPath(); ag.isStopped = true; ag.velocity = Vector3.zero; _stepAt = ag.transform.position; }
         }
 
         // (the turns kept on the mesh the agent walks, ruled 2026-12-03: a straight step that meets none of its edges; a turn slower than the
@@ -577,15 +587,17 @@ namespace SecondFace.Game.Play
         }
 
         /// <summary>What is left of the present leg (the walk's loop and its joints read the game's one definition, <see cref="Arrival.Left"/>,
-        /// design (i)); with no planned path, the agent's remainingDistance.</summary>
-        private float LeftNow(NavMeshAgent ag) => _now != null && _now.Count >= 2 ? Arrival.Left(_now, ag.transform.position) : ag.remainingDistance;
+        /// design (i)); with no leg, the plan's line (S3 (ii): a planned walk's agent has no path); with neither, the agent's remainingDistance.</summary>
+        private float LeftNow(NavMeshAgent ag) => _now != null && _now.Count >= 2 ? Arrival.Left(_now, ag.transform.position)
+            : Planned ? Arrival.Left(_plan.Line, ag.transform.position) : ag.remainingDistance;
 
-        /// <summary>The move's end: the agent's braking and the routine's distance back, no path left, no speed left.</summary>
-        private static void Stand(NavMeshAgent ag, bool braking)
+        /// <summary>The move's end: the agent's braking and the routine's distance back, no path left (a planned walk's agent has none, S3
+        /// (ii)), no speed left.</summary>
+        private static void Stand(NavMeshAgent ag, bool braking, bool planned)
         {
             if (ag == null) return;
             ag.autoBraking = braking;
-            if (ag.isOnNavMesh && ag.hasPath) ag.ResetPath();
+            if (!planned && ag.isOnNavMesh && ag.hasPath) ag.ResetPath();
             if (ag.isOnNavMesh) { ag.velocity = Vector3.zero; ag.isStopped = false; }
         }
 
@@ -603,8 +615,12 @@ namespace SecondFace.Game.Play
         {
             if (!_walking || _walk == null || Body == null || path == null || path.Count < 2) return false;
             _legs.Add((goal, path, atJoint));
+            var was = Planned;
             for (var k = 1; k < path.Count; k++) _route.Add(path[k]);
             Replan(Agent);
+            // (S3 (ii)) a walk planned only now: its agent's path dropped and the agent stopped, as Begin does
+            var ag = Agent;
+            if (!was && Planned && ag != null && ag.isOnNavMesh) { ag.ResetPath(); ag.isStopped = true; ag.velocity = Vector3.zero; _stepAt = ag.transform.position; }
             Join();
             return true;
         }
@@ -625,11 +641,12 @@ namespace SecondFace.Game.Play
         {
             if (_walker != null) _walker.PaceSpeed = null;
             if (_person != null) _person.PaceSpeed = null;
+            var planned = Planned;
             _legs.Clear(); _now = null; _was = null; _joined.Clear(); _route.Clear(); _plan = null;
             var ag = Agent;
             if (!_held || ag == null) { _held = false; return; }
             _held = false;
-            Stand(ag, _braking0);
+            Stand(ag, _braking0, planned);
             if (_walker != null) ag.stoppingDistance = Walker.Stop;
             else { ag.speed = _speed0; ag.stoppingDistance = _stop0; }
         }
@@ -638,7 +655,7 @@ namespace SecondFace.Game.Play
         /// MRC §19.6): when what is left of this leg is within the next frame's step.</summary>
         private bool AtJoint(NavMeshAgent ag)
         {
-            if (_legs.Count == 0 || _now == null || ag.pathPending) return false;
+            if (_legs.Count == 0 || _now == null || (!Planned && ag.pathPending)) return false;
             var v = ag.velocity; v.y = 0f;
             var speed = _plan != null && _plan.Line.Count >= 2 ? _vNow : v.magnitude;   // (Q1) a planned walk: the body's last step
             return Arrival.AtJoint(_now, ag.transform.position, speed, Time.deltaTime);
@@ -665,11 +682,14 @@ namespace SecondFace.Game.Play
             // joints, F3: the profile reads the joined path, so it brakes only for the last goal and for the joints' angles)
             if (_walker != null)
             {
-                _walker.GoTo(goal, 0f);
+                // (S3 (ii), ruled 2026-12-03 20:00Z) readied as any walk is (stood, on the mesh, its stopping distance 0) with no path: a planned
+                // walk's agent is given none; a walk Begin finds with no plan steers on the agent's own path, assigned there
+                var ready = _walker.GoTo(goal, 0f, false);
                 var ag = _walker.Agent;
                 var pace = Speed ?? Mathf.Max(ag.speed, Walker.JogSpeed);
                 ag.speed = pace;
                 Begin(ag, path, pace);
+                if (ready && !Planned && _walker.Goal is { } wg) ag.SetDestination(wg);
                 _braking0 = ag.autoBraking; _held = true; ag.autoBraking = false;
                 var w = _walker;
                 try
@@ -678,21 +698,21 @@ namespace SecondFace.Game.Play
                     BeginEnd();
                     while (w != null && ag != null && ag.isOnNavMesh && Walks(ag) && Time.time - t0 < LegSeconds)
                     {
-                        if (AtJoint(ag) || (_legs.Count > 0 && !ag.pathPending && LeftNow(ag) <= Arrived))
+                        if (AtJoint(ag) || (_legs.Count > 0 && (Planned || !ag.pathPending) && LeftNow(ag) <= Arrived))
                         {
                             var next = _legs[0]; _legs.RemoveAt(0);
                             goal = next.Goal; _was = _now; _now = next.Path; Join();
-                            w.GoTo(goal, 0f); t0 = Time.time;
+                            w.GoTo(goal, 0f, !Planned); t0 = Time.time;   // (S3 (ii): a planned walk's next leg assigns no path)
                             next.Joint?.Invoke();
                         }
                         // (every frame while the walk has a plan, a leg's switch included, ruled 2026-12-03: on the frame a next leg is set
                         // the agent's path is pending, and uncommanded it steered itself, 1.66 mm short of the plan's step (median, 46 joints,
                         // u44); the agent's own steering never moves a body that has a plan)
-                        if (!ag.pathPending || _plan != null) w.PaceSpeed = Profile(ag, goal, pace, Walker.PaceDamp);
+                        if (Planned || !ag.pathPending) w.PaceSpeed = Profile(ag, goal, pace, Walker.PaceDamp);
                         yield return null;
                     }
                 }
-                finally { if (w != null) w.PaceSpeed = null; if (_held && ag != null) { Stand(ag, _braking0); _held = false; } }
+                finally { if (w != null) w.PaceSpeed = null; if (_held && ag != null) { Stand(ag, _braking0, Planned); _held = false; } }
                 var why = EndWhy(ag, t0);
                 goal = Unwalked(goal);
                 if (_walker != null && ag != null) { Settle(ag, goal, why); ag.stoppingDistance = Walker.Stop; }
@@ -710,25 +730,25 @@ namespace SecondFace.Game.Play
                 var p = _person;
                 try
                 {
-                    ag.SetDestination(goal);
+                    if (!Planned) ag.SetDestination(goal);   // (S3 (ii): a planned walk's agent is given no path)
                     yield return null;
-                    while (p != null && ag != null && ag.pathPending && Time.time - t0 < 2f) yield return null;
+                    while (!Planned && p != null && ag != null && ag.pathPending && Time.time - t0 < 2f) yield return null;
                     BeginEnd();
                     while (p != null && ag != null && ag.isOnNavMesh && Walks(ag) && Time.time - t0 < LegSeconds)
                     {
-                        if (AtJoint(ag) || (_legs.Count > 0 && !ag.pathPending && LeftNow(ag) <= Arrived))
+                        if (AtJoint(ag) || (_legs.Count > 0 && (Planned || !ag.pathPending) && LeftNow(ag) <= Arrived))
                         {
                             var next = _legs[0]; _legs.RemoveAt(0);
                             goal = next.Goal; _was = _now; _now = next.Path; Join();
-                            ag.SetDestination(goal); t0 = Time.time;
+                            if (!Planned) ag.SetDestination(goal); t0 = Time.time;   // (S3 (ii): a planned walk's next leg assigns no path)
                             next.Joint?.Invoke();
                         }
                         // (every frame while the walk has a plan, a leg's switch included, as the walker's above)
-                        if (!ag.pathPending || _plan != null) p.PaceSpeed = Profile(ag, goal, top, Townsperson.AgentDamp);
+                        if (Planned || !ag.pathPending) p.PaceSpeed = Profile(ag, goal, top, Townsperson.AgentDamp);
                         yield return null;
                     }
                 }
-                finally { if (p != null) p.PaceSpeed = null; if (_held && ag != null) { Stand(ag, _braking0); _held = false; } }
+                finally { if (p != null) p.PaceSpeed = null; if (_held && ag != null) { Stand(ag, _braking0, Planned); _held = false; } }
                 var why = EndWhy(ag, t0);
                 goal = Unwalked(goal);
                 if (_person != null && ag != null) { Settle(ag, goal, why); ag.speed = _speed0; ag.stoppingDistance = _stop0; }
@@ -765,19 +785,31 @@ namespace SecondFace.Game.Play
             yield return _fx.Tracer(Body.position + Vector3.up * 1.35f + Body.forward * 0.4f, at, Mathf.Max(0.04f, Pace.Seconds(0.07f, Theirs)), Pace.Seconds(0.12f, Theirs));
         }
 
-        public IEnumerator OnStrike(Vector3 at, bool hit)
+        public IEnumerator OnStrike(Vector3 at, bool hit, AppliedPlay play = null)
         {
             yield return CombatFx.Wait(Pace.Seconds(0.2f, Theirs));
+            Ended(play);
         }
 
-        public void OnHit(Vector3 from, string zone, string kind)
+        public void OnHit(Vector3 from, string zone, string kind, AppliedPlay play = null)
         {
+            Ended(play);
             if (Body == null) return;
             var amb = Body.GetComponentInChildren<Ambient>();
             if (amb != null) amb.Gesture("wave");
         }
 
-        public void OnMiss(Vector3 from, bool melee) { }
+        public void OnMiss(Vector3 from, bool melee, AppliedPlay play = null) => Ended(play);
+
+        /// <summary>(A1) Plays the battle ordered that a placeholder put its body on the end of at once (it plays no clip).</summary>
+        public static int PlaysPlaced { get; private set; }
+        private void Ended(AppliedPlay p)
+        {
+            if (p == null || !p.Shifts || Body == null || Moving) return;
+            PlaysPlaced++;
+            Combat.PlaysDone.Add(p);
+            Place(SecondFace.Game.World.WorldOrigin.ToUnity(p.X, Body.position.y, p.Z), double.IsNaN(p.Facing) ? Body.rotation : Quaternion.Euler(0f, (float)p.Facing, 0f));
+        }
 
         public void OnEnd() { }
 
@@ -802,16 +834,17 @@ namespace SecondFace.Game.Play
             if (rag != null && rag.Fallen) rag.StandUp();
         }
 
-        public void OnStance(string stance) { }
+        public void OnStance(string stance, AppliedPlay play = null) => Ended(play);
 
-        public IEnumerator OnThrow(IReadOnlyList<Vector3> arc, string item = null)
+        public IEnumerator OnThrow(IReadOnlyList<Vector3> arc, string item = null, AppliedPlay play = null)
         {
+            Ended(play);
             if (arc == null || arc.Count < 2) yield break;
             yield return OnAim(arc[arc.Count - 1]);
             yield return _fx.Arc(arc, Mathf.Max(0.1f, Pace.Seconds(0.6f, Theirs)));
         }
 
-        public IEnumerator OnReload() { yield return CombatFx.Wait(Pace.Seconds(0.3f, Theirs)); }
+        public IEnumerator OnReload(AppliedPlay play = null) { Ended(play); yield return CombatFx.Wait(Pace.Seconds(0.3f, Theirs)); }
 
         public void OnHold(string mode) { }
 
