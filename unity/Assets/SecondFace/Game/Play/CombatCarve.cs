@@ -199,7 +199,6 @@ namespace SecondFace.Game.Play
                         ag.ResetPath(); ag.velocity = Vector3.zero;
                         var off = Flat(body.position, at);
                         if (off > PlaceholderUnitView.SettleMax) Debug.LogWarning($"Combat: {u.C.Id} put onto its place from {off:0.000} m as it stands");
-                        if (off > PlaceholderUnitView.SettleMax) TraceTempSh11(u, body, "put", ViewOf(u));   // TraceTemp
                         ag.Warp(at);
                     }
                     ag.enabled = false;

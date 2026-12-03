@@ -1429,13 +1429,6 @@ namespace SecondFace.Tests
                         for (var i = Mathf.Max(1, end - 1); i <= end; i++) over.Add(((m.At[i] - m.At[i - 1]).magnitude / Mathf.Max(1e-4f, m.Dt[i]), SpeedTol(m.Dt[i])));
                         for (var i = 1; i <= 2 && i < n.At.Count; i++) over.Add(((n.At[i] - n.At[i - 1]).magnitude / Mathf.Max(1e-4f, n.Dt[i]), SpeedTol(n.Dt[i])));
                         var slow = over.OrderBy(o => o.V - o.Tol).First();
-                        {   // TraceTemp
-                            var overT = new List<(float V, float Tol)>();   // TraceTemp
-                            for (var i = Mathf.Max(1, end - 1); i <= end; i++) overT.Add((over[overT.Count].V, 2f * FloatStep(Mathf.Max(Mathf.Abs(m.At[i].x), Mathf.Abs(m.At[i].z))) / Mathf.Max(1e-4f, m.Dt[i])));   // TraceTemp
-                            for (var i = 1; i <= 2 && i < n.At.Count; i++) overT.Add((over[overT.Count].V, 2f * FloatStep(Mathf.Max(Mathf.Abs(n.At[i].x), Mathf.Abs(n.At[i].z))) / Mathf.Max(1e-4f, n.Dt[i])));   // TraceTemp
-                            var slowT = overT.OrderBy(o => o.V - o.Tol).First(); bool oldJ = slowT.V + slowT.Tol < floor, newJ = slow.V + slow.Tol < floor;   // TraceTemp
-                            if (oldJ || newJ) Debug.Log($"TraceTemp JOINTJ {who} old {oldJ} new {newJ} floor {floor:0.000000} (vk {vk:0.000000} top {top:0.000000}) frames {string.Join(" ", over.Select((o, k) => $"[v {o.V:0.000000} tol {o.Tol:0.000000} oldtol {overT[k].Tol:0.000000}]"))}");   // TraceTemp
-                        }   // TraceTemp
                         if (slow.V + slow.Tol < floor) bad.Add($"{who}: braked at its joint ({slow.V:0.0000} m/s over it, tolerance {slow.Tol:0.0000}, against its floor {floor:0.0000}: F2's corner {vk:0.0000} m/s for {Mathf.Acos(Mathf.Clamp(cosT, -1f, 1f)) * Mathf.Rad2Deg:0}°, top {top:0.0000}, reach {reach:0.0000}, the rest's stop {stopFrom:0.0000}, held to a turn before it {held:0.0000})");
                         var nearGoal = Closest(m.At.Skip(Mathf.Max(0, end - 3)).Take(Mathf.Min(4, end + 1)).Concat(n.At.Skip(1).Take(3)), goal);
                         if (nearGoal > width) bad.Add($"{who}: walked on {nearGoal * 1000f:0} mm from its goal at the joint (more than F2's width, {width * 1000f:0} mm)");
@@ -1520,12 +1513,6 @@ namespace SecondFace.Tests
                         if (!m.Cut && m.Speed[spAt[^1]] > 0.15f) bad.Add($"{who}: the locomotion's Speed still {m.Speed[spAt[^1]]:0.00} half a second after the stop");
                         if (m.Cut) cut++;
                     }
-                    {   // TraceTemp
-                        var spT = spAt.Select(i => m.Speed[i]).ToList(); var pkT = spT.Count > 0 ? spT.Max() : 0f; var oldT = false;   // TraceTemp
-                        for (var i = 1; i < spT.Count; i++) if (spT[i - 1] - spT[i] > 0.25f * Mathf.Max(0.5f, pkT)) { oldT = true; break; }   // TraceTemp
-                        var newT = bad.Any(x => x.StartsWith($"{who}: the locomotion's Speed drops"));   // TraceTemp
-                        if (spAt.Count > 2 && (oldT || newT)) Debug.Log($"TraceTemp DROPJ {who} old {oldT} new {newT} end {end} frames {string.Join(" ", spAt.Select(i => $"[{i} s {m.Speed[i]:0.0000} dt {m.Dt[i]:0.00000}]"))}");   // TraceTemp
-                    }   // TraceTemp
                     var frameStep = Walker.WalkSpeed / 60f;
                     if (m.Settle > frameStep) bad.Add($"{who}: settled {m.Settle * 1000f:0.0} mm onto its spot, more than a walking frame's step ({frameStep * 1000f:0.0} mm)");
                 }

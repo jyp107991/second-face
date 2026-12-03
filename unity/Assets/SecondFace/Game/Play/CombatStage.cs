@@ -70,18 +70,10 @@ namespace SecondFace.Game.Play
         /// <summary>The goal of the last leg queued onto a unit's walk, by unit: the goal the next leg queued walks on from (its MoveEnded's).</summary>
         private readonly Dictionary<BattleUnit, Vector3> _queuedTo = new();
 
-        internal static void TraceTempSh11(BattleUnit u, Transform body, string what, IUnitView v)   // TraceTemp
-        {   // TraceTemp
-            var fT = body != null ? body.GetComponentInChildren<SecondFace.Game.Fighting.Fighter>() : null;   // TraceTemp
-            var offT = body != null && u != null ? Vector3.ProjectOnPlane(body.position - WorldOrigin.ToUnity(u.PX, body.position.y, u.PZ), Vector3.up).magnitude : -1f;   // TraceTemp
-            Debug.Log($"TraceTemp SH11 {what} {u?.C?.Id} frame {Time.frameCount} t {Time.time:0.000} cur {fT?.Current} app {fT?.Applying} moving {(v != null ? v.Moving.ToString() : "-")} off {offT * 1000f:0.0} mm");   // TraceTemp
-        }   // TraceTemp
-
         private void RaiseEnd(BattleUnit u)
         {
             if (u == null || !_ends.TryGetValue(u, out var e)) return;
             _ends.Remove(u); _legsLeft.Remove(u); _queuedTo.Remove(u);
-            if (u.C.Id == "npc_sh_11") TraceTempSh11(u, e.Body, "end(raise)", ViewOf(u));   // TraceTemp
             MoveEnded?.Invoke(u, e.Body, e.Goal);
         }
 
@@ -238,7 +230,6 @@ namespace SecondFace.Game.Play
                 _camera?.Release();
             }
             if (a.Kind == "overwatch" || a.Kind == "cover" || a.Kind == "suppress") v?.OnHold(a.Kind);
-            if (a.Kind == "stance" && (u.C.Id == "npc_sh_11" || _ends.ContainsKey(u) || (v != null && v.Moving))) TraceTempSh11(u, v?.Body, $"stance(step) {u.C.Stance} endPending {_ends.ContainsKey(u)}", v);   // TraceTemp
             if (a.Kind == "stance") v?.OnStance(u.C.Stance);
             if (a.Kind == "reload" && r.Done && v != null) yield return v.OnReload();
             ShowChanges(pic, shown);
@@ -318,7 +309,6 @@ namespace SecondFace.Game.Play
                     var was = _queuedTo.TryGetValue(u, out var q) ? q : _ends.TryGetValue(u, out var e) ? e.Goal : goal;
                     if (chained && _ends.ContainsKey(u) && v.Queue(goal, corners, () =>
                         {
-                            if (u.C.Id == "npc_sh_11") TraceTempSh11(u, body, "end(joint)", v);   // TraceTemp
                             MoveEnded?.Invoke(u, body, was);
                             _ends[u] = (body, goal);
                             if (_legsLeft.TryGetValue(u, out var n)) _legsLeft[u] = System.Math.Max(0, n - 1);
@@ -330,7 +320,6 @@ namespace SecondFace.Game.Play
                     else
                     {
                         if (chained) yield return Arrive(u);
-                        if (u.C.Id == "npc_sh_11") TraceTempSh11(u, body, "begin(walked on)", v);   // TraceTemp
                         MoveBegun?.Invoke(u, body, from, goal, metres, corners);
                         _ends[u] = (body, goal); _queuedTo.Remove(u);
                         yield return v.OnMove(goal, corners, false);
@@ -340,12 +329,10 @@ namespace SecondFace.Game.Play
                 else
                 {
                     if (chained) yield return Arrive(u);
-                    if (u.C.Id == "npc_sh_11") TraceTempSh11(u, body, "begin(waited)", v);   // TraceTemp
                     MoveBegun?.Invoke(u, body, from, goal, metres, corners);
                     _walkingNow = u;
                     try { yield return v.OnMove(goal, corners, true); }
                     finally { _walkingNow = null; }
-                    if (u.C.Id == "npc_sh_11") TraceTempSh11(u, body, "end(waited)", v);   // TraceTemp
                     MoveEnded?.Invoke(u, body, goal);
                 }
             }
@@ -507,7 +494,6 @@ namespace SecondFace.Game.Play
         private IEnumerator StanceUnit(BattleUnit u, string stance)
         {
             var pic = Floats.Picture(_battle);
-            if (u.C.Id == "npc_sh_11" || _ends.ContainsKey(u) || (ViewOf(u)?.Moving ?? false)) TraceTempSh11(u, ViewOf(u)?.Body, $"stance(player) {stance} endPending {_ends.ContainsKey(u)}", ViewOf(u));   // TraceTemp
             if (_battle.SetStance(u, stance)) ViewOf(u)?.OnStance(stance);
             ShowChanges(pic, null);
             yield return Beat(0.15f, false);
