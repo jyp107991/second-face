@@ -244,5 +244,134 @@ namespace SecondFace.Tests
             Assert.That((u.PX, u.PZ, u.C.Ap, b.Rng.State), Is.EqualTo((pos.PX, pos.PZ, ap, rng)), "foreseeing changes nothing");
             Assert.That(intent.Kind, Is.Not.Null);
         }
+
+        // ---- the rules C1-C3 and C2's witnesses (ruled 2026-12-03: utility + hard constraints; COMBAT.md, the AI's design) --------------
+        private static bool Strikes(AiStep s) => s.Kind == "attack" || s.Kind == "burst" || s.Kind == "throw" || s.Kind == "shoot_prop";
+
+        [Test]
+        public void AWalkForAShotIsFollowedByTheShotItsPlanFound()
+        {
+            // C3 (ruled 2026-12-03): the gunner in cover behind a wall that blocks its shot. A walk out is allowed for an attack this turn
+            // from there, read from the plan's own follow-up: the decision it would take standing on the spot. The decision after the walk
+            // (d + 1) is that attack, never a walk back or a wait
+            var g = new GridField(40, 20).Set(6, 10, GridField.Wall);
+            var u = Arena.Unit("u", 5.5, 10.5, true, "w_pistol9", "a_9mm", skill: 60, archetype: Archetypes.Raider);
+            var e = Arena.Unit("e", 20.5, 10.5, false, "w_carbine556", "a_556", player: true);
+            var b = Start(g, 31, u, e);
+            var d = b.Choose(u);
+            Assert.That(d.Kind, Is.EqualTo("move"), $"it walks for its shot: {d}");
+            Assert.That(b.Ai.FollowUpAttacks(u, d.X, d.Z), Is.True, "the plan's follow-up at the spot is an attack");
+            var steps = b.RunAiTurn(u).ToList();
+            Assert.That(steps.Count >= 2 && steps[0].Kind == "move" && steps[0].X == d.X && steps[0].Z == d.Z && Strikes(steps[1]), Is.True,
+                $"the walk, then its attack: {string.Join(" | ", steps)}");
+        }
+
+        [Test]
+        public void ItClosesInByTheWalkUntilItCanAttack()
+        {
+            // C2: a blade far beyond this turn's and the next turn's reach, in cover, the next cover seven metres on: its turn ends closer by
+            // the walk (not waiting where it is)
+            var g = new GridField(44, 20).Set(6, 10, GridField.Low).Rect(13, 9, 13, 12, GridField.Low);
+            var u = Arena.Unit("u", 4.5, 10.5, true, "w_machete", skill: 40, archetype: Archetypes.Raider);
+            var e = Arena.Unit("e", 40.5, 10.5, false, "w_carbine556", "a_556", player: true);
+            var b = Start(g, 32, u, e);
+            var d0 = Tactics.Dist(u.PX, u.PZ, e.PX, e.PZ);
+            var steps = b.RunAiTurn(u).ToList();
+            Assert.That(Tactics.Dist(u.PX, u.PZ, e.PX, e.PZ), Is.LessThan(d0 - 1.5), $"closer by the walk: {string.Join(" | ", steps)}");
+            Assert.That(b.CoverVsAll(u, u.PX, u.PZ).Exposed, Is.False, $"and in cover at ({u.PX},{u.PZ})");
+        }
+
+        [Test]
+        public void ABladeWithNoSafeCloserSpotWaitsAndSaysItIsAFallback()
+        {
+            // C2 dropped, survival first: a blade behind a low wall, an open field to a rifle far off; no closer spot is safe (C1) and no
+            // walk into the open sets up an attack this turn (C3): it waits where it is, marked "c2-fallback" (the arena counts it as a
+            // fallback, never as wasted)
+            var g = new GridField(44, 20).Set(6, 10, GridField.Low);
+            var u = Arena.Unit("u", 5.5, 10.5, true, "w_machete", skill: 40, archetype: Archetypes.Raider);
+            var e = Arena.Unit("e", 40.5, 10.5, false, "w_carbine556", "a_556", player: true);
+            var b = Start(g, 33, u, e);
+            var steps = b.RunAiTurn(u).ToList();
+            Assert.That(steps.Any(s => s.Rule == "c2-fallback"), Is.True, $"the fallback marked: {string.Join(" | ", steps)}");
+            Assert.That(steps.Any(s => s.Kind == "move"), Is.False, $"no walk: {string.Join(" | ", steps)}");
+            Assert.That(b.CoverVsAll(u, u.PX, u.PZ).Exposed, Is.False, "still in cover");
+        }
+
+        [Test]
+        public void C2sWitnessASafeCloserSpotOutsideTheSample()
+        {
+            // witness (a): the only safe spot closer by the walk lies outside the sampled positions (one sampled); C2 finds it over the
+            // field and the blade walks to it
+            var g = new GridField(44, 20).Set(6, 10, GridField.Low).Rect(13, 9, 13, 12, GridField.Low);
+            var u = Arena.Unit("u", 5.5, 10.5, true, "w_machete", skill: 40, archetype: Archetypes.Raider);
+            var e = Arena.Unit("e", 40.5, 10.5, false, "w_carbine556", "a_556", player: true);
+            var b = Start(g, 34, u, e);
+            b.Ai.MaxPositions = 1;
+            var d0 = Tactics.Dist(u.PX, u.PZ, e.PX, e.PZ);
+            var steps = b.RunAiTurn(u).ToList();
+            Assert.That(Tactics.Dist(u.PX, u.PZ, e.PX, e.PZ), Is.LessThan(d0 - 1.5), $"closer by the walk: {string.Join(" | ", steps)}");
+            Assert.That(b.CoverVsAll(u, u.PX, u.PZ).Exposed, Is.False, $"and safe at ({u.PX},{u.PZ})");
+        }
+
+        [Test]
+        public void C2sWitnessBAnOpenCloserSpotWithItsAttack()
+        {
+            // witness (b): no safe spot closer; an open one within reach sets up an attack this turn (C3's exception); one position sampled:
+            // C2 finds it over the field, and the gunner walks there and attacks
+            var g = new GridField(44, 20).Set(6, 10, GridField.Wall);
+            var u = Arena.Unit("u", 5.5, 10.5, true, "w_pistol9", "a_9mm", skill: 60, archetype: Archetypes.Raider);
+            var e = Arena.Unit("e", 22.5, 10.5, false, "w_carbine556", "a_556", player: true);
+            var b = Start(g, 35, u, e);
+            b.Ai.MaxPositions = 1;
+            var d0 = Tactics.Dist(u.PX, u.PZ, e.PX, e.PZ);
+            var steps = b.RunAiTurn(u).ToList();
+            Assert.That(Tactics.Dist(u.PX, u.PZ, e.PX, e.PZ), Is.LessThan(d0 - 1.5), $"closer by the walk: {string.Join(" | ", steps)}");
+            Assert.That(steps.Any(Strikes), Is.True, $"and attacks from there: {string.Join(" | ", steps)}");
+        }
+
+        [Test]
+        public void C2sWitnessCAnyCloserSpotForTheCharging()
+        {
+            // witness (c): a blade with its enemy 12 m off, within the next turn's reach (7 AP x 1.5 m + 1.8 m) but not this one's, may end in
+            // the open (exempt); one position sampled: C2 finds a closer spot over the field and it charges
+            var g = new GridField(44, 20);
+            var u = Arena.Unit("u", 5.5, 10.5, true, "w_machete", skill: 40, archetype: Archetypes.Raider);
+            var e = Arena.Unit("e", 17.5, 10.5, false, "w_carbine556", "a_556", player: true);
+            var b = Start(g, 36, u, e);
+            b.Ai.MaxPositions = 1;
+            var d0 = Tactics.Dist(u.PX, u.PZ, e.PX, e.PZ);
+            var steps = b.RunAiTurn(u).ToList();
+            Assert.That(Tactics.Dist(u.PX, u.PZ, e.PX, e.PZ), Is.LessThan(d0 - 1.5), $"closer by the walk: {string.Join(" | ", steps)}");
+        }
+
+        [Test]
+        public void OneSpotWeighedFromTwoPlacesHasOneValue()
+        {
+            // the value of an end state is the spot's, whatever the place the unit weighs it from (ruled 2026-12-02)
+            var g = new GridField(40, 20).Rect(12, 8, 12, 12, GridField.Low).Rect(20, 3, 22, 3, GridField.Wall);
+            var u = Arena.Unit("u", 5.5, 10.5, true, "w_carbine556", "a_556", skill: 60, archetype: Archetypes.Guard);
+            var e = Arena.Unit("e", 30.5, 10.5, false, "w_pistol9", "a_9mm", player: true);
+            var b = Start(g, 37, u, e);
+            var here = b.Ai.ValueAt(u, 11.5, 10.5, 4);
+            u.Place(8.5, 4.5);
+            var there = b.Ai.ValueAt(u, 11.5, 10.5, 4);
+            Assert.That(there, Is.EqualTo(here), "one spot, one value");
+            Assert.That(double.IsNaN(here) || double.IsInfinity(here), Is.False, "a value");
+        }
+
+        [Test]
+        public void C2sWitnessAnOpenCloserSpotWhereNoCoverIsInReach()
+        {
+            // the witness where no cover is in reach (round 4's one definition; the classes missed it): a blade far beyond the next turn's
+            // reach on an open field, one position sampled; C1 does not bind, so a closer spot in the open meets C2, and it closes in
+            var g = new GridField(44, 20);
+            var u = Arena.Unit("u", 5.5, 10.5, true, "w_machete", skill: 40, archetype: Archetypes.Raider);
+            var e = Arena.Unit("e", 35.5, 10.5, false, "w_carbine556", "a_556", player: true);
+            var b = Start(g, 38, u, e);
+            b.Ai.MaxPositions = 1;
+            var d0 = Tactics.Dist(u.PX, u.PZ, e.PX, e.PZ);
+            var steps = b.RunAiTurn(u).ToList();
+            Assert.That(Tactics.Dist(u.PX, u.PZ, e.PX, e.PZ), Is.LessThan(d0 - 1.5), $"closer by the walk: {string.Join(" | ", steps)}");
+        }
     }
 }

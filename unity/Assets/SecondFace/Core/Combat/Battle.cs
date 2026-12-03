@@ -48,6 +48,14 @@ namespace SecondFace.Core.Combat
         public BattleUnit Intent;
         /// <summary>Overwatch turns in a row that drew nothing (the AI grows tired of waiting).</summary>
         public int IdleWatches;
+        /// <summary>The AI's plan made with its last move this turn (<see cref="AiPlan"/>; null: none). Not saved: a load decides afresh.</summary>
+        public AiPlan Plan;
+        /// <summary>The spots the AI walked from this turn, each with the world as it stood then (noise never walks back to one).</summary>
+        public readonly List<(double X, double Z, string Key)> AiLeft = new();
+        /// <summary>The AP and stance the unit began its turn with (the AI's C2 reads whether it has acted this turn).</summary>
+        public int TurnAp0 = -1; public string TurnStance0;
+        /// <summary>Whether the unit has attacked, held a shot or done an act with its own effect this turn (the AI's C2 is met).</summary>
+        public bool C2Done;
         /// <summary>Caught unaware when the fight began (COMBAT.md B11: the player's side came on them from stealth):
         /// loses its first turn (<see cref="Battle.Surprise"/>).</summary>
         public bool Surprised;
@@ -76,6 +84,16 @@ namespace SecondFace.Core.Combat
         public bool Fired;
     }
 
+    /// <summary>An AI unit's commitment (ruled 2026-12-02): a move to B made with its follow-up, the step it will take at B decided
+    /// from B, carried out at B unless the world changed (<see cref="Key"/>) or the unit is not where and as the plan has it
+    /// (<see cref="Me"/>: its AP, stance and minor action).</summary>
+    public sealed class AiPlan
+    {
+        public double X, Z;
+        public string Key, Me;
+        public AiStep Next;
+    }
+
     /// <summary>What an AI chose to do next (one step; the Unity side animates it, then asks again).</summary>
     public sealed class AiStep
     {
@@ -86,6 +104,9 @@ namespace SecondFace.Core.Combat
         public double X, Z;
         public double Score;
         public string Why;
+        /// <summary>The hard rule (D5) that put this step in place of the scored choice: "d5-open", a walk into the open swapped for
+        /// cover; "d5-end", a turn not to end in the open; null for a scored choice (the AI's tests read it).</summary>
+        public string Rule;
         /// <summary>The aimed part for an attack (null: a snap shot).</summary>
         public string Aimed;
         /// <summary>The item thrown or used.</summary>
@@ -225,6 +246,7 @@ namespace SecondFace.Core.Combat
                 u.C.Evasion = 0;
                 u.C.MinorUsed = false;
                 u.Intent = null;
+                u.Plan = null; u.AiLeft.Clear();
                 u.C.InTurn = true;
                 GroundAtTurnStart(u);
                 var (dmg, from, lines) = Status.TurnStart(Rng, u.C);
@@ -235,6 +257,7 @@ namespace SecondFace.Core.Combat
                 if (u.Surprised) { u.Surprised = false; Say($"{u.C.Name} is caught off guard."); u.C.InTurn = false; Status.TurnEnd(u.C); continue; }
                 if (u.C.Stunned) { u.C.Stunned = false; Say($"{u.C.Name} is stunned and loses the turn."); u.C.InTurn = false; Status.TurnEnd(u.C); continue; }
                 Current = u;
+                u.TurnAp0 = u.C.Ap; u.TurnStance0 = u.C.Stance; u.C2Done = false;
                 _lastHitTarget = null;
                 ClearTurnCaches();
                 return u;
