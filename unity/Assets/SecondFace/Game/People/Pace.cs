@@ -108,7 +108,6 @@ namespace SecondFace.Game.People
         /// hold took it (W1 0 → 13 over the cast, docs/MOTION_ROOT_CAUSE.md §7). Measured again on 2026-11-18 (Business_Female_01,
         /// Construction_Male_02) with the T-poses stood on their ground (docs/MOTION_ROOT_CAUSE.md §9: each clip's as its actor
         /// stands in the take, the bodies' on their root, their humanScale 2.6 % smaller): 2-4 % shorter. 1 where unmeasured.</summary>
-        public static int T40Best; public static string T40Clip; public static bool T40Blend;
         public static readonly System.Collections.Generic.Dictionary<string, float> StrideMen = new()
         {
             ["walk_slow"] = 1.097f, ["walk_slow_b"] = 1.114f, ["walk_d"] = 1.008f, ["walk"] = 1.100f, ["walk_b"] = 1.102f, ["walk_brisk_b"] = 1.017f,
@@ -130,12 +129,10 @@ namespace SecondFace.Game.People
             var best = Clips.Length - 1;
             for (var i = 0; i < Clips.Length; i++) if (Rate(i) <= RateMax) { best = i; break; }
             var rate = Rate(best);
-            T40Best = best; T40Clip = Clips[best].Name; T40Blend = best == 0 && rate < RateMin;
             // slower than the slowest walk is played at its own cadence: blended with the idle
             if (best == 0 && rate < RateMin) return (speed * Clips[0].Hip / (hip * Stride(Clips[0].Name, female)), 1f);
             // between two gaits' ranges: the nearer cadence
             if (best > 0 && rate < RateMin && Mathf.Abs(Mathf.Log(Rate(best - 1))) < Mathf.Abs(Mathf.Log(rate))) { best--; rate = Rate(best); }
-            T40Best = best; T40Clip = Clips[best].Name; T40Blend = false;
             return (Clips[best].Speed, Mathf.Clamp(rate, 0.5f, 1.6f));
         }
 
@@ -148,8 +145,6 @@ namespace SecondFace.Game.People
             var (s, rate) = For(speed, hip, ClipsOf(a), Female(a));
             if (damp > 0f) { a.SetFloat(SpeedId, s, damp, dt); a.SetFloat(RateId, rate, damp, dt); }
             else { a.SetFloat(SpeedId, s); a.SetFloat(RateId, rate); }
-            if (SecondFace.Game.Trace40.Watch.Contains(a))
-                SecondFace.Game.Trace40.L($"T40 PS f{Time.frameCount} #{a.GetInstanceID()} dt{dt * 1000f:0.00} in{speed:0.00000} best{T40Best}:{T40Clip}{(T40Blend ? "(blend)" : "")} s{s:0.0000} rate{rate:0.0000} damp{damp:0.000} Speed{a.GetFloat(SpeedId):0.00000} LocoRate{a.GetFloat(RateId):0.00000} sneak{sneaking}");
             if (sneaking) a.SetFloat(SneakRateId, Mathf.Clamp(speed * SneakHip / (hip * SneakSpeed), 0f, 1.6f), 0.1f, dt);
         }
     }

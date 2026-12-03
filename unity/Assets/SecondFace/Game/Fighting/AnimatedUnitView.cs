@@ -34,7 +34,7 @@ namespace SecondFace.Game.Fighting
         public bool Theirs { get; }
         /// <summary>Walking a walk begun without waiting, from OnMove's start: its lead-in (the turn and the break from cover, the rise
         /// from prone) comes before the body's walk, and read as standing then, the move just begun was said ended (ruled 2026-11-29).</summary>
-        public bool Moving => _leadIn || _walk.Moving || _endTurn;
+        public bool Moving => _leadIn || _walk.Moving;
         /// <summary>The most the lead-in under way may still take (s): its turn's and its clip's own bounds; 0 when none.</summary>
         public float LeadInBound => _leadIn ? Mathf.Max(0f, _leadInEnd - Time.time) : 0f;
         private bool _leadIn; private float _leadInEnd;
@@ -42,24 +42,6 @@ namespace SecondFace.Game.Fighting
         /// cover, the rise from prone): the battle has its goal (or takes it as the walk begins), so a clip ending here is not synced to
         /// the body's place (the step mechanism's one exception, ruled 2026-12-02).</summary>
         public bool LeadingIn => _leadingIn;
-        /// <summary>The last logical facing the body was turned to (ruled 2026-12-03: the clip that starts next starts from it; NaN: none
-        /// since its walk began, its fall or the fight's start).</summary>
-        public double LogicalFacing { get; private set; } = double.NaN;
-        /// <summary>Each turn onto a logical facing, as it ends (tests: the view, the facing, the body's yaw after it).</summary>
-        public static event System.Action<AnimatedUnitView, double, float> Turned;
-        /// <summary>Turns made with no logical facing to go to (from the body's place: a walk's lead-in, a body that has none yet).</summary>
-        public static int LooseTurns;
-        private double _next = double.NaN, _walkFacing = double.NaN;
-        private bool _endTurn;
-        /// <summary>The logical facing of the action the stage presents next (Core's BattleHit/ThrowResult .Facing): its turn goes there.</summary>
-        public void FaceNext(double facing) => _next = facing;
-        /// <summary>The logical facing the walk under way ends on (Core's MoveOutcome.Facing): turned to as it ends.</summary>
-        public void FaceWalk(double facing) => _walkFacing = facing;
-        public bool T40EndTurn => _endTurn;
-        public bool T40WalkFacing => !double.IsNaN(_walkFacing);
-        public bool T40Walking => _walking;
-        /// <summary>The body put on a facing by the battle (a turning clip's end, its shift): kept as the body's.</summary>
-        internal void Faced(double facing) => LogicalFacing = facing;
         private bool _leadingIn;
         /// <summary>The break from cover's clip, waited for at most this long (s).</summary>
         public const float CoverLeaveBound = 1.5f;
@@ -133,12 +115,7 @@ namespace SecondFace.Game.Fighting
                         Fighter.Equip(CombatMotion.For(item, Unit.C.Id), inHand: true);
                         if (!Fighter.Moving) Fighter.Play(Stanced());
                     }
-                    if (_walking && !_walk.Moving)
-                    {
-                        _walking = false; Fighter.Locomote(false, _stance == "crouch");
-                        Trace40.L($"T40 WE f{Time.frameCount} {Body.name} stance {_stance} wf{!double.IsNaN(_walkFacing)} lf{LogicalFacing:0.000} yaw{Body.eulerAngles.y:0.000} cur{Fighter.Current}");
-                        if (!double.IsNaN(_walkFacing) && _host != null && _host.isActiveAndEnabled) { _endTurn = true; _host.StartCoroutine(EndTurn()); }
-                    }
+                    if (_walking && !_walk.Moving) { _walking = false; Fighter.Locomote(false, _stance == "crouch"); }
                     if (_holding && Unit.Watch == null) { _holding = false; _quietFor = 99f; }
                     // the quiet that lowers a raised weapon counts only while the aim is held: from the moment it is reached
                     // (and from each round), never through the raise, the turn and the facing learnt before it. Counted from
@@ -169,34 +146,12 @@ namespace SecondFace.Game.Fighting
         private IEnumerator Face(Vector3 at, string state = null)
         {
             if (Body == null) yield break;
-            // (ruled 2026-12-03: the logic's facing for the action, exactly; with none given, the last one kept; only a body that has
-            // none yet turns from its own place, counted)
-            var logical = !double.IsNaN(_next) ? _next : LogicalFacing;
-            _next = double.NaN;
-            if (!double.IsNaN(logical)) { yield return TurnTo(logical); yield break; }
             var to = at - Body.position; to.y = 0f;
             if (to.sqrMagnitude < 0.01f) yield break;
-            LooseTurns++;
             to = Quaternion.AngleAxis(-Fighter.Facing(state), Vector3.up) * to.normalized;
-            yield return Turn(Quaternion.LookRotation(to, Vector3.up));
-        }
-
-        /// <summary>The body turned onto a logical facing (degrees, Unity's Euler y), ending exactly on it (no turn is too small: ruled
-        /// 2026-12-03), and that facing kept as the body's.</summary>
-        private IEnumerator TurnTo(double facing)
-        {
-            yield return Turn(Quaternion.Euler(0f, (float)facing, 0f));
-            if (Body == null) yield break;
-            LogicalFacing = facing;
-            Turned?.Invoke(this, facing, Body.eulerAngles.y);
-        }
-
-        /// <summary>A turn: stepping for a wide one (the stance gives the feet to the foot plant), within the stance for a small one (its
-        /// planted feet held); ends exactly on the goal.</summary>
-        private IEnumerator Turn(Quaternion goal)
-        {
+            var goal = Quaternion.LookRotation(to, Vector3.up);
             var angle = Quaternion.Angle(Body.rotation, goal);
-            if (angle < 0.01f) { Body.rotation = goal; yield break; }
+            if (angle < 4f) yield break;
             var big = angle > 40f && _stance == "stand";
             if (big) Fighter.Turning(true);
             var from = Body.rotation;
@@ -230,7 +185,6 @@ namespace SecondFace.Game.Fighting
             _moves++;
             Rate();
             _aiming = false; Fighter.ClearAim();
-            _next = double.NaN; LogicalFacing = double.NaN;
             if (_down || _yielded) { _leadingIn = false; yield return _walk.OnMove(goal, path, wait); yield break; }
             _leadingIn = true;
             // (a walk begun without waiting is under way from here: its lead-in included, until its walk has started)
@@ -265,7 +219,6 @@ namespace SecondFace.Game.Fighting
                 _walking = false;
                 Fighter.Locomote(false, _stance == "crouch");
                 if (_stance == "prone") Fighter.Play("prone");
-                yield return EndTurn();
             }
         }
 
@@ -404,7 +357,6 @@ namespace SecondFace.Game.Fighting
         {
             if (Body == null || _down) return;
             _down = true; _aiming = false; _holding = false;
-            _next = _walkFacing = double.NaN; LogicalFacing = double.NaN;
             Fighter.Drop();
             Fighter.Release(0.05f);
             _walk.OnFall(from);
@@ -464,7 +416,6 @@ namespace SecondFace.Game.Fighting
             if (Body == null || _down || _yielded || stance == null) return;
             Rate();
             var was = _stance;
-            Trace40.L($"T40 ST f{Time.frameCount} {Body.name} {stance} was {was} walking{_walking} wm{_walk.Moving} et{_endTurn} wf{!double.IsNaN(_walkFacing)} lf{LogicalFacing:0.000} yaw{Body.eulerAngles.y:0.000} cur{Fighter.Current} app{Fighter.Applying}");
             _stance = stance;
             Fighter.Crouched = stance == "crouch";
             _aiming = false;
@@ -590,22 +541,10 @@ namespace SecondFace.Game.Fighting
             Fighter.Play(enter, null, restart: true);
         }
 
-        /// <summary>The walk's end: the body turned onto the move's facing (its last leg, the logic's), within the stance.</summary>
-        private IEnumerator EndTurn()
-        {
-            var f = _walkFacing; _walkFacing = double.NaN;
-            Trace40.L($"T40 ET start f{Time.frameCount} {Body?.name} to{f:0.000} yaw{(Body != null ? Body.eulerAngles.y : 0f):0.000} cur{Fighter.Current} app{Fighter.Applying}");
-            try { if (!double.IsNaN(f) && Body != null && !_down && !_yielded) yield return TurnTo(f); }
-            finally { _endTurn = false; Trace40.L($"T40 ET end f{Time.frameCount} {Body?.name} yaw{(Body != null ? Body.eulerAngles.y : 0f):0.000} cur{Fighter.Current} app{Fighter.Applying}"); }
-        }
-
         public void Place(Vector3 at, Quaternion facing)
         {
             _walk.Place(at, facing);
             _walking = false;
-            // (an undone move: the battle's own facing restored with its place; the body set to it)
-            _next = _walkFacing = double.NaN;
-            LogicalFacing = Unit != null && !double.IsNaN(Unit.Facing) && Mathf.Abs(Mathf.DeltaAngle(facing.eulerAngles.y, (float)Unit.Facing)) < 0.01f ? Unit.Facing : double.NaN;
             if (!_down && !_yielded) { Fighter.Locomote(false, _stance == "crouch"); Fighter.Play(Stanced(), 0.05f); }
         }
 
