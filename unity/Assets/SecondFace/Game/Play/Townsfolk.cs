@@ -28,7 +28,28 @@ namespace SecondFace.Game.Play
         public Ambient Ambient;
         /// <summary>The speed their legs are set to instead of their agent's, while something drives them to a stop at a person's
         /// deceleration (a fight's move, <see cref="Arrival"/>); null: their agent's.</summary>
-        public float? PaceSpeed;
+        public float? PaceSpeed
+        {
+            get => _paceSpeed;
+            set
+            {
+                // TEMP u50b3 (Q4): each clear, and each first write after one, with its writer and the frames since this body's last settle
+                if (value.HasValue != _paceSpeed.HasValue) T43Pace(value);
+                if (value.HasValue) _t43Set = Time.frameCount;
+                _paceSpeed = value;
+            }
+        }
+        private float? _paceSpeed;
+        // TEMP u50b3 (Q4)
+        public int T43Settled = -100000; private int _t43Set = -1, _t43Logged = -100000; private string _t43By;
+        private void T43Pace(float? value)
+        {
+            var st = UnityEngine.StackTraceUtility.ExtractStackTrace().Split('\n');
+            string by = null;
+            foreach (var l in st) { var t = l.Trim(); if (t.Length == 0 || t.StartsWith("UnityEngine.") || t.Contains("T43Pace") || t.Contains("set_PaceSpeed")) continue; by = t.Length > 130 ? t.Substring(0, 130) : t; break; }
+            if (value.HasValue) _t43By = by;
+            Debug.Log($"TRACE43p: {Def?.Id ?? name} f{Time.frameCount} PaceSpeed {(_paceSpeed.HasValue ? _paceSpeed.Value.ToString("0.000") : "null")} -> {(value.HasValue ? value.Value.ToString("0.000") : "null")} by {by}; {Time.frameCount - T43Settled} frames after the last settle");
+        }
         /// <summary>Their post when their routine has nothing to say (where the place put them).</summary>
         public Vector3 Post;
         /// <summary>Held still: talked to, traded with (their routine waits, and the way they were walking stops there).</summary>
@@ -80,10 +101,14 @@ namespace SecondFace.Game.Play
             // (a bystander walking into a fight's area is held as they do: a cheap bounds check)
             if (FightEnter != null && !Held && Agent != null && Agent.enabled && InFightArea(this)) FightEnter(this);
             if (Agent == null) return;
+            // TEMP u50b3 (Q4): a pace read within 40 frames of a fight walk's settle, once a settle
+            if (_paceSpeed.HasValue && Time.frameCount - T43Settled <= 40 && _t43Logged != T43Settled) { _t43Logged = T43Settled; Debug.Log($"TRACE43p: {Def?.Id ?? name} f{Time.frameCount} Update reads PaceSpeed {_paceSpeed.Value:0.000} {Time.frameCount - T43Settled} frames after the settle (agent {(Agent.enabled ? $"on, v {Agent.velocity.magnitude:0.000}, path {Agent.hasPath}" : "off")}); last set f{_t43Set}, its first write by {_t43By}"); }
             if (!Agent.enabled)
             {
-                // (held off by a fight: the legs ease to a stand, as they did on the agent's own zero speed)
-                if (Animator != null && Combat.Holds(Agent)) SecondFace.Game.People.Pace.Set(Animator, 0f, false, AgentDamp);
+                // (an agent off, whoever holds it off (the fight, a fighter's applied play, a fall, a body not yet on a mesh), and no pace given:
+                // the legs ease to a stand, as the walker's do while held (ruled 2026-12-03, R3: held off for an applied play, the battle not
+                // holding it, nothing set the Speed and it stayed at its last value, 0.17 half a second after the stop, u50b and u50x))
+                if (Animator != null) SecondFace.Game.People.Pace.Set(Animator, PaceSpeed ?? 0f, false, AgentDamp);
                 return;
             }
             // the pace as the walker and the gate set it (by this body's legs, one clip at a time: PEOPLE_MOTION W1, W2), eased
