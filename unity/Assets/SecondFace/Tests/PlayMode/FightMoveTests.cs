@@ -1547,6 +1547,167 @@ namespace SecondFace.Tests
             Assert.That(j.Bad, Is.Empty);
         }
 
+        /// <summary>(relaunch 53, ruled) A riposte that kills: the attacker's fall begins only after the last of its own rounds' plays has ended.
+        /// THE ARRANGEMENT (a test arrangement, never a seed search; no rule changed). The melee fixture of
+        /// <see cref="AnAppliedPlayEndsOnTheBattlesPlaceTakenAtResolution"/>: the seeded raiders' fight (TributeSeeds[1]), the player's turn, the
+        /// first man of the player's side the AI moves, a machete by the game's own equip, moved into reach by the fight's own moves (at most 4,
+        /// each gaining at least 0.5 m). The defender is the raider nearest him at the start: a machete by the game's own equip, and the melee
+        /// mastery that answers a missed blow (Riposte, melee's verb at 100: Sheet.SkillBought["melee"] = 100, as the Core arena makes its units).
+        /// Before the attack the attacker's HP is set to 1, and the battle's RNG state is chosen at runtime: from the fixed start 1, over at most
+        /// 10,000 states, the first for which Core's own rolls (CombatRules.ResolveAttack, the attack and then the riposte, as Battle.Attack makes
+        /// them), evaluated on a new Rng at that state against JSON clones of the two combatants with the battle's own options (OptsFor), give
+        /// the blow a clean miss (no jam, no fumble) and the riposte a kill; nothing of the battle is touched by the search. Battle.Rng.State is
+        /// set to it. None found fails the arrangement (the cap is never widened). Then the fight's own attack (Combat.AttackUnit).
+        /// Precondition, from the battle's results: the blow missed and its riposte killed the attacker. The judge, from the ordered plays: each of
+        /// the attacker's rounds' plays (the attack's Strikes, ordered at its resolution) ended on its body (Fighter.AppliedRootEnded, exact to
+        /// the frame) in a frame before the one in which its fall began (AnimatedUnitView.Down, read in a LateUpdate after every other).</summary>
+        [UnityTest, Timeout(900000)]
+        public IEnumerator ARiposteKillFellsTheAttackerOnlyAfterItsOwnBlowHasEnded()
+        {
+            LogAssert.ignoreFailingMessages = true;
+            Walkabout walk = null;
+            yield return TributeFight(w => walk = w, weak: false, seed: TributeSeeds[1], who: "ARiposteKillFellsTheAttackerOnlyAfterItsOwnBlowHasEnded");
+            var c = walk.Combat; var b = c.Battle;
+            var t0 = Time.realtimeSinceStartup;
+            while (c.Active && !c.PlayersTurn && Time.realtimeSinceStartup - t0 < 300f) yield return null;
+            Assert.That(c.PlayersTurn, Is.True, "the player's turn");
+            var controlled = (HashSet<BattleUnit>)typeof(Combat).GetField("_controlled", Np).GetValue(c);
+            SecondFace.Game.Fighting.Fighter FighterOf(BattleUnit u) { var body = c.BodyOf(u); return body != null ? body.GetComponentInChildren<SecondFace.Game.Fighting.Fighter>() : null; }
+            var att = b.Units.FirstOrDefault(u => !u.Hostile && u.InFight && u.Alive && !controlled.Contains(u) && !u.Female && FighterOf(u) != null && !FighterOf(u).Female);
+            Assert.That(att, Is.Not.Null, "a man of the player's side the AI moves");
+            var def = b.Units.Where(h => h.Hostile && h.InFight && h.Alive && FighterOf(h) != null).OrderBy(h => Tactics.Dist(h.PX, h.PZ, att.PX, att.PZ)).FirstOrDefault();
+            Assert.That(def, Is.Not.Null, "a raider to answer the blow");
+            foreach (var h in b.Units.Where(h => h.Hostile)) h.Watch = null;
+            // the machete for both, by the game's own equip; the battle and the bodies take it
+            IEnumerator Machete(BattleUnit u)
+            {
+                var inv = u.C.Inv;
+                SecondFace.Core.Inventory.Inv.AddItem(inv, SecondFace.Core.Inventory.Inv.MakeItem("w_machete"));
+                var mi = inv.Items.FindIndex(x => x.Def == "w_machete");
+                Assert.That(SecondFace.Core.Inventory.Inv.Equip(inv, mi, "primary"), Is.True, $"{u.C.Id}: the machete equipped");
+                SecondFace.Core.Inventory.Inv.SyncGear(u.C.Sheet, inv);
+                inv.Active = "primary";
+                Assert.That(Battle.ArmsOf(u), Is.EqualTo(Arms.Melee), $"{u.C.Id}: the battle reads a one-handed weapon");
+                var f = FighterOf(u); var t1 = Time.realtimeSinceStartup;
+                while (Time.realtimeSinceStartup - t1 < 5f && f.Arms != Arms.Melee) yield return null;
+                Assert.That(f.Arms, Is.EqualTo(Arms.Melee), $"{u.C.Id}: the body took the machete up");
+            }
+            yield return Machete(att);
+            yield return Machete(def);
+            def.C.Sheet.SkillBought["melee"] = 100;
+            Assert.That(SecondFace.Core.Stats.Sheet.HasFlag(def.C.Sheet, "m_melee_riposte"), Is.True, "the defender answers a missed blow (Riposte)");
+            var moveM = typeof(Combat).GetMethod("MoveUnit", Np);
+            var attackM = typeof(Combat).GetMethod("AttackUnit", Np);
+            var fa = FighterOf(att);
+            var av = c.ViewFor(att) as SecondFace.Game.Fighting.AnimatedUnitView;
+            Assert.That(av, Is.Not.Null, "the attacker's view animates");
+            var moved = 0;
+            void Ended(BattleUnit u, Transform body, Vector3 goal, int move) { if (u == att) moved++; }
+            var ordered = new List<AppliedPlay>();
+            void Ordered(AppliedPlay p) { if (p != null) ordered.Add(p); }
+            var ends = new List<(string State, int Frame)>();
+            void AppliedEnded(SecondFace.Game.Fighting.Fighter f, string state, bool intoWalk) { if (f == fa) ends.Add((state, Time.frameCount)); }
+            var watch = new GameObject("RiposteDownWatch").AddComponent<DownWatch>();
+            watch.View = av;
+            c.MoveEnded += Ended;
+            uint? found = null; var tried = 0; const uint start = 1u; const int cap = 10000;
+            var n0 = 0;
+            try
+            {
+                yield return Free(c, att);
+                // into reach by the fight's own moves, as the melee fixture
+                att.C.Ap = CombatRules.MaxAp(att.C);
+                for (var mv = 1; mv <= 4 && !b.Preview(att, def).Ok; mv++)
+                {
+                    var dist0 = Tactics.Dist(def.PX, def.PZ, att.PX, att.PZ);
+                    var dAt = WorldOrigin.ToUnity(def.PX, c.BodyOf(def).position.y, def.PZ);
+                    var toAtt = WorldOrigin.ToUnity(att.PX, dAt.y, att.PZ) - dAt; toAtt.y = 0f; toAtt.Normalize();
+                    Assert.That(UnityEngine.AI.NavMesh.SamplePosition(dAt + toAtt * (Mathf.Max(c.HoleOf(def), 0.5f) + 0.05f), out var sh, 0.5f, UnityEngine.AI.NavMesh.AllAreas), Is.True, $"set-up move {mv}: a spot on the mesh by {def.C.Id}");
+                    var m0 = moved;
+                    att.C.Ap = CombatRules.MaxAp(att.C);
+                    yield return (IEnumerator)moveM.Invoke(c, new object[] { att, sh.position });
+                    var t1 = Time.realtimeSinceStartup;
+                    while (Time.realtimeSinceStartup - t1 < 15f && moved == m0) yield return null;
+                    att.C.Ap = CombatRules.MaxAp(att.C);
+                    var dist1 = Tactics.Dist(def.PX, def.PZ, att.PX, att.PZ);
+                    Debug.Log($"FightMoveTests RIPOSTE set-up move {mv} of {att.C.Id} toward {def.C.Id}: {dist0:0.00} m -> {dist1:0.00} m left");
+                    Assert.That(b.Preview(att, def).Ok || dist0 - dist1 >= 0.5, Is.True, $"set-up move {mv} gained at least 0.5 m");
+                }
+                att.C.Ap = CombatRules.MaxAp(att.C);
+                var pv = b.Preview(att, def);
+                Assert.That(pv.Ok, Is.True, $"the attacker in reach of {def.C.Id} ({pv.Reason})");
+                var dw = CombatRules.WeaponOf(def.C).def;
+                Assert.That(CombatRules.IsMelee(dw) && Battle.Distance(att, def) <= CombatRules.MeleeReach(dw) && CombatRules.CanAttack(def.C).Ok, Is.True, "the defender can answer: a blade, the attacker in its reach");
+                // THE ARRANGEMENT: the attacker's HP low, then the RNG state from Core's own rolls on clones (no side effects on the battle)
+                att.C.Sheet.Hp = 1;
+                att.Hidden = false;   // (as Battle.Attack does first)
+                var optsA = b.OptsFor(att, def); var optsD = b.OptsFor(def, att);
+                var jA = Newtonsoft.Json.JsonConvert.SerializeObject(att.C); var jD = Newtonsoft.Json.JsonConvert.SerializeObject(def.C);
+                Combatant Clone(string j) => Newtonsoft.Json.JsonConvert.DeserializeObject<Combatant>(j);
+                Assert.That(CombatRules.HitChance(Clone(jA), Clone(jD), optsA), Is.EqualTo(CombatRules.HitChance(att.C, def.C, optsA)), "the clones' blow as the combatants'");
+                Assert.That(CombatRules.HitChance(Clone(jD), Clone(jA), optsD), Is.EqualTo(CombatRules.HitChance(def.C, att.C, optsD)), "the clones' riposte as the combatants'");
+                for (var i = 0; i < cap && found == null; i++)
+                {
+                    tried++;
+                    var rng = new SecondFace.Core.Rng(start + (uint)i);
+                    var A = Clone(jA); var D = Clone(jD);
+                    A.Ap -= pv.Ap;
+                    var r1 = CombatRules.ResolveAttack(rng, A, D, optsA);
+                    if (r1.Jammed || r1.Fumble != null || r1.Hits.Count == 0 || r1.Hits.Any(h => h.Hit)) continue;
+                    var r2 = CombatRules.ResolveAttack(rng, D, A, optsD);
+                    if (r2.Killed) found = start + (uint)i;
+                }
+                Assert.That(found, Is.Not.Null, $"the arrangement: no RNG state in {cap} from {start} gives a clean miss and a killing riposte (the cap is never widened)");
+                b.Rng.State = found.Value;
+                b.PlayResolved += Ordered; SecondFace.Game.Fighting.Fighter.AppliedRootEnded += AppliedEnded;
+                n0 = b.History.Count;
+                yield return (IEnumerator)attackM.Invoke(c, new object[] { att, def, null, false });
+                var t2 = Time.realtimeSinceStartup;
+                while (watch.Frame < 0 && Time.realtimeSinceStartup - t2 < 10f) yield return null;
+                for (var k = 0; k < 30; k++) yield return null;   // (ends read a little past the fall)
+            }
+            finally
+            {
+                b.PlayResolved -= Ordered; SecondFace.Game.Fighting.Fighter.AppliedRootEnded -= AppliedEnded; c.MoveEnded -= Ended;
+                Object.Destroy(watch.gameObject);
+            }
+            // precondition, from the battle's results
+            var hit = b.History.Skip(n0).LastOrDefault(h => h.Kind == "attack" && h.Attacker == att && h.Defender == def);
+            Assert.That(hit, Is.Not.Null, "the attack resolved");
+            var rip = hit.Followups.FirstOrDefault(x => x.Kind == "riposte");
+            Debug.Log($"FightMoveTests RIPOSTE: RNG state {found} ({tried} tried from {start}); {att.C.Id} (HP 1) at {def.C.Id}: the blow {(hit.Result.Hits.Any(h => h.Hit) ? "HIT" : "missed")}, "
+                      + $"the riposte {(rip == null ? "NONE" : rip.Result.Killed ? "killed" : "did not kill")}; {att.C.Id} {(att.Alive ? "alive" : "dead")}; its fall began f{watch.Frame}; "
+                      + $"the plays ordered: {string.Join("; ", ordered)}; its ends: {string.Join(", ", ends.Select(e => $"{e.State} f{e.Frame}"))}");
+            Assert.That(hit.Result.Hits.Count > 0 && hit.Result.Hits.All(h => !h.Hit) && rip != null && rip.Result.Killed && !att.Alive, Is.True,
+                "precondition, from the battle's results: the blow missed and its riposte killed the attacker");
+            // the judge, from the ordered plays: each of the attacker's rounds' plays ended before its fall began
+            var strikes = hit.Strikes.Where(p => p != null).ToList();
+            Assert.That(strikes.Count, Is.GreaterThan(0), "the attacker's rounds ordered its blow");
+            Assert.That(strikes.All(p => p.Shifts), Is.True, "its blow's plays apply their root (their ends exact to the frame)");
+            Assert.That(watch.Frame, Is.GreaterThanOrEqualTo(0), "the attacker's fall began");
+            var used = new HashSet<int>(); var bad = new List<string>();
+            foreach (var p in strikes)
+            {
+                var k = -1;
+                for (var i = 0; i < ends.Count; i++) if (!used.Contains(i) && ends[i].State == p.State) { k = i; break; }
+                if (k >= 0) used.Add(k);
+                var endF = k >= 0 ? ends[k].Frame : -1;
+                Debug.Log($"FightMoveTests RIPOSTE: {p}: ended f{endF}, the fall f{watch.Frame} ({(endF >= 0 && endF < watch.Frame ? $"{watch.Frame - endF} frame(s) after" : "NOT AFTER")})");
+                if (endF < 0 || endF >= watch.Frame) bad.Add($"{p}: {(endF < 0 ? "never ended" : $"ended f{endF}")}, the fall f{watch.Frame}");
+            }
+            Assert.That(bad, Is.Empty, "the attacker's fall begins after the last of its rounds' plays has ended");
+        }
+
+        /// <summary>(relaunch 53) The frame a view's fall began (<see cref="SecondFace.Game.Fighting.AnimatedUnitView.Down"/>), read in a LateUpdate
+        /// after every other (a fall is begun in an Update or a coroutine, before any LateUpdate of its frame).</summary>
+        [DefaultExecutionOrder(32000)]
+        private sealed class DownWatch : MonoBehaviour
+        {
+            public SecondFace.Game.Fighting.AnimatedUnitView View;
+            public int Frame = -1;
+            private void LateUpdate() { if (Frame < 0 && View != null && View.Down) Frame = Time.frameCount; }
+        }
+
         /// <summary>(R1, ruled 2026-12-03 21:05Z) The broad check on the seeded raiders' fight (20261202, at full strength, played by the AI
         /// for 60 decisions or to its end): no standing body more than 1 cm off its place in any frame (the step judge's (2),
         /// <see cref="JudgeSteps"/>). Why its own case: this fight was AnAppliedPlayEndsOnTheBattlesPlaceTakenAtResolution's until A2 (ii) put
