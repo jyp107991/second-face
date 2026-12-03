@@ -68,8 +68,8 @@ packs re-textured to the lore (salvaged, taped). Each new state is added to the 
 | D2 | Archetypes: raiders by nerve (aggressive, break when the leader falls), wardens by the book (cover, overwatch, suppression, arrest first), machines by programme (predictable, relentless), animals by instinct | **done (Core)**: `Archetypes` (raider, warden, guard, machine, animal, fighter, civilian, companion) mapped from the content by role, faction, team |
 | D3 | Uses throwables, overwatch, stances, abilities, healing, reloads at good moments | **done (Core)** except abilities (C8): throws for groups or the hard-to-hit, smoke over the exposed, holds when someone is coming, crouches behind low cover, rolls out flames, heals itself and the wounded beside it, reloads, swaps a dry gun |
 | D4 | Focus fire on the exposed and the wounded; protects its own wounded and leader | **done (Core)**: target value by wounds, danger, the player, shared intent (hard); guarding and cover fire over the wounded and the leader |
-| D5 | Never: ends a turn in the open when cover is in reach, shoots through an ally, walks into fire/AoE, wastes a turn | **done (Core, tested)**: hard rules after the scores; the harness checks them independently every step and turn |
-| D6 | Thinks fast (< 150 ms a decision on a phone; budget by candidates) | **done**: ≤ 40 standing points a decision (deterministic, no clock), mean ≈ 0.9 ms, p99 ≈ 2.5 ms on the session machine (`LastDecisionMs`); to confirm on the phone |
+| D5 | Never: ends a turn in the open when cover is in reach, shoots through an ally, walks into fire/AoE, wastes a turn | **done (Core, tested)**: hard constraints C1-C3 on the acts' end states, applied before the choice, with a committed follow-up (rounds 1-4, 2026-12-03: below, "The AI's rules"); the harness checks them independently every step and turn |
+| D6 | Thinks fast (< 150 ms a decision on a phone; budget by candidates) | **done**: ≤ 40 standing points a decision (deterministic, no clock), mean ≈ 0.9 ms, p99 ≈ 2.5 ms on the session machine (`LastDecisionMs`); since round 4 (2026-12-03) median 0.68 ms, p99 ≈ 10 ms (the trials); to measure on the phone (queued below) |
 Tests: AI-vs-AI simulations over the content's fights (win rates in band by difficulty), "never" assertions on
 thousands of seeded turns, decision time per turn.
 
@@ -124,6 +124,66 @@ raiders broke in 24/24 fights when their leader fell, wardens in 0/24; wardens h
 in, animals charge and never use tools, machines never break; fights end (≤ 1 % standoffs); a decision ≈ 0.9 ms mean,
 ≈ 2.5 ms p99 here. The heavy run (`ThousandsOfFightsKeepTheHardRules`, 2,040 fights) is `[Category("Heavy")]`;
 `SF_SKIP_HEAVY=1` skips it in the local dotnet run.
+
+## The AI's rules: utility plus hard constraints (rounds 1-4, ruled 2026-12-02 and 2026-12-03; `CombatAi`)
+The scoring (`Eval`, unchanged) chooses; the rules decide what it may choose from. They are hard constraints on each act's end state,
+applied before the choice, and nothing overrides the choice after it. They read only the end state and facts fixed for the decision that
+can only shrink within the turn (its AP, its start spot), so a plan they allow, carried out in an unchanged world, always keeps an allowed
+continuation.
+- **C1 (survival):** no turn ends in the open with AP left while cover is within that AP. A move's end is judged by its follow-up: the
+  next decision applies C1 where the move ends.
+- **C2 (progress, end-state form):** until the unit attacks, holds a shot (overwatch, cover, suppress) or does an act with its own
+  effect this turn (heal, reload, swap, shout, capture, flee, surrender), the turn ends at least 1.5 m closer by the walk than it began.
+  No wait or stance short of that, and no walk to a spot that is not closer and sets up no attack, while an act the other rules allow
+  meets it. Waiting at a closer spot meets it; a walk back does not. When nothing meets it, C2 is dropped (survival first: C1 and C3 never
+  are) and the choice is marked `c2-fallback`.
+- **C3 (no exposure for nothing):** a walk into the open while cover is within the AP only for an attack this turn from there: the
+  decision the unit would take standing on that spot (a trial of `Plan`, no noise, the world as it stands) must be an attack.
+- **One witness for C2.** Whether C2 can be met is answered from the field, not from the sample of candidate spots: the reachable spot
+  that advances farthest by the walk among those the binding rules allow (C3 with its trial where cover is in reach; any spot for the
+  exempt and where none is), searched in order of the walk. One definition for every unit; round 3's rule missed a blade with no cover
+  in reach.
+- **Commitment.** A move to B is made with its follow-up: the step to take at B is decided from B when the move is chosen
+  (`AiPlan`), and carried out at B unless the world changed (its key) or the unit is not where and as the plan has it (its AP, stance and
+  minor action). A load decides afresh (not saved).
+- **Noise among the feasible.** The archetype's noise has its one say at the decision that makes a move, never at a plan's follow-up,
+  and only among the acts the rules allow: every allowed option within 0.6 of the best's score, moves included, never a walk back to a spot
+  left this turn while the world stands as it was then, never an infeasible act. Every allowed move is offered after the options of
+  its score, so the choice without noise is unchanged (round 4: round 3 kept only the best move, and the story difficulty's noise had no
+  lesser choice left).
+
+**The rounds**, on the arena's yard fights (75 a difficulty, both sides by the AI; the checker in `CombatArena` independently counts
+walk-backs to a spot left in the same world, wasted turns, turns ended exposed, D5 walks into the open and stalemates):
+
+| Round | Walk-backs (same world) | Wasted turns | Notes |
+|---|---|---|---|
+| Before (normal / story / hard) | 762 / 677 / 663 | 0 | the old AI, measured by the round-4 checker |
+| r1 | 20 | 11 | C1-C3 first form: C2 discharged by any move (then a walk back); the 40-spot sample lacked the closer safe spot |
+| r2 | 1 | 3 | C2 in its end-state form, with witnesses; the walk-back was C3 read as "an attack is possible"; the 3 wasted turns were the checker counting spots within 0.8 m |
+| r3 | 0 | 0 | C3 from the plan's trial; the story difficulty's test then failed (noise had no lesser choice left) and a witness case was missed |
+| r4 | 0 / 0 / 0 | 0 / 0 / 0 | noise among the feasible, one witness; ended exposed, D5-open and stalemates 0 at every difficulty; AI tests 21/21 |
+
+The checker's waste test now drops the spots the AI itself never walks to (on fire, in a hazard's path, near a blast), the AI's own
+definition: round 4's last 2 wasted turns were a yard-10 spot on fire that the checker counted as reachable.
+
+**Balance per difficulty (queued).** Outcomes of the 75 yard fights, the party's side, victory / defeat / the hostiles fled:
+
+| Difficulty | Before | r3 | r4 |
+|---|---|---|---|
+| Story | 3 / 0 / 72 | 1 / 0 / 74 | 1 / 0 / 74 |
+| Normal | 5 / 6 / 64 | 1 / 18 / 56 | 2 / 17 / 56 |
+| Hard | 3 / 22 / 50 | 0 / 31 / 44 | 0 / 34 / 41 |
+
+The hostiles are stronger because the rules stop their wasted and backward moves, not because noise was lost (round 4 gave it back its
+lever and the numbers barely moved). Difficulty is set by encounter design (numbers, gear, positions, morale), never by making the AI
+play worse: the content fights' win-rate bands per difficulty (`CombatHarnessTests`) are to be re-checked, and any fight out of band is
+retuned in its encounter.
+
+**Decision time (queued: the phone).** Round 4 on the session machine: median 0.68 ms, p99 about 10 ms (the old AI 1.5 ms), max 233-249
+ms. Every decision over 50 ms was either the first decision of a run (JIT, about 95 ms, no collection) or one with a gen-0 (and gen-1)
+garbage collection since the decision before: the same tail as the old AI's, not a regression in the rules. Next: measure the bytes
+allocated per decision (offline), then the decision time on the target phone against D6's 150 ms; if it comes near, profile the trials
+(C3's follow-up, C2's witness) and pool their allocations. Correctness is never cut for time.
 
 ## Rule changes in WP1 (tests updated where they asserted the old)
 - Hold the Line's +3 DT counts only in cover (it counted everywhere).
