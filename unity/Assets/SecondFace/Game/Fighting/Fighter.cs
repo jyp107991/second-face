@@ -104,6 +104,14 @@ namespace SecondFace.Game.Fighting
         /// applying it this frame. Gives the fighter, the state, and whether the walk took the body from it (a move's lead-in, which is not
         /// synced: the move's walk ends on the battle's goal). Raised once per play (a restart counts), in the fighter's LateUpdate.</summary>
         public static event System.Action<Fighter, string, bool> AppliedRootEnded;
+        /// <summary>The step mechanism's clip start (ruled 2026-12-03): a play whose root the transform takes began (the fighter, the state,
+        /// its clip), in the fighter's LateUpdate; the battle records the unit's logical place and facing then.</summary>
+        public static event System.Action<Fighter, string, string> AppliedRootStarted;
+        /// <summary>How the last applied play ended (read with <see cref="AppliedRootEnded"/>): the state's normalized time at its last
+        /// applied frame, and what ended it (the state that took over, "restart", "walk", "layer", "animator").</summary>
+        public float AppliedEndT { get; private set; }
+        public string AppliedEndCause { get; private set; }
+        private float _appliedT;
         /// <summary>The state whose clip's root the transform takes now (null: none; the standing judge skips such a body).</summary>
         public string Applying => _applied;
         private string _applied;
@@ -129,24 +137,12 @@ namespace SecondFace.Game.Fighting
 
         // ------------------------------------------------------------------------------------------- facing
 
-        private static readonly Dictionary<string, float> Facings = new();
-        private string FacingKey(string state) => state + (Female ? "/f" : "/m");
-
         /// <summary>A long gun's line against the body's front while a state holds it (degrees about up, + to the right):
         /// the captured stance blades the chest away from where the gun points, so a turn to face points the weapon, not the
-        /// chest, at the target. Learned the first time the state is held (the clip's own geometry; the same on every body).</summary>
-        public float Facing(string state) => state != null && Facings.TryGetValue(FacingKey(state), out var d) ? d : 0f;
-        public bool KnowsFacing(string state) => state != null && Facings.ContainsKey(FacingKey(state));
-
-        private void LearnFacing()
-        {
-            if (Current == null || _weapon == null || !InHand || Held.Arms != Arms.Rifle || _fullW < 0.99f || _a.IsInTransition(_full)) return;
-            var s = CombatMotion.State(Current);
-            if (s == null || s.Gate != "aim" || KnowsFacing(Current) || Progress(Current) < 0.05f) return;
-            var line = _weapon.transform.forward; line.y = 0f;
-            if (line.sqrMagnitude < 1e-4f) return;
-            Facings[FacingKey(Current)] = Vector3.SignedAngle(Front, line.normalized, Vector3.up);
-        }
+        /// chest, at the target. Measured once on the game's own people (Core's <see cref="AimBlades"/>, ruled 2026-12-03: it was learnt the
+        /// first time a body held the state, on whichever frame that was).</summary>
+        public float Facing(string state) => (float)AimBlades.Of(state, Female);
+        public bool KnowsFacing(string state) => AimBlades.Has(state, Female);
 
         // ------------------------------------------------------------------------------------------- springs
 
@@ -690,14 +686,37 @@ namespace SecondFace.Game.Fighting
             if (_applied != null && (now != _applied || _plays != _appliedPlay))
             {
                 var was = _applied; _applied = null;
+                AppliedEndT = _appliedT;
+                AppliedEndCause = now != null && now != was ? now : _plays != _appliedPlay ? "restart" : !Ready || _a == null || !_a.enabled ? "animator"
+                    : Moving ? "walk" : _fullW < 0.5f ? "layer" : Current ?? "none";
                 AppliedRootEnded?.Invoke(this, was, Moving);
             }
-            if (now != null && _applied == null) { _applied = now; _appliedPlay = _plays; }
+            if (now != null && _applied == null)
+            {
+                _applied = now; _appliedPlay = _plays; _appliedT = AppliedTime(now, 0f);
+                AppliedRootStarted?.Invoke(this, now, CombatMotion.State(now)?.ClipFor(Female));
+            }
+            else if (_applied != null) _appliedT = AppliedTime(_applied, _appliedT);
+        }
+
+        /// <summary>The applied state's normalized time now (its own, current or next in a crossfade; else as it last was).</summary>
+        private float AppliedTime(string state, float was)
+        {
+            if (!Ready || _a == null || !_a.enabled || _full < 0) return was;
+            var cur = _a.GetCurrentAnimatorStateInfo(_full);
+            if (Names.TryGetValue(cur.shortNameHash, out var c) && c == state) return cur.normalizedTime;
+            if (_a.IsInTransition(_full))
+            {
+                var nx = _a.GetNextAnimatorStateInfo(_full);
+                if (Names.TryGetValue(nx.shortNameHash, out var n) && n == state) return nx.normalizedTime;
+            }
+            return was;
         }
 
         private void OnAnimatorMove()
         {
             if (!Ready || _a == null) return;
+            Trace40RM();
             var s = CombatMotion.State(Current);
             if (s == null || _fullW < 0.5f || Moving) return;
             var clip = CombatMotion.Clip(s.ClipFor(Female));
@@ -714,6 +733,67 @@ namespace SecondFace.Game.Fighting
                 if (yaw > 180f) yaw -= 360f;
                 Body.rotation = Quaternion.AngleAxis(yaw, Vector3.up) * Body.rotation;
             }
+        }
+
+#if UNITY_EDITOR
+        private static readonly Dictionary<AnimationClip, AnimationCurve[]> _t40c = new();
+        private static AnimationCurve[] T40Curves(AnimationClip c)
+        {
+            if (c == null) return null;
+            if (_t40c.TryGetValue(c, out var k)) return k;
+            AnimationCurve G(string p) => UnityEditor.AnimationUtility.GetEditorCurve(c, UnityEditor.EditorCurveBinding.FloatCurve("", typeof(Animator), p));
+            k = new[] { G("RootT.x"), G("RootT.z"), G("RootQ.x"), G("RootQ.y"), G("RootQ.z"), G("RootQ.w") };
+            _t40c[c] = k; return k;
+        }
+#endif
+        private bool T40Apply(string n)
+        {
+            if (n == null) return false;
+            var s = CombatMotion.State(n);
+            var c = s != null ? CombatMotion.Clip(s.ClipFor(Female)) : null;
+            return c != null && c.XZ == RootXZ.Apply;
+        }
+        private static string T40Clips(AnimatorClipInfo[] cs)
+        {
+            var sb = new System.Text.StringBuilder();
+            foreach (var c in cs) if (c.clip != null && c.weight > 0.001f) sb.Append(c.clip.name).Append(':').Append(c.weight.ToString("0.00")).Append(' ');
+            return sb.ToString().TrimEnd();
+        }
+        private void Trace40RM()
+        {
+            if (_full < 0 || !_a.enabled || Body == null) return;
+            var cur = _a.GetCurrentAnimatorStateInfo(_full);
+            var tr = _a.IsInTransition(_full);
+            var nx = tr ? _a.GetNextAnimatorStateInfo(_full) : default;
+            Names.TryGetValue(cur.shortNameHash, out var cn);
+            string nn = null; if (tr) Names.TryGetValue(nx.shortNameHash, out nn);
+            if (!T40Apply(cn) && !T40Apply(nn) && !T40Apply(Current)) return;
+            var s = CombatMotion.State(Current);
+            var cl = s != null ? CombatMotion.Clip(s.ClipFor(Female)) : null;
+            var applied = s != null && _fullW >= 0.5f && !Moving && cl != null && cl.XZ == RootXZ.Apply;
+            var dp = _a.deltaPosition; var lp = Quaternion.Inverse(Body.rotation) * dp;
+            var dyaw = _a.deltaRotation.eulerAngles.y; if (dyaw > 180f) dyaw -= 360f;
+            var b = _a.GetCurrentAnimatorStateInfo(0); var btr = _a.IsInTransition(0);
+            var root = "";
+#if UNITY_EDITOR
+            var useNext = !T40Apply(cn) && T40Apply(nn);
+            var infos = useNext ? _a.GetNextAnimatorClipInfo(_full) : _a.GetCurrentAnimatorClipInfo(_full);
+            AnimationClip clip = null; var bw = -1f; foreach (var ci in infos) if (ci.clip != null && ci.weight > bw) { bw = ci.weight; clip = ci.clip; }
+            var k = T40Curves(clip);
+            if (clip != null && k != null && k[0] != null && k[1] != null)
+            {
+                var nt = useNext ? nx.normalizedTime : cur.normalizedTime;
+                var t = Mathf.Clamp(nt, 0f, 1f) * clip.length;
+                var q = k[5] != null ? new Quaternion(k[2]?.Evaluate(t) ?? 0f, k[3]?.Evaluate(t) ?? 0f, k[4]?.Evaluate(t) ?? 0f, k[5].Evaluate(t)) : Quaternion.identity;
+                root = $" root[{clip.name}@{t:0.00000} tx{k[0].Evaluate(t):0.000000} tz{k[1].Evaluate(t):0.000000} qyaw{q.eulerAngles.y:0.0000} len{clip.length:0.0000}]";
+            }
+            else root = $" root[{(clip != null ? clip.name : "noclip")} nocurve]";
+#endif
+            Trace40.L($"T40 RM f{Time.frameCount} {Body.name}#{_a.GetInstanceID()} dt{Time.deltaTime * 1000f:0.00} cur{Current} fl {cn}@{cur.normalizedTime:0.0000}"
+                + (tr ? $">{nn}@{nx.normalizedTime:0.0000} tt{_a.GetAnimatorTransitionInfo(_full).normalizedTime:0.000}" : "")
+                + $" w{_fullW:0.000}/{_a.GetLayerWeight(_full):0.000} want{_fullWant:0.0} mv{(Moving ? 1 : 0)} tn{(_turning ? 1 : 0)} cr{(Crouched ? 1 : 0)}"
+                + $" base@{b.normalizedTime:0.000}{(btr ? "T" : "")} [{T40Clips(_a.GetCurrentAnimatorClipInfo(0))}]{(btr ? $" >[{T40Clips(_a.GetNextAnimatorClipInfo(0))}]" : "")} spd{_a.GetFloat("Speed"):0.0000}"
+                + $" dp{lp.x * 1000f:0.000},{lp.z * 1000f:0.000} dyaw{dyaw:0.0000} ap{(applied ? 1 : 0)} yaw{Body.eulerAngles.y:0.0000} pos{Body.position.x:0.00000},{Body.position.z:0.00000}{root}");
         }
 
         private void LateUpdate()
@@ -734,7 +814,6 @@ namespace SecondFace.Game.Fighting
             }
             if (_pausedPlant && _fullW > 0.01f) Feet(Smooth(_fullW), dt, Pins(CombatMotion.State(Current)?.Gate));
             else { _fl = default; _fr = default; _sink = 0f; }
-            LearnFacing();
             Springs(dt);
             Hands(dt);
         }
