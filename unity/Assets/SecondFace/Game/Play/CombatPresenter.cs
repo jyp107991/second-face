@@ -440,6 +440,7 @@ namespace SecondFace.Game.Play
                 var m = stride.Value;
                 var t46n0 = Flat(ag.nextPosition - at); var t46up = ag.updatePosition; var t46on = ag.enabled; var t46st = ag.isStopped;   // TEMP u50b5 (S3)
                 T46O.Scan(at);   // TEMP u50b6 (S3 probe)
+                T47Step(ag, at);   // TEMP u50b6d (S3 probe)
                 ag.Move(m);
                 var moved = ag.transform.position - at; moved.y = 0f;
                 var err = Flat(moved - m);
@@ -447,6 +448,7 @@ namespace SecondFace.Game.Play
                 _t43Err = Mathf.Max(_t43Err, err);   // TEMP u50b3 (Q1)
                 if (err > StepTolerance) Debug.Log($"TRACE45c: {Unit?.C?.Id} f{Time.frameCount} step {_stepN} of its walk clamped: dt {dt * 1000f:0.0} ms, planned {Flat(m) * 1000f:0.0} mm, moved {took * 1000f:0.0} mm; isOnNavMesh {ag.isOnNavMesh}; {(_host as Combat)?.T45Clamp(Unit, at, at + m) ?? "no fight"}; at the Move updatePosition {t46up}, enabled {t46on}, isStopped {t46st}; nextPosition off the transform {t46n0 * 1000f:0.0} mm before the Move, {Flat(ag.nextPosition - ag.transform.position) * 1000f:0.0} mm after (the agent's own place moved {Flat(ag.nextPosition - at) * 1000f:0.0} mm); last other writers: {T46W.Of(ag)}");   // TEMP u50b4 (S3), u50b5 fields
                 if (err > StepTolerance) T46Probe(ag, at, m);   // TEMP u50b6 (S3 probe)
+                if (err > StepTolerance) T47Clamp(ag, at, m, took);   // TEMP u50b6d (S3 probe)
                 if (err > StepTolerance) { StepClamps++; Debug.LogWarning($"Combat: a planned step of {Flat(m) * 1000f:0.000} mm moved the body {took * 1000f:0.000} mm ({Unit?.C?.Id}): the mesh clamped it, {err * 1000f:0.000} mm off ({StepClamps} so far)"); }
             }
             _stepAt = ag.transform.position;
@@ -496,6 +498,44 @@ namespace SecondFace.Game.Play
                 }
             }
             Debug.Log($"TRACE46c: {Unit?.C?.Id} f{Time.frameCount} step {_stepN}: raycast body to the step's end {ray}; pathPending {ag.pathPending}, isOnOffMeshLink {ag.isOnOffMeshLink}, hasPath {ag.hasPath}, pathStatus {ag.pathStatus}; {corner}; obstacles within 3 m:{T46O.Near(at, 3f)}; the fight's carve changes:{(_host as Combat)?.T46Asked(at, 3f) ?? " no fight"}");
+        }
+        // TEMP u50b6d (S3 probe, ruled 2026-12-03 18:20Z, log only): the frame and writer of the agent's path assignment against the last
+        // warps (TRACE47p); before each planned step's Move: corners, isPathStale, pathStatus, remainingDistance, FindClosestEdge (a ring of
+        // six dumped on a clamp with the fight's last carve changes, TRACE47c); each walk's summary (TRACE47w)
+        private int _t47PF = -1; private string _t47PW = "none"; private int _t47Steps, _t47Empty, _t47EmptyClamped, _t47Clamped, _t47NoPath, _t47FirstEmpty = -1; private bool _t47Last;
+        private readonly Queue<string> _t47Ring = new();
+        private static string T47Of(NavMeshAgent ag, Vector3 at)
+        {
+            if (ag == null || !ag.enabled) return "agent off";
+            if (!ag.isOnNavMesh) return "off the mesh";
+            var edge = NavMesh.FindClosestEdge(at, out var eh, ag.areaMask) ? $"{eh.distance * 1000f:0.0} mm" : "none";
+            return $"hasPath {ag.hasPath}, pending {ag.pathPending}, corners {ag.path.corners.Length}, stale {ag.isPathStale}, status {ag.pathStatus}, remaining {(ag.hasPath && !ag.pathPending ? (ag.remainingDistance * 1000f).ToString("0.0") + " mm" : "-")}, edge {edge}";
+        }
+        private void T47P(NavMeshAgent ag, string who)
+        {
+            if (ag == null) return;
+            _t47PF = Time.frameCount; _t47PW = who;
+            Debug.Log($"TRACE47p: {Unit?.C?.Id} f{Time.frameCount} the agent's path assigned by {who}: {T47Of(ag, ag.transform.position)}; last other writers: {T46W.Of(ag)}");
+        }
+        private void T47Step(NavMeshAgent ag, Vector3 at)
+        {
+            var s = T47Of(ag, at);
+            _t47Steps++;
+            var on = ag.enabled && ag.isOnNavMesh;
+            _t47Last = on && ag.hasPath && ag.path.corners.Length == 0;
+            if (_t47Last) { _t47Empty++; if (_t47FirstEmpty < 0) _t47FirstEmpty = _stepN; }
+            if (on && !ag.hasPath) _t47NoPath++;
+            _t47Ring.Enqueue($"f{Time.frameCount} step {_stepN}: {s}"); while (_t47Ring.Count > 6) _t47Ring.Dequeue();
+        }
+        private void T47Clamp(NavMeshAgent ag, Vector3 at, Vector3 m, float took)
+        {
+            _t47Clamped++; if (_t47Last) _t47EmptyClamped++;
+            Debug.Log($"TRACE47c: {Unit?.C?.Id} f{Time.frameCount} step {_stepN} clamped: planned {Flat(m) * 1000f:0.0} mm, moved {took * 1000f:0.0} mm; the path assigned f{_t47PF} (+{Time.frameCount - _t47PF}) by {_t47PW}; last other writers: {T46W.Of(ag)}; the last steps (before each Move): {string.Join(" | ", _t47Ring)}; after: {T47Of(ag, ag.transform.position)}; the fight's last carve changes:{(_host as Combat)?.T47Carves(at) ?? " no fight"}");
+        }
+        private void T47End(NavMeshAgent ag)
+        {
+            if (_t47Steps > 0) Debug.Log($"TRACE47w: {Unit?.C?.Id} f{Time.frameCount} a planned walk's {_t47Steps} steps: hasPath with no corners on {_t47Empty} (first at step {_t47FirstEmpty}), no path on {_t47NoPath}, clamped {_t47Clamped} ({_t47EmptyClamped} of them with no corners); the path assigned f{_t47PF} by {_t47PW}");
+            _t47Steps = 0; _t47Empty = 0; _t47EmptyClamped = 0; _t47Clamped = 0; _t47NoPath = 0; _t47FirstEmpty = -1; _t47Last = false; _t47Ring.Clear();
         }
         private static string T46N(NavMeshAgent a) => a.transform.parent != null ? $"{a.name} in {a.transform.parent.name}" : a.name;   // TEMP u50b5 (S5)
         private static float T45R(NavMeshAgent a) => a.radius * Mathf.Max(a.transform.lossyScale.x, a.transform.lossyScale.z);
@@ -551,6 +591,7 @@ namespace SecondFace.Game.Play
 
         private void Begin(NavMeshAgent ag, IReadOnlyList<Vector3> path, float pace)
         {
+            T47End(ag);   // TEMP u50b6d (S3 probe): a walk replaced without its end
             _route.Clear(); if (path != null) _route.AddRange(path);
             var v = ag.velocity; v.y = 0f; _v0 = v.magnitude; _pace = pace; _along = 0f; _t42First = true;   // TEMP u50b2 (R1)
             _stepAt = null; _vNow = _v0;
@@ -667,6 +708,7 @@ namespace SecondFace.Game.Play
             {
                 _walker.GoTo(goal, 0f);
                 var ag = _walker.Agent;
+                T47P(ag, "the walker's GoTo (the walk's start)");   // TEMP u50b6d (S3 probe)
                 var pace = Speed ?? Mathf.Max(ag.speed, Walker.JogSpeed);
                 ag.speed = pace;
                 Begin(ag, path, pace);
@@ -683,6 +725,7 @@ namespace SecondFace.Game.Play
                             var next = _legs[0]; _legs.RemoveAt(0);
                             goal = next.Goal; _was = _now; _now = next.Path; Join();
                             w.GoTo(goal, 0f); t0 = Time.time;
+                            T47P(ag, "the walker's GoTo (a leg's joint)");   // TEMP u50b6d (S3 probe)
                             next.Joint?.Invoke();
                         }
                         // (every frame while the walk has a plan, a leg's switch included, ruled 2026-12-03: on the frame a next leg is set
@@ -695,6 +738,7 @@ namespace SecondFace.Game.Play
                 finally { if (w != null) w.PaceSpeed = null; if (_held && ag != null) { Stand(ag, _braking0); _held = false; } }
                 var why = EndWhy(ag, t0);
                 goal = Unwalked(goal);
+                if (ag != null) T47End(ag);   // TEMP u50b6d (S3 probe)
                 if (_walker != null && ag != null) { Settle(ag, goal, why); ag.stoppingDistance = Walker.Stop; }
                 _now = null; _was = null; _joined.Clear(); _route.Clear(); _plan = null;
             }
@@ -711,6 +755,7 @@ namespace SecondFace.Game.Play
                 try
                 {
                     ag.SetDestination(goal);
+                    T47P(ag, "SetDestination (the walk's start)");   // TEMP u50b6d (S3 probe)
                     yield return null;
                     while (p != null && ag != null && ag.pathPending && Time.time - t0 < 2f) yield return null;
                     BeginEnd();
@@ -721,6 +766,7 @@ namespace SecondFace.Game.Play
                             var next = _legs[0]; _legs.RemoveAt(0);
                             goal = next.Goal; _was = _now; _now = next.Path; Join();
                             ag.SetDestination(goal); t0 = Time.time;
+                            T47P(ag, "SetDestination (a leg's joint)");   // TEMP u50b6d (S3 probe)
                             next.Joint?.Invoke();
                         }
                         // (every frame while the walk has a plan, a leg's switch included, as the walker's above)
@@ -731,6 +777,7 @@ namespace SecondFace.Game.Play
                 finally { if (p != null) p.PaceSpeed = null; if (_held && ag != null) { Stand(ag, _braking0); _held = false; } }
                 var why = EndWhy(ag, t0);
                 goal = Unwalked(goal);
+                if (ag != null) T47End(ag);   // TEMP u50b6d (S3 probe)
                 if (_person != null && ag != null) { Settle(ag, goal, why); ag.speed = _speed0; ag.stoppingDistance = _stop0; }
                 _now = null; _was = null; _joined.Clear(); _route.Clear(); _plan = null;
             }

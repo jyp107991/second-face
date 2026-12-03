@@ -570,6 +570,21 @@ namespace SecondFace.Tests
                 var f = a.GetBoneTransform(left ? HumanBodyBones.LeftFoot : HumanBodyBones.RightFoot);
                 return Vector3.Angle(l.position - u.position, f.position - l.position);
             }
+            // TEMP u50b6d (knee probe, ruled 2026-12-03 18:55Z, log only): the full layer's clips and the view's hold, by frame (TRACE47k)
+            static string T47Clips(Animator a)
+            {
+                var li = a.GetLayerIndex(CombatMotion.FullLayer);
+                if (li < 0) return "no full layer";
+                var st = a.GetCurrentAnimatorStateInfo(li);
+                var s = string.Join(" + ", a.GetCurrentAnimatorClipInfo(li).Select(c => $"{c.clip.name} w{c.weight:0.00}")) + $" @{st.normalizedTime:0.000}";
+                if (a.IsInTransition(li)) s += $"; to {string.Join(" + ", a.GetNextAnimatorClipInfo(li).Select(c => $"{c.clip.name} w{c.weight:0.00}"))} @{a.GetNextAnimatorStateInfo(li).normalizedTime:0.000}";
+                return s;
+            }
+            static string T47V(object o)
+            {
+                string F(string n) => o.GetType().GetField(n, System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)?.GetValue(o)?.ToString() ?? "?";
+                return $"holding {F("_holding")}, aiming {F("_aiming")}";
+            }
             foreach (var (item, arms) in new[] { ("w_carbine556", Arms.Rifle), ("w_pistol9", Arms.Pistol), ((string)null, Arms.Unarmed) })
                 foreach (var id in new[] { Man, Woman })
                 {
@@ -578,6 +593,7 @@ namespace SecondFace.Tests
                     var who = $"{id} with {item ?? "fists"}";
                     var low = new List<float>(); var planted = 0; var fast = 0; var knees = new List<float>();
                     Vector3 wasL = Vector3.zero, wasR = Vector3.zero; var have = false;
+                    string t47Was = null; var t47K = new List<(float K, int F, string S)>(); var t47AimF = -1;   // TEMP u50b6d (knee probe)
                     var done = false;
                     IEnumerator Act()
                     {
@@ -592,6 +608,7 @@ namespace SecondFace.Tests
                     while (!done)
                     {
                         yield return null;
+                        if (arms == Arms.Rifle && f.Current != t47Was) { Debug.Log($"TRACE47k: {who} f{Time.frameCount} t{Time.time:0.000} {t47Was ?? "none"} -> {f.Current}: {T47Clips(a)}; applying {f.Applying ?? "none"}; {T47V(v)}; full weight {f.FullWeight:0.00}"); t47Was = f.Current; if (CombatMotion.State(f.Current)?.Gate == "aim") t47AimF = Time.frameCount; }   // TEMP u50b6d (knee probe)
                         var s = CombatMotion.State(f.Current);
                         if (s == null || f.FullWeight < 0.99f || !(s.Gate is "guard" or "ready" or "aim" or "aim_pistol" or "crouch" or "yield")) { have = false; continue; }
                         low.Add(Mathf.Min(f.SoleOver.x, f.SoleOver.y));
@@ -601,7 +618,9 @@ namespace SecondFace.Tests
                                 if (on) { planted++; if (new Vector2(now.x - was.x, now.z - was.z).magnitude / Time.deltaTime > 0.10f) fast++; }
                         wasL = l; wasR = r; have = true;
                         if (s.Gate == "aim" && !a.IsInTransition(a.GetLayerIndex(CombatMotion.FullLayer))) knees.Add(Mathf.Min(Knee(a, true), Knee(a, false)));
+                        if (arms == Arms.Rifle && s.Gate == "aim" && !a.IsInTransition(a.GetLayerIndex(CombatMotion.FullLayer))) { var kl = Knee(a, true); var kr = Knee(a, false); t47K.Add((Mathf.Min(kl, kr), Time.frameCount, $"f{Time.frameCount} (+{Time.frameCount - t47AimF} in the aim) {T47Clips(a)}: knees L {kl:0.0} R {kr:0.0}, planted {f.Planted.x:0.00}/{f.Planted.y:0.00}, soles {f.SoleOver.x * 100f:0.00}/{f.SoleOver.y * 100f:0.00} cm, applying {f.Applying ?? "none"}; {T47V(v)}")); }   // TEMP u50b6d (knee probe)
                     }
+                    if (arms == Arms.Rifle && t47K.Count > 0) { var t47Top = t47K.OrderByDescending(k => k.K).Take(5).ToList(); var t47Over = t47K.Where(k => k.K > 7.7f).ToList(); Debug.Log($"TRACE47k: {who} aim frames {t47K.Count}, the straighter knee over 7.7 deg on {t47Over.Count}{(t47Over.Count > 0 ? $" (f{t47Over[0].F} to f{t47Over[^1].F})" : "")}, median {t47K.Select(k => k.K).OrderBy(x => x).ElementAt(t47K.Count / 2):0.0}; the worst: {string.Join(" | ", t47Top.Select(k => $"{k.K:0.0} deg {k.S}"))}"); }   // TEMP u50b6d (knee probe)
                     if (low.Count < 30) wrong.Add($"{who}: {low.Count} frames in a standing fight stance");
                     else
                     {

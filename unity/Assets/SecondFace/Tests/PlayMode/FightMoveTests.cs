@@ -1777,10 +1777,12 @@ namespace SecondFace.Tests
                                 sneak ? 0f : m.WalkFloor, sneak ? (float)SecondFace.Core.World.Stealth.SneakSpeed : Walker.JogSpeed);
                     }
                     foreach (var o in watch.Moves) if (o.Unit == m.Unit && o.Done && !o.Cut && Time.time - o.EndTime <= AfterSeconds) o.Cut = true;
+                    Debug.Log($"TRACE47t: {tagNow} begun {m.Unit} f{Time.frameCount} watch#{watch.Moves.Count + 1} (open: {(watch.Now != null ? $"{watch.Now.Unit}#{watch.Moves.IndexOf(watch.Now) + 1}" : "none")})");   // TEMP u50b6d (B probe)
                     watch.Moves.Add(m); watch.Now = m;
                 }
                 void Ended(BattleUnit u, Transform body, Vector3 goal)
                 {
+                    Debug.Log($"TRACE47t: {tagNow} ended {u?.C?.Id} f{Time.frameCount} goal ({goal.x:0.000},{goal.z:0.000}) closes {(watch.Now != null ? $"{watch.Now.Unit}#{watch.Moves.IndexOf(watch.Now) + 1} ({(watch.Now.Unit == u?.C?.Id ? "same unit" : "ANOTHER UNIT")}, goals {new Vector2(watch.Now.Goal.x - goal.x, watch.Now.Goal.z - goal.z).magnitude * 1000f:0.0} mm apart, {watch.Now.At.Count} frames watched)" : "none")}");   // TEMP u50b6d (B probe)
                     if (watch.Now == null) return;
                     watch.Now.Settle = PlaceholderUnitView.LastSettleAny; watch.Now.EndAt = watch.Now.At.Count; watch.Now.Done = true; watch.Now.EndTime = Time.time; watch.Now.EndFrame = Time.frameCount; watch.Now = null;
                 }
@@ -2581,5 +2583,134 @@ namespace SecondFace.Tests
         }
 
         private static string Clip(Newtonsoft.Json.Linq.JToken t) { var x = t == null ? "(none)" : t.ToString(Newtonsoft.Json.Formatting.None); return x.Length > 300 ? x.Substring(0, 300) + "..." : x; }
+    }
+    /// <summary>TEMP u50b6d (S3, ruled 2026-12-03 18:20Z): the constructed Move case. A bare agent with a townsperson's settings on a plain
+    /// mesh, put through the fight's Stand (ResetPath, Warp, agent off, its carve cut: CombatCarve.Stand), Unstood (the carve cleared and
+    /// the clear verified, agent on, Warp: CombatCarve.Unstood) and the walk's path assignment (SetDestination) in each order, then the
+    /// walk's start (stopped, velocity 0: CombatPresenter.Begin) and its planned steps (stopped, velocity 0, NavMeshAgent.Move: Step), with
+    /// the path kept and with none, the ops in one frame or 1 or 5 frames apart, and with a carve cut and cleared 6 m off the line during
+    /// the steps; every step's move against its plan, logged (TRACE47x). Diagnostic: it asserts only that the cases ran.</summary>
+    public class AgentStepAfterWarpTests
+    {
+        private readonly List<Object> _made = new();
+        [TearDown] public void Clean() { foreach (var o in _made) if (o != null) Object.Destroy(o); _made.Clear(); }
+        private static float Flat(Vector3 d) => new Vector2(d.x, d.z).magnitude;
+        private static string State(UnityEngine.AI.NavMeshAgent ag, Vector3 at)
+        {
+            if (!ag.enabled) return "agent off";
+            if (!ag.isOnNavMesh) return "off the mesh";
+            var edge = UnityEngine.AI.NavMesh.FindClosestEdge(at, out var eh, UnityEngine.AI.NavMesh.AllAreas) ? $"{eh.distance:0.000} m" : "none";
+            return $"hasPath {ag.hasPath}, pending {ag.pathPending}, corners {ag.path.corners.Length}, stale {ag.isPathStale}, status {ag.pathStatus}, remaining {(ag.hasPath && !ag.pathPending ? ag.remainingDistance.ToString("0.000") : "-")}, edge {edge}, isStopped {ag.isStopped}";
+        }
+        private UnityEngine.AI.NavMeshObstacle Carve(Vector3 at, string name)
+        {
+            var go = new GameObject(name); _made.Add(go); go.transform.position = at;
+            var o = go.AddComponent<UnityEngine.AI.NavMeshObstacle>();
+            o.shape = UnityEngine.AI.NavMeshObstacleShape.Capsule; o.radius = 0.3f; o.height = 1.8f; o.center = new Vector3(0f, 0.9f, 0f);
+            o.carveOnlyStationary = false; o.carving = true;
+            return o;
+        }
+
+        [UnityTest, Timeout(600000)]
+        public IEnumerator APlannedStepMovesAfterTheStandAndUnstoodWarpsInEachOrder()
+        {
+            var centre = new Vector3(4000f, 40f, 4000f);
+            var source = new UnityEngine.AI.NavMeshBuildSource
+            {
+                shape = UnityEngine.AI.NavMeshBuildSourceShape.Box, size = new Vector3(40f, 0.2f, 40f),
+                transform = Matrix4x4.TRS(centre + Vector3.down * 0.1f, Quaternion.identity, Vector3.one), area = 0,
+            };
+            var data = UnityEngine.AI.NavMeshBuilder.BuildNavMeshData(UnityEngine.AI.NavMesh.GetSettingsByID(0), new List<UnityEngine.AI.NavMeshBuildSource> { source },
+                new Bounds(centre, new Vector3(50f, 8f, 50f)), Vector3.zero, Quaternion.identity);
+            var mesh = UnityEngine.AI.NavMesh.AddNavMeshData(data);
+            var ran = 0; var zeroCases = 0;
+            try
+            {
+                Assert.That(UnityEngine.AI.NavMesh.SamplePosition(centre, out var hit, 1f, UnityEngine.AI.NavMesh.AllAreas), Is.True, "the plain mesh");
+                var cases = new List<(string Ops, bool Keep, bool Foreign)>();
+                foreach (var ops in new[] { "SUP", "SPU", "PSU", "PUS", "USP", "UPS" }) foreach (var keep in new[] { true, false }) cases.Add((ops, keep, false));
+                cases.Add(("SU", false, false)); cases.Add(("UP", true, false)); cases.Add(("PU", true, false)); cases.Add(("P", true, false));
+                cases.Add(("SUP", true, true)); cases.Add(("SUP", false, true)); cases.Add(("P", true, true));
+                foreach (var gap in new[] { 0, 1, 5 })
+                    foreach (var cs in cases)
+                    {
+                        var at0 = hit.position + new Vector3(-6f, 0f, 0f);
+                        var goal = at0 + new Vector3(8f, 0f, 0f);
+                        var go = new GameObject("t47 agent"); _made.Add(go); go.transform.position = at0;
+                        var ag = go.AddComponent<UnityEngine.AI.NavMeshAgent>();
+                        ag.radius = 0.28f; ag.height = 1.8f; ag.speed = 1.4f; ag.acceleration = 6f; ag.angularSpeed = 360f;
+                        ag.stoppingDistance = 0f; ag.autoBraking = false;
+                        ag.obstacleAvoidanceType = UnityEngine.AI.ObstacleAvoidanceType.LowQualityObstacleAvoidance; ag.avoidancePriority = 60;
+                        yield return null;
+                        if (ag.isOnNavMesh) ag.Warp(at0);
+                        yield return null;
+                        UnityEngine.AI.NavMeshObstacle own = null, foreign = null;
+                        var log = new List<string>();
+                        foreach (var op in cs.Ops)
+                        {
+                            if (op == 'S')
+                            {
+                                if (ag.enabled) { if (ag.isOnNavMesh) { ag.ResetPath(); ag.velocity = Vector3.zero; ag.Warp(at0); } ag.enabled = false; }
+                                own = Carve(at0, "t47 own carve");
+                                log.Add($"S f{Time.frameCount}");
+                            }
+                            else if (op == 'U')
+                            {
+                                if (own != null)
+                                {
+                                    Object.Destroy(own.gameObject); own = null;
+                                    var t = 0;
+                                    do { yield return null; t++; } while (t < 60 && !UnityEngine.AI.NavMesh.SamplePosition(at0, out _, 0.05f, UnityEngine.AI.NavMesh.AllAreas));
+                                    log.Add($"the carve's clear seen in {t} frames");
+                                }
+                                ag.enabled = true;
+                                var w = ag.isOnNavMesh ? ag.Warp(at0) : false;
+                                log.Add($"U f{Time.frameCount} warp {w}");
+                            }
+                            else
+                            {
+                                if (!ag.enabled || !ag.isOnNavMesh) log.Add($"P f{Time.frameCount} not possible: the agent {(ag.enabled ? "off the mesh" : "off")}");
+                                else log.Add($"P f{Time.frameCount} SetDestination {ag.SetDestination(goal)}");
+                            }
+                            for (var i = 0; i < gap; i++) yield return null;
+                        }
+                        if (!cs.Keep && ag.enabled && ag.isOnNavMesh && ag.hasPath) { ag.ResetPath(); log.Add("path reset"); }
+                        if (ag.enabled && ag.isOnNavMesh) { ag.isStopped = true; ag.velocity = Vector3.zero; }
+                        var atM = State(ag, ag.transform.position);
+                        yield return null;
+                        var first = State(ag, ag.transform.position);
+                        int n = 0, off = 0, zero = 0, firstBad = -1; string bad = null; var worst = 0f;
+                        if (ag.enabled && ag.isOnNavMesh)
+                            for (var k = 0; k < 40; k++)
+                            {
+                                if (cs.Foreign && k == 5) foreign = Carve(hit.position + new Vector3(0f, 0f, 6f), "t47 foreign carve");
+                                if (cs.Foreign && k == 20 && foreign != null) { Object.Destroy(foreign.gameObject); foreign = null; }
+                                var p = ag.transform.position;
+                                var d = goal - p; d.y = 0f;
+                                if (d.magnitude < 0.05f) break;
+                                var m = d.normalized * Mathf.Min(d.magnitude, 3f * Mathf.Max(Time.deltaTime, 1e-3f));
+                                if (!ag.isStopped) ag.isStopped = true;
+                                ag.velocity = Vector3.zero;
+                                var before = State(ag, p);
+                                ag.Move(m);
+                                var moved = ag.transform.position - p; moved.y = 0f;
+                                var err = Flat(moved - m); n++;
+                                if (err > 2e-5f)
+                                {
+                                    off++; if (Flat(moved) < 1e-5f) zero++; worst = Mathf.Max(worst, err);
+                                    if (firstBad < 0) { firstBad = k; bad = $"{before}; moved {Flat(moved) * 1000f:0.000} of {Flat(m) * 1000f:0.000} mm, after: {State(ag, ag.transform.position)}"; }
+                                }
+                                yield return null;
+                            }
+                        Debug.Log($"TRACE47x: gap {gap} [{string.Join(" ", cs.Ops.ToCharArray())} M, {(cs.Keep ? "path kept" : "no path")}{(cs.Foreign ? ", a carve cut and cleared 6 m off during the steps" : "")}] {string.Join(", ", log)}; at the walk's start: {atM}; its first step: {first}; steps {n}, off their plan {off} (0 mm: {zero}), worst {worst * 1000f:0.000} mm{(firstBad >= 0 ? $"; the first at step {firstBad}: {bad}" : "")}");
+                        ran++; if (zero > 0) zeroCases++;
+                        Object.Destroy(go); if (own != null) Object.Destroy(own.gameObject); if (foreign != null) Object.Destroy(foreign.gameObject);
+                        yield return null; yield return null;
+                    }
+                Debug.Log($"TRACE47x: {ran} cases, {zeroCases} with a 0-mm step");
+            }
+            finally { mesh.Remove(); }
+            Assert.That(ran, Is.GreaterThan(0), "the cases ran");
+        }
     }
 }

@@ -65,6 +65,13 @@ namespace SecondFace.Game.Play
         }
 
         // TEMP u50b6 (S3 probe): the fight's carve changes asked this frame or the last within r of a place, and those still pending there
+        /// <summary>TEMP u50b6d (S3 probe): the fight's last six carve changes asked, anywhere, with their frame and distance.</summary>
+        internal string T47Carves(Vector3 at)
+        {
+            var sb = new System.Text.StringBuilder(); var n = 0;
+            for (var i = _t42h.Count - 1; i >= 0 && n < 6; i--, n++) { var h = _t42h[i]; sb.Append($" [{h.Who} {(h.Made ? "cut" : "clear")} f{h.F} (+{Time.frameCount - h.F}) {Flat(h.At, at):0.0} m]"); }
+            return n == 0 ? " none" : sb.ToString();
+        }
         internal string T46Asked(Vector3 at, float r)
         {
             var sb = new System.Text.StringBuilder(); var n = 0;
