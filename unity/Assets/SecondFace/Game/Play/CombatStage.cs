@@ -155,9 +155,7 @@ namespace SecondFace.Game.Play
                 var ap = u.C.Ap; var minor = u.C.MinorUsed; var stance = u.C.Stance;
                 // (D6: a carve changed during the turn, a fall or a bystander held: the next decision waits for it)
                 if (_pending.Count > 0) yield return CarvesSettled();
-                TraceTempStart(u);   // TraceTemp
                 var a = _battle.Choose(u);
-                TraceTempEnd(u, a, "AI");   // TraceTemp
                 Debug.Log($"Combat AI: {u.C.Name} ({u.C.Ap} AP) {a} at {Time.realtimeSinceStartup:0.0}s ({_battle.LastDecisionMs:0.0} ms)");
                 // (F3: the next decision is taken while the body may still walk its last move; anything but another move waits for it)
                 if (a.Kind != "move") yield return Arrive(u);

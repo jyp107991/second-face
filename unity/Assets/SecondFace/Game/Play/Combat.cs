@@ -675,60 +675,15 @@ namespace SecondFace.Game.Play
         // eye heights).
         private readonly Dictionary<BattleUnit, (double X, double Z, float Y)> _ys = new();
 
-        // TraceTemp (relaunch 36's AI trace, ruled 2026-12-03; reverted after the run)
-        internal static class TraceTemp   // TraceTemp
-        {   // TraceTemp
-            public static readonly ulong[] H = new ulong[16]; public static readonly int[] N = new int[16]; public static readonly long[] T = new long[16];   // TraceTemp
-            public static readonly int[] Src = new int[5]; public static int PlaceReal, PlaceTrial, Samples, CandPts;   // TraceTemp
-            public static void Reset() { for (var i = 0; i < 16; i++) { H[i] = 14695981039346656037UL; N[i] = 0; T[i] = 0; } System.Array.Clear(Src, 0, Src.Length); PlaceReal = PlaceTrial = Samples = CandPts = 0; }   // TraceTemp
-            public static void Mix(int k, ulong v) { var h = H[k]; for (var i = 0; i < 8; i++) { h ^= (v >> (8 * i)) & 0xffUL; h *= 1099511628211UL; } H[k] = h; }   // TraceTemp
-            public static void Mix(int k, double v) => Mix(k, (ulong)System.BitConverter.DoubleToInt64Bits(v));   // TraceTemp
-            public static void Mix(int k, float v) => Mix(k, (double)v);   // TraceTemp
-            public static void Mix(int k, string v) { Mix(k, (ulong)(v?.Length ?? 0xffff)); if (v != null) foreach (var ch in v) Mix(k, (ulong)ch); }   // TraceTemp
-            public static void Mix(int k, Vector3 p) { Mix(k, p.x); Mix(k, p.y); Mix(k, p.z); }   // TraceTemp
-            public static long Now => System.Diagnostics.Stopwatch.GetTimestamp();   // TraceTemp
-            public static void Q(int k, long t0) { N[k]++; T[k] += Now - t0; }   // TraceTemp
-            public static double Ms(long ticks) => ticks * 1000.0 / System.Diagnostics.Stopwatch.Frequency;   // TraceTemp
-            public static string Hx(int k) => (H[k] & 0xffffffffUL).ToString("x8");   // TraceTemp
-            public static void Place(BattleUnit u, int src, float y, float guess, Battle b, long t0)   // TraceTemp
-            {   // TraceTemp
-                T[0] += Now - t0; N[0]++; if (b != null && b.Trying) PlaceTrial++; else PlaceReal++; Src[src]++;   // TraceTemp
-                Mix(0, u.C.Id); Mix(0, u.PX); Mix(0, u.PZ); Mix(0, y); Mix(0, (ulong)src);   // TraceTemp
-                if (src == 3) { N[10]++; Mix(10, u.C.Id); Mix(10, guess); }   // TraceTemp
-            }   // TraceTemp
-        }   // TraceTemp
-        private Battle _bTemp; private int _dTemp; private long _t0Temp; private string _sTemp = ""; private int _fuTemp;   // TraceTemp
-        internal void TraceTempStart(BattleUnit u)   // TraceTemp
-        {   // TraceTemp
-            if (_bTemp != _battle) { _bTemp = _battle; _dTemp = 0; Debug.Log($"TraceTemp FIGHT start f{Time.frameCount} rng {_battle.Rng.State} units {_battle.Units.Count}"); }   // TraceTemp
-            TraceTemp.Reset();   // TraceTemp
-            TraceTemp.Mix(12, _battle.Ai.WorldKey(u)); TraceTemp.Mix(12, u.PX); TraceTemp.Mix(12, u.PZ); TraceTemp.Mix(12, (ulong)u.C.Ap); TraceTemp.Mix(12, (ulong)_battle.Round); TraceTemp.Mix(12, (ulong)_battle.Rng.State);   // TraceTemp
-            foreach (var o in _battle.Units) { if (_ys.TryGetValue(o, out var cy)) { TraceTemp.Mix(13, o.C.Id); TraceTemp.Mix(13, cy.X); TraceTemp.Mix(13, cy.Z); TraceTemp.Mix(13, cy.Y); } if (_bodies.TryGetValue(o, out var bt) && bt != null) { TraceTemp.Mix(15, o.C.Id); TraceTemp.Mix(15, bt.position); } }   // TraceTemp
-            foreach (var cv in _allCarves.OrderBy(q => q.Who, System.StringComparer.Ordinal).ThenBy(q => q.At.x)) { TraceTemp.Mix(14, cv.Who); TraceTemp.Mix(14, cv.At); TraceTemp.Mix(14, cv.Hole); }   // TraceTemp
-            TraceTemp.Mix(14, (ulong)_pending.Count);   // TraceTemp
-            _sTemp = $"S logic {TraceTemp.Hx(12)} rng {_battle.Rng.State} ys {TraceTemp.Hx(13)} carves {TraceTemp.Hx(14)}/{_allCarves.Count}/{_pending.Count} bodies {TraceTemp.Hx(15)}";   // TraceTemp
-            Battle.TrialsTemp = 0; Battle.TrialTicksTemp = 0; CombatAi.EvalsTemp = 0; CombatAi.EvalsTrialTemp = 0; _fuTemp = _battle.Ai.FollowUpTrials;   // TraceTemp
-            _t0Temp = TraceTemp.Now;   // TraceTemp
-        }   // TraceTemp
-        internal void TraceTempEnd(BattleUnit u, AiStep a, string what)   // TraceTemp
-        {   // TraceTemp
-            var wallTemp = TraceTemp.Ms(TraceTemp.Now - _t0Temp);   // TraceTemp
-            var optsTemp = string.Join(" ", _battle.Ai.LastOptions.Take(3).Select(o => $"{o.Kind}:{o.Target?.C.Id ?? "-"}@{o.X:0.00},{o.Z:0.00}={o.Score:0.0000}"));   // TraceTemp
-            Debug.Log($"TraceTemp {what} d{(what == "AI" ? _dTemp++ : _dTemp)} r{_battle.Round} f{Time.frameCount} {u.C.Id} {a?.Kind ?? "-"} ms {_battle.LastDecisionMs:0.00} wall {wallTemp:0.00} trials {Battle.TrialsTemp} {TraceTemp.Ms(Battle.TrialTicksTemp):0.00} evals {CombatAi.EvalsTemp}/{CombatAi.EvalsTrialTemp} fu {_battle.Ai.FollowUpTrials - _fuTemp} placeY {TraceTemp.PlaceReal}/{TraceTemp.PlaceTrial} {TraceTemp.Ms(TraceTemp.T[0]):0.00} src {string.Join("/", TraceTemp.Src)} meshY {TraceTemp.N[1]} smp {TraceTemp.Samples} {TraceTemp.Ms(TraceTemp.T[1]):0.00} walk {TraceTemp.N[2]} {TraceTemp.Ms(TraceTemp.T[2]):0.00} clear {TraceTemp.N[3]} {TraceTemp.Ms(TraceTemp.T[3]):0.00} cover {TraceTemp.N[4]} {TraceTemp.Ms(TraceTemp.T[4]):0.00} around {TraceTemp.N[5]} {TraceTemp.Ms(TraceTemp.T[5]):0.00} cand {TraceTemp.N[6]} pts {TraceTemp.CandPts} {TraceTemp.Ms(TraceTemp.T[6]):0.00} height {TraceTemp.N[7]} {TraceTemp.Ms(TraceTemp.T[7]):0.00} ground {TraceTemp.N[8]} {TraceTemp.Ms(TraceTemp.T[8]):0.00} hint {TraceTemp.N[9]} body {TraceTemp.N[10]} | {_sTemp} | Q {string.Join(" ", Enumerable.Range(0, 11).Select(TraceTemp.Hx))} | opts {optsTemp}");   // TraceTemp
-        }   // TraceTemp
         /// <summary>The NavMesh's height at <paramref name="u"/>'s logical place (see above).</summary>
         internal float PlaceY(BattleUnit u)
         {
             if (u == null) return 0f;
-            var t0Temp = TraceTemp.Now;   // TraceTemp
             // (a standing unit's height kept from before its carve: inside its own hole the mesh's nearest point is the hole's edge, and an
             // intent's trial moves overwrite the cache below)
-            if (_carves.TryGetValue(u, out var k) && k.X == u.PX && k.Z == u.PZ) { TraceTemp.Place(u, 0, k.At.y, 0f, _battle, t0Temp); return k.At.y; }   // TraceTemp
-            if (_ys.TryGetValue(u, out var c) && c.X == u.PX && c.Z == u.PZ) { TraceTemp.Place(u, 1, c.Y, 0f, _battle, t0Temp); return c.Y; }   // TraceTemp
-            var srcTemp = _ys.ContainsKey(u) ? 2 : _bodies.TryGetValue(u, out var tTemp) && tTemp != null ? 3 : 4;   // TraceTemp
-            var guessTemp = _ys.TryGetValue(u, out c) ? c.Y : _bodies.TryGetValue(u, out var t) && t != null ? t.position.y : 0f;   // TraceTemp
-            var y = MeshY(u.PX, u.PZ, guessTemp);   // TraceTemp
-            TraceTemp.Place(u, srcTemp, y, guessTemp, _battle, t0Temp);   // TraceTemp
+            if (_carves.TryGetValue(u, out var k) && k.X == u.PX && k.Z == u.PZ) return k.At.y;
+            if (_ys.TryGetValue(u, out var c) && c.X == u.PX && c.Z == u.PZ) return c.Y;
+            var y = MeshY(u.PX, u.PZ, _ys.TryGetValue(u, out c) ? c.Y : _bodies.TryGetValue(u, out var t) && t != null ? t.position.y : 0f);
             // (a trial's place, a hypothetical evaluation's (Core Battle.Trying: an intent's moves, a threat's stand), is never written: the
             // cache holds the units' real places only; written, a trial's height replaced the place's, ruled 2026-12-02)
             if (_battle != null && _battle.Trying) TrialHeights++;
@@ -755,17 +710,14 @@ namespace SecondFace.Game.Play
         /// (the rule until then) left the rules' height 6-118 mm off the mesh on the square's slopes (the fight-move test, u22b).</summary>
         internal static float MeshY(double x, double z, float y)
         {
-            var t0Temp = TraceTemp.Now; TraceTemp.Mix(1, x); TraceTemp.Mix(1, z); TraceTemp.Mix(1, y);   // TraceTemp
             for (var k = 0; k < MeshYSamples; k++)
             {
                 var p = WorldOrigin.ToUnity(x, y, z);
-                TraceTemp.Samples++;   // TraceTemp
                 if (!NavMesh.SamplePosition(p, out var hit, 3f, NavMesh.AllAreas)) break;
                 y = hit.position.y;
                 float dx = hit.position.x - p.x, dz = hit.position.z - p.z;
                 if (dx * dx + dz * dz < MeshYTolerance * MeshYTolerance) break;
             }
-            TraceTemp.Q(1, t0Temp); TraceTemp.Mix(1, y);   // TraceTemp
             return y;
         }
 
@@ -912,14 +864,9 @@ namespace SecondFace.Game.Play
             // at waist and head height in eight directions; no surfaces or exits from the world yet) ---------------------
 
             /// <summary>A height to look for the ground from: the walker's (a fight is local).</summary>
-            private float HintY { get { var hTemp = HintYTemp; TraceTemp.N[9]++; TraceTemp.Mix(9, hTemp); return hTemp; } }   // TraceTemp
-            private float HintYTemp => _c.Walkabout != null && _c.Walkabout.Walker != null ? _c.Walkabout.Walker.transform.position.y : 0f;   // TraceTemp
+            private float HintY => _c.Walkabout != null && _c.Walkabout.Walker != null ? _c.Walkabout.Walker.transform.position.y : 0f;
 
-            public double Height(double x, double z)   // TraceTemp
-            {   // TraceTemp
-                var t0Temp = TraceTemp.Now; var rTemp = HeightTemp(x, z); TraceTemp.Q(7, t0Temp); TraceTemp.Mix(7, x); TraceTemp.Mix(7, z); TraceTemp.Mix(7, rTemp); return rTemp;   // TraceTemp
-            }   // TraceTemp
-            private double HeightTemp(double x, double z)   // TraceTemp
+            public double Height(double x, double z)
             {
                 var p = WorldOrigin.ToUnity(x, HintY, z);
                 if (_c.InHole(p, out var hy)) return hy;
@@ -932,11 +879,7 @@ namespace SecondFace.Game.Play
                 new(0.7071f, 0, 0.7071f), new(0.7071f, 0, -0.7071f), new(-0.7071f, 0, 0.7071f), new(-0.7071f, 0, -0.7071f),
             };
 
-            public IReadOnlyList<CoverPiece> CoverAround(double x, double z)   // TraceTemp
-            {   // TraceTemp
-                var t0Temp = TraceTemp.Now; var rTemp = CoverAroundTemp(x, z); TraceTemp.Q(5, t0Temp); TraceTemp.Mix(5, x); TraceTemp.Mix(5, z); foreach (var pTemp in rTemp) { TraceTemp.Mix(5, pTemp.DX); TraceTemp.Mix(5, pTemp.DZ); TraceTemp.Mix(5, pTemp.Level); } return rTemp;   // TraceTemp
-            }   // TraceTemp
-            private IReadOnlyList<CoverPiece> CoverAroundTemp(double x, double z)   // TraceTemp
+            public IReadOnlyList<CoverPiece> CoverAround(double x, double z)
             {
                 var g = Floor(x, z, HintY);
                 var l = new List<CoverPiece>();
@@ -961,12 +904,7 @@ namespace SecondFace.Game.Play
             private readonly List<Vector3> _walk = new();
             /// <summary>The walk from a unit's place to a point on the mesh (D4: from inside its own hole, and into another's, by the hole's
             /// edge on the straight line, ruled 2026-12-02); false when there is no whole path.</summary>
-            private bool Walk(BattleUnit u, double x, double z, out float length)   // TraceTemp
-            {   // TraceTemp
-                var t0Temp = TraceTemp.Now; var okTemp = WalkTemp(u, x, z, out length); TraceTemp.Q(2, t0Temp);   // TraceTemp
-                TraceTemp.Mix(2, u.C.Id); TraceTemp.Mix(2, u.PX); TraceTemp.Mix(2, u.PZ); TraceTemp.Mix(2, x); TraceTemp.Mix(2, z); TraceTemp.Mix(2, length); TraceTemp.Mix(2, okTemp ? 1UL : 0UL); return okTemp;   // TraceTemp
-            }   // TraceTemp
-            private bool WalkTemp(BattleUnit u, double x, double z, out float length)   // TraceTemp
+            private bool Walk(BattleUnit u, double x, double z, out float length)
             {
                 var y = YOf(u);
                 return _c.WalkOf(WorldOrigin.ToUnity(u.PX, y, u.PZ), WorldOrigin.ToUnity(x, y, z), Ground(u.PX, u.PZ, y), Ground(x, z, y), _walk, out length);
@@ -982,11 +920,7 @@ namespace SecondFace.Game.Play
 
             public IReadOnlyList<(double X, double Z)> Exits(BattleUnit u) => System.Array.Empty<(double, double)>();
 
-            private Vector3 Ground(double x, double z, float y)   // TraceTemp
-            {   // TraceTemp
-                var t0Temp = TraceTemp.Now; var rTemp = GroundTemp(x, z, y); TraceTemp.Q(8, t0Temp); TraceTemp.Mix(8, x); TraceTemp.Mix(8, z); TraceTemp.Mix(8, y); TraceTemp.Mix(8, rTemp); return rTemp;   // TraceTemp
-            }   // TraceTemp
-            private Vector3 GroundTemp(double x, double z, float y)   // TraceTemp
+            private Vector3 Ground(double x, double z, float y)
             {
                 var p = WorldOrigin.ToUnity(x, y, z);
                 return NavMesh.SamplePosition(p, out var hit, 3f, NavMesh.AllAreas) ? hit.position : p;
@@ -1004,11 +938,7 @@ namespace SecondFace.Game.Play
 
             public double PathLength(BattleUnit u, double x, double z) => Walk(u, x, z, out var length) ? length : double.PositiveInfinity;
 
-            private static bool Clear(Vector3 eye, Vector3 at)   // TraceTemp
-            {   // TraceTemp
-                var t0Temp = TraceTemp.Now; var rTemp = ClearTemp(eye, at); TraceTemp.Q(3, t0Temp); TraceTemp.Mix(3, eye); TraceTemp.Mix(3, at); TraceTemp.Mix(3, rTemp ? 1UL : 0UL); return rTemp;   // TraceTemp
-            }   // TraceTemp
-            private static bool ClearTemp(Vector3 eye, Vector3 at)   // TraceTemp
+            private static bool Clear(Vector3 eye, Vector3 at)
             {
                 var dir = at - eye;
                 var hits = Physics.RaycastAll(eye, dir.normalized, dir.magnitude - 0.4f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
@@ -1025,11 +955,7 @@ namespace SecondFace.Game.Play
                 return Clear(eye, at);
             }
 
-            public string Cover(BattleUnit att, BattleUnit def)   // TraceTemp
-            {   // TraceTemp
-                var t0Temp = TraceTemp.Now; var rTemp = CoverTemp(att, def); TraceTemp.Q(4, t0Temp); TraceTemp.Mix(4, att.C.Id); TraceTemp.Mix(4, att.PX); TraceTemp.Mix(4, att.PZ); TraceTemp.Mix(4, def.C.Id); TraceTemp.Mix(4, def.PX); TraceTemp.Mix(4, def.PZ); TraceTemp.Mix(4, rTemp); return rTemp;   // TraceTemp
-            }   // TraceTemp
-            private string CoverTemp(BattleUnit att, BattleUnit def)   // TraceTemp
+            public string Cover(BattleUnit att, BattleUnit def)
             {
                 var d = WorldOrigin.ToUnity(def.PX, YOf(def), def.PZ);
                 var a = WorldOrigin.ToUnity(att.PX, YOf(att), att.PZ);
@@ -1050,12 +976,7 @@ namespace SecondFace.Game.Play
                 return new CombatContext { Night = night, Darkness = night ? 0.55 : 0, Indoor = false };
             }
 
-            public IEnumerable<(double X, double Z)> Candidates(BattleUnit u, double reach)   // TraceTemp
-            {   // TraceTemp
-                TraceTemp.N[6]++; var eTemp = CandidatesTemp(u, reach).GetEnumerator();   // TraceTemp
-                while (true) { var t0Temp = TraceTemp.Now; var okTemp = eTemp.MoveNext(); TraceTemp.T[6] += TraceTemp.Now - t0Temp; if (!okTemp) yield break; TraceTemp.CandPts++; TraceTemp.Mix(6, eTemp.Current.X); TraceTemp.Mix(6, eTemp.Current.Z); yield return eTemp.Current; }   // TraceTemp
-            }   // TraceTemp
-            private IEnumerable<(double X, double Z)> CandidatesTemp(BattleUnit u, double reach)   // TraceTemp
+            public IEnumerable<(double X, double Z)> Candidates(BattleUnit u, double reach)
             {
                 var y = YOf(u);
                 for (var r = 1.5; r <= reach + 0.01; r += 1.5)
