@@ -202,6 +202,10 @@ namespace SecondFace.Game.Play
     /// </summary>
     public sealed class PlaceholderUnitView : IUnitView
     {
+        /// <summary>The speed each unit's walk last commanded its agent (m/s), by the unit's id, and the frame it did (<see cref="Command"/>):
+        /// the fight's move tests read it to measure the agent's own error in applying it (FightMoveTests' step error, ruled 2026-12-03).</summary>
+        public static readonly Dictionary<string, (int Frame, float Speed)> Commanded = new();
+
         private readonly MonoBehaviour _host;
         private readonly CombatFx _fx;
         private readonly Walker _walker;
@@ -322,9 +326,11 @@ namespace SecondFace.Game.Play
             var flat = new Vector2(d.x, d.z).magnitude;
             if (flat < 1e-4f && !planned) { d = ag.velocity; flat = new Vector2(d.x, d.z).magnitude; }
             if (!float.IsNaN(passed)) _along = Mathf.Max(_along, passed);
-            if (flat < 1e-4f) { if (planned) ag.velocity = Vector3.zero; return; }
+            if (flat < 1e-4f) { if (planned) { ag.velocity = Vector3.zero; Commanded[Unit?.C?.Id ?? ""] = (Time.frameCount, 0f); } return; }
             // (a step that follows the line past a turn's end goes straight to its point, at |d| / dt, never over s)
-            ag.velocity = d * ((float.IsNaN(passed) ? s : Mathf.Min(s, flat / Time.deltaTime)) / flat);
+            var cmd = float.IsNaN(passed) ? s : Mathf.Min(s, flat / Time.deltaTime);
+            ag.velocity = d * (cmd / flat);
+            Commanded[Unit?.C?.Id ?? ""] = (Time.frameCount, cmd);
         }
 
         // ---- the walk's plan (design (i), ruled 2026-12-02 and 2026-12-03) -------------------------------------------------------
