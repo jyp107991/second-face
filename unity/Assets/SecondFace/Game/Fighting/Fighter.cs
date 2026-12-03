@@ -104,14 +104,6 @@ namespace SecondFace.Game.Fighting
         /// applying it this frame. Gives the fighter, the state, and whether the walk took the body from it (a move's lead-in, which is not
         /// synced: the move's walk ends on the battle's goal). Raised once per play (a restart counts), in the fighter's LateUpdate.</summary>
         public static event System.Action<Fighter, string, bool> AppliedRootEnded;
-        /// <summary>The step mechanism's clip start (ruled 2026-12-03): a play whose root the transform takes began (the fighter, the state,
-        /// its clip), in the fighter's LateUpdate; the battle records the unit's logical place and facing then.</summary>
-        public static event System.Action<Fighter, string, string> AppliedRootStarted;
-        /// <summary>How the last applied play ended (read with <see cref="AppliedRootEnded"/>): the state's normalized time at its last
-        /// applied frame, and what ended it (the state that took over, "restart", "walk", "layer", "animator").</summary>
-        public float AppliedEndT { get; private set; }
-        public string AppliedEndCause { get; private set; }
-        private float _appliedT;
         /// <summary>The state whose clip's root the transform takes now (null: none; the standing judge skips such a body).</summary>
         public string Applying => _applied;
         private string _applied;
@@ -137,12 +129,24 @@ namespace SecondFace.Game.Fighting
 
         // ------------------------------------------------------------------------------------------- facing
 
+        private static readonly Dictionary<string, float> Facings = new();
+        private string FacingKey(string state) => state + (Female ? "/f" : "/m");
+
         /// <summary>A long gun's line against the body's front while a state holds it (degrees about up, + to the right):
         /// the captured stance blades the chest away from where the gun points, so a turn to face points the weapon, not the
-        /// chest, at the target. Measured once on the game's own people (Core's <see cref="AimBlades"/>, ruled 2026-12-03: it was learnt the
-        /// first time a body held the state, on whichever frame that was).</summary>
-        public float Facing(string state) => (float)AimBlades.Of(state, Female);
-        public bool KnowsFacing(string state) => AimBlades.Has(state, Female);
+        /// chest, at the target. Learned the first time the state is held (the clip's own geometry; the same on every body).</summary>
+        public float Facing(string state) => state != null && Facings.TryGetValue(FacingKey(state), out var d) ? d : 0f;
+        public bool KnowsFacing(string state) => state != null && Facings.ContainsKey(FacingKey(state));
+
+        private void LearnFacing()
+        {
+            if (Current == null || _weapon == null || !InHand || Held.Arms != Arms.Rifle || _fullW < 0.99f || _a.IsInTransition(_full)) return;
+            var s = CombatMotion.State(Current);
+            if (s == null || s.Gate != "aim" || KnowsFacing(Current) || Progress(Current) < 0.05f) return;
+            var line = _weapon.transform.forward; line.y = 0f;
+            if (line.sqrMagnitude < 1e-4f) return;
+            Facings[FacingKey(Current)] = Vector3.SignedAngle(Front, line.normalized, Vector3.up);
+        }
 
         // ------------------------------------------------------------------------------------------- springs
 
@@ -686,31 +690,9 @@ namespace SecondFace.Game.Fighting
             if (_applied != null && (now != _applied || _plays != _appliedPlay))
             {
                 var was = _applied; _applied = null;
-                AppliedEndT = _appliedT;
-                AppliedEndCause = now != null && now != was ? now : _plays != _appliedPlay ? "restart" : !Ready || _a == null || !_a.enabled ? "animator"
-                    : Moving ? "walk" : _fullW < 0.5f ? "layer" : Current ?? "none";
                 AppliedRootEnded?.Invoke(this, was, Moving);
             }
-            if (now != null && _applied == null)
-            {
-                _applied = now; _appliedPlay = _plays; _appliedT = AppliedTime(now, 0f);
-                AppliedRootStarted?.Invoke(this, now, CombatMotion.State(now)?.ClipFor(Female));
-            }
-            else if (_applied != null) _appliedT = AppliedTime(_applied, _appliedT);
-        }
-
-        /// <summary>The applied state's normalized time now (its own, current or next in a crossfade; else as it last was).</summary>
-        private float AppliedTime(string state, float was)
-        {
-            if (!Ready || _a == null || !_a.enabled || _full < 0) return was;
-            var cur = _a.GetCurrentAnimatorStateInfo(_full);
-            if (Names.TryGetValue(cur.shortNameHash, out var c) && c == state) return cur.normalizedTime;
-            if (_a.IsInTransition(_full))
-            {
-                var nx = _a.GetNextAnimatorStateInfo(_full);
-                if (Names.TryGetValue(nx.shortNameHash, out var n) && n == state) return nx.normalizedTime;
-            }
-            return was;
+            if (now != null && _applied == null) { _applied = now; _appliedPlay = _plays; }
         }
 
         private void OnAnimatorMove()
@@ -752,6 +734,7 @@ namespace SecondFace.Game.Fighting
             }
             if (_pausedPlant && _fullW > 0.01f) Feet(Smooth(_fullW), dt, Pins(CombatMotion.State(Current)?.Gate));
             else { _fl = default; _fr = default; _sink = 0f; }
+            LearnFacing();
             Springs(dt);
             Hands(dt);
         }

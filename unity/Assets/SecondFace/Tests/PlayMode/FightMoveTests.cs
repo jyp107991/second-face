@@ -906,8 +906,6 @@ namespace SecondFace.Tests
                 waiting.RemoveAll(x => x.U == r.Unit && x.Frame <= r.Frame);
                 var off = PlaceOff(r.Unit, r.Body);
                 if (off > 0.01f && bad.Count < 30) bad.Add($"{r.Unit.C.Id}: {r.Why} shifted, its place {off * 1000f:0.0} mm from its body");
-                // (ruled 2026-12-03: the place from the clip's data; the body, before it is put there, within 1 cm of it)
-                if (r.Logical && r.Gap > 0.01f && bad.Count < 30) bad.Add($"{r.Unit.C.Id}: {r.Why} ended {r.Gap * 1000f:0.0} mm from its place by the clip's data{(r.CutShort ? $" (cut short by {r.CutBy})" : "")}");
                 later.Add((r, Time.frameCount));
             }
             void MoveBegin(BattleUnit u, Transform body, Vector3 from, Vector3 goal, float metres, IReadOnlyList<Vector3> corners)
@@ -1280,10 +1278,6 @@ namespace SecondFace.Tests
             Debug.Log($"FightMoveTests: the fixed town state: minute {g.Minutes:0}, the walker at {walk.Walker.transform.position}, the first raider at {raider.transform.position}");
             Assert.That(boot.Save("fight_moves"), Is.Not.Null, "saved before the fight");
             var logs = new List<(string Tag, List<string> Lines)>();
-            // (ruled 2026-12-03) the units' facings at each of the AI's decisions, per fight; each turn onto a facing; each step's place
-            var faceLogs = new List<(string Tag, List<string> Lines)>();
-            var turns = 0; var turnWorst = 0f; var turnWho = "";
-            int stepsData = 0, stepsBody = 0, stepsPhysics = 0, stepsCut = 0, stepsOff = 0; var stepGapMax = 0f; var stepGapWho = "";
             var lateralMax = 0f; var lateralWho = "";
             var bad = new List<string>(); var seen = 0; var cut = 0; var joints = 0; int markFrames = 0, goalDiffers = 0, yFrames = 0, yOff = 0; var metres = 0f;
             var plans = new List<(double Ms, int Reads, int Turns, int Shrunk, int InPlace, int Held)>(); var meshLate = 0; var stalls = new List<string>();
@@ -1308,28 +1302,6 @@ namespace SecondFace.Tests
                 var lines = new List<string>();
                 void Grab(string msg, string st, LogType lt) { if (msg.StartsWith("Combat AI:") || msg.StartsWith("Combat log:")) lines.Add(System.Text.RegularExpressions.Regex.Replace(msg, @" at [\d.]+s \([\d.]+ ms\)", "")); }
                 Application.logMessageReceived += Grab;
-                var faces = new List<string>();
-                void Faces(string msg, string st, LogType lt)
-                {
-                    if (!msg.StartsWith("Combat AI:") || walk.Combat.Battle == null) return;
-                    faces.Add(string.Join(" ", walk.Combat.Battle.Units.Select(x => $"{x.C.Id} {(double.IsNaN(x.Facing) ? "unset" : x.Facing.ToString("0.000", System.Globalization.CultureInfo.InvariantCulture))}")));
-                }
-                Application.logMessageReceived += Faces;
-                var tagNow = tag;
-                void TurnedOn(SecondFace.Game.Fighting.AnimatedUnitView v, double facing, float yaw)
-                {
-                    turns++;
-                    var off = Mathf.Abs(Mathf.DeltaAngle(yaw, (float)facing));
-                    if (off > turnWorst) { turnWorst = off; turnWho = $"{tagNow} {v.Unit?.C?.Id}"; }
-                    if (off > 0.01f && bad.Count < 60) bad.Add($"{tagNow} {v.Unit?.C?.Id}: turned to {yaw:0.000} deg, {off:0.000} off its facing {facing:0.000}");
-                }
-                void Stepped(Combat.ShiftRecord r)
-                {
-                    if (r.Logical) { stepsData++; if (r.CutShort) stepsCut++; if (r.Gap > stepGapMax) { stepGapMax = r.Gap; stepGapWho = $"{tagNow} {r.Unit.C.Id} {r.Why}"; } }
-                    else if (r.Source == "physics") stepsPhysics++; else stepsBody++;
-                    if (r.Logical && r.Gap > 0.01f && bad.Count < 60) bad.Add($"{tagNow} {r.Unit.C.Id}: {r.Why} ended {r.Gap * 1000f:0.0} mm from its place by the clip's data{(r.CutShort ? $" (cut short by {r.CutBy})" : "")}");
-                }
-                SecondFace.Game.Fighting.AnimatedUnitView.Turned += TurnedOn;
                 var watch = new GameObject("fight moves' watch").AddComponent<Watch>();
                 watch.C = walk.Combat;
                 void Begun(BattleUnit u, Transform body, Vector3 from, Vector3 goal, float planned, IReadOnlyList<Vector3> corners)
@@ -1378,18 +1350,16 @@ namespace SecondFace.Tests
                 t0 = Time.realtimeSinceStartup;
                 while (Time.realtimeSinceStartup - t0 < 30f && !walk.Combat.Active) { PartyTests.Quiet(walk); if (!walk.Busy) walk.Combat.Check(true); yield return Wait(0.5f); }
                 Assert.That(walk.Combat.Active, Is.True, $"{tag}: the fight began");
-                walk.Combat.MoveBegun += Begun; walk.Combat.MoveEnded += Ended; walk.Combat.ShiftTaken += Stepped;
+                walk.Combat.MoveBegun += Begun; walk.Combat.MoveEnded += Ended;
                 t0 = Time.realtimeSinceStartup;
                 while (Time.realtimeSinceStartup - t0 < 400f && walk.Combat.Active && lines.Count(l => l.StartsWith("Combat AI:")) < 40)
                 {
                     if (walk.Combat.PlayersTurn) yield return walk.Combat.PlayerTurnByAi();
                     yield return null;
                 }
-                Application.logMessageReceived -= Grab; Application.logMessageReceived -= Faces;
-                SecondFace.Game.Fighting.AnimatedUnitView.Turned -= TurnedOn;
-                walk.Combat.MoveBegun -= Begun; walk.Combat.MoveEnded -= Ended; walk.Combat.ShiftTaken -= Stepped;
-                stepsOff += walk.Combat.StepStartsOffFacing;
-                logs.Add((tag, lines)); faceLogs.Add((tag, faces));
+                Application.logMessageReceived -= Grab;
+                walk.Combat.MoveBegun -= Begun; walk.Combat.MoveEnded -= Ended;
+                logs.Add((tag, lines));
                 // every watched move, judged
                 foreach (var m in watch.Moves.Where(m => m.Done && m.At.Count >= 3))
                 {
@@ -1566,15 +1536,6 @@ namespace SecondFace.Tests
                 var a0 = logs[i].Lines; var (t, l) = logs[i + 1];
                 var k = 0; while (k < a0.Count && k < l.Count && a0[k] == l[k]) k++;
                 Assert.That(k == a0.Count && k == l.Count, Is.True, $"{t} against {logs[i].Tag}: alike for {k} lines (of {l.Count} and {a0.Count}){(k < a0.Count && k < l.Count ? $": {l[k]} against {a0[k]}" : "")}");
-            }
-            Debug.Log($"FightMoveTests STEP: {stepsData} steps from the clip's data ({stepsCut} cut short), {stepsPhysics} from a body on the ground (physics), {stepsBody} from the body otherwise; "
-                      + $"the body at most {stepGapMax * 1000f:0.0} mm from the data's place ({stepGapWho}); {stepsOff} starts off their facing; {turns} turns onto a facing, the worst {turnWorst:0.0000} deg off ({turnWho}); "
-                      + $"{SecondFace.Game.Fighting.AnimatedUnitView.LooseTurns} turns with no facing (from the body's place)");
-            for (var i = 0; i + 1 < faceLogs.Count; i += 2)
-            {
-                var a0 = faceLogs[i].Lines; var (t, l) = faceLogs[i + 1];
-                var k = 0; while (k < a0.Count && k < l.Count && a0[k] == l[k]) k++;
-                Assert.That(k == a0.Count && k == l.Count, Is.True, $"{t} against {faceLogs[i].Tag}: facings alike for {k} decisions (of {l.Count} and {a0.Count}){(k < a0.Count && k < l.Count ? $": {l[k]} against {a0[k]}" : "")}");
             }
             Assert.That(cv.CarveChanges - carve0.Changes, Is.GreaterThan(0), "carves made and cleared (else the carving checks prove nothing)");
             Assert.That(cv.CarveErrors - carve0.Errors, Is.EqualTo(0), "no carve change unverified within its turn's presentation");
