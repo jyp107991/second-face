@@ -1,8 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
-using System.Globalization;
-using System.Text;
 using System.Linq;
 using SecondFace.Core.Inventory;
 using SecondFace.Core.Stats;
@@ -36,7 +34,6 @@ namespace SecondFace.Core.Combat
         public readonly List<AiStep> LastOptions = new();
 
         public CombatAi(Battle b) { _b = b; }
-        private static readonly CultureInfo Iv = CultureInfo.InvariantCulture;
 
         /// <summary>What the AI knows of one enemy this decision (the cheap model of their fire and of ours).</summary>
         private sealed class Foe
@@ -66,8 +63,6 @@ namespace SecondFace.Core.Combat
             public double HpFrac, Wounded;
             public bool FoesThrow;
             public double MySight;
-            /// <summary>How far it can walk next turn and still shoot (metres; as a foe's <c>MoveShoot</c>).</summary>
-            public double MyMoveShoot;
             public List<BattleUnit> Watchers;
             public Dictionary<BattleUnit, double> AllyHp = new();
         }
@@ -77,144 +72,27 @@ namespace SecondFace.Core.Combat
             var sw = Stopwatch.StartNew();
             try
             {
-                // (a trial, PredictIntent or a follow-up being weighed, neither reads nor makes a plan)
-                var trial = _b.Trying;
-                var key = trial ? null : WorldKey(u);
-                AiStep a = null;
-                if (!trial)
-                {
-                    // the plan made with the move here: its follow-up, decided from here with here's own context, carried out
-                    // unless the world changed since (ruled 2026-12-02)
-                    var plan = u.Plan; u.Plan = null;
-                    if (plan != null && plan.Next != null && plan.Key == key && plan.Me == MeKey(u) && Tactics.Dist(u.PX, u.PZ, plan.X, plan.Z) < 0.05)
-                        a = plan.Next;
-                }
-                a ??= Decide(u, true, key);
-                // (C2 is met for the turn by an attack, a held shot or an act with its own effect: ruled 2026-12-03)
-                if (!trial && a.Kind is "attack" or "burst" or "throw" or "shoot_prop" or "overwatch" or "cover" or "suppress" or "heal" or "heal_ally" or "reload" or "swap" or "shout" or "capture" or "flee" or "surrender") u.C2Done = true;
-                if (!trial && a.Kind == "move")
-                {
-                    u.AiLeft.Add((u.PX, u.PZ, key));
-                    u.Plan = Plan(u, a, key);
-                }
+                var a = Decide(u);
                 if (a.Target != null && (a.Kind == "attack" || a.Kind == "burst" || a.Kind == "suppress")) u.Intent = a.Target;
                 return a;
             }
             finally { _b.LastDecisionMs = sw.Elapsed.TotalMilliseconds; }
         }
 
-        /// <summary>The world as a plan reads it (ruled 2026-12-02: the exact logical state, nothing rounded): every other unit's
-        /// place, life, HP, stance, statuses, flight, surrender and held shot; the unit's own HP and statuses (its place, AP and stance
-        /// are the plan's own, checked by <see cref="MeKey"/>).</summary>
-        public string WorldKey(BattleUnit me)
-        {
-            var sb = new StringBuilder();
-            foreach (var o in _b.Units)
-            {
-                sb.Append(o.C.Id).Append(':');
-                if (o == me)
-                {
-                    // (its own logical state, exact: whatever its actions change but the place and AP the move itself spends; a shot fired
-                    // is a world change, so peek, shoot and back to cover is not a walk back; ruled 2026-12-03)
-                    sb.Append("me,").Append(o.C.Sheet.Hp).Append(',').Append(o.C.Stance).Append(',').Append(o.C.MinorUsed).Append(',').Append(o.C.Inv.Active)
-                      .Append(',').Append(o.Watch?.Mode ?? "-").Append(',').Append(string.Join("+", o.C.Used.OrderBy(s => s, StringComparer.Ordinal)));
-                    foreach (var it in o.C.Inv.Items) sb.Append('/').Append(ItemKey(it));
-                    foreach (var kv in o.C.Inv.Equipped.OrderBy(k => k.Key, StringComparer.Ordinal)) sb.Append('/').Append(kv.Key).Append('=').Append(ItemKey(kv.Value));
-                }
-                else sb.Append(o.PX.ToString("R", Iv)).Append(',').Append(o.PZ.ToString("R", Iv)).Append(',').Append(o.Alive).Append(',').Append(o.C.Sheet.Hp)
-                       .Append(',').Append(o.C.Stance).Append(',').Append(o.Fled).Append(',').Append(o.Fleeing).Append(',').Append(o.Surrendered).Append(',').Append(o.Watch?.Mode ?? "-");
-                foreach (var s in Status.View(o.C)) sb.Append('|').Append(s.Id).Append(':').Append(s.Turns);
-                sb.Append(';');
-            }
-            return sb.ToString();
-        }
-
-        private static string ItemKey(ItemInst it) => it == null ? "-" : it.Def + ":" + it.Qty + ":" + (it.Cond?.ToString("R", Iv) ?? "-") + ":" + (it.Loaded?.ToString(Iv) ?? "-") + ":" + (it.LoadedAmmo ?? "-");
-
-        private static string MeKey(BattleUnit u) => u.C.Ap + "," + u.C.Stance + "," + u.C.MinorUsed;
-
-        /// <summary>The plan made with a move (ruled 2026-12-02): the end spot B, the world it was made in, and the follow-up: the step
-        /// the unit will take at B, decided from B with B's own context (the unit placed there with the AP the walk leaves, in a trial,
-        /// everything put back), with no noise (the noise had its one say at A).</summary>
-        private AiPlan Plan(BattleUnit u, AiStep move, string key)
-        {
-            var cost = _b.MoveCost(u, move.X, move.Z);
-            if (cost == int.MaxValue) return null;
-            double ox = u.PX, oz = u.PZ; var oap = u.C.Ap; var keep = LastOptions.ToList(); var ms = _b.LastDecisionMs;
-            _b.BeginTrial();
-            try
-            {
-                u.C.Ap -= Math.Min(u.C.Ap, Math.Max(1, cost)); u.Place(move.X, move.Z); _b.ClearTurnCaches();
-                var me = MeKey(u);
-                return new AiPlan { X = move.X, Z = move.Z, Key = key, Me = me, Next = u.C.Ap > 0 ? Decide(u, false, null) : null };
-            }
-            finally { u.Place(ox, oz); u.C.Ap = oap; _b.ClearTurnCaches(); _b.EndTrial(); LastOptions.Clear(); LastOptions.AddRange(keep); _b.LastDecisionMs = ms; }
-        }
-
-        /// <summary>C3's reading (ruled 2026-12-03): whether the decision the unit would take standing at (x, z) after the walk there, as
-        /// <see cref="Plan"/> weighs it (a trial, no noise, the world as it stands), is an attack. The decision in hand keeps its candidates,
-        /// its options and its time.</summary>
-        public bool FollowUpAttacks(BattleUnit u, double x, double z)
-        {
-            var cost = _b.MoveCost(u, x, z);
-            if (cost == int.MaxValue || cost > u.C.Ap) return false;
-            double ox = u.PX, oz = u.PZ; var oap = u.C.Ap; var keep = LastOptions.ToList(); var ms = _b.LastDecisionMs;
-            var cands = _cands; var candsFor = _candsFor; double candsX = _candsX, candsZ = _candsZ; int candsAp = _candsAp, candsRound = _candsRound; var safeNear = _safeNear;
-            _b.BeginTrial();
-            try
-            {
-                FollowUpTrials++;
-                u.C.Ap -= Math.Min(u.C.Ap, Math.Max(1, cost)); u.Place(x, z); _b.ClearTurnCaches();
-                if (u.C.Ap <= 0) return false;
-                var a = Decide(u, false, null);
-                return a.Kind == "attack" || a.Kind == "burst" || a.Kind == "throw" || a.Kind == "shoot_prop";
-            }
-            finally
-            {
-                u.Place(ox, oz); u.C.Ap = oap; _b.ClearTurnCaches(); _b.EndTrial(); LastOptions.Clear(); LastOptions.AddRange(keep); _b.LastDecisionMs = ms;
-                _cands = cands; _candsFor = candsFor; _candsX = candsX; _candsZ = candsZ; _candsAp = candsAp; _candsRound = candsRound; _safeNear = safeNear;
-            }
-        }
-
-        /// <summary>The trials C3 has run (the arena reads the count per decision).</summary>
-        public int FollowUpTrials;
-
-        /// <summary>A walk back to a spot the unit left this turn while the world stands as it was then (noise never picks one).</summary>
-        private static bool WalkBack(BattleUnit u, AiStep a, string key) =>
-            a.Kind == "move" && key != null && u.AiLeft.Any(l => Tactics.Dist(l.X, l.Z, a.X, a.Z) < 0.05 && l.Key == key);
-
-        /// <summary>The value of the end state "u standing at (x, z) with apLeft AP", as the AI weighs a spot it would walk to (no
-        /// path: the walk's own cost is the move's): the same from wherever u stands (ruled 2026-12-02; the tests read it).</summary>
-        public double ValueAt(BattleUnit u, double x, double z, int apLeft)
+        private AiStep Decide(BattleUnit u)
         {
             _cands = null; _safeNear = null;
-            var foes = _b.EnemiesOf(u).Where(f => !f.Surrendered).ToList();
-            if (foes.Count == 0) return 0;
-            return Eval(Build(u, ProfileNow(u), foes), x, z, apLeft, 1, null);
-        }
-
-        /// <summary>The unit's profile as this round reads it (a fight gone quiet wanes caution).</summary>
-        private AiProfile ProfileNow(BattleUnit u)
-        {
+            var wait = new AiStep { Kind = "wait", Score = 0 };
+            var foeUnits = _b.EnemiesOf(u).Where(f => !f.Surrendered).ToList();
             var p = _b.ProfileOf(u);
+            // a fight gone quiet (everyone holding for everyone): caution, respect for held shots and the taste for holding
+            // all wane round by round, so someone steps out
             var pressure = Math.Max(0, Math.Min(1, (_b.RoundsWithoutHarm - 2) / 4.0));
             if (pressure > 0)
             {
                 p = p.Clone();
                 p.Caution *= 1 - 0.75 * pressure; p.ReadThreats *= 1 - 0.85 * pressure; p.Overwatch *= 1 - 0.9 * pressure; p.Aggression *= 1 + 0.5 * pressure;
             }
-            return p;
-        }
-
-        private AiStep Decide(BattleUnit u, bool noise, string key)
-        {
-            _cands = null; _safeNear = null;
-            var wait = new AiStep { Kind = "wait", Score = 0 };
-            var foeUnits = _b.EnemiesOf(u).Where(f => !f.Surrendered).ToList();
-            // a fight gone quiet (everyone holding for everyone): caution, respect for held shots and the taste for holding
-            // all wane round by round, so someone steps out
-            var pressure = Math.Max(0, Math.Min(1, (_b.RoundsWithoutHarm - 2) / 4.0));
-            var p = ProfileNow(u);
             if (foeUnits.Count == 0)
             {
                 // only the surrendered are left: take them prisoner if that is this side's way
@@ -347,127 +225,66 @@ namespace SecondFace.Core.Combat
             // ---- moving ------------------------------------------------------------------------------------------------------
             var cands = u.C.Ap > 0 ? Candidates(x) : new List<(double X, double Z, int Cost)>();
             var here = Eval(x, u.PX, u.PZ, u.C.Ap, 0, null);
+            AiStep bestMove = null; double bestMoveScore = double.NegativeInfinity;
             var evals = new List<(double X, double Z, int Cost, double Score, bool Exposed)>();
             foreach (var (cx, cz, cost) in cands)
             {
                 var sc = Eval(x, cx, cz, u.C.Ap - cost, cost, PathIfNeeded(x, cx, cz));
                 if (double.IsNegativeInfinity(sc)) continue;
-                evals.Add((cx, cz, cost, sc, Exposed(x, cx, cz)));
+                var exp = Exposed(x, cx, cz);
+                evals.Add((cx, cz, cost, sc, exp));
+                var imp = sc - here - cost * 0.4;
+                if (imp > bestMoveScore) { bestMoveScore = imp; bestMove = new AiStep { Kind = "move", X = cx, Z = cz, Score = 4 + imp, Why = "position" }; }
             }
-
-            // ---- the rules: hard constraints on the acts' end states (ruled 2026-12-03: utility + hard constraints C1-C3) ----------
-            // The rules filter the acts before the choice and the scoring (Eval, unchanged) chooses among those they allow; nothing
-            // overrides the choice after. They read the end state and facts fixed for the decision that only shrink within the turn
-            // (its AP, its start spot), so a plan they allow, carried out in an unchanged world, keeps an allowed continuation.
-            var exempt = Exempt(x);
-            var (sx, sz) = u.AiLeft.Count > 0 ? (u.AiLeft[0].X, u.AiLeft[0].Z) : (u.PX, u.PZ);
-            var discharged = u.C2Done;
-            var nearStart = NearestWalk(x, sx, sz);
-            var safeNow = !exposedHere || evals.Any(e => !e.Exposed);
-            bool AttackAfter(double ex, double ez, int cost) => u.C.Ap - cost >= x.AtkAp && CombatRules.CanAttack(u.C).Ok && x.Foes.Any(f => OurChance(x, f, ex, ez) >= 0.3);
-            bool Closer(double ex, double ez) => NearestWalk(x, ex, ez) < nearStart - 1.5;
-            bool Hold(AiStep a) => a.Kind == "overwatch" || a.Kind == "cover" || a.Kind == "suppress";
-            bool Attack(AiStep a) => a.Kind == "attack" || a.Kind == "burst" || a.Kind == "throw" || a.Kind == "shoot_prop";
-            bool Effect(AiStep a) => a.Kind is "heal" or "heal_ally" or "reload" or "swap" or "shout" or "capture" or "flee" or "surrender";
-            // C1: no turn ends in the open with AP left while cover is within it (a move's end is its follow-up's: the next decision
-            // applies C1 where the move ends)
-            bool C1(AiStep a) => exempt || !EndsTurn(a) || !exposedHere || u.C.Ap <= 0 || !evals.Any(e => !e.Exposed);
-            // C3: a walk into the open while cover is within the AP, only for an attack this turn from there: the plan's own follow-up there,
-            // the decision the unit would take standing on the spot (Plan()'s trial: ruled 2026-12-03, "attack possible" let a walk into the
-            // open whose follow-up walked back to cover). Read once per spot, only where an attack is possible at all; inside a trial (a
-            // follow-up being weighed) as possible, so a trial never runs another
-            var follow = new Dictionary<(double, double), bool>();
-            bool C3(double ex, double ez, int cost, bool open)
+            if (bestMove != null && bestMoveScore > 1.5) acts.Add(bestMove);
+            // (a hopeless long shot is no reason to stand still)
+            var hasAttack = bestAttack > 8;
+            if (!hasAttack && u.C.Ap > 0 && (bestMove == null || bestMoveScore <= 1.5 || x.Melee))
             {
-                if (exempt || !open || !safeNow) return true;
-                if (!AttackAfter(ex, ez, cost)) return false;
-                if (_b.Trying) return true;
-                if (!follow.TryGetValue((ex, ez), out var ok)) follow[(ex, ez)] = ok = FollowUpAttacks(u, ex, ez);
-                return ok;
+                var ci = CloseIn(x, evals);
+                if (ci != null) acts.Add(ci);
             }
-            // C2, in its end-state form (ruled 2026-12-03): until the unit attacks, holds a shot or does an act with its own effect this
-            // turn (heal, reload, swap...), the turn ends closer by the walk than it began (1.5 m, from the turn's start): no wait or
-            // stance short of that, and no walk to a spot not closer that sets up no attack, while an act the other rules allow meets it.
-            // Waiting at a closer spot meets it; a walk back does not. When nothing meets it (survival first: C1 and C3 are never
-            // dropped), C2 is dropped and the choice is marked "c2-fallback".
-            // (C2's witness, beside the sample, one definition for every unit (round 4, ruled 2026-12-03): the reachable spot that advances
-            // farthest by the walk among those the rules that bind for this unit allow: C3 with its plan's trial (where cover is in reach, a
-            // walk into the open only for the attack it is for; for the exempt, and where no cover is in reach, any). A search over the
-            // field in order of the walk, so the question is answered of what can be reached, not of the sample)
-            if (!discharged && u.C.Ap > 0)
-            {
-                var pts = new List<(double X, double Z, int Cost, double Walk)>();
-                foreach (var (cx, cz) in _b.Field.Candidates(u, _b.Reach(u)))
-                {
-                    if (Tactics.Dist(cx, cz, u.PX, u.PZ) < 0.5) continue;
-                    if (_b.Units.Any(o => o != u && o.Alive && !o.Fled && Tactics.Dist(o.PX, o.PZ, cx, cz) < 0.8)) continue;
-                    var cost = _b.MoveCost(u, cx, cz);
-                    if (cost > u.C.Ap || cost <= 0) continue;
-                    var wk = NearestWalk(x, cx, cz);
-                    if (wk < nearStart - 1.5) pts.Add((cx, cz, cost, wk));
-                }
-                pts.Sort((a, b) => a.Walk.CompareTo(b.Walk));
-                foreach (var q in pts)
-                {
-                    var open = Exposed(x, q.X, q.Z);
-                    if (!C3(q.X, q.Z, q.Cost, open)) continue;
-                    var sc = Eval(x, q.X, q.Z, u.C.Ap - q.Cost, q.Cost, PathIfNeeded(x, q.X, q.Z));
-                    if (double.IsNegativeInfinity(sc)) continue;
-                    if (!evals.Any(e => Math.Abs(e.X - q.X) < 1e-9 && Math.Abs(e.Z - q.Z) < 1e-9)) evals.Add((q.X, q.Z, q.Cost, sc, open));
-                    break;
-                }
-            }
-            var moves = evals.Where(e => C3(e.X, e.Z, e.Cost, e.Exposed)).ToList();
-            var c2Moves = moves.Where(e => Closer(e.X, e.Z) || AttackAfter(e.X, e.Z, e.Cost)).ToList();
-            var hereCloser = Closer(u.PX, u.PZ);
-            var c2Binds = !discharged && (c2Moves.Count > 0 || acts.Any(a => C1(a) && (Hold(a) || Attack(a) || Effect(a) || (hereCloser && EndsTurn(a)))));
-            var c2Dropped = !discharged && !c2Binds;
-            AiStep bestMove = null; double bestMoveScore = double.NegativeInfinity;
-            foreach (var e in c2Binds ? c2Moves : moves)
-            {
-                var imp = e.Score - here - e.Cost * 0.4;
-                // (equal values: the nearer the foe along the ground; closing in's progress kept only as this exact tiebreak)
-                if (imp > bestMoveScore || (imp == bestMoveScore && bestMove != null && NearestWalk(x, e.X, e.Z) < NearestWalk(x, bestMove.X, bestMove.Z)))
-                { bestMoveScore = imp; bestMove = new AiStep { Kind = "move", X = e.X, Z = e.Z, Score = 4 + imp, Why = "position" }; }
-            }
-            var kept = acts.Where(a => C1(a) && !(c2Binds && !hereCloser && (a.Kind == "wait" || a.Kind == "stance"))).ToList();
-            // (a move is offered when it improves on staying by the usual margin, or when the rules allow no end of the turn here)
-            var keptEnds = kept.Any(EndsTurn);
-            if (bestMove != null && (bestMoveScore > 1.5 || !keptEnds)) kept.Add(bestMove);
-            if (kept.Count == 0) kept.Add(new AiStep { Kind = "wait", Score = 0, Rule = "no-feasible" });
 
             // ---- choose -------------------------------------------------------------------------------------------------
-            kept.Sort((a, b) => b.Score.CompareTo(a.Score));
-            // (the noise's lever (round 4, ruled 2026-12-03): every other move the rules allow, on the terms the best one is offered on, is
-            // offered too, as the old AI kept them, each after the options of its score or more, so the choice without noise is unchanged)
-            if (bestMove != null && kept.Contains(bestMove))
-            {
-                var more = new List<(AiStep S, double Walk)>();
-                foreach (var e in c2Binds ? c2Moves : moves)
-                {
-                    if (e.X == bestMove.X && e.Z == bestMove.Z) continue;
-                    var imp = e.Score - here - e.Cost * 0.4;
-                    if (imp > 1.5 || !keptEnds) more.Add((new AiStep { Kind = "move", X = e.X, Z = e.Z, Score = 4 + imp, Why = "position" }, NearestWalk(x, e.X, e.Z)));
-                }
-                more.Sort((a, b) => b.S.Score != a.S.Score ? b.S.Score.CompareTo(a.S.Score) : a.Walk != b.Walk ? a.Walk.CompareTo(b.Walk) : a.S.X != b.S.X ? a.S.X.CompareTo(b.S.X) : a.S.Z.CompareTo(b.S.Z));
-                foreach (var (m, _) in more)
-                {
-                    var at = kept.FindIndex(k => k.Score < m.Score);
-                    if (at < 0) kept.Add(m); else kept.Insert(at, m);
-                }
-            }
-            LastOptions.Clear(); LastOptions.AddRange(kept.Take(10));
-            var best = kept[0];
-            // (noise has its say once, at the decision that makes a move, never at a plan's follow-up, and only among the acts the rules
-            // allow; it never picks a walk back to a spot left this turn while the world stands as it was then: ruled 2026-12-02)
-            if (noise && p.Noise > 0 && kept.Count > 1 && best.Score < 100)
+            acts.Sort((a, b) => b.Score.CompareTo(a.Score));
+            LastOptions.Clear(); LastOptions.AddRange(acts.Take(10));
+            var best = acts[0];
+            if (p.Noise > 0 && acts.Count > 1 && best.Score < 100)
             {
                 var h = Hash.Hash2(Stable(u.C.Id) ^ (int)_b.Rng.State, _b.Round * 64 + u.C.Ap, 7);
-                var second = kept[1];
-                if (h < p.Noise && second.Kind != "wait" && second.Score >= best.Score * 0.6 && !WalkBack(u, second, key)) best = second;
+                var second = acts[1];
+                if (h < p.Noise && second.Kind != "wait" && second.Score >= best.Score * 0.6) best = second;
             }
-            if (c2Dropped && (((best.Kind == "wait" || best.Kind == "stance") && !hereCloser) || (best.Kind == "move" && !Closer(best.X, best.Z))) && best.Rule == null)
-                best.Rule = "c2-fallback";
+
+            // ---- the hard rules (D5) ------------------------------------------------------------------------------------
+            // never waste a turn: nothing worth doing still holds a shot ready
+            if (best.Kind == "wait" && u.C.Ap > 0 && !p.Instinct && _b.CanHold(u) && !x.Melee)
+            {
+                var hold = acts.FirstOrDefault(a => a.Kind == "overwatch" || a.Kind == "cover");
+                if (hold != null) best = hold;
+            }
+            // a walk into the open when cover is in reach only for an attack worth it from there
+            if (best.Kind == "move" && !Exempt(x) && pressure < 0.5 && Exposed(x, best.X, best.Z))
+            {
+                var safe = evals.Where(e => !e.Exposed).OrderByDescending(e => e.Score - e.Cost * 0.4).FirstOrDefault();
+                if (safe.Cost <= 0) safe = SafeAnywhere(x);
+                if (safe.Cost > 0)
+                {
+                    var cost = _b.MoveCost(u, best.X, best.Z);
+                    var after = u.C.Ap - cost;
+                    var shotAfter = after >= x.AtkAp && x.Foes.Any(f => OurChance(x, f, best.X, best.Z) >= 0.3);
+                    var there = evals.FirstOrDefault(e => Math.Abs(e.X - best.X) < 1e-6 && Math.Abs(e.Z - best.Z) < 1e-6);
+                    var margin = (there.Cost > 0 ? there.Score - there.Cost * 0.4 : double.NegativeInfinity) - (safe.Score - safe.Cost * 0.4);
+                    if (!shotAfter || margin < 8) best = new AiStep { Kind = "move", X = safe.X, Z = safe.Z, Score = best.Score, Why = "to cover" };
+                }
+            }
+            // never end a turn in the open when cover is in reach (unless charging, fleeing, or an animal)
+            if (EndsTurn(best) && exposedHere && !Exempt(x))
+            {
+                var safe = evals.Where(e => !e.Exposed && e.Cost <= u.C.Ap).OrderByDescending(e => e.Score - e.Cost * 0.4).FirstOrDefault();
+                if (safe.Cost <= 0) safe = SafeAnywhere(x);
+                if (safe.Cost > 0) best = new AiStep { Kind = "move", X = safe.X, Z = safe.Z, Score = best.Score, Why = "to cover" };
+            }
             // a crouch behind low cover to end the turn (the free minor action)
             if ((best.Kind == "wait" || best.Kind == "overwatch" || best.Kind == "cover") && !p.Instinct && u.C.Stance == Stances.Stand && !u.C.MinorUsed && HalfCoverHere(x))
                 best = new AiStep { Kind = "stance", Stance = Stances.Crouch, Score = 3, Why = "behind low cover" };
@@ -479,7 +296,7 @@ namespace SecondFace.Core.Combat
                 var cost = (int)Math.Ceiling(_b.PathCached(u, best.X, best.Z) / Battle.MetresPerAp - 1e-6) + stand;
                 if (cost < crouched && u.C.Ap >= stand) best = new AiStep { Kind = "stance", Stance = Stances.Stand, Score = best.Score, Why = "to walk" };
             }
-            if (best.Kind == "shout" && !_b.Trying) u.C.Used.Add("shout");
+            if (best.Kind == "shout") u.C.Used.Add("shout");
             return best;
         }
 
@@ -494,7 +311,6 @@ namespace SecondFace.Core.Combat
             x.HpFrac = u.C.Sheet.Hp / (double)Math.Max(1, md.MaxHp);
             x.Wounded = 1.6 - 0.6 * x.HpFrac;
             x.MySight = md.SightRange;
-            x.MyMoveShoot = Math.Max(0, CombatRules.MaxAp(u.C) - x.AtkAp) * Battle.MetresPerAp;
             x.Watchers = _b.Units.Where(o => o.InFight && o.Hostile != u.Hostile && o.Watch != null).ToList();
             foreach (var a in x.Allies) x.AllyHp[a] = a.C.Sheet.Hp / (double)Math.Max(1, Sheet.Derived(a.C.Sheet).MaxHp);
             foreach (var fu in foes)
@@ -558,60 +374,6 @@ namespace SecondFace.Core.Combat
 
         /// <summary>Our odds against an enemy from (px, pz) by the cheap model: the flat chance less range, cover (by its
         /// arcs, stance, height), smoke.</summary>
-        /// <summary>An attack next turn weighed against one now (the one weight between this turn and the next, ruled 2026-12-03, the
-        /// value Eval already gave a shot from a spot next turn): about a third, as the foe has a turn first to move out of reach or
-        /// into cover, to shoot first, or to fall to someone else.</summary>
-        public const double NextTurn = 0.35;
-
-        /// <summary>A blade's worth against a foe from (px, pz): in reach (the blow's own line test) a blow now, or next turn without the
-        /// AP now (half); outside reach the earliest blow is next turn and each further turn's walk weighs <see cref="NextTurn"/> again,
-        /// v x NextTurn^(1 + (walk - reach) / one turn's walk), by the walk (round walls): a gradient at every distance (ruled 2026-12-03,
-        /// closing in inside Eval; it was 0.4 falling to 0 at one turn's walk on the line, and blades waited at full AP).</summary>
-        private double Blade(Ctx x, Foe f, double px, double pz, bool thisTurn)
-        {
-            var u = x.U;
-            var d = Tactics.Dist(px, pz, f.U.PX, f.U.PZ);
-            var reach = CombatRules.MeleeReach(x.W);
-            var c = Clamp(f.MyFlat);
-            var e = c * f.MyAvg;
-            var kill = f.MyMax >= f.U.C.Sheet.Hp ? c * Math.Min(1, (f.MyMax - f.U.C.Sheet.Hp + 1) / Math.Max(1, f.MyMax - f.MyMin + 1)) : 0;
-            var v = Value(x, f, kill) * (e * 2 + kill * 24);
-            if (d <= reach) return thisTurn ? v : v * 0.5;
-            var next = Math.Max(1, CombatRules.MaxAp(u.C) * Battle.MetresPerAp);
-            var walk = _b.PathCached(f.U, px, pz);
-            if (double.IsInfinity(walk)) walk = d;
-            return v * Math.Pow(NextTurn, 1 + Math.Max(0, walk - reach) / next);
-        }
-
-        /// <summary>A blade's worth for u against foe from (px, pz) with apLeft AP there (the tests read it).</summary>
-        public double BladeAt(BattleUnit u, BattleUnit foe, double px, double pz, int apLeft)
-        {
-            var x = Build(u, ProfileNow(u), _b.EnemiesOf(u).Where(f => !f.Surrendered).ToList());
-            var f = x.Foes.First(q => q.U == foe);
-            return Blade(x, f, px, pz, apLeft >= x.AtkAp && CombatRules.CanAttack(u.C).Ok);
-        }
-
-        /// <summary>A ranged attack's worth at chance c (expected damage and the kill, by whom it hits).</summary>
-        private double AttackValue(Ctx x, Foe f, double c)
-        {
-            var e = c * f.MyAvg * f.MyRounds;
-            var hp = f.U.C.Sheet.Hp;
-            var k = f.MyMin >= hp ? c : f.MyMax < hp ? c * f.MyCrit / 100.0 * 0.5 : c * (f.MyMax - hp + 1) / Math.Max(1, f.MyMax - f.MyMin + 1);
-            return Value(x, f, k) * (e * 2 + k * 24);
-        }
-
-        /// <summary>The nearest foe along the ground from (px, pz) (the exact tiebreak between equal values).</summary>
-        private double NearestWalk(Ctx x, double px, double pz)
-        {
-            var best = double.PositiveInfinity;
-            foreach (var f in x.Foes)
-            {
-                var w = _b.PathCached(f.U, px, pz);
-                best = Math.Min(best, double.IsInfinity(w) ? Tactics.Dist(px, pz, f.U.PX, f.U.PZ) : w);
-            }
-            return best;
-        }
-
         private double OurChance(Ctx x, Foe f, double px, double pz)
         {
             var d = Tactics.Dist(px, pz, f.U.PX, f.U.PZ);
@@ -776,22 +538,29 @@ namespace SecondFace.Core.Combat
                 double c, e;
                 if (x.Melee)
                 {
-                    offence = Math.Max(offence, Blade(x, f, px, pz, thisTurn) * p.Melee);
+                    var d = Tactics.Dist(px, pz, f.U.PX, f.U.PZ);
+                    var reach = CombatRules.MeleeReach(x.W);
+                    c = Clamp(f.MyFlat);
+                    e = c * f.MyAvg;
+                    var kill = f.MyMax >= f.U.C.Sheet.Hp ? c * Math.Min(1, (f.MyMax - f.U.C.Sheet.Hp + 1) / Math.Max(1, f.MyMax - f.MyMin + 1)) : 0;
+                    var v = Value(x, f, kill) * (e * 2 + kill * 24);
+                    double got;
+                    if (d <= reach) got = thisTurn ? v : v * 0.5;
+                    else
+                    {
+                        var next = CombatRules.MaxAp(u.C) * Battle.MetresPerAp;
+                        got = v * 0.4 * Math.Max(0, 1 - (d - reach) / Math.Max(1, next));
+                    }
+                    offence = Math.Max(offence, got * p.Melee);
                     continue;
                 }
-                // next turn's attack from here (ruled 2026-12-03: closing in is a term of this value, not a chooser of its own): the
-                // walk next turn leaves for a shot (as their MoveShoot reads them), the foe reached along the ground (round a wall,
-                // through a door: the walk, not the line), by the same chance and damage terms as a shot now; an open shot, as where it
-                // would shoot from next turn is not chosen yet (no cover, no sight line); weighed as any attack next turn (NextTurn)
-                var walk = _b.PathCached(f.U, px, pz);
-                if (double.IsInfinity(walk)) walk = Tactics.Dist(px, pz, f.U.PX, f.U.PZ);
-                var dn = Math.Max(1, walk - x.MyMoveShoot);
-                var cn = Clamp(f.MyFlat - RangePen(dn, x.MySight, x.W.Range) + (x.W.Kind == "shotgun" && dn <= 3 ? 10 : 0));
-                offence = Math.Max(offence, AttackValue(x, f, cn) * NextTurn);
                 c = OurChance(x, f, px, pz);
                 if (c <= 0) continue;
-                var val = AttackValue(x, f, c);
-                offence = Math.Max(offence, thisTurn ? val : val * NextTurn);
+                e = c * f.MyAvg * f.MyRounds;
+                var hp = f.U.C.Sheet.Hp;
+                var k = f.MyMin >= hp ? c : f.MyMax < hp ? c * f.MyCrit / 100.0 * 0.5 : c * (f.MyMax - hp + 1) / Math.Max(1, f.MyMax - f.MyMin + 1);
+                var val = Value(x, f, k) * (e * 2 + k * 24);
+                offence = Math.Max(offence, thisTurn ? val : val * 0.35);
                 if (f.HasCover)
                 {
                     var cs = _b.CoverAt(u, px, pz, f.U, f.U.PX, f.U.PZ);
@@ -831,15 +600,11 @@ namespace SecondFace.Core.Combat
             if (path != null && x.Watchers.Count > 0 && p.ReadThreats > 0)
                 score -= ReactionRisk(x, path) * p.ReadThreats;
             // a fight gone quiet: push on towards the nearest
-            // (the spot's own closeness, the same from wherever it is weighed: it read the distance from where the unit stood, so a
-            // spot was worth more from far off than once there; ruled 2026-12-02, one value per end state. The difference between two
-            // spots weighed from one place is as before.)
-            // (and by the walk, not the line: getting at a foe is how far one must walk to them; the line held units at the wall nearest
-            // a foe they could neither see nor reach, and the fight stood still: the corridor's truces, ruled 2026-12-03)
-            if (_b.RoundsWithoutHarm >= 2)
+            if (_b.RoundsWithoutHarm >= 2 && cost > 0)
             {
-                var thenD = NearestWalk(x, px, pz);
-                score -= thenD * 0.8 * Math.Min(4, _b.RoundsWithoutHarm - 1);
+                var nowD = x.Foes.Min(f => f.Dist);
+                var thenD = x.Foes.Min(f => Tactics.Dist(px, pz, f.U.PX, f.U.PZ));
+                score += (nowD - thenD) * 0.8 * Math.Min(4, _b.RoundsWithoutHarm - 1);
             }
             // where the surrendered wait to be taken
             if (p.Prisoners > 0)
@@ -951,6 +716,45 @@ namespace SecondFace.Core.Combat
 
         /// <summary>No shot and nowhere better: walk towards the nearest enemy (through cover where it can), so a fight
         /// never stands still with everyone waiting for a line that never comes.</summary>
+        private AiStep CloseIn(Ctx x, List<(double X, double Z, int Cost, double Score, bool Exposed)> evals)
+        {
+            var u = x.U;
+            var target = x.Foes.OrderBy(f => f.Dist).First();
+            var stop = x.Melee ? 1.1 : 4;
+            // out of sight (round a wall, through a door): closeness is the walk, not the line
+            var seen = target.SeenNow || (!x.Melee && _b.Sees(u, target.U));
+            if (seen && target.Dist <= stop + 0.3) return null;
+            double Walk(double px, double pz) { var d = _b.PathCached(target.U, px, pz); return double.IsInfinity(d) ? Tactics.Dist(px, pz, target.U.PX, target.U.PZ) : d; }
+            var now = seen ? target.Dist : Walk(u.PX, u.PZ);
+            var bestS = double.NegativeInfinity; (double X, double Z)? best = null;
+            // from a safe spot only to another (cover to cover), unless a blade, or the fight has gone quiet
+            var safeOnly = !x.Melee && !Exposed(x, u.PX, u.PZ) && _b.RoundsWithoutHarm < 3;
+            foreach (var e in evals)
+            {
+                var d = seen ? Tactics.Dist(e.X, e.Z, target.U.PX, target.U.PZ) : Walk(e.X, e.Z);
+                var progress = now - d;
+                if (progress < 1) continue;
+                if (safeOnly && e.Exposed) continue;
+                if (Tactics.Dist(e.X, e.Z, target.U.PX, target.U.PZ) < stop - 0.5) continue;
+                var s = progress + (e.Exposed ? 0 : 3) + e.Score * 0.05;
+                if (s > bestS) { bestS = s; best = (e.X, e.Z); }
+            }
+            if (best == null && safeOnly) return null;
+            if (best == null)
+            {
+                // towards them as far as the AP goes, along the walk (the Unity side walks it along the NavMesh)
+                var path = _b.PathFor(u, target.U.PX, target.U.PZ);
+                double len = 0;
+                for (var i = 1; i < path.Count; i++) len += Tactics.Dist(path[i - 1].X, path[i - 1].Z, path[i].X, path[i].Z);
+                var go = Math.Min(_b.Reach(u), Math.Max(0, len - stop));
+                if (go <= 0.5) return null;
+                var (sx, sz) = Battle.Along(path, go);
+                if (_b.Surfaces.Count > 0 && _b.Surfaces.HazardOn(_b.PathFor(u, sx, sz)) != null && !u.Fleeing) return null;
+                best = (sx, sz);
+            }
+            return new AiStep { Kind = "move", X = best.Value.X, Z = best.Value.Z, Score = x.Melee ? 8 : 5, Why = "close in" };
+        }
+
         // ---- throws and props ----------------------------------------------------------------------------------------
 
         private IEnumerable<AiStep> Throws(Ctx x)
@@ -1089,9 +893,6 @@ namespace SecondFace.Core.Combat
         }
 
         // ---- the hard rules' helpers ----------------------------------------------------------------------------------
-
-        /// <summary>Staying where it is: its best hold (overwatch, covering someone), else a wait.</summary>
-        private static AiStep Stay(List<AiStep> acts) => acts.Where(a => a.Kind == "overwatch" || a.Kind == "cover" || a.Kind == "wait").OrderByDescending(a => a.Score).First();
 
         private static bool EndsTurn(AiStep a) => a.Kind == "wait" || a.Kind == "overwatch" || a.Kind == "cover" || a.Kind == "suppress" || a.Kind == "stance";
 
