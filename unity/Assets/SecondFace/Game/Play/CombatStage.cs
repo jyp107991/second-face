@@ -58,22 +58,8 @@ namespace SecondFace.Game.Play
         {
             var v = ViewOf(u);
             var until = Time.time + PlaceholderUnitView.LegSeconds * (_legsLeft.GetValueOrDefault(u) + 1) + (v?.LeadInBound ?? 0f);
-            // (ruled 2026-12-03, P3: the move's end is the arrival, before its end turn; "done standing" is Stood's)
-            while (v != null && v.Walking && Time.time < until) yield return null;
-            RaiseEnd(u);
-        }
-
-        /// <summary>The most a body's end turn may take after its arrival (s), the slowest pace's half turn and beat with room (P3's bound).</summary>
-        public const float StandBound = 3f;
-
-        /// <summary>(ruled 2026-12-03, P3) Done standing: after its arrival, the walk's end turn has run (within <see cref="StandBound"/>; a body
-        /// past it is logged and left).</summary>
-        private IEnumerator Stood(BattleUnit u)
-        {
-            var v = ViewOf(u);
-            var until = Time.time + StandBound;
             while (v != null && v.Moving && Time.time < until) yield return null;
-            if (v != null && v.Moving) Debug.LogWarning($"Combat: {u?.C?.Id} not done standing {StandBound:0.0} s after its arrival: the hand-over goes on");
+            RaiseEnd(u);
         }
 
         // ---- F3: watched moves walked on while the fight goes on (ruled 2026-11-28) ---------------------------------------------
@@ -95,7 +81,7 @@ namespace SecondFace.Game.Play
         private void RaiseEnds()
         {
             if (_ends.Count == 0) return;
-            foreach (var u in _ends.Keys.ToList()) { var v = ViewOf(u); if (v == null || !v.Walking) RaiseEnd(u); }
+            foreach (var u in _ends.Keys.ToList()) { var v = ViewOf(u); if (v == null || !v.Moving) RaiseEnd(u); }
         }
 
         private IEnumerator Beat(float seconds, bool theirs) => CombatFx.Wait(_pace.Seconds(seconds, theirs));
@@ -228,7 +214,6 @@ namespace SecondFace.Game.Play
                 if (_overlay != null) land.y = _overlay.GroundY(land.x, land.z, from.y);
                 PlaceholderUnitView.ArcPoints(from + Vector3.up * 1.5f, land, _arc);
                 _camera?.Frame(from, land, theirs);
-                v.FaceNext(r.Throw.Facing);
                 yield return v.OnThrow(_arc, a.Item);
                 _events.Clear(); Floats.FromThrow(r.Throw, _events, Strings.Get); Floats_(_events, shown);
                 _camera?.Release();
@@ -238,7 +223,6 @@ namespace SecondFace.Game.Play
                 var d = BodyOf(h.Defender);
                 if (v?.Body == null || d == null) continue;
                 _camera?.Frame(v.Body.position, d.position, theirs);
-                v.FaceNext(h.Facing);
                 yield return v.OnAim(d.position);
                 var rounds = Mathf.Max(1, h.Result?.RoundsFired ?? 1);
                 for (var i = 0; i < rounds; i++) yield return v.OnFire(d.position + Vector3.up * 1.1f + Random.insideUnitSphere * (h.Kind == "suppress" ? 1.2f : 0.2f), h.Kind != "suppress", i, rounds);
@@ -332,24 +316,21 @@ namespace SecondFace.Game.Play
                             try { MoveBegun?.Invoke(u, body, from, goal, metres, corners); }
                             finally { BeginAtJoint = false; }
                         }))
-                    { _legsLeft[u] = _legsLeft.GetValueOrDefault(u) + 1; _queuedTo[u] = goal; v.FaceWalk(moved.Facing); }
+                    { _legsLeft[u] = _legsLeft.GetValueOrDefault(u) + 1; _queuedTo[u] = goal; }
                     else
                     {
-                        // (P3: a move begins once the last is done standing, its end turn run)
-                        if (chained) { yield return Arrive(u); yield return Stood(u); }
+                        if (chained) yield return Arrive(u);
                         MoveBegun?.Invoke(u, body, from, goal, metres, corners);
                         _ends[u] = (body, goal); _queuedTo.Remove(u);
-                        v.FaceWalk(moved.Facing);
                         yield return v.OnMove(goal, corners, false);
-                        if (!v.Walking) RaiseEnd(u);
+                        if (!v.Moving) RaiseEnd(u);
                     }
                 }
                 else
                 {
-                    if (chained) { yield return Arrive(u); yield return Stood(u); }
+                    if (chained) yield return Arrive(u);
                     MoveBegun?.Invoke(u, body, from, goal, metres, corners);
                     _walkingNow = u;
-                    v.FaceWalk(moved.Facing);
                     try { yield return v.OnMove(goal, corners, true); }
                     finally { _walkingNow = null; }
                     MoveEnded?.Invoke(u, body, goal);
@@ -362,7 +343,6 @@ namespace SecondFace.Game.Play
                 WalkUnseen?.Invoke(u, body, corners);
                 yield return v.OnMove(goal, corners, false);
                 moved = _battle.Moved(u, goalX, goalZ, Mathf.Max(0.5f, metres));
-                v.FaceWalk(moved.Facing);
                 PlaceY(u, goalX, goalZ, goal.y);
                 if (moved.Reactions.Count > 0) yield return Arrive(u);
             }
@@ -373,7 +353,6 @@ namespace SecondFace.Game.Play
                 var wv = ViewOf(r.Attacker);
                 if (wv?.Body == null) continue;
                 var struck = r.Result != null && r.Result.Hits.Any(h => h.Hit);
-                wv.FaceNext(r.Facing);
                 yield return wv.OnAim(body.position);
                 yield return wv.OnFire(body.position + Vector3.up * 1.1f + (struck ? Vector3.zero : Random.insideUnitSphere * 0.9f), struck, 0);
                 if (struck) v.OnHit(wv.Body.position, r.Result.Hits.First(h => h.Hit).Part, "hit");
@@ -400,7 +379,6 @@ namespace SecondFace.Game.Play
             yield return Arrive(att);
             var a = av.Body; var d = dv.Body;
             _camera?.Frame(a.position, d.position, theirs);
-            av.FaceNext(_battle.Face(att, def.PX, def.PZ, aims: true));
             yield return av.OnAim(d.position);
             var pic = Floats.Picture(_battle);
             var hit = _battle.Attack(att, def, aimed, burst);
@@ -412,7 +390,6 @@ namespace SecondFace.Game.Play
                 var cv = ViewOf(r.Attacker);
                 if (cv?.Body == null) continue;
                 var struck = r.Result != null && r.Result.Hits.Any(h => h.Hit);
-                cv.FaceNext(r.Facing);
                 yield return cv.OnAim(a.position);
                 yield return cv.OnFire(a.position + Vector3.up * 1.1f + (struck ? Vector3.zero : Random.insideUnitSphere * 0.9f), struck, 0);
                 if (struck) av.OnHit(cv.Body.position, "torso", "hit");
@@ -423,7 +400,6 @@ namespace SecondFace.Game.Play
             {
                 var land = WorldOrigin.ToUnity(hit.BlastX, d.position.y, hit.BlastZ);
                 PlaceholderUnitView.ArcPoints(a.position + Vector3.up * 1.5f, land, _arc);
-                av.FaceNext(hit.Facing);
                 yield return av.OnThrow(_arc);
                 _events.Clear(); Floats.FromHit(hit, _events, Strings.Get); Floats_(_events, shown);
             }
@@ -454,7 +430,6 @@ namespace SecondFace.Game.Play
                 var fv = ViewOf(f.Attacker); var tv = ViewOf(f.Defender);
                 if (fv?.Body != null && tv?.Body != null)
                 {
-                    fv.FaceNext(f.Facing);
                     yield return fv.OnAim(tv.Body.position);
                     yield return fv.OnStrike(tv.Body.position, f.Result != null && f.Result.Hits.Any(x => x.Hit));
                 }
@@ -474,7 +449,6 @@ namespace SecondFace.Game.Play
             var av = ViewOf(att); var d = BodyOf(def);
             if (av?.Body == null || d == null) yield break;
             _camera?.Frame(av.Body.position, d.position, false);
-            av.FaceNext(_battle.Face(att, def.PX, def.PZ, aims: true));
             yield return av.OnAim(d.position);
             var pic = Floats.Picture(_battle);
             var h = _battle.Suppress(att, def);
@@ -502,7 +476,6 @@ namespace SecondFace.Game.Play
             var land = WorldOrigin.ToUnity(t.X, at.y, t.Z);
             if (_overlay != null) land.y = _overlay.GroundY(land.x, land.z, at.y);
             PlaceholderUnitView.ArcPoints(from + Vector3.up * 1.5f, land, _arc);
-            v.FaceNext(t.Facing);
             yield return v.OnThrow(_arc, item);
             var shown = new Dictionary<BattleUnit, int>();
             _events.Clear(); Floats.FromThrow(t, _events, Strings.Get); Floats_(_events, shown);
