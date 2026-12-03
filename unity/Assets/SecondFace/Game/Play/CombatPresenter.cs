@@ -292,7 +292,7 @@ namespace SecondFace.Game.Play
                 _along = _plan.Along(at, _along);
                 left = _plan.Length - _along;
                 if (_now != null && _now.Count >= 2) left = Mathf.Min(left, Mathf.Max(0f, Arrival.Length(_joined) - Arrival.Along(_now, at, out _)));
-                limit = _plan.Limit(_along, pace);
+                limit = _plan.Limit(_along, pace, Time.deltaTime);
             }
             else { var d = goal - at; d.y = 0f; left = d.magnitude; }
             var v = ag.velocity; v.y = 0f;
@@ -335,8 +335,13 @@ namespace SecondFace.Game.Play
             Replan(ag);
         }
 
-        private void Replan(NavMeshAgent ag) =>
-            _plan = ag != null && _route.Count >= 2 ? Arrival.Plan.Of(_route, _v0, _pace, ag.acceleration, ag.acceleration, ag.radius) : null;
+        // (the turns kept on the mesh the agent walks, ruled 2026-12-03: a straight step that meets none of its edges)
+        private void Replan(NavMeshAgent ag)
+        {
+            if (ag == null || _route.Count < 2) { _plan = null; return; }
+            var mask = ag.areaMask;
+            _plan = Arrival.Plan.Of(_route, _v0, _pace, ag.acceleration, ag.acceleration, ag.radius, (a, b) => !NavMesh.Raycast(a, b, out _, mask));
+        }
 
         /// <summary>What is left of the present leg (the walk's loop and its joints read the game's one definition, <see cref="Arrival.Left"/>,
         /// design (i)); with no planned path, the agent's remainingDistance.</summary>
