@@ -12,8 +12,9 @@ namespace SecondFace.Tests
     /// query, each one asked twice back to back and the whole set twice over, answers bit for bit what the old search answered: the old
     /// field's code with its set made per query, kept below as the reference oracle. (2) A query off the ground allocates nothing: 1,000 such
     /// queries with GC.GetAllocatedBytesForCurrentThread unchanged where that read works (it must see a known 4 KB allocation; under dotnet
-    /// it does), else, where it does not (Unity's Mono read 0, r50p), 1,000 queries with GC.CollectionCount(0) unchanged; the proof that ran
-    /// is written to the test's output, with the oracle's own reading beside it.
+    /// it does), else, where it does not (Unity's Mono read 0, r50p), GC.CollectionCount(0) calibrated on the oracle: its search run until it
+    /// raised 2 gen-0 collections (at most 2,000,000 queries, else inconclusive), then as many stamped queries raising none; the proof that
+    /// ran is written to the test's output, with the oracle's own reading beside it.
     /// </summary>
     public sealed class WalkGroundTests
     {
@@ -87,8 +88,8 @@ namespace SecondFace.Tests
             Assert.That(offs.Count, Is.GreaterThanOrEqualTo(100), "queries off the ground (the path that searched)");
             var qs = offs.ToArray();
             const int N = 1000;
-            void Ground() { for (var k = 0; k < N; k++) { var q = qs[k % qs.Length]; ground.Standable(q.X, q.Z, q.Y, out _, out _, out _); } }
-            void Oracle() { for (var k = 0; k < N; k++) { var q = qs[k % qs.Length]; oracle.Standable(q.X, q.Z, q.Y, out _, out _, out _); } }
+            void Ground(int count = N) { for (var k = 0; k < count; k++) { var q = qs[k % qs.Length]; ground.Standable(q.X, q.Z, q.Y, out _, out _, out _); } }
+            void Oracle(int count = N) { for (var k = 0; k < count; k++) { var q = qs[k % qs.Length]; oracle.Standable(q.X, q.Z, q.Y, out _, out _, out _); } }
             Ground(); Oracle();   // (warmed: compiled before anything is read)
             // (does this runner's allocated-bytes read work? it must see a known allocation)
             var p0 = GC.GetAllocatedBytesForCurrentThread();
@@ -100,16 +101,27 @@ namespace SecondFace.Tests
                 var b0 = GC.GetAllocatedBytesForCurrentThread(); Ground(); var b1 = GC.GetAllocatedBytesForCurrentThread();
                 var o0 = GC.GetAllocatedBytesForCurrentThread(); Oracle(); var o1 = GC.GetAllocatedBytesForCurrentThread();
                 TestContext.WriteLine($"WalkGround allocation proof: GC.GetAllocatedBytesForCurrentThread (it read the 4 KB probe as {p1 - p0} B): {N} queries off the ground allocated {b1 - b0} B; the oracle's {o1 - o0} B");
-                Assert.That(b1 - b0, Is.EqualTo(0), $"bytes allocated by {N} queries off the ground (GC.GetAllocatedBytesForCurrentThread)");
+                // (the positive control, ruled 2026-12-03: the read must see the oracle's per-query set, or it is blind and proves nothing)
+                Assert.That(o1 - o0, Is.GreaterThan(0), $"the control: the oracle's {N} queries allocated {o1 - o0} B (the stamped search's {b1 - b0} B): a read that sees nothing proves nothing");
+                Assert.That(b1 - b0, Is.EqualTo(0), $"bytes allocated by {N} stamped queries off the ground: {b1 - b0} B, where the oracle's allocated {o1 - o0} B (GC.GetAllocatedBytesForCurrentThread)");
             }
             else
             {
+                // (ruled 2026-12-03 after r51e: a proof that cannot tell the two searches apart proves nothing, and 1,000 queries of the oracle
+                // raised no collection in Unity's Mono either. Calibrated: the oracle's search in batches until gen-0 collections rose by 2,
+                // capped at 2,000,000 queries (else inconclusive, never a pass); then as many stamped queries, which must raise none)
+                const int Batch = 1000; const long Cap = 2000000;
                 GC.Collect(); GC.WaitForPendingFinalizers(); GC.Collect();
-                var c0 = GC.CollectionCount(0); Ground(); var c1 = GC.CollectionCount(0);
+                var d0 = GC.CollectionCount(0); long n = 0;
+                while (GC.CollectionCount(0) - d0 < 2 && n < Cap) { Oracle(Batch); n += Batch; }
+                var oc = GC.CollectionCount(0) - d0;
+                if (oc < 2) Assert.Inconclusive($"GC.CollectionCount(0) (the allocated-bytes read does not work here: the 4 KB probe read as {p1 - p0} B): the oracle's {n} queries raised {oc} gen-0 collection(s) within the cap of {Cap}: this runner cannot tell the searches apart");
                 GC.Collect(); GC.WaitForPendingFinalizers(); GC.Collect();
-                var d0 = GC.CollectionCount(0); Oracle(); var d1 = GC.CollectionCount(0);
-                TestContext.WriteLine($"WalkGround allocation proof: GC.CollectionCount(0) (the allocated-bytes read does not work here: the 4 KB probe read as {p1 - p0} B): {N} queries off the ground, {c1 - c0} gen-0 collection(s); the oracle's {d1 - d0}");
-                Assert.That(c1 - c0, Is.EqualTo(0), $"gen-0 collections over {N} queries off the ground (GC.CollectionCount(0))");
+                var c0 = GC.CollectionCount(0);
+                for (long k = 0; k < n; k += Batch) Ground(Batch);
+                var c1 = GC.CollectionCount(0);
+                TestContext.WriteLine($"WalkGround allocation proof: GC.CollectionCount(0), calibrated (the allocated-bytes read does not work here: the 4 KB probe read as {p1 - p0} B): N = {n} queries off the ground; the oracle's raised {oc} gen-0 collection(s), the stamped search's {c1 - c0}");
+                Assert.That(c1 - c0, Is.EqualTo(0), $"gen-0 collections over {n} stamped queries off the ground, where the oracle's raised {oc} (GC.CollectionCount(0), calibrated)");
             }
         }
 
