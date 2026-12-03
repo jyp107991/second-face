@@ -248,6 +248,7 @@ namespace SecondFace.Game.Play
         /// the way onto the battle's goal, FightMoveTests).</summary>
         public event System.Action<BattleUnit, Transform, Vector3, Vector3, float, IReadOnlyList<Vector3>> MoveBegun;
         public event System.Action<BattleUnit, Transform, Vector3> MoveEnded;
+        public static bool JointBeginTemp;
         /// <summary>Each move walked out of the player's sight (not waited for), as its walk begins: the unit, its body and the planned
         /// path's corners its walk reads, frame by frame, while the fight goes on (the tests: they stay the move's own, FightMoveTests).</summary>
         public event System.Action<BattleUnit, Transform, IReadOnlyList<Vector3>> WalkUnseen;
@@ -296,6 +297,7 @@ namespace SecondFace.Game.Play
                 // all the way onto it, CombatPresenter)
                 moved = _battle.Moved(u, goalX, goalZ, Mathf.Max(0.5f, metres));
                 PlaceY(u, goalX, goalZ, goal.y);
+                Debug.Log($"TraceTemp STAGE f{Time.frameCount} {u.C.Id} theirs {theirs} record {record != null} chained {chained} moving {v.Moving} reactions {moved.Reactions.Count} metres {metres:0.000} ends {_ends.ContainsKey(u)}");
                 if (record == null && moved.Reactions.Count == 0)
                 {
                     // nothing to play at its end: walked on while the next decision is taken; the same unit's next move walks on through
@@ -308,7 +310,7 @@ namespace SecondFace.Game.Play
                             MoveEnded?.Invoke(u, body, was);
                             _ends[u] = (body, goal);
                             if (_legsLeft.TryGetValue(u, out var n)) _legsLeft[u] = System.Math.Max(0, n - 1);
-                            MoveBegun?.Invoke(u, body, from, goal, metres, corners);
+                            JointBeginTemp = true; MoveBegun?.Invoke(u, body, from, goal, metres, corners); JointBeginTemp = false;
                         }))
                     { _legsLeft[u] = _legsLeft.GetValueOrDefault(u) + 1; _queuedTo[u] = goal; }
                     else
@@ -328,6 +330,7 @@ namespace SecondFace.Game.Play
                     try { yield return v.OnMove(goal, corners, true); }
                     finally { _walkingNow = null; }
                     MoveEnded?.Invoke(u, body, goal);
+                    Debug.Log($"TraceTemp STAGEEND f{Time.frameCount} {u.C.Id} reactions {moved.Reactions.Count}");
                 }
             }
             else
@@ -352,6 +355,7 @@ namespace SecondFace.Game.Play
                 if (struck) v.OnHit(wv.Body.position, r.Result.Hits.First(h => h.Hit).Part, "hit");
                 _events.Clear(); Floats.FromHit(r, _events, Strings.Get); Floats_(_events, shown);
             }
+            if (moved.Reactions.Count > 0) Debug.Log($"TraceTemp STAGEREACTED f{Time.frameCount} {u.C.Id}");
             ShowChanges(pic, shown);
             if (!u.Alive && !_fallen.Contains(u)) Fell(u, body.position + body.forward);
             if (record != null)

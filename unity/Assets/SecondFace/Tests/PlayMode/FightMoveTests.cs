@@ -58,7 +58,7 @@ namespace SecondFace.Tests
             public readonly List<Vector3> Corners = new();
             /// <summary>F3: walked on into the same unit's next move (<see cref="Next"/>) through its goal, in the frame it ended; its
             /// speed as it began (<see cref="V0"/>: at a joint, the speed it came through it at).</summary>
-            public bool Joined; public Move Next; public float V0; public int EndFrame = -1;
+            public bool Joined; public Move Next; public float V0; public int EndFrame = -1; public bool QueuedTemp;
             /// <summary>The body's agent's radius and acceleration as the move began (a fallen body may be gone by the judging).</summary>
             public float Radius = 0.28f, TurnAccel = 6f;
         }
@@ -769,6 +769,7 @@ namespace SecondFace.Tests
             void MoveBegin(BattleUnit u, Transform body, Vector3 from, Vector3 goal, float metres, IReadOnlyList<Vector3> corners)
             {
                 inMove.Add(u);
+                Debug.Log($"TraceTemp CBEGIN f{Time.frameCount} {u.C.Id} joint {Combat.JointBeginTemp} pending {string.Join(",", goalChecks.Where(x => x.U == u).Select(x => x.Frame))}");
                 goalChecks.RemoveAll(x => x.U == u && x.Frame == Time.frameCount);   // (a next leg begun at the joint: not the move's last end)
             }
             void MoveEnd(BattleUnit u, Transform body, Vector3 goal)
@@ -776,6 +777,7 @@ namespace SecondFace.Tests
                 moveEnds++;
                 inMove.Remove(u);
                 goalChecks.Add((u, goal, Time.frameCount));
+                Debug.Log($"TraceTemp CEND f{Time.frameCount} {u.C.Id} off {FlatTo(WorldOrigin.ToUnity(u.PX, goal.y, u.PZ), goal) * 1000f:0.0}");
                 var f = body != null ? body.GetComponentInChildren<SecondFace.Game.Fighting.Fighter>() : null;
                 if (f != null && (f.Current == "cover_down" || f.Applying == "cover_down") && bad.Count < 30) bad.Add($"{u.C.Id}: its move's end read with cover_down begun");
             }
@@ -788,7 +790,7 @@ namespace SecondFace.Tests
             {
                 while (c.Active && Time.realtimeSinceStartup - t0 < 480f && decisions < 60)
                 {
-                    if (c.PlayersTurn) yield return c.PlayerTurnByAi();
+                    if (c.PlayersTurn) { Debug.Log($"TraceTemp PTURN begin f{Time.frameCount}"); yield return c.PlayerTurnByAi(); Debug.Log($"TraceTemp PTURN end f{Time.frameCount}"); }
                     yield return null;
                     if (!c.Active) break;
                     frames++;
@@ -813,6 +815,7 @@ namespace SecondFace.Tests
                     {
                         goalChecks.Remove(x); goalsRead++;
                         var off = FlatTo(WorldOrigin.ToUnity(x.U.PX, x.Goal.y, x.U.PZ), x.Goal);
+                        Debug.Log($"TraceTemp CREAD end f{x.Frame} read f{Time.frameCount} {x.U.C.Id} off {off * 1000f:0.0}");
                         if (off > 0.01f && bad.Count < 30) bad.Add($"{x.U.C.Id}: at its move's end its place {off * 1000f:0.0} mm from the move's goal");
                     }
                     // (1) every end not handed to a walk shifted within the design latency, 2 frames (a standing unit's waits for its clear,
@@ -1160,7 +1163,7 @@ namespace SecondFace.Tests
                     if (mag != null) { var v0 = mag.velocity; v0.y = 0f; m.V0 = v0.magnitude; }
                     // (a joint: the same unit's last move ended in this frame, walked on into this one, F3)
                     var prev = watch.Moves.LastOrDefault(o => o.Unit == m.Unit && o.Done);
-                    if (prev != null && prev.EndFrame == Time.frameCount) { prev.Joined = true; prev.Next = m; }
+                    if (prev != null && prev.EndFrame == Time.frameCount) { prev.Joined = true; prev.Next = m; prev.QueuedTemp = Combat.JointBeginTemp; }
                     if (body.GetComponent<UnityEngine.AI.NavMeshAgent>() is { } bag) { m.Radius = bag.radius; m.TurnAccel = bag.acceleration; }
                     foreach (var o in watch.Moves) if (o.Unit == m.Unit && o.Done && !o.Cut && Time.time - o.EndTime <= AfterSeconds) o.Cut = true;
                     watch.Moves.Add(m); watch.Now = m;
@@ -1228,6 +1231,7 @@ namespace SecondFace.Tests
                     if (m.Joined)
                     {
                         joints++;
+                        Debug.Log($"TraceTemp JUDGED {who} queued {m.QueuedTemp}");
                         var n = m.Next;
                         float turnA = m.TurnAccel, width = m.Radius;
                         var inn = F(m.Corners[^1]) - F(m.Corners[m.Corners.Count - 2]);

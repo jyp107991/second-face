@@ -299,7 +299,39 @@ namespace SecondFace.Game.Play
             var s = Mathf.Min(Arrival.Top(pace, left, Time.deltaTime), limit);
             ag.speed = s;
             Command(ag, s, v.magnitude, pace);
+            RecTemp(ag, left, limit, s, v.magnitude);
             return Arrival.Legs(v.magnitude, left, damp);
+        }
+
+        private struct RecTempS { public int F; public float T, LeftNow, Left, Along, Len, Limit, S, V, Thr, Face, Lat; public int Legs; public bool Pending; }
+        private readonly RecTempS[] _recTemp = new RecTempS[600]; private int _recTempN;
+        private void RecTemp(NavMeshAgent ag, float left, float limit, float s, float v)
+        {
+            var r = new RecTempS { F = Time.frameCount, T = Time.time, LeftNow = LeftNow(ag), Left = left, Along = _along, Len = _plan != null ? _plan.Length : 0f, Limit = limit, S = s, V = v,
+                Thr = v * Time.deltaTime + Arrived, Legs = _legs.Count, Pending = ag.pathPending, Face = float.NaN, Lat = float.NaN };
+            if (_plan != null && _plan.Line.Count >= 2 && Body != null)
+            {
+                var tan = _plan.At(Mathf.Min(_plan.Length, _along + 0.05f)) - _plan.At(Mathf.Max(0f, _along - 0.05f)); tan.y = 0f;
+                var fw = Body.forward; fw.y = 0f;
+                if (tan.sqrMagnitude > 1e-8f && fw.sqrMagnitude > 1e-8f) r.Face = Vector3.SignedAngle(fw, tan, Vector3.up);
+                var p = _plan.At(_along) - ag.transform.position; p.y = 0f; r.Lat = p.magnitude;
+            }
+            _recTemp[_recTempN % _recTemp.Length] = r; _recTempN++;
+        }
+        private void DumpTemp()
+        {
+            var id = Unit?.C?.Id;
+            var turns = _plan != null ? string.Join(" ", System.Linq.Enumerable.Select(_plan.Turns, t => $"[{t.S0:0.000}-{t.S1:0.000} v{t.V:0.000} cos{t.CosT:0.000}]")) : "-";
+            Debug.Log($"TraceTemp GIVEUP f{Time.frameCount} {id} legs {_legs.Count} plan {(_plan != null ? _plan.Length : 0f):0.000} turns {turns} recs {_recTempN}");
+            var n = Mathf.Min(_recTempN, _recTemp.Length); var sb = new System.Text.StringBuilder();
+            for (var k = 0; k < n; k++)
+            {
+                var i = _recTempN - n + k; var r = _recTemp[i % _recTemp.Length];
+                var prevLegs = k > 0 ? _recTemp[(i - 1) % _recTemp.Length].Legs : -1;
+                if (!(k % 6 == 0 || n - k <= 20 || r.Legs != prevLegs)) continue;
+                sb.Append($"TraceTemp GU {id} f{r.F} t{r.T:0.000} legs {r.Legs} pend {(r.Pending ? 1 : 0)} leftNow {r.LeftNow:0.000} left {r.Left:0.000} along {r.Along:0.000}/{r.Len:0.000} limit {r.Limit:0.000} s {r.S:0.000} v {r.V:0.000} thr {r.Thr:0.000} face {r.Face:0.0} lat {r.Lat:0.000}\n");
+            }
+            Debug.Log(sb.ToString());
         }
 
         /// <summary>The command on the channel the agent applies in its next step, its velocity (the bare-agent probe, u19, 2026-11-28: a
@@ -333,6 +365,7 @@ namespace SecondFace.Game.Play
             _route.Clear(); if (path != null) _route.AddRange(path);
             var v = ag.velocity; v.y = 0f; _v0 = v.magnitude; _pace = pace; _along = 0f;
             Replan(ag);
+            Debug.Log($"TraceTemp BEGIN f{Time.frameCount} {Unit?.C?.Id} corners {_route.Count} v0 {_v0:0.000} pace {pace:0.000} plan {(_plan != null ? _plan.Length : 0f):0.000} turns {(_plan != null ? _plan.Turns.Count : 0)} legs {_legs.Count}");
         }
 
         private void Replan(NavMeshAgent ag) =>
@@ -366,6 +399,7 @@ namespace SecondFace.Game.Play
             for (var k = 1; k < path.Count; k++) _route.Add(path[k]);
             Replan(Agent);
             Join();
+            Debug.Log($"TraceTemp QUEUE f{Time.frameCount} {Unit?.C?.Id} legs {_legs.Count} leftNow {(Agent != null ? LeftNow(Agent) : -1f):0.000} v {(Agent != null ? Agent.velocity.magnitude : -1f):0.000} along {_along:0.000} plan {(_plan != null ? _plan.Length : 0f):0.000} turns {(_plan != null ? _plan.Turns.Count : 0)}");
             return true;
         }
 
@@ -407,6 +441,7 @@ namespace SecondFace.Game.Play
         /// body left where it stands (the fight's move tests report it off its goal); the last goal.</summary>
         private Vector3 Unwalked(Vector3 goal)
         {
+            if (_legs.Count > 0) DumpTemp();
             if (_legs.Count > 0) Debug.LogWarning($"Combat: a walk gave up with {_legs.Count} leg(s) still queued ({Unit?.C?.Id})");
             while (_legs.Count > 0) { var next = _legs[0]; _legs.RemoveAt(0); goal = next.Goal; next.Joint?.Invoke(); }
             return goal;
@@ -438,6 +473,7 @@ namespace SecondFace.Game.Play
                     {
                         if (AtJoint(ag) || (_legs.Count > 0 && !ag.pathPending && LeftNow(ag) <= Arrived))
                         {
+                            Debug.Log($"TraceTemp JOINT f{Time.frameCount} {Unit?.C?.Id} atJoint {AtJoint(ag)} leftNow {LeftNow(ag):0.000} v {ag.velocity.magnitude:0.000} legs {_legs.Count} along {_along:0.000}/{(_plan != null ? _plan.Length : 0f):0.000}");
                             var next = _legs[0]; _legs.RemoveAt(0);
                             goal = next.Goal; _now = next.Path; Join();
                             w.GoTo(goal, 0f); t0 = Time.time;
@@ -471,6 +507,7 @@ namespace SecondFace.Game.Play
                     {
                         if (AtJoint(ag) || (_legs.Count > 0 && !ag.pathPending && LeftNow(ag) <= Arrived))
                         {
+                            Debug.Log($"TraceTemp JOINT f{Time.frameCount} {Unit?.C?.Id} atJoint {AtJoint(ag)} leftNow {LeftNow(ag):0.000} v {ag.velocity.magnitude:0.000} legs {_legs.Count} along {_along:0.000}/{(_plan != null ? _plan.Length : 0f):0.000}");
                             var next = _legs[0]; _legs.RemoveAt(0);
                             goal = next.Goal; _now = next.Path; Join();
                             ag.SetDestination(goal); t0 = Time.time;
