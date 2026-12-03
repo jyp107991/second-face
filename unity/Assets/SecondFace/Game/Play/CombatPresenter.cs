@@ -31,22 +31,13 @@ namespace SecondFace.Game.Play
         IEnumerator OnMove(Vector3 goal, IReadOnlyList<Vector3> path, bool wait = true);
         /// <summary>Still walking a walk begun without waiting, its lead-in included (the turn and break from cover, the rise from
         /// prone: a walk begun without waiting is under way from OnMove's start, ruled 2026-11-29).</summary>
-        /// (Ruled 2026-12-03, P1: and on through the walk's end turn, from the walker's stop frame: done standing when false.)
         bool Moving { get; }
-        /// <summary>(Ruled 2026-12-03, P3) The walk itself under way, its lead-in included: false from its arrival, the move's end (its
-        /// MoveEnded), before any end turn.</summary>
-        bool Walking { get; }
         /// <summary>The most the lead-in under way may still take (s), from its own bound; 0 when none (Arrive's patience).</summary>
         float LeadInBound { get; }
         /// <summary>Walks on to <paramref name="goal"/> along <paramref name="path"/> (its first corner the walk's present goal) after
         /// the walk under way, through that goal without braking (F3); <paramref name="atJoint"/> is called as the body turns onto
         /// it. False when no walk begun without waiting is under way (the caller walks it as a move of its own).</summary>
         bool Queue(Vector3 goal, IReadOnlyList<Vector3> path, System.Action atJoint);
-        /// <summary>The logical facing of the action presented next (Core's BattleHit/ThrowResult .Facing; ruled 2026-12-03): its turn
-        /// goes exactly there, never to the target's body.</summary>
-        void FaceNext(double facing);
-        /// <summary>The logical facing the walk under way ends on (Core's MoveOutcome.Facing), turned to as it ends.</summary>
-        void FaceWalk(double facing);
         /// <summary>Turns to face a point and raises the weapon (A3, A4: aim; the placeholder only turns).</summary>
         IEnumerator OnAim(Vector3 at);
         /// <summary>One round fired at a point (A3: muzzle flash, recoil, shell, tracer); <paramref name="hit"/> whether it
@@ -223,9 +214,6 @@ namespace SecondFace.Game.Play
         public CombatPace Pace { get; set; } = CombatPace.Normal;
         public bool Theirs { get; }
         public bool Moving => _walking;
-        public bool Walking => _walking;
-        /// <summary>(P1) A walk begun without waiting ended (raised in the frame it ended, from its own coroutine).</summary>
-        public event System.Action Stopped;
         public float LeadInBound => 0f;
         public bool Grounded
         {
@@ -270,7 +258,6 @@ namespace SecondFace.Game.Play
             yield return run;
             _walking = false;
             _walk = null;
-            Stopped?.Invoke();
         }
 
         /// <summary>A fight's move is there when its agent is this near its spot (m).</summary>
@@ -300,27 +287,18 @@ namespace SecondFace.Game.Play
         {
             var at = ag.transform.position;
             float left, limit = pace;
-            float t41p = -1f, t41j = -1f;
             if (_plan != null && _plan.Line.Count >= 2)
             {
                 _along = _plan.Along(at, _along);
-                left = _plan.Length - _along; t41p = left;
-                if (_now != null && _now.Count >= 2) { left = Mathf.Min(left, Mathf.Max(0f, Arrival.Length(_joined) - Arrival.Along(_now, at, out _))); t41j = Mathf.Max(0f, Arrival.Length(_joined) - Arrival.Along(_now, at, out _)); }
+                left = _plan.Length - _along;
+                if (_now != null && _now.Count >= 2) left = Mathf.Min(left, Mathf.Max(0f, Arrival.Length(_joined) - Arrival.Along(_now, at, out _)));
                 limit = _plan.Limit(_along, pace, Time.deltaTime);
             }
             else { var d = goal - at; d.y = 0f; left = d.magnitude; }
             var v = ag.velocity; v.y = 0f;
             var s = Mathf.Min(Arrival.Top(pace, left, Time.deltaTime), limit);
             ag.speed = s;
-            var t41a = _along;
             Command(ag, s, v.magnitude, pace);
-            // TEMP u50d traces (c, d): each frame of a fight's move braking (its last 0.7 m, or held below its pace for a turn), as the game commands it
-            if (left < 0.7f || limit < pace - 1e-4f || Time.frameCount - _t41Begun <= 3)
-            {
-                var vs = ag.velocity; vs.y = 0f;
-                Debug.Log($"TRACE41w: {Unit?.C?.Id} f{Time.frameCount} at ({at.x:0.0000}, {at.z:0.0000}) along {t41a:0.0000}->{_along:0.0000} left {left:0.0000} (plan {t41p:0.0000}, joined {t41j:0.0000}) "
-                          + $"pace {pace:0.0000} lim {limit:0.0000} top {Arrival.Top(pace, left, Time.deltaTime):0.0000} s {s:0.0000} v {v.magnitude:0.0000} set {vs.magnitude:0.0000} dt {Time.deltaTime * 1000f:0.0} legs {_legs.Count} walker {_walker != null} pending {ag.pathPending}");
-            }
             return Arrival.Legs(v.magnitude, left, damp);
         }
 
@@ -354,13 +332,11 @@ namespace SecondFace.Game.Play
         // legs on both sides of it, and the body keeps to the line through the leg's switch)
         private readonly List<Vector3> _route = new();
         private Arrival.Plan _plan; private float _along, _v0, _pace, _floor;
-        private int _t41Begun = -100;   // TEMP u50d
 
         private void Begin(NavMeshAgent ag, IReadOnlyList<Vector3> path, float pace)
         {
             _route.Clear(); if (path != null) _route.AddRange(path);
             var v = ag.velocity; v.y = 0f; _v0 = v.magnitude; _pace = pace; _along = 0f;
-            _t41Begun = Time.frameCount; Debug.Log($"TRACE41w: {Unit?.C?.Id} f{Time.frameCount} BEGIN v0 {_v0:0.0000} pace {pace:0.0000} path {path?.Count ?? 0} at ({ag.transform.position.x:0.0000}, {ag.transform.position.z:0.0000})");
             // (the slowest the played gait can render, ruled 2026-12-03: a walk's, Arrival.WalkFloor; a sneak, crouched at its own pace, has none)
             var anim = Speed == null && Body != null ? Body.GetComponentInChildren<Animator>() : null;
             _floor = anim != null ? Arrival.WalkFloor(anim) : 0f;
@@ -536,17 +512,12 @@ namespace SecondFace.Game.Play
             }
         }
 
-        private double _next = double.NaN;
-        public void FaceNext(double facing) => _next = facing;
-        public void FaceWalk(double facing) { }
-
         public IEnumerator OnAim(Vector3 at)
         {
             if (Body == null) yield break;
             var to = at - Body.position; to.y = 0f;
-            var next = _next; _next = double.NaN;
-            if (double.IsNaN(next) && to.sqrMagnitude < 0.01f) yield break;
-            var from = Body.rotation; var goal = !double.IsNaN(next) ? Quaternion.Euler(0f, (float)next, 0f) : Quaternion.LookRotation(to.normalized, Vector3.up);
+            if (to.sqrMagnitude < 0.01f) yield break;
+            var from = Body.rotation; var goal = Quaternion.LookRotation(to.normalized, Vector3.up);
             var secs = Mathf.Max(0.05f, Pace.Seconds(0.25f, Theirs));
             for (var t = 0f; t < 1f; t += Time.deltaTime / secs) { if (Body == null) yield break; Body.rotation = Quaternion.Slerp(from, goal, t); yield return null; }
             if (Body != null) Body.rotation = goal;
