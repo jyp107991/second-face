@@ -376,25 +376,40 @@ namespace SecondFace.Tests
             Assert.That(walk.OpenConversation(them.GetComponent<Interactable>(), talk), Is.True, "a conversation open");
             yield return Wait(ConversationCamera.Blend + 0.2f);
             Assert.That(Live(cam), Is.Not.EqualTo(RigCamera(walk)), "the conversation's camera live (else this set-up proves nothing)");
-            var began = Time.time;   // (the frame the fight begins and the conversation's camera hands over)
-            Assert.That(c.Begin(them), Is.True, "the fight begun");
-            Assert.That(walk.Conversation == null || !walk.Conversation.IsOpen, Is.True, "the conversation closed as the fight began");
-            yield return null;
-            Assert.That(Live(cam), Is.EqualTo(RigCamera(walk)), "the rig's camera live from the fight's first frame");
-            // the fight's view eases in, as the overhead rule allows (ruled 2026-11-28; no cut asserted): from the next frame the brain
-            // blends with the rig's camera as its target, and the blend is over by its own time and one frame
-            var ease = BlendNow(cam);
-            Assert.That(ease.Blending, Is.True, "the brain blending toward the fight's view from the next frame");
-            Assert.That(ease.To, Is.EqualTo(RigCamera(walk)), "the blend's target the rig's camera");
-            Assert.That(ease.Duration, Is.GreaterThan(0f), "a blend with a length");
-            while (Time.time - began < ease.Duration) yield return null;
-            yield return null;
-            Assert.That(BlendNow(cam).Blending, Is.False, $"the blend over by its own time ({ease.Duration:0.00} s) and one frame");
-            yield return Wait(ConversationCamera.Blend + 0.3f);
-            Assert.That(Object.FindAnyObjectByType<ConversationCamera>(), Is.Null, "the conversation's camera gone once its blend is out");
-            yield return MyTurn(walk);
-            Assert.That(Live(cam), Is.EqualTo(RigCamera(walk)), "the rig's camera live at the player's first turn");
-            Assert.That(OnScreen(cam, c.BodyOf(c.Acting)), Is.True, "the player on the screen at their first turn");
+            // (relaunch 52, ruled: the fight starts exactly once; the conversation closed inside its set-up re-entered the hostility
+            // check and started a second fight, r52f: two rosters and two "Combat!")
+            var rosters = 0; var starts = 0;
+            void Count(string m, string st, LogType t)
+            {
+                if (m.StartsWith("Combat: ") && m.Contains("(you, hp ")) rosters++;
+                if (m == "Combat log: Combat!") starts++;
+            }
+            Application.logMessageReceived += Count;
+            try
+            {
+                var began = Time.time;   // (the frame the fight begins and the conversation's camera hands over)
+                Assert.That(c.Begin(them), Is.True, "the fight begun");
+                Assert.That(walk.Conversation == null || !walk.Conversation.IsOpen, Is.True, "the conversation closed as the fight began");
+                yield return null;
+                Assert.That(Live(cam), Is.EqualTo(RigCamera(walk)), "the rig's camera live from the fight's first frame");
+                // the fight's view eases in, as the overhead rule allows (ruled 2026-11-28; no cut asserted): from the next frame the brain
+                // blends with the rig's camera as its target, and the blend is over by its own time and one frame
+                var ease = BlendNow(cam);
+                Assert.That(ease.Blending, Is.True, "the brain blending toward the fight's view from the next frame");
+                Assert.That(ease.To, Is.EqualTo(RigCamera(walk)), "the blend's target the rig's camera");
+                Assert.That(ease.Duration, Is.GreaterThan(0f), "a blend with a length");
+                while (Time.time - began < ease.Duration) yield return null;
+                yield return null;
+                Assert.That(BlendNow(cam).Blending, Is.False, $"the blend over by its own time ({ease.Duration:0.00} s) and one frame");
+                yield return Wait(ConversationCamera.Blend + 0.3f);
+                Assert.That(Object.FindAnyObjectByType<ConversationCamera>(), Is.Null, "the conversation's camera gone once its blend is out");
+                yield return MyTurn(walk);
+                Assert.That(Live(cam), Is.EqualTo(RigCamera(walk)), "the rig's camera live at the player's first turn");
+                Assert.That(OnScreen(cam, c.BodyOf(c.Acting)), Is.True, "the player on the screen at their first turn");
+                Assert.That(rosters, Is.EqualTo(1), "the fight started once: one roster");
+                Assert.That(starts, Is.EqualTo(1), "the fight started once: one \"Combat!\"");
+            }
+            finally { Application.logMessageReceived -= Count; }
         }
 
         // ---- B1, B2, B4, B5, B6, B8 ---------------------------------------------------------------------------------

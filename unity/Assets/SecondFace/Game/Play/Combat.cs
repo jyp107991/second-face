@@ -47,6 +47,12 @@ namespace SecondFace.Game.Play
         /// before that, and a hostility check in that frame started a second fight with the dead still standing on paper
         /// (they came back at the health they had, and the old fight's end then cleared the new one, 2026-11-17).</remarks>
         public bool Active => _battle != null;
+        /// <summary>A fight decided and its set-up running (relaunch 52, ruled): the set-up closes an open conversation, and the close
+        /// re-enters <see cref="Check"/> through the story's settle before the battle exists, which started a second fight over the
+        /// first (r52f: two rosters, the second field taken with the first's carves standing). Set before <see cref="Starting"/> and
+        /// the fight's coroutine, whose set-up runs to the battle before its first wait; cleared when that returns, the battle then
+        /// holding <see cref="Active"/> until the fight ends, or when the set-up aborts.</summary>
+        private bool _starting;
         /// <summary>The fight ended: victory, fled, defeat or truce.</summary>
         public event System.Action<string> Ended;
         /// <summary>A fight is about to start (the game saves).</summary>
@@ -173,13 +179,18 @@ namespace SecondFace.Game.Play
         public bool Check(bool fromTalk = false)
         {
             if (fromTalk) _talkAt = Time.unscaledTime;
-            if (Active || Walkabout?.Walker == null || People == null) return false;
+            if (Active || _starting || Walkabout?.Walker == null || People == null) return false;
             if (People.Settling || Clock < _quietUntil) return false;
             if (Walkabout.Game?.Pc?.Sheet != null && Walkabout.Game.Pc.Sheet.Hp <= 0) return false;   // (down: the defeat is under way)   // (the people the story just moved are still being stood up: looked at again soon)
             var hostile = Turned();
             if (hostile.Count == 0) return false;
-            Starting?.Invoke();   // (saved first: a fight lost goes back to just before it)
-            StartCoroutine(Fight(hostile, Time.unscaledTime - _talkAt < 5f));
+            _starting = true;
+            try
+            {
+                Starting?.Invoke();   // (saved first: a fight lost goes back to just before it)
+                StartCoroutine(Fight(hostile, Time.unscaledTime - _talkAt < 5f));
+            }
+            finally { _starting = false; }
             return true;
         }
 
@@ -221,7 +232,7 @@ namespace SecondFace.Game.Play
         /// turned, the opponent is dead, a fight is on).</summary>
         public bool Begin(Townsperson target = null, PitTerms pit = null)
         {
-            if (Active || Walkabout?.Walker == null || People == null) return false;
+            if (Active || _starting || Walkabout?.Walker == null || People == null) return false;
             var g = Walkabout.Game;
             if (g?.Pc?.Sheet == null || g.Pc.Sheet.Hp <= 0) return false;
             List<Townsperson> hostile;
@@ -239,8 +250,13 @@ namespace SecondFace.Game.Play
             if (hostile.Count == 0) return false;
             _quietUntil = double.NegativeInfinity;
             _talkAt = Time.unscaledTime;
-            Starting?.Invoke();
-            StartCoroutine(Fight(hostile, true, pit));
+            _starting = true;
+            try
+            {
+                Starting?.Invoke();
+                StartCoroutine(Fight(hostile, true, pit));
+            }
+            finally { _starting = false; }
             return true;
         }
 
