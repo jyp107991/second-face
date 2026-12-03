@@ -157,13 +157,25 @@ namespace SecondFace.Game.World
         }
 
         /// <summary>The world back at Unity's origin with nothing placed (tests, a new session).</summary>
-        public static void Reset() { OX = 0; OZ = 0; _pending = Vector3.zero; HeldAgents.Clear(); Holds.Clear(); }
+        public static void Reset() { OX = 0; OZ = 0; _pending = Vector3.zero; HeldAgents.Clear(); Holds.Clear(); InFightRebases = 0; }
+
+        /// <summary>A fight on, from its re-centring to its end (R3, ruled 2026-12-03 22:3xZ and 22:5xZ: the ground does not change under a
+        /// fight; set by the fight): the keeper defers a rebase to the fight's end (the fight's area, some 70 m across, stands within 32 m of
+        /// the origin once re-centred, far within a float's precision), and a rebase called during one is said and counted.</summary>
+        public static System.Func<bool> Fighting;
+        /// <summary>Rebases called during a fight since the world began (expected 0).</summary>
+        public static int InFightRebases { get; private set; }
 
         /// <summary>Moves the world by <paramref name="delta"/> (Unity m, whole steps in x and z): the rebase's first frame (the roots and
         /// the physics' poses, every holder told, the agents held); the second follows in the next frame (<see cref="Keeper"/>).</summary>
         public static void Rebase(Vector3 delta)
         {
             if (delta == Vector3.zero) return;
+            if (Fighting != null && Fighting())
+            {
+                InFightRebases++;
+                Debug.LogWarning($"WorldOrigin: a rebase by ({delta.x:0}, {delta.z:0}) m called during a fight ({InFightRebases} so far; none is expected, R3)");
+            }
             if (_pending != Vector3.zero) Settle();   // (a second rebase before the first's second frame: that one finished first)
             Keeper.Ensure();
             // the agents held: their bodies move with the roots; their agents would put them back where they stood
@@ -272,6 +284,7 @@ namespace SecondFace.Game.World
             {
                 if (_pending != Vector3.zero) Settle();
                 if (Leader == null) return;
+                if (Fighting != null && Fighting()) return;   // (deferred to the fight's end, R3)
                 var d = ShiftFor(Leader.position);
                 if (d == Vector3.zero) return;
                 // (a sequence in flight holds it off, unless the walker is past the hard box)

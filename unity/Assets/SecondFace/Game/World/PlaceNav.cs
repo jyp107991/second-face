@@ -49,6 +49,20 @@ namespace SecondFace.Game.World
         /// <summary>A root whose hierarchy is the world's own static geometry (the streamer's terrain, the scatter's props): the NavMesh
         /// is built from these and the places alone.</summary>
         public static void WorldGeometry(Transform root) { if (root != null && !Grounds.Contains(root)) Grounds.Add(root); }
+
+        /// <summary>The live places whose nav box meets a box along x and z (Unity's frame), as ids put into <paramref name="into"/>, tagged
+        /// apart from chunks' (WorldNav's signature of what can change its build, R3, ruled 2026-12-03 22:5xZ). The places the build
+        /// collects (<see cref="WorldSources"/>): active, standing; a place taken away and put back is another object, another id.</summary>
+        public static void LiveMeeting(float x0, float z0, float x1, float z1, List<long> into)
+        {
+            foreach (var p in Live)
+            {
+                if (p == null || !p.gameObject.activeInHierarchy) continue;
+                var c = p.transform.TransformPoint(p.Centre); var hx = p.Size.x * 0.5f; var hz = p.Size.z * 0.5f;
+                if (c.x + hx < x0 || c.x - hx > x1 || c.z + hz < z0 || c.z - hz > z1) continue;
+                into.Add((1L << 48) | (uint)p.GetInstanceID());
+            }
+        }
         private AsyncOperation _build;
         private NavMeshDataInstance _instance;
 

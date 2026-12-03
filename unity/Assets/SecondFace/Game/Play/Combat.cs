@@ -359,6 +359,8 @@ namespace SecondFace.Game.Play
         /// <summary>The last fight's fighters' extent (m, the larger of x and z) and the re-centring's shift (tests).</summary>
         public float LastSpan { get; private set; }
         public Vector3 LastRecentre { get; private set; }
+        /// <summary>The fight re-centred and not yet over: no rebase until its end (<see cref="WorldOrigin.Fighting"/>, R3).</summary>
+        private bool _rebaseDeferred;
 
         /// <summary>Re-centres the world on the fighters (their bodies' extent's middle): unless a sequence still holds it, a rebase in whole
         /// <see cref="WorldOrigin.FightStep"/>s; a fight wider than a step is said (its farthest fighters then stand that much off the origin).</summary>
@@ -383,6 +385,11 @@ namespace SecondFace.Game.Play
         private IEnumerator Fight(List<Townsperson> hostiles, bool ourMove = false, PitTerms pit = null)
         {
             var g = Walkabout.Game;
+            // (R3, ruled 2026-12-03 22:3xZ and 22:5xZ: the fight's start timed from its trigger to its field taken; from its re-centring to its
+            // end no rebase, the keeper deferring one to the fight's end, the fight's area standing within a float's precision)
+            var trigger = Time.realtimeSinceStartupAsDouble; var triggerFrame = Time.frameCount;
+            _rebaseDeferred = false;
+            WorldOrigin.Fighting = () => this != null && _battle != null && _rebaseDeferred;
             // a conversation open as the fight begins closes first, as AfterTalk closes one for what a choice opens: its camera
             // gives the view to the fight's from the first turn (ruled 2026-11-28; no conversation opens during a fight, Walkabout)
             if (Walkabout.Conversation != null && Walkabout.Conversation.IsOpen) Walkabout.Conversation.Close();
@@ -441,6 +448,7 @@ namespace SecondFace.Game.Play
             var held0 = Time.unscaledTime;
             while (WorldOrigin.Held && Time.unscaledTime - held0 < 2f) yield return null;
             Recentre(units);
+            _rebaseDeferred = true;
             // the views, the ground's marks, the camera
             _fx ??= new CombatFx(transform);
             foreach (var u in units) ViewOf(u);
@@ -468,10 +476,15 @@ namespace SecondFace.Game.Play
             if (_moverR <= 0f) _moverR = PlaceNav.AgentRadius;
             // (A1, ruling 3 of 2026-12-03: the walkable ground as baked, taken before any carve; carve changes still pending from before waited
             // for first, the wait timed)
+            // (R3, ruled 2026-12-03 22:3xZ and 22:5xZ: a fight takes its ground once the world under it has settled, and the ground does not
+            // change under a fight: after the re-centring, until the mesh's builder has nothing in flight and nothing owed, a build owed to the
+            // rebase included, and every chunk meeting the fight's area and the field's reach stands; then the field is taken, the wait said)
+            yield return GroundSettles();
             var settle0 = Time.realtimeSinceStartupAsDouble;
             if (_pending.Count > 0) yield return CarvesSettled();
             SettleWaitMs = (Time.realtimeSinceStartupAsDouble - settle0) * 1000.0;
             TakeWalkField();
+            GroundTaken(trigger, triggerFrame);
             _fighting.Clear();
             foreach (var p in _people.Values) if (p != null) _fighting.Add(p);
             CullForTheFight();

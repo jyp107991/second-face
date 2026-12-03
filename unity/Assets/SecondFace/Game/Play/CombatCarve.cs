@@ -133,6 +133,7 @@ namespace SecondFace.Game.Play
         {
             if (_carveRoot == null) { _carveRoot = new GameObject("fight carves").transform; _carveRoot.SetParent(transform, false); }
             var go = new GameObject($"carve {who}");
+            T51Cuts++;   // TEMP R3
             go.transform.SetParent(_carveRoot, true);
             go.transform.position = at;
             var r = CarveR(own);
@@ -150,6 +151,7 @@ namespace SecondFace.Game.Play
             if (c == null) return;
             _allCarves.Remove(c);
             if (c.Go != null) Destroy(c.Go);
+            T51Clears++;   // TEMP R3
             Changed(c, false);
         }
 
@@ -366,6 +368,16 @@ namespace SecondFace.Game.Play
         public int OwnHoleOffWalkable { get; private set; }
         public int EndsUnverified { get; private set; }
         public int EndsOnStaleField { get; private set; }
+        /// <summary>(R3, ruled 2026-12-03 22:3xZ and 22:5xZ) The fight's start, from its trigger to its field taken: ms and frames, and of it the
+        /// wait for the world under it to settle (<see cref="GroundSettled"/>); fights whose field was taken with the world still unsettled,
+        /// the wait's bound reached (expected 0).</summary>
+        public double GroundWaitMs { get; private set; }
+        public int GroundWaitFrames { get; private set; }
+        public double GroundSettleMs { get; private set; }
+        public int GroundSettleFrames { get; private set; }
+        public int GroundUnsettled { get; private set; }
+        /// <summary>How long a fight's start waits at most for the world under it to settle (s).</summary>
+        public const float GroundWaitBound = 20f;
         public int MisChained { get; private set; }
         public int MostPending { get; private set; }
         /// <summary>(A1, ruling 3) The fight's field: its triangles, the time to take and index it (ms), its managed memory estimated from its
@@ -820,6 +832,7 @@ namespace SecondFace.Game.Play
             _carves.Remove(u);
             _allCarves.Remove(c);
             if (c.Go != null) Destroy(c.Go);
+            T51Clears++;   // TEMP R3
             if (Flat(c.At, to) >= c.Hole + c.Hole) Changed(c, false);
             else _pending.RemoveAll(x => x.Who == c.Who && (x.At - c.At).sqrMagnitude < 1e-6f);
             _carves[u] = Cut(to, u.PX, u.PZ, ag != null ? ag.radius : PlaceNav.AgentRadius, u.C.Id);
@@ -862,6 +875,7 @@ namespace SecondFace.Game.Play
         // TEMP R3 (ruled 2026-12-03 21:05Z): the fight's turn and area for WorldNav's rebuild trace (TRACE51n)
         internal string T51Turn() => _turnUnit?.C?.Id ?? "none";
         internal Rect? T51FightRect() => _battle != null ? FightRect() : null;
+        internal int T51Cuts, T51Clears;   // TEMP R3 (ruled 22:5xZ, item 4): the fight's carves cut and cleared, for the trace
 
         /// <summary>The fight's area in Unity's frame (<see cref="TakeArea"/>): the box round the fighters still in it, widened by the farthest any
         /// of them can walk in a turn and the largest mover's radius; null when no one is in it.</summary>
@@ -887,6 +901,53 @@ namespace SecondFace.Game.Play
         private int _walkBuilds = -1;
         /// <summary>Whether the mesh was rebuilt since the field was taken (a streamed place's pieces coming in during the fight).</summary>
         private bool WalkStale => _walkBuilds >= 0 && Walkabout != null && Walkabout.Nav != null && Walkabout.Nav.Builds != _walkBuilds;
+
+        /// <summary>(R3, ruled 2026-12-03 22:3xZ and 22:5xZ: a fight takes its ground once the world under it has settled) Whether the mesh's
+        /// builder has nothing in flight and nothing owed (<see cref="WorldNav.Settled"/>: a build owed to the re-centring's rebase included)
+        /// and every chunk meeting the fight's area and the field's reach stands (<paramref name="need"/> such chunks, <paramref name="have"/>
+        /// standing). True with no world mesh (a place's own).</summary>
+        private bool GroundSettled(out int need, out int have, out bool navIdle)
+        {
+            need = 0; have = 0; navIdle = true;
+            var nav = Walkabout != null ? Walkabout.Nav : null;
+            if (nav == null || !nav.isActiveAndEnabled || nav.Target == null) return true;
+            navIdle = nav.Settled;
+            var area = _battle != null ? FightRect() : null;
+            if (area != null && nav.Streamer != null)
+            {
+                var a = area.Value; var m = WalkGround.Reach;
+                var (cx0, cz0) = SecondFace.Core.World.WorldGrid.ChunkAt((float)WorldOrigin.WorldX(a.xMin - m), (float)WorldOrigin.WorldZ(a.yMin - m));
+                var (cx1, cz1) = SecondFace.Core.World.WorldGrid.ChunkAt((float)WorldOrigin.WorldX(a.xMax + m), (float)WorldOrigin.WorldZ(a.yMax + m));
+                for (var cx = cx0; cx <= cx1; cx++)
+                    for (var cz = cz0; cz <= cz1; cz++) { need++; if (nav.Streamer.IsBuilt(cx, cz)) have++; }
+            }
+            return navIdle && have == need;
+        }
+
+        /// <summary>The wait for <see cref="GroundSettled"/> at a fight's start, bounded by <see cref="GroundWaitBound"/>, said with the whole
+        /// start's wait from the fight's trigger once the field is taken (<see cref="GroundTaken"/>).</summary>
+        private IEnumerator GroundSettles()
+        {
+            var t0 = Time.realtimeSinceStartupAsDouble; var f0 = Time.frameCount;
+            int need, have; bool idle;
+            while (!GroundSettled(out need, out have, out idle) && Time.realtimeSinceStartupAsDouble - t0 < GroundWaitBound) yield return null;
+            GroundSettleMs = (Time.realtimeSinceStartupAsDouble - t0) * 1000.0; GroundSettleFrames = Time.frameCount - f0;
+            _groundNote = $"the mesh's builder {(idle ? "idle" : "NOT idle")}, chunks meeting the area {have} of {need} standing";
+            if (!idle || have < need)
+            {
+                GroundUnsettled++;
+                Debug.LogError($"Combat GROUND: the world under the fight not settled after {GroundWaitBound:0} s ({_groundNote}): the field is taken on it all the same (R3)");
+            }
+        }
+        private string _groundNote = "";
+
+        /// <summary>Says the fight's start, from its trigger to its field taken (R3).</summary>
+        private void GroundTaken(double trigger, int triggerFrame)
+        {
+            GroundWaitMs = (Time.realtimeSinceStartupAsDouble - trigger) * 1000.0; GroundWaitFrames = Time.frameCount - triggerFrame;
+            Debug.Log($"Combat GROUND: the field taken {GroundWaitMs:0} ms and {GroundWaitFrames} frames after the fight's trigger; of it, the world's "
+                      + $"settling {GroundSettleMs:0} ms and {GroundSettleFrames} frames ({_groundNote}); rebases in fights so far {WorldOrigin.InFightRebases} (R3)");
+        }
 
         /// <summary>The walkable ground as baked, taken at the fight's start before any carve (a carve hides the ground it stands on, and an
         /// applied play mostly ends inside its own unit's hole): the mesh's triangles over the fight's area and the snap's reach, timed, with

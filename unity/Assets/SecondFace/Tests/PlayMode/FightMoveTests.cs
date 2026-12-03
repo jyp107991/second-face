@@ -413,7 +413,11 @@ namespace SecondFace.Tests
         {
             LogAssert.ignoreFailingMessages = true;
             Walkabout walk = null;
-            yield return TributeFight(w => walk = w, weak: false);
+            // (ruled 2026-12-03 after r51p: unseeded, the fight's Rng came from a new game's clock-seeded state (Rng(): Random ^ TickCount),
+            // so the initiative and the whole course differed on every run, and no run could be compared with another; a test that plays a
+            // different fight each time is a defect of its own. Seed 7, S4's and OnlyTheFightMoves', fixed in advance, never searched for;
+            // from relaunch 51's run on, this seeded fight is its own baseline)
+            yield return TributeFight(w => walk = w, weak: false, seed: TributeSeeds[0]);
             var c = walk.Combat; var b = c.Battle;
             var t0 = Time.realtimeSinceStartup;
             while (c.Active && !c.PlayersTurn && Time.realtimeSinceStartup - t0 < 300f) yield return null;
@@ -1431,7 +1435,8 @@ namespace SecondFace.Tests
         /// ends, so the judge proved nothing there); that fight is now its own broad case (<see cref="ASeededFightKeepsEveryStandingBodyOnItsPlace"/>).
         /// This one is built so that the battle must order root-applying plays: in the player's turn, the first man of the player's side the
         /// AI moves takes a machete by the game's own equip (Inv.Equip, SyncGear; the view takes a swap up, AnimatedUnitView.Tick); out of
-        /// reach of the nearest raider, he is moved by the fight's own move (Combat.MoveUnit) to the spot by it; he attacks it by the fight's
+        /// reach of the nearest raider, he is moved by the fight's own move (Combat.MoveUnit) to the spot by it, as many times as the AP
+        /// lets each move go (at most 4, each gaining at least 0.5 m, else the set-up fails); he attacks it by the fight's
         /// own attack (Combat.AttackUnit). A one-handed weapon's blows go slash, slash, strike (CombatMotion.Strike), both clips that apply
         /// their root with a step row, so the battle orders them at each resolution (Battle.OrderPlay); a raider's answer (a slip, a heavy
         /// hit) may add more. The raiders' overwatch is cleared, as the carving build's case does, so the set-up moves are not shot at. He is
@@ -1475,7 +1480,7 @@ namespace SecondFace.Tests
             var moved = 0;
             void Ended(BattleUnit u, Transform body, Vector3 goal, int move) { if (u == att) moved++; }
             b.PlayResolved += Ordered; c.MoveEnded += Ended;
-            var driving = true; var attacks = 0; var notes = new List<string>();
+            var driving = true; var attacks = 0; var notes = new List<string>(); string setupFail = null;
             IEnumerator Drive()
             {
                 try
@@ -1488,16 +1493,33 @@ namespace SecondFace.Tests
                         att.C.Ap = CombatRules.MaxAp(att.C);
                         if (!b.Preview(att, def).Ok)
                         {
-                            var dAt = WorldOrigin.ToUnity(def.PX, c.BodyOf(def).position.y, def.PZ);
-                            var toAtt = WorldOrigin.ToUnity(att.PX, dAt.y, att.PZ) - dAt; toAtt.y = 0f; toAtt.Normalize();
-                            if (!UnityEngine.AI.NavMesh.SamplePosition(dAt + toAtt * (Mathf.Max(c.HoleOf(def), 0.5f) + 0.05f), out var sh, 0.5f, UnityEngine.AI.NavMesh.AllAreas)) { notes.Add($"no spot on the mesh by {def.C.Id}"); break; }
-                            var m0 = moved;
-                            yield return (IEnumerator)moveM.Invoke(c, new object[] { att, sh.position });
-                            var t1 = Time.realtimeSinceStartup;
-                            while (Time.realtimeSinceStartup - t1 < 15f && moved == m0) yield return null;
-                            att.C.Ap = CombatRules.MaxAp(att.C);
-                            var pv = b.Preview(att, def);
-                            if (!pv.Ok) { notes.Add($"{def.C.Id} out of reach after the move: {pv.Reason}"); break; }
+                            // (ruled 2026-12-03 after r51p: a move goes only as far as the AP goes, CombatStage.MoveUnit walking as far along
+                            // its path as Battle.Reach, so one move stopped short of a raider farther off; the set-up repeats the fight's own
+                            // move, the AP refilled before each, until the raider is in reach, at most 4 moves, the distance left logged after
+                            // each. A move that gains less than 0.5 m (a blocked path), or the raider still out of reach after 4, fails the
+                            // precondition with that move's line)
+                            var inReach = false;
+                            for (var mv = 1; mv <= 4 && !inReach; mv++)
+                            {
+                                var dist0 = Tactics.Dist(def.PX, def.PZ, att.PX, att.PZ);
+                                var dAt = WorldOrigin.ToUnity(def.PX, c.BodyOf(def).position.y, def.PZ);
+                                var toAtt = WorldOrigin.ToUnity(att.PX, dAt.y, att.PZ) - dAt; toAtt.y = 0f; toAtt.Normalize();
+                                if (!UnityEngine.AI.NavMesh.SamplePosition(dAt + toAtt * (Mathf.Max(c.HoleOf(def), 0.5f) + 0.05f), out var sh, 0.5f, UnityEngine.AI.NavMesh.AllAreas)) { setupFail = $"set-up move {mv}: no spot on the mesh by {def.C.Id}"; break; }
+                                var m0 = moved;
+                                att.C.Ap = CombatRules.MaxAp(att.C);
+                                yield return (IEnumerator)moveM.Invoke(c, new object[] { att, sh.position });
+                                var t1 = Time.realtimeSinceStartup;
+                                while (Time.realtimeSinceStartup - t1 < 15f && moved == m0) yield return null;
+                                att.C.Ap = CombatRules.MaxAp(att.C);
+                                var dist1 = Tactics.Dist(def.PX, def.PZ, att.PX, att.PZ);
+                                var pv = b.Preview(att, def);
+                                var line = $"set-up move {mv} of {att.C.Id} toward {def.C.Id}: {dist0:0.00} m -> {dist1:0.00} m left ({(pv.Ok ? "in reach" : pv.Reason)})";
+                                Debug.Log("FightMoveTests MELEE " + line);
+                                notes.Add(line);
+                                if (pv.Ok) { inReach = true; break; }
+                                if (dist0 - dist1 < 0.5) { setupFail = line + ": it gained less than 0.5 m (a blocked path)"; break; }
+                            }
+                            if (!inReach) { setupFail ??= $"{def.C.Id} still out of reach after 4 set-up moves"; break; }
                         }
                         attacks++;
                         yield return (IEnumerator)attackM.Invoke(c, new object[] { att, def, null, false });
@@ -1516,6 +1538,7 @@ namespace SecondFace.Tests
                       + $"({string.Join(",", ordered.GroupBy(p => p.State).Select(g => $"{g.Key}:{g.Count()}"))}); the bodies ended {applied.Count} "
                       + $"({string.Join(",", applied.GroupBy(e => e.State).Select(g => $"{g.Key}:{g.Count()}"))}); {att.C.Id} {(att.Alive ? "alive" : "dead")}"
                       + (notes.Count > 0 ? $"; {string.Join("; ", notes)}" : ""));
+            Assert.That(setupFail, Is.Null, $"the set-up: the attacker in reach of a raider by at most 4 of the fight's own moves, each gaining at least 0.5 m ({setupFail})");
             Assert.That(applied.Count, Is.GreaterThanOrEqualTo(4), "applied clips ended in the fight, not handed to a walk: at least 4 (else this proves too little)");
             Assert.That(states.Count, Is.GreaterThanOrEqualTo(2), $"over at least 2 distinct root-applying states (ended: {string.Join(",", states)})");
             Assert.That(j.Shifts.Count, Is.GreaterThan(0), "shifts taken (else this proves nothing)");
