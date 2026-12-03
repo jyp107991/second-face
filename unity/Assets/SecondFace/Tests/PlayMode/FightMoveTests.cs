@@ -410,8 +410,14 @@ namespace SecondFace.Tests
             var shifting = typeof(Combat).GetMethod("Shifting", Np);
             var viewOf = typeof(Combat).GetMethod("ViewOf", Np);
             var aimingF = typeof(SecondFace.Game.Fighting.AnimatedUnitView).GetField("_aiming", Np);
+            var holdingF = typeof(SecondFace.Game.Fighting.AnimatedUnitView).GetField("_holding", Np);
             var subjects = b.Units.Where(x => x.Alive && FighterOf(x) != null).ToList();
             var bad = new List<string>(); var cases = 0; var cutFrames = new Dictionary<(BattleUnit, string), int>();
+            // (ruled 2026-12-03 after r46a) the 'play' variant asks rifle_raise on the Fighter directly: it exercises the funnel itself, a play
+            // asked at a set frame (3 frames on, 2 before the cut) over a root-applying play; the view's raise (OnAim) comes after its Stood and
+            // its turn and cannot be set to a frame, and the 'aim' variant asks it that way, as the game does. The game raises a gun only through
+            // the view (OnAim, Hold), which marks it aiming; this direct raise leaves the gun up with the view not aiming, a state of the test's
+            // making that the next case's own rifle_lower takes down.
             foreach (var u in subjects)
                 foreach (var (first, second, how) in new[] { ("miss_right", "miss_right", "play"), ("rifle_lower", "rifle_raise", "play"), ("rifle_lower", "rifle_raise", "aim") })
                     foreach (var late in new[] { false, true })
@@ -421,13 +427,16 @@ namespace SecondFace.Tests
                         if (!Root(f, first) || !Fits(f, second) || (first.StartsWith("rifle") && f.Arms.ToString() != "Rifle")) { if (!late) Debug.Log($"S1: {who}: skipped (not this body's)"); continue; }
                         if (late && !cutFrames.ContainsKey((u, first))) continue;
                         cases++;
-                        // (ruled 2026-12-03 17:45Z (b)) each case from a body at rest: neither bound nor deferring, the gun lowered (r45a: the view's
-                        // own lowering after the previous case's aim played rifle_lower into the next case, and was taken for its first play)
+                        // (ruled 2026-12-03 17:45Z (b), restated after r46a) each case isolated from the view's own quiet-timer lowering, which in
+                        // r45a played rifle_lower into the next case and was taken for its first play: neither bound nor deferring, and no lowering
+                        // pending in the view (the view lowers only while aiming and not holding). Not 'the gun lowered': a held aim (an overwatch,
+                        // the game's own rule) and the 'play' variant's direct raise keep the gun up with no lowering to come, and lowering it here
+                        // would break the AI's overwatch (r46a: 5 cases never at rest that way).
                         var view = viewOf.Invoke(c, new object[] { u }) as SecondFace.Game.Fighting.AnimatedUnitView;
-                        System.Func<bool> lowered = () => view == null || (!(bool)aimingF.GetValue(view) && !f.Is("rifle_aim") && !f.Is("rifle_raise"));
+                        System.Func<bool> noLowering = () => view == null || !((bool)aimingF.GetValue(view) && !(bool)holdingF.GetValue(view));
                         var tRest = Time.realtimeSinceStartup;
-                        while (Time.realtimeSinceStartup - tRest < 8f && (f.Bound || f.Deferring || !lowered())) yield return null;
-                        if (f.Bound || f.Deferring || !lowered()) { bad.Add($"{who}: not at rest after 8 s ({(f.Bound ? f.BoundWhy : "not bound")}, deferring {f.Deferring}, gun lowered {lowered()})"); continue; }
+                        while (Time.realtimeSinceStartup - tRest < 8f && (f.Bound || f.Deferring || !noLowering())) yield return null;
+                        if (f.Bound || f.Deferring || !noLowering()) { bad.Add($"{who}: not at rest after 8 s ({(f.Bound ? f.BoundWhy : "not bound")}, deferring {f.Deferring}, a lowering pending in the view {!noLowering()})"); continue; }
                         int ask1 = -1, ask2 = -1, release = -1, end = -1, shiftF = -1, queued = -1; string cause = null; Combat.ShiftRecord shift = null;
                         Vector3 pRel = default, pEnd = default; float yRel = 0f, yEnd = 0f;
                         var poses = new List<(int F, Vector3 P, float Y, bool Shifted)>();

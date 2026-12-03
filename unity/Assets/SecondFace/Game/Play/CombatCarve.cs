@@ -64,6 +64,19 @@ namespace SecondFace.Game.Play
             return sb.ToString();
         }
 
+        // TEMP u50b6 (S3 probe): the fight's carve changes asked this frame or the last within r of a place, and those still pending there
+        internal string T46Asked(Vector3 at, float r)
+        {
+            var sb = new System.Text.StringBuilder(); var n = 0;
+            for (var i = _t42h.Count - 1; i >= 0; i--)
+            {
+                var h = _t42h[i]; if (h.F < Time.frameCount - 1) break;
+                if (Flat(h.At, at) <= r) { n++; sb.Append($" [asked {h.Who} {(h.Made ? "make" : "clear")} f{h.F}, {Flat(h.At, at):0.000} m, hole {h.Hole:0.000}]"); }
+            }
+            foreach (var p in _pending) if (Flat(p.At, at) <= r) { n++; sb.Append($" [pending {p.Who} {(p.Made ? "make" : "clear")} f{p.Frame}, {Flat(p.At, at):0.000} m]"); }
+            return n == 0 ? " none asked this frame or the last, none pending" : sb.ToString();
+        }
+
         private sealed class Change { public Vector3 At; public float Hole; public bool Made; public int Frame; public float Time; public string Who; }
 
         private readonly Dictionary<BattleUnit, Carve> _carves = new();

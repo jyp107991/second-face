@@ -669,14 +669,31 @@ namespace SecondFace.Game.Fighting
             // (Q2) from the play's real start: a play deferred to a cut has not begun
             if (_deferred != null && _deferred.Value.State == state) yield return Started();
             var waited = 0f; var seen = false;
+            var t46r = Restarting(state); var t46f = Time.frameCount; var t46o = t46r ? T46Old(state) : -1f; string t46e = null;   // TEMP u50b5t (Until)
             while (waited < timeout)
             {
                 var p = Progress(state);
                 if (p >= 0f) seen = true;
-                if (p >= t || (seen && p < 0f)) yield break;
+                if (p >= t || (seen && p < 0f)) { t46e = p >= t ? $"reached t {p:0.000}" : "left"; break; }
                 waited += Time.deltaTime;
                 yield return null;
             }
+            // TEMP u50b5t (Until): a wait over a restart, its length and end, and the old outgoing read at its start
+            if (t46r) { T46Waits++; T46WaitMax = Mathf.Max(T46WaitMax, Time.frameCount - t46f); if (t46e == null) T46AtBound++;
+                Debug.Log($"TRACE46u: {name} {state} restart wait {Time.frameCount - t46f} frames ({waited:0.000} s) to t {t:0.000}, {t46e ?? $"AT THE BOUND {timeout:0.0} s"}; the outgoing read at its start {t46o:0.000} ({(t46o >= t ? "would have returned at once" : "would have waited")}); so far {T46Waits}, max {T46WaitMax} frames, {T46AtBound} at the bound"); }
+        }
+        // TEMP u50b5t (Until): restart waits counted; the pre-u50b5 read (the state's hash on the full layer, next then current)
+        public static int T46Waits { get; private set; }
+        public static int T46WaitMax { get; private set; }
+        public static int T46AtBound { get; private set; }
+        private float T46Old(string state)
+        {
+            var s = CombatMotion.State(state);
+            if (s == null || _a == null || _full < 0) return -1f;
+            var hash = Animator.StringToHash(s.AnimName(Female));
+            if (_a.IsInTransition(_full)) { var n = _a.GetNextAnimatorStateInfo(_full); if (n.shortNameHash == hash) return n.normalizedTime; }
+            var c = _a.GetCurrentAnimatorStateInfo(_full);
+            return c.shortNameHash == hash ? c.normalizedTime : -1f;
         }
 
         /// <summary>The whole-body state's next (where the fight leaves it, Core <see cref="CombatMotion.Next"/>).</summary>

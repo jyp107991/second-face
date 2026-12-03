@@ -7,6 +7,46 @@ using UnityEngine.AI;
 
 namespace SecondFace.Game.Play
 {
+    // TEMP u50b6 (S3 probe, ruled 2026-12-03 after r46a): every NavMeshObstacle within 6 m of a planned walk, snapshotted at each step, and
+    // the frame its carve last changed (on or off, carving, place, size; gone when destroyed), read by TRACE46c
+    internal static class T46O
+    {
+        private sealed class S { public NavMeshObstacle O; public string Name; public bool On, Carving; public Vector3 P, Size; public float R; public int Changed, First; }
+        private static readonly Dictionary<int, S> _s = new();
+        private static readonly List<(int F, string Name, Vector3 P)> _gone = new();
+        private static float Flat(Vector3 d) => new Vector2(d.x, d.z).magnitude;
+        internal static void Scan(Vector3 at)
+        {
+            foreach (var o in Object.FindObjectsByType<NavMeshObstacle>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                var p = o.transform.position;
+                if (Flat(p - at) > 6f) continue;
+                var on = o.enabled && o.gameObject.activeInHierarchy; var r = o.radius * Mathf.Max(o.transform.lossyScale.x, o.transform.lossyScale.z);
+                var id = o.GetInstanceID();
+                if (!_s.TryGetValue(id, out var s)) { _s[id] = new S { O = o, Name = o.transform.parent != null ? $"{o.name} in {o.transform.parent.name}" : o.name, On = on, Carving = o.carving, P = p, Size = o.size, R = r, Changed = -1, First = Time.frameCount }; continue; }
+                if (s.On != on || s.Carving != o.carving || (s.P - p).sqrMagnitude > 1e-8f || Mathf.Abs(s.R - r) > 1e-5f || (s.Size - o.size).sqrMagnitude > 1e-8f) s.Changed = Time.frameCount;
+                s.On = on; s.Carving = o.carving; s.P = p; s.R = r; s.Size = o.size;
+            }
+            var dead = new List<int>();
+            foreach (var kv in _s) if (kv.Value.O == null) { dead.Add(kv.Key); _gone.Add((Time.frameCount, kv.Value.Name, kv.Value.P)); }
+            foreach (var k in dead) _s.Remove(k);
+        }
+        internal static string Near(Vector3 at, float within)
+        {
+            var sb = new System.Text.StringBuilder(); var n = 0;
+            foreach (var s in _s.Values)
+            {
+                if (s.O == null || Flat(s.P - at) > within) continue;
+                n++;
+                var recent = s.Changed >= Time.frameCount - 1;
+                sb.Append($" [{s.Name}: {(s.On ? "on" : "off")}, carving {s.Carving}, {(s.O.shape == NavMeshObstacleShape.Capsule ? $"r {s.R:0.000}" : $"box {s.Size.x:0.00}x{s.Size.z:0.00}")}, {Flat(s.P - at):0.000} m, " +
+                          $"{(recent ? $"CHANGED f{s.Changed}" : s.Changed >= 0 ? $"last changed f{s.Changed}" : $"unchanged since seen f{s.First}")}]");
+            }
+            foreach (var g in _gone) if (g.F >= Time.frameCount - 1 && Flat(g.P - at) <= within) { n++; sb.Append($" [{g.Name}: GONE f{g.F}, {Flat(g.P - at):0.000} m]"); }
+            return n == 0 ? " none" : sb.ToString();
+        }
+    }
+
     // TEMP u50b5 (S3, ruled 2026-12-03 17:45Z (c)): the last two writes of a body's position other than a planned step (every Warp and
     // direct set in Combat, the views and the townsfolk: Warp, Place, Shift), by frame, read by TRACE45c
     internal static class T46W
@@ -399,12 +439,14 @@ namespace SecondFace.Game.Play
             {
                 var m = stride.Value;
                 var t46n0 = Flat(ag.nextPosition - at); var t46up = ag.updatePosition; var t46on = ag.enabled; var t46st = ag.isStopped;   // TEMP u50b5 (S3)
+                T46O.Scan(at);   // TEMP u50b6 (S3 probe)
                 ag.Move(m);
                 var moved = ag.transform.position - at; moved.y = 0f;
                 var err = Flat(moved - m);
                 took = Flat(moved);
                 _t43Err = Mathf.Max(_t43Err, err);   // TEMP u50b3 (Q1)
                 if (err > StepTolerance) Debug.Log($"TRACE45c: {Unit?.C?.Id} f{Time.frameCount} step {_stepN} of its walk clamped: dt {dt * 1000f:0.0} ms, planned {Flat(m) * 1000f:0.0} mm, moved {took * 1000f:0.0} mm; isOnNavMesh {ag.isOnNavMesh}; {(_host as Combat)?.T45Clamp(Unit, at, at + m) ?? "no fight"}; at the Move updatePosition {t46up}, enabled {t46on}, isStopped {t46st}; nextPosition off the transform {t46n0 * 1000f:0.0} mm before the Move, {Flat(ag.nextPosition - ag.transform.position) * 1000f:0.0} mm after (the agent's own place moved {Flat(ag.nextPosition - at) * 1000f:0.0} mm); last other writers: {T46W.Of(ag)}");   // TEMP u50b4 (S3), u50b5 fields
+                if (err > StepTolerance) T46Probe(ag, at, m);   // TEMP u50b6 (S3 probe)
                 if (err > StepTolerance) { StepClamps++; Debug.LogWarning($"Combat: a planned step of {Flat(m) * 1000f:0.000} mm moved the body {took * 1000f:0.000} mm ({Unit?.C?.Id}): the mesh clamped it, {err * 1000f:0.000} mm off ({StepClamps} so far)"); }
             }
             _stepAt = ag.transform.position;
@@ -434,6 +476,27 @@ namespace SecondFace.Game.Play
         // scaled), judged absolute: overlapping is a finding (TRACE45o); each walk's least clearance (TRACE45s, at its settle)
         private List<NavMeshAgent> _t45Others; private float _t45Min = float.MaxValue; private string _t45MinWho; private int _t45Over;
         public static int T45Overlaps { get; private set; }
+        // TEMP u50b6 (S3 probe, ruled 2026-12-03 after r46a): the step's straight line on the mesh, the obstacles and carve changes about it,
+        // the agent's path state, and the step against the path's next corner
+        private void T46Probe(NavMeshAgent ag, Vector3 at, Vector3 m)
+        {
+            var to = at + m;
+            var blocked = NavMesh.Raycast(at, to, out var rh, NavMesh.AllAreas);
+            var ray = blocked ? $"BLOCKED at {rh.distance * 1000f:0.0} mm along (hit {rh.position.x:0.0000},{rh.position.z:0.0000}, normal {rh.normal.x:0.000},{rh.normal.z:0.000}, the step at {Vector3.Angle(new Vector3(m.x, 0f, m.z), -new Vector3(rh.normal.x, 0f, rh.normal.z)):0.0} deg to the edge's inward normal)" : $"clear (reached {rh.distance * 1000f:0.0} mm)";
+            string corner = "no path";
+            if (ag.hasPath)
+            {
+                var cs = ag.path.corners; corner = $"{cs.Length} corners, none ahead";
+                foreach (var cn in cs)
+                {
+                    var d = cn - at; d.y = 0f;
+                    if (d.magnitude < 0.01f) continue;
+                    corner = $"next corner {d.magnitude * 1000f:0.0} mm off, the step {Vector3.SignedAngle(d, new Vector3(m.x, 0f, m.z), Vector3.up):0.0} deg off its direction (steeringTarget {Flat(ag.steeringTarget - at) * 1000f:0.0} mm)";
+                    break;
+                }
+            }
+            Debug.Log($"TRACE46c: {Unit?.C?.Id} f{Time.frameCount} step {_stepN}: raycast body to the step's end {ray}; pathPending {ag.pathPending}, isOnOffMeshLink {ag.isOnOffMeshLink}, hasPath {ag.hasPath}, pathStatus {ag.pathStatus}; {corner}; obstacles within 3 m:{T46O.Near(at, 3f)}; the fight's carve changes:{(_host as Combat)?.T46Asked(at, 3f) ?? " no fight"}");
+        }
         private static string T46N(NavMeshAgent a) => a.transform.parent != null ? $"{a.name} in {a.transform.parent.name}" : a.name;   // TEMP u50b5 (S5)
         private static float T45R(NavMeshAgent a) => a.radius * Mathf.Max(a.transform.lossyScale.x, a.transform.lossyScale.z);
         private void T45Clear(NavMeshAgent ag)
