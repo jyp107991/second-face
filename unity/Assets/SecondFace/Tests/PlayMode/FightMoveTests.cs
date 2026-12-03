@@ -409,6 +409,7 @@ namespace SecondFace.Tests
             var carves = (System.Collections.IDictionary)typeof(Combat).GetField("_carves", Np).GetValue(c);
             var shifting = typeof(Combat).GetMethod("Shifting", Np);
             var viewOf = typeof(Combat).GetMethod("ViewOf", Np);
+            var aimingF = typeof(SecondFace.Game.Fighting.AnimatedUnitView).GetField("_aiming", Np);
             var subjects = b.Units.Where(x => x.Alive && FighterOf(x) != null).ToList();
             var bad = new List<string>(); var cases = 0; var cutFrames = new Dictionary<(BattleUnit, string), int>();
             foreach (var u in subjects)
@@ -420,6 +421,13 @@ namespace SecondFace.Tests
                         if (!Root(f, first) || !Fits(f, second) || (first.StartsWith("rifle") && f.Arms.ToString() != "Rifle")) { if (!late) Debug.Log($"S1: {who}: skipped (not this body's)"); continue; }
                         if (late && !cutFrames.ContainsKey((u, first))) continue;
                         cases++;
+                        // (ruled 2026-12-03 17:45Z (b)) each case from a body at rest: neither bound nor deferring, the gun lowered (r45a: the view's
+                        // own lowering after the previous case's aim played rifle_lower into the next case, and was taken for its first play)
+                        var view = viewOf.Invoke(c, new object[] { u }) as SecondFace.Game.Fighting.AnimatedUnitView;
+                        System.Func<bool> lowered = () => view == null || (!(bool)aimingF.GetValue(view) && !f.Is("rifle_aim") && !f.Is("rifle_raise"));
+                        var tRest = Time.realtimeSinceStartup;
+                        while (Time.realtimeSinceStartup - tRest < 8f && (f.Bound || f.Deferring || !lowered())) yield return null;
+                        if (f.Bound || f.Deferring || !lowered()) { bad.Add($"{who}: not at rest after 8 s ({(f.Bound ? f.BoundWhy : "not bound")}, deferring {f.Deferring}, gun lowered {lowered()})"); continue; }
                         int ask1 = -1, ask2 = -1, release = -1, end = -1, shiftF = -1, queued = -1; string cause = null; Combat.ShiftRecord shift = null;
                         Vector3 pRel = default, pEnd = default; float yRel = 0f, yEnd = 0f;
                         var poses = new List<(int F, Vector3 P, float Y, bool Shifted)>();
@@ -440,7 +448,14 @@ namespace SecondFace.Tests
                             var wait = late ? Mathf.Max(1, cutFrames[(u, first)] - 2) : 3;
                             for (var i = 0; i < wait && end < 0; i++) yield return null;
                             ask2 = Time.frameCount;
-                            if (how == "aim") walk.StartCoroutine(((SecondFace.Game.Fighting.AnimatedUnitView)viewOf.Invoke(c, new object[] { u })).OnAim(body.position + Quaternion.Euler(0f, 60f, 0f) * body.forward * 6f));
+                            if (how == "aim")
+                            {
+                                // (ruled 2026-12-03 17:45Z (b)) asked as the game asks it (CombatStage.AttackUnit): the battle's facing for the aim
+                                // set (Battle.Face, aims) and given to the view (FaceNext) before OnAim
+                                var aimAt = body.position + Quaternion.Euler(0f, 60f, 0f) * body.forward * 6f; var wAt = WorldOrigin.ToWorld(aimAt);
+                                view.FaceNext(b.Face(u, wAt.x, wAt.z, aims: true));
+                                walk.StartCoroutine(view.OnAim(aimAt));
+                            }
                             else Assert.That(f.Play(second, restart: true), Is.True, $"{who}: {second} asked");
                             var t1 = Time.realtimeSinceStartup;
                             while (Time.realtimeSinceStartup - t1 < 6f && (shift == null || Time.frameCount < shiftF + 3))

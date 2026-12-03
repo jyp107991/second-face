@@ -256,7 +256,7 @@ namespace SecondFace.Game.Play
                         ag.ResetPath(); ag.velocity = Vector3.zero;
                         var off = Flat(body.position, at);
                         if (off > PlaceholderUnitView.SettleMax) Debug.LogWarning($"Combat: {u.C.Id} put onto its place from {off:0.000} m as it stands");
-                        ag.Warp(at);
+                        T46W.Warp(ag, at, "Stand");   // TEMP u50b5 (S3): the recorder
                     }
                     ag.enabled = false;
                 }
@@ -282,7 +282,7 @@ namespace SecondFace.Game.Play
             if (ViewOf(u) is { Grounded: true }) yield break;
             HeldAgents.Remove(ag);
             ag.enabled = true;
-            if (!ag.Warp(PlaceOf(u))) Debug.LogError($"Combat: {u.C.Id}'s agent not put back on the mesh at its place");
+            if (!T46W.Warp(ag, PlaceOf(u), "Unstood")) Debug.LogError($"Combat: {u.C.Id}'s agent not put back on the mesh at its place");
         }
 
         /// <summary>The hand-over (D1, D2): every body still walking a walk begun without waiting stands first (its own bound), then every
@@ -592,13 +592,13 @@ namespace SecondFace.Game.Play
                 ShiftDyMax = Mathf.Max(ShiftDyMax, Mathf.Abs(dy));
                 var to = snap > 0f || logical ? WorldOrigin.ToUnity(x, y, z) : new Vector3(p.x, y, p.z);
                 var ag = AgentOf(u);
-                if (ag != null && ag.enabled && ag.isOnNavMesh) { if (snap > 0f || logical || Mathf.Abs(dy) > MeshYTolerance) ag.Warp(to); }
-                else body.position = to;
+                if (ag != null && ag.enabled && ag.isOnNavMesh) { if (snap > 0f || logical || Mathf.Abs(dy) > MeshYTolerance) T46W.Warp(ag, to, $"Shift {why}"); }   // TEMP u50b5 (S3): the recorder
+                else { T46W.Wrote(body, $"Shift {why} set"); body.position = to; }   // TEMP u50b5 (S3): the recorder
                 // (P4: the agent held off for the play comes back once the body is on its place: on for the one acting, else its carve holds it)
                 if (ViewOf(u) is SecondFace.Game.Fighting.AnimatedUnitView hv && hv.Fighter != null && hv.Fighter.HoldsAgent && hv.Fighter.Applying == null)
                 {
                     hv.Fighter.HandBackAgent();
-                    if (ag != null && !ag.enabled && u == _turnUnit && !HeldAgents.Contains(ag)) { ag.enabled = true; ag.Warp(to); }
+                    if (ag != null && !ag.enabled && u == _turnUnit && !HeldAgents.Contains(ag)) { ag.enabled = true; T46W.Warp(ag, to, $"Shift {why} hand-back"); }   // TEMP u50b5 (S3): the recorder
                 }
                 if (logical && !double.IsNaN(facing))
                 {
@@ -728,7 +728,7 @@ namespace SecondFace.Game.Play
             ag.enabled = true;
             var at = ag.transform.position;
             if (NavMesh.SamplePosition(at, out var hit, 1f, NavMesh.AllAreas)) at = hit.position;
-            ag.Warp(at);
+            T46W.Warp(ag, at, "On");   // TEMP u50b5 (S3): the recorder
         }
 
         /// <summary>A fight left by a load: its carves go now; the agents come back once the clears are verified (this component outlives the

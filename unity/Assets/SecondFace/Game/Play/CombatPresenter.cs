@@ -7,6 +7,29 @@ using UnityEngine.AI;
 
 namespace SecondFace.Game.Play
 {
+    // TEMP u50b5 (S3, ruled 2026-12-03 17:45Z (c)): the last two writes of a body's position other than a planned step (every Warp and
+    // direct set in Combat, the views and the townsfolk: Warp, Place, Shift), by frame, read by TRACE45c
+    internal static class T46W
+    {
+        private static readonly Dictionary<int, (int F, string What)> _last = new(), _prev = new();
+        internal static void Wrote(Component c, string what)
+        {
+            if (c == null) return;
+            var id = c.transform.GetInstanceID();
+            if (_last.TryGetValue(id, out var l)) _prev[id] = l;
+            _last[id] = (Time.frameCount, what);
+        }
+        internal static bool Warp(NavMeshAgent ag, Vector3 at, string what) { Wrote(ag, what + " warp"); return ag.Warp(at); }
+        internal static string Of(Component c)
+        {
+            if (c == null) return "no body";
+            var id = c.transform.GetInstanceID();
+            if (!_last.TryGetValue(id, out var l)) return "none recorded";
+            var s = $"{l.What} f{l.F} (+{Time.frameCount - l.F})";
+            return _prev.TryGetValue(id, out var p) ? $"{s}, before it {p.What} f{p.F} (+{Time.frameCount - p.F})" : s;
+        }
+    }
+
     /// <summary>
     /// How one fighter's body shows what the fight does (COMBAT.md A1–A8's hooks): the fight (<see cref="Combat"/>) asks
     /// for each beat and waits on the ones that take time; the rules have already happened (Core <see cref="Battle"/>), the
@@ -302,7 +325,7 @@ namespace SecondFace.Game.Play
             if (d.magnitude <= OnSpot) return;
             SettleFallbacks++;
             Debug.LogWarning($"Combat: a walk ended {d.magnitude * 1000f:0.00} mm off its spot ({Unit?.C?.Id}): {why}; the settle's fallback {(d.magnitude <= SettleMax ? "warped it there" : "left it where it stands (past SettleMax)")}");
-            if (d.magnitude <= SettleMax && ag.isOnNavMesh) ag.Warp(new Vector3(goal.x, Body.position.y, goal.z));
+            if (d.magnitude <= SettleMax && ag.isOnNavMesh) T46W.Warp(ag, new Vector3(goal.x, Body.position.y, goal.z), "settle");   // TEMP u50b5 (S3): the recorder
         }
 
         // (D2) the walk's end: on its spot (within OnSpot), or, within its last centimetre, no closer for two frames (the settle's fallback then)
@@ -375,12 +398,13 @@ namespace SecondFace.Game.Play
             if (stride.HasValue)
             {
                 var m = stride.Value;
+                var t46n0 = Flat(ag.nextPosition - at); var t46up = ag.updatePosition; var t46on = ag.enabled; var t46st = ag.isStopped;   // TEMP u50b5 (S3)
                 ag.Move(m);
                 var moved = ag.transform.position - at; moved.y = 0f;
                 var err = Flat(moved - m);
                 took = Flat(moved);
                 _t43Err = Mathf.Max(_t43Err, err);   // TEMP u50b3 (Q1)
-                if (err > StepTolerance) Debug.Log($"TRACE45c: {Unit?.C?.Id} f{Time.frameCount} step {_stepN} of its walk clamped: dt {dt * 1000f:0.0} ms, planned {Flat(m) * 1000f:0.0} mm, moved {took * 1000f:0.0} mm; isOnNavMesh {ag.isOnNavMesh}; {(_host as Combat)?.T45Clamp(Unit, at, at + m) ?? "no fight"}");   // TEMP u50b4 (S3)
+                if (err > StepTolerance) Debug.Log($"TRACE45c: {Unit?.C?.Id} f{Time.frameCount} step {_stepN} of its walk clamped: dt {dt * 1000f:0.0} ms, planned {Flat(m) * 1000f:0.0} mm, moved {took * 1000f:0.0} mm; isOnNavMesh {ag.isOnNavMesh}; {(_host as Combat)?.T45Clamp(Unit, at, at + m) ?? "no fight"}; at the Move updatePosition {t46up}, enabled {t46on}, isStopped {t46st}; nextPosition off the transform {t46n0 * 1000f:0.0} mm before the Move, {Flat(ag.nextPosition - ag.transform.position) * 1000f:0.0} mm after (the agent's own place moved {Flat(ag.nextPosition - at) * 1000f:0.0} mm); last other writers: {T46W.Of(ag)}");   // TEMP u50b4 (S3), u50b5 fields
                 if (err > StepTolerance) { StepClamps++; Debug.LogWarning($"Combat: a planned step of {Flat(m) * 1000f:0.000} mm moved the body {took * 1000f:0.000} mm ({Unit?.C?.Id}): the mesh clamped it, {err * 1000f:0.000} mm off ({StepClamps} so far)"); }
             }
             _stepAt = ag.transform.position;
@@ -410,6 +434,7 @@ namespace SecondFace.Game.Play
         // scaled), judged absolute: overlapping is a finding (TRACE45o); each walk's least clearance (TRACE45s, at its settle)
         private List<NavMeshAgent> _t45Others; private float _t45Min = float.MaxValue; private string _t45MinWho; private int _t45Over;
         public static int T45Overlaps { get; private set; }
+        private static string T46N(NavMeshAgent a) => a.transform.parent != null ? $"{a.name} in {a.transform.parent.name}" : a.name;   // TEMP u50b5 (S5)
         private static float T45R(NavMeshAgent a) => a.radius * Mathf.Max(a.transform.lossyScale.x, a.transform.lossyScale.z);
         private void T45Clear(NavMeshAgent ag)
         {
@@ -421,11 +446,11 @@ namespace SecondFace.Game.Play
                 if (o == null || o == ag || !o.gameObject.activeInHierarchy) continue;
                 var q = o.transform.position; var rs = r + T45R(o);
                 var clear = new Vector2(p.x - q.x, p.z - q.z).magnitude - rs;
-                if (clear < _t45Min) { _t45Min = clear; _t45MinWho = o.transform.root.name; }
+                if (clear < _t45Min) { _t45Min = clear; _t45MinWho = T46N(o); }
                 if (clear < 0f)
                 {
                     _t45Over++; T45Overlaps++;
-                    if (_t45Over <= 5) Debug.Log($"TRACE45o: {Unit?.C?.Id} f{Time.frameCount} step {_stepN}: its capsule overlaps {o.transform.root.name}'s by {-clear * 1000f:0.0} mm (radii {r:0.000} + {T45R(o):0.000} m, agent {(o.enabled ? "on" : "off")})");
+                    if (_t45Over <= 5) Debug.Log($"TRACE45o: {Unit?.C?.Id} f{Time.frameCount} step {_stepN}: its capsule overlaps {T46N(o)}'s by {-clear * 1000f:0.0} mm (radii {r:0.000} + {T45R(o):0.000} m, agent {(o.enabled ? "on" : "off")})");
                 }
             }
         }
@@ -736,9 +761,9 @@ namespace SecondFace.Game.Play
             if (agent != null && agent.enabled && agent.isOnNavMesh)
             {
                 agent.ResetPath();
-                agent.Warp(at);
+                T46W.Warp(agent, at, "Place");   // TEMP u50b5 (S3): the recorder
             }
-            else Body.position = at;
+            else { T46W.Wrote(Body, "Place set"); Body.position = at; }   // TEMP u50b5 (S3): the recorder
             Body.rotation = facing;
         }
 

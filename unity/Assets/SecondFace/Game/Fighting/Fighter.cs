@@ -138,7 +138,8 @@ namespace SecondFace.Game.Fighting
         /// path row) has been asked and has not reached its row's cut (<see cref="AppliedSteps.Step.Cut"/>): true from the moment it is
         /// asked, applying or not yet, until its cut. A whole-body play asked meanwhile waits for the cut (<see cref="Play"/>). Played over
         /// before its cut, the body was left off the play's logical end (u50b: a next attack's aim cut a cover_down at t 0.011; u50b2: 3 cut
-        /// short, one of them asked and not yet applying).</summary>
+        /// short, one of them asked and not yet applying). Its time, not yet applying, is <see cref="Progress"/>'s: for a restart, the one
+        /// new-instance read (<see cref="InstanceTime"/>, ruled 2026-12-03 17:45Z), never the outgoing instance.</summary>
         public bool BeforeCut => _rootAsked >= 0 && (_applied != null && _appliedPlay == _rootAsked ? _appliedT < _rootCut
             : _plays == _rootAsked && Progress(_rootState) < _rootCut);
         /// <summary>(Q2) A whole-body play waits for the root-applying play before it to reach its cut (s): past this it is played anyway,
@@ -649,6 +650,8 @@ namespace SecondFace.Game.Fighting
             if (s == null) return -1f;
             var layer = s.Layer == CombatMotion.ArmsLayer ? _armsLayer : _full;
             if (layer < 0) return -1f;
+            // (S1, ruled 2026-12-03 17:45Z) a restart of the whole-body state: its own instance only, its start until the Animator takes it
+            if (layer == _full && Restarting(state)) return InstanceTime(state, _restartT0, -1f);
             var hash = Animator.StringToHash(s.AnimName(Female));
             if (_a.IsInTransition(layer))
             {
@@ -994,17 +997,7 @@ namespace SecondFace.Game.Fighting
             // (S1, ruled 2026-12-03 17:00Z, the restart fix) a new play of the same state: its own instance only, never the outgoing one (read
             // first, the outgoing instance gave the restart's first frame its t ~0.84, a 23.4 mm pop, r44b): as it starts until the Animator takes
             // it, then the state crossfaded into, then the current state once it is in
-            if (_restartPlay >= 0 && _appliedPlay == _restartPlay && _applied == state)
-            {
-                if (Time.frameCount < _askedFull) return was;
-                if (_a.IsInTransition(_full))
-                {
-                    var rn = _a.GetNextAnimatorStateInfo(_full);
-                    if (Names.TryGetValue(rn.shortNameHash, out var rs) && rs == state) return rn.normalizedTime;
-                }
-                var rc = _a.GetCurrentAnimatorStateInfo(_full);
-                return Names.TryGetValue(rc.shortNameHash, out var rcs) && rcs == state ? rc.normalizedTime : was;
-            }
+            if (_restartPlay >= 0 && _appliedPlay == _restartPlay && _applied == state) return InstanceTime(state, was, was);
             var cur = _a.GetCurrentAnimatorStateInfo(_full);
             if (Names.TryGetValue(cur.shortNameHash, out var c) && c == state) return cur.normalizedTime;
             if (_a.IsInTransition(_full))
@@ -1015,8 +1008,32 @@ namespace SecondFace.Game.Fighting
             return was;
         }
 
+        /// <summary>(S1, ruled 2026-12-03 17:45Z (a)) The one new-instance read, shared by <see cref="AppliedTime"/> and <see cref="Progress"/>
+        /// (so <see cref="BeforeCut"/>, the funnel's log, <see cref="Until"/> and the slash's arc): a new play of the state the full layer is in
+        /// (a restart) is read from its own instance only, never the outgoing one. Not taken until the Animator has run in the frame it was
+        /// asked for (<see cref="_animFrame"/>): a read in that frame before the Animator ran still saw the outgoing instance (r45a: rd_t3's
+        /// rifle_lower asked late at f2600 and read at f2601 before the Animator, t 0.97 past its cut, so Bound read false and the aim's turn
+        /// let the layer go): <paramref name="pending"/> until then; then the state crossfaded into, then the current state once it is in;
+        /// <paramref name="none"/> if it is neither.</summary>
+        private float InstanceTime(string state, float pending, float none)
+        {
+            if (Time.frameCount < _askedFull || (Time.frameCount == _askedFull && _animFrame != Time.frameCount)) return pending;
+            if (_a.IsInTransition(_full))
+            {
+                var rn = _a.GetNextAnimatorStateInfo(_full);
+                if (Names.TryGetValue(rn.shortNameHash, out var rs) && rs == state) return rn.normalizedTime;
+            }
+            var rc = _a.GetCurrentAnimatorStateInfo(_full);
+            return Names.TryGetValue(rc.shortNameHash, out var rcs) && rcs == state ? rc.normalizedTime : none;
+        }
+        /// <summary>(S1) Whether the latest whole-body play is a restart of this state (its time from <see cref="InstanceTime"/> alone).</summary>
+        private bool Restarting(string state) => _restartPlay >= 0 && _restartPlay == _plays && Current == state;
+        /// <summary>(S1) The last frame the Animator ran for this body (set first in OnAnimatorMove and LateUpdate, both after its update).</summary>
+        private int _animFrame = -1;
+
         private void OnAnimatorMove()
         {
+            _animFrame = Time.frameCount;
             if (!Ready || _a == null) return;
             // (S1, guard 2) a body held for its shift: nothing written
             if (_bodyHeld)
@@ -1079,6 +1096,7 @@ namespace SecondFace.Game.Fighting
 
         private void LateUpdate()
         {
+            _animFrame = Time.frameCount;
             OffError = -1f; MainError = -1f;
             if (!Ready || _a == null || !_a.enabled) { FollowApplied(); HoldBound(); Flush(); return; }
             var dt = Time.deltaTime;

@@ -241,7 +241,7 @@ namespace SecondFace.Game.Play
             if (p.Agent.enabled && p.Agent.isOnNavMesh) return true;
             if (!NavMesh.SamplePosition(p.transform.position, out var hit, 4f, NavMesh.AllAreas)) return false;
             p.Agent.enabled = true;
-            return p.Agent.Warp(hit.position);
+            return T46W.Warp(p.Agent, hit.position, "townsfolk Ready");   // TEMP u50b5 (S3): the recorder
         }
 
         private static void Walk(Townsperson p, Vector3 to)
@@ -260,7 +260,7 @@ namespace SecondFace.Game.Play
         private static void Place(Townsperson p, Vector3 at)
         {
             if (NavMesh.SamplePosition(at, out var hit, 4f, NavMesh.AllAreas)) at = hit.position;
-            if (Ready(p) && p.Agent.Warp(at) && p.Agent.isOnNavMesh) p.Agent.ResetPath();
+            if (Ready(p) && T46W.Warp(p.Agent, at, "townsfolk Place") && p.Agent.isOnNavMesh) p.Agent.ResetPath();   // TEMP u50b5 (S3): the recorder
             else p.transform.position = at;
         }
 
@@ -281,7 +281,7 @@ namespace SecondFace.Game.Play
         {
             p.Inside = false;
             p.gameObject.SetActive(true);
-            if (p.Agent != null && p.Agent.enabled && p.Agent.isOnNavMesh) p.Agent.Warp(p.transform.position);
+            if (p.Agent != null && p.Agent.enabled && p.Agent.isOnNavMesh) T46W.Warp(p.Agent, p.transform.position, "townsfolk ComeOut");   // TEMP u50b5 (S3): the recorder
         }
 
         private static float Flat(Vector3 a, Vector3 b)

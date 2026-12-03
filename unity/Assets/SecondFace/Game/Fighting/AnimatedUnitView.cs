@@ -531,7 +531,7 @@ namespace SecondFace.Game.Fighting
             if (!_ended) Fighter.Play(Stanced());
             var agent = Body != null ? Body.GetComponent<NavMeshAgent>() : null;
             // (not while a fight holds it off where it stands: the fight gives it back at the turn or the end)
-            if (agent != null && !agent.enabled && !SecondFace.Game.Play.Combat.Holds(agent)) { agent.enabled = true; if (agent.isOnNavMesh) agent.Warp(Body.position); }
+            if (agent != null && !agent.enabled && !SecondFace.Game.Play.Combat.Holds(agent)) { agent.enabled = true; if (agent.isOnNavMesh) SecondFace.Game.Play.T46W.Warp(agent, Body.position, "view on"); }   // TEMP u50b5 (S3): the recorder
             _rising = false;
         }
 
