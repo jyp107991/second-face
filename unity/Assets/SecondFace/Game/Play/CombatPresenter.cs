@@ -335,7 +335,7 @@ namespace SecondFace.Game.Play
             if (_plan != null && _plan.Line.Count >= 2)
             {
                 _along = _plan.Along(at, _along);
-                left = Arrival.WalkLeft(_plan, _along, _now, _joined, at);
+                left = Arrival.WalkLeft(_plan, _along, ref _was, _now, _joined, at);
                 limit = _plan.Limit(_along, pace, Time.deltaTime);
             }
             else { var d = goal - at; d.y = 0f; left = d.magnitude; }
@@ -477,6 +477,8 @@ namespace SecondFace.Game.Play
         private readonly List<(Vector3 Goal, IReadOnlyList<Vector3> Path, System.Action Joint)> _legs = new();
         private readonly List<Vector3> _joined = new();
         private IReadOnlyList<Vector3> _now;
+        /// <summary>(S2) The leg the body was walking when the present one was begun, until it has left it (<see cref="Arrival.WalkLeft"/>).</summary>
+        private IReadOnlyList<Vector3> _was;
         // (the agent as the walk found it, put back at its end; kept here and not in the routine, since a walk replaced by the next
         // is stopped with StopCoroutine, which runs no finally)
         private bool _held, _braking0; private float _speed0, _stop0;
@@ -507,7 +509,7 @@ namespace SecondFace.Game.Play
         {
             if (_walker != null) _walker.PaceSpeed = null;
             if (_person != null) _person.PaceSpeed = null;
-            _legs.Clear(); _now = null; _joined.Clear(); _route.Clear(); _plan = null;
+            _legs.Clear(); _now = null; _was = null; _joined.Clear(); _route.Clear(); _plan = null;
             var ag = Agent;
             if (!_held || ag == null) { _held = false; return; }
             _held = false;
@@ -538,7 +540,7 @@ namespace SecondFace.Game.Play
         private IEnumerator Walk(Vector3 goal, IReadOnlyList<Vector3> path)
         {
             var t0 = Time.time;
-            _legs.Clear(); _now = path; Join();
+            _legs.Clear(); _now = path; _was = null; Join();
             // a fight's moves are at a jog (a walk across a square under fire reads as a stroll, and drags the turn)
             // (the fight's own move goes onto its spot: at stopping distance 0, there when under Arrived; the routines' distances, a
             // townsperson's 0.4 m and the walker's 0.15, stop short of a place on purpose and once left the body 0.4-0.5 m off the
@@ -563,7 +565,7 @@ namespace SecondFace.Game.Play
                         if (AtJoint(ag) || (_legs.Count > 0 && !ag.pathPending && LeftNow(ag) <= Arrived))
                         {
                             var next = _legs[0]; _legs.RemoveAt(0);
-                            goal = next.Goal; _now = next.Path; Join();
+                            goal = next.Goal; _was = _now; _now = next.Path; Join();
                             w.GoTo(goal, 0f); t0 = Time.time;
                             next.Joint?.Invoke();
                         }
@@ -578,7 +580,7 @@ namespace SecondFace.Game.Play
                 var why = EndWhy(ag, t0);
                 goal = Unwalked(goal);
                 if (_walker != null && ag != null) { Settle(ag, goal, why); ag.stoppingDistance = Walker.Stop; }
-                _now = null; _joined.Clear(); _route.Clear(); _plan = null;
+                _now = null; _was = null; _joined.Clear(); _route.Clear(); _plan = null;
             }
             else if (_person != null && _person.Agent != null && _person.Agent.enabled && _person.Agent.isOnNavMesh)
             {
@@ -601,7 +603,7 @@ namespace SecondFace.Game.Play
                         if (AtJoint(ag) || (_legs.Count > 0 && !ag.pathPending && LeftNow(ag) <= Arrived))
                         {
                             var next = _legs[0]; _legs.RemoveAt(0);
-                            goal = next.Goal; _now = next.Path; Join();
+                            goal = next.Goal; _was = _now; _now = next.Path; Join();
                             ag.SetDestination(goal); t0 = Time.time;
                             next.Joint?.Invoke();
                         }
@@ -614,14 +616,14 @@ namespace SecondFace.Game.Play
                 var why = EndWhy(ag, t0);
                 goal = Unwalked(goal);
                 if (_person != null && ag != null) { Settle(ag, goal, why); ag.speed = _speed0; ag.stoppingDistance = _stop0; }
-                _now = null; _joined.Clear(); _route.Clear(); _plan = null;
+                _now = null; _was = null; _joined.Clear(); _route.Clear(); _plan = null;
             }
             else
             {
                 Body.position = goal; yield return null;
                 // (no agent: each queued leg is its goal at once)
                 while (_legs.Count > 0) { var next = _legs[0]; _legs.RemoveAt(0); Body.position = next.Goal; next.Joint?.Invoke(); yield return null; }
-                _now = null; _joined.Clear(); _route.Clear(); _plan = null;
+                _now = null; _was = null; _joined.Clear(); _route.Clear(); _plan = null;
             }
         }
 

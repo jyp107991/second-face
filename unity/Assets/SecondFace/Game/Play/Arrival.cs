@@ -454,9 +454,11 @@ namespace SecondFace.Game.Play
 
         /// <summary>The distance a planned walk reads as left (CombatPresenter.Profile): the least of the plan's line left from its read
         /// <paramref name="along"/> and, with a present leg <paramref name="now"/>, the joined path's length less the body's place along that
-        /// leg (<paramref name="joined"/>: the present leg, then each queued leg after its first point).</summary>
-        public static float WalkLeft(Plan plan, float along, IReadOnlyList<Vector3> now, IReadOnlyList<Vector3> joined, Vector3 at)
+        /// leg (<paramref name="joined"/>: the present leg, then each queued leg after its first point); <paramref name="was"/>, the leg the
+        /// body was walking when the present one was begun (null: none or left; dropped here once the body has left it).</summary>
+        public static float WalkLeft(Plan plan, float along, ref IReadOnlyList<Vector3> was, IReadOnlyList<Vector3> now, IReadOnlyList<Vector3> joined, Vector3 at)
         {
+            was = null;   // (pkb3: the present leg alone)
             var left = plan.Length - along;
             if (now != null && now.Count >= 2) left = Mathf.Min(left, Mathf.Max(0f, Length(joined) - Along(now, at, out _)));
             return left;

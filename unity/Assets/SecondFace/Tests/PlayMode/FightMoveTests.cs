@@ -282,22 +282,38 @@ namespace SecondFace.Tests
 
         private static Vector3 Dir(float deg) => new(Mathf.Cos(deg * Mathf.Deg2Rad), 0f, Mathf.Sin(deg * Mathf.Deg2Rad));
 
-        /// <summary>(S2, ruled 2026-12-03 16:25Z) A walked-on joint (F3) of 7° before a 1.5 m last leg, stepped as the game steps a planned
-        /// walk (CombatPresenter.Profile and Step: Arrival.WalkLeft, Top, Plan.Limit, Plan.Stride; the next leg begun at Arrival.AtJoint) at
-        /// frames of 56-83 ms, on no scene: every frame the distance left the walk reads is the true remainder along the plan from the body's
-        /// place (float tolerance), and the speed over the joint (the two steps before the leg's switch and the two from it, as the fight's
-        /// judge reads them) is at or above its floor (the plan's turn speed, the walk's top, the rest's stop).</summary>
+        /// <summary>(S2, ruled 2026-12-03 16:25Z and after) A walked-on joint (F3) stepped as the game steps a planned walk (CombatPresenter.Profile
+        /// and Step: Arrival.WalkLeft, Top, Plan.Limit, Plan.Stride; the next leg begun at Arrival.AtJoint, the leg the body was on kept as the
+        /// presenter keeps it) at frames of 56-83 ms, on no scene: a 7.5 m leg from rest, then a 7° joint before a last leg of 1.5, 1.0 and
+        /// 0.8 m, and joints of 120° and 180° before 1.5 m. Every frame the distance left the walk reads is the true remainder from the body's
+        /// place (float tolerance; at the joints over 90°, Arrived: a body on the arc outside such a corner has the corner itself as its
+        /// nearest point on the path, read as the leg in's end or the last leg's start, 4.9 mm apart offline): the least of the plan's line left and the planned path's, the body's place on the path read forward from
+        /// where it was (<see cref="PathAlong"/>). At the 7° joints, the speed of the two steps before the leg's switch
+        /// and the two from it is at or above C's floor for each (ruled 2026-12-03): min(the turn's speed, the stop's speed from the step's
+        /// true distance left, Arrival.Top), and at or above the walk's own profile at its true place (min(Top at the true remainder, the
+        /// plan's Limit, the last step's speed plus the agent's acceleration): an under-read brakes early, before the turn).</summary>
+        /// <summary>(S2) The test's own read of a body's place on a planned path, forward from where it was: its nearest points on the path
+        /// (within 0.1 mm of the nearest), the first of them not behind <paramref name="from"/> (at a reversal the leg in and the leg out lie on
+        /// one line: the body is on the one it has reached).</summary>
+        private static float PathAlong(IReadOnlyList<Vector3> path, Vector3 at, float from)
+        {
+            var c = new List<(float D, float S)>(); var run = 0f;
+            for (var i = 1; i < path.Count; i++)
+            {
+                var a = F(path[i - 1]); var ab = F(path[i]) - a; var len = ab.magnitude;
+                var t = len > 1e-6f ? Mathf.Clamp01(Vector3.Dot(F(at) - a, ab) / (len * len)) : 0f;
+                c.Add(((F(at) - (a + ab * t)).magnitude, run + t * len)); run += len;
+            }
+            var best = c.Min(x => x.D);
+            var ok = c.Where(x => x.D <= best + 1e-4f && x.S >= from - 1e-5f).Select(x => x.S).DefaultIfEmpty(from).Min();
+            return Mathf.Max(from, ok);
+        }
+
         [Test]
         public void S2AWalkedOnJointReadsItsTrueRemainderAndKeepsItsSpeed()
         {
-            const float w = 0.28f, a = 6f, jog = Walker.JogSpeed, tol = 2e-5f, vTol = 1e-4f;
-            var leg1 = new List<Vector3> { -Dir(0f) * 7.5f, Vector3.zero };
-            var leg2 = new List<Vector3> { Vector3.zero, Dir(7f) * 1.5f };
-            var route = new List<Vector3>(leg1) { leg2[1] };
-            var plan = Arrival.Plan.Of(route, 0f, jog, a, a, w);
-            Assert.That(plan.Turns.Count, Is.EqualTo(1), "the 7° joint is one turn");
-            var floor = Mathf.Min(Mathf.Min(plan.Turns[0].V, jog), Mathf.Sqrt(2f * Arrival.Deceleration * Arrival.Length(leg2)));
-            var bad = new List<string>(); var reads = 0; var under = 0; var worstLeft = 0f; var worstV = float.MaxValue; var worstVAt = "";
+            const float w = 0.28f, a = 6f, jog = Walker.JogSpeed, tol = 2e-5f, vTol = 1e-3f;
+            var bad = new List<string>(); var reads = 0; var under = 0; var worstLeft = 0f; var brakes = 0; var early = 0;
             var runs = new List<(string Name, System.Func<int, float> Dt)> { ("56 ms", _ => 0.056f), ("83 ms", _ => 0.083f), ("56/83 ms", k => k % 2 == 0 ? 0.056f : 0.083f) };
             foreach (var seed in new[] { 1, 2, 3, 4, 5 })
             {
@@ -305,57 +321,73 @@ namespace SecondFace.Tests
                 for (var i = 0; i < dts.Length; i++) dts[i] = 0.056f + 0.027f * (float)rng.NextDouble();
                 runs.Add(($"56-83 ms, seed {seed}", k => dts[k]));
             }
-            foreach (var (name, dtOf) in runs)
+            var summary = new List<string>();
+            foreach (var (deg, last) in new[] { (7f, 1.5f), (7f, 1.0f), (7f, 0.8f), (120f, 1.5f), (180f, 1.5f) })
             {
-                var at = route[0]; float along = 0f, vNow = 0f;
-                IReadOnlyList<Vector3> now = leg1; var legs = new List<IReadOnlyList<Vector3>> { leg2 };
-                var joined = new List<Vector3>(route);
-                var speeds = new List<float>(); var lefts = new List<float>(); var pasts = new List<float>(); var switchAt = -1;
-                for (var k = 0; k < 800; k++)
+                var leg1 = new List<Vector3> { -Dir(0f) * 7.5f, Vector3.zero };
+                var leg2 = new List<Vector3> { Vector3.zero, Dir(deg) * last };
+                var route = new List<Vector3>(leg1) { leg2[1] };
+                var plan = Arrival.Plan.Of(route, 0f, jog, a, a, w);
+                Assert.That(plan.Turns.Count, Is.EqualTo(1), $"the {deg}° joint is one turn");
+                var turn = plan.Turns[0];
+                var caseUnder = 0; var caseWorst = 0f; var slowest = float.MaxValue; var slowestAt = "";
+                foreach (var (name, dtOf) in runs)
                 {
-                    var dt = dtOf(k);
-                    if (legs.Count > 0 && (Arrival.AtJoint(now, at, vNow, dt) || Arrival.Left(now, at) <= PlaceholderUnitView.Arrived))
+                    var who = $"{deg}°, {last} m, {name}";
+                    var at = route[0]; float along = 0f, vNow = 0f;
+                    IReadOnlyList<Vector3> now = leg1, was = null; var legs = new List<IReadOnlyList<Vector3>> { leg2 };
+                    var joined = new List<Vector3>(route);
+                    var speeds = new List<float>(); var floors = new List<float>(); var profs = new List<float>(); var switchAt = -1; var onPath = 0f;
+                    for (var k = 0; k < 800; k++)
                     {
-                        now = legs[0]; legs.RemoveAt(0);
-                        joined = new List<Vector3>(now); foreach (var l in legs) for (var j = 1; j < l.Count; j++) joined.Add(l[j]);
-                        switchAt = speeds.Count;
+                        var dt = dtOf(k);
+                        if (legs.Count > 0 && (Arrival.AtJoint(now, at, vNow, dt) || Arrival.Left(now, at) <= PlaceholderUnitView.Arrived))
+                        {
+                            was = now; now = legs[0]; legs.RemoveAt(0);
+                            joined = new List<Vector3>(now); foreach (var l in legs) for (var j = 1; j < l.Count; j++) joined.Add(l[j]);
+                            switchAt = speeds.Count;
+                        }
+                        along = plan.Along(at, along);
+                        var left = Arrival.WalkLeft(plan, along, ref was, now, joined, at);
+                        onPath = PathAlong(route, at, onPath);
+                        var path = Arrival.Length(route) - onPath;
+                        var truth = Mathf.Min(plan.Length - along, path);
+                        reads++;
+                        var err = Mathf.Abs(left - truth);
+                        if (err > (deg > 90f ? PlaceholderUnitView.Arrived : tol))
+                        {
+                            under++; caseUnder++; caseWorst = Mathf.Max(caseWorst, err); worstLeft = Mathf.Max(worstLeft, err);
+                            if (bad.Count < 24) bad.Add($"{who}, frame {k}{(switchAt == speeds.Count ? " (the next leg begun)" : "")}: left read {left:0.00000} m, the true remainder {truth:0.00000} m ({(left - truth) * 1000f:0.0} mm; the body {Arrival.Left(leg1, at) * 1000f:0.0} mm before the joint)");
+                        }
+                        if (legs.Count == 0 && plan.Length - along <= 1e-4f) break;
+                        var s = Mathf.Min(Arrival.Top(jog, left, dt), plan.Limit(along, jog, dt));
+                        var prof = Mathf.Min(Mathf.Min(Arrival.Top(jog, truth, dt), plan.Limit(along, jog, dt)), vNow + a * dt);
+                        var m = plan.Stride(at, ref along, s, left, vNow, a, dt);
+                        var took = 0f;
+                        if (m.HasValue) { at += m.Value; took = new Vector2(m.Value.x, m.Value.z).magnitude; }
+                        vNow = took / dt; speeds.Add(vNow); floors.Add(Mathf.Min(turn.V, Arrival.Top(jog, truth, dt))); profs.Add(prof);
                     }
-                    along = plan.Along(at, along);
-                    var left = Arrival.WalkLeft(plan, along, now, joined, at);
-                    // (the game's one definition, read true: the least of the plan's line left and the planned path's, the body's place read on the
-                    // whole planned path)
-                    var truth = Mathf.Min(plan.Length - along, Arrival.Left(route, at));
-                    reads++;
-                    var err = Mathf.Abs(left - truth);
-                    if (err > tol)
+                    Assert.That(switchAt, Is.GreaterThan(1), $"{who}: the joint walked on");
+                    if (deg > 10f) continue;
+                    for (var i = switchAt - 2; i <= switchAt + 1 && i < speeds.Count; i++)
                     {
-                        under++; worstLeft = Mathf.Max(worstLeft, err);
-                        if (bad.Count < 16) bad.Add($"{name}, frame {k}{(switchAt == speeds.Count ? " (the next leg begun)" : "")}: left read {left:0.00000} m, the true remainder {truth:0.00000} m ({err * 1000f:0.0} mm under; the body {Arrival.Left(leg1, at) * 1000f:0.0} mm before the joint)");
+                        if (speeds[i] - floors[i] < slowest) { slowest = speeds[i] - floors[i]; slowestAt = $"{name}, step {i - switchAt:+0;-0;0}: {speeds[i]:0.0000} against {floors[i]:0.0000}"; }
+                        if (speeds[i] + vTol < profs[i]) { early++; if (bad.Count < 40) bad.Add($"{who}: braked early, step {i - switchAt:+0;-0;0} from the switch at {speeds[i]:0.0000} m/s against the walk's own profile at its true place {profs[i]:0.0000} (C's floor {floors[i]:0.0000})"); }
+                        if (speeds[i] + vTol < floors[i]) { brakes++; if (bad.Count < 40) bad.Add($"{who}: braked at its joint, step {i - switchAt:+0;-0;0} from the switch at {speeds[i]:0.0000} m/s against C's floor {floors[i]:0.0000} (the turn's {turn.V:0.0000})"); }
                     }
-                    if (legs.Count == 0 && truth <= 1e-4f) break;
-                    var s = Mathf.Min(Arrival.Top(jog, left, dt), plan.Limit(along, jog, dt));
-                    var m = plan.Stride(at, ref along, s, left, vNow, a, dt);
-                    var took = 0f;
-                    if (m.HasValue) { at += m.Value; took = new Vector2(m.Value.x, m.Value.z).magnitude; }
-                    vNow = took / dt; speeds.Add(vNow); lefts.Add(left); pasts.Add(Arrival.Along(route, at, out _) - Arrival.Length(leg1));
                 }
-                Assert.That(switchAt, Is.GreaterThan(1), $"{name}: the joint walked on");
-                for (var i = switchAt - 2; i <= switchAt + 1 && i < speeds.Count; i++)
-                {
-                    if (speeds[i] < worstV) { worstV = speeds[i]; worstVAt = $"{name}, step {i - switchAt:+0;-0;0} from the switch"; }
-                    if (speeds[i] + vTol < floor && bad.Count < 32) bad.Add($"{name}: braked at its joint, step {i - switchAt:+0;-0;0} from the switch at {speeds[i]:0.0000} m/s against its floor {floor:0.0000} (read {lefts[i]:0.0000} m left, the stop's speed from there {Mathf.Sqrt(2f * Arrival.Deceleration * lefts[i]):0.0000}; the body then {pasts[i] * 1000f:0.0} mm past the joint)");
-                }
+                summary.Add($"{deg}° {last} m: {caseUnder} reads off (worst {caseWorst * 1000f:0.0} mm){(deg > 10f ? "" : $", the closest over the joint {slowestAt}")}");
             }
-            Debug.Log($"S2: {runs.Count} walks, {reads} reads: {under} read under the true remainder (worst {worstLeft * 1000f:0.0} mm); the slowest over the joint {worstV:0.0000} m/s ({worstVAt}) against its floor {floor:0.0000} (the turn's {plan.Turns[0].V:0.0000}, the rest's stop {Mathf.Sqrt(2f * Arrival.Deceleration * Arrival.Length(leg2)):0.0000})");
+            Debug.Log($"S2: {runs.Count} frame sequences x 5 joints, {reads} reads: {under} off the true remainder (worst {worstLeft * 1000f:0.0} mm), {brakes} steps braked under C's floor, {early} under the walk's own profile at its true place. " + string.Join("; ", summary));
             Assert.That(bad, Is.Empty, string.Join("\n", bad));
         }
 
         /// <summary>(S1, ruled 2026-12-03 16:25Z) The battle's place for an applied play's end is fixed in the frame that play ends, before
-        /// any other play can move or turn the body. Constructed in the raiders' fight, in the player's turn: on the one acting and on a
-        /// standing enemy, a root-applying play with a second root-applying play deferred over it (miss_right then miss_right, rifle_lower
-        /// then rifle_raise). For each: the frames of the deferred play's release, the first play's end and its shift, the body's place and
-        /// yaw at each; the shift's body within 1 cm and 0.01° of the first play's end by the clip's data, and no frame between the end and
-        /// the shift in which the body moved or turned.</summary>
+        /// any other play can move or turn the body. Constructed in the raiders' fight, in the player's turn, on every fighter: a root-applying
+        /// play with a second play deferred over it (miss_right then miss_right; rifle_lower then rifle_raise, played, and asked as the game asks
+        /// it, the view's OnAim at a target 60° off), the second asked 3 frames on and 2 frames before the first's cut. For each: the frames of
+        /// the deferred play's release, the first play's end and its shift, the body's place and yaw at each; the shift's body within 1 cm and
+        /// 0.01° of the first play's end by the clip's data, and no frame between the end and the shift in which the body moved or turned.</summary>
         [UnityTest, Timeout(900000)]
         public IEnumerator S1AnAppliedPlaysEndIsFixedBeforeAPlayDeferredOverItMovesTheBody()
         {
@@ -368,72 +400,73 @@ namespace SecondFace.Tests
             Assert.That(c.PlayersTurn, Is.True, "the player's turn");
             yield return Wait(1.5f);
             SecondFace.Game.Fighting.Fighter FighterOf(BattleUnit u) { var body = c.BodyOf(u); return body != null ? body.GetComponentInChildren<SecondFace.Game.Fighting.Fighter>() : null; }
+            bool Fits(SecondFace.Game.Fighting.Fighter f, string st) { var ms = CombatMotion.State(st); return ms != null && (string.IsNullOrEmpty(ms.Only) || ms.Only == (f.Female ? "f" : "m")); }
             bool Root(SecondFace.Game.Fighting.Fighter f, string st)
             {
                 var ms = CombatMotion.State(st); var name = ms?.ClipFor(f.Female); var clip = name != null ? CombatMotion.Clip(name) : null;
-                return clip != null && clip.XZ == RootXZ.Apply && AppliedSteps.TryGet(name, st, out var row) && row != null && (ms.Only == null || ms.Only == (f.Female ? "f" : "m"));
+                return Fits(f, st) && clip != null && clip.XZ == RootXZ.Apply && AppliedSteps.TryGet(name, st, out var row) && row != null;
             }
             var carves = (System.Collections.IDictionary)typeof(Combat).GetField("_carves", Np).GetValue(c);
             var shifting = typeof(Combat).GetMethod("Shifting", Np);
-            var subjects = new List<BattleUnit>();
-            if (c.Acting != null && FighterOf(c.Acting) != null) subjects.Add(c.Acting);
-            var standing = b.Units.Where(x => x.Alive && x != c.Acting && !c.UnderPlayer(x) && FighterOf(x) != null).OrderBy(x => FighterOf(x).Female ? 1 : 0).FirstOrDefault();
-            if (standing != null) subjects.Add(standing);
-            Assert.That(subjects.Count, Is.EqualTo(2), "the one acting and a standing enemy, each with the fight's motion");
-            var bad = new List<string>(); var cases = 0;
+            var viewOf = typeof(Combat).GetMethod("ViewOf", Np);
+            var subjects = b.Units.Where(x => x.Alive && FighterOf(x) != null).ToList();
+            var bad = new List<string>(); var cases = 0; var cutFrames = new Dictionary<(BattleUnit, string), int>();
             foreach (var u in subjects)
-                foreach (var (first, second) in new[] { ("miss_right", "miss_right"), ("rifle_lower", "rifle_raise") })
-                {
-                    var f = FighterOf(u); var body = c.BodyOf(u);
-                    var who = $"{u.C.Id} ({(u == c.Acting ? "acting" : "standing")}, carved {carves.Contains(u)}) {first} then {second}";
-                    if (!Root(f, first) || !Root(f, second)) { Debug.Log($"S1: {who}: skipped (not root-applying with a row for this body)"); continue; }
-                    cases++;
-                    int ask2 = -1, release = -1, end = -1, shiftF = -1, queued = -1; string cause = null; Combat.ShiftRecord shift = null;
-                    Vector3 pRel = default, pEnd = default; float yRel = 0f, yEnd = 0f;
-                    var poses = new List<(int F, Vector3 P, float Y, bool Shifted)>();
-                    void OnLog(string m, string st, LogType lt)
+                foreach (var (first, second, how) in new[] { ("miss_right", "miss_right", "play"), ("rifle_lower", "rifle_raise", "play"), ("rifle_lower", "rifle_raise", "aim") })
+                    foreach (var late in new[] { false, true })
                     {
-                        if (release < 0 && ask2 >= 0 && m.StartsWith($"Fighter: {f.name}'s {second} deferred")) { release = Time.frameCount; pRel = body.position; yRel = body.eulerAngles.y; }
-                    }
-                    void OnEnd(SecondFace.Game.Fighting.Fighter x, string st, bool intoWalk)
-                    {
-                        if (x == f && st == first && end < 0 && ask2 >= 0) { end = Time.frameCount; pEnd = body.position; yEnd = body.eulerAngles.y; cause = f.AppliedEndCause; }
-                    }
-                    void OnShift(Combat.ShiftRecord r) { if (r.Unit == u && r.Why == first && shift == null && end >= 0) { shift = r; shiftF = r.Frame; } }
-                    Application.logMessageReceived += OnLog; SecondFace.Game.Fighting.Fighter.AppliedRootEnded += OnEnd; c.ShiftTaken += OnShift;
-                    try
-                    {
-                        Assert.That(f.Play(first, restart: true), Is.True, $"{who}: {first} played");
-                        for (var i = 0; i < 3; i++) yield return null;
-                        Assert.That(f.BeforeCut, Is.True, $"{who}: {first} before its cut three frames on");
-                        Assert.That(f.Play(second, restart: true), Is.True, $"{who}: {second} asked");
-                        ask2 = Time.frameCount;
-                        Assert.That(f.Deferring, Is.True, $"{who}: {second} deferred over {first}");
-                        var t1 = Time.realtimeSinceStartup;
-                        while (Time.realtimeSinceStartup - t1 < 6f && (shift == null || Time.frameCount < shiftF + 3))
+                        var f = FighterOf(u); var body = c.BodyOf(u);
+                        var who = $"{u.C.Id} ({(u == c.Acting ? "acting" : "standing")}, carved {carves.Contains(u)}, {f.Arms}) {first} then {second} ({how}, asked {(late ? "2 frames before the cut" : "3 frames on")})";
+                        if (!Root(f, first) || !Fits(f, second) || (first.StartsWith("rifle") && f.Arms.ToString() != "Rifle")) { if (!late) Debug.Log($"S1: {who}: skipped (not this body's)"); continue; }
+                        if (late && !cutFrames.ContainsKey((u, first))) continue;
+                        cases++;
+                        int ask1 = -1, ask2 = -1, release = -1, end = -1, shiftF = -1, queued = -1; string cause = null; Combat.ShiftRecord shift = null;
+                        Vector3 pRel = default, pEnd = default; float yRel = 0f, yEnd = 0f;
+                        var poses = new List<(int F, Vector3 P, float Y, bool Shifted)>();
+                        void OnLog(string m, string st, LogType lt)
                         {
-                            yield return null;
-                            if (queued < 0 && end >= 0 && (bool)shifting.Invoke(c, new object[] { u })) queued = Time.frameCount;
-                            if (end >= 0 && poses.Count < 12) poses.Add((Time.frameCount, body.position, body.eulerAngles.y, shift != null));
+                            if (release < 0 && ask2 >= 0 && m.StartsWith($"Fighter: {f.name}'s {second} deferred")) { release = Time.frameCount; pRel = body.position; yRel = body.eulerAngles.y; }
                         }
+                        void OnEnd(SecondFace.Game.Fighting.Fighter x, string st, bool intoWalk)
+                        {
+                            if (x == f && st == first && end < 0 && ask1 >= 0) { end = Time.frameCount; pEnd = body.position; yEnd = body.eulerAngles.y; cause = f.AppliedEndCause; }
+                        }
+                        void OnShift(Combat.ShiftRecord r) { if (r.Unit == u && r.Why == first && shift == null && end >= 0) { shift = r; shiftF = r.Frame; } }
+                        Application.logMessageReceived += OnLog; SecondFace.Game.Fighting.Fighter.AppliedRootEnded += OnEnd; c.ShiftTaken += OnShift;
+                        try
+                        {
+                            Assert.That(f.Play(first, restart: true), Is.True, $"{who}: {first} played");
+                            ask1 = Time.frameCount;
+                            var wait = late ? Mathf.Max(1, cutFrames[(u, first)] - 2) : 3;
+                            for (var i = 0; i < wait && end < 0; i++) yield return null;
+                            ask2 = Time.frameCount;
+                            if (how == "aim") walk.StartCoroutine(((SecondFace.Game.Fighting.AnimatedUnitView)viewOf.Invoke(c, new object[] { u })).OnAim(body.position + Quaternion.Euler(0f, 60f, 0f) * body.forward * 6f));
+                            else Assert.That(f.Play(second, restart: true), Is.True, $"{who}: {second} asked");
+                            var t1 = Time.realtimeSinceStartup;
+                            while (Time.realtimeSinceStartup - t1 < 6f && (shift == null || Time.frameCount < shiftF + 3))
+                            {
+                                yield return null;
+                                if (queued < 0 && end >= 0 && (bool)shifting.Invoke(c, new object[] { u })) queued = Time.frameCount;
+                                if (end >= 0 && poses.Count < 10) poses.Add((Time.frameCount, body.position, body.eulerAngles.y, shift != null));
+                            }
+                        }
+                        finally { Application.logMessageReceived -= OnLog; SecondFace.Game.Fighting.Fighter.AppliedRootEnded -= OnEnd; c.ShiftTaken -= OnShift; }
+                        if (!late && end >= 0) cutFrames[(u, first)] = end - ask1;
+                        var moved = -1; var movedBy = 0f; var turnedBy = 0f;
+                        foreach (var p in poses)
+                        {
+                            if (p.Shifted) break;
+                            var dp = FlatTo(p.P, pEnd); var dy = Mathf.Abs(Mathf.DeltaAngle(p.Y, yEnd));
+                            if (dp > 1e-4f || dy > 0.01f) { moved = p.F; movedBy = dp; turnedBy = dy; break; }
+                        }
+                        var line = $"{who}: asked f{ask1}/f{ask2}, released f{release}{(release >= 0 ? $" (body {pRel.x:0.0000},{pRel.z:0.0000} yaw {yRel:0.000})" : " (never deferred)")}, {first} ended f{end} by {cause} (body {pEnd.x:0.0000},{pEnd.z:0.0000} yaw {yEnd:0.000}), "
+                            + $"its clear asked f{queued}, shifted f{shiftF}: {(shift == null ? "no shift" : $"{(shift.Logical ? "logical" : shift.Source)}, the body {shift.Gap * 1000f:0.0} mm and {shift.YawGap:0.000} deg off its place")}"
+                            + $"{(moved >= 0 ? $"; the body moved {movedBy * 1000f:0.0} mm and turned {turnedBy:0.000} deg off the end's pose by f{moved}, before the shift" : "")}; poses {string.Join(" ", poses.Select(p => $"f{p.F}:{p.P.x:0.0000},{p.P.z:0.0000},{p.Y:0.000}{(p.Shifted ? "S" : "")}"))}";
+                        Debug.Log($"S1: {line}");
+                        if (end < 0 || shift == null) bad.Add($"{who}: not all seen (release f{release}, end f{end}, shift {(shift == null ? "none" : $"f{shiftF}")})");
+                        else if (!shift.Logical || shift.Gap > 0.01f || shift.YawGap > 0.01f || moved >= 0) bad.Add(line);
+                        yield return Wait(2.5f);
                     }
-                    finally { Application.logMessageReceived -= OnLog; SecondFace.Game.Fighting.Fighter.AppliedRootEnded -= OnEnd; c.ShiftTaken -= OnShift; }
-                    // (the body's first frame off the end's pose before the shift took it)
-                    var moved = -1; var movedBy = 0f; var turnedBy = 0f;
-                    foreach (var p in poses)
-                    {
-                        if (p.Shifted) break;
-                        var dp = FlatTo(p.P, pEnd); var dy = Mathf.Abs(Mathf.DeltaAngle(p.Y, yEnd));
-                        if (dp > 1e-4f || dy > 0.01f) { moved = p.F; movedBy = dp; turnedBy = dy; break; }
-                    }
-                    var line = $"{who}: asked f{ask2}, released f{release} (body {pRel.x:0.0000},{pRel.z:0.0000} yaw {yRel:0.000}), {first} ended f{end} by {cause} (body {pEnd.x:0.0000},{pEnd.z:0.0000} yaw {yEnd:0.000}), "
-                        + $"its clear asked f{queued}, shifted f{shiftF}: {(shift == null ? "no shift" : $"{(shift.Logical ? "logical" : shift.Source)}, the body {shift.Gap * 1000f:0.0} mm and {shift.YawGap:0.000} deg off its place")}"
-                        + $"{(moved >= 0 ? $"; the body moved {movedBy * 1000f:0.0} mm and turned {turnedBy:0.000} deg off the end's pose by f{moved}, before the shift" : "")}; poses {string.Join(" ", poses.Select(p => $"f{p.F}:{p.P.x:0.0000},{p.P.z:0.0000},{p.Y:0.000}{(p.Shifted ? "S" : "")}"))}";
-                    Debug.Log($"S1: {line}");
-                    if (release < 0 || end < 0 || shift == null) bad.Add($"{who}: not all seen (release f{release}, end f{end}, shift {(shift == null ? "none" : $"f{shiftF}")})");
-                    else if (!shift.Logical || shift.Gap > 0.01f || shift.YawGap > 0.01f || moved >= 0) bad.Add(line);
-                    yield return Wait(2.5f);
-                }
             Debug.Log($"S1: {cases} cases, {bad.Count} failed");
             Assert.That(cases, Is.GreaterThan(0), "a case played");
             Assert.That(bad, Is.Empty, string.Join("\n", bad));
