@@ -82,8 +82,10 @@ namespace SecondFace.Game.Play
             if (Agent == null) return;
             if (!Agent.enabled)
             {
-                // (held off by a fight: the legs ease to a stand, as they did on the agent's own zero speed)
-                if (Animator != null && Combat.Holds(Agent)) SecondFace.Game.People.Pace.Set(Animator, 0f, false, AgentDamp);
+                // (an agent off, whoever holds it off (the fight, a fighter's applied play, a fall, a body not yet on a mesh), and no pace given:
+                // the legs ease to a stand, as the walker's do while held (ruled 2026-12-03, R3: held off for an applied play, the battle not
+                // holding it, nothing set the Speed and it stayed at its last value, 0.17 half a second after the stop, u50b and u50x))
+                if (Animator != null) SecondFace.Game.People.Pace.Set(Animator, PaceSpeed ?? 0f, false, AgentDamp);
                 return;
             }
             // the pace as the walker and the gate set it (by this body's legs, one clip at a time: PEOPLE_MOTION W1, W2), eased

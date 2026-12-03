@@ -42,6 +42,7 @@ namespace SecondFace.Game.Fighting
                                                Walker walker = null, Townsperson person = null)
         {
             if (body == null || set == null) return null;
+            if (u != null) u.Female = female;
             var anim = body.GetComponentInChildren<Animator>();
             if (anim == null || !anim.isHuman || !Fighter.HasLayers(anim)) return null;
             var f = Fighter.Ensure(anim, set, female, body, u?.C?.Id);
