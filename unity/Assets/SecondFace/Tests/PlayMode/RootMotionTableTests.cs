@@ -132,6 +132,37 @@ namespace SecondFace.Tests
             return w;
         }
 
+        /// <summary>The per-frame path of an applied window (ruled 2026-12-03, P4: the body follows the clip's data): from the window's first
+        /// frame, the transform's travel in that frame (x right, z forward, metres, on the clip's own actor) and its turn (degrees, Unity's
+        /// Euler y, the deltas summed as the window's yaw is; only where the clip turns), one sample per 1/60 s step of the clip's time; t0 the
+        /// first sample's normalized time, dt the step's. Core's AppliedSteps is generated from it (tools/unity/motion/export_applied_steps.py).</summary>
+        private static JObject PathOf(List<Fr> all, float from, float cut, float length, bool turn, List<string> wrong, string key)
+        {
+            var t0 = from * length; var t1 = cut * length;
+            var f = all.Where(x => x.T >= t0 - 1e-4f && x.T <= t1 + 1e-4f).ToList();
+            if (f.Count < 3) { wrong.Add($"{key}: {f.Count} frames"); return null; }
+            var inv = Quaternion.Inverse(f[0].Rot);
+            var xs = new JArray(); var zs = new JArray(); var ys = new JArray(); var yaw = 0f;
+            for (var i = 0; i < f.Count; i++)
+            {
+                if (i > 0)
+                {
+                    yaw += f[i].Yaw;
+                    if (Mathf.Abs(f[i].T - f[i - 1].T - Dt) > 1e-4f) wrong.Add($"{key}: frame {i} at {f[i].T:0.0000} s, {f[i].T - f[i - 1].T:0.0000} s after the last (not 1/60)");
+                }
+                var d = inv * (f[i].Root - f[0].Root);
+                xs.Add(System.Math.Round(d.x, 5)); zs.Add(System.Math.Round(d.z, 5));
+                if (turn) ys.Add(System.Math.Round(yaw, 3));
+            }
+            var o = new JObject
+            {
+                ["from"] = System.Math.Round(from, 3), ["cut"] = System.Math.Round(cut, 3), ["t0"] = System.Math.Round(f[0].T / length, 6),
+                ["dt"] = System.Math.Round(Dt / length, 8), ["n"] = f.Count, ["x"] = xs, ["z"] = zs,
+            };
+            if (turn) o["yaw"] = ys;
+            return o;
+        }
+
         /// <summary>The reference body's hip height (m): offsets compared across actors at it (each actor's offset over its humanScale).</summary>
         private const double RefHip = CombatMotion.StepHip;
 
@@ -233,6 +264,8 @@ namespace SecondFace.Tests
             var holder = new GameObject("root motion table");
             var clips = CombatMotion.Clips.Concat(CombatMotion.Spare).GroupBy(c => c.Name).Select(g => g.First()).OrderBy(c => c.Name, System.StringComparer.Ordinal).ToList();
             var rows = new SortedDictionary<string, JObject>(System.StringComparer.Ordinal);
+            var paths = new SortedDictionary<string, JObject>(System.StringComparer.Ordinal);
+            var pathWrong = new List<string>();
             var missing = new List<string>();
             for (var b0 = 0; b0 < clips.Count; b0 += Batch)
             {
@@ -275,6 +308,17 @@ namespace SecondFace.Tests
                     foreach (var grp in states.GroupBy(s => s.Loop ? (0f, 1f) : (s.From, s.Cut)))
                         windows.Add(Window(r.M.Frames, string.Join("+", grp.Select(s => s.Name)), grp.Key.Item1, grp.Key.Item2, len, r.Loop));
                     if (states.Count == 0) windows.Add(Window(r.M.Frames, "(no state: whole)", 0f, 1f, len, r.Loop));
+                    // (ruled 2026-12-03, P4) each state that applies this clip's root: its window's per-frame path
+                    if (r.C.XZ == RootXZ.Apply)
+                        foreach (var grp in states.GroupBy(s => s.Loop ? (0f, 1f) : (s.From, s.Cut)))
+                        {
+                            var key = name + "|" + string.Join("+", grp.Select(s => s.Name));
+                            var po = PathOf(r.M.Frames, grp.Key.Item1, grp.Key.Item2, len, r.C.Turn, pathWrong, key);
+                            if (po == null) continue;
+                            var pr = new JObject { ["fbx_sha256"] = Sha256($"{CombatMotion.Folder}/{name}.fbx"), ["humanScale"] = System.Math.Round(r.Scale, 4), ["turn"] = r.C.Turn, ["length"] = System.Math.Round(len, 4) };
+                            foreach (var kv in po) pr[kv.Key] = kv.Value;
+                            paths[key] = pr;
+                        }
                     var ws = windows.Cast<JObject>().ToList();
                     rows[name] = new JObject
                     {
@@ -306,6 +350,21 @@ namespace SecondFace.Tests
             File.WriteAllText(outPath + ".tmp", sb.ToString());
             if (File.Exists(outPath)) File.Delete(outPath);
             File.Move(outPath + ".tmp", outPath);
+            var pb = new StringBuilder();
+            pb.Append("{\n");
+            pb.Append(" \"what\": \"The applied clips' per-frame root paths (ruled 2026-12-03, P4: for a state whose clip's root is applied, the body follows the clip's data, never the animator's deltas): per clip|state window, the transform's travel from the window's first frame in that frame (x right, z forward, metres, on the clip's own actor of humanScale) and its turn (degrees, where the clip turns), one sample per 1/60 s of the clip's time from normalized t0 in steps of dt. Core's AppliedSteps is generated from it (tools/unity/motion/export_applied_steps.py); AppliedStepsTests checks the two agree and each row's fbx_sha256 against its clip's .fbx.\",\n");
+            pb.Append(" \"generator\": \"SecondFace.Tests.RootMotionTableTests.WriteTheRootMotionStepTable (PlayMode, Explicit: run by name, commit the result)\",\n");
+            pb.Append(" \"generated\": \"" + System.DateTime.UtcNow.ToString("yyyy-MM-dd", Iv) + "\",\n");
+            pb.Append(" \"method\": \"as root_motion_steps.json: each clip on its own actor, 1/60 s steps, speed 1, no foot IK, root XZ (and yaw where it turns) applied as Fighter.OnAnimatorMove did; the window's frames (T from From x length to Cut x length) as its Window reads them.\",\n");
+            pb.Append(" \"paths\": {\n");
+            var pk = 0;
+            foreach (var (key, row) in paths) pb.Append("  ").Append(JsonConvert.ToString(key)).Append(": ").Append(row.ToString(Formatting.None)).Append(++pk < paths.Count ? ",\n" : "\n");
+            pb.Append(" }\n}\n");
+            var pathsOut = Path.Combine(tools, "root_motion_paths.json");
+            File.WriteAllText(pathsOut + ".tmp", pb.ToString());
+            if (File.Exists(pathsOut)) File.Delete(pathsOut);
+            File.Move(pathsOut + ".tmp", pathsOut);
+            Debug.Log($"RootMotionTable: {paths.Count} applied windows' paths ({paths.Values.Sum(v => v.Value<int>("n"))} frames) written to {pathsOut}");
             var txt = new StringBuilder();
             foreach (var (name, row) in rows)
                 txt.AppendLine(string.Format(Iv, "{0,-34} {1,-5} loop {2,-5} steps {3} open {4} ballOpen {5} | rA {7} rB {8} choice {9} enters {10} | {6}", name, row["xz"], row["loop"], row["steps"], row["open"], row["ballOpen"],
@@ -316,6 +375,7 @@ namespace SecondFace.Tests
             File.WriteAllText(Path.Combine(res, "root_motion_steps.txt"), txt.ToString());
             Debug.Log($"RootMotionTable: {rows.Count} clips written to {outPath}; not probed: {string.Join(", ", missing)}");
             Assert.That(missing, Is.Empty, "every clip probed on its own humanoid actor with toes");
+            Assert.That(pathWrong, Is.Empty, "every applied window's path in 1/60 s steps: " + string.Join("; ", pathWrong.Take(10)));
         }
     }
 }
