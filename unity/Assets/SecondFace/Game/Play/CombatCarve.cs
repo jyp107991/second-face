@@ -128,7 +128,7 @@ namespace SecondFace.Game.Play
 
         /// <summary>The changes not yet verified, each checked: a hole made when the mesh's nearest point to its place is the hole's own
         /// radius off, less a centimetre; cleared when it is within a centimetre of it.</summary>
-        private void VerifyCarves()
+        private void VerifyCarves(bool settle = true)
         {
             for (var i = _pending.Count - 1; i >= 0; i--)
             {
@@ -142,7 +142,7 @@ namespace SecondFace.Game.Play
                 if (CarveFrames.Count < 100000) CarveFrames.Add(frames);
                 _pending.RemoveAt(i);
             }
-            if (_shifts.Count > 0) SettleShifts();
+            if (settle && _shifts.Count > 0) SettleShifts();
         }
 
         /// <summary>The frames a carve's change takes to reach the mesh: Unity applies an obstacle's carve in the NavMesh update after the
@@ -265,6 +265,8 @@ namespace SecondFace.Game.Play
         /// <summary>The shifts waiting for their unit's own carve to clear: its hole covers every step a clip takes, so the mesh under the
         /// body is read once the clear is on it. The body's place is read then (it stands still after the clip).</summary>
         private readonly List<(BattleUnit U, string Why)> _shifts = new();
+        /// <summary>The ends raised in the Fighters' LateUpdate, taken in Combat's next Update (<see cref="TakeShifts"/>).</summary>
+        private readonly List<(BattleUnit U, string Why)> _appliedEnds = new();
         /// <summary>The unit uncarved for its turn (from its turn's start to the hand-over): a shift never carves it.</summary>
         private BattleUnit _turnUnit;
 
@@ -274,19 +276,37 @@ namespace SecondFace.Game.Play
         private void OnDisable() => SecondFace.Game.Fighting.Fighter.AppliedRootEnded -= AppliedEnded;
 
         /// <summary>A clip that applied its root ended (<see cref="SecondFace.Game.Fighting.Fighter.AppliedRootEnded"/>): the battle takes the
-        /// body's place as the unit's, always (Core <see cref="Battle.Shifted"/>: no AP, no reactions). The one exception: a clip whose root
-        /// stops applying because the walk takes the body (a move's lead-in: the break from cover, the rise from prone) is not synced: the
-        /// battle took the move's goal as its walk began (F3), before the lead-in played, and the walk ends on it; synced at the lead-in, the
-        /// goal would be pulled back to the start. The one acting (its agent on, kept on the mesh) shifts at once; a standing unit's carve is
-        /// cleared first and its shift waits for the clear.</summary>
+        /// body's place as the unit's, always (Core <see cref="Battle.Shifted"/>: no AP, no reactions). The one exception is a move's lead-in
+        /// (<see cref="SecondFace.Game.Fighting.AnimatedUnitView.LeadingIn"/>: from OnMove's start until the walk takes the body: the turn to
+        /// face its path, the break from cover, the rise from prone), and a clip whose root stops because the walk takes it: the battle took
+        /// the move's goal as its walk began (F3), before the lead-in played, and the walk ends on it; synced at the lead-in, the goal would
+        /// be pulled back to the start. (The walk's taking the body alone was not enough: a lead-in's own transition ends its root a frame
+        /// before the walk starts, u34a.) The end is taken in Combat's next Update (<see cref="TakeShifts"/>).</summary>
         private void AppliedEnded(SecondFace.Game.Fighting.Fighter f, string state, bool intoWalk)
         {
             if (intoWalk || f == null || _battle == null || !_battle.Active) return;
-            BattleUnit u = null;
-            foreach (var kv in _views) if (kv.Value is SecondFace.Game.Fighting.AnimatedUnitView av && av.Fighter == f) { u = kv.Key; break; }
-            if (u == null || Shifting(u)) return;
-            if (_carves.ContainsKey(u)) { Uncarve(u); _shifts.Add((u, state)); }
-            else Shift(u, state);
+            BattleUnit u = null; SecondFace.Game.Fighting.AnimatedUnitView view = null;
+            foreach (var kv in _views) if (kv.Value is SecondFace.Game.Fighting.AnimatedUnitView av && av.Fighter == f) { u = kv.Key; view = av; break; }
+            if (u == null || view.LeadingIn || Shifting(u)) return;
+            foreach (var x in _appliedEnds) if (x.U == u) return;
+            _appliedEnds.Add((u, state));
+        }
+
+        /// <summary>The ends taken, from Combat's Update: every carve change of the fight's is made before the frame's NavMesh update
+        /// (Update and the coroutines), never in LateUpdate, which runs after it, so each reaches the mesh within a frame (made in
+        /// LateUpdate, the step's changes took two, u34a; ruled 2026-12-02). The one acting (its agent on, kept on the mesh) shifts at once;
+        /// a standing unit's carve is cleared first and its shift waits for the clear (settled here or in the turn's wait for the carves).</summary>
+        private void TakeShifts()
+        {
+            if (_battle == null || !_battle.Active) { _appliedEnds.Clear(); return; }
+            foreach (var (u, why) in _appliedEnds)
+            {
+                if (Shifting(u)) continue;
+                if (_carves.ContainsKey(u)) { Uncarve(u); _shifts.Add((u, why)); }
+                else Shift(u, why);
+            }
+            _appliedEnds.Clear();
+            if (_shifts.Count > 0) SettleShifts();
         }
 
         /// <summary>The shifts whose unit's clear is on the mesh, taken (from <see cref="VerifyCarves"/>: the next decision and the hand-over
@@ -419,7 +439,7 @@ namespace SecondFace.Game.Play
         {
             foreach (var c in _carves.Values) Uncut(c);
             _carves.Clear();
-            _shifts.Clear(); _turnUnit = null;
+            _shifts.Clear(); _appliedEnds.Clear(); _turnUnit = null;
             foreach (var (c, _) in _bystanders.Values) Uncut(c);
             Townsperson.FightArea = null; Townsperson.FightEnter = null;
         }

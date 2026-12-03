@@ -38,6 +38,11 @@ namespace SecondFace.Game.Fighting
         /// <summary>The most the lead-in under way may still take (s): its turn's and its clip's own bounds; 0 when none.</summary>
         public float LeadInBound => _leadIn ? Mathf.Max(0f, _leadInEnd - Time.time) : 0f;
         private bool _leadIn; private float _leadInEnd;
+        /// <summary>In a move's lead-in, from OnMove's start until the walk takes the body (the turn to face its path, the break from
+        /// cover, the rise from prone): the battle has its goal (or takes it as the walk begins), so a clip ending here is not synced to
+        /// the body's place (the step mechanism's one exception, ruled 2026-12-02).</summary>
+        public bool LeadingIn => _leadingIn;
+        private bool _leadingIn;
         /// <summary>The break from cover's clip, waited for at most this long (s).</summary>
         public const float CoverLeaveBound = 1.5f;
         /// <summary>The rise from prone before a crouched walk, waited for at most this long (s).</summary>
@@ -180,7 +185,8 @@ namespace SecondFace.Game.Fighting
             _moves++;
             Rate();
             _aiming = false; Fighter.ClearAim();
-            if (_down || _yielded) { yield return _walk.OnMove(goal, path, wait); yield break; }
+            if (_down || _yielded) { _leadingIn = false; yield return _walk.OnMove(goal, path, wait); yield break; }
+            _leadingIn = true;
             // (a walk begun without waiting is under way from here: its lead-in included, until its walk has started)
             _leadIn = !wait; _leadInEnd = Time.time;
             _stance = Unit?.C?.Stance ?? _stance;
@@ -202,6 +208,7 @@ namespace SecondFace.Game.Fighting
                 yield return Fighter.Until("rise_crouch", 0.8f, ProneRiseBound);
             }
             Fighter.Locomote(true, crouched);
+            _leadingIn = false;
             // (crouched: at the captured sneak's own pace for this body, so its feet keep to the ground)
             _walk.Speed = crouched ? (float)SecondFace.Core.World.Stealth.SneakSpeed : (float?)null;
             _walking = !wait;

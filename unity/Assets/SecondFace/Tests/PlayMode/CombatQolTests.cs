@@ -455,6 +455,14 @@ namespace SecondFace.Tests
             foe.C.Ap = CombatRules.MaxAp(foe.C);
             Assert.That(b.Overwatch(foe), Is.True, "they hold a shot");
             c.Redraw();
+            // (the foe framed by the game's own camera first, as a tap on their portrait does, and on the screen before its marks are
+            // judged: u34a caught the foe standing off the screen, viewport (1.22, 1.03), with nothing to draw a mark over; ruled 2026-12-02)
+            c.CameraDirector.Look(c.BodyOf(foe));
+            Vector3 FoeInView() { var cam = Camera.main; var fb = c.BodyOf(foe); return cam != null && fb != null ? cam.WorldToViewportPoint(fb.position + Vector3.up) : new Vector3(-1f, -1f, -1f); }
+            bool InView(Vector3 v) => v.z > 0f && v.x >= 0f && v.x <= 1f && v.y >= 0f && v.y <= 1f;
+            t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < 5f && !InView(FoeInView())) yield return null;
+            Assert.That(InView(FoeInView()), Is.True, $"the precondition: the foe framed on the screen (viewport {FoeInView()})");
             var seen = c.ReachMap.Points.FirstOrDefault(x => b.SeesPoint(foe, x.X, x.Z));
             Assert.That(seen, Is.Not.Null, "somewhere in reach they see");
             c.PreviewWalk(Ground(me, c, seen.X, seen.Z));

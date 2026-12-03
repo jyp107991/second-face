@@ -91,6 +91,7 @@ namespace SecondFace.Game.Play
 
         private void Update()
         {
+            if (_appliedEnds.Count > 0 || _shifts.Count > 0) TakeShifts();   // (the step mechanism's carve changes, before the frame's NavMesh update)
             if (Active) { FightUpdate(); return; }
             if (Walkabout == null || Walkabout.Walker == null || People == null) return;
             if (Time.unscaledTime < _nextCheck) return;
@@ -456,7 +457,7 @@ namespace SecondFace.Game.Play
             // (the carving build, ruled 2026-12-02: every living fighter stands carved into the mesh, the one acting uncarved at its turn's
             // start; the bystanders in the fight's area held and carved; every carve cut for the largest mover)
             HeldAgents.RemoveWhere(a => a == null);
-            _shifts.Clear(); _turnUnit = null;
+            _shifts.Clear(); _appliedEnds.Clear(); _turnUnit = null;
             _moverR = 0f;
             foreach (var x in units) { var ag = AgentOf(x); if (ag != null) _moverR = Mathf.Max(_moverR, ag.radius); }
             if (_moverR <= 0f) _moverR = PlaceNav.AgentRadius;
@@ -727,7 +728,7 @@ namespace SecondFace.Game.Play
 
         private void LateUpdate()
         {
-            if (_pending.Count > 0 || _shifts.Count > 0) VerifyCarves();   // (every carve made or cleared, verified each frame: its frames kept; the shifts waiting for a clear)
+            if (_pending.Count > 0) VerifyCarves(settle: false);   // (every carve made or cleared, verified each frame: its frames kept; no change made here, after the frame's NavMesh update)
             RaiseEnds();
             // (on through the fight's last seconds too: the last numbers rise, the end is read)
             if (_hud == null || _battle == null || _hud.Root.parent == null) return;

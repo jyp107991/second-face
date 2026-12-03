@@ -555,9 +555,12 @@ namespace SecondFace.Tests
         /// <summary>The step mechanism (ruled 2026-12-02), in the raiders' fight at full strength (hits that stagger the living), played by
         /// the AI for 60 decisions or to its end. (1) Every end of a clip that applied its root (Fighter.AppliedRootEnded) not handed to a walk
         /// is followed by the battle taking the body's place (Combat.ShiftTaken), after which the place is the body's within 1 cm, then and a
-        /// frame later (unless another such clip or a walk has begun). (2) Every standing body is within 1 cm of its place outside those
-        /// clips, all fight. (b) Every move's end is read (MoveEnded) before any stance clip starts: no mover is in cover_down then. The
-        /// shifts by state, the snaps and the body's height off the mesh before it was set are logged for the run's report.</summary>
+        /// frame later (unless another such clip or a walk has begun); a shift taken in the frame of the end, before this test hears of it,
+        /// counts. (2) Every standing body is within 1 cm of its place outside those clips, all fight. (b) Every move's end is read
+        /// (MoveEnded) before any stance clip starts: no mover is in cover_down then. (c) A move's lead-in is not synced (ruled after u34a):
+        /// no shift between a watched move's MoveBegun and its MoveEnded, and at each move's last MoveEnded (no next leg begun at its joint)
+        /// the unit's place is the move's goal (1 cm, read the frame after). The shifts by state, the snaps and the body's height off the
+        /// mesh before it was set are logged for the run's report.</summary>
         [UnityTest, Timeout(900000)]
         public IEnumerator AnAppliedClipsEndGivesTheBattleTheBodysPlace()
         {
@@ -574,29 +577,41 @@ namespace SecondFace.Tests
             var shifts = new List<Combat.ShiftRecord>();
             var later = new List<(Combat.ShiftRecord R, int Frame)>();
             var moveEnds = 0; var decisions = 0;
+            var lastShift = new Dictionary<BattleUnit, int>();
+            var inMove = new HashSet<BattleUnit>();
+            var goalChecks = new List<(BattleUnit U, Vector3 Goal, int Frame)>(); var goalsRead = 0;
             float PlaceOff(BattleUnit u, Transform body) => FlatTo(body.position, WorldOrigin.ToUnity(u.PX, body.position.y, u.PZ));
             void End(SecondFace.Game.Fighting.Fighter f, string st, bool intoWalk)
             {
                 if (!c.Active || f == null || !fighters.TryGetValue(f, out var u)) return;
                 ends.Add((u, st, intoWalk, Time.frameCount));
-                if (!intoWalk) waiting.Add((u, st, Time.frameCount));
+                if (!intoWalk && !(lastShift.TryGetValue(u, out var lf) && lf == Time.frameCount)) waiting.Add((u, st, Time.frameCount));
             }
             void Took(Combat.ShiftRecord r)
             {
                 shifts.Add(r);
+                lastShift[r.Unit] = r.Frame;
+                if (inMove.Contains(r.Unit) && bad.Count < 30) bad.Add($"{r.Unit.C.Id}: {r.Why} shifted {r.Metres * 1000:0.0} mm during its move (its lead-in or walk)");
                 waiting.RemoveAll(x => x.U == r.Unit && x.Frame <= r.Frame);
                 var off = PlaceOff(r.Unit, r.Body);
                 if (off > 0.01f && bad.Count < 30) bad.Add($"{r.Unit.C.Id}: {r.Why} shifted, its place {off * 1000f:0.0} mm from its body");
                 later.Add((r, Time.frameCount));
             }
+            void MoveBegin(BattleUnit u, Transform body, Vector3 from, Vector3 goal, float metres, IReadOnlyList<Vector3> corners)
+            {
+                inMove.Add(u);
+                goalChecks.RemoveAll(x => x.U == u && x.Frame == Time.frameCount);   // (a next leg begun at the joint: not the move's last end)
+            }
             void MoveEnd(BattleUnit u, Transform body, Vector3 goal)
             {
                 moveEnds++;
+                inMove.Remove(u);
+                goalChecks.Add((u, goal, Time.frameCount));
                 var f = body != null ? body.GetComponentInChildren<SecondFace.Game.Fighting.Fighter>() : null;
                 if (f != null && (f.Current == "cover_down" || f.Applying == "cover_down") && bad.Count < 30) bad.Add($"{u.C.Id}: its move's end read with cover_down begun");
             }
             void Grab(string m, string st, LogType t) { if (m.StartsWith("Combat AI:")) decisions++; }
-            SecondFace.Game.Fighting.Fighter.AppliedRootEnded += End; c.ShiftTaken += Took; c.MoveEnded += MoveEnd;
+            SecondFace.Game.Fighting.Fighter.AppliedRootEnded += End; c.ShiftTaken += Took; c.MoveEnded += MoveEnd; c.MoveBegun += MoveBegin;
             Application.logMessageReceived += Grab;
             var snaps0 = c.ShiftSnaps; var frames = 0; var pushed = 0; var standMax = 0f;
             var t0 = Time.realtimeSinceStartup;
@@ -624,6 +639,13 @@ namespace SecondFace.Tests
                         var off = PlaceOff(r.Unit, r.Body);
                         if (off > 0.01f && bad.Count < 30) bad.Add($"{r.Unit.C.Id}: a frame after its {r.Why} shift, its place {off * 1000f:0.0} mm from its body");
                     }
+                    // (c) each move's last end: the unit's place is its goal (the frame after: a next leg begins at the joint, in the same frame)
+                    foreach (var x in goalChecks.Where(x => Time.frameCount > x.Frame).ToList())
+                    {
+                        goalChecks.Remove(x); goalsRead++;
+                        var off = FlatTo(WorldOrigin.ToUnity(x.U.PX, x.Goal.y, x.U.PZ), x.Goal);
+                        if (off > 0.01f && bad.Count < 30) bad.Add($"{x.U.C.Id}: at its move's end its place {off * 1000f:0.0} mm from the move's goal");
+                    }
                     // (1) every end not handed to a walk shifted within 60 frames (a standing unit's waits for its clear)
                     foreach (var x in waiting.Where(x => Time.frameCount - x.Frame > 60).ToList())
                     {
@@ -634,13 +656,13 @@ namespace SecondFace.Tests
             }
             finally
             {
-                SecondFace.Game.Fighting.Fighter.AppliedRootEnded -= End; c.ShiftTaken -= Took; c.MoveEnded -= MoveEnd;
+                SecondFace.Game.Fighting.Fighter.AppliedRootEnded -= End; c.ShiftTaken -= Took; c.MoveEnded -= MoveEnd; c.MoveBegun -= MoveBegin;
                 Application.logMessageReceived -= Grab;
             }
             var applied = ends.Where(e => !e.IntoWalk).ToList();
             Debug.Log($"FightMoveTests STEP: {frames} frames, {decisions} decisions, fight on {c.Active}; applied ends {ends.Count} ({ends.Count(e => e.IntoWalk)} into a walk: "
                       + $"{string.Join(",", ends.Where(e => e.IntoWalk).GroupBy(e => e.State).Select(g => $"{g.Key}:{g.Count()}"))}); shifts {shifts.Count}, "
-                      + $"snaps {c.ShiftSnaps - snaps0}, on the ground {shifts.Count(r => r.Grounded)}; moves ended {moveEnds}; standing frames off over 1 cm {pushed} (most {standMax * 1000f:0.0} mm)");
+                      + $"snaps {c.ShiftSnaps - snaps0}, on the ground {shifts.Count(r => r.Grounded)}; moves ended {moveEnds}, their goals read {goalsRead}; standing frames off over 1 cm {pushed} (most {standMax * 1000f:0.0} mm)");
             foreach (var g in shifts.GroupBy(r => r.Why).OrderBy(g => g.Key))
             {
                 var st = g.Where(r => !r.Grounded).ToList();
@@ -652,6 +674,7 @@ namespace SecondFace.Tests
             Assert.That(applied.Count, Is.GreaterThan(0), "applied clips ended in the fight, not handed to a walk (else this proves nothing)");
             Assert.That(shifts.Count, Is.GreaterThan(0), "shifts taken (else this proves nothing)");
             Assert.That(moveEnds, Is.GreaterThan(0), "moves ended (else (b) proves nothing)");
+            Assert.That(goalsRead, Is.GreaterThan(0), "moves' last ends read (else (c) proves nothing)");
             Assert.That(bad, Is.Empty);
         }
 
