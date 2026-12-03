@@ -292,7 +292,7 @@ namespace SecondFace.Game.Play
                 _along = _plan.Along(at, _along);
                 left = _plan.Length - _along;
                 if (_now != null && _now.Count >= 2) left = Mathf.Min(left, Mathf.Max(0f, Arrival.Length(_joined) - Arrival.Along(_now, at, out _)));
-                limit = _plan.Limit(_along, pace);
+                limit = _plan.Limit(_along, pace, Time.deltaTime);
             }
             else { var d = goal - at; d.y = 0f; left = d.magnitude; }
             var v = ag.velocity; v.y = 0f;
@@ -314,29 +314,43 @@ namespace SecondFace.Game.Play
             var planned = _plan != null && _plan.Line.Count >= 2;
             if (!planned && s >= pace) return;
             s = Mathf.Min(s, now + ag.acceleration * Time.deltaTime);
-            var d = planned ? _plan.At(_along + s * Time.deltaTime) - ag.transform.position : ag.desiredVelocity;
+            // (never past the end of the first turn not yet passed in a frame, the step following the line past it, ruled 2026-12-03:
+            // Arrival.Plan.Aim; a turn the step goes past is recorded passed, as at a fold the body's place cannot tell the legs apart)
+            var passed = float.NaN;
+            var d = planned ? _plan.Aim(ag.transform.position, _along, s * Time.deltaTime, out passed) - ag.transform.position : ag.desiredVelocity;
             d.y = planned ? 0f : d.y;
             var flat = new Vector2(d.x, d.z).magnitude;
             if (flat < 1e-4f && !planned) { d = ag.velocity; flat = new Vector2(d.x, d.z).magnitude; }
+            if (!float.IsNaN(passed)) _along = Mathf.Max(_along, passed);
             if (flat < 1e-4f) { if (planned) ag.velocity = Vector3.zero; return; }
-            ag.velocity = d * (s / flat);
+            // (a step that follows the line past a turn's end goes straight to its point, at |d| / dt, never over s)
+            ag.velocity = d * ((float.IsNaN(passed) ? s : Mathf.Min(s, flat / Time.deltaTime)) / flat);
         }
 
         // ---- the walk's plan (design (i), ruled 2026-12-02 and 2026-12-03) -------------------------------------------------------
         // (the whole walk's path, its queued legs appended, planned as one line from the walk's start: a turn at a joint is planned with the
         // legs on both sides of it, and the body keeps to the line through the leg's switch)
         private readonly List<Vector3> _route = new();
-        private Arrival.Plan _plan; private float _along, _v0, _pace;
+        private Arrival.Plan _plan; private float _along, _v0, _pace, _floor;
 
         private void Begin(NavMeshAgent ag, IReadOnlyList<Vector3> path, float pace)
         {
             _route.Clear(); if (path != null) _route.AddRange(path);
             var v = ag.velocity; v.y = 0f; _v0 = v.magnitude; _pace = pace; _along = 0f;
+            // (the slowest the played gait can render, ruled 2026-12-03: a walk's, Arrival.WalkFloor; a sneak, crouched at its own pace, has none)
+            var anim = Speed == null && Body != null ? Body.GetComponentInChildren<Animator>() : null;
+            _floor = anim != null ? Arrival.WalkFloor(anim) : 0f;
             Replan(ag);
         }
 
-        private void Replan(NavMeshAgent ag) =>
-            _plan = ag != null && _route.Count >= 2 ? Arrival.Plan.Of(_route, _v0, _pace, ag.acceleration, ag.acceleration, ag.radius) : null;
+        // (the turns kept on the mesh the agent walks, ruled 2026-12-03: a straight step that meets none of its edges; a turn slower than the
+        // played gait can render turned in place)
+        private void Replan(NavMeshAgent ag)
+        {
+            if (ag == null || _route.Count < 2) { _plan = null; return; }
+            var mask = ag.areaMask;
+            _plan = Arrival.Plan.Of(_route, _v0, _pace, ag.acceleration, ag.acceleration, ag.radius, (a, b) => !NavMesh.Raycast(a, b, out _, mask), _floor);
+        }
 
         /// <summary>What is left of the present leg (the walk's loop and its joints read the game's one definition, <see cref="Arrival.Left"/>,
         /// design (i)); with no planned path, the agent's remainingDistance.</summary>
@@ -443,7 +457,10 @@ namespace SecondFace.Game.Play
                             w.GoTo(goal, 0f); t0 = Time.time;
                             next.Joint?.Invoke();
                         }
-                        if (!ag.pathPending) w.PaceSpeed = Profile(ag, goal, pace, Walker.PaceDamp);
+                        // (every frame while the walk has a plan, a leg's switch included, ruled 2026-12-03: on the frame a next leg is set
+                        // the agent's path is pending, and uncommanded it steered itself, 1.66 mm short of the plan's step (median, 46 joints,
+                        // u44); the agent's own steering never moves a body that has a plan)
+                        if (!ag.pathPending || _plan != null) w.PaceSpeed = Profile(ag, goal, pace, Walker.PaceDamp);
                         yield return null;
                     }
                 }
@@ -476,7 +493,8 @@ namespace SecondFace.Game.Play
                             ag.SetDestination(goal); t0 = Time.time;
                             next.Joint?.Invoke();
                         }
-                        if (!ag.pathPending) p.PaceSpeed = Profile(ag, goal, top, Townsperson.AgentDamp);
+                        // (every frame while the walk has a plan, a leg's switch included, as the walker's above)
+                        if (!ag.pathPending || _plan != null) p.PaceSpeed = Profile(ag, goal, top, Townsperson.AgentDamp);
                         yield return null;
                     }
                 }
