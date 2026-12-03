@@ -1121,6 +1121,7 @@ namespace SecondFace.Game.Fighting
         private void LateUpdate()
         {
             _animFrame = Time.frameCount;
+            if (T53FeetOn && Body != null) T53LateY = Body.position.y;   // TEMP r53
             OffError = -1f; MainError = -1f;
             if (!Ready || _a == null || !_a.enabled) { FollowApplied(); HoldBound(); Flush(); return; }
             var dt = Time.deltaTime;
@@ -1274,6 +1275,7 @@ namespace SecondFace.Game.Fighting
             var root = Body.position.y;
             var gL = GroundAt(_footL.position, root); var gR = GroundAt(_footR.position, root);
             var eL = SoleLow(_footL, _heelL, _ballL) - gL; var eR = SoleLow(_footR, _heelR, _ballR) - gR;
+            var t53eL = eL; var t53eR = eR; var t53h = _hips.position.y;   // TEMP r53
             // the hips: the lower sole onto its ground (on a slope, the higher one's less 1.5 cm, so the downhill leg reaches)
             var lo = Mathf.Min(eL, eR); var hi = Mathf.Max(eL, eR);
             // a foot the clip's own record of its actor's contacts lifts (CombatSet.ClipFacts.DownL/DownR: a step, a duck's or a
@@ -1297,6 +1299,8 @@ namespace SecondFace.Game.Fighting
             TwoBone.Solve(_upR, _loR, _footR, wantR, w, _loR.position + Front * 0.3f);
             _footL.rotation = rotL; _footR.rotation = rotR;
             SoleOver = new Vector2(SoleLow(_footL, _heelL, _ballL) - gL, SoleLow(_footR, _heelR, _ballR) - gR);
+            if (T53FeetOn) T53Feet = $"root {root:0.0000} hips {t53h:0.0000}->{_hips.position.y:0.0000} gL {gL:0.0000} gR {gR:0.0000} eL {t53eL * 100f:0.00} eR {t53eR * 100f:0.00} cm lo {lo * 100f:0.00} hi {hi * 100f:0.00} lift {liftL}/{liftR} want {want * 100f:0.00} sink {_sink * 100f:0.00} cm w {w:0.00} "
+                + $"wantL {wantL:F4} footL {_footL.position:F4} wantR {wantR:F4} footR {_footR.position:F4} soles {SoleOver.x * 100f:0.00}/{SoleOver.y * 100f:0.00} cm pin {pin} pinned {_fl.Pinned}/{_fr.Pinned} stepping {_fl.Stepping}/{_fr.Stepping}";   // TEMP r53
             Planted = new Vector2(_fl.Pinned && !_fl.Stepping ? 1f : 0f, _fr.Pinned && !_fr.Stepping ? 1f : 0f);
         }
 
@@ -1320,6 +1324,10 @@ namespace SecondFace.Game.Fighting
         /// <summary>Each foot's lowest sole point over its ground after the fight's feet (m; left, right), and whether each is
         /// planted (1) this frame: tests read them.</summary>
         public Vector2 SoleOver { get; private set; }
+        // TEMP r53 (T52a feet trace): Feet's own numbers on its last frame and the body's Y at LateUpdate's entry, while on
+        public static bool T53FeetOn;
+        public string T53Feet { get; private set; }
+        public float T53LateY { get; private set; }
         public Vector2 Planted { get; private set; }
 
         private static Vector3 Flat(Vector3 v) => new(v.x, 0f, v.z);

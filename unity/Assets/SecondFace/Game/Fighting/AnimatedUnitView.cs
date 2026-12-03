@@ -311,6 +311,25 @@ namespace SecondFace.Game.Fighting
             return true;
         }
 
+        // TEMP r53 (T52a): npc_rd_t2's move frame by frame, from OnMove's call until it has walked and stood 5 frames (bounded 8 s)
+        private IEnumerator T53Move(Vector3 goal, int points)
+        {
+            var f0 = Time.frameCount; var t0 = Time.time; var was = Body != null ? Body.position : Vector3.zero; var walked = false; var still = 0;
+            var ag = Body != null ? Body.GetComponent<NavMeshAgent>() : null;
+            float FlatM(Vector3 d) { d.y = 0f; return d.magnitude; }
+            Debug.Log($"TRACE53S: {Unit?.C?.Id} OnMove at f{f0} to {goal:F3} ({points} path points), {FlatM(goal - was):0.000} m");
+            while (Body != null && Time.time - t0 < 8f)
+            {
+                var p = Body.position; var d = FlatM(p - was); was = p;
+                var on = ag != null && ag.enabled && ag.isOnNavMesh;
+                Debug.Log($"TRACE53S: {Unit?.C?.Id} f{Time.frameCount} (+{Time.frameCount - f0}) bodyWait {_bodyWait} leadIn {_leadIn} leadingIn {_leadingIn} walking {_walking} walk.Moving {_walk.Moving} | step {d * 1000f:0.0} mm, left {FlatM(goal - p):0.000} m | "
+                    + $"agent {(ag == null ? "none" : $"{(ag.enabled ? "on" : "off")} stopped {(on ? ag.isStopped.ToString() : "-")} path {(on ? ag.hasPath.ToString() : "-")} pending {(on ? ag.pathPending.ToString() : "-")} speed {ag.speed:0.000} vel {ag.velocity.magnitude:0.000} desired {(on ? ag.desiredVelocity.magnitude : 0f):0.000}")} | "
+                    + $"fighter {Fighter?.Current} moving {Fighter?.Moving} full {Fighter?.FullWeight:0.00} bound {Fighter?.Bound} ({Fighter?.BoundWhy}) deferring {Fighter?.Deferring}");
+                if (Walking) walked = true; else if (walked && ++still > 5) break;
+                yield return null;
+            }
+        }
+
         public IEnumerator OnMove(Vector3 goal, IReadOnlyList<Vector3> path, bool wait = true)
         {
             if (Body == null) yield break;
@@ -328,6 +347,7 @@ namespace SecondFace.Game.Fighting
             }
             // (S1, guard 5, ruled 2026-12-03 17:1xZ) the walk takes the body only once nothing binds it (an applied play ended and its end shifted,
             // no play deferred): here, before the lead-in and the locomotion take the full layer
+            if (Unit?.C?.Id == "npc_rd_t2" && _host != null && _host.isActiveAndEnabled) _host.StartCoroutine(T53Move(goal, path?.Count ?? 0));   // TEMP r53 (T52a)
             _bodyWait = true;
             try { yield return Unbound("walk"); }
             finally { _bodyWait = false; }

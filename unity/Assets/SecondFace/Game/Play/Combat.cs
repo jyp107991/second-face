@@ -462,7 +462,8 @@ namespace SecondFace.Game.Play
             // still (a word or a use ending; at most 2 s), a rebase brings its centre within 32 m of Unity's origin, where the fight's own
             // systems keep the precision they have there
             var held0 = Time.unscaledTime;
-            while (WorldOrigin.Held && Time.unscaledTime - held0 < 2f) yield return null;
+            var t53f = Time.frameCount;   // TEMP r53 (T52a: the world's holder)
+            while (WorldOrigin.Held && Time.unscaledTime - held0 < 2f) { Debug.Log($"TRACE53H: f{Time.frameCount} (+{Time.frameCount - t53f}, {(Time.unscaledTime - held0) * 1000f:0} ms) the fight's re-centre waits: the world held by {WorldOrigin.Holding}"); yield return null; }
             Recentre(units);
             _rebaseDeferred = true;
             // the views, the ground's marks, the camera

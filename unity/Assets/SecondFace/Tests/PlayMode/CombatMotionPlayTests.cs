@@ -572,6 +572,47 @@ namespace SecondFace.Tests
             Assert.That(wrong, Is.Empty, string.Join("\n", wrong));
         }
 
+        // TEMP r53 (T52a feet trace): one frame of the fight's feet
+        private sealed class T53Frame { public float Knee; public bool Aim; public float Sole; public string Line; public AnimationClip Clip; }
+        private static T53Frame T53Rec(SecondFace.Game.Fighting.Fighter f, Animator a, Transform body, bool aim)
+        {
+            var full = a.GetLayerIndex(CombatMotion.FullLayer);
+            var info = a.GetCurrentAnimatorStateInfo(full); var inT = a.IsInTransition(full);
+            var ci = a.GetCurrentAnimatorClipInfo(full); var clip = ci.Length > 0 ? ci.OrderByDescending(x => x.weight).First().clip : null;
+            float K(bool left)
+            {
+                var u = a.GetBoneTransform(left ? HumanBodyBones.LeftUpperLeg : HumanBodyBones.RightUpperLeg);
+                var l = a.GetBoneTransform(left ? HumanBodyBones.LeftLowerLeg : HumanBodyBones.RightLowerLeg);
+                var ft = a.GetBoneTransform(left ? HumanBodyBones.LeftFoot : HumanBodyBones.RightFoot);
+                return Vector3.Angle(l.position - u.position, ft.position - l.position);
+            }
+            var kl = K(true); var kr = K(false);
+            var lf = a.GetBoneTransform(HumanBodyBones.LeftFoot).position; var rf = a.GetBoneTransform(HumanBodyBones.RightFoot).position;
+            var hips = a.GetBoneTransform(HumanBodyBones.Hips).position.y;
+            (float Y, Vector3 N) Ray(Vector3 p) => Physics.Raycast(p + Vector3.up * 0.6f, Vector3.down, out var h, 2f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) && !h.transform.IsChildOf(body) ? (h.point.y, h.normal) : (float.NaN, Vector3.zero);
+            var gl = Ray(lf); var gr = Ray(rf); var gb = Ray(body.position);
+            var flat = new Vector2(rf.x - lf.x, rf.z - lf.z).magnitude;
+            var slope = flat > 1e-3f ? Mathf.Atan2(gr.Y - gl.Y, flat) * Mathf.Rad2Deg : 0f;
+            var nav = UnityEngine.AI.NavMesh.SamplePosition(body.position, out var nh, 1f, UnityEngine.AI.NavMesh.AllAreas) ? nh.position.y : float.NaN;
+            var ag = body.GetComponentInChildren<UnityEngine.AI.NavMeshAgent>();
+            var line = $"f{Time.frameCount} {f.Current} clip {(clip != null ? clip.name : "none")} t {info.normalizedTime:0.000}{(inT ? " IN TRANSITION" : "")} full {f.FullWeight:0.00} knee L {kl:0.0} R {kr:0.0} soles {f.SoleOver.x * 100f:0.00}/{f.SoleOver.y * 100f:0.00} cm; "
+                + $"body y {body.position.y:0.0000} (LateUpdate entry {f.T53LateY:0.0000}) hips {hips:0.0000} over the lower ground {hips - Mathf.Min(gl.Y, gr.Y):0.0000}; ground L {gl.Y:0.0000} n {gl.N:F3} R {gr.Y:0.0000} n {gr.N:F3} slope {slope:0.00} deg; under the body {gb.Y:0.0000} navmesh {nav:0.0000}; "
+                + $"agent {(ag == null ? "none" : $"{(ag.enabled ? "on" : "off")} upd {ag.updatePosition} base {ag.baseOffset:0.000} next y {ag.nextPosition.y:0.0000}")}; root motion {a.applyRootMotion} dPos {a.deltaPosition.x * 1000f:0.00},{a.deltaPosition.y * 1000f:0.00},{a.deltaPosition.z * 1000f:0.00} mm dRot {a.deltaRotation.eulerAngles:F3}; Feet: {f.T53Feet}";
+            return new T53Frame { Knee = Mathf.Min(kl, kr), Aim = aim, Sole = Mathf.Min(f.SoleOver.x, f.SoleOver.y), Line = line, Clip = clip };
+        }
+        // TEMP r53: the clip's root as imported (baked into the pose or extracted)
+        private static string T53Import(AnimationClip clip)
+        {
+            if (clip == null) return "no clip";
+            var path = AssetDatabase.GetAssetPath(clip);
+            var mi = AssetImporter.GetAtPath(path) as ModelImporter;
+            if (mi == null) return $"{path}: not a model";
+            var c = (mi.clipAnimations.Length > 0 ? mi.clipAnimations : mi.defaultClipAnimations).FirstOrDefault(x => x.name == clip.name);
+            if (c == null) return $"{Path.GetFileName(path)}: no clip {clip.name} in its import";
+            return $"{Path.GetFileName(path)}: XZ {(c.lockRootPositionXZ ? "BAKED into the pose" : "EXTRACTED")} (original {c.keepOriginalPositionXZ}), Y {(c.lockRootHeightY ? "baked" : "extracted")} (original {c.keepOriginalPositionY}, feet {c.heightFromFeet}), "
+                + $"rotation {(c.lockRootRotation ? "baked" : "extracted")} (original {c.keepOriginalOrientation}); humanMotion {clip.humanMotion} rootCurves {clip.hasRootCurves} motionCurves {clip.hasMotionCurves}";
+        }
+
         /// <summary>The fight's feet (Fighter.Feet; docs/PEOPLE_MOTION.md F1, F4, K1): in the stances that stand (the guard, a
         /// long gun's and a pistol's ready and aim, the crouch, hands up) the lower foot's sole on its ground within 1 cm (the
         /// clips as retargeted left both 2.5-4 cm up, F1), a planted foot never sliding (its ankle over 10 cm/s on at most 2 %
@@ -582,6 +623,7 @@ namespace SecondFace.Tests
         public IEnumerator TheFightsFeetStandOnTheGroundAndStepBetweenStances()
         {
             yield return Arena();
+            SecondFace.Game.Fighting.Fighter.T53FeetOn = true;   // TEMP r53 (T52a)
             var wrong = new List<string>();
             var target = new Vector3(0f, 0f, 8f);
             static float Knee(Animator a, bool left)
@@ -598,6 +640,7 @@ namespace SecondFace.Tests
                     var f = v.Fighter; var a = f.Animator;
                     var who = $"{id} with {item ?? "fists"}";
                     var low = new List<float>(); var planted = 0; var fast = 0; var knees = new List<float>();
+                    var t53 = new List<T53Frame>();   // TEMP r53
                     Vector3 wasL = Vector3.zero, wasR = Vector3.zero; var have = false;
                     var done = false;
                     IEnumerator Act()
@@ -616,12 +659,25 @@ namespace SecondFace.Tests
                         var s = CombatMotion.State(f.Current);
                         if (s == null || f.FullWeight < 0.99f || !(s.Gate is "guard" or "ready" or "aim" or "aim_pistol" or "crouch" or "yield")) { have = false; continue; }
                         low.Add(Mathf.Min(f.SoleOver.x, f.SoleOver.y));
+                        t53.Add(T53Rec(f, a, v.Body, s.Gate == "aim" && !a.IsInTransition(a.GetLayerIndex(CombatMotion.FullLayer))));   // TEMP r53
                         var l = a.GetBoneTransform(HumanBodyBones.LeftFoot).position; var r = a.GetBoneTransform(HumanBodyBones.RightFoot).position;
                         if (have && Time.deltaTime > 0f)
                             foreach (var (now, was, on) in new[] { (l, wasL, f.Planted.x > 0.5f), (r, wasR, f.Planted.y > 0.5f) })
                                 if (on) { planted++; if (new Vector2(now.x - was.x, now.z - was.z).magnitude / Time.deltaTime > 0.10f) fast++; }
                         wasL = l; wasR = r; have = true;
                         if (s.Gate == "aim" && !a.IsInTransition(a.GetLayerIndex(CombatMotion.FullLayer))) knees.Add(Mathf.Min(Knee(a, true), Knee(a, false)));
+                    }
+                    // TEMP r53 (T52a feet trace): the worst frames (the knee's in the aim; the sole's at the failing percentiles and the extremes)
+                    if (t53.Count > 0)
+                    {
+                        var aimF = t53.Where(x => x.Aim).ToList();
+                        var pick = new List<(string Why, T53Frame Fr)>();
+                        if (aimF.Count > 0) pick.Add(("knee max (aim)", aimF.OrderByDescending(x => x.Knee).First()));
+                        var bySole = t53.OrderBy(x => x.Sole).ToList();
+                        T53Frame Q(float q) => bySole[Mathf.Clamp(Mathf.RoundToInt(q * (bySole.Count - 1)), 0, bySole.Count - 1)];
+                        pick.Add(("sole P02", Q(0.02f))); pick.Add(("sole P98", Q(0.98f))); pick.Add(("sole min", bySole[0])); pick.Add(("sole max", bySole[^1]));
+                        Debug.Log($"TRACE53F: {who}: {t53.Count} frames, {aimF.Count} in the aim; knee max {(aimF.Count > 0 ? aimF.Max(x => x.Knee) : 0f):0.0}");
+                        foreach (var (why, fr) in pick) Debug.Log($"TRACE53F: {who}: {why}: {fr.Line}; import: {T53Import(fr.Clip)}");
                     }
                     if (low.Count < 30) wrong.Add($"{who}: {low.Count} frames in a standing fight stance");
                     else
@@ -638,6 +694,7 @@ namespace SecondFace.Tests
                     Object.Destroy(v.Body.gameObject);
                     yield return null;
                 }
+            SecondFace.Game.Fighting.Fighter.T53FeetOn = false;   // TEMP r53
             Assert.That(wrong, Is.Empty, string.Join("\n", wrong));
         }
 

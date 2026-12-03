@@ -405,6 +405,7 @@ namespace SecondFace.Game.Play
             var v = ag.velocity; v.y = 0f;
             var top = Arrival.Top(pace, left, Time.deltaTime);
             var s = Mathf.Min(top, limit);
+            if (Unit?.C?.Id == "npc_sh_16" && _plan != null && _plan.Line.Count >= 2) Debug.Log($"TRACE53J: npc_sh_16 f{Time.frameCount} along {_along} left {left:0.0000} limit {limit:0.0000} top {top:0.0000} s {s:0.0000} pace {pace:0.0000} v {v.magnitude:0.0000} | now {(_now == null ? "null" : $"{_now.Count} pts to {_now[_now.Count - 1]:F4}")} joined {_joined.Count} pts was {(_was == null ? "null" : $"{_was.Count} pts")} at {at:F4}");   // TEMP r53 (T52a)
             if (_t42First) { _t42First = false; Debug.Log($"TRACE42n: {Unit?.C?.Id} f{Time.frameCount} a walk's first frame: the agent's speed read {ag.speed:0.0000} (the walk's own {pace:0.0000}), isStopped {ag.isStopped}, hasPath {ag.hasPath}, pending {ag.pathPending}; commanded {s:0.0000}"); }   // TEMP u50b2 (R1)
             ag.speed = s; _cmdDt = Time.deltaTime;
             // (Q1, ruled 2026-12-03) a planned walk is driven by displacement in the frame it is commanded (Step); a walk with no plan as before

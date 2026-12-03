@@ -2349,6 +2349,8 @@ namespace SecondFace.Tests
                             var leftC = Mathf.Max(0f, rest - onN); var dC = (n.At[i] - n.At[i - 1]).magnitude; onN += dC;
                             overC.Add((dC / Mathf.Max(1e-4f, n.Dt[i]), SpeedTol(n.Dt[i]), Arrival.Top(vC, leftC, n.Dt[i]), leftC, $"step {i} after it"));
                         }
+                        if (who.Contains("npc_sh_16")) Debug.Log($"TRACE53J judge: {who}: end f{m.EndFrame} (index {end} of {m.At.Count}), vC {vC:0.0000} (V {vk:0.0000}, top {top:0.0000}, reach {reach:0.0000}, held {held:0.0000}), rest {rest:0.0000}, goal {goal:F4}: "
+                            + string.Join("; ", overC.Select(o => $"{o.At}: v {o.V:0.0000} tol {o.Tol:0.0000} floor {o.Floor:0.0000} leftC {o.Left:0.0000}")));   // TEMP r53 (T52a)
                         foreach (var o in overC)
                         {
                             var slack = o.V + o.Tol - o.Floor;
