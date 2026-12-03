@@ -185,6 +185,8 @@ namespace SecondFace.Game.Play
         private void Stand(BattleUnit u)
         {
             if (u == null || !u.Alive || _carves.ContainsKey(u) || Shifting(u)) return;
+            // (ruled 2026-12-03: not while a clip's root is applying; its end's shift stands it, on its new place)
+            if (ViewOf(u) is SecondFace.Game.Fighting.AnimatedUnitView { LeadingIn: false } av && av.Fighter != null && av.Fighter.Applying != null) return;
             var body = BodyOf(u);
             if (body == null) return;
             var at = PlaceOf(u);   // (its height first, from the uncarved mesh: inside its own hole the mesh's nearest point is the hole's edge)
@@ -235,7 +237,7 @@ namespace SecondFace.Game.Play
             if (_battle == null) yield break;
             _turnUnit = null;
             foreach (var u in _battle.Units)
-                if (_views.TryGetValue(u, out var v) && v != null && v.Moving) yield return Arrive(u);
+                if (_views.TryGetValue(u, out var v) && v != null && v.Moving) { yield return Arrive(u); yield return Stood(u); }
             foreach (var u in _battle.Units) if (u.Alive) Stand(u);
         }
 
@@ -251,6 +253,10 @@ namespace SecondFace.Game.Play
         {
             public BattleUnit Unit; public Transform Body; public string Why;
             public double Metres; public float Snap, Dy; public bool Grounded; public int Frame;
+            /// <summary>Taken from the clip's data (else from the body: a get-up off the ragdoll, a body on the ground, no row, no start);
+            /// the body's distance from the logical place before it was put there (m; -1: from the body); the body's yaw off the facing
+            /// then (degrees); the play cut short before its window's cut, and by what.</summary>
+            public bool Logical; public float Gap = -1f, YawGap; public bool CutShort; public string Source, CutBy;
         }
 
         /// <summary>Each shift as taken (tests).</summary>
@@ -261,6 +267,141 @@ namespace SecondFace.Game.Play
         public int ShiftSnaps { get; private set; }
         public int ShiftsGrounded { get; private set; }
         public float ShiftDyMax { get; private set; }
+        /// <summary>(ruled 2026-12-03) Shifts taken from the clip's data; from the body (a get-up off the ragdoll, a body on the ground, a clip
+        /// with no row, a start not seen); plays cut short before their window's cut; starts whose body was off its facing (> 0.01 deg).</summary>
+        public int StepsLogical { get; private set; }
+        public int StepsFromBody { get; private set; }
+        public int StepsCutShort { get; private set; }
+        public int StepStartsOffFacing { get; private set; }
+        /// <summary>(P5's evidence, ruled 2026-12-03; no fix yet) applied plays whose logical end was off the mesh (the body snapped onto it at
+        /// the shift: the largest snap, m) and plays whose capsule met another collider at any frame (the agent's radius; a 0.2 m torso).</summary>
+        public int StepsOffMesh { get; private set; }
+        public float StepSnapMax { get; private set; }
+        public int StepsOverlapping { get; private set; }
+        public int StepsTorsoOverlapping { get; private set; }
+        private static readonly Collider[] ProbeHits = new Collider[16];
+
+        /// <summary>Each frame (Combat's LateUpdate, after the bodies moved): every applied play under way from a logical start, the body's
+        /// capsule probed against every collider but its own (P5's evidence: the direct no-clip measure).</summary>
+        internal void ProbeSteps()
+        {
+            if (_stepStarts.Count == 0) return;
+            foreach (var (u, st) in _stepStarts)
+            {
+                if (st.FromBody || !st.HasRow) continue;
+                var body = BodyOf(u);
+                if (body == null) continue;
+                var ag = AgentOf(u);
+                var r = ag != null ? ag.radius : PlaceNav.AgentRadius;
+                st.Frames++;
+                var met = Probe(body, r, out var names); var torso = Probe(body, 0.2f, out _);
+                if (met) { st.OverlapFrames++; foreach (var n in names) if (!st.Overlaps.Contains(n)) st.Overlaps += (st.Overlaps.Length > 0 ? "," : "") + n; }
+                if (torso) st.TorsoFrames++;
+                if (met && st.OverlapFrames == 1) StepsOverlapping++;
+                if (torso && st.TorsoFrames == 1) StepsTorsoOverlapping++;
+            }
+        }
+
+        private static bool Probe(Transform body, float r, out List<string> names)
+        {
+            names = null;
+            var p = body.position;
+            var n = Physics.OverlapCapsuleNonAlloc(p + Vector3.up * (r + 0.05f), p + Vector3.up * Mathf.Max(r + 0.06f, 1.65f - r), r, ProbeHits, ~0, QueryTriggerInteraction.Ignore);
+            var any = false;
+            for (var i = 0; i < n; i++)
+            {
+                var c = ProbeHits[i];
+                if (c == null || c.transform.IsChildOf(body)) continue;
+                any = true;
+                (names ??= new List<string>()).Add(c.name);
+            }
+            return any;
+        }
+
+        /// <summary>An applied play's logical end off the mesh (P5's evidence): what the edge is there, a carve (whose), an obstacle (the
+        /// colliders within the agent's radius of the end) or a drop (the ground under the end against the start's height).</summary>
+        private void OffMesh(BattleUnit u, string why, StepStart st, Vector3 end, Vector3 near, float snap, Transform body)
+        {
+            var hole = InHole(end, out _);
+            string whose = null;
+            if (hole) foreach (var kv in _carves) if (kv.Key != u && Flat(kv.Value.At, end) < 1.2f) { whose = kv.Key.C?.Id; break; }
+            var ag = AgentOf(u);
+            var r = ag != null ? ag.radius : PlaceNav.AgentRadius;
+            var n = Physics.OverlapSphereNonAlloc(end + Vector3.up * 0.6f, r, ProbeHits, ~0, QueryTriggerInteraction.Ignore);
+            var obstacles = new List<string>();
+            for (var i = 0; i < n; i++) if (ProbeHits[i] != null && (body == null || !ProbeHits[i].transform.IsChildOf(body))) obstacles.Add(ProbeHits[i].name);
+            var ground = Physics.Raycast(end + Vector3.up * 1.5f, Vector3.down, out var gh, 6f, ~0, QueryTriggerInteraction.Ignore);
+            var dy = ground ? gh.point.y - st.Body.y : float.NaN;
+            var kind = hole ? "carve" : obstacles.Count > 0 ? "obstacle" : !ground || Mathf.Abs(dy) > 0.25f ? "drop" : "edge (none found)";
+            var dir = near - end; dir.y = 0f;
+            Debug.Log($"Combat STEP OFF-MESH: {u.C.Id} {why} ({st.Clip}) {(st.Player ? "player" : "AI")}: {kind}; carve {(hole ? whose ?? "(own or unnamed)" : "no")}, "
+                      + $"colliders within {r:0.00} m [{string.Join(",", obstacles)}], ground dy {(ground ? $"{dy * 1000f:0.0} mm ({gh.collider.name})" : "none")}; "
+                      + $"snap {snap * 1000f:0.0} mm toward ({dir.x:0.000}, {dir.z:0.000}); capsule met {st.OverlapFrames}/{st.Frames} frames (torso {st.TorsoFrames})"
+                      + $"{(st.Overlaps.Length > 0 ? " [" + st.Overlaps + "]" : "")}");
+        }
+
+        /// <summary>An applied play's start as the battle takes it: the unit's logical place, the facing the body was last turned to (the
+        /// view's; else the battle's), the clip's row, the scale from its actor to this body (humanScale x lossyScale over the row's), and
+        /// whether its place and yaw are the body's (a get-up off the ragdoll, a body on the ground); then its end (time, cause).</summary>
+        private sealed class StepStart
+        {
+            public string State, Clip, CutBy; public double X, Z, Facing; public bool HasRow, FromBody; public AppliedSteps.Step Row;
+            public float ScaleA, ScaleB, EndT = -1f; public Vector3 Body;
+            /// <summary>The play's capsule probe (P5's evidence, ruled 2026-12-03): frames probed, frames the body's capsule (the agent's
+            /// radius) met another collider, frames a 0.2 m torso met one, and the colliders met; the player's unit or the AI's.</summary>
+            public int Frames, OverlapFrames, TorsoFrames; public string Overlaps = ""; public bool Player;
+            public bool Computed; public double EndX, EndZ, EndFacing = double.NaN;
+            /// <summary>The end: start + R(facing) x the row's travel x scale; the facing turned by the row's turn (NaN: unchanged).</summary>
+            public void End()
+            {
+                if (!HasRow || FromBody) return;
+                double k = ScaleB, a = Facing * (System.Math.PI / 180.0), c = System.Math.Cos(a), sn = System.Math.Sin(a), dx = Row.X * k, dz = Row.Z * k;
+                EndX = X + dx * c + dz * sn; EndZ = Z - dx * sn + dz * c;
+                EndFacing = Row.Yaw != 0.0 ? Battle.Wrap(Facing + Row.Yaw) : double.NaN;
+                Computed = true;
+            }
+        }
+        private readonly Dictionary<BattleUnit, StepStart> _stepStarts = new(), _stepEnds = new();
+
+        private SecondFace.Game.Fighting.AnimatedUnitView AnimatedOf(SecondFace.Game.Fighting.Fighter f, out BattleUnit u)
+        {
+            u = null;
+            foreach (var kv in _views) if (kv.Value is SecondFace.Game.Fighting.AnimatedUnitView av && av.Fighter == f) { u = kv.Key; return av; }
+            return null;
+        }
+
+        private void AppliedStarted(SecondFace.Game.Fighting.Fighter f, string state, string clip)
+        {
+            if (f == null || _battle == null || !_battle.Active) return;
+            var view = AnimatedOf(f, out var u);
+            if (u == null) return;
+            var body = BodyOf(u);
+            var lf = view.LogicalFacing;
+            var facing = !double.IsNaN(lf) ? lf : u.Facing;
+            double sx = u.PX, sz = u.PZ;
+            if (_stepEnds.TryGetValue(u, out var prev))
+            {
+                if (prev.Computed) { sx = prev.EndX; sz = prev.EndZ; if (!double.IsNaN(prev.EndFacing)) facing = prev.EndFacing; }
+                else Debug.Log($"Combat STEP start: {u.C.Id} {state} chained on {prev.State}'s end, taken from the body: its place as the battle holds it");
+            }
+            var has = AppliedSteps.TryGet(clip, state, out var row);
+            var hs = f.Animator != null ? f.Animator.humanScale : 1f;
+            var st = new StepStart
+            {
+                State = state, Clip = clip, X = sx, Z = sz, Facing = facing, HasRow = has, Row = row, FromBody = view.Grounded || !u.Alive || double.IsNaN(facing),
+                ScaleA = has ? (float)(hs / row.HumanScale) : 1f, ScaleB = has ? f.AnchorScale : 1f, Body = body != null ? body.position : Vector3.zero,
+                Player = _controlled.Contains(u),
+            };
+            _stepStarts[u] = st;
+            if (st.FromBody || body == null) return;
+            // (ruled 2026-12-03, P4) the body follows the clip's data from the battle's logical start: one definition for the body and the place
+            if (has) f.Anchor(WorldOrigin.ToUnity(sx, body.position.y, sz), facing);
+            var off = Mathf.Abs(Mathf.DeltaAngle(body.eulerAngles.y, (float)facing));
+            var at = Flat(body.position, WorldOrigin.ToUnity(sx, body.position.y, sz));
+            if (off > 0.01f) StepStartsOffFacing++;
+            if (off > 0.01f || at > 0.01f)
+                Debug.Log($"Combat STEP start: {u.C.Id} {state} ({clip}) body {at * 1000f:0.0} mm off its place, yaw {off:0.000} deg off its facing {facing:0.000}{(double.IsNaN(lf) ? " (the battle's: no turn since its walk)" : "")}");
+        }
 
         /// <summary>The shifts waiting for their unit's own carve to clear: its hole covers every step a clip takes, so the mesh under the
         /// body is read once the clear is on it. The body's place is read then (it stands still after the clip).</summary>
@@ -272,8 +413,12 @@ namespace SecondFace.Game.Play
 
         private bool Shifting(BattleUnit u) { foreach (var x in _shifts) if (x.U == u) return true; return false; }
 
-        private void OnEnable() { SecondFace.Game.Fighting.Fighter.AppliedRootEnded -= AppliedEnded; SecondFace.Game.Fighting.Fighter.AppliedRootEnded += AppliedEnded; }
-        private void OnDisable() => SecondFace.Game.Fighting.Fighter.AppliedRootEnded -= AppliedEnded;
+        private void OnEnable()
+        {
+            SecondFace.Game.Fighting.Fighter.AppliedRootEnded -= AppliedEnded; SecondFace.Game.Fighting.Fighter.AppliedRootEnded += AppliedEnded;
+            SecondFace.Game.Fighting.Fighter.AppliedRootStarted -= AppliedStarted; SecondFace.Game.Fighting.Fighter.AppliedRootStarted += AppliedStarted;
+        }
+        private void OnDisable() { SecondFace.Game.Fighting.Fighter.AppliedRootEnded -= AppliedEnded; SecondFace.Game.Fighting.Fighter.AppliedRootStarted -= AppliedStarted; }
 
         /// <summary>A clip that applied its root ended (<see cref="SecondFace.Game.Fighting.Fighter.AppliedRootEnded"/>): the battle takes the
         /// body's place as the unit's, always (Core <see cref="Battle.Shifted"/>: no AP, no reactions). The one exception is a move's lead-in
@@ -284,10 +429,14 @@ namespace SecondFace.Game.Play
         /// before the walk starts, u34a.) The end is taken in Combat's next Update (<see cref="TakeShifts"/>).</summary>
         private void AppliedEnded(SecondFace.Game.Fighting.Fighter f, string state, bool intoWalk)
         {
-            if (intoWalk || f == null || _battle == null || !_battle.Active) return;
-            BattleUnit u = null; SecondFace.Game.Fighting.AnimatedUnitView view = null;
-            foreach (var kv in _views) if (kv.Value is SecondFace.Game.Fighting.AnimatedUnitView av && av.Fighter == f) { u = kv.Key; view = av; break; }
-            if (u == null || view.LeadingIn || Shifting(u)) return;
+            if (f == null || _battle == null || !_battle.Active) return;
+            var view = AnimatedOf(f, out var u);
+            if (u == null) return;
+            _stepStarts.Remove(u, out var st);
+            if (intoWalk || view.LeadingIn) return;
+            f.KeepAgent();
+            if (Shifting(u)) return;
+            if (st != null && st.State == state) { st.EndT = f.AppliedEndT; st.CutBy = f.AppliedEndCause; st.End(); _stepEnds[u] = st; }
             foreach (var x in _appliedEnds) if (x.U == u) return;
             _appliedEnds.Add((u, state));
         }
@@ -335,16 +484,46 @@ namespace SecondFace.Game.Play
             var grounded = !u.Alive || ViewOf(u) is { Grounded: true };
             var p = body.position;
             double x = WorldOrigin.WorldX(p.x), z = WorldOrigin.WorldZ(p.z);
+            // (ruled 2026-12-03, the determinism fix) the place from the clip's own data: the logical place at its start plus its window's
+            // travel, turned by the facing it started on and scaled to this body; its facing turned by the clip's own turn. The body is put
+            // there. From the body only for a get-up off the ragdoll or a body on the ground (physics), a clip with no row, a start not seen.
+            _stepEnds.Remove(u, out var st);
+            var logical = st != null && st.State == why && st.HasRow && !st.FromBody && !grounded;
+            if (logical && !st.Computed) st.End();
+            var at0 = logical ? WorldOrigin.ToUnity(st.EndX, p.y, st.EndZ) : p;
+            double facing = double.NaN; var gap = -1f; var yawGap = 0f; var cutShort = false;
+            if (logical)
+            {
+                if (!st.Computed) st.End();
+                x = st.EndX; z = st.EndZ; facing = st.EndFacing;
+                gap = Flat(p, WorldOrigin.ToUnity(x, p.y, z));
+                yawGap = Mathf.Abs(Mathf.DeltaAngle(body.eulerAngles.y, (float)(double.IsNaN(facing) ? st.Facing : facing)));
+                var len = ViewOf(u) is SecondFace.Game.Fighting.AnimatedUnitView lv && lv.Fighter?.Set != null ? lv.Fighter.Set.Length(why, lv.Fighter.Female) : 1f;
+                var frame = 3f * Time.deltaTime * (CombatMotion.State(why)?.Speed ?? 1f) / Mathf.Max(0.1f, len);
+                cutShort = st.EndT >= 0f && st.EndT < (float)st.Row.Cut - frame;
+                StepsLogical++;
+                if (cutShort) StepsCutShort++;
+                var rowLen = (float)System.Math.Sqrt(st.Row.X * st.Row.X + st.Row.Z * st.Row.Z);
+                Debug.Log($"Combat STEP data: {u.C.Id} {why} ({st.Clip}) {(st.Player ? "player" : "AI")} row {rowLen * 1000f:0.0} mm x scale {st.ScaleA:0.0000}/{st.ScaleB:0.0000} (lossy), body travelled {Flat(p, st.Body) * 1000f:0.0} mm, "
+                          + $"capsule met {st.OverlapFrames}/{st.Frames} frames (torso {st.TorsoFrames}){(st.Overlaps.Length > 0 ? " [" + st.Overlaps + "]" : "")}, "
+                          + $"body {gap * 1000f:0.0} mm and {yawGap:0.000} deg off the place and facing; end t {st.EndT:0.000} of cut {st.Row.Cut:0.000} ({st.CutBy}){(cutShort ? " CUT SHORT" : "")}");
+            }
+            else
+            {
+                StepsFromBody++;
+                Debug.Log($"Combat STEP from the body: {u.C.Id} {why}: {(st == null ? "no start seen" : st.State != why ? $"started {st.State}" : !st.HasRow ? $"no row for {st.Clip}" : "a body on the ground (physics)")}");
+            }
             var snap = 0f;
             var under = MeshUnder(x, z, p.y, out var near);
             if (!under && near.HasValue)
             {
-                snap = Flat(near.Value, p);
+                snap = Flat(near.Value, at0);
+                if (logical) { StepsOffMesh++; StepSnapMax = Mathf.Max(StepSnapMax, snap); OffMesh(u, why, st, at0, near.Value, snap, body); }
                 x = WorldOrigin.WorldX(near.Value.x); z = WorldOrigin.WorldZ(near.Value.z);
                 ShiftSnaps++;
             }
             else if (!under) Debug.LogError($"Combat: {u.C.Id}'s step ended with no mesh within reach: its place taken from the body as it stands");
-            var d = _battle.Shifted(u, x, z, why);
+            var d = _battle.Shifted(u, x, z, why, facing);
             PlaceY(u, x, z, near?.y ?? p.y);
             var y = PlaceY(u);
             var dy = p.y - y;
@@ -353,15 +532,27 @@ namespace SecondFace.Game.Play
             else
             {
                 ShiftDyMax = Mathf.Max(ShiftDyMax, Mathf.Abs(dy));
-                var to = snap > 0f ? WorldOrigin.ToUnity(x, y, z) : new Vector3(p.x, y, p.z);
+                var to = snap > 0f || logical ? WorldOrigin.ToUnity(x, y, z) : new Vector3(p.x, y, p.z);
                 var ag = AgentOf(u);
-                if (ag != null && ag.enabled && ag.isOnNavMesh) { if (snap > 0f || Mathf.Abs(dy) > MeshYTolerance) ag.Warp(to); }
+                if (ag != null && ag.enabled && ag.isOnNavMesh) { if (snap > 0f || logical || Mathf.Abs(dy) > MeshYTolerance) ag.Warp(to); }
                 else body.position = to;
+                // (P4: the agent held off for the play comes back once the body is on its place: on for the one acting, else its carve holds it)
+                if (ViewOf(u) is SecondFace.Game.Fighting.AnimatedUnitView hv && hv.Fighter != null && hv.Fighter.HoldsAgent && hv.Fighter.Applying == null)
+                {
+                    hv.Fighter.HandBackAgent();
+                    if (ag != null && !ag.enabled && u == _turnUnit && !HeldAgents.Contains(ag)) { ag.enabled = true; ag.Warp(to); }
+                }
+                if (logical && !double.IsNaN(facing))
+                {
+                    body.rotation = Quaternion.Euler(0f, (float)facing, 0f);
+                    if (ViewOf(u) is SecondFace.Game.Fighting.AnimatedUnitView fv) fv.Faced(facing);
+                }
             }
             if (d >= Battle.ShiftLogMin || snap > 0f)
                 Debug.Log($"Combat STEP: {u.C.Id} {why} {d * 1000:0.0} mm, body dy {dy * 1000f:0.0} mm{(snap > 0f ? $", snapped {snap * 1000f:0.0} mm onto the mesh" : "")}{(grounded ? ", on the ground (height left to the body)" : "")}");
             MarksDirty();
-            ShiftTaken?.Invoke(new ShiftRecord { Unit = u, Body = body, Why = why, Metres = d, Snap = snap, Dy = dy, Grounded = grounded, Frame = Time.frameCount });
+            ShiftTaken?.Invoke(new ShiftRecord { Unit = u, Body = body, Why = why, Metres = d, Snap = snap, Dy = dy, Grounded = grounded, Frame = Time.frameCount,
+                Logical = logical, Gap = gap, YawGap = yawGap, CutShort = cutShort, CutBy = st?.CutBy, Source = logical ? "data" : grounded ? "physics" : "body" });
             if (u.Alive && u != _turnUnit) Stand(u);
         }
 

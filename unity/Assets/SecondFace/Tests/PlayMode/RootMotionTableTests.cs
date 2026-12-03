@@ -140,7 +140,12 @@ namespace SecondFace.Tests
         {
             var t0 = from * length; var t1 = cut * length;
             var f = all.Where(x => x.T >= t0 - 1e-4f && x.T <= t1 + 1e-4f).ToList();
+            // (a clip that ends before its batch's longest keeps its last time while the others play on: its path ends at the first)
+            var keep = 1;
+            while (keep < f.Count && f[keep].T > f[keep - 1].T + 1e-5f) keep++;
+            if (keep < f.Count) f.RemoveRange(keep, f.Count - keep);
             if (f.Count < 3) { wrong.Add($"{key}: {f.Count} frames"); return null; }
+            if (f[^1].T < t1 - Dt - 1e-4f) wrong.Add($"{key}: the path ends at {f[^1].T:0.0000} s, before its cut {t1:0.0000} s");
             var inv = Quaternion.Inverse(f[0].Rot);
             var xs = new JArray(); var zs = new JArray(); var ys = new JArray(); var yaw = 0f;
             for (var i = 0; i < f.Count; i++)

@@ -1,8 +1,8 @@
 {
   "what": "A long gun's line against the body's front while rifle_aim holds (degrees about up, + to the right), per sex: the logic faces an aiming body at the target's heading less it (docs/COMBAT.md, the STEP: the facing).",
-  "generator": "SecondFace.Tests.CombatMotionPlayTests.WriteTheAimBladeTable (PlayMode, Explicit: run by name, commit the result)",
+  "generator": "SecondFace.Tests.AimBladeTableTests.WriteTheAimBladeTable (PlayMode, Explicit: run by name, commit the result)",
   "generated": "2026-12-03",
-  "method": "the game's own person (RbPeople, dressed, its Fighter) holding w_carbine556, OnAim at a point 8 m ahead, 1/60 s steps; once the hold weighs 0.99 or more, the gun's forward against the body's forward (both flat) each frame over one cycle of the hold's clip, aimed again at the same point every 0.4 s so it does not lower; deg = the mean, min/max = the frames' spread; learnt = the runtime value then (the old rule, removed with this table); targetFromFront = the aimed point from the body's front at the end.",
+  "method": "the game's own person (RbPeople, dressed, its Fighter) holding w_carbine556, OnAim at a point 8 m ahead with the aim IK cleared the frame it is asked (the clip's own blade), 1/60 s steps; once the hold weighs 0.99 or more, the gun's forward against the body's forward (both flat) each frame over one cycle of the hold's clip, aimed again at the same point every 0.4 s so it does not lower; deg = the mean, min/max = the frames' spread; learnt = the runtime value then (the old rule, removed with this table); targetFromFront = the aimed point from the body's front at the end.",
   "blades": {
     "m": {
       "state": "rifle_aim",
@@ -10,11 +10,10 @@
       "fbx_sha256": "99d9086ef40a3c43ea463c0cb8df504db5c114cd7c246ff21d9485b838e06413",
       "body": "Male_Adult_08",
       "gun": "w_carbine556",
-      "deg": -7.169,
-      "min": -7.327,
-      "max": -6.939,
+      "deg": -6.096,
+      "min": -7.769,
+      "max": -4.722,
       "frames": 103,
-      "learnt": -5.822,
       "targetFromFront": -5.822
     },
     "f": {
@@ -23,11 +22,10 @@
       "fbx_sha256": "99d9086ef40a3c43ea463c0cb8df504db5c114cd7c246ff21d9485b838e06413",
       "body": "Female_Adult_01",
       "gun": "w_carbine556",
-      "deg": -4.391,
-      "min": -5.841,
-      "max": -0.259,
+      "deg": -4.826,
+      "min": -6.884,
+      "max": -3.437,
       "frames": 103,
-      "learnt": -4.752,
       "targetFromFront": -4.752
     }
   }
