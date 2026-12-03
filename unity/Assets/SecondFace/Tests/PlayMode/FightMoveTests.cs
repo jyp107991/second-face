@@ -142,11 +142,11 @@ namespace SecondFace.Tests
 
         private static Vector3 Dir(float deg) => new(Mathf.Cos(deg * Mathf.Deg2Rad), 0f, Mathf.Sin(deg * Mathf.Deg2Rad));
 
-        /// <summary>Design (i), the walked line (ruled 2026-12-02 and 2026-12-03): a lone 44° corner, a 147° one and a chamfer's two 44° corners
-        /// 0.1 m apart (turned as one), walked at a jog from a jog with the agent's 6 m/s² and 0.28 m: one turn, at model A's speed; the line
-        /// within the width of the path and never inside a corner (inside every leg's line on the turn's hand at once); its length the
-        /// curve's, as written here apart.</summary>
-        [TestCase(44f, 0f), TestCase(147f, 0f), TestCase(44f, 0.1f)]
+        /// <summary>Design (i), the walked line (ruled 2026-12-02 and 2026-12-03): a lone 44° corner, a 147° one, a chamfer's two 44° corners
+        /// 0.1 m apart (turned as one) and a 180° reversal, walked at a jog from a jog with the agent's 6 m/s² and 0.28 m: one turn, at model A's
+        /// speed; the line within the width of the path and never inside a corner (inside every leg's line on the turn's hand at once); its
+        /// length the curve's, as written here apart. The reversal is also walked (<see cref="WalkAReversal"/>, ruled 2026-12-03).</summary>
+        [TestCase(44f, 0f), TestCase(147f, 0f), TestCase(44f, 0.1f), TestCase(180f, 0f)]
         public void AWalkedTurnKeepsOutsideItsCornerWithinTheWidth(float deg, float chamfer)
         {
             const float w = 0.28f, a = 6f, jog = Walker.JogSpeed;
@@ -170,6 +170,61 @@ namespace SecondFace.Tests
             Debug.Log($"FightMoveTests: walked turn {deg}° (chamfer {chamfer} m): V {plan.Turns[0].V:0.000} m/s, widest {widest * 1000f:0.0} mm, inside {inside * 1000f:0.00} mm, line {plan.Length:0.000} m");
             Assert.That(widest, Is.LessThanOrEqualTo(w + 1e-4f), "within the width outside the path");
             Assert.That(inside, Is.LessThanOrEqualTo(1e-4f), "never inside a corner");
+            if (outDeg < 180f) return;
+            // (the return leg on the leg in's line, and 2 cm either side of it, as a battle's path back can lie: u35's npc_rd_t4)
+            foreach (var aside in new[] { 0f, 0.02f, -0.02f })
+                foreach (var error in new[] { 0f, 0.005f })
+                    WalkAReversal(new List<Vector3> { -Dir(0f) * 6f, Vector3.zero, new Vector3(-6f, 0f, aside) }, jog, a, w, error, $"reversal aside {aside * 100f:0} cm, tracking error {error * 1000f:0} mm");
+        }
+
+        /// <summary>A reversal walked (ruled 2026-12-03; u35: the read along the line, Plan.Along, took npc_rd_t4 round 1.45 m before its
+        /// joint, the return leg as near as the leg in). (1) A body on the leg in, a millimetre either side of it, walked straight to the
+        /// joint: never read past the turn while farther than the settle's tolerance from the joint. (2) The presenter's walk, its command
+        /// written here apart (CombatPresenter.Profile and Command): every frame toward the line's point a frame's step ahead of the body's
+        /// place on it, at the profile's speed (Arrival.Top of the distance left, the plan's Limit, no more than the agent's acceleration
+        /// adds), the body off its command by up to <paramref name="error"/> across it each frame (seeded): the body reaches the joint within
+        /// the settle's tolerance before it is read past the turn; its place along the line never goes back; the walk completes, with no
+        /// frame whose command is nothing (a body held at the joint).</summary>
+        private static void WalkAReversal(List<Vector3> path, float jog, float a, float w, float error, string what)
+        {
+            const float dt = 1f / 60f;
+            var plan = Arrival.Plan.Of(path, jog, jog, a, a, w);
+            Assert.That(plan.Turns.Count, Is.EqualTo(1), $"{what}: one turn");
+            var s1 = plan.Turns[0].S1; var joint = F(path[1]); var tol = PlaceholderUnitView.SettleMax;
+            var start = F(path[0]); var dir = (joint - start).normalized; var side = new Vector3(-dir.z, 0f, dir.x); var n = (joint - start).magnitude;
+            foreach (var off in new[] { 0.001f, -0.001f })
+            {
+                var s = 0f;
+                for (var x = 0f; x <= n + 1e-4f; x += 0.005f)
+                {
+                    var p = start + dir * Mathf.Min(x, n) + side * off;
+                    var ns = plan.Along(p, s);
+                    Assert.That(ns, Is.GreaterThanOrEqualTo(s), $"{what}: the read went back on the leg in");
+                    if (ns >= s1) Assert.That((p - joint).magnitude, Is.LessThanOrEqualTo(tol), $"{what}: read past the turn {(p - joint).magnitude:0.000} m before the joint (a body {off * 1000f:0} mm off the leg in)");
+                    s = ns;
+                }
+            }
+            var rng = new System.Random(31);
+            var body = start; float along = 0f, now = jog, left = plan.Length, passed = float.NaN; int frames = 0, nothing = 0;
+            while (frames < 60 * 30)
+            {
+                frames++;
+                var next = plan.Along(body, along);
+                Assert.That(next, Is.GreaterThanOrEqualTo(along), $"{what}: the body's place along the line went back at frame {frames}");
+                along = next;
+                if (float.IsNaN(passed) && along >= s1) passed = (body - joint).magnitude;
+                left = plan.Length - along;
+                if (left < 1e-3f) break;
+                var sp = Mathf.Min(Mathf.Min(Arrival.Top(jog, left, dt), plan.Limit(along, jog)), now + a * dt);
+                var d = F(plan.At(along + sp * dt)) - body; var flat = d.magnitude;
+                if (flat < 1e-4f) { nothing++; now = 0f; continue; }
+                body += d * (sp / flat) * dt; now = sp;
+                if (error > 0f) body += new Vector3(-d.z, 0f, d.x) / flat * ((float)(rng.NextDouble() * 2.0 - 1.0) * error);
+            }
+            Debug.Log($"FightMoveTests: walked reversal ({what}): read past the turn {passed * 1000f:0.0} mm from the joint, {frames * dt:0.00} s, {left:0.000} m left, frames commanded nothing {nothing}");
+            Assert.That(passed, Is.LessThanOrEqualTo(tol), $"{what}: turned back {passed:0.000} m from the joint (NaN: never)");
+            Assert.That(nothing, Is.EqualTo(0), $"{what}: frames whose command was nothing (held at the joint)");
+            Assert.That(left, Is.LessThan(1e-3f), $"{what}: the walk did not complete ({left:0.000} m left after {frames * dt:0.0} s)");
         }
 
         /// <summary>A move's distance left from <paramref name="at"/> (ruled 2026-11-28, the game's own definition, Arrival.Left, written
@@ -690,6 +745,7 @@ namespace SecondFace.Tests
             var later = new List<(Combat.ShiftRecord R, int Frame)>();
             var moveEnds = 0; var decisions = 0;
             var lastShift = new Dictionary<BattleUnit, int>();
+            var latency = new List<int>();
             var inMove = new HashSet<BattleUnit>();
             var goalChecks = new List<(BattleUnit U, Vector3 Goal, int Frame)>(); var goalsRead = 0;
             float PlaceOff(BattleUnit u, Transform body) => FlatTo(body.position, WorldOrigin.ToUnity(u.PX, body.position.y, u.PZ));
@@ -704,6 +760,7 @@ namespace SecondFace.Tests
                 shifts.Add(r);
                 lastShift[r.Unit] = r.Frame;
                 if (inMove.Contains(r.Unit) && bad.Count < 30) bad.Add($"{r.Unit.C.Id}: {r.Why} shifted {r.Metres * 1000:0.0} mm during its move (its lead-in or walk)");
+                foreach (var x in waiting) if (x.U == r.Unit && x.Frame <= r.Frame) latency.Add(r.Frame - x.Frame);
                 waiting.RemoveAll(x => x.U == r.Unit && x.Frame <= r.Frame);
                 var off = PlaceOff(r.Unit, r.Body);
                 if (off > 0.01f && bad.Count < 30) bad.Add($"{r.Unit.C.Id}: {r.Why} shifted, its place {off * 1000f:0.0} mm from its body");
@@ -758,11 +815,13 @@ namespace SecondFace.Tests
                         var off = FlatTo(WorldOrigin.ToUnity(x.U.PX, x.Goal.y, x.U.PZ), x.Goal);
                         if (off > 0.01f && bad.Count < 30) bad.Add($"{x.U.C.Id}: at its move's end its place {off * 1000f:0.0} mm from the move's goal");
                     }
-                    // (1) every end not handed to a walk shifted within 60 frames (a standing unit's waits for its clear)
-                    foreach (var x in waiting.Where(x => Time.frameCount - x.Frame > 60).ToList())
+                    // (1) every end not handed to a walk shifted within the design latency, 2 frames (a standing unit's waits for its clear,
+                    // CarveLatencyFrames; ruled 2026-12-03, from 60: the standing judge does not read a body whose end waits, so a slow
+                    // shift must show here)
+                    foreach (var x in waiting.Where(x => Time.frameCount - x.Frame > 2).ToList())
                     {
                         waiting.Remove(x);
-                        if (x.U.Alive && bad.Count < 30) bad.Add($"{x.U.C.Id}: {x.State} ended at frame {x.Frame} and no shift followed in 60 frames");
+                        if (x.U.Alive && bad.Count < 30) bad.Add($"{x.U.C.Id}: {x.State} ended at frame {x.Frame} and no shift followed in 2 frames (the design latency)");
                     }
                 }
             }
@@ -774,7 +833,8 @@ namespace SecondFace.Tests
             var applied = ends.Where(e => !e.IntoWalk).ToList();
             Debug.Log($"FightMoveTests STEP: {frames} frames, {decisions} decisions, fight on {c.Active}; applied ends {ends.Count} ({ends.Count(e => e.IntoWalk)} into a walk: "
                       + $"{string.Join(",", ends.Where(e => e.IntoWalk).GroupBy(e => e.State).Select(g => $"{g.Key}:{g.Count()}"))}); shifts {shifts.Count}, "
-                      + $"snaps {c.ShiftSnaps - snaps0}, on the ground {shifts.Count(r => r.Grounded)}; moves ended {moveEnds}, their goals read {goalsRead}; standing frames off over 1 cm {pushed} (most {standMax * 1000f:0.0} mm)");
+                      + $"snaps {c.ShiftSnaps - snaps0}, on the ground {shifts.Count(r => r.Grounded)}; moves ended {moveEnds}, their goals read {goalsRead}; standing frames off over 1 cm {pushed} (most {standMax * 1000f:0.0} mm); "
+                      + $"frames from an end to its shift {string.Join(",", latency.GroupBy(x => x).OrderBy(g => g.Key).Select(g => $"{g.Key}:{g.Count()}"))}");
             foreach (var g in shifts.GroupBy(r => r.Why).OrderBy(g => g.Key))
             {
                 var st = g.Where(r => !r.Grounded).ToList();

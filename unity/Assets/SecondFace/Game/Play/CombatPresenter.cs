@@ -299,7 +299,21 @@ namespace SecondFace.Game.Play
             var s = Mathf.Min(Arrival.Top(pace, left, Time.deltaTime), limit);
             ag.speed = s;
             Command(ag, s, v.magnitude, pace);
-            return Arrival.Legs(v.magnitude, left, damp);
+            var legsTemp = Arrival.Legs(v.magnitude, left, damp); TraceWalkTemp(ag, left, limit, pace, s, v.magnitude, legsTemp);
+            return legsTemp;
+        }
+
+        private int _walkTemp, _legsTemp = -1;
+        private static bool TracedTemp(string id) => id == "pc" || id == "npc_rd_t2";
+        private void TraceWalkTemp(NavMeshAgent ag, float left, float limit, float pace, float s, float v, float legs)
+        {
+            var id = Unit?.C?.Id;
+            if (!TracedTemp(id)) return;
+            if ((left >= 1.0f && _legs.Count == _legsTemp) || _walkTemp >= 12000) { _legsTemp = _legs.Count; return; }
+            _walkTemp++; _legsTemp = _legs.Count;
+            var an = _walker != null ? _walker.Animator : _person != null ? _person.Animator : null;
+            var gait = an != null ? SecondFace.Game.People.Pace.For(legs, SecondFace.Game.People.Pace.Hip(an), SecondFace.Game.People.Pace.ClipsOf(an), SecondFace.Game.People.Pace.Female(an)) : (float.NaN, float.NaN);
+            Debug.Log($"TraceTemp WALK f{Time.frameCount} {id} dt {Time.deltaTime * 1000f:0.0} legs {_legs.Count} leftNow {LeftNow(ag):0.000} left {left:0.000} along {_along:0.000}/{(_plan != null ? _plan.Length : 0f):0.000} turns {(_plan != null ? _plan.Turns.Count : 0)} limit {limit:0.000} top {Arrival.Top(pace, left, Time.deltaTime):0.000} s {s:0.000} v {v:0.000} legsV {legs:0.000} gait {gait.Item1:0.000} rate {gait.Item2:0.00} anim {(an != null ? an.GetFloat("Speed") : float.NaN):0.000} agent path {ag.hasPath} rem {ag.remainingDistance:0.000} stopped {ag.isStopped} desired {ag.desiredVelocity.magnitude:0.000} speed {ag.speed:0.000}");
         }
 
         /// <summary>The command on the channel the agent applies in its next step, its velocity (the bare-agent probe, u19, 2026-11-28: a
@@ -333,6 +347,7 @@ namespace SecondFace.Game.Play
             _route.Clear(); if (path != null) _route.AddRange(path);
             var v = ag.velocity; v.y = 0f; _v0 = v.magnitude; _pace = pace; _along = 0f;
             Replan(ag);
+            if (TracedTemp(Unit?.C?.Id)) Debug.Log($"TraceTemp BEGIN f{Time.frameCount} {Unit?.C?.Id} corners {_route.Count} v0 {_v0:0.000} pace {pace:0.000} plan {(_plan != null ? _plan.Length : 0f):0.000} turns {(_plan != null ? _plan.Turns.Count : 0)} legs {_legs.Count}");
         }
 
         private void Replan(NavMeshAgent ag) =>
@@ -366,6 +381,7 @@ namespace SecondFace.Game.Play
             for (var k = 1; k < path.Count; k++) _route.Add(path[k]);
             Replan(Agent);
             Join();
+            if (TracedTemp(Unit?.C?.Id)) Debug.Log($"TraceTemp QUEUE f{Time.frameCount} {Unit?.C?.Id} legs {_legs.Count} leftNow {(Agent != null ? LeftNow(Agent) : -1f):0.000} v {(Agent != null ? Agent.velocity.magnitude : -1f):0.000} along {_along:0.000} plan {(_plan != null ? _plan.Length : 0f):0.000} turns {(_plan != null ? _plan.Turns.Count : 0)}");
             return true;
         }
 
@@ -438,6 +454,7 @@ namespace SecondFace.Game.Play
                     {
                         if (AtJoint(ag) || (_legs.Count > 0 && !ag.pathPending && LeftNow(ag) <= Arrived))
                         {
+                            if (TracedTemp(Unit?.C?.Id)) Debug.Log($"TraceTemp JOINT f{Time.frameCount} {Unit?.C?.Id} atJoint {AtJoint(ag)} leftNow {LeftNow(ag):0.000} v {ag.velocity.magnitude:0.000} legs {_legs.Count}");
                             var next = _legs[0]; _legs.RemoveAt(0);
                             goal = next.Goal; _now = next.Path; Join();
                             w.GoTo(goal, 0f); t0 = Time.time;
@@ -471,6 +488,7 @@ namespace SecondFace.Game.Play
                     {
                         if (AtJoint(ag) || (_legs.Count > 0 && !ag.pathPending && LeftNow(ag) <= Arrived))
                         {
+                            if (TracedTemp(Unit?.C?.Id)) Debug.Log($"TraceTemp JOINT f{Time.frameCount} {Unit?.C?.Id} atJoint {AtJoint(ag)} leftNow {LeftNow(ag):0.000} v {ag.velocity.magnitude:0.000} legs {_legs.Count}");
                             var next = _legs[0]; _legs.RemoveAt(0);
                             goal = next.Goal; _now = next.Path; Join();
                             ag.SetDestination(goal); t0 = Time.time;

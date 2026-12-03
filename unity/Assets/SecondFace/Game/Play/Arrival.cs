@@ -229,21 +229,34 @@ namespace SecondFace.Game.Play
                 return lim;
             }
 
-            /// <summary>Where a body at <paramref name="at"/> is along the line: its nearest point's distance along it, sought from where it
-            /// was, <paramref name="from"/>, half a metre back to two on, and never behind it (the line folds back on itself at a reversal).</summary>
+            /// <summary>Where a body at <paramref name="at"/> is along the line, read stretch by stretch (ruled 2026-12-03): its nearest point's
+            /// distance along it, sought from where it was, <paramref name="from"/>, half a metre back but never behind the start (S0) of the last
+            /// turn it entered, and two metres on but never past the end (S1) of the first turn it has not passed; a read that reaches that end
+            /// has passed the turn and is read again on the next stretch, in the same frame; and never behind where it was. (At a reversal the
+            /// line folds back on itself: with the window reaching past the turn, the return leg, as near as the leg in, took the body round 1.45 m
+            /// before the joint, u35; with the window reaching behind the turn, the leg in, as near as the return leg, held the body at the joint.
+            /// A turn's end is a point of the line, so a body past it reads it exactly.)</summary>
             public float Along(Vector3 at, float from)
             {
-                float best = float.MaxValue, along = from;
-                for (var i = 1; i < Line.Count; i++)
+                while (true)
                 {
-                    if (_s[i] < from - 0.5f) continue;
-                    if (_s[i - 1] > from + 2f) break;
-                    var a = Flat(Line[i - 1]); var ab = Flat(Line[i]) - a; var len = _s[i] - _s[i - 1];
-                    var t = len > 1e-6f ? Mathf.Clamp01(Vector3.Dot(Flat(at) - a, ab) / (len * len)) : 0f;
-                    var d = (Flat(at) - (a + ab * t)).sqrMagnitude;
-                    if (d < best) { best = d; along = _s[i - 1] + t * len; }
+                    float ahead = from + 2f, entered = float.NegativeInfinity; var bounded = false;
+                    foreach (var tn in Turns) if (tn.S1 > from) { if (tn.S1 <= ahead) { ahead = tn.S1; bounded = true; } break; }
+                    foreach (var tn in Turns) { if (tn.S0 > from) break; entered = tn.S0; }
+                    float best = float.MaxValue, along = from;
+                    for (var i = 1; i < Line.Count; i++)
+                    {
+                        if (_s[i] < from - 0.5f || _s[i] <= entered) continue;
+                        if (_s[i - 1] > from + 2f || _s[i - 1] >= ahead) break;
+                        var a = Flat(Line[i - 1]); var ab = Flat(Line[i]) - a; var len = _s[i] - _s[i - 1];
+                        var t = len > 1e-6f ? Mathf.Clamp01(Vector3.Dot(Flat(at) - a, ab) / (len * len)) : 0f;
+                        var d = (Flat(at) - (a + ab * t)).sqrMagnitude;
+                        if (d < best) { best = d; along = t >= 1f ? _s[i] : _s[i - 1] + t * len; }
+                    }
+                    var next = Mathf.Max(from, along);
+                    if (!bounded || next < ahead) return next;
+                    from = next;
                 }
-                return Mathf.Max(from, along);
             }
 
             /// <summary>The line's point <paramref name="s"/> metres along it.</summary>

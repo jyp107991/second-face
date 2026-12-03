@@ -647,19 +647,25 @@ namespace SecondFace.Game.Play
         }
 
         /// <summary>The farthest any standing fighter's body is from its carve's place now (m, flat), and who; bodies on the ground and
-        /// getting up are not standing (the tests read it every frame: a standing body pushed or moved off its place).</summary>
+        /// getting up are not standing, nor a body in a clip that applies its root or whose applied clip's end waits to be taken (raised in
+        /// the Fighters' LateUpdate, taken in Combat's next Update: the body stands where the clip left it, its carve at the old place, until
+        /// its shift; ruled 2026-12-03 after u35, where every standing frame off by more than 1 cm was such a frame; FightMoveTests bounds
+        /// that wait at the design latency, 2 frames). The tests read it every frame: a standing body pushed or moved off its place.</summary>
         public (float Off, string Who) StandingOff()
         {
             var worst = 0f; string who = null;
             foreach (var (u, c) in _carves)
             {
                 var b = BodyOf(u);
-                if (b == null || !u.Alive || ViewOf(u) is { Grounded: true } || Applying(u)) continue;
+                if (b == null || !u.Alive || ViewOf(u) is { Grounded: true } || Applying(u) || EndPending(u)) continue;
                 var d = Flat(b.position, c.At);
                 if (d > worst) { worst = d; who = u.C.Id; }
             }
             return (worst, who);
         }
+
+        /// <summary>Whether the unit's applied clip has ended and the end waits in <see cref="_appliedEnds"/> to be taken.</summary>
+        private bool EndPending(BattleUnit u) { foreach (var x in _appliedEnds) if (x.U == u) return true; return false; }
 
         /// <summary>Whether the unit's body is in a clip whose root the transform takes (the step mechanism: judged at the clip's end).</summary>
         private bool Applying(BattleUnit u) => ViewOf(u) is SecondFace.Game.Fighting.AnimatedUnitView av && av.Fighter != null && av.Fighter.Applying != null;

@@ -261,8 +261,23 @@ lined up, and the walk's loop and joints read `Arrival.Left`.
   carried to the jog unmeasured. Captured jogging turns are queued (licence first).
 - **The plan is the curve.** A move's planned length for the tests is the curve's (its straights and arcs, r (θ + 2φ)), written apart
   in `FightMoveTests` from the game's own. The AP charged stays the battle's, on its corners, unchanged.
-- **Tests.** `AWalkedTurnKeepsOutsideItsCornerWithinTheWidth` covers a 44° corner, a 147° corner and a 44 + 44 chamfer: model A's speed,
-  the widest swing ≤ w, never inside, and the curve's length. The fight's joint floor and the carve move's length are judged by the
+- **The body's place on the curve, read stretch by stretch (ruled 2026-12-03; `Plan.Along`).** It is the nearest point of the curve,
+  sought from where the body was: half a metre back, but never behind the start of the last turn it entered; two metres on, but never
+  past the end of the first turn it has not passed. A read that reaches a turn's end has passed it and is read again on the next
+  stretch in the same frame, and the place never goes back. This is the standard progress-tracking path follower. At a reversal the
+  curve folds back on itself, and an open window let the return leg take the body round 1.45 m before its joint (u35). The window
+  bounded only ahead was checked offline before the build: the leg in, just as near as the return leg behind the turn, then held the
+  body at the joint for good. Both bounds are in.
+- **A reversal is slower, as captured.** Model A brakes a 180° turn to f(180°) of its approach, about 0.06 m/s from a jog, at the joint
+  itself. A reversal walk (6 m in, 6 m back from a jog) takes about 4.7 s, against 2.8 s when the body was taken round early. The captures
+  show the same: turn_180_b's slowest speed is 0.10 m/s.
+- **Tests.** `AWalkedTurnKeepsOutsideItsCornerWithinTheWidth` covers a 44° corner, a 147° corner, a 44 + 44 chamfer and a 180° reversal:
+  model A's speed, the widest swing ≤ w, never inside, and the curve's length. The reversal is also walked (`WalkAReversal`), with
+  the return leg on the line and 2 cm to either side, with and without a seeded 5 mm tracking error. The test reads a body on the leg
+  in and checks it is never read past the turn more than the settle tolerance (2 cm) from the joint. Then it drives the presenter's
+  command, written apart: the body reaches the joint within 2 cm before it turns back, its place never goes back, and the walk
+  completes with no frame whose command is nothing. Offline, the test fails on the tree before the fix (read past the turn 0.665 m
+  early) and with only the ahead bound (never turns back). The fight's joint floor and the carve move's length are judged by the
   test's own model A.
 - **Queued (QoL):** the move preview should draw the curve the body will walk.
 - (F2's note, for information: the agent's 6 m/s² lies within what people turn at. Walking turns run about 1.2 m/s² at a 1 m
