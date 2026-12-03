@@ -38,6 +38,11 @@ namespace SecondFace.Game.Play
         /// the walk under way, through that goal without braking (F3); <paramref name="atJoint"/> is called as the body turns onto
         /// it. False when no walk begun without waiting is under way (the caller walks it as a move of its own).</summary>
         bool Queue(Vector3 goal, IReadOnlyList<Vector3> path, System.Action atJoint);
+        /// <summary>The logical facing of the action presented next (Core's BattleHit/ThrowResult .Facing; ruled 2026-12-03): its turn
+        /// goes exactly there, never to the target's body.</summary>
+        void FaceNext(double facing);
+        /// <summary>The logical facing the walk under way ends on (Core's MoveOutcome.Facing), turned to as it ends.</summary>
+        void FaceWalk(double facing);
         /// <summary>Turns to face a point and raises the weapon (A3, A4: aim; the placeholder only turns).</summary>
         IEnumerator OnAim(Vector3 at);
         /// <summary>One round fired at a point (A3: muzzle flash, recoil, shell, tracer); <paramref name="hit"/> whether it
@@ -512,12 +517,17 @@ namespace SecondFace.Game.Play
             }
         }
 
+        private double _next = double.NaN;
+        public void FaceNext(double facing) => _next = facing;
+        public void FaceWalk(double facing) { }
+
         public IEnumerator OnAim(Vector3 at)
         {
             if (Body == null) yield break;
             var to = at - Body.position; to.y = 0f;
-            if (to.sqrMagnitude < 0.01f) yield break;
-            var from = Body.rotation; var goal = Quaternion.LookRotation(to.normalized, Vector3.up);
+            var next = _next; _next = double.NaN;
+            if (double.IsNaN(next) && to.sqrMagnitude < 0.01f) yield break;
+            var from = Body.rotation; var goal = !double.IsNaN(next) ? Quaternion.Euler(0f, (float)next, 0f) : Quaternion.LookRotation(to.normalized, Vector3.up);
             var secs = Mathf.Max(0.05f, Pace.Seconds(0.25f, Theirs));
             for (var t = 0f; t < 1f; t += Time.deltaTime / secs) { if (Body == null) yield break; Body.rotation = Quaternion.Slerp(from, goal, t); yield return null; }
             if (Body != null) Body.rotation = goal;
