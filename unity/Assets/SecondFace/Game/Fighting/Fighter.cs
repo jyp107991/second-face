@@ -230,6 +230,8 @@ namespace SecondFace.Game.Fighting
         private bool _loadedL;
         // (K1 b (2)) the full layer's crossfade the feet were last carried for
         private int _carriedFor;
+        private Vector3 _drawnAnkL, _drawnAnkR;
+        private int _drawnAt = -1;
 
         // ------------------------------------------------------------------------------------------- making one
 
@@ -1118,9 +1120,6 @@ namespace SecondFace.Game.Fighting
             FollowApplied();
             HoldBound();
             Flush();
-            // (the full layer's state now and its clip's normalized time: the clip's own plant record is read there)
-            _fullState = Names.TryGetValue(info.shortNameHash, out var playing) ? playing : null;
-            _fullT = info.loop ? info.normalizedTime - Mathf.Floor(info.normalizedTime) : Mathf.Clamp01(info.normalizedTime);
             if (_armsWant > 0.5f)
             {
                 var ai = _a.IsInTransition(_armsLayer) ? _a.GetNextAnimatorStateInfo(_armsLayer) : _a.GetCurrentAnimatorStateInfo(_armsLayer);
@@ -1135,6 +1134,8 @@ namespace SecondFace.Game.Fighting
             else { _fl = default; _fr = default; _sink = 0f; }
             Springs(dt);
             Hands(dt);
+            // (item 1) each ankle where this frame draws it (the last of the people's passes): a pin set next frame starts there
+            if (_footL != null && _footR != null) { _drawnAnkL = _footL.position; _drawnAnkR = _footR.position; _drawnAt = Time.frameCount; }
             _drawnAgain = false;   // (K3)
         }
 
@@ -1318,37 +1319,60 @@ namespace SecondFace.Game.Fighting
             // hips), read again only while no foot is stepping, so it never changes mid-step
             if (!_fl.Stepping && !_fr.Stepping && !float.IsNaN(_clipKnees.x) && !float.IsNaN(_clipKnees.y))
                 _loadedL = Mathf.Abs(_clipKnees.x - _clipKnees.y) >= LoadKnee ? _clipKnees.x < _clipKnees.y : _clipUnder.x <= _clipUnder.y;
-            if (pin) Carries(k);   // (K1 b (2))
             // (K1 a) the unloaded foot steps first: the loaded one waits while the unloaded one is due to step
             bool Due(Foot f, Transform t) => f.Pinned && !f.Stepping && !f.Carry && Flat(t.position - f.Pin).magnitude > Replant * k;
             var waitL = _loadedL && Due(_fr, _footR); var waitR = !_loadedL && Due(_fl, _footL);
             TakeYaw(out var yawL, out var yawR);   // (K1 a, ruled 2026-12-04)
-            var wantL = Place(ref _fl, ref _fr, _footL.position, eL, dt, pin, k, liftL, _loadedL, waitL, BallOff(_footL, _ballL), yawL);
-            var wantR = Place(ref _fr, ref _fl, _footR.position, eR, dt, pin, k, liftR, !_loadedL, waitR, BallOff(_footR, _ballR), yawR);
+            var drawn = _drawnAt == Time.frameCount - 1 && !_drawnAgain;
+            var wantL = Place(ref _fl, ref _fr, _footL.position, eL, dt, pin, k, liftL, _loadedL, waitL, BallOff(_footL, _ballL), yawL, drawn, _drawnAnkL);
+            var wantR = Place(ref _fr, ref _fl, _footR.position, eR, dt, pin, k, liftR, !_loadedL, waitR, BallOff(_footR, _ballR), yawR, drawn, _drawnAnkR);
+            // (K1 b (2); item 1, 2026-12-04) the crossfade's carry is decided once both feet are held, after this frame's pins are set: decided
+            // before them, a crossfade from a state that does not pin (a blow into its idle) found no pin, carried nothing and never looked again
+            if (pin) Carries(k);
             var rotL = _footL.rotation; var rotR = _footR.rotation;
-            TwoBone.Solve(_upL, _loL, _footL, wantL, w, _loL.position + Front * 0.3f);
-            TwoBone.Solve(_upR, _loR, _footR, wantR, w, _loR.position + Front * 0.3f);
+            // (item 1) a held foot is solved whole while the stance comes in or holds, whatever the layer's fade (the standing foot plant let it
+            // go on the stance's first frame: at the layer's weight it followed the base layer's feet, 8-16 cm in one frame going into a pistol's
+            // stance); going out, the layer's weight (the standing plant takes the feet back at half)
+            var wl = _fullWant > 0.5f ? Mathf.Max(w, _fl.W) : w; var wr = _fullWant > 0.5f ? Mathf.Max(w, _fr.W) : w;
+            TwoBone.Solve(_upL, _loL, _footL, wantL, wl, _loL.position + Front * 0.3f);
+            TwoBone.Solve(_upR, _loR, _footR, wantR, wr, _loR.position + Front * 0.3f);
             _footL.rotation = rotL; _footR.rotation = rotR;
             SoleOver = new Vector2(SoleLow(_footL, _heelL, _ballL) - gL, SoleLow(_footR, _heelR, _ballR) - gR);
             Planted = new Vector2(_fl.Pinned && !_fl.Stepping ? 1f : 0f, _fr.Pinned && !_fr.Stepping ? 1f : 0f);
         }
 
-        // the full layer's state and its clip's normalized time, this frame
-        private string _fullState;
-        private float _fullT;
-
-        /// <summary>Whether the clip the full layer plays has this foot down now by its own record of its actor's contacts
-        /// (<see cref="CombatSet.ClipFacts.DownL"/>); null: no record (both taken as down).</summary>
+        /// <summary>Whether the take has this foot down now: the full layer's clips by their own records of their actors' contacts
+        /// (<see cref="CombatSet.ClipFacts.DownL"/>), weighted through a crossfade as the Animator weighs them; null: no record (both taken
+        /// as down).</summary>
         private bool? RecordDown(bool left)
         {
-            if (Set == null || _fullState == null) return null;
-            var s = CombatMotion.State(_fullState);
-            var facts = s != null ? Set.ClipOf(s.ClipFor(Female)) : null;
-            var spans = facts == null ? null : left ? facts.DownL : facts.DownR;
-            if (spans == null || spans.Length < 2) return null;
-            for (var i = 0; i + 1 < spans.Length; i += 2) if (_fullT >= spans[i] && _fullT <= spans[i + 1]) return true;
-            return false;
+            // (item 1, 2026-12-04) the take's plant through a crossfade: each of the full layer's states (the current and, in a crossfade,
+            // the next) by the Animator's own weight for its clip (AnimatorClipInfo.weight), down where its record has the foot down (a clip
+            // with no record counts as down); down when that share is at least half; null: no state with a record
+            if (Set == null || _a == null || _full < 0) return null;
+            float share = 0f, weight = 0f; var any = false;
+            Add(_a.GetCurrentAnimatorStateInfo(_full), false);
+            if (_a.IsInTransition(_full)) Add(_a.GetNextAnimatorStateInfo(_full), true);
+            if (!any || weight <= 0f) return null;
+            return share >= 0.5f * weight;
+            void Add(AnimatorStateInfo info, bool next)
+            {
+                if (!Names.TryGetValue(info.shortNameHash, out var nm)) return;
+                var st = CombatMotion.State(nm);
+                var facts = st != null ? Set.ClipOf(st.ClipFor(Female)) : null;
+                var spans = facts == null ? null : left ? facts.DownL : facts.DownR;
+                if (next) _a.GetNextAnimatorClipInfo(_full, _plantClips); else _a.GetCurrentAnimatorClipInfo(_full, _plantClips);
+                var w = 0f;
+                foreach (var ci in _plantClips) w += ci.weight;
+                weight += w;
+                if (spans == null || spans.Length < 2) { share += w; return; }
+                any = true;
+                var t = info.loop ? info.normalizedTime - Mathf.Floor(info.normalizedTime) : Mathf.Clamp01(info.normalizedTime);
+                for (var i = 0; i + 1 < spans.Length; i += 2) if (t >= spans[i] && t <= spans[i + 1]) { share += w; return; }
+            }
         }
+
+        private readonly List<AnimatorClipInfo> _plantClips = new();
 
         /// <summary>Each foot's lowest sole point over its ground after the fight's feet (m; left, right), and whether each is
         /// planted (1) this frame: tests read them.</summary>
@@ -1359,7 +1383,7 @@ namespace SecondFace.Game.Fighting
 
         /// <summary>Where a foot goes (its ankle): down on its ground where the clip has it down (<paramref name="e"/>: its lowest
         /// sole point over its ground now), held, stepped or following as <see cref="Feet"/> says.</summary>
-        private Vector3 Place(ref Foot f, ref Foot o, Vector3 a, float e, float dt, bool pin, float k, bool lifted, bool loaded, bool wait, Vector3 ballOff, float takeYaw)
+        private Vector3 Place(ref Foot f, ref Foot o, Vector3 a, float e, float dt, bool pin, float k, bool lifted, bool loaded, bool wait, Vector3 ballOff, float takeYaw, bool haveDrawn, Vector3 drawn)
         {
             // (a foot the clip's own record lifts is left as the clip has it, wherever its sole stands)
             var down = lifted ? 0f : Mathf.Clamp01((0.04f - e) / 0.02f);
@@ -1370,7 +1394,9 @@ namespace SecondFace.Game.Fighting
             if (!pin || (down < 0.5f && !f.Stepping && !f.Carry)) { f.Pinned = false; f.Stepping = false; f.Carry = false; f.Hurry = false; }
             // (N1 b, ruled 2026-12-04) a pin is set where the foot is as it plants (drawn: the clip's foot, less what is left of a release's ease;
             // the clip's own on the first frame drawn after a cull) and held there at once (its weight below)
-            else if (!f.Pinned) { f.Pinned = true; f.Pin = _drawnAgain ? Flat(a) : Flat(Vector3.Lerp(a, f.Pin, f.W)); }
+            // (item 1) where it was drawn the frame before when known (the standing plant's place as the stance takes the feet over, or what is
+            // left of a release's ease): a placement off the stance's own is taken by a step (below), never by a jump
+            else if (!f.Pinned) { f.Pinned = true; f.Pin = _drawnAgain ? Flat(a) : haveDrawn ? Flat(drawn) : Flat(Vector3.Lerp(a, f.Pin, f.W)); }
             // (K1 a; ruled 2026-12-04) the loaded foot pivots on its ball as the TAKE's own foot turned (TakeYaw: the clip on its own actor):
             // its ankle's pin turns about the ball, which stays, by that yaw only; the body's turn and the Animator's own turn of the foot
             // move no pin; with no baked clip playing the yaw is 0 and the pin holds
@@ -1492,7 +1518,7 @@ namespace SecondFace.Game.Fighting
         /// <summary>(K1 a) A foot's ball from its ankle, flat, as the clip has the foot now.</summary>
         private static Vector3 BallOff(Transform foot, Vector3 ball) => Flat(foot.TransformPoint(ball) - foot.position);
 
-        /// <summary>(K1 b (2), ruled 2026-12-04) At the start of the full layer's crossfade into a state that pins, each pinned foot is
+        /// <summary>(K1 b (2), ruled 2026-12-04) Once both feet are held in the full layer's crossfade into a state that pins, each pinned foot is
         /// carried over the crossfade to where the incoming clip has it when the crossfade ends (its own plant, baked beside its turn on
         /// this skeleton: <see cref="CombatSet.PlantOf"/>, at the incoming state's normalized time then). (N1 a, ruled 2026-12-04) A foot
         /// whose plant there is past the pin's hold (<see cref="Replant"/>) is lifted from the crossfade's start and set down there; within
@@ -1504,10 +1530,13 @@ namespace SecondFace.Game.Fighting
             if (_full < 0 || !_a.IsInTransition(_full)) { _carriedFor = 0; return; }
             var next = _a.GetNextAnimatorStateInfo(_full);
             if (next.fullPathHash == _carriedFor) return;
-            _carriedFor = next.fullPathHash;
-            if (!Names.TryGetValue(next.shortNameHash, out var name)) return;
+            if (!Names.TryGetValue(next.shortNameHash, out var name)) { _carriedFor = next.fullPathHash; return; }
             var s = CombatMotion.State(name);
-            if (s == null || !Pins(s.Gate) || Set == null || _skel == null) return;
+            if (s == null || !Pins(s.Gate) || Set == null || _skel == null) { _carriedFor = next.fullPathHash; return; }
+            // (item 1) decided on the first frame both feet are down and held (never both off the ground, K1 b (1)); until then asked again
+            var ground = _fl.Pinned && !_fl.Stepping && _fr.Pinned && !_fr.Stepping;
+            if (!ground) return;
+            _carriedFor = next.fullPathHash;
             var tr = _a.GetAnimatorTransitionInfo(_full);
             var left = (1f - tr.normalizedTime) * (tr.durationUnit == DurationUnit.Fixed ? tr.duration : tr.duration * _a.GetCurrentAnimatorStateInfo(_full).length);
             var tEnd = next.normalizedTime + left / Mathf.Max(1e-3f, next.length);
@@ -1517,9 +1546,7 @@ namespace SecondFace.Game.Fighting
             var toL = Flat(root.TransformPoint(pl)); var toR = Flat(root.TransformPoint(pr));
             var dL = _fl.Pinned ? Flat(toL - _fl.Pin).magnitude : 0f; var dR = _fr.Pinned ? Flat(toR - _fr.Pin).magnitude : 0f;
             var hold = Replant * k;
-            // (both feet on the ground: never both off it, K1 b (1))
-            var ground = _fl.Pinned && !_fl.Stepping && _fr.Pinned && !_fr.Stepping;
-            var liftL = ground && dL > hold && dL >= dR; var liftR = ground && dR > hold && !liftL;
+            var liftL = dL > hold && dL >= dR; var liftR = dR > hold && !liftL;
             if (liftL) Carry(ref _fl, toL, Time.time + left);
             if (liftR) Carry(ref _fr, toR, Time.time + left);
         }
