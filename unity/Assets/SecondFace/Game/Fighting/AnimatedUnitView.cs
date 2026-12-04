@@ -95,8 +95,6 @@ namespace SecondFace.Game.Fighting
         /// <summary>(F1, ruled relaunch 54) Falls that waited for the body's own ordered plays, the frames waited, the longest (frames), and those
         /// that fell at the bound or could not wait (a failure, 0 expected: logged as an error).</summary>
         public static int FallWaits, FallWaitFrames, FallWaitMax, FallsAtBound;
-        /// <summary>TEMP u50b3 (Q3): the view's walking state (its own flags and its walk's).</summary>
-        public string T43State => $"view walking {_walking}, lead-in {_leadIn}, end turn {_endTurn}, down {_down}; its walk: {_walk?.T43State}";
         private float _quietFor;   // the aim held with nothing done (s): since it was reached or the last round; lowers the weapon
         private int _blows, _misses, _moves;
         /// <summary>(A1, ruled 2026-12-03 19:40Z) The fight's own view (<see cref="CombatViews.Make"/>): its blows and answers are the battle's
@@ -260,28 +258,7 @@ namespace SecondFace.Game.Fighting
         /// 0.8 below its cut 0.95; the female cover_leave has the same shape).</summary>
         private IEnumerator LeadInHandOver(string state)
         {
-            var f0 = Time.frameCount; var t0 = Time.time;   // TEMP r53 (the cost)
             yield return Unbound("lead-in");
-            // TEMP r53 (ruled: the cost measured): the old hand-over, rise_crouch at 0.8 (that much of the clip before its cut); cover_leave's was at its cut
-            var st = CombatMotion.State(state);
-            var old = state == "rise_crouch" && st != null && Fighter.Set != null ? Secs((st.Cut - 0.8f) * Fighter.Set.Length(state, Fighter.Female) / Mathf.Max(0.1f, st.Speed)) : 0f;
-            if (_host != null && _host.isActiveAndEnabled && Body != null) _host.StartCoroutine(T53FirstMove(state, f0, t0, old));
-        }
-        // TEMP r53: from the clip's cut to the walk's take and to its first moving frame (the body's first horizontal move over 0.5 mm, within 2 s)
-        private IEnumerator T53FirstMove(string state, int f0, float t0, float old)
-        {
-            var fTake = Time.frameCount; var tTake = Time.time; var at = Body.position; var moved = false;
-            while (Body != null && Time.time - tTake < 2f)
-            {
-                yield return null;
-                if (Body == null) break;
-                var d = Body.position - at; d.y = 0f;
-                if (d.magnitude > 0.0005f) { moved = true; break; }
-            }
-            var stood = Time.time - t0;
-            Debug.Log($"TRACE53L: {Unit?.C?.Id} {state} lead-in ({(Fighter != null && Fighter.Female ? "f" : "m")}): the cut at f{f0}; the walk took the body at f{fTake} (+{fTake - f0} frames, {(tTake - t0) * 1000f:0} ms); "
-                + $"{(moved ? $"first moving frame f{Time.frameCount} (+{Time.frameCount - f0} frames, {stood * 1000f:0} ms from the cut)" : "NO MOVE within 2 s")}; the old hand-over {old * 1000f:0} ms before the cut, "
-                + $"so {(stood + old) * 1000f:0} ms later than before{(moved && stood > 0.15f ? "; STANDS OVER 150 ms" : "")}");
         }
 
         /// <summary>(S1, guards 4 and 5) Waits while the body is bound (Fighter.Bound: a root play before its cut or still applying, or held for its
@@ -320,25 +297,6 @@ namespace SecondFace.Game.Fighting
             return true;
         }
 
-        // TEMP r53 (T52a): npc_rd_t2's move frame by frame, from OnMove's call until it has walked and stood 5 frames (bounded 8 s)
-        private IEnumerator T53Move(Vector3 goal, int points)
-        {
-            var f0 = Time.frameCount; var t0 = Time.time; var was = Body != null ? Body.position : Vector3.zero; var walked = false; var still = 0;
-            var ag = Body != null ? Body.GetComponent<NavMeshAgent>() : null;
-            float FlatM(Vector3 d) { d.y = 0f; return d.magnitude; }
-            Debug.Log($"TRACE53S: {Unit?.C?.Id} OnMove at f{f0} to {goal:F3} ({points} path points), {FlatM(goal - was):0.000} m");
-            while (Body != null && Time.time - t0 < 8f)
-            {
-                var p = Body.position; var d = FlatM(p - was); was = p;
-                var on = ag != null && ag.enabled && ag.isOnNavMesh;
-                Debug.Log($"TRACE53S: {Unit?.C?.Id} f{Time.frameCount} (+{Time.frameCount - f0}) bodyWait {_bodyWait} leadIn {_leadIn} leadingIn {_leadingIn} walking {_walking} walk.Moving {_walk.Moving} | step {d * 1000f:0.0} mm, left {FlatM(goal - p):0.000} m | "
-                    + $"agent {(ag == null ? "none" : $"{(ag.enabled ? "on" : "off")} stopped {(on ? ag.isStopped.ToString() : "-")} path {(on ? ag.hasPath.ToString() : "-")} pending {(on ? ag.pathPending.ToString() : "-")} speed {ag.speed:0.000} vel {ag.velocity.magnitude:0.000} desired {(on ? ag.desiredVelocity.magnitude : 0f):0.000}")} | "
-                    + $"fighter {Fighter?.Current} moving {Fighter?.Moving} full {Fighter?.FullWeight:0.00} bound {Fighter?.Bound} ({Fighter?.BoundWhy}) deferring {Fighter?.Deferring}");
-                if (Walking) walked = true; else if (walked && ++still > 5) break;
-                yield return null;
-            }
-        }
-
         public IEnumerator OnMove(Vector3 goal, IReadOnlyList<Vector3> path, bool wait = true)
         {
             if (Body == null) yield break;
@@ -356,7 +314,6 @@ namespace SecondFace.Game.Fighting
             }
             // (S1, guard 5, ruled 2026-12-03 17:1xZ) the walk takes the body only once nothing binds it (an applied play ended and its end shifted,
             // no play deferred): here, before the lead-in and the locomotion take the full layer
-            if (Unit?.C?.Id == "npc_rd_t2" && _host != null && _host.isActiveAndEnabled) _host.StartCoroutine(T53Move(goal, path?.Count ?? 0));   // TEMP r53 (T52a)
             _bodyWait = true;
             try { yield return Unbound("walk"); }
             finally { _bodyWait = false; }
@@ -461,7 +418,6 @@ namespace SecondFace.Game.Fighting
                 // little a round)
                 if (round > 0) yield return Wait(Mathf.Max(0.05f, Secs(0.1f)));
                 Fighter.Recoil(2.6f + 0.6f * Mathf.Min(round, 4));
-                T43Shot("rifle shot");   // TEMP u50b3 (Q2)
                 Shot(at, 1f);
                 yield return Wait(Mathf.Max(0.03f, Secs(0.05f)));
                 _fx.FlashOff();
@@ -471,7 +427,6 @@ namespace SecondFace.Game.Fighting
                 if (!Fighter.Is("pistol_aim")) { Fighter.Play("pistol_aim"); yield return Fighter.Started(); yield return Wait(Secs(0.25f)); }
                 if (round > 0) yield return Wait(Mathf.Max(0.08f, Secs(0.18f)));
                 Fighter.Kick(1f);
-                T43Shot("pistol shot");   // TEMP u50b3 (Q2)
                 Shot(at, 0.6f);
                 yield return Wait(Mathf.Max(0.03f, Secs(0.05f)));
                 _fx.FlashOff();
@@ -515,14 +470,9 @@ namespace SecondFace.Game.Fighting
             var impact = Fighter.Set != null ? Fighter.Set.Beat(state, Fighter.Female, "impact") : -1f;
             if (impact < 0f) impact = 0.45f;
             yield return Fighter.Until(state, impact, 2.5f);
-            Debug.Log($"TRACE54R: {Unit?.C?.Id} {state}{(play != null ? $" #{play.Index}" : "")} impact at f{Time.frameCount} t {Time.time:0.000}");   // TEMP r54 (T52a2 iv)
-            T43Shot("blow's impact");   // TEMP u50b3 (Q2)
             // (the blow lands here: the fight plays the hit on its target; the strike follows through and goes back to the
             // guard by itself)
         }
-
-        // TEMP u50b3 (Q2): a fire or hit event while the attacker's play asked is still deferred (0 expected)
-        private void T43Shot(string what) { if (Fighter != null && Fighter.Deferring) Debug.LogWarning($"TRACE43f: {Unit?.C?.Id}'s {what} at f{Time.frameCount} while its play asked is deferred (over {Fighter.Applying})"); }
 
         public void OnHit(Vector3 from, string zone, string kind, AppliedPlay play = null)
         {
@@ -712,7 +662,6 @@ namespace SecondFace.Game.Fighting
             }
             var shift = lyingHips - hips.position; shift.y = 0f;
             Body.position += shift;
-            SecondFace.Game.People.Drawn.T59Manual(anim, "AnimatedUnitView get-up Update(0)");   // TEMP r59 (N4 c)
             anim.Update(0f);
             yield return Fighter.Until(state, CombatMotion.State(state).Cut, 14f);
             _down = false; _fell = false;
@@ -720,7 +669,7 @@ namespace SecondFace.Game.Fighting
             if (!_ended) Fighter.Play(Stanced());
             var agent = Body != null ? Body.GetComponent<NavMeshAgent>() : null;
             // (not while a fight holds it off where it stands: the fight gives it back at the turn or the end)
-            if (agent != null && !agent.enabled && !SecondFace.Game.Play.Combat.Holds(agent)) { agent.enabled = true; if (agent.isOnNavMesh) SecondFace.Game.Play.T46W.Warp(agent, Body.position, "view on"); }   // TEMP u50b5 (S3): the recorder
+            if (agent != null && !agent.enabled && !SecondFace.Game.Play.Combat.Holds(agent)) { agent.enabled = true; if (agent.isOnNavMesh) agent.Warp(Body.position); }
             _rising = false;
         }
 

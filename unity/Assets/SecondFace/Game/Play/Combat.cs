@@ -342,7 +342,6 @@ namespace SecondFace.Game.Play
                 var a = p != null ? p.Animator : null;
                 if (a == null || a.cullingMode != AnimatorCullingMode.CullCompletely || _culls.ContainsKey(a)) continue;
                 _culls[a] = a.cullingMode;
-                SecondFace.Game.People.Drawn.T59Manual(a, "Combat.CullForTheFight mode set");   // TEMP r59 (N4 c)
                 a.cullingMode = AnimatorCullingMode.CullUpdateTransforms;
             }
         }
@@ -463,8 +462,7 @@ namespace SecondFace.Game.Play
             // still (a word or a use ending; at most 2 s), a rebase brings its centre within 32 m of Unity's origin, where the fight's own
             // systems keep the precision they have there
             var held0 = Time.unscaledTime;
-            var t53f = Time.frameCount;   // TEMP r53 (T52a: the world's holder)
-            while (WorldOrigin.Held && Time.unscaledTime - held0 < 2f) { Debug.Log($"TRACE53H: f{Time.frameCount} (+{Time.frameCount - t53f}, {(Time.unscaledTime - held0) * 1000f:0} ms) the fight's re-centre waits: the world held by {WorldOrigin.Holding}"); yield return null; }
+            while (WorldOrigin.Held && Time.unscaledTime - held0 < 2f) yield return null;
             Recentre(units);
             _rebaseDeferred = true;
             // the views, the ground's marks, the camera
@@ -796,7 +794,7 @@ namespace SecondFace.Game.Play
                 var u = _slots[i].Unit;
                 if (_portraits.TryGetValue(u, out var have))
                 {
-                    if (_fighters[i].Portrait == null && Portraits.Ready(have)) { _fighters[i].Portrait = have; Debug.Log($"TRACE60P: Combat: {u.C.Name}'s portrait shown f{Time.frameCount}"); }   // TEMP r60 (O3: the log)
+                    if (_fighters[i].Portrait == null && Portraits.Ready(have)) { _fighters[i].Portrait = have; }
                     continue;
                 }
                 if (asked) continue;

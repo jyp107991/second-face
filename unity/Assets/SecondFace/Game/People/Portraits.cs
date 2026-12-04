@@ -84,7 +84,6 @@ namespace SecondFace.Game.People
                 Render(p.Person, p.Rt, p.Aged);
                 DrawMs += (System.Diagnostics.Stopwatch.GetTimestamp() - t0) * 1000.0 / System.Diagnostics.Stopwatch.Frequency;
                 Done[p.Rt] = f;
-                Debug.Log($"TRACE60P: {p.Person.name}{(p.Aged ? " aged" : "")}: asked f{p.Asked}, drawn f{f} (+{f - p.Asked}); {(a == null ? "no animator" : $"{(a.isActiveAndEnabled ? "on" : "OFF")} {a.cullingMode}, its own {(Held.TryGetValue(a, out var m) ? m.ToString() : "?")}, written {Drawn.Written(a)}, again {Drawn.Again(a)}")}");   // TEMP r60 (O3)
                 if (a != null) drawn.Add(a);
             }
             // (each subject's own culling mode back once none of its portraits waits)

@@ -79,7 +79,6 @@ namespace SecondFace.Game.People
             var ms = (System.Diagnostics.Stopwatch.GetTimestamp() - t0) * 1000.0 / System.Diagnostics.Stopwatch.Frequency;
             MainMs += ms; PersonFrames += _taken.Count;
             var share = ms / _taken.Count;
-            Drawn.T58Add("ArmClearance.job", _taken.Count, System.Diagnostics.Stopwatch.GetTimestamp() - t0);   // TEMP r58 (L4)
             foreach (var a in _taken) { a.CostMs += share; a.CostFrames++; }
         }
     }

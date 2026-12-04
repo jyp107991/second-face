@@ -278,9 +278,6 @@ namespace SecondFace.Game.Play
         /// path's corners its walk reads, frame by frame, while the fight goes on (the tests: they stay the move's own, FightMoveTests).</summary>
         public event System.Action<BattleUnit, Transform, IReadOnlyList<Vector3>> WalkUnseen;
 
-        // TEMP u50b3 (Q3): a view's walking state, for TRACE43q
-        private static string T43View(IUnitView v) => v is SecondFace.Game.Fighting.AnimatedUnitView a ? a.T43State : v is PlaceholderUnitView p ? p.T43State : v?.GetType().Name ?? "none";
-
         private IEnumerator MoveUnit(BattleUnit u, Vector3 to)
         {
             var v = ViewOf(u);
@@ -334,7 +331,6 @@ namespace SecondFace.Game.Play
                     // end alone, which only a joint moves on, every queued leg's MoveEnded named the walk's first goal, u26)
                     var was = _queuedTo.TryGetValue(u, out var q) ? q : _ends.TryGetValue(u, out var e) ? e.Goal : goal;
                     var wasId = _queuedId.TryGetValue(u, out var qi) ? qi : _ends.TryGetValue(u, out var e2) ? e2.Move : 0;   // (B2: the leg this joint ends)
-                    var t43Ends = _ends.ContainsKey(u); var t43View = T43View(v);   // TEMP u50b3 (Q3)
                     if (chained && _ends.ContainsKey(u) && v.Queue(goal, corners, () =>
                         {
                             MoveEnded?.Invoke(u, body, was, wasId);
@@ -348,9 +344,7 @@ namespace SecondFace.Game.Play
                     else
                     {
                         // (P3: a move begins once the last is done standing, its end turn run)
-                        var t43F = Time.frameCount;   // TEMP u50b3 (Q3)
-                        if (chained) Debug.Log($"TRACE43q: {u.C.Id} f{t43F} a chained move of {metres:0.00} m not walked on: its last move's end {(t43Ends ? "kept" : "gone")}; the view at the issue: {t43View}; after the queue's refusal: {T43View(v)}");   // TEMP u50b3 (Q3)
-                        if (chained) { yield return Arrive(u); var t43A = Time.frameCount; /* (S4: no Stood: the move cancels the end turn) */ Debug.Log($"TRACE43q: {u.C.Id} f{Time.frameCount} the chained move begins: arrived f{t43A} (+{t43A - t43F}), stood +{Time.frameCount - t43A}"); }   // TEMP u50b3 (Q3)
+                        if (chained) yield return Arrive(u);   // (S4: no Stood: the move cancels the end turn)
                         MoveBegun?.Invoke(u, body, from, goal, metres, corners, move);
                         _ends[u] = (body, goal, move); _queuedTo.Remove(u); _queuedId.Remove(u);
                         v.FaceWalk(moved.Facing);
@@ -360,7 +354,6 @@ namespace SecondFace.Game.Play
                 }
                 else
                 {
-                    if (chained) Debug.Log($"TRACE43q: {u.C.Id} f{Time.frameCount} a chained move of {metres:0.00} m not walked on: {(record != null ? "the player's record" : "")} {moved.Reactions.Count} reaction(s) to play at its end; the view: {T43View(v)}");   // TEMP u50b3 (Q3)
                     if (chained) yield return Arrive(u);   // (S4, ruled 2026-12-03 16:25Z: not done standing first; the move cancels its end turn and walks on)
                     MoveBegun?.Invoke(u, body, from, goal, metres, corners, move);
                     _walkingNow = u;

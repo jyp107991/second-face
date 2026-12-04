@@ -81,7 +81,6 @@ namespace SecondFace.Game.People
             foreach (var r in GetComponentsInChildren<Renderer>()) if (r.isVisible) return;
             var keep = _animator.cullingMode;
             _animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
-            Drawn.T59Manual(_animator, "Ragdoll Update(0)");   // TEMP r59 (N4 c)
             _animator.Update(0f);
             _animator.cullingMode = keep;
         }
@@ -102,7 +101,6 @@ namespace SecondFace.Game.People
             foreach (var p in _parts) { p.Body.isKinematic = true; p.Collider.enabled = false; }
             transform.SetPositionAndRotation(at, Quaternion.LookRotation(forward.normalized, Vector3.up));
             _animator.enabled = true;
-            Drawn.T59Manual(_animator, "Ragdoll Rebind+Update(0)");   // TEMP r59 (N4 c)
             _animator.Rebind();
             _animator.Update(0f);
             foreach (var r in GetComponentsInChildren<SkinnedMeshRenderer>()) r.updateWhenOffscreen = false;
@@ -113,14 +111,12 @@ namespace SecondFace.Game.People
         private bool _blendSkipped;   // (L4) the blend skipped frames the Animator did not write
         private void LateUpdate()
         {
-            ArmClearance.T60At(this, "Ragdoll");   // TEMP r60 (O4)
             if (_blendT < 0f) return;
             _blendT += Time.deltaTime;
             // (L4, ruled 2026-12-04) the bones the Animator did not write this frame (its body out of sight, its transforms' update culled) keep
             // the pose last drawn: corrected again, the correction piled up (Drawn): the blend's time runs on unwritten; the first frame drawn again is at its target (the Animator's pose)
-            if (_animator != null && !Drawn.Written(_animator)) { _blendSkipped = true; Drawn.T58Skip("Ragdoll.blend"); if (_blendT >= BlendSeconds) { _blendT = -1f; _blendSkipped = false; Others(true); } return; }   // TEMP r58 (L4: T58Skip)
+            if (_animator != null && !Drawn.Written(_animator)) { _blendSkipped = true; if (_blendT >= BlendSeconds) { _blendT = -1f; _blendSkipped = false; Others(true); } return; }
             if (_blendSkipped) { _blendSkipped = false; _blendT = Mathf.Max(_blendT, BlendSeconds); }   // (L4) drawn again within the blend: at its target
-            using var t58 = new Drawn.T58Scope("Ragdoll.blend");   // TEMP r58 (L4)
             var w = Mathf.Clamp01(_blendT / Mathf.Max(0.01f, BlendSeconds));
             w = w * w * (3f - 2f * w);
             // from the lying pose (world) to what the animator just wrote

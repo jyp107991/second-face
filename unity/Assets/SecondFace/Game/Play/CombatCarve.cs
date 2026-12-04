@@ -44,40 +44,6 @@ namespace SecondFace.Game.Play
             public string Who;
         }
 
-        // TEMP u50b4 (S3, ruled 2026-12-03 16:25Z): a planned step the mesh clamped: the mover's own carve, its change asked and whether it is
-        // on the mesh yet, the mesh's distance from the body and the step's end, and any carve either lies in
-        internal string T45Clamp(BattleUnit u, Vector3 at, Vector3 to)
-        {
-            var sb = new System.Text.StringBuilder(); var id = u?.C?.Id;
-            if (u != null && _carves.TryGetValue(u, out var own))
-            {
-                var ob = own.Go != null ? own.Go.GetComponent<NavMeshObstacle>() : null;
-                sb.Append($"own carve {Flat(own.At, at):0.000} m from the body (go {(own.Go != null && own.Go.activeInHierarchy)}, obstacle {(ob != null ? $"enabled {ob.enabled}, carving {ob.carving}" : "none")})");
-            }
-            else sb.Append("no own carve");
-            Change last = null; foreach (var p in _pending) if (p.Who == id) last = p;
-            sb.Append(last != null ? $"; its {(last.Made ? "carve" : "clear")} asked f{last.Frame} (+{Time.frameCount - last.Frame}) not yet on the mesh" : "; nothing of its own pending");
-            for (var i = _t42h.Count - 1; i >= 0; i--) if (_t42h[i].Who == id) { sb.Append($"; its last change asked f{_t42h[i].F} ({(_t42h[i].Made ? "carve" : "clear")})"); break; }
-            sb.Append(NavMesh.SamplePosition(at, out var h0, 2f, NavMesh.AllAreas) ? $"; the mesh {Flat(h0.position, at) * 1000f:0.0} mm from the body" : "; no mesh within 2 m of the body");
-            sb.Append(NavMesh.SamplePosition(to, out var h1, 2f, NavMesh.AllAreas) ? $", {Flat(h1.position, to) * 1000f:0.0} mm from the step's end" : ", none within 2 m of the step's end");
-            foreach (var c in _allCarves) if (c != null && Flat(c.At, at) < c.Hole) sb.Append($"; the body inside {c.Who}'s carve ({Flat(c.At, at):0.000} of {c.Hole:0.000} m)");
-            foreach (var c in _allCarves) if (c != null && Flat(c.At, to) < c.Hole) sb.Append($"; the step's end inside {c.Who}'s carve ({Flat(c.At, to):0.000} of {c.Hole:0.000} m)");
-            return sb.ToString();
-        }
-
-        // TEMP u50b6 (S3 probe): the fight's carve changes asked this frame or the last within r of a place, and those still pending there
-        internal string T46Asked(Vector3 at, float r)
-        {
-            var sb = new System.Text.StringBuilder(); var n = 0;
-            for (var i = _t42h.Count - 1; i >= 0; i--)
-            {
-                var h = _t42h[i]; if (h.F < Time.frameCount - 1) break;
-                if (Flat(h.At, at) <= r) { n++; sb.Append($" [asked {h.Who} {(h.Made ? "make" : "clear")} f{h.F}, {Flat(h.At, at):0.000} m, hole {h.Hole:0.000}]"); }
-            }
-            foreach (var p in _pending) if (Flat(p.At, at) <= r) { n++; sb.Append($" [pending {p.Who} {(p.Made ? "make" : "clear")} f{p.Frame}, {Flat(p.At, at):0.000} m]"); }
-            return n == 0 ? " none asked this frame or the last, none pending" : sb.ToString();
-        }
-
         private sealed class Change { public Vector3 At; public float Hole; public bool Made; public int Frame; public float Time; public string Who; }
 
         private readonly Dictionary<BattleUnit, Carve> _carves = new();
@@ -133,7 +99,6 @@ namespace SecondFace.Game.Play
         {
             if (_carveRoot == null) { _carveRoot = new GameObject("fight carves").transform; _carveRoot.SetParent(transform, false); }
             var go = new GameObject($"carve {who}");
-            T51Cuts++;   // TEMP R3
             go.transform.SetParent(_carveRoot, true);
             go.transform.position = at;
             var r = CarveR(own);
@@ -151,7 +116,6 @@ namespace SecondFace.Game.Play
             if (c == null) return;
             _allCarves.Remove(c);
             if (c.Go != null) Destroy(c.Go);
-            T51Clears++;   // TEMP R3
             Changed(c, false);
         }
 
@@ -159,7 +123,6 @@ namespace SecondFace.Game.Play
         {
             _pending.RemoveAll(p => p.Who == c.Who && (p.At - c.At).sqrMagnitude < 1e-6f);
             _pending.Add(new Change { At = c.At, Hole = c.Hole, Made = made, Frame = Time.frameCount, Time = Time.time, Who = c.Who });
-            if (_t42h.Count < 20000) _t42h.Add((Time.frameCount, Time.time, c.Who, made, c.At, c.Hole));   // TEMP u50x (type 3)
             // (the battle's paths were found round the carves as they stood: on every change they are found afresh)
             _battle?.ClearPaths();
         }
@@ -181,38 +144,6 @@ namespace SecondFace.Game.Play
                 _pending.RemoveAt(i);
             }
             if (settle && _shifts.Count > 0) SettleShifts();
-            for (var i = _t42late.Count - 1; i >= 0; i--)   // TEMP u50x (type 3): a late change watched until it verifies (or 3 s)
-            {
-                var p = _t42late[i]; bool ok; Vector3 hp = Vector3.zero; var got = false;
-                if (p.Made) { got = NavMesh.SamplePosition(p.At, out var hit, p.Hole + 0.5f, NavMesh.AllAreas); hp = hit.position; ok = !got || Flat(hit.position, p.At) >= p.Hole - CarveSlack; }
-                else { got = NavMesh.SamplePosition(p.At, out var hit, 1f, NavMesh.AllAreas); hp = hit.position; ok = got && Flat(hit.position, p.At) <= CarveSlack; }
-                if (ok || Time.time - p.Time > 3f) { Debug.Log($"TRACE42c: {p.Who} late {(p.Made ? "make" : "clear")} {(ok ? "VERIFIED" : "STILL NOT")} at f+{Time.frameCount - p.Frame} t+{Time.time - p.Time:0.000} s (nearest {(got ? Flat(hp, p.At) * 1000f : -1f):0.0} mm)"); _t42late.RemoveAt(i); }
-            }
-        }
-
-        // TEMP u50x (diagnostic run, ruled 2026-12-03): type 3, a carve change not verified within the hand-over: its state and history
-        private readonly List<(int F, float T, string Who, bool Made, Vector3 At, float Hole)> _t42h = new();
-        private readonly List<Change> _t42late = new();
-        private void T42Late(Change p)
-        {
-            _t42late.Add(p);
-            var sb = new System.Text.StringBuilder();
-            var got = NavMesh.SamplePosition(p.At, out var hit, 1f, NavMesh.AllAreas);
-            sb.Append($"TRACE42c: {p.Who} {(p.Made ? "make" : "clear")} at ({p.At.x:0.0000},{p.At.y:0.0000},{p.At.z:0.0000}) hole {p.Hole:0.000} f{p.Frame} t{p.Time:0.000} now f{Time.frameCount} t{Time.time:0.000} bound {_carveBound:0.000}; nearest mesh {(got ? $"({hit.position.x:0.0000},{hit.position.y:0.0000},{hit.position.z:0.0000}) flat {Flat(hit.position, p.At) * 1000f:0.0} mm dy {(hit.position.y - p.At.y) * 1000f:0.0} mm" : "none within 1 m")}; NavChanges {NavChanges}");
-            sb.Append(" || pending:"); foreach (var q in _pending) sb.Append($" [{q.Who} {(q.Made ? "make" : "clear")} f{q.Frame} d {Flat(q.At, p.At):0.000}]");
-            sb.Append(" || carves within 2 m:"); foreach (var c in _allCarves) if (Flat(c.At, p.At) < 2f) sb.Append($" [{c.Who} d {Flat(c.At, p.At):0.000} hole {c.Hole:0.000} go {(c.Go != null ? 1 : 0)}]");
-            sb.Append(" || units' carves:"); foreach (var kv in _carves) if (Flat(kv.Value.At, p.At) < 2f) sb.Append($" [{kv.Key.C?.Id} alive {(kv.Key.Alive ? 1 : 0)} d {Flat(kv.Value.At, p.At):0.000}]");
-            sb.Append(" || obstacles within 2 m:");
-            foreach (var o in Object.FindObjectsByType<NavMeshObstacle>(FindObjectsSortMode.None))
-                if (o != null && Flat(o.transform.position, p.At) < 2f) sb.Append($" [{o.name} carving {(o.carving ? 1 : 0)} en {(o.enabled && o.gameObject.activeInHierarchy ? 1 : 0)} d {Flat(o.transform.position, p.At):0.000} r {o.radius:0.000} shape {o.shape}]");
-            sb.Append(" || agents within 1.5 m:");
-            foreach (var a in Object.FindObjectsByType<NavMeshAgent>(FindObjectsSortMode.None))
-                if (a != null && Flat(a.transform.position, p.At) < 1.5f) sb.Append($" [{a.name} en {(a.enabled ? 1 : 0)} held {(Holds(a) ? 1 : 0)} d {Flat(a.transform.position, p.At):0.000}]");
-            sb.Append($" || history of {p.Who}:"); var n = 0;
-            for (var i = _t42h.Count - 1; i >= 0 && n < 10; i--) { var h = _t42h[i]; if (h.Who != p.Who) continue; n++; sb.Append($" [f{h.F} t{h.T:0.000} {(h.Made ? "make" : "clear")} ({h.At.x:0.000},{h.At.z:0.000}) d {Flat(h.At, p.At):0.000}]"); }
-            sb.Append(" || changes within 2 m in the last 3 s:");
-            for (var i = _t42h.Count - 1; i >= 0; i--) { var h = _t42h[i]; if (Time.time - h.T > 3f) break; if (Flat(h.At, p.At) < 2f) sb.Append($" [{h.Who} f{h.F} {(h.Made ? "make" : "clear")} d {Flat(h.At, p.At):0.000}]"); }
-            Debug.Log(sb.ToString());
         }
 
         /// <summary>The frames a carve's change takes to reach the mesh: Unity applies an obstacle's carve in the NavMesh update after the
@@ -240,7 +171,6 @@ namespace SecondFace.Game.Play
                     {
                         if (!Late(p)) continue;
                         CarveErrors++;
-                        T42Late(p);   // TEMP u50x (type 3)
                         Debug.LogError($"Combat: a carve not {(p.Made ? "made" : "cleared")} within the hand-over's {_carveBound:0.00} s ({p.Who}, {Time.frameCount - p.Frame} frames): the fight goes on");
                     }
                     _pending.RemoveAll(Late);
@@ -272,7 +202,7 @@ namespace SecondFace.Game.Play
                         ag.ResetPath(); ag.velocity = Vector3.zero;
                         var off = Flat(body.position, at);
                         if (off > PlaceholderUnitView.SettleMax) Debug.LogWarning($"Combat: {u.C.Id} put onto its place from {off:0.000} m as it stands");
-                        T46W.Warp(ag, at, "Stand");   // TEMP u50b5 (S3): the recorder
+                        ag.Warp(at);
                     }
                     ag.enabled = false;
                 }
@@ -298,7 +228,7 @@ namespace SecondFace.Game.Play
             if (ViewOf(u) is { Grounded: true }) yield break;
             HeldAgents.Remove(ag);
             ag.enabled = true;
-            if (!T46W.Warp(ag, PlaceOf(u), "Unstood")) Debug.LogError($"Combat: {u.C.Id}'s agent not put back on the mesh at its place");
+            if (!ag.Warp(PlaceOf(u))) Debug.LogError($"Combat: {u.C.Id}'s agent not put back on the mesh at its place");
         }
 
         /// <summary>The hand-over (D1, D2): every body still walking a walk begun without waiting stands first (its own bound), then every
@@ -719,13 +649,13 @@ namespace SecondFace.Game.Play
                 ShiftDyMax = Mathf.Max(ShiftDyMax, Mathf.Abs(dy));
                 var to = snap > 0f || logical ? WorldOrigin.ToUnity(x, y, z) : new Vector3(p.x, y, p.z);
                 var ag = AgentOf(u);
-                if (ag != null && ag.enabled && ag.isOnNavMesh) { if (snap > 0f || logical || Mathf.Abs(dy) > MeshYTolerance) T46W.Warp(ag, to, $"Shift {why}"); }   // TEMP u50b5 (S3): the recorder
-                else { T46W.Wrote(body, $"Shift {why} set"); body.position = to; }   // TEMP u50b5 (S3): the recorder
+                if (ag != null && ag.enabled && ag.isOnNavMesh) { if (snap > 0f || logical || Mathf.Abs(dy) > MeshYTolerance) ag.Warp(to); }
+                else body.position = to;
                 // (P4: the agent held off for the play comes back once the body is on its place: on for the one acting, else its carve holds it)
                 if (ViewOf(u) is SecondFace.Game.Fighting.AnimatedUnitView hv && hv.Fighter != null && hv.Fighter.HoldsAgent && hv.Fighter.Applying == null)
                 {
                     hv.Fighter.HandBackAgent();
-                    if (ag != null && !ag.enabled && u == _turnUnit && !HeldAgents.Contains(ag)) { ag.enabled = true; T46W.Warp(ag, to, $"Shift {why} hand-back"); }   // TEMP u50b5 (S3): the recorder
+                    if (ag != null && !ag.enabled && u == _turnUnit && !HeldAgents.Contains(ag)) { ag.enabled = true; ag.Warp(to); }
                 }
                 if (logical && !double.IsNaN(facing))
                 {
@@ -782,12 +712,12 @@ namespace SecondFace.Game.Play
             ShiftDyMax = Mathf.Max(ShiftDyMax, Mathf.Abs(dy));
             var to = WorldOrigin.ToUnity(p.X, y, p.Z);
             var ag = AgentOf(u);
-            if (ag != null && ag.enabled && ag.isOnNavMesh) T46W.Warp(ag, to, $"PutOnEnd {why}");   // TEMP u50b5 (S3): the recorder
-            else { T46W.Wrote(body, $"PutOnEnd {why} set"); body.position = to; }   // TEMP u50b5 (S3): the recorder
+            if (ag != null && ag.enabled && ag.isOnNavMesh) ag.Warp(to);
+            else body.position = to;
             if (ViewOf(u) is SecondFace.Game.Fighting.AnimatedUnitView hv && hv.Fighter != null && hv.Fighter.HoldsAgent && hv.Fighter.Applying == null)
             {
                 hv.Fighter.HandBackAgent();
-                if (ag != null && !ag.enabled && u == _turnUnit && !HeldAgents.Contains(ag)) { ag.enabled = true; T46W.Warp(ag, to, $"PutOnEnd {why} hand-back"); }   // TEMP u50b5 (S3): the recorder
+                if (ag != null && !ag.enabled && u == _turnUnit && !HeldAgents.Contains(ag)) { ag.enabled = true; ag.Warp(to); }
             }
             if (!double.IsNaN(p.Facing))
             {
@@ -832,7 +762,6 @@ namespace SecondFace.Game.Play
             _carves.Remove(u);
             _allCarves.Remove(c);
             if (c.Go != null) Destroy(c.Go);
-            T51Clears++;   // TEMP R3
             if (Flat(c.At, to) >= c.Hole + c.Hole) Changed(c, false);
             else _pending.RemoveAll(x => x.Who == c.Who && (x.At - c.At).sqrMagnitude < 1e-6f);
             _carves[u] = Cut(to, u.PX, u.PZ, ag != null ? ag.radius : PlaceNav.AgentRadius, u.C.Id);
@@ -872,10 +801,6 @@ namespace SecondFace.Game.Play
             foreach (var p in People.StandingPeople) if (p != null && Townsperson.InFightArea(p)) Bystander(p);
         }
 
-        // TEMP R3 (ruled 2026-12-03 21:05Z): the fight's turn and area for WorldNav's rebuild trace (TRACE51n)
-        internal string T51Turn() => _turnUnit?.C?.Id ?? "none";
-        internal Rect? T51FightRect() => _battle != null ? FightRect() : null;
-        internal int T51Cuts, T51Clears;   // TEMP R3 (ruled 22:5xZ, item 4): the fight's carves cut and cleared, for the trace
 
         /// <summary>The fight's area in Unity's frame (<see cref="TakeArea"/>): the box round the fighters still in it, widened by the farthest any
         /// of them can walk in a turn and the largest mover's radius; null when no one is in it.</summary>
@@ -1085,7 +1010,7 @@ namespace SecondFace.Game.Play
             ag.enabled = true;
             var at = ag.transform.position;
             if (NavMesh.SamplePosition(at, out var hit, 1f, NavMesh.AllAreas)) at = hit.position;
-            T46W.Warp(ag, at, "On");   // TEMP u50b5 (S3): the recorder
+            ag.Warp(at);
         }
 
         /// <summary>A fight left by a load: its carves go now; the agents come back once the clears are verified (this component outlives the

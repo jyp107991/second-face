@@ -303,23 +303,20 @@ namespace SecondFace.Game.People
         private void Mark(int s) { var t = System.Diagnostics.Stopwatch.GetTimestamp(); StageMs[s] += (t - _t0) * 1000.0 / System.Diagnostics.Stopwatch.Frequency; _t0 = t; }
         private readonly System.Diagnostics.Stopwatch _cost = new();
 
-        private void OnEnable() { ClearanceSystem.Join(this); T60All.Add(this); }   // TEMP r60 (O4: T60All)
-        private void OnDisable() { ClearanceSystem.Leave(this); T60All.Remove(this); }   // TEMP r60 (O4: T60All)
+        private void OnEnable() { ClearanceSystem.Join(this); }
+        private void OnDisable() { ClearanceSystem.Leave(this); }
 
         private void LateUpdate()
         {
             // (the job took this frame's step: ClearanceSystem, ArmClearance.Job.cs)
-            if (Taken) { T58Arms(); return; }   // TEMP r58 (L4)
+            if (Taken) return;
             // (L4, ruled 2026-12-04) the bones the Animator did not write this frame are not corrected again (Drawn); drawn again, every
             // eased state starts at its target (Ease)
-            if (!Drawn.Written(_animator)) { Drawn.T58Skip("ArmClearance.managed"); return; }
+            if (!Drawn.Written(_animator)) return;
             _again = Drawn.Again(_animator);
-            T59In();   // TEMP r59 (N4 d)
-            using var t58 = new Drawn.T58Scope("ArmClearance.managed");   // TEMP r58 (L4)
             _cost.Restart();
             Step();
             CostMs += _cost.Elapsed.TotalMilliseconds; CostFrames++;
-            T58Arms();   // TEMP r58 (L4)
         }
 
         /// <summary>(L4) Whether this is the first frame drawn again after frames the Animator did not write (<see cref="Drawn.Again"/>).</summary>
@@ -327,101 +324,6 @@ namespace SecondFace.Game.People
         /// <summary>(L4) An eased state's step this frame: unbounded on the first frame drawn again (at its target at once: nothing was seen
         /// in between), else its rate's.</summary>
         private float Ease(float step) => _again ? float.PositiveInfinity : step;
-
-        // TEMP r58 (L4): each upper arm's angle from the body's down on the first frame drawn again and on the frame after (TRACE58R)
-        private int _t58ArmF = -9, _t58ArmN; private Vector2 _t58Arm;
-        private Vector2 T58ArmNow() => new(_lu != null && _ll != null ? Vector3.Angle(_ll.position - _lu.position, -transform.up) : float.NaN, _ru != null && _rl != null ? Vector3.Angle(_rl.position - _ru.position, -transform.up) : float.NaN);
-        // TEMP r59 (N4 d): the arms as the clearance pass finds them (the Animator's pose and the passes before it), against its own change
-        private Vector2 _t59In, _t59InAgain; private int _t59InF = -9;
-        internal void T59In() { _t59In = T58ArmNow(); _t59InF = Time.frameCount; T60Mark("clear"); }   // TEMP r60 (O4: T60Mark)
-        // TEMP r60 (O4): the upper arms' angles from the body's down at each stage of the again frame and the frame after: the Animator's
-        // write (a player-loop step before the LateUpdates), the start of each pass's LateUpdate (SeatTurn -31, FootPlant -20, Ragdoll -1,
-        // Gaze 0, HandPose 5), the clearance's input (clear) and output (after), after every LateUpdate (end); whether the Animator wrote
-        // (its upper arms' local rotations against the frame before's end, exact); its state machine's time (TRACE60R)
-        internal static readonly System.Collections.Generic.List<ArmClearance> T60All = new();
-        private readonly System.Collections.Generic.List<(string S, Vector2 A)> _t60Cur = new(), _t60Again = new();
-        private int _t60CurF = -9, _t60AgainF = -9;
-        private Quaternion _t60EndL, _t60EndR; private bool _t60HaveEnd, _t60Wrote, _t60WroteAgain;
-        private int _t60H, _t60MovedF = -9, _t60WroteF = -9; private float _t60Nt, _t60MovedT, _t60WroteT;
-        private string _t60StAgain;
-        private (bool On, bool Same, float Nt0, float Nt1, bool Moved, float Len, float Speed, int MovedF, float MovedT, int WroteF, float WroteT, int F, float Now, float Dt) _t60S;
-        private string T60St()
-        {
-            var s = _t60S;
-            return $"{_animator.cullingMode} {_animator.updateMode}{(s.On ? "" : " OFF")}; state {(s.Same ? "same" : "new")} nt {s.Nt0:0.0000} -> {s.Nt1:0.0000} ({(s.Moved ? "moved" : "still")}), "
-                + $"length {s.Len:0.000} s, speed {s.Speed:0.00}; it last moved f{s.MovedF} ({s.F - s.MovedF} frames, {s.Now - s.MovedT:0.000} s before); "
-                + $"the Animator last wrote f{s.WroteF} ({s.F - s.WroteF} frames, {s.Now - s.WroteT:0.000} s before); dt {s.Dt:0.0000}";
-        }
-        internal static void T60At(Component c, string stage) { if (c != null && c.TryGetComponent(out ArmClearance ac)) ac.T60Mark(stage); }
-        private void T60Mark(string s)
-        {
-            var f = Time.frameCount;
-            if (_t60CurF != f) { _t60CurF = f; _t60Cur.Clear(); }
-            if (_t60Cur.Count < 16) _t60Cur.Add((s, T58ArmNow()));
-        }
-        private void T60Anim()
-        {
-            if (_lu == null || _ru == null || _animator == null) return;
-            var f = Time.frameCount; var now = Time.time;
-            _t60Wrote = !_t60HaveEnd || !_lu.localRotation.Equals(_t60EndL) || !_ru.localRotation.Equals(_t60EndR);
-            T60Mark("anim");
-            var on = _animator.isActiveAndEnabled && _animator.runtimeAnimatorController != null;
-            var st = on ? _animator.GetCurrentAnimatorStateInfo(0) : default;
-            var moved = st.fullPathHash != _t60H || st.normalizedTime != _t60Nt;
-            // (the numbers kept every frame; the line written only for the again frame and the frame after, T60St)
-            _t60S = (on, st.fullPathHash == _t60H, _t60Nt, st.normalizedTime, moved, st.length, _animator.speed, _t60MovedF, _t60MovedT, _t60WroteF, _t60WroteT, f, now, Time.deltaTime);
-            if (moved) { _t60H = st.fullPathHash; _t60Nt = st.normalizedTime; _t60MovedF = f; _t60MovedT = now; }
-            if (_t60Wrote) { _t60WroteF = f; _t60WroteT = now; }
-        }
-        private void T60End()
-        {
-            if (_lu == null || _ru == null) return;
-            var f = Time.frameCount;
-            T60Mark("end");
-            if (_t60AgainF == f) { _t60Again.Clear(); _t60Again.AddRange(_t60Cur); _t60WroteAgain = _t60Wrote; _t60StAgain = T60St(); }
-            else if (_t60AgainF == f - 1 && _t60CurF == f)
-            {
-                static string L(System.Collections.Generic.List<(string S, Vector2 A)> l) => string.Join("; ", l.ConvertAll(x => $"{x.S}={x.A.x:0.000},{x.A.y:0.000}"));
-                Debug.Log($"TRACE60R: {name} f{f - 1} ({(Taken ? "job" : "managed")}): A[{L(_t60Again)}] wrote {(_t60WroteAgain ? "y" : "n")} | B[{L(_t60Cur)}] wrote {(_t60Wrote ? "y" : "n")} | state A: {_t60StAgain} | state B: {T60St()}");
-            }
-            _t60EndL = _lu.localRotation; _t60EndR = _ru.localRotation; _t60HaveEnd = true;
-        }
-        private struct T60AnimMark { }
-        private struct T60EndMark { }
-        private static void T60AnimAll() { if (!Application.isPlaying) return; foreach (var a in T60All) if (a != null && a.isActiveAndEnabled) a.T60Anim(); }
-        private static void T60EndAll() { if (!Application.isPlaying) return; foreach (var a in T60All) if (a != null && a.isActiveAndEnabled) a.T60End(); }
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void T60Hook()
-        {
-            var loop = UnityEngine.LowLevel.PlayerLoop.GetCurrentPlayerLoop();
-            if (loop.subSystemList == null) return;
-            for (var i = 0; i < loop.subSystemList.Length; i++)
-            {
-                if (loop.subSystemList[i].type != typeof(UnityEngine.PlayerLoop.PreLateUpdate)) continue;
-                var subs = new System.Collections.Generic.List<UnityEngine.LowLevel.PlayerLoopSystem>(loop.subSystemList[i].subSystemList);
-                subs.RemoveAll(s => s.type != null && (s.type.FullName == typeof(T60AnimMark).FullName || s.type.FullName == typeof(T60EndMark).FullName));
-                var k = subs.FindIndex(s => s.type == typeof(UnityEngine.PlayerLoop.PreLateUpdate.ScriptRunBehaviourLateUpdate));
-                if (k < 0) { Debug.Log("TRACE60R: no ScriptRunBehaviourLateUpdate in PreLateUpdate"); return; }
-                subs.Insert(k + 1, new UnityEngine.LowLevel.PlayerLoopSystem { type = typeof(T60EndMark), updateDelegate = T60EndAll });
-                subs.Insert(k, new UnityEngine.LowLevel.PlayerLoopSystem { type = typeof(T60AnimMark), updateDelegate = T60AnimAll });
-                loop.subSystemList[i].subSystemList = subs.ToArray();
-                UnityEngine.LowLevel.PlayerLoop.SetPlayerLoop(loop);
-                return;
-            }
-        }
-        private void T59Split(Vector2 n)
-        {
-            var i1 = _t59InF == Time.frameCount ? _t59In : new Vector2(float.NaN, float.NaN); var i0 = _t59InAgain;
-            Debug.Log($"TRACE59R: {name} f{_t58ArmF} ({(Taken ? "job" : "managed")}): as the clearance found them L {i0.x:0.00} -> {i1.x:0.00} R {i0.y:0.00} -> {i1.y:0.00} deg (change L {i1.x - i0.x:0.00} R {i1.y - i0.y:0.00}); "
-                + $"the clearance's own: drawn again L {_t58Arm.x - i0.x:0.00} R {_t58Arm.y - i0.y:0.00}, the frame after L {n.x - i1.x:0.00} R {n.y - i1.y:0.00} deg");
-        }
-        internal void T58Arms()
-        {
-            var f = Time.frameCount;
-            T60Mark("after");   // TEMP r60 (O4)
-            if (_again && _t58ArmN < 60) { _t58ArmF = f; _t58Arm = T58ArmNow(); _t59InAgain = _t59InF == f ? _t59In : new Vector2(float.NaN, float.NaN); _t60AgainF = f; }   // TEMP r59 (N4 d: _t59InAgain); r60 (O4: _t60AgainF)
-            else if (_t58ArmF == f - 1) { _t58ArmN++; var n = T58ArmNow(); Debug.Log($"TRACE58R: {name} f{_t58ArmF} drawn again ({(Taken ? "job" : "managed")}): the upper arms from down L {_t58Arm.x:0.00} R {_t58Arm.y:0.00} deg; the frame after L {n.x:0.00} R {n.y:0.00} deg (change {n.x - _t58Arm.x:0.00} / {n.y - _t58Arm.y:0.00})"); T59Split(n); }   // TEMP r59 (N4 d: T59Split)
-        }
 
         private void Step()
         {

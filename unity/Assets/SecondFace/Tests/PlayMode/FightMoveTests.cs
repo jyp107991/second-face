@@ -23,15 +23,6 @@ namespace SecondFace.Tests
         private static IEnumerator Wait(float s) { var t = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup - t < s) yield return null; }
 
         /// <summary>float32's spacing at a coordinate's magnitude (a position rounds to it).</summary>
-        // TEMP r55 (G4): a speed drop's window, each frame's own number
-        private static void T55Drop(string who, Move m, int i0, int i1)
-        {
-            var s = "";
-            for (var i = Mathf.Max(1, i0 - 4); i <= Mathf.Min(m.At.Count - 1, i1 + 3); i++)
-                s += $" [f{(i < m.T55F.Count ? m.T55F[i] : -1)}{(i == i0 ? " i0" : i == i1 ? " i1" : "")}: Speed {m.Speed[i]:0.000} step {(m.At[i] - m.At[i - 1]).magnitude / Mathf.Max(1e-4f, m.Dt[i]):0.000} m/s dt {m.Dt[i] * 1000f:0.0} ms]";
-            Debug.Log($"TRACE55D: {who} (end index {m.EndAt} f{m.EndFrame}, i0 {i0} i1 {i1}):{s}");
-        }
-
         private static float FloatStep(float v) { v = Mathf.Abs(v); return v < 1e-30f ? 0f : Mathf.Pow(2f, Mathf.Floor(Mathf.Log(v, 2f)) - 23f); }
 
         /// <summary>How long a move is watched after its end (s of time, not frames: 30 frames were 1.3 s at the editor's 42-45 ms frames
@@ -140,7 +131,6 @@ namespace SecondFace.Tests
             /// <summary>F3: walked on into the same unit's next move (<see cref="Next"/>) through its goal, in the frame it ended; its
             /// speed as it began (<see cref="V0"/>: at a joint, the speed it came through it at).</summary>
             public bool Joined; public Move Next; public float V0; public int EndFrame = -1;
-            public readonly List<int> T55F = new();   // TEMP r55 (G3, G4): each sample's frame
             /// <summary>The body's agent's radius and acceleration as the move began (a fallen body may be gone by the judging).</summary>
             public float Radius = 0.28f, TurnAccel = 6f;
             /// <summary>At a joint, the judge's reads of the walkable mesh made in the joint's frame (the mesh the walk found: the carves
@@ -490,17 +480,6 @@ namespace SecondFace.Tests
         /// <summary>(L5) The walks' plan lines in force, by body (<see cref="PlaceholderUnitView.PlanMade"/>).</summary>
         private static readonly Dictionary<Transform, IReadOnlyList<Vector3>> PlanLines = new();
         private static void LineMade(Transform body, IReadOnlyList<Vector3> line) { if (body != null) PlanLines[body] = line; }
-
-        // TEMP r59 (N4 a): a step in its last half metre past the stop's profile: the judge's step, time and profile against the game's step
-        private static void T59Over(Move m, int i, float st, float gone, float allow)
-        {
-            var left = Left(m, m.At[i - 1]); var acc = Mathf.Sqrt(m.V0 * m.V0 + 2f * Walker.Acceleration * gone); var stop = Mathf.Sqrt(2f * Arrival.Deceleration * left);
-            var f = i < m.T55F.Count ? m.T55F[i] : -1;
-            string g = null; var gf = 0;
-            for (var k = 0; k <= 2 && g == null; k++) if (PlaceholderUnitView.T59Steps.TryGetValue((m.Unit, f - k), out g)) gf = f - k;
-            Debug.Log($"TRACE59A: {m.Unit} move #{m.Id} sample {i} f{f}: the judge: step {st:G9} m over dt {m.Dt[i]:G9} s = {st / Mathf.Max(1e-6f, m.Dt[i]):G9} m/s; profile min(from the start {acc:G9}, the stop's {stop:G9} at {left:G9} m left) = {Mathf.Min(acc, stop):G9} m/s; "
-                + $"allowed {allow:G9} m, over by {(st - allow) * 1e6f:0.00} um | {(g != null ? $"f{gf} {g}" : "no game step within 2 frames")}");
-        }
 
         /// <summary>(N3, ruled 2026-12-04) Reads along a line within this (m) of the nearest are one place read on different stretches of the
         /// line (a line folded back on itself at a reversal's joint: its two stretches through the same places).</summary>
@@ -1162,32 +1141,6 @@ namespace SecondFace.Tests
             private static readonly System.Reflection.FieldInfo MarksAtF = typeof(Combat).GetField("_marksAt", Np), FightersF = typeof(Combat).GetField("_fighters", Np),
                 SlotsF = typeof(Combat).GetField("_slots", Np), CountF = typeof(Combat).GetField("_fighterCount", Np), BodiesF = typeof(Combat).GetField("_bodies", Np),
                 YsF = typeof(Combat).GetField("_ys", Np), PreviewF = typeof(Combat).GetField("_preview", Np), CarvesF = typeof(Combat).GetField("_carves", Np);
-            // TEMP r54 (T52a2 ii): the pc's 1.50 m move, each frame after its stop: the Speed's sources (the parameter, the blend, the walker's
-            // input, the agent, the body's own displacement)
-            // TEMP r59 (N4 b): npc_rd_t2's 1.50 m moves, their first 25 frames: the legs' sources against the body's step
-            private static void T59K(Move m)
-            {
-                var a = m.Animator; var n = m.At.Count; var d = n >= 2 ? (m.At[n - 1] - m.At[n - 2]).magnitude / Mathf.Max(1e-4f, m.Dt[n - 1]) : 0f;
-                var blend = ""; if (a != null) foreach (var ci in a.GetCurrentAnimatorClipInfo(0)) blend += $"{ci.clip.name}/{GaitOf(ci.clip) ?? "idle"} {ci.weight:0.00} ";
-                var st = a != null ? a.GetCurrentAnimatorStateInfo(0) : default;
-                var w = m.Body.GetComponent<Walker>(); var ag = m.Body.GetComponent<UnityEngine.AI.NavMeshAgent>();
-                var full = a != null ? a.GetLayerIndex(CombatMotion.FullLayer) : -1;
-                Debug.Log($"TRACE59K: {m.Unit} move #{m.Id} sample {n - 1} f{Time.frameCount} dt {m.Dt[n - 1] * 1000f:0.0} ms: body {d:0.0000} m/s, played {m.Played[^1]:0.0000}; Speed {(a != null ? a.GetFloat("Speed") : float.NaN):0.0000} LocoRate {(a != null ? a.GetFloat("LocoRate") : float.NaN):0.000}; "
-                    + $"base {(st.shortNameHash == LocoHash ? "loco" : st.shortNameHash == StanceBaseHash ? "stance base" : st.shortNameHash.ToString())} t {st.normalizedTime:0.000}{(a != null && a.IsInTransition(0) ? " FADING" : "")} [{blend.Trim()}]; "
-                    + $"full layer w {(full >= 0 ? a.GetLayerWeight(full) : float.NaN):0.00}; animator {(a == null ? "none" : $"{(a.enabled ? "on" : "OFF")} {a.cullingMode} speed {a.speed:0.00}")}; "
-                    + $"walker {(w == null ? "none" : $"PaceSpeed {(w.PaceSpeed.HasValue ? w.PaceSpeed.Value.ToString("0.000") : "null")}")}; agent v {(ag != null ? ag.velocity.magnitude : float.NaN):0.000}");
-            }
-            private static void T54Pc(Move m)
-            {
-                var a = m.Animator; var ag = m.Body.GetComponent<UnityEngine.AI.NavMeshAgent>(); var w = m.Body.GetComponent<Walker>();
-                var n = m.At.Count; var d = n >= 2 ? (m.At[n - 1] - m.At[n - 2]).magnitude / Mathf.Max(1e-4f, m.Dt[n - 1]) : 0f;
-                var blend = "";
-                if (a != null) foreach (var ci in a.GetCurrentAnimatorClipInfo(0)) blend += $"{ci.clip.name} {ci.weight:0.00} ";
-                var on = ag != null && ag.enabled && ag.isOnNavMesh;
-                Debug.Log($"TRACE54P: pc 1.50 m move #{m.Id} f{Time.frameCount} (+{n - m.EndAt} after its end, dt {m.Dt[n - 1] * 1000f:0.0} ms): Speed {(a != null ? a.GetFloat("Speed") : float.NaN):0.000} LocoRate {(a != null ? a.GetFloat("LocoRate") : float.NaN):0.000}; "
-                    + $"blend [{blend.Trim()}]{(a != null && a.IsInTransition(0) ? " IN TRANSITION" : "")}; walker {(w == null ? "none" : $"{(w.isActiveAndEnabled ? "on" : "OFF")} PaceSpeed {(w.PaceSpeed.HasValue ? w.PaceSpeed.Value.ToString("0.000") : "null")} sneaking {w.Sneaking}")}; "
-                    + $"agent {(ag == null ? "none" : $"{(ag.enabled ? "on" : "off")} held {Combat.Holds(ag)} vel {ag.velocity.magnitude:0.000}{(on ? $" desired {ag.desiredVelocity.magnitude:0.000} stopped {ag.isStopped} path {ag.hasPath}" : "")}")}; body {d:0.000} m/s");
-            }
             private void Mover()
             {
                 if (C == null || !C.Active || C.Battle?.Current is not { } acting) return;
@@ -1254,9 +1207,6 @@ namespace SecondFace.Tests
                     var prNow = ProgNow(m.Body, m.At[^1]); m.Prog.Add(m.At.Count >= 2 ? prNow : float.NaN);   // (L5, N3)
                     m.Speed.Add(m.Animator != null ? m.Animator.GetFloat("Speed") : float.NaN);
                     m.Played.Add(Played(m.Animator));   // (K2)
-                    if (!m.Done && m.Unit == "npc_rd_t2" && Mathf.Abs(m.Planned - 1.5f) < 0.01f && m.At.Count <= 25) T59K(m);   // TEMP r59 (N4 b)
-                    m.T55F.Add(Time.frameCount);   // TEMP r55 (G3, G4)
-                    if (m.Done && m.Unit == "pc" && Mathf.Abs(m.Planned - 1.5f) < 0.01f) T54Pc(m);   // TEMP r54 (T52a2 ii)
                     if (!m.Done && Sneaks(m.Animator)) m.Sneak = true;
                 }
             }
@@ -2017,7 +1967,7 @@ namespace SecondFace.Tests
             var ordered = new List<AppliedPlay>();
             void Ordered(AppliedPlay p) { if (p != null) ordered.Add(p); }
             var ends = new List<(string State, int Frame)>();
-            void AppliedEnded(SecondFace.Game.Fighting.Fighter f, string state, bool intoWalk) { if (f == fa) { ends.Add((state, Time.frameCount)); Debug.Log($"TRACE54R: the attacker's {state} applied end f{Time.frameCount} t {Time.time:0.000} (at t {f.AppliedEndT:0.000}, {f.AppliedEndCause})"); } }   // TEMP r54 (the log)
+            void AppliedEnded(SecondFace.Game.Fighting.Fighter f, string state, bool intoWalk) { if (f == fa) { ends.Add((state, Time.frameCount)); } }
             var watch = new GameObject("RiposteDownWatch").AddComponent<DownWatch>();
             watch.View = av;
             c.MoveEnded += Ended;
@@ -2761,31 +2711,12 @@ namespace SecondFace.Tests
                             if (float.IsNaN(jProg)) { progChord++; jProg = (jm.At[jI] - jm.At[jI - 1]).magnitude; } else progLine++;
                             overC.Add((jProg / Mathf.Max(1e-4f, jm.Dt[jI]), SpeedTol(jm.Dt[jI]), Arrival.Top(vC, jLeft, jm.Dt[jI]), jLeft, jAt));
                         }
-                        if (who.Contains("npc_sh_16")) Debug.Log($"TRACE53J judge: {who}: end f{m.EndFrame} (index {end} of {m.At.Count}), vC {vC:0.0000} (V {vk:0.0000}, top {top:0.0000}, reach {reach:0.0000}, held {held:0.0000}), rest {rest:0.0000}, goal {goal:F4}: "
-                            + string.Join("; ", overC.Select(o => $"{o.At}: v {o.V:0.0000} tol {o.Tol:0.0000} floor {o.Floor:0.0000} leftC {o.Left:0.0000}")));   // TEMP r53 (T52a)
                         foreach (var o in overC)
                         {
                             var slack = o.V + o.Tol - o.Floor;
                             if (slack < jointCWorst) { jointCWorst = slack; jointCWorstAt = $"{who} {o.At}: {o.V:0.0000} m/s, tolerance {o.Tol:0.0000}, against {o.Floor:0.0000} ({o.Left:0.000} m left)"; }
                         }
                         var badC = overC.Where(o => o.V + o.Tol < o.Floor).ToList();
-                        if (badC.Count > 0)   // TEMP r55 (G3): each step's read against the float's resolution, and the judge's turn
-                        {
-                            foreach (var (t55At, t55Leg, t55I, t55Left) in JointLefts(m.At, end, goal, rest, n.Corners, n.At))
-                            {
-                                var t55m = t55Leg == 0 ? m : n; var t55p0 = t55m.At[t55I - 1]; var t55p1 = t55m.At[t55I]; var t55dt = t55m.Dt[t55I];
-                                double t55dx = (double)t55p1.x - t55p0.x, t55dz = (double)t55p1.z - t55p0.z, t55d = System.Math.Sqrt(t55dx * t55dx + t55dz * t55dz);
-                                double t55ux = FloatStep(Mathf.Max(Mathf.Abs(t55p0.x), Mathf.Abs(t55p1.x))), t55uz = FloatStep(Mathf.Max(Mathf.Abs(t55p0.z), Mathf.Abs(t55p1.z)));
-                                var t55dd = t55d > 0 ? (System.Math.Abs(t55dx) * t55ux + System.Math.Abs(t55dz) * t55uz) / t55d : t55ux + t55uz;
-                                var t55vF = (t55p1 - t55p0).magnitude / Mathf.Max(1e-4f, t55dt); var t55fl = Arrival.Top(vC, t55Left, t55dt);
-                                Debug.Log($"TRACE55J: {who} {t55At} f{(t55I < t55m.T55F.Count ? t55m.T55F[t55I] : -1)}: ({t55p0.x:G9}, {t55p0.z:G9}) -> ({t55p1.x:G9}, {t55p1.z:G9}) in {t55dt:G9} s: "
-                                    + $"v {t55d / t55dt:G9} (float {t55vF:G9}), resolution {t55dd / t55dt:0.0000000} m/s (ULP x {t55ux:E2} z {t55uz:E2}), tolerance {SpeedTol(t55dt):0.0000000}, floor {t55fl:0.0000000} "
-                                    + $"(vC {vC:0.0000000}: V {vk:0.0000000} top {top:0.0000000} reach {reach:0.0000000} held {held:0.0000000}; left {t55Left:0.0000}), short {t55fl - t55vF:0.0000000}");
-                            }
-                            var t55ap = 0f; var t55end = Mathf.Clamp(m.EndAt, 1, m.At.Count - 1);
-                            for (var t55i = 1; t55i <= t55end; t55i++) if (NearestSeg(m.Corners, m.At[t55i]) == m.Corners.Count - 2) t55ap = Mathf.Max(t55ap, (m.At[t55i] - m.At[t55i - 1]).magnitude / Mathf.Max(1e-4f, m.Dt[t55i]));
-                            Debug.Log($"TRACE55J: {who} the judge's turn: approach (the last leg's fastest step, measured) {t55ap:G9}, cos {cosT:G9} ({Mathf.Acos(Mathf.Clamp(cosT, -1f, 1f)) * Mathf.Rad2Deg:0.0000} deg), V {vk:G9}, radius {m.Radius:G9}, accel {m.TurnAccel:G9}; the joint at f{m.EndFrame}");
-                        }
                         if (badC.Count > 0)
                         {
                             jointsC++;
@@ -2818,7 +2749,7 @@ namespace SecondFace.Tests
                         if (Left(m, m.At[i]) >= 0.5f || i >= end) continue;
                         var prof = Mathf.Min(Mathf.Sqrt(m.V0 * m.V0 + 2f * Walker.Acceleration * gone), Mathf.Sqrt(2f * Arrival.Deceleration * Left(m, m.At[i - 1])));
                         var allow = prof * m.Dt[i] + StepScatter;
-                        if (st > allow) { bad.Add($"{who}: a step of {st * 1000f:0.0} mm in its last half metre, past the stop's profile there ({prof:0.00} m/s x {m.Dt[i] * 1000f:0} ms = {allow * 1000f:0.0} mm)"); T59Over(m, i, st, gone, allow); break; }   // TEMP r59 (N4 a: T59Over)
+                        if (st > allow) { bad.Add($"{who}: a step of {st * 1000f:0.0} mm in its last half metre, past the stop's profile there ({prof:0.00} m/s x {m.Dt[i] * 1000f:0} ms = {allow * 1000f:0.0} mm)"); break; }
                     }
                     // a rise only after the move's speed peak (ruled 2026-11-28): there it is the defect this was written for, speeding up
                     // again while it should brake. Before the peak a move is still getting up to speed, at the agent's acceleration, which the

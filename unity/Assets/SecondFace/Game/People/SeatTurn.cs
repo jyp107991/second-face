@@ -52,11 +52,9 @@ namespace SecondFace.Game.People
 
         private void LateUpdate()
         {
-            ArmClearance.T60At(this, "SeatTurn");   // TEMP r60 (O4)
             // (L4, ruled 2026-12-04) the bones the Animator did not write this frame (its body out of sight, its transforms' update culled) keep
             // the pose last drawn: corrected again, the correction piled up (Drawn)
-            if (_a != null && _a.enabled && !Drawn.Written(_a)) { TurnAngle = 0f; TurnShift = Vector3.zero; TurnRot = TurnThighL = TurnThighR = Quaternion.identity; Drawn.T58Skip("SeatTurn"); return; }   // TEMP r58 (L4: T58Skip)
-            using var t58 = new Drawn.T58Scope("SeatTurn");   // TEMP r58 (L4)
+            if (_a != null && _a.enabled && !Drawn.Written(_a)) { TurnAngle = 0f; TurnShift = Vector3.zero; TurnRot = TurnThighL = TurnThighR = Quaternion.identity; return; }
             Turn();
         }
 

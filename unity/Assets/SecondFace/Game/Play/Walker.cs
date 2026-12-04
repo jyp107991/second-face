@@ -53,7 +53,6 @@ namespace SecondFace.Game.Play
         /// <summary>(L1, ruled 2026-12-04) A fight's move steps the body and sets its legs in the same frame (<see cref="Townsperson.LegsByStep"/>):
         /// while it does, Update leaves the pace alone.</summary>
         public bool LegsByStep { get; set; }
-        private Vector3 _t58At, _t58V; private bool _t58Was;   // TEMP r58 (L1: TRACE58A)
         /// <summary>How long the locomotion's Speed is eased over behind the speed it is given (s: <see cref="SecondFace.Game.People.Pace.Set"/>'s own).</summary>
         public const float PaceDamp = 0.12f;
 
@@ -254,7 +253,6 @@ namespace SecondFace.Game.Play
             {
                 // (a fight holds its agent off: the legs ease to a stand, as on the agent's own zero speed)
                 if (Animator != null && !LegsByStep) SecondFace.Game.People.Pace.Set(Animator, PaceSpeed ?? 0f, Sneaking, PaceDamp);   // (L1)
-                _t58Was = false;   // TEMP r58 (L1)
                 return;
             }
             if (!Agent.isOnNavMesh && !Seated) Settle();
@@ -263,9 +261,7 @@ namespace SecondFace.Game.Play
             if (Animator != null && !LegsByStep)
             {
                 SecondFace.Game.People.Pace.Set(Animator, PaceSpeed ?? Agent.velocity.magnitude, Sneaking, PaceDamp);
-                if (!PaceSpeed.HasValue && Agent.isOnNavMesh) Townsperson.T58Agent(transform, Agent, ref _t58At, ref _t58V, ref _t58Was); else _t58Was = false;   // TEMP r58 (L1: TRACE58A)
             }
-            else _t58Was = false;   // TEMP r58 (L1)
         }
     }
 }

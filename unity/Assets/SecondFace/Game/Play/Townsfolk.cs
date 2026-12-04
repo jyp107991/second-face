@@ -79,44 +79,6 @@ namespace SecondFace.Game.Play
             return at.x >= a.xMin - r && at.x <= a.xMax + r && at.z >= a.yMin - r && at.z <= a.yMax + r;
         }
 
-        private void T55Src(string agent)   // TEMP r55 (G4): the pace's source this frame
-        {
-            if (Animator == null || SecondFace.Game.People.Pace.T55Watch.Count == 0 || !SecondFace.Game.People.Pace.T55Watch.TryGetValue(Animator, out var w) || Time.time >= w.Until) return;
-            Debug.Log($"TRACE55T: {w.Id} f{Time.frameCount} agent {agent}: PaceSpeed {(PaceSpeed.HasValue ? PaceSpeed.Value.ToString("0.000000") : "NULL (the agent's velocity)")} agent v {(Agent != null ? Agent.velocity.magnitude : -1f):0.000000} held {Held}");
-        }
-
-        // TEMP r58 (L1, TRACE58A): an agent-driven walker's move against the velocity its pace reads at Update: the body's step since the
-        // last Update over this frame's time, against the agent's velocity now and the one read at the last Update; the player loop's order once
-        internal Vector3 T58At, T58V; internal bool T58Was;
-        private static readonly List<float> T58Now = new(), T58Prev = new(); private static int T58Logged = -1; private static bool T58Loop;
-        internal static void T58Agent(Transform t, NavMeshAgent ag, ref Vector3 at, ref Vector3 v, ref bool was)
-        {
-            if (!T58Loop)
-            {
-                T58Loop = true;
-                var root = UnityEngine.LowLevel.PlayerLoop.GetCurrentPlayerLoop(); var sb = new System.Text.StringBuilder("TRACE58A: the player loop:");
-                foreach (var s in root.subSystemList)
-                    if (s.subSystemList != null && (s.type.Name is "PreUpdate" or "Update" or "PreLateUpdate"))
-                        sb.Append($" | {s.type.Name}: {string.Join(", ", System.Linq.Enumerable.Select(s.subSystemList, x => x.type.Name))}");
-                Debug.Log(sb.ToString());
-            }
-            var dt = Time.deltaTime; var p = t.position; var vn = ag.velocity; vn.y = 0f;
-            if (was && dt > 0f)
-            {
-                var d = (p - at) / dt; d.y = 0f;
-                if ((d.magnitude > 0.05f || vn.magnitude > 0.05f) && T58Now.Count < 200000) { T58Now.Add((d - vn).magnitude); T58Prev.Add((d - v).magnitude); }
-            }
-            at = p; v = vn; was = true;
-            var f = Time.frameCount;
-            if (f - T58Logged >= 600 && T58Now.Count > 0)
-            {
-                T58Logged = f;
-                float Q(List<float> l, float q) { var s = new List<float>(l); s.Sort(); return s[Mathf.Min(s.Count - 1, (int)(q * s.Count))]; }
-                Debug.Log($"TRACE58A: f{f} agent-driven frames {T58Now.Count}: |step/dt - v_now| median {Q(T58Now, 0.5f):0.000000} p98 {Q(T58Now, 0.98f):0.000000} max {Q(T58Now, 1f):0.000000}; "
-                    + $"|step/dt - v_prev| median {Q(T58Prev, 0.5f):0.000000} p98 {Q(T58Prev, 0.98f):0.000000} max {Q(T58Prev, 1f):0.000000} m/s");
-            }
-        }
-
         private void Update()
         {
             // (a bystander walking into a fight's area is held as they do: a cheap bounds check)
@@ -127,16 +89,12 @@ namespace SecondFace.Game.Play
                 // (an agent off, whoever holds it off (the fight, a fighter's applied play, a fall, a body not yet on a mesh), and no pace given:
                 // the legs ease to a stand, as the walker's do while held (ruled 2026-12-03, R3: held off for an applied play, the battle not
                 // holding it, nothing set the Speed and it stayed at its last value, 0.17 half a second after the stop, u50b and u50x))
-                T55Src("off");   // TEMP r55 (G4)
                 if (Animator != null && !LegsByStep) SecondFace.Game.People.Pace.Set(Animator, PaceSpeed ?? 0f, false, AgentDamp);   // (L1)
-                T58Was = false;   // TEMP r58 (L1)
                 return;
             }
             // the pace as the walker and the gate set it (by this body's legs, one clip at a time: PEOPLE_MOTION W1, W2), eased
             // over AgentDamp: an agent's speed changes as smoothly as its acceleration lets it, and eased as the walker's, a
             // companion's stride ran 0.12 s behind their agent's stop from a jog and slid the held foot (W1, the follow state)
-            T55Src("on");   // TEMP r55 (G4)
-            if (!PaceSpeed.HasValue && !LegsByStep) T58Agent(transform, Agent, ref T58At, ref T58V, ref T58Was); else T58Was = false;   // TEMP r58 (L1: TRACE58A)
             // (L1, ruled 2026-12-04) not while a fight's move steps the body: its step sets the legs in its own frame
             if (Animator != null && !LegsByStep) SecondFace.Game.People.Pace.Set(Animator, PaceSpeed ?? Agent.velocity.magnitude, false, AgentDamp);
             if (Agent.isOnNavMesh && !Agent.pathPending && Agent.hasPath && Agent.pathStatus == NavMeshPathStatus.PathPartial && Agent.remainingDistance < 0.3f) Short = true;
@@ -288,7 +246,7 @@ namespace SecondFace.Game.Play
             if (p.Agent.enabled && p.Agent.isOnNavMesh) return true;
             if (!NavMesh.SamplePosition(p.transform.position, out var hit, 4f, NavMesh.AllAreas)) return false;
             p.Agent.enabled = true;
-            return T46W.Warp(p.Agent, hit.position, "townsfolk Ready");   // TEMP u50b5 (S3): the recorder
+            return p.Agent.Warp(hit.position);
         }
 
         private static void Walk(Townsperson p, Vector3 to)
@@ -307,7 +265,7 @@ namespace SecondFace.Game.Play
         private static void Place(Townsperson p, Vector3 at)
         {
             if (NavMesh.SamplePosition(at, out var hit, 4f, NavMesh.AllAreas)) at = hit.position;
-            if (Ready(p) && T46W.Warp(p.Agent, at, "townsfolk Place") && p.Agent.isOnNavMesh) p.Agent.ResetPath();   // TEMP u50b5 (S3): the recorder
+            if (Ready(p) && p.Agent.Warp(at) && p.Agent.isOnNavMesh) p.Agent.ResetPath();
             else p.transform.position = at;
         }
 
@@ -328,7 +286,7 @@ namespace SecondFace.Game.Play
         {
             p.Inside = false;
             p.gameObject.SetActive(true);
-            if (p.Agent != null && p.Agent.enabled && p.Agent.isOnNavMesh) T46W.Warp(p.Agent, p.transform.position, "townsfolk ComeOut");   // TEMP u50b5 (S3): the recorder
+            if (p.Agent != null && p.Agent.enabled && p.Agent.isOnNavMesh) p.Agent.Warp(p.transform.position);
         }
 
         private static float Flat(Vector3 a, Vector3 b)

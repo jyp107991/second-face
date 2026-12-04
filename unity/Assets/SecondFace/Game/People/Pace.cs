@@ -13,8 +13,6 @@ namespace SecondFace.Game.People
     /// </summary>
     public static class Pace
     {
-        /// <summary>TEMP r55 (G4): the bodies whose pace is traced, by animator: the unit and until when.</summary>
-        public static readonly System.Collections.Generic.Dictionary<Animator, (string Id, float Until)> T55Watch = new();
         private static readonly int SpeedId = Animator.StringToHash("Speed"), SneakRateId = Animator.StringToHash("SneakRate"),
             RateId = Animator.StringToHash("LocoRate"), SexId = Animator.StringToHash("Sex"), GaitId = Animator.StringToHash("Gait");
         /// <summary>The captured sneak's own speed (Motion/sneak.json), m/s, and its subject's hip height, m.</summary>
@@ -170,14 +168,12 @@ namespace SecondFace.Game.People
             if (dt < 0f) dt = Time.deltaTime;
             var hip = Hip(a); var clips = ClipsOf(a); var female = Female(a);
             var (s, rate) = For(speed, hip, clips, female);
-            var t55 = T55Watch.Count > 0 && T55Watch.TryGetValue(a, out var t55w) && Time.time < t55w.Until ? t55w.Id : null; var t55was = t55 != null ? a.GetFloat(SpeedId) : 0f;   // TEMP r55 (G4)
             var slowest = clips[0].Speed;   // (the set's gaits in ascending order of speed, as For reads them)
             if (damp > 0f && (s > slowest || a.GetFloat(SpeedId) > slowest)) a.SetFloat(SpeedId, s, damp, dt);
             else a.SetFloat(SpeedId, s);
             var nominal = Nominal(a.GetFloat(SpeedId), hip, clips, female);
             rate = nominal > 0.05f ? Mathf.Clamp(speed / nominal, 0f, RateCap) : 1f;
             a.SetFloat(RateId, rate);
-            if (t55 != null) Debug.Log($"TRACE55S: {t55} f{Time.frameCount} the pace {speed:0.000000} m/s (hip {hip:0.000}) -> the gait's Speed {s:0.000000} rate {rate:0.0000}; Speed {t55was:0.000000} -> {a.GetFloat(SpeedId):0.000000} (damp {damp:0.000} dt {dt * 1000f:0.0} ms); the clips [{string.Join(", ", System.Linq.Enumerable.Select(ClipsOf(a), c => $"{c.Name} {c.Speed:0.000}"))}]");   // TEMP r55 (G4)
             if (sneaking) a.SetFloat(SneakRateId, Mathf.Clamp(speed * SneakHip / (hip * SneakSpeed), 0f, 1.6f), 0.1f, dt);
         }
     }
