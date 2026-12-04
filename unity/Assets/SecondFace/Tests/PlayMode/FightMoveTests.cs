@@ -327,6 +327,50 @@ namespace SecondFace.Tests
             return Mathf.Max(from, ok);
         }
 
+        /// <summary>(F2, relaunch 54; C as ruled 2026-12-03 16:45Z) The path a joined walk had left at the START of each step the joint judge
+        /// reads: before the joint (the leg in's last two steps) the way from the step's start to the joint plus the rest of the chain
+        /// (<paramref name="rest"/>, from the joint); after it (the next leg's first two steps) the rest less the step's start's place along the
+        /// next leg's planned path (the previous frame's, read forward). The next leg's first sample is already past the joint (the joint
+        /// frame's step crosses it): counted from that sample as if it were the joint, the left read long by that much (0.119 m, T52a).</summary>
+        private static List<(string At, int Leg, int I, float Left)> JointLefts(IReadOnlyList<Vector3> atIn, int end, Vector3 goal, float rest,
+            IReadOnlyList<Vector3> legOut, IReadOnlyList<Vector3> atOut)
+        {
+            var r = new List<(string At, int Leg, int I, float Left)>();
+            for (var i = Mathf.Max(1, end - 1); i <= end; i++) r.Add(($"step {i - end - 1} before the joint", 0, i, (goal - atIn[i - 1]).magnitude + rest));
+            var along = 0f;
+            for (var i = 1; i <= 2 && i < atOut.Count; i++)
+            {
+                along = legOut != null && legOut.Count >= 2 ? PathAlong(legOut, atOut[i - 1], along) : Mathf.Max(along, (F(atOut[i - 1]) - F(goal)).magnitude);
+                r.Add(($"step {i} after it", 1, i, Mathf.Max(0f, rest - along)));
+            }
+            return r;
+        }
+
+        /// <summary>(F2, ruled relaunch 54) The joint judge's own read of the path left (C): at each step's start, on a step that crosses a joint.
+        /// A 7° joint, the leg out 1.5 m (the rest of the chain); the joint frame's step from 0.05 m before the joint to 0.1188 m past it, so the
+        /// next leg's first sample is already past the joint (T52a's case). Before the joint: the way to it plus the rest; after it: the rest less
+        /// the step's start's place along the leg out (a body a centimetre off the path read at its nearest point on it).</summary>
+        [Test]
+        public void TheJointJudgeReadsTheLeftAtEachStepsStart()
+        {
+            const float rest = 1.5f, past = 0.1188f, step = 0.14f, tol = 1e-4f;
+            var d = new Vector3(Mathf.Sin(7f * Mathf.Deg2Rad), 0f, Mathf.Cos(7f * Mathf.Deg2Rad));
+            var joint = Vector3.zero;
+            var legOut = new List<Vector3> { joint, joint + d * rest };
+            var atIn = new List<Vector3> { new(0f, 0f, -0.42f), new(0f, 0f, -0.23f), new(0f, 0f, -0.05f), joint + d * past };
+            var atOut = new List<Vector3> { joint + d * past, joint + d * (past + step), joint + d * (past + 2f * step) };
+            var lefts = JointLefts(atIn, atIn.Count - 1, joint, rest, legOut, atOut);
+            var want = new[] { 0.23f + rest, 0.05f + rest, rest - past, rest - past - step };
+            Debug.Log("FightMoveTests: the joint judge's lefts " + string.Join("; ", lefts.Select(l => $"{l.At} {l.Left:0.0000}")));
+            Assert.That(lefts.Count, Is.EqualTo(want.Length), "two steps before the joint and two after it");
+            for (var k = 0; k < want.Length; k++) Assert.That(lefts[k].Left, Is.EqualTo(want[k]).Within(tol), $"{lefts[k].At}: the path left at the step's start");
+            Assert.That(lefts[1].I, Is.EqualTo(atIn.Count - 1), "the step that crosses the joint is read from its start before it");
+            var side = new Vector3(d.z, 0f, -d.x) * 0.01f;
+            var off = JointLefts(atIn, atIn.Count - 1, joint, rest, legOut, new List<Vector3> { atOut[0] + side, atOut[1] + side, atOut[2] });
+            Assert.That(off[2].Left, Is.EqualTo(rest - past).Within(tol), "a centimetre off the path: its place along it");
+            Assert.That(off[3].Left, Is.EqualTo(rest - past - step).Within(tol), "a centimetre off the path: its place along it");
+        }
+
         [Test]
         public void S2AWalkedOnJointReadsItsTrueRemainderAndKeepsItsSpeed()
         {
@@ -2338,16 +2382,12 @@ namespace SecondFace.Tests
                         // (Arrival.Top, sqrt(2 a d), from the distance left at the step's start: no frame average, the game uses no Brake)
                         var vC = Mathf.Min(Mathf.Min(vk, top), Mathf.Min(reach, held));
                         var overC = new List<(float V, float Tol, float Floor, float Left, string At)>();
-                        for (var i = Mathf.Max(1, end - 1); i <= end; i++)
+                        // (F2, relaunch 54) each step's left read at its own start (JointLefts): after the joint, the start's place along the next
+                        // leg's planned path, not the next leg's first sample taken as the joint
+                        foreach (var (jAt, jLeg, jI, jLeft) in JointLefts(m.At, end, goal, rest, n.Corners, n.At))
                         {
-                            var leftC = (goal - m.At[i - 1]).magnitude + rest;
-                            overC.Add(((m.At[i] - m.At[i - 1]).magnitude / Mathf.Max(1e-4f, m.Dt[i]), SpeedTol(m.Dt[i]), Arrival.Top(vC, leftC, m.Dt[i]), leftC, $"step {i - end - 1} before the joint"));
-                        }
-                        var onN = 0f;
-                        for (var i = 1; i <= 2 && i < n.At.Count; i++)
-                        {
-                            var leftC = Mathf.Max(0f, rest - onN); var dC = (n.At[i] - n.At[i - 1]).magnitude; onN += dC;
-                            overC.Add((dC / Mathf.Max(1e-4f, n.Dt[i]), SpeedTol(n.Dt[i]), Arrival.Top(vC, leftC, n.Dt[i]), leftC, $"step {i} after it"));
+                            var jm = jLeg == 0 ? m : n;
+                            overC.Add(((jm.At[jI] - jm.At[jI - 1]).magnitude / Mathf.Max(1e-4f, jm.Dt[jI]), SpeedTol(jm.Dt[jI]), Arrival.Top(vC, jLeft, jm.Dt[jI]), jLeft, jAt));
                         }
                         if (who.Contains("npc_sh_16")) Debug.Log($"TRACE53J judge: {who}: end f{m.EndFrame} (index {end} of {m.At.Count}), vC {vC:0.0000} (V {vk:0.0000}, top {top:0.0000}, reach {reach:0.0000}, held {held:0.0000}), rest {rest:0.0000}, goal {goal:F4}: "
                             + string.Join("; ", overC.Select(o => $"{o.At}: v {o.V:0.0000} tol {o.Tol:0.0000} floor {o.Floor:0.0000} leftC {o.Left:0.0000}")));   // TEMP r53 (T52a)

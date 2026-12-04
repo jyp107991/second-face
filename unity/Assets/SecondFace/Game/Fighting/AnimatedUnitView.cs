@@ -80,12 +80,21 @@ namespace SecondFace.Game.Fighting
         private float FaceBound => Mathf.Max(0.12f, Secs(0.5f)) + Secs(0.12f);
         /// <summary>Getting up off the ground (the get-up playing).</summary>
         public bool Rising => _rising;
-        /// <summary>On the ground (fallen, not yet up).</summary>
-        public bool Down => _down;
+        /// <summary>On the ground (fallen, not yet up): the body's real fall (F1: a fall asked waits for the body's own ordered plays, while
+        /// the view already takes no new ask).</summary>
+        public bool Down => _fell;
         /// <summary>On the ground or getting up (the get-up gives the agent back at its end).</summary>
-        public bool Grounded => _down || _rising;
+        public bool Grounded => _fell || _rising;
 
         private bool _down, _yielded, _holding, _aiming, _rising, _ended, _walking;
+        /// <summary>(F1, ruled relaunch 54) The body has fallen (dropped, released, on its ragdoll); a fall asked (<c>_down</c>: no new ask taken)
+        /// is pending (<c>_falling</c>) while it waits for the body's own ordered plays to end.</summary>
+        private bool _fell, _falling;
+        /// <summary>(F1) Ordered plays waiting on the walk's end turn (<see cref="AfterTurn"/>): part of the body's chain a fall waits for.</summary>
+        private int _afterTurnOrdered;
+        /// <summary>(F1, ruled relaunch 54) Falls that waited for the body's own ordered plays, the frames waited, the longest (frames), and those
+        /// that fell at the bound or could not wait (a failure, 0 expected: logged as an error).</summary>
+        public static int FallWaits, FallWaitFrames, FallWaitMax, FallsAtBound;
         /// <summary>TEMP u50b3 (Q3): the view's walking state (its own flags and its walk's).</summary>
         public string T43State => $"view walking {_walking}, lead-in {_leadIn}, end turn {_endTurn}, down {_down}; its walk: {_walk?.T43State}";
         private float _quietFor;   // the aim held with nothing done (s): since it was reached or the last round; lowers the weapon
@@ -523,7 +532,7 @@ namespace SecondFace.Game.Fighting
             if (play == null && (Ordered || kind != "crit" || _yielded || _stance != "stand")) return;
             AfterTurn(() =>
             {
-                if (Body == null || _down) { Unplay(play, "down"); return; }
+                if (Body == null || (play != null ? _fell : _down)) { Unplay(play, "down"); return; }   // (F1) ordered before the fall: it plays
                 if (play == null && (_yielded || _stance != "stand")) return;
                 var state = play != null ? play.State : CombatMotion.Heavy(Vector3.Dot(Body.forward, from - Body.position) < -0.3f, zone);
                 Rate();
@@ -540,7 +549,7 @@ namespace SecondFace.Game.Fighting
             if (play == null && (Ordered || _stance != "stand")) return;
             AfterTurn(() =>
             {
-                if (Body == null || _down || _yielded) { Unplay(play, "down or yielded"); return; }
+                if (Body == null || (play != null ? _fell : _down) || _yielded) { Unplay(play, "down or yielded"); return; }   // (F1) ordered before the fall: it plays
                 if (play == null && _stance != "stand") return;
                 var state = play != null ? play.State : CombatMotion.Miss(Fighter.Arms, Fighter.Female, Vector3.Dot(Body.right, from - Body.position) < 0f, _misses++);
                 Rate();
@@ -603,6 +612,59 @@ namespace SecondFace.Game.Fighting
             if (Body == null || _down) return;
             _down = true; _aiming = false; _holding = false;
             _next = _walkFacing = double.NaN; LogicalFacing = double.NaN;
+            // (F1, ruled relaunch 54) a fall (a death or a knockdown) never cuts the body's own ordered plays: it waits for them to end, as a
+            // walk waits Unbound, on the body (the fight's host may stop first), bounded at the funnel's bound (a failure: an error, counted)
+            if (!Chained) { Fall(from); return; }
+            if (!Fighter.isActiveAndEnabled)
+            {
+                FallsAtBound++;
+                Debug.LogError($"Combat view: {Unit?.C?.Id}'s fall cannot wait for its own ordered plays (its fighter is off): falls now over {ChainWhy} (F1)");
+                Fall(from); return;
+            }
+            _falling = true;
+            Fighter.StartCoroutine(FallAfterChain(from));
+        }
+
+        /// <summary>(F1) The body's own ordered plays still to end: a root play before its cut, applying or held for its shift (Fighter.Bound),
+        /// one waiting in the funnel, one asked and not yet begun, one waiting on the walk's end turn.</summary>
+        private bool Chained => Fighter != null && (Fighter.Bound || Fighter.Deferring || _asked.Count > 0 || _afterTurnOrdered > 0);
+        private string ChainWhy
+        {
+            get
+            {
+                if (Fighter == null) return "no fighter";
+                var asked = "";
+                foreach (var p in _asked) asked += (asked.Length > 0 ? ", " : "") + $"{p.State} #{p.Index}";
+                return $"{Fighter.BoundWhy}{(Fighter.Deferring && !Fighter.Bound ? "" : Fighter.Deferring ? ", a play deferred" : "")}; asked {_asked.Count}{(asked.Length > 0 ? $" ({asked})" : "")}; after the end turn {_afterTurnOrdered}";
+            }
+        }
+
+        /// <summary>(F1) The fall, once the body's own ordered plays have ended (at most <see cref="Fighter.DeferBound"/>: past it the body falls
+        /// anyway, logged as an error and counted). Each wait counted and logged with what held it.</summary>
+        private IEnumerator FallAfterChain(Vector3 from)
+        {
+            var f0 = Time.frameCount; var t0 = Time.time; var why = ChainWhy; var atBound = false;
+            while (Body != null && Chained)
+            {
+                if (Time.time - t0 > Fighter.DeferBound) { atBound = true; break; }
+                yield return null;
+            }
+            var n = Time.frameCount - f0;
+            FallWaits++; FallWaitFrames += n; FallWaitMax = Mathf.Max(FallWaitMax, n);
+            if (atBound)
+            {
+                FallsAtBound++;
+                Debug.LogError($"Combat view: {Unit?.C?.Id}'s fall waited {Time.time - t0:0.0} s for its own ordered plays ({ChainWhy}; at its start {why}) and falls at the bound (F1)");
+            }
+            else Debug.Log($"Combat view: {Unit?.C?.Id}'s fall waited {n} frame(s) ({(Time.time - t0) * 1000f:0} ms) for its own ordered plays: {why} (F1)");
+            _falling = false;
+            if (Body != null) Fall(from);
+        }
+
+        /// <summary>The body goes down: the weapon dropped, the fight's motion let go, the ragdoll.</summary>
+        private void Fall(Vector3 from)
+        {
+            _fell = true;
             Fighter.Drop();
             Fighter.Release(0.05f);
             _walk.OnFall(from);
@@ -621,13 +683,16 @@ namespace SecondFace.Game.Fighting
         private IEnumerator Rise()
         {
             _rising = true;
+            // (F1, ruled relaunch 54) a fall still waiting for the body's own ordered plays goes first: the rise waits for it, within the fall's
+            // own bound (and a frame's margin past it, so a fall at its bound still comes first)
+            for (var w = 0f; _falling && w < Fighter.DeferBound + 0.5f; w += Time.deltaTime) yield return null;
             var anim = Fighter.Animator;
             var rag = anim != null ? anim.GetComponent<Ragdoll>() : null;
             var hips = anim != null ? anim.GetBoneTransform(HumanBodyBones.Hips) : null;
             var head = anim != null ? anim.GetBoneTransform(HumanBodyBones.Head) : null;
             if (rag == null || !rag.Fallen || hips == null || head == null)
             {
-                _down = false; _rising = false;
+                _down = false; _fell = false; _rising = false;
                 Fighter.PickUp(inHand: !_ended);
                 yield break;
             }
@@ -648,7 +713,7 @@ namespace SecondFace.Game.Fighting
             Body.position += shift;
             anim.Update(0f);
             yield return Fighter.Until(state, CombatMotion.State(state).Cut, 14f);
-            _down = false;
+            _down = false; _fell = false;
             Fighter.PickUp(inHand: !_ended);
             if (!_ended) Fighter.Play(Stanced());
             var agent = Body != null ? Body.GetComponent<NavMeshAgent>() : null;
@@ -832,6 +897,7 @@ namespace SecondFace.Game.Fighting
         private void AfterTurn(System.Action play, AppliedPlay ordered = null)
         {
             if (!EndTurnPending || _host == null || !_host.isActiveAndEnabled) { play(); return; }
+            if (ordered != null) _afterTurnOrdered++;   // (F1) part of the body's chain: a fall waits for it
             _host.StartCoroutine(PlayAfterTurn(play, _moves, ordered));
         }
 
@@ -839,8 +905,10 @@ namespace SecondFace.Game.Fighting
         {
             var bound = FaceBound + 0.2f;
             for (var w = 0f; EndTurnPending && w < bound; w += Time.deltaTime) yield return null;
-            // (A1, Q3) an ordered play is never dropped: one a new move or a fall came before is put on its end
-            if (_moves != moves || _down || Body == null) { Unplay(ordered, _moves != moves ? "a move came first" : "down"); yield break; }
+            if (ordered != null) _afterTurnOrdered = Mathf.Max(0, _afterTurnOrdered - 1);
+            // (A1, Q3) an ordered play is never dropped: one a new move or the body's fall came before is put on its end; (F1) one asked
+            // before a fall still pending plays (the fall waits for it), an unordered one does not
+            if (_moves != moves || (ordered != null ? _fell : _down) || Body == null) { Unplay(ordered, _moves != moves ? "a move came first" : "down"); yield break; }
             play();
         }
 
