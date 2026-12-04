@@ -573,7 +573,7 @@ namespace SecondFace.Tests
         }
 
         // TEMP r53 (T52a feet trace): one frame of the fight's feet
-        private sealed class T53Frame { public float Knee; public bool Aim; public float Sole; public string Line; public AnimationClip Clip; }
+        private sealed class T53Frame { public float Knee; public bool Aim; public float Sole; public string Line; public AnimationClip Clip; public float T55T; }
         private static T53Frame T53Rec(SecondFace.Game.Fighting.Fighter f, Animator a, Transform body, bool aim)
         {
             var full = a.GetLayerIndex(CombatMotion.FullLayer);
@@ -597,8 +597,8 @@ namespace SecondFace.Tests
             var ag = body.GetComponentInChildren<UnityEngine.AI.NavMeshAgent>();
             var line = $"f{Time.frameCount} {f.Current} clip {(clip != null ? clip.name : "none")} t {info.normalizedTime:0.000}{(inT ? " IN TRANSITION" : "")} full {f.FullWeight:0.00} knee L {kl:0.0} R {kr:0.0} soles {f.SoleOver.x * 100f:0.00}/{f.SoleOver.y * 100f:0.00} cm; "
                 + $"body y {body.position.y:0.0000} (LateUpdate entry {f.T53LateY:0.0000}) hips {hips:0.0000} over the lower ground {hips - Mathf.Min(gl.Y, gr.Y):0.0000}; ground L {gl.Y:0.0000} n {gl.N:F3} R {gr.Y:0.0000} n {gr.N:F3} slope {slope:0.00} deg; under the body {gb.Y:0.0000} navmesh {nav:0.0000}; "
-                + $"agent {(ag == null ? "none" : $"{(ag.enabled ? "on" : "off")} upd {ag.updatePosition} base {ag.baseOffset:0.000} next y {ag.nextPosition.y:0.0000}")}; root motion {a.applyRootMotion} dPos {a.deltaPosition.x * 1000f:0.00},{a.deltaPosition.y * 1000f:0.00},{a.deltaPosition.z * 1000f:0.00} mm dRot {a.deltaRotation.eulerAngles:F3}; Feet: {f.T53Feet}";
-            return new T53Frame { Knee = Mathf.Min(kl, kr), Aim = aim, Sole = Mathf.Min(f.SoleOver.x, f.SoleOver.y), Line = line, Clip = clip };
+                + $"agent {(ag == null ? "none" : $"{(ag.enabled ? "on" : "off")} upd {ag.updatePosition} base {ag.baseOffset:0.000} next y {ag.nextPosition.y:0.0000}")}; root motion {a.applyRootMotion} dPos {a.deltaPosition.x * 1000f:0.00},{a.deltaPosition.y * 1000f:0.00},{a.deltaPosition.z * 1000f:0.00} mm dRot {a.deltaRotation.eulerAngles:F3}; Feet: {f.T53Feet}" + $"; T55 layers:{T55Layers(a)} | stages: {f.T55Stages}";   // TEMP r55 (G2 iii)
+            return new T53Frame { Knee = Mathf.Min(kl, kr), Aim = aim, Sole = Mathf.Min(f.SoleOver.x, f.SoleOver.y), Line = line, Clip = clip, T55T = info.normalizedTime };
         }
         // TEMP r53: the clip's root as imported (baked into the pose or extracted)
         private static string T53Import(AnimationClip clip)
@@ -611,6 +611,91 @@ namespace SecondFace.Tests
             if (c == null) return $"{Path.GetFileName(path)}: no clip {clip.name} in its import";
             return $"{Path.GetFileName(path)}: XZ {(c.lockRootPositionXZ ? "BAKED into the pose" : "EXTRACTED")} (original {c.keepOriginalPositionXZ}), Y {(c.lockRootHeightY ? "baked" : "extracted")} (original {c.keepOriginalPositionY}, feet {c.heightFromFeet}), "
                 + $"rotation {(c.lockRootRotation ? "baked" : "extracted")} (original {c.keepOriginalOrientation}); humanMotion {clip.humanMotion} rootCurves {clip.hasRootCurves} motionCurves {clip.hasMotionCurves}";
+        }
+
+        // TEMP r55 (G2 iii): every layer of the animator now (state, time, clips by their files, a transition's other end)
+        private static Dictionary<int, string> _t55Names;
+        private static string T55Name(int h)
+        {
+            if (_t55Names == null)
+            {
+                _t55Names = new Dictionary<int, string>();
+                foreach (var s in CombatMotion.States) { _t55Names[Animator.StringToHash(s.AnimName(false))] = s.Name; _t55Names[Animator.StringToHash(s.AnimName(true))] = s.Name + "(f)"; }
+                _t55Names[Animator.StringToHash("Locomotion")] = "Locomotion"; _t55Names[Animator.StringToHash(CombatMotion.StanceBase)] = CombatMotion.StanceBase;
+            }
+            return _t55Names.TryGetValue(h, out var n) ? n : $"#{h}";
+        }
+        private static string T55Clips(AnimatorClipInfo[] cs) => string.Join(", ", cs.Select(c => $"{(c.clip != null ? Path.GetFileNameWithoutExtension(AssetDatabase.GetAssetPath(c.clip)) : "null")} {c.weight:0.00}"));
+        private static string T55Layers(Animator a)
+        {
+            var s = "";
+            for (var i = 0; i < a.layerCount; i++)
+            {
+                var cur = a.GetCurrentAnimatorStateInfo(i);
+                s += $" [{i} {a.GetLayerName(i)} w {a.GetLayerWeight(i):0.00}: {T55Name(cur.shortNameHash)} t {cur.normalizedTime:0.000} ({T55Clips(a.GetCurrentAnimatorClipInfo(i))})";
+                if (a.IsInTransition(i)) { var nx = a.GetNextAnimatorStateInfo(i); s += $" -> {T55Name(nx.shortNameHash)} t {nx.normalizedTime:0.000} at {a.GetAnimatorTransitionInfo(i).normalizedTime:0.00} ({T55Clips(a.GetNextAnimatorClipInfo(i))})"; }
+                s += "]";
+            }
+            return s;
+        }
+        // TEMP r55 (G2 i, ii): the worst aim frame's clip at its time, alone: (ii) on this body's own avatar (its catalogue model, nothing added:
+        // no controller, no layer, no runtime system) through the humanoid retarget, Foot IK off and on; (i) on the take's own model
+        private void T55Alone(string who, string id, T53Frame fr)
+        {
+            var clip = fr.Clip;
+            if (clip == null) { Debug.Log($"TRACE55K: {who}: no clip"); return; }
+            var tn = Mathf.Clamp01(fr.T55T); var t = tn * clip.length;
+            var path = AssetDatabase.GetAssetPath(clip); var mi = AssetImporter.GetAtPath(path) as ModelImporter;
+            string Knees(Animator an)
+            {
+                float K(bool left)
+                {
+                    var u = an.GetBoneTransform(left ? HumanBodyBones.LeftUpperLeg : HumanBodyBones.RightUpperLeg);
+                    var l = an.GetBoneTransform(left ? HumanBodyBones.LeftLowerLeg : HumanBodyBones.RightLowerLeg);
+                    var ft = an.GetBoneTransform(left ? HumanBodyBones.LeftFoot : HumanBodyBones.RightFoot);
+                    return u == null || l == null || ft == null ? float.NaN : Vector3.Angle(l.position - u.position, ft.position - l.position);
+                }
+                return $"knee L {K(true):0.0} R {K(false):0.0}";
+            }
+            string Eval(GameObject model, string what)
+            {
+                if (model == null) return $"{what}: no model";
+                var an = model.GetComponentInChildren<Animator>();
+                var comps = string.Join(",", model.GetComponentsInChildren<Component>(true).Select(c => c.GetType().Name).Distinct());
+                if (an == null || an.avatar == null) return $"{what}: no animator or avatar (components {comps})";
+                an.runtimeAnimatorController = null; an.applyRootMotion = false; an.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+                var r = $"{what} (avatar {an.avatar.name}, human {an.avatar.isHuman}; components {comps}):";
+                foreach (var ik in new[] { false, true })
+                {
+                    var g = UnityEngine.Playables.PlayableGraph.Create("T55 alone");
+                    try
+                    {
+                        g.SetTimeUpdateMode(UnityEngine.Playables.DirectorUpdateMode.Manual);
+                        var o = UnityEngine.Animations.AnimationPlayableOutput.Create(g, "o", an);
+                        var c = UnityEngine.Animations.AnimationClipPlayable.Create(g, clip);
+                        c.SetApplyFootIK(ik); c.SetApplyPlayableIK(false);
+                        UnityEngine.Playables.PlayableOutputExtensions.SetSourcePlayable(o, c);
+                        g.Play(); UnityEngine.Playables.PlayableExtensions.SetTime(c, (double)t); UnityEngine.Playables.PlayableExtensions.SetTime(c, (double)t);
+                        g.Evaluate(0f);
+                        r += $" Foot IK {(ik ? "on" : "off")}: {Knees(an)};";
+                    }
+                    finally { g.Destroy(); }
+                }
+                return r;
+            }
+            var hold = new GameObject("T55 hold"); hold.SetActive(false); hold.transform.position = new Vector3(60f, 0f, 60f);
+            try
+            {
+                var body = Object.Instantiate(_cat.Get(id), hold.transform, false);
+                var src = path.EndsWith(".fbx", System.StringComparison.OrdinalIgnoreCase) ? AssetDatabase.LoadAssetAtPath<GameObject>(path) : null;
+                var actor = src != null ? Object.Instantiate(src, hold.transform, false) : null;
+                if (actor != null) actor.transform.localPosition = new Vector3(3f, 0f, 0f);
+                hold.SetActive(true);
+                Debug.Log($"TRACE55K: {who}: the clip {Path.GetFileName(path)} ({clip.name}, {clip.length:0.000} s) at t {tn:0.000} ({t:0.000} s); the game's frame: {fr.Line.Split(';')[0]} | "
+                    + $"(ii) {Eval(body, "this body's avatar, the clip alone")} | (i) {Eval(actor, "the take's own model")} (avatar setup {(mi != null ? mi.avatarSetup.ToString() : "?")}, source avatar {(mi != null && mi.sourceAvatar != null ? mi.sourceAvatar.name : "none")})");
+            }
+            catch (System.Exception e) { Debug.Log($"TRACE55K: {who}: failed: {e.GetType().Name} {e.Message}"); }
+            finally { Object.Destroy(hold); }
         }
 
         /// <summary>The fight's feet (Fighter.Feet; docs/PEOPLE_MOTION.md F1, F4, K1): in the stances that stand (the guard, a
@@ -678,6 +763,7 @@ namespace SecondFace.Tests
                         pick.Add(("sole P02", Q(0.02f))); pick.Add(("sole P98", Q(0.98f))); pick.Add(("sole min", bySole[0])); pick.Add(("sole max", bySole[^1]));
                         Debug.Log($"TRACE53F: {who}: {t53.Count} frames, {aimF.Count} in the aim; knee max {(aimF.Count > 0 ? aimF.Max(x => x.Knee) : 0f):0.0}");
                         foreach (var (why, fr) in pick) Debug.Log($"TRACE53F: {who}: {why}: {fr.Line}; import: {T53Import(fr.Clip)}");
+                        if (aimF.Count > 0) T55Alone(who, id, aimF.OrderByDescending(x => x.Knee).First());   // TEMP r55 (G2 i, ii)
                     }
                     if (low.Count < 30) wrong.Add($"{who}: {low.Count} frames in a standing fight stance");
                     else

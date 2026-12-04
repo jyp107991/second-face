@@ -405,12 +405,14 @@ namespace SecondFace.Game.Play
             var v = ag.velocity; v.y = 0f;
             var top = Arrival.Top(pace, left, Time.deltaTime);
             var s = Mathf.Min(top, limit);
+            _t55Limit = limit; _t55Top = top; _t55Pace = pace;   // TEMP r55 (G3, G4)
             if (Unit?.C?.Id == "npc_sh_16" && _plan != null && _plan.Line.Count >= 2) Debug.Log($"TRACE53J: npc_sh_16 f{Time.frameCount} along {_along} left {left:0.0000} limit {limit:0.0000} top {top:0.0000} s {s:0.0000} pace {pace:0.0000} v {v.magnitude:0.0000} | now {(_now == null ? "null" : $"{_now.Count} pts to {_now[_now.Count - 1]:F4}")} joined {_joined.Count} pts was {(_was == null ? "null" : $"{_was.Count} pts")} at {at:F4}");   // TEMP r53 (T52a)
             if (_t42First) { _t42First = false; Debug.Log($"TRACE42n: {Unit?.C?.Id} f{Time.frameCount} a walk's first frame: the agent's speed read {ag.speed:0.0000} (the walk's own {pace:0.0000}), isStopped {ag.isStopped}, hasPath {ag.hasPath}, pending {ag.pathPending}; commanded {s:0.0000}"); }   // TEMP u50b2 (R1)
             ag.speed = s; _cmdDt = Time.deltaTime;
             // (Q1, ruled 2026-12-03) a planned walk is driven by displacement in the frame it is commanded (Step); a walk with no plan as before
             if (_plan != null && _plan.Line.Count >= 2) return Step(ag, s, left, damp);
             Command(ag, s, v.magnitude, pace);
+            T55Log(ag, s, left, Time.deltaTime, 0f, v.magnitude, Arrival.Legs(v.magnitude, left, damp), "commanded");   // TEMP r55 (G3, G4)
             return Arrival.Legs(v.magnitude, left, damp);
         }
 
@@ -456,6 +458,7 @@ namespace SecondFace.Game.Play
             _stepAt = ag.transform.position;
             T45Clear(ag);   // TEMP u50b4 (S5)
             _vNow = dt > 0f ? took / dt : 0f;
+            T55Log(ag, s, left, dt, took, _vNow, Arrival.Legs(_vNow, left, damp), "stepped");   // TEMP r55 (G3, G4)
             StepFrames++; _stepN++;
             return Arrival.Legs(_vNow, left, damp);
         }
@@ -580,11 +583,35 @@ namespace SecondFace.Game.Play
 
         // (the turns kept on the mesh the agent walks, ruled 2026-12-03: a straight step that meets none of its edges; a turn slower than the
         // played gait can render turned in place)
+        // TEMP r55 (G3, G4): the mover each frame for three units, and their plans
+        private static readonly HashSet<string> T55Units = new() { "npc_sh_01", "npc_rd_t2", "npc_sh_11" };
+        private float _t55Limit, _t55Top, _t55Pace;
+        private void T55Log(NavMeshAgent ag, float s, float left, float dt, float took, float vNow, float legs, string how)
+        {
+            var id = Unit?.C?.Id;
+            if (id == null || !T55Units.Contains(id) || ag == null) return;
+            var anim = _person != null ? _person.Animator : null;
+            if (anim != null) SecondFace.Game.People.Pace.T55Watch[anim] = (id, Time.time + 0.8f);
+            var p = ag.transform.position;
+            var turn = "none";
+            if (_plan != null) foreach (var t in _plan.Turns) if (t.S1 > _along) { turn = $"S0 {t.S0:0.0000} S1 {t.S1:0.0000} V {t.V:0.000000} approach {t.Approach:0.000000} cos {t.CosT:0.000000} R {t.R:0.000} hold {t.Hold} shrunk {t.Shrunk}"; break; }
+            Debug.Log($"TRACE55M: {id} f{Time.frameCount} {how} along {_along:0.0000} left {left:0.0000} limit {_t55Limit:0.000000} top {_t55Top:0.000000} pace {_t55Pace:0.0000} s {s:G9} dt {dt:G9} "
+                + $"took {took:G9} ({(dt > 0f ? took / dt : 0f):G9} m/s) vNow {vNow:0.000000} legs {legs:0.000000} at ({p.x:G9}, {p.z:G9}) agent v {ag.velocity.magnitude:0.0000} stopped {ag.isStopped}; the turn ahead: {turn}");
+        }
+        private void T55Plan()
+        {
+            var id = Unit?.C?.Id;
+            if (id == null || !T55Units.Contains(id) || _plan == null) return;
+            var ts = string.Join("; ", System.Linq.Enumerable.Select(_plan.Turns, t => $"S0 {t.S0:0.0000} S1 {t.S1:0.0000} V {t.V:0.000000} approach {t.Approach:0.000000} cos {t.CosT:0.000000} R {t.R:0.000} hold {t.Hold}"));
+            Debug.Log($"TRACE55P: {id} f{Time.frameCount} a plan: route {_route.Count} corners, v0 {_v0:0.0000} pace {_pace:0.0000} floor {_floor:0.0000}, length {_plan.Length:0.0000}, turns [{ts}]");
+        }
+
         private void Replan(NavMeshAgent ag)
         {
             if (ag == null || _route.Count < 2) { _plan = null; return; }
             var mask = ag.areaMask;
             _plan = Arrival.Plan.Of(_route, _v0, _pace, ag.acceleration, ag.acceleration, ag.radius, (a, b) => !NavMesh.Raycast(a, b, out _, mask), _floor);
+            T55Plan();   // TEMP r55 (G3, G4)
         }
 
         /// <summary>What is left of the present leg (the walk's loop and its joints read the game's one definition, <see cref="Arrival.Left"/>,

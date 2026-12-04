@@ -930,7 +930,8 @@ namespace SecondFace.Game.Play
         {
             var t0 = Time.realtimeSinceStartupAsDouble; var f0 = Time.frameCount;
             int need, have; bool idle;
-            while (!GroundSettled(out need, out have, out idle) && Time.realtimeSinceStartupAsDouble - t0 < GroundWaitBound) yield return null;
+            while (!GroundSettled(out need, out have, out idle) && Time.realtimeSinceStartupAsDouble - t0 < GroundWaitBound) { T55Mark("a ground check: not settled"); yield return null; }   // TEMP r55 (G1: the mark)
+            T55Mark("a ground check: settled");   // TEMP r55 (G1)
             GroundSettleMs = (Time.realtimeSinceStartupAsDouble - t0) * 1000.0; GroundSettleFrames = Time.frameCount - f0;
             _groundNote = $"the mesh's builder {(idle ? "idle" : "NOT idle")}, chunks meeting the area {have} of {need} standing";
             if (!idle || have < need)

@@ -75,6 +75,12 @@ namespace SecondFace.Game.Play
             return at.x >= a.xMin - r && at.x <= a.xMax + r && at.z >= a.yMin - r && at.z <= a.yMax + r;
         }
 
+        private void T55Src(string agent)   // TEMP r55 (G4): the pace's source this frame
+        {
+            if (Animator == null || SecondFace.Game.People.Pace.T55Watch.Count == 0 || !SecondFace.Game.People.Pace.T55Watch.TryGetValue(Animator, out var w) || Time.time >= w.Until) return;
+            Debug.Log($"TRACE55T: {w.Id} f{Time.frameCount} agent {agent}: PaceSpeed {(PaceSpeed.HasValue ? PaceSpeed.Value.ToString("0.000000") : "NULL (the agent's velocity)")} agent v {(Agent != null ? Agent.velocity.magnitude : -1f):0.000000} held {Held}");
+        }
+
         private void Update()
         {
             // (a bystander walking into a fight's area is held as they do: a cheap bounds check)
@@ -85,12 +91,14 @@ namespace SecondFace.Game.Play
                 // (an agent off, whoever holds it off (the fight, a fighter's applied play, a fall, a body not yet on a mesh), and no pace given:
                 // the legs ease to a stand, as the walker's do while held (ruled 2026-12-03, R3: held off for an applied play, the battle not
                 // holding it, nothing set the Speed and it stayed at its last value, 0.17 half a second after the stop, u50b and u50x))
+                T55Src("off");   // TEMP r55 (G4)
                 if (Animator != null) SecondFace.Game.People.Pace.Set(Animator, PaceSpeed ?? 0f, false, AgentDamp);
                 return;
             }
             // the pace as the walker and the gate set it (by this body's legs, one clip at a time: PEOPLE_MOTION W1, W2), eased
             // over AgentDamp: an agent's speed changes as smoothly as its acceleration lets it, and eased as the walker's, a
             // companion's stride ran 0.12 s behind their agent's stop from a jog and slid the held foot (W1, the follow state)
+            T55Src("on");   // TEMP r55 (G4)
             if (Animator != null) SecondFace.Game.People.Pace.Set(Animator, PaceSpeed ?? Agent.velocity.magnitude, false, AgentDamp);
             if (Agent.isOnNavMesh && !Agent.pathPending && Agent.hasPath && Agent.pathStatus == NavMeshPathStatus.PathPartial && Agent.remainingDistance < 0.3f) Short = true;
         }
