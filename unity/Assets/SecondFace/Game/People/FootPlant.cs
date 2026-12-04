@@ -379,6 +379,7 @@ namespace SecondFace.Game.People
 
         private void LateUpdate()
         {
+            ArmClearance.T60At(this, "FootPlant");   // TEMP r60 (O4)
             if (!_ready || _animator == null || !_animator.enabled) return;
             var dt = Time.deltaTime;
             if (dt <= 0f) return;

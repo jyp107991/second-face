@@ -702,6 +702,84 @@ namespace SecondFace.Tests
         // terms (the full layer at 0.99 and up, no crossfade) against the source take at the same time on its own model (Foot IK off; the
         // take's root motion over the frame's time: its own world, and its root's frame), with the import's bake flags. TRACE59N: the top 20
         // of each kind; TRACE59F: each clip's flags; TRACE59S: the sums.
+        // TEMP r60 (O5): the feet test's own fast planted frames (the measure as it stands, F4's) against the source take: the full layer's
+        // clip and its time at the frame before and at the frame (as the test reads the pose: the frame before's), the take played over
+        // that span on its own model (Foot IK off), its ankle and ball over the test's own frame time (TRACE60F); each body's counts (TRACE60G)
+        private sealed class T60Rec { public string Who, Side; public int F; public float V, Dt; public (AnimationClip Clip, float T, bool Fade) Was, Now; }
+        private static readonly List<T60Rec> T60Fast = new();
+        private static (AnimationClip Clip, float T, bool Fade) T60Clip(Animator a)
+        {
+            var full = a != null ? a.GetLayerIndex(CombatMotion.FullLayer) : -1;
+            if (full < 0) return (null, float.NaN, false);
+            AnimationClip c = null; var w = 0f;
+            foreach (var ci in a.GetCurrentAnimatorClipInfo(full)) if (ci.weight > w) { w = ci.weight; c = ci.clip; }
+            var st = a.GetCurrentAnimatorStateInfo(full);
+            var tn = st.loop ? st.normalizedTime - Mathf.Floor(st.normalizedTime) : Mathf.Clamp01(st.normalizedTime);
+            return (c, c != null ? tn * c.length : float.NaN, a.IsInTransition(full));
+        }
+        private static void T60Split()
+        {
+            var hold = new GameObject("T60 hold"); hold.transform.position = new Vector3(-80f, 0f, -80f);
+            var models = new Dictionary<string, Animator>();
+            try
+            {
+                Animator ModelOf(AnimationClip c)
+                {
+                    var path = AssetDatabase.GetAssetPath(c);
+                    if (models.TryGetValue(path, out var have)) return have;
+                    Animator an = null;
+                    var src = path.EndsWith(".fbx", System.StringComparison.OrdinalIgnoreCase) ? AssetDatabase.LoadAssetAtPath<GameObject>(path) : null;
+                    if (src != null) { var go = Object.Instantiate(src, hold.transform, false); an = go.GetComponentInChildren<Animator>(); }
+                    if (an != null && an.avatar != null && an.avatar.isHuman) { an.runtimeAnimatorController = null; an.cullingMode = AnimatorCullingMode.AlwaysAnimate; } else an = null;
+                    return models[path] = an;
+                }
+                foreach (var x in T60Fast)
+                {
+                    string take;
+                    if (x.Was.Clip == null || x.Now.Clip == null) take = "no clip";
+                    else if (x.Was.Clip != x.Now.Clip) take = $"clip changed from {x.Was.Clip.name}";
+                    else if (x.Now.T < x.Was.T) take = "time back (a wrap)";
+                    else
+                    {
+                        var an = ModelOf(x.Now.Clip); var left = x.Side == "L";
+                        var foot = an != null ? an.GetBoneTransform(left ? HumanBodyBones.LeftFoot : HumanBodyBones.RightFoot) : null;
+                        var toe = an != null ? an.GetBoneTransform(left ? HumanBodyBones.LeftToes : HumanBodyBones.RightToes) : null;
+                        if (foot == null) take = "no model";
+                        else
+                        {
+                            var tr = an.transform; tr.SetPositionAndRotation(hold.transform.position, Quaternion.identity); an.applyRootMotion = true;
+                            var g = UnityEngine.Playables.PlayableGraph.Create("T60 take");
+                            try
+                            {
+                                g.SetTimeUpdateMode(UnityEngine.Playables.DirectorUpdateMode.Manual);
+                                var o = UnityEngine.Animations.AnimationPlayableOutput.Create(g, "o", an);
+                                var c = UnityEngine.Animations.AnimationClipPlayable.Create(g, x.Now.Clip);
+                                c.SetApplyFootIK(false); c.SetApplyPlayableIK(false);
+                                UnityEngine.Playables.PlayableOutputExtensions.SetSourcePlayable(o, c);
+                                g.Play(); UnityEngine.Playables.PlayableExtensions.SetTime(c, (double)x.Was.T); UnityEngine.Playables.PlayableExtensions.SetTime(c, (double)x.Was.T);
+                                g.Evaluate(0f);
+                                Vector3 Ball() => toe != null ? toe.position : foot.position + foot.rotation * Vector3.forward * 0.14f;
+                                var a0 = foot.position; var b0 = Ball(); var p0 = tr.position; var q0 = tr.rotation; var la0 = tr.InverseTransformPoint(a0); var lb0 = tr.InverseTransformPoint(b0);
+                                g.Evaluate(Mathf.Max(1e-4f, x.Now.T - x.Was.T));
+                                var moved = (tr.position - p0).sqrMagnitude > 1e-12f || Quaternion.Angle(tr.rotation, q0) > 1e-4f;
+                                if (!moved) tr.SetPositionAndRotation(p0 + an.deltaPosition, an.deltaRotation * q0);
+                                var a1 = foot.position; var b1 = Ball(); var la1 = tr.InverseTransformPoint(a1); var lb1 = tr.InverseTransformPoint(b1);
+                                static float Yaw(Vector3 a, Vector3 b) => Mathf.Atan2(b.x - a.x, b.z - a.z) * Mathf.Rad2Deg;
+                                static float Fl(Vector3 v) => new Vector2(v.x, v.z).magnitude;
+                                var dt = Mathf.Max(1e-4f, x.Dt);
+                                take = $"take world ankle {Fl(a1 - a0) / dt * 100f:0.0} ball {Fl(b1 - b0) / dt * 100f:0.0} cm/s yaw {Mathf.DeltaAngle(Yaw(a0, b0), Yaw(a1, b1)) / dt:0.0} deg/s; "
+                                    + $"root frame ankle {Fl(la1 - la0) / dt * 100f:0.0} ball {Fl(lb1 - lb0) / dt * 100f:0.0} cm/s; root {Fl(tr.position - p0) / dt * 100f:0.0} cm/s";
+                            }
+                            finally { g.Destroy(); }
+                        }
+                    }
+                    Debug.Log($"TRACE60F: {x.Who} f{x.F} {x.Side}: game ankle {x.V * 100f:0.0} cm/s dt {x.Dt * 1000f:0.0} ms; {(x.Now.Clip != null ? x.Now.Clip.name : "none")} {x.Was.T:0.000} -> {x.Now.T:0.000} s{(x.Was.Fade || x.Now.Fade ? " FADE" : "")} | {take}");
+                }
+            }
+            catch (System.Exception ex) { Debug.Log($"TRACE60F: failed: {ex.GetType().Name} {ex.Message}"); }
+            finally { Object.Destroy(hold); }
+        }
+
         private static void T59Source()
         {
             var all = Fighter.T59N.Where(x => x.Clip != null && !float.IsNaN(x.T) && x.W >= 0.99f && !x.Fade).ToList();
@@ -894,6 +972,7 @@ namespace SecondFace.Tests
             yield return Arena();
             SecondFace.Game.Fighting.Fighter.T53FeetOn = true;   // TEMP r53 (T52a)
             Fighter.T59N.Clear();   // TEMP r59 (N2)
+            T60Fast.Clear();   // TEMP r60 (O5)
             SecondFace.Game.Fighting.Fighter.RecordAnimatorKnees = true;
             var wrong = new List<string>();
             var target = new Vector3(0f, 0f, 8f);
@@ -912,7 +991,7 @@ namespace SecondFace.Tests
                     var who = $"{id} with {item ?? "fists"}";
                     var low = new List<float>(); var planted = 0; var fast = 0; var knees = new List<AimKnee>();
                     var t53 = new List<T53Frame>();   // TEMP r53
-                    Vector3 wasL = Vector3.zero, wasR = Vector3.zero; var have = false;
+                    Vector3 wasL = Vector3.zero, wasR = Vector3.zero; var have = false; var t60Was = ((AnimationClip)null, float.NaN, false);   // TEMP r60 (O5: t60Was)
                     var done = false;
                     IEnumerator Act()
                     {
@@ -932,10 +1011,11 @@ namespace SecondFace.Tests
                         low.Add(Mathf.Min(f.SoleOver.x, f.SoleOver.y));
                         t53.Add(T53Rec(f, a, v.Body, s.Gate == "aim" && !a.IsInTransition(a.GetLayerIndex(CombatMotion.FullLayer))));   // TEMP r53
                         var l = a.GetBoneTransform(HumanBodyBones.LeftFoot).position; var r = a.GetBoneTransform(HumanBodyBones.RightFoot).position;
+                        var t60Now = T60Clip(a);   // TEMP r60 (O5)
                         if (have && Time.deltaTime > 0f)
-                            foreach (var (now, was, on) in new[] { (l, wasL, f.Planted.x > 0.5f), (r, wasR, f.Planted.y > 0.5f) })
-                                if (on) { planted++; if (new Vector2(now.x - was.x, now.z - was.z).magnitude / Time.deltaTime > 0.10f) fast++; }
-                        wasL = l; wasR = r; have = true;
+                            foreach (var (now, was, on, side) in new[] { (l, wasL, f.Planted.x > 0.5f, "L"), (r, wasR, f.Planted.y > 0.5f, "R") })
+                                if (on) { planted++; var sp = new Vector2(now.x - was.x, now.z - was.z).magnitude / Time.deltaTime; if (sp > 0.10f) { fast++; if (T60Fast.Count < 5000) T60Fast.Add(new T60Rec { Who = who, Side = side, F = Time.frameCount, V = sp, Dt = Time.deltaTime, Was = t60Was, Now = t60Now }); } }   // TEMP r60 (O5: T60Fast)
+                        wasL = l; wasR = r; have = true; t60Was = t60Now;   // TEMP r60 (O5: t60Was)
                         if (s.Gate == "aim" && !a.IsInTransition(a.GetLayerIndex(CombatMotion.FullLayer))) knees.Add(AimKneeNow(f, a, Mathf.Min(Knee(a, true), Knee(a, false))));
                     }
                     // TEMP r53 (T52a feet trace): the worst frames (the knee's in the aim; the sole's at the failing percentiles and the extremes)
@@ -958,6 +1038,7 @@ namespace SecondFace.Tests
                         float P(float q) => sorted[Mathf.Clamp(Mathf.RoundToInt(q * (sorted.Count - 1)), 0, sorted.Count - 1)];
                         if (P(0.02f) < -0.01f || P(0.98f) > 0.01f) wrong.Add($"{who}: the lower sole {P(0.02f) * 100f:0.0} … {P(0.98f) * 100f:0.0} cm over its ground (within 1)");
                     }
+                    Debug.Log($"TRACE60G: {who}: planted {planted}, fast {fast}");   // TEMP r60 (O5)
                     if (planted > 0 && fast > 0.02f * planted) wrong.Add($"{who}: a planted foot over 10 cm/s on {100f * fast / planted:0.0} % of its frames (≤ 2)");
                     // (the long gun's aim: the straighter knee within 6° of the Animator's own at the same frame, H2; the aim hold's fixed
                     // 1.7° was CMU 80_03's, another clip's than the raise held at its end)
@@ -969,6 +1050,7 @@ namespace SecondFace.Tests
                 }
             SecondFace.Game.Fighting.Fighter.T53FeetOn = false;   // TEMP r53
             T59Source();   // TEMP r59 (N2)
+            T60Split();   // TEMP r60 (O5)
             SecondFace.Game.Fighting.Fighter.RecordAnimatorKnees = false;
             Assert.That(wrong, Is.Empty, string.Join("\n", wrong));
         }

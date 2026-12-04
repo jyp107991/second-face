@@ -49,6 +49,7 @@ namespace SecondFace.Game
 
         private void Awake()
         {
+            SecondFace.Game.People.AfterPasses.Step += AutosaveAtStep;
             RenderTier.Apply();   // the rendering tier by graphics API, before anything renders
             Application.targetFrameRate = 60;
             Screen.sleepTimeout = SleepTimeout.NeverSleep;
@@ -127,7 +128,7 @@ namespace SecondFace.Game
             {
                 if (Time.unscaledTime - _autoAt < 30f || Walkabout == null || !Walkabout.Begun || Walkabout.Walker == null) return;
                 _autoAt = Time.unscaledTime;
-                Autosave();
+                _autosaveDue = true;   // (made in the frame's step after the passes: AutosaveAtStep)
             };
             Walkabout.Asked += (name, _) => { if (name == "map") OpenMap(); };
             // a move the content asked for (a lift, a district's transit): the place's name over the world until the walker
@@ -257,8 +258,22 @@ namespace SecondFace.Game
         private IEnumerator AutosaveSoon()
         {
             for (var i = 0; i < 2; i++) yield return null;
+            _autosaveDue = true;
+        }
+
+        /// <summary>(O3, ruled 2026-12-04) An autosave asked by the story (a milestone) or the set-down: made in the frame's step after every
+        /// LateUpdate pass and before the frame's render (<see cref="SecondFace.Game.People.AfterPasses"/>), so its picture draws the bodies'
+        /// final poses and touches no renderer's visibility between the Animator's culling and <see cref="SecondFace.Game.People.Drawn"/>'s
+        /// read. Quitting to the title and the pause save at once (the world goes away).</summary>
+        private bool _autosaveDue;
+        private void AutosaveAtStep()
+        {
+            if (!_autosaveDue || this == null) return;
+            _autosaveDue = false;
             Autosave();
         }
+
+        private void OnDestroy() => SecondFace.Game.People.AfterPasses.Step -= AutosaveAtStep;
 
         /// <summary>Loads a slot and plays it (false when it is empty or cannot be read).</summary>
         public bool Load(string slot)

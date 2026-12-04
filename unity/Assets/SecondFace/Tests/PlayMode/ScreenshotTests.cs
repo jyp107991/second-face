@@ -982,10 +982,14 @@ namespace SecondFace.Tests
             var asks = new List<(GameObject, string)>();
             foreach (var p in people) asks.Add((p, ""));
             asks.Insert(1, (people[0], "aged")); asks.Insert(3, (people[1], "aged"));
-            var watch = System.Diagnostics.Stopwatch.StartNew();
+            var drawMs = SecondFace.Game.People.Portraits.DrawMs;
             var rts = asks.Select(a => SecondFace.Game.People.Portraits.Of(a.Item1, a.Item2)).ToList();
-            var ms = watch.Elapsed.TotalMilliseconds / rts.Count;
             Assert.That(SecondFace.Game.People.Portraits.Of(people[0]), Is.SameAs(rts[0]), "asked again, the same texture");
+            // (each drawn in the next frame's step after the passes, O3)
+            var asked = Time.frameCount;
+            while (rts.Any(r => !SecondFace.Game.People.Portraits.Ready(r)) && Time.frameCount - asked < 5) yield return null;
+            Assert.That(rts.Select(r => SecondFace.Game.People.Portraits.DrawnAt(r)), Is.All.EqualTo(asked + 1), "every portrait drawn the frame after it was asked");
+            var ms = (SecondFace.Game.People.Portraits.DrawMs - drawMs) / rts.Count;
             Assert.That(sun.enabled, Is.True, "the world's sun back on");
             Assert.That(people[0].GetComponentInChildren<SkinnedMeshRenderer>().gameObject.layer, Is.EqualTo(layer), "the person's layer back");
             // one sheet, and each portrait more than its background

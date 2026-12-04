@@ -789,15 +789,20 @@ namespace SecondFace.Game.Play
                 var u = _slots[i].Unit;
                 _fighters[i].Over = _bodies.TryGetValue(u, out var body) && body != null ? Over(body) : Vector3.zero;
             }
-            // a portrait a frame, as they are drawn (no wait: initials until then)
+            // a portrait asked a frame, shown once drawn (Portraits: in the next frame's step after the passes; no wait: initials until then)
+            var asked = false;
             for (var i = 0; i < _fighterCount; i++)
             {
                 var u = _slots[i].Unit;
-                if (_portraits.ContainsKey(u)) continue;
+                if (_portraits.TryGetValue(u, out var have))
+                {
+                    if (_fighters[i].Portrait == null && Portraits.Ready(have)) { _fighters[i].Portrait = have; Debug.Log($"TRACE60P: Combat: {u.C.Name}'s portrait shown f{Time.frameCount}"); }   // TEMP r60 (O3: the log)
+                    continue;
+                }
+                if (asked) continue;
                 var body = _bodies.TryGetValue(u, out var b) ? b : null;
                 _portraits[u] = body != null ? Portraits.Of(body.gameObject) : null;
-                _fighters[i].Portrait = _portraits[u];
-                break;
+                asked = true;
             }
             // (placed from the camera's own view, not the window's pixels: a camera drawing to another size, a capture,
             // put the bars in the top corner)
@@ -839,7 +844,7 @@ namespace SecondFace.Game.Play
                 if (f.Name != u.C.Name) { f.Name = u.C.Name; f.Initials = SecondFace.Game.UI.CombatHud.InitialsOf(u.C.Name); }
                 f.Hostile = s.Hostile; f.Player = s.Player; f.Controlled = s.Controlled; f.Current = s.Current; f.NextRound = s.NextRound;
                 f.Down = !u.InFight; f.Hp = s.Hp; f.MaxHp = s.MaxHp;
-                f.Portrait = _portraits.TryGetValue(u, out var tex) ? tex : null;
+                f.Portrait = _portraits.TryGetValue(u, out var tex) && Portraits.Ready(tex) ? tex : null;   // (initials until it is drawn)
                 f.Statuses.Clear(); f.Statuses.AddRange(s.Statuses);
                 f.Cover = null; f.Flanked = false; f.Sees = false; f.Caught = false; f.Intent = null;
                 f.Watching = u.Watch != null && !(u.Hidden && u.Hostile);

@@ -9,7 +9,12 @@ namespace SecondFace.Game.People
     /// the hour or the weather where they stand, and kept: asked again for the same person and the same key (an outfit
     /// state, "aged" for the photograph), the texture comes back at once. The person is drawn where they are, alone (their
     /// renderers on <see cref="Layer"/> for the one render, at their nearest level of detail); the world's lights,
-    /// ambient and fog are set aside for that render and put back. The UI shows the texture: no wait.
+    /// ambient and fog are set aside for that render and put back. The UI shows the texture: no wait. Asked, the texture comes
+    /// back at once on the backdrop and is drawn in the next frame's step after the passes (<see cref="AfterPasses"/>; O3, ruled
+    /// 2026-12-04): the subject's Animator runs AlwaysAnimate from the asking to the draw, so on the frame drawn it writes the bones on
+    /// its own pass, <see cref="Drawn"/> reads it written and every pass that corrects the pose runs; the portrait shows the final pose,
+    /// and nothing writes the bones outside the Animator's own pass. Its culling mode and its renderers' layers are put back right
+    /// after the draw.
     /// </summary>
     public static class Portraits
     {
@@ -18,6 +23,23 @@ namespace SecondFace.Game.People
         public const int Size = 256;
 
         private static readonly Dictionary<(int, string), RenderTexture> Cache = new();
+        /// <summary>The portraits asked and not drawn yet: the person, the texture, aged, the frame asked.</summary>
+        private static readonly List<(GameObject Person, RenderTexture Rt, bool Aged, int Asked)> Pending = new();
+        /// <summary>Each subject's Animator held AlwaysAnimate until its draws: its own culling mode, put back after (unless another
+        /// changed it in between: then that change stands).</summary>
+        private static readonly Dictionary<Animator, AnimatorCullingMode> Held = new();
+        private static readonly Dictionary<RenderTexture, int> Done = new();
+        private static bool _hooked;
+        /// <summary>The portraits' backdrop (the notebook's dark paper): the texture's colour until it is drawn.</summary>
+        public static readonly Color Backdrop = new(0.36f, 0.33f, 0.29f, 1f);
+        /// <summary>The time the draws have taken (ms, summed; tests).</summary>
+        public static double DrawMs { get; private set; }
+
+        /// <summary>Whether a portrait has been drawn (until then the texture is its backdrop: a view may show initials).</summary>
+        public static bool Ready(Texture t) => t is RenderTexture rt && Done.ContainsKey(rt);
+
+        /// <summary>The frame a portrait was drawn in (-1: not drawn yet).</summary>
+        public static int DrawnAt(Texture t) => t is RenderTexture rt && Done.TryGetValue(rt, out var f) ? f : -1;
 
         /// <summary>The cached portraits (tests read it).</summary>
         public static int Count => Cache.Count;
@@ -30,9 +52,50 @@ namespace SecondFace.Game.People
             if (Cache.TryGetValue(id, out var rt) && rt != null && rt.IsCreated()) return rt;
             rt = new RenderTexture(size, size, 24, RenderTextureFormat.ARGB32) { name = $"portrait {person.name} {key}" };
             rt.Create();
-            Render(person, rt, key == "aged");
+            var was = RenderTexture.active; RenderTexture.active = rt; GL.Clear(true, true, Backdrop); RenderTexture.active = was;
             Cache[id] = rt;
+            Ask(person, rt, key == "aged");
             return rt;
+        }
+
+        /// <summary>A portrait asked: its subject's Animator AlwaysAnimate until it is drawn, the draw in the next frame's step.</summary>
+        private static void Ask(GameObject person, RenderTexture rt, bool aged)
+        {
+            if (!_hooked) { AfterPasses.Step += DrawDue; _hooked = true; }
+            var a = person.GetComponentInChildren<Animator>();
+            if (a != null && !Held.ContainsKey(a)) { Held[a] = a.cullingMode; a.cullingMode = AnimatorCullingMode.AlwaysAnimate; }
+            Pending.Add((person, rt, aged, Time.frameCount));
+        }
+
+        /// <summary>The step's draws: every portrait asked in an earlier frame, then each subject's culling mode put back.</summary>
+        private static void DrawDue()
+        {
+            if (Pending.Count == 0) return;
+            var f = Time.frameCount;
+            var drawn = new List<Animator>();
+            for (var i = 0; i < Pending.Count; i++)
+            {
+                var p = Pending[i];
+                if (p.Asked >= f) continue;
+                Pending.RemoveAt(i--);
+                if (p.Person == null || p.Rt == null) continue;
+                var a = p.Person.GetComponentInChildren<Animator>();
+                var t0 = System.Diagnostics.Stopwatch.GetTimestamp();
+                Render(p.Person, p.Rt, p.Aged);
+                DrawMs += (System.Diagnostics.Stopwatch.GetTimestamp() - t0) * 1000.0 / System.Diagnostics.Stopwatch.Frequency;
+                Done[p.Rt] = f;
+                Debug.Log($"TRACE60P: {p.Person.name}{(p.Aged ? " aged" : "")}: asked f{p.Asked}, drawn f{f} (+{f - p.Asked}); {(a == null ? "no animator" : $"{(a.isActiveAndEnabled ? "on" : "OFF")} {a.cullingMode}, its own {(Held.TryGetValue(a, out var m) ? m.ToString() : "?")}, written {Drawn.Written(a)}, again {Drawn.Again(a)}")}");   // TEMP r60 (O3)
+                if (a != null) drawn.Add(a);
+            }
+            // (each subject's own culling mode back once none of its portraits waits)
+            foreach (var a in drawn)
+            {
+                if (a == null || !Held.TryGetValue(a, out var mode)) continue;
+                if (Pending.Exists(p => p.Person != null && p.Person.GetComponentInChildren<Animator>() == a)) continue;
+                if (a.cullingMode == AnimatorCullingMode.AlwaysAnimate) a.cullingMode = mode;
+                Held.Remove(a);
+            }
+            foreach (var k in new List<Animator>(Held.Keys)) if (k == null) Held.Remove(k);
         }
 
         /// <summary>Drops a person's portraits (their outfit or face changed).</summary>
@@ -41,7 +104,11 @@ namespace SecondFace.Game.People
             if (person == null) return;
             var gone = new List<(int, string)>();
             foreach (var k in Cache.Keys) if (k.Item1 == person.GetInstanceID()) gone.Add(k);
-            foreach (var k in gone) { Cache[k].Release(); Object.Destroy(Cache[k]); Cache.Remove(k); }
+            foreach (var k in gone) { Done.Remove(Cache[k]); Cache[k].Release(); Object.Destroy(Cache[k]); Cache.Remove(k); }
+            // (asked and not drawn: dropped, the culling mode put back)
+            Pending.RemoveAll(p => p.Person == person);
+            var a = person.GetComponentInChildren<Animator>();
+            if (a != null && Held.TryGetValue(a, out var mode)) { if (a.cullingMode == AnimatorCullingMode.AlwaysAnimate) a.cullingMode = mode; Held.Remove(a); }
         }
 
         private static Mesh _baked;
@@ -76,14 +143,9 @@ namespace SecondFace.Game.People
         {
             var camera = Studio.Camera;
             var animator = person.GetComponentInChildren<Animator>();
-            // the pose as the game shows it (a townsperson's animator is culled off camera: its bones may never have run)
-            if (animator != null && animator.isActiveAndEnabled && animator.runtimeAnimatorController != null)
-            {
-                var mode = animator.cullingMode;
-                animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
-                animator.Update(0f);
-                animator.cullingMode = mode;
-            }
+            // the pose as the game shows it, final: drawn in the step after the passes, on a frame its Animator wrote on its own pass
+            // (AlwaysAnimate since the asking: a townsperson's animator is culled off camera, its bones may never have run) and every
+            // pass corrected (O3)
             var head = animator != null && animator.isHuman ? animator.GetBoneTransform(HumanBodyBones.Head) : null;
             var root = person.transform;
             var at = head != null ? head.position + Vector3.up * 0.05f : root.position + Vector3.up * 1.6f;
@@ -111,7 +173,7 @@ namespace SecondFace.Game.People
             camera.transform.position = at + forward * 0.95f + right * -0.28f + Vector3.up * 0.04f;
             camera.transform.LookAt(at);
             camera.fieldOfView = 20f;
-            camera.backgroundColor = new Color(0.36f, 0.33f, 0.29f, 1f);   // the notebook's dark paper
+            camera.backgroundColor = Backdrop;   // the notebook's dark paper
             Studio.Light(forward);
 
             // the person alone, near, aged if asked

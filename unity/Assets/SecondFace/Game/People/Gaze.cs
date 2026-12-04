@@ -113,6 +113,7 @@ namespace SecondFace.Game.People
         /// nods the head, it does not level it).</summary>
         private void LateUpdate()
         {
+            ArmClearance.T60At(this, "Gaze");   // TEMP r60 (O4)
             if (_head == null || !enabled) return;
             // (L4, ruled 2026-12-04) the bones the Animator did not write this frame (its body out of sight, its transforms' update culled) keep
             // the pose last drawn: corrected again, the correction piled up (Drawn)

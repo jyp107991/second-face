@@ -38,13 +38,6 @@ namespace SecondFace.Tests
         /// and ran into the unit's next move), cut short by the same unit's next move (T1, ruled 2026-11-28).</summary>
         private const float AfterSeconds = 0.5f;
 
-        /// <summary>The agent's own error in applying a velocity set on it (m/s): the bare-agent probe (relaunch 21's u19, 2026-11-28:
-        /// straight, round a right-angle corner, past a standing agent, 30-70 ms frames) measured the step's speed against the velocity
-        /// set at most 0.0002 m/s off. The braking is commanded through that velocity (CombatPresenter.Profile), on the profile itself,
-        /// so a step can go past it by this times the frame's time; the same kind of basis as PartyTests' allowance for the agent's own
-        /// overshoot of its speed.</summary>
-        private const float AgentVelocityError = 0.0002f;
-
         /// <summary>The scatter of a body's step against the speed commanded for it in one frame (m; H1, ruled 2026-12-04): the step read flat,
         /// as the judge reads it, less the commanded speed times the frame's time. Its bound as measured in T55 (relaunch 55): 90 turn steps of
         /// npc_rd_t2's 6 m move, max 7.5 µm, sd 3.7 µm (8-16 float32 steps at 5-6 m from the origin). The synthetic
@@ -62,12 +55,16 @@ namespace SecondFace.Tests
         /// <summary>(K2, ruled 2026-12-04) The speed the locomotion's legs play this frame (m/s): each clip the Animator weights on its base
         /// layer at its ground speed on this body at its own cadence (Pace.Nominal's terms: a gait's Speed x its stride x the body's hip over
         /// its actor's; an idle 0), times LocoRate. The clips are told by object, their assets (Motion/&lt;gait&gt;.fbx: every take is named
-        /// "Scene"). NaN outside the locomotion (or its fight copy, the stance base) and in the base layer's transitions, its own entry and exit.</summary>
+        /// "Scene"). NaN outside the locomotion (or its fight copy, the stance base), in the base layer's transitions, its own entry and exit, and
+        /// whenever the full layer (CombatMotion.FullLayer) weighs anything: then a fight clip is drawn over the legs and its own root motion is
+        /// not the legs' speed (O2, ruled 2026-12-04: judged only on frames where the locomotion is what is drawn).</summary>
         private static float Played(Animator a)
         {
             if (a == null || a.runtimeAnimatorController == null || a.IsInTransition(0)) return float.NaN;
             var st = a.GetCurrentAnimatorStateInfo(0);
             if (st.shortNameHash != LocoHash && st.shortNameHash != StanceBaseHash) return float.NaN;
+            var full = a.GetLayerIndex(CombatMotion.FullLayer);
+            if (full >= 0 && a.GetLayerWeight(full) > 0f) return float.NaN;   // (O2) a fight clip drawn over the locomotion
             var hip = SecondFace.Game.People.Pace.Hip(a); var female = SecondFace.Game.People.Pace.Female(a); var clips = SecondFace.Game.People.Pace.ClipsOf(a);
             var v = 0f;
             foreach (var ci in a.GetCurrentAnimatorClipInfo(0))
@@ -2806,8 +2803,11 @@ namespace SecondFace.Tests
                     }
                     // braking: over the last half metre no frame's step past the stop's own profile at that point (the game's, Arrival: the
                     // least of the speed reachable from the start at the agent's acceleration, sqrt(2 x 6 m/s² x s), and the speed it can
-                    // still stop from on the spot, sqrt(2 a d) with a = Arrival.Deceleration; not a margin) times the frame's time, plus 2
-                    // float steps at its distance from the origin; for every move, a short one peaking inside its last half metre too
+                    // still stop from on the spot, sqrt(2 a d) with a = Arrival.Deceleration; not a margin) times the frame's time, plus the
+                    // step's measured scatter against the speed commanded for it (StepScatter, as SpeedTol for the joint judge: the same
+                    // measurement chain, the step read flat against the commanded speed times the frame's time, measured in T55 over the
+                    // whole chain, so it holds the agent's own error and the float steps already; H1; O1, ruled 2026-12-04); for every move,
+                    // a short one peaking inside its last half metre too
                     // (the frame it ended in is the settle's, judged on its own below). The last half metre and d are the distance left
                     // as the game reads it (Left: along the planned path on the ground, ruled 2026-11-28)
                     var last = Enumerable.Range(1, end - 1).Where(i => Left(m, m.At[i]) < 0.5f).ToList();
@@ -2817,7 +2817,7 @@ namespace SecondFace.Tests
                         var st = (m.At[i] - m.At[i - 1]).magnitude; gone += st;
                         if (Left(m, m.At[i]) >= 0.5f || i >= end) continue;
                         var prof = Mathf.Min(Mathf.Sqrt(m.V0 * m.V0 + 2f * Walker.Acceleration * gone), Mathf.Sqrt(2f * Arrival.Deceleration * Left(m, m.At[i - 1])));
-                        var allow = prof * m.Dt[i] + AgentVelocityError * m.Dt[i] + 2f * FloatStep(Mathf.Max(Mathf.Max(Mathf.Abs(m.At[i].x), Mathf.Abs(m.At[i].z)), Mathf.Max(Mathf.Abs(m.At[i - 1].x), Mathf.Abs(m.At[i - 1].z))));
+                        var allow = prof * m.Dt[i] + StepScatter;
                         if (st > allow) { bad.Add($"{who}: a step of {st * 1000f:0.0} mm in its last half metre, past the stop's profile there ({prof:0.00} m/s x {m.Dt[i] * 1000f:0} ms = {allow * 1000f:0.0} mm)"); T59Over(m, i, st, gone, allow); break; }   // TEMP r59 (N4 a: T59Over)
                     }
                     // a rise only after the move's speed peak (ruled 2026-11-28): there it is the defect this was written for, speeding up
@@ -2858,7 +2858,7 @@ namespace SecondFace.Tests
                             if (hs[i] > hs[i - 1] * 1.15f + 0.05f) { bad.Add($"{who}: its speed rises past a turn it holds to ({hs[i - 1]:0.00} -> {hs[i]:0.00} m/s)"); break; }
                     }
                     // (K2, ruled 2026-12-04) the legs cover the ground the body covers: in every frame of the move outside the locomotion's own
-                    // entry and exit (Played: NaN there), the speed the Animator plays against the body's own step; a difference is a planted
+                    // entry and exit and with the full layer at weight 0 (Played: NaN there; O2), the speed the Animator plays against the body's own step; a difference is a planted
                     // foot sliding at that speed, judged against the gate's own per-frame limit for a walking foot's slide (W1)
                     var k2Bound = WalkSlideOver(); var k2Over = 0; var k2Max = 0f; var k2At = -1;
                     for (var i = 1; i < Mathf.Min(m.Played.Count, m.At.Count); i++)

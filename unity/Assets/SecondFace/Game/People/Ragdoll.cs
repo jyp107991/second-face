@@ -113,6 +113,7 @@ namespace SecondFace.Game.People
         private bool _blendSkipped;   // (L4) the blend skipped frames the Animator did not write
         private void LateUpdate()
         {
+            ArmClearance.T60At(this, "Ragdoll");   // TEMP r60 (O4)
             if (_blendT < 0f) return;
             _blendT += Time.deltaTime;
             // (L4, ruled 2026-12-04) the bones the Animator did not write this frame (its body out of sight, its transforms' update culled) keep

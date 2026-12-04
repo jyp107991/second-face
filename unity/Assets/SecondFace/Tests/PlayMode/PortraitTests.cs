@@ -34,6 +34,11 @@ namespace SecondFace.Tests
                 Portraits.Forget(p.gameObject);
                 var rt = Portraits.Of(p.gameObject);
                 Assert.That(rt, Is.Not.Null, p.name);
+                // (drawn in the next frame's step after the passes, O3)
+                var asked = Time.frameCount;
+                while (!Portraits.Ready(rt) && Time.frameCount - asked < 5) yield return null;
+                Assert.That(Portraits.Ready(rt), Is.True, $"{p.name}: drawn the frame after it was asked");
+                Assert.That(Portraits.DrawnAt(rt), Is.EqualTo(asked + 1), $"{p.name}: drawn the frame after it was asked");
                 var cam = Studio.Camera;
                 var top = Top(p.gameObject);
                 var anim = p.GetComponentInChildren<Animator>();
