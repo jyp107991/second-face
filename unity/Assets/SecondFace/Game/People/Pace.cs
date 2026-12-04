@@ -138,16 +138,45 @@ namespace SecondFace.Game.People
             return (Clips[best].Speed, Mathf.Clamp(rate, 0.5f, 1.6f));
         }
 
-        /// <summary>Sets "Speed" and "LocoRate" (and "SneakRate" when sneaking) for a body moving at <paramref name="speed"/> m/s.</summary>
+        /// <summary>The fastest the legs' cadence goes (a share of a gait's own): past it the body outruns its legs (the gait above takes
+        /// over well before, at <see cref="RateMax"/>).</summary>
+        public const float RateCap = 1.6f;
+
+        /// <summary>(K2) The ground speed, on a body with hips <paramref name="hip"/> m high, of the locomotion blend at the selector's
+        /// value <paramref name="p"/>, each clip at its own cadence: the Animator's own Simple1D weights over the set's thresholds as the
+        /// controller is built (LocomotionBuild: the idle at 0, each gait at its sidecar speed, which is this set's Speed) times each gait's
+        /// stride speed on the body (its Speed x <see cref="Stride"/> x the body's hip over its actor's, as <see cref="For"/>'s rate).</summary>
+        public static float Nominal(float p, float hip, (string Name, float Speed, float Hip)[] clips, bool female)
+        {
+            hip = Mathf.Max(0.3f, hip);
+            float V(int i) => i < 0 ? 0f : clips[i].Speed * Stride(clips[i].Name, female) * hip / clips[i].Hip;
+            float T(int i) => i < 0 ? 0f : clips[i].Speed;
+            if (p <= 0f) return 0f;
+            for (var i = 0; i < clips.Length; i++)
+                if (p <= T(i)) return Mathf.Lerp(V(i - 1), V(i), (p - T(i - 1)) / Mathf.Max(1e-4f, T(i) - T(i - 1)));
+            return V(clips.Length - 1);
+        }
+
+        /// <summary>Sets "Speed" and "LocoRate" (and "SneakRate" when sneaking) for a body moving at <paramref name="speed"/> m/s, from one
+        /// source, the body's own speed (K2, ruled 2026-12-04). The gait selector ("Speed") is eased over <paramref name="damp"/> only for a
+        /// switch between gaits; from the idle to the slowest gait it follows the body's speed at once (at the gait's own cadence), so the
+        /// walk's weight falls with the speed and no stride is held at a stop. The cadence ("LocoRate") is the body's speed over the ground
+        /// speed of the blend the Animator plays at the selector's value on this body (<see cref="Nominal"/>), each frame and not eased: the
+        /// legs cover the ground the body covers. (Both eased before, each lagging a slowing body: the played stride 0.19 m/s over the body's
+        /// in a fight's last half metre, 1.29 times it in the last 10 cm, T56.)</summary>
         public static void Set(Animator a, float speed, bool sneaking = false, float damp = 0.12f, float dt = -1f)
         {
             if (a == null) return;
             if (dt < 0f) dt = Time.deltaTime;
-            var hip = Hip(a);
-            var (s, rate) = For(speed, hip, ClipsOf(a), Female(a));
+            var hip = Hip(a); var clips = ClipsOf(a); var female = Female(a);
+            var (s, rate) = For(speed, hip, clips, female);
             var t55 = T55Watch.Count > 0 && T55Watch.TryGetValue(a, out var t55w) && Time.time < t55w.Until ? t55w.Id : null; var t55was = t55 != null ? a.GetFloat(SpeedId) : 0f;   // TEMP r55 (G4)
-            if (damp > 0f) { a.SetFloat(SpeedId, s, damp, dt); a.SetFloat(RateId, rate, damp, dt); }
-            else { a.SetFloat(SpeedId, s); a.SetFloat(RateId, rate); }
+            var slowest = clips[0].Speed;   // (the set's gaits in ascending order of speed, as For reads them)
+            if (damp > 0f && (s > slowest || a.GetFloat(SpeedId) > slowest)) a.SetFloat(SpeedId, s, damp, dt);
+            else a.SetFloat(SpeedId, s);
+            var nominal = Nominal(a.GetFloat(SpeedId), hip, clips, female);
+            rate = nominal > 0.05f ? Mathf.Clamp(speed / nominal, 0f, RateCap) : 1f;
+            a.SetFloat(RateId, rate);
             if (t55 != null) Debug.Log($"TRACE55S: {t55} f{Time.frameCount} the pace {speed:0.000000} m/s (hip {hip:0.000}) -> the gait's Speed {s:0.000000} rate {rate:0.0000}; Speed {t55was:0.000000} -> {a.GetFloat(SpeedId):0.000000} (damp {damp:0.000} dt {dt * 1000f:0.0} ms); the clips [{string.Join(", ", System.Linq.Enumerable.Select(ClipsOf(a), c => $"{c.Name} {c.Speed:0.000}"))}]");   // TEMP r55 (G4)
             if (sneaking) a.SetFloat(SneakRateId, Mathf.Clamp(speed * SneakHip / (hip * SneakSpeed), 0f, 1.6f), 0.1f, dt);
         }

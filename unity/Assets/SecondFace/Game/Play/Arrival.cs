@@ -422,7 +422,7 @@ namespace SecondFace.Game.Play
         /// <summary>
         /// The distance a body at <paramref name="at"/> has left to walk on a planned path (ruled 2026-11-28): on the ground, from the
         /// body's nearest point on the path along the path's corners to its end. It is the one definition of a fight move's distance left,
-        /// read by the stop's profile (<see cref="Top"/>, <see cref="Legs"/>, through CombatPresenter) and, in its own code, by the fight's
+        /// read by the stop's profile (<see cref="Top"/>, through CombatPresenter) and, in its own code, by the fight's
         /// move tests' judge. The agent's remainingDistance is not it: that is the length of the agent's own path in 3D, longer on a slope
         /// and round corners, and with the game braking on it and the judge reading the straight distance to the goal on the ground, 33 of
         /// 72 moves stepped 0.1-4 mm past the profile the judge read in their last half metre (u14).
@@ -500,10 +500,5 @@ namespace SecondFace.Game.Play
 
         private static Vector3 Flat(Vector3 v) => new(v.x, 0f, v.z);
 
-        /// <summary>The speed a body's legs are given while it stops (the locomotion's Speed is eased over <paramref name="damp"/>
-        /// seconds behind it): the profile's speed that far ahead, so the eased legs come to a stand with the body rather than
-        /// <paramref name="damp"/> after it; while it is not braking, its own speed <paramref name="speed"/>.</summary>
-        public static float Legs(float speed, float left, float damp) =>
-            Mathf.Min(speed, Mathf.Sqrt(2f * Deceleration * Mathf.Max(0f, left - speed * damp)));
     }
 }

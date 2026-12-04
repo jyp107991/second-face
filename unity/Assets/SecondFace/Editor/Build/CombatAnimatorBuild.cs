@@ -287,7 +287,7 @@ namespace SecondFace.EditorTools
         // ------------------------------------------------------------------------------------------- the clips' turns
 
         /// <summary>The turns' bake (its version is in <see cref="TurnStamp"/>: a change here bakes again).</summary>
-        public const int TurnBake = 3;
+        public const int TurnBake = 4;   // 4: each clip's ankles baked beside its turn (K1 b (2), 2026-12-04)
         public const string CatalogPath = "Assets/SecondFace/People/Rocketbox/RocketboxCatalog.asset";
         /// <summary>The keys kept: a key between two kept ones is left out where easing between them errs by less than this
         /// (degrees, m).</summary>
@@ -443,6 +443,7 @@ namespace SecondFace.EditorTools
                 var n = Mathf.Max(2, Mathf.RoundToInt(clip.length * clip.frameRate) + 1);
                 var S = CombatSet.ClipTurn.Stride;
                 var F = new float[n * S];
+                var FL = new float[n * 3]; var FR = new float[n * 3];   // (K1 b (2)) the ankles at every sample, as the runtime turns the body
                 var prev = new[] { Quaternion.identity, Quaternion.identity, Quaternion.identity };
                 Transform B(Animator a, HumanBodyBones b) => a.GetBoneTransform(b);
                 Vector3 At(Animator a, HumanBodyBones b) => a.transform.InverseTransformPoint(B(a, b).position);
@@ -480,6 +481,8 @@ namespace SecondFace.EditorTools
                         F[o + 1 + 4 * j] = q.x; F[o + 2 + 4 * j] = q.y; F[o + 3 + 4 * j] = q.z; F[o + 4 + 4 * j] = q.w;
                     }
                     F[o + 13] = sh.x; F[o + 14] = sh.z;
+                    var fl = At(ab, HumanBodyBones.LeftFoot) + new Vector3(sh.x, 0f, sh.z); var fr = At(ab, HumanBodyBones.RightFoot) + new Vector3(sh.x, 0f, sh.z);
+                    FL[3 * i] = fl.x; FL[3 * i + 1] = fl.y; FL[3 * i + 2] = fl.z; FR[3 * i] = fr.x; FR[3 * i + 1] = fr.y; FR[3 * i + 2] = fr.z;
                     maxDeg = Mathf.Max(maxDeg, Quaternion.Angle(Quaternion.identity, d));
                     maxShift = Mathf.Max(maxShift, new Vector2(sh.x, sh.z).magnitude);
                 }
@@ -505,7 +508,7 @@ namespace SecondFace.EditorTools
                 var kept = new float[keep.Count * S];
                 var w = 0;
                 foreach (var i in keep) { System.Array.Copy(F, i * S, kept, w * S, S); w++; }
-                return new CombatSet.ClipTurn { Skeleton = skeleton, Data = CombatSet.ClipTurn.Pack(kept), Keys = keep.Count };
+                return new CombatSet.ClipTurn { Skeleton = skeleton, Data = CombatSet.ClipTurn.Pack(kept), Keys = keep.Count, FootL = CombatSet.ClipTurn.Pack(FL), FootR = CombatSet.ClipTurn.Pack(FR) };
             }
             finally
             {

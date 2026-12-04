@@ -384,10 +384,24 @@ namespace SecondFace.Game.Play
         private string EndWhy(NavMeshAgent ag, float t0) =>
             ag == null || !ag.isOnNavMesh ? "its agent off the mesh" : Time.time - t0 >= LegSeconds ? $"gave up after {LegSeconds:0} s" : _endWhy ?? "ended";
 
+        // TEMP r57 (J1): a planned step near a turn (from 0.5 m before its start to 1 m past its end): the plan's line segment its along
+        // falls on, by the line's own flat distances (as Arrival.Plan's), and the turn
+        private void T57Line(Vector3 at, float s)
+        {
+            var line = _plan.Line; var near = -1;
+            for (var i = 0; i < _plan.Turns.Count; i++) if (_along >= _plan.Turns[i].S0 - 0.5f && _along <= _plan.Turns[i].S1 + 1f) { near = i; break; }
+            if (near < 0) return;
+            var sa = new float[line.Count]; for (var i = 1; i < line.Count; i++) { var d = line[i] - line[i - 1]; d.y = 0f; sa[i] = sa[i - 1] + d.magnitude; }
+            var k = line.Count - 1; for (var i = 1; i < line.Count; i++) if (_along <= sa[i]) { k = i; break; }
+            var tn = _plan.Turns[near];
+            Debug.Log($"TRACE57J: {Unit?.C?.Id} f{Time.frameCount} at ({at.x:G9}, {at.z:G9}) along {_along:G9} on segment {k} of {line.Count - 1}: ({line[k - 1].x:G9}, {line[k - 1].z:G9}) s {sa[k - 1]:G9} -> "
+                + $"({line[k].x:G9}, {line[k].z:G9}) s {sa[k]:G9}; turn {near} S0 {tn.S0:G9} S1 {tn.S1:G9} corners {tn.First}..{tn.Last} end {tn.End} R {tn.R:G9} V {tn.V:G9}; speed {s:G9} dt {Time.deltaTime:G9}");
+        }
+
         /// <summary>One frame of a fight's move on its way to the spot: the agent's top speed from the stop's profile
         /// (<see cref="Arrival.Top"/>: its pace, slow enough to stop on the spot at a person's deceleration, never past it in a frame) and
         /// from the walk's plan (<see cref="Arrival.Plan"/>, design (i): braked for each turn ahead to its speed, model A, and at it until
-        /// lined up), the legs' speed from the same profile (<see cref="Arrival.Legs"/>). The agent's own braking is off for the move (see
+        /// lined up), the legs given the body's own speed (K2, ruled 2026-12-04: no lead; Pace.Set plays it). The agent's own braking is off for the move (see
         /// Walk). The distance left is the least of the plan's line left and the flat distance along the battle's planned path
         /// (<see cref="Arrival.Left"/>, ruled 2026-11-28), never the agent's remainingDistance: with legs queued (F3), the joined path from
         /// the present leg <see cref="_now"/>; with no path, the flat distance to the goal.</summary>
@@ -407,13 +421,14 @@ namespace SecondFace.Game.Play
             var s = Mathf.Min(top, limit);
             _t55Limit = limit; _t55Top = top; _t55Pace = pace;   // TEMP r55 (G3, G4)
             if (Unit?.C?.Id == "npc_sh_16" && _plan != null && _plan.Line.Count >= 2) Debug.Log($"TRACE53J: npc_sh_16 f{Time.frameCount} along {_along} left {left:0.0000} limit {limit:0.0000} top {top:0.0000} s {s:0.0000} pace {pace:0.0000} v {v.magnitude:0.0000} | now {(_now == null ? "null" : $"{_now.Count} pts to {_now[_now.Count - 1]:F4}")} joined {_joined.Count} pts was {(_was == null ? "null" : $"{_was.Count} pts")} at {at:F4}");   // TEMP r53 (T52a)
+            if (_plan != null && _plan.Line.Count >= 2) T57Line(at, s);   // TEMP r57 (J1)
             if (_t42First) { _t42First = false; Debug.Log($"TRACE42n: {Unit?.C?.Id} f{Time.frameCount} a walk's first frame: the agent's speed read {ag.speed:0.0000} (the walk's own {pace:0.0000}), isStopped {ag.isStopped}, hasPath {ag.hasPath}, pending {ag.pathPending}; commanded {s:0.0000}"); }   // TEMP u50b2 (R1)
             ag.speed = s; _cmdDt = Time.deltaTime;
             // (Q1, ruled 2026-12-03) a planned walk is driven by displacement in the frame it is commanded (Step); a walk with no plan as before
             if (_plan != null && _plan.Line.Count >= 2) return Step(ag, s, left, damp);
             Command(ag, s, v.magnitude, pace);
-            T55Log(ag, s, left, Time.deltaTime, 0f, v.magnitude, Arrival.Legs(v.magnitude, left, damp), "commanded");   // TEMP r55 (G3, G4)
-            return Arrival.Legs(v.magnitude, left, damp);
+            T55Log(ag, s, left, Time.deltaTime, 0f, v.magnitude, v.magnitude, "commanded");   // TEMP r55 (G3, G4)
+            return v.magnitude;
         }
 
         /// <summary>(Q1, ruled 2026-12-03) One frame of a planned walk, by displacement in the frame it is commanded: min(left, s x dt) metres
@@ -458,9 +473,9 @@ namespace SecondFace.Game.Play
             _stepAt = ag.transform.position;
             T45Clear(ag);   // TEMP u50b4 (S5)
             _vNow = dt > 0f ? took / dt : 0f;
-            T55Log(ag, s, left, dt, took, _vNow, Arrival.Legs(_vNow, left, damp), "stepped");   // TEMP r55 (G3, G4)
+            T55Log(ag, s, left, dt, took, _vNow, _vNow, "stepped");   // TEMP r55 (G3, G4)
             StepFrames++; _stepN++;
-            return Arrival.Legs(_vNow, left, damp);
+            return _vNow;
         }
 
         /// <summary>(Q1) The most a planned step and the body's move may differ by float alone (m): two roundings of a place within 64 m of

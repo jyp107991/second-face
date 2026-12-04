@@ -180,8 +180,34 @@ namespace SecondFace.Game.Fighting
             public string Data = "";
             public int Keys;
             public const int Stride = 15;
+            /// <summary>(K1 b (2), ruled 2026-12-04) Each ankle in the body root's frame, as the runtime turns and shifts the hips, at
+            /// every sample of the bake (uniform in normalized time, one a frame of the clip): x, y, z a sample, packed as
+            /// <see cref="Data"/>; empty: not baked.</summary>
+            public string FootL = "", FootR = "";
 
-            [System.NonSerialized] private float[] _f;
+            [System.NonSerialized] private float[] _f, _footL, _footR;
+
+            /// <summary>An ankle (<see cref="FootL"/>, <see cref="FootR"/>) at a normalized time, between the samples eased linearly; false
+            /// when not baked.</summary>
+            public bool Foot(bool left, float t, out Vector3 at)
+            {
+                at = Vector3.zero;
+                var f = left ? _footL ??= Unpack(FootL) : _footR ??= Unpack(FootR);
+                var n = f.Length / 3;
+                if (n == 0) return false;
+                var x = Mathf.Clamp01(t) * (n - 1); var lo = Mathf.Min(n - 1, Mathf.FloorToInt(x)); var hi = Mathf.Min(n - 1, lo + 1);
+                at = Vector3.Lerp(new Vector3(f[3 * lo], f[3 * lo + 1], f[3 * lo + 2]), new Vector3(f[3 * hi], f[3 * hi + 1], f[3 * hi + 2]), x - lo);
+                return true;
+            }
+
+            private static float[] Unpack(string s)
+            {
+                if (string.IsNullOrEmpty(s)) return new float[0];
+                var bytes = System.Convert.FromBase64String(s);
+                var f = new float[bytes.Length / 4];
+                System.Buffer.BlockCopy(bytes, 0, f, 0, f.Length * 4);
+                return f;
+            }
 
             public float[] Floats()
             {
@@ -269,6 +295,18 @@ namespace SecondFace.Game.Fighting
             if (c?.Turns == null || skeleton == null) return false;
             foreach (var tu in c.Turns)
                 if (tu != null && tu.Skeleton == skeleton) { tu.At(t, out hips, out thighL, out thighR, out shift); return true; }
+            return false;
+        }
+
+        /// <summary>(K1 b (2)) Where a clip has each ankle at a normalized time on a body skeleton, in the body root's frame (its baked
+        /// plant: <see cref="ClipTurn.FootL"/>); false when the clip or skeleton has none baked.</summary>
+        public bool PlantOf(string clip, string skeleton, float t, out Vector3 footL, out Vector3 footR)
+        {
+            footL = footR = Vector3.zero;
+            var c = ClipOf(clip);
+            if (c?.Turns == null || skeleton == null) return false;
+            foreach (var tu in c.Turns)
+                if (tu != null && tu.Skeleton == skeleton) return tu.Foot(true, t, out footL) && tu.Foot(false, t, out footR);
             return false;
         }
 

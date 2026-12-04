@@ -48,14 +48,56 @@ namespace SecondFace.Tests
         /// <summary>The scatter of a body's step against the speed commanded for it in one frame (m; H1, ruled 2026-12-04): the step read flat,
         /// as the judge reads it, less the commanded speed times the frame's time. Its bound as measured in T55 (relaunch 55): 90 turn steps of
         /// npc_rd_t2's 6 m move, max 7.5 µm, sd 3.7 µm (8-16 float32 steps at 5-6 m from the origin). The synthetic
-        /// <see cref="AStepAtAConstantCommandedSpeedIsReadWithinTheJudgesTolerance"/> measures it over 1000 steps or more at a constant
-        /// commanded speed through the game's own chain at a fight's distance from the origin; its observed bound is to be set here.</summary>
+        /// <see cref="AStepAtAConstantCommandedSpeedIsReadWithinTheJudgesTolerance"/> (T56, relaunch 56) measured the pure scatter over 1000
+        /// steps at a constant commanded speed through the game's own chain within 6.27 m of the origin: max 4.04 µm, mean 0.05 µm, sd 2.27 µm.
+        /// The bound kept is the real fights' 7.5 µm, above the synthetic's (ruled 2026-12-04, H1 closed). The judge is there to catch a body
+        /// visibly braking at a joint: 7.5 µm in a step of 0.14-0.19 m is under 0.01% of the speed, far below anything seen.</summary>
         private const float StepScatter = 7.5e-6f;
 
         /// <summary>The judge's tolerance on a speed read from one frame's step of time <paramref name="dt"/> against the speed the game
         /// commands (m/s; H1, ruled 2026-12-04): the step's scatter over the frame's time. The judge's turn speed is the game's own (both from
         /// the commanded pace), so no judge-game difference is added (the former JudgeTurnError, 1e-4 m/s, came from the measured approach).</summary>
         private static float SpeedTol(float dt) => StepScatter / Mathf.Max(1e-4f, dt);
+
+        /// <summary>(K2, ruled 2026-12-04) The speed the locomotion's legs play this frame (m/s): each clip the Animator weights on its base
+        /// layer at its ground speed on this body at its own cadence (Pace.Nominal's terms: a gait's Speed x its stride x the body's hip over
+        /// its actor's; an idle 0), times LocoRate. The clips are told by object, their assets (Motion/&lt;gait&gt;.fbx: every take is named
+        /// "Scene"). NaN outside the locomotion (or its fight copy, the stance base) and in the base layer's transitions, its own entry and exit.</summary>
+        private static float Played(Animator a)
+        {
+            if (a == null || a.runtimeAnimatorController == null || a.IsInTransition(0)) return float.NaN;
+            var st = a.GetCurrentAnimatorStateInfo(0);
+            if (st.shortNameHash != LocoHash && st.shortNameHash != StanceBaseHash) return float.NaN;
+            var hip = SecondFace.Game.People.Pace.Hip(a); var female = SecondFace.Game.People.Pace.Female(a); var clips = SecondFace.Game.People.Pace.ClipsOf(a);
+            var v = 0f;
+            foreach (var ci in a.GetCurrentAnimatorClipInfo(0))
+            {
+                var g = GaitOf(ci.clip); if (g == null) continue;   // an idle
+                var c = System.Array.FindIndex(clips, x => x.Name == g);
+                if (c < 0) return float.NaN;   // a gait of another set: not this body's blend
+                v += ci.weight * clips[c].Speed * SecondFace.Game.People.Pace.Stride(g, female) * Mathf.Max(0.3f, hip) / clips[c].Hip;
+            }
+            return v * a.GetFloat("LocoRate");
+        }
+        private static readonly int LocoHash = Animator.StringToHash("Locomotion"), StanceBaseHash = Animator.StringToHash(CombatMotion.StanceBase);
+        private static readonly Dictionary<AnimationClip, string> Gaits = new();
+        /// <summary>A clip's gait by its asset (Motion/&lt;gait&gt;.fbx), null for any clip that is no gait of any set (an idle).</summary>
+        private static string GaitOf(AnimationClip c)
+        {
+            if (c == null) return null;
+            if (Gaits.TryGetValue(c, out var g)) return g;
+            var n = System.IO.Path.GetFileNameWithoutExtension(UnityEditor.AssetDatabase.GetAssetPath(c));
+            var any = SecondFace.Game.People.Pace.MenSets.Concat(SecondFace.Game.People.Pace.WomenSets).SelectMany(s => s).Any(x => x.Name == n);
+            return Gaits[c] = any ? n : null;
+        }
+        /// <summary>(K2) The judge's bound on the played speed against the body's (m/s): the gate's own per-frame limit on a walking planted
+        /// foot's slide (<see cref="HumanMotionGateTests"/>' WalkLimits, W1's Over, cm/s), read from it, not copied: a difference in speed
+        /// between the legs and the body is a planted foot sliding at that speed.</summary>
+        private static float WalkSlideOver()
+        {
+            var f = typeof(HumanMotionGateTests).GetField("WalkLimits", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
+            return ((HumanMotionGateTests.Lim[])f.GetValue(null)).First(l => l.M == "W1").Over / 100f;
+        }
 
         /// <summary>(S3 (ii)) A body's place along the planned path on the ground: the distance along its corners to the nearest point of
         /// their segments.</summary>
@@ -92,7 +134,7 @@ namespace SecondFace.Tests
             /// <summary>(B2) The move's id, from its MoveBegun.</summary>
             public int Id;
             public string Unit; public Vector3 From, Goal; public float Planned; public float Settle = -1f; public bool Done;
-            public readonly List<Vector3> At = new(); public readonly List<float> Dt = new(); public readonly List<float> Speed = new();
+            public readonly List<Vector3> At = new(); public readonly List<float> Dt = new(); public readonly List<float> Speed = new(); public readonly List<float> Played = new();
             public Transform Body; public Animator Animator; public int EndAt = -1; public float EndTime = -1f; public bool Cut;
             public readonly List<Vector3> Corners = new();
             /// <summary>F3: walked on into the same unit's next move (<see cref="Next"/>) through its goal, in the frame it ended; its
@@ -998,6 +1040,7 @@ namespace SecondFace.Tests
                     if (m.Body == null || (m.Done && ((m.Cut && m.At.Count > m.EndAt) || Time.time - m.EndTime > AfterSeconds))) continue;   // (a cut move keeps its end frame)
                     var p = m.Body.position; m.At.Add(new Vector3(p.x, 0f, p.z)); m.Dt.Add(Time.deltaTime);
                     m.Speed.Add(m.Animator != null ? m.Animator.GetFloat("Speed") : float.NaN);
+                    m.Played.Add(Played(m.Animator));   // (K2)
                     m.T55F.Add(Time.frameCount);   // TEMP r55 (G3, G4)
                     if (m.Done && m.Unit == "pc" && Mathf.Abs(m.Planned - 1.5f) < 0.01f) T54Pc(m);   // TEMP r54 (T52a2 ii)
                     if (!m.Done && Sneaks(m.Animator)) m.Sneak = true;
@@ -2275,7 +2318,7 @@ namespace SecondFace.Tests
             var turns = 0; var turnWorst = 0f; var turnWho = "";
             int stepsData = 0, stepsBody = 0, stepsPhysics = 0, stepsCut = 0, stepsOff = 0; var stepGapMax = 0f; var stepGapWho = "";
             var lateralMax = 0f; var lateralWho = "";
-            var bad = new List<string>(); var seen = 0; var cut = 0; var joints = 0; var jointsOld = 0; var jointsC = 0; var jointCWorst = float.PositiveInfinity; var jointCWorstAt = ""; int markFrames = 0, goalDiffers = 0, yFrames = 0, yOff = 0; var metres = 0f;
+            var k2 = new List<float>(); var k2Worst = 0f; var k2WorstAt = ""; var bad = new List<string>(); var seen = 0; var cut = 0; var joints = 0; var jointsOld = 0; var jointsC = 0; var jointCWorst = float.PositiveInfinity; var jointCWorstAt = ""; int markFrames = 0, goalDiffers = 0, yFrames = 0, yOff = 0; var metres = 0f;
             var plans = new List<(double Ms, int Reads, int Turns, int Shrunk, int InPlace, int Held)>(); var meshLate = 0; var stalls = new List<string>();
             int standFrames = 0, pushed = 0; var standMax = 0f; var standWho = "";
             var carve0 = (Changes: walk.Combat.CarveChanges, Errors: walk.Combat.CarveErrors); walk.Combat.CarveFrames.Clear();
@@ -2592,24 +2635,24 @@ namespace SecondFace.Tests
                         for (var i = 1; i < hs.Count; i++)
                             if (hs[i] > hs[i - 1] * 1.15f + 0.05f) { bad.Add($"{who}: its speed rises past a turn it holds to ({hs[i - 1]:0.00} -> {hs[i]:0.00} m/s)"); break; }
                     }
-                    // the stop blend: the locomotion's Speed eases to a stand, its fall in a frame no faster than a person's stop decelerates
-                    // (ruled 2026-12-03, in physical units: a fall over a quarter of the walk's own Speed in a frame was dt-dependent, a
-                    // measurement defect): a fall counts past Arrival.Deceleration times the frame's time plus the judge's tolerance on a speed
-                    // read in a frame (SpeedTol, as at a joint). The arrival's last frame, the one the move ends in (its step bound by
-                    // Arrival.Top's never past the spot in a frame, left / dt), is judged by the stop's own end and settle checks, not by this one
+                    // (K2, ruled 2026-12-04) the legs cover the ground the body covers: in every frame of the move outside the locomotion's own
+                    // entry and exit (Played: NaN there), the speed the Animator plays against the body's own step; a difference is a planted
+                    // foot sliding at that speed, judged against the gate's own per-frame limit for a walking foot's slide (W1)
+                    var k2Bound = WalkSlideOver(); var k2Over = 0; var k2Max = 0f; var k2At = -1;
+                    for (var i = 1; i < Mathf.Min(m.Played.Count, m.At.Count); i++)
+                    {
+                        if (float.IsNaN(m.Played[i]) || m.Dt[i] <= 0f) continue;
+                        var dv = Mathf.Abs(m.Played[i] - (m.At[i] - m.At[i - 1]).magnitude / m.Dt[i]);
+                        k2.Add(dv); if (dv > k2Bound) k2Over++;
+                        if (dv > k2Max) { k2Max = dv; k2At = i; }
+                    }
+                    if (k2Max > k2Worst) { k2Worst = k2Max; k2WorstAt = $"{who} frame {k2At} of {m.At.Count} (end {end}): played {m.Played[k2At]:0.000}, Speed {m.Speed[k2At]:0.000}"; }
+                    if (k2Over > 0) bad.Add($"{who}: the legs play a speed off the body's by more than a walking foot's slide ({k2Bound:0.00} m/s, the gate's W1) in {k2Over} frames, at most {k2Max:0.000} m/s (frame {k2At}, the move's end {end})");
+                    // the stop: the locomotion's Speed at a stand half a second after it
                     var spFrom = last.Count > 0 ? last[0] : end;
                     var spAt = Enumerable.Range(spFrom, Mathf.Max(0, m.Speed.Count - spFrom)).Where(i => !float.IsNaN(m.Speed[i])).ToList();
                     if (spAt.Count > 2)
                     {
-                        for (var q = 1; q < spAt.Count; q++)
-                        {
-                            int i0 = spAt[q - 1], i1 = spAt[q];
-                            if (i1 == end) continue;
-                            var spDt = 0f; for (var i = i0 + 1; i <= i1; i++) spDt += m.Dt[i];
-                            var spFall = m.Speed[i0] - m.Speed[i1]; var spAllow = Arrival.Deceleration * spDt + SpeedTol(spDt);
-                            if (spFall > spAllow) T55Drop(who, m, i0, i1);   // TEMP r55 (G4)
-                            if (spFall > spAllow) { bad.Add($"{who}: the locomotion's Speed drops {m.Speed[i0]:0.000} -> {m.Speed[i1]:0.000} in a frame (no stop blend: {spFall / Mathf.Max(1e-4f, spDt):0.00} m/s² over {spDt * 1000f:0} ms, past a stop's {Arrival.Deceleration:0.00} m/s² and the tolerance, {spAllow:0.0000} m/s allowed, frame {i1} of the move's end {end})"); break; }
-                        }
                         if (!m.Cut && m.Speed[spAt[^1]] > 0.15f) bad.Add($"{who}: the locomotion's Speed still {m.Speed[spAt[^1]]:0.00} half a second after the stop");
                         if (m.Cut) cut++;
                     }
@@ -2649,6 +2692,9 @@ namespace SecondFace.Tests
             Assert.That(cv.CarveChanges - carve0.Changes, Is.GreaterThan(0), "carves made and cleared (else the carving checks prove nothing)");
             Assert.That(cv.CarveErrors - carve0.Errors, Is.EqualTo(0), "no carve change unverified within its turn's presentation");
             Assert.That(cv.CarveFrames.DefaultIfEmpty(0).Max(), Is.LessThanOrEqualTo(1), "every carve made or cleared within a frame");
+            { var k2s = k2.OrderBy(x => x).ToList();
+              Debug.Log($"FightMoveTests K2: the legs' played speed against the body's over {k2s.Count} frames: p98 {(k2s.Count > 0 ? k2s[Mathf.Min(k2s.Count - 1, (int)(0.98f * k2s.Count))] : 0f):0.0000} "
+                  + $"max {(k2s.Count > 0 ? k2s[^1] : 0f):0.0000} m/s (at {k2WorstAt}), over the bound {WalkSlideOver():0.00} m/s in {k2s.Count(x => x > WalkSlideOver())}"); }
             Debug.Log($"FightMoveTests C: {joints} joints: {jointsOld} braked under the old judge, {jointsC} under C; C's least slack {jointCWorst:0.0000} m/s at {jointCWorstAt}");
             Debug.Log($"FightMoveTests: {joints} joints; the mover's marks read in {markFrames} frames ({goalDiffers} foes' marks the goal's would have got wrong); the rules' height in {yFrames} frames ({yOff} with the body more than 2 cm off its place's height); {bad.Count} findings");
             string Spread(IEnumerable<double> xs) { var l = xs.OrderBy(x => x).ToList(); return l.Count == 0 ? "none" : $"median {l[l.Count / 2]:0.000}, p99 {l[Mathf.Min(l.Count - 1, (int)(0.99 * l.Count))]:0.000}, max {l[^1]:0.000}"; }
