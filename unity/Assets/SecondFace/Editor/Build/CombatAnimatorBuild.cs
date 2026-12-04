@@ -287,7 +287,11 @@ namespace SecondFace.EditorTools
         // ------------------------------------------------------------------------------------------- the clips' turns
 
         /// <summary>The turns' bake (its version is in <see cref="TurnStamp"/>: a change here bakes again).</summary>
-        public const int TurnBake = 4;   // 4: each clip's ankles baked beside its turn (K1 b (2), 2026-12-04)
+        /// <summary>(K1 a) The bake's own check of the feet's take yaw (<see cref="BakeYaw"/>): a clip that bakes its root rotation into
+        /// its pose keeps a still root, so the root's turn read from its body curves over the pose played must stay within this (degrees)
+        /// over the whole clip, or the bake fails (the reading of the take's root is wrong, and nothing is written).</summary>
+        public const float TakeRootTolDeg = 0.5f;
+        public const int TurnBake = 5;   // 4: each clip's ankles baked beside its turn (K1 b (2), 2026-12-04); 5: each clip's feet's yaw in the take's own world (K1 a, 2026-12-04)
         public const string CatalogPath = "Assets/SecondFace/People/Rocketbox/RocketboxCatalog.asset";
         /// <summary>The keys kept: a key between two kept ones is left out where easing between them errs by less than this
         /// (degrees, m).</summary>
@@ -353,9 +357,10 @@ namespace SecondFace.EditorTools
             foreach (var (k, v) in skels) log.AppendLine($"  skeleton {k}: {v.Ids.Count} people ({string.Join(", ", v.Ids)})");
             var want = new HashSet<string>(clips);
             int keys = 0, samples = 0; var worst = 0f; var worstShift = 0f; var worstThigh = 0f; var worstResidual = 0f; var worstAt = "";
+            int yawClips = 0, yawSamples = 0, inPose = 0, extracted = 0; var worstRoot = 0f; var worstRootAt = ""; var failed = new List<string>();
             foreach (var f in facts)
             {
-                if (f == null || !want.Contains(f.Name)) { if (f != null) f.Turns = new CombatSet.ClipTurn[0]; continue; }
+                if (f == null || !want.Contains(f.Name)) { if (f != null) { f.Turns = new CombatSet.ClipTurn[0]; f.YawL = f.YawR = ""; } continue; }
                 var l = new List<CombatSet.ClipTurn>();
                 foreach (var (k, v) in skels)
                 {
@@ -367,8 +372,31 @@ namespace SecondFace.EditorTools
                     log.AppendLine(string.Format(System.Globalization.CultureInfo.InvariantCulture, "  {0} on {1}: {2} samples, {3} keys, hips up to {4:0.0}°, thighs up to {5:0.0}°, shift up to {6:0.0} cm, shanks and feet left within {7:0.00}°", f.Name, k, n, tu.Keys, maxDeg, maxThigh, maxShift * 100f, residual));
                 }
                 f.Turns = l.ToArray();
+                // (K1 a, ruled 2026-12-04) the feet's yaw in the take's own world, once a clip (the clip on its own actor: no skeleton's)
+                if (BakeYaw($"{CombatMotion.Folder}/{f.Name}.fbx", Clip(f.Name), out var yl, out var yr, out var rootTurn, out var rootCurve, out var spanL, out var spanR, out var rootInPose))
+                {
+                    f.YawL = CombatSet.ClipTurn.Pack(yl); f.YawR = CombatSet.ClipTurn.Pack(yr); yawClips++; yawSamples += yl.Length;
+                    log.AppendLine(string.Format(System.Globalization.CultureInfo.InvariantCulture, "  {0}: the feet's take yaw, {1} samples, left over {2:0.0}°, right over {3:0.0}°; root rotation {4}; the take's root turned up to {5:0.000}° ({6})",
+                        f.Name, yl.Length, spanL, spanR, rootInPose ? "in the pose" : "extracted", rootTurn, rootCurve ? "its body curves over the pose played" : "NO body curves: the pose played alone"));
+                    // (the check) a root baked into the pose stays still; an extracted root's turn can only be read from the body curves
+                    if (rootInPose)
+                    {
+                        inPose++;
+                        if (rootTurn > worstRoot) { worstRoot = rootTurn; worstRootAt = f.Name; }
+                        if (rootTurn > TakeRootTolDeg) failed.Add(string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0} (root in the pose turned {1:0.000}°)", f.Name, rootTurn));
+                    }
+                    else { extracted++; if (!rootCurve) failed.Add($"{f.Name} (root rotation extracted and no body curves to read it from)"); }
+                }
+                else { f.YawL = f.YawR = ""; log.AppendLine($"  {f.Name}: no take yaw baked (no clip or humanoid avatar)"); }
             }
             var stamp = TurnStamp(clips, skels.Keys);
+            log.AppendLine(string.Format(System.Globalization.CultureInfo.InvariantCulture, "  the feet's take yaw for {0} clips, {1} samples a foot ({2:0.0} KB as floats); {3} with the root rotation in the pose, their root's turn at most {4:0.000}° ({5}, the bound {6:0.0}°), {7} with it extracted",
+                yawClips, yawSamples, yawSamples * 2 * 4 / 1024f, inPose, worstRoot, worstRootAt, TakeRootTolDeg, extracted));
+            if (failed.Count > 0)
+            {
+                Debug.Log(log.ToString());
+                throw new System.InvalidOperationException($"CombatAnimatorBuild: the feet's take yaw failed its check on {failed.Count} clip(s), nothing written: {string.Join("; ", failed)}");
+            }
             log.AppendLine(string.Format(System.Globalization.CultureInfo.InvariantCulture, "  {0} keys of {1} samples ({2:0.0} KB as floats); the largest hips turn {3:0.0}° ({4}), thighs {5:0.0}°, shift {6:0.0} cm; shanks and feet left within {7:0.00}°; stamp {8}",
                 keys, samples, keys * CombatSet.ClipTurn.Stride * 4 / 1024f, worst, worstAt, worstThigh, worstShift * 100f, worstResidual, stamp));
             Debug.Log(log.ToString());
@@ -389,6 +417,101 @@ namespace SecondFace.EditorTools
 
         public static CombatSet.ClipTurn BakeTurn(string clipName, string skeleton, GameObject bodyPrefab, out int samples, out float maxDeg, out float maxShift, out float maxThigh, out float residual) =>
             BakeTurnAt($"{CombatMotion.Folder}/{clipName}.fbx", Clip(clipName), skeleton, bodyPrefab, out samples, out maxDeg, out maxShift, out maxThigh, out residual);
+
+        /// <summary>
+        /// (K1 a, ruled 2026-12-04) A clip's feet's yaw in the take's own world (<see cref="CombatSet.ClipFacts.YawL"/>,
+        /// <see cref="CombatSet.ClipFacts.YawR"/>): the clip played bare (no Foot IK, no runtime system) on its own actor (the clip
+        /// file's avatar), at every frame of the clip; at each, each foot's heading (ankle to toes, flat; an actor with no toes: the
+        /// foot's forward in its muscle-zero pose) in the actor's root frame, plus the take's root's yaw: the body's rotation as the
+        /// clip records it (its RootQ curves) over the body's rotation in the pose played, which is played about the root (a clip that
+        /// bakes its root rotation into the pose keeps a still root: <paramref name="rootTurn"/> is then the check, near 0; one that
+        /// extracts it has the take's turn there). Unwrapped, in degrees. <paramref name="spanL"/>, <paramref name="spanR"/>: each
+        /// foot's range over the clip. False: no clip, model or humanoid avatar.
+        /// </summary>
+        public static bool BakeYaw(string path, AnimationClip clip, out float[] yawL, out float[] yawR, out float rootTurn, out bool rootCurve, out float spanL, out float spanR, out bool rootInPose)
+        {
+            yawL = yawR = null; rootTurn = 0f; rootCurve = false; spanL = spanR = 0f; rootInPose = false;
+            var own = AssetDatabase.LoadAllAssetsAtPath(path).OfType<Avatar>().FirstOrDefault();
+            var model = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            if (clip == null || own == null || !own.isHuman || model == null) return false;
+            // (the clip's import setting: its root rotation baked into the pose, "Root Transform Rotation: Bake Into Pose")
+            rootInPose = AnimationUtility.GetAnimationClipSettings(clip).loopBlendOrientation;
+            var actor = Object.Instantiate(model); actor.hideFlags = HideFlags.HideAndDontSave;
+            PlayableGraph g = default;
+            HumanPoseHandler hp = null;
+            try
+            {
+                foreach (var mb in actor.GetComponentsInChildren<MonoBehaviour>(true)) mb.enabled = false;
+                var a = actor.GetComponentInChildren<Animator>();
+                if (a == null) a = actor.AddComponent<Animator>();
+                a.avatar = own;
+                a.runtimeAnimatorController = null; a.applyRootMotion = false; a.cullingMode = AnimatorCullingMode.AlwaysAnimate; a.enabled = true;
+                actor.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
+                a.Rebind();
+                var feet = new[] { a.GetBoneTransform(HumanBodyBones.LeftFoot), a.GetBoneTransform(HumanBodyBones.RightFoot) };
+                var toes = new[] { a.GetBoneTransform(HumanBodyBones.LeftToes), a.GetBoneTransform(HumanBodyBones.RightToes) };
+                if (feet[0] == null || feet[1] == null) return false;
+                hp = new HumanPoseHandler(a.avatar, a.transform);
+                var pose = new HumanPose();
+                // each foot's own line to its toes, in the foot's frame (rigid: the same at every frame); with no toes, the foot's forward
+                // in the actor's muscle-zero pose
+                var along = new Vector3[2];
+                hp.GetHumanPose(ref pose);
+                for (var i = 0; i < pose.muscles.Length; i++) pose.muscles[i] = 0f;
+                pose.bodyRotation = Quaternion.identity;
+                hp.SetHumanPose(ref pose);
+                for (var j = 0; j < 2; j++)
+                    along[j] = toes[j] != null ? feet[j].InverseTransformPoint(toes[j].position).normalized
+                        : Quaternion.Inverse(Quaternion.Inverse(a.transform.rotation) * feet[j].rotation) * Vector3.forward;
+                // the body's rotation as the take recorded it
+                AnimationCurve Curve(string prop)
+                {
+                    foreach (var b in AnimationUtility.GetCurveBindings(clip))
+                        if (b.path == "" && b.type == typeof(Animator) && b.propertyName == prop) return AnimationUtility.GetEditorCurve(clip, b);
+                    return null;
+                }
+                var qx = Curve("RootQ.x"); var qy = Curve("RootQ.y"); var qz = Curve("RootQ.z"); var qw = Curve("RootQ.w");
+                rootCurve = qx != null && qy != null && qz != null && qw != null;
+                g = PlayableGraph.Create("take yaw bake"); g.SetTimeUpdateMode(DirectorUpdateMode.Manual);
+                var o = AnimationPlayableOutput.Create(g, "o", a);
+                var cp = AnimationClipPlayable.Create(g, clip); cp.SetApplyFootIK(false); cp.SetSpeed(1f);
+                o.SetSourcePlayable(cp); g.Play();
+                static float Heading(Vector3 v) => Mathf.Atan2(v.x, v.z) * Mathf.Rad2Deg;
+                var n = Mathf.Max(2, Mathf.RoundToInt(clip.length * clip.frameRate) + 1);
+                yawL = new float[n]; yawR = new float[n];
+                var outs = new[] { yawL, yawR };
+                var root0 = 0f; var rootPrev = 0f; var rootU = 0f;
+                for (var i = 0; i < n; i++)
+                {
+                    var t = i / (float)(n - 1);
+                    var time = Mathf.Min(t * clip.length, clip.length - 1e-4f);
+                    cp.SetTime(time); cp.SetDone(false); g.Evaluate(0f);
+                    var root = 0f;
+                    if (rootCurve)
+                    {
+                        hp.GetHumanPose(ref pose);
+                        var body = Quaternion.Normalize(new Quaternion(qx.Evaluate(time), qy.Evaluate(time), qz.Evaluate(time), qw.Evaluate(time)));
+                        root = Heading(body * Quaternion.Inverse(pose.bodyRotation) * Vector3.forward);
+                    }
+                    if (i == 0) { root0 = rootPrev = rootU = root; }
+                    else { rootU += Mathf.DeltaAngle(rootPrev, root); rootPrev = root; }
+                    rootTurn = Mathf.Max(rootTurn, Mathf.Abs(rootU - root0));
+                    for (var j = 0; j < 2; j++)
+                    {
+                        var h = root + Heading(Quaternion.Inverse(a.transform.rotation) * feet[j].rotation * along[j]);
+                        outs[j][i] = i == 0 ? h : outs[j][i - 1] + Mathf.DeltaAngle(outs[j][i - 1], h);
+                    }
+                }
+                spanL = yawL.Max() - yawL.Min(); spanR = yawR.Max() - yawR.Min();
+                return true;
+            }
+            finally
+            {
+                hp?.Dispose();
+                if (g.IsValid()) g.Destroy();
+                Object.DestroyImmediate(actor);
+            }
+        }
 
         /// <summary><see cref="BakeTurn"/> for a clip in any model file (its own actor: that file's avatar).</summary>
         public static CombatSet.ClipTurn BakeTurnAt(string path, AnimationClip clip, string skeleton, GameObject bodyPrefab, out int samples, out float maxDeg, out float maxShift, out float maxThigh, out float residual)

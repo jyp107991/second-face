@@ -154,6 +154,38 @@ namespace SecondFace.Game.Fighting
             /// <summary>The clip's turn back onto its actor's pose, one per body skeleton (<see cref="ClipTurn"/>); empty for a
             /// clip the fight's whole-body layer never plays.</summary>
             public ClipTurn[] Turns = new ClipTurn[0];
+            /// <summary>(K1 a, ruled 2026-12-04) Each foot's yaw in the take's own world: the clip on its own actor (the clip file's
+            /// avatar, bare), the foot's heading (ankle to toes, flat) turned by the take's root as it turned in the capture, in degrees,
+            /// unwrapped, at every sample of the bake (uniform in normalized time, one a frame of the clip), as little-endian floats in
+            /// base 64; empty: not baked (a clip the whole-body layer never plays). The loaded foot's ball pivot reads only this.</summary>
+            public string YawL = "", YawR = "";
+
+            [System.NonSerialized] private float[] _yawL, _yawR;
+
+            /// <summary>A foot's take yaw (<see cref="YawL"/>, <see cref="YawR"/>) at a state's raw normalized time: a loop's whole
+            /// cycles carry the cycle's own net turn, a one-shot's ends are held; between the samples eased linearly; false when not
+            /// baked.</summary>
+            public bool Yaw(bool left, float t, bool loop, out float deg)
+            {
+                deg = 0f;
+                var f = left ? _yawL ??= Floats(YawL) : _yawR ??= Floats(YawR);
+                var n = f.Length;
+                if (n < 2) return false;
+                var whole = 0f;
+                if (loop) { var c = Mathf.Floor(t); whole = c * (f[n - 1] - f[0]); t -= c; }
+                var x = Mathf.Clamp01(t) * (n - 1); var lo = Mathf.Min(n - 1, Mathf.FloorToInt(x)); var hi = Mathf.Min(n - 1, lo + 1);
+                deg = whole + Mathf.Lerp(f[lo], f[hi], x - lo);
+                return true;
+            }
+
+            private static float[] Floats(string s)
+            {
+                if (string.IsNullOrEmpty(s)) return new float[0];
+                var bytes = System.Convert.FromBase64String(s);
+                var f = new float[bytes.Length / 4];
+                System.Buffer.BlockCopy(bytes, 0, f, 0, f.Length * 4);
+                return f;
+            }
         }
 
         /// <summary>

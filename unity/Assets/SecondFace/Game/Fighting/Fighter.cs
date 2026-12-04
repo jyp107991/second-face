@@ -1322,8 +1322,9 @@ namespace SecondFace.Game.Fighting
             // (K1 a) the unloaded foot steps first: the loaded one waits while the unloaded one is due to step
             bool Due(Foot f, Transform t) => f.Pinned && !f.Stepping && !f.Carry && Flat(t.position - f.Pin).magnitude > Replant * k;
             var waitL = _loadedL && Due(_fr, _footR); var waitR = !_loadedL && Due(_fl, _footL);
-            var wantL = Place(ref _fl, ref _fr, _footL.position, eL, dt, pin, k, liftL, _loadedL, waitL, BallOff(_footL, _ballL));
-            var wantR = Place(ref _fr, ref _fl, _footR.position, eR, dt, pin, k, liftR, !_loadedL, waitR, BallOff(_footR, _ballR));
+            TakeYaw(out var yawL, out var yawR);   // (K1 a, ruled 2026-12-04)
+            var wantL = Place(ref _fl, ref _fr, _footL.position, eL, dt, pin, k, liftL, _loadedL, waitL, BallOff(_footL, _ballL), yawL);
+            var wantR = Place(ref _fr, ref _fl, _footR.position, eR, dt, pin, k, liftR, !_loadedL, waitR, BallOff(_footR, _ballR), yawR);
             var rotL = _footL.rotation; var rotR = _footR.rotation;
             TwoBone.Solve(_upL, _loL, _footL, wantL, w, _loL.position + Front * 0.3f);
             TwoBone.Solve(_upR, _loR, _footR, wantR, w, _loR.position + Front * 0.3f);
@@ -1358,7 +1359,7 @@ namespace SecondFace.Game.Fighting
 
         /// <summary>Where a foot goes (its ankle): down on its ground where the clip has it down (<paramref name="e"/>: its lowest
         /// sole point over its ground now), held, stepped or following as <see cref="Feet"/> says.</summary>
-        private Vector3 Place(ref Foot f, ref Foot o, Vector3 a, float e, float dt, bool pin, float k, bool lifted, bool loaded, bool wait, Vector3 ballOff)
+        private Vector3 Place(ref Foot f, ref Foot o, Vector3 a, float e, float dt, bool pin, float k, bool lifted, bool loaded, bool wait, Vector3 ballOff, float takeYaw)
         {
             // (a foot the clip's own record lifts is left as the clip has it, wherever its sole stands)
             var down = lifted ? 0f : Mathf.Clamp01((0.04f - e) / 0.02f);
@@ -1370,8 +1371,10 @@ namespace SecondFace.Game.Fighting
             // (N1 b, ruled 2026-12-04) a pin is set where the foot is as it plants (drawn: the clip's foot, less what is left of a release's ease;
             // the clip's own on the first frame drawn after a cull) and held there at once (its weight below)
             else if (!f.Pinned) { f.Pinned = true; f.Pin = _drawnAgain ? Flat(a) : Flat(Vector3.Lerp(a, f.Pin, f.W)); }
-            // (K1 a) the loaded foot pivots on its ball: as the clip turns the foot, its ankle's pin turns about the ball, which stays
-            if (was && f.Pinned && !f.Stepping && !f.Carry && loaded && f.HaveBall) { f.Pin += f.BallOff - ballOff; }
+            // (K1 a; ruled 2026-12-04) the loaded foot pivots on its ball as the TAKE's own foot turned (TakeYaw: the clip on its own actor):
+            // its ankle's pin turns about the ball, which stays, by that yaw only; the body's turn and the Animator's own turn of the foot
+            // move no pin; with no baked clip playing the yaw is 0 and the pin holds
+            if (was && f.Pinned && !f.Stepping && !f.Carry && loaded && f.HaveBall && takeYaw != 0f) { f.Pin += f.BallOff - Quaternion.AngleAxis(takeYaw, Vector3.up) * f.BallOff; }
             f.BallOff = ballOff; f.HaveBall = true;
             // (a body set down somewhere else, an undo or a fall's rise: its feet come down where it is now)
             if (f.Pinned && Flat(a - f.Pin).sqrMagnitude > 0.25f) { f.Pin = Flat(a); f.Stepping = false; f.Carry = false; f.Hurry = false; }
@@ -1425,6 +1428,66 @@ namespace SecondFace.Game.Fighting
         }
 
         private static void Step(ref Foot f) { f.Stepping = true; f.From = f.Pin; f.T = 0f; f.Hurry = false; }
+
+        // (K1 a, ruled 2026-12-04) the full layer's states on the last frame TakeYaw ran: (state, raw normalized time), the current's first
+        private readonly List<AnimatorClipInfo> _yawClips = new();
+        private int _yawFrame = -1, _yawH0, _yawH1;
+        private float _yawT0, _yawT1;
+
+        /// <summary>(K1 a, ruled 2026-12-04) How far each foot of the take turned since the last frame (degrees): over the full layer's
+        /// states (the current and, in a crossfade, the next; one clip each), each state's clip's baked yaw in the take's own world
+        /// (CombatSet.ClipFacts.YawL/YawR: the clip on its own actor) from its normalized time on the last frame to its normalized time
+        /// now, weighted by the Animator's own weight for that clip: AnimatorClipInfo.weight, read with GetCurrentAnimatorClipInfo
+        /// (the current state) and GetNextAnimatorClipInfo (the next) on the full layer, within the layer: the outgoing and incoming
+        /// clips' shares of the crossfade (the layer's own weight is the feet pass's, applied once by the IK). A state with no baked
+        /// yaw, one not playing on the last frame, or one gone back in time (begun again) adds nothing: with no baked clip playing the
+        /// yaw is 0 and the pin holds.</summary>
+        private void TakeYaw(out float left, out float right)
+        {
+            left = right = 0f;
+            if (_a == null || _full < 0 || Set == null) return;
+            var frame = Time.frameCount;
+            var last = _yawFrame == frame - 1;
+            var cur = _a.GetCurrentAnimatorStateInfo(_full);
+            var inT = _a.IsInTransition(_full);
+            var nxt = inT ? _a.GetNextAnimatorStateInfo(_full) : default;
+            if (last)
+            {
+                if (StateYaw(cur, false, out var l, out var r)) { left += l; right += r; }
+                if (inT && StateYaw(nxt, true, out l, out r)) { left += l; right += r; }
+            }
+            _yawFrame = frame;
+            _yawH0 = cur.shortNameHash; _yawT0 = cur.normalizedTime;
+            _yawH1 = inT ? nxt.shortNameHash : 0; _yawT1 = inT ? nxt.normalizedTime : 0f;
+        }
+
+        /// <summary>(K1 a) One full-layer state's share of <see cref="TakeYaw"/>; its time on the last frame from the slot of its own
+        /// role first (the current's, the next's), then the other's (a crossfade that ended: the next is current now), and only from a
+        /// slot of the same state (its hash): a state change never diffs two clips. Both times are the state's raw normalized times, so a
+        /// loop's delta runs across the wrap (CombatSet.ClipFacts.Yaw: the fraction, plus the cycle's net turn for each whole cycle,
+        /// also when a frame spans one).</summary>
+        private bool StateYaw(AnimatorStateInfo info, bool next, out float left, out float right)
+        {
+            left = right = 0f;
+            var h = info.shortNameHash; var t = info.normalizedTime;
+            float prev;
+            bool Slot(int sh, float st) => sh != 0 && sh == h && t >= st;
+            if (!next && Slot(_yawH0, _yawT0)) prev = _yawT0;
+            else if (Slot(_yawH1, _yawT1)) prev = _yawT1;
+            else if (next && Slot(_yawH0, _yawT0)) prev = _yawT0;
+            else return false;
+            if (!Names.TryGetValue(h, out var name)) return false;
+            var s = CombatMotion.State(name);
+            var c = s != null ? Set.ClipOf(s.ClipFor(Female)) : null;
+            if (c == null) return false;
+            if (!c.Yaw(true, t, info.loop, out var l1) || !c.Yaw(true, prev, info.loop, out var l0)
+                || !c.Yaw(false, t, info.loop, out var r1) || !c.Yaw(false, prev, info.loop, out var r0)) return false;
+            if (next) _a.GetNextAnimatorClipInfo(_full, _yawClips); else _a.GetCurrentAnimatorClipInfo(_full, _yawClips);
+            var w = 0f;
+            foreach (var ci in _yawClips) w += ci.weight;
+            left = w * (l1 - l0); right = w * (r1 - r0);
+            return true;
+        }
 
         /// <summary>(K1 a) A foot's ball from its ankle, flat, as the clip has the foot now.</summary>
         private static Vector3 BallOff(Transform foot, Vector3 ball) => Flat(foot.TransformPoint(ball) - foot.position);
