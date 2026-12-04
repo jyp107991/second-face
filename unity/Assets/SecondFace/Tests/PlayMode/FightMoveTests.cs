@@ -302,7 +302,8 @@ namespace SecondFace.Tests
         /// no more than it reaches from its start, sqrt(v0² + 2 x 6 m/s² x s)), on the chain's corners ahead as far as they are known, read on
         /// <paramref name="walk"/>, below the floor of the gait it plays turned in place; the walk's top over the move and that reach as well;
         /// and in <paramref name="held"/> the speed of a turn the chain's walk holds to before this joint ((b), the chain's route planned from
-        /// its start; none: infinity).</summary>
+        /// its start; none: infinity). The approach no faster than the judge's own route plan brings the walk into the joint from its turn
+        /// before it (<see cref="RouteApproach"/>, J1, ruled 2026-12-04).</summary>
         private static List<(float V, float R, float Phi, float Th, float Straight, bool Shrunk, bool Hold)> JointTurns(Move m, System.Func<Vector3, Vector3, bool> walk, out float top, out float reach, out float held)
         {
             var end = Mathf.Clamp(m.EndAt, 1, m.At.Count - 1);
@@ -320,7 +321,31 @@ namespace SecondFace.Tests
             var lands = new List<float>(); var rt = Turns(route, m.RouteV0, pace, m.TurnAccel, m.Radius, out _, walk, floor, pace, lands);
             held = float.PositiveInfinity;
             for (var i = 0; i < rt.Count; i++) if (rt[i].Hold && lands[i] <= at + 1e-4f) held = Mathf.Min(held, rt[i].V);
+            approach = Mathf.Min(approach, RouteApproach(rt, lands, at, m.TurnAccel));
             return Turns(ahead, approach, approach, m.TurnAccel, m.Radius, out _, walk, floor, pace);
+        }
+
+        /// <summary>(J1, ruled 2026-12-04) The speed a walk can bring into its joint by the judge's own route plan (<paramref name="rt"/>, from
+        /// the chain's start, with <paramref name="lands"/>: never the game's plan): where the plan has a turn before the joint and its next turn
+        /// begins at the joint's corner (<paramref name="at"/> along the route), that earlier turn's speed, on at <paramref name="a"/> over the
+        /// joint turn's straight: sqrt(V² + 2 a s), whether the plan turns the joint in an arc or in place. Otherwise (no earlier turn, or
+        /// the joint's corner turned as one with corners before it)
+        /// infinity, and the approach stays the pace and the reach from the start. Without it the judge took the pace into a joint a body
+        /// cannot reach it at: p63t64, 4242A/B npc_rd_t4's 3.41 m move, a 66.4° turn landing at 1.6739 m/s 0.4958 m before the 106.1° joint,
+        /// at 6 m/s² sqrt(1.6739² + 2 × 6 × 0.4958) = 2.9583 m/s at most, where the pace's 3.2 needs 0.620 m; the judge's floor there was the
+        /// arcs' room's 1.1350, model A from 2.9583 is 1.1027.</summary>
+        private static float RouteApproach(List<(float V, float R, float Phi, float Th, float Straight, bool Shrunk, bool Hold)> rt, List<float> lands, float at, float a)
+        {
+            for (var i = 1; i < rt.Count; i++)
+            {
+                // (where turn i's first corner stands along the route: the turn before it lands on the leg into that corner, its straight
+                // running to it; a turn turned in place lands on its corner)
+                var begins = lands[i - 1] + rt[i].Straight;
+                if (begins < at - 1e-3f) { if (lands[i] < at - 1e-3f) continue; return float.PositiveInfinity; }
+                if (begins > at + 1e-3f) return float.PositiveInfinity;
+                return Mathf.Sqrt(rt[i - 1].V * rt[i - 1].V + 2f * a * rt[i].Straight);
+            }
+            return float.PositiveInfinity;
         }
 
         private static int NearestSeg(IReadOnlyList<Vector3> c, Vector3 at)
@@ -575,6 +600,63 @@ namespace SecondFace.Tests
             }
             r.Have = pl != null && pl.Count >= 2; r.At = at; r.Time = Time.time; r.Prog = prog;
             return prog;
+        }
+
+        /// <summary>(J1, ruled 2026-12-04) The joint judge's floor is no faster than a walk can bring into its joint from the turn before it, by
+        /// the judge's own route plan: p63t64's 106.1° joint 0.4958 m after a 66.4° turn landing at 1.6739 m/s (at 6 m/s² 2.9583 m/s at most,
+        /// below the pace's 3.2), and sharp joints at other distances after an earlier turn: each joint turn at no more than model A from that
+        /// reachable approach (a 110° joint of the other hand, 0.3 to 1.2 m after a 60° turn). A joint with no turn before it keeps the floor from the pace and the reach from the start, as before.</summary>
+        [Test]
+        public void AJointsFloorIsNoFasterThanTheWalkReachesFromItsTurnBefore()
+        {
+            const float w = 0.28f, a = 6f, floor = 0.927f;
+            var jog = Walker.JogSpeed;
+            List<(float V, float R, float Phi, float Th, float Straight, bool Shrunk, bool Hold)> Judge(List<Vector3> inTo, List<Vector3> outOf, out Move m)
+            {
+                m = new Move { Unit = "j1", V0 = 0f, RouteV0 = 0f, Radius = w, TurnAccel = a, WalkFloor = floor, Sneak = false };
+                m.Corners.AddRange(inTo); m.Route.AddRange(inTo); m.At.AddRange(inTo); m.EndAt = inTo.Count - 1;
+                var n = new Move { Unit = "j1" }; n.Corners.AddRange(outOf); m.Next = n; m.Joined = true;
+                return JointTurns(m, null, out _, out _, out _);
+            }
+            // p63t64's move and the move after its joint, as recorded
+            var t64 = new List<Vector3> { new(-1f, 0f, 3f), new(-3f, 0f, 3.6278f), new(-3.4439f, 0f, 3.4439f), new(-3.9941f, 0f, 2.8117f) };
+            var t64n = new List<Vector3> { t64[^1], new(-3.4439f, 0f, 2.5561f), new(0.0974f, 0f, 0.9383f) };
+            var cases = new List<(string Name, List<Vector3> In, List<Vector3> Out)> { ("p63t64", t64, t64n) };
+            foreach (var s in new[] { 0.3f, 0.5f, 0.8f, 1.2f })
+            {
+                var c1 = Vector3.zero; var j = c1 + Dir(60f) * s;
+                // (the joint of the other hand: corners of one hand this close would be turned as one)
+                cases.Add(($"{s} m after a 60° turn", new List<Vector3> { -Dir(0f) * 6f, c1, j }, new List<Vector3> { j, j + Dir(-50f) * 0.6f, j + Dir(-50f) * 0.6f + Dir(-10f) * 3f }));
+            }
+            foreach (var (name, inTo, outOf) in cases)
+            {
+                var jt = Judge(inTo, outOf, out var m);
+                var route = new List<Vector3>(inTo); route.AddRange(outOf.Skip(1));
+                var lands = new List<float>(); var rt = Turns(route, 0f, jog, a, w, out _, null, floor, jog, lands);
+                Assert.That(rt.Count, Is.GreaterThanOrEqualTo(2), $"{name}: a turn before the joint and the joint's");
+                var reachable = Mathf.Sqrt(rt[0].V * rt[0].V + 2f * a * rt[1].Straight);
+                var th = Mathf.Abs(Bend2(inTo[^1] - inTo[^2], outOf[1] - outOf[0]));
+                var most = ModelA(Mathf.Min(jog, reachable), Mathf.Cos(th), a, w);
+                Debug.Log($"FightMoveTests J1: {name}: the turn before {rt[0].V:0.0000} m/s, {rt[1].Straight:0.0000} m to the joint, reachable {reachable:0.0000} m/s; the joint's floor {jt[0].V:0.0000} (model A from it {most:0.0000})");
+                Assert.That(jt[0].V, Is.LessThanOrEqualTo(most + 1e-4f), $"{name}: the joint's floor no faster than model A from the approach reachable from the turn before");
+                if (name == "p63t64")
+                {
+                    Assert.That(rt[0].V, Is.EqualTo(1.6739f).Within(1e-3f), "p63t64: the 66.4° turn's speed");
+                    Assert.That(rt[1].Straight, Is.EqualTo(0.4958f).Within(1e-3f), "p63t64: its landing to the joint");
+                    Assert.That(reachable, Is.EqualTo(2.9583f).Within(1e-3f), "p63t64: at 6 m/s², sqrt(1.6739² + 2 × 6 × 0.4958)");
+                    Assert.That(jt[0].V, Is.EqualTo(1.1027f).Within(1e-3f), "p63t64: model A from 2.9583 (the arcs' room's 1.1350 above it)");
+                }
+            }
+            // no turn before the joint: the approach from the pace and the reach from the start, the floor as before (J1 adds nothing)
+            {
+                var j = Vector3.zero; var inTo = new List<Vector3> { -Dir(0f) * 6f, j };
+                var outOf = new List<Vector3> { j, j + Dir(110f) * 0.6f, j + Dir(110f) * 0.6f + Dir(30f) * 3f };
+                var jt = Judge(inTo, outOf, out var m);
+                var approach = Mathf.Min(jog, Mathf.Sqrt(2f * Walker.Acceleration * 6f));
+                var before = Turns(new List<Vector3> { inTo[^2], inTo[^1], outOf[1], outOf[2] }, approach, approach, a, w, out _, null, floor, jog);
+                Debug.Log($"FightMoveTests J1: no turn before: the joint's floor {jt[0].V:0.0000}, the pace's {before[0].V:0.0000}");
+                Assert.That(jt[0].V, Is.EqualTo(before[0].V).Within(1e-6f), "no turn before the joint: the floor from the pace and the reach, as before");
+            }
         }
 
         /// <summary>(L5) The judge's progress over a step that straddles a turn's arc is the line's own length between the two places (within

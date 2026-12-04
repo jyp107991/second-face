@@ -62,6 +62,7 @@ namespace SecondFace.Game.People
             Part nearest = null; var best = float.MaxValue;
             foreach (var p in _parts)
             {
+                p.Body.interpolation = RigidbodyInterpolation.Interpolate;   // (Build) smooth between the fixed steps while it simulates
                 p.Body.isKinematic = false;
                 p.Body.linearVelocity = Vector3.zero; p.Body.angularVelocity = Vector3.zero;
                 p.Collider.enabled = true;
@@ -98,7 +99,7 @@ namespace SecondFace.Game.People
             if (forward.sqrMagnitude < 1e-4f) forward = Vector3.ProjectOnPlane(-hips.up, Vector3.up);
             _snapshot.Clear();
             foreach (var t in hips.GetComponentsInChildren<Transform>()) _snapshot.Add((t, t.position, t.rotation));
-            foreach (var p in _parts) { p.Body.isKinematic = true; p.Collider.enabled = false; }
+            foreach (var p in _parts) { p.Body.isKinematic = true; p.Body.interpolation = RigidbodyInterpolation.None; p.Collider.enabled = false; }   // (Build) at rest it writes nothing
             transform.SetPositionAndRotation(at, Quaternion.LookRotation(forward.normalized, Vector3.up));
             _animator.enabled = true;
             _animator.Rebind();
@@ -188,7 +189,10 @@ namespace SecondFace.Game.People
                 var body = t.gameObject.AddComponent<Rigidbody>();
                 body.mass = Mass * share / shares;
                 body.isKinematic = true;
-                body.interpolation = RigidbodyInterpolation.Interpolate;
+                // at rest a body writes nothing to its bone: a kinematic body with interpolation on writes its physics pose into the
+                // bone every frame before Update (stale by a step, by the frame's phase against the fixed step), so everything that
+                // reads the bones before the Animator would read that pose, and it costs every frame; only a fall interpolates (Fall)
+                body.interpolation = RigidbodyInterpolation.None;
                 body.collisionDetectionMode = CollisionDetectionMode.ContinuousSpeculative;
                 var c = Collider(t, bone, child, radius);
                 c.enabled = false;
