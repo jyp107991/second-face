@@ -826,6 +826,19 @@ namespace SecondFace.Tests
             private static readonly System.Reflection.FieldInfo MarksAtF = typeof(Combat).GetField("_marksAt", Np), FightersF = typeof(Combat).GetField("_fighters", Np),
                 SlotsF = typeof(Combat).GetField("_slots", Np), CountF = typeof(Combat).GetField("_fighterCount", Np), BodiesF = typeof(Combat).GetField("_bodies", Np),
                 YsF = typeof(Combat).GetField("_ys", Np), PreviewF = typeof(Combat).GetField("_preview", Np), CarvesF = typeof(Combat).GetField("_carves", Np);
+            // TEMP r54 (T52a2 ii): the pc's 1.50 m move, each frame after its stop: the Speed's sources (the parameter, the blend, the walker's
+            // input, the agent, the body's own displacement)
+            private static void T54Pc(Move m)
+            {
+                var a = m.Animator; var ag = m.Body.GetComponent<UnityEngine.AI.NavMeshAgent>(); var w = m.Body.GetComponent<Walker>();
+                var n = m.At.Count; var d = n >= 2 ? (m.At[n - 1] - m.At[n - 2]).magnitude / Mathf.Max(1e-4f, m.Dt[n - 1]) : 0f;
+                var blend = "";
+                if (a != null) foreach (var ci in a.GetCurrentAnimatorClipInfo(0)) blend += $"{ci.clip.name} {ci.weight:0.00} ";
+                var on = ag != null && ag.enabled && ag.isOnNavMesh;
+                Debug.Log($"TRACE54P: pc 1.50 m move #{m.Id} f{Time.frameCount} (+{n - m.EndAt} after its end, dt {m.Dt[n - 1] * 1000f:0.0} ms): Speed {(a != null ? a.GetFloat("Speed") : float.NaN):0.000} LocoRate {(a != null ? a.GetFloat("LocoRate") : float.NaN):0.000}; "
+                    + $"blend [{blend.Trim()}]{(a != null && a.IsInTransition(0) ? " IN TRANSITION" : "")}; walker {(w == null ? "none" : $"{(w.isActiveAndEnabled ? "on" : "OFF")} PaceSpeed {(w.PaceSpeed.HasValue ? w.PaceSpeed.Value.ToString("0.000") : "null")} sneaking {w.Sneaking}")}; "
+                    + $"agent {(ag == null ? "none" : $"{(ag.enabled ? "on" : "off")} held {Combat.Holds(ag)} vel {ag.velocity.magnitude:0.000}{(on ? $" desired {ag.desiredVelocity.magnitude:0.000} stopped {ag.isStopped} path {ag.hasPath}" : "")}")}; body {d:0.000} m/s");
+            }
             private void Mover()
             {
                 if (C == null || !C.Active || C.Battle?.Current is not { } acting) return;
@@ -890,6 +903,7 @@ namespace SecondFace.Tests
                     if (m.Body == null || (m.Done && ((m.Cut && m.At.Count > m.EndAt) || Time.time - m.EndTime > AfterSeconds))) continue;   // (a cut move keeps its end frame)
                     var p = m.Body.position; m.At.Add(new Vector3(p.x, 0f, p.z)); m.Dt.Add(Time.deltaTime);
                     m.Speed.Add(m.Animator != null ? m.Animator.GetFloat("Speed") : float.NaN);
+                    if (m.Done && m.Unit == "pc" && Mathf.Abs(m.Planned - 1.5f) < 0.01f) T54Pc(m);   // TEMP r54 (T52a2 ii)
                     if (!m.Done && Sneaks(m.Animator)) m.Sneak = true;
                 }
             }
@@ -1650,7 +1664,7 @@ namespace SecondFace.Tests
             var ordered = new List<AppliedPlay>();
             void Ordered(AppliedPlay p) { if (p != null) ordered.Add(p); }
             var ends = new List<(string State, int Frame)>();
-            void AppliedEnded(SecondFace.Game.Fighting.Fighter f, string state, bool intoWalk) { if (f == fa) ends.Add((state, Time.frameCount)); }
+            void AppliedEnded(SecondFace.Game.Fighting.Fighter f, string state, bool intoWalk) { if (f == fa) { ends.Add((state, Time.frameCount)); Debug.Log($"TRACE54R: the attacker's {state} applied end f{Time.frameCount} t {Time.time:0.000} (at t {f.AppliedEndT:0.000}, {f.AppliedEndCause})"); } }   // TEMP r54 (the log)
             var watch = new GameObject("RiposteDownWatch").AddComponent<DownWatch>();
             watch.View = av;
             c.MoveEnded += Ended;

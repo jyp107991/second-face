@@ -202,7 +202,8 @@ namespace SecondFace.Game.Fighting
 
         // ------------------------------------------------------------------------------------------- the feet
 
-        private struct Foot { public bool Pinned, Stepping; public Vector3 Pin, From; public float T, W, Lift; public Vector3 Was; public bool HaveWas; }
+        private struct Foot { public bool Pinned, Stepping; public Vector3 Pin, From; public float T, W, Lift; public Vector3 Was; public bool HaveWas;
+            public float T54Speed, T54Far, T54Down; public string T54Trig; }   // TEMP r54 (T52a2: Place's numbers, the last step's trigger)
         private Foot _fl, _fr;
         private bool _turning;
         // each foot's sole in its bone's frame (the heel's and the ball's contact, from the bind with the feet flat; the body's
@@ -860,6 +861,7 @@ namespace SecondFace.Game.Fighting
                 // that applies no root was called a restart, u50d)
                 AppliedEndCause = now != null && now != was ? now : _plays != _appliedPlay ? (now == was ? "restart" : Current ?? "none") : !Ready || _a == null || !_a.enabled ? "animator"
                     : Moving ? "walk" : _fullW < 0.5f ? "layer" : Current ?? "none";
+                if (AppliedEndCause == "animator") Debug.Log($"TRACE54A: {name}'s {was} ended at t {AppliedEndT:0.000} f{Time.frameCount} by the animator: Ready {Ready}, animator {(_a == null ? "null" : _a.enabled ? "on" : "OFF")}, ragdoll {(_a != null && _a.GetComponent<SecondFace.Game.People.Ragdoll>() is { } t54rg ? (t54rg.Fallen ? "fallen" : "up") : "none")}");   // TEMP r54 (T52a2 iv)
                 if (AppliedEndCause == "layer") { LayerEnds++; Debug.LogWarning($"Fighter: {name}'s {was} cut by the layer letting go at t {AppliedEndT:0.000} (S1, 0 expected)"); }
                 _agentKept = false;
                 if (_appliedPlay == _rootAsked) _rootAsked = -1;   // (Q2)
@@ -1133,6 +1135,7 @@ namespace SecondFace.Game.Fighting
             // (the full layer's state now and its clip's normalized time: the clip's own plant record is read there)
             _fullState = Names.TryGetValue(info.shortNameHash, out var playing) ? playing : null;
             _fullT = info.loop ? info.normalizedTime - Mathf.Floor(info.normalizedTime) : Mathf.Clamp01(info.normalizedTime);
+            T54Crouch();   // TEMP r54 (T52a2 iii)
             if (_armsWant > 0.5f)
             {
                 var ai = _a.IsInTransition(_armsLayer) ? _a.GetNextAnimatorStateInfo(_armsLayer) : _a.GetCurrentAnimatorStateInfo(_armsLayer);
@@ -1276,6 +1279,7 @@ namespace SecondFace.Game.Fighting
             var gL = GroundAt(_footL.position, root); var gR = GroundAt(_footR.position, root);
             var eL = SoleLow(_footL, _heelL, _ballL) - gL; var eR = SoleLow(_footR, _heelR, _ballR) - gR;
             var t53eL = eL; var t53eR = eR; var t53h = _hips.position.y;   // TEMP r53
+            var t54in = T53FeetOn ? $"entry: {T54Legs()} hips {_hips.position:F4}" : null;   // TEMP r54
             // the hips: the lower sole onto its ground (on a slope, the higher one's less 1.5 cm, so the downhill leg reaches)
             var lo = Mathf.Min(eL, eR); var hi = Mathf.Max(eL, eR);
             // a foot the clip's own record of its actor's contacts lifts (CombatSet.ClipFacts.DownL/DownR: a step, a duck's or a
@@ -1291,6 +1295,7 @@ namespace SecondFace.Game.Fighting
             _sink = _fl.HaveWas || _fr.HaveWas ? Mathf.Lerp(_sink, want, 1f - Mathf.Exp(-25f * dt)) : want;
             _hips.position += Vector3.up * (_sink * w);
             eL += _sink * w; eR += _sink * w;
+            var t54sk = T53FeetOn ? $"after the sink: hips {_hips.position:F4} footL {_footL.position:F4} footR {_footR.position:F4} eL {eL * 100f:0.00} eR {eR * 100f:0.00} cm" : null;   // TEMP r54
             var k = _hipHeight / 0.935f;
             var wantL = Place(ref _fl, _footL.position, eL, dt, pin, _fr.Stepping, k, liftL);
             var wantR = Place(ref _fr, _footR.position, eR, dt, pin, _fl.Stepping, k, liftR);
@@ -1300,7 +1305,7 @@ namespace SecondFace.Game.Fighting
             _footL.rotation = rotL; _footR.rotation = rotR;
             SoleOver = new Vector2(SoleLow(_footL, _heelL, _ballL) - gL, SoleLow(_footR, _heelR, _ballR) - gR);
             if (T53FeetOn) T53Feet = $"root {root:0.0000} hips {t53h:0.0000}->{_hips.position.y:0.0000} gL {gL:0.0000} gR {gR:0.0000} eL {t53eL * 100f:0.00} eR {t53eR * 100f:0.00} cm lo {lo * 100f:0.00} hi {hi * 100f:0.00} lift {liftL}/{liftR} want {want * 100f:0.00} sink {_sink * 100f:0.00} cm w {w:0.00} "
-                + $"wantL {wantL:F4} footL {_footL.position:F4} wantR {wantR:F4} footR {_footR.position:F4} soles {SoleOver.x * 100f:0.00}/{SoleOver.y * 100f:0.00} cm pin {pin} pinned {_fl.Pinned}/{_fr.Pinned} stepping {_fl.Stepping}/{_fr.Stepping}";   // TEMP r53
+                + $"wantL {wantL:F4} footL {_footL.position:F4} wantR {wantR:F4} footR {_footR.position:F4} soles {SoleOver.x * 100f:0.00}/{SoleOver.y * 100f:0.00} cm pin {pin} pinned {_fl.Pinned}/{_fr.Pinned} stepping {_fl.Stepping}/{_fr.Stepping}" + T54Tail(t54in, t54sk, wantL, wantR);   // TEMP r53 + r54
             Planted = new Vector2(_fl.Pinned && !_fl.Stepping ? 1f : 0f, _fr.Pinned && !_fr.Stepping ? 1f : 0f);
         }
 
@@ -1328,6 +1333,38 @@ namespace SecondFace.Game.Fighting
         public static bool T53FeetOn;
         public string T53Feet { get; private set; }
         public float T53LateY { get; private set; }
+        // TEMP r54 (T52a2 feet): the legs now, a foot's Place numbers, a step's trigger, the stages' tail of T53Feet
+        private string T54Legs() => $"knee L {Vector3.Angle(_loL.position - _upL.position, _footL.position - _loL.position):0.0} R {Vector3.Angle(_loR.position - _upR.position, _footR.position - _loR.position):0.0} footL {_footL.position:F4} footR {_footR.position:F4}";
+        private string T54Trig(string why, float speed, float far, float against, Vector3 drift, float e, float down) => $"f{Time.frameCount} {_fullState} t {_fullT:0.000} {why}: speed {speed:0.000} m/s, far {far * 100f:0.00} cm against {against * 100f:0.00} cm, drift {drift:F4}, e {e * 100f:0.00} cm, down {down:0.00}";
+        private static string T54Foot(Foot f) => $"pinned {f.Pinned} stepping {f.Stepping} T {f.T:0.00} lift {f.Lift * 100f:0.00} cm speed {f.T54Speed:0.000} far {(f.T54Far < 0f ? "-" : (f.T54Far * 100f).ToString("0.00"))} cm down {f.T54Down:0.00}; last step [{f.T54Trig ?? "none"}]";
+        private string T54Tail(string inn, string sk, Vector3 wantL, Vector3 wantR)
+        {
+            if (inn == null) return "";
+            float Len(Transform u, Transform l, Transform f) => (l.position - u.position).magnitude + (f.position - l.position).magnitude;
+            return $" | T54 {inn} | {sk} | place: L {T54Foot(_fl)}; R {T54Foot(_fr)} | after the solve: {T54Legs()} hips {_hips.position:F4}; reach L {(wantL - _upL.position).magnitude:0.0000} of {Len(_upL, _loL, _footL):0.0000} m, short {(wantL - _footL.position).magnitude * 100f:0.00} cm; "
+                + $"R {(wantR - _upR.position).magnitude:0.0000} of {Len(_upR, _loR, _footR):0.0000} m, short {(wantR - _footR.position).magnitude * 100f:0.00} cm";
+        }
+        // TEMP r54 (T52a2 iii): cover_down's hips over the root over its clip's time (the full layer's pose at the fight's feet's entry), one line a play
+        private readonly List<(float T, float H)> _t54C = new(); private int _t54CPlay = -1;
+        private void T54Crouch()
+        {
+            var inC = _fullState == "cover_down" && _hips != null && Body != null;
+            if (inC && _t54CPlay != _plays) { T54CrouchFlush(); _t54CPlay = _plays; }
+            if (inC) _t54C.Add((_fullT, _hips.position.y - Body.position.y));
+            else if (_t54C.Count > 0) T54CrouchFlush();
+        }
+        private void T54CrouchFlush()
+        {
+            if (_t54C.Count == 0) return;
+            var min = float.MaxValue; var minT = 0f; foreach (var (t, h) in _t54C) if (h < min) { min = h; minT = t; }
+            float From(float tol) { for (var i = 0; i < _t54C.Count; i++) { var ok = true; for (var j = i; j < _t54C.Count && ok; j++) ok = _t54C[j].H <= min + tol; if (ok) return _t54C[i].T; } return float.NaN; }
+            var grid = "";
+            for (var q = 0; q <= 20; q++) { var tq = q / 20f; var best = _t54C[0]; foreach (var x in _t54C) if (Mathf.Abs(x.T - tq) < Mathf.Abs(best.T - tq)) best = x; grid += $"{tq:0.00}:{best.H:0.000} "; }
+            var s = CombatMotion.State("cover_down");
+            Debug.Log($"TRACE54C: {name} cover_down ({s?.ClipFor(Female)}, {(Set != null ? Set.Length("cover_down", Female) : 0f):0.000} s) {_t54C.Count} frames, t {_t54C[0].T:0.000}->{_t54C[^1].T:0.000}: hips over the root [{grid.Trim()}]; "
+                + $"lowest {min:0.000} at t {minT:0.000}; within 1 cm of it from t {From(0.01f):0.000}, 2 cm from t {From(0.02f):0.000}, 5 cm from t {From(0.05f):0.000}; the cut {(s != null ? s.Cut : 0f):0.00}; start {_t54C[0].H:0.000} end {_t54C[^1].H:0.000}");
+            _t54C.Clear();
+        }
         public Vector2 Planted { get; private set; }
 
         private static Vector3 Flat(Vector3 v) => new(v.x, 0f, v.z);
@@ -1338,9 +1375,11 @@ namespace SecondFace.Game.Fighting
         {
             // (a foot the clip's own record lifts is left as the clip has it, wherever its sole stands)
             var down = lifted ? 0f : Mathf.Clamp01((0.04f - e) / 0.02f);
+            f.T54Down = down; f.T54Far = -1f;   // TEMP r54
             var want = new Vector3(a.x, a.y - e * down, a.z);
             var speed = f.HaveWas ? Flat(a - f.Was).magnitude / dt : 0f;
             f.Was = a; f.HaveWas = true;
+            f.T54Speed = speed;   // TEMP r54
             if (!pin || (down < 0.5f && !f.Stepping)) { f.Pinned = false; f.Stepping = false; }
             else if (!f.Pinned) { f.Pinned = true; f.Pin = Flat(a); }
             // (a body set down somewhere else, an undo or a fall's rise: its feet come down where it is now)
@@ -1349,12 +1388,13 @@ namespace SecondFace.Game.Fighting
             {
                 var drift = Flat(a) - f.Pin;
                 var far = drift.magnitude;
+                f.T54Far = far;   // TEMP r54
                 if (speed > 0.1f)
                 {
                     // the clip slides it (a crossfade between stances): it stays, and steps once the new place is far enough
-                    if (far > StepReach * k && !otherStepping) { f.Stepping = true; f.From = f.Pin; f.T = 0f; }
+                    if (far > StepReach * k && !otherStepping) { f.Stepping = true; f.From = f.Pin; f.T = 0f; f.T54Trig = T54Trig("slide", speed, far, StepReach * k, drift, e, down); }   // TEMP r54 (the trigger)
                 }
-                else if (far > Replant * k && !otherStepping) { f.Stepping = true; f.From = f.Pin; f.T = 0f; }
+                else if (far > Replant * k && !otherStepping) { f.Stepping = true; f.From = f.Pin; f.T = 0f; f.T54Trig = T54Trig("replant", speed, far, Replant * k, drift, e, down); }   // TEMP r54 (the trigger)
                 // the clip's own planted foot creeping or swaying: followed, never faster than a planted foot is allowed (F4)
                 else f.Pin += Vector3.ClampMagnitude(drift, 0.02f * dt);
             }

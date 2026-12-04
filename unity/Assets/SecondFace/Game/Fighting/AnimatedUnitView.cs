@@ -515,6 +515,7 @@ namespace SecondFace.Game.Fighting
             var impact = Fighter.Set != null ? Fighter.Set.Beat(state, Fighter.Female, "impact") : -1f;
             if (impact < 0f) impact = 0.45f;
             yield return Fighter.Until(state, impact, 2.5f);
+            Debug.Log($"TRACE54R: {Unit?.C?.Id} {state}{(play != null ? $" #{play.Index}" : "")} impact at f{Time.frameCount} t {Time.time:0.000}");   // TEMP r54 (T52a2 iv)
             T43Shot("blow's impact");   // TEMP u50b3 (Q2)
             // (the blow lands here: the fight plays the hit on its target; the strike follows through and goes back to the
             // guard by itself)
