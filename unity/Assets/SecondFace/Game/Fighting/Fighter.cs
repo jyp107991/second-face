@@ -206,7 +206,12 @@ namespace SecondFace.Game.Fighting
             public bool Hurry, Carry, CarryLift, HaveBall; public Vector3 CarryTo, BallOff; public float CarryT0, CarryT1;   // (K1)
             public float T54Speed, T54Far, T54Down; public string T54Trig;   // TEMP r54 (T52a2: Place's numbers, the last step's trigger)
             public Vector3 T55A0, T55R0, T55An0, T55Tn0, T55Pin0; public Quaternion T55Q0; public int T55F0; public bool T55Have;
-            public Vector3 T56Hip0, T56Root0; }   // TEMP r56 (H3: the hips and the clip's root at the pin's mark)   // TEMP r55 (G2: the pin's mark)
+            public Vector3 T56Hip0, T56Root0;
+            // TEMP r58 (L2): the branch that placed the pin this frame and its moves; the clip ankle's sources this frame (S) and since the
+            // pin's mark (C); the ankle, ball and heading after the solve last frame
+            public string T58Br; public Vector3 T58Piv, T58Crp, T58Car, T58Want, T58AnkWas, T58BallWas; public float T58YawWas; public bool T58HaveAnk;
+            public Vector3 T58R, T58A, T58T, T58L; public Quaternion T58Q; public bool T58HaveSrc;
+            public Vector3 T58S0, T58S1, T58S2, T58S3, T58S4, T58C0, T58C1, T58C2, T58C3, T58C4, T58CPin; }   // TEMP r56 (H3: the hips and the clip's root at the pin's mark)   // TEMP r55 (G2: the pin's mark)
         private Foot _fl, _fr;
         private bool _turning;
         // each foot's sole in its bone's frame (the heel's and the ball's contact, from the bind with the feet flat; the body's
@@ -801,7 +806,7 @@ namespace SecondFace.Game.Fighting
             if (!Ready || _a == null || !_a.enabled) return;
             if (_sheatheDue) { _sheatheDue = false; if (_fullWant < 0.5f) Sheathe(); }
             var dt = Time.deltaTime;
-            if (_drawnAgain && BonesWritten) { _fullW = _fullWant; _armsW = _armsWant; }   // (K3) drawn again: the layers at their weights
+            if (_drawnAgain) { _fullW = _fullWant; _armsW = _armsWant; }   // (K3, L3) after a cull: the layers at their weights (no signal read at Update)
             _fullW = Mathf.MoveTowards(_fullW, _fullWant, _fullRate * dt);
             _armsW = Mathf.MoveTowards(_armsW, _armsWant, _armsRate * dt);
             _a.SetLayerWeight(_full, Smooth(_fullW));
@@ -1172,7 +1177,9 @@ namespace SecondFace.Game.Fighting
             // of sight, its transforms' update culled) they are skipped and the feet's pins let go, so the first frame drawn again starts
             // from the Animator's own pose
             if (!BonesWritten) T56End(false);   // TEMP r56 (H5)
-            if (!BonesWritten) { CulledSkips++; _fl = default; _fr = default; _sink = 0f; _drawnAgain = true; T57Hips("end (skipped)"); return; }   // TEMP r57 (K3: T57Hips)
+            if (!BonesWritten) { CulledSkips++; _fl = default; _fr = default; _sink = 0f; _drawnAgain = true; T57Hips("end (skipped)"); Drawn.T58Skip("Fighter.Late"); return; }   // TEMP r57 (K3: T57Hips), r58 (L4: T58Skip)
+            if (Drawn.Again(_a)) _drawnAgain = true;   // (L4) the first frame drawn again by the body's one signal (a frame unread counts as unseen)
+            using var t58 = new Drawn.T58Scope("Fighter.Late");   // TEMP r58 (L4)
             var t56 = System.Diagnostics.Stopwatch.GetTimestamp();   // TEMP r56 (H5: the passes' cost)
             if (_pausedPlant && _fullW > 0.01f) Feet(Smooth(_fullW), dt, Pins(CombatMotion.State(Current)?.Gate));
             else { _fl = default; _fr = default; _sink = 0f; }
@@ -1204,25 +1211,9 @@ namespace SecondFace.Game.Fighting
         /// <summary>Whether the Animator wrote this body's bones this frame (H5, ruled 2026-12-04): not when it culls its transforms' update
         /// (any culling mode but AlwaysAnimate) and none of its renderers is visible. Then the bones keep the pose last drawn (Ragdoll's
         /// note), and a pass that corrects the pose corrects its own last correction again: the townsfolk's cower piled up (their hips
-        /// -0.78..+1.30 m over their root, the body itself still, over 1260 culled frames; r55 G5). Read once a frame.</summary>
-        public bool BonesWritten
-        {
-            get
-            {
-                if (_writtenFrame == Time.frameCount) return _written;
-                _writtenFrame = Time.frameCount; _written = true;
-                if (_a != null && _a.cullingMode != AnimatorCullingMode.AlwaysAnimate)
-                {
-                    _written = false;
-                    _a.GetComponentsInChildren(false, _shown);
-                    foreach (var r in _shown) if (r != null && r.isVisible) { _written = true; break; }
-                    _shown.Clear();
-                }
-                return _written;
-            }
-        }
-        private int _writtenFrame = -1; private bool _written = true;
-        private readonly List<Renderer> _shown = new();
+        /// -0.78..+1.30 m over their root, the body itself still, over 1260 culled frames; r55 G5). The body's one signal (<see cref="Drawn"/>,
+        /// L3, ruled 2026-12-04), read only after the Animator's pass: at the actor's turn's entry and after (never at Update).</summary>
+        public bool BonesWritten => Drawn.Written(_a);
         /// <summary>Frames on which the fighter's passes were skipped because the Animator wrote no bones (H5).</summary>
         public static int CulledSkips;
 
@@ -1255,7 +1246,8 @@ namespace SecondFace.Game.Fighting
                 _clipUnder = new Vector2(Flat(_footL.position - _hips.position).magnitude, Flat(_footR.position - _hips.position).magnitude);
             if (RecordAnimatorKnees) { AnimatorKnees = _clipKnees; AnimatorKneesFrame = Time.frameCount; }
             TurnAngle = 0f; TurnShift = Vector3.zero; TurnRot = TurnThighL = TurnThighR = Quaternion.identity; TurnThighs = 0f;
-            if (!BonesWritten) return;   // (H5: no pose written this frame to turn)
+            if (!BonesWritten) { Drawn.T58Skip("Fighter.Turn"); return; }   // (H5: no pose written this frame to turn); TEMP r58 (L4: T58Skip)
+            using var t58 = new Drawn.T58Scope("Fighter.Turn");   // TEMP r58 (L4)
             var t56 = System.Diagnostics.Stopwatch.GetTimestamp();   // TEMP r56 (H5: the passes' cost)
             if (!Ready || _a == null || !_a.enabled || _hips == null || Set == null || _skel == null || _full < 0) return;
             var w = Smooth(_fullW);
@@ -1403,6 +1395,7 @@ namespace SecondFace.Game.Fighting
             TwoBone.Solve(_upL, _loL, _footL, wantL, w, _loL.position + Front * 0.3f);
             TwoBone.Solve(_upR, _loR, _footR, wantR, w, _loR.position + Front * 0.3f);
             _footL.rotation = rotL; _footR.rotation = rotR;
+            T58Feet(ref _fl, _footL, _ballL, "L", dt, true); T58Feet(ref _fr, _footR, _ballR, "R", dt, false);   // TEMP r58 (L2)
             SoleOver = new Vector2(SoleLow(_footL, _heelL, _ballL) - gL, SoleLow(_footR, _heelR, _ballR) - gR);
             if (T53FeetOn) T53Feet = $"root {root:0.0000} hips {t53h:0.0000}->{_hips.position.y:0.0000} gL {gL:0.0000} gR {gR:0.0000} eL {t53eL * 100f:0.00} eR {t53eR * 100f:0.00} cm lo {lo * 100f:0.00} hi {hi * 100f:0.00} lift {liftL}/{liftR} want {want * 100f:0.00} sink {_sink * 100f:0.00} cm w {w:0.00} "
                 + $"wantL {wantL:F4} footL {_footL.position:F4} wantR {wantR:F4} footR {_footR.position:F4} soles {SoleOver.x * 100f:0.00}/{SoleOver.y * 100f:0.00} cm pin {pin} pinned {_fl.Pinned}/{_fr.Pinned} stepping {_fl.Stepping}/{_fr.Stepping}" + T54Tail(t54in, t54sk, wantL, wantR);   // TEMP r53 + r54
@@ -1476,6 +1469,7 @@ namespace SecondFace.Game.Fighting
             if (Body == null) return;
             f.T55A0 = a; f.T55R0 = Body.position; f.T55Q0 = Body.rotation; f.T55An0 = _t55Left ? _t55FlA : _t55FrA; f.T55Tn0 = _t55Left ? _t55FlT : _t55FrT;
             f.T55Pin0 = f.Pin; f.T55F0 = Time.frameCount; f.T55Have = true;
+            f.T58C0 = f.T58C1 = f.T58C2 = f.T58C3 = f.T58C4 = f.T58CPin = Vector3.zero;   // TEMP r58 (L2)
             if (_hips != null) f.T56Hip0 = _hips.position; f.T56Root0 = _t56RootSum;   // TEMP r56 (H3)
         }
         private string T55Drift(Foot f, Vector3 a)
@@ -1549,7 +1543,7 @@ namespace SecondFace.Game.Fighting
         // TEMP r56 (H5): the bones written, read against the signal: the hips' and thighs' local pose at the actor's turn's entry against the
         // same at the end of the last frame's passes (only the Animator writes them in between); the first frame written after a culled
         // run; the passes' cost
-        private Vector3 _t56HipP; private Quaternion _t56HipR, _t56ThL, _t56ThR; private int _t56EndF = -2, _t56Run, _t56Agree, _t56Disagree, _t56Unknown, _t56Skips, _t56Written;
+        private Vector3 _t56HipP; private Quaternion _t56HipR, _t56ThL, _t56ThR; private int _t58Off; private int _t56EndF = -2, _t56Run, _t56Agree, _t56Disagree, _t56Unknown, _t56Skips, _t56Written;
         // TEMP r57 (K3): the bones' local pose at Fighter.Update (order 30) and at OnAnimatorMove (after the Animator's evaluation, before
         // it writes), against the last frame's end and the actor's turn's entry; a townsperson's hips jumping between checkpoints
         private (Vector3 P, Quaternion H, Quaternion L, Quaternion R) _t57U, _t57M; private int _t57UF = -1, _t57MF = -1, _t57PlayNowF = -1;
@@ -1589,12 +1583,78 @@ namespace SecondFace.Game.Fighting
             {
                 _t57HN++;
                 var rd = GetComponentInParent<Ragdoll>();
-                Debug.Log($"TRACE57H: {name} f{Time.frameCount} at {at}: the hips over the body {_t57H:0.000} ({_t57HAt} f{_t57HF}) -> {h:0.000}; written {BonesWritten} visible {T56Vis()} cull {(_a != null ? _a.cullingMode.ToString() : "-")} "
+                Debug.Log($"TRACE57H: {name} f{Time.frameCount} at {at}: the hips over the body {_t57H:0.000} ({_t57HAt} f{_t57HF}) -> {h:0.000}; written {(at is "update" or "animator move" ? "(not read here)" : BonesWritten.ToString())} visible {T56Vis()} cull {(_a != null ? _a.cullingMode.ToString() : "-")} "
                     + $"enabled {(_a != null && _a.enabled)}; {_fullState} t {_fullT:0.000} plays {_plays} Current {Current} fullW {_fullW:0.00}; body y {Body.position.y:0.0000} ground {GroundAt(Body.position, float.NaN):0.0000}; "
                     + $"last PlayNow f{_t57PlayNowF}; ragdoll {(rd != null ? $"{rd.enabled} fallen {rd.Fallen}" : "none")}; skips so far {_t56Skips}");
             }
             _t57H = h; _t57HAt = at; _t57HF = Time.frameCount;
         }
+        // TEMP r58 (L2): a planted foot over 10 cm/s (the ankle after the solve, as CombatMotionPlayTests reads it): the branch that placed its pin,
+        // the pin's moves (the ball pivot, the creep, the carry), the foot's yaw rate, the ball's speed against the ankle's; and on every creep
+        // frame, the sources of the pin's divergence from the clip's ankle (TRACE58F lines, TRACE58P totals every 600 frames)
+        private static readonly SortedDictionary<string, (int N, int Fast)> T58Br = new();
+        private static int T58FN, T58PLogged = -1, T58CreepN, T58ClampN;
+        private static readonly List<float> T58Drift = new();
+        private static readonly List<float>[] T58Sv = { new(), new(), new(), new(), new() };
+        private static readonly int[] T58Dom = new int[5], T58CumDom = new int[6];
+        private static readonly string[] T58Names = { "body move", "body turn", "animator foot", "actor's turn", "after it" };
+        private void T58Src(ref Foot f, Vector3 a)
+        {
+            if (Body == null) return;
+            var r = Body.position; var q = Body.rotation; var an = _t55Left ? _t55FlA : _t55FrA; var tn = _t55Left ? _t55FlT : _t55FrT; var l = Quaternion.Inverse(q) * (a - r);
+            if (f.T58HaveSrc)
+            {
+                f.T58S0 = Flat(r - f.T58R); f.T58S1 = Flat(q * f.T58L - f.T58Q * f.T58L); f.T58S2 = Flat(q * (an - f.T58A));
+                f.T58S3 = Flat(q * ((tn - an) - (f.T58T - f.T58A))); f.T58S4 = Flat(q * ((l - tn) - (f.T58L - f.T58T)));
+            }
+            else f.T58S0 = f.T58S1 = f.T58S2 = f.T58S3 = f.T58S4 = Vector3.zero;
+            f.T58R = r; f.T58Q = q; f.T58A = an; f.T58T = tn; f.T58L = l; f.T58HaveSrc = true;
+        }
+        private static void T58Clamp(Foot f, Vector3 drift, float dt, bool clamp)
+        {
+            T58CreepN++;
+            if (!clamp) return;
+            T58ClampN++;
+            if (T58Drift.Count >= 100000) return;
+            T58Drift.Add(drift.magnitude);
+            var s = new[] { f.T58S0, f.T58S1, f.T58S2, f.T58S3, f.T58S4 }; var best = 0;
+            for (var k = 0; k < 5; k++) { T58Sv[k].Add(s[k].magnitude / dt); if (s[k].sqrMagnitude > s[best].sqrMagnitude) best = k; }
+            T58Dom[best]++;
+            // (since the pin's mark: which source carries the drift along its own direction; the pin's own moves the sixth)
+            var dir = drift.normalized; var c = new[] { f.T58C0, f.T58C1, f.T58C2, f.T58C3, f.T58C4, -f.T58CPin }; var cb = 0;
+            for (var k = 1; k < 6; k++) if (Vector3.Dot(c[k], dir) > Vector3.Dot(c[cb], dir)) cb = k;
+            T58CumDom[cb]++;
+        }
+        private void T58Feet(ref Foot f, Transform foot, Vector3 ball, string side, float dt, bool left)
+        {
+            var ank = Flat(foot.position); var bw = Flat(foot.TransformPoint(ball)); var yaw = Mathf.Atan2(bw.x - ank.x, bw.z - ank.z) * Mathf.Rad2Deg;
+            var planted = f.Pinned && !f.Stepping;
+            if (planted && f.T58HaveAnk && dt > 0f)
+            {
+                var v = (ank - f.T58AnkWas).magnitude / dt;
+                var key = $"{f.T58Br}{(left == _loadedL ? " [loaded]" : "")}";
+                T58Br.TryGetValue(key, out var n); T58Br[key] = (n.N + 1, n.Fast + (v > 0.10f ? 1 : 0));
+                if (v > 0.10f && T58FN < 600)
+                {
+                    T58FN++;
+                    Debug.Log($"TRACE58F: {name} f{Time.frameCount} {side} {CombatMotion.State(Current)?.Gate} w {Smooth(_fullW):0.000} {key}: ankle {v * 100f:0.0} cm/s, ball {(bw - f.T58BallWas).magnitude / dt * 100f:0.0} cm/s, yaw rate {Mathf.DeltaAngle(f.T58YawWas, yaw) / dt:0.0} deg/s; "
+                        + $"the pin's moves: pivot {f.T58Piv.magnitude / dt * 100f:0.0} creep {f.T58Crp.magnitude / dt * 100f:0.0} carry {f.T58Car.magnitude / dt * 100f:0.0} cm/s, W {f.W:0.00}, off its target {(ank - f.T58Want).magnitude * 100f:0.00} cm; "
+                        + $"the clip ankle's sources (cm/s): body move {f.T58S0.magnitude / dt * 100f:0.0}, body turn {f.T58S1.magnitude / dt * 100f:0.0}, animator foot {f.T58S2.magnitude / dt * 100f:0.0}, actor's turn {f.T58S3.magnitude / dt * 100f:0.0}, after it {f.T58S4.magnitude / dt * 100f:0.0}");
+                }
+            }
+            f.T58AnkWas = ank; f.T58BallWas = bw; f.T58YawWas = yaw; f.T58HaveAnk = true;
+            var fr = Time.frameCount;
+            if (fr - T58PLogged >= 600 && T58Br.Count > 0)
+            {
+                T58PLogged = fr;
+                float Q(List<float> l, float p) { if (l.Count == 0) return 0f; var s = new List<float>(l); s.Sort(); return s[Mathf.Min(s.Count - 1, (int)(p * s.Count))]; }
+                var sv = string.Join(", ", System.Linq.Enumerable.Range(0, 5).Select(k => $"{T58Names[k]} p50 {Q(T58Sv[k], 0.5f) * 100f:0.00} p98 {Q(T58Sv[k], 0.98f) * 100f:0.00} largest {T58Dom[k]}"));
+                var cd = string.Join(", ", System.Linq.Enumerable.Range(0, 6).Select(k => $"{(k < 5 ? T58Names[k] : "the pin's own moves")} {T58CumDom[k]}"));
+                Debug.Log($"TRACE58P: f{fr} planted foot-frames by branch (n/over 10 cm/s): {string.Join("; ", T58Br.Select(kv => $"{kv.Key} {kv.Value.N}/{kv.Value.Fast}"))} | creep frames {T58CreepN}, at its clamp {T58ClampN}; "
+                    + $"the drift at the clamp p50 {Q(T58Drift, 0.5f) * 100f:0.00} p98 {Q(T58Drift, 0.98f) * 100f:0.00} cm; this frame's sources (cm/s): {sv} | since the mark, the largest along the drift: {cd}");
+            }
+        }
+
         // TEMP r57 (K1): the pinned still foot-frames, the creep (frames it moved a pin, the loaded foot's of them, its speeds), the steps by kind
         private int _t57PinnedN, _t57CreepN, _t57CreepLoaded; private readonly List<float> _t57CreepV = new();
         private readonly SortedDictionary<string, int> _t57Steps = new();
@@ -1604,7 +1664,9 @@ namespace SecondFace.Game.Fighting
         private int T56Vis() { var n = 0; foreach (var r in GetComponentsInChildren<Renderer>()) if (r.isVisible) n++; return n; }
         private void T56Entry()
         {
-            if (_a == null || _hips == null || _upL == null || _upR == null || _a.cullingMode == AnimatorCullingMode.AlwaysAnimate) return;
+            if (_a == null || _hips == null || _upL == null || _upR == null) return;
+            if (!_a.isActiveAndEnabled) { _t58Off++; _t56EndF = -2; return; }   // TEMP r58 (L3): not ours (a ragdoll's bones): counted apart
+            if (_a.cullingMode == AnimatorCullingMode.AlwaysAnimate) return;
             var sig = BonesWritten;
             if (_t56EndF != Time.frameCount - 1) { _t56Unknown++; _t56Run = sig ? 0 : _t56Run + 1; return; }
             var changed = !_hips.localPosition.Equals(_t56HipP) || !_hips.localRotation.Equals(_t56HipR) || !_upL.localRotation.Equals(_t56ThL) || !_upR.localRotation.Equals(_t56ThR);
@@ -1689,13 +1751,14 @@ namespace SecondFace.Game.Fighting
             f.Was = a; f.HaveWas = true;
             f.T54Speed = speed;   // TEMP r54
             var was = f.Pinned;
+            T58Src(ref f, a); var t58Pin0 = f.Pin; f.T58Br = "none"; f.T58Piv = f.T58Crp = f.T58Car = Vector3.zero;   // TEMP r58 (L2)
             if (!pin || (down < 0.5f && !f.Stepping && !f.Carry)) { f.Pinned = false; f.Stepping = false; f.Carry = false; f.Hurry = false; }
-            else if (!f.Pinned) { f.Pinned = true; f.Pin = Flat(a); T55Pin(ref f, a); }   // TEMP r55 (the pin's mark)
+            else if (!f.Pinned) { f.Pinned = true; f.Pin = Flat(a); T55Pin(ref f, a); f.T58Br = "new pin"; }   // TEMP r55 (the pin's mark), r58 (L2)
             // (K1 a) the loaded foot pivots on its ball: as the clip turns the foot, its ankle's pin turns about the ball, which stays
-            if (was && f.Pinned && !f.Stepping && !f.Carry && loaded && f.HaveBall) f.Pin += f.BallOff - ballOff;
+            if (was && f.Pinned && !f.Stepping && !f.Carry && loaded && f.HaveBall) { f.Pin += f.BallOff - ballOff; f.T58Piv = f.BallOff - ballOff; }   // TEMP r58 (L2: T58Piv)
             f.BallOff = ballOff; f.HaveBall = true;
             // (a body set down somewhere else, an undo or a fall's rise: its feet come down where it is now)
-            if (f.Pinned && Flat(a - f.Pin).sqrMagnitude > 0.25f) { f.Pin = Flat(a); f.Stepping = false; f.Carry = false; f.Hurry = false; T55Pin(ref f, a); }   // TEMP r55 (the pin's mark)
+            if (f.Pinned && Flat(a - f.Pin).sqrMagnitude > 0.25f) { f.Pin = Flat(a); f.Stepping = false; f.Carry = false; f.Hurry = false; T55Pin(ref f, a); f.T58Br = "re-pin"; }   // TEMP r55 (the pin's mark), r58 (L2)
             if (f.Pinned && !f.Stepping && !f.Carry)
             {
                 var drift = Flat(a) - f.Pin;
@@ -1705,10 +1768,11 @@ namespace SecondFace.Game.Fighting
                 var reach = StepReach * k;
                 // (K1 b (1)) never both feet off the ground: a foot past its reach while the other steps hurries that step down, and steps
                 // once it has landed
-                if (far > reach && o.Stepping) { if (!o.Hurry) T57Step("hurried"); o.Hurry = true; }   // TEMP r57 (K1: T57Step)
+                if (far > reach && o.Stepping) { if (!o.Hurry) T57Step("hurried"); o.Hurry = true; f.T58Br = "held (the other hurried)"; }   // TEMP r57 (K1: T57Step), r58 (L2)
                 else if (speed > 0.1f)
                 {
                     // the clip slides it (a crossfade between stances): it stays, and steps once the new place is far enough
+                    f.T58Br = "held (the clip slides it)";   // TEMP r58 (L2)
                     if (far > reach && !wait) { Step(ref f); f.T54Trig = T54Trig("slide", speed, far, reach, drift, e, down) + T55Drift(f, a); T57Step("slide"); }   // TEMP r54, r57 (the trigger)
                 }
                 // (K1 a) a replant (the clip still) is the unloaded foot's; the loaded foot steps only past its reach, once the unloaded one
@@ -1716,7 +1780,7 @@ namespace SecondFace.Game.Fighting
                 else if (!loaded && far > Replant * k && !o.Stepping) { Step(ref f); f.T54Trig = T54Trig("replant", speed, far, Replant * k, drift, e, down) + T55Drift(f, a); T57Step("replant"); }   // TEMP r54, r57 (the trigger)
                 else if (loaded && far > reach && !o.Stepping && !wait) { Step(ref f); f.T54Trig = T54Trig("loaded", speed, far, reach, drift, e, down) + T55Drift(f, a); T57Step("loaded"); }   // TEMP r54, r57 (the trigger)
                 // the clip's own planted foot creeping or swaying: followed, never faster than a planted foot is allowed (F4)
-                else { var c = Vector3.ClampMagnitude(drift, 0.02f * dt); f.Pin += c; T57Creep(c.magnitude / dt, loaded); }   // TEMP r57 (K1 a: T57Creep)
+                else { var c = Vector3.ClampMagnitude(drift, 0.02f * dt); f.Pin += c; T57Creep(c.magnitude / dt, loaded); f.T58Crp = c; f.T58Br = far > 0.02f * dt ? "creep (at its clamp)" : "creep"; T58Clamp(f, drift, dt, far > 0.02f * dt); }   // TEMP r57 (K1 a: T57Creep), r58 (L2)
             }
             f.Lift = 0f;
             if (f.Carry)
@@ -1725,6 +1789,7 @@ namespace SecondFace.Game.Fighting
                 var u = Mathf.InverseLerp(f.CarryT0, f.CarryT1, Time.time); var s = u * u * (3f - 2f * u);
                 f.Pin = Vector3.Lerp(f.From, f.CarryTo, s);
                 if (f.CarryLift) f.Lift = StepLift * k * Mathf.Sin(Mathf.PI * u);
+                f.T58Br = f.CarryLift ? "carried, lifted" : "carried"; f.T58Car = f.Pin - t58Pin0;   // TEMP r58 (L2)
                 if (u >= 1f) { f.Carry = false; f.Stepping = false; f.Pin = f.CarryTo; T55Pin(ref f, a); }   // TEMP r55 (the pin's mark)
             }
             else if (f.Stepping)
@@ -1742,6 +1807,9 @@ namespace SecondFace.Game.Fighting
             f.W = _drawnAgain ? (f.Pinned ? 1f : 0f) : Mathf.MoveTowards(f.W, f.Pinned ? 1f : 0f, dt / 0.1f);
             if (f.W > 0f) { want.x = Mathf.Lerp(want.x, f.Pin.x, f.W); want.z = Mathf.Lerp(want.z, f.Pin.z, f.W); }
             want.y += f.Lift;
+            if (f.T58Br == "none" && f.Pinned && !f.Stepping && f.T58Piv != Vector3.zero) f.T58Br = "pivot only";   // TEMP r58 (L2)
+            if (f.Pinned && !f.Stepping && was && f.T58Br != "new pin" && f.T58Br != "re-pin") { f.T58C0 += f.T58S0; f.T58C1 += f.T58S1; f.T58C2 += f.T58S2; f.T58C3 += f.T58S3; f.T58C4 += f.T58S4; f.T58CPin += f.Pin - t58Pin0; }   // TEMP r58 (L2)
+            f.T58Want = Flat(want);   // TEMP r58 (L2)
             return want;
         }
 
@@ -2091,7 +2159,7 @@ namespace SecondFace.Game.Fighting
                 Debug.Log($"TRACE57K: {name} summary: pinned still foot-frames {_t57PinnedN}, the creep moved a pin on {_t57CreepN} ({_t57CreepLoaded} the loaded foot's), "
                     + $"its speed p98 {p98 * 100f:0.000} max {(cv.Count > 0 ? cv[^1] : 0f) * 100f:0.000} cm/s; steps: {string.Join(", ", _t57Steps.Select(kv => $"{kv.Key} {kv.Value}"))}"); }
             if (_t56Skips + _t56Written > 0) { var ms = _t56Ticks * 1000.0 / System.Diagnostics.Stopwatch.Frequency; var per = _t56Written > 0 ? ms / _t56Written : 0.0;   // TEMP r56 (H5)
-                Debug.Log($"TRACE56W: {name} summary: {_t56Written} frames written, {_t56Skips} skipped; the signal agreed with the bones on {_t56Agree}, disagreed on {_t56Disagree}, unread {_t56Unknown}; "
+                Debug.Log($"TRACE56W: {name} summary: {_t56Written} frames written, {_t56Skips} skipped; the signal agreed with the bones on {_t56Agree}, disagreed on {_t56Disagree}, unread {_t56Unknown}; animator off (not ours) {_t58Off}; "
                     + $"the passes {ms:0.0} ms over the written frames ({per:0.000} ms a frame): about {per * _t56Skips:0.0} ms saved over the skipped"); }   // TEMP r56 (H5)
             if (_weapon != null) Destroy(_weapon);
             if (_dropped != null) Destroy(_dropped);

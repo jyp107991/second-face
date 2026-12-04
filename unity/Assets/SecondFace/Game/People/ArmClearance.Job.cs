@@ -45,6 +45,8 @@ namespace SecondFace.Game.People
         internal struct Inputs
         {
             public float Dt, UnscaledDt, ScaleY, LossyY;
+            /// <summary>(L4) The first frame drawn again after frames the Animator did not write (1): every eased state at its target.</summary>
+            public int Again;
             public float4 HipsRot;
             public float3 Forward, Right, Cam, Hips, Neck, TL, KL, TR, KR;
             public int HasCam, Holding, Gesture, Moving, Halted, NoController, SitOrPick, HasNeck, HasLegsL, HasLegsR;
@@ -97,6 +99,8 @@ namespace SecondFace.Game.People
 
             private State St;
             private Inputs I;
+            /// <summary>(L4) An eased state's step this frame: unbounded on the first frame drawn again (at its target at once), else its rate's.</summary>
+            private float Ease(float step) => I.Again != 0 ? float.PositiveInfinity : step;
 
             // ---------------------------------------------------------------- the rig
             private float3 Pos(int b) => Rig[b].WP;
@@ -177,7 +181,7 @@ namespace SecondFace.Game.People
                 St.DiagResting = resting ? 1 : 0;
                 Diag(16, 0f); Diag(17, 0f); Diag(18, 0f); Diag(19, 0f);
                 // (Near: within SkinRange of the camera; the system takes only people with the skin and near)
-                St.RestW = CM.MoveTowards(St.RestW, resting ? 1f : 0f, dt / (resting ? S.RestIn : S.RestOut2));
+                St.RestW = CM.MoveTowards(St.RestW, resting ? 1f : 0f, Ease(dt / (resting ? S.RestIn : S.RestOut2)));
                 Sk.Pose();
                 RestArm(-1, BodySkin.Part.UpperArmL, St.RestW);
                 RestArm(1, BodySkin.Part.UpperArmR, St.RestW);
@@ -376,7 +380,7 @@ namespace SecondFace.Game.People
                     if (CM.Abs(cand - frontNow) < 1f) continue;
                     if (Place(side, first, cand, S_, l2, reach, outward, hipP, leg, thigh, false, float3.zero, out _, out var hc) && hc < bestH - 0.005f) { best = cand; bestH = hc; }
                 }
-                frontNow = CM.MoveTowards(frontNow, best, S.FrontRate * I.Dt);
+                frontNow = CM.MoveTowards(frontNow, best, Ease(S.FrontRate * I.Dt));
                 if (side < 0) { St.FrontL = frontNow; St.WantGapL = S.SkinGap; } else { St.FrontR = frontNow; St.WantGapR = S.SkinGap; }
                 var found = Place(side, first, frontNow, S_, l2, reach, outward, hipP, leg, thigh, false, float3.zero, out _, out _);
                 if (!found) { StorePole(side, poleOut, flexAdd); return; }
@@ -481,7 +485,7 @@ namespace SecondFace.Game.People
                 var a = CM.ProjectOnPlane(n, axis); var b = CM.ProjectOnPlane(CM.Sub(CM.Mul(CM.Neg(Outward(side)), 0.8f), CM.Mul(I.Forward, 0.6f)), axis);
                 if (CM.SqrMag(a) < 1e-6f || CM.SqrMag(b) < 1e-6f) return;
                 var want = CM.Clamp(CM.SignedAngle(a, b, axis), -S.PalmMax, S.PalmMax) * w;
-                now = CM.MoveTowards(now, want, S.PalmRate * I.Dt);
+                now = CM.MoveTowards(now, want, Ease(S.PalmRate * I.Dt));
                 if (side < 0) St.PalmL = now; else St.PalmR = now;
                 if (CM.Abs(now) < 0.01f) return;
                 TurnForearm(lower, first, 0.5f * now, axis);
@@ -737,7 +741,7 @@ namespace SecondFace.Game.People
                 St.NeedFirst = _need > 0f ? St.NeedAt : -1; St.FirstDepth = St.NeedDepth;
                 _forUpper = St.NeedAt >= Sk.Begin(first) && St.NeedAt < Sk.Begin(first + 1);
                 if (_need > 0f) _ax = _dir;
-                _ang = _need >= _ang ? _need : CM.MoveTowards(_ang, _need, S.Release * dt);
+                _ang = _need >= _ang ? _need : CM.MoveTowards(_ang, _need, Ease(S.Release * dt));
                 _pushed = 0f;
                 if (_ang > 0.01f)
                 {
@@ -1108,6 +1112,8 @@ namespace SecondFace.Game.People
             public float4 HipsRest;
             private State St;
             private Inputs I;
+            /// <summary>(L4) An eased state's step this frame: unbounded on the first frame drawn again (at its target at once), else its rate's.</summary>
+            private float Ease(float step) => I.Again != 0 ? float.PositiveInfinity : step;
 
             private float3 Pos(int b) => Rig[b].WP;
             private float4 Rot(int b) => Rig[b].WR;
@@ -1232,7 +1238,7 @@ namespace SecondFace.Game.People
                         }
                     }
                 }
-                angle = CM.MoveTowards(angle, need, S.RestRate * dt);
+                angle = CM.MoveTowards(angle, need, Ease(S.RestRate * dt));
                 if (angle > 0.01f && CM.SqrMag(axis) > 0.5f) SetRot(upper, CM.QMul(CM.AngleAxis(angle, axis), Rot(upper)));
             }
 
@@ -1401,7 +1407,7 @@ namespace SecondFace.Game.People
                 if (upper < 0 || lower < 0 || hand < 0) return;
                 var r = Need(upper, lower, hand, left, S.Margin);
                 if (r.x > 0f) axis = r.yzw;
-                angle = r.x >= angle ? r.x : CM.MoveTowards(angle, r.x, S.Release * dt);
+                angle = r.x >= angle ? r.x : CM.MoveTowards(angle, r.x, Ease(S.Release * dt));
                 if (angle <= 0.01f) return;
                 SetRot(upper, CM.QMul(CM.AngleAxis(angle, axis), Rot(upper)));
                 var r2 = Need(upper, lower, hand, left, S.Margin);

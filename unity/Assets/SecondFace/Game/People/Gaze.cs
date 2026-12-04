@@ -114,6 +114,10 @@ namespace SecondFace.Game.People
         private void LateUpdate()
         {
             if (_head == null || !enabled) return;
+            // (L4, ruled 2026-12-04) the bones the Animator did not write this frame (its body out of sight, its transforms' update culled) keep
+            // the pose last drawn: corrected again, the correction piled up (Drawn)
+            if (_animator != null && !Drawn.Written(_animator)) { Drawn.T58Skip("Gaze"); return; }   // TEMP r58 (L4: T58Skip)
+            using var t58 = new Drawn.T58Scope("Gaze");   // TEMP r58 (L4)
             Look();
             if (_chest != null)
             {

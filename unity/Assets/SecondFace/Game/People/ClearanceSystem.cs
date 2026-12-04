@@ -60,6 +60,8 @@ namespace SecondFace.Game.People
             foreach (var a in All)
             {
                 if (!a.isActiveAndEnabled) continue;
+                // (L4, ruled 2026-12-04) a body the Animator did not write this frame is not corrected again (its own LateUpdate skips it too)
+                if (!a.DrawnNow()) continue;
                 var why = a.JobWhyNot();
                 if (why != null) { a.NoteFallback(why); continue; }
                 if (!a.Prepare(out var job)) { a.NoteFallback("the job's arrays not made (no skin's or no profile's)"); continue; }
@@ -77,6 +79,7 @@ namespace SecondFace.Game.People
             var ms = (System.Diagnostics.Stopwatch.GetTimestamp() - t0) * 1000.0 / System.Diagnostics.Stopwatch.Frequency;
             MainMs += ms; PersonFrames += _taken.Count;
             var share = ms / _taken.Count;
+            Drawn.T58Add("ArmClearance.job", _taken.Count, System.Diagnostics.Stopwatch.GetTimestamp() - t0);   // TEMP r58 (L4)
             foreach (var a in _taken) { a.CostMs += share; a.CostFrames++; }
         }
     }

@@ -622,11 +622,16 @@ namespace SecondFace.Game.Play
             Debug.Log($"TRACE55P: {id} f{Time.frameCount} a plan: route {_route.Count} corners, v0 {_v0:0.0000} pace {_pace:0.0000} floor {_floor:0.0000}, length {_plan.Length:0.0000}, turns [{ts}]");
         }
 
+        /// <summary>A test seam (L5, ruled 2026-12-04): each plan a walk is given, by its body, with the line it walks (the plan's own list,
+        /// never changed after: a new plan is a new list). The fight's judge reads a step's progress along it.</summary>
+        public static event System.Action<Transform, IReadOnlyList<Vector3>> PlanMade;
+
         private void Replan(NavMeshAgent ag)
         {
             if (ag == null || _route.Count < 2) { _plan = null; return; }
             var mask = ag.areaMask;
             _plan = Arrival.Plan.Of(_route, _v0, _pace, ag.acceleration, ag.acceleration, ag.radius, (a, b) => !NavMesh.Raycast(a, b, out _, mask), _floor);
+            PlanMade?.Invoke(Body, _plan.Line);
             T55Plan();   // TEMP r55 (G3, G4)
         }
 
@@ -740,6 +745,8 @@ namespace SecondFace.Game.Play
                 {
                     yield return null;
                     BeginEnd();
+                    // (L1, ruled 2026-12-04) from here the step sets the legs, in its own frame: the walker's Update leaves them
+                    if (w != null) w.LegsByStep = true;
                     while (w != null && ag != null && ag.isOnNavMesh && Walks(ag) && Time.time - t0 < LegSeconds)
                     {
                         if (AtJoint(ag) || (_legs.Count > 0 && (Planned || !ag.pathPending) && LeftNow(ag) <= Arrived))
@@ -753,10 +760,17 @@ namespace SecondFace.Game.Play
                         // the agent's path is pending, and uncommanded it steered itself, 1.66 mm short of the plan's step (median, 46 joints,
                         // u44); the agent's own steering never moves a body that has a plan)
                         if (Planned || !ag.pathPending) w.PaceSpeed = Profile(ag, goal, pace, Walker.PaceDamp);
+                        // (L1) the legs given this frame's step in this frame (the walker's Update ran before the step, a frame behind it)
+                        if (w.Animator != null) SecondFace.Game.People.Pace.Set(w.Animator, w.PaceSpeed ?? ag.velocity.magnitude, w.Sneaking, Walker.PaceDamp);
                         yield return null;
                     }
                 }
-                finally { if (w != null) w.PaceSpeed = null; if (_held && ag != null) { Stand(ag, _braking0, Planned); _held = false; } }
+                finally
+                {
+                    // (L1) the walk's last frame took no step: its legs at the body's speed then, 0, and the walker's Update has them again
+                    if (w != null && w.LegsByStep) { w.LegsByStep = false; if (w.Animator != null) SecondFace.Game.People.Pace.Set(w.Animator, 0f, w.Sneaking, Walker.PaceDamp); }
+                    if (w != null) w.PaceSpeed = null; if (_held && ag != null) { Stand(ag, _braking0, Planned); _held = false; }
+                }
                 var why = EndWhy(ag, t0);
                 goal = Unwalked(goal);
                 if (_walker != null && ag != null) { Settle(ag, goal, why); ag.stoppingDistance = Walker.Stop; }
@@ -778,6 +792,8 @@ namespace SecondFace.Game.Play
                     yield return null;
                     while (!Planned && p != null && ag != null && ag.pathPending && Time.time - t0 < 2f) yield return null;
                     BeginEnd();
+                    // (L1, ruled 2026-12-04) from here the step sets the legs, in its own frame: the person's Update leaves them
+                    if (p != null) p.LegsByStep = true;
                     while (p != null && ag != null && ag.isOnNavMesh && Walks(ag) && Time.time - t0 < LegSeconds)
                     {
                         if (AtJoint(ag) || (_legs.Count > 0 && (Planned || !ag.pathPending) && LeftNow(ag) <= Arrived))
@@ -789,10 +805,17 @@ namespace SecondFace.Game.Play
                         }
                         // (every frame while the walk has a plan, a leg's switch included, as the walker's above)
                         if (Planned || !ag.pathPending) p.PaceSpeed = Profile(ag, goal, top, Townsperson.AgentDamp);
+                        // (L1) the legs given this frame's step in this frame
+                        if (p.Animator != null) SecondFace.Game.People.Pace.Set(p.Animator, p.PaceSpeed ?? ag.velocity.magnitude, false, Townsperson.AgentDamp);
                         yield return null;
                     }
                 }
-                finally { if (p != null) p.PaceSpeed = null; if (_held && ag != null) { Stand(ag, _braking0, Planned); _held = false; } }
+                finally
+                {
+                    // (L1) the walk's last frame took no step: its legs at the body's speed then, 0, and the person's Update has them again
+                    if (p != null && p.LegsByStep) { p.LegsByStep = false; if (p.Animator != null) SecondFace.Game.People.Pace.Set(p.Animator, 0f, false, Townsperson.AgentDamp); }
+                    if (p != null) p.PaceSpeed = null; if (_held && ag != null) { Stand(ag, _braking0, Planned); _held = false; }
+                }
                 var why = EndWhy(ag, t0);
                 goal = Unwalked(goal);
                 if (_person != null && ag != null) { Settle(ag, goal, why); ag.speed = _speed0; ag.stoppingDistance = _stop0; }

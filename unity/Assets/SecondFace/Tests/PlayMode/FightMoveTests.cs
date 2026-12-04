@@ -135,6 +135,9 @@ namespace SecondFace.Tests
             public int Id;
             public string Unit; public Vector3 From, Goal; public float Planned; public float Settle = -1f; public bool Done;
             public readonly List<Vector3> At = new(); public readonly List<float> Dt = new(); public readonly List<float> Speed = new(); public readonly List<float> Played = new();
+            /// <summary>(L5, ruled 2026-12-04) Each sample's progress along the walk's plan line in force at its frame: the body's place projected
+            /// onto the line (<see cref="NearestAlong"/>) less the last sample's on the same line (NaN with no line, or for the first sample).</summary>
+            public readonly List<float> Prog = new();
             public Transform Body; public Animator Animator; public int EndAt = -1; public float EndTime = -1f; public bool Cut;
             public readonly List<Vector3> Corners = new();
             /// <summary>F3: walked on into the same unit's next move (<see cref="Next"/>) through its goal, in the frame it ended; its
@@ -484,6 +487,61 @@ namespace SecondFace.Tests
             {
                 if (Body == null) return;
                 var p = Body.position; At.Add(new Vector3(p.x, 0f, p.z)); Dt.Add(Time.deltaTime); Frame.Add(Time.frameCount);
+            }
+        }
+
+        /// <summary>(L5) The walks' plan lines in force, by body (<see cref="PlaceholderUnitView.PlanMade"/>).</summary>
+        private static readonly Dictionary<Transform, IReadOnlyList<Vector3>> PlanLines = new();
+        private static void LineMade(Transform body, IReadOnlyList<Vector3> line) { if (body != null) PlanLines[body] = line; }
+
+        /// <summary>(L5, ruled 2026-12-04) A place's distance along a line (flat, m): the nearest point of the line to it. A frame's progress
+        /// is the difference of two such reads on the same line: the chord between two places cut the turn's arc, 52 um under the line's own
+        /// length over a step (T57, npc_sh_16), and read a body that did not brake as braking.</summary>
+        private static float NearestAlong(IReadOnlyList<Vector3> line, Vector3 at)
+        {
+            float best = float.MaxValue, along = 0f, s = 0f;
+            for (var i = 1; i < line.Count; i++)
+            {
+                var a = F(line[i - 1]); var ab = F(line[i]) - a; var len = ab.magnitude;
+                var t = len > 1e-7f ? Mathf.Clamp01(Vector3.Dot(F(at) - a, ab) / (len * len)) : 0f;
+                var d = (F(at) - (a + ab * t)).sqrMagnitude;
+                if (d < best) { best = d; along = s + t * len; }
+                s += len;
+            }
+            return along;
+        }
+
+        /// <summary>(L5) The judge's progress over a step that straddles a turn's arc is the line's own length between the two places (within
+        /// float), where the chord between them is shorter.</summary>
+        [Test]
+        public void AStepThatStraddlesAnArcIsReadAlongTheLine()
+        {
+            const float w = 0.28f, a = 6f, jog = Walker.JogSpeed;
+            var path = new List<Vector3> { new(-6f, 0f, 0f), Vector3.zero, new(0f, 0f, 6f) };
+            var plan = Arrival.Plan.Of(path, jog, jog, a, a, w);
+            Assert.That(plan.Turns.Count, Is.EqualTo(1), "one turn");
+            var tn = plan.Turns[0];
+            Assert.That(tn.S1 - tn.S0, Is.GreaterThan(0.1f), "an arc to straddle");
+            Vector3 At(float s)
+            {
+                var acc = 0f;
+                for (var i = 1; i < plan.Line.Count; i++)
+                {
+                    var len = F(plan.Line[i] - plan.Line[i - 1]).magnitude;
+                    if (acc + len >= s) return Vector3.Lerp(F(plan.Line[i - 1]), F(plan.Line[i]), len > 0f ? (s - acc) / len : 0f);
+                    acc += len;
+                }
+                return F(plan.Line[^1]);
+            }
+            const float step = 0.17f;   // (a frame's step at a jog, about T57's 0.1705 m)
+            foreach (var (s0, what) in new[] { (tn.S0 - step / 2f, "over the arc's start"), ((tn.S0 + tn.S1 - step) / 2f, "within the arc"), (tn.S1 - step / 2f, "over the arc's end") })
+            {
+                var p0 = At(s0); var p1 = At(s0 + step);
+                var prog = NearestAlong(plan.Line, p1) - NearestAlong(plan.Line, p0);
+                var chord = (p1 - p0).magnitude;
+                Debug.Log($"FightMoveTests L5: a step {what}: along the line {step:0.0000000} m, the judge's progress {prog:0.0000000}, the chord {chord:0.0000000} (short by {(step - chord) * 1e6f:0.0} um)");
+                Assert.That(prog, Is.EqualTo(step).Within(2e-5f), $"a step {what}: its progress is the line's length between the places");
+                Assert.That(chord, Is.LessThan(step), $"a step {what}: the chord cuts the arc");
             }
         }
 
@@ -1039,6 +1097,7 @@ namespace SecondFace.Tests
                 {
                     if (m.Body == null || (m.Done && ((m.Cut && m.At.Count > m.EndAt) || Time.time - m.EndTime > AfterSeconds))) continue;   // (a cut move keeps its end frame)
                     var p = m.Body.position; m.At.Add(new Vector3(p.x, 0f, p.z)); m.Dt.Add(Time.deltaTime);
+                    m.Prog.Add(m.At.Count >= 2 && PlanLines.TryGetValue(m.Body, out var pl) && pl != null && pl.Count >= 2 ? NearestAlong(pl, m.At[^1]) - NearestAlong(pl, m.At[^2]) : float.NaN);   // (L5)
                     m.Speed.Add(m.Animator != null ? m.Animator.GetFloat("Speed") : float.NaN);
                     m.Played.Add(Played(m.Animator));   // (K2)
                     m.T55F.Add(Time.frameCount);   // TEMP r55 (G3, G4)
@@ -2318,7 +2377,7 @@ namespace SecondFace.Tests
             var turns = 0; var turnWorst = 0f; var turnWho = "";
             int stepsData = 0, stepsBody = 0, stepsPhysics = 0, stepsCut = 0, stepsOff = 0; var stepGapMax = 0f; var stepGapWho = "";
             var lateralMax = 0f; var lateralWho = "";
-            var k2 = new List<float>(); var k2Worst = 0f; var k2WorstAt = ""; var bad = new List<string>(); var seen = 0; var cut = 0; var joints = 0; var jointsOld = 0; var jointsC = 0; var jointCWorst = float.PositiveInfinity; var jointCWorstAt = ""; int markFrames = 0, goalDiffers = 0, yFrames = 0, yOff = 0; var metres = 0f;
+            var k2 = new List<float>(); var k2Worst = 0f; var k2WorstAt = ""; var bad = new List<string>(); var seen = 0; var cut = 0; var joints = 0; var jointsOld = 0; var jointsC = 0; int progLine = 0, progChord = 0; var jointCWorst = float.PositiveInfinity; var jointCWorstAt = ""; int markFrames = 0, goalDiffers = 0, yFrames = 0, yOff = 0; var metres = 0f;
             var plans = new List<(double Ms, int Reads, int Turns, int Shrunk, int InPlace, int Held)>(); var meshLate = 0; var stalls = new List<string>();
             int standFrames = 0, pushed = 0; var standMax = 0f; var standWho = "";
             var carve0 = (Changes: walk.Combat.CarveChanges, Errors: walk.Combat.CarveErrors); walk.Combat.CarveFrames.Clear();
@@ -2419,6 +2478,7 @@ namespace SecondFace.Tests
                 while (Time.realtimeSinceStartup - t0 < 30f && !walk.Combat.Active) { PartyTests.Quiet(walk); if (!walk.Busy) walk.Combat.Check(true); yield return Wait(0.5f); }
                 Assert.That(walk.Combat.Active, Is.True, $"{tag}: the fight began");
                 walk.Combat.MoveBegun += Begun; walk.Combat.MoveEnded += Ended; walk.Combat.ShiftTaken += Stepped;
+                PlanLines.Clear(); PlaceholderUnitView.PlanMade += LineMade;   // (L5)
                 var bA1 = walk.Combat.Battle; var unordered0 = walk.Combat.UnorderedRootPlays; var misch0 = walk.Combat.MisChained; var unplayed0 = SecondFace.Game.Fighting.AnimatedUnitView.Unplayed;
                 t0 = Time.realtimeSinceStartup;
                 while (Time.realtimeSinceStartup - t0 < 400f && walk.Combat.Active && lines.Count(l => l.StartsWith("Combat AI:")) < 40)
@@ -2429,6 +2489,7 @@ namespace SecondFace.Tests
                 Application.logMessageReceived -= Grab; Application.logMessageReceived -= Faces;
                 SecondFace.Game.Fighting.AnimatedUnitView.Turned -= TurnedOn;
                 walk.Combat.MoveBegun -= Begun; walk.Combat.MoveEnded -= Ended; walk.Combat.ShiftTaken -= Stepped;
+                PlaceholderUnitView.PlanMade -= LineMade;   // (L5)
                 stepsOff += walk.Combat.StepStartsOffFacing;
                 // (D2, ruled 2026-12-03) every walk of the fixed fights ends on its spot with no warp: the settle's fallback 0 times (its
                 // causes logged, "Combat: a walk ended ... off its spot")
@@ -2540,7 +2601,10 @@ namespace SecondFace.Tests
                         foreach (var (jAt, jLeg, jI, jLeft) in JointLefts(m.At, end, goal, rest, n.Corners, n.At))
                         {
                             var jm = jLeg == 0 ? m : n;
-                            overC.Add(((jm.At[jI] - jm.At[jI - 1]).magnitude / Mathf.Max(1e-4f, jm.Dt[jI]), SpeedTol(jm.Dt[jI]), Arrival.Top(vC, jLeft, jm.Dt[jI]), jLeft, jAt));
+                            // (L5, ruled 2026-12-04) the step's progress along the plan's line, never the chord across its arc
+                            var jProg = jI < jm.Prog.Count && !float.IsNaN(jm.Prog[jI]) ? jm.Prog[jI] : float.NaN;
+                            if (float.IsNaN(jProg)) { progChord++; jProg = (jm.At[jI] - jm.At[jI - 1]).magnitude; } else progLine++;
+                            overC.Add((jProg / Mathf.Max(1e-4f, jm.Dt[jI]), SpeedTol(jm.Dt[jI]), Arrival.Top(vC, jLeft, jm.Dt[jI]), jLeft, jAt));
                         }
                         if (who.Contains("npc_sh_16")) Debug.Log($"TRACE53J judge: {who}: end f{m.EndFrame} (index {end} of {m.At.Count}), vC {vC:0.0000} (V {vk:0.0000}, top {top:0.0000}, reach {reach:0.0000}, held {held:0.0000}), rest {rest:0.0000}, goal {goal:F4}: "
                             + string.Join("; ", overC.Select(o => $"{o.At}: v {o.V:0.0000} tol {o.Tol:0.0000} floor {o.Floor:0.0000} leftC {o.Left:0.0000}")));   // TEMP r53 (T52a)
@@ -2695,7 +2759,7 @@ namespace SecondFace.Tests
             { var k2s = k2.OrderBy(x => x).ToList();
               Debug.Log($"FightMoveTests K2: the legs' played speed against the body's over {k2s.Count} frames: p98 {(k2s.Count > 0 ? k2s[Mathf.Min(k2s.Count - 1, (int)(0.98f * k2s.Count))] : 0f):0.0000} "
                   + $"max {(k2s.Count > 0 ? k2s[^1] : 0f):0.0000} m/s (at {k2WorstAt}), over the bound {WalkSlideOver():0.00} m/s in {k2s.Count(x => x > WalkSlideOver())}"); }
-            Debug.Log($"FightMoveTests C: {joints} joints: {jointsOld} braked under the old judge, {jointsC} under C; C's least slack {jointCWorst:0.0000} m/s at {jointCWorstAt}");
+            Debug.Log($"FightMoveTests C: {joints} joints: {jointsOld} braked under the old judge, {jointsC} under C; C's least slack {jointCWorst:0.0000} m/s at {jointCWorstAt}; C's steps read along the line {progLine}, by the chord (no line) {progChord}");
             Debug.Log($"FightMoveTests: {joints} joints; the mover's marks read in {markFrames} frames ({goalDiffers} foes' marks the goal's would have got wrong); the rules' height in {yFrames} frames ({yOff} with the body more than 2 cm off its place's height); {bad.Count} findings");
             string Spread(IEnumerable<double> xs) { var l = xs.OrderBy(x => x).ToList(); return l.Count == 0 ? "none" : $"median {l[l.Count / 2]:0.000}, p99 {l[Mathf.Min(l.Count - 1, (int)(0.99 * l.Count))]:0.000}, max {l[^1]:0.000}"; }
             Debug.Log($"FightMoveTests: the plans on the mesh (each move's route from its chain's start, the game's own plan, timed): {plans.Count} plans; ms {Spread(plans.Select(x => x.Ms))}; mesh reads {Spread(plans.Select(x => (double)x.Reads))}; turns {plans.Sum(x => x.Turns)}, shrunk onto the mesh {plans.Sum(x => x.Shrunk)}, in place {plans.Sum(x => x.InPlace)}, held to the stop {plans.Sum(x => x.Held)}; the joints' mesh reads made after their frame {meshLate}");

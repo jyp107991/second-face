@@ -71,6 +71,15 @@ namespace SecondFace.Game.People
         }
 
         /// <summary>Why the job cannot take this person now (null: it can).</summary>
+        /// <summary>(L4, ruled 2026-12-04) Whether the Animator wrote this body's bones this frame (<see cref="Drawn"/>; read after its pass),
+        /// and whether it is the first frame drawn again (every eased state at its target).</summary>
+        internal bool DrawnNow()
+        {
+            if (!Drawn.Written(_animator)) return false;
+            _again = Drawn.Again(_animator);
+            return true;
+        }
+
         internal string JobWhyNot()
         {
             if (ManagedStep || ForceManaged) return "the managed step asked for (tests)";
@@ -274,7 +283,7 @@ namespace SecondFace.Game.People
             var hipsB = _animator.GetBoneTransform(HumanBodyBones.Hips);
             d.In[0] = new Inputs
             {
-                Dt = Time.deltaTime, UnscaledDt = Time.unscaledDeltaTime, ScaleY = Mathf.Max(0.01f, transform.lossyScale.y), LossyY = transform.lossyScale.y,
+                Dt = Time.deltaTime, UnscaledDt = Time.unscaledDeltaTime, Again = _again ? 1 : 0, ScaleY = Mathf.Max(0.01f, transform.lossyScale.y), LossyY = transform.lossyScale.y,
                 HipsRot = _hips != null ? Q(_hips.rotation) : new float4(0f, 0f, 0f, 1f),
                 Forward = F(transform.forward), Right = F(transform.right), Cam = cam != null ? F(cam.transform.position) : float3.zero, HasCam = cam != null ? 1 : 0,
                 Hips = hipsB != null ? F(hipsB.position) : float3.zero, Neck = neck != null ? F(neck.position) : float3.zero, HasNeck = neck != null && hipsB != null ? 1 : 0,

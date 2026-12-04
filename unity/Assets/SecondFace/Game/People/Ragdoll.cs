@@ -108,10 +108,16 @@ namespace SecondFace.Game.People
             _blendT = 0f;
         }
 
+        private bool _blendSkipped;   // (L4) the blend skipped frames the Animator did not write
         private void LateUpdate()
         {
             if (_blendT < 0f) return;
             _blendT += Time.deltaTime;
+            // (L4, ruled 2026-12-04) the bones the Animator did not write this frame (its body out of sight, its transforms' update culled) keep
+            // the pose last drawn: corrected again, the correction piled up (Drawn): the blend's time runs on unwritten; the first frame drawn again is at its target (the Animator's pose)
+            if (_animator != null && !Drawn.Written(_animator)) { _blendSkipped = true; Drawn.T58Skip("Ragdoll.blend"); if (_blendT >= BlendSeconds) { _blendT = -1f; _blendSkipped = false; Others(true); } return; }   // TEMP r58 (L4: T58Skip)
+            if (_blendSkipped) { _blendSkipped = false; _blendT = Mathf.Max(_blendT, BlendSeconds); }   // (L4) drawn again within the blend: at its target
+            using var t58 = new Drawn.T58Scope("Ragdoll.blend");   // TEMP r58 (L4)
             var w = Mathf.Clamp01(_blendT / Mathf.Max(0.01f, BlendSeconds));
             w = w * w * (3f - 2f * w);
             // from the lying pose (world) to what the animator just wrote
