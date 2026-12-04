@@ -77,6 +77,7 @@ namespace SecondFace.Game.People
         {
             if (!Drawn.Written(_animator)) return false;
             _again = Drawn.Again(_animator);
+            T59In();   // TEMP r59 (N4 d)
             return true;
         }
 

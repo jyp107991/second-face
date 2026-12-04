@@ -494,21 +494,111 @@ namespace SecondFace.Tests
         private static readonly Dictionary<Transform, IReadOnlyList<Vector3>> PlanLines = new();
         private static void LineMade(Transform body, IReadOnlyList<Vector3> line) { if (body != null) PlanLines[body] = line; }
 
-        /// <summary>(L5, ruled 2026-12-04) A place's distance along a line (flat, m): the nearest point of the line to it. A frame's progress
-        /// is the difference of two such reads on the same line: the chord between two places cut the turn's arc, 52 um under the line's own
-        /// length over a step (T57, npc_sh_16), and read a body that did not brake as braking.</summary>
-        private static float NearestAlong(IReadOnlyList<Vector3> line, Vector3 at)
+        // TEMP r59 (N4 a): a step in its last half metre past the stop's profile: the judge's step, time and profile against the game's step
+        private static void T59Over(Move m, int i, float st, float gone, float allow)
         {
-            float best = float.MaxValue, along = 0f, s = 0f;
+            var left = Left(m, m.At[i - 1]); var acc = Mathf.Sqrt(m.V0 * m.V0 + 2f * Walker.Acceleration * gone); var stop = Mathf.Sqrt(2f * Arrival.Deceleration * left);
+            var f = i < m.T55F.Count ? m.T55F[i] : -1;
+            string g = null; var gf = 0;
+            for (var k = 0; k <= 2 && g == null; k++) if (PlaceholderUnitView.T59Steps.TryGetValue((m.Unit, f - k), out g)) gf = f - k;
+            Debug.Log($"TRACE59A: {m.Unit} move #{m.Id} sample {i} f{f}: the judge: step {st:G9} m over dt {m.Dt[i]:G9} s = {st / Mathf.Max(1e-6f, m.Dt[i]):G9} m/s; profile min(from the start {acc:G9}, the stop's {stop:G9} at {left:G9} m left) = {Mathf.Min(acc, stop):G9} m/s; "
+                + $"allowed {allow:G9} m, over by {(st - allow) * 1e6f:0.00} um | {(g != null ? $"f{gf} {g}" : "no game step within 2 frames")}");
+        }
+
+        /// <summary>(N3, ruled 2026-12-04) Reads along a line within this (m) of the nearest are one place read on different stretches of the
+        /// line (a line folded back on itself at a reversal's joint: its two stretches through the same places).</summary>
+        private const float AlongTie = 0.01f;
+        /// <summary>(N3, ruled 2026-12-04) The judge's search about the last read along the line (m): back this far, and ahead the body's top
+        /// speed over the time since, plus <see cref="AlongMargin"/>.</summary>
+        private const float AlongBack = 0.01f, AlongMargin = 0.02f;
+
+        /// <summary>(N3) The line's nearest stretches to a place (flat) between <paramref name="lo"/> and <paramref name="hi"/> along it: each
+        /// a least of the distance along the line (a segment's foot of the perpendicular, a corner both its segments end at, or an end of the
+        /// span), those within <see cref="AlongTie"/> of the nearest: (distance along, distance off).</summary>
+        private static List<(float S, float D)> Nearest(IReadOnlyList<Vector3> line, Vector3 at, float lo, float hi)
+        {
+            var pieces = new List<(float S, float D, int Where)>();   // where the piece's least is: 0 inside it, -1 at its start, 1 at its end
+            var p = F(at); var s = 0f;
             for (var i = 1; i < line.Count; i++)
             {
                 var a = F(line[i - 1]); var ab = F(line[i]) - a; var len = ab.magnitude;
-                var t = len > 1e-7f ? Mathf.Clamp01(Vector3.Dot(F(at) - a, ab) / (len * len)) : 0f;
-                var d = (F(at) - (a + ab * t)).sqrMagnitude;
-                if (d < best) { best = d; along = s + t * len; }
+                var r0 = Mathf.Max(s, lo); var r1 = Mathf.Min(s + len, hi);
+                if (len > 1e-7f && r1 - r0 > 1e-7f)
+                {
+                    var raw = s + Vector3.Dot(p - a, ab) / len;
+                    var where = raw <= r0 ? -1 : raw >= r1 ? 1 : 0;
+                    var sm = where < 0 ? r0 : where > 0 ? r1 : raw;
+                    pieces.Add((sm, (p - (a + ab * ((sm - s) / len))).magnitude, where));
+                }
                 s += len;
             }
-            return along;
+            var mins = new List<(float S, float D)>();
+            for (var k = 0; k < pieces.Count; k++)
+            {
+                var (sm, d, where) = pieces[k];
+                if (where == 0 || (where < 0 && (k == 0 || pieces[k - 1].Where > 0)) || (where > 0 && k == pieces.Count - 1)) mins.Add((sm, d));
+            }
+            if (mins.Count == 0) return mins;
+            var best = mins.Min(m => m.D);
+            mins.RemoveAll(m => m.D > best + AlongTie);
+            return mins;
+        }
+
+        /// <summary>(L5, N3) A place's distance along a line with no read before it on that line (a line new in force: a walk's start, or its
+        /// route lengthened by a queued leg, which goes on from where the body is): the nearest, of a fold's stretches the first. A frame's
+        /// progress is the difference of two reads on the same line (<see cref="AlongFrom"/>): the chord between two places cut the turn's
+        /// arc, 52 um under the line's own length over a step (T57, npc_sh_16), and read a body that did not brake as braking.</summary>
+        private static float NearestAlong(IReadOnlyList<Vector3> line, Vector3 at)
+        {
+            var ms = Nearest(line, at, float.NegativeInfinity, float.PositiveInfinity);
+            return ms.Count == 0 ? 0f : ms.Min(m => m.S);
+        }
+
+        /// <summary>(N3, ruled 2026-12-04) A place's distance along a line read on from the last read (<paramref name="from"/>,
+        /// <paramref name="dt"/> s before), searched only from <see cref="AlongBack"/> behind it to the body's top speed
+        /// (<paramref name="top"/>) over dt plus <see cref="AlongMargin"/> ahead, never by the game's Plan.Along; of a fold's stretches
+        /// through the place, the nearest ahead of the last read (the line goes forward), else the nearest behind it. The line's nearest
+        /// point alone read a body at a reversal's joint on the other stretch (T58: npc_rd_t4, -189 m/s).</summary>
+        private static float AlongFrom(IReadOnlyList<Vector3> line, Vector3 at, float from, float top, float dt, out float off, out int stretches)
+        {
+            var ms = Nearest(line, at, from - AlongBack, from + top * Mathf.Max(0f, dt) + AlongMargin);
+            stretches = ms.Count; off = float.NaN;
+            if (ms.Count == 0) return from;
+            var ahead = ms.Where(m => m.S >= from).ToList();
+            var pick = ahead.Count > 0 ? ahead.OrderBy(m => m.S).First() : ms.OrderByDescending(m => m.S).First();
+            off = pick.D;
+            return pick.S;
+        }
+
+        /// <summary>(N3) Each body's last read along its line in force: the judge reads a body once a frame, for every move watching it.</summary>
+        private sealed class AlongRead { public IReadOnlyList<Vector3> Line; public Vector3 At; public float S, Time, Prog = float.NaN; public int Frame = -1; public bool Have; public UnityEngine.AI.NavMeshAgent Agent; }
+        private static readonly Dictionary<Transform, AlongRead> AlongReads = new();
+        /// <summary>(N3) The judge's reads in a fight: those with a fold's two stretches through the place, and those more than 2 cm off the line.</summary>
+        private static int AlongFolds, AlongOff; private static float AlongOffMax; private static string AlongOffAt = "";
+        /// <summary>(N3) A body's progress along its line in force this frame (NaN with no line, or on its first read on a line).</summary>
+        private static float ProgNow(Transform body, Vector3 at)
+        {
+            if (!AlongReads.TryGetValue(body, out var r)) { r = new AlongRead { Agent = body.GetComponent<UnityEngine.AI.NavMeshAgent>() }; AlongReads[body] = r; }
+            if (r.Frame == Time.frameCount) return r.Prog;
+            r.Frame = Time.frameCount;
+            PlanLines.TryGetValue(body, out var pl);
+            var prog = float.NaN;
+            if (pl != null && pl.Count >= 2)
+            {
+                if (r.Have)
+                {
+                    // (a line new in force: the last place read on it afresh)
+                    if (!ReferenceEquals(pl, r.Line)) { r.S = NearestAlong(pl, r.At); r.Line = pl; }
+                    var top = Mathf.Max(Walker.JogSpeed, r.Agent != null ? r.Agent.speed : 0f);
+                    var s = AlongFrom(pl, at, r.S, top, Time.time - r.Time, out var off, out var n);
+                    prog = s - r.S; r.S = s;
+                    if (n > 1) AlongFolds++;
+                    if (off > 0.02f) { AlongOff++; if (off > AlongOffMax) { AlongOffMax = off; AlongOffAt = $"{body.name} f{Time.frameCount}"; } }
+                }
+                else { r.Line = pl; r.S = NearestAlong(pl, at); }
+            }
+            r.Have = pl != null && pl.Count >= 2; r.At = at; r.Time = Time.time; r.Prog = prog;
+            return prog;
         }
 
         /// <summary>(L5) The judge's progress over a step that straddles a turn's arc is the line's own length between the two places (within
@@ -537,12 +627,66 @@ namespace SecondFace.Tests
             foreach (var (s0, what) in new[] { (tn.S0 - step / 2f, "over the arc's start"), ((tn.S0 + tn.S1 - step) / 2f, "within the arc"), (tn.S1 - step / 2f, "over the arc's end") })
             {
                 var p0 = At(s0); var p1 = At(s0 + step);
-                var prog = NearestAlong(plan.Line, p1) - NearestAlong(plan.Line, p0);
+                var s0r = NearestAlong(plan.Line, p0); var prog = AlongFrom(plan.Line, p1, s0r, jog, step / jog, out _, out _) - s0r;
                 var chord = (p1 - p0).magnitude;
                 Debug.Log($"FightMoveTests L5: a step {what}: along the line {step:0.0000000} m, the judge's progress {prog:0.0000000}, the chord {chord:0.0000000} (short by {(step - chord) * 1e6f:0.0} um)");
                 Assert.That(prog, Is.EqualTo(step).Within(2e-5f), $"a step {what}: its progress is the line's length between the places");
                 Assert.That(chord, Is.LessThan(step), $"a step {what}: the chord cuts the arc");
             }
+        }
+
+        /// <summary>(N3, ruled 2026-12-04) A walk that turns back on its own line (a reversal: the line folded at a joint, its two stretches
+        /// through the same places) is read along the line through the fold, at 60 and 22 frames a second: each step's progress is the line's
+        /// own length walked, where the line's nearest point alone read the way back as the way out.</summary>
+        [Test]
+        public void AWalkThatTurnsBackOnItsLineIsReadAlongTheLine()
+        {
+            var o = new Vector3(12f, 0f, -7f); var x = new Vector3(1f, 0f, 0f); var z = new Vector3(0f, 0f, 1f);
+            var cases = new (string What, List<Vector3> Line, int Fold)[]
+            {
+                ("folded at its joint", new List<Vector3> { o, o + 1.56f * x, o }, 1),
+                ("folded, its way back 3 mm aside", new List<Vector3> { o, o + 1.56f * x, o + 0.003f * z }, 1),
+                ("folded after a bend", new List<Vector3> { o, o + x, o + 1.5f * x + 0.5f * z, o + x, o - 0.2f * z }, 2),
+            };
+            var nearestWrong = 0;
+            foreach (var (what, line, fold) in cases)
+            foreach (var dt in new[] { 1f / 60f, 0.045f })
+            {
+                var len = new List<float> { 0f };
+                for (var i = 1; i < line.Count; i++) len.Add(len[^1] + F(line[i] - line[i - 1]).magnitude);
+                Vector3 At(float s)
+                {
+                    for (var i = 1; i < line.Count; i++)
+                        if (s <= len[i] || i == line.Count - 1) return Vector3.Lerp(F(line[i - 1]), F(line[i]), Mathf.Clamp01((s - len[i - 1]) / Mathf.Max(1e-7f, len[i] - len[i - 1])));
+                    return F(line[^1]);
+                }
+                // the walk: from rest at 6 m/s² to a jog, stopped on the fold and still there 10 frames (turned in place), then on to the end
+                const float acc = 6f, top = Walker.JogSpeed;
+                var ss = new List<float> { 0f }; var v = 0f;
+                foreach (var goal in new[] { len[fold], len[^1] })
+                {
+                    while (goal - ss[^1] > 1e-6f)
+                    {
+                        v = Mathf.Min(Mathf.Min(top, v + acc * dt), Mathf.Sqrt(2f * acc * (goal - ss[^1])));
+                        ss.Add(Mathf.Min(goal, ss[^1] + Mathf.Max(v, 1e-3f) * dt));
+                    }
+                    v = 0f; for (var k = 0; k < 10; k++) ss.Add(goal);
+                }
+                var read = NearestAlong(line, At(ss[0])); var worst = 0f; var worstAt = 0; var wrong = 0;
+                for (var i = 1; i < ss.Count; i++)
+                {
+                    var now = AlongFrom(line, At(ss[i]), read, top, dt, out _, out _);
+                    var err = Mathf.Abs((now - read) - (ss[i] - ss[i - 1]));
+                    if (err > worst) { worst = err; worstAt = i; }
+                    if (Mathf.Abs(NearestAlong(line, At(ss[i])) - NearestAlong(line, At(ss[i - 1])) - (ss[i] - ss[i - 1])) > 0.01f) wrong++;
+                    read = now;
+                }
+                nearestWrong += wrong;
+                Debug.Log($"FightMoveTests N3: {what} at {dt * 1000f:0.0} ms frames: {ss.Count} reads, the judge's worst {worst * 1e6f:0.0} um (read {worstAt}, the fold at {len[fold]:0.000} m), the nearest point alone wrong by over 1 cm on {wrong}");
+                Assert.That(worst, Is.LessThan(2e-5f), $"{what} at {dt * 1000f:0.0} ms frames: each step read as the line's length walked");
+                Assert.That(Mathf.Abs(read - len[^1]), Is.LessThan(1e-4f), $"{what}: the walk read to the line's end");
+            }
+            Assert.That(nearestWrong, Is.GreaterThan(0), "the nearest point alone misreads the way back (else the folds prove nothing)");
         }
 
         [Test]
@@ -1023,6 +1167,19 @@ namespace SecondFace.Tests
                 YsF = typeof(Combat).GetField("_ys", Np), PreviewF = typeof(Combat).GetField("_preview", Np), CarvesF = typeof(Combat).GetField("_carves", Np);
             // TEMP r54 (T52a2 ii): the pc's 1.50 m move, each frame after its stop: the Speed's sources (the parameter, the blend, the walker's
             // input, the agent, the body's own displacement)
+            // TEMP r59 (N4 b): npc_rd_t2's 1.50 m moves, their first 25 frames: the legs' sources against the body's step
+            private static void T59K(Move m)
+            {
+                var a = m.Animator; var n = m.At.Count; var d = n >= 2 ? (m.At[n - 1] - m.At[n - 2]).magnitude / Mathf.Max(1e-4f, m.Dt[n - 1]) : 0f;
+                var blend = ""; if (a != null) foreach (var ci in a.GetCurrentAnimatorClipInfo(0)) blend += $"{ci.clip.name}/{GaitOf(ci.clip) ?? "idle"} {ci.weight:0.00} ";
+                var st = a != null ? a.GetCurrentAnimatorStateInfo(0) : default;
+                var w = m.Body.GetComponent<Walker>(); var ag = m.Body.GetComponent<UnityEngine.AI.NavMeshAgent>();
+                var full = a != null ? a.GetLayerIndex(CombatMotion.FullLayer) : -1;
+                Debug.Log($"TRACE59K: {m.Unit} move #{m.Id} sample {n - 1} f{Time.frameCount} dt {m.Dt[n - 1] * 1000f:0.0} ms: body {d:0.0000} m/s, played {m.Played[^1]:0.0000}; Speed {(a != null ? a.GetFloat("Speed") : float.NaN):0.0000} LocoRate {(a != null ? a.GetFloat("LocoRate") : float.NaN):0.000}; "
+                    + $"base {(st.shortNameHash == LocoHash ? "loco" : st.shortNameHash == StanceBaseHash ? "stance base" : st.shortNameHash.ToString())} t {st.normalizedTime:0.000}{(a != null && a.IsInTransition(0) ? " FADING" : "")} [{blend.Trim()}]; "
+                    + $"full layer w {(full >= 0 ? a.GetLayerWeight(full) : float.NaN):0.00}; animator {(a == null ? "none" : $"{(a.enabled ? "on" : "OFF")} {a.cullingMode} speed {a.speed:0.00}")}; "
+                    + $"walker {(w == null ? "none" : $"PaceSpeed {(w.PaceSpeed.HasValue ? w.PaceSpeed.Value.ToString("0.000") : "null")}")}; agent v {(ag != null ? ag.velocity.magnitude : float.NaN):0.000}");
+            }
             private static void T54Pc(Move m)
             {
                 var a = m.Animator; var ag = m.Body.GetComponent<UnityEngine.AI.NavMeshAgent>(); var w = m.Body.GetComponent<Walker>();
@@ -1097,9 +1254,10 @@ namespace SecondFace.Tests
                 {
                     if (m.Body == null || (m.Done && ((m.Cut && m.At.Count > m.EndAt) || Time.time - m.EndTime > AfterSeconds))) continue;   // (a cut move keeps its end frame)
                     var p = m.Body.position; m.At.Add(new Vector3(p.x, 0f, p.z)); m.Dt.Add(Time.deltaTime);
-                    m.Prog.Add(m.At.Count >= 2 && PlanLines.TryGetValue(m.Body, out var pl) && pl != null && pl.Count >= 2 ? NearestAlong(pl, m.At[^1]) - NearestAlong(pl, m.At[^2]) : float.NaN);   // (L5)
+                    var prNow = ProgNow(m.Body, m.At[^1]); m.Prog.Add(m.At.Count >= 2 ? prNow : float.NaN);   // (L5, N3)
                     m.Speed.Add(m.Animator != null ? m.Animator.GetFloat("Speed") : float.NaN);
                     m.Played.Add(Played(m.Animator));   // (K2)
+                    if (!m.Done && m.Unit == "npc_rd_t2" && Mathf.Abs(m.Planned - 1.5f) < 0.01f && m.At.Count <= 25) T59K(m);   // TEMP r59 (N4 b)
                     m.T55F.Add(Time.frameCount);   // TEMP r55 (G3, G4)
                     if (m.Done && m.Unit == "pc" && Mathf.Abs(m.Planned - 1.5f) < 0.01f) T54Pc(m);   // TEMP r54 (T52a2 ii)
                     if (!m.Done && Sneaks(m.Animator)) m.Sneak = true;
@@ -2478,7 +2636,7 @@ namespace SecondFace.Tests
                 while (Time.realtimeSinceStartup - t0 < 30f && !walk.Combat.Active) { PartyTests.Quiet(walk); if (!walk.Busy) walk.Combat.Check(true); yield return Wait(0.5f); }
                 Assert.That(walk.Combat.Active, Is.True, $"{tag}: the fight began");
                 walk.Combat.MoveBegun += Begun; walk.Combat.MoveEnded += Ended; walk.Combat.ShiftTaken += Stepped;
-                PlanLines.Clear(); PlaceholderUnitView.PlanMade += LineMade;   // (L5)
+                PlanLines.Clear(); AlongReads.Clear(); AlongFolds = AlongOff = 0; AlongOffMax = 0f; AlongOffAt = ""; PlaceholderUnitView.PlanMade += LineMade;   // (L5, N3)
                 var bA1 = walk.Combat.Battle; var unordered0 = walk.Combat.UnorderedRootPlays; var misch0 = walk.Combat.MisChained; var unplayed0 = SecondFace.Game.Fighting.AnimatedUnitView.Unplayed;
                 t0 = Time.realtimeSinceStartup;
                 while (Time.realtimeSinceStartup - t0 < 400f && walk.Combat.Active && lines.Count(l => l.StartsWith("Combat AI:")) < 40)
@@ -2660,7 +2818,7 @@ namespace SecondFace.Tests
                         if (Left(m, m.At[i]) >= 0.5f || i >= end) continue;
                         var prof = Mathf.Min(Mathf.Sqrt(m.V0 * m.V0 + 2f * Walker.Acceleration * gone), Mathf.Sqrt(2f * Arrival.Deceleration * Left(m, m.At[i - 1])));
                         var allow = prof * m.Dt[i] + AgentVelocityError * m.Dt[i] + 2f * FloatStep(Mathf.Max(Mathf.Max(Mathf.Abs(m.At[i].x), Mathf.Abs(m.At[i].z)), Mathf.Max(Mathf.Abs(m.At[i - 1].x), Mathf.Abs(m.At[i - 1].z))));
-                        if (st > allow) { bad.Add($"{who}: a step of {st * 1000f:0.0} mm in its last half metre, past the stop's profile there ({prof:0.00} m/s x {m.Dt[i] * 1000f:0} ms = {allow * 1000f:0.0} mm)"); break; }
+                        if (st > allow) { bad.Add($"{who}: a step of {st * 1000f:0.0} mm in its last half metre, past the stop's profile there ({prof:0.00} m/s x {m.Dt[i] * 1000f:0} ms = {allow * 1000f:0.0} mm)"); T59Over(m, i, st, gone, allow); break; }   // TEMP r59 (N4 a: T59Over)
                     }
                     // a rise only after the move's speed peak (ruled 2026-11-28): there it is the defect this was written for, speeding up
                     // again while it should brake. Before the peak a move is still getting up to speed, at the agent's acceleration, which the
@@ -2759,7 +2917,7 @@ namespace SecondFace.Tests
             { var k2s = k2.OrderBy(x => x).ToList();
               Debug.Log($"FightMoveTests K2: the legs' played speed against the body's over {k2s.Count} frames: p98 {(k2s.Count > 0 ? k2s[Mathf.Min(k2s.Count - 1, (int)(0.98f * k2s.Count))] : 0f):0.0000} "
                   + $"max {(k2s.Count > 0 ? k2s[^1] : 0f):0.0000} m/s (at {k2WorstAt}), over the bound {WalkSlideOver():0.00} m/s in {k2s.Count(x => x > WalkSlideOver())}"); }
-            Debug.Log($"FightMoveTests C: {joints} joints: {jointsOld} braked under the old judge, {jointsC} under C; C's least slack {jointCWorst:0.0000} m/s at {jointCWorstAt}; C's steps read along the line {progLine}, by the chord (no line) {progChord}");
+            Debug.Log($"FightMoveTests C: {joints} joints: {jointsOld} braked under the old judge, {jointsC} under C; C's least slack {jointCWorst:0.0000} m/s at {jointCWorstAt}; C's steps read along the line {progLine}, by the chord (no line) {progChord}; the line's reads with a fold's two stretches {AlongFolds}, more than 2 cm off the line {AlongOff} (most {AlongOffMax:0.000} m at {AlongOffAt})");
             Debug.Log($"FightMoveTests: {joints} joints; the mover's marks read in {markFrames} frames ({goalDiffers} foes' marks the goal's would have got wrong); the rules' height in {yFrames} frames ({yOff} with the body more than 2 cm off its place's height); {bad.Count} findings");
             string Spread(IEnumerable<double> xs) { var l = xs.OrderBy(x => x).ToList(); return l.Count == 0 ? "none" : $"median {l[l.Count / 2]:0.000}, p99 {l[Mathf.Min(l.Count - 1, (int)(0.99 * l.Count))]:0.000}, max {l[^1]:0.000}"; }
             Debug.Log($"FightMoveTests: the plans on the mesh (each move's route from its chain's start, the game's own plan, timed): {plans.Count} plans; ms {Spread(plans.Select(x => x.Ms))}; mesh reads {Spread(plans.Select(x => (double)x.Reads))}; turns {plans.Sum(x => x.Turns)}, shrunk onto the mesh {plans.Sum(x => x.Shrunk)}, in place {plans.Sum(x => x.InPlace)}, held to the stop {plans.Sum(x => x.Held)}; the joints' mesh reads made after their frame {meshLate}");

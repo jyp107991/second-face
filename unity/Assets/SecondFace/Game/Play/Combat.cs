@@ -342,6 +342,7 @@ namespace SecondFace.Game.Play
                 var a = p != null ? p.Animator : null;
                 if (a == null || a.cullingMode != AnimatorCullingMode.CullCompletely || _culls.ContainsKey(a)) continue;
                 _culls[a] = a.cullingMode;
+                SecondFace.Game.People.Drawn.T59Manual(a, "Combat.CullForTheFight mode set");   // TEMP r59 (N4 c)
                 a.cullingMode = AnimatorCullingMode.CullUpdateTransforms;
             }
         }

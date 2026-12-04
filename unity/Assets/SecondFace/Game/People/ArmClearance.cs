@@ -314,6 +314,7 @@ namespace SecondFace.Game.People
             // eased state starts at its target (Ease)
             if (!Drawn.Written(_animator)) { Drawn.T58Skip("ArmClearance.managed"); return; }
             _again = Drawn.Again(_animator);
+            T59In();   // TEMP r59 (N4 d)
             using var t58 = new Drawn.T58Scope("ArmClearance.managed");   // TEMP r58 (L4)
             _cost.Restart();
             Step();
@@ -330,11 +331,20 @@ namespace SecondFace.Game.People
         // TEMP r58 (L4): each upper arm's angle from the body's down on the first frame drawn again and on the frame after (TRACE58R)
         private int _t58ArmF = -9, _t58ArmN; private Vector2 _t58Arm;
         private Vector2 T58ArmNow() => new(_lu != null && _ll != null ? Vector3.Angle(_ll.position - _lu.position, -transform.up) : float.NaN, _ru != null && _rl != null ? Vector3.Angle(_rl.position - _ru.position, -transform.up) : float.NaN);
+        // TEMP r59 (N4 d): the arms as the clearance pass finds them (the Animator's pose and the passes before it), against its own change
+        private Vector2 _t59In, _t59InAgain; private int _t59InF = -9;
+        internal void T59In() { _t59In = T58ArmNow(); _t59InF = Time.frameCount; }
+        private void T59Split(Vector2 n)
+        {
+            var i1 = _t59InF == Time.frameCount ? _t59In : new Vector2(float.NaN, float.NaN); var i0 = _t59InAgain;
+            Debug.Log($"TRACE59R: {name} f{_t58ArmF} ({(Taken ? "job" : "managed")}): as the clearance found them L {i0.x:0.00} -> {i1.x:0.00} R {i0.y:0.00} -> {i1.y:0.00} deg (change L {i1.x - i0.x:0.00} R {i1.y - i0.y:0.00}); "
+                + $"the clearance's own: drawn again L {_t58Arm.x - i0.x:0.00} R {_t58Arm.y - i0.y:0.00}, the frame after L {n.x - i1.x:0.00} R {n.y - i1.y:0.00} deg");
+        }
         internal void T58Arms()
         {
             var f = Time.frameCount;
-            if (_again && _t58ArmN < 60) { _t58ArmF = f; _t58Arm = T58ArmNow(); }
-            else if (_t58ArmF == f - 1) { _t58ArmN++; var n = T58ArmNow(); Debug.Log($"TRACE58R: {name} f{_t58ArmF} drawn again ({(Taken ? "job" : "managed")}): the upper arms from down L {_t58Arm.x:0.00} R {_t58Arm.y:0.00} deg; the frame after L {n.x:0.00} R {n.y:0.00} deg (change {n.x - _t58Arm.x:0.00} / {n.y - _t58Arm.y:0.00})"); }
+            if (_again && _t58ArmN < 60) { _t58ArmF = f; _t58Arm = T58ArmNow(); _t59InAgain = _t59InF == f ? _t59In : new Vector2(float.NaN, float.NaN); }   // TEMP r59 (N4 d: _t59InAgain)
+            else if (_t58ArmF == f - 1) { _t58ArmN++; var n = T58ArmNow(); Debug.Log($"TRACE58R: {name} f{_t58ArmF} drawn again ({(Taken ? "job" : "managed")}): the upper arms from down L {_t58Arm.x:0.00} R {_t58Arm.y:0.00} deg; the frame after L {n.x:0.00} R {n.y:0.00} deg (change {n.x - _t58Arm.x:0.00} / {n.y - _t58Arm.y:0.00})"); T59Split(n); }   // TEMP r59 (N4 d: T59Split)
         }
 
         private void Step()

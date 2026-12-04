@@ -358,6 +358,9 @@ namespace SecondFace.Game.People
 
         private void OnDisable() { _l = default; _r = default; }
         private static int T58GN;   // TEMP r58 (L4: TRACE58G lines)
+        // TEMP r59 (N4 d): TRACE59G lines, the legs' needs this frame, the ground's collider under a foot
+        private static int T59GN; private float _t59NL = float.NaN, _t59NR = float.NaN;
+        private string T59Hit(Vector3 p) => Physics.Raycast(new Vector3(p.x, p.y + Reach, p.z), Vector3.down, out var h, Reach * 2.5f, Ground, QueryTriggerInteraction.Ignore) ? $"{h.collider.name} at {h.point.y:0.0000}" : "no hit";
 
         /// <summary>The clip's own foot goals, read in the IK pass (read in LateUpdate, Unity warned every frame: 16-40 thousand
         /// stack traces a gate run, hundreds of megabytes of log and the runs slowed).</summary>
@@ -488,6 +491,7 @@ namespace SecondFace.Game.People
                 // a foot stepping, or about to: the hips set by the leg that stays, which stands straight under the weight
                 if (_bear == 0 && !float.IsInfinity(nl)) need = nl; else if (_bear == 1 && !float.IsInfinity(nr)) need = nr;
                 if (!float.IsInfinity(need)) standWant = need;
+                _t59NL = nl; _t59NR = nr;   // TEMP r59 (N4 d)
             }
             var want = Mathf.Clamp(-(standing ? standWant : _low), -0.15f, 0.15f);
             if (caught) want = Mathf.Max(-0.15f, Mathf.Min(want, _sink - catchBy));
@@ -497,6 +501,11 @@ namespace SecondFace.Game.People
             _sink = again ? want : Mathf.Lerp(_sink, want, 1f - Mathf.Exp(-rate * dt));   // (L4) drawn again: at its target
             _hips.position += Vector3.up * _sink;
             Diag[8] = _sink; Diag[9] = _low; Diag[10] = eL; Diag[11] = eR;
+            if (again && Mathf.Min(eL, eR) + _sink < -0.05f && T59GN < 60) { T59GN++; var t59s = _animator.GetCurrentAnimatorStateInfo(0);   // TEMP r59 (N4 d)
+                Debug.Log($"TRACE59G: {name} f{Time.frameCount} drawn again, the lower ankle {(Mathf.Min(eL, eR) + _sink) * 100f:0.00} cm under its rest: {(standing ? "standing" : "moving")}{(caught ? " caught" : "")}, want {want * 100f:0.00} cm (stand {standWant * 100f:0.00}, low {_low * 100f:0.00}; "
+                    + $"needs L {_t59NL * 100f:0.00} R {_t59NR * 100f:0.00}, bear {_bear}), sink {_sink * 100f:0.00} cm; e L {eL * 100f:0.00} R {eR * 100f:0.00} cm; ground L {gL:0.0000} R {gR:0.0000} ({T59Hit(_footL.position)} / {T59Hit(_footR.position)}); "
+                    + $"feet y L {_footL.position.y:0.0000} R {_footR.position.y:0.0000}, rest ankles L {ankleL * 100f:0.00} R {ankleR * 100f:0.00} cm, body y {transform.position.y:0.0000}; base {t59s.shortNameHash} t {t59s.normalizedTime:0.000}{(_animator.IsInTransition(0) ? " fading" : "")}; pace {_bodySpeed:0.000} m/s, plant {_plant:0.00}"); }
+            _t59NL = _t59NR = float.NaN;   // TEMP r59 (N4 d)
             if (again && T58GN < 80) { T58GN++; Debug.Log($"TRACE58G: {name} f{Time.frameCount} drawn again: {(standing ? "standing" : "moving")}, the sink {_sink * 100f:0.00} cm (want {want * 100f:0.00}), the ankles over their ground after it L {(eL + _sink) * 100f:0.00} R {(eR + _sink) * 100f:0.00} cm, the hips over the body {_hips.position.y - transform.position.y:0.000} m, pace {_bodySpeed:0.000} m/s"); }   // TEMP r58 (L4)
 
             // where each foot goes: walking, the clip's place lifted by the ground's step under it; standing, planted

@@ -698,6 +698,109 @@ namespace SecondFace.Tests
             finally { Object.Destroy(hold); }
         }
 
+        // TEMP r59 (N2): the swivel's source. Each pivot and creep frame of a planted foot the fight recorded (Fighter.T59N) in the gates'
+        // terms (the full layer at 0.99 and up, no crossfade) against the source take at the same time on its own model (Foot IK off; the
+        // take's root motion over the frame's time: its own world, and its root's frame), with the import's bake flags. TRACE59N: the top 20
+        // of each kind; TRACE59F: each clip's flags; TRACE59S: the sums.
+        private static void T59Source()
+        {
+            var all = Fighter.T59N.Where(x => x.Clip != null && !float.IsNaN(x.T) && x.W >= 0.99f && !x.Fade).ToList();
+            Debug.Log($"TRACE59S: {Fighter.T59N.Count} frames recorded, {all.Count} in the gates' terms (w >= 0.99, no crossfade)");
+            var hold = new GameObject("T59 hold"); hold.transform.position = new Vector3(-80f, 0f, -80f);
+            var models = new Dictionary<string, Animator>(); var flags = new Dictionary<AnimationClip, string>(); var takes = new Dictionary<(AnimationClip, int, bool), float[]>();
+            try
+            {
+                Animator ModelOf(AnimationClip c)
+                {
+                    var path = AssetDatabase.GetAssetPath(c);
+                    if (!flags.ContainsKey(c))
+                    {
+                        var mi = AssetImporter.GetAtPath(path) as ModelImporter;
+                        var cas = mi == null ? new ModelImporterClipAnimation[0] : mi.clipAnimations.Length > 0 ? mi.clipAnimations : mi.defaultClipAnimations;
+                        var ca = cas.FirstOrDefault(k => k.name == c.name) ?? (cas.Length == 1 ? cas[0] : null);
+                        flags[c] = $"{System.IO.Path.GetFileName(path)} {c.name} ({c.length:0.000} s): " + (ca == null ? $"no import clip ({cas.Length})" : $"bake rotation {ca.lockRootRotation} Y {ca.lockRootHeightY} XZ {ca.lockRootPositionXZ}; "
+                            + $"keep original orientation {ca.keepOriginalOrientation} Y {ca.keepOriginalPositionY} XZ {ca.keepOriginalPositionXZ}; from feet {ca.heightFromFeet}; loop {ca.loopTime}; offsets rot {ca.rotationOffset:0.0} y {ca.heightOffset:0.000}")
+                            + $"; motion curves {c.hasMotionCurves} root curves {c.hasRootCurves} generic root {c.hasGenericRootTransform}; avatar setup {(mi != null ? mi.avatarSetup.ToString() : "?")}";
+                        Debug.Log("TRACE59F: " + flags[c]);
+                    }
+                    if (models.TryGetValue(path, out var have)) return have;
+                    Animator an = null;
+                    var src = path.EndsWith(".fbx", System.StringComparison.OrdinalIgnoreCase) ? AssetDatabase.LoadAssetAtPath<GameObject>(path) : null;
+                    if (src != null) { var go = Object.Instantiate(src, hold.transform, false); an = go.GetComponentInChildren<Animator>(); }
+                    if (an != null && an.avatar != null && an.avatar.isHuman) { an.runtimeAnimatorController = null; an.cullingMode = AnimatorCullingMode.AlwaysAnimate; } else an = null;
+                    models[path] = an;
+                    return an;
+                }
+                float[] Take(Fighter.T59Frame x)
+                {
+                    var left = x.Side == "L"; var key = (x.Clip, Mathf.RoundToInt(x.T * 1000f), left);
+                    if (takes.TryGetValue(key, out var have)) return have;
+                    float[] r = null;
+                    var an = ModelOf(x.Clip);
+                    var foot = an != null ? an.GetBoneTransform(left ? HumanBodyBones.LeftFoot : HumanBodyBones.RightFoot) : null;
+                    var toe = an != null ? an.GetBoneTransform(left ? HumanBodyBones.LeftToes : HumanBodyBones.RightToes) : null;
+                    if (foot != null)
+                    {
+                        var tr = an.transform; tr.SetPositionAndRotation(hold.transform.position, Quaternion.identity); an.applyRootMotion = true;
+                        var g = UnityEngine.Playables.PlayableGraph.Create("T59 take");
+                        try
+                        {
+                            g.SetTimeUpdateMode(UnityEngine.Playables.DirectorUpdateMode.Manual);
+                            var o = UnityEngine.Animations.AnimationPlayableOutput.Create(g, "o", an);
+                            var c = UnityEngine.Animations.AnimationClipPlayable.Create(g, x.Clip);
+                            c.SetApplyFootIK(false); c.SetApplyPlayableIK(false);
+                            UnityEngine.Playables.PlayableOutputExtensions.SetSourcePlayable(o, c);
+                            g.Play(); UnityEngine.Playables.PlayableExtensions.SetTime(c, (double)x.T); UnityEngine.Playables.PlayableExtensions.SetTime(c, (double)x.T);
+                            g.Evaluate(0f);
+                            Vector3 Ball() => toe != null ? toe.position : foot.position + foot.rotation * Vector3.forward * 0.14f;
+                            var a0 = foot.position; var b0 = Ball(); var p0 = tr.position; var q0 = tr.rotation; var la0 = tr.InverseTransformPoint(a0); var lb0 = tr.InverseTransformPoint(b0);
+                            var dt = Mathf.Max(1e-3f, x.Dt);
+                            g.Evaluate(dt);
+                            var moved = (tr.position - p0).sqrMagnitude > 1e-12f || Quaternion.Angle(tr.rotation, q0) > 1e-4f;
+                            var dP = an.deltaPosition; var dQ = an.deltaRotation;
+                            if (!moved) tr.SetPositionAndRotation(p0 + dP, dQ * q0);
+                            var a1 = foot.position; var b1 = Ball(); var la1 = tr.InverseTransformPoint(a1); var lb1 = tr.InverseTransformPoint(b1);
+                            static float Yaw(Vector3 a, Vector3 b) => Mathf.Atan2(b.x - a.x, b.z - a.z) * Mathf.Rad2Deg;
+                            static float Fl(Vector3 v) => new Vector2(v.x, v.z).magnitude;
+                            r = new[] { Fl(a1 - a0) / dt, Fl(b1 - b0) / dt, Mathf.DeltaAngle(Yaw(a0, b0), Yaw(a1, b1)) / dt,
+                                Fl(la1 - la0) / dt, Fl(lb1 - lb0) / dt, Mathf.DeltaAngle(Yaw(la0, lb0), Yaw(la1, lb1)) / dt,
+                                Fl(tr.position - p0) / dt, Mathf.DeltaAngle(q0.eulerAngles.y, tr.rotation.eulerAngles.y) / dt, moved ? 1f : 0f };
+                        }
+                        finally { g.Destroy(); }
+                    }
+                    takes[key] = r;
+                    return r;
+                }
+                string Line(Fighter.T59Frame x, float[] k) => $"{x.Who} f{x.F} {x.Side}{(x.Loaded ? " loaded" : "")} {x.Kind}: {x.State} {x.Clip.name} t {x.T:0.000} s ({x.Tn:0.000}), the record {(x.Down == null ? "none" : x.Down.Value ? "down" : "lifted")} | "
+                    + $"game (body frame, after the solve): ankle {x.Ank * 100f:0.0} cm/s yaw {x.Yaw:0.0} deg/s, pin {x.Pin * 100f:0.0} cm/s, the Animator's ankle {x.AnimFoot * 100f:0.0} cm/s, the actor's turn's {x.ActorTurn * 100f:0.0} cm/s (hips {x.RateH:0.0} thigh {x.RateThigh:0.0} deg/s), the body {x.Body * 100f:0.0} cm/s | "
+                    + (k == null ? "the take: no model" : $"the take in its world: ankle {k[0] * 100f:0.0} ball {k[1] * 100f:0.0} cm/s yaw {k[2]:0.0} deg/s; in its root's frame: ankle {k[3] * 100f:0.0} ball {k[4] * 100f:0.0} cm/s yaw {k[5]:0.0} deg/s; its root: {k[6] * 100f:0.0} cm/s, yaw {k[7]:0.0} deg/s ({(k[8] > 0.5f ? "moved by the Animator" : "by its deltas")})");
+                foreach (var kind in new[] { "pivot", "creep" })
+                {
+                    var of = all.Where(x => x.Kind == kind).ToList();
+                    foreach (var x in of.OrderByDescending(x => kind == "pivot" ? x.Pin : x.AnimFoot).Take(20)) Debug.Log("TRACE59N: " + Line(x, Take(x)));
+                    int still = 0, own = 0, other = 0, none = 0, ownDown = 0; var w = new List<float>[8]; for (var j = 0; j < 8; j++) w[j] = new List<float>();
+                    var byClip = new Dictionary<string, (int N, int Still, int Own)>();
+                    foreach (var x in of)
+                    {
+                        var k = Take(x);
+                        if (k == null) { none++; continue; }
+                        var stillW = k[0] < 0.03f && k[1] < 0.03f && Mathf.Abs(k[2]) < 15f; var movesR = k[3] > 0.05f || k[4] > 0.05f || Mathf.Abs(k[5]) > 20f; var movesW = k[0] >= 0.05f || k[1] >= 0.05f || Mathf.Abs(k[2]) >= 20f;
+                        if (stillW && movesR) still++; else if (movesW) { own++; if (x.Down == true) ownDown++; } else other++;
+                        for (var j = 0; j < 8; j++) w[j].Add(Mathf.Abs(k[j]));
+                        byClip.TryGetValue(x.Clip.name + " " + x.State, out var bc); byClip[x.Clip.name + " " + x.State] = (bc.N + 1, bc.Still + (stillW && movesR ? 1 : 0), bc.Own + (movesW ? 1 : 0));
+                    }
+                    static float Med(List<float> l) { if (l.Count == 0) return float.NaN; l.Sort(); return l[l.Count / 2]; }
+                    float GM(System.Func<Fighter.T59Frame, float> s) { var l = of.Select(s).Where(v => !float.IsNaN(v)).Select(Mathf.Abs).ToList(); return Med(l); }
+                    Debug.Log($"TRACE59S: {kind}: {of.Count} frames; the take still in its world and moving in its root's frame (its root's motion, which the fight's body drops) {still}; the take's foot moving in its own world {own} ({ownDown} of them the record calls down); other {other}; no model {none} | "
+                        + $"medians: the take's world ankle {Med(w[0]) * 100f:0.0} ball {Med(w[1]) * 100f:0.0} cm/s |yaw| {Med(w[2]):0.0}; root frame ankle {Med(w[3]) * 100f:0.0} ball {Med(w[4]) * 100f:0.0} cm/s |yaw| {Med(w[5]):0.0}; root {Med(w[6]) * 100f:0.0} cm/s |yaw| {Med(w[7]):0.0} deg/s; "
+                        + $"game: the Animator's ankle {GM(x => x.AnimFoot) * 100f:0.0} cm/s, |yaw| after the solve {GM(x => x.Yaw):0.0}, the actor's turn hips {GM(x => x.RateH):0.0} thigh {GM(x => x.RateThigh):0.0} deg/s | by clip: "
+                        + string.Join("; ", byClip.OrderByDescending(kv => kv.Value.N).Take(8).Select(kv => $"{kv.Key} {kv.Value.N} (root {kv.Value.Still}, own {kv.Value.Own})")));
+                }
+            }
+            catch (System.Exception ex) { Debug.Log($"TRACE59S: failed: {ex.GetType().Name} {ex.Message}"); }
+            finally { Object.Destroy(hold); }
+        }
+
         /// <summary>(H2) One judged aim frame: the straighter knee now (after the fighter's passes), the Animator's own straighter knee at the
         /// same frame (<see cref="Fighter.AnimatorKnees"/>, NaN if not read then) and both its knees, the full layer's clip and its time, and
         /// whether the full layer plays that one clip alone (no layer over it weighs anything), as the synthetic check needs.</summary>
@@ -790,6 +893,7 @@ namespace SecondFace.Tests
         {
             yield return Arena();
             SecondFace.Game.Fighting.Fighter.T53FeetOn = true;   // TEMP r53 (T52a)
+            Fighter.T59N.Clear();   // TEMP r59 (N2)
             SecondFace.Game.Fighting.Fighter.RecordAnimatorKnees = true;
             var wrong = new List<string>();
             var target = new Vector3(0f, 0f, 8f);
@@ -864,6 +968,7 @@ namespace SecondFace.Tests
                     yield return null;
                 }
             SecondFace.Game.Fighting.Fighter.T53FeetOn = false;   // TEMP r53
+            T59Source();   // TEMP r59 (N2)
             SecondFace.Game.Fighting.Fighter.RecordAnimatorKnees = false;
             Assert.That(wrong, Is.Empty, string.Join("\n", wrong));
         }

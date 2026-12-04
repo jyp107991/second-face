@@ -462,6 +462,7 @@ namespace SecondFace.Game.Play
                 var moved = ag.transform.position - at; moved.y = 0f;
                 var err = Flat(moved - m);
                 took = Flat(moved);
+                T59Rec(s, left, dt, Flat(m), took);   // TEMP r59 (N4 a)
                 _t43Err = Mathf.Max(_t43Err, err);   // TEMP u50b3 (Q1)
                 if (err > StepTolerance) Debug.Log($"TRACE45c: {Unit?.C?.Id} f{Time.frameCount} step {_stepN} of its walk clamped ({(took <= StepTolerance ? "refusal" : err < 1e-3f ? "edge" : "over 1 mm")}): dt {dt * 1000f:0.0} ms, planned {Flat(m) * 1000f:0.0} mm, moved {took * 1000f:0.0} mm; isOnNavMesh {ag.isOnNavMesh}; {(_host as Combat)?.T45Clamp(Unit, at, at + m) ?? "no fight"}; at the Move updatePosition {t46up}, enabled {t46on}, isStopped {t46st}; nextPosition off the transform {t46n0 * 1000f:0.0} mm before the Move, {Flat(ag.nextPosition - ag.transform.position) * 1000f:0.0} mm after (the agent's own place moved {Flat(ag.nextPosition - at) * 1000f:0.0} mm); last other writers: {T46W.Of(ag)}");   // TEMP u50b4 (S3), u50b5 fields
                 if (err > StepTolerance) T46Probe(ag, at, m);   // TEMP u50b6 (S3 probe)
@@ -620,6 +621,16 @@ namespace SecondFace.Game.Play
             if (id == null || !T55Units.Contains(id) || _plan == null) return;
             var ts = string.Join("; ", System.Linq.Enumerable.Select(_plan.Turns, t => $"S0 {t.S0:0.0000} S1 {t.S1:0.0000} V {t.V:0.000000} approach {t.Approach:0.000000} cos {t.CosT:0.000000} R {t.R:0.000} hold {t.Hold}"));
             Debug.Log($"TRACE55P: {id} f{Time.frameCount} a plan: route {_route.Count} corners, v0 {_v0:0.0000} pace {_pace:0.0000} floor {_floor:0.0000}, length {_plan.Length:0.0000}, turns [{ts}]");
+        }
+
+        // TEMP r59 (N4 a): each planned step in its last 0.6 m, by unit and frame: the game's own speed, its sources, the time and the step
+        public static readonly Dictionary<(string, int), string> T59Steps = new();
+        private void T59Rec(float s, float left, float dt, float planned, float took)
+        {
+            var id = Unit?.C?.Id;
+            if (id == null || left > 0.6f || T59Steps.Count > 100000) return;
+            T59Steps[(id, Time.frameCount)] = $"game: s {s:G9} m/s (top {_t55Top:G9}, plan limit {_t55Limit:G9}, pace {_t55Pace:G9}), left {left:G9} m, dt {dt:G9} s, vNow before {_vNow:G9}; "
+                + $"stride {planned:G9} m = {(dt > 0f ? planned / dt : 0f):G9} m/s, took {took:G9} m; stride over s x dt by {(s * dt > 0f ? (planned / (s * dt) - 1f) * 100f : 0f):0.0000} %";
         }
 
         /// <summary>A test seam (L5, ruled 2026-12-04): each plan a walk is given, by its body, with the line it walks (the plan's own list,

@@ -81,6 +81,7 @@ namespace SecondFace.Game.People
             foreach (var r in GetComponentsInChildren<Renderer>()) if (r.isVisible) return;
             var keep = _animator.cullingMode;
             _animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+            Drawn.T59Manual(_animator, "Ragdoll Update(0)");   // TEMP r59 (N4 c)
             _animator.Update(0f);
             _animator.cullingMode = keep;
         }
@@ -101,6 +102,7 @@ namespace SecondFace.Game.People
             foreach (var p in _parts) { p.Body.isKinematic = true; p.Collider.enabled = false; }
             transform.SetPositionAndRotation(at, Quaternion.LookRotation(forward.normalized, Vector3.up));
             _animator.enabled = true;
+            Drawn.T59Manual(_animator, "Ragdoll Rebind+Update(0)");   // TEMP r59 (N4 c)
             _animator.Rebind();
             _animator.Update(0f);
             foreach (var r in GetComponentsInChildren<SkinnedMeshRenderer>()) r.updateWhenOffscreen = false;

@@ -712,6 +712,7 @@ namespace SecondFace.Game.Fighting
             }
             var shift = lyingHips - hips.position; shift.y = 0f;
             Body.position += shift;
+            SecondFace.Game.People.Drawn.T59Manual(anim, "AnimatedUnitView get-up Update(0)");   // TEMP r59 (N4 c)
             anim.Update(0f);
             yield return Fighter.Until(state, CombatMotion.State(state).Cut, 14f);
             _down = false; _fell = false;
