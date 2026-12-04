@@ -380,120 +380,6 @@ namespace SecondFace.Game.Play
 
         /// <summary>Re-centres the world on the fighters (their bodies' extent's middle): unless a sequence still holds it, a rebase in whole
         /// <see cref="WorldOrigin.FightStep"/>s; a fight wider than a step is said (its farthest fighters then stand that much off the origin).</summary>
-        // ---- TEMP r55 (G1, T55: the fight's start from its trigger, six frames; removed before the gate verdict) ----------------------
-        private System.Diagnostics.Stopwatch _t55Sw; private double _t55Last; private int _t55Gc, _t55Trig; private string _t55Sec = "";
-        private readonly List<Unity.Profiling.ProfilerRecorder> _t55Rec = new(); private readonly List<string> _t55RecName = new();
-        private static readonly string[] T55Markers = { "PlayerLoop", "EditorLoop", "Initialization.PlayerUpdateTime", "EarlyUpdate.UpdatePreloading",
-            "FixedUpdate.PhysicsFixedUpdate", "FixedUpdate.ScriptRunBehaviourFixedUpdate", "FixedUpdate.ScriptRunDelayedFixedFrameRate", "PreUpdate.AIUpdate",
-            "Update.ScriptRunBehaviourUpdate", "Update.ScriptRunDelayedDynamicFrameRate", "PreLateUpdate.DirectorUpdateAnimationBegin",
-            "PreLateUpdate.DirectorUpdateAnimationEnd", "PreLateUpdate.ScriptRunBehaviourLateUpdate", "PostLateUpdate.UpdateAllRenderers",
-            "PostLateUpdate.FinishFrameRendering", "Gfx.WaitForPresentOnGfxThread", "GC.Collect", "Shader.CreateGPUProgram", "Loading.ReadObject",
-            "Loading.AwakeFromLoad", "Instantiate", "Physics.SyncTransforms", "NavMeshManager" };
-        private void T55Begin(int frame)
-        {
-            T55End();
-            _t55Sw = System.Diagnostics.Stopwatch.StartNew(); _t55Last = 0; _t55Gc = System.GC.CollectionCount(0); _t55Trig = frame; _t55Sec = "";
-            try
-            {
-                var hs = new List<Unity.Profiling.LowLevel.Unsafe.ProfilerRecorderHandle>();
-                Unity.Profiling.LowLevel.Unsafe.ProfilerRecorderHandle.GetAvailable(hs);
-                foreach (var h in hs)
-                {
-                    var d = Unity.Profiling.LowLevel.Unsafe.ProfilerRecorderHandle.GetDescription(h);
-                    if (System.Array.IndexOf(T55Markers, d.Name) < 0 || _t55RecName.Contains(d.Name)) continue;
-                    _t55Rec.Add(new Unity.Profiling.ProfilerRecorder(h, 1, Unity.Profiling.ProfilerRecorderOptions.SumAllSamplesInFrame | Unity.Profiling.ProfilerRecorderOptions.StartImmediately));
-                    _t55RecName.Add(d.Name);
-                }
-            }
-            catch (System.Exception e) { Debug.Log($"TRACE55F: the recorders not made: {e.Message}"); }
-            Unity.Cinemachine.CinemachineCore.CameraUpdatedEvent.AddListener(T55Updated);
-            Unity.Cinemachine.CinemachineCore.BlendCreatedEvent.AddListener(T55Created);
-            Unity.Cinemachine.CinemachineCore.BlendFinishedEvent.AddListener(T55Finished);
-            Unity.Cinemachine.CinemachineCore.CameraActivatedEvent.AddListener(T55Activated);
-            Debug.Log($"TRACE55F: f{frame} the trigger: {T55Time()} | {T55Brain()} | recorders [{string.Join(", ", _t55RecName)}]");
-            StartCoroutine(T55Frames(frame));
-        }
-        private void T55End()
-        {
-            if (_t55Sw == null) return;
-            Unity.Cinemachine.CinemachineCore.CameraUpdatedEvent.RemoveListener(T55Updated);
-            Unity.Cinemachine.CinemachineCore.BlendCreatedEvent.RemoveListener(T55Created);
-            Unity.Cinemachine.CinemachineCore.BlendFinishedEvent.RemoveListener(T55Finished);
-            Unity.Cinemachine.CinemachineCore.CameraActivatedEvent.RemoveListener(T55Activated);
-            foreach (var r in _t55Rec) r.Dispose();
-            _t55Rec.Clear(); _t55RecName.Clear(); _t55Sw = null;
-        }
-        private void T55Mark(string what)
-        {
-            if (_t55Sw == null) return;
-            var now = _t55Sw.Elapsed.TotalMilliseconds; var gc = System.GC.CollectionCount(0);
-            _t55Sec += $" {what} {now - _t55Last:0.0}{(gc != _t55Gc ? $" (gc0 +{gc - _t55Gc})" : "")};";
-            _t55Last = now; _t55Gc = gc;
-        }
-        private string T55Time() => $"t+{(_t55Sw != null ? _t55Sw.Elapsed.TotalMilliseconds : -1):0.0} ms, dt {Time.deltaTime * 1000f:0.0} udt {Time.unscaledDeltaTime * 1000f:0.0} max {Time.maximumDeltaTime * 1000f:0} fixed {Time.fixedDeltaTime * 1000f:0.0} ms scale {Time.timeScale:0.00} inFixed {Time.inFixedTimeStep} gc0 {System.GC.CollectionCount(0)}";
-        private static string T55N(Unity.Cinemachine.ICinemachineCamera c)
-        {
-            try { return c == null ? "none" : c is Object o && o == null ? "(destroyed)" : c.Name; }
-            catch (System.Exception) { return "(unreadable)"; }
-        }
-        private string T55Brain()
-        {
-            try
-            {
-            var cam = Walkabout != null && Walkabout.Stage != null ? Walkabout.Stage.Camera : null;
-            var b = cam != null ? cam.GetComponent<Unity.Cinemachine.CinemachineBrain>() : null;
-            if (b == null) return "no brain";
-            var bl = b.ActiveBlend;
-            return $"brain {(b.enabled ? "on" : "OFF")} live {T55N(b.ActiveVirtualCamera)} blending {b.IsBlending}"
-                + (bl != null ? $" ({T55N(bl.CamA)} -> {T55N(bl.CamB)} {bl.TimeInBlend:0.000}/{bl.Duration:0.000} s)" : "")
-                + $" default {b.DefaultBlend.Style} {b.DefaultBlend.Time:0.00} s update {b.UpdateMethod} blendUpdate {b.BlendUpdateMethod} ignoreTimeScale {b.IgnoreTimeScale}";
-            }
-            catch (System.Exception e) { return $"the brain unreadable: {e.GetType().Name}"; }
-        }
-        private string T55Loop()
-        {
-            var s = "";
-            for (var i = 0; i < _t55Rec.Count; i++)
-            {
-                var r = _t55Rec[i];
-                if (!r.Valid) continue;
-                var n = r.Count > 0 ? r.GetSample(r.Count - 1).Count : 0;
-                s += $" {_t55RecName[i]} {r.LastValue / 1e6:0.0}{(n > 1 ? $" x{n}" : "")};";
-            }
-            return s;
-        }
-        private IEnumerator T55Frames(int trig)
-        {
-            for (var k = 1; k <= 6; k++)
-            {
-                yield return null;
-                Debug.Log($"TRACE55F: f{Time.frameCount} (+{Time.frameCount - trig}) the coroutines' phase: {T55Time()} | {T55Brain()} | the last frame's loop (ms):{T55Loop()}");
-            }
-            if (_t55Sec.Length > 0) Debug.Log($"TRACE55G: f{Time.frameCount} the sections left:{_t55Sec}");
-            T55End();
-        }
-        private void T55Updated(Unity.Cinemachine.CinemachineBrain b)
-        {
-            if (this == null || _t55Sw == null) return;
-            Debug.Log($"TRACE55F: f{Time.frameCount} (+{Time.frameCount - _t55Trig}) the brain updated: {T55Time()} | {T55Brain()}");
-            if (_t55Sec.Length > 0) { Debug.Log($"TRACE55G: f{Time.frameCount} (+{Time.frameCount - _t55Trig}) the fight's sections up to the brain's update (ms):{_t55Sec} then other work {_t55Sw.Elapsed.TotalMilliseconds - _t55Last:0.0}"); _t55Sec = ""; _t55Last = _t55Sw.Elapsed.TotalMilliseconds; }
-        }
-        private void T55Created(Unity.Cinemachine.CinemachineCore.BlendEventParams p)
-        {
-            if (this == null || _t55Sw == null) return;
-            Debug.Log($"TRACE55F: f{Time.frameCount} a blend created: {T55N(p.Blend?.CamA)} -> {T55N(p.Blend?.CamB)} {p.Blend?.TimeInBlend:0.000}/{p.Blend?.Duration:0.000} s; {T55Time()}");
-        }
-        private void T55Finished(Unity.Cinemachine.ICinemachineMixer m, Unity.Cinemachine.ICinemachineCamera c)
-        {
-            if (this == null || _t55Sw == null) return;
-            Debug.Log($"TRACE55F: f{Time.frameCount} a blend finished into {T55N(c)}; {T55Time()}");
-        }
-        private void T55Activated(Unity.Cinemachine.ICinemachineCamera.ActivationEventParams e)
-        {
-            if (this == null || _t55Sw == null) return;
-            Debug.Log($"TRACE55F: f{Time.frameCount} a camera activated: {T55N(e.IncomingCamera)} (from {T55N(e.OutgoingCamera)}) cut {e.IsCut} deltaTime {e.DeltaTime * 1000f:0.0} ms; {T55Time()}");
-        }
-
         private void Recentre(List<BattleUnit> units)
         {
             LastRecentre = Vector3.zero;
@@ -518,13 +404,11 @@ namespace SecondFace.Game.Play
             // (R3, ruled 2026-12-03 22:3xZ and 22:5xZ: the fight's start timed from its trigger to its field taken; from its re-centring to its
             // end no rebase, the keeper deferring one to the fight's end, the fight's area standing within a float's precision)
             var trigger = Time.realtimeSinceStartupAsDouble; var triggerFrame = Time.frameCount;
-            T55Begin(triggerFrame);   // TEMP r55 (G1)
             _rebaseDeferred = false;
             WorldOrigin.Fighting = () => this != null && _battle != null && _rebaseDeferred;
             // a conversation open as the fight begins closes first, as AfterTalk closes one for what a choice opens: its camera
             // gives the view to the fight's from the first turn (ruled 2026-11-28; no conversation opens during a fight, Walkabout)
             if (Walkabout.Conversation != null && Walkabout.Conversation.IsOpen) Walkabout.Conversation.Close();
-            T55Mark("the conversation's close");   // TEMP r55 (G1)
             _bodies.Clear(); _people.Clear(); _controlled.Clear(); _companions.Clear(); _fallen.Clear(); _views.Clear(); _portraits.Clear(); _intents.Clear();
             _acting = null;
             _pit = pit;
@@ -563,7 +447,6 @@ namespace SecondFace.Game.Play
                     if (p.Def?.Ally != null && !hostiles.Contains(p) && (wp - p.transform.position).sqrMagnitude < AllyReach * AllyReach && Logic.Test(p.Def.Ally, g) && !Dead(g, p) && !WithPlayer(g, p))
                         units.Add(UnitOf(p, false));
             }
-            T55Mark($"the roster ({units.Count} units)");   // TEMP r55 (G1)
             _ys.Clear(); _marksAt = null; _ends.Clear(); _legsLeft.Clear(); _queuedTo.Clear();
             _battle = new Battle(new NavField(this), new Rng(g.RngState != 0 ? g.RngState : 7u));
             _battle.PlayResolved += Resolved;   // (A1) the carve moves at resolution
@@ -574,33 +457,26 @@ namespace SecondFace.Game.Play
             _battle.Start(units, pit != null, ourMove || unaware.Count > 0);
             if (unaware.Count > 0) _battle.Surprise(unaware);
             Debug.Log("Combat: " + string.Join(", ", units.Select(x => $"{x.C.Name} ({(x == _player ? "you" : x.Hostile ? "hostile" : "ally")}, hp {x.C.Sheet.Hp})")) + (unaware.Count > 0 ? $"; {unaware.Count} caught unaware" : ""));
-            T55Mark("the battle made and started");   // TEMP r55 (G1)
             Walkabout.Walker.GoTo(Walkabout.Walker.transform.position);
-            T55Mark("the walker stopped");   // TEMP r55 (G1)
             // the fight re-centred before its views, its camera and its first turn (MRC §19.4): once no sequence in flight holds the world
             // still (a word or a use ending; at most 2 s), a rebase brings its centre within 32 m of Unity's origin, where the fight's own
             // systems keep the precision they have there
             var held0 = Time.unscaledTime;
             var t53f = Time.frameCount;   // TEMP r53 (T52a: the world's holder)
             while (WorldOrigin.Held && Time.unscaledTime - held0 < 2f) { Debug.Log($"TRACE53H: f{Time.frameCount} (+{Time.frameCount - t53f}, {(Time.unscaledTime - held0) * 1000f:0} ms) the fight's re-centre waits: the world held by {WorldOrigin.Holding}"); yield return null; }
-            T55Mark("the world's hold waited");   // TEMP r55 (G1)
             Recentre(units);
-            T55Mark("the re-centring");   // TEMP r55 (G1)
             _rebaseDeferred = true;
             // the views, the ground's marks, the camera
             _fx ??= new CombatFx(transform);
-            foreach (var u in units) { ViewOf(u); T55Mark($"the view of {u.C.Id}"); }   // TEMP r55 (G1: each view timed)
+            foreach (var u in units) ViewOf(u);
             if (_overlay == null) { _overlay = new GameObject("combat overlay").AddComponent<CombatOverlay>(); _overlay.transform.SetParent(transform, false); }
             _overlay.Clear();
             _pace = Pace != null ? Pace() : CombatPace.Normal;
             _camera = new CombatCamera(Walkabout.Rig) { Pace = _pace };
             if (!TryGetComponent<CombatCameraTick>(out var tick)) tick = gameObject.AddComponent<CombatCameraTick>();
             tick.Combat = this;
-            T55Mark("the overlay and the camera");   // TEMP r55 (G1)
             ShowBar(true);
-            T55Mark("the bar");   // TEMP r55 (G1)
             Say(Strings.Get("combat.start"));
-            T55Mark("the start said");   // TEMP r55 (G1)
             if (unaware.Count > 0)
             {
                 _hud?.Banner(Strings.Get("combat.surprise"), 2.2f);
@@ -620,25 +496,21 @@ namespace SecondFace.Game.Play
             // (R3, ruled 2026-12-03 22:3xZ and 22:5xZ: a fight takes its ground once the world under it has settled, and the ground does not
             // change under a fight: after the re-centring, until the mesh's builder has nothing in flight and nothing owed, a build owed to the
             // rebase included, and every chunk meeting the fight's area and the field's reach stands; then the field is taken, the wait said)
-            T55Mark("the input and the carving's set-up");   // TEMP r55 (G1)
-            yield return GroundSettles();
-            T55Mark("the ground settled");   // TEMP r55 (G1)
+            // (H6 (a), ruled 2026-12-04) checked before it yields: a coroutine yielded to costs its caller a frame even when it ends at once
+            // (r55: the ground's wait was always one whole frame, 93-259 ms); ground already settled is taken in the trigger's frame
+            if (!GroundSettledNow()) yield return GroundSettles();
             var settle0 = Time.realtimeSinceStartupAsDouble;
             if (_pending.Count > 0) yield return CarvesSettled();
             SettleWaitMs = (Time.realtimeSinceStartupAsDouble - settle0) * 1000.0;
-            T55Mark("the carves settled");   // TEMP r55 (G1)
             TakeWalkField();
-            T55Mark("the walk field");   // TEMP r55 (G1)
             GroundTaken(trigger, triggerFrame);
             _fighting.Clear();
             foreach (var p in _people.Values) if (p != null) _fighting.Add(p);
             CullForTheFight();
-            T55Mark("the cull");   // TEMP r55 (G1)
             if (Walkabout.Nav != null) { Walkabout.Nav.Changed -= NavChanged; Walkabout.Nav.Changed += NavChanged; }
             _carveBound = CombatCamera.BaseFocusSeconds / Mathf.Max(0.1f, _pace.Speed);
             TakeArea();
             foreach (var x in units) Stand(x);
-            T55Mark("the area and the stands");   // TEMP r55 (G1)
             var shown = 0;
             var quiet = 0;   // turns in a row in which nobody spent anything
             while (_battle.Active)
@@ -647,7 +519,6 @@ namespace SecondFace.Game.Play
                 _camera.Pace = _pace;
                 var before = Floats.Picture(_battle);
                 var u = _battle.NextTurn();
-                T55Mark("the next turn");   // TEMP r55 (G1)
                 // (what the turn's start did: a bleed, a burn, the ground; someone caught off guard)
                 ShowChanges(before, null);
                 if (u == null) break;
@@ -658,7 +529,6 @@ namespace SecondFace.Game.Play
                 TakeArea();
                 _turnUnit = u;
                 Uncarve(u);
-                T55Mark("the uncarve");   // TEMP r55 (G1)
                 if (_controlled.Contains(u)) yield return PlayerTurn(u);
                 else yield return AiTurn(u);
                 quiet = u.C.Ap >= CombatRules.MaxAp(u.C) && _battle.Log.Count == logged ? quiet + 1 : 0;

@@ -592,6 +592,7 @@ namespace SecondFace.Game.Play
             if (id == null || !T55Units.Contains(id) || ag == null) return;
             var anim = _person != null ? _person.Animator : null;
             if (anim != null) SecondFace.Game.People.Pace.T55Watch[anim] = (id, Time.time + 0.8f);
+            if (anim != null) SecondFace.Game.Fighting.Fighter.T56Walkers[anim] = (id, left, Time.frameCount);   // TEMP r56 (H4)
             var p = ag.transform.position;
             var turn = "none";
             if (_plan != null) foreach (var t in _plan.Turns) if (t.S1 > _along) { turn = $"S0 {t.S0:0.0000} S1 {t.S1:0.0000} V {t.V:0.000000} approach {t.Approach:0.000000} cos {t.CosT:0.000000} R {t.R:0.000} hold {t.Hold} shrunk {t.Shrunk}"; break; }

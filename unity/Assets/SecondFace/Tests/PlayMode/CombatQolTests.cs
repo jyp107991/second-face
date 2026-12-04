@@ -211,6 +211,40 @@ namespace SecondFace.Tests
             return (true, name, (float)(blend.GetType().GetField("Duration")?.GetValue(blend) ?? 0f));
         }
 
+        /// <summary>(H6 (b), ruled 2026-12-04) The brain each frame, read after every LateUpdate (order 32000, after the brain's own at 100)
+        /// for the first 60 frames: the frame's time and unscaled time, whether it blends, the blend's time in it and its length, its two
+        /// cameras, the live camera, the default blend, and the outgoing camera's place against the player's (by reflection, as
+        /// <see cref="Live"/>).</summary>
+        [DefaultExecutionOrder(32000)]
+        private sealed class BrainFrames : MonoBehaviour
+        {
+            public Camera Cam; public Transform Player; public int From; public readonly List<string> Lines = new();
+            private void LateUpdate() { if (Lines.Count < 60) Lines.Add(Line("", Cam, Player, From)); }
+            private static object Val(object o, string n)
+            {
+                if (o == null) return null;
+                var t = o.GetType(); var f = t.GetField(n); if (f != null) return f.GetValue(o);
+                var p = t.GetProperty(n); return p != null ? p.GetValue(o) : null;
+            }
+            private static string N(object c) => c == null ? "none" : c is Object uo && uo == null ? "(destroyed)" : Val(c, "Name") as string ?? c.GetType().Name;
+            public static string Line(string tag, Camera cam, Transform player, int from)
+            {
+                var s = $"{tag}f{Time.frameCount} (+{Time.frameCount - from}) dt {Time.deltaTime * 1000f:0.0} ms, unscaled {Time.unscaledDeltaTime * 1000f:0.0} ms";
+                var brain = cam != null ? cam.GetComponents<MonoBehaviour>().FirstOrDefault(m => m != null && m.GetType().Name == "CinemachineBrain") : null;
+                if (brain == null) return s + "; no brain";
+                try
+                {
+                    var bl = Val(brain, "ActiveBlend"); var db = Val(brain, "DefaultBlend");
+                    s += $"; blending {Val(brain, "IsBlending")}";
+                    if (bl != null) s += $" {Val(bl, "TimeInBlend")}/{Val(bl, "Duration")} s, {N(Val(bl, "CamA"))} -> {N(Val(bl, "CamB"))}";
+                    s += $"; live {Live(cam)}; default {Val(db, "Style")} {Val(db, "Time")} s";
+                    if (bl != null && Val(bl, "CamA") is Component ca && ca != null && player != null) s += $"; CamA less the player {ca.transform.position - player.position:F2}";
+                }
+                catch (System.Exception ex) { s += $"; unreadable: {ex.GetType().Name}"; }
+                return s;
+            }
+        }
+
         internal static string RigCamera(Walkabout walk) => (typeof(OrbitRig).GetProperty("Virtual")?.GetValue(walk.Rig) as Component)?.name;
 
         /// <summary>A body's chest on the screen.</summary>
@@ -385,31 +419,36 @@ namespace SecondFace.Tests
                 if (m == "Combat log: Combat!") starts++;
             }
             Application.logMessageReceived += Count;
+            // (H6 (b), ruled 2026-12-04) the brain each frame from the Begin, in every failure message below, with the state at the check
+            var frames = new GameObject("brain frames").AddComponent<BrainFrames>();
+            frames.Cam = cam; frames.Player = walk.Walker.transform; frames.From = Time.frameCount;
+            string Rec() => "\n" + BrainFrames.Line("at the check: ", cam, walk.Walker.transform, frames.From)
+                + "\nthe brain after each frame's LateUpdate from the Begin (H6 (b)):\n" + string.Join("\n", frames.Lines);
             try
             {
                 var began = Time.time;   // (the frame the fight begins and the conversation's camera hands over)
-                Assert.That(c.Begin(them), Is.True, "the fight begun");
-                Assert.That(walk.Conversation == null || !walk.Conversation.IsOpen, Is.True, "the conversation closed as the fight began");
+                Assert.That(c.Begin(them), Is.True, "the fight begun" + Rec());
+                Assert.That(walk.Conversation == null || !walk.Conversation.IsOpen, Is.True, "the conversation closed as the fight began" + Rec());
                 yield return null;
-                Assert.That(Live(cam), Is.EqualTo(RigCamera(walk)), "the rig's camera live from the fight's first frame");
+                Assert.That(Live(cam), Is.EqualTo(RigCamera(walk)), "the rig's camera live from the fight's first frame" + Rec());
                 // the fight's view eases in, as the overhead rule allows (ruled 2026-11-28; no cut asserted): from the next frame the brain
                 // blends with the rig's camera as its target, and the blend is over by its own time and one frame
                 var ease = BlendNow(cam);
-                Assert.That(ease.Blending, Is.True, "the brain blending toward the fight's view from the next frame");
-                Assert.That(ease.To, Is.EqualTo(RigCamera(walk)), "the blend's target the rig's camera");
-                Assert.That(ease.Duration, Is.GreaterThan(0f), "a blend with a length");
+                Assert.That(ease.Blending, Is.True, "the brain blending toward the fight's view from the next frame" + Rec());
+                Assert.That(ease.To, Is.EqualTo(RigCamera(walk)), "the blend's target the rig's camera" + Rec());
+                Assert.That(ease.Duration, Is.GreaterThan(0f), "a blend with a length" + Rec());
                 while (Time.time - began < ease.Duration) yield return null;
                 yield return null;
-                Assert.That(BlendNow(cam).Blending, Is.False, $"the blend over by its own time ({ease.Duration:0.00} s) and one frame");
+                Assert.That(BlendNow(cam).Blending, Is.False, $"the blend over by its own time ({ease.Duration:0.00} s) and one frame" + Rec());
                 yield return Wait(ConversationCamera.Blend + 0.3f);
-                Assert.That(Object.FindAnyObjectByType<ConversationCamera>(), Is.Null, "the conversation's camera gone once its blend is out");
+                Assert.That(Object.FindAnyObjectByType<ConversationCamera>(), Is.Null, "the conversation's camera gone once its blend is out" + Rec());
                 yield return MyTurn(walk);
-                Assert.That(Live(cam), Is.EqualTo(RigCamera(walk)), "the rig's camera live at the player's first turn");
-                Assert.That(OnScreen(cam, c.BodyOf(c.Acting)), Is.True, "the player on the screen at their first turn");
-                Assert.That(rosters, Is.EqualTo(1), "the fight started once: one roster");
-                Assert.That(starts, Is.EqualTo(1), "the fight started once: one \"Combat!\"");
+                Assert.That(Live(cam), Is.EqualTo(RigCamera(walk)), "the rig's camera live at the player's first turn" + Rec());
+                Assert.That(OnScreen(cam, c.BodyOf(c.Acting)), Is.True, "the player on the screen at their first turn" + Rec());
+                Assert.That(rosters, Is.EqualTo(1), "the fight started once: one roster" + Rec());
+                Assert.That(starts, Is.EqualTo(1), "the fight started once: one \"Combat!\"" + Rec());
             }
-            finally { Application.logMessageReceived -= Count; }
+            finally { Application.logMessageReceived -= Count; if (frames != null) Object.Destroy(frames.gameObject); }
         }
 
         // ---- B1, B2, B4, B5, B6, B8 ---------------------------------------------------------------------------------

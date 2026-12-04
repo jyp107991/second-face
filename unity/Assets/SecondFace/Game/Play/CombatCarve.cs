@@ -924,14 +924,24 @@ namespace SecondFace.Game.Play
             return navIdle && have == need;
         }
 
+        /// <summary>Whether the ground under the fight has settled already (<see cref="GroundSettled"/>), said as a wait of none: the fight's
+        /// start then takes its field in this frame without yielding to <see cref="GroundSettles"/> (H6 (a), ruled 2026-12-04).</summary>
+        private bool GroundSettledNow()
+        {
+            var t0 = Time.realtimeSinceStartupAsDouble;
+            if (!GroundSettled(out var need, out var have, out var idle)) return false;
+            GroundSettleMs = (Time.realtimeSinceStartupAsDouble - t0) * 1000.0; GroundSettleFrames = 0;
+            _groundNote = $"the mesh's builder {(idle ? "idle" : "NOT idle")}, chunks meeting the area {have} of {need} standing";
+            return true;
+        }
+
         /// <summary>The wait for <see cref="GroundSettled"/> at a fight's start, bounded by <see cref="GroundWaitBound"/>, said with the whole
         /// start's wait from the fight's trigger once the field is taken (<see cref="GroundTaken"/>).</summary>
         private IEnumerator GroundSettles()
         {
             var t0 = Time.realtimeSinceStartupAsDouble; var f0 = Time.frameCount;
             int need, have; bool idle;
-            while (!GroundSettled(out need, out have, out idle) && Time.realtimeSinceStartupAsDouble - t0 < GroundWaitBound) { T55Mark("a ground check: not settled"); yield return null; }   // TEMP r55 (G1: the mark)
-            T55Mark("a ground check: settled");   // TEMP r55 (G1)
+            while (!GroundSettled(out need, out have, out idle) && Time.realtimeSinceStartupAsDouble - t0 < GroundWaitBound) yield return null;
             GroundSettleMs = (Time.realtimeSinceStartupAsDouble - t0) * 1000.0; GroundSettleFrames = Time.frameCount - f0;
             _groundNote = $"the mesh's builder {(idle ? "idle" : "NOT idle")}, chunks meeting the area {have} of {need} standing";
             if (!idle || have < need)

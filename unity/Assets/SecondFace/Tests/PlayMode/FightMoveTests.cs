@@ -45,24 +45,17 @@ namespace SecondFace.Tests
         /// overshoot of its speed.</summary>
         private const float AgentVelocityError = 0.0002f;
 
-        /// <summary>The largest error of a body's step against the speed commanded for it in one frame (m; ruled 2026-12-03, measured): the
-        /// step minus the command it follows (the agent applies the velocity set in a frame in its next step) times the frame's time, over
-        /// every judged joint's frames in u44 (46 joints, 15-28 fps): median 0.0000 mm, p99 0.0051, max 0.0054. A speed read from one
-        /// frame's step is within this over the frame's time of the speed commanded.</summary>
-        private const float StepError = 0.0054e-3f;
+        /// <summary>The scatter of a body's step against the speed commanded for it in one frame (m; H1, ruled 2026-12-04): the step read flat,
+        /// as the judge reads it, less the commanded speed times the frame's time. Its bound as measured in T55 (relaunch 55): 90 turn steps of
+        /// npc_rd_t2's 6 m move, max 7.5 µm, sd 3.7 µm (8-16 float32 steps at 5-6 m from the origin). The synthetic
+        /// <see cref="AStepAtAConstantCommandedSpeedIsReadWithinTheJudgesTolerance"/> measures it over 1000 steps or more at a constant
+        /// commanded speed through the game's own chain at a fight's distance from the origin; its observed bound is to be set here.</summary>
+        private const float StepScatter = 7.5e-6f;
 
-        /// <summary>The largest difference between the judge's speed for a turn at a joint and the game's (m/s; ruled 2026-12-03, measured):
-        /// 1.0e-4 in u44 (4 decimals, 22 joints where the two are the same term). Its source is a measured input, not a formula: both sides
-        /// are model A (the judge's ModelA, the game's Arrival.TurnSpeed: the approach times Share(cos θ), no faster than the swing within
-        /// the width, nor than the rest stops from), but the judge's approach is the body's own top speed on the leg into the joint, read
-        /// from its steps, which carry <see cref="StepError"/> over the frame's time (3.2001 m/s against the walk's pace of 3.2000: +0.0044
-        /// mm over a 44.5 ms frame), where the game's is the walk's pace or what it reaches from its start. V_judge - V_game = Share(cos θ)
-        /// x (the approach read - the approach planned): 0.93e-4 m/s at the 6 m moves' 32° joints, 1.0e-4 at the 3 m moves' 6° ones.</summary>
-        private const float JudgeTurnError = 1e-4f;
-
-        /// <summary>The judge's tolerance on a speed read from one frame's step of time <paramref name="dt"/> against a speed the game plans
-        /// (m/s; ruled 2026-12-03): the step's measured error over the frame's time plus the measured judge-game difference in a turn's speed.</summary>
-        private static float SpeedTol(float dt) => StepError / Mathf.Max(1e-4f, dt) + JudgeTurnError;
+        /// <summary>The judge's tolerance on a speed read from one frame's step of time <paramref name="dt"/> against the speed the game
+        /// commands (m/s; H1, ruled 2026-12-04): the step's scatter over the frame's time. The judge's turn speed is the game's own (both from
+        /// the commanded pace), so no judge-game difference is added (the former JudgeTurnError, 1e-4 m/s, came from the measured approach).</summary>
+        private static float SpeedTol(float dt) => StepScatter / Mathf.Max(1e-4f, dt);
 
         /// <summary>(S3 (ii)) A body's place along the planned path on the ground: the distance along its corners to the nearest point of
         /// their segments.</summary>
@@ -272,7 +265,8 @@ namespace SecondFace.Tests
             return len + tail;
         }
 
-        /// <summary>A joint's turns by the judge's own design (i) (F3): from the walk's own approach on the leg into the joint (its top there,
+        /// <summary>A joint's turns by the judge's own design (i) (F3): from the pace the game commands as the approach into the joint (H1, ruled
+        /// 2026-12-04: not the steps' measured top;
         /// no more than it reaches from its start, sqrt(v0² + 2 x 6 m/s² x s)), on the chain's corners ahead as far as they are known, read on
         /// <paramref name="walk"/>, below the floor of the gait it plays turned in place; the walk's top over the move and that reach as well;
         /// and in <paramref name="held"/> the speed of a turn the chain's walk holds to before this joint ((b), the chain's route planned from
@@ -281,11 +275,11 @@ namespace SecondFace.Tests
         {
             var end = Mathf.Clamp(m.EndAt, 1, m.At.Count - 1);
             var walked = 0f; for (var i = 1; i <= end; i++) walked += (m.At[i] - m.At[i - 1]).magnitude;
-            top = 0f; for (var i = 1; i <= end; i++) top = Mathf.Max(top, (m.At[i] - m.At[i - 1]).magnitude / Mathf.Max(1e-4f, m.Dt[i]));
+            // (H1, ruled 2026-12-04) the walk's top and its approach into the joint are the pace the game commands, no more than it reaches
+            // from its start: the steps' measured top (3.2001-3.2002 m/s against the pace of 3.2, T55) put the floor above the command
+            top = PaceOf(m);
             reach = Mathf.Sqrt(m.V0 * m.V0 + 2f * Walker.Acceleration * walked);
-            var approach = 0f;
-            for (var i = 1; i <= end; i++) if (NearestSeg(m.Corners, m.At[i]) == m.Corners.Count - 2) approach = Mathf.Max(approach, (m.At[i] - m.At[i - 1]).magnitude / Mathf.Max(1e-4f, m.Dt[i]));
-            approach = Mathf.Min(approach > 0f ? approach : top, reach);
+            var approach = Mathf.Min(top, reach);
             var ahead = new List<Vector3> { m.Corners[^2], m.Corners[^1] };
             for (var c = m.Next; c != null; c = c.Joined ? c.Next : null) ahead.AddRange(c.Corners.Skip(1));
             float floor = FloorOf(m), pace = PaceOf(m);
@@ -360,6 +354,97 @@ namespace SecondFace.Tests
         /// A 7° joint, the leg out 1.5 m (the rest of the chain); the joint frame's step from 0.05 m before the joint to 0.1188 m past it, so the
         /// next leg's first sample is already past the joint (T52a's case). Before the joint: the way to it plus the rest; after it: the rest less
         /// the step's start's place along the leg out (a body a centimetre off the path read at its nearest point on it).</summary>
+        /// <summary>(H1, ruled 2026-12-04) The joint judge's tolerance, measured: one fighter of the seeded tribute fight, freed at its place in
+        /// the player's turn, moved at a constant commanded speed (the walk's pace) through the game's own chain as CombatPresenter.Step moves a
+        /// planned walk (the agent stopped, its velocity 0, the step s x dt moved at once by NavMeshAgent.Move on the fight's re-centred NavMesh
+        /// data), back and forth over a metre of open ground, one step a frame for 1000 frames, the body read flat after every LateUpdate as the
+        /// judge reads it. The step's error against s x dt is within <see cref="StepScatter"/> on every step and its mean within a tenth of it
+        /// (no bias: the scatter is noise, not braking).</summary>
+        [UnityTest, Timeout(1200000)]
+        public IEnumerator AStepAtAConstantCommandedSpeedIsReadWithinTheJudgesTolerance()
+        {
+            LogAssert.ignoreFailingMessages = true;
+            Walkabout walk = null;
+            yield return TributeFight(w => walk = w, true, TributeSeeds[0], "the step scatter");
+            var c = walk.Combat;
+            var t0 = Time.realtimeSinceStartup;
+            while (c.Active && !c.PlayersTurn && Time.realtimeSinceStartup - t0 < 300f) yield return null;
+            Assert.That(c.PlayersTurn, Is.True, "the player's turn");
+            const float s = Walker.JogSpeed, half = 0.5f; const int steps = 1000;
+            BattleUnit mover = null; Transform body = null; UnityEngine.AI.NavMeshAgent ag = null; var mid = Vector3.zero; var dir = Vector3.forward;
+            foreach (var u in c.Battle.Units.Where(u => u.Alive).OrderBy(u => u.Hostile ? 1 : 0).ToList())
+            {
+                var bd = c.BodyOf(u); var a = bd != null ? bd.GetComponent<UnityEngine.AI.NavMeshAgent>() : null;
+                if (a == null || !a.isActiveAndEnabled || !a.isOnNavMesh) continue;
+                yield return Free(c, u);
+                var p = bd.position;
+                for (var k = 0; k < 8 && mover == null; k++)
+                {
+                    var d = Quaternion.Euler(0f, 45f * k, 0f) * Vector3.forward;
+                    if (!UnityEngine.AI.NavMesh.Raycast(p, p + d * (half + 0.2f), out _, UnityEngine.AI.NavMesh.AllAreas)
+                        && !UnityEngine.AI.NavMesh.Raycast(p, p - d * (half + 0.2f), out _, UnityEngine.AI.NavMesh.AllAreas)) { mover = u; body = bd; ag = a; mid = F(p); dir = d; }
+                }
+                if (mover != null) break;
+                Stand(c, u);
+            }
+            Assert.That(mover, Is.Not.Null, "a fighter with a metre of open ground through its place");
+            ag.isStopped = true; ag.velocity = Vector3.zero;
+            var reader = new GameObject("step reader").AddComponent<StepReader>(); reader.Body = body;
+            var moved = new HashSet<int>(); var clamps = 0; var chainMax = 0.0; var go = dir;
+            try
+            {
+                yield return null;
+                while (moved.Count < steps && Time.realtimeSinceStartup - t0 < 1000f)
+                {
+                    var dt = Time.deltaTime;
+                    if (dt > 0f)
+                    {
+                        var at = F(body.position);
+                        if (Vector3.Dot(at - mid, go) + s * dt > half) go = -go;
+                        var step = go * (s * dt);
+                        ag.Move(step);
+                        var took = F(body.position) - at;
+                        if ((took - step).magnitude > 1e-4f) clamps++;
+                        chainMax = System.Math.Max(chainMax, System.Math.Abs((double)took.magnitude - s * dt));
+                        moved.Add(Time.frameCount);
+                    }
+                    yield return null;
+                }
+                yield return null;
+                var errs = new List<double>(); var vMax = 0.0; var far = 0f; var dtMin = float.MaxValue; var dtMax = 0f;
+                for (var k = 1; k < reader.At.Count; k++)
+                {
+                    if (!moved.Contains(reader.Frame[k]) || reader.Frame[k - 1] != reader.Frame[k] - 1) continue;
+                    var dt = reader.Dt[k]; var e = (double)(reader.At[k] - reader.At[k - 1]).magnitude - (double)(s * dt);
+                    errs.Add(e); vMax = System.Math.Max(vMax, System.Math.Abs(e) / dt);
+                    far = Mathf.Max(far, Mathf.Max(Mathf.Abs(reader.At[k].x), Mathf.Abs(reader.At[k].z))); dtMin = Mathf.Min(dtMin, dt); dtMax = Mathf.Max(dtMax, dt);
+                }
+                var max = errs.Count > 0 ? errs.Max(x => System.Math.Abs(x)) : 0.0; var mean = errs.Count > 0 ? errs.Average() : 0.0;
+                var sd = errs.Count > 1 ? System.Math.Sqrt(errs.Sum(x => (x - mean) * (x - mean)) / (errs.Count - 1)) : 0.0;
+                var said = $"{errs.Count} steps of {mover.C.Id} at {s} m/s (frames {dtMin * 1000f:0.0}-{dtMax * 1000f:0.0} ms), its place within {far:0.00} m of Unity's origin along x and z: "
+                    + $"the step's error against s x dt max {max * 1e6:0.00} µm (the speed's {vMax:0.000000} m/s), mean {mean * 1e6:0.000} µm, sd {sd * 1e6:0.00} µm; at the Move itself max {chainMax * 1e6:0.00} µm; {clamps} step(s) clamped";
+                Debug.Log("FightMoveTests H1: " + said);
+                Assert.That(errs.Count, Is.GreaterThanOrEqualTo(steps), "1000 steps read: " + said);
+                Assert.That(clamps, Is.EqualTo(0), "no step clamped by the mesh (else this measures the mesh, not the chain): " + said);
+                Assert.That(max, Is.LessThanOrEqualTo(StepScatter), "every step within the judge's scatter: " + said);
+                Assert.That(System.Math.Abs(mean), Is.LessThanOrEqualTo(StepScatter / 10.0), "no bias (the mean within a tenth of the scatter): " + said);
+            }
+            finally { Object.Destroy(reader.gameObject); }
+        }
+
+        /// <summary>(H1) A body's place read flat after every LateUpdate, with the frame's time and number.</summary>
+        [DefaultExecutionOrder(10000)]
+        private sealed class StepReader : MonoBehaviour
+        {
+            public Transform Body;
+            public readonly List<Vector3> At = new(); public readonly List<float> Dt = new(); public readonly List<int> Frame = new();
+            private void LateUpdate()
+            {
+                if (Body == null) return;
+                var p = Body.position; At.Add(new Vector3(p.x, 0f, p.z)); Dt.Add(Time.deltaTime); Frame.Add(Time.frameCount);
+            }
+        }
+
         [Test]
         public void TheJointJudgeReadsTheLeftAtEachStepsStart()
         {
@@ -2375,13 +2460,13 @@ namespace SecondFace.Tests
                         if (worst > lim) bad.Add($"{who}: {worst * 1000f:0} mm off its planned path at frame {worstAt} (F2 holds a turn within the body's width, {rad * 1000f:0} mm; walked {walked:0.00} m)");
                     }
                     // F3, ruled 2026-11-28: a joint is not a stop. The speed over it stays at or above its floor: the turn's speed by model A
-                    // (design (i), ruled 2026-12-03, written here apart: the approach's share 1 - c (1 - cos θ)/2, the approach the walk's own
-                    // top on the leg into the joint, no more than it reaches from its start; within the width, sqrt(a w / (1 - cos θ)); the
+                    // (design (i), ruled 2026-12-03, written here apart: the approach's share 1 - c (1 - cos θ)/2, the approach the pace
+                    // the game commands (H1, ruled 2026-12-04), no more than it reaches from its start; within the width, sqrt(a w / (1 - cos θ)); the
                     // corners ahead of one hand within its radius turned with it; over before the next corner), no higher than the walk's own
                     // top, the speed reachable from its start (sqrt(v0² + 2 x 6 m/s² x s)) and the speed the rest of the chain can stop from at
                     // a person's deceleration (sqrt(2 a d)); and the body passes within the width of the goal it walks through. A speed read
-                    // from a frame's step is held to its floor within SpeedTol (ruled 2026-12-03: the step's measured error over the frame's
-                    // time, StepError, plus the measured difference between the judge's turn speed and the game's, JudgeTurnError)
+                    // from a frame's step is held to its floor within SpeedTol (H1, ruled 2026-12-04: the step's measured scatter over the
+                    // frame's time, StepScatter)
                     if (m.Joined)
                     {
                         joints++;

@@ -698,17 +698,99 @@ namespace SecondFace.Tests
             finally { Object.Destroy(hold); }
         }
 
+        /// <summary>(H2) One judged aim frame: the straighter knee now (after the fighter's passes), the Animator's own straighter knee at the
+        /// same frame (<see cref="Fighter.AnimatorKnees"/>, NaN if not read then) and both its knees, the full layer's clip and its time, and
+        /// whether the full layer plays that one clip alone (no layer over it weighs anything), as the synthetic check needs.</summary>
+        private sealed class AimKnee { public float Now, Own; public Vector2 Seam; public AnimationClip Clip; public float T; public bool Alone; }
+
+        /// <summary>(H2) The aim's knees at the frame the test sees: the pose of the frame before (the test runs after Update), so the seam's
+        /// read of that frame.</summary>
+        private static AimKnee AimKneeNow(Fighter f, Animator a, float now)
+        {
+            var k = new AimKnee { Now = now, Own = float.NaN, Seam = new Vector2(float.NaN, float.NaN), T = float.NaN };
+            if (f.AnimatorKneesFrame == Time.frameCount - 1) { k.Seam = f.AnimatorKnees; k.Own = Mathf.Min(k.Seam.x, k.Seam.y); }
+            var full = a.GetLayerIndex(CombatMotion.FullLayer);
+            var clips = a.GetCurrentAnimatorClipInfo(full).Where(c => c.weight > 0.01f).ToArray();
+            var over = 0f; for (var i = full + 1; i < a.layerCount; i++) over = Mathf.Max(over, a.GetLayerWeight(i));
+            if (clips.Length == 1 && clips[0].clip != null)
+            {
+                var info = a.GetCurrentAnimatorStateInfo(full);
+                k.Clip = clips[0].clip;
+                k.T = (info.loop ? info.normalizedTime - Mathf.Floor(info.normalizedTime) : Mathf.Clamp01(info.normalizedTime)) * k.Clip.length;
+                k.Alone = over < 0.001f;
+            }
+            return k;
+        }
+
+        /// <summary>(H2, ruled 2026-12-04) The long gun's aim: the straighter knee after the fighter's passes within 6° of the Animator's own at
+        /// the same frame; the seam read on every judged frame; and, the synthetic check, the seam's knees at the worst frame the full layer
+        /// plays alone the same, within 0.5°, as the clip played alone at its time on a fresh body of the same person through its humanoid
+        /// retarget, Foot IK off as the fight's states play (CombatAnimatorBuild).</summary>
+        private void JudgeAimKnees(string who, string id, List<AimKnee> knees, List<string> wrong)
+        {
+            var unread = knees.Count(k => float.IsNaN(k.Own));
+            if (unread > 0) { wrong.Add($"{who}: the Animator's own knee not read on {unread} of {knees.Count} aim frames"); return; }
+            var worst = knees.OrderByDescending(k => k.Now - k.Own).First();
+            Debug.Log($"CombatMotionPlayTests H2: {who}: {knees.Count} aim frames; the straighter knee at most {worst.Now - worst.Own:0.0}° past the Animator's own ({worst.Now:0.0}° against {worst.Own:0.0}°; its knees L {worst.Seam.x:0.0} R {worst.Seam.y:0.0})");
+            if (worst.Now - worst.Own > 6f) wrong.Add($"{who}: the aim's straighter knee bent {worst.Now:0.0}° against the Animator's own {worst.Own:0.0}° at the same frame (within 6)");
+            var check = knees.Where(k => k.Alone).OrderByDescending(k => k.Now - k.Own).FirstOrDefault();
+            if (check == null) { wrong.Add($"{who}: no aim frame with the full layer's one clip alone to check the seam against"); return; }
+            var alone = AloneKnees(id, check.Clip, check.T);
+            Debug.Log($"CombatMotionPlayTests H2: {who}: the seam's knees L {check.Seam.x:0.00} R {check.Seam.y:0.00} against {check.Clip.name} alone at {check.T:0.000} s: L {alone.x:0.00} R {alone.y:0.00}");
+            if (!(Mathf.Abs(alone.x - check.Seam.x) <= 0.5f && Mathf.Abs(alone.y - check.Seam.y) <= 0.5f))
+                wrong.Add($"{who}: the seam's knees L {check.Seam.x:0.0} R {check.Seam.y:0.0} are not the Animator's own: {check.Clip.name} alone at {check.T:0.000} s on this body reads L {alone.x:0.0} R {alone.y:0.0} (within 0.5)");
+        }
+
+        /// <summary>(H2's synthetic check) The knees' bend (left, right) of a clip alone at <paramref name="t"/> s on a fresh catalogue body of
+        /// <paramref name="id"/> through its humanoid retarget, Foot IK off: no controller, no layer, no runtime system.</summary>
+        private Vector2 AloneKnees(string id, AnimationClip clip, float t)
+        {
+            var hold = new GameObject("H2 alone"); hold.SetActive(false); hold.transform.position = new Vector3(60f, 0f, 60f);
+            try
+            {
+                var body = Object.Instantiate(_cat.Get(id), hold.transform, false);
+                hold.SetActive(true);
+                var an = body.GetComponentInChildren<Animator>();
+                if (an == null || an.avatar == null || clip == null) return new Vector2(float.NaN, float.NaN);
+                an.runtimeAnimatorController = null; an.applyRootMotion = false; an.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+                var g = UnityEngine.Playables.PlayableGraph.Create("H2 alone");
+                try
+                {
+                    g.SetTimeUpdateMode(UnityEngine.Playables.DirectorUpdateMode.Manual);
+                    var o = UnityEngine.Animations.AnimationPlayableOutput.Create(g, "o", an);
+                    var c = UnityEngine.Animations.AnimationClipPlayable.Create(g, clip);
+                    c.SetApplyFootIK(false); c.SetApplyPlayableIK(false);
+                    UnityEngine.Playables.PlayableOutputExtensions.SetSourcePlayable(o, c);
+                    g.Play(); UnityEngine.Playables.PlayableExtensions.SetTime(c, (double)t); UnityEngine.Playables.PlayableExtensions.SetTime(c, (double)t);
+                    g.Evaluate(0f);
+                    float K(bool left)
+                    {
+                        var u = an.GetBoneTransform(left ? HumanBodyBones.LeftUpperLeg : HumanBodyBones.RightUpperLeg);
+                        var l = an.GetBoneTransform(left ? HumanBodyBones.LeftLowerLeg : HumanBodyBones.RightLowerLeg);
+                        var ft = an.GetBoneTransform(left ? HumanBodyBones.LeftFoot : HumanBodyBones.RightFoot);
+                        return u == null || l == null || ft == null ? float.NaN : Vector3.Angle(l.position - u.position, ft.position - l.position);
+                    }
+                    return new Vector2(K(true), K(false));
+                }
+                finally { g.Destroy(); }
+            }
+            finally { Object.Destroy(hold); }
+        }
+
         /// <summary>The fight's feet (Fighter.Feet; docs/PEOPLE_MOTION.md F1, F4, K1): in the stances that stand (the guard, a
         /// long gun's and a pistol's ready and aim, the crouch, hands up) the lower foot's sole on its ground within 1 cm (the
         /// clips as retargeted left both 2.5-4 cm up, F1), a planted foot never sliding (its ankle over 10 cm/s on at most 2 %
         /// of the frames it is planted, F4: a crossfade between two stances is stepped, not slid: it slid 130-208 cm/s into
         /// cover and hands up), and the long gun's aim standing on the straight knee its actors stand on (the straighter knee
-        /// within 6° of the clip's own: a held foot bent it 14-22° on a centimetre of the clip's sway, K1).</summary>
+        /// within 6° of the Animator's own at the same frame, read before the fighter's passes (H2, ruled 2026-12-04): a held foot bent
+        /// it 14-22° on a centimetre of the clip's sway, K1). The seam that reads the Animator's own pose is checked against the clip
+        /// played alone on the same body.</summary>
         [UnityTest, Timeout(900000)]
         public IEnumerator TheFightsFeetStandOnTheGroundAndStepBetweenStances()
         {
             yield return Arena();
             SecondFace.Game.Fighting.Fighter.T53FeetOn = true;   // TEMP r53 (T52a)
+            SecondFace.Game.Fighting.Fighter.RecordAnimatorKnees = true;
             var wrong = new List<string>();
             var target = new Vector3(0f, 0f, 8f);
             static float Knee(Animator a, bool left)
@@ -724,7 +806,7 @@ namespace SecondFace.Tests
                     var v = Person(id, Vector3.zero, item);
                     var f = v.Fighter; var a = f.Animator;
                     var who = $"{id} with {item ?? "fists"}";
-                    var low = new List<float>(); var planted = 0; var fast = 0; var knees = new List<float>();
+                    var low = new List<float>(); var planted = 0; var fast = 0; var knees = new List<AimKnee>();
                     var t53 = new List<T53Frame>();   // TEMP r53
                     Vector3 wasL = Vector3.zero, wasR = Vector3.zero; var have = false;
                     var done = false;
@@ -750,7 +832,7 @@ namespace SecondFace.Tests
                             foreach (var (now, was, on) in new[] { (l, wasL, f.Planted.x > 0.5f), (r, wasR, f.Planted.y > 0.5f) })
                                 if (on) { planted++; if (new Vector2(now.x - was.x, now.z - was.z).magnitude / Time.deltaTime > 0.10f) fast++; }
                         wasL = l; wasR = r; have = true;
-                        if (s.Gate == "aim" && !a.IsInTransition(a.GetLayerIndex(CombatMotion.FullLayer))) knees.Add(Mathf.Min(Knee(a, true), Knee(a, false)));
+                        if (s.Gate == "aim" && !a.IsInTransition(a.GetLayerIndex(CombatMotion.FullLayer))) knees.Add(AimKneeNow(f, a, Mathf.Min(Knee(a, true), Knee(a, false))));
                     }
                     // TEMP r53 (T52a feet trace): the worst frames (the knee's in the aim; the sole's at the failing percentiles and the extremes)
                     if (t53.Count > 0)
@@ -773,14 +855,16 @@ namespace SecondFace.Tests
                         if (P(0.02f) < -0.01f || P(0.98f) > 0.01f) wrong.Add($"{who}: the lower sole {P(0.02f) * 100f:0.0} … {P(0.98f) * 100f:0.0} cm over its ground (within 1)");
                     }
                     if (planted > 0 && fast > 0.02f * planted) wrong.Add($"{who}: a planted foot over 10 cm/s on {100f * fast / planted:0.0} % of its frames (≤ 2)");
-                    // (the long gun's aim: CMU 80_03's straighter knee is 1.2-1.7°, clip QA)
-                    if (arms == Arms.Rifle && knees.Count > 10 && knees.Max() > 1.7f + 6f) wrong.Add($"{who}: the aim's straighter knee bent {knees.Max():0.0}° (the clip's 1.7)");
+                    // (the long gun's aim: the straighter knee within 6° of the Animator's own at the same frame, H2; the aim hold's fixed
+                    // 1.7° was CMU 80_03's, another clip's than the raise held at its end)
+                    if (arms == Arms.Rifle && knees.Count > 10) JudgeAimKnees(who, id, knees, wrong);
                     v.OnEnd();
                     yield return Wait(0.3f);
                     Object.Destroy(v.Body.gameObject);
                     yield return null;
                 }
             SecondFace.Game.Fighting.Fighter.T53FeetOn = false;   // TEMP r53
+            SecondFace.Game.Fighting.Fighter.RecordAnimatorKnees = false;
             Assert.That(wrong, Is.Empty, string.Join("\n", wrong));
         }
 
