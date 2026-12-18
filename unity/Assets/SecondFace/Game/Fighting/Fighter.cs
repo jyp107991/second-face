@@ -1112,7 +1112,7 @@ namespace SecondFace.Game.Fighting
         private void LateUpdate()
         {
             _animFrame = Time.frameCount;
-            OffError = -1f; MainError = -1f;
+            OffError = -1f; MainError = -1f; ButtError = -1f; _aimHoldW = 0f;
             if (!Ready || _a == null || !_a.enabled) { FollowApplied(); HoldBound(); Flush(); return; }
             var dt = Time.deltaTime;
             var info = _a.IsInTransition(_full) ? _a.GetNextAnimatorStateInfo(_full) : _a.GetCurrentAnimatorStateInfo(_full);
@@ -1615,7 +1615,7 @@ namespace SecondFace.Game.Fighting
             if (_holdW > 0f) ReadyHold(_holdW, full != null && full.Gate == "crouch");
             if (_pistolW > 0f) PistolAim(_pistolW);
             if (_arcW > 0f) Arc(_arcW, full);
-            if (_fixW > 0f) AimFix(_fixW);
+            if (_fixW > 0f) { AimHold(_fixW); AimFix(_fixW); }
             if (_offW > 0f && _pistolW < 0.99f) OffHand(_offW * (1f - _pistolW), _holdW);
             // the fingers round what they hold
             var grip = Mathf.Max(Smooth(_fullW), Smooth(_armsW));
@@ -1628,6 +1628,7 @@ namespace SecondFace.Game.Fighting
             {
                 MainError = (_weapon.transform.position - _right.CentreNow).magnitude;
                 if (_offW > 0.98f || _pistolW > 0.98f) OffError = (OffPoint() - _left.CentreNow).magnitude;
+                if (_aimHoldW > 0.98f && _w.HasButt) { var t = _weapon.transform; ButtError = (t.position + t.rotation * _w.Butt - Pocket()).magnitude; }
             }
         }
 
@@ -1733,6 +1734,49 @@ namespace SecondFace.Game.Fighting
             if (spine.sqrMagnitude < 1e-4f) spine = Vector3.up;
             var weapon = Quaternion.LookRotation(blade, spine.normalized);
             _right.Reach_(at, Hand.PalmOn(weapon, CombatMotion.MainGrip(Held.Model)), w * Smooth(ramp));
+        }
+
+        /// <summary>Where a long gun's butt sits in the aim (m at a 0.935 m hip height, scaled to the body): its shoulder's
+        /// pocket, ahead of the main shoulder's joint by the middle of the 6-10 cm a stock resting there lies ahead of it
+        /// (CombatMotionTests' ready holds), level with the joint and not moved across it (no measure of the pocket's place
+        /// across the shoulder was found: docs/qa/motion_calibration.md §13).</summary>
+        public const float PocketAhead = 0.08f;
+
+        /// <summary>The butt's distance from its shoulder pocket this frame, the aim's hold full on (m; -1: not held). Tests read it.</summary>
+        public float ButtError { get; private set; } = -1f;
+        private float _aimHoldW;
+
+        /// <summary>The main shoulder's pocket now: ahead of its joint along the shoulders' own front (the line from the off
+        /// shoulder's joint to the main one, level), <see cref="PocketAhead"/> scaled to the body.</summary>
+        private Vector3 Pocket()
+        {
+            var sR = _right.Upper.position; var across = sR - _left.Upper.position; across.y = 0f;
+            if (across.sqrMagnitude < 1e-4f) across = RightAx;
+            return sR + Vector3.Cross(across.normalized, Vector3.up) * (PocketAhead * _hipHeight / 0.935f);
+        }
+
+        /// <summary>
+        /// A long gun's aim held for this body (the owner's answer, ruled 2026-12-18): the butt in this body's own shoulder
+        /// pocket (<see cref="Pocket"/>), the gun on the line from there to the target, its main grip where the gun puts it and
+        /// the main hand's palm on it by IK, the elbow kept in the take's own plane; the off hand goes to grip_off after
+        /// (<see cref="OffHand"/>). So each body's elbows bend by its own arms on a rigid gun, as real shooters' do. It takes
+        /// over from the take's mimed hold only near the aim: fully within <see cref="AimFixMax"/> of the target, fading out
+        /// to none at twice that, so the raise and the lower stay the take's.
+        /// </summary>
+        private void AimHold(float w)
+        {
+            if (_w == null || !_w.HasButt || _weapon == null || !_right.Ready || !_left.Ready) return;
+            var t = _weapon.transform;
+            var pocket = Pocket();
+            var want = _aimAt - pocket;
+            if (want.sqrMagnitude < 0.25f) return;
+            w *= Mathf.Clamp01((2f * AimFixMax - Vector3.Angle(t.forward, want)) / AimFixMax);
+            if (w <= 1e-3f) return;
+            var dir = want.normalized;
+            var rot = Quaternion.LookRotation(dir, Vector3.ProjectOnPlane(Vector3.up, dir).normalized);
+            // (the weapon's origin is its main grip: with the butt in the pocket the grip is the pocket less the butt)
+            _right.Reach_(pocket - rot * _w.Butt, Hand.PalmOn(rot, CombatMotion.MainGrip(Held.Model)), w);
+            _aimHoldW = w;
         }
 
         /// <summary>The most <see cref="AimFix"/> turns a long gun onto its target (°): the captured hands mimed a gun, and the

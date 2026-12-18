@@ -410,6 +410,57 @@ band. No grenade-throw kinematics were found in the time.
 legs and head) fail 50 cells by these limits (F3w 25, H3 25), 79 by the strike's borrowed ones (F3w); on the 15 picked people (values
 of 2026-12-04, measures unchanged since) 21 (all women's: F3w 9, the feet passing under 4.8 cm; H3 9; F2 3) and 15.
 
+## 13. The long gun's aim elbow from real shooters (2026-12-18; applied, the owner's answer as ruled)
+
+The aim's A2 (the elbow's bend, judged as the working arm, max(L, R)) was §8's three actors' (119.7 … 146.1, caps 119.5 …
+146.6), whose hands mimed a gun. It now comes from real shooters holding a real rifle: Wan Din & Rambely 2012 (ISBS Proc. 30,
+339-342): ten male military trainers (31 ± 6.2 y, 166.3 ± 5.9 cm, 71.6 kg), an M16 (4 kg, unloaded), the standing aim, Vicon
+with 39 markers (Plug-in-Gait), 50 Hz. Table 1, at the shot: the trigger (right) elbow 118 ± 8.63° of flexion, the support
+(left) 103 ± 10.62. Their elbow angle is flexion from full extension (0 straight), the same angle as the gate's A2.
+
+- **Limits**: the trigger elbow's normal p2/p98, 118 ∓ 2.054 × 8.63 = **100.3 … 135.7** (the paper gives the mean and SD
+  only). The two arms are tied by one rigid rifle, so their elbows correlate highly (rho). The gate judges a fight's A2 as
+  max(L, R). Its p2 by Monte Carlo (seed 20261218) is a sensitivity only, not used to choose: 100.3 at rho 1, 100.8 at 0.5,
+  102.9 at 0; the p98 is 135.7-135.9.
+- **Caps = the limits**, 100.3 … 135.7.
+  - The upper: Figure 2 is clipped at its top (122.4), so nothing above it can be read, and none is invented.
+  - The lower: Figure 2's right-elbow points are not Table 1's variable (the trigger elbow at the shot). The caption reads
+    "angles for all subjects during aiming phase". The text combines 60 frames of every trial: the first 30 are the getting
+    ready, and the aim comes at 0.69. The points read off the vector figure are time series: 293 points over 59 time columns,
+    at most 6 in a column (not 10 shooters, 30 shots or 45 trials; the rest run off the clipped top). So its lowest point
+    (97.7) is not a shooter at the shot, and the lower cap stays the limit.
+- **Each body's band** (the paper's is its mean actor's: a man of 166.3 cm with an M16):
+  - A rigid rifle fixes the distance d from the shoulder joint to the grip, so each body's trigger elbow bends by its own arm.
+  - d from the actor: Drillis & Contini 1966's segments at 166.3 cm (upper arm 0.186 H = 30.93 cm; forearm 0.146 H = 24.28;
+    hand 0.108 H = 17.96) and the grip's place in the hand from ANSUR 1988's men (Gordon et al. 1989: wrist to the centre of
+    grip 6.97 cm over hand length 19.38 cm = 0.360). That gives elbow to grip 30.74 cm, and 118° of flexion puts the grip
+    **d = 31.76 cm** from the shoulder joint. A grip share of 0.30 or 0.42 would give 31.23 or 32.33.
+  - Each body: its own upper arm (shoulder joint to elbow), and its elbow to its own grip point on a straight wrist, both from
+    its bones. The grip point is the game's `Hand.Centre`, the handle's axis in a closed hand: 0.64 of the wrist-to-knuckle
+    length from the wrist, about 0.36 of a hand, ANSUR's share.
+  - Its flexion θ at d comes from the law of cosines; its limits and caps move by Δ = θ − 118
+    (`HumanMotionGateTests.AimDelta`; held on synthetic arms by `MotionGateRuleTests.TheAimsElbowMovesWithEachBody`).
+  - The game rifle's own distance is never used: with it the check would be the IK's own.
+  - An arm that cannot reach d is reported and its cell fails; it is never clamped.
+  - For a body that is the actor scaled, Δ is about +0.4° per cm of stature (150 cm −7.6, 163 −1.4, 176 +3.8, 185 +6.8).
+    The cast's own (`TheAimBandMovesWithEachBody`, test-results/aim_shift.json, 2026-12-18): every man's arm is the same bones
+    (upper arm 28.6 cm, elbow to grip 33.2), θ 118.7, **Δ +0.7** (54 men); every woman's the same (25.3, 30.0), θ 110.5,
+    **Δ −7.5** (25 women); every arm reaches d. The cast's bases share one skeleton a sex, so the move is in effect by sex:
+    men 101.0 … 136.4, women 92.8 … 128.2 (caps the same).
+- **A1 stays §8's**: the paper's shoulder flexion is sagittal, not A1.
+- **The rifle's difference**, noted and not folded in: the M16's length of pull and grip place, against the game's long guns
+  (butt to main grip 0.29 m `rifle_auto`, 0.30 m `rifle_bolt`, 0.17 m `shotgun_sawn`).
+- **Women**: no shooter data. The same band, moved by each woman's own arm.
+- **The game's hold** (`Fighter.AimHold`):
+  - The butt sits in each body's own shoulder pocket: 8 cm ahead of the main shoulder's joint along the shoulders' front
+    (the middle of the 6-10 cm a stock resting there lies ahead of it), level with the joint. It is not moved across the
+    shoulder: no measure of the pocket's place across the shoulder was found.
+  - The gun lies on the line from the pocket to the target. The main hand's palm reaches its grip by IK, in the take's own
+    elbow plane, and the off hand goes on grip_off.
+  - Only near the aim: fully within 12° of the target, none past 24°, so the raise and the lower stay the take's.
+  - The gate logs the butt's distance from the pocket for each person ("HumanMotionGate stock"). It is a check, not a
+    measure.
+
 ## 10. Sources
 
 - Winter DA (1992) Foot trajectory in human gait: a precise and multifactorial motor control task. Phys Ther 72:45-56
@@ -425,6 +476,10 @@ of 2026-12-04, measures unchanged since) 21 (all women's: F3w 9, the feet passin
 - Bohannon RW, Williams Andrews A (2011) Normal walking speed: a descriptive meta-analysis. Physiotherapy 97:182-189.
 - Kendall FP et al. (2005) Muscles: Testing and Function with Posture and Pain, 5th ed. (`docs/PEOPLE_MOTION.md` [16]).
 - Drillis R, Contini R (1966) Body segment parameters (segment lengths as shares of stature).
+- Wan Din WR, Rambely AS (2012) A shooter's posture in handling a rifle while aiming at a target in standing position. ISBS
+  Proc. 30 (Melbourne) 339-342. https://ojs.ub.uni-konstanz.de/cpa/article/view/5344
+- Gordon CC et al. (1989) 1988 Anthropometric Survey of U.S. Army Personnel: Summary Statistics, Interim Report (wrist-center
+  of grip length, hand length; men N 1,774, women N 2,208).
 - CMU Graphics Lab Motion Capture Database, mocap.cs.cmu.edu (the FAQ's units; the subject index's frame rates; each trial's
   C3D header, 1 KB read, for its capture rate: 60 fps for 77, 79, 80, 106, 141, 143, 120 for every other trial used, which
   confirms §2's gravity fits).

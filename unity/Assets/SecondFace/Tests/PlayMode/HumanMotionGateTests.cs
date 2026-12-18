@@ -121,6 +121,54 @@ namespace SecondFace.Tests
             Debug.Log($"HumanMotionGate build: {id} trunk at the hanging elbow {built:0.0} cm as built, its top a {cls} ({side:0.0} cm a side), the body {breadth:0.0}, stature {stature:0.0} cm, the median {AnsurWaistShare * stature:0.0}, e {e:0.0}");
             return e;
         }
+        // ---------------------------------------------------------------- the aim's elbow moved to each body (calibration §13)
+        /// <summary>Wan Din &amp; Rambely 2012's shooters: the trigger elbow's mean flexion at the shot (°) and their mean stature (cm).</summary>
+        public const float AimPaperFlex = 118f, AimPaperStatureCm = 166.3f;
+        /// <summary>Drillis &amp; Contini 1966's segments as shares of stature (the upper arm, shoulder joint to elbow; the forearm,
+        /// elbow to wrist; the hand, wrist to fingertip) and the grip's place in the hand from ANSUR 1988's men (Gordon et al. 1989:
+        /// wrist to the centre of grip 6.97 cm over hand length 19.38 cm).</summary>
+        public const float DcUpperArm = 0.186f, DcForearm = 0.146f, DcHand = 0.108f, AnsurGripShare = 6.97f / 19.38f;
+
+        /// <summary>The paper's actor's shoulder joint to grip (cm): his upper arm and his elbow to grip at 118° of flexion. A rigid
+        /// rifle fixes it, so each body's flexion is the one that puts its own grip there (never the game rifle's own distance:
+        /// with it the check would be the IK's own).</summary>
+        public static float AimPaperD
+        {
+            get
+            {
+                float a = DcUpperArm * AimPaperStatureCm, b = (DcForearm + AnsurGripShare * DcHand) * AimPaperStatureCm;
+                return Mathf.Sqrt(a * a + b * b - 2f * a * b * Mathf.Cos((180f - AimPaperFlex) * Mathf.Deg2Rad));
+            }
+        }
+
+        /// <summary>The elbow's flexion (°, 0 straight) that puts a grip <paramref name="d"/> from the shoulder joint on an upper arm
+        /// <paramref name="upper"/> and an elbow to grip <paramref name="elbowToGrip"/> (one unit throughout), by the law of cosines;
+        /// NaN where no flexion can (beyond the arm's full extension, or nearer than its segments fold).</summary>
+        public static float AimFlexAt(float upper, float elbowToGrip, float d)
+        {
+            if (upper <= 0f || elbowToGrip <= 0f || d > upper + elbowToGrip || d < Mathf.Abs(upper - elbowToGrip)) return float.NaN;
+            var c = (upper * upper + elbowToGrip * elbowToGrip - d * d) / (2f * upper * elbowToGrip);
+            return 180f - Mathf.Acos(Mathf.Clamp(c, -1f, 1f)) * Mathf.Rad2Deg;
+        }
+
+        /// <summary>A body's shift of the aim's A2 band (°): its flexion at the paper's d less the paper's 118 (NaN: out of its reach).</summary>
+        public static float AimDelta(float upperCm, float elbowToGripCm) => AimFlexAt(upperCm, elbowToGripCm, AimPaperD) - AimPaperFlex;
+
+        /// <summary>A body's own segments (cm, as built): the main (right) arm's upper arm, shoulder joint to elbow, and its elbow
+        /// to its own grip point (<see cref="Hand.Centre"/>, the handle's axis in a closed hand) on a straight wrist, as the
+        /// paper's actor's are taken. Joint to joint, so the pose it stands in does not change them.</summary>
+        internal static (float Upper, float ElbowToGrip) AimSegments(Animator a)
+        {
+            var h = new Hand(a, false);
+            if (!h.Ready) return (0f, 0f);
+            var wrist = h.Bone.position;
+            return ((h.Lower.position - h.Upper.position).magnitude * 100f, ((wrist - h.Lower.position).magnitude + (h.CentreNow - wrist).magnitude) * 100f);
+        }
+        private static readonly Dictionary<string, float> AimDeltaDeg = new();
+        /// <summary>The butt's distance from its shoulder pocket in the long gun's aim (cm, per person and state): a check
+        /// logged with the gate's diagnostics, not a measure.</summary>
+        private static readonly Dictionary<(string, string), List<float>> StockDiag = new();
+
         private static Lim L(string m, float lo, float hi, float capLo, float capHi) => new() { M = m, Lo = lo, Hi = hi, CapLo = capLo, CapHi = capHi };
 
         private static readonly Lim F4 = new() { M = "F4", MeanMax = 3f, Over = 10f, OverFrac = 0.02f };
@@ -193,7 +241,11 @@ namespace SecondFace.Tests
         /// replaced §7's provisional two-actor column (K1 ≤ 2.2, both actors standing straight) on 2026-11-18.</summary>
         private static readonly Lim[] AimLegs = { L("K1", -Inf, 33.5f, -Inf, 34.9f), L("Kb", -Inf, 37.2f, -Inf, 38.0f), L("F2", -Inf, 1.8f, -Inf, 1.9f), L("F3w", 23.4f, 44.7f, 23.3f, 44.7f) };
         private static readonly Lim[] AimHead = { L("H1", -7.1f, 0.6f, -7.1f, 1.6f), L("H2", 15.7f, 33.3f, 15.1f, 33.7f), L("H3", 7.9f, 16.3f, 7.8f, 16.7f) };
-        private static readonly Lim[] AimArms = { L("A1", 54.8f, 86.2f, 50.2f, 90.5f), L("A2", 119.7f, 146.1f, 119.5f, 146.6f) };
+        /// <summary>The long gun's aim arms: A1 as §8's three actors; A2 from real shooters (the owner's answer, ruled 2026-12-18,
+        /// docs/qa/motion_calibration.md §13): Wan Din &amp; Rambely 2012's trigger elbow at the shot (ten military trainers with an
+        /// M16, 118 ± 8.63°), its normal p2/p98 for limits and caps alike (the paper's Figure 2 is the whole aiming phase, clipped
+        /// at its top: no extremes at the shot), for the paper's actor; each body's band moved by its own arm (<see cref="AimDelta"/>).</summary>
+        private static readonly Lim[] AimArms = { L("A1", 54.8f, 86.2f, 50.2f, 90.5f), L("A2", 100.3f, 135.7f, 100.3f, 135.7f) };
         /// <summary>A two-handed weapon's blows from three actors (§8: CMU 79, 80, 124): the arms rise far higher than a punch's and
         /// the elbows open, the stance wider; the head as the unarmed strike's until a two-handed actor's head can be read.</summary>
         private static readonly Lim[] Strike2Legs = { L("K1", -Inf, 36.1f, -Inf, 39.3f), L("Kb", -Inf, 54.9f, -Inf, 57.6f), L("F2", -Inf, 15.1f, -Inf, 15.3f), L("F3w", 23.1f, 66.0f, 22.1f, 66.4f) };
@@ -441,6 +493,45 @@ namespace SecondFace.Tests
             Assert.That(wrong, Is.Empty, string.Join("; ", wrong));
 #else
             Assert.Ignore("editor only");
+#endif
+        }
+
+        /// <summary>The aim's A2 band moved to each body of the whole cast (calibration §13), from its bones alone (no motion, no
+        /// cell): every arm reaches the paper's grip; the shifts by sex written to test-results/aim_shift.json.</summary>
+        [UnityTest, Timeout(1800000)]
+        public IEnumerator TheAimBandMovesWithEachBody()
+        {
+#if UNITY_EDITOR
+            var cat = AssetDatabase.LoadAssetAtPath<RocketboxCatalog>("Assets/SecondFace/People/Rocketbox/RocketboxCatalog.asset");
+            if (cat == null || cat.People.Length == 0) { Assert.Ignore("no Rocketbox catalogue"); yield break; }
+            yield return BootTests.Clear();
+            var rows = new List<Dictionary<string, object>>();
+            var unreached = new List<string>();
+            foreach (var id in cat.People.Where(e => e != null && e.Prefab != null).Select(e => e.Id).OrderBy(x => x, System.StringComparer.Ordinal))
+            {
+                var go = Object.Instantiate(cat.Get(id), new Vector3(0f, 0f, 0f), Quaternion.identity);
+                yield return null;
+                var a = go.GetComponentInChildren<Animator>();
+                var (up, eg) = a != null ? AimSegments(a) : (0f, 0f);
+                var d = AimDelta(up, eg);
+                var male = RbPeople.Of(id)?.Male ?? id.Contains("Male");
+                if (float.IsNaN(d)) unreached.Add($"{id} (upper arm {up:0.0} cm, elbow to grip {eg:0.0})");
+                rows.Add(new Dictionary<string, object> { ["id"] = id, ["male"] = male, ["upper_cm"] = up, ["elbow_grip_cm"] = eg, ["flex"] = AimFlexAt(up, eg, AimPaperD), ["shift"] = d });
+                Object.Destroy(go);
+            }
+            var path = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "test-results", "aim_shift.json"));
+            Directory.CreateDirectory(Path.GetDirectoryName(path));
+            File.WriteAllText(path, JsonConvert.SerializeObject(new Dictionary<string, object> { ["paper_d_cm"] = AimPaperD, ["people"] = rows }, Formatting.Indented));
+            foreach (var male in new[] { true, false })
+            {
+                var s = rows.Where(r => (bool)r["male"] == male).Select(r => (float)r["shift"]).Where(x => !float.IsNaN(x)).OrderBy(x => x).ToList();
+                if (s.Count > 0) Debug.Log($"HumanMotionGate aim shift: {(male ? "men" : "women")} n {s.Count} median {s[s.Count / 2]:+0.0;-0.0} range {s[0]:+0.0;-0.0} … {s[^1]:+0.0;-0.0}");
+            }
+            Assert.That(rows.Count, Is.GreaterThan(0), "no people");
+            Assert.That(unreached, Is.Empty, "arms that cannot reach the paper's grip: " + string.Join("; ", unreached));
+#else
+            Assert.Ignore("editor only");
+            yield break;
 #endif
         }
 
@@ -692,6 +783,9 @@ namespace SecondFace.Tests
                 }
                 Assert.That(probe.Calibrate(), Is.True, $"{ids[i]}: {probe.Error}");
                 BuildCm[ids[i]] = Build(go, a, p?.Male ?? ids[i].Contains("Male"), ids[i]);
+                var (aimUp, aimGrip) = AimSegments(a);
+                AimDeltaDeg[ids[i]] = AimDelta(aimUp, aimGrip);
+                Debug.Log($"HumanMotionGate aim body: {ids[i]} upper arm {aimUp:0.0} cm, elbow to grip {aimGrip:0.0} cm, flexion at the paper's d ({AimPaperD:0.00} cm) {AimFlexAt(aimUp, aimGrip, AimPaperD):0.0}, shift {AimDeltaDeg[ids[i]]:+0.0;-0.0}");
                 var mark = new GameObject("mark_" + ids[i]).transform;
                 mark.SetParent(root.transform);
                 // (the player's body has no Ambient in the game: it neither idles by a hash nor gestures)
@@ -982,6 +1076,11 @@ namespace SecondFace.Tests
                 foreach (var (st, (d, where)) in s.Probe.WorstClip) Debug.Log($"HumanMotionGate clip: {s.Probe.Person} {st}: {where}");
                 foreach (var (st, (d, where)) in s.Probe.WorstHand) Debug.Log($"HumanMotionGate hand off: {s.Probe.Person} {st}: {where}");
                 if (s.Probe.SkinFit != null) Debug.Log($"HumanMotionGate skin fit: {s.Probe.Person}: {s.Probe.SkinFit}; {s.Probe.SkinWhy}");
+                foreach (var kv in StockDiag.Where(kv => kv.Key.Item1 == s.Probe.Person))
+                {
+                    var sv = kv.Value.OrderBy(x => x).ToList();
+                    Debug.Log($"HumanMotionGate stock: {kv.Key.Item1} {kv.Key.Item2}: the butt from its shoulder pocket p50 {sv[sv.Count / 2]:0.0} p98 {sv[Mathf.Clamp((int)System.Math.Round(0.98 * (sv.Count - 1)), 0, sv.Count - 1)]:0.0} max {sv[^1]:0.0} cm (n {sv.Count})");
+                }
                 foreach (var (st, where) in s.Probe.ArmWhere) Debug.Log($"HumanMotionGate arm contact: {s.Probe.Person} {st}: {where}");
                 foreach (var (st, pk) in s.Probe.SwingPeak) Debug.Log($"HumanMotionGate swing peak: {s.Probe.Person} {st}: {pk.Arm} {pk.A:0.0}° (forward {pk.Sag:0.0}, out {pk.Side:0.0})");
                 foreach (var (st, (nn, rest, sum)) in s.Probe.ArmDiag)
@@ -998,6 +1097,15 @@ namespace SecondFace.Tests
                         var lim = lim0;
                         if (lim0.M == "A1" && buildE > 0f && LimitsFor(state).Contains(StandA1))
                             lim = new Lim { M = lim0.M, Lo = lim0.Lo, Hi = lim0.Hi + A1PerCm * buildE, CapLo = lim0.CapLo, CapHi = lim0.CapHi, MeanMax = lim0.MeanMax, Over = lim0.Over, OverFrac = lim0.OverFrac };
+                        // (the long gun's aim, A2: the paper's band moved by this body's own arm, calibration §13; an arm that cannot
+                        // reach the paper's grip fails, never clamped)
+                        var aimOut = false;
+                        if (lim0.M == "A2" && AimArms.Contains(lim0))
+                        {
+                            if (AimDeltaDeg.TryGetValue(s.Id, out var dA) && !float.IsNaN(dA))
+                                lim = new Lim { M = lim0.M, Lo = lim0.Lo + dA, Hi = lim0.Hi + dA, CapLo = lim0.CapLo + dA, CapHi = lim0.CapHi + dA, MeanMax = lim0.MeanMax, Over = lim0.Over, OverFrac = lim0.OverFrac };
+                            else aimOut = true;
+                        }
                         if (!measures.TryGetValue(lim.M, out var vals) || vals.Count == 0)
                         {
                             // a crouch never held (low, still, both feet down) is not a crouch: its held limits fail, never pass for
@@ -1010,6 +1118,7 @@ namespace SecondFace.Tests
                             continue;
                         }
                         var why = Judge(lim, vals, out var p2, out var p50, out var p98, out var min, out var max, out var mean, out var over);
+                        if (aimOut) why.Add($"the arm cannot hold a grip {AimPaperD:0.0} cm from its shoulder (the paper's): its band not moved");
                         table.Add(new Dictionary<string, object>
                         {
                             ["person"] = s.Probe.Person, ["state"] = state, ["measure"] = lim.M, ["n"] = vals.Count, ["p2"] = p2, ["p50"] = p50,
@@ -1260,6 +1369,11 @@ namespace SecondFace.Tests
             if (v?.Fighter == null) return;
             if (v.Fighter.InHand && v.Fighter.MainError >= 0f) Add(s.Probe, state, "WG1", v.Fighter.MainError * 100f);
             if (v.Fighter.OffError >= 0f) Add(s.Probe, state, "WG2", v.Fighter.OffError * 100f);
+            if (v.Fighter.ButtError >= 0f)
+            {
+                if (!StockDiag.TryGetValue((s.Probe.Person, state), out var sd)) StockDiag[(s.Probe.Person, state)] = sd = new List<float>();
+                sd.Add(v.Fighter.ButtError * 100f);
+            }
         }
 
         /// <summary>A gate person as a fight's unit, holding <paramref name="item"/> (null: fists).</summary>

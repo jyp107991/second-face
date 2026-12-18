@@ -194,5 +194,29 @@ namespace SecondFace.Tests
             // a hit keeps the strike's (only the throw has its own)
             Assert.AreEqual(16.4f, HumanMotionGateTests.LimitsFor("combat:hit:rifle").First(l => l.M == "F3w").Lo, 1e-4f);
         }
+
+        [Test]
+        public void TheAimsElbowMovesWithEachBody()
+        {
+            const string aim = "combat:aim:rifle";
+            var a2 = HumanMotionGateTests.LimitsFor(aim).First(l => l.M == "A2");
+            // the trigger elbow at the shot (Wan Din & Rambely 2012): 118 -+ 2.054 x 8.63, the caps the limits
+            Assert.AreEqual(100.3f, a2.Lo, 0.05f); Assert.AreEqual(135.7f, a2.Hi, 0.05f);
+            Assert.AreEqual(a2.Lo, a2.CapLo, 1e-4f); Assert.AreEqual(a2.Hi, a2.CapHi, 1e-4f);
+            // the paper's actor (166.3 cm, Drillis & Contini's segments, ANSUR's grip): his d, and no shift for him
+            const float H = HumanMotionGateTests.AimPaperStatureCm;
+            float up = HumanMotionGateTests.DcUpperArm * H, eg = (HumanMotionGateTests.DcForearm + HumanMotionGateTests.AnsurGripShare * HumanMotionGateTests.DcHand) * H;
+            Assert.AreEqual(31.76f, HumanMotionGateTests.AimPaperD, 0.02f);
+            Assert.AreEqual(0f, HumanMotionGateTests.AimDelta(up, eg), 0.01f);
+            // (i) the flexion puts the grip at d (the law of cosines)
+            var f = HumanMotionGateTests.AimFlexAt(30f, 32f, 35f);
+            Assert.AreEqual(35f, Mathf.Sqrt(30f * 30f + 32f * 32f - 2f * 30f * 32f * Mathf.Cos((180f - f) * Mathf.Deg2Rad)), 1e-3f);
+            // (ii) on the same rifle a longer arm bends its elbow more, a shorter less: the actor's arm 10 % longer +6.2°, 10 % shorter -7.8°
+            Assert.AreEqual(6.2f, HumanMotionGateTests.AimDelta(up * 1.1f, eg * 1.1f), 0.2f);
+            Assert.AreEqual(-7.8f, HumanMotionGateTests.AimDelta(up * 0.9f, eg * 0.9f), 0.2f);
+            // (iii) an arm that cannot reach the paper's grip is out (NaN), never clamped to a straight arm
+            Assert.IsTrue(float.IsNaN(HumanMotionGateTests.AimDelta(15f, 15f)));
+            Assert.IsTrue(float.IsNaN(HumanMotionGateTests.AimFlexAt(30f, 1f, 20f)));
+        }
     }
 }
