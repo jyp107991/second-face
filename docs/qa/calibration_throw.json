@@ -1,0 +1,512 @@
+{
+ "about": "PROVISIONAL throw band: p2 p50 p98 min max n per measure, full throws only; docs/qa/motion_calibration.md \u00a712",
+ "trials": [
+  {
+   "trial": "CMU 124_01",
+   "what": "Baseball Pitch",
+   "fps": 120,
+   "hand": "Right",
+   "cut": [
+    2.2,
+    4.6
+   ],
+   "release": 3.72,
+   "release_speed": 11.1,
+   "wrist_over_shoulder_at_release_cm": 7.6,
+   "step_cm": 167.4,
+   "step_foot": "LeftFoot",
+   "head_base": [
+    0.3,
+    1.0
+   ],
+   "class": "full",
+   "frames": 288,
+   "K1": [
+    21.7,
+    37.4,
+    61.6,
+    21.3,
+    63.3,
+    288
+   ],
+   "Kmax": [
+    48.0,
+    58.7,
+    111.4,
+    47.4,
+    113.1,
+    288
+   ],
+   "H1": [
+    -7.0,
+    2.1,
+    8.8,
+    -7.1,
+    8.9,
+    288
+   ],
+   "H2": [
+    1.0,
+    14.9,
+    114.9,
+    0.2,
+    115.8,
+    288
+   ],
+   "H3": [
+    0.1,
+    3.2,
+    8.7,
+    0.0,
+    9.0,
+    288
+   ],
+   "F2h": [
+    -1.3,
+    0.0,
+    7.3,
+    -3.2,
+    11.3,
+    285
+   ],
+   "F3w": [
+    2.6,
+    30.8,
+    90.1,
+    0.2,
+    90.4,
+    288
+   ],
+   "A1": [
+    22.0,
+    64.1,
+    116.7,
+    18.6,
+    119.7,
+    288
+   ],
+   "A2": [
+    22.3,
+    60.2,
+    119.0,
+    21.4,
+    119.2,
+    288
+   ]
+  },
+  {
+   "trial": "CMU 124_02",
+   "what": "Baseball Pitch",
+   "fps": 120,
+   "hand": "Right",
+   "cut": [
+    8.0,
+    9.8
+   ],
+   "release": 8.88,
+   "release_speed": 10.6,
+   "wrist_over_shoulder_at_release_cm": -15.5,
+   "step_cm": 109.1,
+   "step_foot": "RightFoot",
+   "head_base": [
+    0.0,
+    0.3
+   ],
+   "class": "toss/lob"
+  },
+  {
+   "trial": "CMU 143_22",
+   "what": "Catch And Throw Football (the men's game actor; another take)",
+   "fps": 60,
+   "hand": "Left",
+   "cut": [
+    13.54,
+    15.34
+   ],
+   "release": 14.42,
+   "release_speed": 3.9,
+   "wrist_over_shoulder_at_release_cm": 15.7,
+   "step_cm": 61.5,
+   "step_foot": "RightFoot",
+   "head_base": [
+    0.0,
+    0.3
+   ],
+   "class": "full",
+   "frames": 108,
+   "K1": [
+    24.3,
+    29.8,
+    34.3,
+    24.2,
+    34.6,
+    108
+   ],
+   "Kmax": [
+    28.0,
+    36.0,
+    47.1,
+    27.6,
+    47.3,
+    108
+   ],
+   "H1": [
+    -4.2,
+    1.1,
+    8.5,
+    -4.3,
+    8.6,
+    108
+   ],
+   "H2": [
+    1.2,
+    18.6,
+    30.5,
+    0.0,
+    30.7,
+    108
+   ],
+   "H3": [
+    0.0,
+    2.3,
+    8.5,
+    0.0,
+    8.6,
+    108
+   ],
+   "F2h": [
+    -2.0,
+    0.6,
+    4.3,
+    -3.2,
+    4.4,
+    108
+   ],
+   "F3w": [
+    4.9,
+    21.2,
+    45.5,
+    4.8,
+    45.5,
+    108
+   ],
+   "A1": [
+    17.9,
+    45.9,
+    85.3,
+    17.9,
+    86.3,
+    108
+   ],
+   "A2": [
+    54.2,
+    77.7,
+    112.1,
+    51.4,
+    112.8,
+    108
+   ]
+  },
+  {
+   "trial": "CMU 113_24",
+   "what": "Throw (a woman)",
+   "fps": 120,
+   "hand": "Right",
+   "cut": [
+    1.9,
+    4.2
+   ],
+   "release": 2.93,
+   "release_speed": 3.6,
+   "wrist_over_shoulder_at_release_cm": 7.0,
+   "step_cm": 48.2,
+   "step_foot": "RightFoot",
+   "head_base": [
+    0.0,
+    0.5
+   ],
+   "class": "full",
+   "frames": 276,
+   "K1": [
+    0.0,
+    15.7,
+    34.8,
+    0.0,
+    36.5,
+    276
+   ],
+   "Kmax": [
+    25.6,
+    36.4,
+    57.5,
+    24.1,
+    58.4,
+    276
+   ],
+   "H1": [
+    -11.6,
+    -0.1,
+    9.4,
+    -13.0,
+    9.5,
+    276
+   ],
+   "H2": [
+    4.5,
+    19.7,
+    33.2,
+    0.6,
+    33.4,
+    276
+   ],
+   "H3": [
+    0.4,
+    4.2,
+    8.9,
+    0.4,
+    9.2,
+    276
+   ],
+   "F2h": [
+    -1.2,
+    1.5,
+    7.4,
+    -1.2,
+    9.4,
+    276
+   ],
+   "F3w": [
+    9.0,
+    13.0,
+    21.8,
+    8.9,
+    23.8,
+    276
+   ],
+   "A1": [
+    9.8,
+    39.3,
+    80.7,
+    9.7,
+    82.4,
+    276
+   ],
+   "A2": [
+    70.2,
+    79.8,
+    143.6,
+    68.9,
+    144.0,
+    276
+   ]
+  },
+  {
+   "trial": "CMU 141_11",
+   "what": "Throw and Catch",
+   "fps": 60,
+   "hand": "Right",
+   "cut": [
+    7.97,
+    9.77
+   ],
+   "release": 8.85,
+   "release_speed": 3.5,
+   "wrist_over_shoulder_at_release_cm": 16.6,
+   "step_cm": 15.6,
+   "step_foot": "RightFoot",
+   "head_base": [
+    0.1,
+    0.4
+   ],
+   "class": "toss/lob"
+  },
+  {
+   "trial": "CMU 141_28",
+   "what": "Slap Hands, Throw it Back",
+   "fps": 60,
+   "hand": "Right",
+   "cut": [
+    0.69,
+    2.49
+   ],
+   "release": 1.57,
+   "release_speed": 2.6,
+   "wrist_over_shoulder_at_release_cm": -8.7,
+   "step_cm": 79.6,
+   "step_foot": "LeftFoot",
+   "head_base": [
+    0.0,
+    0.3
+   ],
+   "class": "toss/lob"
+  },
+  {
+   "trial": "CMU 33_01",
+   "what": "football - throw, catch",
+   "fps": 60,
+   "hand": "Right",
+   "cut": [
+    3.8,
+    5.6
+   ],
+   "release": 4.8,
+   "release_speed": 3.9,
+   "wrist_over_shoulder_at_release_cm": -42.4,
+   "step_cm": 6.7,
+   "step_foot": "RightFoot",
+   "head_base": [
+    0.0,
+    0.3
+   ],
+   "class": "toss/lob"
+  },
+  {
+   "trial": "CMU 33_02",
+   "what": "football - throw, catch, jump around",
+   "fps": 60,
+   "hand": "Right",
+   "cut": [
+    14.45,
+    16.25
+   ],
+   "release": 15.33,
+   "release_speed": 5.0,
+   "wrist_over_shoulder_at_release_cm": -28.5,
+   "step_cm": 386.7,
+   "step_foot": "LeftFoot",
+   "head_base": null,
+   "class": "toss/lob"
+  },
+  {
+   "trial": "CMU 34_01",
+   "what": "football - throw, catch (a second actor)",
+   "fps": 60,
+   "hand": "Right",
+   "cut": [
+    5.9,
+    7.6
+   ],
+   "release": 6.73,
+   "release_speed": 3.2,
+   "wrist_over_shoulder_at_release_cm": -26.6,
+   "step_cm": 1.3,
+   "step_foot": "LeftFoot",
+   "head_base": [
+    0.2,
+    0.6
+   ],
+   "class": "toss/lob"
+  },
+  {
+   "trial": "CMU 34_02",
+   "what": "football - throw, catch, jump around (a second actor)",
+   "fps": 60,
+   "hand": "Right",
+   "cut": [
+    14.9,
+    16.7
+   ],
+   "release": 15.78,
+   "release_speed": 3.3,
+   "wrist_over_shoulder_at_release_cm": 16.2,
+   "step_cm": 13.8,
+   "step_foot": "RightFoot",
+   "head_base": null,
+   "class": "toss/lob"
+  },
+  {
+   "trial": "CMU 124_12",
+   "what": "Underhand Toss",
+   "fps": 120,
+   "hand": "Right",
+   "cut": [
+    0.6,
+    2.1
+   ],
+   "release": 1.3,
+   "release_speed": 3.8,
+   "wrist_over_shoulder_at_release_cm": -43.6,
+   "step_cm": 2.4,
+   "step_foot": "LeftFoot",
+   "head_base": [
+    0.0,
+    0.4
+   ],
+   "class": "toss/lob"
+  }
+ ],
+ "pooled": {
+  "K1": [
+   0.0,
+   28.8,
+   60.4,
+   0.0,
+   63.3,
+   672
+  ],
+  "Kmax": [
+   27.1,
+   46.1,
+   105.1,
+   24.1,
+   113.1,
+   672
+  ],
+  "H1": [
+   -10.5,
+   1.2,
+   9.1,
+   -13.0,
+   9.5,
+   672
+  ],
+  "H2": [
+   1.3,
+   18.3,
+   111.9,
+   0.0,
+   115.8,
+   672
+  ],
+  "H3": [
+   0.1,
+   3.6,
+   8.7,
+   0.0,
+   9.2,
+   672
+  ],
+  "F2h": [
+   -1.3,
+   0.5,
+   7.1,
+   -3.2,
+   11.3,
+   669
+  ],
+  "F3w": [
+   4.8,
+   16.5,
+   88.7,
+   0.2,
+   90.4,
+   672
+  ],
+  "A1": [
+   10.1,
+   50.4,
+   109.0,
+   9.7,
+   119.7,
+   672
+  ],
+  "A2": [
+   22.8,
+   75.7,
+   142.3,
+   21.4,
+   144.0,
+   672
+  ]
+ }
+}

@@ -210,6 +210,16 @@ namespace SecondFace.Tests
             L("H3", -Inf, 36.7f, -Inf, 45.6f), L("F2", -Inf, 17.1f, -Inf, 17.2f), L("F3w", 18.9f, 50.6f, 16.0f, 51.0f), L("A1", -Inf, 134f, -Inf, 135f),
             L("A2", -Inf, 140.7f, -Inf, 141.5f),
         };
+        /// <summary>A throw's own limits (the owner, 2026-12-16: "throws get their own limits, measured from real throwing
+        /// captures"), PROVISIONAL: docs/qa/motion_calibration.md §12, from the real throws that are the game's action, an overhand
+        /// throw with a step, judged on each take's motion (CMU 124_01, 143_22, 113_24: three takes, three actors, one woman;
+        /// the game's own throws, CMU 143_20 and 111_33, left out); the strike's measures, each limit the throwers' p2/p98, each cap
+        /// their min/max. To be widened when more stepping throws turn up.</summary>
+        private static readonly Lim[] ThrowLegsHead =
+        {
+            L("K1", -Inf, 60.4f, -Inf, 63.3f), L("Kb", -Inf, 105.1f, -Inf, 113.1f), L("H1", -10.5f, 9.1f, -13.0f, 9.5f), L("H2", -Inf, 111.9f, -Inf, 115.8f),
+            L("H3", -Inf, 8.7f, -Inf, 9.2f), L("F2", -Inf, 7.1f, -Inf, 11.3f), L("F3w", 4.8f, 88.7f, 0.2f, 90.4f),
+        };
         private static readonly Lim WG1 = L("WG1", -Inf, 1f, -Inf, 2f), WG2 = L("WG2", -Inf, 2f, -Inf, 3f);
 
         /// <summary>The limits for a fight's state set (the gate's state "combat:&lt;set&gt;:&lt;what&gt;"; Core's table names
@@ -237,8 +247,10 @@ namespace SecondFace.Tests
             "reload" => new[] { C1, F1, F2, F4, L("H1", -25f, 15f, -30f, 20f), L("H2", -Inf, 30f, -Inf, 45f), L("S1", -Inf, 10f, -Inf, 10f), WG1 },
             // hands up raises the shoulders as a stretch does (§2.2's stretch)
             "yield" => new[] { C1, F1, F2, F4, L("H1", -25f, 15f, -30f, 20f), L("H2", -Inf, 30f, -Inf, 45f), L("S1", -Inf, 20f, -Inf, 20f) },
-            // struck, and a throw: the strike's legs, head and feet (violent motion; the arms are thrown about)
-            "hit" or "throw" => StrikeLegsHead.Concat(new[] { F1, C1 }).ToArray(),
+            // struck: the strike's legs, head and feet (violent motion; the arms are thrown about)
+            "hit" => StrikeLegsHead.Concat(new[] { F1, C1 }).ToArray(),
+            // a throw: its own legs, head and feet from real stepping throws (the owner, 2026-12-16; provisional; the arms are thrown about)
+            "throw" => ThrowLegsHead.Concat(new[] { F1, C1 }).ToArray(),
             // up from the ground: nothing clips (no real people's limits for rising measured yet: reviewed by eye)
             "rise" => new[] { C1 },
             // the weapon carried over a walk: walking's own limits but the arms' swing (the arms hold the weapon)
@@ -253,7 +265,7 @@ namespace SecondFace.Tests
         private static readonly Lim[] ReadyLongFacing = { L("FY1", 22.3f, 42.4f, 22.3f, 42.5f), L("FY2", 15.4f, 44.3f, 14.9f, 44.3f) };
         private static readonly Lim[] StrikeFacing = { L("FY1", -69.5f, 47.6f, -87.2f, 109.5f), L("FY2", -64.4f, 50.4f, -80.3f, 99.0f) };
 
-        private static Lim[] LimitsFor(string state)
+        internal static Lim[] LimitsFor(string state)
         {
             if (state.StartsWith("combat:"))
             {
@@ -986,19 +998,18 @@ namespace SecondFace.Tests
                         var lim = lim0;
                         if (lim0.M == "A1" && buildE > 0f && LimitsFor(state).Contains(StandA1))
                             lim = new Lim { M = lim0.M, Lo = lim0.Lo, Hi = lim0.Hi + A1PerCm * buildE, CapLo = lim0.CapLo, CapHi = lim0.CapHi, MeanMax = lim0.MeanMax, Over = lim0.Over, OverFrac = lim0.OverFrac };
-                        if (!measures.TryGetValue(lim.M, out var vals) || vals.Count == 0) continue;
-                        var sorted = vals.OrderBy(x => x).ToList();
-                        float P(double q) => sorted[Mathf.Clamp((int)System.Math.Round(q * (sorted.Count - 1)), 0, sorted.Count - 1)];
-                        var p2 = P(0.02); var p50 = P(0.5); var p98 = P(0.98); var min = sorted[0]; var max = sorted[^1];
-                        var mean = vals.Average();
-                        var over = float.IsInfinity(lim.Over) ? 0f : vals.Count(x => x > lim.Over) / (float)vals.Count;
-                        var why = new List<string>();
-                        if (p98 > lim.Hi) why.Add($"p98 {p98:0.0} > {lim.Hi:0.0}");
-                        if (p2 < lim.Lo) why.Add($"p2 {p2:0.0} < {lim.Lo:0.0}");
-                        if (max > lim.CapHi) why.Add($"max {max:0.0} > cap {lim.CapHi:0.0}");
-                        if (min < lim.CapLo) why.Add($"min {min:0.0} < cap {lim.CapLo:0.0}");
-                        if (mean > lim.MeanMax) why.Add($"mean {mean:0.00} > {lim.MeanMax:0.00}");
-                        if (over > lim.OverFrac) why.Add($"{over:P0} of frames over {lim.Over:0}");
+                        if (!measures.TryGetValue(lim.M, out var vals) || vals.Count == 0)
+                        {
+                            // a crouch never held (low, still, both feet down) is not a crouch: its held limits fail, never pass for
+                            // want of samples (the owner's window, 2026-12-16, as calibrated)
+                            if (MotionProbe.Crouch(state) && MotionProbe.HeldOnly(lim.M) && measures.Count > 0)
+                            {
+                                table.Add(new Dictionary<string, object> { ["person"] = s.Probe.Person, ["state"] = state, ["measure"] = lim.M, ["n"] = 0, ["p2"] = 0f, ["p50"] = 0f, ["p98"] = 0f, ["min"] = 0f, ["max"] = 0f, ["mean"] = 0f, ["over"] = 0f, ["pass"] = false, ["why"] = "never held: never low (hips at or below 0.70 of standing), still (under 0.2 m/s) and on both feet at once" });
+                                fails.Add($"{s.Probe.Person} {state} {lim.M}: never held (never low, still and on both feet at once)");
+                            }
+                            continue;
+                        }
+                        var why = Judge(lim, vals, out var p2, out var p50, out var p98, out var min, out var max, out var mean, out var over);
                         table.Add(new Dictionary<string, object>
                         {
                             ["person"] = s.Probe.Person, ["state"] = state, ["measure"] = lim.M, ["n"] = vals.Count, ["p2"] = p2, ["p50"] = p50,
@@ -1211,6 +1222,26 @@ namespace SecondFace.Tests
             foreach (var s in people) s.Probe.FaceTarget = null;
         }
 
+        /// <summary>One cell's judgement: a state's samples of one measure against its limit (p98 and p2 against the limit, max
+        /// and min against the cap, the mean, the share over a threshold); the reasons it fails, none when it passes.</summary>
+        internal static List<string> Judge(Lim lim, List<float> vals, out float p2, out float p50, out float p98, out float min, out float max, out float mean, out float over)
+        {
+            var sorted = vals.OrderBy(x => x).ToList();
+            float P(double q) => sorted[Mathf.Clamp((int)System.Math.Round(q * (sorted.Count - 1)), 0, sorted.Count - 1)];
+            p2 = P(0.02); p50 = P(0.5); p98 = P(0.98); min = sorted[0]; max = sorted[^1];
+            mean = vals.Average();
+            var o = float.IsInfinity(lim.Over) ? 0f : vals.Count(x => x > lim.Over) / (float)vals.Count;
+            over = o;
+            var why = new List<string>();
+            if (p98 > lim.Hi) why.Add($"p98 {p98:0.0} > {lim.Hi:0.0}");
+            if (p2 < lim.Lo) why.Add($"p2 {p2:0.0} < {lim.Lo:0.0}");
+            if (max > lim.CapHi) why.Add($"max {max:0.0} > cap {lim.CapHi:0.0}");
+            if (min < lim.CapLo) why.Add($"min {min:0.0} < cap {lim.CapLo:0.0}");
+            if (mean > lim.MeanMax) why.Add($"mean {mean:0.00} > {lim.MeanMax:0.00}");
+            if (o > lim.OverFrac) why.Add($"{o:P0} of frames over {lim.Over:0}");
+            return why;
+        }
+
         private static IEnumerator Counted(IEnumerator inner, System.Action done)
         {
             try { while (inner.MoveNext()) yield return inner.Current; }
@@ -1225,7 +1256,7 @@ namespace SecondFace.Tests
             var hipL = a.GetBoneTransform(HumanBodyBones.LeftUpperLeg).position; var hipR = a.GetBoneTransform(HumanBodyBones.RightUpperLeg).position;
             var kneeL = a.GetBoneTransform(HumanBodyBones.LeftLowerLeg).position; var kneeR = a.GetBoneTransform(HumanBodyBones.RightLowerLeg).position;
             var ankleL = a.GetBoneTransform(HumanBodyBones.LeftFoot).position; var ankleR = a.GetBoneTransform(HumanBodyBones.RightFoot).position;
-            Add(s.Probe, state, "Kb", Mathf.Max(Vector3.Angle(kneeL - hipL, ankleL - kneeL), Vector3.Angle(kneeR - hipR, ankleR - kneeR)));
+            if (s.Probe.Counts(state, "Kb")) Add(s.Probe, state, "Kb", Mathf.Max(Vector3.Angle(kneeL - hipL, ankleL - kneeL), Vector3.Angle(kneeR - hipR, ankleR - kneeR)));
             if (v?.Fighter == null) return;
             if (v.Fighter.InHand && v.Fighter.MainError >= 0f) Add(s.Probe, state, "WG1", v.Fighter.MainError * 100f);
             if (v.Fighter.OffError >= 0f) Add(s.Probe, state, "WG2", v.Fighter.OffError * 100f);

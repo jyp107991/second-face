@@ -195,12 +195,11 @@ namespace SecondFace.Tests
         private Vector3 _prevAnkleL, _prevAnkleR, _prevToeL, _prevToeR, _prevRoot;
         private bool _havePrev;
         private string _minState;
-        private float _minL = float.MaxValue, _minR = float.MaxValue;
         // F4: this visit's feet (height over the sole, horizontal speed cm/s, side), judged each frame against the lowest
         // each foot has been in the visit so far, so that once the visit ends against its lowest in the whole visit (a
         // foot still in the air when the state began, 7 cm up and stepping, was taken for one bearing weight against the
         // lowest so far and its step counted as a slide, 2026-11-07); _f4Base: the samples of earlier visits, final
-        private readonly List<(float H, float V, int Side)> _f4Now = new();
+        private readonly List<Foot> _f4Now = new();
         private int _f4Base;
         /// <summary>Where to write a per-frame trace of the feet (a CSV), for the states whose name starts with <see cref="TraceState"/>.</summary>
         public string TracePath, TraceState;
@@ -217,6 +216,80 @@ namespace SecondFace.Tests
         private enum Part : byte { None, Torso, Head, UpperArmL, UpperArmR, ForearmL, ForearmR, HandL, HandR, ThighL, ThighR, ShinL, ShinR, FootL, FootR }
 
         private Transform B(HumanBodyBones b) => _a.GetBoneTransform(b);
+
+        // ---------------------------------------------------------------- the owner's four answers (2026-12-16, binding)
+        // docs/PEOPLE_MOTION.md §2.1 F1 F4, §2.7; docs/qa/motion_calibration.md §7, §12. Pure, so MotionGateRuleTests holds them
+        // with synthetic motion: what the owner named passes, the real faults still fail.
+
+        /// <summary>A crouch counts only once it is held, as the calibration defines its crouch (docs/qa/motion_calibration.md §7,
+        /// tools/qa/calibration/combat_states.py: "hips ≤ 0.70 h0, hips moving under 0.2 m/s, both feet down"): the hips at or below
+        /// 0.70 of their standing height, their height over the ground changing under 0.2 m/s, and each foot down, the lower of its
+        /// heel and ball sole points under 3 cm over the ground. <paramref name="standing"/> is the hips' standing height over the
+        /// soles (the bind pose's: the game knows each body's own; the calibration estimates its actor's as the take's p90).</summary>
+        public const float CrouchHeldShare = 0.70f, CrouchStillSpeed = 0.2f, FootDownHeight = 0.03f;
+        public static bool Held(float hips, float standing, float hipsSpeed, float footL, float footR)
+            => standing > 0f && hips <= CrouchHeldShare * standing && Mathf.Abs(hipsSpeed) < CrouchStillSpeed && footL < FootDownHeight && footR < FootDownHeight;
+        /// <summary>A fight's crouch state (the gate's set <c>crouch</c>).</summary>
+        public static bool Crouch(string state) => state != null && state.StartsWith("combat:crouch:");
+        /// <summary>The crouch's limits calibrated on real crouches held (HumanMotionGateTests.CrouchLimits: §7's crouch column);
+        /// only these wait for the hold. C1, F1, F4, WG1 and WG2 (the owner's rules and standing's feet) hold over the whole
+        /// state, the way down included.</summary>
+        public static bool HeldOnly(string measure) => measure is "K1" or "Kb" or "H1" or "H2" or "H3" or "F2" or "F3w" or "A1" or "A2";
+        /// <summary>Whether a frame's sample of <paramref name="measure"/> counts in <paramref name="state"/>.</summary>
+        public static bool Counts(string state, string measure, bool held) => held || !Crouch(state) || !HeldOnly(measure);
+        /// <summary>The same for this person's frame now (the gate's own samples, Kb, ask it).</summary>
+        public bool Counts(string state, string measure) => Counts(state, measure, _held);
+        private bool _held = true, _haveHipsH;
+        private float _hipsStand, _prevHipsH;
+        /// <summary>A foot's lower sole point over the ground under it (m): the calibration's "foot down" reading (combat_states:
+        /// min(heel, ball) over the floor).</summary>
+        private float SoleOver(Vector3 heel, Vector3 ball, float rootY)
+        {
+            var gh = GroundY(heel); var gb = GroundY(ball);
+            return Mathf.Min(heel.y - (float.IsNaN(gh) ? rootY : gh), ball.y - (float.IsNaN(gb) ? rootY : gb));
+        }
+
+        /// <summary>A fight's arms are judged by the working arm, per frame max(L, R), as §7 and §8 calibrated their A1 and A2
+        /// (combat_states.per_frame); standing's stay pooled, as §3.1 calibrated them (measures.stand_measures).</summary>
+        public static bool WorkingArm(string state) => state != null && state.StartsWith("combat:");
+        /// <summary>One frame's A1 and A2 samples: by the working arm (max(L, R) each), or both arms pooled.</summary>
+        public static void ArmSamples(bool working, float a1L, float a1R, float a2L, float a2R, System.Action<string, float> add)
+        {
+            if (working) { add("A1", Mathf.Max(a1L, a1R)); add("A2", Mathf.Max(a2L, a2R)); }
+            else { add("A1", a1L); add("A2", a2L); add("A1", a1R); add("A2", a2R); }
+        }
+
+        /// <summary>A foot's heel and ball sole points over the ground (m) and their horizontal speeds (cm/s) in one frame.</summary>
+        public readonly struct Foot
+        {
+            public readonly float HeelH, HeelV, BallH, BallV; public readonly int Side;
+            public Foot(float heelH, float heelV, float ballH, float ballV, int side) { HeelH = heelH; HeelV = heelV; BallH = ballH; BallV = ballV; Side = side; }
+        }
+        /// <summary>F1: the height of the point that bears the weight, the lower of the heel and the ball (the ball under a raised
+        /// heel, the heel under raised toes; a flat foot's lower end).</summary>
+        public static float ContactHeight(float heel, float ball) => Mathf.Min(heel, ball);
+        /// <summary>F4: the slide of the point that bears the weight: the ball while it is down (a flat foot, a raised heel, a pivot
+        /// on the ball), else the heel while it is down (toes raised: heel-only contact), else none (the foot is not bearing).</summary>
+        public static float? ContactSlide(bool ballDown, float ballSpeed, bool heelDown, float heelSpeed) => ballDown ? ballSpeed : heelDown ? heelSpeed : null;
+        /// <summary>A visit's F4 samples (cm/s). A point is down while it is the foot's lower end (not over the other end by more
+        /// than 2 cm: a raised heel leaves the ball, raised toes the heel) and within 2 cm of the lowest it has been in the visit
+        /// (as the ankle was before 2026-12-16: a step lifts it off).</summary>
+        public static void F4Samples(IReadOnlyList<Foot> visit, List<float> into)
+        {
+            float h0 = float.MaxValue, h1 = float.MaxValue, b0 = float.MaxValue, b1 = float.MaxValue;
+            foreach (var f in visit)
+                if (f.Side == 0) { h0 = Mathf.Min(h0, f.HeelH); b0 = Mathf.Min(b0, f.BallH); } else { h1 = Mathf.Min(h1, f.HeelH); b1 = Mathf.Min(b1, f.BallH); }
+            foreach (var f in visit)
+            {
+                var ballDown = f.BallH <= (f.Side == 0 ? b0 : b1) + 0.02f && f.BallH <= f.HeelH + 0.02f;
+                var heelDown = f.HeelH <= (f.Side == 0 ? h0 : h1) + 0.02f && f.HeelH <= f.BallH + 0.02f;
+                var v = ContactSlide(ballDown, f.BallV, heelDown, f.HeelV);
+                if (v.HasValue) into.Add(v.Value);
+            }
+        }
+        /// <summary>A sole point rigid on its foot bone: the ankle and the foot's rotation now, the point's offset in the bind.</summary>
+        public static Vector3 OnFoot(Vector3 ankle, Quaternion foot, Vector3 local) => ankle + foot * local;
+        private readonly Vector3[] _heelLoc = new Vector3[2], _ballLoc = new Vector3[2], _prevHeel = new Vector3[2], _prevBall = new Vector3[2];
 
         /// <summary>Call once, after the person is made and before their first animated frame.</summary>
         public bool Calibrate()
@@ -238,6 +311,7 @@ namespace SecondFace.Tests
             _hp = new HumanPoseHandler(_a.avatar, _root);
             var bind = Bake(out _bindNormals);   // the bind pose: standing, feet flat on the floor
             _bindAnkleL = B(HumanBodyBones.LeftFoot).position; _bindAnkleR = B(HumanBodyBones.RightFoot).position;
+            var bindFootL = B(HumanBodyBones.LeftFoot).rotation; var bindFootR = B(HumanBodyBones.RightFoot).rotation; var bindHips = _hips.position;
             _bindToeL = B(HumanBodyBones.LeftToes) != null ? B(HumanBodyBones.LeftToes).position : _bindAnkleL + _root.forward * 0.12f;
             _bindToeR = B(HumanBodyBones.RightToes) != null ? B(HumanBodyBones.RightToes).position : _bindAnkleR + _root.forward * 0.12f;
             _hp.GetHumanPose(ref _pose);
@@ -283,6 +357,17 @@ namespace SecondFace.Tests
             }
             _ankleSoleL = SoleOffset(bind, Part.FootL, _bindAnkleL, _bindToeL, out _toeSoleL);
             _ankleSoleR = SoleOffset(bind, Part.FootR, _bindAnkleR, _bindToeR, out _toeSoleR);
+            // the heel's and the ball's sole points rigid on each foot bone (the bind's points, as W1's; under the ankle and the
+            // toe joint if the mesh had none there), and the hips' standing height over the soles (the crouch's 0.70)
+            for (var side = 0; side < 2; side++)
+            {
+                var ankle = side == 0 ? _bindAnkleL : _bindAnkleR; var toes = side == 0 ? _bindToeL : _bindToeR;
+                var inv = Quaternion.Inverse(side == 0 ? bindFootL : bindFootR);
+                var heel = _solePoint[side * 2] >= 0 ? bind[_solePoint[side * 2]] : ankle + Vector3.down * (side == 0 ? _ankleSoleL : _ankleSoleR);
+                var ball = _solePoint[side * 2 + 1] >= 0 ? bind[_solePoint[side * 2 + 1]] : toes + Vector3.down * (side == 0 ? _toeSoleL : _toeSoleR);
+                _heelLoc[side] = inv * (heel - ankle); _ballLoc[side] = inv * (ball - ankle);
+            }
+            _hipsStand = bindHips.y - MinFoot(bind);
             Debug.Log($"MotionProbe {Person}: ankle over the heel's sole {_ankleSoleL * 100f:0.0}/{_ankleSoleR * 100f:0.0} cm, ball {_toeSoleL * 100f:0.0}/{_toeSoleR * 100f:0.0} cm, bind sole {MinFoot(bind) - _root.position.y:0.000} m from the root");
             return true;
         }
@@ -375,6 +460,7 @@ namespace SecondFace.Tests
         private void Add(string measure, float value)
         {
             if (string.IsNullOrEmpty(State)) return;
+            if (!Counts(State, measure, _held)) return;   // (a crouch's held limits: only once held)
             if (!Samples.TryGetValue(State, out var m)) Samples[State] = m = new Dictionary<string, List<float>>();
             if (!m.TryGetValue(measure, out var l)) m[measure] = l = new List<float>();
             l.Add(value);
@@ -429,15 +515,28 @@ namespace SecondFace.Tests
             var ankleL = B(HumanBodyBones.LeftFoot).position; var ankleR = B(HumanBodyBones.RightFoot).position;
             var toeLt = B(HumanBodyBones.LeftToes); var toeRt = B(HumanBodyBones.RightToes);
             var toeL = toeLt != null ? toeLt.position : ankleL; var toeR = toeRt != null ? toeRt.position : ankleR;
+            var footL = B(HumanBodyBones.LeftFoot).rotation; var footR = B(HumanBodyBones.RightFoot).rotation;
+            var heelL = OnFoot(ankleL, footL, _heelLoc[0]); var heelR = OnFoot(ankleR, footR, _heelLoc[1]);
+            var ballL = OnFoot(ankleL, footL, _ballLoc[0]); var ballR = OnFoot(ankleR, footR, _ballLoc[1]);
+            if (kind == null) _haveHipsH = false;
             if (kind != null && dt > 0f)
             {
                 var k = kind.Value;
+                // a crouch's frame counts for its held limits only once held, as calibrated (the owner, 2026-12-16): low, still
+                // (the hips' height from the frame before: per frame, the calibration's gradient needs the frame after), both feet down
+                var hipsG = GroundY(_hips.position);
+                var hipsH = _hips.position.y - (float.IsNaN(hipsG) ? root.y : hipsG);
+                var hipsV = _haveHipsH ? (hipsH - _prevHipsH) / dt : 0f;
+                _prevHipsH = hipsH; _haveHipsH = true;
+                _held = Held(hipsH, _hipsStand, hipsV, SoleOver(heelL, ballL, root.y), SoleOver(heelR, ballR, root.y));
+                var working = WorkingArm(State);
+                float a1L = 0f, a1R = 0f, a2L = 0f, a2R = 0f;
                 // the arms (both sides into one list)
                 foreach (var (up, lo, hand) in new[] { (HumanBodyBones.LeftUpperArm, HumanBodyBones.LeftLowerArm, HumanBodyBones.LeftHand), (HumanBodyBones.RightUpperArm, HumanBodyBones.RightLowerArm, HumanBodyBones.RightHand) })
                 {
                     var u = B(up).position; var e = B(lo).position; var h = B(hand).position;
-                    var a1 = Vector3.Angle(e - u, Vector3.down);
-                    if (up == HumanBodyBones.LeftUpperArm) _traceA1L = a1; else _traceA1R = a1;
+                    var a1 = Vector3.Angle(e - u, Vector3.down); var a2 = Vector3.Angle(e - u, h - e);
+                    if (up == HumanBodyBones.LeftUpperArm) { _traceA1L = a1; a1L = a1; a2L = a2; } else { _traceA1R = a1; a1R = a1; a2R = a2; }
                     {
                         // (for the trace: the upper arm's lean out to the side and forward, each off the vertical, degrees)
                         var ua = Quaternion.Inverse(_root.rotation) * (e - u);
@@ -445,7 +544,8 @@ namespace SecondFace.Tests
                         var leanOut = Mathf.Atan2(outS, -ua.y) * Mathf.Rad2Deg; var leanFwd = Mathf.Atan2(ua.z, -ua.y) * Mathf.Rad2Deg;
                         if (up == HumanBodyBones.LeftUpperArm) { _traceOutL = leanOut; _traceFwdL = leanFwd; } else { _traceOutR = leanOut; _traceFwdR = leanFwd; }
                     }
-                    if (k == K.Stand) { Add("A1", a1); Add("A2", Vector3.Angle(e - u, h - e)); Add("A3", Vector3.Angle(h - e, Vector3.down)); }
+                    // (a fight's A1 and A2 by the working arm, after both arms: the owner, 2026-12-16)
+                    if (k == K.Stand) Add("A3", Vector3.Angle(h - e, Vector3.down));
                     if (k == K.Walk)
                     {
                         Add("W3", a1);
@@ -463,6 +563,7 @@ namespace SecondFace.Tests
                         }
                     }
                 }
+                if (k == K.Stand) ArmSamples(working, a1L, a1R, a2L, a2R, Add);
                 if (k == K.Stand) Fingers();
                 // the shoulders, in the avatar's own muscle space (degrees above its neutral)
                 _hp.GetHumanPose(ref _pose);
@@ -487,37 +588,34 @@ namespace SecondFace.Tests
                 // joints'), flat, from the target's line, + clockwise seen from above (to the fighter's right), as
                 // tools/qa/calibration/facing.py reads real fighters
                 if (FaceTarget.HasValue && State != null && State.StartsWith("combat:")) { var (fy1, fy2) = Facing(FaceTarget.Value); Add("FY1", fy1); Add("FY2", fy2); }
-                // the feet: a foot is down (bearing weight) while its sole is within 2 cm of the lowest it has been in this
-                // state (floating feet are caught by F1 and W6, not by missing every contact); sliding while down
+                // the feet: a foot bears weight on whichever of its ball and heel is down, within 2 cm of the lowest that point has
+                // been in this state (floating feet are caught by F1 and W6, not by missing every contact), and slides by that
+                // point: the ball while it is down, else the heel (the owner, 2026-12-16: a raised heel over a planted ball and a
+                // pivot on the ball are a planted foot; the ball is checked for sliding, not the ankle)
                 if (_minState != State)
                 {
-                    _minState = State; _minL = _minR = float.MaxValue; _f4Now.Clear();
+                    _minState = State; _f4Now.Clear();
                     _f4Base = State != null && Samples.TryGetValue(State, out var f4Was) && f4Was.TryGetValue("F4", out var f4WasList) ? f4WasList.Count : 0;
                 }
                 if (_havePrev)
                 {
                     var body = Flat(root - _prevRoot).magnitude / dt;
-                    var side = 0;
-                    foreach (var (an, pan, to, pto, aS, tS) in new[] { (ankleL, _prevAnkleL, toeL, _prevToeL, _ankleSoleL, _toeSoleL), (ankleR, _prevAnkleR, toeR, _prevToeR, _ankleSoleR, _toeSoleR) })
+                    for (var side = 0; side < 2; side++)
                     {
-                        var ga = GroundY(an); var gt = GroundY(to);
-                        if (float.IsNaN(ga) || float.IsNaN(gt)) { side++; continue; }
-                        // the ankle over its height above a flat sole (the toe bones of these rigs do not keep to the
-                        // ball of the foot in motion; the sole itself is measured on the mesh: F1, W6)
-                        var hh = an.y - ga - aS;
-                        var h = hh;
-                        if (side == 0) _minL = Mathf.Min(_minL, h); else _minR = Mathf.Min(_minR, h);
-                        var v = Flat(an - pan).magnitude / dt;
-                        if (k != K.Walk) _f4Now.Add((h, v * 100f, side));   // walking skate is measured on the soles themselves (MeshMeasures)
-                        side++;
+                        // each foot's heel and ball sole points, rigid on the foot bone (the bind's points: the mesh's own sole is
+                        // measured at the bakes, F1 and W6), over the ground under each, and how fast each moves across it
+                        var heel = side == 0 ? heelL : heelR; var ball = side == 0 ? ballL : ballR;
+                        var gh = GroundY(heel); var gb = GroundY(ball);
+                        if (float.IsNaN(gh) || float.IsNaN(gb)) continue;
+                        var vh = Flat(heel - _prevHeel[side]).magnitude / dt * 100f; var vb = Flat(ball - _prevBall[side]).magnitude / dt * 100f;
+                        if (k != K.Walk) _f4Now.Add(new Foot(heel.y - gh, vh, ball.y - gb, vb, side));   // walking skate is measured on the soles themselves (MeshMeasures)
                     }
                     if (k != K.Walk && _f4Now.Count > 0 && !string.IsNullOrEmpty(State))
                     {
                         if (!Samples.TryGetValue(State, out var f4Map)) Samples[State] = f4Map = new Dictionary<string, List<float>>();
                         if (!f4Map.TryGetValue("F4", out var f4List)) f4Map["F4"] = f4List = new List<float>();
                         if (f4List.Count > _f4Base) f4List.RemoveRange(_f4Base, f4List.Count - _f4Base);
-                        foreach (var (fh, fv, fs) in _f4Now)
-                            if (fh <= (fs == 0 ? _minL : _minR) + 0.02f) f4List.Add(fv);
+                        F4Samples(_f4Now, f4List);
                     }
                     if (TracePath != null && State != null && TraceState != null && State.StartsWith(TraceState))
                         System.IO.File.AppendAllText(TracePath, $"{State},{Time.time:0.000},{root.x:0.000},{root.z:0.000},{ankleL.y - GroundY(ankleL) - _ankleSoleL:0.000},{toeL.y - GroundY(toeL) - _toeSoleL:0.000},{ankleL.z:0.000},{ankleR.y - GroundY(ankleR) - _ankleSoleR:0.000},{toeR.y - GroundY(toeR) - _toeSoleR:0.000},{ankleR.z:0.000},{_a.GetFloat("Speed"):0.000},{_hips.position.z - root.z:0.000},{FootDiag()},{_traceA1L:0.0},{_traceA1R:0.0},{ElbowTrace()},{StageTrace()},{HoldTrace()}\n");
@@ -588,6 +686,7 @@ namespace SecondFace.Tests
                 }
             }
             _prevAnkleL = ankleL; _prevAnkleR = ankleR; _prevToeL = toeL; _prevToeR = toeR; _prevRoot = root; _havePrev = true;
+            _prevHeel[0] = heelL; _prevHeel[1] = heelR; _prevBall[0] = ballL; _prevBall[1] = ballR;
         }
 
         private static Vector3 Flat(Vector3 v) => new(v.x, 0f, v.z);
@@ -901,7 +1000,9 @@ namespace SecondFace.Tests
                     // how much of the time a standing foot is in the air is F5
                     var up = Mathf.Min(hh, bh) >= 3f;
                     if (k == K.Stand) Add("F5", up ? 1f : 0f);
-                    if (!up) { Add("F1", hh); Add("F1", bh); Add("F2", hh - bh); }
+                    // F1 by the point that bears the weight (the owner, 2026-12-16): the ball under a raised heel, the heel under
+                    // raised toes; a raised heel is F2's (standing ±2 cm, each fight state its own)
+                    if (!up) { Add("F1", ContactHeight(hh, bh)); Add("F2", hh - bh); }
                 }
             // once, standing: the game's own skin points (BodySkin, posed from the bones as they are now) against this very
             // mesh: each should lie on one of its vertices (calibration is no moment for it: SetHumanPose there moves the

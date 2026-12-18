@@ -350,6 +350,66 @@ each blow's line (upper chest to the striking hand at its furthest, combat_state
   or past (−1 … −37), hooks swing through.
 - Not measured: a pistol's aim or ready, a two-handed weapon's ready (no capture holds one facing a known line).
 
+## 12. The owner's answers of 2026-12-16: the crouch held, the working arm, the contact point, the throw's own limits
+
+The owner's answers of 2026-12-16 (binding): "the crouch counts only once it is held (hips at or below 0.70 of standing height, as the calibration defines it)"; "throws get their own limits, measured from real throwing captures"; "each frame is judged by the working arm, max(L,R), as the limits were calibrated"; "a raised heel over a planted ball, and a pivot on the ball, are a planted foot. The ball is checked for sliding, not the ankle."
+
+- **The crouch held.** §7's crouch is "hips ≤ 0.70 h0, hips moving under 0.2 m/s, both feet down"; the gate counted every frame of its
+  crouch state, the way down included (K1 read 2-16° there against 16.7 … 147). The gate now counts a crouch's calibrated limits (K1, Kb,
+  H1-H3, F2, F3w, A1, A2) only on the frames §7 calibrated them on, by its three clauses (`combat_states.per_frame`): the hips at or below
+  0.70 of their standing height; the hips' height changing under 0.2 m/s (vertical, as `hv`); both feet down, each foot's lower sole
+  point (heel or ball, rigid on the foot) under 3 cm over the ground. Two readings differ only as the game must: h0 is the body's own
+  standing hips over its soles (the bind pose; the calibration estimates its actor's as the take's p90, the takes starting or ending
+  standing), and the speed is taken from the frame before (the calibration's central gradient needs the frame after). C1, F1, F4, WG1 and WG2 are not calibrated on held crouches and hold over the whole state; a crouch never held fails.
+- **The working arm.** §7 and §8 take A1 and A2 per frame as max(L, R) (`combat_states.per_frame`), §3.1 pooled both arms
+  (`measures.stand_measures`). A fight's A1 and A2 are now the frame's max(L, R); standing's stay pooled.
+- **The contact point.** F1 reads the lower of the heel's and the ball's skin (the point that bears the weight); F4 the horizontal speed of
+  the ball while it is the foot's lower end, else the heel's (raised toes), each point rigid on the foot bone, down within 2 cm of its
+  lowest in the state. Neither reads the ankle. A raised heel stays F2's.
+- **The throw's own limits (PROVISIONAL: three takes, three actors, one woman; to be widened when more stepping throws turn up, as §7
+  treated the aim).** The class rule was set before any take was measured (2026-12-18): the game's throw is a FULL throw, overhand at a
+  distance with a step; anything else (a toss, a lob) leaves this band. It is judged on each take's own MOTION, alike for every
+  candidate, because CMU's descriptions are wrong about its football takes (standing tosses): the release is the throwing hand's fastest
+  speed (at least 3 m/s), overhand is the wrist over its shoulder joint at that frame, a step is either ankle 20 cm or more from
+  where it was at the cut's start (a crow-hop counts). One throw per take: the combat set v4 S19 cut where it has one, else the game's
+  own cut placed on the take's release (143_20's: 0.88 s before, 0.92 s after). Never the game's own throws (CMU 143_20, the men's;
+  111_33, the women's). Measured by this document's method (`tools/qa/calibration/combat_states.per_frame`; each take at its C3D
+  header's rate; a CMU head against the actor's own still start). Sources (CMU Graphics Lab Motion Capture Database, mocap.cs.cmu.edu,
+  fetched 2026-12-16/18; release speed, the wrist over its shoulder at the release, step):
+  FULL: 124_01 baseball pitch (sex not recorded; 11.1 m/s, +7.6 cm, 167 cm), 143_22 football throw (a man by his file's label, the
+  men's game actor in another take; 3.9, +15.7, 62), 113_24 overhand throw with a rear-foot crow-hop (a woman; 3.6, +7.0, 48). 672 frames.
+  TOSS / LOB: 124_02 (a pitch whose wrist is 15.5 cm under the shoulder at the release), 33_01, 34_01 (football tossed standing: wrist
+  −42/−27 cm, feet 7/1 cm), 33_02 (run and jump: wrist −29), 34_02 (step 14 cm), 141_11 (16 cm), 141_28 (2.6 m/s), 124_12 (underhand
+  toss); by what they are: 124_04, 124_09, 124_13, 141_10, 22/23 keys and wallet.
+  Left out: 15_12 (its throw cannot be told from the basketball pass and lay-up in the same take).
+
+| Measure | p2 / p50 / p98 (min … max) | the strike's, borrowed until now |
+|---|---|---|
+| K1 straighter knee ° | 0.0 / 28.8 / 60.4 (0.0 … 63.3) | ≤ 82 (89) |
+| Kb more bent knee ° | 27.1 / 46.1 / 105.1 (24.1 … 113.1) | ≤ 90.5 (97.1) |
+| H1 head pitch ° | −10.5 / +1.2 / +9.1 (−13.0 … +9.5) | −41.9 … +16.8 (−53.3 … +22.9) |
+| H2 head yaw on chest ° | 1.3 / 18.3 / 111.9 (0.0 … 115.8) | ≤ 56.8 (65.9) |
+| H3 head roll ° | 0.1 / 3.6 / 8.7 (0.0 … 9.2) | ≤ 22.1 (25.7) |
+| F2 heel lift, cm | −1.3 / 0.5 / 7.1 (−3.2 … 11.3) | ≤ 13.2 (14.7) |
+| F3w stance width, cm | 4.8 / 16.5 / 88.7 (0.2 … 90.4) | 16.4 … 83.2 (1.3 … 90.5) |
+| (A1 working arm °, not held) | 10.1 / 50.4 / 109.0 (9.7 … 119.7) | - |
+| (A2 working arm °, not held) | 22.8 / 75.7 / 142.3 (21.4 … 144.0) | - |
+
+The throw's limits: K1 ≤ 60.4 (63.3), Kb ≤ 105.1 (113.1), H1 −10.5 … +9.1 (−13.0 … +9.5), H2 ≤ 111.9 (115.8), H3 ≤ 8.7 (9.2), F2 ≤ 7.1 (11.3), F3w 4.8 … 88.7 (0.2 … 90.4), the strike's measures with the throwers' own values (the arms, thrown about, stay unheld).
+The pitch (CMU 124_01, 288 of the 672 frames) sets the long stride and the head held on the target while the chest turns.
+
+**Against published throwing** (cross-check, not adjusted): professional pitchers (Oi, Yoshiya, Slowik, Diffendaffer, Takagi, Tanaka,
+Nobuhara & Fleisig 2019, Orthop J Sports Med 7(2):2325967119825625, Table 2; 19 Japanese and 19 American) stride 86 ± 5 and 82 ± 6 % of
+height (ankle centres at lead foot contact), lead knee flexion 48 ± 9 and 45 ± 10° at foot contact, 45 ± 16 and 38 ± 13° at release.
+The three takes: lead knee 60, 34, 42° at contact and 56, 37, 36° at release, inside those ranges; the strides 63, 21, 31 % of height
+(stature estimated from the skeleton), SHORTER than professional pitchers' (flagged, not adjusted). The published set is maximal-effort
+professional pitching, so a shorter stride on recreational and combat throws is expected; this is a note, not a reason to change the
+band. No grenade-throw kinematics were found in the time.
+
+**Its weight on the gate**: the game's throws as the whole-cast verdict of 2026-11-28 measured them (79 people, 553 throw cells of the
+legs and head) fail 50 cells by these limits (F3w 25, H3 25), 79 by the strike's borrowed ones (F3w); on the 15 picked people (values
+of 2026-12-04, measures unchanged since) 21 (all women's: F3w 9, the feet passing under 4.8 cm; H3 9; F2 3) and 15.
+
 ## 10. Sources
 
 - Winter DA (1992) Foot trajectory in human gait: a precise and multifactorial motor control task. Phys Ther 72:45-56
