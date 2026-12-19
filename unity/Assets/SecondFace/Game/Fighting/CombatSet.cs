@@ -223,8 +223,15 @@ namespace SecondFace.Game.Fighting
             /// <summary>(R2, ruled 2026-12-19) Each hip joint (the thigh's head: LeftUpperLeg, RightUpperLeg) in the body root's frame at
             /// the same samples, as <see cref="FootL"/>: with the ankle there, where the clip has that leg; empty: not baked.</summary>
             public string HipL = "", HipR = "";
+            /// <summary>(the take-pitch rule, ruled 2026-12-19) Each foot's sole pitch in the take, on the clip's own actor (the take's own,
+            /// whatever the skeleton), at the same samples as <see cref="FootL"/>, one float a sample: the angle (degrees) whose sine is the
+            /// heel's height over its floor less the ball's over its own, over the heel-to-ball length (heel up positive), with the heel and
+            /// the ball rigid on the foot and level in its flat pose and each point's floor as tools/unity/motion/plant.py reads them
+            /// (sole_points, sole_floors); empty: not baked (an actor with no toe joint).</summary>
+            public string PitchL = "", PitchR = "";
 
             [System.NonSerialized] private float[] _f, _footL, _footR, _hipL, _hipR;
+            [System.NonSerialized] private float[] _pitchL, _pitchR;
 
             /// <summary>An ankle (<see cref="FootL"/>, <see cref="FootR"/>) at a normalized time, between the samples eased linearly; false
             /// when not baked.</summary>
@@ -232,6 +239,19 @@ namespace SecondFace.Game.Fighting
 
             /// <summary>(R2) A hip joint (<see cref="HipL"/>, <see cref="HipR"/>) at a normalized time, as <see cref="Foot"/>.</summary>
             public bool Hip(bool left, float t, out Vector3 at) => Sample(left ? _hipL ??= Unpack(HipL) : _hipR ??= Unpack(HipR), t, out at);
+
+            /// <summary>(the take-pitch rule) A foot's sole pitch (<see cref="PitchL"/>, <see cref="PitchR"/>; degrees, heel up positive)
+            /// at a normalized time, between the samples eased linearly; false when not baked.</summary>
+            public bool Pitch(bool left, float t, out float deg)
+            {
+                var f = left ? _pitchL ??= Unpack(PitchL) : _pitchR ??= Unpack(PitchR);
+                deg = 0f;
+                var n = f.Length;
+                if (n == 0) return false;
+                var x = Mathf.Clamp01(t) * (n - 1); var lo = Mathf.Min(n - 1, Mathf.FloorToInt(x)); var hi = Mathf.Min(n - 1, lo + 1);
+                deg = Mathf.Lerp(f[lo], f[hi], x - lo);
+                return true;
+            }
 
             private static bool Sample(float[] f, float t, out Vector3 at)
             {
@@ -362,6 +382,18 @@ namespace SecondFace.Game.Fighting
             if (c?.Turns == null || skeleton == null) return false;
             foreach (var tu in c.Turns)
                 if (tu != null && tu.Skeleton == skeleton) return tu.Hip(true, t, out hipL) && tu.Hip(false, t, out hipR);
+            return false;
+        }
+
+        /// <summary>(the take-pitch rule, ruled 2026-12-19) Each foot's sole pitch in the take at a normalized time (<see cref="ClipTurn.PitchL"/>;
+        /// degrees, heel up positive), read from the body skeleton's turn; false when the clip or skeleton has none baked.</summary>
+        public bool PitchOf(string clip, string skeleton, float t, out float pitchL, out float pitchR)
+        {
+            pitchL = pitchR = 0f;
+            var c = ClipOf(clip);
+            if (c?.Turns == null || skeleton == null) return false;
+            foreach (var tu in c.Turns)
+                if (tu != null && tu.Skeleton == skeleton) return tu.Pitch(true, t, out pitchL) && tu.Pitch(false, t, out pitchR);
             return false;
         }
 

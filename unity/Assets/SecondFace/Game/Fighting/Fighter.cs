@@ -202,13 +202,15 @@ namespace SecondFace.Game.Fighting
 
         // ------------------------------------------------------------------------------------------- the feet
 
-        private struct Foot { public bool Pinned, Stepping; public Vector3 Pin, From; public float T, TU, W, LiftH, LiftB, Lay; public Vector3 Was; public bool HaveWas;
+        private struct Foot { public bool Pinned, Stepping; public Vector3 Pin, From; public float T, TU, W, LiftH, LiftB, Lay, Pitch; public Vector3 Was; public bool HaveWas;
             public bool Hurry, Carry, HaveBall, HeelFirst; public Vector3 CarryTo, BallOff; public float CarryT0, CarryT1; }   // (K1; R3)
         private Foot _fl, _fr;
         private bool _turning;
         // each foot's sole in its bone's frame (the heel's and the ball's contact, from the bind with the feet flat; the body's
         // own mesh soles where BodySkin has them), and how far the hips are moved to put the soles on the ground
         private Vector3 _heelL, _ballL, _heelR, _ballR;
+        // (b') each foot's toe tip in its toes' frame (BodySkin.SoleL[3]), where the skin has it
+        private Vector3 _tipL, _tipR; private bool _haveTipL, _haveTipR;
         private float _sink;
         /// <summary>(K3, ruled 2026-12-04) Set on a frame the Animator wrote no bones (<see cref="BonesWritten"/>), cleared after the next
         /// frame's passes: on the first frame drawn again every eased state of the fighter's passes starts at its target, never easing from
@@ -320,10 +322,11 @@ namespace SecondFace.Game.Fighting
             {
                 SolePoints(_footL, _a.GetBoneTransform(HumanBodyBones.LeftToes), ground, out _heelL, out _ballL);
                 SolePoints(_footR, _a.GetBoneTransform(HumanBodyBones.RightToes), ground, out _heelR, out _ballR);
+                _haveTipL = _haveTipR = false;
                 if (TryGetComponent<BodySkin>(out var skin))
                 {
-                    if (skin.SoleL is { Length: 4 }) { _heelL = skin.SoleL[0]; _ballL = skin.SoleL[2]; }
-                    if (skin.SoleR is { Length: 4 }) { _heelR = skin.SoleR[0]; _ballR = skin.SoleR[2]; }
+                    if (skin.SoleL is { Length: 4 }) { _heelL = skin.SoleL[0]; _ballL = skin.SoleL[2]; _tipL = skin.SoleL[3]; _haveTipL = true; }
+                    if (skin.SoleR is { Length: 4 }) { _heelR = skin.SoleR[0]; _ballR = skin.SoleR[2]; _tipR = skin.SoleR[3]; _haveTipR = true; }
                 }
             }
             _fl = default; _fr = default; _sink = 0f;
@@ -1365,7 +1368,11 @@ namespace SecondFace.Game.Fighting
             if (_footL == null || _footR == null || _hips == null || Body == null || dt <= 0f) return;
             var root = Body.position.y;
             var gL = GroundAt(_footL.position, root); var gR = GroundAt(_footR.position, root);
-            var eL = SoleLow(_footL, _heelL, _ballL) - gL; var eR = SoleLow(_footR, _heelR, _ballR) - gR;
+            // (b', ruled 2026-12-19) the lowest of the heel, the ball and the toe tip turned with the toes (FootPlant.SoleOver's points): by the
+            // heel and the ball alone, a foot the take pitches heel up (the guard's rear foot, guard_f_cmu's heel 1.3-1.8 cm over its ball)
+            // was set with its ball point on the floor and the toes ahead of it below it (F1 p2 -0.42 BF02, -0.35 CF01, guard:melee, p72d6p)
+            var eL = (_haveTipL && _toeL != null ? Mathf.Min(SoleLow(_footL, _heelL, _ballL), _toeL.TransformPoint(_tipL).y) : SoleLow(_footL, _heelL, _ballL)) - gL;
+            var eR = (_haveTipR && _toeR != null ? Mathf.Min(SoleLow(_footR, _heelR, _ballR), _toeR.TransformPoint(_tipR).y) : SoleLow(_footR, _heelR, _ballR)) - gR;
             // the hips: the lower sole onto its ground (on a slope, the higher one's less 1.5 cm, so the downhill leg reaches)
             var lo = Mathf.Min(eL, eR); var hi = Mathf.Max(eL, eR);
             // a foot the clip's own record of its actor's contacts lifts (CombatSet.ClipFacts.DownL/DownR: a step, a duck's or a
@@ -1428,9 +1435,9 @@ namespace SecondFace.Game.Fighting
             if (pin) Carries(k);
             var rotL = _footL.rotation; var rotR = _footR.rotation;
             var toeL = _toeL != null ? _toeL.rotation : Quaternion.identity; var toeR = _toeR != null ? _toeR.rotation : Quaternion.identity;
-            // (R3) each pinned foot's sole flat on its ground unless the record rolls it, then a stepped or carried foot's shape
-            Level(ref _fl, RecordRoll(true) != false, _footL, _upL, _loL, _heelL, _ballL, gL, dt, ref wantL, ref rotL, ref toeL);
-            Level(ref _fr, RecordRoll(false) != false, _footR, _upR, _loR, _heelR, _ballR, gR, dt, ref wantR, ref rotR, ref toeR);
+            // (the take-pitch rule, ruled 2026-12-19) each pinned foot at the take's own pitch of it, then a stepped or carried foot's shape
+            Level(ref _fl, TakePitch(true), _footL, _toeL, _tipL, _haveTipL, _upL, _loL, _heelL, _ballL, gL, dt, ref wantL, ref rotL, ref toeL);
+            Level(ref _fr, TakePitch(false), _footR, _toeR, _tipR, _haveTipR, _upR, _loR, _heelR, _ballR, gR, dt, ref wantR, ref rotR, ref toeR);
             Shape(_fl, _footL, _heelL, _ballL, ref wantL, ref rotL); Shape(_fr, _footR, _heelR, _ballR, ref wantR, ref rotR);
             // (item 1) a held foot is solved whole while the stance comes in or holds, whatever the layer's fade (the standing foot plant let it
             // go on the stance's first frame: at the layer's weight it followed the base layer's feet, 8-16 cm in one frame going into a pistol's
@@ -1527,6 +1534,31 @@ namespace SecondFace.Game.Fighting
         }
 
         private readonly List<AnimatorClipInfo> _plantClips = new();
+
+        /// <summary>(the take-pitch rule, ruled 2026-12-19) The take's own pitch of this foot now (degrees, heel up positive): each of the full
+        /// layer's states' clips by its baked sole pitch (<see cref="CombatSet.PitchOf"/>: the clip on its own actor) at its normalized time,
+        /// weighted through a crossfade by the Animator's own weights for its clips as <see cref="RecordDown"/> weighs them (the outgoing
+        /// take's as a crossfade starts, the incoming take's as it ends; a clip with no pitch baked is left out); null: none baked.</summary>
+        private float? TakePitch(bool left)
+        {
+            if (Set == null || _a == null || _full < 0 || _skel == null) return null;
+            float sum = 0f, weight = 0f;
+            Add(_a.GetCurrentAnimatorStateInfo(_full), false);
+            if (_a.IsInTransition(_full)) Add(_a.GetNextAnimatorStateInfo(_full), true);
+            return weight > 0f ? (float?)(sum / weight) : null;
+            void Add(AnimatorStateInfo info, bool next)
+            {
+                if (!Names.TryGetValue(info.shortNameHash, out var nm)) return;
+                var st = CombatMotion.State(nm);
+                if (st == null) return;
+                if (next) _a.GetNextAnimatorClipInfo(_full, _plantClips); else _a.GetCurrentAnimatorClipInfo(_full, _plantClips);
+                var w = 0f;
+                foreach (var ci in _plantClips) w += ci.weight;
+                var t = info.loop ? info.normalizedTime - Mathf.Floor(info.normalizedTime) : Mathf.Clamp01(info.normalizedTime);
+                if (w <= 0f || !Set.PitchOf(st.ClipFor(Female), _skel, t, out var pl, out var pr)) return;
+                sum += w * (left ? pl : pr); weight += w;
+            }
+        }
 
         /// <summary>(R3, ruled 2026-12-19) Whether the take's own record rolls this foot off its stance now (<see cref="CombatSet.ClipFacts.RollL"/>:
         /// from the stance's roll-off key to its end, the heel rising off the ball or the toes off the heel), weighted through a crossfade
@@ -1752,28 +1784,40 @@ namespace SecondFace.Game.Fighting
         private static Vector3 Off(Transform foot, Vector3 local, Quaternion rot) => rot * (Quaternion.Inverse(foot.rotation) * (foot.TransformPoint(local) - foot.position));
 
         /// <summary>
-        /// (R3, ruled 2026-12-19) A pinned foot's sole flat on its ground: turned about its lower point (the heel and the ball each over
-        /// the ground under it), which stays, until the other is as high over its own; eased in over 0.1 s as a pin takes the foot and out
-        /// as it lets it go. Left as the clip has it where the take's own record rolls the foot off its stance (<see cref="RecordRoll"/>:
-        /// the heel rising off the ball, or the toes off the heel) or the clip has no record, and turned only as far as the leg still
-        /// reaches the ankle (as the build's plant pass turns a foot: the heel rises off a held ball to bring an ankle in). Held as the
-        /// crossfade drew it, a foot waiting while the other was in the air stood on its ball with its heel 1.1-1.5 cm up (F2 in the
-        /// yield, the women), where the record has it flat.
+        /// (the take-pitch rule, ruled 2026-12-19 after p72d6t; it replaces R3's sole laid flat) A pinned foot at the take's own pitch of it
+        /// (<see cref="TakePitch"/>): turned about its lowest sole point (the heel, the ball or the toe tip, each over the ground under it),
+        /// which stays, until the heel stands over the ball, each over its own ground, by the take's rise (the heel-to-ball length by the
+        /// pitch's sine); eased in over 0.1 s as a pin takes the foot and out as it lets it go; turned only as far as the leg still reaches
+        /// the ankle (as the build's plant pass turns a foot), and left as the clip has it where it is out of reach as the clip has it too or
+        /// no take has its pitch baked. The ankle is what the leg gives. Only what the crossfade adds is taken out: a foot is laid flat only
+        /// where the take has it flat (held as the crossfade drew it, a foot waiting while the other was in the air stood on its ball with
+        /// its heel 1.1-1.5 cm up, the yield's women, where the take has it flat), and a toe-stand the take holds keeps its pitch (laid flat,
+        /// the kneeling foot's bent toes went into the floor and the toe tip, (b'), lifted the whole foot 4.8 cm: crouch:rifle men, p72d6t).
         /// </summary>
-        private void Level(ref Foot f, bool keep, Transform foot, Transform up, Transform lo, Vector3 heel, Vector3 ball, float ground, float dt, ref Vector3 want, ref Quaternion rot, ref Quaternion toe)
+        private void Level(ref Foot f, float? pitch, Transform foot, Transform toes, Vector3 tip, bool haveTip, Transform up, Transform lo, Vector3 heel, Vector3 ball, float ground, float dt, ref Vector3 want, ref Quaternion rot, ref Quaternion toe)
         {
-            var target = f.Pinned && f.W >= 1f && (f.Stepping || !keep) ? 1f : 0f;
+            var target = f.Pinned && f.W >= 1f && pitch.HasValue ? 1f : 0f;
+            if (pitch.HasValue) f.Pitch = pitch.Value;
             f.Lay = _drawnAgain ? target : Mathf.MoveTowards(f.Lay, target, dt / 0.1f);
             if (f.Lay <= 0f || foot == null) return;
             var h0 = want + Off(foot, heel, rot); var b0 = want + Off(foot, ball, rot);
             var v = b0 - h0; var len = v.magnitude; var fwd = Flat(v);
             if (len < 0.02f || fwd.sqrMagnitude < 1e-6f) return;
             var gh = GroundAt(h0, ground); var gb = GroundAt(b0, ground);
-            var d = (h0.y - gh) - (b0.y - gb);   // the heel over the ball, each over its own ground
+            var rise = len * Mathf.Sin(f.Pitch * Mathf.Deg2Rad);   // the take's heel over its ball
+            var d = (h0.y - gh) - (b0.y - gb) - rise;   // what the crossfade adds
             if (Mathf.Abs(d) < 1e-4f) return;
-            var to = fwd.normalized * Mathf.Sqrt(Mathf.Max(0f, len * len - (gb - gh) * (gb - gh))) + Vector3.up * (gb - gh);
+            var dy = gb - gh - rise;   // the ball over the heel, turned
+            var to = fwd.normalized * Mathf.Sqrt(Mathf.Max(0f, len * len - dy * dy)) + Vector3.up * dy;
             var q = Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation(v, to), f.Lay);
-            var p = d > 0f ? b0 : h0;   // the lower point stays
+            // the lowest sole point stays: the heel, the ball or the toe tip turned with the toes, each over its own ground
+            var p = h0; var low = h0.y - gh;
+            if (b0.y - gb < low) { p = b0; low = b0.y - gb; }
+            if (haveTip && toes != null)
+            {
+                var t0 = want + Off(foot, foot.InverseTransformPoint(toes.position), rot) + toe * (Quaternion.Inverse(toes.rotation) * (toes.TransformPoint(tip) - toes.position));
+                if (t0.y - GroundAt(t0, ground) < low) p = t0;
+            }
             var w = p + q * (want - p);
             if (up != null && lo != null)
             {

@@ -303,7 +303,7 @@ namespace SecondFace.EditorTools
         /// its pose keeps a still root, so the root's turn read from its body curves over the pose played must stay within this (degrees)
         /// over the whole clip, or the bake fails (the reading of the take's root is wrong, and nothing is written).</summary>
         public const float TakeRootTolDeg = 0.5f;
-        public const int TurnBake = 6;   // 4: each clip's ankles baked beside its turn (K1 b (2), 2026-12-04); 5: each clip's feet's yaw in the take's own world (K1 a, 2026-12-04); 6: each clip's hip joints beside its ankles (R2, 2026-12-19)
+        public const int TurnBake = 7;   // 4: each clip's ankles baked beside its turn (K1 b (2), 2026-12-04); 5: each clip's feet's yaw in the take's own world (K1 a, 2026-12-04); 6: each clip's hip joints beside its ankles (R2, 2026-12-19); 7: each foot's sole pitch in the take (the take-pitch rule, 2026-12-19)
         public const string CatalogPath = "Assets/SecondFace/People/Rocketbox/RocketboxCatalog.asset";
         /// <summary>The keys kept: a key between two kept ones is left out where easing between them errs by less than this
         /// (degrees, m).</summary>
@@ -368,6 +368,7 @@ namespace SecondFace.EditorTools
             var log = new System.Text.StringBuilder($"CombatAnimatorBuild: turns for {clips.Count} whole-body clips on {skels.Count} body skeletons:\n");
             foreach (var (k, v) in skels) log.AppendLine($"  skeleton {k}: {v.Ids.Count} people ({string.Join(", ", v.Ids)})");
             var want = new HashSet<string>(clips);
+            int pitched = 0, turnsAll = 0;
             int keys = 0, samples = 0; var worst = 0f; var worstShift = 0f; var worstThigh = 0f; var worstResidual = 0f; var worstAt = "";
             int yawClips = 0, yawSamples = 0, inPose = 0, extracted = 0; var worstRoot = 0f; var worstRootAt = ""; var failed = new List<string>();
             foreach (var f in facts)
@@ -379,6 +380,7 @@ namespace SecondFace.EditorTools
                     var tu = BakeTurn(f.Name, k, v.Prefab, out var n, out var maxDeg, out var maxShift, out var maxThigh, out var residual);
                     if (tu == null) { log.AppendLine($"  {f.Name}: no turn baked (no clip or humanoid avatar)"); continue; }
                     l.Add(tu); keys += tu.Keys; samples += n;
+                    turnsAll++; if (tu.PitchL.Length > 0 && tu.PitchR.Length > 0) pitched++;
                     if (maxDeg > worst) { worst = maxDeg; worstAt = $"{f.Name} on {k}"; }
                     worstShift = Mathf.Max(worstShift, maxShift); worstThigh = Mathf.Max(worstThigh, maxThigh); worstResidual = Mathf.Max(worstResidual, residual);
                     log.AppendLine(string.Format(System.Globalization.CultureInfo.InvariantCulture, "  {0} on {1}: {2} samples, {3} keys, hips up to {4:0.0}°, thighs up to {5:0.0}°, shift up to {6:0.0} cm, shanks and feet left within {7:0.00}°", f.Name, k, n, tu.Keys, maxDeg, maxThigh, maxShift * 100f, residual));
@@ -401,6 +403,7 @@ namespace SecondFace.EditorTools
                 }
                 else { f.YawL = f.YawR = ""; log.AppendLine($"  {f.Name}: no take yaw baked (no clip or humanoid avatar)"); }
             }
+            log.AppendLine($"  the feet's sole pitch (the take's own, on its actor) baked for {pitched} of {turnsAll} turns");
             var stamp = TurnStamp(clips, skels.Keys);
             log.AppendLine(string.Format(System.Globalization.CultureInfo.InvariantCulture, "  the feet's take yaw for {0} clips, {1} samples a foot ({2:0.0} KB as floats); {3} with the root rotation in the pose, their root's turn at most {4:0.000}° ({5}, the bound {6:0.0}°), {7} with it extracted",
                 yawClips, yawSamples, yawSamples * 2 * 4 / 1024f, inPose, worstRoot, worstRootAt, TakeRootTolDeg, extracted));
@@ -580,15 +583,24 @@ namespace SecondFace.EditorTools
                 var F = new float[n * S];
                 var FL = new float[n * 3]; var FR = new float[n * 3];   // (K1 b (2)) the ankles at every sample, as the runtime turns the body
                 var HL = new float[n * 3]; var HR = new float[n * 3];   // (R2, ruled 2026-12-19) the hip joints, likewise: each leg as the clip has it
+                // (the take-pitch rule, ruled 2026-12-19) the actor's ankles, toe joints and feet's turns at every sample: the take's own sole pitch
+                var anL = new Vector3[n]; var anR = new Vector3[n]; var toL = new Vector3[n]; var toR = new Vector3[n]; var rfL = new Quaternion[n]; var rfR = new Quaternion[n];
                 var prev = new[] { Quaternion.identity, Quaternion.identity, Quaternion.identity };
                 Transform B(Animator a, HumanBodyBones b) => a.GetBoneTransform(b);
                 Vector3 At(Animator a, HumanBodyBones b) => a.transform.InverseTransformPoint(B(a, b).position);
+                var toeAL = B(aa, HumanBodyBones.LeftToes); var toeAR = B(aa, HumanBodyBones.RightToes);
                 for (var i = 0; i < n; i++)
                 {
                     var t = i / (float)(n - 1);
                     var time = Mathf.Min(t * clip.length, clip.length - 1e-4f);
                     ca.SetTime(time); ca.SetDone(false); ga.Evaluate(0f);
                     cb.SetTime(time); cb.SetDone(false); gb.Evaluate(0f);
+                    // (the take-pitch rule) the actor's feet as the take has them, in its root's frame (the turns below move the body only)
+                    anL[i] = At(aa, HumanBodyBones.LeftFoot); anR[i] = At(aa, HumanBodyBones.RightFoot);
+                    if (toeAL != null) toL[i] = aa.transform.InverseTransformPoint(toeAL.position);
+                    if (toeAR != null) toR[i] = aa.transform.InverseTransformPoint(toeAR.position);
+                    rfL[i] = Quaternion.Inverse(aa.transform.rotation) * B(aa, HumanBodyBones.LeftFoot).rotation;
+                    rfR[i] = Quaternion.Inverse(aa.transform.rotation) * B(aa, HumanBodyBones.RightFoot).rotation;
                     var rootB = ab.transform.rotation;
                     // each bone's rotation from its own muscle-zero pose, in its root's frame
                     Quaternion Ra(int j) => Quaternion.Inverse(aa.transform.rotation) * B(aa, Z[j]).rotation * Quaternion.Inverse(za[j]);
@@ -646,8 +658,9 @@ namespace SecondFace.EditorTools
                 var kept = new float[keep.Count * S];
                 var w = 0;
                 foreach (var i in keep) { System.Array.Copy(F, i * S, kept, w * S, S); w++; }
+                var PL = toeAL != null ? SolePitch(anL, toL, rfL) : new float[0]; var PR = toeAR != null ? SolePitch(anR, toR, rfR) : new float[0];
                 return new CombatSet.ClipTurn { Skeleton = skeleton, Data = CombatSet.ClipTurn.Pack(kept), Keys = keep.Count, FootL = CombatSet.ClipTurn.Pack(FL), FootR = CombatSet.ClipTurn.Pack(FR),
-                    HipL = CombatSet.ClipTurn.Pack(HL), HipR = CombatSet.ClipTurn.Pack(HR) };
+                    HipL = CombatSet.ClipTurn.Pack(HL), HipR = CombatSet.ClipTurn.Pack(HR), PitchL = CombatSet.ClipTurn.Pack(PL), PitchR = CombatSet.ClipTurn.Pack(PR) };
             }
             finally
             {
@@ -655,6 +668,45 @@ namespace SecondFace.EditorTools
                 if (gb.IsValid()) gb.Destroy();
                 Object.DestroyImmediate(actor); Object.DestroyImmediate(body);
             }
+        }
+
+        /// <summary>(the take-pitch rule, ruled 2026-12-19) A foot's sole pitch in a take at every sample (degrees, heel up positive), as
+        /// tools/unity/motion/plant.py reads a take's sole (sole_points, sole_floors): the heel and the ball rigid on the foot (the ball at
+        /// the toe joint, the heel 4 cm behind and under the ankle, level with the ball in the foot's flat pose: the median pitch of the
+        /// ankle-to-toe line over the samples with the ankle in its lowest 30 %), each over its own floor (the median of its lowest 15 % of
+        /// heights): the angle whose sine is the heel's height over its floor less the ball's over its own, over their distance.
+        /// <paramref name="an"/>, <paramref name="to"/>: the ankle and toe joints; <paramref name="rf"/>: the foot's turn (any fixed offset).</summary>
+        public static float[] SolePitch(Vector3[] an, Vector3[] to, Quaternion[] rf)
+        {
+            var n = an.Length;
+            if (n < 2 || to.Length != n || rf.Length != n) return new float[0];
+            var ys = an.Select(v => v.y).OrderBy(v => v).ToArray();
+            var at = 0.3f * (n - 1); var lo = Mathf.FloorToInt(at); var hi = Mathf.Min(n - 1, lo + 1);
+            var cut = ys[lo] + (ys[hi] - ys[lo]) * (at - lo);
+            float Rise(int i) { var d = to[i] - an[i]; return Mathf.Atan2(d.y, new Vector2(d.x, d.z).magnitude); }
+            var low = Enumerable.Range(0, n).Where(i => an[i].y <= cut).OrderBy(Rise).ToArray();
+            if (low.Length == 0) return new float[0];
+            var r = low[low.Length / 2];
+            var fw = to[r] - an[r]; fw.y = 0f;
+            if (fw.sqrMagnitude < 1e-12f) return new float[0];
+            fw.Normalize();
+            var heelW = new Vector3(an[r].x, to[r].y, an[r].z) - 0.04f * fw;
+            var inv = Quaternion.Inverse(rf[r]);
+            var hl = inv * (heelW - an[r]); var bl = inv * (to[r] - an[r]);
+            var len = (hl - bl).magnitude;
+            if (len < 1e-4f) return new float[0];
+            var heel = new float[n]; var ball = new float[n];
+            for (var i = 0; i < n; i++) { heel[i] = (an[i] + rf[i] * hl).y; ball[i] = (an[i] + rf[i] * bl).y; }
+            static float Floor(float[] y)
+            {
+                var q = y.OrderBy(v => v).Take(Mathf.Max(2, (int)System.Math.Round(0.15 * y.Length))).ToArray();
+                var m = q.Length / 2;
+                return q.Length % 2 == 1 ? q[m] : 0.5f * (q[m - 1] + q[m]);
+            }
+            var fh = Floor(heel); var fb = Floor(ball);
+            var pitch = new float[n];
+            for (var i = 0; i < n; i++) pitch[i] = Mathf.Asin(Mathf.Clamp(((heel[i] - fh) - (ball[i] - fb)) / len, -1f, 1f)) * Mathf.Rad2Deg;
+            return pitch;
         }
 
         // ------------------------------------------------------------------------------------------- the seats' turns
