@@ -76,6 +76,11 @@ namespace SecondFace.Game.People
             k.W = F1(s.W, n); k.W1 = F1(s.W1, n); k.B0 = B1(s.B0, n); k.B1 = B1(s.B1, n);
             k.XN = B1(s.XN, n); k.XB = B1(s.XB, n * 2); k.XW = F1(s.XW, n * 2); k.XP = F3(s.XP, n * 2); k.XNo = F3(s.XNo, n * 2); k.XD = F3(s.XD, n * 2);
             k.Flank = B1(s.FlankSide, n); k.D0 = F3(s.D0, n); k.D1 = F3(s.D1, n); k.Flags = B1(s.Flags, n);
+            // ((a') item 1) this person's upper arms' points the gate's C1 measures (read in the neutral pose; without a humanoid
+            // avatar to read it in, every upper arm's point)
+            foreach (var part in new[] { Part.UpperArmL, Part.UpperArmR })
+                for (var i = s.Start[(int)part]; i < s.Start[(int)part + 1]; i++)
+                    if (_armLow == null || (i < _armLow.Length && _armLow[i] != 0)) k.Flags[i] |= ArmLowFlag;
             k.Start = new NativeArray<int>(s.Start, Allocator.Persistent); k.UsedBones = new NativeArray<int>(s.UsedBones, Allocator.Persistent);
             k.Off = new NativeArray<float>(n, Allocator.Persistent);
             k.P = new NativeArray<float3>(n, Allocator.Persistent); k.Nn = new NativeArray<float3>(n, Allocator.Persistent);

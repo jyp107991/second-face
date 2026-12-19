@@ -50,6 +50,10 @@ namespace SecondFace.Game.People
 
         /// <summary>A point of the hips or the thighs, beside which a resting hand hangs (A4).</summary>
         public const byte LowFlag = 1;
+        /// <summary>((a') item 1, ruled 2026-12-19) An upper arm's point the gate's C1 measures (MotionProbe's _armLow): from 0.65 of
+        /// the way from the shoulder to the elbow in the avatar's neutral pose. Set per person on the job's copy of the flags (the
+        /// points read from the data are shared by everyone with that body), from <see cref="ArmLowInNeutral"/>.</summary>
+        public const byte ArmLowFlag = 2;
 
         private sealed class Set
         {
@@ -96,6 +100,8 @@ namespace SecondFace.Game.People
         private Matrix4x4[] _m;
         private float[] _off;
         private uint _worn;
+        // ((a') item 1) this person's upper arms' points the gate's C1 measures (1), read once in the neutral pose (Bind); null: none read
+        private byte[] _armLow;
         /// <summary>Posed by <see cref="Pose"/> (world): each point on the surface (its layers' thickness out) and its normal.</summary>
         public Vector3[] P, N;
 
@@ -157,6 +163,54 @@ namespace SecondFace.Game.People
             ReleaseDrawn();
             var anim = GetComponent<Animator>() ?? GetComponentInParent<Animator>();
             _hipsT = anim != null && anim.isHuman ? anim.GetBoneTransform(HumanBodyBones.Hips) : null;
+            _armLow = anim != null && anim.isHuman && anim.avatar != null && anim.avatar.isHuman ? ArmLowInNeutral(anim) : null;
+        }
+
+        /// <summary>((a') item 1, ruled 2026-12-19) Which of the upper arms' points the gate's C1 measures, as MotionProbe chooses its
+        /// vertices (its _armLow), once a person: in the avatar's neutral pose (every muscle at nought), the bare skin's point (its
+        /// bones as read, no clothes' offset, no flank corrective) at 0.65 or more of the way from the upper arm's bone to the lower
+        /// arm's along that line. Read with the person stood at the world's origin and every bone put back as it was after (the round
+        /// trip of Gaze.Neutral, for the same reasons).</summary>
+        private byte[] ArmLowInNeutral(Animator anim)
+        {
+            var root = anim.transform;
+            var all = root.GetComponentsInChildren<Transform>(true);
+            var at = new Vector3[all.Length]; var turn = new Quaternion[all.Length];
+            for (var i = 0; i < all.Length; i++) { at[i] = all[i].localPosition; turn[i] = all[i].localRotation; }
+            var agent = root.GetComponent<UnityEngine.AI.NavMeshAgent>();
+            var syncAt = agent != null && agent.enabled && agent.updatePosition; var syncTurn = agent != null && agent.enabled && agent.updateRotation;
+            if (syncAt) agent.updatePosition = false;
+            if (syncTurn) agent.updateRotation = false;
+            root.GetPositionAndRotation(out var where, out var facing);
+            root.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
+            var hp = new HumanPoseHandler(anim.avatar, root);
+            var pose = new HumanPose();
+            hp.GetHumanPose(ref pose);
+            for (var i = 0; i < pose.muscles.Length; i++) pose.muscles[i] = 0f;
+            hp.SetHumanPose(ref pose);
+            var low = new byte[_set.W.Length];
+            for (var side = 0; side < 2; side++)
+            {
+                var part = side == 0 ? Part.UpperArmL : Part.UpperArmR;
+                var ua = anim.GetBoneTransform(side == 0 ? HumanBodyBones.LeftUpperArm : HumanBodyBones.RightUpperArm);
+                var la = anim.GetBoneTransform(side == 0 ? HumanBodyBones.LeftLowerArm : HumanBodyBones.RightLowerArm);
+                if (ua == null || la == null) continue;
+                var a = ua.position; var ab = la.position - a;
+                for (var i = _set.Start[(int)part]; i < _set.Start[(int)part + 1]; i++)
+                {
+                    var w = _set.W[i]; var w1 = _set.W1 != null ? _set.W1[i] : 1f - w;
+                    var p = _bones[_set.B0[i]].localToWorldMatrix.MultiplyPoint3x4(_set.P0[i]) * w + _bones[_set.B1[i]].localToWorldMatrix.MultiplyPoint3x4(_set.P1[i]) * w1;
+                    var xn = _set.XN != null ? _set.XN[i] : 0;
+                    for (var x = 0; x < xn && x < 2; x++) p += _bones[_set.XB[i * 2 + x]].localToWorldMatrix.MultiplyPoint3x4(_set.XP[i * 2 + x]) * _set.XW[i * 2 + x];
+                    if (Mathf.Clamp01(Vector3.Dot(p - a, ab) / Mathf.Max(ab.sqrMagnitude, 1e-8f)) >= 0.65f) low[i] = 1;
+                }
+            }
+            hp.Dispose();
+            root.SetPositionAndRotation(where, facing);
+            for (var i = 0; i < all.Length; i++) if (all[i] != root) { all[i].localPosition = at[i]; all[i].localRotation = turn[i]; }
+            if (syncAt) agent.updatePosition = true;
+            if (syncTurn) agent.updateRotation = true;
+            return low;
         }
 
         private static Set Read(TextAsset data)

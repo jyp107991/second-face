@@ -201,10 +201,13 @@ namespace SecondFace.Game.People
                 Diag(1, HandGap(BodySkin.Part.UpperArmL)); Diag(3, HandGap(BodySkin.Part.UpperArmR));
                 Diag(0, 0f); Diag(2, 0f);
                 Stage(BodySkin.Part.UpperArmL, 0); Stage(BodySkin.Part.UpperArmR, 0);
-                // (3a) a held arm is not pushed here: it is solved against the body after the clip's arms (HeldSolve, below)
+                // (3a) a held arm is solved against the body after the clip's arms (HeldSolve, below). ((a') item 2, ruled 2026-12-19)
+                // Below the hold's full weight (0.99) the clip's arm is still part of the pose: it is cleared first, as any arm is, and
+                // the held solve then blends from the cleared arm to its target by the weight; at full weight it is not pushed here.
                 var heldL = HeldOn(3, 4); var heldR = HeldOn(0, 2);
-                if (!heldL) SkinClear(BodySkin.Part.UpperArmL, true, dt);
-                if (!heldR) SkinClear(BodySkin.Part.UpperArmR, false, dt);
+                var clipL = !heldL || HeldW(3, 4) < 0.99f; var clipR = !heldR || HeldW(0, 2) < 0.99f;
+                if (clipL) SkinClear(BodySkin.Part.UpperArmL, true, dt);
+                if (clipR) SkinClear(BodySkin.Part.UpperArmR, false, dt);
                 if (St.RestW > 0.99f)
                 {
                     SetHand(BodySkin.Part.UpperArmL, St.RestW, Outward(-1));
@@ -217,13 +220,13 @@ namespace SecondFace.Game.People
                     Stage(BodySkin.Part.UpperArmL, 5); Stage(BodySkin.Part.UpperArmR, 5);
                 }
                 if (Striding()) { Swing(BodySkin.Part.UpperArmL); Swing(BodySkin.Part.UpperArmR); }
-                if (S.ElbowFirst != 0 && St.RestW < 0.99f) { if (!heldL) MoveElbowClear(BodySkin.Part.UpperArmL); if (!heldR) MoveElbowClear(BodySkin.Part.UpperArmR); }
+                if (S.ElbowFirst != 0 && St.RestW < 0.99f) { if (clipL) MoveElbowClear(BodySkin.Part.UpperArmL); if (clipR) MoveElbowClear(BodySkin.Part.UpperArmR); }
                 // (3a) the held arms, the main hand first (the off hand's grip follows its weapon as the batch leaves it)
                 if (heldL || heldR)
                 {
                     ClearanceMarker.Held.Begin();
-                    SolveSide(BodySkin.Part.UpperArmR, 0, 2, 0);
-                    SolveSide(BodySkin.Part.UpperArmL, 3, 4, 1);
+                    SolveSide(BodySkin.Part.UpperArmR, 0, 2, 0, clipR);
+                    SolveSide(BodySkin.Part.UpperArmL, 3, 4, 1, clipL);
                     ClearanceMarker.Held.End();
                 }
                 LateTrace();
@@ -235,8 +238,10 @@ namespace SecondFace.Game.People
             private int H(BodySkin.Part first) => Bone(first == BodySkin.Part.UpperArmL ? NLH : NRH);
 
             // ---------------------------------------------------------------- the held arms (item 3a, ruled 2026-12-19)
-            private const int HeldStride = 4;
             private bool HeldOn(int a, int b) { for (var s = a; s <= b; s++) if (Held[s].On != 0 && Held[s].W > 1e-4f) return true; return false; }
+            /// <summary>((a') item 2) A side's holds' share of its pose: each request blends from the pose the one before leaves by its
+            /// weight, so the clip's arm keeps the product of (1 - W) (one request: its W).</summary>
+            private float HeldW(int a, int b) { var keep = 1f; for (var s = a; s <= b; s++) if (Held[s].On != 0 && Held[s].W > 1e-4f) keep *= 1f - CM.Clamp01(Held[s].W); return 1f - keep; }
 
             /// <summary>A held arm's wrist and hand bone's rotation this frame: as given (Mode 0), or the off hand's palm on the main hand's
             /// weapon's grip (Mode 1: Fighter.OffPoint and Hand.BoneFor, from the main hand as the batch leaves it).</summary>
@@ -258,8 +263,9 @@ namespace SecondFace.Game.People
             /// <summary>One side's held requests in the order the fight applies them (Limbs.cs Hand.Reach_ each: TwoBone.Solve from the
             /// shoulder to the wrist, blended from the pose by the weight, the hand turned to its grip); the last one's elbow on the
             /// natural plane (its pole's, else the pose's) first, then turned about the shoulder-wrist line by 5, -5, 10 .. -30 degrees,
-            /// the first plane whose upper arm and forearm clear the body as posed now taken, else the least deep one (counted).</summary>
-            private void SolveSide(BodySkin.Part first, int a, int b, int side)
+            /// the first plane whose arm clears the body as posed now (Deep) taken, else the least deep one (counted).
+            /// <paramref name="cleared"/>: the clip's arm was cleared this frame (the hold under its full weight).</summary>
+            private void SolveSide(BodySkin.Part first, int a, int b, int side, bool cleared)
             {
                 int upper = U(first), lower = Lo(first), hand = H(first);
                 if (upper < 0 || lower < 0 || hand < 0) return;
@@ -285,7 +291,7 @@ namespace SecondFace.Game.People
                     if (k > 0) { Back(upper, lower, from, to, 2); SetRot(hand, h0); }
                     ReachArm(first, upper, lower, hand, wrist, rot, q, deg);
                     tried++;
-                    deep = Deep(first, upper, lower, q.Crouched != 0);
+                    deep = Deep(first, q.Crouched != 0, q.W < 0.9999f);
                     if (deep <= 0f) { found = true; break; }
                     if (deep < best) { best = deep; bestDeg = deg; }
                 }
@@ -298,21 +304,26 @@ namespace SecondFace.Game.People
                 var o = OHeld + side * 4;
                 OutF[o] = tried; OutF[o + 1] = deg; OutF[o + 2] = found ? 1f : 0f; OutF[o + 3] = deep * 100f;
                 OutI[IHeld + side] = 1;
-                if (side == 0) St.AngleR = 0f; else St.AngleL = 0f;   // (no push of the clip's arm carried over the hold)
+                // (no push of the clip's arm carried over a full hold; under it the clip's arm was cleared this frame, its push carried as any arm's)
+                if (!cleared) { if (side == 0) St.AngleR = 0f; else St.AngleL = 0f; }
             }
 
-            /// <summary>How far the arm's upper arm and forearm stand past the clearance's margin in the body as posed now (m; <= 0
-            /// clear): every HeldStride-th point, the upper arm's part by the shoulder left out as SkinNeed leaves it out when not
-            /// resting; crouched, a point on a thigh's top (its normal up past 0.5) may sit at the surface (the triceps on the knee).</summary>
-            private float Deep(BodySkin.Part first, int upper, int lower, bool crouched)
+            /// <summary>((a') item 1, ruled 2026-12-19) How far the arm stands past the clearance's margin in the body as posed now (m;
+            /// <= 0 clear), read over the arm the gate's C1 reads (MotionProbe: the hand, the forearm and the upper arm's part by the
+            /// elbow, from 0.65 of the way from the shoulder in the avatar's neutral pose, the gate's own exclusion; the same points
+            /// chosen once a person the same way, BodySkin.ArmLowFlag) at every one of the arm's skin points (no sampling), against
+            /// the body's drawn surface (BodySkin's depth: the torso's and thighs' own triangles, RBS6, the gate's).
+            /// <paramref name="withHand"/> false at the hold's full weight: ReachArm then puts the hand on its target whatever the
+            /// plane, so no plane moves it (its depth is the target's, a hold's). Crouched, a point on a thigh's top (its normal up
+            /// past 0.5) may sit at the surface (the triceps on the knee).</summary>
+            private float Deep(BodySkin.Part first, bool crouched, bool withHand)
             {
-                var shoulder = Pos(upper); var ua = CM.Sub(Pos(lower), shoulder); var ul2 = CM.SqrMag(ua);
-                int from = Sk.Begin(first), to = Sk.Begin(first + 2), fore = Sk.Begin(first + 1);
-                Sk.DepthRange(from, to, HeldStride);
+                int from = Sk.Begin(first), to = withHand ? Sk.End(first + 2) : Sk.Begin(first + 2), fore = Sk.Begin(first + 1);
+                Sk.DepthRange(from, to);
                 var worst = float.MinValue;
-                for (var i = from; i < to; i += HeldStride)
+                for (var i = from; i < to; i++)
                 {
-                    if (i < fore && CM.Dot(CM.Sub(Sk.P[i], shoulder), ua) < 0.65f * ul2) continue;
+                    if (i < fore && (Sk.Flags[i] & BodySkin.ArmLowFlag) == 0) continue;
                     if (!Sk.Got(i, out var d, out var n)) continue;
                     var limit = -(S.SkinMargin + S.MoveMargin);
                     if (crouched && n.y > 0.5f) { var bp = Sk.PartOf(Sk.Near); if (bp == BodySkin.Part.ThighL || bp == BodySkin.Part.ThighR) limit = 0f; }
