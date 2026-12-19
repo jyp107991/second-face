@@ -151,6 +151,10 @@ namespace SecondFace.Game.Fighting
             /// <summary>Each foot's planted spans by the clip's own record of its actor's contacts (the sidecar's
             /// plant_record.stances), as pairs of normalized times [start, end, start, end ...]; empty: no record.</summary>
             public float[] DownL = new float[0], DownR = new float[0];
+            /// <summary>(R3, ruled 2026-12-19) Each foot's roll-off spans by the same record (the sidecar's plant_record.pivots): from a
+            /// stance's rolloff_key (its last key with the heel and the ball both down) to the stance's end, the heel rising off the
+            /// ball or the toes off the heel, as pairs of normalized times like <see cref="DownL"/>; empty: no roll-off.</summary>
+            public float[] RollL = new float[0], RollR = new float[0];
             /// <summary>The clip's turn back onto its actor's pose, one per body skeleton (<see cref="ClipTurn"/>); empty for a
             /// clip the fight's whole-body layer never plays.</summary>
             public ClipTurn[] Turns = new ClipTurn[0];

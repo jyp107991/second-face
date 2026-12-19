@@ -279,6 +279,18 @@ namespace SecondFace.EditorTools
                         : new float[0];
                     f.DownL = Spans("Left"); f.DownR = Spans("Right");
                 }
+                // (R3, ruled 2026-12-19) where the same record rolls each foot off a stance: its pivot's rolloff_key to the stance's end
+                if (side["plant_record"]?["pivots"] is JObject pv)
+                {
+                    float N(int k) => Mathf.Clamp01(k / (float)Mathf.Max(1, frames - 1));
+                    float[] Rolls(string foot) => pv[foot] is JObject o
+                        ? o.Properties().Select(p => (span: p.Name.Split('-'), roll: (p.Value as JObject)?["rolloff_key"]))
+                            .Where(x => x.span.Length == 2 && x.roll != null && x.roll.Type == JTokenType.Integer && int.TryParse(x.span[1], out _))
+                            .Select(x => (a: (int)x.roll, b: int.Parse(x.span[1]))).Where(x => x.b > x.a).OrderBy(x => x.a)
+                            .SelectMany(x => new[] { N(x.a), N(x.b) }).ToArray()
+                        : new float[0];
+                    f.RollL = Rolls("Left"); f.RollR = Rolls("Right");
+                }
                 l.Add(f);
             }
             return l.ToArray();
