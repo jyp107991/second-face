@@ -30,6 +30,15 @@ namespace SecondFace.Game.People
         /// 30° and the head joins beyond 25°; further round, the body turns). A clip's own turn beyond it (an idle that looks
         /// over its shoulder) is taken back to it, degrees.</summary>
         public float MaxNeckYaw = 26f;
+        /// <summary>A sighting line the head looks along while a weapon is aimed: a point on it as seen from the head's joint, and
+        /// how much of the look it takes (0-1). While a pistol is aimed the fighter gives the line its hands build the sights on
+        /// (Fighter's PistolAim, from the eyes to the target) at the aim's own weight: the face looks the way the sights do, with
+        /// the head upright (TC 3-22.9 para 6-21: the shooter's observation held to the sector, the head upright), the whole way
+        /// at full weight (not <see cref="HeadWeight"/> of it), and held within <see cref="MaxYaw"/>, <see cref="MaxUp"/> and
+        /// <see cref="MaxDown"/> like any other look. Before it, the head was drawn level at 0.9 of the way and 10% of the
+        /// captured aim's own raised head was left on a face that did not look where the gun did (H1 aim_pistol, 2026-12-19).</summary>
+        public Vector3 Sight;
+        public float SightWeight;
 
         private Animator _animator;
 
@@ -142,18 +151,26 @@ namespace SecondFace.Game.People
             var front = transform.forward; front.y = 0f;
             front = front.sqrMagnitude > 1e-6f ? front.normalized : Vector3.forward;
             var to = Target != null ? Target.position - from : front;
+            reach = Target != null ? Mathf.Max(1.5f, to.magnitude) : 4f;
+            // (an aimed weapon's sighting line, by its weight: Sight)
+            var s = Mathf.Clamp01(SightWeight); var sight = Sight - from;
+            if (s > 0f && sight.sqrMagnitude > 1e-4f)
+            {
+                to = Vector3.Slerp(to.normalized, sight.normalized, s);
+                reach = Mathf.Lerp(reach, Mathf.Max(1.5f, sight.magnitude), s);
+            }
             var flat = new Vector3(to.x, 0f, to.z);
             var yaw = flat.sqrMagnitude > 1e-6f ? Vector3.SignedAngle(front, flat, Vector3.up) : 0f;
             var pitch = Mathf.Atan2(to.y, Mathf.Max(flat.magnitude, 1e-4f)) * Mathf.Rad2Deg;
             yaw = Mathf.Clamp(yaw, -MaxYaw, MaxYaw);
             pitch = Mathf.Clamp(pitch, -MaxDown, MaxUp);
             var dir = Quaternion.AngleAxis(yaw, Vector3.up) * front;
-            reach = Target != null ? Mathf.Max(1.5f, to.magnitude) : 4f;
             return dir * Mathf.Cos(pitch * Mathf.Deg2Rad) + Vector3.up * Mathf.Sin(pitch * Mathf.Deg2Rad);
         }
 
         /// <summary>
-        /// The head turned towards <see cref="Aim"/> at its own joint, by <see cref="HeadWeight"/> of the way: round the
+        /// The head turned towards <see cref="Aim"/> at its own joint, by <see cref="HeadWeight"/> of the way (the whole way along an
+        /// aimed weapon's sighting line, by its weight: <see cref="Sight"/>): round the
         /// vertical, then up or down about the face's level right. The neck is left as the clip has it: on the Rocketbox
         /// (3ds Max Biped) skeleton both clavicles hang from the neck, so Unity's look-at, which gives the neck a share of the
         /// head's turn, carried both shoulders round on a still chest (the line between the shoulders 7.1° -> 16.4° for a look
@@ -164,16 +181,17 @@ namespace SecondFace.Game.People
         private void Look()
         {
             var dir = Aim(_head.position, out _);
+            var w = Mathf.Lerp(HeadWeight, 1f, Mathf.Clamp01(SightWeight));
             var face = _head.rotation * _faceOff * Vector3.forward;
             var fFlat = new Vector3(face.x, 0f, face.z); var dFlat = new Vector3(dir.x, 0f, dir.z);
             if (fFlat.sqrMagnitude > 1e-6f && dFlat.sqrMagnitude > 1e-6f)
-                _head.rotation = Quaternion.AngleAxis(Vector3.SignedAngle(fFlat, dFlat, Vector3.up) * HeadWeight, Vector3.up) * _head.rotation;
+                _head.rotation = Quaternion.AngleAxis(Vector3.SignedAngle(fFlat, dFlat, Vector3.up) * w, Vector3.up) * _head.rotation;
             face = _head.rotation * _faceOff * Vector3.forward;
             var right = Vector3.Cross(Vector3.up, face);
             if (right.sqrMagnitude < 1e-6f) return;
             var up = Mathf.Asin(Mathf.Clamp(dir.y, -1f, 1f)) - Mathf.Asin(Mathf.Clamp(face.y, -1f, 1f));
             // (a turn about the face's right by +a tips it down: up by -a)
-            _head.rotation = Quaternion.AngleAxis(-up * Mathf.Rad2Deg * HeadWeight, right.normalized) * _head.rotation;
+            _head.rotation = Quaternion.AngleAxis(-up * Mathf.Rad2Deg * w, right.normalized) * _head.rotation;
         }
 
         private void OnAnimatorIK(int layer)

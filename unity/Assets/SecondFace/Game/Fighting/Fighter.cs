@@ -808,6 +808,10 @@ namespace SecondFace.Game.Fighting
             {
                 var (yaw, roll) = _fullW > 0.5f ? HeadLimits(CombatMotion.State(Current)?.Gate) : (_gazeYaw0, _gazeRoll0);
                 _gaze.MaxNeckYaw = yaw; _gaze.MaxRoll = roll;
+                // (H1 aim_pistol, 2026-12-19) while the pistol's aim has the hands, the head looks along the sights the hands build
+                // the gun on (PistolAim: the eyes to the target), at the aim's own weight: the sight point as seen from the head's
+                // joint, so the face's line runs with the sights' (TC 3-22.9 para 6-21; the gaze holds it within its own limits)
+                _gaze.Sight = _aimAt - EyeOffset; _gaze.SightWeight = _pistolW;
             }
             if (Moving && _hasSneakRate && Crouched && _agent != null)
                 _a.SetFloat(SneakRateId, Mathf.Clamp(_agent.velocity.magnitude * Pace.SneakHip / (Mathf.Max(0.3f, _hipHeight) * Pace.SneakSpeed), 0f, 1.6f));
@@ -1685,12 +1689,15 @@ namespace SecondFace.Game.Fighting
         /// <summary>Where the ready hold put the main grip this frame (tests read it).</summary>
         public Vector3 HoldGrip { get; private set; }
 
+        /// <summary>The eyes from the head's joint (the pistol's sights are built on the eyes' line: PistolAim; the gaze looks along it).</summary>
+        private Vector3 EyeOffset => Vector3.up * 0.07f * (_hipHeight / 0.935f) + Front * 0.08f;
+
         /// <summary>The pistol's aim: both hands on the line from the eyes to the target at the arms' reach, the support hand
         /// wrapping the grip; the recoil flips the muzzle up and back.</summary>
         private void PistolAim(float w)
         {
             if (_head == null) return;
-            var eye = _head.position + Vector3.up * 0.07f * (_hipHeight / 0.935f) + Front * 0.08f;
+            var eye = _head.position + EyeOffset;
             var dir = (_aimAt - eye); if (dir.sqrMagnitude < 1e-4f) dir = Front; dir.Normalize();
             var up = Vector3.ProjectOnPlane(Vector3.up, dir).normalized;
             var shoulders = (_right.Upper.position + _left.Upper.position) * 0.5f;
@@ -1891,7 +1898,7 @@ namespace SecondFace.Game.Fighting
             if (_pausedPlant && _plant != null) { _plant.enabled = _plantWasOn; _pausedPlant = false; }
             if (_pausedAmbient && _ambient != null) { _ambient.enabled = _ambientWasOn; _pausedAmbient = false; }
             if (_clear != null) _clear.Holding = false;
-            if (_gaze != null) { _gaze.MaxNeckYaw = _gazeYaw0; _gaze.MaxRoll = _gazeRoll0; }
+            if (_gaze != null) { _gaze.MaxNeckYaw = _gazeYaw0; _gaze.MaxRoll = _gazeRoll0; _gaze.SightWeight = 0f; }
             // (the base layer back to its locomotion, Foot IK and all, if the fighter stops while the stance had it)
             if (_a != null && _a.isActiveAndEnabled && _stanceBase != 0 && _loco != 0)
             {
