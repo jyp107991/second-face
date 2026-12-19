@@ -1423,23 +1423,11 @@ namespace SecondFace.Game.Fighting
             // (_leaveSince); after that the loaded foot is the knees' again (K1 a)
             var pitchL = TakePitch(true); var pitchR = TakePitch(false);
             var leaveL = false; var leaveR = false;
-            // (P1b'', proposed on p72d6v) one moment, and only what the take carries: (A) the foot at the take's own pitch a step's time
-            // ahead (TakePitchAhead), as the hips are read then (at the pitch now, a cross's rear heel, 2.3-8.8 deg up by 0.1-0.2 s in the
-            // take, read flat against the lunge's hips: the women's rear foot stepped in every punch, p72d6v); (B) a foot leaves only when
-            // the take's own travel over that time (its hips, its foot's pitch) carries its pin further out of reach than it reads now. A
-            // held straight leg's reading now is not the hips leaving it (aim, ready, reload, guard: the takes' legs 99.4-99.8 % straight,
-            // a held foot at most 0.14 cm out a step ahead on their actors; read here, 9-39 steps a state where the takes never step,
-            // p72d6v) and stays H2's (Roll)
-            var aheadT = StepTime / Mathf.Max(1e-3f, Rate);
-            if (!_fl.Stepping && !_fr.Stepping && HipsAhead(aheadT, out var hipsL, out var hipsR))
+            if (!_fl.Stepping && !_fr.Stepping && HipsAhead(StepTime / Mathf.Max(1e-3f, Rate), out var hipsL, out var hipsR))
             {
                 Foot Seen(Foot f, bool lifted, float e, Transform t) { if (!f.Pinned && pin && !lifted && e <= 0.03f) { f.Pinned = true; f.Pin = Flat(t.position); } return f; }
-                var sL = Seen(_fl, liftL, eL, _footL); var sR = Seen(_fr, liftR, eR, _footR);
-                var yL = _footL.position.y - eL * (liftL ? 0f : Mathf.Clamp01((0.04f - eL) / 0.02f)); var yR = _footR.position.y - eR * (liftR ? 0f : Mathf.Clamp01((0.04f - eR) / 0.02f));
-                var outByL = OverAt(sL, _upL, _loL, _footL, _heelL, _ballL, yL, gL, TakePitchAhead(true, aheadT), hipsL);
-                var outByR = OverAt(sR, _upR, _loR, _footR, _heelR, _ballR, yR, gR, TakePitchAhead(false, aheadT), hipsR);
-                if (outByL <= OverAt(sL, _upL, _loL, _footL, _heelL, _ballL, yL, gL, pitchL, Vector3.zero)) outByL = 0f;
-                if (outByR <= OverAt(sR, _upR, _loR, _footR, _heelR, _ballR, yR, gR, pitchR, Vector3.zero)) outByR = 0f;
+                var outByL = OverAt(Seen(_fl, liftL, eL, _footL), _upL, _loL, _footL, _heelL, _ballL, _footL.position.y - eL * (liftL ? 0f : Mathf.Clamp01((0.04f - eL) / 0.02f)), gL, pitchL, hipsL);
+                var outByR = OverAt(Seen(_fr, liftR, eR, _footR), _upR, _loR, _footR, _heelR, _ballR, _footR.position.y - eR * (liftR ? 0f : Mathf.Clamp01((0.04f - eR) / 0.02f)), gR, pitchR, hipsR);
                 if (outByL > 0f || outByR > 0f) { leaveR = outByR > outByL; leaveL = !leaveR; }
             }
             if (leaveL || leaveR)
@@ -1619,37 +1607,6 @@ namespace SecondFace.Game.Fighting
                 var t = info.loop ? info.normalizedTime - Mathf.Floor(info.normalizedTime) : Mathf.Clamp01(info.normalizedTime);
                 if (w <= 0f || !Set.PitchOf(st.ClipFor(Female), _skel, t, out var pl, out var pr)) return;
                 sum += w * (left ? pl : pr); weight += w;
-            }
-        }
-
-        /// <summary>(P1b'', proposed on p72d6v) The take's own pitch of this foot a step's time ahead (<paramref name="ahead"/>, seconds), read
-        /// as <see cref="HipsAhead"/> reads the hips: each state's clip at its normalized time plus that time (a loop's wraps), in a crossfade
-        /// at the incoming state's weight then (the crossfade's own pace); a state with no pitch baked left out; null: none baked.</summary>
-        private float? TakePitchAhead(bool left, float ahead)
-        {
-            if (Set == null || _a == null || _full < 0 || _skel == null) return null;
-            var cur = _a.GetCurrentAnimatorStateInfo(_full);
-            var pc = At(cur, false, out var wc);
-            if (!_a.IsInTransition(_full)) return pc;
-            var nxt = _a.GetNextAnimatorStateInfo(_full);
-            var pn = At(nxt, true, out var wn);
-            if (pc == null || pn == null || wc + wn <= 0f) return pc ?? pn;
-            var tr = _a.GetAnimatorTransitionInfo(_full);
-            var secs = tr.durationUnit == DurationUnit.Fixed ? tr.duration : tr.duration * cur.length;
-            var now = wn / (wc + wn); var then = secs > 1e-4f ? Mathf.Min(1f, now + ahead / secs) : 1f;
-            return Mathf.Lerp(pc.Value, pn.Value, then);
-            float? At(AnimatorStateInfo info, bool next, out float w)
-            {
-                w = 0f;
-                if (!Names.TryGetValue(info.shortNameHash, out var nm)) return null;
-                var st = CombatMotion.State(nm);
-                if (st == null) return null;
-                if (next) _a.GetNextAnimatorClipInfo(_full, _plantClips); else _a.GetCurrentAnimatorClipInfo(_full, _plantClips);
-                foreach (var ci in _plantClips) w += ci.weight;
-                var t1 = (info.loop ? info.normalizedTime - Mathf.Floor(info.normalizedTime) : Mathf.Clamp01(info.normalizedTime)) + ahead / Mathf.Max(1e-3f, info.length);
-                t1 = info.loop ? t1 - Mathf.Floor(t1) : Mathf.Clamp01(t1);
-                if (w <= 0f || !Set.PitchOf(st.ClipFor(Female), _skel, t1, out var pl, out var pr)) return null;
-                return left ? pl : pr;
             }
         }
 
