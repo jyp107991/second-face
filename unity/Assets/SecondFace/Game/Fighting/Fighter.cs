@@ -1397,6 +1397,19 @@ namespace SecondFace.Game.Fighting
             // hips), read again only while no foot is stepping, so it never changes mid-step
             if (!_fl.Stepping && !_fr.Stepping && !float.IsNaN(_clipKnees.x) && !float.IsNaN(_clipKnees.y))
                 _loadedL = Mathf.Abs(_clipKnees.x - _clipKnees.y) >= LoadKnee ? _clipKnees.x < _clipKnees.y : _clipUnder.x <= _clipUnder.y;
+            // (P1, ruled 2026-12-19) R2's rule on steps: the foot whose pin the take's own hips will carry beyond its raised reach (Over: its
+            // heel up on its ball as far as Roll allows) within a step's time (StepTime at this Rate) steps first, the other bearing the
+            // weight (the hips leaving a foot are the weight leaving it); with both so carried, the one carried further out; with neither,
+            // the unloaded foot by the clip's knees as above. Decided as that is, only while no foot is stepping. By the knees alone, the
+            // foot the take had just set down into the yield bore the weight while the other stepped, and the hips went on past its leg
+            // (1.008-1.018 of it, FA01): it hung 0.5-3 cm off the floor on its ball (38 of the women's 89 F2 samples at 2 cm or more) with
+            // the other in the air (both feet off the ground 71 frames, the women, p72d5n)
+            if (!_fl.Stepping && !_fr.Stepping && HipsAhead(StepTime / Mathf.Max(1e-3f, Rate), out var hipsL, out var hipsR))
+            {
+                var outByL = Over(_fl, _upL, _loL, _footL, _heelL, _ballL, _footL.position.y - eL * (liftL ? 0f : Mathf.Clamp01((0.04f - eL) / 0.02f)), hipsL);
+                var outByR = Over(_fr, _upR, _loR, _footR, _heelR, _ballR, _footR.position.y - eR * (liftR ? 0f : Mathf.Clamp01((0.04f - eR) / 0.02f)), hipsR);
+                if (outByL > 0f || outByR > 0f) _loadedL = outByR > outByL;
+            }
             // (K1 a) the unloaded foot steps first: the loaded one waits while the unloaded one is due to step
             bool Due(Foot f, Transform t) => f.Pinned && !f.Stepping && !f.Carry && Flat(t.position - f.Pin).magnitude > Replant * k;
             var waitL = _loadedL && Due(_fr, _footR); var waitR = !_loadedL && Due(_fl, _footL);
@@ -1439,6 +1452,36 @@ namespace SecondFace.Game.Fighting
             if (_toeR != null && (_fr.LiftH > _fr.LiftB || rollR)) _toeR.rotation = toeR;
             SoleOver = new Vector2(SoleLow(_footL, _heelL, _ballL) - gL, SoleLow(_footR, _heelR, _ballR) - gR);
             Planted = new Vector2(_fl.Pinned && !_fl.Stepping ? 1f : 0f, _fr.Pinned && !_fr.Stepping ? 1f : 0f);
+        }
+
+        /// <summary>(P1, ruled 2026-12-19) How far the take's own hip joints move from now over <paramref name="ahead"/> seconds (world,
+        /// each side's): each of the full layer's states' clips by its baked hips (<see cref="CombatSet.HipsOf"/>, R2's), over the window
+        /// in its own normalized time by its length (as <see cref="RecordDown"/> reads it), weighted through a crossfade by the Animator's
+        /// own weights for its clips (a clip with no baked hips counts as still); false: no state with baked hips.</summary>
+        private bool HipsAhead(float ahead, out Vector3 left, out Vector3 right)
+        {
+            left = right = Vector3.zero;
+            if (Set == null || _a == null || _full < 0 || _skel == null) return false;
+            float weight = 0f; var any = false; Vector3 sl = Vector3.zero, sr = Vector3.zero;
+            Add(_a.GetCurrentAnimatorStateInfo(_full), false);
+            if (_a.IsInTransition(_full)) Add(_a.GetNextAnimatorStateInfo(_full), true);
+            if (!any || weight <= 0f) return false;
+            left = _a.transform.TransformVector(sl / weight); right = _a.transform.TransformVector(sr / weight);
+            return true;
+            void Add(AnimatorStateInfo info, bool next)
+            {
+                if (!Names.TryGetValue(info.shortNameHash, out var nm)) return;
+                var st = CombatMotion.State(nm);
+                if (next) _a.GetNextAnimatorClipInfo(_full, _plantClips); else _a.GetCurrentAnimatorClipInfo(_full, _plantClips);
+                var w = 0f;
+                foreach (var ci in _plantClips) w += ci.weight;
+                weight += w;
+                var t0 = info.loop ? info.normalizedTime - Mathf.Floor(info.normalizedTime) : Mathf.Clamp01(info.normalizedTime);
+                var t1 = t0 + ahead / Mathf.Max(1e-3f, info.length);
+                t1 = info.loop ? t1 - Mathf.Floor(t1) : Mathf.Clamp01(t1);
+                if (st == null || !Set.HipsOf(st.ClipFor(Female), _skel, t0, out var l0, out var r0) || !Set.HipsOf(st.ClipFor(Female), _skel, t1, out var l1, out var r1)) return;
+                any = true; sl += w * (l1 - l0); sr += w * (r1 - r0);
+            }
         }
 
         /// <summary>Whether the take has this foot down now: the full layer's clips by their own records of their actors' contacts
@@ -1618,11 +1661,16 @@ namespace SecondFace.Game.Fighting
         /// <summary>Whether a held foot's pin lies beyond its leg's reach: the hip joint to the ankle's place (the pin, at height
         /// <paramref name="y"/>) longer than the thigh and the shin, (H2 (b), ruled 2026-12-19) with the foot rolled onto its ball by
         /// as much as <see cref="Roll"/> allows.</summary>
-        private bool Past(Foot f, Transform up, Transform lo, Transform foot, Vector3 heel, Vector3 ball, float y)
+        private bool Past(Foot f, Transform up, Transform lo, Transform foot, Vector3 heel, Vector3 ball, float y) => Over(f, up, lo, foot, heel, ball, y, Vector3.zero) > 0f;
+
+        /// <summary>How far beyond its leg's reach with its heel raised (<see cref="Roll"/>) a held foot's pin lies (m; 0: in reach), at
+        /// height <paramref name="y"/>, with the hip joint moved by <paramref name="hip"/> (world; moving the hip is moving the ankle's place
+        /// the other way): (P1, ruled 2026-12-19) the take's own hips a step's time ahead (<see cref="HipsAhead"/>).</summary>
+        private float Over(Foot f, Transform up, Transform lo, Transform foot, Vector3 heel, Vector3 ball, float y, Vector3 hip)
         {
-            if (!f.Pinned || up == null || lo == null || foot == null) return false;
-            var want = new Vector3(f.Pin.x, y, f.Pin.z); var rot = foot.rotation;
-            return Roll(up, lo, foot, heel, ball, ref want, ref rot) > 0f;
+            if (!f.Pinned || up == null || lo == null || foot == null) return 0f;
+            var want = new Vector3(f.Pin.x, y, f.Pin.z) - hip; var rot = foot.rotation;
+            return Roll(up, lo, foot, heel, ball, ref want, ref rot);
         }
 
         /// <summary>(H2 (b), ruled 2026-12-19) A held foot whose ankle's place (<paramref name="want"/>, with the foot turned to
