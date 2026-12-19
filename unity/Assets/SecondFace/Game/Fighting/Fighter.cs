@@ -475,7 +475,7 @@ namespace SecondFace.Game.Fighting
             var overTurn = s.Layer != CombatMotion.ArmsLayer && !Bound && TurnInProgress && RootRow(s, state, out _);
             if (s.Layer != CombatMotion.ArmsLayer && (Bound || overTurn))
             {
-                if (_deferred == null) { _deferredAt = Time.time; _deferredFrame = Time.frameCount; }
+                if (_deferred == null) { _deferredAt = Now; _deferredFrame = Time.frameCount; }
                 else DeferReplaced++;
                 if (overTurn) TurnDeferrals++;
                 _deferred = (state, fade, restart, from);
@@ -502,7 +502,7 @@ namespace SecondFace.Game.Fighting
                 Current = state; _askedFull = late ? Time.frameCount + 1 : Time.frameCount; _plays++;
                 // (S1, the restart fix) a play of the state the layer is in or crossfading into is a new instance: its time is read from it alone
                 if (same) { _restartPlay = _plays; _restartT0 = from ?? s.From; _restartJudged = false; } else _restartPlay = -1;
-                _rootAsked = RootRow(s, state, out _rootCut) ? _plays : -1; _rootState = state; _rootAskedAt = Time.time;
+                _rootAsked = RootRow(s, state, out _rootCut) ? _plays : -1; _rootState = state; _rootAskedAt = Now;
             }
             else { Carrying = state; _askedArms = Time.frameCount; }
             return true;
@@ -533,7 +533,7 @@ namespace SecondFace.Game.Fighting
         private void Flush()
         {
             if (_deferred == null) return;
-            var waited = Time.time - _deferredAt;
+            var waited = Now - _deferredAt;
             var before = BeforeCut;
             // (S1) released on the acknowledged shift: not before the cut, nor while the play still applies or the body is held; a root play not
             // while a view's turn is under way
@@ -554,7 +554,7 @@ namespace SecondFace.Game.Fighting
         {
             if (_deferred == null) return;
             DeferDropped++;
-            Debug.Log($"Fighter: {name}'s deferred {_deferred.Value.State} dropped by {by}, {(Time.time - _deferredAt) * 1000f:0} ms on (Q2)");
+            Debug.Log($"Fighter: {name}'s deferred {_deferred.Value.State} dropped by {by}, {(Now - _deferredAt) * 1000f:0} ms on (Q2)");
             _deferred = null;
         }
 
@@ -575,7 +575,7 @@ namespace SecondFace.Game.Fighting
             _fullW = _fullWant = 1f; _armsW = _armsWant = 0f;
             _a.SetLayerWeight(_full, 1f); _a.SetLayerWeight(_armsLayer, 0f);
             Current = state; _plays++;
-            _rootAsked = RootRow(s, state, out _rootCut) ? _plays : -1; _rootState = state; _rootAskedAt = Time.time;
+            _rootAsked = RootRow(s, state, out _rootCut) ? _plays : -1; _rootState = state; _rootAskedAt = Now;
             _a.Update(0f);
         }
 
@@ -767,8 +767,20 @@ namespace SecondFace.Game.Fighting
 
         // ------------------------------------------------------------------------------------------- the frame
 
+        /// <summary>(item 6, ruled 2026-12-19) The fighter's own time (s, from 0, by the frames' steps; as ArmClearance's), which every time
+        /// it keeps is read on (a carry's start and end, the deferred play, the root ask, the body's hold). On Time.time, a float whose size
+        /// depends on how long the editor took to start, the same tree's carries ended a hair apart from run to run (1.5e-5 s at 235 s), and
+        /// a threshold met within that hair fell a frame apart: a step's hurry in hit:rifle, all nine women, two picks of one tree (p72d5,
+        /// p72d5r). Each frame's step is added once, by whichever reads it first in the frame, so a play asked before this Update reads
+        /// the same time as one asked after it.</summary>
+        private float Now { get { Tick(); return (float)_clock; } }
+        private double _clock;
+        private int _clockFrame = -1;
+        private void Tick() { if (_clockFrame == Time.frameCount) return; _clockFrame = Time.frameCount; _clock += Time.deltaTime; }
+
         private void Update()
         {
+            Tick();
             if (!Ready || _a == null || !_a.enabled) return;
             if (_sheatheDue) { _sheatheDue = false; if (_fullWant < 0.5f) Sheathe(); }
             var dt = Time.deltaTime;
@@ -884,9 +896,9 @@ namespace SecondFace.Game.Fighting
             }
             else if (_applied != null) _appliedT = AppliedTime(_applied, _appliedT);
             // (Q2) a root-applying play asked and never applied within the bound frees the funnel (logged)
-            if (_rootAsked >= 0 && (_applied == null || _appliedPlay != _rootAsked) && Time.time - _rootAskedAt > DeferBound)
+            if (_rootAsked >= 0 && (_applied == null || _appliedPlay != _rootAsked) && Now - _rootAskedAt > DeferBound)
             {
-                Debug.LogWarning($"Fighter: {name}'s {_rootState} asked {Time.time - _rootAskedAt:0.0} s ago never applied its root (Q2)");
+                Debug.LogWarning($"Fighter: {name}'s {_rootState} asked {Now - _rootAskedAt:0.0} s ago never applied its root (Q2)");
                 _rootAsked = -1;
             }
         }
@@ -911,7 +923,7 @@ namespace SecondFace.Game.Fighting
             if (_agentHeld) _agentKept = true;
             // (S1, ruled 2026-12-03 17:00Z) the body held for the shift too: from here to HandBackBody nothing moves or turns it
             if (_bodyHeld) return;
-            _bodyHeld = true; _heldAt = Time.time; _heldFrame = Time.frameCount; _heldFor = state; Holds++;
+            _bodyHeld = true; _heldAt = Now; _heldFrame = Time.frameCount; _heldFor = state; Holds++;
         }
 
         /// <summary>The battle's shift took the agent back (it is on, or the unit's carve holds it off): the fighter no longer holds it.</summary>
@@ -971,7 +983,7 @@ namespace SecondFace.Game.Fighting
         {
             if (!_bodyHeld) return;
             _bodyHeld = false;
-            var frames = Time.frameCount - _heldFrame; var secs = Time.time - _heldAt;
+            var frames = Time.frameCount - _heldFrame; var secs = Now - _heldAt;
             HoldHist[Mathf.Clamp(frames, 0, HoldHist.Length - 1)]++;
             HoldMaxFrames = Mathf.Max(HoldMaxFrames, frames); HoldMaxSecs = Mathf.Max(HoldMaxSecs, secs);
             HoldEnds[by] = HoldEnds.TryGetValue(by, out var n) ? n + 1 : 1;
@@ -980,9 +992,9 @@ namespace SecondFace.Game.Fighting
 
         private void HoldBound()
         {
-            if (!_bodyHeld || Time.time - _heldAt <= DeferBound) return;
+            if (!_bodyHeld || Now - _heldAt <= DeferBound) return;
             HoldsAtBound++;
-            Debug.LogWarning($"Fighter: {name} held {Time.time - _heldAt:0.0} s for {_heldFor}'s shift and never shifted: let go at the bound (S1)");
+            Debug.LogWarning($"Fighter: {name} held {Now - _heldAt:0.0} s for {_heldFor}'s shift and never shifted: let go at the bound (S1)");
             EndHold("the bound");
         }
 
@@ -1373,8 +1385,9 @@ namespace SecondFace.Game.Fighting
             var ahead = StepTime / Mathf.Max(1e-3f, Rate);
             var soonL = !liftL && RecordDown(true, ahead) == false; var soonR = !liftR && RecordDown(false, ahead) == false;
             var drawn = _drawnAt == Time.frameCount - 1 && !_drawnAgain;
-            var wantL = Place(ref _fl, ref _fr, _footL.position, eL, dt, pin, k, liftL, liftR, _loadedL, waitL, soonL, BallOff(_footL, _ballL), yawL, drawn, _drawnAnkL);
-            var wantR = Place(ref _fr, ref _fl, _footR.position, eR, dt, pin, k, liftR, liftL, !_loadedL, waitR, soonR, BallOff(_footR, _ballR), yawR, drawn, _drawnAnkR);
+            var pastL = Past(_fl, _upL, _loL, _footL); var pastR = Past(_fr, _upR, _loR, _footR);
+            var wantL = Place(ref _fl, ref _fr, _footL.position, eL, dt, pin, k, liftL, liftR, _loadedL, waitL, soonL, BallOff(_footL, _ballL), yawL, drawn, _drawnAnkL, pastL);
+            var wantR = Place(ref _fr, ref _fl, _footR.position, eR, dt, pin, k, liftR, liftL, !_loadedL, waitR, soonR, BallOff(_footR, _ballR), yawR, drawn, _drawnAnkR, pastR);
             // (K1 b (2); item 1, 2026-12-04) the crossfade's carry is decided once both feet are held, after this frame's pins are set: decided
             // before them, a crossfade from a state that does not pin (a blow into its idle) found no pin, carried nothing and never looked again
             if (pin) Carries(k);
@@ -1443,7 +1456,7 @@ namespace SecondFace.Game.Fighting
 
         /// <summary>Where a foot goes (its ankle): down on its ground where the clip has it down (<paramref name="e"/>: its lowest
         /// sole point over its ground now), held, stepped or following as <see cref="Feet"/> says.</summary>
-        private Vector3 Place(ref Foot f, ref Foot o, Vector3 a, float e, float dt, bool pin, float k, bool lifted, bool otherLifted, bool loaded, bool wait, bool soon, Vector3 ballOff, float takeYaw, bool haveDrawn, Vector3 drawn)
+        private Vector3 Place(ref Foot f, ref Foot o, Vector3 a, float e, float dt, bool pin, float k, bool lifted, bool otherLifted, bool loaded, bool wait, bool soon, Vector3 ballOff, float takeYaw, bool haveDrawn, Vector3 drawn, bool past)
         {
             // (a foot the clip's own record lifts is left as the clip has it, wherever its sole stands)
             var down = lifted ? 0f : Mathf.Clamp01((0.04f - e) / 0.02f);
@@ -1474,7 +1487,10 @@ namespace SecondFace.Game.Fighting
                 // (R6, ruled 2026-12-19) nor while the take's own record lifts the other (otherLifted): no step begins then; the foot holds
                 // and steps once the other has landed. Stepped then, into the yield from a duck, the standing foot went up on a step's arc
                 // while the take had the other in the air: both feet off the ground for three frames (FeetTrace74, the gate's order)
-                if (far > reach && o.Stepping) o.Hurry = true;
+                // (hurry, ruled 2026-12-19) and only when the waiting foot is beyond its own leg's reach (past): short of that it waits
+                // for the other's whole step. Hurried whenever it had drifted past a step's trigger (StepReach), each foot hurried the
+                // other in turn and, a hurried step landing short ((h)), both shuffled about ten steps into the yield (p72d5, FA01)
+                if (far > reach && o.Stepping) { if (past) o.Hurry = true; }
                 else if (speed > 0.1f)
                 {
                     // the clip slides it (a crossfade between stances): it stays, and steps once the new place is far enough
@@ -1495,7 +1511,7 @@ namespace SecondFace.Game.Fighting
             if (f.Carry)
             {
                 // (K1 b (2), N1 a) carried over the crossfade to the incoming state's own plant, lifted from the crossfade's start
-                var u = Mathf.InverseLerp(f.CarryT0, f.CarryT1, Time.time); var s = u * u * (3f - 2f * u);
+                var u = Mathf.InverseLerp(f.CarryT0, f.CarryT1, Now); var s = u * u * (3f - 2f * u);
                 f.Pin = Vector3.Lerp(f.From, f.CarryTo, s);
                 f.Lift = StepLift * k * Mathf.Sin(Mathf.PI * u);
                 if (u >= 1f) { f.Carry = false; f.Stepping = false; f.Pin = f.CarryTo; }
@@ -1523,6 +1539,11 @@ namespace SecondFace.Game.Fighting
             want.y += f.Lift;
             return want;
         }
+
+        /// <summary>Whether a held foot's pin lies beyond its leg's reach: the hip joint to the pin (at the ankle's height) longer than
+        /// the thigh and the shin.</summary>
+        private static bool Past(Foot f, Transform up, Transform lo, Transform foot) => f.Pinned && up != null && lo != null && foot != null
+            && Vector3.Distance(up.position, new Vector3(f.Pin.x, foot.position.y, f.Pin.z)) > Vector3.Distance(up.position, lo.position) + Vector3.Distance(lo.position, foot.position);
 
         private static void Step(ref Foot f) { f.Stepping = true; f.From = f.Pin; f.T = 0f; f.TU = 0f; f.Hurry = false; }
 
@@ -1634,13 +1655,13 @@ namespace SecondFace.Game.Fighting
             if (Set.HipsOf(s.ClipFor(Female), _skel, tEnd, out var hl, out var hr)) { rL = Reach(_fl, hl, pl, _upL, _loL, _footL); rR = Reach(_fr, hr, pr, _upR, _loR, _footR); }
             var leftFirst = rL > 1f || rR > 1f ? rL >= rR : dL >= dR;
             var liftL = dL > hold && leftFirst; var liftR = dR > hold && !liftL;
-            if (liftL) Carry(ref _fl, toL, Time.time + Mathf.Max(left, StepTime));
-            if (liftR) Carry(ref _fr, toR, Time.time + Mathf.Max(left, StepTime));
+            if (liftL) Carry(ref _fl, toL, Now + Mathf.Max(left, StepTime));
+            if (liftR) Carry(ref _fr, toR, Now + Mathf.Max(left, StepTime));
         }
 
         private void Carry(ref Foot f, Vector3 to, float t1)
         {
-            f.Carry = true; f.Stepping = true; f.Hurry = false; f.From = f.Pin; f.CarryTo = to; f.CarryT0 = Time.time; f.CarryT1 = t1;
+            f.Carry = true; f.Stepping = true; f.Hurry = false; f.From = f.Pin; f.CarryTo = to; f.CarryT0 = Now; f.CarryT1 = t1;
         }
 
         // ------------------------------------------------------------------------------------------- springs
