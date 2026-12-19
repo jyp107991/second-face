@@ -243,12 +243,6 @@ namespace SecondFace.Game.People
         private float _lastEL, _lastER;
         public Vector2 PitchLow = new Vector2(0.04f, 0.10f);
 
-        private void Toes(Transform toe, Quaternion toeRest, float e)
-        {
-            var w = Mathf.Clamp01((PitchLow.y - e) / (PitchLow.y - PitchLow.x));
-            if (w > 0f && toe != null) toe.localRotation = Quaternion.Slerp(toe.localRotation, toeRest, w);
-        }
-
         private void Pitch(Transform foot, Transform toe, Quaternion toeRest, Vector3 heel, Vector3 ball, float e)
         {
             var w = Mathf.Clamp01((PitchLow.y - e) / (PitchLow.y - PitchLow.x));
@@ -571,8 +565,10 @@ namespace SecondFace.Game.People
                 // onto broad men came down with the foot pointed 60° down, its toe tip 14 cm under the ground: lifted onto
                 // it and held, the heel 25 cm up, W2, 2026-11-06); at push-off the ankle is high and the foot is left be
                 // the foot's pitch only as it comes down to land (not once held: at push-off it lifted the toe off the ground)
-                if (eL < _lastEL) Pitch(_footL, _toeL, _toeRestL, _heelL, _ballL, eL); else Toes(_toeL, _toeRestL, eL);
-                if (eR < _lastER) Pitch(_footR, _toeR, _toeRestR, _heelR, _ballR, eR); else Toes(_toeR, _toeRestR, eR);
+                // (rising or level, the clip's own toe bend is kept: straightened to rest as the heel rose, the toes' row stayed
+                // down while the forefoot turned about it at 435-550 °/s and the ball swept along the ground, W1, 2026-12-19)
+                if (eL < _lastEL) Pitch(_footL, _toeL, _toeRestL, _heelL, _ballL, eL);
+                if (eR < _lastER) Pitch(_footR, _toeR, _toeRestR, _heelR, _ballR, eR);
                 _lastEL = eL; _lastER = eR;
                 var dipL = SoleOver(_footL, _toeL, _heelL, _backL, _ballL, _tipL, gL) + (wantL.y - _footL.position.y);
                 var dipR = SoleOver(_footR, _toeR, _heelR, _backR, _ballR, _tipR, gR) + (wantR.y - _footR.position.y);
