@@ -190,8 +190,12 @@ namespace SecondFace.Tests
         /// states of its gate that one does; none: every arms class), the state it enters standing and crouched (CombatMotion.Next; ruled
         /// 2026-12-02: every state a clip actually enters, the cover hold when it is played crouched) and the offset that
         /// state expects (a loop's mean, a one-shot's start): residualApply = |the end applied - it|, residualBake = |the end baked - it|,
-        /// each the worst over them, at the reference body (cm). choice: the smaller; a clip that turns: Apply; nothing entered: none.</summary>
-        private static void Residuals(SortedDictionary<string, JObject> rows)
+        /// each the worst over them, at the reference body (cm). choice: the smaller; a clip that turns: Apply; nothing entered: none.
+        /// Each residual is read under its own mode (item (i), 2026-12-19): the end applied from the clip played applied, the end baked
+        /// from the clip played baked, the import and its in-memory copy with Root Transform Position (XZ) Bake Into Pose the other way
+        /// (under a 'take' root basis the transform's start against the pose moves with that setting, so an end read under the other
+        /// mode is not that mode's end); applyEnd and bakeEnd record them. A clip with no copy (a turn) reads both from its import.</summary>
+        private static void Residuals(SortedDictionary<string, JObject> rows, Dictionary<string, JArray> otherMode)
         {
             var arms = ((Arms[])System.Enum.GetValues(typeof(Arms))).ToList();
             var chosen = new Dictionary<(Arms, bool), HashSet<string>>();
@@ -220,10 +224,17 @@ namespace SecondFace.Tests
                 if (row.Value<bool>("loop")) continue;
                 var hs = row.Value<double>("humanScale"); var set = row.Value<string>("set");
                 double ra = -1, rb = -1; var enters = new SortedSet<string>(System.StringComparer.Ordinal);
-                foreach (JObject w in row["windows"])
+                var mine = (JArray)row["windows"]; otherMode.TryGetValue(name, out var oth);
+                var applied = row.Value<string>("xz") == nameof(RootXZ.Apply);
+                for (var wi = 0; wi < mine.Count; wi++)
                 {
+                    var w = (JObject)mine[wi];
                     if (w["offEndApplied"] == null) continue;
-                    var ap = Norm(w["offEndApplied"], hs); var bk = Norm(w["offEndKept"], hs);
+                    var wo = oth == null ? w : (JObject)oth[wi];
+                    if (wo.Value<string>("state") != w.Value<string>("state") || wo["offEndApplied"] == null) throw new System.InvalidOperationException($"{name}: the copy's windows are not the import's");
+                    var wa = applied ? w : wo; var wb = applied ? wo : w;
+                    if (oth != null) { w["applyEnd"] = wa["offEndApplied"]; w["bakeEnd"] = wb["offEndKept"]; }
+                    var ap = Norm(wa["offEndApplied"], hs); var bk = Norm(wb["offEndKept"], hs);
                     foreach (var sn in w["state"].Value<string>().Split('+'))
                     {
                         var s = CombatMotion.State(sn);
@@ -272,9 +283,10 @@ namespace SecondFace.Tests
             var paths = new SortedDictionary<string, JObject>(System.StringComparer.Ordinal);
             var pathWrong = new List<string>();
             var missing = new List<string>();
+            var otherMode = new Dictionary<string, JArray>(System.StringComparer.Ordinal);
             for (var b0 = 0; b0 < clips.Count; b0 += Batch)
             {
-                var runs = new List<(MotionClip C, AnimationClip Clip, Mover M, PlayableGraph G, GameObject Go, bool Loop, float Scale)>();
+                var runs = new List<(MotionClip C, AnimationClip Clip, Mover M, PlayableGraph G, GameObject Go, bool Loop, float Scale, bool Other)>();
                 foreach (var mc in clips.Skip(b0).Take(Batch))
                 {
                     var path = $"{CombatMotion.Folder}/{mc.Name}.fbx";
@@ -284,21 +296,39 @@ namespace SecondFace.Tests
                     var model = AssetDatabase.LoadAssetAtPath<GameObject>(path);
                     if (clip == null || own == null || !own.isHuman || model == null) { missing.Add(mc.Name); continue; }
                     var side = JObject.Parse(File.ReadAllText($"{CombatMotion.Folder}/{mc.Name}.json"));
-                    var go = (GameObject)Object.Instantiate(model, new Vector3(runs.Count * 4f, 0f, 0f), Quaternion.identity, holder.transform);
-                    var a = go.GetComponent<Animator>() ?? go.AddComponent<Animator>();
-                    a.avatar = own; a.runtimeAnimatorController = null; a.applyRootMotion = true; a.cullingMode = AnimatorCullingMode.AlwaysAnimate; a.enabled = true; a.Rebind();
-                    var mv = go.AddComponent<Mover>();
-                    mv.A = a; mv.Turn = mc.Turn;
-                    mv.FL = a.GetBoneTransform(HumanBodyBones.LeftFoot); mv.FR = a.GetBoneTransform(HumanBodyBones.RightFoot);
-                    mv.TL = a.GetBoneTransform(HumanBodyBones.LeftToes); mv.TR = a.GetBoneTransform(HumanBodyBones.RightToes);
-                    if (mv.TL == null || mv.TR == null) { missing.Add(mc.Name + " (no toes)"); Object.DestroyImmediate(go); continue; }
-                    var g = PlayableGraph.Create("rmt_" + mc.Name); g.SetTimeUpdateMode(DirectorUpdateMode.GameTime);
-                    var o = AnimationPlayableOutput.Create(g, "o", a);
-                    var cp = AnimationClipPlayable.Create(g, clip); cp.SetApplyFootIK(false); cp.SetSpeed(1f); cp.SetTime(0f); cp.SetDuration(clip.length);
-                    o.SetSourcePlayable(cp);
-                    mv.Cp = cp;
-                    g.Play();
-                    runs.Add((mc, clip, mv, g, go, side.Value<bool?>("loop") ?? false, a.humanScale));
+                    var loop = side.Value<bool?>("loop") ?? false;
+                    // (item (i), 2026-12-19) a one-shot that does not turn plays twice: as imported, and as an in-memory copy with its Root
+                    // Transform Position (XZ) Bake Into Pose the other way, so that each residual is read under its own mode (Residuals)
+                    var plays = new List<(AnimationClip Clip, bool Other)> { (clip, false) };
+                    if (!loop && !mc.Turn)
+                    {
+                        var oc = Object.Instantiate(clip); var os = AnimationUtility.GetAnimationClipSettings(oc);
+                        os.loopBlendPositionXZ = !os.loopBlendPositionXZ; AnimationUtility.SetAnimationClipSettings(oc, os);
+                        plays.Add((oc, true));
+                    }
+                    foreach (var (pc, other) in plays)
+                    {
+                        var go = (GameObject)Object.Instantiate(model, new Vector3(runs.Count * 4f, 0f, 0f), Quaternion.identity, holder.transform);
+                        var a = go.GetComponent<Animator>() ?? go.AddComponent<Animator>();
+                        a.avatar = own; a.runtimeAnimatorController = null; a.applyRootMotion = true; a.cullingMode = AnimatorCullingMode.AlwaysAnimate; a.enabled = true; a.Rebind();
+                        var mv = go.AddComponent<Mover>();
+                        mv.A = a; mv.Turn = mc.Turn;
+                        mv.FL = a.GetBoneTransform(HumanBodyBones.LeftFoot); mv.FR = a.GetBoneTransform(HumanBodyBones.RightFoot);
+                        mv.TL = a.GetBoneTransform(HumanBodyBones.LeftToes); mv.TR = a.GetBoneTransform(HumanBodyBones.RightToes);
+                        if (mv.TL == null || mv.TR == null)
+                        {
+                            missing.Add(mc.Name + " (no toes)"); Object.DestroyImmediate(go);
+                            foreach (var (xc, xo) in plays) if (xo) Object.DestroyImmediate(xc);
+                            break;
+                        }
+                        var g = PlayableGraph.Create("rmt_" + mc.Name + (other ? "_other" : "")); g.SetTimeUpdateMode(DirectorUpdateMode.GameTime);
+                        var o = AnimationPlayableOutput.Create(g, "o", a);
+                        var cp = AnimationClipPlayable.Create(g, pc); cp.SetApplyFootIK(false); cp.SetSpeed(1f); cp.SetTime(0f); cp.SetDuration(pc.length);
+                        o.SetSourcePlayable(cp);
+                        mv.Cp = cp;
+                        g.Play();
+                        runs.Add((mc, pc, mv, g, go, loop, a.humanScale, other));
+                    }
                 }
                 yield return null;
                 foreach (var r in runs) r.M.On = true;
@@ -313,6 +343,8 @@ namespace SecondFace.Tests
                     foreach (var grp in states.GroupBy(s => s.Loop ? (0f, 1f) : (s.From, s.Cut)))
                         windows.Add(Window(r.M.Frames, string.Join("+", grp.Select(s => s.Name)), grp.Key.Item1, grp.Key.Item2, len, r.Loop));
                     if (states.Count == 0) windows.Add(Window(r.M.Frames, "(no state: whole)", 0f, 1f, len, r.Loop));
+                    // (item (i)) the copy played the other way: its windows feed Residuals only
+                    if (r.Other) { otherMode[name] = windows; r.G.Destroy(); Object.DestroyImmediate(r.Go); Object.DestroyImmediate(r.Clip); continue; }
                     // (ruled 2026-12-03, P4) each state that applies this clip's root: its window's per-frame path
                     if (r.C.XZ == RootXZ.Apply)
                         foreach (var grp in states.GroupBy(s => s.Loop ? (0f, 1f) : (s.From, s.Cut)))
@@ -340,13 +372,13 @@ namespace SecondFace.Tests
             }
             Object.Destroy(holder);
             Time.captureDeltaTime = keep;
-            Residuals(rows);
+            Residuals(rows, otherMode);
             var sb = new StringBuilder();
             sb.Append("{\n");
             sb.Append(" \"what\": \"The combat clips' step events, for the root-motion rule (docs/COMBAT.md, Root motion: the min-residual rule): each one-shot is baked or applied by whichever leaves the transform nearer where the state it enters expects it (choice, from residualApply and residualBake); loops bake; a clip that turns applies. Read by CombatMotionTests.RootMotionAgreesWithEachClipsTravel; a row whose fbx_sha256 is not its clip's .fbx is stale.\",\n");
             sb.Append(" \"generator\": \"SecondFace.Tests.RootMotionTableTests.WriteTheRootMotionStepTable (PlayMode, Explicit: run by name, commit the result)\",\n");
             sb.Append(" \"generated\": \"" + System.DateTime.UtcNow.ToString("yyyy-MM-dd", Iv) + "\",\n");
-            sb.Append(" \"method\": \"each clip on its own actor (the .fbx's model and avatar), 1/60 s steps, speed 1, no foot IK, root XZ (and yaw where it turns) applied as Fighter.OnAnimatorMove does; per window (state From..Cut; a loop or a clip no state plays: whole). Contact (the gate's, MotionProbe F4): a foot is down while its ankle is within 2 cm of the lowest it has been in the window; a step event: a foot lifts and lands 1 cm or more, flat, from where it lifted; open: lifted, not landed by the window's end. ball*: the same on the toe joints (the balls of the feet). Lengths in cm on the clip's own actor (humanScale given); off*: the feet's midpoint minus the transform, flat, in the transform's frame (x right, z forward): at the window's start, its end, its end had the transform stayed (baked), a loop's mean. steps/open/ballOpen per clip: the most over its windows. offEndApplied: the end had the root been applied, the transform carried by the body's centre of mass (import-independent; applyCheck: its distance from the measured end, 0 for a clip imported applied); offEndKept: the end baked. residualApply/residualBake (cm at the reference body, 0.935 m hips: each offset over its actor's humanScale): the end against the offset the entered state expects (a loop's offMean, a one-shot's offStart), the worst over every state, sex and arms class that plays the clip (the choosers'; a state no chooser gives: its gate's; else all), standing and crouched (CombatMotion.Next); enters: those states. choice: the smaller (turn: Apply; nothing entered: null). xz: the import when measured (rootNet and offEnd depend on it).\",\n");
+            sb.Append(" \"method\": \"each clip on its own actor (the .fbx's model and avatar), 1/60 s steps, speed 1, no foot IK, root XZ (and yaw where it turns) applied as Fighter.OnAnimatorMove does; per window (state From..Cut; a loop or a clip no state plays: whole). Contact (the gate's, MotionProbe F4): a foot is down while its ankle is within 2 cm of the lowest it has been in the window; a step event: a foot lifts and lands 1 cm or more, flat, from where it lifted; open: lifted, not landed by the window's end. ball*: the same on the toe joints (the balls of the feet). Lengths in cm on the clip's own actor (humanScale given); off*: the feet's midpoint minus the transform, flat, in the transform's frame (x right, z forward): at the window's start, its end, its end had the transform stayed (baked), a loop's mean. steps/open/ballOpen per clip: the most over its windows. offEndApplied: the end had the root been applied, the transform carried by the body's centre of mass (import-independent; applyCheck: its distance from the measured end, 0 for a clip imported applied); offEndKept: the end baked. residualApply/residualBake (cm at the reference body, 0.935 m hips: each offset over its actor's humanScale): the end against the offset the entered state expects (a loop's offMean, a one-shot's offStart), the worst over every state, sex and arms class that plays the clip (the choosers'; a state no chooser gives: its gate's; else all), standing and crouched (CombatMotion.Next); enters: those states. choice: the smaller (turn: Apply; nothing entered: null). xz: the import when measured (rootNet and offEnd depend on it). Each residual under its own mode (2026-12-19): residualApply from the clip played applied, residualBake from it played baked, the import and an in-memory copy with Root Transform Position (XZ) Bake Into Pose the other way (a turn: both from its import); applyEnd/bakeEnd: the ends they are read from.\",\n");
             sb.Append(" \"clips\": {\n");
             var k = 0;
             foreach (var (name, row) in rows) sb.Append("  ").Append(JsonConvert.ToString(name)).Append(": ").Append(row.ToString(Formatting.None)).Append(++k < rows.Count ? ",\n" : "\n");

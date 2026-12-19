@@ -208,7 +208,11 @@ Loops are baked; a clip that turns applies its root (its turn and its travel tog
 not judged. The residuals are measured, never listed by name: `tools/unity/motion/root_motion_steps.json`, written by the Explicit
 PlayMode test `RootMotionTableTests.WriteTheRootMotionStepTable` (each clip on its own actor at 1/60 s; per window the step events by
 the gate's foot contact and on the balls of the feet, the feet's and the root's travel, and the feet's offset from the transform at
-the start, the end baked and the end applied), one row per clip with the SHA-256 of its .fbx. `CombatMotionTests.RootMotionAgreesWithEachClipsTravel`
+the start, the end baked and the end applied), one row per clip with the SHA-256 of its .fbx. Each residual is read under its own
+mode (2026-12-19): the end applied from the clip played applied, the end baked from it played baked, the import and an in-memory
+copy with Root Transform Position (XZ) Bake Into Pose the other way; under the 'Original' root basis the transform's start against
+the pose moves with that setting, so an end read under the other mode is not that mode's end, and a clip near the boundary had no
+fixed point (step_fwd_u_7717). `CombatMotionTests.RootMotionAgreesWithEachClipsTravel`
 fails a one-shot with no row, a row whose hash is not its .fbx's, and an import against the table's choice. When a clip is added or
 changed, run the generator by name and commit the table it writes. A played clip that ends applied gives the battle its body's place
 at its end (the step mechanism, `Battle.Shifted`, ruled 2026-12-02): always, however short, at no AP and drawing no held shot; the
