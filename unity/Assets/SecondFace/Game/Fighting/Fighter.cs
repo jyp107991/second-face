@@ -289,6 +289,8 @@ namespace SecondFace.Game.Fighting
             _ambient = GetComponent<Ambient>();
             _gaze = GetComponent<Gaze>();
             _clear = GetComponent<ArmClearance>();
+            // (item 3b) the legs' half of the late pass, before the arms' clearance
+            if (GetComponent<FighterLegs>() == null) gameObject.AddComponent<FighterLegs>();
             _agent = Body != null ? Body.GetComponent<NavMeshAgent>() : null;
             if (_gaze != null) { _gazeYaw0 = _gaze.MaxNeckYaw; _gazeRoll0 = _gaze.MaxRoll; }
             _hasSneak = _hasSneakRate = false;
@@ -1113,8 +1115,18 @@ namespace SecondFace.Game.Fighting
             Debug.Log($"Fighter: {name}'s {_applied} restarted: first write f{Time.frameCount} at t {tNow:0.000} (from {_restartT0:0.000}, {k} frame(s) in, {dtN:0.0000}/frame), jumped {jump * 1000f:0.0} mm against the clip's {allowed * 1000f:0.0} mm{(excess > 0.5f ? " POP" : "")} (S1)");
         }
 
-        private void LateUpdate()
+        /// <summary>
+        /// The late pass's first half (item 3b, 2026-12-19), run by <see cref="FighterLegs"/> at order 8, before the arms' clearance
+        /// batch (ClearanceSystem, 9): the play's bookkeeping and the legs (<see cref="Feet"/>: the hips' sink onto the ground and the
+        /// legs' IK). The clearance reads the hips and thighs where this frame draws them; run at 30, after it, Feet moved them once
+        /// the arms had been held off the clip's thighs (a crouch's arms pushed against thighs that were then lowered and turned,
+        /// docs/MOTION_ROOT_CAUSE.md). The hit reactions, the hands and the ankles' record stay at 30 (<see cref="LateUpdate"/>).
+        /// Once a frame; without a FighterLegs, LateUpdate runs it.
+        /// </summary>
+        internal void LegsPass()
         {
+            if (_legsFrame == Time.frameCount) return;
+            _legsFrame = Time.frameCount; _handsDue = false;
             _animFrame = Time.frameCount;
             OffError = -1f; MainError = -1f; ButtError = -1f; _aimHoldW = 0f;
             if (!Ready || _a == null || !_a.enabled) { FollowApplied(); HoldBound(); Flush(); return; }
@@ -1136,6 +1148,19 @@ namespace SecondFace.Game.Fighting
             if (Drawn.Again(_a)) _drawnAgain = true;   // (L4) the first frame drawn again by the body's one signal (a frame unread counts as unseen)
             if (_pausedPlant && _fullW > 0.01f) Feet(Smooth(_fullW), dt, Pins(CombatMotion.State(Current)?.Gate));
             else { _fl = default; _fr = default; _sink = 0f; }
+            _handsDue = true;
+        }
+
+        private int _legsFrame = -1;
+        private bool _handsDue;
+
+        /// <summary>The late pass's second half, at 30: the hit reactions, the hands, the ankles' record (the first half: <see cref="LegsPass"/>).</summary>
+        private void LateUpdate()
+        {
+            LegsPass();
+            if (!_handsDue) return;
+            _handsDue = false;
+            var dt = Time.deltaTime;
             Springs(dt);
             Hands(dt);
             // (item 1) each ankle where this frame draws it (the last of the people's passes): a pin set next frame starts there
