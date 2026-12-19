@@ -173,7 +173,7 @@
    "held_keys": 76,
    "max_shift_cm": 1.22,
    "out_of_reach_keys": 0,
-   "foot_pitched_keys": 3,
+   "foot_pitched_keys": 2,
    "foot_pitched_max_deg": 0.0,
    "pivots": {
     "Left": {

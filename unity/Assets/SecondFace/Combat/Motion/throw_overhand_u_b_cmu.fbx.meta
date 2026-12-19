@@ -297,7 +297,7 @@ ModelImporter:
       scale: {x: 1, y: 1, z: 1}
     - name: Hips
       parentName: throw_overhand_u_b_cmu(Clone)
-      position: {x: 0, y: -0.00000011920929, z: -1.0316892}
+      position: {x: 0, y: -0.00000011920929, z: -1.031689}
       rotation: {x: 0.0016836134, y: -0.70710474, z: 0.70710474, w: -0.0016836134}
       scale: {x: 1, y: 1, z: 1}
     - name: LeftHipJoint
@@ -314,17 +314,17 @@ ModelImporter:
       parentName: LeftUpperLeg
       position: {x: 0.0000000064262533, y: 0.41038525, z: 0.0000000025149838}
       rotation: {x: 0.0000000092673975, y: -0.00000023552036, z: 0.00000021822684, w: 1}
-      scale: {x: 0.9999999, y: 1, z: 0.99999994}
+      scale: {x: 0.9999999, y: 1, z: 1}
     - name: LeftFoot
       parentName: LeftLowerLeg
-      position: {x: 0.000000008645975, y: 0.44383892, z: -0.000000015781554}
-      rotation: {x: 0.00000018539032, y: 0.7567238, z: -0.6524175, w: -0.04148019}
-      scale: {x: 0.99999994, y: 1.0000004, z: 1.0000001}
+      position: {x: 0.0000000011953656, y: 0.44383886, z: -8.804051e-10}
+      rotation: {x: 0.00000017411426, y: 0.7567238, z: -0.6524175, w: -0.04148018}
+      scale: {x: 0.9999999, y: 1.0000002, z: 0.99999994}
     - name: LeftToes
       parentName: LeftFoot
-      position: {x: -0.000000020489097, y: 0.13407944, z: 0.00000012526289}
-      rotation: {x: 0.07375563, y: -0.029330902, z: 0.029330876, w: 0.99641335}
-      scale: {x: 0.99999994, y: 0.99999994, z: 0.99999994}
+      position: {x: 0.0000000018626451, y: 0.13407947, z: 0.00000005727634}
+      rotation: {x: 0.07375564, y: -0.029330907, z: 0.02933088, w: 0.99641335}
+      scale: {x: 0.99999994, y: 1, z: 0.99999994}
     - name: RightHipJoint
       parentName: Hips
       position: {x: 0, y: 0, z: 0}
@@ -451,6 +451,6 @@ ModelImporter:
   importBlendShapeDeformPercent: 1
   remapMaterialsIfMaterialImportModeIsNone: 0
   additionalBone: 0
-  userData: stood-2 4f8c4189665775d996e00017ff8a8106314c003f59deed6a97e1d8749e7525a9
+  userData: stood-2 4c666f2326168f898003609018345ea74a19d5d99d0d8981cc11140314c4e279
   assetBundleName: 
   assetBundleVariant: 

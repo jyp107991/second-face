@@ -308,22 +308,22 @@ ModelImporter:
     - name: LeftUpperLeg
       parentName: LeftHipJoint
       position: {x: 0.0000000055879354, y: 0.17000034, z: 0.000000011175871}
-      rotation: {x: -0.00000032894985, y: 0.39951798, z: -0.5183802, w: 0.7560868}
-      scale: {x: 1.0000001, y: 1, z: 0.99999994}
+      rotation: {x: -0.00000037401617, y: 0.399518, z: -0.5183802, w: 0.7560868}
+      scale: {x: 1.0000004, y: 1.0000001, z: 1}
     - name: LeftLowerLeg
       parentName: LeftUpperLeg
-      position: {x: -0.000000008993181, y: 0.34130424, z: 3.3069192e-10}
-      rotation: {x: -0.00000002170963, y: 0.0000007027494, z: -0.0000006955954, w: 1}
-      scale: {x: 1, y: 1, z: 1}
+      position: {x: 0.000000017376568, y: 0.3413042, z: 4.5670134e-10}
+      rotation: {x: -0.000000021709631, y: 0.00000070274933, z: -0.0000006955954, w: 1}
+      scale: {x: 1, y: 1, z: 0.9999999}
     - name: LeftFoot
       parentName: LeftLowerLeg
-      position: {x: -0.000000005275063, y: 0.40702125, z: -0.00000004827226}
-      rotation: {x: -0.0000005996617, y: 0.810107, z: -0.576679, w: -0.10567898}
-      scale: {x: 0.99999994, y: 0.99999994, z: 0.9999999}
+      position: {x: 0.0000000034226786, y: 0.40702114, z: 0.0000000010643171}
+      rotation: {x: -0.0000006088168, y: 0.81010705, z: -0.57667893, w: -0.105679125}
+      scale: {x: 0.9999997, y: 1, z: 0.99999976}
     - name: LeftToes
       parentName: LeftFoot
-      position: {x: -0.000000014901161, y: 0.12054673, z: -0.000000024214387}
-      rotation: {x: 0.16505842, y: -0.0747266, z: 0.0747267, w: 0.9806057}
+      position: {x: -0.000000014901161, y: 0.12054673, z: 0.000000057742}
+      rotation: {x: 0.16505842, y: -0.074726604, z: 0.0747267, w: 0.9806057}
       scale: {x: 1.0000001, y: 1, z: 1.0000001}
     - name: RightHipJoint
       parentName: Hips
@@ -451,6 +451,6 @@ ModelImporter:
   importBlendShapeDeformPercent: 1
   remapMaterialsIfMaterialImportModeIsNone: 0
   additionalBone: 0
-  userData: stood-2 da71592713eb59131bb11b8393d4f84ae27f770a5a2bd88e49f4bb3578b5fcc8
+  userData: stood-2 9644bfb858dd98a8fb6657eebabf838f8c59608ab59058b50fd73e20a2597ede
   assetBundleName: 
   assetBundleVariant: 

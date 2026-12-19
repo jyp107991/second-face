@@ -284,7 +284,7 @@
    "held_keys": 169,
    "max_shift_cm": 3.74,
    "out_of_reach_keys": 0,
-   "foot_pitched_keys": 6,
+   "foot_pitched_keys": 5,
    "foot_pitched_max_deg": 21.0,
    "pivots": {
     "Left": {

@@ -96,8 +96,8 @@
  "frame": {
   "yaw_deg": 186.807,
   "origin_m": [
-   -0.2556,
-   -2.2575
+   -0.2558,
+   -2.2576
   ],
   "ref": "step_narrow_u_crouchedid",
   "note": "origin and +Z: the step's own first-key centre of mass and body orientation",

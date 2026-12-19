@@ -297,7 +297,7 @@ ModelImporter:
       scale: {x: 1, y: 1, z: 1}
     - name: Hips
       parentName: melee_thrust_built(Clone)
-      position: {x: 0, y: -0.000000118380306, z: -0.9870715}
+      position: {x: 0, y: -0.0000001183803, z: -0.9870715}
       rotation: {x: -0.036173835, y: 0.4341165, z: 0.89941597, w: -0.03584921}
       scale: {x: 0.99999994, y: 1, z: 1}
     - name: Spine
@@ -394,17 +394,17 @@ ModelImporter:
       parentName: RightUpperLeg
       position: {x: 0.000000016576756, y: 0.428571, z: 7.734169e-11}
       rotation: {x: 0.000000021846823, y: -0.000000029802322, z: -0.0000000018626436, w: 1}
-      scale: {x: 1, y: 0.9999999, z: 1}
+      scale: {x: 1, y: 0.99999994, z: 1}
     - name: RightFoot
       parentName: RightLowerLeg
-      position: {x: 0.000000014847442, y: 0.42856628, z: -0.000000025038569}
-      rotation: {x: -0.014202915, y: -0.84646696, z: 0.5317718, w: 0.022607887}
-      scale: {x: 1, y: 1.0000001, z: 1.0000001}
+      position: {x: 0.000000029748604, y: 0.4285663, z: -0.000000025038569}
+      rotation: {x: -0.014202931, y: -0.846467, z: 0.53177184, w: 0.022607677}
+      scale: {x: 1.0000001, y: 1, z: 1.0000001}
     - name: RightToes
       parentName: RightFoot
-      position: {x: -0.000000005939883, y: 0.14198029, z: -0.000000061363465}
-      rotation: {x: 0.16048089, y: 0.000000043624524, z: -0.000000009965048, w: 0.98703897}
-      scale: {x: 1, y: 0.9999999, z: 1}
+      position: {x: 0.0000000015106978, y: 0.14198029, z: -0.00000005763817}
+      rotation: {x: 0.1604809, y: 0.000000043624528, z: -0.0000000099650475, w: 0.98703897}
+      scale: {x: 1, y: 0.99999994, z: 1}
     armTwist: 0.5
     foreArmTwist: 0.5
     upperLegTwist: 0.5
@@ -426,6 +426,6 @@ ModelImporter:
   importBlendShapeDeformPercent: 1
   remapMaterialsIfMaterialImportModeIsNone: 0
   additionalBone: 0
-  userData: stood-2 9038fa3a01af00f7e695a10bba66f4b55d358308983aee497f0b1fa979236c07
+  userData: stood-2 3db850c995c9b967e807320402261e6c9d8ae87a263d3398957632c5a437ad04
   assetBundleName: 
   assetBundleVariant: 

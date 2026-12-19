@@ -297,7 +297,7 @@ ModelImporter:
       scale: {x: 1, y: 1, z: 1}
     - name: Hips
       parentName: fist_uppercut_r_b_cmu(Clone)
-      position: {x: 0, y: -0.00000012196926, z: -0.8952985}
+      position: {x: 0, y: -0.00000012196918, z: -0.8952977}
       rotation: {x: 0.0008605379, y: -0.70710635, z: 0.70710635, w: -0.0008605379}
       scale: {x: 1, y: 1, z: 1}
     - name: LeftHipJoint
@@ -343,7 +343,7 @@ ModelImporter:
     - name: RightFoot
       parentName: RightLowerLeg
       position: {x: -0.00000003098766, y: 0.3876291, z: 0.000000015769137}
-      rotation: {x: 0.065319546, y: -0.751173, z: 0.6331666, w: -0.17485172}
+      rotation: {x: 0.065319195, y: -0.7511729, z: 0.6331667, w: -0.17485212}
       scale: {x: 1, y: 1, z: 0.99999994}
     - name: RightToes
       parentName: RightFoot
@@ -451,6 +451,6 @@ ModelImporter:
   importBlendShapeDeformPercent: 1
   remapMaterialsIfMaterialImportModeIsNone: 0
   additionalBone: 0
-  userData: stood-2 a09c429f8f8a9e23486c5c495e8c10cbc862a3cd60b9d98c37699a4179b638fd
+  userData: stood-2 4eba8f28aba31e5594f5ce01789d1ceb45de2800e87d7f2d4a7e39de4a7ed770
   assetBundleName: 
   assetBundleVariant: 

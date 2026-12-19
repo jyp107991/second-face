@@ -161,7 +161,7 @@
  "frame": {
   "yaw_deg": 189.384,
   "origin_m": [
-   -0.0461,
+   -0.0464,
    0.123
   ],
   "ref": "step_guardout_f_14421",
@@ -238,7 +238,7 @@
    "held_keys": 51,
    "max_shift_cm": 1.0,
    "out_of_reach_keys": 0,
-   "foot_pitched_keys": 5,
+   "foot_pitched_keys": 3,
    "foot_pitched_max_deg": 0.0,
    "pivots": {
     "Left": {
@@ -286,7 +286,7 @@
    "held_keys": 51,
    "max_shift_cm": 0.01,
    "out_of_reach_keys": 0,
-   "foot_pitched_keys": 3,
+   "foot_pitched_keys": 4,
    "foot_pitched_max_deg": 0.0,
    "pivots": {
     "Left": {

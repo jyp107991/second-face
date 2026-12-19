@@ -75,11 +75,11 @@
   "basis": "centre of mass and body orientation at the first key (as imported now)",
   "cut": 0.92,
   "root_at_cut_m": [
-   -0.072,
+   -0.0718,
    -0.1134
   ],
   "root_at_end_m": [
-   -0.0671,
+   -0.067,
    -0.1127
   ],
   "then": "crouch_rifle_built, crouch_hold_built",

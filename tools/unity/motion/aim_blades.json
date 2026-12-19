@@ -7,26 +7,26 @@
     "m": {
       "state": "rifle_aim",
       "clip": "rifle_aim_cmu",
-      "fbx_sha256": "0f0eea7cf8d309d2ec3aaa74d3faad6f32e7b6f0e83c836bec2e230b2cf23471",
+      "fbx_sha256": "13bceb6a86823fb7a57c689e45104f8a532a21855c634192d3432752547fea4b",
       "body": "Male_Adult_08",
       "gun": "w_carbine556",
       "deg": 1.717,
-      "min": 0.946,
+      "min": 0.947,
       "max": 2.346,
       "frames": 103,
-      "targetFromFront": -0.248
+      "targetFromFront": 1.717
     },
     "f": {
       "state": "rifle_aim",
       "clip": "rifle_aim_cmu",
-      "fbx_sha256": "0f0eea7cf8d309d2ec3aaa74d3faad6f32e7b6f0e83c836bec2e230b2cf23471",
+      "fbx_sha256": "13bceb6a86823fb7a57c689e45104f8a532a21855c634192d3432752547fea4b",
       "body": "Female_Adult_01",
       "gun": "w_carbine556",
       "deg": 2.128,
       "min": -0.088,
       "max": 2.911,
       "frames": 103,
-      "targetFromFront": 0.956
+      "targetFromFront": 2.128
     }
   }
 }

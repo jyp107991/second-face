@@ -297,7 +297,7 @@ ModelImporter:
       scale: {x: 1, y: 1, z: 1}
     - name: Hips
       parentName: dodge_l_accad(Clone)
-      position: {x: 0, y: -0.0000001183086, z: -0.98647}
+      position: {x: 0, y: -0.00000011830812, z: -0.98646605}
       rotation: {x: -0.036173835, y: 0.4341165, z: 0.89941597, w: -0.03584921}
       scale: {x: 0.99999994, y: 1, z: 1}
     - name: Spine
@@ -392,18 +392,18 @@ ModelImporter:
       scale: {x: 0.99999994, y: 0.9999998, z: 0.9999999}
     - name: RightLowerLeg
       parentName: RightUpperLeg
-      position: {x: 0.000000016576754, y: 0.428571, z: 7.73408e-11}
-      rotation: {x: 0.000000021846823, y: -0.000000029802319, z: -0.0000000018626438, w: 1}
-      scale: {x: 1.0000001, y: 0.9999999, z: 0.99999994}
+      position: {x: 0.000000016576756, y: 0.428571, z: 7.734169e-11}
+      rotation: {x: 0.000000021846823, y: -0.000000029802322, z: -0.0000000018626436, w: 1}
+      scale: {x: 1, y: 1, z: 1}
     - name: RightFoot
       parentName: RightLowerLeg
-      position: {x: 0.000000007396855, y: 0.42856634, z: -9.267254e-12}
-      rotation: {x: 0.0020097785, y: -0.8380972, z: 0.54550874, w: -0.0030877525}
-      scale: {x: 1, y: 1.0000001, z: 1.0000001}
+      position: {x: 0.000000022298021, y: 0.42856637, z: 1.0714851e-10}
+      rotation: {x: 0.0019860624, y: -0.8381023, z: 0.5455014, w: -0.0030511483}
+      scale: {x: 1.0000001, y: 1, z: 1.0000001}
     - name: RightToes
       parentName: RightFoot
-      position: {x: 0.0000000015106769, y: 0.14198026, z: -0.000000009209401}
-      rotation: {x: 0.16048089, y: 0.000000043624524, z: -0.0000000099650475, w: 0.98703897}
+      position: {x: 0.0000000015107031, y: 0.14198026, z: -0.000000012934688}
+      rotation: {x: 0.1604809, y: 0.000000043624524, z: -0.000000009965048, w: 0.98703897}
       scale: {x: 1, y: 0.9999999, z: 1}
     armTwist: 0.5
     foreArmTwist: 0.5
@@ -426,6 +426,6 @@ ModelImporter:
   importBlendShapeDeformPercent: 1
   remapMaterialsIfMaterialImportModeIsNone: 0
   additionalBone: 0
-  userData: stood-2 aed8991b2532f775e3fcf3d0382e79184cb95662253e1d8e4a15ca96e70dcd25
+  userData: stood-2 8b084d9e2281a53814cf4149bd250207b6f091e838b179152cf37ac63e4264bd
   assetBundleName: 
   assetBundleVariant: 

@@ -297,7 +297,7 @@ ModelImporter:
       scale: {x: 1, y: 1, z: 1}
     - name: Hips
       parentName: dodge_r_accad(Clone)
-      position: {x: 0, y: -0.000000118645936, z: -0.98929983}
+      position: {x: 0, y: -0.0000001186474, z: -0.9893121}
       rotation: {x: -0.03617385, y: 0.4341165, z: 0.89941597, w: -0.03584924}
       scale: {x: 0.99999994, y: 1, z: 1}
     - name: Spine
@@ -398,7 +398,7 @@ ModelImporter:
     - name: RightFoot
       parentName: RightLowerLeg
       position: {x: 0.000000029748604, y: 0.4285663, z: -0.000000025038569}
-      rotation: {x: -0.049634025, y: -0.8450427, z: 0.52639407, w: 0.079679064}
+      rotation: {x: -0.050542224, y: -0.8451226, z: 0.5259447, w: 0.08121473}
       scale: {x: 1.0000001, y: 1, z: 1.0000001}
     - name: RightToes
       parentName: RightFoot
@@ -426,6 +426,6 @@ ModelImporter:
   importBlendShapeDeformPercent: 1
   remapMaterialsIfMaterialImportModeIsNone: 0
   additionalBone: 0
-  userData: stood-2 73432999b64791e5cfb18c117acb28caeeb928f6595647874f1317f19726fb6d
+  userData: stood-2 53463abe7cb5850b7e593e8bc53f14d79c9e6bc0ea17955c55c92fb9d5ea2392
   assetBundleName: 
   assetBundleVariant: 

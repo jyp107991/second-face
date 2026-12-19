@@ -150,8 +150,8 @@
  "frame": {
   "yaw_deg": 176.968,
   "origin_m": [
-   -0.0245,
-   0.3185
+   -0.0264,
+   0.3189
   ],
   "ref": "rifle_ready_u_built",
   "note": "origin: rifle_ready_u_built's first-key centre of mass; +Z: rifle_aim_cmu's gun line",

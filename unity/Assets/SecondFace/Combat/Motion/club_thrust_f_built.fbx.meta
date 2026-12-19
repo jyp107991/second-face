@@ -297,7 +297,7 @@ ModelImporter:
       scale: {x: 1, y: 1, z: 1}
     - name: Hips
       parentName: club_thrust_f_built(Clone)
-      position: {x: 0, y: -0.00000012191799, z: -0.92016494}
+      position: {x: 0, y: -0.00000012193482, z: -0.9203061}
       rotation: {x: 0.0018028083, y: -0.70710444, z: 0.70710444, w: -0.0018028083}
       scale: {x: 1, y: 1, z: 1}
     - name: LeftHipJoint
@@ -343,7 +343,7 @@ ModelImporter:
     - name: RightFoot
       parentName: RightLowerLeg
       position: {x: -0.000000012473983, y: 0.37213117, z: 0.0000000034828163}
-      rotation: {x: -0.0038648539, y: 0.81833726, z: -0.564147, w: 0.109763496}
+      rotation: {x: -0.0028628649, y: 0.81819636, z: -0.564647, w: 0.108263366}
       scale: {x: 0.99999976, y: 1, z: 0.9999998}
     - name: RightToes
       parentName: RightFoot
@@ -451,6 +451,6 @@ ModelImporter:
   importBlendShapeDeformPercent: 1
   remapMaterialsIfMaterialImportModeIsNone: 0
   additionalBone: 0
-  userData: stood-2 97076fff8952f25f052c9d07ef3e07d1cd6b1bda84939439c6e8fc425d56cac9
+  userData: stood-2 be3951c801531921fea1f4f1d4af9faad320af98e4e9f9205af6f87fce6a4d06
   assetBundleName: 
   assetBundleVariant: 

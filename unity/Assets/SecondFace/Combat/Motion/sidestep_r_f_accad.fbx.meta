@@ -297,7 +297,7 @@ ModelImporter:
       scale: {x: 1, y: 1, z: 1}
     - name: Hips
       parentName: sidestep_r_f_accad(Clone)
-      position: {x: 0, y: -0.00000011920929, z: -0.9485664}
+      position: {x: 0, y: -0.00000011920929, z: -0.94856626}
       rotation: {x: -0.0010071427, y: 0.50860333, z: 0.86099976, w: -0.001007153}
       scale: {x: 1, y: 0.9999999, z: 1}
     - name: Spine
@@ -392,18 +392,18 @@ ModelImporter:
       scale: {x: 0.9999999, y: 0.99999994, z: 0.9999999}
     - name: RightLowerLeg
       parentName: RightUpperLeg
-      position: {x: -0.0000000047669273, y: 0.440551, z: -1.7763568e-15}
-      rotation: {x: 0.00000002185569, y: -0.000000041909544, z: -0.0000000023865132, w: 1}
-      scale: {x: 1, y: 1, z: 0.9999999}
+      position: {x: -0.0000000047669264, y: 0.440551, z: -1.7763568e-15}
+      rotation: {x: 0.00000002185569, y: -0.000000041909548, z: -0.0000000023865134, w: 1}
+      scale: {x: 1.0000001, y: 1, z: 1}
     - name: RightFoot
       parentName: RightLowerLeg
-      position: {x: -0.0000000144942875, y: 0.3614691, z: 0.000000027871096}
+      position: {x: -0.000000014494286, y: 0.36146903, z: -0.000000021107423}
       rotation: {x: -0.000000014424811, y: 0.8228377, z: -0.5682764, w: 0.000000101715294}
-      scale: {x: 1.0000001, y: 1.0000001, z: 1.0000002}
+      scale: {x: 1, y: 1, z: 1.0000002}
     - name: RightToes
       parentName: RightFoot
-      position: {x: -0.000000002948517, y: 0.13900791, z: 0.000000032088167}
-      rotation: {x: 0.26052192, y: 0.000000046260986, z: -0.000000026430062, w: 0.965468}
+      position: {x: 0.0000000045020374, y: 0.13900793, z: 0.000000046989328}
+      rotation: {x: 0.26052192, y: 0.000000046261, z: -0.000000026430063, w: 0.96546793}
       scale: {x: 1, y: 1, z: 1}
     armTwist: 0.5
     foreArmTwist: 0.5
@@ -426,6 +426,6 @@ ModelImporter:
   importBlendShapeDeformPercent: 1
   remapMaterialsIfMaterialImportModeIsNone: 0
   additionalBone: 0
-  userData: stood-2 b9015659285e0d374e2f14d92c720a8ccda9cce55ef594485e708e4ae1647b41
+  userData: stood-2 71e0b9af586d07c5bd4da7b41ff516226be60958f4e3a092347838cb27b16e2a
   assetBundleName: 
   assetBundleVariant: 

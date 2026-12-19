@@ -398,7 +398,7 @@ ModelImporter:
     - name: RightFoot
       parentName: RightLowerLeg
       position: {x: 0.000000029748604, y: 0.4285663, z: -0.000000025038569}
-      rotation: {x: 0.027043816, y: 0.76766074, z: -0.63946193, w: -0.032467645}
+      rotation: {x: 0.027045121, y: 0.76766086, z: -0.63946223, w: -0.032466125}
       scale: {x: 1.0000001, y: 1, z: 1.0000001}
     - name: RightToes
       parentName: RightFoot
@@ -426,6 +426,6 @@ ModelImporter:
   importBlendShapeDeformPercent: 1
   remapMaterialsIfMaterialImportModeIsNone: 0
   additionalBone: 0
-  userData: stood-2 9186640f611e8aa994a0972a567053e7e3a8064bfdb4e1d0c4d8a8c140959887
+  userData: stood-2 39fc81e0a9f1bd4b1146b3047381d16a8cc58f09ed90bd1d04c2fd482ecef063
   assetBundleName: 
   assetBundleVariant: 

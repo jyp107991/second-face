@@ -297,7 +297,7 @@ ModelImporter:
       scale: {x: 1, y: 1, z: 1}
     - name: Hips
       parentName: fist_cross_b_m_cmu(Clone)
-      position: {x: 0, y: -0.00000012197363, z: -0.89533496}
+      position: {x: 0, y: -0.00000012197391, z: -0.8953374}
       rotation: {x: 0.0008605378, y: -0.70710635, z: 0.70710635, w: -0.0008605378}
       scale: {x: 0.9999999, y: 1, z: 0.9999999}
     - name: LeftHipJoint
@@ -343,7 +343,7 @@ ModelImporter:
     - name: RightFoot
       parentName: RightLowerLeg
       position: {x: 0.0000000047844964, y: 0.38762906, z: -4.2776738e-10}
-      rotation: {x: -0.059325404, y: 0.76263714, z: -0.6208564, w: 0.1714732}
+      rotation: {x: -0.059376076, y: 0.76265156, z: -0.62081385, w: 0.17154634}
       scale: {x: 1.0000002, y: 1.0000001, z: 0.99999994}
     - name: RightToes
       parentName: RightFoot
@@ -451,6 +451,6 @@ ModelImporter:
   importBlendShapeDeformPercent: 1
   remapMaterialsIfMaterialImportModeIsNone: 0
   additionalBone: 0
-  userData: stood-2 dc4233e72751d2e082fbed68c9f552052212334da21701498ccba7f00ace1b26
+  userData: stood-2 8677daf4daafd3ce81346393b484e48b9cc46a148ad5cfa7f03a2b77a4eac1bd
   assetBundleName: 
   assetBundleVariant: 

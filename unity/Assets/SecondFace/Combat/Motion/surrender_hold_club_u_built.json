@@ -142,8 +142,8 @@
  "frame": {
   "yaw_deg": 176.968,
   "origin_m": [
-   -0.0245,
-   0.3185
+   -0.0264,
+   0.3189
   ],
   "ref": "rifle_ready_u_built",
   "note": "long_u's frame (the same actor, session and marks)",
@@ -181,7 +181,7 @@
    },
    "Right": {
     "0-41": {
-     "u": 0.2,
+     "u": 0.15,
      "reach_cm": 0.0
     }
    }
@@ -216,7 +216,7 @@
     },
     "Right": {
      "0-41": {
-      "u": 0.2,
+      "u": 0.15,
       "reach_cm": 0.0,
       "from_capture": true
      }
@@ -253,7 +253,7 @@
     },
     "Right": {
      "0-41": {
-      "u": 0.2,
+      "u": 0.15,
       "reach_cm": 0.0,
       "from_capture": true
      }
@@ -330,7 +330,7 @@
   },
   "rhythm_final_hand_shift_cm": {
    "Left": {
-    "p50": 0.077,
+    "p50": 0.076,
     "p98": 0.077
    },
    "Right": {

@@ -297,7 +297,7 @@ ModelImporter:
       scale: {x: 1, y: 1, z: 1}
     - name: Hips
       parentName: fist_hook_l_m_cmu(Clone)
-      position: {x: 0, y: -0.00000012179174, z: -0.8938093}
+      position: {x: 0, y: -0.00000012179206, z: -0.89381194}
       rotation: {x: 0.0008605375, y: -0.70710635, z: 0.70710635, w: -0.0008605375}
       scale: {x: 1, y: 0.99999994, z: 1}
     - name: LeftHipJoint
@@ -451,6 +451,6 @@ ModelImporter:
   importBlendShapeDeformPercent: 1
   remapMaterialsIfMaterialImportModeIsNone: 0
   additionalBone: 0
-  userData: stood-2 2639ab5ac1e745a97bdeaf9174b14dba7ace2f590f155a7358e8225ed2fe5e8d
+  userData: stood-2 73735bb5682747dee2de69534264a0167912429488c289cd12693246dac25478
   assetBundleName: 
   assetBundleVariant: 

@@ -124,7 +124,7 @@
    "held_keys": 128,
    "max_shift_cm": 0.14,
    "out_of_reach_keys": 0,
-   "foot_pitched_keys": 95,
+   "foot_pitched_keys": 97,
    "foot_pitched_max_deg": 0.6,
    "pivots": {
     "Left": {
@@ -161,7 +161,7 @@
    "held_keys": 128,
    "max_shift_cm": 0.16,
    "out_of_reach_keys": 0,
-   "foot_pitched_keys": 97,
+   "foot_pitched_keys": 95,
    "foot_pitched_max_deg": 0.7,
    "pivots": {
     "Left": {

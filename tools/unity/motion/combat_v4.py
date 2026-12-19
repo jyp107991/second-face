@@ -96,6 +96,12 @@ PISTOL_SUPPORT_AT = (-0.032, -0.018, -0.012)   # Core CombatMotion.PistolSupport
 #      captured at that key (recorded on the rows after the mirror), FRONT added only as a tie-break while the captured knee
 #      is near straight (full under 10 deg of flexion, none over 20). Before: the pole was the current knee plus 5 cm of FRONT
 #      on every pass, which compounded (Female1_A07's knees 71 -> 58 cm across over the three passes, 55 after pin_feet).
+#      B73 (main's ruling, 2026-12-19) removed two defects and nothing else: (D1) the bend was stored unsigned, so a capture's
+#      knee bent backward (subject 79's fit, up to 44 deg) was followed as if forward: the signed flexion by the source's own
+#      knee DOF (CMU tibia rx; BVH the hinge rule) now sends a backward one to the body's front; (D2) the tie-break's FRONT was
+#      world-fixed and pointed behind a turned body (turn_180_f_accad): it is the body's front carried by the pelvis. And (b)
+#      every key whose knee still bends backward over 0.5 deg (legs the plant never solves) is solved once more at the end,
+#      hip, ankle and bend kept, toward the body's front (unbend_backward). Knees were bent backward on 10 clips (r74 kneesign).
 #   P1b (P1'b, approved 2026-12-19), the roll-off: in a P1' stance that ends before the clip does (a lift-off), from the last
 #      key at which both sole ends are within ROLLOFF_CM of their heights at the stance's first key, the hold hands over to
 #      the end lower at the stance's last key (the ball when the heel rises, the heel when the toes rise; a heel so taken
@@ -261,6 +267,7 @@ class Rig:
         out = {pb.name: (pb.matrix_basis.to_translation(), pb.matrix_basis.to_quaternion().normalized()) for pb in self.pb}
         last = getattr(self, '_last', None)
         if P2 and last is not None and '_knee' in last: out['_knee'] = last['_knee']
+        if last is not None and '_knee_front' in last: out['_knee_front'] = last['_knee_front']     # (B73: the log's mark)
         return out
 
     def head(self, n): return self.M @ self.pb[n].head
@@ -496,27 +503,168 @@ def still_stances(heel, ball, fps, fl, min_keys=3):
     return out
 
 
+UNBEND_DEG = 0.5     # B73 (b): a knee bent backward by more than this is solved again (clip QA's kneesign limit)
+KPOLE = {}     # B73: the clip's front in the Hips' bind frame (record_knees), for knee_pole and unbend_backward
+
+
+def kpole_front(rig):
+    """B73 (main's ruling D2, 2026-12-19): the body's own front at this key: the bind's front (KPOLE['front'], in the Hips' bind
+    frame) carried by the pelvis as it now stands. It replaces the world-fixed FRONT in the knee's pole only."""
+    return (rig.wrot('Hips') @ KPOLE['front']).normalized()
+
+
+def set_front(rig):
+    """B73: KPOLE['front'] for this clip's rig: the bind's front (up x the hip line from the left hip to the right) in the Hips'
+    bind frame. Returns the bind's front in the world."""
+    bn = rig.arm.data.bones
+    fb = UP.cross((rig.M @ bn['RightUpperLeg'].head_local) - (rig.M @ bn['LeftUpperLeg'].head_local)).normalized()
+    KPOLE['front'] = rig.bind['Hips'].inverted() @ fb
+    return fb
+
+
 def knee_pole(rig, s, row):
-    """The leg IK's pole for side s at this row. B67 P2: the knee as captured (hip to knee, recorded by record_knees), FRONT
-    added only as a tie-break while the captured knee is near straight; else (P2 off, or no record) the current knee plus 5 cm
-    of FRONT, as before."""
+    """The leg IK's pole for side s at this row. B67 P2: the knee as captured (hip to knee, recorded by record_knees), the
+    body's front added only as a tie-break while the captured knee is near straight (full under 10 deg of bend, none over
+    20). B73 (main's ruling, 2026-12-19), the two defects removed and nothing else: (D1) a captured knee bent backward (its
+    signed flexion by the source's own knee DOF under 0: CMU tibia rx, BVH the hinge rule) is not followed: the pole is the
+    body's front; (D2) the tie-break's front is the body's own, carried by the pelvis (kpole_front), not the world-fixed FRONT,
+    which pointed behind a turned body. Else (P2 off, or no record) the current knee plus 5 cm of FRONT, as before."""
     if P2 and '_knee' in row:
-        v, flex = row['_knee'][s]
+        v, flex, bend = row['_knee'][s]
+        f = kpole_front(rig)
+        if flex < 0:     # (D1; the key marked, for the log: '_knee_front')
+            row['_knee_front'] = sorted(set(row.get('_knee_front', ())) | {s})
+            return f
         v = rig.wrot('Hips') @ v     # the captured knee, carried by the pelvis as it now stands
-        w = min(1.0, max(0.0, (20.0 - flex) / 10.0))
-        return v + FRONT * (0.05 * w)
+        w = min(1.0, max(0.0, (20.0 - bend) / 10.0))
+        return v + f * (0.05 * w)     # (D2)
     return rig.head(s + 'LowerLeg') - rig.head(s + 'UpperLeg') + FRONT * 0.05
 
 
-def record_knees(rig, rows):
-    """B67 P2: each row's captured knee (hip to knee, in the pelvis's frame) and its flexion (deg), carried on the row as
-    '_knee'."""
-    for r in rows:
+def cmu_knee_rx(d, out):
+    """B73: a CMU take's own knee DOF at each output row: the AMC tibia rx (deg; + flexion, the ASF convention, checked
+    on 07_01 and 141_14 in r74), the ASF's only knee DOF. Read back from each row's tibia rotation, C Rx(rx) C^-1
+    (cmu2fbx.local_rotations), as its angle about the tibia's axis C x; a resampled row is a slerp of two such rotations, so
+    still one about that axis (the off-axis residual is returned for the log). Returns ([{'Left': rx, 'Right': rx}], residual)
+    or (None, why)."""
+    subj = d['src'].split('_')[0]
+    asf = CF._find(J.CMU_DIRS, subj, subj + '.asf')
+    if asf is None: return None, 'no ASF'
+    ax, cur, sec = {}, None, ''
+    for line in open(asf).read().splitlines():
+        p = line.split()
+        if not p: continue
+        if p[0].startswith(':'): sec = p[0]; continue
+        if sec != ':bonedata': continue
+        if p[0] == 'begin': cur = {}
+        elif p[0] == 'end' and cur is not None:
+            if cur.get('name') in ('ltibia', 'rtibia'): ax[cur['name']] = cur
+            cur = None
+        elif cur is not None: cur[p[0]] = p[1] if p[0] == 'name' else [x.lower() for x in p[1:]]
+    if set(ax) != {'ltibia', 'rtibia'}: return None, 'no tibia in the ASF'
+    A_ = {}
+    for nm, b in ax.items():
+        if b.get('dof') != ['rx']: return None, f'{nm} dof {b.get("dof")}'
+        A_[nm] = (C.q_euler(*[float(x) for x in b['axis'][:3]]) @ Vector((1.0, 0.0, 0.0))).normalized()
+    res = 0.0; rx = []
+    for r in out:
+        k = {}
+        for s, nm in (('Left', 'ltibia'), ('Right', 'rtibia')):
+            if nm not in r['loc']: return None, f'row without {nm}'
+            q = r['loc'][nm]; a = A_[nm]; v = Vector((q.x, q.y, q.z)); c = v.dot(a)
+            res = max(res, (v - a * c).length)
+            k[s] = (math.degrees(2.0 * math.atan2(c, q.w)) + 180.0) % 360.0 - 180.0
+        rx.append(k)
+    return rx, res
+
+
+def knee_hinge_sign(rig, s):
+    """B73: the rig's own flexion sign for the knee's local-X hinge, from its rest pose (r74 kneesign.py): a turn of the
+    shin by +x moves the ankle by x_axis x (ankle - knee); toward the toes, +x is a hyperextension, else a flexion. Returns
+    (sign, |q|), q the cosine that decides it."""
+    bn = rig.arm.data.bones; toes = s + 'Toes'
+    a = rig.bind[s + 'LowerLeg'] @ Vector((1.0, 0.0, 0.0))
+    K_, A_, T_ = (rig.M @ bn[x].head_local for x in (s + 'LowerLeg', s + 'Foot', toes))
+    q = a.normalized().cross((A_ - K_).normalized()).dot((T_ - A_).normalized())
+    return (-1.0 if q > 0 else 1.0), abs(q)
+
+
+def knee_hinge(row, s, sign):
+    """B73: the knee's signed flexion by the hinge rule (deg): the shin's turn from its rest (matrix_basis), as a rotation
+    vector, on the bone's local X, signed by knee_hinge_sign."""
+    q = row[s + 'LowerLeg'][1].copy()
+    if q.w < 0: q.negate()
+    axis, ang = q.to_axis_angle()
+    return math.degrees(ang * axis.x) * sign
+
+
+def record_knees(rig, rows, src_rx=None, name=''):
+    """B67 P2, B73: each row's captured knee, carried on the row as '_knee': per side (hip to knee in the pelvis's frame, the
+    knee's signed flexion (deg) by the source's own knee DOF, its unsigned bend (deg) as B67 measured it). The signed flexion:
+    src_rx (a CMU take's tibia rx per row, cmu_knee_rx, sides already swapped for a mirrored clip), else the hinge rule on the
+    imported armature (knee_hinge). Its sign alone is new (D1); the tie-break's weight keeps B67's unsigned bend. Also sets
+    KPOLE['front']: the bind's front (up x the hip line from the left hip to the right, as the bind stands) in the Hips' bind
+    frame."""
+    fb = set_front(rig)
+    sg = {s: knee_hinge_sign(rig, s) for s in ('Left', 'Right')}
+    st = {'n': len(rows), 'src': 'rx' if src_rx else 'hinge', 'bind_front_vs_FWD_deg': round(math.degrees(fb.angle(FWD)), 2),
+          'hinge_q': {s[0]: round(sg[s][1], 3) for s in sg}, 'back': 0, 'back_max': 0.0, 'rx_hinge_sign_disagree': 0,
+          'flex_min': {}, 'bend_min': {}, 'front_vs_FRONT_max_deg': 0.0}
+    if src_rx is not None and len(src_rx) != len(rows): raise SystemExit(f'{name}: {len(src_rx)} rx rows for {len(rows)} rows')
+    for k, r in enumerate(rows):
         rig.pose(r); kn = {}; Ri = rig.wrot('Hips').inverted()
+        f = kpole_front(rig); fh = Vector((f.x, f.y, 0.0))
+        if fh.length > 1e-6: st['front_vs_FRONT_max_deg'] = max(st['front_vs_FRONT_max_deg'], round(math.degrees(fh.angle(FRONT)), 2))
         for s in ('Left', 'Right'):
             H, Kn, An = rig.head(s + 'UpperLeg'), rig.head(s + 'LowerLeg'), rig.head(s + 'Foot')
-            kn[s] = (Ri @ (Kn - H), math.degrees((Kn - H).angle(An - Kn)) if (Kn - H).length > 1e-6 and (An - Kn).length > 1e-6 else 0.0)
+            hg = knee_hinge(r, s, sg[s][0])
+            fl = src_rx[k][s] if src_rx is not None else hg
+            bend = math.degrees((Kn - H).angle(An - Kn)) if (Kn - H).length > 1e-6 and (An - Kn).length > 1e-6 else 0.0
+            kn[s] = (Ri @ (Kn - H), fl, bend)
+            if src_rx is not None and abs(fl) > 1.0 and (fl > 0) != (hg > 0): st['rx_hinge_sign_disagree'] += 1
+            if fl < 0: st['back'] += 1; st['back_max'] = max(st['back_max'], round(-fl, 2))
+            st['flex_min'][s[0]] = round(min(st['flex_min'].get(s[0], 999.0), fl), 2); st['bend_min'][s[0]] = round(min(st['bend_min'].get(s[0], 999.0), bend), 2)
         r['_knee'] = kn
+    print('B73 knee', name, json.dumps(st))
+
+
+def unbend_backward(rig, rows, name=''):
+    """B73 (main's ruling (b), 2026-12-19): every key of the clip, planted or not, whose knee bends backward by more than
+    UNBEND_DEG (the build's own knee, by the hinge rule) has that leg solved again: hip and ankle kept, the bend kept (the
+    hip-ankle distance as it is, without two_bone's reach margin), the knee in the plane of the body's front (kpole_front),
+    the foot's world turn kept. A knee locked back is never humanly bent backward this far (r74). Returns the record."""
+    set_front(rig)
+    sg = {s: knee_hinge_sign(rig, s)[0] for s in ('Left', 'Right')}
+    ub = {'Left': [], 'Right': []}
+    rec = {'keys': 0, 'legs': 0, 'max_back_deg': 0.0, 'max_ankle_move_cm': 0.0, 'max_bend_change_deg': 0.0}
+    for k, r in enumerate(rows):
+        bad = [s for s in ('Left', 'Right') if knee_hinge(r, s, sg[s]) < -UNBEND_DEG]
+        if not bad: continue
+        rig.pose(r); rec['keys'] += 1
+        for s in bad:
+            ub[s].append(k)
+            rec['max_back_deg'] = max(rec['max_back_deg'], round(-knee_hinge(r, s, sg[s]), 3))
+            up, lo, end = s + 'UpperLeg', s + 'LowerLeg', s + 'Foot'
+            S_, E, W = rig.head(up), rig.head(lo), rig.head(end); R0 = rig.wrot(end)
+            a, b = (E - S_).length, (W - E).length; d = (W - S_).length; b0 = math.degrees((E - S_).angle(W - E))
+            u = (W - S_).normalized(); pv = kpole_front(rig); wv = pv - u * pv.dot(u)
+            if wv.length < 1e-6: wv = u.orthogonal()
+            v = wv.normalized(); ca = max(-1.0, min(1.0, (a * a + d * d - b * b) / (2 * a * d)))
+            E2 = S_ + a * (ca * u + math.sqrt(max(0.0, 1 - ca * ca)) * v)
+            rig.turn(up, (E - S_).rotation_difference(E2 - S_), S_)
+            E, W2 = rig.head(lo), rig.head(end)
+            rig.turn(lo, (W2 - E).rotation_difference(W - E), E)
+            rig.set_wrot(end, R0)
+            E, W2 = rig.head(lo), rig.head(end)
+            rec['max_ankle_move_cm'] = max(rec['max_ankle_move_cm'], round((W2 - W).length * 100, 5))
+            rec['max_bend_change_deg'] = max(rec['max_bend_change_deg'], round(abs(math.degrees((E - S_).angle(W2 - E)) - b0), 5))
+            rec['legs'] += 1
+        rows[k] = rig.capture()
+    fk = {s: [k for k, r in enumerate(rows) if s in r.get('_knee_front', ())] for s in ('Left', 'Right')}
+    print('B73 front_keys', name, json.dumps({s[0]: fk[s] for s in fk}), json.dumps({s[0]: ub[s] for s in ub}))
+    rec['left_backward_after'] = sum(1 for r in rows for s in ('Left', 'Right') if knee_hinge(r, s, sg[s]) < -UNBEND_DEG)
+    print('B73 unbend', name, json.dumps(rec))
+    return rec
 
 
 def plant(rig, rows, fps, skip=None):
@@ -1782,6 +1930,9 @@ def make(d, out_dir):
                 yw = lambda k_: round(math.degrees(-math.atan2((t[1][k_][hd] - t[1][k_]['chest']).x, (t[1][k_][hd] - t[1][k_]['chest']).z)), 2)
                 print('B68 strike', name, json.dumps([[k_, round(rr[k_], 4), yw(k_)] for k_ in pk]))
         out, travel, hip, meta, write, src_fps, n_src, floor = build_framed(d, t) if d.get('frame') else CF.build(d, t)
+    # B73: a CMU take's own knee DOF (tibia rx) per output row, for record_knees (BVH takes: the hinge rule there)
+    src_rx, why = cmu_knee_rx(d, out) if d['db'] == 'cmu' else (None, 'not CMU')
+    if d['db'] == 'cmu': print('B73 rx', name, 'rows' if src_rx is not None else 'NONE', round(why, 9) if src_rx is not None else why)
     write(bvh, out)
     bpy.ops.import_anim.bvh(filepath=bvh, axis_forward='-Z', axis_up='Y', global_scale=1.0, frame_start=1, use_fps_scale=False,
                             update_scene_fps=False, update_scene_duration=True, rotate_mode='QUATERNION')
@@ -1807,7 +1958,8 @@ def make(d, out_dir):
         for k in range(len(rows)):
             rig.pose(rows[k]); CO.follow(rig, COLLAR['bind'], COLLAR['stand']); rows[k] = rig.capture()
         COLLAR['follow'] = True
-    if P2: record_knees(rig, rows)     # (B67 P2: the capture's own knees, the leg IK's poles)
+    if src_rx is not None and d.get('mirror'): src_rx = [{'Left': x['Right'], 'Right': x['Left']} for x in src_rx]     # (B73: the twin's side)
+    if P2: record_knees(rig, rows, src_rx, name)     # (B67 P2, B73: the capture's own knees, the leg IK's poles)
     b = d.get('build') or {}
     if b.get('op') == 'hit':
         _, info = op_hit(rig, rows, d, fps); side.update(info); ops.append('hit layer')
@@ -1854,6 +2006,7 @@ def make(d, out_dir):
         cp['rhythm_g'] = CO.summary(gs); cp['rhythm_final_hand_shift_cm'] = CO.summary(res)
         if os.environ.get('B70_TRACE'): print('B70R', name, json.dumps({s_: [round(max(res[s_]), 4), round(sorted(res[s_])[min(len(res[s_]) - 1, int(0.98 * len(res[s_])))], 4)] for s_ in res}))
     COLLAR.clear()
+    unbend_backward(rig, rows, name)     # (B73 (b): no knee left bent backward)
     write_action(arm, rows, name)
     sc.frame_start = 1; sc.frame_end = len(rows)      # the FBX exporter bakes the scene's range
     C.t_pose_key(arm, sc)

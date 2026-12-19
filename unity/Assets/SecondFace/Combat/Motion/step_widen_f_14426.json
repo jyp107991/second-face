@@ -161,8 +161,8 @@
  "frame": {
   "yaw_deg": 200.305,
   "origin_m": [
-   -0.129,
-   0.5173
+   -0.1296,
+   0.5172
   ],
   "ref": "step_widen_f_14426",
   "note": "origin and +Z: the step's own first-key centre of mass and body orientation",
@@ -251,7 +251,7 @@
    "held_keys": 83,
    "max_shift_cm": 0.34,
    "out_of_reach_keys": 0,
-   "foot_pitched_keys": 2,
+   "foot_pitched_keys": 1,
    "foot_pitched_max_deg": 0.3,
    "pivots": {
     "Left": {

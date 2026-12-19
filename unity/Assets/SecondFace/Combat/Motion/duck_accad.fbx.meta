@@ -297,7 +297,7 @@ ModelImporter:
       scale: {x: 1, y: 1, z: 1}
     - name: Hips
       parentName: duck_accad(Clone)
-      position: {x: 0, y: -0.00000011920929, z: -0.99402565}
+      position: {x: 0, y: -0.00000011920929, z: -0.9940257}
       rotation: {x: -0.03617384, y: 0.4341165, z: 0.8994161, w: -0.035849202}
       scale: {x: 0.9999999, y: 1, z: 1}
     - name: Spine
@@ -392,19 +392,19 @@ ModelImporter:
       scale: {x: 0.99999994, y: 0.9999998, z: 0.9999999}
     - name: RightLowerLeg
       parentName: RightUpperLeg
-      position: {x: 0.0000000055396328, y: 0.428571, z: -5.1368687e-11}
-      rotation: {x: 0.000000021846827, y: -0.000000029802322, z: -0.000000001862644, w: 1}
-      scale: {x: 1, y: 0.9999998, z: 1}
+      position: {x: 0.0000000055396354, y: 0.428571, z: -5.13678e-11}
+      rotation: {x: 0.000000021846823, y: -0.000000029802322, z: -0.000000001862644, w: 1}
+      scale: {x: 1.0000001, y: 0.99999994, z: 1}
     - name: RightFoot
       parentName: RightLowerLeg
-      position: {x: -0.000000006833332, y: 0.4285663, z: -0.000000052059228}
-      rotation: {x: -0.000000003952214, y: 0.84305865, z: -0.5378216, w: 0.00000009207365}
-      scale: {x: 1.0000002, y: 1.0000001, z: 1.0000002}
+      position: {x: 0.000000008067833, y: 0.42856637, z: -0.0000000269135}
+      rotation: {x: -0.000000003952223, y: 0.84305865, z: -0.5378216, w: 0.000000092073655}
+      scale: {x: 1, y: 1, z: 1.0000001}
     - name: RightToes
       parentName: RightFoot
-      position: {x: -0.000000008695781, y: 0.14198028, z: 0.000000005846128}
-      rotation: {x: 0.16048089, y: 0.000000043624524, z: -0.0000000099650475, w: 0.98703897}
-      scale: {x: 1, y: 0.9999999, z: 1}
+      position: {x: -0.000000001245235, y: 0.14198026, z: -0.000000057483803}
+      rotation: {x: 0.1604809, y: 0.000000043624524, z: -0.0000000099650475, w: 0.98703897}
+      scale: {x: 1, y: 0.99999994, z: 1}
     armTwist: 0.5
     foreArmTwist: 0.5
     upperLegTwist: 0.5
@@ -426,6 +426,6 @@ ModelImporter:
   importBlendShapeDeformPercent: 1
   remapMaterialsIfMaterialImportModeIsNone: 0
   additionalBone: 0
-  userData: stood-2 26080b6ee7727cce51c97f9bd6d74d29d0aa6ea4389b9ef69bff38b0cd1c9847
+  userData: stood-2 e14ae8f4c21bccc110eb4bc44a0d06b9cdba7a6181256e26a0ee48699ceb08bd
   assetBundleName: 
   assetBundleVariant: 
