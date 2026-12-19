@@ -1149,6 +1149,10 @@ namespace SecondFace.Game.Fighting
             if (_pausedPlant && _fullW > 0.01f) Feet(Smooth(_fullW), dt, Pins(CombatMotion.State(Current)?.Gate));
             else { _fl = default; _fr = default; _sink = 0f; }
             _handsDue = true;
+            // (item 3a, ruled 2026-12-19) the trunk's hit and recoil turns, then the holds' targets, before the clearance's batch (9):
+            // it clears the clip's arms and solves the held ones against the trunk and legs this frame draws
+            Springs(dt);
+            HeldTargets(dt);
         }
 
         private int _legsFrame = -1;
@@ -1161,7 +1165,6 @@ namespace SecondFace.Game.Fighting
             if (!_handsDue) return;
             _handsDue = false;
             var dt = Time.deltaTime;
-            Springs(dt);
             Hands(dt);
             // (item 1) each ankle where this frame draws it (the last of the people's passes): a pin set next frame starts there
             if (_footL != null && _footR != null) { _drawnAnkL = _footL.position; _drawnAnkR = _footR.position; _drawnAt = Time.frameCount; }
@@ -1623,8 +1626,34 @@ namespace SecondFace.Game.Fighting
 
         // ------------------------------------------------------------------------------------------- the hands
 
-        private void Hands(float dt)
+        // ------------------------------------------------------------------------------------------- the held arms (item 3a)
+
+        /// <summary>One Reach_ the fight asks of an arm this frame (Limbs.cs Hand.Reach_'s inputs).</summary>
+        private struct HeldArm { public bool On; public float W; public Vector3 Centre; public Quaternion Palm; public Vector3? Pole; }
+        /// <summary>This frame's requests in the order Hands applied them: the main hand's ready hold (0), the pistol's grip (1), the
+        /// rifle's aim (2); the off hand's pistol support (3); the off hand on grip_off (4: <see cref="_offReqW"/>, read from the
+        /// main hand as it ends up).</summary>
+        private readonly HeldArm[] _req = new HeldArm[4];
+        private float _offReqW; private Vector3? _offReqPole;
+        private readonly System.Diagnostics.Stopwatch _packWatch = new();
+
+        private void Req(int slot, float w, Vector3 centre, Quaternion palm, Vector3? pole)
         {
+            if (w > 1e-4f) _req[slot] = new HeldArm { On = true, W = w, Centre = centre, Palm = palm, Pole = pole };
+        }
+
+        private void Apply(Hand hand, int slot)
+        {
+            var r = _req[slot];
+            if (r.On) hand.Reach_(r.Centre, r.Palm, r.W, r.Pole);
+        }
+
+        /// <summary>(item 3a, ruled 2026-12-19) The holds' weights and today's targets (the ready hold, the pistol's, the rifle's aim, the
+        /// off hand's), made at order 8 after the legs and the trunk's springs and handed to the clearance's batch (9), which solves
+        /// the held arms against the body this frame draws (ArmClearance.HeldReq); Hands (30) reaches any it did not solve.</summary>
+        private void HeldTargets(float dt)
+        {
+            _packWatch.Restart();
             var full = CombatMotion.State(Current);
             var carry = CombatMotion.State(Carrying);
             float Want(HandsIk mode) =>
@@ -1641,11 +1670,55 @@ namespace SecondFace.Game.Fighting
             _fixW = Mathf.MoveTowards(_fixW, weapon && _haveAim && Held.Arms == Arms.Rifle && full != null && full.Gate == "aim" ? Smooth(_fullW) : 0f, step);
             var fists = full != null && (full.Gate == "guard" || full.Gate == "strike") && !weapon ? Smooth(_fullW) : 0f;
             _fistW = Mathf.MoveTowards(_fistW, fists, step);
+            for (var i = 0; i < _req.Length; i++) _req[i] = default;
+            _offReqW = 0f; _offReqPole = null;
             if (_holdW > 0f) ReadyHold(_holdW, full != null && full.Gate == "crouch");
             if (_pistolW > 0f) PistolAim(_pistolW);
+            if (_fixW > 0f) AimHold(_fixW);
+            if (_offW > 0f && _pistolW < 0.99f && _weapon != null && _w != null && _left != null)
+            {
+                _offReqW = _offW * (1f - _pistolW);
+                if (_holdW > 0.5f && _left.Ready) _offReqPole = _left.Upper.position + Vector3.down * 0.3f - RightAx * 0.12f;
+            }
+            if (_clear != null)
+            {
+                _clear.HoldClear();
+                var crouch = (full != null && full.Gate == "crouch") || Crouched;
+                for (var i = 0; i < _req.Length; i++)
+                {
+                    if (!_req[i].On) continue;
+                    var hand = i < 3 ? _right : _left;
+                    if (!hand.Ready) continue;
+                    var (pos, rot) = hand.BoneFor(_req[i].Centre, _req[i].Palm);
+                    _clear.HoldArm(i, _req[i].W, pos, rot, _req[i].Pole, crouch);
+                }
+                if (_offReqW > 1e-4f && _right.Ready && _left.Ready)
+                {
+                    var t = _weapon.transform; var g = CombatMotion.OffGrip(Held.Model);
+                    _clear.HoldOffOnMain(4, _offReqW, _right.Bone.InverseTransformPoint(t.position), Quaternion.Inverse(_right.Bone.rotation) * t.rotation,
+                        _w.HasOff ? _w.GripOff : Hand.V(CombatMotion.PistolSupportAt), Quaternion.LookRotation(Hand.V(g.Across), Hand.V(g.Palm)),
+                        Quaternion.Inverse(_left.Frame), Vector3.Scale(_left.Centre, _left.Bone.lossyScale), _offReqPole, crouch);
+                }
+            }
+            _packWatch.Stop();
+            if (_holdW > 0f || _pistolW > 0f || _fixW > 0f || _offReqW > 0f) ClearanceSystem.PackMs.Add((float)_packWatch.Elapsed.TotalMilliseconds);
+        }
+
+        private void Hands(float dt)
+        {
+            var full = CombatMotion.State(Current);
+            var weapon = InHand && _weapon != null && _w != null;
+            // (item 3a, ruled 2026-12-19) the held arms were solved in the clearance's batch (order 9) when it took this body this
+            // frame (HeldTargets, at 8); any it did not solve are reached here as before, in the same order
+            var solved = _clear != null && _clear.HeldSolvedFrame == Time.frameCount;
+            var doneR = solved && _clear.HeldSolvedR; var doneL = solved && _clear.HeldSolvedL;
+            if (doneR || doneL) ClearanceSystem.NoteHeld(Current, _clear.HeldOut, doneR, doneL);
+            if (!doneR) { Apply(_right, 0); Apply(_right, 1); }
+            if (!doneL) Apply(_left, 3);
             if (_arcW > 0f) Arc(_arcW, full);
-            if (_fixW > 0f) { AimHold(_fixW); AimFix(_fixW); }
-            if (_offW > 0f && _pistolW < 0.99f) OffHand(_offW * (1f - _pistolW), _holdW);
+            if (!doneR) Apply(_right, 2);
+            if (_fixW > 0f) AimFix(_fixW);
+            if (!doneL && _offReqW > 0f) OffHand(_offReqW, _holdW);
             // the fingers round what they hold
             var grip = Mathf.Max(Smooth(_fullW), Smooth(_armsW));
             if (weapon) _right.Close(CombatMotion.MainGrip(Held.Model), grip);
@@ -1708,7 +1781,7 @@ namespace SecondFace.Game.Fighting
             var grip = sR + frame * Hand.V(local);
             var weapon = frame * Quaternion.Euler(0f, -(float)line.Across, 0f) * Quaternion.Euler((float)line.Pitch, 0f, 0f);
             HoldGrip = grip;
-            _right.Reach_(grip, Hand.PalmOn(weapon, CombatMotion.MainGrip(Held.Model)), w, sR + Vector3.down * 0.3f + frame * Vector3.right * 0.15f - fwd * 0.1f);
+            Req(0, w, grip, Hand.PalmOn(weapon, CombatMotion.MainGrip(Held.Model)), sR + Vector3.down * 0.3f + frame * Vector3.right * 0.15f - fwd * 0.1f);
         }
 
         /// <summary>Where the ready hold put the main grip this frame (tests read it).</summary>
@@ -1737,9 +1810,9 @@ namespace SecondFace.Game.Fighting
             weapon = Quaternion.AngleAxis(-_kick, weapon * Vector3.right) * weapon;
             var grip = eye + dir * (d - _kick * 0.004f) - up * 0.075f;
             var right = RightAx;
-            _right.Reach_(grip, Hand.PalmOn(weapon, CombatMotion.MainGrip(Held.Model)), w, _right.Lower.position - up * 0.25f + right * 0.15f);
+            Req(1, w, grip, Hand.PalmOn(weapon, CombatMotion.MainGrip(Held.Model)), _right.Lower.position - up * 0.25f + right * 0.15f);
             var support = grip + weapon * Hand.V(CombatMotion.PistolSupportAt);
-            _left.Reach_(support, Hand.PalmOn(weapon, CombatMotion.OffGrip(Held.Model)), w, _left.Lower.position - up * 0.25f - right * 0.15f);
+            Req(3, w, support, Hand.PalmOn(weapon, CombatMotion.OffGrip(Held.Model)), _left.Lower.position - up * 0.25f - right * 0.15f);
         }
 
         /// <summary>A one-handed slash on a captured hook's body: the weapon hand drawn along an arc from high on the right,
@@ -1807,7 +1880,7 @@ namespace SecondFace.Game.Fighting
             var dir = want.normalized;
             var rot = Quaternion.LookRotation(dir, Vector3.ProjectOnPlane(Vector3.up, dir).normalized);
             // (the weapon's origin is its main grip: with the butt in the pocket the grip is the pocket less the butt)
-            _right.Reach_(pocket - rot * _w.Butt, Hand.PalmOn(rot, CombatMotion.MainGrip(Held.Model)), w);
+            Req(2, w, pocket - rot * _w.Butt, Hand.PalmOn(rot, CombatMotion.MainGrip(Held.Model)), null);
             _aimHoldW = w;
         }
 

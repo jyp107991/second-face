@@ -18,6 +18,7 @@ namespace SecondFace.Game.People
     internal static class ClearanceMarker
     {
         internal static readonly ProfilerMarker Step = new("ArmClearance.Step (job)");
+        internal static readonly ProfilerMarker Held = new("ArmClearance.HeldSolve");   // (3a)
     }
 
     [DefaultExecutionOrder(9)]
@@ -45,14 +46,57 @@ namespace SecondFace.Game.People
         }
         internal static void Leave(ArmClearance a) => All.Remove(a);
 
-        private void OnEnable() => _jobs = ProfilerRecorder.StartNew(ProfilerCategory.Scripts, "ArmClearance.Step (job)", 1, ProfilerRecorderOptions.SumAllSamplesInFrame);
-        private void OnDisable() { if (_jobs.Valid) _jobs.Dispose(); }
+        // (3a) the held arms' solve: its cost per held fighter (the job's marker summed over a frame, over the fighters it held that
+        // frame; ms), the targets' packing on the main thread (ms a call), and what the planes did by state (side-frames held, turned
+        // off the natural plane, left unclear, planes tried). Logged when the system goes and every 3000 frames.
+        internal static int HeldNow;
+        public static readonly List<float> HeldMsPerFighter = new(), PackMs = new();
+        public static readonly Dictionary<string, int[]> HeldStats = new();
+        private ProfilerRecorder _heldRec;
+        private int _heldLogAt;
+        public static void NoteHeld(string state, float[] o, bool right, bool left)
+        {
+            if (!HeldStats.TryGetValue(state ?? "-", out var c)) HeldStats[state ?? "-"] = c = new int[4];
+            for (var s = 0; s < 2; s++)
+            {
+                if (!(s == 0 ? right : left)) continue;
+                c[0]++; if (o[s * 4 + 1] != 0f) c[1]++; if (o[s * 4 + 2] == 0f) c[2]++; c[3] += (int)o[s * 4];
+            }
+        }
+        private static float P99(List<float> v) { if (v.Count == 0) return 0f; var a = v.ToArray(); System.Array.Sort(a); return a[Mathf.Min(a.Length - 1, (int)(0.99 * a.Length))]; }
+        private static float Mean(List<float> v) { var s = 0.0; foreach (var x in v) s += x; return v.Count > 0 ? (float)(s / v.Count) : 0f; }
+        public static string HeldSummary()
+        {
+            var sb = new System.Text.StringBuilder();
+            sb.Append($"ArmClearance.HeldSolve: {HeldMsPerFighter.Count} frames held, per held fighter mean {Mean(HeldMsPerFighter):0.0000} ms, p99 {P99(HeldMsPerFighter):0.0000} ms, max {(HeldMsPerFighter.Count > 0 ? Mathf.Max(HeldMsPerFighter.ToArray()) : 0f):0.0000} ms; ");
+            sb.Append($"packing {PackMs.Count} calls mean {Mean(PackMs):0.0000} ms, p99 {P99(PackMs):0.0000} ms; JobSkinSteps {ArmClearance.JobSkinSteps}, JobSectionSteps {ArmClearance.JobSectionSteps}, fallbacks ");
+            foreach (var kv in ArmClearance.Fallbacks) sb.Append($"[{kv.Key}: {kv.Value}]");
+            sb.Append("; by state (side-frames held, turned, unclear, planes tried):");
+            foreach (var kv in HeldStats) sb.Append($" {kv.Key} {kv.Value[0]}/{kv.Value[1]}/{kv.Value[2]}/{kv.Value[3]};");
+            return sb.ToString();
+        }
+
+        private void OnEnable()
+        {
+            _jobs = ProfilerRecorder.StartNew(ProfilerCategory.Scripts, "ArmClearance.Step (job)", 1, ProfilerRecorderOptions.SumAllSamplesInFrame);
+            _heldRec = ProfilerRecorder.StartNew(ProfilerCategory.Scripts, "ArmClearance.HeldSolve", 1, ProfilerRecorderOptions.SumAllSamplesInFrame);
+        }
+        private void OnDisable()
+        {
+            if (_jobs.Valid) _jobs.Dispose();
+            if (_heldRec.Valid) _heldRec.Dispose();
+            if (HeldMsPerFighter.Count > 0 || PackMs.Count > 0) Debug.Log(HeldSummary());
+        }
         private void OnDestroy() { if (_me == this) _me = null; }
 
         private void LateUpdate()
         {
             var t0 = System.Diagnostics.Stopwatch.GetTimestamp();
             if (_jobs.Valid && _jobs.LastValue > 0) JobsMs += _jobs.LastValue / 1e6;
+            // (3a) last frame's held solves over the fighters held then
+            if (HeldNow > 0 && _heldRec.Valid) HeldMsPerFighter.Add((float)(_heldRec.LastValue / 1e6 / HeldNow));
+            HeldNow = 0;
+            if (Time.frameCount >= _heldLogAt) { _heldLogAt = Time.frameCount + 3000; if (HeldMsPerFighter.Count > 0) Debug.Log(HeldSummary()); }
             _taken.Clear();
             var handles = new NativeArray<JobHandle>(All.Count, Allocator.Temp);
             var n = 0;

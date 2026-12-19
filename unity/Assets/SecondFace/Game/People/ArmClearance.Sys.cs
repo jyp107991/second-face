@@ -25,6 +25,7 @@ namespace SecondFace.Game.People
             public NativeArray<int> OutI;
             public NativeArray<float3> PushAt, KeptP, KeptN;
             public NativeArray<float4> KeptRot;
+            public NativeArray<HeldReq> Held;   // (3a)
             public int SlotLen;
             public Transform[] Bones;        // the rig's transforms (the upper arms' parents, then each side's subtree)
             public int[] SkelOfRig;          // each rig bone's index among the body renderer's bones (-1: none)
@@ -42,7 +43,7 @@ namespace SecondFace.Game.People
                 if (State.IsCreated) State.Dispose(); if (In.IsCreated) In.Dispose(); if (Rig.IsCreated) Rig.Dispose();
                 if (Named.IsCreated) Named.Dispose(); if (Ranges.IsCreated) Ranges.Dispose(); if (OutF.IsCreated) OutF.Dispose();
                 if (OutI.IsCreated) OutI.Dispose(); if (PushAt.IsCreated) PushAt.Dispose(); if (KeptP.IsCreated) KeptP.Dispose();
-                if (KeptN.IsCreated) KeptN.Dispose(); if (KeptRot.IsCreated) KeptRot.Dispose();
+                if (KeptN.IsCreated) KeptN.Dispose(); if (KeptRot.IsCreated) KeptRot.Dispose(); if (Held.IsCreated) Held.Dispose();
             }
             public void DisposeProfile()
             {
@@ -117,6 +118,7 @@ namespace SecondFace.Game.People
             d.SlotLen = Mathf.Max(1, arm);
             d.KeptP = new NativeArray<float3>(5 * d.SlotLen, Allocator.Persistent); d.KeptN = new NativeArray<float3>(5 * d.SlotLen, Allocator.Persistent);
             d.KeptRot = new NativeArray<float4>(10, Allocator.Persistent);
+            d.Held = new NativeArray<HeldReq>(5, Allocator.Persistent);
             _job = d;
             return d;
         }
@@ -331,12 +333,14 @@ namespace SecondFace.Game.People
             var sk = _skin.Kernel(k);
             for (var i = 0; i < OFloats; i++) d.OutF[i] = 0f;
             CopyOutputsIn(d);
+            d.OutI[IHeld] = 0; d.OutI[IHeld + 1] = 0;
+            for (var s = 0; s < 5; s++) d.Held[s] = _heldFrame == Time.frameCount ? _held[s] : default;   // (3a) this frame's, else none
             job = new StepJob
             {
                 Kernel = new K
                 {
                     S = SettingsNow(), StateIO = d.State, In = d.In, Sk = sk, Rig = d.Rig, Named = d.Named, Ranges = d.Ranges,
-                    OutF = d.OutF, OutI = d.OutI, OutPushAt = d.PushAt, KeptP = d.KeptP, KeptN = d.KeptN, KeptRot = d.KeptRot, SlotLen = d.SlotLen,
+                    OutF = d.OutF, OutI = d.OutI, OutPushAt = d.PushAt, KeptP = d.KeptP, KeptN = d.KeptN, KeptRot = d.KeptRot, SlotLen = d.SlotLen, Held = d.Held,
                 },
             };
             return true;
@@ -358,6 +362,10 @@ namespace SecondFace.Game.People
             }
             FromState(d.State[0]);
             CopyOutputsOut(d);
+            // (3a) the held arms the batch solved (the torso sections' step solves none)
+            HeldSolvedFrame = Time.frameCount; HeldSolvedR = d.OutI[IHeld] != 0; HeldSolvedL = d.OutI[IHeld + 1] != 0;
+            for (var i = 0; i < 8; i++) HeldOut[i] = d.OutF[OHeld + i];
+            if (HeldSolvedL || HeldSolvedR) ClearanceSystem.HeldNow++;
             if (d.Skin != null) _skin.FromNative(d.Skin);
             // (the flank's weights: none when the neck or hips are missing, as Flank sets none then)
             float wl = d.OutF[OFlank], wr = d.OutF[OFlank + 1];
@@ -414,6 +422,40 @@ namespace SecondFace.Game.People
             for (var i = 0; i < 8; i++) d.OutI[IDiagAt + i] = DiagAt[i];
             for (var i = 0; i < 2; i++) { d.OutI[IPushPart + i] = PushPart[i]; d.OutI[IRestPart + i] = RestPart[i]; d.OutI[IRestBody + i] = RestBody[i]; d.PushAt[i] = F(PushAt[i]); }
         }
+        // ---------------------------------------------------------------- the held arms (item 3a, ruled 2026-12-19)
+        private readonly HeldReq[] _held = new HeldReq[5];
+        private int _heldFrame = -1;
+        /// <summary>(3a) Whether the clearance's batch solved each held arm this frame (Fighter skips its own IK for those), and the frame.</summary>
+        [System.NonSerialized] public bool HeldSolvedL, HeldSolvedR;
+        [System.NonSerialized] public int HeldSolvedFrame = -1;
+        /// <summary>(3a) This frame, each side (right 0-3, left 4-7): the planes tried, the plane taken (degrees off the natural one),
+        /// whether it cleared (1) and its worst excess past the margin (cm).</summary>
+        [System.NonSerialized] public float[] HeldOut = new float[8];
+        private static float3 F3(Vector3 v) => new(v.x, v.y, v.z);
+        private static float4 Q4(Quaternion q) => new(q.x, q.y, q.z, q.w);
+        /// <summary>(3a) This frame's held arms start (none): call before <see cref="HoldArm"/>.</summary>
+        public void HoldClear() { for (var i = 0; i < _held.Length; i++) _held[i] = default; _heldFrame = Time.frameCount; }
+        /// <summary>(3a) An arm held by IK this frame (slot: the main hand 0-2, the off hand 3-4, in the order they apply): the wrist
+        /// and the hand bone's rotation (Limbs.cs Hand.BoneFor), its weight, the elbow's pole (null: the pose's own plane).</summary>
+        public void HoldArm(int slot, float w, Vector3 wrist, Quaternion rot, Vector3? pole, bool crouched)
+        {
+            if (slot < 0 || slot >= _held.Length || w <= 1e-4f) return;
+            _held[slot] = new HeldReq { On = 1, Mode = 0, W = w, Wrist = F3(wrist), Rot = Q4(rot), HasPole = pole.HasValue ? 1 : 0, Pole = F3(pole ?? Vector3.zero), Crouched = crouched ? 1 : 0 };
+        }
+        /// <summary>(3a) The off hand on the main hand's weapon this frame (Fighter.OffHand): the weapon's pose under the main hand's
+        /// bone, the grip's point on it, the palm's frame on the weapon, the off hand's frame inverse and its palm's centre off the
+        /// wrist (scaled); read in the batch from the main hand as it leaves it.</summary>
+        public void HoldOffOnMain(int slot, float w, Vector3 weaponPos, Quaternion weaponRot, Vector3 grip, Quaternion palmInWeapon, Quaternion invFrame,
+            Vector3 centreScaled, Vector3? pole, bool crouched)
+        {
+            if (slot < 0 || slot >= _held.Length || w <= 1e-4f) return;
+            _held[slot] = new HeldReq
+            {
+                On = 1, Mode = 1, W = w, WeaponPos = F3(weaponPos), WeaponRot = Q4(weaponRot), GripOff = F3(grip), PalmInWeapon = Q4(palmInWeapon),
+                InvFrame = Q4(invFrame), CentreScaled = F3(centreScaled), HasPole = pole.HasValue ? 1 : 0, Pole = F3(pole ?? Vector3.zero), Crouched = crouched ? 1 : 0,
+            };
+        }
+
         private void CopyOutputsOut(JobData d)
         {
             void F1(float[] a, int at) { for (var i = 0; i < a.Length; i++) a[i] = d.OutF[at + i]; }

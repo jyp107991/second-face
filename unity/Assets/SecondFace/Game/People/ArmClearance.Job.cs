@@ -52,6 +52,18 @@ namespace SecondFace.Game.People
             public int HasCam, Holding, Gesture, Moving, Halted, NoController, SitOrPick, HasNeck, HasLegsL, HasLegsR;
         }
 
+        /// <summary>(item 3a, ruled 2026-12-19) An arm held by IK this frame (a fighter's hold, built at order 8), solved in the batch
+        /// against the body as posed now: the wrist and the hand bone's rotation (Mode 0), or (Mode 1) the off hand on the main hand's
+        /// weapon (the weapon's pose under the main hand bone, its grip, the palm's frame on it, the hand's frame inverse and its palm's
+        /// centre off the wrist, scaled); blended from the pose by W, as Limbs.cs Hand.Reach_.</summary>
+        internal struct HeldReq
+        {
+            public int On, Mode, HasPole, Crouched;
+            public float W;
+            public float3 Wrist, Pole, WeaponPos, GripOff, CentreScaled;
+            public float4 Rot, WeaponRot, PalmInWeapon, InvFrame;
+        }
+
         internal struct RigBone
         {
             public int Parent, Skel;
@@ -66,8 +78,8 @@ namespace SecondFace.Game.People
         /// <summary>The outputs the gate's report and trace read, as one block (offsets below).</summary>
         internal const int ODiag = 0, OHandDepth = 20, OForearmDepth = 32, OStageA1 = 44, OHold = 58, OHoldFlank = 66, OPushDeg = 68, ORestDepth = 70,
             ORestBodyY = 72, ORestDeg = 74, OPushDepth = 76, OSwingDeg = 78, OSwingTrace = 80, ORestOutDeg = 100, OOutRetryCm = 102, OStrideEndDeg = 104,
-            OFlank = 106, OFloats = 108;
-        internal const int IDiagAt = 0, IPushPart = 8, IRestPart = 10, IRestBody = 12, IInts = 14;
+            OFlank = 106, OHeld = 108, OFloats = 116;
+        internal const int IDiagAt = 0, IPushPart = 8, IRestPart = 10, IRestBody = 12, IHeld = 14, IInts = 16;
 
         [BurstCompile(CompileSynchronously = true, FloatMode = FloatMode.Strict, FloatPrecision = FloatPrecision.Standard)]
         internal struct StepJob : IJob
@@ -95,6 +107,7 @@ namespace SecondFace.Game.People
             public NativeArray<float3> OutPushAt;
             public NativeArray<float3> KeptP, KeptN;   // 5 slots of the arm's points, each SlotLen long
             public NativeArray<float4> KeptRot;          // 5 slots x (upper, lower)
+            public NativeArray<HeldReq> Held;            // (3a) the held arms: right 0-2, left 3-4, in the order they apply
             public int SlotLen;
 
             private State St;
@@ -188,8 +201,10 @@ namespace SecondFace.Game.People
                 Diag(1, HandGap(BodySkin.Part.UpperArmL)); Diag(3, HandGap(BodySkin.Part.UpperArmR));
                 Diag(0, 0f); Diag(2, 0f);
                 Stage(BodySkin.Part.UpperArmL, 0); Stage(BodySkin.Part.UpperArmR, 0);
-                SkinClear(BodySkin.Part.UpperArmL, true, dt);
-                SkinClear(BodySkin.Part.UpperArmR, false, dt);
+                // (3a) a held arm is not pushed here: it is solved against the body after the clip's arms (HeldSolve, below)
+                var heldL = HeldOn(3, 4); var heldR = HeldOn(0, 2);
+                if (!heldL) SkinClear(BodySkin.Part.UpperArmL, true, dt);
+                if (!heldR) SkinClear(BodySkin.Part.UpperArmR, false, dt);
                 if (St.RestW > 0.99f)
                 {
                     SetHand(BodySkin.Part.UpperArmL, St.RestW, Outward(-1));
@@ -202,7 +217,15 @@ namespace SecondFace.Game.People
                     Stage(BodySkin.Part.UpperArmL, 5); Stage(BodySkin.Part.UpperArmR, 5);
                 }
                 if (Striding()) { Swing(BodySkin.Part.UpperArmL); Swing(BodySkin.Part.UpperArmR); }
-                if (S.ElbowFirst != 0 && St.RestW < 0.99f) { MoveElbowClear(BodySkin.Part.UpperArmL); MoveElbowClear(BodySkin.Part.UpperArmR); }
+                if (S.ElbowFirst != 0 && St.RestW < 0.99f) { if (!heldL) MoveElbowClear(BodySkin.Part.UpperArmL); if (!heldR) MoveElbowClear(BodySkin.Part.UpperArmR); }
+                // (3a) the held arms, the main hand first (the off hand's grip follows its weapon as the batch leaves it)
+                if (heldL || heldR)
+                {
+                    ClearanceMarker.Held.Begin();
+                    SolveSide(BodySkin.Part.UpperArmR, 0, 2, 0);
+                    SolveSide(BodySkin.Part.UpperArmL, 3, 4, 1);
+                    ClearanceMarker.Held.End();
+                }
                 LateTrace();
                 Diag(6, St.CarryL); Diag(7, St.AngleL); Diag(8, St.CarryR); Diag(9, St.AngleR);
             }
@@ -210,6 +233,125 @@ namespace SecondFace.Game.People
             private int U(BodySkin.Part first) => Bone(first == BodySkin.Part.UpperArmL ? NLU : NRU);
             private int Lo(BodySkin.Part first) => Bone(first == BodySkin.Part.UpperArmL ? NLL : NRL);
             private int H(BodySkin.Part first) => Bone(first == BodySkin.Part.UpperArmL ? NLH : NRH);
+
+            // ---------------------------------------------------------------- the held arms (item 3a, ruled 2026-12-19)
+            private const int HeldStride = 4;
+            private bool HeldOn(int a, int b) { for (var s = a; s <= b; s++) if (Held[s].On != 0 && Held[s].W > 1e-4f) return true; return false; }
+
+            /// <summary>A held arm's wrist and hand bone's rotation this frame: as given (Mode 0), or the off hand's palm on the main hand's
+            /// weapon's grip (Mode 1: Fighter.OffPoint and Hand.BoneFor, from the main hand as the batch leaves it).</summary>
+            private bool HeldTarget(in HeldReq q, out float3 wrist, out float4 rot)
+            {
+                wrist = q.Wrist; rot = q.Rot;
+                if (q.Mode != 1) return true;
+                var rh = Bone(NRH);
+                if (rh < 0) return false;
+                var r = Rig[rh];
+                var wPos = CM.Point(r.WM, q.WeaponPos);
+                var wRot = CM.QMul(r.WR, q.WeaponRot);
+                var centre = CM.Add(wPos, CM.Rotate(wRot, q.GripOff));
+                rot = CM.QMul(CM.QMul(wRot, q.PalmInWeapon), q.InvFrame);
+                wrist = CM.Sub(centre, CM.Rotate(rot, q.CentreScaled));
+                return true;
+            }
+
+            /// <summary>One side's held requests in the order the fight applies them (Limbs.cs Hand.Reach_ each: TwoBone.Solve from the
+            /// shoulder to the wrist, blended from the pose by the weight, the hand turned to its grip); the last one's elbow on the
+            /// natural plane (its pole's, else the pose's) first, then turned about the shoulder-wrist line by 5, -5, 10 .. -30 degrees,
+            /// the first plane whose upper arm and forearm clear the body as posed now taken, else the least deep one (counted).</summary>
+            private void SolveSide(BodySkin.Part first, int a, int b, int side)
+            {
+                int upper = U(first), lower = Lo(first), hand = H(first);
+                if (upper < 0 || lower < 0 || hand < 0) return;
+                var last = -1;
+                for (var s = a; s <= b; s++) if (Held[s].On != 0 && Held[s].W > 1e-4f) last = s;
+                if (last < 0) return;
+                for (var s = a; s < last; s++)
+                {
+                    var q0 = Held[s];
+                    if (q0.On == 0 || q0.W <= 1e-4f) continue;
+                    if (!HeldTarget(q0, out var w0, out var r0)) return;
+                    ReachArm(first, upper, lower, hand, w0, r0, q0, 0f);
+                }
+                var q = Held[last];
+                if (!HeldTarget(q, out var wrist, out var rot)) return;
+                int from = Sk.Begin(first), to = Sk.End(first + 2);
+                Keep(upper, lower, from, to, 2);
+                var h0 = Rot(hand);
+                var best = float.MaxValue; var bestDeg = 0f; var tried = 0; var found = false; var deg = 0f; var deep = 0f;
+                for (var k = 0; k < 13; k++)
+                {
+                    deg = k == 0 ? 0f : ((k + 1) / 2) * 5f * ((k & 1) == 1 ? 1f : -1f);
+                    if (k > 0) { Back(upper, lower, from, to, 2); SetRot(hand, h0); }
+                    ReachArm(first, upper, lower, hand, wrist, rot, q, deg);
+                    tried++;
+                    deep = Deep(first, upper, lower, q.Crouched != 0);
+                    if (deep <= 0f) { found = true; break; }
+                    if (deep < best) { best = deep; bestDeg = deg; }
+                }
+                if (!found)
+                {
+                    Back(upper, lower, from, to, 2); SetRot(hand, h0);
+                    ReachArm(first, upper, lower, hand, wrist, rot, q, bestDeg);
+                    deg = bestDeg; deep = best;
+                }
+                var o = OHeld + side * 4;
+                OutF[o] = tried; OutF[o + 1] = deg; OutF[o + 2] = found ? 1f : 0f; OutF[o + 3] = deep * 100f;
+                OutI[IHeld + side] = 1;
+                if (side == 0) St.AngleR = 0f; else St.AngleL = 0f;   // (no push of the clip's arm carried over the hold)
+            }
+
+            /// <summary>How far the arm's upper arm and forearm stand past the clearance's margin in the body as posed now (m; <= 0
+            /// clear): every HeldStride-th point, the upper arm's part by the shoulder left out as SkinNeed leaves it out when not
+            /// resting; crouched, a point on a thigh's top (its normal up past 0.5) may sit at the surface (the triceps on the knee).</summary>
+            private float Deep(BodySkin.Part first, int upper, int lower, bool crouched)
+            {
+                var shoulder = Pos(upper); var ua = CM.Sub(Pos(lower), shoulder); var ul2 = CM.SqrMag(ua);
+                int from = Sk.Begin(first), to = Sk.Begin(first + 2), fore = Sk.Begin(first + 1);
+                Sk.DepthRange(from, to, HeldStride);
+                var worst = float.MinValue;
+                for (var i = from; i < to; i += HeldStride)
+                {
+                    if (i < fore && CM.Dot(CM.Sub(Sk.P[i], shoulder), ua) < 0.65f * ul2) continue;
+                    if (!Sk.Got(i, out var d, out var n)) continue;
+                    var limit = -(S.SkinMargin + S.MoveMargin);
+                    if (crouched && n.y > 0.5f) { var bp = Sk.PartOf(Sk.Near); if (bp == BodySkin.Part.ThighL || bp == BodySkin.Part.ThighR) limit = 0f; }
+                    if (d - limit > worst) worst = d - limit;
+                }
+                return worst == float.MinValue ? -1f : worst;
+            }
+
+            /// <summary>Limbs.cs TwoBone.Solve and Hand.Reach_ on the rig (the arm's skin points turned with it), the elbow's plane
+            /// turned by <paramref name="planeDeg"/> about the shoulder-wrist line.</summary>
+            private void ReachArm(BodySkin.Part first, int upper, int lower, int hand, float3 target, float4 handRot, in HeldReq q, float planeDeg)
+            {
+                float3 a = Pos(upper), b = Pos(lower), c = Pos(hand);
+                var lab = CM.Mag(CM.Sub(b, a)); var lbc = CM.Mag(CM.Sub(c, b));
+                if (lab < 1e-5f || lbc < 1e-5f) return;
+                var to = CM.Sub(target, a);
+                var dist = CM.Clamp(CM.Mag(to), CM.Abs(lab - lbc) + 1e-4f, lab + lbc - 1e-4f);
+                var dir = CM.SqrMag(to) > 1e-10f ? CM.Norm(to) : CM.Norm(CM.Sub(c, a));
+                var cosA = CM.Clamp((lab * lab + dist * dist - lbc * lbc) / (2f * lab * dist), -1f, 1f);
+                var along = lab * cosA; var height = lab * CM.Sqrt(CM.Max(0f, 1f - cosA * cosA));
+                var bend = CM.ProjectOnPlane(CM.Sub(q.HasPole != 0 ? q.Pole : b, a), dir);
+                if (CM.SqrMag(bend) < 1e-8f) bend = CM.ProjectOnPlane(CM.Sub(b, a), dir);
+                if (CM.SqrMag(bend) < 1e-8f) bend = CM.ProjectOnPlane(new float3(0f, -1f, 0f), dir);
+                bend = CM.Norm(bend);
+                if (planeDeg != 0f) bend = CM.Rotate(CM.AngleAxis(planeDeg, dir), bend);
+                var elbow = CM.Add(CM.Add(a, CM.Mul(dir, along)), CM.Mul(bend, height));
+                float4 u0 = Rot(upper), l0 = Rot(lower);
+                var qU = CM.FromToRotation(CM.Sub(b, a), CM.Sub(elbow, a));
+                var uS = CM.QMul(qU, u0);
+                var nb = CM.Add(a, CM.Rotate(qU, CM.Sub(b, a))); var nc = CM.Add(a, CM.Rotate(qU, CM.Sub(c, a)));
+                var lS = CM.QMul(CM.FromToRotation(CM.Sub(nc, nb), CM.Sub(CM.Add(a, CM.Mul(dir, dist)), nb)), CM.QMul(qU, l0));
+                var uF = q.W < 0.9999f ? CM.Slerp(u0, uS, q.W) : uS;
+                var lF = q.W < 0.9999f ? CM.Slerp(l0, lS, q.W) : lS;
+                SetRot(upper, uF); Sk.Turn(Sk.Begin(first), Sk.End(first + 2), a, CM.QMul(uF, CM.Inverse(u0)));
+                var l1 = Rot(lower);
+                SetRot(lower, lF); Sk.Turn(Sk.Begin(first + 1), Sk.End(first + 2), Pos(lower), CM.QMul(lF, CM.Inverse(l1)));
+                var h1 = Rot(hand); var hF = CM.Slerp(h1, handRot, q.W);
+                SetRot(hand, hF); Sk.Turn(Sk.Begin(first + 2), Sk.End(first + 2), Pos(hand), CM.QMul(hF, CM.Inverse(h1)));
+            }
 
             // ---------------------------------------------------------------- Flank (the weights; the blend shapes are the main thread's)
             private void Flank()
