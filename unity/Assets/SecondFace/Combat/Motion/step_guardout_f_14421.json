@@ -161,8 +161,8 @@
  "frame": {
   "yaw_deg": 189.541,
   "origin_m": [
-   -0.0441,
-   0.1251
+   -0.0457,
+   0.1248
   ],
   "ref": "step_guardout_f_14421",
   "note": "origin and +Z: the step's own first-key centre of mass and body orientation",
@@ -192,10 +192,30 @@
    ]
   },
   "held_keys": 51,
-  "max_shift_cm": 2.54,
+  "max_shift_cm": 2.72,
   "out_of_reach_keys": 0,
   "foot_pitched_keys": 12,
   "foot_pitched_max_deg": 6.4,
+  "pivots": {
+   "Left": {
+    "0-33": {
+     "u": 1.0,
+     "reach_cm": 1.08
+    }
+   },
+   "Right": {
+    "0-8": {
+     "u": 1.0,
+     "reach_cm": 0.28,
+     "rolloff_key": 4,
+     "rolloff_to": "ball"
+    },
+    "27-33": {
+     "u": 0.45,
+     "reach_cm": 1.21
+    }
+   }
+  },
   "second_pass": {
    "stances": {
     "Left": [
@@ -218,8 +238,31 @@
    "held_keys": 54,
    "max_shift_cm": 1.97,
    "out_of_reach_keys": 0,
-   "foot_pitched_keys": 6,
-   "foot_pitched_max_deg": 8.8
+   "foot_pitched_keys": 3,
+   "foot_pitched_max_deg": 8.8,
+   "pivots": {
+    "Left": {
+     "0-33": {
+      "u": 1.0,
+      "reach_cm": 0.0,
+      "from_capture": true
+     }
+    },
+    "Right": {
+     "0-9": {
+      "u": 1.0,
+      "reach_cm": 0.93,
+      "rolloff_key": 4,
+      "rolloff_to": "ball",
+      "from_capture": true
+     },
+     "26-33": {
+      "u": 0.45,
+      "reach_cm": 0.53,
+      "from_capture": true
+     }
+    }
+   }
   },
   "third_pass": {
    "stances": {
@@ -241,10 +284,33 @@
     ]
    },
    "held_keys": 52,
-   "max_shift_cm": 0.0,
+   "max_shift_cm": 0.01,
    "out_of_reach_keys": 0,
    "foot_pitched_keys": 0,
-   "foot_pitched_max_deg": 0.0
+   "foot_pitched_max_deg": 0.0,
+   "pivots": {
+    "Left": {
+     "0-33": {
+      "u": 1.0,
+      "reach_cm": 0.0,
+      "from_capture": true
+     }
+    },
+    "Right": {
+     "0-9": {
+      "u": 1.0,
+      "reach_cm": 0.0,
+      "rolloff_key": 4,
+      "rolloff_to": "ball",
+      "from_capture": true
+     },
+     "26-33": {
+      "u": 0.45,
+      "reach_cm": 0.01,
+      "from_capture": true
+     }
+    }
+   }
   }
  },
  "head_rebase": {

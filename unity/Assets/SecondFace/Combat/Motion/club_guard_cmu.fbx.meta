@@ -297,7 +297,7 @@ ModelImporter:
       scale: {x: 1, y: 1, z: 1}
     - name: Hips
       parentName: club_guard_cmu(Clone)
-      position: {x: 0, y: -0.00000012247152, z: -1.0261201}
+      position: {x: 0, y: -0.00000012242681, z: -1.025745}
       rotation: {x: 0.003829758, y: -0.70709646, z: 0.70709646, w: -0.003829758}
       scale: {x: 0.99999994, y: 1, z: 1}
     - name: LeftHipJoint
@@ -308,23 +308,23 @@ ModelImporter:
     - name: LeftUpperLeg
       parentName: LeftHipJoint
       position: {x: 0.0000000055879354, y: 0.14263023, z: 0.0000000037252903}
-      rotation: {x: 0.00000020825581, y: 0.32659876, z: -0.3785194, w: 0.86605793}
-      scale: {x: 1.0000002, y: 1.0000001, z: 1}
+      rotation: {x: 0.00000018089547, y: 0.32659873, z: -0.3785194, w: 0.86605793}
+      scale: {x: 1.0000002, y: 1.0000001, z: 1.0000001}
     - name: LeftLowerLeg
       parentName: LeftUpperLeg
-      position: {x: -0.000000004606756, y: 0.42862323, z: -0.0000000048682463}
-      rotation: {x: 9.403575e-11, y: -0.00000033101463, z: -0.00000018113808, w: 1}
-      scale: {x: 0.9999999, y: 1, z: 1}
+      position: {x: -0.0000000058837895, y: 0.42862323, z: -0.0000000038829207}
+      rotation: {x: 9.403414e-11, y: -0.00000033101463, z: -0.00000018113806, w: 1}
+      scale: {x: 1, y: 1, z: 1}
     - name: LeftFoot
       parentName: LeftLowerLeg
-      position: {x: -0.0000000018664816, y: 0.41132066, z: -0.000000012719467}
-      rotation: {x: 0.08572902, y: 0.78545964, z: -0.5826699, w: -0.19026321}
-      scale: {x: 0.99999976, y: 0.9999996, z: 0.9999997}
+      position: {x: -0.00000000795122, y: 0.41132066, z: 0.000000014342897}
+      rotation: {x: 0.08347024, y: 0.78648365, z: -0.58255196, w: -0.18737616}
+      scale: {x: 0.9999998, y: 0.99999976, z: 0.9999999}
     - name: LeftToes
       parentName: LeftFoot
-      position: {x: -0.000000009313226, y: 0.12540832, z: 0.00000005122274}
-      rotation: {x: 0.12042235, y: -0.050987918, z: 0.050987996, w: 0.9901005}
-      scale: {x: 1, y: 0.99999994, z: 0.9999999}
+      position: {x: -0.000000007450581, y: 0.12540832, z: -0.000000010244548}
+      rotation: {x: 0.12042235, y: -0.050987918, z: 0.050987992, w: 0.9901005}
+      scale: {x: 1, y: 1, z: 1}
     - name: RightHipJoint
       parentName: Hips
       position: {x: 0, y: 0, z: 0}
@@ -333,21 +333,21 @@ ModelImporter:
     - name: RightUpperLeg
       parentName: RightHipJoint
       position: {x: -0.0000000055879354, y: 0.14093964, z: 0.0000000018626451}
-      rotation: {x: 0.000000060661144, y: -0.33555543, z: 0.37282428, w: 0.86510384}
-      scale: {x: 0.9999999, y: 0.9999999, z: 0.9999999}
+      rotation: {x: 0.00000008506345, y: -0.3355555, z: 0.37282428, w: 0.8651038}
+      scale: {x: 0.9999999, y: 0.9999999, z: 0.9999998}
     - name: RightLowerLeg
       parentName: RightUpperLeg
-      position: {x: 0.000000010667593, y: 0.42826355, z: -0.000000004817908}
+      position: {x: 0.000000010296026, y: 0.42826355, z: -0.0000000020505624}
       rotation: {x: 0.000000027673217, y: 0.00000017060363, z: 0.00000034758665, w: 1}
       scale: {x: 1, y: 1, z: 1}
     - name: RightFoot
       parentName: RightLowerLeg
-      position: {x: 0.000000011420625, y: 0.4072684, z: -0.000000001913289}
-      rotation: {x: -0.08315484, y: 0.7845746, z: -0.58095396, w: 0.20005265}
+      position: {x: 0.000000040851383, y: 0.4072684, z: -0.000000028948264}
+      rotation: {x: -0.0698452, y: 0.7886806, z: -0.5831015, w: 0.1819288}
       scale: {x: 1.0000001, y: 1.0000004, z: 1.0000002}
     - name: RightToes
       parentName: RightFoot
-      position: {x: 0.000000011175871, y: 0.12628573, z: 0.00000007357448}
+      position: {x: -0.0000000018626451, y: 0.12628575, z: 0.00000008288771}
       rotation: {x: 0.13956168, y: 0.06075527, z: -0.060755312, w: 0.9864787}
       scale: {x: 0.9999998, y: 0.9999998, z: 1}
     - name: Spine
@@ -451,6 +451,6 @@ ModelImporter:
   importBlendShapeDeformPercent: 1
   remapMaterialsIfMaterialImportModeIsNone: 0
   additionalBone: 0
-  userData: stood-2 73f454d7bbad3caf8bc24dba172f947eaa7f45bd629081324007f7e3318b807a
+  userData: stood-2 38f5013bb717e2ed8e355c0f6a7a2063be07c92dd907f371a26937a185a59397
   assetBundleName: 
   assetBundleVariant: 

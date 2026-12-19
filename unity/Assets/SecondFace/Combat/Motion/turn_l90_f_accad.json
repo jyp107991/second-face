@@ -107,6 +107,58 @@
   "out_of_reach_keys": 0,
   "foot_pitched_keys": 13,
   "foot_pitched_max_deg": 9.8,
+  "pivots": {
+   "Left": {
+    "18-42": {
+     "u": 1.0,
+     "reach_cm": 3.45,
+     "rolloff_key": 39,
+     "rolloff_to": "ball"
+    },
+    "60-80": {
+     "u": 1.0,
+     "reach_cm": 2.3,
+     "rolloff_key": 77,
+     "rolloff_to": "ball"
+    },
+    "97-120": {
+     "u": 0.8,
+     "reach_cm": 3.12,
+     "rolloff_key": 116,
+     "rolloff_to": "ball"
+    },
+    "140-146": {
+     "u": 0.1,
+     "reach_cm": 0.28
+    }
+   },
+   "Right": {
+    "0-23": {
+     "u": 1.0,
+     "reach_cm": 2.9,
+     "rolloff_key": 18,
+     "rolloff_to": "ball"
+    },
+    "41-61": {
+     "u": 1.0,
+     "reach_cm": 2.52,
+     "rolloff_key": 57,
+     "rolloff_to": "ball"
+    },
+    "79-100": {
+     "u": 1.0,
+     "reach_cm": 2.25,
+     "rolloff_key": 97,
+     "rolloff_to": "ball"
+    },
+    "120-140": {
+     "u": 1.0,
+     "reach_cm": 2.6,
+     "rolloff_key": 137,
+     "rolloff_to": "ball"
+    }
+   }
+  },
   "second_pass": {
    "stances": {
     "Left": [
@@ -146,11 +198,71 @@
      ]
     ]
    },
-   "held_keys": 175,
-   "max_shift_cm": 1.14,
+   "held_keys": 174,
+   "max_shift_cm": 0.91,
    "out_of_reach_keys": 0,
    "foot_pitched_keys": 9,
-   "foot_pitched_max_deg": 4.2
+   "foot_pitched_max_deg": 4.2,
+   "pivots": {
+    "Left": {
+     "18-42": {
+      "u": 1.0,
+      "reach_cm": 1.16,
+      "rolloff_key": 39,
+      "rolloff_to": "ball",
+      "from_capture": true
+     },
+     "60-80": {
+      "u": 1.0,
+      "reach_cm": 0.81,
+      "rolloff_key": 77,
+      "rolloff_to": "ball",
+      "from_capture": true
+     },
+     "97-120": {
+      "u": 0.8,
+      "reach_cm": 0.42,
+      "rolloff_key": 116,
+      "rolloff_to": "ball",
+      "from_capture": true
+     },
+     "140-146": {
+      "u": 0.1,
+      "reach_cm": 0.06,
+      "from_capture": true
+     }
+    },
+    "Right": {
+     "0-23": {
+      "u": 1.0,
+      "reach_cm": 0.49,
+      "rolloff_key": 18,
+      "rolloff_to": "ball",
+      "from_capture": true
+     },
+     "41-61": {
+      "u": 1.0,
+      "reach_cm": 0.41,
+      "rolloff_key": 57,
+      "rolloff_to": "ball",
+      "from_capture": true
+     },
+     "79-100": {
+      "u": 1.0,
+      "reach_cm": 0.06,
+      "rolloff_key": 97,
+      "rolloff_to": "ball",
+      "from_capture": true
+     },
+     "120-140": {
+      "u": 1.0,
+      "reach_cm": 0.42,
+      "rolloff_key": 137,
+      "rolloff_to": "ball",
+      "from_capture": true
+     }
+    }
+   }
   },
   "third_pass": {
    "stances": {
@@ -191,11 +303,71 @@
      ]
     ]
    },
-   "held_keys": 176,
+   "held_keys": 177,
    "max_shift_cm": 1.97,
    "out_of_reach_keys": 0,
    "foot_pitched_keys": 8,
-   "foot_pitched_max_deg": 1.3
+   "foot_pitched_max_deg": 1.3,
+   "pivots": {
+    "Left": {
+     "18-42": {
+      "u": 1.0,
+      "reach_cm": 0.95,
+      "rolloff_key": 39,
+      "rolloff_to": "ball",
+      "from_capture": true
+     },
+     "60-80": {
+      "u": 1.0,
+      "reach_cm": 0.67,
+      "rolloff_key": 77,
+      "rolloff_to": "ball",
+      "from_capture": true
+     },
+     "97-120": {
+      "u": 0.8,
+      "reach_cm": 0.14,
+      "rolloff_key": 116,
+      "rolloff_to": "ball",
+      "from_capture": true
+     },
+     "140-146": {
+      "u": 0.1,
+      "reach_cm": 0.01,
+      "from_capture": true
+     }
+    },
+    "Right": {
+     "0-23": {
+      "u": 1.0,
+      "reach_cm": 0.49,
+      "rolloff_key": 18,
+      "rolloff_to": "ball",
+      "from_capture": true
+     },
+     "41-61": {
+      "u": 1.0,
+      "reach_cm": 0.2,
+      "rolloff_key": 57,
+      "rolloff_to": "ball",
+      "from_capture": true
+     },
+     "79-100": {
+      "u": 1.0,
+      "reach_cm": 0.0,
+      "rolloff_key": 97,
+      "rolloff_to": "ball",
+      "from_capture": true
+     },
+     "120-140": {
+      "u": 1.0,
+      "reach_cm": 0.42,
+      "rolloff_key": 137,
+      "rolloff_to": "ball",
+      "from_capture": true
+     }
+    }
+   }
   }
  }
 }

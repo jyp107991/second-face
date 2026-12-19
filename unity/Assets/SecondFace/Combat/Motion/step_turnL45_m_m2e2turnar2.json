@@ -90,8 +90,8 @@
  "frame": {
   "yaw_deg": 172.743,
   "origin_m": [
-   0.2152,
-   0.2623
+   0.2165,
+   0.2621
   ],
   "ref": "step_turnL45_m_m2e2turnar2",
   "note": "origin and +Z: the step's own first-key centre of mass and body orientation",
@@ -124,6 +124,24 @@
   "out_of_reach_keys": 0,
   "foot_pitched_keys": 0,
   "foot_pitched_max_deg": 0.0,
+  "pivots": {
+   "Left": {
+    "0-5": {
+     "u": 0.1,
+     "reach_cm": 0.98
+    },
+    "12-21": {
+     "u": 0.5,
+     "reach_cm": 0.58
+    }
+   },
+   "Right": {
+    "0-21": {
+     "u": 0.7,
+     "reach_cm": 0.45
+    }
+   }
+  },
   "second_pass": {
    "stances": {
     "Left": [
@@ -147,7 +165,28 @@
    "max_shift_cm": 2.26,
    "out_of_reach_keys": 0,
    "foot_pitched_keys": 0,
-   "foot_pitched_max_deg": 0.0
+   "foot_pitched_max_deg": 0.0,
+   "pivots": {
+    "Left": {
+     "0-5": {
+      "u": 0.1,
+      "reach_cm": 0.0,
+      "from_capture": true
+     },
+     "12-21": {
+      "u": 0.5,
+      "reach_cm": 0.0,
+      "from_capture": true
+     }
+    },
+    "Right": {
+     "0-21": {
+      "u": 0.7,
+      "reach_cm": 0.0,
+      "from_capture": true
+     }
+    }
+   }
   },
   "third_pass": {
    "stances": {
@@ -172,7 +211,28 @@
    "max_shift_cm": 0.0,
    "out_of_reach_keys": 0,
    "foot_pitched_keys": 0,
-   "foot_pitched_max_deg": 0.0
+   "foot_pitched_max_deg": 0.0,
+   "pivots": {
+    "Left": {
+     "0-4": {
+      "u": 0.1,
+      "reach_cm": 0.12,
+      "from_capture": true
+     },
+     "12-21": {
+      "u": 0.5,
+      "reach_cm": 0.0,
+      "from_capture": true
+     }
+    },
+    "Right": {
+     "0-21": {
+      "u": 0.7,
+      "reach_cm": 0.0,
+      "from_capture": true
+     }
+    }
+   }
   }
  }
 }

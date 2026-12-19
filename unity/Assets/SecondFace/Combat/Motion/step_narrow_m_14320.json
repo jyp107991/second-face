@@ -148,8 +148,8 @@
  "frame": {
   "yaw_deg": 265.763,
   "origin_m": [
-   1.1549,
-   0.1441
+   1.1498,
+   0.1235
   ],
   "ref": "step_narrow_m_14320",
   "note": "origin and +Z: the step's own first-key centre of mass and body orientation",
@@ -178,10 +178,30 @@
    ]
   },
   "held_keys": 40,
-  "max_shift_cm": 2.51,
+  "max_shift_cm": 1.38,
   "out_of_reach_keys": 0,
   "foot_pitched_keys": 0,
   "foot_pitched_max_deg": 0.0,
+  "pivots": {
+   "Left": {
+    "0-19": {
+     "u": 1.0,
+     "reach_cm": 0.83
+    }
+   },
+   "Right": {
+    "0-8": {
+     "u": 0.0,
+     "reach_cm": 1.28,
+     "rolloff_key": 7,
+     "rolloff_to": "heel"
+    },
+    "13-19": {
+     "u": 0.6,
+     "reach_cm": 0.84
+    }
+   }
+  },
   "second_pass": {
    "stances": {
     "Left": [
@@ -196,16 +216,39 @@
       8
      ],
      [
-      14,
+      13,
       19
      ]
     ]
    },
-   "held_keys": 35,
+   "held_keys": 36,
    "max_shift_cm": 0.0,
    "out_of_reach_keys": 0,
    "foot_pitched_keys": 0,
-   "foot_pitched_max_deg": 0.0
+   "foot_pitched_max_deg": 0.0,
+   "pivots": {
+    "Left": {
+     "0-19": {
+      "u": 1.0,
+      "reach_cm": 0.0,
+      "from_capture": true
+     }
+    },
+    "Right": {
+     "0-8": {
+      "u": 0.0,
+      "reach_cm": 0.0,
+      "rolloff_key": 7,
+      "rolloff_to": "heel",
+      "from_capture": true
+     },
+     "13-19": {
+      "u": 0.6,
+      "reach_cm": 0.0,
+      "from_capture": true
+     }
+    }
+   }
   },
   "third_pass": {
    "stances": {
@@ -221,16 +264,39 @@
       8
      ],
      [
-      14,
+      13,
       19
      ]
     ]
    },
-   "held_keys": 35,
+   "held_keys": 36,
    "max_shift_cm": 0.0,
    "out_of_reach_keys": 0,
    "foot_pitched_keys": 0,
-   "foot_pitched_max_deg": 0.0
+   "foot_pitched_max_deg": 0.0,
+   "pivots": {
+    "Left": {
+     "0-19": {
+      "u": 1.0,
+      "reach_cm": 0.0,
+      "from_capture": true
+     }
+    },
+    "Right": {
+     "0-8": {
+      "u": 0.0,
+      "reach_cm": 0.0,
+      "rolloff_key": 7,
+      "rolloff_to": "heel",
+      "from_capture": true
+     },
+     "13-19": {
+      "u": 0.6,
+      "reach_cm": 0.0,
+      "from_capture": true
+     }
+    }
+   }
   }
  },
  "head_rebase": {

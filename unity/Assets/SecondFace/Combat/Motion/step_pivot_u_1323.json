@@ -161,8 +161,8 @@
  "frame": {
   "yaw_deg": 185.153,
   "origin_m": [
-   0.592,
-   -0.3894
+   0.5903,
+   -0.3899
   ],
   "ref": "step_pivot_u_1323",
   "note": "origin and +Z: the step's own first-key centre of mass and body orientation",
@@ -191,10 +191,30 @@
    ]
   },
   "held_keys": 50,
-  "max_shift_cm": 2.7,
+  "max_shift_cm": 2.78,
   "out_of_reach_keys": 0,
   "foot_pitched_keys": 0,
   "foot_pitched_max_deg": 0.0,
+  "pivots": {
+   "Left": {
+    "0-26": {
+     "u": 0.75,
+     "reach_cm": 0.59
+    }
+   },
+   "Right": {
+    "0-7": {
+     "u": 1.0,
+     "reach_cm": 1.82,
+     "rolloff_key": 2,
+     "rolloff_to": "ball"
+    },
+    "15-26": {
+     "u": 0.65,
+     "reach_cm": 0.81
+    }
+   }
+  },
   "second_pass": {
    "stances": {
     "Left": [
@@ -209,16 +229,39 @@
       7
      ],
      [
-      13,
+      12,
       26
      ]
     ]
    },
-   "held_keys": 49,
-   "max_shift_cm": 2.36,
+   "held_keys": 50,
+   "max_shift_cm": 2.23,
    "out_of_reach_keys": 0,
    "foot_pitched_keys": 0,
-   "foot_pitched_max_deg": 0.0
+   "foot_pitched_max_deg": 0.0,
+   "pivots": {
+    "Left": {
+     "0-26": {
+      "u": 0.75,
+      "reach_cm": 0.01,
+      "from_capture": true
+     }
+    },
+    "Right": {
+     "0-7": {
+      "u": 1.0,
+      "reach_cm": 0.0,
+      "rolloff_key": 2,
+      "rolloff_to": "ball",
+      "from_capture": true
+     },
+     "12-26": {
+      "u": 0.65,
+      "reach_cm": 0.67,
+      "from_capture": true
+     }
+    }
+   }
   },
   "third_pass": {
    "stances": {
@@ -240,10 +283,33 @@
     ]
    },
    "held_keys": 49,
-   "max_shift_cm": 0.19,
+   "max_shift_cm": 0.66,
    "out_of_reach_keys": 0,
    "foot_pitched_keys": 0,
-   "foot_pitched_max_deg": 0.0
+   "foot_pitched_max_deg": 0.0,
+   "pivots": {
+    "Left": {
+     "0-26": {
+      "u": 0.75,
+      "reach_cm": 0.0,
+      "from_capture": true
+     }
+    },
+    "Right": {
+     "0-7": {
+      "u": 1.0,
+      "reach_cm": 0.0,
+      "rolloff_key": 2,
+      "rolloff_to": "ball",
+      "from_capture": true
+     },
+     "13-26": {
+      "u": 0.65,
+      "reach_cm": 0.54,
+      "from_capture": true
+     }
+    }
+   }
   }
  },
  "head_rebase": {

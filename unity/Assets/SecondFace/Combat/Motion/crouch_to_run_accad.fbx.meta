@@ -297,7 +297,7 @@ ModelImporter:
       scale: {x: 1, y: 1, z: 1}
     - name: Hips
       parentName: crouch_to_run_accad(Clone)
-      position: {x: 0, y: -0.00000011920929, z: -0.99402565}
+      position: {x: 0, y: -0.00000011920929, z: -0.9940257}
       rotation: {x: -0.03617384, y: 0.4341165, z: 0.8994161, w: -0.035849202}
       scale: {x: 0.9999999, y: 1, z: 1}
     - name: Spine
@@ -374,17 +374,17 @@ ModelImporter:
       parentName: LeftUpperLeg
       position: {x: -0.0000000093607575, y: 0.428932, z: 6.5148775e-11}
       rotation: {x: 0.000000021822139, y: -0.00000003725291, z: -0.0000000018626436, w: 1}
-      scale: {x: 1, y: 1, z: 1.0000001}
+      scale: {x: 1, y: 1, z: 1}
     - name: LeftFoot
       parentName: LeftLowerLeg
-      position: {x: -0.000000021716238, y: 0.42828625, z: 3.3261838e-11}
-      rotation: {x: -0.000000008953058, y: 0.8360959, z: -0.54858327, w: 0.00000009617245}
-      scale: {x: 1.0000001, y: 0.9999999, z: 1.0000001}
+      position: {x: -0.0000000142656615, y: 0.4282863, z: 0.000000078497216}
+      rotation: {x: -0.000000008953064, y: 0.8360959, z: -0.54858327, w: 0.00000009617246}
+      scale: {x: 1.0000001, y: 1.0000001, z: 1.0000001}
     - name: LeftToes
       parentName: LeftFoot
-      position: {x: 2.799565e-10, y: 0.14153038, z: 0.000000007905628}
-      rotation: {x: 0.0992412, y: 0.00000004382656, z: -0.000000007656411, w: 0.9950634}
-      scale: {x: 1, y: 0.9999999, z: 1}
+      position: {x: 2.7993474e-10, y: 0.1415304, z: -0.0000000144461145}
+      rotation: {x: 0.09924119, y: 0.000000043826564, z: -0.000000007656411, w: 0.9950634}
+      scale: {x: 1, y: 1, z: 1}
     - name: RightUpperLeg
       parentName: Hips
       position: {x: -0.10745439, y: 0.044626642, z: 0.020870725}
@@ -426,6 +426,6 @@ ModelImporter:
   importBlendShapeDeformPercent: 1
   remapMaterialsIfMaterialImportModeIsNone: 0
   additionalBone: 0
-  userData: stood-2 b80124ca69cc8143f184509c657476ee5a5de1c75625930e59378f04206b7c53
+  userData: stood-2 9d75049e44b7fdfa8eb9ed370f3b74b7fada95190982f1d8b2000774fb1b9ba2
   assetBundleName: 
   assetBundleVariant: 

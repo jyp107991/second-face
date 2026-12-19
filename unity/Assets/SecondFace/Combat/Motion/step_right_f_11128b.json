@@ -181,8 +181,8 @@
  "frame": {
   "yaw_deg": 267.526,
   "origin_m": [
-   0.306,
-   1.6314
+   0.2985,
+   1.6243
   ],
   "ref": "step_right_f_11128b",
   "note": "origin and +Z: the step's own first-key centre of mass and body orientation",

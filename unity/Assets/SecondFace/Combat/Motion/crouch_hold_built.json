@@ -75,8 +75,8 @@
  "frame": {
   "yaw_deg": 184.437,
   "origin_m": [
-   -0.7614,
-   0.0864
+   -0.759,
+   0.0862
   ],
   "ref": "crouch_down_accad",
   "note": "origin: crouch_down_accad's centre of mass at its cut (0.92), where its applied root motion leaves the root; +Z: its first key's body orientation (its turn is baked there)",
@@ -105,10 +105,24 @@
    ]
   },
   "held_keys": 46,
-  "max_shift_cm": 0.47,
+  "max_shift_cm": 0.15,
   "out_of_reach_keys": 0,
   "foot_pitched_keys": 0,
   "foot_pitched_max_deg": 0.0,
+  "pivots": {
+   "Left": {
+    "0-22": {
+     "u": 0.45,
+     "reach_cm": 0.12
+    }
+   },
+   "Right": {
+    "0-22": {
+     "u": 0.35,
+     "reach_cm": 0.15
+    }
+   }
+  },
   "second_pass": {
    "stances": {
     "Left": [
@@ -128,7 +142,23 @@
    "max_shift_cm": 0.0,
    "out_of_reach_keys": 0,
    "foot_pitched_keys": 0,
-   "foot_pitched_max_deg": 0.0
+   "foot_pitched_max_deg": 0.0,
+   "pivots": {
+    "Left": {
+     "0-22": {
+      "u": 0.45,
+      "reach_cm": 0.0,
+      "from_capture": true
+     }
+    },
+    "Right": {
+     "0-22": {
+      "u": 0.35,
+      "reach_cm": 0.0,
+      "from_capture": true
+     }
+    }
+   }
   },
   "third_pass": {
    "stances": {
@@ -149,11 +179,27 @@
    "max_shift_cm": 0.0,
    "out_of_reach_keys": 0,
    "foot_pitched_keys": 0,
-   "foot_pitched_max_deg": 0.0
+   "foot_pitched_max_deg": 0.0,
+   "pivots": {
+    "Left": {
+     "0-22": {
+      "u": 0.45,
+      "reach_cm": 0.0,
+      "from_capture": true
+     }
+    },
+    "Right": {
+     "0-22": {
+      "u": 0.35,
+      "reach_cm": 0.0,
+      "from_capture": true
+     }
+    }
+   }
   }
  },
  "pin_feet": {
   "from": "crouch_down_accad at its cut (0.92, key 71)",
-  "max_move_cm": 3.25
+  "max_move_cm": 1.53
  }
 }

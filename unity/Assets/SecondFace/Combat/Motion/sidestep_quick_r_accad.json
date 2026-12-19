@@ -113,6 +113,32 @@
   "out_of_reach_keys": 0,
   "foot_pitched_keys": 0,
   "foot_pitched_max_deg": 0.0,
+  "pivots": {
+   "Left": {
+    "0-20": {
+     "u": 0.35,
+     "reach_cm": 1.36,
+     "rolloff_key": 8,
+     "rolloff_to": "ball"
+    },
+    "30-41": {
+     "u": 0.25,
+     "reach_cm": 0.35
+    }
+   },
+   "Right": {
+    "0-7": {
+     "u": 0.15,
+     "reach_cm": 0.21,
+     "rolloff_key": 5,
+     "rolloff_to": "ball"
+    },
+    "21-41": {
+     "u": 0.7,
+     "reach_cm": 0.59
+    }
+   }
+  },
   "second_pass": {
    "stances": {
     "Left": [
@@ -137,10 +163,40 @@
     ]
    },
    "held_keys": 69,
-   "max_shift_cm": 1.27,
+   "max_shift_cm": 1.48,
    "out_of_reach_keys": 0,
    "foot_pitched_keys": 0,
-   "foot_pitched_max_deg": 0.0
+   "foot_pitched_max_deg": 0.0,
+   "pivots": {
+    "Left": {
+     "0-20": {
+      "u": 0.35,
+      "reach_cm": 0.33,
+      "rolloff_key": 8,
+      "rolloff_to": "ball",
+      "from_capture": true
+     },
+     "30-41": {
+      "u": 0.25,
+      "reach_cm": 0.01,
+      "from_capture": true
+     }
+    },
+    "Right": {
+     "0-8": {
+      "u": 0.15,
+      "reach_cm": 0.71,
+      "rolloff_key": 5,
+      "rolloff_to": "ball",
+      "from_capture": true
+     },
+     "21-41": {
+      "u": 0.7,
+      "reach_cm": 0.0,
+      "from_capture": true
+     }
+    }
+   }
   },
   "third_pass": {
    "stances": {
@@ -169,7 +225,37 @@
    "max_shift_cm": 1.87,
    "out_of_reach_keys": 0,
    "foot_pitched_keys": 0,
-   "foot_pitched_max_deg": 0.0
+   "foot_pitched_max_deg": 0.0,
+   "pivots": {
+    "Left": {
+     "0-20": {
+      "u": 0.35,
+      "reach_cm": 0.32,
+      "rolloff_key": 8,
+      "rolloff_to": "ball",
+      "from_capture": true
+     },
+     "30-41": {
+      "u": 0.25,
+      "reach_cm": 0.0,
+      "from_capture": true
+     }
+    },
+    "Right": {
+     "0-8": {
+      "u": 0.15,
+      "reach_cm": 0.28,
+      "rolloff_key": 5,
+      "rolloff_to": "ball",
+      "from_capture": true
+     },
+     "21-41": {
+      "u": 0.7,
+      "reach_cm": 0.0,
+      "from_capture": true
+     }
+    }
+   }
   }
  }
 }

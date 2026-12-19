@@ -75,12 +75,12 @@
   "basis": "centre of mass and body orientation at the first key (as imported now)",
   "cut": 0.92,
   "root_at_cut_m": [
-   -0.03,
-   -0.0289
+   -0.0282,
+   -0.0372
   ],
   "root_at_end_m": [
-   -0.0303,
-   -0.0293
+   -0.0285,
+   -0.0376
   ],
   "then": "crouch_rifle_f_built, crouch_hold_f_built",
   "note": "the holds that follow are written with their origin where this clip's root stands at its cut (root_basis: take): import this clip as now (root motion applied), the holds based upon Original"
@@ -101,10 +101,24 @@
    ]
   },
   "held_keys": 216,
-  "max_shift_cm": 6.02,
+  "max_shift_cm": 2.48,
   "out_of_reach_keys": 0,
-  "foot_pitched_keys": 15,
-  "foot_pitched_max_deg": 1.9,
+  "foot_pitched_keys": 10,
+  "foot_pitched_max_deg": 0.7,
+  "pivots": {
+   "Left": {
+    "0-107": {
+     "u": 0.3,
+     "reach_cm": 1.19
+    }
+   },
+   "Right": {
+    "0-107": {
+     "u": 0.2,
+     "reach_cm": 1.26
+    }
+   }
+  },
   "second_pass": {
    "stances": {
     "Left": [
@@ -116,36 +130,95 @@
     "Right": [
      [
       0,
+      6
+     ],
+     [
+      9,
       107
      ]
     ]
    },
-   "held_keys": 216,
-   "max_shift_cm": 0.0,
+   "held_keys": 215,
+   "max_shift_cm": 1.23,
    "out_of_reach_keys": 0,
-   "foot_pitched_keys": 9,
-   "foot_pitched_max_deg": 0.0
+   "foot_pitched_keys": 3,
+   "foot_pitched_max_deg": 0.4,
+   "pivots": {
+    "Left": {
+     "0-107": {
+      "u": 0.3,
+      "reach_cm": 0.24,
+      "from_capture": true
+     }
+    },
+    "Right": {
+     "0-6": {
+      "u": 0.2,
+      "reach_cm": 0.09,
+      "from_capture": true
+     },
+     "9-107": {
+      "u": 0.2,
+      "reach_cm": 0.17,
+      "from_capture": true
+     }
+    }
+   }
   },
   "third_pass": {
    "stances": {
     "Left": [
      [
       0,
+      16
+     ],
+     [
+      19,
       107
      ]
     ],
     "Right": [
      [
       0,
+      5
+     ],
+     [
+      9,
       107
      ]
     ]
    },
-   "held_keys": 216,
-   "max_shift_cm": 0.0,
+   "held_keys": 213,
+   "max_shift_cm": 0.65,
    "out_of_reach_keys": 0,
    "foot_pitched_keys": 5,
-   "foot_pitched_max_deg": 0.0
+   "foot_pitched_max_deg": 1.0,
+   "pivots": {
+    "Left": {
+     "0-16": {
+      "u": 0.3,
+      "reach_cm": 0.01,
+      "from_capture": true
+     },
+     "19-107": {
+      "u": 0.3,
+      "reach_cm": 0.28,
+      "from_capture": true
+     }
+    },
+    "Right": {
+     "0-5": {
+      "u": 0.2,
+      "reach_cm": 0.0,
+      "from_capture": true
+     },
+     "9-107": {
+      "u": 0.2,
+      "reach_cm": 0.16,
+      "from_capture": true
+     }
+    }
+   }
   }
  }
 }

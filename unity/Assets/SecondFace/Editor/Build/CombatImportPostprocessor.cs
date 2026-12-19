@@ -29,8 +29,9 @@ namespace SecondFace.EditorTools
     {
         /// <summary>Bump when the rules below change (Unity reimports only on a new version); also when Core's table of the clips'
         /// root motion changes (4: 2026-12-02, root motion by step events; 6: 2026-12-19, step_fwd_u_7717 applied: the stand_f landing
-        /// moved its min-residual choice).</summary>
-        public override uint GetVersion() => 6;
+        /// moved its min-residual choice; 7: 2026-12-19, step_fwd_u_7717 baked again: the B67 plant landing moved it back; 8: 2026-12-19, step_fwd_u_7717
+        /// applied again: each residual read under its own import, Apply 10.5 against Bake 10.9).</summary>
+        public override uint GetVersion() => 8;
 
         public const string MotionDir = CombatMotion.Folder + "/";
         public const string WeaponDir = CombatMotion.WeaponFolder + "/";

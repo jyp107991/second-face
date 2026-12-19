@@ -29,7 +29,7 @@
  ],
  "facing": "mean",
  "travel_m": [
-  -0.005,
+  0.009,
   -0.349
  ],
  "root_note": "travels 0.35 m: apply as root motion",
@@ -147,10 +147,10 @@
  "root_basis": "take",
  "chain": "cover_f",
  "frame": {
-  "yaw_deg": -176.4,
+  "yaw_deg": -178.7,
   "origin_m": [
-   0.475,
-   1.3906
+   0.4717,
+   1.398
   ],
   "ref": "crouch_hold_f_built",
   "note": "chosen so its first key's feet lie on crouch_hold_f_built's first key's (chain cover_f), the rest by settle_in",
@@ -169,8 +169,8 @@
    "stance_ends_s": null,
    "next_stance_s": null
   },
-  "max_move_cm": 4.95,
-  "max_turn_deg": 38.4
+  "max_move_cm": 1.13,
+  "max_turn_deg": 36.1
  },
  "plant_record": {
   "stances": {
@@ -188,10 +188,24 @@
    ]
   },
   "held_keys": 94,
-  "max_shift_cm": 5.26,
+  "max_shift_cm": 4.42,
   "out_of_reach_keys": 0,
   "foot_pitched_keys": 0,
   "foot_pitched_max_deg": 0.0,
+  "pivots": {
+   "Left": {
+    "0-46": {
+     "u": 0.0,
+     "reach_cm": 4.34
+    }
+   },
+   "Right": {
+    "0-46": {
+     "u": 0.75,
+     "reach_cm": 0.57
+    }
+   }
+  },
   "second_pass": {
    "stances": {
     "Left": [
@@ -208,10 +222,26 @@
     ]
    },
    "held_keys": 94,
-   "max_shift_cm": 0.0,
+   "max_shift_cm": 1.13,
    "out_of_reach_keys": 0,
    "foot_pitched_keys": 0,
-   "foot_pitched_max_deg": 0.0
+   "foot_pitched_max_deg": 0.0,
+   "pivots": {
+    "Left": {
+     "0-46": {
+      "u": 0.0,
+      "reach_cm": 0.39,
+      "from_capture": true
+     }
+    },
+    "Right": {
+     "0-46": {
+      "u": 0.75,
+      "reach_cm": 0.0,
+      "from_capture": true
+     }
+    }
+   }
   },
   "third_pass": {
    "stances": {
@@ -229,10 +259,26 @@
     ]
    },
    "held_keys": 94,
-   "max_shift_cm": 0.0,
+   "max_shift_cm": 1.05,
    "out_of_reach_keys": 0,
    "foot_pitched_keys": 0,
-   "foot_pitched_max_deg": 0.0
+   "foot_pitched_max_deg": 0.0,
+   "pivots": {
+    "Left": {
+     "0-46": {
+      "u": 0.0,
+      "reach_cm": 0.18,
+      "from_capture": true
+     }
+    },
+    "Right": {
+     "0-46": {
+      "u": 0.75,
+      "reach_cm": 0.0,
+      "from_capture": true
+     }
+    }
+   }
   }
  },
  "head_rebase": {

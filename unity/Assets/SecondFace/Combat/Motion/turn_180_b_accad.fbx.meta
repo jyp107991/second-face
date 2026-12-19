@@ -297,7 +297,7 @@ ModelImporter:
       scale: {x: 1, y: 1, z: 1}
     - name: Hips
       parentName: turn_180_b_accad(Clone)
-      position: {x: 0, y: -0.00000011920929, z: -1.0770051}
+      position: {x: 0, y: -0.00000011920929, z: -1.077005}
       rotation: {x: -0.060590018, y: 0.47747135, z: 0.8745081, w: -0.05987941}
       scale: {x: 0.99999994, y: 1, z: 1}
     - name: Spine
@@ -393,18 +393,18 @@ ModelImporter:
     - name: RightLowerLeg
       parentName: RightUpperLeg
       position: {x: 0.0000000065192425, y: 0.454748, z: -9.714751e-11}
-      rotation: {x: 0.00000006655496, y: 7.2916445e-16, z: -0.000000007450578, w: 1}
-      scale: {x: 1, y: 1, z: 1}
+      rotation: {x: 0.00000006655496, y: 7.291646e-16, z: -0.000000007450579, w: 1}
+      scale: {x: 1, y: 1.0000001, z: 1}
     - name: RightFoot
       parentName: RightLowerLeg
-      position: {x: 0.0000000065633583, y: 0.46870595, z: -6.390155e-11}
-      rotation: {x: 0.000000021539298, y: 0.8534497, z: -0.5211752, w: -0.00000010161541}
-      scale: {x: 1.0000001, y: 1.0000001, z: 1.0000002}
+      position: {x: -0.000000008337798, y: 0.46870595, z: -0.0000000273633}
+      rotation: {x: 0.000000021539293, y: 0.8534497, z: -0.5211752, w: -0.00000010161541}
+      scale: {x: 1, y: 1, z: 1}
     - name: RightToes
       parentName: RightFoot
-      position: {x: 0.0000000069323187, y: 0.14198057, z: -0.000000060526304}
-      rotation: {x: 0.101958916, y: -0.000000044603343, z: 0.000000015381765, w: 0.9947886}
-      scale: {x: 1, y: 1, z: 1}
+      position: {x: -0.000000015419468, y: 0.14198057, z: -0.000000034449272}
+      rotation: {x: 0.101958916, y: -0.00000004460333, z: 0.00000001538176, w: 0.9947886}
+      scale: {x: 1, y: 0.99999994, z: 0.99999994}
     armTwist: 0.5
     foreArmTwist: 0.5
     upperLegTwist: 0.5
@@ -426,6 +426,6 @@ ModelImporter:
   importBlendShapeDeformPercent: 1
   remapMaterialsIfMaterialImportModeIsNone: 0
   additionalBone: 0
-  userData: stood-2 5b9a7ed26980cc399c48e256e688ae37e57daf76d44d75c46f247f390428890d
+  userData: stood-2 2b84c28c042240df3e0be5aaee394346a2c5918862ad06134a77a90d5b046f3f
   assetBundleName: 
   assetBundleVariant: 

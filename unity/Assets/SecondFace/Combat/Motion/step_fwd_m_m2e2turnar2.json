@@ -77,8 +77,8 @@
  "frame": {
   "yaw_deg": 213.135,
   "origin_m": [
-   0.1956,
-   0.1942
+   0.1911,
+   0.1918
   ],
   "ref": "step_fwd_m_m2e2turnar2",
   "note": "origin and +Z: the step's own first-key centre of mass and body orientation",
@@ -107,10 +107,30 @@
    ]
   },
   "held_keys": 41,
-  "max_shift_cm": 1.71,
+  "max_shift_cm": 0.98,
   "out_of_reach_keys": 0,
   "foot_pitched_keys": 0,
   "foot_pitched_max_deg": 0.0,
+  "pivots": {
+   "Left": {
+    "0-21": {
+     "u": 0.05,
+     "reach_cm": 0.27
+    }
+   },
+   "Right": {
+    "0-10": {
+     "u": 1.0,
+     "reach_cm": 0.78,
+     "rolloff_key": 7,
+     "rolloff_to": "ball"
+    },
+    "18-21": {
+     "u": 0.3,
+     "reach_cm": 0.31
+    }
+   }
+  },
   "second_pass": {
    "stances": {
     "Left": [
@@ -123,18 +143,32 @@
      [
       0,
       10
-     ],
-     [
-      18,
-      21
      ]
     ]
    },
-   "held_keys": 37,
-   "max_shift_cm": 0.0,
+   "held_keys": 33,
+   "max_shift_cm": 0.17,
    "out_of_reach_keys": 0,
    "foot_pitched_keys": 0,
-   "foot_pitched_max_deg": 0.0
+   "foot_pitched_max_deg": 0.0,
+   "pivots": {
+    "Left": {
+     "0-21": {
+      "u": 0.05,
+      "reach_cm": 0.16,
+      "from_capture": true
+     }
+    },
+    "Right": {
+     "0-10": {
+      "u": 1.0,
+      "reach_cm": 0.0,
+      "rolloff_key": 7,
+      "rolloff_to": "ball",
+      "from_capture": true
+     }
+    }
+   }
   },
   "third_pass": {
    "stances": {
@@ -148,18 +182,32 @@
      [
       0,
       10
-     ],
-     [
-      18,
-      21
      ]
     ]
    },
-   "held_keys": 37,
+   "held_keys": 33,
    "max_shift_cm": 0.0,
    "out_of_reach_keys": 0,
    "foot_pitched_keys": 0,
-   "foot_pitched_max_deg": 0.0
+   "foot_pitched_max_deg": 0.0,
+   "pivots": {
+    "Left": {
+     "0-21": {
+      "u": 0.05,
+      "reach_cm": 0.0,
+      "from_capture": true
+     }
+    },
+    "Right": {
+     "0-10": {
+      "u": 1.0,
+      "reach_cm": 0.0,
+      "rolloff_key": 7,
+      "rolloff_to": "ball",
+      "from_capture": true
+     }
+    }
+   }
   }
  }
 }

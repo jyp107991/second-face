@@ -150,8 +150,8 @@
  "frame": {
   "yaw_deg": 178.903,
   "origin_m": [
-   -0.0243,
-   0.3191
+   -0.023,
+   0.3187
   ],
   "ref": "rifle_ready_u_built",
   "note": "long_u's frame (the same actor, session and marks)",
@@ -180,6 +180,20 @@
   "out_of_reach_keys": 0,
   "foot_pitched_keys": 0,
   "foot_pitched_max_deg": 0.0,
+  "pivots": {
+   "Left": {
+    "0-60": {
+     "u": 0.0,
+     "reach_cm": 0.0
+    }
+   },
+   "Right": {
+    "0-60": {
+     "u": 0.2,
+     "reach_cm": 0.0
+    }
+   }
+  },
   "second_pass": {
    "stances": {
     "Left": [
@@ -199,7 +213,23 @@
    "max_shift_cm": 0.0,
    "out_of_reach_keys": 0,
    "foot_pitched_keys": 0,
-   "foot_pitched_max_deg": 0.0
+   "foot_pitched_max_deg": 0.0,
+   "pivots": {
+    "Left": {
+     "0-60": {
+      "u": 0.0,
+      "reach_cm": 0.0,
+      "from_capture": true
+     }
+    },
+    "Right": {
+     "0-60": {
+      "u": 0.2,
+      "reach_cm": 0.0,
+      "from_capture": true
+     }
+    }
+   }
   },
   "third_pass": {
    "stances": {
@@ -220,7 +250,23 @@
    "max_shift_cm": 0.0,
    "out_of_reach_keys": 0,
    "foot_pitched_keys": 0,
-   "foot_pitched_max_deg": 0.0
+   "foot_pitched_max_deg": 0.0,
+   "pivots": {
+    "Left": {
+     "0-60": {
+      "u": 0.0,
+      "reach_cm": 0.0,
+      "from_capture": true
+     }
+    },
+    "Right": {
+     "0-60": {
+      "u": 0.2,
+      "reach_cm": 0.0,
+      "from_capture": true
+     }
+    }
+   }
   }
  },
  "ik_record": {

@@ -297,7 +297,7 @@ ModelImporter:
       scale: {x: 1, y: 1, z: 1}
     - name: Hips
       parentName: melee_backhand_built(Clone)
-      position: {x: 0, y: -0.00000011833854, z: -0.98672134}
+      position: {x: 0, y: -0.000000118741866, z: -0.99010456}
       rotation: {x: -0.036173824, y: 0.4341165, z: 0.8994161, w: -0.03584918}
       scale: {x: 0.99999994, y: 1, z: 1}
     - name: Spine
@@ -363,8 +363,8 @@ ModelImporter:
     - name: RightHand
       parentName: RightLowerArm
       position: {x: 0.000000007916128, y: 0.26511598, z: 1.11451626e-10}
-      rotation: {x: -6.057962e-16, y: 1.4198515e-14, z: -2.1304522e-15, w: 1}
-      scale: {x: 0.99999964, y: 0.99999905, z: 1.0000001}
+      rotation: {x: -6.057962e-16, y: 1.4198515e-14, z: -3.5409466e-16, w: 1}
+      scale: {x: 0.9999996, y: 0.9999989, z: 1.0000001}
     - name: LeftUpperLeg
       parentName: Hips
       position: {x: 0.10031803, y: 0.03711763, z: 0.04085909}
@@ -373,18 +373,18 @@ ModelImporter:
     - name: LeftLowerLeg
       parentName: LeftUpperLeg
       position: {x: -0.000000013226098, y: 0.428932, z: 1.9088287e-10}
-      rotation: {x: 0.000000021822132, y: -0.00000003725291, z: -0.0000000018626434, w: 1}
+      rotation: {x: 0.000000021822132, y: -0.00000003725291, z: -0.0000000018626436, w: 1}
       scale: {x: 1, y: 1, z: 1}
     - name: LeftFoot
       parentName: LeftLowerLeg
-      position: {x: -0.000000007489439, y: 0.4282863, z: 0.00000007839012}
-      rotation: {x: -0.0005546649, y: -0.86720717, z: 0.49794695, w: 0.0009656885}
-      scale: {x: 1.0000001, y: 1.0000001, z: 1.0000001}
+      position: {x: -0.000000007489437, y: 0.42828625, z: 4.258105e-11}
+      rotation: {x: 0.0055994643, y: -0.878663, z: 0.47729892, w: -0.010308349}
+      scale: {x: 1, y: 1.0000001, z: 1.0000001}
     - name: LeftToes
       parentName: LeftFoot
-      position: {x: -0.0000000044140354, y: 0.1415304, z: -0.000000014317221}
-      rotation: {x: 0.09924119, y: 0.00000004382656, z: -0.000000007656411, w: 0.9950634}
-      scale: {x: 0.99999994, y: 1, z: 1}
+      position: {x: 0.0000000104871365, y: 0.14153041, z: -0.000000047844832}
+      rotation: {x: 0.09924119, y: 0.000000043826557, z: -0.000000007656411, w: 0.9950634}
+      scale: {x: 1, y: 0.99999994, z: 1}
     - name: RightUpperLeg
       parentName: Hips
       position: {x: -0.10745438, y: 0.04462664, z: 0.020870725}
@@ -393,18 +393,18 @@ ModelImporter:
     - name: RightLowerLeg
       parentName: RightUpperLeg
       position: {x: 0.000000016576756, y: 0.428571, z: 7.734169e-11}
-      rotation: {x: 0.000000021846823, y: -0.000000029802322, z: -0.0000000018626436, w: 1}
+      rotation: {x: 0.000000021846823, y: -0.00000002980232, z: -0.0000000018626434, w: 1}
       scale: {x: 1, y: 0.99999994, z: 1}
     - name: RightFoot
       parentName: RightLowerLeg
-      position: {x: 0.000000029748604, y: 0.4285663, z: -0.000000025038569}
-      rotation: {x: -0.0008094995, y: -0.85661906, z: 0.51594734, w: 0.0013440081}
-      scale: {x: 1.0000001, y: 1, z: 1.0000001}
+      position: {x: 0.000000014847441, y: 0.42856637, z: 1.07147624e-10}
+      rotation: {x: -0.024859952, y: -0.85601455, z: 0.5146959, w: 0.04134563}
+      scale: {x: 1.0000002, y: 1.0000001, z: 1.0000002}
     - name: RightToes
       parentName: RightFoot
-      position: {x: 0.0000000015106978, y: 0.14198029, z: -0.00000005763817}
-      rotation: {x: 0.1604809, y: 0.000000043624528, z: -0.0000000099650475, w: 0.98703897}
-      scale: {x: 1, y: 0.99999994, z: 1}
+      position: {x: -0.0000000059398646, y: 0.14198025, z: 0.000000046669953}
+      rotation: {x: 0.16048092, y: 0.000000043624528, z: -0.000000009965049, w: 0.98703897}
+      scale: {x: 1, y: 0.9999998, z: 0.99999994}
     armTwist: 0.5
     foreArmTwist: 0.5
     upperLegTwist: 0.5
@@ -426,6 +426,6 @@ ModelImporter:
   importBlendShapeDeformPercent: 1
   remapMaterialsIfMaterialImportModeIsNone: 0
   additionalBone: 0
-  userData: stood-2 c4fec3bb1f65860c719ad569bff1a6ca83f3ba2f575eb9b19daa503bcd30c954
+  userData: stood-2 552297d9454a8204cf157216e38098ceb85f13d30f181dda88e3a67de983942d
   assetBundleName: 
   assetBundleVariant: 

@@ -164,10 +164,36 @@
    ]
   },
   "held_keys": 312,
-  "max_shift_cm": 5.99,
+  "max_shift_cm": 4.44,
   "out_of_reach_keys": 0,
   "foot_pitched_keys": 0,
   "foot_pitched_max_deg": 0.0,
+  "pivots": {
+   "Left": {
+    "0-19": {
+     "u": 1.0,
+     "reach_cm": 4.02,
+     "rolloff_key": 13,
+     "rolloff_to": "ball"
+    },
+    "22-142": {
+     "u": 1.0,
+     "reach_cm": 4.71,
+     "rolloff_key": 139,
+     "rolloff_to": "ball"
+    },
+    "147-155": {
+     "u": 0.5,
+     "reach_cm": 0.36
+    }
+   },
+   "Right": {
+    "0-155": {
+     "u": 0.05,
+     "reach_cm": 3.75
+    }
+   }
+  },
   "second_pass": {
    "stances": {
     "Left": [
@@ -187,19 +213,45 @@
     "Right": [
      [
       0,
-      9
-     ],
-     [
-      11,
       155
      ]
     ]
    },
-   "held_keys": 309,
+   "held_keys": 310,
    "max_shift_cm": 1.22,
    "out_of_reach_keys": 0,
    "foot_pitched_keys": 0,
-   "foot_pitched_max_deg": 0.0
+   "foot_pitched_max_deg": 0.0,
+   "pivots": {
+    "Left": {
+     "0-19": {
+      "u": 1.0,
+      "reach_cm": 0.0,
+      "rolloff_key": 13,
+      "rolloff_to": "ball",
+      "from_capture": true
+     },
+     "22-142": {
+      "u": 1.0,
+      "reach_cm": 0.52,
+      "rolloff_key": 139,
+      "rolloff_to": "ball",
+      "from_capture": true
+     },
+     "147-155": {
+      "u": 0.5,
+      "reach_cm": 0.05,
+      "from_capture": true
+     }
+    },
+    "Right": {
+     "0-155": {
+      "u": 0.05,
+      "reach_cm": 0.6,
+      "from_capture": true
+     }
+    }
+   }
   },
   "third_pass": {
    "stances": {
@@ -220,19 +272,45 @@
     "Right": [
      [
       0,
-      9
-     ],
-     [
-      11,
       155
      ]
     ]
    },
-   "held_keys": 306,
-   "max_shift_cm": 0.69,
+   "held_keys": 307,
+   "max_shift_cm": 2.54,
    "out_of_reach_keys": 0,
    "foot_pitched_keys": 0,
-   "foot_pitched_max_deg": 0.0
+   "foot_pitched_max_deg": 0.0,
+   "pivots": {
+    "Left": {
+     "0-19": {
+      "u": 1.0,
+      "reach_cm": 0.0,
+      "rolloff_key": 13,
+      "rolloff_to": "ball",
+      "from_capture": true
+     },
+     "22-142": {
+      "u": 1.0,
+      "reach_cm": 0.85,
+      "rolloff_key": 139,
+      "rolloff_to": "ball",
+      "from_capture": true
+     },
+     "147-155": {
+      "u": 0.5,
+      "reach_cm": 0.02,
+      "from_capture": true
+     }
+    },
+    "Right": {
+     "0-155": {
+      "u": 0.05,
+      "reach_cm": 0.72,
+      "from_capture": true
+     }
+    }
+   }
   }
  },
  "head_rebase": {

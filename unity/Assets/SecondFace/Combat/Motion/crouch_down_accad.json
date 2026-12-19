@@ -75,12 +75,12 @@
   "basis": "centre of mass and body orientation at the first key (as imported now)",
   "cut": 0.92,
   "root_at_cut_m": [
-   -0.0762,
-   -0.1183
+   -0.0737,
+   -0.1187
   ],
   "root_at_end_m": [
-   -0.0716,
-   -0.1177
+   -0.0688,
+   -0.1179
   ],
   "then": "crouch_rifle_built, crouch_hold_built",
   "note": "the holds that follow are written with their origin where this clip's root stands at its cut (root_basis: take): import this clip as now (root motion applied), the holds based upon Original"
@@ -104,21 +104,35 @@
     ]
    ]
   },
-  "held_keys": 145,
-  "max_shift_cm": 3.46,
+  "held_keys": 141,
+  "max_shift_cm": 1.94,
   "out_of_reach_keys": 0,
   "foot_pitched_keys": 0,
   "foot_pitched_max_deg": 0.0,
+  "pivots": {
+   "Left": {
+    "0-16": {
+     "u": 0.0,
+     "reach_cm": 0.31
+    },
+    "34-77": {
+     "u": 0.8,
+     "reach_cm": 1.23
+    }
+   },
+   "Right": {
+    "0-77": {
+     "u": 0.0,
+     "reach_cm": 0.85
+    }
+   }
+  },
   "second_pass": {
    "stances": {
     "Left": [
      [
       0,
       16
-     ],
-     [
-      33,
-      77
      ]
     ],
     "Right": [
@@ -128,11 +142,27 @@
      ]
     ]
    },
-   "held_keys": 140,
-   "max_shift_cm": 0.62,
+   "held_keys": 95,
+   "max_shift_cm": 0.08,
    "out_of_reach_keys": 0,
    "foot_pitched_keys": 0,
-   "foot_pitched_max_deg": 0.0
+   "foot_pitched_max_deg": 0.0,
+   "pivots": {
+    "Left": {
+     "0-16": {
+      "u": 0.0,
+      "reach_cm": 0.0,
+      "from_capture": true
+     }
+    },
+    "Right": {
+     "0-77": {
+      "u": 0.0,
+      "reach_cm": 0.07,
+      "from_capture": true
+     }
+    }
+   }
   },
   "third_pass": {
    "stances": {
@@ -140,10 +170,6 @@
      [
       0,
       16
-     ],
-     [
-      33,
-      77
      ]
     ],
     "Right": [
@@ -153,11 +179,27 @@
      ]
     ]
    },
-   "held_keys": 140,
-   "max_shift_cm": 0.0,
+   "held_keys": 95,
+   "max_shift_cm": 0.22,
    "out_of_reach_keys": 0,
    "foot_pitched_keys": 0,
-   "foot_pitched_max_deg": 0.0
+   "foot_pitched_max_deg": 0.0,
+   "pivots": {
+    "Left": {
+     "0-16": {
+      "u": 0.0,
+      "reach_cm": 0.0,
+      "from_capture": true
+     }
+    },
+    "Right": {
+     "0-77": {
+      "u": 0.0,
+      "reach_cm": 0.2,
+      "from_capture": true
+     }
+    }
+   }
   }
  }
 }

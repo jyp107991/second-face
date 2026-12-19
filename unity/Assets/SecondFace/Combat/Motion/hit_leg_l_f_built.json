@@ -123,10 +123,24 @@
    ]
   },
   "held_keys": 56,
-  "max_shift_cm": 0.12,
+  "max_shift_cm": 0.08,
   "out_of_reach_keys": 0,
-  "foot_pitched_keys": 4,
+  "foot_pitched_keys": 6,
   "foot_pitched_max_deg": 0.3,
+  "pivots": {
+   "Left": {
+    "0-27": {
+     "u": 0.2,
+     "reach_cm": 0.06
+    }
+   },
+   "Right": {
+    "0-27": {
+     "u": 0.55,
+     "reach_cm": 0.05
+    }
+   }
+  },
   "second_pass": {
    "stances": {
     "Left": [
@@ -143,10 +157,26 @@
     ]
    },
    "held_keys": 56,
-   "max_shift_cm": 0.0,
+   "max_shift_cm": 0.08,
    "out_of_reach_keys": 0,
-   "foot_pitched_keys": 2,
-   "foot_pitched_max_deg": 0.0
+   "foot_pitched_keys": 6,
+   "foot_pitched_max_deg": 0.3,
+   "pivots": {
+    "Left": {
+     "0-27": {
+      "u": 0.2,
+      "reach_cm": 0.0,
+      "from_capture": true
+     }
+    },
+    "Right": {
+     "0-27": {
+      "u": 0.55,
+      "reach_cm": 0.0,
+      "from_capture": true
+     }
+    }
+   }
   },
   "third_pass": {
    "stances": {
@@ -164,10 +194,26 @@
     ]
    },
    "held_keys": 56,
-   "max_shift_cm": 0.0,
+   "max_shift_cm": 0.08,
    "out_of_reach_keys": 0,
-   "foot_pitched_keys": 0,
-   "foot_pitched_max_deg": 0.0
+   "foot_pitched_keys": 6,
+   "foot_pitched_max_deg": 0.4,
+   "pivots": {
+    "Left": {
+     "0-27": {
+      "u": 0.2,
+      "reach_cm": 0.0,
+      "from_capture": true
+     }
+    },
+    "Right": {
+     "0-27": {
+      "u": 0.55,
+      "reach_cm": 0.0,
+      "from_capture": true
+     }
+    }
+   }
   }
  }
 }

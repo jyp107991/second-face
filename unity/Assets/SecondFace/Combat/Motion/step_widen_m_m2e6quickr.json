@@ -77,8 +77,8 @@
  "frame": {
   "yaw_deg": 126.896,
   "origin_m": [
-   0.1349,
-   1.6795
+   0.144,
+   1.6699
   ],
   "ref": "step_widen_m_m2e6quickr",
   "note": "origin and +Z: the step's own first-key centre of mass and body orientation",
@@ -107,10 +107,30 @@
    ]
   },
   "held_keys": 62,
-  "max_shift_cm": 3.37,
+  "max_shift_cm": 1.83,
   "out_of_reach_keys": 0,
   "foot_pitched_keys": 0,
   "foot_pitched_max_deg": 0.0,
+  "pivots": {
+   "Left": {
+    "0-19": {
+     "u": 0.0,
+     "reach_cm": 1.35,
+     "rolloff_key": 17,
+     "rolloff_to": "ball"
+    },
+    "23-30": {
+     "u": 0.35,
+     "reach_cm": 0.22
+    }
+   },
+   "Right": {
+    "0-30": {
+     "u": 1.0,
+     "reach_cm": 1.83
+    }
+   }
+  },
   "second_pass": {
    "stances": {
     "Left": [
@@ -130,11 +150,34 @@
      ]
     ]
    },
-   "held_keys": 59,
-   "max_shift_cm": 0.0,
+   "held_keys": 60,
+   "max_shift_cm": 0.11,
    "out_of_reach_keys": 0,
    "foot_pitched_keys": 0,
-   "foot_pitched_max_deg": 0.0
+   "foot_pitched_max_deg": 0.0,
+   "pivots": {
+    "Left": {
+     "0-19": {
+      "u": 0.0,
+      "reach_cm": 1.18,
+      "rolloff_key": 17,
+      "rolloff_to": "ball",
+      "from_capture": true
+     },
+     "23-30": {
+      "u": 0.35,
+      "reach_cm": 0.0,
+      "from_capture": true
+     }
+    },
+    "Right": {
+     "0-30": {
+      "u": 1.0,
+      "reach_cm": 0.0,
+      "from_capture": true
+     }
+    }
+   }
   },
   "third_pass": {
    "stances": {
@@ -155,11 +198,34 @@
      ]
     ]
    },
-   "held_keys": 59,
-   "max_shift_cm": 0.0,
+   "held_keys": 60,
+   "max_shift_cm": 0.01,
    "out_of_reach_keys": 0,
    "foot_pitched_keys": 0,
-   "foot_pitched_max_deg": 0.0
+   "foot_pitched_max_deg": 0.0,
+   "pivots": {
+    "Left": {
+     "0-19": {
+      "u": 0.0,
+      "reach_cm": 1.12,
+      "rolloff_key": 17,
+      "rolloff_to": "ball",
+      "from_capture": true
+     },
+     "23-30": {
+      "u": 0.35,
+      "reach_cm": 0.0,
+      "from_capture": true
+     }
+    },
+    "Right": {
+     "0-30": {
+      "u": 1.0,
+      "reach_cm": 0.0,
+      "from_capture": true
+     }
+    }
+   }
   }
  }
 }

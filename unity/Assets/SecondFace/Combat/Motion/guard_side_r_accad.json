@@ -91,6 +91,32 @@
   "out_of_reach_keys": 0,
   "foot_pitched_keys": 0,
   "foot_pitched_max_deg": 0.0,
+  "pivots": {
+   "Left": {
+    "0-19": {
+     "u": 1.0,
+     "reach_cm": 2.09,
+     "rolloff_key": 18,
+     "rolloff_to": "heel"
+    },
+    "31-44": {
+     "u": 0.0,
+     "reach_cm": 0.43
+    }
+   },
+   "Right": {
+    "0-10": {
+     "u": 1.0,
+     "reach_cm": 1.33,
+     "rolloff_key": 6,
+     "rolloff_to": "ball"
+    },
+    "20-44": {
+     "u": 0.7,
+     "reach_cm": 1.59
+    }
+   }
+  },
   "second_pass": {
    "stances": {
     "Left": [
@@ -118,7 +144,37 @@
    "max_shift_cm": 0.0,
    "out_of_reach_keys": 0,
    "foot_pitched_keys": 0,
-   "foot_pitched_max_deg": 0.0
+   "foot_pitched_max_deg": 0.0,
+   "pivots": {
+    "Left": {
+     "0-19": {
+      "u": 1.0,
+      "reach_cm": 0.0,
+      "rolloff_key": 18,
+      "rolloff_to": "heel",
+      "from_capture": true
+     },
+     "31-44": {
+      "u": 0.0,
+      "reach_cm": 0.0,
+      "from_capture": true
+     }
+    },
+    "Right": {
+     "0-10": {
+      "u": 1.0,
+      "reach_cm": 0.0,
+      "rolloff_key": 6,
+      "rolloff_to": "ball",
+      "from_capture": true
+     },
+     "20-44": {
+      "u": 0.7,
+      "reach_cm": 0.0,
+      "from_capture": true
+     }
+    }
+   }
   },
   "third_pass": {
    "stances": {
@@ -147,7 +203,37 @@
    "max_shift_cm": 0.0,
    "out_of_reach_keys": 0,
    "foot_pitched_keys": 0,
-   "foot_pitched_max_deg": 0.0
+   "foot_pitched_max_deg": 0.0,
+   "pivots": {
+    "Left": {
+     "0-19": {
+      "u": 1.0,
+      "reach_cm": 0.0,
+      "rolloff_key": 18,
+      "rolloff_to": "heel",
+      "from_capture": true
+     },
+     "31-44": {
+      "u": 0.0,
+      "reach_cm": 0.0,
+      "from_capture": true
+     }
+    },
+    "Right": {
+     "0-10": {
+      "u": 1.0,
+      "reach_cm": 0.0,
+      "rolloff_key": 6,
+      "rolloff_to": "ball",
+      "from_capture": true
+     },
+     "20-44": {
+      "u": 0.7,
+      "reach_cm": 0.0,
+      "from_capture": true
+     }
+    }
+   }
   }
  }
 }

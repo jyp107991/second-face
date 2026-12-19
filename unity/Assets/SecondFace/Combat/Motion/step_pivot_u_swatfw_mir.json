@@ -96,8 +96,8 @@
  "frame": {
   "yaw_deg": 56.679,
   "origin_m": [
-   0.1047,
-   -2.1147
+   0.1074,
+   -2.1158
   ],
   "ref": "step_pivot_u_swatfw",
   "note": "origin and +Z: the step's own first-key centre of mass and body orientation",
@@ -152,7 +152,7 @@
    "held_keys": 44,
    "max_shift_cm": 0.0,
    "out_of_reach_keys": 0,
-   "foot_pitched_keys": 9,
+   "foot_pitched_keys": 2,
    "foot_pitched_max_deg": 0.0
   },
   "third_pass": {
@@ -177,7 +177,7 @@
    "held_keys": 44,
    "max_shift_cm": 0.0,
    "out_of_reach_keys": 0,
-   "foot_pitched_keys": 5,
+   "foot_pitched_keys": 2,
    "foot_pitched_max_deg": 0.0
   }
  }

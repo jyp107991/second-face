@@ -220,7 +220,7 @@
    "held_keys": 162,
    "max_shift_cm": 2.78,
    "out_of_reach_keys": 0,
-   "foot_pitched_keys": 16,
+   "foot_pitched_keys": 15,
    "foot_pitched_max_deg": 18.7
   },
   "third_pass": {
@@ -253,7 +253,7 @@
    "held_keys": 158,
    "max_shift_cm": 0.84,
    "out_of_reach_keys": 0,
-   "foot_pitched_keys": 21,
+   "foot_pitched_keys": 14,
    "foot_pitched_max_deg": 0.1
   }
  },

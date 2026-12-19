@@ -77,8 +77,8 @@
  "frame": {
   "yaw_deg": 137.398,
   "origin_m": [
-   -0.0217,
-   0.3933
+   -0.0143,
+   0.3879
   ],
   "ref": "step_turnL90_m_m2e2turnar2",
   "note": "origin and +Z: the step's own first-key centre of mass and body orientation",
