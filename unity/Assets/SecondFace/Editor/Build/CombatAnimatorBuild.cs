@@ -303,7 +303,7 @@ namespace SecondFace.EditorTools
         /// its pose keeps a still root, so the root's turn read from its body curves over the pose played must stay within this (degrees)
         /// over the whole clip, or the bake fails (the reading of the take's root is wrong, and nothing is written).</summary>
         public const float TakeRootTolDeg = 0.5f;
-        public const int TurnBake = 8;   // 4: each clip's ankles baked beside its turn (K1 b (2), 2026-12-04); 5: each clip's feet's yaw in the take's own world (K1 a, 2026-12-04); 6: each clip's hip joints beside its ankles (R2, 2026-12-19); 7: each foot's sole pitch in the take (the take-pitch rule, 2026-12-19); 8: its flat foot from the actor's standing foot (its capture trial's, else its subject's median trial), one ground (2026-12-19)
+        public const int TurnBake = 9;   // 4: each clip's ankles baked beside its turn (K1 b (2), 2026-12-04); 5: each clip's feet's yaw in the take's own world (K1 a, 2026-12-04); 6: each clip's hip joints beside its ankles (R2, 2026-12-19); 7: each foot's sole pitch in the take (the take-pitch rule, 2026-12-19); 8: its flat foot from the actor's standing foot (its capture trial's, else its subject's median trial), one ground (2026-12-19); 9: no sole point read under the actor's ground (its standing foot's sole level): a point under it is the capture's solve error (2026-12-19)
         public const string CatalogPath = "Assets/SecondFace/People/Rocketbox/RocketboxCatalog.asset";
         /// <summary>The keys kept: a key between two kept ones is left out where easing between them errs by less than this
         /// (degrees, m).</summary>
@@ -406,7 +406,7 @@ namespace SecondFace.EditorTools
             }
             log.Append(ActorPitch(facts, want, out pitched));
             _feet = null;
-            log.AppendLine($"  the feet's sole pitch (the actor's standing foot: the take's capture trial's, else its subject's median trial; one ground) baked for {pitched} of {turnsAll} turns");
+            log.AppendLine($"  the feet's sole pitch (the actor's standing foot: the take's capture trial's, else its subject's median trial; one ground) baked for {pitched} of {turnsAll} turns; no point read under the actor's ground");
             var stamp = TurnStamp(clips, skels.Keys);
             log.AppendLine(string.Format(System.Globalization.CultureInfo.InvariantCulture, "  the feet's take yaw for {0} clips, {1} samples a foot ({2:0.0} KB as floats); {3} with the root rotation in the pose, their root's turn at most {4:0.000}° ({5}, the bound {6:0.0}°), {7} with it extracted",
                 yawClips, yawSamples, yawSamples * 2 * 4 / 1024f, inPose, worstRoot, worstRootAt, TakeRootTolDeg, extracted));
@@ -689,7 +689,13 @@ namespace SecondFace.EditorTools
         /// foot differently from trial to trial (CMU 79's left 6 deg apart between 79_01 and 79_96; its rig's rest foot 9 deg off its
         /// standing feet in every trial; CMU 111's ground 4 cm apart), while a trial held off its sole sits 20 deg or more off (ACCAD
         /// Male2's crouch 20.4, its crawls 28). One ground under the heel and the ball: pitch = asin((heel - ball) / their distance) (each
-        /// point over its own floor read the actor's own standing take, Male2_A1_Stand, 2.1 deg toe up). r75/py/flat3.py offline.</summary>
+        /// point over its own floor read the actor's own standing take, Male2_A1_Stand, 2.1 deg toe up). r75/py/flat3.py offline.
+        /// (TurnBake 9; main's ruling on p72d6v, item 2) Neither point is read under the actor's ground: a foot cannot stand under its
+        /// floor, so a sole point the take puts below it is the capture's solve error (rifle_aim_cmu's right foot turned 6 deg toe down
+        /// about a still ankle, 2.72 cm over the ground against 2.75 standing, its toe joint 1.2 cm under the floor: read 6.0 deg and laid
+        /// heel up at runtime, the aiming knee bent 15 -> 26 deg, p72d6v). The ground under a foot is its standing foot's sole level in the
+        /// take's trial (the ball's height at the flat frame, where the heel and the ball are level); a foot whose trial never stands on
+        /// that sole takes the trial's other foot's (one floor under one actor); with neither, no clamp. r76/flat6.py offline.</summary>
         private static string ActorPitch(CombatSet.ClipFacts[] facts, HashSet<string> want, out int pitched)
         {
             pitched = 0;
@@ -707,31 +713,38 @@ namespace SecondFace.EditorTools
             }
             var trials = cap.GroupBy(kv => (kv.Value.Trial, kv.Value.Mirrored)).ToDictionary(g => g.Key, g => g.Select(kv => kv.Key).OrderBy(x => x, System.StringComparer.Ordinal).ToList());
             var subjects = cap.GroupBy(kv => (kv.Value.Subject, kv.Value.Mirrored)).ToDictionary(g => g.Key, g => g.Select(kv => kv.Value.Trial).Distinct().OrderBy(x => x, System.StringComparer.Ordinal).ToList());
-            var fell = new List<string>();
+            var fell = new List<string>(); var under = 0;
+            var tf = new[] { true, false }.ToDictionary(l => l, l => trials.ToDictionary(kv => kv.Key, kv => StandingFoot(kv.Value.Select(TakePath), l)));
+            var sf = new[] { true, false }.ToDictionary(l => l, l => subjects.ToDictionary(kv => kv.Key, kv => { var r = kv.Value.Select(t => tf[l][(t, kv.Key.Mirrored)]).OrderBy(x => x.Elev).ToList(); return r[(r.Count - 1) / 2]; }));
             foreach (var left in new[] { true, false })
-            {
-                var tf = trials.ToDictionary(kv => kv.Key, kv => StandingFoot(kv.Value.Select(TakePath), left));
-                var sf = subjects.ToDictionary(kv => kv.Key, kv => { var r = kv.Value.Select(t => tf[(t, kv.Key.Mirrored)]).OrderBy(x => x.Elev).ToList(); return r[(r.Count - 1) / 2]; });
                 foreach (var f in facts)
                 {
                     if (f == null || !cap.TryGetValue(f.Name, out var c)) continue;
-                    var et = tf[(c.Trial, c.Mirrored)]; var es = sf[(c.Subject, c.Mirrored)];
+                    var et = tf[left][(c.Trial, c.Mirrored)]; var es = sf[left][(c.Subject, c.Mirrored)];
                     var own = Mathf.Abs(et.Elev - es.Elev) <= OffSoleDeg;
-                    if (!own) fell.Add(string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0} {1} ({2:0.0} vs {3:0.0})", f.Name, left ? "L" : "R", et.Elev, es.Elev));
+                    var otherOwn = Mathf.Abs(tf[!left][(c.Trial, c.Mirrored)].Elev - sf[!left][(c.Subject, c.Mirrored)].Elev) <= OffSoleDeg;
+                    // (TurnBake 9) the actor's ground under this foot: its standing foot's sole level in this trial; a foot the trial never
+                    // stands on takes the trial's other foot's (one floor under one actor); neither foot: none, no clamp
+                    float? ground = own ? et.Ground : otherOwn ? tf[!left][(c.Trial, c.Mirrored)].Ground : (float?)null;
+                    if (!own) fell.Add(string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0} {1} ({2:0.0} vs {3:0.0}; {4})", f.Name, left ? "L" : "R", et.Elev, es.Elev, ground == null ? "no ground" : "the other foot's ground"));
                     var r0 = own ? et : es;
                     var ft = _feet[TakePath(f.Name)];
                     var an = left ? ft.AnL : ft.AnR; var rf = left ? ft.RfL : ft.RfR;
                     var len = (r0.Heel - r0.Ball).magnitude;
                     var p = new float[len > 1e-4f ? an.Length : 0];
-                    for (var i = 0; i < p.Length; i++) p[i] = Mathf.Asin(Mathf.Clamp(((an[i] + rf[i] * r0.Heel).y - (an[i] + rf[i] * r0.Ball).y) / len, -1f, 1f)) * Mathf.Rad2Deg;
+                    for (var i = 0; i < p.Length; i++)
+                    {
+                        var hy = (an[i] + rf[i] * r0.Heel).y; var by = (an[i] + rf[i] * r0.Ball).y;
+                        if (ground is float g) { if (hy < g || by < g) under++; hy = Mathf.Max(hy - g, 0f); by = Mathf.Max(by - g, 0f); }
+                        p[i] = Mathf.Asin(Mathf.Clamp((hy - by) / len, -1f, 1f)) * Mathf.Rad2Deg;
+                    }
                     var packed = CombatSet.ClipTurn.Pack(p);
                     foreach (var tu in f.Turns ?? new CombatSet.ClipTurn[0]) { if (left) tu.PitchL = packed; else tu.PitchR = packed; }
                 }
-            }
             foreach (var f in facts)
                 if (f != null && cap.ContainsKey(f.Name))
                     foreach (var tu in f.Turns ?? new CombatSet.ClipTurn[0]) if (tu.PitchL.Length > 0 && tu.PitchR.Length > 0) pitched++;
-            log.AppendLine($"  the actor's standing foot: {cap.Count} clips, {trials.Count} capture trials, {subjects.Count} subjects; {fell.Count} feet on their subject's median trial (their trial never on that sole): {string.Join(", ", fell)}");
+            log.AppendLine($"  the actor's standing foot: {cap.Count} clips, {trials.Count} capture trials, {subjects.Count} subjects; {fell.Count} feet on their subject's median trial (their trial never on that sole): {string.Join(", ", fell)}; {under} samples with a sole point under the actor's ground, read on it");
             return log.ToString();
         }
 
@@ -751,13 +764,13 @@ namespace SecondFace.EditorTools
 
         /// <summary>(TurnBake 8) A set of clips' flat foot: the sample with the median ankle-to-toe elevation among the pooled samples with
         /// the ankle in its lowest 30 % (numpy's linear percentile), with the heel (4 cm behind and under the ankle, level with the toe
-        /// joint) and the ball (the toe joint) there, in the foot's frame.</summary>
-        private static (float Elev, Vector3 Heel, Vector3 Ball) StandingFoot(IEnumerable<string> paths, bool left)
+        /// joint) and the ball (the toe joint) there, in the foot's frame; (TurnBake 9) and the ground: the ball's height there.</summary>
+        private static (float Elev, Vector3 Heel, Vector3 Ball, float Ground) StandingFoot(IEnumerable<string> paths, bool left)
         {
             var an = new List<Vector3>(); var to = new List<Vector3>(); var rf = new List<Quaternion>();
             foreach (var p in paths) { var f = _feet[p]; an.AddRange(left ? f.AnL : f.AnR); to.AddRange(left ? f.ToL : f.ToR); rf.AddRange(left ? f.RfL : f.RfR); }
             var n = an.Count;
-            if (n < 2) return (0f, Vector3.zero, Vector3.zero);
+            if (n < 2) return (0f, Vector3.zero, Vector3.zero, 0f);
             var ys = an.Select(v => v.y).OrderBy(v => v).ToArray();
             var at = 0.3 * (n - 1); var lo = (int)System.Math.Floor(at); var hi = System.Math.Min(n - 1, lo + 1);
             var cut = ys[lo] + (ys[hi] - ys[lo]) * (float)(at - lo);
@@ -765,11 +778,11 @@ namespace SecondFace.EditorTools
             var low = Enumerable.Range(0, n).Where(i => an[i].y <= cut).OrderBy(Rise).ToArray();
             var r = low[low.Length / 2];
             var fw = to[r] - an[r]; fw.y = 0f;
-            if (fw.sqrMagnitude < 1e-12f) return (Rise(r) * Mathf.Rad2Deg, Vector3.zero, Vector3.zero);
+            if (fw.sqrMagnitude < 1e-12f) return (Rise(r) * Mathf.Rad2Deg, Vector3.zero, Vector3.zero, to[r].y);
             fw.Normalize();
             var heelW = new Vector3(an[r].x, to[r].y, an[r].z) - 0.04f * fw;
             var inv = Quaternion.Inverse(rf[r]);
-            return (Rise(r) * Mathf.Rad2Deg, inv * (heelW - an[r]), inv * (to[r] - an[r]));
+            return (Rise(r) * Mathf.Rad2Deg, inv * (heelW - an[r]), inv * (to[r] - an[r]), to[r].y);
         }
 
         /// <summary>(the take-pitch rule, ruled 2026-12-19) A foot's sole pitch in a take at every sample (degrees, heel up positive), as
