@@ -291,7 +291,7 @@ namespace SecondFace.EditorTools
         /// its pose keeps a still root, so the root's turn read from its body curves over the pose played must stay within this (degrees)
         /// over the whole clip, or the bake fails (the reading of the take's root is wrong, and nothing is written).</summary>
         public const float TakeRootTolDeg = 0.5f;
-        public const int TurnBake = 5;   // 4: each clip's ankles baked beside its turn (K1 b (2), 2026-12-04); 5: each clip's feet's yaw in the take's own world (K1 a, 2026-12-04)
+        public const int TurnBake = 6;   // 4: each clip's ankles baked beside its turn (K1 b (2), 2026-12-04); 5: each clip's feet's yaw in the take's own world (K1 a, 2026-12-04); 6: each clip's hip joints beside its ankles (R2, 2026-12-19)
         public const string CatalogPath = "Assets/SecondFace/People/Rocketbox/RocketboxCatalog.asset";
         /// <summary>The keys kept: a key between two kept ones is left out where easing between them errs by less than this
         /// (degrees, m).</summary>
@@ -567,6 +567,7 @@ namespace SecondFace.EditorTools
                 var S = CombatSet.ClipTurn.Stride;
                 var F = new float[n * S];
                 var FL = new float[n * 3]; var FR = new float[n * 3];   // (K1 b (2)) the ankles at every sample, as the runtime turns the body
+                var HL = new float[n * 3]; var HR = new float[n * 3];   // (R2, ruled 2026-12-19) the hip joints, likewise: each leg as the clip has it
                 var prev = new[] { Quaternion.identity, Quaternion.identity, Quaternion.identity };
                 Transform B(Animator a, HumanBodyBones b) => a.GetBoneTransform(b);
                 Vector3 At(Animator a, HumanBodyBones b) => a.transform.InverseTransformPoint(B(a, b).position);
@@ -606,6 +607,8 @@ namespace SecondFace.EditorTools
                     F[o + 13] = sh.x; F[o + 14] = sh.z;
                     var fl = At(ab, HumanBodyBones.LeftFoot) + new Vector3(sh.x, 0f, sh.z); var fr = At(ab, HumanBodyBones.RightFoot) + new Vector3(sh.x, 0f, sh.z);
                     FL[3 * i] = fl.x; FL[3 * i + 1] = fl.y; FL[3 * i + 2] = fl.z; FR[3 * i] = fr.x; FR[3 * i + 1] = fr.y; FR[3 * i + 2] = fr.z;
+                    var hl = At(ab, HumanBodyBones.LeftUpperLeg) + new Vector3(sh.x, 0f, sh.z); var hr = At(ab, HumanBodyBones.RightUpperLeg) + new Vector3(sh.x, 0f, sh.z);
+                    HL[3 * i] = hl.x; HL[3 * i + 1] = hl.y; HL[3 * i + 2] = hl.z; HR[3 * i] = hr.x; HR[3 * i + 1] = hr.y; HR[3 * i + 2] = hr.z;
                     maxDeg = Mathf.Max(maxDeg, Quaternion.Angle(Quaternion.identity, d));
                     maxShift = Mathf.Max(maxShift, new Vector2(sh.x, sh.z).magnitude);
                 }
@@ -631,7 +634,8 @@ namespace SecondFace.EditorTools
                 var kept = new float[keep.Count * S];
                 var w = 0;
                 foreach (var i in keep) { System.Array.Copy(F, i * S, kept, w * S, S); w++; }
-                return new CombatSet.ClipTurn { Skeleton = skeleton, Data = CombatSet.ClipTurn.Pack(kept), Keys = keep.Count, FootL = CombatSet.ClipTurn.Pack(FL), FootR = CombatSet.ClipTurn.Pack(FR) };
+                return new CombatSet.ClipTurn { Skeleton = skeleton, Data = CombatSet.ClipTurn.Pack(kept), Keys = keep.Count, FootL = CombatSet.ClipTurn.Pack(FL), FootR = CombatSet.ClipTurn.Pack(FR),
+                    HipL = CombatSet.ClipTurn.Pack(HL), HipR = CombatSet.ClipTurn.Pack(HR) };
             }
             finally
             {

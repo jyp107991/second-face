@@ -202,7 +202,7 @@ namespace SecondFace.Game.Fighting
 
         // ------------------------------------------------------------------------------------------- the feet
 
-        private struct Foot { public bool Pinned, Stepping; public Vector3 Pin, From; public float T, W, Lift; public Vector3 Was; public bool HaveWas;
+        private struct Foot { public bool Pinned, Stepping; public Vector3 Pin, From; public float T, TU, W, Lift; public Vector3 Was; public bool HaveWas;
             public bool Hurry, Carry, HaveBall; public Vector3 CarryTo, BallOff; public float CarryT0, CarryT1; }   // (K1)
         private Foot _fl, _fr;
         private bool _turning;
@@ -223,7 +223,8 @@ namespace SecondFace.Game.Fighting
         /// loaded one; nearer, the foot nearer under the hips is.</summary>
         public float LoadKnee = 6f;
         /// <summary>(K1 b (1), ruled 2026-12-04) A step hurried down (a foot past its reach waits on it: never both feet off the ground)
-        /// finishes its arc over this share of <see cref="StepTime"/>.</summary>
+        /// finishes its arc over this share of <see cref="StepTime"/>. ((h), ruled 2026-12-19) It lands sooner by landing shorter: its travel
+        /// keeps the unhurried step's pace and it lands where that has got to; the next step finishes the move.</summary>
         public float HurryShare = 1f / 3f;
         // (K1 a) the clip's own knees and each ankle's flat distance from the hips, read at the actor's turn's entry; the loaded foot
         private Vector2 _clipKnees = new(float.NaN, float.NaN), _clipUnder;
@@ -1316,12 +1317,15 @@ namespace SecondFace.Game.Fighting
         /// every fight stance, 2026-11-17: the standing foot plant puts them down, and it is paused here), so the hips come down
         /// until the lower foot's lowest sole point meets its ground (or the higher one's, less 1.5 cm, on a slope), and a foot
         /// the clip has down (its sole within 3 cm of the other's) is set on its own ground by the leg; a foot the clip lifts is
-        /// left as the clip has it.</item>
+        /// left as the clip has it. A foot the clip lifts, or the fight's feet carry or step, has no say in the hips (R1); with both
+        /// feet so out (no foot on the ground), the hips hold where they are (R6).</item>
         /// <item>Planted feet (in the stances that stand: <see cref="Pins"/>): the clip's own planted foot creeping or swaying is
         /// followed (held at the place it came down, a straight standing knee bent 14-22° on a centimetre of the clip's sway: K1
         /// in the aim, 2026-11-17); a foot the clip slides fast (a crossfade between two stances: F4 130-208 cm/s going into
         /// cover and hands up) stays where it stands and steps to the new place once it is <see cref="StepReach"/> away, lifted on
-        /// an arc, one foot at a time; one left more than <see cref="Replant"/> off when the clip is still steps there too.</item>
+        /// an arc, one foot at a time; one left more than <see cref="Replant"/> off when the clip is still steps there too. A foot the
+        /// take's own record lifts within a step's time is not stepped: the take moves it (R4). One foot at a time counts the take's own
+        /// lift: no step begins while the other foot is up, carried, stepped or lifted by its record (R6).</item>
         /// </list>
         /// </summary>
         private void Feet(float w, float dt, bool pin)
@@ -1339,9 +1343,19 @@ namespace SecondFace.Game.Fighting
             // level are the retarget's, put back before this by the clip's turn onto its actor, item 19; the rule that brought the
             // hips down for each planted leg's reach, item 17, folded the planted leg instead and is gone.)
             var liftL = RecordDown(true) == false; var liftR = RecordDown(false) == false;
-            if (liftL != liftR) lo = hi = liftL ? eR : eL;
-            var want = -Mathf.Clamp(hi - 0.015f, lo, hi);
-            want = Mathf.Clamp(want, -0.2f, 0.2f);
+            // (R1, ruled 2026-12-19) nor does a foot the fight's feet carry or step (a carry is a step): its clip sole is where the take
+            // has that foot, not where the foot is, which is on its arc. Taken as a sole, a carried foot's raised the hips up to 3 cm
+            // through a crossfade into cover: the planted leg was drawn straight (1.8 deg, the two-bone solve's reach) and its foot left
+            // the floor while the other was in the air (TheFightsFeet)
+            var outL = liftL || _fl.Stepping; var outR = liftR || _fr.Stepping;
+            if (outL != outR) lo = hi = outL ? eR : eL;
+            // (R6, ruled 2026-12-19) both feet out (the take lifts both, or one is lifted while the other is carried or stepped): no foot
+            // is on the ground, so nothing sets the hips' height and the sink holds its last value (no contact, no correction). Taken
+            // from the two soles then (the slope rule below, R1's fall-through), it set the hips by two soles that bore no weight: into
+            // the yield from a duck (the take's foot in the air, the other on a step's arc) it put the hips 2.1-3.2 cm lower than the
+            // stepped foot's sole had before R1, and the take's lifted foot came down to 0.1-0.9 cm while it still moved 141-200 cm/s
+            // (yield:unarmed F4, the women)
+            var want = outL && outR ? _sink : Mathf.Clamp(-Mathf.Clamp(hi - 0.015f, lo, hi), -0.2f, 0.2f);
             // (K3) eased at 25/s from the last frame's; at its target on a foot's first frame and on the first frame drawn after a cull
             _sink = (_fl.HaveWas || _fr.HaveWas) && !_drawnAgain ? Mathf.Lerp(_sink, want, 1f - Mathf.Exp(-25f * dt)) : want;
             _hips.position += Vector3.up * (_sink * w);
@@ -1355,9 +1369,12 @@ namespace SecondFace.Game.Fighting
             bool Due(Foot f, Transform t) => f.Pinned && !f.Stepping && !f.Carry && Flat(t.position - f.Pin).magnitude > Replant * k;
             var waitL = _loadedL && Due(_fr, _footR); var waitR = !_loadedL && Due(_fl, _footL);
             TakeYaw(out var yawL, out var yawR);   // (K1 a, ruled 2026-12-04)
+            // (R4, ruled 2026-12-19) a foot the take's own record lifts within a step's time (StepTime at this Rate): never stepped by Place
+            var ahead = StepTime / Mathf.Max(1e-3f, Rate);
+            var soonL = !liftL && RecordDown(true, ahead) == false; var soonR = !liftR && RecordDown(false, ahead) == false;
             var drawn = _drawnAt == Time.frameCount - 1 && !_drawnAgain;
-            var wantL = Place(ref _fl, ref _fr, _footL.position, eL, dt, pin, k, liftL, _loadedL, waitL, BallOff(_footL, _ballL), yawL, drawn, _drawnAnkL);
-            var wantR = Place(ref _fr, ref _fl, _footR.position, eR, dt, pin, k, liftR, !_loadedL, waitR, BallOff(_footR, _ballR), yawR, drawn, _drawnAnkR);
+            var wantL = Place(ref _fl, ref _fr, _footL.position, eL, dt, pin, k, liftL, liftR, _loadedL, waitL, soonL, BallOff(_footL, _ballL), yawL, drawn, _drawnAnkL);
+            var wantR = Place(ref _fr, ref _fl, _footR.position, eR, dt, pin, k, liftR, liftL, !_loadedL, waitR, soonR, BallOff(_footR, _ballR), yawR, drawn, _drawnAnkR);
             // (K1 b (2); item 1, 2026-12-04) the crossfade's carry is decided once both feet are held, after this frame's pins are set: decided
             // before them, a crossfade from a state that does not pin (a blow into its idle) found no pin, carried nothing and never looked again
             if (pin) Carries(k);
@@ -1375,8 +1392,9 @@ namespace SecondFace.Game.Fighting
 
         /// <summary>Whether the take has this foot down now: the full layer's clips by their own records of their actors' contacts
         /// (<see cref="CombatSet.ClipFacts.DownL"/>), weighted through a crossfade as the Animator weighs them; null: no record (both taken
-        /// as down).</summary>
-        private bool? RecordDown(bool left)
+        /// as down). With <paramref name="ahead"/> (seconds), down only if down all the way from now to then (R4: each state's window in
+        /// its own normalized time, by its length as <see cref="Carries"/> reads it; at this frame's crossfade weights).</summary>
+        private bool? RecordDown(bool left, float ahead = 0f)
         {
             // (item 1, 2026-12-04) the take's plant through a crossfade: each of the full layer's states (the current and, in a crossfade,
             // the next) by the Animator's own weight for its clip (AnimatorClipInfo.weight), down where its record has the foot down (a clip
@@ -1400,8 +1418,18 @@ namespace SecondFace.Game.Fighting
                 if (spans == null || spans.Length < 2) { share += w; return; }
                 any = true;
                 var t = info.loop ? info.normalizedTime - Mathf.Floor(info.normalizedTime) : Mathf.Clamp01(info.normalizedTime);
-                for (var i = 0; i + 1 < spans.Length; i += 2) if (t >= spans[i] && t <= spans[i + 1]) { share += w; return; }
+                var span = ahead > 0f ? ahead / Mathf.Max(1e-3f, info.length) : 0f;
+                if (DownOver(spans, t, info.loop ? Mathf.Min(span, 1f) : Mathf.Min(span, 1f - t))) share += w;
             }
+        }
+
+        /// <summary>Whether a record's down spans (normalized time, in pairs) hold the whole window from <paramref name="t"/> over
+        /// <paramref name="span"/> (a loop's window past its end goes on from its start; with no span, the instant t).</summary>
+        private static bool DownOver(float[] spans, float t, float span)
+        {
+            if (t + span > 1f) return DownOver(spans, t, 1f - t) && DownOver(spans, 0f, t + span - 1f);
+            for (var i = 0; i + 1 < spans.Length; i += 2) if (t >= spans[i] && t + span <= spans[i + 1]) return true;
+            return false;
         }
 
         private readonly List<AnimatorClipInfo> _plantClips = new();
@@ -1415,7 +1443,7 @@ namespace SecondFace.Game.Fighting
 
         /// <summary>Where a foot goes (its ankle): down on its ground where the clip has it down (<paramref name="e"/>: its lowest
         /// sole point over its ground now), held, stepped or following as <see cref="Feet"/> says.</summary>
-        private Vector3 Place(ref Foot f, ref Foot o, Vector3 a, float e, float dt, bool pin, float k, bool lifted, bool loaded, bool wait, Vector3 ballOff, float takeYaw, bool haveDrawn, Vector3 drawn)
+        private Vector3 Place(ref Foot f, ref Foot o, Vector3 a, float e, float dt, bool pin, float k, bool lifted, bool otherLifted, bool loaded, bool wait, bool soon, Vector3 ballOff, float takeYaw, bool haveDrawn, Vector3 drawn)
         {
             // (a foot the clip's own record lifts is left as the clip has it, wherever its sole stands)
             var down = lifted ? 0f : Mathf.Clamp01((0.04f - e) / 0.02f);
@@ -1443,16 +1471,23 @@ namespace SecondFace.Game.Fighting
                 var reach = StepReach * k;
                 // (K1 b (1)) never both feet off the ground: a foot past its reach while the other steps hurries that step down, and steps
                 // once it has landed
+                // (R6, ruled 2026-12-19) nor while the take's own record lifts the other (otherLifted): no step begins then; the foot holds
+                // and steps once the other has landed. Stepped then, into the yield from a duck, the standing foot went up on a step's arc
+                // while the take had the other in the air: both feet off the ground for three frames (FeetTrace74, the gate's order)
                 if (far > reach && o.Stepping) o.Hurry = true;
                 else if (speed > 0.1f)
                 {
                     // the clip slides it (a crossfade between stances): it stays, and steps once the new place is far enough
-                    if (far > reach && !wait) Step(ref f);
+                    if (far > reach && !wait && !soon && !otherLifted) Step(ref f);
                 }
                 // (K1 a) a replant (the clip still) is the unloaded foot's; the loaded foot steps only past its reach, once the unloaded one
                 // has landed (the weight goes over first); short of that it pivots on its ball and creeps
-                else if (!loaded && far > Replant * k && !o.Stepping) Step(ref f);
-                else if (loaded && far > reach && !o.Stepping && !wait) Step(ref f);
+                // (R4, ruled 2026-12-19) no step for a foot the take lifts within a step's time (soon): the take moves it, and the hold lets
+                // it go when its record lifts it. A step begun then was in flight when the record lifted the foot (a stepping foot is not let
+                // go), held it through the take's own move and let it go at the step's end, 7-10 cm behind the take's foot: a crouch's kneel
+                // drew the foot back at 125-194 cm/s on the release's ease (crouch:rifle F4, the men)
+                else if (!loaded && far > Replant * k && !o.Stepping && !otherLifted && !soon) Step(ref f);
+                else if (loaded && far > reach && !o.Stepping && !otherLifted && !wait && !soon) Step(ref f);
                 // the clip's own planted foot creeping or swaying: followed, never faster than a planted foot is allowed (F4)
                 else { var c = Vector3.ClampMagnitude(drift, 0.02f * dt); f.Pin += c; }
             }
@@ -1468,13 +1503,17 @@ namespace SecondFace.Game.Fighting
             else if (f.Stepping)
             {
                 // (K1 b (1)) a hurried step finishes its arc over HurryShare of the step's time
+                // ((h), ruled 2026-12-19) and its travel keeps the unhurried pace (TU): hurried, it lands short, where the travel has got to,
+                // and the next step finishes the move. Its whole travel in the hurried time drove the foot 36 cm in four frames, 540-755 cm/s,
+                // into the yield (FeetTrace74, the gate's order): no human foot moves so
                 f.T += dt * Rate / (StepTime * (f.Hurry ? HurryShare : 1f));
+                f.TU += dt * Rate / StepTime;
                 var t = Mathf.Clamp01(f.T);
                 // lifted first, across while up (as the standing foot plant steps: FootPlant.StepTravel), down where it goes
-                var u = Mathf.Clamp01((t - 0.15f) / 0.7f); u = u * u * (3f - 2f * u);
+                var u = Mathf.Clamp01((Mathf.Min(f.TU, 1f) - 0.15f) / 0.7f); u = u * u * (3f - 2f * u);
                 f.Pin = Vector3.Lerp(f.From, Flat(a), u);
                 f.Lift = StepLift * k * Mathf.Sin(Mathf.PI * t);
-                if (f.T >= 1f) { f.Stepping = false; f.Hurry = false; f.Pin = Flat(a); }
+                if (f.T >= 1f) { f.Stepping = false; f.Hurry = false; }
             }
             // (N1 b, ruled 2026-12-04) a pinned foot's weight is whole at once: easing it in moved the foot on the ground with the clip's (13
             // planted frames over 10 cm/s in T58); a released foot (lifted, or a stance that does not pin) eases off over 0.1 s, at its target
@@ -1485,7 +1524,7 @@ namespace SecondFace.Game.Fighting
             return want;
         }
 
-        private static void Step(ref Foot f) { f.Stepping = true; f.From = f.Pin; f.T = 0f; f.Hurry = false; }
+        private static void Step(ref Foot f) { f.Stepping = true; f.From = f.Pin; f.T = 0f; f.TU = 0f; f.Hurry = false; }
 
         // (K1 a, ruled 2026-12-04) the full layer's states on the last frame TakeYaw ran: (state, raw normalized time), the current's first
         private readonly List<AnimatorClipInfo> _yawClips = new();
@@ -1556,7 +1595,12 @@ namespace SecondFace.Game.Fighting
         /// whose plant there is past the pin's hold (<see cref="Replant"/>) is lifted from the crossfade's start and set down there; within
         /// it the foot stays pinned (a carry slid on the ground was a planted foot sliding: 16% of T58's fast planted frames). One foot is
         /// lifted at a time (the farther: the other steps after it has landed, K1 b (1)). A state with no baked plant, or a foot mid-step,
-        /// is left to the steps.</summary>
+        /// is left to the steps. (Item 5, ruled 2026-12-19) A carry decided late, once the other foot has landed from the crossfade before,
+        /// still takes at least a step's time (<see cref="StepTime"/>) and may outlast the crossfade: what was left of it (two frames)
+        /// lifted a foot 5 cm and set it 3 cm away at once. (R2, ruled 2026-12-19) The foot carried first is the one whose leg the
+        /// incoming pose leaves out of reach (its hip joint where the incoming clip has it, <see cref="CombatSet.HipsOf"/>, further from
+        /// the foot where it stands than the leg is long), so the foot that bears the weight meanwhile is one the incoming pose can
+        /// reach (with both so left, the one left further out of it); with neither, the farther as before.</summary>
         private void Carries(float k)
         {
             if (_full < 0 || !_a.IsInTransition(_full)) { _carriedFor = 0; return; }
@@ -1578,9 +1622,20 @@ namespace SecondFace.Game.Fighting
             var toL = Flat(root.TransformPoint(pl)); var toR = Flat(root.TransformPoint(pr));
             var dL = _fl.Pinned ? Flat(toL - _fl.Pin).magnitude : 0f; var dR = _fr.Pinned ? Flat(toR - _fr.Pin).magnitude : 0f;
             var hold = Replant * k;
-            var liftL = dL > hold && dL >= dR; var liftR = dR > hold && !liftL;
-            if (liftL) Carry(ref _fl, toL, Time.time + left);
-            if (liftR) Carry(ref _fr, toR, Time.time + left);
+            // (R2, ruled 2026-12-19) a foot held where it stands while the hips go to the incoming pose: its hip joint there against its
+            // ankle on its pin (at the incoming ankle's height) and the leg's length (thigh and shin). Carried by distance alone, the farther
+            // foot went first and the other bore the weight out of its leg's reach: the two-bone solve drew it straight (knee 1.8 deg) and
+            // its foot left the floor, 0.7-6.0 cm, while the carried one was in the air (7 of the 12 support feet that lifted in
+            // FeetTrace74, the hip 1-8% past the leg)
+            float Reach(Foot f, Vector3 hip, Vector3 ankle, Transform up, Transform lo, Transform foot) => !f.Pinned || up == null || lo == null || foot == null ? 0f
+                : Vector3.Distance(root.TransformPoint(hip), new Vector3(f.Pin.x, root.TransformPoint(ankle).y, f.Pin.z))
+                  / Mathf.Max(1e-3f, Vector3.Distance(up.position, lo.position) + Vector3.Distance(lo.position, foot.position));
+            var rL = 0f; var rR = 0f;
+            if (Set.HipsOf(s.ClipFor(Female), _skel, tEnd, out var hl, out var hr)) { rL = Reach(_fl, hl, pl, _upL, _loL, _footL); rR = Reach(_fr, hr, pr, _upR, _loR, _footR); }
+            var leftFirst = rL > 1f || rR > 1f ? rL >= rR : dL >= dR;
+            var liftL = dL > hold && leftFirst; var liftR = dR > hold && !liftL;
+            if (liftL) Carry(ref _fl, toL, Time.time + Mathf.Max(left, StepTime));
+            if (liftR) Carry(ref _fr, toR, Time.time + Mathf.Max(left, StepTime));
         }
 
         private void Carry(ref Foot f, Vector3 to, float t1)

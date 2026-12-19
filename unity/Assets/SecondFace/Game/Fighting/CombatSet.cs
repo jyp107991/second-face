@@ -216,15 +216,22 @@ namespace SecondFace.Game.Fighting
             /// every sample of the bake (uniform in normalized time, one a frame of the clip): x, y, z a sample, packed as
             /// <see cref="Data"/>; empty: not baked.</summary>
             public string FootL = "", FootR = "";
+            /// <summary>(R2, ruled 2026-12-19) Each hip joint (the thigh's head: LeftUpperLeg, RightUpperLeg) in the body root's frame at
+            /// the same samples, as <see cref="FootL"/>: with the ankle there, where the clip has that leg; empty: not baked.</summary>
+            public string HipL = "", HipR = "";
 
-            [System.NonSerialized] private float[] _f, _footL, _footR;
+            [System.NonSerialized] private float[] _f, _footL, _footR, _hipL, _hipR;
 
             /// <summary>An ankle (<see cref="FootL"/>, <see cref="FootR"/>) at a normalized time, between the samples eased linearly; false
             /// when not baked.</summary>
-            public bool Foot(bool left, float t, out Vector3 at)
+            public bool Foot(bool left, float t, out Vector3 at) => Sample(left ? _footL ??= Unpack(FootL) : _footR ??= Unpack(FootR), t, out at);
+
+            /// <summary>(R2) A hip joint (<see cref="HipL"/>, <see cref="HipR"/>) at a normalized time, as <see cref="Foot"/>.</summary>
+            public bool Hip(bool left, float t, out Vector3 at) => Sample(left ? _hipL ??= Unpack(HipL) : _hipR ??= Unpack(HipR), t, out at);
+
+            private static bool Sample(float[] f, float t, out Vector3 at)
             {
                 at = Vector3.zero;
-                var f = left ? _footL ??= Unpack(FootL) : _footR ??= Unpack(FootR);
                 var n = f.Length / 3;
                 if (n == 0) return false;
                 var x = Mathf.Clamp01(t) * (n - 1); var lo = Mathf.Min(n - 1, Mathf.FloorToInt(x)); var hi = Mathf.Min(n - 1, lo + 1);
@@ -339,6 +346,18 @@ namespace SecondFace.Game.Fighting
             if (c?.Turns == null || skeleton == null) return false;
             foreach (var tu in c.Turns)
                 if (tu != null && tu.Skeleton == skeleton) return tu.Foot(true, t, out footL) && tu.Foot(false, t, out footR);
+            return false;
+        }
+
+        /// <summary>(R2, ruled 2026-12-19) Where a clip has each hip joint at a normalized time on a body skeleton, in the body root's frame
+        /// (<see cref="ClipTurn.HipL"/>, beside <see cref="PlantOf"/>'s ankles); false when the clip or skeleton has none baked.</summary>
+        public bool HipsOf(string clip, string skeleton, float t, out Vector3 hipL, out Vector3 hipR)
+        {
+            hipL = hipR = Vector3.zero;
+            var c = ClipOf(clip);
+            if (c?.Turns == null || skeleton == null) return false;
+            foreach (var tu in c.Turns)
+                if (tu != null && tu.Skeleton == skeleton) return tu.Hip(true, t, out hipL) && tu.Hip(false, t, out hipR);
             return false;
         }
 
