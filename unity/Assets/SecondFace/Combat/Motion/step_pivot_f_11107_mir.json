@@ -26,7 +26,7 @@
  ],
  "facing": "first",
  "travel_m": [
-  -0.017,
+  -0.016,
   -0.077
  ],
  "root_note": "in place",
@@ -68,9 +68,9 @@
   "LeftWristTwist": {
    "rest_lcl_quat": [
     1.0,
-    -0.0,
-    -0.0,
-    -0.0
+    0.0,
+    0.0,
+    0.0
    ],
    "mode": "straight",
    "into": [
@@ -159,10 +159,10 @@
  "root_basis": "take",
  "chain": "step_pivot_f_11107",
  "frame": {
-  "yaw_deg": 274.736,
+  "yaw_deg": 274.263,
   "origin_m": [
-   -0.0919,
-   1.0869
+   -0.0888,
+   1.0872
   ],
   "ref": "step_pivot_f_11107",
   "note": "origin and +Z: the step's own first-key centre of mass and body orientation",
@@ -223,7 +223,7 @@
    "held_keys": 40,
    "max_shift_cm": 5.99,
    "out_of_reach_keys": 0,
-   "foot_pitched_keys": 10,
+   "foot_pitched_keys": 16,
    "foot_pitched_max_deg": 10.0,
    "pivots": {
     "Left": {
@@ -264,7 +264,7 @@
    "held_keys": 39,
    "max_shift_cm": 1.48,
    "out_of_reach_keys": 0,
-   "foot_pitched_keys": 9,
+   "foot_pitched_keys": 11,
    "foot_pitched_max_deg": 1.4,
    "pivots": {
     "Left": {
@@ -286,6 +286,79 @@
       "from_capture": true
      }
     }
+   }
+  }
+ },
+ "collar": {
+  "db": "cmu",
+  "set": "f",
+  "R": [
+   -13.4,
+   -2.6
+  ],
+  "mirrored": false,
+  "flags": {
+   "L0": true,
+   "anchor": true,
+   "rhythm": true
+  },
+  "subject": "CMU 111",
+  "take": null,
+  "S": {
+   "Left": [
+    0.0,
+    0.0
+   ],
+   "Right": [
+    0.0,
+    0.0
+   ]
+  },
+  "note": "no girdle channel: S = 0 after L0",
+  "l0": {
+   "L": {
+    "before_deg": 17.928,
+    "turned_deg": 2.928
+   },
+   "R": {
+    "before_deg": 14.332,
+    "turned_deg": 0.0
+   }
+  },
+  "rhythm": {
+   "k_deg_per_deg": 0.057143,
+   "ht0_deg": 15.0,
+   "source": "Ludewig et al. 2009, JBJS Am 91(2):378-389"
+  },
+  "offset": {
+   "Left": [
+    -13.4,
+    -2.6
+   ],
+   "Right": [
+    -13.4,
+    -2.6
+   ]
+  },
+  "anchor_applied": true,
+  "rhythm_g": {
+   "Left": {
+    "p50": 0.359,
+    "p98": 0.534
+   },
+   "Right": {
+    "p50": 0.542,
+    "p98": 0.648
+   }
+  },
+  "rhythm_final_hand_shift_cm": {
+   "Left": {
+    "p50": 0.0,
+    "p98": 0.0
+   },
+   "Right": {
+    "p50": 0.0,
+    "p98": 0.0
    }
   }
  },

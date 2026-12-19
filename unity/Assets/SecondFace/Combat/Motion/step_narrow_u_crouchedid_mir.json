@@ -94,10 +94,10 @@
  "root_basis": "take",
  "chain": "step_narrow_u_crouchedid",
  "frame": {
-  "yaw_deg": 186.79,
+  "yaw_deg": 186.807,
   "origin_m": [
-   -0.2558,
-   -2.2561
+   -0.2556,
+   -2.2575
   ],
   "ref": "step_narrow_u_crouchedid",
   "note": "origin and +Z: the step's own first-key centre of mass and body orientation",
@@ -246,5 +246,42 @@
     }
    }
   }
+ },
+ "collar": {
+  "db": "style",
+  "set": "both",
+  "R": [
+   -13.1,
+   -1.65
+  ],
+  "mirrored": false,
+  "flags": {
+   "L0": true,
+   "anchor": true,
+   "rhythm": true
+  },
+  "subject": "100STYLE",
+  "take": "Neutral_ID.bvh",
+  "S": {
+   "Left": [
+    -9.708,
+    2.798
+   ],
+   "Right": [
+    -7.451,
+    2.216
+   ]
+  },
+  "offset": {
+   "Left": [
+    -3.392,
+    -4.448
+   ],
+   "Right": [
+    -5.649,
+    -3.866
+   ]
+  },
+  "anchor_applied": true
  }
 }

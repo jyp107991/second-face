@@ -62,7 +62,7 @@
     "Neck",
     "Head"
    ],
-   "parent_swung_max_deg": 20.91,
+   "parent_swung_max_deg": 20.92,
    "child_joint_moved_max_mm": 2.67
   },
   "LeftWristTwist": {
@@ -159,10 +159,10 @@
  "root_basis": "take",
  "chain": "step_turnL45_f_11411",
  "frame": {
-  "yaw_deg": 272.245,
+  "yaw_deg": 272.25,
   "origin_m": [
-   -0.5019,
-   1.9354
+   -0.4981,
+   1.9356
   ],
   "ref": "step_turnL45_f_11411",
   "note": "origin and +Z: the step's own first-key centre of mass and body orientation",
@@ -309,6 +309,79 @@
       "from_capture": true
      }
     }
+   }
+  }
+ },
+ "collar": {
+  "db": "cmu",
+  "set": "f",
+  "R": [
+   -13.4,
+   -2.6
+  ],
+  "mirrored": false,
+  "flags": {
+   "L0": true,
+   "anchor": true,
+   "rhythm": true
+  },
+  "subject": "CMU 114",
+  "take": null,
+  "S": {
+   "Left": [
+    0.0,
+    0.0
+   ],
+   "Right": [
+    0.0,
+    0.0
+   ]
+  },
+  "note": "no girdle channel: S = 0 after L0",
+  "l0": {
+   "L": {
+    "before_deg": 13.583,
+    "turned_deg": 0.0
+   },
+   "R": {
+    "before_deg": 11.017,
+    "turned_deg": 0.0
+   }
+  },
+  "rhythm": {
+   "k_deg_per_deg": 0.057143,
+   "ht0_deg": 15.0,
+   "source": "Ludewig et al. 2009, JBJS Am 91(2):378-389"
+  },
+  "offset": {
+   "Left": [
+    -13.4,
+    -2.6
+   ],
+   "Right": [
+    -13.4,
+    -2.6
+   ]
+  },
+  "anchor_applied": true,
+  "rhythm_g": {
+   "Left": {
+    "p50": 2.016,
+    "p98": 2.24
+   },
+   "Right": {
+    "p50": 2.41,
+    "p98": 2.578
+   }
+  },
+  "rhythm_final_hand_shift_cm": {
+   "Left": {
+    "p50": 0.0,
+    "p98": 0.0
+   },
+   "Right": {
+    "p50": 0.0,
+    "p98": 0.0
    }
   }
  },

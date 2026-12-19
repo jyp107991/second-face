@@ -29,8 +29,8 @@
  ],
  "facing": "travel",
  "travel_m": [
-  0.854,
-  -3.533
+  0.869,
+  -3.529
  ],
  "root_note": "travels 3.63 m: apply as root motion",
  "closed": false,
@@ -72,10 +72,10 @@
  "root_basis": "take",
  "chain": "cover_m",
  "frame": {
-  "yaw_deg": 115.7,
+  "yaw_deg": 115.45,
   "origin_m": [
-   -0.6992,
-   -0.5632
+   -0.696,
+   -0.5624
   ],
   "ref": "crouch_rifle_built",
   "note": "chosen so its first key's feet lie on crouch_rifle_built's first key's (chain cover_m), the rest by settle_in",
@@ -276,5 +276,42 @@
     }
    }
   }
+ },
+ "collar": {
+  "db": "accad",
+  "set": "m",
+  "R": [
+   -12.8,
+   -0.7
+  ],
+  "mirrored": false,
+  "flags": {
+   "L0": true,
+   "anchor": true,
+   "rhythm": true
+  },
+  "subject": "Male2",
+  "take": "Male2_A1_Stand.bvh",
+  "S": {
+   "Left": [
+    -29.469,
+    9.224
+   ],
+   "Right": [
+    -36.79,
+    10.175
+   ]
+  },
+  "offset": {
+   "Left": [
+    16.669,
+    -9.924
+   ],
+   "Right": [
+    23.99,
+    -10.875
+   ]
+  },
+  "anchor_applied": true
  }
 }

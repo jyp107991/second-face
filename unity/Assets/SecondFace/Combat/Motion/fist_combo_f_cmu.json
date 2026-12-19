@@ -86,7 +86,7 @@
   "LeftWristTwist": {
    "rest_lcl_quat": [
     1.0,
-    -0.0,
+    0.0,
     0.0,
     -0.0
    ],
@@ -220,7 +220,7 @@
    "held_keys": 162,
    "max_shift_cm": 2.78,
    "out_of_reach_keys": 0,
-   "foot_pitched_keys": 15,
+   "foot_pitched_keys": 20,
    "foot_pitched_max_deg": 18.7
   },
   "third_pass": {
@@ -253,9 +253,84 @@
    "held_keys": 158,
    "max_shift_cm": 0.84,
    "out_of_reach_keys": 0,
-   "foot_pitched_keys": 14,
+   "foot_pitched_keys": 21,
    "foot_pitched_max_deg": 0.1
   }
+ },
+ "collar": {
+  "db": "cmu",
+  "set": "f",
+  "R": [
+   -13.4,
+   -2.6
+  ],
+  "mirrored": false,
+  "flags": {
+   "L0": true,
+   "anchor": true,
+   "rhythm": true
+  },
+  "subject": "CMU 141",
+  "take": null,
+  "S": {
+   "Left": [
+    0.0,
+    0.0
+   ],
+   "Right": [
+    0.0,
+    0.0
+   ]
+  },
+  "note": "no girdle channel: S = 0 after L0",
+  "l0": {
+   "L": {
+    "before_deg": 22.89,
+    "turned_deg": 7.89
+   },
+   "R": {
+    "before_deg": 27.825,
+    "turned_deg": 12.825
+   }
+  },
+  "rhythm": {
+   "k_deg_per_deg": 0.057143,
+   "ht0_deg": 15.0,
+   "source": "Ludewig et al. 2009, JBJS Am 91(2):378-389"
+  },
+  "offset": {
+   "Left": [
+    -13.4,
+    -2.6
+   ],
+   "Right": [
+    -13.4,
+    -2.6
+   ]
+  },
+  "anchor_applied": true,
+  "rhythm_g": {
+   "Left": {
+    "p50": 0.692,
+    "p98": 3.067
+   },
+   "Right": {
+    "p50": 2.163,
+    "p98": 3.715
+   }
+  },
+  "rhythm_final_hand_shift_cm": {
+   "Left": {
+    "p50": 0.0,
+    "p98": 0.0
+   },
+   "Right": {
+    "p50": 0.0,
+    "p98": 0.0
+   }
+  },
+  "facing_yaw_deg": 131.299079,
+  "facing_read_on": "the source skeleton as the control reads it (no L0, no anchor, no rhythm)"
  },
  "head_rebase": {
   "applied": true,

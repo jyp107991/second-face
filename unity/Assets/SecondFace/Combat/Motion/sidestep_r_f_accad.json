@@ -134,7 +134,7 @@
    "held_keys": 43,
    "max_shift_cm": 0.0,
    "out_of_reach_keys": 0,
-   "foot_pitched_keys": 0,
+   "foot_pitched_keys": 1,
    "foot_pitched_max_deg": 0.0,
    "pivots": {
     "Left": {
@@ -194,5 +194,44 @@
     }
    }
   }
+ },
+ "collar": {
+  "db": "accad",
+  "set": "f",
+  "R": [
+   -13.4,
+   -2.6
+  ],
+  "mirrored": false,
+  "flags": {
+   "L0": true,
+   "anchor": true,
+   "rhythm": true
+  },
+  "subject": "Female1",
+  "take": "Female1_A01_Stand.bvh",
+  "S": {
+   "Left": [
+    -34.26,
+    7.123
+   ],
+   "Right": [
+    -26.043,
+    14.915
+   ]
+  },
+  "offset": {
+   "Left": [
+    20.86,
+    -9.723
+   ],
+   "Right": [
+    12.643,
+    -17.515
+   ]
+  },
+  "anchor_applied": true,
+  "facing_yaw_deg": -50.244616,
+  "facing_read_on": "the source skeleton as the control reads it (no L0, no anchor, no rhythm)"
  }
 }

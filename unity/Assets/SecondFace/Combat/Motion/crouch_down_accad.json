@@ -75,12 +75,12 @@
   "basis": "centre of mass and body orientation at the first key (as imported now)",
   "cut": 0.92,
   "root_at_cut_m": [
-   -0.0737,
-   -0.1187
+   -0.072,
+   -0.1134
   ],
   "root_at_end_m": [
-   -0.0688,
-   -0.1179
+   -0.0671,
+   -0.1127
   ],
   "then": "crouch_rifle_built, crouch_hold_built",
   "note": "the holds that follow are written with their origin where this clip's root stands at its cut (root_basis: take): import this clip as now (root motion applied), the holds based upon Original"
@@ -201,5 +201,44 @@
     }
    }
   }
+ },
+ "collar": {
+  "db": "accad",
+  "set": "m",
+  "R": [
+   -12.8,
+   -0.7
+  ],
+  "mirrored": false,
+  "flags": {
+   "L0": true,
+   "anchor": true,
+   "rhythm": true
+  },
+  "subject": "Male2",
+  "take": "Male2_A1_Stand.bvh",
+  "S": {
+   "Left": [
+    -29.469,
+    9.224
+   ],
+   "Right": [
+    -36.79,
+    10.175
+   ]
+  },
+  "offset": {
+   "Left": [
+    16.669,
+    -9.924
+   ],
+   "Right": [
+    23.99,
+    -10.875
+   ]
+  },
+  "anchor_applied": true,
+  "facing_yaw_deg": -7.744968,
+  "facing_read_on": "the source skeleton as the control reads it (no L0, no anchor, no rhythm)"
  }
 }

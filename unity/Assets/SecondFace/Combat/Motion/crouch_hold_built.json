@@ -73,10 +73,10 @@
  "root_basis": "take",
  "chain": "cover_m",
  "frame": {
-  "yaw_deg": 184.437,
+  "yaw_deg": 184.168,
   "origin_m": [
-   -0.759,
-   0.0862
+   -0.7587,
+   0.0895
   ],
   "ref": "crouch_down_accad",
   "note": "origin: crouch_down_accad's centre of mass at its cut (0.92), where its applied root motion leaves the root; +Z: its first key's body orientation (its turn is baked there)",
@@ -201,5 +201,42 @@
  "pin_feet": {
   "from": "crouch_down_accad at its cut (0.92, key 71)",
   "max_move_cm": 1.53
+ },
+ "collar": {
+  "db": "accad",
+  "set": "m",
+  "R": [
+   -12.8,
+   -0.7
+  ],
+  "mirrored": false,
+  "flags": {
+   "L0": true,
+   "anchor": true,
+   "rhythm": true
+  },
+  "subject": "Male2",
+  "take": "Male2_A1_Stand.bvh",
+  "S": {
+   "Left": [
+    -29.469,
+    9.224
+   ],
+   "Right": [
+    -36.79,
+    10.175
+   ]
+  },
+  "offset": {
+   "Left": [
+    16.669,
+    -9.924
+   ],
+   "Right": [
+    23.99,
+    -10.875
+   ]
+  },
+  "anchor_applied": true
  }
 }

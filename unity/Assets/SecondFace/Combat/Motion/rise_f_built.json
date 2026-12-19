@@ -29,7 +29,7 @@
  ],
  "facing": "mean",
  "travel_m": [
-  0.009,
+  0.002,
   -0.349
  ],
  "root_note": "travels 0.35 m: apply as root motion",
@@ -147,10 +147,10 @@
  "root_basis": "take",
  "chain": "cover_f",
  "frame": {
-  "yaw_deg": -178.7,
+  "yaw_deg": -177.5,
   "origin_m": [
-   0.4717,
-   1.398
+   0.4709,
+   1.3992
   ],
   "ref": "crouch_hold_f_built",
   "note": "chosen so its first key's feet lie on crouch_hold_f_built's first key's (chain cover_f), the rest by settle_in",
@@ -170,7 +170,7 @@
    "next_stance_s": null
   },
   "max_move_cm": 1.13,
-  "max_turn_deg": 36.1
+  "max_turn_deg": 36.0
  },
  "plant_record": {
   "stances": {
@@ -278,6 +278,79 @@
       "from_capture": true
      }
     }
+   }
+  }
+ },
+ "collar": {
+  "db": "cmu",
+  "set": "f",
+  "R": [
+   -13.4,
+   -2.6
+  ],
+  "mirrored": false,
+  "flags": {
+   "L0": true,
+   "anchor": true,
+   "rhythm": true
+  },
+  "subject": "CMU 114",
+  "take": null,
+  "S": {
+   "Left": [
+    0.0,
+    0.0
+   ],
+   "Right": [
+    0.0,
+    0.0
+   ]
+  },
+  "note": "no girdle channel: S = 0 after L0",
+  "l0": {
+   "L": {
+    "before_deg": 13.583,
+    "turned_deg": 0.0
+   },
+   "R": {
+    "before_deg": 11.017,
+    "turned_deg": 0.0
+   }
+  },
+  "rhythm": {
+   "k_deg_per_deg": 0.057143,
+   "ht0_deg": 15.0,
+   "source": "Ludewig et al. 2009, JBJS Am 91(2):378-389"
+  },
+  "offset": {
+   "Left": [
+    -13.4,
+    -2.6
+   ],
+   "Right": [
+    -13.4,
+    -2.6
+   ]
+  },
+  "anchor_applied": true,
+  "rhythm_g": {
+   "Left": {
+    "p50": 1.176,
+    "p98": 2.589
+   },
+   "Right": {
+    "p50": 1.403,
+    "p98": 2.893
+   }
+  },
+  "rhythm_final_hand_shift_cm": {
+   "Left": {
+    "p50": 0.0,
+    "p98": 0.0
+   },
+   "Right": {
+    "p50": 0.0,
+    "p98": 0.0
    }
   }
  },

@@ -25,6 +25,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'kits'))
 import kitlib as K
 import plant as PL
+import collar   # B68: the shoulder girdle per source (SF_COLLAR_*)
 
 CMU = OUT = ONLY = None
 HEAD_REBASE = None   # B66: B^T of the take being read (a Quaternion), set by set_head_rebase; None: as captured
@@ -148,6 +149,7 @@ def parse_asf(text):
         i += 1
     for b in bones.values():
         b['C'] = q_euler(*b['axis']); b['Cinv'] = b['C'].inverted()
+    collar.l0_bones(bones)     # B68 (SF_COLLAR_L0): each clavicle within 15 deg of the lateral, so Unity's setup leaves it
     return bones
 
 def parse_amc(text):
@@ -666,6 +668,8 @@ def export_clip(d, bones, rows, speed, hip):
     arm = next(o for o in bpy.data.objects if o.type == 'ARMATURE')
     arm.name = d['name']
     if arm.animation_data and arm.animation_data.action: arm.animation_data.action.name = d['name']
+    # B68 (SF_COLLAR_ANCHOR, SF_COLLAR_RHYTHM): the standing collar on the Rocketbox's, the clavicle following the humerus
+    d['_collar'] = collar.apply_action(arm, sc, len(rows), collar.plan('cmu', d['src'], d.get('set', 'both'), d.get('mirror')))
     t_pose_key(arm, sc)
     d['_inbetween'] = straighten_inbetweens(arm, len(rows))
     path = os.path.join(OUT, d['name'] + '.fbx')
@@ -684,7 +688,8 @@ def export_clip(d, bones, rows, speed, hip):
                    'speed_root': round(d['_speed_root'], 3) if d.get('_speed_root') else None, 'plant': PL.summary(d.get('_plant')),
                    'sex_source': d.get('sex_source'), 'stature_est_m': d.get('stature_est_m'),
                    'range': list(d['range']) if d.get('range') else None,
-                   **({'head_rebase': HEAD_RECORD} if HEAD_RECORD else {})}, f)   # B66: the head re-base's record (none in a control)
+                   **({'head_rebase': HEAD_RECORD} if HEAD_RECORD else {}),
+                   **({'collar': d['_collar']} if d.get('_collar') else {})}, f)   # B68: the collar's record (none in a control)   # B66: the head re-base's record (none in a control)
     verify_inbetweens(path)
     print(f'clip {d["name"]}: {len(rows)} frames, speed {speed:.2f} m/s')
 

@@ -37,6 +37,7 @@ import accad2fbx as A
 import combat2fbx as CF
 import plant as PL
 import style100 as S
+import collar as CO   # B68: the shoulder girdle per source (SF_COLLAR_L0 / _ANCHOR / _RHYTHM; collar.py)
 import kitlib as K
 import combat_v4_jobs as J
 
@@ -50,6 +51,21 @@ FRONT = FWD.copy()
 RIGHT = -LEFT
 NB, AB = Vector((0.0, 0.0, -1.0)), Vector((0.0, -1.0, 0.0))   # the palm's normal and across (little to index) at the T-pose bind
 PALM_F, PALM_N = 0.075, 0.02     # the palm's centre from the wrist joint: along the fingers, toward the palm (m)
+# B71 (main, 2026-12-19, P1): with the rhythm on, the reference solve that carries the arm's roll path (put_palm) takes a soft
+# reach: the standard soft-IK compression of the shoulder-to-target distance d over the last SOFT_REACH of the arm's reach r,
+#   d' = d                                   for d <= r - s
+#   d' = (r - s) + s * (1 - exp(-(d - (r - s)) / s))   for d > r - s,   s = SOFT_REACH * r,
+# C1 at r - s and never reaching r, so the reference arm never snaps from straight (clamped beyond reach) to bent. Near full
+# extension r - d' ~ a b theta^2 / (2 r) (theta the elbow's bend from straight), so within the soft zone d theta / dd = -theta / (2 s),
+# at most theta_s / (2 s) with theta_s = sqrt(2 r s / (a b)): for s = 3 % (a ~ b) about 28 deg and 8.5 deg per cm of target
+# distance, against no bound under the hard clamp (club_overhead_cmu L, k35->36: 16 deg for 0.72 cm)
+SOFT_REACH = 0.03
+
+
+def soft_reach(d, r, s):
+    """The standard soft-IK distance (see SOFT_REACH)."""
+    ds = r - s
+    return d if d <= ds else ds + s * (1.0 - math.exp(-(d - ds) / s))
 CF.RATE60 |= {'33', '34'}        # CMU 33/34: 60 fps by their C3D headers and the index
 A.MECANIM['Chest3'] = 'Chest3'   # 100STYLE's third spine joint, an in-between bone (style100.py)
 STYLE_RENAME = {'Chest': 'ToSpine', 'Chest2': 'Spine', 'Chest4': 'Spine1', 'LeftCollar': 'LeftShoulder', 'LeftShoulder': 'LeftArm',
@@ -107,6 +123,7 @@ PLANT_P2_ONLY = frozenset({
     'sidestep_l_f_accad', 'step_pivot_u_swatfw', 'step_pivot_u_swatfw_mir',     # the toes
     'step_right_f_11128b', 'step_right_f_11128b_mir'})
 ROLLOFF_CM = 0.82
+COLLAR = {}     # B68: the clip's collar state while it builds (the bind's chest frame; CMU's standing lines and 'follow' while the rhythm is on)
 PLANSTATE = {'n': 0, 'plan': None}     # (PLAN: the pass within a set of three, and the capture's plan from its first)
 
 
@@ -159,7 +176,16 @@ def style_take(d):
 def take(d):
     d['_flips'] = {}
     if d['db'] == 'cmu':
+        t0 = None
+        if CO.L0:
+            # B68 (main, 2026-12-19): the clip's facing (combat2fbx.facing_yaw: its 'strike' reads the hands against the chest)
+            # is read on the unchanged source skeleton, as the control reads it: L0 changes the girdle only. Read first, so the
+            # take read with L0 sets the converters' per-take state last, as before.
+            CO.L0 = False
+            try: t0 = CF.cmu_take(dict(d, _flips={}), J.CMU_DIRS)
+            finally: CO.L0 = True
         t = CF.cmu_take(d, J.CMU_DIRS)
+        if t and t0: t = (t[0], t0[1]) + tuple(t[2:])
         subj = d['src'].split('_')[0]
         if t and d.get('sex'): t[5]['sex'], t[5]['sex_source'] = d['sex'], d.get('sex_source')
         elif t and subj in J.LABEL: t[5]['sex'], t[5]['sex_source'] = J.LABEL[subj]
@@ -300,6 +326,21 @@ class Rig:
     def arm_len(self, side):
         return (self.head(side + 'LowerArm') - self.head(side + 'UpperArm')).length + (self.head(self.wrist(side)) - self.head(side + 'LowerArm')).length
 
+    def soft_reference(self, side, T, pole):
+        """B71 (P1): the reference solve with a soft reach (SOFT_REACH), from the arm as it stands before the reference solve;
+        returns its UpperArm and LowerArm world rotations and lines, and leaves the arm as it found it; None where the target
+        lies short of the soft zone (the hard reference is then the same solve)."""
+        ua, la, wr = side + 'UpperArm', side + 'LowerArm', self.wrist(side)
+        S_ = self.head(ua); a_ = (self.head(la) - S_).length; b_ = (self.head(wr) - self.head(la)).length; r = a_ + b_
+        d0 = (T - S_).length
+        if d0 <= r * (1.0 - SOFT_REACH): return None
+        keep = {bn: self.pb[bn].matrix_basis.copy() for bn in (ua, la)}
+        self.two_bone(ua, la, wr, S_ + (T - S_) * (soft_reach(d0, r, SOFT_REACH * r) / d0), pole)
+        out = (self.wrot(ua), self.wrot(la), self.head(la) - self.head(ua), self.head(wr) - self.head(la))
+        for bn, mb in keep.items(): self.pb[bn].matrix_basis = mb
+        self.update()
+        return out
+
     def put_palm(self, side, P, n, a, pole=None, w=1.0, warm=False):
         """The palm's centre on P with the palm frame (n, a), by the arm (two-bone IK) and the hand; w < 1 blends from the pose.
         warm: an arm the IK drives wholly starts from its own solution at the key before (the minimal turns then stay small
@@ -308,6 +349,13 @@ class Rig:
         if warm and side in self.warm:
             for bn, mb in self.warm[side].items(): self.pb[bn].matrix_basis = mb
             self.update()
+        fol = COLLAR.get('follow')
+        if fol:
+            # B69 (main, 2026-12-19): with the rhythm on, the first solve runs on the key's standing shoulder (g = 0: the arm as
+            # the anchor-only build solves it), the warm start stores that pre-follow arm, and the follow and one re-solve come
+            # after: each key is that arm plus one minimal swing for its own shoulder move, nothing carried to the next key (a
+            # warm start from the previous key's followed arm left the upper arm's roll drifting key by key, up to 8.9 deg)
+            st = COLLAR['stand'][side]; CO.set_line(self, side, CO.axes(self, COLLAR['bind']), st[0], st[1])
         R = self.hand_rot(side, n, a)
         Rrel = R @ self.bind[side + 'Hand'].inverted()
         fb = Vector((1.0, 0.0, 0.0)) if side == 'Left' else Vector((-1.0, 0.0, 0.0))
@@ -316,9 +364,28 @@ class Rig:
             R = self.wrot(side + 'Hand').slerp(R, w) if self.wrot(side + 'Hand').dot(R) >= 0 else self.wrot(side + 'Hand').slerp(-R, w)
             Rrel = R @ self.bind[side + 'Hand'].inverted()
         T = P - Rrel @ (fb * PALM_F + NB * PALM_N)
+        ref = self.soft_reference(side, T, pole) if fol else None
         miss = self.two_bone(side + 'UpperArm', side + 'LowerArm', self.wrist(side), T, pole)
         self.set_wrot(side + 'Hand', R)
-        if warm: self.warm[side] = {bn: self.pb[bn].matrix_basis.copy() for bn in (side + 'UpperArm', side + 'LowerArm')}
+        # (B68: with the rhythm on, the Shoulder is part of the arm's state: the warm start restores it with the arm, or the
+        # UpperArm's local lands on another Shoulder and the minimal turns leave the difference as a twist. B69: stored before
+        # the follow, at the standing shoulder the next key's first solve starts from)
+        if warm: self.warm[side] = {bn: self.pb[bn].matrix_basis.copy() for bn in ((side + 'Shoulder',) if fol else ()) + (side + 'UpperArm', side + 'LowerArm')}
+        if fol:
+            # B68 (SF_COLLAR_RHYTHM, CMU): the clavicle follows the humerus as solved, then the arm solved again from this key's
+            # own first solution. B69: each segment is then that first solution turned by the least rotation onto its new line
+            # (the two-bone's swings in sequence carry the upper arm's swing into the forearm as a roll about its own axis)
+            ua, la, wr = side + 'UpperArm', side + 'LowerArm', self.wrist(side)
+            Qu, Ql = self.wrot(ua), self.wrot(la); vu, vl = self.head(la) - self.head(ua), self.head(wr) - self.head(la)
+            # (B71, P1: the roll path from the soft reference where the target lies within the soft zone; the hard reference
+            # keeps every position: its upper arm gives the follow's HT, the warm start and the elbow plane, as before)
+            if ref is not None: Qu, Ql, vu, vl = ref
+            CO.follow(self, COLLAR['bind'], COLLAR['stand'], sides=(side,))
+            miss = self.two_bone(ua, la, wr, T, pole)
+            nu, nl = self.head(la) - self.head(ua), self.head(wr) - self.head(la)
+            self.set_wrot(ua, vu.rotation_difference(nu) @ Qu)
+            self.set_wrot(la, vl.rotation_difference(nl) @ Ql)
+            self.set_wrot(side + 'Hand', R)
         return miss
 
     def put_palm_local(self, side, P, local, pole=None, passes=3):
@@ -724,10 +791,110 @@ def smooth(t):
     t = max(0.0, min(1.0, t)); return t * t * (3.0 - 2.0 * t)
 
 
+# B70 (main, 2026-12-19, step-3 ruling 3 as amended after the truth check): the arm IK's elbow pole in op_grip is the NEAREST-
+# ELBOW one: the capture's upper arm (E - S, the posed row before IK), whose part across the key's IK line S -> T sets the plane
+# (for a target T the elbow can only lie on a circle about S -> T; its nearest point to the captured elbow lies along that part).
+# Where that part is too short for its direction to be read (the captured upper arm nearly along S -> T), the previous key's
+# plane is carried. The floor: a capture's joint centres carry about 1 cm of marker/joint noise; noise of ELBOW_NOISE_M across
+# a part h turns the plane's direction by atan(noise / h); the plane is read only where that stays within ELBOW_PLANE_DEG
+# (5 deg): h >= 0.01 / tan 5 deg = 11.4 cm.
+# B70 (main, 2026-12-19, ruling 4.2): not a hard switch (it added ~3 deg of roll in one key where h crossed the floor): the carried
+# plane is slerped onto the read plane with weight smoothstep over h from the floor (11.4 cm, plane noise 5 deg) to twice it
+# (22.8 cm, 2.5 deg): the weight follows how far the read plane can be trusted; at and above 22.8 cm the read plane alone.
+ELBOW_NOISE_M = 0.01
+ELBOW_PLANE_DEG = 5.0
+# B70 (main, 2026-12-19): op_arc's clearance turn eased over the keys within CLEAR_EASE_S of each key that needs it. A person keeps a
+# blade off their own body by turning the wrist ahead of the moment it would touch and back after, not in one frame: over 0.2 s
+# each side (smoothstep, peak slope 1.5 / 0.2 s) the clearance's own turning rate is at most 7.5 x its angle per second, 340
+# deg/s for the 45 deg top (11 deg a key at 30 fps), well inside a voluntary wrist turn (the clip QA's ceiling ~1500 deg/s),
+# and the lead is of the order of anticipatory grip and posture adjustments (0.1-0.2 s)
+CLEAR_EASE_S = 0.2
+# B70 (main, 2026-12-19, ruling 4.1): op_grip's C1 clearance eased the same way (it was switched per key, a retry turning the gun
+# out for that key alone: the wrist rose 1.2-1.6 cm for one key). GRIP_C1_GAP: op_grip's own C1 check, the gap at which it turns
+# the gun out (clear_body then clears to 2 cm); a key's floor under a neighbour's eased turn.
+GRIP_C1_GAP = 0.005
+
+
+def grip_gap(rig, W, model):
+    return min(trunk_gap(rig, W[0], W[1], model, W[2]), head_gap(rig, W[0], W[1], model, W[2]))
+
+
+def frame_turn(W, W2):
+    """The turn (axis, angle) that takes W's line frame (f, u) onto W2's (op_arc's turn_of)."""
+    fq = lambda f_, u_: Matrix((f_, u_, f_.cross(u_))).transposed().to_quaternion()
+    q = fq(W2[1], W2[2]) @ fq(W[1], W[2]).inverted()
+    if q.w < 0: q = -q
+    return (q.axis.copy(), q.angle) if q.angle > 1e-9 else (None, 0.0)
+
+
+def frame_eased(W, e):
+    """W turned about its grip by the turn e (op_arc's eased)."""
+    if e[0] is None: return W
+    q = Quaternion(e[0], e[1]); return (W[0], (q @ W[1]).normalized(), (q @ W[2]).normalized())
+
+
+def chest_elbows(rig):
+    """(B70 trace) both elbows (LowerArm joints) from the UpperChest joint in the UpperChest's frame (its turn from the bind),
+    in the dump's file axes (m)."""
+    Ci = rig.rel('UpperChest').inverted(); o = rig.head('UpperChest')
+    return {s: [round(float(x), 5) for x in to_file(Ci @ (rig.head(s + 'LowerArm') - o))] for s in ('Left', 'Right')}
+
+
+def elbow_poles(rig, rows, targets):
+    """Per side, per key: the IK pole: the captured upper arm E - S (the posed rows, before any IK) where its part across S -> T
+    (T: the key's wrist target, `targets[side][k]`) is at least the floor (ELBOW_NOISE_M / tan ELBOW_PLANE_DEG); under it, the
+    last readable key's E - S carried in the upper chest's frame (before the first readable key: the first readable key's,
+    carried back the same way; an arm never readable: its own E - S). Returns ({side: [pole]}, {side: {keys, carried,
+    carried_back, readable, part_min_cm, carried_keys}})."""
+    n = len(rows); raw = {'Left': [], 'Right': []}
+    h_min = ELBOW_NOISE_M / math.tan(math.radians(ELBOW_PLANE_DEG)); h_hi = 2.0 * h_min
+    for k in range(n):
+        rig.pose(rows[k]); Cq = rig.wrot('UpperChest')
+        for s in raw:
+            S_, E = rig.head(s + 'UpperArm'), rig.head(s + 'LowerArm')
+            u = targets[s][k] - S_
+            part = (E - S_) - u.normalized() * (E - S_).dot(u.normalized()) if u.length > 1e-9 else (E - S_)
+            raw[s].append((E - S_, part.length, Cq.copy()))
+        if os.environ.get('B70_TRACE'): print('B70E', getattr(rig, '_b70_name', ''), k, json.dumps(chest_elbows(rig)))
+    poles, info = {}, {}
+    for s, L in raw.items():
+        good = [k for k, (_, h, _) in enumerate(L) if h >= h_min]
+        poles[s] = []; carried = []; band = []; nb = 0
+        if not good:
+            poles[s] = [o.copy() for (o, _, _) in L]
+        else:
+            # (ruling 4.2: each key's pole is the previous key's pole carried in the upper chest's frame, slerped onto the key's
+            # own reading by w = smoothstep((h - floor) / floor); before the first key at the floor, that key's reading carried back)
+            prev = L[good[0]][2].inverted() @ L[good[0]][0].normalized()
+            for k, (o, h, Cq) in enumerate(L):
+                w = smooth((h - h_min) / (h_hi - h_min)) if h >= h_min else 0.0
+                if w >= 1.0:
+                    p = o.copy()
+                else:
+                    c = Cq @ prev
+                    if w <= 0.0:
+                        p = c; carried.append(k)
+                        if k < good[0]: nb += 1
+                    else:
+                        try: p = c.slerp(o.normalized(), w)
+                        except ValueError: p = o.normalized() if w >= 0.5 else c
+                        band.append([k, round(h * 100, 2), round(w, 3)])
+                poles[s].append(p); prev = Cq.inverted() @ p.normalized()
+        info[s] = {'keys': n, 'carried': len(carried) if good else 0, 'carried_back': nb, 'readable': len(good),
+                   'read_full': sum(1 for x in L if x[1] >= h_hi) if good else 0, 'band': len(band),
+                   'part_min_cm': round(min(x[1] for x in L) * 100, 2) if L else None, 'carried_keys': carried if good else [],
+                   'band_keys': band}
+    return poles, info
+
+
 def op_grip(rig, rows, d, fps):
     """Captured two-handed clips: the weapon on the mimed hands (OffHand), or mounted in the shoulder (Shoulder: S2)."""
     ik = d['ik']; model = ik['model']; n = len(rows)
     tr = Track(model, ik['mode'], main_grip(model), off_grip(model)); miss = []; moved = []; u_prev = None; f_prev = None
+    # B70: each key's weapon frame first (it reads only the posed row and the frame before: no IK), so that the elbow poles
+    # (elbow_poles) know every key's wrist targets before the hands are placed
+    Ws_ = []; targets = {'Left': [], 'Right': []}
+    go = weapon(model).get('grip_off') or (PISTOL_SUPPORT_AT if model in ('pistol', 'revolver') else None)
     for k in range(n):
         rig.pose(rows[k]); t = k / fps
         Wh = weapon_frame_from_hands(rig, model, u_prev, f_prev)
@@ -745,22 +912,73 @@ def op_grip(rig, rows, d, fps):
                 f = f.normalized(); u = Wh[2].lerp(Ws[2], w); u = (u - f * u.dot(f)).normalized()
                 W = clear_body(rig, (Wh[0].lerp(Ws[0], w), f, u), model)
         else:
-            # the captured two-handed swing: the haft on the actor's own two hands (grip_off lies between them, always in
-            # reach); nothing moved to clear the body: a capture whose line passes through it fails the clip QA
+            # the captured two-handed swing: the haft on the actor's own two hands; nothing moved to clear the body: a
+            # capture whose line passes through it fails the clip QA
             W = Wh if Wh is not None else hold_frame(rig, 'ClubReady', model)
         if ik['mode'] != 'OffHand':
             W = fit_reach(rig, W, model)
-            W, _ = fit_two_hands(rig, W, model, most=0.985)     # the last resort: the gun moved just into both arms' reach
+        # the last resort: the gun (B70, main 2026-12-19: in OffHand mode too, the haft) moved just into both arms' reach (grip_off
+        # sits at the model's fixed place on the haft, which a mimed off hand need not reach: club_overhead's WG2), as Shoulder
+        # mode and op_arc's club do
+        W, _ = fit_two_hands(rig, W, model, most=0.985)
         u_prev = W[2].copy(); f_prev = W[1].copy()
+        Ws_.append(W)
+    # B70 (main, 2026-12-19, ruling 4.1): the C1 clearance (the gun turned out of the trunk or head about its grip, where the line
+    # passes within GRIP_C1_GAP) eased in and out exactly as op_arc's: each key's own clearance turn spread over the keys within
+    # CLEAR_EASE_S with weight 1 - smoothstep(|dt| / CLEAR_EASE_S), a key taking the largest weighted turn; where a neighbour's
+    # turn would bring a key's line under its floor (GRIP_C1_GAP where its own clearance reaches it, else the C1 standard: not
+    # inside the body), the largest share in 5 % steps that does not, with no share the key's own. OffHand mode never clears.
+    cl = {'need_keys': 0, 'need_max_deg': 0.0, 'limited': [], 'resid_at': []}
+    if ik['mode'] != 'OffHand':
+        need, g_own = [], []
+        for k in range(n):
+            rig.pose(rows[k]); W = Ws_[k]
+            Wc = W if grip_gap(rig, W, model) >= GRIP_C1_GAP else clear_body(rig, W, model)
+            need.append(frame_turn(W, Wc)); g_ = grip_gap(rig, Wc, model)
+            g_own.append((GRIP_C1_GAP if g_ >= GRIP_C1_GAP else min(0.0, g_)) - 1e-6)
+        cl['need_keys'] = sum(1 for x in need if x[1] > 0); cl['need_max_deg'] = round(math.degrees(max((x[1] for x in need), default=0.0)), 2)
+        ease = [(None, 0.0)] * n
+        for k in range(n):
+            best = (None, 0.0)
+            for j in range(n):
+                dt = abs(k - j) / fps
+                if dt >= CLEAR_EASE_S or need[j][1] <= 0.0: continue
+                a_ = need[j][1] * (1.0 - smooth(dt / CLEAR_EASE_S))
+                if a_ > best[1]: best = (need[j][0], a_)
+            if best[0] is not None and best[1] > need[k][1] + 1e-9:
+                rig.pose(rows[k])
+                if grip_gap(rig, frame_eased(Ws_[k], best), model) < g_own[k]:
+                    for st_ in range(19, -1, -1):
+                        e_ = (best[0], best[1] * st_ / 20.0)
+                        if st_ == 0 or grip_gap(rig, frame_eased(Ws_[k], e_), model) >= g_own[k]: break
+                    cl['limited'].append([k, round(st_ / 20.0, 2)])
+                    best = e_ if st_ > 0 else need[k]
+            ease[k] = best
+        Ws_ = [frame_eased(W, e) for W, e in zip(Ws_, ease)]
+    for k in range(n):
+        W = Ws_[k]
+        targets['Right'].append(rig.wrist_for('Right', W[0], *grip_frame(W, main_grip(model))))
+        if go is not None: targets['Left'].append(rig.wrist_for('Left', wpoint(W, go), *grip_frame(W, off_grip(model))))
+        else: rig.pose(rows[k]); targets['Left'].append(rig.head(rig.wrist('Left')))
+    rig._b70_name = d['name']; poles, pinfo = elbow_poles(rig, rows, targets)
+    if os.environ.get('B70_TRACE'): print('B70P', d['name'], json.dumps(pinfo))
+    for k in range(n):
+        rig.pose(rows[k]); W = Ws_[k]
         for _try in range(3):
-            tgt, mm, mo = hold_hands(rig, W, model, pole_main=rig.head('RightLowerArm') - rig.head('RightUpperArm'),
-                                     pole_off=rig.head('LeftLowerArm') - rig.head('LeftUpperArm'), warm=(ik['mode'] == 'Shoulder'))
+            # (B70: the poles are the captured upper arms (elbow_poles), read once per key before any IK, not the arm as the
+            # previous try left it)
+            tgt, mm, mo = hold_hands(rig, W, model, pole_main=poles['Right'][k], pole_off=poles['Left'][k], warm=(ik['mode'] == 'Shoulder'))
             W = hold_hands.last_W
-            if ik['mode'] == 'OffHand' or (trunk_gap(rig, W[0], W[1], model, W[2]) >= 0.005 and head_gap(rig, W[0], W[1], model, W[2]) >= 0.005): break
-            W = clear_body(rig, W, model)       # the hands' placing moved the gun into the body: turned out again (C1)
+            if ik['mode'] == 'OffHand' or (trunk_gap(rig, W[0], W[1], model, W[2]) >= GRIP_C1_GAP and head_gap(rig, W[0], W[1], model, W[2]) >= GRIP_C1_GAP): break
+            # (a guard, B70 ruling 4.1: the eased frame placed still within GRIP_C1_GAP, e.g. a palm short of its grip moved the gun:
+            # turned out again here (C1); not expected, counted)
+            W = clear_body(rig, W, model); cl['resid_at'].append([k, _try])
+            if os.environ.get('B70_TRACE'): print('B70T', d['name'], k, _try)
         miss.append(max(mm, mo))
         tr.add(rig, W, 1.0, 1.0, tgt)
+        if os.environ.get('B70_TRACE'): print('B70F', d['name'], k, json.dumps(chest_elbows(rig)))
         rows[k] = rig.capture()
+    if os.environ.get('B70_TRACE'): print('B70G', d['name'], json.dumps(cl))
     return tr, {'beyond_reach_cm_max': round(max(miss) * 100, 2) if miss else 0.0,
                 'main_grip_moved_cm_max': round(max(moved) * 100, 2) if moved else 0.0}
 
@@ -1038,6 +1256,80 @@ def op_arc(rig, rows, d, fps, club=False):
     sgn = 1.0 if test.dot(vi) < fi.dot(vi) else -1.0
     esg = 1.0 if nrm.cross(fi).dot(vi) > 0 else -1.0    # the edge leads: along nrm x f, toward the blow at the impact
     tr = Track(model, 'Arc' if not club else 'OffHand', 'HammerGrip', 'OffHammer' if club else None); miss = []; u_blk = None
+
+    def cocked(k):
+        """The blade (club) frame (f, u) at key k before any clearance (the rig posed at rows[k], the hand as captured)."""
+        t = k / fps; ahead = rig.body_frame()[4]
+        arm = (rig.palm('Right') - rig.head('RightUpperArm')).normalized()
+        c = cock_profile('chop' if (club and cut != 'thrust') else cut, t, t_on, t_imp, (n - 1) / fps)
+        f = (Quaternion(nrm, sgn * math.radians(c)) @ arm).normalized()
+        u = -esg * nrm.cross(f)           # the spine trails, the edge (or the club's face) leads in the swing's plane
+        if u.length < 1e-4: u = UP - f * UP.dot(f)
+        u.normalize()
+        if cut == 'thrust':
+            u = UP - f * UP.dot(f); u = u.normalized() if u.length > 1e-4 else ahead.copy()
+        return f, u
+
+    def clear_placed(f, u):
+        """B70 (main, 2026-12-19, step-3 ruling 6): the hand turned to the grip FIRST (HammerGrip: across f, palm normal -r = u x f),
+        then the line cleared of the body at the palm so placed (the weapon's origin, W[0]); a clearing turn turns the hand
+        with it and the clearance is read again at the palm it then sits on (up to 3 passes). (Cleared at the pre-grip palm,
+        the line cleared a point up to 7.6 cm from where the weapon then sat.)"""
+        rig.set_wrot('RightHand', rig.hand_rot('Right', u.cross(f), f))
+        for _pass in range(3):
+            f2, u2 = clear_body(rig, (rig.palm('Right'), f, u), model, nrm, top=b.get('clear_to', 45))[1:]
+            if (f2 - f).length < 1e-12 and (u2 - u).length < 1e-12: break
+            f, u = f2, u2
+            rig.set_wrot('RightHand', rig.hand_rot('Right', u.cross(f), f))
+        return f, u
+
+    # B70 (main, 2026-12-19): the clearance turn eased in and out over the neighbouring keys instead of switched per key (switched,
+    # it turned forehand_f's hand 51 deg in one key). Each key's own clearance (the turn clear_placed finds from the cocked frame)
+    # is spread with weight 1 - smoothstep(|dt| / CLEAR_EASE_S); a key takes the largest weighted turn of any key within
+    # CLEAR_EASE_S (its own in full where it is the largest), then clear_placed once more for what that leaves (counted)
+    # (a key's floor: 2 cm where its own clearance reaches 2 cm; where no turn within `top` reaches 2 cm (clear_body leaves the
+    # line as it is), the C1 standard itself, the line not inside the body (0, or the key's own gap if that is already inside).
+    # Where a neighbour's eased turn would take a key's line under its floor at the placed palm, the key takes the largest share
+    # of that turn, in steps of 5 %, that does not: the weight eased in is never more than the key can take; with no share, the
+    # key's own clearance)
+    frameq = lambda f_, u_: Matrix((f_, u_, f_.cross(u_))).transposed().to_quaternion()
+
+    def turn_of(f, u, f2, u2):
+        q = frameq(f2, u2) @ frameq(f, u).inverted()
+        if q.w < 0: q = -q
+        return (q.axis.copy(), q.angle) if q.angle > 1e-9 else (None, 0.0)
+
+    def eased(f, u, e):
+        if e[0] is None: return f, u
+        q = Quaternion(e[0], e[1]); return (q @ f).normalized(), (q @ u).normalized()
+
+    def gap(f, u):
+        rig.set_wrot('RightHand', rig.hand_rot('Right', u.cross(f), f)); o = rig.palm('Right')
+        return min(trunk_gap(rig, o, f, model, u), head_gap(rig, o, f, model, u))
+
+    ease = [(None, 0.0)] * n; need_keys = 0; need_max = 0.0; need = []; limited = []; g_own = []
+    if cut != 'block':
+        for k in range(n):
+            rig.pose(rows[k]); f, u = cocked(k); f2, u2 = clear_placed(f, u); need.append(turn_of(f, u, f2, u2))
+            g_ = gap(f2, u2); g_own.append((0.02 if g_ >= 0.02 else min(0.0, g_)) - 1e-6)
+        need_keys = sum(1 for x in need if x[1] > 0); need_max = max((x[1] for x in need), default=0.0)
+        for k in range(n):
+            best = (None, 0.0)
+            for j in range(n):
+                dt = abs(k - j) / fps
+                if dt >= CLEAR_EASE_S or need[j][1] <= 0.0: continue
+                a_ = need[j][1] * (1.0 - smooth(dt / CLEAR_EASE_S))
+                if a_ > best[1]: best = (need[j][0], a_)
+            if best[0] is not None and best[1] > need[k][1] + 1e-9:
+                rig.pose(rows[k]); fc, uc = cocked(k)
+                if gap(*eased(fc, uc, best)) < g_own[k]:
+                    for st_ in range(19, -1, -1):
+                        e_ = (best[0], best[1] * st_ / 20.0)
+                        if st_ == 0 or gap(*eased(fc, uc, e_)) >= g_own[k]: break
+                    limited.append([k, round(st_ / 20.0, 2)])
+                    best = e_ if st_ > 0 else need[k]
+            ease[k] = best
+    resid = 0; resid_at = []
     for k in range(n):
         rig.pose(rows[k]); t = k / fps
         sr, sl, right, up, ahead = rig.body_frame()
@@ -1056,18 +1348,14 @@ def op_arc(rig, rows, d, fps, club=False):
             if q0.dot(q1) < 0: q1 = -q1
             qw = q0.slerp(q1, w).to_matrix()
             f, u = qw.col[0].normalized(), qw.col[1].normalized()
+            rig.set_wrot('RightHand', rig.hand_rot('Right', u.cross(f), f))
         else:
-            c = cock_profile('chop' if (club and cut != 'thrust') else cut, t, t_on, t_imp, (n - 1) / fps)
-            f = (Quaternion(nrm, sgn * math.radians(c)) @ arm).normalized()
-            u = -esg * nrm.cross(f)           # the spine trails, the edge (or the club's face) leads in the swing's plane
-            if u.length < 1e-4: u = UP - f * UP.dot(f)
-            u.normalize()
-            if cut == 'thrust':
-                u = UP - f * UP.dot(f); u = u.normalized() if u.length > 1e-4 else ahead.copy()
-        if cut != 'block':
-            f, u = clear_body(rig, (rig.palm('Right'), f, u), model, nrm, top=b.get('clear_to', 45))[1:]
-        gn, ga = (u.cross(f), f)                                     # HammerGrip: across f, palm normal -r = u x f
-        rig.set_wrot('RightHand', rig.hand_rot('Right', gn, ga))
+            f, u = eased(*cocked(k), ease[k])
+            if gap(f, u) < g_own[k]:
+                # (a guard: the eased frame left nearer the body than the key's own clearance; not expected, counted)
+                f0 = f.copy(); f, u = clear_placed(f, u); resid += 1; resid_at.append([k, round(math.degrees(f0.angle(f)), 1)])
+            rig.set_wrot('RightHand', rig.hand_rot('Right', u.cross(f), f))
+        gn, ga = (u.cross(f), f)
         W = (rig.palm('Right'), f, u)
         tgt = None
         if club:
@@ -1088,6 +1376,9 @@ def op_arc(rig, rows, d, fps, club=False):
             miss.append(rig.put_palm('Left', g, right.copy(), UP.copy(), -UP * 0.3 - right * 0.1))
         tr.add(rig, W, 1.0, 1.0 if club else 0.0, tgt)
         rows[k] = rig.capture()
+    if os.environ.get('B70_TRACE'): print('B70C', d['name'], json.dumps({'keys': n, 'need_keys': need_keys, 'need_max_deg': round(math.degrees(need_max), 2), 'limited': limited, 'residual_keys': resid,
+                                                                           'need': [[k, round(math.degrees(a_), 1), [round(x, 3) for x in ax_]] for k, (ax_, a_) in enumerate(need) if a_ > 0] if cut != 'block' else [],
+                                                                           'eased': [[k, round(math.degrees(a_), 1)] for k, (ax_, a_) in enumerate(ease) if a_ > 0], 'residual_at': resid_at}))
     return tr, {'cut': cut, 'impact_frame': imp, 'onset_s': round(t_on, 3), 'swing_plane_normal_unity': [round(-nrm.x, 3), round(nrm.z, 3), round(-nrm.y, 3)],
                 'cock_deg': {'slash': [70, -10, -25, 35], 'chop': [95, -5, -20, 35], 'thrust': [15, 0, 0, 10], 'block': 'across the line at contact'}['chop' if club else cut],
                 'beyond_reach_cm_max': round(max(miss) * 100, 2) if miss else 0.0}
@@ -1480,6 +1771,16 @@ def make(d, out_dir):
         if d['db'] == 'cmu' and d.get('range'): d['range'] = tuple(d['range'])
         t = take(d)
         if t is None: print('  skip', name, '(no source)'); return None
+        if not d.get('frame'):
+            # B68: the facing as CF.build reads it (logged in every mode, for the check that the collar leaves it unchanged)
+            d['_b68_facing'] = round(math.degrees(CF.facing_yaw(t[0], t[1], d.get('face', 'mean'))), 6); print('B68 facing', name, d['_b68_facing'])
+            if str(d.get('face', '')).startswith('strike'):
+                # (report only) the strike's reach peaks: the best and the runner-up local maximum, key and yaw
+                hd = 'R' if d['face'].endswith('R') else 'L'
+                rr = [math.hypot((p_[hd] - p_['chest']).x, (p_[hd] - p_['chest']).z) for p_ in t[1]]
+                pk = sorted([k_ for k_ in range(len(rr)) if (k_ == 0 or rr[k_] >= rr[k_ - 1]) and (k_ == len(rr) - 1 or rr[k_] >= rr[k_ + 1])], key=lambda k_: -rr[k_])[:2]
+                yw = lambda k_: round(math.degrees(-math.atan2((t[1][k_][hd] - t[1][k_]['chest']).x, (t[1][k_][hd] - t[1][k_]['chest']).z)), 2)
+                print('B68 strike', name, json.dumps([[k_, round(rr[k_], 4), yw(k_)] for k_ in pk]))
         out, travel, hip, meta, write, src_fps, n_src, floor = build_framed(d, t) if d.get('frame') else CF.build(d, t)
     write(bvh, out)
     bpy.ops.import_anim.bvh(filepath=bvh, axis_forward='-Z', axis_up='Y', global_scale=1.0, frame_start=1, use_fps_scale=False,
@@ -1490,7 +1791,22 @@ def make(d, out_dir):
     rows = sample(arm, len(out))
     rig = Rig(arm)
     side = {}; track = None; ops = []
+    # B68 (collar.py): the standing collar on the Rocketbox's, per source (before the mirror: the take's own sides) and, for
+    # CMU, the clavicle following the humerus (after the mirror; inside put_palm; once more after the ops)
+    COLLAR.clear()
+    _sx = d.get('sex') or meta['sex']
+    cp = CO.plan({'cmu': 'cmu', 'accad': 'accad'}.get(d['db'], 'style'), d['src'], d.get('set', {'f': 'f', 'm': 'm'}.get(_sx, 'both')), False)
+    if cp is not None:
+        COLLAR['bind'] = CO.Bind(arm)
+        if CO.ANCHOR:
+            for k in range(len(rows)):
+                rig.pose(rows[k]); CO.anchor_pose(rig, COLLAR['bind'], cp); rows[k] = rig.capture()
     if d.get('mirror'): mirror_rows(rig, rows); ops.append('mirror')
+    if cp is not None and CO.RHYTHM and cp['db'] == 'cmu':
+        COLLAR['stand'] = CO.standing(COLLAR['bind'], cp)
+        for k in range(len(rows)):
+            rig.pose(rows[k]); CO.follow(rig, COLLAR['bind'], COLLAR['stand']); rows[k] = rig.capture()
+        COLLAR['follow'] = True
     if P2: record_knees(rig, rows)     # (B67 P2: the capture's own knees, the leg IK's poles)
     b = d.get('build') or {}
     if b.get('op') == 'hit':
@@ -1529,6 +1845,15 @@ def make(d, out_dir):
         side['plant_record'] = plant(rig, rows, fps); side['plant_record']['second_pass'] = plant(rig, rows, fps)
         side['plant_record']['third_pass'] = plant(rig, rows, fps)
         ops.append('feet planted (after the stance was lengthened)')
+    if COLLAR.get('follow'):
+        # B68: the rhythm once more on the final arms (arms the ops moved without put_palm); the hand's residual shift recorded
+        res = {'Left': [], 'Right': []}; gs = {'Left': [], 'Right': []}
+        for k in range(len(rows)):
+            rig.pose(rows[k]); mv, g = CO.follow(rig, COLLAR['bind'], COLLAR['stand']); rows[k] = rig.capture()
+            for s_ in ('Left', 'Right'): res[s_].append(mv[s_] * 100.0); gs[s_].append(g[s_])
+        cp['rhythm_g'] = CO.summary(gs); cp['rhythm_final_hand_shift_cm'] = CO.summary(res)
+        if os.environ.get('B70_TRACE'): print('B70R', name, json.dumps({s_: [round(max(res[s_]), 4), round(sorted(res[s_])[min(len(res[s_]) - 1, int(0.98 * len(res[s_])))], 4)] for s_ in res}))
+    COLLAR.clear()
     write_action(arm, rows, name)
     sc.frame_start = 1; sc.frame_end = len(rows)      # the FBX exporter bakes the scene's range
     C.t_pose_key(arm, sc)
@@ -1595,6 +1920,10 @@ def make(d, out_dir):
             rig.pose(r); l = rig.head('LeftUpperLeg') - rig.head('RightUpperLeg'); acc += l.cross(UP)
         js['travel_vs_facing_deg'] = round(math.degrees(math.atan2(acc.x * FWD.y - acc.y * FWD.x, acc.x * FWD.x + acc.y * FWD.y)), 1)
     js.update(side)
+    if cp is not None:
+        if d.get('_b68_facing') is not None:
+            cp['facing_yaw_deg'] = d['_b68_facing']; cp['facing_read_on'] = 'the source skeleton as the control reads it (no L0, no anchor, no rhythm)'
+        js['collar'] = cp     # B68: the collar's record (none in a control)
     if C.HEAD_RECORD:
         js['head_rebase'] = C.HEAD_RECORD     # B66: the head re-based on its subject's offset or its BASE window (head_rebase.py)
     C.HEAD_REBASE = None; C.HEAD_RECORD = None

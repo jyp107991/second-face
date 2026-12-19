@@ -1864,9 +1864,11 @@ namespace SecondFace.Game.Fighting
         /// A long gun's aim held for this body (the owner's answer, ruled 2026-12-18): the butt in this body's own shoulder
         /// pocket (<see cref="Pocket"/>), the gun on the line from there to the target, its main grip where the gun puts it and
         /// the main hand's palm on it by IK, the elbow kept in the take's own plane; the off hand goes to grip_off after
-        /// (<see cref="OffHand"/>). So each body's elbows bend by its own arms on a rigid gun, as real shooters' do. It takes
-        /// over from the take's mimed hold only near the aim: fully within <see cref="AimFixMax"/> of the target, fading out
-        /// to none at twice that, so the raise and the lower stay the take's.
+        /// (<see cref="OffHand"/>). So each body's elbows bend by its own arms on a rigid gun, as real shooters' do. Held in the
+        /// aim (rifle_aim) it is in full, so the hold no longer depends on how well an actor mimed the gun (a take whose mimed
+        /// gun ran 8-17° off the line faded it to a third, and the trunk's turn tipped the body back, ruled 2026-12-19); in the
+        /// raise and the lower it takes over only near the aim: fully within <see cref="AimFixMax"/> of the target, fading out
+        /// to none at twice that, so they stay the take's.
         /// </summary>
         private void AimHold(float w)
         {
@@ -1875,7 +1877,7 @@ namespace SecondFace.Game.Fighting
             var pocket = Pocket();
             var want = _aimAt - pocket;
             if (want.sqrMagnitude < 0.25f) return;
-            w *= Mathf.Clamp01((2f * AimFixMax - Vector3.Angle(t.forward, want)) / AimFixMax);
+            if (Current != "rifle_aim") w *= Mathf.Clamp01((2f * AimFixMax - Vector3.Angle(t.forward, want)) / AimFixMax);
             if (w <= 1e-3f) return;
             var dir = want.normalized;
             var rot = Quaternion.LookRotation(dir, Vector3.ProjectOnPlane(Vector3.up, dir).normalized);

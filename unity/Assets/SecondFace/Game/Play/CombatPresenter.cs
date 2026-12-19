@@ -155,6 +155,11 @@ namespace SecondFace.Game.Play
             {
                 s = GameObject.CreatePrimitive(PrimitiveType.Capsule);
                 s.name = "shell";
+                // (determinism, ruled 2026-12-19) on Unity's "Ignore Raycast" layer: it still falls and bounces on the ground, but no
+                // ground, cover or sight-line query sees it. On the default layer a case was ground to FootPlant.GroundAt: a planted foot
+                // stood up to its 1.2 cm wherever the unseeded throw below put it, and every state after a shot measured differently
+                // run to run (CombatMotionPlayTests.ASpentCaseIsNoGroundForTheFeet)
+                s.layer = 2;
                 s.transform.SetParent(_parent, false);
                 s.transform.localScale = new Vector3(0.012f, 0.014f, 0.012f);
                 if (_brass == null)

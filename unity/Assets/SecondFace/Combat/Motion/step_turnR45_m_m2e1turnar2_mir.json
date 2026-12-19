@@ -75,10 +75,10 @@
  "root_basis": "take",
  "chain": "step_turnR45_m_m2e1turnar2",
  "frame": {
-  "yaw_deg": 261.234,
+  "yaw_deg": 261.162,
   "origin_m": [
-   -0.1859,
-   -0.0055
+   -0.1828,
+   -0.0063
   ],
   "ref": "step_turnR45_m_m2e1turnar2",
   "note": "origin and +Z: the step's own first-key centre of mass and body orientation",
@@ -114,7 +114,7 @@
   "pivots": {
    "Left": {
     "0-16": {
-     "u": 0.3,
+     "u": 0.25,
      "reach_cm": 0.19
     }
    },
@@ -158,7 +158,7 @@
    "pivots": {
     "Left": {
      "0-16": {
-      "u": 0.3,
+      "u": 0.25,
       "reach_cm": 0.0,
       "from_capture": true
      }
@@ -206,7 +206,7 @@
    "pivots": {
     "Left": {
      "0-16": {
-      "u": 0.3,
+      "u": 0.25,
       "reach_cm": 0.0,
       "from_capture": true
      }
@@ -227,5 +227,42 @@
     }
    }
   }
+ },
+ "collar": {
+  "db": "accad",
+  "set": "m",
+  "R": [
+   -12.8,
+   -0.7
+  ],
+  "mirrored": false,
+  "flags": {
+   "L0": true,
+   "anchor": true,
+   "rhythm": true
+  },
+  "subject": "Male2",
+  "take": "Male2_A1_Stand.bvh",
+  "S": {
+   "Left": [
+    -29.469,
+    9.224
+   ],
+   "Right": [
+    -36.79,
+    10.175
+   ]
+  },
+  "offset": {
+   "Left": [
+    16.669,
+    -9.924
+   ],
+   "Right": [
+    23.99,
+    -10.875
+   ]
+  },
+  "anchor_applied": true
  }
 }

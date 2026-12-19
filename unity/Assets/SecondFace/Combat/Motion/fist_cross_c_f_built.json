@@ -69,9 +69,9 @@
   "LeftWristTwist": {
    "rest_lcl_quat": [
     1.0,
-    -0.0,
     0.0,
-    -0.0
+    0.0,
+    0.0
    ],
    "mode": "straight",
    "into": [
@@ -84,7 +84,7 @@
   "RightWristTwist": {
    "rest_lcl_quat": [
     1.0,
-    0.0,
+    -0.0,
     0.0,
     -0.0
    ],
@@ -160,10 +160,10 @@
  "root_basis": "take",
  "chain": "guard_f",
  "frame": {
-  "yaw_deg": 175.214,
+  "yaw_deg": 175.051,
   "origin_m": [
-   -0.0469,
-   0.1187
+   -0.0475,
+   0.1172
   ],
   "ref": "guard_f2_built",
   "note": "origin and +Z: guard_f2_built's first-key centre of mass and body orientation",
@@ -218,7 +218,7 @@
    "held_keys": 37,
    "max_shift_cm": 0.0,
    "out_of_reach_keys": 0,
-   "foot_pitched_keys": 4,
+   "foot_pitched_keys": 2,
    "foot_pitched_max_deg": 0.0
   },
   "third_pass": {
@@ -243,7 +243,7 @@
    "held_keys": 37,
    "max_shift_cm": 0.0,
    "out_of_reach_keys": 0,
-   "foot_pitched_keys": 0,
+   "foot_pitched_keys": 5,
    "foot_pitched_max_deg": 0.0
   }
  },
@@ -252,6 +252,79 @@
   "until_s": 0.576,
   "max_move_cm": 3.29,
   "max_turn_deg": 7.0
+ },
+ "collar": {
+  "db": "cmu",
+  "set": "f",
+  "R": [
+   -13.4,
+   -2.6
+  ],
+  "mirrored": false,
+  "flags": {
+   "L0": true,
+   "anchor": true,
+   "rhythm": true
+  },
+  "subject": "CMU 144",
+  "take": null,
+  "S": {
+   "Left": [
+    0.0,
+    0.0
+   ],
+   "Right": [
+    0.0,
+    0.0
+   ]
+  },
+  "note": "no girdle channel: S = 0 after L0",
+  "l0": {
+   "L": {
+    "before_deg": 22.446,
+    "turned_deg": 7.446
+   },
+   "R": {
+    "before_deg": 22.617,
+    "turned_deg": 7.617
+   }
+  },
+  "rhythm": {
+   "k_deg_per_deg": 0.057143,
+   "ht0_deg": 15.0,
+   "source": "Ludewig et al. 2009, JBJS Am 91(2):378-389"
+  },
+  "offset": {
+   "Left": [
+    -13.4,
+    -2.6
+   ],
+   "Right": [
+    -13.4,
+    -2.6
+   ]
+  },
+  "anchor_applied": true,
+  "rhythm_g": {
+   "Left": {
+    "p50": 1.722,
+    "p98": 1.972
+   },
+   "Right": {
+    "p50": 1.91,
+    "p98": 4.118
+   }
+  },
+  "rhythm_final_hand_shift_cm": {
+   "Left": {
+    "p50": 0.0,
+    "p98": 0.0
+   },
+   "Right": {
+    "p50": 0.0,
+    "p98": 0.0
+   }
+  }
  },
  "head_rebase": {
   "applied": true,

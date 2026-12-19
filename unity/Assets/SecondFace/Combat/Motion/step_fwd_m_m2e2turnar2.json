@@ -75,10 +75,10 @@
  "root_basis": "take",
  "chain": "step_fwd_m_m2e2turnar2",
  "frame": {
-  "yaw_deg": 213.135,
+  "yaw_deg": 213.078,
   "origin_m": [
-   0.1911,
-   0.1918
+   0.1928,
+   0.189
   ],
   "ref": "step_fwd_m_m2e2turnar2",
   "note": "origin and +Z: the step's own first-key centre of mass and body orientation",
@@ -209,5 +209,42 @@
     }
    }
   }
+ },
+ "collar": {
+  "db": "accad",
+  "set": "m",
+  "R": [
+   -12.8,
+   -0.7
+  ],
+  "mirrored": false,
+  "flags": {
+   "L0": true,
+   "anchor": true,
+   "rhythm": true
+  },
+  "subject": "Male2",
+  "take": "Male2_A1_Stand.bvh",
+  "S": {
+   "Left": [
+    -29.469,
+    9.224
+   ],
+   "Right": [
+    -36.79,
+    10.175
+   ]
+  },
+  "offset": {
+   "Left": [
+    16.669,
+    -9.924
+   ],
+   "Right": [
+    23.99,
+    -10.875
+   ]
+  },
+  "anchor_applied": true
  }
 }

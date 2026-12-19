@@ -80,10 +80,10 @@
  "root_basis": "take",
  "chain": "stand_m",
  "frame": {
-  "yaw_deg": 184.952,
+  "yaw_deg": 184.866,
   "origin_m": [
-   -0.5422,
-   0.4544
+   -0.5446,
+   0.4518
   ],
   "ref": "pistol_ready_built",
   "note": "origin and +Z: pistol_ready_built's first-key centre of mass and body orientation",
@@ -205,5 +205,42 @@
   "hands": "up, open, palms forward",
   "enter_s": 1.4,
   "beyond_reach_cm_max": 0.0
+ },
+ "collar": {
+  "db": "accad",
+  "set": "m",
+  "R": [
+   -12.8,
+   -0.7
+  ],
+  "mirrored": false,
+  "flags": {
+   "L0": true,
+   "anchor": true,
+   "rhythm": true
+  },
+  "subject": "Male2",
+  "take": "Male2_A1_Stand.bvh",
+  "S": {
+   "Left": [
+    -29.469,
+    9.224
+   ],
+   "Right": [
+    -36.79,
+    10.175
+   ]
+  },
+  "offset": {
+   "Left": [
+    16.669,
+    -9.924
+   ],
+   "Right": [
+    23.99,
+    -10.875
+   ]
+  },
+  "anchor_applied": true
  }
 }

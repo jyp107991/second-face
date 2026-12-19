@@ -394,17 +394,17 @@ ModelImporter:
       parentName: RightUpperLeg
       position: {x: -0.0000000048265667, y: 0.44055104, z: 0}
       rotation: {x: 0.00000002185569, y: -0.000000041909548, z: -0.0000000023865134, w: 1}
-      scale: {x: 1, y: 1, z: 0.99999994}
+      scale: {x: 1, y: 0.99999994, z: 1}
     - name: RightFoot
       parentName: RightLowerLeg
-      position: {x: -0.000000022046589, y: 0.3614691, z: -1.831868e-15}
-      rotation: {x: -0.000000014448752, y: 0.8228377, z: -0.56827646, w: 0.00000010173183}
-      scale: {x: 1.0000001, y: 1.0000001, z: 1}
+      position: {x: -0.000000014596009, y: 0.3614691, z: -2.7616798e-15}
+      rotation: {x: -0.000000014448759, y: 0.8228377, z: -0.5682764, w: 0.00000010173183}
+      scale: {x: 1.0000001, y: 1.0000001, z: 1.0000002}
     - name: RightToes
       parentName: RightFoot
-      position: {x: -0.0000000028948017, y: 0.1390079, z: 0.000000035818353}
-      rotation: {x: 0.26052192, y: 0.000000046260997, z: -0.000000026430065, w: 0.965468}
-      scale: {x: 1, y: 1, z: 1}
+      position: {x: 0.0000000045557793, y: 0.13900793, z: 0.000000028367772}
+      rotation: {x: 0.26052192, y: 0.000000046260997, z: -0.000000026430065, w: 0.96546793}
+      scale: {x: 1, y: 0.9999999, z: 0.99999994}
     armTwist: 0.5
     foreArmTwist: 0.5
     upperLegTwist: 0.5
@@ -426,6 +426,6 @@ ModelImporter:
   importBlendShapeDeformPercent: 1
   remapMaterialsIfMaterialImportModeIsNone: 0
   additionalBone: 0
-  userData: stood-2 9549b3b65d59e6a2cc46f54575b68658349201d115bc9b81eaa413efd1612a7e
+  userData: stood-2 5248ed92d1b910c2aa1dc8c12f78d81e8e6b7aa893941bad21df90158ba6a7a0
   assetBundleName: 
   assetBundleVariant: 

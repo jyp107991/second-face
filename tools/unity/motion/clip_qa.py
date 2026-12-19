@@ -879,7 +879,9 @@ def qa_clips(dump_dir, json_dir, cmu_dirs=(), accad_dir=None, combat=False, proj
             ib = inbetween_errors(fbx)
             r['checks']['inbetween_deg'] = {k: {'mean': round(v[0], 2), 'max': round(v[1], 2)} for k, v in sorted(ib.items())}
             # (the bind-vs-mean-take angle is reported, not judged: it read 0 on v4, which Unity rejected, 2026-11-17)
-            if emax > 90.0 and emax > 2 * step + 30: fails.append(f'euler: {ebone}\'s angles jump {emax:.0f}° between keys (near gimbal lock)')
+            # (B70, main 2026-12-19: the rotation check is the true step between keys above, the angle between consecutive
+            # local rotations per bone; an Euler channel's swing near gimbal lock is a property of the representation, not of
+            # the motion, and stays in rot_step_deg.euler_max as information only)
         if r['checks']['bones_cm'] > 0.5: fails.append('bones: lengths vary by %.1f cm' % r['checks']['bones_cm'])
         sp = float(meta.get('speed') or 0)
         mt = travelling(m, sp) if sp > 0.3 else m

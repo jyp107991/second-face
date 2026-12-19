@@ -82,8 +82,8 @@
   "LeftWristTwist": {
    "rest_lcl_quat": [
     1.0,
-    -0.0,
-    -0.0,
+    0.0,
+    0.0,
     -0.0
    ],
    "mode": "straight",
@@ -97,9 +97,9 @@
   "RightWristTwist": {
    "rest_lcl_quat": [
     1.0,
+    0.0,
     -0.0,
-    -0.0,
-    0.0
+    -0.0
    ],
    "mode": "straight",
    "into": [
@@ -165,6 +165,81 @@
   "rule": "explicit: each Humanoid bone is the bone of its own name (LeftHand/RightHand are the hands); every other bone is in-between (the wrist twist bones, Neck2, the hip joints, 100STYLE's Chest3), held at its rest under convention D (docs/MOTION_ROOT_CAUSE.md \u00a77, motion v6.1)"
  },
  "stature_est_m": 1.554,
+ "collar": {
+  "db": "cmu",
+  "set": "both",
+  "R": [
+   -13.1,
+   -1.65
+  ],
+  "mirrored": false,
+  "flags": {
+   "L0": true,
+   "anchor": true,
+   "rhythm": true
+  },
+  "subject": "CMU 140",
+  "take": null,
+  "S": {
+   "Left": [
+    0.0,
+    0.0
+   ],
+   "Right": [
+    0.0,
+    0.0
+   ]
+  },
+  "note": "no girdle channel: S = 0 after L0",
+  "l0": {
+   "L": {
+    "before_deg": 34.886,
+    "turned_deg": 19.886
+   },
+   "R": {
+    "before_deg": 30.84,
+    "turned_deg": 15.84
+   }
+  },
+  "rhythm": {
+   "k_deg_per_deg": 0.057143,
+   "ht0_deg": 15.0,
+   "source": "Ludewig et al. 2009, JBJS Am 91(2):378-389"
+  },
+  "offset": {
+   "Left": [
+    -13.1,
+    -1.65
+   ],
+   "Right": [
+    -13.1,
+    -1.65
+   ]
+  },
+  "anchor_applied": true,
+  "rhythm_g": {
+   "Left": {
+    "p50": 1.641,
+    "p98": 5.079
+   },
+   "Right": {
+    "p50": 1.25,
+    "p98": 4.538
+   }
+  },
+  "rhythm_final_hand_shift_cm": {
+   "Left": {
+    "p50": 0.0,
+    "p98": 0.0
+   },
+   "Right": {
+    "p50": 0.0,
+    "p98": 0.0
+   }
+  },
+  "facing_yaw_deg": -89.790573,
+  "facing_read_on": "the source skeleton as the control reads it (no L0, no anchor, no rhythm)"
+ },
  "head_rebase": {
   "applied": true,
   "how": "subject 140's offset: the SVD mean of its 1 passing rests",

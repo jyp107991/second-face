@@ -26,7 +26,7 @@
  ],
  "facing": "first",
  "travel_m": [
-  -0.007,
+  -0.008,
   0.082
  ],
  "root_note": "in place",
@@ -83,9 +83,9 @@
   "RightWristTwist": {
    "rest_lcl_quat": [
     1.0,
+    0.0,
     -0.0,
-    -0.0,
-    -0.0
+    0.0
    ],
    "mode": "straight",
    "into": [
@@ -146,10 +146,10 @@
  "root_basis": "take",
  "chain": "step_back_m_14320",
  "frame": {
-  "yaw_deg": 280.809,
+  "yaw_deg": 280.406,
   "origin_m": [
-   1.0393,
-   -0.0063
+   1.0394,
+   -0.0074
   ],
   "ref": "step_back_m_14320",
   "note": "origin and +Z: the step's own first-key centre of mass and body orientation",
@@ -296,6 +296,79 @@
       "from_capture": true
      }
     }
+   }
+  }
+ },
+ "collar": {
+  "db": "cmu",
+  "set": "m",
+  "R": [
+   -12.8,
+   -0.7
+  ],
+  "mirrored": false,
+  "flags": {
+   "L0": true,
+   "anchor": true,
+   "rhythm": true
+  },
+  "subject": "CMU 143",
+  "take": null,
+  "S": {
+   "Left": [
+    0.0,
+    0.0
+   ],
+   "Right": [
+    0.0,
+    0.0
+   ]
+  },
+  "note": "no girdle channel: S = 0 after L0",
+  "l0": {
+   "L": {
+    "before_deg": 34.84,
+    "turned_deg": 19.84
+   },
+   "R": {
+    "before_deg": 41.02,
+    "turned_deg": 26.02
+   }
+  },
+  "rhythm": {
+   "k_deg_per_deg": 0.057143,
+   "ht0_deg": 15.0,
+   "source": "Ludewig et al. 2009, JBJS Am 91(2):378-389"
+  },
+  "offset": {
+   "Left": [
+    -12.8,
+    -0.7
+   ],
+   "Right": [
+    -12.8,
+    -0.7
+   ]
+  },
+  "anchor_applied": true,
+  "rhythm_g": {
+   "Left": {
+    "p50": 0.121,
+    "p98": 0.204
+   },
+   "Right": {
+    "p50": 0.0,
+    "p98": 0.161
+   }
+  },
+  "rhythm_final_hand_shift_cm": {
+   "Left": {
+    "p50": 0.0,
+    "p98": 0.0
+   },
+   "Right": {
+    "p50": 0.0,
+    "p98": 0.0
    }
   }
  },

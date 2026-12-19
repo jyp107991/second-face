@@ -427,5 +427,44 @@
     }
    }
   }
+ },
+ "collar": {
+  "db": "accad",
+  "set": "m",
+  "R": [
+   -12.8,
+   -0.7
+  ],
+  "mirrored": false,
+  "flags": {
+   "L0": true,
+   "anchor": true,
+   "rhythm": true
+  },
+  "subject": "Male1",
+  "take": "Male1_A1_Stand.bvh",
+  "S": {
+   "Left": [
+    -26.409,
+    5.679
+   ],
+   "Right": [
+    -37.386,
+    4.155
+   ]
+  },
+  "offset": {
+   "Left": [
+    13.609,
+    -6.379
+   ],
+   "Right": [
+    24.586,
+    -4.855
+   ]
+  },
+  "anchor_applied": true,
+  "facing_yaw_deg": -135.197354,
+  "facing_read_on": "the source skeleton as the control reads it (no L0, no anchor, no rhythm)"
  }
 }

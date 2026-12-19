@@ -984,6 +984,50 @@ namespace SecondFace.Tests
             Debug.Log("CombatMotionPlayTests: the springs: " + string.Join("; ", rows));
         }
 
+        /// <summary>
+        /// A spent case is no ground for the feet (determinism, ruled 2026-12-19): the fight's brass (<see cref="CombatFx.Shell"/>)
+        /// lies on Unity's "Ignore Raycast" layer, so the ground FootPlant reads under a planted foot (its GroundAt, the one its
+        /// pins and soles stand on) is the floor's whether a case lies there or not. On the default layer a case stood a foot up to
+        /// its own 1.2 cm wherever an unseeded throw put it, and the gate's states after a shot measured differently run to run.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator ASpentCaseIsNoGroundForTheFeet()
+        {
+            yield return BootTests.Clear();
+            _root = new GameObject("spent case");
+            var floor = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            floor.transform.SetParent(_root.transform);
+            floor.transform.localScale = new Vector3(10f, 1f, 10f); floor.transform.position = new Vector3(0f, -0.5f, 0f);
+            // FootPlant's own ground query, on a plant with no body (made inactive: nothing of it runs but the query)
+            var holder = new GameObject("plant");
+            holder.SetActive(false);
+            holder.transform.SetParent(_root.transform);
+            var plant = holder.AddComponent<FootPlant>();
+            var groundAt = typeof(FootPlant).GetMethod("GroundAt", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+            Assert.That(groundAt, Is.Not.Null, "FootPlant's ground query");
+            var foot = new Vector3(0.3f, 0.08f, 0.2f);
+            float Ground() => (float)groundAt.Invoke(plant, new object[] { foot, null });
+            Physics.SyncTransforms();
+            var bare = Ground();
+            Assert.That(bare, Is.EqualTo(0f).Within(1e-5f), "the floor under the foot");
+            // a case thrown as a shot throws it, then laid still under the foot, as one that fell there
+            var fx = new CombatFx(_root.transform);
+            fx.Shell(foot + Vector3.up * 0.05f, Vector3.right);
+            var cases = _root.GetComponentsInChildren<Rigidbody>(true).Where(r => r.gameObject.name == "shell").ToArray();
+            Assert.That(cases.Length, Is.EqualTo(1), "one spent case");
+            var c = cases[0];
+            c.isKinematic = true;
+            c.transform.SetPositionAndRotation(new Vector3(foot.x, 0.006f, foot.z), Quaternion.Euler(0f, 0f, 90f));
+            Physics.SyncTransforms();
+            yield return null;
+            // (it is there: a ray that sees every layer stops on it, 1.2 cm over the floor)
+            Assert.That(Physics.Raycast(new Vector3(foot.x, 0.5f, foot.z), Vector3.down, out var hit, 1f, ~0, QueryTriggerInteraction.Ignore), Is.True, "a ray finds the floor or the case");
+            Assert.That(hit.collider.gameObject, Is.SameAs(c.gameObject), "the case lies under the foot");
+            Assert.That(hit.point.y, Is.EqualTo(0.012f).Within(0.002f), "its top 1.2 cm over the floor");
+            Assert.That(c.gameObject.layer, Is.EqualTo(2), "the case on the Ignore Raycast layer");
+            Assert.That(Ground(), Is.EqualTo(bare).Within(1e-6f), "the ground under the foot with a case lying there");
+        }
+
         /// <summary>The importer's clip settings as the table says (Humanoid, looping as the sidecar says, root motion by the
         /// travel table) and the controller's fight layers built from it.</summary>
         [Test]

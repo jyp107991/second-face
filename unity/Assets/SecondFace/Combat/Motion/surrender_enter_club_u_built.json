@@ -73,7 +73,7 @@
     1.0,
     0.0,
     0.0,
-    -0.0
+    0.0
    ],
    "mode": "straight",
    "into": [
@@ -148,10 +148,10 @@
  "root_basis": "take",
  "chain": "club_u",
  "frame": {
-  "yaw_deg": 178.903,
+  "yaw_deg": 176.968,
   "origin_m": [
-   -0.023,
-   0.3187
+   -0.0245,
+   0.3185
   ],
   "ref": "rifle_ready_u_built",
   "note": "long_u's frame (the same actor, session and marks)",
@@ -273,6 +273,79 @@
   "hands": "up, open, palms forward",
   "enter_s": 1.4,
   "beyond_reach_cm_max": 0.0
+ },
+ "collar": {
+  "db": "cmu",
+  "set": "both",
+  "R": [
+   -13.1,
+   -1.65
+  ],
+  "mirrored": false,
+  "flags": {
+   "L0": true,
+   "anchor": true,
+   "rhythm": true
+  },
+  "subject": "CMU 79",
+  "take": null,
+  "S": {
+   "Left": [
+    0.0,
+    0.0
+   ],
+   "Right": [
+    0.0,
+    0.0
+   ]
+  },
+  "note": "no girdle channel: S = 0 after L0",
+  "l0": {
+   "L": {
+    "before_deg": 23.658,
+    "turned_deg": 8.658
+   },
+   "R": {
+    "before_deg": 26.446,
+    "turned_deg": 11.446
+   }
+  },
+  "rhythm": {
+   "k_deg_per_deg": 0.057143,
+   "ht0_deg": 15.0,
+   "source": "Ludewig et al. 2009, JBJS Am 91(2):378-389"
+  },
+  "offset": {
+   "Left": [
+    -13.1,
+    -1.65
+   ],
+   "Right": [
+    -13.1,
+    -1.65
+   ]
+  },
+  "anchor_applied": true,
+  "rhythm_g": {
+   "Left": {
+    "p50": 5.035,
+    "p98": 5.245
+   },
+   "Right": {
+    "p50": 4.502,
+    "p98": 4.758
+   }
+  },
+  "rhythm_final_hand_shift_cm": {
+   "Left": {
+    "p50": 0.071,
+    "p98": 0.077
+   },
+   "Right": {
+    "p50": 0.076,
+    "p98": 0.083
+   }
+  }
  },
  "head_rebase": {
   "applied": true,
