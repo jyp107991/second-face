@@ -150,8 +150,8 @@
  "frame": {
   "yaw_deg": 178.903,
   "origin_m": [
-   -0.0245,
-   0.32
+   -0.0243,
+   0.3191
   ],
   "ref": "rifle_ready_u_built",
   "note": "origin: rifle_ready_u_built's first-key centre of mass; +Z: rifle_aim_cmu's gun line",
@@ -227,5 +227,19 @@
   "hands": "up, open, palms forward",
   "enter_s": 1.4,
   "beyond_reach_cm_max": 0.0
+ },
+ "head_rebase": {
+  "applied": true,
+  "source": "BASE",
+  "rests": [
+   "79_96 0.0-1.5 s"
+  ],
+  "how": "the calibration's own window (combat_states.BASE)",
+  "offset_on_chest_deg": {
+   "pitch": -22.58,
+   "yaw": -7.27,
+   "roll": 4.62
+  },
+  "rule": "Head' = Head B^T, B the head on the UpperChest over the rest(s) (SVD mean), as combat_states.per_frame"
  }
 }

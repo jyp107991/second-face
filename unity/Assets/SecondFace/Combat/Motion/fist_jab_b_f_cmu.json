@@ -215,5 +215,19 @@
    "foot_pitched_keys": 4,
    "foot_pitched_max_deg": 0.0
   }
+ },
+ "head_rebase": {
+  "applied": true,
+  "source": "BASE",
+  "rests": [
+   "144_13 0.0-0.7 s"
+  ],
+  "how": "the calibration's own window (combat_states.BASE)",
+  "offset_on_chest_deg": {
+   "pitch": -31.75,
+   "yaw": -16.69,
+   "roll": -3.46
+  },
+  "rule": "Head' = Head B^T, B the head on the UpperChest over the rest(s) (SVD mean), as combat_states.per_frame"
  }
 }

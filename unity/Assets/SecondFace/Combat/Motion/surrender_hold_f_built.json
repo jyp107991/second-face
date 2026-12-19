@@ -1,31 +1,31 @@
 {
  "name": "surrender_hold_f_built",
- "src": "ACCAD Female1_A01_Stand",
+ "src": "CMU 144_13",
  "loop": true,
  "speed": 0.0,
  "root": false,
- "hip": 0.8747,
+ "hip": 0.8688,
  "fps": 30,
- "frames": 64,
- "src_fps": 30.0,
+ "frames": 59,
+ "src_fps": 120,
  "sex": "f",
- "sex_source": "ACCAD names its subjects by sex (Female1)",
+ "sex_source": "CMU subject title: punching female",
  "set": "f",
- "licence": "ACCAD Open Motion Project (Ohio State University), CC BY 3.0",
- "source": "https://accad.osu.edu/research/motion-lab/mocap-system-and-data (Female1_bvh.zip: Female1_A01_Stand.bvh)",
+ "licence": "CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu): free for all uses, may not be resold as data",
+ "source": "http://mocap.cs.cmu.edu/search.php?subjectnumber=144 (trial 144_13)",
  "state": "S20",
  "gate": "yield",
- "kind": "hands up, held (woman; built)",
+ "kind": "hands up, held (woman; built on CMU 144_13's standing stance)",
  "weapon": "any",
  "two_hands": false,
  "source_kind": "built",
- "authoring": "built on capture ACCAD Female1_A01_Stand (feet planted; hands up by IK; feet planted (after the stance was lengthened))",
+ "authoring": "built on capture CMU 144_13 (feet planted; hands up by IK; feet planted (after the stance was lengthened))",
  "evidence": [
   "design"
  ],
  "range": [
-  0.1,
-  3.0
+  0.03,
+  0.52
  ],
  "facing": "mean",
  "travel_m": [
@@ -34,8 +34,73 @@
  ],
  "root_note": "in place",
  "closed": false,
+ "inbetween": {
+  "LeftHipJoint": {
+   "rest_lcl_quat": [
+    0.4491612,
+    0.4319617,
+    -0.0,
+    -0.7820891
+   ],
+   "kept": "under the root, never turned: at its rest in the bind and the take"
+  },
+  "RightHipJoint": {
+   "rest_lcl_quat": [
+    0.4611757,
+    0.4052808,
+    0.0,
+    0.7893444
+   ],
+   "kept": "under the root, never turned: at its rest in the bind and the take"
+  },
+  "Neck2": {
+   "rest_lcl_quat": [
+    0.9868471,
+    -0.1570406,
+    -0.0023728,
+    0.0382803
+   ],
+   "mode": "rest",
+   "into": [
+    "Neck",
+    "Head"
+   ],
+   "parent_swung_max_deg": 15.55,
+   "child_joint_moved_max_mm": 2.6
+  },
+  "LeftWristTwist": {
+   "rest_lcl_quat": [
+    1.0,
+    -0.0,
+    0.0,
+    -0.0
+   ],
+   "mode": "straight",
+   "into": [
+    "LeftLowerArm",
+    "LeftHand"
+   ],
+   "parent_swung_max_deg": 0.0,
+   "child_joint_moved_max_mm": 0.0
+  },
+  "RightWristTwist": {
+   "rest_lcl_quat": [
+    1.0,
+    0.0,
+    0.0,
+    -0.0
+   ],
+   "mode": "straight",
+   "into": [
+    "RightLowerArm",
+    "RightHand"
+   ],
+   "parent_swung_max_deg": 0.0,
+   "child_joint_moved_max_mm": 0.0
+  }
+ },
  "resolved": false,
- "floor_shift_m": -0.055,
+ "floor_shift_m": 0.0,
  "mirrored": false,
  "humanoid": {
   "mapping": {
@@ -62,20 +127,26 @@
    "RightFoot": "RightFoot",
    "RightToes": "RightToes"
   },
-  "inbetween": [],
+  "inbetween": [
+   "LeftHipJoint",
+   "LeftWristTwist",
+   "Neck2",
+   "RightHipJoint",
+   "RightWristTwist"
+  ],
   "rule": "explicit: each Humanoid bone is the bone of its own name (LeftHand/RightHand are the hands); every other bone is in-between (the wrist twist bones, Neck2, the hip joints, 100STYLE's Chest3), held at its rest under convention D (docs/MOTION_ROOT_CAUSE.md \u00a77, motion v6.1)"
  },
  "replaces": [
   "surrender_idle_ual"
  ],
- "stature_est_m": 1.726,
+ "stature_est_m": 1.582,
  "root_basis": "take",
  "chain": "stand_f",
  "frame": {
-  "yaw_deg": 179.138,
+  "yaw_deg": 196.43,
   "origin_m": [
-   0.0992,
-   0.1665
+   -0.0123,
+   0.2187
   ],
   "ref": "pistol_ready_f_built",
   "note": "origin and +Z: pistol_ready_f_built's first-key centre of mass and body orientation",
@@ -89,40 +160,40 @@
    "Left": [
     [
      0,
-     63
+     58
     ]
    ],
    "Right": [
     [
      0,
-     63
+     58
     ]
    ]
   },
-  "held_keys": 128,
+  "held_keys": 118,
   "max_shift_cm": 0.0,
   "out_of_reach_keys": 0,
-  "foot_pitched_keys": 17,
+  "foot_pitched_keys": 0,
   "foot_pitched_max_deg": 0.0,
   "second_pass": {
    "stances": {
     "Left": [
      [
       0,
-      63
+      58
      ]
     ],
     "Right": [
      [
       0,
-      63
+      58
      ]
     ]
    },
-   "held_keys": 128,
+   "held_keys": 118,
    "max_shift_cm": 0.0,
    "out_of_reach_keys": 0,
-   "foot_pitched_keys": 12,
+   "foot_pitched_keys": 0,
    "foot_pitched_max_deg": 0.0
   },
   "third_pass": {
@@ -130,20 +201,20 @@
     "Left": [
      [
       0,
-      63
+      58
      ]
     ],
     "Right": [
      [
       0,
-      63
+      58
      ]
     ]
    },
-   "held_keys": 128,
+   "held_keys": 118,
    "max_shift_cm": 0.0,
    "out_of_reach_keys": 0,
-   "foot_pitched_keys": 8,
+   "foot_pitched_keys": 0,
    "foot_pitched_max_deg": 0.0
   }
  },
@@ -151,5 +222,19 @@
   "hands": "up, open, palms forward",
   "enter_s": null,
   "beyond_reach_cm_max": 0.0
+ },
+ "head_rebase": {
+  "applied": true,
+  "source": "BASE",
+  "rests": [
+   "144_13 0.0-0.7 s"
+  ],
+  "how": "the calibration's own window (combat_states.BASE)",
+  "offset_on_chest_deg": {
+   "pitch": -31.75,
+   "yaw": -16.69,
+   "roll": -3.46
+  },
+  "rule": "Head' = Head B^T, B the head on the UpperChest over the rest(s) (SVD mean), as combat_states.per_frame"
  }
 }

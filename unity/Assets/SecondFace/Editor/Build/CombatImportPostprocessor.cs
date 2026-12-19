@@ -28,8 +28,9 @@ namespace SecondFace.EditorTools
     public sealed class CombatImportPostprocessor : AssetPostprocessor
     {
         /// <summary>Bump when the rules below change (Unity reimports only on a new version); also when Core's table of the clips'
-        /// root motion changes (4: 2026-12-02, root motion by step events).</summary>
-        public override uint GetVersion() => 5;
+        /// root motion changes (4: 2026-12-02, root motion by step events; 6: 2026-12-19, step_fwd_u_7717 applied: the stand_f landing
+        /// moved its min-residual choice).</summary>
+        public override uint GetVersion() => 6;
 
         public const string MotionDir = CombatMotion.Folder + "/";
         public const string WeaponDir = CombatMotion.WeaponFolder + "/";

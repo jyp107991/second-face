@@ -660,8 +660,13 @@ def op_hold(rig, rows, d, fps):
             (p0, a0, g0), (p1, a1, g1) = HOLDS[b['hold']], HOLDS[b['hold_to']]
             HOLDS['_mix'] = (p0 + (p1 - p0) * w, a0 + (a1 - a0) * w, tuple(x + (y - x) * w for x, y in zip(g0, g1))); hold = '_mix'
         W = hold_frame(rig, hold, model)
+        if b.get('clear'): W = clear_push(rig, W, model)     # B66 (flag clear): the hold moved ahead of the body (C1)
         tgt, mm, mo = hold_hands(rig, W, model, warm=True)
         W = hold_hands.last_W
+        for _try in range(3 if b.get('clear') else 0):
+            if trunk_gap(rig, W[0], W[1], model, W[2]) >= 0.005 and head_gap(rig, W[0], W[1], model, W[2]) >= 0.005: break
+            W = clear_push(rig, W, model)
+            tgt, mm, mo = hold_hands(rig, W, model, warm=True); W = hold_hands.last_W
         miss.append(max(mm, mo)); tr.add(rig, W, 1.0, 1.0, tgt)
         rows[k] = rig.capture()
     HOLDS.pop('_mix', None)
@@ -772,6 +777,7 @@ def op_reload(rig, rows, d, fps):
         rig.pose(rows[k]); t = k / fps
         wr = smooth(t / 0.35) * (1.0 - smooth((t - (T - 0.45)) / 0.45))
         W = hold_frame(rig, b['hold'], model, reload_w=wr, pitch_add=pitch_at(t))
+        if b.get('clear'): W = clear_push(rig, W, model)     # B66 (flag clear): the gun moved ahead of the body (C1)
         sr, sl, right, up, ahead = rig.body_frame()
         hips = (rig.head('Hips'), right, UP, ahead)
         path = spec['path']
@@ -860,6 +866,19 @@ def clear_body(rig, W, model, nrm=None, need=0.02, top=45):
                 q = Quaternion(ax_.normalized(), math.radians(sg * deg)); f2 = (q @ f).normalized(); u2 = (q @ u).normalized()
                 if ok(f2, u2): return (o, f2, u2)
     return W
+
+
+def clear_push(rig, W, model, need=0.02):
+    """B66 (the jobs' build flag clear): a held weapon whose line passes within need (m) of the trunk or the head moved
+    straight ahead of the chest (level), the line kept, just far enough to clear both: continuous from key to key (a turn
+    chosen per key, as clear_body's, can jump between axes)."""
+    o, f, u = W
+    fw = rig.rel('UpperChest') @ FWD; fw = Vector((fw.x, fw.y, 0.0)).normalized()
+    for _ in range(12):
+        g = min(trunk_gap(rig, o, f, model, u), head_gap(rig, o, f, model, u))
+        if g >= need: break
+        o = o + fw * (need - g + 0.001)
+    return (o, f, u)
 
 
 def fit_two_hands(rig, W, model, most=0.97):
@@ -1332,6 +1351,7 @@ def make(d, out_dir):
     FRONT = -FWD if fr_ and not str(fr_.get('ref', '')).startswith('pass 1') else FWD.copy()
     if d.get('mirror'): d['face'] = {'strike_R': 'strike_L', 'strike_L': 'strike_R'}.get(d.get('face'), d.get('face'))
     K.reset()
+    C.HEAD_REBASE = None; C.HEAD_RECORD = None   # B66: set per take by the CMU readers (head_rebase.py)
     tmp = os.path.join(out_dir, '_tmp'); os.makedirs(tmp, exist_ok=True)
     bvh = os.path.join(tmp, name + '.bvh')
     speed = 0.0; travel = (0.0, 0.0); floor = 0.0
@@ -1454,6 +1474,9 @@ def make(d, out_dir):
             rig.pose(r); l = rig.head('LeftUpperLeg') - rig.head('RightUpperLeg'); acc += l.cross(UP)
         js['travel_vs_facing_deg'] = round(math.degrees(math.atan2(acc.x * FWD.y - acc.y * FWD.x, acc.x * FWD.x + acc.y * FWD.y)), 1)
     js.update(side)
+    if C.HEAD_RECORD:
+        js['head_rebase'] = C.HEAD_RECORD     # B66: the head re-based on its subject's offset or its BASE window (head_rebase.py)
+    C.HEAD_REBASE = None; C.HEAD_RECORD = None
     if track: js['ik'] = track.json()
     if d.get('weapon') in ('long', 'pistol') and d.get('state') in ('S1a', 'S1b', 'S2', 'S3', 'S17', 'S18', 'S21'):
         js['layer_recoil'] = RECOIL['pistol' if d['weapon'] == 'pistol' else 'long']

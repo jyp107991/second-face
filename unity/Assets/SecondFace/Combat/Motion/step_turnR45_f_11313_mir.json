@@ -161,8 +161,8 @@
  "frame": {
   "yaw_deg": 269.211,
   "origin_m": [
-   0.0476,
-   2.2184
+   0.0465,
+   2.2192
   ],
   "ref": "step_turnR45_f_11313",
   "note": "origin and +Z: the step's own first-key centre of mass and body orientation",
@@ -245,5 +245,19 @@
    "foot_pitched_keys": 0,
    "foot_pitched_max_deg": 0.0
   }
+ },
+ "head_rebase": {
+  "applied": true,
+  "source": "BASE",
+  "rests": [
+   "113_13 0.0-0.8 s"
+  ],
+  "how": "the calibration's own window (combat_states.BASE)",
+  "offset_on_chest_deg": {
+   "pitch": 5.26,
+   "yaw": -30.68,
+   "roll": 39.43
+  },
+  "rule": "Head' = Head B^T, B the head on the UpperChest over the rest(s) (SVD mean), as combat_states.per_frame"
  }
 }

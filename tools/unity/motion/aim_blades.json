@@ -1,32 +1,32 @@
 {
   "what": "A long gun's line against the body's front while rifle_aim holds (degrees about up, + to the right), per sex: the logic faces an aiming body at the target's heading less it (docs/COMBAT.md, the STEP: the facing).",
   "generator": "SecondFace.Tests.AimBladeTableTests.WriteTheAimBladeTable (PlayMode, Explicit: run by name, commit the result)",
-  "generated": "2026-12-03",
+  "generated": "2026-12-18",
   "method": "the game's own person (RbPeople, dressed, its Fighter) holding w_carbine556, OnAim at a point 8 m ahead with the aim IK cleared the frame it is asked (the clip's own blade), 1/60 s steps; once the hold weighs 0.99 or more, the gun's forward against the body's forward (both flat) each frame over one cycle of the hold's clip, aimed again at the same point every 0.4 s so it does not lower; deg = the mean, min/max = the frames' spread; learnt = the runtime value then (the old rule, removed with this table); targetFromFront = the aimed point from the body's front at the end.",
   "blades": {
     "m": {
       "state": "rifle_aim",
       "clip": "rifle_aim_cmu",
-      "fbx_sha256": "99d9086ef40a3c43ea463c0cb8df504db5c114cd7c246ff21d9485b838e06413",
+      "fbx_sha256": "318141fdf330e33bab7d08d70b53456e75849f22306442712293d9ca5cde83f5",
       "body": "Male_Adult_08",
       "gun": "w_carbine556",
-      "deg": -6.096,
+      "deg": -5.999,
       "min": -7.769,
       "max": -4.722,
       "frames": 103,
-      "targetFromFront": -5.822
+      "targetFromFront": -6.096
     },
     "f": {
       "state": "rifle_aim",
       "clip": "rifle_aim_cmu",
-      "fbx_sha256": "99d9086ef40a3c43ea463c0cb8df504db5c114cd7c246ff21d9485b838e06413",
+      "fbx_sha256": "318141fdf330e33bab7d08d70b53456e75849f22306442712293d9ca5cde83f5",
       "body": "Female_Adult_01",
       "gun": "w_carbine556",
-      "deg": -4.826,
+      "deg": -5.002,
       "min": -6.884,
       "max": -3.437,
       "frames": 103,
-      "targetFromFront": -4.752
+      "targetFromFront": -4.826
     }
   }
 }

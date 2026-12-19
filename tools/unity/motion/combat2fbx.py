@@ -110,6 +110,7 @@ def cmu_take(d, dirs):
     bones = C.parse_asf(open(asf).read()); frames = C.parse_amc(open(amc).read())
     fps = 60 if subj in RATE60 else 120
     C.SRC_FPS = fps
+    C.set_head_rebase(d['src'], asf, amc, fps)   # B66: the head re-based on its BASE window or its subject's offset (head_rebase.py)
     f0, f1 = _cut(len(frames), fps, d.get('range'))
     rows = C.repair_flips(C.continuous(C.build_rows(bones, frames, f0, f1)), fps, d['_flips'], d.get('max_rate', C.MAX_RATE))
     pts = []

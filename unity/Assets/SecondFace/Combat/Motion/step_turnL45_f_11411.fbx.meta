@@ -297,7 +297,7 @@ ModelImporter:
       scale: {x: 1, y: 1, z: 1}
     - name: Hips
       parentName: step_turnL45_f_11411(Clone)
-      position: {x: 0, y: -0.00000011920929, z: -0.98757905}
+      position: {x: 0, y: -0.00000011920929, z: -0.987579}
       rotation: {x: -0.0038520757, y: -0.70709634, z: 0.70709634, w: 0.0038520757}
       scale: {x: 1, y: 1, z: 1}
     - name: LeftHipJoint
@@ -313,18 +313,18 @@ ModelImporter:
     - name: LeftLowerLeg
       parentName: LeftUpperLeg
       position: {x: 0.0000000017314583, y: 0.41732147, z: 0.0000000023645583}
-      rotation: {x: 0.000000012574218, y: 0.00000038192903, z: 0.000000699168, w: 1}
+      rotation: {x: 0.000000012574216, y: 0.00000038192903, z: 0.000000699168, w: 1}
       scale: {x: 0.99999994, y: 1, z: 1}
     - name: LeftFoot
       parentName: LeftLowerLeg
-      position: {x: -0.0000000016421934, y: 0.4155977, z: 0.0000000059941314}
-      rotation: {x: 0.0000005472488, y: 0.7977156, z: -0.59659326, w: -0.08789936}
-      scale: {x: 0.99999994, y: 0.9999999, z: 1}
+      position: {x: 0.000000028160015, y: 0.4155977, z: -0.0000000051817395}
+      rotation: {x: 0.0000005442771, y: 0.7977156, z: -0.59659326, w: -0.08789935}
+      scale: {x: 0.9999999, y: 0.9999999, z: 1}
     - name: LeftToes
       parentName: LeftFoot
-      position: {x: 0.000000007450581, y: 0.122473344, z: -0.000000016763806}
-      rotation: {x: 0.1422148, y: -0.062153973, z: 0.06215401, w: 0.9859253}
-      scale: {x: 0.99999994, y: 0.99999994, z: 0.99999994}
+      position: {x: -0.000000007450581, y: 0.122473285, z: -0.000000018626451}
+      rotation: {x: 0.14221479, y: -0.062153973, z: 0.062154014, w: 0.9859253}
+      scale: {x: 0.99999994, y: 1, z: 0.99999994}
     - name: RightHipJoint
       parentName: Hips
       position: {x: 0, y: 0, z: 0}
@@ -333,23 +333,23 @@ ModelImporter:
     - name: RightUpperLeg
       parentName: RightHipJoint
       position: {x: -0.000000007450581, y: 0.15746708, z: -0.0000000055879354}
-      rotation: {x: -0.000000099931135, y: -0.32843468, z: 0.4531043, w: 0.8287504}
+      rotation: {x: -0.000000117402934, y: -0.32843474, z: 0.45310435, w: 0.8287504}
       scale: {x: 1.0000005, y: 1.0000002, z: 1.0000002}
     - name: RightLowerLeg
       parentName: RightUpperLeg
-      position: {x: -0.0000000057644503, y: 0.42111856, z: -9.588845e-10}
-      rotation: {x: -0.000000021177442, y: -0.00000026352515, z: -0.00000021647176, w: 1}
-      scale: {x: 0.9999999, y: 0.9999998, z: 0.9999999}
+      position: {x: -0.0000000049342574, y: 0.42111856, z: -9.589112e-10}
+      rotation: {x: -0.00000002117744, y: -0.00000026352515, z: -0.00000021647175, w: 1}
+      scale: {x: 0.99999976, y: 1, z: 0.9999999}
     - name: RightFoot
       parentName: RightLowerLeg
-      position: {x: -0.000000029124172, y: 0.41301912, z: 0.000000004323837}
-      rotation: {x: -0.00000025664616, y: 0.80003875, z: -0.59299856, w: 0.091053486}
-      scale: {x: 0.9999996, y: 1, z: 1.0000001}
+      position: {x: -0.0000000036761678, y: 0.41301906, z: 5.984966e-10}
+      rotation: {x: -0.00000021492087, y: 0.80003875, z: -0.59299856, w: 0.091053456}
+      scale: {x: 0.99999976, y: 1, z: 1}
     - name: RightToes
       parentName: RightFoot
-      position: {x: 0.000000022351742, y: 0.118188046, z: 0.00000012107193}
-      rotation: {x: 0.14639951, y: 0.064384416, z: -0.06438439, w: 0.9850261}
-      scale: {x: 0.9999999, y: 0.99999994, z: 1}
+      position: {x: -0.000000018626451, y: 0.118188016, z: 0.00000012665987}
+      rotation: {x: 0.14639953, y: 0.06438441, z: -0.0643844, w: 0.9850261}
+      scale: {x: 0.9999998, y: 0.99999994, z: 1}
     - name: Spine
       parentName: Hips
       position: {x: 0, y: 0, z: 0}
@@ -451,6 +451,6 @@ ModelImporter:
   importBlendShapeDeformPercent: 1
   remapMaterialsIfMaterialImportModeIsNone: 0
   additionalBone: 0
-  userData: stood-2 c60c0494be88e04a5a6a147ff172f3db0125ec900b76d59eff1ae7f6d8cbf68c
+  userData: stood-2 d36cfea0ed177956cd5bcbc2850d98619a845f3c72c276e122b1d9f72800fb0f
   assetBundleName: 
   assetBundleVariant: 

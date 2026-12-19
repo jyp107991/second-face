@@ -240,5 +240,47 @@
    "foot_pitched_keys": 0,
    "foot_pitched_max_deg": 0.0
   }
+ },
+ "head_rebase": {
+  "applied": true,
+  "how": "subject 143's offset: the SVD mean of its 8 passing rests",
+  "source": "subject",
+  "subject": "143",
+  "rests": [
+   "143_10 start 0.0-0.65 s (-10.5/+5.4/+3.3 deg)",
+   "143_10 end 8.583-9.583 s (+4.9/+15.0/+0.6 deg)",
+   "143_11 start 0.0-1.0 s (-20.4/+14.3/+0.2 deg)",
+   "143_11 end 9.95-10.95 s (-14.3/+11.5/+1.5 deg)",
+   "143_20 end 9.85-10.85 s (+3.1/+2.5/+3.2 deg)",
+   "143_23 end 12.567-13.567 s (-6.6/-15.4/+5.5 deg)",
+   "143_30 start 0.0-1.0 s (+3.2/+19.4/+0.5 deg)",
+   "143_30 end 5.167-6.167 s (-5.7/+19.1/+0.4 deg)"
+  ],
+  "rejected": [],
+  "criterion": "standing at rest throughout (head_rebase.standing); square: the head turned at most 31 deg on the chest; level: its pitch on the chest within -41.6..+9.3 deg (the calibration windows' -37.6..+5.3, widened by 4)",
+  "level": {
+   "range_deg": [
+    -41.6,
+    9.3
+   ],
+   "tolerance_deg": 4.0,
+   "windows": [
+    "144_13 0-0.7 s: -31.8",
+    "144_20 0-0.9 s: -28.4",
+    "144_21 0-0.8 s: -27.8",
+    "144_07 0-0.6 s: -33.2",
+    "144_26 0-0.6 s: -37.6",
+    "141_14 0-1 s: -25.7",
+    "113_13 0-0.8 s: +5.3",
+    "79_96 0-1.5 s: -22.6",
+    "80_03 10-11 s: -26.8"
+   ]
+  },
+  "offset_on_chest_deg": {
+   "pitch": -5.63,
+   "yaw": 9.04,
+   "roll": 1.94
+  },
+  "rule": "Head' = Head B^T, B the head on the UpperChest over the rest(s) (SVD mean), as combat_states.per_frame"
  }
 }

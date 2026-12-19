@@ -149,8 +149,8 @@
  "frame": {
   "yaw_deg": 174.1,
   "origin_m": [
-   -0.0407,
-   0.1337
+   -0.0412,
+   0.1328
   ],
   "ref": "guard_f2_built",
   "note": "chosen so its first key's feet lie on guard_f2_built's first key's (chain guard_f), the rest by settle_in",
@@ -250,5 +250,19 @@
    "foot_pitched_keys": 0,
    "foot_pitched_max_deg": 0.0
   }
+ },
+ "head_rebase": {
+  "applied": true,
+  "source": "BASE",
+  "rests": [
+   "144_21 0.0-0.8 s"
+  ],
+  "how": "the calibration's own window (combat_states.BASE)",
+  "offset_on_chest_deg": {
+   "pitch": -27.83,
+   "yaw": -23.4,
+   "roll": -2.8
+  },
+  "rule": "Head' = Head B^T, B the head on the UpperChest over the rest(s) (SVD mean), as combat_states.per_frame"
  }
 }

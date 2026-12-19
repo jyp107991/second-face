@@ -172,5 +172,51 @@
   ],
   "rule": "explicit: each Humanoid bone is the bone of its own name (LeftHand/RightHand are the hands); every other bone is in-between (the wrist twist bones, Neck2, the hip joints, 100STYLE's Chest3), held at its rest under convention D (docs/MOTION_ROOT_CAUSE.md \u00a77, motion v6.1)"
  },
- "stature_est_m": 1.599
+ "stature_est_m": 1.599,
+ "head_rebase": {
+  "applied": true,
+  "how": "subject 113's offset: the SVD mean of its 1 passing rests",
+  "source": "subject",
+  "subject": "113",
+  "rests": [
+   "113_13 base 0.0-0.8 s (+5.3/-30.7/+39.4 deg)"
+  ],
+  "rejected": [
+   "113_08 start 0.0-0.758 s (-20.5/-47.4/+22.7 deg): the head turned -47.4 deg on the chest (over 31)",
+   "113_08 end 14.375-15.375 s (-18.0/-42.8/+22.2 deg): the head turned -42.8 deg on the chest (over 31)",
+   "113_13 end 10.192-11.192 s (-17.7/-80.9/+32.5 deg): the head turned -80.9 deg on the chest (over 31)",
+   "113_21 start 0.0-1.0 s (-22.9/-44.1/+27.4 deg): the head turned -44.1 deg on the chest (over 31)",
+   "113_21 end 10.392-11.392 s (-23.5/-45.3/+32.7 deg): the head turned -45.3 deg on the chest (over 31)",
+   "113_23 start 0.0-0.9 s (-15.4/-44.9/+33.7 deg): the head turned -44.9 deg on the chest (over 31)",
+   "113_23 end 7.417-8.417 s (-16.6/-41.9/+24.1 deg): the head turned -41.9 deg on the chest (over 31)",
+   "113_24 start 0.0-0.95 s (-7.5/-43.2/+36.4 deg): the head turned -43.2 deg on the chest (over 31)",
+   "113_24 end 8.208-9.208 s (-13.2/-78.4/+27.8 deg): the head turned -78.4 deg on the chest (over 31)",
+   "113_25 end 4.742-5.742 s (-19.4/-51.8/+25.7 deg): the head turned -51.8 deg on the chest (over 31)"
+  ],
+  "criterion": "standing at rest throughout (head_rebase.standing); square: the head turned at most 31 deg on the chest; level: its pitch on the chest within -41.6..+9.3 deg (the calibration windows' -37.6..+5.3, widened by 4)",
+  "level": {
+   "range_deg": [
+    -41.6,
+    9.3
+   ],
+   "tolerance_deg": 4.0,
+   "windows": [
+    "144_13 0-0.7 s: -31.8",
+    "144_20 0-0.9 s: -28.4",
+    "144_21 0-0.8 s: -27.8",
+    "144_07 0-0.6 s: -33.2",
+    "144_26 0-0.6 s: -37.6",
+    "141_14 0-1 s: -25.7",
+    "113_13 0-0.8 s: +5.3",
+    "79_96 0-1.5 s: -22.6",
+    "80_03 10-11 s: -26.8"
+   ]
+  },
+  "offset_on_chest_deg": {
+   "pitch": 5.26,
+   "yaw": -30.68,
+   "roll": 39.43
+  },
+  "rule": "Head' = Head B^T, B the head on the UpperChest over the rest(s) (SVD mean), as combat_states.per_frame"
+ }
 }

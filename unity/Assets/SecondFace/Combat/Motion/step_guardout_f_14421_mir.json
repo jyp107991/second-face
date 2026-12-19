@@ -161,8 +161,8 @@
  "frame": {
   "yaw_deg": 189.541,
   "origin_m": [
-   -0.0437,
-   0.1261
+   -0.0441,
+   0.1251
   ],
   "ref": "step_guardout_f_14421",
   "note": "origin and +Z: the step's own first-key centre of mass and body orientation",
@@ -218,7 +218,7 @@
    "held_keys": 51,
    "max_shift_cm": 0.62,
    "out_of_reach_keys": 0,
-   "foot_pitched_keys": 9,
+   "foot_pitched_keys": 0,
    "foot_pitched_max_deg": 0.0
   },
   "third_pass": {
@@ -243,8 +243,22 @@
    "held_keys": 51,
    "max_shift_cm": 0.0,
    "out_of_reach_keys": 0,
-   "foot_pitched_keys": 2,
+   "foot_pitched_keys": 8,
    "foot_pitched_max_deg": 0.0
   }
+ },
+ "head_rebase": {
+  "applied": true,
+  "source": "BASE",
+  "rests": [
+   "144_21 0.0-0.8 s"
+  ],
+  "how": "the calibration's own window (combat_states.BASE)",
+  "offset_on_chest_deg": {
+   "pitch": -27.83,
+   "yaw": -23.4,
+   "roll": -2.8
+  },
+  "rule": "Head' = Head B^T, B the head on the UpperChest over the rest(s) (SVD mean), as combat_states.per_frame"
  }
 }

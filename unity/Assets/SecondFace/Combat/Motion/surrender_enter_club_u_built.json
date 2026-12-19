@@ -150,8 +150,8 @@
  "frame": {
   "yaw_deg": 178.903,
   "origin_m": [
-   -0.0245,
-   0.32
+   -0.0243,
+   0.3191
   ],
   "ref": "rifle_ready_u_built",
   "note": "long_u's frame (the same actor, session and marks)",
@@ -227,5 +227,44 @@
   "hands": "up, open, palms forward",
   "enter_s": 1.4,
   "beyond_reach_cm_max": 0.0
+ },
+ "head_rebase": {
+  "applied": true,
+  "how": "subject 79's offset: the SVD mean of its 2 passing rests",
+  "source": "subject",
+  "subject": "79",
+  "rests": [
+   "79_96 base 0.0-1.5 s (-22.6/-7.3/+4.6 deg)",
+   "79_96 end 8.317-9.317 s (-17.0/-7.9/+3.8 deg)"
+  ],
+  "rejected": [
+   "79_01 start 0.0-0.9 s (-21.8/-6.2/+1.3 deg): the calibration lists 79_01 as having no rest (motion_calibration.md section 8)",
+   "79_01 end 8.767-9.767 s (-14.5/-6.8/-0.6 deg): the calibration lists 79_01 as having no rest (motion_calibration.md section 8)"
+  ],
+  "criterion": "standing at rest throughout (head_rebase.standing); square: the head turned at most 31 deg on the chest; level: its pitch on the chest within -41.6..+9.3 deg (the calibration windows' -37.6..+5.3, widened by 4)",
+  "level": {
+   "range_deg": [
+    -41.6,
+    9.3
+   ],
+   "tolerance_deg": 4.0,
+   "windows": [
+    "144_13 0-0.7 s: -31.8",
+    "144_20 0-0.9 s: -28.4",
+    "144_21 0-0.8 s: -27.8",
+    "144_07 0-0.6 s: -33.2",
+    "144_26 0-0.6 s: -37.6",
+    "141_14 0-1 s: -25.7",
+    "113_13 0-0.8 s: +5.3",
+    "79_96 0-1.5 s: -22.6",
+    "80_03 10-11 s: -26.8"
+   ]
+  },
+  "offset_on_chest_deg": {
+   "pitch": -19.77,
+   "yaw": -7.61,
+   "roll": 4.22
+  },
+  "rule": "Head' = Head B^T, B the head on the UpperChest over the rest(s) (SVD mean), as combat_states.per_frame"
  }
 }

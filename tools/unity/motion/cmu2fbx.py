@@ -27,6 +27,8 @@ import kitlib as K
 import plant as PL
 
 CMU = OUT = ONLY = None
+HEAD_REBASE = None   # B66: B^T of the take being read (a Quaternion), set by set_head_rebase; None: as captured
+HEAD_RECORD = None
 REL = 'Assets/SecondFace/Motion'
 UNIT = 0.0254 / 0.45
 SRC_FPS, OUT_FPS = 120, 30
@@ -157,6 +159,18 @@ def parse_amc(text):
         p = l.split(); cur[p[0]] = [float(x) for x in p[1:]]
     return frames
 
+def set_head_rebase(trial, asf, amc, fps):
+    """B66: the take's head re-base (head_rebase.rebase: the take's own calibration BASE window where it has one, else its
+    subject's offset, the mean of the subject's rests; main's ruling, 2026-12-18), or none when SF_HEAD_REBASE=0. Sets
+    HEAD_REBASE for local_rotations and returns the record for the clip's json."""
+    global HEAD_REBASE, HEAD_RECORD
+    import head_rebase as HR
+    Bm, rec = HR.rebase(trial, asf, amc, fps)
+    HEAD_REBASE = None if Bm is None else Matrix([list(r) for r in Bm.T]).to_quaternion().normalized()
+    HEAD_RECORD = rec
+    return rec
+
+
 def local_rotations(bones, frame):
     """Per bone: the rotation relative to its parent's frame (all rest frames are world-aligned in ASF), and the root position."""
     out, root_pos = {}, Vector((0, 0, 0))
@@ -173,6 +187,10 @@ def local_rotations(bones, frame):
             elif d == 'tz': tz = v
         out[name] = (b['C'] @ q_euler(rx, ry, rz) @ b['Cinv']).normalized()
         if name == 'root': root_pos = Vector((tx, ty, tz)) * UNIT
+    if HEAD_REBASE is not None and 'head' in out:
+        # B66 (H1's source fix): the head re-based on its BASE window or its subject's rests (head_rebase.py):
+        # Head' = Head B^T, i.e. the head's local rotation times B^T on the right; no other bone changes
+        out['head'] = (out['head'] @ HEAD_REBASE).normalized()
     return out, root_pos
 
 def world_pose(bones, locals_, root_pos):
@@ -395,6 +413,7 @@ def build_clip(d):
     subj = d['src'].split('_')[0]
     bones = parse_asf(open(os.path.join(CMU, subj, subj + '.asf')).read())
     frames = parse_amc(open(os.path.join(CMU, subj, d['src'] + '.amc')).read())
+    set_head_rebase(d['src'], os.path.join(CMU, subj, subj + '.asf'), os.path.join(CMU, subj, d['src'] + '.amc'), SRC_FPS)   # B66
     n = len(frames)
     f0 = min(n - 2, round(d['range'][0] * SRC_FPS)) if d.get('range') else 0
     f1 = min(n, round(d['range'][1] * SRC_FPS)) if d.get('range') else n
@@ -664,7 +683,8 @@ def export_clip(d, bones, rows, speed, hip):
                    'flips_repaired': d.get('_flips') or None, 'inbetween': d.get('_inbetween') or None,
                    'speed_root': round(d['_speed_root'], 3) if d.get('_speed_root') else None, 'plant': PL.summary(d.get('_plant')),
                    'sex_source': d.get('sex_source'), 'stature_est_m': d.get('stature_est_m'),
-                   'range': list(d['range']) if d.get('range') else None}, f)
+                   'range': list(d['range']) if d.get('range') else None,
+                   **({'head_rebase': HEAD_RECORD} if HEAD_RECORD else {})}, f)   # B66: the head re-base's record (none in a control)
     verify_inbetweens(path)
     print(f'clip {d["name"]}: {len(rows)} frames, speed {speed:.2f} m/s')
 

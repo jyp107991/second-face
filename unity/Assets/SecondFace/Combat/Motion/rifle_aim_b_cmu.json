@@ -233,6 +233,20 @@
   "beyond_reach_cm_max": 0.0,
   "main_grip_moved_cm_max": 0.0
  },
+ "head_rebase": {
+  "applied": true,
+  "source": "BASE",
+  "rests": [
+   "80_03 10.0-11.0 s"
+  ],
+  "how": "the take's own rest at its end: at its start the head is turned 48 deg on the chest (the calibration finds no rest there, motion_calibration.md section 8); the end stands square (0.2 deg)",
+  "offset_on_chest_deg": {
+   "pitch": -26.83,
+   "yaw": 0.16,
+   "roll": 8.92
+  },
+  "rule": "Head' = Head B^T, B the head on the UpperChest over the rest(s) (SVD mean), as combat_states.per_frame"
+ },
  "ik": {
   "mode": "Shoulder",
   "model": "rifle_auto",

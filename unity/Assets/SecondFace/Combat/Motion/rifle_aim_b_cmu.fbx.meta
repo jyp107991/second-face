@@ -378,8 +378,8 @@ ModelImporter:
     - name: Head
       parentName: Neck2
       position: {x: -4.7293724e-11, y: 0.09376581, z: 0.0000000022828317}
-      rotation: {x: -0.062299453, y: 0.00040114962, z: 0.01636381, w: 0.9979233}
-      scale: {x: 1, y: 1, z: 0.99999994}
+      rotation: {x: -0.06229946, y: 0.0004011495, z: 0.01636381, w: 0.9979233}
+      scale: {x: 1, y: 0.99999994, z: 0.99999994}
     - name: LeftShoulder
       parentName: UpperChest
       position: {x: -0.0000000010695658, y: 0.09678638, z: -0.0000000029317562}
@@ -451,6 +451,6 @@ ModelImporter:
   importBlendShapeDeformPercent: 1
   remapMaterialsIfMaterialImportModeIsNone: 0
   additionalBone: 0
-  userData: stood-2 e2feb53f98a5066502d7f8800afb08ec22f482525ad48873de93d2f70ec84d4f
+  userData: stood-2 cfc4aafa97645e1c3a321834198911c9a2d86a1a890344f6e1d6fc999ef8ad6f
   assetBundleName: 
   assetBundleVariant: 
