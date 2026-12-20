@@ -1426,8 +1426,14 @@ namespace SecondFace.Game.Fighting
             if (!_fl.Stepping && !_fr.Stepping && HipsAhead(StepTime / Mathf.Max(1e-3f, Rate), out var hipsL, out var hipsR))
             {
                 Foot Seen(Foot f, bool lifted, float e, Transform t) { if (!f.Pinned && pin && !lifted && e <= 0.03f) { f.Pinned = true; f.Pin = Flat(t.position); } return f; }
-                var outByL = OverAt(Seen(_fl, liftL, eL, _footL), _upL, _loL, _footL, _heelL, _ballL, _footL.position.y - eL * (liftL ? 0f : Mathf.Clamp01((0.04f - eL) / 0.02f)), gL, pitchL, hipsL);
-                var outByR = OverAt(Seen(_fr, liftR, eR, _footR), _upR, _loR, _footR, _heelR, _ballR, _footR.position.y - eR * (liftR ? 0f : Mathf.Clamp01((0.04f - eR) / 0.02f)), gR, pitchR, hipsR);
+                // (item 3 C, ruled 2026-12-20 on p72d6w1's replay; over P1b' on how the foot is judged) at the take's own ankle (the clip's at
+                // the pin, its height and pitch as the clip has them) against the leg with the heel raised onto its ball as far as Roll allows
+                // (Over): one threshold with H2's hurry (Past), the leave predictive (a step ahead), the hurry reactive; short of it the held foot
+                // rolls onto its ball (H2 (b)), as real support feet rise onto the ball while the other foot swings in reactive steps. At the feet
+                // pass's laid ankle (the sole set down on its ground from up to the sink's 1.5 cm, laid at the take's full pitch) a held straight
+                // leg, as straight as the take's, read past its reach at rest: 570 leave onsets replayed, 85 so judged, none in a held stance
+                var outByL = Over(Seen(_fl, liftL, eL, _footL), _upL, _loL, _footL, _heelL, _ballL, _footL.position.y, hipsL);
+                var outByR = Over(Seen(_fr, liftR, eR, _footR), _upR, _loR, _footR, _heelR, _ballR, _footR.position.y, hipsR);
                 if (outByL > 0f || outByR > 0f) { leaveR = outByR > outByL; leaveL = !leaveR; }
             }
             if (leaveL || leaveR)
@@ -1766,7 +1772,7 @@ namespace SecondFace.Game.Fighting
         /// at the take's own pitch of it, <paramref name="pitch"/> (laid as <see cref="Level"/> lays it: turned about the lower of its heel
         /// and ball, each over its ground; as the clip has it with no pitch), at height <paramref name="y"/>, with the hip joint moved by
         /// <paramref name="hip"/> (world). Step order is planning: judged before the foot rises onto its ball (<see cref="Roll"/>'s raise
-        /// is H2's emergency reach, <see cref="Past"/>).</summary>
+        /// is H2's emergency reach, <see cref="Past"/>). (item 3 C, ruled 2026-12-20) No longer P1's judge (<see cref="Over"/> is).</summary>
         private float OverAt(Foot f, Transform up, Transform lo, Transform foot, Vector3 heel, Vector3 ball, float y, float ground, float? pitch, Vector3 hip)
         {
             if (!f.Pinned || up == null || lo == null || foot == null) return 0f;
