@@ -203,7 +203,7 @@ namespace SecondFace.Game.Fighting
         // ------------------------------------------------------------------------------------------- the feet
 
         private struct Foot { public bool Pinned, Stepping; public Vector3 Pin, From; public float T, TU, W, LiftH, LiftB, Lay, Pitch; public Vector3 Was; public bool HaveWas;
-            public bool Hurry, Carry, HaveBall, HeelFirst, Leave; public Vector3 CarryTo, BallOff; public float CarryT0, CarryT1; }   // (K1; R3; P1b': Leave, this frame's prediction, for traces)
+            public bool Hurry, Carry, HaveBall, HeelFirst, Leave, HaveTo; public Vector3 CarryTo, BallOff, To; public float CarryT0, CarryT1; }   // (K1; R3; P1b': Leave, this frame's prediction, for traces; item 4: To)
         private Foot _fl, _fr;
         private bool _turning;
         // each foot's sole in its bone's frame (the heel's and the ball's contact, from the bind with the feet flat; the body's
@@ -1450,8 +1450,11 @@ namespace SecondFace.Game.Fighting
             // (H2 (b), ruled 2026-12-19) each held foot's place at the height Place sets it (its sole on its ground where the clip has it down)
             var pastL = Past(_fl, _upL, _loL, _footL, _heelL, _ballL, _footL.position.y - eL * (liftL ? 0f : Mathf.Clamp01((0.04f - eL) / 0.02f)));
             var pastR = Past(_fr, _upR, _loR, _footR, _heelR, _ballR, _footR.position.y - eR * (liftR ? 0f : Mathf.Clamp01((0.04f - eR) / 0.02f)));
-            var wantL = Place(ref _fl, ref _fr, _footL.position, eL, dt, pin, k, liftL, liftR, _loadedL, waitL, soonL, BallOff(_footL, _ballL), yawL, drawn, _drawnAnkL, pastL, leaveL);
-            var wantR = Place(ref _fr, ref _fl, _footR.position, eR, dt, pin, k, liftR, liftL, !_loadedL, waitR, soonR, BallOff(_footR, _ballR), yawR, drawn, _drawnAnkR, pastR, leaveR);
+            // (item 4, ruled 2026-12-19 on p72d6w) a step begun in the full layer's crossfade into a state that pins goes to that state's plant at
+            // the crossfade's end (FadePlants), as a carry does
+            var fadeTo = FadePlants(out var fadeToL, out var fadeToR);
+            var wantL = Place(ref _fl, ref _fr, _footL.position, eL, dt, pin, k, liftL, liftR, _loadedL, waitL, soonL, BallOff(_footL, _ballL), yawL, drawn, _drawnAnkL, pastL, leaveL, fadeTo, fadeToL);
+            var wantR = Place(ref _fr, ref _fl, _footR.position, eR, dt, pin, k, liftR, liftL, !_loadedL, waitR, soonR, BallOff(_footR, _ballR), yawR, drawn, _drawnAnkR, pastR, leaveR, fadeTo, fadeToR);
             // (K1 b (2); item 1, 2026-12-04) the crossfade's carry is decided once both feet are held, after this frame's pins are set: decided
             // before them, a crossfade from a state that does not pin (a blow into its idle) found no pin, carried nothing and never looked again
             if (pin) Carries(k);
@@ -1648,7 +1651,7 @@ namespace SecondFace.Game.Fighting
 
         /// <summary>Where a foot goes (its ankle): down on its ground where the clip has it down (<paramref name="e"/>: its lowest
         /// sole point over its ground now), held, stepped or following as <see cref="Feet"/> says.</summary>
-        private Vector3 Place(ref Foot f, ref Foot o, Vector3 a, float e, float dt, bool pin, float k, bool lifted, bool otherLifted, bool loaded, bool wait, bool soon, Vector3 ballOff, float takeYaw, bool haveDrawn, Vector3 drawn, bool past, bool leave)
+        private Vector3 Place(ref Foot f, ref Foot o, Vector3 a, float e, float dt, bool pin, float k, bool lifted, bool otherLifted, bool loaded, bool wait, bool soon, Vector3 ballOff, float takeYaw, bool haveDrawn, Vector3 drawn, bool past, bool leave, bool haveTo, Vector3 to)
         {
             // (a foot the clip's own record lifts is left as the clip has it, wherever its sole stands)
             var down = lifted ? 0f : Mathf.Clamp01((0.04f - e) / 0.02f);
@@ -1690,7 +1693,7 @@ namespace SecondFace.Game.Fighting
                 else if (speed > 0.1f)
                 {
                     // the clip slides it (a crossfade between stances): it stays, and steps once the new place is far enough
-                    if ((far > reach || leave) && !wait && !soon && !otherLifted) Step(ref f, Flat(a), ballOff);   // (P1b (b): or it leaves)
+                    if ((far > reach || leave) && !wait && !soon && !otherLifted) Step(ref f, haveTo ? to : Flat(a), ballOff, haveTo);   // (P1b (b): or it leaves; item 4)
                 }
                 // (K1 a) a replant (the clip still) is the unloaded foot's; the loaded foot steps only past its reach, once the unloaded one
                 // has landed (the weight goes over first); short of that it pivots on its ball and creeps
@@ -1698,8 +1701,8 @@ namespace SecondFace.Game.Fighting
                 // it go when its record lifts it. A step begun then was in flight when the record lifted the foot (a stepping foot is not let
                 // go), held it through the take's own move and let it go at the step's end, 7-10 cm behind the take's foot: a crouch's kneel
                 // drew the foot back at 125-194 cm/s on the release's ease (crouch:rifle F4, the men)
-                else if (!loaded && (far > Replant * k || leave) && !o.Stepping && !otherLifted && !soon) Step(ref f, Flat(a), ballOff);   // (P1b (b))
-                else if (loaded && far > reach && !o.Stepping && !otherLifted && !wait && !soon) Step(ref f, Flat(a), ballOff);
+                else if (!loaded && (far > Replant * k || leave) && !o.Stepping && !otherLifted && !soon) Step(ref f, haveTo ? to : Flat(a), ballOff, haveTo);   // (P1b (b); item 4)
+                else if (loaded && far > reach && !o.Stepping && !otherLifted && !wait && !soon) Step(ref f, haveTo ? to : Flat(a), ballOff, haveTo);   // (item 4)
                 // the clip's own planted foot creeping or swaying: followed, never faster than a planted foot is allowed (F4)
                 else { var c = Vector3.ClampMagnitude(drift, 0.02f * dt); f.Pin += c; }
             }
@@ -1722,13 +1725,17 @@ namespace SecondFace.Game.Fighting
                 // cm/s, into the yield (FeetTrace74); landed short at the unhurried pace ((h)) it left the take's foot 0.5-0.7 of the
                 // travel away, and the next step finished the move (the shuffle into the yield, p72d5h)
                 var before = f.T;
-                f.T += dt * Rate / (f.Hurry ? Mathf.Clamp(TravelPeak * (Flat(a) - f.From).magnitude / VSwing, HurryShare * StepTime, StepTime) : StepTime);
+                f.T += dt * Rate / (f.Hurry ? Mathf.Clamp(TravelPeak * ((f.HaveTo ? f.To : Flat(a)) - f.From).magnitude / VSwing, HurryShare * StepTime, StepTime) : StepTime);
                 f.TU = f.T;
                 var t = Mathf.Clamp01(f.T);
                 // (R3, ruled 2026-12-19) across from the ball's leaving to the first point's landing (Arcs): it no longer rises before it
                 // travels (the first 15% of the step lifted the whole sole straight up, 0.4-2.9 cm, before it moved: F1 in the yield, the
                 // women); hurried too, on its one clock (H2 (a)), it lands its whole travel
-                if (before < 1f - PeelShare) f.Pin = Vector3.Lerp(f.From, Flat(a), Travel(Mathf.Min(f.TU, 1f - PeelShare)));
+                // (item 4, ruled 2026-12-19 on p72d6w) a step begun in a crossfade into a state that pins travels to that state's plant at the
+                // crossfade's end (To, read once as it began, as a carry's CarryTo): toward the clip's foot still sliding there, it landed at the
+                // slide's speed, 23 cm/s into reload:rifle (the R step begun in aim:rifle_burst's crossfade, 8 of 15 people, p72d6w1; replayed on
+                // its dump: 0.4 cm/s, landing 0.1 cm off the clip's foot at the crossfade's end against 0.4 cm); any other step as before
+                if (before < 1f - PeelShare) f.Pin = Vector3.Lerp(f.From, f.HaveTo ? f.To : Flat(a), Travel(Mathf.Min(f.TU, 1f - PeelShare)));
                 Arcs(ref f, t, k);
                 if (f.T >= 1f) { f.Stepping = false; f.Hurry = false; f.LiftH = f.LiftB = 0f; }
             }
@@ -1811,7 +1818,7 @@ namespace SecondFace.Game.Fighting
             return 0f;
         }
 
-        private static void Step(ref Foot f, Vector3 to, Vector3 ballOff) { f.Stepping = true; f.From = f.Pin; f.T = 0f; f.TU = 0f; f.Hurry = false; f.HeelFirst = HeelFirst(f.Pin, to, ballOff); }
+        private static void Step(ref Foot f, Vector3 to, Vector3 ballOff, bool fixedTo = false) { f.Stepping = true; f.From = f.Pin; f.T = 0f; f.TU = 0f; f.Hurry = false; f.HeelFirst = HeelFirst(f.Pin, to, ballOff); f.HaveTo = fixedTo; f.To = to; }
 
         /// <summary>
         /// (R3, ruled 2026-12-19) A step's (or a carry's) shape: the heel and the ball of the sole each on its own arc (<see cref="StepLift"/>
@@ -1981,6 +1988,26 @@ namespace SecondFace.Game.Fighting
             var w = 0f;
             foreach (var ci in _yawClips) w += ci.weight;
             left = w * (l1 - l0); right = w * (r1 - r0);
+            return true;
+        }
+
+        /// <summary>(item 4, ruled 2026-12-19 on p72d6w) Where the full layer's crossfade into a state that pins has each foot when it ends: that
+        /// state's plant on this skeleton (<see cref="CombatSet.PlantOf"/>) at its normalized time then, flat, read as <see cref="Carries"/> reads a
+        /// carry's CarryTo. False out of a crossfade, into a state that does not pin, or with no plant baked.</summary>
+        private bool FadePlants(out Vector3 toL, out Vector3 toR)
+        {
+            toL = toR = Vector3.zero;
+            if (_full < 0 || _a == null || Set == null || _skel == null || !_a.IsInTransition(_full)) return false;
+            var next = _a.GetNextAnimatorStateInfo(_full);
+            if (!Names.TryGetValue(next.shortNameHash, out var name)) return false;
+            var s = CombatMotion.State(name);
+            if (s == null || !Pins(s.Gate)) return false;
+            var tr = _a.GetAnimatorTransitionInfo(_full);
+            var left = (1f - tr.normalizedTime) * (tr.durationUnit == DurationUnit.Fixed ? tr.duration : tr.duration * _a.GetCurrentAnimatorStateInfo(_full).length);
+            var tEnd = next.normalizedTime + left / Mathf.Max(1e-3f, next.length);
+            tEnd = next.loop ? tEnd - Mathf.Floor(tEnd) : Mathf.Clamp01(tEnd);
+            if (!Set.PlantOf(s.ClipFor(Female), _skel, tEnd, out var pl, out var pr)) return false;
+            toL = Flat(_a.transform.TransformPoint(pl)); toR = Flat(_a.transform.TransformPoint(pr));
             return true;
         }
 
