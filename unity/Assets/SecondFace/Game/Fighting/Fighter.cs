@@ -2373,8 +2373,64 @@ namespace SecondFace.Game.Fighting
             var dir = want.normalized;
             var rot = Quaternion.LookRotation(dir, Vector3.ProjectOnPlane(Vector3.up, dir).normalized);
             // (the weapon's origin is its main grip: with the butt in the pocket the grip is the pocket less the butt)
-            Req(2, w, pocket - rot * _w.Butt, Hand.PalmOn(rot, CombatMotion.MainGrip(Held.Model)), null);
+            var centre = pocket - rot * _w.Butt; var palm = Hand.PalmOn(rot, CombatMotion.MainGrip(Held.Model));
+            if (Current != "rifle_aim") w = Mounted(w, centre, palm);
+            Req(2, w, centre, palm, null);
             _aimHoldW = w;
+        }
+
+        /// <summary>
+        /// The mount waits until both arms can hold it (ruled 2026-12-19): a person cannot hold a gun beyond their reach, so in the
+        /// raise and the lower the aim's hold (<see cref="AimHold"/>) puts the gun on its line only as far as the off hand can stay on
+        /// its grip. Taking over by the gun's angle alone, it put the gun on the line from the shoulder's pocket while the take's trunk
+        /// was still turning into the aim: grip_off 57-60 cm from a woman's off shoulder for 0.1-0.2 s against her 55 cm arm, the off
+        /// hand 6-8 cm off its grip, the elbow straight (Female_Adult_01, carbine and bolt rifle; the man's overshoot the same, 7.5 cm,
+        /// inside his reach; at the aim both in reach). Returns the largest weight up to <paramref name="w"/> at which the off wrist's
+        /// target on the gun lies within the off arm's two bones (<see cref="Hand.Arm"/>, the length TwoBone.Solve reaches): the main
+        /// arm at each weight as TwoBone.Solve and <see cref="Hand.Reach_"/> pose it (the upper and lower bones slerped from the
+        /// take's by the weight, the hand's turn after), read without writing, in a 12-step bisection. Where the take's own gun is
+        /// already beyond that reach, the hold makes it no worse. The aim itself (rifle_aim) holds in full, as ruled.
+        /// </summary>
+        private float Mounted(float w, Vector3 centre, Quaternion palm)
+        {
+            if (!_w.HasOff || _right.Lower == null || _left.Upper == null || w <= 1e-3f) return w;
+            var a = _right.Upper.position; var b = _right.Lower.position; var c = _right.Bone.position;
+            var lab = (b - a).magnitude; var lbc = (c - b).magnitude;
+            if (lab < 1e-5f || lbc < 1e-5f) return w;
+            var (pos, hand) = _right.BoneFor(centre, palm);
+            // (TwoBone.Solve's full pose, its own steps: the upper bone onto the elbow, then the lower onto the target)
+            var to = pos - a;
+            var dist = Mathf.Clamp(to.magnitude, Mathf.Abs(lab - lbc) + 1e-4f, lab + lbc - 1e-4f);
+            var dir = to.sqrMagnitude > 1e-10f ? to.normalized : (c - a).normalized;
+            var cosA = Mathf.Clamp((lab * lab + dist * dist - lbc * lbc) / (2f * lab * dist), -1f, 1f);
+            var bend = Vector3.ProjectOnPlane(b - a, dir);
+            if (bend.sqrMagnitude < 1e-8f) bend = Vector3.ProjectOnPlane(Vector3.down, dir);
+            var elbow = a + dir * (lab * cosA) + bend.normalized * (lab * Mathf.Sqrt(Mathf.Max(0f, 1f - cosA * cosA)));
+            var turnU = Quaternion.FromToRotation(b - a, elbow - a);
+            var turnL = Quaternion.FromToRotation(a + turnU * (c - a) - elbow, a + dir * dist - elbow) * turnU;
+            var u0 = _right.Upper.rotation; var l0 = _right.Lower.rotation; var h0 = _right.Bone.rotation;
+            var u1 = turnU * u0; var l1 = turnL * l0;
+            // (the gun is a child of the hand bone, Attach: its place and turn in the hand's frame)
+            var t = _weapon.transform; var toH = Quaternion.Inverse(h0);
+            var gunAt = toH * (t.position - c); var gunRot = toH * t.rotation;
+            var g = CombatMotion.OffGrip(Held.Model);
+            var offPalm = Quaternion.LookRotation(Hand.V(g.Across), Hand.V(g.Palm));
+            var shoulder = _left.Upper.position; var arm = _left.Arm;
+            float Over(float k)
+            {
+                var lk = Quaternion.Slerp(l0, l1, k);
+                var e = a + Quaternion.Slerp(u0, u1, k) * Quaternion.Inverse(u0) * (b - a);
+                var hk = Quaternion.Slerp(lk * Quaternion.Inverse(l0) * h0, hand, k);
+                var gr = hk * gunRot;
+                var grip = e + lk * Quaternion.Inverse(l0) * (c - b) + hk * gunAt + gr * _w.GripOff;
+                var (offWrist, _) = _left.BoneFor(grip, gr * offPalm);
+                return (offWrist - shoulder).magnitude - arm;
+            }
+            var allow = Mathf.Max(0f, Over(0f));
+            if (Over(w) <= allow) return w;
+            float lo = 0f, hi = w;
+            for (var i = 0; i < 12; i++) { var mid = 0.5f * (lo + hi); if (Over(mid) <= allow) lo = mid; else hi = mid; }
+            return lo;
         }
 
         /// <summary>The most <see cref="AimFix"/> turns a long gun onto its target (°): the captured hands mimed a gun, and the
