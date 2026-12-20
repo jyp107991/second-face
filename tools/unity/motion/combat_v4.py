@@ -793,6 +793,141 @@ def plant(rig, rows, fps, skip=None):
     return rec
 
 
+# B74 (main, 2026-12-19, SWING): a foot the plant record lifts but the capture drags along or through the floor is given a real
+# swing. A drag: a record-lifted span (the clip's last plant pass) with a key whose lower sole point (heel or ball, plant.sole_points
+# on their own floors; the toe tip left out: the captured toes do not bend at toe-off, so a rigid tip is under the floor in normal
+# walking too) moves faster than SWING_MS while under SWING_UNDER_CM (main's criterion: 0 of the actors' 12 normal walking swings).
+# A span turning more than SWING_PIVOT_DEG about the vertical with its ball within 2 cm is a pivot, left as captured.
+SWING = os.environ.get('SF_SWING', '1') != '0'     # (SF_SWING=0: build7b's feet, for comparison)
+SWING_MS, SWING_UNDER_CM, SWING_STILL_MS = 0.30, -0.5, 0.10
+SWING_PIVOT_DEG, SWING_PIVOT_BALL_CM = 30.0, 2.0
+SWING_CLEAR_CM = 1.1     # minimum toe clearance in swing, the sources' lower bound (Schulz 2011 1.11; Winter 1992 1.29; Moosabhoy 2006 1.9 cm)
+SWING_PER_CM = 0.023     # the arc's peak per cm of the foot's path: the actors' own walking swings (pooled median, 12 swings)
+SWING_PITCH_DEG_S = 487.0     # (main's ruling ii) the most the peel or landing turn changes per second: the p99 foot pitch rate of the
+# same walking swings (183 key steps; p50 252, max 555 deg/s); a run too short to peel and land within it gets what it allows
+
+
+def _rotm(a, t):
+    a = a / max(np.linalg.norm(a), 1e-12); K_ = np.array([[0, -a[2], a[1]], [a[2], 0, -a[0]], [-a[1], a[0], 0]])
+    return np.eye(3) + math.sin(t) * K_ + (1 - math.cos(t)) * (K_ @ K_)
+
+
+def _pitch_to(heel, ball, piv_heel, target):
+    """The turn (axis, angle) about the foot's lateral axis through the ball (or the heel) that sets heel_y - ball_y to target."""
+    f = PL._flat(ball - heel); f /= max(np.linalg.norm(f), 1e-9); a = np.cross(np.array([0.0, 1.0, 0.0]), f)
+    v = heel - ball; x, y = float(v @ f), float(v[1]); r = math.hypot(x, y); phi = math.atan2(y, x)
+    s_ = math.asin(max(-1.0, min(1.0, target / max(r, 1e-9)))); best = None
+    for t in (s_ - phi, math.pi - s_ - phi, phi - s_, phi - math.pi + s_):     # (both branches, both senses: the smallest turn that does it)
+        t = (t + math.pi) % (2 * math.pi) - math.pi
+        if abs((_rotm(a, t) @ v)[1] - target) < 1e-7 and (best is None or abs(t) < abs(best)): best = t
+    return a, (best or 0.0)
+
+
+def swing_drags(rig, rows, fps, rec, name=''):
+    """B74: each drag span's motion runs that dip to or under the floor (k0 the last key at rest before the run, k1 its arrival;
+    at rest = the lower sole point under SWING_STILL_MS, measures.soles' still rule) get a swing; k0, k1 and every other key
+    stay as they are. Per run, u = (k - k0) / (k1 - k0):
+      the horizontal path and timing are the capture's (the lift is vertical; a peel or landing turn keeps its pivot's place);
+      lift-off: at k0 + 1 the heel at least ROLL_CM over the ball (the plant's heel-off rule), else the foot turned about the
+      ball to it, eased out to mid-swing (the heel rises first, the ball leaves last);
+      swing: the lower sole point at least P sin(pi u), P = max(SWING_CLEAR_CM, SWING_PER_CM x the ball's path in cm), the
+      capture kept where it is higher;
+      landing: at k1 - 1 ball first for a step backward of the body's front (heel ROLL_CM over the ball, turned about the
+      ball), heel first forward (ball ROLL_CM over the heel, turned about the heel), lateral flat or ball first (the heel no
+      more than ROLL_CM under the ball), eased in from mid-swing; the quadrant of the step's displacement against the front;
+      the leg by two-bone IK to the new ankle with the knee pole (K-POLE), the foot's turn set; hips and the other foot untouched.
+    Returns the record (None when no run changed)."""
+    if not SWING or not rec or 'stances' not in rec: return None
+    fin = rec.get('third_pass', rec)['stances']; n = len(rows); out = {}; R_CM = PL.ROLL_CM
+    for s in ('Left', 'Right'):
+        A_, B_, R_ = [], [], []
+        for r in rows:
+            rig.pose(r); A_.append(to_file(rig.head(s + 'Foot'))); B_.append(to_file(rig.head(s + 'Toes'))); R_.append(rot_file(rig.wrot(s + 'Foot')))
+        A_, B_, R_ = np.array(A_), np.array(B_), np.array(R_)
+        heel, ball, hl, bl = PL.sole_points(A_, B_, R_, fps); fl = PL.sole_floors(heel, ball)
+        H = np.stack([(heel[:, 1] - fl[0]) * 100, (ball[:, 1] - fl[1]) * 100], 1); low = H.min(1); wh = H.argmin(1)
+        PT = np.stack([heel, ball], 1); v = np.zeros(n)
+        for k in range(1, n): v[k] = np.linalg.norm((PT[k, wh[k]] - PT[k - 1, wh[k]])[[0, 2]]) * fps
+        if n > 1: v[0] = v[1]
+        on = np.zeros(n, bool)
+        for a_, b_ in fin[s]: on[a_:b_ + 1] = True
+        spans, i = [], 0
+        while i < n:
+            if on[i]: i += 1; continue
+            j = i
+            while j < n and not on[j]: j += 1
+            spans.append((i, j - 1)); i = j
+        for a_, b_ in spans:
+            ks = np.arange(a_, b_ + 1)
+            if not np.any((v[ks] > SWING_MS) & (low[ks] < SWING_UNDER_CM)): continue
+            kb = ks[H[ks, 1] <= SWING_PIVOT_BALL_CM]
+            if len(kb) > 1:
+                fv = (ball - heel)[kb]; yw = np.unwrap(np.arctan2(fv[:, 0], fv[:, 2])); yr = math.degrees(float(yw.max() - yw.min()))
+                if yr > SWING_PIVOT_DEG: print('B74 pivot', name, s, a_, b_, round(yr, 1)); continue
+            runs, k = [], a_
+            while k <= b_:
+                if v[k] < SWING_STILL_MS or k == 0: k += 1; continue
+                j = k
+                while j + 1 <= b_ and v[j + 1] >= SWING_STILL_MS: j += 1
+                runs.append((k - 1, j)); k = j + 1
+            for k0, k1 in runs:
+                N = k1 - k0
+                if N < 2: print('B74 no-interior', name, s, a_, b_, k0, k1); continue
+                if low[k0 + 1:k1].min() > 0.0: continue
+                path = float(np.sum(np.linalg.norm(np.diff(ball[k0:k1 + 1][:, [0, 2]], axis=0), axis=1))) * 100
+                P = max(SWING_CLEAR_CM, SWING_PER_CM * path)
+                rig.pose(rows[k1]); fr = to_file(kpole_front(rig) if KPOLE.get('front') is not None else FRONT); fr = PL._flat(fr)
+                dp = PL._flat(ball[k1] - ball[k0]); c = float(dp @ fr) / max(1e-9, np.linalg.norm(dp) * np.linalg.norm(fr))
+                way = 'lateral' if np.linalg.norm(dp) < 1e-3 else ('forward' if c >= math.cos(math.pi / 4) else ('backward' if c <= -math.cos(math.pi / 4) else 'lateral'))
+                dfl = fl[0] - fl[1]
+                # lift-off (at k0 + 1, about the ball) and landing (at k1 - 1, after the lift-off's share there) turns
+                he, ba = heel[k0 + 1], ball[k0 + 1]
+                pe = (None, 0.0) if (he[1] - ba[1]) - dfl >= R_CM / 100 else _pitch_to(he, ba, False, dfl + R_CM / 100)
+                km = k0 + 0.5 * N
+                we = lambda k: 1.0 - smooth((k - (k0 + 1)) / max(1.0, km - (k0 + 1)))
+                wl = lambda k: 1.0 - smooth(((k1 - 1) - k) / max(1.0, (k1 - 1) - km))
+                def capped(turn, w):     # (ruling ii: the turn's largest change per key, 0 at k0 and k1, within the cap)
+                    if turn[0] is None: return turn
+                    sq = [0.0] + [turn[1] * w(k) for k in range(k0 + 1, k1)] + [0.0]
+                    st = max(abs(sq[i + 1] - sq[i]) for i in range(len(sq) - 1)) * fps
+                    return (turn[0], turn[1] * min(1.0, math.radians(SWING_PITCH_DEG_S) / max(st, 1e-12)))
+                pe = capped(pe, we)
+                def turned(k, early):
+                    Q = np.eye(3); he_, ba_ = heel[k].copy(), ball[k].copy(); an_ = A_[k].copy()
+                    if pe[0] is not None and early:
+                        Q1 = _rotm(pe[0], pe[1] * we(k)); he_ = Q1 @ (he_ - ba_) + ba_; an_ = Q1 @ (an_ - ba_) + ba_; Q = Q1
+                    return Q, he_, ba_, an_
+                _, he, ba, _ = turned(k1 - 1, True)
+                d_ = (he[1] - ba[1]) - dfl
+                if way == 'forward': pl = (None, 0.0) if -d_ >= R_CM / 100 else _pitch_to(he, ba, True, dfl - R_CM / 100)
+                elif way == 'backward': pl = (None, 0.0) if d_ >= R_CM / 100 else _pitch_to(he, ba, False, dfl + R_CM / 100)
+                else: pl = (None, 0.0) if d_ >= -R_CM / 100 else _pitch_to(he, ba, False, dfl - R_CM / 100)
+                pl = capped(pl, wl)
+                lmax, miss_n = 0.0, 0
+                for k in range(k0 + 1, k1):
+                    u = (k - k0) / N
+                    Q, he, ba, an_ = turned(k, True)
+                    if pl[0] is not None:
+                        Q2 = _rotm(pl[0], pl[1] * wl(k)); pv = he if way == 'forward' else ba
+                        he = Q2 @ (he - pv) + pv; ba = Q2 @ (ba - pv) + pv; an_ = Q2 @ (an_ - pv) + pv; Q = Q2 @ Q
+                    lo = min((he[1] - fl[0]) * 100, (ba[1] - fl[1]) * 100)
+                    lift = max(0.0, P * math.sin(math.pi * u) - lo) / 100
+                    an_ = an_ + np.array([0.0, lift, 0.0]); lmax = max(lmax, lift * 100)
+                    rig.pose(rows[k])
+                    # (the file frame's turn carried into Blender's: rot_file's B2F^T Q B2F)
+                    B2F = np.array([[1, 0, 0], [0, 0, 1], [0, -1, 0]], float); Qb = B2F.T @ Q @ B2F
+                    qb = Matrix(tuple(tuple(float(x) for x in row) for row in Qb)).to_quaternion()
+                    R0 = qb @ rig.wrot(s + 'Foot')
+                    miss = rig.two_bone(s + 'UpperLeg', s + 'LowerLeg', s + 'Foot', from_file(an_), knee_pole(rig, s, rows[k]))
+                    if miss > 0.002: miss_n += 1
+                    rig.set_wrot(s + 'Foot', R0)
+                    rows[k] = rig.capture()
+                r_ = dict(span=[int(a_), int(b_)], run=[int(k0), int(k1)], way=way, path_cm=round(path, 2), peak_cm=round(P, 3),
+                          lift_max_cm=round(lmax, 3), peel_deg=round(math.degrees(pe[1]), 2), land_deg=round(math.degrees(pl[1]), 2), out_of_reach_keys=miss_n)
+                out.setdefault(s, []).append(r_); print('B74 swing', name, s, json.dumps(r_))
+    return out or None
+
+
 def velocity(P, fps):
     V = []
     for i in range(len(P)):
@@ -1997,6 +2132,9 @@ def make(d, out_dir):
         side['plant_record'] = plant(rig, rows, fps); side['plant_record']['second_pass'] = plant(rig, rows, fps)
         side['plant_record']['third_pass'] = plant(rig, rows, fps)
         ops.append('feet planted (after the stance was lengthened)')
+    if side.get('plant_record'):     # (B74: after the clip's last plant set; the record's last pass says which feet are lifted)
+        sw = swing_drags(rig, rows, fps, side['plant_record'], name)
+        if sw: side['plant_record']['swing'] = sw
     if COLLAR.get('follow'):
         # B68: the rhythm once more on the final arms (arms the ops moved without put_palm); the hand's residual shift recorded
         res = {'Left': [], 'Right': []}; gs = {'Left': [], 'Right': []}

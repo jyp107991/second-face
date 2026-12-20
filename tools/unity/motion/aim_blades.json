@@ -1,7 +1,7 @@
 {
   "what": "A long gun's line against the body's front while rifle_aim holds (degrees about up, + to the right), per sex: the logic faces an aiming body at the target's heading less it (docs/COMBAT.md, the STEP: the facing).",
   "generator": "SecondFace.Tests.AimBladeTableTests.WriteTheAimBladeTable (PlayMode, Explicit: run by name, commit the result)",
-  "generated": "2026-12-19",
+  "generated": "2026-12-20",
   "method": "the game's own person (RbPeople, dressed, its Fighter) holding w_carbine556, OnAim at a point 8 m ahead with the aim IK cleared the frame it is asked (the clip's own blade), 1/60 s steps; once the hold weighs 0.99 or more, the gun's forward against the body's forward (both flat) each frame over one cycle of the hold's clip, aimed again at the same point every 0.4 s so it does not lower; deg = the mean, min/max = the frames' spread; learnt = the runtime value then (the old rule, removed with this table); targetFromFront = the aimed point from the body's front at the end.",
   "blades": {
     "m": {

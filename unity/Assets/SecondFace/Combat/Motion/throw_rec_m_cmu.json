@@ -361,6 +361,27 @@
      }
     }
    }
+  },
+  "swing": {
+   "Left": [
+    {
+     "span": [
+      49,
+      58
+     ],
+     "run": [
+      48,
+      58
+     ],
+     "way": "forward",
+     "path_cm": 29.52,
+     "peak_cm": 1.1,
+     "lift_max_cm": 1.151,
+     "peel_deg": 0.0,
+     "land_deg": -7.11,
+     "out_of_reach_keys": 0
+    }
+   ]
   }
  },
  "collar": {

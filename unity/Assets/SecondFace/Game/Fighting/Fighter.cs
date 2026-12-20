@@ -1383,7 +1383,8 @@ namespace SecondFace.Game.Fighting
             // the lifted foot was set down. (The planted feet the bodies stood 7-11 cm apart in height where the actors stand them
             // level are the retarget's, put back before this by the clip's turn onto its actor, item 19; the rule that brought the
             // hips down for each planted leg's reach, item 17, folded the planted leg instead and is gone.)
-            var liftL = RecordDown(true) == false; var liftR = RecordDown(false) == false;
+            var recL = RecordDown(true); var recR = RecordDown(false);
+            var liftL = recL == false; var liftR = recR == false;
             // (R1, ruled 2026-12-19) nor does a foot the fight's feet carry or step (a carry is a step): its clip sole is where the take
             // has that foot, not where the foot is, which is on its arc. Taken as a sole, a carried foot's raised the hips up to 3 cm
             // through a crossfade into cover: the planted leg was drawn straight (1.8 deg, the two-bone solve's reach) and its foot left
@@ -1459,8 +1460,8 @@ namespace SecondFace.Game.Fighting
             // (item 4, ruled 2026-12-19 on p72d6w) a step begun in the full layer's crossfade into a state that pins goes to that state's plant at
             // the crossfade's end (FadePlants), as a carry does
             var fadeTo = FadePlants(out var fadeToL, out var fadeToR);
-            var wantL = Place(ref _fl, ref _fr, _footL.position, eL, dt, pin, k, liftL, liftR, _loadedL, waitL, soonL, BallOff(_footL, _ballL), yawL, drawn, _drawnAnkL, pastL, leaveL, fadeTo, fadeToL);
-            var wantR = Place(ref _fr, ref _fl, _footR.position, eR, dt, pin, k, liftR, liftL, !_loadedL, waitR, soonR, BallOff(_footR, _ballR), yawR, drawn, _drawnAnkR, pastR, leaveR, fadeTo, fadeToR);
+            var wantL = Place(ref _fl, ref _fr, _footL.position, eL, dt, pin, k, liftL, recL == true, liftR, _loadedL, waitL, soonL, BallOff(_footL, _ballL), yawL, drawn, _drawnAnkL, pastL, leaveL, fadeTo, fadeToL);
+            var wantR = Place(ref _fr, ref _fl, _footR.position, eR, dt, pin, k, liftR, recR == true, liftL, !_loadedL, waitR, soonR, BallOff(_footR, _ballR), yawR, drawn, _drawnAnkR, pastR, leaveR, fadeTo, fadeToR);
             // (K1 b (2); item 1, 2026-12-04) the crossfade's carry is decided once both feet are held, after this frame's pins are set: decided
             // before them, a crossfade from a state that does not pin (a blow into its idle) found no pin, carried nothing and never looked again
             if (pin) Carries(k);
@@ -1657,10 +1658,13 @@ namespace SecondFace.Game.Fighting
 
         /// <summary>Where a foot goes (its ankle): down on its ground where the clip has it down (<paramref name="e"/>: its lowest
         /// sole point over its ground now), held, stepped or following as <see cref="Feet"/> says.</summary>
-        private Vector3 Place(ref Foot f, ref Foot o, Vector3 a, float e, float dt, bool pin, float k, bool lifted, bool otherLifted, bool loaded, bool wait, bool soon, Vector3 ballOff, float takeYaw, bool haveDrawn, Vector3 drawn, bool past, bool leave, bool haveTo, Vector3 to)
+        private Vector3 Place(ref Foot f, ref Foot o, Vector3 a, float e, float dt, bool pin, float k, bool lifted, bool recorded, bool otherLifted, bool loaded, bool wait, bool soon, Vector3 ballOff, float takeYaw, bool haveDrawn, Vector3 drawn, bool past, bool leave, bool haveTo, Vector3 to)
         {
             // (a foot the clip's own record lifts is left as the clip has it, wherever its sole stands)
-            var down = lifted ? 0f : Mathf.Clamp01((0.04f - e) / 0.02f);
+            // (R5) and one it has down is down: its sole's height after the sink is the sink's, not the take's. Read from that height, a
+            // standing foot was let go while the sink's ease lagged the clip's rising soles (the cover rise: the sink 3.1 cm behind its
+            // target as the crossfade ended, the standing sole 3.1 cm up, released for a frame while the other was carried in the air)
+            var down = lifted ? 0f : recorded ? 1f : Mathf.Clamp01((0.04f - e) / 0.02f);
             var want = new Vector3(a.x, a.y - e * down, a.z);
             var speed = f.HaveWas ? Flat(a - f.Was).magnitude / dt : 0f;
             f.Was = a; f.HaveWas = true;

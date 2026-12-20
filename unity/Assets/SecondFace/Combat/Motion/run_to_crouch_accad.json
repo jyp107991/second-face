@@ -202,6 +202,44 @@
      }
     }
    }
+  },
+  "swing": {
+   "Left": [
+    {
+     "span": [
+      0,
+      26
+     ],
+     "run": [
+      0,
+      13
+     ],
+     "way": "forward",
+     "path_cm": 242.3,
+     "peak_cm": 5.573,
+     "lift_max_cm": 3.411,
+     "peel_deg": 0.0,
+     "land_deg": 0.0,
+     "out_of_reach_keys": 0
+    },
+    {
+     "span": [
+      0,
+      26
+     ],
+     "run": [
+      14,
+      26
+     ],
+     "way": "forward",
+     "path_cm": 139.87,
+     "peak_cm": 3.217,
+     "lift_max_cm": 2.99,
+     "peel_deg": 0.0,
+     "land_deg": 0.0,
+     "out_of_reach_keys": 0
+    }
+   ]
   }
  },
  "collar": {

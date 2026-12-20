@@ -336,6 +336,63 @@
      }
     }
    }
+  },
+  "swing": {
+   "Left": [
+    {
+     "span": [
+      93,
+      110
+     ],
+     "run": [
+      92,
+      110
+     ],
+     "way": "forward",
+     "path_cm": 136.18,
+     "peak_cm": 3.132,
+     "lift_max_cm": 1.964,
+     "peel_deg": 0.0,
+     "land_deg": 0.0,
+     "out_of_reach_keys": 0
+    }
+   ],
+   "Right": [
+    {
+     "span": [
+      76,
+      92
+     ],
+     "run": [
+      75,
+      92
+     ],
+     "way": "forward",
+     "path_cm": 133.39,
+     "peak_cm": 3.068,
+     "lift_max_cm": 2.448,
+     "peel_deg": 0.0,
+     "land_deg": 0.0,
+     "out_of_reach_keys": 0
+    },
+    {
+     "span": [
+      113,
+      124
+     ],
+     "run": [
+      112,
+      124
+     ],
+     "way": "forward",
+     "path_cm": 118.08,
+     "peak_cm": 2.716,
+     "lift_max_cm": 2.67,
+     "peel_deg": 0.0,
+     "land_deg": 0.0,
+     "out_of_reach_keys": 0
+    }
+   ]
   }
  },
  "collar": {
