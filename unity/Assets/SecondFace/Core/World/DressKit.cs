@@ -56,6 +56,25 @@ namespace SecondFace.Core.World
         /// <summary>The marks, cells of the overlay's sheet (4 × 4).</summary>
         public enum Mark { Contact, Stain, Oil, Soot, Puddle, Cracks, Drift, Gravel, Stripes, Arrow, Number, Leaves, Splash, Track, Tread, Moss }
 
+        /// <summary>The light a sign, a screen or a tube of the city throws on the street (a "glow": light alone, its look the
+        /// colour here times four, and how far it reaches).</summary>
+        public static readonly Rgb[] Glows =
+        {
+            C(0xe4f0ff), C(0xffecc8), C(0xffc040), C(0xff8a30), C(0xff3a20), C(0xff5c9a), C(0xff2a8a), C(0xa040ff), C(0x40a0ff), C(0x20e0ff), C(0x50ff90), C(0xa0ffd0),
+        };
+
+        /// <summary>The look of a glow of a colour and a sign's size (m²).</summary>
+        public static int GlowOf(Rgb tint, float area)
+        {
+            int best = 0; var least = 9f;
+            for (var k = 0; k < Glows.Length; k++)
+            {
+                float r = Glows[k].R - tint.R, g = Glows[k].G - tint.G, b = Glows[k].B - tint.B, d = r * r + g * g + b * b;
+                if (d < least) { least = d; best = k; }
+            }
+            return best * 4 + Math.Clamp((int)(area * 0.8f), 0, 3);
+        }
+
         /// <summary>A lamp's light at night: where it is, how far it reaches, its colour and strength.</summary>
         public struct Pool { public float X, Y, Z, R; public Rgb Tint; public float A; }
 
@@ -157,6 +176,7 @@ namespace SecondFace.Core.World
         {
             private readonly Made _m;
             private readonly Rng _r;
+            private readonly int _look;
             private readonly float _scale;
             private readonly Rgb[] _cloths;
             private int _n;
@@ -168,7 +188,7 @@ namespace SecondFace.Core.World
 
             public Maker(Made m, in Thing t)
             {
-                _m = m; _r = new Rng(unchecked((uint)t.Seed * 2654435761u + 977u)); _scale = t.Scale <= 0 ? 1 : t.Scale;
+                _m = m; _look = t.Seed; _r = new Rng(unchecked((uint)t.Seed * 2654435761u + 977u)); _scale = t.Scale <= 0 ? 1 : t.Scale;
                 _n = t.Colours < 0 ? 0 : t.Colours % Cloths.Length; _cloths = Cloths[_n];
                 _t = Turn.Yaw(t.Yaw); _x = t.X; _y = t.Y; _z = t.Z; _ground = t.Y;
             }

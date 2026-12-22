@@ -12,7 +12,7 @@ namespace SecondFace.Core.World
             "mat", "washing", "washing_wall", "signboard", "a_sign", "jersey", "barrier", "cone", "bags", "litter", "weeds", "weeds_line", "shrub", "sandbags", "handcart", "brazier", "lantern", "bulbs", "neon_stand",
             "genset", "aircon", "pole_down", "door_lean", "furniture", "shelf", "locker", "fish_rack", "nets", "crab_pots", "boat", "logs", "chopping", "sleepers", "rails", "wheelset", "ore", "mine_tub",
             "solar", "dish", "desk", "monitors", "planters", "bed_garden", "vines", "stakes", "car_door", "parasol", "noodle", "racks", "bedding", "tools", "gravel", "pit_props", "trolley", "roof_down", "screen_down",
-            "pole_lamp", "tube_lamp", "window_adobe", "window_brick", "window_wood", "window_concrete", "window_scrap", "window_metal",
+            "pole_lamp", "tube_lamp", "window_adobe", "window_brick", "window_wood", "window_concrete", "window_scrap", "window_metal", "glow",
             // (what lies on the ground alone: one mark each)
             "m_stain", "m_oil", "m_soot", "m_puddle", "m_cracks", "m_drift", "m_gravel", "m_stripes", "m_arrow", "m_number", "m_leaves", "m_splash", "m_track", "m_tread", "m_moss",
         };
@@ -89,6 +89,7 @@ namespace SecondFace.Core.World
                     case "handcart": Handcart(); break;
                     case "brazier": Brazier(); break;
                     case "lantern": Lantern(0, 0, 0, true); break;
+                    case "glow": Lamp(0, 0, 3f + _look % 4 * 0.8f, Glows[_look / 4 % Glows.Length], 0.85f, 2.4f); break;
                     case "bulbs": Bulbs(); break;
                     case "neon_stand": NeonStand(); break;
                     case "genset": Genset(); break;

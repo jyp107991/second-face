@@ -848,9 +848,33 @@ namespace SecondFace.Core.World
                     }
         }
 
+        /// <summary>The city's signs, screens and tubes light the street before them (they only shone themselves): the largest
+        /// first, none beside another or under a lamp.</summary>
+        private void Neon()
+        {
+            if (_city == null) return;
+            foreach (var p in _city.Pieces.Where(p => p.Key == "light" && p.Cell >= 0 && p.A > 0.2f && (p.Pattern is CityKit.Pattern.Sign or CityKit.Pattern.Screen or CityKit.Pattern.Tube) && p.Y - p.SY / 2 < 7f)
+                         .OrderByDescending(p => p.SX * p.SY + p.SZ * p.SY).ThenBy(p => p.X).ThenBy(p => p.Z))
+            {
+                float nx = (float)Math.Sin(p.Yaw * Math.PI / 180), nz = (float)Math.Cos(p.Yaw * Math.PI / 180);
+                foreach (var side in new[] { 1.1f, -1.1f })
+                {
+                    float x = p.X + nx * side, z = p.Z + nz * side; var k = _walk.At(x, z);
+                    if (k < 0 || _walk.What(k) >= PlaceReach.Wall) continue;
+                    if (!_lamps.Any(l => (l.X - x) * (l.X - x) + (l.Z - z) * (l.Z - z) < 30f))
+                    {
+                        Things.Add(new DressKit.Thing { Kind = "glow", Seed = DressKit.GlowOf(p.Tint, Math.Max(p.SX, p.SZ) * p.SY), X = x, Y = Floor(k), Z = z, Scale = 1, Colours = Themes[_theme].Colours });
+                        _lamps.Add((x, z));
+                    }
+                    break;
+                }
+            }
+        }
+
         private void Lamps()
         {
             foreach (var l in _plan.Lamps) _lamps.Add((l.X, l.Z));
+            Neon();
             // along the ways, from what is trodden most: beside them, where the next lamp is too far off
             var beside = new List<int>();
             for (var k = 0; k < _toWay.Length; k++) if (_toWay[k] > WayHalf && _toWay[k] < WayHalf + 0.75f && _walk.What(k) <= PlaceReach.Floor && !_nothing[k] && _used[k] == 0) beside.Add(k);
