@@ -307,6 +307,12 @@ export const rc_yard: MapDef = {
       y: 18,
       rot: 0,
       id: "rc_yd_north"
+    },
+    {
+      kind: "wagon",
+      x: 46,
+      y: 15,
+      id: "jobs_board"
     }
   ],
   lights: [
@@ -445,6 +451,10 @@ export const rc_yard: MapDef = {
     rc_yd_north: {
       dialogue: "d_nw_north_track",
       name: "The north track"
+    },
+    jobs_board: {
+      dialogue: "d_jobs_yard_nine",
+      name: "The wagon side"
     }
   },
   spots: {

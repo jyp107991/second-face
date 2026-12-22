@@ -328,6 +328,12 @@ export const ds_rigs: MapDef = {
       kind: "pipe_h",
       x: 35,
       y: 44
+    },
+    {
+      kind: "sign",
+      x: 47,
+      y: 11,
+      id: "jobs_board"
     }
   ],
   lights: [
@@ -459,6 +465,10 @@ export const ds_rigs: MapDef = {
     ds_stump_dive: {
       dialogue: "d_ds_stump",
       name: "The hatch on Stump"
+    },
+    jobs_board: {
+      dialogue: "d_jobs_rigs",
+      name: "The muster panel"
     }
   },
   containers: {

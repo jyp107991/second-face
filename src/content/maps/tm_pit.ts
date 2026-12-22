@@ -531,6 +531,12 @@ export const tm_pit: MapDef = {
       kind: "rock_small",
       x: 14,
       y: 30
+    },
+    {
+      kind: "sign",
+      x: 33,
+      y: 36,
+      id: "jobs_board"
     }
   ],
   lights: [
@@ -744,6 +750,10 @@ export const tm_pit: MapDef = {
     tm_drift: {
       dialogue: "d_tm_drift",
       name: "The old drift"
+    },
+    jobs_board: {
+      dialogue: "d_jobs_number_four",
+      name: "The tally hut"
     }
   },
   containers: {

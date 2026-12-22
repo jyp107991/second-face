@@ -222,6 +222,12 @@ export const rc_halt_e: MapDef = {
       y: 30,
       rot: 3,
       id: "rc_he_bucket"
+    },
+    {
+      kind: "table",
+      x: 21,
+      y: 12,
+      id: "jobs_board"
     }
   ],
   lights: [
@@ -319,6 +325,10 @@ export const rc_halt_e: MapDef = {
     rc_he_bucket: {
       dialogue: "d_tm_bucket_foot",
       name: "The bucket line"
+    },
+    jobs_board: {
+      dialogue: "d_jobs_east_halt",
+      name: "The bench"
     }
   },
   spots: {

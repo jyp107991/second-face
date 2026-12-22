@@ -619,6 +619,12 @@ export const rc_fourways: MapDef = {
       kind: "debris",
       x: 68,
       y: 44
+    },
+    {
+      kind: "sign",
+      x: 32,
+      y: 18,
+      id: "jobs_board"
     }
   ],
   lights: [
@@ -871,6 +877,10 @@ export const rc_fourways: MapDef = {
     rc_fw_road: {
       dialogue: "d_rc_road_sign",
       name: "The road south"
+    },
+    jobs_board: {
+      dialogue: "d_jobs_fourways",
+      name: "The timetable"
     }
   },
   containers: {

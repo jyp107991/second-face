@@ -516,6 +516,12 @@ export const nw_sawtown: MapDef = {
       kind: "lamp_post",
       x: 44,
       y: 16
+    },
+    {
+      kind: "table",
+      x: 42,
+      y: 30,
+      id: "jobs_board"
     }
   ],
   lights: [
@@ -688,6 +694,10 @@ export const nw_sawtown: MapDef = {
     nw_st_railhead: {
       dialogue: "d_nw_railhead",
       name: "The railhead"
+    },
+    jobs_board: {
+      dialogue: "d_jobs_sawtown",
+      name: "The stump"
     }
   },
   containers: {

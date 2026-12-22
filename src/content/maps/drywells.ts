@@ -362,6 +362,12 @@ export const drywells: MapDef = {
       kind: "planter",
       x: 13,
       y: 21
+    },
+    {
+      kind: "sign",
+      x: 26,
+      y: 20,
+      id: "jobs_board"
     }
   ],
   lights: [
@@ -483,6 +489,10 @@ export const drywells: MapDef = {
     pump_2: {
       dialogue: "d_dw_pumps",
       name: "The pumps"
+    },
+    jobs_board: {
+      dialogue: "d_jobs_drywells",
+      name: "The wellhead papers"
     }
   },
   containers: {

@@ -723,6 +723,18 @@ export const ninebridge: MapDef = {
       x: 68,
       y: 26,
       rot: 0
+    },
+    {
+      kind: "sign",
+      x: 28,
+      y: 22,
+      id: "jobs_board"
+    },
+    {
+      kind: "sign",
+      x: 18,
+      y: 22,
+      id: "caravan_post"
     }
   ],
   lights: [
@@ -994,6 +1006,14 @@ export const ninebridge: MapDef = {
     nb_dust_table: {
       dialogue: "d_nb_dust_table",
       name: "The Dust table"
+    },
+    jobs_board: {
+      dialogue: "d_jobs_ninebridge",
+      name: "The span board"
+    },
+    caravan_post: {
+      dialogue: "d_caravan_ninebridge",
+      name: "The caravan post"
     }
   },
   containers: {

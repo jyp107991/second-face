@@ -438,6 +438,12 @@ export const sump: MapDef = {
       kind: "rock_small",
       x: 2,
       y: 34
+    },
+    {
+      kind: "sign",
+      x: 19,
+      y: 20,
+      id: "jobs_board"
     }
   ],
   lights: [
@@ -592,6 +598,10 @@ export const sump: MapDef = {
     sp_crane: {
       dialogue: "d_sp_crane",
       name: "The crane-arm"
+    },
+    jobs_board: {
+      dialogue: "d_jobs_sump",
+      name: "The bucket list"
     }
   },
   containers: {

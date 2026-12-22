@@ -852,6 +852,18 @@ export const shale: MapDef = {
       x: 3,
       y: 24,
       id: "west_sign"
+    },
+    {
+      kind: "sign",
+      x: 29,
+      y: 18,
+      id: "jobs_board"
+    },
+    {
+      kind: "sign",
+      x: 57,
+      y: 31,
+      id: "caravan_post"
     }
   ],
   lights: [
@@ -1014,6 +1026,14 @@ export const shale: MapDef = {
     pike_safe: {
       dialogue: "d_a3_safe",
       name: "Guild strongbox"
+    },
+    jobs_board: {
+      dialogue: "d_jobs_shale",
+      name: "The board by the pump"
+    },
+    caravan_post: {
+      dialogue: "d_caravan_shale",
+      name: "The caravan post"
     }
   },
   containers: {

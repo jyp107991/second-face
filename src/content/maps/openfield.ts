@@ -1194,6 +1194,12 @@ export const openfield: MapDef = {
       kind: "rock_small",
       x: 3,
       y: 6
+    },
+    {
+      kind: "sign",
+      x: 28,
+      y: 17,
+      id: "jobs_board"
     }
   ],
   lights: [
@@ -1385,6 +1391,10 @@ export const openfield: MapDef = {
     of_hall_table: {
       dialogue: "d_ln_table",
       name: "The long table"
+    },
+    jobs_board: {
+      dialogue: "d_jobs_openfield",
+      name: "The kitchen board"
     }
   },
   containers: {

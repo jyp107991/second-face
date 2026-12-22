@@ -454,6 +454,18 @@ export const tollhouse: MapDef = {
       x: 4,
       y: 21,
       rot: 2
+    },
+    {
+      kind: "sign",
+      x: 24,
+      y: 26,
+      id: "jobs_board"
+    },
+    {
+      kind: "sign",
+      x: 10,
+      y: 34,
+      id: "caravan_post"
     }
   ],
   lights: [
@@ -623,6 +635,14 @@ export const tollhouse: MapDef = {
     bike_b: {
       dialogue: "d_th_bikes",
       name: "Outriders' bikes"
+    },
+    jobs_board: {
+      dialogue: "d_jobs_tollhouse",
+      name: "The guild board"
+    },
+    caravan_post: {
+      dialogue: "d_caravan_tollhouse",
+      name: "The caravan post"
     }
   },
   containers: {

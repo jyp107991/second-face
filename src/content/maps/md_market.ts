@@ -614,6 +614,12 @@ export const md_market: MapDef = {
       kind: "lamp_post",
       x: 67,
       y: 42
+    },
+    {
+      kind: "sign",
+      x: 38,
+      y: 28,
+      id: "jobs_board"
     }
   ],
   lights: [
@@ -911,6 +917,10 @@ export const md_market: MapDef = {
     mk_kiosk_sign: {
       dialogue: "d_mk_kiosk_sign",
       name: "A painted board"
+    },
+    jobs_board: {
+      dialogue: "d_jobs_meridian",
+      name: "The market boards"
     }
   },
   containers: {

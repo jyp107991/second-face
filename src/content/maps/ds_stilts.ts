@@ -639,6 +639,12 @@ export const ds_stilts: MapDef = {
       kind: "debris",
       x: 75,
       y: 34
+    },
+    {
+      kind: "sign",
+      x: 39,
+      y: 11,
+      id: "jobs_board"
     }
   ],
   lights: [
@@ -873,6 +879,10 @@ export const ds_stilts: MapDef = {
     ds_seawall: {
       dialogue: "d_ds_seawall",
       name: "The sea wall"
+    },
+    jobs_board: {
+      dialogue: "d_jobs_hamlet_shore",
+      name: "The net post"
     }
   },
   containers: {

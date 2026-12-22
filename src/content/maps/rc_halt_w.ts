@@ -263,6 +263,12 @@ export const rc_halt_w: MapDef = {
       kind: "rock",
       x: 6,
       y: 32
+    },
+    {
+      kind: "sign",
+      x: 18,
+      y: 12,
+      id: "jobs_board"
     }
   ],
   lights: [
@@ -397,6 +403,10 @@ export const rc_halt_w: MapDef = {
     rc_hw_south: {
       dialogue: "d_rc_south",
       name: "The track south"
+    },
+    jobs_board: {
+      dialogue: "d_jobs_west_halt",
+      name: "The ticket window"
     }
   },
   spots: {

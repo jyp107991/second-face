@@ -6,6 +6,8 @@ its map through placed(), which gives the prop standing at the tile its id and t
 (prop kind, x, y, id, name, items, tolls, lock)
 """
 
+from boards import boarded
+
 FINDS = {
     'an_glass': [
         ('car_wreck', 18, 7, 'an_gl_car', 'Car Fused Shut', [['w_arc_pistol', 1], ['a_cell', 4]], 0, 75),
@@ -109,7 +111,8 @@ FINDS = {
 
 
 def placed(m):
-    """The map with its finds: each on a prop that stands there already and has nothing else to it."""
+    """The map with its town's board (boards.py) and its finds: each on a prop that stands there already and has nothing else to it."""
+    boarded(m)
     for kind, x, y, id_, name, items, tolls, lock in FINDS.get(m['id'], []):
         there = [p for p in m['props'] if (p['x'], p['y']) == (x, y)]
         assert len(there) == 1 and there[0]['kind'] == kind and 'id' not in there[0], f"{m['id']}: no plain {kind} at {x},{y} for {id_}"

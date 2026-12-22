@@ -1064,6 +1064,12 @@ export const hs_skirts: MapDef = {
       kind: "barrel",
       x: 27,
       y: 55
+    },
+    {
+      kind: "sign",
+      x: 2,
+      y: 10,
+      id: "jobs_board"
     }
   ],
   lights: [
@@ -1441,6 +1447,10 @@ export const hs_skirts: MapDef = {
     hs_pond_slate: {
       dialogue: "d_hs_pond_slate",
       name: "The Pond's slate"
+    },
+    jobs_board: {
+      dialogue: "d_jobs_skirts",
+      name: "Papers on the lamp hooks"
     }
   },
   containers: {
