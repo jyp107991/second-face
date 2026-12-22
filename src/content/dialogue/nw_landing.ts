@@ -148,8 +148,8 @@ export const d_nw_magda: DialogueDef = {
   start: [{ if: { flag: 'nw_magda_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A woman with a weathered face and a chin with a scar across it, sitting on the Patience\'s deckhouse roof mending a sweep with wire, a black barge under her with nothing on it. "Kowal. The Patience." She pats the roof. "My father\'s, then mine. Then the guild\'s, if I\'m not careful." She looks at the river. "Half a season tied up on a low river and the mooring\'s due, wet or dry."',
-      again: 'Magda, mending the sweep.',
+      text: 'A woman with a weathered face and a chin with a scar across it, wire cuts across both palms from mending a sweep, and a black barge behind her with nothing on it. "Kowal. The Patience." She tips her head at the barge. "My father\'s, then mine. Then the guild\'s, if I\'m not careful." She looks at the river. "Half a season tied up on a low river and the mooring\'s due, wet or dry."',
+      again: 'Magda, wire cuts across her palms.',
       effects: [{ set: 'nw_magda_met' }],
       options: [
         { id: 'magda.river', text: 'Why is the river so low?', next: 'river' },
@@ -159,12 +159,12 @@ export const d_nw_magda: DialogueDef = {
     },
     again: {
       text: [
-        { if: { flag: 'nw_patience', eq: 'seized' }, text: 'Magda on the quay, not on the Patience. The barge has the guild\'s green painted on her bow. "They took her at dawn," Magda says. "For the mooring. I\'m on the winch Monday."' },
-        { if: R('river'), text: 'Magda on the Patience\'s roof, not mending anything. "The mooring\'s due at dawn," she says. "Eighty. I haven\'t got it." She does not ask you for it.' },
-        { if: { any: [R('delivered'), R('wardens')] }, text: '"Patience is paid up," Magda says. "First time in a year." She knocks on the deckhouse roof. "Ride when you like."' },
+        { if: { flag: 'nw_patience', eq: 'seized' }, text: 'Magda is not looking at the Patience. The barge has the guild\'s green painted on her bow. "They took her at dawn," Magda says. "For the mooring. I\'m on the winch Monday."' },
+        { if: R('river'), text: 'Magda, not mending anything. "The mooring\'s due at dawn," she says. "Eighty. I haven\'t got it." She does not ask you for it.' },
+        { if: { any: [R('delivered'), R('wardens')] }, text: '"Patience is paid up," Magda says. "First time in a year." She nods at the barge. "Ride when you like."' },
         { text: '"Mm?" Magda twists the wire.' },
       ],
-      again: 'Magda, on the Patience.',
+      again: 'Magda, by the Patience.',
       options: [
         { id: 'magda.river2', text: 'Why is the river so low?', if: { not: { seen: 'magda.river' } }, next: 'river' },
         { id: 'magda.load2', text: 'Is there work?', if: { all: [RUN_OPEN, { not: CREW }] }, next: 'load' },
@@ -192,8 +192,8 @@ export const d_nw_pryce: DialogueDef = {
   start: [{ if: { flag: 'nw_pryce_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A man in a good coat with the guild\'s green on its cuff, at a desk in the barge office with a ledger open and a cup of something hot. "Factor Pryce. The guild\'s river." He does not get up. "Moorings, tows, the winch, freight. The river is a contract like any other. What can the guild do for you?"',
-      again: 'Pryce, at his ledger.',
+      text: 'A man in a good coat with the guild\'s green on its cuff and ink on the finger he counts with. "Factor Pryce. The guild\'s river." He does not offer you the hand. "Moorings, tows, the winch, freight. The river is a contract like any other. What can the guild do for you?"',
+      again: 'Pryce, at his sums.',
       effects: [{ set: 'nw_pryce_met' }],
       options: [
         { id: 'pryce.load', text: 'Magda Kowal\'s load.', next: 'load' },
@@ -204,11 +204,11 @@ export const d_nw_pryce: DialogueDef = {
     again: {
       text: [
         { if: R('wardens'), text: 'Pryce looks up from the ledger and looks at you for a long time. "The guild has a very long memory," he says pleasantly, "and a very large book."' },
-        { if: R('river'), text: '"The river took a guild load," Pryce says, writing. "The guild will want its mooring from the Patience at dawn. Rivers are not insured."' },
+        { if: R('river'), text: '"The river took a guild load," Pryce says, doing the sum. "The guild will want its mooring from the Patience at dawn. Rivers are not insured."' },
         { if: R('delivered'), text: '"The guild thanks you," says Pryce, and makes a small note.' },
-        { text: '"Yes?" Pryce turns a page.' },
+        { text: '"Yes?" Pryce finishes a sum in his head.' },
       ],
-      again: 'Pryce, at his ledger.',
+      again: 'Pryce, at his sums.',
       options: [
         { id: 'pryce.load2', text: 'Magda Kowal\'s load.', if: { not: { seen: 'pryce.load' } }, next: 'load' },
         { id: 'pryce.winch2', text: 'The men on your winch.', if: { not: { seen: 'pryce.winch' } }, next: 'winch' },
@@ -235,7 +235,7 @@ export const d_nw_emeka: DialogueDef = {
   start: [{ if: { flag: 'nw_emeka_free' }, node: 'free' }, { if: { flag: 'nw_emeka_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A broad man on the winch house\'s capstan bar with four others, walking it round, with an old Ninebridge brand on his wrist and the guild\'s tally tag on a cord at his neck. He talks without stopping walking. "Uzor. On paper." Round. "Eleven months. One to go." Round. "Don\'t let him put you on paper. Whatever you owe. Don\'t."',
+      text: 'A broad man by the winch house\'s capstan bar, wet through with sweat, with an old Ninebridge brand on his wrist and the guild\'s tally tag on a cord at his neck. He talks between breaths. "Uzor. On paper." A breath. "Eleven months. One to go." A breath. "Don\'t let him put you on paper. Whatever you owe. Don\'t."',
       again: 'Emeka, walking the capstan.',
       effects: [{ set: 'nw_emeka_met' }, { learn: 'nw_emeka_paper' }],
       options: [
@@ -262,7 +262,7 @@ export const d_nw_emeka: DialogueDef = {
       again: '"They all walk off, after."',
       options: [{ text: 'Something else.', next: 'again' }],
     },
-    free: { text: 'Emeka on the quay with a sack on his shoulder and no tag at his neck, looking at the river as if he had never seen it from this side. "Thirty Tolls," he says. "That\'s what I was." He shakes your hand, hard. "I\'m going home. Wherever that is now."', again: 'Emeka, with the sack on his shoulder.', options: [bye] },
+    free: { text: 'Emeka has no tag at his neck, and is looking at the river as if he had never seen it from this side. "Thirty Tolls," he says. "That\'s what I was." He shakes your hand, hard. "I\'m going home. Wherever that is now."', again: 'Emeka, no tag at his neck.', options: [bye] },
   },
 };
 

@@ -840,9 +840,9 @@ export const d_ln_car: DialogueDef = {
   nodes: {
     car: {
       text: [
-        { if: F('rc_pilot'), text: 'A warden car on West Halt\'s platform road, its windows plated, its door chained, standing where it has stood since it came in, because the section past West Halt is worked by pilot and no pilotman of West Halt will take it on. Through the slot in its door, Sister Calla, sitting on the bench inside with her hands in her lap. "You came," she says. "You shouldn\'t have. Don\'t get yourself shot for me."' },
-        { if: F('rc_box_nospare'), text: 'A warden car on West Halt\'s platform road, waiting on the section\'s token from Four Ways\' box, which has not come and will not come tonight: the box\'s instrument for this section is down, and there is no spare. Through the slot, Sister Calla, on the bench inside. "They say a wire has to say yes," she says. "It keeps saying nothing. I have been praying to it."' },
-        { text: 'A warden car on West Halt\'s platform road, its windows plated, its door chained, waiting for the seven o\'clock to take it west. Through the slot in its door, Sister Calla, sitting on the bench inside with her hands in her lap. "You came," she says. "You shouldn\'t have. Don\'t get yourself shot for me."' },
+        { if: F('rc_pilot'), text: 'A warden car on West Halt\'s platform road, its windows plated, its door chained, standing where it has stood since it came in, because the section past West Halt is worked by pilot and no pilotman of West Halt will take it on. Through the slot in its door, Sister Calla. "You came," she says. "You shouldn\'t have. Don\'t get yourself shot for me."' },
+        { if: F('rc_box_nospare'), text: 'A warden car on West Halt\'s platform road, waiting on the section\'s token from Four Ways\' box, which has not come and will not come tonight: the box\'s instrument for this section is down, and there is no spare. Through the slot, Sister Calla. "They say a wire has to say yes," she says. "It keeps saying nothing. I have been praying to it."' },
+        { text: 'A warden car on West Halt\'s platform road, its windows plated, its door chained, waiting for the seven o\'clock to take it west. Through the slot in its door, Sister Calla. "You came," she says. "You shouldn\'t have. Don\'t get yourself shot for me."' },
       ],
       again: 'Calla, through the slot.',
       effects: [{ learn: 'ln_car_found' }, { quest: 'q_ln_calla', start: true }],
