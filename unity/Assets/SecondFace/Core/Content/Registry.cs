@@ -41,6 +41,7 @@ namespace SecondFace.Core.Content
         public static Dictionary<string, RoleDef> OutfitRoles = new();
         public static Dictionary<string, FactionLook> FactionLooks = new();
         public static JobsDef Jobs = new();
+        public static RuinsDef Ruins = new();
 
         public static readonly JsonSerializer Strict = new() { MissingMemberHandling = MissingMemberHandling.Error };
         public static readonly JsonSerializer Lenient = new();
@@ -87,6 +88,8 @@ namespace SecondFace.Core.Content
             OutfitRoles = outfits["roles"].ToObject<Dictionary<string, RoleDef>>(Lenient);
             FactionLooks = outfits["factions"].ToObject<Dictionary<string, FactionLook>>(Lenient);
             Jobs = db.Table("jobs").ToObject<JobsDef>(Strict);
+            Ruins = db.Table("ruins").ToObject<RuinsDef>(Strict);
+            foreach (var m in Ruins.Maps) Maps[m.Key] = m.Value;   // (a ruin is a place like any other)
         }
     }
 }

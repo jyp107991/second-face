@@ -57,44 +57,8 @@ namespace SecondFace.Tests
 
         private sealed class End { public string Trail; public bool Check; public bool Fought; public GameState G; public string Status; }
 
-        /// <summary>Every way through a conversation from here, one copy of the game for each.</summary>
-        private static void Talk(GameState g, string tree, string trail, bool check, Action<GameState, string, bool> ended, Func<string, bool> skip = null)
-        {
-            // (a conversation is played again from the top for every branch, as its own state is the runner's)
-            Jobs.Register(g);
-            var from = JsonConvert.SerializeObject(g, SaveManager.Json);
-            void Go(List<string> picks, bool usedCheck)
-            {
-                Assert.That(picks.Count, Is.LessThan(24), $"{tree}: goes round and round: {trail} > {string.Join(" > ", picks)}");
-                var s = JsonConvert.DeserializeObject<GameState>(from, SaveManager.Json);
-                var q = new QuestEngine(Registry.Quests, s);
-                var r = new DialogueRunner(Registry.Dialogues[tree], s, new Host(q));
-                foreach (var c in picks) { r.Choose(c); q.Update(); }
-                if (r.Ended) { ended(s, trail + " > " + string.Join(" > ", picks), usedCheck); return; }
-                var v = r.View();
-                Assert.That(v.Text, Is.Not.Null.And.Not.Empty, $"{tree}: says nothing after {string.Join(" > ", picks)}");
-                Assert.That(v.Text, Does.Not.Contain("{"), $"{tree}: a word left open");
-                var open = v.Options.Where(o => !o.Locked).ToList();
-                Assert.That(open, Is.Not.Empty, $"{tree}: stuck after {string.Join(" > ", picks)}");
-                foreach (var o in v.Options)
-                {
-                    Assert.That(o.Text, Does.Not.Contain("{"), $"{tree}: a word left open in an answer");
-                    if (o.Locked || (skip != null && skip(o.Id)) || picks.Count(x => x == o.Id) > 0) continue;
-                    var passed = usedCheck || (o.CheckLabel != "" && o.CheckMet);
-                    Go(new List<string>(picks) { o.Id }, passed);
-                }
-            }
-            Go(new List<string>(), check);
-        }
-
-        private sealed class Host : DialogueHost
-        {
-            private readonly QuestEngine _q;
-            public Host(QuestEngine q) { _q = q; }
-            public override void QuestStart(string id) => _q.QuestStart(id);
-            public override void QuestStage(string id, string stage) => _q.QuestStage(id, stage);
-            public override void QuestEnd(string id, string status) => _q.QuestEnd(id, status);
-        }
+        private static void Talk(GameState g, string tree, string trail, bool check, Action<GameState, string, bool> ended, Func<string, bool> skip = null) =>
+            TalkThrough.Every(g, tree, trail, check, ended, Jobs.Register, skip);
 
         private static void Update(GameState g) => new QuestEngine(Registry.Quests, g).Update();
 
@@ -249,7 +213,7 @@ namespace SecondFace.Tests
             var g = Nobody(); Jobs.Sync(g);
             var p = g.World.Boards["shale"][1].Paper;
             var q = new QuestEngine(Registry.Quests, g);
-            var r = new DialogueRunner(Registry.Dialogues[Jobs.BoardTree("shale")], g, new Host(q));
+            var r = new DialogueRunner(Registry.Dialogues[Jobs.BoardTree("shale")], g, new TalkThrough.Host(q));
             r.Choose("read_" + p.Id);
             Assert.That(r.View().Text, Does.Contain($"{p.Pay} tolls"));
             r.Choose("take_" + p.Id);

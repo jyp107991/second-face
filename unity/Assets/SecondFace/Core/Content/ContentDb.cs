@@ -16,7 +16,7 @@ namespace SecondFace.Core.Content
         {
             "maps", "npcs", "dialogues", "quests", "items", "perks", "traits", "origins", "chrome", "leads", "conclusions",
             "settlements", "regions", "world_map", "world_events", "road_encounters", "factions", "letters", "sites",
-            "garments", "outfits", "builds", "jobs",
+            "garments", "outfits", "builds", "jobs", "ruins",
         };
 
         private readonly Dictionary<string, JToken> _tables = new();

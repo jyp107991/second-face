@@ -133,6 +133,68 @@ def meander(a, b, seed, amp=0.06, step=420.0):
     return pts
 
 
+def along(pts, t):
+    """The point a share t of the way along a polyline, and the direction there."""
+    lens = [math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]) for i in range(len(pts) - 1)]
+    left = sum(lens) * t
+    for i, l in enumerate(lens):
+        if left <= l or i == len(lens) - 1:
+            dx, dz = (pts[i + 1][0] - pts[i][0]) / l, (pts[i + 1][1] - pts[i][1]) / l
+            return pts[i][0] + dx * left, pts[i][1] + dz * left, dx, dz
+        left -= l
+
+
+def place_ruins(places, roads, rails, rivers, raw, rects):
+    """The ruins by the roads (ruins.json): each as near as can be to where its content says, on whichever side has room,
+    the north for choice (their yards look south). They are added after the control map: the ground under them is what it
+    was, and only levelled when the place is stamped."""
+    ruins = load('ruins')
+    byid = {r['id']: r for r in roads}
+    lines = [(r['width'] / 2 + 5, r['points']) for r in roads] + [(14, r['points']) for r in rails] + [(rivers[0]['width'] / 2 + 60, rivers[0]['points'])]
+    taken = [(p['centre'], p['size'], 130.0) for p in places.values()]
+
+    def texel(x, z):
+        return raw[max(0, min(CH - 1, int(round(z / TEXEL))))][max(0, min(CW - 1, int(round(x / TEXEL))))]
+
+    def clear(x, z, w, d, region):
+        if BIOMES[texel(x, z)[2]] != region: return False      # it stands on its own region's ground
+        if x - w / 2 < coast_x(z) + 340: return False
+        for (cx, cz), (pw, pd), gap in taken:
+            if max(abs(x - cx) - (w + pw) / 2, abs(z - cz) - (d + pd) / 2) < gap: return False
+        rim = [(x - w / 2 + w * i / 4, z + s * d / 2) for i in range(5) for s in (-1, 1)] + [(x + s * w / 2, z - d / 2 + d * i / 4) for i in range(5) for s in (-1, 1)]
+        for gap, pts in lines:
+            if poly_dist(x, z, pts) > gap + math.hypot(w, d): continue
+            if min(poly_dist(px, pz, pts) for px, pz in rim) < gap or poly_dist(x, z, pts) < gap + min(w, d) / 2: return False
+        return True
+
+    for s in ruins['sites']:
+        lay = ruins['maps'][s['id']]['layout']
+        w, d = len(lay[0]) * TILE_M, len(lay) * TILE_M
+        pts = byid[s['road']]['points']
+        found = None
+        for step in range(0, 61):
+            for sign in ((1, -1) if step else (1,)):
+                t = s['along'] + sign * step * 0.004
+                if not 0.03 < t < 0.97: continue
+                x, z, dx, dz = along(pts, t)
+                nx, nz = -dz, dx
+                if nz < 0: nx, nz = -nx, -nz          # the north side first
+                for side in (1, -1):
+                    for off in range(16, 72, 4):
+                        cx, cz = x + side * nx * off, z + side * nz * off
+                        if clear(cx, cz, w, d, s['region']): found = (cx, cz, t, side, off); break
+                    if found: break
+                if found: break
+            if found: break
+        if not found: raise SystemExit(f"no room for {s['id']} on {s['road']}")
+        x, z, t, side, off = found
+        rx, rz, _, _ = along(pts, t)
+        places[s['id']] = {'id': s['id'], 'name': s['name'], 'kind': 'ruin', 'region': s['region'], 'map': s['id'], 'hidden': False, 'offshore': False,
+                           'centre': [round(x, 1), round(z, 1)], 'size': [w, d], 'elevation': round(max(SEA + 1.0, texel(x, z)[0] + 0.5), 2), 'biome': BIOMES[texel(x, z)[2]],
+                           'entryYaw': round(math.degrees(math.atan2(rx - x, rz - z)) % 360, 1)}
+        taken.append(((x, z), (w, d), 260.0))
+
+
 def build():
     regions = load('regions'); wm = load('world_map'); sites = load('sites'); maps = load('maps')
     rects = region_rects(regions)
@@ -276,6 +338,7 @@ def build():
             dx, dz = pts[1][0] - pts[0][0], pts[1][1] - pts[0][1]
             yaw = round(math.degrees(math.atan2(dx, dz)) % 360, 1)
         p['entryYaw'] = yaw
+    place_ruins(places, roads, rails, rivers, raw, rects)
     style_data = bytearray()
     for srow in styles:
         for st in srow:

@@ -89,6 +89,8 @@ namespace SecondFace.Core.World
         public Dictionary<string, List<Quest.JobNail>> Boards = new();
         public Dictionary<string, Quest.JobPaper> Jobs = new();
         public uint? JobSeed;
+        /// <summary>The ruins the player has come to: who and what was in them (P12).</summary>
+        public Dictionary<string, Quest.RuinState> Ruins = new();
 
         public Relation RelationWith(string npc)
         {

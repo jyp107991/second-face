@@ -54,6 +54,8 @@ export interface JobsDef {
 export function validateJobs(j: JobsDef, c: {
   settlements: Record<string, { region?: string }>; items: Record<string, unknown>; maps: Record<string, { spots?: Record<string, unknown> }>;
   factions: Record<string, unknown>; regions: Record<string, unknown>; worldMap: { locations: Record<string, { settlement?: string }> };
+  /** The roles there are clothes for. */
+  roles: Record<string, unknown>;
 }): string[] {
   const errs: string[] = [];
   for (const [id, b] of Object.entries(j.bands)) {
@@ -87,7 +89,8 @@ export function validateJobs(j: JobsDef, c: {
       for (const m of JSON.stringify([t.titles, t.briefs, t.goal, t.words, x]).matchAll(/\{(\w+)(?:\.(\w+))?\}/g)) {
         if (m[2] ? !people.has(m[1]) || !forms.has(m[2].toLowerCase()) : !people.has(m[1]) && !words.has(m[1]) && !player.has(m[1].toLowerCase())) errs.push(`${at}: {${m[0].slice(1, -1)}} is nobody and nothing`);
       }
-      for (const p of Object.values(x.people)) {
+      for (const p of [t.client, ...Object.values(x.people)]) {
+        if (!c.roles[p.role]) errs.push(`${at}: nothing to dress a ${p.role} in`);
         for (const i of [...(p.equip ?? []), ...(p.inventory ?? []).map((e) => e[0])]) if (!c.items[i]) errs.push(`${at}: unknown item ${i}`);
         if (p.spot) for (const m of new Set(Object.values(j.maps))) if (!c.maps[m]?.spots?.[p.spot]) errs.push(`${at}: no spot "${p.spot}" on ${m}`);
       }

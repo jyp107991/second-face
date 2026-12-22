@@ -89,7 +89,7 @@ namespace SecondFace.Core.Quest
     }
 
     /// <summary>What the paper did not say. A scene on the way, its people, and how it can go.</summary>
-    public sealed class JobTwistDef
+    public class JobTwistDef
     {
         [JsonProperty("id")] public string Id;
         [JsonProperty("weight")] public double Weight = 1;

@@ -27,13 +27,13 @@ namespace SecondFace.Core.Quest
         public static string BoardTree(string settlement) => "d_jobs_" + settlement;
         public static string SceneTree(string job) => "d_" + job;
         /// <summary>The flag a job's outcome is kept in.</summary>
-        public static string Flag(string job) => "job." + job.Substring(Prefix.Length);
+        public static string Flag(string job) { var i = job.IndexOf('_'); return job.Substring(0, i) + "." + job.Substring(i + 1); }
 
         private static JobsDef Defs => Registry.Jobs;
 
         // ---- rolling
 
-        private static uint SeedOf(params object[] parts)
+        internal static uint SeedOf(params object[] parts)
         {
             uint h = 2166136261;
             foreach (var p in parts)
@@ -44,7 +44,7 @@ namespace SecondFace.Core.Quest
             return h;
         }
 
-        private static T Weighted<T>(IReadOnlyList<T> items, Func<T, double> weight, Rng rng)
+        internal static T Weighted<T>(IReadOnlyList<T> items, Func<T, double> weight, Rng rng)
         {
             var total = items.Sum(weight);
             var r = rng.Next() * total;
@@ -140,7 +140,7 @@ namespace SecondFace.Core.Quest
             return paper;
         }
 
-        private static JobPerson Person(JobPersonDef d, int band, HashSet<string> taken, Rng rng)
+        internal static JobPerson Person(JobPersonDef d, int band, HashSet<string> taken, Rng rng)
         {
             var male = d.Sex == "m" || (d.Sex != "f" && rng.Chance(Extras.MaleShare(d.Role)));
             var people = Extras.NamePools.Keys.ToList();
@@ -214,6 +214,7 @@ namespace SecondFace.Core.Quest
                     {
                         if (e is JObject o && o.TryGetValue("outcome", out var outcome)) l.Add(new JObject { ["set"] = Flag(p.Id), ["value"] = (string)outcome });
                         else if (e is JObject f && f.ContainsKey("fight")) { l.Add(new JObject { ["set"] = Flag(p.Id) + Fight }); l.Add(new JObject { ["event"] = "combat" }); }
+                        else if (e is JObject r2 && Ruins.Effects(r2, p) is JArray more) foreach (var m in more) l.Add(m);
                         else l.Add(Bind(e, p));
                     }
                     return l;
@@ -228,9 +229,10 @@ namespace SecondFace.Core.Quest
         // ---- what the game plays
 
         public static JobTemplateDef TemplateOf(JobPaper p) => Defs.Templates.Find(t => t.Id == p.Template);
-        public static JobTwistDef TwistOf(JobPaper p) => TemplateOf(p)?.Twists.Find(t => t.Id == p.Twist);
+        public static JobTwistDef TwistOf(JobPaper p) => p.Template == Ruins.Kind ? Ruins.TenantOf(p) : TemplateOf(p)?.Twists.Find(t => t.Id == p.Twist);
+        private static int DcOf(JobPaper p) => p.Template is Ruins.Kind or Ruins.FindKind ? Registry.Ruins.Bands[p.Region].Dc : Defs.Bands[p.Region].Dc;
 
-        private static JObject Is(string flag, string value) => new() { ["flag"] = flag, ["eq"] = value };
+        internal static JObject Is(string flag, string value) => new() { ["flag"] = flag, ["eq"] = value };
 
         /// <summary>What a result pays: a share of what was lodged, never outside the region's band.</summary>
         public static int PayOf(JobPaper p, JobResultDef r)
@@ -291,7 +293,7 @@ namespace SecondFace.Core.Quest
         /// <summary>The checks are written for the Sallow; elsewhere people and things are harder.</summary>
         private static CheckDef Harder(CheckDef c, JobPaper p)
         {
-            if (c != null) c.Dc += Defs.Bands[p.Region].Dc;
+            if (c != null) c.Dc += DcOf(p);
             return c;
         }
 
@@ -327,17 +329,19 @@ namespace SecondFace.Core.Quest
         {
             var x = TwistOf(p);
             var first = x.People.FirstOrDefault(kv => kv.Value.Spot != null).Key;
-            var d = new DialogueDef
-            {
-                Id = SceneTree(p.Id), Owner = first == null ? "narrator" : PersonId(p, first),
-                Start = x.Start.Select(s => new StartDef { Node = s.Node, If = (JObject)Bind(s.If, p) }).ToList(),
-            };
-            foreach (var n in x.Nodes.Properties())
+            return Talk(p, SceneTree(p.Id), first == null ? "narrator" : PersonId(p, first), x.Start, x.Nodes, x.People);
+        }
+
+        /// <summary>A conversation written with a paper's words, as one of the game's own.</summary>
+        internal static DialogueDef Talk(JobPaper p, string id, string owner, List<StartDef> start, JObject nodes, Dictionary<string, JobPersonDef> people)
+        {
+            var d = new DialogueDef { Id = id, Owner = owner, Start = start.Select(s => new StartDef { Node = s.Node, If = (JObject)Bind(s.If, p) }).ToList() };
+            foreach (var n in nodes.Properties())
             {
                 var node = Bind(n.Value, p).ToObject<NodeDef>();
-                if (node.Speaker != null && x.People.ContainsKey(node.Speaker)) node.Speaker = PersonId(p, node.Speaker);
+                if (node.Speaker != null && people.ContainsKey(node.Speaker)) node.Speaker = PersonId(p, node.Speaker);
                 foreach (var o in node.Options) Harder(o.Check, p);
-                if (node.Passives != null) foreach (var v in node.Passives) if (v.Dc != null) v.Dc += Defs.Bands[p.Region].Dc;
+                if (node.Passives != null) foreach (var v in node.Passives) if (v.Dc != null) v.Dc += DcOf(p);
                 d.Nodes[n.Name] = node;
             }
             return d;

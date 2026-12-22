@@ -12,7 +12,7 @@ export const MEND: JobTemplateDef = {
   ],
   goal: 'Walk the line towards {place} and mend what is broken.',
   words: { thing: ['water line', 'pump line', 'lamp wire'], day: ['Tuesday', 'market day', 'the night of the wind'] },
-  client: { role: 'engineer', ages: [30, 64] },
+  client: { role: 'tech', ages: [30, 64] },
   twists: [
     {
       id: 'cut', words: { thing: ['water line', 'pump line'] },
@@ -61,7 +61,7 @@ export const MEND: JobTemplateDef = {
     },
     {
       id: 'neighbour', words: { thing: ['pump line', 'water line'] },
-      people: { neighbour: { role: 'farmer', ages: [48, 70], spot: 'ahead', courage: 30, barks: ['I\'m not stopping you looking.'] } },
+      people: { neighbour: { role: 'settler', ages: [48, 70], spot: 'ahead', courage: 30, barks: ['I\'m not stopping you looking.'] } },
       start: [{ node: 'pump' }],
       nodes: {
         pump: {

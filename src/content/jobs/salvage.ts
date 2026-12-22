@@ -12,7 +12,7 @@ export const SALVAGE: JobTemplateDef = {
   ],
   goal: 'Get {part} out of the {site} on the {place} road.',
   words: { part: ['a pump bearing', 'a filter housing', 'a fuse the size of a hand', 'a good gasket, uncut'], site: ['pumping station', 'cold store', 'print works', 'bus garage'] },
-  client: { role: 'engineer', ages: [30, 62] },
+  client: { role: 'tech', ages: [30, 62] },
   twists: [
     {
       id: 'running',

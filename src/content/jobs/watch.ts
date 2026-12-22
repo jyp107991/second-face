@@ -12,7 +12,7 @@ export const WATCH: JobTemplateDef = {
   ],
   goal: 'Sit up for a night by the {store} on the {place} road.',
   words: { store: ['grain shed', 'smokehouse', 'root cellar', 'fuel store'] },
-  client: { role: 'farmer', ages: [38, 68] },
+  client: { role: 'settler', ages: [38, 68] },
   twists: [
     {
       id: 'youths', words: { store: ['grain shed', 'smokehouse', 'root cellar'] },
@@ -60,7 +60,7 @@ export const WATCH: JobTemplateDef = {
     },
     {
       id: 'partner', words: { store: ['fuel store', 'smokehouse', 'grain shed'] },
-      people: { partner: { role: 'farmer', ages: [40, 66], spot: 'ahead', fights: true, courage: 35, barks: ['It\'s my {store} as well.'] } },
+      people: { partner: { role: 'settler', ages: [40, 66], spot: 'ahead', fights: true, courage: 35, barks: ['It\'s my {store} as well.'] } },
       start: [{ if: { flag: '{job}.sat' }, node: 'key' }, { node: 'dark' }],
       nodes: {
         dark: { speaker: 'narrator', text: 'You sit with your back to the wall of the {store}. There is frost, and there is a moon, and after midnight there is somebody coming down the path who does not mind being seen.', options: [{ text: '(Wait, and watch.)', effects: [{ until: 2 }, { set: '{job}.sat' }], next: 'key' }] },

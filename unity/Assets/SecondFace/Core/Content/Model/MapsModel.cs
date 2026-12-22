@@ -179,7 +179,7 @@ namespace SecondFace.Core.Scene
     }
 
     /// <summary>An authored place: rows of legend characters, props, lights, spawns, exits, people and scripts.</summary>
-    public sealed class MapDef
+    public class MapDef
     {
         [JsonProperty("id")] public string Id;
         [JsonProperty("name")] public string Name;

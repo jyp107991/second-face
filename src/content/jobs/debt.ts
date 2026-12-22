@@ -16,7 +16,7 @@ export const DEBT: JobTemplateDef = {
   twists: [
     {
       id: 'nothing_left',
-      people: { debtor: { role: 'farmer', ages: [30, 58], spot: 'ahead', courage: 25, barks: ['Count the hens if you like. It won\'t take you long.'] } },
+      people: { debtor: { role: 'settler', ages: [30, 58], spot: 'ahead', courage: 25, barks: ['Count the hens if you like. It won\'t take you long.'] } },
       start: [{ node: 'yard' }],
       nodes: {
         yard: {
