@@ -238,6 +238,12 @@ jobs:
               'fight': full('CombatMotionPlayTests CombatQolTests FightMoveTests'),
               'places': full('PlacesPlayTests PlacePlayTests'),
               'hour': full('FirstHourTests'),
+              # (the story played through: each stretch starts from a save of its own, so they go side by side; by test, not by class,
+              # so that a new test of the class runs in the rest)
+              'story1a': full('StoryPlayTests.AGameLoadedAmongEnemies StoryPlayTests.Stretch1 StoryPlayTests.Stretch2 StoryPlayTests.Stretch3'),
+              'story1b': full('StoryPlayTests.Stretch4 StoryPlayTests.Stretch5 StoryPlayTests.Stretch6'),
+              'story2a': full('StoryPlayTests.Second1 StoryPlayTests.Second2'),
+              'story2b': full('StoryPlayTests.Second3 StoryPlayTests.Second4'),
           }
           pick = os.environ['FILTER']
           if pick: out = [{'name': 'picked', 'filter': pick}]
