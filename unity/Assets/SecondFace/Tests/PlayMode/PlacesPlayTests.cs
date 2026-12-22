@@ -218,6 +218,8 @@ namespace SecondFace.Tests
                     var life = markers.Where(m => m.Kind is "npc" or "talk" or "container").Select(m => m.transform.position).ToList();
                     var heart = life.Count > 0 ? life.Aggregate(Vector3.zero, (a, b) => a + b) / life.Count : origin;
                     heart.y = arrive.y;
+                    // (the middle of them can lie in a rock, where no player looks from: then over the one of them nearest to it)
+                    if (life.Count > 0 && !NavMesh.SamplePosition(heart, out _, 2f, NavMesh.AllAreas)) { heart = life.OrderBy(q => new Vector2(q.x - heart.x, q.z - heart.z).sqrMagnitude).First(); heart.y = arrive.y; }
                     var to = heart - arrive; to.y = 0f;
                     var yaw = to.sqrMagnitude > 16f ? Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg : 30f;
                     var views = new List<(string Name, Vector3 At, float Pitch, float Yaw, float Distance)> { ("arrival", arrive, 50f, door.Open(yaw + 20f), 20f) };
