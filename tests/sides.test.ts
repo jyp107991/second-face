@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { DIALOGUES, MAPS, NPCS, QUESTS } from '../src/content';
 import { GLASS_LAYS, GLASS_SIDE_DIALOGUES } from '../src/content/dialogue/side_glass';
 import { LINE_LAYS, LINE_SIDE_DIALOGUES } from '../src/content/dialogue/side_line';
+import { SALLOW_LAYS, SALLOW_SIDE_DIALOGUES } from '../src/content/dialogue/side_sallow';
 import { SHORE_LAYS, SHORE_SIDE_DIALOGUES } from '../src/content/dialogue/side_shore';
 import { TEETH_LAYS, TEETH_SIDE_DIALOGUES } from '../src/content/dialogue/side_teeth';
 import { WET_LAYS, WET_SIDE_DIALOGUES } from '../src/content/dialogue/side_wet';
@@ -387,10 +388,86 @@ describe('the Teeth', () => {
   });
 });
 
+describe('the Sallow, once the road has turned home', () => {
+  const HOME = { a3_open: true };
+  const nine = (p: Play) => {
+    say(p, 'tollhouse', 'd_sq_iskra', "happened to the money", "ask the clerk", '(Go in');
+    say(p, 'tollhouse', 'd_th_clerk', 'four thousand Tolls', 'Something else', 'written to Ninebridge', 'Something else');
+  };
+  const read = (p: Play) => {
+    nine(p);
+    say(p, 'tollhouse', 'd_th_caravan', 'Post 6', 'Something else');
+    say(p, 'tollhouse', 'd_th_clerk', 'Somebody wrote back', "You've stopped writing", 'They\'d better hear');
+    expect(p.g.world.quests.q_a3_pay.stage).toBe('letter');
+  };
+  it('Nine Weeks: theirs, an order, burnt, fought (and stood aside, and talked down)', () => {
+    let p = start({ flags: HOME }); read(p);
+    words(p, 'd_sq_muster', '(Read it out', '(Look at the clerk', 'So what are you', "Then it's yours", '(Help her', '(Walk out');
+    ends(p, 'q_a3_pay', 'theirs');
+    expect(sees('shale', 'd_sh_ruth', p)).toMatch(/ONE TOLL/);
+    expect(sees('tollhouse', 'd_th_sergeant', p)).toMatch(/Sergeant Brecht|by what/);
+
+    p = start({ flags: HOME }); read(p);
+    words(p, 'd_sq_muster', '(Put it back');
+    say(p, 'tollhouse', 'd_th_clerk', 'Call them all');
+    words(p, 'd_sq_muster', '(Read it out', '(Look at the clerk', 'So what are you', "You've got the paper", '(Go and listen', '(Mind how');
+    ends(p, 'q_a3_pay', 'order');
+    expect(sees('tollhouse', 'd_th_clerk', p)).toMatch(/acknowledgement/);
+
+    p = start({ flags: HOME }); read(p);
+    words(p, 'd_sq_muster', '(Look at the brazier', '(No. Fold', '(Look at the brazier', '(Drop it in', '(Walk out');
+    ends(p, 'q_a3_pay', 'burnt');
+    expect(sees('tollhouse', 'd_sq_iskra', p)).toMatch(/Eleven weeks/);
+
+    for (const how of ['aside', 'talk']) {
+      p = start({ flags: HOME }); nine(p);
+      say(p, 'tollhouse', 'd_sq_iskra', "there isn't a reason", 'in the doorway', how === 'aside' ? '(Get out of' : "He'll count it out", '(Let him count', '(Take the envelope');
+      const r = words(p, 'd_sq_muster');
+      expect(r.view()!.options.map((o) => o.text).join()).not.toMatch(/brazier/);
+      words(p, 'd_sq_muster', '(Read it out', '(Look at the clerk', 'So what are you', "You've got the paper", '(Go and listen');
+      expect(words(p, 'd_sq_muster').view()!.text).toBeTruthy();
+      ends(p, 'q_a3_pay', 'order');
+    }
+
+    p = start({ flags: HOME, skill: 0 }); nine(p);
+    say(p, 'tollhouse', 'd_sq_iskra', "there isn't a reason", 'in the doorway', "He'll count it out", "(Don't move out");
+    ends(p, 'q_a3_pay', 'fight');
+    expect(p.g.flags.a3_pay_fight).toBe(true);
+    expect(sees('shale', 'd_sh_ruth', p)).toMatch(/Three of theirs/);
+  });
+  const days = (p: Play) => {
+    say(p, 'wheel', 'd_wh_tulla', 'on this pan a while', 'say something stupid', '(Go and find');
+    say(p, 'wheel', 'd_wh_mirren', "isn't close", 'Something else');
+    say(p, 'wheel', 'd_sq_zuri', '(Leave her');
+    say(p, 'wheel', 'd_wh_sefa', '(Sit down by', 'glad to be here');
+  };
+  const told = (p: Play) => { say(p, 'wheel', 'd_wh_sefa', 'How many days', 'anything you ask', 'They already know', '(Give her your arm'); };
+  it('Four Days: led by the mare, handed on (to either), and kept with a cord', () => {
+    let p = start({ flags: HOME }); days(p);
+    say(p, 'wheel', 'd_wh_mirren', 'horses know the way', 'Something else', 'Put the old mare');
+    words(p, 'd_sq_fire', '(Walk behind', '(Let them go');
+    ends(p, 'q_a3_days', 'led');
+    expect(sees('wheel', 'd_wh_mirren', p)).toMatch(/Teaching/);
+
+    for (const [who, then] of [['Mirren.', /dread/], ['Bisi.', /Not behind her/]] as const) {
+      p = start({ flags: HOME }); days(p); told(p);
+      words(p, 'd_sq_fire', '(Look at the stick', who, '(Walk with');
+      ends(p, 'q_a3_days', 'passed');
+      expect(sees('wheel', 'd_wh_mirren', p)).toMatch(then);
+      expect(sees('wheel', 'd_wh_sefa', p)).toMatch(/You coughed/);
+    }
+
+    p = start({ flags: HOME }); days(p); told(p);
+    words(p, 'd_sq_fire', 'to hand it on', '(Wait for', '(Go on');
+    ends(p, 'q_a3_days', 'cord');
+    expect(sees('wheel', 'd_sq_zuri', p)).toMatch(/She said Zuri/);
+  });
+});
+
 /** The conversations the side quests are made of: their own, and those they are laid into. */
 const TREES = [...new Set([
-  ...[WET_SIDE_DIALOGUES, LINE_SIDE_DIALOGUES, SHORE_SIDE_DIALOGUES, GLASS_SIDE_DIALOGUES, TEETH_SIDE_DIALOGUES].flat().map((d) => d.id),
-  ...[WET_LAYS, LINE_LAYS, SHORE_LAYS, GLASS_LAYS, TEETH_LAYS].flat().map((l) => l.tree),
+  ...[WET_SIDE_DIALOGUES, LINE_SIDE_DIALOGUES, SHORE_SIDE_DIALOGUES, GLASS_SIDE_DIALOGUES, TEETH_SIDE_DIALOGUES, SALLOW_SIDE_DIALOGUES].flat().map((d) => d.id),
+  ...[WET_LAYS, LINE_LAYS, SHORE_LAYS, GLASS_LAYS, TEETH_LAYS, SALLOW_LAYS].flat().map((l) => l.tree),
 ])];
 
 /** Somebody who says anything to anyone in any order: nothing they can say or put off saying may lose them a quest or shut its ends. */
@@ -404,7 +481,7 @@ describe('no side quest can be lost by what is said, or put off', () => {
     const stuck: string[] = [];
     for (let seed = 1; seed <= 24; seed++) {
       let s = seed * 7919; const rnd = (n: number) => { s = (s * 1103515245 + 12345) & 0x7fffffff; return (s >> 8) % n; };
-      const p = start({ skill: seed % 2 ? 0 : 100, tolls: seed % 3 ? 900 : 0 });
+      const p = start({ skill: seed % 2 ? 0 : 100, tolls: seed % 3 ? 900 : 0, flags: QUESTS[id].act === 'a3' ? { a3_open: true } : {} });
       const over = () => { const w = p.g.world.quests[id]; return !!w && w.status !== 'active'; };
       const queue: string[] = [];
       p.q = new QuestEngine(QUESTS, p.g, { event: (e, d) => { if (e === 'dialogue') queue.push((d as { tree: string }).tree); } });

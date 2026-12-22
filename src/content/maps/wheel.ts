@@ -458,6 +458,15 @@ export const wheel: MapDef = {
       def: "npc_wh_04",
       x: 27,
       y: 26
+    },
+    {
+      def: "npc_sq_16",
+      x: 29,
+      y: 21,
+      facing: 1,
+      if: {
+        flag: "a3_open"
+      }
     }
   ],
   extras: [

@@ -895,6 +895,60 @@ export const tollhouse: MapDef = {
       facing: 1
     },
     {
+      def: "npc_sq_15",
+      x: 28,
+      y: 23,
+      facing: 3,
+      if: {
+        all: [
+          {
+            flag: "a3_open"
+          },
+          {
+            not: {
+              flag: "th_fight"
+            }
+          }
+        ]
+      }
+    },
+    {
+      def: "npc_sq_17",
+      x: 27,
+      y: 21,
+      facing: 3,
+      if: {
+        all: [
+          {
+            flag: "a3_open"
+          },
+          {
+            not: {
+              flag: "th_fight"
+            }
+          }
+        ]
+      }
+    },
+    {
+      def: "npc_sq_18",
+      x: 27,
+      y: 26,
+      facing: 3,
+      if: {
+        all: [
+          {
+            flag: "a3_open"
+          },
+          {
+            not: {
+              flag: "th_fight"
+            }
+          }
+        ]
+      }
+    },
+    {
       def: "npc_rd_02",
       id: "raid_vasha",
       schedule: [],

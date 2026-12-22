@@ -9,6 +9,8 @@ const SAW = { team: 'neutral', settlement: 'sawtown' } as const;
 const LINE = { team: 'neutral' } as const;
 const SPN = { team: 'neutral', settlement: 'spindle' } as const;
 const GARNET = { team: 'concern', faction: 'concern', hostileIf: { flag: 'an_keep_fight' } } as const;
+const POST = { team: 'post_nine', faction: 'tollmen', settlement: 'tollhouse', hostileIf: { flag: 'a3_pay_fight' } } as const;
+const RING = { team: 'wheel', settlement: 'wheel', faction: 'wheel' } as const;
 const LOW = { team: 'neutral', settlement: 'low_landing' } as const;
 
 export const SIDE_NPCS: NpcDef[] = [
@@ -92,5 +94,29 @@ export const SIDE_NPCS: NpcDef[] = [
     id: 'npc_sq_14', name: 'Emrys Vance', look: { seed: 6614, frame: 'broad', age: 58, ancestry: 'north_european', over: { hair: { style: 'paint_shaved', color: 0x8a857c }, facialHair: 'moustache', weathering: 0.75 } }, role: 'labourer',
     level: 3, team: 'neutral', settlement: 'number_four', courage: 55, dialogue: 'd_sq_emrys', attrs: { brawn: 7, grit: 8 }, skills: { survival: 40, mechanics: 30 }, tolls: 11, schedule: [],
     barks: ['Twenty minutes.', 'She has us on the ladders again.', 'Wet to the neck.'],
+  },
+  // ---------------------------------------------------------------- the Sallow, once the road has turned home
+  {
+    // corporal of the gate, nine weeks unpaid: takes the toll in eggs
+    id: 'npc_sq_15', name: 'Iskra Dane', look: { seed: 6615, frame: 'broad', age: 29, ancestry: 'mediterranean', over: { hair: { style: 'elvs_unkempt_french_braid', color: 0x2a1c14 }, weathering: 0.5 } }, role: 'guard',
+    level: 6, ...POST, courage: 60, dialogue: 'd_sq_iskra', attrs: { brawn: 6, senses: 6, grit: 7 }, skills: { firearms: 45, melee: 35, speech: 30 }, tolls: 1, equip: ['w_carbine556', 'r_helmet'], inventory: [['a_556', 16]], schedule: [],
+    barks: ['Toll\'s a loaf.', 'Or two eggs.', 'Anything hot?'],
+  },
+  {
+    // the grass under the salt wagon
+    id: 'npc_sq_16', name: 'Zuri', look: { seed: 6616, frame: 'narrow', age: 9, ancestry: 'west_african', over: { hair: { style: 'coily_twa', color: 0x1a1410 } } }, role: 'settler',
+    level: 1, ...RING, courage: 40, dialogue: 'd_sq_zuri', attrs: { senses: 7, wits: 7 }, skills: { survival: 25 }, tolls: 0, schedule: [],
+    barks: ['It\'s grown again.', 'Don\'t tread on it.', 'I\'ve been round eleven times.'],
+  },
+  {
+    // the sergeant's sister's boy
+    id: 'npc_sq_17', name: 'Milo Ferreira', look: { seed: 6617, frame: 'narrow', age: 19, ancestry: 'latin_american', over: { hair: { style: 'cut_messy', color: 0x1e1610 } } }, role: 'guard', minor: true,
+    level: 5, ...POST, courage: 35, dialogue: 'd_sq_wall', attrs: { reflex: 6 }, skills: { firearms: 35 }, tolls: 0, equip: ['w_carbine556', 'r_helmet'], inventory: [['a_556', 16]], schedule: [],
+    barks: ['I\'m awake.', 'Any word?', 'Is that geese?'],
+  },
+  {
+    id: 'npc_sq_18', name: 'Lotte Achterman', look: { seed: 6618, frame: 'broad', age: 34, ancestry: 'north_european', over: { hair: { style: 'cut_crop', color: 0x7a6a50 }, weathering: 0.5 } }, role: 'guard', minor: true,
+    level: 6, ...POST, courage: 55, attrs: { brawn: 7, grit: 6 }, skills: { firearms: 40, melee: 35 }, tolls: 2, equip: ['w_pump', 'r_helmet'], inventory: [['a_12ga', 10]], schedule: [],
+    barks: ['Sixty-three weeks I\'ve been here. And nine for nothing.', 'You can\'t boil a scarf. I\'ve tried.', 'Seventy, he owes me.'],
   },
 ];

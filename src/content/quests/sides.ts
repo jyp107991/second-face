@@ -313,5 +313,65 @@ export const q_tm_rope: QuestDef = {
   },
 };
 
-export const SIDE_QUESTS: QuestDef[] = [q_nw_houses, q_nw_inquest, q_rc_shares, q_rc_ballast, q_ds_bell, q_ds_ear, q_an_register, q_an_keep, q_tm_rope];
+// ---------------------------------------------------------------- the Sallow, the road home
+
+export const q_a3_pay: QuestDef = {
+  id: 'q_a3_pay', title: 'Nine Weeks', act: 'a3', start: 'weeks', xp: 260,
+  routes: [
+    { id: 'theirs', kind: 'talk', label: 'Read them the letter, and let them decide what they are' },
+    { id: 'order', kind: 'knowledge', label: 'Have the clerk write the letter that ought to have come' },
+    { id: 'burnt', kind: 'stealth', label: 'Burn it, and leave them the guard' },
+    { id: 'fight', kind: 'fight', label: 'Stand in the door of the booth at two in the morning' },
+  ],
+  stages: {
+    weeks: {
+      journal: 'Tollhouse 9 has not been paid for nine weeks. They take the toll in eggs now. There are four thousand Tolls in a sealed box under the clerk\'s desk, waiting for a wagon that has stopped coming, and they stand up all night on nothing to see that nobody steals it. Corporal Iskra Dane is owed sixty-three. I said I would ask the clerk why he won\'t open it.',
+      objectives: [
+        { id: 'clerk', text: 'Ask Emmett Sayle about the box', done: K('sq_clerk_box') },
+        { id: 'wrote', text: 'Ask him what Ninebridge says', done: K('sq_clerk_wrote'), optional: true },
+        { id: 'six', text: 'Ask Bettany Kamara what happened at Post 6', done: K('sq_post_six'), optional: true, hidden: true },
+        { id: 'night', text: 'Ask the corporal what happens if there isn\'t a reason', done: K('sq_iskra_night'), optional: true },
+        { id: 'end', text: 'Find out what the clerk is not saying', done: K('sq_letter_read') },
+      ],
+      next: [...ends('a3_pay', 'theirs', 'order', 'burnt', 'fight'), { if: K('sq_letter_read'), stage: 'letter' }],
+    },
+    letter: {
+      journal: 'There was a reply. It came six weeks ago and he has had it in his shirt ever since. The post is discontinued. They have been released, with nothing for the arrears. He could not think how it would go after he had said it.',
+      objectives: [{ id: 'end', text: 'Decide with the clerk what Tollhouse 9 is told', done: F('a3_pay') }],
+      next: ends('a3_pay', 'theirs', 'order', 'burnt', 'fight'),
+    },
+    theirs: { journal: 'I read it to them in the yard. They paid themselves what they were owed and sent the rest back to the guild, with a receipt for one gate. It is a Toll a head now, and children free, and soup on Fridays.', end: 'done' },
+    order: { journal: 'He wrote them the letter that ought to have come, in the hand of a man who never answered him. All arrears to be met from takings, with the guild\'s regret. They all knew. The sergeant said that it seemed to be in order.', end: 'done' },
+    burnt: { journal: 'I put it in the brazier. They have gone back up on the wall to wait. They are very good at waiting.', end: 'done' },
+    fight: { journal: 'Three of them came for the box at two in the morning in their socks, and I was standing in the door. The box is still sealed. Every cent of it is there.', end: 'done' },
+  },
+};
+
+export const q_a3_days: QuestDef = {
+  id: 'q_a3_days', title: 'Four Days', act: 'a3', start: 'nine', xp: 260,
+  routes: [
+    { id: 'led', kind: 'survival', label: 'Put the old mare in front, and let nobody say why' },
+    { id: 'passed', kind: 'talk', label: 'Tell her, and stand by her while she hands on the stick' },
+    { id: 'cord', kind: 'knowledge', label: 'Tell her, and find who will keep the count for her' },
+  ],
+  stages: {
+    nine: {
+      journal: 'Anyone who stops longer than four days is a town: that is the whole law of the Wheel. It has been on this pan for nine. Everyone knows and nobody has said. Bisi thinks a guest might be stupid enough to. She said to ask Mirren about the mare, and then to go and sit by Sefa\'s fire and listen.',
+      objectives: [
+        { id: 'mirren', text: 'Ask Mirren Tarrow about the mare', done: K('sq_mirren_said') },
+        { id: 'fire', text: 'Sit by Sefa Oduya\'s fire and be a guest', done: K('sq_sefa_heard') },
+        { id: 'zuri', text: 'Talk to the child under the wagon', done: K('sq_zuri_knows'), optional: true },
+        { id: 'way', text: 'Ask Mirren whether the horses know the way', done: K('sq_mare_knows'), optional: true, hidden: true },
+        { id: 'day', text: 'Ask Sefa what day it is', done: K('sq_sefa_said'), optional: true, hidden: true },
+        { id: 'end', text: 'Get the Wheel moving again', done: F('a3_days') },
+      ],
+      next: ends('a3_days', 'led', 'passed', 'cord'),
+    },
+    led: { journal: 'We put the old mare in the lead shafts before it was light, and she took them north, and Sefa walked in front with her stick. Nine families looked at each other and said nothing. Mirren will have to teach the bay.', end: 'done' },
+    passed: { journal: 'She stood up at the fire and told them that she was losing them. Then she asked who should have the stick. She walks at the back now, with a girl of nine, and says the names of the pans.', end: 'done' },
+    cord: { journal: 'She told them, and she kept the stick. Zuri has the cord with the knots in it. Every morning a small voice tells Sefa Oduya what day it is, and she says thank you, and leads.', end: 'done' },
+  },
+};
+
+export const SIDE_QUESTS: QuestDef[] = [q_nw_houses, q_nw_inquest, q_rc_shares, q_rc_ballast, q_ds_bell, q_ds_ear, q_an_register, q_an_keep, q_tm_rope, q_a3_pay, q_a3_days];
 void NOT;
