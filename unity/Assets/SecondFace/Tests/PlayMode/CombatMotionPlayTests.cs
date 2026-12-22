@@ -283,7 +283,7 @@ namespace SecondFace.Tests
                     v.OnStance("crouch", play);
                     for (var w = 0f; w < 2f && !started; w += Time.deltaTime) yield return null;
                     if (!started) { wrong.Add($"{id}: cover_down never applied its root ({f.Current})"); continue; }
-                    var row = f.AnchorRow; var at = f.AnchorAt; var facing = f.AnchorFacing; var scale = f.AnchorScale;
+                    var row = f.AnchorRow; var at = f.AnchorAt; var facing = f.AnchorFacing; var way = f.AnchorWay; var scale = f.AnchorScale;
                     var a = f.Animator;
                     var want = a.humanScale * a.transform.lossyScale.y / row.HumanScale;
                     if (Mathf.Abs(a.transform.lossyScale.y - 1.1f) > 1e-4f) wrong.Add($"{id}: the animator's lossy scale {a.transform.lossyScale.y:0.0000}, not 1.1");
@@ -291,7 +291,7 @@ namespace SecondFace.Tests
                     for (var w = 0f; w < 4f && !ended; w += Time.deltaTime) yield return null;
                     if (!ended) { wrong.Add($"{id}: cover_down still applying after 4 s"); continue; }
                     row.At(endT, out var px, out var pz, out _);
-                    double k = a.humanScale * 1.1 / row.HumanScale, r = facing * System.Math.PI / 180.0, c = System.Math.Cos(r), sn = System.Math.Sin(r);
+                    double k = a.humanScale * 1.1 / row.HumanScale, r = way * System.Math.PI / 180.0, c = System.Math.Cos(r), sn = System.Math.Sin(r);
                     var ex = at.x + (px * c + pz * sn) * k; var ez = at.z + (-px * sn + pz * c) * k;
                     var off = new Vector2(endAt.x - (float)ex, endAt.z - (float)ez).magnitude;
                     var unscaled = new Vector2((float)(px * (1.1 - 1.0) * a.humanScale / row.HumanScale), (float)(pz * (1.1 - 1.0) * a.humanScale / row.HumanScale)).magnitude;

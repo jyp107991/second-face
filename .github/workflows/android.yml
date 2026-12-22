@@ -16,20 +16,43 @@ on:
         description: "A playable build: the release (and tag) to publish this run's APK as, e.g. play-walkabout (empty: none)"
         required: false
         default: ''
+      what:
+        description: "What to run: the tests, the APK or both"
+        type: choice
+        options: [all, tests, build]
+        default: all
+      development:
+        description: "A development build (the debug overlay's counters, the profiler)"
+        type: boolean
+        default: false
+      package:
+        description: "The app to install (apk) or the store's bundle (store)"
+        type: choice
+        options: [apk, store]
+        default: apk
+      filter:
+        description: "PlayMode tests to run (Unity's -testFilter: full names, ';' between; empty: every test but Heavy, in slices)"
+        required: false
+        default: ''
+      heavy:
+        description: "Run the filter's Heavy tests too (the whole cast's verdict: EveryPersonStandsAndMovesLikePeople, alone)"
+        type: boolean
+        default: false
 
 concurrency:
   # a release run (dispatched with `release`) has its own group: a later push to the branch must not cancel it. A running
   # test job is never cancelled by a later push (it takes an hour and more; checkpoint pushes every few minutes would cut off
   # every run before it tested anything): later pushes wait, and only the newest waiting one runs next
-  group: android-${{ github.ref }}-${{ inputs.release || 'ci' }}
+  # (tests picked by hand each run by themselves: their names made a group longer than GitHub takes, and the run died unsaid)
+  group: android-${{ github.ref }}-${{ inputs.release || (inputs.filter && github.run_id) || inputs.what || 'ci' }}
   cancel-in-progress: false
 
 jobs:
   build:
     name: Build APK
     runs-on: ubuntu-latest
-    timeout-minutes: 90
-    if: ${{ !cancelled() }}
+    timeout-minutes: 120
+    if: ${{ !cancelled() && inputs.what != 'tests' }}
     permissions:
       contents: read
     steps:
@@ -63,7 +86,13 @@ jobs:
           restore-keys: |
             Library-Android-
 
+      - name: The key builds are signed with until the owner's own is there
+        id: key
+        run: echo "debug=$(base64 -w0 tools/unity/debug.keystore)" >> "$GITHUB_OUTPUT"
+
       - name: Build
+        id: build
+        continue-on-error: true
         uses: game-ci/unity-builder@v4
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
@@ -72,12 +101,67 @@ jobs:
         with:
           projectPath: unity
           targetPlatform: Android
-          androidExportType: androidPackage
+          androidExportType: ${{ inputs.package == 'store' && 'androidAppBundle' || 'androidPackage' }}
           buildName: SecondFace
           versioning: Semantic
-          # a development build until release hardening (P13): the debug overlay's draw-call and memory counters
-          # (BUILD_PLAN §7.4) need one; game-ci's default build script ORs in every BuildOptions name passed here
-          customParameters: -Development
+          # the app as it is released, unless a development build is asked for: the debug overlay's draw-call and memory
+          # counters (BUILD_PLAN §7.4) need one; game-ci's default build script ORs in every BuildOptions name passed here
+          customParameters: ${{ inputs.development && '-Development' || '' }}
+          # the owner's key once it is among the repository's secrets; till then the debug key every Android project shares
+          # (tools/unity/debug.keystore), always the same one, so that a newer build installs over an older and its saves stay
+          androidKeystoreName: signing.keystore
+          androidKeystoreBase64: ${{ secrets.ANDROID_KEYSTORE_BASE64 || steps.key.outputs.debug }}
+          androidKeystorePass: ${{ secrets.ANDROID_KEYSTORE_BASE64 && secrets.ANDROID_KEYSTORE_PASS || 'android' }}
+          androidKeyaliasName: ${{ secrets.ANDROID_KEYSTORE_BASE64 && secrets.ANDROID_KEYALIAS_NAME || 'androiddebugkey' }}
+          androidKeyaliasPass: ${{ secrets.ANDROID_KEYSTORE_BASE64 && secrets.ANDROID_KEYALIAS_PASS || 'android' }}
+
+      # once more, with the Library now warm: on 2026-11-28 the build was lost, 47 minutes in, to Gradle failing to fetch the Android
+      # plugin from Google's repository; the second try fails the job if the fault is ours
+      - name: Wait before a second try
+        if: steps.build.outcome == 'failure'
+        run: sleep $((120 + RANDOM % 120))
+
+      - name: Build, second try
+        if: steps.build.outcome == 'failure'
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: unity
+          targetPlatform: Android
+          androidExportType: ${{ inputs.package == 'store' && 'androidAppBundle' || 'androidPackage' }}
+          buildName: SecondFace
+          versioning: Semantic
+          # the app as it is released, unless a development build is asked for: the debug overlay's draw-call and memory
+          # counters (BUILD_PLAN §7.4) need one; game-ci's default build script ORs in every BuildOptions name passed here
+          customParameters: ${{ inputs.development && '-Development' || '' }}
+          # the owner's key once it is among the repository's secrets; till then the debug key every Android project shares
+          # (tools/unity/debug.keystore), always the same one, so that a newer build installs over an older and its saves stay
+          androidKeystoreName: signing.keystore
+          androidKeystoreBase64: ${{ secrets.ANDROID_KEYSTORE_BASE64 || steps.key.outputs.debug }}
+          androidKeystorePass: ${{ secrets.ANDROID_KEYSTORE_BASE64 && secrets.ANDROID_KEYSTORE_PASS || 'android' }}
+          androidKeyaliasName: ${{ secrets.ANDROID_KEYSTORE_BASE64 && secrets.ANDROID_KEYALIAS_NAME || 'androiddebugkey' }}
+          androidKeyaliasPass: ${{ secrets.ANDROID_KEYSTORE_BASE64 && secrets.ANDROID_KEYALIAS_PASS || 'android' }}
+          allowDirtyBuild: true
+
+      - name: What is in it
+        run: |
+          find build -name '*.apk' -o -name '*.aab' | while read -r f; do
+            ls -l "$f"
+            unzip -lv "$f" | awk '$1 ~ /^[0-9]+$/ && NF >= 8 { split($8, d, "/"); k = d[1] "/" d[2] "/" d[3]; s[k] += $3; n[k]++ } END { for (k in s) printf "%8.1f MB %6d %s\n", s[k] / 1048576, n[k], k }' | sort -rn | head -30
+            unzip -lv "$f" | awk '$1 ~ /^[0-9]+$/ && NF >= 8 { printf "%8.1f MB %s\n", $3 / 1048576, $8 }' | sort -rn | head -60
+          done
+
+      # the release goes on no network, and the store and the player are told so (docs/STORE.md; Editor/Build/OfflineApp)
+      - name: What it asks the phone for
+        if: ${{ !inputs.development }}
+        run: |
+          find build -name '*.apk' | while read -r f; do
+            "$(ls -d /usr/local/lib/android/sdk/build-tools/* | sort -V | tail -1)/aapt2" dump badging "$f" | grep -E "^package|sdkVersion|targetSdk|uses-permission|native-code|application-label:|densities" | tee badging.txt
+            ! grep -E "android.permission.(INTERNET|ACCESS_NETWORK_STATE|ACCESS_WIFI_STATE)" badging.txt || { echo "::error::the app asks for the network"; exit 1; }
+          done
 
       - uses: actions/upload-artifact@v4
         with:
@@ -126,8 +210,46 @@ jobs:
           body: "The Second Face, playable build ${{ steps.tag.outputs.name }} (see docs/PROGRESS.md for what it holds and how to play it). Install SecondFace.apk on an Android phone."
           files: apk/**/*.apk
 
+  # The PlayMode tests in slices, side by side: in one job they took 3 h 40 min (run of 2026-11-28; UiTests an hour of it, the
+  # motion gate 35 min). The last slice is everything the others do not name, so a new test class always runs somewhere.
+  slices:
+    name: The tests to run
+    if: ${{ !cancelled() && inputs.what != 'build' }}
+    runs-on: ubuntu-latest
+    outputs:
+      list: ${{ steps.list.outputs.list }}
+    steps:
+      - id: list
+        env:
+          FILTER: ${{ inputs.filter }}
+        run: |
+          [[ "$FILTER" =~ ^[A-Za-z0-9_.\;]*$ ]] || { echo "::error::a filter holds names and ';' only"; exit 1; }
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os
+          full = lambda names: ['SecondFace.Tests.' + n for n in names.split()]
+          named = {
+              'people': full('HumanMotionGateTests PeopleGateTests PeopleMotionTests PeopleCostTests MotionGateRuleTests GateClockTests'),
+              'pages': full('UiTests CharacterScreenTests TipsPlayTests'),
+              'play': full('BootTests KnockTests KnockPlaythroughTests ChapterOneTests ContentEventsTests PartyTests RoadPlayTests EpilogueTests'),
+              'fight': full('CombatMotionPlayTests CombatQolTests FightMoveTests'),
+              'places': full('PlacesPlayTests PlacePlayTests'),
+              'hour': full('FirstHourTests'),
+          }
+          pick = os.environ['FILTER']
+          if pick: out = [{'name': 'picked', 'filter': pick}]
+          else:
+              out = [{'name': k, 'filter': ';'.join(v)} for k, v in named.items()]
+              out.append({'name': 'rest', 'filter': ';'.join('!' + n for v in named.values() for n in v)})
+          print('list=' + json.dumps(out))
+          PY
+
   test:
-    name: Unity tests and screenshots
+    name: Unity tests (${{ matrix.slice.name }})
+    needs: slices
+    strategy:
+      fail-fast: false
+      matrix:
+        slice: ${{ fromJSON(needs.slices.outputs.list) }}
     runs-on: ubuntu-latest
     # a full pass: the Library's import from a cold cache (half an hour and more since the people and the world grew) plus
     # PlayMode, the people's gate render among them. At 40 min every run since P4.15c was cut off before EditMode finished
@@ -135,7 +257,7 @@ jobs:
     # EditMode (46 min of it), now the Core workflow's. Run 426 (13 place tests added) was cut off at 150 min in PlayMode:
     # raised to 330 until the place tests run in a job of their own (GitHub's limit for a job is 360)
     timeout-minutes: 330
-    if: ${{ !cancelled() }}
+    if: ${{ !cancelled() && needs.slices.result == 'success' }}
     permissions:
       contents: read
       checks: write        # the test runner posts its results as a check run
@@ -166,9 +288,14 @@ jobs:
           restore-keys: |
             Library-Tests-
 
+      # every job signs in to the one Unity account; a dozen at once were refused (2026-12-22, "maximum same user attempt retry count")
+      - name: Take turns at the licence server
+        run: sleep $((RANDOM % 300))
+
       - name: Run PlayMode tests
         uses: game-ci/unity-test-runner@v4
         id: tests
+        continue-on-error: true
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
@@ -179,10 +306,66 @@ jobs:
           # No quotes: GameCI passes them through literally, and a category of "!Heavy" (quotes included) matches
           # nothing, so Unity ran 0 tests and reported success (run 40663317991). Heavy captures run in the
           # session's editor (BUILD_PLAN §7.0).
-          customParameters: -testCategory !Heavy
+          customParameters: ${{ (inputs.heavy && inputs.filter) && ' ' || '-testCategory !Heavy' }} -testFilter ${{ matrix.slice.filter }}
           artifactsPath: test-results
           githubToken: ${{ secrets.GITHUB_TOKEN }}
-          checkName: Unity tests
+          checkName: Unity tests (${{ matrix.slice.name }})
+
+      # a run lost before a test began (Unity's licence server not answering, 2026-12-22) is run once more
+      - name: Did the tests run at all
+        id: ran
+        if: always()
+        run: |
+          if [ -s test-results/playmode-results.xml ]; then echo "results=yes" >> "$GITHUB_OUTPUT"; exit 0; fi
+          # (the licence server was still out 25 seconds later when a try followed at once: give it a few minutes, each job its own)
+          sleep $((180 + RANDOM % 120))
+
+      - name: Run PlayMode tests, second try
+        uses: game-ci/unity-test-runner@v4
+        id: again
+        if: steps.tests.outcome == 'failure' && steps.ran.outputs.results == ''
+        continue-on-error: true
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: unity
+          testMode: playmode
+          # No quotes: GameCI passes them through literally, and a category of "!Heavy" (quotes included) matches
+          # nothing, so Unity ran 0 tests and reported success (run 40663317991). Heavy captures run in the
+          # session's editor (BUILD_PLAN §7.0).
+          customParameters: ${{ (inputs.heavy && inputs.filter) && ' ' || '-testCategory !Heavy' }} -testFilter ${{ matrix.slice.filter }}
+          artifactsPath: test-results
+          githubToken: ${{ secrets.GITHUB_TOKEN }}
+          checkName: Unity tests (${{ matrix.slice.name }})
+
+      - name: Did the second try run
+        id: ran2
+        if: always() && steps.again.outcome == 'failure'
+        run: |
+          if [ -s test-results/playmode-results.xml ]; then echo "results=yes" >> "$GITHUB_OUTPUT"; exit 0; fi
+          sleep $((600 + RANDOM % 300))
+
+      - name: Run PlayMode tests, third try
+        uses: game-ci/unity-test-runner@v4
+        id: last
+        if: steps.again.outcome == 'failure' && steps.ran2.outputs.results == ''
+        continue-on-error: true
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: unity
+          testMode: playmode
+          # No quotes: GameCI passes them through literally, and a category of "!Heavy" (quotes included) matches
+          # nothing, so Unity ran 0 tests and reported success (run 40663317991). Heavy captures run in the
+          # session's editor (BUILD_PLAN §7.0).
+          customParameters: ${{ (inputs.heavy && inputs.filter) && ' ' || '-testCategory !Heavy' }} -testFilter ${{ matrix.slice.filter }}
+          artifactsPath: test-results
+          githubToken: ${{ secrets.GITHUB_TOKEN }}
+          checkName: Unity tests (${{ matrix.slice.name }})
 
       # saved whatever the tests did (a cache saved only on success was never saved once the runs began to time out, and
       # every later run imported from the same old Library)
@@ -203,17 +386,26 @@ jobs:
             [ "${n:-0}" -gt 0 ] || { echo "::error::$mode ran no tests ($f)"; exit 1; }
           done
 
+      - name: Fail if a test failed
+        if: always() && steps.last.outcome != 'success' && steps.again.outcome != 'success' && steps.tests.outcome != 'success'
+        run: |
+          grep -o '<test-case [^>]*result="Failed"[^>]*' test-results/playmode-results.xml | sed 's/.*fullname="\([^"]*\)".*/failed: \1/' || true
+          exit 1
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: Unity-test-results
-          path: test-results
+          name: Unity-test-results-${{ matrix.slice.name }}
+          # (the runner's report, and what the tests themselves write: the gate's verdict and traces)
+          path: |
+            test-results
+            unity/test-results
           retention-days: 14
 
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: Unity-screenshots
+          name: Unity-screenshots-${{ matrix.slice.name }}
           path: unity/Screenshots
           if-no-files-found: warn
           retention-days: 30
