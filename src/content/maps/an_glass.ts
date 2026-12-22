@@ -46,10 +46,6 @@ export const an_glass: MapDef = {
       wallHeight: 4
     }
   },
-  containers: {
-    an_gl_car: { name: "Car Fused Shut", items: [['w_arc_pistol', 1], ['a_cell', 4]], lock: 75 },
-    an_gl_slag: { name: "Slag", items: [['j_an_lens', 2]] },
-  },
   props: [
     {
       kind: "rock",
@@ -59,8 +55,9 @@ export const an_glass: MapDef = {
     {
       kind: "car_wreck",
       x: 18,
-      y: 7, id: 'an_gl_car',
-      rot: 1
+      y: 7,
+      rot: 1,
+      id: "an_gl_car"
     },
     {
       kind: "rock_small",
@@ -85,7 +82,8 @@ export const an_glass: MapDef = {
     {
       kind: "debris",
       x: 4,
-      y: 18, id: 'an_gl_slag'
+      y: 18,
+      id: "an_gl_slag"
     }
   ],
   lights: [
@@ -175,5 +173,30 @@ export const an_glass: MapDef = {
     grade: 0.35,
     mood: "haze",
     sound: "wind"
+  },
+  containers: {
+    an_gl_car: {
+      name: "Car Fused Shut",
+      items: [
+        [
+          "w_arc_pistol",
+          1
+        ],
+        [
+          "a_cell",
+          4
+        ]
+      ],
+      lock: 75
+    },
+    an_gl_slag: {
+      name: "Slag",
+      items: [
+        [
+          "j_an_lens",
+          2
+        ]
+      ]
+    }
   }
 };

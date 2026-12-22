@@ -54,9 +54,6 @@ export const hc_works: MapDef = {
       wallHeight: 3.8
     }
   },
-  containers: {
-    hc_wk_shelf: { name: "Controller Shelf", items: [['j_controller', 3], ['j_electronics', 6], ['u_powercell', 2]], lock: 65 },
-  },
   props: [
     {
       kind: "terminal",
@@ -110,8 +107,9 @@ export const hc_works: MapDef = {
     {
       kind: "shelf",
       x: 45,
-      y: 18, id: 'hc_wk_shelf',
-      rot: 3
+      y: 18,
+      rot: 3,
+      id: "hc_wk_shelf"
     },
     {
       kind: "machine",
@@ -552,5 +550,25 @@ export const hc_works: MapDef = {
     grade: 0.3,
     mood: "grim",
     sound: "hum"
+  },
+  containers: {
+    hc_wk_shelf: {
+      name: "Controller Shelf",
+      items: [
+        [
+          "j_controller",
+          3
+        ],
+        [
+          "j_electronics",
+          6
+        ],
+        [
+          "u_powercell",
+          2
+        ]
+      ],
+      lock: 65
+    }
   }
 };

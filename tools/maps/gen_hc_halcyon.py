@@ -24,6 +24,7 @@ the game's own `goto`, so each map is checked for reachability from every spawn 
 """
 import json, os, re, sys
 from collections import deque
+from finds import placed
 
 ROOT = os.path.join(os.path.dirname(__file__), '..', '..')
 
@@ -545,5 +546,5 @@ OUT.append(hc_works)
 
 for m in OUT:
     with open(os.path.join(ROOT, 'src', 'content', 'maps', f"{m['id']}.ts"), 'w') as f:
-        f.write(f"{HEADER}export const {m['id']}: MapDef = {ts(m)};\n")
+        f.write(f"{HEADER}export const {m['id']}: MapDef = {ts(placed(m))};\n")
     print(m['id'], len(m['layout'][0]), 'x', len(m['layout']))

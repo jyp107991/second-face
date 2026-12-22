@@ -54,10 +54,6 @@ export const rc_kettle: MapDef = {
       wallHeight: 6
     }
   },
-  containers: {
-    rc_kt_crate: { name: "Split Crate", items: [['j_scrap', 5], ['a_12ga', 6]] },
-    rc_kt_strongbox: { name: "Strongbox", items: [['c_knitkit', 1]], tolls: 85, lock: 55 },
-  },
   props: [
     {
       kind: "car_wreck",
@@ -69,12 +65,14 @@ export const rc_kettle: MapDef = {
     {
       kind: "crate",
       x: 22,
-      y: 9, id: 'rc_kt_crate'
+      y: 9,
+      id: "rc_kt_crate"
     },
     {
       kind: "crate",
       x: 18,
-      y: 10, id: 'rc_kt_strongbox'
+      y: 10,
+      id: "rc_kt_strongbox"
     },
     {
       kind: "debris",
@@ -412,5 +410,31 @@ export const rc_kettle: MapDef = {
     grade: 0.3,
     mood: "grim",
     sound: "wind"
+  },
+  containers: {
+    rc_kt_crate: {
+      name: "Split Crate",
+      items: [
+        [
+          "j_scrap",
+          5
+        ],
+        [
+          "a_12ga",
+          6
+        ]
+      ]
+    },
+    rc_kt_strongbox: {
+      name: "Strongbox",
+      items: [
+        [
+          "c_knitkit",
+          1
+        ]
+      ],
+      tolls: 85,
+      lock: 55
+    }
   }
 };

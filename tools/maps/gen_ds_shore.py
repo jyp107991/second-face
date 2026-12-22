@@ -20,6 +20,7 @@ ds_wade — the roadside map for the shore's road and water encounters: a dike r
 """
 import json, os, re, sys
 from collections import deque
+from finds import placed
 
 ROOT = os.path.join(os.path.dirname(__file__), '..', '..')
 
@@ -109,7 +110,7 @@ HEADER = "import type { MapDef } from '../../engine/data/types';\n\n// Generated
 
 def write(m):
     with open(os.path.join(ROOT, 'src', 'content', 'maps', f"{m['id']}.ts"), 'w') as f:
-        f.write(f"{HEADER}export const {m['id']}: MapDef = {ts(m)};\n")
+        f.write(f"{HEADER}export const {m['id']}: MapDef = {ts(placed(m))};\n")
     print(m['id'], len(m['layout'][0]), 'x', len(m['layout']))
 
 

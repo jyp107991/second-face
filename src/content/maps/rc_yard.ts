@@ -98,11 +98,6 @@ export const rc_yard: MapDef = {
       roof: "pitched"
     }
   },
-  containers: {
-    rc_yd_crate: { name: "Boiler Spares", items: [['j_electronics', 2], ['j_wiring', 4], ['u_powercell', 1]], lock: 45 },
-    rc_yd_car: { name: "Dining Car", items: [['c_tin', 3], ['c_bitters', 2], ['t_lamp', 1]], tolls: 12 },
-    rc_yd_van: { name: "Guard's Van", items: [['w_revolver38', 1], ['a_38', 12]], tolls: 28, lock: 50 },
-  },
   props: [
     {
       kind: "machine",
@@ -128,7 +123,8 @@ export const rc_yard: MapDef = {
     {
       kind: "crate",
       x: 16,
-      y: 4, id: 'rc_yd_crate'
+      y: 4,
+      id: "rc_yd_crate"
     },
     {
       kind: "barrel",
@@ -249,7 +245,8 @@ export const rc_yard: MapDef = {
     {
       kind: "car_wreck",
       x: 10,
-      y: 34, id: 'rc_yd_van'
+      y: 34,
+      id: "rc_yd_van"
     },
     {
       kind: "car_wreck",
@@ -264,7 +261,8 @@ export const rc_yard: MapDef = {
     {
       kind: "car_wreck",
       x: 46,
-      y: 34, id: 'rc_yd_car'
+      y: 34,
+      id: "rc_yd_car"
     },
     {
       kind: "car_wreck",
@@ -636,5 +634,58 @@ export const rc_yard: MapDef = {
     grade: 0.3,
     mood: "haze",
     sound: "wind"
+  },
+  containers: {
+    rc_yd_crate: {
+      name: "Boiler Spares",
+      items: [
+        [
+          "j_electronics",
+          2
+        ],
+        [
+          "j_wiring",
+          4
+        ],
+        [
+          "u_powercell",
+          1
+        ]
+      ],
+      lock: 45
+    },
+    rc_yd_car: {
+      name: "Dining Car",
+      items: [
+        [
+          "c_tin",
+          3
+        ],
+        [
+          "c_bitters",
+          2
+        ],
+        [
+          "t_lamp",
+          1
+        ]
+      ],
+      tolls: 12
+    },
+    rc_yd_van: {
+      name: "Guard's Van",
+      items: [
+        [
+          "w_revolver38",
+          1
+        ],
+        [
+          "a_38",
+          12
+        ]
+      ],
+      tolls: 28,
+      lock: 50
+    }
   }
 };
