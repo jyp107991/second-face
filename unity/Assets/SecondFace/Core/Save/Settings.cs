@@ -8,7 +8,8 @@ namespace SecondFace.Core.Save
     /// <summary>
     /// The player's settings (P5.3j, DESIGN_UNITY §5.8; port of ui/settings.ts): how big the words are and how hard they
     /// stand out, how the camera turns under a finger, how hard the fights are (enemy aim and damage only: scarcity and
-    /// checks are never touched), how fast they play, whether heard lines can be skipped, the one-time tips and autosaves
+    /// checks are never touched), how fast they play, whether heard lines can be skipped, the one-time tips, autosaves and
+    /// how loud each part of the sound is
     /// (the quality tiers come with Adaptive Performance, P6.7). Kept beside the saves (<see cref="Load"/>, <see cref="Store"/>); anything unreadable or out of
     /// range reads as the default.
     /// </summary>
@@ -20,6 +21,8 @@ namespace SecondFace.Core.Save
         public static readonly float[] TextScales = { 0.9f, 1f, 1.15f, 1.3f };
         public static readonly string[] Difficulties = { "story", "normal", "hard" };
         public static readonly float[] CombatSpeeds = { 1f, 1.5f, 2f };
+        /// <summary>The steps a volume is offered in (0: off).</summary>
+        public static readonly float[] Volumes = { 0f, 0.25f, 0.5f, 0.75f, 1f };
 
         [JsonProperty("textScale")] public float TextScale = 1f;
         [JsonProperty("highContrast")] public bool HighContrast;
@@ -38,6 +41,12 @@ namespace SecondFace.Core.Save
         /// <summary>Save to the auto slot on beginning, on entering a place and when the app goes to the background.</summary>
         [JsonProperty("autosave")] public bool Autosave = true;
 
+        /// <summary>How loud everything is, and the music, the world's own sounds and what people and things do within it (0..1).</summary>
+        [JsonProperty("volume")] public float Volume = 1f;
+        [JsonProperty("musicVolume")] public float MusicVolume = 0.75f;
+        [JsonProperty("ambienceVolume")] public float AmbienceVolume = 1f;
+        [JsonProperty("effectsVolume")] public float EffectsVolume = 1f;
+
         /// <summary>Enemy hit and damage modifiers by difficulty.</summary>
         public static (int HitMod, double DmgMul) DifficultyMods(string d) =>
             d == "story" ? (-15, 0.6) : d == "hard" ? (8, 1.25) : (0, 1.0);
@@ -52,6 +61,10 @@ namespace SecondFace.Core.Save
             s.TextScale = Nearest(TextScales, s.TextScale, d.TextScale);
             s.TurnSpeed = float.IsNaN(s.TurnSpeed) ? d.TurnSpeed : Math.Clamp(s.TurnSpeed, 0.5f, 2f);
             s.CombatSpeed = Nearest(CombatSpeeds, s.CombatSpeed, d.CombatSpeed);
+            s.Volume = Nearest(Volumes, s.Volume, d.Volume);
+            s.MusicVolume = Nearest(Volumes, s.MusicVolume, d.MusicVolume);
+            s.AmbienceVolume = Nearest(Volumes, s.AmbienceVolume, d.AmbienceVolume);
+            s.EffectsVolume = Nearest(Volumes, s.EffectsVolume, d.EffectsVolume);
             if (Array.IndexOf(Difficulties, s.Difficulty) < 0) s.Difficulty = d.Difficulty;
             return s;
         }

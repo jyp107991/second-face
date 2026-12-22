@@ -117,7 +117,7 @@ namespace SecondFace.Tests
             Assert.That(back.State.Spot.X, Is.EqualTo(12.5f));
             Assert.That(back.State.Spot.CamDistance, Is.EqualTo(18f));
             // the settings are kept in the same place under their own key, and are not a slot
-            var set = new Settings { TextScale = 1.3f, HighContrast = true, Difficulty = "story", TurnSpeed = 1.5f, InvertTurn = true };
+            var set = new Settings { TextScale = 1.3f, HighContrast = true, Difficulty = "story", TurnSpeed = 1.5f, InvertTurn = true, Volume = 0.5f, MusicVolume = 0f };
             await set.Store(backend);
             Assert.That((await sm.List()).Keys, Is.EqualTo(new[] { "quick" }));
             var read = await Settings.Load(backend);
@@ -125,6 +125,7 @@ namespace SecondFace.Tests
             Assert.That(read.HighContrast && read.InvertTurn, Is.True);
             Assert.That(read.Mods, Is.EqualTo((-15, 0.6)));
             Assert.That(read.TurnSpeed, Is.EqualTo(1.5f));
+            Assert.That((read.Volume, read.MusicVolume, read.AmbienceVolume, read.EffectsVolume), Is.EqualTo((0.5f, 0f, 1f, 1f)));
         }
 
         [Test]
@@ -134,11 +135,12 @@ namespace SecondFace.Tests
             Assert.That(Settings.Parse(null).ToJson(), Is.EqualTo(d.ToJson()));
             Assert.That(Settings.Parse("not json").ToJson(), Is.EqualTo(d.ToJson()));
             Assert.That(Settings.Parse("[1,2]").ToJson(), Is.EqualTo(d.ToJson()));
-            var s = Settings.Parse("{\"textScale\": 1.2, \"turnSpeed\": 9, \"difficulty\": \"nightmare\", \"combatSpeed\": 1.4, \"future\": true}");
+            var s = Settings.Parse("{\"textScale\": 1.2, \"turnSpeed\": 9, \"difficulty\": \"nightmare\", \"combatSpeed\": 1.4, \"volume\": 7, \"musicVolume\": -1, \"effectsVolume\": 0.55, \"future\": true}");
             Assert.That(s.TextScale, Is.EqualTo(1.15f), "the nearest offered size");
             Assert.That(s.TurnSpeed, Is.EqualTo(2f), "clamped");
             Assert.That(s.Difficulty, Is.EqualTo("normal"));
             Assert.That(s.CombatSpeed, Is.EqualTo(1.5f));
+            Assert.That((s.Volume, s.MusicVolume, s.AmbienceVolume, s.EffectsVolume), Is.EqualTo((1f, 0f, 1f, 0.5f)));
             Assert.That(Settings.DifficultyMods("hard"), Is.EqualTo((8, 1.25)));
         }
 

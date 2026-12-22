@@ -15,6 +15,8 @@ namespace SecondFace.Game.World
         public DetailSet Details;
         public PlaceSet Places;
         public SkyProfile Sky;
+        /// <summary>The game's recordings (built by Second Face/Build sounds; none: the game is silent).</summary>
+        public SecondFace.Game.Sound.SoundSet Sounds;
         /// <summary>The walkabout's stand-in for the player (a P2 person) and the people standing about the town (step 25),
         /// with the locomotion controller they share (idle at rest, the captured walk and jog by speed).</summary>
         public GameObject Walker;

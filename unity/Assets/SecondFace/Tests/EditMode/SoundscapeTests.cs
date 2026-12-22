@@ -34,7 +34,7 @@ namespace SecondFace.Tests
         public void NothingAsksForAnUnknownKindOfRecording()
         {
             var kinds = new[] { "bed", "loop", "spot", "step", "mus", "sting", "ui", "shot", "hit", "reload", "door", "lock", "crate", "pickup", "coins", "cloth", "eat", "drink", "bandage", "pills",
-                "page", "pen", "tool", "switch", "spark", "trap", "draw", "swing", "throw", "dry", "shell", "body", "explosion", "fire", "dog", "machine", "armour", "ricochet", "whizz" };
+                "page", "pen", "tool", "switch", "spark", "trap", "draw", "swing", "throw", "dry", "shell", "body", "explosion", "fire", "gas", "dog", "machine", "armour", "ricochet", "whizz" };
             foreach (var n in D.Names()) { Assert.That(n, Is.Not.Null.And.Not.Empty); Assert.That(kinds, Does.Contain(n.Split('_')[0]), n); }
             foreach (var set in new[] { D.Regions, D.Settlements, D.Places })
                 foreach (var s in set.SelectMany(x => new[] { x.Value.Day, x.Value.Night }).Where(s => s != null))

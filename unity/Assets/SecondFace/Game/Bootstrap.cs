@@ -116,6 +116,14 @@ namespace SecondFace.Game
             if (Stage.Camera != null) SecondFace.Game.World.Look.Apply(Stage.Camera, World != null ? World.Look : null);   // the look (P4.14 step 6)
             Walkabout = gameObject.AddComponent<Walkabout>();
             Walkabout.Stage = Stage;
+            var sound = Sound.SoundService.Create(transform, World.Sounds, Registry.Sounds, System.Environment.TickCount);
+            if (sound != null)
+            {
+                sound.Stage = Stage; sound.Walkabout = Walkabout;
+                sound.Settings = () => Session?.Settings;
+                sound.Title = () => Title != null && Title.IsOpen;
+                sound.Listen(UI);
+            }
             Walkabout.SetDown += SetDown;
             Walkabout.Said += line => _hud?.Note(line);
             // a fight lost: the game ends; the title offers the last save (the autosave is not overwritten by the defeat)

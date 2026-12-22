@@ -167,7 +167,7 @@ export const SOUNDS: SoundsDef = {
     pickup: 'pickup_', coins: 'coins_', wear: 'cloth_', eat: 'eat', drink: 'drink', bandage: 'bandage', pills: 'pills', mend: 'tool_ratchet',
     switch: 'switch_', spark: 'spark_', trap: 'trap_snap',
     draw: 'draw_weapon', swing: 'swing_', throw: 'throw', dry: 'dry_fire', shell: 'shell_', fall: 'body_fall_', fists: 'hit_fist_',
-    blast: 'explosion_', burn: 'fire_burst', heavy: 'shot_heavy_',
+    blast: 'explosion_', burn: 'fire_burst', gas: 'gas_release_', heavy: 'shot_heavy_',
     dog_near: 'dog_growl_', dog_attack: 'dog_bark_', dog_hurt: 'dog_hurt_', machine_step: 'machine_step_', machine_alert: 'machine_alert', machine_hurt: 'machine_hurt_', machine_down: 'machine_down',
     thunder: 'spot_thunder_', radio: 'loop_radio_static', steam: 'loop_steam', stream: 'loop_stream', saw: 'loop_saw',
   },

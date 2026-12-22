@@ -63,6 +63,12 @@ settings.turn_speed	How far a drag turns it
 settings.invert_turn	Which way it turns
 settings.turn_natural	With the finger
 settings.turn_reversed	Against the finger
+settings.sound	Sound
+settings.volume	Everything
+settings.volume_music	Music
+settings.volume_ambience	The world around you
+settings.volume_effects	Steps, blows and shots
+settings.volume_off	Off
 settings.play	Play
 settings.difficulty	Difficulty
 settings.difficulty_story	Story
