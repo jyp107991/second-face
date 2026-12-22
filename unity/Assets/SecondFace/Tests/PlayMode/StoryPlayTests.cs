@@ -383,6 +383,15 @@ namespace SecondFace.Tests
 
         // ---- a deed
 
+        /// <summary>Whether the same comes of a deed once the one it is done with is up: a word that is only to be had while they sleep is a fault of
+        /// the content's (the story written down knows no beds, so its own hour says nothing of it).</summary>
+        private bool Later(Beat b, double up)
+        {
+            var w = _plan.At(_layout, StoryPlan.Copy(_core.G)); w.G.Minutes += up;
+            return w.Do(b) && w.Beats.FindLast(x => x.Kind == b.Kind && x.Id == b.Id) is { } done
+                && b.Said.Where(x => b.Tree == null || !x.StartsWith(b.Tree + ".", StringComparison.Ordinal)).All(done.Said.Contains);   // (an answer with no name of its own goes by its place on the page, which changes)
+        }
+
         private IEnumerator Deed(Beat b)
         {
             _trod.Clear();
@@ -398,7 +407,7 @@ namespace SecondFace.Tests
             yield return Let(_core.Off(b), "its time of day");
             if (_core.Up(b) is > 0 and var up)
             {
-                Row(b.Minutes >= 0 && up > 180, "hour", b.Id, "about at " + (_core.G.Minutes / 60 % 24).ToString("0.0"), up < 1440 ? $"asleep or away for {up / 60:0.0} h more" : "never about");
+                Row(up >= 1440 || !Later(b, up), "hour", b.Id, "about at " + (_core.G.Minutes / 60 % 24).ToString("0.0"), up < 1440 ? $"asleep or away for {up / 60:0.0} h more" : "never about");
                 if (up < 1440) yield return Let(up, "somebody to be up");
             }
             if (!(b.Kind == Beat.Step && Trod(b)) && _core.Due(b) is > 0 and var due) { Row(false, "hour", b.Map + " " + b.Id, "so already", $"the day brings it in {due / 60:0.0} h"); yield return Let(due, "what the day is to bring"); }
@@ -721,9 +730,37 @@ namespace SecondFace.Tests
             var marker = Post(b.Map, "trigger", b.Id);
             if (marker == null) { Row(true, "trigger", $"{b.Map}.{b.Id}", "is in the place", "is not"); yield break; }
             bool Fired() => _fired.Any(f => f.Map == b.Map && f.Id == b.Id);
-            if (!Fired()) yield return Reach(() => marker != null ? marker.transform.position : (Vector3?)null, b.Id, Mathf.Max(0.6f, Mathf.Min(marker.Size.x, marker.Size.y) * 0.4f), Fired);
+            Vector3? There() => marker != null ? marker.transform.position : (Vector3?)null;
+            if (!Fired()) { yield return Near(There, b.Id, Others(marker)); yield return Afoot(There, b.Id, Mathf.Max(0.6f, Mathf.Min(marker.Size.x, marker.Size.y) * 0.4f), Fired); }
             _acted = true;
             yield return Until(() => Fired() || Asks, 6f);
+        }
+
+        /// <summary>The other triggers of a trigger's map that would go off now: one crossed before it may end what it waits for (a gate come to
+        /// from within, over the ground that says one is inside), so the way to it is taken from a side none of them lies on. Not those it stands
+        /// upon itself.</summary>
+        private List<PlaceMarker> Others(PlaceMarker one)
+        {
+            var map = Here.Map(G); var all = new List<PlaceMarker>();
+            if (!Registry.Maps.TryGetValue(map, out var def) || def.Triggers == null) return all;
+            foreach (var t in def.Triggers)
+                if (t.Id != one.Id && !(t.Once != false && G.Flags.ContainsKey($"trg.{map}.{t.Id}")) && (t.If == null || Logic.Test(t.If, G)) && Post(map, "trigger", t.Id) is { } m && !On(m, one.transform.position)) all.Add(m);
+            return all;
+        }
+
+        /// <summary>Upon a trigger, as the game has it (Triggers).</summary>
+        private static bool On(PlaceMarker m, Vector3 at)
+        {
+            var p = m.transform.InverseTransformPoint(at);
+            return Mathf.Abs(p.x) <= m.Size.x * 0.5f + 0.3f && Mathf.Abs(p.z) <= m.Size.y * 0.5f + 0.3f && Mathf.Abs(p.y) < 6f;
+        }
+
+        private static bool Over(PlaceMarker m, Vector3[] way)
+        {
+            for (var i = 1; i < way.Length; i++)
+                for (float d = 0f, l = Vector3.Distance(way[i - 1], way[i]); d <= l; d += 0.5f)
+                    if (On(m, Vector3.MoveTowards(way[i - 1], way[i], d))) return true;
+            return false;
         }
 
         /// <summary>A place's marker of a map, as the builder set it.</summary>
@@ -832,7 +869,7 @@ namespace SecondFace.Tests
         }
 
         private IEnumerator Near(Func<Vector3> where, string what) => Near(() => (Vector3?)where(), what);
-        private IEnumerator Near(Func<Vector3?> where, string what)
+        private IEnumerator Near(Func<Vector3?> where, string what, List<PlaceMarker> not = null)
         {
             if (where() is not { } far || !Walk.Placed || Walk.Walker == null) yield break;
             var from = Walk.Walker.transform.position; var map = Here.Map(G);
@@ -861,10 +898,10 @@ namespace SecondFace.Tests
                     if (!Side(q.position) || !NavMesh.CalculatePath(q.position, hit.position, NavMesh.AllAreas, path) || path.status != NavMeshPathStatus.PathComplete) continue;
                     var way = 0f; for (var i = 1; i < path.corners.Length; i++) way += Vector3.Distance(path.corners[i - 1], path.corners[i]);
                     // (the side the walker comes from, by a way not much longer than it looks)
-                    var cost = Mathf.Max(0f, way - r) * 4f + Flat(from, q.position) * 0.05f;
+                    var cost = Mathf.Max(0f, way - r) * 4f + Flat(from, q.position) * 0.05f + (not != null ? 1000f * not.Count(m => m != null && Over(m, path.corners)) : 0f);
                     if (way >= r - 2f && cost < least) { least = cost; best = q.position; }
                 }
-                if (best != null) break;
+                if (best != null && least < 1000f) break;
             }
             if (best is not { } spot) { Row(false, "reach", what, "ground to walk on ten metres off", "none with a way to it"); spot = hit.position; }
             yield return Put(spot);
