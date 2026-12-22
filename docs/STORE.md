@@ -10,7 +10,7 @@ Spoiler-free. The app is `com.secondface.game`, "The Second Face". Google's rule
 | 64-bit, IL2CPP | `ProjectSetup.EnsurePlayerSettings` |
 | No network permission | `Editor/Build/OfflineApp.cs`; the build fails if one comes back |
 | Icon, 512 px and Android's two layers | `UI/AppIcon`, drawn by `tools/unity/icon` |
-| Feature graphic, 1024 x 500 | to draw |
+| Feature graphic, 1024 x 500 | `docs/store/feature.png`, drawn by `tools/unity/icon/feature.cjs` |
 | Phone pictures, two at least | after the motion gate is green (the lock: people are in them) |
 | The owner's signing key | the owner (§5) |
 
