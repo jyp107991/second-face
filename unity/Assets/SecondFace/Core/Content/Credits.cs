@@ -51,6 +51,14 @@ namespace SecondFace.Core.Content
                 L("Poly Haven", "Ground, walls, rocks, plants and weapons, by Mateusz Sadek, Ulan Cabanilla, James Ray Cock, Alexander Otterbeck, Will Evarts, Enrique Martín, singaii, Rico Cilliers and others", Zero),
                 L("LonesomeDucky, Lucian Pavel, Jean PFP", "Rifle, revolver and shotgun, from OpenGameArt", Zero),
             } },
+            new Section { Key = "sound", Lines =
+            {
+                L("Scott Buckley (www.scottbuckley.com.au)", "Music: The Weight of Air \u2013 Katabasis I, Hiraeth, Hymn to the Dawn, In This Moment, Machina, Neon, Solace, Shadows and Dust, Ephemera, Permafrost, Signal to Noise, Decoherence", By4 + ". Cut, faded and levelled."),
+                L("Kevin MacLeod (incompetech.com)", "Music: Industrial Cinematic, Master Disorder, Satiate, The Escalation, Night of Chaos, Mirage, Sardana, Crowd Hammer, Stay the Course, Static Motion", By4 + ". Cut, faded and levelled."),
+                L("Jason Shaw (audionautix.com)", "Music: Front Porch Sitter, Cold Morning, On Walden Pond", By4 + ". Cut, faded and levelled."),
+                L("Mike Koenig (SoundBible.com)", "Guns: Pop Clip In, Chambering A Round, Loading Shotgun, Pump Shotgun, 40 Smith Wesson 8x, AR-15 Gunfire, Double Barrel Shotgun Firing, 10 Guage Shotgun, Bullet Whizzing By", By3 + ". Cut, filtered and levelled."),
+                L("USC Cinematic Arts, the Sunset Editorial collection, the field recordists of radio aporee, the National Park Service and the MSU Acoustic Atlas, and others", "Weather, places, steps, doors, blows and animals", "Public domain. The full list is in docs/CREDITS_AUDIO.md."),
+            } },
             new Section { Key = "type", Lines =
             {
                 L("The Barlow Project Authors", "Barlow", "SIL Open Font License 1.1"),

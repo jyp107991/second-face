@@ -104,5 +104,17 @@ namespace SecondFace.Tests
                 "Rocketbox", "FairFace", "ComplexAce", "Olaf Delgado-Friedrichs", "grinsegold", "Barlow", "Literata",
             }) Assert.That(page, Does.Contain(must));
         }
+
+        [Test]
+        public void EverySoundALicenceAsksToBeNamedIsOnThePage()
+        {
+            var page = string.Join("\n", Credits.All.SelectMany(s => s.Lines).Select(l => $"{l.Who} {l.What} {l.Terms}"));
+            var doc = File.ReadAllText(Root("docs/CREDITS_AUDIO.md"));
+            var asked = doc.Substring(0, doc.IndexOf("## 2. ", System.StringComparison.Ordinal));
+            var titles = Regex.Matches(asked, "^- ['\"](.+?)['\"] ", RegexOptions.Multiline).Select(m => m.Groups[1].Value).ToList();
+            Assert.That(titles.Count, Is.GreaterThan(30));
+            foreach (var t in titles) Assert.That(page, Does.Contain(t));
+            foreach (var who in new[] { "Scott Buckley", "Kevin MacLeod (incompetech.com)", "Jason Shaw (audionautix.com)", "Mike Koenig" }) Assert.That(page, Does.Contain(who));
+        }
     }
 }
