@@ -620,6 +620,7 @@ namespace SecondFace.Core.World
         /// <summary>Puts a thing down where it stands clear, else says no.</summary>
         private bool Put(string kind, int look, float x, float z, float yaw, int colours, float around, bool atWall = false, bool over = false, bool across = false, bool dry = false, bool roof = false, bool edge = false)
         {
+            if (_below && kind == "parasol") return false;   // (no sun to keep off)
             // (brick lies only where a wall of brick stood; elsewhere what fell was block and stone)
             if (kind is "bricks" or "rubble" or "rubble_big") { var brick = Brick(x, z); if (kind == "bricks") kind = brick ? kind : "blocks"; else look = brick ? look - look % 3 : look % 3 == 0 ? look + 1 : look; }
             // (a shape the eye knows again comes once in a view)
