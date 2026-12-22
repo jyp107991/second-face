@@ -1329,7 +1329,7 @@ namespace SecondFace.Tests
         /// OnlyTheFightMoves... the first, AnAppliedClipsEnd... the second; each logged at its fight's start.</summary>
         private static readonly uint[] TributeSeeds = { 7u, 20261202u };
 
-        private static IEnumerator TributeFight(System.Action<Walkabout> done, bool weak = true, uint? seed = null, string who = null)
+        internal static IEnumerator TributeFight(System.Action<Walkabout> done, bool weak = true, uint? seed = null, string who = null)
         {
             Bootstrap boot = null;
             yield return BootTests.Boot(x => boot = x);

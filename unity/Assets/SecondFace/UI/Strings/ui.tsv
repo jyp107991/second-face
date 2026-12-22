@@ -45,6 +45,7 @@ photo.done	Done
 photo.taken	Kept with your photographs.
 photo.not_taken	That one did not keep.
 hud.saved	Saved.
+hud.saved_as	Saved: {0}
 hud.not_saved	Not saved.
 hud.no_quicksave	No quicksave yet.
 menu.back	Back
@@ -100,6 +101,7 @@ saves.minutes	{0} min
 saves.auto	Autosave
 saves.quick	Quicksave
 saves.story	Kept by the story
+saves.before_fight	Before the fight
 saves.finished	The end
 saves.slot	Slot {0}
 saves.overwrite	Save over {0}? What it holds now will be gone.

@@ -151,6 +151,7 @@ namespace SecondFace.Game
             Walkabout.Defeated += () => { Walkabout?.End(); OpenTitle(); };
             // the auto slot kept close behind the story (a conversation's end, a fight's start), never more than twice a
             // minute: a fight lost goes back to just before it, not to the morning
+            Walkabout.FightStarting += () => _beforeFight = SaveManager.Serialise(new SaveFile { Version = Migrations.CurrentVersion, Meta = new SaveMeta(), State = Walkabout.Snapshot() });
             Walkabout.Milestone += () =>
             {
                 if (Time.unscaledTime - _autoAt < 30f || Walkabout == null || !Walkabout.Begun || Walkabout.Walker == null) return;
@@ -301,7 +302,7 @@ namespace SecondFace.Game
                 else if (UI != null && UI.Top is PauseScreen pause) pause.Close();
                 else if (UI != null && UI.Top == null) OpenPause();
             };
-            pad.QuickSave += () => _hud?.Note(Strings.Get(Save(Session.Quick) != null ? "hud.saved" : "hud.not_saved"));
+            pad.QuickSave += () => { var kept = Save(Session.Quick); _hud?.Note(kept == null ? Strings.Get("hud.not_saved") : string.IsNullOrEmpty(kept.Title) ? Strings.Get("hud.saved") : Strings.Get("hud.saved_as", kept.Title)); };
             pad.QuickLoad += () => { if (!Load(Session.Quick)) _hud?.Note(Strings.Get("hud.no_quicksave")); };
         }
 
@@ -380,7 +381,11 @@ namespace SecondFace.Game
         public SaveMeta Save(string slot, string title = null)
         {
             if (Session == null || Walkabout == null || !Walkabout.Begun || Walkabout.Walker == null) return null;
-            var g = Walkabout.Snapshot();
+            // (in a fight: the game as it stood when the fight was about to start, whoever asks, the phone putting the game away
+            // among them. Its middle is not in a save, and a game loaded without the fight would be a way out of it)
+            var fighting = Walkabout.Combat != null && Walkabout.Combat.Active && _beforeFight != null;
+            var g = fighting ? SaveManager.Parse(_beforeFight).State : Walkabout.Snapshot();
+            if (fighting) { g.PlaytimeSec = Walkabout.Game.PlaytimeSec; title ??= Strings.Get("saves.before_fight"); }
             var (here, name) = Nearest();
             var meta = new SaveMeta
             {
@@ -390,6 +395,8 @@ namespace SecondFace.Game
             try { return Session.Write(slot, g, meta).Meta; }
             catch (System.Exception e) { Debug.LogWarning($"Bootstrap: the game was not saved to {slot} ({e.Message})"); if (slot == Session.Auto) _hud?.Note(Strings.Get("hud.not_saved"), 6000); return null; }
         }
+
+        private string _beforeFight;
 
         /// <summary>The save the story makes itself before a point of no return (the content's <c>save</c>, <c>{ slot, label }</c>), at
         /// once: the game as it stands before the choice is made. It has a slot of its own that nothing else writes to, whatever the

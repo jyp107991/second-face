@@ -107,6 +107,7 @@ namespace SecondFace.Tests
         [UnityTest, Timeout(3600000)]
         public IEnumerator TheOpeningPlaysThroughOnFoot()
         {
+            using var heard = new StoryErrors();
             yield return KnockTests.NewGame(b => _boot = b);
             var g = Walk.Game;
             Assert.That(g.World.Quests.ContainsKey("q_ch1_knock"), Is.True, "hatch day");
@@ -158,6 +159,7 @@ namespace SecondFace.Tests
             yield return WalkTo(road, "the road out", 3f);
             yield return Shot("kn_play_road");
             Debug.Log("KnockPlaythrough: " + string.Join("; ", _route) + $"; the clock {(_boot.Stage.Clock.Minutes % 1440) / 60.0:0.0} h day {_boot.Stage.Clock.Day}");
+            heard.None();
         }
     }
 }

@@ -92,6 +92,7 @@ namespace SecondFace.Tests
         [UnityTest, Timeout(1800000)]
         public IEnumerator TheRoadToThePaper()
         {
+            using var heard = new StoryErrors();
             Bootstrap boot = null;
             yield return KnockTests.NewGame(b => boot = b);
             var walk = boot.Walkabout;
@@ -135,6 +136,7 @@ namespace SecondFace.Tests
             g.Flags["have_map"] = true;
             walk.Settle();
             Assert.That(g.World.Quests["q_ch1_map"].Status, Is.EqualTo("done"), "the stranger's map in hand ends the paper's quest");
+            heard.None();
         }
     }
 }

@@ -145,6 +145,8 @@ namespace SecondFace.Game.Play
         }
         /// <summary>The story moved on (a conversation closed, a fight is about to start): a moment to keep (the auto slot).</summary>
         public event System.Action Milestone;
+        /// <summary>A fight is about to start: nothing of it has happened yet.</summary>
+        public event System.Action FightStarting;
 
         /// <summary>The barter table open now (null when none).</summary>
         public BarterScreen Trade { get; private set; }
@@ -359,7 +361,7 @@ namespace SecondFace.Game.Play
                 Combat = gameObject.AddComponent<Combat>();
                 Combat.Walkabout = this;
                 Combat.Ended += outcome => { if (outcome == "defeat") Defeated?.Invoke(); else Settle(); };
-                Combat.Starting += () => Milestone?.Invoke();
+                Combat.Starting += () => { FightStarting?.Invoke(); Milestone?.Invoke(); };
             }
             if (Chatter == null) { Chatter = gameObject.AddComponent<Chatter>(); Chatter.Walkabout = this; }
             if (Triggers == null) { Triggers = gameObject.AddComponent<Triggers>(); Triggers.Walkabout = this; }
@@ -388,9 +390,30 @@ namespace SecondFace.Game.Play
             _arriving = null;
             if (Company.Owed(Game)) StartCoroutine(WhoWaits());   // (a game saved with the question still to be asked)
             SetDown?.Invoke();
+            if (spot != null) StartCoroutine(Footed(ticket));
             // a game closed on one of the closing pages goes on with the next
             if (Registry.Dialogues.TryGetValue(Epilogue.Tree, out var pages) && Epilogue.Interrupted(Game, pages))
                 StartCoroutine(TreeAfter(Epilogue.Tree, () => OpenTree(Epilogue.Tree, "")));
+        }
+
+        /// <summary>A saved spot that nobody can stand on any more (a newer build of the game put a wall there, or a file was tampered
+        /// with) does not leave the player stuck: they go to the nearest ground on the same level, or to the place's own
+        /// spawn.</summary>
+        private IEnumerator Footed(int ticket)
+        {
+            while (ticket == _placing && Walker != null && (Nav == null || !Nav.Ready || !Nav.Settled)) yield return null;
+            for (var i = 0; i < 20; i++) yield return null;   // (the walker finds the mesh within its own reach by itself)
+            if (ticket != _placing || Walker == null || Ready || Combat != null && Combat.Active) yield break;
+            var at = Walker.transform.position;
+            if (UnityEngine.AI.NavMesh.SamplePosition(at, out var hit, 10f, UnityEngine.AI.NavMesh.AllAreas) && Mathf.Abs(hit.position.y - at.y) < 1.5f && Walker.Agent.Warp(hit.position))
+            {
+                Debug.LogWarning($"Walkabout: nobody can stand where the game was saved; set down {Vector3.Distance(at, hit.position):0.0} m off");
+                yield break;
+            }
+            Debug.LogWarning("Walkabout: nobody can stand where the game was saved, nor near it; set down at the place's own spawn");
+            Game.Spot = null;
+            Moving?.Invoke(Registry.Maps.TryGetValue(Game.LocationId ?? "", out var map) && !string.IsNullOrEmpty(map.Name) ? map.Name : "");
+            StartCoroutine(Place());
         }
 
         /// <summary>A place is built (it has a prefab to show; the rest stand as bare pads until their kits are made).</summary>
