@@ -160,6 +160,14 @@ namespace SecondFace.Game.UI
             return false;
         }
 
+        /// <summary>The letter that stands for a name: its first, past an article ("A man on the road": M).</summary>
+        public static string Initial(string name)
+        {
+            foreach (var word in (name ?? "").Split(' '))
+                if (word.Length > 0 && !(word is "A" or "a" or "An" or "an" or "The" or "the") && char.IsLetterOrDigit(word[0])) return word.Substring(0, 1).ToUpperInvariant();
+            return string.IsNullOrEmpty(name) ? "" : name.Substring(0, 1).ToUpperInvariant();
+        }
+
         /// <summary>Shows a speaker's face, or their letter while there is none (false).</summary>
         private bool Faced(string speaker)
         {
@@ -182,7 +190,7 @@ namespace SecondFace.Game.UI
             var speaker = _view.Speaker ?? "";
             var name = _nameOf(speaker) ?? speaker;
             _speaker.text = name;
-            _initial.text = string.IsNullOrEmpty(name) ? "" : name.Substring(0, 1).ToUpperInvariant();
+            _initial.text = Initial(name);
             _head.style.display = !Faced(speaker) && string.IsNullOrEmpty(name) ? DisplayStyle.None : DisplayStyle.Flex;   // (nobody speaks: no empty frame over the words)
             _face.style.display = Thing ? DisplayStyle.None : DisplayStyle.Flex;
             // (someone still being dressed as they are spoken to: their letter, then their face when it is there)
