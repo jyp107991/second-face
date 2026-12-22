@@ -58,6 +58,7 @@ namespace SecondFace.Tests
             if (args == null || Array.IndexOf(args, "-runTests") < 0) return false;
             var filter = Filter(args);
             if (string.IsNullOrEmpty(filter)) return false;
+            if (filter.IndexOf("HumanMotionGateTests.ClubHold", StringComparison.Ordinal) >= 0) return true;   // TEMP clubhold (m4after 2026-12-22, branch wip/pick-clubhold only)
             foreach (var name in filter.Split(';'))
             {
                 var ok = false;

@@ -199,6 +199,7 @@ namespace SecondFace.Core.Combat
             // combat set v4.5 (staging combat/v4_6, as v4.5 made it): the throws from a still stance to a still stance, resolved at the release
             // (resolve_at), and the break from the crouched hold into a run on the hold's feet (its travel applied in the take's frame)
             C("throw_full_m_cmu", set: "m", resolve: 73), C("throw_full_f_cmu", RootXZ.Apply, set: "f", resolve: 56),
+            C("throw_full_c_f_cmu", RootXZ.Apply, set: "f", resolve: 56),   // TEMP head44 (m3feet 2026-12-22, branch wip/pick-head44 only)
             C("cover_leave_m_built", y: RootY.Keep, set: "m"), C("cover_leave_f_built", RootXZ.Apply, y: RootY.Keep, set: "f"),
             // the re-stance steps (combat sets v4.3 and v4.4, gate "step"): captured from a still stance to the next, played
             // between two states whose stances differ past G13 (ChooseStep), the root by the min-residual rule (docs/COMBAT.md)
@@ -754,6 +755,24 @@ namespace SecondFace.Core.Combat
             _ => null,
         };
 
+        /// <summary>TEMP clubhold (m4after 2026-12-22, branch wip/pick-clubhold only): a woman stands with the two-handed club as the swordsman whose cut she plays stood before his blows (CMU 02_07,
+        /// 17.80-18.77 s, medians, mirrored onto the main hand; m1melee/w23/PREREG23), and crouches in today's hold.</summary>
+        public static bool HerGuard;
+        public static readonly ReadyHold ClubReadyF = new(-60, -23.5, (-0.124, -0.185, 0.797));
+        /// <summary>The hips over the ground as a share of the body's humanScale (as <c>StanceWidth</c> weighs them): the lowest of the 25 women in the ready's
+        /// loop and the highest in the held crouch's, as the gate recorded them (m4after's PREREG_G6c). Between them the hold goes from the one to the other.</summary>
+        public const double ClubHipsReadyF = 0.8815, ClubHipsCrouchF = 0.3294;
+
+        /// <summary>The hold a body wants now, by how high its hips are (<paramref name="hips"/>, a share of its humanScale). He stood upright: his guard
+        /// says nothing of a crouch, where the hold stays as it was. How fast a hold goes over is <see cref="HoldTowards"/>'s alone.</summary>
+        public static ReadyHold? Hold(Arms a, bool crouched, bool female, double hips)
+        {
+            var h = Hold(a, crouched);
+            if (!HerGuard || !female || a != Arms.Club2 || h is not { } low) return h;
+            var k = Math.Max(0.0, Math.Min(1.0, (hips - ClubHipsCrouchF) / (ClubHipsReadyF - ClubHipsCrouchF)));
+            return new ReadyHold(low.Pitch + (ClubReadyF.Pitch - low.Pitch) * k, low.Across + (ClubReadyF.Across - low.Across) * k, Add(low.Grip, Mul(Sub(ClubReadyF.Grip, low.Grip), k)));
+        }
+
         /// <summary>A direction in the weapon's frame turned into the shoulders' frame by a hold's line (Unity's turns:
         /// across about +Y toward -X, then the pitch about +X tipping +Z down).</summary>
         public static (double X, double Y, double Z) HoldTurn(ReadyHold h, (double X, double Y, double Z) v)
@@ -763,6 +782,30 @@ namespace SecondFace.Core.Combat
             var y1 = Math.Cos(p) * v.Y - Math.Sin(p) * v.Z; var z1 = Math.Sin(p) * v.Y + Math.Cos(p) * v.Z;
             // about Y by the turn: x' = c x + s z, z' = -s x + c z
             return (Math.Cos(a) * v.X + Math.Sin(a) * z1, y1, -Math.Sin(a) * v.X + Math.Cos(a) * z1);
+        }
+
+        /// <summary>How fast a ready hold goes over to another one (deg/s): the arm clearance's own rate back (ArmClearance.Release), so that
+        /// what the arms do between two holds is one motion. (Before, every change passed in one frame: the gun's 5° step across moved the off
+        /// hand 3 cm, the crouched hold for the standing one 17 cm.)</summary>
+        public const double HoldRate = 90.0;
+
+        /// <summary>How far apart two holds are (degrees): the largest of the weapon's tip, its turn across, and the swing of the grip's place
+        /// about the main shoulder.</summary>
+        public static double HoldApart(ReadyHold a, ReadyHold b)
+        {
+            var c = Dot(a.Grip, b.Grip) / Math.Max(1e-12, Len(a.Grip) * Len(b.Grip));
+            return Math.Max(Math.Max(Math.Abs(a.Pitch - b.Pitch), Math.Abs(a.Across - b.Across)), Math.Acos(Math.Max(-1.0, Math.Min(1.0, c))) * 180.0 / Math.PI);
+        }
+
+        /// <summary>The hold laid this frame on its way from the last one laid to the one wanted: how far apart they are
+        /// (<see cref="HoldApart"/>) goes at <see cref="HoldRate"/>, tip, turn and grip in step. For every change of a hold: the gun's turn
+        /// for the off arm's reach (<see cref="PlaceHold"/>), standing to crouched and back, any weapon's.</summary>
+        public static ReadyHold HoldTowards(ReadyHold last, ReadyHold wanted, double dt)
+        {
+            double apart = HoldApart(last, wanted), go = HoldRate * Math.Max(0.0, dt);
+            if (apart <= go) return wanted;
+            var k = go / apart;
+            return new ReadyHold(last.Pitch + (wanted.Pitch - last.Pitch) * k, last.Across + (wanted.Across - last.Across) * k, Add(last.Grip, Mul(Sub(wanted.Grip, last.Grip), k)));
         }
 
         /// <summary>Where a hold puts the main grip on a body (shoulders' frame, m), and the line it holds the weapon on: its
@@ -777,7 +820,7 @@ namespace SecondFace.Core.Combat
         /// line from the shoulder, palm up, so the palm reaches 6-8 % less: grip_off at 0.95 of that reach put the wrist at or
         /// past the arm's full length and the IK straightened the off arm, 2° (CombatMotionPlayTests, 2026-11-17).)</summary>
         public static ((double X, double Y, double Z) Grip, ReadyHold Line) PlaceHold(ReadyHold h, (double X, double Y, double Z) offShoulder,
-            double mainReach, double offArm, (double X, double Y, double Z) gripOff, (double X, double Y, double Z) offPalm)
+            double mainReach, double offArm, (double X, double Y, double Z) gripOff, (double X, double Y, double Z) offPalm, ReadyHold? last = null, double dt = 0.0)
         {
             var grip = Mul(h.Grip, mainReach);
             var most = 0.95 * offArm;
@@ -786,11 +829,13 @@ namespace SecondFace.Core.Combat
             for (var extra = 0; extra <= 15; extra += 5)
             {
                 line = new ReadyHold(h.Pitch, h.Across + extra, h.Grip);
-                if (Len(Sub(Add(grip, HoldTurn(line, wrist)), offShoulder)) <= most) return (grip, line);
+                if (Len(Sub(Add(grip, HoldTurn(line, wrist)), offShoulder)) <= most) break;
             }
+            // (from the hold laid last frame towards this one; none: this one is taken up as it is)
+            if (last is { } was) { line = HoldTowards(was, line, dt); grip = Mul(line.Grip, mainReach); }
             var gap = Sub(Add(grip, HoldTurn(line, wrist)), offShoulder);
             var d = Len(gap);
-            return (Add(grip, Mul(gap, (most - d) / d)), line);
+            return (d <= most ? grip : Add(grip, Mul(gap, (most - d) / d)), line);
         }
 
         private static (double X, double Y, double Z) Add((double X, double Y, double Z) a, (double X, double Y, double Z) b) => (a.X + b.X, a.Y + b.Y, a.Z + b.Z);
