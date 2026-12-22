@@ -190,7 +190,7 @@ namespace SecondFace.Tests
             Application.logMessageReceived += Logged;
             _at = "the app";
             yield return Boot();
-            _core = _plan.Until(from, _layout); _core.Mirror = true; StoryWalk.Arm(_core.G); _given.Clear();
+            _core = _plan.Until(from, _layout); _core.Mirror = true; StoryWalk.Arm(_core.G); _given.Clear(); _early.Clear();
             foreach (var b in _core.Broken) Row(true, "plan", b, "", "");
             if (ByNight(story, which)) yield return Night();
             yield return Resume("the stretch's beginning");
@@ -330,7 +330,10 @@ namespace SecondFace.Tests
             yield return Guarded(Quiet(), what + ": quiet");
             if (Here.Map(G) != map)
             {
-                // (a save keeps the spot; one made in Core has none, and is set down at the place's own spawn)
+                // (a save keeps the spot; one made in Core has none, and is set down at the place's own spawn: what is trodden and met there is
+                // no part of the story, which stands on another of the place's maps)
+                foreach (var f in _fired) Row(false, "trigger", f.Map + "." + f.Id, "", "stood on at the place's own spawn, before the story's map");
+                _heard.Clear(); _fired.Clear(); Align();
                 Walk.Move(new GotoOrder { Location = map });
                 yield return Guarded(Down(), what + ": set down on " + map, 420f);
                 yield return Guarded(Quiet(), what + ": quiet");
@@ -418,6 +421,9 @@ namespace SecondFace.Tests
 
         /// <summary>The triggers trodden since the deed was set out to; the answers given in the stretch so far (their conversation, their name).</summary>
         private readonly HashSet<string> _trod = new(), _given = new();
+        /// <summary>What came about in the stretch because its ground was walked on: the triggers and the conversations they brought. The story may
+        /// have the same later, as a deed of its own (a place walked through at another hour than the plan's).</summary>
+        private readonly HashSet<string> _early = new();
 
         /// <summary>The story has whoever turns on the player fall at once; in the game a fight is with those who are near, and it can end
         /// with some of them away or never come to. They are gone to and fought, as a player would.</summary>
@@ -482,6 +488,7 @@ namespace SecondFace.Tests
                 var up = _core.GaveUp(); var without = _plan.At(_layout, StoryPlan.Copy(_core.G));
                 if (up.Count > 0) without.Falls(up);
                 ahead = _plan.At(_layout, StoryPlan.Copy(without.G));
+                if (deed != null && (deed.Kind == Beat.Step ? _early.Contains(deed.Map + "." + deed.Id) : deed.Tree != null && _early.Contains(deed.Tree))) { Row(false, "plan", what, "", "came about earlier, when its ground was walked on"); yield break; }
                 if (up.Count == 0 || !core(ahead, null)) { Row(true, "plan", what, "can be done", "cannot, as things stand"); yield break; }
                 Row(true, "fight", string.Join(" ", up), "out of the fight is enough", "the story waits for their deaths: " + what);
                 _core.Falls(up); Align();
@@ -495,7 +502,10 @@ namespace SecondFace.Tests
 
             // the same in Core, as it went
             var own = deed is { Kind: Beat.Step } ? deed : null; var before = _core.Beats.Count;
-            var ways = _fired.Where(f => !(own != null && f.Map == own.Map && f.Id == own.Id)).ToList(); var first = ways.Where(f => !f.After).ToList();
+            // (walked into on the way: before the deed was begun, or on the last steps to what it is done with, nothing having been said yet)
+            var here = Here.Map(_core.G); var its = own != null ? _fired.FindIndex(f => f.Map == own.Map && f.Id == own.Id) : -1;
+            bool Before((string Map, string Id, bool After, int Heard) f) => !f.After || f.Heard == 0 && f.Map == here && (own == null || _fired.IndexOf(f) < its);
+            var ways = _fired.Where(f => !(own != null && f.Map == own.Map && f.Id == own.Id)).ToList(); var first = ways.Where(Before).ToList();
             // (each with what was heard till the next, and what has not come up yet)
             var heard = new List<Beat>(); var upto = 0;
             for (var n = 0; n < first.Count; n++)
@@ -511,7 +521,7 @@ namespace SecondFace.Tests
             // (what a trigger on the way brought about already is not done again: whoever was to be talked to came to the player)
             var had = deed != null && deed.Tree != null && first.Count > 0 && _heard.Any(h => h.Tree == deed.Tree) && !heard.Any(h => h.Tree == deed.Tree);
             if (!_core.Finished) { if (core(_core, heard)) heard = _core.Unheard.ToList(); else Row(!had, "plan", what, "done", had ? "came about on the way there" : "cannot be done after what came on the way"); }
-            foreach (var f in ways.Where(f => f.After)) heard = Trodden(f.Map, f.Id, heard);
+            foreach (var f in ways.Where(f => !Before(f))) heard = Trodden(f.Map, f.Id, heard);
             Fought(heard);
             // (conversations: those the story had and the game had not, and the other way about)
             var told = _core.Beats.Skip(before).SelectMany(b => b.Then.Prepend(b)).Where(b => b.Tree != null).Select(b => b.Tree).ToList();
@@ -550,7 +560,8 @@ namespace SecondFace.Tests
             if (_core.Finished) return heard;
             if (Here.Map(_core.G) != map || !_core.Do(new Beat { Kind = Beat.Step, Map = map, Id = id, Then = heard })) { Row(true, "trigger", map + "." + id, "not as things stand", "fired"); return heard; }
             Row(false, "trigger", map + "." + id, "", "walked into on the way");
-            _trod.Add(map + "." + id);
+            _trod.Add(map + "." + id); _early.Add(map + "." + id);
+            foreach (var h in heard) if (h.Tree != null && !_core.Unheard.Contains(h)) _early.Add(h.Tree);
             return _core.Unheard.ToList();
         }
 
@@ -651,6 +662,8 @@ namespace SecondFace.Tests
         {
             yield return Quiet(0.3f);
             _acted = true;
+            // (they came to the player meanwhile, said their piece and went)
+            if (who == null) { Row(!_heard.Any(h => h.Tree == b.Tree), "person", $"{b.Map} {b.Id}", "stays", "left before they were spoken to"); yield break; }
             var heard = _heard.Count;
             Finger(who.GetComponent<Interactable>(), $"{b.Map} {b.Id}");
             Walk.StartCoroutine(Walk.Respond(who.GetComponent<Interactable>(), "talk"));
@@ -939,6 +952,8 @@ namespace SecondFace.Tests
                 frames++;
                 var over = _boot.UI != null ? _boot.UI.Top : null;
                 if (over != top) { top = over; topAt = Now; }
+                // (an answer that asks for the map has it opened: the player's to close)
+                if (over is MapScreen map) { Row(false, "screen", nameof(MapScreen), "", "opened, and closed again"); map.Close(); yield return null; continue; }
                 if (over != null && Walk.Placed && Now - topAt > 20f) { Row(true, "screen", over.GetType().Name, "goes by itself", "stays up"); over.Close(); }
                 if (over != null || Walk.Busy || !Walk.Placed || !Walk.Telling && !Walk.Ready || Walk.People != null && Walk.People.Settling) { since = Now; frames = 0; }
                 yield return null;
