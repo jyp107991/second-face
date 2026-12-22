@@ -113,7 +113,7 @@ orchard = {
     ],
     # the Choir's novices at the rows by day (P4.13 step 5: every place alive with people at their work)
     'extras': [
-        {'count': 3, 'roles': ['pilgrim', 'labourer'], 'faction': 'choir', 'area': {'x': 6, 'y': 8, 'w': 34, 'h': 16}, 'hours': {'from': 6, 'to': 18}},
+        {'count': 3, 'roles': ['pilgrim', 'labourer'], 'faction': 'choir', 'area': {'x': 6, 'y': 8, 'w': 34, 'h': 16}, 'hours': {'from': 6, 'to': 18}, 'barks': ["They're coming on. Look at that.", "Gently. It'll bruise.", 'Mind the roots, there.', "Who's been at the ladder?"]},
     ],
     'ambience': {'indoor': False, 'fogColor': 'hex:0xb8b09a', 'fogDensity': 0.018, 'dust': 0.3, 'grade': 0.62, 'mood': 'peaceful', 'sound': 'wind'},
     'hunting': 0.2,

@@ -127,8 +127,8 @@ md_stacks = {
         {'id': 'lobby', 'x': 29, 'y': 31, 'w': 7, 'h': 4, 'text': 'Block Seven\'s lobby: a concrete hall the height of three floors with a market in it, a board of floor notices, a committee office with a door, and a stairwell in a cage. The lifts are dead; there is a panel beside them that says so in the Plan\'s own words.', 'effects': [{'learn': 'seen_lobby'}]},
     ],
     'extras': [
-        {'count': 6, 'roles': ['settler', 'labourer', 'street', 'tech', 'trader'], 'area': {'x': 1, 'y': 11, 'w': 48, 'h': 18}, 'spots': ['street_fire', 'street_pair_a', 'street_pair_b', 'street_lean', 'yard_sit', 'deck_wait'], 'hours': {'from': 6, 'to': 24}, 'barks': ['Nine\'s dry again. Twelve\'s pumping.', 'Forty floors and the lift says *as per schedule*.', 'Committee meets in the lobby. Everyone shouts; Gudrun writes.', 'Don\'t rent above twenty. The water doesn\'t.']},
-        {'count': 5, 'roles': ['settler', 'labourer', 'street', 'trader'], 'area': {'x': 15, 'y': 31, 'w': 34, 'h': 14}, 'spots': ['stall_sit', 'lobby_bench_a', 'lobby_bench_b', 'lobby_pair_a', 'lobby_pair_b', 'board_read'], 'barks': ['Fitch has water. Fitch always has water; ask him whose.', 'The board says Nine, Twelve and the roof. The board always says that.', 'Stairs. Nine floors. I count them every night.']},
+        {'count': 6, 'roles': ['settler', 'labourer', 'street', 'tech', 'trader'], 'area': {'x': 1, 'y': 11, 'w': 48, 'h': 18}, 'spots': ['street_fire', 'street_pair_a', 'street_pair_b', 'street_lean', 'yard_sit', 'deck_wait'], 'hours': {'from': 6, 'to': 24}, 'barks': ['Below! Mind your head!', 'Has anybody seen a green sock?', 'Thirty-one floors. For an onion.', 'Not above twenty. I said.', "They're running to schedule, are they?"]},
+        {'count': 5, 'roles': ['settler', 'labourer', 'street', 'trader'], 'area': {'x': 15, 'y': 31, 'w': 34, 'h': 14}, 'spots': ['stall_sit', 'lobby_bench_a', 'lobby_bench_b', 'lobby_pair_a', 'lobby_pair_b', 'board_read'], 'barks': ["One more flight. That's a lie.", 'Whose child is this?', "Fitch has water. Don't ask whose.", "Hold the door! Oh. There isn't one."]},
     ],
     'ambience': {'indoor': False, 'fogColor': 'hex:0x8a8e94', 'fogDensity': 0.014, 'dust': 0.2, 'grade': 0.35, 'mood': 'bustling', 'sound': 'murmur'},
 }
@@ -225,7 +225,7 @@ md_stacks_9 = {
         {'id': 'arrive', 'x': 19, 'y': 22, 'w': 9, 'h': 3, 'text': 'Floor nine. A corridor of doors round a dead core, lit by lamps on cables that somebody keeps lit; washing on lines between the lamps; the smell of a hundred stoves. Every door has a number and most have a name chalked under it. 9-14 has neither.', 'effects': [{'learn': 'seen_nine'}]},
     ],
     'extras': [
-        {'count': 5, 'roles': ['settler', 'labourer', 'street'], 'area': {'x': 4, 'y': 4, 'w': 40, 'h': 32}, 'spots': ['corr_n', 'corr_s', 'bench_a', 'bench_b', 'corr_lean', 'corr_e', 'corr_w'], 'barks': ['Nine\'s dry. Twelve\'s pumping. Same every night.', 'Gudrun says the committee\'s meeting. Gudrun\'s been saying.', 'Ulla hears the lifts. Ulla hears everything that\'s stopped.', '9-14\'s been empty since the Ostrows went to the Ring.']},
+        {'count': 5, 'roles': ['settler', 'labourer', 'street'], 'area': {'x': 4, 'y': 4, 'w': 40, 'h': 32}, 'spots': ['corr_n', 'corr_s', 'bench_a', 'bench_b', 'corr_lean', 'corr_e', 'corr_w'], 'barks': ["Don't sit down. You'll live here.", "Who's cooking that?", 'Your turn for the laundry.', "The shaft's warm. It's always warm.", "That's him, back without his hat."]},
     ],
     'ambience': {'indoor': True, 'fogColor': 'hex:0x3a3630', 'fogDensity': 0.02, 'dust': 0.15, 'ambient': {'color': 'hex:0x9a9080', 'intensity': 0.85}, 'grade': 0.4, 'mood': 'peaceful'},
 }
@@ -314,9 +314,9 @@ md_stacks_roof = {
         {'id': 'arrive', 'x': 19, 'y': 25, 'w': 10, 'h': 4, 'text': 'The roof of Block Seven, forty floors up: the whole of Meridian under you in its haze, the Spire a grey needle to the south, the Wall a line, the Sallow beyond it going to nothing. Up here the air moves. A tank on a pad in the middle; beds of real dirt to the west with things growing in them; a deck of trays to the east under an awning, greener, humming. Two groups of people who are not looking at each other.', 'effects': [{'learn': 'seen_roof'}, {'quest': 'q_st_gardens', 'start': True}]},
     ],
     'extras': [
-        {'count': 3, 'roles': ['settler', 'labourer'], 'life': 'hard', 'area': {'x': 4, 'y': 4, 'w': 14, 'h': 30}, 'spots': ['beds_b', 'beds_c', 'beds_bench_a', 'beds_bench_b', 'beds_shed'], 'hours': {'from': 6, 'to': 21}, 'barks': ['Beds are dry by noon. Tank\'s full by six. Do the sum.', 'Twelve pumps at two. I hear it through the floor.', 'Mama Deel grew tomatoes up here the year I was born.']},
-        {'count': 2, 'roles': ['tech', 'labourer', 'street'], 'area': {'x': 28, 'y': 6, 'w': 14, 'h': 14}, 'spots': ['trays_a', 'trays_c', 'trays_post'], 'hours': {'from': 8, 'to': 24}, 'barks': ['Trays don\'t need dirt. Trays need the tank.', 'Latch comes Thursdays. Don\'t talk to Latch.']},
-        {'count': 2, 'roles': ['street', 'drifter'], 'life': 'hard', 'area': {'x': 28, 'y': 28, 'w': 14, 'h': 8}, 'spots': ['edge_fire', 'edge_a', 'edge_b', 'edge_view'], 'barks': ['Best view in Meridian and nobody comes up for it.', 'You can see the Sink from here if you know where it isn\'t.']},
+        {'count': 3, 'roles': ['settler', 'labourer'], 'life': 'hard', 'area': {'x': 4, 'y': 4, 'w': 14, 'h': 30}, 'spots': ['beds_b', 'beds_c', 'beds_bench_a', 'beds_bench_b', 'beds_shed'], 'hours': {'from': 6, 'to': 21}, 'barks': ['Bring up some dirt, next time.', 'Come on, then. Come on, my beauty.', 'Mind that cane.', 'It leaned. I saw it lean.']},
+        {'count': 2, 'roles': ['tech', 'labourer', 'street'], 'area': {'x': 28, 'y': 6, 'w': 14, 'h': 14}, 'spots': ['trays_a', 'trays_c', 'trays_post'], 'hours': {'from': 8, 'to': 24}, 'barks': ['Eleven. Eleven. Eleven.', "It's Thursday. Look busy.", 'Mind the pipes, there.', 'Whose is this tomato?']},
+        {'count': 2, 'roles': ['street', 'drifter'], 'life': 'hard', 'area': {'x': 28, 'y': 28, 'w': 14, 'h': 8}, 'spots': ['edge_fire', 'edge_a', 'edge_b', 'edge_view'], 'barks': ['Best view in Meridian.', 'Hold on to your hat.', "There! That's our window.", "It's all down, from here."]},
     ],
     'ambience': {'indoor': False, 'fogColor': 'hex:0xc8c4bc', 'fogDensity': 0.008, 'dust': 0.1, 'grade': 0.2, 'mood': 'bright', 'sound': 'wind'},
 }
