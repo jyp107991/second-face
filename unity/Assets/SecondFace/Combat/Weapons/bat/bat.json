@@ -84,6 +84,12 @@
    0.0,
    -0.0
   ],
+  "main_m": [
+   -0.0001,
+   0.0008,
+   0.176
+  ],
+  "note_m": "a man's main hand, 17.6 cm above the off one: the captured man's own hold, the palms of CMU 02_07 along the haft (16.9-17.8 cm, middle 17.6, through the cut he is seen in; 2026-12-22); 9.0 cm was set by hand and drew his left upper arm onto the chest. A woman's stays at main",
   "note": "as real right-handed people hold a bat or an axe (the actors of CMU 80_71, 124_07 and 79_01): the dominant right hand toward the head, the off hand at the butt; the nulls grip_main and grip_off stay where the model has them (the fit's evidence), the hands hold the other way round (2026-11-18)"
  }
 }

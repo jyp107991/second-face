@@ -380,7 +380,7 @@ namespace SecondFace.Game.Fighting
             Held = held;
             if (_a != null && _a.runtimeAnimatorController != null) _a.SetInteger(ArmsId, (int)held.Arms);
             if (!held.Shown || Set == null) return;
-            _w = Set.WeaponOf(held.Model);
+            _w = Set.WeaponOf(held.Model)?.For(Female || !CombatMotion.HoldPick);   // TEMP hold pick: the switch
             if (_w?.Prefab == null) return;
             _weapon = Make(_w, held.Variant);
             if (inHand) Draw(); else Sheathe();
@@ -425,7 +425,8 @@ namespace SecondFace.Game.Fighting
             InHand = false;
             if (!_holsters.TryGetValue(Held.Arms, out var h) || h.Bone == null) { _weapon.SetActive(false); return; }
             _weapon.SetActive(true);
-            Attach(_weapon.transform, h.Bone, h.Pos, h.Rot);
+            // (a hold of his own moves the weapon's frame along it: on the back it hangs where it did)
+            Attach(_weapon.transform, h.Bone, h.Pos + (_w != null ? h.Bone.InverseTransformVector(h.Bone.rotation * h.Rot * _w.Moved) : Vector3.zero), h.Rot);
         }
 
         private static void Attach(Transform t, Transform bone, Vector3 localPos, Quaternion localRot)
@@ -447,7 +448,7 @@ namespace SecondFace.Game.Fighting
             go.transform.localScale = Vector3.one;
             var box = go.AddComponent<BoxCollider>();
             var len = _w != null && _w.Length > 0.05f ? _w.Length : 0.4f;
-            box.size = new Vector3(0.05f, 0.08f, len); box.center = new Vector3(0f, 0f, len * 0.4f);
+            box.size = new Vector3(0.05f, 0.08f, len); box.center = new Vector3(0f, 0f, len * 0.4f) - (_w != null ? _w.Moved : Vector3.zero);
             var rb = go.AddComponent<Rigidbody>();
             rb.mass = 2.5f;
             rb.AddForce((Front * 0.6f + Vector3.up * 0.4f), ForceMode.VelocityChange);

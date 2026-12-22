@@ -1126,6 +1126,7 @@ namespace SecondFace.EditorTools
                     Id = id, HasOff = pts?["grip_off"] != null, HasMuzzle = pts?["muzzle"] != null,
                     GripOff = hands?["off"] != null ? V(hands["off"]) - main : P("grip_off"), Muzzle = P("muzzle"), Tip = pts?["tip"] != null ? P("tip") : P("muzzle"),
                     HasButt = pts?["butt"] != null, Butt = P("butt"),
+                    MainM = hands?["main_m"] != null ? V(hands["main_m"]) - main : Vector3.zero,
                     PointNames = pts != null ? pts.Properties().Select(x => x.Name).ToArray() : new string[0],
                 };
                 w.PointsAt = w.PointNames.Select(P).ToArray();

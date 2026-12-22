@@ -64,6 +64,10 @@ namespace SecondFace.EditorTools
                 log.AppendLine(string.Format(CultureInfo.InvariantCulture, "{0}: {1}, {2:0.0000} s, {3} skeletons' turns, beats {4}", state, clip, f.Length, f.Turns.Length,
                     string.Join(" ", f.Events.Select((e, i) => e + "@" + f.Times[i].ToString("0.000", CultureInfo.InvariantCulture)))));
             }
+            // TEMP hold pick: the two holds as built
+            var bat = set.WeaponOf("bat"); var his = bat?.For(false);
+            if (bat == null || his == bat || set.Weapons.Any(w => w != bat && w.For(false) != w)) throw new InvalidDataException("the bat alone must have a man's hold of its own");
+            log.AppendLine(string.Format(CultureInfo.InvariantCulture, "holds: a woman's palms {0:0.0000} m apart, a man's {1:0.0000} m; the head {2:0.0000} and {3:0.0000} m from the main hand", bat.GripOff.magnitude, his.GripOff.magnitude, bat.Tip.magnitude, his.Tip.magnitude));
             log.AppendLine($"turn stamp {set.TurnStamp}");
         }
 

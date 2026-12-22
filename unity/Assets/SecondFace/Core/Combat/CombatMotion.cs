@@ -448,6 +448,8 @@ namespace SecondFace.Core.Combat
 
         /// <summary>TEMP melee pick (never to land): on only while MeleePickB runs: a man's two-handed blow is the trial clip.</summary>
         public static bool MeleePick;
+        /// <summary>TEMP hold pick (never to land): on only while arm b of the hold pick runs: a man holds the bat with his palms 17.6 cm apart.</summary>
+        public static bool HoldPick;
 
         /// <summary>The blow for an attack (<paramref name="n"/>: the fighter's count of blows so far, so they vary).</summary>
         public static string Strike(Arms a, bool female, int n)

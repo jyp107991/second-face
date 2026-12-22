@@ -758,6 +758,173 @@ namespace SecondFace.Tests
             Assert.That(measured[0], Is.GreaterThan(0), "TEMP melee pick: nothing was measured");
         }
 
+        // ---------------------------------------------------------------- TEMP hold pick (m1melee 2026-12-22; never to land)
+        /// <summary>On while an arm of the hold pick runs: the fight's other states with the club are read too (Fighting).</summary>
+        private static bool HoldStates;
+        private static readonly List<string> HoldRows = new();
+        private static string HoldArm = "a";
+
+        /// <summary>TEMP hold pick. Arm A: a man's palms 9.0 cm apart on the bat, as landed; arm B: 17.6 cm, his captured man's own. Both with the men's trial
+        /// blow (CombatMotion.MeleePick) and, after it, the landed one. Part 1: the 25 women and the first 10 men; part 2: the other 44 men. A part's two arms
+        /// are two launches of one job, each first in its own (the workflow's `launches`). The whole gate and the club's other states. Writes
+        /// test-results/motion_gate_hold_[ab]_[w0-2,m0-5].* and hold_hands_[ab][12].csv, never a verdict (read by w9/pick/PREREG17.txt).</summary>
+        [UnityTest, Timeout(14400000), PrebuildSetup(typeof(MeleePickSetup))]
+        public IEnumerator HoldA1() => Fixed(Hold("a", 1));
+        [UnityTest, Timeout(14400000), PrebuildSetup(typeof(MeleePickSetup))]
+        public IEnumerator HoldB1() => Fixed(Hold("b", 1));
+        [UnityTest, Timeout(14400000), PrebuildSetup(typeof(MeleePickSetup))]
+        public IEnumerator HoldA2() => Fixed(Hold("a", 2));
+        [UnityTest, Timeout(14400000), PrebuildSetup(typeof(MeleePickSetup))]
+        public IEnumerator HoldB2() => Fixed(Hold("b", 2));
+
+        private IEnumerator Hold(string arm, int part)
+        {
+#if UNITY_EDITOR
+            var built = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "test-results", "melee_pick_build.txt"));
+            Assert.That(File.Exists(built) ? File.ReadAllText(built) : "no " + built, Does.StartWith("OK"), "TEMP hold pick: the editor's part");
+            var cat = AssetDatabase.LoadAssetAtPath<RocketboxCatalog>("Assets/SecondFace/People/Rocketbox/RocketboxCatalog.asset");
+            var ids = cat.People.Where(e => e != null && e.Prefab != null).Select(e => e.Id).OrderBy(s => s).ToArray();
+            var women = ids.Where(Female).ToArray(); var men = ids.Where(x => !Female(x)).ToArray();
+            Assert.That((women.Length, men.Length), Is.EqualTo((25, 54)), "TEMP hold pick: the cast's women and men");
+            // (the women in batches of their own: a state is recorded until its slowest person is done, so a man's other way up in the same batch would
+            // change a woman's rows; apart, all of theirs are the control)
+            var all = Enumerable.Range(0, 3).Select(k => ("w" + k, women.Skip(k * 10).Take(10).ToArray())).Concat(Enumerable.Range(0, 6).Select(k => ("m" + k, men.Skip(k * 10).Take(10).ToArray()))).ToArray();
+            HoldRows.Clear(); HoldRows.Add("arm,person,female,palms_apart_cm,off_palm_from_grip_cm,hand,digit,bend_knuckle,bend_middle,middle_joint_from_haft_axis_mm,tip_joint_from_haft_axis_mm,tip_joint_along_cm");
+            CombatMotion.MeleePick = true; CombatMotion.HoldPick = arm == "b"; HoldStates = true; HoldArm = arm;
+            try
+            {
+                var start = Time.frameCount;
+                foreach (var (name, who) in part == 1 ? all.Take(4) : all.Skip(4))
+                {
+                    // (every batch begins a whole number of 6000 frames after the first: the same physics phase, and the same frame in both arms whatever
+                    // the last one's ways up took)
+                    while ((Time.frameCount - start) % 6000 != 0) yield return null;
+                    var measured = new int[1]; var failed = new List<string>();
+                    Debug.Log($"TEMP hold pick: batch {name} arm {arm} begins at frame {start} + {Time.frameCount - start}, phase {(Time.timeAsDouble - Time.fixedTimeAsDouble) * 1000.0:0.000} ms");
+                    yield return Gate(who, $"motion_gate_hold_{arm}_{name}", captures: false, failures: failed, assert: false, measured: measured);
+                    Debug.Log($"TEMP hold pick: batch {name} arm {arm}: {measured[0]} measures, {failed.Count} past their limits");
+                    Assert.That(measured[0], Is.GreaterThan(0), "TEMP hold pick: nothing was measured");
+                }
+            }
+            finally
+            {
+                CombatMotion.MeleePick = CombatMotion.HoldPick = HoldStates = false;
+                File.WriteAllText(Path.GetFullPath(Path.Combine(Application.dataPath, "..", "test-results", $"hold_hands_{arm}{part}.csv")), string.Join("\n", HoldRows) + "\n");
+            }
+#else
+            Assert.Ignore("editor only");
+            yield break;
+#endif
+        }
+
+        /// <summary>TEMP hold pick: how both hands close on the haft in the ready, now: each finger's bend as the gate reads it (MotionProbe.Fingers, its A5)
+        /// and how far its joints lie from the haft's own line.</summary>
+        private static void HoldRead(string id, AnimatedUnitView v)
+        {
+            var f = v?.Fighter; var w = f != null ? f.Weapon : null; if (w == null) return;
+            var a = f.GetComponent<Animator>(); var apart = (f.OffPoint() - w.position).magnitude * 100f;
+            float From(Vector3 p) => Vector3.Cross(p - w.position, w.forward).magnitude * 1000f;
+            foreach (var (hand, bone, first) in new[] { ("main", HumanBodyBones.RightHand, HumanBodyBones.RightThumbProximal), ("off", HumanBodyBones.LeftHand, HumanBodyBones.LeftThumbProximal) })
+                for (var d = 0; d < 5; d++)
+                {
+                    var th = a.GetBoneTransform(bone); var p = a.GetBoneTransform(first + 3 * d); var m = a.GetBoneTransform(first + 3 * d + 1); var t = a.GetBoneTransform(first + 3 * d + 2);
+                    if (th == null || p == null || m == null || t == null) continue;
+                    HoldRows.Add(System.FormattableString.Invariant($"{HoldArm},{id},{Female(id)},{apart:0.000},{f.OffError * 100f:0.000},{hand},{new[] { "thumb", "index", "middle", "ring", "little" }[d]},{Vector3.Angle(p.position - th.position, m.position - p.position):0.00},{Vector3.Angle(m.position - p.position, t.position - m.position):0.00},{From(m.position):0.00},{From(t.position):0.00},{Vector3.Dot(t.position - w.position, w.forward) * 100f:0.00}"));
+                }
+        }
+
+        /// <summary>TEMP hold pick, pictures only: three men, today's hold and then their own, at the ready, at the blow's impact and as they slip a blow: from
+        /// the game's camera, and close on the hands from both sides (unity/Screenshots/hold_pick_*). THE GATE IS RED: no picture of it is a pass.</summary>
+        [UnityTest, Timeout(3600000), PrebuildSetup(typeof(MeleePickSetup))]
+        public IEnumerator HoldShots() => Fixed(HoldPictures());
+
+        private static IEnumerator HoldPictures()
+        {
+#if UNITY_EDITOR
+            var cat = AssetDatabase.LoadAssetAtPath<RocketboxCatalog>("Assets/SecondFace/People/Rocketbox/RocketboxCatalog.asset");
+            var assets = AssetDatabase.LoadAssetAtPath<WorldAssets>("Assets/SecondFace/World/WorldAssets.asset");
+            Assert.That(cat != null && assets != null && assets.Combat != null, Is.True, "TEMP hold pick: the catalogue and the set");
+            yield return BootTests.Clear();
+            foreach (var c in Object.FindObjectsByType<Camera>(FindObjectsSortMode.None)) { c.enabled = false; c.tag = "Untagged"; }
+            var root = new GameObject("hold shots");
+            var runner = root.AddComponent<Runner>();
+            var flat = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            flat.transform.SetParent(root.transform); flat.transform.localScale = new Vector3(60f, 1f, 60f); flat.transform.position = new Vector3(0f, -0.5f, 0f);
+            flat.GetComponent<Renderer>().sharedMaterial.color = new Color(0.58f, 0.55f, 0.5f);
+            Physics.SyncTransforms();
+            var sun = new GameObject("sun").AddComponent<Light>();
+            sun.transform.SetParent(root.transform); sun.type = LightType.Directional; sun.intensity = 1.6f; sun.shadows = LightShadows.Soft;
+            sun.transform.rotation = Quaternion.Euler(45f, 150f, 0f);
+            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
+            RenderSettings.ambientLight = new Color(0.55f, 0.56f, 0.6f);
+            if (Registry.Items.Count == 0)
+            {
+                var db = new ContentDb();
+                foreach (var name in ContentDb.Registries) db.Load(name, File.ReadAllText(Path.Combine(Application.streamingAssetsPath, "content", name + ".json")));
+                Registry.Load(db);
+            }
+            var fx = new CombatFx(root.transform);
+            var cam = new GameObject("shots camera") { tag = "MainCamera" }.AddComponent<Camera>();
+            cam.transform.SetParent(root.transform);
+            cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = new Color(0.7f, 0.75f, 0.8f); cam.nearClipPlane = 0.05f; cam.enabled = false;
+            CombatMotion.MeleePick = true;
+            try
+            {
+                foreach (var id in new[] { "Male_Adult_05", "Medical_Male_02", "Business_Male_07" })
+                    foreach (var his in new[] { false, true })
+                    {
+                        CombatMotion.HoldPick = his;
+                        var go = Object.Instantiate(cat.Get(id), Vector3.zero, Quaternion.identity, root.transform);
+                        go.name = "gate_" + id;
+                        var p = RbPeople.Of(id);
+                        RbDress.Apply(go, RbPeople.DyesFor(p, "gate_" + id, p?.Roles?.FirstOrDefault() ?? "settler", null));
+                        var a = go.GetComponentInChildren<Animator>();
+                        var amb = PeopleService.Animate(a, assets.Locomotion, id, p?.Male ?? false);
+                        if (amb != null) amb.MinGap = amb.MaxGap = 1e6f;
+                        a.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+                        yield return Wait(1f);
+                        var v = CombatViews.ForBody(GateUnit(id, "w_sledge"), go.transform, runner, fx, assets.Combat, false, theirs: false);
+                        yield return Wait(1.5f);
+                        IEnumerator Take(string moment)
+                        {
+                            var keep = Time.timeScale; Time.timeScale = 0f;
+                            cam.enabled = true;
+                            var focus = go.transform.position + Vector3.up * 1.2f; var rot = Quaternion.Euler(50f, 210f, 0f);
+                            cam.fieldOfView = 28f; cam.transform.SetPositionAndRotation(focus - rot * Vector3.forward * OrbitRig.MinDistance, rot);
+                            yield return ScreenshotTests.Capture($"hold_pick_{(his ? "b176" : "a090")}_{id}_{moment}_game", 900, 900);
+                            var hands = (v.Fighter.Weapon.position + v.Fighter.OffPoint()) * 0.5f;
+                            foreach (var (side, dir) in new[] { ("front", Vector3.forward + Vector3.right * 0.5f), ("left", -Vector3.right + Vector3.forward * 0.4f) })
+                            {
+                                var d = dir.normalized; cam.fieldOfView = 34f;
+                                cam.transform.SetPositionAndRotation(hands + d * 0.7f + Vector3.up * 0.1f, Quaternion.LookRotation(-(d * 0.7f + Vector3.up * 0.1f), Vector3.up));
+                                yield return ScreenshotTests.Capture($"hold_pick_{(his ? "b176" : "a090")}_{id}_{moment}_{side}", 900, 900);
+                            }
+                            cam.enabled = false; Time.timeScale = keep;
+                        }
+                        yield return Take("ready");
+                        var landed = false;
+                        runner.StartCoroutine(Counted(v.OnStrike(go.transform.position + Vector3.forward * 0.96f, true), () => landed = true));
+                        for (var f = 0; f < Frames(4f) && !landed; f++) yield return null;
+                        yield return Take("impact");
+                        yield return Wait(1.5f);
+                        v.OnMiss(go.transform.position + Vector3.forward * 0.96f, true);
+                        yield return Wait(0.35f);
+                        yield return Take("slip");
+                        yield return Wait(1f);
+                        v.OnEnd();
+                        Object.Destroy(go);
+                        yield return null;
+                    }
+            }
+            finally { CombatMotion.MeleePick = CombatMotion.HoldPick = false; Time.timeScale = 1f; }
+            Object.Destroy(root);
+            yield return null;
+#else
+            Assert.Ignore("editor only");
+            yield break;
+#endif
+        }
+
         /// <summary>TEMP melee pick, pictures only, three of the men give today's blow and then the trial's, seen from the game's
         /// camera (unity/Screenshots/men_pick_*). Nothing is measured and nothing is judged by it. THE GATE IS RED: no picture of it is a pass.</summary>
         [UnityTest, Timeout(3600000), PrebuildSetup(typeof(MeleePickSetup))]
@@ -1521,6 +1688,63 @@ namespace SecondFace.Tests
                         per: k => $"combat:{SetOf(k, CombatMotion.Strike(held, Female(people[k].Id), 0), "strike")}:{arms}");
                     yield return Measure($"combat:strike:{arms}_block", 0f, v => Then(() => v.OnMiss(v.Body.position + ahead * 0.12f, true), 1.8f),
                         per: k => $"combat:{SetOf(k, CombatMotion.Miss(held, Female(people[k].Id), true, 0), "strike")}:{arms}_block");
+                }
+                // TEMP hold pick (never to land): every other state a two-handed weapon is held in, which the gate does not read with a club. Last in the
+                // fight, so nothing the gate does read comes after them. Limits by the set's name, as the rifle's own
+                if (arms == "club2" && HoldStates)
+                {
+                    yield return Wait(0.5f);
+                    for (var k = 0; k < people.Count; k++) HoldRead(people[k].Id, views[k]);
+                    // the slip to the other side
+                    yield return Measure("combat:dodge:club2_other", 0f, v => Then(() => v.OnMiss(v.Body.position + ahead * 0.12f - v.Body.right * 0.3f, true), 1.8f));
+                    // struck: the body, the head, from behind
+                    foreach (var (name, zone, from) in new[] { ("hit:club2", "torso", 1f), ("hit:club2_head", "head", 1f), ("hit:club2_shove", "torso", -1f) })
+                    {
+                        place(Vector3.zero, 0f); yield return Wait(1.2f);
+                        yield return Measure("combat:" + name, 2.5f, v => Then(() => v.OnHit(v.Body.position + ahead * from, zone, "crit"), 0.1f));
+                    }
+                    // the landed blow (the trial clip is the pick's blow: the switch off for these three)
+                    place(Vector3.zero, 0f); yield return Wait(1.2f);
+                    var trial = CombatMotion.MeleePick; CombatMotion.MeleePick = false;
+                    try { yield return Measure("combat:strike2:club2_landed", 0f, v => Blows(v, 3)); }
+                    finally { CombatMotion.MeleePick = trial; }
+                    // carried over a walk, as the rifle is above
+                    place(new Vector3(0f, 0f, -30f), 0f);
+                    foreach (var v in views) v?.Fighter.Locomote(true, false);
+                    yield return Wait(0.5f);
+                    record("combat:carry:club2", MotionProbe.K.Walk);
+                    float speed = 0f, travelled = 0f; const float length = 9f;
+                    while (travelled < length)
+                    {
+                        var dt = Time.deltaTime;
+                        var left = length - travelled;
+                        speed = left <= speed * speed / (2f * Walker.Acceleration) ? Mathf.Max(0.05f, speed - Walker.Acceleration * dt) : Mathf.Min(Walker.WalkSpeed, speed + Walker.Acceleration * dt);
+                        var step = Mathf.Min(left, speed * dt);
+                        travelled += step;
+                        foreach (var s in people) { s.Go.transform.position += Vector3.forward * step; Pace.Set(s.A, speed, false, 0.12f, dt); }
+                        yield return null;
+                        for (var k = 0; k < people.Count; k++) Grips(people[k], views[k], "combat:carry:club2");
+                    }
+                    foreach (var s in people) s.A.SetFloat("Speed", 0f);
+                    stop();
+                    foreach (var v in views) v?.Fighter.Locomote(false, false);
+                    place(Vector3.zero, 0f);
+                    yield return Wait(1.2f);
+                    // down into cover, the crouch held, and the way up with the weapon in both hands
+                    yield return Measure("combat:crouch:club2", 3.5f, v => Then(() => v.OnStance("crouch"), 0.1f));
+                    yield return Measure("combat:crouch:club2_up", 2.5f, v => Then(() => v.OnStance("stand"), 0.1f));
+                    yield return Wait(0.7f);
+                    // hands up (the weapon goes), and up from the ground
+                    yield return Measure("combat:yield:club2", 2.5f, v => Then(v.OnYield, 0.1f));
+                    foreach (var v in views) v?.OnEnd();
+                    yield return Wait(1f);
+                    views.Clear();
+                    foreach (var s in people) views.Add(CombatViews.ForBody(GateUnit(s.Id, item), s.Go.transform, runner, fx, set, Female(s.Id), theirs: false));
+                    yield return Wait(1f);
+                    foreach (var v in views) v?.OnFall(v.Body.position + ahead);
+                    yield return Wait(2.5f);
+                    yield return Measure("combat:rise:club2", 0f, Rise);
+                    yield return Measure("combat:ready:club2_risen", 2f, null);
                 }
                 if (arms == "unarmed")
                 {

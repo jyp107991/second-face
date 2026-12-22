@@ -203,6 +203,25 @@ namespace SecondFace.Tests
         }
 
         [Test]
+        public void AManHoldsTheBatWithHisPalmsAsFarApartAsTheCapturedManAWomanAsBefore()
+        {
+            foreach (var w in CombatAnimatorBuild.Weapons())
+            {
+                var his = w.For(false);
+                Assert.That(w.For(true), Is.SameAs(w), w.Id + ": a woman's hold is the sidecar's own");
+                if (w.Id != "bat") { Assert.That(his, Is.SameAs(w), w.Id + ": one hold for everyone"); continue; }
+                Assert.That(w.GripOff.magnitude, Is.EqualTo(0.09f).Within(1e-3f), "a woman's palms on the bat");
+                Assert.That(his.GripOff.magnitude, Is.EqualTo(0.176f).Within(1e-3f), "a man's palms on the bat");
+                Assert.That(w.For(false), Is.SameAs(his), "made once");
+                // the same bat, the off hand at the same place on it: only his main hand is further up the haft
+                Assert.That(((his.Tip - his.GripOff) - (w.Tip - w.GripOff)).magnitude, Is.LessThan(1e-5f), "the off hand's place on the bat");
+                Assert.That(((his.ModelPos - his.Tip) - (w.ModelPos - w.Tip)).magnitude, Is.LessThan(1e-5f), "the model in its frame");
+                Assert.That(Quaternion.Angle(his.ModelRot, w.ModelRot), Is.LessThan(1e-3f));
+                Assert.That(his.Tip.z, Is.EqualTo(w.Tip.z - 0.086f).Within(1e-3f), "the head as much nearer his hand");
+            }
+        }
+
+        [Test]
         public void EachWeaponIsBuiltWithItsPaintsAndItsGripsWhereTheSidecarSaysThem()
         {
             var weapons = CombatAnimatorBuild.Weapons();

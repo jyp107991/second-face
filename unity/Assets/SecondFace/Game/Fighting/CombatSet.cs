@@ -29,6 +29,25 @@ namespace SecondFace.Game.Fighting
             public Material[] Paint1 = new Material[0], Paint2 = new Material[0];
             public bool HasOff, HasMuzzle;
             public Vector3 GripOff, Muzzle, Tip;
+            /// <summary>Where a man's main hand holds instead, from this frame's origin (the sidecar's <c>hands.main_m</c>; zero: here). A bat is held
+            /// with the palms as far apart as the captured man holds his (17.6 cm); women hold it where the sidecar's <c>main</c> says.</summary>
+            public Vector3 MainM;
+            /// <summary>How far this frame's origin was moved from the sidecar's (<see cref="For"/>): what keeps the weapon where it was on the back.</summary>
+            [System.NonSerialized] public Vector3 Moved;
+            [System.NonSerialized] private Weapon _men;
+            /// <summary>The weapon as this body holds it: itself, or for a man where the sidecar gives him a hold of his own the same weapon in
+            /// the frame of his main hand (every point, and the model, from there).</summary>
+            public Weapon For(bool female)
+            {
+                if (female || MainM.sqrMagnitude < 1e-10f) return this;
+                if (_men != null) return _men;
+                if (!Fitted) Fit();
+                var m = (Weapon)MemberwiseClone();
+                m.GripOff -= MainM; m.Muzzle -= MainM; m.Tip -= MainM; m.Butt -= MainM; m.ModelPos -= MainM;
+                m.PointsAt = System.Array.ConvertAll(PointsAt ?? new Vector3[0], p => p - MainM);
+                m.Moved = MainM; m.MainM = Vector3.zero;
+                return _men = m;
+            }
             /// <summary>A long gun's butt (where the stock meets the shoulder), in the weapon's frame (the sidecar's
             /// <c>butt</c>): the low ready holds it in the shoulder's pocket (<see cref="CombatMotion.LongGunReady"/>).</summary>
             public bool HasButt;
