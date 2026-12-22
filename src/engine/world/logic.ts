@@ -31,6 +31,8 @@ export type Cond =
   | { pronouns: 'he' | 'she' | 'they' }
   | { seen: string }
   | { dead: string }
+  /** Out of it: dead, or alive and beaten, given up or got away (Unity). What waits on a fight being over asks this. */
+  | { out: string }
   | { hour: { from: number; to: number } }
   | { lead: string }
   | { concluded: string }
@@ -133,6 +135,7 @@ export function test(c: Cond | undefined, g: GameState): boolean {
   if ('pronouns' in c) return g.pc.pronouns === c.pronouns;
   if ('seen' in c) return !!w.seen[c.seen];
   // NPC state is keyed by map ("shale/npc_sh_02"); a bare id matches on any map.
+  if ('out' in c) return Object.entries(g.npcs).some(([k, v]) => (k === c.out || k.endsWith('/' + c.out)) && (!!v.dead || !!v.yielded));
   if ('dead' in c) return Object.entries(g.npcs).some(([k, v]) => (k === c.dead || k.endsWith('/' + c.dead)) && !!v.dead);
   if ('hour' in c) { const h = (g.minutes % 1440) / 60; return c.hour.from <= c.hour.to ? h >= c.hour.from && h < c.hour.to : h >= c.hour.from || h < c.hour.to; }
   if ('lead' in c) return !!w.leads[c.lead];

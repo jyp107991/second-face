@@ -22,7 +22,7 @@ const SLOPE_SHALE = { team: 'shale', faction: 'shale_militia', settlement: 'shal
 const SLOPE_DOGS = { team: 'rustdogs', faction: 'rust_dogs', settlement: 'rustdogs', role: 'raider' as const, courage: 60, ally: DOOR_FIGHTING };
 const HANDLERS = { team: 'tollmen', faction: 'tollmen', settlement: 'ninebridge', role: 'guard' as const, courage: 55, dialogue: 'd_a3_handlers' };
 /** B6g: hostile only once drawn on at the apron (`a3_uw_fight`), until the map's after-trigger settles it (`a3_unwritten`). */
-const UNWRITTEN = { team: 'unwritten', faction: 'choir', settlement: 'openfield', role: 'pilgrim' as const, courage: 80, hostileIf: { all: [{ flag: 'a3_uw_fight' }, { not: { flag: 'a3_unwritten' } }] } };
+const UNWRITTEN = { team: 'unwritten', noQuarter: true, faction: 'choir', settlement: 'openfield', role: 'pilgrim' as const, courage: 80, hostileIf: { all: [{ flag: 'a3_uw_fight' }, { not: { flag: 'a3_unwritten' } }] } };
 
 export const A3_KNOCK_NPCS: NpcDef[] = [
   // the column

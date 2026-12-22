@@ -199,15 +199,20 @@ namespace SecondFace.Game.Play
         /// <summary>Everyone standing near the walker who is hostile now (and alive, not travelling with them, and not yielded to them:
         /// one who surrendered in a fight that ended is not fought again by itself, ruled 2026-12-02 after u31, where their content's
         /// hostility still held after the victory and the fight began again at once).</summary>
-        private List<Townsperson> Turned()
+        private List<Townsperson> Turned(bool asked = false)
         {
             var g = Walkabout.Game;
             var at = Walkabout.Walker.transform.position;
-            return People.StandingPeople.Where(p => p.Def != null && !p.Inside && Enemy(g, p, at)).ToList();
+            var them = People.StandingPeople.Where(p => p.Def != null && !p.Inside && Enemy(g, p, at)).ToList();
+            if (them.Count > 0 || !asked) return them;
+            // (a fight the story asks for with nobody but people who once gave up: it means them, and their yield is over)
+            them = People.StandingPeople.Where(p => p.Def != null && !p.Inside && Enemy(g, p, at, true)).ToList();
+            foreach (var p in them) Deaths.TurnedAgain(g, p.Def.Id, p.Id, p.Map?.Id);
+            return them;
         }
 
-        private bool Enemy(GameState g, Townsperson p, Vector3 at) => (at - p.transform.position).sqrMagnitude < Reach * Reach
-                                                                             && Hostile(g, p) && !Dead(g, p) && !WithPlayer(g, p) && !Yielded(g, p);
+        private bool Enemy(GameState g, Townsperson p, Vector3 at, bool yielded = false) => (at - p.transform.position).sqrMagnitude < Reach * Reach
+                                                                             && Hostile(g, p) && !Dead(g, p) && !WithPlayer(g, p) && Yielded(g, p) == yielded;
 
         /// <summary>Someone indoors comes out of their door to a fight that has begun, friend or enemy (they were counted in it switched
         /// off: no body, no place on the mesh, nothing to aim at). One who is away from the place altogether does not come (false).</summary>
@@ -222,8 +227,9 @@ namespace SecondFace.Game.Play
         }
 
         /// <summary>They surrendered to the player in a fight that has ended and the story has not turned them since (their save's
-        /// <see cref="NpcSave.Yielded"/>).</summary>
-        public static bool Yielded(GameState g, Townsperson p) => p.Def != null && g.Npcs.TryGetValue(p.Def.Id, out var s) && s.Yielded == true;
+        /// <see cref="NpcSave.Yielded"/>), at the post they stand at: somebody beaten early in the story, who stands somewhere else
+        /// against the player later on, is an enemy there.</summary>
+        public static bool Yielded(GameState g, Townsperson p) => p.Def != null && Deaths.HasYielded(g, p.Def.Id, p.Id, p.Map?.Id);
 
         /// <summary>Hostile now: their content's condition holds (a camp that turns on the player once a flag is set), or a
         /// word came to blows (the content's <c>fight</c>: their save says so, as the web game kept it).</summary>
@@ -260,7 +266,7 @@ namespace SecondFace.Game.Play
             else
             {
                 Turn(target);
-                hostile = Turned();
+                hostile = Turned(asked: true);
                 if (target != null && target.Def != null && !Dead(g, target) && !hostile.Contains(target)) hostile.Insert(0, target);
             }
             if (hostile.Count == 0) return false;
@@ -284,7 +290,7 @@ namespace SecondFace.Game.Play
             if (g == null || person == null || person.Def == null || Dead(g, person)) return;
             if (!g.Npcs.TryGetValue(person.Def.Id, out var save)) g.Npcs[person.Def.Id] = save = new NpcSave();
             save.Hostile = true;
-            save.Yielded = null;
+            Deaths.TurnedAgain(g, person.Def.Id, person.Id, person.Map?.Id);
         }
 
         /// <summary>The bout on now is a pit bout (null otherwise).</summary>
@@ -331,7 +337,7 @@ namespace SecondFace.Game.Play
             var c = new Combatant
             {
                 Id = p.Def.Id, Name = string.IsNullOrEmpty(p.Def.Name) ? p.Id : p.Def.Name, Team = p.Def.Team, Sheet = sheet, Inv = inv,
-                Morale = CombatRules.InitialMorale(p.Def.Courage ?? 50), Courage = p.Def.Courage, Natural = p.Def.Natural,
+                Morale = CombatRules.InitialMorale(p.Def.Courage ?? 50), Courage = p.Def.Courage, Natural = p.Def.Natural, NoQuarter = p.Def.NoQuarter == true,
             };
             var u = new BattleUnit { C = c, Hostile = hostile, Leader = p.Def.Leader == true };
             u.Place(WorldOrigin.WorldX(p.transform.position.x), WorldOrigin.WorldZ(p.transform.position.z));
@@ -590,8 +596,11 @@ namespace SecondFace.Game.Play
                 if (!g.Npcs.TryGetValue(u.C.Id, out var save)) g.Npcs[u.C.Id] = save = new NpcSave();
                 save.Hp = u.C.Sheet.Hp;
                 // (dead by their own name and by the post they stood at: the story asks for either)
-                if (!u.Alive) Deaths.Fell(g, u.C.Id, _people.TryGetValue(u, out var body) && body != null ? body.Id : null, body != null ? body.Map?.Id : null);
-                if (u.Alive && (u.Surrendered || (_battle.Parleyed && u.Hostile))) save.Yielded = true;   // (a parley holds as a surrender does)
+                var post = _people.TryGetValue(u, out var body) && body != null ? body.Id : null; var where = body != null ? body.Map?.Id : null;
+                if (!u.Alive) Deaths.Fell(g, u.C.Id, post, where);
+                // (a parley holds as a surrender does, and who ran from a fight their side lost is beaten too: the story waited for ever for
+                // somebody who got away, 2026-12-22)
+                else if (u.Surrendered || (u.Hostile && (_battle.Parleyed || _battle.Outcome == "victory"))) Deaths.Yielded(g, u.C.Id, post, where);
             }
             foreach (var u in _battle.Units) if (_controlled.Contains(u)) OnceADay.Leave(g, u.C);
             _battle.LiftMines();

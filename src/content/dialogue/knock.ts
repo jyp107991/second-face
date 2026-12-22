@@ -765,7 +765,7 @@ export const d_kn_rib: DialogueDef = {
 
 export const d_kn_mast: DialogueDef = {
   id: 'd_kn_mast', owner: 'npc_kn_dace',
-  start: [{ if: { flag: 'kn_rib_done' }, node: 'empty' }, { if: { any: [{ flag: 'kn_rib_clear' }, { dead: 'npc_kn_rib_a' }] }, node: 'box' }, { node: 'busy' }],
+  start: [{ if: { flag: 'kn_rib_done' }, node: 'empty' }, { if: { any: [{ flag: 'kn_rib_clear' }, { out: 'npc_kn_rib_a' }] }, node: 'box' }, { node: 'busy' }],
   nodes: {
     busy: { speaker: 'narrator', text: 'The mast head: a drum of rusted steel with a relay box bolted to it. The Rusks are between you and it.', again: 'The Rusks are still at the mast head, and still between you and the box.', options: [{ text: '(Leave it.)', exit: true }] },
     box: {

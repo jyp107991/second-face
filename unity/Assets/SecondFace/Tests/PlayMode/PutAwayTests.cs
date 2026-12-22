@@ -82,7 +82,7 @@ namespace SecondFace.Tests
             yield return FightMoveTests.TributeFight(w => walk = w, weak: false, seed: 11);
             var boot = Object.FindAnyObjectByType<Bootstrap>();
             var hp = walk.Game.Pc.Sheet.Hp;
-            Combat.Pace = () => new SecondFace.Core.Combat.CombatPace("fast", true);
+            Combat.Pace = () => new SecondFace.Core.Combat.CombatPace(2f, true);
             var t0 = Now;
             while (Now - t0 < 900f && walk.Combat.Active)
             {

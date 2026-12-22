@@ -38,7 +38,7 @@ export const q_ch1_knock: QuestDef = {
       journal: 'Linnet hasn\'t come home for food, and three of Maud\'s water skins are off their peg. If she\'s on the road, Maud wants her brought home first and shouted at after.',
       objectives: [{ id: 'find', text: 'Find Linnet and bring her home', done: { flag: 'kn_linnet_home' } }],
       next: [
-        { if: { all: [{ dead: 'npc_kn_buyer' }, { not: { flag: 'kn_linnet_home' } }] }, stage: 'linnet_fought' },
+        { if: { all: [{ out: 'npc_kn_buyer' }, { not: { flag: 'kn_linnet_home' } }] }, stage: 'linnet_fought' },
         { if: { flag: 'kn_linnet_home' }, stage: 'evening' },
       ],
     },
@@ -99,9 +99,9 @@ export const q_ch1_outriders: QuestDef = {
     },
     fight: {
       journal: 'I raised my arm to the rise and Corin fired. Knock\'s square is a battlefield.',
-      objectives: [{ id: 'win', text: 'Drive off the outriders', done: { all: [{ dead: 'npc_kn_out_lead' }, { dead: 'npc_kn_out_a' }, { dead: 'npc_kn_out_b' }] } }],
+      objectives: [{ id: 'win', text: 'Drive off the outriders', done: { all: [{ out: 'npc_kn_out_lead' }, { out: 'npc_kn_out_a' }, { out: 'npc_kn_out_b' }] } }],
       next: [
-        { if: { all: [{ dead: 'npc_kn_out_lead' }, { dead: 'npc_kn_out_a' }, { dead: 'npc_kn_out_b' }] }, stage: 'fought' },
+        { if: { all: [{ out: 'npc_kn_out_lead' }, { out: 'npc_kn_out_a' }, { out: 'npc_kn_out_b' }] }, stage: 'fought' },
         { if: { flag: 'kn_out_beaten' }, stage: 'beaten' },
       ],
     },

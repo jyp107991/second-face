@@ -397,7 +397,7 @@ export const d_sk_dray: DialogueDef = {
   id: 'd_sk_dray', owner: 'npc_sk_06',
   start: [
     { if: { flag: 'sk_fight_pale' }, node: 'fight' },
-    { if: { all: [{ flag: 'sk_fight_pumps' }, { dead: 'npc_sk_w1' }, { dead: 'npc_sk_w2' }, UNDECIDED] }, node: 'won' },
+    { if: { all: [{ flag: 'sk_fight_pumps' }, { out: 'npc_sk_w1' }, { out: 'npc_sk_w2' }, UNDECIDED] }, node: 'won' },
     { if: { flag: 'sk_pumps', eq: 'seized' }, node: 'held' },
     { if: { flag: 'sk_fight_pumps' }, node: 'fighting' },
     { if: { flag: 'dray_met' }, node: 'again' },

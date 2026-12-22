@@ -372,7 +372,7 @@ const BARGE_OPEN: Cond = NOT(F('ds_barge'));
 export const d_ds_barge: DialogueDef = {
   id: 'd_ds_barge', owner: 'narrator',
   start: [
-    { if: ALL(F('ds_barge_fight'), { dead: 'npc_ds_g1' }, BARGE_OPEN), node: 'after' },
+    { if: ALL(F('ds_barge_fight'), { out: 'npc_ds_g1' }, BARGE_OPEN), node: 'after' },
     { if: F('ds_barge', 'burned'), node: 'burned' },
     { if: F('ds_barge'), node: 'gone' },
     { if: NIGHT, node: 'night' },
@@ -390,7 +390,7 @@ export const d_ds_barge: DialogueDef = {
       ],
     },
     after: {
-      text: 'The barge at Blackcap\'s jetty with nobody alive on her deck, the hose still running, the tank\'s oil going into her belly in the dark. She is low enough now that a match would do.',
+      text: 'The barge at Blackcap\'s jetty with nobody left on her deck to hold her, the hose still running, the tank\'s oil going into her belly in the dark. She is low enough now that a match would do.',
       again: 'The barge, low and loaded.',
       options: [
         { id: 'barge.burn', text: '(Fire the barge.)', effects: [{ set: 'ds_barge', value: 'burned' }, { rep: { faction: 'tollmen', respect: -20, fear: 15 } }, { xp: 150 }, A(KES, 3), A(TAMSIN, -3), A(ODILE, -5), DEC('ds_barge', 'I burned the guild\'s night barge at Blackcap with her load in her.'), NEWS('ds_barge_burned', 'the guild\'s night barge at Blackcap burned to the waterline with a load of crude in her', -3, 7)], next: 'burning' },

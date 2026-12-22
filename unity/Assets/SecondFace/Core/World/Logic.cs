@@ -104,6 +104,13 @@ namespace SecondFace.Core.World
                 foreach (var kv in g.Npcs) if ((kv.Key == id || kv.Key.EndsWith("/" + id)) && kv.Value.Dead == true) return true;
                 return false;
             }
+            // (out of it: dead, or alive and beaten, given up or got away. What waits on a fight being over asks this, never "dead")
+            if (c.TryGetValue("out", out var gone))
+            {
+                var id = (string)gone;
+                foreach (var kv in g.Npcs) if ((kv.Key == id || kv.Key.EndsWith("/" + id)) && (kv.Value.Dead == true || kv.Value.Yielded == true)) return true;
+                return false;
+            }
             if (c.TryGetValue("hour", out var hour))
             {
                 double h = (g.Minutes % 1440) / 60, from = (double)hour["from"], to = (double)hour["to"];

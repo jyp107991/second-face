@@ -50,6 +50,8 @@ UW_DOWN = {'all': [{'any': [{'all': [{'flag': 'a3_uw_fight', 'eq': 'petra'}, {'d
                    {'dead': 'npc_a3_u2'}, {'dead': 'npc_a3_u3'}]}
 HALE_FIGHTING = {'all': [{'flag': 'a3_hale_fight'}, {'not': {'flag': 'a3_hale'}}]}
 HALE_DOWN = {'dead': 'npc_kn_out_lead_a3'}
+# (beaten and alive: gave up, or got away)
+HALE_BEATEN = {'all': [{'out': 'npc_kn_out_lead_a3'}, {'not': HALE_DOWN}]}
 HALE_ANSWERED = {'flag': 'a3_hale', 'eq': 'answered'}
 # B6j (mirrors src/content/world/a3_conds.ts: COLUMN_APRON, LED_BY_*, DOOR_*; tests/b6j.test.ts checks them on hand-made states):
 # the column at its camp until it comes down the lane to the apron (the door cycled from outside, or the designate's word to its
@@ -66,7 +68,7 @@ DOOR_FIGHTING = {'all': [{'flag': 'a3_door_fight'}, {'not': {'flag': 'a3_c9'}}]}
 DOOR_LEAD_DOWN = {'any': [{'all': [LED_BY_LOWE, {'dead': 'npc_md_01_apron'}]}, {'all': [LED_BY_REYES, {'dead': 'npc_md_12_apron'}]},
                           {'all': [LED_BY_KRESS, {'dead': 'npc_a3_g3_apron'}]}]}
 def _down(i):
-    return {'any': [{'dead': i}, {'dead': i + '_apron'}]}
+    return {'any': [{'out': i}, {'out': i + '_apron'}]}
 DOOR_TWO_DOWN = {'any': [{'all': [_down(a), _down(b)]} for k, a in enumerate(COLUMN_WARDENS) for b in COLUMN_WARDENS[k + 1:]]}
 DOOR_BROKEN = {'all': [DOOR_FIGHTING, DOOR_LEAD_DOWN]}
 DOOR_YIELDS = {'all': [DOOR_FIGHTING, {'not': DOOR_LEAD_DOWN}, DOOR_TWO_DOWN]}
@@ -329,6 +331,10 @@ A3_TRIGGERS = [
      'text': 'Brannick Hale lies on the guild\'s ground east of the stand, his hat on the saddle where he put it. The handlers have their leads wrapped twice round their fists and have not moved. Orme comes out from behind her counter and looks, and goes back in. Down the lane Knock is at its doors, and nobody says anything at all.',
      'effects': [{'set': 'a3_hale', 'value': 'dead'}, {'rep': {'faction': 'tollmen', 'respect': -5, 'fear': 5}}, {'xp': 60},
                  {'decision': {'id': 'a3_hale', 'text': 'At Knock I killed Brannick Hale, the outrider who burned the post-house, on the guild\'s own ground.'}}]},
+    {'id': 'a3_hale_spared', 'x': 1, 'y': 1, 'w': 54, 'h': 44, 'once': False, 'if': {'all': [HALE_FIGHTING, HALE_BEATEN]},
+     'text': 'Brannick Hale\'s revolver is lying on the guild\'s ground east of the stand, and Brannick Hale is not. He is a long way up the toll road already, on foot, with one arm held in the other and no hat. The hat is on the saddle where he put it. The handlers have their leads wrapped twice round their fists and have not moved. Orme comes out from behind her counter and looks up the road after him, and goes back in.',
+     'effects': [{'set': 'a3_hale', 'value': 'gone'}, {'rep': {'faction': 'tollmen', 'respect': -5, 'fear': 5}}, {'xp': 60},
+                 {'decision': {'id': 'a3_hale', 'text': 'At Knock I beat Brannick Hale, the outrider who burned the post-house, on the guild\'s own ground, and he left it on foot.'}}]},
 ]
 
 knock = {

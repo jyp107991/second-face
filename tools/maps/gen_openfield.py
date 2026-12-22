@@ -132,8 +132,8 @@ CAR_CARRICK = {'all': [{'flag': 'rc_line', 'eq': 'guild'}, {'not': {'flag': 'rc_
 LN_ARRIVE = {'all': [{'flag': 'ln_called'}, {'not': {'flag': 'ln_calla_taken'}}, {'not': {'flag': 'ln_done'}}]}
 CAME = lambda f: {'all': [LN_ON, {'flag': f}]}
 # the night goes on after a fight at midnight once the other side's three are down (the trigger must not reopen the night mid-fight)
-DEAD3 = lambda a, b, c: {'all': [{'dead': a}, {'dead': b}, {'dead': c}]}
-LN_FIGHT_OVER = {'any': [{'not': {'flag': 'ln_midnight_fought'}}, {'all': [{'flag': 'ln_riders_fight'}, DEAD3('npc_ln_r1', 'npc_ln_r2', 'npc_ln_r3')]}, {'all': [{'flag': 'ln_wardens_fight'}, DEAD3('npc_ln_w1', 'npc_ln_w2', 'npc_ln_w3')]}]}
+OUT3 = lambda a, b, c: {'all': [{'out': a}, {'out': b}, {'out': c}]}
+LN_FIGHT_OVER = {'any': [{'not': {'flag': 'ln_midnight_fought'}}, {'all': [{'flag': 'ln_riders_fight'}, OUT3('npc_ln_r1', 'npc_ln_r2', 'npc_ln_r3')]}, {'all': [{'flag': 'ln_wardens_fight'}, OUT3('npc_ln_w1', 'npc_ln_w2', 'npc_ln_w3')]}]}
 LN_ARRIVE_TEXT = 'Openfield, on the eve of its Long Night. On the lane east, the guild\'s wagons drawn up in a line with their beds empty, riders on bikes, and in the lee of them a folding chair with an old woman on it under a rug. At the west end, a line of wardens in the Precinct\'s grey, very straight, and a captain by the well, where a paper with the city\'s seal is nailed to the post. And on the green, as you come, the wardens reading the first name off the paper aloud, CALLA, SISTER, OF SHALE, and two of them walking a woman in a grey scarf out of the shrine with her bag still on her shoulder, toward a cart on the west track. She sees you and shakes her head, once: don\'t. The Choir is sitting down in front of the seed store, the old ones in front.'
 LN_ARRIVE_FX = [{'set': 'ln_calla_taken'}, {'set': 'ln_at_openfield'}, {'quest': 'q_a2_longnight', 'start': True}, {'quest': 'q_ln_calla', 'start': True}, {'learn': 'ln_calla_west'},
                 {'decision': {'id': 'ln_calla_taken_first', 'text': 'At Openfield, on the eve of its Long Night, the city\'s wardens read Sister Calla\'s name off their order first and took her west to the Line.'}}]

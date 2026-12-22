@@ -49,6 +49,8 @@ namespace SecondFace.Tests
         public bool Curt;
         /// <summary>One with nothing in their purse, ever.</summary>
         public bool Penniless;
+        /// <summary>One nobody dies of who would give up: the beaten yield or get away, all but those who fight to the end.</summary>
+        public bool Merciful;
         private readonly Dictionary<string, int> _left = new();
         public readonly List<string> Trail = new();
         /// <summary>What the last round of the places did, for finding out why a story stands still.</summary>
@@ -376,7 +378,7 @@ namespace SecondFace.Tests
         private void Turned()
         {
             var map = Registry.Maps[Here.Map(G)];
-            var them = (map.Npcs ?? new List<NpcPlacement>()).Where(p => Registry.Npcs.TryGetValue(p.Def, out var d) && d.HostileIf != null && !Dead(p.Id ?? p.Def) && !Dead(p.Def) && !G.World.Party.Contains(p.Def) && Logic.Test(p.If, G) && Logic.Test(d.HostileIf, G)).ToList();
+            var them = (map.Npcs ?? new List<NpcPlacement>()).Where(p => Registry.Npcs.TryGetValue(p.Def, out var d) && d.HostileIf != null && !Dead(p.Id ?? p.Def) && !Dead(p.Def) && !Deaths.HasYielded(G, p.Def, p.Id, map.Id) && !G.World.Party.Contains(p.Def) && Logic.Test(p.If, G) && Logic.Test(d.HostileIf, G)).ToList();
             if (them.Count == 0) return;
             Now.Fights++; Note(new Beat { Kind = Beat.Fight, Map = map.Id, Said = them.Select(p => p.Id ?? p.Def).ToList() }, true);
             foreach (var p in them) Fell(p.Def, p.Id);
@@ -397,7 +399,9 @@ namespace SecondFace.Tests
         private void Fell(string id, string post = null)
         {
             if (id == null || Dead(post ?? id)) return;
-            Deaths.Fell(G, id, post, Here.Map(G)); Now.Foes++;
+            if (Merciful && Registry.Npcs[id].NoQuarter != true) Deaths.Yielded(G, id, post, Here.Map(G));
+            else Deaths.Fell(G, id, post, Here.Map(G));
+            Now.Foes++;
             Count("fights", () => Sheet.AddXp(G.Pc.Sheet, CombatRules_KillXp(id)));
         }
         private static int CombatRules_KillXp(string id) => SecondFace.Core.Combat.CombatRules.KillXp(new SecondFace.Core.Combat.Combatant { Sheet = NpcStats.Build(Registry.Npcs[id]).sheet });

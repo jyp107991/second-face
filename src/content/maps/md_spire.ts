@@ -3046,13 +3046,13 @@ export const md_spire: MapDef = {
               {
                 all: [
                   {
-                    dead: "npc_a3_g23"
+                    out: "npc_a3_g23"
                   },
                   {
-                    dead: "npc_a3_g24"
+                    out: "npc_a3_g24"
                   },
                   {
-                    dead: "npc_a3_g25"
+                    out: "npc_a3_g25"
                   }
                 ]
               },

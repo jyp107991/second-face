@@ -55,7 +55,7 @@ export function writersOf(c: Content): Map<string, Writer[]> {
     for (const p of m.npcs ?? []) {
       const def = c.npcs[p.def];
       speaks(p.dialogue ?? def?.dialogue, { map, npc: p.def });
-      for (const id of [p.def, p.id]) if (id) { put(key('dead', id), { map, npc: p.def }); put(key('inParty', id), { map, npc: p.def }); }
+      for (const id of [p.def, p.id]) if (id) { put(key('dead', id), { map, npc: p.def }); put(key('out', id), { map, npc: p.def }); put(key('inParty', id), { map, npc: p.def }); }
       const own = new Set<string>();
       writes(def?.beaten, own);
       for (const [i] of def?.inventory ?? []) own.add(key('item', i));
@@ -92,7 +92,7 @@ function settle(cond: any, by: Map<string, Writer[]>, maps: Record<string, any>)
   // (being there is the place's own to settle, whoever else may note that the player has been)
   const seen = typeof cond.flag === 'string' && cond.flag.startsWith('visited_') ? cond.flag.slice(8) : cond.at;
   if (typeof seen === 'string') return maps[seen] ? [{ map: seen }] : null;
-  for (const k of ['flag', 'knows', 'lead', 'item', 'dead', 'inParty']) if (typeof cond[k] === 'string') return by.get(key(k, cond[k])) ?? null;
+  for (const k of ['flag', 'knows', 'lead', 'item', 'dead', 'out', 'inParty']) if (typeof cond[k] === 'string') return by.get(key(k, cond[k])) ?? null;
   return null;
 }
 

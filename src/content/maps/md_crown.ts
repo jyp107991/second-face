@@ -1202,17 +1202,17 @@ export const md_crown: MapDef = {
             }
           },
           {
-            dead: "npc_cr_w1"
+            out: "npc_cr_w1"
           },
           {
-            dead: "npc_cr_w2"
+            out: "npc_cr_w2"
           },
           {
-            dead: "npc_cr_08"
+            out: "npc_cr_08"
           }
         ]
       },
-      text: "Through the gate over three wardens. Somewhere a bell has started that is not for dinner, and the people on the promenade are going indoors the way birds go off a field.",
+      text: "Through the gate past three wardens who could not hold it. Somewhere a bell has started that is not for dinner, and the people on the promenade are going indoors the way birds go off a field.",
       effects: [
         {
           set: "cr_entry",
