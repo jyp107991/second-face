@@ -57,7 +57,11 @@ namespace SecondFace.Tests
         [UnityTest, Timeout(9000000)] public IEnumerator Stretch4() => Play(3);
         [UnityTest, Timeout(9000000)] public IEnumerator Stretch5() => Play(4);
         [UnityTest, Timeout(9000000)] public IEnumerator Stretch6() => Play(5);
-        [UnityTest, Timeout(9000000)] public IEnumerator Stretch7() => Play(6);
+        // a second story, played otherwise, for what the first leaves open
+        [UnityTest, Timeout(9000000)] public IEnumerator Second1() => Play(0, 2);
+        [UnityTest, Timeout(9000000)] public IEnumerator Second2() => Play(1, 2);
+        [UnityTest, Timeout(9000000)] public IEnumerator Second3() => Play(2, 2);
+        [UnityTest, Timeout(9000000)] public IEnumerator Second4() => Play(3, 2);
 
         /// <summary>How long a stretch may take (minutes; SF_STORY_MINUTES): what is left then is said and not played. Several are played in one
         /// job, whose own limit would lose what they found: none goes on past <see cref="Whole"/> of the editor's running.</summary>
@@ -87,12 +91,12 @@ namespace SecondFace.Tests
         private static IEnumerator Until(Func<bool> so, float seconds) { var t = Now; while (Now - t < seconds && !so()) yield return null; }
         private static float Flat(Vector3 a, Vector3 b) { a.y = 0f; b.y = 0f; return Vector3.Distance(a, b); }
 
-        private IEnumerator Play(int which)
+        private IEnumerator Play(int which, int story = 1)
         {
             LogAssert.ignoreFailingMessages = true;   // (what the game says goes wrong is counted, and the story goes on)
-            _plan = StoryPlan.Read(File.ReadAllText(StoryPlan.Path));
+            _plan = StoryPlan.Read(File.ReadAllText(StoryPlan.PathOf(story)));
             if (which >= _plan.Stretches.Count) { Assert.Ignore("the story has no such stretch"); yield break; }
-            _name = _plan.Stretches[which].Name; _t0 = Now; _left = Left();
+            _name = (story == 1 ? "" : story + "_") + _plan.Stretches[which].Name; _t0 = Now; _left = Left();
             if (_left < 10f) { Assert.Inconclusive($"no time left in this job for stretch {_name}: to be played in another"); yield break; }
             var from = _plan.Stretches[which].From; var to = which + 1 < _plan.Stretches.Count ? _plan.Stretches[which + 1].From : _plan.Deeds.Count;
             Application.logMessageReceived += Logged;

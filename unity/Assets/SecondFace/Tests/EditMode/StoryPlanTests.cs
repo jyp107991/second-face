@@ -17,13 +17,13 @@ namespace SecondFace.Tests
     {
         private static string World(string file) => Path.Combine(ContentFixture.ContentDir(), "..", "world", file);
         private static WorldLayout Layout() => WorldLayout.Read(File.ReadAllText(World("places.json")), File.ReadAllText(World("roads.json")));
-        private static string PlanPath => Path.Combine(ContentFixture.ContentDir(), "..", "..", "..", StoryPlan.Path);
+        private static string PlanPath(int story) => Path.Combine(ContentFixture.ContentDir(), "..", "..", "..", StoryPlan.PathOf(story));
 
-        [Test]
-        public void TheStoryStillGoesAsPlanned()
+        [TestCase(1), TestCase(2)]
+        public void TheStoryStillGoesAsPlanned(int story)
         {
             ContentFixture.Db();
-            var plan = StoryPlan.Read(File.ReadAllText(PlanPath)); var world = Layout();
+            var plan = StoryPlan.Read(File.ReadAllText(PlanPath(story))); var world = Layout();
             var walk = plan.Morning(world); var not = new List<string>(); var at = new Dictionary<int, GameState>();
             for (var n = 0; n < plan.Deeds.Count; n++)
             {
@@ -45,18 +45,19 @@ namespace SecondFace.Tests
             }
         }
 
-        /// <summary>Writes the plan again, of the run SF_STORY_RUN (1 to 16), in <see cref="StoryPlan.Path"/>; several minutes. The
-        /// stretches begin where so many of the maps come to have been gone to, a sixth of them each.</summary>
+        /// <summary>Writes a plan again (SF_STORY_PLAN: 1, or 2, which need not close what the first does), of the run SF_STORY_RUN (1 to 16),
+        /// in <see cref="StoryPlan.PathOf"/>; several minutes. Its stretches have about as many ways to go each.</summary>
         [Test, Explicit("writes the plan the play tests play")]
         public void Made()
         {
-            var run = int.Parse(Environment.GetEnvironmentVariable("SF_STORY_RUN") ?? "1");
+            var story = int.Parse(Environment.GetEnvironmentVariable("SF_STORY_PLAN") ?? "1");
+            var run = int.Parse(Environment.GetEnvironmentVariable("SF_STORY_RUN") ?? (story == 1 ? "1" : "6"));
             var builds = ContentFixture.Db().Table("builds")["reference"].OfType<JObject>().ToList(); var world = Layout();
-            var plan = StoryPlan.Make(run, builds[(run - 1) % builds.Count], world, Console.WriteLine);
+            var plan = StoryPlan.Make(run, builds[(run - 1) % builds.Count], world, Console.WriteLine, story == 1 ? null : StoryPlan.Read(File.ReadAllText(PlanPath(1))).Closes);
             Assert.That(plan, Is.Not.Null, "a story that comes to its end when it is cut down");
             for (var n = plan.Deeds.Count + 1; n > plan.Deeds.Count;) { n = plan.Deeds.Count; plan.Cut(world, Console.WriteLine); }   // (as far as it goes)
-            plan.Divide(6, world);
-            File.WriteAllText(PlanPath, plan.Write());
+            plan.Divide(story == 1 ? 6 : 4, world);
+            File.WriteAllText(PlanPath(story), plan.Write());
         }
 
         [Test]

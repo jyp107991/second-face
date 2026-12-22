@@ -20,6 +20,8 @@ namespace SecondFace.Tests
     public sealed class StoryPlan
     {
         public const string Path = "Assets/SecondFace/Tests/Story/story_plan.json";
+        /// <summary>The first story's file, or that of a further one: played otherwise, it closes quests the first leaves open.</summary>
+        public static string PathOf(int story) => story == 1 ? Path : Path.Replace(".json", $"_{story}.json");
 
         /// <summary>Whose story: the walk's number (its seed) and the reference build it is played with.</summary>
         public int Run;
