@@ -992,7 +992,7 @@ dialogue.regard_for	They remember something you did for them.
 dialogue.short	{0} short
 dialogue.costly	failing costs you
 dialogue.note_again	You may try that once more, and it is {0} easier.
-dialogue.note_more	You hold out for more and get it: {0} tolls on top.
+dialogue.note_more	You hold out for more and get it: {0} Tolls on top.
 dialogue.note_place	They tell you of a place on no map: {0}. You mark it on yours.
 dialogue.note_told	They tell you something worth knowing. {0} XP.
 verb.deadeye	Dead eye

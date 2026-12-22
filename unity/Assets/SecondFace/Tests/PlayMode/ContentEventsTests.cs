@@ -225,6 +225,48 @@ namespace SecondFace.Tests
             Assert.That(wrong, Is.Empty);
         }
 
+        /// <summary>The place opens somebody's talk itself while the player is still on the way to them for a word (the outriders in
+        /// Knock's square, 2026-12-22: their second page, "We're done talking", lay over the first): one page, and none again after it.
+        /// And a page laid out again keeps the line being said in view.</summary>
+        [UnityTest, Timeout(1200000)]
+        public IEnumerator ATalkThePlaceOpensIsNotOpenedAgainOnArriving()
+        {
+            Bootstrap boot = null;
+            yield return Boot(b => boot = b);
+            var walk = boot.Walkabout;
+            yield return Quiet(walk);
+            var who = walk.People.StandingPeople
+                .Where(p => p.Def != null && !p.Inside && p.GetComponent<Interactable>() != null && Registry.Dialogues.ContainsKey(p.Placement?.Dialogue ?? p.Def.Dialogue ?? "") && p.Agent != null && p.Agent.enabled)
+                .OrderBy(p => Flat(p.transform.position, walk.Walker.transform.position)).First();
+            var it = who.GetComponent<Interactable>();
+            var over = false;
+            IEnumerator Go() { yield return walk.Respond(it, "talk"); over = true; }
+            walk.StartCoroutine(Go());
+            yield return null; yield return null;
+            Assert.That(over, Is.False, "on the way to them");
+            Assert.That(walk.OpenConversation(it), Is.True, "the place opens their talk");
+            var page = walk.Conversation;
+            var t0 = Time.time; var c0 = Time.realtimeSinceStartup;
+            while (Time.time - t0 < 14f && Time.realtimeSinceStartup - c0 < 240f)
+            {
+                Assert.That(walk.Conversation, Is.SameAs(page), "no second page over the first");
+                yield return null;
+            }
+            Assert.That(page.IsOpen, Is.True);
+            // the page made narrower and lower while it is said: the line stays on it from its first word
+            page.Finish();
+            VisualElement sheet = page.Scroll;
+            while (sheet.name != "dialogue-page") sheet = sheet.parent;
+            sheet.style.width = Length.Percent(34f);
+            for (var i = 0; i < 6; i++) yield return null;
+            Assert.That(page.LineInView, Is.True, "the line in view, laid out again");
+            page.Close();
+            c0 = Time.realtimeSinceStartup;
+            while (!over && Time.realtimeSinceStartup - c0 < 120f) yield return null;
+            Assert.That(over, Is.True, "the word asked for is over with it");
+            Assert.That(walk.Conversation == null || !walk.Conversation.IsOpen, Is.True, "nothing opened again");
+        }
+
         /// <summary>Someone standing near who keeps the table the content names (the content's own when they stand, else the
         /// nearest person lent its terms for the test, given back after).</summary>
         private IEnumerator Keeper(Walkabout walk, string id, System.Func<SecondFace.Core.Npc.NpcDef, bool> keeps, System.Action<SecondFace.Core.Npc.NpcDef> lend, System.Action<Townsperson> done)
@@ -425,6 +467,24 @@ namespace SecondFace.Tests
             var card = walk.Title;
             while (Time.realtimeSinceStartup - t0 < Walkabout.TitleSeconds + 4f && card.IsOpen) yield return null;
             Assert.That(card.IsOpen, Is.False, "the card went by itself");
+
+            // someone spoken to while a card stands: it goes at once, not half behind the page, and comes again after the talk
+            Say(walk, Tree("t_ev_title2", "Another card.", "[{\"event\":\"title\",\"data\":{\"text\":\"PART U\\nTHE OTHER\"}}]"));
+            t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < 5f && (walk.Title == null || !walk.Title.IsOpen)) yield return null;
+            Assert.That(walk.Title != null && walk.Title.IsOpen, Is.True, "the second card is up");
+            card = walk.Title;
+            var over = walk.OpenTree(Tree("t_ev_over", "A word, now.", "[]"), "Test");
+            for (var i = 0; i < 3; i++) yield return null;
+            Assert.That(card.IsOpen, Is.False, "the card gave way to the talk");
+            Assert.That(over.IsOpen, Is.True, "the talk stays");
+            over.Choose("t_ev_over.go");
+            t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < 5f && (walk.Title == null || walk.Title == card)) yield return null;
+            Assert.That(walk.Title != null && walk.Title.IsOpen, Is.True, "the card came again after it");
+            card = walk.Title;
+            t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < Walkabout.TitleSeconds + 4f && card.IsOpen) yield return null;
 
             // dialogue: the next tree opens once the first has closed
             Tree("t_ev_next", "The second word.", "[]");

@@ -173,7 +173,7 @@ export const MEND: JobTemplateDef = {
       },
       outcomes: {
         opened: out('I opened it. They saw me do it.', '{client} has it running, and is delighted, and will not look at the road. "Any trouble with them?"', tell('"With who?"', 'who'), tell('"They gave me tea."', 'tea')),
-        tin: out('It is not broken. It is a hundred and sixty tolls short. I have it in a tin.', '{client} looks at the tin like something that might go off. "It\'s broken, isn\'t it," {client.they} says.', tell('(Open the tin.) "It\'s this broken."', 'broken'), tell('(Read it out, at the board.)', 'read')),
+        tin: out('It is not broken. It is a hundred and sixty Tolls short. I have it in a tin.', '{client} looks at the tin like something that might go off. "It\'s broken, isn\'t it," {client.they} says.', tell('(Open the tin.) "It\'s this broken."', 'broken'), tell('(Read it out, at the board.)', 'read')),
         day: out('They have opened it for one day, and it is my word that they will be paid.', '{client} has it running. "I knew it only wanted somebody firm," {client.they} says.', tell('(Unfold the oilcloth.) "It has until tonight. A hundred and sixty."', 'tonight'), tell('(Take the money, and say nothing about the day.)', 'nothing_said')),
         killed: over('They had stacked their tools. I do not know what else to put down here.', 'dead'),
       },

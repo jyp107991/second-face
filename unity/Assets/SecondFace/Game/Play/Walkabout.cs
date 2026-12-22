@@ -1066,6 +1066,8 @@ namespace SecondFace.Game.Play
         /// <summary>How long a title card stays, seconds (real time: a camp or a menu does not hold it).</summary>
         public const float TitleSeconds = 5f;
 
+        private bool Talking => Conversation != null && Conversation.IsOpen;
+
         private IEnumerator Titles()
         {
             _titling = true;
@@ -1074,19 +1076,30 @@ namespace SecondFace.Game.Play
                 while (_titles.Count > 0)
                 {
                     yield return null;
-                    while (Conversation != null && Conversation.IsOpen) yield return null;
+                    while (Talking) yield return null;
                     var ui = UIService.Instance;
                     var text = _titles.Dequeue();
                     if (ui == null) continue;
-                    var card = Title = ui.Open(TitleCard.Chapter(text));
-                    var t0 = Time.unscaledTime;
-                    while (card.IsOpen && Time.unscaledTime - t0 < TitleSeconds - TitleCard.FadeSeconds) yield return null;
-                    card.FadeOut();
-                    t0 = Time.unscaledTime;
-                    while (card.IsOpen && Time.unscaledTime - t0 < TitleCard.FadeSeconds) yield return null;
-                    // (only the card goes: a conversation opened over it meanwhile stays)
-                    if (card.IsOpen) ui.Dismiss(card);
-                    if (Title == card) Title = null;
+                    for (var again = true; again;)
+                    {
+                        again = false;
+                        var card = Title = ui.Open(TitleCard.Chapter(text));
+                        var t0 = Time.unscaledTime;
+                        while (card.IsOpen && !Talking && Time.unscaledTime - t0 < TitleSeconds - TitleCard.FadeSeconds) yield return null;
+                        // (someone spoken to while it stands: the card goes at once, not half behind the page, and comes again after
+                        // the talk if there was no time to read it)
+                        if (Talking) again = card.IsOpen && Time.unscaledTime - t0 < TitleSeconds * 0.5f;
+                        else
+                        {
+                            card.FadeOut();
+                            t0 = Time.unscaledTime;
+                            while (card.IsOpen && !Talking && Time.unscaledTime - t0 < TitleCard.FadeSeconds) yield return null;
+                        }
+                        // (only the card goes: a conversation opened over it meanwhile stays)
+                        if (card.IsOpen) ui.Dismiss(card);
+                        if (Title == card) Title = null;
+                        while (again && Talking) yield return null;
+                    }
                 }
             }
             finally { _titling = false; }
@@ -1396,6 +1409,7 @@ namespace SecondFace.Game.Play
         {
             if (Walker == null || who == null) yield break;
             var era = _era;
+            var asked = Time.frameCount;
             var person = who.transform;
             var anim = who.GetComponentInChildren<Animator>();
             var gaze = anim != null ? anim.GetComponent<Gaze>() : null;
@@ -1428,7 +1442,10 @@ namespace SecondFace.Game.Play
             if (gaze != null) gaze.Target = walkerHead;
             if (walkerGaze != null) walkerGaze.Target = head;
             if (ambient != null) ambient.Gesture(verb == "talk" ? "talk" : "wave");   // not ?. on a component
-            if (verb == "talk" && OpenConversation(who))
+            // (the place brought their talk itself as the player came up to them, and it is on or over: that was the talk asked for, never
+            // the same page a second time over the first: the outriders, 2026-12-22)
+            var had = verb == "talk" && _opened.At > asked && _opened.Tree == TreeOf(who);
+            if (verb == "talk" && (had || OpenConversation(who)))
             {
                 while (Conversation != null && Conversation.IsOpen) yield return null;
                 // what the conversation asked for with them (a trade, a table, a fight) opens as it closes: they stay with
@@ -1503,6 +1520,7 @@ namespace SecondFace.Game.Play
             var npc = NpcOf(who);
             tree ??= TreeOf(who);
             if (ui == null || npc == null || string.IsNullOrEmpty(tree) || !Registry.Dialogues.TryGetValue(tree, out var def)) return false;
+            if (Talking && Conversation.Tree == tree) return true;   // (it is open already)
             ClockToGame();
             var runner = new DialogueRunner(def, Game, Quests);
             if (runner.Ended) return false;
@@ -1515,8 +1533,12 @@ namespace SecondFace.Game.Play
             Closer(panel, who.transform);
             TimeFollows(panel);
             Conversation = ui.Open(panel);
+            _opened = (tree, Time.frameCount);
             return true;
         }
+
+        /// <summary>The last talk opened with somebody, and in which frame.</summary>
+        private (string Tree, int At) _opened;
 
         /// <summary>The conversation view (CLAUDE.md §2, overhead always): the game view eases closer over the player and who or what the
         /// page is of, in the part of the screen it leaves free, and stays there, line after line; no cuts, never eye level.</summary>
