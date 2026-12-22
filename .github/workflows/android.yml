@@ -34,6 +34,10 @@ on:
         description: "PlayMode tests to run (Unity's -testFilter: full names, ';' between; empty: every test but Heavy, in slices)"
         required: false
         default: ''
+      heavy:
+        description: "Run the filter's Heavy tests too (the whole cast's verdict: EveryPersonStandsAndMovesLikePeople, alone)"
+        type: boolean
+        default: false
 
 concurrency:
   # a release run (dispatched with `release`) has its own group: a later push to the branch must not cancel it. A running
@@ -283,7 +287,7 @@ jobs:
           # No quotes: GameCI passes them through literally, and a category of "!Heavy" (quotes included) matches
           # nothing, so Unity ran 0 tests and reported success (run 40663317991). Heavy captures run in the
           # session's editor (BUILD_PLAN §7.0).
-          customParameters: -testCategory !Heavy -testFilter ${{ matrix.slice.filter }}
+          customParameters: ${{ (inputs.heavy && inputs.filter) && ' ' || '-testCategory !Heavy' }} -testFilter ${{ matrix.slice.filter }}
           artifactsPath: test-results
           githubToken: ${{ secrets.GITHUB_TOKEN }}
           checkName: Unity tests (${{ matrix.slice.name }})
@@ -309,7 +313,7 @@ jobs:
           # No quotes: GameCI passes them through literally, and a category of "!Heavy" (quotes included) matches
           # nothing, so Unity ran 0 tests and reported success (run 40663317991). Heavy captures run in the
           # session's editor (BUILD_PLAN §7.0).
-          customParameters: -testCategory !Heavy -testFilter ${{ matrix.slice.filter }}
+          customParameters: ${{ (inputs.heavy && inputs.filter) && ' ' || '-testCategory !Heavy' }} -testFilter ${{ matrix.slice.filter }}
           artifactsPath: test-results
           githubToken: ${{ secrets.GITHUB_TOKEN }}
           checkName: Unity tests (${{ matrix.slice.name }})
