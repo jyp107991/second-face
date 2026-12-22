@@ -28,7 +28,7 @@ namespace SecondFace.Game.UI
     public sealed class RadialMenu : UIScreen
     {
         /// <summary>The ring's radius, a verb button's diameter and the room kept to the safe area's edge, panel units.</summary>
-        public const float Radius = 160f, Button = 104f, Margin = 12f;
+        public const float Radius = 160f, Button = 116f, Margin = 12f;
         public const float Extent = Radius + Button * 0.5f;
         /// <summary>The ring's radius for so many verbs: grown past nine so that no button stands on another.</summary>
         public static float RadiusFor(int verbs) => verbs < 3 ? Radius : Mathf.Clamp((Button + 6f) * 0.5f / Mathf.Sin(Mathf.PI / verbs), Radius, 270f);
@@ -87,7 +87,8 @@ namespace SecondFace.Game.UI
                 b.style.top = Out + Mathf.Sin(a) * R - Button * 0.5f;
                 b.SetEnabled(v.Open);
                 // (a note of two lines, a price in AP and one in Drift, has a smaller icon over it)
-                b.Add(Icons.Make(v.Icon ?? v.Id, v.Note != null && v.Note.IndexOf('\n') >= 0 ? 26f : 40f));
+                var icon = Icons.Make(v.Icon ?? v.Id, v.Note != null && v.Note.IndexOf('\n') >= 0 ? 26f : 40f);
+                b.Add(icon);
                 var label = new Label { pickingMode = PickingMode.Ignore };
                 label.AddToClassList("sf-radial__verb-label");
                 if (v.Label != null) label.text = v.Label;
@@ -102,6 +103,9 @@ namespace SecondFace.Game.UI
                     note.AddToClassList("sf-radial__verb-note");
                     b.Add(note);
                 }
+                // (what the words leave of the button is the icon's: a name of two lines or the larger text takes from it, and one with
+                // no room for a mark to be read goes without)
+                label.RegisterCallback<GeometryChangedEvent>(_ => Fit(b, icon, label));
                 _ring.Add(b);
                 _buttons[v.Id] = b;
             }
@@ -118,6 +122,15 @@ namespace SecondFace.Game.UI
                 hub.style.top = Out - hub.resolvedStyle.height * 0.5f;
             });
             return root;
+        }
+
+        private static void Fit(VisualElement button, VisualElement icon, VisualElement label)
+        {
+            var words = 0f;
+            foreach (var e in button.Children()) if (e != icon) words += float.IsNaN(e.layout.height) ? 0f : e.layout.height;
+            var size = Mathf.Min(40f, Button - 14f - words);
+            if (size < 20f) size = 0f;
+            icon.style.height = size; icon.style.width = size;
         }
 
         protected internal override void Shown()

@@ -376,12 +376,12 @@
 .sf-radial--open .sf-radial__ring { scale: 1 1; opacity: 1; }
 .sf-radial__verb {
     position: absolute;
-    width: 104px;
-    height: 104px;
+    width: 116px;
+    height: 116px;
     margin: 0;
     padding: 0;
     border-width: 0;
-    border-radius: 52px;
+    border-radius: 58px;
     background-color: rgba(30, 26, 22, 0.95);
     color: var(--plate-text);
     align-items: center;
@@ -395,7 +395,11 @@
 .sf-radial__verb-label {
     -unity-font-definition: url("../Fonts/Barlow-SemiBold.asset");
     font-size: var(--fs-20);
-    margin-top: 2px;
+    margin: 0;
+    padding: 0;
+    max-width: 112px;
+    white-space: normal;
+    -unity-text-align: middle-center;
     color: var(--plate-text);
 }
 .sf-radial__hub {
@@ -1962,7 +1966,9 @@
 .sf-radial__verb-note {
     -unity-font-definition: url("../Fonts/Barlow-SemiBold.asset");
     font-size: var(--fs-16);
-    margin-top: 0;
+    margin: 0;
+    padding: 0;
+    -unity-text-align: middle-center;
     color: #E0A645;
 }
 
