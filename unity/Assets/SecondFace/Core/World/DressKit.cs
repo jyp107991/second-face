@@ -367,14 +367,14 @@ namespace SecondFace.Core.World
             private void Pole(float x0, float y0, float z0, float x1, float y1, float z1, float r, Skin skin, Rgb tint, int sides = 5) => Tube(new[] { (x0, y0, z0), (x1, y1, z1) }, r, sides, skin, tint);
 
             /// <summary>A sheet over a grid of points (cloth, tarpaulin, a hull), its normals from its own shape.</summary>
-            private void Sheet(int nu, int nv, Func<float, float, (float X, float Y, float Z)> at, float w, float h, Skin skin, Func<float, float, Rgb> tint, Func<float, float, float> life = null)
+            private void Sheet(int nu, int nv, Func<float, float, (float X, float Y, float Z)> at, float w, float h, Skin skin, Func<float, float, Rgb> tint, Func<float, float, float> life = null, bool both = false)
             {
                 float m = Skins[(int)skin].Metres, u0 = R(0, 1), v0 = R(0, 1); var cut = CutOut(skin);
                 // which way it faces: a cloth lies face up; one that hangs is drawn on both sides (nets and leaves always are)
                 var (ma, mb, mc, md) = (at(0.4f, 0.5f), at(0.6f, 0.5f), at(0.5f, 0.4f), at(0.5f, 0.6f));
                 float fx = (md.Y - mc.Y) * (mb.Z - ma.Z) - (md.Z - mc.Z) * (mb.Y - ma.Y), fy = (md.Z - mc.Z) * (mb.X - ma.X) - (md.X - mc.X) * (mb.Z - ma.Z), fz = (md.X - mc.X) * (mb.Y - ma.Y) - (md.Y - mc.Y) * (mb.X - ma.X);
                 var up = fy / Math.Max(1e-9f, (float)Math.Sqrt(fx * fx + fy * fy + fz * fz));
-                for (var side = cut || up > 0.5f ? 1 : -1; side <= (cut || up > -0.5f ? 1 : -1); side += 2)
+                for (var side = cut || up > 0.5f && !both ? 1 : -1; side <= (cut || up > -0.5f || both ? 1 : -1); side += 2)
                 {
                     var first = cut ? _m.CutV.Count : _m.V.Count;
                     for (var j = 0; j <= nv; j++)

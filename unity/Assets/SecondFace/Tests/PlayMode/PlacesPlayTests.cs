@@ -6,6 +6,7 @@ using System.IO;
 using System.Linq;
 using NUnit.Framework;
 using SecondFace.Core.Content;
+using SecondFace.Core.Inventory;
 using SecondFace.Core.Scene;
 using SecondFace.Core.World;
 using SecondFace.Game;
@@ -190,6 +191,14 @@ namespace SecondFace.Tests
                     }
                     var unreached = Unreached(markers, spawns, mapId);
                     foreach (var u in unreached) wrong.Add($"{mapId}: {u}");
+                    // nobody is set down, stands or leaves inside what stops a shot (Core PlaceCover, as it stands here)
+                    Physics.SyncTransforms();
+                    foreach (var m in markers.Where(m => m.Kind is "npc" or "spot" or "spawn" or "exit"))
+                    {
+                        var foot = NavMesh.SamplePosition(m.transform.position + Vector3.up * 0.2f, out var on, 0.8f, NavMesh.AllAreas) ? on.position.y : m.transform.position.y;
+                        var p = new Vector3(m.transform.position.x, foot, m.transform.position.z);
+                        if (Physics.CheckCapsule(p + Vector3.up * 0.35f, p + Vector3.up * 1.5f, 0.05f, 1 << PlaceCovers.Layer, QueryTriggerInteraction.Ignore)) wrong.Add($"{mapId}: {m.Kind} {m.Id} stands in a box that stops shots");
+                    }
 
                     // over the arrival as the game shows it, and over the middle of the map's life from as far as the rig goes
                     var life = markers.Where(m => m.Kind is "npc" or "talk" or "container").Select(m => m.transform.position).ToList();
@@ -473,6 +482,76 @@ namespace SecondFace.Tests
                 yield return Until(() => !g.gameObject.activeSelf, 2f);
                 Assert.That(g.gameObject.activeSelf, Is.False, $"{g.Way}'s gate is gone when {flag} holds");
             }
+        }
+
+        // ---- what stops a shot, in a fight -------------------------------------------------------------------------
+
+        /// <summary>In three built places (a frontier town, a timber town, a district of the city), a fight's own answers at a
+        /// wall: a shot across it is refused, with its reason in the game's words; whoever stands against it has full cover from
+        /// the other side and none from their own; and with the wall not between them the shot is allowed its line.</summary>
+        [UnityTest, Timeout(3600000)]
+        public IEnumerator AWallStopsAShotAndCoversWhoStandsByIt()
+        {
+            Bootstrap boot = null;
+            yield return Boot(b => boot = b);
+            var walk = boot.Walkabout; var wrong = new List<string>();
+            IEnumerator Quiet() { for (var i = 0; i < 5; i++) { if (walk.Conversation != null && walk.Conversation.IsOpen) walk.Conversation.Close(); yield return null; } }
+            var inv = walk.Game.Pc.Inventory;
+            Inv.AddItem(inv, Inv.MakeItem("w_pistol9"));
+            Inv.Equip(inv, inv.Items.FindIndex(i => i.Def == "w_pistol9"));
+            Inv.AddItem(inv, Inv.MakeItem("a_9mm", 40));
+            Inv.Reload(inv);
+            Inv.SyncGear(walk.Game.Pc.Sheet, inv);
+            foreach (var id in new[] { "shale", "nw_sawtown", "md_bridgeward" })
+            {
+                if (Here.Map(walk.Game) != id) { Assert.That(walk.Move(new GotoOrder { Location = id }), Is.True, id); yield return null; }
+                yield return Until(() => walk.Placed && walk.Ready && walk.Nav.Settled, 420f);
+                yield return Quiet();
+                Assert.That(Here.Map(walk.Game), Is.EqualTo(id), "set down there");
+                Physics.SyncTransforms();
+                // the nearest upright, thin box with floor on both sides of its middle, and more on one
+                var here = walk.Walker.transform.position; var mask = NavMesh.AllAreas;
+                bool Floor(Vector3 p, out Vector3 on) { on = p; if (!NavMesh.SamplePosition(p, out var hit, 0.6f, mask) || new Vector2(hit.position.x - p.x, hit.position.z - p.z).magnitude > 0.12f) return false; on = hit.position; return true; }
+                (Vector3 By, Vector3 Across, Vector3 Same)? found = null;
+                var boxes = Object.FindObjectsByType<PlaceCovers>(FindObjectsSortMode.None).SelectMany(q => q.GetComponentsInChildren<BoxCollider>()).ToList();
+                foreach (var box in boxes.OrderBy(b => (b.bounds.center - here).sqrMagnitude))
+                {
+                    var t = box.transform; var size = box.size; var wide = size.x >= size.z; float along = wide ? size.x : size.z, thin = wide ? size.z : size.x;
+                    if (along < 3f || thin > 1.5f || size.y < 1.9f || Mathf.Abs(box.bounds.center.y - here.y) > 6f || (box.bounds.center - here).magnitude > 70f) continue;
+                    var n = t.TransformDirection(wide ? Vector3.forward : Vector3.right); var mid = t.TransformPoint(box.center); mid.y = here.y;
+                    foreach (var side in new[] { 1f, -1f })
+                        if (Floor(mid + n * side * (thin / 2 + 0.6f), out var by) && Floor(mid - n * side * (thin / 2 + 3f), out var across) && Floor(mid + n * side * (thin / 2 + 4.6f), out var same)
+                            && Mathf.Abs(by.y - across.y) < 0.5f && Mathf.Abs(by.y - same.y) < 0.5f && PlaceCovers.Open(same + Vector3.up * 1.5f, by + Vector3.up * 1.1f)) { found = (by, across, same); break; }
+                    if (found != null) break;
+                }
+                Assert.That(found, Is.Not.Null, $"{id}: a wall to try among {boxes.Count} boxes");
+                var them = walk.People.StandingPeople.Where(p => p.Def != null && !p.Inside && p.GetComponent<Interactable>() != null && p.Agent != null && p.Agent.enabled && !walk.Game.World.Party.Contains(p.Def.Id))
+                    .OrderBy(p => (p.transform.position - here).sqrMagnitude).FirstOrDefault();
+                Assert.That(them, Is.Not.Null, $"{id}: somebody stands near");
+                Assert.That(walk.Combat.Begin(them), Is.True, $"{id}: a fight begun");
+                yield return CombatQolTests.MyTurnOf(walk);
+                var battle = walk.Combat.Battle; var me = walk.Combat.Acting; var foe = battle.Units.First(u => u.Hostile && u.InFight);
+                var was = (me.PX, me.PZ, foe.PX, foe.PZ);
+                static void Put(Core.Combat.BattleUnit u, Vector3 p) => u.Place(WorldOrigin.WorldX(p.x), WorldOrigin.WorldZ(p.z));
+                var (stand, beyond, open) = found.Value;
+                Put(foe, stand); Put(me, beyond);
+                var shot = battle.Preview(me, foe, Core.Combat.ShotOptions.Snap); var cover = battle.Field.Cover(me, foe);
+                Put(me, open);
+                var clear = battle.Preview(me, foe, Core.Combat.ShotOptions.Snap); var none = battle.Field.Cover(me, foe);
+                me.Place(was.Item1, was.Item2); foe.Place(was.Item3, was.Item4);
+                Debug.Log($"PlacesPlayTests: {id}: a wall at {stand}: across it ok {shot.Ok} ({shot.Reason}), cover {cover}; from their own side ok {clear.Ok} ({clear.Reason}), cover {none}");
+                if (shot.Ok || shot.Reason != "No line of sight") wrong.Add($"{id}: a shot through a wall: ok {shot.Ok}, {shot.Reason}");
+                var card = Core.Combat.ShotCard.From(shot, Strings.Get); var said = Strings.Get("combat.why.no_sight");
+                if (said == "combat.why.no_sight" || card.Why != said) wrong.Add($"{id}: the card gives the reason as \"{card.Why}\"");
+                if (cover != "full") wrong.Add($"{id}: {cover} cover behind a wall");
+                if (clear.Reason == "No line of sight") wrong.Add($"{id}: no line with nothing between");
+                if (none != "none") wrong.Add($"{id}: {none} cover from the side they stand on");
+                battle.Truce();
+                yield return Until(() => !walk.Combat.Active, 60f);
+                Assert.That(walk.Combat.Active, Is.False, $"{id}: the fight over");
+                yield return Quiet();
+            }
+            Assert.That(wrong, Is.Empty);
         }
     }
 }

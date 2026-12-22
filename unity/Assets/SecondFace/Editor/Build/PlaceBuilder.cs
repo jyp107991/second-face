@@ -191,7 +191,7 @@ namespace SecondFace.EditorTools
         /// <summary>The code a place is built by, hashed: a change to a rule builds every place again.</summary>
         private static string Rules()
         {
-            var core = new[] { "PlacePlan", "PlaceKinds", "PlaceCells", "PlaceExits", "PlaceGates", "PlaceWorks", "PlaceYards", "CityKit", "RegionKit", "PlaceReach", "PlaceDress", "DressKit", "DressKit.Things" };
+            var core = new[] { "PlacePlan", "PlaceKinds", "PlaceCells", "PlaceExits", "PlaceGates", "PlaceWorks", "PlaceYards", "CityKit", "RegionKit", "PlaceReach", "PlaceDress", "PlaceCover", "DressKit", "DressKit.Props", "DressKit.Scenes", "DressKit.Things" };
             var files = Directory.GetFiles("Assets/SecondFace/Editor/Build", "PlaceBuilder*.cs").Concat(core.Select(c => $"Assets/SecondFace/Core/World/{c}.cs"));
             return Hash(files.Select(f => f.Replace('\\', '/')).OrderBy(f => f, StringComparer.Ordinal).Select(f => File.Exists(f) ? File.ReadAllText(f).Replace("\r", "") : f).ToArray());
         }
@@ -305,6 +305,7 @@ namespace SecondFace.EditorTools
                 _climate = null;
                 var city = PlaceWorks.District(map, plan, id, layout);
                 CityLayer(parent, plan, city, dress, cell, meshDir, prefix, stored, unknown);
+                Give(parent);
                 Gates(parent, map, plan, layout, meshDir, prefix, stored);
                 summary.Add($"{what}, the {city.Style.Id} kit: {city.Pieces.Count} pieces, {city.Towers.Count} towers, {city.Pools.Count} pools, a view about {CityKit.EstimateDraws(city)} draws");
                 return;
@@ -313,6 +314,7 @@ namespace SecondFace.EditorTools
             _climate = look != null ? RegionKit.ClimateOf(look.Climate) : null;
             var region = look != null ? RegionKit.Build(plan, map, look, PlaceWorks.Seed(map), cell) : null;
             Layer(parent, map, plan, region, dress, cell, ruin, meshDir, prefix, stored, unknown, new Hasher(Stable(prefix + id)));
+            Give(parent);
             Gates(parent, map, plan, layout, meshDir, prefix, stored);
             summary.Add(region == null ? what : $"{what}, {look.Id}: {region.Pieces.Count} pieces, {region.Extras.Count} things about, {region.Tracks.Count} tracks, {region.Holes.Count} holes");
             _climate = null;

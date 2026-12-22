@@ -37,7 +37,39 @@ namespace SecondFace.EditorTools
             on.Solid = m.Solid; on.CutOut = m.Cut; on.Marks = m.Marks; on.MarksOn = m.MarksOn; on.Light = m.Light; on.Shade = m.Shade;
             on.Holder = Child(parent, "dressing_cells");
             on.Holder.gameObject.AddComponent<NavMeshModifier>().ignoreFromBuild = true;
+            on.Palette = dress.Palette;
             return dress;
+        }
+
+        private const string KitDir = "Assets/SecondFace/Kits/";
+
+        /// <summary>The story's own small things (the kits' models: props, fences, porches) given to the dressing, which draws them with
+        /// its cells: their renderers draw nothing from here on, and stay for the NavMesh. Not those that go with a building's roof
+        /// or its fittings, nor a gate, which comes and goes, nor one that does not stand upright.</summary>
+        private static void Give(Transform parent)
+        {
+            if (!parent.TryGetComponent<PlaceDressing>(out var on)) return;
+            var kits = new List<PlaceDressing.Kit>(); var given = new List<MeshRenderer>(); var of = new List<byte>(); var known = new Dictionary<Mesh, int>();
+            var apart = new HashSet<Transform>(parent.GetComponentsInChildren<PlaceBuilding>(true).SelectMany(b => new[] { b.Roof, b.Fittings }).Where(t => t != null));
+            foreach (var r in parent.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                if (!r.TryGetComponent<MeshFilter>(out var f) || f.sharedMesh == null || r.GetComponentInParent<PlaceGate>(true) != null || r.GetComponentInParent<LODGroup>(true) != null) continue;
+                var path = AssetDatabase.GetAssetPath(f.sharedMesh); if (!path.StartsWith(KitDir) || path.StartsWith(KitDir + "Trees/")) continue;
+                var loose = true; for (var t = r.transform; t != null && t != parent; t = t.parent) loose &= !apart.Contains(t);
+                var turn = Quaternion.Inverse(parent.rotation) * r.transform.rotation; var scale = r.transform.lossyScale;
+                if (!loose || Vector3.Angle(turn * Vector3.up, Vector3.up) > 0.5f || scale.x <= 0 || scale.y <= 0 || scale.z <= 0) continue;
+                var slots = r.sharedMaterials.Select(m => m == null ? "" : m.name.StartsWith("mat_") ? m.name.Substring(4) : m.name).ToArray(); var b = f.sharedMesh.bounds;
+                if (slots.Length < f.sharedMesh.subMeshCount || !DressKit.Takes(slots, Mathf.Max(b.size.x * scale.x, b.size.z * scale.z), b.max.y * scale.y)) continue;
+                if (!known.TryGetValue(f.sharedMesh, out var k))
+                {
+                    if (kits.Count == 255) continue;
+                    known[f.sharedMesh] = k = kits.Count;
+                    kits.Add(new PlaceDressing.Kit { Name = Path.GetFileNameWithoutExtension(path), Slots = string.Join(" ", slots), Mesh = f.sharedMesh });
+                }
+                given.Add(r); of.Add((byte)k);
+                r.sharedMaterials = new[] { on.Shade }; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
+            on.Kits = kits.ToArray(); on.Given = given.ToArray(); on.GivenKits = of.ToArray();
         }
 
         private static (Material, Material, Material, Material, Material, Material) DressMaterials()

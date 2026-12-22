@@ -295,5 +295,43 @@ namespace SecondFace.Tests
             TestContext.WriteLine($"{marks} dark marks on {Made.Count} maps");
             Assert.That(wrong.Take(20), Is.Empty);
         }
+
+        [Test]
+        public void NoMarkerStandsInWhatStopsAShot()
+        {
+            var wrong = new List<string>();
+            foreach (var (id, (dress, _, bare)) in Made)
+            {
+                PlaceWorks.Walk(Registry.Maps[id], out var plan, out var city, out var country, Region(id), _layout);
+                var cover = PlaceCover.Of(plan, bare, city, country, null, dress.Boxes());
+                foreach (var m in plan.Markers.Where(m => m.Kind is "npc" or "spot" or "spawn" or "exit" && bare.Zone(m.X, m.Z) != 0))
+                    foreach (var c in cover.Where(c => c.Y - c.Sy / 2 < 1.5f && DressKit.Off(c, m.X, m.Z) < 0.01f))
+                    { wrong.Add($"{id}: {m.Kind} {m.Id} at {m.X:0.0}, {m.Z:0.0} stands in a box {c.Sx:0.0} × {c.Sz:0.0} × {c.Sy:0.0} m"); break; }
+            }
+            Assert.That(wrong, Is.Empty);
+        }
+
+        [Test]
+        public void AKitsModelIsPutInAsItStands()
+        {
+            // a post 1 m high and 0.2 m across, of wood under a tin cap, turned a quarter and half as high again
+            var v = new List<DressKit.Vert>(); var ix = new List<int>();
+            void Face(int slot, float y, float s) { var o = v.Count; foreach (var (x, z) in new[] { (-s, -s), (-s, s), (s, s), (s, -s) }) v.Add(new DressKit.Vert { X = x + 1f, Y = y, Z = z, Ny = 1, Slice = slot }); ix.AddRange(new[] { o, o + 1, o + 2, o, o + 2, o + 3 }); }
+            Face(0, 0f, 0.1f); Face(1, 1f, 0.1f);
+            var m = new DressKit.Model { Name = "post", Slots = new[] { "planks", "tin" }, V = v.ToArray(), I = ix.ToArray() };
+            Assert.That(DressKit.Takes(m.Slots, 1.1f, 1f), Is.True);
+            Assert.That(DressKit.Takes(new[] { "planks", "neon" }, 1f, 1f), Is.False, "of a surface there is no skin for");
+            Assert.That(DressKit.Takes(m.Slots, 1f, 8f), Is.False, "a landmark stays its own");
+            var made = new DressKit.Made(); DressKit.Stand(m, 10, 0.3f, 20, 90, 1, 1.5f, 1, 0, made);
+            Assert.That((made.V.Count, made.I.Count), Is.EqualTo((8, 12)));
+            Assert.That(made.V.Average(q => q.X), Is.EqualTo(10f).Within(0.01f)); Assert.That(made.V.Average(q => q.Z), Is.EqualTo(19f).Within(0.01f), "+x turns to −z");
+            Assert.That(made.V.Max(q => q.Y), Is.EqualTo(1.8f).Within(0.01f)); Assert.That(made.V.All(q => q.Ny > 0.99f), Is.True);
+            Assert.That(made.V.Select(q => (int)q.Slice).Distinct(), Is.EquivalentTo(new[] { (int)DressKit.Skin.Planks, (int)DressKit.Skin.Tin }));
+            foreach (var remade in new[] { "tent", "cot" })
+            {
+                var one = new DressKit.Made(); DressKit.Stand(new DressKit.Model { Name = remade, Slots = m.Slots, V = m.V, I = m.I }, 0, 0, 0, 0, 1, 1, 1, 0, one);
+                Assert.That(one.Triangles, Is.InRange(100, 1500), remade);
+            }
+        }
     }
 }

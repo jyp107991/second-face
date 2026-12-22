@@ -24,6 +24,15 @@ namespace SecondFace.Game.World
     {
         /// <summary>The things and their boxes as <see cref="PlaceDress"/> packs them.</summary>
         [HideInInspector] public byte[] Things = Array.Empty<byte>(), Boxes = Array.Empty<byte>();
+        /// <summary>The kits' models the story's own things are of, each with its surfaces' names (the order of its submeshes), and
+        /// those things: drawn with the cells, in the place's colours (Core <see cref="DressKit.Stand"/>); their own renderers
+        /// draw nothing and stay for the NavMesh.</summary>
+        public Kit[] Kits = Array.Empty<Kit>();
+        public MeshRenderer[] Given = Array.Empty<MeshRenderer>();
+        [HideInInspector] public byte[] GivenKits = Array.Empty<byte>();
+        /// <summary>Whose cloths and paints the place has (<see cref="PlaceDress.Palette"/>).</summary>
+        public int Palette;
+        [Serializable] public struct Kit { public string Name, Slots; public Mesh Mesh; }
         public Material Solid, CutOut, Marks, MarksOn, Light, Shade;
         /// <summary>The parent of the cells: the NavMesh leaves out what is under it.</summary>
         public Transform Holder;
@@ -34,6 +43,7 @@ namespace SecondFace.Game.World
         private PlaceInteriors _interiors;
         private PlaceBuilding _whole;
         private readonly Dictionary<(int, int), List<int>> _things = new();
+        private readonly Dictionary<(int, int), List<Stood>> _given = new();
         private readonly Dictionary<(int, int), Live> _live = new();
         private readonly List<(int, int)> _gone = new();
         private Material[] _parts;
@@ -42,6 +52,12 @@ namespace SecondFace.Game.World
         private static readonly int NightId = Shader.PropertyToID("_SF_Night");
 
         private sealed class Live { public Task<Build> Task; public GameObject Go; public Mesh Mesh; public MeshRenderer Renderer; public Material[] Day, Night; }
+
+        /// <summary>One of the story's things as it stands in the place.</summary>
+        private struct Stood { public DressKit.Model Model; public Vector3 At, Size; public float Yaw; }
+        /// <summary>The kits' models read once for all places.</summary>
+        private static readonly Dictionary<Mesh, DressKit.Model> Models = new();
+        private Task<(Vector3[] V, int[] I)> _givenShade;
 
         /// <summary>Everything about the focus stands (a picture may be taken).</summary>
         public bool Settled { get; private set; }
@@ -61,8 +77,58 @@ namespace SecondFace.Game.World
                 if (!_things.TryGetValue(cell, out var list)) _things[cell] = list = new List<int>();
                 list.Add(k);
             }
+            var all = new List<Stood>();
+            for (var k = 0; k < Given.Length; k++)
+            {
+                if (Given[k] == null) continue;
+                var t = Given[k].transform; var at = transform.InverseTransformPoint(t.position); var kit = Kits[GivenKits[k]];
+                if (Read(kit) is not { } model) continue;
+                var s = new Stood { Model = model, At = at, Size = t.lossyScale, Yaw = (Quaternion.Inverse(transform.rotation) * t.rotation).eulerAngles.y };
+                all.Add(s);
+                var cell = PlaceDress.CellOf(at.x, at.z);
+                if (!_given.TryGetValue(cell, out var list)) _given[cell] = list = new List<Stood>();
+                list.Add(s);
+                if (!_things.ContainsKey(cell)) _things[cell] = new List<int>();
+            }
             BoxMesh("walked", transform, true);
             BoxMesh("shade", Holder, false);
+            if (all.Count > 0) _givenShade = Task.Run(() => Shadow(all));
+        }
+
+        /// <summary>A kit's mesh as Core makes things of it (the kits are imported readable, for the NavMesh).</summary>
+        private static DressKit.Model Read(Kit kit)
+        {
+            if (kit.Mesh == null) return null;
+            if (Models.TryGetValue(kit.Mesh, out var known)) return known;
+            var v = kit.Mesh.vertices; var n = kit.Mesh.normals; var uv = kit.Mesh.uv; var slots = kit.Slots.Split(' ');
+            var to = new List<DressKit.Vert>(v.Length); var ix = new List<int>();
+            for (var s = 0; s < Mathf.Min(kit.Mesh.subMeshCount, slots.Length); s++)
+            {
+                var own = new Dictionary<int, int>();
+                foreach (var i in kit.Mesh.GetTriangles(s))
+                {
+                    if (!own.TryGetValue(i, out var o))
+                    {
+                        own[i] = o = to.Count; var w = uv.Length > i ? uv[i] : Vector2.zero; var q = n.Length > i ? n[i] : Vector3.up;
+                        to.Add(new DressKit.Vert { X = v[i].x, Y = v[i].y, Z = v[i].z, Nx = q.x, Ny = q.y, Nz = q.z, U = w.x, V = w.y, Slice = s });
+                    }
+                    ix.Add(o);
+                }
+            }
+            return Models[kit.Mesh] = new DressKit.Model { Name = kit.Name, Slots = slots, V = to.ToArray(), I = ix.ToArray() };
+        }
+
+        /// <summary>The story's things as the sun sees them: their own shapes, one mesh for the place.</summary>
+        private static (Vector3[] V, int[] I) Shadow(List<Stood> all)
+        {
+            var v = new List<Vector3>(); var ix = new List<int>();
+            foreach (var s in all)
+            {
+                var turn = Quaternion.Euler(0f, s.Yaw, 0f); var first = v.Count;
+                foreach (var c in s.Model.V) v.Add(s.At + turn * Vector3.Scale(s.Size, new Vector3(c.X, c.Y, c.Z)));
+                foreach (var i in s.Model.I) ix.Add(first + i);
+            }
+            return (v.ToArray(), ix.ToArray());
         }
 
         /// <summary>What the walk's boxes stand to at least, over their foot (m): more than an agent climbs (0.75 m, the project's), or
@@ -84,14 +150,18 @@ namespace SecondFace.Game.World
                 foreach (var q in Box) i.Add(o + q);
                 if (walk) for (var q = i.Count - 12; q < i.Count - 6; q += 3) (i[q + 1], i[q + 2]) = (i[q + 2], i[q + 1]);
             }
-            if (v.Count == 0) return;
-            var mesh = new Mesh { name = $"dressing_{name}", indexFormat = v.Count > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16 };
+            if (v.Count > 0) Shades(name, parent, v.ToArray(), i.ToArray(), !walk);
+        }
+
+        private void Shades(string name, Transform parent, Vector3[] v, int[] i, bool cast)
+        {
+            var mesh = new Mesh { name = $"dressing_{name}", indexFormat = v.Length > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16 };
             mesh.SetVertices(v); mesh.SetTriangles(i, 0);
             var go = new GameObject(name) { layer = gameObject.layer };
             go.transform.SetParent(parent, false);
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
             var r = go.AddComponent<MeshRenderer>();
-            r.sharedMaterial = Shade; r.shadowCastingMode = walk ? ShadowCastingMode.Off : ShadowCastingMode.On; r.receiveShadows = false;
+            r.sharedMaterial = Shade; r.shadowCastingMode = cast ? ShadowCastingMode.On : ShadowCastingMode.Off; r.receiveShadows = false;
             r.lightProbeUsage = LightProbeUsage.Off; r.reflectionProbeUsage = ReflectionProbeUsage.Off;
             _shades.Add(mesh);
         }
@@ -107,6 +177,11 @@ namespace SecondFace.Game.World
         {
             var night = Shader.GetGlobalFloat(NightId) > 0.02f;
             if (night != _lit) { _lit = night; foreach (var l in _live.Values) if (l.Renderer != null) l.Renderer.sharedMaterials = night ? l.Night : l.Day; }
+            if (_givenShade is { IsCompleted: true })
+            {
+                if (_givenShade.IsFaulted) Debug.LogException(_givenShade.Exception); else Shades("shade_given", Holder, _givenShade.Result.V, _givenShade.Result.I, true);
+                _givenShade = null;
+            }
             // one cell a frame is handed to the graphics card
             foreach (var kv in _live)
             {
@@ -149,11 +224,11 @@ namespace SecondFace.Game.World
                     (int, int) best = default; var least = Near;
                     foreach (var c in _things.Keys) { if (_live.ContainsKey(c)) continue; var d = Off(c); if (d < least) { least = d; best = c; } }
                     if (least >= Near) break;
-                    var list = _things[best]; var bytes = Things;
-                    _live[best] = new Live { Task = Task.Run(() => Make(bytes, list)) };
+                    var list = _things[best]; var bytes = Things; _given.TryGetValue(best, out var given); var palette = Palette;
+                    _live[best] = new Live { Task = Task.Run(() => Make(bytes, list, given, palette)) };
                     busy++; wanted = true;
                 }
-            Settled = busy == 0 && !wanted;
+            Settled = busy == 0 && !wanted && _givenShade == null;
         }
 
         private static void Drop(Live l)
@@ -184,10 +259,11 @@ namespace SecondFace.Game.World
         /// <summary>A cell worked out, in rented arrays.</summary>
         private sealed class Build { public Vertex[] V; public int Nv; public int[] I; public int Ni; public int[] Starts = new int[6]; public Vector3 Min, Max; }
 
-        private static Build Make(byte[] bytes, List<int> list)
+        private static Build Make(byte[] bytes, List<int> list, List<Stood> given, int palette)
         {
             var m = new DressKit.Made();
             foreach (var k in list) DressKit.Make(PlaceDress.Unpack(bytes, k), m);
+            if (given != null) foreach (var s in given) DressKit.Stand(s.Model, s.At.x, s.At.y, s.At.z, s.Yaw, s.Size.x, s.Size.y, s.Size.z, palette, m);
             var b = new Build { Nv = m.V.Count + m.CutV.Count + m.Blots.Count * 4 + m.Pools.Count * 8, Ni = m.I.Count + m.CutI.Count + m.Blots.Count * 6 + m.Pools.Count * 36 };
             b.V = ArrayPool<Vertex>.Shared.Rent(b.Nv); b.I = ArrayPool<int>.Shared.Rent(b.Ni);
             b.Min = Vector3.one * 1e6f; b.Max = Vector3.one * -1e6f;

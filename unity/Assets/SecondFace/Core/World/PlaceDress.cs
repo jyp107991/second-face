@@ -340,6 +340,8 @@ namespace SecondFace.Core.World
 
         private Theme At(int k) => Themes[_roomAt[k] >= 0 ? _rooms.TryGetValue(_roomAt[k], out var t) ? t : _rooms[_roomAt[k]] = RoomTheme(_theme, _plan, _roomAt[k]) : _theme];
         private readonly Dictionary<int, string> _rooms = new();
+        /// <summary>Whose cloths and paints the place has (<see cref="DressKit.Cloths"/>).</summary>
+        public int Palette => Themes[_theme].Colours;
 
         /// <summary>A deck two tiles wide or less.</summary>
         private bool Narrow(int tile)
