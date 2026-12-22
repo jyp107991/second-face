@@ -13,6 +13,7 @@ namespace SecondFace.Core.World
             "genset", "aircon", "pole_down", "door_lean", "furniture", "shelf", "locker", "fish_rack", "nets", "crab_pots", "boat", "logs", "chopping", "sleepers", "rails", "wheelset", "ore", "mine_tub",
             "solar", "dish", "desk", "monitors", "planters", "bed_garden", "vines", "stakes", "car_door", "parasol", "noodle", "racks", "bedding", "tools", "gravel", "pit_props", "trolley", "roof_down", "screen_down",
             "pole_lamp", "tube_lamp", "window_adobe", "window_brick", "window_wood", "window_concrete", "window_scrap", "window_metal", "glow",
+            "kerb", "kerb_worn", "edge_broken", "cook", "workbench", "bunk", "partition", "curtain", "rack_row", "post", "awning", "span_cable", "span_cloth", "span_flags", "span_lamps", "span_pipe",
             // (what lies on the ground alone: one mark each)
             "m_stain", "m_oil", "m_soot", "m_puddle", "m_cracks", "m_drift", "m_gravel", "m_stripes", "m_arrow", "m_number", "m_leaves", "m_splash", "m_track", "m_tread", "m_moss",
         };
@@ -91,6 +92,20 @@ namespace SecondFace.Core.World
                     case "lantern": Lantern(0, 0, 0, true); break;
                     case "glow": Lamp(0, 0, 3f + _look % 4 * 0.8f, Glows[_look / 4 % Glows.Length], 0.85f, 2.4f); break;
                     case "bulbs": Bulbs(); break;
+                    case "kerb": case "kerb_worn": Kerb(kind == "kerb_worn"); break;
+                    case "edge_broken": BrokenEdge(); break;
+                    case "cook": Cook(); break;
+                    case "workbench": Workbench(); break;
+                    case "bunk": Bunk(); break;
+                    case "partition": Partition(); break;
+                    case "curtain": Curtain(); break;
+                    case "rack_row": RackRow(); break;
+                    case "awning": Awning(); break;
+                    case "post":
+                        Pole(0, 0, 0, 0, 3.2f, 0, 0.05f, Half(0.7) ? Skin.Bark : Skin.Rust, Shade(C(0x9a7c5c), R(0.85f, 1.1f)), 6); Mound(0, 0, 0.26f, 0.26f, 0.14f, Skin.Rubble, C(0xa8a297), 6);
+                        if (Half(0.4)) Box(0, 2.95f, 0, 0.5f, 0.06f, 0.06f, Skin.Planks, Wood());
+                        Under(0, 0, 0.4f, 0.4f); Solid(0, 1.6f, 0, 0.14f, 3.2f, 0.14f, 0, true); break;
+                    case "span_cable": case "span_cloth": case "span_flags": case "span_lamps": case "span_pipe": Span(kind, _long); break;
                     case "neon_stand": NeonStand(); break;
                     case "genset": Genset(); break;
                     case "aircon": Box(0, 0.32f, 0, 0.8f, 0.6f, 0.34f, Skin.Paint, C(0xb8b4a8)); Push(-0.12f, 0.32f, -0.175f, Turn.Pitch(-90)); Lathe(0, 0, 0, new[] { (0.22f, 0f), (0.21f, 0.02f) }, 10, Skin.Plain, Dark); Pop(); Under(0, 0, 0.8f, 0.4f); Solid(0, 0.32f, 0, 0.72f, 0.56f, 0.28f); break;
@@ -183,8 +198,8 @@ namespace SecondFace.Core.World
                         Box(0, y, -0.01f, 0.03f, h, 0.03f, Skin.Planks, Wood()); Box(0, y + h * 0.12f, -0.01f, w, 0.03f, 0.03f, Skin.Planks, Wood());
                         Lamp(0, -0.7f, 3.6f, tint, 0.9f, y); break;
                     }
-                    case "m_stain": Blot(Mark.Stain, 0, 0, R(1.2f, 2.8f), R(1f, 2.4f), C(0x3a3228), R(0.35f, 0.6f)); break;
-                    case "m_oil": Blot(Mark.Oil, 0, 0, R(0.8f, 2f), R(0.8f, 1.8f), C(0x1c1712), R(0.55f, 0.8f)); break;
+                    case "m_stain": Blot(Mark.Stain, 0, 0, R(1f, 2.4f), R(0.9f, 2f), C(0x4a4034), R(0.2f, 0.42f)); break;
+                    case "m_oil": Blot(Mark.Oil, 0, 0, R(0.7f, 1.7f), R(0.7f, 1.5f), C(0x241e18), R(0.4f, 0.65f)); break;
                     case "m_soot": Blot(Mark.Soot, 0, 0, R(1.4f, 3.2f), R(1.4f, 3f), C(0x1a1614), R(0.5f, 0.75f)); break;
                     case "m_puddle": Blot(Mark.Puddle, 0, 0, R(1f, 2.8f), R(0.8f, 2.2f), C(0x3a3c3a), 0.75f); break;
                     case "m_cracks": Blot(Mark.Cracks, 0, 0, R(2f, 3.6f), R(2f, 3.4f), C(0x24201c), 0.85f); break;
@@ -194,7 +209,7 @@ namespace SecondFace.Core.World
                     case "m_arrow": Blot(Mark.Arrow, 0, 0, 1f, 2f, C(0xd8d4c8), 0.65f, 0); break;
                     case "m_number": Blot(Mark.Number, 0, 0, 1.5f, 1.5f, Half() ? C(0xd8d4c8) : C(0xc86a3a), 0.6f, 0); break;
                     case "m_leaves": Blot(Mark.Leaves, 0, 0, R(1.4f, 3f), R(1.2f, 2.6f), Pick(C(0x9a7a3a), C(0x8a5a30), C(0x7a7a3a)), 0.95f); break;
-                    case "m_splash": Blot(Mark.Splash, 0, 0, R(1f, 2.2f), R(0.8f, 2f), C(0x2e2a26), 0.6f); break;
+                    case "m_splash": Blot(Mark.Splash, 0, 0, R(0.8f, 1.8f), R(0.7f, 1.6f), C(0x3a342c), 0.45f); break;
                     case "m_track": Blot(Mark.Track, 0, 0, R(2f, 2.4f), R(3f, 5f), C(0x4a3c2c), 0.45f, 0); break;
                     case "m_tread": Blot(Mark.Tread, 0, 0, 2f, R(2f, 4f), C(0x3a3026), 0.45f, 0); break;
                     case "m_moss": Blot(Mark.Moss, 0, 0, R(1f, 2.6f), R(0.8f, 2f), C(0x6a7a38), R(0.5f, 0.8f)); break;

@@ -95,7 +95,8 @@ namespace SecondFace.Core.World
             public string Kind;
             public float X, Y, Z, Yaw, Scale;
             public int Seed;
-            /// <summary>Whose cloths and paints colour it (<see cref="Cloths"/>).</summary>
+            /// <summary>Whose cloths and paints colour it (<see cref="Cloths"/>); over that, for what is strung overhead, its length
+            /// (<see cref="Long"/>).</summary>
             public int Colours;
         }
 
@@ -177,7 +178,7 @@ namespace SecondFace.Core.World
             private readonly Made _m;
             private readonly Rng _r;
             private readonly int _look;
-            private readonly float _scale;
+            private readonly float _scale, _long;
             private readonly Rgb[] _cloths;
             private int _n;
             private Turn _t;
@@ -189,7 +190,7 @@ namespace SecondFace.Core.World
             public Maker(Made m, in Thing t)
             {
                 _m = m; _look = t.Seed; _r = new Rng(unchecked((uint)t.Seed * 2654435761u + 977u)); _scale = t.Scale <= 0 ? 1 : t.Scale;
-                _n = t.Colours < 0 ? 0 : t.Colours % Cloths.Length; _cloths = Cloths[_n];
+                _n = t.Colours < 0 ? 0 : t.Colours % Cloths.Length; _cloths = Cloths[_n]; _long = LengthOf(Math.Max(0, t.Colours));
                 _t = Turn.Yaw(t.Yaw); _x = t.X; _y = t.Y; _z = t.Z; _ground = t.Y;
             }
 

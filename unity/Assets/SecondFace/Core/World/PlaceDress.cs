@@ -26,7 +26,7 @@ namespace SecondFace.Core.World
         /// <summary>The cells dressing is merged by (m): a draw or two each.</summary>
         public const float Cell = 24f;
         /// <summary>The most triangles in a cell; the things put first are the ones that stay.</summary>
-        public const int CellTriangles = 26000;
+        public const int CellTriangles = 30000;
         /// <summary>Half the width a way keeps of what is walked round, and of anything at all but what lies flat.</summary>
         public const float WayHalf = 0.8f, CoreHalf = 0.35f;
         /// <summary>The floor left round what stands free, and before what stands at a wall.</summary>
@@ -55,95 +55,125 @@ namespace SecondFace.Core.World
             public float Fill = 0.6f, Apart = 5.6f, Smalls = 9f, Marked = 5f, Green = 6f;
             /// <summary>Lamps on the ways of a lit place: which, and how far apart (m).</summary>
             public string Lamp; public float LampEvery = 10f;
+            /// <summary>What people do in the open there, each a scene: the one large thing it is about; the things that go with it,
+            /// close round it; the many small ones; what they leave on the ground ("cook; table bench; bucket jars; m_soot").</summary>
+            public string[] Scenes = Array.Empty<string>();
+            /// <summary>What parts a big room into corners of its own; what is strung from wall to wall over people's heads, how
+            /// far apart (m, 0 none); the share of scenes at outer walls under an awning.</summary>
+            public string Bays = "partition|curtain", Over = "span_cable"; public float OverEvery = 0f, Awnings = 0f;
+            /// <summary>How far apart what parts a room stands (times three to five metres).</summary>
+            public float BayEvery = 1f;
         }
 
         private static string[] L(params string[] s) => s;
 
         private static readonly Dictionary<string, Theme> Themes = new Theme[]
         {
-            new() { Id = "town", Colours = 0, Fill = 0.68f, Apart = 5.6f, Smalls = 10, Marked = 5, Green = 9, Lamp = "pole_lamp",
+            new() { Id = "town", Scenes = L("stall; crate sacks crate_open stool pallet_load; crate_open jars bucket bottles litter; m_track m_drift", "cook; table bench crate sacks bench; bucket jars bottles stool timbers; m_soot m_stain", "workbench; tyres drum crate planks tools; bucket timbers litter jerrycans; m_oil m_stain", "pallet_load; crate sacks drums pallet_load tarp; crate_open bucket hose timbers; m_drift m_track", "bed_garden; bed_garden planters handcart bed_garden; bucket hose jars weeds; m_tread", "washing; table drum bench washing; bucket bucket jars stool; m_puddle m_splash", "table; bench bench parasol planters crate; bottles stool jars litter; m_drift", "handcart; crate sacks crate_open drum; bucket jars litter timbers; m_track"),
+                Bays = "partition|curtain|partition", Over = "span_cloth|span_flags|span_cable|span_lamps", OverEvery = 11f, Awnings = 0.3f, Colours = 0, Fill = 0.68f, Apart = 5.6f, Smalls = 10, Marked = 5, Green = 9, Lamp = "pole_lamp",
                 Wall = L("crate sacks jars", "shelf crate_open bucket", "bench planters", "planks_lean planks bucket", "sheets_lean tyres|drum bucket", "drums jerrycans", "lean_to", "washing_wall jars|bucket", "cartons bottle_crate", "tarp crate_open", "handcart sacks", "genset cable jerrycans", "logs chopping", "planters bench jars", "pipe_wall bucket", "crate drum bottle_crate", "aircon cartons", "door_lean planks", "table stool stool crate_open"),
                 Island = L("stall crate sacks", "table bench bench", "handcart pallet_load", "washing", "brazier bench stool crate", "pallet_load pallet tyres", "bed_garden bed_garden", "spool stool stool", "parasol", "bulbs mat table", "tarp drum crate", "bed_garden planters bucket", "tools crate handcart"),
                 Small = L("litter", "bucket", "bottles", "tyre", "jars", "timbers", "bricks", "gravel", "hose"), Marks = L("m_drift", "m_track", "m_stain", "m_drift", "m_oil", "m_track") },
-            new() { Id = "camp", Colours = 1, Fill = 0.66f, Apart = 5.2f, Smalls = 12, Marked = 6, Green = 6, Lamp = "brazier", LampEvery = 13,
+            new() { Id = "camp", Scenes = L("brazier; bedroll bedroll bench crate tarp; bottles bucket timbers bottles litter; m_soot m_drift", "cook; table bench drums bedroll crate; bucket bottles jars litter; m_soot m_stain", "workbench; scrap tyres drums car_door; tools tyre bucket timbers bottles; m_oil m_oil", "tarp; drums crate jerrycans pallet_load tyres; bottles timbers litter tyre; m_track m_oil", "scrap; car_door tyres drums timbers; tyre litter gravel bottles; m_oil m_drift", "table; bench bottle_crate bench crate; bottles bottles stool litter; m_stain"),
+                Bays = "partition|curtain", Over = "span_cable|span_cloth", OverEvery = 14f, Awnings = 0.12f, Colours = 1, Fill = 0.66f, Apart = 5.2f, Smalls = 12, Marked = 6, Green = 6, Lamp = "brazier", LampEvery = 13,
                 Wall = L("sheets_lean scrap", "tyres drum bottles", "drums jerrycans jerrycans", "sandbags stakes", "bags cartons", "lean_to", "crate sacks bottle_crate", "scrap car_door", "tarp tyres", "planks_lean timbers", "mattress bedroll", "genset cable drum"),
                 Island = L("brazier bedroll bedroll crate", "tarp drums", "scrap car_door tyres", "stakes stakes", "table bench bottle_crate", "pallet_load jerrycans", "sandbags sandbags crate", "spool stool bottles", "genset drums tools", "rubble timbers"),
                 Small = L("litter", "bottles", "tyre", "car_door", "timbers", "bags", "gravel", "bottles"), Marks = L("m_soot", "m_oil", "m_track", "m_drift", "m_stain", "m_track") },
-            new() { Id = "farm", Colours = 0, Fill = 0.6f, Apart = 5.6f, Smalls = 7, Marked = 6, Green = 16, Lamp = "pole_lamp", LampEvery = 13,
+            new() { Id = "farm", Scenes = L("bed_garden; bed_garden bed_garden planters bed_garden; bucket hose weeds; m_tread m_moss", "handcart; sacks crate_open crate tools; bucket jars crate_open; m_track", "cook; table bench sacks bench; bucket jars timbers; m_soot", "chopping; logs planks crate; timbers timbers bucket; m_leaves", "washing; table drum bench; bucket bucket jars; m_puddle", "workbench; drum crate planks tools; bucket timbers hose; m_oil", "pallet_load; crate sacks crate_open crate_open; bucket jars weeds; m_track"),
+                Bays = "partition|curtain", Over = "span_cloth|span_cable", OverEvery = 14f, Awnings = 0.25f, Colours = 0, Fill = 0.6f, Apart = 5.6f, Smalls = 7, Marked = 6, Green = 16, Lamp = "pole_lamp", LampEvery = 13,
                 Wall = L("planters bed_garden", "sacks crate_open bucket", "tools sacks", "logs chopping", "handcart jars", "crate crate_open", "hose bucket planters", "lean_to", "planks_lean stakes|planks", "washing_wall", "drums hose", "bench planters"),
                 Island = L("bed_garden bed_garden bed_garden", "handcart sacks crate_open", "washing", "bed_garden hose bucket", "pallet_load crate_open", "chopping logs", "table bench jars", "bed_garden bed_garden planters", "tarp sacks", "tools bucket crate"),
                 Small = L("bucket", "crate_open", "weeds", "timbers", "jars", "hose", "litter"), Marks = L("m_drift", "m_track", "m_moss", "m_leaves", "m_tread") },
-            new() { Id = "mine", Colours = 1, Fill = 0.62f, Apart = 5.6f, Smalls = 10, Marked = 6, Green = 2, Lamp = "pole_lamp", LampEvery = 11,
+            new() { Id = "mine", Scenes = L("workbench; drum crate pit_props tools; bucket timbers gravel; m_oil", "ore; mine_tub ore pit_props; gravel gravel bucket timbers; m_track", "cook; table bench crate; bucket bottles; m_soot", "pallet_load; drums crate spool; cable bucket timbers; m_oil", "brazier; bench stool crate; bottles timbers litter; m_soot"),
+                Bays = "partition|curtain", Over = "span_cable|span_pipe", OverEvery = 9f, Awnings = 0f, Colours = 1, Fill = 0.62f, Apart = 5.6f, Smalls = 10, Marked = 6, Green = 2, Lamp = "pole_lamp", LampEvery = 11,
                 Wall = L("pit_props timbers", "drums jerrycans", "crate tools", "mine_tub ore", "planks_lean planks", "genset cable", "locker bucket", "sacks bucket", "rails", "pipe_wall bucket", "bench crate", "ore"),
                 Island = L("ore ore", "mine_tub mine_tub", "pit_props pit_props", "pallet_load drums", "spool cable", "tools crate brazier", "sleepers rails", "table bench"),
                 Small = L("gravel", "timbers", "bucket", "gravel", "litter", "bottles", "tools"), Marks = L("m_track", "m_oil", "m_drift", "m_puddle", "m_stain") },
-            new() { Id = "rail", Colours = 1, Fill = 0.62f, Apart = 5.6f, Smalls = 9, Marked = 6, Green = 11, Lamp = "pole_lamp",
+            new() { Id = "rail", Scenes = L("pallet_load; crate cartons sacks pallet_load; litter bucket timbers; m_track", "workbench; wheelset drums tools rails; bucket gravel timbers; m_oil m_oil", "cook; table bench crate bench; bottles bucket jars litter; m_soot", "stall; crate cartons stool sacks; crate_open bottles litter; m_drift", "sleepers; sleepers rails wheelset; gravel timbers bucket; m_oil", "table; bench bench bottle_crate parasol; bottles litter stool; m_stain"),
+                Bays = "partition|curtain", Over = "span_cable|span_flags|span_lamps", OverEvery = 13f, Awnings = 0.25f, Colours = 1, Fill = 0.62f, Apart = 5.6f, Smalls = 9, Marked = 6, Green = 11, Lamp = "pole_lamp",
                 Wall = L("crate cartons sacks", "bench a_sign|jars", "sleepers rails", "drums jerrycans", "pallet_load", "tools genset", "lean_to", "handcart sacks", "planks_lean timbers", "locker bucket", "tarp crate", "cartons bottle_crate"),
                 Island = L("wheelset wheelset", "sleepers sleepers", "pallet_load crate sacks", "rails sleepers", "bench bench", "handcart cartons crate", "tarp drums", "brazier stool stool crate", "stall crate", "spool drums"),
                 Small = L("litter", "gravel", "timbers", "bucket", "bottles", "tyre"), Marks = L("m_oil", "m_drift", "m_track", "m_oil", "m_stain") },
-            new() { Id = "shore", Colours = 2, Fill = 0.68f, Apart = 5.2f, Smalls = 10, Marked = 6, Green = 6, Lamp = "pole_lamp",
+            new() { Id = "shore", Scenes = L("boat; tools nets crab_pots sacks; bucket hose timbers; m_puddle", "fish_rack; fish_rack table crab_pots drum; bucket bucket crate_open; m_splash m_puddle", "cook; table bench crab_pots bench; bucket bottles crate_open; m_soot", "stall; crate_open crate nets stool; bucket crate_open litter; m_splash", "workbench; nets planks spool drum; hose bucket timbers; m_oil", "washing; drum table bench; bucket bucket jars; m_puddle"),
+                Bays = "partition|curtain", Over = "span_cloth|span_cable|span_lamps|span_flags", OverEvery = 9f, Awnings = 0.25f, Colours = 2, Fill = 0.68f, Apart = 5.2f, Smalls = 10, Marked = 6, Green = 6, Lamp = "pole_lamp",
                 Wall = L("nets crab_pots", "crab_pots drum bucket", "nets jars", "planks_lean planks", "drums hose", "washing_wall bucket", "crate sacks", "crate_open crate_open bucket", "bench nets", "lean_to", "tarp crab_pots", "cartons jerrycans"),
                 Island = L("boat tools", "fish_rack bucket", "nets crab_pots", "washing", "fish_rack crate_open", "pallet_load nets", "brazier stool bench", "stall crate_open", "boat nets", "spool hose"),
                 Small = L("bucket", "timbers", "hose", "litter", "crate_open", "bottles", "nets"), Marks = L("m_puddle", "m_stain", "m_splash", "m_puddle", "m_moss", "m_tread") },
-            new() { Id = "timber", Colours = 3, Fill = 0.66f, Apart = 5.6f, Smalls = 9, Marked = 7, Green = 16, Lamp = "pole_lamp",
+            new() { Id = "timber", Scenes = L("logs; logs chopping planks; timbers timbers gravel; m_track m_leaves", "workbench; planks planks crate drum tools; timbers bucket timbers; m_leaves", "cook; table bench logs bench; bucket jars timbers; m_soot", "stall; crate sacks stool planks; crate_open jars bucket; m_track", "handcart; logs planks crate; timbers bucket; m_track", "table; bench bench crate planters; bottles jars stool; m_drift", "washing; table drum bench; bucket bucket jars; m_puddle"),
+                Bays = "partition|curtain", Over = "span_cloth|span_cable|span_lamps", OverEvery = 12f, Awnings = 0.25f, Colours = 3, Fill = 0.66f, Apart = 5.6f, Smalls = 9, Marked = 7, Green = 16, Lamp = "pole_lamp",
                 Wall = L("logs chopping", "planks planks", "tools crate", "planks_lean timbers", "sacks bucket crate", "lean_to", "drums hose", "handcart planks", "bench jars", "washing_wall", "tarp planks", "vines logs"),
                 Island = L("logs logs", "planks planks", "chopping logs", "handcart logs", "table bench bench", "pallet_load tools", "brazier stool stool logs", "tarp logs", "spool drums", "bed_garden bed_garden"),
                 Small = L("timbers", "bucket", "timbers", "litter", "gravel", "weeds"), Marks = L("m_track", "m_puddle", "m_leaves", "m_moss", "m_track", "m_drift") },
-            new() { Id = "works", Colours = 4, Fill = 0.62f, Apart = 6.0f, Smalls = 8, Marked = 7, Green = 5, Lamp = "tube_lamp",
+            new() { Id = "works", Scenes = L("workbench; genset drums crate locker; bucket hose bottles cone; m_oil m_stripes", "pallet_load; pallet_load crate drums handcart; cone litter bucket; m_stripes", "spool; spool pipes drum crate; hose bucket cable; m_oil", "genset; drums tools jerrycans crate; hose bucket; m_oil m_stain", "table; bench stool crate cartons; bottles litter; m_stain"),
+                Bays = "rack_row|partition|partition", Over = "span_pipe|span_cable|span_cable", OverEvery = 9f, Awnings = 0f, Colours = 4, Fill = 0.62f, Apart = 6.0f, Smalls = 8, Marked = 7, Green = 5, Lamp = "tube_lamp",
                 Wall = L("pipe_wall cable", "genset drums cable", "locker tools", "pallet_load crate", "shelf crate bucket", "pipes spool", "drums jerrycans", "cone cartons", "aircon pipe_wall", "planks_lean pipes", "desk cartons", "tarp crate"),
                 Island = L("pallet_load pallet_load", "spool pipes", "drums pallet", "jersey cone cone", "tools genset", "table stool stool", "tarp crate", "barrier cone", "pallet_load handcart"),
                 Small = L("cone", "litter", "bucket", "bottles", "hose", "tyre"), Marks = L("m_stripes", "m_oil", "m_number", "m_stain", "m_arrow", "m_puddle") },
-            new() { Id = "shelter", Colours = 4, Fill = 0.62f, Apart = 5.6f, Smalls = 6, Marked = 5, Green = 0, Lamp = "tube_lamp",
-                Wall = L("pipe_wall cable", "crate cartons", "shelf jerrycans", "locker bucket", "planters planters", "bench cartons", "washing_wall bucket", "drums cable", "aircon crate", "mattress crate", "desk cartons"),
+            new() { Id = "shelter", Scenes = L("table; bench bench cartons crate; bottles stool litter; m_stain", "pallet_load; crate cartons pallet_load; bucket cartons; m_stripes", "planters; planters bench planters; bucket hose; m_puddle", "crate; cartons crate bench; bottles cartons; m_stain"),
+                Bays = "partition|curtain|rack_row", BayEvery = 1.4f, Over = "span_pipe|span_cable|span_cable|span_cloth", OverEvery = 8f, Awnings = 0f, Colours = 4, Fill = 0.62f, Apart = 5.6f, Smalls = 6, Marked = 5, Green = 0, Lamp = "tube_lamp",
+                Wall = L("bunk crate", "workbench locker", "bunk bunk stool", "pipe_wall cable", "crate cartons", "shelf jerrycans", "locker bucket", "planters planters", "bench cartons", "washing_wall bucket", "drums cable", "aircon crate", "mattress crate", "desk cartons"),
                 Island = L("table bench bench", "pallet_load crate", "planters planters bench", "table stool stool", "crate cartons crate", "washing"),
                 Small = L("bucket", "cartons", "litter", "bottles", "stool"), Marks = L("m_stripes", "m_number", "m_stain", "m_arrow", "m_puddle") },
-            new() { Id = "clean", Colours = 6, Fill = 0.42f, Apart = 6.5f, Smalls = 1.5f, Marked = 2, Green = 0, Lamp = "tube_lamp", LampEvery = 14,
+            new() { Id = "clean", Scenes = L("desk; monitors planters locker; cartons stool; m_number", "table; stool stool bench planters; cartons; m_arrow", "planters; bench planters; stool; m_number"),
+                Bays = "curtain", BayEvery = 2f, Over = "span_cable", OverEvery = 0f, Awnings = 0f, Colours = 6, Fill = 0.42f, Apart = 6.5f, Smalls = 1.5f, Marked = 2, Green = 0, Lamp = "tube_lamp", LampEvery = 14,
                 Wall = L("planters planters", "bench planters", "locker locker", "desk cartons", "shelf", "aircon", "monitors", "crate cartons"),
                 Island = L("planters bench", "table stool stool", "desk monitors", "planters planters", "bed_garden bench"),
                 Small = L("planters", "stool", "cartons"), Marks = L("m_number", "m_arrow", "m_stripes") },
-            new() { Id = "rich", Colours = 6, Fill = 0.46f, Apart = 6.5f, Smalls = 1.5f, Marked = 2, Green = 1, Lamp = "tube_lamp", LampEvery = 12,
+            new() { Id = "rich", Scenes = L("parasol; planters bench planters; stool; m_leaves", "bed_garden; bench planters bed_garden; planters; m_leaves", "table; bench planters stool parasol; stool; m_number"),
+                Bays = "curtain", BayEvery = 3f, Over = "span_lamps|span_lamps|span_flags", OverEvery = 12f, Awnings = 0.3f, Colours = 6, Fill = 0.46f, Apart = 6.5f, Smalls = 1.5f, Marked = 2, Green = 1, Lamp = "tube_lamp", LampEvery = 12,
                 Wall = L("planters planters", "bench planters", "a_sign planters", "planters aircon", "neon_stand planters", "bed_garden"),
                 Island = L("parasol", "bed_garden bench", "planters planters bench", "parasol planters", "bulbs table stool stool", "bed_garden bed_garden"),
                 Small = L("planters", "stool"), Marks = L("m_number", "m_leaves", "m_arrow") },
-            new() { Id = "market", Colours = 5, Fill = 0.78f, Apart = 4.5f, Smalls = 14, Marked = 7, Green = 2, Lamp = "tube_lamp", LampEvery = 9,
+            new() { Id = "market", Scenes = L("stall; stall crate_open sacks stool crate; crate_open cartons litter bottles crate_open; m_splash m_stain", "noodle; table stool stool bottle_crate cartons; bottles litter stool bucket; m_splash m_puddle", "cook; table bench bottle_crate crate stool; bottles jars litter bucket; m_soot m_splash", "racks; racks mat cartons stool; cartons litter crate_open; m_stain", "workbench; monitors cartons crate stool; cartons bottles litter; m_oil", "parasol; parasol bottle_crate cartons; bottles litter stool; m_splash", "pallet_load; cartons handcart bags crate; cartons litter bags; m_stripes", "mat; crate_open jars mat stool; jars crate_open litter; m_stain"),
+                Bays = "racks|curtain|partition", Over = "span_lamps|span_cable|span_cloth|span_flags|span_cable", OverEvery = 7f, Awnings = 0.4f, Colours = 5, Fill = 0.78f, Apart = 4.5f, Smalls = 14, Marked = 7, Green = 2, Lamp = "tube_lamp", LampEvery = 9,
                 Wall = L("noodle", "racks cartons", "neon_stand bottle_crate", "cartons cartons bags", "stall", "shelf crate_open", "aircon cable", "bags cartons", "crate sacks jars", "a_sign crate_open crate_open", "racks mat", "bottle_crate bottle_crate stool", "lean_to", "pipe_wall bags"),
                 Island = L("stall crate_open sacks", "stall stall", "noodle bottle_crate", "racks racks mat", "parasol parasol", "bulbs mat table stool", "stall racks", "handcart cartons", "pallet_load cartons", "mat crate_open jars", "table stool stool bottle_crate"),
                 Small = L("litter", "litter", "cartons", "bottles", "bags", "stool", "crate_open"), Marks = L("m_splash", "m_stain", "m_puddle", "m_stripes", "m_oil", "m_splash") },
-            new() { Id = "street", Colours = 5, Fill = 0.68f, Apart = 5.3f, Smalls = 11, Marked = 7, Green = 3, Lamp = "tube_lamp", LampEvery = 10,
+            new() { Id = "street", Scenes = L("noodle; table stool stool bottle_crate; bottles litter stool; m_splash m_puddle", "stall; crate cartons stool crate_open; crate_open litter bottles; m_stain", "jersey; barrier cone jersey bags; cone litter litter; m_stripes", "parasol; bench planters bottle_crate; bottles litter; m_splash", "pallet_load; cartons handcart bags; cartons litter; m_stripes", "workbench; genset crate drums; bottles litter bucket; m_oil", "table; stool stool bench cartons; bottles litter; m_stain"),
+                Bays = "racks|curtain|partition", Over = "span_cable|span_lamps|span_cable|span_cloth", OverEvery = 9f, Awnings = 0.35f, Colours = 5, Fill = 0.68f, Apart = 5.3f, Smalls = 11, Marked = 7, Green = 3, Lamp = "tube_lamp", LampEvery = 10,
                 Wall = L("bags cartons", "neon_stand planters", "bench a_sign", "aircon cable bottle_crate", "racks a_sign", "noodle", "cartons bottle_crate", "pipe_wall bags", "trolley bags", "drum cartons", "stall", "planters bench", "jerrycans crate cable"),
                 Island = L("noodle bottle_crate", "parasol", "jersey jersey cone", "stall crate", "table stool stool", "barrier cone cone", "handcart cartons", "bulbs table stool", "planters bench planters", "pallet_load crate"),
                 Small = L("litter", "litter", "bottles", "cone", "cartons", "bags", "trolley"), Marks = L("m_stripes", "m_arrow", "m_puddle", "m_oil", "m_splash", "m_number", "m_stain") },
-            new() { Id = "slum", Colours = 5, Fill = 0.78f, Apart = 4.6f, Smalls = 15, Marked = 8, Green = 3, Lamp = "tube_lamp", LampEvery = 9,
-                Wall = L("mattress crate jars", "washing_wall bucket", "lean_to", "bags bags cartons", "jerrycans bucket drum", "pipe_wall cable", "sheets_lean tyres", "bedding", "shelf cartons", "tarp bags", "noodle", "aircon cable", "drums planks", "door_lean mattress", "racks mat"),
+            new() { Id = "slum", Scenes = L("brazier; bedroll mattress bench crate bags; bottles bucket litter bottles litter; m_soot m_stain", "cook; table bench jerrycans crate bags; bucket jars bottles litter; m_soot m_splash", "tarp; mattress crate jerrycans bags drum; bottles litter cartons; m_puddle", "washing; drum table bench washing; bucket bucket litter; m_puddle m_splash", "workbench; monitors drums cartons tyres; bottles litter cartons; m_oil", "stall; crate_open jerrycans stool cartons; crate_open litter bottles; m_stain", "table; stool stool bottle_crate bench; bottles bottles litter; m_stain"),
+                Bays = "curtain|partition|partition", BayEvery = 1.4f, Over = "span_cloth|span_cable|span_cloth|span_lamps|span_pipe", OverEvery = 7f, Awnings = 0.35f, Colours = 5, Fill = 0.78f, Apart = 4.6f, Smalls = 15, Marked = 8, Green = 3, Lamp = "tube_lamp", LampEvery = 9,
+                Wall = L("bunk crate jars", "cook jerrycans", "workbench cartons", "mattress crate jars", "washing_wall bucket", "lean_to", "bags bags cartons", "jerrycans bucket drum", "pipe_wall cable", "sheets_lean tyres", "bedding", "shelf cartons", "tarp bags", "noodle", "aircon cable", "drums planks", "door_lean mattress", "racks mat"),
                 Island = L("brazier bedroll stool", "washing", "tarp tarp", "table stool bottle_crate", "pallet_load jerrycans", "stall crate_open", "mat jars bucket", "handcart bags", "noodle", "bulbs mat stool", "drums tyres"),
                 Small = L("litter", "litter", "bottles", "bags", "bucket", "cartons", "tyre"), Marks = L("m_puddle", "m_splash", "m_stain", "m_soot", "m_puddle", "m_oil") },
-            new() { Id = "docks", Colours = 5, Fill = 0.68f, Apart = 5.6f, Smalls = 10, Marked = 8, Green = 3, Lamp = "tube_lamp",
+            new() { Id = "docks", Scenes = L("pallet_load; pallet_load crate drums handcart; hose litter bucket cone; m_stripes m_oil", "spool; spool pipes drum; cable hose bucket; m_oil", "noodle; table stool bottle_crate; bottles litter; m_splash", "workbench; genset drums nets crate; bucket hose litter; m_oil", "tarp; drums crate pallet_load; tyre bucket litter; m_puddle", "brazier; bench crate stool; bottles litter timbers; m_soot"),
+                Bays = "rack_row|partition", Over = "span_cable|span_lamps|span_cable|span_pipe", OverEvery = 10f, Awnings = 0.15f, Colours = 5, Fill = 0.68f, Apart = 5.6f, Smalls = 10, Marked = 8, Green = 3, Lamp = "tube_lamp",
                 Wall = L("pallet_load crate", "drums jerrycans", "crate crate cartons", "nets drum", "spool pipes", "bags cartons", "pipe_wall cable", "tarp crate", "genset drums", "hose bucket", "locker crate", "crab_pots nets"),
                 Island = L("pallet_load pallet_load crate", "tarp drums", "jersey cone", "spool spool", "handcart crate", "pipes pallet", "barrier cone cone", "noodle", "crate crate sacks", "genset drums"),
                 Small = L("litter", "cone", "bucket", "bottles", "hose", "tyre"), Marks = L("m_stripes", "m_oil", "m_puddle", "m_number", "m_arrow", "m_track") },
-            new() { Id = "ruin", Colours = 7, Fill = 0.66f, Apart = 4.8f, Smalls = 13, Marked = 8, Green = 26,
+            new() { Id = "ruin", Scenes = L("rubble_big; slab timbers rubble roof_down; bricks weeds bricks weeds gravel; m_cracks m_gravel", "roof_down; rubble furniture timbers door_lean; bricks litter weeds weeds; m_drift", "scrap; tyres car_door drum rubble; tyre weeds litter gravel; m_drift m_soot", "shrub; rubble weeds shrub slab; weeds weeds gravel; m_moss", "furniture; timbers rubble mattress; litter bricks bottles weeds; m_drift"),
+                Bays = "partition", Over = "span_cable", OverEvery = 22f, Awnings = 0f, Colours = 7, Fill = 0.66f, Apart = 4.8f, Smalls = 13, Marked = 8, Green = 26,
                 Wall = L("rubble weeds_line", "timbers bricks", "door_lean rubble", "sheets_lean scrap", "weeds_line shrub", "slab bricks", "furniture weeds_line", "roof_down", "rubble rubble shrub", "vines", "planks_lean timbers", "drum tyres weeds_line"),
                 Island = L("rubble_big slab timbers", "roof_down bricks", "slab rubble shrub", "scrap car_door", "furniture timbers", "rubble_big shrub", "pole_down", "shrub shrub weeds", "tyres scrap", "rubble timbers weeds"),
                 Small = L("weeds", "bricks", "timbers", "weeds", "litter", "gravel", "tyre", "car_door", "shrub"), Marks = L("m_drift", "m_cracks", "m_gravel", "m_moss", "m_drift", "m_soot") },
-            new() { Id = "ruin_city", Colours = 7, Fill = 0.7f, Apart = 4.8f, Smalls = 14, Marked = 8, Green = 20,
+            new() { Id = "ruin_city", Scenes = L("rubble_big; slab slab screen_down rubble; bricks gravel weeds litter; m_cracks m_gravel", "jersey; rubble cone scrap jersey; cone gravel litter weeds; m_cracks", "screen_down; rubble trolley slab; litter bricks weeds; m_drift", "roof_down; rubble furniture timbers; bricks weeds litter; m_drift", "scrap; tyres car_door drum; tyre litter gravel; m_soot"),
+                Bays = "partition", Over = "span_cable", OverEvery = 20f, Awnings = 0f, Colours = 7, Fill = 0.7f, Apart = 4.8f, Smalls = 14, Marked = 8, Green = 20,
                 Wall = L("rubble weeds_line", "slab bricks", "sheets_lean scrap", "roof_down", "screen_down rubble", "door_lean bricks", "aircon rubble", "furniture litter", "weeds_line shrub", "trolley bags", "locker rubble", "pipe_wall weeds_line", "vines"),
                 Island = L("rubble_big slab", "slab slab rubble", "jersey rubble cone", "pole_down", "trolley scrap", "screen_down rubble", "shrub shrub", "furniture rubble", "scrap car_door tyres", "roof_down timbers"),
                 Small = L("litter", "weeds", "bricks", "gravel", "tyre", "cone", "weeds", "car_door"), Marks = L("m_cracks", "m_drift", "m_gravel", "m_cracks", "m_moss", "m_soot", "m_arrow") },
-            new() { Id = "burned", Colours = 7, Fill = 0.6f, Apart = 5.2f, Smalls = 12, Marked = 11, Green = 4,
+            new() { Id = "burned", Scenes = L("rubble_big; timbers slab rubble; timbers bricks gravel; m_soot m_soot", "roof_down; furniture timbers rubble; timbers bricks litter; m_soot", "scrap; tyres drums rubble; car_door timbers gravel; m_soot m_drift"),
+                Bays = "partition", Over = "span_cable", OverEvery = 24f, Awnings = 0f, Colours = 7, Fill = 0.6f, Apart = 5.2f, Smalls = 12, Marked = 11, Green = 4,
                 Wall = L("rubble timbers", "door_lean rubble", "sheets_lean scrap", "roof_down", "furniture timbers", "locker rubble", "slab bricks", "drums scrap", "shelf timbers"),
                 Island = L("rubble_big timbers", "roof_down bricks", "scrap tyres", "slab rubble", "furniture timbers", "pole_down", "rubble timbers"),
                 Small = L("timbers", "bricks", "gravel", "litter", "timbers", "car_door"), Marks = L("m_soot", "m_soot", "m_drift", "m_cracks", "m_soot", "m_gravel") },
             // rooms people live and work in, by what stands in them
-            new() { Id = "home", Colours = 0, Fill = 0.7f, Apart = 2.9f, Smalls = 12, Marked = 3, Green = 0,
-                Wall = L("mattress crate", "shelf jars", "crate sacks", "jars bucket", "table stool", "washing_wall bucket", "cartons bottles", "bench jars", "sacks bottle_crate"),
+            new() { Id = "home", Scenes = L("cook; table stool crate sacks; bucket jars bottles; m_soot", "mat; table stool stool jars; bottles jars bottles; m_drift", "table; bench bench crate_open; bottles jars litter; m_drift", "spool; stool stool stool; bottles bottles litter; m_stain"),
+                Bays = "curtain|partition|curtain", BayEvery = 1.25f, Over = "span_cloth|span_cable", OverEvery = 0f, Awnings = 0f, Colours = 0, Fill = 0.7f, Apart = 2.9f, Smalls = 12, Marked = 3, Green = 0,
+                Wall = L("bunk crate", "workbench bucket", "bunk stool jars", "mattress crate", "shelf jars", "crate sacks", "jars bucket", "table stool", "washing_wall bucket", "cartons bottles", "bench jars", "sacks bottle_crate"),
                 Island = L("mat", "table stool stool", "mat jars", "bedding"), Small = L("bottles", "bucket", "stool", "jars", "litter"), Marks = L("m_stain", "m_drift") },
-            new() { Id = "shop", Colours = 0, Fill = 0.78f, Apart = 3.1f, Smalls = 10, Marked = 3, Green = 0,
-                Wall = L("shelf shelf", "crate sacks", "racks crate_open", "jars crate_open", "shelf cartons", "bottle_crate bottle_crate", "sacks sacks", "drum jerrycans"),
+            new() { Id = "shop", Scenes = L("rack_row; rack_row crate sacks; crate_open cartons bucket; m_stain", "table; crate_open crate_open racks bottle_crate; crate_open cartons; m_drift", "crate; sacks crate_open jars bottle_crate; crate_open litter; m_stain"),
+                Bays = "rack_row|curtain", Over = "span_lamps", OverEvery = 0f, Awnings = 0f, Colours = 0, Fill = 0.78f, Apart = 3.1f, Smalls = 10, Marked = 3, Green = 0,
+                Wall = L("shelf shelf", "rack_row sacks", "workbench crate", "crate sacks", "racks crate_open", "jars crate_open", "shelf cartons", "bottle_crate bottle_crate", "sacks sacks", "drum jerrycans"),
                 Island = L("crate_open crate_open", "mat crate_open", "table bottle_crate", "racks"), Small = L("crate_open", "cartons", "bucket", "litter", "bottles"), Marks = L("m_stain", "m_drift") },
-            new() { Id = "store", Colours = 1, Fill = 0.8f, Apart = 3.1f, Smalls = 9, Marked = 4, Green = 0,
-                Wall = L("shelf crate", "pallet_load", "drums jerrycans", "crate crate sacks", "cartons cartons", "tyres planks_lean", "sheets_lean spool", "tools crate", "sacks sacks"),
+            new() { Id = "store", Scenes = L("rack_row; rack_row pallet_load crate; cartons bucket timbers; m_stain", "pallet_load; crate drums cartons pallet_load; cartons bucket litter; m_oil", "crate; crate cartons sacks drum; bucket timbers bottles; m_oil", "table; stool stool crate tools; bottles litter; m_stain"),
+                Bays = "rack_row|partition|rack_row", BayEvery = 1.25f, Over = "span_cable", OverEvery = 0f, Awnings = 0f, Colours = 1, Fill = 0.8f, Apart = 3.1f, Smalls = 9, Marked = 4, Green = 0,
+                Wall = L("shelf crate", "workbench drum", "bunk crate stool", "rack_row crate", "pallet_load", "drums jerrycans", "crate crate sacks", "cartons cartons", "tyres planks_lean", "sheets_lean spool", "tools crate", "sacks sacks"),
                 Island = L("pallet_load crate", "crate cartons", "pallet sacks", "tarp drums"), Small = L("cartons", "bucket", "timbers", "litter", "bottles"), Marks = L("m_stain", "m_oil", "m_drift") },
-            new() { Id = "ruined_room", Colours = 7, Fill = 0.72f, Apart = 3.1f, Smalls = 18, Marked = 8, Green = 12,
+            new() { Id = "ruined_room", Scenes = L("roof_down; rubble timbers furniture; bricks litter bricks; m_drift m_cracks", "rubble_big; timbers slab; bricks gravel weeds; m_cracks", "furniture; locker rubble mattress; litter bottles bricks; m_drift", "rack_row; cartons rubble; litter bottles cartons; m_stain"),
+                Bays = "partition|rack_row|partition", Over = "span_cable", OverEvery = 0f, Awnings = 0f, Colours = 7, Fill = 0.72f, Apart = 3.1f, Smalls = 18, Marked = 8, Green = 12,
                 Wall = L("furniture rubble", "shelf timbers", "door_lean bricks", "rubble weeds_line", "mattress litter", "locker bricks", "timbers sheets_lean", "vines rubble"),
                 Island = L("roof_down", "rubble timbers", "furniture bricks", "rubble_big", "timbers furniture"), Small = L("bricks", "litter", "timbers", "weeds", "bottles", "gravel"), Marks = L("m_drift", "m_cracks", "m_gravel", "m_moss", "m_stain") },
         }.ToDictionary(t => t.Id, t => t);
@@ -202,6 +232,8 @@ namespace SecondFace.Core.World
             public int Triangles;
             public DressKit.Solid[] Walked;
             public bool Flat;
+            /// <summary>All of it over people's heads.</summary>
+            public bool Over;
             public float Lamps;
         }
 
@@ -215,13 +247,15 @@ namespace SecondFace.Core.World
                 var m = new DressKit.Made();
                 DressKit.Make(new DressKit.Thing { Kind = kind, Scale = 1, Seed = look }, m);
                 f = new Fit { Triangles = m.Triangles, Walked = m.Solids.Where(s => s.Walk).ToArray(), Lamps = m.Pools.Count };
+                var low = 9f;
                 foreach (var v in m.V.Concat(m.CutV))
                 {
+                    low = Math.Min(low, v.Y);
                     f.Height = Math.Max(f.Height, v.Y);
                     if (v.Y > 1.75f) continue;
                     f.X0 = Math.Min(f.X0, v.X); f.X1 = Math.Max(f.X1, v.X); f.Z0 = Math.Min(f.Z0, v.Z); f.Z1 = Math.Max(f.Z1, v.Z);
                 }
-                f.Flat = f.Height < 0.12f;
+                f.Flat = f.Height < 0.12f; f.Over = low > 1.5f && low < 9f;
                 if (f.X1 < f.X0) { f.X0 = f.Z0 = -0.5f; f.X1 = f.Z1 = 0.5f; }   // (a mark on the ground)
                 return Fits[(kind, look)] = f;
             }
@@ -234,7 +268,7 @@ namespace SecondFace.Core.World
         private readonly PlaceReach _walk;
         private readonly CityKit.City _city;
         private readonly RegionKit.Region _country;
-        private readonly bool _outside;
+        private readonly bool _outside, _open;
         private readonly string _theme;
         private readonly Rng _r;
         private readonly int _n, _m, _seed;
@@ -261,11 +295,12 @@ namespace SecondFace.Core.World
             _plan = plan; _walk = walk; _city = city; _country = country;
             var cell = PlaceCells.For(map.Id);
             _outside = cell == null || cell.Kind == PlaceCells.Kind.District || cell.Kind == PlaceCells.Kind.Roof;
+            _open = cell != null;   // (a cell's rooms have no roof over them: what is strung there is seen)
             _theme = ThemeOf(map.Id, city?.Style, country?.Look, ruin);
             _seed = PlaceWorks.Seed(map) * 31 + 7;
             _r = new Rng(unchecked((uint)_seed * 2654435761u));
             _n = walk.Columns; _m = walk.Rows;
-            _noSolid = new bool[_n * _m]; _noThing = new bool[_n * _m]; _nothing = new bool[_n * _m]; _used = new byte[_n * _m]; _yard = new bool[_n * _m]; _roomAt = new int[_n * _m]; Ways = new bool[_n * _m];
+            _noSolid = new bool[_n * _m]; _noThing = new bool[_n * _m]; _nothing = new bool[_n * _m]; _used = new byte[_n * _m]; _yard = new bool[_n * _m]; _roomAt = new int[_n * _m]; _screen = new bool[_n * _m]; Ways = new bool[_n * _m];
             for (var k = 0; k < _roomAt.Length; k++)
             {
                 var (x, z) = walk.Middle(k); var tile = plan.TileAt(x, z);
@@ -282,10 +317,12 @@ namespace SecondFace.Core.World
             Keep();
             FindWays();
             Windows();   // (first, so what stands about them keeps to what is left of the cell's triangles)
+            Bays();
+            Scenes();
             Walls();
-            Islands(1f, Around);
+            Islands(0.8f, Around);
+            Overhead();
             Lamps();
-            Islands(0.62f, 0.95f);
             Mend();
             Edges();
             Loose();
@@ -310,8 +347,8 @@ namespace SecondFace.Core.World
             return Math.Max(tread, 0.04f);
         }
 
-        /// <summary>How trodden the ground is there: 1 on a way, 0 two metres off.</summary>
-        public float Worn(float x, float z) { var k = _walk.At(x, z); return k < 0 ? 0 : Math.Clamp(1.25f - _toWay[k] / 1.6f, 0f, 1f); }
+        /// <summary>How trodden the ground is there: 1 on a way many take, 0 two metres off it; a way of one end's is a thread.</summary>
+        public float Worn(float x, float z) { var k = _walk.At(x, z); return k < 0 ? 0 : Math.Clamp(1.25f - _tread[k] / 1.6f, 0f, 1f); }
 
         // --- kept with a place ---------------------------------------------------------------------------------------------
 
@@ -395,10 +432,13 @@ namespace SecondFace.Core.World
         }
 
         /// <summary>Metres to the nearest marked quarter metre (up to 12).</summary>
-        private float[] Away(Func<int, bool> marked)
+        private float[] Away(Func<int, bool> marked) => Field(k => marked(k) ? 0 : 12f);
+
+        /// <summary>The same from marks that count as so far off themselves.</summary>
+        private float[] Field(Func<int, float> from)
         {
             var d = new float[_n * _m];
-            for (var k = 0; k < d.Length; k++) d[k] = marked(k) ? 0 : 12f;
+            for (var k = 0; k < d.Length; k++) d[k] = from(k);
             const float A = G, B = G * 1.4142f;
             for (var j = 0; j < _m; j++)
                 for (var i = 0; i < _n; i++)
@@ -464,15 +504,16 @@ namespace SecondFace.Core.World
                 Turned(x, z, 0, -within, -within, within, within, k => { if (_walk.ZoneAt(k) != 0) { var (a, b) = _walk.Middle(k); var q = (a - x) * (a - x) + (b - z) * (b - z); if (q < d) { d = q; best = k; } } return true; });
                 return best;
             }
-            // from an end outwards, to the first way met
+            // from an end outwards, to the first way met; every way knows the next step towards the arrival, and how many ends take it
+            var on = new int[_n * _m]; Array.Fill(on, -1); var ends = new List<int>();
             bool Join(int start)
             {
-                if (walked[start]) return true;
+                ends.Add(start); if (walked[start]) return true;
                 Array.Fill(cost, float.MaxValue); heap.Clear(); cost[start] = 0; from[start] = -1; heap.Add(0, start);
                 while (heap.Count > 0)
                 {
                     var (c, k) = heap.Take(); if (c > cost[k]) continue;
-                    if (walked[k]) { for (var q = k; q >= 0; q = from[q]) walked[q] = true; return true; }
+                    if (walked[k]) { for (var q = k; from[q] >= 0; q = from[q]) { walked[from[q]] = true; on[from[q]] = q; } return true; }
                     int i = k % _n, j = k / _n;
                     for (var dj = -1; dj <= 1; dj++)
                         for (var di = -1; di <= 1; di++)
@@ -495,6 +536,9 @@ namespace SecondFace.Core.World
             var to = Away(k => walked[k]);
             for (var k = 0; k < to.Length; k++) { if (to[k] <= WayHalf) _noSolid[k] = true; if (to[k] <= CoreHalf) _noThing[k] = true; }
             _toWay = to;
+            var taken = new int[_n * _m];
+            foreach (var e in ends) for (var (q, n) = (e, 0); q >= 0 && n < taken.Length; q = on[q], n++) taken[q]++;
+            _tread = Field(k => walked[k] ? taken[k] >= 6 ? 0 : 0.75f - taken[k] * 0.12f : 12f);
         }
 
         private sealed class Heap
@@ -519,7 +563,7 @@ namespace SecondFace.Core.World
                 }
             }
         }
-        private float[] _toWay;
+        private float[] _toWay, _tread;
 
         // --- putting a thing down ----------------------------------------------------------------------------------------
 
@@ -527,7 +571,7 @@ namespace SecondFace.Core.World
         public static (int X, int Z) CellOf(float x, float z) => ((int)Math.Floor(x / Cell), (int)Math.Floor(z / Cell));
 
         /// <summary>Puts a thing down where it stands clear, else says no.</summary>
-        private bool Put(string kind, int look, float x, float z, float yaw, int colours, float around, bool atWall = false, bool over = false)
+        private bool Put(string kind, int look, float x, float z, float yaw, int colours, float around, bool atWall = false, bool over = false, bool across = false)
         {
             var f = FitOf(kind, look);
             var cell = CellOf(x, z);
@@ -544,7 +588,8 @@ namespace SecondFace.Core.World
                     if (!Turned(x + Px(yaw, s.X, s.Z), z + Pz(yaw, s.X, s.Z), yaw + s.Yaw, -s.Sx / 2, -s.Sz / 2, s.Sx / 2, s.Sz / 2, k => !_noSolid[k])) return false;
                 // the floor before it, or round it: never a gap a person cannot pass
                 float g = Around;
-                var free = atWall ? Turned(x, z, yaw, f.X0 + 0.1f, f.Z0 - g, f.X1 - 0.1f, f.Z0, k => _walk.What(k) < PlaceReach.Thing && _used[k] < 2)
+                var free = across ? Turned(x, z, yaw, f.X0 + 0.4f, f.Z0 - 1.15f, f.X1, f.Z1 + 1.15f, k => _walk.What(k) < PlaceReach.Thing && _used[k] < 2) && Turned(x, z, yaw, f.X1 + 0.05f, f.Z0 - 0.3f, f.X1 + g, f.Z1 + 0.3f, k => _walk.What(k) < PlaceReach.Thing && _used[k] < 2)
+                    : atWall ? Turned(x, z, yaw, f.X0 + 0.1f, f.Z0 - g, f.X1 - 0.1f, f.Z0, k => _walk.What(k) < PlaceReach.Thing && _used[k] < 2)
                     : Turned(x, z, yaw, f.X0 - around, f.Z0 - around, f.X1 + around, f.Z1 + around, k => _walk.What(k) < PlaceReach.Thing && (_used[k] < 2 || _own.Contains(k)));
                 if (!free) return false;
             }
@@ -565,25 +610,28 @@ namespace SecondFace.Core.World
         private string One(string word) { var of = word.Split('|'); return of[_r.Int(0, of.Length - 1)]; }
 
         /// <summary>A deck of scenes dealt out before any comes twice.</summary>
-        private string Deal(Theme t, bool wall)
+        private string Deal(Theme t, bool wall) => Deal(t, wall ? t.Wall : t.Island, wall ? 1 : 0);
+
+        private string Deal(Theme t, string[] from, int which)
         {
-            var key = (t.Id, wall);
+            var key = (t.Id, which);
             if (!_decks.TryGetValue(key, out var deck) || deck.Count == 0)
             {
-                deck = (wall ? t.Wall : t.Island).ToList();
+                deck = from.ToList();
                 for (var k = deck.Count - 1; k > 0; k--) { var o = _r.Int(0, k); (deck[k], deck[o]) = (deck[o], deck[k]); }
                 _decks[key] = deck;
             }
             var s = deck[deck.Count - 1]; deck.RemoveAt(deck.Count - 1);
             return s;
         }
-        private readonly Dictionary<(string, bool), List<string>> _decks = new();
+        private readonly Dictionary<(string, int), List<string>> _decks = new();
 
         // --- along the walls ---------------------------------------------------------------------------------------------
 
-        private void Walls()
+        /// <summary>The faces: runs of bare floor with a wall (or a partition) right behind them, on each of the four sides, in a
+        /// shuffled order, so the limit of a cell is no side's alone.</summary>
+        private List<(int I, int J, int Di, int Dj, int Len, int Nx, int Nz)> Faces()
         {
-            // the faces: runs of bare floor with a wall right behind them, on each of the four sides
             var runs = new List<(int I, int J, int Di, int Dj, int Len, int Nx, int Nz)>();
             foreach (var (nx, nz) in new[] { (0, 1), (0, -1), (1, 0), (-1, 0) })
             {
@@ -592,7 +640,7 @@ namespace SecondFace.Core.World
                     int bi = i - nx, bj = j - nz;
                     if (i < 0 || j < 0 || i >= _n || j >= _m || bi < 0 || bj < 0 || bi >= _n || bj >= _m) return false;
                     int k = j * _n + i, b = bj * _n + bi;
-                    return _walk.What(b) == PlaceReach.Wall && _walk.What(k) < PlaceReach.Thing && !_nothing[k];
+                    return (_walk.What(b) == PlaceReach.Wall || _screen[b]) && !_screen[k] && _walk.What(k) < PlaceReach.Thing && !_nothing[k];
                 }
                 var alongX = nz != 0;
                 for (var a = 0; a < (alongX ? _m : _n); a++)
@@ -606,9 +654,14 @@ namespace SecondFace.Core.World
                         b += len;
                     }
             }
-            // (a shuffled order, so the limit of a cell is no side's alone)
             for (var k = runs.Count - 1; k > 0; k--) { var o = _r.Int(0, k); (runs[k], runs[o]) = (runs[o], runs[k]); }
-            foreach (var run in runs)
+            return runs;
+        }
+        private bool[] _screen;
+
+        private void Walls()
+        {
+            foreach (var run in Faces())
             {
                 var length = run.Len * G; var yaw = (float)(Math.Atan2(-run.Nx, -run.Nz) * 180 / Math.PI);
                 // the run's own x at this turn: which way along it a thing's +x points
@@ -623,7 +676,7 @@ namespace SecondFace.Core.World
                     var at = _walk.At(sx + ax * t + run.Nx * 0.3f, sz + az * t + run.Nz * 0.3f); if (at < 0) break;
                     var theme = At(at);
                     if (!_r.Chance(theme.Fill)) { t += R(1.0f, 2.8f); continue; }
-                    _own.Clear(); var put = 0;
+                    _own.Clear(); var put = 0; var began = t;
                     foreach (var word in Deal(theme, true).Split(' '))
                     {
                         var kind = One(word); var look = _r.Int(0, Looks - 1); var f = FitOf(kind, look); var w = f.X1 - f.X0;
@@ -636,6 +689,7 @@ namespace SecondFace.Core.World
                             t += 0.4f;
                         }
                     }
+                    if (put > 1 && _roomAt[at] < 0 && theme.Awnings > 0 && _r.Chance(theme.Awnings)) Awning(sx + ax * (began + t) / 2 + run.Nx * 0.03f, sz + az * (began + t) / 2 + run.Nz * 0.03f, yaw, run, theme);
                     if (put > 0) Foot(sx + ax * (t - 0.8f) + run.Nx * R(0.6f, 1f), sz + az * (t - 0.8f) + run.Nz * R(0.6f, 1f), theme);
                     t += R(0.3f, 1f) + (1 - theme.Fill) * R(0, 2.2f);
                 }
@@ -648,6 +702,196 @@ namespace SecondFace.Core.World
             if (theme.Smalls < 3) return;
             if (_r.Chance(0.5)) Put(theme.Marks[_r.Int(0, theme.Marks.Length - 1)], _r.Int(0, Looks - 1), x, z, R(0, 360), theme.Colours, 0, over: true);
             if (_r.Chance(0.35)) Put(One(theme.Green > 8 ? "weeds|litter" : "litter|bottles"), _r.Int(0, Looks - 1), x + R(-0.6f, 0.6f), z + R(-0.4f, 0.4f), R(0, 360), theme.Colours, 0);
+        }
+
+        /// <summary>Cloth or tin out over what stands at a wall, where the wall is high enough for it and it hangs clear of its ends.</summary>
+        private void Awning(float x, float z, float yaw, (int I, int J, int Di, int Dj, int Len, int Nx, int Nz) run, Theme theme)
+        {
+            foreach (var a in new[] { -1.3f, 0f, 1.3f }) if (Top(x + Px(yaw, a, 0.3f), z + Pz(yaw, a, 0.3f)) < 2.9f) return;
+            if (_hung.Any(h => (h.X - x) * (h.X - x) + (h.Z - z) * (h.Z - z) < 12f)) return;
+            if (Hang("awning", _r.Int(0, Looks - 1), x, z, yaw, theme.Colours)) _hung.Add((x, z));
+        }
+        private readonly List<(float X, float Z)> _hung = new();
+
+        /// <summary>Puts up what stands on nothing: over people's heads, so no floor is asked for.</summary>
+        private bool Hang(string kind, int look, float x, float z, float yaw, int colours)
+        {
+            var m = new DressKit.Made(); DressKit.Make(new DressKit.Thing { Kind = kind, Seed = look, Colours = colours, Scale = 1 }, m);
+            var cell = CellOf(x, z); _tris.TryGetValue(cell, out var used); if (used + m.Triangles > CellTriangles) return false;
+            var k = _walk.At(x, z); if (k < 0) return false;
+            Things.Add(new DressKit.Thing { Kind = kind, Seed = look, X = x, Y = Floor(k), Z = z, Yaw = yaw, Scale = 1, Colours = colours });
+            _tris[cell] = used + m.Triangles; Triangles += m.Triangles;
+            foreach (var p in m.Pools) _lamps.Add((x + Px(yaw, p.X, p.Z), z + Pz(yaw, p.X, p.Z)));
+            return true;
+        }
+
+        /// <summary>How high the wall is at a point (0: none there).</summary>
+        private float Top(float x, float z)
+        {
+            if (_top == null)
+            {
+                _top = new float[_n * _m];
+                foreach (var w in _plan.Walls) if (w.Length > 0.1f) Box((w.Ax + w.Bx) / 2, (w.Az + w.Bz) / 2, w.Length / 2 + 0.3f, 0.45f, k => _top[k] = Math.Max(_top[k], w.Height), (float)(Math.Atan2(w.Az - w.Bz, w.Bx - w.Ax) * 180 / Math.PI));
+                foreach (var m in _plan.Masses) Box((m.X0 + m.X1) / 2, (m.Z0 + m.Z1) / 2, (m.X1 - m.X0) / 2, (m.Z1 - m.Z0) / 2, k => _top[k] = Math.Max(_top[k], m.Height));
+            }
+            var at = _walk.At(x, z); return at < 0 ? 0 : _top[at];
+        }
+        private float[] _top;
+
+        // --- big rooms ---------------------------------------------------------------------------------------------------
+
+        /// <summary>A hall is lived in by corners: screens, curtains and shelving stand out from its walls, two to four metres of
+        /// them, so that what follows has a place of its own to be in, and a lane stays past their ends.</summary>
+        private void Bays()
+        {
+            foreach (var run in Faces())
+            {
+                var length = run.Len * G; if (length < 5.5f || _outside && _roomAt[run.J * _n + run.I] < 0) continue;
+                var theme = At(run.J * _n + run.I); if (theme.Bays.Length == 0) continue;
+                var yaw = (float)(Math.Atan2(-run.Nz, run.Nx) * 180 / Math.PI); _own.Clear();
+                for (var t = R(2.4f, 3.8f) * theme.BayEvery; t < length - 2f;)
+                {
+                    int i = run.I + run.Di * (int)(t / G), j = run.J + run.Dj * (int)(t / G), deep = 0;
+                    while (deep < 48) { int a = i + run.Nx * deep, b = j + run.Nz * deep; if (a < 0 || b < 0 || a >= _n || b >= _m || _walk.What(b * _n + a) >= PlaceReach.Thing || _nothing[b * _n + a]) break; deep++; }
+                    if (deep * G < 4.5f) { t += 1f; continue; }
+                    var (x, z) = _walk.Middle(j * _n + i); x -= run.Nx * G / 2; z -= run.Nz * G / 2;
+                    var word = One(theme.Bays); var from = 0.04f; var put = 0;
+                    for (var n = deep * G > 8f ? _r.Int(1, 2) : 1; n > 0; n--)
+                    {
+                        var look = _r.Int(0, Looks - 1); var f = FitOf(word, look); var at = from - f.X0;
+                        if (!Put(word, look, x + run.Nx * at, z + run.Nz * at, yaw, theme.Colours, 0, across: true)) break;
+                        foreach (var s in f.Walked) Turned(x + run.Nx * at, z + run.Nz * at, yaw, s.X - s.Sx / 2, s.Z - s.Sz / 2, s.X + s.Sx / 2, s.Z + s.Sz / 2, k => { _screen[k] = true; return true; });
+                        from += f.X1 - f.X0 + 0.02f; put++;
+                    }
+                    t += put > 0 ? R(3.4f, 5f) * theme.BayEvery : 0.75f;
+                }
+            }
+        }
+
+        // --- scenes --------------------------------------------------------------------------------------------------------
+
+        /// <summary>What people do there: a scene of ten things about one, beside a way and facing it, with bare ground to the next.
+        /// First those by the ways, then the ground behind them.</summary>
+        private void Scenes()
+        {
+            var clear = Away(k => _walk.What(k) >= PlaceReach.Low || _nothing[k] || _noThing[k] || _used[k] == 2);
+            var spots = new List<int>();
+            for (var j = 2; j < _m; j += 2) for (var i = 2; i < _n; i += 2) { var k = j * _n + i; if (clear[k] >= Around && _walk.ZoneAt(k) != 0) spots.Add(k); }
+            for (var k = spots.Count - 1; k > 0; k--) { var o = _r.Int(0, k); (spots[k], spots[o]) = (spots[o], spots[k]); }
+            foreach (var near in new[] { true, false })
+                foreach (var spot in spots)
+                {
+                    if (near && (_toWay[spot] < 1.7f || _toWay[spot] > 3.6f)) continue;
+                    var (x, z) = _walk.Middle(spot); var theme = At(spot); var least = theme.Apart * (_roomAt[spot] >= 0 ? 1.45f : 1.6f);
+                    if (theme.Scenes.Length == 0 || _middles.Any(m => (m.X - x) * (m.X - x) + (m.Z - z) * (m.Z - z) < least * least)) continue;
+                    if (Scene(spot, theme)) _middles.Add((x, z));
+                }
+        }
+
+        /// <summary>Half the sides of a thing's box, and its middle from where it is put.</summary>
+        private static (float Hx, float Hz, float Cx, float Cz) Size(Fit f) => ((f.X1 - f.X0) / 2, (f.Z1 - f.Z0) / 2, (f.X0 + f.X1) / 2, (f.Z0 + f.Z1) / 2);
+
+        /// <summary>How far apart two boxes' middles are when they touch, one from the other at an angle, turned to it by so much.</summary>
+        private static float Touch(Fit a, Fit b, float angle, float turned)
+        {
+            var (ax, az, _, _) = Size(a); var (bx, bz, _, _) = Size(b); double t = turned * Math.PI / 180, g = angle * Math.PI / 180;
+            double x = Math.Abs(Math.Cos(t)) * bx + Math.Abs(Math.Sin(t)) * bz + ax, z = Math.Abs(Math.Sin(t)) * bx + Math.Abs(Math.Cos(t)) * bz + az;
+            return (float)Math.Min(x / Math.Max(1e-4, Math.Abs(Math.Sin(g))), z / Math.Max(1e-4, Math.Abs(Math.Cos(g))));
+        }
+
+        // (from a thing's back round to its front, which is 180: where goods stand by it, where people sit)
+        private static readonly float[] Beside = { 90, -90, 40, -40, 0, 125, -125 }, Before = { 180, 150, -150, 90, -90 }, AboutIt = { 125, -125, 60, -60, 180, 0 }, AtTable = { 180, 0, 90, -90 };
+
+        private bool Scene(int spot, Theme theme)
+        {
+            var (x, z) = _walk.Middle(spot); var ruined = Ruined.Contains(theme.Id);
+            var parts = Deal(theme, theme.Scenes, 2).Split(';'); var hero = One(parts[0].Trim()); var look = _r.Int(0, Looks - 1); var first = FitOf(hero, look);
+            var inside = _roomAt[spot] >= 0; var yaw = ruined ? R(0, 360) : inside ? (float)Math.Round(Facing(spot) / 90 + 1e-3) * 90 + R(-4, 4) : Facing(spot) + R(-9, 9);
+            _own.Clear();
+            if (!Put(hero, look, x, z, yaw, theme.Colours, Around)) return false;
+            var stand = new List<(float X, float Z, float Yaw, Fit F)> { (x, z, yaw, first) };
+            bool By((float X, float Z, float Yaw, Fit F) to, string kind, float angle, float turned, float more)
+            {
+                var o = _r.Int(0, Looks - 1); var f = FitOf(kind, o); var (_, _, cx, cz) = Size(to.F); var (_, _, bx, bz) = Size(f);
+                var d = Touch(to.F, f, angle, turned) + more; var own = to.Yaw + turned;
+                float lx = cx + d * (float)Math.Sin(angle * Math.PI / 180), lz = cz + d * (float)Math.Cos(angle * Math.PI / 180);
+                float px = to.X + Px(to.Yaw, lx, lz) - Px(own, bx, bz), pz = to.Z + Pz(to.Yaw, lx, lz) - Pz(own, bx, bz);
+                if (!Put(kind, o, px, pz, own, theme.Colours, Around)) return false;
+                stand.Add((px, pz, own, f)); return true;
+            }
+            var mirror = _r.Chance(0.5) ? 1 : -1; var next = 0;
+            foreach (var word in parts[1].Trim().Split(' '))
+            {
+                var kind = One(word); var sits = kind is "bench" or "stool" or "bedroll" or "mattress";
+                var where = !sits ? Beside : hero is "table" or "parasol" or "mat" ? AtTable : hero is "brazier" or "spool" ? AboutIt : hero is "noodle" ? Before : Beside;
+                var done = false;
+                for (var n = 0; n < where.Length && !done; n++)
+                    foreach (var more in new[] { 0.04f, 0.22f, 0.5f })
+                    {
+                        var angle = where[(n + next) % where.Length] * mirror + R(-8, 8);
+                        // (goods stand square to it or across, seats face it, wreckage lies as it fell)
+                        var turned = ruined ? R(0, 360) : sits && where != Beside ? angle : (_r.Chance(0.75) ? 0 : 90) + R(-7, 7);
+                        if (By(stand[0], kind, angle, turned, sits && hero is "brazier" ? more + 0.3f : more)) { done = true; break; }
+                    }
+                next++;
+            }
+            var large = stand.Count;
+            foreach (var word in parts[2].Trim().Split(' '))
+                for (var n = 0; n < 7; n++)
+                    if (By(stand[_r.Int(0, large - 1)], One(word), R(0, 360), R(0, 360), R(0.02f, 0.4f))) break;
+            foreach (var word in parts[3].Trim().Split(' '))
+                Put(One(word), _r.Int(0, Looks - 1), x + Px(yaw, R(-1f, 1f), R(-1.5f, 0.5f)), z + Pz(yaw, R(-1f, 1f), R(-1.5f, 0.5f)), R(0, 360), theme.Colours, 0, over: true);
+            return true;
+        }
+
+        // --- overhead ------------------------------------------------------------------------------------------------------
+
+        /// <summary>What is strung over a street, a yard or a hall, from one wall to the other: wires, washing, flags, lamps, pipes.
+        /// Not in rooms with a roof on: it is off, with all under it, while anybody is in them.</summary>
+        private void Overhead()
+        {
+            var theme = Themes[_theme]; if (theme.OverEvery <= 0) return;
+            var all = new List<(float X, float Z, float Long, bool AlongX)>();
+            for (var j = 1; j < _m; j += 3)
+                for (var i = 1; i < _n; i += 3)
+                {
+                    var k = j * _n + i; if (_walk.What(k) >= PlaceReach.Thing || _roomAt[k] >= 0 && !_open) continue;
+                    foreach (var alongX in new[] { true, false })
+                    {
+                        int di = alongX ? 1 : 0, dj = alongX ? 0 : 1, a = 0, b = 0; const int Most = 62;
+                        bool Open(int s) { int p = i + di * s, q = j + dj * s; return p >= 0 && q >= 0 && p < _n && q < _m && _walk.What(q * _n + p) != PlaceReach.Wall && (_open || _roomAt[q * _n + p] < 0); }
+                        while (a < Most && Open(a + 1)) a++; while (b < Most && Open(-b - 1)) b++;
+                        // (once for each line, from its middle)
+                        if (Math.Abs(a - b) > 1 || a + b + 1 < 14 || a + b + 1 > Most) continue;
+                        var (x, z) = _walk.Middle(k); x += di * (a - b) * G / 2; z += dj * (a - b) * G / 2; var half = (a + b + 1) * G / 2 + 0.2f;
+                        if (Top(x + di * half, z + dj * half) < 2.9f || Top(x - di * half, z - dj * half) < 2.9f) continue;
+                        all.Add((x, z, (a + b + 1) * G, alongX));
+                    }
+                }
+            for (var k = all.Count - 1; k > 0; k--) { var o = _r.Int(0, k); (all[k], all[o]) = (all[o], all[k]); }
+            var up = new List<(float X, float Z)>();
+            foreach (var (x, z, l, alongX) in all)
+            {
+                if (up.Any(u => (u.X - x) * (u.X - x) + (u.Z - z) * (u.Z - z) < theme.OverEvery * theme.OverEvery)) continue;
+                if (Hang(One(theme.Over), _r.Int(0, Looks - 1), x, z, alongX ? 0 : 90, DressKit.Long(theme.Colours, (float)Math.Ceiling(l * 2) / 2))) up.Add((x, z));
+            }
+            // and where no second wall is in reach, to a post, or between two
+            var free = new List<int>();
+            for (var k = 0; k < _used.Length; k++) if (_toWay[k] > WayHalf + 0.2f && _toWay[k] < 6f && _used[k] == 0 && !_nothing[k] && _roomAt[k] < 0 && _walk.What(k) <= PlaceReach.Floor && _walk.ZoneAt(k) != 0) free.Add(k);
+            for (var n = Math.Min(free.Count, 900); n > 0; n--)
+            {
+                var k = free[_r.Int(0, free.Count - 1)]; var (x, z) = _walk.Middle(k); var side = _r.Int(0, 3); int di = side == 0 ? 1 : side == 1 ? -1 : 0, dj = side == 2 ? 1 : side == 3 ? -1 : 0;
+                if (up.Any(u => (u.X - x) * (u.X - x) + (u.Z - z) * (u.Z - z) < theme.OverEvery * theme.OverEvery * 1.3f)) continue;
+                int i = k % _n, j = k / _n, s = 1; bool wall = false; var most = _r.Int(20, 32);
+                for (; s <= most; s++) { int p = i + di * s, q = j + dj * s; if (p < 0 || q < 0 || p >= _n || q >= _m || _roomAt[q * _n + p] >= 0) break; if (_walk.What(q * _n + p) == PlaceReach.Wall) { wall = true; break; } }
+                if (wall ? s < 15 : s <= most) continue;
+                var l = wall ? (s - 0.5f) * G + 0.15f : most * G; float ex = x + di * l, ez = z + dj * l;
+                if (wall ? Top(ex, ez) < 2.9f : _walk.At(ex, ez) < 0 || _noSolid[_walk.At(ex, ez)]) continue;
+                var half = (float)Math.Round(l * 2) / 4; _own.Clear();
+                if (!Put("post", _r.Int(0, Looks - 1), x, z, 0, theme.Colours, 0.7f)) continue;
+                if (!wall && !Put("post", _r.Int(0, Looks - 1), x + di * half * 2, z + dj * half * 2, 0, theme.Colours, 0.7f)) continue;
+                if (Hang(One(theme.Over == "span_pipe" ? "span_cable" : theme.Over.Replace("|span_pipe", "").Replace("span_pipe|", "")), _r.Int(0, Looks - 1), x + di * half, z + dj * half, di != 0 ? 0 : 90, DressKit.Long(theme.Colours, half * 2))) up.Add((x + di * half, z + dj * half));
+            }
         }
 
         // --- in the open -------------------------------------------------------------------------------------------------
@@ -693,6 +937,8 @@ namespace SecondFace.Core.World
         }
         private readonly List<(float X, float Z)> _middles = new();
 
+        private static bool Paved(string floor) => floor is "concrete" or "tile" or "metal" or "asphalt" or "brick";
+
         /// <summary>Where one surface of the ground meets another: neither ends in a ruled line. What the wind moves lies over it, and
         /// weeds stand in the joint.</summary>
         private void Edges()
@@ -701,6 +947,14 @@ namespace SecondFace.Core.World
             void Edge(int t, int o, float x, float z, bool alongX)
             {
                 if (_plan.RoomAt[t] >= 0 || _plan.RoomAt[o] >= 0 || _plan.Ground[t] == null || _plan.Ground[o] == null || _plan.Ground[t] == _plan.Ground[o]) return;
+                // (paving ends in a kerb where nobody walks over it, sunk on the ways, and has given way in places)
+                bool a = Paved(_plan.Ground[t]), b = Paved(_plan.Ground[o]); var yaw = (alongX ? 0 : 90) + (_r.Chance(0.5) ? 180 : 0); var k = _walk.At(x, z);
+                if ((a || b) && k >= 0)
+                {
+                    var c = _r.Next(); var gone = Ruined.Contains(_theme);
+                    var kind = _toWay[k] < 1.1f ? c < 0.7 ? "kerb_worn" : null : a && b && c < 0.35 ? null : c < (gone ? 0.36 : 0.72) ? "kerb" : c < (gone ? 0.8 : 0.93) ? "edge_broken" : "kerb_worn";
+                    if (kind != null) Put(kind, _r.Int(0, Looks - 1), x, z, yaw, theme.Colours, 0);
+                }
                 if (_r.Chance(0.72)) Put("m_drift", _r.Int(0, Looks - 1), x + R(-0.5f, 0.5f), z + R(-0.5f, 0.5f), (alongX ? 0 : 90) + R(-16, 16), theme.Colours, 0, over: true);
                 if (theme.Green > 2 && _r.Chance(0.34)) Put(_r.Chance(0.6) ? "weeds" : "weeds_line", _r.Int(0, Looks - 1), x + R(-0.4f, 0.4f), z + R(-0.4f, 0.4f), (alongX ? 0 : 90) + R(-20, 20), theme.Colours, 0);
                 if (_r.Chance(0.2)) Put("m_gravel", _r.Int(0, Looks - 1), x + R(-0.6f, 0.6f), z + R(-0.6f, 0.6f), R(0, 360), theme.Colours, 0, over: true);
@@ -793,7 +1047,7 @@ namespace SecondFace.Core.World
             for (var n = (int)(area * 0.55f); n > 0; n--)
             {
                 var k = free[_r.Int(0, free.Count - 1)]; var (x, z) = _walk.Middle(k); x += R(-0.12f, 0.12f); z += R(-0.12f, 0.12f); var theme = At(k);
-                var by = Math.Max(1f - Math.Min(1f, wall[k] / 2.2f), 0.9f - Math.Min(0.9f, things[k] / 1.8f)) + 0.12f; var patch = Patch(x, z, 5.5f, 11); patch = patch * patch * 2.6f;
+                var by = Math.Max(1f - Math.Min(1f, wall[k] / 2.2f), 0.9f - Math.Min(0.9f, things[k] / 1.8f)) + 0.05f; var patch = Patch(x, z, 5.5f, 11); patch = patch * patch * 2.6f;
                 // (0.55 tries a square metre: a hundred square metres get what the theme says)
                 if (_r.Chance(theme.Smalls / 55f * by * patch * 4f)) Put(theme.Small[_r.Int(0, theme.Small.Length - 1)], _r.Int(0, Looks - 1), x, z, R(0, 360), theme.Colours, Around);
             }

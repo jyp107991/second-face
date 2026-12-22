@@ -179,5 +179,25 @@ namespace SecondFace.Tests
                     Assert.That(m.V.Concat(m.CutV).All(v => !float.IsNaN(v.X + v.Y + v.Z + v.Nx + v.U + v.V) && v.Y > -0.4f && v.Y < 5f), Is.True, kind);
                 }
         }
+
+        [Test]
+        public void WhatIsStrungOverheadHangsOverEveryHeadAndAKerbIsSteppedOver()
+        {
+            var wrong = new List<string>();
+            foreach (var kind in DressKit.Kinds)
+                for (var look = 0; look < PlaceDress.Looks; look++)
+                {
+                    var over = DressKit.Spans(kind) || kind == "awning"; var low = kind.StartsWith("kerb"); if (!over && !low) continue;
+                    foreach (var metres in over && kind != "awning" ? new[] { 4f, 9f, 15f } : new[] { 4f })
+                    {
+                        var made = new DressKit.Made(); DressKit.Make(new DressKit.Thing { Kind = kind, Seed = look, Scale = 1, Colours = DressKit.Long(3, metres) }, made);
+                        if (made.V.Count > 0 && over && made.V.Min(v => v.Y) < 1.8f) wrong.Add($"{kind} {look} of {metres} m hangs at {made.V.Min(v => v.Y):0.00} m");
+                        if (made.V.Count > 0 && low && made.V.Max(v => v.Y) > 0.12f) wrong.Add($"{kind} {look} is {made.V.Max(v => v.Y):0.00} m high");
+                        if (over && made.Solids.Any(b => b.Walk)) wrong.Add($"{kind} {look} is walked round");
+                        if (over && kind != "awning" && Math.Abs(made.V.Max(v => v.X) - made.V.Min(v => v.X) - metres) > 0.1f) wrong.Add($"{kind} {look} of {metres} m is {made.V.Max(v => v.X) - made.V.Min(v => v.X):0.0} m long");
+                    }
+                }
+            Assert.That(wrong.Take(12), Is.Empty);
+        }
     }
 }

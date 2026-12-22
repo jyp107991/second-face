@@ -653,7 +653,7 @@ namespace SecondFace.Core.World
             foreach (var t in c.Towers) maker.TowerPieces(t);
         }
 
-        internal static float SegDist(float px, float pz, float ax, float az, float bx, float bz)
+        public static float SegDist(float px, float pz, float ax, float az, float bx, float bz)
         {
             float dx = bx - ax, dz = bz - az, l2 = dx * dx + dz * dz;
             var t = l2 < 1e-6f ? 0f : Math.Clamp(((px - ax) * dx + (pz - az) * dz) / l2, 0f, 1f);
