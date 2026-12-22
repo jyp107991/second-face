@@ -193,7 +193,7 @@ namespace SecondFace.Tests
             var stood = WorldOrigin.ToWorld(w.Walker.transform.position);
             var walker = w.Walker;
             Assert.That(w.OpenTree(Epilogue.Tree, "Afterwards"), Is.Not.Null);
-            var minutes = g.Minutes;
+            var minutes = g.Minutes; var force = boot.Stage.Sky.Force;
             Assert.That(w.Telling, Is.True); Assert.That(w.Busy, Is.True);
             var seen = new HashSet<string>();
             for (var n = 1; n <= 4; n++)
@@ -229,7 +229,7 @@ namespace SecondFace.Tests
             yield return Until(() => boot.Title is { IsOpen: true }, 10f);
             Assert.That(boot.Title is { IsOpen: true }, Is.True, "the title");
             Assert.That(w.Telling, Is.False); Assert.That(w.Closing.Bodies, Is.Empty); Assert.That(w.Paused, Is.False); Assert.That(w.Walker, Is.Null);
-            Assert.That(boot.Stage.Clock.Minutes, Is.EqualTo(minutes).Within(0.01)); Assert.That(boot.Stage.Sky.Force, Is.EqualTo(WeatherKind.Clear));
+            Assert.That(boot.Stage.Clock.Minutes, Is.EqualTo(minutes).Within(1.0)); Assert.That(boot.Stage.Sky.Force, Is.EqualTo(force), "the weather it had");
             // Continue: before the steps, the story not over
             Assert.That(boot.Session.Latest().Slot, Is.EqualTo(SaveManager.Story));
             Assert.That(boot.Title.ContinueButton.Query<Label>().ToList().Any(l => l.text.Contains("Before the steps")), Is.True, "Continue says where it goes back to");

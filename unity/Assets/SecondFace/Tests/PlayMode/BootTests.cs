@@ -137,6 +137,8 @@ namespace SecondFace.Tests
             Assert.That(boot.Walkabout, Is.Not.Null, "the content loaded and the walkabout began");
             Assert.That(boot.Walkabout.Ready, Is.True, $"the walker stands on the NavMesh ({boot.Walkabout.Line()}) after {Time.realtimeSinceStartup - t0:0} s");
             Debug.Log($"BootTests: walker on the NavMesh after {Time.realtimeSinceStartup - t0:0.0} s; {boot.Walkabout.Line()}");
+            // (these tests take pictures and count people: fair weather, whatever the region's day brings; TheDayGoesOnWhileTheyWalk gives it back)
+            boot.Stage.Sky.Force = SecondFace.Core.World.WeatherKind.Clear;
             done(boot);
         }
 
@@ -533,7 +535,7 @@ namespace SecondFace.Tests
             var m0 = walk.Game.Minutes;
             Assert.That(walk.OpenContainer(locker, "shale", map), Is.Null, "the lock holds");
             Assert.That(said, Does.StartWith("Locked"));
-            Assert.That(walk.Game.Minutes, Is.EqualTo(m0 + 2), "two minutes at it");
+            Assert.That(walk.Game.Minutes, Is.EqualTo(m0 + 2).Within(1.0), "two minutes at it (and what the walk's own clock had not yet handed on)");
             yield return null;
             Assert.That(boot.Hud.NoteText, Is.EqualTo(said), "said on the HUD");
             // a talking prop
@@ -764,6 +766,47 @@ namespace SecondFace.Tests
             var night = town.People.Count(p => p.Id.StartsWith("x_") && p.gameObject.activeInHierarchy && !p.Inside);
             Debug.Log($"BootTests: {night} extras about at 23:30");
             Assert.That(night, Is.LessThan(standing.Count), "fewer about at night");
+        }
+
+        /// <summary>The day goes on while the player is out in it (it stood still from the first walkabout on: nothing ever started
+        /// the clock), stands while they are in the middle of something, and the weather is the region's own.</summary>
+        [UnityTest, Timeout(900000)]
+        public IEnumerator TheDayGoesOnWhileTheyWalk()
+        {
+            Bootstrap boot = null;
+            yield return Boot(b => boot = b);
+            var walk = boot.Walkabout; var clock = boot.Stage.Clock; var sky = boot.Stage.Sky;
+            var t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < 60f && (!walk.Placed || walk.Busy || UIService.Instance.Top != null)) yield return null;
+            Assert.That(clock.Paused, Is.False, "the clock was started with the game");
+            IEnumerator Run(float seconds, System.Action<double, double> done)
+            {
+                double at = clock.Minutes, ran = 0; var from = Time.realtimeSinceStartup;
+                while (Time.realtimeSinceStartup - from < seconds) { yield return null; ran += Time.deltaTime; }
+                done(clock.Minutes - at, ran);
+            }
+            double passed = 0, played = 0;
+            yield return Run(6f, (p, r) => { passed = p; played = r; });
+            Debug.Log($"BootTests: {passed:0.00} minutes of the day in {played:0.00} s of walking about");
+            Assert.That(played, Is.GreaterThan(1.0), "time ran (else this proves nothing)");
+            Assert.That(passed, Is.EqualTo(played * clock.MinutesPerSecond).Within(0.35), "the day went on at its pace");
+            walk.Pass();
+            Assert.That(walk.Game.Minutes, Is.EqualTo(clock.Minutes).Within(0.01), "and the game knows");
+            // a page open: the day waits
+            boot.OpenPause();
+            for (var i = 0; i < 3; i++) yield return null;
+            Assert.That(UIService.Instance.Top, Is.Not.Null, "a page is open");
+            var held = clock.Minutes;
+            var t1 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t1 < 1.5f) yield return null;
+            Assert.That(clock.Minutes, Is.EqualTo(held).Within(1e-6), "the day waits for a page");
+            // the weather: nobody holds it, so within a month of days the region has more than one kind of it
+            sky.Force = null;
+            var kinds = new System.Collections.Generic.HashSet<string>();
+            var day0 = clock.Minutes;
+            for (var d = 0; d < 30; d++) { clock.Minutes = day0 + d * 1440.0; sky.Apply(); kinds.Add($"{sky.Look.Clouds:0.0} {sky.Look.Dust:0.0} {sky.Look.Rain:0.0}"); }
+            clock.Minutes = day0;
+            Assert.That(kinds.Count, Is.GreaterThan(1), "the region's weather changes over a month: " + string.Join("; ", kinds));
         }
 
         [UnityTest, Timeout(900000)]

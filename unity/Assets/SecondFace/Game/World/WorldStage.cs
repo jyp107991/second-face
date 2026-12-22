@@ -35,7 +35,7 @@ namespace SecondFace.Game.World
             yield return Streamer.Prewarm();
 
             var skyGo = WorldOrigin.Contain(new GameObject("Sky"));
-            Clock = skyGo.AddComponent<TimeService>(); Clock.Paused = true; Clock.SetHour(Hour);
+            Clock = skyGo.AddComponent<TimeService>(); Clock.Paused = true; Clock.SetHour(Hour);   // (it runs from a game's beginning: Walkabout.Begin)
             // the world's sun: the scene's own directional light, never the studio's (portraits light their faces with
             // lights of their own, off between pictures, on their own layer: taken for the sun, the sky turned a dead
             // light while the scene's stayed at noon round the clock); a second directional light in the scene is put
@@ -49,7 +49,7 @@ namespace SecondFace.Game.World
             }
             if (sun != null) sun.shadows = LightShadows.Soft;
             Sky = skyGo.AddComponent<SkyController>();
-            Sky.Sun = sun; Sky.Clock = Clock; Sky.World = World; Sky.Profile = Assets.Sky; Sky.Force = WeatherKind.Clear;
+            Sky.Sun = sun; Sky.Clock = Clock; Sky.World = World; Sky.Profile = Assets.Sky;   // (the weather is the regions' own; it was held clear from the first walkabout on, so no rain, dust or snow ever fell)
 
             if (Camera == null) Camera = Camera.main;
             Camera.orthographic = false; Camera.fieldOfView = 28f; Camera.nearClipPlane = 0.3f; Camera.farClipPlane = 3000f;

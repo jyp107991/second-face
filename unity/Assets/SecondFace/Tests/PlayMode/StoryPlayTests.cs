@@ -59,8 +59,12 @@ namespace SecondFace.Tests
         [UnityTest, Timeout(9000000)] public IEnumerator Stretch6() => Play(5);
         [UnityTest, Timeout(9000000)] public IEnumerator Stretch7() => Play(6);
 
-        /// <summary>How long a stretch may take (minutes; SF_STORY_MINUTES): what is left then is said and not played.</summary>
-        private static float Budget => float.TryParse(Environment.GetEnvironmentVariable("SF_STORY_MINUTES"), out var m) ? m : 100f;
+        /// <summary>How long a stretch may take (minutes; SF_STORY_MINUTES): what is left then is said and not played. Several are played in one
+        /// job, whose own limit would lose what they found: none goes on past <see cref="Whole"/> of the editor's running.</summary>
+        private float Budget => Mathf.Min(float.TryParse(Environment.GetEnvironmentVariable("SF_STORY_MINUTES"), out var m) ? m : 60f, _left);
+        private const float Whole = 255f;
+        private float _left;
+        private static float Left() => Whole - (float)(DateTime.Now - System.Diagnostics.Process.GetCurrentProcess().StartTime).TotalMinutes;
         /// <summary>The longest one part of a deed may take before it is given up (s).</summary>
         private const float Longest = 240f;
         /// <summary>From how far off everything is come to on foot (m).</summary>
@@ -88,7 +92,8 @@ namespace SecondFace.Tests
             LogAssert.ignoreFailingMessages = true;   // (what the game says goes wrong is counted, and the story goes on)
             _plan = StoryPlan.Read(File.ReadAllText(StoryPlan.Path));
             if (which >= _plan.Stretches.Count) { Assert.Ignore("the story has no such stretch"); yield break; }
-            _name = _plan.Stretches[which].Name; _t0 = Now;
+            _name = _plan.Stretches[which].Name; _t0 = Now; _left = Left();
+            if (_left < 10f) { Assert.Inconclusive($"no time left in this job for stretch {_name}: to be played in another"); yield break; }
             var from = _plan.Stretches[which].From; var to = which + 1 < _plan.Stretches.Count ? _plan.Stretches[which + 1].From : _plan.Deeds.Count;
             Application.logMessageReceived += Logged;
             _at = "the app";
@@ -226,11 +231,15 @@ namespace SecondFace.Tests
 
         private IEnumerator Down()
         {
-            yield return null;
+            yield return null; Still();
             yield return Until(() => Walk.Placed && (Walk.Ready || Walk.Telling), 400f);
             yield return Until(() => Walk.Telling || Walk.Nav != null && Walk.Nav.Settled, 60f);
             yield return Until(() => Walk.Telling || Walk.People == null || !Walk.People.Settling, 10f);
         }
+
+        /// <summary>The day stands still but for what the story lets pass: it goes on by itself while one walks, and how long the walk takes a
+        /// runner is no part of the story. (A game's beginning sets it going each time.)</summary>
+        private void Still() { if (_boot.Stage != null && _boot.Stage.Clock != null) _boot.Stage.Clock.Paused = true; }
 
         private Triggers _watched;
         private void Watch()
@@ -292,7 +301,7 @@ namespace SecondFace.Tests
             if (!core(ahead, null)) { Row(true, "plan", what, "can be done", "cannot, as things stand"); yield break; }
             _ahead.Clear(); _ahead.AddRange(ahead.Beats.SelectMany(b => b.Then.Prepend(b)));
             _heard.Clear(); _fired.Clear(); _acted = false;
-            Watch();
+            Watch(); Still();
             yield return Guarded(engine, what);
             var failed = _failed;
             if (!failed) { yield return Guarded(Quiet(), what + ": what came of it"); failed = _failed; }
