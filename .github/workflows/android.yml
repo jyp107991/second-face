@@ -323,7 +323,7 @@ jobs:
           set -e
           sha=$(sed -n "$1p" "$RUNNER_TEMP/refs.txt")
           # (the runner's container writes as root; what it left is this user's from here)
-          sudo chown -R "$(id -u):$(id -g)" test-results unity/test-results unity/Screenshots unity/Assets unity/Packages unity/ProjectSettings 2>/dev/null || true
+          sudo chown -R "$(id -u):$(id -g)" test-results unity 2>/dev/null || true
           git cat-file -e "$sha^{commit}" 2>/dev/null || git fetch -q --no-tags --depth 1 origin "$sha" || { echo "::error::launch $1: the commit $sha is not on origin"; exit 1; }
           git checkout -q -f --detach "$sha"
           git clean -fdqx -e /unity/Assets/External -e /unity/Assets/External.meta -e /unity/Library
