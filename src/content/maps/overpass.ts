@@ -726,6 +726,30 @@ export const overpass: MapDef = {
             not: {
               all: [
                 {
+                  flag: "rd_raid_agreed"
+                },
+                {
+                  not: {
+                    flag: "th_raided"
+                  }
+                },
+                {
+                  not: {
+                    flag: "th_passed"
+                  }
+                },
+                {
+                  not: {
+                    flag: "a2_spire_done"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            not: {
+              all: [
+                {
                   flag: "tribute_day"
                 },
                 {
@@ -754,6 +778,23 @@ export const overpass: MapDef = {
           {
             not: {
               flag: "wren_hanged"
+            }
+          },
+          {
+            not: {
+              all: [
+                {
+                  flag: "a3_summoned"
+                },
+                {
+                  flag: "wren_joined"
+                },
+                {
+                  not: {
+                    flag: "wren_left"
+                  }
+                }
+              ]
             }
           }
         ]
@@ -798,7 +839,31 @@ export const overpass: MapDef = {
       def: "npc_rd_g2",
       x: 26,
       y: 28,
-      facing: 0
+      facing: 0,
+      if: {
+        not: {
+          all: [
+            {
+              flag: "rd_raid_agreed"
+            },
+            {
+              not: {
+                flag: "th_raided"
+              }
+            },
+            {
+              not: {
+                flag: "th_passed"
+              }
+            },
+            {
+              not: {
+                flag: "a2_spire_done"
+              }
+            }
+          ]
+        }
+      }
     },
     {
       def: "npc_rd_g3",
@@ -834,7 +899,31 @@ export const overpass: MapDef = {
       def: "npc_rd_g4",
       x: 35,
       y: 6,
-      facing: 2
+      facing: 2,
+      if: {
+        not: {
+          all: [
+            {
+              flag: "rd_raid_agreed"
+            },
+            {
+              not: {
+                flag: "th_raided"
+              }
+            },
+            {
+              not: {
+                flag: "th_passed"
+              }
+            },
+            {
+              not: {
+                flag: "a2_spire_done"
+              }
+            }
+          ]
+        }
+      }
     },
     {
       def: "npc_rd_g5",
@@ -846,7 +935,31 @@ export const overpass: MapDef = {
       def: "npc_rd_g6",
       x: 23,
       y: 6,
-      facing: 2
+      facing: 2,
+      if: {
+        not: {
+          all: [
+            {
+              flag: "rd_raid_agreed"
+            },
+            {
+              not: {
+                flag: "th_raided"
+              }
+            },
+            {
+              not: {
+                flag: "th_passed"
+              }
+            },
+            {
+              not: {
+                flag: "a2_spire_done"
+              }
+            }
+          ]
+        }
+      }
     }
   ],
   triggers: [
@@ -917,7 +1030,14 @@ export const overpass: MapDef = {
         y: 17,
         w: 22,
         h: 10
-      }
+      },
+      barks: [
+        "Keep that fire low.",
+        "Who's on the rail?",
+        "That's my blanket. That is mine.",
+        "That's an engine. No. No, it isn't.",
+        "Beans. It's always beans."
+      ]
     }
   ],
   ambience: {

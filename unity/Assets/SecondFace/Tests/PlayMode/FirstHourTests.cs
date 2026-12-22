@@ -74,7 +74,7 @@ namespace SecondFace.Tests
         }
 
         /// <summary>What a finger there comes to, near to far.</summary>
-        private static string Before(Camera cam, Vector3 at, Transform me)
+        internal static string Before(Camera cam, Vector3 at, Transform me)
         {
             var hits = Physics.RaycastAll(cam.ScreenPointToRay(at), 300f, ~0, QueryTriggerInteraction.Collide).Where(h => !h.collider.transform.IsChildOf(me)).OrderBy(h => h.distance);
             return string.Join("; ", hits.Take(4).Select(h => $"{h.distance:0.0} m {h.collider.transform.parent?.name}/{h.collider.name} ({h.collider.GetType().Name}{(h.collider.isTrigger ? ", a trigger" : "")})")) + $"; the thing is {Vector3.Distance(cam.transform.position, cam.ScreenToWorldPoint(at)):0.0} m away";

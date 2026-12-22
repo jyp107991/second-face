@@ -151,7 +151,9 @@ OUT = {}
 
 # The kite flag is up (a kite day: Spindle stays indoors) while the boy is out at Pemberton and nobody has brought him in.
 KITE_DAY = {'all': [{'flag': 'an_kite_day'}, {'not': {'flag': 'an_kite'}}]}
-SORLIE_HERE = {'not': {'flag': 'an_sorlie'}}
+# "by day, at the blockhouse": once the player has agreed to guide him in, he and his man are at Kelso's hall in the daytime
+GUIDING = {'all': [{'flag': 'an_guiding'}, {'not': {'flag': 'an_kelso'}}, {'hour': {'from': 7, 'to': 19}}]}
+SORLIE_HERE = {'all': [{'not': {'flag': 'an_sorlie'}}, {'not': GUIDING}]}
 RECOVERY = {'any': [{'not': {'flag': 'an_keep'}}, {'flag': 'an_keep', 'eq': 'fight'}]}
 
 # ================================================================ Spindle (the pickers' camp)
@@ -272,9 +274,9 @@ an_spindle = {
     ],
     'extras': [
         {'count': 4, 'roles': ['drifter', 'labourer', 'nomad'], 'life': 'hard', 'ages': [16, 58], 'area': {'x': 22, 'y': 29, 'w': 14, 'h': 14}, 'spots': ['fire_a', 'fire_b', 'yard_work', 'yard_work_b', 'laager', 'well'], 'hours': {'from': 6, 'to': 21},
-         'barks': ['Names on the board before you go.', 'Glass cuts boots. Glass cuts everything.', 'If the flag goes up, you go in. No arguing with a kite.', 'Hester weighs fair. Hester weighs everything.', 'Iodine first, then the glass. Not the other way.']},
+         'barks': ['Names on the board before you go.', 'Glass cuts boots.', 'Iodine first. Then the glass.', 'Watch the flag.', 'Never argue with a kite.']},
         {'count': 2, 'roles': ['drifter', 'settler'], 'life': 'hard', 'ages': [8, 66], 'area': {'x': 15, 'y': 6, 'w': 9, 'h': 10}, 'spots': ['hall_sit', 'hester_board'],
-         'barks': ['Four names not ticked. Four.', 'Don\'t touch his hound. It doesn\'t like hands.', 'Kelso\'s shut. Hester says.']},
+         'barks': ["Is that somebody? No. It's glass.", "Don't put your hand on that.", "They'll be back. They'll be back.", 'It sings, when it gets dark.']},
     ],
     'ambience': {'indoor': False, 'fogColor': 'hex:0xc8bfae', 'fogDensity': 0.01, 'dust': 0.25, 'grade': 0.35, 'mood': 'haze', 'sound': 'wind'},
     'hunting': 0.2,
@@ -327,7 +329,7 @@ props = [
 spots = {'gate': {'x': 4, 'y': 25}, 'gate_b': {'x': 4, 'y': 26}, 'door': {'x': 35, 'y': 28}, 'tower': {'x': 33, 'y': 7}, 'shed': {'x': 10, 'y': 41}, 'dead': {'x': 47, 'y': 21}, 'apron': {'x': 30, 'y': 25}}
 npcs = [
     # the Concern's man, camped at the gate once Spindle has put him out
-    {'def': 'npc_an_07', 'id': 'an_sorlie_gate', 'x': 4, 'y': 25, 'facing': 1, 'schedule': [], 'if': {'flag': 'an_sorlie', 'eq': 'out'}},
+    {'def': 'npc_an_07', 'id': 'an_sorlie_gate', 'x': 4, 'y': 25, 'facing': 1, 'schedule': [], 'if': {'all': [{'flag': 'an_sorlie', 'eq': 'out'}, {'not': GUIDING}]}},
     {'def': 'npc_an_g2', 'id': 'an_guard_gate', 'x': 4, 'y': 26, 'facing': 1, 'schedule': [], 'if': {'flag': 'an_sorlie', 'eq': 'out'}},
 ]
 spawns = [
@@ -388,8 +390,8 @@ for x in range(6, 28, 3):                           # the cradles where the depo
     props.append({'kind': 'cot', 'x': x, 'y': 17, 'rot': 0})
 spots = {'stair': {'x': 18, 'y': 3}, 'rack': {'x': 32, 'y': 12}, 'sorlie': {'x': 17, 'y': 4}, 'guard': {'x': 19, 'y': 4}}
 npcs = [
-    {'def': 'npc_an_07', 'id': 'an_sorlie_hall', 'x': 17, 'y': 4, 'facing': 2, 'schedule': [], 'dialogue': 'd_an_sorlie_hall', 'if': {'all': [{'flag': 'an_guiding'}, {'not': {'flag': 'an_kelso'}}]}},
-    {'def': 'npc_an_g1', 'id': 'an_guard_hall', 'x': 19, 'y': 4, 'facing': 2, 'schedule': [], 'if': {'all': [{'flag': 'an_guiding'}, {'not': {'flag': 'an_kelso'}}]}},
+    {'def': 'npc_an_07', 'id': 'an_sorlie_hall', 'x': 17, 'y': 4, 'facing': 2, 'schedule': [], 'dialogue': 'd_an_sorlie_hall', 'if': GUIDING},
+    {'def': 'npc_an_g1', 'id': 'an_guard_hall', 'x': 19, 'y': 4, 'facing': 2, 'schedule': [], 'if': GUIDING},
 ]
 spawns = [{'id': 'start', 'x': 18, 'y': 3, 'facing': 2}, {'id': 'stair', 'x': 18, 'y': 3, 'facing': 2}]
 an_hall = {

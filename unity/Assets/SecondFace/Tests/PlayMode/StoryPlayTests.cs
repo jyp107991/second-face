@@ -70,7 +70,7 @@ namespace SecondFace.Tests
         public IEnumerator AGameLoadedAmongEnemies()
         {
             LogAssert.ignoreFailingMessages = true;
-            _rows.Clear(); _log.Clear(); _list.Clear(); _logged.Clear(); _faults = _late = 0; _watched = null;
+            _rows.Clear(); _log.Clear(); _list.Clear(); _logged.Clear(); _faults = _late = _fingers = _missed = 0; _watched = null;
             _plan = StoryPlan.Read(File.ReadAllText(StoryPlan.PathOf(1))); _name = "loaded"; _at = "0 loaded among enemies"; _t0 = Now;
             Application.logMessageReceived += Logged;
             yield return Boot();
@@ -131,7 +131,7 @@ namespace SecondFace.Tests
         private IEnumerator Play(int which, int story = 1)
         {
             LogAssert.ignoreFailingMessages = true;   // (what the game says goes wrong is counted, and the story goes on)
-            _rows.Clear(); _log.Clear(); _list.Clear(); _logged.Clear(); _faults = _late = 0; _watched = null;   // (one object plays them all)
+            _rows.Clear(); _log.Clear(); _list.Clear(); _logged.Clear(); _faults = _late = _fingers = _missed = 0; _watched = null;   // (one object plays them all)
             _plan = StoryPlan.Read(File.ReadAllText(StoryPlan.PathOf(story)));
             if (which >= _plan.Stretches.Count) { Assert.Ignore("the story has no such stretch"); yield break; }
             _name = (story == 1 ? "" : story + "_") + _plan.Stretches[which].Name; _t0 = Now; _left = Left();
@@ -157,6 +157,7 @@ namespace SecondFace.Tests
             _at = "the end";
             foreach (var b in _core.Broken) Row(true, "talk", b, "a way out", "none");
             if (_late > 0) Row(false, "fight", "holes in the walk", "cut and filled in time", _late + " late on this machine (StoryErrors)");
+            Row(false, "finger", "in all", "", $"{_missed} of {_fingers} not on what was gone to");
             _log.Add($"{_name}: deeds {from} to {n - 1} of {_plan.Deeds.Count} in {(Now - _t0) / 60:0.0} min; {_faults} faults");
             Write();
             Debug.Log("StoryPlayTests: " + _log[^1]);
@@ -587,12 +588,34 @@ namespace SecondFace.Tests
             yield return Quiet(0.3f);
             _acted = true;
             var heard = _heard.Count;
+            Finger(who.GetComponent<Interactable>(), $"{b.Map} {b.Id}");
             Walk.StartCoroutine(Walk.Respond(who.GetComponent<Interactable>(), "talk"));
             yield return Until(() => Asks, 25f);
             if (!Asks) { Row(true, "talk", $"{b.Map} {b.Id} {b.Tree}", "opens", $"did not ({State()})"); yield break; }
             yield return Attend();
             if (_heard.Count > heard && _heard[heard].Tree != b.Tree) Row(false, "talk", b.Id, b.Tree, _heard[heard].Tree);
         }
+
+        /// <summary>Whether a finger on it is on it, from where the game's camera stands at the deed; a row names what is met there first. (The
+        /// verb is chosen without one, so the story goes on; the point is that of <see cref="FirstHourTests"/>, breast high over its foot.)</summary>
+        private void Finger(Interactable it, string where)
+        {
+            var cam = Camera.main; if (it == null || cam == null || Walk == null || Walk.Walker == null) return;
+            _fingers++;
+            var at = cam.WorldToScreenPoint(it.transform.position + Vector3.up * 0.9f); var me = Walk.Walker.transform;
+            string met;
+            if (at.z <= 0f || at.x < 0f || at.y < 0f || at.x > cam.pixelWidth || at.y > cam.pixelHeight) met = $"off the screen ({at.x:0}, {at.y:0} of {cam.pixelWidth} by {cam.pixelHeight})";
+            else if (UIService.Instance != null && UIService.Instance.Covers(at)) met = "the interface lies over it";
+            else
+            {
+                var found = Interactable.Near(cam, at, me);
+                if (found == it) return;
+                met = (found != null ? found.Id + "; " : "") + FirstHourTests.Before(cam, at, me);
+            }
+            _missed++;
+            Row(false, "finger", where, "is on it", met);
+        }
+        private int _fingers, _missed;
 
         private IEnumerator Use(Beat b)
         {
@@ -603,6 +626,7 @@ namespace SecondFace.Tests
             yield return Quiet(0.3f);
             if (it == null) yield break;
             _acted = true;
+            Finger(it, $"{b.Map} {b.Id}");
             string said = null; void Said(string line) => said = line;
             Walk.Said += Said;
             try
@@ -711,7 +735,7 @@ namespace SecondFace.Tests
                 if (it == null || it.Id != hop.Exit) Row(true, "way", hop.Exit, "has its name on it", it == null ? "nothing to tap" : "the nearest is " + it.Id);
                 string said = null; void Said(string line) => said = line;
                 Walk.Said += Said;
-                if (it != null && it.Id == hop.Exit) it.Choose("go"); else Walk.Walker.GoTo(Gate().Value);
+                if (it != null && it.Id == hop.Exit) { Finger(it, $"{from} {hop.Exit}"); it.Choose("go"); } else Walk.Walker.GoTo(Gate().Value);
                 yield return Until(() => !Walk.Placed || Here.Map(G) == hop.Map || said != null, 30f);
                 Walk.Said -= Said;
                 if (Walk.Placed && Here.Map(G) != hop.Map) { Row(true, "way", hop.Exit, "leads to " + hop.Map, said ?? $"nowhere ({State()})"); yield break; }

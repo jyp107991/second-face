@@ -709,7 +709,14 @@ export const nw_landing: MapDef = {
       facing: 3,
       if: {
         not: {
-          flag: "nw_dam"
+          any: [
+            {
+              flag: "nw_dam"
+            },
+            {
+              flag: "nw_audit"
+            }
+          ]
         }
       }
     },
@@ -827,10 +834,10 @@ export const nw_landing: MapDef = {
         to: 21
       },
       barks: [
-        "Barge down at six. If the dam lets her.",
         "River's low. River's always low.",
-        "The guild's winch. The guild's men on it. The guild's river, they'll say next.",
-        "Half a load and a whole fare. That's the Wet."
+        "Barge at six, if the dam's kind.",
+        "Half a load, and a whole fare.",
+        "Mind the mud. It's got my boot."
       ]
     },
     {
@@ -859,9 +866,10 @@ export const nw_landing: MapDef = {
         to: 20
       },
       barks: [
-        "Heave.",
-        "Two more months on my paper. Two.",
-        "Don't talk to me. He's watching."
+        "Heave!",
+        "Don't talk to me. He's watching.",
+        "Two more months. Two.",
+        "Again. On three."
       ]
     },
     {
@@ -887,9 +895,10 @@ export const nw_landing: MapDef = {
         "house_pair_b"
       ],
       barks: [
-        "Above the line or not at all.",
-        "The dam'll go one spring. My gran said so. Her gran said so.",
-        "Fish? In that? Eels, maybe."
+        "Mind the line on the wall.",
+        "Eels. If you must.",
+        "Is it higher? It's not higher.",
+        "One of these springs, my gran said."
       ]
     }
   ],

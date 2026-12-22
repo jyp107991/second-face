@@ -149,12 +149,12 @@ export const d_a3_courier: DialogueDef = {
   nodes: {
     intro: {
       text: 'A courier in the Precinct\'s grey, a satchel coat buttoned to the throat and a receipt book on a cord round her wrist, waiting at the mouth of the lane to the Spire as if the lane might send for her. She knows you before you speak. "Reserve 9," she says. "Signed for at seven, the morning after Openfield. You press hard on the pen." A courier remembers signatures. Faces are somebody else\'s department. "Selma Ruud. I came back. That\'s most of the job."',
-      again: '"Designate." Selma Ruud waits at the lane\'s mouth with the receipt book closed on her thumb.',
+      again: '"Designate." Selma Ruud waits at the lane\'s mouth with the receipt book on its cord.',
       effects: [{ learn: 'a3_courier_met' }],
       options: COURIER_TOPICS(''),
     },
     hub: {
-      text: '"Designate." Selma Ruud waits at the lane\'s mouth with the receipt book closed on her thumb.',
+      text: '"Designate." Selma Ruud waits at the lane\'s mouth with the receipt book on its cord.',
       again: 'The courier waits, the book on its cord, one eye on the lane.',
       options: COURIER_TOPICS('.h'),
     },
@@ -220,7 +220,7 @@ const ANSWERS = (sfx: string): OptionDef[] => [
   { id: `rc.let${sfx}`, text: '(Let them take it.)', if: ALL(NINE_KEEPER_CITY, IN(NINE)), next: 'let_ask' },
   { id: `rc.later${sfx}`, text: 'Not today.', exit: true },
 ];
-const STOP_TEXT = (sheet: string) => `Two wardens step out of the gate's lamplight as you come through it, not quickly. They are not the gate's: their grey has the Spire's white piping at the cuff, and the older of them, a woman with a face that has stood at a great many doors, carries a sheet in a clear sleeve. "Unit 9," she says, to Nine, and reads on, because the sheet tells her to. "Precinct of Meridian. Disposal, as scheduled. R31, brought forward. The keeper will present the unit." ${sheet}`;
+const STOP_TEXT = (sheet: string) => `Two wardens step out of the gate's lamplight as you come through it, not quickly. They are not the gate's: their grey has the Spire's white piping at the cuff, and the older of them, a woman with a face that has stood at a great many doors, takes out a sheet in a clear sleeve. "Unit 9," she says, to Nine, and reads on, because the sheet tells her to. "Precinct of Meridian. Disposal, as scheduled. R31, brought forward. The keeper will present the unit." ${sheet}`;
 
 const recallNodes: Record<string, NodeDef> = {
   stop: {
@@ -241,9 +241,9 @@ const recallNodes: Record<string, NodeDef> = {
   },
   keeper: {
     text: [
-      { if: NINE_KEEPER_SELF, text: 'Two wardens with the Spire\'s white piping at the cuff, waiting just inside the gate, the older with a sheet in a clear sleeve. "We are waiting for Unit 9," she says. "Its keeper is itself." She seems to find that easier to say each time. "When it comes through the gate, it can answer for itself."' },
+      { if: NINE_KEEPER_SELF, text: 'Two wardens with the Spire\'s white piping at the cuff, waiting just inside the gate, the older with a sheet in a clear sleeve tucked in her belt. "We are waiting for Unit 9," she says. "Its keeper is itself." She seems to find that easier to say each time. "When it comes through the gate, it can answer for itself."' },
       { if: NINE_KEEPER_PLAYER, text: 'Two wardens with the Spire\'s white piping at the cuff, waiting just inside the gate. "We are waiting for the keeper of Unit 9 to present the unit," the older one says, and reads your face against her sheet. "You are the keeper. Will you present it?"' },
-      { text: 'Two wardens with the Spire\'s white piping at the cuff, waiting just inside the gate, the older with a sheet in a clear sleeve. "We are waiting for Unit 9," she says. "Its title is the city\'s. When it comes through the gate, it comes with us."' },
+      { text: 'Two wardens with the Spire\'s white piping at the cuff, waiting just inside the gate, the older with a sheet in a clear sleeve tucked in her belt. "We are waiting for Unit 9," she says. "Its title is the city\'s. When it comes through the gate, it comes with us."' },
     ],
     again: 'The two recall wardens at the gate, waiting for Unit 9.',
     options: ANSWERS('.k'),
@@ -316,8 +316,8 @@ const recallNodes: Record<string, NodeDef> = {
   },
   hid_clover: {
     speaker: 'narrator',
-    text: 'North along the outside of the Wall: the gate road, the towers with nothing in them, and up onto Clover\'s deck where the rail comes out of its portal and stops against a buffer. The turnstile\'s lens faces into the city. Nine sits down on the halt\'s bench under the shelter with its back to it. "When the unit is not presented," it says, "the recall is entered NOT FOUND, and an asset not found is written off under clause 22. Nobody looks for what has been written off. That is what writing off is for." It opens a ledger on its knee. "Come for me when you want the record read."',
-    again: 'Clover\'s deck, and Nine on the bench with its back to the lens.',
+    text: 'North along the outside of the Wall: the gate road, the towers with nothing in them, and up onto Clover\'s deck where the rail comes out of its portal and stops against a buffer. The turnstile\'s lens faces into the city. Nine stands itself under the halt\'s shelter with its back to it. "When the unit is not presented," it says, "the recall is entered NOT FOUND, and an asset not found is written off under clause 22. Nobody looks for what has been written off. That is what writing off is for." It opens a ledger on the rail. "Come for me when you want the record read."',
+    again: 'Clover\'s deck, and Nine under the shelter with its back to the lens.',
     effects: HIDDEN('clover', 'I walked Assessor Nine out of the Precinct past the recall wardens and left it at Clover, outside the Wall, where the city\'s lenses do not look.'),
     options: [{ text: '(Walk back to the gate alone.)', exit: true }],
   },
@@ -382,8 +382,8 @@ export const d_a3_nine_hid: DialogueDef = {
   nodes: {
     hid: {
       text: [
-        { if: F('a3_nine_hid', 'hulls'), text: 'Nine is in the forward hold of the nearest hull, on a crate, with a lamp somebody lent it and a child somebody did not, who is watching it write. "I have been entered NOT FOUND," it says. "An asset not found is written off." The lens clicks. "The child has asked me whether that hurts. I have told her I will log the answer when I have one."' },
-        { text: 'Nine is on the halt\'s bench under the shelter, with its back to the turnstile\'s lens and a ledger open on its knee. Below the deck the Ring\'s drivers are pushing a buggy with no engine round the asphalt for the pleasure of it. "I have been entered NOT FOUND," Nine says, without looking up. "Clause 22: an asset not found is written off. I have been written off." The lens clicks. "It is the most freedom the city\'s paper allows. I have been using it to count the drivers."' },
+        { if: F('a3_nine_hid', 'hulls'), text: 'Nine is among the hulls, at a table somebody lent it, with a chalk flower on its brass plate from a child nobody lent it. "I have been entered NOT FOUND," it says. "An asset not found is written off." The lens clicks. "A child has asked me whether that hurts. I have told her I will log the answer when I have one."' },
+        { text: 'Nine is under the halt\'s shelter, with its back to the turnstile\'s lens. Below the deck the Ring\'s drivers are pushing a buggy with no engine round the asphalt for the pleasure of it. "I have been entered NOT FOUND," Nine says, without turning round. "Clause 22: an asset not found is written off. I have been written off." The lens clicks. "It is the most freedom the city\'s paper allows. I have been using it to count the drivers."' },
       ],
       again: '"The record suggests we were going somewhere."',
       options: [

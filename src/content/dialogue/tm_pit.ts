@@ -248,8 +248,8 @@ export const d_tm_ragna: DialogueDef = {
   start: [{ if: { flag: 'tm_ragna_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A grey-braided woman at the winding engine\'s levers with a burn up the side of her neck, watching the drum turn with her whole body the way old winchwomen do. She does not take her hands off the levers. "Ragna Holm. I wind the cage." She looks you over once. "No paper past the cage. You\'ve none on you, or you\'d not have got this far."',
-      again: 'Ragna, at the levers.',
+      text: 'A grey-braided woman with a burn up the side of her neck, minding the winding drum with her whole body the way old winchwomen do. She does not turn her head. "Ragna Holm. I wind the cage." She looks you over once. "No paper past the cage. You\'ve none on you, or you\'d not have got this far."',
+      again: 'Ragna, minding the drum.',
       effects: [{ set: 'tm_ragna_met' }],
       options: [
         { id: 'ragna.four', text: 'Tell me about Four.', next: 'four' },
@@ -259,11 +259,11 @@ export const d_tm_ragna: DialogueDef = {
     },
     again: {
       text: [
-        { if: { flag: 'tm_four', eq: 'ended' }, text: 'Ragna at the levers, not the boss of anything now, winding the cage for the shift. "Down or up?" she says. It is all she says to you, most days.' },
+        { if: { flag: 'tm_four', eq: 'ended' }, text: 'Ragna, not the boss of anything now, winding the cage for the shift. "Down or up?" she says. It is all she says to you, most days.' },
         { if: { flag: 'tm_four', eq: 'kept' }, text: '"Snow on the col," Ragna says, without looking at you. "Same as every day."' },
         { text: '"Mm." Ragna does not take her hands off the levers.' },
       ],
-      again: 'Ragna, at the levers.',
+      again: 'Ragna, minding the drum.',
       options: [
         { id: 'ragna.four2', text: 'Tell me about Four.', if: { not: { seen: 'ragna.four' } }, next: 'four' },
         { id: 'ragna.board2', text: 'The names under the line on the board.', if: { not: { seen: 'ragna.board' } }, next: 'board' },
@@ -393,8 +393,8 @@ export const d_tm_tova: DialogueDef = {
   start: [{ if: { flag: 'tm_tova_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A thin woman in an apron at a scrubbed table in a tin shack, sharpening something small on a stone. Behind her on a shelf a big glass jar with things in it you look at and then look away from. "Lindqvist. I cut." She tests the edge on her thumbnail. "Everybody who comes over the col has the Concern in them somewhere. An arm, a port, a lattice down the spine. I take it out. After that nobody up the hill can hear them."',
-      again: 'Tova, at the stone.',
+      text: 'A thin woman in an apron in a tin shack, with stone dust on her forearms and something small and sharp stuck in her apron strings. Behind her on a shelf a big glass jar with things in it you look at and then look away from. "Lindqvist. I cut." She tests the edge on her thumbnail. "Everybody who comes over the col has the Concern in them somewhere. An arm, a port, a lattice down the spine. I take it out. After that nobody up the hill can hear them."',
+      again: 'Tova, wiping stone dust off her forearms.',
       effects: [{ set: 'tm_tova_met' }],
       interject: [{ companion: KES, text: 'Kes\'s hand has gone to the back of her neck. "Can you take mine?" she says, too lightly. Tova looks at her for a long moment. "Not on this table. Yours goes into the spine. I\'d kill you." She goes back to the stone. "There are people who could. Not me."', effects: [A(KES, 1)] }],
       options: [
@@ -406,7 +406,7 @@ export const d_tm_tova: DialogueDef = {
     },
     again: {
       text: '"Sit if you\'re bleeding," Tova says. "Stand if you\'re not."',
-      again: 'Tova, at the stone.',
+      again: 'Tova, wiping stone dust off her forearms.',
       options: [
         { id: 'tova.taken2', text: 'The three who were taken on the path.', if: { not: { seen: 'tova.taken' } }, next: 'taken' },
         { id: 'tova.weighhouse2', text: 'Where did you learn to cut?', if: { not: { seen: 'tova.weighhouse' } }, next: 'weighhouse' },
@@ -457,8 +457,8 @@ export const d_tm_gaspard: DialogueDef = {
   start: [{ if: { flag: 'tm_gaspard_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A broad man in a scorched leather apron at the mouth of a clay furnace, with a burn up one arm and a face that has stood too near fire for twenty years. He pours a mould and it hisses. "Okoro. The furnace, the store, the face." He wipes his hands. "Tin\'s the only honest metal. You can eat off it, solder with it, and nobody\'s ever been leashed by a tin bar."',
-      again: 'Gaspard, at the furnace.',
+      text: 'A broad man in a scorched leather apron with furnace clay to the elbows, a burn up one arm and a face that has stood too near fire for twenty years. He pours a mould and it hisses. "Okoro. The furnace, the store, the face." He wipes his hands. "Tin\'s the only honest metal. You can eat off it, solder with it, and nobody\'s ever been leashed by a tin bar."',
+      again: 'Gaspard, wiping clay off his forearms.',
       effects: [{ set: 'tm_gaspard_met' }],
       options: [
         { id: 'gaspard.tin', text: 'Where does the tin go?', next: 'tin' },
@@ -472,7 +472,7 @@ export const d_tm_gaspard: DialogueDef = {
         { if: { flag: 'tm_price_cut' }, text: '"Six a bar," Gaspard says, before you ask. "Same as Ninebridge. Same as anybody. We\'ll eat less." He pours a mould. "We\'ll eat."' },
         { text: '"Mm?" Gaspard does not look up from the mould.' },
       ],
-      again: 'Gaspard, at the furnace.',
+      again: 'Gaspard, wiping clay off his forearms.',
       options: [
         { id: 'gaspard.tin2', text: 'Where does the tin go?', if: { not: { seen: 'gaspard.tin' } }, next: 'tin' },
         { id: 'gaspard.price', text: 'What does the guild pay you for a bar?', if: { all: [{ any: [{ seen: 'gaspard.tin' }, { seen: 'gaspard.tin2' }] }, { not: { lead: 'l_tm_price' } }] }, check: { skill: 'barter', dc: 35 }, effects: [{ lead: 'l_tm_price' }], next: 'price', fail: 'price_no' },
@@ -500,8 +500,8 @@ export const d_tm_sachiko: DialogueDef = {
   start: [{ if: { flag: 'tm_sachiko_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A small woman in a white smock over grey, stretching a hare\'s pelt on a hoop in her doorway, with a rifle leaning by her where she can reach it without looking. "Mori. I trap." She looks at your boots. "You came up the track, not over the col. Your boots are dry."',
-      again: 'Sachiko, at her hoop.',
+      text: 'A small woman in a white smock over grey, hare\'s fur on her sleeves, with a rifle leaning by her where she can reach it without looking. "Mori. I trap." She looks at your boots. "You came up the track, not over the col. Your boots are dry."',
+      again: 'Sachiko, picking hare\'s fur off her sleeve.',
       effects: [{ set: 'tm_sachiko_met' }],
       options: [
         { id: 'sachiko.col', text: 'You know the col.', next: 'col' },
@@ -512,7 +512,7 @@ export const d_tm_sachiko: DialogueDef = {
     },
     again: {
       text: '"Snow\'s changing," Sachiko says, by way of hello.',
-      again: 'Sachiko, at her hoop.',
+      again: 'Sachiko, picking hare\'s fur off her sleeve.',
       options: [
         { id: 'sachiko.col2', text: 'You know the col.', if: { not: { seen: 'sachiko.col' } }, next: 'col' },
         { id: 'sachiko.other', text: 'Is there another way down from the col than the path?', if: { all: [{ any: [{ seen: 'sachiko.col' }, { seen: 'sachiko.col2' }] }, { not: { knows: 'tm_adit_known' } }] }, next: 'adit' },
@@ -635,8 +635,8 @@ export const d_tm_family: DialogueDef = {
   start: [{ node: 'hut' }],
   nodes: {
     hut: {
-      text: 'A woman in Skirts grey cut down for walking, sitting on the cot with a boy against her side and a knife in her lap that she does not try to hide. She looks at you a long time in the stove light. "You\'re not Desmond." When you tell her what he said, the knife goes away. "Chinwe," she says. "This is Ikenna. He doesn\'t talk to anyone." The boy looks at you and does not talk to you.',
-      again: 'Chinwe and the boy, on the cot.',
+      text: 'A woman in Skirts grey cut down for walking, with a boy against her side and a knife that she does not try to hide. She looks at you a long time in the stove light. "You\'re not Desmond." When you tell her what he said, the knife goes away. "Chinwe," she says. "This is Ikenna. He doesn\'t talk to anyone." The boy looks at you and does not talk to you.',
+      again: 'Chinwe and the boy, by the cot.',
       interject: [{ companion: ASH, text: 'Ash crouches down to the boy\'s height without being asked and says something to him about the snow, and the boy, after a while, says something back.', effects: [A(ASH, 2)] }],
       options: [
         { id: 'family.path', text: 'Down the path. Stay close behind me.', next: 'path' },
@@ -658,7 +658,7 @@ export const d_tm_family: DialogueDef = {
         { id: 'family.down', text: '(Down to the lamps.)', if: { not: CLEAN_ON_PATH }, effects: FAMILY_PATH, exit: true },
       ],
     },
-    back: { speaker: 'narrator', text: 'You back up the path with the woman and the boy behind you, and the greys do not follow. They sit down again under the overhang, and hood their lamp, and wait. They can wait longer than you can.', again: 'The greys, sitting down again.', options: [{ text: '(Leave it for now.)', exit: true }] },
+    back: { speaker: 'narrator', text: 'You back up the path with the woman and the boy behind you, and the greys do not follow. They step back under the overhang, and hood their lamp, and wait. They can wait longer than you can.', again: 'The greys, sitting down again.', options: [{ text: '(Leave it for now.)', exit: true }] },
     taken: {
       speaker: 'narrator',
       text: 'You step aside. Chinwe looks at you once, and then she kneels in the snow and holds the boy\'s face in her hands and says something to him in a language you do not have, and stands up and walks to them. They put a cord on her wrists and go up the path toward the col, and she does not look back, and the boy does not make a sound. You bring him down to the lamps alone.',
@@ -672,7 +672,7 @@ export const d_tm_family: DialogueDef = {
       again: 'The adit, the boy between you.',
       options: [{ id: 'family.adit.out', text: '(Out into the lamps.)', effects: [{ event: 'goto', data: { location: 'tm_pit', spawn: 'drift' } }], exit: true }],
     },
-    adit_lost: { speaker: 'narrator', text: 'The adit goes down into the rock and forks, and forks again, and your light is not enough, and after an hour you bring them back up the ladder into the hut with nothing to show but the cold. Chinwe sits down on the cot again. "Another night," she says, as if she has said it before.', again: '"Another night."', options: [{ text: '(Leave it for now.)', exit: true }] },
+    adit_lost: { speaker: 'narrator', text: 'The adit goes down into the rock and forks, and forks again, and your light is not enough, and after an hour you bring them back up the ladder into the hut with nothing to show but the cold. Chinwe gets the boy\'s wet boots off him. "Another night," she says, as if she has said it before.', again: '"Another night."', options: [{ text: '(Leave it for now.)', exit: true }] },
   },
 };
 
@@ -681,7 +681,7 @@ export const d_tm_clean: DialogueDef = {
   start: [{ node: 'stop' }],
   nodes: {
     stop: {
-      text: 'Two of the greys under the overhang at the switchback, white capes over grey, carbines across their chests, sitting on their packs. One stands up as you come down. "Concern business," he says, pleasantly enough. "Go on down. We\'re not here for you."',
+      text: 'Two of the greys under the overhang at the switchback, white capes over grey, carbines across their chests, their packs down. One comes forward as you come down. "Concern business," he says, pleasantly enough. "Go on down. We\'re not here for you."',
       again: '"We\'re not here for you."',
       effects: [{ lead: 'l_tm_waiting' }, { learn: 'tm_clean_seen' }],
       options: [
@@ -700,17 +700,17 @@ export const d_tm_chinwe: DialogueDef = {
   nodes: {
     intro: {
       text: [
-        { if: { flag: 'hs_parts', eq: 'exposed' }, text: 'Chinwe on a cot in the bunkhouse with the boy asleep across her knees. "The crowd shut the Weighhouse," she says. "You\'ll have heard. They nailed its door. And the pay office wrote my paper over the line anyway, and there\'s a new door at the Clinic\'s freight." She strokes the boy\'s hair. "There\'s always a door."' },
-        { text: 'Chinwe on a cot in the bunkhouse with the boy asleep across her knees. "They weighed me," she says, as if continuing a conversation you were not part of. "At the Weighhouse. On a scale, like flour. A doctor wrote on a card. Then she said there was a service I could do that would clear my paper and feed him." She looks at the boy. "I ran that night."' },
+        { if: { flag: 'hs_parts', eq: 'exposed' }, text: 'Chinwe in the bunkhouse with the boy asleep on his feet against her. "The crowd shut the Weighhouse," she says. "You\'ll have heard. They nailed its door. And the pay office wrote my paper over the line anyway, and there\'s a new door at the Clinic\'s freight." She strokes the boy\'s hair. "There\'s always a door."' },
+        { text: 'Chinwe in the bunkhouse with the boy asleep on his feet against her. "They weighed me," she says, as if continuing a conversation you were not part of. "At the Weighhouse. On a scale, like flour. A doctor wrote on a card. Then she said there was a service I could do that would clear my paper and feed him." She looks at the boy. "I ran that night."' },
       ],
-      again: 'Chinwe, the boy asleep on her knees.',
+      again: 'Chinwe, the boy asleep against her.',
       effects: [{ set: 'tm_chinwe_met' }],
       options: [
         { id: 'chinwe.list', text: '(Tell her her name was on a list.)', if: PARTS, next: 'list' },
         bye,
       ],
     },
-    again: { text: 'Chinwe nods to you, and goes on mending the boy\'s coat.', again: 'Chinwe, mending.', options: [{ id: 'chinwe.list2', text: '(Tell her her name was on a list.)', if: { all: [PARTS, { not: { seen: 'chinwe.list' } }] }, next: 'list' }, bye] },
+    again: { text: 'Chinwe nods to you, thread still hanging off her cuff from the boy\'s coat.', again: 'Chinwe, picking the thread off her cuff.', options: [{ id: 'chinwe.list2', text: '(Tell her her name was on a list.)', if: { all: [PARTS, { not: { seen: 'chinwe.list' } }] }, next: 'list' }, bye] },
     list: { text: 'She hears you out, and then she looks down at the boy for a long time, and lifts his hand and puts it against her face. "Then I should have been weighed and not run," she says, "and they\'d have come for him next season." She does not cry. "Thank you for telling me. I will never, ever sleep."', again: '"I will never, ever sleep."', options: [bye] },
   },
 };
@@ -719,8 +719,8 @@ export const d_tm_ikenna: DialogueDef = {
   id: 'd_tm_ikenna', owner: 'npc_tm_07',
   start: [{ if: { flag: 'tm_family_in', eq: 'taken' }, node: 'alone' }, { node: 'boy' }],
   nodes: {
-    boy: { text: 'The boy looks at you from the bunkhouse doorway and then, deciding something, says: "I saw the gardens. From the top. They glow." He thinks. "We\'re not going there."', again: 'Ikenna, in the doorway.', options: [bye] },
-    alone: { text: 'The boy sits on his mother\'s cot with his knees up and his tag in his hand, a new brass one with a number, turning it over. He does not look up.', again: 'Ikenna, turning his tag over.', interject: [{ companion: ASH, text: 'Ash sits down beside him on the cot and says nothing at all, for a long time, which is the right thing.' }], options: [bye] },
+    boy: { text: 'The boy looks at you from the bunkhouse doorway and then, deciding something, says: "I saw the gardens. From the top. They glow." He thinks. "We\'re not going there."', again: 'Ikenna, with his tag.', options: [bye] },
+    alone: { text: 'The boy has his tag out, a new brass one with a number, and he is turning it over. He does not look up.', again: 'Ikenna, turning his tag over.', interject: [{ companion: ASH, text: 'Ash sits down beside him on the cot and says nothing at all, for a long time, which is the right thing.' }], options: [bye] },
   },
 };
 

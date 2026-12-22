@@ -240,7 +240,7 @@ describe('B6b: every way of answering the recall wardens at the gate', () => {
     pick(r, a, 'South by the river road');
     expect(a.g.flags.a3_nine_hid).toBe('hulls');
     expect(nineVisible(a.g)).toEqual(['md_docks/npc_md_nine_hulls']);
-    expect(view('d_a3_nine_hid', a.g, a.q).text).toContain('forward hold');
+    expect(view('d_a3_nine_hid', a.g, a.q).text).toContain('chalk flower');
     for (const flags of [{ dk_cradle: 'cut' }, { dk_hulls_empty: true }, { dk_hulls: 'cleared' }] as Record<string, string | boolean>[]) {
       const b = cityNine({ knows: ['dk_cradle_known'], flags });
       expect(opts(pick(atGate(b), b, '(While she reads the sheet')), JSON.stringify(flags)).toEqual(['North along the Wall to Clover, the Loop\'s last halt.']);

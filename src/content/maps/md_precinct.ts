@@ -1395,6 +1395,63 @@ export const md_precinct: MapDef = {
             },
             {
               dead: "npc_md_01_apron"
+            },
+            {
+              all: [
+                {
+                  flag: "ln_called"
+                },
+                {
+                  not: {
+                    flag: "ln_done"
+                  }
+                }
+              ]
+            },
+            {
+              any: [
+                {
+                  all: [
+                    {
+                      flag: "a3_open"
+                    },
+                    {
+                      not: {
+                        flag: "a3_c9"
+                      }
+                    }
+                  ]
+                },
+                {
+                  all: [
+                    {
+                      flag: "a3_c9",
+                      eq: "relocated"
+                    },
+                    {
+                      any: [
+                        {
+                          flag: "a3_c9_how",
+                          eq: "order"
+                        },
+                        {
+                          flag: "a3_c9_how",
+                          eq: "forced"
+                        },
+                        {
+                          flag: "a3_c9_how",
+                          eq: "consent"
+                        }
+                      ]
+                    },
+                    {
+                      not: {
+                        flag: "a3_c9_after"
+                      }
+                    }
+                  ]
+                }
+              ]
             }
           ]
         }
@@ -1441,7 +1498,56 @@ export const md_precinct: MapDef = {
             {
               all: [
                 {
-                  flag: "a3_summoned"
+                  any: [
+                    {
+                      flag: "a3_summoned"
+                    },
+                    {
+                      any: [
+                        {
+                          all: [
+                            {
+                              flag: "a3_open"
+                            },
+                            {
+                              not: {
+                                flag: "a3_c9"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          all: [
+                            {
+                              flag: "a3_c9",
+                              eq: "relocated"
+                            },
+                            {
+                              any: [
+                                {
+                                  flag: "a3_c9_how",
+                                  eq: "order"
+                                },
+                                {
+                                  flag: "a3_c9_how",
+                                  eq: "forced"
+                                },
+                                {
+                                  flag: "a3_c9_how",
+                                  eq: "consent"
+                                }
+                              ]
+                            },
+                            {
+                              not: {
+                                flag: "a3_c9_after"
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
                 },
                 {
                   any: [
@@ -1548,7 +1654,29 @@ export const md_precinct: MapDef = {
       y: 12,
       facing: 2,
       if: {
-        flag: "a3_open"
+        all: [
+          {
+            flag: "a3_open"
+          },
+          {
+            not: {
+              all: [
+                {
+                  flag: "a3_end",
+                  eq: "concern"
+                },
+                {
+                  flag: "a3_sold_up"
+                },
+                {
+                  not: {
+                    flag: "a3_crates"
+                  }
+                }
+              ]
+            }
+          }
+        ]
       }
     },
     {
@@ -1890,10 +2018,11 @@ export const md_precinct: MapDef = {
         to: 21
       },
       barks: [
-        "Curfew's at nine. The bell's never late.",
-        "Mind the camera; it minds you.",
-        "Water's rationed since the Sallow business. Point eight.",
-        "The schedule holds."
+        "The bell's never late.",
+        "Mind the camera. It minds you.",
+        "The schedule holds.",
+        "Have you got your card? Have you?",
+        "Don't run. It looks bad."
       ]
     },
     {
@@ -1919,7 +2048,9 @@ export const md_precinct: MapDef = {
       },
       barks: [
         "Papers.",
-        "Keep to the avenue after dark."
+        "Keep to the avenue after dark.",
+        "Nothing to see. Carry on.",
+        "My feet. My poor feet."
       ]
     },
     {
@@ -1943,9 +2074,11 @@ export const md_precinct: MapDef = {
         "crowd_fire"
       ],
       barks: [
-        "Third day in the line. They say the hearing's Tuesday.",
-        "The Ring's burning again. They don't care.",
-        "My face isn't on their machine. That's the whole problem."
+        "They're saying that it's Tuesday.",
+        "It's moving. No. No, it isn't.",
+        "You were behind me.",
+        "My face isn't on their machine.",
+        "Keep the little one off the ground."
       ]
     }
   ],

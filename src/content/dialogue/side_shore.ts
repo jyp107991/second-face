@@ -31,14 +31,14 @@ const d_sq_corrie: DialogueDef = {
   start: [{ if: F('ds_bell'), node: 'after' }, { if: F('sq_corrie_met'), node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: `A long-legged girl of about seventeen, all elbows, is sitting on the jetty's end with her feet in the tide boat, whipping a rope's end. She watches you walk the length of the planks. "Third board from the lamp's rotten," she calls out, and you step over it. "Mele says that to everybody," she adds, for some reason. "I just say it first."`,
+      text: `A long-legged girl of about seventeen, all elbows, is on the jetty's end by the tide boat with a half-whipped rope's end stuck in her belt. She watches you walk the length of the planks. "Third board from the lamp's rotten," she calls out, and you step over it. "Mele says that to everybody," she adds, for some reason. "I just say it first."`,
       again: `Corrie, whipping a rope's end.`,
       effects: [{ set: 'sq_corrie_met' }],
       options: [ask('corrie.who', 'You work the boat?', 'who'), back('again', 'I didn\'t see it.')],
     },
     again: {
       text: [
-        { if: ALL(Q(BELL), KN('sq_mele_blind')), text: `Corrie looks at your face, and puts the rope down. "You were on the six o'clock," she says. "So you know."` },
+        { if: ALL(Q(BELL), KN('sq_mele_blind')), text: `Corrie looks at your face, and her hands stop. "You were on the six o'clock," she says. "So you know."` },
         { text: `"Third board from the lamp," says Corrie, not looking up.` },
       ],
       options: [
@@ -79,9 +79,9 @@ const d_sq_corrie: DialogueDef = {
     },
     after: {
       text: [
-        { if: B('two'), text: `Corrie Straker is at the tiller with her sleeves rolled and a face of terrible seriousness, and Mele is in the bow with her boots up. "Lady with a pram," Mele remarks to the sky. "WHERE?" shouts Corrie. "There's no lady," says Mele, much pleased. "I was only seeing whether you were awake."` },
-        { if: B('book'), text: `Corrie Straker steers the tide boat. She does it well, and does not talk. Mele Tui sits amidships among the passengers with her hands in her lap, facing backwards. "I didn't ask for it," Corrie says to you, low, taking your line. "Tell her I didn't ask for it. She won't let me say it."` },
-        { text: `"Bit to port, Mele!" Corrie sings out, and a post goes by with a hand's width to spare. From behind it, on the wind, comes the bell. Mele moves the tiller an inch without being asked. "She's not hit one since," says Corrie, under her breath. "Not one." She touches the wood of the gunwale when she says it.` },
+        { if: B('two'), text: `Corrie Straker has her sleeves rolled and a face of terrible seriousness, and Mele is behind her with nothing to do, enjoying it. "Lady with a pram," Mele remarks to the sky. "WHERE?" shouts Corrie. "There's no lady," says Mele, much pleased. "I was only seeing whether you were awake."` },
+        { if: B('book'), text: `Corrie Straker steers the tide boat. She does it well, and does not talk. Mele Tui goes amidships among the passengers these days, facing backwards. "I didn't ask for it," Corrie says to you, low, taking your line. "Tell her I didn't ask for it. She won't let me say it."` },
+        { text: `"I sing out bit to port, and she's done it already," says Corrie. From out among the posts, on the wind, comes the bell. "She's not hit one since," she adds, under her breath. "Not one." She touches the wood of the jetty when she says it.` },
       ],
       again: `Corrie, and the tide boat.`,
       options: [bye],
@@ -256,7 +256,7 @@ const d_sq_ondine: DialogueDef = {
   start: [{ if: F('ds_ear'), node: 'after' }, { if: ALL(Q(EAR), KN('sq_finch_found'), NOT(F('sq_finch_told'))), node: 'news' }, { if: F('sq_ondine_met'), node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: `Under the great lamp a girl of twelve sits cross-legged with a slate on her knee and her head tipped over, like somebody listening at a door. Behind her left ear, where the hair is cut short round it, there is a thing like a grey limpet, with a closed eye stamped in it. "Shh," she says, without opening her own. Her lips move. "...tray nine. Fit." She writes something down. Then she sees you and goes scarlet. "Sorry! It's the names. You mustn't miss the start or you don't know where you are."`,
+      text: `Under the great lamp a girl of twelve stands with chalk on her chin and her head tipped over, like somebody listening at a door. Behind her left ear, where the hair is cut short round it, there is a thing like a grey limpet, with a closed eye stamped in it. "Shh," she says, without opening her own. Her lips move. "...tray nine. Fit." She writes something down. Then she sees you and goes scarlet. "Sorry! It's the names. You mustn't miss the start or you don't know where you are."`,
       again: `"Shh. It's the names."`,
       effects: [{ set: 'sq_ondine_met' }],
       options: [ask('ondine.names', 'What names?', 'names'), back('again', 'I didn\'t hear anything.')],
@@ -265,7 +265,7 @@ const d_sq_ondine: DialogueDef = {
       text: [
         { if: ALL(Q(EAR), F('sq_finch_told')), text: `Ondine has her hand over the grey thing behind her ear, as you would cover a candle. "Leila says it's got two halves," she says. "Ewan won't talk about it. He just keeps making me soup."` },
         { if: Q(EAR), text: `"Fenn, D.," Ondine says to the slate. "Flood, R. There ought to be somebody in the middle." She looks up. "Did you find him?"` },
-        { text: `Ondine, with her slate. "They're on in a bit," she says.` },
+        { text: `Ondine, chalk on her chin. "They're on in a bit," she says.` },
       ],
       options: [
         ask('ondine.names2', 'What names do you hear?', 'names', NOT({ seen: 'ondine.names' })),
@@ -402,7 +402,7 @@ const d_sq_ondine: DialogueDef = {
     after: {
       text: [
         { if: E('turned'), text: `Forty slates are stacked along the wall of the lamp room, both sides full, with a date on each. "I'm busy," says Ondine importantly. "I've got the four o'clocks as well now. I set the lamp by them." She turns one round for you to read. FINCH, A. FACE, LEVEL TWO. FIT. "And the Lodge sent back that he is," she says. "They went and looked. They said his ears stick out."` },
-        { if: E('returned'), text: `Ondine is up a ladder with a mask on, doing something to a bracket that throws blue light all over the lamp room. She feels your boots through the rungs, and pushes the mask up, and waves the hot end of the torch at you in a way that would worry anybody. On the wall behind her in neat chalk, a hundred and sixty-four of them: Ames, B. Azeez, L. There is no gap between Fenn and Flood. She has put him back in.` },
+        { if: E('returned'), text: `Ondine has a welder\'s mask pushed up on her forehead and a new burn in each sleeve, and there is a bracket in the lamp room that was not there before. She feels your boots through the floor, and waves at you with a glove that is still smoking in a way that would worry anybody. On the wall behind her in neat chalk, a hundred and sixty-four of them: Ames, B. Azeez, L. There is no gap between Fenn and Flood. She has put him back in.` },
         { text: `"Listen," says Ondine, and you listen: wind, gulls, the great lens ticking round on its rollers. "That one's a kittiwake. That one's the other kittiwake." Her slate has birds on it now, in columns. At the bottom of it, small, as if it had got there by itself, is written ten to six.` },
       ],
       again: `Ondine, on Lean.`,
@@ -458,10 +458,10 @@ export const SHORE_LAYS: Lay[] = [
       },
     },
     says: [
-      { at: 'again', if: ALL({ quest: BELL, status: 'none' }, NOT({ hour: { from: 21, to: 6 } })), text: `Mele at the tiller, with her head on one side like a bird at a window. She holds up one finger at you: wait. Then she lets it drop. "No," she says. "Where to?"` },
-      { at: 'again', if: B('two'), text: `Corrie has the tiller and Mele has her feet up in the bow. "Where to?" says Corrie, very businesslike. "She'll want the money first," Mele tells you. "I taught her that."` },
-      { at: 'again', if: B('book'), text: `Corrie Straker has the tiller. "Where to?" she says. Mele, on her cushion amidships, turns her head toward your boots. "It's you," says Mele. She does not say anything else, and she says it perfectly civilly.` },
-      { at: 'again', if: B('kept'), text: `Mele at the tiller, with her head over, and the bell going behind her. "Boots," she says, before you have opened your mouth. "I'd know them anywhere. Where to?"` },
+      { at: 'again', if: ALL({ quest: BELL, status: 'none' }, NOT({ hour: { from: 21, to: 6 } })), text: `Mele by the tide boat, with her head on one side like a bird at a window. She holds up one finger at you: wait. Then she lets it drop. "No," she says. "Where to?"` },
+      { at: 'again', if: B('two'), text: `Corrie has the tiller these days, and Mele has the leisure. "Where to?" says Corrie, very businesslike. "She'll want the money first," Mele tells you. "I taught her that."` },
+      { at: 'again', if: B('book'), text: `Corrie Straker has the tiller. "Where to?" she says. Mele, who rides with the passengers now, turns her head toward your boots. "It's you," says Mele. She does not say anything else, and she says it perfectly civilly.` },
+      { at: 'again', if: B('kept'), text: `Mele by the tide boat, with her head over, and the bell going behind her. "Boots," she says, before you have opened your mouth. "I'd know them anywhere. Where to?"` },
     ],
   },
   {
@@ -526,7 +526,7 @@ export const SHORE_LAYS: Lay[] = [
       },
     },
     says: [
-      { at: 'again', if: ALL(F('ds_bell'), BY('drums')), text: `Leila on the deck, with salt in her hair and a fish under her arm wrapped in a net-maker's bill. "I was over there four hours," she says, "in the fog, tied up right under the old woman's window. Someone gave me this. Nobody threw it. They gave it me."` },
+      { at: 'again', if: ALL(F('ds_bell'), BY('drums')), text: `Leila, with salt in her hair and a net-maker's bill sticking out of her pocket, greasy with fish. "I was over there four hours," she says, "in the fog, tied up right under the old woman's window. Someone gave me this. Nobody threw it. They gave it me."` },
     ],
   },
   {

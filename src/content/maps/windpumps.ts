@@ -691,9 +691,10 @@ export const windpumps: MapDef = {
         to: 17
       },
       barks: [
-        "Copper's long gone. Bearings, maybe.",
         "Don't climb that one. It leans.",
-        "Wind's free. Parts aren't."
+        "Wind's free. Parts aren't.",
+        "Hold the ladder. Hold the ladder!",
+        "Copper's long gone."
       ]
     }
   ],

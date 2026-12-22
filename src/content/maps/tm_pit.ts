@@ -951,7 +951,24 @@ export const tm_pit: MapDef = {
       def: "npc_tm_02",
       x: 35,
       y: 36,
-      facing: 2
+      facing: 2,
+      if: {
+        not: {
+          all: [
+            {
+              flag: "ln_called"
+            },
+            {
+              not: {
+                flag: "ln_done"
+              }
+            },
+            {
+              flag: "ln_came_four"
+            }
+          ]
+        }
+      }
     },
     {
       def: "npc_tm_03",
@@ -1332,10 +1349,10 @@ export const tm_pit: MapDef = {
       },
       barks: [
         "No paper past the cage.",
-        "Tin's tin. Nobody up the hill gets a say in it.",
-        "Snow on the col. Anybody coming over will be cold.",
+        "Tin's tin.",
         "Mind the spoil. It moves.",
-        "Six cuts a day out of the pillars. Old men's pillars. They left us plenty."
+        "Lamp's low. Coming up.",
+        "Listen. Was that the roof?"
       ]
     },
     {
@@ -1363,9 +1380,10 @@ export const tm_pit: MapDef = {
         "board_pair_b"
       ],
       barks: [
-        "Three this year. Three. Count them on the board.",
-        "She counts the tags every night. Every single one.",
-        "The cutter took my arm out. I can't lift much. I can lift my own kid."
+        "Is that the cage?",
+        "Count them. Count them again.",
+        "Snow on the col.",
+        "He'll be up in a minute."
       ]
     }
   ],

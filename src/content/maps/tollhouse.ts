@@ -964,6 +964,16 @@ export const tollhouse: MapDef = {
             not: {
               flag: "th_raided"
             }
+          },
+          {
+            not: {
+              flag: "th_passed"
+            }
+          },
+          {
+            not: {
+              flag: "a2_spire_done"
+            }
           }
         ]
       }
@@ -983,6 +993,16 @@ export const tollhouse: MapDef = {
           {
             not: {
               flag: "th_raided"
+            }
+          },
+          {
+            not: {
+              flag: "th_passed"
+            }
+          },
+          {
+            not: {
+              flag: "a2_spire_done"
             }
           }
         ]
@@ -1004,6 +1024,16 @@ export const tollhouse: MapDef = {
             not: {
               flag: "th_raided"
             }
+          },
+          {
+            not: {
+              flag: "th_passed"
+            }
+          },
+          {
+            not: {
+              flag: "a2_spire_done"
+            }
           }
         ]
       }
@@ -1023,6 +1053,16 @@ export const tollhouse: MapDef = {
           {
             not: {
               flag: "th_raided"
+            }
+          },
+          {
+            not: {
+              flag: "th_passed"
+            }
+          },
+          {
+            not: {
+              flag: "a2_spire_done"
             }
           }
         ]
@@ -1209,7 +1249,9 @@ export const tollhouse: MapDef = {
       barks: [
         "Guild water's dear.",
         "Waiting on the caravan.",
-        "Don't look at the cage."
+        "Don't look at the cage.",
+        "That mule's looking at me.",
+        "Two days, they said. Two days."
       ]
     },
     {
@@ -1224,7 +1266,13 @@ export const tollhouse: MapDef = {
         y: 33,
         w: 8,
         h: 6
-      }
+      },
+      barks: [
+        "My feet are finished.",
+        "Has anybody got a light?",
+        "I'd have been home by now.",
+        "Smell that? That's somebody else's dinner."
+      ]
     }
   ],
   ambience: {

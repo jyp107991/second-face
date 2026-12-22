@@ -150,7 +150,7 @@ export const d_sk_dagny: DialogueDef = {
     leave_no: { text: '"I keep them. I don\'t set them. The board\'s outside and the wardens are beside it." The wrench starts again.', options: [bye] },
     variance: { text: 'She reads it twice, the second time with her finger under the clause. "Fourteen." Then she walks into the dial room with the paper in her fist and does a thing she has not done in eleven years, which is reach past the seal and move two levers herself. The thud through the wall doubles. She pins the variance over the seal, writes the time in the log, and under it, the clause. "The drains," she says, to the panel. "Tell whoever signed it that the keeper read it."', effects: [{ take: 'k_sk_variance' }, { set: 'sk_variance_applied' }, { set: 'dagny_met' }, { trust: { npc: 'npc_sk_03', by: 25 } }, { xp: 40 }], options: [{ text: '(Leave her to it.)', exit: true }] },
     after: { text: [{ if: { flag: 'sk_pumps', eq: 'paid' }, text: '"A variance." She has it pinned over the seal. "Eleven years I\'ve wanted a piece of paper. I\'ll tell Hal, when I\'m on the wall."' }, { if: { flag: 'sk_pumps', eq: 'retimed' }, text: '"Somebody retimed my pumps." She does not look at you. "I\'ve told the wardens I don\'t know who. Which is nearly true. The log says the time."' }, { text: '"The Pale have the house. They let me keep the pumps; the pumps are the only thing in it they don\'t understand." She wipes her hands. "The Precinct will come. I\'ll be at the panel when it does."' }], options: [bye] },
-    fight: { text: 'She is under the panel with her arms over her head and the pumps still running.', again: 'Still under the panel. The pumps still running.', options: [{ text: '(Leave her.)', exit: true }] },
+    fight: { text: 'She has her back against the panel, and the pumps are still running.', again: 'Still with her back against the panel. The pumps still running.', options: [{ text: '(Leave her.)', exit: true }] },
   },
 };
 
@@ -184,7 +184,7 @@ export const d_sk_jory: DialogueDef = {
   start: [{ if: { flag: 'jory_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A man on a raft of doors lashed to drums, with a pole and a beard that has been in the water as often as the raft. "Jory. I pole the deep bit. Raft takes two; takes one and a box. Two Tolls across to the clinic, which saves your boots and the third board of the walk, which is gone."',
+      text: 'A man by a raft of doors lashed to drums, with pole callus across both palms and a beard that has been in the water as often as the raft. "Jory. I pole the deep bit. Raft takes two; takes one and a box. Two Tolls across to the clinic, which saves your boots and the third board of the walk, which is gone."',
       effects: [{ set: 'jory_met' }],
       options: [
         { id: 'jory.cross', text: 'Across to the clinic. (2 Tolls)', if: { item: 'tolls', count: 2 }, effects: [{ take: 'tolls', count: 2 }, { event: 'goto', data: { location: 'md_sink', spawn: 'clinic', minutes: 10 } }], exit: true, repeat: true },
@@ -192,7 +192,7 @@ export const d_sk_jory: DialogueDef = {
         bye,
       ],
     },
-    again: { text: '"Two across."', again: 'He leans on the pole, and the raft leans with him.', options: [{ id: 'jory.cross.again', text: 'Across to the clinic. (2 Tolls)', if: { item: 'tolls', count: 2 }, effects: [{ take: 'tolls', count: 2 }, { event: 'goto', data: { location: 'md_sink', spawn: 'clinic', minutes: 10 } }], exit: true, repeat: true }, { id: 'jory.under.again', text: 'What\'s under the water?', if: { not: { seen: 'jory.under' } }, next: 'under' }, bye] },
+    again: { text: '"Two across."', again: 'He looks at the raft, and at the water, and waits.', options: [{ id: 'jory.cross.again', text: 'Across to the clinic. (2 Tolls)', if: { item: 'tolls', count: 2 }, effects: [{ take: 'tolls', count: 2 }, { event: 'goto', data: { location: 'md_sink', spawn: 'clinic', minutes: 10 } }], exit: true, repeat: true }, { id: 'jory.under.again', text: 'What\'s under the water?', if: { not: { seen: 'jory.under' } }, next: 'under' }, bye] },
     under: { text: '"Streets. Shops with the glass still in. Cars." He looks at the water, which does not look back. "Found a car under where the clinic is, the year the line went up two hands. Family in it, belted. They\'d driven down here when the road was a road and the water came up quicker than their doors." He poles. "Mother Lusk has them on the wall. No names; I gave her the plate number."', effects: [{ learn: 'sk_jory_car' }], options: [bye] },
   },
 };
@@ -221,7 +221,7 @@ export const d_sk_kye: DialogueDef = {
   start: [{ if: { flag: 'kye_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A boy leaning on the shelf wall with his hands in his pockets and his eyes on everyone\'s. "Run anything. Two Tolls. Not east." He looks you over for weight. "Teng pays by the pound. I don\'t ask of what."',
+      text: 'A boy by the shelf wall with his collar up and his eyes on everyone\'s. "Run anything. Two Tolls. Not east." He looks you over for weight. "Teng pays by the pound. I don\'t ask of what."',
       effects: [{ set: 'kye_met' }],
       options: [
         { id: 'kye.box', text: 'Teng\'s cold box. Where does it fill from?', check: { skill: 'speech', dc: 25, mods: [{ if: { item: 'c_fruit' }, dc: -25, why: 'fruit, down here, is a bribe' }, { if: { item: 'tolls', count: 5 }, dc: -10, why: 'you have Tolls showing' }] }, next: 'box_ok', fail: 'box_no' },
@@ -274,7 +274,7 @@ export const d_sk_tam: DialogueDef = {
   start: [{ if: { flag: 'sk_organ_fitted' }, node: 'after' }, { if: { flag: 'tam_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A big man on a cot made small by sitting very still. "Baraka. Mwangi." He breathes between the names. "Pumped the Sink for the Precinct eleven years. The wet got in. Ocho says it skips." He listens to it. "It skips."',
+      text: 'A big man standing very still beside a cot, which makes the cot look small. "Baraka. Mwangi." He breathes between the names. "Pumped the Sink for the Precinct eleven years. The wet got in. Ocho says it skips." He listens to it. "It skips."',
       effects: [{ set: 'tam_met' }, { learn: 'ocho_tam' }],
       options: [
         { id: 'tam.heart', text: 'If a heart came. From the Pale. Off somebody who owed them.', if: { lead: 'l_pale_harvest' }, next: 'heart', once: true },
@@ -308,7 +308,7 @@ export const d_sk_pell: DialogueDef = {
         bye,
       ],
     },
-    again: { text: '"Don\'t touch the shelf."', again: 'Anju wrings out a cloth over the basin and waits.', options: [{ id: 'pell.tam.again', text: 'The big man on the end cot.', if: { not: { seen: 'pell.tam' } }, next: 'tam' }, { id: 'pell.code.again', text: 'The Code.', if: { not: { seen: 'pell.code' } }, next: 'code' }, bye] },
+    again: { text: '"Don\'t touch the shelf."', again: 'Anju looks along the shelf, and waits.', options: [{ id: 'pell.tam.again', text: 'The big man on the end cot.', if: { not: { seen: 'pell.tam' } }, next: 'tam' }, { id: 'pell.code.again', text: 'The Code.', if: { not: { seen: 'pell.code' } }, next: 'code' }, bye] },
     tam: { text: '"Baraka. Heart. The wet gets into the pump-hands first; they stand in it." She lowers her voice. "He needs a new one and Ocho won\'t buy from Teng, and Teng is the only cold box in Meridian that isn\'t the Concern\'s. So Baraka sits. Ask Ocho. He\'ll say it plainer than I can."', effects: [{ learn: 'ocho_tam' }], options: [bye] },
     code: { text: '"Fit only what the patient can bear. That\'s the whole of it; the rest is how." She counts on red fingers. "No leash — nothing that phones home. Dark chrome, Mender-made, or old, never Concern. The patient decides. And free means free, which is his, not the Code\'s, and it\'s killing him." She picks up a cloth. "Two years I\'ve held the lamp. He says the hands come in the third."', effects: [{ learn: 'menders_code_heard' }], options: [bye] },
   },
@@ -319,7 +319,7 @@ export const d_sk_ocho: DialogueDef = {
   start: [{ if: { flag: 'ocho_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A broad man of sixty at a scrubbed table under a sodium lamp, washing to the elbow in a basin that steams. One of his hands is chrome, old chrome, a surgeon\'s hand; the other is his and shakes very slightly until he puts it in the water. "Ocho. Sit if you\'re sick. Hold something if you\'re not." He does not ask your name. "Free. Before you ask. Free means free."',
+      text: 'A broad man of sixty at a scrubbed table under a sodium lamp, wet to the elbow from a basin that steams. One of his hands is chrome, old chrome, a surgeon\'s hand; the other is his and shakes very slightly until he puts it in the water. "Ocho. Sit if you\'re sick. Hold something if you\'re not." He does not ask your name. "Free. Before you ask. Free means free."',
       effects: [{ set: 'ocho_met' }, { learn: 'ocho_seen' }, { learn: 'md_ocho_heard' }],
       passives: [{ attr: 'senses', dc: 7, text: 'The chrome hand is a Gyro Hand, pre-Burn, and the arm it is fitted to has a Mender\'s scar round it, not a clinic\'s. He fitted it himself, or someone like him did.', effects: [{ learn: 'ocho_hand' }] }],
       options: [
@@ -333,8 +333,8 @@ export const d_sk_ocho: DialogueDef = {
       ],
     },
     again: {
-      text: [{ if: { flag: 'sk_organ_fitted' }, text: '"Sit or hold." He is washing. Baraka\'s cot has Baraka sitting up on it.' }, { text: '"Sit or hold."' }],
-      again: 'He goes on washing, to the elbow, and waits.',
+      text: [{ if: { flag: 'sk_organ_fitted' }, text: '"Sit or hold." His sleeves are wet to the elbow. Baraka is up off his cot.' }, { text: '"Sit or hold."' }],
+      again: 'He dries one wrist and then the other, and waits.',
       options: [
         { id: 'ocho.free.again', text: 'What does free cost you?', if: { not: { seen: 'ocho.free' } }, next: 'free' },
         { id: 'ocho.tam.again', text: 'Baraka Mwangi. The heart.', if: { all: [{ knows: 'ocho_tam' }, { not: { seen: 'ocho.tam' } }, { not: { flag: 'sk_organ_fitted' } }] }, next: 'tam' },
@@ -405,7 +405,7 @@ export const d_sk_dray: DialogueDef = {
   ],
   nodes: {
     intro: {
-      text: 'A woman in a container chair with skin the colour of the water and hair the colour of bone, who looks at your hands before your face. "You came past three of mine. Brave, or deaf." She does not get up. "Saskia Lehto. The Pale. Show me your hands." You show her. "No chrome. Good. Keep it that way down here, or don\'t come down here."',
+      text: 'A woman with skin the colour of the water and hair the colour of bone, and a chair behind her she has not bothered with, who looks at your hands before your face. "You came past three of mine. Brave, or deaf." She does not come any nearer. "Saskia Lehto. The Pale. Show me your hands." You show her. "No chrome. Good. Keep it that way down here, or don\'t come down here."',
       effects: [{ set: 'dray_met' }, { learn: 'dray_seen' }, { learn: 'pale_seen' }],
       options: [
         { id: 'dray.pumps', text: 'The pumps. Spring. You want them.', if: { knows: 'sk_schedule_known' }, next: 'pumps', once: true },
@@ -416,15 +416,15 @@ export const d_sk_dray: DialogueDef = {
       ],
     },
     again: { text: '"Hands." You show her. "Good."', again: 'She looks at your hands again without asking, and nods.', options: [{ id: 'dray.pumps.again', text: 'The pumps. Spring.', if: { all: [{ knows: 'sk_schedule_known' }, { not: { seen: 'dray.pumps' } }] }, next: 'pumps' }, { id: 'dray.seize', text: 'With me in front. Now.', if: { all: [{ seen: 'dray.pumps' }, UNDECIDED, { not: { flag: 'sk_fight_pumps' } }] }, next: 'seize' }, { id: 'dray.heart.again', text: 'The heart in your cold store.', if: { all: [{ lead: 'l_pale_harvest' }, { not: { seen: 'dray.heart' } }] }, next: 'heart' }, { id: 'dray.walk.again', text: 'Call yours off the walk.', if: { not: { flag: 'sk_pale_leave' } }, check: { skill: 'speech', dc: 30, mods: [{ if: { chrome: 'ch_arm_steady' }, dc: 40, why: 'she has seen your hand' }, { if: { chromeSlot: 'eyes' }, dc: 40, why: 'she has seen your eyes' }] }, next: 'walk_ok', fail: 'walk_no' }, { id: 'dray.scald.again', text: 'The Scald.', if: { not: { seen: 'dray.scald' } }, next: 'scald' }, bye] },
-    pumps: { text: '"The pumps are ours by water. The Precinct has them by paper and two guns." She leans forward for the first time. "Twelve weeks a year they drown us for a number up the stair. I\'ve nine kin who\'ll go down the walk with me and two who\'ll come back. That\'s the arithmetic. I\'ve been waiting for someone to change it." She looks at your hands again. "You change arithmetic. I can see it on you."', effects: [{ learn: 'dray_wants_pumps' }], options: [{ id: 'dray.pumps.seize', text: 'With me in front. Now.', if: UNDECIDED, next: 'seize' }, { id: 'dray.pumps.other', text: 'There\'s paper that outranks their paper. Let me try it first.', next: 'paper' }, bye] },
-    paper: { text: '"Paper." She sits back. "Try it. When it doesn\'t work, I\'m here. The water doesn\'t read."', options: [bye] },
+    pumps: { text: '"The pumps are ours by water. The Precinct has them by paper and two guns." She comes a step closer for the first time. "Twelve weeks a year they drown us for a number up the stair. I\'ve nine kin who\'ll go down the walk with me and two who\'ll come back. That\'s the arithmetic. I\'ve been waiting for someone to change it." She looks at your hands again. "You change arithmetic. I can see it on you."', effects: [{ learn: 'dray_wants_pumps' }], options: [{ id: 'dray.pumps.seize', text: 'With me in front. Now.', if: UNDECIDED, next: 'seize' }, { id: 'dray.pumps.other', text: 'There\'s paper that outranks their paper. Let me try it first.', next: 'paper' }, bye] },
+    paper: { text: '"Paper." She steps back. "Try it. When it doesn\'t work, I\'m here. The water doesn\'t read."', options: [bye] },
     seize: { text: 'She stands. It is a different thing when she stands. "Then it\'s now." Three kin come off the fire without being called. "Two wardens, two guns, one door. Dagny stays alive; Dagny keeps the pumps. The rest is the walk\'s." She looks at you once more. "In front, you said."', effects: [{ set: 'sk_fight_pumps' }, { rep: { faction: 'pale', respect: 10 } }, { decision: { id: 'sk_pale_rising', text: 'I went down the stilt-walk with the Pale to take the pump house from the Precinct.' } }], options: [{ text: '(Go.)', exit: true }] },
     fighting: { text: '"The house. Go."', again: '"Go," she says. "The house."', options: [{ text: '(Go.)', exit: true }] },
     won: { text: 'The pump house, with the Precinct\'s lamps still on it and nobody\'s wardens at the door. Saskia Lehto stands in it with her hand on a pump like a woman touching a horse. "Ours by water. Now by the walk too." Dagny Roos is at the panel, alive, not looking at anyone. Lehto does not thank you; she gives you something better, which is a nod from the Pale. "Keep your hands. Come east any time."', effects: [{ set: 'sk_pumps', value: 'seized' }, { set: 'sk_pale_leave' }, { rep: { faction: 'pale', respect: 20 } }, { rep: { faction: 'wardens', respect: -15, fear: 6 } }, { xp: 150 }], options: [{ text: '(Leave them to it.)', exit: true }] },
     held: { text: '"The house holds." She is on the pump pad now, most days, and the kin have moved the fire. "The Precinct will come. We\'ll be here. So will the water."', again: '"Holds," she says, from the pump pad, and looks at your hands.', options: [bye] },
     heart: { text: '"He owed. He paid. He\'s alive — we\'re not animals; we took what he had two of." No shame in it; it is a ledger. "The box is Teng\'s by dark. This one he hasn\'t had yet." She watches you want it. "Eighty, and you take it from the cold store yourself, and you tell Ocho whatever you like."', options: [{ id: 'dray.heart.pay', text: '(Pay. 80 Tolls)', if: { all: [{ item: 'tolls', count: 80 }, { not: { flag: 'unlocked:md_sink/sk_cold' } }] }, effects: [{ take: 'tolls', count: 80 }, { set: 'unlocked:md_sink/sk_cold' }, { set: 'sk_heart_pale_paid' }, { set: 'sk_pale_leave' }], next: 'heart_paid' }, { id: 'dray.heart.no', text: 'Not from a living man.', effects: [{ rep: { faction: 'pale', respect: -2 } }], next: 'heart_no' }, bye] },
-    heart_paid: { text: '"The store\'s open. Take the tin and nothing else." She sits back down. "And tell Ocho it was the water. He likes the water."', options: [bye] },
-    heart_no: { text: '"Then sit with Baraka while he drowns in his own chest and tell him about living men." She does not get up. "Go on. Clinic\'s south."', options: [bye] },
+    heart_paid: { text: '"The store\'s open. Take the tin and nothing else." She turns away. "And tell Ocho it was the water. He likes the water."', options: [bye] },
+    heart_no: { text: '"Then sit with Baraka while he drowns in his own chest and tell him about living men." She does not move. "Go on. Clinic\'s south."', options: [bye] },
     walk_ok: { text: '"Come and go." She says it to the kin, not to you, and they sit back down. "You\'ve a face the water hasn\'t had. Keep it out of my cold store."', effects: [{ set: 'sk_pale_leave' }, { xp: 40 }], options: [bye] },
     walk_no: { text: '"No." The kin do not sit down. "Walk ends at the sandbags. It always did."', options: [bye] },
     scald: { text: '"Before the Burn finished burning, the city\'s chrome all woke up at once and did what it was told, and what it was told was *hold still*. Everyone with a leash in them stood in the street and held still and the fire came." She does not blink. "Our grandparents watched. We don\'t forget. No chrome, ever, and nobody with chrome among us, and we take it out of people who owe us, which is the same rule from the other end."', interject: [

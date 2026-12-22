@@ -57,7 +57,7 @@ export const d_dw_sable: DialogueDef = {
   start: [{ if: { flag: 'dw_fight' }, node: 'hostile' }, { if: { flag: 'dw_sable_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: '"Luz. I shoot things for the family and I count what I shoot with." The rifle lies across her knees on the sandbags. "Seven rounds. Six, now. I don\'t spend one on Shale unless Shale brings a wagon."',
+      text: '"Luz. I shoot things for the family and I count what I shoot with." The rifle lies along the sandbags. "Seven rounds. Six, now. I don\'t spend one on Shale unless Shale brings a wagon."',
       effects: [{ set: 'dw_sable_met' }],
       options: [
         { id: 'sable.shale', text: 'Why shoot at Shale?', next: 'why', once: true },
@@ -109,7 +109,7 @@ export const d_dw_oriel: DialogueDef = {
   start: [{ if: { flag: 'dw_oriel_fight_done' }, node: 'cold' }, { if: { flag: 'dw_fight' }, node: 'after_fight' }, { if: { flag: 'dw_oriel_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'An old woman in a chair that was built for sitting, hands folded on a stick, eyes that measured you from the window before you reached the door. "Luz let you by, so you said something true. Sit. I\'m Oriel Marr. My father was the pump man here, and his father before the Burn, and that chair you\'re not sitting in was his." She waits. Under the floor, something clicks, and the pumps begin.',
+      text: 'An old woman, up out of a chair that was built for sitting, a stick hooked over the back of it, eyes that measured you from the window before you reached the door. "Luz let you by, so you said something true. Sit. I\'m Oriel Marr. My father was the pump man here, and his father before the Burn, and that chair you\'re not sitting in was his." She waits. Under the floor, something clicks, and the pumps begin.',
       effects: [{ set: 'dw_oriel_met' }, { learn: 'dw_oriel_met' }],
       passives: [
         { skill: 'medicine', dc: 25, text: 'The cough she is holding in is wet. Lungs, not dust. She has been holding it in for a long time.', effects: [{ learn: 'dw_oriel_cough' }] },
@@ -173,13 +173,13 @@ export const d_dw_oriel: DialogueDef = {
     move_on: { text: 'She looks at the Tolls a long time before she takes them. "The graveyard, then the glass. My father walked it the other way." She puts the money in the stick, which is hollow. "Luz will say no and come anyway. Give us a week."', effects: [{ take: 'tolls', count: 40 }, { set: 'dw_ghosts_decided' }, { set: 'dw_ghosts_moved' }, { decision: { id: 'dw_ghosts_moved', text: 'I paid the Dry Wells family to move on.' } }, { trust: { npc: 'npc_dw_01', by: 5 } }, { xp: 60 }], options: [{ text: 'Noted.', exit: true }] },
     leave_be: { text: '"Then you\'re the first from that direction who didn\'t." She closes her eyes. "Eleven o\'clock. Listen."', effects: [{ set: 'dw_ghosts_decided' }, { set: 'dw_ghosts_left' }, { decision: { id: 'dw_ghosts_left', text: 'I left the Dry Wells family on their trickle and told Shale nothing.' } }, { trust: { npc: 'npc_dw_01', by: 15 } }, { trust: { npc: 'npc_dw_02', by: 10 } }, { xp: 60 }], options: [{ text: 'Noted.', exit: true }] },
     after_fight: {
-      text: 'She is in the chair. She has not moved. "You shot at my family from behind a sandbag they filled. Take the key. Take the chair. There\'s nothing in that room worth what you paid for it."',
+      text: 'She is by the chair. She has not moved. "You shot at my family from behind a sandbag they filled. Take the key. Take the chair. There\'s nothing in that room worth what you paid for it."',
       effects: [{ give: 'k_station_key' }, { set: 'dw_has_key' }, { set: 'dw_key_forced' }, { set: 'dw_ghosts_decided' }, { set: 'dw_ghosts_left' }, { set: 'dw_oriel_fight_done' }, { memory: { npc: 'npc_dw_01', tag: 'shot_family', valence: -60, strength: 100 } }],
       options: [{ text: '(Take it.)', exit: true }],
     },
     cold: {
-      text: 'She is in the chair. She does not look at you, and she does not speak. Under the floor the pumps keep their clock.',
-      again: 'The chair, the stick, the old woman in it, looking at the wall and not at you.',
+      text: 'She is by the chair. She does not look at you, and she does not speak. Under the floor the pumps keep their clock.',
+      again: 'The chair, and the old woman beside it, looking at the wall and not at you.',
       options: [{ text: '(Leave her.)', exit: true }],
     },
   },
@@ -221,7 +221,7 @@ export const d_dw_cato: DialogueDef = {
     },
     cut: { text: '"Then it was the city cut it, not us." He does not move. "Our quarter turn was there before the cut and after it. You want somebody to blame for Shale, there\'s a room at the end of the station with a green light in it. Go and blame that."', effects: [{ learn: 'dw_cato_blames_room' }], options: [{ text: 'Noted.', exit: true }] },
     close: { text: '"You close it and I open it. You break it and we die here, slow, in front of Grandmother." He picks up the pipe, not to use it, just to have it. "Which do you want to be?"', options: [{ text: 'Neither.', exit: true }] },
-    closed: { text: 'He is standing by the valve with the pipe in both hands and does not look at you. "Noon," he says. "It\'s past noon."', again: 'He is still by the shut valve. He has nothing to turn, and he has not put the pipe down.', options: [{ text: '(Leave him.)', exit: true }] },
+    closed: { text: 'He is standing about with nothing to turn, and does not look at you. "Noon," he says. "It\'s past noon."', again: 'The valve is still shut. He has nothing to turn, and his hands keep closing on it.', options: [{ text: '(Leave him.)', exit: true }] },
     hostile: { text: 'He has the pipe up.', again: 'The pipe is still up.', options: [{ text: '(Fight.)', exit: true }] },
   },
 };
@@ -231,7 +231,7 @@ export const d_dw_wick: DialogueDef = {
   start: [{ if: { flag: 'dw_fight' }, node: 'hostile' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A kid on the tower ladder, barefoot, with a sling in his belt. "I can hear it. The click. Luz says it\'s the pipe cooling. It isn\'t. It\'s before, not after."',
+      text: 'A kid by the tower, all elbows, with a sling in his belt. "I can hear it. The click. Luz says it\'s the pipe cooling. It isn\'t. It\'s before, not after."',
       again: '"Listen," Wick says, from the ladder, before you can speak. "There. Before, not after."',
       passives: [{ attr: 'senses', dc: 6, text: 'He is right. A click, then the pumps. Something counts first.', effects: [{ learn: 'dw_pumps_click' }, { lead: 'l_pumps_clock' }] }],
       options: [
@@ -431,7 +431,7 @@ export const d_dw_diary_table: DialogueDef = {
     },
     take: {
       text: [
-        { if: { flag: 'dw_oriel_key' }, text: '"Take it," says Oriel from the chair, without opening her eyes. "I know what\'s in it. I\'ve had sixty years."' },
+        { if: { flag: 'dw_oriel_key' }, text: '"Take it," says Oriel, without opening her eyes. "I know what\'s in it. I\'ve had sixty years."' },
         { if: { flag: 'dw_fight' }, text: 'Nobody says anything. The book is lighter than it looks.' },
         { text: 'She watches you put it under your coat and says nothing, which is worse than if she had.' },
       ],

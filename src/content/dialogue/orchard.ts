@@ -17,7 +17,7 @@ export const d_or_anselm: DialogueDef = {
   start: [{ if: { flag: 'or_anselm_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A man on his knees at the foot of a tree with leaves on it, packing wet cloth round the roots with the care of someone dressing a wound. He does not get up. "Brother Anselm. You\'ll be from Shale, or through it. Mind the rows; the living ones are the ones with the cloth."',
+      text: 'A man with mud on both knees and wet cloth over one shoulder, looking at a tree with leaves on it the way you look at a wound you have just dressed. He does not look away from it. "Brother Anselm. You\'ll be from Shale, or through it. Mind the rows; the living ones are the ones with the cloth."',
       effects: [{ set: 'or_anselm_met' }, { learn: 'anselm_met' }],
       passives: [{ skill: 'survival', dc: 25, text: 'Twelve living trees out of a hundred-odd dead: root-stock that survived the Burn under the ash, coaxed up over years. Nobody else in the Sallow is growing anything on a tree.', effects: [{ learn: 'orchard_rare' }] }],
       options: [
@@ -33,7 +33,7 @@ export const d_or_anselm: DialogueDef = {
       ],
     },
     again: {
-      text: [{ if: { flag: 'or_thieves_caught' }, text: 'He is at the rows again, and the cloth is dry, and he looks up when you come as if he has been waiting to.' }, { text: '"Mind the rows."' }],
+      text: [{ if: { flag: 'or_thieves_caught' }, text: 'He has been at the rows again, and the cloth is dry, and he looks up when you come as if he has been waiting to.' }, { text: '"Mind the rows."' }],
       again: 'He tucks the cloth tighter round a root before he looks up. "Go on."',
       options: [
         { id: 'anselm.trees.again', text: 'How do you keep a tree alive out here?', if: { not: { seen: 'anselm.trees' } }, next: 'trees' },
@@ -71,7 +71,7 @@ export const d_or_petra: DialogueDef = {
   start: [{ node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A girl with her braid full of dust, thinning seedlings in a bed with a knife no longer than her thumb. "You\'re not Choir. You walk like a wall." She says it as a fact, not a complaint.',
+      text: 'A girl with her braid full of dust, standing over a bed of seedlings that she thins with a knife no longer than her thumb. "You\'re not Choir. You walk like a wall." She says it as a fact, not a complaint.',
       again: '"Still a wall." She doesn\'t stop thinning the seedlings.',
       options: [
         { id: 'petra.heard', text: 'Brother Anselm says you heard the thieves.', if: { knows: 'or_thefts' }, next: 'heard', once: true },
@@ -89,7 +89,7 @@ export const d_or_dun: DialogueDef = {
   start: [{ node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A big young man hauling at the well rope, with the look of someone who was built for something else and is working at this one. "Dun. I draw the water. The well\'s forty feet and the bucket\'s thirty-nine, so I draw it twice."',
+      text: 'A big young man wringing well water out of his sleeves, with the look of someone who was built for something else and is working at this one. "Dun. I draw the water. The well\'s forty feet and the bucket\'s thirty-nine, so I draw it twice."',
       again: 'Dun lets the bucket down the first time. "Twice," he reminds you, and keeps hauling.',
       options: [
         { id: 'dun.prints', text: 'Anselm says you know a Dog\'s footprint.', if: { knows: 'or_thefts' }, next: 'prints', once: true },

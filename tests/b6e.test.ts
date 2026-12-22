@@ -448,7 +448,7 @@ describe('B6e: every route, each to its outcome', () => {
     expect(text('d_a3_ada', a.g, a.q)).toContain('Pensioner');
     expect(text('d_a3_mags', a.g, a.q)).toContain('Guild bar now');
     expect(text('d_a3_pike', a.g, a.q)).toContain('pension is paid on the first of the month');
-    expect(text('d_a3_hands', a.g, a.q)).toContain('from the sheriff\'s chair');
+    expect(text('d_a3_hands', a.g, a.q)).toContain('from behind the sheriff\'s desk');
     expect(text('d_a3_militia', a.g, a.q)).toContain('She rode out');
     // the coup's Dogs ride in
     const b = arrive(town('choir', { flags: { rd_coup: true } }));

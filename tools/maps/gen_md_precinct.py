@@ -25,6 +25,11 @@ g = [['c'] * W for _ in range(H)]
 
 # Act 3 (B6b): Unit 9's recall is open (src/content/world/a3_conds.ts RECALL_OPEN: the notice come, unanswered, Nine on
 # the player's side: joined, not left, not gone)
+# the captain and the column's own sergeant out of the building: at Openfield for the Long Night, at Knock with the column until the
+# Cistern's door is settled, at Carrick's buffer with the Cistern's people (gen_openfield.py, gen_knock.py, gen_md_docks.py)
+LONG_NIGHT = {'all': [{'flag': 'ln_called'}, {'not': {'flag': 'ln_done'}}]}
+COLUMN_OUT = {'any': [{'all': [{'flag': 'a3_open'}, {'not': {'flag': 'a3_c9'}}]},
+                      {'all': [{'flag': 'a3_c9', 'eq': 'relocated'}, {'any': [{'flag': 'a3_c9_how', 'eq': v} for v in ('order', 'forced', 'consent')]}, {'not': {'flag': 'a3_c9_after'}}]}]}
 RECALL_OPEN = {'all': [{'flag': 'a3_recall_due'}, {'not': {'flag': 'a3_recall'}}, {'all': [{'flag': 'nine_joined'}, {'not': {'flag': 'nine_left'}}, {'not': {'any': [{'flag': 'nine_gone'}, {'flag': 'nine_disposed'}, {'flag': 'a3_nine_struck'}]}}]}]}
 
 
@@ -205,10 +210,10 @@ md_precinct = {
     },
     'npcs': [
         # B6l: off his desk once the Ledger's card has come (he keeps the Spire's close), and never at it once killed on Knock's apron
-        {'def': 'npc_md_01', 'x': 20, 'y': 14, 'facing': 0, 'if': {'not': {'any': [{'flag': 'a3_summoned'}, {'dead': 'npc_md_01_apron'}]}}},
+        {'def': 'npc_md_01', 'x': 20, 'y': 14, 'facing': 0, 'if': {'not': {'any': [{'flag': 'a3_summoned'}, {'dead': 'npc_md_01_apron'}, LONG_NIGHT, COLUMN_OUT]}}},
         {'def': 'npc_md_nine', 'x': 33, 'y': 17, 'facing': 0, 'if': {'any': [{'not': {'flag': 'nine_joined'}}, {'all': [{'flag': 'nine_left'}, {'not': {'inParty': 'npc_md_nine'}}]}]}},
         # B6l: at the Spire's close in Lowe's place once the card has come and he is dead; never here once killed on Knock's apron
-        {'def': 'npc_md_12', 'x': 16, 'y': 29, 'facing': 3, 'if': {'not': {'any': [{'dead': 'npc_md_12_apron'}, {'all': [{'flag': 'a3_summoned'}, {'any': [{'dead': 'npc_md_01'}, {'dead': 'npc_md_01_apron'}]}]}]}}},
+        {'def': 'npc_md_12', 'x': 16, 'y': 29, 'facing': 3, 'if': {'not': {'any': [{'dead': 'npc_md_12_apron'}, {'all': [{'any': [{'flag': 'a3_summoned'}, COLUMN_OUT]}, {'any': [{'dead': 'npc_md_01'}, {'dead': 'npc_md_01_apron'}]}]}]}}},
         {'def': 'npc_md_13', 'x': 17, 'y': 23, 'facing': 0},
         {'def': 'npc_md_14', 'x': 30, 'y': 40, 'facing': 0},
         {'def': 'npc_md_15', 'x': 16, 'y': 40, 'facing': 0},
@@ -222,7 +227,7 @@ md_precinct = {
         {'def': 'npc_dr_05', 'id': 'npc_dr_05_line', 'x': 6, 'y': 38, 'facing': 1, 'schedule': [], 'if': {'flag': 'dr_leven_burned'}},
         # Act 3 (B6b): the courier who carries the Ledger's paper, once the order has come; the two recall wardens while
         # Unit 9's recall is open (and through a fight over it)
-        {'def': 'npc_a3_01', 'x': 57, 'y': 12, 'facing': 2, 'if': {'flag': 'a3_open'}},
+        {'def': 'npc_a3_01', 'x': 57, 'y': 12, 'facing': 2, 'if': {'all': [{'flag': 'a3_open'}, {'not': {'all': [{'flag': 'a3_end', 'eq': 'concern'}, {'flag': 'a3_sold_up'}, {'not': {'flag': 'a3_crates'}}]}}]}},
         {'def': 'npc_a3_g1', 'x': 14, 'y': 28, 'facing': 3, 'if': {'any': [RECALL_OPEN, {'flag': 'a3_recall_fight'}]}},
         {'def': 'npc_a3_g2', 'x': 14, 'y': 31, 'facing': 3, 'if': {'any': [RECALL_OPEN, {'flag': 'a3_recall_fight'}]}},
     ],
@@ -238,9 +243,9 @@ md_precinct = {
         {'id': 'a3_recall', 'x': 12, 'y': 27, 'w': 1, 'h': 6, 'once': False, 'if': {'all': [{'inParty': 'npc_md_nine'}, RECALL_OPEN, {'not': {'flag': 'a3_recall_stay'}}]}, 'effects': [{'event': 'dialogue', 'data': {'tree': 'd_a3_recall', 'name': 'Recall wardens'}}]},
     ],
     'extras': [
-        {'count': 5, 'roles': ['settler', 'corp', 'trader', 'tech'], 'faction': 'wardens', 'area': {'x': 22, 'y': 27, 'w': 36, 'h': 6}, 'spots': ['avenue_pair_a', 'avenue_pair_b', 'avenue_e', 'avenue_w', 'square_lean', 'square_sit', 'platform_sit'], 'hours': {'from': 6, 'to': 21}, 'barks': ['Curfew\'s at nine. The bell\'s never late.', 'Mind the camera; it minds you.', 'Water\'s rationed since the Sallow business. Point eight.', 'The schedule holds.']},
-        {'count': 2, 'roles': ['guard'], 'faction': 'wardens', 'team': 'wardens', 'area': {'x': 24, 'y': 27, 'w': 32, 'h': 6}, 'spots': ['patrol_a', 'patrol_b'], 'hours': {'from': 0, 'to': 24}, 'barks': ['Papers.', 'Keep to the avenue after dark.']},
-        {'count': 4, 'roles': ['drifter', 'settler', 'street'], 'life': 'starved', 'area': {'x': 2, 'y': 36, 'w': 7, 'h': 13}, 'spots': ['crowd_pair_a', 'crowd_pair_b', 'crowd_sit', 'crowd_fire'], 'barks': ['Third day in the line. They say the hearing\'s Tuesday.', 'The Ring\'s burning again. They don\'t care.', 'My face isn\'t on their machine. That\'s the whole problem.']},
+        {'count': 5, 'roles': ['settler', 'corp', 'trader', 'tech'], 'faction': 'wardens', 'area': {'x': 22, 'y': 27, 'w': 36, 'h': 6}, 'spots': ['avenue_pair_a', 'avenue_pair_b', 'avenue_e', 'avenue_w', 'square_lean', 'square_sit', 'platform_sit'], 'hours': {'from': 6, 'to': 21}, 'barks': ["The bell's never late.", 'Mind the camera. It minds you.', 'The schedule holds.', 'Have you got your card? Have you?', "Don't run. It looks bad."]},
+        {'count': 2, 'roles': ['guard'], 'faction': 'wardens', 'team': 'wardens', 'area': {'x': 24, 'y': 27, 'w': 32, 'h': 6}, 'spots': ['patrol_a', 'patrol_b'], 'hours': {'from': 0, 'to': 24}, 'barks': ['Papers.', 'Keep to the avenue after dark.', 'Nothing to see. Carry on.', 'My feet. My poor feet.']},
+        {'count': 4, 'roles': ['drifter', 'settler', 'street'], 'life': 'starved', 'area': {'x': 2, 'y': 36, 'w': 7, 'h': 13}, 'spots': ['crowd_pair_a', 'crowd_pair_b', 'crowd_sit', 'crowd_fire'], 'barks': ["They're saying that it's Tuesday.", "It's moving. No. No, it isn't.", 'You were behind me.', "My face isn't on their machine.", 'Keep the little one off the ground.']},
     ],
     'ambience': {'indoor': False, 'fogColor': 'hex:0x9ea4aa', 'fogDensity': 0.014, 'dust': 0.1, 'grade': 0.3, 'mood': 'haze', 'sound': 'murmur'},
 }

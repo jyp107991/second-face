@@ -1727,6 +1727,37 @@ export const md_spire: MapDef = {
           },
           {
             not: {
+              all: [
+                {
+                  flag: "a3_c9",
+                  eq: "relocated"
+                },
+                {
+                  any: [
+                    {
+                      flag: "a3_c9_how",
+                      eq: "order"
+                    },
+                    {
+                      flag: "a3_c9_how",
+                      eq: "forced"
+                    },
+                    {
+                      flag: "a3_c9_how",
+                      eq: "consent"
+                    }
+                  ]
+                },
+                {
+                  not: {
+                    flag: "a3_c9_after"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            not: {
               any: [
                 {
                   dead: "npc_md_01"
@@ -1760,6 +1791,37 @@ export const md_spire: MapDef = {
                 }
               }
             ]
+          },
+          {
+            not: {
+              all: [
+                {
+                  flag: "a3_c9",
+                  eq: "relocated"
+                },
+                {
+                  any: [
+                    {
+                      flag: "a3_c9_how",
+                      eq: "order"
+                    },
+                    {
+                      flag: "a3_c9_how",
+                      eq: "forced"
+                    },
+                    {
+                      flag: "a3_c9_how",
+                      eq: "consent"
+                    }
+                  ]
+                },
+                {
+                  not: {
+                    flag: "a3_c9_after"
+                  }
+                }
+              ]
+            }
           },
           {
             any: [
@@ -1889,6 +1951,11 @@ export const md_spire: MapDef = {
                 eq: "with_you"
               }
             ]
+          },
+          {
+            not: {
+              flag: "a3_end"
+            }
           },
           {
             not: {
@@ -2565,6 +2632,11 @@ export const md_spire: MapDef = {
           },
           {
             not: {
+              flag: "a3_end"
+            }
+          },
+          {
+            not: {
               any: [
                 {
                   flag: "a3_uw_how",
@@ -3103,10 +3175,10 @@ export const md_spire: MapDef = {
         to: 21
       },
       barks: [
-        "The steps reopen R49. It says so on the board.",
-        "Don't stand on the scaffold. They count the planks.",
-        "My sister had a case. Eleven times called. Then they stopped calling.",
-        "Ninety-one floors. Nobody's been to the top that came down to say."
+        "Don't stand near the scaffold.",
+        "The steps are shut. It says so.",
+        "Keep to the left of the steps.",
+        "I've got a slip. I've got two."
       ]
     },
     {
@@ -3134,9 +3206,10 @@ export const md_spire: MapDef = {
         to: 18
       },
       barks: [
-        "Case four hundred and something. They said today.",
-        "It reads everything. Bring everything.",
-        "Nobody speaks for you unless you bring them."
+        "Did they say a number?",
+        "Bring everything. It reads everything.",
+        "I said I'd be home by dinner.",
+        "What do I do with my hands?"
       ]
     },
     {
@@ -3161,8 +3234,10 @@ export const md_spire: MapDef = {
         to: 19
       },
       barks: [
-        "Slip first. Then the index. Then wait.",
-        "Ninety-one landings. I've been to the fortieth."
+        "Slip first. Then the index.",
+        "Ninety-one landings.",
+        "Did you put that back?",
+        "Shh. It's filing."
       ]
     },
     {
@@ -3186,8 +3261,10 @@ export const md_spire: MapDef = {
         to: 19
       },
       barks: [
-        "R30 works. On schedule.",
-        "Every stone numbered. Every stone back where it was."
+        "Every stone has a number.",
+        "Left a bit. Left. Other left.",
+        "On schedule. So they tell me.",
+        "Mind out below!"
       ]
     },
     {
@@ -3212,8 +3289,10 @@ export const md_spire: MapDef = {
         to: 24
       },
       barks: [
-        "Papers.",
-        "The steps are closed. The works say so."
+        "The steps are closed.",
+        "Mind the works.",
+        "Nobody up there but dust.",
+        "Stand back from the rope."
       ]
     }
   ],

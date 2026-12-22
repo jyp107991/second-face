@@ -647,9 +647,10 @@ export const rc_yard: MapDef = {
         to: 20
       },
       barks: [
-        "One engine and the through gets every path. You do the sums.",
-        "Dorcas'll go again. Ida says.",
-        "Grain from Openfield, alcohol from the still, miles from the alcohol. That's the Line."
+        "One engine. One!",
+        "Pass the hammer. No. The big one.",
+        "She'll go. She'll go.",
+        "Mind the pit."
       ]
     }
   ],

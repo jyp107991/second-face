@@ -68,7 +68,7 @@ export const d_of_well: DialogueDef = {
         { id: 'well.cot.none', text: 'It\'s hers. Put it back.', effects: [{ set: 'of_black_refused' }, { time: 4320 }, { trust: { npc: 'npc_of_05', by: 15 } }, { trust: { npc: 'npc_of_09', by: 15 } }], next: 'cot_none' },
       ],
     },
-    cot_half: { text: 'She halves it. You drink your share black and gritty, and by morning you have kept down a cup. In the next cot Wyn, who had held her own spoon yesterday, has gone back to keeping her hands under the blanket. She doesn\'t say anything about it. She\'s twelve, and she can count a jar.', again: 'Wyn, with her hands under the blanket.', options: [{ text: '(Lie there.)', next: 'cot_night' }] },
+    cot_half: { text: 'She halves it. You drink your share black and gritty, and by morning you have kept down a cup. In the next cot Wyn, who had held her own spoon yesterday, has gone back to keeping her hands under the blanket. She doesn\'t say anything about it. She\'s twelve, and she can count a jar.', again: 'Wyn, with her hands behind her back.', options: [{ text: '(Lie there.)', next: 'cot_night' }] },
     cot_none: { text: 'Imre puts it back without a word, and you find out what the charcoal is for by not having any. Four days of it. You learn the ceiling. Marta tells you which boards creak, and Wyn teaches you the sky-song a line at a time, and corrects you, and on the fourth day your hands will hold a cup if you use both of them.', again: 'The ceiling, which you know now.', options: [{ text: '(Lie there.)', next: 'cot_night' }] },
     cot_night: {
       text: 'You are awake, because nobody sleeps with this, when the door opens and no lamp comes in with it. A man with a can of water, for Marta\'s jug, the way he does every morning before anyone is up. He fills it. Then he comes down the aisle, heavy on his left foot, and stands at the end of your cot. "They\'re saying somebody drank it on purpose," says Tobias Mason. "I said nobody would." He watches your hands going on the blanket. "It\'s a spoon and a half to the trough. It takes the rows and it doesn\'t take people. I worked that out. I was a month working that out."',
@@ -262,10 +262,10 @@ export const d_of_mason: DialogueDef = {
       options: [{ text: '(Fetch him.)', next: 'son_done' }],
     },
     son_done: { text: 'What the Elder says to his son is said in the house with the door shut. When it opens, Tobias walks to the track with a pack and does not look at the fields, and his father stands at the well until the lamp-post comes on, and then goes to the shrine and sits with the fire and does not sing.', effects: [{ time: 120 }], options: [{ text: '(Leave him.)', exit: true }] },
-    after_exposed: { text: 'He is at the well, or the shrine, or in the rows, the way he always was, and he speaks to you kindly, and there is a place behind his eyes where his son was and the door to it is shut. "The rows are coming back," he says. "Thank you is a small word."', again: 'He nods to you from the rows, kindly, and goes on with the row.', options: [{ id: 'mason.ash.ex', text: 'Brother Ash. I\'m going on to the city. I\'d take him.', if: { all: [{ not: { flag: 'ash_blessed' } }, { not: { flag: 'ash_joined' } }] }, next: 'ash' }, { id: 'mason.rite.ex', text: 'Petra says the Choir\'s door is a burial.', if: { all: [{ not: { flag: 'sky_rite' } }, { quest: 'q_of_rite', status: 'none' }] }, next: 'rite' }, bye] },
+    after_exposed: { text: 'He is at the well, or the shrine, or in the rows, the way he always was, and he speaks to you kindly, and there is a place behind his eyes where his son was and the door to it is shut. "The rows are coming back," he says. "Thank you is a small word."', again: 'He nods to you, kindly, and goes on counting.', options: [{ id: 'mason.ash.ex', text: 'Brother Ash. I\'m going on to the city. I\'d take him.', if: { all: [{ not: { flag: 'ash_blessed' } }, { not: { flag: 'ash_joined' } }] }, next: 'ash' }, { id: 'mason.rite.ex', text: 'Petra says the Choir\'s door is a burial.', if: { all: [{ not: { flag: 'sky_rite' } }, { quest: 'q_of_rite', status: 'none' }] }, next: 'rite' }, bye] },
     ash: { text: '"Ash came to us with a shotgun and a thing he would not say, and dug for a year before he\'d sing. He\'s the best of us now, which he\'d deny." The Elder looks at the burial ground. "He asked me yesterday whether he should go with you. I said the sky would tell him. The sky told him yes, apparently; it usually agrees with him." He nods. "Take him. Bring him back, or don\'t, but don\'t waste him."', effects: [{ set: 'ash_blessed' }, { trust: { npc: 'npc_of_03', by: 10 } }], options: [bye] },
     rite: { text: '"It is. We bury what we lost under the sky, and say its name once, and never cut it in stone. Then you\'re ours, as much as anyone is anyone\'s." He looks at you. "Everyone has someone. Petra will say the words. Go when you\'re ready; the sky waits."', effects: [{ quest: 'q_of_rite', start: true }], options: [bye] },
-    grief: { text: 'The Elder is at the burial ground, where the newest cairn is, and does not turn round when you come, and will not, and the Choir has stopped singing at dusk for a month.', again: 'The Elder at the newest cairn, with his back to you. He does not turn round.', effects: [{ memory: { npc: 'npc_of_01', tag: 'son_dead', valence: -60, strength: 100 } }], options: [{ text: '(Leave him.)', exit: true }] },
+    grief: { text: 'The Elder has grave dust on both knees, and does not look at you when you come, and will not, and the Choir has stopped singing at dusk for a month.', again: 'The Elder, grave dust on both knees. He does not look at you.', effects: [{ memory: { npc: 'npc_of_01', tag: 'son_dead', valence: -60, strength: 100 } }], options: [{ text: '(Leave him.)', exit: true }] },
   },
 };
 
@@ -274,7 +274,7 @@ export const d_of_petra: DialogueDef = {
   start: [{ if: { flag: 'of_tobias_dead' }, node: 'dead' }, { if: { flag: 'petra_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A woman by the shrine fire with a grey scarf up to her eyes and a machete she does not pretend not to have. "Don\'t look at me long. Don\'t describe me to anyone. That\'s not rudeness; it\'s the religion." She looks at you, though, carefully, and then at the sky, as if checking you against it. "Petra. The Elder\'s. You came from the bridge; you smell of its paper."',
+      text: 'A woman with a grey scarf up to her eyes and a machete she does not pretend not to have. "Don\'t look at me long. Don\'t describe me to anyone. That\'s not rudeness; it\'s the religion." She looks at you, though, carefully, and then at the sky, as if checking you against it. "Petra. The Elder\'s. You came from the bridge; you smell of its paper."',
       effects: [{ set: 'petra_met' }, { learn: 'petra_seen' }],
       options: [
         { id: 'petra.of.choir', text: 'What is the Choir?', next: 'choir', once: true },
@@ -287,7 +287,7 @@ export const d_of_petra: DialogueDef = {
     },
     again: {
       text: [{ if: { flag: 'of_blight_outcome', eq: 'unwritten' }, text: '"My brother is below, being argued with. He may be ours by spring. He may be nothing." She feeds the fire. "You did a harder thing than telling my father. I noticed."' }, { if: { flag: 'unwritten_met' }, text: '"You\'ve seen the board. Don\'t tell me what you think of it yet."' }, { text: '"The sky\'s still up."' }],
-      again: 'She feeds the fire a stick, and looks at you over the scarf, and waits.',
+      again: 'She looks at you over the scarf, and waits.',
       options: [
         { id: 'petra.choir.again', text: 'What is the Choir?', if: { not: { seen: 'petra.of.choir' } }, next: 'choir' },
         { id: 'petra.word.again', text: '"Larkspur."', if: { all: [{ knows: 'word_larkspur' }, { not: { seen: 'petra.word' } }] }, next: 'word' },
@@ -317,7 +317,7 @@ export const d_of_petra: DialogueDef = {
       options: [{ text: '(Keep the stone.)', exit: true }],
     },
     rows: { text: '"Blight." She says it the way her father does, and then, because she is not her father: "Blight that counts. Something is being done to us, and I don\'t know by whom, and I would like to." She looks toward the small hut past the store and does not look away quite fast enough.', effects: [{ learn: 'petra_suspects' }], options: [bye] },
-    dead: { text: 'She is at the burial ground, at the newest cairn, with her scarf down, and she looks at you with nothing in her face at all. "Go on," she says. "Don\'t come back through here."', again: 'Petra at the cairn, scarf down, looking through you. She has said all she will say.', effects: [{ memory: { npc: 'npc_of_02', tag: 'brother_dead', valence: -50, strength: 100 } }], options: [{ text: '(Go.)', exit: true }] },
+    dead: { text: 'She has her scarf down, and grave dust on both knees, and she looks at you with nothing in her face at all. "Go on," she says. "Don\'t come back through here."', again: 'Petra, scarf down, looking through you. She has said all she will say.', effects: [{ memory: { npc: 'npc_of_02', tag: 'brother_dead', valence: -50, strength: 100 } }], options: [{ text: '(Go.)', exit: true }] },
   },
 };
 
@@ -355,7 +355,7 @@ export const d_of_ash: DialogueDef = {
   ],
   nodes: {
     intro: {
-      text: 'A big, gaunt man digging in the burial ground with a shotgun leaned on a cairn and a grey scarf on a cord, who does not stop digging to look at you. "Friend." He gets another spade of glass-crust out. "There\'s a weight to a thing like a grave. People think it\'s the stones. It\'s the digging."',
+      text: 'A big, gaunt man with grave dirt to the elbows, a shotgun within reach and a grey scarf on a cord, who does not look up at you. "Friend." He knocks the glass-crust off one boot. "There\'s a weight to a thing like a grave. People think it\'s the stones. It\'s the digging."',
       effects: [{ set: 'ash_met' }, { learn: 'ash_seen' }],
       passives: [{ attr: 'senses', dc: 7, text: 'Under the scarf, at the collarbone, the end of an old scar that is not a scar: a dog\'s head, burned off the way the stranger burned his mark. Rust Dog work.', effects: [{ learn: 'ash_was_dog' }] }],
       options: [
@@ -368,8 +368,8 @@ export const d_of_ash: DialogueDef = {
       ],
     },
     again: {
-      text: [{ if: { flag: 'a2_openfield_done' }, text: '"The rows are coming back." He leans on the spade. "You did that. There\'s a weight to that too, friend. A good one."' }, { text: '"Friend." The spade goes in.' }],
-      again: 'He gets out another spade of glass-crust and waits, leaning on the handle.',
+      text: [{ if: { flag: 'a2_openfield_done' }, text: '"The rows are coming back." He looks a long way along them. "You did that. There\'s a weight to that too, friend. A good one."' }, { text: '"Friend." The spade goes in.' }],
+      again: 'He knocks the glass-crust off his boots and waits.',
       options: [
         { id: 'ash.grave.again', text: 'Whose grave?', if: { not: { seen: 'ash.grave' } }, next: 'grave' },
         { id: 'ash.dog.again', text: 'You were a Dog.', if: { all: [{ knows: 'ash_was_dog' }, { not: { seen: 'ash.dog' } }] }, next: 'dog' },
@@ -389,8 +389,8 @@ export const d_of_ash: DialogueDef = {
       options: [{ text: '(Go.)', exit: true }],
     },
     not_yet: { text: '"Ask the Elder. Or raise a cairn here, so I know what you carry." He goes back to the row. "I don\'t go up the road with a stranger. I\'ve done that once."', again: '"Ask the Elder," he says, digging.', options: [bye] },
-    turned: { text: '"You put a stone on a cairn at the windpump, and took the other side after." He doesn\'t stop digging. "I don\'t go up the road with that, friend."', again: 'He doesn\'t stop digging.', options: [bye] },
-    refuse: { text: 'He is digging a grave that is not Sem\'s, and he does not look up, and the shotgun is not leaned on the cairn; it is across his back. "Not with that on you, friend. Walk on."', again: 'The spade goes in and comes out. The shotgun stays across his back. He has said what he will say.', options: [{ text: '(Walk on.)', exit: true }] },
+    turned: { text: '"You put a stone on a cairn at the windpump, and took the other side after." He doesn\'t look up. "I don\'t go up the road with that, friend."', again: 'He doesn\'t look up.', options: [bye] },
+    refuse: { text: 'He has been digging a grave that is not Sem\'s, and he does not look up, and the shotgun is not leaned on the cairn; it is across his back. "Not with that on you, friend. Walk on."', again: 'The spade goes in and comes out. The shotgun stays across his back. He has said what he will say.', options: [{ text: '(Walk on.)', exit: true }] },
     waiting: { text: '"Well?" The spade is already put away.', again: '"Still here, friend." He hasn\'t picked the spade back up.', options: [{ text: 'We\'re going.', effects: [{ join: 'npc_of_03' }], exit: true }, { text: 'Wait here a while.', exit: true }] },
     party: {
       text: [{ if: { at: 'openfield' }, text: '"Soil\'s good here. Everything else is what it is."' }, { text: '"There\'s a weight to the road. Good one, so far."' }],
@@ -755,7 +755,7 @@ export const d_of_ash: DialogueDef = {
       options: [{ text: '(Let him go.)', exit: true }],
     },
     left: {
-      text: 'He is digging. He doesn\'t stop. "Friend."',
+      text: 'He has grave dirt to the elbows. He doesn\'t look up. "Friend."',
       again: 'The spade goes in and comes out. He doesn\'t stop.',
       options: [
         { id: 'ash.left.dig', text: '(Pick up the other spade and dig the row with him.)', effects: [{ time: 120 }], next: 'left_dig' },
@@ -772,7 +772,7 @@ export const d_of_ash: DialogueDef = {
     },
     left_back: { text: '"Once more." He puts the spade where the next person will find it. "That\'s the most I\'ve got, friend. Use it well."', again: '"Once more," he says.', options: [{ text: '(Go.)', exit: true }] },
     left_no: { text: '"Not yet." He goes back to the row. "Dig with me again some time. It\'s the only argument I listen to."', again: '"Not yet," he says, digging.', options: [{ text: '(Go.)', exit: true }] },
-    gone: { text: 'He is digging, and does not look up, and the shotgun is across his back.', again: 'He does not look up.', options: [{ text: '(Walk on.)', exit: true }] },
+    gone: { text: 'He does not look up, and the shotgun is across his back.', again: 'He does not look up.', options: [{ text: '(Walk on.)', exit: true }] },
     ...ASH_LN_NODES,
     ...KNOCK_CAMP_NODES,
   },
@@ -783,7 +783,7 @@ export const d_of_tobias: DialogueDef = {
   start: [{ if: { all: [{ flag: 'of_fight' }, { out: 'npc_of_04' }, { not: { flag: 'of_blight_outcome' } }] }, node: 'gave_up' }, { if: { all: [{ flag: 'of_fight' }, { not: { flag: 'of_blight_outcome' } }] }, node: 'fight' }, { if: { flag: 'of_blight_outcome', eq: 'mercy' }, node: 'after_mercy' }, { if: KNOWN, node: 'caught' }, { if: { flag: 'tobias_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'The Elder\'s son, in the rows with a hoe, broad like his father and tired in a way his father is not. "Tobias. You\'ll be the one he\'s asked to find out about the rows." He goes on hoeing. "It\'s blight. Blight counts, sometimes. Don\'t drink from the north trough; that\'s all anyone needs to know."',
+      text: 'The Elder\'s son, mud to the knees from the rows, broad like his father and tired in a way his father is not. "Tobias. You\'ll be the one he\'s asked to find out about the rows." He looks at the rows and not at you. "It\'s blight. Blight counts, sometimes. Don\'t drink from the north trough; that\'s all anyone needs to know."',
       effects: [{ set: 'tobias_met' }],
       passives: [
         { attr: 'senses', dc: 7, text: 'Lantern soot on his right cuff, fresh. He works by daylight.', effects: [{ learn: 'of_tobias_cuff' }] },
@@ -802,7 +802,7 @@ export const d_of_tobias: DialogueDef = {
     confess: { text: 'The hoe stops. He looks at the sick hall, and at the Elder\'s house, and then, strangely, at the sky, the way his sister does. "Not here." He walks you to the hut, and takes a paper from under the bench, and gives it to you to read, and it is OPENFIELD — HARVEST ABOVE PLAN — THE LONG NIGHT — BURNS. "I bought that with a year\'s seed money. If we grow, we burn. So I keep us small. Every third row. Nobody dies of it." He says the last part to the floor.', interject: [{ companion: ILYA, text: 'Ilya has gone very still. "If you grow," he says, "you burn." His hand finds the pocket of his jacket where he keeps a letter, and stays there. "Right."' }], effects: [...FOUND, { lead: 'l_openfield_sheet' }, { learn: 'of_tobias_why' }, { give: 'k_tobias_sheet' }], options: [{ text: 'Sem died of it.', if: { knows: 'of_child_grave' }, next: 'sem' }, { text: 'What now?', next: 'caught' }] },
     sem: { text: 'He does not say anything for a long time. "I measured it," he says at last. "For the rows. I didn\'t measure it for a child." And then nothing, and then: "What now?"', interject: [{ companion: TAMSIN, text: '"Sem was six," Tamsin says. Her voice is perfectly level, which is worse than if she had shouted.' }], effects: [{ memory: { npc: 'npc_of_04', tag: 'sem_named', valence: -20, strength: 80 } }], options: [{ text: 'What now.', next: 'caught' }] },
     caught: {
-      text: [{ if: { flag: 'of_drank' }, text: 'He puts the hoe down when he sees you coming on your own feet. "You\'re walking," he says, and for a moment that is all he wanted to know. Then: "Say it, then."' }, { if: { seen: 'tobias.dosed' }, text: 'He stands in the hut with his hands empty, waiting to be told what he is.' }, { if: { seen: 'tobias.light' }, text: 'He stands in the hut with his hands empty, waiting to be told what he is.' }, { text: 'He knows that you know; it is in the way he puts the hoe down. "Say it, then."' }],
+      text: [{ if: { flag: 'of_drank' }, text: 'He stops dead when he sees you coming on your own feet. "You\'re walking," he says, and for a moment that is all he wanted to know. Then: "Say it, then."' }, { if: { seen: 'tobias.dosed' }, text: 'He stands with his hands empty, waiting to be told what he is.' }, { if: { seen: 'tobias.light' }, text: 'He stands with his hands empty, waiting to be told what he is.' }, { text: 'He knows that you know; it is in the way he lets his hands drop. "Say it, then."' }],
       options: [
         { id: 'tobias.expose', text: 'Your father hears it. From you, or from me.', effects: EXPOSE, next: 'exposed' },
         { id: 'tobias.mercy', text: 'Stop. I keep the paper and the pouch. Your father keeps his son.', effects: MERCY, next: 'mercy' },
@@ -816,13 +816,13 @@ export const d_of_tobias: DialogueDef = {
     unwritten: { text: 'He looks at the common hall, where the hatch is, and something that has been tired in him for a year stops arguing. "Petra." Not a question. He walks there himself. The hatch closes on both of them.', options: [{ text: '(Go.)', exit: true }] },
     after_mercy: { text: 'He hoes the rows that are coming back, and does not look at you, and the north trough runs brown and ordinary, and his father sings at dusk and does not know why his son will not.', again: 'He goes on hoeing, and does not look up.', options: [{ text: '(Leave him.)', exit: true }] },
     gave_up: {
-      text: 'He is sitting where he went down, with his back against the trough and one hand held shut in the other. The shiv is in the mud between his boots, and he keeps looking at it as if somebody ought to take it away from him. "I\'ve never," Tobias says. He starts that three times. "What happens to me?"',
+      text: 'He is standing where he gave it up, with his back to the trough and one hand held shut in the other. The shiv is in the mud between his boots, and he keeps looking at it as if somebody ought to take it away from him. "I\'ve never," Tobias says. He starts that three times. "What happens to me?"',
       again: '"What happens to me?" He hasn\'t moved. Nor has the shiv.',
       options: [
-        { id: 'tobias.down.expose', text: 'You get up, and you go and tell your father. I\'ll walk behind you.', effects: EXPOSE, next: 'exposed' },
+        { id: 'tobias.down.expose', text: 'You go, now, and you tell your father. I\'ll walk behind you.', effects: EXPOSE, next: 'exposed' },
         { id: 'tobias.down.mercy', text: '(Pick up the shiv.) You stop. Your father keeps his son.', effects: MERCY, next: 'mercy' },
         { id: 'tobias.down.unwritten', text: 'Your sister keeps a door for people who break forecasts. You can bleed on her floor.', if: { knows: 'petra_keeps_door' }, effects: UNWRITTEN, next: 'unwritten' },
-        { text: '(Leave him sitting there.)', exit: true },
+        { text: '(Leave him standing there.)', exit: true },
       ],
     },
     fight: { text: 'The shiv is in his hand and he is crying.', again: 'The shiv, still. He has not stopped crying.', options: [{ text: '(Nothing.)', exit: true }] },
@@ -869,7 +869,7 @@ export const d_of_doria: DialogueDef = {
   start: [DORIA_CARTS_START, { if: { flag: 'of_seed_outcome' }, node: 'after' }, { if: { flag: 'doria_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'The seed-keeper is a thin woman with ink on her fingers and a tally board she holds like a shield. "Doria. Keeper. Counted at dusk, counted at dawn, and every dawn there\'s one fewer." She shows you the board without being asked. "A crate a night. Six nights. No lock broken. I\'ve stopped sleeping, which hasn\'t helped."',
+      text: 'The seed-keeper is a thin woman with ink on her fingers and a tally board she keeps between herself and people, like a shield. "Doria. Keeper. Counted at dusk, counted at dawn, and every dawn there\'s one fewer." She shows you the board without being asked. "A crate a night. Six nights. No lock broken. I\'ve stopped sleeping, which hasn\'t helped."',
       effects: [{ set: 'doria_met' }, { quest: 'q_of_seed', start: true }, { learn: 'of_seed_heard' }],
       passives: [{ attr: 'wits', dc: 7, text: 'One a night, never two, never a broken lock. Not a thief. An order being filled, by someone with a key.', effects: [{ learn: 'of_seed_key' }] }],
       options: [
@@ -915,7 +915,7 @@ export const d_of_benedek: DialogueDef = {
   start: [{ if: { flag: 'benedek_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'An old man on his knees in the green rows, pulling something that is not a weed and smelling it. "Benedek. Forty years in the glass." He holds the leaf up. "Sweet. Blight isn\'t sweet. Blight smells like a cellar." He puts it in his pocket. "I told the Elder I saw a light at the well. He said I say that about everything. I do. I also saw it."',
+      text: 'An old man with green knees, smelling something he has pulled that is not a weed. "Benedek. Forty years in the glass." He holds the leaf up. "Sweet. Blight isn\'t sweet. Blight smells like a cellar." He puts it in his pocket. "I told the Elder I saw a light at the well. He said I say that about everything. I do. I also saw it."',
       effects: [{ set: 'benedek_met' }, { learn: 'of_benedek_light' }],
       options: [
         { id: 'benedek.who', text: 'Whose light?', check: { skill: 'speech', dc: 30, mods: [{ if: { member: 'choir' }, dc: -10, why: 'he will tell a sibling of the sky' }] }, next: 'who_ok', fail: 'who_no' },
@@ -945,8 +945,8 @@ export const d_of_hollin: DialogueDef = {
     deny: { text: '"Lots of people have keys." He has stopped standing between you and the tent, which is its own answer, and started standing between you and the lane.', options: [bye] },
     confess: { text: 'He sits down on a crate as if his legs have been cut. "Twelve a crate. He said the Choir had more than it could plant. He said it was going to people who\'d grow it." He looks at the lane, where the guild\'s man stands. "I came from the Sump with nothing. Twelve a crate is more than nothing has ever been."', effects: [{ learn: 'of_seed_hollin' }, { lead: 'l_seed_corso' }, { xp: 50 }], options: [{ text: 'What now.', next: 'caught' }] },
     caught: {
-      text: 'He knows that you know. He has his hands flat on his knees like a man waiting for the sum to be read.',
-      again: 'Still on the crate, hands on his knees. The sum is still not read.',
+      text: 'He knows that you know. He has his hands flat against his legs like a man waiting for the sum to be read.',
+      again: 'Still by the crate, hands flat against his legs. The sum is still not read.',
       options: [
         { id: 'hollin.stop', text: 'Stop. Tell the guild\'s man it\'s over. I say nothing.', effects: [{ set: 'of_seed_outcome', value: 'corso_gone' }, { set: 'of_corso_gone' }, { trust: { npc: 'npc_of_08', by: 30 } }, { xp: 80 }, { decision: { id: 'of_hollin_spared', text: 'I let Openfield\'s yard hand stop stealing seed without telling the Choir.' } }], next: 'stopped' },
         { id: 'hollin.cut', text: 'Keep going. A tenth of every crate\'s coin comes to me.', if: { not: ASH_IN }, effects: [{ set: 'of_seed_outcome', value: 'cut' }, { give: 'tolls', count: 12 }], next: 'cut' },
@@ -972,7 +972,7 @@ export const d_of_corso: DialogueDef = {
   start: [{ if: { flag: 'corso_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A neat man in a guild coat on the lane with a ledger under his arm and a tent behind him, waiting with the patience of someone who is paid by the day. "Daichi Nakai, factor\'s hand, Ninebridge. I buy harvests before they happen. The Choir doesn\'t sell." He smiles. "Yet."',
+      text: 'A neat man in a guild coat on the lane, the corner of a ledger showing at his pocket, waiting with the patience of someone who is paid by the day. "Daichi Nakai, factor\'s hand, Ninebridge. I buy harvests before they happen. The Choir doesn\'t sell." He smiles. "Yet."',
       effects: [{ set: 'corso_met' }],
       options: [
         { id: 'corso.seed', text: 'You\'re buying seed by night. A crate a time.', check: { skill: 'barter', dc: 35, mods: [{ if: { knows: 'of_seed_hollin' }, dc: -15, why: 'you can name his carrier' }, { if: { member: 'tollmen' }, dc: -10, why: 'guild to guild' }] }, next: 'seed_ok', fail: 'seed_no' },
@@ -981,7 +981,7 @@ export const d_of_corso: DialogueDef = {
         bye,
       ],
     },
-    again: { text: '"Factor\'s hand. Still buying."', again: 'He turns a page of the ledger and waits, paid by the day.', options: [{ id: 'corso.seed.again', text: 'You\'re buying seed by night.', if: { not: { seen: 'corso.seed' } }, check: { skill: 'barter', dc: 35, mods: [{ if: { knows: 'of_seed_hollin' }, dc: -15, why: 'you can name his carrier' }] }, next: 'seed_ok', fail: 'seed_no' }, { id: 'corso.leave', text: 'Pack the tent. Tonight.', if: { all: [{ knows: 'of_seed_hollin' }, { not: { flag: 'of_seed_outcome' } }] }, check: { skill: 'speech', dc: 40, mods: [{ if: { rep: { faction: 'tollmen', fear: 10 } }, dc: -15, why: 'the guild has heard of you' }] }, next: 'leave_ok', fail: 'leave_no' }, { id: 'corso.cut.again', text: 'I want a tenth of what you pay the yard.', if: { all: [{ knows: 'of_seed_hollin' }, { not: { flag: 'of_seed_outcome' } }] }, effects: [{ set: 'of_seed_outcome', value: 'cut' }, { give: 'tolls', count: 20 }], next: 'cut' }, { id: 'corso.chaff.again', text: 'I\'ve a crate for you. Choir seed, the good rows.', if: { all: [{ item: 'k_chaff' }, { not: { flag: 'of_seed_outcome' } }] }, next: 'chaff' }, { id: 'corso.future.again', text: 'What does the guild know about this harvest?', if: { not: { seen: 'corso.future' } }, next: 'future' }, bye] },
+    again: { text: '"Factor\'s hand. Still buying."', again: 'He looks up the lane and waits, paid by the day.', options: [{ id: 'corso.seed.again', text: 'You\'re buying seed by night.', if: { not: { seen: 'corso.seed' } }, check: { skill: 'barter', dc: 35, mods: [{ if: { knows: 'of_seed_hollin' }, dc: -15, why: 'you can name his carrier' }] }, next: 'seed_ok', fail: 'seed_no' }, { id: 'corso.leave', text: 'Pack the tent. Tonight.', if: { all: [{ knows: 'of_seed_hollin' }, { not: { flag: 'of_seed_outcome' } }] }, check: { skill: 'speech', dc: 40, mods: [{ if: { rep: { faction: 'tollmen', fear: 10 } }, dc: -15, why: 'the guild has heard of you' }] }, next: 'leave_ok', fail: 'leave_no' }, { id: 'corso.cut.again', text: 'I want a tenth of what you pay the yard.', if: { all: [{ knows: 'of_seed_hollin' }, { not: { flag: 'of_seed_outcome' } }] }, effects: [{ set: 'of_seed_outcome', value: 'cut' }, { give: 'tolls', count: 20 }], next: 'cut' }, { id: 'corso.chaff.again', text: 'I\'ve a crate for you. Choir seed, the good rows.', if: { all: [{ item: 'k_chaff' }, { not: { flag: 'of_seed_outcome' } }] }, next: 'chaff' }, { id: 'corso.future.again', text: 'What does the guild know about this harvest?', if: { not: { seen: 'corso.future' } }, next: 'future' }, bye] },
     seed_ok: { text: 'He does not deny it; the guild never does, it is too dear. "Viable seed is a future in a smaller box. A client of Factor Pike\'s pays very well for it, up in the Teeth, and the yard boy pays very little for carrying it." He opens the ledger. "Twelve a crate. Six crates. If you\'d like a tenth for your silence, that\'s a rate too."', effects: [{ lead: 'l_seed_corso' }, { learn: 'of_seed_hollin' }, { learn: 'of_corso_admits' }], options: [{ id: 'corso.cut', text: 'A tenth, then.', if: { not: ASH_IN }, effects: [{ set: 'of_seed_outcome', value: 'cut' }, { give: 'tolls', count: 20 }], next: 'cut' }, { id: 'corso.cut.ash', text: 'A tenth, then.', if: ASH_IN, effects: [{ set: 'of_seed_outcome', value: 'cut' }, { give: 'tolls', count: 20 }, { set: 'ash_saw_cut' }], next: 'cut' }, { id: 'corso.leave.now', text: 'Pack the tent. Tonight.', check: { skill: 'speech', dc: 40, mods: [{ if: { rep: { faction: 'tollmen', fear: 10 } }, dc: -15, why: 'the guild has heard of you' }] }, next: 'leave_ok', fail: 'leave_no' }, { text: 'I\'ll think about it.', exit: true }] },
     seed_no: { text: '"I buy harvests, friend. In daylight, with paper." He smiles. "Ask the Elder if he\'s sold me one. He hasn\'t. Yet."', options: [bye] },
     cut: { text: 'Twenty Tolls, counted on the ledger. "A pleasure. The guild likes a quiet lane." The crates walk. Doria counts.', interject: [
@@ -1002,20 +1002,20 @@ export const d_of_corso: DialogueDef = {
 export const d_of_wyn: DialogueDef = {
   id: 'd_of_wyn', owner: 'npc_of_09', start: [{ node: 'intro' }],
   nodes: { intro: { text: [
-    { if: { all: [{ flag: 'of_drank' }, { flag: 'of_black_shared' }] }, text: '"I was asleep," Wyn says, before you have asked her anything. "I didn\'t hear anybody." Her hands are under the blanket again. "You can have the cot by the stove, if you have to come back. It\'s all right. Imre\'s burning bones for more of the black." She looks at the door. "Is the sky still up?"' },
+    { if: { all: [{ flag: 'of_drank' }, { flag: 'of_black_shared' }] }, text: '"I was asleep," Wyn says, before you have asked her anything. "I didn\'t hear anybody." Her hands are behind her back again. "You can have the cot by the stove, if you have to come back. It\'s all right. Imre\'s burning bones for more of the black." She looks at the door. "Is the sky still up?"' },
     { if: { flag: 'of_drank' }, text: '"I was asleep," Wyn says, before you have asked her anything. "I didn\'t hear anybody." Her hands are on top of the blanket, where you can see them, and they are nearly still. "You still get the third line wrong." She looks at the door. "Is the sky still up?"' },
-    { text: 'A girl of twelve on a cot with her hands under the blanket so you cannot see them shake. "I drank from the north one. It tasted of pennies. Imre says don\'t." She looks at the door. "Is the sky still up?"' },
-  ], again: 'Wyn, with her hands under the blanket. "Still up?" she asks, the way you check a thing you were told.', effects: [{ learn: 'of_wyn_pennies' }], options: [{ id: 'wyn.up', text: 'It\'s still up.', if: { not: { seen: 'wyn.up' } }, effects: [{ trust: { npc: 'npc_of_09', by: 10 } }], exit: true }, { id: 'wyn.up.again', text: 'Still up.', if: { seen: 'wyn.up' }, exit: true }, { text: '(Leave her.)', exit: true }] } },
+    { text: 'A girl of twelve, up off her cot, with her hands behind her back so you cannot see them shake. "I drank from the north one. It tasted of pennies. Imre says don\'t." She looks at the door. "Is the sky still up?"' },
+  ], again: 'Wyn, with her hands behind her back. "Still up?" she asks, the way you check a thing you were told.', effects: [{ learn: 'of_wyn_pennies' }], options: [{ id: 'wyn.up', text: 'It\'s still up.', if: { not: { seen: 'wyn.up' } }, effects: [{ trust: { npc: 'npc_of_09', by: 10 } }], exit: true }, { id: 'wyn.up.again', text: 'Still up.', if: { seen: 'wyn.up' }, exit: true }, { text: '(Leave her.)', exit: true }] } },
 };
 
 export const d_of_marta: DialogueDef = {
   id: 'd_of_marta', owner: 'npc_of_10', start: [{ node: 'intro' }],
-  nodes: { intro: { text: 'A woman on a cot, grey and polite. "Marta. Don\'t mind the hands. Imre says it isn\'t fever, and the Elder says it is, and I\'d like one of them to be right." A beat. "Tobias brings me water from the south trough every morning. He\'s a kind boy. Always was."', again: '"Marta. Still the hands." She smiles, politely, from the cot.', effects: [{ learn: 'of_marta_tobias' }], options: [{ text: '(Leave her.)', exit: true }] } },
+  nodes: { intro: { text: 'A woman beside her cot, grey and polite. "Marta. Don\'t mind the hands. Imre says it isn\'t fever, and the Elder says it is, and I\'d like one of them to be right." A beat. "Tobias brings me water from the south trough every morning. He\'s a kind boy. Always was."', again: '"Marta. Still the hands." She smiles, politely, from the cot.', effects: [{ learn: 'of_marta_tobias' }], options: [{ text: '(Leave her.)', exit: true }] } },
 };
 
 export const d_of_kip: DialogueDef = {
   id: 'd_of_kip', owner: 'npc_or_04', start: [{ node: 'intro' }],
-  nodes: { intro: { text: 'Kip, from the orchard, in a grey scarf two sizes too big, with dirt to the elbows and a face that has eaten every day for a month. "They feed us first. First!" Then, lower: "Ishan goes to the store at night. We don\'t say. We\'ve been thieves; we know what the look is."', again: 'Kip, eating, with dirt to the elbows. "First," he says again, with her mouth full, as if you might not have believed it.', effects: [{ learn: 'of_seed_hollin_hint' }, { learn: 'of_seed_yard_key' }], options: [{ text: 'Keep eating.', exit: true }] } },
+  nodes: { intro: { text: 'Kip, from the orchard, in a grey scarf two sizes too big, with dirt to the elbows and a face that has eaten every day for a month. "They feed us first. First!" Then, lower: "Ishan goes to the store at night. We don\'t say. We\'ve been thieves; we know what the look is."', again: 'Kip, chewing, with dirt to the elbows. "First," he says again, with his mouth full, as if you might not have believed it.', effects: [{ learn: 'of_seed_hollin_hint' }, { learn: 'of_seed_yard_key' }], options: [{ text: 'Keep eating.', exit: true }] } },
 };
 
 export const d_of_mote: DialogueDef = {

@@ -422,7 +422,7 @@ describe('B6g: Hale, only while he lives; Maud decides', () => {
       expect(now.includes('npc_kn_out_lead_a3'), tag).toBe(false);
       if (out === 'answered') {
         expect(a.g.world.memories.npc_kn_maud.some((m) => m.tag === 'a3_judged_hale')).toBe(true);
-        expect(view('d_a3_hale', a.g, a.q).text).toContain('new frame with a hammer');
+        expect(view('d_a3_hale', a.g, a.q).text).toContain('new frame, sawdust on his forearms');
         expect(opts('d_a3_hale', a)).not.toContain('(Draw on him.)');
       }
     });

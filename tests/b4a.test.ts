@@ -723,7 +723,7 @@ describe('Kes: the romance, the exchanges, the floor', () => {
     expect(g.world.party).not.toContain(KES);
     g.flags.at_camp = false;
     skills(g, { speech: 90 });
-    talk('d_hs_kes', g, q, ['(Sit down across from her.']);
+    talk('d_hs_kes', g, q, ['(Stand across from her.']);
     expect(g.world.party).toContain(KES);
     expect(approval(g)).toBe(5);
     camp(g);

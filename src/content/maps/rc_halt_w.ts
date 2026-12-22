@@ -508,26 +508,66 @@ export const rc_halt_w: MapDef = {
       if: {
         all: [
           {
-            not: {
-              dead: "npc_rc_02"
-            }
+            all: [
+              {
+                not: {
+                  dead: "npc_rc_02"
+                }
+              },
+              {
+                not: {
+                  flag: "rc_chela",
+                  eq: "off"
+                }
+              },
+              {
+                not: {
+                  flag: "rc_chela",
+                  eq: "stocks"
+                }
+              },
+              {
+                not: {
+                  flag: "rc_chela",
+                  eq: "dead"
+                }
+              }
+            ]
           },
           {
             not: {
-              flag: "rc_chela",
-              eq: "off"
-            }
-          },
-          {
-            not: {
-              flag: "rc_chela",
-              eq: "stocks"
-            }
-          },
-          {
-            not: {
-              flag: "rc_chela",
-              eq: "dead"
+              all: [
+                {
+                  flag: "ln_called"
+                },
+                {
+                  not: {
+                    flag: "ln_done"
+                  }
+                },
+                {
+                  flag: "ln_came_halts"
+                },
+                {
+                  not: {
+                    flag: "rc_kettle_fight"
+                  }
+                },
+                {
+                  not: {
+                    all: [
+                      {
+                        flag: "rc_kettle_run"
+                      },
+                      {
+                        not: {
+                          flag: "rc_bandits"
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
             }
           }
         ]
@@ -566,14 +606,35 @@ export const rc_halt_w: MapDef = {
       facing: 2,
       schedule: [],
       if: {
-        any: [
+        all: [
           {
-            flag: "rc_stock",
-            eq: "bought"
+            any: [
+              {
+                flag: "rc_stock",
+                eq: "bought"
+              },
+              {
+                flag: "rc_stock",
+                eq: "forged"
+              }
+            ]
           },
           {
-            flag: "rc_stock",
-            eq: "forged"
+            not: {
+              all: [
+                {
+                  flag: "ln_called"
+                },
+                {
+                  not: {
+                    flag: "ln_done"
+                  }
+                },
+                {
+                  flag: "ln_came_twelve"
+                }
+              ]
+            }
           }
         ]
       }
@@ -758,9 +819,10 @@ export const rc_halt_w: MapDef = {
         "south_pair_b"
       ],
       barks: [
-        "The through doesn't stop. Didn't blow, even.",
-        "Length money. Ask the guild where it went.",
-        "Bread's dear this week. Everything's dear."
+        "The through doesn't stop.",
+        "Bread's dear this week.",
+        "Put the flag up. Go on.",
+        "It might stop. You never know."
       ]
     },
     {
@@ -781,8 +843,10 @@ export const rc_halt_w: MapDef = {
         "platform_lean"
       ],
       barks: [
-        "Flag's up if you want the seven o'clock.",
-        "Openfield's a day south. They feed you if you dig."
+        "Is that smoke? Or is it dust?",
+        "Openfield's a day. They feed you.",
+        "My ticket says today.",
+        "I walked it, once."
       ]
     }
   ],

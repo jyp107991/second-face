@@ -1797,6 +1797,73 @@ export const openfield: MapDef = {
               flag: "a3_unwritten",
               eq: "with_you"
             }
+          },
+          {
+            not: {
+              any: [
+                {
+                  all: [
+                    {
+                      flag: "a3_open"
+                    },
+                    {
+                      hour: {
+                        from: 21,
+                        to: 4
+                      }
+                    },
+                    {
+                      any: [
+                        {
+                          not: {
+                            flag: "a3_unwritten"
+                          }
+                        },
+                        {
+                          all: [
+                            {
+                              flag: "a3_unwritten",
+                              eq: "burning"
+                            },
+                            {
+                              not: {
+                                event: "a3_burning"
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      not: {
+                        any: [
+                          {
+                            flag: "a3_c9",
+                            eq: "opened"
+                          },
+                          {
+                            flag: "a3_c9",
+                            eq: "relocated"
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  all: [
+                    {
+                      flag: "a3_uw_fight"
+                    },
+                    {
+                      not: {
+                        flag: "a3_unwritten"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
           }
         ]
       }
@@ -2315,6 +2382,38 @@ export const openfield: MapDef = {
           {
             not: {
               flag: "rc_kettle_fight"
+            }
+          },
+          {
+            not: {
+              all: [
+                {
+                  flag: "rc_kettle_run"
+                },
+                {
+                  not: {
+                    flag: "rc_bandits"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            not: {
+              flag: "rc_chela",
+              eq: "off"
+            }
+          },
+          {
+            not: {
+              flag: "rc_chela",
+              eq: "stocks"
+            }
+          },
+          {
+            not: {
+              flag: "rc_chela",
+              eq: "dead"
             }
           }
         ]
@@ -3025,10 +3124,11 @@ export const openfield: MapDef = {
         to: 19
       },
       barks: [
-        "Every third row. We pull it and it comes back.",
-        "The sky keeps no books.",
-        "Don't drink from the north trough; the Elder says.",
-        "Sing or don't. The soil doesn't mind."
+        "Mind your feet. There's glass.",
+        "More for the bucket.",
+        "Sing or don't. The beans don't mind.",
+        "Who's got the good hoe?",
+        "It'll be cooler in an hour."
       ]
     },
     {
@@ -3059,9 +3159,10 @@ export const openfield: MapDef = {
         to: 20
       },
       barks: [
-        "Are you from the bridge? Did you see the planks?",
-        "Petra says don't talk to strangers. You're a stranger.",
-        "I can sing the whole sky-song. All of it."
+        "I can see the planks from here!",
+        "You're standing on a bean.",
+        "I counted nine lizards.",
+        "It's my go with the bucket!"
       ]
     },
     {
@@ -3082,8 +3183,10 @@ export const openfield: MapDef = {
         "camp_fire"
       ],
       barks: [
-        "They feed us first. First! Nobody ever fed us first.",
-        "Came from the Sump. Don't go to the Sump."
+        "They fed us first. First!",
+        "Is that bread?",
+        "I could sleep standing up.",
+        "Take your boots off. Nobody'll take them."
       ]
     }
   ],

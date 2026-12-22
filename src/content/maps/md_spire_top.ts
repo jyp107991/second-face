@@ -536,8 +536,10 @@ export const md_spire_top: MapDef = {
         to: 18
       },
       barks: [
-        "Slip.",
-        "Nobody reads up here. We dust."
+        "Slip, please.",
+        "Nobody reads up here. We dust.",
+        "Bless you.",
+        "That's not where that goes."
       ]
     }
   ],

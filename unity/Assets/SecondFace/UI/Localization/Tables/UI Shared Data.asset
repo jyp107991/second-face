@@ -3259,10 +3259,6 @@ MonoBehaviour:
     m_Key: verb.go
     m_Metadata:
       m_Items: []
-  - m_Id: 6961751300358319
-    m_Key: way.shut
-    m_Metadata:
-      m_Items: []
   - m_Id: 6961751300358320
     m_Key: pack.read
     m_Metadata:
@@ -4161,6 +4157,38 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 6961751300358544
     m_Key: fell.settings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358545
+    m_Key: way.shut.door
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358546
+    m_Key: way.shut.hatch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358547
+    m_Key: way.shut.gate
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358548
+    m_Key: way.shut.tunnel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358549
+    m_Key: way.shut.stair
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358550
+    m_Key: way.shut.road
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358551
+    m_Key: map.hold
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358552
+    m_Key: hud.marked
     m_Metadata:
       m_Items: []
   m_Metadata:

@@ -30,16 +30,16 @@ const d_sq_iskra: DialogueDef = {
   start: [{ if: F('a3_pay'), node: 'after' }, { if: F('sq_iskra_met'), node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: `The bar is down at Tollhouse 9, and a corporal is leaning on it with a basket on her arm. "Toll's a loaf," she says. "Or two eggs. Or anything hot." She is perfectly serious. Behind her on the wall there are three guards in the guild's red scarf sharing one cigarette, and one of them is asleep on his feet. She looks you up and down for eggs. "It used to be Tolls," the corporal says. "You can't eat a Toll. We've gone into it."`,
+      text: `The bar is down at Tollhouse 9, and there is a corporal behind it with a basket at her feet. "Toll's a loaf," she says. "Or two eggs. Or anything hot." She is perfectly serious. Behind her on the wall there are three guards in the guild's red scarf sharing one cigarette, and one of them is asleep on his feet. She looks you up and down for eggs. "It used to be Tolls," the corporal says. "You can't eat a Toll. We've gone into it."`,
       again: `"Toll's a loaf. Or two eggs."`,
       effects: [{ set: 'sq_iskra_met' }],
       options: [offer('iskra.why', 'What\'s happened to the money?', 'weeks', PAY), back('again', '(Look for something hot.)')],
     },
     again: {
       text: [
-        { if: ALL(Q(PAY), KN('sq_letter_read')), text: `Corporal Dane, at the bar, with an empty basket. "You've gone a funny colour," she says. "What did he say?"` },
+        { if: ALL(Q(PAY), KN('sq_letter_read')), text: `Corporal Dane, at the bar, her basket empty. "You've gone a funny colour," she says. "What did he say?"` },
         { if: Q(PAY), text: `"Well?" says Corporal Dane. "Has he got a reason? I'd love a reason. I could boil it."` },
-        { text: `Corporal Dane leans on the bar. "Eggs?" she says.` },
+        { text: `Corporal Dane, still at the bar. "Eggs?" she says.` },
       ],
       options: [
         offer('iskra.why2', 'What\'s happened to the money?', 'weeks', PAY),
@@ -134,7 +134,7 @@ const d_sq_iskra: DialogueDef = {
     },
     after: {
       text: [
-        { if: P('theirs'), text: `The basket has gone. Corporal Dane has a small boy on the bar beside her, swinging his legs. "Toll's a Toll a head," she says. "It's posted. It's eleven ways, at the end of the week, and it comes out of there in front of everybody." She nods at the clerk's window. "Kids are free. That was his idea," and she jogs the boy with her elbow. "He's on the committee."` },
+        { if: P('theirs'), text: `The basket has gone. There is a small boy running in and out of the yard behind Corporal Dane. "Toll's a Toll a head," she says. "It's posted. It's eleven ways, at the end of the week, and it comes out of there in front of everybody." She nods at the clerk's window. "Kids are free. That was his idea," and she jerks her chin after the boy. "He's on the committee."` },
         { if: P('order'), text: `"Sixty-three," says Corporal Dane, "and he'd put another seven on it, for the tenth week, and I hadn't even asked." She has a new pair of boots. "An order's an order. I'll tell you what, though. I read it. I've been reading guild orders for nine years." She scratches her nose. "It's the first one I ever saw that said sorry."` },
         { if: P('burnt'), text: `"Two eggs," she says. She is thinner. "Or a loaf. Eleven weeks, this Friday." She shifts the basket up her arm, and looks along the highway. "It'd be stupid to walk off now," says Iskra Dane.` },
         { text: `There is nobody at the bar.` },
@@ -269,7 +269,7 @@ const d_sq_wall: DialogueDef = {
       again: `"It's only that my hands go."`,
       options: [{ text: 'Go and lie down, Milo.', exit: true }],
     },
-    theirs: { text: `"I've had nine nights," Milo Ferreira tells you, before you can say good morning. He looks about fourteen. "I had a door. I shut it. Then I'd open it, to have another go at shutting it." He leans on his rifle, looking down the road with real pleasure. "I voted for the geese," he says. "They're to be free. It's posted."`, again: `"I voted for the geese."`, options: [bye] },
+    theirs: { text: `"I've had nine nights," Milo Ferreira tells you, before you can say good morning. He looks about fourteen. "I had a door. I shut it. Then I'd open it, to have another go at shutting it." He is looking down the road with real pleasure. "I voted for the geese," he says. "They're to be free. It's posted."`, again: `"I voted for the geese."`, options: [bye] },
     order: { text: `"Eighty-one," says Milo Ferreira. He has it in his boot. He keeps moving his foot to feel it. "My aunt says that it was all in a letter, it had just got lost. I said, 'What's he crying for, then?' And she said, 'Hay fever.'"`, again: `"Hay fever."`, options: [bye] },
     burnt: { text: `He is asleep with his eyes open. The strokes on the wall by his shoulder have gone round the corner. "Any word?" he says, without waking up.`, again: `"Any word?"`, options: [{ text: '(Let him sleep.)', exit: true }] },
   },
@@ -442,7 +442,7 @@ export const SALLOW_LAYS: Lay[] = [
       },
     },
     says: [
-      { at: 'again', if: P('theirs'), text: `The half-moon has gone from the front of the desk, and there is a pale place where it was. "Name, cargo, destination," says Emmett Sayle, and then he stops with his pen in the air. "I don't believe that we need the cargo," he says. "It was never any of our business. Do you know, I've written it down for eleven years."` },
+      { at: 'again', if: P('theirs'), text: `The half-moon has gone from the front of the desk, and there is a pale place where it was. "Name, cargo, destination," says Emmett Sayle, and then he stops, with his mouth open. "I don't believe that we need the cargo," he says. "It was never any of our business. Do you know, I've written it down for eleven years."` },
       { at: 'again', if: P('order'), text: `"As before. Stamps, contracts, complaints." He looks as though he has slept. There is a letter in a frame over the desk, under glass, with a seal. "I had an acknowledgement," says Emmett Sayle, very low. "From Ninebridge. 'Our order of the ninth is noted.' They must have looked it up." He is struggling with his face. "They think they wrote it."` },
       { at: 'again', if: P('burnt'), text: `"As before," says Emmett Sayle. There is a carbon on his desk. It is the tenth. You can read it upside down. 'I have the honour to draw your attention.' He sees you looking. "They like to see me writing," he says.` },
       { at: 'again', if: P('fight'), text: `He has three pay-books open in front of him, and is ruling a line across the bottom of each. "Sixty-three," says Emmett Sayle. "Seventy. Eighty-one." The box is under the desk. It is still sealed. "It's all there," he says to you, in a dreadful voice. "Every cent."` },
@@ -462,7 +462,7 @@ export const SALLOW_LAYS: Lay[] = [
     },
     says: [
       { at: 'again', if: P('theirs'), text: `"Still here," says Freya Brecht. It turns out that she was talking about herself. She has a bare patch on her collar where the half-moon was. "Ninebridge wrote. They want to know by what authority." She hands you the letter, which has been used to light something. "I sent them back the scarves."` },
-      { at: 'again', if: P('fight'), text: `There are three new crosses on the verge, with red scarves on them. Sergeant Brecht is standing at the gate with a needle in her hand and no thread. "I'd have paid them," she says to you. "I'd have done it that night. I'd got my boots on."` },
+      { at: 'again', if: P('fight'), text: `There are three new crosses on the verge, with red scarves on them. Sergeant Brecht has red thread on her cuff, and no needle. "I'd have paid them," she says to you. "I'd have done it that night. I'd got my boots on."` },
     ],
   },
   {
@@ -497,7 +497,7 @@ export const SALLOW_LAYS: Lay[] = [
   {
     tree: 'd_sh_ruth', says: [
       { at: 'intro', if: P('theirs'), text: `"Caravan post," says Ruth Avel. There is a new card nailed up beside the board. TOLLHOUSE 9: ONE TOLL. CHILDREN FREE. SOUP FRIDAYS. "I thought it was a joke," she says. "Then I went through it. They said good morning. One of them carried my box."` },
-      { at: 'intro', if: P('fight'), text: `"Caravan post. Nothing's going up the road this week." Ruth Avel is doing up a parcel, with a great deal of string. "Three of theirs, at the Tollhouse, by their own booth. One had a boy at Four Ways. There's a landlady wants to know who she sends him to." She pulls the knot tight. "You came through there, didn't you?" says Ruth.` },
+      { at: 'intro', if: P('fight'), text: `"Caravan post. Nothing's going up the road this week." Ruth Avel has done up a parcel, with a great deal of string. "Three of theirs, at the Tollhouse, by their own booth. One had a boy at Four Ways. There's a landlady wants to know who she sends him to." She tries the knot. "You came through there, didn't you?" says Ruth.` },
     ],
   },
   // ---- Four Days

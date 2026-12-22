@@ -253,7 +253,7 @@ npcs = [
     {'def': 'npc_hc_12', 'id': 'npc_hc_12_free', 'x': 38, 'y': 20, 'facing': 2, 'schedule': [], 'if': {'flag': 'hc_lawal', 'eq': 'free'}},
     {'def': 'npc_hc_15', 'x': 65, 'y': 7, 'facing': 2},
     {'def': 'npc_hc_19', 'x': 63, 'y': 9, 'facing': 3},
-    {'def': 'npc_st_09', 'id': 'npc_st_09_hc', 'x': 59, 'y': 7, 'facing': 1, 'dialogue': 'd_hc_latch', 'schedule': [], 'if': {'knows': 'latch_heard'}},
+    {'def': 'npc_st_09', 'id': 'npc_st_09_hc', 'x': 59, 'y': 7, 'facing': 1, 'dialogue': 'd_hc_latch', 'schedule': [], 'if': {'all': [{'knows': 'latch_heard'}, {'not': {'hour': {'from': 17, 'to': 21}}}]}},
     # the greys on the hill: two inside the arch, two at the road's post, one in the gardens, one at the lifts
     {'def': 'npc_hc_g1', 'x': 35, 'y': 42, 'facing': 2},
     {'def': 'npc_hc_g2', 'x': 39, 'y': 42, 'facing': 2},
@@ -323,17 +323,17 @@ hc_terrace = {
     ],
     'extras': [
         {'count': 6, 'roles': ['gilded', 'corp', 'gilded'], 'life': 'pampered', 'faction': 'concern', 'ages': [24, 60], 'area': {'x': 23, 'y': 2, 'w': 29, 'h': 30}, 'spots': ['garden_sit', 'garden_pair_a', 'garden_pair_b', 'garden_lean'], 'hours': {'from': 8, 'to': 22},
-         'barks': ['The rain is at four. Walk under it; it is good for the skin.', 'My grandmother planted that row. She still walks it.', 'One does not go down the hill. Why would one?', 'The Board renews before the ball. Everyone knows.', 'Look at the light. They say it is the same light as before.']},
+         'barks': ['The rain is at four.', "One doesn't go down the hill.", 'My grandmother planted that row.', 'What lovely light. They do it beautifully.', 'You look rested. Who did you see?']},
         {'count': 4, 'roles': ['labourer', 'labourer', 'settler'], 'life': 'hard', 'ages': [16, 60], 'area': {'x': 12, 'y': 2, 'w': 40, 'h': 30}, 'spots': ['garden_work', 'garden_work_b', 'garden_work_c'], 'hours': {'from': 6, 'to': 18},
-         'barks': ['Thirty years I\'ve grown fruit I\'ve never eaten.', 'Don\'t look up. Look at the beds.', 'They search us at the tunnel. Our boots, our mouths.', 'The keeper\'s all right. The keeper\'s from Nursery.']},
+         'barks': ["Don't look up.", "Thirty years. I've not had one.", 'Hands where they can see them.', 'Mind the hoses.']},
         {'count': 4, 'roles': ['corp', 'gilded', 'tech'], 'life': 'soft', 'faction': 'concern', 'ages': [22, 55], 'area': {'x': 54, 'y': 2, 'w': 15, 'h': 9}, 'spots': ['refectory_sit', 'refectory_pair_a', 'refectory_pair_b'], 'hours': {'from': 7, 'to': 23},
-         'barks': ['The orange is from the tree. There is only the one tree.', 'Nobody has to decide anything today.', 'Did you see the designate? One should not look.', 'Tenure review in the spring. One renews or one is reviewed.']},
+         'barks': ["There's only the one tree.", 'Nobody has to decide anything today.', "Tenure review's in the spring.", "Is that this season's? How funny."]},
         {'count': 3, 'roles': ['corp', 'tech', 'medic'], 'life': 'soft', 'faction': 'concern', 'ages': [25, 50], 'area': {'x': 54, 'y': 24, 'w': 15, 'h': 7}, 'spots': ['lobby_sit', 'lobby_pair_a', 'lobby_pair_b'], 'hours': {'from': 7, 'to': 21},
-         'barks': ['Nine is for staff.', 'The works are down; the gardens are here; the Board is up. That is the whole of Halcyon.', 'Face to the lens, please.']},
+         'barks': ['Face to the lens, please.', 'Nine is for staff.', "I'm not late. I'm not late.", 'Has the Board gone in?']},
         {'count': 3, 'roles': ['labourer', 'settler'], 'life': 'hard', 'ages': [16, 58], 'area': {'x': 8, 'y': 30, 'w': 14, 'h': 4}, 'spots': ['tunnel_queue', 'tunnel_queue_b', 'yard_sit'], 'hours': {'from': 4, 'to': 7},
-         'barks': ['Face to the lens. Then boots. Then mouths.', 'Day pass, one scrip. They take it off your balance.', 'If you\'re not on the list, you\'re not on the list.']},
+         'barks': ['Boots, please. Then mouths.', "If you're not on the list...", 'One scrip. They take it off you.', "It's still dark. It's always still dark."]},
         {'count': 2, 'roles': ['labourer', 'tech'], 'life': 'hard', 'area': {'x': 52, 'y': 46, 'w': 17, 'h': 7}, 'spots': ['dock_work', 'dock_work_b'], 'hours': {'from': 6, 'to': 22},
-         'barks': ['MEDICAL — COLD. Mind your feet.', 'Freight at two. Freight doesn\'t strike.']},
+         'barks': ["Mind your feet. It's cold.", 'Freight at two.', 'This side up.', "Don't tip it. Whatever you do."]},
     ],
     'ambience': {'indoor': True, 'fogColor': 'hex:0xdfeee6', 'fogDensity': 0.004, 'dust': 0.0, 'ambient': {'color': 'hex:0xf2fff6', 'intensity': 1.15}, 'grade': 0.1, 'mood': 'bright', 'sound': 'murmur'},
 }
@@ -407,7 +407,7 @@ hc_clinic = {
     ],
     'extras': [
         {'count': 3, 'roles': ['medic', 'medic', 'corp'], 'life': 'soft', 'faction': 'concern', 'ages': [26, 55], 'area': {'x': 10, 'y': 3, 'w': 19, 'h': 12}, 'spots': ['ward_staff', 'ward_staff_b', 'corridor_pair_a', 'corridor_pair_b'],
-         'barks': ['Bed four is a Board renewal. Quiet, please.', 'Holdfast at six. Holdfast at six.', 'The match is good. The match is always good.', 'Don\'t read the charts, read the numbers.']},
+         'barks': ['Quiet, please.', 'Read the numbers. Not the faces.', "Bed four's a renewal.", 'Has somebody signed for that?']},
     ],
     'ambience': {'indoor': True, 'fogColor': 'hex:0xe8eef4', 'fogDensity': 0.006, 'dust': 0.0, 'ambient': {'color': 'hex:0xeef6ff', 'intensity': 0.9}, 'grade': 0.15, 'mood': 'grim', 'sound': 'hum'},
 }
@@ -448,7 +448,9 @@ npcs3 = [
     {'def': 'npc_hc_01', 'id': 'npc_hc_01_room', 'x': 45, 'y': 4, 'facing': 3, 'schedule': [], 'if': IN_ROOM},
     {'def': 'npc_hc_17', 'x': 30, 'y': 15, 'facing': 1},
     {'def': 'npc_hc_18', 'x': 44, 'y': 15, 'facing': 3},
-    {'def': 'npc_cr_11', 'id': 'npc_cr_11_hc', 'x': 46, 'y': 22, 'facing': 3, 'dialogue': 'd_hc_quill', 'schedule': [], 'if': {'flag': 'cr_concern'}},
+    {'def': 'npc_cr_11', 'id': 'npc_cr_11_hc', 'x': 46, 'y': 22, 'facing': 3, 'dialogue': 'd_hc_quill', 'schedule': [],
+     # up the hill once the Chair is given (gen_md_crown.py), and down again if the Concern sends him to the Spire's close
+     'if': {'all': [{'flag': 'cr_concern'}, {'flag': 'cr_chair'}, {'not': {'all': [{'flag': 'a3_summoned'}, {'not': {'all': [{'flag': 'hc_soto_met'}, {'not': {'dead': 'npc_hc_02'}}]}}]}}]}},
     {'def': 'npc_hc_g7', 'x': 26, 'y': 17, 'facing': 1},
     {'def': 'npc_hc_g8', 'x': 6, 'y': 18, 'facing': 1},
 ]
@@ -479,7 +481,7 @@ hc_board = {
     ],
     'extras': [
         {'count': 6, 'roles': ['gilded', 'gilded', 'corp'], 'life': 'pampered', 'faction': 'concern', 'ages': [36, 50], 'area': {'x': 26, 'y': 12, 'w': 24, 'h': 20}, 'spots': ['hall_sit', 'hall_sit_b', 'hall_pair_a', 'hall_pair_b', 'hall_pair_c', 'hall_pair_d', 'hall_lean'],
-         'barks': ['Renewed last week. One feels thirty.', 'The designate. Do not stare; it is rude, and the designate is armed.', 'We were young at the old lodge. We are young here.', 'Soto wants to buy the future. The Chair would rather it were handed to him.', 'Nobody has to decide anything tonight.']},
+         'barks': ['One feels thirty.', 'Is that the same waiter?', 'We were young here. We still are.', "Don't stare. It's armed.", 'More light on the left, please.']},
     ],
     'ambience': {'indoor': True, 'fogColor': 'hex:0xf2ece2', 'fogDensity': 0.004, 'dust': 0.0, 'ambient': {'color': 'hex:0xfff4e4', 'intensity': 1.05}, 'grade': 0.12, 'mood': 'bright', 'sound': 'murmur'},
 }
@@ -537,7 +539,7 @@ hc_works = {
     ],
     'extras': [
         {'count': 4, 'roles': ['tech', 'tech', 'corp'], 'life': 'settled', 'faction': 'concern', 'ages': [22, 55], 'area': {'x': 10, 'y': 13, 'w': 36, 'h': 6}, 'spots': ['line_work', 'line_work_b', 'line_sit', 'line_pair_a', 'line_pair_b'],
-         'barks': ['Yield on line three is down a point. Again.', 'Ninety years and she still holds a tolerance.', 'Don\'t go near the core door. Nobody goes near the core door.', 'The keeper\'s been in that chair since my mother was on the line.']},
+         'barks': ['Down a point. Again.', 'She still holds a tolerance.', 'Nobody goes near that door.', 'Was that a click?']},
     ],
     'ambience': {'indoor': True, 'fogColor': 'hex:0x1c2028', 'fogDensity': 0.02, 'dust': 0.05, 'ambient': {'color': 'hex:0x8090a8', 'intensity': 0.5}, 'grade': 0.3, 'mood': 'grim', 'sound': 'hum'},
 }

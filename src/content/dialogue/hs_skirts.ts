@@ -219,7 +219,7 @@ export const d_hs_maren: DialogueDef = {
   ],
   nodes: {
     intro: {
-      text: 'A woman sitting on an upturned lamp crate with a rag in her fist. She coughs into it, folds it, puts it away, and looks at you as if she had been expecting you for some time. "You\'re the one off the Line with the Concern\'s card in your pocket." She does not say how she knows. "Maren. The Shift. You\'ll want the car up the hill, and the car\'s stopped. No lamps down, no car up."',
+      text: 'A woman getting up off an upturned lamp crate, a rag tucked in her cuff. She coughs into the rag, folds it, puts it away, and looks at you as if she had been expecting you for some time. "You\'re the one off the Line with the Concern\'s card in your pocket." She does not say how she knows. "Maren. The Shift. You\'ll want the car up the hill, and the car\'s stopped. No lamps down, no car up."',
       again: 'Maren folds the rag and puts it away.',
       effects: [{ set: 'hs_maren_met' }, { learn: 'hs_maren' }, { quest: 'q_hs_shift', start: true }],
       interject: [
@@ -235,10 +235,10 @@ export const d_hs_maren: DialogueDef = {
     },
     again: {
       text: [
-        { if: NIGHT, text: 'The Lodge at night: soup, wet wool, the stove. Maren at the end of the long table with a ledger of who has eaten. "Sit. Eat something. Then tell me."' },
-        { text: 'Maren at the head of the picket, coughing into her rag. "Still here."' },
+        { if: NIGHT, text: 'The Lodge at night: soup, wet wool, the stove. Maren has been going down the long table with her thumb inked, writing up who has eaten. "Sit. Eat something. Then tell me."' },
+        { text: 'Maren coughs into her rag, folds it, puts it away. "Still here."' },
       ],
-      again: 'Maren waits, the rag folded in her fist.',
+      again: 'Maren waits, the rag tucked in her cuff.',
       options: [
         { id: 'maren.six2', text: 'What happened at Six?', if: { not: { seen: 'maren.six' } }, next: 'six' },
         { id: 'maren.want2', text: 'What does the Shift want?', if: { not: { seen: 'maren.want' } }, next: 'demands' },
@@ -266,7 +266,7 @@ export const d_hs_maren: DialogueDef = {
     },
     leave: { text: '"Orrin runs the cage for the Shift. Tell him I said." She coughs. "The greys sit on it by day. At night one of them sleeps; he\'s been sleeping eleven nights. If you see the pillars, you\'ll know what I know. Tell me what you see."', again: '"Orrin. At night. Tell me what you see."', effects: [{ set: 'hs_maren_leave' }, { learn: 'hs_cage_leave' }], options: [{ text: 'Something else.', next: 'again' }] },
     demands: {
-      text: '"Three things." She counts them on her fingers, which are black at the knuckles from twenty years of coal. "The eleven brought up and buried. Their debts void: a dead man\'s paper doesn\'t go to his children. And a steward with a stop: the right to say this ground\'s bad and walk off it without the pay office doubling your paper." She puts the hand flat on her knee. "We go up together, or we don\'t go up."',
+      text: '"Three things." She counts them on her fingers, which are black at the knuckles from twenty years of coal. "The eleven brought up and buried. Their debts void: a dead man\'s paper doesn\'t go to his children. And a steward with a stop: the right to say this ground\'s bad and walk off it without the pay office doubling your paper." She puts the hand flat on the wall beside her. "We go up together, or we don\'t go up."',
       again: '"Up. Void. A stop. We go up together."',
       effects: [{ learn: 'hs_demands' }],
       options: [{ text: 'Something else.', next: 'again' }],
@@ -315,7 +315,7 @@ export const d_hs_maren: DialogueDef = {
     dug: { text: 'Maren stands at the end of the row with her coat open and says the eleven names, slowly, and then the Shift says them back. Then she hands you a lamp tag of your own, blank. "That was a shift in the mine," she says. "You\'re Shift now, if you want it. The tag says so."', again: 'The row of graves. A blank tag in your hand.', options: [{ text: 'Something else.', next: 'again' }, bye] },
     pim: { text: '"The Rasuls." She nods slowly. "Yusuf was his brother." She writes something in the ledger of who has eaten. "Tell his mother the Shift\'s soup is hers. Tell Pim he can say what he saw." She looks up. "The pay office can cut a ration. It can\'t cut the soup."', again: '"The Shift\'s soup is hers."', effects: [{ set: 'hs_pim_fed' }, K(2)], options: [{ text: 'Something else.', next: 'again' }] },
     rafe: {
-      text: 'For a moment she says nothing at all. "Six cases." The rag goes into her fist. "Rafe lost Ivo under that roof. I\'d want the car too." She stands up. "But the car has a crew in the cable house, Shift people, and the greys will come down Cascade with rifles the morning after. I\'ll take the powder off him. He won\'t thank either of us."',
+      text: 'For a moment she says nothing at all. "Six cases." The rag goes into her fist. "Rafe lost Ivo under that roof. I\'d want the car too." She looks up the slope. "But the car has a crew in the cable house, Shift people, and the greys will come down Cascade with rifles the morning after. I\'ll take the powder off him. He won\'t thank either of us."',
       again: '"I\'ll take the powder off him."',
       effects: [{ set: 'hs_rafe', value: 'told' }, { trust: { npc: 'npc_hs_03', by: -10 } }, K(3), { decision: { id: 'hs_rafe', text: 'I told Maren about Rafe\'s powder. She took it off him.' } }],
       options: [{ text: 'Something else.', next: 'again' }],
@@ -389,10 +389,10 @@ export const d_hs_maren: DialogueDef = {
     car_dirty_done: { speaker: 'narrator', text: 'Rafe sets it fast and badly. The drums come off their mountings with a sound the whole slope hears, and with them the cable house and both the car\'s crew, and Rafe, who was still at the door. The greys fire down Cascade until morning; three more die. In the grey Maren walks up and down the Lodge counting who is left, and does not stop coughing.', again: 'Maren, counting who is left.', options: [{ text: '(Morning.)', exit: true }] },
     won: {
       text: [
-        { if: { flag: 'hs_shift_how', eq: 'claim' }, text: 'Maren at the head of the long table with the Lodge\'s ledger, and for once nobody waiting to be fed. "Clause eleven." She still says it as if she can\'t believe it held. "As written. Bell put her stamp on it like it was a delivery note."' },
-        { text: 'Maren at the head of the long table with the Lodge\'s ledger, and for once nobody waiting to be fed. "Lamps going down," she says. "Eleven up. A stop." She coughs, folds the rag. "We went up together."' },
+        { if: { flag: 'hs_shift_how', eq: 'claim' }, text: 'Maren, ink on her thumb from the Lodge\'s ledger, and for once nobody waiting to be fed. "Clause eleven." She still says it as if she can\'t believe it held. "As written. Bell put her stamp on it like it was a delivery note."' },
+        { text: 'Maren, ink on her thumb from the Lodge\'s ledger, and for once nobody waiting to be fed. "Lamps going down," she says. "Eleven up. A stop." She coughs, folds the rag. "We went up together."' },
       ],
-      again: 'Maren, with the ledger and nobody waiting to be fed.',
+      again: 'Maren, with nobody waiting to be fed.',
       options: [
         { id: 'maren.won.line', text: 'The city wrote that you\'d hang.', if: { all: [{ knows: 'name12_decoded' }, { not: { seen: 'maren.won.line' } }] }, next: 'won_line' },
         { id: 'maren.won.steward', text: 'What happens now?', if: { not: { seen: 'maren.won.steward' } }, next: 'won_next' },
@@ -402,7 +402,7 @@ export const d_hs_maren: DialogueDef = {
     won_line: { text: '"Then the city was wrong about one thing." She considers it. "Or it was right and we weren\'t here yet." She almost laughs, which makes her cough. "Tell it Maren says hello. And that she\'s busy."', again: '"Tell it she\'s busy."', options: [{ text: 'Something else.', next: 'won' }] },
     won_next: { text: '"Now they remember us." Flat. "The Concern doesn\'t forget a claim. They\'ll be cold to you at Footgate; you stood next to us. And the Shift will want rifles, because the next time they won\'t send a notice." She looks at you. "The car runs. Bell will have your name. Go up the hill if you have to. Come back down."', again: '"Go up if you have to. Come back down."', effects: [{ promote: { faction: 'the_shift', rank: 'steward' } }], options: [{ text: 'Something else.', next: 'won' }] },
     revolt: {
-      text: 'Maren in the Lodge with a rifle across the table that she has not touched, and a list of the dead pinned where the strike board was. "We have guns now," she says. "I never wanted guns. I wanted a stop." The rag, folded. "The hill\'s shut. The car\'s down. Nobody\'s hanged. Ask me in a year if it was worth it."',
+      text: 'Maren, with gun oil on her cuffs and a list of the dead pinned where the strike board was. "We have guns now," she says. "I never wanted guns. I wanted a stop." The rag, folded. "The hill\'s shut. The car\'s down. Nobody\'s hanged. Ask me in a year if it was worth it."',
       again: 'Maren, and the rifle she has not touched.',
       options: [bye],
     },
@@ -465,7 +465,7 @@ export const d_hs_rafe: DialogueDef = {
     fought: { speaker: 'narrator', text: 'They go down the platform at dusk with pick handles and the twenty go off the far end of it onto the rails and away down the Line on foot. Two of them don\'t get up. Rafe wipes the handle on his trousers. The greys watch from Footgate and write something down.', again: 'Two who didn\'t get up.', interject: [{ companion: WREN, text: 'Wren watches the two on the rails and doesn\'t look at you for the rest of the night.', effects: [A(WREN, -10)] }], options: [{ text: 'Something else.', next: 'again' }] },
     platform_no: { text: '"Then you turn them," he says. "Or buy them. Or watch them go down my brother\'s pit."', again: '"Turn them, or buy them."', options: [{ text: 'Something else.', next: 'again' }] },
     won: { text: 'Rafe on the picket line with nothing to picket, watching the lamps go down. "Clause eleven," he says, as if it were a joke he has not got yet. He doesn\'t say thank you. He says, "Ivo\'s in the ground," and that seems to be the same thing.', again: '"Ivo\'s in the ground."', options: [RAFE_DOOR('.won'), bye] },
-    broken: { text: 'Rafe sits on the spoil heap with his back to the post at Footgate and won\'t look round. "Six cases," he says. "I had six cases."', again: '"I had six cases."', options: [RAFE_DOOR('.broken'), bye] },
+    broken: { text: 'Rafe has spoil on the seat of his trousers and his back to the post at Footgate, and won\'t look round. "Six cases," he says. "I had six cases."', again: '"I had six cases."', options: [RAFE_DOOR('.broken'), bye] },
   },
 };
 
@@ -499,8 +499,8 @@ export const d_hs_bell: DialogueDef = {
       ],
     },
     again: {
-      text: [{ if: CAR_RUNS, text: '"The car runs. Your appointment stands." Bell turns a page. "Anything else?"' }, { text: '"Contract Office." Bell turns a page. "Anything else?"' }],
-      again: 'Bell, turning a page.',
+      text: [{ if: CAR_RUNS, text: '"The car runs. Your appointment stands." "…" Bell looks at the plant. "Anything else?"' }, { text: '"Contract Office." "…" Bell looks at the plant. "Anything else?"' }],
+      again: 'Bell, waiting to be told which form.',
       options: [
         { id: 'bell.car2', text: 'When does the car run?', if: { not: { seen: 'bell.car' } }, next: 'car' },
         { id: 'bell.contract2', text: 'What is a contract, here?', if: { not: { seen: 'bell.contract' } }, next: 'contract' },
@@ -614,7 +614,7 @@ export const d_hs_dysart: DialogueDef = {
   start: [{ if: SHIFT_BROKEN, node: 'broken' }, { if: { flag: 'hs_dysart_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A man in a good coat at a desk with a terminal on it and a window that looks at nothing but the headframe. He has the look of somebody doing a sum he does not like the answer to. "Dysart. Number Six." He doesn\'t get up. "If you\'re here about Six East, it\'s on the notice."',
+      text: 'A man in a good coat in an office with a desk, a terminal on it, and a window that looks at nothing but the headframe. He has the look of somebody doing a sum he does not like the answer to. "Dysart. Number Six." He doesn\'t come round the desk. "If you\'re here about Six East, it\'s on the notice."',
       again: 'Dysart, and his sum.',
       effects: [{ set: 'hs_dysart_met' }],
       options: [{ id: 'dysart.six', text: 'Six East.', next: 'six' }, { id: 'dysart.strike', text: 'The strike.', next: 'strike' }, bye],
@@ -671,7 +671,7 @@ export const d_hs_dysart: DialogueDef = {
       ],
     },
     sold: { speaker: 'narrator', text: 'That night the greys come up Cascade in a line with their lamps on and go into the Lodge, and come out with Maren Okafor between them, still coughing. In the morning she is on the post at Footgate. Nobody on the slope knows who told. Somebody always knows.', again: 'The post at Footgate.', options: [{ text: '(Leave.)', exit: true }] },
-    broken: { text: 'Dysart at his desk, the winding engine going outside the window. "Six works," he says. "Tonnage is a number." He doesn\'t look at you.', again: 'Dysart, not looking at you.', options: [bye] },
+    broken: { text: 'Dysart in his office, the winding engine going outside the window. "Six works," he says. "Tonnage is a number." He doesn\'t look at you.', again: 'Dysart, not looking at you.', options: [bye] },
   },
 };
 
@@ -682,7 +682,7 @@ export const d_hs_pim: DialogueDef = {
   start: [{ if: { flag: 'hs_pim_word' }, node: 'after' }, { if: { flag: 'hs_pim_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A boy of fifteen sitting on the spoil heap, picking at the coal under his nails. Before you have asked anything he says, "Geological." Then, because you are still standing there: "I worked the door. In Six East. Opening and shutting it for the air. That\'s all."',
+      text: 'A boy of fifteen with spoil dust to the knee, picking at the coal under his nails. Before you have asked anything he says, "Geological." Then, because you are still standing there: "I worked the door. In Six East. Opening and shutting it for the air. That\'s all."',
       again: 'Pim, picking at his nails.',
       effects: [{ set: 'hs_pim_met' }],
       options: [
@@ -710,7 +710,7 @@ export const d_hs_pim: DialogueDef = {
       interject: [{ companion: TAMSIN, text: 'Tamsin crouches down to his height without being asked. "You ran," she says. "That\'s what the door was for. Somebody had to come out and say it." Pim looks at her as if nobody has said that to him in eleven days.', effects: [A(TAMSIN, 5)] }],
       options: [leave],
     },
-    after: { text: [{ if: SHIFT_WON, text: 'Pim on the slope by the eleven graves, with a lamp of his own on his belt now. "Steward says I can work the door again," he says. "If I want. I don\'t know if I want."' }, { text: 'Pim, picking at his nails. "I said I\'d say it." He doesn\'t say geological.' }], again: 'Pim, on the slope.', options: [bye] },
+    after: { text: [{ if: SHIFT_WON, text: 'Pim, with a lamp of his own on his belt now and grave dirt on his boots. "Steward says I can work the door again," he says. "If I want. I don\'t know if I want."' }, { text: 'Pim, picking at his nails. "I said I\'d say it." He doesn\'t say geological.' }], again: 'Pim, with his lamp.', options: [bye] },
   },
 };
 
@@ -719,7 +719,7 @@ export const d_hs_tomas: DialogueDef = {
   start: [{ if: { flag: 'hs_tomas_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'An old man with a grey plait down his back, sitting on an oil drum beside the winding engine with his hand on its housing as if it were a horse. "Orrin. Thirty years on this winch." He pats it. "She doesn\'t move without me, and I don\'t move her without the Shift. The greys know it. That\'s why they sit on the gate and not on me."',
+      text: 'An old man with a grey plait down his back, up off an oil drum beside the winding engine, his hand on its housing as if it were a horse. "Orrin. Thirty years on this winch." He pats it. "She doesn\'t move without me, and I don\'t move her without the Shift. The greys know it. That\'s why they sit on the gate and not on me."',
       again: 'Orrin, with his hand on the winch.',
       effects: [{ set: 'hs_tomas_met' }],
       options: [{ id: 'tomas.talk', text: 'Maren says the roof talked before it went.', next: 'talk' }, bye],
@@ -790,7 +790,7 @@ export const d_hs_nowak: DialogueDef = {
     who: { text: '"The Concern, off the guild\'s block at Ninebridge. Twenty papers in one lot, cheap, because there was a strike on and the guild knew it." He shrugs. "We dig or we\'re in breach, and breach goes to the Weighhouse. That\'s what the paper says. None of us can read past page two."', again: '"We dig or we\'re in breach."', effects: [{ learn: 'hs_scabs_paper' }], options: [{ text: 'Something else.', next: 'again' }] },
     turn: { text: 'He hears it out. Then he passes it down the line of them, and you watch it go from man to man, and at the end of the line somebody sits down on his bag. Then the next. Nowak is the last one standing. "Eleven," he says. "Under the legs of the roof." He sits. "We dug salt in the Sallow. You don\'t take the legs out of a salt roof either." He looks up at you. "They\'ll put us in breach." "Then sit in breach," says a voice behind you, and it\'s Maren, with a pot of soup.', again: 'Twenty men sitting on their bags, and Maren with a pot of soup.', interject: [{ companion: WREN, text: '"That\'s the first lot off that block I ever saw sit down," Wren says. She says it to the soup, not to you, but you hear it.', effects: [A(WREN, 5)] }], options: [{ text: 'Something else.', next: 'again' }] },
     no: { text: '"We were bought," he says again, and the twenty pick up their bags.', again: '"We were bought."', options: [leave] },
-    turned: { text: 'Nowak at the long table in the Lodge, with Shift soup in front of him and a borrowed coat on. "In breach," he says, and almost smiles. "First time I ever sat down."', again: '"In breach."', options: [bye] },
+    turned: { text: 'Nowak, up from the long table, with Shift soup in his stubble and a borrowed coat on. "In breach," he says, and almost smiles. "First time I ever sat down."', again: '"In breach."', options: [bye] },
     through: { text: 'Nowak at the pithead with coal on his hands that isn\'t salt. "We dig," he says, and doesn\'t look at the picket. "That\'s what bought means."', again: '"That\'s what bought means."', options: [bye] },
   },
 };
