@@ -103,6 +103,8 @@ wheel = {
         {'def': 'npc_wh_02', 'x': CX + 7, 'y': CY - 1, 'if': {'not': {'flag': 'a3_wheel_up'}}},
         {'def': 'npc_wh_03', 'x': 38, 'y': 14},
         {'def': 'npc_wh_04', 'x': 27, 'y': 26},
+        # Act 3: under the third wagon (side quest q_a3_days)
+        {'def': 'npc_sq_16', 'x': 29, 'y': 21, 'facing': 1, 'if': {'flag': 'a3_open'}},
     ],
     'extras': [
         {'count': 2, 'roles': ['nomad'], 'spots': ['ring_a_pair_a', 'ring_a_pair_b'], 'faction': 'wheel'},

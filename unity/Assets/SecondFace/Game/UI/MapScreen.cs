@@ -17,6 +17,8 @@ namespace SecondFace.Game.UI
         public ICollection<string> Known = new HashSet<string>();
         /// <summary>The place the player is at (or last was).</summary>
         public string Here;
+        /// <summary>The place the tracked objective is met in (null: none to mark).</summary>
+        public string Aim;
         /// <summary>The player in world metres (x, z), and the way they face, degrees clockwise from north.</summary>
         public Vector2? Player;
         public float Heading;
@@ -109,8 +111,16 @@ namespace SecondFace.Game.UI
                     var marker = new Button(() => Choose(id)) { name = "place-" + id };
                     marker.AddToClassList("sf-map__place");
                     marker.EnableInClassList("sf-map__place--here", id == _m.Here);
+                    marker.EnableInClassList("sf-map__place--aim", id == _m.Aim);
                     var dot = new VisualElement { pickingMode = PickingMode.Ignore };
                     dot.AddToClassList("sf-map__dot");
+                    if (id == _m.Aim)
+                    {
+                        // (a ring about the dot: the mark is not by colour alone)
+                        var ring = new VisualElement { name = "map-aim", pickingMode = PickingMode.Ignore };
+                        ring.AddToClassList("sf-map__ring");
+                        marker.Add(ring);
+                    }
                     marker.Add(dot);
                     var name = new Label(p.Name ?? p.Id) { pickingMode = PickingMode.Ignore };
                     name.AddToClassList("sf-map__name");

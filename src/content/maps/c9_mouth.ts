@@ -1315,14 +1315,30 @@ export const c9_mouth: MapDef = {
       if: {
         all: [
           {
-            any: [
+            all: [
               {
-                not: {
-                  flag: "kn_linnet_away"
-                }
+                any: [
+                  {
+                    not: {
+                      flag: "kn_linnet_away"
+                    }
+                  },
+                  {
+                    flag: "kn_linnet_home"
+                  }
+                ]
               },
               {
-                flag: "kn_linnet_home"
+                not: {
+                  all: [
+                    {
+                      flag: "c9_left"
+                    },
+                    {
+                      flag: "kn_linnet_to_shale"
+                    }
+                  ]
+                }
               }
             ]
           },
@@ -3516,6 +3532,34 @@ export const c9_mouth: MapDef = {
       ]
     },
     {
+      id: "road_leave_two",
+      x: 24,
+      y: 0,
+      w: 8,
+      h: 2,
+      if: {
+        all: [
+          {
+            flag: "kn_free_to_leave"
+          },
+          {
+            flag: "kn_linnet_to_shale"
+          },
+          {
+            not: {
+              flag: "c9_left"
+            }
+          }
+        ]
+      },
+      text: "The salt cart is at the stand, going north, with one place on the tailboard. Linnet has it, with her bag in her lap, before you have finished asking. \"Mags's,\" she says. \"I'll be there. I'll be *working*.\" You look back once, at the black frame of the post-house and the door in the rock. She doesn't.",
+      effects: [
+        {
+          set: "c9_left"
+        }
+      ]
+    },
+    {
       id: "road_leave",
       x: 24,
       y: 0,
@@ -3525,6 +3569,11 @@ export const c9_mouth: MapDef = {
         all: [
           {
             flag: "kn_free_to_leave"
+          },
+          {
+            not: {
+              flag: "kn_linnet_to_shale"
+            }
           },
           {
             not: {

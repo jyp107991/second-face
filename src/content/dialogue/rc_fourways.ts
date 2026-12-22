@@ -17,27 +17,27 @@ const ABE_OPEN: Cond = { all: [{ flag: 'rc_abe_sentenced' }, { not: { flag: 'rc_
 export const PILOT = (how: string): Effect[] => [
   { set: 'rc_bandits', value: 'pilot' }, { set: 'rc_pilot' }, { set: 'rc_pilot_how', value: how }, { set: 'rc_line', value: 'halts' }, { set: 'rc_halts', value: 'paid' },
   { set: 'rc_watch_stood_down' }, { set: 'rc_hw_trust' }, { xp: 200 }, A(NINE, 5), A(KES, 3), A(TAMSIN, 3), A(ASH, 5),
-  { decision: { id: 'rc_bandits', text: 'You let Four Ways\' token instrument fail. Every train on the Line now stops at both halts for a pilot from that halt, and the guild pays for every passage. The hold-ups at Kettle stopped.' } },
+  { decision: { id: 'rc_bandits', text: 'I let Four Ways\' token instrument fail. Every train on the Line now stops at both halts for a pilot from that halt, and the guild pays for every passage. The hold-ups at Kettle stopped.' } },
   { news: { tag: 'rc_pilot', text: 'the Junction\'s instrument failed and every train on the Line stops at the halts again for a pilot; the halts sell water on the platforms', valence: 4, size: 6, at: 'fourways' } },
 ];
 /** The deal at one table: the guild pays the halts again, the watch stands down, nobody names whose watch it was. */
 const DEAL: Effect[] = [
   { set: 'rc_bandits', value: 'deal' }, { set: 'rc_line', value: 'shared' }, { set: 'rc_halts', value: 'paid' }, { set: 'rc_watch_stood_down' }, { set: 'rc_hw_trust' },
   { give: 'k_rc_pass' }, { rep: { faction: 'tollmen', respect: 5 } }, { xp: 220 }, A(ODILE, 5), A(WREN, 5), A(ASH, 3),
-  { decision: { id: 'rc_bandits', text: 'You put the factor and the stationmaster at one table. The guild pays length money for every train at the halts again; the hold-ups at Kettle ended; nobody told the guild whose watch it was.' } },
+  { decision: { id: 'rc_bandits', text: 'I put the factor and the stationmaster at one table. The guild pays length money for every train at the halts again; the hold-ups at Kettle ended; nobody told the guild whose watch it was.' } },
   { news: { tag: 'rc_deal', text: 'the guild has agreed to stop its trains at the halts again and pay their lengths; Kettle has been quiet since', valence: 5, size: 6, at: 'fourways' } },
 ];
 /** The band exposed to the guild: its riders go west at dawn. */
 const EXPOSED: Effect[] = [
   { set: 'rc_bandits', value: 'exposed' }, { set: 'rc_line', value: 'guild' }, { set: 'rc_halts', value: 'starving' }, { set: 'rc_bounty_paid' },
   { give: 'tolls', count: 200 }, { give: 'k_rc_pass' }, { rep: { faction: 'tollmen', respect: 15 } }, { xp: 150 }, A(WREN, -10), A(ASH, -5), A(TAMSIN, -5),
-  { decision: { id: 'rc_bandits', text: 'You told the guild\'s factor that the band at Kettle was West Halt\'s own watch, on the stationmaster\'s token. He paid you two hundred and a pass and sent his riders west.' } },
+  { decision: { id: 'rc_bandits', text: 'I told the guild\'s factor that the band at Kettle was West Halt\'s own watch, on the stationmaster\'s token. He paid me two hundred and a pass and sent his riders west.' } },
 ];
 /** The stationmaster's price for silence: the hold-ups go on, and the guild levies the Line for its losses. */
 const PAID: Effect[] = [
   { set: 'rc_bandits', value: 'paid' }, { set: 'rc_line', value: 'stationmaster' }, { set: 'rc_halts', value: 'fed' }, { set: 'rc_kettle_levy' },
   { give: 'tolls', count: 120 }, { give: 'k_rc_pass' }, { xp: 80 }, A(NINE, -5), A(ODILE, -5), A(WREN, 3),
-  { decision: { id: 'rc_bandits', text: 'You took the stationmaster\'s hundred and twenty and a pass, and said nothing about Kettle. The hold-ups go on; the guild has put a levy on every fare.' } },
+  { decision: { id: 'rc_bandits', text: 'I took the stationmaster\'s hundred and twenty and a pass, and said nothing about Kettle. The hold-ups go on; the guild has put a levy on every fare.' } },
   { news: { tag: 'rc_levy', text: 'the guild has put a Kettle levy on every fare on the Line; the hold-ups go on', valence: -1, size: 5, at: 'fourways' } },
 ];
 /** Abe Mutasa's ends under Brodsky's law. */
@@ -169,7 +169,7 @@ export const d_rc_brodsky: DialogueDef = {
           { if: { knows: 'rc_ferris_saw' }, dc: -10, why: 'a man on the rods saw it' },
           { if: { knows: 'rc_chela_pleads' }, dc: -5, why: 'Chela Ortega asked you to speak for him' },
           { if: IN(ILYA), dc: -5, why: 'Ilya reads the cases like a page' },
-        ] }, effects: ABE('exiled', 'You argued before Brodsky that the guard fired first. He did not hang Abe Mutasa; he put him off the Line, in what he stood in.', [{ set: 'rc_abe_where', value: 'openfield' }, { xp: 120 }, A(ASH, 10), A(TAMSIN, 5)]), next: 'exiled', fail: 'argue_no' },
+        ] }, effects: ABE('exiled', 'I argued before Brodsky that the guard fired first. He did not hang Abe Mutasa; he put him off the Line, in what he stood in.', [{ set: 'rc_abe_where', value: 'openfield' }, { xp: 120 }, A(ASH, 10), A(TAMSIN, 5)]), next: 'exiled', fail: 'argue_no' },
         { text: '(Say nothing.)', exit: true },
       ],
     },
@@ -182,8 +182,8 @@ export const d_rc_brodsky: DialogueDef = {
           { if: { knows: 'rc_ferris_saw' }, dc: -10, why: 'a man on the rods saw it' },
           { if: { knows: 'rc_chela_pleads' }, dc: -5, why: 'Chela Ortega asked you to speak for him' },
           { if: IN(ILYA), dc: -5, why: 'Ilya reads the cases like a page' },
-        ] }, effects: ABE('exiled', 'You argued before Brodsky that the guard fired first. He did not hang Abe Mutasa; he put him off the Line, in what he stood in.', [{ set: 'rc_abe_where', value: 'openfield' }, { xp: 120 }, A(ASH, 10), A(TAMSIN, 5)]), next: 'exiled', fail: 'argue_no' },
-        { id: 'brodsky.cases', text: '(Put the guard\'s five cases and the boy\'s one on his desk.)', if: { all: [{ seen: 'brodsky.argue' }, { item: 'k_rc_casings' }, { not: { seen: 'brodsky.cases' } }] }, effects: ABE('exiled', 'You put the guard\'s five spent cases on Brodsky\'s desk beside the boy\'s one. He did not hang Abe Mutasa; he put him off the Line.', [{ set: 'rc_abe_where', value: 'openfield' }, { xp: 100 }, A(ASH, 10)]), next: 'exiled' },
+        ] }, effects: ABE('exiled', 'I argued before Brodsky that the guard fired first. He did not hang Abe Mutasa; he put him off the Line, in what he stood in.', [{ set: 'rc_abe_where', value: 'openfield' }, { xp: 120 }, A(ASH, 10), A(TAMSIN, 5)]), next: 'exiled', fail: 'argue_no' },
+        { id: 'brodsky.cases', text: '(Put the guard\'s five cases and the boy\'s one on his desk.)', if: { all: [{ seen: 'brodsky.argue' }, { item: 'k_rc_casings' }, { not: { seen: 'brodsky.cases' } }] }, effects: ABE('exiled', 'I put the guard\'s five spent cases on Brodsky\'s desk beside the boy\'s one. He did not hang Abe Mutasa; he put him off the Line.', [{ set: 'rc_abe_where', value: 'openfield' }, { xp: 100 }, A(ASH, 10)]), next: 'exiled' },
         bye,
       ],
     },
@@ -237,7 +237,7 @@ export const d_rc_kask: DialogueDef = {
         { id: 'kask.expose', text: 'The band at Kettle is West Halt\'s own watch, on the stationmaster\'s release.', if: { all: [{ knows: 'rc_watch_known' }, KETTLE_OPEN] }, next: 'proof' },
         { id: 'kask.deal', text: 'Pay the halts for the trains that don\'t stop, and Kettle goes quiet.', if: { all: [{ flag: 'rc_deal_open' }, KETTLE_OPEN, { not: { flag: 'rc_deal_failed' } }] }, next: 'deal' },
         { id: 'kask.claim', text: 'Kettle is done. West Halt\'s watch is broken.', if: { all: [BANDITS('ambush'), { not: { flag: 'rc_bounty_paid' } }] }, effects: [{ set: 'rc_bounty_paid' }, { give: 'tolls', count: 200 }, { give: 'k_rc_pass' }, { xp: 100 }], next: 'claimed' },
-        { id: 'kask.abe', text: 'The one who shot Gorse is in Four Ways\' watch house: Abe Mutasa, of West Halt.', if: ABE_OPEN, effects: [{ set: 'rc_abe', value: 'guild' }, { give: 'tolls', count: 100 }, A(ASH, -15), A(TAMSIN, -10), A(WREN, -10), { decision: { id: 'rc_abe', text: 'You gave Abe Mutasa to the guild for a hundred Tolls. The guild hanged him at Kettle for Hamish Gorse.' } }], next: 'abe' },
+        { id: 'kask.abe', text: 'The one who shot Gorse is in Four Ways\' watch house: Abe Mutasa, of West Halt.', if: ABE_OPEN, effects: [{ set: 'rc_abe', value: 'guild' }, { give: 'tolls', count: 100 }, A(ASH, -15), A(TAMSIN, -10), A(WREN, -10), { decision: { id: 'rc_abe', text: 'I gave Abe Mutasa to the guild for a hundred Tolls. The guild hanged him at Kettle for Hamish Gorse.' } }], next: 'abe' },
         bye,
       ],
     },
@@ -491,7 +491,7 @@ export const d_rc_fw_watch: DialogueDef = {
       again: 'Abe, on the floor of the cell.',
       options: [
         { id: 'cell.talk', text: 'Tell me what happened at Kettle.', next: 'told' },
-        { id: 'cell.pick', text: '(Pick the cell\'s lock while the watch sleeps.)', if: NIGHT, check: { skill: 'security', dc: 45 }, effects: ABE('fled', 'You took Abe Mutasa out of Four Ways\' cell in the night. He went south toward Openfield, and Brodsky has not forgotten whose hand it was.', [{ set: 'rc_abe_where', value: 'openfield' }, { memory: { npc: 'npc_rc_01', tag: 'freed_abe', valence: -30, strength: 80 } }, { xp: 80 }, A(ASH, 10), A(WREN, 5)]), next: 'out', fail: 'pick_no' },
+        { id: 'cell.pick', text: '(Pick the cell\'s lock while the watch sleeps.)', if: NIGHT, check: { skill: 'security', dc: 45 }, effects: ABE('fled', 'I took Abe Mutasa out of Four Ways\' cell in the night. He went south toward Openfield, and Brodsky has not forgotten whose hand it was.', [{ set: 'rc_abe_where', value: 'openfield' }, { memory: { npc: 'npc_rc_01', tag: 'freed_abe', valence: -30, strength: 80 } }, { xp: 80 }, A(ASH, 10), A(WREN, 5)]), next: 'out', fail: 'pick_no' },
         leave,
       ],
     },
@@ -541,7 +541,7 @@ export const d_rc_berth: DialogueDef = {
       text: 'The last sleeper car on the dead siding: a pre-war berth with a bed that folds down, a locker, a window with its glass still in it and a curtain somebody made from a guild flag. A card on the door: BERTH TO LET — ASK BATISTA. Batista asks twenty-five Tolls, and says it is yours as long as the siding stands.',
       again: 'BERTH TO LET. Twenty-five Tolls.',
       options: [
-        { id: 'berth.rent', text: '(Pay twenty-five Tolls.)', if: TOLLS(25), effects: [{ take: 'tolls', count: 25 }, { set: 'rc_berth_rented' }, { decision: { id: 'rc_berth', text: 'You rented a berth in a sleeper car on Four Ways\' dead siding.' } }], next: 'mine' },
+        { id: 'berth.rent', text: '(Pay twenty-five Tolls.)', if: TOLLS(25), effects: [{ take: 'tolls', count: 25 }, { set: 'rc_berth_rented' }, { decision: { id: 'rc_berth', text: 'I rented a berth in a sleeper car on Four Ways\' dead siding.' } }], next: 'mine' },
         leave,
       ],
     },

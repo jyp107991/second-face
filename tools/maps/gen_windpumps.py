@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generates src/content/maps/windpumps.ts — the windpump graveyard: a line of dead windpumps across a dry pan, a
 pump house with its door hanging, stone troughs the game still comes to, a scavenger's camp under the last tower,
-and cart ruts going east toward where the Wheel camps.
+and cart ruts going off the pan toward where the Wheel camps.
     python3 tools/maps/gen_windpumps.py
 """
 import json, os, re
@@ -50,6 +50,7 @@ building(10, 25, 19, 32, 'C', 'c', [(14, 25)])
 fill(40, 10, 47, 13, ',')
 
 rows = [''.join(r) for r in g]
+ROW = {'all': [{'flag': 'a3_open'}, {'not': {'flag': 'a3_forty', 'eq': 'shale'}}, {'not': {'flag': 'a3_forty', 'eq': 'stops'}}]}
 
 props = [
     # the pumps' feet
@@ -91,7 +92,7 @@ windpumps = {
     ],
     'exits': [
         {'x': 0, 'y': 18, 'w': 1, 'h': 4, 'to': {'worldMap': True}, 'label': 'Back toward Dry Wells'},
-        {'x': W - 1, 'y': 18, 'w': 1, 'h': 4, 'to': {'worldMap': True}, 'label': 'East, along the ruts'},
+        {'x': W - 1, 'y': 18, 'w': 1, 'h': 4, 'to': {'worldMap': True}, 'label': 'Along the ruts'},
     ],
     'talk': {
         'pump_3': {'dialogue': 'd_wp_pump', 'name': 'A windpump'},
@@ -107,11 +108,14 @@ windpumps = {
     },
     'npcs': [
         {'def': 'npc_wp_01', 'x': 43, 'y': 17, 'facing': 0, 'if': {'not': {'dead': 'windpumps/npc_wp_01'}}},
+        # Act 3: off the Clover car (side quest q_a3_forty), until they are set down somewhere else
+        {'def': 'npc_sq_19', 'x': 31, 'y': 21, 'facing': 1, 'if': ROW}, {'def': 'npc_sq_20', 'x': 37, 'y': 17, 'facing': 2, 'if': ROW}, {'def': 'npc_sq_21', 'x': 23, 'y': 16, 'facing': 0, 'if': ROW},
+        {'def': 'npc_sq_22', 'x': 29, 'y': 23, 'facing': 1, 'if': ROW}, {'def': 'npc_sq_23', 'x': 32, 'y': 23, 'facing': 1, 'if': ROW}, {'def': 'npc_sq_24', 'x': 33, 'y': 24, 'facing': 1, 'if': ROW}, {'def': 'npc_sq_25', 'x': 35, 'y': 23, 'facing': 1, 'if': ROW},
     ],
     'triggers': [
         {'id': 'arrive', 'x': 1, 'y': 17, 'w': 8, 'h': 6, 'text': 'The windpump graveyard. Six towers in a line across the pan, vanes locked, pumping nothing, and under them stone troughs with the dark stain of water that is not there any more. Something small bolts from the nearest trough as you come up.', 'effects': [{'learn': 'seen_windpumps'}, {'xp': 30}]},
         {'id': 'troughs', 'x': 26, 'y': 22, 'w': 13, 'h': 4, 'text': 'The troughs are dry, but the sand around them is written over with tracks: hare, something with hooves, something with claws that walks on two toes. Game still comes here out of habit, at dawn and dusk.', 'effects': [{'learn': 'wp_troughs'}]},
-        {'id': 'ruts', 'x': 44, 'y': 18, 'w': 6, 'h': 4, 'text': 'Cart ruts, many and deep, going east off the pan toward a long low hill. Horse dung, not old. Something with a lot of wheels camps that way.', 'effects': [{'learn': 'wheel_tracks'}, {'lead': 'l_wheel_where'}]},
+        {'id': 'ruts', 'x': 44, 'y': 18, 'w': 6, 'h': 4, 'text': 'Cart ruts, many and deep, going off the pan toward a long low hill. Horse dung, not old. Something with a lot of wheels camps that way.', 'effects': [{'learn': 'wheel_tracks'}, {'lead': 'l_wheel_where'}]},
     ],
     # scavengers working the fallen pumps by day (P4.13 step 5)
     'extras': [

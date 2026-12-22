@@ -101,7 +101,7 @@ export const SHALE_NPCS: NpcDef[] = [
     barks: ['Two cups a day. Two. For a family.', 'You from the salt cut? Nobody\'s from the salt cut.', 'The Choir girl fixed my boy\'s arm for nothing. Nothing. I don\'t trust it.'],
   },
   {
-    id: 'npc_sh_15', name: 'Lew Doran', look: { seed: 2115, frame: 'broad', age: 25 }, role: 'labourer', level: 2, ...SH, courage: 45,
+    id: 'npc_sh_15', name: 'Lew Doran', look: { seed: 2115, frame: 'broad', age: 25 }, role: 'labourer', level: 2, ...SH, courage: 45, dialogue: 'd_sq_lew',
     schedule: [{ from: 6, to: 12, spot: 'plaza', activity: 'work' }, { from: 12, to: 20, spot: 'wells_b', activity: 'work' }, { from: 20, to: 23, spot: 'saloon_table', activity: 'drink' }, home('home_c', 23, 6)],
     barks: ['Tribute\'s due. Everybody knows it, nobody says it.', 'I carried water for the Dogs once. Once.', 'Pike pays in Tolls. Mags pays in drink. Guess who I work for.'],
   },

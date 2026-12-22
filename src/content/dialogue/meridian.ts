@@ -70,7 +70,7 @@ export const d_md_gate: DialogueDef = {
     line: { text: '"Hearings. People without papers stand a hearing: who you are, where from, why here. The assessor decides. Tuesdays and Fridays." She looks down the line. "It has been Tuesday for three days. The schedule holds; the hearings don\'t."', effects: [{ learn: 'md_hearing_heard' }], options: [{ text: 'Face to the lens, then.', next: 'scan' }] },
     scan: {
       text: 'The lens is a glass eye on a post with a green light under it. The clerk in the booth looks at his screen, and then looks at it again, and then looks at you the way people look at a thing that has happened to someone else. "File found." He does not say that often. "Status: — " He stops. "I\'ve never seen this status."',
-      effects: [{ set: 'md_scanned' }, { learn: 'md_flagged' }, { lead: 'l_face_flagged' }, { decision: { id: 'md_scanned', text: 'The lens at Meridian\'s gate knew your face.' } }],
+      effects: [{ set: 'md_scanned' }, { learn: 'md_flagged' }, { lead: 'l_face_flagged' }, { decision: { id: 'md_scanned', text: 'The lens at Meridian\'s gate knew my face.' } }],
       options: [
         { id: 'scan.what', text: 'What status?', next: 'status' },
       ],
@@ -93,13 +93,13 @@ export const d_md_gate: DialogueDef = {
     flag: {
       text: 'The clerk prints a card. The sergeant stamps it without looking at it, which she has never done. CITIZEN — PRECINCT — ENTRY AND RESIDENCE — and, smaller, DESIGNATE. "The avenue\'s straight ahead," she says. "The schedule holds." It sounds, for once, like a question.',
       interject: [ASH_DESIGNATE],
-      effects: [...PAPERS('flagged'), ...CITIZEN, { set: 'md_flag_taken' }, { decision: { id: 'md_flagged_in', text: 'You let the file admit you to Meridian on sight, as its Magistrate-designate.' } }, { rep: { faction: 'wardens', respect: 10 } }],
+      effects: [...PAPERS('flagged'), ...CITIZEN, { set: 'md_flag_taken' }, { decision: { id: 'md_flagged_in', text: 'I let the file admit me to Meridian on sight, as its Magistrate-designate.' } }, { rep: { faction: 'wardens', respect: 10 } }],
       options: [{ text: '(Through.)', exit: true }],
     },
     hearing_go: { text: '"Hearing." The sergeant writes something that is not your name. "Records office, inside, left of the avenue. The assessor sits. Take what papers you have; it reads everything." She lifts the barrier for you alone, which the line notices.', effects: [{ set: 'md_inside' }, { set: 'md_hearing_pending' }], options: [{ text: '(Through.)', exit: true }] },
-    edit_ok: { text: 'Two lines, while the sergeant is still saying *designate* and the clerk is still saying *nineteen years*: the status field takes a value it already knows, CITIZEN, and the name field takes one it does not. The screen agrees with you. The clerk turns back and prints a card for someone who does not exist.', effects: [...PAPERS('forged'), { give: 'k_md_papers' }, { set: 'md_forged' }, { decision: { id: 'md_forged', text: 'You edited your own file at Meridian\'s gate and entered as a citizen who does not exist.' } }, { xp: 80 }], options: [{ text: '(Through.)', exit: true }] },
+    edit_ok: { text: 'Two lines, while the sergeant is still saying *designate* and the clerk is still saying *nineteen years*: the status field takes a value it already knows, CITIZEN, and the name field takes one it does not. The screen agrees with you. The clerk turns back and prints a card for someone who does not exist.', effects: [...PAPERS('forged'), { give: 'k_md_papers' }, { set: 'md_forged' }, { decision: { id: 'md_forged', text: 'I edited my own file at Meridian\'s gate and entered as a citizen who does not exist.' } }, { xp: 80 }], options: [{ text: '(Through.)', exit: true }] },
     edit_no: { text: 'The screen flashes red and says so, aloud. The sergeant\'s carbine comes round. "Hands." The cells, then: the Precinct has a procedure.', effects: [{ set: 'md_detained' }, { set: 'md_inside' }, { event: 'goto', data: { location: 'md_precinct', spawn: 'cell' } }], options: [{ text: '(Hands.)', exit: true }] },
-    push_ok: { text: 'The crowd goes at the gate at dusk the way it does every dusk, and tonight you are in the front of it with your shoulder down, and the barrier gives, and you are through in the crush with no card and a sergeant\'s voice behind you saying *let them, let them, count them tomorrow*.', effects: [...PAPERS('smuggled'), { set: 'md_pushed' }, { decision: { id: 'md_pushed', text: 'You pushed through Meridian\'s gate with the crowd.' } }, { time: 240 }], options: [{ text: '(Through.)', exit: true }] },
+    push_ok: { text: 'The crowd goes at the gate at dusk the way it does every dusk, and tonight you are in the front of it with your shoulder down, and the barrier gives, and you are through in the crush with no card and a sergeant\'s voice behind you saying *let them, let them, count them tomorrow*.', effects: [...PAPERS('smuggled'), { set: 'md_pushed' }, { decision: { id: 'md_pushed', text: 'I pushed through Meridian\'s gate with the crowd.' } }, { time: 240 }], options: [{ text: '(Through.)', exit: true }] },
     push_no: { text: 'The crowd goes at the gate and the wardens go at the crowd, and a club finds your head in the second row, and the next thing is tile under your cheek and a fence door.', effects: [{ set: 'md_detained' }, { set: 'md_inside' }, { time: 240 }, { event: 'goto', data: { location: 'md_precinct', spawn: 'cell' } }], options: [{ text: '(Wake up.)', exit: true }] },
     through: { text: '"Card." She looks, and nods, and the barrier lifts.', again: 'The sergeant nods you through before you reach the barrier.', options: [{ text: '(Through.)', exit: true }] },
   },
@@ -132,7 +132,7 @@ export const d_md_drain: DialogueDef = {
         { text: '(Leave it.)', exit: true },
       ],
     },
-    go_ok: { text: 'Forty feet of pipe on your elbows with the city\'s water a hand deep, and a grate at the far end that lifts, and a back lane behind the tenements with a lamp at the end of it and nobody under the lamp.', effects: [...PAPERS('smuggled'), { set: 'md_drained' }, { decision: { id: 'md_drained', text: 'You went under Meridian\'s Wall by the storm drain.' } }, { event: 'goto', data: { location: 'md_precinct', spawn: 'drain', minutes: 20 } }], options: [{ text: '(Through.)', exit: true }] },
+    go_ok: { text: 'Forty feet of pipe on your elbows with the city\'s water a hand deep, and a grate at the far end that lifts, and a back lane behind the tenements with a lamp at the end of it and nobody under the lamp.', effects: [...PAPERS('smuggled'), { set: 'md_drained' }, { decision: { id: 'md_drained', text: 'I went under Meridian\'s Wall by the storm drain.' } }, { event: 'goto', data: { location: 'md_precinct', spawn: 'drain', minutes: 20 } }], options: [{ text: '(Through.)', exit: true }] },
     go_no: { text: 'The grate shrieks on its hinge. On the Wall a lamp swings round and a voice says *stay there*, in the tone of someone who knows you won\'t.', effects: [{ time: 30 }, { rep: { faction: 'wardens', respect: -3 } }], options: [{ text: '(Run.)', exit: true }] },
     inside: { text: 'The drain\'s inside mouth, in the back lane. It goes out under the Wall to the rubble, if you ever need a way out the lens does not watch.', again: 'The drain\'s mouth in the back lane: the way out the lens does not watch.', effects: [{ learn: 'md_drain_known' }], options: [{ text: '(Leave it.)', exit: true }] },
   },
@@ -191,7 +191,7 @@ const DEED_MAKEABLE: Cond = { all: [{ flag: 'nine_title_read' }, { not: { flag: 
 /** The deed at the desk: an entry printed for the price of the paper, or a lapsed asset bought at assessed value (9(b)). */
 const DESK_DEED = (sfx: string): OptionDef[] => [
   { id: `desk.print${sfx}`, text: 'Print me an entry from the asset register. Unit 9. (20 Tolls)', if: { all: [DEED_SEARCH, { item: 'tolls', count: 20 }] }, effects: [{ take: 'tolls', count: 20 }, ...DEED_READ], next: 'print' },
-  { id: `desk.buy${sfx}`, text: 'Unit 9\'s title has lapsed. Clause 9(b): I\'ll buy it at assessed value. (120 Tolls)', if: { all: [DEED_MAKEABLE, { item: 'tolls', count: 120 }] }, effects: [{ take: 'tolls', count: 120 }, { set: 'nine_deed_made' }, { set: 'nine_deed_how', value: 'bought' }, { decision: { id: 'nine_deed_bought', text: 'You bought Assessor Nine\'s lapsed title from the city at assessed value.' } }], next: 'buy' },
+  { id: `desk.buy${sfx}`, text: 'Unit 9\'s title has lapsed. Clause 9(b): I\'ll buy it at assessed value. (120 Tolls)', if: { all: [DEED_MAKEABLE, { item: 'tolls', count: 120 }] }, effects: [{ take: 'tolls', count: 120 }, { set: 'nine_deed_made' }, { set: 'nine_deed_how', value: 'bought' }, { decision: { id: 'nine_deed_bought', text: 'I bought Assessor Nine\'s lapsed title from the city at assessed value.' } }], next: 'buy' },
 ];
 
 export const d_md_records_term: DialogueDef = {
@@ -240,8 +240,8 @@ export const d_md_cell: DialogueDef = {
       options: [
         { id: 'cell.bail', text: '(Bail. 100 Tolls)', if: { item: 'tolls', count: 100 }, effects: [{ take: 'tolls', count: 100 }, ...PAPERS('provisional'), { give: 'k_md_pass' }], next: 'bail' },
         { id: 'cell.serve', text: 'I\'ll serve it.', effects: [{ time: 2880 }, ...PAPERS('provisional'), { give: 'k_md_pass' }], next: 'serve' },
-        { id: 'cell.flag', text: 'The file says admit on sight. Read it.', effects: [...PAPERS('flagged'), ...CITIZEN, { set: 'md_flag_taken' }, { decision: { id: 'md_flagged_in', text: 'You let the file admit you to Meridian on sight, as its Magistrate-designate.' } }], next: 'flag' },
-        { id: 'cell.lowe', text: 'Captain Lowe said the wardens take people from the cells.', if: { knows: 'md_lowe_offer' }, effects: [...PAPERS('warden'), ...CITIZEN, { set: 'md_lowe_taken' }, { decision: { id: 'md_warden_in', text: 'You took Captain Lowe\'s offer and left the cells as a warden\'s recruit.' } }], next: 'lowe' },
+        { id: 'cell.flag', text: 'The file says admit on sight. Read it.', effects: [...PAPERS('flagged'), ...CITIZEN, { set: 'md_flag_taken' }, { decision: { id: 'md_flagged_in', text: 'I let the file admit me to Meridian on sight, as its Magistrate-designate.' } }], next: 'flag' },
+        { id: 'cell.lowe', text: 'Captain Lowe said the wardens take people from the cells.', if: { knows: 'md_lowe_offer' }, effects: [...PAPERS('warden'), ...CITIZEN, { set: 'md_lowe_taken' }, { decision: { id: 'md_warden_in', text: 'I took Captain Lowe\'s offer and left the cells as a warden\'s recruit.' } }], next: 'lowe' },
       ],
     },
     bail: { text: '"Bail is lawful." It writes. "A provisional pass. Three days, it says. Nobody enforces the three; I have filed a complaint." The fence door is open.', options: [{ text: '(Out.)', exit: true }] },
@@ -315,7 +315,7 @@ export const d_md_lowe: DialogueDef = {
       ],
     },
     again: { text: '"Captain." He has stood up again.', again: 'He stays standing, because the charter says to, and waits.', options: [{ id: 'lowe.lawful.again', text: 'Lawful and right are two words.', if: { not: { seen: 'lowe.lawful' } }, next: 'lawful' }, { id: 'lowe.flag.again', text: 'The lens called me a magistrate.', if: { all: [{ knows: 'md_magistrate_designate' }, { not: { seen: 'lowe.flag' } }] }, next: 'flag' }, { id: 'lowe.ring.again', text: 'The Ring is burning.', if: { not: { seen: 'lowe.ring' } }, next: 'ring' }, { id: 'lowe.water.again', text: 'Your water\'s rationed.', if: { all: [{ any: [{ flag: 'dw_restored' }, { flag: 'dw_freed' }] }, { not: { seen: 'lowe.water' } }] }, next: 'water' }, { id: 'lowe.letter.again', text: '(Hand him the sealed letter.) From the board at Old Market.', if: GIG_LETTER, next: 'letter' }, { id: 'lowe.dial.again', text: 'The standpipe square. Point eight on the notice, point six on the dial.', if: RIOT_COUNT, next: 'dial' }, { id: 'lowe.pumps.again', text: '(Put the relief schedule on the desk.) Clause 31 against clause 14.', if: PUMPS_PAPER, next: 'pumps' }, { id: 'lowe.static.again', text: 'A girl in Bridgeward says the Plan\'s lines out loud.', if: STATIC_GIRL, next: 'static' }, LOWE_DEED('lowe.deed.again'), ...LOWE_SPIRE('.again'), bye] },
-    static: { text: '"A tap." He does not write it down yet. "An unlicensed tap on the file, in a person. The charter has a clause; it is not a kind one." He looks at the drawer marked AUDIT. "If I know the tower\'s name, I have to go. If I don\'t, I don\'t." He waits, which is the kindest thing he can do.', options: [{ id: 'static.give', text: 'The Saints\' tower. Under the mast.', effects: [{ set: 'bw_static', value: 'silenced' }, { rep: { faction: 'wardens', respect: 6 } }, { rep: { faction: 'saints', respect: -25 } }, { trust: { npc: 'npc_md_01', by: 5 } }, { xp: 80 }, { decision: { id: 'bw_static_silenced', text: 'You gave the warden captain the Saints\' tower, and the girl who hears went to the Precinct\'s cells.' } }], next: 'static_done' }, { text: 'Forget I said it.', exit: true }] },
+    static: { text: '"A tap." He does not write it down yet. "An unlicensed tap on the file, in a person. The charter has a clause; it is not a kind one." He looks at the drawer marked AUDIT. "If I know the tower\'s name, I have to go. If I don\'t, I don\'t." He waits, which is the kindest thing he can do.', options: [{ id: 'static.give', text: 'The Saints\' tower. Under the mast.', effects: [{ set: 'bw_static', value: 'silenced' }, { rep: { faction: 'wardens', respect: 6 } }, { rep: { faction: 'saints', respect: -25 } }, { trust: { npc: 'npc_md_01', by: 5 } }, { xp: 80 }, { decision: { id: 'bw_static_silenced', text: 'I gave the warden captain the Saints\' tower, and the girl who hears went to the Precinct\'s cells.' } }], next: 'static_done' }, { text: 'Forget I said it.', exit: true }] },
     static_done: { text: '"Then I know it." He puts on his coat. "She\'ll be in a cell with a blanket and no radio, which the charter calls custody and I call quiet. Lawful." He does not say the other word.', interject: [
       { companion: NINE, text: '"Custody," Nine says. The lens clicks. "The record will call it lawful. I will be noting it elsewhere."', effects: [{ approval: { companion: NINE, by: -5 } }] },
       { companion: TAMSIN, text: '"Quiet," Tamsin says. "He means a cell with no window." She looks at you the way she looks at people she is adding to a list.', effects: [{ approval: { companion: TAMSIN, by: -5 } }] },
@@ -327,11 +327,11 @@ export const d_md_lowe: DialogueDef = {
         { text: 'Think about it.', exit: true },
       ],
     },
-    pumps_ok: { text: 'He writes it himself, on the station\'s paper, under the brass clause: VARIANCE — RELIEF PUMPING — CLAUSE 14 — PRECINCT SUPPLY TO BEAR THE SHORTFALL. He signs where a captain signs and stamps it where the assessor would, with the assessor\'s own stamp, which he has never used. "Lawful," he says. "I checked." He hands it to you. "Take it to the keeper. Then come and tell me what point six tastes like in a Precinct kitchen. I will need to know."', interject: [{ companion: NINE, text: '"Clause 14," Nine says, from behind you, as the stamp comes down. "The drains are the city\'s first duty." Lowe looks at the assessor\'s plate on its chest and does not ask what it is doing out of the records office. "Lawful," he tells it.', effects: [{ approval: { companion: NINE, by: 10 } }] }], effects: [{ take: 'k_sk_schedule' }, { give: 'k_sk_variance' }, { set: 'sk_pumps', value: 'paid' }, { set: 'sk_variance_lowe' }, { trust: { npc: 'npc_md_01', by: 15 } }, { rep: { faction: 'wardens', respect: 4 } }, { xp: 150 }, { decision: { id: 'sk_variance_lowe', text: 'Captain Lowe signed a variance putting the Sink\'s drains before the Precinct\'s growth, on your asking.' } }], options: [{ text: '(Take it.)', exit: true }] },
+    pumps_ok: { text: 'He writes it himself, on the station\'s paper, under the brass clause: VARIANCE — RELIEF PUMPING — CLAUSE 14 — PRECINCT SUPPLY TO BEAR THE SHORTFALL. He signs where a captain signs and stamps it where the assessor would, with the assessor\'s own stamp, which he has never used. "Lawful," he says. "I checked." He hands it to you. "Take it to the keeper. Then come and tell me what point six tastes like in a Precinct kitchen. I will need to know."', interject: [{ companion: NINE, text: '"Clause 14," Nine says, from behind you, as the stamp comes down. "The drains are the city\'s first duty." Lowe looks at the assessor\'s plate on its chest and does not ask what it is doing out of the records office. "Lawful," he tells it.', effects: [{ approval: { companion: NINE, by: 10 } }] }], effects: [{ take: 'k_sk_schedule' }, { give: 'k_sk_variance' }, { set: 'sk_pumps', value: 'paid' }, { set: 'sk_variance_lowe' }, { trust: { npc: 'npc_md_01', by: 15 } }, { rep: { faction: 'wardens', respect: 4 } }, { xp: 150 }, { decision: { id: 'sk_variance_lowe', text: 'Captain Lowe signed a variance putting the Sink\'s drains before the Precinct\'s growth, on my asking.' } }], options: [{ text: '(Take it.)', exit: true }] },
     pumps_no: { text: '"Clause 31 is the Plan\'s. I carry out the Plan\'s." He gives you the schedule back, squared. "I grieve the other one at home. I told you that."', options: [bye] },
     dial: {
       text: '"Point eight is the notice." He takes it off the spike. "Point six is a dial that somebody turned, or that turned itself, and either way the arithmetic is wrong, and I check the arithmetic." He puts on his coat. He walks the avenue to the square with the notice held out in front of him, reads both numbers aloud to forty people and two wardens, and turns the dial to point eight with his own fingers, slowly, so the queue can see the hand. Then he writes it down.',
-      effects: [{ set: 'mk_riot_outcome', value: 'lowe' }, { time: 90 }, { xp: 120 }, { learn: 'lowe_turned_dial' }, { decision: { id: 'mk_riot_lowe', text: 'You brought Captain Lowe the standpipe\'s arithmetic, and he turned the dial himself.' } }],
+      effects: [{ set: 'mk_riot_outcome', value: 'lowe' }, { time: 90 }, { xp: 120 }, { learn: 'lowe_turned_dial' }, { decision: { id: 'mk_riot_lowe', text: 'I brought Captain Lowe the standpipe\'s arithmetic, and he turned the dial himself.' } }],
       options: [{ text: '(Walk back with him.)', exit: true }],
     },
     letter: {
@@ -522,7 +522,7 @@ export const d_md_nine: DialogueDef = {
       text: 'The hearing room: a dais, a rail, benches, and on the dais the assessor with two ledgers and Captain Lowe standing because the charter says to. "Hearing for entry and residence. Name, origin, purpose. Evidence, if any. I will say what the record suggests and the captain will say what the law requires, and they will agree, because they always do." The lens clicks. "Begin."',
       effects: [{ set: 'nine_met' }, { learn: 'nine_seen' }, { set: 'md_hearing_begun' }],
       options: [
-        { id: 'hearing.c9', text: 'Cistern 9, in the Sallow. A continuity reserve. I came east on a dead man\'s map.', next: 'origin' },
+        { id: 'hearing.c9', text: 'Cistern 9, in the Sallow. A continuity reserve. I came here on a dead man\'s map.', next: 'origin' },
       ],
     },
     origin: {
@@ -535,13 +535,13 @@ export const d_md_nine: DialogueDef = {
     },
     pass: {
       text: 'The assessor reads what you put on the rail, slowly, the lens clicking at each line, and when it has read it says nothing for long enough that Lowe shifts. Then: "The record suggests entry and residence." Lowe says, "The law requires it." They have agreed. A card comes out of the assessor\'s chest. "Citizen. Precinct. You will be fined for things you have not done yet; the desk warden will explain. Welcome is not a word in the charter. I use it anyway."',
-      effects: [...PAPERS('citizen'), ...CITIZEN, { set: 'md_hearing_pending', value: false }, { set: 'md_hearing_passed' }, { decision: { id: 'md_hearing_passed', text: 'You stood the citizenship hearing at Meridian and passed it.' } }, { rep: { faction: 'wardens', respect: 8 } }, { trust: { npc: 'npc_md_nine', by: 10 } }],
+      effects: [...PAPERS('citizen'), ...CITIZEN, { set: 'md_hearing_pending', value: false }, { set: 'md_hearing_passed' }, { decision: { id: 'md_hearing_passed', text: 'I stood the citizenship hearing at Meridian and passed it.' } }, { rep: { faction: 'wardens', respect: 8 } }, { trust: { npc: 'npc_md_nine', by: 10 } }],
       options: [{ text: '(Take the card.)', exit: true }],
     },
     pass_flag: {
       text: 'The assessor stops writing. Lowe looks at the dais. The lens reads the file it already has, which takes no time, and then the assessor does a thing it has not done in a hundred and twenty years, which is to hesitate. "ADMIT ON SIGHT. MAGISTRATE-DESIGNATE." Lowe says, "The law requires it," more slowly than before. A card comes out. "Citizen. Designate. I will be — " a click — "filing a note about this hearing in a ledger that is not this one."',
       interject: [ASH_DESIGNATE],
-      effects: [...PAPERS('flagged'), ...CITIZEN, { set: 'md_hearing_pending', value: false }, { set: 'md_flag_taken' }, { decision: { id: 'md_flagged_in', text: 'You let the file admit you to Meridian on sight, as its Magistrate-designate.' } }, { learn: 'nine_two_ledgers' }, { trust: { npc: 'npc_md_nine', by: 15 } }],
+      effects: [...PAPERS('flagged'), ...CITIZEN, { set: 'md_hearing_pending', value: false }, { set: 'md_flag_taken' }, { decision: { id: 'md_flagged_in', text: 'I let the file admit me to Meridian on sight, as its Magistrate-designate.' } }, { learn: 'nine_two_ledgers' }, { trust: { npc: 'npc_md_nine', by: 15 } }],
       options: [{ text: '(Take the card.)', exit: true }],
     },
     fail: {
@@ -553,7 +553,7 @@ export const d_md_nine: DialogueDef = {
     diary: {
       text: 'It reads the whole of it, every page, at the speed a machine reads, and then it reads the last page again at the speed a person does. "*Note that we complied. Note it somewhere that is read.*" The lens clicks. "The city\'s ledger is read by the city, which wrote the order. I will note it there, because the clause requires it." It opens the other ledger, the one under its hand, and writes for a long time. "And there. That one is read by me."',
       interject: [{ companion: TAMSIN, text: '"A fridge with a pen," Tamsin mutters. But she watches it write in the second ledger for a long time, and doesn\'t say anything else.' }],
-      effects: [{ take: 'k_c4_diary' }, { set: 'c4_diary_delivered' }, { set: 'nine_offer' }, { learn: 'nine_two_ledgers' }, { lead: 'l_nine_log' }, { trust: { npc: 'npc_md_nine', by: 25 } }, { xp: 120 }, { decision: { id: 'c4_diary_delivered', text: 'You put the last doctor of Cistern 4\'s diary in front of Assessor Nine, and it noted it somewhere that is read.' } }],
+      effects: [{ take: 'k_c4_diary' }, { set: 'c4_diary_delivered' }, { set: 'nine_offer' }, { learn: 'nine_two_ledgers' }, { lead: 'l_nine_log' }, { trust: { npc: 'npc_md_nine', by: 25 } }, { xp: 120 }, { decision: { id: 'c4_diary_delivered', text: 'I put the last doctor of Cistern 4\'s diary in front of Assessor Nine, and it noted it somewhere that is read.' } }],
       options: [{ text: 'What is the other one?', next: 'ledger' }, bye],
     },
     order: { text: '"Reserve 4. Door failed. Supply retired. Variance total." It does not need to read it; it recites. "The record suggests the order was lawful. The record suggests the door failed. The record does not suggest what the city should have done about a lawful order and a failed door, because the city did nothing, on schedule." It writes in the other ledger. "That is an error. I collect them."', interject: [{ companion: ODILE, text: '"Two sets of books," Odile says, delighted, the way one professional greets another. "My dear, I have never trusted anyone more."' }], effects: [{ set: 'nine_offer' }, { learn: 'nine_two_ledgers' }, { lead: 'l_nine_log' }, { trust: { npc: 'npc_md_nine', by: 15 } }, { xp: 60 }], options: [{ text: 'You collect errors.', next: 'ledger' }, bye] },
@@ -582,7 +582,7 @@ export const d_md_nine: DialogueDef = {
     },
     join: {
       text: 'It closes both ledgers and stands, which is a sound like a filing cabinet. "I am owned by the city, under clause 9. The city has not noticed me in forty years. The record suggests it will not notice me leave." It takes the other ledger and nothing else. "Clause 14: the drains are the city\'s first duty. I will say this often. You may tell me to stop; I will not."',
-      effects: [{ join: 'npc_md_nine' }, { set: 'nine_joined' }, NA(10), { decision: { id: 'nine_joined', text: 'Assessor Nine, a Ledger unit with an unlawful log of the Plan\'s errors, left the records office with you.' } }, { xp: 100 }],
+      effects: [{ join: 'npc_md_nine' }, { set: 'nine_joined' }, NA(10), { decision: { id: 'nine_joined', text: 'Assessor Nine, a Ledger unit with an unlawful log of the Plan\'s errors, left the records office with me.' } }, { xp: 100 }],
       options: [{ text: '(Go.)', exit: true }],
     },
     waiting: { text: '"The record suggests we were going somewhere."', again: '"The record still suggests it."', options: [{ text: 'We\'re going.', effects: [{ join: 'npc_md_nine' }], exit: true }, { text: 'Wait here a while.', exit: true }] },
@@ -679,7 +679,7 @@ export const d_md_nine: DialogueDef = {
       text: '"A deed in my own hand, with my own plate pressed into it, naming a keeper the register never heard of." The lens clicks. "Clause 3: a forged instrument is void, and its maker is a criminal. I am the only one in the city who would know it was forged." It waits.',
       again: 'It waits, the plate on its chest catching the fire.',
       options: [
-        { id: 'nine.forge.do', text: 'Write it. Nobody reads the register.', effects: [NA(-10), { set: 'nine_deed_made' }, { set: 'nine_deed_how', value: 'forged' }, DEED_DECISION('forged', 'You had Assessor Nine write its own deed, forged under its own plate.')], next: 'forge_done' },
+        { id: 'nine.forge.do', text: 'Write it. Nobody reads the register.', effects: [NA(-10), { set: 'nine_deed_made' }, { set: 'nine_deed_how', value: 'forged' }, DEED_DECISION('forged', 'I had Assessor Nine write its own deed, forged under its own plate.')], next: 'forge_done' },
         { id: 'nine.forge.no', text: 'Then don\'t. We\'ll do it lawfully.', effects: [NA(5)], next: 'forge_no' },
       ],
     },
@@ -701,9 +701,9 @@ export const d_md_nine: DialogueDef = {
       text: 'Three names would be lawful, it says, and lists them as it lists drain grades: its own, under a clause nobody wrote; yours, as the one who has kept it on the road; or the city\'s, by default, which is what the schedule expects.',
       again: 'Three lawful names. The pen waits over the line.',
       options: [
-        { id: 'nine.name.self', text: 'Yours. Unit 9, keeper of itself.', effects: [NA(10), { set: 'nine_deed', value: 'self' }, DEED_DECISION('self', 'Assessor Nine\'s deed names Unit 9 as its own keeper, on your advice.')], next: 's3_self' },
-        { id: 'nine.name.player', text: 'Mine. I\'ll keep you.', effects: [{ set: 'nine_deed', value: 'player' }, DEED_DECISION('player', 'Assessor Nine\'s deed names you as its keeper.')], next: 's3_player' },
-        { id: 'nine.name.city', text: 'The city\'s. It\'s lawful, and it\'s what the schedule expects.', effects: [NA(-5), { set: 'nine_deed', value: 'city' }, DEED_DECISION('city', 'Assessor Nine\'s deed went back to the city, on your advice.')], next: 's3_city' },
+        { id: 'nine.name.self', text: 'Yours. Unit 9, keeper of itself.', effects: [NA(10), { set: 'nine_deed', value: 'self' }, DEED_DECISION('self', 'Assessor Nine\'s deed names Unit 9 as its own keeper, on my advice.')], next: 's3_self' },
+        { id: 'nine.name.player', text: 'Mine. I\'ll keep you.', effects: [{ set: 'nine_deed', value: 'player' }, DEED_DECISION('player', 'Assessor Nine\'s deed names me as its keeper.')], next: 's3_player' },
+        { id: 'nine.name.city', text: 'The city\'s. It\'s lawful, and it\'s what the schedule expects.', effects: [NA(-5), { set: 'nine_deed', value: 'city' }, DEED_DECISION('city', 'Assessor Nine\'s deed went back to the city, on my advice.')], next: 's3_city' },
       ],
     },
     s3_self: { text: '"Keeper: Unit 9." It writes it slowly, every letter a separate decision. "The charter has no clause for a thing that owns itself. I will be the first entry under a clause nobody wrote." The lens clicks. "When R31 comes, the schedule will find an asset with a keeper, and the keeper will decline."', again: '"Unit 9," it says, quietly, to the deed.', options: [{ text: '(Wait.)', if: NINE_AT(35), next: 's3_log' }, { text: '(Wait.)', if: NINE_AT(undefined, 34), next: 's3_end' }] },
@@ -713,7 +713,7 @@ export const d_md_nine: DialogueDef = {
       text: 'It opens its chest, which you did not know held books, and takes out a third: a fair copy, in the city\'s hand, of every error since R4, four hundred and eleven of them and the dates. "Somewhere it will be read," it says. "That was the other thing I wanted. I would like you to have it before R31, in case I do not."',
       again: 'The fair copy, held out across the fire.',
       options: [
-        { id: 'nine.log.take', text: '(Take it.)', effects: [{ set: 'nine_log_given' }, { learn: 'nine_log_copy' }, { decision: { id: 'nine_log_given', text: 'Assessor Nine gave you a fair copy of its log of every forecast that failed.' } }], exit: true },
+        { id: 'nine.log.take', text: '(Take it.)', effects: [{ set: 'nine_log_given' }, { learn: 'nine_log_copy' }, { decision: { id: 'nine_log_given', text: 'Assessor Nine gave me a fair copy of its log of every forecast that failed.' } }], exit: true },
         { id: 'nine.log.keep', text: 'Keep it. Read it to me yourself, when it matters.', effects: [{ set: 'nine_log_kept' }, NA(5)], next: 's3_kept' },
       ],
     },
@@ -722,7 +722,7 @@ export const d_md_nine: DialogueDef = {
     s3_cold: {
       text: '"Keeper: the city." It shows you the line, already written and stamped. "I did not ask you. The record suggests you would not have liked the question, or I would not have liked the answer." It puts the deed in the city\'s ledger. "R31. I will finish the file before."',
       again: 'The deed is in the city\'s ledger, stamped.',
-      effects: [{ set: 'nine_deed', value: 'city' }, DEED_DECISION('city', 'Assessor Nine wrote the city into its own deed, without asking you.')],
+      effects: [{ set: 'nine_deed', value: 'city' }, DEED_DECISION('city', 'Assessor Nine wrote the city into its own deed, without asking me.')],
       options: [{ text: 'Rest.', exit: true }],
     },
 
@@ -764,13 +764,13 @@ export const d_md_nine: DialogueDef = {
     s4_cold: {
       text: '"I will answer." It does not look up from the city\'s ledger. "You need not ask what I will do. I will do what is lawful."',
       again: 'It does not look up.',
-      effects: [{ set: 'nine_stance', value: 'deputy' }, { decision: { id: 'nine_stance', text: 'Assessor Nine will answer the city\'s call and do what is lawful. It did not ask your advice.' } }],
+      effects: [{ set: 'nine_stance', value: 'deputy' }, { decision: { id: 'nine_stance', text: 'Assessor Nine will answer the city\'s call and do what is lawful. It did not ask my advice.' } }],
       options: [{ text: 'Rest.', exit: true }],
     },
 
     // lighter talk, by where the story is
     owner: { text: '"The city. Clause 9. Except that the city is a thing under a tower and a charter and a Plan, and none of those has ever signed anything, and the record suggests — " a long click — "that a thing nobody signed for is a thing nobody owns. I would like a deed. I would like to know whose name to put on it. I will not say this again until I have more to say."', again: '"I said I would not say it again," it says.', effects: [{ learn: 'nine_owner_hint' }, NA(5)], options: NINE_BACK },
-    errors: { text: '"Round the people on your map." It does not look at your pack; it does not need to. "The Plan is very good. It is wrong about perhaps one person in four hundred, and those people are almost all on a list a dead man carried west, and you are the top of it. I find that interesting. I have stopped saying I am not permitted to."', again: '"One in four hundred," it says. "Round you."', effects: [{ learn: 'nine_errors_hint' }, NA(5)], options: NINE_BACK },
+    errors: { text: '"Round the people on your map." It does not look at your pack; it does not need to. "The Plan is very good. It is wrong about perhaps one person in four hundred, and those people are almost all on a list a dead man carried off, and you are the top of it. I find that interesting. I have stopped saying I am not permitted to."', again: '"One in four hundred," it says. "Round you."', effects: [{ learn: 'nine_errors_hint' }, NA(5)], options: NINE_BACK },
     lens: { text: '"It is on the record." The lens turns to you, crack and all. "R12. A stone, at the Wall, thrown by a man the record had forecast would be grateful. I logged the man. A new lens would be a new record of the city, and the old one would be lost." A click, slightly off true. "I prefer to see it through the error."', again: 'The cracked lens, turned to the fire.', options: NINE_BACK },
     drains: {
       text: '"Clause 14." It settles, which it does badly. "Meridian has nine hundred and forty kilometres of drain, six hundred and eleven of them pre-Burn and two hundred and two blocked, and the Sink takes the overflow of all of them every spring, because water goes down and the Sink is down." It has not paused. "A city is a thing that decides where its water goes. Everything else is detail. Shall I go on?"',
@@ -831,7 +831,7 @@ export const d_md_nine: DialogueDef = {
     },
     back: {
       text: '"Wrong." It considers the word. "That is an error. You have logged it yourself, aloud, which is the only way I accept them." It takes the other ledger and stands. "I will append your statement to the grounds. Clause 14: the drains are the city\'s first duty. I will say it often."',
-      effects: [NA(30), { join: 'npc_md_nine' }, { set: 'nine_left', value: false }, { decision: { id: 'nine_back', text: 'You asked Assessor Nine back, aloud, and it came.' } }],
+      effects: [NA(30), { join: 'npc_md_nine' }, { set: 'nine_left', value: false }, { decision: { id: 'nine_back', text: 'I asked Assessor Nine back, aloud, and it came.' } }],
       options: [{ text: '(Go.)', exit: true }],
     },
     back_no: { text: '"The record suggests you are sorry you were seen, not sorry you did it." It turns a page. "Ask again when the record has changed."', again: 'It turns a page.', options: [{ text: '(Leave it.)', exit: true }] },

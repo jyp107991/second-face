@@ -2,7 +2,7 @@ import type { NpcDef } from '../../engine/npc/defs';
 
 /**
  * The Skirts under Halcyon (B4a): the debtors' town on the old ski runs below the caldera's rim. Number Six and the
- * Shift's strike, the Lodge, Footgate and the Contract Office, the Window, Provision and the Weighhouse, Nursery, the
+ * Shift's strike, the Lodge, Footgate and the Contract Office, the pay office, Provision and the Weighhouse, Nursery, the
  * Pond, Two-Twelve. The Concern's own people wear clean synthetics (the megacity's rich: contract citizens); everyone
  * else is salvaged, patched, re-dyed. Story notes: story/STORY_PLAN_SECRET.md, Build notes — B4; Kes: U8_kes_SECRET.md.
  */
@@ -13,7 +13,7 @@ const clean = { team: 'concern', settlement: 'skirts', faction: 'concern', role:
 
 export const SKIRTS_NPCS: NpcDef[] = [
   {
-    // the seventh companion (U8): a grid-hand at the Window with a Concern port at her nape
+    // the seventh companion (U8): a grid-hand at the pay office with a Concern port at her nape
     id: 'npc_hs_01', name: 'Kes Oyelaran', look: { seed: 4101, frame: 'narrow', age: 26, ancestry: 'west_african', over: { hair: { style: 'paint_coils', color: 0x15100c }, weathering: 0.3, scars: ['chin_nick'] } }, role: 'tech',
     level: 7, ...SK, courage: 70, dialogue: 'd_hs_kes', faction: 'the_shift', attrs: { wits: 9, reflex: 7, senses: 7, presence: 6, brawn: 4, grit: 5 }, skills: { science: 60, security: 50, mechanics: 40, arc: 35, stealth: 35, speech: 35 }, tolls: 8,
     equip: ['w_arc_pistol'], inventory: [['a_cell', 6], ['c_bitters', 1], ['c_tin', 1]],
@@ -25,7 +25,7 @@ export const SKIRTS_NPCS: NpcDef[] = [
     id: 'npc_hs_02', name: 'Maren Okafor', look: { seed: 4102, frame: 'narrow', age: 44, ancestry: 'west_african', over: { hair: { style: 'paint_cornrows', color: 0x1a1612 }, weathering: 0.6 } }, role: 'labourer',
     level: 6, ...SK, courage: 80, dialogue: 'd_hs_maren', faction: 'the_shift', attrs: { presence: 9, wits: 8, grit: 7, brawn: 5 }, skills: { speech: 65, survival: 40, mechanics: 45, explosives: 30 }, tolls: 20,
     schedule: [{ from: 6, to: 18, spot: 'picket', activity: 'work' }, { from: 18, to: 23, spot: 'lodge_maren', activity: 'idle' }, sleep('lodge_maren', 23, 6)],
-    barks: ['No lamps down.', 'We go up together or we don\'t go up.', 'Eleven. I can say the names. Ask me.', 'The Window can cut the ration. It can\'t cut the soup.'],
+    barks: ['No lamps down.', 'We go up together or we don\'t go up.', 'Eleven. I can say the names. Ask me.', 'The pay office can cut the ration. It can\'t cut the soup.'],
   },
   {
     id: 'npc_hs_03', name: 'Rafe Ansel', look: { seed: 4103, frame: 'broad', age: 31, ancestry: 'mediterranean', over: { hair: { style: 'cut_crop', color: 0x1e1812 }, facialHair: 'stubble_heavy', weathering: 0.55, scars: ['brow_cut'] } }, role: 'labourer',
@@ -68,7 +68,7 @@ export const SKIRTS_NPCS: NpcDef[] = [
     surgeon: { stock: ['ch_arm_breaker', 'ch_eye_heat', 'ch_skin_plate', 'ch_legs_spring'], fee: 30 },
     merchant: { faction: 'menders', buys: ['junk', 'tool', 'misc', 'consumable'], cash: 180, restockDays: 6, markup: 1.4, stock: [['u_holdfast', 6], ['u_powercell', 3], ['c_bandage', 4], ['c_stillwater', 2]] },
     schedule: [{ from: 6, to: 23, spot: 'lev', activity: 'work' }, sleep('lev_cot', 23, 6)],
-    barks: ['Dark work. No channel, no warranty, no Window.', 'Nine years I carried holdfast up there. I know what a body\'s worth by the piece.', 'Sit still or I charge double.'],
+    barks: ['Dark work. No channel, no warranty, no pay office.', 'Nine years I carried holdfast up there. I know what a body\'s worth by the piece.', 'Sit still or I charge double.'],
   },
   {
     id: 'npc_hs_09', name: 'Nils Haber', look: { seed: 4109, frame: 'broad', age: 22, ancestry: 'north_european', over: { hair: { style: 'cut_messy', color: 0x7a5a38 }, facialHair: 'stubble_light', weathering: 0.4 } }, role: 'labourer',
@@ -103,7 +103,7 @@ export const SKIRTS_NPCS: NpcDef[] = [
     id: 'npc_hs_14', name: 'Orrin Yazzie', look: { seed: 4114, frame: 'broad', age: 63, ancestry: 'indigenous_american', over: { hair: { style: 'ponytail01', color: 0x8a8682 }, weathering: 0.7 } }, role: 'labourer',
     level: 3, ...SK, courage: 60, dialogue: 'd_hs_tomas', faction: 'the_shift', attrs: { grit: 8, wits: 7 }, skills: { mechanics: 60, survival: 40 }, tolls: 6,
     schedule: [{ from: 0, to: 24, spot: 'cage_man', activity: 'work' }],
-    barks: ['Thirty years on this winch. I run it for the Shift.', 'Cage doesn\'t move without me. Clean know it.', 'She talks before she goes. A roof. You learn to hear it.'],
+    barks: ['Thirty years on this winch. I run it for the Shift.', 'Cage doesn\'t move without me. The greys know it.', 'She talks before she goes. A roof. You learn to hear it.'],
   },
   {
     id: 'npc_hs_15', name: 'Rosa Iqbal', look: { seed: 4115, frame: 'narrow', age: 46, ancestry: 'south_asian', over: { hair: { style: 'elvs_unkempt_french_braid', color: 0x2a221c }, weathering: 0.45 } }, role: 'trader',
@@ -113,11 +113,11 @@ export const SKIRTS_NPCS: NpcDef[] = [
     barks: ['Lampblack. Coal dust and a door that shuts.', 'Dust table\'s open. Bring something you\'d miss.', 'Strike pours are half. Everyone else pays.'],
   },
   {
-    // the Pond's champion: fists only, the Pond's rule; his company arm is the Window's to switch off
+    // the Pond's champion: fists only, the Pond's rule; his company arm is the pay office's to switch off
     id: 'npc_hs_16', name: 'Jun Baek', look: { seed: 4116, frame: 'broad', age: 29, ancestry: 'east_asian', over: { hair: { style: 'cut_crop', color: 0x0e0c0a }, weathering: 0.5, scars: ['lip_split', 'brow_cut'] } }, role: 'labourer',
     level: 6, ...SK, courage: 80, dialogue: 'd_hs_baek', attrs: { brawn: 8, reflex: 8, grit: 8 }, skills: { melee: 65, survival: 30 }, tolls: 30,
     schedule: [{ from: 16, to: 24, spot: 'pond_ring', activity: 'idle' }, { from: 0, to: 16, spot: 'pond_ring', activity: 'away' }],
-    barks: ['No chrome in the Pond. They switch mine off for me, if I\'m behind on the Window.', 'Ten scrip says you won\'t get up twice.', 'I dig all day. I fight all night. Sleep\'s for contract citizens.'],
+    barks: ['No chrome in the Pond. They switch mine off for me, if I\'m behind with the pay office.', 'Ten scrip says you won\'t get up twice.', 'I dig all day. I fight all night. Sleep\'s for contract citizens.'],
   },
   {
     id: 'npc_hs_17', name: 'Mercy Adjei', look: { seed: 4117, frame: 'narrow', age: 41, ancestry: 'west_african', over: { hair: { style: 'coily_twa', color: 0x15110d }, weathering: 0.35 } }, role: 'trader',
@@ -126,7 +126,7 @@ export const SKIRTS_NPCS: NpcDef[] = [
     schedule: [{ from: 7, to: 21, spot: 'mercy', activity: 'trade' }, { from: 21, to: 7, activity: 'away' }],
     barks: ['Provision. Prices on the board.', 'Outsiders pay in Tolls, at the outsider\'s price.', 'Don\'t look at me. I pay the same board.'],
   },
-  // the Clean: the Concern's security, in grey that stays clean
+  // the greys: the Concern's security, in grey that stays clean
   { id: 'npc_hs_g1', name: 'Guard', look: { seed: 4121, frame: 'broad', age: 33, ancestry: 'north_european', over: { hair: { style: 'paint_buzz', color: 0x3a3028 } } }, ...clean, level: 6, dialogue: 'd_hs_clean', equip: ['w_smg9', 'r_riot'], inventory: [['a_9mm', 20]], schedule: [{ from: 6, to: 22, spot: 'clean_cage', activity: 'work' }, { from: 22, to: 6, spot: 'clean_cage_night', activity: 'sleep' }], barks: ['The pit is closed. Unsafe ground.', 'Step back from the cage.'] },
   { id: 'npc_hs_g2', name: 'Guard', look: { seed: 4122, frame: 'narrow', age: 29, ancestry: 'east_asian', over: { hair: { style: 'ponytail01', color: 0x0e0c0a } } }, ...clean, level: 6, dialogue: 'd_hs_clean', equip: ['w_smg9', 'r_riot'], inventory: [['a_9mm', 20]], schedule: [{ from: 0, to: 24, spot: 'gate_a', activity: 'work' }], barks: ['Contracts and the Board\'s guests.', 'Face to the lens.'] },
   { id: 'npc_hs_g3', name: 'Guard', look: { seed: 4123, frame: 'broad', age: 41, ancestry: 'latin_american', over: { hair: { style: 'cut_crop', color: 0x1a1410 } } }, ...clean, level: 6, dialogue: 'd_hs_clean', equip: ['w_smg9', 'r_riot'], inventory: [['a_9mm', 20]], schedule: [{ from: 0, to: 24, spot: 'freight_gate', activity: 'work' }], barks: ['Freight. Not people.', 'Move along.'] },

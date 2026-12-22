@@ -216,6 +216,7 @@ namespace SecondFace.Tests
         [UnityTest, Timeout(1800000)]
         public IEnumerator TheCompanyFollowsFightsWaitsAndLeaves()
         {
+            using var heard = new StoryErrors();
             Bootstrap boot = null;
             yield return Boot(b => boot = b);
             var walk = boot.Walkabout;
@@ -388,6 +389,7 @@ namespace SecondFace.Tests
             Assert.That(standing, Is.Empty, "no body of theirs near the player");
             yield return Wait(1.5f);
             Assert.That(HudShown(boot), Is.EqualTo(1), "the strip is the player's alone");
+            heard.None();
         }
     }
 }

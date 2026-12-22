@@ -21,3 +21,7 @@ core/**/obj/
 
 # the scene the Unity test runner writes while it runs
 unity/Assets/InitTestScene*
+
+# written by the tests and tools; they name the story's events, so they stay out of the repository
+docs/qa/fights.txt
+docs/qa/pacing.txt

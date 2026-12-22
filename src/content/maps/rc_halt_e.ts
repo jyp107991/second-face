@@ -409,6 +409,17 @@ export const rc_halt_e: MapDef = {
       x: 25,
       y: 15,
       facing: 2
+    },
+    {
+      def: "npc_sq_05",
+      id: "sq_perrine_he",
+      x: 24,
+      y: 22,
+      facing: 2,
+      if: {
+        flag: "rc_shares",
+        eq: "run"
+      }
     }
   ],
   triggers: [

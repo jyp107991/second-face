@@ -9,7 +9,7 @@ using SecondFace.Core.World;
 
 namespace SecondFace.Core.Quest
 {
-    public sealed class JournalObjective { public string Text; public bool Done; public bool Optional; }
+    public sealed class JournalObjective { public string Text; public bool Done; public bool Optional; public ObjectivePlace At; }
     public sealed class JournalEntry { public string Id; public string Title; public string Status; public List<string> Log; public List<JournalObjective> Objectives; }
 
     /// <summary>
@@ -109,7 +109,7 @@ namespace SecondFace.Core.Quest
                 if (s.Objectives != null)
                     foreach (var o in s.Objectives)
                         if (o.Hidden != true || q.Done.Contains(o.Id))
-                            entry.Objectives.Add(new JournalObjective { Text = o.Text, Done = q.Done.Contains(o.Id), Optional = o.Optional == true });
+                            entry.Objectives.Add(new JournalObjective { Text = o.Text, Done = q.Done.Contains(o.Id), Optional = o.Optional == true, At = o.At });
                 outList.Add(entry);
             }
             return outList;

@@ -599,7 +599,7 @@ export const tollhouse: MapDef = {
       to: {
         worldMap: true
       },
-      label: "The highway west"
+      label: "The highway, down to Shale"
     },
     {
       x: 63,
@@ -609,7 +609,7 @@ export const tollhouse: MapDef = {
       to: {
         worldMap: true
       },
-      label: "The highway east",
+      label: "The highway, on to Ninebridge",
       if: {
         flag: "th_passed"
       }
@@ -895,6 +895,60 @@ export const tollhouse: MapDef = {
       facing: 1
     },
     {
+      def: "npc_sq_15",
+      x: 28,
+      y: 23,
+      facing: 3,
+      if: {
+        all: [
+          {
+            flag: "a3_open"
+          },
+          {
+            not: {
+              flag: "th_fight"
+            }
+          }
+        ]
+      }
+    },
+    {
+      def: "npc_sq_17",
+      x: 27,
+      y: 21,
+      facing: 3,
+      if: {
+        all: [
+          {
+            flag: "a3_open"
+          },
+          {
+            not: {
+              flag: "th_fight"
+            }
+          }
+        ]
+      }
+    },
+    {
+      def: "npc_sq_18",
+      x: 27,
+      y: 26,
+      facing: 3,
+      if: {
+        all: [
+          {
+            flag: "a3_open"
+          },
+          {
+            not: {
+              flag: "th_fight"
+            }
+          }
+        ]
+      }
+    },
+    {
       def: "npc_rd_02",
       id: "raid_vasha",
       schedule: [],
@@ -982,7 +1036,7 @@ export const tollhouse: MapDef = {
       y: 20,
       w: 5,
       h: 8,
-      text: "Tollhouse 9. A wall of poured concrete across the old highway, a tower with a lamp, and a gate with two sets of sandbags. Everything east of here is somebody's.",
+      text: "Tollhouse 9. A wall of poured concrete across the old highway, a tower with a lamp, and a gate with two sets of sandbags. Everything past here is somebody's.",
       effects: [
         {
           learn: "seen_tollhouse"
@@ -1075,7 +1129,7 @@ export const tollhouse: MapDef = {
         {
           decision: {
             id: "th_fought_through",
-            text: "You went through Tollhouse 9 without a stamp, over the people who sell them."
+            text: "I went through Tollhouse 9 without a stamp, over the people who sell them."
           }
         },
         {
@@ -1104,7 +1158,7 @@ export const tollhouse: MapDef = {
           }
         ]
       },
-      text: "The highway runs on east. The guard at the far posts looks for a stamp you do not have."
+      text: "The highway runs on. The guard at the far posts looks for a stamp you do not have."
     },
     {
       id: "yard",

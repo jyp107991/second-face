@@ -14,19 +14,19 @@ import { A, AMBUSH, ASH, BANDITS, HALTS_PAID, IN, ILYA, KES, NIGHT, NINE, ODILE,
 const STOCK = (v: string, text: string, extra: Effect[]): Effect[] => [{ set: 'rc_stock', value: v }, ...extra, { decision: { id: 'rc_stock', text } }];
 /** Freed by the player's hand: Joaquin stays at West Halt with his aunt; West Halt trusts the player. */
 const FREED: Effect[] = [{ set: 'rc_joaquin', value: 'home' }, { set: 'rc_hw_trust' }, A(WREN, 10), A(TAMSIN, 5), { memory: { npc: 'npc_rc_02', tag: 'freed_joaquin', valence: 40, strength: 80 } }];
-export const STOCK_OPENFIELD: Effect[] = STOCK('openfield', 'You walked the twelve from West Halt\'s tower south to Openfield in the night, and the Choir took them in. Joaquin Ortega stayed at West Halt.', [
+export const STOCK_OPENFIELD: Effect[] = STOCK('openfield', 'I walked the twelve from West Halt\'s tower south to Openfield in the night, and the Choir took them in. Joaquin Ortega stayed at West Halt.', [
   ...FREED, { xp: 200 }, A(ASH, 10), A(KES, 3),
   { news: { tag: 'rc_twelve_openfield', text: 'twelve people off the Ninebridge block walked into Openfield in the night with no paper, and the Choir fed them', valence: 4, size: 5, at: 'openfield' } },
 ]);
-export const STOCK_FORGED: Effect[] = STOCK('forged', 'You forged discharges for the twelve in West Halt\'s tower. They went down the Line as people who owe nobody anything; Joaquin Ortega stayed at West Halt.', [
+export const STOCK_FORGED: Effect[] = STOCK('forged', 'I forged discharges for the twelve in West Halt\'s tower. They went down the Line as people who owe nobody anything; Joaquin Ortega stayed at West Halt.', [
   ...FREED, { give: 'k_rc_discharges' }, { xp: 180 },
   { news: { tag: 'rc_twelve_free', text: 'twelve debtors bound for the Concern got off the Line at West Halt with discharges in their hands', valence: 3, size: 4, at: 'west_halt' } },
 ]);
-export const STOCK_BOUGHT: Effect[] = STOCK('bought', 'You bought out the paper on the twelve in West Halt\'s tower at the Concern\'s desk at Yard Nine. Four of them stayed at West Halt to keep its length; Joaquin Ortega stayed home.', [
+export const STOCK_BOUGHT: Effect[] = STOCK('bought', 'I bought out the paper on the twelve in West Halt\'s tower at the Concern\'s desk at Yard Nine. Four of them stayed at West Halt to keep its length; Joaquin Ortega stayed home.', [
   ...FREED, { give: 'k_rc_discharges' }, { xp: 150 },
   { news: { tag: 'rc_twelve_bought', text: 'somebody bought twelve debtors off the Concern\'s paper at Yard Nine and let them go; four are laying track at West Halt', valence: 4, size: 4, at: 'west_halt' } },
 ]);
-export const STOCK_SOLD: Effect[] = STOCK('sold', 'You told the Concern\'s man at Yard Nine where the twelve were hiding, for fifteen Tolls a head.', [
+export const STOCK_SOLD: Effect[] = STOCK('sold', 'I told the Concern\'s man at Yard Nine where the twelve were hiding, for fifteen Tolls a head.', [
   { give: 'tolls', count: 180 }, A(WREN, -30), A(ASH, -20), A(TAMSIN, -20), A(KES, -20), A(ILYA, -5),
   { memory: { npc: 'npc_rc_02', tag: 'sold_joaquin', valence: -80, strength: 100 } }, { memory: { npc: 'npc_rc_09', tag: 'sold_twelve', valence: -60, strength: 90 } },
 ]);
@@ -466,7 +466,7 @@ export const d_rc_kettle_night: DialogueDef = {
       interject: [{ companion: WREN, text: '"Nice lamp," Wren says. Chela looks at her, and at the burn on her hand, and lowers the rifle the rest of the way. "Dogs?" "Was." "Then you know."', effects: [A(WREN, 2)] }],
       options: [
         { id: 'night.why', text: 'Why do you do it?', next: 'why' },
-        { id: 'night.fire2', text: '(Open fire.)', effects: AMBUSH('at Kettle Cut, after she had told you her name'), exit: true },
+        { id: 'night.fire2', text: '(Open fire.)', effects: AMBUSH('at Kettle Cut, after she had told me her name'), exit: true },
         { text: '(Go back up the bank.)', exit: true },
       ],
     },
@@ -483,12 +483,12 @@ export const d_rc_kettle_night: DialogueDef = {
 // ---------------------------------------------------------------- East Halt: the east length
 
 const EAST = (v: string, text: string, extra: Effect[] = []): Effect[] => [{ set: 'rc_east', value: v }, ...extra, { decision: { id: 'rc_east', text } }];
-export const EAST_STOPPED = EAST('stopped', 'You talked East Halt\'s keeper out of throwing the through off the rails at her halt. She tightened the bolts on the east length herself.', [{ xp: 120 }, A(TAMSIN, 3), A(ASH, 3)]);
+export const EAST_STOPPED = EAST('stopped', 'I talked East Halt\'s keeper out of throwing the through off the rails at her halt. She tightened the bolts on the east length herself.', [{ xp: 120 }, A(TAMSIN, 3), A(ASH, 3)]);
 export const EAST_STOOD_DOWN = EAST('stood_down', 'Once the trains stopped at the halts again, East Halt\'s keeper tightened the bolts she had loosened on the east length, and never said why.', [{ xp: 60 }]);
-export const EAST_FIXED = EAST('fixed', 'You tightened the loosened bolts on East Halt\'s east length yourself, at night, and said nothing.', [{ xp: 100 }, A(NINE, 2)]);
-export const EAST_TOLD = EAST('told', 'You told the stationmaster that East Halt\'s keeper was loosening her own track. His watch put her off the Line.', [{ set: 'rc_imani', value: 'gone' }, { rep: { faction: 'tollmen', respect: 3 } }, A(WREN, -5), A(ASH, -5),
+export const EAST_FIXED = EAST('fixed', 'I tightened the loosened bolts on East Halt\'s east length myself, at night, and said nothing.', [{ xp: 100 }, A(NINE, 2)]);
+export const EAST_TOLD = EAST('told', 'I told the stationmaster that East Halt\'s keeper was loosening her own track. His watch put her off the Line.', [{ set: 'rc_imani', value: 'gone' }, { rep: { faction: 'tollmen', respect: 3 } }, A(WREN, -5), A(ASH, -5),
   { news: { tag: 'rc_imani_off', text: 'East Halt\'s keeper was put off the Line for loosening her own length; East Halt has thirteen people now', valence: -2, size: 4, at: 'east_halt' } }]);
-export const EAST_HELPED = EAST('helped', 'You helped East Halt\'s keeper loosen the east length, so that the Concern\'s through would come off the rails at her halt.', [{ rep: { faction: 'concern', respect: -5 } }, A(ASH, -10), A(TAMSIN, -10), A(ILYA, -5), A(WREN, 3)]);
+export const EAST_HELPED = EAST('helped', 'I helped East Halt\'s keeper loosen the east length, so that the Concern\'s through would come off the rails at her halt.', [{ rep: { faction: 'concern', respect: -5 } }, A(ASH, -10), A(TAMSIN, -10), A(ILYA, -5), A(WREN, 3)]);
 
 const STOP_MODS = [
   { if: HALTS_PAID, dc: -15, why: 'the trains stop at the halts again, and pay' },
@@ -640,7 +640,7 @@ export const d_rc_cutting: DialogueDef = {
       text: [
         { if: { flag: 'rc_willem_dead' }, text: 'The through on its side in the cutting east of the halt, nineteen cars in a broken zigzag and the engine at the bottom of it. East Halt\'s people are carrying crates up out of the cars in a line. There is a guild stake at the cutting\'s mouth: WILLEM VISSER — DRIVER.' },
         { if: { flag: 'rc_derailed' }, text: 'The through on its side in the cutting east of the halt, nineteen cars in a broken zigzag, the engine nose-down in the ditch at walking pace, its cab empty: Willem took it slow and jumped. East Halt\'s people are carrying crates up out of the cars in a line, and a guild gang is already re-laying the rails.' },
-        { text: 'East of the platform the Line goes into a cutting toward the Teeth, and a track goes south out of it to the mines. A good place for a train to be going fast.' },
+        { text: 'East of the platform the Line goes into a cutting toward the Teeth, and a track goes off it to the mines. A good place for a train to be going fast.' },
       ],
       again: 'The cutting east.',
       options: [leave],

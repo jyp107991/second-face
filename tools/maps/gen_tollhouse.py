@@ -71,6 +71,7 @@ fill(48, 29, 60, 44, 'r')
 fill(37, 18, 40, 20, 'm')
 
 rows = [''.join(r) for r in g]
+PAY = {'all': [{'flag': 'a3_open'}, {'not': {'flag': 'th_fight'}}]}
 
 props = [
     # the gate: sandbags, lamps, the rates board
@@ -133,8 +134,8 @@ tollhouse = {
         {'id': 'inside', 'x': 40, 'y': 23, 'facing': 1},
     ],
     'exits': [
-        {'x': 0, 'y': 22, 'w': 1, 'h': 4, 'to': {'worldMap': True}, 'label': 'The highway west'},
-        {'x': 63, 'y': 22, 'w': 1, 'h': 4, 'to': {'worldMap': True}, 'label': 'The highway east', 'if': {'flag': 'th_passed'}},
+        {'x': 0, 'y': 22, 'w': 1, 'h': 4, 'to': {'worldMap': True}, 'label': 'The highway, down to Shale'},
+        {'x': 63, 'y': 22, 'w': 1, 'h': 4, 'to': {'worldMap': True}, 'label': 'The highway, on to Ninebridge', 'if': {'flag': 'th_passed'}},
     ],
     'talk': {
         'ledger_desk': {'dialogue': 'd_th_ledger', 'name': 'The toll ledger'},
@@ -168,6 +169,8 @@ tollhouse = {
         {'def': 'npc_th_07', 'x': 10, 'y': 36, 'facing': 1},
         {'def': 'npc_th_g1', 'x': 28, 'y': 19, 'facing': 2}, {'def': 'npc_th_g2', 'x': 33, 'y': 25, 'facing': 3},
         {'def': 'npc_th_g3', 'x': 42, 'y': 17, 'facing': 2}, {'def': 'npc_th_g4', 'x': 57, 'y': 23, 'facing': 1},
+        # Act 3: the ones on the west side of the bar (side quest q_a3_pay)
+        {'def': 'npc_sq_15', 'x': 28, 'y': 23, 'facing': 3, 'if': PAY}, {'def': 'npc_sq_17', 'x': 27, 'y': 21, 'facing': 3, 'if': PAY}, {'def': 'npc_sq_18', 'x': 27, 'y': 26, 'facing': 3, 'if': PAY},
         # The Dogs, if you brought them: they wait at the west verge until the gate talk turns to a fight.
         {'def': 'npc_rd_02', 'id': 'raid_vasha', 'schedule': [], 'x': 12, 'y': 21, 'facing': 1, 'if': {'all': [{'flag': 'rd_raid_agreed'}, {'not': {'flag': 'th_raided'}}]}},
         {'def': 'npc_rd_g2', 'id': 'raid_d1', 'schedule': [], 'x': 11, 'y': 26, 'facing': 1, 'if': {'all': [{'flag': 'rd_raid_agreed'}, {'not': {'flag': 'th_raided'}}]}},
@@ -175,15 +178,15 @@ tollhouse = {
         {'def': 'npc_rd_g6', 'id': 'raid_d3', 'schedule': [], 'x': 10, 'y': 20, 'facing': 1, 'if': {'all': [{'flag': 'rd_raid_agreed'}, {'not': {'flag': 'th_raided'}}]}},
     ],
     'triggers': [
-        {'id': 'arrive_w', 'x': 1, 'y': 20, 'w': 5, 'h': 8, 'text': 'Tollhouse 9. A wall of poured concrete across the old highway, a tower with a lamp, and a gate with two sets of sandbags. Everything east of here is somebody\'s.', 'effects': [{'learn': 'seen_tollhouse'}]},
+        {'id': 'arrive_w', 'x': 1, 'y': 20, 'w': 5, 'h': 8, 'text': 'Tollhouse 9. A wall of poured concrete across the old highway, a tower with a lamp, and a gate with two sets of sandbags. Everything past here is somebody\'s.', 'effects': [{'learn': 'seen_tollhouse'}]},
         {'id': 'arrive_e', 'x': 58, 'y': 20, 'w': 5, 'h': 8, 'text': 'Tollhouse 9, from the inside. The wall looks the same from both sides, which is the point.', 'effects': [{'learn': 'seen_tollhouse'}]},
         {'id': 'gate', 'x': 30, 'y': 21, 'w': 2, 'h': 6, 'once': False, 'if': {'not': {'flag': 'th_admitted'}}, 'effects': [{'event': 'dialogue', 'data': {'tree': 'd_th_gate', 'name': 'The gate'}}]},
         # (the links are shut ground: either side of them is what is come to)
         {'id': 'fence', 'x': 29, 'y': 4, 'w': 4, 'h': 3, 'once': False, 'if': {'not': {'flag': 'th_passed'}}, 'effects': [{'event': 'dialogue', 'data': {'tree': 'd_th_fence', 'name': 'The chain-link'}}]},
         # (whoever fought the gate is through: nobody at the far posts is asking for a stamp)
         {'id': 'east_fought', 'x': 58, 'y': 20, 'w': 5, 'h': 7, 'if': {'all': [{'not': {'flag': 'th_passed'}}, {'flag': 'th_fight'}]}, 'text': 'The far posts. Nobody is standing at them. The stamp is on its string by the empty chair, swinging a little.',
-         'effects': [{'set': 'th_passed'}, {'set': 'th_fought_through'}, {'decision': {'id': 'th_fought_through', 'text': 'You went through Tollhouse 9 without a stamp, over the people who sell them.'}}, {'xp': 60}]},
-        {'id': 'east_block', 'x': 62, 'y': 22, 'w': 1, 'h': 4, 'once': False, 'if': {'all': [{'not': {'flag': 'th_passed'}}, {'not': {'flag': 'th_fight'}}]}, 'text': 'The highway runs on east. The guard at the far posts looks for a stamp you do not have.'},
+         'effects': [{'set': 'th_passed'}, {'set': 'th_fought_through'}, {'decision': {'id': 'th_fought_through', 'text': 'I went through Tollhouse 9 without a stamp, over the people who sell them.'}}, {'xp': 60}]},
+        {'id': 'east_block', 'x': 62, 'y': 22, 'w': 1, 'h': 4, 'once': False, 'if': {'all': [{'not': {'flag': 'th_passed'}}, {'not': {'flag': 'th_fight'}}]}, 'text': 'The highway runs on. The guard at the far posts looks for a stamp you do not have.'},
         {'id': 'yard', 'x': 48, 'y': 29, 'w': 13, 'h': 16, 'text': 'The outriders\' yard: two bikes with the guild\'s half-moon on the tank, a rifle scabbard on one, and the smell of fuel nobody else in the Sallow can buy.', 'effects': [{'learn': 'seen_outrider_bikes'}]},
         {'id': 'cage', 'x': 45, 'y': 7, 'w': 5, 'h': 5, 'text': 'A cage of chain-link inside the warehouse, with a cot in it and a chalk tally on the wall: days, and a sum going down very slowly.', 'effects': [{'learn': 'seen_debt_cage'}]},
     ],

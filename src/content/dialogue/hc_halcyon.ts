@@ -59,9 +59,9 @@ const IN = (how: string): Effect[] => [...ENTER(how), GOTO('hc_terrace', 'concou
 export function sellKey(id: string, text: string, holder: string, tolls: number, when: Cond, next: string): OptionDef[] {
   const base: Effect[] = [{ take: 'k_hc_leash_key' }, { give: 'tolls', count: tolls }, { set: 'hc_leash', value: 'sold' }, { set: 'leash_holder', value: holder },
     { rep: { faction: 'concern', respect: 15 } }, S(-20), N(-10), W(-15),
-    { decision: { id: 'hc_leash', text: `You sold the keeper's key, and every Concern piece in the Reach with it, to ${holder === 'guild' ? 'the guild' : holder === 'soto' ? 'Director Soto' : 'the Chair'}.` } }];
+    { decision: { id: 'hc_leash', text: `I sold the keeper's key, and every Concern piece in the Reach with it, to ${holder === 'guild' ? 'the guild' : holder === 'soto' ? 'Director Soto' : 'the Chair'}.` } }];
   const kesGoes: Effect[] = [{ leave: KES }, { set: 'kes_left', value: 'leash' }, { set: 'kes_rom', value: 'ended' }, K(-60),
-    { decision: { id: 'kes_left', text: 'You sold the leash. Kes Oyelaran walked out of Halcyon without you, and will not walk with you again.' } }];
+    { decision: { id: 'kes_left', text: 'I sold the leash. Kes Oyelaran walked out of Halcyon without me, and will not walk with me again.' } }];
   return [
     { id, text, if: { all: [when, KES_JOINED] }, effects: [...base, ...kesGoes], next },
     { id: `${id}.nokes`, text, if: { all: [when, { not: KES_JOINED }] }, effects: base, next },
@@ -119,7 +119,7 @@ export const d_hc_freightdock: DialogueDef = {
       options: [leave],
     },
     two: {
-      text: 'Two in the morning. The freight car comes up out of the rock with no lamps lit and stops at the dock. Two of the Clean carry stretchers off it, one, then another, then a third, people asleep under white sheets with tags on their wrists, and wheel them to the lift lobby without hurrying. A bag goes down the other way: a coat, a pair of boots. The brakeman does not look at any of it. He looks at his brake.',
+      text: 'Two in the morning. The freight car comes up out of the rock with no lamps lit and stops at the dock. Two of the greys carry stretchers off it, one, then another, then a third, people asleep under white sheets with tags on their wrists, and wheel them to the lift lobby without hurrying. A bag goes down the other way: a coat, a pair of boots. The brakeman does not look at any of it. He looks at his brake.',
       again: 'The freight at two: stretchers up, a bag of effects down.',
       effects: [{ learn: 'hc_freight_seen' }],
       interject: [
@@ -134,7 +134,7 @@ export const d_hc_freightdock: DialogueDef = {
 // ---------------------------------------------------------------- the gate (beat 16: four ways in)
 
 const RECEPTION_TEXT = [
-  { if: MARKED, text: 'The woman at reception reads the card, and then reads it again, and looks past you at the captain of the Clean, who has come out of nowhere to stand at your shoulder. "The Board\'s guest," she says. "Yes. The Board has asked that the designate be accompanied." Captain Saar does not smile. "You stood beside the Shift," she says. "The Board says you are its guest. I say you are watched. We can both be right."' },
+  { if: MARKED, text: 'The woman at reception reads the card, and then reads it again, and looks past you at the captain of the greys, who has come out of nowhere to stand at your shoulder. "The Board\'s guest," she says. "Yes. The Board has asked that the designate be accompanied." Captain Saar does not smile. "You stood beside the Shift," she says. "The Board says you are its guest. I say you are watched. We can both be right."' },
   { if: WARM, text: 'The woman at reception reads the card and her whole face changes. "Oh, the designate. Meridian sent word; you were so very helpful there." She prints a white card with your face on it and the word GUEST under the face, and hands it to you with both hands. "The Board is so pleased. The lifts will know you. Mind the step; it is the only one."' },
   { text: 'The woman at reception reads the card, and the lens over her desk turns to look at you, and a small light under it goes from white to green. "The designate. The Board\'s guest." She prints a white card with your face on it and the word GUEST under the face. "The lifts will know you. Floors are printed on the back. Mind the step; it is the only one."' },
 ];
@@ -149,7 +149,7 @@ export const d_hc_gate: DialogueDef = {
   nodes: {
     arch: {
       text: [
-        { if: GATE_SHUT, text: 'The arch in the screen: white steel, a lens at its crown like an eye that is not quite shut. Four of the Clean at it now, not two, and a new plate screwed under the lens: CONTRACTS FROM THE SLOPE SUSPENDED. CITIZENS THROUGH. THE BOARD\'S GUESTS TO RECEPTION.' },
+        { if: GATE_SHUT, text: 'The arch in the screen: white steel, a lens at its crown like an eye that is not quite shut. Four of the greys at it now, not two, and a new plate screwed under the lens: CONTRACTS FROM THE SLOPE SUSPENDED. CITIZENS THROUGH. THE BOARD\'S GUESTS TO RECEPTION.' },
         { text: 'The arch in the screen: white steel, a lens at its crown like an eye that is not quite shut. On the station side a reception desk with a woman behind it smiling at nothing, and a plate: FACE TO THE LENS. CITIZENS THROUGH. THE BOARD\'S GUESTS TO RECEPTION. ALL OTHERS ARE PROCESSED.' },
       ],
       again: 'The arch, and the lens at its crown.',
@@ -161,7 +161,7 @@ export const d_hc_gate: DialogueDef = {
       options: [
         { id: 'gate.guest', text: '(Take the Board\'s card to reception.)', if: { item: 'k_hc_invitation' }, next: 'reception' },
         { id: 'arch.contract', text: '(Face the lens with your contract.)', if: { item: 'k_hc_contract' }, next: 'citizen' },
-        { id: 'arch.forged', text: '(Face the lens with the Window\'s copy of a contract.)', if: { item: 'k_hc_contract_forged' }, next: 'forged' },
+        { id: 'arch.forged', text: '(Face the lens with the pay office\'s copy of a contract.)', if: { item: 'k_hc_contract_forged' }, next: 'forged' },
         { id: 'gate.chrome', text: '(Walk into the lens and let it read what is in you.)', if: LEASHED, next: 'chrome' },
         { id: 'gate.walk', text: '(Walk into the lens.)', if: { not: LEASHED }, once: true, next: 'refused' },
         leave,
@@ -177,14 +177,14 @@ export const d_hc_gate: DialogueDef = {
     },
     citizen: {
       text: [
-        { if: GATE_SHUT, text: 'The lens reads the contract, and your face, and a light goes amber. CONTRACTS FROM THE SLOPE SUSPENDED. Then, after a long moment in which the four of the Clean shift their weight, green: CITIZEN — PROBATIONARY. The contract was signed on the hill\'s paper; the hill reads its own paper.' },
-        { text: 'The lens reads the contract, and your face, and the light under it goes green. A voice from nowhere: "Citizen. Probationary. Welcome to Halcyon." The two of the Clean step apart to let you through, and do not look at you, the way they do not look at anyone who belongs.' },
+        { if: GATE_SHUT, text: 'The lens reads the contract, and your face, and a light goes amber. CONTRACTS FROM THE SLOPE SUSPENDED. Then, after a long moment in which the four of the greys shift their weight, green: CITIZEN — PROBATIONARY. The contract was signed on the hill\'s paper; the hill reads its own paper.' },
+        { text: 'The lens reads the contract, and your face, and the light under it goes green. A voice from nowhere: "Citizen. Probationary. Welcome to Halcyon." The two of the greys step apart to let you through, and do not look at you, the way they do not look at anyone who belongs.' },
       ],
       again: 'CITIZEN — PROBATIONARY.',
       options: [{ id: 'gate.in.contract', text: '(Go in.)', effects: IN('contract'), exit: true }],
     },
     forged: {
-      text: 'The lens reads the Window\'s copy, and your face, and thinks about it for exactly as long as it thinks about everyone. Green. "Citizen. Welcome home." The forgery is the Window\'s own print on the Window\'s own stock, and the lens has never once been asked to doubt the Window.',
+      text: 'The lens reads the pay office\'s copy, and your face, and thinks about it for exactly as long as it thinks about everyone. Green. "Citizen. Welcome home." The forgery is the pay office\'s own print on the pay office\'s own stock, and the lens has never once been asked to doubt the pay office.',
       again: 'Green. "Welcome home."',
       interject: [{ companion: KES, text: '"Obviously," Kes breathes, very quietly, as the light goes green. "Obviously obviously obviously."' }],
       options: [{ id: 'gate.in.forged', text: '(Go in.)', effects: IN('contract'), exit: true }],
@@ -196,12 +196,12 @@ export const d_hc_gate: DialogueDef = {
       options: [{ id: 'gate.in.chrome', text: '(Go in.)', effects: IN('chrome'), exit: true }],
     },
     refused: {
-      text: 'The lens looks at you. The light under it stays white. NOT RECOGNISED. The woman at reception lifts one hand without looking up: "Reception, please, if you are the Board\'s. Processing is at the yard, at dawn, with the gardeners." The two of the Clean have not moved, and somehow you are standing a step further from the arch than you were.',
+      text: 'The lens looks at you. The light under it stays white. NOT RECOGNISED. The woman at reception lifts one hand without looking up: "Reception, please, if you are the Board\'s. Processing is at the yard, at dawn, with the gardeners." The two of the greys have not moved, and somehow you are standing a step further from the arch than you were.',
       again: 'NOT RECOGNISED.',
       options: [leave],
     },
     known: {
-      text: 'The lens knows you now. The light under it goes green before you reach it, and the Clean step apart.',
+      text: 'The lens knows you now. The light under it goes green before you reach it, and the greys step apart.',
       again: 'The lens, green.',
       options: [
         { id: 'gate.through', text: '(Through the arch, into Halcyon.)', effects: [{ set: 'hc_inside' }, GOTO('hc_terrace', 'concourse')], exit: true, repeat: true },
@@ -216,7 +216,7 @@ export const d_hc_screen: DialogueDef = {
   id: 'd_hc_screen', owner: 'narrator', start: [{ node: 'look' }],
   nodes: {
     look: {
-      text: 'The screen runs the whole width of the rim: white steel posts and glass between them, four times the height of a man, clean on both sides. Through it the gardens, green and wet and lit, a man sweeping leaves that have not fallen. Somebody on this side has breathed on the glass and written in the fog with a finger, low down where the Clean would not look, and it has not quite faded: TWO-TWELVE.',
+      text: 'The screen runs the whole width of the rim: white steel posts and glass between them, four times the height of a man, clean on both sides. Through it the gardens, green and wet and lit, a man sweeping leaves that have not fallen. Somebody on this side has breathed on the glass and written in the fog with a finger, low down where the greys would not look, and it has not quite faded: TWO-TWELVE.',
       again: 'The screen, and TWO-TWELVE in the fog.',
       options: [leave],
     },
@@ -227,8 +227,8 @@ export const d_hc_roadpost: DialogueDef = {
   id: 'd_hc_roadpost', owner: 'narrator', start: [{ if: GATE_SHUT, node: 'shut' }, { node: 'post' }],
   nodes: {
     post: {
-      text: 'The Clean\'s post where the road comes through the rim: a lamp, a board, two of them in grey with nothing on their boots. GARDENERS AT DAWN. FREIGHT BY THE DOCK. THE YARD IS FOR THE YARD. One of them looks at you, at your clothes, at your hands, and decides you are not worth the walk.',
-      again: 'The Clean\'s post. THE YARD IS FOR THE YARD.',
+      text: 'The greys\' post where the road comes through the rim: a lamp, a board, two of them in grey with nothing on their boots. GARDENERS AT DAWN. FREIGHT BY THE DOCK. THE YARD IS FOR THE YARD. One of them looks at you, at your clothes, at your hands, and decides you are not worth the walk.',
+      again: 'The greys\' post. THE YARD IS FOR THE YARD.',
       effects: [{ learn: 'hc_road_seen' }],
       options: [
         { id: 'post.card', text: '(Show them the Board\'s card.)', if: { all: [{ item: 'k_hc_invitation' }, { not: { flag: 'hc_entry' } }] }, next: 'card' },
@@ -236,8 +236,8 @@ export const d_hc_roadpost: DialogueDef = {
       ],
     },
     shut: {
-      text: 'The Clean\'s post where the road comes through the rim: four of them now, rifles, a barrier of new steel across the road, and a notice: SINCE THE CABLE HOUSE, EVERY HEAD IS COUNTED. NOBODY FROM THE SLOPE COMES UP. They count you. You can see them do it.',
-      again: 'Four of the Clean, counting.',
+      text: 'The greys\' post where the road comes through the rim: four of them now, rifles, a barrier of new steel across the road, and a notice: SINCE THE CABLE HOUSE, EVERY HEAD IS COUNTED. NOBODY FROM THE SLOPE COMES UP. They count you. You can see them do it.',
+      again: 'Four of the greys, counting.',
       effects: [{ learn: 'hc_road_seen' }],
       interject: [{ companion: ILYA, text: 'Ilya reads the rifles, then the men holding them, then the barrier. "Right," he says. "They\'re frightened. That\'s worse."' }],
       options: [
@@ -259,12 +259,12 @@ export const d_hc_gardeners: DialogueDef = {
   id: 'd_hc_gardeners', owner: 'narrator', start: [{ if: DAWN, node: 'line' }, { node: 'empty' }],
   nodes: {
     empty: {
-      text: 'A bench along the screen\'s wall, worn pale where people sit, and a board: GARDENERS 05:00 IN — 19:00 OUT. ONE DAY, ONE SCRIP, OFF THE WINDOW. FACE TO THE LENS. BOOTS. MOUTHS.',
+      text: 'A bench along the screen\'s wall, worn pale where people sit, and a board: GARDENERS 05:00 IN — 19:00 OUT. ONE DAY, ONE SCRIP, OFF YOUR BALANCE. FACE TO THE LENS. BOOTS. MOUTHS.',
       again: 'GARDENERS 05:00.',
       options: [leave],
     },
     line: {
-      text: 'The gardeners\' line: twenty people from the Skirts on the bench in the half-dark, coal in the creases of their hands, eating nothing. Each of them has paid a scrip off their Window balance for a day\'s work in the gardens, and will be paid two back at the evening search if the keeper signs them off. An old woman at the end of the bench is coughing into a rag and folding it.',
+      text: 'The gardeners\' line: twenty people from the Skirts on the bench in the half-dark, coal in the creases of their hands, eating nothing. Each of them has paid a scrip off their balance at the pay office for a day\'s work in the gardens, and will be paid two back at the evening search if the keeper signs them off. An old woman at the end of the bench is coughing into a rag and folding it.',
       again: 'The gardeners\' line, waiting for the iron door.',
       effects: [{ learn: 'hc_gardeners_line' }],
       options: [
@@ -299,10 +299,10 @@ export const d_hc_tunnel: DialogueDef = {
       ],
     },
     dawn: {
-      text: 'Dawn. The iron door is open and the gardeners go in one by one, face to the lens, a clerk stamping each card, two of the Clean at the door who look at every face and see none of them. The tunnel behind is dark and smells of wet earth and machine oil.',
+      text: 'Dawn. The iron door is open and the gardeners go in one by one, face to the lens, a clerk stamping each card, two of the greys at the door who look at every face and see none of them. The tunnel behind is dark and smells of wet earth and machine oil.',
       again: 'The gardeners going in, face to the lens.',
       options: [
-        { id: 'tun.sneak', text: '(Go in among them, head down, eyes on the floor.)', check: { skill: 'stealth', dc: 45, mods: [{ if: { inParty: WREN }, dc: -5, why: 'Wren walks like a debtor and you walk like Wren' }, { if: MARKED, dc: 10, why: 'the Clean have your face' }] }, next: 'in', fail: 'turned' },
+        { id: 'tun.sneak', text: '(Go in among them, head down, eyes on the floor.)', check: { skill: 'stealth', dc: 45, mods: [{ if: { inParty: WREN }, dc: -5, why: 'Wren walks like a debtor and you walk like Wren' }, { if: MARKED, dc: 10, why: 'the greys have your face' }] }, next: 'in', fail: 'turned' },
         { id: 'tun.pass', text: '(Show the lens a gardener\'s day stamp.)', if: { item: 'k_hc_daypass' }, effects: [{ take: 'k_hc_daypass' }], next: 'in_pass' },
         { id: 'tun.kes2', text: '(Kes puts her hand flat on the lens.)', if: KES_IN, next: 'kes' },
         leave,
@@ -324,7 +324,7 @@ export const d_hc_tunnel: DialogueDef = {
       options: [{ id: 'tun.in.kes', text: '(Up into the gardens.)', effects: [...ENTER('tunnel'), GOTO('hc_terrace', 'tunnel'), K(2)], exit: true }],
     },
     turned: {
-      text: 'The lens looks at you twice. One of the Clean at the door puts out an arm, not hard, the way you stop a cart. "Card." You have none. "Not on the list, not in the line." The line closes up past you and goes in, and the iron door shuts on it, and the sun comes up on you standing in a yard full of barrows.',
+      text: 'The lens looks at you twice. One of the greys at the door puts out an arm, not hard, the way you stop a cart. "Card." You have none. "Not on the list, not in the line." The line closes up past you and goes in, and the iron door shuts on it, and the sun comes up on you standing in a yard full of barrows.',
       again: '"Not on the list."',
       options: [leave],
     },
@@ -340,7 +340,7 @@ export const d_hc_tunnel_in: DialogueDef = {
       options: [{ id: 'tin.out', text: '(Down the ladder and out to the yard.)', effects: [GOTO('hc_terrace', 'yard')], exit: true, repeat: true }, leave],
     },
     search: {
-      text: 'The evening search. The gardeners stand in a line at the hatch with their boots in their hands. One of the Clean looks in each pair of boots, in each pocket, and then, with a little torch, in each mouth, and the gardener opens wide and looks at the roof of the shed while he does it. Nobody says anything. It takes an hour.',
+      text: 'The evening search. The gardeners stand in a line at the hatch with their boots in their hands. One of the greys looks in each pair of boots, in each pocket, and then, with a little torch, in each mouth, and the gardener opens wide and looks at the roof of the shed while he does it. Nobody says anything. It takes an hour.',
       again: 'Boots, pockets, mouths.',
       effects: [{ learn: 'hc_search_seen' }],
       interject: [
@@ -444,13 +444,13 @@ export const d_hc_registry: DialogueDef = {
       options: [back('desk')],
     },
     report: {
-      text: 'The clerk stops stamping. "Hoang, L.," she repeats, and writes it on a slip, and rings a little bell under the counter. "Thank you. The registry is grateful." She counts out eighty Tolls in clean Halcyon notes from a drawer that is kept for exactly this. Across the concourse, a minute later, two of the Clean walk up to a girl inside the arch who is counting the car, and speak to her quietly, and she goes with them toward the lifts without making a sound.',
+      text: 'The clerk stops stamping. "Hoang, L.," she repeats, and writes it on a slip, and rings a little bell under the counter. "Thank you. The registry is grateful." She counts out eighty Tolls in clean Halcyon notes from a drawer that is kept for exactly this. Across the concourse, a minute later, two of the greys walk up to a girl inside the arch who is counting the car, and speak to her quietly, and she goes with them toward the lifts without making a sound.',
       again: 'The bell under the counter.',
       options: [
         { id: 'reg.report.yes', text: '(Take the money.)', effects: [{ give: 'tolls', count: 80 }, { set: 'hc_funicular', value: 'reported' }, { quest: 'q_hc_funicular', start: true }, K(-25), T(-15), W(-15), O(-5),
-          { decision: { id: 'hc_funicular', text: 'You told the registry that Linh Hoang wanted to go down the hill. She was taken to floor nine for review.' } }], exit: true },
+          { decision: { id: 'hc_funicular', text: 'I told the registry that Linh Hoang wanted to go down the hill. She was taken to floor nine for review.' } }], exit: true },
         { id: 'reg.report.no', text: '(Leave the money on the counter.)', effects: [{ set: 'hc_funicular', value: 'reported' }, { quest: 'q_hc_funicular', start: true }, K(-20), T(-12), W(-12), O(-5),
-          { decision: { id: 'hc_funicular', text: 'You told the registry that Linh Hoang wanted to go down the hill, and left its money on the counter. She was taken to floor nine for review.' } }], exit: true },
+          { decision: { id: 'hc_funicular', text: 'I told the registry that Linh Hoang wanted to go down the hill, and left its money on the counter. She was taken to floor nine for review.' } }], exit: true },
       ],
     },
     jack: {
@@ -474,7 +474,7 @@ export const d_hc_registry: DialogueDef = {
       options: [leave],
     },
     kes: {
-      text: 'Kes leans on the registry\'s counter and the lens on the terminal turns away from both of you without being asked. "The hill\'s paper," she says. "Every citizen, every pass, every child. I keep the Window\'s half of it. This half talks to mine every night." The clerk looks at Kes\'s port, and at her coal-dark nails, and decides not to ask.',
+      text: 'Kes leans on the registry\'s counter and the lens on the terminal turns away from both of you without being asked. "The hill\'s paper," she says. "Every citizen, every pass, every child. I keep the pay office\'s half of it. This half talks to mine every night." The clerk looks at Kes\'s port, and at her coal-dark nails, and decides not to ask.',
       again: 'Kes at the registry, the lens looking politely elsewhere.',
       options: [
         { id: 'reg.kes.me', text: 'Write me in as a citizen.', if: { not: { flag: 'hc_contract' } }, effects: [{ give: 'k_hc_contract_forged' }, { set: 'hc_contract', value: 'infiltrator' }, { quest: 'q_hc_contract', start: true }, K(3)], next: 'kes_me' },
@@ -532,8 +532,8 @@ export const d_hc_orange: DialogueDef = {
   id: 'd_hc_orange', owner: 'narrator', start: [{ node: 'look' }],
   nodes: {
     look: {
-      text: 'One orange tree in a big glazed pot, older than anything else in the gardens, with a ring of white gravel round it that nobody walks on. Oranges on it, dozens, glowing like lamps. A citizen goes past and touches the pot lightly for luck without breaking stride. One of the Clean stands near it all day.',
-      again: 'The orange tree, and the Clean beside it.',
+      text: 'One orange tree in a big glazed pot, older than anything else in the gardens, with a ring of white gravel round it that nobody walks on. Oranges on it, dozens, glowing like lamps. A citizen goes past and touches the pot lightly for luck without breaking stride. One of the greys stands near it all day.',
+      again: 'The orange tree, and the greys beside it.',
       interject: [
         { companion: KES, text: '"That one," Kes says. "I saw it at sixteen, on the way out of nine, with the port still hot." She looks at it with a face you have not seen on her. "They let me hold one. Not eat it. Hold it. Then a nurse took it back." Then: "Obviously I don\'t think about it."', effects: [{ learn: 'kes_orange' }] },
         { companion: TAMSIN, text: 'Tamsin stares. "That\'s a tree," she says. "With food on it. Just. Growing." She laughs, and it comes out wrong.' },
@@ -594,7 +594,7 @@ export const d_hc_yaw: DialogueDef = {
         { id: 'yaw.leaves2', text: 'Why take the leaves off before they fall?', if: { not: { seen: 'yaw.leaves' } }, next: 'leaves' },
         { id: 'yaw.who2', text: 'You\'re from the Skirts.', if: { not: { seen: 'yaw.who' } }, next: 'who' },
         { id: 'yaw.vault', text: 'What\'s in the seed vault?', if: { not: { seen: 'yaw.vault' } }, next: 'vault' },
-        { id: 'yaw.yours', text: 'What do you grow for yourself?', if: { all: [{ seen: 'yaw.who' }, { not: YAW_OK }, { not: { seen: 'yaw.yours' } }] }, check: { skill: 'speech', dc: 40, mods: [{ if: KES_IN, dc: -15, why: 'Kes is from Nursery, and he knew her mother' }, { if: SHIFT_WON, dc: -10, why: 'the Shift won, and the gardeners know who stood with it' }, { if: MARKED, dc: -5, why: 'the Clean watch you; that is a recommendation up here' }] }, effects: [{ set: 'hc_yaw_trust' }, { learn: 'hc_jars' }, { give: 'k_hc_jars' }], next: 'jars', fail: 'yours_no' },
+        { id: 'yaw.yours', text: 'What do you grow for yourself?', if: { all: [{ seen: 'yaw.who' }, { not: YAW_OK }, { not: { seen: 'yaw.yours' } }] }, check: { skill: 'speech', dc: 40, mods: [{ if: KES_IN, dc: -15, why: 'Kes is from Nursery, and he knew her mother' }, { if: SHIFT_WON, dc: -10, why: 'the Shift won, and the gardeners know who stood with it' }, { if: MARKED, dc: -5, why: 'the greys watch you; that is a recommendation up here' }] }, effects: [{ set: 'hc_yaw_trust' }, { learn: 'hc_jars' }, { give: 'k_hc_jars' }], next: 'jars', fail: 'yours_no' },
         { id: 'yaw.down', text: 'The jars. How do we get them down?', if: { all: [YAW_OK, GARDEN_OPEN, { item: 'k_hc_jars' }] }, next: 'down' },
         { id: 'yaw.tunnel', text: 'There are people on nine who need to get out by the tunnel at dawn.', if: { all: [YAW_OK, { flag: 'hc_sleepers_woken' }, { not: { flag: 'hc_clinic' } }] }, next: 'tunnel' },
         bye,
@@ -620,7 +620,7 @@ export const d_hc_yaw: DialogueDef = {
       options: [back()],
     },
     jars: {
-      text: 'Kojo looks at you for a long time, and then at the Clean by the orange tree, and then he goes to the bench with FOR THE CHAIR on its plate and moves the sack of compost from under it as if it weighed nothing. Jam jars. Twenty-two, each with a twist of seed in it and a label in pencil: a bean, a squash, a tomato, a wheat, and a year. Some of the years are before the Burn. "Every one of these comes true," he says. "My grandmother\'s beans. A tomato the keeper before me had off the keeper before him. I\'ve kept them under the Chair\'s own bench for thirty years because it\'s the one place nobody looks." He puts them in a sack and the sack in your hands. "Take them down. To somebody who\'ll plant them and save the seed and give it away. That\'s all seed wants."',
+      text: 'Kojo looks at you for a long time, and then at the greys by the orange tree, and then he goes to the bench with FOR THE CHAIR on its plate and moves the sack of compost from under it as if it weighed nothing. Jam jars. Twenty-two, each with a twist of seed in it and a label in pencil: a bean, a squash, a tomato, a wheat, and a year. Some of the years are before the Burn. "Every one of these comes true," he says. "My grandmother\'s beans. A tomato the keeper before me had off the keeper before him. I\'ve kept them under the Chair\'s own bench for thirty years because it\'s the one place nobody looks." He puts them in a sack and the sack in your hands. "Take them down. To somebody who\'ll plant them and save the seed and give it away. That\'s all seed wants."',
       again: '"That\'s all seed wants."',
       options: [back()],
     },
@@ -636,7 +636,7 @@ export const d_hc_yaw: DialogueDef = {
         { id: 'yaw.guest', text: '(Carry them out through the arch as the Board\'s guest.)', if: { all: [{ item: 'k_hc_guest_pass' }, { not: MARKED }] }, effects: [{ set: 'hc_garden_how', value: 'guest' }], next: 'where' },
         { id: 'yaw.guest.no', text: '(Carry them out through the arch as the Board\'s guest.)', if: { all: [{ item: 'k_hc_guest_pass' }, MARKED] }, next: 'guest_watched' },
         { id: 'yaw.freight', text: '(The freight at two, with the brakeman.)', if: { all: [MAZUR_OK, CAR_UP] }, effects: [{ set: 'hc_garden_how', value: 'freight' }], next: 'where' },
-        { id: 'yaw.tunnel.out', text: '(Down the tunnel at the evening search, among the gardeners.)', check: { skill: 'stealth', dc: 40, mods: [{ if: KES_IN, dc: -10, why: 'Kes makes the lens look elsewhere' }, { if: MARKED, dc: 10, why: 'the Clean have your face' }] }, effects: [{ set: 'hc_garden_how', value: 'tunnel' }], next: 'where', fail: 'caught' },
+        { id: 'yaw.tunnel.out', text: '(Down the tunnel at the evening search, among the gardeners.)', check: { skill: 'stealth', dc: 40, mods: [{ if: KES_IN, dc: -10, why: 'Kes makes the lens look elsewhere' }, { if: MARKED, dc: 10, why: 'the greys have your face' }] }, effects: [{ set: 'hc_garden_how', value: 'tunnel' }], next: 'where', fail: 'caught' },
         { id: 'yaw.sell', text: 'The guild\'s factor would pay for these.', next: 'sell_word' },
         { text: '(Not yet.)', next: 'again' },
       ],
@@ -652,9 +652,9 @@ export const d_hc_yaw: DialogueDef = {
       options: WHERE,
     },
     caught: {
-      text: 'The evening search. The line, the boots, the torch. The Clean at the hatch weighs your sack in one hand and opens it, and takes out a jam jar, and reads the pencil on it, and looks across the shed at Kojo, who has come to see you off. Nobody says anything. Two of them walk Kojo to the lifts. He does not look back at the gardens. The jars go into the vault with everything else the Concern owns.',
+      text: 'The evening search. The line, the boots, the torch. The grey at the hatch weighs your sack in one hand and opens it, and takes out a jam jar, and reads the pencil on it, and looks across the shed at Kojo, who has come to see you off. Nobody says anything. Two of them walk Kojo to the lifts. He does not look back at the gardens. The jars go into the vault with everything else the Concern owns.',
       again: 'The jars, and Kojo, taken.',
-      effects: [{ take: 'k_hc_jars' }, { set: 'hc_garden', value: 'caught' }, { set: 'hc_yaw', value: 'review' }, K(-5), { decision: { id: 'hc_garden', text: 'The Clean found Kojo Frimpong\'s seed jars on you at the evening search. Kojo was taken for review.' } }],
+      effects: [{ take: 'k_hc_jars' }, { set: 'hc_garden', value: 'caught' }, { set: 'hc_yaw', value: 'review' }, K(-5), { decision: { id: 'hc_garden', text: 'The greys found Kojo Frimpong\'s seed jars on me at the evening search. Kojo was taken for review.' } }],
       options: [{ text: '(Leave.)', exit: true }],
     },
     sell_word: {
@@ -663,12 +663,12 @@ export const d_hc_yaw: DialogueDef = {
       options: [{ text: '(Another way.)', next: 'down' }, { text: '(Leave him.)', exit: true }],
     },
     tunnel: {
-      text: '"How many?" You tell him. He does a sum on his fingers that is not about seed. "The hatch at five. They come down the service stair in the sheds\' clothes, and I put them in the line going out instead of in. The Clean look at faces going in. Nobody\'s ever counted the ones coming out at dawn, because nobody\'s ever gone out at dawn." He takes his apron off and folds it. "I\'ll be reviewed for it. I\'m fifty-seven. Let them."',
+      text: '"How many?" You tell him. He does a sum on his fingers that is not about seed. "The hatch at five. They come down the service stair in the sheds\' clothes, and I put them in the line going out instead of in. The greys look at faces going in. Nobody\'s ever counted the ones coming out at dawn, because nobody\'s ever gone out at dawn." He takes his apron off and folds it. "I\'ll be reviewed for it. I\'m fifty-seven. Let them."',
       again: '"The hatch at five."',
       effects: [{ set: 'hc_yaw_tunnel' }],
       options: [back()],
     },
-    gone_skirts: { text: '"Nursery." He laughs into his hands. "Between the graves." He gets up and picks a net of oranges off the tree, in front of the Clean, who do nothing, and gives it to you. "For the children. Peel and all."', again: 'A net of oranges.', effects: [{ give: 'k_hc_oranges' }], options: [{ text: '(Leave him to his leaves.)', exit: true }] },
+    gone_skirts: { text: '"Nursery." He laughs into his hands. "Between the graves." He gets up and picks a net of oranges off the tree, in front of the greys, who do nothing, and gives it to you. "For the children. Peel and all."', again: 'A net of oranges.', effects: [{ give: 'k_hc_oranges' }], options: [{ text: '(Leave him to his leaves.)', exit: true }] },
     gone_of: { text: '"Openfield." He nods slowly. "They\'ll save it. They\'re mad, the Choir, but they save everything." He goes back to his pole and his leaves and does not say anything else, and he is smiling.', again: 'Kojo, smiling at the leaves.', options: [{ text: '(Leave him to his leaves.)', exit: true }] },
     after: {
       text: [
@@ -712,7 +712,7 @@ export const d_hc_linh: DialogueDef = {
         { id: 'linh.mother', text: 'Your mother.', if: { all: [{ seen: 'linh.count' }, { not: { seen: 'linh.mother' } }] }, next: 'mother' },
         { id: 'linh.tell', text: '(Tell her what RESERVE means.)', if: { all: [{ knows: 'hc_linh_reserve' }, LINH_OPEN, { not: { seen: 'linh.tell' } }] }, next: 'tell' },
         { id: 'linh.pass', text: '(Give her the pass.)', if: { all: [{ item: 'k_hc_linh_pass' }, LINH_OPEN] }, next: 'pass' },
-        { id: 'linh.road', text: 'Tonight. The road, past the Clean. Stay behind me.', if: { all: [{ seen: 'linh.count' }, LINH_OPEN, { not: { seen: 'linh.road' } }] }, check: { skill: 'stealth', dc: 45, mods: [{ if: KES_IN, dc: -10, why: 'Kes blinds the post\'s lens for the hour' }, { if: GATE_SHUT, dc: 10, why: 'four at the post now, counting' }] }, effects: [{ until: 23 }, ...LINH_DOWN('road', 'You walked Linh Hoang down the road past the Clean at night, and she went down to the Skirts.'), GOTO('hs_skirts', 'from_halcyon', 90)], next: 'road', fail: 'road_no', failEffects: [{ until: 23 }] },
+        { id: 'linh.road', text: 'Tonight. The road, past the greys. Stay behind me.', if: { all: [{ seen: 'linh.count' }, LINH_OPEN, { not: { seen: 'linh.road' } }] }, check: { skill: 'stealth', dc: 45, mods: [{ if: KES_IN, dc: -10, why: 'Kes blinds the post\'s lens for the hour' }, { if: GATE_SHUT, dc: 10, why: 'four at the post now, counting' }] }, effects: [{ until: 23 }, ...LINH_DOWN('road', 'I walked Linh Hoang down the road past the greys at night, and she went down to the Skirts.'), GOTO('hs_skirts', 'from_halcyon', 90)], next: 'road', fail: 'road_no', failEffects: [{ until: 23 }] },
         bye,
       ],
     },
@@ -728,7 +728,7 @@ export const d_hc_linh: DialogueDef = {
       options: [back()],
     },
     mother: {
-      text: '"Hoang Mai. A gardener, off Nursery. She married a man up here and had me and kept the beds." She stops counting. "When I was six she took me to the car with a bag. I don\'t remember much. The Clean. Her holding my wrist too hard. Then I was in the school and she was in service." She says the word the way everybody up here says it, as if it were a place she had moved to. "That was thirteen years ago. They said she\'d be proud I was so well."',
+      text: '"Hoang Mai. A gardener, off Nursery. She married a man up here and had me and kept the beds." She stops counting. "When I was six she took me to the car with a bag. I don\'t remember much. The greys. Her holding my wrist too hard. Then I was in the school and she was in service." She says the word the way everybody up here says it, as if it were a place she had moved to. "That was thirteen years ago. They said she\'d be proud I was so well."',
       again: '"She was in service."',
       interject: [{ companion: KES, text: 'Kes has gone very still. "Thirteen years," she says, to nobody. "On nine." She doesn\'t say what everyone knows about thirteen years on nine.' }],
       options: [back()],
@@ -765,7 +765,7 @@ export const d_hc_linh: DialogueDef = {
       options: [{ text: '(Walk on.)', exit: true }],
     },
     road_no: {
-      text: 'Halfway to the post a lamp swings round and one of the Clean says, "Citizen," gently, to Linh, and she stops as if the word were a hand on her collar. They walk her back to the terraces. Nobody says anything to you at all. In the morning she is inside the arch again, counting, and she does not look at you.',
+      text: 'Halfway to the post a lamp swings round and one of the greys says, "Citizen," gently, to Linh, and she stops as if the word were a hand on her collar. They walk her back to the terraces. Nobody says anything to you at all. In the morning she is inside the arch again, counting, and she does not look at you.',
       again: 'Linh, counting, not looking.',
       options: [{ text: '(Leave.)', exit: true }],
     },
@@ -807,7 +807,7 @@ export const d_hc_mazur: DialogueDef = {
       ],
     },
     freight: {
-      text: '"Up, at two: sleepers off the Weighhouse, on stretchers, tags on. Cold crates from Lisle\'s back door. Down, at three: bags. Coats and boots, for the Window to send to the kin." He looks at his hands on the brake. "And crates, MEDICAL — COLD, going to the Concern\'s clinics down the Line. Thirty years I\'ve braked that car. Freight doesn\'t strike. That\'s what they said when they made me keep running it through Maren\'s strike, and I did, and I\'ll answer for it."',
+      text: '"Up, at two: sleepers off the Weighhouse, on stretchers, tags on. Cold crates from Lisle\'s back door. Down, at three: bags. Coats and boots, for the pay office to send to the kin." He looks at his hands on the brake. "And crates, MEDICAL — COLD, going to the Concern\'s clinics down the Line. Thirty years I\'ve braked that car. Freight doesn\'t strike. That\'s what they said when they made me keep running it through Maren\'s strike, and I did, and I\'ll answer for it."',
       again: '"Freight doesn\'t strike."',
       effects: [{ learn: 'hc_freight_known' }],
       options: [back()],
@@ -886,7 +886,7 @@ export const d_hc_arata: DialogueDef = {
       ],
     },
     report: {
-      text: '"Where you are. What you carry. Your pulse, your sleep, your temperature. Anything you think at the grid, which, if you have a lattice, is more than you\'d like." He says it without embarrassment. "And it can be told to make a limb heavy, or a hand quiet, or a heart slow, if the Window decides a contract is not being kept. That is not cruelty. A promise you cannot check is only a hope, and hopes are what the Skirts runs on. Look at the Skirts."',
+      text: '"Where you are. What you carry. Your pulse, your sleep, your temperature. Anything you think at the grid, which, if you have a lattice, is more than you\'d like." He says it without embarrassment. "And it can be told to make a limb heavy, or a hand quiet, or a heart slow, if the pay office decides a contract is not being kept. That is not cruelty. A promise you cannot check is only a hope, and hopes are what the Skirts runs on. Look at the Skirts."',
       again: '"A promise you cannot check is only a hope."',
       effects: [{ learn: 'hc_report_known' }],
       interject: [{ companion: NINE, text: '"Pulse, sleep, temperature, thought," Nine repeats. "The record only ever wanted where people were and what they owed." It turns its lens to the chair. "I did not know there was further to go."', effects: [N(-1)] }],
@@ -905,8 +905,8 @@ export const d_hc_kask: DialogueDef = {
   nodes: {
     intro: {
       text: [
-        { if: MARKED, text: 'The captain of the Clean on the hill: a lean woman in grey with a scar through one eyebrow and a carbine she carries the way other people carry their hands. "Saar," she says. "You stood beside the Shift. The Board says you are its guest. I say you are watched. Go where you like; I\'ll be there first."' },
-        { text: 'The captain of the Clean on the hill: a lean woman in grey with a scar through one eyebrow and a carbine she carries the way other people carry their hands. "Saar. Halcyon has not had a door forced in ninety years." She looks at you. "Don\'t be the first. That isn\'t a threat. It\'s a statistic I\'m fond of."' },
+        { if: MARKED, text: 'The captain of the greys on the hill: a lean woman in grey with a scar through one eyebrow and a carbine she carries the way other people carry their hands. "Saar," she says. "You stood beside the Shift. The Board says you are its guest. I say you are watched. Go where you like; I\'ll be there first."' },
+        { text: 'The captain of the greys on the hill: a lean woman in grey with a scar through one eyebrow and a carbine she carries the way other people carry their hands. "Saar. Halcyon has not had a door forced in ninety years." She looks at you. "Don\'t be the first. That isn\'t a threat. It\'s a statistic I\'m fond of."' },
       ],
       again: 'Saar, watching.',
       effects: [{ set: 'hc_kask_met' }],
@@ -1008,7 +1008,7 @@ export const d_hc_voight: DialogueDef = {
       text: 'He unscrews one, sniffs, reads the pencil. His eyebrows go up a long way. "Seed that comes true. Pre-Burn, some of it." He screws the lid back on with great care. "The guild buys anything that grows, designate. And anything that knows. Two hundred and fifty, for the lot, and nobody on this hill ever asks where you found them."',
       again: '"Two hundred and fifty, for the lot."',
       options: [
-        { id: 'voi.jars.sell', text: '(Sell.)', effects: [{ take: 'k_hc_jars' }, { give: 'tolls', count: 250 }, { set: 'hc_garden', value: 'sold' }, { quest: 'q_hc_garden', start: true }, K(-15), S(-15), T(-5), { decision: { id: 'hc_garden', text: 'You sold Kojo Frimpong\'s seed jars to the guild\'s factor on the hill.' } }], next: 'sold' },
+        { id: 'voi.jars.sell', text: '(Sell.)', effects: [{ take: 'k_hc_jars' }, { give: 'tolls', count: 250 }, { set: 'hc_garden', value: 'sold' }, { quest: 'q_hc_garden', start: true }, K(-15), S(-15), T(-5), { decision: { id: 'hc_garden', text: 'I sold Kojo Frimpong\'s seed jars to the guild\'s factor on the hill.' } }], next: 'sold' },
         { text: '(Put them away.)', next: 'again' },
       ],
     },
@@ -1038,7 +1038,7 @@ export const d_hc_clean: DialogueDef = {
   id: 'd_hc_clean', owner: 'npc_hc_g1', start: [{ if: { flag: 'hc_alarm' }, node: 'alarm' }, { node: 'post' }],
   nodes: {
     post: { text: '"Face to the lens, please." The voice is polite and bored and has a rifle behind it.', again: '"Face to the lens."', options: [leave] },
-    alarm: { text: 'The Clean does not speak to you any more. The rifle speaks for it.', again: 'The rifle.', options: [leave] },
+    alarm: { text: 'The grey does not speak to you any more. The rifle speaks for it.', again: 'The rifle.', options: [leave] },
   },
 };
 
@@ -1049,7 +1049,7 @@ export const KES_HC_START = { if: { all: [KES_IN, AT_HC, { not: { flag: 'at_camp
 const KES_CONTRACT_OPEN: Cond = { all: [{ knows: 'hc_kes_offered' }, { not: { flag: 'hc_kes_contract' } }] };
 const KES_LEAVES_CONTRACT: Effect[] = [
   { set: 'hc_kes_contract', value: 'urged' }, { leave: KES }, { set: 'kes_left', value: 'contract' }, { set: 'kes_rom', value: 'ended' }, K(-60),
-  { decision: { id: 'hc_kes_contract', text: 'You told Kes to take the Concern\'s contract for her door. She put it down unsigned and left Halcyon without you.' } },
+  { decision: { id: 'hc_kes_contract', text: 'I told Kes to take the Concern\'s contract for her door. She put it down unsigned and left Halcyon without me.' } },
 ];
 
 export const KES_HC_NODES: Record<string, NodeDef> = {
@@ -1069,7 +1069,7 @@ export const KES_HC_NODES: Record<string, NodeDef> = {
     ],
   },
   hc_gardens: {
-    text: '"Sixteen. My mother signed me to the Window for ten years against the paper, and they took me up asleep on the freight and put the port in on nine, and when I came round they walked me out through the gardens to the car because it was the quickest way." She is looking at the trees. "It was raining. Out of a pipe. At four. And everyone walking under it in clean clothes with their faces up, like it was a thing they\'d paid for, which it was. I thought: this is what the coal is for." She laughs, not much. "Then I went home and kept their lenses working for ten years so they could keep watching it rain."',
+    text: '"Sixteen. My mother signed me to the pay office for ten years against the paper, and they took me up asleep on the freight and put the port in on nine, and when I came round they walked me out through the gardens to the car because it was the quickest way." She is looking at the trees. "It was raining. Out of a pipe. At four. And everyone walking under it in clean clothes with their faces up, like it was a thing they\'d paid for, which it was. I thought: this is what the coal is for." She laughs, not much. "Then I went home and kept their lenses working for ten years so they could keep watching it rain."',
     again: '"This is what the coal is for."',
     options: [{ text: 'Something else.', next: 'hc' }],
   },
@@ -1118,7 +1118,7 @@ export const KES_HC_NODES: Record<string, NodeDef> = {
     options: [{ text: 'Something else.', next: 'hc' }],
   },
   kc_noturn: {
-    text: '"No." Flat. "I\'m not signing it. Not even to lie. If I sign it there\'s a page in their Window with my name on the bottom of THE HOLDER\'S LIFE, and paper up here doesn\'t care what you meant." She puts it away. "Other doors."',
+    text: '"No." Flat. "I\'m not signing it. Not even to lie. If I sign it there\'s a page in their pay office with my name on the bottom of THE HOLDER\'S LIFE, and paper up here doesn\'t care what you meant." She puts it away. "Other doors."',
     again: '"Other doors."',
     options: [{ text: '(Back to the contract.)', next: 'kc' }],
   },

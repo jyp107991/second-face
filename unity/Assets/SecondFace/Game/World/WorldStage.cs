@@ -32,7 +32,10 @@ namespace SecondFace.Game.World
             if (!World.Ready) { Status = "world failed: " + World.Error; yield break; }
             Streamer = WorldOrigin.Contain(new GameObject("Streamer")).AddComponent<WorldStreamer>();
             Streamer.World = World; Streamer.Layers = Assets.Layers; Streamer.Catalog = Assets.Catalog; Streamer.Details = Assets.Details; Streamer.Places = Assets.Places;
+            var t0 = Time.realtimeSinceStartup;
+            StartCoroutine(Making());
             yield return Streamer.Prewarm();
+            Debug.Log($"WorldStage: the ground's pool made in {Time.realtimeSinceStartup - t0:0.0} s");
 
             var skyGo = WorldOrigin.Contain(new GameObject("Sky"));
             Clock = skyGo.AddComponent<TimeService>(); Clock.Paused = true; Clock.SetHour(Hour);   // (it runs from a game's beginning: Walkabout.Begin)
@@ -56,6 +59,17 @@ namespace SecondFace.Game.World
             Camera.clearFlags = CameraClearFlags.Skybox;
             Raised = true;
             Status = null;
+        }
+
+        /// <summary>The line the title shows while the pool is made: how far it is (a wait that says so is not a stopped screen; and a
+        /// test whose world never rose says where it stood).</summary>
+        private IEnumerator Making()
+        {
+            while (!Raised && Streamer != null && Streamer.Warm < 1f)
+            {
+                Status = $"raising the world… {Mathf.RoundToInt(Streamer.Warm * 100f)}%";
+                yield return null;
+            }
         }
 
         /// <summary>Waits until the ground round a point (3 × 3 chunks), a place if named, and the props are in, or the

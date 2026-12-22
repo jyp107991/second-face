@@ -137,7 +137,7 @@ drywells = {
     'triggers': [
         {'id': 'arrive', 'x': 1, 'y': 21, 'w': 6, 'h': 6, 'text': 'Dry Wells. Three wells with nothing in them, a water tower with something in it, and a pump station that was built to outlast the town and has.', 'effects': [{'learn': 'seen_drywells'}]},
         {'id': 'approach', 'x': 21, 'y': 21, 'w': 6, 'h': 6, 'once': False, 'if': {'not': {'flag': 'dw_admitted'}}, 'effects': [{'event': 'dialogue', 'data': {'tree': 'd_dw_approach', 'name': 'The approach'}}]},
-        {'id': 'hall', 'x': 32, 'y': 15, 'w': 11, 'h': 6, 'text': 'The pump hall. Two pumps the size of houses, hammering on and off on a clock nobody in this building set, and a line going north under the floor to Shale.', 'effects': [{'learn': 'seen_dw_hall'}]},
+        {'id': 'hall', 'x': 32, 'y': 15, 'w': 11, 'h': 6, 'text': 'The pump hall. Two pumps the size of houses, hammering on and off on a clock nobody in this building set, and a line going out under the floor to Shale.', 'effects': [{'learn': 'seen_dw_hall'}]},
         {'id': 'door', 'x': 42, 'y': 11, 'w': 1, 'h': 1, 'once': False, 'if': {'not': {'flag': 'dw_control_open'}}, 'effects': [{'event': 'dialogue', 'data': {'tree': 'd_dw_door', 'name': 'The door'}}]},
         {'id': 'control', 'x': 44, 'y': 8, 'w': 7, 'h': 6, 'text': 'The control room: a console, a pressure panel, and a chair that has not been sat in since the Burn. Something green is still lit.', 'effects': [{'set': 'dw_control_seen'}]},
     ],

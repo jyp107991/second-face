@@ -156,8 +156,8 @@ ninebridge = {
         {'id': 'deck', 'x': 32, 'y': 22, 'facing': 1},
     ],
     'exits': [
-        {'x': 0, 'y': 18, 'w': 1, 'h': 8, 'to': {'worldMap': True}, 'label': 'The highway west'},
-        {'x': 71, 'y': 18, 'w': 1, 'h': 8, 'to': {'worldMap': True}, 'label': 'The road east'},
+        {'x': 0, 'y': 18, 'w': 1, 'h': 8, 'to': {'worldMap': True}, 'label': 'The highway, down to the Sallow'},
+        {'x': 71, 'y': 18, 'w': 1, 'h': 8, 'to': {'worldMap': True}, 'label': 'The road on, to the farms and the city'},
     ],
     'talk': {
         'nb_rates': {'dialogue': 'd_nb_rates', 'name': 'The bridge rates'},
@@ -213,7 +213,7 @@ ninebridge = {
     ],
     'triggers': [
         {'id': 'arrive_w', 'x': 1, 'y': 17, 'w': 6, 'h': 10, 'text': 'Ninebridge. The old highway walks out over a gorge on nine concrete legs and a town has grown on its back: tents and stalls and welded boxes the whole length of the deck, lamps on poles, a hum of people buying. The ninth span is missing. Below, a river that has not run in ninety years.', 'effects': [{'learn': 'seen_ninebridge'}, {'learn': 'loc_ninebridge'}]},
-        {'id': 'arrive_e', 'x': 64, 'y': 17, 'w': 6, 'h': 10, 'text': 'Ninebridge, from the east: the road runs down to a gorge and a bridge with a town on it, and the first thing on this bank is a metal platform with a cage.', 'effects': [{'learn': 'seen_ninebridge'}, {'learn': 'loc_ninebridge'}]},
+        {'id': 'arrive_e', 'x': 64, 'y': 17, 'w': 6, 'h': 10, 'text': 'Ninebridge, from the city side: the road runs down to a gorge and a bridge with a town on it, and the first thing on this bank is a metal platform with a cage.', 'effects': [{'learn': 'seen_ninebridge'}, {'learn': 'loc_ninebridge'}]},
         {'id': 'toll', 'x': 21, 'y': 18, 'w': 2, 'h': 8, 'once': False, 'if': {'not': {'flag': 'nb_toll_paid'}}, 'effects': [{'event': 'dialogue', 'data': {'tree': 'd_nb_toll', 'name': 'The bridge toll'}}]},
         {'id': 'floor_s', 'x': 37, 'y': 25, 'w': 1, 'h': 1, 'once': False, 'if': {'not': {'flag': 'nb_floor_ok'}}, 'effects': [{'event': 'dialogue', 'data': {'tree': 'd_nb_floor_door', 'name': 'The floor door'}}]},
         {'id': 'floor_n', 'x': 37, 'y': 17, 'w': 1, 'h': 1, 'once': False, 'if': {'not': {'flag': 'nb_floor_ok'}}, 'effects': [{'event': 'dialogue', 'data': {'tree': 'd_nb_floor_door', 'name': 'The floor door'}}]},

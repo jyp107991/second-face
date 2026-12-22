@@ -42,11 +42,11 @@ const SLIDE_SKIRTS: SlideSpec = {
   lines: [
     {
       label: 'Maren Okafor', if: ALL(F('ks_maren', 'lives'), NOT({ dead: MAREN })),
-      text: 'She had stood up in the canteen at Six at nineteen. She was still standing, still on the committee, and still answered the Window\'s letters by hand, in capitals.',
+      text: 'She had stood up in the canteen at Six at nineteen. She was still standing, still on the committee, and still answered the pay office\'s letters by hand, in capitals.',
     },
     {
       label: 'The Leash', text: modText(M1_LEASH, {
-        cut: 'Cut. Concern chrome across the Reach stayed quiet, and the Window could no longer stop an arm it had sold, or start one.',
+        cut: 'Cut. Concern chrome across the Reach stayed quiet, and the pay office could no longer stop an arm it had sold, or start one.',
         yours: 'The keeper\'s key was still in {name}\'s pocket. Every Concern piece in the Reach answered to it, and the Board knew whose hand that was.',
         sold: 'It answered to the hand {name} had sold it to, and the Skirts learned whose that was by which arms went dead in which queues.',
         spread: 'It spread with the core: every Concern piece in the Reach answered to a Board that now also knew where its wearer would be in nineteen years.',
@@ -84,7 +84,7 @@ const SLIDE_SKIRTS: SlideSpec = {
     standingLine('skirts', 'The Skirts', {
       loved: 'In the Skirts {name}\'s name was chalked on the Lodge\'s door, under the eleven, and nobody rubbed it off.',
       liked: 'The Skirts spoke of {name} at Lampblack as somebody who had come down the hill and stayed a while.',
-      hated: 'In the Skirts {name}\'s name was said the way the Window\'s is.',
+      hated: 'In the Skirts {name}\'s name was said the way the pay office\'s is.',
     }),
   ],
   variants: [
@@ -103,8 +103,8 @@ const SLIDE_SKIRTS: SlideSpec = {
       id: 'burned', if: val(M3_HALCYON, 'burned'), place: 'hs_skirts', spot: 'lodge_maren', light: 'night', people: [alive(MAREN), alive(BELL), NILS_HERE, KES_HERE],
       text: cat(
         [
-          { if: B4B.leash('cut'), text: 'With the Leash cut, the Clean\'s Concern arms answered to nobody but the men wearing them, and when the Shift went up the road to the gate in the first winter with Maren Okafor at its head, half of them put down their rifles and the rest went over the rim.' },
-          { text: 'With Kennel Seven\'s only command in {name}\'s pack, the Concern had no hounds to send, and when the Shift went up the road to the gate in the first winter with Maren Okafor at its head, half the Clean put down their rifles and the rest went over the rim.' },
+          { if: B4B.leash('cut'), text: 'With the Leash cut, the greys\' Concern arms answered to nobody but the men wearing them, and when the Shift went up the road to the gate in the first winter with Maren Okafor at its head, half of them put down their rifles and the rest went over the rim.' },
+          { text: 'With Kennel Seven\'s only command in {name}\'s pack, the Concern had no hounds to send, and when the Shift went up the road to the gate in the first winter with Maren Okafor at its head, half the greys put down their rifles and the rest went over the rim.' },
         ],
         'Halcyon\'s gardens burned for two days. The Board went down into the Clinic floors and did not come up again. The citizens came down the hill on foot in their clean shoes, into the Skirts, and found out what scrip was worth.',
       ),
@@ -114,8 +114,8 @@ const SLIDE_SKIRTS: SlideSpec = {
       text: cat(
         'Halcyon rose. The core came up the funicular in sealed crates in the first month and was installed in a clean room under the Board\'s floor, and the Board read its own futures in it and found them long. The freight went up at two every night now, full.',
         [
-          { if: MAREN_LATE, text: 'The strike was broken the next season, on schedule, and the Clean hanged Maren Okafor from the post at Footgate.' },
-          { text: 'In the Skirts the Window opened on time and read out everybody\'s debt, and now and then, in the same voice, somebody\'s future.' },
+          { if: MAREN_LATE, text: 'The strike was broken the next season, on schedule, and the greys hanged Maren Okafor from the post at Footgate.' },
+          { text: 'In the Skirts the pay office opened on time and read out everybody\'s debt, and now and then, in the same voice, somebody\'s future.' },
         ],
       ),
     },
@@ -137,20 +137,20 @@ const SLIDE_SKIRTS: SlideSpec = {
     {
       id: 'late', if: ALL(STRIKE_OUT, MAREN_LATE), ...FOOTGATE, light: 'dawn', people: [alive(BELL), KES_HERE],
       text: cat(
-        'The strike at Number Six was broken the next season, as the list had written it would be. The Clean took Maren Okafor from the Lodge at dawn and hanged her from the post at Footgate, and the lamps went down Six again on the Concern\'s terms, with no steward at the cage.',
+        'The strike at Number Six was broken the next season, as the list had written it would be. The greys took Maren Okafor from the Lodge at dawn and hanged her from the post at Footgate, and the lamps went down Six again on the Concern\'s terms, with no steward at the cage.',
         GLOW,
       ),
     },
     {
       id: 'out', if: STRIKE_OUT, place: 'hs_skirts', spot: 'picket', light: 'day', people: SKIRTS_PEOPLE,
-      text: 'The strike at Number Six was still out when the year turned. No lamps went down the pit, and the cable crew would not run the car, so whatever Halcyon needed came up the road on carts, slowly, past a picket that sang at it. Maren Okafor held the Lodge. The Window cut the strikers\' rations, the Shift fed itself out of Lev Ostrander\'s back room and the Pond\'s takings, and nobody on either side would be the first to say it was over.',
+      text: 'The strike at Number Six was still out when the year turned. No lamps went down the pit, and the cable crew would not run the car, so whatever Halcyon needed came up the road on carts, slowly, past a picket that sang at it. Maren Okafor held the Lodge. The pay office cut the strikers\' rations, the Shift fed itself out of Lev Ostrander\'s back room and the Pond\'s takings, and nobody on either side would be the first to say it was over.',
     },
     {
       id: 'stands', ...FOOTGATE, light: 'dusk', people: SKIRTS_PEOPLE,
       text: cat(
         [
-          { if: F('hs_shift', 'revolt'), text: 'The cable house at Footgate was still a black stump, and the car still hung where the blast had stopped it, halfway up the hill. Maren Okafor led an armed Shift from the Lodge, the Clean stood on the rim, and neither came down.' },
-          { if: F('hs_shift', 'broken'), text: 'Scabs worked Number Six on the Concern\'s terms, and the Window paid them what it liked. The post at Footgate stood empty again; the Clean had cut Maren Okafor down after a week.' },
+          { if: F('hs_shift', 'revolt'), text: 'The cable house at Footgate was still a black stump, and the car still hung where the blast had stopped it, halfway up the hill. Maren Okafor led an armed Shift from the Lodge, the greys stood on the rim, and neither came down.' },
+          { if: F('hs_shift', 'broken'), text: 'Scabs worked Number Six on the Concern\'s terms, and the pay office paid them what it liked. The post at Footgate stood empty again; the greys had cut Maren Okafor down after a week.' },
           { text: 'The lamps went down Number Six every morning with a steward at the cage who had the right to stop work on bad ground. He used it twice, and nobody died under Six that year.' },
         ],
         GLOW,
@@ -378,7 +378,7 @@ const FOUR_PEOPLE: SlidePerson[] = [{ npc: RAGNA, if: ALL(NOT(F('tm_ragna', 'gon
 const TAMED: Cond = ANY(F('tm_digger', 'tamed'), F('tm_digger_concern'));
 const FOUR_END: Text = [
   { if: ALL(ENDED('concern'), TAMED), text: 'In the spring the digger in the lower level stopped in the middle of a face, turned its lamp up the cage shaft, and waited, and Four learned whose word it had been waiting for.' },
-  { if: ENDED('opensky'), text: 'When the city\'s book was read, Four heard its own sixty names in it. No lens had ever come over the col; the Ledger had counted them from the Window\'s books.' },
+  { if: ENDED('opensky'), text: 'When the city\'s book was read, Four heard its own sixty names in it. No lens had ever come over the col; the Ledger had counted them from the pay office\'s books.' },
   { text: '' },
 ];
 
@@ -437,14 +437,14 @@ const SLIDE_TEETH: SlideSpec = {
     {
       id: 'fought', if: F('tm_four', 'fought'), place: 'tm_pit', spot: 'desmond_col', light: 'dusk', weather: 'snow', people: [alive(DESMOND), alive(TOVA)],
       text: cat(
-        'Two cairns stood at the switchback below the col, where the Clean\'s collection party had waited once too often. The Concern ended the arrangement itself, which Four had not known it had: the double price stopped, the Clean doubled on the col, and the Shift\'s runaways came over by the high path in the dark, fewer of them, alive.',
+        'Two cairns stood at the switchback below the col, where the greys\' collection party had waited once too often. The Concern ended the arrangement itself, which Four had not known it had: the double price stopped, the greys doubled on the col, and the Shift\'s runaways came over by the high path in the dark, fewer of them, alive.',
         FOUR_END,
       ),
     },
     {
       id: 'kept', if: F('tm_four', 'kept'), ...LAMP_BOARD, light: 'dawn', weather: 'snow', people: FOUR_PEOPLE,
       text: cat(
-        'The arrangement went on. Once a season Ragna Holm said VISITORS on the set at dawn, and the Clean waited at the switchback for whoever the Concern had requested, and Four stayed free, and was paid double for its tin. A new name went up under the line on the lamp board every season: TAKEN ON THE PATH.',
+        'The arrangement went on. Once a season Ragna Holm said VISITORS on the set at dawn, and the greys waited at the switchback for whoever the Concern had requested, and Four stayed free, and was paid double for its tin. A new name went up under the line on the lamp board every season: TAKEN ON THE PATH.',
         FOUR_END,
       ),
     },

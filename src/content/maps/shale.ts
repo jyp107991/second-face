@@ -1527,6 +1527,54 @@ export const shale: MapDef = {
       facing: 0
     },
     {
+      def: "npc_sq_19",
+      x: 56,
+      y: 32,
+      facing: 0,
+      if: {
+        any: [
+          {
+            flag: "a3_forty",
+            eq: "shale"
+          },
+          {
+            flag: "a3_forty",
+            eq: "stops"
+          }
+        ]
+      }
+    },
+    {
+      def: "npc_sq_20",
+      x: 7,
+      y: 23,
+      facing: 1,
+      if: {
+        flag: "a3_forty",
+        eq: "shale"
+      }
+    },
+    {
+      def: "npc_sq_20",
+      id: "hollo_post",
+      x: 59,
+      y: 31,
+      facing: 0,
+      if: {
+        flag: "a3_forty",
+        eq: "stops"
+      }
+    },
+    {
+      def: "npc_sq_27",
+      x: 22,
+      y: 22,
+      facing: 2,
+      if: {
+        flag: "a3_open"
+      }
+    },
+    {
       def: "npc_sh_20",
       x: 11,
       y: 36,
@@ -1583,6 +1631,30 @@ export const shale: MapDef = {
             not: {
               flag: "ilya_recruited"
             }
+          }
+        ]
+      }
+    },
+    {
+      def: "npc_kn_linnet",
+      id: "npc_kn_linnet_shale",
+      x: 14,
+      y: 16,
+      facing: 2,
+      schedule: [],
+      dialogue: "d_kn_linnet_shale",
+      if: {
+        all: [
+          {
+            not: {
+              flag: "a3_open"
+            }
+          },
+          {
+            flag: "c9_left"
+          },
+          {
+            flag: "kn_linnet_to_shale"
           }
         ]
       }
@@ -1730,7 +1802,13 @@ export const shale: MapDef = {
       def: "npc_sh_15",
       x: 34,
       y: 21,
-      facing: 3
+      facing: 3,
+      if: {
+        not: {
+          flag: "a3_table",
+          eq: "away"
+        }
+      }
     },
     {
       def: "npc_sh_16",

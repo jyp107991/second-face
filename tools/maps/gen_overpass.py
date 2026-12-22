@@ -122,8 +122,8 @@ overpass = {
         {'id': 'cage', 'x': 34, 'y': 23, 'facing': 2},
     ],
     'exits': [
-        {'x': 27, 'y': 44, 'w': 5, 'h': 1, 'to': {'worldMap': True}, 'label': 'The road south'},
-        {'x': 58, 'y': 20, 'w': 1, 'h': 4, 'to': {'worldMap': True}, 'label': 'The track north-east'},
+        {'x': 27, 'y': 44, 'w': 5, 'h': 1, 'to': {'worldMap': True}, 'label': 'The track to Shale'},
+        {'x': 58, 'y': 20, 'w': 1, 'h': 4, 'to': {'worldMap': True}, 'label': 'The track up to the highway'},
     ],
     'talk': {
         'water_tank': {'dialogue': 'd_rd_tank', 'name': 'The water tank'},
@@ -148,14 +148,17 @@ overpass = {
     },
     'npcs': [
         {'def': 'npc_rd_01', 'x': 25, 'y': 20, 'facing': 2},
-        # Vasha goes to the city when the season closes there (B3.12: the Bridgeward booth); Wren is nowhere once she has hanged
-        {'def': 'npc_rd_02', 'x': 33, 'y': 20, 'facing': 3, 'if': {'not': {'flag': 'a2_spire_done'}}},
+        # Vasha goes to the city when the season closes there (B3.12: the Bridgeward booth), and is at Shale's wells while the
+        # tithe is unanswered; Wren is nowhere once she has hanged
+        {'def': 'npc_rd_02', 'x': 33, 'y': 20, 'facing': 3, 'if': {'all': [{'not': {'flag': 'a2_spire_done'}}, {'not': {'all': [{'flag': 'tribute_day'}, {'not': {'flag': 'tribute_resolved'}}]}}]}},
         {'def': 'npc_rd_03', 'x': 29, 'y': 34, 'facing': 2, 'if': {'all': [{'not': {'inParty': 'npc_rd_03'}}, {'not': {'flag': 'wren_hanged'}}]}},
         {'def': 'npc_rd_05', 'x': 11, 'y': 26, 'facing': 1},
         {'def': 'npc_rd_06', 'x': 29, 'y': 36, 'facing': 2},
         {'def': 'npc_rd_07', 'x': 43, 'y': 19, 'facing': 2},
         {'def': 'npc_sh_07', 'x': 34, 'y': 25, 'facing': 2, 'if': {'not': {'flag': 'teo_freed'}}},
         {'def': 'npc_rd_g1', 'x': 49, 'y': 26, 'facing': 3}, {'def': 'npc_rd_g2', 'x': 26, 'y': 28, 'facing': 0}, {'def': 'npc_rd_g3', 'x': 13, 'y': 21, 'facing': 1},
+        # Act 3: a Dog with a wedding coat to let out (side quest q_a3_table), until she has gone up the Line
+        {'def': 'npc_sq_26', 'x': 21, 'y': 27, 'facing': 1, 'if': {'all': [{'flag': 'a3_open'}, {'not': {'dead': 'npc_rd_05'}}, {'not': {'flag': 'a3_table', 'eq': 'away'}}]}},
         {'def': 'npc_rd_g4', 'x': 35, 'y': 6, 'facing': 2}, {'def': 'npc_rd_g5', 'x': 13, 'y': 11, 'facing': 2}, {'def': 'npc_rd_g6', 'x': 23, 'y': 6, 'facing': 2},
     ],
     'triggers': [

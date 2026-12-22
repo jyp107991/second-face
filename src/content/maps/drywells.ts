@@ -763,7 +763,7 @@ export const drywells: MapDef = {
       y: 15,
       w: 11,
       h: 6,
-      text: "The pump hall. Two pumps the size of houses, hammering on and off on a clock nobody in this building set, and a line going north under the floor to Shale.",
+      text: "The pump hall. Two pumps the size of houses, hammering on and off on a clock nobody in this building set, and a line going out under the floor to Shale.",
       effects: [
         {
           learn: "seen_dw_hall"

@@ -1329,7 +1329,7 @@ namespace SecondFace.Tests
         /// OnlyTheFightMoves... the first, AnAppliedClipsEnd... the second; each logged at its fight's start.</summary>
         private static readonly uint[] TributeSeeds = { 7u, 20261202u };
 
-        private static IEnumerator TributeFight(System.Action<Walkabout> done, bool weak = true, uint? seed = null, string who = null)
+        internal static IEnumerator TributeFight(System.Action<Walkabout> done, bool weak = true, uint? seed = null, string who = null)
         {
             Bootstrap boot = null;
             yield return BootTests.Boot(x => boot = x);
@@ -1767,7 +1767,7 @@ namespace SecondFace.Tests
             var lastShift = new Dictionary<BattleUnit, int>();
             var latency = new List<int>();
             var inMove = new HashSet<BattleUnit>();
-            var goalChecks = new List<(BattleUnit U, Vector3 Goal, int Frame, float Off)>(); var goalsRead = 0;
+            var goalChecks = new List<(BattleUnit U, Vector3 Goal, int Frame, float Off, Vector3 Place)>(); var goalsRead = 0; var goneOn = 0;
             // (A1, ruled 2026-12-03 20:45Z: inverted with the design) the battle takes an ordered play's end at its resolution and the body is put
             // there at the play's end: the place read is the one the fight has shown (the battle's leads it by the plays not yet played)
             float PlaceOff(BattleUnit u, Transform body) { var (sx, sz) = c.ShownPlace(u); return FlatTo(body.position, WorldOrigin.ToUnity(sx, body.position.y, sz)); }
@@ -1796,6 +1796,12 @@ namespace SecondFace.Tests
                 // (a next leg begun at its joint, raised from it: not the move's last end. A next move after a separate decision begun in the
                 // same frame is a stop and a start: the end is read as any other, ruled 2026-12-03)
                 if (c.BeginAtJoint) goalChecks.RemoveAll(x => x.U == u && x.Frame == Time.frameCount);
+                // (the next move was decided while the body still walked, and could not be walked on into (its end turn begun, or a shot held for it): the battle took
+                // its goal at the decision (F3), before the last move's end, and it begins in the frame of that end. The place read there is
+                // then this move's goal, and this move starts from the last one's: both to 1 cm, else the end is read as any other)
+                // (or in the frame after it: a body that stops after the waiting move has looked in its frame has its end said in that frame's
+                // LateUpdate, Combat.RaiseEnds, and the move goes on in the next: npc_rd_t2 at 1500.0 mm, its next move's one AP, 2026-12-22)
+                else goneOn += goalChecks.RemoveAll(x => x.U == u && Time.frameCount - x.Frame <= 1 && x.Off > 0.01f && FlatTo(x.Place, goal) <= 0.01f && FlatTo(from, x.Goal) <= 0.01f);
             }
             void MoveEnd(BattleUnit u, Transform body, Vector3 goal, int move)
             {
@@ -1803,7 +1809,8 @@ namespace SecondFace.Tests
                 inMove.Remove(u);
                 // (the place as the move ends: a next move decided in the same frame (the player's, after a waited walk) takes the place on to
                 // its own goal before the frame after, u37t)
-                goalChecks.Add((u, goal, Time.frameCount, FlatTo(WorldOrigin.ToUnity(u.PX, goal.y, u.PZ), goal)));
+                var place = WorldOrigin.ToUnity(u.PX, goal.y, u.PZ);
+                goalChecks.Add((u, goal, Time.frameCount, FlatTo(place, goal), place));
                 var f = body != null ? body.GetComponentInChildren<SecondFace.Game.Fighting.Fighter>() : null;
                 if (f != null && (f.Current == "cover_down" || f.Applying == "cover_down") && bad.Count < 30) bad.Add($"{u.C.Id}: its move's end read with cover_down begun");
             }
@@ -1836,8 +1843,9 @@ namespace SecondFace.Tests
                         var off = PlaceOff(r.Unit, r.Body);
                         if (off > 0.01f && bad.Count < 30) bad.Add($"{r.Unit.C.Id}: a frame after its {r.Why} shift, its place {off * 1000f:0.0} mm from its body");
                     }
-                    // (c) each move's last end: the unit's place is its goal (the frame after: a next leg begins at the joint, in the same frame)
-                    foreach (var x in goalChecks.Where(x => Time.frameCount > x.Frame).ToList())
+                    // (c) each move's last end: the unit's place is its goal (read once the frame after is over, by when a next leg has begun at the
+                    // joint and a move that waited has gone on; what is read is the place as the move ended, kept then)
+                    foreach (var x in goalChecks.Where(x => Time.frameCount > x.Frame + 1).ToList())
                     {
                         goalChecks.Remove(x); goalsRead++;
                         var off = x.Off;
@@ -1860,7 +1868,7 @@ namespace SecondFace.Tests
             }
             Debug.Log($"FightMoveTests STEP: {frames} frames, {decisions} decisions, fight on {c.Active}; applied ends {ends.Count} ({ends.Count(e => e.IntoWalk)} into a walk: "
                       + $"{string.Join(",", ends.Where(e => e.IntoWalk).GroupBy(e => e.State).Select(g => $"{g.Key}:{g.Count()}"))}); shifts {shifts.Count}, "
-                      + $"snaps {c.ShiftSnaps - snaps0}, on the ground {shifts.Count(r => r.Grounded)}; moves ended {moveEnds}, their goals read {goalsRead}; standing frames off over 1 cm {pushed} (most {standMax * 1000f:0.0} mm); "
+                      + $"snaps {c.ShiftSnaps - snaps0}, on the ground {shifts.Count(r => r.Grounded)}; moves ended {moveEnds}, their goals read {goalsRead}, the place gone on to a next move already decided {goneOn}; standing frames off over 1 cm {pushed} (most {standMax * 1000f:0.0} mm); "
                       + $"frames from an end to its shift {string.Join(",", latency.GroupBy(x => x).OrderBy(g => g.Key).Select(g => $"{g.Key}:{g.Count()}"))}");
             foreach (var g in shifts.GroupBy(r => r.Why).OrderBy(g => g.Key))
             {

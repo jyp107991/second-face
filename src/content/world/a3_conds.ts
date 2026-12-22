@@ -411,7 +411,7 @@ export const NINE_WALKIN: Cond = ALL(F('a3_nine_hid'), NOT(F('a3_nine_fetched'))
 export const LOWE_CLOSE: Cond = ALL(AT_CLOSE, NOT(LOWE_DEAD));
 export const REYES_CLOSE: Cond = ALL(AT_CLOSE, LOWE_DEAD, NOT({ dead: REYES }), NOT({ dead: `${REYES}_apron` }));
 export const UW_CLOSE: Cond = ALL(AT_CLOSE, F('a3_unwritten', 'with_you'));
-/** The Concern's terms are worse for a designate the Shift marked and the Clean's gate was shut on (B4a). */
+/** The Concern's terms are worse for a designate the Shift marked and the greys' gate was shut on (B4a). */
 export const TERMS_WORSE: Cond = ALL(F('hs_marked'), F('hs_gate_shut'));
 /** C_BUYER's second chance (§3): the officer's paper refused at the close (or no officer left alive to offer it), the Grand
  * Factor at Ninebridge holds the same paper for the guild, while she lives and until she has been answered once. */
@@ -635,7 +635,7 @@ export const MAREN_LATE: Cond = ALL(NOT(F('ks_maren')), NOT({ dead: 'npc_hs_02' 
  * (Shale's trace; the map got from Kessler; Tribute Day faced at the wells, not the `settled` stage, which passes without the
  * player), the overpass's own first meetings, Wren joined, the buyout come due in Shale. Slides 1–4 have no condition: they are
  * always shown. */
-const TRIBUTE_FACED: Cond = { quest: 'q_ch1_tribute', stage: ['paid', 'negotiated', 'sabotaged', 'fought'] };
+const TRIBUTE_FACED: Cond = { quest: 'q_ch1_tribute', stage: ['paid', 'negotiated', 'zero', 'sabotaged', 'fought'] };
 export const MET_SHALE: Cond = ANY({ quest: 'q_ch1_shale', status: 'done' }, TRIBUTE_FACED, F('a3_buyout'));
 export const MET_DOGS: Cond = ANY(F('rd_kessler_met'), F('rd_vasha_met'), F('rd_wren_met'), F('wren_joined'), { quest: 'q_ch1_map', status: 'done' }, TRIBUTE_FACED);
 /** B6t: slides 7–12's subjects met (dialogue/a3_epilogue_city.ts), read only from what content writes: the place's own first
@@ -1166,7 +1166,7 @@ export const AMENDS_FULL: Cond = { flag: 'a3_amends', gte: 3 };
  *                            covers; the Cistern's reserve and passenger clauses), ep_sky held | hard | burning (EP_SKY: B6r's
  *                            record of the night's price wins over the readiness count), a3_ash_target vane | vasha | sarr (whose
  *                            hand, in the twelve's lines), a3_ash = self and a3_blade = fought | ash (the steps' own lines)
- *   (read, met)              MET_SHALE: q_ch1_shale done, Tribute Day faced (q_ch1_tribute paid | negotiated | sabotaged | fought,
+ *   (read, met)              MET_SHALE: q_ch1_shale done, Tribute Day faced (q_ch1_tribute paid | negotiated | zero | sabotaged | fought,
  *                            never settled), a3_buyout;  MET_DOGS: rd_kessler_met, rd_vasha_met, rd_wren_met, wren_joined, q_ch1_map
  *                            done, Tribute Day faced
  *   conditions:              ENDED, ENDED_A1, ENDED_A2, ON_SCHEDULE(...covers), EP_SKY, JONAH_DEAD, ADA_DEAD, ADA_OPEN, ADA_LATE,
@@ -1254,7 +1254,7 @@ export const AMENDS_FULL: Cond = { flag: 'a3_amends', gte: 3 };
  *                            AN_SORLIE, AN_KWESI_DEAD, AN_BOARD_CHALKED, HC_CLINIC, HC_NILS, HC_CHAIR_RETIRED
  *   facts later slides keep  Kennel Seven is four hundred and twelve hounds; under C the core goes up the funicular in sealed crates and
  *                            the through carries it east; under B no schedule card comes up the river and the Line's law is the clock at
- *                            Four Ways; Kes, never joined, is in the Skirts keeping the Window's lenses (B6v's slide agrees)
+ *                            Four Ways; Kes, never joined, is in the Skirts keeping the pay office's lenses (B6v's slide agrees)
  * B6v (built; the epilogue's slides 20–27: dialogue/a3_epilogue_people.ts, SLIDES_PEOPLE spread into EP_SPECS; no map, no world event):
  *   ep_<slide>               ep_tamsin door | taken | inside | stood | reserve | chair | gone | waited | deputy | sheriff | wheel | knock
  *                            | after;  ep_wren hanged | rope_late | gone_sold | gone_concern | gone_guild | gone_girl | gone_floor |

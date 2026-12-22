@@ -7,8 +7,8 @@ using UnityEngine.UIElements;
 namespace SecondFace.Game.UI
 {
     /// <summary>
-    /// The settings (P5.3j, DESIGN_UNITY §5.8): one page on the desk, in four parts: the words (four sizes, high
-    /// contrast), the camera (how far a drag turns it, which way), the sound (all of it, the music, the world, what is done in it) and play (difficulty, which touches enemy aim and damage
+    /// The settings (P5.3j, DESIGN_UNITY §5.8): one page on the desk, in five parts: the words (four sizes, high
+    /// contrast), the camera (how far a drag turns it, which way), the sound (all of it, the music, the world, what is done in it), the look (how much of it the phone is asked for, the frames a second) and play (difficulty, which touches enemy aim and damage
     /// only, and combat speed and whether the other side's turns skip their show, read by the fights; skipping lines already heard; autosaves; the one-time tips' switch
     /// comes with the tips). Every choice takes at once and is kept (the
     /// owner of <see cref="Settings"/> applies them: a bigger size re-sets every word on screen, this page too).
@@ -85,6 +85,10 @@ namespace SecondFace.Game.UI
             Volume("settings.volume_music", s.MusicVolume, (x, v) => x.MusicVolume = v, "music");
             Volume("settings.volume_ambience", s.AmbienceVolume, (x, v) => x.AmbienceVolume = v, "ambience");
             Volume("settings.volume_effects", s.EffectsVolume, (x, v) => x.EffectsVolume = v, "effects");
+            Heading("settings.look");
+            Chips("settings.graphics", SecondFace.Core.World.Quality.Choices, s.Graphics, v => Strings.Get("settings.graphics_" + v), v => _change(x => x.Graphics = v), "graphics");
+            Chips("settings.frames", SecondFace.Core.World.Quality.Frames, s.Frames, v => v == 0 ? Strings.Get("settings.graphics_auto") : v.ToString(CultureInfo.InvariantCulture), v => _change(x => x.Frames = v), "frames");
+            Note(Strings.Get("settings.look_note"));
             Heading("settings.play");
             Chips("settings.difficulty", Settings.Difficulties, s.Difficulty, v => Strings.Get("settings.difficulty_" + v), v => _change(x => x.Difficulty = v), "difficulty");
             Note(Strings.Get("settings.difficulty_note"));

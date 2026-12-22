@@ -33,8 +33,8 @@ namespace SecondFace.Game.UI
         {
             var root = new VisualElement();
             root.AddToClassList("sf-still");
-            _last = Layer("sf-still__last");
-            _dark = Layer("sf-still__dark");
+            _last = Sheet("sf-still__last");
+            _dark = Sheet("sf-still__dark");
             root.Add(_last);
             root.Add(_dark);
             _last.style.display = DisplayStyle.None;
@@ -42,7 +42,7 @@ namespace SecondFace.Game.UI
             return root;
         }
 
-        private static VisualElement Layer(string cls)
+        private static VisualElement Sheet(string cls)
         {
             var e = new VisualElement { pickingMode = PickingMode.Ignore };
             e.AddToClassList(cls);

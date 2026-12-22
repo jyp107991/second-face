@@ -148,6 +148,12 @@ export const an_spindle: MapDef = {
       y: 15
     },
     {
+      kind: "counter",
+      x: 20,
+      y: 6,
+      id: "sq_office"
+    },
+    {
       kind: "cot",
       x: 7,
       y: 6,
@@ -389,6 +395,12 @@ export const an_spindle: MapDef = {
       y: 40
     },
     {
+      kind: "car_wreck",
+      x: 9,
+      y: 21,
+      rot: 1
+    },
+    {
       kind: "sign",
       x: 3,
       y: 21,
@@ -578,6 +590,10 @@ export const an_spindle: MapDef = {
     an_board: {
       dialogue: "d_an_board",
       name: "The board"
+    },
+    sq_office: {
+      dialogue: "d_sq_office",
+      name: "A painted-over shutter"
     },
     an_kwesi_cot: {
       dialogue: "d_an_kwesi_cot",
@@ -829,6 +845,75 @@ export const an_spindle: MapDef = {
         not: {
           flag: "an_sorlie"
         }
+      }
+    },
+    {
+      def: "npc_sq_08",
+      x: 10,
+      y: 14,
+      facing: 1
+    },
+    {
+      def: "npc_sq_09",
+      x: 20,
+      y: 7,
+      facing: 0
+    },
+    {
+      def: "npc_sq_10",
+      x: 11,
+      y: 21,
+      facing: 2,
+      if: {
+        any: [
+          {
+            not: {
+              flag: "an_keep"
+            }
+          },
+          {
+            flag: "an_keep",
+            eq: "fight"
+          }
+        ]
+      }
+    },
+    {
+      def: "npc_sq_11",
+      x: 12,
+      y: 20,
+      facing: 2,
+      if: {
+        any: [
+          {
+            not: {
+              flag: "an_keep"
+            }
+          },
+          {
+            flag: "an_keep",
+            eq: "fight"
+          }
+        ]
+      }
+    },
+    {
+      def: "npc_sq_12",
+      x: 9,
+      y: 23,
+      facing: 2,
+      if: {
+        any: [
+          {
+            not: {
+              flag: "an_keep"
+            }
+          },
+          {
+            flag: "an_keep",
+            eq: "fight"
+          }
+        ]
       }
     }
   ],

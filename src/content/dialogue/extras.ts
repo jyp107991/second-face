@@ -25,10 +25,10 @@ function tree(id: string, lines: { if?: unknown; text: string }[], asks: { text:
 export const d_x_settler = tree('d_x_settler', [
   { if: warm('shale'), text: '"Oh, it\'s you." A nod, almost a smile. "Dust\'s up. Mind the wells, they\'re slippy when they run."' },
   { if: cold('shale'), text: '"Hm." They look past you. "Don\'t know anything. Ask the sheriff."' },
-  { text: '"You\'re not from here." Not a question. "We get a few. Most go on east. Water\'s two a measure if you\'re asking."' },
+  { text: '"You\'re not from here." Not a question. "We get a few. Most go on. Water\'s two a measure if you\'re asking."' },
 ], [
   { text: 'Where\'s the sheriff?', reply: '"Office is the one with the flag that was a sheet once. Knock; she doesn\'t like surprises."' },
-  { text: 'Anywhere to sleep?', reply: '"Mags has a room behind the saloon, if you\'ve got ten and don\'t mind the noise. The Choir\'ll put you on a cot for nothing and pray at you for less."' },
+  { text: 'Anywhere to sleep?', reply: '"Mags has a room behind the saloon, if you\'ve got ten and don\'t mind the noise. The Choir\'ll put you on a cot for nothing and they\'ll have you up at dawn to thank the sky for it."' },
   { text: 'How\'s the water?', reply: '"Comes when it comes. Twice a year somebody turns a dial somewhere and it comes less." A shrug. "Nobody here knows where the dial is."' },
 ], '"Something else?" They\'re already half turned back to their day.');
 
@@ -51,7 +51,7 @@ export const d_x_drifter = tree('d_x_drifter', [
   { text: '"Don\'t." They say it before you have asked anything. Then, softer: "Spare a water?"' },
 ], [
   { text: 'Where are you from?', reply: '"Somewhere with a name. It\'s gone; I\'m not. That\'s the whole story, friend."' },
-  { text: 'Where are you going?', reply: '"East, like everyone. Or west, if east doesn\'t want me." They look at the road. "The road doesn\'t care."' },
+  { text: 'Where are you going?', reply: '"Up the road, like everyone. Or down it, if up doesn\'t want me." They look at the road. "The road doesn\'t care."' },
 ], '"Still here." They are looking at your water, not at you.');
 
 export const d_x_pilgrim = tree('d_x_pilgrim', [

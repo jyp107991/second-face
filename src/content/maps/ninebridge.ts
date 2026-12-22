@@ -949,7 +949,7 @@ export const ninebridge: MapDef = {
       to: {
         worldMap: true
       },
-      label: "The highway west"
+      label: "The highway, down to the Sallow"
     },
     {
       x: 71,
@@ -959,7 +959,7 @@ export const ninebridge: MapDef = {
       to: {
         worldMap: true
       },
-      label: "The road east"
+      label: "The road on, to the farms and the city"
     }
   ],
   talk: {
@@ -1472,7 +1472,7 @@ export const ninebridge: MapDef = {
       y: 17,
       w: 6,
       h: 10,
-      text: "Ninebridge, from the east: the road runs down to a gorge and a bridge with a town on it, and the first thing on this bank is a metal platform with a cage.",
+      text: "Ninebridge, from the city side: the road runs down to a gorge and a bridge with a town on it, and the first thing on this bank is a metal platform with a cage.",
       effects: [
         {
           learn: "seen_ninebridge"

@@ -712,6 +712,7 @@ namespace SecondFace.Tests
                 if (!walk.Busy) break;
             }
             Assert.That(walk.Busy, Is.False, "free to set out");
+            BootTests.QuietRoad(walk.Game);
             boot.TravelTo("shale", "rustdogs");
             yield return null;
             t0 = Time.realtimeSinceStartup;

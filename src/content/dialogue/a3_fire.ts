@@ -449,7 +449,7 @@ const ILYA_NODES: Record<string, NodeDef> = {
     unwritten: bySrc((s) => `"Three." Another finger. "Bring it down. ${ilyaMeans[s]} Nothing timed again. Nobody's raid on anybody's schedule." He looks at the brass standpipe on the close. "The city's water stops inside a year. Count that too."`),
     concern: counted('concern', (n) => `"${n}. Sell it to the hill." He doesn't say anything for a while. "I'd not watch. Right."`),
     opensky: counted('opensky', (n) => `"${n}. Read it out. Every name." He turns the ruined hand over. "Agi's. Read out on every radio, what they wrote for her and when." A long breath. "Right. I'd stand in the street for that."`),
-    part: '"Not a number yet." He nods east, where the relay goes. "The hill can talk. You\'d want a reader, and a street that holds. Then it\'s a number."',
+    part: '"Not a number yet." He nods up the road, where the relay is. "The hill can talk. You\'d want a reader, and a street that holds. Then it\'s a number."',
     amendment: counted('amendment', (n) => `"${n}. Wear it and change what it says." He nearly smiles. "That's the long count. Years. Right."`),
   }, 'Ilya, counting on his fingers.', '(Let him count.)'),
   ilya_line: {

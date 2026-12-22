@@ -35,8 +35,11 @@ namespace SecondFace.Tests
     /// on a 20:9 phone), `closing_place_*` (a page of each built place), `closing_photo`, `old_print` (and `old_print_picture`),
     /// `aged_*` (each head as it is, nineteen and forty-one years on).
     /// </summary>
-    public class EpilogueTests
+    public class EpilogueTests : IPrebuildSetup
     {
+        /// <summary>The places it goes to stand as the app has them.</summary>
+        public void Setup() => new PlacesPlayTests().Setup();
+
         private static string SavesDir => Path.Combine(Application.temporaryCachePath, "epilogue-saves");
         private readonly List<string> _trees = new();
         private RenderTexture _rt;

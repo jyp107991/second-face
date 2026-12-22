@@ -12,6 +12,8 @@ namespace SecondFace.Core.World
         public string Text;
         public bool Done;
         public bool Optional;
+        /// <summary>Where a quest's objective is met (null: not said).</summary>
+        public ObjectivePlace At;
     }
 
     /// <summary>One entry of the notebook: a quest, a lead, a person, a letter or a decision.</summary>
@@ -58,7 +60,7 @@ namespace SecondFace.Core.World
                     Closed = j.Status != "active",
                     Pinned = g.World.Pinned == j.Id,
                 };
-                foreach (var o in j.Objectives) e.Items.Add(new NoteItem { Text = o.Text, Done = o.Done, Optional = o.Optional });
+                foreach (var o in j.Objectives) e.Items.Add(new NoteItem { Text = o.Text, Done = o.Done, Optional = o.Optional, At = o.At });
                 if (j.Log != null) e.Body.AddRange(Enumerable.Reverse(j.Log).Where(l => !string.IsNullOrEmpty(l)));
                 list.Add(e);
             }
@@ -70,13 +72,23 @@ namespace SecondFace.Core.World
         /// <summary>Pins a quest for the HUD (null unpins).</summary>
         public static void Pin(GameState g, string questId) => g.World.Pinned = questId;
 
-        /// <summary>The quest the HUD tracks: the pinned one if still open, else the most recently started open one.</summary>
-        public static string Tracked(GameState g)
+        /// <summary>The quest the HUD tracks: the pinned one while it is open. With none pinned, one that says what to do next:
+        /// the story's own first, then any, then one with something that may be done; the newest of each. Without
+        /// <paramref name="defs"/> the newest open one.</summary>
+        public static string Tracked(GameState g, IReadOnlyDictionary<string, QuestDef> defs = null)
         {
             var w = g.World;
             if (w.Pinned != null && w.Quests.TryGetValue(w.Pinned, out var p) && p.Status == "active") return w.Pinned;
-            return w.Quests.Where(kv => kv.Value.Status == "active").OrderByDescending(kv => kv.Value.StartedAt).Select(kv => kv.Key).FirstOrDefault();
+            var open = w.Quests.Where(kv => kv.Value.Status == "active").OrderByDescending(kv => kv.Value.StartedAt).Select(kv => kv.Key).ToList();
+            if (defs == null || open.Count < 2) return open.FirstOrDefault();
+            var pages = Quests(g, defs);
+            bool Asks(string id, bool may) => pages.Find(e => e.Id == id)?.Items.Exists(i => !i.Done && i.Optional == may) == true;
+            bool Story(string id) => defs.TryGetValue(id, out var d) && d.Critical == true;
+            return open.Find(id => Story(id) && Asks(id, false)) ?? open.Find(id => Asks(id, false)) ?? open.Find(id => Asks(id, true)) ?? open[0];
         }
+
+        /// <summary>What a quest's page asks for next: the first thing it needs, else the first that may be done (null: nothing).</summary>
+        public static NoteItem Next(NoteEntry page) => page?.Items.Find(i => !i.Done && !i.Optional) ?? page?.Items.Find(i => !i.Done);
 
         public static List<NoteEntry> Leads(GameState g, IReadOnlyDictionary<string, LeadDef> leads, IReadOnlyDictionary<string, ConclusionDef> conclusions)
         {

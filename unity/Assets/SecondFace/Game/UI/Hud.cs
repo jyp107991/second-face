@@ -17,6 +17,10 @@ namespace SecondFace.Game.UI
         public VisualElement Root { get; }
         public Compass Compass { get; }
         public VisualElement Objective { get; }
+        /// <summary>What a place says as the player comes into it, under the objective.</summary>
+        public PlaceCard Place { get; }
+        /// <summary>What people say as the player goes by, over their heads.</summary>
+        public BarkLabel Bark { get; }
         public VisualElement Party { get; }
         public Button NotebookButton { get; }
         public Button MapButton { get; }
@@ -63,7 +67,12 @@ namespace SecondFace.Game.UI
             Objective.Add(_quest = Text("sf-hud__quest"));
             Objective.Add(_line = Text("sf-hud__line"));
             Objective.RegisterCallback<ClickEvent>(_ => ObjectiveTapped?.Invoke());
-            area.Add(Objective);
+            // what there is to read stands in one column: the objective, and under it what the place says
+            var column = new VisualElement { name = "hud-column", pickingMode = PickingMode.Ignore };
+            column.AddToClassList("sf-hud__column");
+            column.Add(Objective);
+            Place = new PlaceCard(column);
+            area.Add(column);
 
             Compass = new Compass();
             area.Add(Compass);
@@ -92,6 +101,8 @@ namespace SecondFace.Game.UI
             Eye.Add(bar);
             Eye.style.display = DisplayStyle.None;
             area.Add(Eye);
+
+            Bark = new BarkLabel(ui, area);
 
             Party = new VisualElement { name = "hud-party", pickingMode = PickingMode.Ignore };
             Party.AddToClassList("sf-hud__party");
@@ -201,9 +212,11 @@ namespace SecondFace.Game.UI
         {
             var when = Strings.Get("hud.when", s.Day, s.Clock);
             _when.text = (string.IsNullOrEmpty(s.Place) ? when : $"{s.Place} · {when}").ToUpperInvariant();
-            _quest.text = s.Quest ?? "";
+            _quest.text = string.IsNullOrEmpty(s.Where) ? s.Quest ?? "" : Strings.Get("hud.quest_where", s.Quest, s.Where);
             _quest.style.display = string.IsNullOrEmpty(s.Quest) ? DisplayStyle.None : DisplayStyle.Flex;
-            _line.text = string.IsNullOrEmpty(s.Objective) ? Strings.Get("hud.quiet") : s.Objective;
+            // (a quest with nothing to tick off now is its title; "nothing pressing" is said only when nothing is open)
+            _line.text = !string.IsNullOrEmpty(s.Objective) ? s.Objective : string.IsNullOrEmpty(s.Quest) ? Strings.Get("hud.quiet") : "";
+            _line.style.display = _line.text.Length > 0 ? DisplayStyle.Flex : DisplayStyle.None;
             Compass.Pin = s.Bearing;
             while (_members.Count < s.Party.Count) _members.Add(NewMember());
             for (var i = 0; i < _members.Count; i++)

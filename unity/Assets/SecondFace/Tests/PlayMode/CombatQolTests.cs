@@ -310,7 +310,13 @@ namespace SecondFace.Tests
                     var fol = c.CameraDirector != null ? c.CameraDirector.Following : null;
                     if (fol != folWas) { folWas = fol; folSince = Time.time; }
                     if (fol != null && Time.time - folSince >= SettleSeconds(walk.Rig) && walk.Rig.Focus is { } fc && new Vector2(fc.x - fol.position.x, fc.z - fol.position.z).magnitude < 0.5f && !OnScreen(cam, fol)) n[3]++;
-                    if (Time.time - g0 > ConversationCamera.Blend + 0.5f && Object.FindAnyObjectByType<ConversationCamera>() != null) n[4]++;
+                    // (told to go before the fight's first frame, and gone once its own blend is out: counted from when it was told, a slow machine's frames being long)
+                    var shot = Object.FindAnyObjectByType<ConversationCamera>();
+                    if (shot != null && (shot.EndedAt < 0f || Time.time - shot.EndedAt > ConversationCamera.Blend + 0.1f + 2f * Time.maximumDeltaTime))
+                    {
+                        n[4]++;
+                        if (n[4] <= 2) first.Add($"f{f}: {Time.time - g0:0.00} s into the fight a conversation's camera, {(shot.EndedAt < 0f ? "never told to go" : $"told to go {Time.time - shot.EndedAt:0.00} s ago")}, a frame {Time.deltaTime:0.000} s");
+                    }
                     if (first.Count < 3 && (open || live != rig)) first.Add($"f{f}: conversation {(open ? "open" : "closed")}, live {live ?? "-"}");
                 }
             }
@@ -367,7 +373,7 @@ namespace SecondFace.Tests
             Assert.That(n[1], Is.Zero, "no conversation open during the fight");
             Assert.That(n[2], Is.Zero, $"the live camera the rig's from the fight's first frame ({string.Join("; ", first)})");
             Assert.That(n[3], Is.Zero, "the followed on the screen whenever the rig's focus is on them, once the rig has settled on them");
-            Assert.That(n[4], Is.Zero, "no conversation's camera past its blend out");
+            Assert.That(n[4], Is.Zero, $"no conversation's camera past its blend out ({string.Join("; ", first)})");
             // after it: the tree the world asked for opens first (it waits for nobody's walk)
             var treeOpened = false;
             t0 = Time.realtimeSinceStartup;

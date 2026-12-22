@@ -25,10 +25,10 @@ export const HALCYON_STAGES: Record<string, StageDef> = {
     next: [...OFFER_ENDS, { if: { flag: 'hc_soto_met' }, stage: 'offer' }],
   },
   offer: {
-    journal: 'Director Pilar Soto received me in an office with real wood on the walls. The Board wants to buy something from the designate, not take it; purchase, she says, is kinder than war, and she has seen a war. The Chair will say what in person, at the season\'s ball in the hall, whenever I am pleased to attend. The Board renews before the ball. Everybody up here says it the way you would say the weather.',
+    journal: 'Director Pilar Soto received me in an office with real wood on the walls. The Board wants to buy something from the designate, not take it; purchase, she says, is kinder than war, and she has seen a war. The Chair will say what in person, at the season\'s ball in the hall, whenever I am pleased to attend. The Board renews before the ball. Everybody up here says it the way I would say the weather.',
     objectives: [
-      { id: 'chair', text: 'Go to the ball and hear the Chair out', done: { flag: 'hc_board_wants' } },
-      { id: 'answer', text: 'Give the Board an answer', done: { flag: 'hc_offer' } },
+      { id: 'chair', text: 'Go to the ball and hear the Chair out', at: { map: 'hc_board' }, done: { flag: 'hc_board_wants' } },
+      { id: 'answer', text: 'Give the Board an answer', at: { map: 'hc_board' }, done: { flag: 'hc_offer' } },
     ],
     next: OFFER_ENDS,
   },
@@ -58,7 +58,7 @@ export const q_hc_contract: QuestDef = {
   routes: [
     { id: 'term', kind: 'barter', label: 'Sign for a season\'s term at the Contract Office, to be served when the Concern calls it' },
     { id: 'confess', kind: 'talk', label: 'Pay Agnes Bell her one price: something true', requires: { skill: 'speech', gte: 40 } },
-    { id: 'kes', kind: 'tech', label: 'Kes writes a citizen into the Window from its own exchange' },
+    { id: 'kes', kind: 'tech', label: 'Kes writes a citizen into the pay office\'s books from its own exchange' },
     { id: 'jack', kind: 'tech', label: 'Your own grid chrome, at the registry on the hill', requires: { skill: 'science', gte: 55 } },
     { id: 'guest', kind: 'talk', label: 'The Board\'s guest, on the invitation: paper that is not a contract' },
   ],
@@ -66,8 +66,8 @@ export const q_hc_contract: QuestDef = {
     terms: {
       journal: 'CONTRACTS — TERMS ON REQUEST. Halcyon admits citizens and the Board\'s guests. A citizen\'s contract is earned at Agnes Bell\'s counter in Footgate, for a season\'s term served when the Concern calls it, or for her one price, which is something true; the registry on the hill can be made to print one; or I can go up on the Board\'s card as its guest, and be watched.',
       objectives: [
-        { id: 'paper', text: 'Paper for the hill: a contract, a forgery, or the Board\'s word', done: { flag: 'hc_contract' } },
-        { id: 'fit', text: 'A citizen carries the Concern\'s work: the fitting at the gate', done: { member: 'concern', rank: 'contract' }, optional: true, hidden: true },
+        { id: 'paper', text: 'Paper for the hill: a contract, a forgery, or the Board\'s word', at: { map: 'hs_skirts' }, done: { flag: 'hc_contract' } },
+        { id: 'fit', text: 'A citizen carries the Concern\'s work: the fitting at the gate', at: { map: 'hc_terrace' }, done: { member: 'concern', rank: 'contract' }, optional: true, hidden: true },
       ],
       next: [{ if: CONTRACT('citizen'), stage: 'citizen' }, { if: CONTRACT('infiltrator'), stage: 'infiltrator' }, { if: CONTRACT('guest'), stage: 'guest' }],
     },
@@ -105,14 +105,14 @@ export const q_hc_leash: QuestDef = {
     door: {
       journal: 'There is a door in every piece of the Concern\'s chrome, a channel that runs up the hill: through it Halcyon can see whoever wears its work, numb them, stop them where they stand. Kes found the door in her own neck. Its source is in the works under the gardens, in the grid core.',
       objectives: [
-        { id: 'core', text: 'Find the source of the channel in the works', done: { knows: 'hc_core_seen' } },
-        { id: 'keeper', text: 'Who keeps it', done: { knows: 'hc_lawal_told' } },
+        { id: 'core', text: 'Find the source of the channel in the works', at: { map: 'hc_works' }, done: { knows: 'hc_core_seen' } },
+        { id: 'keeper', text: 'Find out who keeps it', at: { map: 'hc_works' }, done: { knows: 'hc_lawal_told' } },
       ],
       next: [...LEASH_ENDS, { if: { knows: 'hc_lawal_told' }, stage: 'keeper' }],
     },
     keeper: {
-      journal: 'The leash is a man in a chair. Femi Lawal has sat in the grid core for forty-one years with the channel run through the lattice in his spine, because after the Scald the Concern would not trust its leash to a machine. Every Concern piece in the Reach is a voice in his head, and when the Window says so he makes one of them go quiet. It can be burned out at the trunk, or cut out of his chair and held.',
-      objectives: [{ id: 'decide', text: 'Decide what becomes of the leash', done: { flag: 'hc_leash' } }],
+      journal: 'The leash is a man in a chair. Femi Lawal has sat in the grid core for forty-one years with the channel run through the lattice in his spine, because after the Scald the Concern would not trust its leash to a machine. Every Concern piece in the Reach is a voice in his head, and when the pay office says so he makes one of them go quiet. It can be burned out at the trunk, or cut out of his chair and held.',
+      objectives: [{ id: 'decide', text: 'Decide what becomes of the leash', at: { map: 'hc_works' }, done: { flag: 'hc_leash' } }],
       next: LEASH_ENDS,
     },
     cut: {
@@ -155,17 +155,17 @@ export const q_hc_longlived: QuestDef = {
     look: {
       journal: 'Nobody up here who is old looks old. The hall on the Board\'s floor holds a ball every season, after the Board renews, and the citizens say "one renews or one is reviewed" the way the Skirts says "geological". What is the Board renewed with, and how old is it?',
       objectives: [
-        { id: 'ages', text: 'How old the Board is', done: { knows: 'hc_ages' } },
-        { id: 'chair', text: 'What is left of the Chair', done: { knows: 'hc_chair_drift' } },
+        { id: 'ages', text: 'Find out how old the Board is', at: { map: 'hc_board' }, done: { knows: 'hc_ages' } },
+        { id: 'chair', text: 'See what is left of the Chair', at: { map: 'hc_board' }, done: { knows: 'hc_chair_drift' } },
         { id: 'with', text: 'What they renew with', done: { any: [{ knows: 'hc_cold_seen' }, { knows: 'hc_recipients' }] }, optional: true },
-        { id: 'reserve', text: 'The console in the Chair\'s room', done: { knows: 'hc_reserve_known' }, optional: true, hidden: true },
+        { id: 'reserve', text: 'The console in the Chair\'s room', at: { map: 'hc_board' }, done: { knows: 'hc_reserve_known' }, optional: true, hidden: true },
       ],
       next: [...LL_ENDS, { if: { all: [{ knows: 'hc_ages' }, { knows: 'hc_chair_drift' }] }, stage: 'known' }],
     },
     known: {
       journal: 'The Board of the Concern is the Board of the Halverson Concern: the same twelve faces as a photograph of a winter meeting at a ski lodge before the Burn, kept at the age they like on the Clinic floors with what comes up on the freight at two. The Chair is the oldest of them. His courtesy is most of what is left of him, and under it the house talks. In his room a console can wake what sleeps in the Ashlands.',
       objectives: [
-        { id: 'decide', text: 'Decide what to do with what you know about the Board', done: { flag: 'hc_longlived' } },
+        { id: 'decide', text: 'Decide what to do with what I know about the Board', at: { map: 'hc_board' }, done: { flag: 'hc_longlived' } },
         { id: 'reserve', text: 'What sleeps in the Ashlands', done: { flag: 'hc_reserve' }, optional: true },
       ],
       next: LL_ENDS,
@@ -207,7 +207,7 @@ export const q_hc_clinic: QuestDef = {
         { id: 'recipients', text: 'Who the parts go to', done: { knows: 'hc_recipients' } },
         { id: 'cold', text: 'The cold store', done: { knows: 'hc_cold_seen' }, optional: true },
         { id: 'ward', text: 'Behind the service door', done: { knows: 'hc_ward_seen' } },
-        { id: 'dawit', text: '9-1182', done: { knows: 'hc_dawit_found' }, optional: true, hidden: true },
+        { id: 'dawit', text: '9-1182', at: { map: 'hc_clinic' }, done: { knows: 'hc_dawit_found' }, optional: true, hidden: true },
       ],
       next: [...CLINIC_ENDS, { if: { all: [{ knows: 'hc_ward_seen' }, { knows: 'hc_qadir_case' }] }, stage: 'service' }],
     },
@@ -250,8 +250,8 @@ export const q_hc_kes: QuestDef = {
     offer: {
       journal: 'The Concern has made Kes an offer on its best paper: tenure, a flat on the terraces, her two years void, and a citizen\'s contract for anyone she names. In return, the door she found in her own neck, kept for the Concern. "Obviously I\'m not going to," she said. "Tell me I\'m not going to."',
       objectives: [
-        { id: 'clause', text: 'What the contract really asks', done: { knows: 'hc_kes_clause' } },
-        { id: 'keeper', text: 'Whoever holds the job now', done: { knows: 'hc_lawal_told' }, optional: true },
+        { id: 'clause', text: 'Find out what the contract really asks: read it with Kes, or ask whoever has the work now', done: { knows: 'hc_kes_clause' } },
+        { id: 'keeper', text: 'Whoever holds the job now', at: { map: 'hc_works' }, done: { knows: 'hc_lawal_told' }, optional: true },
         { id: 'answer', text: 'Kes decides', done: { flag: 'hc_kes_contract' } },
       ],
       next: [{ if: KESC('refused'), stage: 'refused' }, { if: KESC('turned'), stage: 'turned' }, { if: KESC('urged'), stage: 'urged' }],
@@ -304,7 +304,7 @@ export const q_hc_garden: QuestDef = {
     skirts: { journal: 'The jars went down to Nursery, and a net of oranges with them. The Skirts planted the old lines in the gaps between the shacks and the graves, and the children ate the oranges peel and all. Kojo sweeps his leaves and says nothing at all, smiling.', end: 'done' },
     openfield: { journal: 'The jars went down the Line to Openfield\'s seed store, to people who plant by hand and save what they plant. The guild paid for Openfield\'s seed by night. Openfield will grow Kojo\'s by day.', end: 'done' },
     sold: { journal: 'I sold Kojo Frimpong\'s jars to the guild\'s factor on the hill. The guild buys anything that grows. Kojo looked at the bench where they had been for a long time, and went back to his leaves.', end: 'failed' },
-    caught: { journal: 'The Clean found the seed at the tunnel. Kojo Frimpong is under review, which on this hill is a word with a floor number. The jars are in the vault now, with everything else the Concern owns.', end: 'failed' },
+    caught: { journal: 'The greys found the seed at the tunnel. Kojo Frimpong is under review, which on this hill is a word with a floor number. The jars are in the vault now, with everything else the Concern owns.', end: 'failed' },
   },
 };
 
@@ -320,7 +320,7 @@ export const q_hc_funicular: QuestDef = {
     { id: 'forge', kind: 'tech', label: 'Kes prints a pass down at the registry' },
     { id: 'soto', kind: 'talk', label: 'Soto signs a pass, if asked the right way', requires: { skill: 'speech', gte: 50 } },
     { id: 'freight', kind: 'barter', label: 'The freight at two, and the brakeman paid' },
-    { id: 'road', kind: 'stealth', label: 'The road down past the Clean at night', requires: { skill: 'stealth', gte: 45 } },
+    { id: 'road', kind: 'stealth', label: 'The road down past the greys at night', requires: { skill: 'stealth', gte: 45 } },
     { id: 'report', kind: 'barter', label: 'Tell the registry a citizen wants to go down' },
   ],
   stages: {

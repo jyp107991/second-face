@@ -10,10 +10,10 @@
     --paper-edge: #C9B994;
     --ink: #24201B;
     --ink-soft: #4B433A;
-    --pencil: #665C49;
+    --pencil: #51483A;
     --rust: #A1402A;
     --ochre: #C48A2C;
-    --sage: #5D7354;
+    --sage: #50654A;
     --slate: #2E4A63;
     --plate: rgba(22, 19, 16, 0.78);
     --plate-text: #F2EADB;
@@ -206,12 +206,43 @@
 
 /* ---- the HUD (Hud.cs): plates over the world inside the safe area ---- */
 .sf-hud__area { flex-grow: 1; }
-.sf-hud__objective {
+.sf-hud__column {
     position: absolute;
     left: 20px;
     top: 20px;
-    max-width: 46%;
-    padding: 10px 18px 12px 18px;
+    max-width: 44%;
+    align-items: flex-start;
+}
+.sf-hud__objective { max-width: 100%; padding: 10px 18px 12px 18px; }
+/* what a place says as the player comes into it (PlaceCard.cs) */
+.sf-hud__place {
+    max-width: 100%;
+    min-height: 48px;
+    margin-top: 10px;
+    padding: 12px 18px;
+    border-left-width: 4px;
+    border-left-color: rgba(242, 234, 219, 0.4);
+}
+.sf-hud__place-text {
+    -unity-font-definition: url("../Fonts/Literata-Regular.asset");
+    font-size: var(--fs-24);
+    color: var(--plate-text);
+    white-space: normal;
+}
+.sf-hud__place-more { font-size: var(--fs-20); color: var(--plate-dim); margin-top: 6px; -unity-text-align: middle-right; }
+/* what somebody says in passing, over their head (BarkLabel.cs) */
+.sf-hud__bark {
+    position: absolute;
+    max-width: 320px;
+    padding: 6px 12px;
+    border-radius: 6px;
+    background-color: var(--plate);
+    -unity-font-definition: url("../Fonts/Literata-Italic.asset");
+    font-size: var(--fs-22);
+    color: var(--plate-text);
+    white-space: normal;
+    -unity-text-align: middle-center;
+    translate: -50% -100%;
 }
 .sf-hud__when {
     -unity-font-definition: url("../Fonts/Barlow-SemiBold.asset");
@@ -420,7 +451,22 @@
     white-space: normal;
     color: var(--ink);
 }
+.sf-dialogue__body { flex-grow: 1; flex-shrink: 1; min-height: 0; }
 .sf-dialogue__scroll { flex-grow: 1; flex-shrink: 1; }
+/* the page goes on below its foot (DialoguePanel.Below) */
+.sf-dialogue__below { position: absolute; left: 0; right: 0; bottom: 0; height: 64px; align-items: center; justify-content: flex-end; }
+.sf-dialogue__more {
+    width: 128px;
+    height: 48px;
+    min-width: 0;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    border-width: 0;
+    background-color: rgba(0, 0, 0, 0);
+    color: var(--ochre);
+}
+.sf-dialogue__more:enabled:hover { background-color: rgba(0, 0, 0, 0.05); }
 .sf-dialogue__scroll .unity-scroll-view__content-container { padding: 4px 24px 24px 24px; }
 .sf-dialogue__log { margin-bottom: 4px; }
 .sf-dialogue__logged-line {
@@ -668,6 +714,17 @@
     border-color: var(--paper);
     background-color: var(--ink);
 }
+.sf-map__ring {
+    position: absolute;
+    left: 14px;
+    top: 14px;
+    width: 36px;
+    height: 36px;
+    border-radius: 18px;
+    border-width: 4px;
+    border-color: var(--rust);
+}
+.sf-map__place--aim .sf-map__dot { background-color: var(--ochre); }
 .sf-map__place--here .sf-map__dot { background-color: var(--rust); }
 .sf-map__place--on .sf-map__dot { border-color: var(--ochre); width: 22px; height: 22px; left: 21px; top: 21px; border-radius: 11px; }
 .sf-map__name {
@@ -718,7 +775,7 @@
 .sf-cell:enabled:active { background-color: var(--paper-deep); }
 .sf-cell--on { border-width: 3px; border-color: var(--ochre); padding: 8px; }
 .sf-cell--empty { background-color: rgba(244, 238, 223, 0.35); border-color: rgba(201, 185, 148, 0.7); }
-.sf-cell--dim { opacity: 0.45; }
+.sf-cell--dim { opacity: 0.56; }
 .sf-cell .sf-glyph { flex-grow: 1; }
 .sf-cell__qty {
     position: absolute;
@@ -983,7 +1040,7 @@
     color: var(--paper);
 }
 .sf-barter__pill--unmet { background-color: rgba(0, 0, 0, 0); border-width: 2px; border-color: #E07A5F; color: #E07A5F; }
-.sf-barter__pill--spent { opacity: 0.5; }
+.sf-barter__pill--spent { background-color: rgba(0, 0, 0, 0); border-width: 2px; border-color: var(--plate-dim); color: var(--plate-dim); }
 .sf-barter__terms { font-size: var(--fs-18); color: var(--plate-dim); white-space: normal; margin-top: 4px; }
 .sf-barter__buttons { flex-direction: row; flex-shrink: 0; margin: 8px -5px 0 -5px; }
 .sf-barter__buttons .sf-button { flex-grow: 1; flex-basis: 0; margin: 0 5px; padding: 0 10px; }
@@ -1087,7 +1144,7 @@
     color: var(--ink);
     white-space: normal;
 }
-.sf-creation__choice-sub { font-size: var(--fs-18); color: var(--pencil); white-space: normal; margin-top: 2px; }
+.sf-creation__choice-sub { font-size: var(--fs-20); color: var(--pencil); white-space: normal; margin-top: 2px; -unity-text-align: upper-left; }
 .sf-creation__chip { min-height: 56px; min-width: 0; padding: 4px 12px; margin: 0 8px 8px 0; }
 .sf-creation__chip.sf-creation__choice--on { padding: 3px 11px; }
 .sf-creation__action { margin: 0 10px 10px 0; }
@@ -1197,6 +1254,8 @@
 }
 .sf-start__choice-sub { font-size: var(--fs-21); color: var(--plate-dim); margin-top: 2px; white-space: normal; }
 .sf-start__stopped { flex-direction: row; align-items: center; flex-wrap: wrap; margin-top: 26px; padding-left: 14px; border-left-width: 3px; border-color: var(--ochre); }
+.sf-start__stopped .sf-button--quiet { color: var(--plate-text); border-color: var(--plate-dim); }
+.sf-start__stopped .sf-button--quiet:enabled:hover { background-color: rgba(255, 255, 255, 0.06); }
 .sf-start__stopped-text { font-size: var(--fs-21); color: var(--plate-text); margin-right: 18px; white-space: normal; }
 .sf-start__status {
     position: absolute;
@@ -1325,20 +1384,21 @@
 .sf-hud__note {
     position: absolute;
     top: 20px;
-    left: 38%;
-    right: 38%;
+    left: 46%;
+    right: 30%;
     -unity-font-definition: url("../Fonts/Barlow-SemiBold.asset");
     font-size: var(--fs-22);
     color: var(--plate-text);
+    white-space: normal;
     -unity-text-align: middle-center;
 }
 
 /* ---- a one-time tip (TipCard.cs, P12): a plate at the top, off the page while people talk ---- */
 .sf-tip {
     position: absolute;
-    top: 92px;
-    left: 32%;
-    right: 32%;
+    top: 84px;
+    left: 58%;   /* beside the eye, at 20:9 and at 16:9 */
+    right: 20px;
     min-height: 80px;
     padding: 14px 22px;
     justify-content: center;
@@ -1346,6 +1406,7 @@
     border-left-color: var(--ochre);
 }
 .sf-tip--talk { left: 6%; right: 60%; }
+.sf-tip--fight { top: 236px; left: 20px; right: 62%; }
 .sf-tip__text { font-size: var(--fs-24); color: var(--plate-text); white-space: normal; -unity-text-align: middle-left; }
 
 /* ---- the credits (CreditsScreen.cs, P12) ---- */
@@ -1360,7 +1421,7 @@
 .sf-hud__action.sf-hud__action--on:enabled:focus { background-color: rgba(196, 138, 44, 0.42); }
 .sf-hud__eye {
     position: absolute;
-    top: 76px;
+    top: 124px;
     left: 46%;
     right: 46%;
     min-width: 96px;
@@ -2038,6 +2099,31 @@
     white-space: normal;
 }
 .sf-dust__rules { font-size: var(--fs-18); color: var(--pencil); white-space: normal; margin-top: 6px; flex-shrink: 0; }
+
+/* ---- the closing pages' pictures (StillScreen.cs): the last picture held over the world, and the dark between two ---- */
+.sf-still { background-color: rgba(0, 0, 0, 0); }
+.sf-still__last { -unity-background-scale-mode: scale-and-crop; }
+.sf-still__dark { background-color: #000000; }
+
+/* ---- a photograph just taken (PrintCard.cs): the flash, and the print laid crooked left of the conversation's page ---- */
+.sf-print { flex-direction: row; align-items: center; }
+.sf-print__paper {
+    width: 34%;
+    margin-left: 10%;
+    padding: 14px 14px 46px 14px;
+    background-color: #F1ECE0;
+    border-bottom-width: 2px;
+    border-bottom-color: #CFC7B4;
+    border-right-width: 1px;
+    border-right-color: #DCD5C4;
+    rotate: -3deg;
+}
+.sf-print__picture { width: 100%; }
+.sf-print__flash {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+    background-color: #FFFDF6;
+}
 
 /* ---- the fight in colours every eye tells apart (P13; the values are Core FightColours.Clear, FightColoursTests compares them) ---- */
 .sf-clear .sf-hud__fill { background-color: #6FB4E8; }
