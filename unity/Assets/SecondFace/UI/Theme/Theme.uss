@@ -691,8 +691,9 @@
     margin: 0 16px 16px 16px;
     overflow: hidden;
     border-radius: 6px;
-    background-color: #CFC4AC;
+    background-color: #E6DABD;
 }
+.sf-map__edge { position: absolute; border-width: 3px; border-color: rgba(74, 58, 42, 0.75); background-color: #F1E8D2; }
 .sf-map__sheet { -unity-background-scale-mode: stretch-to-fill; }
 .sf-map__place {
     width: 64px;
@@ -780,7 +781,9 @@
 .sf-cell:enabled:active { background-color: var(--paper-deep); }
 .sf-cell--on { border-width: 3px; border-color: var(--ochre); padding: 8px; }
 .sf-cell--empty { background-color: rgba(244, 238, 223, 0.35); border-color: rgba(201, 185, 148, 0.7); }
-.sf-cell--dim { opacity: 0.56; }
+/* (what they do not deal in: the thing is faint, how many there are stays readable) */
+.sf-cell--dim { background-color: rgba(244, 238, 223, 0.35); }
+.sf-cell--dim .sf-glyph, .sf-cell--dim .sf-cell__cond { opacity: 0.45; }
 .sf-cell .sf-glyph { flex-grow: 1; }
 .sf-cell__qty {
     position: absolute;

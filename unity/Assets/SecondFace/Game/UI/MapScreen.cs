@@ -43,10 +43,11 @@ namespace SecondFace.Game.UI
         public const float MaxZoom = 6f;
 
         private readonly MapModel _m;
-        private VisualElement _view, _sheet, _you, _card;
+        private VisualElement _view, _sheet, _edge, _you, _card;
         private Label _cardTitle, _cardRegion, _cardTrip;
         private Button _travel;
         private readonly Dictionary<string, VisualElement> _markers = new();
+        private readonly Dictionary<string, Label> _names = new();
         private readonly Dictionary<int, Vector2> _pointers = new();
         private float _zoom = 1f, _zoomStart, _pinchStart;
         private float _sw, _sh;   // the sheet's size at zoom 1 (set when the view is laid out)
@@ -113,6 +114,10 @@ namespace SecondFace.Game.UI
             _sheet.style.position = Position.Absolute;
             _sheet.style.transformOrigin = new TransformOrigin(0, 0);
             if (_m.Sheet is Texture2D t) _sheet.style.backgroundImage = new StyleBackground(t);
+            // (a printed sheet's own margin: the ruled line round the world, the paper going on past it; no bare desk beside the land)
+            _edge = new VisualElement { name = "map-edge", pickingMode = PickingMode.Ignore };
+            _edge.AddToClassList("sf-map__edge");
+            _view.Add(_edge);
             _view.Add(_sheet);
 
             if (_m.Layout != null)
@@ -137,6 +142,8 @@ namespace SecondFace.Game.UI
                     var name = new Label(p.Name ?? p.Id) { pickingMode = PickingMode.Ignore };
                     name.AddToClassList("sf-map__name");
                     marker.Add(name);
+                    name.RegisterCallback<GeometryChangedEvent>(e => { if (e.oldRect.size != e.newRect.size) _named = 0f; Names(); });
+                    _names[id] = name;
                     Place(marker, p.Centre[0], p.Centre[1]);
                     _sheet.Add(marker);
                     _markers[id] = marker;
@@ -249,11 +256,60 @@ namespace SecondFace.Game.UI
             var top = (vh - sh * _zoom) * 0.5f + _pan.y;
             _sheet.style.translate = new Translate(left, top);
             _sheet.style.scale = new Scale(new Vector2(_zoom, _zoom));
+            // (the ruled line, 10 units off the land at every zoom)
+            _edge.style.left = left - 10f; _edge.style.top = top - 10f;
+            _edge.style.width = sw * _zoom + 20f; _edge.style.height = sh * _zoom + 20f;
             var counter = new Scale(new Vector2(1f / _zoom, 1f / _zoom));
             foreach (var m in _markers.Values) m.style.scale = counter;
             if (_you != null) _you.style.scale = counter;
             if (_mark != null) _mark.style.scale = counter;
+            Names();
         }
+
+        /// <summary>The zoom the names were last set out at (0: not yet, or a name was laid out anew).</summary>
+        private float _named;
+
+        /// <summary>The names set out so that none lies over another, a dot or the player's arrow: right of its dot, else left, below or
+        /// above; one with room nowhere waits for a closer look (a tap on its dot still opens its card). Where the player is, where the
+        /// objective is and the place chosen come first and are always named.</summary>
+        private void Names()
+        {
+            if (_sw <= 0 || Mathf.Abs(_named - _zoom) < 0.001f) return;
+            foreach (var n in _names.Values) if (float.IsNaN(n.layout.width) || n.layout.width <= 0f) return;
+            _named = _zoom;
+            Vector2 At(PlaceInfo p) => new(p.Centre[0] / WorldGrid.Width * _sw * _zoom, (1f - p.Centre[1] / WorldGrid.Depth) * _sh * _zoom);
+            int First(string id) => id == Chosen ? 0 : id == _m.Here ? 1 : id == _m.Aim ? 2 : 3;
+            var taken = new List<Rect>();
+            foreach (var id in _names.Keys) { var c = At(_m.Layout.Places[id]); taken.Add(new Rect(c.x - 12f, c.y - 12f, 24f, 24f)); }
+            if (_m.Player is { } at) taken.Add(new Rect(at.x / WorldGrid.Width * _sw * _zoom - 17f, (1f - at.y / WorldGrid.Depth) * _sh * _zoom - 17f, 34f, 34f));
+            var ids = new List<string>(_names.Keys);
+            ids.Sort((a, b) => First(a) != First(b) ? First(a).CompareTo(First(b)) : string.CompareOrdinal(a, b));
+            foreach (var id in ids)
+            {
+                var name = _names[id];
+                float w = name.layout.width, h = name.layout.height;
+                var c = At(_m.Layout.Places[id]);
+                // (from the marker's middle: its 64 units about the dot)
+                var spots = new[] { new Vector2(16f, -h * 0.5f), new Vector2(-16f - w, -h * 0.5f), new Vector2(-w * 0.5f, 14f), new Vector2(-w * 0.5f, -14f - h) };
+                int best = -1; var least = float.MaxValue;
+                for (var i = 0; i < spots.Length && least > 0f; i++)
+                {
+                    var r = new Rect(c + spots[i], new Vector2(w, h));
+                    var over = 0f;
+                    foreach (var t in taken)
+                        over += Mathf.Max(0f, Mathf.Min(r.xMax, t.xMax) - Mathf.Max(r.xMin, t.xMin)) * Mathf.Max(0f, Mathf.Min(r.yMax, t.yMax) - Mathf.Max(r.yMin, t.yMin));
+                    if (over < least) { least = over; best = i; }
+                }
+                var shown = least <= 0f || First(id) < 3;
+                name.style.visibility = shown ? Visibility.Visible : Visibility.Hidden;
+                if (!shown) continue;
+                name.style.left = 32f + spots[best].x; name.style.top = 32f + spots[best].y;
+                taken.Add(new Rect(c + spots[best], new Vector2(w, h)));
+            }
+        }
+
+        /// <summary>The name of a place as it stands on the map (tests read it).</summary>
+        public Label NameOf(string id) => _names.TryGetValue(id, out var n) ? n : null;
 
         /// <summary>Where a world point is in the view (panel units).</summary>
         public Vector2 InView(float x, float z)
@@ -390,6 +446,7 @@ namespace SecondFace.Game.UI
             if (_dragging || _m.Layout == null || !_m.Layout.Places.TryGetValue(id, out var p)) return;
             Chosen = id;
             foreach (var kv in _markers) kv.Value.EnableInClassList("sf-map__place--on", kv.Key == id);
+            _named = 0f; Names();
             _cardTitle.text = p.Name ?? id;
             _cardRegion.text = (p.Region ?? "").Replace('_', ' ').ToUpperInvariant();
             Trip trip = null;
