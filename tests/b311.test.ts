@@ -206,7 +206,7 @@ describe('Ninety-One Landings: up the stair', () => {
   it('a Gridjack calls the dead service lift', () => {
     const { g, q } = inCity();
     expect(installChrome(g.pc.sheet, 'ch_neural_link', 1, 100, 5, 0.99)).toBe('clean');
-    talk('d_ar_stair', g, q, ['(Think at the dead service lift.)', '(Climb.)']);
+    talk('d_ar_stair', g, q, ['(Think at the dead service lift. Drift +5)', '(Climb.)']);
     expect(g.flags.ar_entry).toBe('lift');
   });
 });

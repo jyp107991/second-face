@@ -43,7 +43,7 @@ namespace SecondFace.Game.Play
         public static readonly Color32 Cursor = new(255, 255, 255, 210);
 
         private Material _material;
-        private Layer _reach, _path, _area, _watches, _cursor, _ground;
+        private Layer _reach, _path, _area, _watches, _cursor, _ground, _heat;
         private LineRenderer _arcLine;
         private readonly BandLines _bands = new();
         private readonly List<Vector3> _pts = new();
@@ -57,6 +57,7 @@ namespace SecondFace.Game.Play
         public bool WatchesShown => _watches != null && _watches.Shown;
         public bool CursorShown => _cursor != null && _cursor.Shown;
         public bool SurfacesShown => _ground != null && _ground.Shown;
+        public bool HeatShown => _heat != null && _heat.Shown;
         /// <summary>The band lines last drawn (the tests read them): move-and-act, dash.</summary>
         public int ActLines => _bands.Act.Count;
         public int DashLines => _bands.Dash.Count;
@@ -100,7 +101,7 @@ namespace SecondFace.Game.Play
             var shader = Shader.Find("SecondFace/Combat Ground");
             if (shader == null || !shader.isSupported) shader = Shader.Find("Sprites/Default");
             _material = new Material(shader) { name = "combat ground", renderQueue = 2980 };
-            _reach = Make("combat reach"); _path = Make("combat path"); _area = Make("combat area"); _watches = Make("combat watches"); _cursor = Make("combat cursor"); _ground = Make("combat ground");
+            _reach = Make("combat reach"); _path = Make("combat path"); _area = Make("combat area"); _watches = Make("combat watches"); _cursor = Make("combat cursor"); _ground = Make("combat ground"); _heat = Make("combat heat");
             _arcLine = new GameObject("combat arc").AddComponent<LineRenderer>();
             _arcLine.transform.SetParent(transform, false);
             _arcLine.sharedMaterial = _material;
@@ -365,11 +366,30 @@ namespace SecondFace.Game.Play
 
         public void HideCursor() { if (_cursor != null) { _cursor.Clear(); _cursor.Apply(); } }
 
-        public void Clear() { HideReach(); HidePath(); HideArea(); HideWatches(); HideCursor(); HideSurfaces(); }
+        // ---- C8: bodies seen by their heat ------------------------------------------------------------------------------
+
+        public static readonly Color32 Heat = new(255, 132, 52, 235);
+
+        /// <summary>The bodies a scan sees through walls and smoke, a warm patch and a double ring under each (null or none: nothing).</summary>
+        public void ShowHeat(IReadOnlyList<Vector3> at)
+        {
+            if (at == null || at.Count == 0) { if (_heat != null && _heat.Shown) { _heat.Clear(); _heat.Apply(); } return; }
+            Build();
+            _heat.Clear();
+            foreach (var p in at)
+            {
+                Disc(_heat, p, 0.55f, new Color32(Heat.r, Heat.g, Heat.b, 90), 20, p.y);
+                Ring(_heat, p, 0.6f, 0.07f, Heat, 24, p.y);
+                Ring(_heat, p, 0.85f, 0.04f, new Color32(Heat.r, Heat.g, Heat.b, 130), 28, p.y);
+            }
+            _heat.Apply();
+        }
+
+        public void Clear() { HideReach(); HidePath(); HideArea(); HideWatches(); HideCursor(); HideSurfaces(); ShowHeat(null); }
 
         private void OnDestroy()
         {
-            foreach (var l in new[] { _reach, _path, _area, _watches, _cursor, _ground }) if (l?.Mesh != null) Destroy(l.Mesh);
+            foreach (var l in new[] { _reach, _path, _area, _watches, _cursor, _ground, _heat }) if (l?.Mesh != null) Destroy(l.Mesh);
             if (_material != null) Destroy(_material);
         }
 

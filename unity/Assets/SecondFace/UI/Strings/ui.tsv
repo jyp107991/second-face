@@ -773,7 +773,7 @@ combat.pit_called	The bout is called off.
 surgery.body	Your body
 surgery.table	On the table
 surgery.tolls	You have {0} Tolls
-surgery.sheet	Medicine {0} · your Grit {1} · Drift {2}, {3}
+surgery.sheet	Medicine {0} · your Grit {1} · {2}
 surgery.drift.steady	steady
 surgery.drift.cool	cool
 surgery.drift.cold	cold
@@ -800,7 +800,7 @@ surgery.theirs	theirs
 surgery.yours	yours
 surgery.replaces	replaces {0}
 surgery.needs	needs {0} every {1} d
-surgery.drift_add	Drift +{0}
+surgery.drift_settles	Your Drift would settle at {0}, not {1}.
 surgery.terms	{0} h on the table · risk {1}% · fee {2} T
 surgery.terms_piece	{0} h on the table · risk {1}% · piece {2} T · fee {3} T
 surgery.total	{0} T
@@ -884,7 +884,6 @@ you.leave	Put it back
 you.has	(you have {0})
 you.without	Without {0}
 you.rads	Radiation: {0} rads
-you.drift	Drift: {0}
 you.armour	{0} off each hit, then {1}%
 you.kg	{0} kg
 you.crippled.head	Head injury
@@ -992,7 +991,7 @@ dialogue.regard_for	They remember something you did for them.
 dialogue.short	{0} short
 dialogue.costly	failing costs you
 dialogue.note_again	You may try that once more, and it is {0} easier.
-dialogue.note_more	You hold out for more and get it: {0} tolls on top.
+dialogue.note_more	You hold out for more and get it: {0} Tolls on top.
 dialogue.note_place	They tell you of a place on no map: {0}. You mark it on yours.
 dialogue.note_told	They tell you something worth knowing. {0} XP.
 verb.deadeye	Dead eye
@@ -1020,6 +1019,9 @@ loot.blow	The lock holds. You carry something it would not hold against: {0}.
 loot.blow_yes	Blow it open
 loot.blow_no	Leave it
 loot.blown	The lock is gone. +{0} XP
+loot.tear	The lock holds. Your arm is stronger than it is. Tearing it off adds {0} to your Drift, now {1}.
+loot.tear_yes	Tear it off. Drift +{0}
+loot.torn	The lock comes away in your hand. +{0} XP
 surgery.rejected_own	{1} hours by your own hand, and the body will not have it. The {2} comes out again.
 dialogue.takes_well	{0} would like it
 dialogue.takes_badly	{0} would not
@@ -1046,3 +1048,76 @@ rank.row	{0}. {1}
 rank.next	Next, {0}: {1}
 notebook.expelled	thrown out
 notebook.left	left
+combat.status.overclocked	Overclocked
+combat.status.scanning	Scanning
+combat.status.read	Read
+combat.status.linked	Jammed
+combat.status.staggered	Staggered
+combat.status.shakes	The shakes
+combat.status.lockup	Locked up
+combat.status.cutout	Implants out
+combat.reason.read	Read: half their armour
+combat.why.cut_out	Your implants are out
+combat.why.jammed	Somebody is in your implants
+combat.why.used_turn	Used this turn
+combat.why.scanning	Scanning already
+combat.why.nothing_to_link	Nothing here answers a link
+combat.why.nobody_in_reach	Nobody in reach
+combat.why.read_already	Read already
+combat.why.linked_already	Down already
+combat.why.too_far_link	Too far to link
+combat.why.too_far_dash	Too far to bolt
+combat.bionics	Bionics
+verb.read	Read
+verb.link	Link
+verb.break	Break
+verb.aim_body	Aimed: body
+bionic.cost	{0} AP · Drift +{1}
+bionic.drift	Drift +{0}
+bionic.risk	Episode {0}%
+bionic.risk.none	No episode risk
+bionic.overclock	Overclock
+bionic.overclock.does	{0} AP more now, {1} fewer next turn. Once a turn.
+bionic.dash	Bolt
+bionic.dash.does	Run up to {0} m, whatever the ground costs. Only a held shot within {1} m can catch you. Once a turn.
+bionic.scan	Heat scan
+bionic.scan.does	See bodies within {0} m through walls and smoke, and find the hidden, to the end of your next turn. Smoke and the dark never spoil your aim.
+bionic.read	Read
+bionic.read.does	Your next aimed shot at them meets half their armour. Aimed shots crit {0}% more often at any time.
+bionic.link	Link
+bionic.link.does	A machine within {1} m loses its turn. Someone with networked implants loses them for a turn, any shot they hold, and {0} aim. Goes by Science.
+bionic.break	Break
+bionic.break.does	{0}–{1} damage against half their armour. It costs them {2} AP next turn and any shot they hold.
+bionic.bearer	Load frame
+bionic.bearer.does	No weapon is too heavy for you, and none pulls your aim.
+bionic.lungs	Filtered air
+bionic.lungs.does	Gas and chem clouds do not choke you.
+bionic.heart	Second heart
+bionic.heart.does	Once a day, a blow that would put you down leaves you standing on {0} HP. It costs {1} Drift.
+bionic.heart.does_any	Once a day, a blow that would put you down leaves you standing on a few HP. It costs {0} Drift.
+bionic.faces	Face recall
+bionic.faces.does	A face you have seen is on file, with where and beside whom. It gives you things to say.
+bionic.voice	Borrowed voice
+bionic.voice.does	You can speak in a voice you have heard. It gives you things to say.
+drift.level	Drift {0}, {1}
+drift.risk	In a fight: an episode at {0}% each turn, and more with every implant used.
+drift.safe	Safe in a fight for {0} more. From 75 each turn risks an episode.
+drift.rest	Days bring it down to {0}.
+drift.settled	It settles at {0} with what you carry.
+drift.episode	An episode is the shakes, a lock-up that takes half your AP, or your implants cutting out for a turn. It never does harm by itself.
+combat.drift	Drift {0}
+combat.drift.risk	Drift {0} · episode {1}%
+combat.episode.shakes	The shakes: {0} aim off, this turn.
+combat.episode.lockup	Locked up: half your AP gone.
+combat.episode.cutout	Your implants cut out for a turn.
+combat.bionic.tap_foe	{0}: tap who.
+combat.bionic.tap_ground	{0}: tap where. Tap again to go.
+combat.bionic.again	Tap again to use it.
+combat.bionic.caught	{0} is near enough to fire
+combat.bionic.metres	{0} · {1} m
+combat.bionic.cancel	Put away.
+combat.bionic.found	Found: {0}
+combat.bionic.found_none	Nobody hidden in reach.
+combat.float.second_heart	Second heart
+combat.float.shut_out	Shut out
+combat.float.not_today	Not today

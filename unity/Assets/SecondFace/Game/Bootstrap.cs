@@ -60,6 +60,7 @@ namespace SecondFace.Game
             QualityService.InSoftware();
             if (Application.isMobilePlatform) QualityService.Create(transform);   // (as the phone carries it; the settings' choice once they are read)
             if (QualityService.Instance != null) QualityService.Instance.Apply(null);
+            if (Application.isMobilePlatform) Warm.Create(transform);
             Screen.sleepTimeout = SleepTimeout.NeverSleep;
             Screen.fullScreen = true;
             Screen.autorotateToPortrait = false;
@@ -144,7 +145,7 @@ namespace SecondFace.Game
             Step("the stage and the sound");
             Walkabout.SetDown += SetDown;
             Walkabout.Said += line => _hud?.Note(line);
-            if (sound != null) Walkabout.Blown += at => sound.Moment("blast", at);
+            if (sound != null) { Walkabout.Blown += at => sound.Moment("blast", at); Walkabout.Torn += at => sound.Moment("trap", at); }
             Walkabout.Told += (line, ms) => _hud?.Note(line, ms);
             Walkabout.Described += text =>
             {

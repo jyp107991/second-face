@@ -2,6 +2,7 @@ import type { DialogueDef } from '../../engine/dialogue/dialogue';
 import type { Cond, Effect } from '../../engine/world/logic';
 import { DOCKS_ANSWER, DOCKS_ASK } from './md_docks';
 import { yielded } from './yielded';
+import { ARM, ARM_USED } from '../chrome/use';
 
 /**
  * The Stacks: Block Seven's lobby, floor nine and the roof. The committee and its flat; the tank, the beds and the
@@ -158,6 +159,7 @@ export const d_st_flat_door: DialogueDef = {
       effects: [{ learn: 'st_flat_seen' }],
       options: [
         { id: 'flat.door.force', text: '(Break the seal and force the latch.)', check: { skill: 'security', dc: 40, mods: [{ if: NIGHT, dc: -10, why: 'the corridor is asleep' }] }, next: 'forced', fail: 'forced_no' },
+        { id: 'flat.door.arm', text: '(Close the arm on the latch, wax and all, until something gives. Drift +4)', if: ARM, effects: [ARM_USED], next: 'forced' },
         { text: '(Leave it.)', exit: true },
       ],
     },

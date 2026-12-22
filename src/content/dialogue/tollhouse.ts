@@ -1,5 +1,6 @@
 import type { DialogueDef, NodeDef } from '../../engine/dialogue/dialogue';
 import { yielded } from './yielded';
+import { LINK, LINK_USED } from '../chrome/use';
 
 /**
  * Tollhouse 9: the wall on the highway. Every way through is a way the guild can see or a way it cannot;
@@ -221,6 +222,7 @@ export const d_th_terminal: DialogueDef = {
       options: [
         { id: 'term.science', text: '(The pass format is a record format. Write yourself one.)', check: { skill: 'science', dc: 40, mods: [{ if: { origin: 'archive_clerk' }, dc: -15, why: 'you know the record format' }] }, next: 'hacked', fail: 'alarm' },
         { id: 'term.security', text: '(Open the casing; the stamp solenoid has a manual lever.)', check: { skill: 'security', dc: 45, mods: [{ if: { skill: 'mechanics', gte: 40 }, dc: -10, why: 'you know solenoids' }] }, next: 'hacked', fail: 'alarm' },
+        { id: 'term.link', text: '(Put the link to the slot and let the booth think you are a pass. Drift +5)', if: LINK, effects: [LINK_USED], next: 'hacked' },
         { text: '(Leave it.)', exit: true },
       ],
     },

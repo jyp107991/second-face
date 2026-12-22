@@ -20,7 +20,7 @@ namespace SecondFace.Game.UI
     /// Everything placed on screen is placed each frame from the camera's own view (<see cref="Frame"/>), reusing its
     /// elements (no allocation per frame once grown).
     /// </summary>
-    public sealed class CombatHud
+    public sealed partial class CombatHud
     {
         /// <summary>One fighter as the HUD shows them (filled by the fight when anything changes; placed every frame).</summary>
         public sealed class Fighter
@@ -38,6 +38,10 @@ namespace SecondFace.Game.UI
             public bool Sees, Watching, Caught;
             /// <summary>Whom they mean to go for (the shown intent), or null.</summary>
             public string Intent;
+            /// <summary>Behind a wall or smoke, seen by the heat of them (a scan).</summary>
+            public bool Heat;
+            /// <summary>Why they have a mark at the screen's edge while out of view: "watching" (a shot held), "next" (they act next); null: none.</summary>
+            public string Edge;
             public readonly List<(string Id, int Turns)> Statuses = new();
         }
 
@@ -66,14 +70,14 @@ namespace SecondFace.Game.UI
         }
         private float _bannerUntil;
 
-        /// <summary>A cluster button pressed (its id: stance, throw, swap, heal, undo, reload, overwatch, end_turn).</summary>
+        /// <summary>A cluster button pressed (its id: stance, throw, swap, heal, undo, reload, overwatch, end_turn; bionics beside them).</summary>
         public event Action<string> Pressed;
         /// <summary>A portrait in the turn order tapped (its place in the order).</summary>
         public event Action<int> PortraitTapped;
 
         private sealed class Chip { public VisualElement Root, Face, Fill; public Label Initials; public Texture Shown; public bool Set; public readonly List<VisualElement> Status = new(); }
         private static readonly string[] FloatKinds = { "miss", "graze", "hit", "crit", "heal", "down", "status", "break", "yield", "surprised" };
-        private sealed class Bar { public VisualElement Root, Fill, Cover, Flank, Eye, Watch, Caught, Intent; public Label Name, IntentName; }
+        private sealed class Bar { public VisualElement Root, Fill, Cover, Flank, Eye, Watch, Heat, Caught, Intent; public Label Name, IntentName; }
         private sealed class FloatNum { public Label Label; public Vector3 At; public float Born; public bool Live; public int Stack; }
 
         public static readonly string[] ActionIds = { "stance", "throw", "swap", "heal", "undo", "reload", "overwatch", "end_turn" };
@@ -143,6 +147,8 @@ namespace SecondFace.Game.UI
             var top = Row(_buttons, "sf-combat__action-row");
             var bottom = Row(_buttons, "sf-combat__action-row");
             for (var i = 0; i < ActionIds.Length; i++) Button(i < 4 ? top : bottom, ActionIds[i]);
+
+            BuildBionics(ui, area);
 
             _banner = Plate("combat-banner", "sf-combat__banner", area);
             _bannerText = Text(_banner, "sf-combat__banner-text");
@@ -460,6 +466,7 @@ namespace SecondFace.Game.UI
                 b.Flank.style.display = f.Flanked ? DisplayStyle.Flex : DisplayStyle.None;
                 b.Eye.style.display = f.Sees ? DisplayStyle.Flex : DisplayStyle.None;
                 b.Watch.style.display = f.Watching ? DisplayStyle.Flex : DisplayStyle.None;
+                b.Heat.style.display = f.Heat ? DisplayStyle.Flex : DisplayStyle.None;
                 b.Caught.style.display = f.Caught ? DisplayStyle.Flex : DisplayStyle.None;
                 b.Intent.style.display = f.Intent != null ? DisplayStyle.Flex : DisplayStyle.None;
                 b.IntentName.text = f.Intent ?? "";
@@ -555,6 +562,7 @@ namespace SecondFace.Game.UI
             b.Flank = Mark("flanked", "sf-combat__mark--flank");
             b.Eye = Mark("eye", "sf-combat__mark--eye");
             b.Watch = Mark("watching", "sf-combat__mark--watch");
+            b.Heat = Mark("heat", "sf-combat__mark--heat");
             b.Caught = Mark("caught", "sf-combat__mark--caught");
             b.Intent = Mark("intent", "sf-combat__mark--intent");
             b.IntentName = Text(marks, "sf-combat__intent");
@@ -586,6 +594,9 @@ namespace SecondFace.Game.UI
             }
             return (c, f, e, w, i, k);
         }
+
+        /// <summary>Those marked as seen by their heat now (tests read it).</summary>
+        public int HeatMarks { get { var n = 0; foreach (var b in _floating) if (b.Root.style.display != DisplayStyle.None && b.Heat.style.display == DisplayStyle.Flex) n++; return n; } }
 
         /// <summary>Portraits shown in the order now (tests read it).</summary>
         public int Portraits { get { var n = 0; foreach (var c in _chips) if (c.Root.style.display == DisplayStyle.Flex && c.Initials.style.display == DisplayStyle.None) n++; return n; } }

@@ -3,6 +3,7 @@ import type { Cond, Effect } from '../../engine/world/logic';
 import { QUESTS } from '../quests';
 import { DORIA_CARTS_NODES, DORIA_CARTS_START } from './a3_road';
 import { ASH_LN_NODES, ASH_LN_START, KNOCK_CAMP_NODES, KNOCK_CAMP_START } from './a3_fire_ii';
+import { FACES } from '../chrome/use';
 
 /**
  * Openfield: the Choir's farms in the glass, every third row dying. The Elder calls it blight; the well knows
@@ -976,6 +977,7 @@ export const d_of_corso: DialogueDef = {
       effects: [{ set: 'corso_met' }],
       options: [
         { id: 'corso.seed', text: 'You\'re buying seed by night. A crate a time.', check: { skill: 'barter', dc: 35, mods: [{ if: { knows: 'of_seed_hollin' }, dc: -15, why: 'you can name his carrier' }, { if: { member: 'tollmen' }, dc: -10, why: 'guild to guild' }] }, next: 'seed_ok', fail: 'seed_no' },
+        { id: 'corso.eye', text: '(The eye has him on file already: last night, the far end of this lane, beside the boy with the yard key.) You keep late company for a man who buys by daylight.', if: { all: [FACES, { flag: 'hollin_met' }, { not: { knows: 'of_seed_hollin' } }] }, next: 'seed_ok' },
         { id: 'corso.chaff', text: 'I\'ve a crate for you. Choir seed, the good rows.', if: { all: [{ item: 'k_chaff' }, { not: { flag: 'of_seed_outcome' } }] }, next: 'chaff' },
         { id: 'corso.future', text: 'What does the guild know about this harvest?', next: 'future', once: true },
         bye,

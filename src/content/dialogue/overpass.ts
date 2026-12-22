@@ -2,6 +2,7 @@ import type { DialogueDef } from '../../engine/dialogue/dialogue';
 import type { Cond, Effect } from '../../engine/world/logic';
 import { QUESTS } from '../quests';
 import { WREN_GUILD_NODES, WREN_GUILD_START } from './a3_fire';
+import { ARM, ARM_USED } from '../chrome/use';
 
 /**
  * The Rust Dogs' overpass — Chapter One. The camp is a place, not a dungeon: you can walk in with your hands
@@ -962,11 +963,13 @@ export const d_rd_cage: DialogueDef = {
       text: [{ if: NIGHT, text: 'The cage gate: a chain and a padlock that Sallow Jack made from two other padlocks. The fires are down; the nearest Dog is asleep against the pier.' }, { text: 'The cage gate: a chain and a padlock that Sallow Jack made from two other padlocks. Lute is watching you from the pens, and Brindle from the gate.' }],
       options: [
         { id: 'cage.pick', text: '(Pick the lock.)', if: NIGHT, check: { skill: 'security', dc: 40 }, effects: [{ set: 'teo_freed' }, { set: 'teo_freed_picked' }, { decision: { id: 'teo_freed_picked', text: 'I picked the cage open in the night and let Teo Marsh walk.' } }, { news: { tag: 'cage_opened', text: 'the trader walked out of the Dogs\' cage in the night', valence: -5, size: 5, at: 'rustdogs' } }, { xp: 40 }], next: 'picked', fail: 'pick_fail' },
+        { id: 'cage.arm', text: '(Take the chain in the arm\'s fist, close to the lock, and turn it like a cloth. Drift +4)', if: { all: [ARM, NIGHT] }, effects: [ARM_USED, { set: 'teo_freed' }, { set: 'teo_freed_picked' }, { decision: { id: 'teo_freed_broken', text: 'I broke the cage\'s chain with my hand in the night and let Teo Marsh walk.' } }, { news: { tag: 'cage_opened', text: 'the trader walked out of the Dogs\' cage in the night', valence: -5, size: 5, at: 'rustdogs' } }, { xp: 40 }], next: 'wrung' },
         { id: 'cage.day', text: '(Try the lock anyway.)', if: { not: NIGHT }, effects: [{ set: 'rustdogs_hostile' }, { decision: { id: 'cage_in_daylight', text: 'I went at the cage lock in daylight, in front of the Dogs.' } }, { event: 'combat' }], exit: true },
         { text: '(Leave it.)', exit: true },
       ],
     },
     picked: { text: 'The second padlock gives the way Jack\'s work gives. Teo is already standing.', options: [{ text: '(Go.)', exit: true }] },
+    wrung: { text: 'The links go soft one after another, without much noise, and you hand yourself the padlocks so they will not ring on the road. Teo is already standing. He looks at the hand, and not at you, and goes past it sideways.', options: [{ text: '(Go.)', exit: true }] },
     pick_fail: { text: 'Jack\'s work is bad, but it is bad in two places at once. You get the chain off and not the lock, and put it back before anyone turns over.', effects: [{ time: 20 }], options: [{ text: '(Leave it.)', exit: true }] },
     open: { text: 'The cage stands open. The cot still holds the shape of a man who counted to stay sane.', again: 'The cage, open. Nobody has bothered to shut it.', options: [{ text: '(Go.)', exit: true }] },
   },

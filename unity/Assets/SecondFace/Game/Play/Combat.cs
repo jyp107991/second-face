@@ -702,6 +702,8 @@ namespace SecondFace.Game.Play
                     _hud = new SecondFace.Game.UI.CombatHud(ui);
                     _hud.Pressed += OnAction;
                     _hud.PortraitTapped += OnPortrait;
+                    _hud.BionicPressed += OnBionic;
+                    _hud.EdgeTapped += OnPortrait;
                 }
                 if (_hud.Root.parent == null) ui.Hud.Add(_hud.Root);
                 _hud.HideSummary(); _hud.HideCard(); _hud.HidePoint();
@@ -733,6 +735,7 @@ namespace SecondFace.Game.Play
             if (mine) _hud.Actions(CombatActions.For(_battle, cur, _undo?.Record, Strings.Get));
             _hud.ArmEndTurn(mine && _endArmed);
             _hud.Lit("throw", mine && _throwItem != null);
+            RefreshBionics(cur, mine);
             MarksDirty();
         }
 
@@ -854,6 +857,7 @@ namespace SecondFace.Game.Play
             _panelArea = _hud.Area;
             _toPanel ??= ToPanel;
             _hud.Frame(_fighters, _fighterCount, _toPanel);
+            MarkEdges();
         }
 
         private Vector2? ToPanel(Vector3 w)
@@ -882,6 +886,7 @@ namespace SecondFace.Game.Play
                 ax = WorldOrigin.WorldX(mb.position.x); az = WorldOrigin.WorldZ(mb.position.z); _marksAt = mb.position;
             }
             if (_preview != null && acting == _acting) { ax = _preview.X; az = _preview.Z; }
+            var heat = _battle.SeenThrough();
             for (var i = 0; i < _fighterCount; i++)
             {
                 if (_fighters.Count <= i) _fighters.Add(new SecondFace.Game.UI.CombatHud.Fighter());
@@ -893,6 +898,8 @@ namespace SecondFace.Game.Play
                 f.Statuses.Clear(); f.Statuses.AddRange(s.Statuses);
                 f.Cover = null; f.Flanked = false; f.Sees = false; f.Caught = false; f.Intent = null;
                 f.Watching = u.Watch != null && !(u.Hidden && u.Hostile);
+                f.Heat = heat.Count > 0 && heat.Contains(u);
+                f.Edge = EdgeMarks.Threat(_slots, _fighterCount, i);
                 if (acting != null && gun && u != acting && u.Hostile != acting.Hostile && !(u.Hidden && u.Hostile))
                 {
                     var cs = _battle.CoverAt(acting, ax, az, u, u.PX, u.PZ);

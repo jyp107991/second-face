@@ -56,6 +56,10 @@ export interface NpcDef {
   /** Has a name and yet turns out like rank and file for a player who gives the orders in their faction (a rank's command flag):
    *  somebody the story can do without (Unity runtime). */
   musters?: boolean;
+  /** The implants in them (catalogue ids), whole; they fight with what those do (Unity). A list, not a look. */
+  chrome?: string[];
+  /** The Drift they live with, where it is more than their implants weigh. */
+  drift?: number;
   /** 0..100 */
   courage?: number;
   /** Fights to the end: never gives up, never runs, hears no parley (somebody whose end the story tells as a death). */

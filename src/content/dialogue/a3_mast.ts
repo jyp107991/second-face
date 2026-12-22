@@ -3,6 +3,7 @@ import type { Cond, Effect } from '../../engine/world/logic';
 import { A3_OPEN, ALLY, ALLY_NEEDS, ASH, ILYA, IN, KES, MAST_BOARDS, NINE, ODILE, TAMSIN, WREN } from '../world/a3_conds';
 import { d_sg_mast, d_sg_speaker } from './signalhill';
 import { yielded } from './yielded';
+import { LINK, LINK_USED } from '../chrome/use';
 
 /**
  * Every Dead Radio (B6d, Act 3 beat 19b): Signal Hill's mast raised to reach every radio in the Reach, or left as the city
@@ -64,7 +65,7 @@ export const DARIO_ALIVE: Cond = ALL(NOT({ dead: DARIO }), NOT({ dead: `${DARIO}
 /** Verity's letter with the band has come (world event `a3_verity_band`). */
 export const VERITY_BAND: Cond = { knows: 'a3_verity_band' };
 /** A neural port the city's grid answers (the plan's Gridjack; the Concern's lattice port talks to it as well). */
-export const GRID_CHROME: Cond = ANY({ chrome: 'ch_neural_link' }, { chrome: 'ch_neural_lattice' });
+export const GRID_CHROME: Cond = LINK;
 /** Kes can still ride a grid: travelling, and her link not cut. */
 export const KES_RIDES: Cond = ALL(IN(KES), NOT(F('kes_link', 'cut')));
 
@@ -291,7 +292,7 @@ export const d_a3_mast: DialogueDef = {
       ],
       options: [
         { id: 'a3m.x', text: '(Work the feed cabinet: lift the city\'s narrow band off the link and lay a wide one under it.)', check: X_CHECK, next: 'x_done', fail: 'x_no' },
-        { id: 'a3m.link', text: '(Open the band through your neural port.)', if: GRID_CHROME, next: 'c_link' },
+        { id: 'a3m.link', text: '(Open the band through your neural port. Drift +5)', if: GRID_CHROME, effects: [LINK_USED], next: 'c_link' },
         { id: 'a3m.kes', text: 'Kes. Can you talk to it?', if: KES_RIDES, next: 'c_kes' },
         { id: 'a3m.verity', text: '(Set the feed by the figures in Verity\'s letter.)', if: VERITY_BAND, next: 'k_done' },
         { id: 'a3m.crown.rope', text: '(Haul the crown up the lattice on the line and bolt it to the plates.)', if: CROWN_FOUND, check: { skill: 'survival', dc: 45 }, next: 'v_done', fail: 'v_no' },

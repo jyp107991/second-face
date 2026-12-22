@@ -68,7 +68,7 @@ export const q_ch1_knock: QuestDef = {
       objectives: [
         { id: 'search', text: 'Search the stranger\'s pack', done: { flag: 'kn_body_searched' } },
         { id: 'pell', text: 'Tell Pell through the Grille', at: { map: 'c9_mouth' }, done: { seen: 'grille.night.after' }, optional: true },
-        { id: 'sleep', text: 'Go home to bed', done: { flag: 'kn_outriders' } },
+        { id: 'sleep', text: 'Go home to Maud, and to bed', at: { map: 'c9_mouth', npc: 'npc_kn_maud' }, done: { flag: 'kn_outriders' } },
       ],
       next: [{ if: { flag: 'kn_outriders' }, stage: 'done' }],
     },
@@ -91,7 +91,7 @@ export const q_ch1_outriders: QuestDef = {
   stages: {
     square: {
       journal: 'Three Guild outriders are in Knock\'s square, asking after an old man with a dust mask "carrying stolen Guild property". They came straight to Maud\'s door.',
-      objectives: [{ id: 'meet', text: 'Face the outriders in the square', done: { any: [{ flag: 'kn_outriders_gone' }, { flag: 'kn_out_fight' }] } }],
+      objectives: [{ id: 'meet', text: 'Face Hale and his outriders in the square', at: { map: 'c9_mouth', npc: 'npc_kn_out_lead' }, done: { any: [{ flag: 'kn_outriders_gone' }, { flag: 'kn_out_fight' }] } }],
       next: [
         { if: { flag: 'kn_out_fight' }, stage: 'fight' },
         { if: { flag: 'kn_outriders_gone' }, stage: 'burned' },

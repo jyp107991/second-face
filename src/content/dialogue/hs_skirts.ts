@@ -3,6 +3,7 @@ import type { Cond, Effect } from '../../engine/world/logic';
 import { LEASHED } from '../chrome/catalogue';
 import { payFirst } from './first';
 import { yielded } from './yielded';
+import { VOICE, VOICE_USED } from '../chrome/use';
 
 /**
  * The Skirts under Halcyon (B4a): the place, the Cave-In (Six East) and the Shift's strike (No Lamps Down), the gallery
@@ -148,9 +149,15 @@ export const d_hs_cage: DialogueDef = {
         ...payFirst({ id: 'cage.kes', text: '(Kes puts two fingers on the brake housing. "Ten seconds. Nobody saw that.")', if: { all: [KES_IN, SHIFT_OPEN] }, effects: [...DOWN], exit: true, repeat: true }, [K(1)], 'hs_kes_brake'),
         { id: 'cage.sneak', text: '(Slip past the sleeping guard and work the winch yourself.)', if: { all: [NIGHT, SHIFT_OPEN, { not: { inParty: KES } }] }, check: { skill: 'stealth', dc: 45 }, next: 'winch', fail: 'woke', repeat: true },
         { id: 'cage.talk', text: 'The Concern will want the pillar log before the Shift gets it. Let me go down and bring it.', if: { all: [{ not: NIGHT }, SHIFT_OPEN] }, check: { skill: 'speech', dc: 50, mods: [{ if: { flag: 'hs_bell_met' }, dc: -10, why: 'the Contract Office has your name: the greys have heard it' }, { if: LEASHED, dc: -5, why: 'their lens reads Concern chrome in you' }] }, effects: DOWN, exit: true, fail: 'no', once: true },
+        { id: 'cage.voice', text: '(From round the corner of the cage house, in Agnes Bell\'s voice. Drift +3) Is there a reason that cage is not moving? The office is waiting on a log.', if: { all: [VOICE, { not: NIGHT }, SHIFT_OPEN, { flag: 'hs_bell_met' }] }, effects: [VOICE_USED], next: 'voiced' },
         { id: 'cage.pay', text: '(Fold forty Tolls into the nearer one\'s glove.)', if: { all: [{ not: NIGHT }, SHIFT_OPEN, TOLLS(40)] }, effects: [{ take: 'tolls', count: 40 }, ...DOWN], exit: true, repeat: true },
         leave,
       ],
+    },
+    voiced: {
+      text: 'They have the gate open before the echo is done, and both of them are standing straighter than anybody stands for a stranger. When you come round the corner by yourself the nearer one looks past you for her. He goes on looking. "She\'s gone back up," you say, in your own voice, and he lets the brake off.',
+      again: 'The gate, open, and the two of them looking at the corner.',
+      options: [{ id: 'cage.voice.go', text: '(Ride down.)', effects: DOWN, exit: true }],
     },
     winch: {
       text: 'Past him, close enough to smell his soap. The gate opens on oiled hinges. The brake is a long lever and a winding wheel, and the cage is yours if you can let it down without dropping it.',

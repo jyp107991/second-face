@@ -2,6 +2,7 @@ import type { DialogueDef } from '../../engine/dialogue/dialogue';
 import type { Cond } from '../../engine/world/logic';
 import { DOCKS_ANSWER, DOCKS_ASK } from './md_docks';
 import { yielded } from './yielded';
+import { FACES } from '../chrome/use';
 
 /**
  * Lantern Row: the canal, the Coinage, the hall, the Velvet, the Lantern, the pit. Bets, bouts, reveries, Dust.
@@ -259,6 +260,7 @@ export const d_lr_reverie: DialogueDef = {
       effects: [{ learn: 'rev_row' }],
       options: [
         { id: 'rev.gate', text: '(The gate. Look at who is looking.)', if: { not: { knows: 'rev_gate' } }, check: { attr: 'senses', dc: 7 }, next: 'gate', fail: 'gate_no' },
+        { id: 'rev.gate.eye', text: '(The gate. These are his eyes, but it is your eye that draws a line round a face on the road.)', if: { all: [FACES, { not: { knows: 'rev_gate' } }] }, next: 'gate' },
         { id: 'rev.gate.again', text: '(The gate. The rider.)', if: { knows: 'rev_gate' }, next: 'gate_again' },
       ],
     },

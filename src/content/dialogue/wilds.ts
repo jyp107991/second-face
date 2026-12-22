@@ -1,5 +1,6 @@
 import type { DialogueDef } from '../../engine/dialogue/dialogue';
 import { payFirst } from './first';
+import { FACES } from '../chrome/use';
 
 /**
  * The road: what the people on it say when a trip stops. Each tree opens on arrival at a roadside map; leaving the
@@ -30,6 +31,8 @@ export const d_re_patrol: DialogueDef = {
         { id: 'patrol.skim', text: 'There\'s no receipts column in that book. I\'ll pay the post, not you.', if: { knows: 'patrol_skims' }, check: { skill: 'speech', dc: 35 }, next: 'skim', fail: 'skim_no' },
         { id: 'patrol.fence', text: '(The pass is forged, or there is no pass.) I came through the gate like anyone.', if: { all: [{ not: { item: 'k_pass_stamped' } }, { not: { knows: 'patrol_bluffed' } }] }, check: { skill: 'speech', dc: 40, mods: [{ if: { flag: 'th_forged' }, dc: -10, why: 'you have told this story before' }] }, next: 'bluffed', fail: 'bluff_no' },
         { id: 'patrol.fence.again', text: '(The pass is forged, or there is no pass.) I came through the gate like anyone.', if: { all: [{ not: { item: 'k_pass_stamped' } }, { knows: 'patrol_bluffed' }] }, check: { skill: 'speech', dc: 40, mods: [{ if: { flag: 'th_forged' }, dc: -10, why: 'you have told this story before' }] }, next: 'bluffed_again', fail: 'bluff_no' },
+        { id: 'patrol.face', text: '(The eye puts a name beside his face, and a sum beside the name.) Tadesse. You owe the pay office at the Skirts ninety, and you\'re late.', if: { all: [FACES, { not: { knows: 'patrol_faced' } }] }, next: 'faced' },
+        { id: 'patrol.face.again', text: 'Ninety, Tadesse. I haven\'t told anyone.', if: { all: [FACES, { knows: 'patrol_faced' }] }, next: 'faced_again' },
         { id: 'patrol.fight', text: '(Draw.)', effects: [{ set: 're_patrol_hostile' }, { rep: { faction: 'tollmen', fear: 6, respect: -12 } }, { event: 'combat' }], exit: true },
         { text: '(Turn back and go round.)', effects: [{ time: 90 }], exit: true },
       ],
@@ -42,6 +45,8 @@ export const d_re_patrol: DialogueDef = {
     bluffed: { text: 'He looks at you the way the gate did. "Everyone comes through the gate like anyone." But he writes nothing, and the bikes do not move, and you go round.', effects: [{ learn: 'patrol_met' }, { learn: 'patrol_bluffed' }, { xp: 30 }], options: [on] },
     bluffed_again: { text: '"Through the gate like anyone. Again." He writes nothing this time either, and you go round.', options: [on] },
     bluff_no: { text: '"No stamp." He says it to the other rider, not to you. "No stamp is a fee." Ten Tolls, or the road closes.', options: [{ id: 'patrol.bluff.pay', text: '(Pay. 10 Tolls)', if: { item: 'tolls', count: 10 }, effects: [{ take: 'tolls', count: 10 }], next: 'paid' }, { id: 'patrol.bluff.fight', text: '(Draw.)', effects: [{ set: 're_patrol_hostile' }, { rep: { faction: 'tollmen', fear: 6, respect: -12 } }, { event: 'combat' }], exit: true }, { text: '(Turn back and go round.)', effects: [{ time: 90 }], exit: true }] },
+    faced: { text: 'He looks up then. He looks at one of your eyes and not the other. "Sorin," says the rider behind him, "what does it mean, ninety?" He shuts the ledger on his thumb. "It means go round," he says to you, and he does not write you down, and he watches you all the way to the bend.', effects: [{ learn: 'patrol_met' }, { learn: 'patrol_faced' }, { xp: 30 }], options: [on] },
+    faced_again: { text: 'He has the ledger shut before you have finished saying it. "Round," he says. The other rider is counting something on her fingers.', options: [on] },
     raid: { text: 'The ledger closes before you have reached the bikes. "You." The rider\'s hand is on the carbine. "The gate at nine. You were with the Dogs." There is nothing to show him.', again: 'The hand stays on the carbine. He has said all he means to.', effects: [{ set: 're_patrol_hostile' }], options: [{ id: 'patrol.raid.fight', text: '(Draw.)', effects: [{ event: 'combat' }], exit: true }, { text: '(Run for the rough.)', check: { attr: 'reflex', dc: 6 }, effects: [{ time: 30 }], next: 'ran', fail: 'ran_no' }] },
     ran: { text: 'The bikes don\'t do rock. You lose them in the first gully and your breath in the second.', options: [on] },
     ran_no: { text: 'The first shot is over your head. The second is not meant to be.', effects: [{ event: 'combat' }], options: [{ text: '(Fight.)', exit: true }] },

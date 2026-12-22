@@ -1,6 +1,7 @@
 import type { CheckDef, DialogueDef, OptionDef } from '../../engine/dialogue/dialogue';
 import type { Cond, Effect } from '../../engine/world/logic';
 import { A, ASH, IN, ILYA, KES, NINE, ODILE, TAMSIN, TOLLS, WREN, bye, leave } from './rc_line';
+import { LINK } from '../chrome/use';
 
 /**
  * Spindle (B5d): the pickers' camp on the Ashlands' western edge. The weigher and her board, the picking runs onto the glass
@@ -14,7 +15,7 @@ import { A, ASH, IN, ILYA, KES, NINE, ODILE, TAMSIN, TOLLS, WREN, bye, leave } f
 export { A, ASH, IN, ILYA, KES, NINE, ODILE, TAMSIN, TOLLS, WREN, bye, leave };
 export const on: OptionDef = { text: '(Go on.)', exit: true };
 export const DAY: Cond = { hour: { from: 6, to: 19 } };
-export const GRID_CHROME: Cond = { any: [{ chrome: 'ch_neural_link' }, { chrome: 'ch_neural_lattice' }] };
+export const GRID_CHROME: Cond = LINK;
 
 // ---------------------------------------------------------------- state
 

@@ -114,7 +114,7 @@ export const q_a3_mast: QuestDef = {
   id: 'q_a3_mast', title: 'Every Dead Radio', act: 'a3', start: 'list', xp: 300,
   routes: [
     { id: 'x', kind: 'tech', label: 'Rebuild the relay\'s band for every receiver', requires: { skill: 'science', gte: 50 } },
-    { id: 'c', kind: 'chrome', label: 'Talk to the grid through a neural port, or through Kes', requires: { any: [{ chrome: 'ch_neural_link' }, { chrome: 'ch_neural_lattice' }, { inParty: 'npc_hs_01' }] } },
+    { id: 'c', kind: 'chrome', label: 'Talk to the grid through a neural port, or through Kes', requires: { any: [{ ability: 'chrome_grid_link' }, { inParty: 'npc_hs_01' }] } },
     { id: 'b', kind: 'barter', label: 'A pre-Scald board and the Hollow\'s price for the climb', requires: { all: [{ any: [{ item: 'j_controller' }, { item: 'j_tm_controller' }, { item: 'k_an_board' }] }, { item: 'tolls', count: 60 }] } },
     { id: 't', kind: 'talk', label: 'Persuade the Hollow to keep the mast as theirs', requires: { skill: 'speech', gte: 45 } },
     { id: 'v', kind: 'survival', label: 'Re-rig the aerial\'s top section from the gully', requires: { any: [{ skill: 'survival', gte: 45 }, { attr: 'reflex', gte: 7 }] } },

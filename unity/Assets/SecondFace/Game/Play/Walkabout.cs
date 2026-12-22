@@ -81,8 +81,8 @@ namespace SecondFace.Game.Play
         public bool Begun { get; private set; }
         /// <summary>The walker was set down for the game begun last (a new game, or a load).</summary>
         public event System.Action SetDown;
-        /// <summary>A lock was blown with a charge, here.</summary>
-        public event System.Action<Vector3> Blown;
+        /// <summary>A lock was blown with a charge, here; or torn off by an arm that is stronger than it.</summary>
+        public event System.Action<Vector3> Blown, Torn;
         /// <summary>The quests on <see cref="Game"/>: the conversations run with it as their host, so what is said can start
         /// and move the content's quests (the notebook and the HUD follow them).</summary>
         /// <summary>Where a new game begins (the opening: the home place above the Cistern's door), its spawn and quest.</summary>
@@ -1066,6 +1066,8 @@ namespace SecondFace.Game.Play
         /// <summary>How long a title card stays, seconds (real time: a camp or a menu does not hold it).</summary>
         public const float TitleSeconds = 5f;
 
+        private bool Talking => Conversation != null && Conversation.IsOpen;
+
         private IEnumerator Titles()
         {
             _titling = true;
@@ -1074,19 +1076,30 @@ namespace SecondFace.Game.Play
                 while (_titles.Count > 0)
                 {
                     yield return null;
-                    while (Conversation != null && Conversation.IsOpen) yield return null;
+                    while (Talking) yield return null;
                     var ui = UIService.Instance;
                     var text = _titles.Dequeue();
                     if (ui == null) continue;
-                    var card = Title = ui.Open(TitleCard.Chapter(text));
-                    var t0 = Time.unscaledTime;
-                    while (card.IsOpen && Time.unscaledTime - t0 < TitleSeconds - TitleCard.FadeSeconds) yield return null;
-                    card.FadeOut();
-                    t0 = Time.unscaledTime;
-                    while (card.IsOpen && Time.unscaledTime - t0 < TitleCard.FadeSeconds) yield return null;
-                    // (only the card goes: a conversation opened over it meanwhile stays)
-                    if (card.IsOpen) ui.Dismiss(card);
-                    if (Title == card) Title = null;
+                    for (var again = true; again;)
+                    {
+                        again = false;
+                        var card = Title = ui.Open(TitleCard.Chapter(text));
+                        var t0 = Time.unscaledTime;
+                        while (card.IsOpen && !Talking && Time.unscaledTime - t0 < TitleSeconds - TitleCard.FadeSeconds) yield return null;
+                        // (someone spoken to while it stands: the card goes at once, not half behind the page, and comes again after
+                        // the talk if there was no time to read it)
+                        if (Talking) again = card.IsOpen && Time.unscaledTime - t0 < TitleSeconds * 0.5f;
+                        else
+                        {
+                            card.FadeOut();
+                            t0 = Time.unscaledTime;
+                            while (card.IsOpen && !Talking && Time.unscaledTime - t0 < TitleCard.FadeSeconds) yield return null;
+                        }
+                        // (only the card goes: a conversation opened over it meanwhile stays)
+                        if (card.IsOpen) ui.Dismiss(card);
+                        if (Title == card) Title = null;
+                        while (again && Talking) yield return null;
+                    }
                 }
             }
             finally { _titling = false; }
@@ -1182,7 +1195,8 @@ namespace SecondFace.Game.Play
             {
                 var check = o.Check.GetValueOrDefault();
                 Said?.Invoke(Strings.Get(o.Skill == "science" ? "loot.locked_science" : "loot.locked", check.Value, check.Dc));
-                if (Containers.ChargeFor(Game) is { } charge) AskToBlow(thing, placeId, map, def, charge);
+                if (Containers.CanTear(Game, def)) AskToTear(thing, placeId, map, def);
+                else if (Containers.ChargeFor(Game) is { } charge) AskToBlow(thing, placeId, map, def, charge);
                 return null;
             }
             if (o.Picked) Said?.Invoke(Strings.Get("loot.picked", o.Xp));
@@ -1193,19 +1207,30 @@ namespace SecondFace.Game.Play
         /// <summary>A lock that held, before someone who carries what opens any: whether to use a charge on it (Shaped Charge).</summary>
         private void AskToBlow(Interactable thing, string placeId, MapDef map, ContainerDef def, string charge)
         {
-            _blow = () =>
-            {
-                var rng = new Rng(Game.RngState != 0 ? Game.RngState : 1u);
-                var o = thing != null ? Containers.Blow(Game, placeId, thing.Id, def, rng) : null;
-                Game.RngState = rng.State;
-                if (o == null) return;
-                ClockTo(Game.Minutes);
-                if (thing != null) Blown?.Invoke(thing.transform.position);
-                Said?.Invoke(Strings.Get("loot.blown", o.Xp));
-                ShowLoot(thing, map, o);
-            };
+            _blow = () => Forced(thing, map, rng => Containers.Blow(Game, placeId, thing.Id, def, rng), "loot.blown", Blown);
             Journey.Ask(Strings.Get("loot.blow", Core.Inventory.Items.Def(charge).Name), Strings.Get("loot.blow_yes"), Strings.Get("loot.blow_no"), Containers.BlowEvent);
             OpenTree(Journey.Question, "");
+        }
+
+        /// <summary>The same before someone whose arm is stronger than the lock: what it would add to their Drift, and whether to.</summary>
+        private void AskToTear(Interactable thing, string placeId, MapDef map, ContainerDef def)
+        {
+            _blow = () => Forced(thing, map, rng => Containers.Tear(Game, placeId, thing.Id, def, rng), "loot.torn", Torn);
+            var drift = Core.Stats.Bionics.Of(Core.Stats.Bionics.Break).Drift;
+            Journey.Ask(Strings.Get("loot.tear", drift, Mathf.RoundToInt((float)(Game.Pc.Sheet.Drift ?? 0))), Strings.Get("loot.tear_yes", drift), Strings.Get("loot.blow_no"), Containers.BlowEvent);
+            OpenTree(Journey.Question, "");
+        }
+
+        private void Forced(Interactable thing, MapDef map, System.Func<Rng, Opened> open, string said, System.Action<Vector3> heard)
+        {
+            var rng = new Rng(Game.RngState != 0 ? Game.RngState : 1u);
+            var o = thing != null ? open(rng) : null;
+            Game.RngState = rng.State;
+            if (o == null) return;
+            ClockTo(Game.Minutes);
+            heard?.Invoke(thing.transform.position);
+            Said?.Invoke(Strings.Get(said, o.Xp));
+            ShowLoot(thing, map, o);
         }
 
         /// <summary>What a yes to the last lock's question does.</summary>
@@ -1396,6 +1421,7 @@ namespace SecondFace.Game.Play
         {
             if (Walker == null || who == null) yield break;
             var era = _era;
+            var asked = Time.frameCount;
             var person = who.transform;
             var anim = who.GetComponentInChildren<Animator>();
             var gaze = anim != null ? anim.GetComponent<Gaze>() : null;
@@ -1428,7 +1454,10 @@ namespace SecondFace.Game.Play
             if (gaze != null) gaze.Target = walkerHead;
             if (walkerGaze != null) walkerGaze.Target = head;
             if (ambient != null) ambient.Gesture(verb == "talk" ? "talk" : "wave");   // not ?. on a component
-            if (verb == "talk" && OpenConversation(who))
+            // (the place brought their talk itself as the player came up to them, and it is on or over: that was the talk asked for, never
+            // the same page a second time over the first: the outriders, 2026-12-22)
+            var had = verb == "talk" && _opened.At > asked && _opened.Tree == TreeOf(who);
+            if (verb == "talk" && (had || OpenConversation(who)))
             {
                 while (Conversation != null && Conversation.IsOpen) yield return null;
                 // what the conversation asked for with them (a trade, a table, a fight) opens as it closes: they stay with
@@ -1503,6 +1532,7 @@ namespace SecondFace.Game.Play
             var npc = NpcOf(who);
             tree ??= TreeOf(who);
             if (ui == null || npc == null || string.IsNullOrEmpty(tree) || !Registry.Dialogues.TryGetValue(tree, out var def)) return false;
+            if (Talking && Conversation.Tree == tree) return true;   // (it is open already)
             ClockToGame();
             var runner = new DialogueRunner(def, Game, Quests);
             if (runner.Ended) return false;
@@ -1515,8 +1545,12 @@ namespace SecondFace.Game.Play
             Closer(panel, who.transform);
             TimeFollows(panel);
             Conversation = ui.Open(panel);
+            _opened = (tree, Time.frameCount);
             return true;
         }
+
+        /// <summary>The last talk opened with somebody, and in which frame.</summary>
+        private (string Tree, int At) _opened;
 
         /// <summary>The conversation view (CLAUDE.md §2, overhead always): the game view eases closer over the player and who or what the
         /// page is of, in the part of the screen it leaves free, and stays there, line after line; no cuts, never eye level.</summary>

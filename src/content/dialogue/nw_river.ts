@@ -3,6 +3,7 @@ import type { Cond, Effect } from '../../engine/world/logic';
 import { WORLD_MAP } from '../world/map';
 import { A, ASH, IN, ILYA, KES, NINE, ODILE, TAMSIN, TOLLS, WREN, leave } from './rc_line';
 import { payFirst } from './first';
+import { ARM, ARM_USED } from '../chrome/use';
 
 /**
  * The Northern Wet and the Teeth (B5c): the ways about. The river barges (`net_barge`), boarded at every stop by one service
@@ -283,6 +284,7 @@ export const d_re_nw_mule: DialogueDef = {
       again: 'Ulf and the mule, in the mud.',
       options: [
         { id: 'mule.heave', text: '(Get your shoulder under it beside him.)', check: { attr: 'brawn', dc: 6 }, effects: [{ set: 'nw_sweeps_ride' }, { xp: 30 }], next: 'out', fail: 'mud' },
+        { id: 'mule.arm', text: '(Put the arm in the mud under its belly, find the girth, and lift. Drift +4)', if: ARM, effects: [ARM_USED, { set: 'nw_sweeps_ride' }, { xp: 30 }], next: 'out' },
         { id: 'mule.line', text: '(Cut the towline before the barge drags them both in.)', next: 'cut' },
         on,
       ],

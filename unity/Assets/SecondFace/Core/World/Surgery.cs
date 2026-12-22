@@ -191,8 +191,8 @@ namespace SecondFace.Core.World
             return w;
         }
 
-        /// <summary>What a piece gives, as (target, amount) lines for the screen: its modifiers (an add or a multiplier)
-        /// and its abilities (an ability's id with no amount).</summary>
+        /// <summary>What a piece's modifiers give, as (target, amount) lines for the screen: an add or a multiplier. (What its abilities do is
+        /// said by <see cref="Combat.BionicView.OfPiece"/>, from the rules' own numbers.)</summary>
         public static List<(string What, string Amount)> Gives(ChromeDef def)
         {
             var list = new List<(string, string)>();
@@ -205,8 +205,6 @@ namespace SecondFace.Core.World
                 if (m.Add is double add) list.Add((target, (add > 0 ? "+" : "") + add.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)));
                 else if (m.Mul is double mul) list.Add((target, "×" + mul.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)));
             }
-            foreach (var a in def.Abilities ?? new List<string>())
-                list.Add(((a.StartsWith("chrome_") ? a.Substring(7) : a).Replace('_', ' '), null));
             return list;
         }
     }

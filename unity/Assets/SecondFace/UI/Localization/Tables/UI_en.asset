@@ -2276,7 +2276,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6732710261669895
-    m_Localized: "Medicine {0} \xB7 your Grit {1} \xB7 Drift {2}, {3}"
+    m_Localized: "Medicine {0} \u00b7 your Grit {1} \u00b7 {2}"
     m_Metadata:
       m_Items: []
   - m_Id: 6732710261669896
@@ -2381,10 +2381,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 6732710265864202
     m_Localized: needs {0} every {1} d
-    m_Metadata:
-      m_Items: []
-  - m_Id: 6732710265864203
-    m_Localized: Drift +{0}
     m_Metadata:
       m_Items: []
   - m_Id: 6732710265864204
@@ -3464,10 +3460,6 @@ MonoBehaviour:
     m_Localized: "Radiation: {0} rads"
     m_Metadata:
       m_Items: []
-  - m_Id: 6961751300358367
-    m_Localized: "Drift: {0}"
-    m_Metadata:
-      m_Items: []
   - m_Id: 6961751300358368
     m_Localized: "{0} off each hit, then {1}%"
     m_Metadata:
@@ -3893,7 +3885,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358474
-    m_Localized: "You hold out for more and get it: {0} tolls on top."
+    m_Localized: "You hold out for more and get it: {0} Tolls on top."
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358475
@@ -4206,6 +4198,314 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 6961751300358552
     m_Localized: "Marked. It is on the compass and the map."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358553
+    m_Localized: "Overclocked"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358554
+    m_Localized: "Scanning"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358555
+    m_Localized: "Read"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358556
+    m_Localized: "Jammed"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358557
+    m_Localized: "Staggered"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358558
+    m_Localized: "The shakes"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358559
+    m_Localized: "Locked up"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358560
+    m_Localized: "Implants out"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358561
+    m_Localized: "Read: half their armour"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358562
+    m_Localized: "Your implants are out"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358563
+    m_Localized: "Somebody is in your implants"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358564
+    m_Localized: "Used this turn"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358565
+    m_Localized: "Scanning already"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358566
+    m_Localized: "Nothing here answers a link"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358567
+    m_Localized: "Nobody in reach"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358568
+    m_Localized: "Read already"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358569
+    m_Localized: "Down already"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358570
+    m_Localized: "Too far to link"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358571
+    m_Localized: "Too far to bolt"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358572
+    m_Localized: "Bionics"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358573
+    m_Localized: "Read"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358574
+    m_Localized: "Link"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358575
+    m_Localized: "Break"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358576
+    m_Localized: "Aimed: body"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358577
+    m_Localized: "{0} AP \u00b7 Drift +{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358578
+    m_Localized: "Drift +{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358579
+    m_Localized: "Episode {0}%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358580
+    m_Localized: "No episode risk"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358581
+    m_Localized: "Overclock"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358582
+    m_Localized: "{0} AP more now, {1} fewer next turn. Once a turn."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358583
+    m_Localized: "Bolt"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358584
+    m_Localized: "Run up to {0} m, whatever the ground costs. Only a held shot within {1} m can catch you. Once a turn."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358585
+    m_Localized: "Heat scan"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358586
+    m_Localized: "See bodies within {0} m through walls and smoke, and find the hidden, to the end of your next turn. Smoke and the dark never spoil your aim."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358587
+    m_Localized: "Read"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358588
+    m_Localized: "Your next aimed shot at them meets half their armour. Aimed shots crit {0}% more often at any time."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358589
+    m_Localized: "Link"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358590
+    m_Localized: "A machine within {1} m loses its turn. Someone with networked implants loses them for a turn, any shot they hold, and {0} aim. Goes by Science."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358591
+    m_Localized: "Break"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358592
+    m_Localized: "{0}\u2013{1} damage against half their armour. It costs them {2} AP next turn and any shot they hold."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358593
+    m_Localized: "Load frame"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358594
+    m_Localized: "No weapon is too heavy for you, and none pulls your aim."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358595
+    m_Localized: "Filtered air"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358596
+    m_Localized: "Gas and chem clouds do not choke you."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358597
+    m_Localized: "Second heart"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358598
+    m_Localized: "Once a day, a blow that would put you down leaves you standing on {0} HP. It costs {1} Drift."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358599
+    m_Localized: "Once a day, a blow that would put you down leaves you standing on a few HP. It costs {0} Drift."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358600
+    m_Localized: "Face recall"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358601
+    m_Localized: "A face you have seen is on file, with where and beside whom. It gives you things to say."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358602
+    m_Localized: "Borrowed voice"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358603
+    m_Localized: "You can speak in a voice you have heard. It gives you things to say."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358604
+    m_Localized: "Drift {0}, {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358605
+    m_Localized: "In a fight: an episode at {0}% each turn, and more with every implant used."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358606
+    m_Localized: "Safe in a fight for {0} more. From 75 each turn risks an episode."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358607
+    m_Localized: "Days bring it down to {0}."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358608
+    m_Localized: "It settles at {0} with what you carry."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358609
+    m_Localized: "An episode is the shakes, a lock-up that takes half your AP, or your implants cutting out for a turn. It never does harm by itself."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358610
+    m_Localized: "Drift {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358611
+    m_Localized: "Drift {0} \u00b7 episode {1}%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358612
+    m_Localized: "The shakes: {0} aim off, this turn."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358613
+    m_Localized: "Locked up: half your AP gone."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358614
+    m_Localized: "Your implants cut out for a turn."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358615
+    m_Localized: "{0}: tap who."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358616
+    m_Localized: "{0}: tap where. Tap again to go."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358617
+    m_Localized: "Tap again to use it."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358618
+    m_Localized: "{0} is near enough to fire"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358619
+    m_Localized: "{0} \u00b7 {1} m"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358620
+    m_Localized: "Put away."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358621
+    m_Localized: "Found: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358622
+    m_Localized: "Nobody hidden in reach."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358623
+    m_Localized: "Second heart"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358624
+    m_Localized: "Shut out"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358625
+    m_Localized: "Not today"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358626
+    m_Localized: "Your Drift would settle at {0}, not {1}."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358627
+    m_Localized: "The lock holds. Your arm is stronger than it is. Tearing it off adds {0} to your Drift, now {1}."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358628
+    m_Localized: "Tear it off. Drift +{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358629
+    m_Localized: "The lock comes away in your hand. +{0} XP"
     m_Metadata:
       m_Items: []
   references:

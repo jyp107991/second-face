@@ -74,7 +74,7 @@ export const q_a1_signal: QuestDef = {
     { id: 'haul', kind: 'survival', label: 'Carry the Hollow\'s copper down to the road with them, two days of it' },
     { id: 'fight', kind: 'fight', label: 'Clear the track' },
     { id: 'relay', kind: 'tech', label: 'Read the relay\'s traffic log', requires: { skill: 'science', gte: 35 } },
-    { id: 'grid', kind: 'chrome', label: 'Listen through a grid link', requires: { chrome: 'ch_neural_link' } },
+    { id: 'grid', kind: 'chrome', label: 'Listen through a grid link', requires: { ability: 'chrome_grid_link' } },
   ],
   stages: {
     track: {

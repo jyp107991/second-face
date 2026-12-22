@@ -255,7 +255,7 @@ describe('The Hill with the Mast', () => {
     const r = new DialogueRunner(DIALOGUES.d_sg_relay, g, q);
     expect(r.view()!.options.some((o) => o.text.includes('Listen through the link'))).toBe(false);
     g.pc.sheet.chrome = { neural: { id: 'ch_neural_link', condition: 1, installedDay: 1 } };
-    talk('d_sg_relay', g, q, ['(Listen through the link.)', '(Pull out.)']);
+    talk('d_sg_relay', g, q, ['(Listen through the link. Drift +5)', '(Pull out.)']);
     expect(g.world.knowledge.relay_grid_heard).toBe(true);
     expect(g.flags.relay_grid_filed).toBe(true);
   });
