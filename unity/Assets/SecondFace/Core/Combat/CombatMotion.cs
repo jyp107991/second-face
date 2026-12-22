@@ -181,7 +181,7 @@ namespace SecondFace.Core.Combat
             C("crouch_rifle_built", y: RootY.Keep, set: "m"), C("crouch_rifle_f_built", y: RootY.Keep, set: "f"), 
             C("stagger_cmu", RootXZ.Apply, RootY.Keep, dropTurn: true, set: "f"), C("stagger_fwd_cmu", RootXZ.Apply, RootY.Keep),
             C("hit_front_torso_built", RootXZ.Apply, set: "m"), C("hit_front_torso_f_built", RootXZ.Apply, set: "f"), C("hit_front_head_built", RootXZ.Apply, set: "m"),
-            C("hit_front_head_f_built", RootXZ.Apply, set: "f"), C("dodge_l_accad", RootXZ.Apply, set: "m"), C("dodge_r_accad", RootXZ.Apply, set: "m"),
+            C("hit_front_head_f_built", RootXZ.Apply, set: "f"), C("hit_front_torso_long_u_built"), C("hit_front_head_long_u_built"), C("dodge_l_accad", RootXZ.Apply, set: "m"), C("dodge_r_accad", RootXZ.Apply, set: "m"),
             C("duck_cmu", y: RootY.Keep),
             C("getup_back_cmu", RootXZ.Apply, RootY.Keep, turn: true), C("getup_front_cmu", RootXZ.Apply, RootY.Keep, turn: true), C("getup_side_cmu", RootXZ.Apply, RootY.Keep, turn: true),
             C("getup_f_cmu", RootXZ.Apply, RootY.Keep, turn: true, set: "f"), C("getup_to_crouch_accad", RootXZ.Apply, RootY.Keep, turn: true, set: "m"), C("getup_to_crouch_f_accad", RootXZ.Apply, RootY.Keep, turn: true, set: "f"),

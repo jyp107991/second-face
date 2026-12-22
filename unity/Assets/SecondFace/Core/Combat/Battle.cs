@@ -536,7 +536,8 @@ namespace SecondFace.Core.Combat
             p.RawX = p.X = u.PX; p.RawZ = p.Z = u.PZ;
             if (!double.IsNaN(u.Facing) && CombatMotion.AppliesRoot(state, u.Female, out var row))
             {
-                double k = u.BodyScale / row.HumanScale, a = u.Facing * (Math.PI / 180.0), c = Math.Cos(a), sn = Math.Sin(a), dx = row.X * k, dz = row.Z * k;
+                // (the way turned with the pose behind a long gun, as the fighter's anchor: LongGunStance)
+                double k = u.BodyScale / row.HumanScale, a = (u.Facing + LongGunStance.Path(ArmsOf(u), s)) * (Math.PI / 180.0), c = Math.Cos(a), sn = Math.Sin(a), dx = row.X * k, dz = row.Z * k;
                 p.RawX = u.PX + dx * c + dz * sn; p.RawZ = u.PZ - dx * sn + dz * c;
                 p.Facing = row.Yaw != 0.0 ? Wrap(u.Facing + row.Yaw) : double.NaN;
                 double x = p.RawX, z = p.RawZ;

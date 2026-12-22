@@ -97,6 +97,9 @@ namespace SecondFace.Game.Fighting
         // ------------------------------------------------------------------------------------------- the layers
 
         private float _fullW, _fullWant, _fullRate = 4f, _armsW, _armsWant, _armsRate = 4f;
+        // a long gun held (LongGunStance): 1, eased over a ready's crossfade when the weapon is changed in the stance
+        private float _gunW;
+        private bool _thighsOnSpine;
         /// <summary>The whole-body state playing (or being crossfaded into) on the fight's layer.</summary>
         public string Current { get; private set; }
 
@@ -312,6 +315,7 @@ namespace SecondFace.Game.Fighting
             bool Carries(Transform b) => b != null && ((_upL != null && _upL.IsChildOf(b)) || (_upR != null && _upR.IsChildOf(b)));
             _trunk = new[] { _spine, _a.GetBoneTransform(HumanBodyBones.Chest), _a.GetBoneTransform(HumanBodyBones.UpperChest) }.Where(b => b != null && !Carries(b)).Distinct().ToArray();
             _lean = _trunk.Length > 0 ? _trunk[0] : null;
+            _thighsOnSpine = Carries(_spine);
             _plant = GetComponent<FootPlant>();
             _ambient = GetComponent<Ambient>();
             _gaze = GetComponent<Gaze>();
@@ -823,6 +827,8 @@ namespace SecondFace.Game.Fighting
             if (_drawnAgain) { _fullW = _fullWant; _armsW = _armsWant; }   // (K3, L3) after a cull: the layers at their weights (no signal read at Update)
             _fullW = Mathf.MoveTowards(_fullW, _fullWant, _fullRate * dt);
             _armsW = Mathf.MoveTowards(_armsW, _armsWant, _armsRate * dt);
+            var gun = LongGunStance.Holds(Held.Arms) ? 1f : 0f;
+            _gunW = _drawnAgain || _fullW <= 0.02f ? gun : Mathf.MoveTowards(_gunW, gun, dt / 0.35f);
             _a.SetLayerWeight(_full, Smooth(_fullW));
             _a.SetLayerWeight(_armsLayer, Smooth(_armsW));
             _a.SetInteger(ArmsId, (int)Held.Arms);
@@ -923,7 +929,7 @@ namespace SecondFace.Game.Fighting
                 if (AnchorRow == null) { AppliedNoRow++; Debug.LogWarning($"Fighter: {name} {now} ({clip}) applies its root with no path row: its root from the animator's deltas"); }
                 AnchorScale = AnchorRow != null ? (float)(_a.humanScale * _a.transform.lossyScale.y / AnchorRow.HumanScale) : 1f;
                 AnchorAt = Body != null ? Body.position : transform.position;
-                AnchorFacing = Body != null ? Body.eulerAngles.y : transform.eulerAngles.y;
+                AnchorFacing = (Body != null ? Body.eulerAngles.y : transform.eulerAngles.y) + LongGunStance.Path(Held.Arms, CombatMotion.State(now));
                 AnchorBy = "body";
                 _anchored = AnchorRow != null;
                 // (the agent stays off for the play: the body follows the clip, never the agent)
@@ -944,7 +950,8 @@ namespace SecondFace.Game.Fighting
         public void Anchor(Vector3 at, double facing)
         {
             if (!_anchored) return;
-            AnchorAt = at; AnchorFacing = facing; AnchorBy = "logic";
+            // (behind a long gun the way turns with the pose, as the battle's own end does: Battle.OrderPlay)
+            AnchorAt = at; AnchorFacing = facing + LongGunStance.Path(Held.Arms, CombatMotion.State(_applied)); AnchorBy = "logic";
         }
 
         /// <summary>(A1, Q1 ruled 2026-12-03 20:45Z) The play under way keeps the body where it stands: a root-applying play the battle did not
@@ -1200,12 +1207,16 @@ namespace SecondFace.Game.Fighting
             _handsDue = true;
             // (item 3a, ruled 2026-12-19) the trunk's hit and recoil turns, then the holds' targets, before the clearance's batch (9):
             // it clears the clip's arms and solves the held ones against the trunk and legs this frame draws
+            // (the shoulders as the clip has them, before a blow's spring turns the trunk: what the long gun's ready hold is built on)
+            if (_right != null && _right.Ready) _clipShR = _right.Upper.position;
+            if (_left != null && _left.Ready) _clipShL = _left.Upper.position;
             Springs(dt);
             HeldTargets(dt);
         }
 
         private int _legsFrame = -1;
         private bool _handsDue;
+        private Vector3 _clipShR, _clipShL;
 
         /// <summary>The late pass's second half, at 30: the hit reactions, the hands, the ankles' record (the first half: <see cref="LegsPass"/>).</summary>
         private void LateUpdate()
@@ -1255,6 +1266,10 @@ namespace SecondFace.Game.Fighting
         public Quaternion TurnThighL { get; private set; } = Quaternion.identity;
         public Quaternion TurnThighR { get; private set; } = Quaternion.identity;
         public float TurnThighs { get; private set; }
+        /// <summary>The turn of the whole pose behind a long gun this frame (<see cref="LongGunStance"/>; degrees about up, + clockwise from
+        /// above), and of the hip joints' line under the held chest.</summary>
+        public float StandYaw { get; private set; }
+        public float StandHips { get; private set; }
 
         /// <summary>
         /// The fight's whole-body clip on this body's skeleton, turned back onto its actor's pose (<see cref="CombatSet.ClipTurn"/>:
@@ -1271,16 +1286,19 @@ namespace SecondFace.Game.Fighting
             if (_hips != null && _footL != null && _footR != null)
                 _clipUnder = new Vector2(Flat(_footL.position - _hips.position).magnitude, Flat(_footR.position - _hips.position).magnitude);
             if (RecordAnimatorKnees) { AnimatorKnees = _clipKnees; AnimatorKneesFrame = Time.frameCount; }
-            TurnAngle = 0f; TurnShift = Vector3.zero; TurnRot = TurnThighL = TurnThighR = Quaternion.identity; TurnThighs = 0f;
+            TurnAngle = 0f; TurnShift = Vector3.zero; TurnRot = TurnThighL = TurnThighR = Quaternion.identity; TurnThighs = 0f; StandYaw = StandHips = 0f;
             if (!BonesWritten) return;   // (H5: no pose written this frame to turn)
             if (!Ready || _a == null || !_a.enabled || _hips == null || Set == null || _skel == null || _full < 0) return;
             var w = Smooth(_fullW);
             if (w <= 0.001f) return;
             TurnOf(_a.GetCurrentAnimatorStateInfo(_full), out var hips, out var tl, out var tr, out var shift);
+            StanceOf(_a.GetCurrentAnimatorStateInfo(_full), out var yaw, out var line);
             if (_a.IsInTransition(_full))
             {
                 TurnOf(_a.GetNextAnimatorStateInfo(_full), out var hn, out var ln, out var rn, out var sn);
+                StanceOf(_a.GetNextAnimatorStateInfo(_full), out var yn, out var jn);
                 var k = Mathf.Clamp01(_a.GetAnimatorTransitionInfo(_full).normalizedTime);
+                yaw = Mathf.Lerp(yaw, yn, k); line = Mathf.Lerp(line, jn, k);
                 hips = Quaternion.Slerp(hips, hn, k); tl = Quaternion.Slerp(tl, ln, k); tr = Quaternion.Slerp(tr, rn, k); shift = Vector3.Lerp(shift, sn, k);
             }
             hips = Quaternion.Slerp(Quaternion.identity, hips, w); tl = Quaternion.Slerp(Quaternion.identity, tl, w); tr = Quaternion.Slerp(Quaternion.identity, tr, w); shift *= w;
@@ -1288,14 +1306,70 @@ namespace SecondFace.Game.Fighting
             var rr = root.rotation; var ir = Quaternion.Inverse(rr);
             // (the hips first, every bone under them with it; then each thigh about its own joint)
             _hips.rotation = rr * hips * ir * _hips.rotation;
+            yaw *= w; line *= w;
+            // (behind a long gun: the hip joints' line put back on the actor's, under a chest and thighs that keep the turn they have)
+            if (Mathf.Abs(line) > 0.001f && _chest != null && _upL != null && _upR != null)
+            {
+                var chest = _chest.rotation; var thL = _upL.rotation; var thR = _upR.rotation;
+                _hips.rotation = Quaternion.AngleAxis(line, root.up) * _hips.rotation;
+                _chest.rotation = chest; _upL.rotation = thL; _upR.rotation = thR;
+            }
             if (_upL != null) _upL.rotation = rr * tl * ir * _upL.rotation;
             if (_upR != null) _upR.rotation = rr * tr * ir * _upR.rotation;
             var move = root.TransformVector(shift);
             _hips.position += move;
+            // (and the finished pose turned whole about the body's root: the feet, the trunk and the arms as one)
+            if (Mathf.Abs(yaw) > 0.001f)
+            {
+                var q = Quaternion.AngleAxis(yaw, root.up);
+                _hips.position = root.position + q * (_hips.position - root.position);
+                _hips.rotation = q * _hips.rotation;
+            }
+            StandYaw = yaw; StandHips = line;
             TurnAngle = Quaternion.Angle(Quaternion.identity, hips); TurnShift = move; TurnRot = hips; TurnThighL = tl; TurnThighR = tr;
             TurnThighs = Mathf.Max(Quaternion.Angle(Quaternion.identity, tl), Quaternion.Angle(Quaternion.identity, tr));
         }
 
+
+        /// <summary>The turn behind a long gun in a state now (<see cref="LongGunStance.Of"/>), by the share of the gun in hand.</summary>
+        private void StanceOf(AnimatorStateInfo info, out float yaw, out float line)
+        {
+            yaw = line = 0f;
+            if (_gunW <= 0f || !Names.TryGetValue(info.shortNameHash, out var name)) return;
+            LongGunStance.Of(CombatMotion.State(name), Female, _thighsOnSpine, info.loop ? info.normalizedTime - Mathf.Floor(info.normalizedTime) : Mathf.Clamp01(info.normalizedTime), out var y, out var h);
+            yaw = (float)y * Smooth(_gunW); line = (float)h * Smooth(_gunW);
+        }
+
+        /// <summary>Two baked points of a clip (the ankles, <see cref="CombatSet.PlantOf"/>, or the hip joints, <see cref="CombatSet.HipsOf"/>; the
+        /// root's frame) where the turn behind a long gun puts them: each with its hip joint, about the middle of the two (an ankle,
+        /// <paramref name="ankles"/>, then as far across the turned hip line as the baked one stands across its own: <see cref="StanceWidth"/>
+        /// runs on the pose so turned), then with the whole pose.</summary>
+        private void Stood(MotionState s, float t, ref Vector3 left, ref Vector3 right, bool ankles)
+        {
+            if (_gunW <= 0f || s == null) return;
+            LongGunStance.Of(s, Female, _thighsOnSpine, t, out var yaw, out var line);
+            var g = Smooth(_gunW);
+            if (Set.HipsOf(s.ClipFor(Female), _skel, t, out var hl, out var hr))
+            {
+                var mid = (hl + hr) * 0.5f; var h = Quaternion.AngleAxis((float)line * g, Vector3.up);
+                Vector3 l = mid + h * (hl - mid), r = mid + h * (hr - mid);
+                if (ankles)
+                {
+                    var e = hl - hr; e.y = 0f; e.Normalize();
+                    left = Across(left - hl, l, Vector3.Dot(left - mid, e)); right = Across(right - hr, r, Vector3.Dot(right - mid, e));
+                    // (StanceWidth.Turn on a baked leg: the across part to the goal, the fore-aft part and the reach about it kept)
+                    Vector3 Across(Vector3 leg, Vector3 hip, float goal)
+                    {
+                        var x = h * e; var ahead = Vector3.Cross(Vector3.up, x);
+                        float x0 = Vector3.Dot(leg, x), reach = Mathf.Sqrt(x0 * x0 + leg.y * leg.y), at = Mathf.Clamp(goal - Vector3.Dot(hip - mid, x), -StanceWidth.Reach * reach, StanceWidth.Reach * reach);
+                        return hip + ahead * Vector3.Dot(leg, ahead) + x * at + Vector3.down * Mathf.Sqrt(Mathf.Max(0f, reach * reach - at * at));
+                    }
+                }
+                else { left = l; right = r; }
+            }
+            var q = Quaternion.AngleAxis((float)yaw * g, Vector3.up);
+            left = q * left; right = q * right;
+        }
 
         private void TurnOf(AnimatorStateInfo info, out Quaternion hips, out Quaternion thighL, out Quaternion thighR, out Vector3 shift)
         {
@@ -1581,7 +1655,9 @@ namespace SecondFace.Game.Fighting
                 var t0 = info.loop ? info.normalizedTime - Mathf.Floor(info.normalizedTime) : Mathf.Clamp01(info.normalizedTime);
                 var t1 = t0 + ahead / Mathf.Max(1e-3f, info.length);
                 t1 = info.loop ? t1 - Mathf.Floor(t1) : Mathf.Clamp01(t1);
-                return st != null && Set.HipsOf(st.ClipFor(Female), _skel, t0, out l0, out r0) && Set.HipsOf(st.ClipFor(Female), _skel, t1, out l1, out r1);
+                if (st == null || !Set.HipsOf(st.ClipFor(Female), _skel, t0, out l0, out r0) || !Set.HipsOf(st.ClipFor(Female), _skel, t1, out l1, out r1)) return false;
+                Stood(st, t0, ref l0, ref r0, false); Stood(st, t1, ref l1, ref r1, false);
+                return true;
             }
         }
 
@@ -2063,6 +2139,7 @@ namespace SecondFace.Game.Fighting
             var tEnd = next.normalizedTime + left / Mathf.Max(1e-3f, next.length);
             tEnd = next.loop ? tEnd - Mathf.Floor(tEnd) : Mathf.Clamp01(tEnd);
             if (!Set.PlantOf(s.ClipFor(Female), _skel, tEnd, out var pl, out var pr)) return false;
+            Stood(s, tEnd, ref pl, ref pr, true);
             toL = Flat(_a.transform.TransformPoint(pl)); toR = Flat(_a.transform.TransformPoint(pr));
             return true;
         }
@@ -2099,6 +2176,7 @@ namespace SecondFace.Game.Fighting
             var tEnd = next.normalizedTime + left / Mathf.Max(1e-3f, next.length);
             tEnd = next.loop ? tEnd - Mathf.Floor(tEnd) : Mathf.Clamp01(tEnd);
             if (!Set.PlantOf(s.ClipFor(Female), _skel, tEnd, out var pl, out var pr)) return;
+            Stood(s, tEnd, ref pl, ref pr, true);
             var root = _a.transform;
             var toL = Flat(root.TransformPoint(pl)); var toR = Flat(root.TransformPoint(pr));
             var dL = _fl.Pinned ? Flat(toL - _fl.Pin).magnitude : 0f; var dR = _fr.Pinned ? Flat(toR - _fr.Pin).magnitude : 0f;
@@ -2112,7 +2190,7 @@ namespace SecondFace.Game.Fighting
                 : Vector3.Distance(root.TransformPoint(hip), new Vector3(f.Pin.x, root.TransformPoint(ankle).y, f.Pin.z))
                   / Mathf.Max(1e-3f, Vector3.Distance(up.position, lo.position) + Vector3.Distance(lo.position, foot.position));
             var rL = 0f; var rR = 0f;
-            if (Set.HipsOf(s.ClipFor(Female), _skel, tEnd, out var hl, out var hr)) { rL = Reach(_fl, hl, pl, _upL, _loL, _footL); rR = Reach(_fr, hr, pr, _upR, _loR, _footR); }
+            if (Set.HipsOf(s.ClipFor(Female), _skel, tEnd, out var hl, out var hr)) { Stood(s, tEnd, ref hl, ref hr, false); rL = Reach(_fl, hl, pl, _upL, _loL, _footL); rR = Reach(_fr, hr, pr, _upR, _loR, _footR); }
             var leftFirst = rL > 1f || rR > 1f ? rL >= rR : dL >= dR;
             var liftL = dL > hold && leftFirst; var liftR = dR > hold && !liftL;
             if (liftL) Carry(ref _fl, toL, Now + Mathf.Max(left, StepTime), BallOff(_footL, _ballL));
@@ -2306,7 +2384,10 @@ namespace SecondFace.Game.Fighting
             var h = CombatMotion.Hold(Held.Arms, crouched || Crouched);
             if (h == null || _w == null || !_w.HasOff || !_right.Ready || !_left.Ready) return;
             var hold = h.Value;
-            var sR = _right.Upper.position; var sL = _left.Upper.position;
+            // (a long gun on the shoulders the CLIP has: a blow's spring rocks them back over a belly that stays where it is, and a hold that
+            // rode them drew the gun arm's forearm 1.6 cm into it for the first frames of every hit; 13-29 of 79 people, pick 3)
+            var lags = Held.Arms == Arms.Rifle && !LongGunStance.Off;
+            var sR = lags ? _clipShR : _right.Upper.position; var sL = lags ? _clipShL : _left.Upper.position;
             var across = sR - sL; across.y = 0f;
             if (across.sqrMagnitude < 1e-4f) across = RightAx;
             var fwd = Vector3.Cross(across.normalized, Vector3.up);
@@ -2317,6 +2398,13 @@ namespace SecondFace.Game.Fighting
             var (local, line) = CombatMotion.PlaceHold(hold, T(inv * (sL - sR)), _right.Reach, _left.Arm, T(_w.GripOff), T(offPalm));
             var grip = sR + frame * Hand.V(local);
             var weapon = frame * Quaternion.Euler(0f, -(float)line.Across, 0f) * Quaternion.Euler((float)line.Pitch, 0f, 0f);
+            if (lags)
+            {
+                // (the off hand still within PlaceHold's own share of its arm, from the shoulder as drawn)
+                var (wrist, _) = _left.BoneFor(grip + weapon * _w.GripOff, Hand.PalmOn(weapon, CombatMotion.OffGrip(Held.Model)));
+                var gap = _left.Upper.position - wrist; var over = gap.magnitude - 0.95f * _left.Arm;
+                if (over > 0f) grip += gap.normalized * over;
+            }
             HoldGrip = grip;
             Req(0, w, grip, Hand.PalmOn(weapon, CombatMotion.MainGrip(Held.Model)), sR + Vector3.down * 0.3f + frame * Vector3.right * 0.15f - fwd * 0.1f);
         }
