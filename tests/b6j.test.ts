@@ -482,7 +482,7 @@ describe('B6j: relocated — the designate\'s word, Tamsin\'s red line, and the 
     expect(here(a.g)).toContain('npc_c9_03_door');
     expect(MAPS.shale.npcs!.filter((p) => p.def === TAMSIN).some((p) => cond(p.if, a.g))).toBe(false);
     go(r, a, [GO]);
-    expect(r.view()!.text).toContain('Tamsin sits in the door');
+    expect(r.view()!.text).toContain('Tamsin stands in the door');
     expect(talk('d_a3_tam_door', a.g, a.q).view()!.text).toContain('does not look at you');
     // the word again goes straight to her in the door; force kills her there, and only then
     go(r, a, [ORDER, ORDER]);

@@ -121,7 +121,7 @@ function counted(w: Way, f: (n: string) => string): V {
 const W_GUILD_TEXT = {
   camp: 'Wren is on her feet when you come back to the fire, pack on her shoulder, goggles down. "I heard," she says. "Everybody on the road\'s heard. Openfield. You stood with the guild and the Concern and shook their hands, the ones who sell people on paper." She doesn\'t raise her voice; she never has. "I can\'t walk next to that. I won\'t learn it." She is a long way down the road before you understand she meant it.',
   waiting: 'Wren is already standing when you reach her, pack on, the way she always is, and she doesn\'t say "Back." "I heard about Openfield," she says. "Everybody\'s heard. You stood with the guild, and the Concern, and shook their hands." She pulls her goggles down. "I said I\'d wait. I waited to say this to your face. I can\'t walk next to that. I won\'t learn it." She goes, and does not look back.',
-  close: 'Wren gets up from the fire when you sit down at it, and you see that her pack is already on. "I came this far to say it to your face," she says. "Openfield. You stood with the guild and the Concern, and shook their hands, the ones who sell people on paper." She pulls her goggles down. "I\'ll not walk up those steps beside that. I won\'t learn it." She goes off across the close toward the lane, past the warden, who doesn\'t stop her, and does not look back.',
+  close: 'Wren steps back from the fire when you come up to it, and you see that her pack is already on. "I came this far to say it to your face," she says. "Openfield. You stood with the guild and the Concern, and shook their hands, the ones who sell people on paper." She pulls her goggles down. "I\'ll not walk up those steps beside that. I won\'t learn it." She goes off across the close toward the lane, past the warden, who doesn\'t stop her, and does not look back.',
 };
 const W_GUILD_EFFECTS: Effect[] = [{ leave: WREN }, { set: 'wren_left', value: 'guild' }, A(WREN, -40), { decision: { id: 'wren_left_guild', text: 'Wren left me when she heard I had stood with the guild and the Concern at Openfield\'s Long Night.' } }];
 /** Letting her go; a committed romance with her ends with her and frees the shared partner. */
@@ -265,14 +265,14 @@ const TAM_NODES: Record<string, NodeDef> = {
   tam_friend_end: { speaker: TAMSIN, text: '"That\'s what it\'s doing," she says at last. "Write it down." She puts her hand flat on the stone between you, palm up, and you put yours on it, and that is all, and it is plenty.', again: 'Her hand on the stone, palm up.', options: [BACK('tamsin')] },
   tam_list_r: {
     speaker: TAMSIN,
-    text: 'She doesn\'t sit down. She has a scrap of paper, folded small and soft with handling, and she unfolds it so you can see: a list of names in her square hand. Ines. Teague. A Tollman whose name she never knew. The last line is fresh, and it is you. "Twice," she says. "I keep a list. I\'ve kept it since I was six." She folds it. "So we\'re done. The other thing. Tonight of all nights; I know. I\'m still going up those steps behind you. But that\'s done."',
+    text: 'She doesn\'t come any closer. She has a scrap of paper, folded small and soft with handling, and she unfolds it so you can see: a list of names in her square hand. Ines. Teague. A Tollman whose name she never knew. The last line is fresh, and it is you. "Twice," she says. "I keep a list. I\'ve kept it since I was six." She folds it. "So we\'re done. The other thing. Tonight of all nights; I know. I\'m still going up those steps behind you. But that\'s done."',
     again: 'The list is folded away. She doesn\'t take it out again.',
     effects: [{ set: 'tam_listed' }, { set: 'tam_romance', value: 'ended' }, { set: 'romance_partner', value: false }, T(-10), ...LAST('tamsin', 'apart'), { decision: { id: 'tam_listed', text: 'I lied to Tamsin twice. I am on her list, and what was between us is over.' } }],
     options: [{ text: '(There is nothing to say.)', next: 'tam' }],
   },
   tam_list: {
     speaker: TAMSIN,
-    text: 'She doesn\'t sit down. She has a scrap of paper, folded small and soft with handling, and she unfolds it so you can see: a list of names in her square hand. Ines. Teague. A Tollman whose name she never knew. The last line is fresh, and it is you. "Twice," she says. "I keep a list. I\'ve kept it since I was six." She folds it. "That\'s all. I wanted you to know where you are, before the steps."',
+    text: 'She doesn\'t come any closer. She has a scrap of paper, folded small and soft with handling, and she unfolds it so you can see: a list of names in her square hand. Ines. Teague. A Tollman whose name she never knew. The last line is fresh, and it is you. "Twice," she says. "I keep a list. I\'ve kept it since I was six." She folds it. "That\'s all. I wanted you to know where you are, before the steps."',
     again: 'The list is folded away. She doesn\'t take it out again.',
     effects: [{ set: 'tam_listed' }, T(-10), { decision: { id: 'tam_listed', text: 'I lied to Tamsin twice. I am on her list.' } }],
     options: [{ text: '(There is nothing to say.)', next: 'tam' }],

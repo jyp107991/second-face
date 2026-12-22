@@ -426,7 +426,7 @@ describe('B6f: the Grille in lockdown', () => {
 describe('B6f: Maud at the hatch she can\'t open', () => {
   it('coming home: lame or not, and how the player came; she trusts more for it', () => {
     const lame = game('hostile');
-    expect(view('d_a3_maud', lame.g, lame.q).text).toContain('stick across her knees');
+    expect(view('d_a3_maud', lame.g, lame.q).text).toContain('the leg that never set right');
     const well = game('prepared', { flags: { a3_route_home: 'column' } });
     const r = talk('d_a3_maud', well.g, well.q);
     expect(r.view()!.text).toContain('quick as she ever was');
@@ -574,7 +574,7 @@ describe('B6f: Corin on the slope, Dace by the guild or the post-house', () => {
 
     const c = game('choir');
     arrive(c);
-    expect(view('d_a3_dace', c.g, c.q).text).toContain('post-house roof');
+    expect(view('d_a3_dace', c.g, c.q).text).toContain('the last boards on');
     expect(c.g.flags.a3_dace).toBe('knock');
     expect(opts('d_a3_dace', c)).not.toContain('You don\'t have to guide them, Dace.');
   });

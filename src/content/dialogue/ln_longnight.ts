@@ -102,8 +102,8 @@ export const d_ln_mason: DialogueDef = {
   start: [{ if: PLEDGED, node: 'pledged' }, { if: { knows: 'ln_mason_met' }, node: 'hub' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'Elder Mason on a bench in front of the seed store\'s door with his hands on his knees and his hat on the bench beside him, the way a man sits who means to be there all night. Behind him the guild\'s notice is nailed over the Choir\'s tally board, and across the green the city\'s order is nailed to the well. "You came." He does not get up. "The sky keeps no books. The guild does, and the city does, and both of them have written this store down as theirs, on the same night."',
-      again: 'Mason on the bench before the store.',
+      text: 'Elder Mason in front of the seed store\'s door, up off a bench that still has his hat on it, the way a man gets up who means to sit there all night. Behind him the guild\'s notice is nailed over the Choir\'s tally board, and across the green the city\'s order is nailed to the well. "You came." He does not hold out his hand. "The sky keeps no books. The guild does, and the city does, and both of them have written this store down as theirs, on the same night."',
+      again: 'Mason by the bench before the store.',
       effects: [{ learn: 'ln_mason_met' }, { quest: 'q_a2_longnight', start: true }],
       interject: [
         { companion: ASH, text: 'Ash takes his hat off and stands by the bench, and says nothing at all, and Mason puts a hand on his arm without looking up.' },
@@ -113,7 +113,7 @@ export const d_ln_mason: DialogueDef = {
     },
     hub: {
       text: '"Ask," Mason says. "I have the night."',
-      again: 'Mason waits on the bench.',
+      again: 'Mason waits by the bench.',
       options: [
         { id: 'ln.mason.plan', text: 'What will you do when they come?', if: { not: { seen: 'ln.mason.plan' } }, next: 'plan' },
         { id: 'ln.mason.paper', text: 'Where did the guild get a claim on your harvest?', if: { not: { seen: 'ln.mason.paper' } }, next: 'paper' },
@@ -165,12 +165,12 @@ export const d_ln_mason: DialogueDef = {
     },
     pledged: {
       text: [
-        { if: DONE, text: 'Mason at the store\'s door, his hat in his hands, looking at what the night left.' },
+        { if: DONE, text: 'Mason at the store\'s door, bareheaded, looking at what the night left.' },
         { if: LN('choir'), text: '"At dusk," Mason says. "Whoever comes."' },
         { if: LN('truce'), text: '"A table forty feet long," Mason says, "and all of them at it." He shakes his head slowly. "I do not know whether to thank you or pray for you. The sky does not need either."' },
-        { text: 'Mason on the bench, with the place beside him empty. He looks at you, and away. "Go and stand with them, then," he says. "We will sit."' },
+        { text: 'Mason by the bench, with the place where he sits empty and the one beside it empty too. He looks at you, and away. "Go and stand with them, then," he says. "We will sit."' },
       ],
-      again: 'Mason, on the bench.',
+      again: 'Mason, by the bench.',
       options: [bye],
     },
   },
@@ -183,7 +183,7 @@ export const d_ln_petra: DialogueDef = {
   start: [{ if: { knows: 'ln_petra_met' }, node: 'hub' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'Petra at the sky-shrine\'s fire with her scarf at her throat and her back to the green, the way a person sits who does not want to be counted. She does not look round. "You came for the store," she says. "Everyone came for the store. My father is going to sit in front of it and let them have it gently." She feeds the fire a stick. "The guild\'s Grand Factor is sleeping on our lane tonight. She is on the city\'s list. Treasurer. Did you know?"',
+      text: 'Petra at the sky-shrine\'s fire with her scarf at her throat and her back to the green, the way a person stands who does not want to be counted. She does not look round. "You came for the store," she says. "Everyone came for the store. My father is going to sit in front of it and let them have it gently." She feeds the fire a stick. "The guild\'s Grand Factor is sleeping on our lane tonight. She is on the city\'s list. Treasurer. Did you know?"',
       again: 'Petra at the shrine\'s fire.',
       effects: [{ learn: 'ln_petra_met' }, { learn: 'ln_knife_hint' }],
       options: [{ id: 'ln.petra.go', text: 'Go on.', next: 'hub' }],
@@ -215,7 +215,7 @@ export const d_ln_petra: DialogueDef = {
       ],
       options: [{ text: 'Something else.', next: 'hub' }],
     },
-    down: { text: 'She is quiet a long time. Then she takes the knife off her belt, sheath and all, and lays it on the shrine\'s stone where anyone can see it, and sits back. "Not tonight," she says. "Not because you\'re right. Because if I\'m wrong my father burns for it, and if you\'re wrong it\'s only you."', again: 'The knife on the shrine\'s stone.', options: [bye] },
+    down: { text: 'She is quiet a long time. Then she takes the knife off her belt, sheath and all, and lays it on the shrine\'s stone where anyone can see it, and steps back. "Not tonight," she says. "Not because you\'re right. Because if I\'m wrong my father burns for it, and if you\'re wrong it\'s only you."', again: 'The knife on the shrine\'s stone.', options: [bye] },
     down_no: { text: '"No." Not angry. "You came here with the city\'s face on a paper in your pack. You don\'t get to tell me what the Plan needs."', again: '"No."', options: [{ text: 'Something else.', next: 'hub' }] },
     yes: { text: '"I didn\'t ask your leave." But she nods, once, the way Unwritten nod to each other on a road. "Stay off the lane in the small hours."', again: '"Stay off the lane in the small hours."', options: [bye] },
   },
@@ -228,8 +228,8 @@ export const d_ln_sarr: DialogueDef = {
   start: [{ if: { knows: 'ln_sarr_met' }, node: 'hub' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'Imelda Sarr, the Grand Factor of the guild, on a folding chair in the lee of three wagons on Openfield\'s lane with a rug over her knees and a clock open on her lap, its back off, its works in the lamplight. She does not get up; she never gets up. "The harvest\'s shares fall due tonight," she says. "Every one of them signed. I came to collect in person because I wanted to see the Elder\'s face when I did." She closes the clock. "And because the city has nailed a paper to his well that says it is all theirs. Not at that price."',
-      again: 'Sarr, on her folding chair, with the clock.',
+      text: 'Imelda Sarr, the Grand Factor of the guild, in the lee of three wagons on Openfield\'s lane, beside a folding chair with a rug and a clock on it, the clock\'s back off, its works in the lamplight. She does not come to you; she never comes to anybody. "The harvest\'s shares fall due tonight," she says. "Every one of them signed. I came to collect in person because I wanted to see the Elder\'s face when I did." She closes the clock. "And because the city has nailed a paper to his well that says it is all theirs. Not at that price."',
+      again: 'Sarr, beside her folding chair, with the clock.',
       effects: [{ learn: 'ln_sarr_met' }, { quest: 'q_a2_longnight', start: true }],
       interject: [{ companion: ODILE, text: 'Odile stops at the wagons\' edge. "Imelda." "Odile." Neither says anything else for a moment; it is a long moment. Then Sarr says, "You look well, for a woman who left," and Odile says, "You look rich, for a woman who stayed," and both of them almost smile.', effects: [A(ODILE, 2)] }],
       options: [{ id: 'ln.sarr.go', text: 'What does the guild want?', next: 'hub' }],
@@ -258,7 +258,7 @@ export const d_ln_sarr: DialogueDef = {
       options: [{ text: 'Something else.', next: 'hub' }],
     },
     offer: {
-      text: '"Two hundred and fifty Tolls, tonight, as a factor\'s fee. The guild\'s gratitude, which is worth more and is rarer." She tilts her head at the next wagon, where a man in a clean coat sits writing. "The Concern\'s man will tell you what Halcyon offers the Choir\'s people: contracts, terraces, a roof. Order, on the Flats, for once." She opens the clock again. "And the city goes home with its paper. I am told you have reasons to want that."',
+      text: '"Two hundred and fifty Tolls, tonight, as a factor\'s fee. The guild\'s gratitude, which is worth more and is rarer." She tilts her head at the next wagon, where a man in a clean coat stands writing. "The Concern\'s man will tell you what Halcyon offers the Choir\'s people: contracts, terraces, a roof. Order, on the Flats, for once." She opens the clock again. "And the city goes home with its paper. I am told you have reasons to want that."',
       again: '"Order, on the Flats, for once."',
       interject: [{ companion: KES, text: '"Contracts," Kes says. "Terraces. A roof." She touches her neck. "And the thing in your neck that comes with the roof. Ask him about that."', effects: [A(KES, -1)] }],
       options: [{ text: 'Something else.', next: 'hub' }],
@@ -290,12 +290,12 @@ export const d_ln_roux: DialogueDef = {
   nodes: {
     intro: {
       text: [
-        { if: F('dk_concern_billed'), text: 'Lucien Roux, the Concern\'s bond officer from Carrick, at a camp desk in the next wagon, in a clean coat, writing. He recognises you and finishes his line before he looks up. "The weighbridge," he says. "Every box to the plate, now. That was you." No heat in it. "The Concern backs the guild tonight. It also remembers."' },
+        { if: F('dk_concern_billed'), text: 'Lucien Roux, the Concern\'s bond officer from Carrick, at a camp desk on the next wagon\'s tailboard, in a clean coat, writing. He recognises you and finishes his line before he looks up. "The weighbridge," he says. "Every box to the plate, now. That was you." No heat in it. "The Concern backs the guild tonight. It also remembers."' },
         // the Board's answer at Halcyon (B4b's hc_offer), heard down the hill before the night
-        { if: F('hc_offer', 'accepted'), text: 'A man in a clean coat at a camp desk in the next wagon along, writing in a ledger by a hooded lamp: Lucien Roux, the Concern\'s bond officer from Carrick. He sees you, and for the first time since you have known him he stands up before he has finished the line. "Designate. The Board wrote that you had taken its seat." He offers his hand, and holds yours a moment longer than a hand needs. "Then tonight we are on the same side of a fence, whichever side of it you stand on. You will forgive me for hoping it is ours."' },
-        { if: F('hc_offer', 'feigned'), text: 'A man in a clean coat at a camp desk in the next wagon along, writing in a ledger by a hooded lamp: Lucien Roux, the Concern\'s bond officer from Carrick. He finishes his line before he looks up, and then he looks at you for exactly as long as the lens over Director Soto\'s door did. "Designate. The Board writes that you have a seat in waiting." He sets the pen down. "Director Soto writes separately, as she always does."' },
-        { if: F('hc_offer', 'refused'), text: 'A man in a clean coat at a camp desk in the next wagon along, writing in a ledger by a hooded lamp: Lucien Roux, the Concern\'s bond officer from Carrick. He finishes his line before he looks up. "Designate. The Board writes that you declined its seat." No heat in it. "It is noted. It is not held against you. Tonight is a farm, not a chair."' },
-        { text: 'A man in a clean coat at a camp desk in the next wagon along, writing in a ledger by a hooded lamp: Lucien Roux, the Concern\'s bond officer from Carrick, here because the guild\'s claim on Openfield\'s seed is underwritten by Halcyon. He finishes his line before he looks up. "Good evening. The Concern backs the guild\'s claim. I am here to see it honoured."' },
+        { if: F('hc_offer', 'accepted'), text: 'A man in a clean coat at a camp desk on the next wagon\'s tailboard, writing in a ledger by a hooded lamp: Lucien Roux, the Concern\'s bond officer from Carrick. He sees you, and for the first time since you have known him he looks up before he has finished the line. "Designate. The Board wrote that you had taken its seat." He offers his hand, and holds yours a moment longer than a hand needs. "Then tonight we are on the same side of a fence, whichever side of it you stand on. You will forgive me for hoping it is ours."' },
+        { if: F('hc_offer', 'feigned'), text: 'A man in a clean coat at a camp desk on the next wagon\'s tailboard, writing in a ledger by a hooded lamp: Lucien Roux, the Concern\'s bond officer from Carrick. He finishes his line before he looks up, and then he looks at you for exactly as long as the lens over Director Soto\'s door did. "Designate. The Board writes that you have a seat in waiting." He sets the pen down. "Director Soto writes separately, as she always does."' },
+        { if: F('hc_offer', 'refused'), text: 'A man in a clean coat at a camp desk on the next wagon\'s tailboard, writing in a ledger by a hooded lamp: Lucien Roux, the Concern\'s bond officer from Carrick. He finishes his line before he looks up. "Designate. The Board writes that you declined its seat." No heat in it. "It is noted. It is not held against you. Tonight is a farm, not a chair."' },
+        { text: 'A man in a clean coat at a camp desk on the next wagon\'s tailboard, writing in a ledger by a hooded lamp: Lucien Roux, the Concern\'s bond officer from Carrick, here because the guild\'s claim on Openfield\'s seed is underwritten by Halcyon. He finishes his line before he looks up. "Good evening. The Concern backs the guild\'s claim. I am here to see it honoured."' },
       ],
       again: 'Roux, at the camp desk.',
       effects: [{ learn: 'ln_roux_met' }],
@@ -911,10 +911,10 @@ export const d_ln_calla: DialogueDef = {
   nodes: {
     hello: {
       text: [
-        { if: DONE, text: 'Calla among the Choir with a basin and a cloth. "You took me off a train," she says. "I have been thinking what to give you for it, and I have decided it is this: I will not tell anyone it was you." She wrings the cloth. "They will know anyway."' },
-        { text: 'Calla, back at Openfield, walking among the people at the store with a basin and a cloth as if she had never been away. "You shouldn\'t have," she says. "Thank you."' },
+        { if: DONE, text: 'Calla among the Choir, her sleeves wet to the elbow. "You took me off a train," she says. "I have been thinking what to give you for it, and I have decided it is this: I will not tell anyone it was you." She wrings out a cuff. "They will know anyway."' },
+        { text: 'Calla, back at Openfield among the people at the store, her sleeves wet to the elbow, as if she had never been away. "You shouldn\'t have," she says. "Thank you."' },
       ],
-      again: 'Calla, with the basin.',
+      again: 'Calla, her sleeves wet.',
       options: [bye],
     },
   },
@@ -928,11 +928,11 @@ const ally = (id: string, owner: string, text: string, again: string, interject?
   nodes: { word: { text, again, ...(interject ? { interject } : {}), options: [bye] } },
 });
 
-export const d_ln_chela = ally('d_ln_chela', 'npc_rc_02', 'Chela Ortega at the lane\'s west end with her rifle across her knees and West Halt\'s watch spread along the hedge behind her. "The halts got fed when nobody else would feed us," she says. "Openfield took the twelve and asked nothing. So." She shrugs. "Nobody hurt, if we can help it. That\'s still my rule."', 'Chela, at the hedge.', [{ companion: WREN, text: '"Not raiders," Wren says to you, watching the watch settle along the hedge. "Told you. Raiders don\'t sweep the brass."' }]);
-export const d_ln_yaw = ally('d_ln_yaw', 'npc_rc_11', 'Yaw Boateng sits on the store\'s step among the Choir\'s old ones with his hands in his lap, the way they sit. "They walked us here in the night when we were paper," he says. "I can sit in front of a door for them. It\'s not hard. It\'s just long."', 'Yaw, on the step.');
+export const d_ln_chela = ally('d_ln_chela', 'npc_rc_02', 'Chela Ortega at the lane\'s west end with her rifle slung and West Halt\'s watch spread along the hedge behind her. "The halts got fed when nobody else would feed us," she says. "Openfield took the twelve and asked nothing. So." She shrugs. "Nobody hurt, if we can help it. That\'s still my rule."', 'Chela, at the hedge.', [{ companion: WREN, text: '"Not raiders," Wren says to you, watching the watch settle along the hedge. "Told you. Raiders don\'t sweep the brass."' }]);
+export const d_ln_yaw = ally('d_ln_yaw', 'npc_rc_11', 'Yaw Boateng stands on the store\'s step among the Choir\'s old ones with his hands folded, the way they wait. "They walked us here in the night when we were paper," he says. "I can stand in front of a door for them. It\'s not hard. It\'s just long."', 'Yaw, on the step.');
 export const d_ln_desmond = ally('d_ln_desmond', 'npc_tm_02', 'Desmond Achebe with his cap lamp off and six of Number Four\'s miners at his back on the green. "No paper past the cage," he says. "Four said it. Four meant it. Here\'s Four." He looks at the guild\'s wagons. "They paid us double for tin for fifteen winters. We know what their paper is worth."', 'Desmond, on the green.', [{ companion: KES, text: 'Kes grips Desmond\'s arm. "You came down off the mountain for farmers," she says. "Obviously you did. Obviously."', effects: [A(KES, 2)] }]);
-export const d_ln_maren = ally('d_ln_maren', 'npc_hs_02', 'Maren Okafor herself, off the Line with the Shift\'s committee, coughing into a rag and folding it. "We go up together," she says. "This is up. A store of seed and some people who won\'t be moved off it." She puts her hand flat on the store\'s door, the way she puts it on a table when she has decided. "I know what a lockout looks like."', 'Maren, at the store\'s door.', [{ companion: KES, text: '"You came," Kes says. She cannot say anything else. Maren puts a hand on the back of her neck, over the place, and leaves it there.', effects: [A(KES, 5)] }]);
+export const d_ln_maren = ally('d_ln_maren', 'npc_hs_02', 'Maren Okafor herself, off the Line with the Shift\'s committee, coughing into her sleeve. "We go up together," she says. "This is up. A store of seed and some people who won\'t be moved off it." She puts her hand flat on the store\'s door, the way she puts it on a table when she has decided. "I know what a lockout looks like."', 'Maren, at the store\'s door.', [{ companion: KES, text: '"You came," Kes says. She cannot say anything else. Maren puts a hand on the back of her neck, over the place, and leaves it there.', effects: [A(KES, 5)] }]);
 export const d_ln_rafe = ally('d_ln_rafe', 'npc_hs_03', 'Rafe Ansel behind the lane\'s hedge with the Shift\'s armed, the Lodge\'s powder in their packs. "Maren\'s way is to sit," he says. "Mine isn\'t. I say what I\'ll do and then I do it." He checks a fuse. "If they ride at the old ones, I\'ll do it."', 'Rafe, behind the hedge.');
-export const d_ln_vasha = ally('d_ln_vasha', 'npc_rd_02', 'Vasha Kade at the head of her riders, sitting her bike like a judge. "It\'s written," she says, of the store, of the night, of all of it, and smiles. "Somebody holds the pen. Tonight it\'s whoever has the most rifles on the lane."', 'Vasha, on her bike.', [{ companion: ILYA, text: 'Ilya does not speak to her. He looks at her for a long time over the bike\'s bars, and then he walks away, and his hands are steady, and that is the frightening part.', effects: [A(ILYA, -3)] }]);
+export const d_ln_vasha = ally('d_ln_vasha', 'npc_rd_02', 'Vasha Kade at the head of her riders, standing like a judge. "It\'s written," she says, of the store, of the night, of all of it, and smiles. "Somebody holds the pen. Tonight it\'s whoever has the most rifles on the lane."', 'Vasha, at the head of her riders.', [{ companion: ILYA, text: 'Ilya does not speak to her. He looks at her for a long time over the bike\'s bars, and then he walks away, and his hands are steady, and that is the frightening part.', effects: [A(ILYA, -3)] }]);
 
 export const LONGNIGHT_DIALOGUES: DialogueDef[] = [d_ln_chela, d_ln_yaw, d_ln_desmond, d_ln_maren, d_ln_rafe, d_ln_vasha, d_ln_mason, d_ln_petra, d_ln_sarr, d_ln_roux, d_ln_order, d_ln_notice, d_ln_lowe, d_ln_table, d_ln_night, d_ln_warden, d_ln_rider, d_ln_car, d_ln_escort, d_ln_carrick, d_ln_calla];

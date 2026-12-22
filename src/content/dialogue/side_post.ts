@@ -248,8 +248,8 @@ export const POST_LAYS: Lay[] = [
     says: [
       { at: 'intro', if: E('posted'), text: `"Caravan post. Mind the hook." Ruth Avel has a stack of letters beside her as high as the scales. "Those are the answers," she says. "Twenty-six. They all wrote back. There's a man at Low Landing says that he never thought it was him; he says he'd once seen Zeke Tarn walk a mile to give back a pencil." She lines up the edges. "I'm reading him one a night," says Ruth.` },
       { at: 'intro', if: ALL(E('aloud'), KN('sq_ruth_shamed')), text: `"Caravan post." Ruth Avel is civil. She does not look up. "It's been very busy; they've all started writing." Somebody at the wells says something, as you stand there, about the hill, and somebody laughs, quite kindly; and the back of her neck goes red. "They mean it well," says Ruth. "What'll it be?"` },
-      { at: 'intro', if: E('aloud'), text: `"Caravan post, and you'll have to wait your turn." There is a queue: there are nine people, and all of them are holding a piece of paper as if it were hot. "It's been like this since that night," says Ruth Avel. "I've run out of covers. Old Pardo's sent one to a woman at the Skirts that he hasn't seen for thirty-one years. He's told her what the roads are like."` },
-      { at: 'intro', if: E('buried'), text: `"Caravan post." Ruth Avel has a letter in front of her. "It's from the bridge," she says. "Tannery Steps. It's a woman who writes to me each spring. Did I ever find what was in that bag that was robbed? She had one in it. She says it was nothing much." She has the pen in her hand, and she has written 'Dear Madam'. "I don't open them," says Ruth. "So I couldn't tell her."` },
+      { at: 'intro', if: E('aloud'), text: `"Caravan post, and you'll have to wait your turn." There has been a queue since first light, nine or ten at a time, and all of them holding a piece of paper as if it were hot. "It's been like this since that night," says Ruth Avel. "I've run out of covers. Old Pardo's sent one to a woman at the Skirts that he hasn't seen for thirty-one years. He's told her what the roads are like."` },
+      { at: 'intro', if: E('buried'), text: `"Caravan post." Ruth Avel has a letter in front of her. "It's from the bridge," she says. "Tannery Steps. It's a woman who writes to me each spring. Did I ever find what was in that bag that was robbed? She had one in it. She says it was nothing much." She has ink on her fingers, and she has got as far as 'Dear Madam'. "I don't open them," says Ruth. "So I couldn't tell her."` },
     ],
   },
   {
@@ -331,7 +331,7 @@ export const POST_LAYS: Lay[] = [
   },
   {
     tree: 'd_rd_perpetua', says: [
-      { at: 'intro', if: ANY(E('posted'), E('aloud')), text: `There is a sack beside the Dog-mother's stool. She has her hand on it, as if it might get up. "It's salt," says Perpetua. "I don't need any. I've plenty. A great big fellow walked into my camp with it on his shoulder, and all the dogs got up." She is having trouble with her mouth. "He'd got her face," she says. "I told him he'd got her face. I'd thought that it was lost, that letter. And I thought, well, that's you served right."` },
+      { at: 'intro', if: ANY(E('posted'), E('aloud')), text: `There is a sack beside the Dog-mother. She keeps an eye on it, as if it might get up. "It's salt," says Perpetua. "I don't need any. I've plenty. A great big fellow walked into my camp with it on his shoulder, and all the dogs got up." She is having trouble with her mouth. "He'd got her face," she says. "I told him he'd got her face. I'd thought that it was lost, that letter. And I thought, well, that's you served right."` },
     ],
   },
 ];

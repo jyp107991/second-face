@@ -22,13 +22,13 @@ const d_sq_tansy: DialogueDef = {
   start: [{ if: F('a3_table'), node: 'after' }, { if: KN('sq_tansy_told'), node: 'told' }, { if: F('sq_tansy_met'), node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: `A Rust Dog of about twenty is sitting on a tyre with a needle in her mouth, letting out the shoulders of a man's coat. The coat has been a good many colours, and all of them are still there. "He's wide," she says round the needle. "You'd not think so. It's the buckets." She holds it up against the light. "I robbed him," she says. "That's how we met. It was my first tithe, I'd to hold the barrel, and he'd to pour. I'd a face on me like murder. And he says, 'Mind your sleeve.'" She bites off the thread. "Well, I'd never been so angry in my life," says Tansy.`,
+      text: `A Rust Dog of about twenty has a needle in her mouth and green thread all down her front, and is letting out the shoulders of a man's coat. The coat has been a good many colours, and all of them are still there. "He's wide," she says round the needle. "You'd not think so. It's the buckets." She squints along the seam. "I robbed him," she says. "That's how we met. It was my first tithe, I'd to hold the barrel, and he'd to pour. I'd a face on me like murder. And he says, 'Mind your sleeve.'" She bites off the thread. "Well, I'd never been so angry in my life," says Tansy.`,
       again: `"He says, 'Mind your sleeve.'"`,
       effects: [{ set: 'sq_tansy_met' }],
       options: [go('again', '(Hold the other sleeve for her.)')],
     },
     again: {
-      text: `"Does that look level to you?" says Tansy, holding the coat out by the shoulders. It is not level. "He's not level," she says fondly.`,
+      text: `"Does that look level to you?" says Tansy, of the coat. It is not level. "He's not level," she says fondly.`,
       options: [
         ask('tansy.father', 'What does your father say about it?', 'father', Q(TABLE)),
         ask('tansy.town', 'Will you live in Shale?', 'town'),
@@ -78,9 +78,9 @@ const d_sq_hob: DialogueDef = {
   id: 'd_sq_hob', owner: 'npc_rd_g4',
   start: [{ if: F('a3_table'), node: 'after' }, { if: ALL(CAN, KN('sq_hob_will')), node: 'will' }, { if: ALL(CAN, Q(TABLE)), node: 'road' }, { node: 'dont' }],
   nodes: {
-    dont: { text: `A heavy man by a fire on the far side of the road, with a sawn-off across his knees. He looks up; he begins to get to his feet. "Hob," says someone from the tents. "Don't." He sits down again.`, again: `"Hob. Don't."`, options: [{ text: '(Go by.)', exit: true }] },
+    dont: { text: `A heavy man by a fire on the far side of the road, with a sawn-off propped by him. He looks up; he begins to come round the fire. "Hob," says someone from the tents. "Don't." He goes back to his place.`, again: `"Hob. Don't."`, options: [{ text: '(Go by.)', exit: true }] },
     road: {
-      text: `"I've the road to watch," says Hob, before you have said anything. He is a big man, forty-five or so, and he has built his fire so that his back is to the camp. He has the sawn-off across his knees. He is not holding it in the way that people do who like them. He holds it like something asleep.`,
+      text: `"I've the road to watch," says Hob, before you have said anything. He is a big man, forty-five or so, and he has built his fire so that his back is to the camp. He has a sawn-off propped by him. He doesn\'t look at it in the way that people do who like them. He keeps it like something asleep.`,
       again: `"I've the road to watch," says Hob.`,
       options: [
         ask('hob.want', 'Your daughter would like you at that table.', 'want'),
@@ -113,7 +113,7 @@ const d_sq_hob: DialogueDef = {
       options: [back('road', '(Put his good stick on the fire.)')],
     },
     lew: {
-      text: `The big face goes quite empty. "He never," says Hob. "He's been up here. He had his dinner." You say when it was: the second time, and the shoulder. You see him go back to that table and look at it again. "He said, 'Thank you, Mr Hob,'" says Hob. "He ate all of it. I couldn't look at him. And he went out, I thought, he's gone to be with her; and he came back in, and he was grey, and he sat down, and he said, 'Is there any more?'" He has put his hand over his mouth. The sawn-off has slid down off his knees and into the dust, and it's the first time in eight winters that nobody has said a word.`,
+      text: `The big face goes quite empty. "He never," says Hob. "He's been up here. He had his dinner." You say when it was: the second time, and the shoulder. You see him go back to that table and look at it again. "He said, 'Thank you, Mr Hob,'" says Hob. "He ate all of it. I couldn't look at him. And he went out, I thought, he's gone to be with her; and he came back in, and he was grey, and he sat down, and he said, 'Is there any more?'" He has put his hand over his mouth. The sawn-off has slid down into the dust, and it's the first time in eight winters that nobody has said a word.`,
       again: `"'Is there any more?'"`,
       effects: [{ learn: 'sq_hob_lew' }],
       options: [back('road')],
@@ -128,10 +128,10 @@ const d_sq_hob: DialogueDef = {
     will: { text: `He has shaved. He has done it with something not meant for it. "Is it time?" says Hob. The gun is lying in the dust on the other side of the fire, open. "I've got it down to six words," he says. "I keep on wanting to put in the cold."`, again: `"I've got it down to six words."`, options: [{ text: 'Not yet. Soon.', exit: true }] },
     after: {
       text: [
-        { if: E('told'), text: `There is no gun on his knees. He has a length of gutter there, and is straightening it. "Saturdays," says Hob. "I take the water. She has me sit down after. She doesn't talk to me, she does her mending. I sit there till she says." He looks along the gutter with one eye. "She said on Saturday that it looked like rain," he tells you. It is clear that he has thought about little else.` },
-        { if: E('chair'), text: `"She sent me down the salt," says Hob. He has the sawn-off across his knees; he has got his hand flat on it, as one would on a dog. "All down that table. Forty people. I'd not asked for it." He looks into the fire. "I've got it up to four words," he says. "I say them to the road."` },
-        { if: E('away'), text: `The fire is out. He's sitting at the end of the plank, down by the drums; it has never been put away. "She comes up Sundays," says Hob. "The mother. She sits up that end, and I sit down this. It's thirty foot. We don't say anything." He turns a peg over in his fingers. "There was a letter from the pair of them. She read it out. She'd to shout."` },
-        { text: `He has got a green coat on his knees, where the gun is as a rule. It has one odd button. He has folded it, very small and square. "I can't give it back," says Hob, "or she'd ask me. And I can't put it on." He does not look up. "You said that you'd fixed it," he says to you.` },
+        { if: E('told'), text: `There is no gun by his fire. He has a length of gutter there, and has been straightening it. "Saturdays," says Hob. "I take the water. She has me sit down after. She doesn't talk to me, she does her mending. I sit there till she says." He looks along the gutter with one eye. "She said on Saturday that it looked like rain," he tells you. It is clear that he has thought about little else.` },
+        { if: E('chair'), text: `"She sent me down the salt," says Hob. He has the sawn-off by him; he looks down at it now and then, as one would at a dog. "All down that table. Forty people. I'd not asked for it." He looks into the fire. "I've got it up to four words," he says. "I say them to the road."` },
+        { if: E('away'), text: `The fire is out. He's down at the end of the plank, by the drums; it has never been put away. "She comes up Sundays," says Hob. "The mother. She sits up that end, and I sit down this. It's thirty foot. We don't say anything." He turns a peg over in his fingers. "There was a letter from the pair of them. She read it out. She'd to shout."` },
+        { text: `He has got a green coat by him, where the gun is as a rule. It has one odd button. He has folded it, very small and square. "I can't give it back," says Hob, "or she'd ask me. And I can't put it on." He does not look up. "You said that you'd fixed it," he says to you.` },
       ],
       again: `Hob, by his fire.`,
       options: [{ text: '(Leave him to watch the road.)', exit: true }],
@@ -173,7 +173,7 @@ const d_sq_lew: DialogueDef = {
     },
     after: {
       text: [
-        { if: E('told'), text: `"He's doing the gutters," says Lew Doran. There is only the one bucket on his yoke, and it's making him walk in a circle. "He took the other one off me. He won't let me carry on a Saturday." He leans in. "She told me what Dad said. I never knew it. I was there. I was making that much noise." He straightens up. "'Mind the boy,'" says Lew, and he goes off up the street with his one bucket, very wide in the shoulders.` },
+        { if: E('told'), text: `"He's doing the gutters," says Lew Doran. He has only the one bucket today, and he can't walk straight without the other. "He took the other one off me. He won't let me carry on a Saturday." He leans in. "She told me what Dad said. I never knew it. I was there. I was making that much noise." He straightens up. "'Mind the boy,'" says Lew, and he squares himself up, very wide in the shoulders.` },
         { if: E('chair'), text: `"Mum's taken the coat down," says Lew. "Off the door. There's a patch where it was. I still go round it." He shifts the yoke. "She said to me, 'Do you want to tell me something, Lew?' And I said, 'No, Mum.' And she said, 'No. Good.' And gave me an egg."` },
         { text: `"See?" says Lew Doran. "It was all right. It was lovely. Nobody said anything." He has two full buckets, and he has not noticed that they are both slopping. "She keeps on asking me who the one was up by the road," he says. "I said, 'Which one, Mum?'"` },
       ],

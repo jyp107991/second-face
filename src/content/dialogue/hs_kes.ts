@@ -423,7 +423,7 @@ export const d_hs_kes: DialogueDef = {
       ],
       again: 'Kes doesn\'t look up.',
       options: [
-        { id: 'kes.left.talk', text: '(Sit down across from her. Tell her what you did, and why, and don\'t dress it up.)', if: { all: [{ flag: 'kes_left', eq: 'floor' }, { not: { seen: 'kes.left.talk' } }] }, check: { skill: 'speech', dc: 55 }, effects: [{ set: 'kes_left', value: false }, K(30), { join: KES }, { set: 'kes_back' }, { decision: { id: 'kes_back', text: 'I told Kes the truth, undressed, and she came back. Once, she said.' } }], next: 'left_back', fail: 'left_no' },
+        { id: 'kes.left.talk', text: '(Stand across from her. Tell her what you did, and why, and don\'t dress it up.)', if: { all: [{ flag: 'kes_left', eq: 'floor' }, { not: { seen: 'kes.left.talk' } }] }, check: { skill: 'speech', dc: 55 }, effects: [{ set: 'kes_left', value: false }, K(30), { join: KES }, { set: 'kes_back' }, { decision: { id: 'kes_back', text: 'I told Kes the truth, undressed, and she came back. Once, she said.' } }], next: 'left_back', fail: 'left_no' },
         { text: '(Leave her be.)', exit: true },
       ],
     },

@@ -891,8 +891,8 @@ export const d_a3_ines: DialogueDef = {
     },
     i_hub: {
       text: [
-        { if: IN_HOW('door'), text: 'Ines at the council table, a pen in her hand and nothing under it. Through two walls you can feel the open door: not a sound, exactly, but a draught that was never in here before. "Well," she says. "Designate."' },
-        { text: 'Ines at the council table, a pen in her hand and nothing under it. "Well," she says. "Sit, if you like. I have sat here nearly forty years and it has never once helped."' },
+        { if: IN_HOW('door'), text: 'Ines at the council table, with a pen in front of her and nothing to use it on. Through two walls you can feel the open door: not a sound, exactly, but a draught that was never in here before. "Well," she says. "Designate."' },
+        { text: 'Ines at the council table, with a pen in front of her and nothing to use it on. "Well," she says. "Sit, if you like. I have sat here nearly forty years and it has never once helped."' },
       ],
       again: '"Well?" Ines says.',
       options: [
@@ -950,7 +950,7 @@ export const d_a3_pell: DialogueDef = {
       options: [P_HUB],
     },
     p_hub: {
-      text: 'Pell at his table, a stack of forms under his hand.',
+      text: 'Pell at his table, a stack of forms squared in front of him.',
       again: '"Well?" Pell says, and squares the forms.',
       options: [
         { id: 'pell.a3.boy', text: 'Afua Danso\'s boy.', once: true, next: 'p_boy' },
@@ -990,16 +990,16 @@ export const d_a3_bram: DialogueDef = {
     ...INSIDE_AFTER.bram.nodes,
     b_first: {
       text: [
-        { if: IN_HOW('door'), text: 'Bram Coyle is in the machine-room door with a wrench in his hand, and his face is white. "You opened it," he says. "Nobody touches the door. Nobody." He looks at the cabinets, at MOTHER\'s screen, as if she might have done it herself. "That weld was Elspeth Halloran\'s. She laid it with a hand torch, by lamplight, the night they came through. And you cycled it from outside like a pump."' },
-        { if: IN_HOW('bram'), text: 'Bram sets his lamp down on the bench among MOTHER\'s spare parts and wipes his hands on a rag that makes them dirtier. "Don\'t stand on that cable," he says. Then, because he has to say something else and does not know what: "Hesper." He nods, as if agreeing with himself. "Right."' },
-        { text: 'Bram Coyle, at the machine bench with a wrench in his hand and nothing to use it on: forty-one, broad, his hair buzzed to the skull, a man whose voice you have heard say perhaps a hundred words in your life. He looks at you, and then at the cabinets, as if checking that MOTHER has seen you too. "She\'s eating her spares," he says. "Lockdown\'s harder on her than on us. Don\'t stand on that cable."' },
+        { if: IN_HOW('door'), text: 'Bram Coyle has come as far as the machine-room door, and his face is white. "You opened it," he says. "Nobody touches the door. Nobody." He looks at the cabinets, at MOTHER\'s screen, as if she might have done it herself. "That weld was Elspeth Halloran\'s. She laid it with a hand torch, by lamplight, the night they came through. And you cycled it from outside like a pump."' },
+        { if: IN_HOW('bram'), text: 'Bram\'s lamp is on the bench among MOTHER\'s spare parts, and he is wiping his hands down his shirt, which makes them dirtier. "Don\'t stand on that cable," he says. Then, because he has to say something else and does not know what: "Hesper." He nods, as if agreeing with himself. "Right."' },
+        { text: 'Bram Coyle, at the machine bench with nothing to use a wrench on: forty-one, broad, his hair buzzed to the skull, a man whose voice you have heard say perhaps a hundred words in your life. He looks at you, and then at the cabinets, as if checking that MOTHER has seen you too. "She\'s eating her spares," he says. "Lockdown\'s harder on her than on us. Don\'t stand on that cable."' },
       ],
       again: 'Bram, at the bench, not looking at the door.',
       effects: [{ set: 'a3_bram_met' }],
       options: [B_HUB],
     },
     b_hub: {
-      text: 'Bram at the bench among MOTHER\'s spare parts, turning a board over in his hands.',
+      text: 'Bram at the bench among MOTHER\'s spare parts, picking which board to try next.',
       again: '"What," Bram says. It is not quite a question.',
       options: [
         { id: 'bram.a3.mother', text: 'How is she?', if: NOT(MOTHER_DARK), once: true, next: 'b_mother' },
@@ -1036,15 +1036,15 @@ export const d_a3_teague: DialogueDef = {
     ...INSIDE_AFTER.teague.nodes,
     t_first: {
       text: [
-        { if: IN_HOW('door'), text: 'Elder Rosalind Teague at her table in the commons, seventy-two, her white hair cropped short with the kitchen scissors, a cup of something that is not tea in front of her. She does not get up. "Ninety years," she says. "Ninety years and it\'s you that opens it. The face on their card." She drinks. "Sit down. I won\'t bite; I haven\'t the teeth."' },
-        { text: 'Elder Rosalind Teague at her table in the commons, seventy-two, her white hair cropped short with the kitchen scissors, a cup of something that is not tea in front of her. She does not get up. "So you\'re the face," she says. "The one on their card." She drinks. "Sit down. I won\'t bite; I haven\'t the teeth."' },
+        { if: IN_HOW('door'), text: 'Elder Rosalind Teague at her table in the commons, seventy-two, her white hair cropped short with the kitchen scissors, a cup of something that is not tea in front of her. She does not come round it. "Ninety years," she says. "Ninety years and it\'s you that opens it. The face on their card." She drinks. "Sit down. I won\'t bite; I haven\'t the teeth."' },
+        { text: 'Elder Rosalind Teague at her table in the commons, seventy-two, her white hair cropped short with the kitchen scissors, a cup of something that is not tea in front of her. She does not come round it. "So you\'re the face," she says. "The one on their card." She drinks. "Sit down. I won\'t bite; I haven\'t the teeth."' },
       ],
-      again: 'Teague, at her table, not getting up.',
+      again: 'Teague, at her table, not coming round it.',
       effects: [{ set: 'a3_teague_met' }],
       options: [T_HUB],
     },
     t_hub: {
-      text: 'Teague at her table, the cup in both hands.',
+      text: 'Teague at her table, the cup going cold in front of her.',
       again: '"Well?" Teague says.',
       options: [
         { id: 'teague.a3.weld', text: 'You want it welded.', if: LOCKDOWN_ONLY, once: true, next: 't_weld' },
@@ -1090,12 +1090,12 @@ export const d_a3_c9_r1 = resident('d_a3_c9_r1', OLA, 'Ola Fairley at the beds, 
   reply: '"Is it true Knock has goats?" It comes out in a rush. "Real ones? Maud said so through the Grille, but Maud says things." / "They eat everything," you tell her, "the post too, if you let them, and they look at you as if they know what you owe." / Ola laughs, and then covers her mouth with a green hand, as if laughing at a stranger might be against a rule nobody ever wrote down.',
   replyAgain: '"Goats," Ola says, and laughs again behind her hand.',
 });
-export const d_a3_c9_r2 = resident('d_a3_c9_r2', WES, 'Wes Benn, twenty-nine, a lamp in one hand that he keeps forgetting to put down. "MOTHER makes the water," he says, as if you had asked. "Out of the rock, she says. Ninety years, and I\'ve never once thought where it is before it\'s rock."', '"Out of the rock," Wes says.', {
+export const d_a3_c9_r2 = resident('d_a3_c9_r2', WES, 'Wes Benn, twenty-nine, with a lamp on his belt that he keeps forgetting to put out. "MOTHER makes the water," he says, as if you had asked. "Out of the rock, she says. Ninety years, and I\'ve never once thought where it is before it\'s rock."', '"Out of the rock," Wes says.', {
   id: 'wes.a3.rain', text: 'You want to ask me something.',
   reply: '"Is it true it falls?" He says it quietly, in case it is a stupid question. "Water. Out of the sky. For nothing." / "Twice a year, if the year is good," you tell him. "It comes up out of the south as a wall of dust first, and the dust turns to mud in the air, and then it rains, and everybody in Knock runs out with every pot and tin and boot they own and stands in it with their mouths open, and Maud says the post can wait." / Wes laughs, a big surprised laugh, and then stops, and looks up at the ceiling and the pipes along it, and you can see him trying to imagine a roof that lets water through on purpose.',
   replyAgain: '"For nothing," Wes says, and looks at the pipes.',
 });
-export const d_a3_c9_r3 = resident('d_a3_c9_r3', SAYER, 'Sayer Quist at the stove, stirring something that is mostly water, his beard grey where it was once red. "Soup\'s at six," he says. "Lockdown or no lockdown. It\'s always at six."', '"Six," Sayer says, and stirs.', {
+export const d_a3_c9_r3 = resident('d_a3_c9_r3', SAYER, 'Sayer Quist at the stove, minding something that is mostly water, his beard grey where it was once red. "Soup\'s at six," he says. "Lockdown or no lockdown. It\'s always at six."', '"Six," Sayer says, and stirs.', {
   id: 'sayer.a3.onion', text: 'What\'s in it?',
   reply: '"Algae. Salt. The idea of an onion." He taps the ladle on the pot\'s rim. "You\'ve had an onion. Out there." / "Plenty." / "Tell me about one. Slowly." / So you tell him: the skin like old paper, the way it makes your eyes run, the smell that stays on your hands a day, how it goes soft and sweet in a pan if you are patient. He closes his eyes while you do it, and stirs, and when you have finished he says nothing for a while. "Thank you," he says. "I\'ll put that in at six."',
   replyAgain: '"At six," Sayer says, with his eyes shut.',

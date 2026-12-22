@@ -26,7 +26,7 @@ const d_sq_lorna: DialogueDef = {
   start: [{ if: E('pump'), node: 'at_pump' }, { if: E('shale'), node: 'at_shale' }, { if: E('stops'), node: 'at_stops' }, { if: F('sq_lorna_met'), node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: `There are people sitting along the stone troughs in a row, two by two, with their bundles on their knees, all facing the same way. It takes you a moment to see what is odd about it: they have left an aisle. A woman in a peaked cap is coming down it with a ticket machine strapped to her chest. "Any more, please," she says. "Thirty-eight. Thirty-nine." Nobody has a ticket. She punches the air beside each of them, very gently, and the machine says ting, and she moves on. "Forty," says the woman in the cap. She looks along the row, and under it, and then behind her, down the whole white length of the pan. "Forty," she says again.`,
+      text: `There are people along the stone troughs in a row, two by two, with their bundles, all facing the same way. It takes you a moment to see what is odd about it: they have left an aisle. A woman in a peaked cap is coming down it with a ticket machine strapped to her chest. "Any more, please," she says. "Thirty-eight. Thirty-nine." Nobody has a ticket. She punches the air beside each of them, very gently, and the machine says ting, and she moves on. "Forty," says the woman in the cap. She looks along the row, and under it, and then behind her, down the whole white length of the pan. "Forty," she says again.`,
       again: `"Forty," says the woman in the cap.`,
       effects: [{ set: 'sq_lorna_met' }],
       options: [offer('lorna.short', 'Are you one short?', 'short', FORTY), offer('lorna.where', 'Where are they all going?', 'where', FORTY), back('again', '(Let her finish.)')],
@@ -139,14 +139,14 @@ const d_sq_lorna: DialogueDef = {
     },
     at_pump: {
       text: [
-        { if: F('sq_pump_unasked'), text: `"ALIGHT," says the board on the pole, and Lorna Greaves is up a crate, going round the letters again. "We had a man come out from Shale," she says, without turning. "With a stick, and a bad hip. He'd walked the pipe. He looked at the pump, and he looked at the baby, and he said 'Set,' and he went home again." She dips her brush. "What's he mean by that? 'Set'?"` },
-        { text: `"ALIGHT," says the board on the pole, and Lorna Greaves is up a crate, going round the letters again. There are four roofs. "One and forty," she says when she sees you. "I don't do it of a night now. I do it Sundays. Just the once." She thinks. "And a birthday," says Lorna Greaves, "if there's a birthday."` },
+        { if: F('sq_pump_unasked'), text: `"ALIGHT," says the board on the pole, and Lorna Greaves has paint on her to the wrist from going round the letters again. "We had a man come out from Shale," she says. "With a stick, and a bad hip. He'd walked the pipe. He looked at the pump, and he looked at the baby, and he said 'Set,' and he went home again." She thinks. "What's he mean by that? 'Set'?"` },
+        { text: `"ALIGHT," says the board on the pole, and Lorna Greaves has paint on her to the wrist from going round the letters again. There are four roofs. "One and forty," she says when she sees you. "I don't do it of a night now. I do it Sundays. Just the once." She thinks. "And a birthday," says Lorna Greaves, "if there's a birthday."` },
       ],
       again: `ALIGHT, says the board on the pole.`,
       options: [bye],
     },
     at_shale: {
-      text: `Lorna Greaves is on the step of the caravan post in her stockinged feet, with her good boots beside her. The machine is hanging on a nail by the door. Children come and make it go ting. "I got as far as the gate with the lamp, the first night," she says. "To count. And there was a light on in every one of those windows." She wriggles her toes. "You don't count people who are home," says Lorna Greaves.`,
+      text: `Lorna Greaves is at the caravan post, and for once she isn\'t on her way anywhere. The machine is hanging on a nail by the door. Children come and make it go ting. "I got as far as the gate with the lamp, the first night," she says. "To count. And there was a light on in every one of those windows." She gives it some thought. "You don't count people who are home," says Lorna Greaves.`,
       again: `"You don't count people who are home."`,
       options: [
         ask('lorna.end.fare', 'Did he pay you?', 'paid', KN('sq_v_hollis')),
@@ -155,7 +155,7 @@ const d_sq_lorna: DialogueDef = {
     },
     paid: { text: `"One single, from the quays." She has it in her pocket. It is a brass bit forty years out of date; you could not buy a button with it. "He'd kept it. He said that he'd had it in his hand the whole of the way, and he'd got off before he remembered." She shows you, and shuts her hand. "I'm to put it in with her takings," Lorna says. "I shall have to go all the way back to Carrick. I think I'll leave it till it's convenient."`, again: `"I think I'll leave it till it's convenient."`, options: [back('at_shale', 'Mind how you go.')] },
     at_stops: {
-      text: `"Tollhouse, Ninebridge, and all stops to the Wall," Lorna Greaves is saying, on the tail of the guild's wagon, with one hand on the hoop. The drivers have got used to it. One of them has rigged her a bell. "I've had eleven letters," she says to you. "From eleven different places. Ruth reads them out to me when we get in, and I do the count." She taps her cap. "It's a very long tram, is all," says Lorna Greaves. "It's got people on it from here to the sea."`,
+      text: `"Tollhouse, Ninebridge, and all stops to the Wall," Lorna Greaves is saying, at the place where the guild's wagons draw up. The drivers have got used to it. One of them has rigged her a bell. "I've had eleven letters," she says to you. "From eleven different places. Ruth reads them out to me when we get in, and I do the count." She taps her cap. "It's a very long tram, is all," says Lorna Greaves. "It's got people on it from here to the sea."`,
       again: `"It's a very long tram, is all."`,
       options: [bye],
     },
@@ -167,8 +167,8 @@ const d_sq_hollo: DialogueDef = {
   start: [{ if: E('pump'), node: 'after' }, { if: E('shale'), node: 'bench' }, { if: E('stops'), node: 'post' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: `At the end of the row an old man is sitting bolt upright, with one hand round the leg of the windpump, as you would hold the pole in a moving car. His eyes are the colour of milk. "Threnody Street," he says to you, politely. "I beg your pardon. No. You would have heard the bell." He turns his face up. The vane goes tick overhead. "I kept the tally at the cold store for thirty-one years. By ear. I went to work on the Clover car and I came home on it, and I have never seen it in my life. Istvan Hollo. They have told you that this is not a stop?"`,
-      again: `Istvan Hollo has his hand round the pole.`,
+      text: `At the end of the row an old man is standing bolt upright by the leg of the windpump, swaying a very little, as you would in a moving car. His eyes are the colour of milk. "Threnody Street," he says to you, politely. "I beg your pardon. No. You would have heard the bell." He turns his face up. The vane goes tick overhead. "I kept the tally at the cold store for thirty-one years. By ear. I went to work on the Clover car and I came home on it, and I have never seen it in my life. Istvan Hollo. They have told you that this is not a stop?"`,
+      again: `Istvan Hollo sways a little by the pole, bolt upright.`,
       options: [
         ask('hollo.many', 'How many of you are there?', 'steps', Q(FORTY)),
         ask('hollo.bell', 'What was it like, when she didn\'t ring it?', 'bell', Q(FORTY)),
@@ -204,8 +204,8 @@ const d_sq_hollo: DialogueDef = {
       options: [back('intro')],
     },
     bench: { text: `"Is that the one who asked where I should get off?" says Istvan Hollo. He has turned his face up before you have said a word; it is your boots. "Here," he says. "You may write it down." Hollis Crane passes him the bottle, and he passes it back. "The company is very low," the old man says happily.`, again: `"The company is very low."`, options: [bye] },
-    post: { text: `He has one hand round the post, and his head on one side. "The Tollhouse wagon," says Istvan Hollo. "Not yet. Ten minutes. The near horse has a new shoe; he's vain about it." He listens a while longer. "I hear them all come in," he says to you. "Do you know, that was the only part of it I ever minded? That one got off, and it went on, and one never heard how it came out."`, again: `"Not yet. Ten minutes."`, options: [bye] },
-    after: { text: `"Good morning," says Istvan Hollo from the bench. He has his hand round the pole. Over his head the vane is going round and round. "I like to sit here and be at it," he says.`, again: `"I like to sit here and be at it."`, options: [bye] },
+    post: { text: `He is keeping very close to the post, with his head on one side. "The Tollhouse wagon," says Istvan Hollo. "Not yet. Ten minutes. The near horse has a new shoe; he's vain about it." He listens a while longer. "I hear them all come in," he says to you. "Do you know, that was the only part of it I ever minded? That one got off, and it went on, and one never heard how it came out."`, again: `"Not yet. Ten minutes."`, options: [bye] },
+    after: { text: `"Good morning," says Istvan Hollo. He is keeping close to the pole. Over his head the vane is going round and round. "I like to stand here and be at it," he says.`, again: `"I like to sit here and be at it."`, options: [bye] },
   },
 };
 
@@ -220,7 +220,7 @@ const d_sq_thessaly: DialogueDef = {
     intro: {
       text: [
         { if: Q(FORTY), text: `The boots are still sticking out of the bottom of number three. "Is that you?" they say. "Pass us the long one. No. The other long one."` },
-        { text: `A pair of boots is sticking out of the bottom of the third windpump. "Pass us the long one," they say. You pass the long one. "The other long one," say the boots. There is a crack, and a word that you have only ever heard on a quay; and a young woman comes out from under it, on her back, with rust in her eyes. "You're not Huw," she says. "Thessaly Boyd. Sluices. Don't mind that lot; they're waiting for a tram."` },
+        { text: `There is somebody inside the works of the third windpump. "Pass us the long one," says somebody. You pass the long one. "The other long one." There is a crack, and a word that you have only ever heard on a quay; and a young woman comes out from behind it with rust in her eyes. "You're not Huw," she says. "Thessaly Boyd. Sluices. Don't mind that lot; they're waiting for a tram."` },
       ],
       again: `"Pass us the long one."`,
       options: [
@@ -233,8 +233,8 @@ const d_sq_thessaly: DialogueDef = {
     },
     dead: {
       text: [
-        { if: F('wp_pumps_freed'), text: `"It's not even poorly." She wipes the plate with her sleeve to show you: NETWORK 4 — FIELD 2 — No. 3. "Somebody's had the brakes off, up there; it's going round lovely. It's just not got hold of anything. Sixty metres of rod, and I'll swear it's sound, and it's rusted solid in the collar. So it stands there waving." She lies back on the stone and folds her arms. "There's water at the bottom of it, and it's sweet; I had a bucket down. Not a lot of it. But here's the thing, I've been following pipes since I was six. That says Network. So it goes somewhere. So it's the end of somebody's supper I'd be having." She squints along the pan at the smudge of roofs. "What's that place?"` },
-        { text: `"It's not even poorly." She wipes the plate with her sleeve to show you: NETWORK 4 — FIELD 2 — No. 3. "Sixty metres of rod, and I'll swear it's sound. Somebody put the brake on. That's all. They put the brake on and went home, and it's been stood here ever since like a horse." She lies back on the stone and folds her arms. "There's water at the bottom of it, and it's sweet; I had a bucket down. Not a lot of it. But here's the thing, I've been following pipes since I was six. That says Network. So it goes somewhere. So it's the end of somebody's supper I'd be having." She squints along the pan at the smudge of roofs. "What's that place?"` },
+        { if: F('wp_pumps_freed'), text: `"It's not even poorly." She wipes the plate with her sleeve to show you: NETWORK 4 — FIELD 2 — No. 3. "Somebody's had the brakes off, up there; it's going round lovely. It's just not got hold of anything. Sixty metres of rod, and I'll swear it's sound, and it's rusted solid in the collar. So it stands there waving." She stands back from it and folds her arms. "There's water at the bottom of it, and it's sweet; I had a bucket down. Not a lot of it. But here's the thing, I've been following pipes since I was six. That says Network. So it goes somewhere. So it's the end of somebody's supper I'd be having." She squints along the pan at the smudge of roofs. "What's that place?"` },
+        { text: `"It's not even poorly." She wipes the plate with her sleeve to show you: NETWORK 4 — FIELD 2 — No. 3. "Sixty metres of rod, and I'll swear it's sound. Somebody put the brake on. That's all. They put the brake on and went home, and it's been stood here ever since like a horse." She stands back from it and folds her arms. "There's water at the bottom of it, and it's sweet; I had a bucket down. Not a lot of it. But here's the thing, I've been following pipes since I was six. That says Network. So it goes somewhere. So it's the end of somebody's supper I'd be having." She squints along the pan at the smudge of roofs. "What's that place?"` },
       ],
       again: `"It's been stood here ever since like a horse."`,
       effects: [{ learn: 'sq_forty_well' }],
@@ -264,7 +264,7 @@ const d_sq_thessaly: DialogueDef = {
       ],
     },
     after: {
-      text: `You can see the whole of Thessaly Boyd, for once. She is sitting on an upturned bucket, listening to number three go up and down. "It wants a new leather," she says, with deep contentment. "It'll want one every spring. I've told it, I'm not made of leather." She pulls a face at it. "I'm that sick of the sight of it," says Thessaly.`,
+      text: `You can see the whole of Thessaly Boyd, for once. She has her head on one side, listening to number three go up and down. "It wants a new leather," she says, with deep contentment. "It'll want one every spring. I've told it, I'm not made of leather." She pulls a face at it. "I'm that sick of the sight of it," says Thessaly.`,
       again: `"I'm that sick of the sight of it."`,
       options: [bye],
     },
@@ -371,16 +371,16 @@ export const HOME_LAYS: Lay[] = [
       ask('sq.marit.rod', 'How do you free a rod that\'s been seized for sixty years?', 'sq_rod', ALL(Q(FORTY), KN('sq_forty_well'))),
     ],
     nodes: {
-      sq_row: { text: `"Forty of them," says Odd Marit from the top of the last tower. "They came over the rise and sat down. I said, 'Copper's mine.' And the one with the hat said, 'Yes, dear, move down inside.'" She cuts a length of wire with a great deal of force. "They sing," she says. "Of an evening. I've been out here nine years so as not to be sung at." She lets the wire drop. It is a moment before she goes on. "They know some of the ones I know," says Marit.`, again: `"I've been out here nine years so as not to be sung at."`, options: [back()] },
+      sq_row: { text: `"Forty of them," says Odd Marit, not stopping. "They came over the rise and sat down. I said, 'Copper's mine.' And the one with the hat said, 'Yes, dear, move down inside.'" She cuts a length of wire with a great deal of force. "They sing," she says. "Of an evening. I've been out here nine years so as not to be sung at." She lets the wire drop. It is a moment before she goes on. "They know some of the ones I know," says Marit.`, again: `"I've been out here nine years so as not to be sung at."`, options: [back()] },
       sq_rod: {
-        text: `"You don't pull it." She has come down eight rungs, against her will. "Every fool pulls it. You turn it. A quarter, back; a quarter, back. And vinegar on the collar, and you leave it a night, and you talk to it nicely. My mother had the care of these. Not that she ever saw one go: she had the care of them stopped." She wipes the cutters on her thigh. "I've been cutting them up," says Odd Marit. "Nine years. I'd got it down to the last three." She looks along at the row of people, with their bundles on their knees. "Tell her a quarter, back," she says.`,
+        text: `"You don't pull it." She has stopped cutting, against her will. "Every fool pulls it. You turn it. A quarter, back; a quarter, back. And vinegar on the collar, and you leave it a night, and you talk to it nicely. My mother had the care of these. Not that she ever saw one go: she had the care of them stopped." She wipes the cutters on her thigh. "I've been cutting them up," says Odd Marit. "Nine years. I'd got it down to the last three." She looks along at the row of people, with their bundles on their knees. "Tell her a quarter, back," she says.`,
         again: `"Tell her a quarter, back."`,
         effects: [{ learn: 'sq_marit_rod' }],
         options: [back('again', 'A quarter, back.')],
       },
     },
     says: [
-      { at: 'again', if: E('pump'), text: `"Still here," says Odd Marit. She's on the ground, for once. She has a tin cup in her hand and a look of great annoyance. "They've put a stool out for me. It's got my name on. I never asked for a stool."` },
+      { at: 'again', if: E('pump'), text: `"Still here," says Odd Marit. She isn't cutting anything, for once. She has a look of great annoyance. "They've put a stool out for me. It's got my name on. I never asked for a stool."` },
       { at: 'again', if: ANY(E('shale'), E('stops')), text: `"Still here. Still copper." It is very quiet. The wind goes along the troughs. "They left me the birdseed," says Odd Marit. "I haven't got a bird." She cuts something. "It's not as if I can't sing," she says.` },
     ],
   },
@@ -403,9 +403,9 @@ export const HOME_LAYS: Lay[] = [
       },
     },
     says: [
-      { at: 'intro', if: F('sq_pump_unasked'), text: `"You're in the light," says Dov Reese, and then he sees who it is. "I walked the pipe," he says. "Nine miles. On this hip. I thought we'd a leak." He turns back to the pump. "I'd have said yes," says Dov. "I'd have given them the spanner. You'd only to ask."` },
+      { at: 'intro', if: F('sq_pump_unasked'), text: `"You're in the light," says Dov Reese, and then he sees who it is. "I walked the pipe," he says. "Nine miles. On this hip. I thought we'd a leak." He rubs the hip. "I'd have said yes," says Dov. "I'd have given them the spanner. You'd only to ask."` },
       { at: 'intro', if: E('pump'), text: `"You're in the light," says Dov Reese. "They're dropping me a hand's breadth. To the line. I check it, mornings." He bangs the casing. He has something else to say, and it takes him two goes. "I went out there Sunday. I sat on the trough. There was a woman tried to give me a ticket." He sniffs. "Right," says Dov.` },
-      { at: 'intro', if: E('shale'), text: `"You're in the light. No, you're not. It's him." There is a man with very large ears at the other end of the pump, holding a lamp. "He used to drive a tram," says Dov Reese. "He's got a feel for a thing that goes along on a rail." It is the highest praise that you have ever heard him give. "He's in my father's bed," Dov says.` },
+      { at: 'intro', if: E('shale'), text: `"You're in the light. No, you're not. It's him." He means a man with very large ears, who has gone to find another lamp. "He used to drive a tram," says Dov Reese. "He's got a feel for a thing that goes along on a rail." It is the highest praise that you have ever heard him give. "He's in my father's bed," Dov says.` },
     ],
   },
   {
@@ -420,7 +420,7 @@ export const HOME_LAYS: Lay[] = [
         options: [back('intro')],
       },
     },
-    says: [{ at: 'intro', if: E('shale'), text: `"Hold still. No, not you," says Yusra Hadid. She is holding a lamp, for a change, and someone else is sewing. A bird is singing its head off in the back. "She does it so that you can't see where it was," the mender says under her breath. "I slept for nine hours on Sunday. I thought that I'd died."` }],
+    says: [{ at: 'intro', if: E('shale'), text: `"Hold still. No, not you," says Yusra Hadid. Somebody else is doing the sewing, for a change, and she is only standing over it. A bird is singing its head off in the back. "She does it so that you can't see where it was," the mender says under her breath. "I slept for nine hours on Sunday. I thought that I'd died."` }],
   },
   {
     tree: 'd_sh_hollis', at: ['intro'],
@@ -439,7 +439,7 @@ export const HOME_LAYS: Lay[] = [
         options: [back('intro', '(Leave him looking.)')],
       },
     },
-    says: [{ at: 'intro', if: E('shale'), text: `"Pup! Sit. No, not there, that's his." There is an old blind man on the other end of the bench, bolt upright. Between them is a bottle that neither seems to have touched. "We're doing the stops," says Hollis Crane. "Go on, then. After Cooper's Row." "Threnody Street," says Istvan Hollo. "God, yes," says Hollis, with his eyes shut. "There was a girl at Threnody Street."` }],
+    says: [{ at: 'intro', if: E('shale'), text: `"Pup! Sit. No, not there, that's his." There is an old blind man beside him, bolt upright. Between them is a bottle that neither seems to have touched. "We're doing the stops," says Hollis Crane. "Go on, then. After Cooper's Row." "Threnody Street," says Istvan Hollo. "God, yes," says Hollis, with his eyes shut. "There was a girl at Threnody Street."` }],
   },
   {
     tree: 'd_sh_nell', at: ['intro'],
@@ -453,7 +453,7 @@ export const HOME_LAYS: Lay[] = [
         options: [back('intro')],
       },
     },
-    says: [{ at: 'intro', if: E('shale'), text: `"Hi! Can't stop." Nell Durrow has four plates up one arm. "We're full. We're full! I've had to say that to a person. There's a boy in number six who thinks that I've always been like this." She stops. She shows you with her chin. "Like this," says Nell.` }],
+    says: [{ at: 'intro', if: E('shale'), text: `"Hi! Can't stop." Nell Durrow has gravy to one elbow. "We're full. We're full! I've had to say that to a person. There's a boy in number six who thinks that I've always been like this." She stops. She shows you with her chin. "Like this," says Nell.` }],
   },
   {
     tree: 'd_sh_pardo', at: ['intro'],
@@ -472,7 +472,7 @@ export const HOME_LAYS: Lay[] = [
       },
     },
     says: [
-      { at: 'intro', if: F('sq_pump_unasked'), text: `"Water? Three a measure," says Pardo. "It was two. The tank's down by a hand and it's stopping down. Dov won't say why. He's been and walked the whole pipe, and he came back with a face on him." He holds up the ladle to the light. "You'd not know anything about it," Old Pardo says.` },
+      { at: 'intro', if: F('sq_pump_unasked'), text: `"Water? Three a measure," says Pardo. "It was two. The tank's down by a hand and it's stopping down. Dov won't say why. He's been and walked the whole pipe, and he came back with a face on him." He tilts his head at the tank. "You'd not know anything about it," Old Pardo says.` },
       { at: 'intro', if: E('shale'), text: `"Water? Two a measure." There is a row of odd cups on a plank beside him, each with a name on it in chalk. "Those are for sale," Pardo says, very quickly. No price is marked on any of them. "I've been meaning to get round to it."` },
     ],
   },
@@ -488,7 +488,7 @@ export const HOME_LAYS: Lay[] = [
         options: [back('intro')],
       },
     },
-    says: [{ at: 'intro', if: E('stops'), text: `"Caravan post. She's gone out with it," says Ruth Avel. There is only one card on the board; it is about a goat. An old blind man is sitting beneath it, bolt upright, with his hand on the post. "Two horses, and the near one's cast a shoe," he remarks. A good minute later the wagon comes round the corner. "I don't know how I did without him," Ruth says.` }],
+    says: [{ at: 'intro', if: E('stops'), text: `"Caravan post. She's gone out with it," says Ruth Avel. There is only one card on the board; it is about a goat. An old blind man is standing beneath it, bolt upright. "Two horses, and the near one's cast a shoe," he remarks. A good minute later the wagon comes round the corner. "I don't know how I did without him," Ruth says.` }],
   },
   {
     tree: 'd_rc_kofi', says: [

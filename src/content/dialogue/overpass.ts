@@ -239,7 +239,7 @@ export const d_rd_vasha: DialogueDef = {
   nodes: {
     tribute_after: {
       text: [
-        { if: { flag: 'tribute_outcome', eq: 'fought' }, text: '"Four." She is sitting where she can see the track to Shale, and she has four cups set out on the crate and one of them has something in it. "I picked them myself. Gant could read, did you know that? He was the only one." She drinks it. "Say your name for me again. I\'m going to need it."' },
+        { if: { flag: 'tribute_outcome', eq: 'fought' }, text: '"Four." She has put herself where she can see the track to Shale. There are four cups set out on a crate, and one of them has something in it. "I picked them myself. Gant could read, did you know that? He was the only one." She drinks it. "Say your name for me again. I\'m going to need it."' },
         { if: { flag: 'tribute_zero' }, text: '"{name}." She says it slowly, with her eyes shut, and it is perfect. "There. I say it sometimes, at night, so I won\'t lose it."' },
         { if: { flag: 'tribute_retaliation_due' }, text: '"Somebody laid a hand on my truck." She walks round you once, slowly, looking at yours. "It was neat work. I\'ve been over every pair of hands in this camp, and there isn\'t a neat one here." She stops in front of you. "Those are clean."' },
         { if: { flag: 'tribute_outcome', eq: 'negotiated' }, text: '"Twenty measures. He gave away the other twenty to be liked, and you carried the message." She is smiling. "I\'m not angry with you, salt cut. I\'ve put you on a list. He isn\'t the only one who can keep one."' },
@@ -292,7 +292,7 @@ export const d_rd_vasha: DialogueDef = {
       effects: [...MAP_EFFECTS('coup', 'Kessler died in his hall. Vasha leads the Rust Dogs and gave me the map.'), { set: 'rd_leader', value: 'vasha' }, { rep: { faction: 'rust_dogs', fear: 25 } }, { news: { tag: 'kessler_dead', text: 'Kessler of the Rust Dogs was killed in his own hall; Vasha Kade leads now', valence: -25, size: 8, at: 'rustdogs' } }],
       options: [{ text: '(Take it.)', exit: true }],
     },
-    betrayed: { text: 'You might be one of the pens. "You told him." Nothing else. The thumb is on the safety.', again: 'She doesn\'t speak. The thumb hasn\'t moved.', options: [{ text: '(Leave.)', exit: true }] },
+    betrayed: { text: 'You might be one of the pens. "You told him." Nothing else. You hear the safety go.', again: 'She doesn\'t speak. The thumb hasn\'t moved.', options: [{ text: '(Leave.)', exit: true }] },
     shale: { text: '"A well with people around it. I\'m going to take the well. The people can stay if they\'re useful."', effects: [{ learn: 'vasha_wants_shale' }], options: [{ text: 'They might have a view on that.', next: 'menu' }] },
     kessler: { text: '"He keeps a list of who he hasn\'t robbed. I keep count of who\'s hungry. Guess which list is longer."', options: [{ text: 'I can guess.', next: 'menu' }] },
     raid: {
@@ -308,10 +308,10 @@ export const d_rd_vasha: DialogueDef = {
     // ---- Bridgeward, once the season has closed (B3.12): the booth's hand, waiting for the night the Dogs come back
     bw_hand: {
       text: [
-        { if: { inParty: ILYA }, text: 'Vasha Kade, on the pavement by the toll booth, with a coil of new rope at her feet, the submachine gun on its strap and her thumb on the safety. She sees Ilya before she sees you, and is delighted. "Strand. And {name}. You\'ve both come all this way."' },
+        { if: { inParty: ILYA }, text: 'Vasha Kade, on the pavement by the toll booth, with a coil of new rope at her feet and the submachine gun on its strap. She sees Ilya before she sees you, and is delighted. "Strand. And {name}. You\'ve both come all this way."' },
         { if: { flag: 'tribute_zero' }, text: '"{name}." Vasha Kade, on the pavement by the toll booth, with a coil of new rope at her feet. She has not had to think about it. "I asked you for that in front of a whole town, with nothing on my cart but beer. I told you I wanted it right. Is it right?"' },
         { if: { flag: 'rd_vasha_met' }, text: '"{name}." Vasha Kade, on the pavement by the toll booth, with a coil of new rope at her feet. "I said people who keep coming back end up staying. Here we both are."' },
-        { text: 'A woman on the pavement by the toll booth with a coil of new rope at her feet, a submachine gun on a strap and her thumb on its safety. "{name}," she says, as if she has been waiting all week to say it. "Vasha. Kade. I hold the rope here now."' },
+        { text: 'A woman on the pavement by the toll booth with a coil of new rope at her feet and a submachine gun on a strap. "{name}," she says, as if she has been waiting all week to say it. "Vasha. Kade. I hold the rope here now."' },
       ],
       again: 'Vasha, by the booth, the rope coiled at her feet. "Say it again," she says. "Your name."',
       effects: [{ set: 'rd_vasha_met' }, { learn: 'vasha_name' }, { learn: 'vasha_bw_seen' }],
@@ -328,8 +328,8 @@ export const d_rd_vasha: DialogueDef = {
     bw_wren: { text: '"The scout." Something that is almost fondness. "BRIDGEWARD — A ROPE — THE SCOUT. Mine says EXECUTIONER. I like mine better than she\'ll like hers." She nudges the coil with her boot. "If it\'s written, somebody holds the pen. I\'d rather it was me than some Rustmouth who\'d make a mess of the knot."', effects: [{ learn: 'vasha_wren_line' }], interject: [{ companion: WREN, text: '"Hold it, then," Wren says, from behind you, flat. "See how long you can."' }], options: [{ text: '(Say nothing.)', next: 'bw_hand' }] },
     bw_read: { text: '"Everybody\'s somebody\'s forecast and doesn\'t know it. I know mine. That\'s the only difference between me and you." She tilts her head, interested. "Have you read yours, {name}? You have. I can see it on you. You didn\'t like it."', effects: [{ learn: 'vasha_read_hers' }], options: [{ text: 'No. I didn\'t.', next: 'bw_hand' }] },
     bw_after: {
-      text: 'Vasha, on the booth\'s step, with the rope gone from her feet. She doesn\'t look up at the beam. "It was written," she says. "I only held it." She is pleased and, under the pleasure, listening. "Somebody has to."',
-      again: 'Vasha on the booth\'s step. She doesn\'t look up at the beam.',
+      text: 'Vasha, by the booth, with the rope gone from her feet. She doesn\'t look up at the beam. "It was written," she says. "I only held it." She is pleased and, under the pleasure, listening. "Somebody has to."',
+      again: 'Vasha by the booth. She doesn\'t look up at the beam.',
       interject: [{ companion: ILYA, text: 'Ilya says nothing at all. He looks at the beam, and then at her, and then at the street, and counts the Rustmouths in it under his breath, and gets to four, and stops.' }],
       options: [
         { id: 'vasha.after.night', text: '(Wait until the Rustmouths have gone in, and walk up to the booth.)', if: { hour: { from: 0, to: 4 } }, effects: [{ set: 'vasha_cornered' }], next: 'cornered' },
@@ -340,10 +340,10 @@ export const d_rd_vasha: DialogueDef = {
     // ---- Ilya's hunt ends at the booth (U8; asleep until the Bridgeward raid sets `vasha_cornered`)
     cornered: {
       text: [
-        { if: { inParty: ILYA }, text: 'Her back is to the toll booth and her thumb is on the safety, and she is smiling. "Strand." She says it warmly. "You took your time. Eleven years. I\'d have come sooner."' },
-        { text: 'Her back is to the toll booth and her thumb is on the safety, and she is smiling. "{name}. I wondered which of you it would be."' },
+        { if: { inParty: ILYA }, text: 'Her back is to the toll booth, and you hear a safety go, and she is smiling. "Strand." She says it warmly. "You took your time. Eleven years. I\'d have come sooner."' },
+        { text: 'Her back is to the toll booth, and you hear a safety go, and she is smiling. "{name}. I wondered which of you it would be."' },
       ],
-      again: 'Vasha, the booth, the thumb on the safety. She is waiting to see what you are.',
+      again: 'Vasha, the booth, the smile. She is waiting to see what you are.',
       options: [
         { id: 'vasha.c.ilya', text: '(Let Ilya speak.)', if: { inParty: ILYA }, next: 'c_ilya' },
         { id: 'vasha.c.shoot', text: '(Shoot her.)', next: 'c_shot' },
@@ -500,9 +500,9 @@ export const d_rd_wren: DialogueDef = {
     // ---------------------------------------------------------------- at a fire (U8)
     camp: {
       text: [
-        { if: { approval: { companion: WREN, lte: 4 } }, text: 'Wren sits on the far side of the fire with her back half turned to you, watching the dark. With Wren that is a whole sentence.' },
-        { if: W_PAST_ROPE, text: 'She sits this side of the fire, close enough to share it. "Wind\'s dropping. Nobody on the track." For once she sounds as if she isn\'t waiting for anyone.' },
-        { text: 'She sits where she can see past the fire, never into it. "Fire blinds you for an hour after. Sit this side."' },
+        { if: { approval: { companion: WREN, lte: 4 } }, text: 'Wren keeps to the far side of the fire with her back half turned to you, watching the dark. With Wren that is a whole sentence.' },
+        { if: W_PAST_ROPE, text: 'She has come round to this side of the fire, close enough to share it. "Wind\'s dropping. Nobody on the track." For once she sounds as if she isn\'t waiting for anyone.' },
+        { text: 'She keeps where she can see past the fire, never into it. "Fire blinds you for an hour after. Sit this side."' },
       ],
       again: 'Wren has moved round the fire so she can see the dark, and waits.',
       options: [
@@ -876,15 +876,15 @@ export const d_rd_wren: DialogueDef = {
     },
     left: {
       text: [
-        { if: { flag: 'wren_left', eq: 'kept' }, text: '"Is it torn?" She doesn\'t look up from the knot she is tying.' },
+        { if: { flag: 'wren_left', eq: 'kept' }, text: '"Is it torn?" She says it to her boots.' },
         { if: { flag: 'wren_left', eq: 'floor' }, text: '"I said I\'d see you first." She did.' },
         { if: { flag: 'wren_left', eq: 'block' }, text: 'Wren, packed, studying a guild waybill she has lifted from somewhere. She doesn\'t look up. "Still looking for the door."' },
-        { text: 'Wren, packed, with her back to you. She doesn\'t turn round.' },
+        { text: 'Wren, packed, looking at the road and not at you.' },
       ],
       again: 'Wren doesn\'t look up.',
       options: [
         { id: 'wren.left.tear', text: '(Take out the girl\'s paper and tear it in four in front of her.)', if: { all: [{ flag: 'wren_left', eq: 'kept' }, { item: 'k_sable_contract' }] }, effects: [{ take: 'k_sable_contract' }, { set: 'nb_sable_torn' }, { set: 'wren_left', value: false }, W(45), { join: WREN }, { decision: { id: 'wren_back', text: 'I tore the girl\'s paper in front of Wren, and she came back.' } }, { memory: { npc: 'npc_nb_08', tag: 'freed_me', valence: 30, strength: 90 } }], next: 'left_back' },
-        { id: 'wren.left.talk', text: '(Sit down across from her. Tell her what you did, and why, and don\'t dress it up.)', if: { all: [{ flag: 'wren_left', eq: 'floor' }, { not: { seen: 'wren.left.talk' } }] }, check: { skill: 'speech', dc: 55 }, effects: [{ set: 'wren_left', value: false }, W(30), { join: WREN }, { decision: { id: 'wren_back', text: 'I told Wren the truth, undressed, and she came back. Once, she said.' } }], next: 'left_back2', fail: 'left_no' },
+        { id: 'wren.left.talk', text: '(Stand across from her. Tell her what you did, and why, and don\'t dress it up.)', if: { all: [{ flag: 'wren_left', eq: 'floor' }, { not: { seen: 'wren.left.talk' } }] }, check: { skill: 'speech', dc: 55 }, effects: [{ set: 'wren_left', value: false }, W(30), { join: WREN }, { decision: { id: 'wren_back', text: 'I told Wren the truth, undressed, and she came back. Once, she said.' } }], next: 'left_back2', fail: 'left_no' },
         { text: '(Leave her be.)', exit: true },
       ],
     },

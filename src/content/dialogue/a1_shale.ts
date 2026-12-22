@@ -55,7 +55,7 @@ export const d_sh_ilya: DialogueDef = {
   ],
   nodes: {
     intro: {
-      text: 'A broad man with a shaved head sits on the yard fence with a long rifle across his knees and a bottle beside him, counting the militia\'s shots under his breath as they miss. "Six. Seven. Right." He looks at you with eyes that are clearer than the rest of him. "You the one drilling them? Right."',
+      text: 'A broad man with a shaved head has his back to the yard fence, a long rifle propped on one side of him and a bottle on the other, counting the militia\'s shots under his breath as they miss. "Six. Seven. Right." He looks at you with eyes that are clearer than the rest of him. "You the one drilling them? Right."',
       interject: [{ companion: WREN, text: '"Strand." Wren has stopped well back from the fence. "He put a round through my water can at four hundred paces, the summer I scouted the east road. I was holding it."' }],
       effects: [{ set: 'ilya_met' }, { learn: 'ilya_seen' }, { lead: 'l_ilya' }],
       passives: [
@@ -70,7 +70,7 @@ export const d_sh_ilya: DialogueDef = {
         bye,
       ],
     },
-    again: { text: [{ if: I_BACK, text: 'There are ten bottles along the bottom rail of the fence, all empty, and he is sitting over them with the rifle across his knees and nothing in his hand. He sees you, and he stops counting.' }, { text: '"Eight. Right." The bottle is lower.' }], again: 'He counts something you didn\'t see. "Right."', options: [
+    again: { text: [{ if: I_BACK, text: 'There are ten bottles along the bottom rail of the fence, all empty, and he is standing over them with nothing in his hand. He sees you, and he stops counting.' }, { text: '"Eight. Right." The bottle is lower.' }], again: 'He counts something you didn\'t see. "Right."', options: [
       { id: 'ilya.who.again', text: 'Who are you?', if: { not: { seen: 'ilya.who' } }, next: 'who' },
       { id: 'ilya.show.again', text: 'Show them. One shot.', if: { not: { seen: 'ilya.show' } }, next: 'show' },
       { id: 'ilya.shame.again', text: 'You\'re drunk in front of boys who\'d follow you if you stood up.', if: { not: { seen: 'ilya.shame' } }, check: { skill: 'speech', dc: 45 }, next: 'shamed', fail: 'shame_no' },
@@ -90,7 +90,7 @@ export const d_sh_ilya: DialogueDef = {
     },
     who: { text: '"Strand. Ilya. Militia, before." He turns the bottle so the label faces away from you, as if that helped. "Benno\'s mine — cousin. He\'ll have told you about the post." A pause. "The post was the point."', effects: [{ learn: 'ilya_name' }], options: [{ id: 'ilya.before', text: 'Before what?', next: 'before', once: true }, { text: 'Right.', next: 'again' }] },
     before: { text: 'He counts a shot that isn\'t fired. "Before a raid. Dogs. I was out east on a hunt, three nights, because the wind was right for it." His voice doesn\'t change at all. "The wind was right. Right." He drinks. "Vasha Kade led it. That\'s the whole story and you\'ve had it."', effects: [{ learn: 'ilya_raid' }, { lead: 'l_ilya_raid' }, { trust: { npc: 'npc_sh_17', by: 5 } }], options: [{ text: 'Right.', next: 'again' }] },
-    show: { text: 'He doesn\'t argue. He stands, which takes a moment, sets the bottle on the fence post, walks fifty paces into the yard, turns, and shoots the bottle off the post without appearing to aim. Then he shoots the post. Nine militia stop breathing. "Right," he says, and sits back down.', effects: [{ set: 'ilya_showed' }, { learn: 'ilya_better' }, { news: { tag: 'ilya_shot', text: 'Ilya Strand shot a bottle off the militia fence at fifty paces, drunk, and then shot the fence', valence: 5, size: 5, at: 'shale' } }, { rep: { faction: 'shale_militia', respect: 3 } }], options: [{ text: 'Right.', next: 'again' }] },
+    show: { text: 'He doesn\'t argue. He straightens, which takes a moment, sets the bottle on the fence post, walks fifty paces into the yard, turns, and shoots the bottle off the post without appearing to aim. Then he shoots the post. Nine militia stop breathing. "Right," he says, and goes back to his place.', effects: [{ set: 'ilya_showed' }, { learn: 'ilya_better' }, { news: { tag: 'ilya_shot', text: 'Ilya Strand shot a bottle off the militia fence at fifty paces, drunk, and then shot the fence', valence: 5, size: 5, at: 'shale' } }, { rep: { faction: 'shale_militia', respect: 3 } }], options: [{ text: 'Right.', next: 'again' }] },
     shamed: { text: 'For a long moment nothing happens, and then he looks at the militia, who are looking at the ground, and at the bottle, and puts the bottle down on the far side of the fence where he can\'t reach it. "Right." He stands. "Lind. Give me the four that shoot." He walks into the yard without the rifle.', effects: [{ set: 'ilya_shamed' }, { set: 'ilya_sober_days', value: 0 }, { decision: { id: 'ilya_shamed', text: 'I shamed Ilya Strand sober in front of the militia. He took the drills.' } }, { trust: { npc: 'npc_sh_17', by: -5 } }, { memory: { npc: 'npc_sh_17', tag: 'shamed_me', valence: -10, strength: 80 } }, { memory: { npc: 'npc_sh_01', tag: 'sobered_ilya', valence: 15, strength: 80 } }, { rep: { faction: 'shale_militia', respect: 8 } }, { xp: 60 }], options: [{ text: '(Leave him to it.)', exit: true }] },
     shame_no: { text: '"Right." He drinks. "Nine."', effects: [{ memory: { npc: 'npc_sh_17', tag: 'tried_to_shame', valence: -5 } }], options: [{ text: '(Leave him.)', exit: true }] },
     recruit: {
@@ -105,7 +105,7 @@ export const d_sh_ilya: DialogueDef = {
     joins: { text: '"Right." He puts the bottle on the far side of the fence. He picks up the rifle. "I count things. Out loud. You\'ll get used to it or you won\'t." He looks at the toll road, and his face does something you weren\'t meant to see.', interject: [{ companion: WREN, text: '"Right," Wren says, in his voice exactly, and doesn\'t smile. "Long road, then."' }], effects: [{ join: 'npc_sh_17' }, { set: 'ilya_recruited' }, { set: 'ilya_sober_days', value: 0 }, { approval: { companion: 'npc_sh_17', by: 10 } }, { decision: { id: 'ilya_recruited', text: 'Ilya Strand came with me, up the road, toward Vasha Kade.' } }, { news: { tag: 'ilya_left', text: 'Ilya Strand walked out of Shale with the salt-cut stranger, sober', valence: 10, size: 6, at: 'shale' } }, { memory: { npc: 'npc_sh_01', tag: 'took_ilya', valence: 10, strength: 70 } }, { xp: 80 }], options: [{ text: 'Keep up.', exit: true }] },
     joins_shot: { text: 'The bottle goes. He watches the glass fall for a second longer than anyone else. "Right." He picks up the rifle. "I count things. Out loud." He doesn\'t look at the toll road. He doesn\'t have to.', interject: [{ companion: WREN, text: '"Right," Wren says, in his voice exactly, and doesn\'t smile. "Long road, then."' }], effects: [{ join: 'npc_sh_17' }, { set: 'ilya_recruited' }, { set: 'ilya_sober_days', value: 0 }, { approval: { companion: 'npc_sh_17', by: 15 } }, { decision: { id: 'ilya_recruited', text: 'I outshot Ilya Strand\'s bottle and he came with me.' } }, { news: { tag: 'ilya_left', text: 'Ilya Strand walked out of Shale with the salt-cut stranger, sober', valence: 10, size: 6, at: 'shale' } }, { memory: { npc: 'npc_sh_01', tag: 'took_ilya', valence: 10, strength: 70 } }, { xp: 80 }], options: [{ text: 'Keep up.', exit: true }] },
     refuses: { text: '"Right." He drinks. "Ten."', effects: [{ set: 'ilya_refused' }, { memory: { npc: 'npc_sh_17', tag: 'refused_you', valence: -5 } }], options: [{ text: '(Leave him.)', exit: true }] },
-    refuses_shot: { text: 'You miss. He doesn\'t say anything, which is worse. Then he shoots the bottle, from the fence, sitting down. "Right."', effects: [{ set: 'ilya_refused' }, { memory: { npc: 'npc_sh_17', tag: 'missed_bottle', valence: -5 } }], options: [{ text: '(Leave him.)', exit: true }] },
+    refuses_shot: { text: 'You miss. He doesn\'t say anything, which is worse. Then he shoots the bottle, from the fence, without leaving it. "Right."', effects: [{ set: 'ilya_refused' }, { memory: { npc: 'npc_sh_17', tag: 'missed_bottle', valence: -5 } }], options: [{ text: '(Leave him.)', exit: true }] },
     party: {
       text: [{ if: I_SOBER, text: '"Wind\'s steady." He doesn\'t say the number of days any more; you notice that he doesn\'t. "Right."' }, { if: { flag: 'ilya_sober_days', gte: 3 }, text: '"Still counting." He means the days. "Right."' }, { text: '"Wind\'s from the east." He has the rifle slung and his hands are steady, mostly. "Right."' }],
       again: 'He is counting something on the road ahead, under his breath.',
@@ -129,9 +129,9 @@ export const d_sh_ilya: DialogueDef = {
     // ---------------------------------------------------------------- at a fire (U8)
     camp: {
       text: [
-        { if: { approval: { companion: ILYA, lte: 4 } }, text: 'Ilya sits with his back to a rock and the rifle across his knees, facing the dark and not the fire, and counts something he does not share.' },
+        { if: { approval: { companion: ILYA, lte: 4 } }, text: 'Ilya faces the dark and not the fire, and counts something he does not share.' },
         { if: I_SOBER, text: '"Wind\'s steady." He doesn\'t say the number of days any more; you have noticed that he doesn\'t. "Right."' },
-        { text: '"Wind\'s from the west." The rifle is across his knees and he isn\'t cleaning it. "Steady. Right."' },
+        { text: '"Wind\'s from the west." He has the rifle by his pack and he isn\'t cleaning it. "Steady. Right."' },
       ],
       again: 'Ilya counts something in the fire under his breath, and stops when you look.',
       options: [
@@ -403,13 +403,13 @@ export const d_sh_ilya: DialogueDef = {
     },
     left: {
       text: [
-        { if: { flag: 'ilya_left', eq: 'bottle' }, text: 'He is sitting on his pack with the bottle beside him, unopened. He doesn\'t look up. "No."' },
-        { if: { flag: 'ilya_left', eq: 'spared' }, text: 'He is sitting with the rifle across his knees, watching the road she took. "She walked." He doesn\'t look up. "I\'ll find which wash." It isn\'t a conversation.' },
-        { text: 'He is cleaning the rifle. "Right," he says, which means: go on.' },
+        { if: { flag: 'ilya_left', eq: 'bottle' }, text: 'He has his pack at his feet and the bottle standing on it, unopened. He doesn\'t look up. "No."' },
+        { if: { flag: 'ilya_left', eq: 'spared' }, text: 'He is watching the road she took. "She walked." He doesn\'t look up. "I\'ll find which wash." It isn\'t a conversation.' },
+        { text: 'He smells of gun oil. "Right," he says, which means: go on.' },
       ],
       again: 'He doesn\'t look up.',
       options: [
-        { id: 'ilya.left.talk', text: '(Sit down across from him. Tell him what you did, and why, and don\'t dress it up.)', if: { all: [{ flag: 'ilya_left', eq: 'floor' }, { not: { seen: 'ilya.left.talk' } }] }, check: { skill: 'speech', dc: 55 }, effects: [{ set: 'ilya_left', value: false }, I(30), { join: ILYA }, { decision: { id: 'ilya_back', text: 'I told Ilya the truth, undressed, and he came back.' } }], next: 'left_back', fail: 'left_no' },
+        { id: 'ilya.left.talk', text: '(Stand across from him. Tell him what you did, and why, and don\'t dress it up.)', if: { all: [{ flag: 'ilya_left', eq: 'floor' }, { not: { seen: 'ilya.left.talk' } }] }, check: { skill: 'speech', dc: 55 }, effects: [{ set: 'ilya_left', value: false }, I(30), { join: ILYA }, { decision: { id: 'ilya_back', text: 'I told Ilya the truth, undressed, and he came back.' } }], next: 'left_back', fail: 'left_no' },
         { text: '(Leave him be.)', exit: true },
       ],
     },
