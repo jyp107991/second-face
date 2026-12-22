@@ -166,6 +166,44 @@ namespace SecondFace.Tests
             Assert.That(b.Ai.LastOptions.Any(o => o.Kind == "shout" || o.Kind == "capture"), Is.False);
         }
 
+        /// <summary>Whoever is alive when their side has lost is beaten, however they came out of it: given up, or got away (the fight is not
+        /// called a victory then, and they were left enemies the story went on waiting for). The player beaten, nobody is.</summary>
+        [TestCase("flee")]
+        [TestCase("surrender")]
+        [TestCase("defeat")]
+        public void WhoeverLivesOfTheLosersIsBeaten(string how)
+        {
+            var u = Arena.Unit("u", 10.5, 10.5, true, "w_pistol9", "a_9mm", archetype: Archetypes.Raider);
+            var d = Arena.Unit("d", 10.5, 12.5, true, "w_pistol9", "a_9mm", archetype: Archetypes.Raider);
+            var e = Arena.Unit("e", 24.5, 12.5, false, "w_pistol9", "a_9mm", player: true);
+            var b = Start(new GridField(40, 20), 3, u, d, e);
+            Assert.That(b.Beaten(u), Is.False, "not while it goes on");
+            (how == "defeat" ? e : d).C.Sheet.Hp = 0;
+            if (how == "flee") { b.Flee(u); u.Fled = true; } else if (how == "surrender") b.Surrender(u);
+            b.CheckEnd();
+            Assert.That(b.Active, Is.False); Assert.That(b.Outcome, Is.EqualTo(how == "flee" ? "fled" : how == "surrender" ? "victory" : "defeat"));
+            Assert.That(b.Beaten(u), Is.EqualTo(how != "defeat"));
+            if (how != "defeat") Assert.That(b.Beaten(d), Is.False, "the dead are dead");
+        }
+
+        /// <summary>A bout in the pit is won or lost: whose nerve goes gives it up (it is the player's then), and nobody runs from the
+        /// ring. In a real fight the same body runs.</summary>
+        [TestCase(true)]
+        [TestCase(false)]
+        public void NobodyRunsFromThePit(bool pit)
+        {
+            var u = Arena.Unit("u", 10.5, 10.5, true, archetype: Archetypes.Raider);
+            var e = Arena.Unit("e", 11.5, 10.5, false, player: true);
+            var b = new Battle(new GridField(40, 20), new Rng(3));
+            b.Start(new[] { u, e }, pit);
+            u.C.Morale = 15; u.C.Ap = CombatRules.MaxAp(u.C);   // (shaken, and not hurt)
+            var s = b.Choose(u);
+            Assert.That(s.Kind, Is.EqualTo(pit ? "surrender" : "flee"), string.Join("\n", b.Ai.LastOptions));
+            if (!pit) return;
+            b.Surrender(u); b.CheckEnd();
+            Assert.That(b.Outcome, Is.EqualTo("victory"));
+        }
+
         /// <summary>Somebody whose end the story tells as a death gives no quarter and asks none: broken and nearly dead, the same raider
         /// beside them gives up or runs, and they do not.</summary>
         [Test]
