@@ -112,8 +112,11 @@ namespace SecondFace.Core.Combat
             if (!u.C.IsPlayer && !p.NoMorale && !steadied)
             {
                 var breakAt = 20 / Math.Max(0.3, p.Nerve);
-                if (!p.Instinct && u.C.Morale < breakAt * 0.5 && x.HpFrac < 0.35) acts.Add(new AiStep { Kind = "surrender", Score = 120 });
-                if (u.Fleeing || u.C.Morale < breakAt || (p.FleeHp > 0 && x.HpFrac < p.FleeHp))
+                var runs = u.Fleeing || u.C.Morale < breakAt || (p.FleeHp > 0 && x.HpFrac < p.FleeHp);
+                // (a bout in the pit: nobody runs from the ring, and whose nerve goes gives it up; run from, a bout was called off and
+                // neither its win nor its loss came of it)
+                if (!p.Instinct && (u.C.Morale < breakAt * 0.5 && x.HpFrac < 0.35 || runs && _b.Pit)) acts.Add(new AiStep { Kind = "surrender", Score = 120 });
+                if (runs && !_b.Pit)
                 {
                     var (fx, fz) = FleePoint(x);
                     acts.Add(new AiStep { Kind = "flee", X = fx, Z = fz, Score = 100 });

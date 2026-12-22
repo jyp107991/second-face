@@ -166,6 +166,24 @@ namespace SecondFace.Tests
             Assert.That(b.Ai.LastOptions.Any(o => o.Kind == "shout" || o.Kind == "capture"), Is.False);
         }
 
+        /// <summary>A bout in the pit is won or lost: whose nerve goes gives it up (it is the player's then), and nobody runs from the
+        /// ring. In a real fight the same body runs.</summary>
+        [TestCase(true)]
+        [TestCase(false)]
+        public void NobodyRunsFromThePit(bool pit)
+        {
+            var u = Arena.Unit("u", 10.5, 10.5, true, archetype: Archetypes.Raider);
+            var e = Arena.Unit("e", 11.5, 10.5, false, player: true);
+            var b = new Battle(new GridField(40, 20), new Rng(3));
+            b.Start(new[] { u, e }, pit);
+            u.C.Morale = 15; u.C.Ap = CombatRules.MaxAp(u.C);   // (shaken, and not hurt)
+            var s = b.Choose(u);
+            Assert.That(s.Kind, Is.EqualTo(pit ? "surrender" : "flee"), string.Join("\n", b.Ai.LastOptions));
+            if (!pit) return;
+            b.Surrender(u); b.CheckEnd();
+            Assert.That(b.Outcome, Is.EqualTo("victory"));
+        }
+
         [Test]
         public void MachinesNeverBreakAndAnimalsRunWhenHurtAndUseNoTools()
         {
