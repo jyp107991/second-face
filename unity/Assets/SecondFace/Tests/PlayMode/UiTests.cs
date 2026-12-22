@@ -359,7 +359,7 @@ namespace SecondFace.Tests
         public IEnumerator APageThatGoesOnBelowSaysSo()
         {
             var words = string.Join(" ", Enumerable.Repeat("The scale at the tower weighs light and everybody in the queue has known it since the spring.", 9));
-            var def = JObject.Parse(@"{ ""id"": ""t_long"", ""start"": ""a"", ""nodes"": { ""a"": { ""speaker"": ""npc_test"", ""text"": """ + words + @""", ""options"": [
+            var def = JObject.Parse(@"{ ""id"": ""t_long"", ""start"": [ { ""node"": ""a"" } ], ""nodes"": { ""a"": { ""speaker"": ""npc_test"", ""text"": """ + words + @""", ""options"": [
                 { ""id"": ""one"", ""text"": ""Who weighs it?"", ""to"": ""b"" }, { ""id"": ""two"", ""text"": ""Who holds the key?"", ""to"": ""b"" }, { ""id"": ""three"", ""text"": ""And nobody has said so?"", ""to"": ""b"" }, { ""id"": ""four"", ""text"": ""I will look at it."", ""to"": ""b"" } ] },
                 ""b"": { ""speaker"": ""npc_test"", ""text"": ""Ask."", ""options"": [ { ""id"": ""end"", ""text"": ""Goodbye."", ""end"": true } ] } } }").ToObject<DialogueDef>();
             _ui = Offscreen(1600, 720, out _rt);
