@@ -58,6 +58,8 @@ namespace SecondFace.Tests
             if (args == null || Array.IndexOf(args, "-runTests") < 0) return false;
             var filter = Filter(args);
             if (string.IsNullOrEmpty(filter)) return false;
+            // TEMP pick3 (m3feet 2026-12-22, branch wip/pick-feet3 only)
+            if (filter.IndexOf("HumanMotionGateTests.FeetPick3", StringComparison.Ordinal) >= 0) return true;
             foreach (var name in filter.Split(';'))
             {
                 var ok = false;

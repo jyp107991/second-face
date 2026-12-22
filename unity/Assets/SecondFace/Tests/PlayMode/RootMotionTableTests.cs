@@ -189,7 +189,7 @@ namespace SecondFace.Tests
             var h = new HashSet<string> { CombatMotion.Idle(a), CombatMotion.Cover(a), CombatMotion.StandUp(a), CombatMotion.Aim(a), CombatMotion.Carry(a), CombatMotion.Reload(a), CombatMotion.Yield(a, female),
                 CombatMotion.Heavy(true, "torso"), CombatMotion.Heavy(false, "head"), CombatMotion.Heavy(false, "torso"), CombatMotion.Rise(1, false), CombatMotion.Rise(-1, false), CombatMotion.Rise(0, false), CombatMotion.Rise(0, true) };
             for (var n = 0; n < 12; n++) h.Add(CombatMotion.Strike(a, female, n));
-            for (var n = 0; n < 4; n++) { h.Add(CombatMotion.Miss(a, female, true, n)); h.Add(CombatMotion.Miss(a, female, false, n)); }
+            for (var n = 0; n < 4; n++) foreach (var left in new[] { true, false }) { var m = CombatMotion.Miss(a, female, left, n); h.Add(m); h.Add(CombatMotion.Yield(a, female, m)); }
             h.Remove(null);
             return h;
         }

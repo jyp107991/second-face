@@ -25,7 +25,9 @@ sys.path.insert(0, HERE)
 import plant as PL
 import combat_v4_jobs as J
 
-WEAPONS = '/home/user/second-face-staging/combat/weapons'
+# the game's own weapon sidecars, in the repo beside this script; the old staging set only where the repo's is missing and it exists
+WEAPONS, _STAGED = os.path.normpath(os.path.join(HERE, '..', '..', '..', 'unity', 'Assets', 'SecondFace', 'Combat', 'Weapons')), '/home/user/second-face-staging/combat/weapons'
+if not os.path.isdir(WEAPONS) and os.path.isdir(_STAGED): WEAPONS = _STAGED
 PALM_F, PALM_N = 0.075, 0.02
 
 
@@ -86,8 +88,13 @@ def contacts(m, meta):
 
 
 def weapon_points(model):
-    p = json.load(open(os.path.join(WEAPONS, model, model + '.json')))['points_unity']
-    return {k: np.array(v, float) for k, v in p.items()}
+    j = json.load(open(os.path.join(WEAPONS, model, model + '.json')))
+    p = {k: np.array(v, float) for k, v in j['points_unity'].items()}
+    h = j.get('hands')     # (as combat_v4.weapon and the game: every point from the main hand's place)
+    if h and h.get('main'):
+        m = np.array(h['main'], float); p = {k: v - m for k, v in p.items()}
+        if h.get('off'): p['grip_off'] = np.array(h['off'], float) - m
+    return p
 
 
 def grips(m, meta):
