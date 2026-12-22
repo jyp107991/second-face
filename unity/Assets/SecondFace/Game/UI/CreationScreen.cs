@@ -273,11 +273,7 @@ namespace SecondFace.Game.UI
             }
             grid.Add(Choice(Strings.Get("create.own"), Creation.Origin == null, () => { Creation.Custom(); Refresh(); }, "origin-own", Strings.Get("create.own_note")));
 
-            Heading("create.name");
-            var field = new TextField { name = "name", value = Creation.Sheet.Name ?? "", maxLength = 28 };
-            field.AddToClassList("sf-creation__field");
-            field.RegisterValueChangedCallback(e => { Creation.Sheet.Name = e.newValue; _caption.text = e.newValue; });
-            _page.Add(field);
+            Named();
 
             Heading("create.pronouns");
             var row = Row();
@@ -286,6 +282,28 @@ namespace SecondFace.Game.UI
                 var pr = p;
                 row.Add(Choice(Strings.Get("create.pronoun." + p), Creation.Pronouns == p, () => { Creation.Pronouns = pr; Refresh(); }, "pronoun-" + p));
             }
+        }
+
+        /// <summary>The name, to be typed. A phone's keyboard put away with Back gives up what was typed (it counts as a change of
+        /// mind), and most people put it away so: what stood on it is kept.</summary>
+        private TextField Named(System.Action changed = null)
+        {
+            Heading("create.name");
+            var field = new TextField { name = "name", value = Creation.Sheet.Name ?? "", maxLength = 28 };
+            field.AddToClassList("sf-creation__field");
+            field.RegisterValueChangedCallback(e => { Creation.Sheet.Name = e.newValue; _caption.text = e.newValue; changed?.Invoke(); });
+            string typed = null;
+            field.schedule.Execute(() =>
+            {
+                var board = field.touchScreenKeyboard;
+                if (board != null && board.status == TouchScreenKeyboard.Status.Visible) { typed = board.text; return; }
+                if (typed == null) return;
+                var kept = typed;
+                typed = null;
+                if (field.value != kept) field.value = kept;
+            }).Every(50);
+            _page.Add(field);
+            return field;
         }
 
         // --- the face ----------------------------------------------------------------------------------------------
@@ -648,13 +666,18 @@ namespace SecondFace.Game.UI
             Note(string.Join("  ", Rules.Attributes.Select(a => $"{Strings.Get("attr." + a)} {c.Sheet.BaseAttrs[a]}")));
             if (c.Sheet.Tagged.Count > 0) Note(string.Join(", ", c.Sheet.Tagged.Select(k => Strings.Get("skill." + k))));
             if (c.Sheet.Traits.Count > 0) Note(string.Join(", ", c.Sheet.Traits.Select(t => Registry.Traits.TryGetValue(t, out var d) ? d.Name : t)));
+            Button begin = null;
+            Label unnamed = null;
             foreach (var m in c.Missing())
             {
                 var l = Note(Strings.Get("create.missing." + m));
                 l.AddToClassList("sf-creation__missing");
+                if (m == "name") unnamed = l;
             }
+            // (a name still to be given is given here, not looked for on the first page)
+            if (unnamed != null) Named(() => { begin?.SetEnabled(c.Ready); unnamed.style.display = c.Missing().Contains("name") ? DisplayStyle.Flex : DisplayStyle.None; });
             var row = Row();
-            var begin = Act(row, "create.begin", () => Finish(), name: "begin");
+            begin = Act(row, "create.begin", () => Finish(), name: "begin");
             begin.AddToClassList("sf-creation__begin");
             begin.SetEnabled(c.Ready);
         }
