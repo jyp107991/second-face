@@ -51,11 +51,11 @@ namespace SecondFace.Tests
             Assert.That(w.Finished, Is.True, $"{who}: {w.Stopped}; open: {Open()}");
         }
 
-        /// <summary>A story once stood still on its last page: the register opened on the steps, put off with nothing written in it, and left
-        /// lying, with no way back to it. The same story by the same player, gone on with first by each of the three places that say it
-        /// waits: the plinth, Three, the desk in the vault. (With the three answers' effects taken out all three cases stand still.)</summary>
+        /// <summary>A story once stood still on its last page: put off by the player, with no way back to it. The same story by the same
+        /// player, gone on with first by each of the three ways there are. (With those three answers' effects taken out of the content all
+        /// three cases stand still.)</summary>
         [Test]
-        public void TheRegisterLeftOpenIsGoneOnWith([Values("plinth.register", "three.register", "vault.after.amend")] string way)
+        public void TheLastPagePutOffIsGoneOnWith([Values("plinth.register", "three.register", "vault.after.amend")] string way)
         {
             ContentFixture.Db();
             var builds = ContentFixture.Db().Table("builds")["reference"].OfType<JObject>().ToList();
