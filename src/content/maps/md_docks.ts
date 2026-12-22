@@ -3184,7 +3184,6 @@ export const md_docks: MapDef = {
         from: 4,
         to: 22
       },
-      talk: "d_dk_x_docker",
       barks: [
         "Mind the hook!",
         "Did he look at me? Did he?",
@@ -3218,7 +3217,6 @@ export const md_docks: MapDef = {
         from: 6,
         to: 20
       },
-      talk: "d_dk_x_docker",
       barks: [
         "Water for the engine!",
         "Nobody gets a look.",
@@ -3248,7 +3246,6 @@ export const md_docks: MapDef = {
         from: 4,
         to: 14
       },
-      talk: "d_dk_x_docker",
       barks: [
         "Mullet! Small, but they're mullet.",
         "It was this big.",
@@ -3287,7 +3284,6 @@ export const md_docks: MapDef = {
         from: 6,
         to: 22
       },
-      talk: "d_dk_x_hulls",
       barks: [
         "The river stopped. We didn't.",
         "Who's stirring that?",
@@ -3325,7 +3321,6 @@ export const md_docks: MapDef = {
         from: 5,
         to: 23
       },
-      talk: "d_dk_x_docker",
       barks: [
         "Four to a box.",
         "It's hot. That's all I'll say.",
@@ -3354,7 +3349,6 @@ export const md_docks: MapDef = {
         from: 6,
         to: 20
       },
-      talk: "d_dk_x_bond",
       barks: [
         "Please stay outside the line.",
         "Everything here is under bond.",

@@ -1483,7 +1483,6 @@ export const ds_stilts: MapDef = {
         from: 5,
         to: 21
       },
-      talk: "d_ds_x_fisher",
       barks: [
         "Mind the boards.",
         "Slack water at four.",
@@ -1517,7 +1516,6 @@ export const ds_stilts: MapDef = {
         from: 6,
         to: 20
       },
-      talk: "d_ds_x_fisher",
       barks: [
         "Twine's dearer than the fish.",
         "Hold the end. No. The end.",
@@ -1547,7 +1545,6 @@ export const ds_stilts: MapDef = {
         from: 7,
         to: 18
       },
-      talk: "d_ds_x_fisher",
       barks: [
         "The water wrecks. The water gives.",
         "It's dry! This one's dry!",
@@ -1582,7 +1579,6 @@ export const ds_stilts: MapDef = {
         from: 8,
         to: 20
       },
-      talk: "d_ds_x_fisher",
       barks: [
         "Don't swim under there.",
         "Out on the ebb.",
@@ -1614,7 +1610,6 @@ export const ds_stilts: MapDef = {
         from: 17,
         to: 24
       },
-      talk: "d_ds_x_fisher",
       barks: [
         "She's got the Book open.",
         "Shift up. I've been standing all day.",
@@ -1645,7 +1640,6 @@ export const ds_stilts: MapDef = {
         from: 5,
         to: 20
       },
-      talk: "d_ds_x_fisher",
       barks: [
         "Tide boat's at six.",
         "Smell that? That's the rigs.",
