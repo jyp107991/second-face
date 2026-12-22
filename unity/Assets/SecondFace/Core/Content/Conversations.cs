@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
+using System.Threading.Tasks;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using SecondFace.Core.Dialogue;
@@ -46,12 +47,25 @@ namespace SecondFace.Core.Content
             if (id == null) return false;
             if (_read.TryGetValue(id, out def)) return true;
             if (!_written.TryGetValue(id, out var where)) return false;
-            using var text = new StreamReader(new MemoryStream(_file, where.at, where.length, false), Encoding.UTF8);
-            using var json = new JsonTextReader(text) { DateParseHandling = DateParseHandling.None };
-            def = JToken.Load(json).ToObject<DialogueDef>(Registry.Lenient);
+            def = _ahead.Remove(id, out var begun) ? begun.GetAwaiter().GetResult() : Read(where.at, where.length);
             _read[id] = def;
             _written.Remove(id);
             return true;
+        }
+
+        /// <summary>One is likely to be asked for in a moment (a person was tapped): a worker begins to read it. The longest take a
+        /// slow phone a second; whoever asks for it meanwhile waits only for the rest.</summary>
+        public void Ahead(string id)
+        {
+            if (id != null && _written.TryGetValue(id, out var where) && !_ahead.ContainsKey(id)) _ahead[id] = Task.Run(() => Read(where.at, where.length));
+        }
+        private readonly Dictionary<string, Task<DialogueDef>> _ahead = new();
+
+        private DialogueDef Read(int at, int length)
+        {
+            using var text = new StreamReader(new MemoryStream(_file, at, length, false), Encoding.UTF8);
+            using var json = new JsonTextReader(text) { DateParseHandling = DateParseHandling.None };
+            return JToken.Load(json).ToObject<DialogueDef>(Registry.Lenient);
         }
 
         public DialogueDef this[string id]
@@ -60,7 +74,7 @@ namespace SecondFace.Core.Content
             set
             {
                 if (!ContainsKey(id)) _ids.Add(id);
-                _written.Remove(id);
+                _written.Remove(id); _ahead.Remove(id);
                 _read[id] = value;
             }
         }
@@ -68,7 +82,7 @@ namespace SecondFace.Core.Content
         public bool Remove(string id)
         {
             if (!ContainsKey(id)) return false;
-            _read.Remove(id); _written.Remove(id); _ids.Remove(id);
+            _read.Remove(id); _written.Remove(id); _ahead.Remove(id); _ids.Remove(id);
             return true;
         }
 

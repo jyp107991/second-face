@@ -646,7 +646,7 @@ const NIGHT_NODES: Record<string, NodeDef> = {
     { id: 'night.l.core', text: '(Hold up the core out of Kelso\'s rack and tell the guild\'s hounds to lie down.)', if: { all: [LN('ledger'), CORE, { any: [F('ln_against_kennel'), F('ln_against_pack')] }] }, effects: WIN('core', [{ set: 'ln_hounds', value: 'stood_down' }, { xp: 80 }]), next: 'core' },
     // a truce kept, or nobody's
     { id: 'night.t.keep', text: '(Keep the night.)', if: LN('truce'), effects: [{ set: 'ln_midnight', value: 'kept' }], next: 'small' },
-    { id: 'night.n.watch', text: '(Watch.)', if: LN('none'), effects: [{ set: 'ln_midnight', value: 'watched' }], next: 'small' },
+    { id: 'night.n.watch', text: '(Watch.)', if: { not: { any: [LN('choir'), LN('guild'), LN('ledger'), LN('truce')] } }, effects: [{ set: 'ln_midnight', value: 'watched' }], next: 'small' },
   ], {
     interject: [
       { companion: ASH, if: LN('choir'), text: 'Ash is on his feet. Then, slowly, he sits down again on the store\'s step, beside Mason\'s bench, and puts his shotgun on the ground in front of him, and leaves it there.', effects: [A(ASH, 3)] },

@@ -144,6 +144,7 @@ namespace SecondFace.Game
             Step("the stage and the sound");
             Walkabout.SetDown += SetDown;
             Walkabout.Said += line => _hud?.Note(line);
+            if (sound != null) Walkabout.Blown += at => sound.Moment("blast", at);
             Walkabout.Told += (line, ms) => _hud?.Note(line, ms);
             Walkabout.Described += text =>
             {
