@@ -272,6 +272,33 @@ jobs:
       - name: Run PlayMode tests
         uses: game-ci/unity-test-runner@v4
         id: tests
+        continue-on-error: true
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: unity
+          testMode: playmode
+          # No quotes: GameCI passes them through literally, and a category of "!Heavy" (quotes included) matches
+          # nothing, so Unity ran 0 tests and reported success (run 40663317991). Heavy captures run in the
+          # session's editor (BUILD_PLAN §7.0).
+          customParameters: -testCategory !Heavy -testFilter ${{ matrix.slice.filter }}
+          artifactsPath: test-results
+          githubToken: ${{ secrets.GITHUB_TOKEN }}
+          checkName: Unity tests (${{ matrix.slice.name }})
+
+      # a run lost before a test began (Unity's licence server not answering, 2026-12-22) is run once more
+      - name: Did the tests run at all
+        id: ran
+        if: always()
+        run: if [ -s test-results/playmode-results.xml ]; then echo "results=yes" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Run PlayMode tests, second try
+        uses: game-ci/unity-test-runner@v4
+        id: again
+        if: steps.tests.outcome == 'failure' && steps.ran.outputs.results == ''
+        continue-on-error: true
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
@@ -305,6 +332,12 @@ jobs:
             echo "$mode: ${n:-no results} tests run"
             [ "${n:-0}" -gt 0 ] || { echo "::error::$mode ran no tests ($f)"; exit 1; }
           done
+
+      - name: Fail if a test failed
+        if: always() && (steps.again.outcome == 'failure' || (steps.tests.outcome == 'failure' && steps.again.outcome != 'success'))
+        run: |
+          grep -o '<test-case [^>]*result="Failed"[^>]*' test-results/playmode-results.xml | sed 's/.*fullname="\([^"]*\)".*/failed: \1/' || true
+          exit 1
 
       - uses: actions/upload-artifact@v4
         if: always()
