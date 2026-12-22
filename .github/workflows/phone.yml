@@ -1,0 +1,52 @@
+name: Phone
+# The built app on an emulated phone: it installs, starts and is played by taps (docs/QA.md, pass two: "smoke"). Pictures, the log and
+# the memory it takes come back as an artifact. The phone is a program on a server without a graphics chip: it says whether the app
+# works, not how fast it is.
+on:
+  push:
+    branches: [wip/phone]
+  workflow_dispatch:
+jobs:
+  phone:
+    name: The app on an emulated phone
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /opt/hostedtoolcache/CodeQL /usr/local/share/powershell /usr/share/swift
+          df -h /
+      - name: The processor's help for the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          ls -l /dev/kvm; nproc; free -m | head -2
+      - name: The app
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          . phone/run.env
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT/zip" > app.zip
+          mkdir -p app && unzip -q app.zip -d app && rm app.zip
+          find app -type f | head; mv "$(find app -name '*.apk' | head -1)" app.apk; ls -l app.apk
+      - name: The phone
+        run: |
+          S=/usr/local/lib/android/sdk; T=$S/cmdline-tools/latest/bin
+          yes | $T/sdkmanager --licenses > /dev/null || true
+          $T/sdkmanager --install emulator platform-tools "system-images;android-34;google_apis;x86_64" > /dev/null
+          echo no | $T/avdmanager create avd -n phone -k "system-images;android-34;google_apis;x86_64" -d pixel_6 --force
+          C=~/.android/avd/phone.avd/config.ini
+          { echo 'hw.ramSize=8192'; echo 'disk.dataPartition.size=10G'; echo 'hw.cpu.ncore=4'; echo 'hw.gpu.enabled=yes'; echo 'hw.initialOrientation=landscape'; echo 'vm.heapSize=512'; } >> $C
+          grep -n "lcd\|ram\|gpu" $C
+      - name: Installed, started and played
+        run: bash phone/play.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Phone
+          path: out
+          retention-days: 14

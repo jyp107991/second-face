@@ -1,0 +1,41 @@
+#!/bin/bash
+# starts the emulated phone, installs the app, starts it and taps by phone/taps.txt; everything seen goes to out/
+S=/usr/local/lib/android/sdk; export PATH=$S/platform-tools:$S/emulator:$PATH
+mkdir -p out; . phone/run.env
+emulator -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu ${GPU:-swiftshader_indirect} -memory 8192 -cores 4 -partition-size 10240 $EMU > out/emulator.log 2>&1 &
+adb wait-for-device
+for i in $(seq 120); do [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 5; done
+echo "booted after $SECONDS s"; adb shell getprop ro.product.cpu.abilist; adb shell wm size
+adb shell settings put system accelerometer_rotation 0; adb shell settings put system user_rotation 1
+adb shell settings put global window_animation_scale 0; adb shell svc power stayon true
+P=$($(ls -d $S/build-tools/* | sort -V | tail -1)/aapt2 dump badging app.apk | sed -n "s/^package: name='\([^']*\)'.*/\1/p"); echo "package $P"
+T0=$SECONDS; adb install --no-streaming -r app.apk; echo "installed in $((SECONDS-T0)) s"
+adb logcat -c; adb logcat -G 16M; adb logcat -v time > out/logcat.txt &
+adb shell monkey -p "$P" -c android.intent.category.LAUNCHER 1 > /dev/null
+T0=$SECONDS; n=0
+shot() { n=$((n+1)); adb exec-out screencap -p > "out/$(printf %03d $n)_$((SECONDS-T0))s_$1.png"; }
+alive() { [ -n "$(adb shell pidof "$P" | tr -d '\r')" ]; }
+mem() { adb shell dumpsys meminfo "$P" 2>/dev/null | grep -E "TOTAL( PSS|:)|TOTAL  " | head -1 | sed "s/^/$((SECONDS-T0)) s: /" >> out/memory.txt; }
+# lines: "<seconds from the last line> <what> [x y [x2 y2 ms]]", x and y in thousandths of the screen
+W=$(adb shell wm size | grep -o '[0-9]*x[0-9]*' | tail -1); A=${W%x*}; B=${W#*x}; [ "$A" -gt "$B" ] && { X=$A; Y=$B; } || { X=$B; Y=$A; }
+echo "screen $X x $Y"
+while read -r wait what a b c d ms; do
+  [ -z "$wait" ] && continue; [ "${wait:0:1}" = "#" ] && continue
+  sleep "$wait"
+  if ! alive; then echo "the app is gone after $((SECONDS-T0)) s"; shot gone; GONE=1; break; fi
+  case "$what" in
+    tap) adb shell input tap $((X*a/1000)) $((Y*b/1000));;
+    drag) adb shell input swipe $((X*a/1000)) $((Y*b/1000)) $((X*c/1000)) $((Y*d/1000)) ${ms:-400};;
+    back) adb shell input keyevent 4;;
+    home) adb shell input keyevent 3;;
+    open) adb shell monkey -p "$P" -c android.intent.category.LAUNCHER 1 > /dev/null;;
+    text) adb shell input text "$a";;
+    shot) shot "${a:-look}"; mem;;
+  esac
+done < phone/taps.txt
+shot end; mem
+adb logcat -d -b crash -v time > out/crash.txt
+grep -E "Unity|DEBUG|AndroidRuntime|lowmemorykiller|ActivityManager.*$P" out/logcat.txt > out/unity.txt
+wc -l out/*.txt; head -c 3000 out/crash.txt; tail -40 out/unity.txt; cat out/memory.txt
+adb emu kill || true
+[ -z "$GONE" ] || exit 1
