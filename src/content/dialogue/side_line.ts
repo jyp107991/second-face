@@ -16,15 +16,15 @@ const R = (v: string) => F('rc_ballast', v);
 // ---------------------------------------------------------------- Yard Nine: Winter Shares
 
 const shEnd = (v: string, text: string, ...more: Effect[]): Effect[] => [{ set: 'rc_shares', value: v }, TEL('rc_shares', text), ...more];
-const RUN = shEnd('run', 'You chalked what was in the Winter Shares on Yard Nine\'s board for everyone to read, and whoever was nearest got paid.',
+const RUN = shEnd('run', 'I chalked what was in the Winter Shares on Yard Nine\'s board for everyone to read, and whoever was nearest got paid.',
   { news: { tag: 'rc_shares', text: 'the Winter Shares were short, and the yard had its money out by noon, and the halts had theirs by nobody', valence: -14, size: 2, at: 'yard_nine' } });
 const SHARED = shEnd('shared', 'The Winter Shares were wound up in the open, and everybody on the Line took the same loss.',
   { news: { tag: 'rc_shares', text: 'the Winter Shares were short and everyone took the same cut, the driver and the ganger alike', valence: 14, size: 2, at: 'yard_nine' } }, { memory: { npc: 'npc_sq_05', tag: 'sat_beside_me', valence: 35, strength: 80 } });
-const GUILD = shEnd('guild', 'You sold the Winter Shares\' book to the guild, which paid everyone in full and kept the book.',
+const GUILD = shEnd('guild', 'I sold the Winter Shares\' book to the guild, which paid everyone in full and kept the book.',
   { news: { tag: 'rc_shares', text: 'the guild has made good the Winter Shares, every Toll, and holds the book of who owes what', valence: 2, size: 2, at: 'yard_nine' } }, { rep: { faction: 'tollmen', respect: 5 } });
-const FILLED = shEnd('filled', 'You put your own money into the Winter Shares, and two more keys on the tin.',
+const FILLED = shEnd('filled', 'I put my own money into the Winter Shares, and two more keys on the tin.',
   { news: { tag: 'rc_shares', text: 'somebody put six hundred in the Shares\' tin and had two more locks fitted to it', valence: 18, size: 2, at: 'yard_nine' } }, { memory: { npc: 'npc_sq_05', tag: 'filled_the_tin', valence: 45, strength: 90 } });
-const LEFT = shEnd('left', 'You told Perrine Vauclair that nobody was robbing her, and nothing else.',
+const LEFT = shEnd('left', 'I told Perrine Vauclair that nobody was robbing her, and nothing else.',
   { memory: { npc: 'npc_sq_05', tag: 'said_nothing', valence: 5, strength: 40 } });
 
 const COUNTED = ANY(KN('sq_sh_book'), ALL(KN('sq_sh_jide'), KN('sq_sh_nuno')), ALL(KN('sq_sh_jide'), KN('sq_sh_halt')), ALL(KN('sq_sh_nuno'), KN('sq_sh_halt')));
@@ -227,11 +227,11 @@ const d_sq_perrine: DialogueDef = {
 // ---------------------------------------------------------------- West Halt: Number Two Road
 
 const rdEnd = (v: string, text: string, ...more: Effect[]): Effect[] => [{ set: 'rc_ballast', value: v }, TEL('rc_ballast', text), ...more];
-const NAMED = rdEnd('named', 'You stopped the Line for an hour at West Halt and read out who was under Number Two Road, and who put them there.',
+const NAMED = rdEnd('named', 'I stopped the Line for an hour at West Halt and read out who was under Number Two Road, and who put them there.',
   { news: { tag: 'rc_ballast', text: 'the Line stood still for an hour while they buried the gang that built it', valence: 14, size: 3, at: 'west_halt' } }, { memory: { npc: 'npc_rc_10', tag: 'read_his_too', valence: 20, strength: 90 } });
-const BURIED = rdEnd('quiet', 'You buried eleven people at West Halt by lamplight, and told nobody who they were.',
+const BURIED = rdEnd('quiet', 'I buried eleven people at West Halt by lamplight, and told nobody who they were.',
   { memory: { npc: 'npc_rc_10', tag: 'kept_it_quiet', valence: 25, strength: 70 } });
-const BLAMED = rdEnd('guild', 'You let West Halt believe that the guild alone killed the gang under Number Two Road.',
+const BLAMED = rdEnd('guild', 'I let West Halt believe that the guild alone killed the gang under Number Two Road.',
   { news: { tag: 'rc_ballast', text: 'the guild shot eleven of its own platelayers and hid them under a siding; there is a stone', valence: -2, size: 2, at: 'west_halt' } }, { rep: { faction: 'tollmen', respect: -3 } });
 
 const WHO = KN('sq_gang_names');

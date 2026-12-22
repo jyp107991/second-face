@@ -27,18 +27,18 @@ export const q_comp_odile: QuestDef = {
     city: {
       journal: 'The buyer of Shale\'s failure is the thing that sets Shale\'s water, and Odile sold the floor the arithmetic it uses. She came all this way to tear the sheet up. She wants to see the city that bought it before she decides whether tearing it is unwinding a trade or burning a witness.',
       objectives: [
-        { id: 'gate', text: 'Get inside Meridian\'s Wall', done: { flag: 'a2_precinct_done' } },
+        { id: 'gate', text: 'Get inside Meridian\'s Wall', at: { map: 'md_precinct' }, done: { flag: 'a2_precinct_done' } },
         { id: 'sheet', text: 'Decide with Odile what the sheet is for', done: { flag: 'odile_sheet' } },
       ],
       next: [{ if: GONE, stage: 'parted' }, { if: { flag: 'odile_sheet' }, stage: 'price' }],
     },
     price: {
-      journal: 'The sheet is settled between you. Odile says she has a price for where she will stand when the guild and the farms come to blows, and that she will name it once the city has shown what it costs.',
+      journal: 'The sheet is settled between us. Odile says she has a price for where she will stand when the guild and the farms come to blows, and that she will name it once the city has shown what it costs.',
       objectives: [{ id: 'price', text: 'Hear the price Odile has been keeping', done: { flag: 'odile_price' } }],
       next: [{ if: GONE, stage: 'parted' }, { if: { flag: 'odile_price' }, stage: 'done' }],
     },
-    done: { journal: 'Odile named her price and stood where you stand. The trade she came here to unwind is as unwound as it will ever be.', end: 'done' },
+    done: { journal: 'Odile named her price and stood where I stand. The trade she came here to unwind is as unwound as it will ever be.', end: 'done' },
     burned: { journal: 'The paper room at Ninebridge burned with every sheet in it, the one record of who bought what. Odile walked back to the Span and did not look round.', end: 'failed' },
-    parted: { journal: 'Odile went back to the Span without her trade unwound, and without you.', end: 'failed' },
+    parted: { journal: 'Odile went back to the Span without her trade unwound, and without me.', end: 'failed' },
   },
 };

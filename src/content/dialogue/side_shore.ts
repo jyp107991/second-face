@@ -17,11 +17,11 @@ const BY = (v: string) => F('sq_bell_by', v);
 
 const bellEnd = (v: string, text: string, ...more: Effect[]): Effect[] => [{ set: 'ds_bell', value: v }, TEL('ds_bell', text), ...more];
 const NEWS_BELL: Effect = { news: { tag: 'ds_bell', text: 'there is a bell on the Jesty\'s roof, out of drowned Ellery, and the swell rings it, and boats come home by it in the fog', valence: 16, size: 2, at: 'hamlet_shore' } };
-const KEPT = bellEnd('kept', 'You kept Mele Tui\'s secret: the tide boat\'s master steers by a bell because she cannot see.',
+const KEPT = bellEnd('kept', 'I kept Mele Tui\'s secret: the tide boat\'s master steers by a bell because she cannot see.',
   NEWS_BELL, { memory: { npc: 'npc_ds_08', tag: 'kept_her_secret', valence: 35, strength: 85 } });
-const SHARED = bellEnd('two', 'You put two people on one tiller: Corrie Straker steers the tide boat in clear weather, and Mele Tui in fog.',
+const SHARED = bellEnd('two', 'I put two people on one tiller: Corrie Straker steers the tide boat in clear weather, and Mele Tui in fog.',
   NEWS_BELL, { memory: { npc: 'npc_ds_08', tag: 'two_on_a_tiller', valence: 40, strength: 90 } });
-const WRITTEN = bellEnd('book', 'You told Oona Brack that Mele Tui is blind, and the Book took her tiller away.',
+const WRITTEN = bellEnd('book', 'I told Oona Brack that Mele Tui is blind, and the Book took her tiller away.',
   NEWS_BELL, { memory: { npc: 'npc_ds_08', tag: 'told_the_book', valence: -35, strength: 90 } });
 
 const LIFTS = ANY(KN('sq_bell_boats'), KN('sq_bell_drums'), has(180));
@@ -242,11 +242,11 @@ const d_sq_lift: DialogueDef = {
 // ---------------------------------------------------------------- the Rigs: Goodnight, Tray Nine
 
 const earEnd = (v: string, text: string, ...more: Effect[]): Effect[] => [{ set: 'ds_ear', value: v }, TEL('ds_ear', text), ...more];
-const DARK = earEnd('dark', 'You had both wires cut in Ondine Weir\'s ear: she can hear the sea, and not the names.',
+const DARK = earEnd('dark', 'I had both wires cut in Ondine Weir\'s ear: she can hear the sea, and not the names.',
   { memory: { npc: 'npc_sq_07', tag: 'cut_both', valence: 15, strength: 70 } });
-const TURNED = earEnd('turned', 'You left Ondine Weir listening to the Concern\'s own roll, with nobody able to listen back.',
-  { news: { tag: 'ds_ear', text: 'somebody out at sea has the Window\'s own list, every night, and writes it down', valence: 8, size: 1, at: 'rigs' } }, { memory: { npc: 'npc_sq_07', tag: 'kept_the_names', valence: 40, strength: 90 } });
-const RETURNED = earEnd('returned', 'You sent the Concern back its ear, off a deaf child, for a hundred and fifty Tolls.',
+const TURNED = earEnd('turned', 'I left Ondine Weir listening to the Concern\'s own roll, with nobody able to listen back.',
+  { news: { tag: 'ds_ear', text: 'somebody out at sea has the pay office\'s own list, every night, and writes it down', valence: 8, size: 1, at: 'rigs' } }, { memory: { npc: 'npc_sq_07', tag: 'kept_the_names', valence: 40, strength: 90 } });
+const RETURNED = earEnd('returned', 'I sent the Concern back its ear, off a deaf child, for a hundred and fifty Tolls.',
   { memory: { npc: 'npc_sq_07', tag: 'sent_it_back', valence: -10, strength: 80 } });
 
 const EWAN_HERE = NOT(F('ds_ewan_dead'));
@@ -364,7 +364,7 @@ const d_sq_ondine: DialogueDef = {
       text: `There are two wires, and they are the same wire, unless you know that the one that talks is a little warmer. It is: a hair's breadth. You touch the iron to it. A spark no bigger than a grain of salt goes up between you and is gone; and somewhere on a hill a hundred miles off, a small light that has been out at sea for two years goes out too, and a clerk writes LOST. Ondine has not moved. Her lips have. "...'Flood, R.'," she murmurs. "'Tray three. Fit.'" She opens her eyes, enormous. "She's still there! They're all still there! And they don't know?" No, you say. "I'm a spy," says Ondine Weir, with the deepest satisfaction of her life.`,
       again: `"I'm a spy."`,
       interject: [
-        { companion: KES, text: `"You want the four o'clock as well," says Kes, "and I'll tell you what to listen for. She says fit for the ones who are dead. If the Letter's still drawing their ration. You write down every fit and send it up to the Lodge at Two-Twelve, and they'll count heads." She has hold of the slate and she's talking too fast. "I read them that. In the cupboard. I said fit four hundred times. It'd be nice if it — obviously it'd be nice if that were some use to somebody."`, effects: [A(KES, 12), { learn: 'sq_ear_lodge' }] },
+        { companion: KES, text: `"You want the four o'clock as well," says Kes, "and I'll tell you what to listen for. She says fit for the ones who are dead. If Bell's still drawing their ration. You write down every fit and send it up to the Lodge at Two-Twelve, and they'll count heads." She has hold of the slate and she's talking too fast. "I read them that. In the cupboard. I said fit four hundred times. It'd be nice if it — obviously it'd be nice if that were some use to somebody."`, effects: [A(KES, 12), { learn: 'sq_ear_lodge' }] },
         { companion: NINE, text: `"A registrar," Nine observes, "twelve years of age, in a lighthouse, without instruction. The Precinct employed ninety." It considers her slate. "Your sevens are a credit to you," it says, and Ondine looks at them.`, effects: [A(NINE, 4)] },
       ],
       options: [go('turned_after', 'Then you\'d better write it down for somebody.')],
@@ -560,7 +560,7 @@ export const SHORE_LAYS: Lay[] = [
     options: [ask('sq.rosa', 'I\'m looking for a boy called Finch. He\'s on tray nine.', 'sq_finch', Q(EAR))],
     nodes: {
       sq_finch: {
-        text: `"Was," says Rosa. She jerks her head at the corner, by the stove. "Arlo! He had his birthday. Under twelve, you're on the trays, picking slate off the belt, and the Window gives you milk. Twelve, you go on the men's list and you get a lamp." A boy looks up from a bowl. He is black to the eyes, with ears that stick out like handles, and his boots do not reach the floor. He gets down when he sees you are a stranger, as if you might be somebody who counts things. "I'm not late," says Arlo Finch. "I'm four o'clock. I'm off till four."`,
+        text: `"Was," says Rosa. She jerks her head at the corner, by the stove. "Arlo! He had his birthday. Under twelve, you're on the trays, picking slate off the belt, and the pay office gives you milk. Twelve, you go on the men's list and you get a lamp." A boy looks up from a bowl. He is black to the eyes, with ears that stick out like handles, and his boots do not reach the floor. He gets down when he sees you are a stranger, as if you might be somebody who counts things. "I'm not late," says Arlo Finch. "I'm four o'clock. I'm off till four."`,
         again: `"I'm not late," says Arlo Finch.`,
         effects: [{ learn: 'sq_ear_skirts' }],
         options: [go('sq_finch2', '(Tell him that somebody says goodnight to him.)')],
@@ -582,7 +582,7 @@ export const SHORE_LAYS: Lay[] = [
       },
     },
     says: [
-      { at: 'again', if: E('turned'), text: `"There's a parcel comes on the tanker now," Rosa says, pouring. She does not look at the shelf where it is. "Slates. A child's writing. Last week it had old Dunmore down as fit, two trays of bread a day, and we buried him in the autumn. Maren took it up to the Window and read it out to them." She smiles, slowly. "They went white. They think it's one of theirs that's talking."` },
+      { at: 'again', if: E('turned'), text: `"There's a parcel comes on the tanker now," Rosa says, pouring. She does not look at the shelf where it is. "Slates. A child's writing. Last week it had old Dunmore down as fit, two trays of bread a day, and we buried him in the autumn. Maren took it up to the pay office and read it out to them." She smiles, slowly. "They went white. They think it's one of theirs that's talking."` },
       { at: 'again', if: ANY(E('dark'), E('returned')), text: `"See that?" says Rosa. The bar has gone quiet. In the corner by the stove a small boy, black with coal to the eyes, with his boots off the floor, is looking at the clock. It is ten to six. His lips move. Then he gets on with his soup. "Every night," says Rosa. "I turn the pump off for it."` },
     ],
   },

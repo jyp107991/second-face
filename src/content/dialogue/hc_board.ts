@@ -25,17 +25,17 @@ const KES_LINEAGE: Cond = { all: [KES_IN, { flag: 'kes_lineage', eq: 'speak' }] 
 const ACCEPT: Effect[] = [
   { set: 'hc_offer', value: 'accepted' }, { give: 'k_hc_seat' }, { rep: { faction: 'concern', respect: 20 } },
   K(-15), N(-10), S(-10), W(-10), T(-10), I(-5), O(-3), { xp: 300 },
-  { decision: { id: 'hc_offer', text: 'You accepted the Board\'s seat: on the day you take the sash, you will sign the city\'s forecasting core over to the Concern.' } },
+  { decision: { id: 'hc_offer', text: 'I accepted the Board\'s seat: on the day I take the sash, I will sign the city\'s forecasting core over to the Concern.' } },
   { news: { tag: 'hc_offer_accepted', text: 'the designate took a seat at the Concern\'s table, they say, on Halcyon\'s hill', valence: -3, size: 7, at: 'skirts' } },
 ];
 const REFUSE: Effect[] = [
   { set: 'hc_offer', value: 'refused' }, { rep: { faction: 'concern', respect: -15 } }, K(5), N(3), S(5), W(3), { xp: 300 },
-  { decision: { id: 'hc_offer', text: 'You refused the Board\'s offer: no seat, no signature, no sale of the city\'s forecasting core.' } },
+  { decision: { id: 'hc_offer', text: 'I refused the Board\'s offer: no seat, no signature, no sale of the city\'s forecasting core.' } },
   { news: { tag: 'hc_offer_refused', text: 'the designate went up to Halcyon and said no to the Board', valence: 4, size: 7, at: 'skirts' } },
 ];
 const FEIGN: Effect[] = [
   { set: 'hc_offer', value: 'feigned' }, { give: 'k_hc_seat' }, { rep: { faction: 'concern', respect: 10 } }, O(3), N(-3), { xp: 300 },
-  { decision: { id: 'hc_offer', text: 'You told the Board yes and meant no. It gave you a seat in waiting.' } },
+  { decision: { id: 'hc_offer', text: 'I told the Board yes and meant no. It gave me a seat in waiting.' } },
 ];
 const FEIGN_CHECK = { skill: 'speech' as const, dc: 45, mods: [
   { if: { knows: 'hc_house_heard' }, dc: 10, why: 'the house heard Kes; it is listening for a lie now' },
@@ -54,17 +54,17 @@ function answers(prefix: string, next: { yes: string; no: string; feign: string;
 
 const EXPOSED: Effect[] = [
   { set: 'hc_longlived', value: 'exposed' }, { rep: { faction: 'concern', respect: -25 } }, K(10), N(5), S(5), T(5), W(5), { xp: 300 },
-  { decision: { id: 'hc_longlived', text: 'At the Board\'s ball you told Halcyon what its Board is, how old, and what it is renewed with.' } },
+  { decision: { id: 'hc_longlived', text: 'At the Board\'s ball I told Halcyon what its Board is, how old, and what it is renewed with.' } },
   { news: { tag: 'hc_board_exposed', text: 'the designate stood up at Halcyon\'s ball and told the hill that its Board is the Halverson Board from before the Burn, kept alive on the Skirts\' debtors', valence: 6, size: 9, at: 'skirts' } },
 ];
 const TO_SOTO: Effect[] = [
   { set: 'hc_longlived', value: 'soto' }, { set: 'hc_chair', value: 'retired' }, { rep: { faction: 'concern', respect: 5 } }, O(5), N(2), K(-3), { xp: 300 },
-  { decision: { id: 'hc_longlived', text: 'You gave Director Soto what she needed to retire the Chair. She chairs the Board now.' } },
+  { decision: { id: 'hc_longlived', text: 'I gave Director Soto what she needed to retire the Chair. She chairs the Board now.' } },
   { news: { tag: 'hc_chair_retired', text: 'Halcyon\'s Board retired its Chair; Director Soto chairs', valence: 0, size: 6, at: 'skirts' } },
 ];
 const KEPT: Effect[] = [
   { set: 'hc_longlived', value: 'kept' }, { xp: 200 },
-  { decision: { id: 'hc_longlived', text: 'You kept what you know about Halcyon\'s Board, and let the Board know you keep it.' } },
+  { decision: { id: 'hc_longlived', text: 'I kept what I know about Halcyon\'s Board, and let the Board know I keep it.' } },
 ];
 
 // ---------------------------------------------------------------- Director Pilar Soto
@@ -111,7 +111,7 @@ export const d_hc_soto: DialogueDef = {
       options: [back()],
     },
     war: {
-      text: '"I was twenty." She doesn\'t look away. "The Concern took the Teeth\'s free pits by force, the last time anyone tried force. The Clean went into Number Two with gas and the Board\'s lattices in their heads telling them where everyone was hiding. I was the clerk; I counted for the minutes. Four hundred and six. Children in the count." She lets that sit. "After that I spent eighty years learning to buy things. It\'s slower. Nobody has to be counted."',
+      text: '"I was twenty." She doesn\'t look away. "The Concern took the Teeth\'s free pits by force, the last time anyone tried force. The greys went into Number Two with gas and the Board\'s lattices in their heads telling them where everyone was hiding. I was the clerk; I counted for the minutes. Four hundred and six. Children in the count." She lets that sit. "After that I spent eighty years learning to buy things. It\'s slower. Nobody has to be counted."',
       again: '"Four hundred and six."',
       interject: [{ companion: ILYA, text: 'Ilya looks at her a long time. "And the ones you buy," he says. "Who counts them?" Soto meets his eyes. "Dr Qadir," she says. "Every morning."' }],
       options: [back()],
@@ -160,7 +160,7 @@ export const d_hc_soto: DialogueDef = {
       text: '"The Bridgeward girl." She doesn\'t need to look it up. "Bought, as written, from the man who sold us where she was." She lets that land on you. "Three hundred. That is what the Concern paid, and what the Concern charges. The Concern sells what it owns."',
       again: '"The Concern sells what it owns."',
       options: [
-        { id: 'soto.immy.pay', text: '(Pay three hundred.)', if: TOLLS(300), effects: [{ take: 'tolls', count: 300 }, { set: 'hc_immy', value: 'home' }, T(3), N(3), { decision: { id: 'hc_immy', text: 'You bought the girl from the Saints\' tower back from the Concern for three hundred, and she went home to Bridgeward.' } }], next: 'immy_paid' },
+        { id: 'soto.immy.pay', text: '(Pay three hundred.)', if: TOLLS(300), effects: [{ take: 'tolls', count: 300 }, { set: 'hc_immy', value: 'home' }, T(3), N(3), { decision: { id: 'hc_immy', text: 'I bought the girl from the Saints\' tower back from the Concern for three hundred, and she went home to Bridgeward.' } }], next: 'immy_paid' },
         { text: '(Not now.)', next: 'again' },
       ],
     },
@@ -183,7 +183,7 @@ export const d_hc_soto: DialogueDef = {
 const BALL_IN: Effect[] = [{ set: 'hc_ball' }, { set: 'hc_chair_invited' }, { learn: 'hc_hall_seen' }];
 const NILS_DRAWN: Effect[] = [
   { set: 'hc_nils', value: 'dead' }, K(-15), W(-5),
-  { decision: { id: 'hc_nils', text: 'Nils Haber was drawn whole for the Chair\'s renewal on the evening of the ball you attended.' } },
+  { decision: { id: 'hc_nils', text: 'Nils Haber was drawn whole for the Chair\'s renewal on the evening of the ball I attended.' } },
   { news: { tag: 'hc_nils_dead', text: 'Joran Haber\'s boy died on Halcyon\'s floor nine, drawn whole for the Chair\'s renewal before the Board\'s ball', valence: -6, size: 5, at: 'skirts' } },
 ];
 const TOAST_MODS = [
@@ -286,7 +286,7 @@ export const d_hc_chair: DialogueDef = {
       options: [{ text: '(Back.)', next: 'ball' }],
     },
     toast_fail: {
-      text: 'You raise your glass and say it, and the hall listens politely, and when you finish the Chair laughs, warmly, and says, "The designate has been to the Skirts. How kind of them to bring us the Skirts\' stories," and the hall laughs with him, relieved to be told what to do. Two of the Clean are suddenly at your elbows, courteous as waiters. The glass is taken out of your hand.',
+      text: 'You raise your glass and say it, and the hall listens politely, and when you finish the Chair laughs, warmly, and says, "The designate has been to the Skirts. How kind of them to bring us the Skirts\' stories," and the hall laughs with him, relieved to be told what to do. Two of the greys are suddenly at your elbows, courteous as waiters. The glass is taken out of your hand.',
       again: 'The hall laughing, relieved.',
       options: [{ text: '(Back.)', next: 'ball' }],
     },
@@ -346,7 +346,7 @@ export const d_hc_wray: DialogueDef = {
       options: [back()],
     },
     renew: {
-      text: '"Of course." She seems surprised that you would think otherwise. "One renews or one is reviewed. I renew. I have had three kidneys and two corneas and a great deal of skin. I know their numbers. Dr Qadir tells me, if I ask, and I always ask." She turns the glass. "I don\'t send flowers. There is nobody to send them to; the Window settles the families very generously. I think of them. That is more than they would get on the slope, where nobody thinks of anybody."',
+      text: '"Of course." She seems surprised that you would think otherwise. "One renews or one is reviewed. I renew. I have had three kidneys and two corneas and a great deal of skin. I know their numbers. Dr Qadir tells me, if I ask, and I always ask." She turns the glass. "I don\'t send flowers. There is nobody to send them to; the pay office settles the families very generously. I think of them. That is more than they would get on the slope, where nobody thinks of anybody."',
       again: '"I know their numbers."',
       interject: [{ companion: WREN, text: '"On the slope," Wren says, "they think of each other all the time. That\'s all they\'ve got." Wray looks at Wren as if a chair had spoken.', effects: [W(1)] }],
       options: [back()],
@@ -477,7 +477,7 @@ export const d_hc_chairdoor: DialogueDef = {
       ],
     },
     in: { text: 'The lock is old and good and so are you. The door swings in on firelight.', again: 'The door, open.', options: [{ text: '(Go in.)', exit: true }] },
-    pick_no: { text: 'The lens over the door turns down to look at your hands, and a voice from nowhere says, warmly, "The Chair is resting." One of the Clean is at your elbow, courteous as a waiter.', again: '"The Chair is resting."', options: [leave] },
+    pick_no: { text: 'The lens over the door turns down to look at your hands, and a voice from nowhere says, warmly, "The Chair is resting." One of the greys is at your elbow, courteous as a waiter.', again: '"The Chair is resting."', options: [leave] },
     open: {
       text: 'The door to the Chair\'s room stands open. Soto\'s people are carrying out his books in boxes.',
       again: 'The open door.',
@@ -510,8 +510,8 @@ export const d_hc_controllers: DialogueDef = {
       options: [
         { id: 'res.read', text: '(Read the console properly.)', if: { all: [{ not: { knows: 'hc_reserve_known' } }, { not: KES_IN }] }, check: { skill: 'science', dc: 60 }, effects: [{ learn: 'hc_reserve_known' }], next: 'read', fail: 'read_no', once: true },
         { id: 'res.kes', text: '(Kes reads it in the house\'s own tongue.)', if: { all: [{ not: { knows: 'hc_reserve_known' } }, KES_IN] }, effects: [{ learn: 'hc_reserve_known' }, K(1)], next: 'read' },
-        { id: 'res.take', text: '(Pull the controller out of its slot and keep it.)', if: { knows: 'hc_reserve_known' }, effects: [{ give: 'k_hc_controller' }, { set: 'hc_reserve', value: 'taken' }, W(-3), N(-2), { decision: { id: 'hc_reserve', text: 'You took the Concern\'s reserve controller for the Ashlands out of the Chair\'s console.' } }], next: 'taken' },
-        { id: 'res.burn', text: '(Burn the console: nobody on this hill wakes the Ashlands again.)', if: { knows: 'hc_reserve_known' }, effects: [{ set: 'hc_reserve', value: 'burned' }, W(5), S(5), K(3), { rep: { faction: 'concern', respect: -10 } }, { decision: { id: 'hc_reserve', text: 'You burned the Chair\'s console: the Concern can no longer wake the Ashlands\' reserve from Halcyon.' } }], next: 'burned' },
+        { id: 'res.take', text: '(Pull the controller out of its slot and keep it.)', if: { knows: 'hc_reserve_known' }, effects: [{ give: 'k_hc_controller' }, { set: 'hc_reserve', value: 'taken' }, W(-3), N(-2), { decision: { id: 'hc_reserve', text: 'I took the Concern\'s reserve controller for the Ashlands out of the Chair\'s console.' } }], next: 'taken' },
+        { id: 'res.burn', text: '(Burn the console: nobody on this hill wakes the Ashlands again.)', if: { knows: 'hc_reserve_known' }, effects: [{ set: 'hc_reserve', value: 'burned' }, W(5), S(5), K(3), { rep: { faction: 'concern', respect: -10 } }, { decision: { id: 'hc_reserve', text: 'I burned the Chair\'s console: the Concern can no longer wake the Ashlands\' reserve from Halcyon.' } }], next: 'burned' },
         leave,
       ],
     },
@@ -579,7 +579,7 @@ export const d_hc_ono: DialogueDef = {
       options: [
         { id: 'ono.line2', text: 'Ninety years of the same line.', if: { not: { seen: 'ono.line' } }, next: 'line' },
         { id: 'ono.core', text: 'What\'s behind the core door?', if: { not: { seen: 'ono.core' } }, next: 'core' },
-        { id: 'ono.leave', text: 'Walk me past the guard.', if: { all: [{ seen: 'ono.core' }, { not: { flag: 'hc_ono_leave' } }, { not: { seen: 'ono.leave' } }] }, check: { skill: 'speech', dc: 45, mods: [{ if: KES_IN, dc: -10, why: 'Kes keeps the Window\'s end of the grid, and Ono knows it' }, { if: { knows: 'hc_line_door' }, dc: -5, why: 'you know what the line burns into every chip' }] }, effects: [{ set: 'hc_ono_leave' }], next: 'walked', fail: 'no' },
+        { id: 'ono.leave', text: 'Walk me past the guard.', if: { all: [{ seen: 'ono.core' }, { not: { flag: 'hc_ono_leave' } }, { not: { seen: 'ono.leave' } }] }, check: { skill: 'speech', dc: 45, mods: [{ if: KES_IN, dc: -10, why: 'Kes keeps the pay office\'s end of the grid, and Ono knows it' }, { if: { knows: 'hc_line_door' }, dc: -5, why: 'you know what the line burns into every chip' }] }, effects: [{ set: 'hc_ono_leave' }], next: 'walked', fail: 'no' },
         bye,
       ],
     },
@@ -602,7 +602,7 @@ export const d_hc_coredoor: DialogueDef = {
   id: 'd_hc_coredoor', owner: 'narrator', start: [{ node: 'door' }],
   nodes: {
     door: {
-      text: 'A steel door at the gallery\'s end with no plate on it at all, and one of the Clean in front of it who has been told not to look at anything but the door. Through it, through the floor, through your boots: a hum, low and steady, like somebody holding a note.',
+      text: 'A steel door at the gallery\'s end with no plate on it at all, and one of the greys in front of it who has been told not to look at anything but the door. Through it, through the floor, through your boots: a hum, low and steady, like somebody holding a note.',
       again: 'The core door, and the hum.',
       options: [
         { id: 'core.kes', text: '(Kes walks up to the door as if it were hers.)', if: { all: [KES_IN, { not: { flag: 'hc_core_door' } }] }, effects: [GOTO('hc_works', 'core')], exit: true, repeat: true },
@@ -652,8 +652,8 @@ export const d_hc_lawal: DialogueDef = {
     },
     what: {
       text: [
-        { if: { flag: 'hs_leash_sold' }, text: '"The leash." He says it plainly; he has had forty-one years to find the plain word. "Every piece of the Concern\'s chrome has a door in it and a channel behind the door, and the channel comes here, into the lattice in my spine. I see whoever wears it. When the Window says so, I make a limb heavy, or a hand quiet. Jun Baek\'s arm at the Pond; I know it by its hum. When his balance falls behind, I put it to sleep, and I hear him swear." He breathes. "After the Scald the Board would not trust its leash to a machine. Machines do what they\'re told. A man can be made to, which isn\'t the same, and the Board likes the difference." Then: "A patch came down the channel a while ago. A door in a grid-hand\'s port, shut from this end, because somebody sold it. They had me do it. I felt her go dark and stay dark. I\'m sorry for whoever she was."' },
-        { text: '"The leash." He says it plainly; he has had forty-one years to find the plain word. "Every piece of the Concern\'s chrome has a door in it and a channel behind the door, and the channel comes here, into the lattice in my spine. I see whoever wears it. When the Window says so, I make a limb heavy, or a hand quiet. Jun Baek\'s arm at the Pond; I know it by its hum. When his balance falls behind, I put it to sleep, and I hear him swear." He breathes. "After the Scald the Board would not trust its leash to a machine. Machines do what they\'re told. A man can be made to, which isn\'t the same, and the Board likes the difference."' },
+        { if: { flag: 'hs_leash_sold' }, text: '"The leash." He says it plainly; he has had forty-one years to find the plain word. "Every piece of the Concern\'s chrome has a door in it and a channel behind the door, and the channel comes here, into the lattice in my spine. I see whoever wears it. When the pay office says so, I make a limb heavy, or a hand quiet. Jun Baek\'s arm at the Pond; I know it by its hum. When his balance falls behind, I put it to sleep, and I hear him swear." He breathes. "After the Scald the Board would not trust its leash to a machine. Machines do what they\'re told. A man can be made to, which isn\'t the same, and the Board likes the difference." Then: "A patch came down the channel a while ago. A door in a grid-hand\'s port, shut from this end, because somebody sold it. They had me do it. I felt her go dark and stay dark. I\'m sorry for whoever she was."' },
+        { text: '"The leash." He says it plainly; he has had forty-one years to find the plain word. "Every piece of the Concern\'s chrome has a door in it and a channel behind the door, and the channel comes here, into the lattice in my spine. I see whoever wears it. When the pay office says so, I make a limb heavy, or a hand quiet. Jun Baek\'s arm at the Pond; I know it by its hum. When his balance falls behind, I put it to sleep, and I hear him swear." He breathes. "After the Scald the Board would not trust its leash to a machine. Machines do what they\'re told. A man can be made to, which isn\'t the same, and the Board likes the difference."' },
       ],
       again: '"A man can be made to."',
       interject: [
@@ -663,7 +663,7 @@ export const d_hc_lawal: DialogueDef = {
       options: [back()],
     },
     why: {
-      text: '"A contract." He almost laughs. "Tenure. A flat on the terraces for my wife and my two girls, our paper void, a citizen\'s place for each of them. I was a grid-hand at the Window like your Kes, and I had found a door, like your Kes, and the Board made me an offer. Page thirty." He looks at nothing. "My wife died twenty years ago, up here, renewed twice and then not. My girls are fifty and forty-eight and look thirty, and they haven\'t come down to the works in twenty years. I don\'t blame them. I wouldn\'t visit this either."',
+      text: '"A contract." He almost laughs. "Tenure. A flat on the terraces for my wife and my two girls, our paper void, a citizen\'s place for each of them. I was a grid-hand at the pay office like your Kes, and I had found a door, like your Kes, and the Board made me an offer. Page thirty." He looks at nothing. "My wife died twenty years ago, up here, renewed twice and then not. My girls are fifty and forty-eight and look thirty, and they haven\'t come down to the works in twenty years. I don\'t blame them. I wouldn\'t visit this either."',
       again: '"Page thirty."',
       effects: [{ learn: 'hc_kes_clause' }],
       options: [back()],
@@ -677,10 +677,10 @@ export const d_hc_lawal: DialogueDef = {
       text: 'Femi waits. The cabinets breathe. The hum goes on, and you understand now that it is him, holding a note he has held for forty-one years.',
       again: 'Femi, waiting.',
       options: [
-        { id: 'lawal.hold', text: '(Hold his head while he burns it himself.)', check: { skill: 'speech', dc: 50, mods: [{ if: KES_IN, dc: -10, why: 'Kes takes his other hand' }, { if: { skill: 'medicine', gte: 50 }, dc: -5, why: 'you know how to hold someone through pain' }] }, once: true, effects: [...CUT('keeper', 'You held the keeper\'s head while he burned the Concern\'s channel out of himself. Every Concern piece in the Reach lost its voice.'), { set: 'hc_lawal', value: 'free' }, K(5)], next: 'held', fail: 'hold_no' },
+        { id: 'lawal.hold', text: '(Hold his head while he burns it himself.)', check: { skill: 'speech', dc: 50, mods: [{ if: KES_IN, dc: -10, why: 'Kes takes his other hand' }, { if: { skill: 'medicine', gte: 50 }, dc: -5, why: 'you know how to hold someone through pain' }] }, once: true, effects: [...CUT('keeper', 'I held the keeper\'s head while he burned the Concern\'s channel out of himself. Every Concern piece in the Reach lost its voice.'), { set: 'hc_lawal', value: 'free' }, K(5)], next: 'held', fail: 'hold_no' },
         { id: 'lawal.kes', text: '(Kes. Ride the channel and burn it from inside, round him.)', if: { all: [KES_IN, KES_JOINED] }, next: 'kes_ride' },
-        { id: 'lawal.seize', text: '(Cut the keeper\'s key out of the chair. Hold the leash yourself.)', effects: [{ give: 'k_hc_leash_key' }, { set: 'hc_leash', value: 'seized' }, { set: 'leash_holder', value: 'player' }, { set: 'hc_lawal', value: 'free' }, K(-10), S(-5), N(-5), { rep: { faction: 'concern', fear: 20 } }, { decision: { id: 'hc_leash', text: 'You cut the keeper\'s key out of his chair. Every Concern piece in the Reach answers to you.' } }], next: 'seized' },
-        { id: 'lawal.leave', text: '(Leave it. Leave him.)', effects: [{ set: 'hc_leash', value: 'left' }, K(-10), S(-10), { decision: { id: 'hc_leash', text: 'You left the Concern\'s leash in its keeper\'s spine, where you found it.' } }], next: 'left' },
+        { id: 'lawal.seize', text: '(Cut the keeper\'s key out of the chair. Hold the leash yourself.)', effects: [{ give: 'k_hc_leash_key' }, { set: 'hc_leash', value: 'seized' }, { set: 'leash_holder', value: 'player' }, { set: 'hc_lawal', value: 'free' }, K(-10), S(-5), N(-5), { rep: { faction: 'concern', fear: 20 } }, { decision: { id: 'hc_leash', text: 'I cut the keeper\'s key out of his chair. Every Concern piece in the Reach answers to me.' } }], next: 'seized' },
+        { id: 'lawal.leave', text: '(Leave it. Leave him.)', effects: [{ set: 'hc_leash', value: 'left' }, K(-10), S(-10), { decision: { id: 'hc_leash', text: 'I left the Concern\'s leash in its keeper\'s spine, where I found it.' } }], next: 'left' },
         { text: '(Not yet.)', next: 'again' },
       ],
     },
@@ -759,9 +759,9 @@ export const d_hc_trunk: DialogueDef = {
       text: 'The trunk: a cabinet the size of a car at the end of the core where every cable in the room comes together before it goes into the chair. A console on its face with the closed eye, and a maintenance locker with a red stripe: CUTTING CHARGES — AUTHORISED STAFF.',
       again: 'The trunk, where every cable meets.',
       options: [
-        { id: 'trunk.burn', text: '(Burn the channel from the console.)', if: { all: [LEASH_OPEN, { not: { seen: 'trunk.burn' } }] }, check: { skill: 'science', dc: 60 }, effects: [...CUT('console', 'You burned the Concern\'s channel from the grid core\'s trunk, and it went through its keeper and killed him. Every Concern piece in the Reach lost its voice.'), { set: 'hc_lawal', value: 'dead' }, K(5)], next: 'burned', fail: 'burn_no' },
-        { id: 'trunk.blow', text: '(Set the cutting charges on the trunk and blow it.)', if: { all: [LEASH_OPEN, { not: { seen: 'trunk.blow' } }] }, check: { skill: 'explosives', dc: 50 }, effects: [...CUT('blow', 'You blew the grid core\'s trunk. The keeper died in his chair, the Clean came running, and every Concern piece in the Reach lost its voice.'), { set: 'hc_lawal', value: 'dead' }, { set: 'hc_alarm' }], next: 'blown', fail: 'blow_no' },
-        { id: 'trunk.key', text: '(Put the keeper\'s key into the console and burn the channel with it.)', if: { all: [{ item: 'k_hc_leash_key' }, { flag: 'hc_leash', eq: 'seized' }] }, effects: [{ take: 'k_hc_leash_key' }, ...CUT('key', 'You burned the Concern\'s channel with the keeper\'s key you had cut out of his chair. Every Concern piece in the Reach lost its voice.'), K(15)], next: 'keyed' },
+        { id: 'trunk.burn', text: '(Burn the channel from the console.)', if: { all: [LEASH_OPEN, { not: { seen: 'trunk.burn' } }] }, check: { skill: 'science', dc: 60 }, effects: [...CUT('console', 'I burned the Concern\'s channel from the grid core\'s trunk, and it went through its keeper and killed him. Every Concern piece in the Reach lost its voice.'), { set: 'hc_lawal', value: 'dead' }, K(5)], next: 'burned', fail: 'burn_no' },
+        { id: 'trunk.blow', text: '(Set the cutting charges on the trunk and blow it.)', if: { all: [LEASH_OPEN, { not: { seen: 'trunk.blow' } }] }, check: { skill: 'explosives', dc: 50 }, effects: [...CUT('blow', 'I blew the grid core\'s trunk. The keeper died in his chair, the greys came running, and every Concern piece in the Reach lost its voice.'), { set: 'hc_lawal', value: 'dead' }, { set: 'hc_alarm' }], next: 'blown', fail: 'blow_no' },
+        { id: 'trunk.key', text: '(Put the keeper\'s key into the console and burn the channel with it.)', if: { all: [{ item: 'k_hc_leash_key' }, { flag: 'hc_leash', eq: 'seized' }] }, effects: [{ take: 'k_hc_leash_key' }, ...CUT('key', 'I burned the Concern\'s channel with the keeper\'s key I had cut out of his chair. Every Concern piece in the Reach lost its voice.'), K(15)], next: 'keyed' },
         leave,
       ],
     },
@@ -772,7 +772,7 @@ export const d_hc_trunk: DialogueDef = {
     },
     burn_no: { text: 'The console takes your commands and gives them back to you, politely, one at a time, refused. On the chair, without turning his head, Femi says, "It knows me better than it knows you. It won\'t let you hurt me by accident."', again: 'Refused, politely.', options: [leave] },
     blown: {
-      text: 'The charges are made for cutting steel and they cut it. The trunk goes up in a white flash that turns the core to noon, and the aisles go dark, and every door in the Reach loses its voice at once, and the keeper dies in his chair before the smoke reaches him. Then bells, everywhere, and boots on the gallery, and the Clean remembering what they are for.',
+      text: 'The charges are made for cutting steel and they cut it. The trunk goes up in a white flash that turns the core to noon, and the aisles go dark, and every door in the Reach loses its voice at once, and the keeper dies in his chair before the smoke reaches him. Then bells, everywhere, and boots on the gallery, and the greys remembering what they are for.',
       again: 'The blown trunk, and bells.',
       options: afterCut('trunk.blown.done'),
     },

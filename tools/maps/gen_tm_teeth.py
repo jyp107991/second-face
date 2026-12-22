@@ -222,7 +222,7 @@ npcs = [
     # and in the bunkhouse once they are down
     {'def': 'npc_tm_06', 'x': 5, 'y': 47, 'facing': 1, 'schedule': [], 'if': FAMILY_IN},
     {'def': 'npc_tm_07', 'x': 5, 'y': 48, 'facing': 1, 'schedule': [], 'if': {'flag': 'tm_family_in'}},
-    # the Clean, at the switchback on the nights the family is due, while the arrangement runs
+    # the greys, at the switchback on the nights the family is due, while the arrangement runs
     {'def': 'npc_tm_g1', 'x': 24, 'y': 15, 'facing': 0, 'schedule': [], 'dialogue': 'd_tm_clean', 'if': CLEAN_WAITING},
     {'def': 'npc_tm_g2', 'x': 26, 'y': 16, 'facing': 3, 'schedule': [], 'dialogue': 'd_tm_clean', 'if': CLEAN_WAITING},
 ]

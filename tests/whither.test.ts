@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DIALOGUES, MAPS, NPCS, QUESTS } from '../src/content';
-import { names, whither } from '../tools/port/whither';
+import { names, NOWHERE, validatePlaces, whither } from '../tools/port/whither';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const quest = (objectives: any[]) => ({ q: { id: 'q', stages: { s: { objectives } } } }) as any;
@@ -39,5 +39,25 @@ describe('where an objective is met', () => {
       expect((MAPS as any)[v.map], k).toBeDefined();
       if (v.npc) expect((MAPS as any)[v.map].npcs.some((n: any) => n.def === v.npc), k).toBe(true);
     }
+  });
+  it('is owed by every objective the main story requires, or its reason is on the list', () => {
+    expect(validatePlaces({ quests: QUESTS, dialogues: DIALOGUES, npcs: NPCS, maps: MAPS } as any)).toEqual([]);
+    expect(Object.keys(NOWHERE).length).toBeLessThan(6);
+    const faults = (o: any, critical = true, list = {}) => { const quests = quest([{ id: 'o', ...o }]); quests.q.critical = critical; return validatePlaces({ ...world, quests } as any, list); };
+    const lost = { text: 'Learn it', done: { knows: 'both' } };
+    expect(faults(lost)).toHaveLength(1);
+    expect(faults({ ...lost, at: { map: 'town' } })).toEqual([]);
+    expect(faults({ ...lost, optional: true })).toEqual([]);
+    expect(faults(lost, false)).toEqual([]);
+    expect(faults(lost, true, { 'q/s/o': 'read anywhere' })).toEqual([]);
+    expect(faults({ text: 'Tell Mags', done: { flag: 'told' } }, true, { 'q/s/o': 'stale' })).toHaveLength(1);
+    expect(faults({ ...lost, at: { map: 'town' } }, true, { 'q/s/gone': 'stale' })).toHaveLength(1);
+  });
+  it('given by hand is on the map, and marks nobody whom the words do not name', () => {
+    const faults = (at: any, text = 'Tell Mags') => validatePlaces({ ...world, quests: quest([{ id: 'o', text, done: { knows: 'both' }, at }]) } as any, {});
+    expect(faults({ map: 'town', npc: 'n1' })).toEqual([]);
+    expect(faults({ map: 'moon' })).toHaveLength(1);
+    expect(faults({ map: 'town', npc: 'n2' }, 'Tell Pike')).toHaveLength(1);
+    expect(faults({ map: 'town', npc: 'n1' }, 'Tell the one who knows')).toHaveLength(1);
   });
 });

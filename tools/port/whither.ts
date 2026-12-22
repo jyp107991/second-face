@@ -139,3 +139,30 @@ export function whither(c: Content): Map<string, Whither> {
   }
   return out;
 }
+
+/** Main-story objectives that are met nowhere in particular, each with its reason. */
+export const NOWHERE: Record<string, string> = {
+  'q_a3_order/post/read': 'the order is carried in the pack and read wherever the player is; its words say so',
+};
+
+/** What a required objective of the main story owes the player: a place to go, or a reason on the list why there is none. And a
+ * place given by hand is one the game has, with nobody marked whom the words do not name. */
+export function validatePlaces(c: Content, nowhere: Record<string, string> = NOWHERE): string[] {
+  const at = whither(c);
+  const out: string[] = [];
+  const met = new Set<string>();
+  for (const q of Object.values(c.quests)) for (const [sid, s] of Object.entries(q.stages)) for (const o of s.objectives ?? []) {
+    const id = `${q.id}/${sid}/${o.id}`;
+    if (o.at) {
+      const m = c.maps[o.at.map];
+      if (!m) out.push(`objective ${id}: no map "${o.at.map}"`);
+      else if (o.at.npc && !(m.npcs ?? []).some((n: any) => n.def === o.at!.npc)) out.push(`objective ${id}: "${o.at.npc}" is not on ${o.at.map}`);
+      if (o.at.npc && c.npcs[o.at.npc] && !names(o.text, c.npcs[o.at.npc])) out.push(`objective ${id}: marks ${o.at.npc}, whom its words do not name`);
+    }
+    if (!q.critical || o.optional || o.hidden) continue;
+    if (nowhere[id] !== undefined) { met.add(id); if (at.has(id)) out.push(`objective ${id}: has a place, and is still listed as having none`); continue; }
+    if (!at.has(id)) out.push(`objective ${id}: "${o.text}" is asked by the main story and says no place (give it \`at\`, or list it in NOWHERE with the reason)`);
+  }
+  for (const id of Object.keys(nowhere)) if (!met.has(id)) out.push(`objective ${id}: listed as having no place, and is no objective the main story requires`);
+  return out;
+}

@@ -309,7 +309,7 @@ const d_sq_table: DialogueDef = {
     lie_ii: {
       text: `It's a good thick coat. It smells of flour. He sees you come up the bank with it, and he sees which coat it is; and he starts to get up, and there isn't anywhere to go. You tell him who sent it. You tell him what she said. Below you they have begun on the singing. "Does she —?" says Hob. No, you tell him. She doesn't know. She just thought you'd be cold. He takes it out of your hands, because you're holding it out. He doesn't put it on. You leave him with it. When you get back down to the table everybody is laughing, and Wenna Doran has saved you a corner piece, and she says, "There. Was he pleased?"`,
       again: `"Was he pleased?"`,
-      effects: tableEnd('lie', 'You looked Wenna Doran in the face and told her that he wasn\'t there, and it was a lovely wedding.',
+      effects: tableEnd('lie', 'I looked Wenna Doran in the face and told her that he wasn\'t there, and it was a lovely wedding.',
         { news: { tag: 'a3_table', text: 'there was a wedding at Exit Fourteen, Dogs and Shale at the one table, and not a cross word all night', valence: 10, size: 3, at: 'shale' } }, { memory: { npc: 'npc_rd_g4', tag: 'brought_him_the_coat', valence: -20, strength: 90 } }, { rep: { faction: 'rust_dogs', respect: 2 } }),
       interject: [
         { companion: TAMSIN, text: `Tamsin has not eaten her cake. "You told her that he wasn't here," she says. "She asked you." She pushes the plate at you across the plank; it's quite a gentle push. "You're really good at it," says Tamsin. "I couldn't even tell."`, effects: [A(TAMSIN, -12)] },
@@ -328,7 +328,7 @@ const d_sq_table: DialogueDef = {
     away: {
       text: `The stone is up to your knee. There's a 14 on the east side of it, and on the west there was once something else, and the wind has had it. It is five in the morning, and there is frost. They have come from the two ends of the road, one with a bundle and the other with a bucket: "I didn't know what to bring," says Lew. Nobody else is there, unless you count a goat. They stand on either side of the painted line, looking at each other. "You knew," says Tansy. "Yes," says Lew. "You ate his dinner." "You'd saved me a chair," Lew says. She starts to cry then, at last, extremely loudly, and it brings her over the line without noticing; and that, as you point out to them, is all that a Dog has to do.`,
       again: `"You'd saved me a chair."`,
-      effects: tableEnd('away', 'Tansy and Lew Doran were married at a milestone at five in the morning, with nobody there but you and a goat.',
+      effects: tableEnd('away', 'Tansy and Lew Doran were married at a milestone at five in the morning, with nobody there but me and a goat.',
         { news: { tag: 'a3_table', text: 'there was a table laid for forty at Exit Fourteen, and the two it was laid for had gone off up the Line at dawn', valence: 2, size: 3, at: 'shale' } }, { memory: { npc: 'npc_sq_26', tag: 'stood_witness', valence: 45, strength: 90 } }),
       interject: [
         { companion: NINE, text: `"Witnessed," says Nine, and gives them each a copy. It has ruled the lines itself. Under 'Place' it has put 'Fourteen', and then, after some thought, 'or not'.`, effects: [A(NINE, 6)] },

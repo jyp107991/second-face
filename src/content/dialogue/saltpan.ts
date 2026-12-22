@@ -55,7 +55,7 @@ export const d_sp_hound: DialogueDef = {
       effects: [{ learn: 'sp_controller_pairs' }, { lead: 'l_hound_controller' }],
       options: [
         { id: 'hound.wake', text: '(Tell it to stand, and follow, and keep Shale.)', check: { skill: 'science', dc: 40, mods: [{ if: { item: 'k_convoy_manifest' }, dc: -10, why: 'the manifest names what it is' }, { if: { knows: 'sp_hound_make' }, dc: -5, why: 'you know whose it was' }] }, next: 'woken', fail: 'wake_no' },
-        { id: 'hound.sleep', text: '(Tell it to stay. Keep the controller.)', effects: [{ set: 'hound_outcome', value: 'kept' }, { set: 'hound_kept' }, { decision: { id: 'hound_kept', text: 'You left the machine on the pan sleeping and kept its controller.' } }, { xp: 60 }], next: 'kept' },
+        { id: 'hound.sleep', text: '(Tell it to stay. Keep the controller.)', effects: [{ set: 'hound_outcome', value: 'kept' }, { set: 'hound_kept' }, { decision: { id: 'hound_kept', text: 'I left the machine on the pan sleeping and kept its controller.' } }, { xp: 60 }], next: 'kept' },
         { text: '(Put it away.)', exit: true },
       ],
     },
@@ -65,7 +65,7 @@ export const d_sp_hound: DialogueDef = {
         { companion: TAMSIN, text: '"It\'s looking at me." Tamsin has put you between her and it and doesn\'t pretend she hasn\'t. "Rust it. Tell it to look somewhere else."' },
         { companion: WREN, text: '"Shale\'s going to love that," Wren says. "Right up until it looks at them."' },
       ],
-      effects: [{ set: 'hound_outcome', value: 'shale' }, { set: 'hound_for_shale' }, { set: 'hound_awake' }, { take: 'k_hound_controller' }, { decision: { id: 'hound_for_shale', text: 'You woke the machine on the pan and sent it to keep Shale.' } }, { news: { tag: 'hound_in_shale', text: 'a grey machine the size of a dog walked into Shale at the salt-cut stranger\'s heel and sat down in the sheriff\'s yard', valence: 10, size: 9, at: 'shale' } }, { rep: { faction: 'shale_militia', respect: 15 } }, { xp: 150 }],
+      effects: [{ set: 'hound_outcome', value: 'shale' }, { set: 'hound_for_shale' }, { set: 'hound_awake' }, { take: 'k_hound_controller' }, { decision: { id: 'hound_for_shale', text: 'I woke the machine on the pan and sent it to keep Shale.' } }, { news: { tag: 'hound_in_shale', text: 'a grey machine the size of a dog walked into Shale at the salt-cut stranger\'s heel and sat down in the sheriff\'s yard', valence: 10, size: 9, at: 'shale' } }, { rep: { faction: 'shale_militia', respect: 15 } }, { xp: 150 }],
       options: [{ text: '(Walk.)', exit: true }],
     },
     wake_no: { text: 'The slab goes dark in your hand. The head lowers the inch it had lifted. Whatever you said, it was not the word, and it has gone back to waiting for someone who knows it.', effects: [{ time: 20 }], options: [{ text: '(Put it away.)', exit: true }] },

@@ -218,7 +218,7 @@ const GIVEN: Laid[] = [
     id: 'soto.tenure', faction: 'concern', rank: 'tenure',
     when: ALL(NEXT('concern', 'tenure', 'contract'), F('hc_offer', 'accepted')),
     ask: 'A seat in waiting. What is it while it waits?',
-    says: '"Tenure." She has the paper ready, which tells you how long she has had it ready. "No term, no renewal. The Clean answer to you as they answer to me, the Chair\'s door is not locked to you, and nor is anybody\'s pass, if you ask me for it. In the Skirts they will spit when you go by. I would, if I were them."',
+    says: '"Tenure." She has the paper ready, which tells you how long she has had it ready. "No term, no renewal. The greys answer to you as they answer to me, the Chair\'s door is not locked to you, and nor is anybody\'s pass, if you ask me for it. In the Skirts they will spit when you go by. I would, if I were them."',
     take: '(Sign.)',
     then: 'She reads your name upside down as you write it, and puts the cap back on her own pen. "Colleague," she says, and does not seem to like how easily it comes.',
   }),
@@ -278,7 +278,7 @@ const rides = (tree: string, node: string, from: string, says: string): Laid => 
 
 const TICKET: Effect[] = [
   { give: 'k_pass_stamped' }, { set: 'th_admitted' }, { set: 'th_passed' },
-  { decision: { id: 'th_ticket', text: 'You passed Tollhouse 9 on a guild ticket.' } }, { xp: 60 },
+  { decision: { id: 'th_ticket', text: 'I passed Tollhouse 9 on a guild ticket.' } }, { xp: 60 },
 ];
 
 const OPENED: Laid[] = [

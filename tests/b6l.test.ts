@@ -326,7 +326,7 @@ describe('B6l: the Concern\'s officer always offers its paper; taken, carried, r
     expect(rh.view()!.passives[0].text).toContain('You told the Board no');
   });
 
-  it('the terms are worse for a designate the Shift marked and the Clean shut out, and said so', () => {
+  it('the terms are worse for a designate the Shift marked and the greys shut out, and said so', () => {
     const h = close('hostile');
     const r = go(talk('d_a3_quill', h.g, h.q), h, ['And what is in it for me?']);
     expect(r.view()!.text).toContain('The seat is withdrawn');

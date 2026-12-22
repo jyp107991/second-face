@@ -18,7 +18,7 @@ export const q_comp_nine: QuestDef = {
       journal: 'Nine wants to know who owns it. The charter says the city, and the city has never signed anything. Every asset in Meridian has an entry in the register with an owner on it, and the one entry Nine may not read is its own. The register is public: the records terminal shows it, and the desk warden prints any entry for the price of the paper.',
       objectives: [
         { id: 'read', text: 'Read Nine\'s entry in the asset register', done: { flag: 'nine_title_read' } },
-        { id: 'deed', text: 'Get a deed made: witnessed by the captain, bought at the desk, or written', done: { flag: 'nine_deed_made' } },
+        { id: 'deed', text: 'Get a deed made: witnessed by the captain, bought at the desk, or written', at: { map: 'md_precinct' }, done: { flag: 'nine_deed_made' } },
       ],
       next: [{ if: { flag: 'nine_deed_made' }, stage: 'name' }],
     },

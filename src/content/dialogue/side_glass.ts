@@ -17,9 +17,9 @@ const K = (v: string) => F('an_keep', v);
 const regEnd = (v: string, text: string, ...more: Effect[]): Effect[] => [{ set: 'an_register', value: v }, TEL('an_register', text), ...more];
 const SCHOOL = regEnd('school', 'Stallard Primary has a teacher and nine pupils, for the first time in ninety years, and dinner is at twelve.',
   { news: { tag: 'an_register', text: 'there is a school at Spindle, on the glass, with a teacher and a hot dinner, and it takes anybody\'s children', valence: 20, size: 3, at: 'spindle' } }, { memory: { npc: 'npc_sq_08', tag: 'opened_the_school', valence: 45, strength: 90 } });
-const ROSE = regEnd('rose', 'You taught Spindle to answer to thirty-one dead children\'s names, and every one of them is fed.',
+const ROSE = regEnd('rose', 'I taught Spindle to answer to thirty-one dead children\'s names, and every one of them is fed.',
   { news: { tag: 'an_register', text: 'they eat hot dinners at Spindle, out of a wall, and will not say how', valence: 10, size: 2, at: 'spindle' } }, { memory: { npc: 'npc_sq_08', tag: 'taught_them_all', valence: 30, strength: 80 } });
-const STORE = regEnd('store', 'You broke open the old school\'s store and shared it out, and the wall has not spoken since.',
+const STORE = regEnd('store', 'I broke open the old school\'s store and shared it out, and the wall has not spoken since.',
   { news: { tag: 'an_register', text: 'Spindle has found four years of school dinners in a cellar and is eating them', valence: 8, size: 2, at: 'spindle' } }, { memory: { npc: 'npc_sq_08', tag: 'broke_the_wall', valence: 5, strength: 60 } });
 
 const d_sq_sabela: DialogueDef = {
@@ -344,11 +344,11 @@ const d_sq_office: DialogueDef = {
 const keepEnd = (v: string, text: string, ...more: Effect[]): Effect[] => [{ set: 'an_keep', value: v }, TEL('an_keep', text), ...more];
 const BILL = keepEnd('bill', 'The Concern owed Radu Ilie for twenty-eight years\' keep of its hound, and left it with him in settlement.',
   { news: { tag: 'an_keep', text: 'the Concern came for the hound-keeper\'s hound, and was handed a bill', valence: 14, size: 2, at: 'spindle' } }, { rep: { faction: 'concern', respect: 3 } });
-const WALK = keepEnd('walk', 'You let Pidge settle whose she was, and she got up and went home.',
+const WALK = keepEnd('walk', 'I let Pidge settle whose she was, and she got up and went home.',
   { news: { tag: 'an_keep', text: 'they tried a hound for its life at Spindle, and it walked off after its master', valence: 16, size: 2, at: 'spindle' } });
-const BOUGHT = keepEnd('bought', 'You bought a border hound from the Concern, with a receipt, and gave the receipt to the man who loved it.',
+const BOUGHT = keepEnd('bought', 'I bought a border hound from the Concern, with a receipt, and gave the receipt to the man who loved it.',
   { news: { tag: 'an_keep', text: 'somebody paid the Concern four hundred Tolls for a hound that already lived there', valence: 10, size: 1, at: 'spindle' } });
-const FOUGHT = keepEnd('fight', 'You fought the Concern\'s assessor on the Spindle road, over a hound.',
+const FOUGHT = keepEnd('fight', 'I fought the Concern\'s assessor on the Spindle road, over a hound.',
   { news: { tag: 'an_keep', text: 'the Concern sent three to Spindle for a hound, and there was shooting on the road', valence: -8, size: 3, at: 'spindle' } }, { set: 'an_keep_fight' }, { rep: { faction: 'concern', respect: -10, fear: 5 } }, A(ILYA, 2), A(ASH, -5), A(NINE, -4), { event: 'combat' });
 const PIDGE_OPEN = Q(KEEP);
 

@@ -32,16 +32,16 @@ export const q_an_kelso: QuestDef = {
     shut: {
       journal: 'Four names on Spindle\'s board have not been ticked since the spring: pickers who went to Kelso, the army\'s dead base on the March, and did not come back. The weigher has shut Kelso. A Concern contractor at Spindle wants a guide into the hall under its apron.',
       objectives: [
-        { id: 'how', text: 'Find out what killed the four at Kelso', done: { knows: 'an_card_known' } },
+        { id: 'how', text: 'Find out what killed the four at Kelso', at: { map: 'an_kelso' }, done: { knows: 'an_card_known' } },
         { id: 'what', text: 'Find out what Kelso is keeping', done: { any: [{ knows: 'an_reserve_known' }, { knows: 'an_lt_met' }] } },
-        { id: 'why', text: 'Find out what the Concern wants there', done: { knows: 'an_concern_known' }, optional: true },
+        { id: 'why', text: 'Find out what the Concern wants there', at: { map: 'an_kelso' }, done: { knows: 'an_concern_known' }, optional: true },
       ],
       next: [...KELSO_ENDS, { if: { any: [{ knows: 'an_reserve_known' }, { knows: 'an_lt_met' }] }, stage: 'reserve' }],
     },
     reserve: {
       journal: 'Under Kelso\'s apron, in a hall, the command unit of a sleeping army: four hundred and twelve border hounds in their cradles in a valley past Saddleback, held dormant for ninety years until a lawful command comes. The Concern wants the unit brought home intact.',
       objectives: [
-        { id: 'how', text: 'Find out what killed the four at Kelso', done: { knows: 'an_card_known' }, optional: true },
+        { id: 'how', text: 'Find out what killed the four at Kelso', at: { map: 'an_kelso' }, done: { knows: 'an_card_known' }, optional: true },
         { id: 'end', text: 'Decide what becomes of the thing in Kelso\'s rack', done: { flag: 'an_kelso' } },
       ],
       next: KELSO_ENDS,
@@ -67,7 +67,7 @@ export const q_an_kite: QuestDef = {
       journal: 'The black flag is up on Spindle\'s tower: a kite day, and nobody goes on the glass. The weigher\'s grandson, Kwesi, went to Pemberton\'s panels at dawn for cells, and has not come back.',
       objectives: [
         { id: 'find', text: 'Find Kwesi at Pemberton', done: { knows: 'an_kwesi_out' }, optional: true },
-        { id: 'why', text: 'Find out why he went', done: { knows: 'an_kwesi_paid' }, optional: true },
+        { id: 'why', text: 'Find out why he went', at: { map: 'an_spindle' }, done: { knows: 'an_kwesi_paid' }, optional: true },
         { id: 'home', text: 'Bring him home', done: { flag: 'an_kite' } },
       ],
       next: KITE_ENDS,
@@ -92,8 +92,8 @@ export const q_an_board: QuestDef = {
     shed: {
       journal: 'In Kelso\'s old engine shed an army yard engine has a board in it that the Concern never made: pre-war, pre-Scald, with nobody in it. Yard Nine\'s Dorcas is cold on her pit for want of a board like that.',
       objectives: [
-        { id: 'pull', text: 'Pull the board out of the shunter', done: { any: [{ item: 'k_an_board' }, { flag: 'an_board' }] } },
-        { id: 'end', text: 'Decide where it goes', done: { flag: 'an_board' } },
+        { id: 'pull', text: 'Pull the board out of the shunter', at: { map: 'an_kelso' }, done: { any: [{ item: 'k_an_board' }, { flag: 'an_board' }] } },
+        { id: 'end', text: 'Decide where it goes: Dorcas on her pit at Yard Nine, or somebody else who is cold without one', done: { flag: 'an_board' } },
       ],
       next: BOARD_ENDS,
     },
@@ -148,7 +148,7 @@ export const q_a2_longnight: QuestDef = {
       journal: 'I have chosen my side for Openfield\'s Long Night. Whoever owes me, and whoever owes them, will come at dusk; then the night.',
       objectives: [
         { id: 'dusk', text: 'Be at Openfield at dusk', done: { flag: 'ln_mustered' } },
-        { id: 'night', text: 'See the night through', done: DONE },
+        { id: 'night', text: 'See the night through', at: { map: 'openfield' }, done: DONE },
       ],
       next: NIGHT_ENDS,
     },
@@ -178,7 +178,7 @@ export const q_ln_calla: QuestDef = {
   stages: {
     taken: {
       journal: 'The city\'s order at Openfield read its first name before anything else: Sister Calla of Shale, for sedition. The wardens took her west to the Line in a warden car. Who holds the Line decides where it stops. When Openfield\'s night is over, the car goes on to the city.',
-      objectives: [{ id: 'free', text: 'Take her off the warden car', done: { flag: 'ln_calla', eq: 'freed' } }],
+      objectives: [{ id: 'free', text: 'Take her off the warden car: whoever holds the Line will know where it stopped', done: { flag: 'ln_calla', eq: 'freed' } }],
       next: [{ if: { flag: 'ln_calla', eq: 'freed' }, stage: 'freed' }, { if: { flag: 'ln_calla', eq: 'taken' }, stage: 'carried' }],
     },
     freed: { journal: 'Sister Calla is off the city\'s warden car and back among the Choir. The city will want her when it wants her.', end: 'done' },

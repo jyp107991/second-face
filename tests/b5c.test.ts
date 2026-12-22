@@ -276,12 +276,12 @@ describe('Taken on the Path: every way the arrangement ends', () => {
     investigate(g, q);
     skills(g, { speech: 50 });
     talk('d_tm_ragna', g, q, ['That\'s all.']);
-    talk('d_tm_ragna', g, q, ['You tell the Clean', 'Do you know what the letters', '(Wait.)']);
+    talk('d_tm_ragna', g, q, ['You tell the greys', 'Do you know what the letters', '(Wait.)']);
     expect(g.flags.tm_ragna_knows).toBe(true);
-    const r = talk('d_tm_ragna', g, q, ['You tell the Clean']);
+    const r = talk('d_tm_ragna', g, q, ['You tell the greys']);
     const end = r.view()!.options.find((o) => o.text.startsWith('End it.'))!;
     expect(end.checkLabel).toBe('Speech 25');
-    talk('d_tm_ragna', g, q, ['You tell the Clean', 'End it.']);
+    talk('d_tm_ragna', g, q, ['You tell the greys', 'End it.']);
     expect(g.flags).toMatchObject({ tm_four: 'ended', tm_ragna: 'stays', tm_price_cut: true, tm_set_closed: true });
     expect(stage(g, 'q_tm_path')).toBe('ended');
     expect(cond(placed('tm_pit', 'npc_tm_01').if, g)).toBe(true);
@@ -289,7 +289,7 @@ describe('Taken on the Path: every way the arrangement ends', () => {
     f.g.world.knowledge.tm_arrangement_known = true;
     skills(f.g, { speech: -100 });
     talk('d_tm_ragna', f.g, f.q, ['That\'s all.']);
-    talk('d_tm_ragna', f.g, f.q, ['You tell the Clean', 'End it.']);
+    talk('d_tm_ragna', f.g, f.q, ['You tell the greys', 'End it.']);
     expect(f.g.flags.tm_four).toBeUndefined();
   });
 
@@ -297,7 +297,7 @@ describe('Taken on the Path: every way the arrangement ends', () => {
     const { g, q } = at('tm_pit');
     g.world.knowledge.tm_arrangement_known = true;
     talk('d_tm_ragna', g, q, ['That\'s all.']);
-    talk('d_tm_ragna', g, q, ['You tell the Clean', 'What\'s it worth', '(Take it.)']);
+    talk('d_tm_ragna', g, q, ['You tell the greys', 'What\'s it worth', '(Take it.)']);
     expect(g.flags).toMatchObject({ tm_four: 'kept', tm_next_season: true });
     expect(g.pc.inventory.tolls).toBe(920);
     expect(approval(g, 'npc_rd_03')).toBe(-20);
@@ -305,7 +305,7 @@ describe('Taken on the Path: every way the arrangement ends', () => {
     expect(stage(g, 'q_tm_path')).toBe('kept');
   });
 
-  it('fought: the Clean on the switchback by night while the family is due, fired on', () => {
+  it('fought: the greys on the switchback by night while the family is due, fired on', () => {
     const { g, q } = at('tm_pit', 22);
     talk('d_tm_desmond', g, q, ['Who are you waiting for?', 'I\'ll bring them down.']);
     expect(g.flags.tm_family_due).toBe(true);
@@ -320,7 +320,7 @@ describe('Taken on the Path: every way the arrangement ends', () => {
     expect(g.flags.tm_family_in).toBe('path');
   });
 
-  it('the family: the Clean step out on the path while the arrangement runs; stood aside, she is taken and the boy comes down alone', () => {
+  it('the family: the greys step out on the path while the arrangement runs; stood aside, she is taken and the boy comes down alone', () => {
     const { g, q } = at('tm_pit', 22);
     g.flags.tm_family_due = true;
     expect(cond(placed('tm_pit', 'npc_tm_06_col').if, g)).toBe(true);

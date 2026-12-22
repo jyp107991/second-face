@@ -15,15 +15,15 @@ export const q_comp_ilya: QuestDef = {
   stages: {
     letter: {
       journal: 'Ilya Strand carries a letter in a city envelope, heavy paper with a tower in a ring on the flap, that came for his wife the spring before the raid. She read it, put it in the medicine store, and never said what it said. Nobody in Shale reads that hand. The city\'s own clerks do.',
-      objectives: [{ id: 'read', text: 'Find someone who reads the city\'s hand', done: { flag: 'ilya_letter_read' } }],
+      objectives: [{ id: 'read', text: 'Find someone who reads the city\'s hand: a clerk of theirs, or a unit', done: { flag: 'ilya_letter_read' } }],
       next: [{ if: { flag: 'ilya_letter_read' }, stage: 'why' }],
     },
     why: {
       journal: 'Read aloud at a fire, the letter says the raid that killed Agi Strand and her girls was on the city\'s schedule: Shale was growing ahead of plan, and the correction came by the local instrument, on the dark of the moon. Vasha Kade led it and thought she had picked the night. Ilya still wants her to know why, before. The why is longer now.',
       objectives: [
         { id: 'wall', text: 'Her name is burned on a wall in Bridgeward, with the other Dogs\'', done: { knows: 'bw_wall_wren' }, optional: true },
-        { id: 'find', text: 'Find Vasha Kade', done: { any: [{ flag: 'vasha_cornered' }, { dead: 'npc_rd_02' }] } },
-        { id: 'settle', text: 'Settle it', done: { any: [{ flag: 'vasha_fate' }, { dead: 'npc_rd_02' }] } },
+        { id: 'find', text: 'Find Vasha Kade', at: { map: 'md_bridgeward' }, done: { any: [{ flag: 'vasha_cornered' }, { dead: 'npc_rd_02' }] } },
+        { id: 'settle', text: 'Settle it', at: { map: 'md_bridgeward' }, done: { any: [{ flag: 'vasha_fate' }, { dead: 'npc_rd_02' }] } },
       ],
       next: [
         { if: { flag: 'vasha_fate', eq: 'ilya' }, stage: 'shot' },
@@ -34,9 +34,9 @@ export const q_comp_ilya: QuestDef = {
       ],
     },
     shot: { journal: 'Ilya shot Vasha Kade at the booth, after she knew why. He has stopped counting rounds.', end: 'done' },
-    taken: { journal: 'You shot Vasha Kade before Ilya could. He is working out whether he minds.', end: 'done' },
+    taken: { journal: 'I shot Vasha Kade before Ilya could. He is working out whether he minds.', end: 'done' },
     carried: { journal: 'Vasha Kade read the city\'s letter at the booth and walked away from it alive, knowing what she was for. Ilya let her carry it. He says that is longer than a round.', end: 'done' },
-    let_go: { journal: 'You let Vasha Kade walk away from the booth without the why. Ilya went after her alone.', end: 'failed' },
+    let_go: { journal: 'I let Vasha Kade walk away from the booth without the why. Ilya went after her alone.', end: 'failed' },
     robbed: { journal: 'Vasha Kade is dead, and it was not at the booth, and it was not Ilya. Eleven years, and somebody else.', end: 'done' },
   },
 };

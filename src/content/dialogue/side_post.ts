@@ -105,7 +105,7 @@ const d_sq_aloud: DialogueDef = {
     claims: {
       text: `After that nobody wants to go home. People have started to talk to each other in low voices, and about odd things. Old Pardo is telling a militiaman about a woman whom he once wrote to for a year. Hesper Lockett has asked Nell if there's any paper. "I thought it was me," says a man you don't know, with a broken nose. "The salt one. I knew it wasn't. I was never any taller than this. But I thought it was, all the way down to the bottom." You look round the room. There are thirty people in it; and you would say, from their faces, that there had been about thirty letters.`,
       again: `There had been about thirty letters.`,
-      effects: postEnd('aloud', 'You read a dead man\'s post out loud in the bar at Shale, and let whoever it fitted stand up.',
+      effects: postEnd('aloud', 'I read a dead man\'s post out loud in the bar at Shale, and let whoever it fitted stand up.',
         { news: { tag: 'a3_letters', text: 'they read out some letters at Mags\'s in Shale that were two years in a ditch, and half the Sallow has gone home to write one', valence: 13, size: 4, at: 'shale' } }),
       interject: [
         { companion: NINE, text: `"I have never cared for the reading aloud of documents," Nine says. "It has generally been a list." It is looking at the thirty people, one after another, with the dark lens and the lit one. "I had not realised that it could be done in the other direction," says Nine.`, effects: [A(NINE, 10)] },
@@ -151,7 +151,7 @@ const d_sq_ditch: DialogueDef = {
     cover: {
       text: `It takes about an hour. You use all of the white ones, so that it'll show at night. When it's done, Ruth Avel goes round behind the wagon and comes back with an iron hook, the kind that you hang a bag on, and a post; and she drives the post in at the head of it, and screws the hook in. "It was by my door for six years," she says. "I took it down. I threw it in the yard." She gives the post a shake, to see if it will bear weight. Then she looks along the road, both ways, from habit. "He'd have been in for breakfast," says Ruth. She has the wagons to see to, and she gives you a lift back as far as the wells, and sixty Tolls, and she talks, the whole of the way, about what the road's like.`,
       again: `"He'd have been in for breakfast."`,
-      effects: postEnd('buried', 'You buried Ezekiel Tarn by the west road at Shale with the post under his arm, and three people are still waiting to hear.',
+      effects: postEnd('buried', 'I buried Ezekiel Tarn by the west road at Shale with the post under his arm, and three people are still waiting to hear.',
         { news: { tag: 'a3_letters', text: 'that carrier that robbed the post at Shale never robbed it; he was in the ditch three miles off, with the whole of it under him', valence: 5, size: 3, at: 'shale' } }, { memory: { npc: 'npc_sh_13', tag: 'helped_her_bury_him', valence: 25, strength: 85 } }, pay(60)),
       interject: [
         { companion: TAMSIN, text: `Tamsin hasn't helped with the stones. "There's a door somebody painted blue," she says. She sounds as if she couldn't get enough air. "They're still laying it. And we know, and she doesn't, and we've just — put a rock on it." She looks at you until you have to look away.`, effects: [A(TAMSIN, -14)] },
@@ -220,7 +220,7 @@ export const POST_LAYS: Lay[] = [
       sq_posted: {
         text: `"All of them?" You tell her who. She won't be told what. She writes it into the post book, in a clear hand, four lines, with the date that they were handed in and the date that they were handed over; and under 'By whom' she puts, each time, 'E. Tarn'. "It's the longest that anything's ever been on the road," says Ruth. "But it's not lost. I'll have to write to twenty-six people." By the door there is a new screw in the wall, and an iron hook on it, and on the hook an old satchel, oiled. It's the first thing you see as you come in. She gives you ninety Tolls. "That's his," says Ruth Avel. "It's what I owed him. He'd have only spent it on biscuits."`,
         again: `"It's not lost."`,
-        effects: postEnd('posted', 'You put four letters into the hands that they were written to, two years late, by Ezekiel Tarn.',
+        effects: postEnd('posted', 'I put four letters into the hands that they were written to, two years late, by Ezekiel Tarn.',
           { news: { tag: 'a3_letters', text: 'the west post came in at Shale, two years late, and every letter in it got to where it was going', valence: 15, size: 4, at: 'shale' } }, pay(90)),
         interject: [
           { companion: ILYA, text: `"He got them in," says Ilya. He stands a good while in front of the hook. When you go he touches the brim of his hat to it, as one does to a man who's sitting down.`, effects: [A(ILYA, 7)] },

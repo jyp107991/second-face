@@ -9,6 +9,7 @@ import { ROLES } from '../src/engine/data/outfits';
 import { PLACE_LEVEL } from '../src/content/npcs/threat';
 import { RUINS } from '../src/content/ruins';
 import { validateRuins } from '../src/engine/world/ruins';
+import { validatePlaces } from '../tools/port/whither';
 import { readdirSync, statSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -41,6 +42,7 @@ const errs = [
   ...threats(),
   ...validateContent({ maps: MAPS, items: ITEMS, perks: PERKS, traits: TRAITS, npcs: NPCS, dialogues: DIALOGUES, quests: QUESTS, leads: LEADS, conclusions: CONCLUSIONS, settlements: SETTLEMENTS, chrome: CHROME, regions: REGIONS, worldMap: WORLD_MAP, factions: FACTIONS, letters: LETTERS, families: FAMILIES }),
   ...validateCompass(WORLD_MAP, { maps: MAPS, dialogues: DIALOGUES, read: { quests: QUESTS, leads: LEADS, conclusions: CONCLUSIONS, letters: LETTERS, items: ITEMS, events: WORLD_EVENTS, roads: ROAD_ENCOUNTERS, settlements: SETTLEMENTS } }),
+  ...validatePlaces({ quests: QUESTS, dialogues: DIALOGUES, npcs: NPCS, maps: MAPS }),
   ...checkCoverage(QUESTS, REFERENCE_BUILDS, ACT_LEVEL),
   ...validateJobs(JOBS, { settlements: SETTLEMENTS, items: ITEMS, maps: MAPS, factions: FACTIONS, regions: REGIONS, worldMap: WORLD_MAP, roles: ROLES }),
   ...validateRuins(RUINS, { items: ITEMS, roles: ROLES, regions: REGIONS, maps: MAPS, worldMap: WORLD_MAP }),

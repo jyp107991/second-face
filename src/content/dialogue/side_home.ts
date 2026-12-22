@@ -283,7 +283,7 @@ const d_sq_change: DialogueDef = {
         { text: `It comes with a groan that you feel in your teeth. The vane swings its face into the wind, and stops, and shivers all over; and goes round. Down in the dark the rod lifts, and drops, and lifts. Nothing. Forty people have got up from the troughs. Nothing. And then the pipe coughs, and spits out a dead mouse, and something the colour of tea, and it runs, and it runs; and the brown gets paler, and one of the brothers puts his whole head in it, gloves and all. "Is it clean?" somebody shouts. "It's wet!" yells Thessaly Boyd. She is dancing. "It's wet! It's WET!"` },
       ],
       again: `"It's wet! It's WET!"`,
-      effects: fortyEnd('pump', 'You woke the third windpump on the pan, and forty-one people from the city stopped walking.',
+      effects: fortyEnd('pump', 'I woke the third windpump on the pan, and forty-one people from the city stopped walking.',
         { news: { tag: 'a3_forty', text: 'there\'s a pump going on the windpump pan, for the first time in sixty years, and forty people living under it', valence: 10, size: 3, at: 'shale' } }, { memory: { npc: 'npc_sq_21', tag: 'passed_the_long_one', valence: 40, strength: 90 } }),
       interject: [
         { companion: ILYA, text: `Ilya is looking up at the vane, not the water. "South-west," he says. "Steady. It'll hold till morning." He holds his hand under the pipe for a moment, and then he puts it over his eyes.`, effects: [A(ILYA, 5)] },

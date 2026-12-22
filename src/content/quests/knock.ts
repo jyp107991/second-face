@@ -17,7 +17,7 @@ export const q_ch1_knock: QuestDef = {
         { id: 'trade', text: 'Trade Knock\'s wool at the hatch', done: { flag: 'kn_hatch_traded' } },
         { id: 'post', text: 'Bring the Cistern\'s post back to Maud', done: { flag: 'kn_post_done' } },
         { id: 'tamsin', text: 'Talk to Tamsin at the Grille', done: { flag: 'kn_tamsin_morning' }, optional: true },
-        { id: 'card', text: 'Have your toll card checked at the stand', done: { item: 'k_kn_toll_card' }, optional: true },
+        { id: 'card', text: 'Have my toll card checked at the stand', done: { item: 'k_kn_toll_card' }, optional: true },
       ],
       next: [{ if: { flag: 'kn_post_done' }, stage: 'chores' }],
     },
@@ -43,7 +43,7 @@ export const q_ch1_knock: QuestDef = {
     },
     linnet_fought: {
       journal: 'The road buyer went down in the dust by the toll stand, and Linnet ran home ahead of me.',
-      onEnter: [{ set: 'kn_linnet_home' }, { set: 'kn_linnet_settled' }, { set: 'kn_linnet_choice', value: 'fought' }, { decision: { id: 'kn_linnet_fought', text: 'You fought the road buyer over Linnet.' } }, { memory: { npc: 'npc_kn_linnet', tag: 'fought_for_her', valence: 15 } }],
+      onEnter: [{ set: 'kn_linnet_home' }, { set: 'kn_linnet_settled' }, { set: 'kn_linnet_choice', value: 'fought' }, { decision: { id: 'kn_linnet_fought', text: 'I fought the road buyer over Linnet.' } }, { memory: { npc: 'npc_kn_linnet', tag: 'fought_for_her', valence: 15 } }],
       next: [{ if: { flag: 'kn_linnet_home' }, stage: 'evening' }],
     },
     evening: {
@@ -66,7 +66,7 @@ export const q_ch1_knock: QuestDef = {
       journal: 'A man with a dust mask at his throat came up the road with a bullet in his hip and knocked on the Cistern\'s door, and looked at my face as if he knew it, and said "you", and died. He put a photograph in my hand. It\'s me. Older, in a ruined city, dated forty-one years ago.',
       objectives: [
         { id: 'search', text: 'Search the stranger\'s pack', done: { flag: 'kn_body_searched' } },
-        { id: 'pell', text: 'Tell Pell through the Grille', done: { seen: 'grille.night.after' }, optional: true },
+        { id: 'pell', text: 'Tell Pell through the Grille', at: { map: 'c9_mouth' }, done: { seen: 'grille.night.after' }, optional: true },
         { id: 'sleep', text: 'Go home to bed', done: { flag: 'kn_outriders' } },
       ],
       next: [{ if: { flag: 'kn_outriders' }, stage: 'done' }],
@@ -109,7 +109,7 @@ export const q_ch1_outriders: QuestDef = {
       onEnter: [
         { take: 'k_notebook' },
         { set: 'kn_out_choice', value: 'beaten' }, { set: 'kn_posthouse_burned' }, { set: 'kn_maud_hurt' }, { set: 'kn_outriders_gone' },
-        { decision: { id: 'kn_fought_outriders', text: 'You fought the Guild\'s outriders at Knock beside Corin, and lost.' } },
+        { decision: { id: 'kn_fought_outriders', text: 'I fought the Guild\'s outriders at Knock beside Corin, and lost.' } },
         { rep: { faction: 'tollmen', respect: -5, fear: 5 } },
         { news: { tag: 'knock_beaten', text: 'Guild outriders beat a Knock hand in the square and burned the post-house', valence: -8, size: 6, at: 'cistern9' } },
       ],
@@ -119,7 +119,7 @@ export const q_ch1_outriders: QuestDef = {
       journal: 'They are dead in Knock\'s square, and the Guild will hear of it. A rider\'s lamp went into the post-house in the fighting. Maud went in after the post-book.',
       onEnter: [
         { set: 'kn_out_choice', value: 'fought' }, { set: 'kn_posthouse_burned' }, { set: 'kn_maud_hurt' }, { set: 'kn_outriders_gone' },
-        { decision: { id: 'kn_fought_outriders', text: 'You fought the Guild\'s outriders at Knock beside Corin.' } },
+        { decision: { id: 'kn_fought_outriders', text: 'I fought the Guild\'s outriders at Knock beside Corin.' } },
         { rep: { faction: 'tollmen', respect: -10, fear: 10 } },
         { news: { tag: 'knock_fought', text: 'Knock fought off three Guild outriders; the post-house burned', valence: -5, size: 7, at: 'cistern9' } },
       ],
@@ -140,7 +140,7 @@ export const q_ch1_outriders: QuestDef = {
       objectives: [
         { id: 'linnet', text: 'Decide about Linnet', done: { flag: 'kn_linnet_decided' }, optional: true },
         { id: 'tamsin', text: 'Say goodbye to Tamsin at the Grille', done: { flag: 'kn_tamsin_farewell' }, optional: true },
-        { id: 'corin', text: 'See Corin before you go', done: { flag: 'kn_corin_rifle' }, optional: true },
+        { id: 'corin', text: 'See Corin before I go', done: { flag: 'kn_corin_rifle' }, optional: true },
         { id: 'road', text: 'Take the toll road north to Shale', done: { any: [{ flag: 'c9_left' }, { knows: 'seen_shale' }] } },
       ],
       next: [{ if: { any: [{ flag: 'c9_left' }, { knows: 'seen_shale' }] }, stage: 'done' }],

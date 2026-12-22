@@ -16,11 +16,11 @@ const T = (v: string) => F('nw_inquest', v);
 
 const rowEnd = (v: string, text: string, ...more: Effect[]): Effect[] => [{ set: 'nw_houses', value: v }, TEL('nw_houses', text), ...more];
 
-const TOLD = rowEnd('told', 'You rang Sawtown\'s mill bell and told the Row what its firewood was doing to it.',
+const TOLD = rowEnd('told', 'I rang Sawtown\'s mill bell and told the Row what its firewood was doing to it.',
   { news: { tag: 'nw_houses', text: 'the boards the Row was given to burn were poison, and a stranger rang the bell and said so', valence: 12, size: 2, at: 'sawtown' } }, { memory: { npc: 'npc_sq_01', tag: 'said_it_out_loud', valence: 30, strength: 80 } });
-const OWNED = rowEnd('owned', 'Halvard Nygaard went door to door down the Row and said it himself, because you showed him he could.',
+const OWNED = rowEnd('owned', 'Halvard Nygaard went door to door down the Row and said it himself, because I showed him he could.',
   { news: { tag: 'nw_houses', text: 'the head sawyer knocked at eleven doors and told each one what he had given them to burn', valence: 15, size: 2, at: 'sawtown' } }, { memory: { npc: 'npc_sq_02', tag: 'eleven_doors', valence: 40, strength: 90 } });
-const QUIET = rowEnd('quiet', 'You changed the Row\'s firewood in the night and let eleven houses go on wondering.',
+const QUIET = rowEnd('quiet', 'I changed the Row\'s firewood in the night and let eleven houses go on wondering.',
   { memory: { npc: 'npc_sq_01', tag: 'kept_it_from_them', valence: -20, strength: 60 } });
 
 const WHAT_BURNS = ANY(KN('sq_row_boards'), KN('sq_ash_known'));
@@ -363,13 +363,13 @@ const d_sq_halvard: DialogueDef = {
 const ROUTE = KN('sq_route_known');
 const towEnd = (v: string, text: string, ...more: Effect[]): Effect[] => [{ set: 'nw_inquest', value: v }, TEL('nw_inquest', text), ...more];
 
-const DRINK = towEnd('drink', 'You told Low Landing that Jory Penhallow drowned drunk, and what he had really been doing went on being done.',
+const DRINK = towEnd('drink', 'I told Low Landing that Jory Penhallow drowned drunk, and what he had really been doing went on being done.',
   { news: { tag: 'nw_inquest', text: 'the tug captain fell off the plank in drink; a stranger said so to the river', valence: -4, size: 1, at: 'low_landing' } });
-const DRINK_BLIND = towEnd('drink', 'You told Low Landing that Jory Penhallow drowned drunk, because it was the easiest thing to say.',
+const DRINK_BLIND = towEnd('drink', 'I told Low Landing that Jory Penhallow drowned drunk, because it was the easiest thing to say.',
   { news: { tag: 'nw_inquest', text: 'the tug captain fell off the plank in drink; a stranger said so to the river', valence: -4, size: 1, at: 'low_landing' } });
-const HAWSER = towEnd('hawser', 'You laid a cut hawser on the table at Low Landing and made the guild pay for its own rotten rope.',
+const HAWSER = towEnd('hawser', 'I laid a cut hawser on the table at Low Landing and made the guild pay for its own rotten rope.',
   { news: { tag: 'nw_inquest', text: 'the guild was made to pay for a drowned man, on a stranger\'s word and a yard of bad rope', valence: 14, size: 2, at: 'low_landing' } }, { rep: { faction: 'tollmen', respect: -4 } });
-const TRUTH = towEnd('truth', 'You told Low Landing the whole of how Jory Penhallow died, and who he died for.',
+const TRUTH = towEnd('truth', 'I told Low Landing the whole of how Jory Penhallow died, and who he died for.',
   { news: { tag: 'nw_inquest', text: 'Jory Penhallow ran men off the guild\'s paper for three years, and drowned getting one out of the river', valence: 16, size: 3, at: 'low_landing' } }, { rep: { faction: 'tollmen', respect: -6 } });
 
 const d_sq_keren: DialogueDef = {
