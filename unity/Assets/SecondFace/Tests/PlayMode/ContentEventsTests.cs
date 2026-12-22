@@ -139,9 +139,15 @@ namespace SecondFace.Tests
             var walk = boot.Walkabout;
             yield return Quiet(walk);
             Assert.That(walk.Together, Is.Not.Null);
-            static bool Free(Townsperson p) => p.Ambient != null && p.Full && !p.Inside && !p.Held && p.Agent != null && p.Agent.enabled && p.Agent.isOnNavMesh && p.Entry?.Activity is null or "idle";
-            var idle = walk.People.StandingPeople.Where(p => p.Def != null && Free(p)).ToList();
-            Assert.That(idle.Count, Is.GreaterThanOrEqualTo(2), "two with nothing to do stand in town");
+            // (standing in the town, seen in full, on the ground they walk on: the ground under a town is made ready after the player is set down)
+            static bool About(Townsperson p) => p.Def != null && p.Ambient != null && p.Full && !p.Inside && !p.Held && p.Agent != null && p.Agent.enabled && p.Agent.isOnNavMesh && !p.Agent.hasPath && !p.Agent.pathPending;
+            var idle = new List<Townsperson>();
+            for (var w0 = Time.realtimeSinceStartup; Time.realtimeSinceStartup - w0 < 300f && idle.Count < 2;)
+            {
+                yield return new WaitForSeconds(1f);
+                idle = walk.People.StandingPeople.Where(About).ToList();
+            }
+            Assert.That(idle.Count, Is.GreaterThanOrEqualTo(2), "two stand in town: " + string.Join("; ", walk.People.StandingPeople.Take(12).Select(p => $"{p.Id} full {p.Full} inside {p.Inside} agent {(p.Agent == null ? "none" : p.Agent.enabled ? p.Agent.isOnNavMesh ? "on the mesh" : "off the mesh" : "off")} {p.Entry?.Activity}")));
             Townsperson one = null, two = null; Vector3 beside = default;
             foreach (var a in idle)
             {
@@ -155,6 +161,7 @@ namespace SecondFace.Tests
             // (their routine would walk the one set down home again: both stand where they are for the test)
             walk.People.enabled = false;
             foreach (var f in Object.FindObjectsByType<Townsfolk>(FindObjectsSortMode.None)) f.enabled = false;
+            foreach (var p in new[] { one, two }) { p.Entry = null; p.Ambient.Pool = null; }   // (and neither has anything to do)
             two.Agent.Warp(beside); two.Agent.ResetPath(); two.transform.rotation = one.transform.rotation;
             foreach (var p in walk.People.StandingPeople) if (p.Ambient != null) { p.Ambient.MinGap = 2f; p.Ambient.MaxGap = 5f; }
             var layer = one.Animator.GetLayerIndex(SecondFace.Game.People.Ambient.GestureLayer);
