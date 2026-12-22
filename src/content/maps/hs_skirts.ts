@@ -2387,6 +2387,38 @@ export const hs_skirts: MapDef = {
         "Whose tin is this?",
         "Mind the greys.",
         "Hold the line, there."
+      ],
+      if: {
+        not: {
+          flag: "hs_shift"
+        }
+      },
+      own: [
+        {
+          k: 0,
+          if: {
+            not: {
+              flag: "hs_shift",
+              eq: "revolt"
+            }
+          }
+        },
+        {
+          k: 4,
+          if: {
+            any: [
+              {
+                not: {
+                  flag: "hs_shift"
+                }
+              },
+              {
+                flag: "hs_shift",
+                eq: "revolt"
+              }
+            ]
+          }
+        }
       ]
     },
     {

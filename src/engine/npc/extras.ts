@@ -30,6 +30,10 @@ export interface ExtrasDef {
   barks?: string[];
   /** Generic talk tree (default by role: `d_x_<role>`). */
   talk?: string;
+  /** There only while this holds (a picket until the strike is settled); `own`: those among them (by their order, from 0) with a
+   *  condition of their own instead (none: always there). Read by the Unity game. */
+  if?: Cond;
+  own?: { k: number; if?: Cond }[];
 }
 
 const NAMES: Record<string, { m: string[]; f: string[] }> = {
