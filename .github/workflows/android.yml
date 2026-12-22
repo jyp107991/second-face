@@ -51,6 +51,10 @@ on:
         type: choice
         options: [none, generate, editmode, check]
         default: none
+      land_ref:
+        description: "LAND8 generate only: the commit to check out and generate on (a full 40-digit sha, e.g. a batch's G0; empty: the dispatched commit)"
+        required: false
+        default: ''
 
 concurrency:
   # a release run (dispatched with `release`) has its own group: a later push to the branch must not cancel it. A running
@@ -693,6 +697,26 @@ jobs:
       - uses: actions/checkout@v4
         with:
           lfs: false
+          ref: ${{ inputs.land_ref || github.sha }}
+
+      # (gh_np, KM 2026-12-22: generate job 51177685057 stopped at sw on "No module named 'numpy'": the assets step's pip install had gone
+      # to the user's site, which python3 -I does not read) the job's own Python and the modules its scripts import (numpy: swcap_l8.py,
+      # by the tree's stance_sidecar.py; Pillow: assets.py), pinned at the versions of the session's proof, in the interpreter's own
+      # site, and imported with -I -B as the scripts import them: before the assets, the editor and any sign-in
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Python modules (pinned), imported as the scripts import them
+        env:
+          REF: ${{ inputs.land_ref }}
+        run: |
+          [[ -z "$REF" || "$REF" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::land_ref is a full sha of 40 digits"; exit 1; }
+          [ -z "$REF" ] || [ "$(git rev-parse HEAD)" = "$REF" ] || { echo "::error::the checkout is not land_ref $REF"; exit 1; }
+          python3 -m pip install --quiet --disable-pip-version-check numpy==2.5.3 pillow==13.0.0
+          python3 -I -B -c 'import sys, numpy, PIL; print("python", sys.version.split()[0], sys.executable, "numpy", numpy.__version__, "Pillow", PIL.__version__)'
+          [ "$(python3 -I -B -c 'import numpy; print(numpy.__version__)')" = 2.5.3 ] && [ "$(python3 -I -B -c 'import PIL; print(PIL.__version__)')" = 13.0.0 ] \
+            || { echo "::error::python3 -I does not import numpy 2.5.3 and Pillow 13.0.0"; exit 1; }
 
       - name: Free disk space
         run: |
