@@ -31,6 +31,27 @@ namespace SecondFace.Tests
         }
 
         [Test]
+        public void OneReadAheadIsTheSameOneAndIsTakenOnce()
+        {
+            var db = ContentFixture.Db();
+            var plain = new Conversations(db.File("dialogues"));
+            var all = new Conversations(db.File("dialogues"));
+            var ids = plain.Keys.Where((_, i) => i % 40 == 3).ToList();
+            foreach (var id in ids) { all.Ahead(id); all.Ahead(id); }
+            all.Ahead(null); all.Ahead("nobody's");
+            Assert.That(all.Opened, Is.EqualTo(0), "a worker's reading is not in the table before it is asked for");
+            foreach (var id in ids) Assert.That(JsonConvert.SerializeObject(all[id]), Is.EqualTo(JsonConvert.SerializeObject(plain[id])), id);
+            all.Ahead(ids[0]);
+            Assert.That(all[ids[0]], Is.SameAs(all[ids[0]]), "nor is it read again");
+            var gone = plain.Keys.ElementAt(5);
+            all.Ahead(gone);
+            Assert.That(all.Remove(gone) && !all.TryGetValue(gone, out _), Is.True, "one taken out meanwhile stays out");
+            var bad = Of("{\"a\":{\"id\":{}}}");
+            bad.Ahead("a");
+            Assert.Catch<JsonException>(() => _ = bad["a"], "what is wrong with it is said to whoever asks");
+        }
+
+        [Test]
         public void WhatIsWrittenInAStringIsNotTakenForTheFilesShape()
         {
             var all = Of("{ \"a\" : {\"id\":\"a\",\"owner\":\"} , \\\"b\\\": { é — ü\"} ,\n \"b\\u0062\":{\"id\":\"bb\",\"nodes\":{\"n\":{\"text\":\"\\\\\"}}} }");

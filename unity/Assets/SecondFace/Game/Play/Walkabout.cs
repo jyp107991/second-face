@@ -1353,6 +1353,7 @@ namespace SecondFace.Game.Play
         {
             if (Combat != null && Combat.Tapped(it, screen)) return;
             var ui = UIService.Instance;
+            Registry.Dialogues.Ahead(TreeOf(it));   // (what they may say is read while the hand chooses and the walker comes over)
             if (ui == null) { it.Choose(it.Verbs.FirstOrDefault()); return; }
             var verbs = it.Verbs.Select(v => new RadialVerb(v, !it.Closed.Contains(v))).ToList();
             ui.Open(new RadialMenu(ui.ToPanel(screen), it.Title, verbs, it.Choose));
@@ -1471,6 +1472,14 @@ namespace SecondFace.Game.Play
             if (person != null) person.rotation = goal;
         }
 
+        /// <summary>The conversation a person here has (a placement may say other things than the person's own).</summary>
+        private string TreeOf(Interactable who)
+        {
+            if (who == null) return null;
+            var stands = who.TryGetComponent<Townsperson>(out var t) ? t.Placement : null;
+            return stands?.Dialogue ?? NpcOf(who)?.Dialogue;
+        }
+
         /// <summary>Opens a person's conversation from the content in the panel (false when they have none): their own, or
         /// <paramref name="tree"/> with them.</summary>
         public bool OpenConversation(Interactable who, string tree = null)
@@ -1480,7 +1489,7 @@ namespace SecondFace.Game.Play
             if (Combat != null && Combat.Active) return false;
             var ui = UIService.Instance;
             var npc = NpcOf(who);
-            tree ??= who.GetComponent<Townsperson>()?.Placement?.Dialogue ?? npc?.Dialogue;   // a placement may say other things
+            tree ??= TreeOf(who);
             if (ui == null || npc == null || string.IsNullOrEmpty(tree) || !Registry.Dialogues.TryGetValue(tree, out var def)) return false;
             ClockToGame();
             var runner = new DialogueRunner(def, Game, Quests);
