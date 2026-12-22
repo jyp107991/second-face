@@ -215,6 +215,7 @@ namespace SecondFace.Core.World
                 else if (e.TryGetValue("join", out var join)) { Npc.Party.Joined(g, (string)join); Company.Joined(g, host); }
                 else if (e.TryGetValue("leave", out var leave)) Npc.Party.Departed(g, (string)leave, Npc.Party.LeavesTheRoad(effects));
                 else if (e.TryGetValue("time", out var time)) g.Minutes += (double)time;
+                else if (e.TryGetValue("drift", out var strain)) Bionics.Strain(g.Pc.Sheet, (double)strain);
                 else if (e.TryGetValue("until", out var until))
                 {
                     // time passes to the next time the clock shows this hour (a night's watch, a sleep to dawn)

@@ -137,7 +137,7 @@ export const CARRY: JobTemplateDef = {
         price: {
           text: '"I would sooner have it. But I would sooner have money than this conversation." {owner.They} thinks. "Fifteen. That\'s not what it\'s worth. It\'s what I could buy a worse one for."',
           options: [
-            { text: '(Pay {owner.them} fifteen tolls.)', if: { item: 'tolls', count: 15 }, showLocked: true, effects: [{ take: 'tolls', count: 15 }, { outcome: 'bought' }], exit: true },
+            { text: '(Pay {owner.them} fifteen Tolls.)', if: { item: 'tolls', count: 15 }, showLocked: true, effects: [{ take: 'tolls', count: 15 }, { outcome: 'bought' }], exit: true },
             { text: '"Not out of my pocket."', next: 'stand' },
           ],
         },
@@ -176,7 +176,7 @@ export const CARRY: JobTemplateDef = {
         half: res('"I bought that in good faith," says {client}, to the board more than to you. The people at the board have heard about {client.their} good faith. {client.They} pays for the walk.', 'Half pay, and the box is back where it was made.', { pay: 0.5, standing: 4, news: 'A stolen box went home to {owner}.' }),
         robbed: res('"That road," says {client}, and gives you something for the lip.', '{client} paid me a little for having been robbed.', { pay: 0.3 }),
         full: res('"Shut, as asked." {client.They} counts it out fast and does not meet your eye while {client.they} does it.', 'Paid in full. The mark is still under the lid if anyone looks.', { pay: 1, effects: [later('{job}.word', 5, [{ news: { tag: '{job}.word', text: 'The box that came in for {client} had {owner}\'s mark planed off it, and the courier knew.', valence: -4, size: 2, at: '{far}' } }])] }),
-        square: res('There is a silence with fifteen tolls in it. Then {client} counts the pay and puts fifteen beside it, separately, so that everyone can see they are separate.', '{client} paid me back what I paid {owner}. It is an honest box now.', { pay: 1, standing: 4, news: '{client} paid {owner} for the box, by way of the courier.', effects: [{ give: 'tolls', count: 15 }] }),
+        square: res('There is a silence with fifteen Tolls in it. Then {client} counts the pay and puts fifteen beside it, separately, so that everyone can see they are separate.', '{client} paid me back what I paid {owner}. It is an honest box now.', { pay: 1, standing: 4, news: '{client} paid {owner} for the box, by way of the courier.', effects: [{ give: 'tolls', count: 15 }] }),
         bargain: res('What they come to is this: {client} keeps the box, {owner} gets a third of whatever it earns until the winter, and neither of them thanks you. You are paid by both, a little.', '{owner} and {client} are partners, and it is my fault.', { pay: 0.8, xp: 1.2, standing: 5, news: '{owner} and {client} share one box between two towns.' }),
         blood: res('{client.They} wipes the lid before {client.they} opens it. Then {client.they} pays you all of it, holding the coins out by the edges.', 'Paid in full, by someone who would not touch my hand.', { pay: 1, standing: -6, news: 'Someone was hurt on the road over {client}\'s box, and it was not {client.their} box.' }),
       },

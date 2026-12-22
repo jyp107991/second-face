@@ -71,6 +71,8 @@ export type Effect =
   | { after: { minutes: number; id: string; effects: Effect[] } }
   | { join: string } | { leave: string }
   | { time: number }
+  /** What a use of an implant puts on the body (off it, with a minus), within 0 to 100. */
+  | { drift: number }
   /** Time passes until the next time the clock shows this hour (0-23): a night's watch, a sleep to dawn. */
   | { until: number }
   | { event: string; data?: unknown }
@@ -188,6 +190,7 @@ export function apply(effects: Effect[] | undefined, g: GameState, host: LogicHo
     else if ('join' in e) { if (!w.party.includes(e.join)) w.party.push(e.join); }
     else if ('leave' in e) w.party = w.party.filter((p) => p !== e.leave);
     else if ('time' in e) g.minutes += e.time;
+    else if ('drift' in e) g.pc.sheet.drift = Math.max(0, Math.min(100, (g.pc.sheet.drift ?? 0) + e.drift));
     else if ('until' in e) { const at = ((e.until * 60 - (g.minutes % 1440)) % 1440 + 1440) % 1440; g.minutes += at === 0 ? 1440 : at; }
     else if ('event' in e) host.event?.(e.event, e.data);
     else if ('enlist' in e) {

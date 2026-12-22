@@ -701,6 +701,32 @@ namespace SecondFace.Tests
             Assert.That(_ui.Back(), Is.True);
             Assert.That(map.IsOpen, Is.False);
             Assert.That(travelled, Is.Null);
+
+            // every place known: no name over another, over a dot or over the player's arrow, near or far; here and the aim always named
+            model.Known = new HashSet<string>(layout.Places.Keys); model.Aim = "cistern9";
+            var all = _ui.Open(new MapScreen(model));
+            for (var i = 0; i < 6; i++) yield return null;
+            foreach (var zoom in new[] { 1f, 2.2f, 4f })
+            {
+                all.ZoomAbout(view.size * 0.5f, zoom);
+                for (var i = 0; i < 3; i++) yield return null;
+                var named = layout.Places.Keys.Where(id => all.NameOf(id).resolvedStyle.visibility == Visibility.Visible).ToList();
+                Assert.That(named, Does.Contain("shale").And.Contain("cistern9"));
+                var over = new List<string>();
+                foreach (var a in named)
+                {
+                    var ra = all.NameOf(a).worldBound;
+                    foreach (var b in layout.Places.Keys)
+                    {
+                        if (b != a && all.Marker(b).worldBound.center is var c && ra.Contains(c)) over.Add($"{a} over {b}'s dot");
+                        if (string.CompareOrdinal(a, b) < 0 && named.Contains(b) && !(a is "shale" or "cistern9") && !(b is "shale" or "cistern9") && ra.Overlaps(all.NameOf(b).worldBound)) over.Add($"{a} over {b}");
+                    }
+                }
+                Debug.Log($"UiTests: the map at {zoom}: {named.Count} of {layout.Places.Count} places named");
+                Assert.That(over, Is.Empty, $"names at zoom {zoom}");
+                Save(_rt, $"ui_map_all_{zoom:0}");
+            }
+            all.Close();
         }
 
         /// <summary>The exported content in the registry (the pack and barter read items and merchants from it).</summary>

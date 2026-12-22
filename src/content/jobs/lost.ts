@@ -7,11 +7,11 @@ export const LOST: JobTemplateDef = {
   titles: ['{missing} has not come home', 'My {missing.child}, {missing}', 'Has anyone seen {missing}'],
   briefs: [
     '{missing} is {missing.age} and has {missing.their} {client.parent}\'s chin. {missing.They} went out on the {place} road {days} days ago. Bring {missing.them} home. {client}.',
-    'My {missing.child} {missing} went to {place} and did not get there. {days} days now. I have put up everything I have. {client}.',
+    'My {missing.child} {missing} went to {place} and did not get there. That is {days} days now. I have put up everything I have. {client}.',
     'If you see {missing}, tell {missing.them} {missing.they} is not in trouble. If you can, bring {missing.them}. {client}, {home}.',
   ],
   goal: 'Look for {missing} on the road to {place}.',
-  words: { days: ['Six', 'Nine', 'Eleven'] },
+  words: { days: ['six', 'nine', 'eleven'] },
   client: { role: 'settler', ages: [44, 64] },
   twists: [
     {
@@ -74,8 +74,8 @@ export const LOST: JobTemplateDef = {
           ],
         },
         system: { speaker: 'missing', text: '"It was working," says {missing}. {holder} laughs so much that {holder.they} has to put the cup down.', options: [{ text: '(To {holder}.) "What was it really?"', check: check('barter', 30), next: 'fifteen', fail: 'forty' }, { text: '(To {holder}.) "What does {missing.they} cost a day?"', next: 'day' }, { text: '"I\'m taking {missing.them} home."', next: 'home' }] },
-        fifteen: { speaker: 'holder', text: '{holder} looks at you with something like pleasure. "Fifteen," {holder.they} says. "And {missing.they} threw the last one without looking, so I respect that."', options: [{ text: '(Pay fifteen tolls.)', if: { item: 'tolls', count: 15 }, showLocked: true, effects: [{ take: 'tolls', count: 15 }, { outcome: 'paid' }], exit: true }, { text: '"What does {missing.they} cost a day?"', next: 'day' }, { text: '"I\'m taking {missing.them} home."', next: 'home' }] },
-        forty: { speaker: 'holder', text: '"Forty," says {holder}. "I could make it fifty. I\'ve got a pencil."', options: [{ text: '(Pay forty tolls.)', if: { item: 'tolls', count: 40 }, showLocked: true, effects: [{ take: 'tolls', count: 40 }, { outcome: 'paid' }], exit: true }, { text: '"What does {missing.they} cost a day?"', next: 'day' }, { text: '"I\'m taking {missing.them} home."', next: 'home' }] },
+        fifteen: { speaker: 'holder', text: '{holder} looks at you with something like pleasure. "Fifteen," {holder.they} says. "And {missing.they} threw the last one without looking, so I respect that."', options: [{ text: '(Pay fifteen Tolls.)', if: { item: 'tolls', count: 15 }, showLocked: true, effects: [{ take: 'tolls', count: 15 }, { outcome: 'paid' }], exit: true }, { text: '"What does {missing.they} cost a day?"', next: 'day' }, { text: '"I\'m taking {missing.them} home."', next: 'home' }] },
+        forty: { speaker: 'holder', text: '"Forty," says {holder}. "I could make it fifty. I\'ve got a pencil."', options: [{ text: '(Pay forty Tolls.)', if: { item: 'tolls', count: 40 }, showLocked: true, effects: [{ take: 'tolls', count: 40 }, { outcome: 'paid' }], exit: true }, { text: '"What does {missing.they} cost a day?"', next: 'day' }, { text: '"I\'m taking {missing.them} home."', next: 'home' }] },
         day: { speaker: 'holder', text: 'Nobody has asked {holder.them} that before, and {holder.they} works it out honestly. "What {missing.they} does, {missing.they} eats. So {missing.they}\'s here for ever." {holder.They} points with the cup at a wagon with its bed out. "Two backs, though. Two backs and that\'s fixed by the day after tomorrow, and I\'d call that square."', again: '"Two backs," says {holder}, still pleased with the sum. "Day after tomorrow. Square."', options: [{ text: '(Take your coat off.)', effects: [{ time: 2160 }, { outcome: 'worked' }], next: 'wagon' }, { text: '"No. I\'m taking {missing.them} home."', next: 'home' }] },
         wagon: { speaker: 'hand', text: 'It is two days\' work and nobody pretends that it is not. On the second night {hand} shows you where {missing} went wrong with the system, using roots. In the morning {holder} walks round the wagon once, and kicks it, and jerks {holder.their} head at the road.', options: [{ text: '(Go, before {holder.they} finds the pencil.)', exit: true }] },
         home: {
@@ -124,7 +124,7 @@ export const LOST: JobTemplateDef = {
           ],
         },
         leg: { speaker: 'missing', text: '"The left," says {missing}. Behind the culvert somebody says, very quietly, "Right."', effects: [{ set: '{job}.seen' }], options: [{ text: '"I think you should both come out."', next: 'seen' }] },
-        hand: { speaker: 'cousin', text: '{cousin} comes out from behind the culvert when your hands are full of {missing}. {cousin.They} has a pipe, and an apology. "It\'s only the money," {cousin.they} says. "You can keep the rest. We\'re not animals."', options: [{ text: '(Give them fifteen tolls.)', if: { item: 'tolls', count: 15 }, effects: [{ take: 'tolls', count: 15 }, { outcome: 'robbed' }], exit: true }, { text: '"I haven\'t any. Look."', next: 'none' }, { text: '"Whose idea was the paper?"', next: 'seen' }, { text: '(Fight.)', effects: [{ fight: true }], exit: true }] },
+        hand: { speaker: 'cousin', text: '{cousin} comes out from behind the culvert when your hands are full of {missing}. {cousin.They} has a pipe, and an apology. "It\'s only the money," {cousin.they} says. "You can keep the rest. We\'re not animals."', options: [{ text: '(Give them fifteen Tolls.)', if: { item: 'tolls', count: 15 }, effects: [{ take: 'tolls', count: 15 }, { outcome: 'robbed' }], exit: true }, { text: '"I haven\'t any. Look."', next: 'none' }, { text: '"Whose idea was the paper?"', next: 'seen' }, { text: '(Fight.)', effects: [{ fight: true }], exit: true }] },
         none: { speaker: 'cousin', text: 'They look. It is thorough and embarrassing for everybody. "{client.They} said the good ones come with money," says {cousin}. "{client.They} said—" {missing} kicks {cousin.them}, with the left leg.', effects: [{ set: '{job}.seen' }], options: [{ text: '"{client.They} said."', next: 'seen' }] },
         seen: {
           speaker: 'missing', text: '{missing} sits up. Both legs are fine. "It was four times," {missing.they} says. "People come looking, and they\'re good people, that\'s who comes. They nearly always just give it to you." {missing.They} looks at the paper in your hand, the one in {client}\'s writing. "{client.They} doesn\'t even miss me. That\'s only what {client.they} writes."',
@@ -141,7 +141,7 @@ export const LOST: JobTemplateDef = {
         names: { speaker: 'missing', text: 'They remember all of it. That is the worst of it: a miller, two sisters, a man with a dog. {missing} says what was taken, and {cousin} corrects {missing.them} downwards, and then stops.', options: [{ text: '(Write it on the back of the paper.)', exit: true }] },
       },
       outcomes: {
-        robbed: out('{missing} is well, and has fifteen tolls of mine.', '{client} looks behind you for {missing}, a little late. "No sign?" {client.they} says.', tell('"I met {missing.them}. And {cousin}. {missing.They} was very well."', 'known'), tell('"No sign."', 'nosign')),
+        robbed: out('{missing} is well, and has fifteen Tolls of mine.', '{client} looks behind you for {missing}, a little late. "No sign?" {client.they} says.', tell('"I met {missing.them}. And {cousin}. {missing.They} was very well."', 'known'), tell('"No sign."', 'nosign')),
         home: out('{missing} is coming home, exactly as the paper asks.', '{client} sees {missing.them}, and for a moment has no idea what to do with {client.their} face.', tell('"Found {missing.them}. Not a scratch. You\'ll be so relieved."', 'relieved')),
         names: out('I have four names, and what was taken from them, in {missing}\'s own words.', '{client} sees the back of the paper, where the writing is, before {client.they} sees you.', tell('(Read it out.)', 'read')),
         gone: out('{missing} went west. {cousin} went east. Nobody was in the ditch when I left.', '{client} looks behind you for {missing}, a little late.', tell('"{missing.They}\'s gone. {missing.They} said to say {missing.their} back was wet."', 'known')),

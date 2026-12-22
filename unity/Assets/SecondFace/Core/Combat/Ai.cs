@@ -93,7 +93,8 @@ namespace SecondFace.Core.Combat
                 p = p.Clone();
                 p.Caution *= 1 - 0.75 * pressure; p.ReadThreats *= 1 - 0.85 * pressure; p.Overwatch *= 1 - 0.9 * pressure; p.Aggression *= 1 + 0.5 * pressure;
             }
-            if (foeUnits.Count == 0 && search != null) return Search(u, search.Value) ?? wait;
+            // (nobody in view: one who can see heat looks through the walls before walking round them)
+            if (foeUnits.Count == 0 && search != null) return Scan(u, search.Value) ?? Search(u, search.Value) ?? wait;
             if (foeUnits.Count == 0)
             {
                 // only the surrendered are left: take them prisoner if that is this side's way
@@ -193,6 +194,9 @@ namespace SecondFace.Core.Combat
                 }
             }
 
+            // ---- implants ------------------------------------------------------------------------------------------------
+            if (!p.Instinct && u.C.Sheet.Chrome != null) foreach (var a in Implants(x, exposedHere, threatHere, bestAttack)) { acts.Add(a); if (a.Kind == "break") bestAttack = Math.Max(bestAttack, a.Score); }
+
             // ---- throws, props --------------------------------------------------------------------------------------------
             if (!p.Instinct && p.Throw > 0 && !_b.Pit) foreach (var t in Throws(x)) { acts.Add(t); bestAttack = Math.Max(bestAttack, t.Score); }
             if (!p.Instinct && !_b.Pit) foreach (var t in PropShots(x)) acts.Add(t);
@@ -247,6 +251,7 @@ namespace SecondFace.Core.Combat
                 if (imp > bestMoveScore) { bestMoveScore = imp; bestMove = new AiStep { Kind = "move", X = cx, Z = cz, Score = 4 + imp, Why = "position" }; }
             }
             if (bestMove != null && bestMoveScore > 1.5) acts.Add(bestMove);
+            if (!pinned && !p.Instinct && DashTo(x, here, bestMoveScore) is { } dash) acts.Add(dash);
             // (a hopeless long shot is no reason to stand still)
             var hasAttack = bestAttack > 8;
             if (!hasAttack && !pinned && u.C.Ap > 0 && (bestMove == null || bestMoveScore <= 1.5 || x.Melee))
@@ -333,6 +338,115 @@ namespace SecondFace.Core.Combat
             return _b.CanHold(u) ? new AiStep { Kind = "overwatch", X = at.X - u.PX, Z = at.Z - u.PZ, HalfAngle = 180, Score = 3 } : null;
         }
 
+        // ---- implants (BattleChrome.cs) ----------------------------------------------------------------------------
+
+        /// <summary>What the chance of an episode is worth against using an implant: a turn half spoiled, less to one who does not care.</summary>
+        private static double Risk(Ctx x, BionicPlan p) => p.Episode * 22 / Math.Max(0.5, x.P.Aggression);
+
+        /// <summary>A shot that can be made, or could with the AP for it.</summary>
+        private static bool Within(ShotPreview sp) => sp.Ok || (sp.Reason?.StartsWith("Needs ") == true && sp.Reason.EndsWith(" AP"));
+
+        private AiStep Scan(BattleUnit u, (double X, double Z) at)
+        {
+            var p = _b.PlanBionic(u, "scan");
+            return p.Ok && p.Episode < 0.3 && Tactics.Dist(u.PX, u.PZ, at.X, at.Z) <= p.Def.Range ? new AiStep { Kind = "scan", Score = 8, Why = "nobody in view" } : null;
+        }
+
+        /// <summary>The implants' verbs from where it stands, each in the attacks' own currency: another shot this turn, armour met half way,
+        /// an enemy's implants out or a machine stopped, the arm's blow.</summary>
+        private IEnumerable<AiStep> Implants(Ctx x, bool exposedHere, double threatHere, double bestAttack)
+        {
+            var u = x.U;
+            foreach (var v in Battle.VerbsOf(u))
+            {
+                if (v.Id == "overclock")
+                {
+                    var p = _b.PlanBionic(u, v.Id);
+                    if (!p.Ok || !CombatRules.CanAttack(u.C).Ok) continue;
+                    // (only for an attack the turn would not have had)
+                    var more = (u.C.Ap + Wired.OverclockAp) / x.AtkAp - u.C.Ap / x.AtkAp;
+                    if (more <= 0) continue;
+                    var gain = 0.0;
+                    foreach (var f in x.Foes)
+                    {
+                        var sp = _b.Preview(u, f.U, ShotOptions.Snap);
+                        if (!Within(sp) || (sp.InTheWay != null && sp.InTheWay.Hostile == u.Hostile)) continue;
+                        gain = Math.Max(gain, Value(x, f, sp.KillChance) * (sp.Expected * 2 + sp.KillChance * 24));
+                    }
+                    var sc = 3 + gain * 0.7 - Risk(x, p);
+                    if (gain < 5 || sc <= 3) continue;
+                    // (a turn is over once its AP are: before the last attack, not after it)
+                    if (u.C.Ap - x.AtkAp <= 0) sc = Math.Max(sc, bestAttack + 0.5);
+                    yield return new AiStep { Kind = "overclock", Score = sc, Why = "another attack" };
+                }
+                else if (v.Id == "read" && !x.Melee)
+                    foreach (var f in x.Foes.Where(f => f.SeenNow))
+                    {
+                        var p = _b.PlanBionic(u, v.Id, f.U);
+                        if (!p.Ok) continue;
+                        var sp = _b.Preview(u, f.U, new ShotOptions { Aimed = "torso" });
+                        if (!Within(sp) || u.C.Ap < p.Ap + sp.Ap || (sp.InTheWay != null && sp.InTheWay.Hostile == u.Hostile)) continue;
+                        var dd = Sheet.Derived(f.U.C.Sheet);
+                        var bare = (sp.DamageMin + sp.DamageMax) / 2.0;
+                        var read = (bare / Math.Max(0.1, 1 - Math.Min(90, dd.Dr) / 100.0) + dd.Dt * Wired.ReadShare) * (1 - Math.Min(90, dd.Dr) * Wired.ReadShare / 100.0);
+                        var gain = Value(x, f, sp.KillChance) * sp.Chance / 100.0 * (read - bare) * 2;
+                        if (gain < 3) continue;
+                        yield return new AiStep { Kind = "read", Target = f.U, Score = 6 + Value(x, f, sp.KillChance) * (sp.Expected * 2 + sp.KillChance * 24) + gain - (sp.Ap + p.Ap) * 0.6 - Risk(x, p) - LockIn(x, exposedHere, threatHere, u.C.Ap - p.Ap - sp.Ap), Why = "armoured" };
+                    }
+                else if (v.Id == "link")
+                    foreach (var f in x.Foes)
+                    {
+                        var p = _b.PlanBionic(u, v.Id, f.U);
+                        if (!p.Ok) continue;
+                        var danger = f.Avg * f.Shots * f.Rounds * 2;
+                        var worth = Battle.IsMachine(f.U) ? danger * 0.7 + 6 : danger * 0.3 + 2 * Battle.VerbsOf(f.U).Count + (f.U.Watch != null ? 5 : 0);
+                        yield return new AiStep { Kind = "link", Target = f.U, Score = 3 + p.Chance.Value / 100.0 * worth - p.Ap * 0.6 - Risk(x, p) - LockIn(x, exposedHere, threatHere, u.C.Ap - p.Ap) };
+                    }
+                else if (v.Id == "break")
+                    foreach (var f in x.Foes.Where(f => f.Dist <= Battle.Near))
+                    {
+                        var p = _b.PlanBionic(u, v.Id, f.U);
+                        if (!p.Ok) continue;
+                        var c = p.Chance.Value / 100.0;
+                        var hp = f.U.C.Sheet.Hp;
+                        var kill = p.Min >= hp ? c : p.Max < hp ? 0 : c * (p.Max - hp + 1) / (p.Max - p.Min + 1);
+                        yield return new AiStep { Kind = "break", Target = f.U, Score = 6 + Value(x, f, kill) * (c * (p.Min + p.Max) + kill * 24) + c * 5 - p.Ap * 0.6 - Risk(x, p) };
+                    }
+            }
+        }
+
+        /// <summary>A dash to a place no walk makes as good: farther than the AP go, or past held shots. Never into the open with cover in reach
+        /// (D5), nor for a place a walk would do for.</summary>
+        private AiStep DashTo(Ctx x, double here, double bestWalk)
+        {
+            var u = x.U;
+            if (u.C.Sheet.Chrome == null || !Battle.VerbsOf(u).Any(v => v.Id == "dash")) return null;
+            var use = _b.PlanBionic(u, "dash");
+            if (!use.Ok) return null;
+            var left = u.C.Ap - use.Ap;
+            AiStep best = null;
+            var floor = Math.Max(2, bestWalk + 2.5);
+            var spots = _b.Field.Candidates(u, use.Def.Range).Where(c => Tactics.Dist(c.X, c.Z, u.PX, u.PZ) >= 3).ToList();
+            var each = Math.Max(1, spots.Count / MaxPositions);   // (D6: a spread of them)
+            for (var i = 0; i < spots.Count; i += each)
+            {
+                var (cx, cz) = spots[i];
+                if (_b.Units.Any(o => o != u && o.Alive && !o.Fled && Tactics.Dist(o.PX, o.PZ, cx, cz) < 0.8)) continue;
+                if (_b.PathCached(u, cx, cz) > use.Def.Range) continue;
+                if (!Exempt(x) && Exposed(x, cx, cz)) continue;
+                // (the walk's own AP are not spent; what its held shots would do is weighed by the few near enough)
+                var sc = Eval(x, cx, cz, left, use.Ap, null) - here - use.Ap * 0.4 - Risk(x, use);
+                if (double.IsNegativeInfinity(sc) || double.IsNaN(sc) || sc <= floor) continue;
+                var plan = _b.PlanDash(u, cx, cz);
+                if (!plan.Ok || plan.Hazard != null || _b.ToMine(u, plan.Path) < plan.Metres) continue;
+                sc -= 6 * plan.Reactions.Count * x.P.ReadThreats;
+                if (sc <= floor) continue;
+                floor = sc;
+                best = new AiStep { Kind = "dash", X = cx, Z = cz, Score = 4 + sc, Why = "farther than a walk goes" };
+            }
+            return best;
+        }
+
         // ---- the decision's context --------------------------------------------------------------------------------
 
         private Ctx Build(BattleUnit u, AiProfile p, List<BattleUnit> foes)
@@ -386,6 +500,8 @@ namespace SecondFace.Core.Combat
             {
                 if (f.U.Fleeing || (f.Melee && f.Dist < 10) || x.P.ArrestFirst) yield return new ShotOptions { Aimed = "legL" };
                 if (!x.P.ArrestFirst) yield return new ShotOptions { Aimed = "head" };
+                // (what they have read is worth aiming at)
+                if (Status.Get(f.U.C, Status.Read)?.From == x.U.C.Id) yield return new ShotOptions { Aimed = "torso" };
             }
         }
 

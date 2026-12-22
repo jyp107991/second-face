@@ -215,7 +215,7 @@ namespace SecondFace.Tests
             var q = new QuestEngine(Registry.Quests, g);
             var r = new DialogueRunner(Registry.Dialogues[Jobs.BoardTree("shale")], g, new TalkThrough.Host(q));
             r.Choose("read_" + p.Id);
-            Assert.That(r.View().Text, Does.Contain($"{p.Pay} tolls"));
+            Assert.That(r.View().Text, Does.Contain($"{p.Pay} Tolls"));
             r.Choose("take_" + p.Id);
             Assert.That(r.View().Options.Any(o => o.Id == "read_" + p.Id), Is.False, "the paper is in the player's hand");
             var j = q.Journal().Single();

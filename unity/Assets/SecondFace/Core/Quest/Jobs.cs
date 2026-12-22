@@ -135,7 +135,9 @@ namespace SecondFace.Core.Quest
             paper.Words["pay"] = paper.Pay.ToString();
             // (a word may hold other words: the cargo's owner, the place it goes)
             foreach (var k in paper.Words.Keys.ToList()) paper.Words[k] = Fill(paper.Words[k], paper);
-            paper.Title = Fill(rng.Pick(c.T.Titles), paper);
+            // (a title may begin with one of the paper's own words: "a filter housing, from the old cold store")
+            var title = Fill(rng.Pick(c.T.Titles), paper);
+            paper.Title = title.Length > 0 ? char.ToUpperInvariant(title[0]) + title.Substring(1) : title;
             paper.Brief = Fill(rng.Pick(c.T.Briefs), paper);
             return paper;
         }
@@ -419,7 +421,7 @@ namespace SecondFace.Core.Quest
                 var where = SettlementName(p.Board) == p.Words["place"] ? p.Words["place"] : $"the road to {p.Words["place"]}";
                 d.Nodes["paper_" + p.Id] = new NodeDef
                 {
-                    Text = $"{p.Brief} Under it, in the keeper's hand: {p.Pay} tolls lodged. Where: {where}.",
+                    Text = $"{p.Brief} Under it, in the keeper's hand: {p.Pay} Tolls lodged. Where: {where}.",
                     Again = p.Brief,
                     Options = new List<OptionDef>
                     {

@@ -112,7 +112,7 @@ export const q_rc_engine: QuestDef = {
   id: 'q_rc_engine', title: 'Yard Nine\'s Dead Engine', act: 'a2', start: 'cold', xp: 200,
   routes: [
     { id: 'contract', kind: 'barter', label: 'Have the depot sign the Concern\'s exclusive for a new board' },
-    { id: 'dark', kind: 'chrome', label: 'Wake the board without its channel, through a grid link or with Kes', requires: { any: [{ chrome: 'ch_neural_link' }, { chrome: 'ch_neural_lattice' }] } },
+    { id: 'dark', kind: 'chrome', label: 'Wake the board without its channel, through a grid link or with Kes', requires: { ability: 'chrome_grid_link' } },
     { id: 'spare', kind: 'talk', label: 'Talk the signalwoman out of her last pre-war spare', requires: { skill: 'speech', gte: 45 } },
     { id: 'ashlands', kind: 'survival', label: 'Bring an army board out of a shunter in the Ashlands (B5d)' },
     { id: 'read', kind: 'knowledge', label: 'Read the board and when it died', requires: { skill: 'mechanics', gte: 40 } },

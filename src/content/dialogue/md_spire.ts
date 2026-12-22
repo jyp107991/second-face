@@ -5,6 +5,7 @@ import { PNR_NODES, PNR_START } from './a3_ready';
 import { END_TREE } from './a3_ends';
 import { VAULT_DOOR_NODES, VAULT_DOOR_START } from './a3_vault';
 import { REGISTER_WAITS } from '../world/a3_conds';
+import { LINK, LINK_USED } from '../chrome/use';
 
 /**
  * Meridian, the Archive Spire (B3.11): the photograph read from the pack (beat 14, the date), the close and its steps,
@@ -479,7 +480,7 @@ const STAIR_ROUTES = (sfx: string): OptionDef[] => [
   { id: `stair.lens${sfx}`, text: '(Face the lens on the post.)', if: { knows: 'md_magistrate_designate' }, effects: UP('designate', 'I went up the Archive Spire\'s stair on my own file, as the Magistrate-designate.'), next: 'lens_up' },
   { id: `stair.nine${sfx}`, text: 'Nine. Make a records request.', if: { inParty: NINE }, effects: [...UP('nine', 'Assessor Nine took me up the Archive Spire\'s stair on a records request under clause 40.'), A(NINE, 5)], next: 'nine_up' },
   { id: `stair.pay${sfx}`, text: '(Put fifty Tolls on the desk.)', if: { item: 'tolls', count: 50 }, effects: [{ take: 'tolls', count: 50 }, ...UP('paid', 'I paid the porter at the foot of the Archive Spire\'s stair to look the other way.')], next: 'paid_up' },
-  { id: `stair.lift${sfx}`, text: '(Think at the dead service lift.)', if: { chrome: 'ch_neural_link' }, effects: UP('lift', 'I called the Archive Spire\'s dead service lift through my link and rode it up.'), next: 'lift_up' },
+  { id: `stair.lift${sfx}`, text: '(Think at the dead service lift. Drift +5)', if: LINK, effects: [LINK_USED, ...UP('lift', 'I called the Archive Spire\'s dead service lift through my link and rode it up.')], next: 'lift_up' },
 ];
 
 export const d_ar_stair: DialogueDef = {

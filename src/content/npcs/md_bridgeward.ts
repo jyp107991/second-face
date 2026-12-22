@@ -21,7 +21,7 @@ export const BRIDGEWARD_NPCS: NpcDef[] = [
   },
   {
     id: 'npc_bw_02', name: 'Corvo', look: { seed: 9602, frame: 'broad', age: 36, ancestry: 'mediterranean', over: { hair: { style: 'paint_buzz', color: 0x1a1410 }, facialHair: 'short_beard', weathering: 0.45 } },
-    level: 6, ...rust, dialogue: 'd_bw_corvo', attrs: { brawn: 8, grit: 8 }, skills: { melee: 55, firearms: 40, barter: 35 }, tolls: 120,
+    level: 6, chrome: ['ch_arm_breaker'], drift: 72, ...rust, dialogue: 'd_bw_corvo', attrs: { brawn: 8, grit: 8 }, skills: { melee: 55, firearms: 40, barter: 35 }, tolls: 120,
     equip: ['w_pipe', 'w_revolver38'], inventory: [['a_38', 12]],
     schedule: [{ from: 7, to: 24, spot: 'hand', activity: 'work' }, sleep('hall_cot', 0, 7)],
     barks: ['Boss\'s Hand. The hand does the lifting.', 'Tithe\'s a hundred, or a haul. Haul\'s honest.', 'The Gilt want the chain. The Gilt want a lot.'],
@@ -60,7 +60,7 @@ export const BRIDGEWARD_NPCS: NpcDef[] = [
   },
   {
     id: 'npc_bw_08', name: 'Jax', look: { seed: 9608, frame: 'broad', age: 23, ancestry: 'south_asian', over: { hair: { style: 'paint_shaved', color: 0xd8b040 }, weathering: 0.1 } },
-    level: 5, ...gilt, dialogue: 'd_bw_jax', attrs: { reflex: 8, presence: 6 }, skills: { firearms: 50, speech: 40 }, tolls: 90,
+    level: 5, chrome: ['ch_neural_reflex'], drift: 70, ...gilt, dialogue: 'd_bw_jax', attrs: { reflex: 8, presence: 6 }, skills: { firearms: 50, speech: 40 }, tolls: 90,
     equip: ['w_pistol9'], inventory: [['a_9mm', 12]],
     schedule: [{ from: 0, to: 24, spot: 'chain_w', activity: 'patrol' }],
     barks: ['Chain says works. Chain means ours, as far as the fire barrel.', 'Pip says the bridge is next. Pip says.', 'Rustmouths charge the Crown\'s toll and keep the Crown\'s money. Somebody should tell the Crown.'],

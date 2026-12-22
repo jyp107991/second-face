@@ -100,6 +100,7 @@ namespace SecondFace.Tests
         private static void Write(List<string> rows)
         {
             var dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "test-results")); Directory.CreateDirectory(dir);
+            File.WriteAllText(Path.Combine(dir, "memory.txt"), DebugOverlay.Weigh(80) + "\n");
             File.WriteAllText(Path.Combine(dir, "long_play.csv"), "what,round,memory_mb,managed_mb,graphics_mb,held\n" + string.Join("\n", rows) + "\n");
         }
 

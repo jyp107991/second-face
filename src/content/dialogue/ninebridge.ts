@@ -3,6 +3,7 @@ import type { Cond, Effect } from '../../engine/world/logic';
 import { QUESTS } from '../quests';
 import { ODILE_PRICE_NODES, ODILE_PRICE_START } from './a3_fire_ii';
 import { SARR_TERMS_NODES, SARR_TERMS_START } from './a3_close';
+import { LINK, LINK_USED, VOICE, VOICE_USED } from '../chrome/use';
 
 /**
  * Ninebridge: the guild's Exchange on the broken bridge. The toll at the sandbags, the porters sitting down
@@ -859,11 +860,13 @@ export const d_nb_office_door: DialogueDef = {
         { id: 'office.ticket', text: '(Knock.) Ticket-holder, with business.', if: { member: 'tollmen' }, effects: [{ set: 'nb_office_ok' }], next: 'open' },
         { id: 'office.rook', text: '(Knock.) The clerk sent me up.', if: { flag: 'nb_rook_vouch' }, effects: [{ set: 'nb_office_ok' }], next: 'open' },
         { id: 'office.talk', text: '(Knock.) I\'ve something to sell that she\'ll want to buy.', check: { skill: 'speech', dc: 45, mods: [{ if: { knows: 'odile_history' }, dc: -10, why: 'you can drop a name she has not heard in years' }] }, next: 'talk_ok', fail: 'talk_no' },
+        { id: 'office.voice', text: '(Knock, and say it in the floor clerk\'s voice. Drift +3) A seller, Factor. I\'d hear this one.', if: { all: [VOICE, { flag: 'nb_rook_met' }] }, effects: [VOICE_USED, { set: 'nb_office_ok' }, { xp: 30 }], next: 'voice_ok' },
         { text: '(Leave it.)', exit: true },
       ],
     },
     open: { text: '"Come." The pen does not stop.', options: [{ text: '(In.)', exit: true }] },
     talk_ok: { text: 'A pause in the pen. "Everything is for sale. Come in and name it."', effects: [{ set: 'nb_office_ok' }, { xp: 30 }], options: [{ text: '(In.)', exit: true }] },
+    voice_ok: { text: '"Would you, Amity." The pen does not stop. "Then send them in, and go back down; the board does not watch itself." Below, on the floor, the clerk is watching the board.', options: [{ text: '(In.)', exit: true }] },
     talk_no: { text: '"Not at that price." The pen goes on.', options: [{ text: '(Leave it.)', exit: true }] },
   },
 };
@@ -955,6 +958,7 @@ export const d_nb_board: DialogueDef = {
       effects: [{ learn: 'nb_board_seen' }],
       options: [
         { id: 'board.pull', text: '(Lift the lid. Find the accounts behind the lots.)', if: { not: { knows: 'nb_paid_truth' } }, check: { skill: 'science', dc: 45, mods: [{ if: { knows: 'nb_ledgers_desk' }, dc: -5, why: 'you know the accounts are kept apart from the lots' }, { if: NIGHT, dc: -10, why: 'nobody is watching the screen but you' }] }, next: 'pull_ok', fail: 'pull_no' },
+        { id: 'board.link', text: '(Leave the lid shut. Lean on the brass frame like anyone, and go in by the link. Drift +5)', if: { all: [LINK, { not: { knows: 'nb_paid_truth' } }] }, effects: [LINK_USED], next: 'pull_ok' },
         { id: 'board.shale', text: '(Read the Shale line.)', next: 'shale', once: true },
         { text: '(Leave it.)', exit: true },
       ],

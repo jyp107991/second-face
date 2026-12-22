@@ -145,6 +145,10 @@ namespace SecondFace.Core.Npc
         [JsonProperty("tagged")] public List<string> Tagged;
         [JsonProperty("traits")] public List<string> Traits;
         [JsonProperty("perks")] public Dictionary<string, int> Perks;
+        /// <summary>The implants in them, by their ids (whole, and paid for in Drift as the player's are), and the Drift they live with
+        /// where it is more than the pieces' own: one who overdoes it is dangerous, and close to an episode.</summary>
+        [JsonProperty("chrome")] public List<string> Chrome;
+        [JsonProperty("drift")] public int? Drift;
         /// <summary>Someone who can travel with the player: how they keep pace with them (<c>Growth</c>).</summary>
         [JsonProperty("grows")] public GrowthDef Grows;
         /// <summary>Pairs of [item id, count].</summary>

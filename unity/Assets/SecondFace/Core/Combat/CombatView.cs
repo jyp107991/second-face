@@ -146,6 +146,16 @@ namespace SecondFace.Core.Combat
                 case "One lies here already": return w("combat.why.laid_here");
                 case "They can see you": return w("combat.why.in_sight");
                 case "They do not listen": return w("combat.why.deaf");
+                case "Implants cut out": return w("combat.why.cut_out");
+                case "Implants jammed": return w("combat.why.jammed");
+                case "Used this turn": return w("combat.why.used_turn");
+                case "Already scanning": return w("combat.why.scanning");
+                case "Nothing to link": return w("combat.why.nothing_to_link");
+                case "Nobody in reach": return w("combat.why.nobody_in_reach");
+                case "Read already": return w("combat.why.read_already");
+                case "Linked already": return w("combat.why.linked_already");
+                case "Too far to link": return w("combat.why.too_far_link");
+                case "Too far to dash": return w("combat.why.too_far_dash");
                 default: return reason;
             }
         }
@@ -491,6 +501,7 @@ namespace SecondFace.Core.Combat
                     });
                     if (r.Crippled != null) into.Add(new FloatEvent { Unit = h.Defender, Kind = "status", Text = w(CrippleKey(r.Crippled)) });
                     if (r.Jammed) into.Add(new FloatEvent { Unit = h.Defender, Kind = "status", Text = w("combat.float.jammed") });
+                    if (r.Saved != null) into.Add(new FloatEvent { Unit = h.Defender, Kind = "heal", Text = w(SavedKey(r.Saved)) });
                 }
             if (h.Kind == "suppress" && h.Defender != null) into.Add(new FloatEvent { Unit = h.Defender, Kind = "status", Text = w("combat.status.suppressed") });
             foreach (var (u, dmg) in h.Splash) into.Add(new FloatEvent { Unit = u, Kind = dmg <= Graze ? "graze" : "hit", Amount = dmg, Text = w("combat.float.damage", dmg) });
@@ -504,6 +515,9 @@ namespace SecondFace.Core.Combat
             if (t == null) return;
             foreach (var (u, dmg) in t.Hits) if (dmg > 0) into.Add(new FloatEvent { Unit = u, Kind = dmg <= Graze ? "graze" : "hit", Amount = dmg, Text = w("combat.float.damage", dmg) });
         }
+
+        /// <summary>What kept them on their feet when the blow should have put them down.</summary>
+        public static string SavedKey(string by) => by == Wired.SecondHeart ? "combat.float.second_heart" : "combat.float.not_today";
 
         public static string CrippleKey(string part) =>
             part != null && part.StartsWith("arm") ? "combat.status.crippled_arm" : part != null && part.StartsWith("leg") ? "combat.status.crippled_leg" : part == "eyes" ? "combat.status.crippled_eyes" : "combat.status.stunned";
@@ -661,7 +675,7 @@ namespace SecondFace.Core.Combat
         /// <summary>The verbs on the radial over another fighter for the one acting, with each shot's preview: on an enemy the
         /// attacks (snap, aimed at the head and the legs, a burst), suppression and the demand to yield, and what the perks of the one
         /// acting and masteries add (at the weapon, a revolver emptied, the shot that cannot miss, a cell burnt at once, a charge, a shove, a hold, the
-        /// weapon struck out of their hands, something in their pocket, a parley); on a surrendered
+        /// weapon struck out of their hands, something in their pocket, a parley), and what their implants reach (with its Drift and the risk); on a surrendered
         /// enemy taking them prisoner; on an ally cover fire over them and patching them up.</summary>
         public static List<(CombatAction Action, ShotPreview Shot)> OnTarget(Battle b, BattleUnit me, BattleUnit t, Words w)
         {
@@ -685,6 +699,7 @@ namespace SecondFace.Core.Combat
                 {
                     var head = Pv("head", false); l.Add((Shot("aim_head", head), head));
                     var legs = Pv("legL", false); l.Add((Shot("aim_legs", legs), legs));
+                    if (Wired.Reads(me.C, t.C, "torso")) { var body = Pv("torso", false); l.Add((Shot("aim_body", body), body)); }
                     if (wd.Burst != null) { var burst = Pv(null, true); l.Add((Shot("burst", burst), burst)); }
                     if (Sheet.HasFlag(me.C.Sheet, "jam_shot") && CombatRules.WeaponOf(t.C).item != null) { var gun = Pv("weapon", false); l.Add((Shot("aim_weapon", gun), gun)); }
                     if (Sheet.HasFlag(me.C.Sheet, "fan_fire") && CombatRules.Revolver(wd)) { var fan = Pv(CombatRules.Fan, false); l.Add((Shot("fan", fan), fan)); }
@@ -694,6 +709,12 @@ namespace SecondFace.Core.Combat
                     l.Add((new CombatAction("suppress", sup.Ok, sup.Ap, sup.Ok ? w("combat.card.ap", sup.Ap) : ShotCard.WhyText(sup.Reason, w)), null));
                 }
                 var near2 = Battle.Distance(me, t) <= Battle.Near;
+                // (what is in them: only over someone it can be used on, or could be from nearer)
+                foreach (var v in Battle.VerbsOf(me).Where(v => v.Kind == "foe" && (v.Id == "read" ? !CombatRules.IsMelee(wd) : v.Id == "link" ? Battle.Linkable(t) : near2)))
+                {
+                    var use = b.PlanBionic(me, v.Id, t);
+                    l.Add((new CombatAction(v.Id, use.Ok, use.Ap, BionicView.Note(use, w)), null));
+                }
                 CombatAction Hand(string id, bool ok, string reason, int cost, string note) => new(id, ok, cost, ok ? note : ShotCard.WhyText(reason, w));
                 if (Sheet.HasFlag(me.C.Sheet, "charge") && CombatRules.IsMelee(wd) && !snap.Ok)
                 {
