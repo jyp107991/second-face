@@ -77,6 +77,7 @@ namespace SecondFace.Tests
             if (_ui != null) Object.Destroy(_ui.gameObject);
             if (_rt != null) { _rt.Release(); Object.Destroy(_rt); }
             yield return null;
+            PageChecks.Hold();
         }
 
         public static UIAssets Assets()
@@ -114,6 +115,7 @@ namespace SecondFace.Tests
             File.WriteAllBytes(path, tex.EncodeToPNG());
             Object.Destroy(tex);
             Debug.Log($"screenshot: {path} ({drawn * 100f / px.Length:0}% drawn)");
+            PageChecks.Look(name);
             return drawn / (float)px.Length;
         }
 

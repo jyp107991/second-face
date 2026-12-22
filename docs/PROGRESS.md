@@ -16,7 +16,35 @@ from here without guessing. Story-sensitive detail lives only in `story/` (never
 5. Render QA scripts (Playwright, node) are in the session scratchpad and may be gone — recreate from
    `tools/qa/` (committed copies, see §4) when needed.
 
-## 1. Where things stand (one paragraph)
+## 1a. NOW (2026-12-22): two lanes to v1 — read this first
+**Lane 1, the people (the motion gate).** `main` holds the official verdict: red, 1,172 failing cells of 55,845, all of them in the
+fight (it was 3,351 on 11-28). Batch 2 (the men's melee clips, the throw, the yield) is running on the session's machine; each
+later batch lands on its own whole-cast verdict by the waiver policy (CLAUDE.md §2). Trials run on GitHub from `wip/pick-*`
+branches, which never merge: a trial is a test that measures one change on the whole cast.
+
+**Lane 2, the game (`wip/v1-int`).** Everything of P10–P13 that touches no file the gate's verdict covers
+(`docs/qa/gates/motion_gate_inputs.json`; check with `git diff --name-only main...wip/v1-int` before a merge). It is merged into
+`main` when its Unity tests pass on GitHub. In it:
+- **The whole story can be finished** (P10, P11): a bot plays sixteen characters from the opening to the credits by the game's own
+  rules (`StoryWalk`, `PacingTests`), the endings are shown (slides, a photograph, credits), about 20 world events that could never happen now do
+  (their places were named as maps: Core `Here`). By the pacing table one playthrough is about 57 hours.
+- **Every place is built** (P10): 39 places of the story, 16 rooms and halls inside them, 52 ruins (`PlaceBuilder`, `PlaceWorks`,
+  `PlaceCells`, `CityKit`, `RegionKit`). The generated prefabs are not committed: the app's build and `PlacesPlayTests` make what changed.
+- **Systems that did nothing until now** (P12): levels can be spent (the character page), all perks, masteries, traits and faction
+  ranks act, wounds and chems wear off, companions keep pace. A part of the perks needs files the gate covers and waits for a batch.
+- **P12**: generated work, ruins with something in them, encounters on the road, sound and music everywhere, tips, credits.
+- **P13**: economy and every story fight balanced by simulation (`npm run econ`, `FightsTests`), saves that survive a cut-off write
+  (`Saves`), a record of what went wrong that the player can send (`RunRecord`, `Troubles`), clearer fight colours, an icon, one signing
+  key, a store bundle on demand, the old bodies left out of the app (`RetiredBodies`).
+
+**Left for v1**: the gate green; `wip/v1-int` proven in Unity and merged; the interior and city views looked at; touch sizes on
+every page; the profiler pass on the Floor tier; the owner's signing key (GitHub secrets `ANDROID_KEYSTORE_BASE64`,
+`ANDROID_KEYSTORE_PASS`, `ANDROID_KEYALIAS_NAME`, `ANDROID_KEYALIAS_PASS`); a full play-through by `docs/QA.md`; the tag.
+
+**GitHub runs Unity** (`.github/workflows/android.yml`, by dispatch): `what` = tests, build or all; `filter` = Unity test names;
+`development` for the profiler; `package` = apk or store. The core's 700 tests run in `core.yml`.
+
+## 1. Where the web game stood (one paragraph)
 Engine is substantial (render, iso camera, turn-based combat + AI, stats/perks/chrome with a surgery screen, inventory,
 dialogue, quests, world logic, local reputation/news/leads/events, scheduled events that wait for the player, settlement
 types, world-map travel with a moving camp, human figures with layered garments, equipment and chrome shown on the body,
