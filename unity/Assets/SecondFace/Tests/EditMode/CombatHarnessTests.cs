@@ -27,14 +27,14 @@ namespace SecondFace.Tests
             public readonly List<double> Ms = new();
             public readonly Arena.Stats All = new();
             public readonly List<string> Breaches = new();
-            public int ThroughAlly, OntoAllies, IntoHazard, EndedExposed, Wasted;
+            public int ThroughAlly, OntoAllies, IntoHazard, EndedExposed, Wasted, Refused;
             public void Take(Arena.Stats s)
             {
                 Fights++;
                 if (s.Outcome == "defeat") HostileWins++;
                 if (s.Outcome == "truce") { Unended++; UnendedBy[Arena.Context.Split(' ')[0] + "/" + Arena.Context.Split(' ')[1]] = UnendedBy.TryGetValue(Arena.Context.Split(' ')[0] + "/" + Arena.Context.Split(' ')[1], out var n) ? n + 1 : 1; }
                 Ms.AddRange(s.DecisionMs);
-                ThroughAlly += s.ThroughAlly; OntoAllies += s.OntoAllies; IntoHazard += s.IntoHazard; EndedExposed += s.EndedExposed; Wasted += s.Wasted;
+                ThroughAlly += s.ThroughAlly; OntoAllies += s.OntoAllies; IntoHazard += s.IntoHazard; EndedExposed += s.EndedExposed; Wasted += s.Wasted; Refused += s.Refused;
                 if (Breaches.Count < 30) Breaches.AddRange(s.Breaches.Take(30 - Breaches.Count));
                 foreach (var (arch, d) in s.By) foreach (var (k, v) in d) All.Add(arch, k, v);
             }
@@ -86,6 +86,7 @@ namespace SecondFace.Tests
             Assert.That(t.IntoHazard, Is.Zero, "walked into a hazard\n" + msg);
             Assert.That(t.EndedExposed, Is.Zero, "ended in the open with cover in reach\n" + msg);
             Assert.That(t.Wasted, Is.Zero, "wasted turns\n" + msg);
+            Assert.That(t.Refused, Is.Zero, "chose an act the rules refuse, and lost the turn to it\n" + msg);
         }
 
         [Test]

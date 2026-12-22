@@ -403,11 +403,13 @@ namespace SecondFace.Tests
             TestContext.Out.WriteLine(report);
             var to = Environment.GetEnvironmentVariable("ECON_REPORT");
             if (!string.IsNullOrEmpty(to)) File.WriteAllText(to, report);
-            Assert.Multiple(() =>
+            var off = new List<string>();
+            for (var i = 0; i < Route.Length; i++)
             {
-                for (var i = 0; i < Route.Length; i++)
-                    if (Route[i].High > 0) Assert.That(At(runs.Select(r => r.At[i].Purse), 0.5), Is.InRange(Route[i].Low, Route[i].High), Route[i].Point);
-            });
+                var purse = At(runs.Select(r => r.At[i].Purse), 0.5);
+                if (Route[i].High > 0 && (purse < Route[i].Low || purse > Route[i].High)) off.Add($"{Route[i].Point}: {purse:0} (wanted {Route[i].Low} to {Route[i].High})");
+            }
+            Assert.That(off, Is.Empty, string.Join("; ", off));
         }
     }
 }

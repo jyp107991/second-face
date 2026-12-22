@@ -98,7 +98,7 @@ namespace SecondFace.Game.Sound
                 if (best < 0 || Hits[i].distance < Hits[best].distance) best = i;
             }
             if (best < 0) return null;
-            if (Hits[best].collider is TerrainCollider && Hits[best].collider.TryGetComponent<Terrain>(out var t)) return Painted(t, Hits[best].point);
+            if (Hits[best].collider.TryGetComponent<Terrain>(out var t)) return Painted(t, Hits[best].point);
             return Hits[best].collider.TryGetComponent<Renderer>(out var r) && r.sharedMaterial != null ? Known(r.sharedMaterial.name) : null;
         }
 

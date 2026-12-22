@@ -797,7 +797,6 @@ namespace SecondFace.Core.Combat
                 var w = Battle.Throwable(u.C, id);
                 var kind = Battle.ThrowKind(w);
                 if (u.C.Ap < w.Ap) continue;
-                var range = Battle.ThrowRange(u.C, w);
                 var R = Battle.ThrowRadius(u.C, w);
                 var pts = new List<(double X, double Z)>();
                 if (kind == "smoke")
@@ -805,11 +804,17 @@ namespace SecondFace.Core.Combat
                     // smoke over our own who stand exposed (and over ourselves when hurt)
                     var exposed = x.Allies.Concat(new[] { u }).Where(a => Exposed(x, a.PX, a.PZ)).ToList();
                     if (exposed.Count == 0) continue;
-                    var c = Centroid(exposed);
-                    if (Tactics.Dist(u.PX, u.PZ, c.X, c.Z) > range) continue;
-                    var wounded = exposed.Count(a => a.C.Sheet.Hp < Sheet.Derived(a.C.Sheet).MaxHp * 0.5);
-                    var sc = (exposed.Count * 3 + wounded * 5) * x.P.Throw * (x.P.ArrestFirst ? 1.3 : 1) - 8;
-                    if (sc > 0) yield return new AiStep { Kind = "throw", Item = id, X = c.X, Z = c.Z, Score = sc, Why = "smoke" };
+                    // the middle of them, or any one of them: only where it can be thrown, and worth those the cloud covers
+                    AiStep cloud = null;
+                    foreach (var (cx, cz) in exposed.Select(a => (a.PX, a.PZ)).Prepend(Centroid(exposed)))
+                    {
+                        if (!_b.PlanThrow(u, id, cx, cz).Ok) continue;
+                        var under = exposed.Where(a => Tactics.Dist(a.PX, a.PZ, cx, cz) <= R).ToList();
+                        var wounded = under.Count(a => a.C.Sheet.Hp < Sheet.Derived(a.C.Sheet).MaxHp * 0.5);
+                        var sc = (under.Count * 3 + wounded * 5) * x.P.Throw * (x.P.ArrestFirst ? 1.3 : 1) - 8;
+                        if (sc > 0 && (cloud == null || sc > cloud.Score)) cloud = new AiStep { Kind = "throw", Item = id, X = cx, Z = cz, Score = sc, Why = "smoke" };
+                    }
+                    if (cloud != null) yield return cloud;
                     continue;
                 }
                 foreach (var f in x.Foes) pts.Add((f.U.PX, f.U.PZ));

@@ -150,7 +150,7 @@ namespace SecondFace.Tests
             public int Rounds, Turns;
             public readonly List<double> DecisionMs = new();
             public readonly List<string> Breaches = new();
-            public int ThroughAlly, EndedExposed, IntoHazard, Wasted, OntoAllies;
+            public int ThroughAlly, EndedExposed, IntoHazard, Wasted, OntoAllies, Refused;
             /// <summary>Per archetype: counts of step kinds, turns, the end-of-turn distance to the nearest enemy, attacks
             /// on a flanked target, attacks on the most hurt enemy in sight.</summary>
             public readonly Dictionary<string, Dictionary<string, double>> By = new();
@@ -211,6 +211,7 @@ namespace SecondFace.Tests
                         var r = b.Execute(u, a);
                         if (a.Kind == "surrender") { acted = true; break; }
                         if (r.Done) acted = true;
+                        else if (checkRules) { st.Refused++; st.Breaches.Add($"{u} chose {a} and could not do it (R{b.Round} {Context})"); }
                         if (!r.Done && u.C.Ap == ap) break;
                     }
                     if (u.C.Ap == ap && u.C.MinorUsed == minor && u.C.Stance == stance && a.Kind != "flee") break;

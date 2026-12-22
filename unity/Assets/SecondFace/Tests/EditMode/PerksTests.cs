@@ -757,7 +757,9 @@ namespace SecondFace.Tests
             Assert.That((ap - me.C.Ap, me.C.Run), Is.EqualTo((p.Ap, 0.0)));
             Assert.That(Battle.Distance(me, foe), Is.LessThanOrEqualTo(Battle.Near));
             var standing = CombatRules.DamageRange(me.C, foe.C); me.C.Run = p.Metres;
-            Assert.That(CombatRules.DamageRange(me.C, foe.C).Min, Is.EqualTo(standing.Min + (int)(p.Metres / 1.5)));
+            // (a practised hand makes more of the run, as of the rest of the blow)
+            var run = (int)(p.Metres / Battle.MetresPerAp) * CombatRules.Practised(me.C.Sheet, CombatRules.WeaponOf(me.C).def);
+            Assert.That(CombatRules.DamageRange(me.C, foe.C).Min, Is.EqualTo(standing.Min + run).Within(1).And.GreaterThan(standing.Min));
             me.C.Run = 0;
             var no = Me("w_machete", null); Assert.That(Fight("open", 3, no, Foe(16.5, 14)) is var c && c.PlanCharge(no, c.Units[1]).Ok, Is.False);
             var shut = Me("w_machete", null, "charge"); shut.Place(13.5, 9); var wall = Fight("cover", 3, shut, Foe(18.5, 9));

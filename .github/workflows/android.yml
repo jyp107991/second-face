@@ -274,7 +274,10 @@ jobs:
         if: always()
         with:
           name: Unity-test-results-${{ matrix.slice.name }}
-          path: test-results
+          # (the runner's report, and what the tests themselves write: the gate's verdict and traces)
+          path: |
+            test-results
+            unity/test-results
           retention-days: 14
 
       - uses: actions/upload-artifact@v4
