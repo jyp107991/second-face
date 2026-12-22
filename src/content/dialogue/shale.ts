@@ -1,4 +1,5 @@
 import type { DialogueDef } from '../../engine/dialogue/dialogue';
+import type { Cond } from '../../engine/world/logic';
 
 /**
  * Shale — first conversations. Services (drink, the room, Dust, barter, healing, letters) live here; the
@@ -10,10 +11,30 @@ const bye = { text: 'Later.', exit: true };
 const WREN = 'npc_rd_03';
 const ILYA = 'npc_sh_17';
 
+/** After Tribute Day: each says it once, by how it went (`tribute_outcome`), the next time the player talks to them. */
+const TRIBUTE = (eq: string): Cond => ({ flag: 'tribute_outcome', eq });
+const TRIBUTE_TOLD = (knows: string): Cond => ({ all: [{ flag: 'tribute_resolved' }, { not: { knows } }] });
+
 export const d_sh_mags: DialogueDef = {
   id: 'd_sh_mags', owner: 'npc_sh_03',
-  start: [{ if: { flag: 'sh_mags_met' }, node: 'again' }, { node: 'intro' }],
+  start: [
+    { if: { all: [{ flag: 'sh_mags_met' }, TRIBUTE_TOLD('mags_tribute_told'), { not: { all: [{ flag: 'teo_freed' }, { not: { flag: 'mags_told_teo' } }] } }] }, node: 'tribute_after' },
+    { if: { flag: 'sh_mags_met' }, node: 'again' }, { node: 'intro' },
+  ],
   nodes: {
+    tribute_after: {
+      text: [
+        { if: { any: [TRIBUTE('fought'), { flag: 'tribute_zero' }] }, text: 'She has a bottle out before you have reached the bar, and it isn\'t one of the ones on the shelf. "On the house. Once. Don\'t tell anyone it\'s a precedent."' },
+        { if: { flag: 'tribute_paid_by_you' }, text: '"You paid our tithe." She puts the cloth down to say it. "You, out of your own pocket, in front of everybody I\'ve ever owed money. I don\'t know what to do with that, love. Sit down."' },
+        { if: TRIBUTE('negotiated'), text: '"Water, not drink. That\'s what his terms said, and she kept to them with a face like a boot." There are full bottles behind her, a whole shelf. "First year I\'ve had anything left to sell the night after. I\'d forgotten people drink when they\'re pleased."' },
+        { if: TRIBUTE('sabotaged'), text: '"They walked home," Mags says. "Gant had my best barrel on his back, and he had to put it down twice before the ridge. I took a chair out to watch." She pours you a short one. "Once, love. For the chair."' },
+        { if: TRIBUTE('uncollected'), text: '"I brewed for them. Every half-year I brew for them, and they come, and it\'s gone." She looks along eleven full bottles as if they had followed her home. "And now it\'s all just standing there. What do people do with it?"' },
+        { if: TRIBUTE('default'), text: '"They cleaned me out, love. And Jonah took one in the face over four measures that weren\'t in the count." She is wiping a bar with nothing on it. "You\'d have liked it. You\'d have hated it. You weren\'t here."' },
+        { text: '"Forty measures, and every drop I\'d brewed." The shelf behind her is bare to the wall. She feels under the bar and comes up with a flask. "They don\'t know about this one. You get a finger of it, for standing there while it happened."' },
+      ],
+      effects: [{ learn: 'mags_tribute_told' }],
+      options: [{ text: 'Let\'s see.', next: 'menu' }, { text: '(Leave her to it.)', exit: true }],
+    },
     intro: {
       text: 'Well, look at you. Dust from the salt cut and a face I don\'t know, which in this town is a thing. Mags. This is the Dry Well, and the name\'s a joke that stopped being one. What\'ll it be, love?',
       effects: [{ set: 'sh_mags_met' }],
@@ -57,11 +78,12 @@ export const d_sh_mags: DialogueDef = {
         { id: 'mags.trade', text: 'Let me see what you\'re selling.', effects: [{ event: 'barter' }], exit: true, repeat: true },
         { id: 'mags.town', text: 'Tell me about Shale.', next: 'town' },
         { id: 'mags.fire', text: 'Maud\'s hurt. Guild riders burned the post-house at Knock.', if: { flag: 'kn_posthouse_burned' }, next: 'fire', once: true },
+        { id: 'mags.linnet', text: 'How\'s Linnet doing?', if: { all: [{ flag: 'c9_left' }, { flag: 'kn_linnet_to_shale' }] }, next: 'linnet', once: true },
         { id: 'mags.books', text: 'You look like someone with a problem.', if: { all: [{ quest: 'q_a1_books', status: 'none' }, { any: [{ flag: 'shale_room' }, { flag: 'teo_freed' }, { trust: { npc: 'npc_sh_03', gte: 5 } }] }] }, next: 'books' },
         { id: 'mags.books.cooked', text: 'About your books.', if: { all: [{ quest: 'q_a1_books', stage: 'decide' }, { knows: 'mags_cooked' }] }, next: 'books_back' },
         { id: 'mags.books.clean', text: 'Your books. There\'s no thief in them.', if: { all: [{ item: 'k_mags_books' }, { knows: 'mags_books_clean' }] }, next: 'books_clean' },
         { id: 'mags.teo', text: 'Who\'s Teo?', if: { any: [{ knows: 'mags_teo' }, { seen: 'mags.town' }] }, next: 'teo', once: true },
-        { id: 'mags.stranger', text: 'A tall old man, hurt, in a long coat. Three weeks back. Did he drink here?', if: { quest: 'q_ch1_shale' }, next: 'stranger', once: true },
+        { id: 'mags.stranger', text: 'A tall old man, hurt, in a long coat. Did he drink here?', if: { quest: 'q_ch1_shale' }, next: 'stranger', once: true },
         bye,
       ],
     },
@@ -81,6 +103,7 @@ export const d_sh_mags: DialogueDef = {
     },
     stranger_no: { text: '"Then it\'s five Tolls, love, same as everyone." Not unkind.', options: [{ text: 'Fine.', next: 'stranger' }, { text: 'Never mind.', next: 'menu' }] },
     fire: { text: 'She stops wiping. "Maud Ferrow taught me to count change. I was eight. I\'d been doing it wrong on purpose." She takes a bottle down, looks at it, and bangs a cork into it with the heel of her hand. "That\'s not for you, love. That\'s for the leg. There\'s a salt cart goes down to the cut in the morning, and it goes on that, and I\'m not asking you for it."', effects: [{ trust: { npc: 'npc_sh_03', by: 5 } }], options: [{ text: 'She\'ll say she doesn\'t want it.', next: 'menu' }] },
+    linnet: { text: '"Your girl\'s broken two glasses and sold a man his own hat." Mags holds a third glass up to the light and puts it on the high shelf. "She can stay."', effects: [{ trust: { npc: 'npc_sh_03', by: 2 } }], options: [{ text: 'Obliged to you.', next: 'menu' }] },
     drink: { text: 'She pours something brown that smells of fruit and lamp oil. "Rot bitters. Don\'t ask what rotted." It goes down like a decision you\'ll regret.', effects: [{ give: 'c_bitters' }, { trust: { npc: 'npc_sh_03', by: 3 } }], options: [{ text: 'Obliged.', next: 'menu' }] },
     room: { text: 'Back through there, past the barrels. Bed, a locker, a door that locks from the inside and a window that doesn\'t open. Welcome to Shale, love.', options: [{ text: 'Thanks.', next: 'menu' }] },
     room_owed: { text: 'She looks at you a long moment. "Teo used to say that. All right. You owe me ten, and I don\'t forget." She writes it on the wall behind the bar with a stub of pencil.', options: [{ text: 'I\'m good for it.', next: 'menu' }] },
@@ -169,8 +192,22 @@ export const d_sh_nell: DialogueDef = {
 
 export const d_sh_ada: DialogueDef = {
   id: 'd_sh_ada', owner: 'npc_sh_01',
-  start: [{ if: { flag: 'sh_ada_met' }, node: 'again' }, { node: 'intro' }],
+  start: [{ if: { all: [{ flag: 'sh_ada_met' }, TRIBUTE_TOLD('ada_tribute_told')] }, node: 'tribute_after' }, { if: { flag: 'sh_ada_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
+    tribute_after: {
+      text: [
+        { if: TRIBUTE('fought'), text: '"Two of mine are off their feet and none of them are sorry." She turns the cup. "I\'d have paid. I want you to know that. I\'d have paid, and I\'d have been wrong, and I still don\'t know what it costs."' },
+        { if: { flag: 'tribute_zero' }, text: '"Tribute Day. Measures given, none." She has it written on the blotter, and she reads it out as if somebody might correct her. "I went and looked at the tanks afterwards. I\'ve been sheriff nine years and I went and looked, in case it wasn\'t true." The cup comes off the letter, and goes back. "She\'ll want something for that. When she comes for it, I\'d like you to be in town."' },
+        { if: TRIBUTE('negotiated'), text: '"The north tank\'s at the mark. First time I\'ve written that after a Tribute Day." She looks at the page. "I keep checking it."' },
+        { if: TRIBUTE('sabotaged'), text: '"Ten measures. It was all they could lift." She doesn\'t look up. "Somebody killed a truck, a day from here, and I\'m a sheriff. So I\'m not asking where you were, and you\'re not telling me, and that\'s two people who\'ve done their jobs."' },
+        { if: { flag: 'tribute_paid_by_you' }, text: '"You paid my town\'s tithe. I haven\'t got a column for that." She has ruled one; you can see it, with one line in it. "If you\'d asked me I\'d have said no. I notice you didn\'t ask."' },
+        { if: TRIBUTE('uncollected'), text: '"Nine years, twice a year. And this time nobody." She has four rifles on the roof for a truck that isn\'t coming, and you can hear one of them yawn. She looks at you for exactly as long as it takes. "If you know why, don\'t tell me in here. In here I\'d have to write it down."' },
+        { if: TRIBUTE('default'), text: '"We paid. Jonah argued the count, and one of them hit him for it, and he got up and argued it again." Flat. "You were up the road."' },
+        { text: '"Forty measures. We\'re on half buckets until the pumps catch up." She doesn\'t look up. "You asked me for my call, and I made it. Don\'t come in here and tell me it was the right one."' },
+      ],
+      effects: [{ learn: 'ada_tribute_told' }],
+      options: [{ text: 'There\'s something else.', next: 'again' }, { text: '(Leave her to it.)', exit: true }],
+    },
     intro: {
       text: 'Sheriff Vey. You\'re new, you\'re armed or you\'re stupid, and you came in on foot, which means the salt cut or the Dogs. Which?',
       effects: [{ set: 'sh_ada_met' }],
@@ -265,8 +302,8 @@ export const d_sh_ada: DialogueDef = {
       options: [
         { id: 'ada.stranger.again', text: 'About the man who died at our door.', if: { not: { knows: 'ada_saw_stranger' } }, next: 'cut' },
         { id: 'ada.overpass.again', text: 'Tell me about the overpass.', if: { not: { knows: 'overpass_dogs' } }, next: 'overpass' },
-        { id: 'ada.tribute', text: 'Tribute Day. What are you going to do?', if: { all: [{ quest: 'q_ch1_tribute' }, { not: { knows: 'ada_will_pay' } }] }, next: 'tribute' },
-        { id: 'ada.terms', text: 'Kessler\'s terms: half of last time, in water. I carried them myself.', if: { all: [{ flag: 'rd_terms_carried' }, { not: { flag: 'ada_terms_decided' } }] }, next: 'terms' },
+        { id: 'ada.tribute', text: 'Tribute Day. What are you going to do?', if: { all: [{ quest: 'q_ch1_tribute' }, { not: { flag: 'tribute_resolved' } }, { not: { knows: 'ada_will_pay' } }] }, next: 'tribute' },
+        { id: 'ada.terms', text: 'Kessler\'s terms: half of last time, in water. I carried them myself.', if: { all: [{ flag: 'rd_terms_carried' }, { not: { flag: 'tribute_resolved' } }, { not: { flag: 'ada_terms_decided' } }] }, next: 'terms' },
         { id: 'ada.exodus', text: 'Some of the Dogs want out — Wren Calloway and her people. Would Shale have them?', if: { all: [{ any: [{ knows: 'wren_wants_out' }, { knows: 'wren_leaving' }] }, { not: { flag: 'shale_exodus_decided' } }] }, next: 'exodus' },
         { id: 'ada.ledger', text: 'Pike paid the outriders who shot the old man. (Show her the ledger page.)', if: { item: 'k_ledger_page' }, next: 'ledger_page' },
         { id: 'ada.jonah.dead', text: 'Jonah.', if: { flag: 'jonah_dead' }, next: 'jonah_dead', once: true },
@@ -296,7 +333,7 @@ export const d_sh_ada: DialogueDef = {
       ],
     },
     terms_yes: { text: '"…Half, then. In water, and I count it." She writes it on the blotter, over the cup. "If she asks for more, you\'ll be standing there. Noted?"', effects: [{ set: 'ada_terms_decided' }, { set: 'ada_terms_accepted' }, { trust: { npc: 'npc_sh_01', by: 10 } }, { decision: { id: 'ada_terms_accepted', text: 'Sheriff Vey agreed to pay the Dogs half, on Kessler\'s terms you carried.' } }], options: [{ text: 'Noted.', exit: true }] },
-    terms_no: { text: '"Then I\'ll hear it from Vasha on the day, and decide then." The cup goes back on the letter.', effects: [{ set: 'ada_terms_decided' }, { set: 'ada_terms_refused' }], options: [{ text: 'Fine.', exit: true }] },
+    terms_no: { text: '"Then I\'ll hear it from Vasha\'s own mouth, and decide then." The cup goes back on the letter.', effects: [{ set: 'ada_terms_decided' }, { set: 'ada_terms_refused' }], options: [{ text: 'Fine.', exit: true }] },
     exodus: {
       text: '"Rust Dogs. In my town." She lets the words sit. "Under my law? If one of them steals a cup of water, I hang the lot, and they\'d know it. Would they still come?"',
       interject: [{ companion: WREN, text: '"Hang the lot for one cup." Wren doesn\'t blink. "Good. A rule I can see. The camp only ever had Kessler."', effects: [{ approval: { companion: WREN, by: 5 } }] }],
@@ -312,8 +349,24 @@ export const d_sh_ada: DialogueDef = {
 
 export const d_sh_jonah: DialogueDef = {
   id: 'd_sh_jonah', owner: 'npc_sh_02',
-  start: [{ if: { flag: 'jonah_lived' }, node: 'lived' }, { if: { all: [{ flag: 'jonah_named' }, { flag: 'jonah_month_met' }] }, node: 'month_again' }, { if: { flag: 'jonah_named' }, node: 'month' }, { node: 'intro' }],
+  start: [{ if: { flag: 'jonah_lived' }, node: 'lived' }, { if: TRIBUTE_TOLD('jonah_tribute_told'), node: 'tribute_after' }, { if: { all: [{ flag: 'jonah_named' }, { flag: 'jonah_month_met' }] }, node: 'month_again' }, { if: { flag: 'jonah_named' }, node: 'month' }, { node: 'intro' }],
   nodes: {
+    tribute_after: {
+      text: [
+        { if: { flag: 'jonah_beaten' }, text: 'One side of the deputy\'s face is the wrong colour, and he gives you the other side first. "I counted it out loud," he says. "Forty. They took forty-four. Somebody had to say it."' },
+        { if: TRIBUTE('fought'), text: 'The deputy has a strip of somebody\'s shirt round his forearm, and he hasn\'t rolled the sleeve down over it. "I was behind the trough," he says. "I fired twice. I don\'t know if —" He leaves that where it is. "Dad hasn\'t said a word about it. He mended my boots."' },
+        { if: { any: [{ flag: 'tribute_zero' }, { flag: 'tribute_paid_by_you' }] }, text: '"I had the count ready," the deputy says. "Out loud, every measure, so they couldn\'t take forty-four and call it forty. And then nobody took any." He looks across at the tanks. "I counted them anyway."' },
+        { if: TRIBUTE('uncollected'), text: 'The deputy has shaved, and there is oil on the rifle, and he has plainly been standing on that step since before light. "The Sheriff says stand down," he says. "Nobody\'s coming, she says." He goes on standing there. "I\'ll do one more day."' },
+        { text: '"I counted it out loud," the deputy says. "Every measure. They took what was said and not a cup over. That\'s never happened." He has chalked the number on the tank, where everybody can see it. "It isn\'t much. It\'s what I did."' },
+      ],
+      effects: [{ learn: 'jonah_tribute_told' }],
+      options: [
+        { text: 'Somebody had to. Go on, deputy.', if: { flag: 'jonah_beaten' }, effects: [{ trust: { npc: 'npc_sh_02', by: 5 } }], exit: true },
+        { text: 'There\'s something else.', if: { flag: 'jonah_named' }, next: 'month' },
+        { text: 'There\'s something else.', if: { not: { flag: 'jonah_named' } }, next: 'intro' },
+        { text: '(Leave him to it.)', exit: true },
+      ],
+    },
     month: {
       text: 'He straightens when he sees you, the way he does for everyone, and then a little more. "You\'re the one from the salt cut. The sheriff says you went to the overpass and came back, which nobody does." He waits to be told what to do with that.',
       effects: [{ set: 'jonah_month_met' }],
@@ -356,7 +409,7 @@ export const d_sh_jonah: DialogueDef = {
       again: 'Anything else? Sheriff\'s still inside, if it\'s sheriff business.',
       options: [
         { id: 'jonah.job', text: 'How long have you been deputy?', next: 'job', once: true },
-        { id: 'jonah.read', text: 'Somebody told me you read.', next: 'read', once: true },
+        { id: 'jonah.read', text: 'You read?', next: 'read', once: true },
         { id: 'jonah.dad', text: 'Dov Reese — your father?', if: { knows: 'dov_met' }, next: 'dad', once: true },
         bye,
       ],
@@ -369,8 +422,20 @@ export const d_sh_jonah: DialogueDef = {
 
 export const d_sh_issa: DialogueDef = {
   id: 'd_sh_issa', owner: 'npc_sh_11',
-  start: [{ node: 'intro' }],
+  start: [{ if: TRIBUTE_TOLD('issa_tribute_told'), node: 'tribute_after' }, { node: 'intro' }],
   nodes: {
+    tribute_after: {
+      text: [
+        { if: TRIBUTE('fought'), text: 'Corporal Lind is cleaning rifles, all nine, laid out in a row along the step. "Four was enough," she says, "with you stood there. It won\'t be next time. Next time they\'ll bring more than five." She holds a rag out to you. "But there\'s a next time, and we get to be in it. Do that one."' },
+        { if: { flag: 'tribute_zero' }, text: '"I had Kade in the sight the whole while you were talking." Corporal Lind opens and shuts her right hand, slowly. "I still can\'t feel this finger. Nobody\'s ever sent her home with nothing. Don\'t do that to me twice."' },
+        { if: { any: [TRIBUTE('negotiated'), TRIBUTE('sabotaged')] }, text: '"Less," says Corporal Lind. "We gave them less." She tries it over again to see how it sits. "I\'d have given them lead. But I\'ve enough for four rifles, so I\'ll take less, and I\'ll take it to bed with me."' },
+        { if: TRIBUTE('uncollected'), text: '"Nobody came." Corporal Lind doesn\'t trust it. "I\'ve had four people up on that roof since the week it was due. They\'ve got sunburn, and that\'s the casualty list. Somebody\'s dead over there, or somebody\'s being clever. I\'d sooner dead."' },
+        { if: TRIBUTE('default'), text: '"They put my deputy down in the middle of the street," says Corporal Lind, "and I was on the roof with a clear line and no word to use it." She doesn\'t raise her voice. "I looked for you. I\'m not asking where you were."' },
+        { text: 'Corporal Lind has the bolt rifle across her knees and nothing to do with it. "I was on the roof with a clear line, and somebody paid," she says. "I don\'t say it was wrong. I say I was on the roof."' },
+      ],
+      effects: [{ learn: 'issa_tribute_told' }],
+      options: [{ text: 'There\'s something else.', next: 'intro' }, { text: '(Leave her to it.)', exit: true }],
+    },
     intro: {
       text: 'Corporal Lind. Militia — eleven of us, nine rifles, four that shoot. If you can shoot, I want to know. If you can\'t, stay off the street when the Dogs come.',
       again: [
@@ -380,7 +445,7 @@ export const d_sh_issa: DialogueDef = {
       ],
       options: [
         { id: 'issa.shoot', text: 'I can shoot.', if: { skill: 'firearms', gte: 35 }, next: 'shoot', once: true },
-        { id: 'issa.dogs', text: 'When do the Dogs come?', next: 'dogs', once: true },
+        { id: 'issa.dogs', text: 'When do the Dogs come?', if: { not: { any: [{ flag: 'tribute_day' }, { flag: 'tribute_resolved' }] } }, next: 'dogs', once: true },
         { id: 'issa.drills', text: 'Your four that shoot could be nine. I\'ll drill them.', if: { all: [{ not: { flag: 'drills_started' } }, { any: [{ skill: 'firearms', gte: 35 }, { skill: 'speech', gte: 40 }, { attr: 'presence', gte: 7 }] }] }, next: 'drills' },
         { id: 'issa.drills.on', text: 'How are the drills?', if: { all: [{ flag: 'drills_started' }, { not: { flag: 'militia_drilled' } }] }, next: 'drills_on' },
         { id: 'issa.drills.done', text: 'The militia.', if: { flag: 'militia_drilled' }, next: 'drills_done', once: true },
@@ -432,7 +497,7 @@ export const d_sh_pike: DialogueDef = {
     },
     controller_sold: { text: 'The slab goes into a drawer that locks. "The guild thanks you for your custom." He writes two lines, and the second one is longer than the first.', options: [{ text: 'As per.', exit: true }] },
     controller_no: { text: '"Then you are carrying something the Concern will want back, and the Concern does not haggle either." He goes back to the rates. "The offer stands. They always do."', options: [{ text: 'Noted.', exit: true }] },
-    station_no: { text: '"Then it will be somebody else, later, for less."" He goes back to the rates. "The offer does not expire. The guild\'s offers never do; that is what the guild is."', options: [{ text: 'Noted.', exit: true }] },
+    station_no: { text: '"Then it will be somebody else, later, for less." He goes back to the rates. "The offer does not expire. The guild\'s offers never do; that is what the guild is."', options: [{ text: 'Noted.', exit: true }] },
     ledger_page: {
       text: 'He reads it the way he reads rates. "Post nine\'s hand. A road contract, confirmed and paid, as per." He looks up with the top half of his face. "Guild paper, removed from a guild ledger. There is a buy-back rate for that. Sixty." A pause exactly as long as a courtesy. "I don\'t ask what you\'d do with it otherwise. I know."',
       options: [
@@ -576,7 +641,7 @@ export const d_sh_hollis: DialogueDef = {
         { companion: ILYA, text: 'Ilya has gone still at the second name. "Vey," he says, and doesn\'t count anything. "Four months. Right."' },
         { companion: WREN, text: '"Boards hand," Wren repeats under her breath. "He reads it like a man who\'s been on a board."' },
       ],
-      effects: [{ learn: 'hollis_read_map' }, { learn: 'name1_decoded' }, { learn: 'name3_decoded' }, { set: 'jonah_named' }, { lead: 'l_name_jonah' }, { lead: 'l_name_vey' }, { xp: 80 }, { trust: { npc: 'npc_sh_06', by: 10 } }, { decision: { id: 'read_first_name', text: 'Hollis Crane read the first names on the stranger\'s map for you: Jonah Reese within the month; Ada Vey in four.' } }, { after: { minutes: 30 * 1440, id: 'jonah_month', effects: [{ set: 'jonah_month_over' }] } }, { quest: 'q_ch1_name', stage: 'read' }, { event: 'title', data: { text: 'CHAPTER ONE\nTHE KNOCK' } }],
+      effects: [{ learn: 'hollis_read_map' }, { learn: 'name1_decoded' }, { learn: 'name3_decoded' }, { set: 'jonah_named' }, { lead: 'l_name_jonah' }, { lead: 'l_name_vey' }, { xp: 80 }, { trust: { npc: 'npc_sh_06', by: 10 } }, { decision: { id: 'read_first_name', text: 'Hollis Crane read the first names on the stranger\'s map for you: Jonah Reese within the month; Ada Vey in four.' } }, { after: { minutes: 30 * 1440, id: 'jonah_month', effects: [{ set: 'jonah_month_over' }] } }, { quest: 'q_ch1_name', stage: 'read' }],
       options: [{ text: '(Fold the map.)', exit: true }],
     },
     kite: { text: '"Machines, pup. Big wings, no bird in \'em, from before. They come up from the south when the wind\'s wrong and they look at you." He taps his nose. "Smell the air. Ozone. That\'s a kite day."', effects: [{ learn: 'kite_days' }], options: [{ text: 'Right.', next: 'intro' }] },

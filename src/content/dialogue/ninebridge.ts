@@ -89,7 +89,7 @@ export const d_nb_toll_warden: DialogueDef = {
         bye,
       ],
     },
-    again: { text: '"Warden." The count goes on behind his eyes.', again: 'He waits, still counting whatever he was counting.', options: [{ id: 'esk.job.again', text: 'The job.', if: { not: { flag: 'nb_strike_over' } }, next: 'job' }, { id: 'esk.third.again', text: 'Who says the third day?', if: { all: [{ knows: 'nb_strike_heard' }, { not: { seen: 'esk.third' } }] }, next: 'third' }, { id: 'esk.bridge.again', text: 'The bridge.', if: { not: { seen: 'esk.bridge' } }, next: 'bridge' }, bye] },
+    again: { text: '"You again." The count goes on behind his eyes.', again: 'He waits, still counting whatever he was counting.', options: [{ id: 'esk.job.again', text: 'The job.', if: { not: { flag: 'nb_strike_over' } }, next: 'job' }, { id: 'esk.third.again', text: 'Who says the third day?', if: { all: [{ knows: 'nb_strike_heard' }, { not: { seen: 'esk.third' } }] }, next: 'third' }, { id: 'esk.bridge.again', text: 'The bridge.', if: { not: { seen: 'esk.bridge' } }, next: 'bridge' }, bye] },
     job: {
       text: '"Forty backs under the ramp. Talk them up the ramp with their straps on, on the guild\'s terms, and the guild pays eighty. I\'d do it myself but they know my face, and I\'m the face." He shrugs. "They\'re back on the third day regardless. You\'d be saving them two days of hungry. Call it charity."',
       effects: [{ set: 'nb_break_offer' }, { quest: 'q_nb_strike', start: true }, { learn: 'nb_strike_heard' }],
@@ -165,9 +165,9 @@ export const d_nb_voss: DialogueDef = {
         { companion: ASH, text: '"Off their page," Ash says, and the porters\' fire is in his face. "There\'s a weight to that, friend. A good one."', effects: [{ approval: { companion: ASH, by: 5 } }] },
       ],
       effects: [{ take: 'k_strike_sheet' }, { set: 'nb_strike_sheet_given' }, { set: 'nb_strike_outcome', value: 'won' }, { set: 'nb_strike_over' }, { learn: 'nb_forecast_broken' }, { decision: { id: 'nb_strike_sheet', text: 'You gave the Ninebridge porters the guild\'s forecast of their defeat. They sat past the third day and won.' } }, { xp: 150 }, { time: 60 }],
-      options: [{ text: '(Watch them sit.)', next: 'won_now' }],
+      options: [{ text: '(Watch them sit.)', effects: [{ time: 1440 }], next: 'won_now' }],
     },
-    won_now: { text: 'On the fourth morning the goods are still at the foot of the ramp and the Grand Factor sends the warden down to the fire with a rate painted on a board. A tenth. Voss does not gloat; he puts his strap on. "First time," he says, "the bridge paid for its legs."', options: [bye] },
+    won_now: { text: 'The third day comes, and nobody stands up. By evening the goods are still at the foot of the ramp, and the Grand Factor sends the warden down to the fire with a rate painted on a board. A tenth. Voss does not gloat; he puts his strap on. "First time," he says, "the bridge paid for its legs."', options: [bye] },
     carry: {
       text: '"We\'re not carrying. That\'s the point." He looks at your shoulders. "But the goods at the foot of the ramp are the guild\'s, and if a stranger carried them up — for free, mind, and slow — the guild would have to decide whether that was a strike broken or a strike with help. Make the warden decide something. I\'d like to see his face."',
       options: [
@@ -964,7 +964,7 @@ export const d_nb_sarr: DialogueDef = {
       ],
     },
     again: {
-      text: '"Grand Factor." The pen. "What costs?"',
+      text: '"Back, and still not buying." The pen. "What costs?"',
       again: 'The pen moves. The clocks disagree. She waits for a figure.',
       options: [
         { id: 'sarr.packet.again', text: '(Put the packet on the desk.) Sealed.', if: { all: [{ item: 'k_packet' }, { not: { flag: 'packet_opened' } }] }, next: 'packet_ok' },
@@ -1073,7 +1073,7 @@ export const d_nb_captain: DialogueDef = {
         bye,
       ],
     },
-    again: { text: '"Captain." His eyes are on the ramps.', again: 'He watches a porter cross the deck, and waits.', options: [{ id: 'dent.strike.again', text: 'The porters.', if: { all: [{ knows: 'nb_strike_heard' }, { not: { seen: 'dent.strike' } }] }, next: 'strike' }, { id: 'dent.block.again', text: 'The block.', if: { not: { seen: 'dent.block' } }, next: 'block' }, { id: 'dent.span.again', text: 'The span.', if: { not: { seen: 'dent.span' } }, next: 'span' }, bye] },
+    again: { text: '"Still upright." His eyes are on the ramps.', again: 'He watches a porter cross the deck, and waits.', options: [{ id: 'dent.strike.again', text: 'The porters.', if: { all: [{ knows: 'nb_strike_heard' }, { not: { seen: 'dent.strike' } }] }, next: 'strike' }, { id: 'dent.block.again', text: 'The block.', if: { not: { seen: 'dent.block' } }, next: 'block' }, { id: 'dent.span.again', text: 'The span.', if: { not: { seen: 'dent.span' } }, next: 'span' }, bye] },
     strike: { text: '"Voss is a decent man with ruined knees and the guild will starve him anyway, because it has paper that says it can." He does not lower his voice. "I keep the deck. I don\'t keep the ramp. That\'s Bors\'s, and I thank the river for it."', effects: [{ learn: 'dent_sympathy' }], options: [bye] },
     block: { text: '"Fen sells debt. Somebody has to; the guild is credit and credit has to go somewhere when it goes bad." He watches a porter not carrying. "He hates it, which is why he\'s good at it. The ones who like it get careless."', options: [bye] },
     span: { text: '"Two Tolls of planks against twelve a head to cross one at a time, slow, in sight of the guard." He almost smiles. "The guild doesn\'t mend things that pay better broken."', effects: [{ learn: 'nb_span_reason' }], options: [bye] },
@@ -1093,7 +1093,7 @@ export const d_nb_lots: DialogueDef = {
         { text: 'TODAY\'S LOTS, in chalk. 1 — PORTER, 40, SUM 31. 2 — COOK, 55, SUM 19. 3 — CLERK, 23, SUM 70. 4 — CALLOWAY, S., 19, SUM 58 AND INTEREST. 5 — MECHANIC, 48, SUM 44. Under the fourth, smaller: OPENS 60.' },
       ],
       effects: [{ learn: 'sable_name' }, { quest: 'q_nb_auction', start: true }],
-      passives: [{ if: { knows: 'wren_met' }, attr: 'wits', dc: 6, text: 'Calloway. Wren\'s name. The Sallow is not so large that it is a common one.', effects: [{ lead: 'l_sable' }, { learn: 'sable_is_wren_sister' }] }],
+      passives: [{ if: { flag: 'rd_wren_met' }, attr: 'wits', dc: 6, text: 'Calloway. Wren\'s name. The Sallow is not so large that it is a common one.', effects: [{ lead: 'l_sable' }, { learn: 'sable_is_wren_sister' }] }],
       options: [{ text: '(Leave it.)', exit: true }],
     },
   },
@@ -1169,7 +1169,7 @@ export const d_nb_sable: DialogueDef = {
     intro: {
       text: 'A young woman on a cot in a cage, knees up, who looks at you the way the lots look at the crowd: as a sum. "Sixty. I heard him. If you\'ve sixty, don\'t stand there being sorry about it."',
       effects: [{ set: 'nb_sable_met' }],
-      passives: [{ if: { knows: 'wren_met' }, attr: 'senses', dc: 7, text: 'A burn scar on the inside of her left forearm, old, the shape of a hand that grabbed. Wren has one like it, on her left hand.', effects: [{ lead: 'l_sable' }, { learn: 'sable_is_wren_sister' }] }],
+      passives: [{ if: { flag: 'rd_wren_met' }, attr: 'senses', dc: 7, text: 'A burn scar on the inside of her left forearm, old, the shape of a hand that grabbed. Wren has one like it, on her left hand.', effects: [{ lead: 'l_sable' }, { learn: 'sable_is_wren_sister' }] }],
       options: [
         { id: 'sable.name', text: 'Your name?', next: 'name', once: true },
         { id: 'sable.wren', text: 'Wren.', if: { inParty: 'npc_rd_03' }, next: 'wren', once: true },
@@ -1196,13 +1196,21 @@ export const d_nb_sable: DialogueDef = {
         { text: '(Not yet.)', exit: true },
       ],
     },
-    freed: { text: 'She tears it in half and in half again, slowly, as if it might be a trick, and then she is standing outside the cage with four pieces of paper in her fist and nowhere to put them. "I\'m going down the road," she says. "To Shale. There was a sister." She does not thank you; she has decided not to. Then, at the ramp, she does, without turning round.', interject: [
+    freed: { text: [
+      { if: { inParty: WREN }, text: 'She tears it in half and in half again, slowly, as if it might be a trick, and then she is standing outside the cage with four pieces of paper in her fist. She looks at Wren. "I was going to come and find you," she says. "I had a speech."\n\n"Say it in Shale," says Wren. "I\'ll come and hear it."\n\nThe girl thinks about that, and nods once, like someone signing. "Bring a bottle," she says. "It\'s a long one." And she goes up the ramp by herself, because she can.' },
+      { if: { knows: 'sable_knows_wren' }, text: 'She tears it in half and in half again, slowly, as if it might be a trick, and then she is standing outside the cage with four pieces of paper in her fist and nowhere to put them. "I\'ll be in Shale," she says. "You can tell her that, your scout. She can come and find me, this time." She does not thank you; she has decided not to. Then, at the ramp, she does, without turning round.' },
+      { text: 'She tears it in half and in half again, slowly, as if it might be a trick, and then she is standing outside the cage with four pieces of paper in her fist and nowhere to put them. "I\'m going down the road," she says. "To Shale. There was a sister." She does not thank you; she has decided not to. Then, at the ramp, she does, without turning round.' },
+    ], interject: [
       { companion: WREN, text: 'Wren watches her all the way to the ramp. "Four pieces," she says at last, to nobody. "She always tore things in four."' },
       { companion: ODILE, text: '"Paper is only paper," Odile says softly, "until somebody tears it." She looks pleased, and tries not to.' },
       { companion: ASH, text: '"Good," Ash says, the way he says it to a row that came up.', effects: [{ approval: { companion: ASH, by: 5 } }] },
     ], options: [{ text: '(Let her go.)', exit: true }] },
-    kept: { text: 'She stands up off the cot and folds the blanket and does not look at you. "Where do you sleep? I\'ll keep it." Her voice is level. Wren, if she is here, has walked away down the deck and will not be found until morning.', interject: [
-      { companion: TAMSIN, text: '"You bought a person," Tamsin says. It isn\'t a question, and she doesn\'t wait for an answer; she walks off after Wren.', effects: [{ approval: { companion: TAMSIN, by: -10 } }] },
+    kept: { text: [
+      { if: { inParty: WREN }, text: 'She stands up off the cot and folds the blanket and does not look at you, or at her sister. "Where do you sleep? I\'ll keep it." Her voice is level. Wren has already gone. You can see her back, a long way down the deck, not hurrying, and nobody finds her until morning.' },
+      { text: 'She stands up off the cot and folds the blanket and does not look at you. "Where do you sleep? I\'ll keep it." Her voice is level.' },
+    ], interject: [
+      { companion: TAMSIN, if: { inParty: WREN }, text: '"You bought a person," Tamsin says. It isn\'t a question, and she doesn\'t wait for an answer; she walks off after Wren.', effects: [{ approval: { companion: TAMSIN, by: -10 } }] },
+      { companion: TAMSIN, if: { not: { inParty: WREN } }, text: '"You bought a person," Tamsin says. It isn\'t a question. She takes the other end of the blanket out of the girl\'s hands and folds it with her, and goes on not looking at you.', effects: [{ approval: { companion: TAMSIN, by: -10 } }] },
       { companion: ILYA, text: '"Right," Ilya says, and that is all he says for the rest of the day.', effects: [{ approval: { companion: ILYA, by: -5 } }] },
       { companion: ASH, text: '"You bought a person, friend," Ash says. "Hold the paper, then. Feel what it weighs."', effects: [{ approval: { companion: ASH, by: -10 } }] },
     ], options: [{ text: '(Go.)', exit: true }] },

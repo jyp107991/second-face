@@ -35,6 +35,10 @@ const I_ROM_YES: Effect[] = [{ set: 'ilya_rom', value: 'yes' }, I(5)];
 const I_WELL: Effect[] = [{ set: 'ilya_rom', value: 'well' }, I(10), { decision: { id: 'ilya_well', text: 'You went down to the well with Ilya, and stayed.' } }];
 const I_GONE = (why: string, text: string): Effect[] => [{ leave: ILYA }, { set: 'ilya_left', value: why }, { decision: { id: 'ilya_left', text } }];
 
+/** He said no once. He can be asked again when the town has had something to look at since: the militia drilled, the tithe
+ * answered, the first name read off the map, or the player back from the far side of the Tollhouse. */
+const I_BACK: Cond = { all: [{ flag: 'ilya_refused' }, { any: [{ flag: 'militia_drilled' }, { flag: 'tribute_resolved' }, { flag: 'jonah_named' }, { flag: 'th_passed' }] }] };
+
 export const d_sh_ilya: DialogueDef = {
   id: 'd_sh_ilya', owner: 'npc_sh_17',
   start: [
@@ -66,13 +70,24 @@ export const d_sh_ilya: DialogueDef = {
         bye,
       ],
     },
-    again: { text: '"Eight. Right." The bottle is lower.', again: 'He counts something you didn\'t see. "Right."', options: [
+    again: { text: [{ if: I_BACK, text: 'There are ten bottles along the bottom rail of the fence, all empty, and he is sitting over them with the rifle across his knees and nothing in his hand. He sees you, and he stops counting.' }, { text: '"Eight. Right." The bottle is lower.' }], again: 'He counts something you didn\'t see. "Right."', options: [
       { id: 'ilya.who.again', text: 'Who are you?', if: { not: { seen: 'ilya.who' } }, next: 'who' },
       { id: 'ilya.show.again', text: 'Show them. One shot.', if: { not: { seen: 'ilya.show' } }, next: 'show' },
       { id: 'ilya.shame.again', text: 'You\'re drunk in front of boys who\'d follow you if you stood up.', if: { not: { seen: 'ilya.shame' } }, check: { skill: 'speech', dc: 45 }, next: 'shamed', fail: 'shame_no' },
       { id: 'ilya.recruit.again', text: 'Come up the road with me. Vasha Kade rides it.', if: { all: [{ not: { flag: 'ilya_refused' } }, { any: [{ quest: 'q_a1_tollhouse' }, { quest: 'q_a1_tollhouse', status: 'done' }, { knows: 'overpass_dogs' }] }] }, next: 'recruit' },
+      { id: 'ilya.recruit.back', text: 'I\'m asking you again.', if: I_BACK, next: 'recruit_back' },
       bye,
     ] },
+    recruit_back: {
+      text: [
+        { if: { dead: 'npc_rd_02' }, text: '"Ten bottles," Ilya says. "You came back. Right." He looks up the toll road. "Kade\'s dead. I heard. Eleven years, and I heard it from a man selling onions." He picks the rifle up and looks at the action, and there is nothing wrong with it. "I\'d still like to see what was up there. Somebody ought to go who knew what it cost."' },
+        { text: '"Ten bottles," Ilya says. "You came back. Right." He runs his thumb down the stock of the rifle. "I said it to see if you\'d go away. Most do. It saves time." He looks up the toll road, for longer than there is anything on it. "She rides that. You said."' },
+      ],
+      options: [
+        { text: 'Bring the rifle. Leave the bottles.', next: 'joins' },
+        { text: 'Think about it.', exit: true },
+      ],
+    },
     who: { text: '"Strand. Ilya. Militia, before." He turns the bottle so the label faces away from you, as if that helped. "Benno\'s mine — cousin. He\'ll have told you about the post." A pause. "The post was the point."', effects: [{ learn: 'ilya_name' }], options: [{ id: 'ilya.before', text: 'Before what?', next: 'before', once: true }, { text: 'Right.', next: 'again' }] },
     before: { text: 'He counts a shot that isn\'t fired. "Before a raid. Dogs. I was out east on a hunt, three nights, because the wind was right for it." His voice doesn\'t change at all. "The wind was right. Right." He drinks. "Vasha Kade led it. That\'s the whole story and you\'ve had it."', effects: [{ learn: 'ilya_raid' }, { lead: 'l_ilya_raid' }, { trust: { npc: 'npc_sh_17', by: 5 } }], options: [{ text: 'Right.', next: 'again' }] },
     show: { text: 'He doesn\'t argue. He stands, which takes a moment, sets the bottle on the fence post, walks fifty paces into the yard, turns, and shoots the bottle off the post without appearing to aim. Then he shoots the post. Nine militia stop breathing. "Right," he says, and sits back down.', effects: [{ set: 'ilya_showed' }, { learn: 'ilya_better' }, { news: { tag: 'ilya_shot', text: 'Ilya Strand shot a bottle off the militia fence at fifty paces, drunk, and then shot the fence', valence: 5, size: 5, at: 'shale' } }, { rep: { faction: 'shale_militia', respect: 3 } }], options: [{ text: 'Right.', next: 'again' }] },

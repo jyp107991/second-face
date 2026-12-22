@@ -17,7 +17,7 @@ export const q_ch1_knock: QuestDef = {
         { id: 'trade', text: 'Trade Knock\'s wool at the hatch', done: { flag: 'kn_hatch_traded' } },
         { id: 'post', text: 'Bring the Cistern\'s post back to Maud', done: { flag: 'kn_post_done' } },
         { id: 'tamsin', text: 'Talk to Tamsin at the Grille', done: { flag: 'kn_tamsin_morning' }, optional: true },
-        { id: 'card', text: 'Show your toll card at the stand', done: { item: 'k_kn_toll_card' }, optional: true },
+        { id: 'card', text: 'Have your toll card checked at the stand', done: { item: 'k_kn_toll_card' }, optional: true },
       ],
       next: [{ if: { flag: 'kn_post_done' }, stage: 'chores' }],
     },
@@ -56,11 +56,13 @@ export const q_ch1_knock: QuestDef = {
       next: [{ if: { flag: 'kn_night' }, stage: 'night' }],
     },
     night: {
-      journal: 'The night watch. Nobody comes up the road. Nobody has come up the road in sixty years.',
+      journal: 'The night watch. Nobody comes up the road at night. In sixty years of watches, nobody has.',
       objectives: [{ id: 'watch', text: 'Keep the watch', done: { flag: 'kn_stranger_dead' } }],
       next: [{ if: { flag: 'kn_stranger_dead' }, stage: 'dead' }],
     },
     dead: {
+      // (the card comes up once the conversation is closed, a minute after the knock that names the chapter)
+      onEnter: [{ after: { minutes: 1, id: 'ch1_card', effects: [{ event: 'title', data: { text: 'CHAPTER ONE\nTHE KNOCK' } }] } }],
       journal: 'A man with a dust mask at his throat came up the road with a bullet in his hip and knocked on the Cistern\'s door, and looked at my face as if he knew it, and said "you", and died. He put a photograph in my hand. It\'s me. Older, in a ruined city, dated forty-one years ago.',
       objectives: [
         { id: 'search', text: 'Search the stranger\'s pack', done: { flag: 'kn_body_searched' } },
