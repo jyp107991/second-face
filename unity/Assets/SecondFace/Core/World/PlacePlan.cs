@@ -78,15 +78,30 @@ namespace SecondFace.Core.World
             public readonly List<Opening> Gates = new();
             public float Length => (float)Math.Sqrt((Bx - Ax) * (Bx - Ax) + (Bz - Az) * (Bz - Az));
 
-            /// <summary>What of it stands between its gates (metres along it from A): what a builder lays panels on.</summary>
+            /// <summary>What of it stands between its gates (metres along it from A): the gates stand open over their whole width
+            /// wherever they fall. Its cover is laid by these, its wire by <see cref="Panels"/>.</summary>
             public List<(float From, float To)> Stretches()
             {
                 var list = new List<(float, float)>();
-                var gates = new List<Opening>(Gates); gates.Sort((a, b) => a.At.CompareTo(b.At));
-                var from = 0f;
-                foreach (var g in gates) { if (g.At - g.Width / 2 - from > 0.25f) list.Add((from, g.At - g.Width / 2)); from = Math.Max(from, g.At + g.Width / 2); }
-                if (Length - from > 0.25f) list.Add((from, Length));
+                var from = 0f; var len = Length;
+                foreach (var g in Gates.OrderBy(g => g.At).Append(new Opening { At = len, Width = 0f }))
+                {
+                    var to = Math.Min(len, g.At - g.Width / 2);
+                    if (to - from > 0.1f) list.Add((from, to));
+                    from = Math.Max(from, g.At + g.Width / 2);
+                }
                 return list;
+            }
+
+            /// <summary>The panels of its wire (each middle and length along the fence, from its first end), in pieces of about
+            /// <paramref name="piece"/> metres, over all its <see cref="Stretches"/>.</summary>
+            public IEnumerable<(float At, float Length)> Panels(float piece = 2f)
+            {
+                foreach (var (from, to) in Stretches())
+                {
+                    var n = Math.Max(1, (int)Math.Round((to - from) / piece));
+                    for (var i = 0; i < n; i++) yield return (from + (to - from) * (i + 0.5f) / n, (to - from) / n);
+                }
             }
         }
 

@@ -54,16 +54,17 @@ namespace SecondFace.Core.Npc
         /// <summary>Given names by people, men's and women's (the crowd's, and the people of paid work).</summary>
         public static IReadOnlyDictionary<string, (string[] M, string[] F)> NamePools => Names;
 
+        // (true wherever they are said, by a neighbour as by a stranger: what belongs to one place is in its map's own barks)
         private static readonly Dictionary<string, string[]> RoleBarks = new()
         {
-            ["settler"] = new[] { "Mind yourself.", "Dust's up again.", "Water's dear this month.", "You're not from here." },
+            ["settler"] = new[] { "Mind yourself.", "Long day.", "Boots off if you're coming in.", "It'll hold. It held last year." },
             ["labourer"] = new[] { "Back's gone. Don't get old.", "Two more loads and I'm done.", "Mind the rope." },
-            ["trader"] = new[] { "Looking or buying?", "Prices are posted. Don't ask twice.", "Guild scrip's good here. Mostly." },
+            ["trader"] = new[] { "Looking or buying?", "I said the price. Don't ask twice.", "Handle it and it's yours." },
             ["drifter"] = new[] { "Don't.", "Spare a water?", "I was somewhere once." },
             ["pilgrim"] = new[] { "The sky is open.", "Bless you, friend.", "We bury under the sky." },
-            ["raider"] = new[] { "What are you looking at.", "Keep walking.", "Kessler counts us." },
-            ["guard"] = new[] { "Move along.", "Nothing to see.", "Papers, if you're asked." },
-            ["nomad"] = new[] { "Horses first.", "The Wheel turns.", "Trade or go." },
+            ["raider"] = new[] { "What are you looking at.", "Keep walking.", "Hands where I can see them." },
+            ["guard"] = new[] { "Move along.", "Nothing to see.", "Keep it civil." },
+            ["nomad"] = new[] { "Horses first.", "Weather's turning.", "Trade or go." },
             ["street"] = new[] { "Got a light?", "Not here. Not tonight.", "Everyone's got a price." },
             ["medic"] = new[] { "Wash it. Then come back.", "Don't pick at it." },
         };

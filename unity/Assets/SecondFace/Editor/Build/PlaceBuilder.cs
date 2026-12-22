@@ -986,19 +986,13 @@ namespace SecondFace.EditorTools
             if (len < 0.01f) { var post = Instance(Frontier + "fence_post.fbx", parent); if (post != null) post.transform.localPosition = a; return; }
             dir /= len;
             var rot = Quaternion.LookRotation(Vector3.Cross(dir, Vector3.up), Vector3.up);
-            // (panels are laid from gate to gate, each stretched to fit: on a fixed step of 2 m a gate one tile wide lay between
-            // two of them and none was left out, so it stood shut)
-            foreach (var (from, to) in f.Stretches())
+            // (the kit's panel is 2 m; a gate of one tile falls on two of them, so each is cut to what the gate leaves)
+            foreach (var (at, wide) in f.Panels())
             {
-                var n = Mathf.Max(1, Mathf.RoundToInt((to - from) / 2f));
-                var step = (to - from) / n;
-                for (var k = 0; k < n; k++)
-                {
-                    var go = Instance(Frontier + "fence_wire.fbx", parent);
-                    if (go == null) break;
-                    go.transform.SetLocalPositionAndRotation(a + dir * (from + (k + 0.5f) * step), rot);
-                    go.transform.localScale = Vector3.Scale(go.transform.localScale, new Vector3(step / 2f, 1f, 1f));
-                }
+                var go = Instance(Frontier + "fence_wire.fbx", parent);
+                if (go == null) continue;
+                go.transform.SetLocalPositionAndRotation(a + dir * at, rot);
+                if (Mathf.Abs(wide - 2f) > 0.01f) go.transform.localScale = Vector3.Scale(go.transform.localScale, new Vector3(wide / 2f, 1f, 1f));
             }
             foreach (var g in f.Gates)
                 foreach (var side in new[] { -1f, 1f })

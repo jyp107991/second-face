@@ -69,3 +69,7 @@ Views over the budget: draws 27, lights 16.
 1. Places over the draws' budget and the lights' (the table): the dressing brings them down.
 2. The grades' numbers are chosen, not measured: to be set on a phone, with the resolution's upscaling and the contact shadows (SSAO).
 3. The cost of the people's motion on a phone (LongGunStance, the feet, the clearance of the arms): measured on a server only.
+4. The first sight of a thing: nothing prepares its shaders beforehand, so on a phone's first run a new material, a fight's effects or a
+   new kind of weather may catch for a moment (the driver keeps what it made for later runs). Unity's tool for it is a
+   `GraphicsStateCollection`, recorded in a played app on Vulkan, shipped with it and warmed behind the title. To be recorded from the
+   emulated phone's play once it plays through, and its gain measured there first.

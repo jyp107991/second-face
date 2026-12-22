@@ -60,6 +60,26 @@ namespace SecondFace.Tests
             Assert.That(wrong, Is.Empty);
         }
 
+        /// <summary>Whoever the content stages stays where it puts them at every hour, and the rest come to their posts: the floor they
+        /// stand on is their own (a body's width of it), as it was before anything was set out.</summary>
+        [Test]
+        public void NobodysPostIsStoodOn()
+        {
+            var wrong = new List<string>(); int posts = 0, staged = 0;
+            foreach (var (id, (dress, plan, bare)) in Made)
+            {
+                var after = PlaceWorks.Walk(Registry.Maps[id], out _, Region(id), _layout, dress.Solids);
+                var stays = new HashSet<string>((Registry.Maps[id].Npcs ?? new List<NpcPlacement>()).Where(n => n.Schedule is { Count: 0 }).Select(n => n.Id ?? n.Def));
+                foreach (var m in plan.Markers.Where(m => m.Kind == "npc" && bare.Zone(m.X, m.Z) != 0))
+                {
+                    posts++; if (stays.Contains(m.Id)) staged++;
+                    if (after.Zone(m.X, m.Z) == 0) wrong.Add($"{id}: {m.Id}{(stays.Contains(m.Id) ? " (staged)" : "")} at {m.X:0.0}, {m.Z:0.0}, among {string.Join(", ", dress.Things.Where(t => !t.Kind.StartsWith("m_") && Math.Abs(t.X - m.X) < 2f && Math.Abs(t.Z - m.Z) < 2f).Select(t => t.Kind))}");
+                }
+            }
+            TestContext.WriteLine($"{posts} posts, {staged} of them of staged people");
+            Assert.That(wrong, Is.Empty);
+        }
+
         [Test]
         public void TheWaysAndTheDoorsAreBare()
         {
