@@ -56,7 +56,7 @@ export const q_ch1_shale: QuestDef = {
   ],
   stages: {
     road: {
-      journal: 'He walked west for weeks on a wound that should have killed him, and he came to our door on purpose. Shale is the only town for a day in any direction. Someone there will have seen an old man with a bad hip.',
+      journal: 'He walked for weeks on a wound that should have killed him, and he came to our door on purpose. Shale is the only town for a day in any direction. Someone there will have seen an old man with a bad hip.',
       objectives: [
         { id: 'shale', text: 'Reach Shale', done: { flag: 'visited_shale' } },
         { id: 'seen', text: 'Find someone who saw him', done: { any: [{ knows: 'ada_saw_stranger' }, { knows: 'pardo_has_ring' }, { knows: 'hollis_saw_stranger' }, { knows: 'mags_saw_stranger' }, { knows: 'pike_saw_stranger' }, { knows: 'tracks_read' }] } },
@@ -71,7 +71,7 @@ export const q_ch1_shale: QuestDef = {
         'He went to the Rust Dogs under the overpass, and he went knowing what they were. Whatever he carried, he meant to trade it there — and he reached us with only the photograph.',
       ].join(''),
       objectives: [
-        { id: 'go', text: 'Go to the overpass', done: { flag: 'visited_overpass' } },
+        { id: 'go', text: 'Go to the Rust Dogs\' overpass (Exit Fourteen on the map)', done: { flag: 'visited_overpass' } },
         { id: 'carried', text: 'Learn what he carried', done: { any: [{ knows: 'kessler_has_map' }, { knows: 'map_sold' }] }, optional: true },
       ],
       next: [{ if: { flag: 'visited_overpass' }, stage: 'done' }],
@@ -147,7 +147,7 @@ export const q_ch1_tribute: QuestDef = {
     due: {
       journal: 'Twice a year the Rust Dogs come into Shale for a tithe of water and drink, and twice a year Shale pays it and hates itself. The next one is days away. Everyone knows the day; nobody says it.',
       objectives: [
-        { id: 'ada', text: 'Hear what the sheriff means to do', done: { any: [{ knows: 'ada_will_pay' }, { flag: 'ada_terms_decided' }] }, optional: true },
+        { id: 'ada', text: 'Ask Sheriff Vey what she means to do about the tithe', done: { any: [{ knows: 'ada_will_pay' }, { flag: 'ada_terms_decided' }, { dead: 'npc_sh_01' }] } },
         { id: 'terms', text: 'Put Kessler\'s terms to the sheriff', done: { flag: 'ada_terms_decided' }, optional: true, hidden: true },
         { id: 'truck', text: 'Do something about the Dogs\' truck', done: { flag: 'truck_sabotaged' }, optional: true, hidden: true },
       ],
@@ -197,7 +197,7 @@ export const q_ch1_name: QuestDef = {
       next: [{ if: { knows: 'name1_decoded' }, stage: 'read' }],
     },
     read: {
-      journal: 'Jonah Reese. Shale. Within the month, the list says, and does not say how. A man walked across the waste to bring me a list with the deputy\'s name on it, and mine was never on it at all — or it is, further east, where the road goes.',
+      journal: 'Jonah Reese. Shale. Within the month, the list says, and does not say how. A man walked across the waste to bring me a list with the deputy\'s name on it, and mine was never on it at all — or it is, further along, where the road goes.',
       end: 'done',
       onEnter: [{ set: 'ch1_done' }, { quest: 'q_a1_tollhouse', start: true }, { quest: 'q_a1_jonah', start: true }, { after: { minutes: 4, id: 'act1_card', effects: [{ event: 'title', data: { text: 'ACT ONE\nTHE MONTH' } }] } }, { decision: { id: 'ch1_done', text: 'Chapter One ended with the first name read: Jonah Reese, within the month.' } }, { news: { tag: 'stranger_map_read', text: 'the salt-cut stranger has been asking what the deputy\'s name is worth', valence: -5, size: 3, at: 'shale' } }],
     },

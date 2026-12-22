@@ -1,6 +1,7 @@
-import { CHROME, FACTIONS, FAMILIES, LETTERS, REGIONS, WORLD_MAP, CONCLUSIONS, DIALOGUES, ITEMS, LEADS, MAPS, NPCS, PERKS, QUESTS, SETTLEMENTS, TRAITS } from '../src/content';
+import { CHROME, FACTIONS, FAMILIES, LETTERS, REGIONS, WORLD_MAP, CONCLUSIONS, DIALOGUES, ITEMS, LEADS, MAPS, NPCS, PERKS, QUESTS, ROAD_ENCOUNTERS, SETTLEMENTS, TRAITS, WORLD_EVENTS } from '../src/content';
 import { validateContent } from '../src/engine/data/validate';
 import { checkCoverage } from '../src/engine/data/coverage';
+import { validateCompass } from '../src/engine/data/compass';
 import { ACT_LEVEL, REFERENCE_BUILDS } from '../src/content/rules/builds';
 import { JOBS } from '../src/content/jobs';
 import { validateJobs } from '../src/engine/world/jobs';
@@ -39,6 +40,7 @@ function threats(): string[] {
 const errs = [
   ...threats(),
   ...validateContent({ maps: MAPS, items: ITEMS, perks: PERKS, traits: TRAITS, npcs: NPCS, dialogues: DIALOGUES, quests: QUESTS, leads: LEADS, conclusions: CONCLUSIONS, settlements: SETTLEMENTS, chrome: CHROME, regions: REGIONS, worldMap: WORLD_MAP, factions: FACTIONS, letters: LETTERS, families: FAMILIES }),
+  ...validateCompass(WORLD_MAP, { maps: MAPS, dialogues: DIALOGUES, read: { quests: QUESTS, leads: LEADS, conclusions: CONCLUSIONS, letters: LETTERS, items: ITEMS, events: WORLD_EVENTS, roads: ROAD_ENCOUNTERS, settlements: SETTLEMENTS } }),
   ...checkCoverage(QUESTS, REFERENCE_BUILDS, ACT_LEVEL),
   ...validateJobs(JOBS, { settlements: SETTLEMENTS, items: ITEMS, maps: MAPS, factions: FACTIONS, regions: REGIONS, worldMap: WORLD_MAP, roles: ROLES }),
   ...validateRuins(RUINS, { items: ITEMS, roles: ROLES, regions: REGIONS, maps: MAPS, worldMap: WORLD_MAP }),

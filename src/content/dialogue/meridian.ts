@@ -522,7 +522,7 @@ export const d_md_nine: DialogueDef = {
       text: 'The hearing room: a dais, a rail, benches, and on the dais the assessor with two ledgers and Captain Lowe standing because the charter says to. "Hearing for entry and residence. Name, origin, purpose. Evidence, if any. I will say what the record suggests and the captain will say what the law requires, and they will agree, because they always do." The lens clicks. "Begin."',
       effects: [{ set: 'nine_met' }, { learn: 'nine_seen' }, { set: 'md_hearing_begun' }],
       options: [
-        { id: 'hearing.c9', text: 'Cistern 9, in the Sallow. A continuity reserve. I came east on a dead man\'s map.', next: 'origin' },
+        { id: 'hearing.c9', text: 'Cistern 9, in the Sallow. A continuity reserve. I came here on a dead man\'s map.', next: 'origin' },
       ],
     },
     origin: {
@@ -770,7 +770,7 @@ export const d_md_nine: DialogueDef = {
 
     // lighter talk, by where the story is
     owner: { text: '"The city. Clause 9. Except that the city is a thing under a tower and a charter and a Plan, and none of those has ever signed anything, and the record suggests — " a long click — "that a thing nobody signed for is a thing nobody owns. I would like a deed. I would like to know whose name to put on it. I will not say this again until I have more to say."', again: '"I said I would not say it again," it says.', effects: [{ learn: 'nine_owner_hint' }, NA(5)], options: NINE_BACK },
-    errors: { text: '"Round the people on your map." It does not look at your pack; it does not need to. "The Plan is very good. It is wrong about perhaps one person in four hundred, and those people are almost all on a list a dead man carried west, and you are the top of it. I find that interesting. I have stopped saying I am not permitted to."', again: '"One in four hundred," it says. "Round you."', effects: [{ learn: 'nine_errors_hint' }, NA(5)], options: NINE_BACK },
+    errors: { text: '"Round the people on your map." It does not look at your pack; it does not need to. "The Plan is very good. It is wrong about perhaps one person in four hundred, and those people are almost all on a list a dead man carried off, and you are the top of it. I find that interesting. I have stopped saying I am not permitted to."', again: '"One in four hundred," it says. "Round you."', effects: [{ learn: 'nine_errors_hint' }, NA(5)], options: NINE_BACK },
     lens: { text: '"It is on the record." The lens turns to you, crack and all. "R12. A stone, at the Wall, thrown by a man the record had forecast would be grateful. I logged the man. A new lens would be a new record of the city, and the old one would be lost." A click, slightly off true. "I prefer to see it through the error."', again: 'The cracked lens, turned to the fire.', options: NINE_BACK },
     drains: {
       text: '"Clause 14." It settles, which it does badly. "Meridian has nine hundred and forty kilometres of drain, six hundred and eleven of them pre-Burn and two hundred and two blocked, and the Sink takes the overflow of all of them every spring, because water goes down and the Sink is down." It has not paused. "A city is a thing that decides where its water goes. Everything else is detail. Shall I go on?"',

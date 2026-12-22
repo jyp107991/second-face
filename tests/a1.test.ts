@@ -355,7 +355,7 @@ describe('The Month: Jonah Reese and the three ways', () => {
     let s = inShale();
     s.g.flags.drills_started = true; s.g.world.knowledge.overpass_dogs = true;
     s.g.pc.sheet.skillBought.speech = 90;
-    talk('d_sh_ilya', s.g, s.q, ['Who are you?', 'Before what?', 'Right.', 'Come east with me.', 'Because the militia has nine rifles', 'Keep up.']);
+    talk('d_sh_ilya', s.g, s.q, ['Who are you?', 'Before what?', 'Right.', 'Come up the road with me.', 'Because the militia has nine rifles', 'Keep up.']);
     expect(s.g.world.party).toContain('npc_sh_17');
     expect(s.g.flags.ilya_recruited).toBe(true);
     const r = new DialogueRunner(DIALOGUES.d_sh_ilya, s.g, s.q);
@@ -370,7 +370,7 @@ describe('The Month: Jonah Reese and the three ways', () => {
     s = inShale();
     s.g.flags.drills_started = true; s.g.world.knowledge.overpass_dogs = true;
     s.g.pc.sheet.skillBought.firearms = 90;
-    talk('d_sh_ilya', s.g, s.q, ['Come east with me.', '(Pick up the bottle.', 'Keep up.']);
+    talk('d_sh_ilya', s.g, s.q, ['Come up the road with me.', '(Pick up the bottle.', 'Keep up.']);
     expect(s.g.world.party).toContain('npc_sh_17');
   });
 
@@ -557,7 +557,7 @@ describe('The Water Clock: Dry Wells', () => {
     // Luz walks you east only if the water runs.
     s = atDryWells();
     s.g.flags.dw_outcome = 'restored'; s.g.flags.dw_restored = true; s.g.flags.dw_sable_met = true;
-    talk('d_dw_sable', s.g, s.q, ['East. What\'s past the windpumps?', 'To the glass, then.', 'That\'s all.']);
+    talk('d_dw_sable', s.g, s.q, ['The road on. What\'s past the windpumps?', 'To the glass, then.', 'That\'s all.']);
     expect(s.g.flags.escort_east).toBe('sable');
   });
 });

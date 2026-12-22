@@ -231,7 +231,7 @@ describe('Openfield: every third row', () => {
     expect(g.world.quests.q_of_rite.status).toBe('done');
     g.flags.a2_openfield_done = true;
     talk('d_of_ash', g, q, ['Whose grave?', 'That\'s all.']);
-    talk('d_of_ash', g, q, ['Come east.', '(Go.)']);
+    talk('d_of_ash', g, q, ['Come with me.', '(Go.)']);
     expect(g.world.party).toContain('npc_of_03');
     expect(g.flags.ash_joined).toBe(true);
   });

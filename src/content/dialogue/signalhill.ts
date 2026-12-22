@@ -83,7 +83,7 @@ export const d_sg_tally: DialogueDef = {
     },
     again: { text: '"Still here. Still copper."', again: 'Tally pushes the hood back and waits. The copper isn\'t going anywhere, and neither is she.', options: [{ id: 'tally.voice.again', text: 'The voice.', if: { not: { seen: 'tally.voice' } }, next: 'voice' }, { id: 'tally.mask.again', text: 'The old man.', if: { all: [{ quest: 'q_ch1_name', status: 'done' }, { not: { seen: 'tally.mask' } }] }, next: 'mask' }, { text: 'Trade.', effects: [{ event: 'barter' }], exit: true, repeat: true }, bye] },
     voice: { text: '"Started again three weeks ago. Same words every night, same order — a place, a name, a number. Thanh says it\'s a man reading. I say it\'s a thing that learned a man." She looks up the hill. "We don\'t go in. The copper\'s outside."', effects: [{ learn: 'voice_three_weeks' }, { lead: 'l_voice_restarted' }], options: [bye] },
-    mask: { text: '"Sat up there a whole day. Didn\'t pay, didn\'t fight, just walked past Brick like he wasn\'t there, which Brick hasn\'t forgiven." She counts on her fingers. "Three weeks. Came down at night with his hand on the wall like a blind man, and went west." A beat. "That\'s when it started again. The voice."', interject: [{ companion: ILYA, text: '"Didn\'t pay, didn\'t fight. Walked past." Ilya almost smiles. "Right. That\'s a man who\'d already decided where he was going."' }], effects: [{ learn: 'stranger_at_signal' }, { lead: 'l_stranger_signal' }], options: [bye] },
+    mask: { text: '"Sat up there a whole day. Didn\'t pay, didn\'t fight, just walked past Brick like he wasn\'t there, which Brick hasn\'t forgiven." She counts on her fingers. "Three weeks. Came down at night with his hand on the wall like a blind man, and went off down the road." A beat. "That\'s when it started again. The voice."', interject: [{ companion: ILYA, text: '"Didn\'t pay, didn\'t fight. Walked past." Ilya almost smiles. "Right. That\'s a man who\'d already decided where he was going."' }], effects: [{ learn: 'stranger_at_signal' }, { lead: 'l_stranger_signal' }], options: [bye] },
     hostile: { text: 'She is behind the crate with the zip gun.', again: 'Still behind the crate. The zip gun hasn\'t wavered.', options: [{ text: '(Fight.)', exit: true }] },
   },
 };
@@ -96,7 +96,7 @@ export const d_sg_relay: DialogueDef = {
       text: 'A relay console older than the Burn, dust-grey, one green lamp alive on a panel of dead ones. The screen wakes when you touch the frame: RELAY 7 — LINK UP — UPSTREAM: ACK. A cursor, waiting for something it has waited ninety years for.',
       again: 'RELAY 7 — LINK UP — UPSTREAM: ACK. The one green lamp, and the cursor, still waiting.',
       passives: [
-        { skill: 'science', dc: 25, text: 'Upstream is east. The link is live: this station is still part of something that answers.', effects: [{ learn: 'relay_answers_city' }, { lead: 'l_relay_city' }] },
+        { skill: 'science', dc: 25, text: 'Upstream is west. The link is live: this station is still part of something that answers.', effects: [{ learn: 'relay_answers_city' }, { lead: 'l_relay_city' }] },
       ],
       options: [
         { id: 'relay.log', text: '(Read the traffic log.)', if: { not: { knows: 'relay_log_read' } }, check: { skill: 'science', dc: 35, mods: [{ if: { origin: 'archive_clerk' }, dc: -15, why: 'record formats are your trade' }] }, next: 'log', fail: 'log_no' },
@@ -106,14 +106,14 @@ export const d_sg_relay: DialogueDef = {
       ],
     },
     log: {
-      text: 'Inbound, nightly, from upstream: a bulletin, twelve lines, the same twelve each night, relayed to the speaker and to a second line that runs — you trace it on the panel — west. Toward the Sallow. Toward a pump station marked DW-4. Outbound, one entry, three weeks old: a request for the bulletin to stop. DENIED.',
+      text: 'Inbound, nightly, from upstream: a bulletin, twelve lines, the same twelve each night, relayed to the speaker and to a second line that runs — you trace it on the panel — back down. Into the Sallow. To a pump station marked DW-4. Outbound, one entry, three weeks old: a request for the bulletin to stop. DENIED.',
       effects: [{ learn: 'relay_answers_city' }, { learn: 'relay_log_read' }, { lead: 'l_relay_city' }, { lead: 'l_relay_west_line' }, { lead: 'l_relay_denied' }, { xp: 50 }],
       options: [{ id: 'relay.ident2', text: '(Type at the cursor.)', next: 'ident' }, { id: 'relay.link2', text: '(Listen through the link.)', if: { chrome: 'ch_neural_link' }, next: 'grid' }, { text: '(Leave it.)', exit: true }],
     },
     log_no: { text: 'The log is a format you cannot read fast enough: the screen times out and the cursor comes back, patient.', effects: [{ time: 30 }], options: [{ id: 'relay.ident3', text: '(Type at the cursor.)', next: 'ident' }, { text: '(Leave it.)', exit: true }] },
     grid: {
-      text: 'The link in your skull finds the relay before you have decided to let it. Not a voice: a weight of attention, east, enormous and tidy, that notices you the way a clerk notices a line. It reads you — your link\'s serial, your position, the hour — and files it. Then, politely, it waits.',
-      effects: [{ learn: 'relay_grid_heard' }, { learn: 'relay_answers_city' }, { lead: 'l_relay_grid' }, { set: 'relay_done' }, { set: 'relay_grid_filed' }, { decision: { id: 'relay_grid', text: 'You listened to Signal Hill\'s relay through your grid link, and something east filed you.' } }, { xp: 60 }],
+      text: 'The link in your skull finds the relay before you have decided to let it. Not a voice: a weight of attention, a long way west, enormous and tidy, that notices you the way a clerk notices a line. It reads you — your link\'s serial, your position, the hour — and files it. Then, politely, it waits.',
+      effects: [{ learn: 'relay_grid_heard' }, { learn: 'relay_answers_city' }, { lead: 'l_relay_grid' }, { set: 'relay_done' }, { set: 'relay_grid_filed' }, { decision: { id: 'relay_grid', text: 'You listened to Signal Hill\'s relay through your grid link, and something far up the line filed you.' } }, { xp: 60 }],
       options: [{ text: '(Pull out.)', exit: true }],
     },
     ident: {
@@ -159,7 +159,7 @@ export const d_sg_speaker: DialogueDef = {
         { text: '(Leave it reading.)', exit: true },
       ],
     },
-    cut: { text: 'The voice stops in the middle of a word. The relay\'s green lamp does not care. Somewhere east, a line in a book says the bulletin was delivered.', effects: [{ set: 'broadcast_silenced' }, { decision: { id: 'broadcast_silenced', text: 'You cut the speaker at Signal Hill and silenced the voice.' } }, { xp: 40 }], options: [{ text: '(Done.)', exit: true }] },
+    cut: { text: 'The voice stops in the middle of a word. The relay\'s green lamp does not care. Somewhere west, a line in a book says the bulletin was delivered.', effects: [{ set: 'broadcast_silenced' }, { decision: { id: 'broadcast_silenced', text: 'You cut the speaker at Signal Hill and silenced the voice.' } }, { xp: 40 }], options: [{ text: '(Done.)', exit: true }] },
     cut_no: { text: 'The bracket is rusted to the wall and the wire is armoured. You bleed on it and it keeps reading.', effects: [{ time: 15 }], options: [{ text: '(Leave it.)', exit: true }] },
     amp: { text: 'The mast takes the line like it has been waiting for it. The red light steadies. Out there, in the Sallow, every dead radio with a working speaker says the same five words, and will, every night, until somebody stops it.', effects: [{ set: 'broadcast_amplified' }, { decision: { id: 'broadcast_amplified', text: 'You put Signal Hill\'s voice on the mast: the whole Sallow hears the forecast about Kessler.' } }, { news: { tag: 'broadcast_kessler', text: 'a voice from Signal Hill names Kessler and a day he dies', valence: -15, size: 9, at: 'rustdogs' } }, { news: { tag: 'broadcast_kessler', text: 'a voice on the dead radios names the Rust Dogs\' chief and a day', valence: -5, size: 7, at: 'shale' } }, { memory: { npc: 'npc_rd_01', tag: 'named_on_air', valence: -20, strength: 90 } }, { memory: { npc: 'npc_rd_02', tag: 'named_on_air', valence: -30, strength: 90 } }, { xp: 60 }], options: [{ text: '(Done.)', exit: true }] },
     amp_no: { text: 'You get the feed wrong twice; the second time the mast light goes out for a full minute and the Hollow, below, start shouting. It comes back. So does the voice.', effects: [{ time: 30 }, { learn: 'mast_light_out' }], options: [{ text: '(Leave it.)', exit: true }] },
@@ -184,8 +184,8 @@ export const d_sg_mast: DialogueDef = {
         { text: '(Leave it.)', exit: true },
       ],
     },
-    view: { text: 'Halfway up, hands black with old grease, the Sallow lays itself out: the highway like a scar, the salt pans white, the windpumps to the south-east in a dead line, and east, past the glass, a smudge on the sky that might be smoke and might be a city.', interject: [{ companion: TAMSIN, text: '"Rust it," Tamsin breathes, somewhere below your boots. "It just keeps going."' }], effects: [{ learn: 'loc_lm_sallow_02' }, { learn: 'loc_drywells' }, { lead: 'l_windpumps' }, { learn: 'seen_smudge_east' }, { xp: 30 }], options: [{ text: '(Come down.)', exit: true }] },
-    view_again: { text: 'The same rungs, the same grease. The Sallow lies where you left it: the highway, the white pans, the dead windpumps in their line, and the smudge in the east that will not decide what it is.', options: [{ text: '(Come down.)', exit: true }] },
+    view: { text: 'Halfway up, hands black with old grease, the Sallow lays itself out: the highway like a scar, the salt pans white, the windpumps to the south-east in a dead line, and west, past the glass, a smudge on the sky that might be smoke and might be a city.', interject: [{ companion: TAMSIN, text: '"Rust it," Tamsin breathes, somewhere below your boots. "It just keeps going."' }], effects: [{ learn: 'loc_lm_sallow_02' }, { learn: 'loc_drywells' }, { lead: 'l_windpumps' }, { learn: 'seen_smudge_east' }, { xp: 30 }], options: [{ text: '(Come down.)', exit: true }] },
+    view_again: { text: 'The same rungs, the same grease. The Sallow lies where you left it: the highway, the white pans, the dead windpumps in their line, and the smudge in the west that will not decide what it is.', options: [{ text: '(Come down.)', exit: true }] },
     fall: { text: 'Ten metres up a rung lets go. You hit the cabinet, not the rock, which is the difference between a bruise and the Hollow finding you in the morning.', effects: [{ time: 20 }], options: [{ text: '(Come down.)', exit: true }] },
   },
 };

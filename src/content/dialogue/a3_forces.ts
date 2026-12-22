@@ -76,7 +76,7 @@ const FATHER_HOME: Cond = ALL(NOT(MASON_DEAD), NOT(MASON_EXILED), NOT(HOME_GONE)
 const UW_OUT = (v: 'with_you' | 'gone' | 'stopped' | 'burning', how: string, text: string, more: Effect[]): Effect[] => [
   { set: 'a3_unwritten', value: v }, { set: 'a3_uw_how', value: how }, ...more, { decision: { id: 'a3_unwritten', text } },
 ];
-const WITH_YOU = (lead: string): Effect[] => UW_OUT('with_you', 'core', 'At Knock I turned the Unwritten from the Cistern\'s count to the city\'s own book under the Spire. They are coming east to the steps.', [
+const WITH_YOU = (lead: string): Effect[] => UW_OUT('with_you', 'core', 'At Knock I turned the Unwritten from the Cistern\'s count to the city\'s own book under the Spire. They are coming to the steps.', [
   TRUST(lead, 10), { rep: { faction: 'choir', respect: 10 } }, { xp: 150 }, A(ASH, 5), A(KES, 3), A(TAMSIN, 3), A(ODILE, 2), A(NINE, -3),
 ]);
 const GONE = (lead: string): Effect[] => UW_OUT('gone', 'home', 'At Knock I talked the Unwritten out of burning the Cistern\'s count, and they went home without lighting anything.', [
@@ -292,7 +292,7 @@ function uwNodes(L: Lead): Record<string, NodeDef> {
     },
     [n('core')]: {
       speaker: who,
-      text: `"Then show me." ${name} stands up off her heels for the first time. You tell her: that MOTHER only copies the count to the city, every quarter; that the book the copies go into is under the Spire's foot, and every name in the basin is in it, hers too now; that sixty people in a jar are not the Plan, only one line of it. "Burn this room," you say, "and the city writes a new one by spring. Burn that one, and nobody in the basin is written down again." / She looks at the door for a long time. Then she puts the scarf in her pocket. "We'll come east," she says. "Not for you. For the book." Behind her the big man stands up too, and Rhoda shoulders the pack, and none of them looks at the grate again.`,
+      text: `"Then show me." ${name} stands up off her heels for the first time. You tell her: that MOTHER only copies the count to the city, every quarter; that the book the copies go into is under the Spire's foot, and every name in the basin is in it, hers too now; that sixty people in a jar are not the Plan, only one line of it. "Burn this room," you say, "and the city writes a new one by spring. Burn that one, and nobody in the basin is written down again." / She looks at the door for a long time. Then she puts the scarf in her pocket. "We'll come with you," she says. "Not for you. For the book." Behind her the big man stands up too, and Rhoda shoulders the pack, and none of them looks at the grate again.`,
       interject: [
         { companion: ASH, if: ASH_REFUSED, text: `Ash puts his hand on ${name}'s shoulder as she passes, once, and she lets it stay there a moment.` },
         { companion: NINE, text: 'Nine is very still. "The book you mean," it says, "is the one I was made to keep." It does not say anything else.' },

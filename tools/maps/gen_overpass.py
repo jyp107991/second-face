@@ -122,8 +122,8 @@ overpass = {
         {'id': 'cage', 'x': 34, 'y': 23, 'facing': 2},
     ],
     'exits': [
-        {'x': 27, 'y': 44, 'w': 5, 'h': 1, 'to': {'worldMap': True}, 'label': 'The road south'},
-        {'x': 58, 'y': 20, 'w': 1, 'h': 4, 'to': {'worldMap': True}, 'label': 'The track north-east'},
+        {'x': 27, 'y': 44, 'w': 5, 'h': 1, 'to': {'worldMap': True}, 'label': 'The track to Shale'},
+        {'x': 58, 'y': 20, 'w': 1, 'h': 4, 'to': {'worldMap': True}, 'label': 'The track up to the highway'},
     ],
     'talk': {
         'water_tank': {'dialogue': 'd_rd_tank', 'name': 'The water tank'},

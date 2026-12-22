@@ -1034,7 +1034,7 @@ export const nw_sawtown: MapDef = {
       y: 36,
       w: 21,
       h: 6,
-      text: "The north track ends here at a loading stage of old concrete, the rails running off south-east into the trees toward Yard Nine. Somebody keeps the last hundred yards of it oiled and bright, though the weeds own the rest.",
+      text: "The north track ends here at a loading stage of old concrete, the rails running off south into the trees toward Yard Nine. Somebody keeps the last hundred yards of it oiled and bright, though the weeds own the rest.",
       effects: [
         {
           learn: "seen_sawtown"

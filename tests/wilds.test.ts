@@ -92,7 +92,7 @@ describe('the windpump graveyard', () => {
   it('Marit tells of the pumps, the Wheel and the kite, which puts the wreck on the map', () => {
     const s = onRoad(); s.g.locationId = 'windpumps';
     s.g.world.knowledge.wheel_tracks = true; s.g.world.knowledge.drifter_kite = true;
-    talk('d_wp_marit', s.g, s.q, ['What killed the pumps?', 'Noted.', 'The ruts going east.', 'Noted.', 'A drifter said a kite', 'Noted.', 'That\'s all.']);
+    talk('d_wp_marit', s.g, s.q, ['What killed the pumps?', 'Noted.', 'The ruts going off the pan.', 'Noted.', 'A drifter said a kite', 'Noted.', 'That\'s all.']);
     expect(s.g.world.knowledge.wp_pumps_locked).toBe(true);
     expect(s.g.world.knowledge.wheel_sefa).toBe(true);
     expect(s.g.world.knowledge.loc_lm_sallow_01).toBe(true);

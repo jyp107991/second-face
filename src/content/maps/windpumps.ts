@@ -356,7 +356,7 @@ export const windpumps: MapDef = {
       to: {
         worldMap: true
       },
-      label: "East, along the ruts"
+      label: "Along the ruts"
     }
   ],
   talk: {
@@ -661,7 +661,7 @@ export const windpumps: MapDef = {
       y: 18,
       w: 6,
       h: 4,
-      text: "Cart ruts, many and deep, going east off the pan toward a long low hill. Horse dung, not old. Something with a lot of wheels camps that way.",
+      text: "Cart ruts, many and deep, going off the pan toward a long low hill. Horse dung, not old. Something with a lot of wheels camps that way.",
       effects: [
         {
           learn: "wheel_tracks"

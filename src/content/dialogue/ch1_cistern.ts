@@ -36,7 +36,7 @@ export const d_c9_pell: DialogueDef = {
       ],
     },
     cause: {
-      text: 'Thirst, mostly. A rifle wound in the hip that went bad weeks ago. He walked on it a long way — boots worn through on the outer edge, sunburn down one side of his face only. West-bound, into the afternoon sun, for a long time.',
+      text: 'Thirst, mostly. A rifle wound in the hip that went bad weeks ago. He walked on it a long way — boots worn through on the outer edge, sunburn down one side of his face only. East-bound, with the sun on his right hand, for a long time.',
       effects: [{ learn: 'stranger_walked_west' }, { lead: 'l_walked_west' }],
       options: [backToPell],
     },
@@ -144,7 +144,7 @@ export const d_c9_ines: DialogueDef = {
       ],
     },
     notebook: {
-      text: 'You read a line aloud before you understand it: "Road east of the salt. Sell the map to the dog-men if you must, but keep the face." Ines goes very still. "Where did a stranger learn the hand our records are kept in?"',
+      text: 'You read a line aloud before you understand it: "Road past the salt. Sell the map to the dog-men if you must, but keep the face." Ines goes very still. "Where did a stranger learn the hand our records are kept in?"',
       effects: [{ learn: 'notebook_read' }, { learn: 'map_sold' }, { lead: 'l_record_hand' }, { memory: { npc: 'npc_c9_01', tag: 'player_read_notebook', valence: -10, strength: 90 } }],
       options: [{ text: 'You tell me.', next: 'notebook_deflect' }],
     },
@@ -280,10 +280,10 @@ export const d_c9_tamsin: DialogueDef = {
     },
     meet_out: {
       text: [
-        { if: { flag: 'tam_asked' }, text: '"You asked." She says it fast, like ripping off a bandage. "Eighteen years and you finally asked. So: hatch day, six o\'clock, and the hatch just — stayed open, and the panel said VARIANCE, and I climbed. The fridge held the hatch for me. I\'ll think about what that means tomorrow." She looks past you at the door, the street, the white sky over it. "Today there\'s a sky."' },
-        { text: '"I said I was coming out. I don\'t say things I don\'t do." She says it fast, like ripping off a bandage. "Hatch day, six o\'clock, and the hatch just — stayed open, and the panel said VARIANCE, and I climbed. The fridge held the hatch for me. I\'ll think about what that means tomorrow." She looks past you at the door, the street, the white sky over it. "Today there\'s a sky."' },
+        { if: { flag: 'tam_asked' }, text: '"You asked." She says it fast, like ripping off a bandage. "Eighteen years and you finally asked. So: hatch day, seven o\'clock, and the hatch just stayed open, and the panel said VARIANCE, and I climbed. The fridge held the hatch for me. I\'ll think about what that means tomorrow." She looks past you at the door and the street. "Then I was up in the yard and the post-house was a black frame. We\'d smelled it through the Grille for two days, and nobody inside would say what it was." A breath. "And there was a sky."' },
+        { text: '"I said I was coming out. I don\'t say things I don\'t do." She says it fast, like ripping off a bandage. "Hatch day, seven o\'clock, and the hatch just stayed open, and the panel said VARIANCE, and I climbed. The fridge held the hatch for me. I\'ll think about what that means tomorrow." She looks past you at the door and the street. "Then I was up in the yard and the post-house was a black frame. We\'d smelled it through the Grille for two days, and nobody inside would say what it was." A breath. "And there was a sky."' },
       ],
-      again: '"Today there\'s a sky," she says again, to make sure.',
+      again: '"There\'s a sky," she says again, to make sure.',
       options: [{ text: '(Wait.)', next: 'meet_join' }],
     },
     meet_home: {
@@ -548,7 +548,7 @@ export const d_c9_tamsin: DialogueDef = {
 
     // lighter talk
     out: { text: '"Big." She doesn\'t even have to think. "Everything\'s further away than it should be, and it\'s all *on*. The wind. Things move that nobody moved. I followed a lizard for ten minutes yesterday. Don\'t tell anyone." She thinks. "Ask me tomorrow and I\'ll say something different. I\'ll say something different every day for a year."', again: 'She is watching something move that nobody moved.', options: TAM_BACK },
-    maud: { text: '"Maud talked to me through the vent every night for eighteen years. About goats, mostly." She smiles at the fire. "She said the day I came out, one of us would cry. She didn\'t say which." A beat. "It was Corin. Don\'t tell him I told you."', again: '"Goats, mostly," she says, fondly.', options: TAM_BACK },
+    maud: { text: '"Maud talked to me through the vent every night for eighteen years. About goats, mostly." She smiles at the fire. "When I came up she had the leg on a crate and she was running the whole place from it, and she had a *face*. I don\'t know why I was surprised." She thinks about it. "She said the day I came out, one of us would cry. She didn\'t say which." A beat. "It was Corin. Don\'t tell him I told you."', again: '"Goats, mostly," she says, fondly.', options: TAM_BACK },
     nell: { text: '"Nell\'s the first friend I ever made with a face." She grins. "She showed me how to pour without spilling and how to tell when a Tollman\'s lying, which is always. She wants out with the Wheel. I told her the world\'s big. She said she knows." Tamsin shakes her head. "She doesn\'t."', again: '"She doesn\'t know," Tamsin says again, with great authority.', options: TAM_BACK },
     fridge: { text: '"The fridge." She makes a face. "It says thank you for your continuity like it means goodnight. I used to think it was the most boring thing alive." A beat. "It kept the lights on for sixty people for ninety years. I don\'t know what I think about it."', again: '"I don\'t know," she says again, and doesn\'t like not knowing.', options: TAM_BACK },
     meridian: { text: '"They count everyone." She says it with something like awe and something like disgust. "Everyone. The dead in the Sink get a number. The lens at the gate looked at me and didn\'t click." She shrugs. "Story of my life."', again: '"Didn\'t click," she says.', options: TAM_BACK },

@@ -640,7 +640,7 @@ export const d_rc_cutting: DialogueDef = {
       text: [
         { if: { flag: 'rc_willem_dead' }, text: 'The through on its side in the cutting east of the halt, nineteen cars in a broken zigzag and the engine at the bottom of it. East Halt\'s people are carrying crates up out of the cars in a line. There is a guild stake at the cutting\'s mouth: WILLEM VISSER — DRIVER.' },
         { if: { flag: 'rc_derailed' }, text: 'The through on its side in the cutting east of the halt, nineteen cars in a broken zigzag, the engine nose-down in the ditch at walking pace, its cab empty: Willem took it slow and jumped. East Halt\'s people are carrying crates up out of the cars in a line, and a guild gang is already re-laying the rails.' },
-        { text: 'East of the platform the Line goes into a cutting toward the Teeth, and a track goes south out of it to the mines. A good place for a train to be going fast.' },
+        { text: 'East of the platform the Line goes into a cutting toward the Teeth, and a track goes off it to the mines. A good place for a train to be going fast.' },
       ],
       again: 'The cutting east.',
       options: [leave],

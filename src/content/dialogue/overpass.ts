@@ -106,7 +106,7 @@ export const d_rd_kessler: DialogueDef = {
       ],
     },
     cut: {
-      text: '"The bunker." He doesn\'t blink. "The old man said that too, at the end, when Wren brought him in across a dog. \'Tell the bunker.\' Tell them what, I asked. He didn\'t have the water left to answer, so I gave him some, and he gave me a paper, and he walked west to die on your step." A pause. "Fair?"',
+      text: '"The bunker." He doesn\'t blink. "The old man said that too, at the end, when Wren brought him in across a dog. \'Tell the bunker.\' Tell them what, I asked. He didn\'t have the water left to answer, so I gave him some, and he gave me a paper, and in the morning he was gone. To die on your step, it turns out." A pause. "Fair?"',
       effects: [{ learn: 'kessler_met_stranger' }, { lead: 'l_kessler_stranger' }],
       options: [{ text: 'Fair. Tell me about the paper.', next: 'map', if: { not: HAVE_MAP } }, { text: 'What else?', next: 'menu' }],
     },
@@ -259,7 +259,7 @@ export const d_rd_vasha: DialogueDef = {
     shale: { text: '"A well with people around it. I\'m going to take the well. The people can stay if they\'re useful."', effects: [{ learn: 'vasha_wants_shale' }], options: [{ text: 'Noted.', next: 'menu' }] },
     kessler: { text: '"He keeps a list of who he hasn\'t robbed. I keep count of who\'s hungry. Guess which list is longer."', options: [{ text: 'Noted.', next: 'menu' }] },
     raid: {
-      text: '"The guild pays Kessler to leave the highway alone. The guild has never paid me." She looks east, where the wall is. "Four Dogs and me, at the verge, when you walk up to the gate. You start it. We finish it. The warehouse is ours, the road is yours, and the guild learns the Sallow has teeth." A beat. "Kessler won\'t know until it\'s done."',
+      text: '"The guild pays Kessler to leave the highway alone. The guild has never paid me." She looks up the highway, where the wall is. "Four Dogs and me, at the verge, when you walk up to the gate. You start it. We finish it. The warehouse is ours, the road is yours, and the guild learns the Sallow has teeth." A beat. "Kessler won\'t know until it\'s done."',
       options: [
         { id: 'vasha.raid.yes', text: 'Done.', effects: [{ set: 'rd_raid_agreed' }, { decision: { id: 'rd_raid_agreed', text: 'You agreed to hit Tollhouse 9 with Vasha and four Dogs.' } }, { memory: { npc: 'npc_rd_02', tag: 'raid_agreed', valence: 15, strength: 80 } }, { lead: 'l_raid_plan' }], next: 'raid_yes' },
         { id: 'vasha.raid.no', text: 'No. Too many of them.', effects: [{ memory: { npc: 'npc_rd_02', tag: 'refused_raid', valence: -5 } }], next: 'raid_no' },
@@ -404,7 +404,7 @@ export const d_rd_wren: DialogueDef = {
       options: [{ text: 'What did he say?', next: 'said' }, { text: 'You brought him in?', next: 'brought' }],
     },
     said: { text: '"That he\'d been shot by people who were paid to shoot him, and that he\'d rather give the paper to a thief than to a bank. He meant Kessler. He meant it as a compliment."', effects: [{ learn: 'wren_found_stranger' }, { lead: 'l_wren_found' }], options: [{ text: 'You brought him in?', next: 'brought' }, { text: 'More.', next: 'menu' }] },
-    brought: { text: '"Across a dog. He weighed nothing." She looks west. "I wanted to let him go east, where he was pointed. Kessler wanted the paper. Kessler got the paper, the old man got water, and he walked west to die on your step. Everybody got what they wanted. That\'s the camp."', effects: [{ learn: 'wren_wanted_release' }, { trust: { npc: 'npc_rd_03', by: 5 } }], options: [{ text: 'More.', next: 'menu' }] },
+    brought: { text: '"Across a dog. He weighed nothing." She looks down the track. "I wanted to let him go on, where he was pointed. Kessler wanted the paper. Kessler got the paper, the old man got water, and in the morning he was gone. Everybody got what they wanted. That\'s the camp."', effects: [{ learn: 'wren_wanted_release' }, { trust: { npc: 'npc_rd_03', by: 5 } }], options: [{ text: 'More.', next: 'menu' }] },
     again: { text: 'Skyline. — What?', again: 'West track\'s quiet. What?', options: [{ text: 'A few things.', next: 'menu' }] },
     menu: {
       text: 'Ask. Quietly.',
@@ -504,7 +504,7 @@ export const d_rd_wren: DialogueDef = {
       options: [{ id: 'wren.s1.on', text: 'Go on.', next: 's1_block' }],
     },
     s1_block: {
-      text: '"There\'s a block at Ninebridge where the guild sells paper on people. Debt. Whoever holds the paper holds the person, till it clears." She flicks the burr into the fire. "Our brother signed for a bike and rode it east. The paper didn\'t care who signed. It went to her."',
+      text: '"There\'s a block at Ninebridge where the guild sells paper on people. Debt. Whoever holds the paper holds the person, till it clears." She flicks the burr into the fire. "Our brother signed for a bike and rode off on it. The paper didn\'t care who signed. It went to her."',
       again: 'She is watching the fire take the burr.',
       effects: [{ learn: 'wren_told_girl' }],
       options: [
@@ -515,7 +515,7 @@ export const d_rd_wren: DialogueDef = {
       ],
     },
     s1_why: {
-      text: '"Nineteen Tolls." She shows you a twist of cloth with coins in it. "The block opens at sixty. And a Dog who walks onto the guild\'s bridge is a Dog the guild sells next." She puts the cloth away. "You\'re going east anyway. The old man\'s road goes over that bridge."',
+      text: '"Nineteen Tolls." She shows you a twist of cloth with coins in it. "The block opens at sixty. And a Dog who walks onto the guild\'s bridge is a Dog the guild sells next." She puts the cloth away. "You\'re going that way anyway. The old man\'s road goes over that bridge."',
       again: 'The twist of cloth is back inside her jacket.',
       options: [
         { id: 'wren.s1.promise2', text: 'Then we buy her paper back. I promise you.', effects: W_PROMISE, next: 's1_promise' },
@@ -546,14 +546,14 @@ export const d_rd_wren: DialogueDef = {
       effects: [{ learn: 'wren_burn_story' }],
       options: [
         { id: 'wren.s2.feed', text: 'You went scouting to feed her.', next: 's2_true' },
-        { id: 'wren.s2.west', text: 'She said she was going west. To Shale.', next: 's2_west' },
+        { id: 'wren.s2.west', text: 'She said she was going down to Shale.', next: 's2_west' },
       ],
     },
     s2_true: {
       text: '"That\'s the story." She says it without heat. "The true one is I wanted out of the Flats more than I wanted to keep her, and Kessler was out." She looks at the fire. "I don\'t say it twice."',
       again: 'She has said it once.',
       effects: [{ learn: 'wren_left_for_out' }, { trust: { npc: WREN, by: 5 } }],
-      options: [{ id: 'wren.s2.west2', text: 'She said she was going west. To Shale.', next: 's2_west' }],
+      options: [{ id: 'wren.s2.west2', text: 'She said she was going down to Shale.', next: 's2_west' }],
     },
     s2_west: {
       text: '"Where there might be — " She doesn\'t finish it. "Shale. Brindle\'s there. Vey\'s there. Doors that lock from the inside." She thinks. "She told me to come and buy her myself. You did it instead."',
@@ -564,7 +564,7 @@ export const d_rd_wren: DialogueDef = {
         { id: 'wren.s2.owe', text: 'Then you owe me.', effects: [W(-5)], next: 's2_owe' },
       ],
     },
-    s2_go: { text: '"No." Kind, and certain. "She doesn\'t want me yet. She wants a door that locks from her side, and a year of nobody owning anything of hers." She looks east. "And the old man\'s road isn\'t walked. I\'ll go to Shale when it is."', again: 'She is looking east.', options: [rest] },
+    s2_go: { text: '"No." Kind, and certain. "She doesn\'t want me yet. She wants a door that locks from her side, and a year of nobody owning anything of hers." She looks up the road. "And the old man\'s road isn\'t walked. I\'ll go to Shale when it is."', again: 'She is looking up the road.', options: [rest] },
     s2_stay: { text: '"Then I stay." Just that. She settles a little nearer the fire than she usually sits.', again: 'She is nearer the fire than usual.', options: [rest] },
     s2_owe: { text: '"I know what I owe." Flat. "You didn\'t need to say it out loud. Now it\'s a number." She turns away from the fire.', again: 'Her back, and the dark.', options: [rest] },
 
@@ -785,7 +785,7 @@ export const d_rd_wren: DialogueDef = {
       effects: [W(-10), { memory: { npc: WREN, tag: 'you_killed_kessler', valence: -30, strength: 90 } }],
       options: [rest],
     },
-    t_page: { text: '"He was burning them, a page at a time, when I found him. Said nobody should read what was on them who didn\'t have to." She turns her burned hand over. "I wanted one thing of his he didn\'t get to decide about. Stupid." A beat. "I argued to let him go east. Kessler wanted the paper. You know who won."', again: 'She is looking west, where the old man walked.', options: [rest] },
+    t_page: { text: '"He was burning them, a page at a time, when I found him. Said nobody should read what was on them who didn\'t have to." She turns her burned hand over. "I wanted one thing of his he didn\'t get to decide about. Stupid." A beat. "I argued to let him go on. Kessler wanted the paper. You know who won."', again: 'She is looking at the road, where the old man walked.', options: [rest] },
     t_shale: {
       text: [
         { if: { flag: 'wren_exodus' }, text: '"Brindle sleeps indoors now. Sprat thinks a door that shuts is a miracle." She considers. "Vey kept her word. I didn\'t expect that. I\'ve started expecting it, which is worse."' },
@@ -903,7 +903,7 @@ export const d_rd_teo: DialogueDef = {
       ],
     },
     mags: { text: 'He puts his face in his hands for a moment. "She\'ll kill me. She\'ll kill me and then she\'ll feed me. Tell her the count was right. The brother\'s debt was forty and it was never mine."', options: [{ text: 'How did you end up in here?', next: 'how' }, { text: 'I\'ll get you out.', next: 'out' }] },
-    how: { text: '"Mags\'s brother ran salt east and owed the Dogs for passage. He died owing. The Dogs say debts are family. I say I\'m not family, I\'m a partner, and nobody out here can tell the difference." He laughs, badly. "I taught Perpetua to keep books. She likes me. It doesn\'t help."', effects: [{ learn: 'teo_debt_story' }], options: [{ text: 'I\'ll get you out.', next: 'out' }, bye] },
+    how: { text: '"Mags\'s brother ran salt up the highway and owed the Dogs for passage. He died owing. The Dogs say debts are family. I say I\'m not family, I\'m a partner, and nobody out here can tell the difference." He laughs, badly. "I taught Perpetua to keep books. She likes me. It doesn\'t help."', effects: [{ learn: 'teo_debt_story' }], options: [{ text: 'I\'ll get you out.', next: 'out' }, bye] },
     out: { text: '"Kessler wants sixty. Perpetua would take forty, if you ask her like she\'s a person. And the lock on this gate is Jack\'s work, and Jack\'s work is bad — but there are eyes on it all day."', effects: [{ learn: 'cage_lock' }, { learn: 'teo_price' }], options: [bye] },
     free: { text: '"They let me out. They actually —" He stops, breathes. "I\'m going home. Walk with me as far as the road? I don\'t trust my legs."', again: '"Still here. So am I. My legs keep forgetting which way Shale is."', effects: [{ set: 'teo_walking_home' }], options: [{ text: 'Go. I\'ll see you in Shale.', exit: true }] },
   },
@@ -962,10 +962,10 @@ export const d_rd_perpetua: DialogueDef = {
   start: [{ node: 'intro' }],
   nodes: {
     intro: {
-      text: 'Dog-mother. Forty years in this camp; the dogs are mine, the races are mine, the memory\'s mine. The dogs say you\'re not afraid, which means you don\'t know enough yet.',
+      text: 'Dog-mother. Twenty years in this camp; the dogs are mine, the races are mine, the memory\'s mine. The dogs say you\'re not afraid, which means you don\'t know enough yet.',
       again: 'The dogs remember you. So do I. What?',
       options: [
-        { id: 'perp.stranger', text: 'The old man from the salt cut.', if: { any: [{ knows: 'kessler_met_stranger' }, { knows: 'wren_found_stranger' }, { knows: 'kessler_has_map' }] }, next: 'stranger', once: true },
+        { id: 'perp.stranger', text: 'The old man from the salt cut.', if: { all: [{ any: [{ knows: 'kessler_met_stranger' }, { knows: 'wren_found_stranger' }, { knows: 'kessler_has_map' }] }, { not: { knows: 'perpetua_hid_him' } }] }, next: 'stranger' },
         { id: 'perp.teo', text: 'Teo Marsh.', if: { all: [{ knows: 'teo_prisoner' }, { not: { flag: 'teo_freed' } }] }, next: 'teo' },
         { id: 'perp.races', text: 'The races?', next: 'races', once: true },
         { id: 'perp.pass', text: 'The Tollmen\'s wall. Can you write a pass the gate would take?', if: { all: [{ quest: 'q_a1_tollhouse' }, { not: { item: 'k_pass_forged' } }, { not: { flag: 'th_passed' } }] }, next: 'pass' },
@@ -981,7 +981,8 @@ export const d_rd_perpetua: DialogueDef = {
       ],
     },
     pass_done: { text: 'She writes it on the back of a guild waybill she has had for six years, folds it twice, and gives it to you warm. "Hold it like it\'s yours. The sergeant looks at hands, not paper."', effects: [{ lead: 'l_pass_hands' }], options: [{ text: '(Take it.)', exit: true }] },
-    stranger: { text: '"Wren brought him in across Biter. He paid Kessler in paper and me in a story, and the story was worth more." She waits to be asked.', options: [{ text: 'What story?', next: 'story' }, bye] },
+    stranger: { text: '"Wren brought him in across Biter. He paid Kessler in paper and me in a story, and the story was worth more." She waits to be asked.', again: '"The old man," she says. "Yes. Go on."', options: [{ text: 'What story?', next: 'story' }, { id: 'perp.days', text: 'That was three weeks ago. It\'s a few nights\' walk to Knock.', next: 'days', once: true }, bye] },
+    days: { text: '"You can count, then. Kessler can\'t." She says it to the nearest dog. "He walked as far as my fence. Two weeks he lay in with them before he could stand, and they kept him warm, and nobody told Kessler. I\'m telling you because it can\'t cost him now." She scratches the dog where it likes it. "When he could stand he asked me how far it was to Knock. I said four nights, for a man like that. He said that he only needed to do it the once."', effects: [{ learn: 'perpetua_hid_him' }, { lead: 'l_dog_fence' }, { trust: { npc: 'npc_rd_05', by: 3 } }], options: [{ text: 'And the story?', next: 'story' }, bye] },
     story: { text: '"That the city counts us. All of us, out here, under a road. That it has a list, and the paper is the list, and the names on it have dates." She shrugs. "I\'m sixty. My date\'s whatever it is. But I\'d like to know Kessler\'s."', effects: [{ learn: 'perpetua_story' }, { lead: 'l_city_counts' }], options: [bye] },
     teo: { text: '"Forty with me; sixty with Kessler, who adds the keeping. He taught me to keep books, that one, and then he kept them too well." She looks at the cage. "Pay me forty and I\'ll say I lost the count. I\'ve lost worse."', options: [{ id: 'perp.pay', text: '(Pay. 40 Tolls)', if: { item: 'tolls', count: 40 }, effects: [{ take: 'tolls', count: 40 }, { set: 'teo_freed' }, { set: 'teo_freed_paid' }, { decision: { id: 'teo_freed_perpetua', text: 'You paid Perpetua forty Tolls to lose the count on Teo Marsh\'s debt.' } }, { trust: { npc: 'npc_rd_05', by: 10 } }, { news: { tag: 'freed_teo', text: 'the Dog-mother let Teo Marsh go', valence: 10, size: 4, at: 'rustdogs' } }], next: 'paid' }, { text: 'Later.', exit: true }] },
     paid: { text: '"Lute. The trader\'s count is done." She doesn\'t look up from the dogs.', options: [bye] },

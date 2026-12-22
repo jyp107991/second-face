@@ -63,7 +63,7 @@ export const d_dw_sable: DialogueDef = {
         { id: 'sable.shale', text: 'Why shoot at Shale?', next: 'why', once: true },
         { id: 'sable.station', text: 'What\'s in the station?', next: 'station', once: true },
         { id: 'sable.schedule', text: 'The pumps run on a schedule. Who sets it?', next: 'schedule', once: true },
-        { id: 'sable.east', text: 'East. What\'s past the windpumps?', if: { all: [{ flag: 'dw_outcome' }, { not: { flag: 'escort_east' } }] }, next: 'east' },
+        { id: 'sable.east', text: 'The road on. What\'s past the windpumps?', if: { all: [{ flag: 'dw_outcome' }, { not: { flag: 'escort_east' } }] }, next: 'east' },
         bye,
       ],
     },
@@ -74,7 +74,7 @@ export const d_dw_sable: DialogueDef = {
         { id: 'sable.shale.again', text: 'Why shoot at Shale?', if: { not: { seen: 'sable.shale' } }, next: 'why' },
         { id: 'sable.station.again', text: 'What\'s in the station?', if: { not: { seen: 'sable.station' } }, next: 'station' },
         { id: 'sable.schedule.again', text: 'The pumps run on a schedule. Who sets it?', if: { not: { seen: 'sable.schedule' } }, next: 'schedule' },
-        { id: 'sable.east.again', text: 'East. What\'s past the windpumps?', if: { all: [{ flag: 'dw_outcome' }, { not: { flag: 'escort_east' } }] }, next: 'east' },
+        { id: 'sable.east.again', text: 'The road on. What\'s past the windpumps?', if: { all: [{ flag: 'dw_outcome' }, { not: { flag: 'escort_east' } }] }, next: 'east' },
         bye,
       ],
     },
@@ -83,18 +83,18 @@ export const d_dw_sable: DialogueDef = {
       { companion: WREN, text: 'At "rope" Wren looks away, at nothing, for a moment longer than she needs to.' },
     ], effects: [{ learn: 'dw_bypass_known' }, { lead: 'l_dw_bypass' }], options: [{ text: 'Noted.', next: 'again' }] },
     station: { text: '"The pumps, and a room at the end with a door that was locked when Grandmother was a girl, and a light that\'s green on the other side of it. Her father had the key. She has it now. She doesn\'t go in." A beat. "It makes a noise before eleven. Every day. You\'ll hear it."', effects: [{ learn: 'dw_control_locked' }, { learn: 'dw_key_oriel' }], options: [{ text: 'Noted.', next: 'again' }] },
-    schedule: { text: '"Not us. Not Shale; Shale thinks it\'s the weather, or God, or the Tollmen. Grandmother says the city. I say it doesn\'t matter who, it matters that it\'s on time." She looks east. "Something that\'s been on time for ninety years is a thing I don\'t want to meet."', effects: [{ learn: 'dw_schedule_upstream' }], options: [{ text: 'Noted.', next: 'again' }] },
+    schedule: { text: '"Not us. Not Shale; Shale thinks it\'s the weather, or God, or the Tollmen. Grandmother says the city. I say it doesn\'t matter who, it matters that it\'s on time." She looks out along the pipe. "Something that\'s been on time for ninety years is a thing I don\'t want to meet."', effects: [{ learn: 'dw_schedule_upstream' }], options: [{ text: 'Noted.', next: 'again' }] },
     east: {
       text: [
-        { if: { any: [{ flag: 'dw_restored' }, { flag: 'dw_freed' }] }, text: '"The graveyard, then the glass, then a bridge with a town on it. I\'ve walked it twice." She looks at the station, where the pumps are running outside the clock. "You did a thing in there that somebody east will come to look at. I\'ll walk you as far as the glass, so you\'re not the first thing they see. Past that you\'re on your own, and so is everyone."' },
-        { text: '"East is east. Don\'t get shot." She goes back to counting.' },
+        { if: { any: [{ flag: 'dw_restored' }, { flag: 'dw_freed' }] }, text: '"The graveyard, then the glass, then a bridge with a town on it. I\'ve walked it twice." She looks at the station, where the pumps are running outside the clock. "You did a thing in there that somebody will come to look at. I\'ll walk you as far as the glass, so you\'re not the first thing they see. Past that you\'re on your own, and so is everyone."' },
+        { text: '"On is on. Don\'t get shot." She goes back to counting.' },
       ],
       again: [
         { if: { flag: 'escort_east' }, text: '"Sandbags, when you\'re ready. I said."' },
-        { text: '"Still east." She doesn\'t look up from the rounds.' },
+        { text: '"Still on." She doesn\'t look up from the rounds.' },
       ],
       options: [
-        { id: 'sable.escort', text: 'To the glass, then.', if: { any: [{ flag: 'dw_restored' }, { flag: 'dw_freed' }] }, effects: [{ set: 'escort_east', value: 'sable' }, { decision: { id: 'escort_sable', text: 'Luz Marr will walk you east as far as the glass.' } }, { trust: { npc: 'npc_dw_02', by: 10 } }], next: 'escort' },
+        { id: 'sable.escort', text: 'To the glass, then.', if: { any: [{ flag: 'dw_restored' }, { flag: 'dw_freed' }] }, effects: [{ set: 'escort_east', value: 'sable' }, { decision: { id: 'escort_sable', text: 'Luz Marr will walk you as far as the glass.' } }, { trust: { npc: 'npc_dw_02', by: 10 } }], next: 'escort' },
         { text: 'Noted.', next: 'again' },
       ],
     },
@@ -137,13 +137,13 @@ export const d_dw_oriel: DialogueDef = {
         { id: 'oriel.stay.again', text: 'Shale could take you in.', if: { all: [{ knows: 'dw_origin_known' }, { not: { seen: 'oriel.stay' } }, { not: { flag: 'dw_ghosts_decided' } }, { not: { flag: 'ada_ghosts_decided' } }] }, next: 'stay' },
         { id: 'oriel.shale.yes.again', text: 'Sheriff Vey says yes. Under her law, as townsfolk, and the valve closes.', if: { all: [{ flag: 'ada_ghosts_ok' }, { not: { flag: 'dw_ghosts_decided' } }] }, next: 'go_shale' },
         { id: 'oriel.shale.no.again', text: 'Sheriff Vey says no.', if: { all: [{ flag: 'ada_ghosts_decided' }, { not: { flag: 'ada_ghosts_ok' } }, { not: { flag: 'dw_ghosts_decided' } }] }, next: 'no_shale' },
-        { id: 'oriel.moveon.again', text: '(Forty Tolls.) For the road east.', if: { all: [{ knows: 'dw_origin_known' }, { item: 'tolls', count: 40 }, { not: { flag: 'dw_ghosts_decided' } }] }, next: 'move_on' },
+        { id: 'oriel.moveon.again', text: '(Forty Tolls.) For the road on.', if: { all: [{ knows: 'dw_origin_known' }, { item: 'tolls', count: 40 }, { not: { flag: 'dw_ghosts_decided' } }] }, next: 'move_on' },
         { id: 'oriel.leave.again', text: 'Stay, then. I won\'t tell Shale about the valve.', if: { all: [{ knows: 'dw_bypass_known' }, { knows: 'dw_origin_known' }, { not: { flag: 'dw_ghosts_decided' } }] }, next: 'leave_be' },
         bye,
       ],
     },
     who: {
-      text: '"Ghosts. That\'s what the Tollmen call us, when they call us anything." She smiles with half her face. "We came out of a hole in the ground, same as you by the look of you. Not yours. Another one, east, with a number on it. Its pumps stopped when I was nine and the door didn\'t open, and my father opened it with a bar. Forty of us walked. Five of us are here."',
+      text: '"Ghosts. That\'s what the Tollmen call us, when they call us anything." She smiles with half her face. "We came out of a hole in the ground, same as you by the look of you. Not yours. Another one, out under the glass, with a number on it. Its pumps stopped when I was nine and the door didn\'t open, and my father opened it with a bar. Forty of us walked. Five of us are here."',
       interject: [{ companion: TAMSIN, text: '"Its pumps stopped," Tamsin repeats. She has gone white under the freckles. "And the door didn\'t open. And nobody came." She looks at you. "Nobody came."' }],
       effects: [{ learn: 'dw_origin_known' }, { lead: 'l_dw_ghosts' }, { quest: 'q_dw_ghosts', start: true }, { xp: 40 }],
       options: [{ text: 'Why here?', next: 'why_here' }, { text: 'Noted.', next: 'again' }],
@@ -170,7 +170,7 @@ export const d_dw_oriel: DialogueDef = {
     stay: { text: '"Under a rope, you mean. The valve\'s a hanging in Shale." She considers it anyway, which is more than you expected. "Juno would go. Wick would go and come back. Cato would stay for the valve and Luz would stay for Cato. Ask your sheriff. If she says yes and means it, I\'ll decide for all of them, which is what I\'m for."', effects: [{ learn: 'dw_oriel_would_go' }], options: [{ text: 'I\'ll ask her.', next: 'again' }] },
     go_shale: { text: '"As townsfolk." She says it like a word in another language. "Then close the valve yourself, so Cato can hate you and not me, and we\'ll walk. I have walked out of one place with less." She stands, which takes a while. "Tell your sheriff: five, and one of them coughs."', effects: [{ set: 'dw_ghosts_decided' }, { set: 'dw_ghosts_shale' }, { set: 'dw_valve_closed' }, { decision: { id: 'dw_ghosts_shale', text: 'The Dry Wells family walked to Shale under Sheriff Vey\'s law.' } }, { news: { tag: 'ghosts_in_shale', text: 'five people out of a dead cistern have come in off the Dry Wells track and the sheriff has given them the old tannery', valence: 5, size: 6, at: 'shale' } }, { trust: { npc: 'npc_dw_01', by: 20 } }, { xp: 100 }], options: [{ text: '(Help her up.)', exit: true }] },
     no_shale: { text: '"No." She nods as if she had bet on it. "Then we stay, and the valve stays, and when Shale comes it comes. It was always going to." A click under the floor.', effects: [{ set: 'dw_ghosts_decided' }, { set: 'dw_ghosts_left' }, { decision: { id: 'dw_ghosts_refused', text: 'Shale refused the Dry Wells family; they stay on their trickle.' } }, { xp: 40 }], options: [{ text: 'Noted.', next: 'again' }] },
-    move_on: { text: 'She looks at the Tolls a long time before she takes them. "The graveyard, then the glass. My father walked it the other way." She puts the money in the stick, which is hollow. "Luz will say no and come anyway. Give us a week."', effects: [{ take: 'tolls', count: 40 }, { set: 'dw_ghosts_decided' }, { set: 'dw_ghosts_moved' }, { decision: { id: 'dw_ghosts_moved', text: 'You paid the Dry Wells family to move on east.' } }, { trust: { npc: 'npc_dw_01', by: 5 } }, { xp: 60 }], options: [{ text: 'Noted.', exit: true }] },
+    move_on: { text: 'She looks at the Tolls a long time before she takes them. "The graveyard, then the glass. My father walked it the other way." She puts the money in the stick, which is hollow. "Luz will say no and come anyway. Give us a week."', effects: [{ take: 'tolls', count: 40 }, { set: 'dw_ghosts_decided' }, { set: 'dw_ghosts_moved' }, { decision: { id: 'dw_ghosts_moved', text: 'You paid the Dry Wells family to move on.' } }, { trust: { npc: 'npc_dw_01', by: 5 } }, { xp: 60 }], options: [{ text: 'Noted.', exit: true }] },
     leave_be: { text: '"Then you\'re the first from that direction who didn\'t." She closes her eyes. "Eleven o\'clock. Listen."', effects: [{ set: 'dw_ghosts_decided' }, { set: 'dw_ghosts_left' }, { decision: { id: 'dw_ghosts_left', text: 'You left the Dry Wells family on their trickle and told Shale nothing.' } }, { trust: { npc: 'npc_dw_01', by: 15 } }, { trust: { npc: 'npc_dw_02', by: 10 } }, { xp: 60 }], options: [{ text: 'Noted.', exit: true }] },
     after_fight: {
       text: 'She is in the chair. She has not moved. "You shot at my family from behind a sandbag they filled. Take the key. Take the chair. There\'s nothing in that room worth what you paid for it."',
@@ -378,7 +378,7 @@ export const d_dw_valve: DialogueDef = {
   start: [{ if: { flag: 'dw_valve_closed' }, node: 'closed' }, { node: 'look' }],
   nodes: {
     look: {
-      text: 'A hand-wheel on the line where it leaves the hall, going north under the floor toward Shale. Off it, a branch, newer, hand-made, running west toward the shacks. The paint on the wheel is gone on exactly one quarter.',
+      text: 'A hand-wheel on the line where it leaves the hall, going out under the floor toward Shale. Off it, a branch, newer, hand-made, running west toward the shacks. The paint on the wheel is gone on exactly one quarter.',
       again: 'The hand-wheel, the newer branch running west, and the one bare quarter of paint.',
       passives: [{ skill: 'mechanics', dc: 20, text: 'A bypass. The family\'s tap. Whatever Shale gets, this takes a little first.', effects: [{ learn: 'dw_bypass_known' }, { lead: 'l_dw_bypass' }] }],
       options: [

@@ -27,10 +27,10 @@ export const d_th_gate: DialogueDef = {
       ],
       options: [
         { id: 'gate.pay', text: '(Pay. 20 Tolls)', if: { item: 'tolls', count: 20 }, effects: [{ take: 'tolls', count: 20 }, { give: 'k_pass_stamped' }, ...PASS_EFFECTS('paid', 'You paid the guild\'s toll at Tollhouse 9: twenty Tolls and a stamp.'), { rep: { faction: 'tollmen', respect: 3 } }], next: 'stamped_now' },
-        { id: 'gate.pike', text: 'Factor Pike sends me. Post nine-west. I\'m on the seed.', if: { all: [{ knows: 'pike_seed_offer' }, { item: 'tolls', count: 10 }] }, effects: [{ take: 'tolls', count: 10 }, { give: 'k_pass_stamped' }, ...PASS_EFFECTS('pike_rate', 'You passed Tollhouse 9 at the guild\'s own rate, on Factor Pike\'s name.'), { memory: { npc: 'npc_th_01', tag: 'pike_runner', valence: 5 } }], next: 'pike_ok' },
+        { id: 'gate.pike', text: 'Factor Pike sends me. Post nine-south. I\'m on the seed.', if: { all: [{ knows: 'pike_seed_offer' }, { item: 'tolls', count: 10 }] }, effects: [{ take: 'tolls', count: 10 }, { give: 'k_pass_stamped' }, ...PASS_EFFECTS('pike_rate', 'You passed Tollhouse 9 at the guild\'s own rate, on Factor Pike\'s name.'), { memory: { npc: 'npc_th_01', tag: 'pike_runner', valence: 5 } }], next: 'pike_ok' },
         { id: 'gate.forged', text: '(Show the pass.)', if: { item: 'k_pass_forged' }, check: { skill: 'speech', dc: 35, mods: [{ if: NIGHT, dc: -10, why: 'lamplight is kind to paper' }, { if: { knows: 'th_stamp_far_posts' }, dc: -5, why: 'you hold it the way the stamped ones do' }] }, next: 'forged_ok', fail: 'forged_caught' },
         { id: 'gate.contract', text: '(Show the sealed packet.) Courier. Ninebridge.', if: { item: 'k_packet' }, effects: [{ give: 'k_pass_stamped' }, ...PASS_EFFECTS('contract', 'You passed Tollhouse 9 as a guild courier, carrying a sealed packet to the Exchange.')], next: 'contract_ok' },
-        { id: 'gate.stranger', text: 'An old man came west on this road three weeks ago. Shot.', if: { quest: 'q_ch1_name' }, next: 'stranger', once: true },
+        { id: 'gate.stranger', text: 'An old man came down this road three weeks ago. Shot.', if: { quest: 'q_ch1_name' }, next: 'stranger', once: true },
         { id: 'gate.who', text: 'Who are you people?', next: 'who', once: true },
         { id: 'gate.fight', text: 'I\'m not paying, and I\'m going through.', next: 'threat' },
         { text: 'I\'ll think about it.', exit: true },
@@ -82,11 +82,11 @@ export const d_th_gate: DialogueDef = {
       ],
     },
     raid_forced: { text: '"No," she says, and fires.', effects: [{ set: 'th_fight' }, { set: 'th_admitted' }, { set: 'th_raid_started' }, { decision: { id: 'th_raid', text: 'The raid on Tollhouse 9 started whether you wanted it or not.' } }, { rep: { faction: 'tollmen', fear: 20, respect: -30 } }, { event: 'combat' }], options: [{ text: '(Fight.)', exit: true }] },
-    stamped_now: { text: 'The clerk stamps a pass without looking up, the sergeant tears it off and hands it over. "Bearer and goods. Keep it dry. The far posts will want to see it, and so will the bridge." She steps aside. The highway runs on east.', options: [{ text: '(Go through.)', exit: true }] },
-    pike_ok: { text: '"Nine-west." She says it like a password she doesn\'t like. "Guild rate for guild business. Ten." The stamp comes down. "Tell the Factor the road\'s clear to the bridge. Tell him that\'s the last free thing he gets from me."', options: [{ text: '(Go through.)', exit: true }] },
-    forged_ok: { text: 'She tilts the pass at the lamp, once, and hands it back. "Bearer and goods." The stamp comes down on it, and now it is real. The highway runs on east.', effects: [{ take: 'k_pass_forged' }, { give: 'k_pass_stamped' }, ...PASS_EFFECTS('forged', 'You passed Tollhouse 9 on a forged pass, and the guild stamped it real.')], options: [{ text: '(Go through.)', exit: true }] },
+    stamped_now: { text: 'The clerk stamps a pass without looking up, the sergeant tears it off and hands it over. "Bearer and goods. Keep it dry. The far posts will want to see it, and so will the bridge." She steps aside. The highway runs on.', options: [{ text: '(Go through.)', exit: true }] },
+    pike_ok: { text: '"Nine-south." She says it like a password she doesn\'t like. "Guild rate for guild business. Ten." The stamp comes down. "Tell the Factor the road\'s clear to the bridge. Tell him that\'s the last free thing he gets from me."', options: [{ text: '(Go through.)', exit: true }] },
+    forged_ok: { text: 'She tilts the pass at the lamp, once, and hands it back. "Bearer and goods." The stamp comes down on it, and now it is real. The highway runs on.', effects: [{ take: 'k_pass_forged' }, { give: 'k_pass_stamped' }, ...PASS_EFFECTS('forged', 'You passed Tollhouse 9 on a forged pass, and the guild stamped it real.')], options: [{ text: '(Go through.)', exit: true }] },
     forged_caught: { text: 'She tilts the pass at the lamp, and then at the clerk, who shakes his head. "Wrong hand. Right paper, though — I\'d like to know where you got the paper." She folds it into her pocket. "That\'s twenty for the toll and twenty for my time, or you walk back the way you came."', effects: [{ take: 'k_pass_forged' }, { memory: { npc: 'npc_th_01', tag: 'forged_pass', valence: -15, strength: 70 } }, { rep: { faction: 'tollmen', respect: -5 } }], options: [{ id: 'gate.fine', text: '(Pay. 40 Tolls)', if: { item: 'tolls', count: 40 }, effects: [{ take: 'tolls', count: 40 }, { give: 'k_pass_stamped' }, ...PASS_EFFECTS('paid_fine', 'Caught with a forged pass at Tollhouse 9, you paid double and went through.')], next: 'stamped_now' }, { text: 'I\'ll walk.', exit: true }] },
-    contract_ok: { text: 'She checks the seal against a card from her pocket and her face changes by exactly one degree. "Courier." The stamp comes down free. "Don\'t open it. Don\'t lose it. Don\'t be late. The Exchange counts days." The highway runs on east.', options: [{ text: '(Go through.)', exit: true }] },
+    contract_ok: { text: 'She checks the seal against a card from her pocket and her face changes by exactly one degree. "Courier." The stamp comes down free. "Don\'t open it. Don\'t lose it. Don\'t be late. The Exchange counts days." The highway runs on.', options: [{ text: '(Go through.)', exit: true }] },
     stamped: { text: '"Stamped." The sergeant doesn\'t stop you.', again: 'Brecht glances at the pass in your hand and back at the road.', options: [{ text: '(Go through.)', exit: true }] },
   },
 };
@@ -96,11 +96,11 @@ export const d_th_sergeant: DialogueDef = {
   start: [{ if: { flag: 'th_fight' }, node: 'hostile' }, { if: { flag: 'th_sergeant_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: '"Sergeant Brecht. I keep the gate and the people who keep the gate." She has the look of someone who has been asked every question twice. "If it\'s about rates, they\'re posted. If it\'s about the road, the road is east, and it\'s ours."',
+      text: '"Sergeant Brecht. I keep the gate and the people who keep the gate." She has the look of someone who has been asked every question twice. "If it\'s about rates, they\'re posted. If it\'s about the road, it\'s behind me, and it\'s ours."',
       effects: [{ set: 'th_sergeant_met' }],
       options: [
         { id: 'sgt.riders', text: 'The outriders. Who are they?', next: 'riders', once: true },
-        { id: 'sgt.hill', text: 'What\'s the hill with the mast, east of here?', next: 'hill', once: true },
+        { id: 'sgt.hill', text: 'What\'s the hill with the mast, further on?', next: 'hill', once: true },
         { id: 'sgt.cage', text: 'There\'s a man in a cage in your warehouse.', if: { knows: 'seen_debt_cage' }, next: 'cage', once: true },
         { id: 'sgt.stranger', text: 'An old man was shot on this road three weeks ago.', if: { all: [{ quest: 'q_ch1_name' }, { not: { knows: 'th_sergeant_dodged' } }] }, next: 'stranger', once: true },
         bye,
@@ -114,7 +114,7 @@ export const d_th_sergeant: DialogueDef = {
       bye,
     ] },
     riders: { text: '"Cass and Nikko. They ride the road between posts and they keep it clear, which is what you pay for. What they do between posts is in the ledger and the ledger is guild property." She looks at the yard for the first time. "They\'re not mine. I\'d like that written down somewhere too."', effects: [{ learn: 'outriders_named' }, { lead: 'l_outriders' }], options: [bye] },
-    hill: { text: '"Signal Hill. A mast and a dead station and a voice that talks to itself. The guild doesn\'t go up there, and the guild goes everywhere." A shrug. "Track leaves the highway a day east. You\'d see the mast before you saw the track."', effects: [{ learn: 'signal_mast' }, { learn: 'loc_signalhill' }, { lead: 'l_signal_mast' }], options: [bye] },
+    hill: { text: '"Signal Hill. A mast and a dead station and a voice that talks to itself. The guild doesn\'t go up there, and the guild goes everywhere." A shrug. "Track leaves the highway a day on. You\'d see the mast before you saw the track."', effects: [{ learn: 'signal_mast' }, { learn: 'loc_signalhill' }, { lead: 'l_signal_mast' }], options: [bye] },
     cage: { text: '"Tulley. He owes. The guild doesn\'t hang people and doesn\'t hit them; it counts. He\'ll count his way out by spring." She doesn\'t sound like she believes it. "Buy his paper from Rask if it bothers you. It\'s thirty-five. It bothers everyone for about a day."', interject: [{ companion: WREN, text: '"By spring," Wren says, once the sergeant has gone back to the road. "It\'s always by spring. Nobody counts their way out of a guild book by spring."' }], effects: [{ learn: 'debtor_price' }], options: [bye] },
     stranger: { text: '"Nobody like that came through this gate." She says it to the wall. "Past the posts it\'s the road\'s business. The clerk takes complaints."', effects: [{ learn: 'th_sergeant_dodged' }, { lead: 'l_outriders' }], options: [bye] },
     page: { text: 'She reads it without touching it. "That\'s Sayle\'s hand and that\'s Pike\'s name." A long breath out. "I keep the gate. I don\'t keep that. Take it to someone who wants it and don\'t tell me who." She turns back to the road.', effects: [{ memory: { npc: 'npc_th_01', tag: 'saw_ledger_page', valence: 0, strength: 60 } }, { trust: { npc: 'npc_th_01', by: 5 } }], options: [bye] },
@@ -180,7 +180,7 @@ export const d_th_ledger: DialogueDef = {
     },
     caught: { text: '"That is guild property." He hasn\'t raised his voice; he has raised a hand, and the guard at the gate has turned round. "Thirty Tolls for the paper you were about to damage, or the sergeant can explain it."', effects: [{ memory: { npc: 'npc_th_02', tag: 'caught_at_ledger', valence: -15, strength: 70 } }, { rep: { faction: 'tollmen', respect: -5 } }], options: [{ id: 'ledger.fine', text: '(Pay. 30 Tolls)', if: { item: 'tolls', count: 30 }, effects: [{ take: 'tolls', count: 30 }], exit: true }, { text: '(Walk away.)', effects: [{ rep: { faction: 'tollmen', respect: -5 } }], exit: true }] },
     open: {
-      text: 'Pay lines, toll lines, a column headed ROAD. Three weeks back, in the clerk\'s tidy hand: OUTRIDERS MOHR, BRACCO — four days — "one traveller, westbound, confirmed" — eighty Tolls — as per Factor Pike, post nine-west. A tick beside it.',
+      text: 'Pay lines, toll lines, a column headed ROAD. Three weeks back, in the clerk\'s tidy hand: OUTRIDERS MOHR, BRACCO — four days — "one traveller, southbound, confirmed" — eighty Tolls — as per Factor Pike, post nine-south. A tick beside it.',
       again: 'The book lies open at the same page: the ROAD column, eighty Tolls, Pike\'s name, and the tick beside it.',
       effects: [{ learn: 'ledger_read' }, { lead: 'l_pike_paid' }, { quest: 'q_a1_ledger', start: true }],
       options: [
@@ -208,7 +208,7 @@ export const d_th_terminal: DialogueDef = {
         { text: '(Leave it.)', exit: true },
       ],
     },
-    hacked: { text: 'The screen says COURIER — BEARER AND GOODS — POST 9 and the slot hums and gives you a pass that is, in every way the guild can check, real. Somewhere east a record says the same.', effects: [{ give: 'k_pass_stamped' }, ...PASS_EFFECTS('hacked', 'You stamped yourself through Tollhouse 9 on the gate terminal.'), { lead: 'l_terminal_record' }], options: [{ text: '(Take it.)', exit: true }] },
+    hacked: { text: 'The screen says COURIER — BEARER AND GOODS — POST 9 and the slot hums and gives you a pass that is, in every way the guild can check, real. Somewhere up the line a record says the same.', effects: [{ give: 'k_pass_stamped' }, ...PASS_EFFECTS('hacked', 'You stamped yourself through Tollhouse 9 on the gate terminal.'), { lead: 'l_terminal_record' }], options: [{ text: '(Take it.)', exit: true }] },
     alarm: { text: 'The screen says FAULT and something in the tower begins to ring, flat and patient. Boots on the apron.', effects: [{ set: 'th_alarm' }, { rep: { faction: 'tollmen', respect: -10 } }], options: [{ id: 'term.run', text: '(Get out of the booth.)', effects: [{ time: 5 }], exit: true }, { id: 'term.fight', text: '(Draw.)', effects: [{ set: 'th_fight' }, { set: 'th_admitted' }, { event: 'combat' }], exit: true }] },
     done: { text: 'TRANSIT — POST 9 — INSERT. You already have what it gives.', again: 'The terminal hums to itself. It has nothing else for you.', options: [{ text: '(Leave it.)', exit: true }] },
   },
@@ -242,7 +242,7 @@ export const d_th_rates: DialogueDef = {
 export const d_th_bikes: DialogueDef = {
   id: 'd_th_bikes', owner: 'narrator',
   start: [{ node: 'look' }],
-  nodes: { look: { text: 'Two bikes on their stands, fuel cans chained to the frames, the guild\'s half-moon on each tank. One has a rifle scabbard, oiled. The tyres have salt in the tread from somewhere west.', again: 'The bikes on their stands, the half-moon on each tank, and salt still in the tread.', passives: [{ skill: 'survival', dc: 35, text: 'The salt is salt-pan salt. The pan is the road the stranger took to Shale.', effects: [{ lead: 'l_bikes_salt' }] }], effects: [{ learn: 'seen_outrider_bikes' }], options: [{ text: '(Leave them.)', exit: true }] } },
+  nodes: { look: { text: 'Two bikes on their stands, fuel cans chained to the frames, the guild\'s half-moon on each tank. One has a rifle scabbard, oiled. The tyres have salt in the tread, from somewhere down in the Sallow.', again: 'The bikes on their stands, the half-moon on each tank, and salt still in the tread.', passives: [{ skill: 'survival', dc: 35, text: 'The salt is salt-pan salt. The pan is the road the stranger took to Shale.', effects: [{ lead: 'l_bikes_salt' }] }], effects: [{ learn: 'seen_outrider_bikes' }], options: [{ text: '(Leave them.)', exit: true }] } },
 };
 
 export const d_th_outrider_a: DialogueDef = {
@@ -253,7 +253,7 @@ export const d_th_outrider_a: DialogueDef = {
       text: 'He is cleaning a carbine on an oilcloth across his knees and does not stop. "Yard\'s guild. You\'re not." He looks up. "Unless you\'re buying fuel, in which case you\'re not either, because we don\'t sell it."',
       effects: [{ set: 'th_cass_met' }],
       options: [
-        { id: 'cass.road', text: 'You ride the road west. Toward Shale.', next: 'road', once: true },
+        { id: 'cass.road', text: 'You ride the road down. Toward Shale.', next: 'road', once: true },
         { id: 'cass.mask', text: 'Three weeks ago. An old man on the salt pan. You shot him.', if: { any: [{ quest: 'q_ch1_name' }, { lead: 'l_outriders' }] }, next: 'mask' },
         { text: 'Just looking.', exit: true },
       ],
@@ -271,7 +271,7 @@ export const d_th_outrider_a: DialogueDef = {
     },
     deny: { text: '"Then nobody shot anybody." He goes back to the carbine. Nikko doesn\'t.', effects: [{ memory: { npc: 'npc_th_04', tag: 'asked_about_mask', valence: -10, strength: 60 } }], options: [{ text: '(Leave it. For now.)', exit: true }] },
     confess: {
-      text: 'He puts the cloth down. "A contract. Paper from nine-west: one traveller, old, westbound, confirmed and paid on confirmation." He says it flat, like reading it. "We confirmed. He walked off it. I\'ve never seen anyone walk off that." Nikko, behind you: "Cass."  "She can hear it. Everyone can hear it. Contracts don\'t have faces." He looks at yours. "His did."',
+      text: 'He puts the cloth down. "A contract. Paper from nine-south: one traveller, old, southbound, confirmed and paid on confirmation." He says it flat, like reading it. "We confirmed. He walked off it. I\'ve never seen anyone walk off that." Nikko, behind you: "Cass."  "She can hear it. Everyone can hear it. Contracts don\'t have faces." He looks at yours. "His did."',
       interject: [
         { companion: WREN, text: '"He walked off it as far as our camp," Wren says, to Cass and nobody else. "I put water in him. Now I know who put the hole there."' },
         { companion: TAMSIN, text: '"Paid on confirmation," Tamsin says back to him, slowly, like a word in a language she means to hate. "That\'s what a man costs out here."' },
@@ -284,7 +284,7 @@ export const d_th_outrider_a: DialogueDef = {
         { text: '(Walk away.)', exit: true },
       ],
     },
-    name: { text: '"Pike. Factor, post nine-west. It\'s on the paper, and the paper is in the booth, and the booth is the guild\'s." He picks the cloth up again. "You want someone to be sorry, you\'re in the wrong yard. Sorry isn\'t a column."', effects: [{ lead: 'l_pike_paid' }], options: [{ text: '(Walk away.)', exit: true }] },
+    name: { text: '"Pike. Factor, post nine-south. It\'s on the paper, and the paper is in the booth, and the booth is the guild\'s." He picks the cloth up again. "You want someone to be sorry, you\'re in the wrong yard. Sorry isn\'t a column."', effects: [{ lead: 'l_pike_paid' }], options: [{ text: '(Walk away.)', exit: true }] },
     after: { text: 'He doesn\'t look up. "Said what I said."', again: 'He works the cloth down the barrel and says nothing. He has said it.', options: [{ id: 'cass.kill.after', text: '(Draw.)', effects: [{ set: 'th_outriders_hostile' }, { rep: { faction: 'tollmen', fear: 8, respect: -15 } }, { event: 'combat' }], exit: true }, { text: '(Leave him.)', exit: true }] },
     hostile: { text: 'The carbine is not on the oilcloth any more.', again: 'The carbine is still not on the oilcloth.', options: [{ text: '(Fight.)', exit: true }] },
   },
@@ -295,7 +295,7 @@ export const d_th_outrider_b: DialogueDef = {
   start: [{ if: { any: [{ flag: 'th_fight' }, { flag: 'th_outriders_hostile' }] }, node: 'hostile' }, { if: { knows: 'outriders_confessed' }, node: 'after' }, { node: 'intro' }],
   nodes: {
     intro: { text: '"Cass does the talking." She is sitting on a tyre with her boots off, and she does not stop looking at the gate. "I do the other thing. Ask him."', again: '"Still Cass." She hasn\'t moved off the tyre, and she hasn\'t stopped watching the gate.', passives: [{ attr: 'senses', dc: 8, text: 'Her hands are not steady. She has put them under her thighs so you won\'t see.', effects: [{ learn: 'nikko_shaken' }] }], options: [{ id: 'nikko.sleep', text: 'You said you sleep fine.', if: { knows: 'nikko_shaken' }, next: 'sleep', once: true }, { text: 'I will.', exit: true }] },
-    sleep: { text: '"I do." A long pause. "He said something. When he was down. Not to us — past us, west. One word." She looks at you for the first time. "If you\'re from where he was going, you know it. I don\'t want to."', effects: [{ learn: 'nikko_heard_word' }, { lead: 'l_nikko_word' }], options: [{ text: '(Leave her.)', exit: true }] },
+    sleep: { text: '"I do." A long pause. "He said something. When he was down. Not to us. Past us, the way he\'d been going. One word." She looks at you for the first time. "If you\'re from where he was going, you know it. I don\'t want to."', effects: [{ learn: 'nikko_heard_word' }, { lead: 'l_nikko_word' }], options: [{ text: '(Leave her.)', exit: true }] },
     after: { text: '"Told you. Cass does the talking." She has her boots on now.', again: 'Boots on, eyes on the gate. Nothing for you.', options: [{ text: '(Leave her.)', exit: true }] },
     hostile: { text: 'The revolver is already out.', again: 'The revolver hasn\'t gone anywhere.', options: [{ text: '(Fight.)', exit: true }] },
   },
@@ -338,7 +338,7 @@ export const d_th_debtor: DialogueDef = {
         { text: 'I\'ll see what I can do.', exit: true },
       ],
     },
-    pumps: { text: '"Fixed. Past tense. There\'s a well-town west of here with two pumps that run on their own clock, and I\'d have liked a look at those." He shrugs. "Dry Wells, east, the station there — that one answers to somebody. Everything with a pipe in it answers to somebody."', interject: [{ companion: TAMSIN, text: '"Pumps on their own clock," Tamsin says. "Ours never changed in twenty years. The fridge said constant was good."' }], effects: [{ learn: 'debtor_pump_talk' }, { lead: 'l_drywells_station' }], options: [{ text: 'Noted.', exit: true }] },
+    pumps: { text: '"Fixed. Past tense. There\'s a well-town south of here with two pumps that run on their own clock, and I\'d have liked a look at those." He shrugs. "Dry Wells, out past it, the station there: that one answers to somebody. Everything with a pipe in it answers to somebody."', interject: [{ companion: TAMSIN, text: '"Pumps on their own clock," Tamsin says. "Ours never changed in twenty years. The fridge said constant was good."' }], effects: [{ learn: 'debtor_pump_talk' }, { lead: 'l_drywells_station' }], options: [{ text: 'Noted.', exit: true }] },
   },
 };
 
@@ -347,18 +347,18 @@ export const d_th_caravan: DialogueDef = {
   start: [{ if: { flag: 'th_caravan_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: '"Kamara. I run the guild\'s caravan from Shale to the bridge and back, which means I run it from here to the bridge and back, because Shale can\'t pay for the other leg." She pours you something from a kettle without asking. "Walking east? Everyone is. It\'s where the road goes."',
+      text: '"Kamara. I run the guild\'s caravan from Shale to the bridge and back, which means I run it from here to the bridge and back, because Shale can\'t pay for the other leg." She pours you something from a kettle without asking. "Walking on? Everyone is. It\'s what the road\'s for."',
       effects: [{ set: 'th_caravan_met' }, { learn: 'loc_ninebridge' }],
       options: [
-        { id: 'car.east', text: 'What\'s east?', next: 'east', once: true },
+        { id: 'car.east', text: 'What\'s up ahead?', next: 'east', once: true },
         { id: 'car.ride', text: 'Can I ride with you?', next: 'ride', once: true },
-        { id: 'car.stranger', text: 'An old man came west on this road, hurt. Did you see him?', if: { quest: 'q_ch1_name' }, next: 'stranger', once: true },
+        { id: 'car.stranger', text: 'An old man came down this road, hurt. Did you see him?', if: { quest: 'q_ch1_name' }, next: 'stranger', once: true },
         bye,
       ],
     },
-    again: { text: '"Kettle\'s on."', again: 'Kamara fills a second cup without asking. "Still walking east?"', options: [{ id: 'car.east.again', text: 'What\'s east?', if: { not: { seen: 'car.east' } }, next: 'east' }, { id: 'car.ride.again', text: 'Riding with you.', if: { not: { seen: 'car.ride' } }, next: 'ride' }, bye] },
+    again: { text: '"Kettle\'s on."', again: 'Kamara fills a second cup without asking. "Still walking on?"', options: [{ id: 'car.east.again', text: 'What\'s up ahead?', if: { not: { seen: 'car.east' } }, next: 'east' }, { id: 'car.ride.again', text: 'Riding with you.', if: { not: { seen: 'car.ride' } }, next: 'ride' }, bye] },
     east: { text: '"A day of highway, then the track north to the hill with the mast — don\'t — then the glass, then Ninebridge, which is a bridge with a town on it and a market where they sell things that haven\'t happened yet." She lets that sit. "Then the city. I don\'t go to the city."', effects: [{ learn: 'loc_signalhill' }, { learn: 'loc_ninebridge' }, { learn: 'signal_mast' }], options: [bye] },
     ride: { text: '"Twelve to ride, or work your passage: guard, cook, carry. Leaves when the guild says, every three days, from the gate." She nods at the wall. "Stamp first. The caravan doesn\'t argue with the wall either."', effects: [{ learn: 'caravan_fare' }], options: [bye] },
-    stranger: { text: '"Saw where he\'d been. Blood on the salt pan a day west, going the wrong way — toward the salt cut, not away from it." She looks into her cup. "The outriders came back that night with the bikes very clean."', interject: [{ companion: TAMSIN, text: '"Toward the salt cut," Tamsin says. "Toward us. With that in him."' }], effects: [{ learn: 'caravan_saw_blood' }, { lead: 'l_outriders' }], options: [bye] },
+    stranger: { text: '"Saw where he\'d been. Blood on the salt pan a day south, going the wrong way: toward the salt cut, not away from it." She looks into her cup. "The outriders came back that night with the bikes very clean."', interject: [{ companion: TAMSIN, text: '"Toward the salt cut," Tamsin says. "Toward us. With that in him."' }], effects: [{ learn: 'caravan_saw_blood' }, { lead: 'l_outriders' }], options: [bye] },
   },
 };

@@ -6,7 +6,7 @@ export const q_a1_tollhouse: QuestDef = {
   id: 'q_a1_tollhouse', title: 'Wall on the Highway', act: 'a1', critical: true, start: 'road', xp: 300,
   routes: [
     { id: 'pay', kind: 'barter', label: 'Pay the toll (20 Tolls)' },
-    { id: 'contract', kind: 'talk', label: 'Carry a sealed guild packet east (free passage, and a catch)' },
+    { id: 'contract', kind: 'talk', label: 'Carry a sealed guild packet up the road (free passage, and a catch)' },
     { id: 'forged', kind: 'talk', label: 'Show a forged pass (Teo or Perpetua can make one)', requires: { skill: 'speech', gte: 35 } },
     { id: 'fence', kind: 'stealth', label: 'Climb the chain-link at the wall\'s north end, at night', requires: { skill: 'stealth', gte: 45 } },
     { id: 'terminal', kind: 'tech', label: 'Stamp yourself through on the gate terminal', requires: { any: [{ skill: 'science', gte: 40 }, { skill: 'security', gte: 45 }] } },
@@ -14,7 +14,7 @@ export const q_a1_tollhouse: QuestDef = {
   ],
   stages: {
     road: {
-      journal: 'The stranger\'s road runs east, and east of Shale the only road is the old highway, and the highway belongs to the Tollmen. Tollhouse 9 sits across it like a hand held up. Two days\' walk.',
+      journal: 'The stranger\'s road goes on past the overpass, and past the overpass the only road is the old highway, and the highway belongs to the Tollmen. Tollhouse 9 sits across it like a hand held up. Two days\' walk.',
       objectives: [
         { id: 'reach', text: 'Reach Tollhouse 9', done: { flag: 'visited_tollhouse' } },
         { id: 'pass', text: 'Get past the gate', done: { flag: 'th_passed' } },
@@ -24,9 +24,9 @@ export const q_a1_tollhouse: QuestDef = {
       next: [{ if: { flag: 'th_passed' }, stage: 'through' }],
     },
     through: {
-      journal: 'Through the wall, one way or another. The guild thanks you for your custom, or will send someone to count what you cost it. The highway runs east toward a hill with a mast on it — the next pin on the map.',
+      journal: 'Through the wall, one way or another. The guild thanks you for your custom, or will send someone to count what you cost it. The highway runs on toward a hill with a mast on it — the next pin on the map.',
       end: 'done',
-      onEnter: [{ learn: 'loc_signalhill' }, { quest: 'q_a1_signal', start: true }, { news: { tag: 'passed_tollhouse', text: 'someone from the salt cut went east through Tollhouse 9', valence: 0, size: 3, at: 'tollhouse' } }],
+      onEnter: [{ learn: 'loc_signalhill' }, { quest: 'q_a1_signal', start: true }, { news: { tag: 'passed_tollhouse', text: 'someone from the salt cut went up the highway through Tollhouse 9', valence: 0, size: 3, at: 'tollhouse' } }],
     },
   },
 };
@@ -77,7 +77,7 @@ export const q_a1_signal: QuestDef = {
   ],
   stages: {
     track: {
-      journal: 'The next pin on the map is a hill with a mast, a day east of Tollhouse 9 and north of the highway. The guild does not go up there. Something up there still answers the city.',
+      journal: 'The next pin on the map is a hill with a mast, a day past Tollhouse 9 and up off the highway. The guild does not go up there. Something up there still answers the city.',
       objectives: [
         { id: 'reach', text: 'Find the track to Signal Hill', done: { flag: 'visited_signalhill' } },
         { id: 'camp', text: 'Get past the camp on the track', done: { flag: 'sg_camp_passed' } },
@@ -95,7 +95,7 @@ export const q_a1_signal: QuestDef = {
       next: [{ if: { knows: 'relay_answers_city' }, stage: 'done' }],
     },
     done: {
-      journal: 'The relay at Signal Hill talks to something east and relays a nightly list west — to a pump station in the Sallow marked DW-4. Dry Wells. The map\'s road runs back toward home before it runs on.',
+      journal: 'The relay at Signal Hill talks to something far up the line, and relays a nightly list back down into the Sallow, to a pump station marked DW-4. Dry Wells. The map\'s road runs back toward home before it runs on.',
       end: 'done',
       onEnter: [{ learn: 'loc_drywells' }, { lead: 'l_relay_west_line' }, { quest: 'q_a1_drywells', start: true }],
     },
@@ -134,7 +134,7 @@ export const q_a1_jonah: QuestDef = {
   ],
   stages: {
     month: {
-      journal: 'Jonah Reese, Shale, within the month. The list did not say how. Shale is full of ways for an earnest young man to die — a fall, a fight, a fever — and if one road is blocked, whatever wrote his name will look for another. Prevention means changing the conditions. There is no clock to race: the month, whatever the list means by it, will not be over before the business east of here is settled.',
+      journal: 'Jonah Reese, Shale, within the month. The list did not say how. Shale is full of ways for an earnest young man to die — a fall, a fight, a fever — and if one road is blocked, whatever wrote his name will look for another. Prevention means changing the conditions. There is no clock to race: the month, whatever the list means by it, will not be over before the business on the road from here to Dry Wells is settled.',
       objectives: [
         { id: 'ways', text: 'Find out how a deputy spends his days and nights', done: { all: [{ knows: 'jonah_climbs' }, { knows: 'jonah_patrols' }, { knows: 'jonah_drinks' }] } },
         { id: 'fall', text: 'Change the conditions of the fall', done: { flag: 'jonah_fall_blocked' }, optional: true },
@@ -176,7 +176,7 @@ export const q_sh_drills: QuestDef = {
   id: 'q_sh_drills', title: 'Militia Drills', act: 'a1', start: 'drill', xp: 150,
   routes: [
     { id: 'drill', kind: 'talk', label: 'Dawn and dusk in the yard until nine rifles shoot' },
-    { id: 'ilya', kind: 'talk', label: 'The drunk behind the yard: shame him sober, or take him east' },
+    { id: 'ilya', kind: 'talk', label: 'The drunk behind the yard: shame him sober, or take him on the road' },
   ],
   stages: {
     drill: {
@@ -211,7 +211,7 @@ export const q_a1_drywells: QuestDef = {
   ],
   stages: {
     track: {
-      journal: 'The line from Signal Hill runs west to a pump station marked DW-4: Dry Wells, a day east of Shale on a track nobody uses. Whatever sets Shale\'s water sits there. Somebody is living there too; the Tollmen call them ghosts.',
+      journal: 'The line from Signal Hill runs down to a pump station marked DW-4: Dry Wells, a day east of Shale on a track nobody uses. Whatever sets Shale\'s water sits there. Somebody is living there too; the Tollmen call them ghosts.',
       objectives: [
         { id: 'reach', text: 'Find Dry Wells', done: { flag: 'visited_drywells' } },
         { id: 'perch', text: 'Get past the rifle on the approach', done: { flag: 'dw_admitted' } },
@@ -228,7 +228,7 @@ export const q_a1_drywells: QuestDef = {
       next: [{ if: { flag: 'dw_control_open' }, stage: 'console' }],
     },
     console: {
-      journal: 'DW-4 holds Shale at 0.62 of something, on a schedule changed from upstream. The console will take a new number from someone who can make it listen, or from the pump man\'s word; the governor under the gauges can be broken; Factor Pike would pay to hold what the console holds; or the schedule can be left as it is, which is also a choice. Whatever is decided here, the Sallow\'s business is done with and the road runs east.',
+      journal: 'DW-4 holds Shale at 0.62 of something, on a schedule changed from upstream. The console will take a new number from someone who can make it listen, or from the pump man\'s word; the governor under the gauges can be broken; Factor Pike would pay to hold what the console holds; or the schedule can be left as it is, which is also a choice. Whatever is decided here, the Sallow\'s business is done with and the road goes on past the Tollhouse, over the glass.',
       objectives: [
         { id: 'read', text: 'Read the schedule', done: { knows: 'dw_schedule_read' } },
         { id: 'decide', text: 'Decide what Shale drinks', done: { flag: 'dw_outcome' } },
@@ -242,22 +242,22 @@ export const q_a1_drywells: QuestDef = {
       ],
     },
     restored: {
-      journal: 'SHALE — 1.00. The pumps run outside the clock now, and the last line in the station\'s log is yours. Shale will drink; something upstream will read the line. The road runs east.',
+      journal: 'SHALE — 1.00. The pumps run outside the clock now, and the last line in the station\'s log is yours. Shale will drink; something upstream will read the line. The road goes on.',
       end: 'done',
       onEnter: [...DW_END('restored', 'You set Shale\'s allocation at Dry Wells to the full measure.'), { news: { tag: 'water_restored', text: 'the pumps in the yard run twice as long as they did, and nobody changed anything in Shale', valence: 20, size: 9, at: 'shale' } }, { rep: { faction: 'shale_militia', respect: 15 } }, { rep: { faction: 'tollmen', respect: -5 } }, { set: 'dw_wardens_due' }],
     },
     freed: {
-      journal: 'The governor is in pieces and the pumps run flat out, for Shale, until the aquifer or the bearings give up. The console has stopped pretending to know. The road runs east.',
+      journal: 'The governor is in pieces and the pumps run flat out, for Shale, until the aquifer or the bearings give up. The console has stopped pretending to know. The road goes on.',
       end: 'done',
       onEnter: [...DW_END('freed', 'You broke the governor at Dry Wells: Shale has all the water, for as long as it lasts.'), { news: { tag: 'water_freed', text: 'the pumps have not stopped since the night the salt-cut stranger came back from the east, and the north tank is overflowing into the street', valence: 15, size: 9, at: 'shale' } }, { rep: { faction: 'shale_militia', respect: 10 } }, { set: 'dw_wardens_due' }],
     },
     sold: {
-      journal: 'Factor Pike has the console, a guild engineer has the chair, and Shale\'s water is sold by the measure, reliably. You have a hundred and fifty Tolls and a seat on a guild caravan east.',
+      journal: 'Factor Pike has the console, a guild engineer has the chair, and Shale\'s water is sold by the measure, reliably. You have a hundred and fifty Tolls and a seat on a guild caravan up the highway.',
       end: 'done',
       onEnter: [...DW_END('sold', 'You sold the Dry Wells console to the Tollmen for a hundred and fifty Tolls.'), { news: { tag: 'water_sold', text: 'the Tollmen have put an engineer on the Dry Wells station and water in the yard is sold by the measure', valence: -20, size: 9, at: 'shale' } }, { rep: { faction: 'tollmen', respect: 20 } }, { rep: { faction: 'shale_militia', respect: -15 } }, { set: 'shale_company_town' }],
     },
     kept: {
-      journal: 'SHALE — 0.62. You stood in front of the thing that sets Shale\'s water and left it as it was. Shale thins on schedule, and whatever changed the number can change it back, and nothing upstream has noticed you. The road runs east.',
+      journal: 'SHALE — 0.62. You stood in front of the thing that sets Shale\'s water and left it as it was. Shale thins on schedule, and whatever changed the number can change it back, and nothing upstream has noticed you. The road goes on.',
       end: 'done',
       onEnter: [...DW_END('kept', 'You left the Dry Wells schedule as you found it.'), { set: 'shale_withers' }],
     },
@@ -269,7 +269,7 @@ export const q_dw_ghosts: QuestDef = {
   id: 'q_dw_ghosts', title: 'Pump-Station Ghosts', act: 'a1', start: 'squat', xp: 150,
   routes: [
     { id: 'shale', kind: 'talk', label: 'Talk Sheriff Vey into taking them under her law' },
-    { id: 'road', kind: 'barter', label: 'Pay their way east' },
+    { id: 'road', kind: 'barter', label: 'Pay their way on' },
     { id: 'leave', kind: 'knowledge', label: 'Leave them on their trickle and say nothing' },
   ],
   stages: {
@@ -287,7 +287,7 @@ export const q_dw_ghosts: QuestDef = {
       ],
     },
     shale: { journal: 'The Marrs walked to Shale under Sheriff Vey\'s law and got the old tannery. Juno has a second street; Cato has no valve; Oriel has a chair that was built for sitting. Shale is five people bigger and does not know yet what that costs.', end: 'done' },
-    moved: { journal: 'The Marrs took forty Tolls and the road east: the windpump graveyard, then the glass. Oriel\'s father walked it the other way. The shacks at Dry Wells are empty, and the valve is shut.', end: 'done' },
+    moved: { journal: 'The Marrs took forty Tolls and the road out: the windpump graveyard, then the highway, then the glass. Oriel\'s father walked it the other way. The shacks at Dry Wells are empty, and the valve is shut.', end: 'done' },
     left: { journal: 'The Marrs stay at Dry Wells on their trickle, and Shale was told nothing. When Shale comes, it comes; it was always going to.', end: 'done' },
     shot: { journal: 'You drew on the family at Dry Wells. What is left of them stays, because there is nowhere else, and Oriel Marr gave you the key with nothing in her voice at all.', end: 'failed' },
   },
@@ -370,7 +370,7 @@ export const q_a1_seed: QuestDef = {
   ],
   stages: {
     fetch: {
-      journal: 'Factor Pike buys viable seed at absurd prices, in advance, for a client east of the Teeth he will not name. Cistern 9 has kept a seed bank behind its door for ninety years; Ines at the Grille might pass a case out through the hatch. The guild would pay a great deal. The Choir would plant it.',
+      journal: 'Factor Pike buys viable seed at absurd prices, in advance, for a client up in the Teeth he will not name. Cistern 9 has kept a seed bank behind its door for ninety years; Ines at the Grille might pass a case out through the hatch. The guild would pay a great deal. The Choir would plant it.',
       objectives: [{ id: 'case', text: 'Get a case of viable seed from the Cistern', done: { item: 'k_seed_case' } }],
       next: [{ if: { item: 'k_seed_case' }, stage: 'deliver' }],
     },
@@ -382,7 +382,7 @@ export const q_a1_seed: QuestDef = {
       ],
       next: [{ if: { knows: 'seed_sold_pike' }, stage: 'sold' }, { if: { knows: 'seed_given_choir' }, stage: 'given' }],
     },
-    sold: { journal: 'The guild has the Cistern\'s seed, and a client east of the Teeth will have it after them. The Tolls were real. So was the look on Calla\'s face when she heard.', end: 'done' },
+    sold: { journal: 'The guild has the Cistern\'s seed, and a client up in the Teeth will have it after them. The Tolls were real. So was the look on Calla\'s face when she heard.', end: 'done' },
     given: { journal: 'The Cistern\'s seed is in the Choir\'s beds under the open sky. Pike heard, and wrote something in a ledger. Anselm says the first beans in a fortnight.', end: 'done' },
   },
 };

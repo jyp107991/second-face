@@ -599,7 +599,7 @@ export const tollhouse: MapDef = {
       to: {
         worldMap: true
       },
-      label: "The highway west"
+      label: "The highway, down to Shale"
     },
     {
       x: 63,
@@ -609,7 +609,7 @@ export const tollhouse: MapDef = {
       to: {
         worldMap: true
       },
-      label: "The highway east",
+      label: "The highway, on to Ninebridge",
       if: {
         flag: "th_passed"
       }
@@ -1036,7 +1036,7 @@ export const tollhouse: MapDef = {
       y: 20,
       w: 5,
       h: 8,
-      text: "Tollhouse 9. A wall of poured concrete across the old highway, a tower with a lamp, and a gate with two sets of sandbags. Everything east of here is somebody's.",
+      text: "Tollhouse 9. A wall of poured concrete across the old highway, a tower with a lamp, and a gate with two sets of sandbags. Everything past here is somebody's.",
       effects: [
         {
           learn: "seen_tollhouse"
@@ -1158,7 +1158,7 @@ export const tollhouse: MapDef = {
           }
         ]
       },
-      text: "The highway runs on east. The guard at the far posts looks for a stamp you do not have."
+      text: "The highway runs on. The guard at the far posts looks for a stamp you do not have."
     },
     {
       id: "yard",

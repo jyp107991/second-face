@@ -159,7 +159,7 @@ function trackTree(id: string, up: boolean): DialogueDef {
       dead: {
         text: up
           ? 'The north track leaves the yard between the engine shed and the fitting shop and goes off into the grass: two rails, rust-red, with saplings standing between the sleepers a mile out. A board at its foot: NORTH TRACK — SAWTOWN — TIMBER TRAIN SUSPENDED, ONE ENGINE. Somebody has added underneath, in fitter\'s capitals: UNTIL DORCAS.'
-          : 'The railhead: a loading stage, a stack of sawn sleepers under a tarp waiting for a train, and the rails going off south-east into the trees, oiled for a hundred yards and then weeds. Nobody has sent timber down the north track since Yard Nine lost an engine. It is a long walk to the Line.',
+          : 'The railhead: a loading stage, a stack of sawn sleepers under a tarp waiting for a train, and the rails going off south into the trees, oiled for a hundred yards and then weeds. Nobody has sent timber down the north track since Yard Nine lost an engine. It is a long walk to the Line.',
         again: up ? 'The north track, rails in the grass. UNTIL DORCAS.' : 'The railhead, and the sleepers waiting under their tarp.',
         options: [{ id: `${id}.map`, text: '(Look at the map.)', effects: [{ event: 'map' }], exit: true, repeat: true }, leave],
       },
