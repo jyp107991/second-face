@@ -717,6 +717,19 @@ tested, reviewed as a critic) before it is handed over. Order (each line is seve
   Earlier note: the upper arm's
   peaks of 23-25° (A1) are the skin push for the upper arm against the chest's side in the idles' weight shifts, at
   once and released at 90°/s, while the controller's own abduction stays 8-12°.
+- **2026-12-22, the fight's batch 2 landed: a man's one-handed guard and thrust on one take set, his hands up over a
+  slip, the feet patch, and the rifle let go from the hand and its burst's recoil (LAND7 `l7e, its verdict landed by l7f3`; main commits).** Gate: red, 720 (the whole cast, 2026-12-22T17:36:53Z; 79 people,
+  55,845 cells).
+  - Whole cast 1,172 -> 720 failing cells; as judge() counts them: 1,172 -> 720 overall, everyday 0 -> 0.
+  - What lands: the guard and the E15 thrust for a man (the old guard and thrust kept as spare clips), the slip yield pair, the
+    held foot turning on its ball, a long gun put away let go from where the hand held it and the burst's recoil a nod without
+    a lean, the fight's table at version 10, and the clip builder's fixes (rebuilds at 0.0); patches: m1melee:1, m1melee:4, m1melee:5a, m1melee:5b, m1melee:5c, m1melee:5d, m1melee:5e, m3feet:6, m2rifle:11-rifle, m3feet:7, m3feet:8, m3feet:9a, m3feet:9b, m3feet:10, KM:11-km, KM:12, m3feet:B1, KM:13.
+  - The standing-foot pool record is generated again (141 clips): one old pool moves, unarmed_relax's (fist_relax_accad alone in
+    its trial's pool, since the old guard leaves it); the thrust's trial gets its own pool; the old thrust's goes.
+  - The four new clips' stance-width blocks: made by StanceWidthBuild.Capture in run l7e (the build's own playback; the tree's stance_sidecar.py block and place); controls fist_guard_accad and melee_thrust_built reproduced byte for byte from the same capture.
+  - The thrust on the first capture: the thrust's travel along the root's forward, per man (his largest strike; cm): hips max 27.6, median 27.6; A1 combat:strike:melee (men): max 77.1 deg, p98 max 76.6, failing 0 of 6 (expected near 77 against the limit 88.5; no bar).
+  - Keys worse than the verdict before, each in `docs/qa/gates/motion_waivers.json` with its cause and fix item: C1 combat:crouch 0 -> 3 (a new row); C1 combat:hit 27 -> 28 (a new row); Kb combat:crouch 1 -> 6 (a new row).
+  - **Next:** the fight's remaining gate groups by count, each traced to its cause and removed there (docs/COMBAT_ROOT_CAUSE.md).
 - **2026-12-22, the gate batch landed under the waiver policy: the merged landing tree measured on the whole cast (editor owner;
   LAND6 `l6a` placed it; LAND6V measured it after a disk stop at l6a's verdict; LAND6T `l6tw` put the same tree back with that
   verdict; main commits after the

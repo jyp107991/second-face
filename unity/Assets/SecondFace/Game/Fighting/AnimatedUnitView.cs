@@ -811,7 +811,8 @@ namespace SecondFace.Game.Fighting
             Fighter.ClearAim();
             Rate();
             // (hands up on the class's own stance, the class held as they go up; a raised long gun through its lower first)
-            var enter = CombatMotion.Yield(Fighter.Arms, Fighter.Female);
+            // (asked over a slip, the play waits for the slip's cut (Q2): the state it is asked in is the one it leaves)
+            var enter = CombatMotion.Yield(Fighter.Arms, Fighter.Female, Fighter.Current);
             if (Raised()) { Fighter.StartCoroutine(YieldThroughLower(enter)); return; }
             Fighter.Drop();
             Fighter.Play(enter, null, restart: true);

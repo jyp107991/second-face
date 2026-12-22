@@ -164,7 +164,7 @@ run_to_crouch_accad run_to_crouch_f_accad sidestep_l_f_accad sidestep_quick_l_ac
 sidestep_quick_r_accad sidestep_quick_r_b_accad sidestep_quick_r_f_accad sidestep_r_f_accad stagger_back_accad stagger_spin_f_cmu
 surrender_raise_accad throw_overhand_b_f_cmu throw_overhand_m_b_cmu throw_overhand_u_b_cmu throw_overhand_u_cmu throw_underhand_u_cmu
 turn_180_b_accad turn_180_f_accad turn_guard_l_accad turn_l90_accad turn_l90_b_accad turn_l90_f_accad turn_r90_accad turn_r90_f_accad
-walk_to_crouch_b_accad walk_to_crouch_f_accad'''.split())
+walk_to_crouch_b_accad walk_to_crouch_f_accad dodge_l_accad dodge_r_accad'''.split())   # (the dodges: Core CombatMotion, RootXZ.Apply)
 
 
 def at_key(C, k):
@@ -204,7 +204,7 @@ STATES = {
     'unarmed_idle': ('fist_guard_accad', 'guard_f_cmu', 0.0, 1.0, True),
     'pistol_idle': ('pistol_ready_built', 'pistol_ready_f_built', 0.0, 1.0, True),
     'rifle_idle': ('rifle_ready_built', 'rifle_ready_f_built', 0.0, 1.0, True),
-    'melee_idle': ('fist_guard_accad', 'guard_f_cmu', 0.0, 1.0, True),
+    'melee_idle': ('melee_guard_m_built', 'guard_f_cmu', 0.0, 1.0, True),
     'club2_idle': ('club_ready_built', 'club_ready_f_built', 0.0, 1.0, True),
     'rifle_raise': ('rifle_raise_cmu', 'rifle_raise_cmu', 0.42, 0.95, False),
     'rifle_aim': ('rifle_aim_b_cmu', 'rifle_aim_b_cmu', 0.0, 1.0, True),
@@ -221,7 +221,7 @@ STATES = {
     'unarmed_combo': (None, 'fist_combo_f_cmu', 0.0, 0.92, False),
     'unarmed_block': ('block_mid_r_accad', None, 0.0, 0.9, False),
     'unarmed_relax': ('fist_relax_accad', None, 0.0, 0.8, False),
-    'melee_strike': ('melee_thrust_built', 'melee_thrust_f_built', 0.0, 0.92, False),
+    'melee_strike': ('melee_thrust_e15_built', 'melee_thrust_f_built', 0.0, 0.92, False),
     'melee_slash': ('melee_forehand_built', 'melee_forehand_f_built', 0.0, 0.9, False),
     'melee_block': ('block_mid_r_accad', None, 0.0, 0.9, False),
     'club2_strike': ('club_overhead_cmu', 'club_thrust_f_built', 0.0, 0.9, False),
@@ -232,7 +232,7 @@ STATES = {
     'cover_leave': ('crouch_to_run_accad', 'crouch_to_run_f_accad', 0.0, 0.3, False),
     'hit_front': ('hit_front_torso_built', 'hit_front_torso_f_built', 0.0, 0.9, False),
     'hit_head': ('hit_front_head_built', 'hit_front_head_f_built', 0.0, 0.9, False),
-    'miss_left': ('dodge_l_accad', None, 0.0, 0.85, False),
+    'miss_left': ('dodge_l_accad', None, 0.0, 1.0, False),   # (cut 1, as Core CombatMotion plays it; 0.85 until v4.9)
     'miss_right': ('dodge_r_accad', None, 0.0, 0.85, False),
     'miss_duck': ('duck_cmu', 'duck_cmu', 0.0, 0.3, False),
     'yield_enter': ('surrender_enter_built', 'surrender_enter_f_built', 0.0, 0.95, False),
@@ -240,6 +240,8 @@ STATES = {
     # combat v4.7 (women only, Core CombatMotion `only: "f"`): her hands up on her guard's own rows
     'yield_enter_guard': (None, 'surrender_enter_guard_f_built', 0.0, 0.95, False),
     'yield_hold_guard': (None, 'surrender_hold_guard_f_built', 0.0, 1.0, True),
+    'yield_enter_slip': ('surrender_enter_slip_m_built', None, 0.0, 0.95, False),   # v4.9: a man's over his slip, where it leaves him
+    'yield_hold_slip': ('surrender_hold_slip_m_built', None, 0.0, 1.0, True),
 }
 
 # (from, to, kind, where in the game): kind 'same' = G13 holds them to one stance (the chain's states); 'change' = a stance
@@ -305,6 +307,9 @@ PAIRS = [
     ('melee_idle', 'yield_enter_guard', 'same', 'OnYield from her guard with a one-handed weapon or a throw (women)', 'f'),
     ('miss_duck', 'yield_enter_guard', 'same', 'OnYield over her duck (women: the duck is on her guard)', 'f'),
     ('yield_enter_guard', 'yield_hold_guard', 'same', 'hands up into the hold (women, her guard)', 'f'),
+    ('miss_left', 'yield_enter_slip', 'same', 'OnYield over his slip (men: where it leaves him)', 'm'),
+    ('miss_right', 'yield_enter_slip', 'change', 'OnYield over his slip to the right (men: the left slip\'s stance, one short replant)', 'm'),
+    ('yield_enter_slip', 'yield_hold_slip', 'same', 'hands up into the hold (men, after the slip)', 'm'),
 ]
 
 

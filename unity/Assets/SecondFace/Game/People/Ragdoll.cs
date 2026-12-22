@@ -39,6 +39,7 @@ namespace SecondFace.Game.People
         private bool _built;
         private readonly List<(Transform t, Vector3 p, Quaternion r)> _snapshot = new();
         private float _blendT = -1f;
+        private static readonly RaycastHit[] StandHits = new RaycastHit[32];   // (StandUp)
 
         public bool Fallen { get; private set; }
         public bool Blending => _blendT >= 0f;
@@ -93,8 +94,17 @@ namespace SecondFace.Game.People
             var hips = _parts[0].T;
             // where to stand: the ground under the hips; which way: the hips' forward flattened (face up or down)
             var at = hips.position;
-            if (Physics.Raycast(at + Vector3.up, Vector3.down, out var hit, 4f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)) at = hit.point;
-            else at.y = transform.position.y;
+            // (every hit, the nearest that is not this body's own: its colliders are still on here, and the first hit was the pelvis's top, so
+            // everyone rose from 24.6 cm over the ground and sank back through the blend, 2026-12-20)
+            var hits = Physics.RaycastNonAlloc(at + Vector3.up, Vector3.down, StandHits, 4f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            var ground = float.MaxValue;
+            for (var i = 0; i < hits; i++)
+            {
+                var h = StandHits[i];
+                if (h.collider == null || h.collider.transform.IsChildOf(transform) || h.distance >= ground) continue;
+                ground = h.distance; at = h.point;
+            }
+            if (ground == float.MaxValue) at.y = transform.position.y;
             var forward = Vector3.ProjectOnPlane(hips.forward, Vector3.up);
             if (forward.sqrMagnitude < 1e-4f) forward = Vector3.ProjectOnPlane(-hips.up, Vector3.up);
             _snapshot.Clear();
