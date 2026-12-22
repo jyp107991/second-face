@@ -571,11 +571,28 @@ namespace SecondFace.Game.Play
                     title = c.Name; verb = "open";
                 }
                 var it = Interactable.Add(m.gameObject, m.Id, title, 0.5f, 1.2f, verb);
+                it.Stands(PropOf(m));
                 it.Chosen += (thing, v) => StartCoroutine(Use(thing, v, map?.Id ?? placeId, map));
                 if (verb is "look" or "open") _things[(map?.Id ?? placeId) + "/" + m.Id] = it;
                 n++;
             }
             _equipped[place] = n;
+        }
+
+        /// <summary>The model a thing's mark belongs to: the prop of its name in the same place, else the one standing on the mark.</summary>
+        private static Transform PropOf(PlaceMarker m)
+        {
+            var part = m.transform.parent != null ? m.transform.parent.parent : null;
+            var props = part != null ? part.Find("props") : null;
+            if (props == null) return null;
+            Transform best = null; var near = 0.4f;
+            foreach (Transform p in props)
+            {
+                if (p.name == m.Id) return p;
+                var d = p.position - m.transform.position; d.y = 0f;
+                if (d.magnitude < near) { near = d.magnitude; best = p; }
+            }
+            return best;
         }
 
         /// <summary>How near a thing must be to be used (metres, on the ground).</summary>
@@ -972,12 +989,24 @@ namespace SecondFace.Game.Play
             var runner = new DialogueRunner(def, Game, Quests);
             if (runner.Ended) return null;
             _speaking = null;
-            var panel = new DialoguePanel(runner, id => SpeakerName(id, def, name));
+            var panel = new DialoguePanel(runner, id => SpeakerName(id, def, name), id => Telling ? null : FaceOf(id));
             TimeFollows(panel);
             Conversation = ui.Open(panel);
             if (Telling) Closing.Page(panel);
             if (tree == OldPrint.Tree) StartCoroutine(OldPrint.Show(this, panel));
             return panel;
+        }
+
+        /// <summary>The face a page shows beside what is said: whoever says it, when they stand here; of an ordinary person's words, which are
+        /// written for whoever has them, the one spoken with (<paramref name="with"/>). Null for the narrator and for who is not here.</summary>
+        private Texture FaceOf(string id, GameObject with = null)
+        {
+            if (with == null)
+                with = string.IsNullOrEmpty(id) || id == "narrator" ? null
+                    : id == "pc" ? Walker != null ? Walker.gameObject : null
+                    : People?.Of(id) is { } p ? p.gameObject
+                    : Party?.Of(id) is { } f ? f.gameObject : null;
+            return with != null && with.GetComponentInChildren<Animator>() != null ? FacePictures.Of(with) : null;
         }
 
         /// <summary>A speaker's name in a conversation with no face: nobody's for the narrator, the player's own, a person's
@@ -1460,7 +1489,7 @@ namespace SecondFace.Game.Play
             var face = who.GetComponentInChildren<Animator>() != null ? who.gameObject : null;
             var panel = new DialoguePanel(runner,
                 id => Registry.Npcs.TryGetValue(id, out var n) && !string.IsNullOrEmpty(n.Name) ? n.Name : who.Title,
-                id => id == who.Id && face != null ? FacePictures.Of(face) : null);
+                id => FaceOf(id, id == who.Id || !Registry.Npcs.ContainsKey(id ?? "") ? face : null));
             // the conversation view (CLAUDE.md §2, overhead always): the game view eases closer over the two of them and
             // stays there, line after line; no cuts, never eye level
             if (Stage.Camera != null && Walker != null)

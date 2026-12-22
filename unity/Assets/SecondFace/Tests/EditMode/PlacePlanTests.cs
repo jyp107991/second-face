@@ -59,6 +59,29 @@ namespace SecondFace.Tests
         }
 
         [Test]
+        public void NoFenceRunsAcrossItsOwnGate()
+        {
+            // the pen in Knock was fenced shut across its one-tile gateway, with somebody to talk to inside
+            var gates = 0;
+            Map("shale");
+            foreach (var map in _maps.Properties().Select(p => Map(p.Name)))
+                foreach (var f in PlacePlan.Build(map).Fences)
+                {
+                    var panels = f.Panels().ToList();
+                    foreach (var g in f.Gates)
+                    {
+                        gates++;
+                        Assert.That(g.Width, Is.GreaterThanOrEqualTo(1.2f), $"{map.Id}: a gate a body goes through");
+                        foreach (var p in panels)
+                            Assert.That(Math.Abs(p.At - g.At), Is.GreaterThanOrEqualTo((p.Length + g.Width) / 2 - 0.001f), $"{map.Id}: wire across the gate at {g.At} m of a fence from ({f.Ax}, {f.Az}) to ({f.Bx}, {f.Bz})");
+                    }
+                    var open = f.Gates.Sum(g => Math.Min(f.Length, g.At + g.Width / 2) - Math.Max(0, g.At - g.Width / 2));
+                    Assert.That(panels.Sum(p => p.Length) + open, Is.EqualTo(f.Length).Within(0.25 * (1 + f.Gates.Count)), $"{map.Id}: and no other gap in it");
+                }
+            Assert.That(gates, Is.GreaterThan(3));
+        }
+
+        [Test]
         public void ShalesThingsLandInsideThePlaceAndInTheirRooms()
         {
             var map = Map("shale");

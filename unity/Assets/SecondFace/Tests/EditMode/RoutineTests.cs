@@ -40,6 +40,22 @@ namespace SecondFace.Tests
         }
 
         [Test]
+        public void WhoeverTheContentStagesStaysWhereItPutsThem()
+        {
+            // an empty list of hours is not none: it says "here at every hour" (102 people of the story's scenes went home at night, or
+            // off to their everyday spots, because it was read as none)
+            var staged = 0;
+            foreach (var map in Registry.Maps.Values)
+                foreach (var p in map.Npcs ?? new())
+                {
+                    if (p.Schedule == null || p.Schedule.Count > 0) continue;
+                    if (Registry.Npcs.TryGetValue(p.Def, out var def) && def.Schedule is { Count: > 0 }) staged++;
+                    for (var h = 0; h < 24; h++) Assert.That(Routine.Now(p, def, h), Is.Null, $"{map.Id}: {p.Id ?? p.Def} at {h}:00");
+                }
+            Assert.That(staged, Is.GreaterThan(50));
+        }
+
+        [Test]
         public void EachPersonWearsABodyOfTheirSexAndNearestAge()
         {
             Assert.That(Routine.Male(Registry.Npcs["npc_sh_01"].Look), Is.False, "the sheriff, narrow");

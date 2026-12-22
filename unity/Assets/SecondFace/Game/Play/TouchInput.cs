@@ -104,7 +104,7 @@ namespace SecondFace.Game.Play
             if (g.LongPress is { } l && !CameraOnly && GroundHeld != null && GroundTap == null && Walker != null)
             {
                 var ray = Camera.ScreenPointToRay(new Vector3(l.x, l.y, 0));
-                if (Interactable.Under(Camera, new Vector2(l.x, l.y), Walker.transform) != null) return;   // (a person or a thing, held a moment)
+                if (Interactable.Near(Camera, new Vector2(l.x, l.y), Walker.transform) != null) return;   // (a person or a thing, held a moment)
                 if (Interactable.Ground(ray, out var hit)) GroundHeld(hit.point);
                 else if (new Plane(Vector3.up, Walker.transform.position).Raycast(ray, out var e)) GroundHeld(ray.GetPoint(e));
             }
@@ -113,7 +113,7 @@ namespace SecondFace.Game.Play
         /// <summary>A tap: on a person or thing it is theirs (<see cref="Tapped"/>), on the ground the walker goes there.</summary>
         public void Tap(Vector2 screen)
         {
-            var it = Tapped != null ? Interactable.Under(Camera, screen, Walker != null ? Walker.transform : null) : null;
+            var it = Tapped != null ? Interactable.Near(Camera, screen, Walker != null ? Walker.transform : null) : null;
             if (it != null) Tapped(it, screen);
             else Send(screen.x, screen.y);
         }
