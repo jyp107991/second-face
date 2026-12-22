@@ -91,6 +91,9 @@ namespace SecondFace.Game.Play
         public static string StartAt = StartPlace;
         public QuestEngine Quests => _quests ??= new QuestEngine(Registry.Quests, Game, new Host(this));
         private QuestEngine _quests;
+
+        /// <summary>Something was put together in the notebook: what is known now moves the quests on, and may bring somebody or send them off.</summary>
+        public void Concluded() { Quests.Update(); Party?.Sync(); People?.Refresh(); }
         /// <summary>What the content asks of the world that the walkabout does not do itself (the map; later the fight,
         /// the surgeon's chair, the Dust table): the event's name and data.</summary>
         public event System.Action<string, Newtonsoft.Json.Linq.JToken> Asked;

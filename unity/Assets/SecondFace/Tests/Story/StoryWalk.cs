@@ -33,7 +33,7 @@ namespace SecondFace.Tests
 
         public sealed class Tally
         {
-            public Dictionary<string, double> Xp = new(); public int Words, Answers, Talks, Fights, Foes, Quests, Places, Containers, Journeys; public int Level; public double Days;
+            public Dictionary<string, double> Xp = new(); public int Words, Answers, Talks, Fights, Foes, Quests, Places, Containers, Journeys, Joined; public int Level; public double Days;
             public Tally Copy() { var t = (Tally)MemberwiseClone(); t.Xp = new Dictionary<string, double>(Xp); return t; }
         }
 
@@ -116,7 +116,7 @@ namespace SecondFace.Tests
                 {
                     if (Finished || Steps >= maxSteps) return;
                     if (map != Here.Map(G)) { if (_world == null) Arrive(place, map); else if (!To(map)) continue; }
-                    Camped();
+                    Camped(); Added();
                     // (taken somewhere by what was said or stepped on: there first)
                     for (var hops = 0; hops < 12 && !Finished; hops++) { var at = Here.Map(G); Look(); for (var watch = 0; _idle > 0 && watch < 3 && !Finished && Here.Map(G) == at; watch++) { Wait(60 * 6); Look(); } Lapse(60 * 3); if (Here.Map(G) == at) break; }
                 }
@@ -135,6 +135,13 @@ namespace SecondFace.Tests
             foreach (var id in G.World.Party.ToList()) if (Registry.Npcs.TryGetValue(id, out var c)) { if (Finished) return; TalkOut(c.Dialogue, id, Beat.Camp); }
         }
         private double _camp;
+
+        /// <summary>What they have noticed, looked over in the notebook now and then (once in three places come to), and put together where it goes together.</summary>
+        private void Added()
+        {
+            if (Luckless || _r.Next(3) > 0) return;
+            foreach (var c in Frontier.Ripe(G, Registry.Conclusions).ToList()) { if (Finished) return; Joined(c); }
+        }
 
         /// <summary>Rounds of everywhere in which nothing went on: from the first, one looks at every hour of the day (some of the story waits
         /// for the night), and at everything that can happen again.</summary>
@@ -337,6 +344,7 @@ namespace SecondFace.Tests
                 if (!v.Seen || !v.Returned && v.Text.Length > 0 && !v.Seen) { Words(v.Text); foreach (var p in v.Passives) Words(p.Text); foreach (var i in v.Interjections) Words(i.Text); }
                 var open = v.Options.Where(o => !o.Locked && !(o.CheckLabel != "" && !o.CheckMet && o.Seen)).ToList();
                 if (open.Count == 0) open = v.Options.Where(o => !o.Locked).ToList();
+                foreach (var o in v.Options) if (!o.Locked) Offered[o.Id] = Offered.TryGetValue(o.Id, out var could) && could || o.CheckLabel == "" || o.CheckMet;
                 if (open.Count == 0) { Stuck ??= $"{tree}.{r.Node}"; break; }
                 if (Shuns.Count > 0 && open.Any(o => !Shuns.Contains(o.Id))) open = open.Where(o => !Shuns.Contains(o.Id)).ToList();
                 if (Following)
@@ -357,6 +365,8 @@ namespace SecondFace.Tests
                 if (pick.Count == 0 || fresher.Count == 0 && _r.Next(4) == 0) pick = open;
                 var blows = pick.Where(o => Blows(def, r.Node, o)).ToList();
                 if (blows.Count > 0 && blows.Count < pick.Count) pick = _r.Next(Violent ? 2 : 12) == 0 ? blows : pick.Except(blows).ToList();
+                // (one who thinks it over does not draw on somebody for want of anything else to say, while there is a way out and anything else to do)
+                else if (Weighs && _idle == 0 && blows.Count > 0 && _r.Next(Violent ? 2 : 12) > 0 && open.Any(o => o.Exit && !blows.Contains(o))) pick = open.Where(o => o.Exit && !blows.Contains(o)).ToList();
                 if (Weighs && _idle == 0 && pick.Any(o => PutOff(def, r.Node, o, held))) pick = pick.Where(o => !PutOff(def, r.Node, o, held)).ToList() is { Count: > 0 } other ? other : open.Where(o => o.Exit && !PutOff(def, r.Node, o, held)).ToList() is { Count: > 0 } off ? off : pick;
                 if (Keeps && pick.Any(o => Leads(def, r.Node, o, Parts))) pick = pick.Where(o => !Leads(def, r.Node, o, Parts)).ToList() is { Count: > 0 } stay ? stay : open.Where(o => o.Exit && !Leads(def, r.Node, o, Parts)).ToList() is { Count: > 0 } bye ? bye : pick;
                 var met = pick.Where(o => o.CheckLabel != "" && o.CheckMet).ToList(); if (met.Count > 0 && _r.Next(3) > 0) pick = met;
@@ -376,6 +386,8 @@ namespace SecondFace.Tests
             return moved && Here.Map(G) == here;
         }
 
+        /// <summary>Every answer that stood open to be given, and whether it could ever have gone through (a check met, or none asked).</summary>
+        public readonly Dictionary<string, bool> Offered = new();
         private readonly HashSet<string> _failed = new();
         /// <summary>A conversation that could not be got out of (none is expected).</summary>
         public string Stuck;

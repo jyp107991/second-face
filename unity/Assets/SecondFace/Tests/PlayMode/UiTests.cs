@@ -620,6 +620,26 @@ namespace SecondFace.Tests
             Assert.That(nb.Entries.Count, Is.EqualTo(3));
             Assert.That(nb.Entries[0].Status, Is.EqualTo("conclusion"), "what the leads add up to comes first");
             Save(_rt, "ui_notebook_leads");
+            // two more that go together: picked out on their pages and put together there
+            leads["l_mud"] = new LeadDef { Id = "l_mud", Label = "Mud on the stair", Text = "There is grey mud on the tower stair, and it has not rained." };
+            leads["l_boots"] = new LeadDef { Id = "l_boots", Label = "Grey boots", Text = "Teller Vos's boots are grey to the ankle." };
+            conclusions["c_stair"] = new ConclusionDef { Id = "c_stair", Text = "Teller Vos was up the tower at night.", From = { "l_mud", "l_boots" } };
+            g.World.Leads.Add("l_mud"); g.World.Leads.Add("l_boots");
+            var settled = 0; nb.Settled = () => settled++;
+            nb.Show("leads");
+            Assert.That(nb.Entries.Take(2).Select(e => e.Status), Is.EqualTo(new[] { "ripe", "ripe" }), "those that go with something first");
+            Assert.That(nb.PickButton, Is.Not.Null); Assert.That(nb.JoinButton, Is.Null, "one lead alone is put together with nothing");
+            nb.Pick("l_mud"); nb.Pick("l_scale");
+            Assert.That(nb.JoinButton, Is.Not.Null);
+            nb.Join();
+            Assert.That(nb.Answer, Is.EqualTo("notebook.nofit")); Assert.That(nb.Picked.Count, Is.EqualTo(2), "still picked out");
+            nb.Pick("l_scale"); nb.Pick("l_boots");
+            for (var i = 0; i < 3; i++) yield return null;
+            Save(_rt, "ui_notebook_together");
+            nb.Join();
+            for (var i = 0; i < 3; i++) yield return null;
+            Assert.That(g.World.Conclusions, Does.Contain("c_stair")); Assert.That(settled, Is.EqualTo(1));
+            Assert.That(nb.Selected, Is.EqualTo("c_stair"), "its page opens"); Assert.That(nb.Picked, Is.Empty);
             nb.Show("people");
             Assert.That(nb.Entries.Select(e => e.Title), Is.EqualTo(new[] { "Ash Corran", "Teller Vos" }));
             nb.Show("letters");

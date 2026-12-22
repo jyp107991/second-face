@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Newtonsoft.Json.Linq;
 using NUnit.Framework;
+using SecondFace.Core.Content;
 using SecondFace.Core.Quest;
 using SecondFace.Core.State;
 using SecondFace.Core.World;
@@ -79,6 +80,52 @@ namespace SecondFace.Tests
             Assert.That(pages[0].Body.First(), Is.EqualTo("The scale is filed light."), "the newest journal line first");
             Notebook.Pin(g, "q_fence");
             Assert.That(Notebook.Tracked(g), Is.EqualTo("q_debt"), "a finished quest is not tracked even if pinned");
+        }
+
+        /// <summary>Leads are put together by the player: those that go together make a conclusion and what it opens; a part of one says that
+        /// something is missing, anything else that it holds nothing; each try is ten minutes, and nothing else is lost by it.</summary>
+        [Test]
+        public void LeadsThatGoTogetherArePutTogether()
+        {
+            var g = States.NewGame("shale", 0, 0);
+            var leads = new[] { "l_a", "l_b", "l_c", "l_d" }.ToDictionary(x => x, x => new LeadDef { Id = x, Label = x, Text = x });
+            var conclusions = new Dictionary<string, ConclusionDef>
+            {
+                ["c_ab"] = new() { Id = "c_ab", Text = "a and b", From = { "l_a", "l_b" }, Effects = JArray.Parse("[{\"learn\":\"who\"}]") },
+                ["c_bcd"] = new() { Id = "c_bcd", Text = "b, c and d", From = { "l_b", "l_c", "l_d" } },
+            };
+            foreach (var l in new[] { "l_c", "l_a", "l_b" }) g.World.Leads.Add(l);
+            Assert.That(Frontier.Ripe(g, conclusions).Select(c => c.Id), Is.EqualTo(new[] { "c_ab" }), "all of it is known, and it has not been made yet");
+            var page = Notebook.Leads(g, leads, conclusions);
+            Assert.That(page.Select(p => p.Id), Is.EqualTo(new[] { "l_a", "l_b", "l_c" }), "those that go with something first");
+            Assert.That(page.Select(p => p.Status), Is.EqualTo(new[] { "ripe", "ripe", "" }));
+
+            var at = g.Minutes;
+            Assert.That(Frontier.PutTogether(g, new[] { "l_a", "l_c" }, conclusions, out var made), Is.EqualTo(Frontier.Fit.None));
+            Assert.That(Frontier.PutTogether(g, new[] { "l_b", "l_c" }, conclusions, out made), Is.EqualTo(Frontier.Fit.Part), "the third is still to be found");
+            Assert.That(made, Is.Null);
+            Assert.That(Frontier.PutTogether(g, new[] { "l_b", "l_a" }, conclusions, out made), Is.EqualTo(Frontier.Fit.Whole));
+            Assert.That(made.Id, Is.EqualTo("c_ab"));
+            Assert.That(g.World.Knowledge, Does.Contain("who").And.Contain("c_ab"));
+            Assert.That(g.Minutes - at, Is.EqualTo(30));
+            Assert.That(Frontier.Ripe(g, conclusions), Is.Empty);
+            Assert.That(Notebook.Leads(g, leads, conclusions)[0].Status, Is.EqualTo("conclusion"));
+        }
+
+        /// <summary>Every conclusion the game's content has can be made from its leads, and no pick of leads makes two.</summary>
+        [Test]
+        public void EveryConclusionCanBeMade()
+        {
+            ContentFixture.Db();
+            Assert.That(Registry.Conclusions.Count, Is.GreaterThan(50));
+            foreach (var c in Registry.Conclusions.Values)
+            {
+                var g = States.NewGame("shale", 0, 0);
+                Assert.That(c.From.Distinct().Count(), Is.EqualTo(c.From.Count).And.GreaterThan(1), c.Id);
+                foreach (var l in c.From) { Assert.That(Registry.Leads.Keys, Does.Contain(l), c.Id); g.World.Leads.Add(l); }
+                Assert.That(Frontier.PutTogether(g, c.From, Registry.Conclusions, out var made), Is.EqualTo(Frontier.Fit.Whole), c.Id);
+                Assert.That(made.Id, Is.EqualTo(c.Id));
+            }
         }
 
         [Test]
