@@ -8,12 +8,15 @@ on:
   workflow_dispatch:
 jobs:
   phone:
-    name: The app on an emulated phone (${{ matrix.android }} ${{ matrix.args }})
+    name: The app on an emulated phone (${{ matrix.name }})
     strategy:
       fail-fast: false
       matrix:
-        android: [35]
-        args: ['-force-vulkan', '']
+        include:
+          # the phone's graphics by the server's processor: the newest OpenGL the emulator gives, and Vulkan inside the phone
+          - { name: gl31, android: 35, gpu: swangle_indirect, emu: '-feature GLESDynamicVersion', args: '' }
+          - { name: angle, android: 35, gpu: swiftshader_indirect, emu: '-feature GuestAngle', args: '' }
+          - { name: vk36, android: 36, gpu: swangle_indirect, emu: '-feature Vulkan,GLESDynamicVersion', args: '-force-vulkan' }
     runs-on: ubuntu-latest
     timeout-minutes: 120
     permissions:
@@ -53,10 +56,12 @@ jobs:
       - name: Installed, started and played
         env:
           ARGS: ${{ matrix.args }}
+          GPU: ${{ matrix.gpu }}
+          EMU: ${{ matrix.emu }}
         run: bash phone/play.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: Phone-${{ matrix.android }}${{ matrix.args }}
+          name: Phone-${{ matrix.name }}
           path: out
           retention-days: 14

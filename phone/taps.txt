@@ -1,19 +1,32 @@
-10 shot start
-10 shot start
-10 shot start
-10 shot start
-10 shot start
-10 shot start
-10 shot start
-10 shot start
+# title
+15 shot start
+15 shot start
+20 shot start
+20 shot start
+20 shot start
+20 shot start
 1 tap 117 465
-8 shot create
-8 shot create
-8 shot create
-8 shot create
+10 shot create
+10 shot create
+# the name, on the first page
+1 tap 720 965
+3 text Sam
+2 shot name
+1 back
+2 shot name
+# the last page and its button
 1 tap 790 75
 6 shot begin
-6 shot begin
-1 tap 360 330
-6 shot other
-6 shot other
+1 tap 540 625
+10 shot opening
+10 shot opening
+10 shot opening
+1 tap 500 900
+5 shot opening
+1 tap 500 900
+5 shot opening
+1 tap 500 900
+5 shot opening
+1 tap 500 900
+5 shot opening
+20 shot opening

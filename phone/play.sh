@@ -12,6 +12,7 @@ adb shell settings put global window_animation_scale 0; adb shell svc power stay
 adb shell settings put secure immersive_mode_confirmations confirmed   # (Android's own 'viewing full screen' card)
 P=$($(ls -d $S/build-tools/* | sort -V | tail -1)/aapt2 dump badging app.apk | sed -n "s/^package: name='\([^']*\)'.*/\1/p"); echo "package $P"
 T0=$SECONDS; adb install --no-streaming -r app.apk; echo "installed in $((SECONDS-T0)) s"
+adb shell cmd gpu vkjson > out/vkjson.txt 2>&1; adb shell dumpsys SurfaceFlinger | grep -i 'GLES' > out/gl.txt; head -3 out/gl.txt; head -c 300 out/vkjson.txt
 adb logcat -c; adb logcat -G 16M; adb logcat -v time > out/logcat.txt &
 adb shell am start -n "$P/com.unity3d.player.UnityPlayerActivity" -e unity "'$ARGS'"
 T0=$SECONDS; n=0
