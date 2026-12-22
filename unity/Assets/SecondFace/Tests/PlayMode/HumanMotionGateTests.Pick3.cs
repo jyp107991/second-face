@@ -81,6 +81,7 @@ namespace SecondFace.Tests
             "c" => Pick3Tree.Lines.Where(l => l != "heading").ToArray(),
             "d" => Pick3Tree.Lines.Where(l => l != "rise_f").ToArray(),
             "e" => new[] { "rise_f" },
+            "t0" => new string[0], "t1" => new[] { "throw_f" }, "t2" => new[] { "throw_f", "throw_rate" },   // TEMP throw5 (m3feet 2026-12-22, branch wip/pick-throw5 only)
             _ => throw new ArgumentException(tree),
         };
 
@@ -98,6 +99,7 @@ namespace SecondFace.Tests
             var part = women ? "w" + chunk : chunk.ToString();   // (the files' names; the women's are apart from the cast's chunks)
             Pick3Tree.Out($"pick3_people_{part}.json", JsonConvert.SerializeObject(new { chunk, cast = all.Length, people = ids.Select(i => new { id = i, female = Female(i) }) }, Formatting.Indented));
             yield return Pick3Tree.MeasurePath();
+            yield return Pick3Tree.MeasureThrow();   // TEMP throw5 (m3feet 2026-12-22, branch wip/pick-throw5 only)
             var done = 0;
             foreach (var t in trees)
             {
@@ -143,7 +145,7 @@ namespace SecondFace.Tests
     }
 
     /// <summary>One tree of the pick.</summary>
-    public sealed class Pick3Tree
+    public sealed partial class Pick3Tree
     {
         public static readonly string[] Lines = { "down_f", "rise_m", "rise_f", "heading" };
         /// <summary>The clips of each line.</summary>
@@ -175,7 +177,7 @@ namespace SecondFace.Tests
         {
             Fighter.HeldHeading = On.Contains("heading");
             // the controller: every line's clip that is off, back to batch 2's copy (both trees run through an override controller)
-            var oc = new AnimatorOverrideController(real.Locomotion) { name = "Locomotion_pick3_" + Name };
+            var oc = new AnimatorOverrideController(ThrowOn(real.Locomotion)) { name = "Locomotion_pick3_" + Name };
             var said = new List<string>();
             foreach (var (line, clip) in Clips)
             {
@@ -186,6 +188,7 @@ namespace SecondFace.Tests
                 if (!On.Contains(line)) oc[now] = old;
                 said.Add($"{clip} {(On.Contains(line) ? "new" : "old")}");
             }
+            if (On.Contains("throw_f")) oc[ClipAt(Motion + ThrowOld + ".fbx")] = ClipAt(Motion + ThrowNew + ".fbx");   // TEMP throw5 (m3feet 2026-12-22, branch wip/pick-throw5 only)
             _loco = oc;
             // the facts: batch 2's own, and for a line that is on every fact its landing changes (the clip's own, and through the standing-foot
             // pools those of the clips of its capture and its actor)
@@ -193,15 +196,19 @@ namespace SecondFace.Tests
             Assert.That(a, Is.Not.Null, OldSet); Assert.That(b, Is.Not.Null, NewSet);
             _set = Object.Instantiate(a); _set.name = "CombatSet_pick3_" + Name;
             var facts = _set.Clips.ToArray();
-            Assert.That(b.Clips.Select(c => c.Name), Is.EqualTo(facts.Select(c => c.Name)), "the two sets' clips");
+            Assert.That(b.Clips.Where(c => c.Name != ThrowNew).Select(c => c.Name), Is.EqualTo(facts.Select(c => c.Name)), "the two sets' clips");
+            var made = b.Clips.ToDictionary(c => c.Name);
             for (var i = 0; i < facts.Length; i++)
             {
-                if (Same(facts[i], b.Clips[i])) continue;
-                var n = facts[i].Name; var line = n is "crouch_down_f_accad" or "crouch_hold_f_built" or "crouch_rifle_f_built" ? "down_f" : n is "rise_long_m_built" or "rise_m_built" ? "rise_m" : "rise_f";
-                if (On.Contains(line)) facts[i] = b.Clips[i];
+                var n = facts[i].Name; var fresh = made[n];
+                if (n == ThrowOld || Same(facts[i], fresh)) continue;   // (today's throw: no state played it when the new set was baked)
+                var line = n is "crouch_down_f_accad" or "crouch_hold_f_built" or "crouch_rifle_f_built" ? "down_f" : n is "rise_long_m_built" or "rise_m_built" ? "rise_m" : n is "rise_long_f_built" or "rise_f_built" or "prone_hold_f_accad" ? "rise_f" : "throw_f";
+                if (On.Contains(line)) facts[i] = fresh;
                 said.Add($"facts of {facts[i].Name} {(On.Contains(line) ? "new" : "old")} ({line})");
             }
+            if (On.Contains("throw_f")) facts = facts.Append(made[ThrowNew]).ToArray();
             _set.Clips = facts; _set.Controller = oc;
+            said.Add(ThrowSaid());   // TEMP throw5 (m3feet 2026-12-22, branch wip/pick-throw5 only)
             // the applied root path of the women's way down
             if (_oldRow == null) _oldRow = Table()[RowKey];
             Table()[RowKey] = On.Contains("down_f") ? _newRow : _oldRow;
@@ -209,13 +216,13 @@ namespace SecondFace.Tests
             _assets = Object.Instantiate(real); _assets.name = "WorldAssets_pick3_" + Name;
             _assets.Locomotion = oc; _assets.Combat = _set;
             Debug.Log($"TEMP pick3: tree {Name}: held heading {Fighter.HeldHeading}; {string.Join("; ", said)}");
-            _trace.Append("person,state,f,current,t,fade,kneeL,kneeR,hips,ankLx,ankLy,ankLz,toeLx,toeLy,toeLz,ankRx,ankRy,ankRz,toeRx,toeRy,toeRz\n");
+            _trace.Append("person,state,f,current,t,fade,kneeL,kneeR,hips,ankLx,ankLy,ankLz,toeLx,toeLy,toeLz,ankRx,ankRy,ankRz,toeRx,toeRy,toeRz,clip_s,rate\n");
             return _assets;
         }
 
         public void End()
         {
-            Fighter.HeldHeading = false;
+            Fighter.HeldHeading = false; ThrowOff();   // TEMP throw5 (m3feet 2026-12-22, branch wip/pick-throw5 only)
             if (_oldRow != null) Table()[RowKey] = _oldRow;
             using (var o = File.Create(Path.Combine(Dir, _file + "_frames.csv.gz"))) using (var z = new GZipStream(o, CompressionMode.Compress))
             { var by = Encoding.UTF8.GetBytes(_trace.ToString()); z.Write(by, 0, by.Length); }
@@ -223,7 +230,7 @@ namespace SecondFace.Tests
         }
 
         /// <summary>One person's frame as drawn (<see cref="Pick3Trace"/>), in the crouch and the way up only; cm, in the person's own frame.</summary>
-        public void Frame(string person, string state, string current, float t, bool fade, Animator a)
+        public void Frame(string person, string state, string current, float t, bool fade, Animator a, float clip, float rate)
         {
             var c = CultureInfo.InvariantCulture; var r = a.transform;
             Vector3 P(HumanBodyBones b) { var x = a.GetBoneTransform(b); return x != null ? r.InverseTransformPoint(x.position) * 100f : Vector3.zero; }
@@ -232,7 +239,7 @@ namespace SecondFace.Tests
             var hr = P(HumanBodyBones.RightUpperLeg); var kr = P(HumanBodyBones.RightLowerLeg); var ar = P(HumanBodyBones.RightFoot);
             _trace.Append(person).Append(',').Append(state).Append(',').Append(Time.frameCount).Append(',').Append(current).Append(',').Append(t.ToString("0.0000", c)).Append(fade ? ",1," : ",0,")
                 .Append(Vector3.Angle(kl - hl, al - kl).ToString("0.00", c)).Append(',').Append(Vector3.Angle(kr - hr, ar - kr).ToString("0.00", c)).Append(',').Append(P(HumanBodyBones.Hips).y.ToString("0.00", c)).Append(',')
-                .Append(V(al)).Append(',').Append(V(P(HumanBodyBones.LeftToes))).Append(',').Append(V(ar)).Append(',').Append(V(P(HumanBodyBones.RightToes))).Append('\n');
+                .Append(V(al)).Append(',').Append(V(P(HumanBodyBones.LeftToes))).Append(',').Append(V(ar)).Append(',').Append(V(P(HumanBodyBones.RightToes))).Append(',').Append(clip.ToString("0.0000", c)).Append(',').Append(rate.ToString("0.000", c)).Append('\n');
         }
 
         public static AnimationClip ClipAt(string path) => AssetDatabase.LoadAllAssetsAtPath(path).OfType<AnimationClip>().FirstOrDefault(c => !c.name.StartsWith("__preview"));
@@ -343,11 +350,12 @@ namespace SecondFace.Tests
         private Fighter _f;
         private void LateUpdate()
         {
-            if (Tree == null || Probe == null || Probe.Kind == null || Probe.State == null || !(Probe.State.StartsWith("combat:crouch:") || Probe.State.StartsWith("combat:cover_up:"))) return;
+            if (Tree == null || Probe == null || Probe.Kind == null || Probe.State == null || !(Probe.State.StartsWith("combat:crouch:") || Probe.State.StartsWith("combat:cover_up:") || Probe.State.StartsWith("combat:throw:"))) return;
             if (_f == null) { _f = A.GetComponent<Fighter>(); if (_f == null) _f = A.GetComponentInParent<Fighter>(); }
             if (_layer == -2) _layer = A.GetLayerIndex(CombatMotion.FullLayer);
             var i = A.IsInTransition(_layer) ? A.GetNextAnimatorStateInfo(_layer) : A.GetCurrentAnimatorStateInfo(_layer);
-            Tree.Frame(Probe.Person, Probe.State, _f != null ? _f.Current : "", i.normalizedTime, A.IsInTransition(_layer), A);
+            var ci = A.IsInTransition(_layer) ? A.GetNextAnimatorClipInfo(_layer) : A.GetCurrentAnimatorClipInfo(_layer);   // TEMP throw5 (m3feet 2026-12-22, branch wip/pick-throw5 only)
+            Tree.Frame(Probe.Person, Probe.State, _f != null ? _f.Current : "", i.normalizedTime, A.IsInTransition(_layer), A, ci.Length > 0 && ci[0].clip != null ? ci[0].clip.length : 0f, i.speed * i.speedMultiplier);
         }
     }
 
@@ -385,11 +393,27 @@ namespace SecondFace.Tests
                 log[clip] = new JObject { ["fbx"] = Sha(fbx), ["meta"] = Sha(fbx + ".meta"), ["json"] = Sha(json), ["control_off"] = off };
                 File.Copy(fbx + ".meta", Path.Combine(Pick3Tree.Dir, clip + ".fbx.meta.txt"), true); File.Copy(json, Path.Combine(Pick3Tree.Dir, clip + ".json"), true);
             }
-            M("CombatAnimatorBuild", "RefreshFacts").Invoke(null, null);
+            // TEMP throw5 (m3feet 2026-12-22, branch wip/pick-throw5 only)
+            {
+                var fbx = Pick3Tree.Motion + Pick3Tree.ThrowNew + ".fbx"; var json = Pick3Tree.Motion + Pick3Tree.ThrowNew + ".json"; var today = Pick3Tree.Motion + Pick3Tree.ThrowOld;
+                Assert.That((bool)cfg.Invoke(null, new object[] { today + ".fbx" }), Is.False, today + ": configured as batch 2 left it");
+                var off = Off(Block(today + ".fbx", "control"), (JObject)JObject.Parse(File.ReadAllText(today + ".json"))["stance_width"]);
+                cfg.Invoke(null, new object[] { fbx });
+                AssetDatabase.ImportAsset(fbx, ImportAssetOptions.ForceUpdate | ImportAssetOptions.ForceSynchronousImport);
+                Place(json, Block(fbx, $"own-actor playback (StanceWidthBuild.Capture, Unity {Application.unityVersion}): {fbx}, .fbx {Sha(fbx).Substring(0, 16)}, .meta {Sha(fbx + ".meta").Substring(0, 16)}, {{0}} keys"));
+                AssetDatabase.ImportAsset(json, ImportAssetOptions.ForceSynchronousImport);
+                AssetDatabase.ImportAsset(fbx, ImportAssetOptions.ForceUpdate | ImportAssetOptions.ForceSynchronousImport);
+                foreach (var f in new[] { fbx, today + ".fbx" }) { var arg = new object[] { f, null }; Assert.That((bool)M("StanceWidthBuild", "CurvesMatch").Invoke(null, arg), Is.True, $"{f}: {arg[1]}"); }
+                log[Pick3Tree.ThrowNew] = new JObject { ["fbx"] = Sha(fbx), ["meta"] = Sha(fbx + ".meta"), ["json"] = Sha(json), ["control_off"] = off, ["length"] = Pick3Tree.ClipAt(fbx).length };
+                File.Copy(fbx + ".meta", Path.Combine(Pick3Tree.Dir, Pick3Tree.ThrowNew + ".fbx.meta.txt"), true); File.Copy(json, Path.Combine(Pick3Tree.Dir, Pick3Tree.ThrowNew + ".json"), true);
+            }
+            var th = CombatMotion.State("throw"); Assert.That(th.ClipF, Is.EqualTo(Pick3Tree.ThrowOld)); th.ClipF = Pick3Tree.ThrowNew;   // (the turns are baked for the clips the states play)
+            try { M("CombatAnimatorBuild", "RefreshFacts").Invoke(null, null); } finally { th.ClipF = Pick3Tree.ThrowOld; }
             AssetDatabase.SaveAssets();
+            log["rate_states"] = Pick3Tree.MakeRate();
             var a = AssetDatabase.LoadAssetAtPath<CombatSet>(Pick3Tree.OldSet); var b = AssetDatabase.LoadAssetAtPath<CombatSet>(Pick3Tree.NewSet);
-            Assert.That(a != null && b != null && a.Clips.Length == b.Clips.Length, Is.True, "both sets");
-            log["facts_differ"] = new JArray(Enumerable.Range(0, a.Clips.Length).Where(i => !Pick3Tree.Same(a.Clips[i], b.Clips[i])).Select(i => $"{a.Clips[i].Name} ({CombatMotion.Clip(a.Clips[i].Name)?.Set})"));
+            Assert.That(a != null && b != null && a.Clips.Length + 1 == b.Clips.Length, Is.True, "both sets");
+            log["facts_differ"] = new JArray(a.Clips.Where(x => !Pick3Tree.Same(x, b.Clips.Single(y => y.Name == x.Name))).Select(x => $"{x.Name} ({CombatMotion.Clip(x.Name)?.Set})"));
             log["set"] = Sha(Pick3Tree.NewSet);
             Pick3Tree.Out("pick3_setup.json", log.ToString());
             Debug.Log("TEMP pick3: setup done: " + log.ToString(Formatting.None));

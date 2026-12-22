@@ -60,6 +60,7 @@ namespace SecondFace.Tests
             if (string.IsNullOrEmpty(filter)) return false;
             // TEMP pick3 (m3feet 2026-12-22, branch wip/pick-feet3 only)
             if (filter.IndexOf("HumanMotionGateTests.FeetPick3", StringComparison.Ordinal) >= 0) return true;
+            if (filter.IndexOf("HumanMotionGateTests.Throw5", StringComparison.Ordinal) >= 0) return true;   // TEMP throw5 (m3feet 2026-12-22, branch wip/pick-throw5 only)
             foreach (var name in filter.Split(';'))
             {
                 var ok = false;

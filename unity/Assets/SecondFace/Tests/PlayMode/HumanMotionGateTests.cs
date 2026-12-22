@@ -1298,7 +1298,7 @@ namespace SecondFace.Tests
                 cam.enabled = false;
             }
 
-            foreach (var (item, arms) in new[] { ("w_carbine556", "rifle"), ("w_pistol9", "pistol"), ("w_machete", "melee"), ((string)null, "unarmed"), ("w_sledge", "club2") })
+            foreach (var (item, arms) in Pick3 is { Throws: true } ? System.Array.Empty<(string, string)>() : new[] { ("w_carbine556", "rifle"), ("w_pistol9", "pistol"), ("w_machete", "melee"), ((string)null, "unarmed"), ("w_sledge", "club2") })
             {
                 views.Clear();
                 foreach (var s in people) views.Add(CombatViews.ForBody(GateUnit(s.Id, item), s.Go.transform, runner, fx, set, Female(s.Id), theirs: false));
@@ -1381,7 +1381,40 @@ namespace SecondFace.Tests
                 place(Vector3.zero, 0f);
                 yield return Wait(0.5f);
             }
-            if (Pick3 != null)   // TEMP pick3: after everything the gate plays, so nothing it judges is moved: cover with every other weapon
+            // the throw with every weapon, TEMP throw5 (m3feet 2026-12-22, branch wip/pick-throw5 only). The long gun's first is the gate's own, order and all: the throw, then the crit's
+            // stagger; every other is read to the throw's end, each person's stance after it under that stance's own limits for 2.5 s
+            IEnumerator ThrowOut(AnimatedUnitView v, string after)
+            {
+                var arc = new List<Vector3>();
+                PlaceholderUnitView.ArcPoints(v.Body.position + Vector3.up * 1.5f, v.Body.position + ahead, arc);
+                yield return v.OnThrow(arc, "w_frag");
+                for (var t = 0f; t < 6f && v.Fighter.Current == "throw"; t += Time.deltaTime) yield return null;
+                people[views.IndexOf(v)].Probe.State = after;
+                yield return Wait(2.5f);
+                people[views.IndexOf(v)].Probe.Kind = null;
+            }
+            if (Pick3 is { Throws: true })
+                foreach (var (item, arms) in Throw5Visits)
+                {
+                    var still = $"combat:{(arms is "unarmed" or "melee" ? "guard" : "ready")}:{arms}";
+                    views.Clear();
+                    foreach (var s in people) views.Add(CombatViews.ForBody(GateUnit(s.Id, item), s.Go.transform, runner, fx, set, Female(s.Id), theirs: false));
+                    yield return Wait(1.2f);
+                    yield return Measure(still, 2.5f, null);
+                    if (arms == "rifle")
+                    {
+                        yield return Measure("combat:throw:rifle", 0f, Throw);
+                        yield return Measure("combat:hit:rifle", 2.5f, v => Then(() => v.OnHit(v.Body.position + ahead, "torso", "crit"), 0.1f));
+                        yield return Wait(2f);
+                    }
+                    var name = arms == "rifle" ? "combat:throw:rifle_2" : $"combat:throw:{arms}";
+                    yield return Measure(name, 0f, v => ThrowOut(v, still + "_thrown"), per: k => people[k].Probe.State);
+                    foreach (var v in views) v?.OnEnd();
+                    yield return Wait(1.5f);
+                    place(Vector3.zero, 0f);
+                    yield return Wait(0.5f);
+                }
+            if (Pick3 is { Throws: false })   // TEMP pick3: after everything the gate plays, so nothing it judges is moved: cover with every other weapon
                 foreach (var (item, arms) in Pick3Visits)
                 {
                     views.Clear();
