@@ -175,7 +175,7 @@ namespace SecondFace.Core.World
             private void Basin()
             {
                 const float B = 1.2f; var wall = Shade(Pick(C(0xa39d90), C(0xa8705a), C(0xb09a80)), R(0.9f, 1.05f)); var brick = Half(0.5); var bark = Shade(C(0x7a6350), R(0.85f, 1.1f)); var leaf = Shade(Pick(C(0x6f8a42), C(0x7f8a4c), C(0x5f7f42)), R(0.9f, 1.1f));
-                Lathe(0, 0, 0, new[] { (B, 0f), (B, 0.42f), (B + 0.04f, 0.44f), (B + 0.04f, 0.5f) }, 14, brick ? Skin.Brick : Skin.Concrete, wall, true, 0.09f, C(0x6a5440));
+                Lathe(0, 0, 0, new[] { (B, 0f), (B, 0.42f), (B + 0.04f, 0.44f), (B + 0.04f, 0.5f) }, 14, brick ? Skin.Brick : Skin.Concrete, wall, true, 0.09f, C(0x6a5440)); Cyl(0, 0.36f, 0, B - 0.07f, 0.06f, 14, Skin.Earth, C(0x6a5440));
                 for (var k = 0; k < 3; k++) { var a = k * 120 + R(-10, 10); In((float)Math.Sin(a * Math.PI / 180) * 1.42f, 0, (float)Math.Cos(a * Math.PI / 180) * 1.42f, a, () => { Box(0, 0.43f, 0, 1.15f, 0.05f, 0.36f, Skin.Timber, Wood()); foreach (var s in new[] { -0.42f, 0.42f }) Box(s, 0.2f, 0, 0.09f, 0.4f, 0.28f, Skin.Planks, Shade(Wood(), 0.7f)); Solid(0, 0.35f, 0, 1.1f, 0.14f, 0.34f, 0, true); }); }
                 // the trunk forks low; the crown is thin enough to see the ground through
                 float tx = R(-0.18f, 0.18f), tz = R(-0.18f, 0.18f); Tube(new[] { (0f, 0.36f, 0f), (tx * 0.4f, 0.95f, tz * 0.4f), (tx, 1.5f, tz) }, 0.085f, 7, Skin.Bark, bark);

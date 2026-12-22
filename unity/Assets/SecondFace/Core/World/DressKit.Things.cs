@@ -20,6 +20,8 @@ namespace SecondFace.Core.World
             "tent", "cot", "porch_door", "porch_bench", "porch_store", "door_awning",
             // (what a place gathers round: DressKit.Hearts)
             "bus", "water_tower", "long_table", "hoist", "basin", "car_wreck",
+            // (worked ground, quays, the rich quarter: DressKit.Pitches)
+            "canopy", "bollard", "trough", "lounge", "lamp_fine", "pergola",
         };
 
         private sealed partial class Maker
@@ -40,6 +42,12 @@ namespace SecondFace.Core.World
                     case "hoist": Hoist(); break;
                     case "basin": Basin(); break;
                     case "car_wreck": CarWreck(); break;
+                    case "canopy": Canopy(); break;
+                    case "bollard": Bollard(); break;
+                    case "trough": Trough(); break;
+                    case "lounge": Lounge(); break;
+                    case "lamp_fine": LampFine(); break;
+                    case "pergola": Pergola(); break;
                     case "crate": Crates(_r.Int(1, 3)); break;
                     case "crate_open": Under(0, 0, 0.7f, 0.5f); Open(0, 0, 0, 0.66f, 0.34f, 0.46f); Solid(0, 0.17f, 0, 0.6f, 0.3f, 0.42f, 0, false); break;
                     case "cartons": Cartons(_r.Int(2, 5)); break;
@@ -73,7 +81,7 @@ namespace SecondFace.Core.World
                     case "timbers":
                         for (var k = _r.Int(3, 7); k > 0; k--)
                         {
-                            Push(R(-0.4f, 0.4f), 0.05f + k * 0.025f, R(-0.3f, 0.3f), Turn.Yaw(R(-50, 50)) * Turn.Roll(R(-4, 4)));
+                            Push(R(-0.35f, 0.35f), 0.04f + (k % 3) * 0.02f, (k - 3) * 0.15f + R(-0.05f, 0.05f), Turn.Yaw(R(-9, 9)) * Turn.Roll(R(-2, 2)));
                             Box(0, 0, 0, R(0.8f, 2.2f), R(0.05f, 0.1f), R(0.08f, 0.16f), Skin.Planks, Shade(Wood(), R(0.5f, 0.9f))); Pop();
                         }
                         Under(0, 0, 1.5f, 0.9f, 0.4f); break;

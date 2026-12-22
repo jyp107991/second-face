@@ -256,6 +256,32 @@ namespace SecondFace.Core.World
             private void Pop() => (_t, _x, _y, _z) = _stack.Pop();
             private void In(float x, float y, float z, float yaw, Action a) { Push(x, y, z, Turn.Yaw(yaw)); a(); Pop(); }
 
+            /// <summary>What years of sun, dust and hands make of a colour: the dye gone out of it and neither white nor black left; paler
+            /// with dust where it faces up, the ground's own colour at its foot, and darker in patches where it is handled and rained
+            /// on. The rich quarter's things are washed. What shines is left as it is.</summary>
+            private Rgb Worn(Rgb c, Skin skin, float x, float y, float z, float up)
+            {
+                if (skin is Skin.Grass or Skin.Leaf or Skin.Print) return c;
+                var rich = _n == 6; float most = Math.Max(c.R, Math.Max(c.G, c.B)), grey = 0.3f * c.R + 0.59f * c.G + 0.11f * c.B;
+                if (skin is not (Skin.Rust or Skin.Scrap))
+                {
+                    // (how long this one has stood out: some are newer)
+                    var old = 0.5f + 0.5f * ((_look * 37 + 11) % 48) / 47f; var bare = skin is Skin.Planks or Skin.Timber or Skin.Bark or Skin.Brick or Skin.Burlap or Skin.Carton or Skin.Tin or Skin.Earth or Skin.Rubble;
+                    var dye = rich ? 0.86f : 1f - (bare ? 0.2f : 0.46f) * old * (_n == 5 ? 0.8f : 1f); var top = (rich ? 0.1f + 0.74f * most : bare ? 0.09f + 0.8f * most : 0.115f + 0.66f * most) / Math.Max(0.02f, most);
+                    c = new Rgb((grey + (c.R - grey) * dye) * top, (grey + (c.G - grey) * dye) * top, (grey + (c.B - grey) * dye) * top);
+                }
+                var dust = Drifts[_n]; float foot = Math.Max(0f, 1f - (y - _ground) / 0.32f), lies = (rich ? 0.05f : 0.17f) * Math.Max(0f, up) + (rich ? 0.12f : 0.36f) * foot * foot;
+                var hand = 1f - (rich ? 0.08f : 0.26f) * Blotch(x * 1.9f + y * 1.3f, z * 1.9f - y * 0.7f);
+                return new Rgb((c.R + (dust.R * 0.82f - c.R) * lies) * hand, (c.G + (dust.G * 0.82f - c.G) * lies) * hand, (c.B + (dust.B * 0.82f - c.B) * lies) * hand);
+            }
+
+            private static float Blotch(float x, float z)
+            {
+                int i = (int)Math.Floor(x), j = (int)Math.Floor(z); float u = x - i, v = z - j; u = u * u * (3 - 2 * u); v = v * v * (3 - 2 * v);
+                float H(int a, int b) => (float)Hash.Hash2(a, b, 911);
+                return (H(i, j) * (1 - u) + H(i + 1, j) * u) * (1 - v) + (H(i, j + 1) * (1 - u) + H(i + 1, j + 1) * u) * v;
+            }
+
             /// <summary>Light falls off towards the ground things stand on.</summary>
             private float Ao(float y) => 0.62f + 0.38f * Math.Min(1f, Math.Max(0f, (y - _ground) / 0.45f));
 
@@ -264,6 +290,7 @@ namespace SecondFace.Core.World
                 var p = _t.Go(x * _scale, y * _scale, z * _scale); var n = _t.Go(nx, ny, nz); var t = _t.Go(tx, ty, tz);
                 var list = cut ? _m.CutV : _m.V;
                 var wy = _y + p.Y;
+                if (life <= 0 && _life <= 0) tint = Worn(tint, skin, _x + p.X, wy, _z + p.Z, n.Y);
                 list.Add(new Vert
                 {
                     X = _x + p.X, Y = wy, Z = _z + p.Z, Nx = n.X, Ny = n.Y, Nz = n.Z, Tx = t.X, Ty = t.Y, Tz = t.Z, U = u, V = v,

@@ -46,6 +46,9 @@ Shader "SecondFace/Ground"
             Tags { "LightMode" = "UniversalForward" }
             Blend SrcAlpha OneMinusSrcAlpha
             ZWrite [_Laid]
+            // (indoors it is a sheet a centimetre over the room's floor: where depth has 16 bits the two would cut through each
+            // other in great angular patches at the camera's distance; one step nearer, and it is always the upper)
+            Offset 0, -1
             Cull Back
 
             HLSLPROGRAM
@@ -218,6 +221,7 @@ Shader "SecondFace/Ground"
             Name "DepthOnly"
             Tags { "LightMode" = "DepthOnly" }
             ZWrite On
+            Offset 0, -1
             ColorMask R
             Cull Back
 
@@ -251,6 +255,7 @@ Shader "SecondFace/Ground"
             Name "DepthNormals"
             Tags { "LightMode" = "DepthNormals" }
             ZWrite On
+            Offset 0, -1
             Cull Back
 
             HLSLPROGRAM

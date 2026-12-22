@@ -160,11 +160,15 @@ namespace SecondFace.Tests
             var hidden = interiors.Inside.Roof.GetComponentsInChildren<Renderer>().Concat(interiors.Inside.Fittings.GetComponentsInChildren<Renderer>()).ToList();
             Assert.That(hidden.Count, Is.GreaterThan(0));
             Assert.That(hidden.All(r => r.shadowCastingMode == UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly), "the roof and the doors draw only their shadow");
+            var shade = interiors.Inside.transform.Find("roof_shade");
+            Assert.That(shade != null && shade.GetComponent<MeshRenderer>().enabled, "the day comes in through the roof's hatches");
             yield return Shot(cam, bar + new Vector3(4f, 0, -2f), 55f, 25f, 24f, "place_shale_saloon");
             world.Focus = centre;
             interiors.Refresh();
             Assert.That(interiors.Inside, Is.Null, "back in the street");
             Assert.That(hidden.All(r => r.shadowCastingMode == UnityEngine.Rendering.ShadowCastingMode.On), "the saloon closes again");
+            Assert.That(shade.GetComponent<MeshRenderer>().enabled, Is.False, "and its roof throws its own shadow again");
+            Assert.That(hidden.All(r => !r.forceRenderingOff), "and is drawn");
         }
 
         /// <summary>Every place built after the first three (P8: the Sallow and the Glass Flats), as Shale is checked: on its

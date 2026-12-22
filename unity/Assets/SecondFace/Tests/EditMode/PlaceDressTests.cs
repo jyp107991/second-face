@@ -312,6 +312,43 @@ namespace SecondFace.Tests
             Assert.That(wrong, Is.Empty);
         }
 
+        /// <summary>Things lie where a job is done: in groups, set down whole, their backs to something or round what the place gathers
+        /// round, with bare ground between; few stand out in the open by themselves.</summary>
+        [Test]
+        public void ThingsStandWhereAJobIsDone()
+        {
+            var wrong = new List<string>(); var says = new List<string>(); int lone = 0, all = 0;
+            foreach (var (id, (dress, _, _)) in Made)
+            {
+                var l = dress.Lone(); lone += l.Count; all += dress.Things.Count;
+                says.Add($"{id}: {dress.Groups.Count} groups ({string.Join(", ", dress.Groups.GroupBy(g => g.Name).Select(g => $"{g.Count()} {g.Key}"))}), {l.Count} by themselves");
+                if (l.Count > Math.Max(14, dress.Things.Count * 0.02f)) wrong.Add($"{id}: {l.Count} of {dress.Things.Count} by themselves: {string.Join(", ", l.GroupBy(t => t.Kind).OrderByDescending(g => g.Count()).Take(6).Select(g => $"{g.Count()} {g.Key}"))}");
+                for (var a = 0; a < dress.Groups.Count; a++) for (var b = a + 1; b < dress.Groups.Count; b++)
+                {
+                    var (g, h) = (dress.Groups[a], dress.Groups[b]); var d = Math.Sqrt((g.X - h.X) * (g.X - h.X) + (g.Z - h.Z) * (g.Z - h.Z));
+                    if (d < 5) wrong.Add($"{id}: {g.Name} and {h.Name} {d:0.0} m apart at {g.X:0}, {g.Z:0}");
+                    if (d < 19.9 && g.Name == h.Name) wrong.Add($"{id}: two {g.Name} {d:0.0} m apart at {g.X:0}, {g.Z:0}");
+                }
+            }
+            if (lone > all * 0.01f) wrong.Add($"{lone} of {all} by themselves in all"); TestContext.WriteLine($"{lone} of {all} by themselves"); TestContext.WriteLine(string.Join("\n", says));
+            Assert.That(wrong.Take(20), Is.Empty);
+        }
+
+        /// <summary>Every group is worked at by somebody: its parts are kinds there are, they keep clear of each other, and it is
+        /// made of four things or more.</summary>
+        [Test]
+        public void EveryGroupIsLaidOutToBeWorkedAt()
+        {
+            var wrong = new List<string>();
+            foreach (var name in PlaceDress.LayoutNames)
+            {
+                var parts = PlaceDress.PartsOf(name).ToList();
+                foreach (var kind in parts.SelectMany(p => p.Kind.Split('|'))) if (!DressKit.Kinds.Contains(kind)) wrong.Add($"{name}: no {kind}");
+                if (parts.Count(p => !p.Kind.StartsWith("m_")) < 4) wrong.Add($"{name}: too few things");
+            }
+            Assert.That(wrong, Is.Empty);
+        }
+
         [Test]
         public void AKitsModelIsPutInAsItStands()
         {

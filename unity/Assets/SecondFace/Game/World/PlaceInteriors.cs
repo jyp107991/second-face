@@ -6,7 +6,8 @@ namespace SecondFace.Game.World
     /// <summary>
     /// Interiors open instantly (BUILD_PLAN §6.A.5, step 21): when the focus (the player) is inside one of the place's
     /// buildings, its roof and what is kept on it, its doors and shutters stop drawing (they still cast their shadow, so
-    /// the room keeps its shade), and its walls are cut away above <see cref="CutHeight"/> over the floor by SecondFace/Weathered (globals
+    /// the room keeps its shade; over the ground the roof's is let through in hatches, so that by day the sun lies on the floor
+    /// in patches and one lamp's worth of it comes back off them: <see cref="Hatches"/>), and its walls are cut away above <see cref="CutHeight"/> over the floor by SecondFace/Weathered (globals
     /// _SF_CutMin, _SF_CutMax, _SF_CutHeight: one box at a time, round the building the player is in), so the camera sees the
     /// room from its usual height. A room inside a hall opens with the hall round it, and a hall with the rooms in it. An
     /// underground building (a shelter opens whole) also takes the surface away: <see cref="WorldView.Underground"/>, and this
@@ -104,7 +105,7 @@ namespace SecondFace.Game.World
                 if (aloft != null) Draw(aloft, true);
                 _aloft = aloft;
             }
-            if (found == Inside) return;
+            if (found == Inside) { Bounce(); return; }
             if (found != null)
                 foreach (var b in _buildings)
                 {
@@ -128,10 +129,80 @@ namespace SecondFace.Game.World
                 Shader.SetGlobalVector(CutMax, Vector4.zero);
                 _owner = null;
             }
+            Bounce();
         }
 
-        private static void Show(PlaceBuilding b, bool on)
+        /// <summary>The shade of a roof that has been lifted: its footprint with a hatch in every four metres or so.</summary>
+        private readonly System.Collections.Generic.Dictionary<PlaceBuilding, MeshRenderer> _shades = new();
+        private Light _bounce;
+        private static readonly int NightId = Shader.PropertyToID("_SF_Night");
+        /// <summary>A hatch: its breadth and length, and how far one is from the next, metres.</summary>
+        private const float HatchWide = 1.3f, HatchLong = 2.4f, HatchStep = 4.2f;
+
+        /// <summary>A lifted roof's shade with its hatches: seen by the sun only.</summary>
+        public static Mesh Hatches(Vector4 footprint, float height)
         {
+            float x0 = footprint.x - 0.3f, z0 = footprint.y - 0.3f, w = footprint.z - footprint.x + 0.6f, d = footprint.w - footprint.y + 0.6f;
+            int n = Mathf.Max(1, Mathf.RoundToInt(w / HatchStep)), m = Mathf.Max(1, Mathf.RoundToInt(d / HatchStep));
+            float cw = w / n, cd = d / m, hw = Mathf.Min(HatchWide, cw * 0.4f) / 2, hd = Mathf.Min(HatchLong, cd * 0.6f) / 2;
+            var at = new System.Collections.Generic.List<Vector3>(); var ids = new System.Collections.Generic.List<int>();
+            void Sheet(float ax, float az, float bx, float bz)
+            {
+                var k = at.Count;
+                at.Add(new Vector3(ax, height, az)); at.Add(new Vector3(ax, height, bz)); at.Add(new Vector3(bx, height, bz)); at.Add(new Vector3(bx, height, az));
+                ids.AddRange(new[] { k, k + 1, k + 2, k, k + 2, k + 3, k, k + 2, k + 1, k, k + 3, k + 2 });   // (both faces: the shadow pass culls one)
+            }
+            for (var i = 0; i < n; i++)
+                for (var j = 0; j < m; j++)
+                {
+                    float ax = x0 + i * cw, az = z0 + j * cd, bx = ax + cw, bz = az + cd, cx = (ax + bx) / 2, cz = (az + bz) / 2;
+                    Sheet(ax, az, bx, cz - hd); Sheet(ax, cz + hd, bx, bz); Sheet(ax, cz - hd, cx - hw, cz + hd); Sheet(cx + hw, cz - hd, bx, cz + hd);
+                }
+            var mesh = new Mesh { name = "roof's shade" };
+            mesh.SetVertices(at); mesh.SetTriangles(ids, 0);
+            var up = new Vector3[at.Count]; for (var k = 0; k < up.Length; k++) up[k] = Vector3.up;
+            mesh.normals = up; mesh.RecalculateBounds();
+            return mesh;
+        }
+
+        /// <summary>Lets the day into a building of the ground that stands open, or shuts it out again.</summary>
+        private void Daylight(PlaceBuilding b, bool on)
+        {
+            if (b.Underground || b.Roof == null) return;
+            for (var up = b.transform.parent; up != null; up = up.parent) if (up.TryGetComponent<PlaceBuilding>(out _)) return;   // (a map over or under the ground draws its own)
+            var roof = b.Roof.GetComponentsInChildren<Renderer>(true);
+            if (!_shades.TryGetValue(b, out var shade))
+            {
+                if (!on || roof.Length == 0) return;
+                var go = new GameObject("roof_shade") { hideFlags = HideFlags.DontSave }; go.transform.SetParent(b.transform, false);
+                go.AddComponent<Unity.AI.Navigation.NavMeshModifier>().ignoreFromBuild = true;   // (nobody walks on it)
+                go.AddComponent<MeshFilter>().sharedMesh = Hatches(b.Footprint, b.Height);
+                shade = go.AddComponent<MeshRenderer>();
+                shade.sharedMaterial = roof[0].sharedMaterial; shade.shadowCastingMode = ShadowCastingMode.ShadowsOnly;
+                _shades[b] = shade;
+            }
+            shade.enabled = on;
+            foreach (var r in roof) if (r != null) r.forceRenderingOff = on;
+        }
+
+        /// <summary>What comes back off a sunlit floor: one light without a shadow over the middle of the room, by day.</summary>
+        private void Bounce()
+        {
+            var day = Inside != null && !Inside.Underground ? 1f - Shader.GetGlobalFloat(NightId) : 0f;
+            if (day <= 0.02f) { if (_bounce != null) _bounce.enabled = false; return; }
+            if (_bounce == null)
+            {
+                _bounce = new GameObject("daylight") { hideFlags = HideFlags.DontSave }.AddComponent<Light>(); _bounce.transform.SetParent(transform, false);
+                _bounce.type = LightType.Point; _bounce.shadows = LightShadows.None; _bounce.color = new Color(1f, 0.93f, 0.82f);
+            }
+            var box = Inside.WorldBounds; var reach = Mathf.Clamp(Mathf.Max(box.size.x, box.size.z) * 0.75f, 5f, 16f);
+            _bounce.enabled = true; _bounce.range = reach; _bounce.intensity = day * (1.2f + reach * 0.45f);
+            _bounce.transform.position = new Vector3(box.center.x, box.min.y + 0.5f + Mathf.Clamp(reach * 0.35f, 2.4f, 4.5f), box.center.z);
+        }
+
+        private void Show(PlaceBuilding b, bool on)
+        {
+            Daylight(b, !on);
             foreach (var t in new[] { b.Roof, b.Fittings })
             {
                 if (t == null) continue;
@@ -166,6 +237,8 @@ namespace SecondFace.Game.World
             WorldView.SetUnderground(!on, lit);
         }
 
+        private void OnDestroy() { foreach (var s in _shades.Values) if (s != null && s.TryGetComponent<MeshFilter>(out var f)) Destroy(f.sharedMesh); }
+
         private void OnDisable()
         {
             if (_below) Surface(true);
@@ -173,7 +246,7 @@ namespace SecondFace.Game.World
             _aloft = null;
             foreach (var b in _open) if (b != null) Show(b, true);
             _open.Clear();
-            Inside = null;
+            Inside = null; Bounce();
             if (_owner == this) { Shader.SetGlobalVector(CutMax, Vector4.zero); _owner = null; }
         }
     }
