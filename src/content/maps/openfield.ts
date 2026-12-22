@@ -1908,18 +1908,27 @@ export const openfield: MapDef = {
       y: 9,
       facing: 2,
       if: {
-        not: {
-          any: [
-            {
-              flag: "ln_people",
-              eq: "removed"
-            },
-            {
-              flag: "ln_people",
-              eq: "relocated"
+        all: [
+          {
+            not: {
+              any: [
+                {
+                  flag: "ln_people",
+                  eq: "removed"
+                },
+                {
+                  flag: "ln_people",
+                  eq: "relocated"
+                }
+              ]
             }
-          ]
-        }
+          },
+          {
+            not: {
+              flag: "of_tobias_gone"
+            }
+          }
+        ]
       }
     },
     {
@@ -2581,6 +2590,70 @@ export const openfield: MapDef = {
       dialogue: "d_ln_calla",
       if: {
         all: [
+          {
+            all: [
+              {
+                flag: "ln_called"
+              },
+              {
+                not: {
+                  flag: "ln_done"
+                }
+              }
+            ]
+          },
+          {
+            flag: "ln_calla",
+            eq: "freed"
+          },
+          {
+            not: {
+              any: [
+                {
+                  flag: "ln_openfield",
+                  eq: "evicted"
+                },
+                {
+                  flag: "ln_openfield",
+                  eq: "guild"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      def: "npc_sh_05",
+      id: "npc_sh_05_of",
+      x: 33,
+      y: 16,
+      facing: 2,
+      schedule: [
+        {
+          from: 22,
+          to: 5,
+          spot: "hall_door",
+          activity: "sleep"
+        }
+      ],
+      dialogue: "d_ln_calla",
+      if: {
+        all: [
+          {
+            not: {
+              all: [
+                {
+                  flag: "ln_called"
+                },
+                {
+                  not: {
+                    flag: "ln_done"
+                  }
+                }
+              ]
+            }
+          },
           {
             flag: "ln_calla",
             eq: "freed"

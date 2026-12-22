@@ -125,7 +125,7 @@ export const d_hs_saba: DialogueDef = {
       text: '"His paper crossed the line after the winter. The cough took two months\' tally. You go to the Weighhouse when you cross the line; they weigh you and offer you service, and service clears it all, and the family gets a settlement." She says it like a lesson. "He went on a Tuesday. On the Friday the pay office gave me forty scrip and his boots, cleaned. Nobody comes back from service. Everybody says they\'re in the gardens." She looks at the notice. "He would have written."',
       again: '"He would have written."',
       effects: [{ learn: 'hs_saba_boots' }, { learn: 'hs_service_rumour' }],
-      options: [{ id: 'saba.boots.ask', text: 'Can I see the boots?', next: 'boots' }, { text: 'Something else.', next: 'again' }],
+      options: [{ id: 'saba.boots.ask', once: true, text: 'Can I see the boots?', next: 'boots' }, { text: 'Something else.', next: 'again' }],
     },
     boots: {
       text: 'She brings them out of the shack: a miner\'s boots resoled twice, cleaner than any boot on the slope. "Take them," she says. "Find out. I can\'t look at them." Inside the left tongue there is a printed tag. You read it twice: 9-1182 — EFFECTS — RETURN TO KIN.',

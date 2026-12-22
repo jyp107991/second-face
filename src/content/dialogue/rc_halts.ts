@@ -243,7 +243,8 @@ export const d_rc_tower: DialogueDef = {
       speaker: 'npc_rc_11',
       text: 'Inside the tank\'s dry drum, by one candle: twelve people on blankets, a bucket, a water can, a pile of bread. A broad man with a cropped head stands between you and them. "Yaw Boateng," he says. "We were bought at the Ninebridge block, all of us, and put in a car to go up the Line, and a woman in orange opened the car at a cutting and said run. So we ran here." He holds out a sheaf of paper. "This is what we are. Read it, if you can read."',
       again: 'Yaw, between you and the eleven.',
-      effects: [{ learn: 'rc_tower_inside' }, { lead: 'l_rc_tower' }, { lead: 'l_rc_intake' }, { give: 'k_rc_paper' }, { quest: 'q_rc_stock', start: true }],
+      effects: [{ learn: 'rc_tower_inside' }, { lead: 'l_rc_tower' }, { lead: 'l_rc_intake' }, { quest: 'q_rc_stock', start: true }],
+      passives: [{ if: { not: { item: 'k_rc_paper' } }, label: 'the sheaf', text: 'Twelve sheets of the Concern\'s paper. A name on each, a number, and a price paid.', effects: [{ give: 'k_rc_paper' }] }],
       interject: [
         { companion: TAMSIN, text: 'Tamsin stands just inside the hatch, looking at the curved steel wall and the candle and the twelve faces, and does not say anything at all for a while. Then: "I know a room like this," she says. "Sixty people and a machine. You don\'t get used to it. You get used to not getting used to it."', effects: [A(TAMSIN, 3)] },
         { companion: WREN, text: 'Wren is down on her heels by the nearest blanket before anyone can stop her, looking at faces, one after another, and then she stands up. "No," she says, to nobody, and her voice is quite ordinary. "Not here."' },

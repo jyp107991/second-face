@@ -171,7 +171,7 @@ md_ring = {
         {'def': 'npc_dr_05', 'x': 18, 'y': 4, 'facing': 2, 'if': {'not': {'flag': 'dr_leven_burned'}}},
         {'def': 'npc_dr_06', 'x': 52, 'y': 22, 'facing': 2},
         {'def': 'npc_dr_07', 'x': 49, 'y': 34, 'facing': 1, 'if': {'not': {'flag': 'dr_sami', 'eq': 'pits'}}},
-        {'def': 'npc_dr_07', 'id': 'npc_dr_07_pits', 'x': 15, 'y': 51, 'facing': 0, 'schedule': [], 'if': {'flag': 'dr_sami', 'eq': 'pits'}},
+        {'def': 'npc_dr_07', 'id': 'npc_dr_07_pits', 'x': 15, 'y': 51, 'facing': 0, 'schedule': [{'from': 21, 'to': 6, 'activity': 'away'}], 'if': {'flag': 'dr_sami', 'eq': 'pits'}},
         {'def': 'npc_dr_g1', 'x': 60, 'y': 6, 'facing': 2},
         # Act 3 (B6b): Nine hidden from its recall on the halt's bench, its back to the turnstile's lens, until fetched; (B6l) it
         # steps off the bench once the Ledger's card has come (a3_summoned, AT_CLOSE's flag in src/content/world/a3_conds.ts) and

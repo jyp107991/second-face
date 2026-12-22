@@ -274,7 +274,7 @@ npcs = [
     {'def': 'npc_dk_h2', 'x': 47, 'y': 39, 'facing': 0, 'schedule': [], 'if': ALL(F('dk_crane', 'black'), NOT(F('dk_black')), HOURS(4, 10))},
     {'def': 'npc_dk_h3', 'x': 50, 'y': 38, 'facing': 0, 'schedule': [], 'if': ALL(F('dk_crane', 'black'), ANY(NOT(F('dk_black')), F('dk_breakers_fight')), HOURS(4, 10))},
     # a factor the shore put off: sent back to a desk under the Harbour Master (B5b, Oil on the Water)
-    {'def': 'npc_ds_04', 'id': 'npc_ds_04_carrick', 'x': 70, 'y': 21, 'facing': 3, 'schedule': [], 'dialogue': 'd_dk_thorne', 'if': F('ds_thorne', 'fled')},
+    {'def': 'npc_ds_04', 'id': 'npc_ds_04_carrick', 'x': 70, 'y': 21, 'facing': 3, 'dialogue': 'd_dk_thorne', 'if': F('ds_thorne', 'fled')},
     # the Long Night (B5d): the city's warden car run straight through on the guild's green, at the buffer, waiting for the van
     {'def': 'npc_sh_05', 'id': 'ln_calla_dk', 'x': 61, 'y': 9, 'facing': 3, 'schedule': [], 'dialogue': 'd_ln_carrick', 'if': ALL(F('ln_car', 'carrick'), NOT(F('ln_calla')))},
     {'def': 'npc_ln_e1', 'x': 62, 'y': 10, 'facing': 3, 'if': ALL(F('ln_car', 'carrick'), NOT(F('ln_calla')))},
@@ -309,12 +309,12 @@ B6K_NPCS = [
     # Tamsin, who walked behind the car from Knock, against its wheel
     {'def': 'npc_c9_03', 'id': 'npc_c9_03_buffer', 'x': 63, 'y': 10, 'facing': 0, 'schedule': [], 'dialogue': 'd_a3_tam_after', 'if': ALL(TAM_STOOD, PLATFORM_OPEN)},
     # walked: in front of the Boxes (the court, the Stand), or aboard the Benguela Star by its crew books (the cradle)
-    {'def': 'npc_c9_01', 'id': 'npc_c9_01_carrick', 'x': 66, 'y': 35, 'facing': 2, 'schedule': [], 'dialogue': 'd_a3_ck_ines', 'if': ALL(WALKED, NOT(BY_CRADLE))},
-    {'def': 'npc_c9_r4', 'id': 'npc_c9_r4_carrick', 'x': 48, 'y': 47, 'facing': 2, 'schedule': [], 'dialogue': 'd_a3_ck_effie', 'if': ALL(WALKED, NOT(BY_CRADLE))},
-    {'def': 'npc_c9_03', 'id': 'npc_c9_03_carrick', 'x': 68, 'y': 35, 'facing': 2, 'schedule': [], 'dialogue': 'd_a3_tam_after', 'if': ALL(TAM_STOOD, WALKED, NOT(BY_CRADLE))},
-    {'def': 'npc_c9_01', 'id': 'npc_c9_01_hulls', 'x': 9, 'y': 7, 'facing': 1, 'schedule': [], 'dialogue': 'd_a3_ck_ines', 'if': ALL(WALKED, BY_CRADLE)},
-    {'def': 'npc_c9_r4', 'id': 'npc_c9_r4_hulls', 'x': 13, 'y': 4, 'facing': 2, 'schedule': [], 'dialogue': 'd_a3_ck_effie', 'if': ALL(WALKED, BY_CRADLE)},
-    {'def': 'npc_c9_03', 'id': 'npc_c9_03_hulls', 'x': 11, 'y': 9, 'facing': 0, 'schedule': [], 'dialogue': 'd_a3_tam_after', 'if': ALL(TAM_STOOD, WALKED, BY_CRADLE)},
+    {'def': 'npc_c9_01', 'id': 'npc_c9_01_carrick', 'x': 66, 'y': 35, 'facing': 2, 'schedule': [{'from': 22, 'to': 6, 'spot': 'bunk', 'activity': 'sleep'}], 'dialogue': 'd_a3_ck_ines', 'if': ALL(WALKED, NOT(BY_CRADLE))},
+    {'def': 'npc_c9_r4', 'id': 'npc_c9_r4_carrick', 'x': 48, 'y': 47, 'facing': 2, 'schedule': [{'from': 22, 'to': 5, 'spot': 'bunk', 'activity': 'sleep'}], 'dialogue': 'd_a3_ck_effie', 'if': ALL(WALKED, NOT(BY_CRADLE))},
+    {'def': 'npc_c9_03', 'id': 'npc_c9_03_carrick', 'x': 68, 'y': 35, 'facing': 2, 'schedule': [{'from': 22, 'to': 6, 'spot': 'bunk', 'activity': 'sleep'}], 'dialogue': 'd_a3_tam_after', 'if': ALL(TAM_STOOD, WALKED, NOT(BY_CRADLE))},
+    {'def': 'npc_c9_01', 'id': 'npc_c9_01_hulls', 'x': 9, 'y': 7, 'facing': 1, 'schedule': [{'from': 22, 'to': 6, 'activity': 'away'}], 'dialogue': 'd_a3_ck_ines', 'if': ALL(WALKED, BY_CRADLE)},
+    {'def': 'npc_c9_r4', 'id': 'npc_c9_r4_hulls', 'x': 13, 'y': 4, 'facing': 2, 'schedule': [{'from': 22, 'to': 6, 'activity': 'away'}], 'dialogue': 'd_a3_ck_effie', 'if': ALL(WALKED, BY_CRADLE)},
+    {'def': 'npc_c9_03', 'id': 'npc_c9_03_hulls', 'x': 11, 'y': 9, 'facing': 0, 'schedule': [{'from': 22, 'to': 6, 'activity': 'away'}], 'dialogue': 'd_a3_tam_after', 'if': ALL(TAM_STOOD, WALKED, BY_CRADLE)},
 ]
 npcs += B6K_NPCS
 

@@ -1,6 +1,7 @@
 import type { DialogueDef, OptionDef } from '../../engine/dialogue/dialogue';
 import type { Cond, Effect } from '../../engine/world/logic';
 import { LEASHED } from '../chrome/catalogue';
+import { payFirst } from './first';
 
 /**
  * The Skirts under Halcyon (B4a): the place, the Cave-In (Six East) and the Shift's strike (No Lamps Down), the gallery
@@ -143,7 +144,7 @@ export const d_hs_cage: DialogueDef = {
       effects: [{ learn: 'hs_cage_seen' }],
       options: [
         { id: 'cage.ride', text: '(Ride down.)', if: CAR_RUNS, effects: DOWN, exit: true, repeat: true },
-        { id: 'cage.kes', text: '(Kes puts two fingers on the brake housing. "Ten seconds. Nobody saw that.")', if: { all: [KES_IN, SHIFT_OPEN] }, effects: [...DOWN, K(1)], exit: true, repeat: true },
+        ...payFirst({ id: 'cage.kes', text: '(Kes puts two fingers on the brake housing. "Ten seconds. Nobody saw that.")', if: { all: [KES_IN, SHIFT_OPEN] }, effects: [...DOWN], exit: true, repeat: true }, [K(1)], 'hs_kes_brake'),
         { id: 'cage.sneak', text: '(Slip past the sleeping guard and work the winch yourself.)', if: { all: [NIGHT, SHIFT_OPEN, { not: { inParty: KES } }] }, check: { skill: 'stealth', dc: 45 }, next: 'winch', fail: 'woke', repeat: true },
         { id: 'cage.talk', text: 'The Concern will want the pillar log before the Shift gets it. Let me go down and bring it.', if: { all: [{ not: NIGHT }, SHIFT_OPEN] }, check: { skill: 'speech', dc: 50, mods: [{ if: { flag: 'hs_bell_met' }, dc: -10, why: 'the Contract Office has your name: the greys have heard it' }, { if: LEASHED, dc: -5, why: 'their lens reads Concern chrome in you' }] }, effects: DOWN, exit: true, fail: 'no', once: true },
         { id: 'cage.pay', text: '(Fold forty Tolls into the nearer one\'s glove.)', if: { all: [{ not: NIGHT }, SHIFT_OPEN, TOLLS(40)] }, effects: [{ take: 'tolls', count: 40 }, ...DOWN], exit: true, repeat: true },

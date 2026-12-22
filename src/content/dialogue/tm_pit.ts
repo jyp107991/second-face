@@ -363,7 +363,7 @@ export const d_tm_desmond: DialogueDef = {
       again: 'Desmond, watching the col.',
       options: [
         { id: 'desmond.taken2', text: 'The names on the board.', if: { not: { seen: 'desmond.taken' } }, next: 'taken' },
-        { id: 'desmond.family2', text: 'Who are you waiting for?', if: { all: [{ not: { seen: 'desmond.family' } }, { not: FAMILY_IN }] }, next: 'family' },
+        { id: 'desmond.family2', text: 'Who are you waiting for?', if: { all: [{ not: { seen: 'desmond.family' } }, { not: FAMILY_IN }, { not: { flag: 'tm_desmond_asked' } }] }, next: 'family' },
         { id: 'desmond.word', text: 'If I make the one who\'s been telling the greys stop, will you stand by them?', if: { all: [KNOWS_BOSS, OPEN, { not: { knows: 'tm_desmond_word' } }] }, next: 'word' },
         bye,
       ],
@@ -379,7 +379,7 @@ export const d_tm_desmond: DialogueDef = {
       text: '"A woman and her boy. Chinwe Nnadi. The pay office wrote her over the line and she went to the Weighhouse to be weighed and came out and ran." He looks up the path. "The Shift\'s sending her over the col. She\'ll be in the hut on the saddle by night, and she won\'t come down to anyone but me, and I can\'t bring her: the greys know my face, and they know the path. I need somebody they don\'t know." He looks at you. "Nobody\'s come down alive this year."',
       again: '"Nobody\'s come down alive this year."',
       options: [
-        { id: 'desmond.family.yes', text: 'I\'ll bring them down.', effects: [{ set: 'tm_family_due' }, { set: 'tm_desmond_asked' }, A(ASH, 2)], next: 'yes' },
+        { id: 'desmond.family.yes', text: 'I\'ll bring them down.', if: { not: { flag: 'tm_desmond_asked' } }, effects: [{ set: 'tm_family_due' }, { set: 'tm_desmond_asked' }, A(ASH, 2)], next: 'yes' },
         { text: 'Not yet.', next: 'again' },
       ],
     },

@@ -2,6 +2,7 @@ import type { DialogueDef, NodeDef, OptionDef } from '../../engine/dialogue/dial
 import type { Cond, Effect } from '../../engine/world/logic';
 import { LEASHED } from '../chrome/catalogue';
 import { A, ASH, ILYA, K, KES, KES_IN, NINE, ODILE, SHIFT_BROKEN, SHIFT_WON, TAMSIN, TOLLS, WREN, bye, leave } from './hs_skirts';
+import { payFirst } from './first';
 
 /**
  * Halcyon (B4b), the top of the hill: the top station and the gate (beat 16's four ways in), the service yard and the
@@ -321,7 +322,7 @@ export const d_hc_tunnel: DialogueDef = {
     kes: {
       text: 'Kes puts her palm on the lens like somebody greeting a dog she knows. Something clicks in the door. "I keep this one," she says. "Well. I keep the thing that keeps it." The iron door swings in on the dark. "Mind the ladder. Obviously."',
       again: 'The door, open for Kes.',
-      options: [{ id: 'tun.in.kes', text: '(Up into the gardens.)', effects: [...ENTER('tunnel'), GOTO('hc_terrace', 'tunnel'), K(2)], exit: true }],
+      options: [...payFirst({ id: 'tun.in.kes', text: '(Up into the gardens.)', effects: [...ENTER('tunnel'), GOTO('hc_terrace', 'tunnel')], exit: true }, [K(2)], 'hc_kes_lens')],
     },
     turned: {
       text: 'The lens looks at you twice. One of the greys at the door puts out an arm, not hard, the way you stop a cart. "Card." You have none. "Not on the list, not in the line." The line closes up past you and goes in, and the iron door shuts on it, and the sun comes up on you standing in a yard full of barrows.',

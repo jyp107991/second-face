@@ -604,7 +604,13 @@ export const rc_halt_w: MapDef = {
       x: 35,
       y: 15,
       facing: 2,
-      schedule: [],
+      schedule: [
+        {
+          from: 22,
+          to: 5,
+          activity: "away"
+        }
+      ],
       if: {
         all: [
           {
@@ -644,7 +650,13 @@ export const rc_halt_w: MapDef = {
       x: 22,
       y: 15,
       facing: 2,
-      schedule: [],
+      schedule: [
+        {
+          from: 22,
+          to: 6,
+          activity: "away"
+        }
+      ],
       if: {
         any: [
           {

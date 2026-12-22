@@ -536,7 +536,7 @@ export const GLASS_LAYS: Lay[] = [
         again: `"Ask me what I'd teach them now."`,
         options: [
           {
-            id: 'sq.parveen.ask', text: `Matei's two are on that line. They can't read the board either.`,
+            id: 'sq.parveen.ask', text: `Matei's two are on that line. They can't read the board either.`, if: NOT(KN('sq_parveen_yes')),
             check: { skill: 'speech', dc: 55, mods: [{ if: { seen: 'parveen.dress' }, dc: -20, why: 'you dressed her hands and did not talk while you did it' }, { if: { seen: 'parveen.dress2' }, dc: -20, why: 'you dressed her hands and did not talk while you did it' }, { if: KN('an_parveen_told'), dc: -15, why: 'she has told you about the door' }, { if: KN('sq_office_letters'), dc: -10, why: 'you can tell her what the office wrote' }] },
             effects: [{ learn: 'sq_parveen_yes' }, { xp: 60 }], next: 'sq_teach_yes', fail: 'sq_teach_no',
           },

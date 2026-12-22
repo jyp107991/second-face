@@ -228,7 +228,7 @@ export const d_rc_whitlock: DialogueDef = {
       text: '"Nobody has to decide anything today," Whitlock says pleasantly, as you come in.',
       again: 'Whitlock, pleasantly.',
       options: [
-        { id: 'whitlock.engine2', text: 'The engine.', if: { not: { seen: 'whitlock.engine' } }, next: 'engine' },
+        { id: 'whitlock.engine2', once: true, text: 'The engine.', if: { not: { seen: 'whitlock.engine' } }, next: 'engine' },
         { id: 'whitlock.property2', text: 'What other property?', if: { not: { seen: 'whitlock.property' } }, next: 'property' },
         { id: 'whitlock.leash', text: 'Dorcas\'s board wasn\'t old. You switched it off.', if: { all: [{ knows: 'rc_leashed_known' }, { not: { seen: 'whitlock.leash' } }] }, next: 'leash' },
         { id: 'whitlock.buy', text: 'The paper on those twelve. What does it cost?', if: { all: [{ knows: 'rc_tower_inside' }, { not: { flag: 'rc_stock' } }] }, next: 'buy' },

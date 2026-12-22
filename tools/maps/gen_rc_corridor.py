@@ -349,8 +349,8 @@ npcs = [
     {'def': 'npc_rc_02', 'x': 24, 'y': 8, 'facing': 2, 'if': {'all': [CHELA_HERE, {'not': CHELA_AT_OPENFIELD}]}},
     {'def': 'npc_rc_03', 'x': 22, 'y': 9, 'facing': 2, 'if': ABE_HERE},
     {'def': 'npc_rc_10', 'x': 40, 'y': 23, 'facing': 0},
-    {'def': 'npc_rc_11', 'x': 35, 'y': 15, 'facing': 2, 'schedule': [], 'if': {'all': [FREED, {'not': {'all': [{'flag': 'ln_called'}, {'not': {'flag': 'ln_done'}}, {'flag': 'ln_came_twelve'}]}}]}},
-    {'def': 'npc_rc_12', 'x': 22, 'y': 15, 'facing': 2, 'schedule': [], 'if': {'any': [FREED, {'flag': 'rc_joaquin', 'eq': 'home'}]}},
+    {'def': 'npc_rc_11', 'x': 35, 'y': 15, 'facing': 2, 'schedule': [{'from': 22, 'to': 5, 'activity': 'away'}], 'if': {'all': [FREED, {'not': {'all': [{'flag': 'ln_called'}, {'not': {'flag': 'ln_done'}}, {'flag': 'ln_came_twelve'}]}}]}},
+    {'def': 'npc_rc_12', 'x': 22, 'y': 15, 'facing': 2, 'schedule': [{'from': 22, 'to': 6, 'activity': 'away'}], 'if': {'any': [FREED, {'flag': 'rc_joaquin', 'eq': 'home'}]}},
     # the Long Night (B5d): the city's warden car with the order's first name in it, held at the platform road
     {'def': 'npc_sh_05', 'id': 'ln_calla_wh', 'x': 12, 'y': 14, 'facing': 2, 'schedule': [], 'dialogue': 'd_ln_car', 'if': {'all': [{'flag': 'ln_car', 'eq': 'west_halt'}, {'not': {'flag': 'ln_calla'}}]}},
     {'def': 'npc_ln_e1', 'x': 11, 'y': 15, 'facing': 1, 'if': {'all': [{'flag': 'ln_car', 'eq': 'west_halt'}, {'not': {'flag': 'ln_calla'}}]}},

@@ -1641,7 +1641,14 @@ export const shale: MapDef = {
       x: 14,
       y: 16,
       facing: 2,
-      schedule: [],
+      schedule: [
+        {
+          from: 0,
+          to: 8,
+          spot: "home_b",
+          activity: "sleep"
+        }
+      ],
       dialogue: "d_kn_linnet_shale",
       if: {
         all: [

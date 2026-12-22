@@ -3346,7 +3346,13 @@ export const c9_mouth: MapDef = {
       y: 38,
       facing: 0,
       dialogue: "d_a3_ap_ines",
-      schedule: [],
+      schedule: [
+        {
+          from: 22,
+          to: 5,
+          activity: "away"
+        }
+      ],
       if: {
         flag: "a3_c9",
         eq: "opened"
@@ -3359,7 +3365,13 @@ export const c9_mouth: MapDef = {
       y: 40,
       facing: 2,
       dialogue: "d_a3_ap_wes",
-      schedule: [],
+      schedule: [
+        {
+          from: 22,
+          to: 6,
+          activity: "away"
+        }
+      ],
       if: {
         flag: "a3_c9",
         eq: "opened"
@@ -3372,7 +3384,13 @@ export const c9_mouth: MapDef = {
       y: 37,
       facing: 3,
       dialogue: "d_a3_ap_ola",
-      schedule: [],
+      schedule: [
+        {
+          from: 21,
+          to: 6,
+          activity: "away"
+        }
+      ],
       if: {
         flag: "a3_c9",
         eq: "opened"
@@ -3385,7 +3403,13 @@ export const c9_mouth: MapDef = {
       y: 7,
       facing: 0,
       dialogue: "d_a3_ap_effie",
-      schedule: [],
+      schedule: [
+        {
+          from: 22,
+          to: 6,
+          activity: "away"
+        }
+      ],
       if: {
         flag: "a3_c9",
         eq: "opened"

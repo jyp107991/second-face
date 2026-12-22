@@ -1,6 +1,7 @@
 import type { DialogueDef } from '../../engine/dialogue/dialogue';
 import type { Cond, Effect } from '../../engine/world/logic';
 import { A, ASH, BAG, DEC, ILYA, KES, LOW_WATER, NEWS, NIGHT, NINE, ODILE, TAMSIN, TOLLS, WREN, bye, diveOptions, leave } from './ds_stilts';
+import { payFirst } from './first';
 
 /**
  * The Drowned Shore (B5b), offshore and on the road: the Rigs (Hum's keeper and crew, the board, the moonpool hatch, Lean's
@@ -385,7 +386,7 @@ export const d_ds_barge: DialogueDef = {
       again: 'The barge loads in the dark.',
       interject: [{ companion: ILYA, text: 'Ilya, very low: "Three. Shotgun on the roof, revolver by the hose, the third\'s got a knife and no stomach for it." He counts again. "Right."' }],
       options: [
-        { id: 'barge.fight', text: '(Come at the barge.)', effects: [{ set: 'ds_barge_fight' }, { rep: { faction: 'tollmen', respect: -15, fear: 10 } }, DEC('ds_barge_fight', 'I came at the guild\'s night barge at Blackcap.'), { event: 'combat' }], exit: true },
+        ...payFirst({ id: 'barge.fight', text: '(Come at the barge.)', effects: [{ set: 'ds_barge_fight' }, DEC('ds_barge_fight', 'I came at the guild\'s night barge at Blackcap.'), { event: 'combat' }], exit: true }, [{ rep: { faction: 'tollmen', respect: -15, fear: 10 } }], 'ds_barge_fight'),
         leave,
       ],
     },
@@ -412,7 +413,7 @@ export const d_ds_silas: DialogueDef = {
       again: '"Off my jetty."',
       options: [
         { id: 'silas.load', text: 'Whose oil is that?', next: 'load' },
-        { id: 'silas.bribe', text: 'Twenty Tolls to look at your manifest.', if: TOLLS(20), check: { skill: 'barter', dc: 50 }, effects: [{ take: 'tolls', count: 20 }, { give: 'k_ds_manifest' }], next: 'bribed', fail: 'no' },
+        { id: 'silas.bribe', text: 'Twenty Tolls to look at your manifest.', if: { all: [TOLLS(20), { not: { item: 'k_ds_manifest' } }] }, check: { skill: 'barter', dc: 50 }, effects: [{ take: 'tolls', count: 20 }, { give: 'k_ds_manifest' }], next: 'bribed', fail: 'no' },
         leave,
       ],
     },

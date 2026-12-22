@@ -1083,7 +1083,13 @@ export const md_ring: MapDef = {
       x: 15,
       y: 51,
       facing: 0,
-      schedule: [],
+      schedule: [
+        {
+          from: 21,
+          to: 6,
+          activity: "away"
+        }
+      ],
       if: {
         flag: "dr_sami",
         eq: "pits"

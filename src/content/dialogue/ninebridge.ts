@@ -3,6 +3,7 @@ import type { Cond, Effect } from '../../engine/world/logic';
 import { QUESTS } from '../quests';
 import { ODILE_PRICE_NODES, ODILE_PRICE_START } from './a3_fire_ii';
 import { SARR_TERMS_NODES, SARR_TERMS_START } from './a3_close';
+import { payFirst } from './first';
 
 /**
  * Ninebridge: the guild's Exchange on the broken bridge. The toll at the sandbags, the porters sitting down
@@ -60,7 +61,7 @@ const SELL_NODES: Record<string, NodeDef> = {
         { decision: { id: 'nb_shale_sold', text: 'I sold the Exchange a count of everything Shale has, and took the line about the outriders for it.' } },
         { news: { tag: 'shale_counted', text: 'the guild\'s cart came into Shale knowing to the bucket what was in the tank; somebody had told it', valence: -10, size: 6, at: 'shale' } },
       ], next: 'sell_line' },
-      { id: 'sell.back', text: '(Take the sheet out from under the pen, and tear it across.)', effects: [{ time: 60 }, { trust: { npc: 'npc_nb_06', by: 10 } }], next: 'sell_torn' },
+      ...payFirst({ id: 'sell.back', text: '(Take the sheet out from under the pen, and tear it across.)', effects: [{ time: 60 }], next: 'sell_torn' }, [{ trust: { npc: 'npc_nb_06', by: 10 } }], 'nb_sheet_torn'),
     ],
   },
   sell_line: {
@@ -463,8 +464,8 @@ export const d_nb_odile: DialogueDef = {
       options: [
         { id: 'odile.who.again', text: 'Who are you?', if: { not: { seen: 'odile.who' } }, next: 'who' },
         { id: 'odile.exchange.again', text: 'What does the Exchange sell?', if: { not: { seen: 'odile.exchange' } }, next: 'exchange' },
-        { id: 'odile.map.again', text: '(Show her the map.)', if: { all: [{ item: 'k_map' }, { not: { seen: 'odile.map' } }] }, next: 'map' },
-        { id: 'odile.packet.again', text: '(Show her the packet, sealed.)', if: { all: [{ item: 'k_packet' }, { not: { seen: 'odile.packet' } }] }, next: 'packet' },
+        { id: 'odile.map.again', once: true, text: '(Show her the map.)', if: { all: [{ item: 'k_map' }, { not: { seen: 'odile.map' } }] }, next: 'map' },
+        { id: 'odile.packet.again', once: true, text: '(Show her the packet, sealed.)', if: { all: [{ item: 'k_packet' }, { not: { seen: 'odile.packet' } }] }, next: 'packet' },
         { id: 'odile.paid.again', text: 'Who paid for the riders at Tollhouse 9?', if: { all: [{ quest: 'q_a2_ninebridge' }, { not: { seen: 'odile.paid' } }] }, next: 'paid' },
         { id: 'odile.join.again', text: 'Come with me.', if: { flag: 'odile_offer' }, next: 'join' },
         bye,
@@ -888,7 +889,7 @@ export const d_nb_clerk: DialogueDef = {
         bye,
       ],
     },
-    again: { text: '"Lots are on the board."', again: 'She writes a line and waits for you to say what you want, the way the floor does.', options: [{ id: 'rook.what.again', text: 'What is it you sell?', if: { not: { seen: 'rook.what' } }, next: 'what' }, { id: 'rook.protection.again', text: 'The protection account.', if: { all: [{ quest: 'q_a2_ninebridge' }, { not: { seen: 'rook.protection' } }] }, next: 'protection' }, { id: 'rook.leak.again', text: 'You\'re copying paper.', if: { all: [{ knows: 'nb_rook_leak' }, { not: { seen: 'rook.leak' } }] }, next: 'leak' }, { id: 'rook.trade.again', text: 'I\'ve no coin for the Grand Factor. What else does the floor take?', if: { all: [SELL_ASK, { knows: 'nb_ledgers_desk' }] }, next: 'desk' }, { id: 'rook.line', text: 'The line. You said you\'d get it.', if: { all: [{ flag: 'nb_rook_deal' }, { not: { item: 'k_exchange_line' } }, { not: { knows: 'nb_paid_truth' } }] }, next: 'line' }, { id: 'rook.sell.again', text: 'I\'ve a debt contract to sell.', if: { item: 'k_sable_contract' }, next: 'sell_contract' }, { id: 'rook.case.again', text: '(Put the sealed case on the desk.) From the board at Old Market.', if: GIG_CASE, effects: GIG_CASE_DONE, next: 'case' }, bye] },
+    again: { text: '"Lots are on the board."', again: 'She writes a line and waits for you to say what you want, the way the floor does.', options: [{ id: 'rook.what.again', text: 'What is it you sell?', if: { not: { seen: 'rook.what' } }, next: 'what' }, { id: 'rook.protection.again', text: 'The protection account.', if: { all: [{ quest: 'q_a2_ninebridge' }, { not: { seen: 'rook.protection' } }] }, next: 'protection' }, { id: 'rook.leak.again', text: 'You\'re copying paper.', if: { all: [{ knows: 'nb_rook_leak' }, { not: { seen: 'rook.leak' } }, { not: { any: [{ flag: 'nb_rook_deal' }, { flag: 'nb_rook_kept' }, { flag: 'nb_rook_told' }] } }] }, next: 'leak' }, { id: 'rook.trade.again', text: 'I\'ve no coin for the Grand Factor. What else does the floor take?', if: { all: [SELL_ASK, { knows: 'nb_ledgers_desk' }] }, next: 'desk' }, { id: 'rook.line', text: 'The line. You said you\'d get it.', if: { all: [{ flag: 'nb_rook_deal' }, { not: { item: 'k_exchange_line' } }, { not: { knows: 'nb_paid_truth' } }] }, next: 'line' }, { id: 'rook.sell.again', text: 'I\'ve a debt contract to sell.', if: { item: 'k_sable_contract' }, next: 'sell_contract' }, { id: 'rook.case.again', text: '(Put the sealed case on the desk.) From the board at Old Market.', if: GIG_CASE, effects: GIG_CASE_DONE, next: 'case' }, bye] },
     case: { text: 'She does not open it. She does not ask. A receipt comes across the desk already written, as if the case had been expected since morning: RECEIVED — EXCHANGE FLOOR — ONE CASE, SEALED. "Tell the hatch it still ticks," she says, not looking up. "They like to know."', effects: [{ learn: 'nb_case_received' }], options: [bye] },
     case_new: { text: 'The new clerk weighs it, listens to it, and puts it under the desk without a receipt. "Half-Price\'s," he says, to the board. "Tell the hatch the floor has it."', options: [bye] },
     what: { text: '"Futures. A sealed sheet says what happens at a place on a date. You buy it, you\'re on the right side of the date. You don\'t open it; opened, it\'s news, and news is free." She says it like the rates. "Where they come from is not a floor question."', effects: [{ learn: 'nb_futures' }, { lead: 'l_futures' }], options: [bye] },
@@ -1194,7 +1195,7 @@ export const d_nb_fen: DialogueDef = {
         bye,
       ],
     },
-    again: { text: [{ if: { any: [{ flag: 'nb_sable_bought' }, { flag: 'nb_sable_fen' }] }, text: '"Lot four\'s off the board." The voice, cheerful. The hands, on the counter. "Lot five, a mechanic."' }, { text: '"Lot four. Sixty opens it."' }], again: 'He says a sum to the crowd and waits for you between lots.', options: [{ id: 'fen.four.again', text: 'Lot four.', if: { not: { seen: 'fen.four' } }, next: 'four' }, { id: 'fen.bid.again', text: '(Bid.) Sixty.', if: { all: [{ item: 'tolls', count: 60 }, { not: { item: 'k_sable_contract' } }, { not: { flag: 'nb_sable_bought' } }, { not: { flag: 'nb_sable_fen' } }] }, next: 'bid' }, { id: 'fen.hate.again', text: 'You hate this.', if: { all: [{ knows: 'fen_hates_it' }, { not: { seen: 'fen.hate' } }] }, check: { skill: 'speech', dc: 40 }, next: 'hate_ok', fail: 'hate_no' }, { id: 'fen.let.again', text: '(Let it go.)', if: { all: [{ not: { flag: 'nb_sable_bought' } }, { not: { flag: 'nb_sable_fen' } }] }, next: 'let_go' }, { id: 'fen.lot7.again', text: 'Lot seven. The mechanic.', if: GIG_LOT7, next: 'lot7' }, bye] },
+    again: { text: [{ if: { any: [{ flag: 'nb_sable_bought' }, { flag: 'nb_sable_fen' }] }, text: '"Lot four\'s off the board." The voice, cheerful. The hands, on the counter. "Lot five, a mechanic."' }, { text: '"Lot four. Sixty opens it."' }], again: 'He says a sum to the crowd and waits for you between lots.', options: [{ id: 'fen.four.again', text: 'Lot four.', if: { not: { seen: 'fen.four' } }, next: 'four' }, { id: 'fen.bid.again', text: '(Bid.) Sixty.', if: { all: [{ item: 'tolls', count: 60 }, { not: { item: 'k_sable_contract' } }, { not: { flag: 'nb_sable_bought' } }, { not: { flag: 'nb_sable_fen' } }] }, next: 'bid' }, { id: 'fen.hate.again', text: 'You hate this.', if: { all: [{ knows: 'fen_hates_it' }, { not: { seen: 'fen.hate' } }, { not: { flag: 'nb_fen_help' } }] }, check: { skill: 'speech', dc: 40 }, next: 'hate_ok', fail: 'hate_no' }, { id: 'fen.let.again', text: '(Let it go.)', if: { all: [{ not: { flag: 'nb_sable_bought' } }, { not: { flag: 'nb_sable_fen' } }] }, next: 'let_go' }, { id: 'fen.lot7.again', text: 'Lot seven. The mechanic.', if: GIG_LOT7, next: 'lot7' }, bye] },
     lot7: {
       text: '"Lot seven. Bexley, forty-one, a mechanic, forty-eight and interest. Signed for parts he fitted to a truck that then left without him." The voice, and under it: "Nobody comes for mechanics. He\'s been on the board since spring." He looks at you properly for the first time. "Seventy opens it. There is nobody to bid against you. There never is."',
       effects: [{ learn: 'lot7_story' }],
@@ -1254,7 +1255,7 @@ export const d_nb_sable: DialogueDef = {
         bye,
       ],
     },
-    again: { text: '"Still sixty."', again: 'She has her arms folded again. "Sixty," she says, to the bars.', options: [{ id: 'sable.name.again', text: 'Your name?', if: { not: { seen: 'sable.name' } }, next: 'name' }, { id: 'sable.wren.again', text: 'Wren.', if: { all: [{ inParty: 'npc_rd_03' }, { not: { seen: 'sable.wren' } }] }, next: 'wren' }, { id: 'sable.sister.again', text: 'You\'ve a sister.', if: { all: [{ knows: 'sable_is_wren_sister' }, { not: { inParty: 'npc_rd_03' } }, { not: { seen: 'sable.sister' } }] }, next: 'sister' }, bye] },
+    again: { text: '"Still sixty."', again: 'She has her arms folded again. "Sixty," she says, to the bars.', options: [{ id: 'sable.name.again', text: 'Your name?', if: { not: { seen: 'sable.name' } }, next: 'name' }, { id: 'sable.wren.again', once: true, text: 'Wren.', if: { all: [{ inParty: 'npc_rd_03' }, { not: { seen: 'sable.wren' } }] }, next: 'wren' }, { id: 'sable.sister.again', text: 'You\'ve a sister.', if: { all: [{ knows: 'sable_is_wren_sister' }, { not: { inParty: 'npc_rd_03' } }, { not: { seen: 'sable.sister' } }] }, next: 'sister' }, bye] },
     name: { text: '"Sable. Calloway, if the paper wants it. My brother signed for a bike and rode it away and the paper doesn\'t care who signed." She looks at the chalk board. "I had a sister. Everyone had a sister once."', effects: [{ learn: 'sable_name' }, { learn: 'sable_story' }], options: [bye] },
     wren: {
       text: 'Wren has not said a word since the block came in sight. Now she steps up to the cage and says, "Sable," and the girl in the cage looks up and says nothing at all for a long time, and then, "You left," and Wren says, "I know," and that is all either of them can manage.',

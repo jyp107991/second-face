@@ -226,19 +226,19 @@ npcs = [
     {'def': YEW, 'x': 59, 'y': 47, 'facing': 2, 'if': NOT(ANY(F('ds_coker_dead'), F('ds_coker_off')))},
     {'def': THORNE, 'x': 34, 'y': 22, 'facing': 3, 'if': ALL(NOT(F('ds_post', 'gone')), NOT(F('ds_thorne', 'fled')))},
     {'def': MATEO, 'x': 61, 'y': 11, 'facing': 2, 'schedule': [], 'if': ALL(F('ds_mateo_here'), NOT(F('ds_court')))},
-    {'def': MATEO, 'id': 'npc_ds_05_curlew', 'x': 27, 'y': 34, 'facing': 1, 'schedule': [], 'if': ANY(F('ds_court', 'living'), F('ds_court', 'sold'))},
+    {'def': MATEO, 'id': 'npc_ds_05_curlew', 'x': 27, 'y': 34, 'facing': 1, 'schedule': [{'from': 22, 'to': 5, 'activity': 'away'}], 'if': ANY(F('ds_court', 'living'), F('ds_court', 'sold'))},
     {'def': 'npc_ds_06', 'x': 15, 'y': 34, 'facing': 2},
     {'def': 'npc_ds_07', 'x': 16, 'y': 35, 'facing': 2, 'if': NOT(F('ds_rui', 'put_off'))},
     {'def': 'npc_ds_08', 'x': 66, 'y': 11, 'facing': 2},
     {'def': 'npc_ds_09', 'x': 47, 'y': 7, 'facing': 2},
     {'def': 'npc_sq_06', 'x': 63, 'y': 12, 'facing': 2},   # the tide boat's ropes (P13)
     {'def': 'npc_ds_14', 'x': 63, 'y': 47, 'facing': 2, 'if': NOT(ANY(F('ds_coker_dead'), F('ds_coker_off')))},
-    {'def': 'npc_ds_14', 'id': 'npc_ds_14_alone', 'x': 64, 'y': 49, 'facing': 2, 'schedule': [], 'if': F('ds_coker_dead')},
+    {'def': 'npc_ds_14', 'id': 'npc_ds_14_alone', 'x': 64, 'y': 49, 'facing': 2, 'schedule': [{'from': 19, 'to': 6, 'spot': 'amara_bed', 'activity': 'sleep'}], 'if': F('ds_coker_dead')},
     {'def': 'npc_ds_15', 'x': 57, 'y': 48, 'facing': 1},
     # the guild's diver comes in with the barge by day and drinks under the post's awning
     {'def': 'npc_ds_g2', 'id': 'npc_ds_g2_post', 'x': 35, 'y': 27, 'facing': 2, 'schedule': [], 'if': ALL(DAY, NOT(F('ds_barge')), NOT(F('ds_marek_gone')))},
     # the boy off the press, if he was freed on the dike
-    {'def': 'npc_ds_w_boy', 'id': 'npc_ds_w_boy_lofts', 'x': 22, 'y': 33, 'facing': 2, 'schedule': [], 'if': F('ds_press_boy', 'freed')},
+    {'def': 'npc_ds_w_boy', 'id': 'npc_ds_w_boy_lofts', 'x': 22, 'y': 33, 'facing': 2, 'schedule': [{'from': 21, 'to': 7, 'activity': 'away'}], 'if': F('ds_press_boy', 'freed')},
 ]
 
 spawns = [
@@ -366,7 +366,7 @@ npcs = [
     {'def': 'npc_sq_07', 'x': 8, 'y': 16, 'facing': 3, 'if': NOT(F('ds_hamid', 'left'))},   # the lamp girl (P13)
     {'def': 'npc_ds_13', 'x': 29, 'y': 43, 'facing': 0, 'if': NOT(F('ds_hamid', 'left'))},
     # Mateo off the court, if the Book was kept as written: Hum takes anyone who can carry
-    {'def': 'npc_ds_05', 'id': 'npc_ds_05_rig', 'x': 34, 'y': 25, 'facing': 2, 'schedule': [], 'if': F('ds_court', 'written')},
+    {'def': 'npc_ds_05', 'id': 'npc_ds_05_rig', 'x': 34, 'y': 25, 'facing': 2, 'schedule': [{'from': 22, 'to': 6, 'activity': 'away'}], 'if': F('ds_court', 'written')},
 ]
 
 spawns = [

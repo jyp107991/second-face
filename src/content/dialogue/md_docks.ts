@@ -3,6 +3,7 @@ import type { Cond, Effect } from '../../engine/world/logic';
 import { A, ASH, ILYA, KES, NINE, ODILE, TAMSIN, TOLLS, WREN, bye, leave, lineBoard } from './rc_line';
 import { bargeBoard } from './nw_river';
 import { FIRST_CLASS_OPTION } from './a3_road';
+import { payFirst } from './first';
 
 /**
  * Carrick, Meridian's docks across the dry river (B5b, the last piece). The Line's terminus (its ticket point is the Line's own
@@ -363,8 +364,8 @@ export const d_dk_stand: DialogueDef = {
       ],
       again: 'Eight hours on a gang, and tallies at the floor.',
       options: [
-        { id: 'dk.callon.paid', text: '(Take your tallies.)', if: NOT(STOOD), effects: [{ time: 480 }, { give: 'tolls', count: 7 }, { xp: 15 }], exit: true, repeat: true },
-        { id: 'dk.callon.paid_full', text: '(Take your tallies.)', if: STOOD, effects: [{ time: 480 }, { give: 'tolls', count: 12 }, { xp: 15 }], exit: true, repeat: true },
+        ...payFirst({ id: 'dk.callon.paid', text: '(Take your tallies.)', if: NOT(STOOD), effects: [{ time: 480 }, { give: 'tolls', count: 7 }], exit: true, repeat: true }, [{ xp: 15 }], 'dk_day_worked'),
+        ...payFirst({ id: 'dk.callon.paid_full', text: '(Take your tallies.)', if: STOOD, effects: [{ time: 480 }, { give: 'tolls', count: 12 }], exit: true, repeat: true }, [{ xp: 15 }], 'dk_day_worked'),
       ],
     },
     passed_over: {
@@ -1877,7 +1878,7 @@ export const d_dk_grigor: DialogueDef = {
       again: 'Grigor, watching the water.',
       options: [
         { id: 'dk.gr.trade2', text: 'What have you got?', effects: [{ event: 'barter' }], exit: true, repeat: true },
-        { id: 'dk.gr.fish', text: '(Rent a line and fish off the Basin wall. 2 Tolls)', if: ALL(DAWN, TOLLS(2)), check: { skill: 'survival', dc: 30, mods: [{ if: { attr: 'senses', gte: 7 }, dc: -5, why: 'you see them turn under the slick' }] }, effects: [{ take: 'tolls', count: 2 }, { time: 180 }, { give: 'c_dk_mullet', count: 2 }, { xp: 10 }], failEffects: [{ take: 'tolls', count: 2 }, { time: 180 }], next: 'caught', fail: 'nothing', repeat: true },
+        ...payFirst({ id: 'dk.gr.fish', text: '(Rent a line and fish off the Basin wall. 2 Tolls)', if: ALL(DAWN, TOLLS(2)), check: { skill: 'survival', dc: 30, mods: [{ if: { attr: 'senses', gte: 7 }, dc: -5, why: 'you see them turn under the slick' }] }, effects: [{ take: 'tolls', count: 2 }, { time: 180 }, { give: 'c_dk_mullet', count: 2 }], failEffects: [{ take: 'tolls', count: 2 }, { time: 180 }], next: 'caught', fail: 'nothing', repeat: true }, [{ xp: 10 }], 'dk_line_rented'),
         { id: 'dk.gr.river2', text: 'What happened to the river?', if: NOT(SEEN('dk.gr.river')), once: true, next: 'river' },
         { id: 'dk.gr.oil2', text: 'Who brings the oil to the fuel berth?', if: NOT(SEEN('dk.gr.oil')), once: true, next: 'oil' },
         bye,

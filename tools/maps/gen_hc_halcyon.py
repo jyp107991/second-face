@@ -247,10 +247,10 @@ npcs = [
     {'def': 'npc_hc_10', 'x': 30, 'y': 38, 'facing': 2},
     {'def': 'npc_hc_13', 'x': 42, 'y': 47, 'facing': 3, 'if': {'not': {'flag': 'hc_mazur_gone'}}},
     {'def': 'npc_hc_14', 'x': 34, 'y': 36, 'facing': 2, 'if': {'not': {'flag': 'hc_funicular'}}},
-    {'def': 'npc_hc_14', 'id': 'npc_hc_14_stayed', 'x': 32, 'y': 17, 'facing': 3, 'schedule': [], 'if': {'flag': 'hc_funicular', 'eq': 'stayed'}},
+    {'def': 'npc_hc_14', 'id': 'npc_hc_14_stayed', 'x': 32, 'y': 17, 'facing': 3, 'schedule': [{'from': 21, 'to': 6, 'activity': 'away'}], 'if': {'flag': 'hc_funicular', 'eq': 'stayed'}},
     # the Chair retired to the bench by the orange tree; the keeper out of his chair, in the gardens for the first time in forty-one years
-    {'def': 'npc_hc_01', 'id': 'npc_hc_01_bench', 'x': 34, 'y': 17, 'facing': 3, 'schedule': [], 'if': {'flag': 'hc_chair', 'eq': 'retired'}},
-    {'def': 'npc_hc_12', 'id': 'npc_hc_12_free', 'x': 38, 'y': 20, 'facing': 2, 'schedule': [], 'if': {'flag': 'hc_lawal', 'eq': 'free'}},
+    {'def': 'npc_hc_01', 'id': 'npc_hc_01_bench', 'x': 34, 'y': 17, 'facing': 3, 'schedule': [{'from': 20, 'to': 8, 'activity': 'away'}], 'if': {'flag': 'hc_chair', 'eq': 'retired'}},
+    {'def': 'npc_hc_12', 'id': 'npc_hc_12_free', 'x': 38, 'y': 20, 'facing': 2, 'schedule': [{'from': 22, 'to': 6, 'activity': 'away'}], 'if': {'flag': 'hc_lawal', 'eq': 'free'}},
     {'def': 'npc_hc_15', 'x': 65, 'y': 7, 'facing': 2},
     {'def': 'npc_hc_19', 'x': 63, 'y': 9, 'facing': 3},
     {'def': 'npc_st_09', 'id': 'npc_st_09_hc', 'x': 59, 'y': 7, 'facing': 1, 'dialogue': 'd_hc_latch', 'schedule': [], 'if': {'all': [{'knows': 'latch_heard'}, {'not': {'hour': {'from': 17, 'to': 21}}}]}},

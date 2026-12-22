@@ -268,7 +268,7 @@ export const d_a3_mast: DialogueDef = {
     { if: ALL(A3_OPEN, MAST_RAISED), node: 'a3_kept' },
     { if: ALL(A3_OPEN, MAST_NARROW), node: 'a3_narrow' },
     { if: ALL(A3_OPEN, MAST_OPEN), node: 'a3_keeper' },
-    { if: A3_OPEN, node: 'a3' },
+    { if: ALL(A3_OPEN, MAST_UNTOUCHED), node: 'a3' },
     ...d_sg_mast.start,
   ],
   nodes: {

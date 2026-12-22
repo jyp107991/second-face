@@ -239,7 +239,7 @@ shale = {
         {'def': 'npc_sh_14', 'x': 12, 'y': 25, 'facing': 1}, {'def': 'npc_sh_07', 'x': 16, 'y': 18, 'facing': 0, 'if': {'flag': 'teo_freed'}},
         {'def': 'npc_sh_17', 'x': 43, 'y': 6, 'facing': 2, 'if': {'all': [{'flag': 'drills_started'}, {'not': {'flag': 'ilya_gone'}}, {'not': {'flag': 'ilya_recruited'}}]}},
         # Linnet, if the player brought her: Mags has given her an apron
-        {'def': 'npc_kn_linnet', 'id': 'npc_kn_linnet_shale', 'x': 14, 'y': 16, 'facing': 2, 'schedule': [], 'dialogue': 'd_kn_linnet_shale', 'if': {'all': [NOT_A3, {'flag': 'c9_left'}, {'flag': 'kn_linnet_to_shale'}]}},
+        {'def': 'npc_kn_linnet', 'id': 'npc_kn_linnet_shale', 'x': 14, 'y': 16, 'facing': 2, 'schedule': [{'from': 0, 'to': 8, 'spot': 'home_b', 'activity': 'sleep'}], 'dialogue': 'd_kn_linnet_shale', 'if': {'all': [NOT_A3, {'flag': 'c9_left'}, {'flag': 'kn_linnet_to_shale'}]}},
         # Tamsin, out of the Cistern (U8): at Mags's while she is out and not on the road with the player. (B6j) Not once she has
         # gone to stand in the Cistern's door at Knock (tam_left = door), or died in it.
         {'def': 'npc_c9_03', 'x': 17, 'y': 16, 'facing': 2, 'schedule': [], 'if': {'all': [{'any': [{'knows': 'tamsin_replied'}, {'flag': 'tam_out'}]}, {'not': {'inParty': 'npc_c9_03'}}, {'not': {'flag': 'tam_home'}},
