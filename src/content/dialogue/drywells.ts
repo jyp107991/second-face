@@ -279,8 +279,22 @@ export const d_dw_wick: DialogueDef = {
 /** The locked door at the east end of the pump hall. */
 export const d_dw_door: DialogueDef = {
   id: 'd_dw_door', owner: 'narrator',
-  start: [{ if: { flag: 'dw_control_open' }, node: 'open' }, { node: 'locked' }],
+  // (whoever sees the family off without having asked for the key finds it here: she is the only one who had it)
+  start: [
+    { if: { flag: 'dw_control_open' }, node: 'open' },
+    { if: { all: [{ any: [{ flag: 'dw_ghosts_shale' }, { flag: 'dw_ghosts_moved' }] }, { not: { flag: 'dw_has_key' } }] }, node: 'left' },
+    { node: 'locked' },
+  ],
   nodes: {
+    left: {
+      text: 'A steel door at the east end of the pump hall, painted with a number worn to a shape: 4. A brass key hangs from the handle on a loop of cord, rubbed to gold on one side by a thumb. She must have stopped here on her way out, and it is a long way across the yard for her.',
+      again: 'The door with the worn 4 on it, and the brass key hanging from the handle.',
+      effects: [{ learn: 'dw_control_locked' }],
+      options: [
+        { id: 'door.left', text: '(Take the key and open it.)', effects: [{ give: 'k_station_key' }, { set: 'dw_has_key' }, { set: 'dw_control_open' }, { set: 'dw_door_keyed' }], next: 'opens' },
+        { text: '(Leave it.)', exit: true },
+      ],
+    },
     locked: {
       text: 'A steel door at the east end of the pump hall, painted with a number worn to a shape: 4. The lock is a good one, pre-Burn, oiled by someone who never opened it. Behind it something hums at a pitch you feel in your teeth.',
       again: 'The door with the worn 4 on it, and the hum behind it in your teeth.',

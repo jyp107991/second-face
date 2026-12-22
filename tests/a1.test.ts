@@ -483,6 +483,16 @@ describe('The Water Clock: Dry Wells', () => {
     expect(s.g.flags.dw_door_forced).toBe(true);
   });
 
+  it('the door opens for whoever saw the family off without asking for the key, and can neither pick nor force it', () => {
+    for (const gone of ['dw_ghosts_moved', 'dw_ghosts_shale']) {
+      const s = atDryWells();
+      s.g.flags.dw_admitted = true; s.g.flags.dw_ghosts_decided = true; s.g.flags[gone] = true; s.q.update();
+      talk('d_dw_door', s.g, s.q, ['(Take the key and open it.)', '(Go in.)']);
+      expect(countItem(s.g.pc.inventory, 'k_station_key')).toBe(1);
+      expect(s.g.world.quests.q_a1_drywells.stage).toBe('console');
+    }
+  });
+
   it('the console: science restores the water, the pump man\'s word restores it without a check, or it is left', () => {
     let s = atDryWells();
     s.g.flags.dw_admitted = true; s.g.flags.dw_control_open = true; s.q.update();
