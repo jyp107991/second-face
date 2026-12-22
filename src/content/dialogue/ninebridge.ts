@@ -873,7 +873,7 @@ export const d_nb_clerk: DialogueDef = {
     },
     asleep: { text: 'The clerk is asleep on her folded arms over the two ledgers, ink on her cheek. The floor is dark but for the board\'s green.', again: 'Still asleep over the ledgers. The board hums green to itself.', options: [{ text: '(Leave her.)', exit: true }] },
     reported: { text: 'The desk is empty. The ledgers are in the Grand Factor\'s office now, and a new clerk with no ink on him is learning the board. Lot nine on the block this morning was young and knew her numbers.', again: 'The new clerk, learning the board. He does not know your face, and nobody tells him.', options: [{ id: 'rook.case.new', text: '(Put the sealed case on the desk.) From the board at Old Market.', if: GIG_CASE, effects: GIG_CASE_DONE, next: 'case_new' }, { text: '(Nothing.)', exit: true }] },
-    fight: { text: 'Nothing.', again: 'The desk is empty. The ledgers have gone wherever the guild keeps things in a fight.', options: [{ text: '(Nothing.)', exit: true }] },
+    fight: { text: 'Nothing.', again: 'The clerk keeps her hands in her lap, where you can see them. The two ledgers are on the desk.', options: [{ text: '(Nothing.)', exit: true }] },
   },
 };
 
@@ -904,8 +904,17 @@ export const d_nb_board: DialogueDef = {
 
 export const d_nb_ledgers: DialogueDef = {
   id: 'd_nb_ledgers', owner: 'narrator',
-  start: [{ if: { knows: 'nb_paid_truth' }, node: 'done' }, { if: NIGHT, node: 'night' }, { node: 'day' }],
+  // (fought on the bridge: nobody minds the desk any more, or the story would hang on a skill for whoever drew first)
+  start: [{ if: { knows: 'nb_paid_truth' }, node: 'done' }, { if: { flag: 'nb_fight' }, node: 'unminded' }, { if: NIGHT, node: 'night' }, { node: 'day' }],
   nodes: {
+    unminded: {
+      text: 'Two ledgers, face down, and for once no hands on them. Everybody in this hall heard what happened on the deck, and nobody in it is going to put a palm down on a page in front of you.',
+      again: 'The two ledgers, face down, and nobody minding them.',
+      options: [
+        { id: 'ledgers.unminded', text: '(Turn over the lower one.)', next: 'read' },
+        { text: '(Leave them.)', exit: true },
+      ],
+    },
     day: {
       text: 'Two ledgers under the clerk\'s hands, face down. She does not move them and she does not look up.',
       again: 'The ledgers, face down, and her hands on them.',
