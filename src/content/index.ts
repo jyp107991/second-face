@@ -1,3 +1,4 @@
+import { grown } from './npcs/growth';
 import type { MapDef } from '../engine/data/types';
 import { registerRules } from '../engine/stats/sheet';
 import { registerChrome } from '../engine/stats/chrome';
@@ -139,7 +140,7 @@ export const MAPS: Record<string, MapDef> = {
   md_vault,
 };
 
-export const NPCS: Record<string, NpcDef> = Object.fromEntries([...DEV_NPCS, ...CH1_CISTERN, ...KNOCK, ...SHALE_NPCS, ...RUSTDOG_NPCS, ...TOLLHOUSE_NPCS, ...SIGNALHILL_NPCS, ...DRYWELLS_NPCS, ...WILDS_NPCS, ...LANDMARK_NPCS, ...ORCHARD_NPCS, ...WHEEL_NPCS, ...NINEBRIDGE_NPCS, ...OPENFIELD_NPCS, ...SUMP_NPCS, ...MERIDIAN_NPCS, ...MARKET_NPCS, ...SINK_NPCS, ...LANTERN_NPCS, ...STACKS_NPCS, ...BRIDGEWARD_NPCS, ...CROWN_NPCS, ...SPIRE_NPCS, ...RING_NPCS, ...SKIRTS_NPCS, ...HALCYON_NPCS, ...CORRIDOR_NPCS, ...SHORE_NPCS, ...DOCKS_NPCS, ...TEETH_NPCS, ...WET_NPCS, ...ASHLANDS_NPCS, ...RARE_NPCS, ...LONGNIGHT_NPCS, ...BENCH_NPCS, ...A3_NPCS, ...A3_KNOCK_NPCS, ...A3_SLOPE_NPCS, ...A3_CLOSE_NPCS].map((n) => [n.id, n]));
+export const NPCS: Record<string, NpcDef> = grown(Object.fromEntries([...DEV_NPCS, ...CH1_CISTERN, ...KNOCK, ...SHALE_NPCS, ...RUSTDOG_NPCS, ...TOLLHOUSE_NPCS, ...SIGNALHILL_NPCS, ...DRYWELLS_NPCS, ...WILDS_NPCS, ...LANDMARK_NPCS, ...ORCHARD_NPCS, ...WHEEL_NPCS, ...NINEBRIDGE_NPCS, ...OPENFIELD_NPCS, ...SUMP_NPCS, ...MERIDIAN_NPCS, ...MARKET_NPCS, ...SINK_NPCS, ...LANTERN_NPCS, ...STACKS_NPCS, ...BRIDGEWARD_NPCS, ...CROWN_NPCS, ...SPIRE_NPCS, ...RING_NPCS, ...SKIRTS_NPCS, ...HALCYON_NPCS, ...CORRIDOR_NPCS, ...SHORE_NPCS, ...DOCKS_NPCS, ...TEETH_NPCS, ...WET_NPCS, ...ASHLANDS_NPCS, ...RARE_NPCS, ...LONGNIGHT_NPCS, ...BENCH_NPCS, ...A3_NPCS, ...A3_KNOCK_NPCS, ...A3_SLOPE_NPCS, ...A3_CLOSE_NPCS].map((n) => [n.id, n])));
 
 export { FAMILIES, LETTERS, FACTIONS, WORLD_MAP, REGIONS, TRAITS, PERKS, CHROME, ITEMS, ORIGINS, DIALOGUES, QUESTS, SETTLEMENTS, LEADS, CONCLUSIONS, WORLD_EVENTS, ROAD_ENCOUNTERS };
 registerRules({ traits: TRAITS, perks: PERKS });

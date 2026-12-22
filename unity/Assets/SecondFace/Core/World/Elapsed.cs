@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using SecondFace.Core.Content;
 using SecondFace.Core.Inventory;
+using SecondFace.Core.Npc;
 using SecondFace.Core.State;
 using SecondFace.Core.Stats;
 
@@ -21,6 +22,8 @@ namespace SecondFace.Core.World
             public int Timers;
             /// <summary>The player's chrome that went without its upkeep (the pieces' names).</summary>
             public List<string> Neglected = new();
+            /// <summary>Those who travel with the player came up to their level.</summary>
+            public bool Grew;
             /// <summary>Something changed that the places' people should be looked at again for.</summary>
             public bool Moved => Timers > 0 || Events.Count > 0;
         }
@@ -28,6 +31,7 @@ namespace SecondFace.Core.World
         public static Result Step(GameState g, ILogicHost host = null)
         {
             var r = new Result { Timers = Logic.RunTimers(g, host), Events = Frontier.RunWorldEvents(g, Registry.WorldEvents, host) };
+            r.Grew = Growth.KeepPace(g);
             var today = Clock.DayOf(g.Minutes);
             if (g.World.BodyDay == today) return r;
             Frontier.SpreadNews(g, Registry.Settlements);

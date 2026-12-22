@@ -218,6 +218,9 @@ change dialogue and give a small bonus with a cost; the player can see what is b
   (e.g. Security 50: salvage parts from disarmed traps; Security 100: re-arm traps against enemies).
   These reward specialization without spending perk picks.
 - Perk requirements combine level + attribute or skill, so builds open different perk menus.
+- **What a level gives is chosen on the character's page** (a tap on one's portrait): points go in and come back out, a
+  perk is taken or put back, until the page is closed; closing keeps it. The portrait carries a mark while there is
+  something to choose. Perks within reach are listed first; the others say what they still ask for.
 
 ### 3.5 Derived stats
 HP = 15 + 2×Brawn + 3×Grit + (Grit/2 per level); AP = 5 + Reflex/2; Carry = 25 + 15×Brawn (kg);
@@ -350,6 +353,9 @@ NPC { id, name, role, faction, personality, appearance, schedule: ScheduleEntry[
 - Inter-companion relationships with conflict scenes; at low approval or broken red lines a companion
   can leave, steal, betray, or (high approval) intervene or sacrifice.
 - Up to 2 companions active (3 with high Presence perk).
+- They keep the player's level by themselves (never below their own), so whoever joined early is not left behind: the same
+  points and perks a level gives the player, put where their own hands go (`src/content/npcs/growth.ts`). Whoever waits
+  somewhere catches up on coming back.
 ### 7.5 Romance (opt-in)
 - Specific companions and a few NPCs are romanceable; orientation per character, written as people.
 - Progression through stages gated by approval + conversations + camp scenes; player must opt in

@@ -813,3 +813,63 @@ dust.won_prize	You win: {0}.
 dust.lost_prize	{0} wins: {1}.
 dust.you_short	You need {0} Tolls to sit down.
 dust.they_short	{0} can't cover the stake.
+you.self	You
+you.skills	Skills
+you.perks	Perks
+you.close	Close
+you.level	Level {0}
+you.xp	{0} of {1} XP to the next level
+you.top	The highest level there is
+you.point	1 point to put in
+you.points	{0} points to put in
+you.pick	1 perk to choose
+you.picks	{0} perks to choose
+you.no_picks	A perk comes with every {0} levels.
+you.kept	You can take these back until you close the page.
+you.companion	{0} levels up with you and chooses for themselves.
+you.condition	Condition
+you.health	{0} of {1} health
+you.attributes	Attributes
+you.traits	Traits
+you.chrome	Chrome
+you.base	{0} without gear, chrome and injuries
+you.group.combat	Fighting
+you.group.active	Working
+you.group.social	People and the road
+you.tagged	Tagged
+you.tagged_long	Tagged: each point put in counts twice
+you.mastery	At {0}%: {1}. {2}
+you.perks_open	You can take
+you.perks_had	Taken
+you.perks_closed	Not yet
+you.no_perks	No perks yet.
+you.rank	Rank {0} of {1}
+you.had	Taken
+you.choose	Take this perk
+you.choose_more	Take the next rank
+you.leave	Put it back
+you.has	(you have {0})
+you.without	Without {0}
+you.rads	Radiation: {0} rads
+you.drift	Drift: {0}
+you.armour	{0} off each hit, then {1}%
+you.kg	{0} kg
+you.crippled.head	Head injury
+you.crippled.eyes	Eyes hurt: Senses −3
+you.crippled.torso	Body injury
+you.crippled.armL	Left arm crippled: worse aim
+you.crippled.armR	Right arm crippled: worse aim
+you.crippled.legL	Left leg crippled: 1 AP less
+you.crippled.legR	Right leg crippled: 1 AP less
+you.crippled.groin	Groin injury
+you.derived.ap	Action points
+you.derived.initiative	Initiative
+you.derived.crit	Critical chance
+you.derived.armour	Damage stopped, without armour
+you.derived.sight	Sight, in tiles
+you.derived.carry	Can carry
+you.derived.rads	Radiation resisted
+you.derived.poison	Poison resisted
+you.derived.companions	Companions at once
+hud.xp	+{0} XP
+hud.level	+{0} XP. Level {1}: tap your portrait to choose what it gives you.
