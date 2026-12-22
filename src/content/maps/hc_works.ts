@@ -531,10 +531,10 @@ export const hc_works: MapDef = {
         "line_pair_b"
       ],
       barks: [
-        "Yield on line three is down a point. Again.",
-        "Ninety years and she still holds a tolerance.",
-        "Don't go near the core door. Nobody goes near the core door.",
-        "The keeper's been in that chair since my mother was on the line."
+        "Down a point. Again.",
+        "She still holds a tolerance.",
+        "Nobody goes near that door.",
+        "Was that a click?"
       ]
     }
   ],

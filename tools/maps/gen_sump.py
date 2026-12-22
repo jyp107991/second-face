@@ -148,8 +148,8 @@ sump = {
         {'id': 'basin', 'x': 15, 'y': 9, 'w': 22, 'h': 19, 'text': 'The bowl: wrecks, drums, a crane-arm somebody has been trying to raise for a year, and a machine on its side with its legs folded, the city\'s kind, dead so long the scavengers use it as a bench.', 'effects': [{'learn': 'seen_sump_basin'}]},
     ],
     'extras': [
-        {'count': 3, 'roles': ['labourer', 'drifter', 'raider'], 'life': 'hard', 'team': 'grel', 'area': {'x': 2, 'y': 4, 'w': 11, 'h': 27}, 'spots': ['west_pair_a', 'west_pair_b', 'west_rim'], 'barks': ['Grel says the tunnel\'s ours. The Tanners say otherwise. The guild says keep digging.', 'Scrip on the fourth day. Always the fourth day.', 'Don\'t cross the bowl after dark.']},
-        {'count': 3, 'roles': ['labourer', 'drifter', 'raider'], 'life': 'hard', 'team': 'tanner', 'area': {'x': 39, 'y': 4, 'w': 12, 'h': 27}, 'spots': ['east_pair_a', 'east_pair_b', 'east_rim'], 'barks': ['Hesk says the tunnel\'s ours. Grel says otherwise. The guild pays both, which should tell you something.', 'There\'s a door down there that never opened.', 'West rim\'s got the better cabins. We\'ve got the better knives.']},
+        {'count': 3, 'roles': ['labourer', 'drifter', 'raider'], 'life': 'hard', 'team': 'grel', 'area': {'x': 2, 'y': 4, 'w': 11, 'h': 27}, 'spots': ['west_pair_a', 'west_pair_b', 'west_rim'], 'barks': ['Mind the edge.', 'Is that the tunnel? Or me?', 'Scrip on the fourth day.', "Don't breathe through your mouth.", "Who's got my lamp?"]},
+        {'count': 3, 'roles': ['labourer', 'drifter', 'raider'], 'life': 'hard', 'team': 'tanner', 'area': {'x': 39, 'y': 4, 'w': 12, 'h': 27}, 'spots': ['east_pair_a', 'east_pair_b', 'east_rim'], 'barks': ["We've got the better cabins.", 'Rope! Mind the rope!', "It's gone quiet down there.", 'Never whistle. Not here.']},
     ],
     'ambience': {'indoor': False, 'fogColor': 'hex:0xb8b0a0', 'fogDensity': 0.016, 'dust': 0.5, 'grade': 0.6, 'mood': 'haze', 'sound': 'wind'},
 }

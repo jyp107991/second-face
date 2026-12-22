@@ -5033,9 +5033,11 @@ export const c9_mouth: MapDef = {
         to: 18
       },
       barks: [
-        "Wool for water. Same as my mother did, and hers.",
-        "MOTHER says thank you. MOTHER always says thank you.",
-        "Get your goats off the apron, Afua!"
+        "Get your goats off the apron, Afua!",
+        "Where did I put that shuttle?",
+        "Wool for water. Same as my mother.",
+        "My back's telling me it'll be hot.",
+        "Who's had my good bucket?"
       ]
     },
     {
@@ -5058,9 +5060,10 @@ export const c9_mouth: MapDef = {
         to: 18
       },
       barks: [
-        "I put my ear to the door. It hums.",
-        "Linnet says she's going to the city.",
-        "Race you to the tank!"
+        "Race you to the tank!",
+        "Put your ear there. It hums.",
+        "You're it! You're it!",
+        "I'm not tired. I'm not."
       ]
     }
   ],

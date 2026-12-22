@@ -1662,9 +1662,10 @@ export const ninebridge: MapDef = {
       },
       barks: [
         "Paper's up again.",
-        "Twelve for the crossing, and they call it a bridge.",
-        "Don't buy futures from a man who smiles.",
-        "The ninth span? Fell the year the river stopped."
+        "Twelve, to cross a bridge!",
+        "Never buy from a man who smiles.",
+        "Hold your hat, on this side.",
+        "Who's reading that? Read it out."
       ]
     },
     {
@@ -1687,9 +1688,10 @@ export const ninebridge: MapDef = {
         "camp_stand"
       ],
       barks: [
-        "Straps off. Straps stay off.",
-        "They forecast we lose. Let them carry it, then.",
-        "Three days, they said. We can sit three days."
+        "My shoulders have gone home without me.",
+        "Mind the ramp.",
+        "Ninety pounds, he says. Ninety!",
+        "Has anybody got any dry socks?"
       ]
     },
     {
@@ -1714,9 +1716,10 @@ export const ninebridge: MapDef = {
         to: 18
       },
       barks: [
-        "Lot four's young. That'll go high.",
-        "I came for a cook. They've only got debtors.",
-        "Fen hates it. He's good at it, though."
+        "What's he at now?",
+        "That'll go high.",
+        "Don't look at them. Read the paper.",
+        "I can't see. Is it over?"
       ]
     },
     {
@@ -1737,8 +1740,10 @@ export const ninebridge: MapDef = {
         to: 24
       },
       barks: [
+        "Single file!",
         "Mind the planks.",
-        "Guild deck. Guild rules."
+        "Guild deck. Guild rules.",
+        "Keep moving, please. Keep moving."
       ]
     }
   ],

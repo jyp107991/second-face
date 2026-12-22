@@ -120,7 +120,7 @@ windpumps = {
     # scavengers working the fallen pumps by day (P4.13 step 5)
     'extras': [
         {'count': 2, 'roles': ['labourer', 'drifter'], 'life': 'hard', 'area': {'x': 4, 'y': 10, 'w': 34, 'h': 7}, 'hours': {'from': 7, 'to': 17},
-         'barks': ['Copper\'s long gone. Bearings, maybe.', 'Don\'t climb that one. It leans.', 'Wind\'s free. Parts aren\'t.']},
+         'barks': ["Don't climb that one. It leans.", "Wind's free. Parts aren't.", 'Hold the ladder. Hold the ladder!', "Copper's long gone."]},
     ],
     'ambience': {'indoor': False, 'fogColor': 'hex:0xcfc0a4', 'fogDensity': 0.018, 'dust': 0.6, 'grade': 0.7, 'mood': 'bright', 'sound': 'wind'},
     'hunting': 0.6,

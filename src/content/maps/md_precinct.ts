@@ -2018,10 +2018,11 @@ export const md_precinct: MapDef = {
         to: 21
       },
       barks: [
-        "Curfew's at nine. The bell's never late.",
-        "Mind the camera; it minds you.",
-        "Water's rationed since the Sallow business. Point eight.",
-        "The schedule holds."
+        "The bell's never late.",
+        "Mind the camera. It minds you.",
+        "The schedule holds.",
+        "Have you got your card? Have you?",
+        "Don't run. It looks bad."
       ]
     },
     {
@@ -2047,7 +2048,9 @@ export const md_precinct: MapDef = {
       },
       barks: [
         "Papers.",
-        "Keep to the avenue after dark."
+        "Keep to the avenue after dark.",
+        "Nothing to see. Carry on.",
+        "My feet. My poor feet."
       ]
     },
     {
@@ -2071,9 +2074,11 @@ export const md_precinct: MapDef = {
         "crowd_fire"
       ],
       barks: [
-        "Third day in the line. They say the hearing's Tuesday.",
-        "The Ring's burning again. They don't care.",
-        "My face isn't on their machine. That's the whole problem."
+        "They're saying that it's Tuesday.",
+        "It's moving. No. No, it isn't.",
+        "You were behind me.",
+        "My face isn't on their machine.",
+        "Keep the little one off the ground."
       ]
     }
   ],

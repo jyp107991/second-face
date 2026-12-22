@@ -193,8 +193,8 @@ tollhouse = {
         {'id': 'cage', 'x': 45, 'y': 7, 'w': 5, 'h': 5, 'text': 'A cage of chain-link inside the warehouse, with a cot in it and a chalk tally on the wall: days, and a sum going down very slowly.', 'effects': [{'learn': 'seen_debt_cage'}]},
     ],
     'extras': [
-        {'count': 4, 'roles': ['trader', 'drifter', 'labourer', 'nomad'], 'area': {'x': 48, 'y': 32, 'w': 10, 'h': 9}, 'hours': {'from': 6, 'to': 22}, 'barks': ['Guild water\'s dear.', 'Waiting on the caravan.', 'Don\'t look at the cage.']},
-        {'count': 2, 'roles': ['drifter', 'settler'], 'life': 'starved', 'area': {'x': 6, 'y': 33, 'w': 8, 'h': 6}},
+        {'count': 4, 'roles': ['trader', 'drifter', 'labourer', 'nomad'], 'area': {'x': 48, 'y': 32, 'w': 10, 'h': 9}, 'hours': {'from': 6, 'to': 22}, 'barks': ["Guild water's dear.", 'Waiting on the caravan.', "Don't look at the cage.", "That mule's looking at me.", 'Two days, they said. Two days.']},
+        {'count': 2, 'roles': ['drifter', 'settler'], 'life': 'starved', 'area': {'x': 6, 'y': 33, 'w': 8, 'h': 6}, 'barks': ['My feet are finished.', 'Has anybody got a light?', "I'd have been home by now.", "Smell that? That's somebody else's dinner."]},
     ],
     'ambience': {'indoor': False, 'fogColor': 'hex:0xb8a89a', 'fogDensity': 0.018, 'dust': 0.6, 'grade': 0.7, 'mood': 'bustling', 'sound': 'wind'},
 }

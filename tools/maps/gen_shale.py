@@ -279,10 +279,10 @@ shale = {
         {'id': 'a3_street_after', 'x': 24, 'y': 17, 'w': 32, 'h': 12, 'once': False, 'if': {'all': [{'flag': 'a3_sh_fight'}, {'not': {'flag': 'a3_sh_after'}}, {'not': {'flag': 'ks_ada'}}, HANDS_DOWN]}, 'effects': [{'event': 'dialogue', 'data': {'tree': 'd_a3_street', 'name': 'Shale'}}]},
     ],
     'extras': [
-        {'count': 7, 'roles': ['settler', 'settler', 'labourer', 'trader', 'drifter'], 'life': 'hard', 'area': {'x': 26, 'y': 14, 'w': 16, 'h': 12}, 'hours': {'from': 7, 'to': 19}},
-        {'count': 2, 'roles': ['settler'], 'ages': [11, 15], 'area': {'x': 28, 'y': 16, 'w': 12, 'h': 8}, 'hours': {'from': 8, 'to': 18}, 'barks': ['Race you to the pumps!', 'Mam says the Dogs eat kids.', 'Did you see the kite?']},
-        {'count': 2, 'roles': ['pilgrim'], 'area': {'x': 10, 'y': 33, 'w': 8, 'h': 7}, 'hours': {'from': 6, 'to': 21}},
-        {'count': 3, 'roles': ['settler', 'labourer', 'drifter'], 'life': 'hard', 'area': {'x': 12, 'y': 13, 'w': 8, 'h': 8}, 'hours': {'from': 17, 'to': 2}, 'barks': ['Mags waters it. Everyone knows.', 'One more and then home.']},
+        {'count': 7, 'roles': ['settler', 'settler', 'labourer', 'trader', 'drifter'], 'life': 'hard', 'area': {'x': 26, 'y': 14, 'w': 16, 'h': 12}, 'hours': {'from': 7, 'to': 19}, 'barks': ['Mind the trough!', "That wind's getting up.", "Who's left this gate?", "Leather, and it's drying already.", 'Morning. If you can call it that.']},
+        {'count': 2, 'roles': ['settler'], 'ages': [11, 15], 'area': {'x': 28, 'y': 16, 'w': 12, 'h': 8}, 'hours': {'from': 8, 'to': 18}, 'barks': ['Race you to the pumps!', 'Did you see the kite?', "That's my stick!", 'Mam said five more minutes.']},
+        {'count': 2, 'roles': ['pilgrim'], 'area': {'x': 10, 'y': 33, 'w': 8, 'h': 7}, 'hours': {'from': 6, 'to': 21}, 'barks': ["Look up. It's all still there.", 'The sky keeps no books.', "There's soup, if anybody wants it.", 'Mind how you go, friend.']},
+        {'count': 3, 'roles': ['settler', 'labourer', 'drifter'], 'life': 'hard', 'area': {'x': 12, 'y': 13, 'w': 8, 'h': 8}, 'hours': {'from': 17, 'to': 2}, 'barks': ['One more, and then home.', 'He never said that. Did he?', 'Whose round is it?', "It's not the drink, it's the walk."]},
     ],
     'ambience': {'indoor': False, 'fogColor': 'hex:0xc8ae86', 'fogDensity': 0.016, 'dust': 0.8, 'grade': 0.7, 'mood': 'bustling', 'sound': 'wind'},
 }

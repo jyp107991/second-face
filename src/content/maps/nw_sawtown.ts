@@ -1097,11 +1097,11 @@ export const nw_sawtown: MapDef = {
         to: 19
       },
       barks: [
-        "Crow's foot, north pen. Hook, south.",
-        "The boom pays what the mark says.",
-        "Mind the walkway. The Water's colder than it looks.",
-        "Rain. Of course rain.",
-        "Six marks short on the tally again. Somebody's cutting."
+        "Mind the walkway!",
+        "Rain. Of course it's rain.",
+        "Crow's foot, north pen!",
+        "Who cut this? A dog?",
+        "Keep your thumbs in."
       ]
     },
     {
@@ -1129,10 +1129,10 @@ export const nw_sawtown: MapDef = {
         "cook_sit_b"
       ],
       barks: [
-        "Dorit's stew. Don't ask what it was.",
-        "Ridge and Bottoms. Two years now. You'd think it was a hundred.",
-        "Mikkel Brandvold. Nice boy. Shame.",
-        "The barge goes down at six. If the river's up."
+        "Don't ask what's in the stew.",
+        "Is that wet? It's all wet.",
+        "Boots! Take your boots off!",
+        "Barge goes at six. If she goes."
       ]
     },
     {
@@ -1163,7 +1163,8 @@ export const nw_sawtown: MapDef = {
       barks: [
         "Timber!",
         "Watch your back-cut.",
-        "The Bottoms can keep the flats. Mud and money."
+        "Stand clear. No. Clearer.",
+        "She's leaning. She's leaning."
       ]
     }
   ],
