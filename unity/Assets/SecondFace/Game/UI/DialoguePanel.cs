@@ -67,6 +67,8 @@ namespace SecondFace.Game.UI
         private bool _held;
 
         public NodeView View => _view;
+        /// <summary>The conversation's id in the content.</summary>
+        public string Tree => _runner.Def.Id;
         /// <summary>Whether an answer on the page asks for a skill or an attribute.</summary>
         public bool Checks => _view != null && _view.Options.Exists(o => o.CheckLabel != null);
         /// <summary>The line is still being written out.</summary>

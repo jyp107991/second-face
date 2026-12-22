@@ -233,6 +233,7 @@ jobs:
               'play': full('BootTests KnockTests KnockPlaythroughTests ChapterOneTests ContentEventsTests PartyTests RoadPlayTests EpilogueTests'),
               'fight': full('CombatMotionPlayTests CombatQolTests FightMoveTests'),
               'places': full('PlacesPlayTests PlacePlayTests'),
+              'hour': full('FirstHourTests'),
           }
           pick = os.environ['FILTER']
           if pick: out = [{'name': 'picked', 'filter': pick}]
