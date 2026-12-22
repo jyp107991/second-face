@@ -64,9 +64,19 @@ namespace SecondFace.Game.World
             t.drawInstanced = true;
             t.heightmapPixelError = 5f;
             t.basemapDistance = 400f;
-            t.detailObjectDistance = DetailDistance;
-            t.detailObjectDensity = 1f;
+            t.detailObjectDistance = _reach;
+            t.detailObjectDensity = _growth;
             return t;
+        }
+
+        private static float _growth = 1f, _reach = DetailDistance;
+
+        /// <summary>How much of the small growth stands and how far off it is drawn (the phone's grade), on the ground that is out and on
+        /// what comes.</summary>
+        public static void Grown(float share, float reach)
+        {
+            _growth = Mathf.Clamp01(share); _reach = Mathf.Min(reach, DetailDistance);
+            foreach (var t in Terrain.activeTerrains) if (t != null) { t.detailObjectDensity = _growth; t.detailObjectDistance = _reach; }
         }
 
         // reused across Apply calls on the main thread: no per-chunk garbage for the 66 K heights and the weights (one

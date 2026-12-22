@@ -1,9 +1,13 @@
+using System.Collections;
 using System.Linq;
 using NUnit.Framework;
+using SecondFace.Core.Save;
+using SecondFace.Core.World;
 using SecondFace.Game;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
+using UnityEngine.TestTools;
 
 namespace SecondFace.Tests
 {
@@ -32,6 +36,39 @@ namespace SecondFace.Tests
             Assert.That(((UniversalRendererData)vulkan.rendererDataList[0]).renderingMode, Is.EqualTo(RenderingMode.ForwardPlus));
             Assert.That(((UniversalRendererData)gles.rendererDataList[0]).renderingMode, Is.EqualTo(RenderingMode.Forward));
             Assert.That(vulkan.useSRPBatcher && gles.useSRPBatcher, Is.True);
+        }
+
+        /// <summary>What the player chose reaches the renderer, and nothing of it stays behind on the project's own assets (on a phone the
+        /// service is made at the start; here only by a test).</summary>
+        [UnityTest]
+        public IEnumerator TheLooksGradeReachesTheRenderer()
+        {
+            var was = (GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset, QualitySettings.lodBias, Application.targetFrameRate, QualitySettings.vSyncCount);
+            Assert.That(was.Item1, Is.Not.Null);
+            var its = (was.Item1.renderScale, was.Item1.shadowDistance, was.Item1.shadowCascadeCount);
+            var terrain = Terrain.CreateTerrainGameObject(new TerrainData()).GetComponent<Terrain>();
+            var service = QualityService.Create(null);
+            try
+            {
+                foreach (var choice in new[] { "low", "mid", "high" })
+                {
+                    service.Apply(new Settings { Graphics = choice });
+                    yield return null;
+                    var p = (UniversalRenderPipelineAsset)GraphicsSettings.currentRenderPipeline; var want = Quality.Of(Quality.Chosen(choice, Grade.Mid));
+                    Assert.That(p, Is.Not.SameAs(was.Item1), "the project's own asset is left alone");
+                    Assert.That(p.renderScale, Is.EqualTo(want.Scale).Within(0.011f), choice);
+                    Assert.That(p.shadowDistance, Is.EqualTo(want.Shadows)); Assert.That(p.shadowCascadeCount, Is.EqualTo(want.Cascades));
+                    Assert.That(terrain.detailObjectDensity, Is.EqualTo(want.Growth).Within(0.01f)); Assert.That(terrain.detailObjectDistance, Is.EqualTo(want.GrowthReach));
+                    Assert.That(Application.targetFrameRate, Is.EqualTo(want.Frames));
+                }
+                service.Apply(new Settings { Graphics = "low", Frames = 60 });
+                Assert.That(Application.targetFrameRate, Is.EqualTo(60), "the frames are the player's to choose");
+            }
+            finally { Object.DestroyImmediate(service.gameObject); Object.DestroyImmediate(terrain.gameObject); Application.targetFrameRate = was.Item3; }
+            yield return null;
+            Assert.That(GraphicsSettings.currentRenderPipeline, Is.SameAs(was.Item1));
+            Assert.That((was.Item1.renderScale, was.Item1.shadowDistance, was.Item1.shadowCascadeCount), Is.EqualTo(its));
+            Assert.That((QualitySettings.lodBias, QualitySettings.vSyncCount), Is.EqualTo((was.Item2, was.Item4)));
         }
     }
 }

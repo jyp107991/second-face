@@ -53,6 +53,8 @@ namespace SecondFace.Game
             SecondFace.Game.People.AfterPasses.Step += AutosaveAtStep;
             RenderTier.Apply();   // the rendering tier by graphics API, before anything renders
             Application.targetFrameRate = 60;
+            if (Application.isMobilePlatform) QualityService.Create(transform);   // (as the phone carries it; the settings' choice once they are read)
+            if (QualityService.Instance != null) QualityService.Instance.Apply(null);
             Screen.sleepTimeout = SleepTimeout.NeverSleep;
             Screen.fullScreen = true;
             Screen.autorotateToPortrait = false;
@@ -422,13 +424,16 @@ namespace SecondFace.Game
             return UI.Open(new SettingsScreen(() => Session.Settings, edit => Session.Change(edit), Troubles.Record != null ? Troubles.Share : null));
         }
 
-        /// <summary>The settings where they take: the words' size and contrast, the camera's turn.</summary>
+        private string _graphics; private int _frames;
+
+        /// <summary>The settings where they take: the words' size and contrast, the camera's turn, the look the phone is asked for.</summary>
         private void Apply(Settings s)
         {
             if (s == null) return;
             UI?.Present(System.Array.IndexOf(Settings.TextScales, s.TextScale), s.HighContrast, s.ClearColours);
             CombatOverlay.Colours = SecondFace.Core.Combat.FightColours.Of(s.ClearColours);
             DialoguePanel.HeardWhole = s.SkipSeen;
+            if (QualityService.Instance != null && (_graphics != s.Graphics || _frames != s.Frames)) { _graphics = s.Graphics; _frames = s.Frames; QualityService.Instance.Apply(s); }
             var rig = Walkabout != null ? Walkabout.Rig : null;
             if (rig != null) { rig.TurnSpeed = s.TurnSpeed; rig.InvertTurn = s.InvertTurn; }
         }

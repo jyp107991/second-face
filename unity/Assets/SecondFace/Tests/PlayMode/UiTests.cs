@@ -1093,6 +1093,8 @@ namespace SecondFace.Tests
             Press(settings.Root.Q<Button>("turn-1.5"));
             Press(settings.Root.Q<Button>("invert-on"));
             Press(settings.Root.Q<Button>("difficulty-story"));
+            Press(settings.Root.Q<Button>("graphics-low"));
+            Press(settings.Root.Q<Button>("frames-30"));
             for (var i = 0; i < 3; i++) yield return null;
             heading = settings.Root.Q<Label>(className: "sf-menu__title");
             Assert.That(heading.resolvedStyle.fontSize, Is.EqualTo(size * 1.3f).Within(1f), "the words are larger");
@@ -1102,6 +1104,7 @@ namespace SecondFace.Tests
             Assert.That(settings.Root.Q<Button>("text-1.3").ClassListContains("sf-creation__choice--on"), Is.True, "the page shows what is chosen");
             var kept = SecondFace.Core.Save.Settings.Parse(System.IO.File.ReadAllText(Path.Combine(dir, "settings.json")));
             Assert.That((kept.TextScale, kept.HighContrast, kept.TurnSpeed, kept.InvertTurn, kept.Difficulty), Is.EqualTo((1.3f, true, 1.5f, true, "story")), "kept");
+            Assert.That((kept.Graphics, kept.Frames), Is.EqualTo(("low", 30)), "and how much the phone is asked for");
             Assert.That(new SecondFace.Game.Play.Session(new SecondFace.Core.Save.DirectoryBackend(dir)).Settings.TextScale, Is.EqualTo(1.3f), "and read again");
             Assert.That(Save(_rt, "ui_settings_large"), Is.GreaterThan(0.95f));
             Press(settings.Root.Q<Button>("text-1"));
@@ -1110,6 +1113,9 @@ namespace SecondFace.Tests
             for (var i = 0; i < 3; i++) yield return null;
             Assert.That(settings.Root.Q<Label>(className: "sf-menu__title").resolvedStyle.fontSize, Is.EqualTo(size).Within(0.5f), "and back");
             Assert.That(Save(_rt, "ui_settings"), Is.GreaterThan(0.95f));
+            settings.Root.Q<ScrollView>().ScrollTo(settings.Root.Q<Button>("frames-60"));
+            for (var i = 0; i < 3; i++) yield return null;
+            Assert.That(Save(_rt, "ui_settings_look"), Is.GreaterThan(0.95f));
             settings.Close();
 
             // the saves: loading lists the filled slots, the autosave first

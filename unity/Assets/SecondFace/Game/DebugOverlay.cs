@@ -120,6 +120,7 @@ namespace SecondFace.Game
             var world = World?.Invoke();
             if (!string.IsNullOrEmpty(world)) _sb.Append(world).Append('\n');
             _sb.Append($"tier {QualitySettings.names[QualitySettings.GetQualityLevel()]} · {SystemInfo.graphicsDeviceType} · {Screen.width}×{Screen.height}{(Debug.isDebugBuild ? " · development" : "")}\n");
+            if (QualityService.Instance != null) _sb.Append(QualityService.Instance.Line()).Append('\n');
             _sb.Append($"{SystemInfo.deviceModel} · {SystemInfo.graphicsDeviceName} · {SystemInfo.systemMemorySize} MB");
             var report = Report?.Invoke();
             if (!string.IsNullOrEmpty(report)) _sb.Append('\n').Append(report);

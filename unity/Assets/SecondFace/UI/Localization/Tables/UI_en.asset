@@ -4128,6 +4128,38 @@ MonoBehaviour:
     m_Localized: "Some doors are easier after dark. Camp, or a bed, passes the hours."
     m_Metadata:
       m_Items: []
+  - m_Id: 6961751300358532
+    m_Localized: "The look and the battery"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358533
+    m_Localized: "How much of it"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358534
+    m_Localized: "As the phone carries"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358535
+    m_Localized: "Less"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358536
+    m_Localized: "Middling"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358537
+    m_Localized: "All of it"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358538
+    m_Localized: "Pictures a second"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358539
+    m_Localized: "Less of the look and thirty pictures a second keep the phone cool and the battery longer. When it grows hot the game asks less of it by itself."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
