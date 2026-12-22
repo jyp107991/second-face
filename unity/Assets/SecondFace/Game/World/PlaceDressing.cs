@@ -24,6 +24,8 @@ namespace SecondFace.Game.World
     {
         /// <summary>The things and their boxes as <see cref="PlaceDress"/> packs them.</summary>
         [HideInInspector] public byte[] Things = Array.Empty<byte>(), Boxes = Array.Empty<byte>();
+        /// <summary>What of it is walked round, as outlines on the ground (Core <see cref="PlaceRound"/>).</summary>
+        [HideInInspector] public byte[] Round = Array.Empty<byte>();
         /// <summary>The kits' models the story's own things are of, each with its surfaces' names (the order of its submeshes), and
         /// those things: drawn with the cells, in the place's colours (Core <see cref="DressKit.Stand"/>); their own renderers
         /// draw nothing and stay for the NavMesh.</summary>
@@ -146,23 +148,26 @@ namespace SecondFace.Game.World
 
         private static Vector3 Corner(in DressKit.Solid b, int q) => new((q & 1) == 0 ? -b.Sx / 2 : b.Sx / 2, (q & 2) == 0 ? -b.Sy / 2 : b.Sy / 2, (q & 4) == 0 ? -b.Sz / 2 : b.Sz / 2);
 
-        /// <summary>What the walk's boxes stand to at least, over their foot (m): more than an agent climbs (0.75 m, the project's), or
-        /// the NavMesh went up over every crate and sack.</summary>
+        /// <summary>How high what is walked round stands in the NavMesh, over its foot (m): more than an agent climbs (0.75 m, the project's),
+        /// or the mesh went up over every crate and sack; and less than an agent is tall, or it lay on the ground inside a
+        /// lorry too, an island people were set down on.</summary>
         public const float WalkedTop = 0.95f;
 
-        /// <summary>The boxes as the NavMesh takes them in, which nothing draws: those walked round, high enough not to be climbed, their
-        /// tops turned down so nobody stands there. There from the first frame, since the NavMesh is made of it.</summary>
+        /// <summary>What is walked round, as the NavMesh takes it in and nothing draws: a wall along each outline and a lid turned
+        /// down, so nobody stands on it. There from the first frame, since the NavMesh is made of it.</summary>
         private void Walked()
         {
             var v = new List<Vector3>(); var i = new List<int>();
-            for (var k = 0; k < Boxes.Length / PlaceDress.SolidBytes; k++)
+            foreach (var r in PlaceRound.Unpack(Round))
             {
-                var b = PlaceDress.UnpackSolid(Boxes, k); if (!b.Walk) continue;
-                if (b.Sy < WalkedTop) { b.Y += (WalkedTop - b.Sy) / 2; b.Sy = WalkedTop; }
-                var turn = Quaternion.Euler(0f, b.Yaw, 0f); var o = v.Count; var c = new Vector3(b.X, b.Y, b.Z);
-                for (var q = 0; q < 8; q++) v.Add(c + turn * Corner(b, q));
-                foreach (var q in Box) i.Add(o + q);
-                for (var q = i.Count - 12; q < i.Count - 6; q += 3) (i[q + 1], i[q + 2]) = (i[q + 2], i[q + 1]);
+                int o = v.Count, n = r.P.Length / 2;
+                for (var k = 0; k < n; k++) { v.Add(new Vector3(r.P[k * 2], r.Foot, r.P[k * 2 + 1])); v.Add(new Vector3(r.P[k * 2], r.Foot + WalkedTop, r.P[k * 2 + 1])); }
+                for (var k = 0; k < n; k++)
+                {
+                    int a = o + k * 2, b = o + (k + 1) % n * 2;
+                    i.Add(a); i.Add(a + 1); i.Add(b); i.Add(b); i.Add(a + 1); i.Add(b + 1);
+                    if (k > 1) { i.Add(o + 1); i.Add(a - 1); i.Add(a + 1); }
+                }
             }
             if (v.Count > 0) Shades("walked", transform, v.ToArray(), i.ToArray(), false);
         }

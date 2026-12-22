@@ -91,6 +91,16 @@ namespace SecondFace.Core.World
             if (dressing != null)
                 foreach (var d in dressing)
                     if (d.Walk && d.Y + d.Sy / 2 > 0.3f && d.Y - d.Sy / 2 < Height) Turned(d.X, d.Z, -d.Sx / 2, -d.Sz / 2, d.Sx / 2, d.Sz / 2, d.Yaw, Thing);
+            // (and the outlines the NavMesh is given of them, where nothing is that is more than they)
+            if (dressing != null)
+                foreach (var r in PlaceRound.Of(dressing))
+                {
+                    float x0 = float.MaxValue, z0 = float.MaxValue, x1 = float.MinValue, z1 = float.MinValue;
+                    for (var c = 0; c < r.P.Length; c += 2) { x0 = Math.Min(x0, r.P[c]); x1 = Math.Max(x1, r.P[c]); z0 = Math.Min(z0, r.P[c + 1]); z1 = Math.Max(z1, r.P[c + 1]); }
+                    for (var j = Math.Max(0, J(z0)); j <= Math.Min(_m - 1, J(z1)); j++)
+                        for (var i = Math.Max(0, I(x0)); i <= Math.Min(_n - 1, I(x1)); i++)
+                            if (r.Holds(_x0 + (i + 0.5f) * Cell, _z0 + (j + 0.5f) * Cell)) { var k = j * _n + i; _solid[k] = true; if (_what[k] < Thing) _what[k] = Thing; }
+                }
             Widen();
             _zone = new int[_n * _m];
             Flood();

@@ -80,6 +80,31 @@ namespace SecondFace.Tests
             Assert.That(wrong, Is.Empty);
         }
 
+        /// <summary>What the NavMesh is given of the things walked round (<see cref="PlaceRound"/>): every box is in an outline, and wherever a
+        /// body stood clear of the boxes by its own half width and <see cref="PlaceRound.Give"/> it still does; there are fewer of them by a third at least.</summary>
+        [Test]
+        public void WhatIsWalkedRoundIsOutlinedAndTakesNoStandingRoom()
+        {
+            var wrong = new List<string>(); int boxes = 0, outlines = 0, corners = 0, bytes = 0;
+            foreach (var (id, (dress, _, walk)) in Made)
+            {
+                var all = dress.Boxes().Where(b => b.Walk).ToList(); var packed = PlaceRound.Pack(PlaceRound.Of(all)); var round = PlaceRound.Unpack(packed).ToList();
+                boxes += all.Count; outlines += round.Count; corners += round.Sum(r => r.P.Length / 2); bytes += packed.Length;
+                foreach (var b in all) if (!round.Any(r => r.Off(b.X, b.Z) < 0.02f && r.Foot < b.Y - b.Sy / 2 + 0.02f)) wrong.Add($"{id}: a box at {b.X:0.0}, {b.Z:0.0} is in no outline");
+                for (var k = 0; k < walk.Columns * walk.Rows; k++)
+                {
+                    if (walk.ZoneAt(k) == 0) continue;
+                    var (x, z) = walk.Middle(k); var near = 9f; foreach (var r in round) { var d = Math.Abs(r.P[0] - x) + Math.Abs(r.P[1] - z) > 24f ? 9f : r.Off(x, z); if (d < near) near = d; }
+                    if (near >= PlaceRound.Radius) continue;
+                    var least = 9f; foreach (var b in all) if (Math.Abs(b.X - x) + Math.Abs(b.Z - z) < 8f) least = Math.Min(least, DressKit.Off(b, x, z));
+                    if (least > PlaceRound.Radius + PlaceRound.Give + 0.03f) wrong.Add($"{id}: a body stood at {x:0.0}, {z:0.0}, {least:0.00} m clear of every box");
+                }
+            }
+            TestContext.WriteLine($"{boxes} boxes walked round in {outlines} outlines, {corners} corners (of {boxes * 4}), {bytes / 1024} KB");
+            Assert.That(wrong.Take(20), Is.Empty, $"{wrong.Count}");
+            Assert.That(outlines, Is.LessThan(boxes * 2 / 3));
+        }
+
         [Test]
         public void TheWaysAndTheDoorsAreBare()
         {

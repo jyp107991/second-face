@@ -31,6 +31,9 @@ namespace SecondFace.Core.World
         public float LightX, LightY, LightZ;
         public Rgb LightColour;
         public float LightIntensity, ShadowStrength;
+        /// <summary>How light it is for the eyes of the people in it (the sun's or the moon's strength, the sky's): what a sneak is judged by. By day
+        /// the picture's own; at night less than the picture, which shows the player the ground they walk on where nobody else would see them.</summary>
+        public float EyeLight, EyeSky;
         /// <summary>The sun's own direction (for the disc in the sky; below the horizon at night).</summary>
         public float SunX, SunY, SunZ;
         public Rgb Zenith, Horizon, Ground, SunGlow;
@@ -54,7 +57,7 @@ namespace SecondFace.Core.World
             return new SkyLook
             {
                 LightX = lx / n, LightY = ly / n, LightZ = lz / n,
-                LightColour = C(a.LightColour, b.LightColour), LightIntensity = L(a.LightIntensity, b.LightIntensity), ShadowStrength = L(a.ShadowStrength, b.ShadowStrength),
+                LightColour = C(a.LightColour, b.LightColour), LightIntensity = L(a.LightIntensity, b.LightIntensity), EyeLight = L(a.EyeLight, b.EyeLight), EyeSky = L(a.EyeSky, b.EyeSky), ShadowStrength = L(a.ShadowStrength, b.ShadowStrength),
                 SunX = a.SunX, SunY = a.SunY, SunZ = a.SunZ,
                 Zenith = C(a.Zenith, b.Zenith), Horizon = C(a.Horizon, b.Horizon), Ground = C(a.Ground, b.Ground), SunGlow = C(a.SunGlow, b.SunGlow),
                 AmbientSky = C(a.AmbientSky, b.AmbientSky), AmbientEquator = C(a.AmbientEquator, b.AmbientEquator), AmbientGround = C(a.AmbientGround, b.AmbientGround),
@@ -96,10 +99,10 @@ namespace SecondFace.Core.World
         // The clear-day look keyed on the sun's elevation (degrees), from deep night to high noon.
         private readonly struct Key
         {
-            public readonly float El, Intensity;
+            public readonly float El, Intensity, Eye, EyeSky;
             public readonly Rgb Light, Zenith, Horizon, Ground, Glow, AmbSky, AmbEq, AmbGround, Fog;
-            public Key(float el, Rgb light, float intensity, Rgb zenith, Rgb horizon, Rgb ground, Rgb glow, Rgb ambSky, Rgb ambEq, Rgb ambGround, Rgb fog)
-            { El = el; Light = light; Intensity = intensity; Zenith = zenith; Horizon = horizon; Ground = ground; Glow = glow; AmbSky = ambSky; AmbEq = ambEq; AmbGround = ambGround; Fog = fog; }
+            public Key(float el, Rgb light, float intensity, Rgb zenith, Rgb horizon, Rgb ground, Rgb glow, Rgb ambSky, Rgb ambEq, Rgb ambGround, Rgb fog, float eye = -1, int eyeSky = -1)
+            { Eye = eye < 0 ? intensity : eye; EyeSky = Linear(eyeSky < 0 ? ambSky : H(eyeSky)).Luma; El = el; Light = light; Intensity = intensity; Zenith = zenith; Horizon = horizon; Ground = ground; Glow = glow; AmbSky = ambSky; AmbEq = ambEq; AmbGround = ambGround; Fog = fog; }
         }
 
         private static Rgb H(int hex) => new(((hex >> 16) & 255) / 255f, ((hex >> 8) & 255) / 255f, (hex & 255) / 255f);
@@ -108,11 +111,11 @@ namespace SecondFace.Core.World
         private static readonly Key[] Keys =
         {
             //        el    light            I     zenith           horizon          ground           glow             amb sky          amb equator      amb ground       fog
-            // (the night: a strong moon and a blue sky's light, so the ground, the walls and the way between them read
-            // without a lamp; lamps, fires and signs are the warm in it)
-            new(-90f, H(0xa2b8ee), 0.95f, H(0x0d1830), H(0x24324f), H(0x10151e), H(0x000000), H(0x566ca4), H(0x414f78), H(0x23262f), H(0x24314a)),
-            new(-14f, H(0xa2b8ee), 0.95f, H(0x101d3a), H(0x2a3a5a), H(0x121720), H(0x000000), H(0x586ea6), H(0x43517a), H(0x242730), H(0x283652)),
-            new(-6f, H(0x9aa6d0), 0.10f, H(0x24365e), H(0x8a6a78), H(0x1e1c20), H(0x7a4a50), H(0x6276aa), H(0x6a6276), H(0x2a2830), H(0x6a5a68)),
+            // (the night: a pale moon and a blue sky's light, so the ground, the walls and the way between them read
+            // without a lamp; lamps, fires and signs are the warm in it. The last two: what the people in it see by)
+            new(-90f, H(0xc4d4fc), 0.48f, H(0x0d1830), H(0x24324f), H(0x10151e), H(0x000000), H(0x5a71ac), H(0x455480), H(0x252933), H(0x24314a), 0.32f, 0x3a4a70),
+            new(-14f, H(0xc4d4fc), 0.48f, H(0x101d3a), H(0x2a3a5a), H(0x121720), H(0x000000), H(0x5c73ae), H(0x475682), H(0x262a34), H(0x283652), 0.32f, 0x3c4c72),
+            new(-6f, H(0x9aa6d0), 0.10f, H(0x24365e), H(0x8a6a78), H(0x1e1c20), H(0x7a4a50), H(0x6276aa), H(0x6a6276), H(0x2a2830), H(0x6a5a68), 0.10f, 0x4e5a80),
             new(-1f, H(0xff9a5c), 0.25f, H(0x3a5a8e), H(0xe0906a), H(0x3a3028), H(0xff8a50), H(0x6a7aa0), H(0x9a7a6a), H(0x2e2620), H(0xc0907a)),
             new(4f, H(0xffb47a), 1.1f, H(0x4a74b0), H(0xf0b48a), H(0x5a4a3a), H(0xffa060), H(0x8496bc), H(0xb89c84), H(0x3c3228), H(0xd8b49a)),
             new(14f, H(0xffd8a8), 1.9f, H(0x4c80c8), H(0xd8d0c4), H(0x7a6a56), H(0xffd090), H(0x8ca6d4), H(0xc4b49c), H(0x4a3e30), H(0xd8d2c8)),
@@ -135,6 +138,7 @@ namespace SecondFace.Core.World
             return new SkyLook
             {
                 LightX = x, LightY = y, LightZ = z, LightColour = L(0xb4c0cc, 0xf4f2ec), LightIntensity = 0.35f + 0.55f * lit, ShadowStrength = 0.6f,
+                EyeLight = 0.35f + 0.55f * lit, EyeSky = L(0x666a72, 0xb4bcc6).Luma,
                 SunX = 0f, SunY = -1f, SunZ = 0f, Zenith = dark, Horizon = dark, Ground = dark, SunGlow = new Rgb(0, 0, 0), CloudColour = dark,
                 AmbientSky = L(0x666a72, 0xb4bcc6), AmbientEquator = L(0x5a554f, 0xb0aca4), AmbientGround = L(0x2b2722, 0x5c5852),
                 Fog = L(0x15161a, 0x2a2c30), FogDensity = 0.0008f,
@@ -153,6 +157,7 @@ namespace SecondFace.Core.World
             var look = new SkyLook
             {
                 LightColour = C(a.Light, b.Light), LightIntensity = a.Intensity + (b.Intensity - a.Intensity) * t,
+                EyeLight = a.Eye + (b.Eye - a.Eye) * t, EyeSky = a.EyeSky + (b.EyeSky - a.EyeSky) * t,
                 Zenith = C(a.Zenith, b.Zenith), Horizon = C(a.Horizon, b.Horizon), Ground = C(a.Ground, b.Ground), SunGlow = C(a.Glow, b.Glow),
                 AmbientSky = C(a.AmbSky, b.AmbSky), AmbientEquator = C(a.AmbEq, b.AmbEq), AmbientGround = C(a.AmbGround, b.AmbGround), Fog = C(a.Fog, b.Fog),
                 // clear air: 95 % fogged at ~1.4 km, just past the streamed ground's edge (load radius 2)
@@ -190,7 +195,7 @@ namespace SecondFace.Core.World
             };
             var dustColour = Linear(H(0xc8a47a));
             Rgb Air(Rgb c) => Rgb.Lerp(c.Grey(e.grey), dustColour * Math.Max(0.15f, c.Luma / dustColour.Luma), e.dustTint);
-            l.LightIntensity *= e.sun;
+            l.LightIntensity *= e.sun; l.EyeLight *= e.sun;
             l.ShadowStrength *= 0.4f + 0.6f * e.sun;
             l.LightColour = Rgb.Lerp(l.LightColour, l.LightColour.Grey(0.5f), e.grey * 0.5f);
             l.Zenith = Air(l.Zenith); l.Horizon = Air(l.Horizon); l.Fog = Air(l.Fog);

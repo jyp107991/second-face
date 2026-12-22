@@ -122,8 +122,8 @@ namespace SecondFace.Game.Play
             var key = 0.0; var ambient = 0.0;
             if (Sky != null)
             {
-                key = Sky.Look.LightIntensity;
-                ambient = Sky.Look.AmbientSky.Luma;
+                key = Sky.Look.EyeLight;
+                ambient = Sky.Look.EyeSky;
             }
             if (Time.unscaledTime >= _lampsAt)
             {
