@@ -277,14 +277,14 @@ namespace SecondFace.Tests
 
             hud.Heading(200f);
             hud.Actions(null, () => { }, null);
-            hud.Watched(false, 0);
+            hud.Watched(false, 1);   // seen by the whole town, walking through it
             hud.Show(new HudState { Day = 1, Clock = "08:00", Party = { new HudMember { Name = "Ash", Hp = 40, MaxHp = 40, Leader = true } } });
             for (var i = 0; i < 3; i++) yield return null;
             Assert.That(hud.Compass.Shows(2), Is.True, "turned round, south is ahead");
             Assert.That(hud.Compass.Shows(0), Is.False);
             Assert.That(hud.Root.Q<Label>(className: "sf-hud__line").text, Is.EqualTo(Strings.Get("hud.quiet")), "nothing tracked: the quiet line");
             Assert.That(hud.NotebookButton.resolvedStyle.display, Is.EqualTo(DisplayStyle.None), "an action with no screen yet is hidden");
-            Assert.That(hud.Eye.resolvedStyle.display, Is.EqualTo(DisplayStyle.None), "no eye walking with nobody wary");
+            Assert.That(hud.Eye.resolvedStyle.display, Is.EqualTo(DisplayStyle.None), "no eye while walking, whoever looks");
             Assert.That(hud.Party.Children().Count(c => c.resolvedStyle.display == DisplayStyle.Flex), Is.EqualTo(1));
             Save(_rt, "ui_hud_quiet");
 
@@ -294,6 +294,44 @@ namespace SecondFace.Tests
             Assert.That(hud.Root.Q<Label>(className: "sf-hud__quest").text, Is.EqualTo("Old debts · Shale"), "the quest, and the place it is met in");
             Assert.That(hud.Root.Q<Label>(className: "sf-hud__line").resolvedStyle.display, Is.EqualTo(DisplayStyle.None), "no line without words");
             Object.Destroy(face);
+        }
+
+        /// <summary>What somebody says in passing stands over them, inside the screen and clear of the cards about it, and not at all when
+        /// that is too far from them.</summary>
+        [UnityTest, Timeout(1800000)]
+        public IEnumerator WhatIsSaidInPassingStandsClear()
+        {
+            _ui = Offscreen(1600, 720, out _rt);
+            _ui.SafeAreaOverride = new Rect(0.05f, 0.04f, 0.95f, 0.96f);
+            _ui.Root.Insert(0, World());
+            var hud = new Hud(_ui);
+            hud.Actions(() => { }, () => { }, () => { }, () => { }, () => { });
+            hud.Show(new HudState { Place = "Shale", Day = 2, Clock = "14:20", Quest = "Water rights", Objective = "Ask at the water tower who weighs the ration", Party = { new HudMember { Name = "Ash", Hp = 34, MaxHp = 40, Leader = true } } });
+            var head = new GameObject("head").transform;
+            var cam = new GameObject("eye").AddComponent<Camera>();
+            cam.enabled = false;
+            hud.Bark.Say(head, "Wool for water. Same as my mother did, and hers.");
+            for (var i = 0; i < 4; i++) { hud.Bark.Tick(0.02f, cam, true); yield return null; }
+            var area = hud.Bark.Root.parent;
+            float w = hud.Bark.Root.layout.width, h = hud.Bark.Root.layout.height, aw = area.layout.width, ah = area.layout.height;
+            Assert.That(w, Is.GreaterThan(100f)); Assert.That(h, Is.GreaterThan(20f));
+            var middle = new Vector2(aw * 0.5f, ah * 0.6f);
+            Assert.That(hud.Bark.Clear(middle, out var foot), Is.True);
+            Assert.That((foot - middle).magnitude, Is.LessThan(0.5f), "over the head where nothing is in the way");
+            var shown = 0;
+            for (var x = 0f; x <= aw; x += 20f)
+                for (var y = 0f; y <= ah; y += 20f)
+                {
+                    if (!hud.Bark.Clear(new Vector2(x, y), out foot)) continue;
+                    shown++;
+                    var at = new Rect(foot.x - w / 2f, foot.y - h, w, h);
+                    Assert.That(at.xMin >= 0f && at.yMin >= 0f && at.xMax <= aw && at.yMax <= ah, Is.True, $"{x},{y}: the whole of it on the screen ({at})");
+                    foreach (var e in new VisualElement[] { hud.Objective, hud.Compass, hud.Party, hud.NotebookButton, hud.SneakButton })
+                        Assert.That(area.WorldToLocal(e.worldBound).Overlaps(at), Is.False, $"{x},{y}: clear of {e.name} ({at})");
+                    Assert.That((foot - new Vector2(x, y)).magnitude, Is.LessThanOrEqualTo(BarkLabel.Astray + 0.1f));
+                }
+            Assert.That(shown, Is.GreaterThan(600), "over nearly everyone in the picture");
+            Object.Destroy(head.gameObject); Object.Destroy(cam.gameObject);
         }
 
         /// <summary>What a place says stands until it is read (at 20:9 and at 16:9): under the objective, clear of the compass and the

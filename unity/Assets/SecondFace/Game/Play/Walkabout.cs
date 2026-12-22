@@ -1273,7 +1273,7 @@ namespace SecondFace.Game.Play
             var runner = new DialogueRunner(def, Game, Quests);
             if (runner.Ended) return false;
             _speaking = null;
-            var panel = new DialoguePanel(runner, _ => talk.Name);
+            var panel = new DialoguePanel(runner, _ => talk.Name) { Thing = true };
             TimeFollows(panel);
             Conversation = ui.Open(panel);
             return true;
