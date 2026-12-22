@@ -185,6 +185,23 @@ namespace SecondFace.Core.Combat
         public double Height(double x, double z) => HeightAt(C(x), C(z));
         public string GroundAt(double x, double z) { int i = C(x), j = C(z); return In(i, j) ? _ground[Ix(i, j)] : null; }
         public IReadOnlyList<(double X, double Z)> Exits(BattleUnit u) => ExitPoints;
+        /// <summary>(A1) A point in a walkable cell; else the nearest point of the nearest walkable cell within three (a millimetre inside it).</summary>
+        public bool Standable(BattleUnit u, double x, double z, out double sx, out double sz)
+        {
+            sx = x; sz = z;
+            if (Walkable(C(x), C(z))) return true;
+            var best = double.MaxValue;
+            for (var r = 1; r <= 3 && best == double.MaxValue; r++)
+                for (var i = C(x) - r; i <= C(x) + r; i++)
+                    for (var j = C(z) - r; j <= C(z) + r; j++)
+                    {
+                        if (!Walkable(i, j)) continue;
+                        double px = Math.Min(Math.Max(x, i + 0.001), i + 0.999), pz = Math.Min(Math.Max(z, j + 0.001), j + 0.999);
+                        var d = (px - x) * (px - x) + (pz - z) * (pz - z);
+                        if (d < best) { best = d; sx = px; sz = pz; }
+                    }
+            return false;
+        }
         public CombatContext Context(BattleUnit def) => new() { Darkness = Darkness, Night = Darkness > 0 };
 
         /// <summary>The open cells within reach: every cell with cover by it, and a two-metre lattice of the rest.</summary>

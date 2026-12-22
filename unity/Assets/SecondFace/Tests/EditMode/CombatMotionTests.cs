@@ -13,8 +13,8 @@ namespace SecondFace.Tests
     /// The fight's motion table (COMBAT.md A1–A8; Core <see cref="CombatMotion"/>), checked against the combat set staged in
     /// the project (Assets/SecondFace/Combat/Motion: each clip's FBX and sidecar): every state plays a clip that is there, for
     /// both sexes; every one-shot goes somewhere when it ends (no state is left hanging); loops loop as their sidecars say;
-    /// root motion agrees with each clip's travel (README v2 §2: a one-shot over 15 cm is applied or cut, never baked in
-    /// place to slide back); women play women's or unlabelled takes, men men's or unlabelled; strikes and throws carry their
+    /// root motion follows the min-residual rule (docs/COMBAT.md: each one-shot baked or applied by whichever leaves the transform
+    /// nearer where the state it enters expects it, by the measured table tools/unity/motion/root_motion_steps.json); women play women's or unlabelled takes, men men's or unlabelled; strikes and throws carry their
     /// impact and release frames, rifle shots their fire frames; every weapon of the content is held as a staged model.
     /// </summary>
     public class CombatMotionTests
@@ -92,6 +92,13 @@ namespace SecondFace.Tests
             {
                 foreach (var n in new[] { CombatMotion.Idle(a), CombatMotion.Cover(a), CombatMotion.Aim(a), CombatMotion.Carry(a), CombatMotion.Reload(a) })
                     if (n != null) Assert.That(names, Does.Contain(n), $"{a}: {n}");
+                // hands up: a state for each sex, never the other sex's
+                foreach (var f in new[] { false, true })
+                {
+                    var y = CombatMotion.Yield(a, f);
+                    Assert.That(names, Does.Contain(y), $"{a}: hands up ({(f ? "a woman" : "a man")})");
+                    Assert.That(CombatMotion.State(y).Only, Is.Not.EqualTo(f ? "m" : "f"), $"{a}: {y} is the other sex's");
+                }
                 for (var i = 0; i < 6; i++)
                     foreach (var f in new[] { false, true })
                     {
@@ -116,24 +123,59 @@ namespace SecondFace.Tests
                 }
         }
 
-        /// <summary>README v2 §2: one-shots that travel over 15 cm are applied (or cut); none is baked in place to slide back
-        /// at its end. A loop or an in-place one-shot is baked.</summary>
+        /// <summary>The min-residual rule (docs/COMBAT.md, "Root motion: the min-residual rule"; ruled 2026-12-02 after u33b): baked or
+        /// applied, a clip draws the same world pose; the two differ only in where the transform ends, so each one-shot takes whichever
+        /// leaves the transform nearer where the state it enters expects it (the table's choice, from residualApply and residualBake, the
+        /// worst over the states, sexes and arms classes that play it). A loop is baked; a clip that turns applies its root (its turn and
+        /// its travel together); a one-shot no state plays enters nothing and is not judged. The residuals are measured, not listed:
+        /// tools/unity/motion/root_motion_steps.json, written by RootMotionTableTests.WriteTheRootMotionStepTable (Explicit, run by name)
+        /// with the SHA-256 of each clip's .fbx. A one-shot with no row, or a row whose hash is not its .fbx's, fails.</summary>
+        private static JObject _steps;
+
+        private static JObject StepTable()
+        {
+            if (_steps != null) return _steps;
+            for (var d = new DirectoryInfo(Dir()); d != null; d = d.Parent)
+            {
+                var f = Path.Combine(d.FullName, "tools", "unity", "motion", "root_motion_steps.json");
+                if (File.Exists(f)) return _steps = JObject.Parse(File.ReadAllText(f));
+            }
+            Assert.Fail("tools/unity/motion/root_motion_steps.json (RootMotionTableTests.WriteTheRootMotionStepTable writes it)");
+            return null;
+        }
+
+        private static string Sha256(string file)
+        {
+            using var sha = System.Security.Cryptography.SHA256.Create();
+            return string.Concat(sha.ComputeHash(File.ReadAllBytes(file)).Select(b => b.ToString("x2")));
+        }
+
         [Test]
         public void RootMotionAgreesWithEachClipsTravel()
         {
             var wrong = new List<string>();
-            foreach (var c in CombatMotion.Clips.Concat(CombatMotion.Spare))
+            var rows = (JObject)StepTable()["clips"];
+            var clips = CombatMotion.Clips.Concat(CombatMotion.Spare).GroupBy(c => c.Name).Select(g => g.First()).ToList();
+            foreach (var c in clips)
             {
                 var side = Side(c.Name);
                 var loop = side.Value<bool?>("loop") ?? false;
-                var root = side.Value<bool?>("root") ?? false;
-                var travel = side["travel_m"] is JArray arr && arr.Count >= 2 ? System.Math.Sqrt(arr[0].Value<double>() * arr[0].Value<double>() + arr[1].Value<double>() * arr[1].Value<double>()) : 0.0;
                 if (loop && c.XZ != RootXZ.Bake) wrong.Add($"{c.Name}: a loop plays in place");
-                if (!loop && root && c.XZ != RootXZ.Apply) wrong.Add($"{c.Name}: travels {travel:0.00} m (root: true) but is baked in place");
-                if (!root && c.XZ == RootXZ.Apply) wrong.Add($"{c.Name}: applied, but its sidecar says it stays within 15 cm");
                 if (c.Turn && c.XZ != RootXZ.Apply) wrong.Add($"{c.Name}: a turn applied without its travel");
                 if (c.Turn && c.DropTurn) wrong.Add($"{c.Name}: its turn both applied and dropped");
+                if (loop) continue;
+                if (rows[c.Name] is not JObject row) { wrong.Add($"{c.Name}: a one-shot with no row in root_motion_steps.json (run RootMotionTableTests by name)"); continue; }
+                if (row.Value<string>("fbx_sha256") != Sha256(Path.Combine(Dir(), c.Name + ".fbx"))) { wrong.Add($"{c.Name}: its row in root_motion_steps.json is for another .fbx (hash): run RootMotionTableTests by name"); continue; }
+                // (a one-shot a state plays is judged: a spare that gains a state gains a choice when the table is run again; ruled
+                // 2026-12-02. A state that holds its end, then: none, enters nothing)
+                var playedBy = CombatMotion.States.Where(s => !s.Loop && (s.Clip == c.Name || s.ClipF == c.Name)).ToList();
+                if (!c.Turn && row.Value<string>("choice") == null && playedBy.Any(s => s.Then != null && s.Then != CombatMotion.None))
+                    wrong.Add($"{c.Name}: played ({string.Join(", ", playedBy.Select(s => s.Name))}) but its row has no choice (run RootMotionTableTests by name)");
+                if (c.Turn || row.Value<string>("choice") is not { } choice) continue;
+                if (c.XZ.ToString() != choice) wrong.Add($"{c.Name}: imported {c.XZ}, but {choice} leaves the transform nearer where the next state expects it (apply {row["residualApply"]} cm, bake {row["residualBake"]} cm)");
             }
+            foreach (var r in rows.Properties())
+                if (!clips.Any(c => c.Name == r.Name)) wrong.Add($"{r.Name}: a row in root_motion_steps.json for no clip of the table");
             Assert.That(wrong, Is.Empty, string.Join("\n", wrong));
             // the long cover transitions are cut at their first stride
             foreach (var s in CombatMotion.States.Where(s => s.Name == "cover_leave" || s.Name == "hit_shove"))

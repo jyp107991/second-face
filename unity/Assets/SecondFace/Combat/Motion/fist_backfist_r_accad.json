@@ -117,11 +117,51 @@
     ]
    ]
   },
-  "held_keys": 104,
-  "max_shift_cm": 2.66,
+  "held_keys": 103,
+  "max_shift_cm": 2.95,
   "out_of_reach_keys": 0,
   "foot_pitched_keys": 0,
   "foot_pitched_max_deg": 0.0,
+  "pivots": {
+   "Left": {
+    "0-15": {
+     "u": 0.0,
+     "reach_cm": 1.64,
+     "rolloff_key": 13,
+     "rolloff_to": "ball"
+    },
+    "23-35": {
+     "u": 0.0,
+     "reach_cm": 0.57
+    },
+    "45-59": {
+     "u": 0.0,
+     "reach_cm": 0.44
+    }
+   },
+   "Right": {
+    "0-9": {
+     "u": 0.3,
+     "reach_cm": 0.18,
+     "rolloff_key": 8,
+     "rolloff_to": "ball"
+    },
+    "20-22": {
+     "u": 0.6,
+     "reach_cm": 0.19
+    },
+    "24-47": {
+     "u": 0.45,
+     "reach_cm": 0.64,
+     "rolloff_key": 46,
+     "rolloff_to": "ball"
+    },
+    "56-59": {
+     "u": 0.85,
+     "reach_cm": 0.2
+    }
+   }
+  },
   "second_pass": {
    "stances": {
     "Left": [
@@ -131,7 +171,7 @@
      ],
      [
       23,
-      37
+      35
      ],
      [
       45,
@@ -145,10 +185,6 @@
      ],
      [
       20,
-      22
-     ],
-     [
-      24,
       47
      ],
      [
@@ -157,11 +193,53 @@
      ]
     ]
    },
-   "held_keys": 92,
-   "max_shift_cm": 1.41,
+   "held_keys": 90,
+   "max_shift_cm": 0.94,
    "out_of_reach_keys": 0,
    "foot_pitched_keys": 0,
-   "foot_pitched_max_deg": 0.0
+   "foot_pitched_max_deg": 0.0,
+   "pivots": {
+    "Left": {
+     "0-15": {
+      "u": 0.0,
+      "reach_cm": 0.7,
+      "rolloff_key": 13,
+      "rolloff_to": "ball",
+      "from_capture": true
+     },
+     "23-35": {
+      "u": 0.0,
+      "reach_cm": 0.0,
+      "from_capture": true
+     },
+     "45-59": {
+      "u": 0.0,
+      "reach_cm": 0.0,
+      "from_capture": true
+     }
+    },
+    "Right": {
+     "0-10": {
+      "u": 0.3,
+      "reach_cm": 0.66,
+      "rolloff_key": 8,
+      "rolloff_to": "ball",
+      "from_capture": true
+     },
+     "20-47": {
+      "u": 0.45,
+      "reach_cm": 0.39,
+      "rolloff_key": 46,
+      "rolloff_to": "ball",
+      "from_capture": true
+     },
+     "56-59": {
+      "u": 0.85,
+      "reach_cm": 0.0,
+      "from_capture": true
+     }
+    }
+   }
   },
   "third_pass": {
    "stances": {
@@ -172,7 +250,7 @@
      ],
      [
       23,
-      37
+      35
      ],
      [
       45,
@@ -186,10 +264,6 @@
      ],
      [
       20,
-      22
-     ],
-     [
-      24,
       47
      ],
      [
@@ -198,11 +272,92 @@
      ]
     ]
    },
-   "held_keys": 88,
+   "held_keys": 87,
    "max_shift_cm": 0.0,
    "out_of_reach_keys": 0,
    "foot_pitched_keys": 0,
-   "foot_pitched_max_deg": 0.0
+   "foot_pitched_max_deg": 0.0,
+   "pivots": {
+    "Left": {
+     "0-15": {
+      "u": 0.0,
+      "reach_cm": 0.7,
+      "rolloff_key": 13,
+      "rolloff_to": "ball",
+      "from_capture": true
+     },
+     "23-35": {
+      "u": 0.0,
+      "reach_cm": 0.0,
+      "from_capture": true
+     },
+     "45-59": {
+      "u": 0.0,
+      "reach_cm": 0.0,
+      "from_capture": true
+     }
+    },
+    "Right": {
+     "0-10": {
+      "u": 0.3,
+      "reach_cm": 0.21,
+      "rolloff_key": 8,
+      "rolloff_to": "ball",
+      "from_capture": true
+     },
+     "20-47": {
+      "u": 0.45,
+      "reach_cm": 0.16,
+      "rolloff_key": 46,
+      "rolloff_to": "ball",
+      "from_capture": true
+     },
+     "56-59": {
+      "u": 0.85,
+      "reach_cm": 0.0,
+      "from_capture": true
+     }
+    }
+   }
   }
+ },
+ "collar": {
+  "db": "accad",
+  "set": "m",
+  "R": [
+   -12.8,
+   -0.7
+  ],
+  "mirrored": false,
+  "flags": {
+   "L0": true,
+   "anchor": true,
+   "rhythm": true
+  },
+  "subject": "Male2",
+  "take": "Male2_A1_Stand.bvh",
+  "S": {
+   "Left": [
+    -29.469,
+    9.224
+   ],
+   "Right": [
+    -36.79,
+    10.175
+   ]
+  },
+  "offset": {
+   "Left": [
+    16.669,
+    -9.924
+   ],
+   "Right": [
+    23.99,
+    -10.875
+   ]
+  },
+  "anchor_applied": true,
+  "facing_yaw_deg": -100.387226,
+  "facing_read_on": "the source skeleton as the control reads it (no L0, no anchor, no rhythm)"
  }
 }

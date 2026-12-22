@@ -1,0 +1,118 @@
+{
+ "method": "The standing anchors for collar.py (B68; main's ruling 2026-12-19): each source names its own quiet standing from its own data. Per subject or actor its standing take is read through the converters' own loader (ACCAD's men re-resolved on their own A1_Stand as combat2fbx.accad_take and accad2fbx do; Female1 by accad2fbx.load; 100STYLE by combat_v4.load_style), written and imported as the converters do, and measured with collar.py's measure: the joint line Shoulder -> UpperArm against its bind (the T-pose these skeletons keep: Unity's setup leaves them), median over the take's frames with both upper arms within ANCHOR_HT_MAX of hanging. CMU needs none (no girdle channel: S = 0 after L0).     blender -b --factory-startup -P collar_anchor.py -- <out.json> <accad dir>[,<accad dir>...] <100STYLE dir>",
+ "ht_max_deg": 25.0,
+ "anchors": {
+  "Male2": {
+   "take": "Male2_A1_Stand.bvh",
+   "db": "accad",
+   "sha256": "c73f9f931ee72a5241fe8537ba48a6e70a8fa7f7f011431e3012d5247fb1d077",
+   "frames": 115,
+   "frames_used": 115,
+   "S": {
+    "Left": [
+     -29.469,
+     9.224
+    ],
+    "Right": [
+     -36.79,
+     10.175
+    ]
+   },
+   "rest_line": {
+    "Left": [
+     0.0,
+     -0.0
+    ],
+    "Right": [
+     0.0,
+     0.0
+    ]
+   },
+   "loader": "accad2fbx.load_resolved on Male2_A1_Stand"
+  },
+  "Male1": {
+   "take": "Male1_A1_Stand.bvh",
+   "db": "accad",
+   "sha256": "0f820d765d21e9748accbadfdd967e13b0ce71e182d03dc3129fc4d60b9271e2",
+   "frames": 187,
+   "frames_used": 187,
+   "S": {
+    "Left": [
+     -26.409,
+     5.679
+    ],
+    "Right": [
+     -37.386,
+     4.155
+    ]
+   },
+   "rest_line": {
+    "Left": [
+     0.0,
+     -0.01
+    ],
+    "Right": [
+     0.0,
+     0.01
+    ]
+   },
+   "loader": "accad2fbx.load_resolved on Male1_A1_Stand"
+  },
+  "Female1": {
+   "take": "Female1_A01_Stand.bvh",
+   "db": "accad",
+   "sha256": "9cbbb4749b42922503fb24997d53f60d6c36b62f6c00a12d3c8a1a9cfd5987d4",
+   "frames": 91,
+   "frames_used": 91,
+   "S": {
+    "Left": [
+     -34.26,
+     7.123
+    ],
+    "Right": [
+     -26.043,
+     14.915
+    ]
+   },
+   "rest_line": {
+    "Left": [
+     4.756,
+     3.249
+    ],
+    "Right": [
+     4.756,
+     3.249
+    ]
+   },
+   "loader": "accad2fbx.load"
+  },
+  "100STYLE": {
+   "take": "Neutral_ID.bvh",
+   "db": "style",
+   "sha256": "71aead2e3246bdb47a5b839cb3e60e0574e9a1a046c071cc147e2922a35f259f",
+   "frames": 2103,
+   "frames_used": 1578,
+   "S": {
+    "Left": [
+     -9.708,
+     2.798
+    ],
+    "Right": [
+     -7.451,
+     2.216
+    ]
+   },
+   "rest_line": {
+    "Left": [
+     0.0,
+     0.0
+    ],
+    "Right": [
+     0.0,
+     0.0
+    ]
+   },
+   "loader": "combat_v4.load_style"
+  }
+ }
+}

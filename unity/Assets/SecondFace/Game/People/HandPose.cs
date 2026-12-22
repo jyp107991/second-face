@@ -136,8 +136,13 @@ namespace SecondFace.Game.People
             arm.rotation = Quaternion.AngleAxis(turn, axis) * arm.rotation;
         }
 
+        private Animator _anim;   // (L4)
         private void LateUpdate()
         {
+            // (L4, ruled 2026-12-04) the bones the Animator did not write this frame (its body out of sight, its transforms' update culled) keep
+            // the pose last drawn: corrected again, the correction piled up (Drawn)
+            if (_anim == null) _anim = GetComponent<Animator>();
+            if (_anim != null && !Drawn.Written(_anim)) return;
             Palms();
             if (_joints == null || Curl <= 0f) return;
             foreach (var j in _joints)

@@ -62,5 +62,44 @@
   "inbetween": [],
   "rule": "explicit: each Humanoid bone is the bone of its own name (LeftHand/RightHand are the hands); every other bone is in-between (the wrist twist bones, Neck2, the hip joints, 100STYLE's Chest3), held at its rest under convention D (docs/MOTION_ROOT_CAUSE.md \u00a77, motion v6.1)"
  },
- "stature_est_m": 1.726
+ "stature_est_m": 1.726,
+ "collar": {
+  "db": "accad",
+  "set": "f",
+  "R": [
+   -13.4,
+   -2.6
+  ],
+  "mirrored": false,
+  "flags": {
+   "L0": true,
+   "anchor": true,
+   "rhythm": true
+  },
+  "subject": "Female1",
+  "take": "Female1_A01_Stand.bvh",
+  "S": {
+   "Left": [
+    -34.26,
+    7.123
+   ],
+   "Right": [
+    -26.043,
+    14.915
+   ]
+  },
+  "offset": {
+   "Left": [
+    20.86,
+    -9.723
+   ],
+   "Right": [
+    12.643,
+    -17.515
+   ]
+  },
+  "anchor_applied": true,
+  "facing_yaw_deg": 94.920863,
+  "facing_read_on": "the source skeleton as the control reads it (no L0, no anchor, no rhythm)"
+ }
 }

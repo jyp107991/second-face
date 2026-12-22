@@ -111,6 +111,17 @@ namespace SecondFace.Tests
 
         private static IEnumerator Wait(float s) { for (var t = 0f; t < s; t += Time.deltaTime) yield return null; }
 
+        /// <summary>(A1) An open field with no geometry (no snap): a battle to order a lone body's plays through.</summary>
+        private sealed class OpenField : IBattleField
+        {
+            public double PathLength(BattleUnit u, double x, double z) => Tactics.Dist(u.PX, u.PZ, x, z);
+            public bool LineOfSight(BattleUnit a, BattleUnit b) => true;
+            public bool LineOfSightFrom(double x, double z, BattleUnit b) => true;
+            public string Cover(BattleUnit att, BattleUnit def) => "none";
+            public CombatContext Context(BattleUnit def) => new();
+            public IEnumerable<(double X, double Z)> Candidates(BattleUnit u, double reachMetres) => System.Array.Empty<(double, double)>();
+        }
+
         /// <summary>Runs <paramref name="act"/> and records every whole-body state the fighter goes through until
         /// <paramref name="after"/> seconds past its end.</summary>
         private IEnumerator Seen(AnimatedUnitView v, IEnumerator act, List<string> seen, float after)
@@ -236,6 +247,69 @@ namespace SecondFace.Tests
                     Object.Destroy(v.Body.gameObject);
                     yield return null;
                 }
+            Assert.That(wrong, Is.Empty, string.Join("\n", wrong));
+        }
+
+        /// <summary>(ruled 2026-12-03, P4 and P7) An applied clip's body follows the clip's own data at the body's own scale: a man and a woman,
+        /// each scaled 1.1 and turned 30 degrees, crouch into cover (cover_down, its root applied); at the play's end the body lies where its
+        /// anchor plus the window's path at the play's last time, turned by the anchor's facing and scaled by humanScale x the animator's lossy
+        /// scale over the row's, puts it, within 1 mm (computed here apart from the fighter), the play runs to its cut, and its scale is the
+        /// lossy one (unscaled, the end would lie a tenth of the travel off).</summary>
+        [UnityTest, Timeout(600000)]
+        public IEnumerator AnAppliedClipEndsOnItsDataAtTheBodysScale()
+        {
+            yield return Arena();
+            var wrong = new List<string>();
+            foreach (var id in new[] { Man, Woman })
+            {
+                var v = Person(id, new Vector3(id == Man ? -2f : 2f, 0f, 0f), "w_carbine556");
+                v.Body.localScale = Vector3.one * 1.1f;
+                v.Body.rotation = Quaternion.Euler(0f, 30f, 0f);
+                var f = v.Fighter;
+                yield return Wait(1.2f);
+                var started = false; var ended = false; var endAt = Vector3.zero; var endT = -1f; var endYaw = 0f;
+                void S(Fighter x, string state, string clip) { if (x == f && state == "cover_down") started = true; }
+                void E(Fighter x, string state, bool walk) { if (x == f && state == "cover_down") { ended = true; endAt = x.Body.position; endT = x.AppliedEndT; endYaw = x.Body.eulerAngles.y; } }
+                Fighter.AppliedRootStarted += S; Fighter.AppliedRootEnded += E;
+                try
+                {
+                    // (A1, Q1 ruled 2026-12-03 20:45Z) ordered through the battle: its end taken at resolution from the unit's place and facing
+                    // (the body's) at the body's scale; the body ends on it within 1 cm (the STEP property from the battle's side)
+                    var u = v.Unit;
+                    u.Place(WorldOrigin.WorldX(v.Body.position.x), WorldOrigin.WorldZ(v.Body.position.z)); u.Facing = v.Body.eulerAngles.y;
+                    u.BodyScale = f.Animator.humanScale * f.Animator.transform.lossyScale.y;
+                    var play = new Battle(new OpenField(), new SecondFace.Core.Rng(1)).OrderPlay(u, Battle.StanceClip("stand", "crouch"));
+                    if (play == null || !play.Shifts) { wrong.Add($"{id}: the battle ordered no root-applying crouch ({play})"); continue; }
+                    v.OnStance("crouch", play);
+                    for (var w = 0f; w < 2f && !started; w += Time.deltaTime) yield return null;
+                    if (!started) { wrong.Add($"{id}: cover_down never applied its root ({f.Current})"); continue; }
+                    var row = f.AnchorRow; var at = f.AnchorAt; var facing = f.AnchorFacing; var scale = f.AnchorScale;
+                    var a = f.Animator;
+                    var want = a.humanScale * a.transform.lossyScale.y / row.HumanScale;
+                    if (Mathf.Abs(a.transform.lossyScale.y - 1.1f) > 1e-4f) wrong.Add($"{id}: the animator's lossy scale {a.transform.lossyScale.y:0.0000}, not 1.1");
+                    if (Mathf.Abs(scale - (float)want) > 1e-5f) wrong.Add($"{id}: the play's scale {scale:0.00000}, not humanScale x lossy over the row's {want:0.00000}");
+                    for (var w = 0f; w < 4f && !ended; w += Time.deltaTime) yield return null;
+                    if (!ended) { wrong.Add($"{id}: cover_down still applying after 4 s"); continue; }
+                    row.At(endT, out var px, out var pz, out _);
+                    double k = a.humanScale * 1.1 / row.HumanScale, r = facing * System.Math.PI / 180.0, c = System.Math.Cos(r), sn = System.Math.Sin(r);
+                    var ex = at.x + (px * c + pz * sn) * k; var ez = at.z + (-px * sn + pz * c) * k;
+                    var off = new Vector2(endAt.x - (float)ex, endAt.z - (float)ez).magnitude;
+                    var unscaled = new Vector2((float)(px * (1.1 - 1.0) * a.humanScale / row.HumanScale), (float)(pz * (1.1 - 1.0) * a.humanScale / row.HumanScale)).magnitude;
+                    var len = f.Set.Length("cover_down", f.Female);
+                    var frame = 2f * Time.deltaTime / Mathf.Max(0.1f, len);
+                    Debug.Log($"CombatMotionPlayTests: {id} cover_down ({row.Clip}) at scale 1.1: ended {off * 1000f:0.00} mm from its data (unscaled it would be {unscaled * 1000f:0.0} mm off), "
+                              + $"end t {endT:0.000} of cut {row.Cut:0.000}, yaw {endYaw:0.000} against its facing {facing:0.000}, anchor by {f.AnchorBy}");
+                    if (off > 0.001f) wrong.Add($"{id}: cover_down ended {off * 1000f:0.00} mm from its data's end (anchor + path x humanScale x lossy)");
+                    var onPlay = new Vector2(endAt.x - (float)WorldOrigin.ToUnity(play.X, 0f, play.Z).x, endAt.z - (float)WorldOrigin.ToUnity(play.X, 0f, play.Z).z).magnitude;
+                    Debug.Log($"CombatMotionPlayTests: {id} cover_down ended {onPlay * 1000f:0.00} mm from the battle's end {play}");
+                    if (onPlay > 0.01f) wrong.Add($"{id}: cover_down ended {onPlay * 1000f:0.00} mm from the end the battle took at resolution {play}");
+                    if (endT < row.Cut - frame) wrong.Add($"{id}: cover_down's play ended at {endT:0.000}, short of its cut {row.Cut:0.000}");
+                    if (Mathf.Abs(Mathf.DeltaAngle(endYaw, (float)facing)) > 0.01f) wrong.Add($"{id}: the body turned {Mathf.DeltaAngle((float)facing, endYaw):0.000} deg in a clip that does not turn");
+                }
+                finally { Fighter.AppliedRootStarted -= S; Fighter.AppliedRootEnded -= E; }
+                Object.Destroy(v.Body.gameObject);
+                yield return null;
+            }
             Assert.That(wrong, Is.Empty, string.Join("\n", wrong));
         }
 
@@ -498,16 +572,113 @@ namespace SecondFace.Tests
             Assert.That(wrong, Is.Empty, string.Join("\n", wrong));
         }
 
+        /// <summary>(H2) One judged aim frame: the straighter knee now (after the fighter's passes), the Animator's own straighter knee at the
+        /// same frame (<see cref="Fighter.AnimatorKnees"/>, NaN if not read then) and both its knees, the full layer's clip and its time, and
+        /// whether the full layer plays that one clip alone (no layer over it weighs anything), as the synthetic check needs.</summary>
+        private sealed class AimKnee { public float Now, Own; public Vector2 Seam; public AnimationClip Clip; public float T; public bool Alone; }
+
+        /// <summary>(H2) The aim's knees at the frame the test sees: the pose of the frame before (the test runs after Update), so the seam's
+        /// read of that frame.</summary>
+        private static AimKnee AimKneeNow(Fighter f, Animator a, float now)
+        {
+            var k = new AimKnee { Now = now, Own = float.NaN, Seam = new Vector2(float.NaN, float.NaN), T = float.NaN };
+            if (f.AnimatorKneesFrame == Time.frameCount - 1) { k.Seam = f.AnimatorKnees; k.Own = Mathf.Min(k.Seam.x, k.Seam.y); }
+            var full = a.GetLayerIndex(CombatMotion.FullLayer);
+            var clips = a.GetCurrentAnimatorClipInfo(full).Where(c => c.weight > 0.01f).ToArray();
+            var over = 0f; for (var i = full + 1; i < a.layerCount; i++) over = Mathf.Max(over, a.GetLayerWeight(i));
+            if (clips.Length == 1 && clips[0].clip != null)
+            {
+                var info = a.GetCurrentAnimatorStateInfo(full);
+                k.Clip = clips[0].clip;
+                k.T = (info.loop ? info.normalizedTime - Mathf.Floor(info.normalizedTime) : Mathf.Clamp01(info.normalizedTime)) * k.Clip.length;
+                k.Alone = over < 0.001f;
+            }
+            return k;
+        }
+
+        /// <summary>(H2, ruled 2026-12-04) The long gun's aim: the straighter knee after the fighter's passes within 6° of the Animator's own at
+        /// the same frame; the seam read on every judged frame; and, the synthetic check, the seam's knees at the worst frame the full layer
+        /// plays alone the same, within 0.5°, as the clip played alone at its time on a fresh body of the same person through its humanoid
+        /// retarget, Foot IK off as the fight's states play (CombatAnimatorBuild).</summary>
+        private void JudgeAimKnees(string who, string id, List<AimKnee> knees, List<string> wrong)
+        {
+            var unread = knees.Count(k => float.IsNaN(k.Own));
+            if (unread > 0) { wrong.Add($"{who}: the Animator's own knee not read on {unread} of {knees.Count} aim frames"); return; }
+            var worst = knees.OrderByDescending(k => k.Now - k.Own).First();
+            Debug.Log($"CombatMotionPlayTests H2: {who}: {knees.Count} aim frames; the straighter knee at most {worst.Now - worst.Own:0.0}° past the Animator's own ({worst.Now:0.0}° against {worst.Own:0.0}°; its knees L {worst.Seam.x:0.0} R {worst.Seam.y:0.0})");
+            if (worst.Now - worst.Own > 6f) wrong.Add($"{who}: the aim's straighter knee bent {worst.Now:0.0}° against the Animator's own {worst.Own:0.0}° at the same frame (within 6)");
+            var check = knees.Where(k => k.Alone).OrderByDescending(k => k.Now - k.Own).FirstOrDefault();
+            if (check == null) { wrong.Add($"{who}: no aim frame with the full layer's one clip alone to check the seam against"); return; }
+            var alone = AloneKnees(id, check.Clip, check.T);
+            Debug.Log($"CombatMotionPlayTests H2: {who}: the seam's knees L {check.Seam.x:0.00} R {check.Seam.y:0.00} against {check.Clip.name} alone at {check.T:0.000} s: L {alone.x:0.00} R {alone.y:0.00}");
+            if (!(Mathf.Abs(alone.x - check.Seam.x) <= 0.5f && Mathf.Abs(alone.y - check.Seam.y) <= 0.5f))
+                wrong.Add($"{who}: the seam's knees L {check.Seam.x:0.0} R {check.Seam.y:0.0} are not the Animator's own: {check.Clip.name} alone at {check.T:0.000} s on this body reads L {alone.x:0.0} R {alone.y:0.0} (within 0.5)");
+        }
+
+        /// <summary>(H2's synthetic check) The knees' bend (left, right) of a clip alone at <paramref name="t"/> s on a fresh catalogue body of
+        /// <paramref name="id"/> through its humanoid retarget, Foot IK off: no controller, no layer, no runtime system.</summary>
+        private Vector2 AloneKnees(string id, AnimationClip clip, float t)
+        {
+            var hold = new GameObject("H2 alone"); hold.SetActive(false); hold.transform.position = new Vector3(60f, 0f, 60f);
+            try
+            {
+                var body = Object.Instantiate(_cat.Get(id), hold.transform, false);
+                hold.SetActive(true);
+                var an = body.GetComponentInChildren<Animator>();
+                if (an == null || an.avatar == null || clip == null) return new Vector2(float.NaN, float.NaN);
+                an.runtimeAnimatorController = null; an.applyRootMotion = false; an.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+                var g = UnityEngine.Playables.PlayableGraph.Create("H2 alone");
+                try
+                {
+                    g.SetTimeUpdateMode(UnityEngine.Playables.DirectorUpdateMode.Manual);
+                    var o = UnityEngine.Animations.AnimationPlayableOutput.Create(g, "o", an);
+                    var c = UnityEngine.Animations.AnimationClipPlayable.Create(g, clip);
+                    c.SetApplyFootIK(false); c.SetApplyPlayableIK(false);
+                    UnityEngine.Playables.PlayableOutputExtensions.SetSourcePlayable(o, c);
+                    g.Play(); UnityEngine.Playables.PlayableExtensions.SetTime(c, (double)t); UnityEngine.Playables.PlayableExtensions.SetTime(c, (double)t);
+                    g.Evaluate(0f);
+                    float K(bool left)
+                    {
+                        var u = an.GetBoneTransform(left ? HumanBodyBones.LeftUpperLeg : HumanBodyBones.RightUpperLeg);
+                        var l = an.GetBoneTransform(left ? HumanBodyBones.LeftLowerLeg : HumanBodyBones.RightLowerLeg);
+                        var ft = an.GetBoneTransform(left ? HumanBodyBones.LeftFoot : HumanBodyBones.RightFoot);
+                        return u == null || l == null || ft == null ? float.NaN : Vector3.Angle(l.position - u.position, ft.position - l.position);
+                    }
+                    return new Vector2(K(true), K(false));
+                }
+                finally { g.Destroy(); }
+            }
+            finally { Object.Destroy(hold); }
+        }
+
         /// <summary>The fight's feet (Fighter.Feet; docs/PEOPLE_MOTION.md F1, F4, K1): in the stances that stand (the guard, a
         /// long gun's and a pistol's ready and aim, the crouch, hands up) the lower foot's sole on its ground within 1 cm (the
         /// clips as retargeted left both 2.5-4 cm up, F1), a planted foot never sliding (its ankle over 10 cm/s on at most 2 %
         /// of the frames it is planted, F4: a crossfade between two stances is stepped, not slid: it slid 130-208 cm/s into
         /// cover and hands up), and the long gun's aim standing on the straight knee its actors stand on (the straighter knee
-        /// within 6° of the clip's own: a held foot bent it 14-22° on a centimetre of the clip's sway, K1).</summary>
+        /// within 6° of the Animator's own at the same frame, read before the fighter's passes (H2, ruled 2026-12-04): a held foot bent
+        /// it 14-22° on a centimetre of the clip's sway, K1). The seam that reads the Animator's own pose is checked against the clip
+        /// played alone on the same body. At the gate's own step (AtTheGatesStep).</summary>
         [UnityTest, Timeout(900000)]
-        public IEnumerator TheFightsFeetStandOnTheGroundAndStepBetweenStances()
+        public IEnumerator TheFightsFeetStandOnTheGroundAndStepBetweenStances() => AtTheGatesStep(TheFightsFeet());
+
+        /// <summary>Every frame a fixed 1/60 s of game time, set and restored as the gate's own (HumanMotionGateTests.Fixed, with
+        /// its two fixed frames before anything is made): the step the gate measures at and the game runs at (Bootstrap:
+        /// Application.targetFrameRate 60). Uncapped, the editor drew the feet test's frames in 1.7 ms (median), so its 10 cm/s
+        /// was 0.17 mm a frame, a 600 fps condition neither the gate nor the game is in (T60; P1, ruled 2026-12-04).</summary>
+        private static IEnumerator AtTheGatesStep(IEnumerator inner)
+        {
+            var keep = Time.captureDeltaTime;
+            Time.captureDeltaTime = 1f / 60f;
+            yield return null; yield return null;
+            try { while (inner.MoveNext()) yield return inner.Current; }
+            finally { Time.captureDeltaTime = keep; }
+        }
+
+        private IEnumerator TheFightsFeet()
         {
             yield return Arena();
+            SecondFace.Game.Fighting.Fighter.RecordAnimatorKnees = true;
             var wrong = new List<string>();
             var target = new Vector3(0f, 0f, 8f);
             static float Knee(Animator a, bool left)
@@ -523,7 +694,7 @@ namespace SecondFace.Tests
                     var v = Person(id, Vector3.zero, item);
                     var f = v.Fighter; var a = f.Animator;
                     var who = $"{id} with {item ?? "fists"}";
-                    var low = new List<float>(); var planted = 0; var fast = 0; var knees = new List<float>();
+                    var low = new List<float>(); var planted = 0; var fast = 0; var knees = new List<AimKnee>();
                     Vector3 wasL = Vector3.zero, wasR = Vector3.zero; var have = false;
                     var done = false;
                     IEnumerator Act()
@@ -547,7 +718,7 @@ namespace SecondFace.Tests
                             foreach (var (now, was, on) in new[] { (l, wasL, f.Planted.x > 0.5f), (r, wasR, f.Planted.y > 0.5f) })
                                 if (on) { planted++; if (new Vector2(now.x - was.x, now.z - was.z).magnitude / Time.deltaTime > 0.10f) fast++; }
                         wasL = l; wasR = r; have = true;
-                        if (s.Gate == "aim" && !a.IsInTransition(a.GetLayerIndex(CombatMotion.FullLayer))) knees.Add(Mathf.Min(Knee(a, true), Knee(a, false)));
+                        if (s.Gate == "aim" && !a.IsInTransition(a.GetLayerIndex(CombatMotion.FullLayer))) knees.Add(AimKneeNow(f, a, Mathf.Min(Knee(a, true), Knee(a, false))));
                     }
                     if (low.Count < 30) wrong.Add($"{who}: {low.Count} frames in a standing fight stance");
                     else
@@ -557,13 +728,15 @@ namespace SecondFace.Tests
                         if (P(0.02f) < -0.01f || P(0.98f) > 0.01f) wrong.Add($"{who}: the lower sole {P(0.02f) * 100f:0.0} … {P(0.98f) * 100f:0.0} cm over its ground (within 1)");
                     }
                     if (planted > 0 && fast > 0.02f * planted) wrong.Add($"{who}: a planted foot over 10 cm/s on {100f * fast / planted:0.0} % of its frames (≤ 2)");
-                    // (the long gun's aim: CMU 80_03's straighter knee is 1.2-1.7°, clip QA)
-                    if (arms == Arms.Rifle && knees.Count > 10 && knees.Max() > 1.7f + 6f) wrong.Add($"{who}: the aim's straighter knee bent {knees.Max():0.0}° (the clip's 1.7)");
+                    // (the long gun's aim: the straighter knee within 6° of the Animator's own at the same frame, H2; the aim hold's fixed
+                    // 1.7° was CMU 80_03's, another clip's than the raise held at its end)
+                    if (arms == Arms.Rifle && knees.Count > 10) JudgeAimKnees(who, id, knees, wrong);
                     v.OnEnd();
                     yield return Wait(0.3f);
                     Object.Destroy(v.Body.gameObject);
                     yield return null;
                 }
+            SecondFace.Game.Fighting.Fighter.RecordAnimatorKnees = false;
             Assert.That(wrong, Is.Empty, string.Join("\n", wrong));
         }
 
@@ -758,6 +931,101 @@ namespace SecondFace.Tests
                 yield return null;
             }
             Assert.That(wrong, Is.Empty, string.Join("\n", wrong));
+        }
+
+        /// <summary>
+        /// The kick's and the hit's springs (<see cref="Fighter.Spring"/>) hold at any frame time and move alike at every frame
+        /// rate: from a shot's kick and a hit's impulse, stepped by 16.7, 33.3, 85 and 250 ms frames, each stays finite and dies
+        /// away, and reaches the same peak (stepped to the peak's moment, the last step the remainder) within float tolerance;
+        /// each peak is the one the explicit step showed at 60 fps (the impulses scaled to keep it: the kick 4.66°, a hit of size
+        /// 10 7.089°). The explicit step these replace grew without bound on frames over 40 ms (the kick) and 64 ms (the hit):
+        /// on 85 ms frames a pistol's kick went to NaN (KnockTests on 71ce5403, 2026-11-28).
+        /// </summary>
+        [Test]
+        public void TheRecoilAndHitSpringsHoldAtAnyFrameTime()
+        {
+            var springs = new[]
+            {
+                ("kick", Fighter.KickOmega, Fighter.KickDamp, Fighter.KickImpulse, 4.6607f),
+                ("hit", Fighter.HitOmega, Fighter.HitDamp, Fighter.HitOmega * 10f / 0.6f * Fighter.HitLook, 7.0888f),
+            };
+            var steps = new[] { 1f / 60f, 1f / 30f, 0.085f, 0.25f };
+            var rows = new List<string>();
+            foreach (var (name, w, z, v0, want) in springs)
+            {
+                var wd = w * Mathf.Sqrt(1f - z * z);
+                var at = Mathf.Atan(wd / (z * w)) / wd;   // the first peak's moment
+                var peaks = new List<float>();
+                foreach (var h in steps)
+                {
+                    // to the peak's moment: whole frames, then the remainder
+                    float x = 0f, v = v0, t = 0f;
+                    while (t + h <= at) { Fighter.Spring(ref x, ref v, w, z, h); t += h; }
+                    Fighter.Spring(ref x, ref v, w, z, at - t);
+                    peaks.Add(x);
+                    // and on for 2,000 frames: finite throughout, and settled
+                    float y = 0f, u = v0, top = 0f;
+                    for (var i = 0; i < 2000; i++)
+                    {
+                        Fighter.Spring(ref y, ref u, w, z, h);
+                        Assert.That(float.IsFinite(y) && float.IsFinite(u), Is.True, $"{name} at {h * 1000f:0.0} ms frames: finite at frame {i}");
+                        top = Mathf.Max(top, Mathf.Abs(y));
+                    }
+                    Assert.That(Mathf.Abs(y), Is.LessThan(1e-3f), $"{name} at {h * 1000f:0.0} ms frames: settled");
+                    Assert.That(top, Is.LessThanOrEqualTo(want * 1.0001f), $"{name} at {h * 1000f:0.0} ms frames: never past its peak");
+                    rows.Add($"{name} {h * 1000f:0.0} ms: peak {x:0.0000}, the most seen in frames {top:0.0000}");
+                }
+                foreach (var p in peaks)
+                {
+                    Assert.That(p, Is.EqualTo(peaks[0]).Within(1e-4f * want), $"{name}: the same peak at every frame time ({string.Join(", ", peaks.Select(q => q.ToString("0.00000")))})");
+                    Assert.That(p, Is.EqualTo(want).Within(0.005f * want), $"{name}: the peak its impulse is set for ({want:0.000})");
+                }
+            }
+            Debug.Log("CombatMotionPlayTests: the springs: " + string.Join("; ", rows));
+        }
+
+        /// <summary>
+        /// A spent case is no ground for the feet (determinism, ruled 2026-12-19): the fight's brass (<see cref="CombatFx.Shell"/>)
+        /// lies on Unity's "Ignore Raycast" layer, so the ground FootPlant reads under a planted foot (its GroundAt, the one its
+        /// pins and soles stand on) is the floor's whether a case lies there or not. On the default layer a case stood a foot up to
+        /// its own 1.2 cm wherever an unseeded throw put it, and the gate's states after a shot measured differently run to run.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator ASpentCaseIsNoGroundForTheFeet()
+        {
+            yield return BootTests.Clear();
+            _root = new GameObject("spent case");
+            var floor = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            floor.transform.SetParent(_root.transform);
+            floor.transform.localScale = new Vector3(10f, 1f, 10f); floor.transform.position = new Vector3(0f, -0.5f, 0f);
+            // FootPlant's own ground query, on a plant with no body (made inactive: nothing of it runs but the query)
+            var holder = new GameObject("plant");
+            holder.SetActive(false);
+            holder.transform.SetParent(_root.transform);
+            var plant = holder.AddComponent<FootPlant>();
+            var groundAt = typeof(FootPlant).GetMethod("GroundAt", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+            Assert.That(groundAt, Is.Not.Null, "FootPlant's ground query");
+            var foot = new Vector3(0.3f, 0.08f, 0.2f);
+            float Ground() => (float)groundAt.Invoke(plant, new object[] { foot, null });
+            Physics.SyncTransforms();
+            var bare = Ground();
+            Assert.That(bare, Is.EqualTo(0f).Within(1e-5f), "the floor under the foot");
+            // a case thrown as a shot throws it, then laid still under the foot, as one that fell there
+            var fx = new CombatFx(_root.transform);
+            fx.Shell(foot + Vector3.up * 0.05f, Vector3.right);
+            var cases = _root.GetComponentsInChildren<Rigidbody>(true).Where(r => r.gameObject.name == "shell").ToArray();
+            Assert.That(cases.Length, Is.EqualTo(1), "one spent case");
+            var c = cases[0];
+            c.isKinematic = true;
+            c.transform.SetPositionAndRotation(new Vector3(foot.x, 0.006f, foot.z), Quaternion.Euler(0f, 0f, 90f));
+            Physics.SyncTransforms();
+            yield return null;
+            // (it is there: a ray that sees every layer stops on it, 1.2 cm over the floor)
+            Assert.That(Physics.Raycast(new Vector3(foot.x, 0.5f, foot.z), Vector3.down, out var hit, 1f, ~0, QueryTriggerInteraction.Ignore), Is.True, "a ray finds the floor or the case");
+            Assert.That(hit.collider.gameObject, Is.SameAs(c.gameObject), "the case lies under the foot");
+            Assert.That(hit.point.y, Is.EqualTo(0.012f).Within(0.002f), "its top 1.2 cm over the floor");
+            Assert.That(c.gameObject.layer, Is.EqualTo(2), "the case on the Ignore Raycast layer");
+            Assert.That(Ground(), Is.EqualTo(bare).Within(1e-6f), "the ground under the foot with a case lying there");
         }
 
         /// <summary>The importer's clip settings as the table says (Humanoid, looping as the sidecar says, root motion by the

@@ -43,7 +43,7 @@ namespace SecondFace.Tests
         private HumanPoseHandler _hp;
         private HumanPose _pose;
         private Transform _root, _head, _chest, _hips;
-        private Quaternion _faceOff = Quaternion.identity, _chestOff = Quaternion.identity;
+        private Quaternion _faceOff = Quaternion.identity, _chestOff = Quaternion.identity, _hipsOff = Quaternion.identity;
         private int _shoulderL = -1, _shoulderR = -1;
         private SkinnedMeshRenderer _smr;
         private byte[] _seg;
@@ -195,12 +195,11 @@ namespace SecondFace.Tests
         private Vector3 _prevAnkleL, _prevAnkleR, _prevToeL, _prevToeR, _prevRoot;
         private bool _havePrev;
         private string _minState;
-        private float _minL = float.MaxValue, _minR = float.MaxValue;
         // F4: this visit's feet (height over the sole, horizontal speed cm/s, side), judged each frame against the lowest
         // each foot has been in the visit so far, so that once the visit ends against its lowest in the whole visit (a
         // foot still in the air when the state began, 7 cm up and stepping, was taken for one bearing weight against the
         // lowest so far and its step counted as a slide, 2026-11-07); _f4Base: the samples of earlier visits, final
-        private readonly List<(float H, float V, int Side)> _f4Now = new();
+        private readonly List<Foot> _f4Now = new();
         private int _f4Base;
         /// <summary>Where to write a per-frame trace of the feet (a CSV), for the states whose name starts with <see cref="TraceState"/>.</summary>
         public string TracePath, TraceState;
@@ -217,6 +216,386 @@ namespace SecondFace.Tests
         private enum Part : byte { None, Torso, Head, UpperArmL, UpperArmR, ForearmL, ForearmR, HandL, HandR, ThighL, ThighR, ShinL, ShinR, FootL, FootR }
 
         private Transform B(HumanBodyBones b) => _a.GetBoneTransform(b);
+
+        // ---------------------------------------------------------------- the owner's four answers (2026-12-16, binding)
+        // docs/PEOPLE_MOTION.md §2.1 F1 F4, §2.7; docs/qa/motion_calibration.md §7, §12. Pure, so MotionGateRuleTests holds them
+        // with synthetic motion: what the owner named passes, the real faults still fail.
+
+        /// <summary>A crouch counts only once it is held, as the calibration defines its crouch (docs/qa/motion_calibration.md §7,
+        /// tools/qa/calibration/combat_states.py: "hips ≤ 0.70 h0, hips moving under 0.2 m/s, both feet down"): the hips at or below
+        /// 0.70 of their standing height, their height over the ground changing under 0.2 m/s, and each foot down, the lower of its
+        /// heel and ball sole points under 3 cm over the ground (on the foot's skin since 2026-12-21, Q4: <see cref="SkinLow"/>).
+        /// <paramref name="standing"/> is the hips' standing height over the
+        /// soles (the bind pose's: the game knows each body's own; the calibration estimates its actor's as the take's p90).</summary>
+        public const float CrouchHeldShare = 0.70f, CrouchStillSpeed = 0.2f, FootDownHeight = 0.03f;
+        public static bool Held(float hips, float standing, float hipsSpeed, float footL, float footR)
+            => standing > 0f && hips <= CrouchHeldShare * standing && Mathf.Abs(hipsSpeed) < CrouchStillSpeed && footL < FootDownHeight && footR < FootDownHeight;
+        /// <summary>A fight's crouch state (the gate's set <c>crouch</c>).</summary>
+        public static bool Crouch(string state) => state != null && state.StartsWith("combat:crouch:");
+        /// <summary>The crouch's limits calibrated on real crouches held (HumanMotionGateTests.CrouchLimits: §7's crouch column);
+        /// only these wait for the hold. C1, F1, F4, WG1 and WG2 (the owner's rules and standing's feet) hold over the whole
+        /// state, the way down included.</summary>
+        public static bool HeldOnly(string measure) => measure is "K1" or "Kb" or "H1" or "H2" or "H3" or "F2" or "F3w" or "A1" or "A2";
+        /// <summary>Whether a frame's sample of <paramref name="measure"/> counts in <paramref name="state"/>.</summary>
+        public static bool Counts(string state, string measure, bool held) => held || !Crouch(state) || !HeldOnly(measure);
+        /// <summary>The same for this person's frame now (the gate's own samples, Kb, ask it).</summary>
+        public bool Counts(string state, string measure) => Counts(state, measure, _held);
+        private bool _held = true, _haveHipsH;
+        private float _hipsStand, _prevHipsH;
+
+        /// <summary>A fight's arms are judged by the working arm, per frame max(L, R), as §7 and §8 calibrated their A1 and A2
+        /// (combat_states.per_frame); standing's stay pooled, as §3.1 calibrated them (measures.stand_measures).</summary>
+        public static bool WorkingArm(string state) => state != null && state.StartsWith("combat:");
+        /// <summary>One frame's A1 and A2 samples: by the working arm (max(L, R) each), or both arms pooled.</summary>
+        public static void ArmSamples(bool working, float a1L, float a1R, float a2L, float a2R, System.Action<string, float> add)
+        {
+            if (working) { add("A1", Mathf.Max(a1L, a1R)); add("A2", Mathf.Max(a2L, a2R)); }
+            else { add("A1", a1L); add("A2", a2L); add("A1", a1R); add("A2", a2R); }
+        }
+
+        /// <summary>A foot's heel and ball sole points over the ground (m) and their horizontal speeds (cm/s) in one frame.</summary>
+        public readonly struct Foot
+        {
+            public readonly float HeelH, HeelV, BallH, BallV; public readonly int Side;
+            /// <summary>Q1: the foot's lower sole point over the ground (m; on its skin, Q4) and the ankle's level place (m, world x
+            /// and z), the calibration's stance reading (<see cref="Planted"/>).</summary>
+            public readonly float Low, AnkleX, AnkleZ;
+            /// <summary>(No skin and no ankle given: the lower of the heel and the ball, and an ankle that does not move.)</summary>
+            public Foot(float heelH, float heelV, float ballH, float ballV, int side) : this(heelH, heelV, ballH, ballV, side, Mathf.Min(heelH, ballH), 0f, 0f) { }
+            public Foot(float heelH, float heelV, float ballH, float ballV, int side, float low, float ankleX, float ankleZ)
+            { HeelH = heelH; HeelV = heelV; BallH = ballH; BallV = ballV; Side = side; Low = low; AnkleX = ankleX; AnkleZ = ankleZ; }
+        }
+        /// <summary>F1: the height of the point that bears the weight, the lower of the heel and the ball (the ball under a raised
+        /// heel, the heel under raised toes; a flat foot's lower end).</summary>
+        public static float ContactHeight(float heel, float ball) => Mathf.Min(heel, ball);
+        /// <summary>F4: the slide of the point that bears the weight: the ball while it is down (a flat foot, a raised heel, a pivot
+        /// on the ball), else the heel while it is down (toes raised: heel-only contact), else none (the foot is not bearing).</summary>
+        public static float? ContactSlide(bool ballDown, float ballSpeed, bool heelDown, float heelSpeed) => ballDown ? ballSpeed : heelDown ? heelSpeed : null;
+        /// <summary>A visit's F4 samples (cm/s). A point is down while it is the foot's lower end (not over the other end by more
+        /// than 2 cm: a raised heel leaves the ball, raised toes the heel) and within 2 cm of the lowest it has been in the visit
+        /// (as the ankle was before 2026-12-16: a step lifts it off). Since 2026-12-21 (Q1) only while the foot is planted as the
+        /// calibration defines a stance (<see cref="Planted"/>): a swinging foot's frames, its lift-off and landing at speed
+        /// among them, are not a slide.</summary>
+        public static void F4Samples(IReadOnlyList<Foot> visit, List<float> into, float fps)
+        {
+            float h0 = float.MaxValue, h1 = float.MaxValue, b0 = float.MaxValue, b1 = float.MaxValue;
+            foreach (var f in visit)
+                if (f.Side == 0) { h0 = Mathf.Min(h0, f.HeelH); b0 = Mathf.Min(b0, f.BallH); } else { h1 = Mathf.Min(h1, f.HeelH); b1 = Mathf.Min(b1, f.BallH); }
+            var planted = new[] { PlantedOf(visit, 0, fps), PlantedOf(visit, 1, fps) };
+            var at = new int[2];
+            foreach (var f in visit)
+            {
+                if (!planted[f.Side][at[f.Side]++]) continue;   // Q1: the swing
+                var ballDown = f.BallH <= (f.Side == 0 ? b0 : b1) + 0.02f && f.BallH <= f.HeelH + 0.02f;
+                var heelDown = f.HeelH <= (f.Side == 0 ? h0 : h1) + 0.02f && f.HeelH <= f.BallH + 0.02f;
+                var v = ContactSlide(ballDown, f.BallV, heelDown, f.HeelV);
+                if (v.HasValue) into.Add(v.Value);
+            }
+        }
+        /// <summary>A sole point rigid on its foot bone: the ankle and the foot's rotation now, the point's offset in the bind.</summary>
+        public static Vector3 OnFoot(Vector3 ankle, Quaternion foot, Vector3 local) => ankle + foot * local;
+
+
+        // ---------------------------------------------------------------- the owner's answers of 2026-12-21 (binding)
+        // docs/PEOPLE_MOTION.md §4 (2026-12-21). Q3 "Across the hips": the stance's width across the pelvis's front as the calibration
+        // reads it. Q4 "Yes, from the skin": the heel's and the ball's contact read on the foot's skin. Q1 "Yes, leave them out": a
+        // swinging foot's frames leave the feet's slide (F4) and height (F1, F2), a swing being what the calibration's planted foot
+        // is not. Pure where they can be, so MotionGateRuleTests holds them.
+
+        /// <summary>Q3: the body's front as tools/qa/calibration/measures.py body_front 'stand' reads it (:53-58): the pelvis's
+        /// forward each frame, level and unit; its centred moving average over <see cref="FrontWindow"/> s (moving_avg :41-50: w =
+        /// int(3 s × fps) samples, from i − w/2 to i + w/2, fewer at the run's ends); that mean, level and unit.</summary>
+        public const float FrontWindow = 3f;
+        /// <summary>moving_avg's w at <paramref name="fps"/> frames a second.</summary>
+        public static int FrontFrames(float fps) => Mathf.Max(1, Mathf.FloorToInt(FrontWindow * fps + 1e-3f));
+        /// <summary>moving_avg at frame <paramref name="i"/> of a run of <paramref name="n"/> fronts, from their prefix sums
+        /// (<paramref name="sx"/>[j], <paramref name="sz"/>[j]: the first j fronts' x and z summed), level and unit (zero if none).</summary>
+        public static Vector3 Smoothed(IReadOnlyList<double> sx, IReadOnlyList<double> sz, int i, int n, int w)
+        {
+            int a = Mathf.Max(0, i - w / 2), b = Mathf.Min(n, i + w / 2 + 1);
+            if (b <= a) return Vector3.zero;
+            var v = new Vector3((float)((sx[b] - sx[a]) / (b - a)), 0f, (float)((sz[b] - sz[a]) / (b - a)));
+            return v.sqrMagnitude > 1e-12f ? v.normalized : Vector3.zero;
+        }
+        /// <summary>F3w (cm): the ankles' line across a body front, as measures.legs reads it (:96-97: |d · the front's level side| × 100).</summary>
+        public static float StanceWidth(Vector3 ankles, Vector3 front) => Mathf.Abs(Vector3.Dot(ankles, Vector3.Cross(Vector3.up, front))) * 100f;
+        // Q3's runs (main's ruling (a), 2026-12-21): a fight's run spans its states and the frames between them, one continuous run
+        // as tools/qa/calibration/combat_states.py:71 smooths a whole trial (continuous capture), and breaks only where the gate
+        // places the person (FrontBreak). A standing state's visit is a run of its own, as calibrate.py smooths each still segment
+        // on its own (:115-131, :165).
+        private readonly List<double> _frontX = new() { 0d }, _frontZ = new() { 0d };
+        private readonly List<(List<float> L, int I, int F, Vector3 D)> _f3wOpen = new();
+        private string _frontState;
+        /// <summary>The pelvis's forward now, level and unit: the hips' own axis that faced the body's front in the neutral pose.</summary>
+        public Vector3 PelvisFront()
+        {
+            var f = Flat(_hips.rotation * _hipsOff * Vector3.forward);
+            return f.sqrMagnitude > 1e-12f ? f.normalized : Vector3.zero;
+        }
+        /// <summary>Ends Q3's run (the gate places the person: a jump no real trial has). A sample whose window is not whole keeps the
+        /// frames it has, as moving_avg's window shrinks at the data's end.</summary>
+        public void FrontBreak()
+        {
+            _f3wOpen.Clear();
+            _frontX.RemoveRange(1, _frontX.Count - 1); _frontZ.RemoveRange(1, _frontZ.Count - 1);
+        }
+        /// <summary>One frame of Q3's run: it breaks where its reading says, takes this frame's pelvis front, and rewrites each open F3w
+        /// sample whose window this frame reaches (final once whole).</summary>
+        private void FrontStep(K? kind, float fps)
+        {
+            static bool Fight(string s) => s != null && s.StartsWith("combat:");
+            var inRun = kind != null || Fight(State);
+            var keep = inRun && (State == _frontState || (Fight(State) && Fight(_frontState)));
+            if (!keep) FrontBreak();
+            _frontState = inRun ? State : null;
+            if (!inRun) return;
+            var pf = PelvisFront();
+            _frontX.Add(_frontX[^1] + pf.x); _frontZ.Add(_frontZ[^1] + pf.z);
+            int n = _frontX.Count - 1, w = FrontFrames(fps);
+            for (var j = _f3wOpen.Count - 1; j >= 0; j--)
+            {
+                var o = _f3wOpen[j];
+                o.L[o.I] = StanceWidth(o.D, Smoothed(_frontX, _frontZ, o.F, n, w));
+                if (o.F + w / 2 < n) _f3wOpen.RemoveAt(j);
+            }
+        }
+
+        /// <summary>Q4: each foot's skin: the vertices the foot bone or a bone beneath it moves at all (the mesh's four weights),
+        /// within <see cref="SkinReach"/> of that foot's lowest along the bind's up: the game's own foot skin, read from the person's
+        /// own SoleSkin data (&lt;id&gt;_soles.bytes, built from the readable mesh in the editor by Editor/Build/RocketboxSoles.cs:26-60,
+        /// read at runtime by SoleSkin.cs:155-188). The body's mesh is not readable at runtime (Read/Write off on every Rocketbox
+        /// body), so the probe reads none of its vertices, weights or bind poses: only its name, vertex count and blend shape count
+        /// and the renderer's bones, to check the data was built for this body as SoleSkin does (SoleSkin.Identity).</summary>
+        public const float SkinReach = 0.23f;
+        /// <summary>Q4: the heel's and the ball's parts of a foot's skin, fixed on the foot in the bind (feet flat), as the calibration's
+        /// heel and ball points are rigid on it (measures.soles :127-150), at the gate's own windows along the foot's level line from
+        /// the ankle: the heel behind it by more than 1 cm, the ball from 4 cm behind the toe joint to 2 cm past it (as before).</summary>
+        public const float HeelBehind = -0.01f, BallFrom = -0.04f, BallTo = 0.02f;
+        private readonly int[][] _fsI = new int[2][], _fsBone = new int[2][];
+        private readonly byte[][] _fsPart = new byte[2][];   // 1 heel, 2 ball, 0 neither
+        private readonly Vector3[][] _fsBind = new Vector3[2][], _fsNow = new Vector3[2][];
+        private readonly float[][] _fsW = new float[2][];
+        private Transform[] _fsBones;
+        private Matrix4x4[] _fsBindPose, _fsM;
+        private int[] _fsUsed;
+        /// <summary>P8b (2026-12-21): the renderer's position when the feet's skin was posed (<see cref="PoseFeet"/>), and the frame
+        /// before's; and each foot's skin as last baked (<see cref="Bake"/>), as offsets from the renderer (world axes) like the posed.</summary>
+        private Vector3 _fsOrg, _fsOrgWas;
+        private readonly Vector3[][] _fsBaked = new Vector3[2][];
+        /// <summary>Q4's check: the farthest a posed foot-skin vertex stood from the baked mesh's (m), over the bakes so far.</summary>
+        public float FootSkinErr { get; private set; }
+
+        /// <summary>Q4: the type that holds a person's soles data; found by name, so the probe compiles where the game has none (it
+        /// then fails in <see cref="FootSkin"/> with the reason, never silently).</summary>
+        private const string SoleSkinType = "SecondFace.Game.People.SoleSkin";
+
+        /// <summary>Q4: SoleSkin.Identity (SoleSkin.cs:145-153) line for line: the mesh as the runtime can see it (its name, vertex count
+        /// and blend shape count, none of which needs a readable mesh) and the names of the renderer's bones, FNV-1a 64 of the UTF-8.</summary>
+        private static string SoleIdentity(Mesh mesh, Transform[] bones)
+        {
+            var sb = new StringBuilder();
+            sb.Append(mesh.name).Append('|').Append(mesh.vertexCount).Append('|').Append(mesh.blendShapeCount).Append('|').Append(bones.Length);
+            foreach (var b in bones) sb.Append('|').Append(b != null ? b.name : "");
+            var h = 14695981039346656037UL;
+            foreach (var c in Encoding.UTF8.GetBytes(sb.ToString())) { h ^= c; h *= 1099511628211UL; }
+            return h.ToString("x16");
+        }
+
+        private bool FootSkin(Vector3[] bind)
+        {
+            var mesh = _smr.sharedMesh; _fsBones = _smr.bones;
+            // the person's SoleSkin over this body renderer (RocketboxSoles.cs:97-99 sets it on the person with Body = this renderer)
+            TextAsset data = null;
+            foreach (var c in _smr.GetComponentsInParent<MonoBehaviour>(true))
+            {
+                if (c == null || c.GetType().FullName != SoleSkinType) continue;
+                var t = c.GetType();
+                var body = t.GetField("Body")?.GetValue(c) as SkinnedMeshRenderer;
+                if (body != null && body != _smr) continue;
+                data = t.GetField("Data")?.GetValue(c) as TextAsset;
+                break;
+            }
+            if (data == null) { Error = $"foot skin: no SoleSkin foot data over the body renderer {_smr.name} (Editor/Build/RocketboxSoles.cs builds it)"; return false; }
+            var ident = SoleIdentity(mesh, _fsBones);
+            var used = new SortedSet<int>();
+            try
+            {
+                using var r = new BinaryReader(new MemoryStream(data.bytes));
+                if (r.ReadString() != "RSS1") { Error = $"foot skin: {data.name} is not RSS1"; return false; }
+                var ver = r.ReadInt32();
+                if (ver != 1) { Error = $"foot skin: {data.name} is version {ver}, not 1"; return false; }
+                var mName = r.ReadString(); int nv = r.ReadInt32(), nsh = r.ReadInt32(), nb = r.ReadInt32();
+                var dIdent = r.ReadString(); _ = r.ReadString(); var reach = r.ReadSingle();
+                if (dIdent != ident || nv != bind.Length || nb != _fsBones.Length)
+                {
+                    Error = $"foot skin: {data.name} was built for mesh {mName} ({nv} vertices, {nsh} blend shapes, {nb} bones; identity {dIdent}), the body is " +
+                            $"{mesh.name} ({mesh.vertexCount}, {mesh.blendShapeCount}, {_fsBones.Length}; {ident}; baked {bind.Length})";
+                    return false;
+                }
+                if (reach != SkinReach) { Error = $"foot skin: {data.name} was built at reach {reach}, not {SkinReach}"; return false; }
+                var ns = r.ReadInt32();
+                if (ns <= 0 || ns > 255) { Error = $"foot skin: {data.name} has {ns} bones"; return false; }
+                var slotBone = new int[ns];
+                _fsBindPose = new Matrix4x4[_fsBones.Length]; _fsM = new Matrix4x4[_fsBones.Length];
+                for (var i = 0; i < ns; i++)
+                {
+                    var bi = r.ReadInt32(); var bn = r.ReadString(); var m = new Matrix4x4();
+                    for (var e = 0; e < 16; e++) m[e] = r.ReadSingle();
+                    if (bi < 0 || bi >= _fsBones.Length || _fsBones[bi] == null || _fsBones[bi].name != bn)
+                    { Error = $"foot skin: {data.name}'s bone {bi} is {(bi >= 0 && bi < _fsBones.Length && _fsBones[bi] != null ? _fsBones[bi].name : "missing")} where the data has {bn}"; return false; }
+                    slotBone[i] = bi; _fsBindPose[bi] = m;
+                }
+                for (var side = 0; side < 2; side++)
+                {
+                    var n = r.ReadInt32();
+                    if (n <= 0 || n > bind.Length) { Error = $"foot skin: {data.name} has {n} vertices on the {(side == 0 ? "left" : "right")} foot"; return false; }
+                    var ankle = side == 0 ? _bindAnkleL : _bindAnkleR; var toes = side == 0 ? _bindToeL : _bindToeR;
+                    var fwd = Flat(toes - ankle).normalized; var toesAlong = Vector3.Dot(toes - ankle, fwd);
+                    _fsI[side] = new int[n]; _fsPart[side] = new byte[n]; _fsBind[side] = new Vector3[n]; _fsNow[side] = new Vector3[n];
+                    _fsBone[side] = new int[n * 4]; _fsW[side] = new float[n * 4];
+                    for (var j = 0; j < n; j++)
+                    {
+                        var v = r.ReadInt32();
+                        var p = new Vector3(r.ReadSingle(), r.ReadSingle(), r.ReadSingle());
+                        int s0 = r.ReadByte(), s1 = r.ReadByte(), s2 = r.ReadByte(), s3 = r.ReadByte();
+                        float w0 = r.ReadSingle(), w1 = r.ReadSingle(), w2 = r.ReadSingle(), w3 = r.ReadSingle();
+                        if (v < 0 || v >= bind.Length || s0 >= ns || s1 >= ns || s2 >= ns || s3 >= ns)
+                        { Error = $"foot skin: {data.name} has vertex {v} of {bind.Length} or a bone slot of {ns} out of range"; return false; }
+                        _fsI[side][j] = v; _fsBind[side][j] = p;
+                        int[] bi = { slotBone[s0], slotBone[s1], slotBone[s2], slotBone[s3] }; float[] ww = { w0, w1, w2, w3 };
+                        for (var q = 0; q < 4; q++) { _fsBone[side][j * 4 + q] = bi[q]; _fsW[side][j * 4 + q] = ww[q]; if (ww[q] > 0f) used.Add(bi[q]); }
+                        var along = Vector3.Dot(bind[v] - ankle, fwd);
+                        _fsPart[side][j] = along < HeelBehind ? (byte)1 : along > toesAlong + BallFrom && along < toesAlong + BallTo ? (byte)2 : (byte)0;
+                    }
+                    if (!_fsPart[side].Contains((byte)1) || !_fsPart[side].Contains((byte)2))
+                    { Error = $"foot skin: the {(side == 0 ? "left" : "right")} foot's skin has no heel or no ball ({n} vertices)"; return false; }
+                }
+                if (r.BaseStream.Position != r.BaseStream.Length) { Error = $"foot skin: {data.name} has {r.BaseStream.Length - r.BaseStream.Position} bytes past its end"; return false; }
+            }
+            catch (System.Exception e) { Error = $"foot skin: {data.name} could not be read ({e.GetType().Name}: {e.Message})"; return false; }
+            _fsUsed = used.ToArray();
+            return true;
+        }
+
+        /// <summary>Q4: the feet's skin now, posed from the bones as the renderer poses them (linear blend skinning), as offsets from the
+        /// renderer's position (world axes; a world point is <see cref="_fsOrg"/> + its offset). P8b (2026-12-21): each bone's matrix has
+        /// that position taken off its translation first (two near-equal float32 numbers: exact), so no float32 step after it works at the
+        /// world's size (at z = 70 m a step is 7.6 µm); the bake is read about the renderer too, in the same frame (<see cref="Bake"/>).</summary>
+        private void PoseFeet()
+        {
+            if (_fsUsed == null) return;
+            var o = _fsOrg = _smr.transform.position;
+            foreach (var b in _fsUsed)
+            {
+                var m = _fsBones[b].localToWorldMatrix; m.m03 -= o.x; m.m13 -= o.y; m.m23 -= o.z;
+                _fsM[b] = m * _fsBindPose[b];
+            }
+            for (var side = 0; side < 2; side++)
+            {
+                var src = _fsBind[side]; var dst = _fsNow[side]; var bi = _fsBone[side]; var ww = _fsW[side];
+                for (var j = 0; j < src.Length; j++)
+                {
+                    var p = Vector3.zero;
+                    for (var q = 0; q < 4; q++) { var w = ww[j * 4 + q]; if (w > 0f) p += w * _fsM[bi[j * 4 + q]].MultiplyPoint3x4(src[j]); }
+                    dst[j] = p;
+                }
+            }
+        }
+
+        /// <summary>Q4: a foot's heel and ball: the lowest vertex of each part of its skin (<paramref name="at"/> gives the side's j-th
+        /// skin vertex, world), and which.</summary>
+        private (Vector3 Heel, Vector3 Ball, int HeelJ, int BallJ) PartLows(int side, System.Func<int, Vector3> at)
+        {
+            var part = _fsPart[side]; int hj = -1, bj = -1; float hy = float.MaxValue, by = float.MaxValue;
+            for (var j = 0; j < part.Length; j++)
+            {
+                if (part[j] == 0) continue;
+                var y = at(j).y;
+                if (part[j] == 1) { if (y < hy) { hy = y; hj = j; } }
+                else if (y < by) { by = y; bj = j; }
+            }
+            return (at(hj), at(bj), hj, bj);
+        }
+
+        /// <summary>Q4 and Q1: a foot's lower sole point now, on its posed skin, over the ground under it (m; the root's height off
+        /// the probe's grounds): the calibration's "lower sole point" (measures.contacts: min(heel, ball)) and the crouch's
+        /// "foot down" (combat_states.py:82: min(heel, ball) over the floor under 3 cm).</summary>
+        private float SkinLow(int side, float rootY)
+        {
+            var (h, b, _, _) = PartLows(side, j => _fsNow[side][j]);
+            h += _fsOrg; b += _fsOrg;   // (P8b: offsets from the renderer, to world for the ground)
+            var gh = GroundY(h); var gb = GroundY(b);
+            return Mathf.Min(h.y - (float.IsNaN(gh) ? rootY : gh), b.y - (float.IsNaN(gb) ? rootY : gb));
+        }
+
+        /// <summary>Q1: a planted foot as the calibration defines one (measures.contacts, :266-288: "the lower sole point within 2.5 cm
+        /// of the floor and the foot slow (ankle under 1 m/s), held 3 frames"): frames whose lower sole point is under
+        /// <see cref="PlantedHeight"/> and whose ankle moves level under <see cref="PlantedSpeed"/> (numpy.gradient: the centred
+        /// difference, one-sided at the ends, measures.soles :133), runs of them joined across gaps of up to round(0.025 × fps)
+        /// frames, kept when <see cref="PlantedRun"/> frames or longer. Every other frame of the foot is its swing (or a lift).</summary>
+        public const float PlantedHeight = 0.025f, PlantedSpeed = 1f, PlantedGap = 0.025f;
+        public const int PlantedRun = 3;
+        public static bool[] Planted(IReadOnlyList<float> low, IReadOnlyList<Vector2> ankle, float fps)
+        {
+            var n = low.Count; var on = new bool[n]; var keep = new bool[n];
+            for (var i = 0; i < n; i++)
+            {
+                int a = Mathf.Max(0, i - 1), b = Mathf.Min(n - 1, i + 1);
+                var speed = b > a ? (ankle[b] - ankle[a]).magnitude / (b - a) * fps : 0f;
+                on[i] = low[i] < PlantedHeight && speed < PlantedSpeed;
+            }
+            var gap = Mathf.Max(1, (int)System.Math.Round(PlantedGap * fps, System.MidpointRounding.ToEven));
+            var spans = new List<(int A, int B)>();
+            for (var i = 0; i < n;)
+            {
+                if (!on[i]) { i++; continue; }
+                var j = i;
+                while (j < n && on[j]) j++;
+                if (spans.Count > 0 && i - spans[^1].B <= gap) spans[^1] = (spans[^1].A, j); else spans.Add((i, j));
+                i = j;
+            }
+            foreach (var (a, b) in spans)
+                if (b - a >= PlantedRun) for (var i = a; i < b; i++) keep[i] = true;
+            return keep;
+        }
+        /// <summary>Q1 over one foot's frames in a visit (that side's <see cref="Foot"/>s, in order).</summary>
+        public static bool[] PlantedOf(IReadOnlyList<Foot> visit, int side, float fps)
+        {
+            var low = new List<float>(); var an = new List<Vector2>();
+            foreach (var f in visit) if (f.Side == side) { low.Add(f.Low); an.Add(new Vector2(f.AnkleX, f.AnkleZ)); }
+            return Planted(low, an, fps);
+        }
+        // Q1 for F1 and F2 (read at the bakes): this visit's readings (the foot, its frame among that foot's in the visit, heel and
+        // ball over the ground in cm, whether the crouch was held then), rewritten each frame as the stance labels settle (as F4's)
+        private readonly List<(int Side, int At, float Hh, float Bh, bool Held)> _soleNow = new();
+        private int _f1Base, _f2Base;
+        private readonly int[] _f4Count = new int[2];
+        private readonly bool[] _f4Added = new bool[2];
+        private void SoleSamples(float fps)
+        {
+            Samples.TryGetValue(State, out var m);
+            List<float> f1 = null, f2 = null;
+            if (m != null) { m.TryGetValue("F1", out f1); m.TryGetValue("F2", out f2); }
+            if (f1 != null && f1.Count > _f1Base) f1.RemoveRange(_f1Base, f1.Count - _f1Base);
+            if (f2 != null && f2.Count > _f2Base) f2.RemoveRange(_f2Base, f2.Count - _f2Base);
+            if (_soleNow.Count == 0) return;
+            var planted = new[] { PlantedOf(_f4Now, 0, fps), PlantedOf(_f4Now, 1, fps) };
+            foreach (var r in _soleNow)
+            {
+                if (r.At >= planted[r.Side].Length || !planted[r.Side][r.At]) continue;   // Q1: the swing
+                if (Counts(State, "F1", r.Held)) Put(ref f1, "F1", ContactHeight(r.Hh, r.Bh));
+                if (Counts(State, "F2", r.Held)) Put(ref f2, "F2", r.Hh - r.Bh);
+            }
+            void Put(ref List<float> l, string measure, float v)
+            {
+                if (l == null)
+                {
+                    if (!Samples.TryGetValue(State, out var mm)) Samples[State] = mm = new Dictionary<string, List<float>>();
+                    if (!mm.TryGetValue(measure, out l)) mm[measure] = l = new List<float>();
+                }
+                l.Add(v);
+            }
+        }
 
         /// <summary>Call once, after the person is made and before their first animated frame.</summary>
         public bool Calibrate()
@@ -238,6 +617,7 @@ namespace SecondFace.Tests
             _hp = new HumanPoseHandler(_a.avatar, _root);
             var bind = Bake(out _bindNormals);   // the bind pose: standing, feet flat on the floor
             _bindAnkleL = B(HumanBodyBones.LeftFoot).position; _bindAnkleR = B(HumanBodyBones.RightFoot).position;
+            var bindHips = _hips.position;
             _bindToeL = B(HumanBodyBones.LeftToes) != null ? B(HumanBodyBones.LeftToes).position : _bindAnkleL + _root.forward * 0.12f;
             _bindToeR = B(HumanBodyBones.RightToes) != null ? B(HumanBodyBones.RightToes).position : _bindAnkleR + _root.forward * 0.12f;
             _hp.GetHumanPose(ref _pose);
@@ -247,6 +627,9 @@ namespace SecondFace.Tests
             // the neutral pose faces the body's front: what the head's and chest's own axes are there
             _faceOff = Quaternion.Inverse(_head.rotation) * _root.rotation;
             _chestOff = Quaternion.Inverse(_chest.rotation) * _root.rotation;
+            // (Q3, 2026-12-21) and the pelvis's: its forward there is the body's front, as the captures' rest pose faces theirs
+            // (measures.body_front reads the Hips segment's own forward)
+            _hipsOff = Quaternion.Inverse(_hips.rotation) * _root.rotation;
             // the mesh's parts, told apart in the neutral pose (limbs away from the body), by the nearest bone
             var v = Bake(out _);
             var segs = Segments();
@@ -283,6 +666,9 @@ namespace SecondFace.Tests
             }
             _ankleSoleL = SoleOffset(bind, Part.FootL, _bindAnkleL, _bindToeL, out _toeSoleL);
             _ankleSoleR = SoleOffset(bind, Part.FootR, _bindAnkleR, _bindToeR, out _toeSoleR);
+            // the hips' standing height over the soles (the crouch's 0.70)
+            _hipsStand = bindHips.y - MinFoot(bind);
+            if (!FootSkin(bind)) return false;   // Q4: the feet's skin (the heel's and the ball's parts), or the probe does not run
             Debug.Log($"MotionProbe {Person}: ankle over the heel's sole {_ankleSoleL * 100f:0.0}/{_ankleSoleR * 100f:0.0} cm, ball {_toeSoleL * 100f:0.0}/{_toeSoleR * 100f:0.0} cm, bind sole {MinFoot(bind) - _root.position.y:0.000} m from the root");
             return true;
         }
@@ -366,18 +752,30 @@ namespace SecondFace.Tests
             var v = _baked.vertices;
             normals = _baked.normals;
             var l2w = Matrix4x4.TRS(_smr.transform.position, _smr.transform.rotation, Vector3.one);
+            // (P8b: the feet's skin as baked, as offsets from the renderer (world axes), before any step at the world's size, for Q4's
+            // check against PoseFeet's offsets in this frame)
+            if (_fsUsed != null)
+                for (var sd = 0; sd < 2; sd++)
+                {
+                    var vi = _fsI[sd]; var fb = _fsBaked[sd] ??= new Vector3[vi.Length];
+                    for (var j = 0; j < vi.Length; j++) fb[j] = l2w.MultiplyVector(v[vi[j]]);
+                }
             for (var i = 0; i < v.Length; i++) v[i] = l2w.MultiplyPoint3x4(v[i]);
             if (normals != null && normals.Length == v.Length)
                 for (var i = 0; i < normals.Length; i++) normals[i] = _smr.transform.rotation * normals[i];
             return v;
         }
 
-        private void Add(string measure, float value)
+        private void Add(string measure, float value) => AddAt(measure, value);
+        /// <summary>Adds a sample; where it went (its list and index), or none when it does not count.</summary>
+        private (List<float> L, int I) AddAt(string measure, float value)
         {
-            if (string.IsNullOrEmpty(State)) return;
+            if (string.IsNullOrEmpty(State)) return (null, -1);
+            if (!Counts(State, measure, _held)) return (null, -1);   // (a crouch's held limits: only once held)
             if (!Samples.TryGetValue(State, out var m)) Samples[State] = m = new Dictionary<string, List<float>>();
             if (!m.TryGetValue(measure, out var l)) m[measure] = l = new List<float>();
             l.Add(value);
+            return (l, l.Count - 1);
         }
 
         /// <summary>The ground's height under a point (the probe's grounds only; NaN off them).</summary>
@@ -426,18 +824,33 @@ namespace SecondFace.Tests
             _clock += dt;
             var kind = Kind;
             var root = _root.position;
+            var fps = 1f / (Time.captureDeltaTime > 0f ? Time.captureDeltaTime : Mathf.Max(dt, 1e-6f));
+            if (dt > 0f) FrontStep(kind, fps);   // Q3
+            _f4Added[0] = _f4Added[1] = false;
             var ankleL = B(HumanBodyBones.LeftFoot).position; var ankleR = B(HumanBodyBones.RightFoot).position;
             var toeLt = B(HumanBodyBones.LeftToes); var toeRt = B(HumanBodyBones.RightToes);
             var toeL = toeLt != null ? toeLt.position : ankleL; var toeR = toeRt != null ? toeRt.position : ankleR;
+            if (kind == null) _haveHipsH = false;
             if (kind != null && dt > 0f)
             {
                 var k = kind.Value;
+                PoseFeet();   // Q4: the feet's skin, this frame (the hold, F4 and Q1's stance read it)
+                // a crouch's frame counts for its held limits only once held, as calibrated (the owner, 2026-12-16): low, still
+                // (the hips' height from the frame before: per frame, the calibration's gradient needs the frame after), both feet down
+                var hipsG = GroundY(_hips.position);
+                var hipsH = _hips.position.y - (float.IsNaN(hipsG) ? root.y : hipsG);
+                var hipsV = _haveHipsH ? (hipsH - _prevHipsH) / dt : 0f;
+                _prevHipsH = hipsH; _haveHipsH = true;
+                // (Q4, 2026-12-21: each foot's lower sole point on its skin, not on the heel and ball points rigid on the foot bone)
+                _held = Held(hipsH, _hipsStand, hipsV, SkinLow(0, root.y), SkinLow(1, root.y));
+                var working = WorkingArm(State);
+                float a1L = 0f, a1R = 0f, a2L = 0f, a2R = 0f;
                 // the arms (both sides into one list)
                 foreach (var (up, lo, hand) in new[] { (HumanBodyBones.LeftUpperArm, HumanBodyBones.LeftLowerArm, HumanBodyBones.LeftHand), (HumanBodyBones.RightUpperArm, HumanBodyBones.RightLowerArm, HumanBodyBones.RightHand) })
                 {
                     var u = B(up).position; var e = B(lo).position; var h = B(hand).position;
-                    var a1 = Vector3.Angle(e - u, Vector3.down);
-                    if (up == HumanBodyBones.LeftUpperArm) _traceA1L = a1; else _traceA1R = a1;
+                    var a1 = Vector3.Angle(e - u, Vector3.down); var a2 = Vector3.Angle(e - u, h - e);
+                    if (up == HumanBodyBones.LeftUpperArm) { _traceA1L = a1; a1L = a1; a2L = a2; } else { _traceA1R = a1; a1R = a1; a2R = a2; }
                     {
                         // (for the trace: the upper arm's lean out to the side and forward, each off the vertical, degrees)
                         var ua = Quaternion.Inverse(_root.rotation) * (e - u);
@@ -445,7 +858,8 @@ namespace SecondFace.Tests
                         var leanOut = Mathf.Atan2(outS, -ua.y) * Mathf.Rad2Deg; var leanFwd = Mathf.Atan2(ua.z, -ua.y) * Mathf.Rad2Deg;
                         if (up == HumanBodyBones.LeftUpperArm) { _traceOutL = leanOut; _traceFwdL = leanFwd; } else { _traceOutR = leanOut; _traceFwdR = leanFwd; }
                     }
-                    if (k == K.Stand) { Add("A1", a1); Add("A2", Vector3.Angle(e - u, h - e)); Add("A3", Vector3.Angle(h - e, Vector3.down)); }
+                    // (a fight's A1 and A2 by the working arm, after both arms: the owner, 2026-12-16)
+                    if (k == K.Stand) Add("A3", Vector3.Angle(h - e, Vector3.down));
                     if (k == K.Walk)
                     {
                         Add("W3", a1);
@@ -463,6 +877,7 @@ namespace SecondFace.Tests
                         }
                     }
                 }
+                if (k == K.Stand) ArmSamples(working, a1L, a1R, a2L, a2R, Add);
                 if (k == K.Stand) Fingers();
                 // the shoulders, in the avatar's own muscle space (degrees above its neutral)
                 _hp.GetHumanPose(ref _pose);
@@ -487,37 +902,45 @@ namespace SecondFace.Tests
                 // joints'), flat, from the target's line, + clockwise seen from above (to the fighter's right), as
                 // tools/qa/calibration/facing.py reads real fighters
                 if (FaceTarget.HasValue && State != null && State.StartsWith("combat:")) { var (fy1, fy2) = Facing(FaceTarget.Value); Add("FY1", fy1); Add("FY2", fy2); }
-                // the feet: a foot is down (bearing weight) while its sole is within 2 cm of the lowest it has been in this
-                // state (floating feet are caught by F1 and W6, not by missing every contact); sliding while down
+                // the feet: a foot bears weight on whichever of its ball and heel is down, within 2 cm of the lowest that point has
+                // been in this state (floating feet are caught by F1 and W6, not by missing every contact), and slides by that
+                // point: the ball while it is down, else the heel (the owner, 2026-12-16: a raised heel over a planted ball and a
+                // pivot on the ball are a planted foot; the ball is checked for sliding, not the ankle)
                 if (_minState != State)
                 {
-                    _minState = State; _minL = _minR = float.MaxValue; _f4Now.Clear();
+                    _minState = State; _f4Now.Clear();
                     _f4Base = State != null && Samples.TryGetValue(State, out var f4Was) && f4Was.TryGetValue("F4", out var f4WasList) ? f4WasList.Count : 0;
+                    _soleNow.Clear(); _f4Count[0] = _f4Count[1] = 0;
+                    _f1Base = State != null && Samples.TryGetValue(State, out var f1Was) && f1Was.TryGetValue("F1", out var f1WasList) ? f1WasList.Count : 0;
+                    _f2Base = State != null && Samples.TryGetValue(State, out var f2Was) && f2Was.TryGetValue("F2", out var f2WasList) ? f2WasList.Count : 0;
                 }
                 if (_havePrev)
                 {
                     var body = Flat(root - _prevRoot).magnitude / dt;
-                    var side = 0;
-                    foreach (var (an, pan, to, pto, aS, tS) in new[] { (ankleL, _prevAnkleL, toeL, _prevToeL, _ankleSoleL, _toeSoleL), (ankleR, _prevAnkleR, toeR, _prevToeR, _ankleSoleR, _toeSoleR) })
+                    for (var side = 0; side < 2; side++)
                     {
-                        var ga = GroundY(an); var gt = GroundY(to);
-                        if (float.IsNaN(ga) || float.IsNaN(gt)) { side++; continue; }
-                        // the ankle over its height above a flat sole (the toe bones of these rigs do not keep to the
-                        // ball of the foot in motion; the sole itself is measured on the mesh: F1, W6)
-                        var hh = an.y - ga - aS;
-                        var h = hh;
-                        if (side == 0) _minL = Mathf.Min(_minL, h); else _minR = Mathf.Min(_minR, h);
-                        var v = Flat(an - pan).magnitude / dt;
-                        if (k != K.Walk) _f4Now.Add((h, v * 100f, side));   // walking skate is measured on the soles themselves (MeshMeasures)
-                        side++;
+                        // each foot's heel and ball (Q4, 2026-12-21: the lowest vertex of each part of the foot's posed skin, as F1 and F2
+                        // read them), over the ground under each, and how fast each moves across it (that same vertex's level move
+                        // since the frame before)
+                        var sd = side;
+                        var (heel, ball, hj, bj) = PartLows(sd, j => _fsNow[sd][j]);
+                        var heelO = heel; var ballO = ball; heel += _fsOrg; ball += _fsOrg;   // (P8b: offsets from the renderer; world for the ground)
+                        var gh = GroundY(heel); var gb = GroundY(ball);
+                        if (float.IsNaN(gh) || float.IsNaN(gb) || !_fsHaveWas) continue;
+                        // (P8b: each slide from the offsets and the renderer's own move, never from two world points 70 m out)
+                        var moved = _fsOrg - _fsOrgWas;
+                        var vh = Flat(heelO - _fsWas[sd][hj] + moved).magnitude / dt * 100f; var vb = Flat(ballO - _fsWas[sd][bj] + moved).magnitude / dt * 100f;
+                        // (walking skate is measured on the soles themselves: MeshMeasures). Q1: the foot's lower sole point on its skin
+                        // (Q4) and its ankle, for the calibration's stance
+                        var an = side == 0 ? ankleL : ankleR;
+                        if (k != K.Walk) { _f4Now.Add(new Foot(heel.y - gh, vh, ball.y - gb, vb, side, SkinLow(side, root.y), an.x, an.z)); _f4Count[side]++; _f4Added[side] = true; }
                     }
                     if (k != K.Walk && _f4Now.Count > 0 && !string.IsNullOrEmpty(State))
                     {
                         if (!Samples.TryGetValue(State, out var f4Map)) Samples[State] = f4Map = new Dictionary<string, List<float>>();
                         if (!f4Map.TryGetValue("F4", out var f4List)) f4Map["F4"] = f4List = new List<float>();
                         if (f4List.Count > _f4Base) f4List.RemoveRange(_f4Base, f4List.Count - _f4Base);
-                        foreach (var (fh, fv, fs) in _f4Now)
-                            if (fh <= (fs == 0 ? _minL : _minR) + 0.02f) f4List.Add(fv);
+                        F4Samples(_f4Now, f4List, fps);
                     }
                     if (TracePath != null && State != null && TraceState != null && State.StartsWith(TraceState))
                         System.IO.File.AppendAllText(TracePath, $"{State},{Time.time:0.000},{root.x:0.000},{root.z:0.000},{ankleL.y - GroundY(ankleL) - _ankleSoleL:0.000},{toeL.y - GroundY(toeL) - _toeSoleL:0.000},{ankleL.z:0.000},{ankleR.y - GroundY(ankleR) - _ankleSoleR:0.000},{toeR.y - GroundY(toeR) - _toeSoleR:0.000},{ankleR.z:0.000},{_a.GetFloat("Speed"):0.000},{_hips.position.z - root.z:0.000},{FootDiag()},{_traceA1L:0.0},{_traceA1R:0.0},{ElbowTrace()},{StageTrace()},{HoldTrace()}\n");
@@ -527,7 +950,10 @@ namespace SecondFace.Tests
                 {
                     var fwd = Flat(_root.forward).normalized;
                     var rt = Vector3.Cross(Vector3.up, fwd);
-                    Add("F3w", Mathf.Abs(Vector3.Dot(ankleL - ankleR, rt)) * 100f);
+                    // F3w (the owner, 2026-12-21, "Across the hips"): across the pelvis's front smoothed over 3 s, as the calibration reads
+                    // it (measures.body_front 'stand'), not the root's; written now and rewritten until its window is whole (FrontStep)
+                    var f3w = AddAt("F3w", StanceWidth(ankleL - ankleR, Smoothed(_frontX, _frontZ, _frontX.Count - 2, _frontX.Count - 1, FrontFrames(fps))));
+                    if (f3w.L != null) _f3wOpen.Add((f3w.L, f3w.I, _frontX.Count - 2, ankleL - ankleR));
                     Add("F3a", Mathf.Abs(Vector3.Dot(ankleL - ankleR, fwd)) * 100f);
                     Add("F3s", Vector3.Angle(Flat(toeL - ankleL).normalized, fwd));
                     Add("F3s", Vector3.Angle(Flat(toeR - ankleR).normalized, fwd));
@@ -577,6 +1003,7 @@ namespace SecondFace.Tests
                     _nextBake = Time.time + 1f / BakeHz;
                     MeshMeasures(k);
                 }
+                if (k != K.Walk && !string.IsNullOrEmpty(State)) SoleSamples(fps);   // Q1: F1 and F2 of the planted frames
                 if (k == K.Stand || k == K.Walk) Palms(k);
                 if (_ac == null) _ac = GetComponent<SecondFace.Game.People.ArmClearance>();
                 if (_ac != null && State != null)
@@ -588,7 +1015,16 @@ namespace SecondFace.Tests
                 }
             }
             _prevAnkleL = ankleL; _prevAnkleR = ankleR; _prevToeL = toeL; _prevToeR = toeR; _prevRoot = root; _havePrev = true;
+            // (Q4: the posed skin kept for the next frame's slide; only frames it was posed this frame)
+            if (kind != null && dt > 0f && _fsUsed != null)
+            {
+                for (var sd = 0; sd < 2; sd++) { _fsWas[sd] ??= new Vector3[_fsNow[sd].Length]; System.Array.Copy(_fsNow[sd], _fsWas[sd], _fsNow[sd].Length); }
+                _fsHaveWas = true; _fsOrgWas = _fsOrg;
+            }
+            else _fsHaveWas = false;
         }
+        private readonly Vector3[][] _fsWas = new Vector3[2][];
+        private bool _fsHaveWas;
 
         private static Vector3 Flat(Vector3 v) => new(v.x, 0f, v.z);
 
@@ -876,32 +1312,30 @@ namespace SecondFace.Tests
                 _soleT = _clock; _soleRoot = _root.position;
             }
             else _soleT = 0f;
-            // soles
+            // soles (the owner, 2026-12-21, "Yes, from the skin"): each foot's heel and ball, the lowest vertex of each part of its skin as
+            // baked now (the parts fixed on the foot in the bind: FootSkin), in place of the nearest-bone foot part's windows laid along
+            // the foot's level line now, which a kneeling foot foreshortens (the line's length is the toes' level reach, short on a foot on end)
             if (k != K.Walk)
-                foreach (var (part, ankle, toes) in new[] { (Part.FootL, B(HumanBodyBones.LeftFoot), B(HumanBodyBones.LeftToes)), (Part.FootR, B(HumanBodyBones.RightFoot), B(HumanBodyBones.RightToes)) })
+                for (var side = 0; side < 2; side++)
                 {
-                    if (toes == null) continue;
-                    var fwd = Flat(toes.position - ankle.position);
-                    if (fwd.sqrMagnitude < 1e-6f) continue;
-                    fwd.Normalize();
-                    var toesAlong = Vector3.Dot(toes.position - ankle.position, fwd);
-                    Vector3? heel = null, ball = null;
-                    for (var i = 0; i < v.Length; i++)
-                    {
-                        if (_seg[i] != (byte)part) continue;
-                        var along = Vector3.Dot(v[i] - ankle.position, fwd);
-                        if (along < -0.01f) { if (heel == null || v[i].y < heel.Value.y) heel = v[i]; }
-                        else if (along > toesAlong - 0.04f && along < toesAlong + 0.02f) { if (ball == null || v[i].y < ball.Value.y) ball = v[i]; }
-                    }
-                    if (heel == null || ball == null) continue;
-                    var gh = GroundY(heel.Value); var gb = GroundY(ball.Value);
+                    var sd = side;
+                    var (heel, ball, _, _) = PartLows(sd, j => v[_fsI[sd][j]]);
+                    // Q4's check: the skin posed this frame (PoseFeet: Q1's stance, the hold and F4) against
+                    // this bake, both as offsets from the renderer (P8b, 2026-12-21: in one frame, not as world points 70 m out)
+                    var err = 0f; var bk = _fsBaked[sd]; var now = _fsNow[sd];
+                    for (var j = 0; j < bk.Length; j++) err = Mathf.Max(err, (bk[j] - now[j]).magnitude);
+                    if (err > FootSkinErr) { FootSkinErr = err; if (err > 1e-5f) Debug.Log($"MotionProbe {Person}: foot skin posed vs baked {err * 100f:0.0000} cm ({State}, {(sd == 0 ? "L" : "R")}), the most so far"); }
+                    var gh = GroundY(heel); var gb = GroundY(ball);
                     if (float.IsNaN(gh) || float.IsNaN(gb)) continue;
-                    var hh = (heel.Value.y - gh) * 100f; var bh = (ball.Value.y - gb) * 100f;
+                    var hh = (heel.y - gh) * 100f; var bh = (ball.y - gb) * 100f;
                     // a lifted foot (a step) is not standing on anything: only a foot with some of its sole down is held to F1;
                     // how much of the time a standing foot is in the air is F5
                     var up = Mathf.Min(hh, bh) >= 3f;
                     if (k == K.Stand) Add("F5", up ? 1f : 0f);
-                    if (!up) { Add("F1", hh); Add("F1", bh); Add("F2", hh - bh); }
+                    // F1 by the point that bears the weight (the owner, 2026-12-16): the ball under a raised heel, the heel under
+                    // raised toes; a raised heel is F2's (standing ±2 cm, each fight state its own). Q1 (2026-12-21): only on the
+                    // frames the foot is planted, so each is kept with its frame and written once the stance is known (SoleSamples)
+                    if (!up && _f4Added[sd]) _soleNow.Add((sd, _f4Count[sd] - 1, hh, bh, _held));
                 }
             // once, standing: the game's own skin points (BodySkin, posed from the bones as they are now) against this very
             // mesh: each should lie on one of its vertices (calibration is no moment for it: SetHumanPose there moves the

@@ -11,8 +11,11 @@ namespace SecondFace.Game.Play
 {
     /// <summary>One of a place's people keeping their routine (P6.2): who they are, the entry in force, where they are going,
     /// whether they are out of sight (asleep at home or away), held still while someone talks to them.</summary>
-    public sealed class Townsperson : MonoBehaviour
+    public sealed class Townsperson : MonoBehaviour, WorldOrigin.IRebase
     {
+        /// <summary>The floating origin's rebase (§19.1): the post, the goal and where the agent was sent move with the world.</summary>
+        public void OnRebase(Vector3 d) { Post += d; Target += d; Asked += d; }
+
         public string Id;
         /// <summary>The cast body they wear.</summary>
         public string Body;
@@ -23,6 +26,13 @@ namespace SecondFace.Game.Play
         public NavMeshAgent Agent;
         public Animator Animator;
         public Ambient Ambient;
+        /// <summary>The speed their legs are set to instead of their agent's, while something drives them to a stop at a person's
+        /// deceleration (a fight's move, <see cref="Arrival"/>); null: their agent's.</summary>
+        public float? PaceSpeed;
+        /// <summary>(L1, ruled 2026-12-04) A fight's move steps the body and sets its legs in the same frame (the presenter's step, a
+        /// coroutine after every Update): while it does, Update leaves the pace alone (set from the last frame's step, the legs ran a frame
+        /// behind the body: the played speed off the body's by 0.163 m/s at the median, T57).</summary>
+        public bool LegsByStep;
         /// <summary>Their post when their routine has nothing to say (where the place put them).</summary>
         public Vector3 Post;
         /// <summary>Held still: talked to, traded with (their routine waits, and the way they were walking stops there).</summary>
@@ -56,13 +66,37 @@ namespace SecondFace.Game.Play
         /// all; past Suspicious they look; at Noticed they have seen them.</summary>
         public double Awareness { get; set; }
 
+        /// <summary>The fight's area (x and z in Unity's terms; null outside a fight), and who holds a bystander who walks into it
+        /// (<see cref="Combat"/>, ruled 2026-12-02).</summary>
+        public static Rect? FightArea;
+        public static System.Action<Townsperson> FightEnter;
+        /// <summary>Inside the fight's area, by their own radius.</summary>
+        public static bool InFightArea(Townsperson p)
+        {
+            if (FightArea is not { } a || p == null) return false;
+            var r = p.Agent != null ? p.Agent.radius : 0f;
+            var at = p.transform.position;
+            return at.x >= a.xMin - r && at.x <= a.xMax + r && at.z >= a.yMin - r && at.z <= a.yMax + r;
+        }
+
         private void Update()
         {
-            if (Agent == null || !Agent.enabled) return;
+            // (a bystander walking into a fight's area is held as they do: a cheap bounds check)
+            if (FightEnter != null && !Held && Agent != null && Agent.enabled && InFightArea(this)) FightEnter(this);
+            if (Agent == null) return;
+            if (!Agent.enabled)
+            {
+                // (an agent off, whoever holds it off (the fight, a fighter's applied play, a fall, a body not yet on a mesh), and no pace given:
+                // the legs ease to a stand, as the walker's do while held (ruled 2026-12-03, R3: held off for an applied play, the battle not
+                // holding it, nothing set the Speed and it stayed at its last value, 0.17 half a second after the stop, u50b and u50x))
+                if (Animator != null && !LegsByStep) SecondFace.Game.People.Pace.Set(Animator, PaceSpeed ?? 0f, false, AgentDamp);   // (L1)
+                return;
+            }
             // the pace as the walker and the gate set it (by this body's legs, one clip at a time: PEOPLE_MOTION W1, W2), eased
             // over AgentDamp: an agent's speed changes as smoothly as its acceleration lets it, and eased as the walker's, a
             // companion's stride ran 0.12 s behind their agent's stop from a jog and slid the held foot (W1, the follow state)
-            if (Animator != null) SecondFace.Game.People.Pace.Set(Animator, Agent.velocity.magnitude, false, AgentDamp);
+            // (L1, ruled 2026-12-04) not while a fight's move steps the body: its step sets the legs in its own frame
+            if (Animator != null && !LegsByStep) SecondFace.Game.People.Pace.Set(Animator, PaceSpeed ?? Agent.velocity.magnitude, false, AgentDamp);
             if (Agent.isOnNavMesh && !Agent.pathPending && Agent.hasPath && Agent.pathStatus == NavMeshPathStatus.PathPartial && Agent.remainingDistance < 0.3f) Short = true;
         }
     }
@@ -208,6 +242,7 @@ namespace SecondFace.Game.Play
         private static bool Ready(Townsperson p)
         {
             if (p.Agent == null) return false;
+            if (Combat.Holds(p.Agent)) return false;   // (a fight holds them off where they stand)
             if (p.Agent.enabled && p.Agent.isOnNavMesh) return true;
             if (!NavMesh.SamplePosition(p.transform.position, out var hit, 4f, NavMesh.AllAreas)) return false;
             p.Agent.enabled = true;

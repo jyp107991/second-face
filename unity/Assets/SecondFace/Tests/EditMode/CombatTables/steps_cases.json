@@ -61,7 +61,7 @@
   "case": "right foot 20 cm back (woman)",
   "sex": "f",
   "expect": "step_back_f_7604",
-  "cost": 0.37,
+  "cost": 0.33,
   "from": {
    "Left": [
     -0.15,
@@ -90,8 +90,8 @@
  {
   "case": "left foot 12 cm back (man)",
   "sex": "m",
-  "expect": "step_back_m_14320",
-  "cost": 0.25,
+  "expect": "step_back_u_3401_mir",
+  "cost": 0.15,
   "from": {
    "Left": [
     -0.15,
@@ -120,8 +120,8 @@
  {
   "case": "right foot 15 cm forward (man)",
   "sex": "m",
-  "expect": "step_fwd_u_7717",
-  "cost": 0.73,
+  "expect": "step_turnL45_m_m2e2turnar",
+  "cost": 0.41,
   "from": {
    "Left": [
     -0.15,
@@ -181,7 +181,7 @@
   "case": "turn left about 80\u00b0 (man)",
   "sex": "m",
   "expect": "step_turnL90_m_m2e2turnar2",
-  "cost": 0.6,
+  "cost": 0.65,
   "from": {
    "Left": [
     -0.15,
@@ -211,7 +211,7 @@
   "case": "both feet 15 cm left (man)",
   "sex": "m",
   "expect": "step_left_m_m2e2jabrig",
-  "cost": 0.33,
+  "cost": 0.31,
   "from": {
    "Left": [
     -0.15,
@@ -241,7 +241,7 @@
   "case": "a 60 cm shift (no step reaches it)",
   "sex": "m",
   "expect": "none: the current blend",
-  "cost": 18.9,
+  "cost": 18.85,
   "from": {
    "Left": [
     -0.15,
@@ -271,7 +271,7 @@
   "case": "a 90\u00b0 turn for a woman (no captured woman's turn that far)",
   "sex": "f",
   "expect": "none: the current blend",
-  "cost": 7.13,
+  "cost": 7.11,
   "from": {
    "Left": [
     -0.15,
@@ -344,7 +344,7 @@
    "quiet"
   ],
   "expect": "step_fwd_u_7717 + step_fwd_u_7717",
-  "cost": 0.82,
+  "cost": 0.88,
   "from": {
    "Left": [
     -0.15,
@@ -377,7 +377,7 @@
    "quiet"
   ],
   "expect": "step_pivot_u_swatfw + step_fwd_u_7703_mir",
-  "cost": 0.19,
+  "cost": 0.14,
   "from": {
    "Left": [
     -0.15,
@@ -410,7 +410,7 @@
    "quiet"
   ],
   "expect": "none: the current blend",
-  "cost": 11.93,
+  "cost": 11.96,
   "from": {
    "Left": [
     -0.15,

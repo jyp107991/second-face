@@ -121,6 +121,54 @@ namespace SecondFace.Tests
             Debug.Log($"HumanMotionGate build: {id} trunk at the hanging elbow {built:0.0} cm as built, its top a {cls} ({side:0.0} cm a side), the body {breadth:0.0}, stature {stature:0.0} cm, the median {AnsurWaistShare * stature:0.0}, e {e:0.0}");
             return e;
         }
+        // ---------------------------------------------------------------- the aim's elbow moved to each body (calibration §13)
+        /// <summary>Wan Din &amp; Rambely 2012's shooters: the trigger elbow's mean flexion at the shot (°) and their mean stature (cm).</summary>
+        public const float AimPaperFlex = 118f, AimPaperStatureCm = 166.3f;
+        /// <summary>Drillis &amp; Contini 1966's segments as shares of stature (the upper arm, shoulder joint to elbow; the forearm,
+        /// elbow to wrist; the hand, wrist to fingertip) and the grip's place in the hand from ANSUR 1988's men (Gordon et al. 1989:
+        /// wrist to the centre of grip 6.97 cm over hand length 19.38 cm).</summary>
+        public const float DcUpperArm = 0.186f, DcForearm = 0.146f, DcHand = 0.108f, AnsurGripShare = 6.97f / 19.38f;
+
+        /// <summary>The paper's actor's shoulder joint to grip (cm): his upper arm and his elbow to grip at 118° of flexion. A rigid
+        /// rifle fixes it, so each body's flexion is the one that puts its own grip there (never the game rifle's own distance:
+        /// with it the check would be the IK's own).</summary>
+        public static float AimPaperD
+        {
+            get
+            {
+                float a = DcUpperArm * AimPaperStatureCm, b = (DcForearm + AnsurGripShare * DcHand) * AimPaperStatureCm;
+                return Mathf.Sqrt(a * a + b * b - 2f * a * b * Mathf.Cos((180f - AimPaperFlex) * Mathf.Deg2Rad));
+            }
+        }
+
+        /// <summary>The elbow's flexion (°, 0 straight) that puts a grip <paramref name="d"/> from the shoulder joint on an upper arm
+        /// <paramref name="upper"/> and an elbow to grip <paramref name="elbowToGrip"/> (one unit throughout), by the law of cosines;
+        /// NaN where no flexion can (beyond the arm's full extension, or nearer than its segments fold).</summary>
+        public static float AimFlexAt(float upper, float elbowToGrip, float d)
+        {
+            if (upper <= 0f || elbowToGrip <= 0f || d > upper + elbowToGrip || d < Mathf.Abs(upper - elbowToGrip)) return float.NaN;
+            var c = (upper * upper + elbowToGrip * elbowToGrip - d * d) / (2f * upper * elbowToGrip);
+            return 180f - Mathf.Acos(Mathf.Clamp(c, -1f, 1f)) * Mathf.Rad2Deg;
+        }
+
+        /// <summary>A body's shift of the aim's A2 band (°): its flexion at the paper's d less the paper's 118 (NaN: out of its reach).</summary>
+        public static float AimDelta(float upperCm, float elbowToGripCm) => AimFlexAt(upperCm, elbowToGripCm, AimPaperD) - AimPaperFlex;
+
+        /// <summary>A body's own segments (cm, as built): the main (right) arm's upper arm, shoulder joint to elbow, and its elbow
+        /// to its own grip point (<see cref="Hand.Centre"/>, the handle's axis in a closed hand) on a straight wrist, as the
+        /// paper's actor's are taken. Joint to joint, so the pose it stands in does not change them.</summary>
+        internal static (float Upper, float ElbowToGrip) AimSegments(Animator a)
+        {
+            var h = new Hand(a, false);
+            if (!h.Ready) return (0f, 0f);
+            var wrist = h.Bone.position;
+            return ((h.Lower.position - h.Upper.position).magnitude * 100f, ((wrist - h.Lower.position).magnitude + (h.CentreNow - wrist).magnitude) * 100f);
+        }
+        private static readonly Dictionary<string, float> AimDeltaDeg = new();
+        /// <summary>The butt's distance from its shoulder pocket in the long gun's aim (cm, per person and state): a check
+        /// logged with the gate's diagnostics, not a measure.</summary>
+        private static readonly Dictionary<(string, string), List<float>> StockDiag = new();
+
         private static Lim L(string m, float lo, float hi, float capLo, float capHi) => new() { M = m, Lo = lo, Hi = hi, CapLo = capLo, CapHi = capHi };
 
         private static readonly Lim F4 = new() { M = "F4", MeanMax = 3f, Over = 10f, OverFrac = 0.02f };
@@ -193,7 +241,11 @@ namespace SecondFace.Tests
         /// replaced §7's provisional two-actor column (K1 ≤ 2.2, both actors standing straight) on 2026-11-18.</summary>
         private static readonly Lim[] AimLegs = { L("K1", -Inf, 33.5f, -Inf, 34.9f), L("Kb", -Inf, 37.2f, -Inf, 38.0f), L("F2", -Inf, 1.8f, -Inf, 1.9f), L("F3w", 23.4f, 44.7f, 23.3f, 44.7f) };
         private static readonly Lim[] AimHead = { L("H1", -7.1f, 0.6f, -7.1f, 1.6f), L("H2", 15.7f, 33.3f, 15.1f, 33.7f), L("H3", 7.9f, 16.3f, 7.8f, 16.7f) };
-        private static readonly Lim[] AimArms = { L("A1", 54.8f, 86.2f, 50.2f, 90.5f), L("A2", 119.7f, 146.1f, 119.5f, 146.6f) };
+        /// <summary>The long gun's aim arms: A1 as §8's three actors; A2 from real shooters (the owner's answer, ruled 2026-12-18,
+        /// docs/qa/motion_calibration.md §13): Wan Din &amp; Rambely 2012's trigger elbow at the shot (ten military trainers with an
+        /// M16, 118 ± 8.63°), its normal p2/p98 for limits and caps alike (the paper's Figure 2 is the whole aiming phase, clipped
+        /// at its top: no extremes at the shot), for the paper's actor; each body's band moved by its own arm (<see cref="AimDelta"/>).</summary>
+        private static readonly Lim[] AimArms = { L("A1", 54.8f, 86.2f, 50.2f, 90.5f), L("A2", 100.3f, 135.7f, 100.3f, 135.7f) };
         /// <summary>A two-handed weapon's blows from three actors (§8: CMU 79, 80, 124): the arms rise far higher than a punch's and
         /// the elbows open, the stance wider; the head as the unarmed strike's until a two-handed actor's head can be read.</summary>
         private static readonly Lim[] Strike2Legs = { L("K1", -Inf, 36.1f, -Inf, 39.3f), L("Kb", -Inf, 54.9f, -Inf, 57.6f), L("F2", -Inf, 15.1f, -Inf, 15.3f), L("F3w", 23.1f, 66.0f, 22.1f, 66.4f) };
@@ -209,6 +261,16 @@ namespace SecondFace.Tests
             L("K1", 16.7f, 147f, 16.1f, 148f), L("Kb", -Inf, 148f, -Inf, 148f), L("H1", -44.7f, 33.8f, -53.3f, 35.4f), L("H2", -Inf, 92.1f, -Inf, 93.2f),
             L("H3", -Inf, 36.7f, -Inf, 45.6f), L("F2", -Inf, 17.1f, -Inf, 17.2f), L("F3w", 18.9f, 50.6f, 16.0f, 51.0f), L("A1", -Inf, 134f, -Inf, 135f),
             L("A2", -Inf, 140.7f, -Inf, 141.5f),
+        };
+        /// <summary>A throw's own limits (the owner, 2026-12-16: "throws get their own limits, measured from real throwing
+        /// captures"), PROVISIONAL: docs/qa/motion_calibration.md §12, from the real throws that are the game's action, an overhand
+        /// throw with a step, judged on each take's motion (CMU 124_01, 143_22, 113_24: three takes, three actors, one woman;
+        /// the game's own throws, CMU 143_20 and 111_33, left out); the strike's measures, each limit the throwers' p2/p98, each cap
+        /// their min/max. To be widened when more stepping throws turn up.</summary>
+        private static readonly Lim[] ThrowLegsHead =
+        {
+            L("K1", -Inf, 60.4f, -Inf, 63.3f), L("Kb", -Inf, 105.1f, -Inf, 113.1f), L("H1", -10.5f, 9.1f, -13.0f, 9.5f), L("H2", -Inf, 111.9f, -Inf, 115.8f),
+            L("H3", -Inf, 8.7f, -Inf, 9.2f), L("F2", -Inf, 7.1f, -Inf, 11.3f), L("F3w", 4.8f, 88.7f, 0.2f, 90.4f),
         };
         private static readonly Lim WG1 = L("WG1", -Inf, 1f, -Inf, 2f), WG2 = L("WG2", -Inf, 2f, -Inf, 3f);
 
@@ -237,8 +299,10 @@ namespace SecondFace.Tests
             "reload" => new[] { C1, F1, F2, F4, L("H1", -25f, 15f, -30f, 20f), L("H2", -Inf, 30f, -Inf, 45f), L("S1", -Inf, 10f, -Inf, 10f), WG1 },
             // hands up raises the shoulders as a stretch does (§2.2's stretch)
             "yield" => new[] { C1, F1, F2, F4, L("H1", -25f, 15f, -30f, 20f), L("H2", -Inf, 30f, -Inf, 45f), L("S1", -Inf, 20f, -Inf, 20f) },
-            // struck, and a throw: the strike's legs, head and feet (violent motion; the arms are thrown about)
-            "hit" or "throw" => StrikeLegsHead.Concat(new[] { F1, C1 }).ToArray(),
+            // struck: the strike's legs, head and feet (violent motion; the arms are thrown about)
+            "hit" => StrikeLegsHead.Concat(new[] { F1, C1 }).ToArray(),
+            // a throw: its own legs, head and feet from real stepping throws (the owner, 2026-12-16; provisional; the arms are thrown about)
+            "throw" => ThrowLegsHead.Concat(new[] { F1, C1 }).ToArray(),
             // up from the ground: nothing clips (no real people's limits for rising measured yet: reviewed by eye)
             "rise" => new[] { C1 },
             // the weapon carried over a walk: walking's own limits but the arms' swing (the arms hold the weapon)
@@ -248,12 +312,16 @@ namespace SecondFace.Tests
 
         /// <summary>Facing the fight's target (FY1 the pelvis, FY2 the chest, degrees, + clockwise from above; 2026-11-18, a new
         /// measure): the §8 actors' own (docs/qa/motion_calibration.md §11, tools/qa/calibration/facing.py), the long gun's aim from
-        /// three, its ready from two (no pistol's or club's ready facing is captured), the blows from ten takes.</summary>
-        private static readonly Lim[] AimFacing = { L("FY1", 45.3f, 60.4f, 44.9f, 68.7f), L("FY2", 56.3f, 76.5f, 56.1f, 84.6f) };
-        private static readonly Lim[] ReadyLongFacing = { L("FY1", 22.3f, 42.4f, 22.3f, 42.5f), L("FY2", 15.4f, 44.3f, 14.9f, 44.3f) };
+        /// three, its ready from two (no pistol's or club's ready facing is captured), the blows from ten takes. The long gun's aim and
+        /// ready re-derived 2026-12-21 (the owner, Q6: "Re-derive the limit"; main's ruling (h): the ready follows) along the line the
+        /// game aims along, from the main shoulder's pocket (Fighter.Pocket) to the supporting hand, from the same captures by the
+        /// same method (§11); until then along the hands' line (aim FY1 45.3 … 60.4 (44.9 … 68.7), FY2 56.3 … 76.5 (56.1 … 84.6);
+        /// ready FY1 22.3 … 42.4 (22.3 … 42.5), FY2 15.4 … 44.3 (14.9 … 44.3)).</summary>
+        private static readonly Lim[] AimFacing = { L("FY1", 38.3f, 57.4f, 38.1f, 57.6f), L("FY2", 53.4f, 66.0f, 53.4f, 69.3f) };
+        private static readonly Lim[] ReadyLongFacing = { L("FY1", 14.7f, 39.2f, 14.7f, 39.3f), L("FY2", 7.8f, 41.1f, 7.3f, 41.1f) };
         private static readonly Lim[] StrikeFacing = { L("FY1", -69.5f, 47.6f, -87.2f, 109.5f), L("FY2", -64.4f, 50.4f, -80.3f, 99.0f) };
 
-        private static Lim[] LimitsFor(string state)
+        internal static Lim[] LimitsFor(string state)
         {
             if (state.StartsWith("combat:"))
             {
@@ -432,6 +500,45 @@ namespace SecondFace.Tests
 #endif
         }
 
+        /// <summary>The aim's A2 band moved to each body of the whole cast (calibration §13), from its bones alone (no motion, no
+        /// cell): every arm reaches the paper's grip; the shifts by sex written to test-results/aim_shift.json.</summary>
+        [UnityTest, Timeout(1800000)]
+        public IEnumerator TheAimBandMovesWithEachBody()
+        {
+#if UNITY_EDITOR
+            var cat = AssetDatabase.LoadAssetAtPath<RocketboxCatalog>("Assets/SecondFace/People/Rocketbox/RocketboxCatalog.asset");
+            if (cat == null || cat.People.Length == 0) { Assert.Ignore("no Rocketbox catalogue"); yield break; }
+            yield return BootTests.Clear();
+            var rows = new List<Dictionary<string, object>>();
+            var unreached = new List<string>();
+            foreach (var id in cat.People.Where(e => e != null && e.Prefab != null).Select(e => e.Id).OrderBy(x => x, System.StringComparer.Ordinal))
+            {
+                var go = Object.Instantiate(cat.Get(id), new Vector3(0f, 0f, 0f), Quaternion.identity);
+                yield return null;
+                var a = go.GetComponentInChildren<Animator>();
+                var (up, eg) = a != null ? AimSegments(a) : (0f, 0f);
+                var d = AimDelta(up, eg);
+                var male = RbPeople.Of(id)?.Male ?? id.Contains("Male");
+                if (float.IsNaN(d)) unreached.Add($"{id} (upper arm {up:0.0} cm, elbow to grip {eg:0.0})");
+                rows.Add(new Dictionary<string, object> { ["id"] = id, ["male"] = male, ["upper_cm"] = up, ["elbow_grip_cm"] = eg, ["flex"] = AimFlexAt(up, eg, AimPaperD), ["shift"] = d });
+                Object.Destroy(go);
+            }
+            var path = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "test-results", "aim_shift.json"));
+            Directory.CreateDirectory(Path.GetDirectoryName(path));
+            File.WriteAllText(path, JsonConvert.SerializeObject(new Dictionary<string, object> { ["paper_d_cm"] = AimPaperD, ["people"] = rows }, Formatting.Indented));
+            foreach (var male in new[] { true, false })
+            {
+                var s = rows.Where(r => (bool)r["male"] == male).Select(r => (float)r["shift"]).Where(x => !float.IsNaN(x)).OrderBy(x => x).ToList();
+                if (s.Count > 0) Debug.Log($"HumanMotionGate aim shift: {(male ? "men" : "women")} n {s.Count} median {s[s.Count / 2]:+0.0;-0.0} range {s[0]:+0.0;-0.0} … {s[^1]:+0.0;-0.0}");
+            }
+            Assert.That(rows.Count, Is.GreaterThan(0), "no people");
+            Assert.That(unreached, Is.Empty, "arms that cannot reach the paper's grip: " + string.Join("; ", unreached));
+#else
+            Assert.Ignore("editor only");
+            yield break;
+#endif
+        }
+
         [UnityTest, Timeout(3600000)]
         public IEnumerator PeopleStandAndMoveLikePeople() => Fixed(Gate(Quick, "motion_gate", captures: true));
 
@@ -451,6 +558,20 @@ namespace SecondFace.Tests
         /// takes to draw them: the same code measures the same, run after run (the test machine's frames ran 4-131 ms and
         /// the same code's verdicts differed by 3-6 failures a measure, so "no measure worse" compared noise,
         /// docs/PEOPLE_MOTION.md §1.9, 2026-11-06).</summary>
+        // The hand-over (GateClock; docs/PEOPLE_MOTION.md §1.9, 2026-12-20): the frames from Fixed()'s hand-over to Gate()'s first
+        // measured frame (BootTests.Clear 1, Wait(1 s) 60, Wait(1.2 s) 72).
+        private const int GateFirstMeasured = 133;
+        // With the gate's clock (GateClock: captureDeltaTime 1/60 from play mode's first frame, set in a gate launch only) the physics
+        // phase is a function of the frame; the hand-over waits to frame F0 (1 s of captured time, past every load seen, with margin
+        // for slower machines) and then to phase class 0, so the hand-over frame and its phase are the same in every run. A hand-over
+        // later than F0, or without the gate's clock, is outside the deterministic regime (GateClock.Deterministic): the gate measures
+        // and judges as ever, so its result is the people's measures and never the launch's order, but it writes no verdict.
+        private const int F0 = 60;
+        private static bool PhaseClass0At(int frames) => GateClock.Class0(Time.timeAsDouble - Time.fixedTimeAsDouble, frames, Time.fixedDeltaTime, Time.captureDeltaTime);
+        // (set by Fixed() at the hand-over and cleared after the gate: true only in the deterministic regime, the only runs whose
+        // results stand as a verdict)
+        private static bool _deterministic;
+
         private static IEnumerator Fixed(IEnumerator inner)
         {
             var keep = Time.captureDeltaTime;
@@ -459,8 +580,19 @@ namespace SecondFace.Tests
             // frame still timed by the editor's clock started from another pose, the first 18 s of two runs of the same code
             // apart, 2026-11-07)
             yield return null; yield return null;
+            // the hand-over (GateClock): to frame F0, then at most 6 frames more, until the physics phase is in class 0 at the gate's
+            // first measured frame (its last fixed step within one step less one frame of it: phase < fixedDeltaTime - captureDeltaTime)
+            var arrived = Time.frameCount;
+            for (var w = 0; w < F0 + 6 && GateClock.Waits(Time.frameCount, F0, PhaseClass0At(GateFirstMeasured)); w++) yield return null;
+            var class0 = PhaseClass0At(GateFirstMeasured);
+            _deterministic = GateClock.Deterministic(GateClock.FromFirstFrame, arrived, F0, class0);
+            var at = $"arrived at frame {arrived}, hand-over at frame {Time.frameCount}, phase {(Time.timeAsDouble - Time.fixedTimeAsDouble) * 1000.0:R} ms, class 0 at +{GateFirstMeasured}: {class0}";
+            if (_deterministic) Debug.Log($"HumanMotionGate hand-over: {at}; the deterministic regime");
+            // (not first in a gate launch, as in CI's run or a run of the whole suite: a warning, never an error, so the run fails
+            // only on the people's measures; its numbers are a working check and no verdict is written from it)
+            else Debug.LogWarning($"HumanMotionGate hand-over: {at}; F0 {F0}; the gate's clock {(GateClock.FromFirstFrame ? "set" : "not set")} from play mode's first frame: {GateClock.Outside} (not first in a gate launch): measured and judged as ever, no verdict written");
             try { while (inner.MoveNext()) yield return inner.Current; }
-            finally { Time.captureDeltaTime = keep; }
+            finally { Time.captureDeltaTime = keep; _deterministic = false; }
         }
 
         // (4 h: with the skin's points filled in, the whole cast ran past 2 h and the test was stopped in its last batch,
@@ -483,8 +615,12 @@ namespace SecondFace.Tests
             var dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "test-results"));
             Directory.CreateDirectory(dir);
             var batches = Enumerable.Range(0, (ids.Length + 9) / 10).Select(k => ids.Skip(k * 10).Take(10).ToArray()).ToArray();
-            string Hash() => InputsHash("people") + "|" + InputsHash("measures");
-            string ChunkPath(int k) => Path.Combine(dir, $"motion_gate_full_{k}.chunk.json");
+            // (a run outside the deterministic regime is a working check: its chunks carry a stamp no verdict run's can equal
+            // (GateClock.Stamp), so Chunks.Assemble never takes them into a verdict, and they live in files of their own, so they never
+            // overwrite a verdict run's chunks; the stamp and the files of a run in the regime are as they always were)
+            var deterministic = _deterministic;
+            string Hash() => GateClock.Stamp(InputsHash("people") + "|" + InputsHash("measures"), deterministic);
+            string ChunkPath(int k) => Path.Combine(dir, deterministic ? $"motion_gate_full_{k}.chunk.json" : $"motion_gate_full_{k}.outside.chunk.json");
             var hash = Hash();
             var plan = Chunks.Assemble(batches, Enumerable.Range(0, batches.Length).Select(k => Chunks.Load(ChunkPath(k))).ToArray(), hash);
             Debug.Log($"HumanMotionGate whole cast: {batches.Length} chunks, {batches.Length - plan.ToRun.Count} already measured under this tree's hash, {plan.ToRun.Count} to run");
@@ -493,7 +629,7 @@ namespace SecondFace.Tests
                 var failed = new List<string>();
                 var measured = new int[1];
                 BuildCm.Clear(); BuildTop.Clear();
-                yield return Gate(batches[k], $"motion_gate_full_{k}", captures: false, failures: failed, assert: false, measured: measured);
+                yield return Gate(batches[k], deterministic ? $"motion_gate_full_{k}" : $"motion_gate_full_{k}_outside", captures: false, failures: failed, assert: false, measured: measured);
                 // (stamped with the hash at its end: a tree changed under a chunk is not this chunk's tree)
                 var after = Hash();
                 Chunks.Save(ChunkPath(k), new Chunks.Result
@@ -510,7 +646,8 @@ namespace SecondFace.Tests
             Assert.That(whole.Complete, Is.True, $"the whole cast is not complete under one hash: chunks {string.Join(", ", whole.ToRun)} to run again");
             BuildCm.Clear(); BuildTop.Clear();
             foreach (var r in whole.Results) { foreach (var kv in r.Build) BuildCm[kv.Key] = kv.Value; foreach (var kv in r.Top) BuildTop[kv.Key] = kv.Value; }
-            Verdict("motion_gate_full", whole.Measured, whole.Failures, whole.People, ids.Length);
+            if (deterministic) Verdict("motion_gate_full", whole.Measured, whole.Failures, whole.People, ids.Length);
+            else Debug.LogWarning("HumanMotionGate whole cast: no verdict written (a working check: see its hand-over line)");
             Assert.That(whole.Failures, Is.Empty, $"{whole.Failures.Count} measures past their limits:\n" + string.Join("\n", whole.Failures.Take(80)));
         }
 
@@ -636,6 +773,9 @@ namespace SecondFace.Tests
             var groundMat = flat.GetComponent<Renderer>().sharedMaterial;
             if (groundMat != null) groundMat.color = new Color(0.58f, 0.55f, 0.5f);
             var grounds = new Collider[] { flat.GetComponent<Collider>(), slope.GetComponent<Collider>() };
+            // the ground as built, before anyone raycasts it (transforms are not synced on their own: without this, the first frames'
+            // foot raycasts hit nothing or a cube still at the origin, and the feet held what they found, GateClock (a), 2026-12-20)
+            Physics.SyncTransforms();
             var sun = new GameObject("sun").AddComponent<Light>();
             sun.transform.SetParent(root.transform);
             sun.type = LightType.Directional; sun.intensity = 1.6f; sun.shadows = LightShadows.Soft;
@@ -680,6 +820,9 @@ namespace SecondFace.Tests
                 }
                 Assert.That(probe.Calibrate(), Is.True, $"{ids[i]}: {probe.Error}");
                 BuildCm[ids[i]] = Build(go, a, p?.Male ?? ids[i].Contains("Male"), ids[i]);
+                var (aimUp, aimGrip) = AimSegments(a);
+                AimDeltaDeg[ids[i]] = AimDelta(aimUp, aimGrip);
+                Debug.Log($"HumanMotionGate aim body: {ids[i]} upper arm {aimUp:0.0} cm, elbow to grip {aimGrip:0.0} cm, flexion at the paper's d ({AimPaperD:0.00} cm) {AimFlexAt(aimUp, aimGrip, AimPaperD):0.0}, shift {AimDeltaDeg[ids[i]]:+0.0;-0.0}");
                 var mark = new GameObject("mark_" + ids[i]).transform;
                 mark.SetParent(root.transform);
                 // (the player's body has no Ambient in the game: it neither idles by a hash nor gestures)
@@ -699,6 +842,7 @@ namespace SecondFace.Tests
                     var y = 0f;
                     foreach (var g in grounds) if (g.Raycast(ray, out var hit, 20f)) y = Mathf.Max(y, hit.point.y);
                     s.Go.transform.SetPositionAndRotation(new Vector3(at.x, y, at.z), Quaternion.Euler(0f, yaw, 0f));
+                    s.Probe.FrontBreak();   // (Q3: a placing is a jump no real trial has; the pelvis's 3 s front starts afresh)
                 }
             }
 
@@ -970,6 +1114,11 @@ namespace SecondFace.Tests
                 foreach (var (st, (d, where)) in s.Probe.WorstClip) Debug.Log($"HumanMotionGate clip: {s.Probe.Person} {st}: {where}");
                 foreach (var (st, (d, where)) in s.Probe.WorstHand) Debug.Log($"HumanMotionGate hand off: {s.Probe.Person} {st}: {where}");
                 if (s.Probe.SkinFit != null) Debug.Log($"HumanMotionGate skin fit: {s.Probe.Person}: {s.Probe.SkinFit}; {s.Probe.SkinWhy}");
+                foreach (var kv in StockDiag.Where(kv => kv.Key.Item1 == s.Probe.Person))
+                {
+                    var sv = kv.Value.OrderBy(x => x).ToList();
+                    Debug.Log($"HumanMotionGate stock: {kv.Key.Item1} {kv.Key.Item2}: the butt from its shoulder pocket p50 {sv[sv.Count / 2]:0.0} p98 {sv[Mathf.Clamp((int)System.Math.Round(0.98 * (sv.Count - 1)), 0, sv.Count - 1)]:0.0} max {sv[^1]:0.0} cm (n {sv.Count})");
+                }
                 foreach (var (st, where) in s.Probe.ArmWhere) Debug.Log($"HumanMotionGate arm contact: {s.Probe.Person} {st}: {where}");
                 foreach (var (st, pk) in s.Probe.SwingPeak) Debug.Log($"HumanMotionGate swing peak: {s.Probe.Person} {st}: {pk.Arm} {pk.A:0.0}° (forward {pk.Sag:0.0}, out {pk.Side:0.0})");
                 foreach (var (st, (nn, rest, sum)) in s.Probe.ArmDiag)
@@ -986,19 +1135,28 @@ namespace SecondFace.Tests
                         var lim = lim0;
                         if (lim0.M == "A1" && buildE > 0f && LimitsFor(state).Contains(StandA1))
                             lim = new Lim { M = lim0.M, Lo = lim0.Lo, Hi = lim0.Hi + A1PerCm * buildE, CapLo = lim0.CapLo, CapHi = lim0.CapHi, MeanMax = lim0.MeanMax, Over = lim0.Over, OverFrac = lim0.OverFrac };
-                        if (!measures.TryGetValue(lim.M, out var vals) || vals.Count == 0) continue;
-                        var sorted = vals.OrderBy(x => x).ToList();
-                        float P(double q) => sorted[Mathf.Clamp((int)System.Math.Round(q * (sorted.Count - 1)), 0, sorted.Count - 1)];
-                        var p2 = P(0.02); var p50 = P(0.5); var p98 = P(0.98); var min = sorted[0]; var max = sorted[^1];
-                        var mean = vals.Average();
-                        var over = float.IsInfinity(lim.Over) ? 0f : vals.Count(x => x > lim.Over) / (float)vals.Count;
-                        var why = new List<string>();
-                        if (p98 > lim.Hi) why.Add($"p98 {p98:0.0} > {lim.Hi:0.0}");
-                        if (p2 < lim.Lo) why.Add($"p2 {p2:0.0} < {lim.Lo:0.0}");
-                        if (max > lim.CapHi) why.Add($"max {max:0.0} > cap {lim.CapHi:0.0}");
-                        if (min < lim.CapLo) why.Add($"min {min:0.0} < cap {lim.CapLo:0.0}");
-                        if (mean > lim.MeanMax) why.Add($"mean {mean:0.00} > {lim.MeanMax:0.00}");
-                        if (over > lim.OverFrac) why.Add($"{over:P0} of frames over {lim.Over:0}");
+                        // (the long gun's aim, A2: the paper's band moved by this body's own arm, calibration §13; an arm that cannot
+                        // reach the paper's grip fails, never clamped)
+                        var aimOut = false;
+                        if (lim0.M == "A2" && AimArms.Contains(lim0))
+                        {
+                            if (AimDeltaDeg.TryGetValue(s.Id, out var dA) && !float.IsNaN(dA))
+                                lim = new Lim { M = lim0.M, Lo = lim0.Lo + dA, Hi = lim0.Hi + dA, CapLo = lim0.CapLo + dA, CapHi = lim0.CapHi + dA, MeanMax = lim0.MeanMax, Over = lim0.Over, OverFrac = lim0.OverFrac };
+                            else aimOut = true;
+                        }
+                        if (!measures.TryGetValue(lim.M, out var vals) || vals.Count == 0)
+                        {
+                            // a crouch never held (low, still, both feet down) is not a crouch: its held limits fail, never pass for
+                            // want of samples (the owner's window, 2026-12-16, as calibrated)
+                            if (MotionProbe.Crouch(state) && MotionProbe.HeldOnly(lim.M) && measures.Count > 0)
+                            {
+                                table.Add(new Dictionary<string, object> { ["person"] = s.Probe.Person, ["state"] = state, ["measure"] = lim.M, ["n"] = 0, ["p2"] = 0f, ["p50"] = 0f, ["p98"] = 0f, ["min"] = 0f, ["max"] = 0f, ["mean"] = 0f, ["over"] = 0f, ["pass"] = false, ["why"] = "never held: never low (hips at or below 0.70 of standing), still (under 0.2 m/s) and on both feet at once" });
+                                fails.Add($"{s.Probe.Person} {state} {lim.M}: never held (never low, still and on both feet at once)");
+                            }
+                            continue;
+                        }
+                        var why = Judge(lim, vals, out var p2, out var p50, out var p98, out var min, out var max, out var mean, out var over);
+                        if (aimOut) why.Add($"the arm cannot hold a grip {AimPaperD:0.0} cm from its shoulder (the paper's): its band not moved");
                         table.Add(new Dictionary<string, object>
                         {
                             ["person"] = s.Probe.Person, ["state"] = state, ["measure"] = lim.M, ["n"] = vals.Count, ["p2"] = p2, ["p50"] = p50,
@@ -1024,7 +1182,11 @@ namespace SecondFace.Tests
             File.WriteAllText(Path.Combine(dir, report + ".md"), Markdown(table));
             Debug.Log($"HumanMotionGate {report}: {table.Count} measures, {table.Count(r => !(bool)r["pass"])} past their limits\n" + string.Join("\n", fails.Take(200)));
             if (measured != null) measured[0] += table.Count;
-            if (report == "motion_gate") Verdict(report, table.Count, fails, ids.Length, ids.Length);
+            if (report == "motion_gate")
+            {
+                if (_deterministic) Verdict(report, table.Count, fails, ids.Length, ids.Length);
+                else Debug.LogWarning("HumanMotionGate motion_gate: no verdict written (a working check: see its hand-over line)");
+            }
             Object.Destroy(root);
             yield return null;
             if (assert) Assert.That(fails, Is.Empty, $"{fails.Count} measures past their limits (docs/PEOPLE_MOTION.md):\n" + string.Join("\n", fails.Take(80)));
@@ -1211,6 +1373,26 @@ namespace SecondFace.Tests
             foreach (var s in people) s.Probe.FaceTarget = null;
         }
 
+        /// <summary>One cell's judgement: a state's samples of one measure against its limit (p98 and p2 against the limit, max
+        /// and min against the cap, the mean, the share over a threshold); the reasons it fails, none when it passes.</summary>
+        internal static List<string> Judge(Lim lim, List<float> vals, out float p2, out float p50, out float p98, out float min, out float max, out float mean, out float over)
+        {
+            var sorted = vals.OrderBy(x => x).ToList();
+            float P(double q) => sorted[Mathf.Clamp((int)System.Math.Round(q * (sorted.Count - 1)), 0, sorted.Count - 1)];
+            p2 = P(0.02); p50 = P(0.5); p98 = P(0.98); min = sorted[0]; max = sorted[^1];
+            mean = vals.Average();
+            var o = float.IsInfinity(lim.Over) ? 0f : vals.Count(x => x > lim.Over) / (float)vals.Count;
+            over = o;
+            var why = new List<string>();
+            if (p98 > lim.Hi) why.Add($"p98 {p98:0.0} > {lim.Hi:0.0}");
+            if (p2 < lim.Lo) why.Add($"p2 {p2:0.0} < {lim.Lo:0.0}");
+            if (max > lim.CapHi) why.Add($"max {max:0.0} > cap {lim.CapHi:0.0}");
+            if (min < lim.CapLo) why.Add($"min {min:0.0} < cap {lim.CapLo:0.0}");
+            if (mean > lim.MeanMax) why.Add($"mean {mean:0.00} > {lim.MeanMax:0.00}");
+            if (o > lim.OverFrac) why.Add($"{o:P0} of frames over {lim.Over:0}");
+            return why;
+        }
+
         private static IEnumerator Counted(IEnumerator inner, System.Action done)
         {
             try { while (inner.MoveNext()) yield return inner.Current; }
@@ -1225,10 +1407,15 @@ namespace SecondFace.Tests
             var hipL = a.GetBoneTransform(HumanBodyBones.LeftUpperLeg).position; var hipR = a.GetBoneTransform(HumanBodyBones.RightUpperLeg).position;
             var kneeL = a.GetBoneTransform(HumanBodyBones.LeftLowerLeg).position; var kneeR = a.GetBoneTransform(HumanBodyBones.RightLowerLeg).position;
             var ankleL = a.GetBoneTransform(HumanBodyBones.LeftFoot).position; var ankleR = a.GetBoneTransform(HumanBodyBones.RightFoot).position;
-            Add(s.Probe, state, "Kb", Mathf.Max(Vector3.Angle(kneeL - hipL, ankleL - kneeL), Vector3.Angle(kneeR - hipR, ankleR - kneeR)));
+            if (s.Probe.Counts(state, "Kb")) Add(s.Probe, state, "Kb", Mathf.Max(Vector3.Angle(kneeL - hipL, ankleL - kneeL), Vector3.Angle(kneeR - hipR, ankleR - kneeR)));
             if (v?.Fighter == null) return;
             if (v.Fighter.InHand && v.Fighter.MainError >= 0f) Add(s.Probe, state, "WG1", v.Fighter.MainError * 100f);
             if (v.Fighter.OffError >= 0f) Add(s.Probe, state, "WG2", v.Fighter.OffError * 100f);
+            if (v.Fighter.ButtError >= 0f)
+            {
+                if (!StockDiag.TryGetValue((s.Probe.Person, state), out var sd)) StockDiag[(s.Probe.Person, state)] = sd = new List<float>();
+                sd.Add(v.Fighter.ButtError * 100f);
+            }
         }
 
         /// <summary>A gate person as a fight's unit, holding <paramref name="item"/> (null: fists).</summary>

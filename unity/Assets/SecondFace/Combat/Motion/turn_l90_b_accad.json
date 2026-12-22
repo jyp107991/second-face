@@ -91,10 +91,44 @@
    ]
   },
   "held_keys": 97,
-  "max_shift_cm": 1.66,
+  "max_shift_cm": 1.12,
   "out_of_reach_keys": 0,
   "foot_pitched_keys": 0,
   "foot_pitched_max_deg": 0.0,
+  "pivots": {
+   "Left": {
+    "12-34": {
+     "u": 1.0,
+     "reach_cm": 0.69,
+     "rolloff_key": 26,
+     "rolloff_to": "ball"
+    },
+    "46-68": {
+     "u": 0.55,
+     "reach_cm": 0.54,
+     "rolloff_key": 64,
+     "rolloff_to": "ball"
+    }
+   },
+   "Right": {
+    "0-12": {
+     "u": 1.0,
+     "reach_cm": 0.62,
+     "rolloff_key": 5,
+     "rolloff_to": "ball"
+    },
+    "32-52": {
+     "u": 0.85,
+     "reach_cm": 0.58,
+     "rolloff_key": 47,
+     "rolloff_to": "ball"
+    },
+    "66-78": {
+     "u": 0.0,
+     "reach_cm": 1.12
+    }
+   }
+  },
   "second_pass": {
    "stances": {
     "Left": [
@@ -104,7 +138,7 @@
      ],
      [
       46,
-      69
+      68
      ]
     ],
     "Right": [
@@ -122,11 +156,50 @@
      ]
     ]
    },
-   "held_keys": 98,
-   "max_shift_cm": 1.45,
+   "held_keys": 93,
+   "max_shift_cm": 0.0,
    "out_of_reach_keys": 0,
    "foot_pitched_keys": 0,
-   "foot_pitched_max_deg": 0.0
+   "foot_pitched_max_deg": 0.0,
+   "pivots": {
+    "Left": {
+     "12-34": {
+      "u": 1.0,
+      "reach_cm": 0.43,
+      "rolloff_key": 26,
+      "rolloff_to": "ball",
+      "from_capture": true
+     },
+     "46-68": {
+      "u": 0.55,
+      "reach_cm": 0.09,
+      "rolloff_key": 64,
+      "rolloff_to": "ball",
+      "from_capture": true
+     }
+    },
+    "Right": {
+     "0-12": {
+      "u": 1.0,
+      "reach_cm": 0.0,
+      "rolloff_key": 5,
+      "rolloff_to": "ball",
+      "from_capture": true
+     },
+     "32-52": {
+      "u": 0.85,
+      "reach_cm": 0.45,
+      "rolloff_key": 47,
+      "rolloff_to": "ball",
+      "from_capture": true
+     },
+     "66-78": {
+      "u": 0.0,
+      "reach_cm": 0.0,
+      "from_capture": true
+     }
+    }
+   }
   },
   "third_pass": {
    "stances": {
@@ -137,7 +210,7 @@
      ],
      [
       46,
-      69
+      68
      ]
     ],
     "Right": [
@@ -155,11 +228,89 @@
      ]
     ]
    },
-   "held_keys": 96,
-   "max_shift_cm": 0.39,
+   "held_keys": 93,
+   "max_shift_cm": 0.0,
    "out_of_reach_keys": 0,
    "foot_pitched_keys": 0,
-   "foot_pitched_max_deg": 0.0
+   "foot_pitched_max_deg": 0.0,
+   "pivots": {
+    "Left": {
+     "12-34": {
+      "u": 1.0,
+      "reach_cm": 0.43,
+      "rolloff_key": 26,
+      "rolloff_to": "ball",
+      "from_capture": true
+     },
+     "46-68": {
+      "u": 0.55,
+      "reach_cm": 0.09,
+      "rolloff_key": 64,
+      "rolloff_to": "ball",
+      "from_capture": true
+     }
+    },
+    "Right": {
+     "0-12": {
+      "u": 1.0,
+      "reach_cm": 0.0,
+      "rolloff_key": 5,
+      "rolloff_to": "ball",
+      "from_capture": true
+     },
+     "32-52": {
+      "u": 0.85,
+      "reach_cm": 0.45,
+      "rolloff_key": 47,
+      "rolloff_to": "ball",
+      "from_capture": true
+     },
+     "66-78": {
+      "u": 0.0,
+      "reach_cm": 0.0,
+      "from_capture": true
+     }
+    }
+   }
   }
+ },
+ "collar": {
+  "db": "accad",
+  "set": "m",
+  "R": [
+   -12.8,
+   -0.7
+  ],
+  "mirrored": false,
+  "flags": {
+   "L0": true,
+   "anchor": true,
+   "rhythm": true
+  },
+  "subject": "Male1",
+  "take": "Male1_A1_Stand.bvh",
+  "S": {
+   "Left": [
+    -26.409,
+    5.679
+   ],
+   "Right": [
+    -37.386,
+    4.155
+   ]
+  },
+  "offset": {
+   "Left": [
+    13.609,
+    -6.379
+   ],
+   "Right": [
+    24.586,
+    -4.855
+   ]
+  },
+  "anchor_applied": true,
+  "facing_yaw_deg": -96.24227,
+  "facing_read_on": "the source skeleton as the control reads it (no L0, no anchor, no rhythm)"
  }
 }

@@ -75,10 +75,10 @@
  "root_basis": "take",
  "chain": "step_turnL90_m_m2e2turnar",
  "frame": {
-  "yaw_deg": 57.468,
+  "yaw_deg": 57.338,
   "origin_m": [
-   0.0677,
-   0.5145
+   0.0635,
+   0.4988
   ],
   "ref": "step_turnL90_m_m2e2turnar",
   "note": "origin and +Z: the step's own first-key centre of mass and body orientation",
@@ -110,11 +110,35 @@
     ]
    ]
   },
-  "held_keys": 61,
-  "max_shift_cm": 3.44,
+  "held_keys": 63,
+  "max_shift_cm": 0.9,
   "out_of_reach_keys": 0,
   "foot_pitched_keys": 0,
   "foot_pitched_max_deg": 0.0,
+  "pivots": {
+   "Left": {
+    "0-8": {
+     "u": 0.7,
+     "reach_cm": 0.39,
+     "rolloff_key": 6,
+     "rolloff_to": "ball"
+    },
+    "19-34": {
+     "u": 0.0,
+     "reach_cm": 0.7
+    }
+   },
+   "Right": {
+    "0-22": {
+     "u": 0.15,
+     "reach_cm": 0.9
+    },
+    "28-34": {
+     "u": 0.5,
+     "reach_cm": 0.48
+    }
+   }
+  },
   "second_pass": {
    "stances": {
     "Left": [
@@ -142,7 +166,35 @@
    "max_shift_cm": 0.0,
    "out_of_reach_keys": 0,
    "foot_pitched_keys": 0,
-   "foot_pitched_max_deg": 0.0
+   "foot_pitched_max_deg": 0.0,
+   "pivots": {
+    "Left": {
+     "0-8": {
+      "u": 0.7,
+      "reach_cm": 0.06,
+      "rolloff_key": 6,
+      "rolloff_to": "ball",
+      "from_capture": true
+     },
+     "19-34": {
+      "u": 0.0,
+      "reach_cm": 0.0,
+      "from_capture": true
+     }
+    },
+    "Right": {
+     "0-22": {
+      "u": 0.15,
+      "reach_cm": 0.0,
+      "from_capture": true
+     },
+     "28-34": {
+      "u": 0.5,
+      "reach_cm": 0.0,
+      "from_capture": true
+     }
+    }
+   }
   },
   "third_pass": {
    "stances": {
@@ -171,7 +223,73 @@
    "max_shift_cm": 0.0,
    "out_of_reach_keys": 0,
    "foot_pitched_keys": 0,
-   "foot_pitched_max_deg": 0.0
+   "foot_pitched_max_deg": 0.0,
+   "pivots": {
+    "Left": {
+     "0-8": {
+      "u": 0.7,
+      "reach_cm": 0.06,
+      "rolloff_key": 6,
+      "rolloff_to": "ball",
+      "from_capture": true
+     },
+     "19-34": {
+      "u": 0.0,
+      "reach_cm": 0.0,
+      "from_capture": true
+     }
+    },
+    "Right": {
+     "0-22": {
+      "u": 0.15,
+      "reach_cm": 0.0,
+      "from_capture": true
+     },
+     "28-34": {
+      "u": 0.5,
+      "reach_cm": 0.0,
+      "from_capture": true
+     }
+    }
+   }
   }
- }
+ },
+ "collar": {
+  "db": "accad",
+  "set": "m",
+  "R": [
+   -12.8,
+   -0.7
+  ],
+  "mirrored": false,
+  "flags": {
+   "L0": true,
+   "anchor": true,
+   "rhythm": true
+  },
+  "subject": "Male2",
+  "take": "Male2_A1_Stand.bvh",
+  "S": {
+   "Left": [
+    -29.469,
+    9.224
+   ],
+   "Right": [
+    -36.79,
+    10.175
+   ]
+  },
+  "offset": {
+   "Left": [
+    16.669,
+    -9.924
+   ],
+   "Right": [
+    23.99,
+    -10.875
+   ]
+  },
+  "anchor_applied": true
+ },
+ "stance_width": {"schema": "b107.stance.v1", "source": "own-actor playback (StanceWidthBuild.Capture, Unity 6000.3.27f1): Assets/SecondFace/Combat/Motion/step_turnL90_m_m2e2turnar_mir.fbx, .fbx 48b77c5864cf356c, .meta 6b2e59a60f223508, 35 keys; weight: own hipsN, B79 (1) band", "humanScale_own": 1.01524234, "tn": [0.0, 0.0294118, 0.0588235, 0.0882353, 0.1176471, 0.1470588, 0.1764706, 0.2058824, 0.2352941, 0.2647059, 0.2941176, 0.3235294, 0.3529412, 0.3823529, 0.4117647, 0.4411765, 0.4705882, 0.5, 0.5294118, 0.5588235, 0.5882353, 0.6176471, 0.6470588, 0.6764706, 0.7058824, 0.7352941, 0.7647059, 0.7941176, 0.8235294, 0.8529412, 0.8823529, 0.9117647, 0.9411765, 0.9705882, 1.0], "wL": [0.2425184, 0.2462186, 0.2528067, 0.2579558, 0.2615649, 0.2706486, 0.2808114, 0.291916, 0.3041631, 0.308021, 0.3079724, 0.3070392, 0.302841, 0.2945597, 0.2852739, 0.2729289, 0.2627583, 0.2567848, 0.2508072, 0.247364, 0.2483813, 0.2457687, 0.242493, 0.2405291, 0.2374629, 0.2324908, 0.2288752, 0.2238981, 0.227323, 0.2321876, 0.2347812, 0.2393934, 0.2461646, 0.2440776, 0.2443982], "wR": [-0.149937, -0.1474151, -0.145218, -0.1426362, -0.1396912, -0.1341443, -0.1298523, -0.1240211, -0.1189677, -0.1144802, -0.112244, -0.1111399, -0.1117338, -0.1152922, -0.1199437, -0.1256181, -0.1332653, -0.1422537, -0.153023, -0.1653179, -0.1791136, -0.1929852, -0.207188, -0.2178389, -0.2211368, -0.2156297, -0.2020115, -0.1847099, -0.1676082, -0.1597009, -0.1557313, -0.1585218, -0.1567859, -0.1543741, -0.1525477], "w": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]}
 }

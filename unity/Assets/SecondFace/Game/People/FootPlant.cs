@@ -1,3 +1,4 @@
+using SecondFace.Game.World;
 using UnityEngine;
 
 namespace SecondFace.Game.People
@@ -21,8 +22,24 @@ namespace SecondFace.Game.People
     /// </summary>
     [RequireComponent(typeof(Animator))]
     [DefaultExecutionOrder(-20)]
-    public sealed class FootPlant : MonoBehaviour
+    public sealed class FootPlant : MonoBehaviour, WorldOrigin.IRebase
     {
+        /// <summary>The floating origin's rebase (§19.1): the feet's held and stepping places move with the world.</summary>
+        public void OnRebase(Vector3 d)
+        {
+            for (var i = 0; i < _endL.Length; i++) { _endL[i] += d; _endR[i] += d; }
+            _endPosL += d; _endPosR += d; _fromL += d; _fromR += d; _was += d; _lastL += d; _lastR += d;
+            _shownL += d; _shownR += d; _shownLastL += d; _shownLastR += d;
+            // (each foot's sole points the frame before, for the sole's speed along the ground: an array filled through a parameter, which
+            // stage 1's scan and its nested-types re-scan both read as written before it is read; in a rebase's frame each sole read the
+            // whole shift as its speed, FloatingOriginTests (b) mid-walk: the right foot's step 6.77 mm off the control's, MRC §19.5)
+            for (var i = 0; i < _solePtsL.Length; i++) { _solePtsL[i] += d; _solePtsR[i] += d; }
+            _l.Pin += d; _l.From += d; _l.To += d; _r.Pin += d; _r.From += d; _r.To += d;
+            // (the locks' held and let-go places: missed by stage 1's scan, which read no struct's members; a locked foot jumped 1 m
+            // toward its old place in a rebase's frame, FloatingOriginTests (b), MRC §19.3)
+            _lockL.At += d; _lockL.From += d; _lockR.At += d; _lockR.From += d;
+        }
+
         public LayerMask Ground = Physics.DefaultRaycastLayers;
         /// <summary>How far above and below a foot looks for ground, m.</summary>
         public float Reach = 0.45f;
@@ -34,6 +51,8 @@ namespace SecondFace.Game.People
         private int _haltFrames;
         /// <summary>Was moving and has halted (it stands, though its stride's pace may still be easing down).</summary>
         public bool Halted => _halted;
+        /// <summary>How many times the body has arrived: its first frame, and each time it was set down elsewhere (the tests).</summary>
+        public int Arrivals { get; private set; }
         /// <summary>The widest a standing person's heels stand apart, m (the preferred quiet stance is 0.17 m; McIlroy &amp; Maki).</summary>
         public float MaxStance = 0.27f;
         /// <summary>The farthest one standing foot is ahead of the other, m.</summary>
@@ -78,7 +97,7 @@ namespace SecondFace.Game.People
         private bool _stopL, _stopR;
         private float _endDipL = 1f, _endDipR = 1f;
         private bool _wasStanding = true, _haveEnd;
-        private Vector3 _was;
+        private Vector3 _was; private bool _haveWas;
         // each foot's sole at rest, in its bones' frames: the heel's and the ball's contact under the foot bone, the toe's tip
         // under the toes (a foot rolling heel to toe touches the ground with one of them; the ankle alone does not say how
         // low a tilted foot reaches: heels sank 2-3 cm through the floor at every heel strike, 11 cm in the jog, 2026-11-06)
@@ -151,6 +170,8 @@ namespace SecondFace.Game.People
         private void Awake()
         {
             _animator = GetComponent<Animator>();
+            // RF, the stance's width as the clip's actor stood it, on every person (B107; it runs before this, at -25)
+            if (GetComponent<StanceWidth>() == null) gameObject.AddComponent<StanceWidth>();
             Bind();
             if (_animator == null || !_animator.isHuman) return;
             Transform B(HumanBodyBones b) => _animator.GetBoneTransform(b);
@@ -359,15 +380,25 @@ namespace SecondFace.Game.People
             if (!_ready || _animator == null || !_animator.enabled) return;
             var dt = Time.deltaTime;
             if (dt <= 0f) return;
+            // (L4, ruled 2026-12-04) the bones the Animator did not write this frame (its body out of sight, its transforms' update culled) keep
+            // the pose last drawn: corrected again, the correction piled up (Drawn); the pins let go, and the body's place kept so the
+            // first frame drawn again reads its pace over one frame
+            if (!Drawn.Written(_animator)) { _l = default; _r = default; _sink = 0f; if (_haveWas) _was = transform.position; return; }
+            var again = Drawn.Again(_animator);
             var scale = Mathf.Max(0.01f, transform.lossyScale.y) / _bindScale;
             var ankleL = _ankleL * scale; var ankleR = _ankleR * scale;
             _ankleNowL = ankleL; _ankleNowR = ankleR;
             var speed = _hasSpeed ? _animator.GetFloat(SpeedId) : 0f;
             // a body set down somewhere else lifts its feet from where they were
             var moved = new Vector2(transform.position.x - _was.x, transform.position.z - _was.z).magnitude / dt;
-            var teleported = (transform.position - _was).sqrMagnitude > 0.25f;
-            if (teleported) { _l = default; _r = default; _sink = 0f; _haveEnd = false; _lockL = default; _lockR = default; moved = 0f; _shownFrames = 0; _haveSoleL = _haveSoleR = false; }
-            _was = transform.position;
+            // (the first frame is an arrival wherever the body was made: the last place started at the world's origin, and a body made
+            // within half a metre of it was taken as already standing there, MRC §19.3)
+            var teleported = !_haveWas || (transform.position - _was).sqrMagnitude > 0.25f;
+            if (teleported) { Arrivals++; _l = default; _r = default; _sink = 0f; _haveEnd = false; _lockL = default; _lockR = default; moved = 0f; _shownFrames = 0; _haveSoleL = _haveSoleR = false; }
+            // (L4) the first frame drawn again starts as an arrival does (the pins, the locks and the stride's ends fresh: nothing was seen
+            // in between), and every eased state at its target (below: the sink, the plant, the low sole, the unplant, the body's pace)
+            if (again && !teleported) { _l = default; _r = default; _haveEnd = false; _lockL = default; _lockR = default; _shownFrames = 0; _haveSoleL = _haveSoleR = false; _haveDipWas = false; _unplant = 0f; }
+            _was = transform.position; _haveWas = true;
             // a body that was moving and has come to a halt stands, its stride's pace still easing down (an agent stops on its
             // spot in a frame: a companion halted at their slot strode on in place for 0.25 s, the held feet dragged and slid,
             // W1 in the follow state, 2026-11-17); it moves again once it does
@@ -379,8 +410,9 @@ namespace SecondFace.Game.People
             _bodySpeed = Mathf.Lerp(_bodySpeed, moved, 1f - Mathf.Exp(-10f * dt));
             // slowing (m/s²), for the jog's last strides: a body slowing to a walk's pace walks
             _accel = Mathf.Lerp(_accel, (_bodySpeed - bodyWas) / dt, 1f - Mathf.Exp(-8f * dt));
+            if (again) { _bodySpeed = moved; _accel = 0f; }   // (L4) at its target: the pace measured
             // setting off: no blend back to the clip (it slid the feet); the feet that were down are held where they stood
-            _plant = standing ? Mathf.MoveTowards(_plant, 1f, dt / 0.15f) : 0f;
+            _plant = standing ? (again ? 1f : Mathf.MoveTowards(_plant, 1f, dt / 0.15f)) : 0f;   // (L4) drawn again: at its target
             var setOff = !standing && _wasStanding && _haveEnd;
             if (!standing) { _l.Planted = _r.Planted = false; _l.Stepping = _r.Stepping = false; _bear = -1; _bearT = 0f; _stopL = _stopR = false; }
             else { _haveLast = false; _lockL = default; _lockR = default; _shownFrames = 0; _haveSoleL = _haveSoleR = false; }
@@ -412,7 +444,7 @@ namespace SecondFace.Game.People
             var e = Mathf.Min(eL, eR);
             // moving, by the stride's lowest (the lower envelope over the last strides: a running foot lands on its ball with
             // the ankle high, and the body is not to be pulled down to it)
-            _low = Mathf.Min(e, _low + 0.08f * dt);
+            _low = again ? e : Mathf.Min(e, _low + 0.08f * dt);   // (L4) drawn again: at its target
             // standing, low enough that both feet reach the ground (the higher foot's need: on the lower one's alone the
             // other floated up to 3 cm, F1); moving, by the stride's lowest
             // slowing from a jog, both feet off the ground (the jog's flight still in the blend at a walk's pace): the lower
@@ -462,7 +494,7 @@ namespace SecondFace.Game.People
             // (down as fast as up while a foot steps: turning, the bearing leg's planted foot fell out of its reach as the body
             // turned over it, and it hung 1-3 cm up for ten frames while the hips came down at 25, F1 in the turn)
             var rate = standing || caught ? (standing && _bear >= 0 ? BearRate : 25f) : 3f;
-            _sink = Mathf.Lerp(_sink, want, 1f - Mathf.Exp(-rate * dt));
+            _sink = again ? want : Mathf.Lerp(_sink, want, 1f - Mathf.Exp(-rate * dt));   // (L4) drawn again: at its target
             _hips.position += Vector3.up * _sink;
             Diag[8] = _sink; Diag[9] = _low; Diag[10] = eL; Diag[11] = eR;
 

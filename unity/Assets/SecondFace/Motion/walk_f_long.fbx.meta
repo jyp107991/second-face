@@ -297,7 +297,7 @@ ModelImporter:
       scale: {x: 1, y: 1, z: 1}
     - name: Hips
       parentName: walk_f_long(Clone)
-      position: {x: 0, y: -0.00000012587749, z: -1.0045031}
+      position: {x: 0, y: -0.00000012587984, z: -1.0045228}
       rotation: {x: -0.0010071332, y: 0.50860333, z: 0.86099976, w: -0.0010071369}
       scale: {x: 1, y: 0.99999994, z: 1}
     - name: Spine
@@ -398,7 +398,7 @@ ModelImporter:
     - name: RightFoot
       parentName: RightLowerLeg
       position: {x: -0.000000014596009, y: 0.36146903, z: -0.000000021107418}
-      rotation: {x: -0.082208864, y: -0.83186466, z: 0.5336889, w: 0.12813893}
+      rotation: {x: -0.08252894, y: -0.8323293, z: 0.5327201, w: 0.128944}
       scale: {x: 1.0000001, y: 1, z: 1}
     - name: RightToes
       parentName: RightFoot
@@ -426,6 +426,6 @@ ModelImporter:
   importBlendShapeDeformPercent: 1
   remapMaterialsIfMaterialImportModeIsNone: 0
   additionalBone: 0
-  userData: stood-2 0a7278403c2686c0378d7411e192c144ed6afe2b497173508f31fa484895951f
+  userData: stood-3 0a7278403c2686c0378d7411e192c144ed6afe2b497173508f31fa484895951f
   assetBundleName: 
   assetBundleVariant: 

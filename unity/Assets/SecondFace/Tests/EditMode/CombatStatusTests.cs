@@ -174,6 +174,7 @@ namespace SecondFace.Tests
             for (var i = 0; i < 5; i++) { var u = b1.NextTurn(); if (u == null) break; b1.RunAiTurn(u); b1.EndTurn(); }
             var u1 = b1.NextTurn();
             Status.Add(u1.C, Status.Bleeding, 2, 2, "r1");
+            u1.Blows += 3; u1.Misses += 2;   // (A1) the choosers' counters, carried by the save
             var json = JsonConvert.SerializeObject(b1.Snapshot());
             var raw = BattleSave.Migrate(JObject.Parse(json));
             var saved = raw.ToObject<BattleSave>();
@@ -191,12 +192,26 @@ namespace SecondFace.Tests
             Assert.That(b2.Current.C.Id, Is.EqualTo(u1.C.Id));
             Assert.That(Status.Get(b2.Current.C, Status.Bleeding).Power, Is.EqualTo(2));
             Assert.That(b2.Surfaces.Save().Count, Is.EqualTo(b1.Surfaces.Save().Count));
+            // the facing (additive, 2026-12-03): each unit's as saved; a save without it reads as unset
+            static string F(BattleUnit u) => double.IsNaN(u.Facing) ? "unset" : u.Facing.ToString("R", System.Globalization.CultureInfo.InvariantCulture);
+            Assert.That(b1.Units.Count(u => !double.IsNaN(u.Facing)), Is.GreaterThan(0), "the turns played set facings (else the round trip proves nothing)");
+            Assert.That(b2.Units.Select(F), Is.EqualTo(b1.Units.Select(F)));
+            var older = JObject.Parse(json);
+            foreach (var us in (JArray)older["Units"]) ((JObject)us).Remove("Facing");
+            Assert.That(BattleSave.Migrate(older).ToObject<BattleSave>().Units.All(us => us.Facing == null), Is.True, "a save without facings reads as unset");
+            // (A1, additive, 2026-12-03) the choosers' counters: each unit's as saved; a save without them reads 0
+            Assert.That(b1.Units.Any(u => u.Blows > 0 && u.Misses > 0), Is.True, "counters to carry (else the round trip proves nothing)");
+            Assert.That(b2.Units.Select(u => (u.C.Id, u.Blows, u.Misses)), Is.EqualTo(b1.Units.Select(u => (u.C.Id, u.Blows, u.Misses))));
+            var olderC = JObject.Parse(json);
+            foreach (var us in (JArray)olderC["Units"]) { ((JObject)us).Remove("Blows"); ((JObject)us).Remove("Misses"); }
+            Assert.That(BattleSave.Migrate(olderC).ToObject<BattleSave>().Units.All(us => us.Blows == 0 && us.Misses == 0), Is.True, "a save without the counters reads 0");
             // and both play on the same
             void Play(Battle b) { b.RunAiTurn(b.Current); b.EndTurn(); for (var i = 0; i < 8; i++) { var u = b.NextTurn(); if (u == null) break; b.RunAiTurn(u); b.EndTurn(); } }
             var n1 = b1.Log.Count; var n2 = b2.Log.Count;
             Play(b1); Play(b2);
             Assert.That(b2.Log.Skip(n2), Is.EqualTo(b1.Log.Skip(n1)));
             Assert.That(b2.Units.Select(u => u.C.Sheet.Hp), Is.EqualTo(b1.Units.Select(u => u.C.Sheet.Hp)));
+            Assert.That(b2.Units.Select(F), Is.EqualTo(b1.Units.Select(F)), "the facings play on the same");
             Assert.That(() => BattleSave.Migrate(JObject.Parse("{\"Version\": 99}")), Throws.Exception);
         }
     }

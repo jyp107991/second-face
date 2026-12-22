@@ -83,9 +83,9 @@
   "RightWristTwist": {
    "rest_lcl_quat": [
     1.0,
+    0.0,
     -0.0,
-    -0.0,
-    -0.0
+    0.0
    ],
    "mode": "straight",
    "into": [
@@ -156,10 +156,10 @@
  "root_basis": "take",
  "chain": "guard_m",
  "frame": {
-  "yaw_deg": 276.613,
+  "yaw_deg": 276.605,
   "origin_m": [
-   1.1969,
-   0.0327
+   1.1918,
+   0.0189
   ],
   "ref": "guard_m_built",
   "note": "origin and +Z: guard_m_built's first-key centre of mass and body orientation",
@@ -184,10 +184,24 @@
    ]
   },
   "held_keys": 82,
-  "max_shift_cm": 3.84,
+  "max_shift_cm": 0.61,
   "out_of_reach_keys": 0,
-  "foot_pitched_keys": 17,
-  "foot_pitched_max_deg": 17.4,
+  "foot_pitched_keys": 0,
+  "foot_pitched_max_deg": 0.0,
+  "pivots": {
+   "Left": {
+    "0-40": {
+     "u": 1.0,
+     "reach_cm": 0.42
+    }
+   },
+   "Right": {
+    "0-40": {
+     "u": 0.55,
+     "reach_cm": 0.61
+    }
+   }
+  },
   "second_pass": {
    "stances": {
     "Left": [
@@ -206,8 +220,24 @@
    "held_keys": 82,
    "max_shift_cm": 0.0,
    "out_of_reach_keys": 0,
-   "foot_pitched_keys": 16,
-   "foot_pitched_max_deg": 0.0
+   "foot_pitched_keys": 0,
+   "foot_pitched_max_deg": 0.0,
+   "pivots": {
+    "Left": {
+     "0-40": {
+      "u": 1.0,
+      "reach_cm": 0.0,
+      "from_capture": true
+     }
+    },
+    "Right": {
+     "0-40": {
+      "u": 0.55,
+      "reach_cm": 0.0,
+      "from_capture": true
+     }
+    }
+   }
   },
   "third_pass": {
    "stances": {
@@ -228,7 +258,139 @@
    "max_shift_cm": 0.0,
    "out_of_reach_keys": 0,
    "foot_pitched_keys": 0,
-   "foot_pitched_max_deg": 0.0
+   "foot_pitched_max_deg": 0.0,
+   "pivots": {
+    "Left": {
+     "0-40": {
+      "u": 1.0,
+      "reach_cm": 0.0,
+      "from_capture": true
+     }
+    },
+    "Right": {
+     "0-40": {
+      "u": 0.55,
+      "reach_cm": 0.0,
+      "from_capture": true
+     }
+    }
+   }
   }
- }
+ },
+ "collar": {
+  "db": "cmu",
+  "set": "m",
+  "R": [
+   -12.8,
+   -0.7
+  ],
+  "mirrored": false,
+  "flags": {
+   "L0": true,
+   "anchor": true,
+   "rhythm": true
+  },
+  "subject": "CMU 143",
+  "take": null,
+  "S": {
+   "Left": [
+    0.0,
+    0.0
+   ],
+   "Right": [
+    0.0,
+    0.0
+   ]
+  },
+  "note": "no girdle channel: S = 0 after L0",
+  "l0": {
+   "L": {
+    "before_deg": 34.84,
+    "turned_deg": 19.84
+   },
+   "R": {
+    "before_deg": 41.02,
+    "turned_deg": 26.02
+   }
+  },
+  "rhythm": {
+   "k_deg_per_deg": 0.057143,
+   "ht0_deg": 15.0,
+   "source": "Ludewig et al. 2009, JBJS Am 91(2):378-389"
+  },
+  "offset": {
+   "Left": [
+    -12.8,
+    -0.7
+   ],
+   "Right": [
+    -12.8,
+    -0.7
+   ]
+  },
+  "anchor_applied": true,
+  "rhythm_g": {
+   "Left": {
+    "p50": 0.528,
+    "p98": 1.302
+   },
+   "Right": {
+    "p50": 1.165,
+    "p98": 5.625
+   }
+  },
+  "rhythm_final_hand_shift_cm": {
+   "Left": {
+    "p50": 0.0,
+    "p98": 0.0
+   },
+   "Right": {
+    "p50": 0.0,
+    "p98": 0.0
+   }
+  }
+ },
+ "head_rebase": {
+  "applied": true,
+  "how": "subject 143's offset: the SVD mean of its 8 passing rests",
+  "source": "subject",
+  "subject": "143",
+  "rests": [
+   "143_10 start 0.0-0.65 s (-10.5/+5.4/+3.3 deg)",
+   "143_10 end 8.583-9.583 s (+4.9/+15.0/+0.6 deg)",
+   "143_11 start 0.0-1.0 s (-20.4/+14.3/+0.2 deg)",
+   "143_11 end 9.95-10.95 s (-14.3/+11.5/+1.5 deg)",
+   "143_20 end 9.85-10.85 s (+3.1/+2.5/+3.2 deg)",
+   "143_23 end 12.567-13.567 s (-6.6/-15.4/+5.5 deg)",
+   "143_30 start 0.0-1.0 s (+3.2/+19.4/+0.5 deg)",
+   "143_30 end 5.167-6.167 s (-5.7/+19.1/+0.4 deg)"
+  ],
+  "rejected": [],
+  "criterion": "standing at rest throughout (head_rebase.standing); square: the head turned at most 31 deg on the chest; level: its pitch on the chest within -41.6..+9.3 deg (the calibration windows' -37.6..+5.3, widened by 4)",
+  "level": {
+   "range_deg": [
+    -41.6,
+    9.3
+   ],
+   "tolerance_deg": 4.0,
+   "windows": [
+    "144_13 0-0.7 s: -31.8",
+    "144_20 0-0.9 s: -28.4",
+    "144_21 0-0.8 s: -27.8",
+    "144_07 0-0.6 s: -33.2",
+    "144_26 0-0.6 s: -37.6",
+    "141_14 0-1 s: -25.7",
+    "113_13 0-0.8 s: +5.3",
+    "79_96 0-1.5 s: -22.6",
+    "80_03 10-11 s: -26.8"
+   ]
+  },
+  "offset_on_chest_deg": {
+   "pitch": -5.63,
+   "yaw": 9.04,
+   "roll": 1.94
+  },
+  "rule": "Head' = Head B^T, B the head on the UpperChest over the rest(s) (SVD mean), as combat_states.per_frame"
+ },
+ "stance_width": {"schema": "b107.stance.v1", "source": "own-actor playback (StanceWidthBuild.Capture, Unity 6000.3.27f1): Assets/SecondFace/Combat/Motion/fist_cross_b_m_cmu.fbx, .fbx 6bd146865173a0fa, .meta fc1881aa732a8960, 41 keys; weight: own hipsN, B79 (1) band", "humanScale_own": 0.888913214, "tn": [0.0, 0.025, 0.05, 0.075, 0.1, 0.125, 0.15, 0.175, 0.2, 0.225, 0.25, 0.275, 0.3, 0.325, 0.35, 0.375, 0.4, 0.425, 0.45, 0.475, 0.5, 0.525, 0.55, 0.575, 0.6, 0.625, 0.65, 0.675, 0.7, 0.725, 0.75, 0.775, 0.8, 0.825, 0.85, 0.875, 0.9, 0.925, 0.95, 0.975, 1.0], "wL": [0.1669437, 0.1657944, 0.164978, 0.1640615, 0.1647493, 0.1653224, 0.1658388, 0.1655047, 0.1656599, 0.1669353, 0.1680776, 0.16913, 0.1700696, 0.1722941, 0.1718952, 0.1735515, 0.1753011, 0.1774055, 0.1775163, 0.1771743, 0.1756826, 0.1748772, 0.1717, 0.1682323, 0.165916, 0.1647023, 0.1614228, 0.1599746, 0.1589455, 0.1567044, 0.1573086, 0.1577658, 0.1572915, 0.1566654, 0.1564063, 0.1579087, 0.1591366, 0.1625077, 0.1646902, 0.167189, 0.1696989], "wR": [-0.1330893, -0.1335563, -0.1337195, -0.1333898, -0.1327347, -0.1321183, -0.1325393, -0.1329443, -0.1332314, -0.1330335, -0.1327714, -0.1321278, -0.1319651, -0.130572, -0.1305531, -0.1288133, -0.1271459, -0.124268, -0.122065, -0.121347, -0.1218671, -0.1234505, -0.1257833, -0.1288867, -0.1316999, -0.1333606, -0.1372243, -0.1391164, -0.1412168, -0.1439014, -0.1444197, -0.145725, -0.1464646, -0.146418, -0.1459694, -0.1446096, -0.142346, -0.1398367, -0.1377147, -0.135051, -0.1322743], "w": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]}
 }

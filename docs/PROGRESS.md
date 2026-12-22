@@ -717,6 +717,38 @@ tested, reviewed as a critic) before it is handed over. Order (each line is seve
   Earlier note: the upper arm's
   peaks of 23-25° (A1) are the skin push for the upper arm against the chest's side in the idles' weight shifts, at
   once and released at 90°/s, while the controller's own abduction stays 8-12°.
+- **2026-12-22, the gate batch landed under the waiver policy: the merged landing tree measured on the whole cast (editor owner;
+  LAND6 `l6a` placed it; LAND6V measured it after a disk stop at l6a's verdict; LAND6T `l6tw` put the same tree back with that
+  verdict; main commits after the
+  owner's Q9 = A and Core CI on `wip/gate-batch`).** Gate: red, 1,172
+  (the whole cast, 2026-12-22T12:09:23Z; 79 people, 55,845 cells).
+  - Whole cast 3,351 -> 1,172 failing cells. As `tools/qa/gate_ratchet.mjs` judge() counts them (the remeasured F1, F2, F3w,
+    F4 and F5 left out while the measures' code changes): 2,449 -> 968 overall, everyday 1 -> 0.
+  - What lands (the tree the landing-code proof lc3 passed on 2026-12-21): the fight's clips and the gaits placed and configured;
+    their sidecars with the stance-width block and the plant record; the foot plant and the stance width at run time; the
+    skin-sole grounding; the body/arm split with the knee tie and every body's skin bytes rebuilt; the gate's fixed clock and its
+    hand-over (GateClock); the controller and Pace's speeds generated from the sidecars, with their guards; the root-motion step
+    table and the aim blades (measured again on this tree), and Core's AppliedSteps.cs and AimBlades.cs generated from them;
+    the root-motion table's generator fixed (RootMotionTableTests.cs: each clip measured alone with its in-memory twin, a
+    window its clip's first pass, so a row, a window and a path depend on their own clip alone; TD `tda` proved it
+    deterministic, and this landing's table equals TD's measured one, dates aside);
+    the women's yield from the guard (Y1 rev 4: a heel-down enter and hold pair, the fight's table at version 9, the
+    controller's fight layers rebuilt from it) on the standing-pool record (rev 3: `tools/unity/motion/standing_pools.json`).
+    `motion_gate_inputs.json`'s people add AppliedSteps.cs, AimBlades.cs, Battle.cs, CombatCarve.cs and standing_pools.json.
+  - Keys worse than on 2026-11-28 00:54, each in `docs/qa/gates/motion_waivers.json` with its cause and fix item: C1 combat:throw 53 -> 78 (its after raised); H3 combat:aim 1 -> 9 (its after raised); H3 combat:throw 0 -> 25 (a new row).
+  - F4 yield: 79 (pre-waiver 61, since 2026-11-28T00:54:41Z, kept); the yield's matched pair (Y1 rev 4) is in this landing.
+  - F2 combat:yield: its waiver renewed with the owner's approval (2026-12-22, for two verdicts): since 2026-12-22T12:09:23Z, pre-waiver
+    0 kept, after 2 (this verdict's count; the row had after 25, since 2026-11-27T04:34:21Z); cause the yield's entry step, fix lane m3feet's.
+  - The collar re-base changed the legs of 27 clips; their knee swivel against the capture is closer on 17 and farther on 9 (7 of them by
+    at most 0.05; club_overhead 1.82 -> 2.01, step_guardout_f_14413_mir 6.57 -> 7.03 at a straight knee): rifle_lower_cmu, rifle_raise_cmu, rifle_ready_u_built, surrender_hold_u_built, reload_rifle_u_built, reload_break_u_built, reload_bolt_u_built, rifle_aim_cmu, surrender_enter_u_built, club_overhead_cmu, surrender_hold_club_u_built, surrender_enter_club_u_built, club_ready_u_built, cover_leave_f_built, step_pivot_f_11107, step_pivot_f_11107_mir, cover_leave_m_built, duck_f_built, step_widen_f_14426_mir, step_widen_f_14426, step_guardout_f_14413, step_guardout_f_14413_mir, melee_thrust_f2_built, melee_forehand_f2_built, fist_cross_c_f_built, guard_f2_built, fist_cross_m_cmu.
+  - Every Unity launch re-imports the 83 Rocketbox FBX; the cause is not yet known (open item O15; it costs time, not correctness).
+  - The gate's harness (HumanMotionGateTests.cs with the new GateClock.cs, both gate-hashed) gains a determinism fix: (a) the ground is
+    synced into physics as soon as it is built (Physics.SyncTransforms), so no foot raycast sees it at the origin for a frame; (b) the gate
+    runs on a fixed 1/60 s clock from play mode's first frame and the hand-over waits (to frame 60, then at most 6 frames) for the same
+    physics phase, so every run measures from the same state. Limits and measures unchanged; it removes run-to-run noise (rise:unarmed
+    differed on every run). Disclosed: main's message of 2026-12-22, after l6a's T5.
+  - Due at the next whole-cast verdict (back at or under the pre-waiver value, or that batch is blocked): C1 combat:rise (pre-waiver 2): 3; C1 combat:throw (pre-waiver 48): 78; H3 combat:aim (pre-waiver 0): 9; F4 combat:yield (pre-waiver 61): 79.
+  - **Next:** the fight's remaining gate groups by count, each traced to its cause and removed there (docs/COMBAT_ROOT_CAUSE.md).
 - **2026-12-02, the fight's moves continued: causes found and removed at their sources (editor owner; in the uncommitted batch,
   backed up on `wip/gate-batch`).** Gate: red, 3,351 (unchanged: the batch cannot commit until the owner's answers let the
   waived keys clear). Details and evidence: `docs/COMBAT_ROOT_CAUSE.md` 23-24.

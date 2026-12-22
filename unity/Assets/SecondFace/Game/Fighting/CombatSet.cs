@@ -151,9 +151,45 @@ namespace SecondFace.Game.Fighting
             /// <summary>Each foot's planted spans by the clip's own record of its actor's contacts (the sidecar's
             /// plant_record.stances), as pairs of normalized times [start, end, start, end ...]; empty: no record.</summary>
             public float[] DownL = new float[0], DownR = new float[0];
+            /// <summary>(R3, ruled 2026-12-19) Each foot's roll-off spans by the same record (the sidecar's plant_record.pivots): from a
+            /// stance's rolloff_key (its last key with the heel and the ball both down) to the stance's end, the heel rising off the
+            /// ball or the toes off the heel, as pairs of normalized times like <see cref="DownL"/>; empty: no roll-off.</summary>
+            public float[] RollL = new float[0], RollR = new float[0];
             /// <summary>The clip's turn back onto its actor's pose, one per body skeleton (<see cref="ClipTurn"/>); empty for a
             /// clip the fight's whole-body layer never plays.</summary>
             public ClipTurn[] Turns = new ClipTurn[0];
+            /// <summary>(K1 a, ruled 2026-12-04) Each foot's yaw in the take's own world: the clip on its own actor (the clip file's
+            /// avatar, bare), the foot's heading (ankle to toes, flat) turned by the take's root as it turned in the capture, in degrees,
+            /// unwrapped, at every sample of the bake (uniform in normalized time, one a frame of the clip), as little-endian floats in
+            /// base 64; empty: not baked (a clip the whole-body layer never plays). The loaded foot's ball pivot reads only this.</summary>
+            public string YawL = "", YawR = "";
+
+            [System.NonSerialized] private float[] _yawL, _yawR;
+
+            /// <summary>A foot's take yaw (<see cref="YawL"/>, <see cref="YawR"/>) at a state's raw normalized time: a loop's whole
+            /// cycles carry the cycle's own net turn, a one-shot's ends are held; between the samples eased linearly; false when not
+            /// baked.</summary>
+            public bool Yaw(bool left, float t, bool loop, out float deg)
+            {
+                deg = 0f;
+                var f = left ? _yawL ??= Floats(YawL) : _yawR ??= Floats(YawR);
+                var n = f.Length;
+                if (n < 2) return false;
+                var whole = 0f;
+                if (loop) { var c = Mathf.Floor(t); whole = c * (f[n - 1] - f[0]); t -= c; }
+                var x = Mathf.Clamp01(t) * (n - 1); var lo = Mathf.Min(n - 1, Mathf.FloorToInt(x)); var hi = Mathf.Min(n - 1, lo + 1);
+                deg = whole + Mathf.Lerp(f[lo], f[hi], x - lo);
+                return true;
+            }
+
+            private static float[] Floats(string s)
+            {
+                if (string.IsNullOrEmpty(s)) return new float[0];
+                var bytes = System.Convert.FromBase64String(s);
+                var f = new float[bytes.Length / 4];
+                System.Buffer.BlockCopy(bytes, 0, f, 0, f.Length * 4);
+                return f;
+            }
         }
 
         /// <summary>
@@ -180,8 +216,61 @@ namespace SecondFace.Game.Fighting
             public string Data = "";
             public int Keys;
             public const int Stride = 15;
+            /// <summary>(K1 b (2), ruled 2026-12-04) Each ankle in the body root's frame, as the runtime turns and shifts the hips, at
+            /// every sample of the bake (uniform in normalized time, one a frame of the clip): x, y, z a sample, packed as
+            /// <see cref="Data"/>; empty: not baked.</summary>
+            public string FootL = "", FootR = "";
+            /// <summary>(R2, ruled 2026-12-19) Each hip joint (the thigh's head: LeftUpperLeg, RightUpperLeg) in the body root's frame at
+            /// the same samples, as <see cref="FootL"/>: with the ankle there, where the clip has that leg; empty: not baked.</summary>
+            public string HipL = "", HipR = "";
+            /// <summary>(the take-pitch rule, ruled 2026-12-19) Each foot's sole pitch in the take, on the clip's own actor (the take's own,
+            /// whatever the skeleton), at the same samples as <see cref="FootL"/>, one float a sample: the angle (degrees) whose sine is the
+            /// heel's height over its floor less the ball's over its own, over the heel-to-ball length (heel up positive), with the heel and
+            /// the ball rigid on the foot and level in its flat pose and each point's floor as tools/unity/motion/plant.py reads them
+            /// (sole_points, sole_floors); empty: not baked (an actor with no toe joint).</summary>
+            public string PitchL = "", PitchR = "";
 
-            [System.NonSerialized] private float[] _f;
+            [System.NonSerialized] private float[] _f, _footL, _footR, _hipL, _hipR;
+            [System.NonSerialized] private float[] _pitchL, _pitchR;
+
+            /// <summary>An ankle (<see cref="FootL"/>, <see cref="FootR"/>) at a normalized time, between the samples eased linearly; false
+            /// when not baked.</summary>
+            public bool Foot(bool left, float t, out Vector3 at) => Sample(left ? _footL ??= Unpack(FootL) : _footR ??= Unpack(FootR), t, out at);
+
+            /// <summary>(R2) A hip joint (<see cref="HipL"/>, <see cref="HipR"/>) at a normalized time, as <see cref="Foot"/>.</summary>
+            public bool Hip(bool left, float t, out Vector3 at) => Sample(left ? _hipL ??= Unpack(HipL) : _hipR ??= Unpack(HipR), t, out at);
+
+            /// <summary>(the take-pitch rule) A foot's sole pitch (<see cref="PitchL"/>, <see cref="PitchR"/>; degrees, heel up positive)
+            /// at a normalized time, between the samples eased linearly; false when not baked.</summary>
+            public bool Pitch(bool left, float t, out float deg)
+            {
+                var f = left ? _pitchL ??= Unpack(PitchL) : _pitchR ??= Unpack(PitchR);
+                deg = 0f;
+                var n = f.Length;
+                if (n == 0) return false;
+                var x = Mathf.Clamp01(t) * (n - 1); var lo = Mathf.Min(n - 1, Mathf.FloorToInt(x)); var hi = Mathf.Min(n - 1, lo + 1);
+                deg = Mathf.Lerp(f[lo], f[hi], x - lo);
+                return true;
+            }
+
+            private static bool Sample(float[] f, float t, out Vector3 at)
+            {
+                at = Vector3.zero;
+                var n = f.Length / 3;
+                if (n == 0) return false;
+                var x = Mathf.Clamp01(t) * (n - 1); var lo = Mathf.Min(n - 1, Mathf.FloorToInt(x)); var hi = Mathf.Min(n - 1, lo + 1);
+                at = Vector3.Lerp(new Vector3(f[3 * lo], f[3 * lo + 1], f[3 * lo + 2]), new Vector3(f[3 * hi], f[3 * hi + 1], f[3 * hi + 2]), x - lo);
+                return true;
+            }
+
+            private static float[] Unpack(string s)
+            {
+                if (string.IsNullOrEmpty(s)) return new float[0];
+                var bytes = System.Convert.FromBase64String(s);
+                var f = new float[bytes.Length / 4];
+                System.Buffer.BlockCopy(bytes, 0, f, 0, f.Length * 4);
+                return f;
+            }
 
             public float[] Floats()
             {
@@ -269,6 +358,42 @@ namespace SecondFace.Game.Fighting
             if (c?.Turns == null || skeleton == null) return false;
             foreach (var tu in c.Turns)
                 if (tu != null && tu.Skeleton == skeleton) { tu.At(t, out hips, out thighL, out thighR, out shift); return true; }
+            return false;
+        }
+
+        /// <summary>(K1 b (2)) Where a clip has each ankle at a normalized time on a body skeleton, in the body root's frame (its baked
+        /// plant: <see cref="ClipTurn.FootL"/>); false when the clip or skeleton has none baked.</summary>
+        public bool PlantOf(string clip, string skeleton, float t, out Vector3 footL, out Vector3 footR)
+        {
+            footL = footR = Vector3.zero;
+            var c = ClipOf(clip);
+            if (c?.Turns == null || skeleton == null) return false;
+            foreach (var tu in c.Turns)
+                if (tu != null && tu.Skeleton == skeleton) return tu.Foot(true, t, out footL) && tu.Foot(false, t, out footR);
+            return false;
+        }
+
+        /// <summary>(R2, ruled 2026-12-19) Where a clip has each hip joint at a normalized time on a body skeleton, in the body root's frame
+        /// (<see cref="ClipTurn.HipL"/>, beside <see cref="PlantOf"/>'s ankles); false when the clip or skeleton has none baked.</summary>
+        public bool HipsOf(string clip, string skeleton, float t, out Vector3 hipL, out Vector3 hipR)
+        {
+            hipL = hipR = Vector3.zero;
+            var c = ClipOf(clip);
+            if (c?.Turns == null || skeleton == null) return false;
+            foreach (var tu in c.Turns)
+                if (tu != null && tu.Skeleton == skeleton) return tu.Hip(true, t, out hipL) && tu.Hip(false, t, out hipR);
+            return false;
+        }
+
+        /// <summary>(the take-pitch rule, ruled 2026-12-19) Each foot's sole pitch in the take at a normalized time (<see cref="ClipTurn.PitchL"/>;
+        /// degrees, heel up positive), read from the body skeleton's turn; false when the clip or skeleton has none baked.</summary>
+        public bool PitchOf(string clip, string skeleton, float t, out float pitchL, out float pitchR)
+        {
+            pitchL = pitchR = 0f;
+            var c = ClipOf(clip);
+            if (c?.Turns == null || skeleton == null) return false;
+            foreach (var tu in c.Turns)
+                if (tu != null && tu.Skeleton == skeleton) return tu.Pitch(true, t, out pitchL) && tu.Pitch(false, t, out pitchR);
             return false;
         }
 

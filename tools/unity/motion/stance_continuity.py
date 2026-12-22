@@ -23,9 +23,13 @@ carry the centre of mass forward). Measured here as the game measures it:
     B's entering key (below Fighter.Feet's re-plant, 2.5 cm: a planted foot then follows instead of stepping).
 A loop left at any key is judged at its worst key against B's entering key; a clip whose root motion the game applies (APPLY)
 stands at each key against that key's own centre of mass. Only one weapon class's chain ('same' pairs) is judged; a stance
-change on purpose (into and out of a crouch, a guard to a standing surrender: verdict 'step') and states whose feet the fight
-does not pin (hits, throws, slips: 'free') are reported with their offsets. Between different actors the figure is approximate
+change on purpose (into and out of a crouch, a man's guard to his standing surrender: verdict 'step') and states whose feet the
+fight does not pin (hits, throws, slips: 'free') are reported with their offsets. Between different actors the figure is approximate
 (Humanoid retargets each actor's own proportions); within one take it is exact.
+Combat v4.7: a woman's guard and her duck go into hands up built on her guard's own rows (yield_enter_guard, yield_hold_guard:
+'same', as v4.1 did for the long gun and the men's club; docs/COMBAT_ROOT_CAUSE.md 5b, a matched pair), not into her stand's
+(no longer a re-stance). A clip so built (MATCHED) is also judged key for key against the clip it is built on, in its build's
+order ('same', or combat_v4.op_hands_up's 'pingpong:<m>'): a pair entering it passes only if that holds too.
 """
 import json, math, os, sys
 import numpy as np
@@ -233,6 +237,9 @@ STATES = {
     'miss_duck': ('duck_cmu', 'duck_cmu', 0.0, 0.3, False),
     'yield_enter': ('surrender_enter_built', 'surrender_enter_f_built', 0.0, 0.95, False),
     'yield_hold': ('surrender_hold_built', 'surrender_hold_f_built', 0.0, 1.0, True),
+    # combat v4.7 (women only, Core CombatMotion `only: "f"`): her hands up on her guard's own rows
+    'yield_enter_guard': (None, 'surrender_enter_guard_f_built', 0.0, 0.95, False),
+    'yield_hold_guard': (None, 'surrender_hold_guard_f_built', 0.0, 1.0, True),
 }
 
 # (from, to, kind, where in the game): kind 'same' = G13 holds them to one stance (the chain's states); 'change' = a stance
@@ -288,11 +295,64 @@ PAIRS = [
     ('unarmed_idle', 'miss_left', 'free', 'OnMiss: a slip'), ('miss_left', 'unarmed_idle', 'free', 'the slip back'),
     ('unarmed_idle', 'miss_duck', 'free', 'OnMiss: a duck'), ('miss_duck', 'unarmed_idle', 'free', 'the duck back'),
     ('unarmed_idle', 'cover_down', 'change', 'OnStance crouch'), ('cover_hold', 'unarmed_idle', 'change', 'OnStance stand'),
-    # hands up from the other classes (OnYield: the weapon dropped, then the hands up on the sex's stand); from a fighting
+    # hands up from the other classes (OnYield: the weapon dropped, then the hands up on the sex's stand); from a man's fighting
     # guard it is a stance change (the guard's feet to a standing stance)
     ('club2_idle', 'yield_enter', 'same', 'OnYield with a two-handed club'),
-    ('unarmed_idle', 'yield_enter', 'change', 'OnYield from the guard'), ('melee_idle', 'yield_enter', 'change', 'OnYield from the guard'),
+    ('unarmed_idle', 'yield_enter', 'change', 'OnYield from the guard', 'm'), ('melee_idle', 'yield_enter', 'change', 'OnYield from the guard', 'm'),
+    # combat v4.7: a woman's guard (fists, a one-handed weapon, a throw) and her duck go into her hands up on her guard's own
+    # rows, one stance (combat_v47_jobs.ROUTED; her pistol's and her club's yields stay on her stand, above)
+    ('unarmed_idle', 'yield_enter_guard', 'same', 'OnYield from her guard (women: on its own stance)', 'f'),
+    ('melee_idle', 'yield_enter_guard', 'same', 'OnYield from her guard with a one-handed weapon or a throw (women)', 'f'),
+    ('miss_duck', 'yield_enter_guard', 'same', 'OnYield over her duck (women: the duck is on her guard)', 'f'),
+    ('yield_enter_guard', 'yield_hold_guard', 'same', 'hands up into the hold (women, her guard)', 'f'),
 ]
+
+
+# combat v4.7: clips built on another clip's own rows (combat_v4.make: the same window of the same take, played the same way),
+# each with the order its build takes that clip's keys in: 'same' (key for key) or 'pingpong:<m>' (combat_v4.op_hands_up's
+# enter of m keys: the keys 0..n-1, then n-1..0 appended until there are m, as its `base + rows[::-1]` repeats)
+MATCHED = {
+    'surrender_enter_guard_f_built': ('guard_f2_built', 'pingpong:61'),
+    'surrender_hold_guard_f_built': ('guard_f2_built', 'same'),
+}
+
+
+def matched_order(order, n):
+    """The base's key for each key of a clip built on it: 'same' or 'pingpong:<m>' (see MATCHED)."""
+    if order == 'same': return list(range(n))
+    m = int(order.split(':')[1]); idx = list(range(n))
+    while len(idx) < m: idx = idx + list(range(n))[::-1]
+    return idx[:m]
+
+
+def placed(dumps, jsons, name, basis=None):
+    """As clip_feet, with every key kept (a loop's last key too: a built clip's keys are matched to its base's one by one)."""
+    m = load(dumps, name); j = meta(jsons, name)
+    if m is None or j is None: return None
+    basis = basis or j.get('root_basis') or 'first'
+    anc = (np.zeros(3), TAKE_FRONT) if basis == 'take' else anchor(m)
+    return m, j, anc, REF_HIP / float(j.get('hip') or REF_HIP)
+
+
+def matched(dumps, jsons, name, basis=None):
+    """A MATCHED clip's feet at every key against its base's key in its build's order, both placed as the game places them:
+    its worst key, the offsets there, and ok (both feet within LIMIT_CM and LIMIT_DEG at every key)."""
+    base, order = MATCHED[name]
+    C = placed(dumps, jsons, name, basis); B = placed(dumps, jsons, base, basis)
+    if C is None or B is None: return dict(clip=name, base=base, order=order, missing=True, ok=False)
+    idx = matched_order(order, B[0].n)
+    if len(idx) != C[0].n: return dict(clip=name, base=base, order=order, keys=[C[0].n, len(idx)], why='key counts differ', ok=False)
+    worst = None
+    for k, g in enumerate(idx):
+        fC = feet(C[0], k, at_key(C, k), C[3]); fB = feet(B[0], g, at_key(B, g), B[3])
+        d = {s: float(np.linalg.norm(fC[s][0] - fB[s][0])) for s in fC}
+        y = {s: abs((fC[s][1] - fB[s][1] + 180.0) % 360.0 - 180.0) for s in fC}
+        sc = max(d.values()) + max(y.values()) / 10.0
+        if worst is None or sc > worst[0]: worst = (sc, k, g, d, y)
+    _, k, g, d, y = worst
+    return dict(clip=name, base=base, order=order, keys=C[0].n, worst_key=k, base_key=g, left_cm=round(d['Left'], 3),
+                right_cm=round(d['Right'], 3), left_yaw_deg=round(y['Left'], 2), right_yaw_deg=round(y['Right'], 2),
+                ok=max(d.values()) <= LIMIT_CM and max(y.values()) <= LIMIT_DEG)
 
 
 def actor(j):
@@ -316,6 +376,7 @@ def with_mapping(mp):
         if not gone: out.append(p); continue
         for sx in ('m', 'f'):
             if sx not in gone: out.append(tuple(p[:4]) + (sx,))
+    seen = set(); out = [p for p in out if not (p in seen or seen.add(p))]     # (v4.7) a pair the table and a mapping both name, once
     return states, out
 
 
@@ -342,6 +403,9 @@ def audit(dumps, jsons, states=None, pairs=None, basis=None):
             r.update(pair=f'{a} -> {b}', sex=sex, clips=[ca, cb], takes=[actor(A[1]), actor(B[1])], kind=kind, where=where,
                      basis=[basis or A[1].get('root_basis') or 'first', basis or B[1].get('root_basis') or 'first'],
                      one_take=(A[1].get('src') == B[1].get('src')))
+            if cb in MATCHED:     # (v4.7) B is built on another clip's own rows: judged against it key for key as well
+                r['matched'] = matched(dumps, jsons, cb, basis)
+                if kind == 'same': r['pass'] = r['pass'] and r['matched']['ok']
             r['verdict'] = ('pass' if r['pass'] else 'FAIL') if kind == 'same' else ('step' if kind == 'change' else 'free')
             rows.append(r)
     return rows
@@ -352,8 +416,15 @@ def table(rows):
     for r in rows:
         if r.get('missing'): out.append(f"{r['pair']:34s} {r['sex']}  missing {r['clips']}"); continue
         out.append(f"{r['pair']:34s} {r['sex']}  {r['verdict']:5s} L {r['left_cm']:5.1f} R {r['right_cm']:5.1f} cm  yaw {r['left_yaw_deg']:4.1f}/{r['right_yaw_deg']:4.1f}  "
-                   f"{r['clips'][0]} ({r['takes'][0]}) -> {r['clips'][1]} ({r['takes'][1]})")
+                   f"{r['clips'][0]} ({r['takes'][0]}) -> {r['clips'][1]} ({r['takes'][1]})" + _mtext(r.get('matched')))
     return '\n'.join(out)
+
+
+def _mtext(x):
+    if not x: return ''
+    if 'left_cm' not in x: return f"  [matched on {x['base']} ({x['order']}): {x.get('why') or 'missing'}]"
+    return (f"  [matched on {x['base']} ({x['order']}, {x['keys']} keys): {'ok' if x['ok'] else 'NOT'}, worst key {x['worst_key']} "
+            f"L {x['left_cm']:.3f} R {x['right_cm']:.3f} cm, yaw {x['left_yaw_deg']:.2f}/{x['right_yaw_deg']:.2f}]")
 
 
 # ---------------------------------------------------------------------------------------------------------------------------
@@ -548,3 +619,5 @@ if __name__ == '__main__':
         print(table(rows))
         same = [r for r in rows if r.get('kind') == 'same' and not r.get('missing')]
         print(f"\nG13: {sum(r['pass'] for r in same)} of {len(same)} 'same' pairs pass (feet within {LIMIT_CM} cm, yaw within {LIMIT_DEG}°)")
+        mt = [r for r in rows if r.get('matched')]
+        if mt: print(f"matched (v4.7): {sum(r['matched']['ok'] for r in mt)} of {len(mt)} pairs into a clip built on another's rows hold key for key")

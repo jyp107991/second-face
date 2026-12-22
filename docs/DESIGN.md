@@ -480,6 +480,11 @@ architecture kit (adobe/scrap/containers/concrete/timber/stilts), and population
 `{ version, meta: {slot, name, playtime, location, timestamp, portrait}, state: GameState }`, stored in
 IndexedDB (fallback localStorage). Migrations keyed by version. 3 manual + quicksave + autosave slots.
 Export/import as file.
+- Unity port (Core `Save/Saves`, `State/GameState`): each person's own record is `state.Npcs[id]` (`NpcSave`): Dead, Hp, X, Y,
+  Hostile, Yielded, Inventory. Yielded (2026-12-02): they surrendered to the player in a fight that ended, so no fight with them
+  starts by itself until the story turns them again (`Combat.Turn` clears it). Leaving or time never clears it. Every NpcSave
+  field is nullable and additive: a save written before a field existed reads it as null (no), so the field needs no migration.
+  The round trip is asserted in `TravelAndSaveTests.SavesRoundTripStateAndListSlots`.
 
 ## 16. Live AI dialogue (later milestone)
 - Toggle in settings; player supplies their own Claude API key (stored locally only).

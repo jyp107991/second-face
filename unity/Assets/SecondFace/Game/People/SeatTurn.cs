@@ -15,7 +15,9 @@ namespace SecondFace.Game.People
     /// only as far as the fight's whole-body layer leaves the base. A compensating bake, not a cure: the import's re-parent of
     /// the Biped's thighs and clavicles (§16 (a)) takes it to nought on every clip, and then it goes.
     /// </summary>
-    [DefaultExecutionOrder(-30)]
+    // (-31: the sit's turn is put on before the fight clip's, ClipTurnFirst at -30. Both stood at -30 in no set order until 2026-11-28;
+    // the order made explicit, ruled: the A/B of a seated aim found no frame where both act, the two orders' hips 0.0000° apart)
+    [DefaultExecutionOrder(-31)]
     public sealed class SeatTurn : MonoBehaviour
     {
         public const string Tag = "sit";
@@ -48,7 +50,13 @@ namespace SecondFace.Game.People
             _upR = _a.GetBoneTransform(HumanBodyBones.RightUpperLeg);
         }
 
-        private void LateUpdate() => Turn();
+        private void LateUpdate()
+        {
+            // (L4, ruled 2026-12-04) the bones the Animator did not write this frame (its body out of sight, its transforms' update culled) keep
+            // the pose last drawn: corrected again, the correction piled up (Drawn)
+            if (_a != null && _a.enabled && !Drawn.Written(_a)) { TurnAngle = 0f; TurnShift = Vector3.zero; TurnRot = TurnThighL = TurnThighR = Quaternion.identity; return; }
+            Turn();
+        }
 
         public void Turn()
         {

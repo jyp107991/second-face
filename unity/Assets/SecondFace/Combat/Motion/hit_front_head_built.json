@@ -125,10 +125,24 @@
    ]
   },
   "held_keys": 56,
-  "max_shift_cm": 0.6,
+  "max_shift_cm": 0.16,
   "out_of_reach_keys": 0,
   "foot_pitched_keys": 0,
   "foot_pitched_max_deg": 0.0,
+  "pivots": {
+   "Left": {
+    "0-27": {
+     "u": 0.0,
+     "reach_cm": 0.16
+    }
+   },
+   "Right": {
+    "0-27": {
+     "u": 0.75,
+     "reach_cm": 0.12
+    }
+   }
+  },
   "second_pass": {
    "stances": {
     "Left": [
@@ -148,7 +162,23 @@
    "max_shift_cm": 0.0,
    "out_of_reach_keys": 0,
    "foot_pitched_keys": 0,
-   "foot_pitched_max_deg": 0.0
+   "foot_pitched_max_deg": 0.0,
+   "pivots": {
+    "Left": {
+     "0-27": {
+      "u": 0.0,
+      "reach_cm": 0.0,
+      "from_capture": true
+     }
+    },
+    "Right": {
+     "0-27": {
+      "u": 0.75,
+      "reach_cm": 0.0,
+      "from_capture": true
+     }
+    }
+   }
   },
   "third_pass": {
    "stances": {
@@ -169,7 +199,63 @@
    "max_shift_cm": 0.0,
    "out_of_reach_keys": 0,
    "foot_pitched_keys": 0,
-   "foot_pitched_max_deg": 0.0
+   "foot_pitched_max_deg": 0.0,
+   "pivots": {
+    "Left": {
+     "0-27": {
+      "u": 0.0,
+      "reach_cm": 0.0,
+      "from_capture": true
+     }
+    },
+    "Right": {
+     "0-27": {
+      "u": 0.75,
+      "reach_cm": 0.0,
+      "from_capture": true
+     }
+    }
+   }
   }
- }
+ },
+ "collar": {
+  "db": "accad",
+  "set": "m",
+  "R": [
+   -12.8,
+   -0.7
+  ],
+  "mirrored": false,
+  "flags": {
+   "L0": true,
+   "anchor": true,
+   "rhythm": true
+  },
+  "subject": "Male2",
+  "take": "Male2_A1_Stand.bvh",
+  "S": {
+   "Left": [
+    -29.469,
+    9.224
+   ],
+   "Right": [
+    -36.79,
+    10.175
+   ]
+  },
+  "offset": {
+   "Left": [
+    16.669,
+    -9.924
+   ],
+   "Right": [
+    23.99,
+    -10.875
+   ]
+  },
+  "anchor_applied": true,
+  "facing_yaw_deg": 3.957305,
+  "facing_read_on": "the source skeleton as the control reads it (no L0, no anchor, no rhythm)"
+ },
+ "stance_width": {"schema": "b107.stance.v1", "source": "own-actor playback (StanceWidthBuild.Capture, Unity 6000.3.27f1): Assets/SecondFace/Combat/Motion/hit_front_head_built.fbx, .fbx 47958bb9fa6cad39, .meta 03791dadd1fdef46, 28 keys; weight: own hipsN, B79 (1) band", "humanScale_own": 1.01359916, "tn": [0.0, 0.037037, 0.0740741, 0.1111111, 0.1481481, 0.1851852, 0.2222222, 0.2592593, 0.2962963, 0.3333333, 0.3703704, 0.4074074, 0.4444444, 0.4814815, 0.5185185, 0.5555556, 0.5925926, 0.6296296, 0.6666667, 0.7037037, 0.7407407, 0.7777778, 0.8148148, 0.8518519, 0.8888889, 0.9259259, 0.962963, 1.0], "wL": [0.1453752, 0.1446541, 0.143758, 0.1439915, 0.1434336, 0.1436471, 0.144094, 0.1435918, 0.1435465, 0.1436847, 0.1436836, 0.1440492, 0.1442187, 0.1444861, 0.1441586, 0.1436895, 0.144223, 0.1440141, 0.1434591, 0.1444067, 0.144295, 0.1442676, 0.1444048, 0.1441993, 0.1444208, 0.1445681, 0.1442056, 0.1442417], "wR": [-0.1294737, -0.1290304, -0.1292218, -0.1285327, -0.1280345, -0.127489, -0.1267229, -0.1271648, -0.1266828, -0.1261276, -0.126352, -0.125836, -0.1254721, -0.1247007, -0.1243838, -0.124874, -0.124672, -0.1246555, -0.1249936, -0.1244979, -0.1241821, -0.124485, -0.1249111, -0.1245861, -0.1243061, -0.1240352, -0.1245573, -0.124688], "w": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]}
 }

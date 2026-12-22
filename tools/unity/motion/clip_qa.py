@@ -38,6 +38,7 @@ Checks, per clip (the converter's FBX + json) and per source trial (CMU ASF/AMC,
             timing within +/-15 % (combat_v4_jobs.TIMING), and every clip's hands against the capture (hand turn), the hands
             the sidecar's IK places on a weapon left out; a gait of unrecorded sex is flagged (G2), and upright walking's
             cadence and walk-ratio norms are reported, not judged, for crouched, backward and sideways gaits
+            (B73) kneesign: no knee bent backward over 0.5° on any frame (the signed hinge measure, knee_signs)
     # 1. dump the clips' joints (Blender, the converter's output)
     blender -b --factory-startup --python tools/unity/motion/clip_qa.py -- dump <out_dir> <clip.fbx> [...]
     # 2. the gate (numpy)
@@ -550,6 +551,48 @@ def rotation_steps(path):
     return worst
 
 
+def knee_signs(path):
+    """B73 K-POLE (main, 2026-12-19; r74 kneesign.py): each knee's signed bend per frame, read from the FBX's own curves: the
+    shin's local rotation against its rest (the default Lcl Rotation, with any Pre/PostRotation) as a rotation vector, on the
+    bone's local X (the knee's hinge), signed by the rig's own rest pose (a turn by +x moves the ankle by x_axis x (ankle -
+    knee): toward the toes, +x bends the knee backward). Returns ({side: (N,) degrees, + flexion, - bent backward}, {side: the
+    cosine that decides the sign})."""
+    np = _np()
+    objs, conns = _fbx_tree(path)
+    props, names = {}, {}
+    for n in objs:
+        if n[0] != 'Model': continue
+        nm = n[1][1].split('\x00')[0]; names[n[1][0]] = nm; P = {}
+        for k in n[2]:
+            if k[0] == 'Properties70':
+                for p in k[2]:
+                    if p[0] == 'P' and p[1][0] in ('Lcl Translation', 'Lcl Rotation', 'PreRotation', 'PostRotation'): P[p[1][0]] = [float(v) for v in p[1][4:7]]
+        props[nm] = P
+    parent = {}
+    for c in conns:
+        if c[1][0] == 'OO' and c[1][1] in names and c[1][2] in names: parent[names[c[1][1]]] = names[c[1][2]]
+
+    def rest_local(nm):
+        P = props[nm]; pre = _euler_R(P.get('PreRotation', [0, 0, 0]))[0]; post = _euler_R(P.get('PostRotation', [0, 0, 0]))[0]
+        return pre @ _euler_R(P.get('Lcl Rotation', [0, 0, 0]))[0] @ post.T, pre, post
+
+    def rest_world(nm):
+        L = np.eye(4); L[:3, :3] = rest_local(nm)[0]; L[:3, 3] = props[nm].get('Lcl Translation', [0, 0, 0])
+        return L if nm not in parent else rest_world(parent[nm]) @ L
+    curves = fbx_rotation_curves(path)
+    out, q = {}, {}
+    for s in ('Left', 'Right'):
+        lo, ft = s + 'LowerLeg', s + 'Foot'
+        toes = s + 'Toes' if s + 'Toes' in props else next((k for k in props if k.startswith(s) and 'Toe' in k), None)
+        if lo not in props or ft not in props or toes is None or lo not in curves: continue
+        Wl, Wf, Wt = rest_world(lo), rest_world(ft), rest_world(toes)
+        a = Wl[:3, :3] @ np.array([1.0, 0.0, 0.0]); sh = Wf[:3, 3] - Wl[:3, 3]; toe = Wt[:3, 3] - Wf[:3, 3]
+        c = float(np.dot(np.cross(a / np.linalg.norm(a), sh / np.linalg.norm(sh)), toe / np.linalg.norm(toe)))
+        R0, pre, post = rest_local(lo)
+        Rt = np.einsum('ij,njk,kl->nil', pre, _euler_R(curves[lo]), post.T)
+        out[s] = np.degrees(_rotvec(np.einsum('ji,njk->nik', R0, Rt))[:, 0]) * (-1.0 if c > 0 else 1.0); q[s] = abs(c)
+    return out, q
+
 def seam_pop(m):
     """The loop's seam: the largest joint jump from the last frame to the first, less the mean of the steps on either side (cm),
     with the steady travel removed (gaits play in place)."""
@@ -846,6 +889,16 @@ def qa_clips(dump_dir, json_dir, cmu_dirs=(), accad_dir=None, combat=False, proj
             ebone, (_, emax) = max(st.items(), key=lambda kv: kv[1][1]) if st else ('', (0.0, 0.0))
             r['checks']['rot_step_deg'] = {'max': round(step, 1), 'bone': bone, 'euler_max': round(emax, 1), 'euler_bone': ebone}
             if step > 60.0: fails.append(f'flip: {bone} turns {step:.0f}° between two frames')
+            if combat:
+                # kneesign (B73 K-POLE, main 2026-12-19): a knee bent backward (hyperextended) on any frame, by the signed hinge
+                # measure (knee_signs); the gate's K1 reads the knee's angle unsigned, so a knee locked back reads as bent there.
+                # A standing knee's normal hyperextension is about 0-5 deg; no combat clip may bend one backward over 0.5 deg
+                ks, kq = knee_signs(fbx); rec = {}
+                for s_, x in ks.items():
+                    back = max(0.0, float(-x.min())) if len(x) else 0.0; nb = int((x < -0.5).sum())
+                    rec[s_[0]] = {'back_max_deg': round(back, 2), 'back_frames': nb, 'sign_q': round(kq[s_], 3)}
+                    if back > 0.5: fails.append(f'kneesign: the {s_.lower()} knee bent backward up to {back:.1f}° on {nb} frames (fails above 0.5°)')
+                r['checks']['kneesign'] = rec
             # in-between bones (Neck2, the wrists' twist): Unity's Humanoid holds them at the bind rotation, and a take
             # that turns them away from it loses the turn ("Inbetween bone rotation in configuration does not match
             # rotation in animation file", 2026-11-17)
@@ -879,7 +932,9 @@ def qa_clips(dump_dir, json_dir, cmu_dirs=(), accad_dir=None, combat=False, proj
             ib = inbetween_errors(fbx)
             r['checks']['inbetween_deg'] = {k: {'mean': round(v[0], 2), 'max': round(v[1], 2)} for k, v in sorted(ib.items())}
             # (the bind-vs-mean-take angle is reported, not judged: it read 0 on v4, which Unity rejected, 2026-11-17)
-            if emax > 90.0 and emax > 2 * step + 30: fails.append(f'euler: {ebone}\'s angles jump {emax:.0f}° between keys (near gimbal lock)')
+            # (B70, main 2026-12-19: the rotation check is the true step between keys above, the angle between consecutive
+            # local rotations per bone; an Euler channel's swing near gimbal lock is a property of the representation, not of
+            # the motion, and stays in rot_step_deg.euler_max as information only)
         if r['checks']['bones_cm'] > 0.5: fails.append('bones: lengths vary by %.1f cm' % r['checks']['bones_cm'])
         sp = float(meta.get('speed') or 0)
         mt = travelling(m, sp) if sp > 0.3 else m

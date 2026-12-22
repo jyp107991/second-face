@@ -88,10 +88,10 @@
  "root_basis": "take",
  "chain": "step_turnL45_m_m2e2turnar2",
  "frame": {
-  "yaw_deg": 172.743,
+  "yaw_deg": 172.624,
   "origin_m": [
-   0.2152,
-   0.2623
+   0.2153,
+   0.259
   ],
   "ref": "step_turnL45_m_m2e2turnar2",
   "note": "origin and +Z: the step's own first-key centre of mass and body orientation",
@@ -120,10 +120,28 @@
    ]
   },
   "held_keys": 41,
-  "max_shift_cm": 1.33,
+  "max_shift_cm": 1.26,
   "out_of_reach_keys": 0,
   "foot_pitched_keys": 0,
   "foot_pitched_max_deg": 0.0,
+  "pivots": {
+   "Left": {
+    "0-5": {
+     "u": 0.1,
+     "reach_cm": 0.98
+    },
+    "12-21": {
+     "u": 0.5,
+     "reach_cm": 0.58
+    }
+   },
+   "Right": {
+    "0-21": {
+     "u": 0.7,
+     "reach_cm": 0.45
+    }
+   }
+  },
   "second_pass": {
    "stances": {
     "Left": [
@@ -143,18 +161,39 @@
      ]
     ]
    },
-   "held_keys": 44,
-   "max_shift_cm": 2.26,
+   "held_keys": 38,
+   "max_shift_cm": 0.0,
    "out_of_reach_keys": 0,
    "foot_pitched_keys": 0,
-   "foot_pitched_max_deg": 0.0
+   "foot_pitched_max_deg": 0.0,
+   "pivots": {
+    "Left": {
+     "0-5": {
+      "u": 0.1,
+      "reach_cm": 0.0,
+      "from_capture": true
+     },
+     "12-21": {
+      "u": 0.5,
+      "reach_cm": 0.0,
+      "from_capture": true
+     }
+    },
+    "Right": {
+     "0-21": {
+      "u": 0.7,
+      "reach_cm": 0.0,
+      "from_capture": true
+     }
+    }
+   }
   },
   "third_pass": {
    "stances": {
     "Left": [
      [
       0,
-      4
+      5
      ],
      [
       12,
@@ -168,11 +207,70 @@
      ]
     ]
    },
-   "held_keys": 37,
+   "held_keys": 38,
    "max_shift_cm": 0.0,
    "out_of_reach_keys": 0,
    "foot_pitched_keys": 0,
-   "foot_pitched_max_deg": 0.0
+   "foot_pitched_max_deg": 0.0,
+   "pivots": {
+    "Left": {
+     "0-5": {
+      "u": 0.1,
+      "reach_cm": 0.0,
+      "from_capture": true
+     },
+     "12-21": {
+      "u": 0.5,
+      "reach_cm": 0.0,
+      "from_capture": true
+     }
+    },
+    "Right": {
+     "0-21": {
+      "u": 0.7,
+      "reach_cm": 0.0,
+      "from_capture": true
+     }
+    }
+   }
   }
- }
+ },
+ "collar": {
+  "db": "accad",
+  "set": "m",
+  "R": [
+   -12.8,
+   -0.7
+  ],
+  "mirrored": false,
+  "flags": {
+   "L0": true,
+   "anchor": true,
+   "rhythm": true
+  },
+  "subject": "Male2",
+  "take": "Male2_A1_Stand.bvh",
+  "S": {
+   "Left": [
+    -29.469,
+    9.224
+   ],
+   "Right": [
+    -36.79,
+    10.175
+   ]
+  },
+  "offset": {
+   "Left": [
+    16.669,
+    -9.924
+   ],
+   "Right": [
+    23.99,
+    -10.875
+   ]
+  },
+  "anchor_applied": true
+ },
+ "stance_width": {"schema": "b107.stance.v1", "source": "own-actor playback (StanceWidthBuild.Capture, Unity 6000.3.27f1): Assets/SecondFace/Combat/Motion/step_turnL45_m_m2e2turnar2.fbx, .fbx 73a2a538b4c22641, .meta 6843cc0bd533214c, 22 keys; weight: own hipsN, B79 (1) band", "humanScale_own": 1.01675189, "tn": [0.0, 0.047619, 0.0952381, 0.1428571, 0.1904762, 0.2380952, 0.2857143, 0.3333333, 0.3809524, 0.4285714, 0.4761905, 0.5238095, 0.5714286, 0.6190476, 0.6666667, 0.7142857, 0.7619048, 0.8095238, 0.8571429, 0.9047619, 0.952381, 1.0], "wL": [0.1821485, 0.19408, 0.2073544, 0.2200847, 0.2324039, 0.2470747, 0.2485616, 0.24564, 0.2380384, 0.2290702, 0.2180377, 0.2097079, 0.2033413, 0.1972082, 0.1920541, 0.1850855, 0.1789767, 0.1753965, 0.1699418, 0.1668003, 0.165822, 0.163718], "wR": [-0.2473084, -0.2432284, -0.2339813, -0.2276036, -0.2176838, -0.209809, -0.2034262, -0.1986607, -0.1975597, -0.198809, -0.2000816, -0.2032395, -0.2081677, -0.2150518, -0.221736, -0.2270622, -0.2306998, -0.2348024, -0.2387535, -0.2416453, -0.2444442, -0.2469452], "w": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]}
 }

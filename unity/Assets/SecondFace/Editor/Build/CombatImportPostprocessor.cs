@@ -2,6 +2,7 @@ using System.IO;
 using System.Linq;
 using Newtonsoft.Json.Linq;
 using SecondFace.Core.Combat;
+using SecondFace.Game.People;
 using UnityEditor;
 using UnityEngine;
 
@@ -12,7 +13,7 @@ namespace SecondFace.EditorTools
     /// <list type="bullet">
     /// <item>Clips (Combat/Motion/*.fbx): Humanoid, the avatar from the clip's own skeleton in its bind pose (the converters'
     /// true T-pose at frame 0, outside the take), the whole take, looping as the sidecar says, root motion by Core
-    /// <see cref="CombatMotion.Clip"/> (README v2 §2's travel table): a clip whose travel is applied keeps it as root motion
+    /// <see cref="CombatMotion.Clip"/> (the step rule, docs/COMBAT.md, by the measured table tools/unity/motion/root_motion_steps.json): a clip whose travel is applied keeps it as root motion
     /// (the game's fighter applies it through the agent), the rest bake it into the pose and play in place; the height
     /// baked from the feet for a standing clip, as captured for a crouch, a get-up or a fall; the body's turn kept in the
     /// pose from its facing as the clip starts (a hook's hips, a throw's wind-up), extracted for a get-up whose turn the
@@ -27,8 +28,12 @@ namespace SecondFace.EditorTools
     /// </summary>
     public sealed class CombatImportPostprocessor : AssetPostprocessor
     {
-        /// <summary>Bump when the rules below change (Unity reimports only on a new version).</summary>
-        public override uint GetVersion() => 3;
+        /// <summary>Bump when the rules below change (Unity reimports only on a new version); also when Core's table of the clips'
+        /// root motion changes (4: 2026-12-02, root motion by step events; 6: 2026-12-19, step_fwd_u_7717 applied: the stand_f landing
+        /// moved its min-residual choice; 7: 2026-12-19, step_fwd_u_7717 baked again: the B67 plant landing moved it back; 8: 2026-12-19, step_fwd_u_7717
+        /// applied again: each residual read under its own import, Apply 10.5 against Bake 10.9).</summary>
+        public override uint GetVersion() => 10;   // 9: RF's stance curves (B107): every clip again, with them (on the imported clip);
+                                                   // 10: each clip's sidecar an input of its import (Sidecar): every clip again, to declare it
 
         public const string MotionDir = CombatMotion.Folder + "/";
         public const string WeaponDir = CombatMotion.WeaponFolder + "/";
@@ -39,10 +44,21 @@ namespace SecondFace.EditorTools
 
         private static readonly string[] LongGuns = { "rifle_auto", "rifle_bolt", "shotgun_sawn" };
 
+        /// <summary>The clip's sidecar (Combat/Motion/&lt;clip&gt;.json: its loop, its root basis, RF's stance block), or null if it has
+        /// none. Every read of it during the clip's import comes through here, and each read declares the sidecar an input of that
+        /// import (<see cref="AssetPostprocessor.context"/>, AssetImporters.AssetImportContext.DependsOnSourceAsset: Unity 6000.3
+        /// Scripting API, "AssetPostprocessor.context" and "AssetImportContext.DependsOnSourceAsset"; the editor's own
+        /// UnityEditor.CoreModule.xml: "Allows you to specify that an Asset depends directly on the source file of another Asset").
+        /// So Unity imports the clip again whenever its sidecar's bytes change, at the next refresh, with no forced import, and no
+        /// Library imported before (a cached one on CI) keeps a clip's loop, root basis or stance curves from an older sidecar:
+        /// until version 10 a sidecar was not an import input, and a changed one played its old values until the clip itself
+        /// changed. A clip with no sidecar reads none and declares none (every fight clip has one).</summary>
         private JObject Sidecar()
         {
             var json = Path.ChangeExtension(assetPath, ".json");
-            return File.Exists(json) ? JObject.Parse(File.ReadAllText(json)) : null;
+            if (!File.Exists(json)) return null;
+            context.DependsOnSourceAsset(json);
+            return JObject.Parse(File.ReadAllText(json));
         }
 
         private void OnPreprocessModel()
@@ -106,6 +122,41 @@ namespace SecondFace.EditorTools
             imp.clipAnimations = clips;
         }
 
+        /// <summary>
+        /// RF's curves (<see cref="StanceWidth"/>; B79 rulings (1)-(4), B107) from the sidecar's "stance_width" block, as Animator curves on
+        /// the imported clip: "StanceL"/"StanceR", the clip's actor's ankle across its own level hip line from the hips' middle over its
+        /// own humanScale at each key (Unity's own-actor playback, B79); "StanceW", the rule's weight at the key from the actor's own
+        /// hips height over its humanScale (1 at 35.3 cm and above, 0 at 30.6 and below, linear between: B79 (1)); "StanceOn", 1
+        /// throughout. Linear between keys. Each key at its normalised time times the clip's own length as Unity imported it, so the
+        /// last key is the clip's own end and the clip keeps its length, its stop and every fact baked from it (B107 q107: curves
+        /// given to the importer in normalised time end at the take's frame span, one float step past two clips' own end, and
+        /// lengthened them). Nothing goes into the .meta. A sidecar without the block adds none.
+        /// </summary>
+        public static void Stance(AnimationClip clip, JObject side)
+        {
+            if (clip != null && side?["stance_width"] is JObject st && st["tn"] is JArray tn && tn.Count >= 2)
+            {
+                var len = clip.length;
+                var t = tn.Select(x => (float)x * len).ToArray();
+                AnimationCurve Of(string key)
+                {
+                    var v = ((JArray)st[key]).Select(x => (float)x).ToArray();
+                    var cv = new AnimationCurve(t.Select((ti, i) => new Keyframe(ti, v[i])).ToArray());
+                    for (var i = 0; i < cv.length; i++)
+                    {
+                        AnimationUtility.SetKeyLeftTangentMode(cv, i, AnimationUtility.TangentMode.Linear);
+                        AnimationUtility.SetKeyRightTangentMode(cv, i, AnimationUtility.TangentMode.Linear);
+                    }
+                    return cv;
+                }
+                void Set(string name, AnimationCurve cv) => AnimationUtility.SetEditorCurve(clip, EditorCurveBinding.FloatCurve("", typeof(Animator), name), cv);
+                Set(StanceWidth.OnParam, AnimationCurve.Constant(t[0], t[t.Length - 1], 1f));
+                Set(StanceWidth.LeftParam, Of("wL"));
+                Set(StanceWidth.RightParam, Of("wR"));
+                Set(StanceWidth.WeightParam, Of("w"));
+            }
+        }
+
         /// <summary>A clip's settings from the table (also what the build's tests check the imported clips against).</summary>
         /// <summary>The height: the take's own over its floor (its T-pose stood on that floor: TakeStance), never "from the
         /// feet", which Unity reads at the take's first key; a seated take with no standing stance (<paramref name="seated"/>:
@@ -146,6 +197,7 @@ namespace SecondFace.EditorTools
             s.loopBlendPositionXZ = !apply; s.keepOriginalPositionXZ = take;
             s.loopBlendPositionY = true; s.keepOriginalPositionY = !feet; s.heightFromFeet = feet;
             AnimationUtility.SetAnimationClipSettings(clip, s);
+            Stance(clip, side);
         }
 
         private void OnPreprocessTexture()

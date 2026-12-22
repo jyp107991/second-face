@@ -348,7 +348,152 @@ each blow's line (upper chest to the striking hand at its furthest, combat_state
 - **Strike** (ACCAD Male2 jab, cross, hooks, body cross; CMU 143_23, 144_13, 144_20, 141_14, 113_13; 89 blows): pelvis −69.5 …
   +47.6 (−87.2 … +109.5), chest −64.4 … +50.4 (−80.3 … +99.0); a jab blades the lead side on (Male2's +74), a cross turns square
   or past (−1 … −37), hooks swing through.
+- **Re-derived 2026-12-21 (the owner: "Re-derive the limit"; the main session's rulings the same day: the runtime pocket, and the
+  ready follows)**: the gate measures FY1/FY2 against the target's direction (+Z, `HumanMotionGateTests` FaceTarget), the line the
+  game aims along: from the butt in the shoulder pocket (§13: the main shoulder joint plus 8 cm ahead along the shoulders' level
+  front, scaled by the body's hip height over 0.935 m; `Fighter.Pocket`, Fighter.cs:2363-2376) to the target. This section's target
+  was the hands' line (main hand to off hand), 2.1-15.6° from the pocket line on these captures. Re-derived from the same captures,
+  the same frames and the same reading (`facing.py`'s pelvis and chest lines, percentiles over the pooled frames), along the line from
+  the pocket to the supporting hand: **aim** (606 frames: 168 + 138 + 300) **pelvis 38.3 … 57.4 (38.1 … 57.6), chest 53.4 … 66.0
+  (53.4 … 69.3)**; **ready** (221 frames: 110 + 111, against the later aim's median pocket line, as before against its hands' line)
+  **pelvis 14.7 … 39.2 (14.7 … 39.3), chest 7.8 … 41.1 (7.3 … 41.1)**. The same script reproduces this section's hands' line
+  exactly, aim and ready (45.3 … 60.4 (44.9 … 68.7), 56.3 … 76.5 (56.1 … 84.6); 22.3 … 42.4 (22.3 … 42.5), 15.4 … 44.3 (14.9 …
+  44.3)) (M1's `fy_q6.py`).
 - Not measured: a pistol's aim or ready, a two-handed weapon's ready (no capture holds one facing a known line).
+
+## 12. The owner's answers of 2026-12-16: the crouch held, the working arm, the contact point, the throw's own limits
+
+The owner's answers of 2026-12-16 (binding): "the crouch counts only once it is held (hips at or below 0.70 of standing height, as the calibration defines it)"; "throws get their own limits, measured from real throwing captures"; "each frame is judged by the working arm, max(L,R), as the limits were calibrated"; "a raised heel over a planted ball, and a pivot on the ball, are a planted foot. The ball is checked for sliding, not the ankle."
+
+- **The crouch held.** §7's crouch is "hips ≤ 0.70 h0, hips moving under 0.2 m/s, both feet down"; the gate counted every frame of its
+  crouch state, the way down included (K1 read 2-16° there against 16.7 … 147). The gate now counts a crouch's calibrated limits (K1, Kb,
+  H1-H3, F2, F3w, A1, A2) only on the frames §7 calibrated them on, by its three clauses (`combat_states.per_frame`): the hips at or below
+  0.70 of their standing height; the hips' height changing under 0.2 m/s (vertical, as `hv`); both feet down, each foot's lower sole
+  point (heel or ball, rigid on the foot; on the foot's skin since 2026-12-21, `docs/PEOPLE_MOTION.md` §4) under 3 cm over the ground. Two readings differ only as the game must: h0 is the body's own
+  standing hips over its soles (the bind pose; the calibration estimates its actor's as the take's p90, the takes starting or ending
+  standing), and the speed is taken from the frame before (the calibration's central gradient needs the frame after). C1, F1, F4, WG1 and WG2 are not calibrated on held crouches and hold over the whole state; a crouch never held fails.
+- **The working arm.** §7 and §8 take A1 and A2 per frame as max(L, R) (`combat_states.per_frame`), §3.1 pooled both arms
+  (`measures.stand_measures`). A fight's A1 and A2 are now the frame's max(L, R); standing's stay pooled.
+- **The contact point.** F1 reads the lower of the heel's and the ball's skin (the point that bears the weight); F4 the horizontal speed of
+  the ball while it is the foot's lower end, else the heel's (raised toes), each point rigid on the foot bone (on the foot's skin since 2026-12-21, `docs/PEOPLE_MOTION.md` §4), down within 2 cm of its
+  lowest in the state. Neither reads the ankle. A raised heel stays F2's.
+- **The throw's own limits (PROVISIONAL: three takes, three actors, one woman; to be widened when more stepping throws turn up, as §7
+  treated the aim).** The class rule was set before any take was measured (2026-12-18): the game's throw is a FULL throw, overhand at a
+  distance with a step; anything else (a toss, a lob) leaves this band. It is judged on each take's own MOTION, alike for every
+  candidate, because CMU's descriptions are wrong about its football takes (standing tosses): the release is the throwing hand's fastest
+  speed (at least 3 m/s), overhand is the wrist over its shoulder joint at that frame, a step is either ankle 20 cm or more from
+  where it was at the cut's start (a crow-hop counts). One throw per take: the combat set v4 S19 cut where it has one, else the game's
+  own cut placed on the take's release (143_20's: 0.88 s before, 0.92 s after). Never the game's own throws (CMU 143_20, the men's;
+  111_33, the women's). Measured by this document's method (`tools/qa/calibration/combat_states.per_frame`; each take at its C3D
+  header's rate; a CMU head against the actor's own still start). Sources (CMU Graphics Lab Motion Capture Database, mocap.cs.cmu.edu,
+  fetched 2026-12-16/18; release speed, the wrist over its shoulder at the release, step):
+  FULL: 124_01 baseball pitch (sex not recorded; 11.1 m/s, +7.6 cm, 167 cm), 143_22 football throw (a man by his file's label, the
+  men's game actor in another take; 3.9, +15.7, 62), 113_24 overhand throw with a rear-foot crow-hop (a woman; 3.6, +7.0, 48). 672 frames.
+  TOSS / LOB: 124_02 (a pitch whose wrist is 15.5 cm under the shoulder at the release), 33_01, 34_01 (football tossed standing: wrist
+  −42/−27 cm, feet 7/1 cm), 33_02 (run and jump: wrist −29), 34_02 (step 14 cm), 141_11 (16 cm), 141_28 (2.6 m/s), 124_12 (underhand
+  toss); by what they are: 124_04, 124_09, 124_13, 141_10, 22/23 keys and wallet.
+  Left out: 15_12 (its throw cannot be told from the basketball pass and lay-up in the same take).
+
+| Measure | p2 / p50 / p98 (min … max) | the strike's, borrowed until now |
+|---|---|---|
+| K1 straighter knee ° | 0.0 / 28.8 / 60.4 (0.0 … 63.3) | ≤ 82 (89) |
+| Kb more bent knee ° | 27.1 / 46.1 / 105.1 (24.1 … 113.1) | ≤ 90.5 (97.1) |
+| H1 head pitch ° | −10.5 / +1.2 / +9.1 (−13.0 … +9.5) | −41.9 … +16.8 (−53.3 … +22.9) |
+| H2 head yaw on chest ° | 1.3 / 18.3 / 111.9 (0.0 … 115.8) | ≤ 56.8 (65.9) |
+| H3 head roll ° | 0.1 / 3.6 / 8.7 (0.0 … 9.2) | ≤ 22.1 (25.7) |
+| F2 heel lift, cm | −1.3 / 0.5 / 7.1 (−3.2 … 11.3) | ≤ 13.2 (14.7) |
+| F3w stance width, cm | 4.8 / 16.5 / 88.7 (0.2 … 90.4) | 16.4 … 83.2 (1.3 … 90.5) |
+| (A1 working arm °, not held) | 10.1 / 50.4 / 109.0 (9.7 … 119.7) | - |
+| (A2 working arm °, not held) | 22.8 / 75.7 / 142.3 (21.4 … 144.0) | - |
+
+The throw's limits: K1 ≤ 60.4 (63.3), Kb ≤ 105.1 (113.1), H1 −10.5 … +9.1 (−13.0 … +9.5), H2 ≤ 111.9 (115.8), H3 ≤ 8.7 (9.2), F2 ≤ 7.1 (11.3), F3w 4.8 … 88.7 (0.2 … 90.4), the strike's measures with the throwers' own values (the arms, thrown about, stay unheld).
+The pitch (CMU 124_01, 288 of the 672 frames) sets the long stride and the head held on the target while the chest turns.
+
+**Against published throwing** (cross-check, not adjusted): professional pitchers (Oi, Yoshiya, Slowik, Diffendaffer, Takagi, Tanaka,
+Nobuhara & Fleisig 2019, Orthop J Sports Med 7(2):2325967119825625, Table 2; 19 Japanese and 19 American) stride 86 ± 5 and 82 ± 6 % of
+height (ankle centres at lead foot contact), lead knee flexion 48 ± 9 and 45 ± 10° at foot contact, 45 ± 16 and 38 ± 13° at release.
+The three takes: lead knee 60, 34, 42° at contact and 56, 37, 36° at release, inside those ranges; the strides 63, 21, 31 % of height
+(stature estimated from the skeleton), SHORTER than professional pitchers' (flagged, not adjusted). The published set is maximal-effort
+professional pitching, so a shorter stride on recreational and combat throws is expected; this is a note, not a reason to change the
+band. No grenade-throw kinematics were found in the time.
+
+**Its weight on the gate**: the game's throws as the whole-cast verdict of 2026-11-28 measured them (79 people, 553 throw cells of the
+legs and head) fail 50 cells by these limits (F3w 25, H3 25), 79 by the strike's borrowed ones (F3w); on the 15 picked people (values
+of 2026-12-04, measures unchanged since) 21 (all women's: F3w 9, the feet passing under 4.8 cm; H3 9; F2 3) and 15.
+
+## 13. The long gun's aim elbow from real shooters (2026-12-18; applied, the owner's answer as ruled)
+
+The aim's A2 (the elbow's bend, judged as the working arm, max(L, R)) was §8's three actors' (119.7 … 146.1, caps 119.5 …
+146.6), whose hands mimed a gun. It now comes from real shooters holding a real rifle: Wan Din & Rambely 2012 (ISBS Proc. 30,
+339-342): ten male military trainers (31 ± 6.2 y, 166.3 ± 5.9 cm, 71.6 kg), an M16 (4 kg, unloaded), the standing aim, Vicon
+with 39 markers (Plug-in-Gait), 50 Hz. Table 1, at the shot: the trigger (right) elbow 118 ± 8.63° of flexion, the support
+(left) 103 ± 10.62. Their elbow angle is flexion from full extension (0 straight), the same angle as the gate's A2.
+
+- **Limits**: the trigger elbow's normal p2/p98, 118 ∓ 2.054 × 8.63 = **100.3 … 135.7** (the paper gives the mean and SD
+  only). The two arms are tied by one rigid rifle, so their elbows correlate highly (rho). The gate judges a fight's A2 as
+  max(L, R). Its p2 by Monte Carlo (seed 20261218) is a sensitivity only, not used to choose: 100.3 at rho 1, 100.8 at 0.5,
+  102.9 at 0; the p98 is 135.7-135.9.
+- **Caps = the limits**, 100.3 … 135.7.
+  - The upper: Figure 2 is clipped at its top (122.4), so nothing above it can be read, and none is invented.
+  - The lower: Figure 2's right-elbow points are not Table 1's variable (the trigger elbow at the shot). The caption reads
+    "angles for all subjects during aiming phase". The text combines 60 frames of every trial: the first 30 are the getting
+    ready, and the aim comes at 0.69. The points read off the vector figure are time series: 293 points over 59 time columns,
+    at most 6 in a column (not 10 shooters, 30 shots or 45 trials; the rest run off the clipped top). So its lowest point
+    (97.7) is not a shooter at the shot, and the lower cap stays the limit.
+- **Each body's band** (the paper's is its mean actor's: a man of 166.3 cm with an M16):
+  - A rigid rifle fixes the distance d from the shoulder joint to the grip, so each body's trigger elbow bends by its own arm.
+  - d from the actor: Drillis & Contini 1966's segments at 166.3 cm (upper arm 0.186 H = 30.93 cm; forearm 0.146 H = 24.28;
+    hand 0.108 H = 17.96) and the grip's place in the hand from ANSUR 1988's men (Gordon et al. 1989: wrist to the centre of
+    grip 6.97 cm over hand length 19.38 cm = 0.360). That gives elbow to grip 30.74 cm, and 118° of flexion puts the grip
+    **d = 31.76 cm** from the shoulder joint. A grip share of 0.30 or 0.42 would give 31.23 or 32.33.
+  - Each body: its own upper arm (shoulder joint to elbow), and its elbow to its own grip point on a straight wrist, both from
+    its bones. The grip point is the game's `Hand.Centre`, the handle's axis in a closed hand: 0.64 of the wrist-to-knuckle
+    length from the wrist, about 0.36 of a hand, ANSUR's share.
+  - Its flexion θ at d comes from the law of cosines; its limits and caps move by Δ = θ − 118
+    (`HumanMotionGateTests.AimDelta`; held on synthetic arms by `MotionGateRuleTests.TheAimsElbowMovesWithEachBody`).
+  - The game rifle's own distance is never used: with it the check would be the IK's own.
+  - An arm that cannot reach d is reported and its cell fails; it is never clamped.
+  - For a body that is the actor scaled, Δ is about +0.4° per cm of stature (150 cm −7.6, 163 −1.4, 176 +3.8, 185 +6.8).
+    The cast's own (`TheAimBandMovesWithEachBody`, test-results/aim_shift.json, 2026-12-18): every man's arm is the same bones
+    (upper arm 28.6 cm, elbow to grip 33.2), θ 118.7, **Δ +0.7** (54 men); every woman's the same (25.3, 30.0), θ 110.5,
+    **Δ −7.5** (25 women); every arm reaches d. The cast's bases share one skeleton a sex, so the move is in effect by sex:
+    men 101.0 … 136.4, women 92.8 … 128.2 (caps the same).
+- **A1 stays §8's**: the paper's shoulder flexion is sagittal, not A1.
+- **The rifle's difference**, noted and not folded in: the M16's length of pull and grip place, against the game's long guns
+  (butt to main grip 0.29 m `rifle_auto`, 0.30 m `rifle_bolt`, 0.17 m `shotgun_sawn`).
+- **Women**: no shooter data. The same band, moved by each woman's own arm.
+- **The game's hold** (`Fighter.AimHold`):
+  - The butt sits in each body's own shoulder pocket: 8 cm ahead of the main shoulder's joint along the shoulders' front
+    (the middle of the 6-10 cm a stock resting there lies ahead of it), level with the joint. It is not moved across the
+    shoulder: no measure of the pocket's place across the shoulder was found.
+  - The gun lies on the line from the pocket to the target. The main hand's palm reaches its grip by IK, in the take's own
+    elbow plane, and the off hand goes on grip_off.
+  - Only near the aim: fully within 12° of the target, none past 24°, so the raise and the lower stay the take's.
+  - The gate logs the butt's distance from the pocket for each person ("HumanMotionGate stock"). It is a check, not a
+    measure.
+
+## 14. The foot measures' limits against the owner's answers of 2026-12-21 (information; not applied)
+
+The owner's Q1 (a swinging foot leaves the feet's slide and height) and Q4 (contact read on the foot's skin) change how the gate
+reads F1, F2, F4 and F5 and the crouch's "both feet down". Where a limit of theirs came from captures, it was re-derived by the
+calibration's own scripts on the same captures (local copies; the loaders' folders pointed at them, nothing else changed):
+- **Reproduced exactly first.** `combat_states.py` gives back `motion_calibration_combat.json` whole (14 state pools, 38 trial
+  rows); `throw_states.py` gives back `calibration_throw.json` whole; `combat_v4_calib.py` gives back §8's tables (416 numbers),
+  except `rise` (one take of seven, CMU 111_06, not on hand; rise holds only C1) and `fall`'s FT (the table quotes the falls' own
+  values, two decimals). Every capture-derived F2 limit is reproduced: guard ≤ 9.8 (14.4), n 2191 frames; strike ≤ 13.2 (14.7),
+  2411; crouch ≤ 17.1 (17.2), 857; aim ≤ 1.8 (1.9), 606; two-handed strike ≤ 15.1 (15.3), 356; dodge ≤ 6.6 (10.5), 988; throw
+  ≤ 7.1 (11.3), 669.
+- **Q4 cannot be re-derived.** The captures have no skin: the calibration reads rigid heel and ball points as their stand-in
+  (`measures.py` :13-17). That reading enters F2 in every state (the heel over the ball, `combat_states.py` :82-85) and every
+  limit of the crouch, whose frames are chosen by both feet down on those points (:82, :91, :99; the gate's hold: K1, Kb, H1, H2,
+  H3, F2, F3w, A1, A2). No capture gives the skin's reading, so no limit is derived for it; these limits stay as calibrated. The
+  guard's and the strike's frames are chosen by the same "both feet down", but the gate reads no contact there.
+- **Q1 alone, for information.** The same scripts with F2h counting a foot only while it is planted (`measures.contacts`, the
+  rigid points as the calibration reads them): guard ≤ 6.5 (14.2), n 2074; strike ≤ 12.2 (14.6), 2383; crouch, aim and the
+  two-handed strike unchanged; dodge ≤ 6.0 (8.0), 982; throw ≤ 4.9 (6.6), 666. Not applied: the gate reads these feet on the skin.
+- **Not from captures.** Standing's F1 (−1.5 … 2.5, cap −3 … 4), F2 (±2, cap ±4), F4 (mean ≤ 3 cm/s, ≤ 2 % over 10) and F5 (mean
+  ≤ 0.12) are sourced (`docs/PEOPLE_MOTION.md` §2.1) and §4 found F1, F2 and F5 not calibratable on a skeleton; the fights borrow
+  standing's F1 and F4. Nothing to re-derive.
 
 ## 10. Sources
 
@@ -365,6 +510,10 @@ each blow's line (upper chest to the striking hand at its furthest, combat_state
 - Bohannon RW, Williams Andrews A (2011) Normal walking speed: a descriptive meta-analysis. Physiotherapy 97:182-189.
 - Kendall FP et al. (2005) Muscles: Testing and Function with Posture and Pain, 5th ed. (`docs/PEOPLE_MOTION.md` [16]).
 - Drillis R, Contini R (1966) Body segment parameters (segment lengths as shares of stature).
+- Wan Din WR, Rambely AS (2012) A shooter's posture in handling a rifle while aiming at a target in standing position. ISBS
+  Proc. 30 (Melbourne) 339-342. https://ojs.ub.uni-konstanz.de/cpa/article/view/5344
+- Gordon CC et al. (1989) 1988 Anthropometric Survey of U.S. Army Personnel: Summary Statistics, Interim Report (wrist-center
+  of grip length, hand length; men N 1,774, women N 2,208).
 - CMU Graphics Lab Motion Capture Database, mocap.cs.cmu.edu (the FAQ's units; the subject index's frame rates; each trial's
   C3D header, 1 KB read, for its capture rate: 60 fps for 77, 79, 80, 106, 141, 143, 120 for every other trial used, which
   confirms §2's gravity fits).

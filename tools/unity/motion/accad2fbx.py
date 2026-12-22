@@ -22,6 +22,7 @@ sys.path.insert(0, os.path.join(HERE, '..', '..', 'qa', 'calibration'))
 import cmu2fbx as C
 import kitlib as K
 import plant as PL
+import collar   # B68: the shoulder girdle per source (SF_COLLAR_*)
 import skel
 
 MECANIM = {'Hips': 'Hips', 'ToSpine': 'Spine', 'Spine': 'Chest', 'Spine1': 'UpperChest', 'Neck': 'Neck', 'Head': 'Head',
@@ -446,6 +447,8 @@ def export(d, joints, order, rows, speed, hip, out_dir, src_fps):
     arm = next(o for o in bpy.data.objects if o.type == 'ARMATURE')
     arm.name = d['name']
     if arm.animation_data and arm.animation_data.action: arm.animation_data.action.name = d['name']
+    # B68 (SF_COLLAR_ANCHOR): the subject's standing collar on the Rocketbox's (collar.py)
+    d['_collar'] = collar.apply_action(arm, sc, len(rows), collar.plan('accad', d['src'], d.get('set', 'f' if d['src'].startswith('Female') else 'm'), d.get('mirror')))
     C.t_pose_key(arm, sc)
     d['_inbetween'] = C.straighten_inbetweens(arm, len(rows))
     path = os.path.join(out_dir, d['name'] + '.fbx')
@@ -463,7 +466,8 @@ def export(d, joints, order, rows, speed, hip, out_dir, src_fps):
                    'knee_correction': d.get('_knees'), 'mirrored': bool(d.get('mirror')), 'joins': d.get('_joins'),
                    'closed': bool(d.get('loop')) and not (d.get('_open') if d.get('loop') == 'gait' and not d.get('mirror') else C.OPEN),
                    'flips_repaired': d.get('_flips') or None, 'inbetween': d.get('_inbetween') or None,
-                   'speed_root': round(d['_speed_root'], 3) if d.get('_speed_root') else None, 'plant': PL.summary(d.get('_plant'))}, f)
+                   'speed_root': round(d['_speed_root'], 3) if d.get('_speed_root') else None, 'plant': PL.summary(d.get('_plant')),
+                   **({'collar': d['_collar']} if d.get('_collar') else {})}, f)   # B68: the collar's record (none in a control)
     C.verify_inbetweens(path)
     print(f'clip {d["name"]}: {len(rows)} frames, speed {speed:.2f} m/s')
 

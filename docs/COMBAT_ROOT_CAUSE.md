@@ -428,3 +428,22 @@ courses had confounded the comparisons).
 - a surrendered foe restarting the fight;
 - the outside two-arc turn;
 - the AI's scoring with D5.
+
+## 2026-12-02 (later): root motion by the min-residual rule (editor owner; in the uncommitted batch)
+
+**26. Baked or applied, a clip draws the same world pose.** The per-clip table (`tools/unity/motion/root_motion_steps.json`,
+`RootMotionTableTests`) first set each one-shot by its step events: 69 baked clips had steps, 6 applied ones none. Step events
+cannot decide it: within the clip the feet go where the capture put them either way, and only the transform's end differs. The rule
+is now the min-residual one (COMBAT.md): whichever end lies nearer the offset the entered state expects.
+
+**Queue: the fight's foot work (where crossfades must be absorbed).** Evidence, u33b (the table's offsets, feet's midpoint from the
+transform, at the reference body; the left state's offset against the clip's start, the entered state's against its end; worst
+over the arms classes that play it). No played step window comes within 1 cm on both sides (0 of 24); offsets of several cm between
+stances are normal for a captured library, and the slide where they meet is the foot plant's, judged by the gate's foot measures:
+- blows (fist_hook_r, fist_combo_f, block_mid_r, fist_relax, melee_thrust, melee_forehand): start 1.5-15.1 cm, end 2.5-13.1 cm;
+- throws (throw_full_m/f): start 0.9-11.2, end 1.4-7.5; the shove (stagger_fwd): start 13.8-27.0, end 0.9-9.1;
+- dodge_r and duck: 1.1-7.2 either side;
+- get-ups (getup_back/front/side, getup_f): end 2.6-11.9 against the idles (no left state: the ragdoll places the transform);
+  rise_crouch: end 6.2 (men's), 5.5 (women's) against cover_hold;
+- cover_rise / cover_rise_long: start 0.1 against their holds, end 2.3-10.6 against the idles;
+- crouch_down_b_accad (baked, as the men's cover_down): end 12.0 against cover_hold.

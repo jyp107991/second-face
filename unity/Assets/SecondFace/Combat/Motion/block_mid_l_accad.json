@@ -102,19 +102,33 @@
    ]
   },
   "held_keys": 90,
-  "max_shift_cm": 4.56,
+  "max_shift_cm": 4.02,
   "out_of_reach_keys": 0,
   "foot_pitched_keys": 0,
   "foot_pitched_max_deg": 0.0,
+  "pivots": {
+   "Left": {
+    "0-44": {
+     "u": 0.75,
+     "reach_cm": 1.11
+    }
+   },
+   "Right": {
+    "0-10": {
+     "u": 0.85,
+     "reach_cm": 0.42
+    },
+    "13-44": {
+     "u": 0.8,
+     "reach_cm": 0.47
+    }
+   }
+  },
   "second_pass": {
    "stances": {
     "Left": [
      [
       0,
-      10
-     ],
-     [
-      12,
       44
      ]
     ],
@@ -130,20 +144,37 @@
     ]
    },
    "held_keys": 88,
-   "max_shift_cm": 2.09,
+   "max_shift_cm": 0.0,
    "out_of_reach_keys": 0,
    "foot_pitched_keys": 0,
-   "foot_pitched_max_deg": 0.0
+   "foot_pitched_max_deg": 0.0,
+   "pivots": {
+    "Left": {
+     "0-44": {
+      "u": 0.75,
+      "reach_cm": 3.11,
+      "from_capture": true
+     }
+    },
+    "Right": {
+     "0-10": {
+      "u": 0.85,
+      "reach_cm": 0.0,
+      "from_capture": true
+     },
+     "13-44": {
+      "u": 0.8,
+      "reach_cm": 0.37,
+      "from_capture": true
+     }
+    }
+   }
   },
   "third_pass": {
    "stances": {
     "Left": [
      [
       0,
-      10
-     ],
-     [
-      12,
       44
      ]
     ],
@@ -158,11 +189,71 @@
      ]
     ]
    },
-   "held_keys": 87,
+   "held_keys": 88,
    "max_shift_cm": 0.0,
    "out_of_reach_keys": 0,
    "foot_pitched_keys": 0,
-   "foot_pitched_max_deg": 0.0
+   "foot_pitched_max_deg": 0.0,
+   "pivots": {
+    "Left": {
+     "0-44": {
+      "u": 0.75,
+      "reach_cm": 3.11,
+      "from_capture": true
+     }
+    },
+    "Right": {
+     "0-10": {
+      "u": 0.85,
+      "reach_cm": 0.0,
+      "from_capture": true
+     },
+     "13-44": {
+      "u": 0.8,
+      "reach_cm": 0.37,
+      "from_capture": true
+     }
+    }
+   }
   }
+ },
+ "collar": {
+  "db": "accad",
+  "set": "m",
+  "R": [
+   -12.8,
+   -0.7
+  ],
+  "mirrored": false,
+  "flags": {
+   "L0": true,
+   "anchor": true,
+   "rhythm": true
+  },
+  "subject": "Male2",
+  "take": "Male2_A1_Stand.bvh",
+  "S": {
+   "Left": [
+    -29.469,
+    9.224
+   ],
+   "Right": [
+    -36.79,
+    10.175
+   ]
+  },
+  "offset": {
+   "Left": [
+    16.669,
+    -9.924
+   ],
+   "Right": [
+    23.99,
+    -10.875
+   ]
+  },
+  "anchor_applied": true,
+  "facing_yaw_deg": -27.912854,
+  "facing_read_on": "the source skeleton as the control reads it (no L0, no anchor, no rhythm)"
  }
 }

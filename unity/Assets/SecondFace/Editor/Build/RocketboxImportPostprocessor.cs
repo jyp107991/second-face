@@ -13,7 +13,7 @@ namespace SecondFace.EditorTools
     /// </summary>
     public sealed class RocketboxImportPostprocessor : AssetPostprocessor
     {
-        public override uint GetVersion() => 4;
+        public override uint GetVersion() => 5;
 
         private const string Dir = "Assets/ThirdParty/Rocketbox/";
         public const string People = "Assets/SecondFace/People/Rocketbox/";
@@ -35,6 +35,32 @@ namespace SecondFace.EditorTools
                 imp.meshCompression = ModelImporterMeshCompression.Off;
                 imp.isReadable = false;
             }
+        }
+
+        /// <summary>The game's people's clavicles hang from Bip01 Spine2, as every captured clip's do (UpperChest), not from Bip01 Neck
+        /// as the 3ds Max biped has them: Unity writes the shoulders' muscles as their local turn under their transform's parent,
+        /// so on the biped every captured turn of the neck turned the whole shoulder girdle with it (the melee strikes' arms 31-46
+        /// deg off the capture, the rises' forearms through the torso; a 30 deg neck turn moved the hands 20-34 cm; relaunch 71's
+        /// probes pr71a/pr71b, docs/MOTION_ROOT_CAUSE.md). Called before the avatar is built from the hierarchy; world transforms
+        /// are kept, so the bind pose, the skin and the bone order are unchanged. The avatar's configuration (the .meta's
+        /// humanDescription.skeleton) holds the clavicles' configured turn under Bip01 Spine2 to match (parentName Bip01 Spine2).</summary>
+        private void OnPostprocessMeshHierarchy(GameObject root)
+        {
+            if (!assetPath.StartsWith(People)) return;
+            var spine2 = Find(root.transform, "Bip01 Spine2");
+            if (spine2 == null) return;
+            foreach (var name in new[] { "Bip01 L Clavicle", "Bip01 R Clavicle" })
+            {
+                var c = Find(root.transform, name);
+                if (c != null && c.parent != spine2) c.SetParent(spine2, true);
+            }
+        }
+
+        private static Transform Find(Transform t, string name)
+        {
+            if (t.name == name) return t;
+            for (var i = 0; i < t.childCount; i++) { var f = Find(t.GetChild(i), name); if (f != null) return f; }
+            return null;
         }
 
         private void OnPostprocessModel(GameObject root)

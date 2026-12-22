@@ -125,10 +125,24 @@
    ]
   },
   "held_keys": 56,
-  "max_shift_cm": 0.12,
+  "max_shift_cm": 0.06,
   "out_of_reach_keys": 0,
-  "foot_pitched_keys": 15,
-  "foot_pitched_max_deg": 0.3,
+  "foot_pitched_keys": 16,
+  "foot_pitched_max_deg": 0.0,
+  "pivots": {
+   "Left": {
+    "0-27": {
+     "u": 0.2,
+     "reach_cm": 0.06
+    }
+   },
+   "Right": {
+    "0-27": {
+     "u": 0.55,
+     "reach_cm": 0.05
+    }
+   }
+  },
   "second_pass": {
    "stances": {
     "Left": [
@@ -147,8 +161,24 @@
    "held_keys": 56,
    "max_shift_cm": 0.0,
    "out_of_reach_keys": 0,
-   "foot_pitched_keys": 14,
-   "foot_pitched_max_deg": 0.0
+   "foot_pitched_keys": 7,
+   "foot_pitched_max_deg": 0.0,
+   "pivots": {
+    "Left": {
+     "0-27": {
+      "u": 0.2,
+      "reach_cm": 0.0,
+      "from_capture": true
+     }
+    },
+    "Right": {
+     "0-27": {
+      "u": 0.55,
+      "reach_cm": 0.0,
+      "from_capture": true
+     }
+    }
+   }
   },
   "third_pass": {
    "stances": {
@@ -168,8 +198,64 @@
    "held_keys": 56,
    "max_shift_cm": 0.0,
    "out_of_reach_keys": 0,
-   "foot_pitched_keys": 5,
-   "foot_pitched_max_deg": 0.0
+   "foot_pitched_keys": 4,
+   "foot_pitched_max_deg": 0.0,
+   "pivots": {
+    "Left": {
+     "0-27": {
+      "u": 0.2,
+      "reach_cm": 0.0,
+      "from_capture": true
+     }
+    },
+    "Right": {
+     "0-27": {
+      "u": 0.55,
+      "reach_cm": 0.0,
+      "from_capture": true
+     }
+    }
+   }
   }
- }
+ },
+ "collar": {
+  "db": "accad",
+  "set": "f",
+  "R": [
+   -13.4,
+   -2.6
+  ],
+  "mirrored": false,
+  "flags": {
+   "L0": true,
+   "anchor": true,
+   "rhythm": true
+  },
+  "subject": "Female1",
+  "take": "Female1_A01_Stand.bvh",
+  "S": {
+   "Left": [
+    -34.26,
+    7.123
+   ],
+   "Right": [
+    -26.043,
+    14.915
+   ]
+  },
+  "offset": {
+   "Left": [
+    20.86,
+    -9.723
+   ],
+   "Right": [
+    12.643,
+    -17.515
+   ]
+  },
+  "anchor_applied": true,
+  "facing_yaw_deg": 1.691968,
+  "facing_read_on": "the source skeleton as the control reads it (no L0, no anchor, no rhythm)"
+ },
+ "stance_width": {"schema": "b107.stance.v1", "source": "own-actor playback (StanceWidthBuild.Capture, Unity 6000.3.27f1): Assets/SecondFace/Combat/Motion/hit_front_head_f_built.fbx, .fbx 51597b2cd0a73f43, .meta 96eccd811f26ae0e, 28 keys; weight: own hipsN, B79 (1) band", "humanScale_own": 0.945213914, "tn": [0.0, 0.037037, 0.0740741, 0.1111111, 0.1481481, 0.1851852, 0.2222222, 0.2592593, 0.2962963, 0.3333333, 0.3703704, 0.4074074, 0.4444444, 0.4814815, 0.5185185, 0.5555556, 0.5925926, 0.6296296, 0.6666667, 0.7037037, 0.7407407, 0.7777778, 0.8148148, 0.8518519, 0.8888889, 0.9259259, 0.962963, 1.0], "wL": [0.0819988, 0.0813974, 0.0812382, 0.0813371, 0.0805142, 0.0800121, 0.0793105, 0.0788175, 0.0784445, 0.0780228, 0.0783377, 0.078286, 0.0786798, 0.0781022, 0.0786802, 0.0786129, 0.0789147, 0.0783812, 0.0790915, 0.0798195, 0.0791928, 0.0795593, 0.0793122, 0.0804514, 0.0809289, 0.0800284, 0.0810446, 0.0808788], "wR": [-0.0763228, -0.0763838, -0.076864, -0.0773284, -0.0777844, -0.0776881, -0.0779443, -0.078031, -0.0780591, -0.0791184, -0.0793703, -0.0804981, -0.0789073, -0.0793091, -0.0792349, -0.078969, -0.0788745, -0.0785017, -0.0789453, -0.0785136, -0.0779117, -0.0783728, -0.0783771, -0.0779348, -0.0769642, -0.0777714, -0.0772374, -0.0757598], "w": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]}
 }

@@ -318,7 +318,7 @@ ModelImporter:
     - name: LeftFoot
       parentName: LeftLowerLeg
       position: {x: -0.00000003046366, y: 0.4356743, z: 0.0000000031168979}
-      rotation: {x: 0.13457657, y: 0.7747933, z: -0.5644959, w: -0.25085637}
+      rotation: {x: 0.13457653, y: 0.7747933, z: -0.5644959, w: -0.2508564}
       scale: {x: 0.9999998, y: 0.99999994, z: 1}
     - name: LeftToes
       parentName: LeftFoot
@@ -343,7 +343,7 @@ ModelImporter:
     - name: RightFoot
       parentName: RightLowerLeg
       position: {x: 0.000000027687939, y: 0.43864214, z: -0.00000004532001}
-      rotation: {x: -0.119649924, y: 0.79354167, z: -0.5430583, w: 0.24711034}
+      rotation: {x: -0.119649954, y: 0.79354167, z: -0.5430583, w: 0.2471103}
       scale: {x: 0.9999995, y: 0.9999997, z: 0.9999995}
     - name: RightToes
       parentName: RightFoot
@@ -451,6 +451,6 @@ ModelImporter:
   importBlendShapeDeformPercent: 1
   remapMaterialsIfMaterialImportModeIsNone: 0
   additionalBone: 0
-  userData: stood-2 aaf357c6fd0228859c78c1c2b999e0d5ac4116c7d7e9c58c7d47b64228e64e0a
+  userData: stood-3 33ba6e6e57f321e44df6aa18c9e1cd9c12269ddcbb03775e8612d815ec26880e
   assetBundleName: 
   assetBundleVariant: 

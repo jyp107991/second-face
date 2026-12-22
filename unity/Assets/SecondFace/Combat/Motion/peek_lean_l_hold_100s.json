@@ -102,6 +102,20 @@
   "out_of_reach_keys": 0,
   "foot_pitched_keys": 0,
   "foot_pitched_max_deg": 0.0,
+  "pivots": {
+   "Left": {
+    "0-96": {
+     "u": 1.0,
+     "reach_cm": 0.07
+    }
+   },
+   "Right": {
+    "0-96": {
+     "u": 1.0,
+     "reach_cm": 0.06
+    }
+   }
+  },
   "second_pass": {
    "stances": {
     "Left": [
@@ -121,7 +135,23 @@
    "max_shift_cm": 0.0,
    "out_of_reach_keys": 0,
    "foot_pitched_keys": 0,
-   "foot_pitched_max_deg": 0.0
+   "foot_pitched_max_deg": 0.0,
+   "pivots": {
+    "Left": {
+     "0-96": {
+      "u": 1.0,
+      "reach_cm": 0.0,
+      "from_capture": true
+     }
+    },
+    "Right": {
+     "0-96": {
+      "u": 1.0,
+      "reach_cm": 0.0,
+      "from_capture": true
+     }
+    }
+   }
   },
   "third_pass": {
    "stances": {
@@ -142,7 +172,62 @@
    "max_shift_cm": 0.0,
    "out_of_reach_keys": 0,
    "foot_pitched_keys": 0,
-   "foot_pitched_max_deg": 0.0
+   "foot_pitched_max_deg": 0.0,
+   "pivots": {
+    "Left": {
+     "0-96": {
+      "u": 1.0,
+      "reach_cm": 0.0,
+      "from_capture": true
+     }
+    },
+    "Right": {
+     "0-96": {
+      "u": 1.0,
+      "reach_cm": 0.0,
+      "from_capture": true
+     }
+    }
+   }
   }
+ },
+ "collar": {
+  "db": "style",
+  "set": "both",
+  "R": [
+   -13.1,
+   -1.65
+  ],
+  "mirrored": false,
+  "flags": {
+   "L0": true,
+   "anchor": true,
+   "rhythm": true
+  },
+  "subject": "100STYLE",
+  "take": "Neutral_ID.bvh",
+  "S": {
+   "Left": [
+    -9.708,
+    2.798
+   ],
+   "Right": [
+    -7.451,
+    2.216
+   ]
+  },
+  "offset": {
+   "Left": [
+    -3.392,
+    -4.448
+   ],
+   "Right": [
+    -5.649,
+    -3.866
+   ]
+  },
+  "anchor_applied": true,
+  "facing_yaw_deg": -3.324728,
+  "facing_read_on": "the source skeleton as the control reads it (no L0, no anchor, no rhythm)"
  }
 }

@@ -1,5 +1,6 @@
 using System.Collections;
 using SecondFace.Core.World;
+using SecondFace.Game.World;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -12,8 +13,11 @@ namespace SecondFace.Game.Play
     /// clips' own speeds are the blend's thresholds). Turns are the agent's, quick. The P4 player replaces it.
     /// </summary>
     [RequireComponent(typeof(NavMeshAgent))]
-    public sealed class Walker : MonoBehaviour
+    public sealed class Walker : MonoBehaviour, WorldOrigin.IRebase
     {
+        /// <summary>The floating origin's rebase (§19.1): the walk's goal and the seat's stand point move with the world.</summary>
+        public void OnRebase(Vector3 d) { if (Goal is { } g) Goal = g + d; _standAt += d; }
+
         public const float WalkSpeed = 1.4f, JogSpeed = 3.2f, JogBeyond = 22f, SampleRadius = 4f;
         /// <summary>How fast the player's body gets up to pace and slows to a stop (m/s²), as the townsfolk's: at 10 it went
         /// from standing to a jog in 0.32 s, one step, and stopped as short; the clips' strides lagged the body by up to
@@ -43,6 +47,14 @@ namespace SecondFace.Game.Play
         public Animator Animator { get; private set; }
         /// <summary>Where it was last sent (null when it has arrived or was never sent).</summary>
         public Vector3? Goal { get; private set; }
+        /// <summary>The speed the legs are set to instead of the agent's, while something drives the body to a stop at a person's
+        /// deceleration (a fight's move, <see cref="Arrival"/>); null: the agent's.</summary>
+        public float? PaceSpeed { get; set; }
+        /// <summary>(L1, ruled 2026-12-04) A fight's move steps the body and sets its legs in the same frame (<see cref="Townsperson.LegsByStep"/>):
+        /// while it does, Update leaves the pace alone.</summary>
+        public bool LegsByStep { get; set; }
+        /// <summary>How long the locomotion's Speed is eased over behind the speed it is given (s: <see cref="SecondFace.Game.People.Pace.Set"/>'s own).</summary>
+        public const float PaceDamp = 0.12f;
 
         /// <summary>Makes a walker from a person model with the locomotion controller, standing at a point.</summary>
         public static Walker Create(GameObject model, RuntimeAnimatorController locomotion, Vector3 at, float yaw, bool male)
@@ -52,7 +64,7 @@ namespace SecondFace.Game.Play
             var agent = go.AddComponent<NavMeshAgent>();
             agent.radius = 0.3f; agent.height = 1.8f;
             agent.speed = WalkSpeed; agent.acceleration = Acceleration; agent.angularSpeed = 720f;
-            agent.stoppingDistance = 0.15f; agent.autoBraking = true;
+            agent.stoppingDistance = Stop; agent.autoBraking = true;
             agent.obstacleAvoidanceType = ObstacleAvoidanceType.LowQualityObstacleAvoidance;
             var w = go.AddComponent<Walker>();
             w.Agent = agent;
@@ -86,14 +98,24 @@ namespace SecondFace.Game.Play
             Animator ??= GetComponentInChildren<Animator>();
         }
 
+        /// <summary>How far short of a place a walk stops (m): the routine's (a tap's errand, a word's approach).</summary>
+        public const float Stop = 0.15f;
+
         /// <summary>Sends it to the walkable point nearest a world point (false if there is none near).</summary>
-        public bool GoTo(Vector3 point)
+        public bool GoTo(Vector3 point) => GoTo(point, Stop);
+
+        /// <summary>The same, stopping <paramref name="stopping"/> short of it (a fight's move: 0, onto its spot). With <paramref name="path"/>
+        /// false, readied the same way with no path (S3 (ii), ruled 2026-12-03 20:00Z: a fight's planned walk, whose plan is its only path;
+        /// any path the agent had is dropped).</summary>
+        public bool GoTo(Vector3 point, float stopping, bool path = true)
         {
+            Agent.stoppingDistance = stopping;
             if (Seated) Stand();
             if (!Agent.isOnNavMesh && !Settle()) return false;
             if (!NavMesh.SamplePosition(point, out var hit, SampleRadius, NavMesh.AllAreas)) return false;
             Agent.speed = Sneaking ? Stealth.SneakSpeed : Vector3.Distance(transform.position, hit.position) > JogBeyond ? JogSpeed : WalkSpeed;
-            if (!Agent.SetDestination(hit.position)) return false;
+            if (!path) Agent.ResetPath();
+            else if (!Agent.SetDestination(hit.position)) return false;
             Goal = hit.position;
             return true;
         }
@@ -191,6 +213,14 @@ namespace SecondFace.Game.Play
 
         private IEnumerator Moving(Vector3 to, Quaternion facing)
         {
+            // (a sequence in flight that keeps Unity points across frames: the floating origin waits for it, §19.1)
+            var hold = WorldOrigin.Hold("the walker sitting or standing", 30f);
+            try { yield return MovingBody(to, facing); }
+            finally { WorldOrigin.Release(hold); }
+        }
+
+                private IEnumerator MovingBody(Vector3 to, Quaternion facing)
+        {
             var from = transform.position;
             var turn = transform.rotation;
             // unscaled: a camp stops time, and the walker still sits down by the fire
@@ -211,6 +241,7 @@ namespace SecondFace.Game.Play
         /// <summary>Puts it on the NavMesh under it once there is one (the mesh is built after it is set down).</summary>
         public bool Settle()
         {
+            if (Combat.Holds(Agent)) return false;   // (a fight holds it off where it stands)
             if (Agent.isOnNavMesh) return true;
             if (!NavMesh.SamplePosition(transform.position, out var hit, SampleRadius, NavMesh.AllAreas)) return false;
             return Agent.Warp(hit.position);
@@ -218,11 +249,18 @@ namespace SecondFace.Game.Play
 
         private void Update()
         {
+            if (Combat.Holds(Agent))
+            {
+                // (a fight holds its agent off: the legs ease to a stand, as on the agent's own zero speed)
+                if (Animator != null && !LegsByStep) SecondFace.Game.People.Pace.Set(Animator, PaceSpeed ?? 0f, Sneaking, PaceDamp);   // (L1)
+                return;
+            }
             if (!Agent.isOnNavMesh && !Seated) Settle();
             if (Goal is { } g && Agent.isOnNavMesh && !Agent.pathPending && Agent.remainingDistance <= Agent.stoppingDistance + 0.05f) Goal = null;
-            if (Animator != null)
+            // (L1, ruled 2026-12-04) not while a fight's move steps the body: its step sets the legs in its own frame
+            if (Animator != null && !LegsByStep)
             {
-                SecondFace.Game.People.Pace.Set(Animator, Agent.velocity.magnitude, Sneaking);
+                SecondFace.Game.People.Pace.Set(Animator, PaceSpeed ?? Agent.velocity.magnitude, Sneaking, PaceDamp);
             }
         }
     }

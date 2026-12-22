@@ -26,7 +26,7 @@
  ],
  "facing": "first",
  "travel_m": [
-  -0.017,
+  -0.016,
   -0.077
  ],
  "root_note": "in place",
@@ -68,9 +68,9 @@
   "LeftWristTwist": {
    "rest_lcl_quat": [
     1.0,
-    -0.0,
-    -0.0,
-    -0.0
+    0.0,
+    0.0,
+    0.0
    ],
    "mode": "straight",
    "into": [
@@ -159,10 +159,10 @@
  "root_basis": "take",
  "chain": "step_pivot_f_11107",
  "frame": {
-  "yaw_deg": 274.736,
+  "yaw_deg": 274.263,
   "origin_m": [
-   -0.0897,
-   1.1082
+   -0.0888,
+   1.0872
   ],
   "ref": "step_pivot_f_11107",
   "note": "origin and +Z: the step's own first-key centre of mass and body orientation",
@@ -187,10 +187,24 @@
    ]
   },
   "held_keys": 40,
-  "max_shift_cm": 6.74,
+  "max_shift_cm": 5.86,
   "out_of_reach_keys": 0,
-  "foot_pitched_keys": 23,
-  "foot_pitched_max_deg": 15.8,
+  "foot_pitched_keys": 13,
+  "foot_pitched_max_deg": 1.1,
+  "pivots": {
+   "Left": {
+    "0-19": {
+     "u": 0.9,
+     "reach_cm": 1.88
+    }
+   },
+   "Right": {
+    "0-19": {
+     "u": 0.35,
+     "reach_cm": 2.58
+    }
+   }
+  },
   "second_pass": {
    "stances": {
     "Left": [
@@ -202,19 +216,40 @@
     "Right": [
      [
       0,
-      8
+      7
      ],
      [
-      10,
+      11,
       19
      ]
     ]
    },
-   "held_keys": 39,
-   "max_shift_cm": 0.0,
+   "held_keys": 37,
+   "max_shift_cm": 1.73,
    "out_of_reach_keys": 0,
-   "foot_pitched_keys": 0,
-   "foot_pitched_max_deg": 0.0
+   "foot_pitched_keys": 1,
+   "foot_pitched_max_deg": 0.0,
+   "pivots": {
+    "Left": {
+     "0-19": {
+      "u": 0.9,
+      "reach_cm": 0.01,
+      "from_capture": true
+     }
+    },
+    "Right": {
+     "0-7": {
+      "u": 0.35,
+      "reach_cm": 0.0,
+      "from_capture": true
+     },
+     "11-19": {
+      "u": 0.35,
+      "reach_cm": 0.0,
+      "from_capture": true
+     }
+    }
+   }
   },
   "third_pass": {
    "stances": {
@@ -227,19 +262,154 @@
     "Right": [
      [
       0,
-      8
+      7
      ],
      [
-      10,
+      11,
       19
      ]
     ]
    },
-   "held_keys": 39,
+   "held_keys": 37,
    "max_shift_cm": 0.0,
    "out_of_reach_keys": 0,
-   "foot_pitched_keys": 4,
-   "foot_pitched_max_deg": 0.0
+   "foot_pitched_keys": 1,
+   "foot_pitched_max_deg": 0.0,
+   "pivots": {
+    "Left": {
+     "0-19": {
+      "u": 0.9,
+      "reach_cm": 0.0,
+      "from_capture": true
+     }
+    },
+    "Right": {
+     "0-7": {
+      "u": 0.35,
+      "reach_cm": 0.0,
+      "from_capture": true
+     },
+     "11-19": {
+      "u": 0.35,
+      "reach_cm": 0.0,
+      "from_capture": true
+     }
+    }
+   }
   }
- }
+ },
+ "collar": {
+  "db": "cmu",
+  "set": "f",
+  "R": [
+   -13.4,
+   -2.6
+  ],
+  "mirrored": false,
+  "flags": {
+   "L0": true,
+   "anchor": true,
+   "rhythm": true
+  },
+  "subject": "CMU 111",
+  "take": null,
+  "S": {
+   "Left": [
+    0.0,
+    0.0
+   ],
+   "Right": [
+    0.0,
+    0.0
+   ]
+  },
+  "note": "no girdle channel: S = 0 after L0",
+  "l0": {
+   "L": {
+    "before_deg": 17.928,
+    "turned_deg": 2.928
+   },
+   "R": {
+    "before_deg": 14.332,
+    "turned_deg": 0.0
+   }
+  },
+  "rhythm": {
+   "k_deg_per_deg": 0.057143,
+   "ht0_deg": 15.0,
+   "source": "Ludewig et al. 2009, JBJS Am 91(2):378-389"
+  },
+  "offset": {
+   "Left": [
+    -13.4,
+    -2.6
+   ],
+   "Right": [
+    -13.4,
+    -2.6
+   ]
+  },
+  "anchor_applied": true,
+  "rhythm_g": {
+   "Left": {
+    "p50": 0.542,
+    "p98": 0.648
+   },
+   "Right": {
+    "p50": 0.359,
+    "p98": 0.534
+   }
+  },
+  "rhythm_final_hand_shift_cm": {
+   "Left": {
+    "p50": 0.0,
+    "p98": 0.0
+   },
+   "Right": {
+    "p50": 0.0,
+    "p98": 0.0
+   }
+  }
+ },
+ "head_rebase": {
+  "applied": true,
+  "how": "subject 111's offset: the SVD mean of its 4 passing rests",
+  "source": "subject",
+  "subject": "111",
+  "rests": [
+   "111_28 start 0.0-1.0 s (-17.6/+10.6/+3.5 deg)",
+   "111_28 end 14.892-15.892 s (-17.6/+25.4/-16.8 deg)",
+   "111_32 end 5.233-6.233 s (-17.1/+13.9/+4.4 deg)",
+   "111_33 end 16.242-17.242 s (-14.7/+6.3/+2.4 deg)"
+  ],
+  "rejected": [
+   "111_13 start 0.0-0.675 s (-20.2/+47.4/+10.3 deg): the head turned +47.4 deg on the chest (over 31)"
+  ],
+  "criterion": "standing at rest throughout (head_rebase.standing); square: the head turned at most 31 deg on the chest; level: its pitch on the chest within -41.6..+9.3 deg (the calibration windows' -37.6..+5.3, widened by 4)",
+  "level": {
+   "range_deg": [
+    -41.6,
+    9.3
+   ],
+   "tolerance_deg": 4.0,
+   "windows": [
+    "144_13 0-0.7 s: -31.8",
+    "144_20 0-0.9 s: -28.4",
+    "144_21 0-0.8 s: -27.8",
+    "144_07 0-0.6 s: -33.2",
+    "144_26 0-0.6 s: -37.6",
+    "141_14 0-1 s: -25.7",
+    "113_13 0-0.8 s: +5.3",
+    "79_96 0-1.5 s: -22.6",
+    "80_03 10-11 s: -26.8"
+   ]
+  },
+  "offset_on_chest_deg": {
+   "pitch": -16.25,
+   "yaw": 14.03,
+   "roll": -1.6
+  },
+  "rule": "Head' = Head B^T, B the head on the UpperChest over the rest(s) (SVD mean), as combat_states.per_frame"
+ },
+ "stance_width": {"schema": "b107.stance.v1", "source": "own-actor playback (StanceWidthBuild.Capture, Unity 6000.3.27f1): Assets/SecondFace/Combat/Motion/step_pivot_f_11107.fbx, .fbx 50bb8bf936a6876b, .meta 2f0aa738a87757cc, 20 keys; weight: own hipsN, B79 (1) band", "humanScale_own": 0.882353485, "tn": [0.0, 0.0526316, 0.1052632, 0.1578947, 0.2105263, 0.2631579, 0.3157895, 0.3684211, 0.4210526, 0.4736842, 0.5263158, 0.5789474, 0.6315789, 0.6842105, 0.7368421, 0.7894737, 0.8421053, 0.8947368, 0.9473684, 1.0], "wL": [0.3233483, 0.3219119, 0.3211968, 0.3213646, 0.3204367, 0.3170383, 0.3140559, 0.3138531, 0.3127817, 0.3100758, 0.3078084, 0.3068848, 0.3060764, 0.3047716, 0.3039868, 0.3033612, 0.3035676, 0.3044772, 0.3049652, 0.3050295], "wR": [-0.306532, -0.3098497, -0.3123984, -0.3135729, -0.3166116, -0.3227401, -0.3296571, -0.336819, -0.349403, -0.3627521, -0.3738066, -0.3842533, -0.3841294, -0.3840611, -0.3843309, -0.3846662, -0.3836291, -0.3812084, -0.3810818, -0.3811304], "w": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]}
 }

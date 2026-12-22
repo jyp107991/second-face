@@ -105,11 +105,16 @@ namespace SecondFace.Core.Combat
         private readonly Dictionary<(long, long), double> _paths = new();
         private readonly Dictionary<(long, long), IReadOnlyList<(double X, double Z)>> _walks = new();
 
-        private static long Pt(double x, double z) => ((long)Math.Round(x * 8) << 32) ^ (uint)(int)Math.Round(z * 8);
+        /// <summary>The field's cell (m): cover, heights, sight and paths are asked of the field once a cell of this size, 1/8 m.</summary>
+        public const double CacheCell = 1.0 / 8;
+        private static long Pt(double x, double z) => ((long)Math.Round(x / CacheCell) << 32) ^ (uint)(int)Math.Round(z / CacheCell);
 
         private void ClearCaches() { _cover.Clear(); _height.Clear(); ClearTurnCaches(); }
         /// <summary>Forget sight lines and paths (someone moved, a cloud rose): the next questions go to the field.</summary>
         public void ClearTurnCaches() { _los.Clear(); _sight.Clear(); _paths.Clear(); _walks.Clear(); }
+        /// <summary>Forget the paths (the walkable ground changed: a standing body carved into it or cleared from it, the mesh built again):
+        /// the next walks go to the field.</summary>
+        public void ClearPaths() { _paths.Clear(); _walks.Clear(); }
 
         internal IReadOnlyList<CoverPiece> CoverCached(double x, double z)
         {
@@ -344,9 +349,10 @@ namespace SecondFace.Core.Combat
             {
                 if (f.Watch != null && Triggers(f, u, x, z, 2)) t.Watching.Add(f);
                 if (!SeesPoint(f, x, z)) continue;
-                u.Place(x, z);
-                var o = OptsFor(f, u);
-                u.Place(ox, oz);
+                AttackOpts o;
+                BeginTrial();
+                try { u.Place(x, z); o = OptsFor(f, u); }
+                finally { u.Place(ox, oz); EndTrial(); }
                 var bd = CombatRules.Breakdown(f.C, u.C, o);
                 t.Seen.Add((f, bd.Chance));
                 if (bd.Cover == "none") t.Exposed = true;
@@ -375,9 +381,10 @@ namespace SecondFace.Core.Combat
         {
             if (!u.InFight) return (null, null);
             double ox = u.PX, oz = u.PZ; var oap = u.C.Ap; var ostance = u.C.Stance; var ominor = u.C.MinorUsed; var cur = Current;
+            BeginTrial();
             try
             {
-                u.C.Ap = Math.Max(0, CombatRules.MaxAp(u.C) - Status.ApChange(u.C));
+                u.C.Ap = TurnAp(u);
                 Current = u;
                 for (var i = 0; i < 3 && u.C.Ap > 0; i++)
                 {
@@ -389,7 +396,7 @@ namespace SecondFace.Core.Combat
                 }
                 return (null, "move");
             }
-            finally { u.Place(ox, oz); u.C.Ap = oap; u.C.Stance = ostance; u.C.MinorUsed = ominor; Current = cur; ClearTurnCaches(); }
+            finally { u.Place(ox, oz); u.C.Ap = oap; u.C.Stance = ostance; u.C.MinorUsed = ominor; Current = cur; ClearTurnCaches(); EndTrial(); }
         }
 
         /// <summary>The statuses on a unit for its icons (with turns left).</summary>

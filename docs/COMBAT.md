@@ -45,6 +45,7 @@ packs re-textured to the lore (salvaged, taped). Each new state is added to the 
 | B9 | AI turns fast: speed setting (exists), skip animations option, simultaneous moves for out-of-sight foes | BG3 | **done (WP3)**: Core `CombatPace` (every beat ÷ speed; new setting `combatSkip` "Their turns: skip the show": their pauses ≤ 0.05 s, no framing, walks still walked); a walk of theirs unseen at both ends is made at once and the body catches up while the next acts |
 | B10 | Touch first: tap to preview, tap again to commit; radial for actions; gamepad parity | — | **done (WP3)**: two-step ground taps (walks, throws); radial on fighters (Core `CombatActions.OnTarget`: attack, aimed, burst, suppress, demand; take prisoner; cover fire and patch up on ours); cluster of 8 at 100 units (stance, throw, switch, patch up; undo, reload, hold, end turn; `CombatActions.For` with notes); pad: left stick cursor, south act, d-pad cycle/undo, east cancel, west end turn, north to the cluster; keys ] [ X Z Enter |
 | B11 | Combat start from stealth (surprise round), and ending by talk/surrender/flight | BG3, DOS2 | **done (WP3)**: a fight begun while sneaking catches the unaware (awareness under noticed) off guard: Core `Battle.Surprise` (they lose their first turn; the player's side first; saved), a banner and floats; the end in words (Core `FightSummary`: victory, they ran, truce, defeat, beaten; down, prisoners, fled, slipped away, ours down, XP); yields and breaks float; the demand to yield on the radial. Talk to end a fight stays the content's (dialogue) |
+| B12 | Off-screen threats at the screen's edge: a foe holding a shot (or about to act) outside the view marked at the edge, toward it | XCOM 2, BG3 | **open** (queued 2026-12-02: B5's test caught a foe holding a shot off the screen with no indicator, u34a) |
 
 ## C. Strategic depth (rules, Core, tested)
 | # | Item | Benchmark | Status |
@@ -180,7 +181,8 @@ measured: nothing of this has been seen in the editor yet.
 `use`, `use_with_ik` and `stopgap_hand_keyed`; `do_not_use` left out) in `Assets/SecondFace/Combat/Motion`, each sidecar with
 the impact or release frames read off its own curves (`tools/unity/combat/clip_events.py`), and the 13 lore-textured weapons
 in `Combat/Weapons`, with stable GUIDs (`tools/unity/combat/stage_combat.py`). Core `CombatMotion` is the one table of the
-fight's motion: every state's clip by sex (a women's take as `<state>_f`), root motion per clip from the travel table (applied:
+fight's motion: every state's clip by sex (a women's take as `<state>_f`), root motion per clip from the travel table (since 2026-12-02 by
+the min-residual rule, below; applied:
 get-ups, stumbles, the crouch down, a step into a blow, the run out of cover; the rest baked in place; the height as captured
 for crouches and get-ups, from the feet otherwise; the turn kept in the pose from the clip's start, applied for get-ups,
 dropped for the stumble that spins), where each state goes at its cut, the grips, the holsters, each content weapon as a model.
@@ -193,8 +195,170 @@ feet, root motion), `AnimatedUnitView` (the `IUnitView` hooks, every beat at its
 Hooks added: `OnMiss`, `OnEnd`, `OnFire(..., rounds)`, `OnThrow(arc, item)`; `ArmClearance.Holding` (the arms hold a weapon:
 neither rested nor swung, still cleared of the body).
 
+**Root motion: the min-residual rule** (ruled 2026-12-02). It replaces the travel rule of the staging combat README v2 §2 (a
+one-shot over 15 cm applied or cut, never baked), which is no longer in the repository (the staging README is gone; this paragraph
+is the rule's home), and the step rule briefly put in its place. Baked (`RootXZ.Bake`) or applied (`RootXZ.Apply`), a clip draws the
+same world pose while it plays: the feet go where the capture put them either way. The two differ only in where the transform ends
+(where it started, or at the root's end), and so in what the next state is drawn relative to; step events therefore cannot decide it.
+Each one-shot takes whichever leaves the transform nearer where the state it enters expects it: residualApply = |the end offset
+applied - the entered state's offset| and residualBake = |the end offset baked - the same| (the feet's midpoint from the transform,
+flat, in the body's frame; a loop's mean, a one-shot's start; compared at the reference body), each the worst over the states, sexes
+and arms classes that play the clip (`CombatMotion.Next`, standing; get-ups their entered idle); the smaller wins, with no threshold.
+Loops are baked; a clip that turns applies its root (its turn and its travel together); a clip no state plays enters nothing and is
+not judged. The residuals are measured, never listed by name: `tools/unity/motion/root_motion_steps.json`, written by the Explicit
+PlayMode test `RootMotionTableTests.WriteTheRootMotionStepTable` (each clip on its own actor at 1/60 s; per window the step events by
+the gate's foot contact and on the balls of the feet, the feet's and the root's travel, and the feet's offset from the transform at
+the start, the end baked and the end applied), one row per clip with the SHA-256 of its .fbx. Each residual is read under its own
+mode (2026-12-19): the end applied from the clip played applied, the end baked from it played baked, the import and an in-memory
+copy with Root Transform Position (XZ) Bake Into Pose the other way; under the 'Original' root basis the transform's start against
+the pose moves with that setting, so an end read under the other mode is not that mode's end, and a clip near the boundary had no
+fixed point (step_fwd_u_7717). `CombatMotionTests.RootMotionAgreesWithEachClipsTravel`
+fails a one-shot with no row, a row whose hash is not its .fbx's, and an import against the table's choice. When a clip is added or
+changed, run the generator by name and commit the table it writes. A played clip that ends applied gives the battle its body's place
+at its end (the step mechanism, `Battle.Shifted`, ruled 2026-12-02): always, however short, at no AP and drawing no held shot; the
+body's height is set to the mesh's at the new place (the height the rules read), and a place off the mesh or inside another's carve is
+put on the mesh's nearest point, the body with it (a snap, counted). A standing unit's carve is cleared first and the mesh read once
+the clear is in (its own hole covers every step), then it is carved again at the new place; every carve change is made in Update,
+before the frame's NavMesh update, so each reaches the mesh within a frame (made in LateUpdate, after it, the step's changes took two).
+The one exception is a move's lead-in, from the view's OnMove until the walk takes the body (the turn to face its path, the break from
+cover, the rise from prone), watched or unseen: the battle took the move's goal as its walk began (F3), before the lead-in played, and
+the walk ends on that goal; synced at the lead-in, the committed goal would be pulled back to the start. The exception is the lead-in,
+not "the walk took the body": a lead-in's own transition can end its root a frame before the walk starts (u34a: a break from cover
+synced so, a goal pulled back 2.9 m). The residual slide where two stances meet at a crossfade is the foot plant's, judged by the gate's own foot
+measures (COMBAT_ROOT_CAUSE.md keeps the offsets table as evidence of where crossfades must be absorbed).
+
+**The walked turn: design (i) on model A** (ruled 2026-12-02 and 2026-12-03; `Arrival.Plan`, `CombatPresenter.Profile`). A fight's move
+walks a planned curve, not the battle's corners. The legs are straight. Each corner is turned outside the path, in two arcs from the
+corner itself: θ + φ, then back φ, at r = v²/a, landing on the next leg's line. The curve never cuts inside a corner, because a
+shortest path's corners are the walls' and holes' own vertices, with only the bake's 2 cm of slack inside them. Corners of one hand
+within the turn's radius are turned as one (a chamfer's two 44° corners make one 88° turn), with cos φ = (1 + cos θ + e/r)/2, where e
+is the offset of the last leg's line outside the first corner. The body is steered along the curve every frame, fed forward: each
+frame's step is the curve's chord ahead of it. It brakes for each turn at the stop's deceleration, keeps the turn's speed until it is
+lined up, and the walk's loop and joints read `Arrival.Left`.
+- **The turn's speed, model A:** v = min(approach × f(θ), sqrt(a w / (1 − cos θ))), with f(θ) = max(0, 1 − c (1 − cos θ)/2) and
+  c = 0.982.
+  - The approach is the pace, or the speed reached at the agent's 6 m/s² from the turn before (or the start).
+  - v is no faster than the rest of the walk can stop from, and no faster than lets the turn end before the next corner. That last
+    bound is solved exactly: closed form for a lone corner, bisection for grouped corners.
+  - f(90°) = 0.51 and f(180°) = 0.02, so a reversal stops and turns on the spot with no switch rule.
+  - c was fitted (least squares) to the slowest speed within the heading change of the six valid captured walking turns (ACCAD;
+    the turn capture probe, 2026-12-03).
+- **The width bound, corrected (2026-12-03).** On the first arc, a° into it, the body is r (cos(a − θ) − cos θ) outside the next
+  leg's line. That is widest where it runs parallel to the line (a = θ): r (1 − cos θ), as wide as a single arc. The first derivation
+  took r (1 − cos θ)/2, the offset at the arcs' junction, and with it v = sqrt(2 a w/(1 − cos θ)). Measured on the walked curve
+  before the build, that let a 60° turn swing 486 mm and a 90° turn 442 mm, against w = 280 mm. The bound is F2's own,
+  sqrt(a w / (1 − cos θ)): 1.30 m/s at 90°, 2.45 at 44°, the widest swing exactly w.
+- **Model A was chosen on held-out data.** Leave-one-out over the six captures, it beat the speed-curvature power law
+  (v = K κ^(-1/3), Vieilledent et al. 2001; Hicheur et al. 2005) on both measures. Each fit below leaves its capture out:
+
+  | Capture held out | Its c | Measured slowest (m/s) | A predicts (res.) | Power law (res.) | Measured deviation (m) | A (res.) | Power law (res.) |
+  |---|---|---|---|---|---|---|---|
+  | turn_180_b_accad | 0.868 | 0.10 | 0.50 (−0.41) | 0.83 (−0.74) | 0.000 | 0.020 (−0.020) | 0.280 (−0.280) |
+  | turn_l90_accad | 0.968 | 0.73 | 0.77 (−0.04) | 0.83 (−0.10) | 0.084 | 0.042 (+0.042) | 0.280 (−0.196) |
+  | turn_l90_b_accad | 0.931 | 0.44 | 0.63 (−0.19) | 0.92 (−0.48) | 0.046 | 0.026 (+0.020) | 0.280 (−0.234) |
+  | turn_l90_f_accad | 1.093 | 0.73 | 0.43 (+0.29) | 0.82 (−0.10) | 0.218 | 0.016 (+0.201) | 0.280 (−0.062) |
+  | turn_r90_accad | 0.993 | 0.90 | 0.87 (+0.03) | 0.79 (+0.11) | 0.098 | 0.053 (+0.046) | 0.280 (−0.182) |
+  | turn_r90_f_accad | 1.049 | 0.86 | 0.61 (+0.26) | 0.90 (−0.04) | 0.181 | 0.023 (+0.157) | 0.280 (−0.099) |
+  | **RMS** | | | **0.243** | 0.366 | | **0.108** | 0.191 |
+
+- **Caveat: walk versus jog.** The captures walk (approach 1.3-1.5 m/s). The fight's moves jog at up to 3.2 m/s, so the share is
+  carried to the jog unmeasured. Captured jogging turns are queued (licence first).
+- **The plan is the curve.** A move's planned length for the tests is the curve's (its straights and arcs, r (θ + 2φ)), written apart
+  in `FightMoveTests` from the game's own. The AP charged stays the battle's, on its corners, unchanged.
+- **The body's place on the curve, read stretch by stretch (ruled 2026-12-03; `Plan.Along`).** It is the nearest point of the curve,
+  sought from where the body was: half a metre back, but never behind the start of the last turn it entered; two metres on, but never
+  past the end of the first turn it has not passed. A read that reaches a turn's end has passed it and is read again on the next
+  stretch in the same frame, and the place never goes back. This is the standard progress-tracking path follower. At a reversal the
+  curve folds back on itself, and an open window let the return leg take the body round 1.45 m before its joint (u35). The window
+  bounded only ahead was checked offline before the build: the leg in, just as near as the return leg behind the turn, then held the
+  body at the joint for good. Both bounds are in.
+- **A reversal is slower, as captured.** Model A brakes a 180° turn to f(180°) of its approach, about 0.06 m/s from a jog, at the joint
+  itself. A reversal walk (6 m in, 6 m back from a jog) takes about 4.7 s, against 2.8 s when the body was taken round early. The captures
+  show the same: turn_180_b's slowest speed is 0.10 m/s.
+- **The walks that stood: the causes, removed at source (ruled 2026-12-03).** A walk "stalls" when it stays under 5 cm/s for half a
+  second, from half a second into the move, more than 10 cm from its goal; it "gives up" when the walk's own watchdog ends it there. In
+  u39 and u41t the fight's walks stalled and gave up at turns; traced (u38b, u41t, the offline runner over 400 random plans at 20 and
+  60 fps), five causes, each removed once where it arises:
+  - **The turns on the walkable mesh (`Plan.Of`'s `walkable`).** Each turn's arcs, as the line samples them, stay on the mesh the agent
+    walks: a straight step from one sampled point to the next meets none of its edges (`NavMesh.Raycast`). Where they leave it, the
+    turn's radius, and with it its speed (r = v²/a), shrinks until they fit, bisected to a millimetre: a lone corner down to a turn in
+    place on the corner itself, corners turned as one down to their single arc (r = e / (1 − cos θ)), else a corner less. The cause (u38b):
+    the outside arc swung off the mesh where a leg ran along its edge, the agent, held on the mesh, cancelled the velocity toward the
+    line, and the walk stood at the edge until it gave up.
+  - **The floor: the slowest speed the played gait can render (`Arrival.WalkFloor`).** `Pace` plays a body's walk clip at the rate
+    speed × hip_clip / (hip × speed_clip × stride). Between rates 0.8 and 1.25 a clip plays at a cadence of its own; below 0.8 of the
+    slowest walk clip (`Pace.RateMin`) Pace blends the walk with the idle, a shuffle. So the slowest speed a body's walk renders is
+    0.8 × speed_clip × (hip / hip_clip) × stride for its slowest walk clip: 0.785 m/s for the men's gait set 0 (walk_slow_b: 0.880 m/s,
+    actor hip 0.9337 m, stride 1.114), 0.845 for set 1 (walk_slow: 0.959, 0.9317, 1.097) at the source hip 0.935 m, and 0.939 for the
+    women (walk_f_b: 1.110, 0.8747, 0.989) at that hip, each scaled by the body's own hip. A turn slower than that would be walked as an
+    arc at a speed the legs cannot show; at the u41t near-reversal, model A's turn of 0.017 m/s on a radius under 0.5 mm dithered across
+    the fold until the walk gave up. **The rule, as the mesh rule:** corners turned as one whose turn is slower than the floor are turned
+    a corner less, until the group is fast enough or a lone corner; only a lone corner slower than the floor is turned in place, on the
+    corner, whatever made it slow (model A's share past a sharp angle, from a 3.2 m/s jog past about 116-123°; the mesh; or the stop
+    ahead, a corner within 8-12 cm of the walk's end). The walk stops on the corner at the stop's deceleration, turns and sets off from
+    rest; the corners after it are planned anew from rest. (A first form turned every slow group in place at its first corner: it stopped
+    the walk at slight bends, offline, and was replaced; groups below the floor span under 0.1 m, so the corpus's 400 plans are alike
+    under both.) A crouched walk plays the sneak, whose rate has no floor in `Pace`, so it has none and keeps only the mesh rule.
+    (Queued with the R4 family: a sneak played at a very low rate is slow motion; whether it needs a floor of its own.)
+  - **No speeding up into the stop (`Turn.Hold`).** A turn that ends nearer the walk's end than a stop from the pace takes, pace² / (2D)
+    (1.39 m from the fight's 3.2 m/s jog at D = 3.68 m/s², 0.10 m from the sneak's 0.85), leaves no room to reach the pace again: past it
+    the walk could only speed up and brake again, a rise and fall in its last steps (u41t: a turn the mesh shrank 0.44 m before the
+    stop). Past such a turn the walk holds the turn's speed, or less where the stop asks: min(V, sqrt(2 D d)). An arc's V is never under
+    the floor, so the held speed is always one the gait renders.
+  - **One definition of a turn passed (`Plan.Along`).** A turn is passed once the body's read is within `InPlace` (1 mm) of the turn's
+    end, for every turn, arcs as well as turns in place, and the read is then taken from that end. Two definitions (exactly at the end
+    for arcs, within `InPlace` for turns in place) let the walk hold at an in-place corner it had reached and stand there.
+  - **One frame bound for every turn (`Plan.Ahead`, `Plan.Aim`).** A frame's step is never aimed past the end of the first turn the
+    walk has not passed (as a turn in place already was). On a frame so bounded the rest of the step, step − |end − body|, goes on along
+    the curve past the turn's end under the same bound, so the walk keeps its speed and stays on the line; the turn is recorded passed
+    when the aim passes its end. The cause (the offline pre-check): a sneak's arc of a fraction of a millimetre at a reversal was stepped
+    over in one frame at 20 fps onto the return leg, which at the fold lies on the leg in: the step aimed at the body's own spot and the
+    walk stood.
+  - **A plan commanded every frame (the leg's switch).** On the frame a queued leg is set, the agent's path is pending; the walk's loop
+    issued no command then, and the agent steered itself for that frame, 1.66 mm short of the plan's step (median over 46 joints, u44): a
+    dip under the joint's floor at every switch (the 3 m legs of one fighter in every fight, u39 too). Every loop that walks a plan
+    (`CombatPresenter.Walk`: the walker's and the townsperson's) now commands every frame while a plan exists, the switch included: the
+    agent's own steering never moves a body that has a plan.
+- **Judged apart (`FightMoveTests`).** The test plans the same turns with its own code: the floor from the clip tables and the body's hip,
+  the sneak read from the animator each frame of the move, the turns in place, the groups turned a corner less, the held turns. A joint's
+  floor is capped by a turn held to before it. A rise's peak is taken from the end of the last turn the walk reached (a new acceleration
+  from a turn is a bell, not a rise), and past a held turn the walk has its own no-rise check: no frame faster than 1.15 × the held speed
+  + 0.05 m/s, to the walk's end or to a turn in place after it. The stalls are logged as defined above (the first form, from 10 cm on
+  from the start, missed the walk that gave up where it began, u39).
+  A speed read from one frame's step is held to a speed the game plans within its measured error (ruled 2026-12-03): the step's error
+  against its command, at most 0.0054 mm a frame (u44, 46 joints: the agent's float integration), over the frame's time, and at a joint
+  the judge's turn speed against the game's, 1.0e-4 m/s (u44): a measured input, not a formula difference, since the judge reads the turn's
+  approach from the body's own top speed, Share(cos θ) × that frame's step error over its time (to be measured in the judged frames
+  themselves, ruled 2026-12-03, with the next step). The stop blend is judged
+  in physical units: a fall of the locomotion's Speed counts past the stop's deceleration D times the frame's time plus that tolerance
+  (the fall over a quarter of the walk's Speed in a frame it replaced was frame-rate dependent); the frame the move ends in is the stop's
+  end and settle checks'.
+- **The evidence.** Offline (the runner steps exactly as the presenter does, 400 random plans at 20 and 60 fps, with all 64 sneak
+  micro-arc paths and the u41t near-reversal): stalls and give-ups 207 → 0, rises in the last half metre 8 → 0, the held no-rise check
+  0, the judge's agreement with the game unchanged. A frame bounded at a turn's end leaves the line by more than `InPlace` once at
+  20 fps (1.03 mm) and never at 60 fps. In game (u45, FightMoveTests and CombatQolTests,
+  the switch command and the judges above with it): stalls 0, give-ups 0, rises 0 (u39: 0, 0, 2); the switch's dips gone (the 3 m legs'
+  slowest frame 3.1915 m/s against a floor of 3.1916); the joint findings 13 (u39, the judge then) → 1, at the floor's precision
+  (−0.2e-4 m/s, a step 0.0066 mm under its command); the battle logs alike in every seed pair.
+  The stop blend judged in physical units flags 103 moves in u45 (the per-frame quarter flagged 9; u39 7, the 2 more u39's rises at the
+  same stops): in the last frames of a stop the command, sqrt(2 D d) sampled at each frame's start, falls faster than D (to 4.5 m/s² at
+  20-60 fps), the cause removed next at source (the frame's average of the brake).
+- **Information, out of scope:** at 20 fps a frame's straight step across an arc cuts its chord, up to about 5 mm off the line on
+  unbounded frames (a pre-existing error of stepping a curve in straight frames, far inside the width w).
+- **Tests.** `AWalkedTurnKeepsOutsideItsCornerWithinTheWidth` covers a 44° corner, a 147° corner, a 44 + 44 chamfer and a 180° reversal:
+  model A's speed, the widest swing ≤ w, never inside, and the curve's length. The reversal is also walked (`WalkAReversal`), with
+  the return leg on the line and 2 cm to either side, with and without a seeded 5 mm tracking error. The test reads a body on the leg
+  in and checks it is never read past the turn more than the settle tolerance (2 cm) from the joint. Then it drives the presenter's
+  command, written apart: the body reaches the joint within 2 cm before it turns back, its place never goes back, and the walk
+  completes with no frame whose command is nothing. Offline, the test fails on the tree before the fix (read past the turn 0.665 m
+  early) and with only the ahead bound (never turns back). The fight's joint floor and the carve move's length are judged by the
+  test's own model A.
+- **Queued (QoL):** the move preview should draw the curve the body will walk.
+- (F2's note, for information: the agent's 6 m/s² lies within what people turn at. Walking turns run about 1.2 m/s² at a 1 m
+  radius and 2.4 at 0.25 m (Hicheur et al. 2005); running flat curves exceed 10 m/s² (Chang and Kram 2007).)
+
 **Tests.** Core/EditMode `CombatMotionTests` (9, pass here): every state's clip staged for both sexes, no state left hanging,
-loops as sidecars say, root motion against each clip's travel, each sex its own takes (the women's guard and slash body
+loops as sidecars say, root motion by the min-residual rule (below), each sex its own takes (the women's guard and slash body
 flagged), blows, throws and shots with their frames, every content weapon a staged model, every model's grips staged, the
 pace's rate. Editor `Tests/CombatBuild/CombatBuildTests` (6): the layers built from the table on a copy of the controller,
 rebuilt without leftovers, clip settings by the table, beats from the sidecars, each weapon's paints and nulls where its

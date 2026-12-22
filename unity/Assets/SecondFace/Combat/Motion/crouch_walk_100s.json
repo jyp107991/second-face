@@ -285,5 +285,42 @@
    "order": "unplanted, planted"
   }
  },
- "travel_vs_facing_deg": -9.9
+ "travel_vs_facing_deg": -9.9,
+ "collar": {
+  "db": "style",
+  "set": "both",
+  "R": [
+   -13.1,
+   -1.65
+  ],
+  "mirrored": false,
+  "flags": {
+   "L0": true,
+   "anchor": true,
+   "rhythm": true
+  },
+  "subject": "100STYLE",
+  "take": "Neutral_ID.bvh",
+  "S": {
+   "Left": [
+    -9.708,
+    2.798
+   ],
+   "Right": [
+    -7.451,
+    2.216
+   ]
+  },
+  "offset": {
+   "Left": [
+    -3.392,
+    -4.448
+   ],
+   "Right": [
+    -5.649,
+    -3.866
+   ]
+  },
+  "anchor_applied": true
+ }
 }

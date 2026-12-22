@@ -49,6 +49,7 @@ namespace SecondFace.Game
 
         private void Awake()
         {
+            SecondFace.Game.People.AfterPasses.Step += AutosaveAtStep;
             RenderTier.Apply();   // the rendering tier by graphics API, before anything renders
             Application.targetFrameRate = 60;
             Screen.sleepTimeout = SleepTimeout.NeverSleep;
@@ -110,6 +111,7 @@ namespace SecondFace.Game
             if (UI != null) UI.BackUnhandled += () => { if (Walkabout != null && Walkabout.Walker != null && Tour == null) OpenPause(); };
             var overlay = DebugOverlay.Ensure();
             if (World == null) yield break;
+            WorldOrigin.Contain(gameObject);   // (the boot's object holds the walk's people, piles and overlays: it stays at the origin)
             Stage = gameObject.AddComponent<WorldStage>();
             Stage.Assets = World;
             Stage.Camera = Camera.main;
@@ -126,7 +128,7 @@ namespace SecondFace.Game
             {
                 if (Time.unscaledTime - _autoAt < 30f || Walkabout == null || !Walkabout.Begun || Walkabout.Walker == null) return;
                 _autoAt = Time.unscaledTime;
-                Autosave();
+                _autosaveDue = true;   // (made in the frame's step after the passes: AutosaveAtStep)
             };
             Walkabout.Asked += (name, _) => { if (name == "map") OpenMap(); };
             // a move the content asked for (a lift, a district's transit): the place's name over the world until the walker
@@ -189,6 +191,7 @@ namespace SecondFace.Game
         public void Begin(GameState g, bool fresh = false)
         {
             if (Walkabout == null) return;
+            Walkabout.Drop();   // (the last game's queue first: a conversation closed for the load asks for nothing)
             UI?.CloseAll();
             Title = null;
             _awaitingSetDown = true;
@@ -255,8 +258,22 @@ namespace SecondFace.Game
         private IEnumerator AutosaveSoon()
         {
             for (var i = 0; i < 2; i++) yield return null;
+            _autosaveDue = true;
+        }
+
+        /// <summary>(O3, ruled 2026-12-04) An autosave asked by the story (a milestone) or the set-down: made in the frame's step after every
+        /// LateUpdate pass and before the frame's render (<see cref="SecondFace.Game.People.AfterPasses"/>), so its picture draws the bodies'
+        /// final poses and touches no renderer's visibility between the Animator's culling and <see cref="SecondFace.Game.People.Drawn"/>'s
+        /// read. Quitting to the title and the pause save at once (the world goes away).</summary>
+        private bool _autosaveDue;
+        private void AutosaveAtStep()
+        {
+            if (!_autosaveDue || this == null) return;
+            _autosaveDue = false;
             Autosave();
         }
+
+        private void OnDestroy() => SecondFace.Game.People.AfterPasses.Step -= AutosaveAtStep;
 
         /// <summary>Loads a slot and plays it (false when it is empty or cannot be read).</summary>
         public bool Load(string slot)
@@ -497,7 +514,7 @@ namespace SecondFace.Game
             if (UI == null || Walkabout == null || Walkabout.Walker == null || layout == null) return null;
             if (UI.Top is MapScreen open) return open;
             var g = Walkabout.Game;
-            var at = Walkabout.Walker.transform.position;
+            var at = WorldOrigin.ToWorld(Walkabout.Walker.transform.position);   // (the map is the world's)
             var here = Nearest().Id;
             var known = new System.Collections.Generic.HashSet<string>(g.World.KnownLocations);
             if (here != null) known.Add(here);

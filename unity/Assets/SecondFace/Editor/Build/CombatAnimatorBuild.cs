@@ -4,6 +4,7 @@ using System.Linq;
 using Newtonsoft.Json.Linq;
 using SecondFace.Core.Combat;
 using SecondFace.Game.Fighting;
+using SecondFace.Game.People;
 using UnityEditor;
 using UnityEditor.Animations;
 using UnityEngine;
@@ -53,8 +54,23 @@ namespace SecondFace.EditorTools
             set.TurnStamp = Turns(set.Clips);
             set.SeatStamp = Seats(set);
             EditorUtility.SetDirty(set);
+            var stance = StanceParams(AssetDatabase.LoadAssetAtPath<AnimatorController>(LocomotionBuild.ControllerPath));
             AssetDatabase.SaveAssets();
+            Debug.Log($"CombatAnimatorBuild: stance parameters added: {stance}");
             Debug.Log($"CombatAnimatorBuild: facts refreshed: {set.Clips.Length} clips, {set.Clips.Count(c => c.DownL.Length > 0 || c.DownR.Length > 0)} with a plant record, {set.Clips.Count(c => c.Turns.Length > 0)} with turns");
+        }
+
+        /// <summary>RF's parameters (<see cref="StanceWidth"/>; B79, B107) on the people's controller, each added if it is missing:
+        /// the clips that carry the stance curves drive them, and they read 0 where none plays. Nothing else on the controller is
+        /// touched (no layer is rebuilt). Returns how many were added.</summary>
+        public static int StanceParams(AnimatorController ctl)
+        {
+            if (ctl == null) return 0;
+            var added = 0;
+            foreach (var n in new[] { StanceWidth.OnParam, StanceWidth.LeftParam, StanceWidth.RightParam, StanceWidth.WeightParam })
+                if (!ctl.parameters.Any(p => p.name == n)) { ctl.AddParameter(n, AnimatorControllerParameterType.Float); added++; }
+            if (added > 0) EditorUtility.SetDirty(ctl);
+            return added;
         }
 
         public static CombatSet Build(bool force)
@@ -109,12 +125,14 @@ namespace SecondFace.EditorTools
                 ctl.RemoveLayer(i);
                 Purge(ctl, sm);
             }
-            var keep = ctl.parameters.Where(p => !p.name.StartsWith("combat_v") && p.name != CombatMotion.ArmsParam && p.name != CombatMotion.CrouchParam && p.name != CombatMotion.RateParam).ToArray();
+            var keep = ctl.parameters.Where(p => !p.name.StartsWith("combat_v") && p.name != CombatMotion.ArmsParam && p.name != CombatMotion.CrouchParam && p.name != CombatMotion.RateParam
+                && p.name != StanceWidth.OnParam && p.name != StanceWidth.LeftParam && p.name != StanceWidth.RightParam && p.name != StanceWidth.WeightParam).ToArray();
             ctl.parameters = keep;
             ctl.AddParameter(CombatMotion.ArmsParam, AnimatorControllerParameterType.Int);
             ctl.AddParameter(CombatMotion.CrouchParam, AnimatorControllerParameterType.Bool);
             ctl.AddParameter(new AnimatorControllerParameter { name = CombatMotion.RateParam, type = AnimatorControllerParameterType.Float, defaultFloat = 1f });
             ctl.AddParameter(VersionParam, AnimatorControllerParameterType.Bool);
+            StanceParams(ctl);
             Layer(ctl, CombatMotion.FullLayer, null);
             Layer(ctl, CombatMotion.ArmsLayer, ArmsMask());
             StanceBase(ctl);
@@ -279,6 +297,18 @@ namespace SecondFace.EditorTools
                         : new float[0];
                     f.DownL = Spans("Left"); f.DownR = Spans("Right");
                 }
+                // (R3, ruled 2026-12-19) where the same record rolls each foot off a stance: its pivot's rolloff_key to the stance's end
+                if (side["plant_record"]?["pivots"] is JObject pv)
+                {
+                    float N(int k) => Mathf.Clamp01(k / (float)Mathf.Max(1, frames - 1));
+                    float[] Rolls(string foot) => pv[foot] is JObject o
+                        ? o.Properties().Select(p => (span: p.Name.Split('-'), roll: (p.Value as JObject)?["rolloff_key"]))
+                            .Where(x => x.span.Length == 2 && x.roll != null && x.roll.Type == JTokenType.Integer && int.TryParse(x.span[1], out _))
+                            .Select(x => (a: (int)x.roll, b: int.Parse(x.span[1]))).Where(x => x.b > x.a).OrderBy(x => x.a)
+                            .SelectMany(x => new[] { N(x.a), N(x.b) }).ToArray()
+                        : new float[0];
+                    f.RollL = Rolls("Left"); f.RollR = Rolls("Right");
+                }
                 l.Add(f);
             }
             return l.ToArray();
@@ -287,7 +317,11 @@ namespace SecondFace.EditorTools
         // ------------------------------------------------------------------------------------------- the clips' turns
 
         /// <summary>The turns' bake (its version is in <see cref="TurnStamp"/>: a change here bakes again).</summary>
-        public const int TurnBake = 3;
+        /// <summary>(K1 a) The bake's own check of the feet's take yaw (<see cref="BakeYaw"/>): a clip that bakes its root rotation into
+        /// its pose keeps a still root, so the root's turn read from its body curves over the pose played must stay within this (degrees)
+        /// over the whole clip, or the bake fails (the reading of the take's root is wrong, and nothing is written).</summary>
+        public const float TakeRootTolDeg = 0.5f;
+        public const int TurnBake = 11;   // 4: each clip's ankles baked beside its turn (K1 b (2), 2026-12-04); 5: each clip's feet's yaw in the take's own world (K1 a, 2026-12-04); 6: each clip's hip joints beside its ankles (R2, 2026-12-19); 7: each foot's sole pitch in the take (the take-pitch rule, 2026-12-19); 8: its flat foot from the actor's standing foot (its capture trial's, else its subject's median trial), one ground (2026-12-19); 9: no sole point read under the actor's ground (its standing foot's sole level): a point under it is the capture's solve error (2026-12-19); 10: each clip's ankles with the stance's width (StanceWidth, RF) applied after the turn as the runtime applies it, and the clip's sidecar (its stance curves) in the stamp (B107 q107b, 2026-12-21); 11: each capture trial's standing-foot pool from the recorded pools (tools/unity/motion/standing_pools.json, PoolRecordPath: a clip joins a pool only by a change of the record; a clip not in it reads its trial's recorded pool) and the record in the stamp (Y1 rev 3, main's ruling 2026-12-21)
         public const string CatalogPath = "Assets/SecondFace/People/Rocketbox/RocketboxCatalog.asset";
         /// <summary>The keys kept: a key between two kept ones is left out where easing between them errs by less than this
         /// (degrees, m).</summary>
@@ -324,7 +358,8 @@ namespace SecondFace.EditorTools
             .SelectMany(s => new[] { s.ClipFor(false), s.ClipFor(true) }).Where(n => n != null).Distinct().OrderBy(n => n, System.StringComparer.Ordinal).ToList();
 
         /// <summary>The turns' inputs: the bake's version, every whole-body clip's file and import settings (the .fbx and its
-        /// .meta, as committed: the same on every machine) and every skeleton's key.</summary>
+        /// .meta, as committed: the same on every machine), its sidecar (the .json beside it: its stance curves, which the ankles are
+        /// baked with since TurnBake 10), every skeleton's key and (TurnBake 11) the standing-foot pool record.</summary>
         public static string TurnStamp(IEnumerable<string> clips, IEnumerable<string> skeletons)
         {
             ulong h = 14695981039346656037UL;
@@ -335,11 +370,15 @@ namespace SecondFace.EditorTools
             {
                 Text(c + ":");
                 var fbx = $"{CombatMotion.Folder}/{c}.fbx";
-                foreach (var file in new[] { fbx, fbx + ".meta" })
+                foreach (var file in new[] { fbx, fbx + ".meta", Path.ChangeExtension(fbx, ".json") })
                     if (File.Exists(file)) foreach (var b in File.ReadAllBytes(file)) if (b != (byte)'\r') Add(b);
                 Text(";");
             }
             foreach (var k in skeletons) Text(k + ";");
+            // (TurnBake 11) the standing-foot pool record, as committed: a change of it bakes again
+            Text("pools:");
+            if (File.Exists(PoolRecordPath)) foreach (var b in File.ReadAllBytes(PoolRecordPath)) if (b != (byte)'\r') Add(b);
+            Text(";");
             return h.ToString("x16", System.Globalization.CultureInfo.InvariantCulture);
         }
 
@@ -352,23 +391,53 @@ namespace SecondFace.EditorTools
             var log = new System.Text.StringBuilder($"CombatAnimatorBuild: turns for {clips.Count} whole-body clips on {skels.Count} body skeletons:\n");
             foreach (var (k, v) in skels) log.AppendLine($"  skeleton {k}: {v.Ids.Count} people ({string.Join(", ", v.Ids)})");
             var want = new HashSet<string>(clips);
+            int pitched = 0, turnsAll = 0;
+            _feet = new Dictionary<string, Feet>();   // (TurnBake 8) each clip's feet on its own actor, for ActorPitch below
             int keys = 0, samples = 0; var worst = 0f; var worstShift = 0f; var worstThigh = 0f; var worstResidual = 0f; var worstAt = "";
+            int yawClips = 0, yawSamples = 0, inPose = 0, extracted = 0; var worstRoot = 0f; var worstRootAt = ""; var failed = new List<string>();
             foreach (var f in facts)
             {
-                if (f == null || !want.Contains(f.Name)) { if (f != null) f.Turns = new CombatSet.ClipTurn[0]; continue; }
+                if (f == null || !want.Contains(f.Name)) { if (f != null) { f.Turns = new CombatSet.ClipTurn[0]; f.YawL = f.YawR = ""; } continue; }
                 var l = new List<CombatSet.ClipTurn>();
                 foreach (var (k, v) in skels)
                 {
                     var tu = BakeTurn(f.Name, k, v.Prefab, out var n, out var maxDeg, out var maxShift, out var maxThigh, out var residual);
                     if (tu == null) { log.AppendLine($"  {f.Name}: no turn baked (no clip or humanoid avatar)"); continue; }
                     l.Add(tu); keys += tu.Keys; samples += n;
+                    turnsAll++; if (tu.PitchL.Length > 0 && tu.PitchR.Length > 0) pitched++;
                     if (maxDeg > worst) { worst = maxDeg; worstAt = $"{f.Name} on {k}"; }
                     worstShift = Mathf.Max(worstShift, maxShift); worstThigh = Mathf.Max(worstThigh, maxThigh); worstResidual = Mathf.Max(worstResidual, residual);
                     log.AppendLine(string.Format(System.Globalization.CultureInfo.InvariantCulture, "  {0} on {1}: {2} samples, {3} keys, hips up to {4:0.0}°, thighs up to {5:0.0}°, shift up to {6:0.0} cm, shanks and feet left within {7:0.00}°", f.Name, k, n, tu.Keys, maxDeg, maxThigh, maxShift * 100f, residual));
                 }
                 f.Turns = l.ToArray();
+                // (K1 a, ruled 2026-12-04) the feet's yaw in the take's own world, once a clip (the clip on its own actor: no skeleton's)
+                if (BakeYaw($"{CombatMotion.Folder}/{f.Name}.fbx", Clip(f.Name), out var yl, out var yr, out var rootTurn, out var rootCurve, out var spanL, out var spanR, out var rootInPose))
+                {
+                    f.YawL = CombatSet.ClipTurn.Pack(yl); f.YawR = CombatSet.ClipTurn.Pack(yr); yawClips++; yawSamples += yl.Length;
+                    log.AppendLine(string.Format(System.Globalization.CultureInfo.InvariantCulture, "  {0}: the feet's take yaw, {1} samples, left over {2:0.0}°, right over {3:0.0}°; root rotation {4}; the take's root turned up to {5:0.000}° ({6})",
+                        f.Name, yl.Length, spanL, spanR, rootInPose ? "in the pose" : "extracted", rootTurn, rootCurve ? "its body curves over the pose played" : "NO body curves: the pose played alone"));
+                    // (the check) a root baked into the pose stays still; an extracted root's turn can only be read from the body curves
+                    if (rootInPose)
+                    {
+                        inPose++;
+                        if (rootTurn > worstRoot) { worstRoot = rootTurn; worstRootAt = f.Name; }
+                        if (rootTurn > TakeRootTolDeg) failed.Add(string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0} (root in the pose turned {1:0.000}°)", f.Name, rootTurn));
+                    }
+                    else { extracted++; if (!rootCurve) failed.Add($"{f.Name} (root rotation extracted and no body curves to read it from)"); }
+                }
+                else { f.YawL = f.YawR = ""; log.AppendLine($"  {f.Name}: no take yaw baked (no clip or humanoid avatar)"); }
             }
+            log.Append(ActorPitch(facts, want, out pitched));
+            _feet = null;
+            log.AppendLine($"  the feet's sole pitch (the actor's standing foot: the take's capture trial's, else its subject's median trial; one ground) baked for {pitched} of {turnsAll} turns; no point read under the actor's ground");
             var stamp = TurnStamp(clips, skels.Keys);
+            log.AppendLine(string.Format(System.Globalization.CultureInfo.InvariantCulture, "  the feet's take yaw for {0} clips, {1} samples a foot ({2:0.0} KB as floats); {3} with the root rotation in the pose, their root's turn at most {4:0.000}° ({5}, the bound {6:0.0}°), {7} with it extracted",
+                yawClips, yawSamples, yawSamples * 2 * 4 / 1024f, inPose, worstRoot, worstRootAt, TakeRootTolDeg, extracted));
+            if (failed.Count > 0)
+            {
+                Debug.Log(log.ToString());
+                throw new System.InvalidOperationException($"CombatAnimatorBuild: the feet's take yaw failed its check on {failed.Count} clip(s), nothing written: {string.Join("; ", failed)}");
+            }
             log.AppendLine(string.Format(System.Globalization.CultureInfo.InvariantCulture, "  {0} keys of {1} samples ({2:0.0} KB as floats); the largest hips turn {3:0.0}° ({4}), thighs {5:0.0}°, shift {6:0.0} cm; shanks and feet left within {7:0.00}°; stamp {8}",
                 keys, samples, keys * CombatSet.ClipTurn.Stride * 4 / 1024f, worst, worstAt, worstThigh, worstShift * 100f, worstResidual, stamp));
             Debug.Log(log.ToString());
@@ -389,6 +458,101 @@ namespace SecondFace.EditorTools
 
         public static CombatSet.ClipTurn BakeTurn(string clipName, string skeleton, GameObject bodyPrefab, out int samples, out float maxDeg, out float maxShift, out float maxThigh, out float residual) =>
             BakeTurnAt($"{CombatMotion.Folder}/{clipName}.fbx", Clip(clipName), skeleton, bodyPrefab, out samples, out maxDeg, out maxShift, out maxThigh, out residual);
+
+        /// <summary>
+        /// (K1 a, ruled 2026-12-04) A clip's feet's yaw in the take's own world (<see cref="CombatSet.ClipFacts.YawL"/>,
+        /// <see cref="CombatSet.ClipFacts.YawR"/>): the clip played bare (no Foot IK, no runtime system) on its own actor (the clip
+        /// file's avatar), at every frame of the clip; at each, each foot's heading (ankle to toes, flat; an actor with no toes: the
+        /// foot's forward in its muscle-zero pose) in the actor's root frame, plus the take's root's yaw: the body's rotation as the
+        /// clip records it (its RootQ curves) over the body's rotation in the pose played, which is played about the root (a clip that
+        /// bakes its root rotation into the pose keeps a still root: <paramref name="rootTurn"/> is then the check, near 0; one that
+        /// extracts it has the take's turn there). Unwrapped, in degrees. <paramref name="spanL"/>, <paramref name="spanR"/>: each
+        /// foot's range over the clip. False: no clip, model or humanoid avatar.
+        /// </summary>
+        public static bool BakeYaw(string path, AnimationClip clip, out float[] yawL, out float[] yawR, out float rootTurn, out bool rootCurve, out float spanL, out float spanR, out bool rootInPose)
+        {
+            yawL = yawR = null; rootTurn = 0f; rootCurve = false; spanL = spanR = 0f; rootInPose = false;
+            var own = AssetDatabase.LoadAllAssetsAtPath(path).OfType<Avatar>().FirstOrDefault();
+            var model = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            if (clip == null || own == null || !own.isHuman || model == null) return false;
+            // (the clip's import setting: its root rotation baked into the pose, "Root Transform Rotation: Bake Into Pose")
+            rootInPose = AnimationUtility.GetAnimationClipSettings(clip).loopBlendOrientation;
+            var actor = Object.Instantiate(model); actor.hideFlags = HideFlags.HideAndDontSave;
+            PlayableGraph g = default;
+            HumanPoseHandler hp = null;
+            try
+            {
+                foreach (var mb in actor.GetComponentsInChildren<MonoBehaviour>(true)) mb.enabled = false;
+                var a = actor.GetComponentInChildren<Animator>();
+                if (a == null) a = actor.AddComponent<Animator>();
+                a.avatar = own;
+                a.runtimeAnimatorController = null; a.applyRootMotion = false; a.cullingMode = AnimatorCullingMode.AlwaysAnimate; a.enabled = true;
+                actor.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
+                a.Rebind();
+                var feet = new[] { a.GetBoneTransform(HumanBodyBones.LeftFoot), a.GetBoneTransform(HumanBodyBones.RightFoot) };
+                var toes = new[] { a.GetBoneTransform(HumanBodyBones.LeftToes), a.GetBoneTransform(HumanBodyBones.RightToes) };
+                if (feet[0] == null || feet[1] == null) return false;
+                hp = new HumanPoseHandler(a.avatar, a.transform);
+                var pose = new HumanPose();
+                // each foot's own line to its toes, in the foot's frame (rigid: the same at every frame); with no toes, the foot's forward
+                // in the actor's muscle-zero pose
+                var along = new Vector3[2];
+                hp.GetHumanPose(ref pose);
+                for (var i = 0; i < pose.muscles.Length; i++) pose.muscles[i] = 0f;
+                pose.bodyRotation = Quaternion.identity;
+                hp.SetHumanPose(ref pose);
+                for (var j = 0; j < 2; j++)
+                    along[j] = toes[j] != null ? feet[j].InverseTransformPoint(toes[j].position).normalized
+                        : Quaternion.Inverse(Quaternion.Inverse(a.transform.rotation) * feet[j].rotation) * Vector3.forward;
+                // the body's rotation as the take recorded it
+                AnimationCurve Curve(string prop)
+                {
+                    foreach (var b in AnimationUtility.GetCurveBindings(clip))
+                        if (b.path == "" && b.type == typeof(Animator) && b.propertyName == prop) return AnimationUtility.GetEditorCurve(clip, b);
+                    return null;
+                }
+                var qx = Curve("RootQ.x"); var qy = Curve("RootQ.y"); var qz = Curve("RootQ.z"); var qw = Curve("RootQ.w");
+                rootCurve = qx != null && qy != null && qz != null && qw != null;
+                g = PlayableGraph.Create("take yaw bake"); g.SetTimeUpdateMode(DirectorUpdateMode.Manual);
+                var o = AnimationPlayableOutput.Create(g, "o", a);
+                var cp = AnimationClipPlayable.Create(g, clip); cp.SetApplyFootIK(false); cp.SetSpeed(1f);
+                o.SetSourcePlayable(cp); g.Play();
+                static float Heading(Vector3 v) => Mathf.Atan2(v.x, v.z) * Mathf.Rad2Deg;
+                var n = Mathf.Max(2, Mathf.RoundToInt(clip.length * clip.frameRate) + 1);
+                yawL = new float[n]; yawR = new float[n];
+                var outs = new[] { yawL, yawR };
+                var root0 = 0f; var rootPrev = 0f; var rootU = 0f;
+                for (var i = 0; i < n; i++)
+                {
+                    var t = i / (float)(n - 1);
+                    var time = Mathf.Min(t * clip.length, clip.length - 1e-4f);
+                    cp.SetTime(time); cp.SetDone(false); g.Evaluate(0f);
+                    var root = 0f;
+                    if (rootCurve)
+                    {
+                        hp.GetHumanPose(ref pose);
+                        var body = Quaternion.Normalize(new Quaternion(qx.Evaluate(time), qy.Evaluate(time), qz.Evaluate(time), qw.Evaluate(time)));
+                        root = Heading(body * Quaternion.Inverse(pose.bodyRotation) * Vector3.forward);
+                    }
+                    if (i == 0) { root0 = rootPrev = rootU = root; }
+                    else { rootU += Mathf.DeltaAngle(rootPrev, root); rootPrev = root; }
+                    rootTurn = Mathf.Max(rootTurn, Mathf.Abs(rootU - root0));
+                    for (var j = 0; j < 2; j++)
+                    {
+                        var h = root + Heading(Quaternion.Inverse(a.transform.rotation) * feet[j].rotation * along[j]);
+                        outs[j][i] = i == 0 ? h : outs[j][i - 1] + Mathf.DeltaAngle(outs[j][i - 1], h);
+                    }
+                }
+                spanL = yawL.Max() - yawL.Min(); spanR = yawR.Max() - yawR.Min();
+                return true;
+            }
+            finally
+            {
+                hp?.Dispose();
+                if (g.IsValid()) g.Destroy();
+                Object.DestroyImmediate(actor);
+            }
+        }
 
         /// <summary><see cref="BakeTurn"/> for a clip in any model file (its own actor: that file's avatar).</summary>
         public static CombatSet.ClipTurn BakeTurnAt(string path, AnimationClip clip, string skeleton, GameObject bodyPrefab, out int samples, out float maxDeg, out float maxShift, out float maxThigh, out float residual)
@@ -440,18 +604,34 @@ namespace SecondFace.EditorTools
                 var (g1, ca) = Graph(aa, clip); ga = g1;
                 var (g2, cb) = Graph(ab, clip); gb = g2;
                 var scale = ab.humanScale / Mathf.Max(1e-4f, aa.humanScale);
+                // (TurnBake 10, B107 q107b) the clip's stance curves (CombatImportPostprocessor.Stance: on the imported clip, as the runtime's
+                // Animator reads them); none on a clip without them, which the rule leaves as it is
+                AnimationCurve Stance(string prop) => AnimationUtility.GetEditorCurve(clip, EditorCurveBinding.FloatCurve("", typeof(Animator), prop));
+                var stOn = Stance(StanceWidth.OnParam); var stL = Stance(StanceWidth.LeftParam); var stR = Stance(StanceWidth.RightParam); var stW = Stance(StanceWidth.WeightParam);
+                var stance = stOn != null && stL != null && stR != null && stW != null;
                 var n = Mathf.Max(2, Mathf.RoundToInt(clip.length * clip.frameRate) + 1);
                 var S = CombatSet.ClipTurn.Stride;
                 var F = new float[n * S];
+                var FL = new float[n * 3]; var FR = new float[n * 3];   // (K1 b (2)) the ankles at every sample, as the runtime turns the body
+                var HL = new float[n * 3]; var HR = new float[n * 3];   // (R2, ruled 2026-12-19) the hip joints, likewise: each leg as the clip has it
+                // (the take-pitch rule, ruled 2026-12-19) the actor's ankles, toe joints and feet's turns at every sample: the take's own sole pitch
+                var anL = new Vector3[n]; var anR = new Vector3[n]; var toL = new Vector3[n]; var toR = new Vector3[n]; var rfL = new Quaternion[n]; var rfR = new Quaternion[n];
                 var prev = new[] { Quaternion.identity, Quaternion.identity, Quaternion.identity };
                 Transform B(Animator a, HumanBodyBones b) => a.GetBoneTransform(b);
                 Vector3 At(Animator a, HumanBodyBones b) => a.transform.InverseTransformPoint(B(a, b).position);
+                var toeAL = B(aa, HumanBodyBones.LeftToes); var toeAR = B(aa, HumanBodyBones.RightToes);
                 for (var i = 0; i < n; i++)
                 {
                     var t = i / (float)(n - 1);
                     var time = Mathf.Min(t * clip.length, clip.length - 1e-4f);
                     ca.SetTime(time); ca.SetDone(false); ga.Evaluate(0f);
                     cb.SetTime(time); cb.SetDone(false); gb.Evaluate(0f);
+                    // (the take-pitch rule) the actor's feet as the take has them, in its root's frame (the turns below move the body only)
+                    anL[i] = At(aa, HumanBodyBones.LeftFoot); anR[i] = At(aa, HumanBodyBones.RightFoot);
+                    if (toeAL != null) toL[i] = aa.transform.InverseTransformPoint(toeAL.position);
+                    if (toeAR != null) toR[i] = aa.transform.InverseTransformPoint(toeAR.position);
+                    rfL[i] = Quaternion.Inverse(aa.transform.rotation) * B(aa, HumanBodyBones.LeftFoot).rotation;
+                    rfR[i] = Quaternion.Inverse(aa.transform.rotation) * B(aa, HumanBodyBones.RightFoot).rotation;
                     var rootB = ab.transform.rotation;
                     // each bone's rotation from its own muscle-zero pose, in its root's frame
                     Quaternion Ra(int j) => Quaternion.Inverse(aa.transform.rotation) * B(aa, Z[j]).rotation * Quaternion.Inverse(za[j]);
@@ -468,6 +648,13 @@ namespace SecondFace.EditorTools
                     }
                     var d = turns[0];
                     for (var j = 3; j < Z.Length; j++) residual = Mathf.Max(residual, Quaternion.Angle(Ra(j), Rb(j)));
+                    // (TurnBake 10, B107 q107b) the stance's width as the runtime sets it after the turn (StanceWidth at -25, after ClipTurnFirst
+                    // at -30; the same code): the ankles below are where the runtime has the clip's feet when the fight's feet plan a carry or a
+                    // crossfade's step to them. Baked without it, they stood 2.7-6.3 cm inside the rule's feet (the women's pistol, hands-up and
+                    // crouch) and each such foot stepped back out on landing (q107b). The turns above, the hip joints and the take's pitch and
+                    // yaw are as before (the rule turns each thigh about its own hip joint and keeps the foot's turn)
+                    if (stance) StanceWidth.Apply(B(ab, HumanBodyBones.LeftUpperLeg), B(ab, HumanBodyBones.RightUpperLeg), B(ab, HumanBodyBones.LeftFoot), B(ab, HumanBodyBones.RightFoot),
+                        ab.humanScale, stOn.Evaluate(time), stL.Evaluate(time), stR.Evaluate(time), stW.Evaluate(time));
                     Vector3 Mid(Animator a) => (At(a, HumanBodyBones.LeftUpperLeg) + At(a, HumanBodyBones.RightUpperLeg)) * 0.5f;
                     var sh = scale * Mid(aa) - Mid(ab);
                     var o = i * S;
@@ -480,6 +667,10 @@ namespace SecondFace.EditorTools
                         F[o + 1 + 4 * j] = q.x; F[o + 2 + 4 * j] = q.y; F[o + 3 + 4 * j] = q.z; F[o + 4 + 4 * j] = q.w;
                     }
                     F[o + 13] = sh.x; F[o + 14] = sh.z;
+                    var fl = At(ab, HumanBodyBones.LeftFoot) + new Vector3(sh.x, 0f, sh.z); var fr = At(ab, HumanBodyBones.RightFoot) + new Vector3(sh.x, 0f, sh.z);
+                    FL[3 * i] = fl.x; FL[3 * i + 1] = fl.y; FL[3 * i + 2] = fl.z; FR[3 * i] = fr.x; FR[3 * i + 1] = fr.y; FR[3 * i + 2] = fr.z;
+                    var hl = At(ab, HumanBodyBones.LeftUpperLeg) + new Vector3(sh.x, 0f, sh.z); var hr = At(ab, HumanBodyBones.RightUpperLeg) + new Vector3(sh.x, 0f, sh.z);
+                    HL[3 * i] = hl.x; HL[3 * i + 1] = hl.y; HL[3 * i + 2] = hl.z; HR[3 * i] = hr.x; HR[3 * i + 1] = hr.y; HR[3 * i + 2] = hr.z;
                     maxDeg = Mathf.Max(maxDeg, Quaternion.Angle(Quaternion.identity, d));
                     maxShift = Mathf.Max(maxShift, new Vector2(sh.x, sh.z).magnitude);
                 }
@@ -505,7 +696,10 @@ namespace SecondFace.EditorTools
                 var kept = new float[keep.Count * S];
                 var w = 0;
                 foreach (var i in keep) { System.Array.Copy(F, i * S, kept, w * S, S); w++; }
-                return new CombatSet.ClipTurn { Skeleton = skeleton, Data = CombatSet.ClipTurn.Pack(kept), Keys = keep.Count };
+                var PL = toeAL != null ? SolePitch(anL, toL, rfL) : new float[0]; var PR = toeAR != null ? SolePitch(anR, toR, rfR) : new float[0];
+                if (_feet != null && toeAL != null && toeAR != null) _feet[path] = new Feet { AnL = anL, ToL = toL, RfL = rfL, AnR = anR, ToR = toR, RfR = rfR };   // (TurnBake 8)
+                return new CombatSet.ClipTurn { Skeleton = skeleton, Data = CombatSet.ClipTurn.Pack(kept), Keys = keep.Count, FootL = CombatSet.ClipTurn.Pack(FL), FootR = CombatSet.ClipTurn.Pack(FR),
+                    HipL = CombatSet.ClipTurn.Pack(HL), HipR = CombatSet.ClipTurn.Pack(HR), PitchL = CombatSet.ClipTurn.Pack(PL), PitchR = CombatSet.ClipTurn.Pack(PR) };
             }
             finally
             {
@@ -513,6 +707,317 @@ namespace SecondFace.EditorTools
                 if (gb.IsValid()) gb.Destroy();
                 Object.DestroyImmediate(actor); Object.DestroyImmediate(body);
             }
+        }
+
+        // (TurnBake 8) one clip's feet on its own actor, in its root's frame, at every sample: the ankles, the toe joints, the feet's turns
+        private sealed class Feet { public Vector3[] AnL, ToL, AnR, ToR; public Quaternion[] RfL, RfR; }
+        private static Dictionary<string, Feet> _feet;   // by the clip's model path; gathered by BakeTurnAt only while Turns bakes
+
+        /// <summary>(TurnBake 8; main's ruling on p72d6u, item 1) Every baked clip's sole pitch (as <see cref="SolePitch"/> reads it) with its
+        /// flat foot taken from the ACTOR, not the clip: a clip held off its sole all through (crouch_rifle_built's left foot on its toes,
+        /// its ankle 15.9 cm up) read its own lowest keys as flat (0.16 deg) and the crouch's held foot was laid flat with its toes bent
+        /// (MA12, p72d6u). The flat foot of a capture trial (the clips cut from it, by the json's src, with the same mirror flag, so the
+        /// bone carries the same foot of the subject) is the key with the median ankle-to-toe elevation among their pooled samples with
+        /// the ankle in its lowest 30 %; the heel and the ball rigid on the foot there (plant.py's construction). A trial whose flat is more
+        /// than <see cref="OffSoleDeg"/> off its subject's (the median of the subject's trials' flats, one vote a trial, same mirror flag)
+        /// never stands on that sole and takes the subject's median trial's. Per trial, not per subject: CMU's marker solve sets a subject's
+        /// foot differently from trial to trial (CMU 79's left 6 deg apart between 79_01 and 79_96; its rig's rest foot 9 deg off its
+        /// standing feet in every trial; CMU 111's ground 4 cm apart), while a trial held off its sole sits 20 deg or more off (ACCAD
+        /// Male2's crouch 20.4, its crawls 28). One ground under the heel and the ball: pitch = asin((heel - ball) / their distance) (each
+        /// point over its own floor read the actor's own standing take, Male2_A1_Stand, 2.1 deg toe up). r75/py/flat3.py offline.
+        /// (TurnBake 9; main's ruling on p72d6v, item 2) Neither point is read under the actor's ground: a foot cannot stand under its
+        /// floor, so a sole point the take puts below it is the capture's solve error (rifle_aim_cmu's right foot turned 6 deg toe down
+        /// about a still ankle, 2.72 cm over the ground against 2.75 standing, its toe joint 1.2 cm under the floor: read 6.0 deg and laid
+        /// heel up at runtime, the aiming knee bent 15 -> 26 deg, p72d6v). The ground under a foot is its standing foot's sole level in the
+        /// take's trial (the ball's height at the flat frame, where the heel and the ball are level); a foot whose trial never stands on
+        /// that sole takes the trial's other foot's (one floor under one actor); with neither, no clamp. r76/flat6.py offline.
+        /// (TurnBake 11; Y1 rev 3, main's ruling 2026-12-21) The pools are the recorded ones (<see cref="FormPools"/>): a new clip cut
+        /// from an old trial moved that trial's flat foot and ground, and so every old clip of the trial (qy1: two new takes of CMU
+        /// 144_21 re-pitched its six old clips by up to 0.96 deg). A clip that is not a member reads its trial's recorded pool and
+        /// votes for no subject; a trial with no recorded pool is pooled from its clips as before and named, as is a recorded member
+        /// that is missing (the bake goes on; StandingPoolTests fails).</summary>
+        private static string ActorPitch(CombatSet.ClipFacts[] facts, HashSet<string> want, out int pitched)
+        {
+            pitched = 0;
+            var log = new System.Text.StringBuilder();
+            if (_feet == null) return "";
+            string TakePath(string name) => $"{CombatMotion.Folder}/{name}.fbx";
+            var cap = new Dictionary<string, (string Trial, bool Mirrored)>();
+            foreach (var f in facts)
+            {
+                if (f == null || !want.Contains(f.Name) || !_feet.ContainsKey(TakePath(f.Name))) continue;
+                cap[f.Name] = CaptureOf(f.Name);
+            }
+            // (TurnBake 11) the pools as recorded: each formed from its recorded members present, a non-member reading its trial's
+            var record = LoadPoolRecord();
+            var formed = FormPools(cap, record.Pools);
+            var fell = new List<string>(); var under = 0;
+            var tf = new[] { true, false }.ToDictionary(l => l, l => formed.Pools.ToDictionary(kv => kv.Key, kv => StandingFoot(kv.Value.Select(TakePath), l)));
+            var sf = new[] { true, false }.ToDictionary(l => l, l => formed.Subjects.ToDictionary(kv => kv.Key, kv => { var r = kv.Value.Select(t => tf[l][(t, kv.Key.Mirrored)]).OrderBy(x => x.Elev).ToList(); return r[(r.Count - 1) / 2]; }));
+            foreach (var left in new[] { true, false })
+                foreach (var f in facts)
+                {
+                    if (f == null || !formed.Reads.TryGetValue(f.Name, out var k)) continue;
+                    var s = (CaptureSubject(k.Trial), k.Mirrored);
+                    var et = tf[left][k]; var es = sf[left][s];
+                    var own = Mathf.Abs(et.Elev - es.Elev) <= OffSoleDeg;
+                    var otherOwn = Mathf.Abs(tf[!left][k].Elev - sf[!left][s].Elev) <= OffSoleDeg;
+                    // (TurnBake 9) the actor's ground under this foot: its standing foot's sole level in this trial; a foot the trial never
+                    // stands on takes the trial's other foot's (one floor under one actor); neither foot: none, no clamp
+                    float? ground = own ? et.Ground : otherOwn ? tf[!left][k].Ground : (float?)null;
+                    if (!own) fell.Add(string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0} {1} ({2:0.0} vs {3:0.0}; {4})", f.Name, left ? "L" : "R", et.Elev, es.Elev, ground == null ? "no ground" : "the other foot's ground"));
+                    var r0 = own ? et : es;
+                    var ft = _feet[TakePath(f.Name)];
+                    var an = left ? ft.AnL : ft.AnR; var rf = left ? ft.RfL : ft.RfR;
+                    var len = (r0.Heel - r0.Ball).magnitude;
+                    var p = new float[len > 1e-4f ? an.Length : 0];
+                    for (var i = 0; i < p.Length; i++)
+                    {
+                        var hy = (an[i] + rf[i] * r0.Heel).y; var by = (an[i] + rf[i] * r0.Ball).y;
+                        if (ground is float g) { if (hy < g || by < g) under++; hy = Mathf.Max(hy - g, 0f); by = Mathf.Max(by - g, 0f); }
+                        p[i] = Mathf.Asin(Mathf.Clamp((hy - by) / len, -1f, 1f)) * Mathf.Rad2Deg;
+                    }
+                    var packed = CombatSet.ClipTurn.Pack(p);
+                    foreach (var tu in f.Turns ?? new CombatSet.ClipTurn[0]) { if (left) tu.PitchL = packed; else tu.PitchR = packed; }
+                }
+            foreach (var f in facts)
+                if (f != null && cap.ContainsKey(f.Name))
+                    foreach (var tu in f.Turns ?? new CombatSet.ClipTurn[0]) if (tu.PitchL.Length > 0 && tu.PitchR.Length > 0) pitched++;
+            log.AppendLine($"  the actor's standing foot: {cap.Count} clips, {formed.Pools.Count} capture trials, {formed.Subjects.Count} subjects; {fell.Count} feet on their subject's median trial (their trial never on that sole): {string.Join(", ", fell)}; {under} samples with a sole point under the actor's ground, read on it");
+            log.AppendLine("  " + formed.Line(record));
+            return log.ToString();
+        }
+
+        // ------------------------------------------------------------------------------------------- (TurnBake 11) the recorded pools
+
+        /// <summary>(TurnBake 11; Y1 rev 3, main's ruling 2026-12-21) The standing-foot pool record, relative to the Unity project:
+        /// generated by tools/unity/motion/standing_pools.py from the clip set as it stood, reviewed like code, outside the project
+        /// (nothing that scans the clip folders reads it; Unity does not import it).</summary>
+        public const string PoolRecordPath = "../tools/unity/motion/standing_pools.json";
+        public const string PoolSchema = "standing-pools/1";
+
+        /// <summary>One recorded pool: a capture trial (the clips' json src), its mirror flag and its member clips (ordinal).</summary>
+        public sealed class RecordedPool { public string Trial; public bool Mirrored; public string[] Members; }
+
+        /// <summary>The record as read: <see cref="Pools"/> is null when there is none to read (absent, unreadable, another schema, a
+        /// pool or member twice, or its stamp not its content's: edited by hand), and <see cref="Problem"/> says why.</summary>
+        public sealed class PoolRecord { public string Path, Sha256, Stamp, Problem; public RecordedPool[] Pools; }
+
+        /// <summary>The record's stamp: FNV-1a 64 over "standing-pools/1;" and each pool, in the record's order, as
+        /// "trial|1 or 0:member,member,...;" (standing_pools.py computes the same).</summary>
+        public static string PoolRecordStamp(IEnumerable<RecordedPool> pools)
+        {
+            ulong h = 14695981039346656037UL;
+            void Text(string s) { foreach (var b in System.Text.Encoding.UTF8.GetBytes(s)) { h ^= b; h *= 1099511628211UL; } }
+            Text(PoolSchema + ";");
+            foreach (var p in pools) Text($"{p.Trial}|{(p.Mirrored ? 1 : 0)}:{string.Join(",", p.Members)};");
+            return h.ToString("x16", System.Globalization.CultureInfo.InvariantCulture);
+        }
+
+        /// <summary>Reads the pool record (<see cref="PoolRecordPath"/> unless another path is given); never throws.</summary>
+        public static PoolRecord LoadPoolRecord(string path = PoolRecordPath)
+        {
+            var r = new PoolRecord { Path = path };
+            if (!File.Exists(path)) { r.Problem = $"no record at {path}"; return r; }
+            try
+            {
+                var bytes = File.ReadAllBytes(path);
+                using (var sha = System.Security.Cryptography.SHA256.Create()) r.Sha256 = string.Concat(sha.ComputeHash(bytes).Select(b => b.ToString("x2")));
+                var j = JObject.Parse(System.Text.Encoding.UTF8.GetString(bytes));
+                if (j.Value<string>("schema") != PoolSchema) { r.Problem = $"schema {j.Value<string>("schema")}, not {PoolSchema}"; return r; }
+                r.Stamp = j.Value<string>("stamp");
+                var pools = (j["pools"] as JArray ?? new JArray()).Select(p => new RecordedPool { Trial = p.Value<string>("trial"), Mirrored = p.Value<bool>("mirrored"),
+                    Members = (p["members"] as JArray ?? new JArray()).Select(m => m.Value<string>()).ToArray() }).ToArray();
+                var want = PoolRecordStamp(pools);
+                if (r.Stamp != want) { r.Problem = $"its stamp {r.Stamp} is not its content's {want} (edited by hand: regenerate it with the tool)"; return r; }
+                if (pools.Select(p => (p.Trial, p.Mirrored)).Distinct().Count() != pools.Length) { r.Problem = "a pool recorded twice"; return r; }
+                var members = pools.SelectMany(p => p.Members).ToList();
+                if (members.Distinct().Count() != members.Count) { r.Problem = "a member recorded twice"; return r; }
+                r.Pools = pools;
+            }
+            catch (System.Exception e) { r.Problem = $"unreadable ({e.GetType().Name}: {e.Message})"; r.Pools = null; }
+            return r;
+        }
+
+        /// <summary>A whole-body clip's capture trial and mirror flag, from its sidecar as the bake reads it (its json src, else its
+        /// name; mirrored, else false).</summary>
+        public static (string Trial, bool Mirrored) CaptureOf(string clip)
+        {
+            var src = clip; var mir = false;
+            var json = $"{CombatMotion.Folder}/{clip}.json";
+            if (File.Exists(json)) { var j = JObject.Parse(File.ReadAllText(json)); src = j.Value<string>("src") ?? clip; mir = j.Value<bool?>("mirrored") ?? false; }
+            return (src, mir);
+        }
+
+        /// <summary>The clips' pools as formed from the record (<see cref="FormPools"/>), and what did not fit it.</summary>
+        public sealed class PoolForming
+        {
+            /// <summary>Each pool formed, its clips in ordinal order: a recorded pool's members present, or (a trial with no recorded
+            /// pool, or none of its members present) every clip of the trial, as before TurnBake 11.</summary>
+            public readonly Dictionary<(string Trial, bool Mirrored), List<string>> Pools = new Dictionary<(string Trial, bool Mirrored), List<string>>();
+            /// <summary>Each clip's pool: a member's own, any other clip's its trial's.</summary>
+            public readonly Dictionary<string, (string Trial, bool Mirrored)> Reads = new Dictionary<string, (string Trial, bool Mirrored)>();
+            /// <summary>Each subject's trials (ordinal) whose flat feet vote for its median: its recorded pools'; a subject with none
+            /// recorded, its trials pooled as before.</summary>
+            public readonly Dictionary<(string Subject, bool Mirrored), List<string>> Subjects = new Dictionary<(string Subject, bool Mirrored), List<string>>();
+            public int Recorded, Members;
+            /// <summary>"clip -> trial|1 or 0": clips that read a recorded pool and are not in it.</summary>
+            public readonly List<string> NonMembers = new List<string>();
+            /// <summary>"trial|1 or 0 (clips)": trials with no recorded pool present, pooled from their clips.</summary>
+            public readonly List<string> Unrecorded = new List<string>();
+            /// <summary>"member (trial|1 or 0)": recorded members not in the set.</summary>
+            public readonly List<string> Missing = new List<string>();
+            /// <summary>"member (trial|1 or 0, its json: trial|1 or 0)": members whose sidecar names another trial.</summary>
+            public readonly List<string> Moved = new List<string>();
+            /// <summary>Every clip's trial has a recorded pool, every recorded member exists and stands in its own trial's pool.</summary>
+            public bool Clean => Unrecorded.Count == 0 && Missing.Count == 0 && Moved.Count == 0;
+
+            /// <summary>The bake log's line.</summary>
+            public string Line(PoolRecord r) =>
+                $"the standing-foot pools (record {r.Path}, stamp {r.Stamp ?? "-"}, sha256 {(r.Sha256 == null ? "-" : r.Sha256.Substring(0, 16))}{(r.Problem == null ? "" : ", NOT READ: " + r.Problem)}): " +
+                $"{Pools.Count} pools ({Recorded} recorded), {Members} members; {NonMembers.Count} non-members reading a recorded pool: {string.Join(", ", NonMembers)}; " +
+                $"{Unrecorded.Count} unrecorded trials (pooled from their clips): {string.Join("; ", Unrecorded)}; {Missing.Count} recorded members missing: {string.Join(", ", Missing)}; " +
+                $"{Moved.Count} members whose json names another trial: {string.Join(", ", Moved)}" + (r.Problem == null && Clean ? "" : " -- THE POOL CHECK FAILS (StandingPoolTests)");
+
+            /// <summary>The content check (StandingPoolTests writes it): one line, "STANDING-POOLS-CHECK " and a JSON object.</summary>
+            public string CheckLine(PoolRecord r) => "STANDING-POOLS-CHECK " + new JObject
+            {
+                ["record"] = r.Path, ["sha256"] = r.Sha256, ["stamp"] = r.Stamp, ["problem"] = r.Problem,
+                ["pools"] = Pools.Count, ["recorded"] = Recorded, ["members"] = Members,
+                ["nonmembers"] = new JObject(NonMembers.Select(n => n.Split(new[] { " -> " }, System.StringSplitOptions.None)).Select(p => new JProperty(p[0], p[1]))),
+                ["unrecorded"] = new JArray(Unrecorded), ["missing"] = new JArray(Missing), ["moved"] = new JArray(Moved),
+                ["clean"] = r.Problem == null && Clean,
+            }.ToString(Newtonsoft.Json.Formatting.None);
+        }
+
+        static string Key((string Trial, bool Mirrored) k) => $"{k.Trial}|{(k.Mirrored ? 1 : 0)}";
+
+        /// <summary>(TurnBake 11) Forms the clips' standing-foot pools from the record (pure: no clip data, so it is tested without
+        /// any). <paramref name="cap"/>: each clip's capture trial and mirror flag (<see cref="CaptureOf"/>); <paramref name="record"/>:
+        /// the recorded pools, or null (none read: every trial pooled from its clips, as before). A recorded pool is formed from its
+        /// members present; a clip that is not a member reads its own trial's recorded pool and joins none; a trial with no recorded
+        /// pool present is pooled from its clips and named; a recorded member missing from the set is named. The subjects' medians
+        /// are voted by the recorded pools only (a subject with none recorded: by its trials pooled as before), so a clip outside the
+        /// record changes no pool, no subject and no other clip's reference.</summary>
+        public static PoolForming FormPools(IReadOnlyDictionary<string, (string Trial, bool Mirrored)> cap, IEnumerable<RecordedPool> record)
+        {
+            var ord = System.StringComparer.Ordinal;
+            var f = new PoolForming();
+            var member = new Dictionary<string, (string Trial, bool Mirrored)>();
+            var recorded = new List<(string Trial, bool Mirrored)>();
+            foreach (var p in record ?? Enumerable.Empty<RecordedPool>())
+            {
+                var k = (p.Trial, p.Mirrored);
+                foreach (var m in p.Members.Where(m => !cap.ContainsKey(m)).OrderBy(m => m, ord)) f.Missing.Add($"{m} ({Key(k)})");
+                var present = p.Members.Where(cap.ContainsKey).Distinct().OrderBy(m => m, ord).ToList();
+                if (present.Count == 0 || f.Pools.ContainsKey(k)) continue;
+                f.Pools[k] = present; recorded.Add(k); f.Members += present.Count;
+                foreach (var m in present)
+                {
+                    member[m] = k;
+                    if (cap[m] != k) f.Moved.Add($"{m} ({Key(k)}, its json: {Key(cap[m])})");
+                }
+            }
+            f.Recorded = recorded.Count;
+            var unrecorded = new List<(string Trial, bool Mirrored)>();
+            foreach (var c in cap.Keys.OrderBy(x => x, ord))
+            {
+                if (member.TryGetValue(c, out var mk)) { f.Reads[c] = mk; continue; }
+                var k = cap[c];
+                f.Reads[c] = k;
+                if (recorded.Contains(k)) { f.NonMembers.Add($"{c} -> {Key(k)}"); continue; }
+                if (!f.Pools.TryGetValue(k, out var l)) { f.Pools[k] = l = new List<string>(); unrecorded.Add(k); }
+                l.Add(c);
+            }
+            foreach (var k in unrecorded) f.Unrecorded.Add($"{Key(k)} ({string.Join(", ", f.Pools[k])})");
+            var votes = new Dictionary<(string Subject, bool Mirrored), List<string>>();
+            foreach (var k in recorded) { var s = (CaptureSubject(k.Trial), k.Mirrored); if (!votes.TryGetValue(s, out var l)) votes[s] = l = new List<string>(); l.Add(k.Trial); }
+            var before = new HashSet<(string Subject, bool Mirrored)>(votes.Keys);
+            foreach (var k in unrecorded)
+            {
+                var s = (CaptureSubject(k.Trial), k.Mirrored);
+                if (before.Contains(s)) continue;
+                if (!votes.TryGetValue(s, out var l)) votes[s] = l = new List<string>();
+                l.Add(k.Trial);
+            }
+            foreach (var kv in votes) f.Subjects[kv.Key] = kv.Value.Distinct().OrderBy(x => x, ord).ToList();
+            return f;
+        }
+
+        /// <summary>(TurnBake 8) How far (deg) a capture trial's flat foot may lie from its subject's and still be its own standing foot.</summary>
+        public const float OffSoleDeg = 15f;
+
+        /// <summary>(TurnBake 8) A capture's subject from its json src: "ACCAD Male2_A7_Crouch" -> "ACCAD Male2", "CMU 79_01" -> "CMU 79";
+        /// 100STYLE (one performer) whole.</summary>
+        public static string CaptureSubject(string src)
+        {
+            var sp = src.IndexOf(' ');
+            var ds = sp < 0 ? src : src.Substring(0, sp);
+            if (ds == "100STYLE") return ds;
+            var m = System.Text.RegularExpressions.Regex.Match(src, @"^\w+ (\w+?)_");
+            return ds + " " + (m.Success ? m.Groups[1].Value : src);
+        }
+
+        /// <summary>(TurnBake 8) A set of clips' flat foot: the sample with the median ankle-to-toe elevation among the pooled samples with
+        /// the ankle in its lowest 30 % (numpy's linear percentile), with the heel (4 cm behind and under the ankle, level with the toe
+        /// joint) and the ball (the toe joint) there, in the foot's frame; (TurnBake 9) and the ground: the ball's height there.</summary>
+        private static (float Elev, Vector3 Heel, Vector3 Ball, float Ground) StandingFoot(IEnumerable<string> paths, bool left)
+        {
+            var an = new List<Vector3>(); var to = new List<Vector3>(); var rf = new List<Quaternion>();
+            foreach (var p in paths) { var f = _feet[p]; an.AddRange(left ? f.AnL : f.AnR); to.AddRange(left ? f.ToL : f.ToR); rf.AddRange(left ? f.RfL : f.RfR); }
+            var n = an.Count;
+            if (n < 2) return (0f, Vector3.zero, Vector3.zero, 0f);
+            var ys = an.Select(v => v.y).OrderBy(v => v).ToArray();
+            var at = 0.3 * (n - 1); var lo = (int)System.Math.Floor(at); var hi = System.Math.Min(n - 1, lo + 1);
+            var cut = ys[lo] + (ys[hi] - ys[lo]) * (float)(at - lo);
+            float Rise(int i) { var d = to[i] - an[i]; return Mathf.Atan2(d.y, new Vector2(d.x, d.z).magnitude); }
+            var low = Enumerable.Range(0, n).Where(i => an[i].y <= cut).OrderBy(Rise).ToArray();
+            var r = low[low.Length / 2];
+            var fw = to[r] - an[r]; fw.y = 0f;
+            if (fw.sqrMagnitude < 1e-12f) return (Rise(r) * Mathf.Rad2Deg, Vector3.zero, Vector3.zero, to[r].y);
+            fw.Normalize();
+            var heelW = new Vector3(an[r].x, to[r].y, an[r].z) - 0.04f * fw;
+            var inv = Quaternion.Inverse(rf[r]);
+            return (Rise(r) * Mathf.Rad2Deg, inv * (heelW - an[r]), inv * (to[r] - an[r]), to[r].y);
+        }
+
+        /// <summary>(the take-pitch rule, ruled 2026-12-19) A foot's sole pitch in a take at every sample (degrees, heel up positive), as
+        /// tools/unity/motion/plant.py reads a take's sole (sole_points, sole_floors): the heel and the ball rigid on the foot (the ball at
+        /// the toe joint, the heel 4 cm behind and under the ankle, level with the ball in the foot's flat pose: the median pitch of the
+        /// ankle-to-toe line over the samples with the ankle in its lowest 30 %), each over its own floor (the median of its lowest 15 % of
+        /// heights): the angle whose sine is the heel's height over its floor less the ball's over its own, over their distance.
+        /// <paramref name="an"/>, <paramref name="to"/>: the ankle and toe joints; <paramref name="rf"/>: the foot's turn (any fixed offset).</summary>
+        public static float[] SolePitch(Vector3[] an, Vector3[] to, Quaternion[] rf)
+        {
+            var n = an.Length;
+            if (n < 2 || to.Length != n || rf.Length != n) return new float[0];
+            var ys = an.Select(v => v.y).OrderBy(v => v).ToArray();
+            var at = 0.3f * (n - 1); var lo = Mathf.FloorToInt(at); var hi = Mathf.Min(n - 1, lo + 1);
+            var cut = ys[lo] + (ys[hi] - ys[lo]) * (at - lo);
+            float Rise(int i) { var d = to[i] - an[i]; return Mathf.Atan2(d.y, new Vector2(d.x, d.z).magnitude); }
+            var low = Enumerable.Range(0, n).Where(i => an[i].y <= cut).OrderBy(Rise).ToArray();
+            if (low.Length == 0) return new float[0];
+            var r = low[low.Length / 2];
+            var fw = to[r] - an[r]; fw.y = 0f;
+            if (fw.sqrMagnitude < 1e-12f) return new float[0];
+            fw.Normalize();
+            var heelW = new Vector3(an[r].x, to[r].y, an[r].z) - 0.04f * fw;
+            var inv = Quaternion.Inverse(rf[r]);
+            var hl = inv * (heelW - an[r]); var bl = inv * (to[r] - an[r]);
+            var len = (hl - bl).magnitude;
+            if (len < 1e-4f) return new float[0];
+            var heel = new float[n]; var ball = new float[n];
+            for (var i = 0; i < n; i++) { heel[i] = (an[i] + rf[i] * hl).y; ball[i] = (an[i] + rf[i] * bl).y; }
+            static float Floor(float[] y)
+            {
+                var q = y.OrderBy(v => v).Take(Mathf.Max(2, (int)System.Math.Round(0.15 * y.Length))).ToArray();
+                var m = q.Length / 2;
+                return q.Length % 2 == 1 ? q[m] : 0.5f * (q[m - 1] + q[m]);
+            }
+            var fh = Floor(heel); var fb = Floor(ball);
+            var pitch = new float[n];
+            for (var i = 0; i < n; i++) pitch[i] = Mathf.Asin(Mathf.Clamp(((heel[i] - fh) - (ball[i] - fb)) / len, -1f, 1f)) * Mathf.Rad2Deg;
+            return pitch;
         }
 
         // ------------------------------------------------------------------------------------------- the seats' turns

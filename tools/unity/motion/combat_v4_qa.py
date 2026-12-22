@@ -153,7 +153,7 @@ def timing(m, meta):
     # for a captured one (a real person's own timing is the evidence)
     judged = not (T.get('design') and meta.get('source_kind') == 'captured')
     lo, hi = T['lo'] * 0.85, T['hi'] * 1.15
-    what = None
+    what = None; cond = None
     if ref in ('mag', 'reload_slow', 'throw', 'rise', 'crouch', 'restance'):
         what = dur
     elif ref in ('hit_onset', 'hit_return'):
@@ -185,9 +185,80 @@ def timing(m, meta):
         kind = (meta.get('events_kind') or '')
         ev, tm = J.events(m, kind, (0.0, dur)) if kind else ({}, {})
         what = tm.get('span_s')
+        cond = onset_condition(m, kind) if kind and what is not None else None
+        if cond is not None and abs(cond['onset_s'] - float(tm.get('onset_s', -1))) > 1e-3: cond['differs_from_events'] = tm.get('onset_s')
     if what is None: return {'ref': ref, 'ok': False, 'why': 'not measurable on the clip'}
-    return {'ref': ref, 'measured_s': round(float(what), 3), 'range': [T['lo'], T['hi']], 'judged': [round(lo, 3), round(hi, 3)] if judged else 'reported (design; captured)',
-            'ok': bool(lo <= what <= hi) or not judged, 'src': T['src']}
+    res = {'ref': ref, 'measured_s': round(float(what), 3), 'range': [T['lo'], T['hi']], 'judged': [round(lo, 3), round(hi, 3)] if judged else 'reported (design; captured)',
+           'ok': bool(lo <= what <= hi) or not judged, 'src': T['src']}
+    if ref not in ('mag', 'reload_slow', 'throw', 'rise', 'crouch', 'restance', 'hit_onset', 'hit_return', 'throw_release', 'surrender') and cond:
+        res['onset'] = cond
+        # B70 (main, 2026-12-19): the peak and the contact stay strict; an ill-conditioned ONSET decision (two candidate minima
+        # within 5 % of each other, or the onset moved by more than a frame by +/-0.03 m/s on the threshold) is reported with its margin
+        # instead of failing (the span's start is then not a property of the motion but of the decision's tie)
+        if cond.get('ill_conditioned') and not res['ok']:
+            res['ok'] = True; res['status'] = 'ill-conditioned onset (span out of range, reported)'
+    return res
+
+
+ONSET_TIE = 0.05        # two candidate minima within 5 % of each other (chop's onset argmin)
+ONSET_NEAR_MPS = 0.03   # strike, block: the 0.4 m/s threshold moved by +/-0.03 m/s moves the onset by more than one frame
+
+
+def onset_condition(m, kind):
+    """The onset decision of combat_v4_jobs.events (as it runs on the clip, range = the whole clip) and how well it is
+    conditioned: chop: the onset is the argmin of the hand's speed in its window; the candidate minima there (local minima,
+    a plateau one candidate), the lowest and the runner-up, margin = (runner-up - lowest) / runner-up, ill within ONSET_TIE.
+    strike, block: the onset is the last frame before the speed peak at or under 0.4 m/s; ill where moving the threshold by
+    +/- ONSET_NEAR_MPS moves the onset by more than one frame (main, 2026-12-19: the sensitivity reading; the stop frame's own
+    margin, 0.4 - its speed, is reported with the shifts, not judged). The alternative onset (chop: the runner-up minimum; strike/block: the walk
+    continued to 0.4 - ONSET_NEAR_MPS) and its span are reported with it. None for the other kinds."""
+    k, _, side = kind.partition(':')
+    if k not in ('strike', 'chop', 'block'): return None
+    S = {'L': 'Left', 'R': 'Right'}.get(side, '')
+    if not S: return None
+    sp, _ = J._speeds(m); v = sp[S]; f = m.fps; a, b = 0, min(m.n, int(round(((m.n - 1) / m.fps) * m.fps)))   # as events' range
+    pk = a + int(np.argmax(v[a:b]))
+    if k == 'chop':
+        w0, w1 = max(a, pk - int(0.6 * f)), max(a + 1, pk - int(0.1 * f))
+        top = w0 + int(np.argmin(v[w0:w1]))
+        w0 = max(a, top - int(1.0 * f)); w1 = max(w0 + 1, top - int(0.1 * f))
+        if w1 <= w0 + 1: return {'rule': 'argmin', 'onset_s': round(top / f, 3), 'ill_conditioned': False, 'why': 'no window (onset = top)'}
+        seg = v[w0:w1]; on = w0 + int(np.argmin(seg))
+        cand = []
+        for i in range(len(seg)):
+            if i > 0 and seg[i - 1] <= seg[i]: continue                # not below the frame before (rising, or a plateau's later frame)
+            j = i + 1
+            while j < len(seg) and seg[j] == seg[i]: j += 1          # a plateau: one candidate, its first frame
+            if j < len(seg) and seg[j] < seg[i]: continue             # still falling
+            cand.append(i)
+        cand = sorted(cand, key=lambda i: seg[i])
+        if len(cand) < 2:
+            return {'rule': 'argmin', 'onset_s': round(on / f, 3), 'candidates': len(cand), 'ill_conditioned': False}
+        i1, i2 = cand[0], cand[1]; v1, v2 = float(seg[i1]), float(seg[i2])
+        margin = (v2 - v1) / v2 if v2 > 0 else 0.0
+        alt = w0 + i2
+        return {'rule': 'argmin', 'onset_s': round(on / f, 3), 'lowest_mps': round(v1, 3), 'runner_up_mps': round(v2, 3),
+                'runner_up_s': round(alt / f, 3), 'margin_rel': round(margin, 3), 'tie': ONSET_TIE,
+                'alt_span_s': round((pk - alt) / f, 3), 'ill_conditioned': bool(margin <= ONSET_TIE)}
+    on = pk
+    while on > a and v[on] > 0.4: on -= 1
+    if on <= a and v[on] > 0.4: return {'rule': 'walk 0.4', 'onset_s': 0.0, 'ill_conditioned': False, 'why': 'the walk reached the clip start'}
+    dec = float(v[on]); margin = 0.4 - dec
+    alt = on
+    while alt > a and v[alt] > 0.4 - ONSET_NEAR_MPS: alt -= 1
+    hi_ = pk
+    while hi_ > a and v[hi_] > 0.4 + ONSET_NEAR_MPS: hi_ -= 1          # (information: the onset at 0.4 + 0.03)
+    if k == 'strike':
+        reach = np.linalg.norm(m.P[S + 'Hand'] - m.P[S + 'UpperArm'], axis=1)
+        w0, w1 = max(a, pk - int(0.12 * f)), min(b, pk + int(0.12 * f) + 1)
+        end = w0 + int(np.argmax(reach[w0:w1]))
+    else:
+        end = pk
+        while end < b - 1 and v[end] > 0.8: end += 1
+    return {'rule': 'walk 0.4', 'onset_s': round(on / f, 3), 'deciding_mps': round(dec, 3), 'margin_mps': round(margin, 3),
+            'near': ONSET_NEAR_MPS, 'alt_onset_s': round(alt / f, 3), 'alt_span_s': round((end - alt) / f, 3),
+            'onset_at_plus_s': round(hi_ / f, 3), 'shift_frames': [int(alt - on), int(hi_ - on)],
+            'ill_conditioned': bool(on > a and max(abs(alt - on), abs(hi_ - on)) > 1)}
 
 
 HUMAN = ['Hips', 'Spine', 'Chest', 'UpperChest', 'Neck', 'Head'] + [x + y for x in ('Left', 'Right') for y in

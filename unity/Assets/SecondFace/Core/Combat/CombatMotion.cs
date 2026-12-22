@@ -89,6 +89,11 @@ namespace SecondFace.Core.Combat
     {
         public string Name;
         public string Layer = CombatMotion.FullLayer;
+        /// <summary>(A2, ruled 2026-12-03 19:40Z) Played in place: its clip's travel is never applied, the body held on its place, and it
+        /// never reaches the battle. The view's own gun handling (the long gun's lower: the quiet lower, the reload's and the hands-up's),
+        /// which the battle never orders: a play the view starts on its own never changes the logic (r48a: F4 0 over 10 cm/s, F1 within
+        /// 0.5 cm, the root 0 mm off its place, the arms as the applied play's).</summary>
+        public bool InPlace;
         /// <summary>Men's (and everyone's, when <see cref="ClipF"/> is null) clip.</summary>
         public string Clip;
         /// <summary>Women's take (null: the same as the men's).</summary>
@@ -134,7 +139,7 @@ namespace SecondFace.Core.Combat
     {
         /// <summary>Bump when the states or their clips change: the editor rebuilds the layers (the controller carries
         /// "combat_v&lt;Version&gt;").</summary>
-        public const int Version = 8;
+        public const int Version = 9;   // 9: a woman's hands up on her guard's stance, yield_enter_guard and yield_hold_guard (Y1 rev 4, 2026-12-21)
         public const string FullLayer = "Combat", ArmsLayer = "CombatArms";
         public const string ArmsParam = "CombatArms", CrouchParam = "CombatCrouch", RateParam = "CombatRate", SexParam = "Sex";
         public const string None = "none";
@@ -155,26 +160,28 @@ namespace SecondFace.Core.Combat
         {
             // combat set v4 (2026-11-17, staging combat/v4: captured, or built on captured bodies; every clip QA'd against
             // docs/COMBAT_ANIMATION_STANDARD.md): the clips the states play, root motion where the clip travels (its json's
-            // "root"), the height as captured for the crouched, lying and rising ones
+            // "root"), the height as captured for the crouched, lying and rising ones. Root motion by step events (ruled 2026-12-02):
+            // the transform marks where the person stands; a clip whose played window has no step event (a foot lifting and landing
+            // 1 cm or more from its lift, by the gate's foot contact; the root-motion probe, u32) bakes its travel into the pose
             C("fist_guard_accad", set: "m"), C("guard_m_built", set: "m"), C("guard_f2_built", set: "f"),
             C("pistol_ready_built", set: "m"), C("pistol_ready_f_built", set: "f"), C("rifle_ready_u_built"),
             C("club_ready_u_built"), C("club_ready_f_built", set: "f"),
             // combat set v4.2: the men's blows and guard on CMU 143_23, the women's on 144_21 (one take, one stance each)
             C("fist_jab_m_cmu", set: "m"), C("fist_cross_m_cmu", set: "m"), C("fist_cross_b_m_cmu", set: "m"), C("fist_hook_l_m_cmu", set: "m"),
-            C("fist_hook_r_accad", set: "m"), C("fist_cross_c_f_built", set: "f"), C("fist_combo_f_cmu", set: "f"),
+            C("fist_hook_r_accad", RootXZ.Apply, set: "m"), C("fist_cross_c_f_built", set: "f"), C("fist_combo_f_cmu", RootXZ.Apply, set: "f"),
             C("melee_forehand_f2_built", set: "f"), C("melee_thrust_f2_built", set: "f"), C("fist_uppercut_l_b_cmu", set: "m"), C("fist_uppercut_r_b_cmu", set: "m"),
             C("crouch_hold_built", y: RootY.Keep, set: "m"), C("crouch_hold_f_built", y: RootY.Keep, set: "f"),
             C("fist_ready_accad", RootXZ.Apply, set: "m"), C("fist_relax_accad", set: "m"), C("block_mid_r_accad", set: "m"),
-            C("melee_thrust_built", set: "m"), C("melee_forehand_built", set: "m"),
+            C("melee_thrust_built", RootXZ.Apply, set: "m"), C("melee_forehand_built", RootXZ.Apply, set: "m"),
             C("club_overhead_cmu"), C("club_thrust_f_built", set: "f"),
-            C("rifle_raise_cmu"), C("rifle_aim_cmu"), C("rifle_lower_cmu"),
+            C("rifle_raise_cmu"), C("rifle_aim_cmu"), C("rifle_lower_cmu", RootXZ.Apply),
             C("rifle_aim_c_100s"), C("pistol_aim_m_built", set: "m"), C("pistol_aim_c_built", set: "f"),
-            C("reload_rifle_u_built"), C("reload_pistol_built", set: "m"),
-            C("reload_pistol_f_built", set: "f"), C("crouch_down_accad", RootXZ.Apply, RootY.Keep, set: "m"), C("crouch_down_f_accad", RootXZ.Apply, RootY.Keep, set: "f"),
+            C("reload_rifle_u_built"), C("reload_pistol_built", RootXZ.Apply, set: "m"),
+            C("reload_pistol_f_built", set: "f"), C("crouch_down_accad", RootXZ.Apply, RootY.Keep, set: "m"), C("crouch_down_f_accad", RootXZ.Apply, y: RootY.Keep, set: "f"),
             C("crouch_rifle_built", y: RootY.Keep, set: "m"), C("crouch_rifle_f_built", y: RootY.Keep, set: "f"), 
             C("stagger_cmu", RootXZ.Apply, RootY.Keep, dropTurn: true, set: "f"), C("stagger_fwd_cmu", RootXZ.Apply, RootY.Keep),
-            C("hit_front_torso_built", set: "m"), C("hit_front_torso_f_built", set: "f"), C("hit_front_head_built", set: "m"),
-            C("hit_front_head_f_built", set: "f"), C("dodge_l_accad", set: "m"), C("dodge_r_accad", set: "m"),
+            C("hit_front_torso_built", RootXZ.Apply, set: "m"), C("hit_front_torso_f_built", RootXZ.Apply, set: "f"), C("hit_front_head_built", RootXZ.Apply, set: "m"),
+            C("hit_front_head_f_built", RootXZ.Apply, set: "f"), C("dodge_l_accad", RootXZ.Apply, set: "m"), C("dodge_r_accad", RootXZ.Apply, set: "m"),
             C("duck_cmu", y: RootY.Keep),
             C("getup_back_cmu", RootXZ.Apply, RootY.Keep, turn: true), C("getup_front_cmu", RootXZ.Apply, RootY.Keep, turn: true), C("getup_side_cmu", RootXZ.Apply, RootY.Keep, turn: true),
             C("getup_f_cmu", RootXZ.Apply, RootY.Keep, turn: true, set: "f"), C("getup_to_crouch_accad", RootXZ.Apply, RootY.Keep, turn: true, set: "m"), C("getup_to_crouch_f_accad", RootXZ.Apply, RootY.Keep, turn: true, set: "f"),
@@ -182,16 +189,18 @@ namespace SecondFace.Core.Combat
             C("surrender_enter_f_built", set: "f"), C("surrender_hold_built", set: "m"), C("surrender_hold_f_built", set: "f"),
             // combat set v4.1 (2026-11-18, staging combat/v4_1: one take per chain, written in its frame, "root_basis": "take")
             C("surrender_enter_u_built"), C("surrender_hold_u_built"), C("surrender_enter_club_u_built"), C("surrender_hold_club_u_built"),
+            // a woman's hands up on her guard's stance (staging: tools/unity/motion/combat_v47_jobs.py, chain guard_f, CMU 144_21)
+            C("surrender_enter_guard_f_built", set: "f"), C("surrender_hold_guard_f_built", set: "f"),
             // combat set v4.4 (staging combat/v4_6, as v4.4 made it): up from each crouched hold on the hold's feet, her duck on her guard's take
-            C("rise_m_built", y: RootY.Keep, set: "m"), C("rise_f_built", RootXZ.Apply, y: RootY.Keep, set: "f"), C("rise_long_m_built", y: RootY.Keep, set: "m"),
-            C("rise_long_f_built", RootXZ.Apply, y: RootY.Keep, set: "f"), C("duck_f_built", y: RootY.Keep, set: "f"),
+            C("rise_m_built", y: RootY.Keep, set: "m"), C("rise_f_built", y: RootY.Keep, set: "f"), C("rise_long_m_built", y: RootY.Keep, set: "m"),
+            C("rise_long_f_built", y: RootY.Keep, set: "f"), C("duck_f_built", y: RootY.Keep, set: "f"),
             // combat set v4.5 (staging combat/v4_6, as v4.5 made it): the throws from a still stance to a still stance, resolved at the release
             // (resolve_at), and the break from the crouched hold into a run on the hold's feet (its travel applied in the take's frame)
             C("throw_full_m_cmu", RootXZ.Apply, set: "m", resolve: 73), C("throw_full_f_cmu", RootXZ.Apply, set: "f", resolve: 56),
-            C("cover_leave_m_built", RootXZ.Apply, RootY.Keep, set: "m"), C("cover_leave_f_built", RootXZ.Apply, RootY.Keep, set: "f"),
-            // the re-stance steps (combat sets v4.3 and v4.4, gate "step"): captured from a still stance to the next, played in
-            // place on the root between two states whose stances differ past G13 (ChooseStep)
-            C("step_back_f_7604", set: "f"), C("step_back_f_76042", RootXZ.Apply, set: "f"), C("step_back_f_76042_mir", RootXZ.Apply, set: "f"), C("step_back_f_7604_mir", set: "f"), C("step_back_m_14320", set: "m"), C("step_back_m_14320_mir", set: "m"), C("step_back_m_m2e2turnar", set: "m"), C("step_back_u_3301"), C("step_back_u_3301_mir"), C("step_back_u_3401"), C("step_back_u_3401_mir"), C("step_fwd_m_m2e2turnar", set: "m"), C("step_fwd_m_m2e2turnar2", set: "m"), C("step_fwd_m_m2e2turnar2_mir", set: "m"), C("step_fwd_m_m2e2turnar_mir", set: "m"), C("step_fwd_u_7703"), C("step_fwd_u_7703_mir"), C("step_fwd_u_7717"), C("step_fwd_u_7717_mir"), C("step_left_f_11411", set: "f"), C("step_left_f_11411_mir", set: "f"), C("step_left_m_m2e2jabrig", RootXZ.Apply, set: "m"), C("step_left_m_m2e2jabrig_mir", RootXZ.Apply, set: "m"), C("step_left_u_7709", RootXZ.Apply), C("step_narrow_m_14320", set: "m"), C("step_narrow_m_14320_mir", set: "m"), C("step_narrow_u_7718"), C("step_narrow_u_7718_mir"), C("step_narrow_u_crouchedid"), C("step_narrow_u_crouchedid_mir"), C("step_right_m_14320", RootXZ.Apply, set: "m"), C("step_right_m_14320_mir", RootXZ.Apply, set: "m"), C("step_turnL45_f_11411", RootXZ.Apply, set: "f"), C("step_turnL45_f_11411_mir", RootXZ.Apply, set: "f"), C("step_turnL45_m_m2e2turnar", set: "m"), C("step_turnL45_m_m2e2turnar2", set: "m"), C("step_turnL45_m_m2e2turnar2_mir", set: "m"), C("step_turnL45_m_m2e2turnar_mir", set: "m"), C("step_turnL90_m_m2e2turnar", set: "m"), C("step_turnL90_m_m2e2turnar2", RootXZ.Apply, set: "m"), C("step_turnL90_m_m2e2turnar2_mir", RootXZ.Apply, set: "m"), C("step_turnL90_m_m2e2turnar_mir", set: "m"), C("step_turnR45_f_11133", set: "f"), C("step_turnR45_f_11133_mir", set: "f"), C("step_turnR45_f_11313", set: "f"), C("step_turnR45_f_11313_mir", set: "f"), C("step_turnR45_m_m2e1turnar", set: "m"), C("step_turnR45_m_m2e1turnar2", set: "m"), C("step_turnR45_m_m2e1turnar2_mir", set: "m"), C("step_turnR45_m_m2e1turnar_mir", set: "m"), C("step_widen_f_14426", set: "f"), C("step_widen_f_14426_mir", set: "f"), C("step_widen_m_m2e6quickr", set: "m"), C("step_widen_m_m2e6quickr_mir", set: "m"), C("step_guardin_f_14413", RootXZ.Apply, set: "f"), C("step_guardin_f_14413_mir", RootXZ.Apply, set: "f"), C("step_guardin_f_14427", RootXZ.Apply, set: "f"), C("step_guardin_f_14427_mir", RootXZ.Apply, set: "f"), C("step_guardout_f_14413", RootXZ.Apply, set: "f"), C("step_guardout_f_14413_mir", RootXZ.Apply, set: "f"), C("step_guardout_f_14421", set: "f"), C("step_guardout_f_14421_mir", set: "f"), C("step_pivot_f_11107", set: "f"), C("step_pivot_f_11107_mir", set: "f"), C("step_pivot_u_1323", RootXZ.Apply), C("step_pivot_u_1323_mir", RootXZ.Apply), C("step_pivot_u_swatfw"), C("step_pivot_u_swatfw_mir"), C("step_right_f_11128b", set: "f"), C("step_right_f_11128b_mir", set: "f"),
+            C("cover_leave_m_built", y: RootY.Keep, set: "m"), C("cover_leave_f_built", RootXZ.Apply, y: RootY.Keep, set: "f"),
+            // the re-stance steps (combat sets v4.3 and v4.4, gate "step"): captured from a still stance to the next, played
+            // between two states whose stances differ past G13 (ChooseStep), the root by the min-residual rule (docs/COMBAT.md)
+            C("step_back_f_7604", RootXZ.Apply, set: "f"), C("step_back_f_76042", RootXZ.Apply, set: "f"), C("step_back_f_76042_mir", RootXZ.Apply, set: "f"), C("step_back_f_7604_mir", RootXZ.Apply, set: "f"), C("step_back_m_14320", RootXZ.Apply, set: "m"), C("step_back_m_14320_mir", RootXZ.Apply, set: "m"), C("step_back_m_m2e2turnar", RootXZ.Apply, set: "m"), C("step_back_u_3301", RootXZ.Apply), C("step_back_u_3301_mir", RootXZ.Apply), C("step_back_u_3401", RootXZ.Apply), C("step_back_u_3401_mir", RootXZ.Apply), C("step_fwd_m_m2e2turnar", RootXZ.Apply, set: "m"), C("step_fwd_m_m2e2turnar2", RootXZ.Apply, set: "m"), C("step_fwd_m_m2e2turnar2_mir", RootXZ.Apply, set: "m"), C("step_fwd_m_m2e2turnar_mir", RootXZ.Apply, set: "m"), C("step_fwd_u_7703"), C("step_fwd_u_7703_mir"), C("step_fwd_u_7717", RootXZ.Apply), C("step_fwd_u_7717_mir", RootXZ.Apply), C("step_left_f_11411", RootXZ.Apply, set: "f"), C("step_left_f_11411_mir", RootXZ.Apply, set: "f"), C("step_left_m_m2e2jabrig", RootXZ.Apply, set: "m"), C("step_left_m_m2e2jabrig_mir", RootXZ.Apply, set: "m"), C("step_left_u_7709", RootXZ.Apply), C("step_narrow_m_14320", RootXZ.Apply, set: "m"), C("step_narrow_m_14320_mir", RootXZ.Apply, set: "m"), C("step_narrow_u_7718", RootXZ.Apply), C("step_narrow_u_7718_mir", RootXZ.Apply), C("step_narrow_u_crouchedid", RootXZ.Apply), C("step_narrow_u_crouchedid_mir", RootXZ.Apply), C("step_right_m_14320", RootXZ.Apply, set: "m"), C("step_right_m_14320_mir", RootXZ.Apply, set: "m"), C("step_turnL45_f_11411", RootXZ.Apply, set: "f"), C("step_turnL45_f_11411_mir", RootXZ.Apply, set: "f"), C("step_turnL45_m_m2e2turnar", RootXZ.Apply, set: "m"), C("step_turnL45_m_m2e2turnar2", RootXZ.Apply, set: "m"), C("step_turnL45_m_m2e2turnar2_mir", RootXZ.Apply, set: "m"), C("step_turnL45_m_m2e2turnar_mir", RootXZ.Apply, set: "m"), C("step_turnL90_m_m2e2turnar", RootXZ.Apply, set: "m"), C("step_turnL90_m_m2e2turnar2", RootXZ.Apply, set: "m"), C("step_turnL90_m_m2e2turnar2_mir", RootXZ.Apply, set: "m"), C("step_turnL90_m_m2e2turnar_mir", RootXZ.Apply, set: "m"), C("step_turnR45_f_11133", RootXZ.Apply, set: "f"), C("step_turnR45_f_11133_mir", RootXZ.Apply, set: "f"), C("step_turnR45_f_11313", RootXZ.Apply, set: "f"), C("step_turnR45_f_11313_mir", RootXZ.Apply, set: "f"), C("step_turnR45_m_m2e1turnar", RootXZ.Apply, set: "m"), C("step_turnR45_m_m2e1turnar2", RootXZ.Apply, set: "m"), C("step_turnR45_m_m2e1turnar2_mir", RootXZ.Apply, set: "m"), C("step_turnR45_m_m2e1turnar_mir", RootXZ.Apply, set: "m"), C("step_widen_f_14426", set: "f"), C("step_widen_f_14426_mir", set: "f"), C("step_widen_m_m2e6quickr", set: "m"), C("step_widen_m_m2e6quickr_mir", RootXZ.Apply, set: "m"), C("step_guardin_f_14413", RootXZ.Apply, set: "f"), C("step_guardin_f_14413_mir", RootXZ.Apply, set: "f"), C("step_guardin_f_14427", RootXZ.Apply, set: "f"), C("step_guardin_f_14427_mir", RootXZ.Apply, set: "f"), C("step_guardout_f_14413", RootXZ.Apply, set: "f"), C("step_guardout_f_14413_mir", RootXZ.Apply, set: "f"), C("step_guardout_f_14421", RootXZ.Apply, set: "f"), C("step_guardout_f_14421_mir", RootXZ.Apply, set: "f"), C("step_pivot_f_11107", set: "f"), C("step_pivot_f_11107_mir", set: "f"), C("step_pivot_u_1323", RootXZ.Apply), C("step_pivot_u_1323_mir", RootXZ.Apply), C("step_pivot_u_swatfw", RootXZ.Apply), C("step_pivot_u_swatfw_mir", RootXZ.Apply), C("step_right_f_11128b", RootXZ.Apply, set: "f"), C("step_right_f_11128b_mir", RootXZ.Apply, set: "f"),
         };
 
         /// <summary>The clips staged but not played by any state yet (the standard's variety, G2: other takes of the same action,
@@ -277,9 +286,10 @@ namespace SecondFace.Core.Combat
         {
             var l = new List<MotionState>();
             MotionState S(string name, string clip, string clipF = null, bool loop = false, string then = ToIdle, float speed = 1f,
-                          float from = 0f, float cut = 1f, float fade = 0.2f, HandsIk hands = HandsIk.Clip, string gate = null, string layer = FullLayer, string only = null)
+                          float from = 0f, float cut = 1f, float fade = 0.2f, HandsIk hands = HandsIk.Clip, string gate = null, string layer = FullLayer, string only = null,
+                          bool inPlace = false)
             {
-                var s = new MotionState { Name = name, Clip = clip, ClipF = clipF, Loop = loop, Then = loop ? null : then, Speed = speed, From = from, Cut = cut, Fade = fade, Hands = hands, Gate = gate, Layer = layer, Only = only };
+                var s = new MotionState { Name = name, Clip = clip, ClipF = clipF, Loop = loop, Then = loop ? null : then, Speed = speed, From = from, Cut = cut, Fade = fade, Hands = hands, Gate = gate, Layer = layer, Only = only, InPlace = inPlace };
                 l.Add(s);
                 return s;
             }
@@ -297,7 +307,7 @@ namespace SecondFace.Core.Combat
             // he blades into the aim, and a crossfade straight between the ready and the aim turned the planted feet 9.8°
             S("rifle_raise", "rifle_raise_cmu", then: "rifle_aim", from: 0.42f, speed: 1.5f, cut: 0.95f, fade: 0.15f, hands: HandsIk.OffHand, gate: "aim");
             S("rifle_aim", "rifle_aim_cmu", loop: true, fade: 0.2f, hands: HandsIk.OffHand, gate: "aim");
-            S("rifle_lower", "rifle_lower_cmu", then: ToIdle, cut: 0.92f, fade: 0.3f, hands: HandsIk.OffHand, gate: "aim");
+            S("rifle_lower", "rifle_lower_cmu", then: ToIdle, cut: 0.92f, fade: 0.3f, hands: HandsIk.OffHand, gate: "aim", inPlace: true);
             S("rifle_reload", "reload_rifle_u_built", then: ToIdle, cut: 0.95f, fade: 0.2f, hands: HandsIk.Free, gate: "reload");
             // the pistol: its aim on each sex's own ready's stance (ACCAD Male2_A1, Female1_A01: one take a sex, v4.1), both hands
             // by IK (the shot is a recoil on it)
@@ -366,10 +376,14 @@ namespace SecondFace.Core.Combat
             S("yield_hold_long", "surrender_hold_u_built", loop: true, fade: 0.2f, hands: HandsIk.Free, gate: "yield");
             S("yield_enter_club", "surrender_enter_club_u_built", then: "yield_hold_club", cut: 0.95f, fade: 0.15f, hands: HandsIk.Free, gate: "yield", only: "m");
             S("yield_hold_club", "surrender_hold_club_u_built", loop: true, fade: 0.2f, hands: HandsIk.Free, gate: "yield", only: "m");
+            // a woman's hands up on her guard's stance (CMU 144_21, chain guard_f: the stance her fists, a one-handed weapon and a
+            // throw stand on), built as the others are on theirs (on her stand's take, stand_f, both her feet had 35-39 cm to go)
+            S("yield_enter_guard", "surrender_enter_guard_f_built", then: "yield_hold_guard", cut: 0.95f, fade: 0.15f, hands: HandsIk.Free, gate: "yield", only: "f");
+            S("yield_hold_guard", "surrender_hold_guard_f_built", loop: true, fade: 0.2f, hands: HandsIk.Free, gate: "yield", only: "f");
             // the weapon carried while walking or jogging (arms only, over the locomotion's legs)
             S("carry_pistol", "pistol_ready_built", "pistol_ready_f_built", loop: true, fade: 0.25f, gate: "carry", layer: ArmsLayer);
             S("carry_long", "rifle_ready_u_built", loop: true, fade: 0.25f, hands: HandsIk.Hold, gate: "carry", layer: ArmsLayer);
-            // the re-stance steps, each a one-shot of its own in place (ChooseStep picks them)
+            // the re-stance steps, each a one-shot of its own (ChooseStep picks them)
             foreach (var st in Steps) S(StepState(st.Name), st.Name, cut: 1f, fade: 0.1f, gate: "step", only: st.Set == "both" ? null : st.Set);
             return l.ToArray();
         }
@@ -417,9 +431,11 @@ namespace SecondFace.Core.Combat
         public static string Reload(Arms a) => a == Arms.Rifle ? "rifle_reload" : a == Arms.Pistol ? "pistol_reload" : null;
 
         /// <summary>Hands up, on the weapon class's own stance (the class held as the hands go up): a long gun's on its chain's
-        /// rest, a man's two-handed club's on the club's; everyone else's (a woman's club too: her stand) the common one. The
-        /// enter state; it goes on to its own hold.</summary>
-        public static string Yield(Arms a, bool female) => a == Arms.Rifle ? "yield_enter_long" : a == Arms.Club2 && !female ? "yield_enter_club" : "yield_enter";
+        /// rest, a man's two-handed club's on the club's, a woman's on her guard wherever her idle is her guard (fists, a
+        /// one-handed weapon, a throw); everyone else's (a woman's pistol and club: her stand) the common one. The enter state;
+        /// it goes on to its own hold.</summary>
+        public static string Yield(Arms a, bool female) => a == Arms.Rifle ? "yield_enter_long" : a == Arms.Club2 && !female ? "yield_enter_club"
+            : female && (Idle(a) is "unarmed_idle" or "melee_idle") ? "yield_enter_guard" : "yield_enter";
 
         // (combat set v4.2: CMU 143_23 throws no right hook, so unarmed_hook_r stays in the table but out of the pool)
         private static readonly string[] MenBlows = { "unarmed_jab", "unarmed_cross", "unarmed_cross_b", "unarmed_hook_l", "unarmed_uppercut_l", "unarmed_uppercut_r" };
@@ -455,6 +471,18 @@ namespace SecondFace.Core.Combat
         }
 
         /// <summary>A heavy hit's state (a crit): shoved from behind, else from the front by where it struck.</summary>
+        /// <summary>(A1) Whether a state's clip for this sex applies its root and has a path row (<see cref="AppliedSteps"/>), and the row: the
+        /// plays the battle moves a unit by (the fighter's own test, Fighter.RootRow).</summary>
+        public static bool AppliesRoot(string state, bool female, out AppliedSteps.Step row)
+        {
+            row = null;
+            var s = State(state);
+            if (s == null || s.InPlace) return false;
+            var name = s.ClipFor(female);
+            var clip = name != null ? Clip(name) : null;
+            return clip != null && clip.XZ == RootXZ.Apply && AppliedSteps.TryGet(name, state, out row) && row != null;
+        }
+
         public static string Heavy(bool fromBehind, string zone) => fromBehind ? "hit_shove" : zone == "head" || zone == "eyes" ? "hit_head" : "hit_front";
 
         /// <summary>The get-up for the side the body lies on (the chest's front against up: 1 face up, -1 face down).</summary>

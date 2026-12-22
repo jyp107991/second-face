@@ -105,10 +105,32 @@
    ]
   },
   "held_keys": 46,
-  "max_shift_cm": 1.65,
+  "max_shift_cm": 1.43,
   "out_of_reach_keys": 0,
   "foot_pitched_keys": 0,
   "foot_pitched_max_deg": 0.0,
+  "pivots": {
+   "Left": {
+    "0-24": {
+     "u": 0.85,
+     "reach_cm": 1.41,
+     "rolloff_key": 21,
+     "rolloff_to": "ball"
+    }
+   },
+   "Right": {
+    "0-10": {
+     "u": 0.7,
+     "reach_cm": 0.26,
+     "rolloff_key": 8,
+     "rolloff_to": "ball"
+    },
+    "30-35": {
+     "u": 0.6,
+     "reach_cm": 0.07
+    }
+   }
+  },
   "second_pass": {
    "stances": {
     "Left": [
@@ -128,11 +150,36 @@
      ]
     ]
    },
-   "held_keys": 44,
-   "max_shift_cm": 0.39,
+   "held_keys": 42,
+   "max_shift_cm": 0.0,
    "out_of_reach_keys": 0,
    "foot_pitched_keys": 0,
-   "foot_pitched_max_deg": 0.0
+   "foot_pitched_max_deg": 0.0,
+   "pivots": {
+    "Left": {
+     "0-24": {
+      "u": 0.85,
+      "reach_cm": 0.05,
+      "rolloff_key": 21,
+      "rolloff_to": "ball",
+      "from_capture": true
+     }
+    },
+    "Right": {
+     "0-10": {
+      "u": 0.7,
+      "reach_cm": 0.24,
+      "rolloff_key": 8,
+      "rolloff_to": "ball",
+      "from_capture": true
+     },
+     "30-35": {
+      "u": 0.6,
+      "reach_cm": 0.0,
+      "from_capture": true
+     }
+    }
+   }
   },
   "third_pass": {
    "stances": {
@@ -153,11 +200,75 @@
      ]
     ]
    },
-   "held_keys": 43,
-   "max_shift_cm": 0.01,
+   "held_keys": 42,
+   "max_shift_cm": 0.0,
    "out_of_reach_keys": 0,
    "foot_pitched_keys": 0,
-   "foot_pitched_max_deg": 0.0
+   "foot_pitched_max_deg": 0.0,
+   "pivots": {
+    "Left": {
+     "0-24": {
+      "u": 0.85,
+      "reach_cm": 0.05,
+      "rolloff_key": 21,
+      "rolloff_to": "ball",
+      "from_capture": true
+     }
+    },
+    "Right": {
+     "0-10": {
+      "u": 0.7,
+      "reach_cm": 0.24,
+      "rolloff_key": 8,
+      "rolloff_to": "ball",
+      "from_capture": true
+     },
+     "30-35": {
+      "u": 0.6,
+      "reach_cm": 0.0,
+      "from_capture": true
+     }
+    }
+   }
   }
+ },
+ "collar": {
+  "db": "accad",
+  "set": "f",
+  "R": [
+   -13.4,
+   -2.6
+  ],
+  "mirrored": false,
+  "flags": {
+   "L0": true,
+   "anchor": true,
+   "rhythm": true
+  },
+  "subject": "Female1",
+  "take": "Female1_A01_Stand.bvh",
+  "S": {
+   "Left": [
+    -34.26,
+    7.123
+   ],
+   "Right": [
+    -26.043,
+    14.915
+   ]
+  },
+  "offset": {
+   "Left": [
+    20.86,
+    -9.723
+   ],
+   "Right": [
+    12.643,
+    -17.515
+   ]
+  },
+  "anchor_applied": true,
+  "facing_yaw_deg": 30.472769,
+  "facing_read_on": "the source skeleton as the control reads it (no L0, no anchor, no rhythm)"
  }
 }

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using SecondFace.Game.World;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -12,9 +13,16 @@ namespace SecondFace.Game.People
     /// where the hips face, and blends from the lying pose to the animation. No get-up clip yet (none captured): the blend
     /// is the bridge.
     /// </summary>
+    // (-1: before the gaze, at 0. The two never act on a body at once (a fallen body has no gaze); the order is set so that it is not
+    // left to chance, 2026-11-28)
+    [DefaultExecutionOrder(-1)]
     [RequireComponent(typeof(Animator))]
-    public sealed class Ragdoll : MonoBehaviour
+    public sealed class Ragdoll : MonoBehaviour, WorldOrigin.IRebase
     {
+        /// <summary>The floating origin's rebase (§19.1): the lying pose the get-up blends from moves with the world (the bodies
+        /// themselves moved with their root and were synced).</summary>
+        public void OnRebase(Vector3 d) { for (var i = 0; i < _snapshot.Count; i++) { var (t, p, r) = _snapshot[i]; _snapshot[i] = (t, p + d, r); } }
+
         public float Mass = 70f;
         public float BlendSeconds = 0.7f;
 
@@ -43,6 +51,7 @@ namespace SecondFace.Game.People
         /// <summary>Gives the body to physics, pushed by <paramref name="impulse"/> (N·s) at a point (the nearest part takes it).</summary>
         public void Fall(Vector3 impulse, Vector3 at)
         {
+            PoseNow();
             Build();
             if (_parts.Count == 0) return;
             _blendT = -1f;
@@ -53,6 +62,7 @@ namespace SecondFace.Game.People
             Part nearest = null; var best = float.MaxValue;
             foreach (var p in _parts)
             {
+                p.Body.interpolation = RigidbodyInterpolation.Interpolate;   // (Build) smooth between the fixed steps while it simulates
                 p.Body.isKinematic = false;
                 p.Body.linearVelocity = Vector3.zero; p.Body.angularVelocity = Vector3.zero;
                 p.Collider.enabled = true;
@@ -60,6 +70,20 @@ namespace SecondFace.Game.People
                 if (d < best) { best = d; nearest = p; }
             }
             nearest?.Body.AddForceAtPosition(impulse, at, ForceMode.Impulse);
+        }
+
+        /// <summary>The pose the person is in now, on the bones, before a fall (ruled 2026-12-02): an unseen fighter's bones are culled
+        /// (<see cref="AnimatorCullingMode.CullUpdateTransforms"/>: its states run on, its bones keep the pose last drawn), so a fall that
+        /// starts off-screen would start from that pose; one evaluation at no time step, always animated, writes the pose now, and the
+        /// culling is put back.</summary>
+        private void PoseNow()
+        {
+            if (_animator == null || !_animator.isActiveAndEnabled || _animator.cullingMode == AnimatorCullingMode.AlwaysAnimate) return;
+            foreach (var r in GetComponentsInChildren<Renderer>()) if (r.isVisible) return;
+            var keep = _animator.cullingMode;
+            _animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+            _animator.Update(0f);
+            _animator.cullingMode = keep;
         }
 
         /// <summary>Back on their feet: under the hips, facing their way, the lying pose blended into the animation.</summary>
@@ -75,7 +99,7 @@ namespace SecondFace.Game.People
             if (forward.sqrMagnitude < 1e-4f) forward = Vector3.ProjectOnPlane(-hips.up, Vector3.up);
             _snapshot.Clear();
             foreach (var t in hips.GetComponentsInChildren<Transform>()) _snapshot.Add((t, t.position, t.rotation));
-            foreach (var p in _parts) { p.Body.isKinematic = true; p.Collider.enabled = false; }
+            foreach (var p in _parts) { p.Body.isKinematic = true; p.Body.interpolation = RigidbodyInterpolation.None; p.Collider.enabled = false; }   // (Build) at rest it writes nothing
             transform.SetPositionAndRotation(at, Quaternion.LookRotation(forward.normalized, Vector3.up));
             _animator.enabled = true;
             _animator.Rebind();
@@ -85,10 +109,15 @@ namespace SecondFace.Game.People
             _blendT = 0f;
         }
 
+        private bool _blendSkipped;   // (L4) the blend skipped frames the Animator did not write
         private void LateUpdate()
         {
             if (_blendT < 0f) return;
             _blendT += Time.deltaTime;
+            // (L4, ruled 2026-12-04) the bones the Animator did not write this frame (its body out of sight, its transforms' update culled) keep
+            // the pose last drawn: corrected again, the correction piled up (Drawn): the blend's time runs on unwritten; the first frame drawn again is at its target (the Animator's pose)
+            if (_animator != null && !Drawn.Written(_animator)) { _blendSkipped = true; if (_blendT >= BlendSeconds) { _blendT = -1f; _blendSkipped = false; Others(true); } return; }
+            if (_blendSkipped) { _blendSkipped = false; _blendT = Mathf.Max(_blendT, BlendSeconds); }   // (L4) drawn again within the blend: at its target
             var w = Mathf.Clamp01(_blendT / Mathf.Max(0.01f, BlendSeconds));
             w = w * w * (3f - 2f * w);
             // from the lying pose (world) to what the animator just wrote
@@ -109,7 +138,8 @@ namespace SecondFace.Game.People
             if (agent != null)
             {
                 if (!on && agent.enabled && agent.isOnNavMesh) agent.ResetPath();
-                agent.enabled = on;
+                // (an agent a fight holds off stays off: the fight gives it back at the turn or the end)
+                if (!on || !SecondFace.Game.Play.Combat.Holds(agent)) agent.enabled = on;
             }
         }
 
@@ -159,7 +189,10 @@ namespace SecondFace.Game.People
                 var body = t.gameObject.AddComponent<Rigidbody>();
                 body.mass = Mass * share / shares;
                 body.isKinematic = true;
-                body.interpolation = RigidbodyInterpolation.Interpolate;
+                // at rest a body writes nothing to its bone: a kinematic body with interpolation on writes its physics pose into the
+                // bone every frame before Update (stale by a step, by the frame's phase against the fixed step), so everything that
+                // reads the bones before the Animator would read that pose, and it costs every frame; only a fall interpolates (Fall)
+                body.interpolation = RigidbodyInterpolation.None;
                 body.collisionDetectionMode = CollisionDetectionMode.ContinuousSpeculative;
                 var c = Collider(t, bone, child, radius);
                 c.enabled = false;

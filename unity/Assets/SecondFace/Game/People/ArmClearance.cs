@@ -1,3 +1,4 @@
+using SecondFace.Game.World;
 using UnityEngine;
 
 namespace SecondFace.Game.People
@@ -13,8 +14,11 @@ namespace SecondFace.Game.People
     /// </summary>
     [RequireComponent(typeof(Animator))]
     [DefaultExecutionOrder(10)]   // after the clip, the foot plant, the gaze and the hands (HandPose: 5)
-    public sealed class ArmClearance : MonoBehaviour
+    public sealed partial class ArmClearance : MonoBehaviour, WorldOrigin.IRebase
     {
+        /// <summary>The floating origin's rebase (§19.1): the gate's report points move with the world.</summary>
+        public void OnRebase(Vector3 d) { for (var i = 0; i < PushAt.Length; i++) PushAt[i] += d; }
+
         /// <summary>With the body's own skin (<see cref="BodySkin"/>, within <see cref="SkinRange"/> m of the camera): an
         /// arm is held this far off the body's surface, or its clothes'.</summary>
         public float SkinMargin = 0.003f;
@@ -249,7 +253,7 @@ namespace SecondFace.Game.People
                     }
                 }
             }
-            angle = Mathf.MoveTowards(angle, need, RestRate * dt);
+            angle = Mathf.MoveTowards(angle, need, Ease(RestRate * dt));
             if (angle > 0.01f && axis.sqrMagnitude > 0.5f) upper.rotation = Quaternion.AngleAxis(angle, axis) * upper.rotation;
         }
 
@@ -299,12 +303,27 @@ namespace SecondFace.Game.People
         private void Mark(int s) { var t = System.Diagnostics.Stopwatch.GetTimestamp(); StageMs[s] += (t - _t0) * 1000.0 / System.Diagnostics.Stopwatch.Frequency; _t0 = t; }
         private readonly System.Diagnostics.Stopwatch _cost = new();
 
+        private void OnEnable() { ClearanceSystem.Join(this); }
+        private void OnDisable() { ClearanceSystem.Leave(this); }
+
         private void LateUpdate()
         {
+            // (the job took this frame's step: ClearanceSystem, ArmClearance.Job.cs)
+            if (Taken) return;
+            // (L4, ruled 2026-12-04) the bones the Animator did not write this frame are not corrected again (Drawn); drawn again, every
+            // eased state starts at its target (Ease)
+            if (!Drawn.Written(_animator)) return;
+            _again = Drawn.Again(_animator);
             _cost.Restart();
             Step();
             CostMs += _cost.Elapsed.TotalMilliseconds; CostFrames++;
         }
+
+        /// <summary>(L4) Whether this is the first frame drawn again after frames the Animator did not write (<see cref="Drawn.Again"/>).</summary>
+        private bool _again;
+        /// <summary>(L4) An eased state's step this frame: unbounded on the first frame drawn again (at its target at once: nothing was seen
+        /// in between), else its rate's.</summary>
+        private float Ease(float step) => _again ? float.PositiveInfinity : step;
 
         private void Step()
         {
@@ -322,7 +341,7 @@ namespace SecondFace.Game.People
                 if (RestReach)
                 {
                     // at rest the hand is placed where a relaxed hand hangs and the arm reaches it (blended in and out)
-                    _restW = Mathf.MoveTowards(_restW, resting ? 1f : 0f, dt / (resting ? RestIn : RestOut2));
+                    _restW = Mathf.MoveTowards(_restW, resting ? 1f : 0f, Ease(dt / (resting ? RestIn : RestOut2)));
                     _skin.Pose();
                     Mark(1);
                     RestArm(_lu, _ll, _lh, -1, BodySkin.Part.UpperArmL, _restW);
@@ -421,6 +440,12 @@ namespace SecondFace.Game.People
             }
             var wl = Weight(_lu, _ll); var wr = Weight(_ru, _rl);
             if (_skin != null) { _skin.FlankL = wl; _skin.FlankR = wr; }
+            FlankShapes(wl, wr);
+        }
+
+        /// <summary>The flank correctives' weights on the body's renderers (and every shell cut from it).</summary>
+        private void FlankShapes(float wl, float wr)
+        {
             // (the shells are put on and off as the person dresses: found again when the renderers under the body change)
             var host = _skin != null && _skin.Body != null ? _skin.Body.transform.parent : transform;
             var kids = host != null ? host.childCount : 0;
@@ -559,7 +584,7 @@ namespace SecondFace.Game.People
                 if (Mathf.Abs(cand - frontNow) < 1f) continue;
                 if (Place(cand, out _, out var hc) && hc < bestH - 0.005f) { best = cand; bestH = hc; }
             }
-            frontNow = Mathf.MoveTowards(frontNow, best, FrontRate * Time.deltaTime);
+            frontNow = Mathf.MoveTowards(frontNow, best, Ease(FrontRate * Time.deltaTime));
             if (side < 0) _wantGapL = SkinGap; else _wantGapR = SkinGap;
             var found = Place(frontNow, out var wrist, out _);
             if (!found) return;
@@ -1182,7 +1207,7 @@ namespace SecondFace.Game.People
             var a = Vector3.ProjectOnPlane(n, axis); var b = Vector3.ProjectOnPlane(-Outward(side) * 0.8f - transform.forward * 0.6f, axis);
             if (a.sqrMagnitude < 1e-6f || b.sqrMagnitude < 1e-6f) return;
             var want = Mathf.Clamp(Vector3.SignedAngle(a, b, axis), -PalmMax, PalmMax) * w;
-            now = Mathf.MoveTowards(now, want, PalmRate * Time.deltaTime);
+            now = Mathf.MoveTowards(now, want, Ease(PalmRate * Time.deltaTime));
             if (Mathf.Abs(now) < 0.01f) return;
             TurnForearm(lower, first, 0.5f * now, axis);
             var q = Quaternion.AngleAxis(0.5f * now, axis);
@@ -1238,7 +1263,7 @@ namespace SecondFace.Game.People
             if (carry < 0f) carry = BaseCarry(upper, lower, hand);
             // drawn in at RestRate; let go faster once the person moves or gestures (a roll held into a jog's first strides
             // threw the arm's swing past its cap, W3, 2026-11-06)
-            var step = (resting ? RestRate : Release) * dt;
+            var step = Ease((resting ? RestRate : Release) * dt);
             var shoulder = upper.position; var elbow = lower.position;
             var upperLen = Mathf.Max(0.15f, (elbow - shoulder).magnitude);
             var hs = _skin.Begin(first + 2); var he = _skin.End(first + 2);
@@ -1316,7 +1341,7 @@ namespace SecondFace.Game.People
             var nf = Mathf.MoveTowards(forward, wantFwd, step);
             var ni = Mathf.MoveTowards(inward, wantIn, step);
             // the roll comes back at twice the rate after a gesture (the hands hung wide for 1.7 s after each, A4, 2026-11-06)
-            var nt = Mathf.MoveTowards(twist, wantTwist, (resting ? TwistRate : Release) * dt);
+            var nt = Mathf.MoveTowards(twist, wantTwist, Ease((resting ? TwistRate : Release) * dt));
             var nc = Mathf.MoveTowards(carry, wantCarry, step);
             TurnArm(upper, first, nf - forward, Vector3.Cross(lower.position - upper.position, transform.forward));
             TurnArm(upper, first, ni - inward, Vector3.Cross(lower.position - upper.position, -Outward(side)));
@@ -1384,7 +1409,7 @@ namespace SecondFace.Game.People
                 _needFirst = need > 0f ? _needAt : -1; _firstDepth = _needDepth;
                 forUpper = _needAt >= _skin.Begin(first) && _needAt < _skin.Begin(first + 1);
                 if (need > 0f) ax = dir;
-                ang = need >= ang ? need : Mathf.MoveTowards(ang, need, Release * dt);
+                ang = need >= ang ? need : Mathf.MoveTowards(ang, need, Ease(Release * dt));
                 pushed = 0f;
                 if (ang > 0.01f)
                 {
@@ -1791,7 +1816,7 @@ namespace SecondFace.Game.People
             if (upper == null || lower == null || hand == null) return;
             var (need, dir) = Need(upper, lower, hand, Margin);
             if (need > 0f) axis = dir;
-            angle = need >= angle ? need : Mathf.MoveTowards(angle, need, Release * dt);
+            angle = need >= angle ? need : Mathf.MoveTowards(angle, need, Ease(Release * dt));
             if (angle <= 0.01f) return;
             upper.rotation = Quaternion.AngleAxis(angle, axis) * upper.rotation;
             // a second look: bringing the elbow out can leave the hand in, or the other way round

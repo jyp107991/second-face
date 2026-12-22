@@ -26,8 +26,8 @@
  ],
  "facing": "first",
  "travel_m": [
-  0.198,
-  -0.218
+  0.199,
+  -0.217
  ],
  "root_note": "travels 0.29 m: apply as root motion",
  "closed": false,
@@ -68,9 +68,9 @@
   "LeftWristTwist": {
    "rest_lcl_quat": [
     1.0,
-    -0.0,
     0.0,
-    -0.0
+    0.0,
+    0.0
    ],
    "mode": "straight",
    "into": [
@@ -83,7 +83,7 @@
   "RightWristTwist": {
    "rest_lcl_quat": [
     1.0,
-    0.0,
+    -0.0,
     0.0,
     -0.0
    ],
@@ -146,10 +146,10 @@
  "root_basis": "take",
  "chain": "step_guardin_f_14427",
  "frame": {
-  "yaw_deg": 185.804,
+  "yaw_deg": 185.64,
   "origin_m": [
-   0.134,
-   0.4037
+   0.133,
+   0.4009
   ],
   "ref": "step_guardin_f_14427",
   "note": "origin and +Z: the step's own first-key centre of mass and body orientation",
@@ -179,10 +179,30 @@
    ]
   },
   "held_keys": 45,
-  "max_shift_cm": 2.09,
+  "max_shift_cm": 1.87,
   "out_of_reach_keys": 0,
-  "foot_pitched_keys": 3,
-  "foot_pitched_max_deg": 1.8,
+  "foot_pitched_keys": 1,
+  "foot_pitched_max_deg": 0.1,
+  "pivots": {
+   "Left": {
+    "0-9": {
+     "u": 1.0,
+     "reach_cm": 1.87,
+     "rolloff_key": 7,
+     "rolloff_to": "ball"
+    },
+    "19-25": {
+     "u": 0.0,
+     "reach_cm": 0.52
+    }
+   },
+   "Right": {
+    "0-25": {
+     "u": 0.7,
+     "reach_cm": 0.22
+    }
+   }
+  },
   "second_pass": {
    "stances": {
     "Left": [
@@ -205,8 +225,31 @@
    "held_keys": 43,
    "max_shift_cm": 0.0,
    "out_of_reach_keys": 0,
-   "foot_pitched_keys": 0,
-   "foot_pitched_max_deg": 0.0
+   "foot_pitched_keys": 1,
+   "foot_pitched_max_deg": 0.0,
+   "pivots": {
+    "Left": {
+     "0-9": {
+      "u": 1.0,
+      "reach_cm": 0.0,
+      "rolloff_key": 7,
+      "rolloff_to": "ball",
+      "from_capture": true
+     },
+     "19-25": {
+      "u": 0.0,
+      "reach_cm": 0.0,
+      "from_capture": true
+     }
+    },
+    "Right": {
+     "0-25": {
+      "u": 0.7,
+      "reach_cm": 0.0,
+      "from_capture": true
+     }
+    }
+   }
   },
   "third_pass": {
    "stances": {
@@ -231,7 +274,151 @@
    "max_shift_cm": 0.0,
    "out_of_reach_keys": 0,
    "foot_pitched_keys": 0,
-   "foot_pitched_max_deg": 0.0
+   "foot_pitched_max_deg": 0.0,
+   "pivots": {
+    "Left": {
+     "0-9": {
+      "u": 1.0,
+      "reach_cm": 0.0,
+      "rolloff_key": 7,
+      "rolloff_to": "ball",
+      "from_capture": true
+     },
+     "19-25": {
+      "u": 0.0,
+      "reach_cm": 0.0,
+      "from_capture": true
+     }
+    },
+    "Right": {
+     "0-25": {
+      "u": 0.7,
+      "reach_cm": 0.0,
+      "from_capture": true
+     }
+    }
+   }
   }
- }
+ },
+ "collar": {
+  "db": "cmu",
+  "set": "f",
+  "R": [
+   -13.4,
+   -2.6
+  ],
+  "mirrored": false,
+  "flags": {
+   "L0": true,
+   "anchor": true,
+   "rhythm": true
+  },
+  "subject": "CMU 144",
+  "take": null,
+  "S": {
+   "Left": [
+    0.0,
+    0.0
+   ],
+   "Right": [
+    0.0,
+    0.0
+   ]
+  },
+  "note": "no girdle channel: S = 0 after L0",
+  "l0": {
+   "L": {
+    "before_deg": 22.446,
+    "turned_deg": 7.446
+   },
+   "R": {
+    "before_deg": 22.617,
+    "turned_deg": 7.617
+   }
+  },
+  "rhythm": {
+   "k_deg_per_deg": 0.057143,
+   "ht0_deg": 15.0,
+   "source": "Ludewig et al. 2009, JBJS Am 91(2):378-389"
+  },
+  "offset": {
+   "Left": [
+    -13.4,
+    -2.6
+   ],
+   "Right": [
+    -13.4,
+    -2.6
+   ]
+  },
+  "anchor_applied": true,
+  "rhythm_g": {
+   "Left": {
+    "p50": 0.0,
+    "p98": 4.895
+   },
+   "Right": {
+    "p50": 0.19,
+    "p98": 0.597
+   }
+  },
+  "rhythm_final_hand_shift_cm": {
+   "Left": {
+    "p50": 0.0,
+    "p98": 0.0
+   },
+   "Right": {
+    "p50": 0.0,
+    "p98": 0.0
+   }
+  }
+ },
+ "head_rebase": {
+  "applied": true,
+  "how": "subject 144's offset: the SVD mean of its 11 passing rests",
+  "source": "subject",
+  "subject": "144",
+  "rests": [
+   "144_07 base 0.0-0.6 s (-33.2/-4.7/-2.8 deg)",
+   "144_07 end 19.5-20.4 s (-26.4/-22.6/-1.4 deg)",
+   "144_08 start 0.0-1.0 s (-33.2/+17.6/+2.5 deg)",
+   "144_08 end 24.008-25.008 s (-36.4/+6.4/-0.7 deg)",
+   "144_13 base 0.0-0.7 s (-31.8/-16.7/-3.5 deg)",
+   "144_13 end 15.217-16.217 s (-25.9/-15.4/-3.9 deg)",
+   "144_20 base 0.0-0.9 s (-28.4/+4.1/-0.4 deg)",
+   "144_21 base 0.0-0.8 s (-27.8/-23.4/-2.8 deg)",
+   "144_21 end 15.083-16.083 s (-25.8/-16.8/-7.2 deg)",
+   "144_26 base 0.0-0.6 s (-37.6/+10.3/+1.2 deg)",
+   "144_27 start 0.0-1.0 s (-37.5/+15.5/+1.8 deg)"
+  ],
+  "rejected": [
+   "144_27 end 21.125-22.125 s (-32.5/-31.1/-7.5 deg): the head turned -31.1 deg on the chest (over 31)"
+  ],
+  "criterion": "standing at rest throughout (head_rebase.standing); square: the head turned at most 31 deg on the chest; level: its pitch on the chest within -41.6..+9.3 deg (the calibration windows' -37.6..+5.3, widened by 4)",
+  "level": {
+   "range_deg": [
+    -41.6,
+    9.3
+   ],
+   "tolerance_deg": 4.0,
+   "windows": [
+    "144_13 0-0.7 s: -31.8",
+    "144_20 0-0.9 s: -28.4",
+    "144_21 0-0.8 s: -27.8",
+    "144_07 0-0.6 s: -33.2",
+    "144_26 0-0.6 s: -37.6",
+    "141_14 0-1 s: -25.7",
+    "113_13 0-0.8 s: +5.3",
+    "79_96 0-1.5 s: -22.6",
+    "80_03 10-11 s: -26.8"
+   ]
+  },
+  "offset_on_chest_deg": {
+   "pitch": -31.52,
+   "yaw": -4.54,
+   "roll": -1.99
+  },
+  "rule": "Head' = Head B^T, B the head on the UpperChest over the rest(s) (SVD mean), as combat_states.per_frame"
+ },
+ "stance_width": {"schema": "b107.stance.v1", "source": "own-actor playback (StanceWidthBuild.Capture, Unity 6000.3.27f1): Assets/SecondFace/Combat/Motion/step_guardin_f_14427_mir.fbx, .fbx 2f4e35a3df50b984, .meta 3e98e0df77c04234, 26 keys; weight: own hipsN, B79 (1) band", "humanScale_own": 0.891268075, "tn": [0.0, 0.04, 0.08, 0.12, 0.16, 0.2, 0.24, 0.28, 0.32, 0.36, 0.4, 0.44, 0.48, 0.52, 0.56, 0.6, 0.64, 0.68, 0.72, 0.76, 0.8, 0.84, 0.88, 0.92, 0.96, 1.0], "wL": [0.1713132, 0.177212, 0.1842533, 0.1897093, 0.1911695, 0.1901113, 0.1890501, 0.1882768, 0.1882892, 0.1887743, 0.1932387, 0.2093302, 0.2277097, 0.2532258, 0.28081, 0.3067929, 0.328779, 0.3390543, 0.3353881, 0.3180944, 0.2970321, 0.2745006, 0.2535891, 0.2362609, 0.2212042, 0.208846], "wR": [-0.0834733, -0.0788725, -0.0730317, -0.0677999, -0.0659744, -0.066615, -0.0672996, -0.0676292, -0.0677797, -0.0687947, -0.0729365, -0.0809111, -0.0913629, -0.1034438, -0.1171216, -0.1329987, -0.1519971, -0.174182, -0.199478, -0.2280438, -0.2575134, -0.286055, -0.3127906, -0.3361166, -0.3545467, -0.3698043], "w": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]}
 }

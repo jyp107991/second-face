@@ -18,8 +18,8 @@ namespace SecondFace.EditorTools
     /// (HumanMotionGateTests.TheCapturedClipsLoopAsTheirSidecarsSay).
     /// The avatar each clip is retargeted from is built from the clip's own file whenever the file changes, with the
     /// Humanoid hand on the hand bone itself (<see cref="Mapped"/>, <see cref="OnPreprocessModel"/>), and its T-pose stood on
-    /// the take's floor as the actor stands there (<see cref="TakeStance"/>, version 13); the take keeps its own height over
-    /// that floor (Root Transform Position Y: Original).
+    /// the take's floor as the actor stands there (<see cref="TakeStance"/>, version 13, stamp <see cref="Rule"/>); the take
+    /// keeps its own height over that floor (Root Transform Position Y: Original).
     /// </summary>
     public sealed class MotionImportPostprocessor : AssetPostprocessor
     {
@@ -54,7 +54,8 @@ namespace SecondFace.EditorTools
         };
 
         /// <summary>Configured for these bytes: stood on the take's floor, or (" seated") a take with no standing stance, its
-        /// T-pose kept and its height read from the feet as before.</summary>
+        /// T-pose kept and its height read from the feet as before. (Unity folds a long userData over two lines in the .meta,
+        /// "stood-3 &lt;hash&gt;" then "seated"; read back it is the one string.)</summary>
         private static bool Done(string userData, string stamp) => userData == stamp || userData == stamp + " seated";
 
         public static bool Seated(ModelImporter imp) => imp.userData != null && imp.userData.EndsWith(" seated");
@@ -68,10 +69,19 @@ namespace SecondFace.EditorTools
         private static bool MappedAsWanted(HumanDescription hd) =>
             hd.human != null && hd.human.Length == Mapped.Length && hd.human.All(h => h.boneName == h.humanName && Mapped.Contains(h.humanName));
 
+        /// <summary>The configuration's stamp: the rule it was stood by and the file's bytes (SHA-256). "stood-3" (Rule A,
+        /// 2026-12-20): the take measured on its own keys, an uncompressed copy (<see cref="TakeStance.Measure"/>); "stood-2"
+        /// measured it on the clip's compressed samples. A new rule changes the stamp, so <see cref="ConfigureAll"/> stands
+        /// every clip again by it and the committed .meta files carry it; the importer's version (<see cref="GetVersion"/>)
+        /// is kept, since the stamp, not the version, decides when a clip is configured again, and a changed .meta
+        /// reimports its clip on any machine (MotionImportTests.EveryClipIsConfiguredFromItsOwnTPoseWithTheHandsOnTheHandBones
+        /// checks every clip's stamp).</summary>
+        public const string Rule = "stood-3";
+
         private static string Stamp(string path)
         {
             using var sha = System.Security.Cryptography.SHA256.Create();
-            return "stood-2 " + System.BitConverter.ToString(sha.ComputeHash(File.ReadAllBytes(path))).Replace("-", "").ToLowerInvariant();
+            return Rule + " " + System.BitConverter.ToString(sha.ComputeHash(File.ReadAllBytes(path))).Replace("-", "").ToLowerInvariant();
         }
 
         private void OnPreprocessModel()
@@ -160,10 +170,17 @@ namespace SecondFace.EditorTools
         }
 
         /// <summary>Every clip whose configuration is not yet its file's T-pose and mapping (a batch run's first step: the
-        /// editor's delayed calls do not run before -executeMethod or the tests).</summary>
-        public static int ConfigureAll() =>
-            Directory.GetFiles("Assets/SecondFace/Motion/", "*.fbx").Concat(Directory.GetFiles(CombatImportPostprocessor.MotionDir, "*.fbx"))
+        /// editor's delayed calls do not run before -executeMethod or the tests), then, in the same call and after every clip is
+        /// imported, everything built from the clips and their sidecars (<see cref="LocomotionBuild.Derive"/>: Pace.Clips.g.cs,
+        /// the people's controller, the record of contact), so no run after it reads a derived asset left behind its clips.
+        /// Returns how many clips were configured.</summary>
+        public static int ConfigureAll()
+        {
+            var n = Directory.GetFiles("Assets/SecondFace/Motion/", "*.fbx").Concat(Directory.GetFiles(CombatImportPostprocessor.MotionDir, "*.fbx"))
                 .Select(p => p.Replace('\\', '/')).Count(Configure);
+            LocomotionBuild.Derive();
+            return n;
+        }
 
         private void OnPreprocessAnimation()
         {
