@@ -56,16 +56,18 @@ namespace SecondFace.Game.World
             yield return Read("places.json", b => places = System.Text.Encoding.UTF8.GetString(b));
             yield return Read("roads.json", b => roads = System.Text.Encoding.UTF8.GetString(b));
             if (Error != null) { _loading = false; Debug.LogError($"WorldService: {Error}"); yield break; }
+            var watch = System.Diagnostics.Stopwatch.StartNew(); var took = "";
+            void Took(string what) { took += $" {what} {watch.ElapsedMilliseconds}"; watch.Restart(); }
             Control = ControlMap.Read(control);
             Style = StyleMap.Read(style);
-            Layout = WorldLayout.Read(places, roads);
-            Gen = new TerrainGen(Control, Layout, Style);
-            Roads = new RoadStrips(Layout);
-            Water = new WorldWater(Gen, Layout);
-            Scatter = new WorldScatter(Control, Layout) { Water = Water };
-            Details = new WorldDetails(Control, Layout) { Water = Water };
+            Layout = WorldLayout.Read(places, roads); Took("read");
+            Gen = new TerrainGen(Control, Layout, Style); Took("ground");
+            Roads = new RoadStrips(Layout); Took("roads");
+            Water = new WorldWater(Gen, Layout); Took("water");
+            Scatter = new WorldScatter(Control, Layout) { Water = Water }; Took("props");
+            Details = new WorldDetails(Control, Layout) { Water = Water }; Took("growth");
             _loading = false;
-            Debug.Log($"WorldService: control {Control.Width}x{Control.Height} at {Control.MetresPerTexel} m, {Layout.Places.Count} places, {Layout.Roads.Count} roads");
+            Debug.Log($"WorldService: control {Control.Width}x{Control.Height} at {Control.MetresPerTexel} m, {Layout.Places.Count} places, {Layout.Roads.Count} roads; ms:{took}");
         }
         private bool _loading;
 
