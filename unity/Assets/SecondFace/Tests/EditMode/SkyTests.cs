@@ -75,11 +75,70 @@ namespace SecondFace.Tests
         public void ANightIsNoBrighterForAGuardThanInThePicture()
         {
             var night = Sky.At(23.5, WeatherKind.Clear);
-            Assert.That(night.LightIntensity, Is.LessThan(0.5f), "the moon's, not the sun's");
+            Assert.That(night.LightIntensity, Is.LessThan(0.8f), "the moon's, not the sun's");
             Assert.That(night.EyeLight, Is.LessThanOrEqualTo(night.LightIntensity)); Assert.That(night.EyeSky, Is.LessThanOrEqualTo(night.AmbientSky.Luma), "what the player sees by is never less than what a guard does");
             Assert.That(Stealth.Light(night.EyeLight, false, night.EyeSky, 0), Is.EqualTo(0.12).Within(0.02), "dark enough to sneak");
             var noon = Sky.At(12, WeatherKind.Clear);
             Assert.That(noon.EyeLight, Is.EqualTo(noon.LightIntensity).Within(1e-4f)); Assert.That(noon.EyeSky, Is.EqualTo(noon.AmbientSky.Luma).Within(0.01f), "by day they are one");
+        }
+
+        /// <summary>What a phone shows of a linear colour, 0 to 255 a channel: the game's look (LookBuild: exposure +0.25, contrast 12 about mid grey in
+        /// LogC, saturation 10) and the ACES curve URP draws on Vulkan. The editor's OpenGL path has no grading, so its pictures are lighter at night
+        /// than the phone's, where dark tones fall by half and the darkest go to nothing.</summary>
+        private static (double r, double g, double b) Phone(Rgb light, double ar, double ag, double ab)
+        {
+            double Contrast(double v)
+            {
+                const double cut = 0.011361, a = 5.555556, b = 0.047996, c = 0.244161, d = 0.386036, e = 5.301883, f = 0.092819, mid = 0.4135884;
+                v *= Math.Pow(2, 0.25);
+                var l = ((v > cut ? c * Math.Log10(a * v + b) + d : e * v + f) - mid) * 1.12 + mid;
+                return Math.Max(0, l > e * cut + f ? (Math.Pow(10, (l - d) / c) - b) / a : (l - f) / e);
+            }
+            double Curve(double v) => (v * (v + 0.0245786) - 0.000090537) / (v * (0.983729 * v + 0.4329510) + 0.238081);
+            double Shown(double l) { l = Math.Clamp(l, 0, 1); return 255 * (l <= 0.0031308 ? l * 12.92 : 1.055 * Math.Pow(l, 1 / 2.4) - 0.055); }
+            double r = Contrast(light.R * ar), g = Contrast(light.G * ag), b = Contrast(light.B * ab);
+            var y = 0.2126729 * r + 0.7151522 * g + 0.072175 * b;
+            r = Math.Max(0, y + (r - y) * 1.1); g = Math.Max(0, y + (g - y) * 1.1); b = Math.Max(0, y + (b - y) * 1.1);
+            double x = Curve(0.59719 * r + 0.35458 * g + 0.04823 * b), k = Curve(0.07600 * r + 0.90834 * g + 0.01566 * b), z = Curve(0.02840 * r + 0.13383 * g + 0.83777 * b);
+            return (Shown(1.60475 * x - 0.53108 * k - 0.07367 * z), Shown(-0.10208 * x + 1.10813 * k - 0.00605 * z), Shown(-0.00327 * x - 0.07276 * k + 1.07602 * z));
+        }
+
+        /// <summary>The ground on a phone (albedo .25 .22 .18, an ordinary earth): its brightness where the sun or the moon falls, and where only the sky does.</summary>
+        private static (double lit, double shade) GroundOnAPhone(SkyLook l)
+        {
+            double Luma((double r, double g, double b) c) => 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;
+            return (Luma(Phone(l.AmbientSky + l.LightColour * (l.LightIntensity * l.LightY), 0.25, 0.22, 0.18)), Luma(Phone(l.AmbientSky, 0.25, 0.22, 0.18)));
+        }
+
+        [Test]
+        public void TheGroundReadsOnAPhoneAtEveryHourInEveryWeatherAndUnderground()
+        {
+            // the numbers are the phone's: a moonlit ground of the first night build came out at 28 24 34 on Vulkan, and nobody on it could be seen
+            var dark = Phone(new Rgb(0, 0, 0), 1, 1, 1);
+            Assert.That(dark.r + dark.g + dark.b, Is.LessThan(3), "black is black");
+            var grey = Phone(new Rgb(0.18f, 0.18f, 0.18f), 1, 1, 1);
+            Assert.That(grey.r, Is.EqualTo(grey.b).Within(1.5), "grey stays grey"); Assert.That(grey.g, Is.InRange(90, 125), "mid grey stays mid grey");
+            foreach (var w in Weather.Kinds)
+            {
+                double least = 999, least2 = 999;
+                for (var h = 0.0; h < 24; h += 0.5)
+                {
+                    var l = Sky.At(h, w); var (lit, shade) = GroundOnAPhone(l);
+                    var rough = w == WeatherKind.Storm && Sky.Sun(h).elevation < 0;
+                    Assert.That(lit, Is.GreaterThanOrEqualTo(rough ? 45 : 55), $"{w} at {h:0.0} h, in the light");
+                    Assert.That(shade, Is.GreaterThanOrEqualTo(rough ? 20 : 25), $"{w} at {h:0.0} h, in shadow");
+                    least = Math.Min(least, lit); least2 = Math.Min(least2, shade);
+                }
+                TestContext.WriteLine($"{w}: the ground on a phone never under {least:0} in the light, {least2:0} in shadow");
+            }
+            for (var lit = 0f; lit <= 1f; lit += 0.25f)
+            {
+                var (a, b) = GroundOnAPhone(Sky.Below(lit));
+                TestContext.WriteLine($"underground, lit {lit:0.00}: {a:0}, {b:0} in shadow");
+                Assert.That(a, Is.GreaterThanOrEqualTo(55), $"under the ground, lit {lit}"); Assert.That(b, Is.GreaterThanOrEqualTo(25), $"under the ground, lit {lit}, in shadow");
+            }
+            var night = Phone(Sky.At(0, WeatherKind.Clear).AmbientSky, 0.25, 0.22, 0.18);
+            Assert.That(night.b, Is.GreaterThan(night.r * 1.3), "the night is blue");
         }
 
         [Test]

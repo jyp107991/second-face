@@ -39,14 +39,16 @@ namespace SecondFace.EditorTools
 
         /// <summary>A ground surface's material on SecondFace/Ground from the library key and how much of it is gone;
         /// <paramref name="raise"/> 0 for a floor laid in its place, indoors and in a cell: it writes its depth (the sky is drawn
-        /// wherever none is, and was, over every open floor of a district in a cell); outside it is lifted over the terrain.</summary>
-        private static Material Surface(string key, float decay, float raise = 1f)
+        /// wherever none is, and was, over every open floor of a district in a cell); outside it is lifted over the terrain.
+        /// <paramref name="sky"/>: seen in the light of the hour (a tower's top, a roof, a room with its roof off), not in a shelter's or a mine's.</summary>
+        private static Material Surface(string key, float decay, float raise = 1f, bool sky = false)
         {
             var shader = Shader.Find("SecondFace/Ground");
             var lib = TextureLibrary.Load();
             if (shader == null || !lib.TryGetValue(key, out var e)) { Debug.LogWarning($"PlaceBuilder: no ground surface {key}"); return null; }
             // (its own by what is gone: one material for all was as the last place built left it)
-            var path = $"{TerrainLayerLibrary.Dir}/Ground_{key}_{Mathf.RoundToInt(decay * 100)}{(raise > 0f ? "" : "_in")}.mat";
+            var pale = (raise > 0f || sky) && key is "concrete" or "concrete_wall" or "tiles";
+            var path = $"{TerrainLayerLibrary.Dir}/Ground_{key}_{Mathf.RoundToInt(decay * 100)}{(raise > 0f ? "" : pale ? "_up" : "_in")}.mat";
             var m = AssetDatabase.LoadAssetAtPath<Material>(path);
             if (m == null) { m = new Material(shader); AssetDatabase.CreateAsset(m, path); }
             if (m.shader != shader) m.shader = shader;
@@ -60,7 +62,10 @@ namespace SecondFace.EditorTools
             m.SetFloat("_Laid", raise > 0f ? 0f : 1f);
             foreach (var pass in new[] { "DepthOnly", "DepthNormals" }) m.SetShaderPassEnabled(pass, raise <= 0f);
             m.SetColor("_Mean", DressTextures.Mean(key));
-            m.SetFloat("_Lift", u.Lift); m.SetFloat("_Calm", u.Calm); m.SetFloat("_Turn", u.Turn);
+            // (under the sun and a phone's contrast the pale laid floors went to a bluish white, like snow, with everything on them lost in it: out
+            // there they are a quarter darker and a little warm; under a roof they need all they give back)
+            m.SetColor("_Tint", pale ? new Color(1.04f, 1f, 0.92f) : Color.white);
+            m.SetFloat("_Lift", u.Lift * (pale ? 0.74f : 1f)); m.SetFloat("_Calm", u.Calm); m.SetFloat("_Turn", u.Turn);
             m.SetFloat("_Slab", u.Slab); m.SetFloat("_Joint", u.Joint); m.SetFloat("_Cracks", u.Cracks);
             m.SetFloat("_Stains", u.Stains); m.SetFloat("_Patches", u.Patches); m.SetFloat("_Weeds", raise > 0f ? u.Weeds : 0f);
             // (no wind lays dust indoors as it does in a street)

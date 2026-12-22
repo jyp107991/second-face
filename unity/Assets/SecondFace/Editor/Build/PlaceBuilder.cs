@@ -431,9 +431,9 @@ namespace SecondFace.EditorTools
             var ground = Child(parent, "ground");
             foreach (var floor in plan.Ground.Where(g => g != null && g != "water").Distinct().OrderBy(g => g, StringComparer.Ordinal))
             {
-                GroundPatch(ground, plan, region, dress, cell != null, floor, $"{meshDir}/{prefix}ground_{floor}.asset", stored, rng);
+                GroundPatch(ground, plan, region, dress, cell != null, floor, $"{meshDir}/{prefix}ground_{floor}.asset", stored, rng, cell is { Below: false });
                 // (the maps draw a railway as grating: it lies on ballast)
-                if (floor == "grate" && region != null && region.Tracks.Count > 0) GroundPatch(ground, plan, region, dress, cell != null, floor, $"{meshDir}/{prefix}ground_ballast.asset", stored, rng, true);
+                if (floor == "grate" && region != null && region.Tracks.Count > 0) GroundPatch(ground, plan, region, dress, cell != null, floor, $"{meshDir}/{prefix}ground_ballast.asset", stored, rng, cell is { Below: false }, true);
             }
             Indoors(ground, plan, dress, (region?.Look.Damp ?? 0f) * 0.6f, meshDir, prefix, stored, region);
 
@@ -1135,7 +1135,7 @@ namespace SecondFace.EditorTools
 
         /// <summary>One floor of the open ground: a region's in its look's surface, the Sallow's as it was drawn. Natural ground
         /// is blurred into the country round it (in a cell there is none: whole tiles), paving is whole tiles.</summary>
-        private static void GroundPatch(Transform ground, PlacePlan plan, RegionKit.Region region, PlaceDress dress, bool cell, string floor, string path, HashSet<string> stored, Hasher rng, bool ballast = false)
+        private static void GroundPatch(Transform ground, PlacePlan plan, RegionKit.Region region, PlaceDress dress, bool cell, string floor, string path, HashSet<string> stored, Hasher rng, bool sky, bool ballast = false)
         {
             var natural = GroundEdge.Loose(floor, region == null);
             string key;
@@ -1158,7 +1158,7 @@ namespace SecondFace.EditorTools
             if (mesh == null) return;
             // (in a cell it is the only ground there is: whole, and in the depth, or what lies under it is drawn over it, as a tower's
             // top was over every roof's floor)
-            var mat = cell ? Surface(key, 0f, 0f) : Surface(key, floor switch { "concrete" => region == null ? 0.5f : 0.3f, "rubble" when region != null => 0.2f, "asphalt" => 0.25f, _ => 0f });
+            var mat = cell ? Surface(key, 0f, 0f, sky) : Surface(key, floor switch { "concrete" => region == null ? 0.5f : 0.3f, "rubble" when region != null => 0.2f, "asphalt" => 0.25f, _ => 0f });
             if (mat == null) return;
             var go = Child(ground, ballast ? "ground_ballast" : $"ground_{floor}").gameObject;
             go.AddComponent<MeshFilter>().sharedMesh = Store(path, mesh, stored);

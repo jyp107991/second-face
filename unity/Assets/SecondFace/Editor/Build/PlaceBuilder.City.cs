@@ -123,7 +123,7 @@ namespace SecondFace.EditorTools
                 var mesh = cell == null && GroundEdge.Loose(floor, false, city.Style.Lawns) ? Ground(plan, floor, edge, fields)
                     : TilePatch(plan, floor, Joined(fields, edge, floor, cell != null), k => plan.RoomAt[k] >= 0 || city.Wet[k]);
                 if (mesh == null) continue;
-                var mat = cell != null ? Surface(key, 0f, 0f) : Surface(key, floor == "rubble" ? 0.3f : floor == "asphalt" ? 0.15f : 0f);
+                var mat = cell != null ? Surface(key, 0f, 0f, !cell.Below) : Surface(key, floor == "rubble" ? 0.3f : floor == "asphalt" ? 0.15f : 0f);
                 if (mat == null) continue;
                 var go = Child(ground, $"ground_{floor}").gameObject;
                 go.AddComponent<MeshFilter>().sharedMesh = Store($"{meshDir}/{prefix}ground_{floor}.asset", mesh, stored);
@@ -248,12 +248,13 @@ namespace SecondFace.EditorTools
         private static void Indoors(Transform ground, PlacePlan plan, PlaceDress dress, float damp, string meshDir, string prefix, HashSet<string> stored, RegionKit.Region region = null)
         {
             var fields = Fields(plan, dress, damp, new Hasher(1300)); var edge = GroundEdge.Indoors(plan);
+            var sky = PlaceCells.For(plan.Id) is not { Below: true };   // (a room is seen with its roof off, in the light of the hour)
             // (earth and rubble inside are the country's own, as outside)
             string Key(string f) => GroundEdge.Loose(f, false) && region != null && region.Look.Ground.TryGetValue(f, out var own) && own != null ? own : CityGroundKeys[f];
             foreach (var floor in plan.Rooms.SelectMany(r => plan.Floored(r).Select(f => f.Floor)).Where(PlacePlan.Sheeted).Distinct().OrderBy(f => f, StringComparer.Ordinal))
             {
                 var mesh = Patch($"inside_{floor}", plan.Rooms.SelectMany(r => plan.Floored(r).Where(f => f.Floor == floor).Select(f => (f.X0, f.Z0, f.X1, f.Z1, FloorTop(r)))), Joined(fields, edge, floor, true));
-                var mat = mesh != null ? Surface(Key(floor), 0f, 0f) : null;
+                var mat = mesh != null ? Surface(Key(floor), 0f, 0f, sky) : null;
                 if (mat == null) { Debug.LogError($"PlaceBuilder: {plan.Id}: no surface for the rooms' {floor}: their floor is open"); continue; }
                 var go = Child(ground, $"inside_{floor}").gameObject;
                 go.AddComponent<MeshFilter>().sharedMesh = Store($"{meshDir}/{prefix}inside_{floor}.asset", mesh, stored);
