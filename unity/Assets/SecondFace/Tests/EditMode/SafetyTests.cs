@@ -28,7 +28,10 @@ namespace SecondFace.Tests
             Assert.That(Now(saves.Read("auto")).State.Minutes, Is.EqualTo(200));
             var whole = File.ReadAllText(At("auto.json"));
             // the power goes while it is written: half a file, an empty one, none at all between the two moves
-            foreach (var cut in new[] { whole.Substring(0, whole.Length / 2), "" })
+            // (cut where something inside it closes, it ends as a whole one does)
+            var inner = whole.Substring(0, whole.LastIndexOf('}', whole.Length - 2) + 1);
+            Assert.That(inner, Does.EndWith("}"));
+            foreach (var cut in new[] { whole.Substring(0, whole.Length / 2), inner, "" })
             {
                 File.WriteAllText(At("auto.json"), cut);
                 Assert.That(Now(saves.Read("auto")).State.Minutes, Is.EqualTo(100), "the one before is read");
@@ -42,6 +45,13 @@ namespace SecondFace.Tests
             Assert.That(Now(saves.Read("auto")).State.Minutes, Is.EqualTo(300));
             File.WriteAllText(At("auto.json"), "");
             Assert.That(Now(saves.Read("auto")).State.Minutes, Is.EqualTo(100));
+        }
+
+        [Test]
+        public void AWholeSaveIsKnownFromACutOne()
+        {
+            Assert.That(SaveManager.Whole("{\"a\":{\"b\":[1,2]},\"c\":\"}\\\"}\"}"), Is.True);
+            foreach (var cut in new[] { null, "", "{", "{\"a\":{\"b\":[1,2]}", "{\"a\":\"}", "{\"a\":1}}", "[1]" }) Assert.That(SaveManager.Whole(cut), Is.False, cut);
         }
 
         [Test]

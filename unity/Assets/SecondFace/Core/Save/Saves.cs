@@ -46,23 +46,13 @@ namespace SecondFace.Core.Save
                 var bytes = new System.Text.UTF8Encoding(false).GetBytes(v);
                 f.Write(bytes, 0, bytes.Length); f.Flush(true);
             }
-            if (Whole(path)) { if (System.IO.File.Exists(OldOf(k))) System.IO.File.Delete(OldOf(k)); System.IO.File.Move(path, OldOf(k)); }
+            if (System.IO.File.Exists(path) && SaveManager.Whole(System.IO.File.ReadAllText(path))) { if (System.IO.File.Exists(OldOf(k))) System.IO.File.Delete(OldOf(k)); System.IO.File.Move(path, OldOf(k)); }
             else if (System.IO.File.Exists(path)) System.IO.File.Delete(path);
             System.IO.File.Move(tmp, path);
             return Task.CompletedTask;
         }
 
         private string OldOf(string k) => PathOf(k) + ".old";
-
-        /// <summary>The file is there to its end (a JSON object's last brace).</summary>
-        private static bool Whole(string path)
-        {
-            if (!System.IO.File.Exists(path)) return false;
-            using var f = System.IO.File.OpenRead(path);
-            if (f.Length < 2) return false;
-            f.Seek(-1, System.IO.SeekOrigin.End);
-            return f.ReadByte() == '}';
-        }
 
         public Task<string> Previous(string k) => Task.FromResult(System.IO.File.Exists(OldOf(k)) ? System.IO.File.ReadAllText(OldOf(k)) : null);
 
@@ -158,6 +148,23 @@ namespace SecondFace.Core.Save
             return file;
         }
 
+        /// <summary>A save is there to its end: its object closes with its last character, and not before. (A file cut short can end in a
+        /// closing brace of something inside it.)</summary>
+        public static bool Whole(string raw)
+        {
+            if (string.IsNullOrEmpty(raw) || raw[0] != '{') return false;
+            var depth = 0; var text = false;
+            for (var i = 0; i < raw.Length; i++)
+            {
+                var c = raw[i];
+                if (text) { if (c == '\\') i++; else if (c == '"') text = false; }
+                else if (c == '"') text = true;
+                else if (c is '{' or '[') depth++;
+                else if (c is '}' or ']' && --depth == 0) return i == raw.Length - 1;
+            }
+            return false;
+        }
+
         /// <summary>A slot's save; the one before it when it was cut short as it was written (not when it is a newer game's: that
         /// one is whole, and says so).</summary>
         public async Task<SaveFile> Read(string slot)
@@ -167,7 +174,7 @@ namespace SecondFace.Core.Save
             if (raw != null)
             {
                 try { return Parse(raw); }
-                catch (InvalidDataException e) when (raw.Length == 0 || raw[raw.Length - 1] != '}') { broken = e; }
+                catch (InvalidDataException e) when (!Whole(raw)) { broken = e; }
             }
             var before = await _backend.Previous(slot);
             if (before != null) return Parse(before);
