@@ -148,8 +148,9 @@ overpass = {
     },
     'npcs': [
         {'def': 'npc_rd_01', 'x': 25, 'y': 20, 'facing': 2},
-        # Vasha goes to the city when the season closes there (B3.12: the Bridgeward booth); Wren is nowhere once she has hanged
-        {'def': 'npc_rd_02', 'x': 33, 'y': 20, 'facing': 3, 'if': {'not': {'flag': 'a2_spire_done'}}},
+        # Vasha goes to the city when the season closes there (B3.12: the Bridgeward booth), and is at Shale's wells while the
+        # tithe is unanswered; Wren is nowhere once she has hanged
+        {'def': 'npc_rd_02', 'x': 33, 'y': 20, 'facing': 3, 'if': {'all': [{'not': {'flag': 'a2_spire_done'}}, {'not': {'all': [{'flag': 'tribute_day'}, {'not': {'flag': 'tribute_resolved'}}]}}]}},
         {'def': 'npc_rd_03', 'x': 29, 'y': 34, 'facing': 2, 'if': {'all': [{'not': {'inParty': 'npc_rd_03'}}, {'not': {'flag': 'wren_hanged'}}]}},
         {'def': 'npc_rd_05', 'x': 11, 'y': 26, 'facing': 1},
         {'def': 'npc_rd_06', 'x': 29, 'y': 36, 'facing': 2},

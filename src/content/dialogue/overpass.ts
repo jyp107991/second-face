@@ -87,7 +87,9 @@ export const d_rd_brindle: DialogueDef = {
 export const d_rd_kessler: DialogueDef = {
   id: 'd_rd_kessler', owner: 'npc_rd_01',
   start: [
-    { if: { flag: 'vasha_coup_agreed', eq: true }, node: 'intro_or_coup' },
+    // (not while Vasha is away at Shale's wells: she has to be here to walk in behind the player)
+    { if: { all: [{ flag: 'vasha_coup_agreed', eq: true }, { not: { all: [{ flag: 'tribute_day' }, { not: { flag: 'tribute_resolved' } }] } }] }, node: 'intro_or_coup' },
+    { if: { all: [{ flag: 'rd_kessler_met' }, { flag: 'tribute_resolved' }, { not: { knows: 'kessler_tribute_told' } }] }, node: 'tribute_after' },
     { if: HAVE_MAP, node: 'after' },
     { if: { flag: 'rd_kessler_met' }, node: 'again' },
     { node: 'intro' },
@@ -114,12 +116,19 @@ export const d_rd_kessler: DialogueDef = {
       text: 'Ask. I\'ll answer what\'s free. The rest has a price, like water.',
       again: 'What else? Free or priced, ask.',
       options: [
+        { id: 'kessler.cut.again', text: 'A man died at a door in the salt cut. He came through here first.', if: { all: [{ not: { seen: 'kessler.cut' } }, { not: { knows: 'kessler_met_stranger' } }] }, next: 'cut' },
         { id: 'kessler.map', text: 'The map he carried. I want it.', if: { all: [{ not: HAVE_MAP }, { any: [{ knows: 'kessler_has_map' }, { knows: 'kessler_map_seen' }, { knows: 'map_sold' }, { knows: 'kessler_met_stranger' }] }] }, next: 'map' },
         { id: 'kessler.teo', text: 'You\'re holding Teo Marsh.', if: { all: [{ knows: 'teo_prisoner' }, { not: { flag: 'teo_freed' } }] }, next: 'teo' },
-        { id: 'kessler.tribute', text: 'Tribute Day. What do you take from Shale?', if: { any: [{ knows: 'tribute_due' }, { knows: 'shale_tribute' }] }, next: 'tribute', once: true },
+        { id: 'kessler.tribute', text: 'Tribute Day. What do you take from Shale?', if: { all: [{ any: [{ knows: 'tribute_due' }, { knows: 'shale_tribute' }] }, { not: { flag: 'tribute_resolved' } }] }, next: 'tribute', once: true },
+        { id: 'kessler.valve', text: 'The outlet on your tank is a bad weld. A minute with a wrench, and it\'s all in the sand.', if: { knows: 'tank_valve' }, next: 'valve', once: true },
         { id: 'kessler.who', text: 'Who are the Rust Dogs?', next: 'who', once: true },
         { text: 'I\'ll come back.', exit: true },
       ],
+    },
+    valve: {
+      text: '"Is it." He sits quite still and does the sum: the tank, the camp, the days. "You had the minute," he says. "You could have had it any time since you walked in, and you\'re telling me over a table." He sends a boy running for the man who welds. Then he puts two full skins in front of you, one at a time. "Fair. I don\'t say thank you. I write it down."',
+      effects: [{ give: 'c_water', count: 2 }, { trust: { npc: 'npc_rd_01', by: 10 } }, { memory: { npc: 'npc_rd_01', tag: 'told_the_valve', valence: 15 } }, { xp: 25 }],
+      options: [{ text: 'What else?', next: 'menu' }],
     },
     map: {
       text: 'Water for a paper. He said the paper was worth more than my camp, and I believed him, because a dying man doesn\'t lie about prices. I can\'t read it. Nobody here can. Vasha wants to sell it to the Tollmen. The Tollmen have already asked, which is why I haven\'t.',
@@ -129,7 +138,8 @@ export const d_rd_kessler: DialogueDef = {
         { id: 'kessler.price', text: 'Name a price.', next: 'price' },
         { id: 'kessler.wager', text: 'Play you for it. Dust. My stake against the paper.', if: { any: [{ item: 'tolls', count: 20 }, { item: 'w_bolt308' }] }, next: 'wager' },
         { id: 'kessler.fear', text: 'The Tollmen know you have it. Pike reported him — "as per".', if: { knows: 'pike_reported' }, check: { skill: 'speech', dc: 45 }, next: 'fear', fail: 'fear_no', once: true },
-        { id: 'kessler.terms', text: 'Give it to me, and I\'ll carry your terms to Shale before Tribute Day.', if: { all: [{ any: [{ knows: 'tribute_due' }, { knows: 'shale_tribute' }] }, { not: { flag: 'rd_terms_carried' } }] }, check: { skill: 'speech', dc: 50, mods: [{ if: { knows: 'kessler_tribute_view' }, dc: -10, why: 'you know what he wants from Shale' }] }, next: 'terms', fail: 'terms_no', once: true },
+        { id: 'kessler.terms', text: 'Give it to me, and I\'ll carry your terms to Shale before Tribute Day.', if: { all: [{ any: [{ knows: 'tribute_due' }, { knows: 'shale_tribute' }] }, { not: { flag: 'rd_terms_carried' } }, { not: { flag: 'tribute_day' } }, { not: { flag: 'tribute_resolved' } }] }, check: { skill: 'speech', dc: 50, mods: [{ if: { knows: 'kessler_tribute_view' }, dc: -10, why: 'you know what he wants from Shale' }] }, next: 'terms', fail: 'terms_no', once: true },
+        { id: 'kessler.terms.now', text: 'Vasha is sitting on Shale\'s pump step. Give me the paper, and I\'ll carry your terms down there over her head.', if: { all: [{ flag: 'tribute_day' }, { not: { flag: 'rd_terms_carried' } }, { not: { flag: 'tribute_resolved' } }, { not: { seen: 'kessler.terms' } }] }, check: { skill: 'speech', dc: 50, mods: [{ if: { knows: 'kessler_tribute_view' }, dc: -10, why: 'you know what he wants from Shale' }] }, next: 'terms', fail: 'terms_no', once: true },
         { text: 'Let me think.', next: 'menu' },
       ],
     },
@@ -170,7 +180,7 @@ export const d_rd_kessler: DialogueDef = {
       effects: [{ learn: 'teo_seen' }, { learn: 'teo_price' }],
       options: [
         { id: 'kessler.teo.pay', text: '(Pay his debt. 60 Tolls)', if: { item: 'tolls', count: 60 }, effects: [{ take: 'tolls', count: 60 }, { set: 'teo_freed' }, { set: 'teo_freed_paid' }, { decision: { id: 'teo_freed_paid', text: 'You paid Teo Marsh\'s debt to the Rust Dogs.' } }, { news: { tag: 'freed_teo', text: 'someone bought Teo Marsh out of the Dogs\' cage', valence: 15, size: 5, at: 'rustdogs' } }], next: 'teo_free' },
-        { id: 'kessler.teo.terms', text: 'A better offer: free him, and I carry your terms to Shale for Tribute Day.', if: { all: [{ any: [{ knows: 'tribute_due' }, { knows: 'shale_tribute' }] }, { not: { flag: 'rd_terms_carried' } }] }, check: { skill: 'speech', dc: 45 }, effects: [{ set: 'teo_freed' }, { set: 'rd_terms_carried' }, { learn: 'tribute_terms' }, { decision: { id: 'teo_freed_terms', text: 'Kessler freed Teo Marsh in exchange for your carrying his tribute terms to Shale.' } }, { news: { tag: 'freed_teo', text: 'the Dogs let Teo Marsh go', valence: 10, size: 4, at: 'rustdogs' } }], next: 'teo_free', fail: 'teo_no' },
+        { id: 'kessler.teo.terms', text: 'A better offer: free him, and I carry your terms to Shale for Tribute Day.', if: { all: [{ any: [{ knows: 'tribute_due' }, { knows: 'shale_tribute' }] }, { not: { flag: 'rd_terms_carried' } }, { not: { flag: 'tribute_resolved' } }] }, check: { skill: 'speech', dc: 45 }, effects: [{ set: 'teo_freed' }, { set: 'rd_terms_carried' }, { learn: 'tribute_terms' }, { decision: { id: 'teo_freed_terms', text: 'Kessler freed Teo Marsh in exchange for your carrying his tribute terms to Shale.' } }, { news: { tag: 'freed_teo', text: 'the Dogs let Teo Marsh go', valence: 10, size: 4, at: 'rustdogs' } }], next: 'teo_free', fail: 'teo_no' },
         { text: 'Let me talk to him first.', next: 'menu' },
       ],
     },
@@ -194,6 +204,19 @@ export const d_rd_kessler: DialogueDef = {
         { text: 'Not tonight.', exit: true },
       ],
     },
+    tribute_after: {
+      text: [
+        { if: { flag: 'tribute_outcome', eq: 'fought' }, text: '"You shot my collectors." He hasn\'t asked you to sit. "I\'d have done the same, at your price. But it\'s Dogs I had to dig for, so here\'s mine. You don\'t come in by the front again, and you don\'t tell anybody here that you\'re sorry. Fair?"' },
+        { if: { flag: 'tribute_zero' }, text: '"She came home with a cart of beer." He doesn\'t smile. "I\'ve had worse half-years and better guests. Fair."' },
+        { if: { flag: 'tribute_outcome', eq: 'sabotaged' }, text: '"Ten measures, on four backs. And my truck dead where it stood." His hand is flat on the table. "Vasha wants the name of every stranger who\'s been through this camp. It\'s a short list. I told her I\'d look at it." He looks at it. He looks at you. "I\'ve looked at it."' },
+        { if: { flag: 'tribute_outcome', eq: 'negotiated' }, text: '"Half. In water." It is written down already, and he turns the list round on the table so that you can see the line. "Vasha says you stood there and said it to her face. She tells it like a complaint. You kept your end, so I\'ll say it once: I won\'t forget who carried that."' },
+        { if: { flag: 'tribute_paid_by_you' }, text: '"Tolls." He has them in a tin in front of him. "Forty people here, and I sent out for water, and what came home was a tin of money. You can\'t drink it. We were a week short, and Shale wasn\'t." He puts the lid on. "I don\'t say you were wrong. I thought you\'d want the other half of the sum. Fair?"' },
+        { if: { flag: 'tribute_outcome', eq: 'uncollected' }, text: '"I didn\'t send anybody." He moves the lamp an inch. "Shale was hers. It was always hers, she had the face for it. Now I\'d have to send Lute, and Lute would thank them." A pause. "So they keep their water this half-year, and forty people here are drinking what comes off the deck when it rains. Fair?"' },
+        { text: '"Forty measures. Nobody died." He makes a small mark on the list beside it. "That\'s all I ever wanted out of a Tribute Day, and she comes home from it every time as if I\'d fed her sand."' },
+      ],
+      effects: [{ learn: 'kessler_tribute_told' }],
+      options: [{ text: 'A few things.', next: 'menu' }, { text: 'I\'ll be going.', exit: true }],
+    },
     warned: { text: 'He doesn\'t reach for the gun. "Fair," he says, after a long time. "Then you\'ll want the paper, and I\'ll want her out of my camp, and we\'ll both get one of those." He gives you the map.', interject: [{ companion: ILYA, text: '"Right," Ilya says, when the coach door has shut behind you, and for once it sounds like he means only the one thing. "Let her wait for it."', effects: [I(5)] }], effects: [...MAP_EFFECTS('warned', 'Kessler gave you the map after you warned him of the coup.'), { rep: { faction: 'rust_dogs', respect: 10 } }], options: [{ text: '(Put it away.)', exit: true }] },
   },
 };
@@ -209,10 +232,24 @@ export const d_rd_vasha: DialogueDef = {
     { if: { all: [{ dead: 'npc_rd_01' }, { flag: 'rd_coup' }] }, node: 'after_coup' },
     { if: { flag: 'warned_kessler' }, node: 'betrayed' },
     { if: { flag: 'vasha_coup_agreed', eq: true }, node: 'waiting' },
+    { if: { all: [{ flag: 'tribute_opened' }, { flag: 'tribute_resolved' }, { not: { knows: 'vasha_tribute_told' } }] }, node: 'tribute_after' },
     { if: { flag: 'rd_vasha_met' }, node: 'again' },
     { node: 'intro' },
   ],
   nodes: {
+    tribute_after: {
+      text: [
+        { if: { flag: 'tribute_outcome', eq: 'fought' }, text: '"Four." She is sitting where she can see the track to Shale, and she has four cups set out on the crate and one of them has something in it. "I picked them myself. Gant could read, did you know that? He was the only one." She drinks it. "Say your name for me again. I\'m going to need it."' },
+        { if: { flag: 'tribute_zero' }, text: '"{name}." She says it slowly, with her eyes shut, and it is perfect. "There. I say it sometimes, at night, so I won\'t lose it."' },
+        { if: { flag: 'tribute_retaliation_due' }, text: '"Somebody laid a hand on my truck." She walks round you once, slowly, looking at yours. "It was neat work. I\'ve been over every pair of hands in this camp, and there isn\'t a neat one here." She stops in front of you. "Those are clean."' },
+        { if: { flag: 'tribute_outcome', eq: 'negotiated' }, text: '"Twenty measures. He gave away the other twenty to be liked, and you carried the message." She is smiling. "I\'m not angry with you, salt cut. I\'ve put you on a list. He isn\'t the only one who can keep one."' },
+        { if: { flag: 'tribute_paid_by_you' }, text: '"I gave your Tolls to Gant to carry, and he bought a hat." She tilts her head. "You think you bought something as well. When you\'ve worked out what it was, come and tell me. I\'d like to know what I sold."' },
+        { text: '"She pays. She looks at that boy with the badge, and she pays." Vasha is in a good mood, and it is not good to stand near. "One of these days I won\'t ask her for water. I\'ll ask her for the boy, and we\'ll see what a town is worth."' },
+      ],
+      again: 'Something else? You\'ve got the look.',
+      effects: [{ set: 'rd_vasha_met' }, { learn: 'vasha_tribute_told' }, { learn: 'vasha_name' }],
+      options: [{ text: 'What do you want?', next: 'menu' }, { text: '(Leave.)', exit: true }],
+    },
     intro: {
       text: '{name}. I\'ve heard it twice already today; it\'s a good name for a grave. Vasha. I run the part of this camp that bleeds; Kessler keeps the list.',
       interject: [{ companion: ILYA, text: 'Ilya has stopped dead at the edge of the firelight, the rifle slung, and does not unsling it. "Kade," he says. She looks at him for a long, pleased moment. "Strand. You got old." He says nothing at all. Outside, later, without being asked: "Not in her camp. Not with her people round her. Right."' }],
@@ -272,6 +309,7 @@ export const d_rd_vasha: DialogueDef = {
     bw_hand: {
       text: [
         { if: { inParty: ILYA }, text: 'Vasha Kade, on the pavement by the toll booth, with a coil of new rope at her feet, the submachine gun on its strap and her thumb on the safety. She sees Ilya before she sees you, and is delighted. "Strand. And {name}. You\'ve both come all this way."' },
+        { if: { flag: 'tribute_zero' }, text: '"{name}." Vasha Kade, on the pavement by the toll booth, with a coil of new rope at her feet. She has not had to think about it. "I asked you for that in front of a whole town, with nothing on my cart but beer. I told you I wanted it right. Is it right?"' },
         { if: { flag: 'rd_vasha_met' }, text: '"{name}." Vasha Kade, on the pavement by the toll booth, with a coil of new rope at her feet. "I said people who keep coming back end up staying. Here we both are."' },
         { text: 'A woman on the pavement by the toll booth with a coil of new rope at her feet, a submachine gun on a strap and her thumb on its safety. "{name}," she says, as if she has been waiting all week to say it. "Vasha. Kade. I hold the rope here now."' },
       ],
@@ -896,7 +934,7 @@ export const d_rd_teo: DialogueDef = {
       again: 'You came back. Forty, not sixty. I\'ve counted it again since, twice.',
       effects: [{ learn: 'teo_seen' }],
       options: [
-        { id: 'teo.mags', text: 'Mags sent me. She\'s running the bar alone.', if: { knows: 'promised_mags_teo' }, effects: [{ trust: { npc: 'npc_sh_07', by: 10 } }], next: 'mags' },
+        { id: 'teo.mags', text: 'Mags sent me. She\'s running the bar alone.', if: { flag: 'promised_mags_teo' }, effects: [{ trust: { npc: 'npc_sh_07', by: 10 } }], next: 'mags' },
         { id: 'teo.how', text: 'How did you end up in here?', next: 'how', once: true },
         { id: 'teo.out', text: 'I\'ll get you out.', next: 'out' },
         bye,
@@ -986,7 +1024,7 @@ export const d_rd_perpetua: DialogueDef = {
     story: { text: '"That the city counts us. All of us, out here, under a road. That it has a list, and the paper is the list, and the names on it have dates." She shrugs. "I\'m sixty. My date\'s whatever it is. But I\'d like to know Kessler\'s."', effects: [{ learn: 'perpetua_story' }, { lead: 'l_city_counts' }], options: [bye] },
     teo: { text: '"Forty with me; sixty with Kessler, who adds the keeping. He taught me to keep books, that one, and then he kept them too well." She looks at the cage. "Pay me forty and I\'ll say I lost the count. I\'ve lost worse."', options: [{ id: 'perp.pay', text: '(Pay. 40 Tolls)', if: { item: 'tolls', count: 40 }, effects: [{ take: 'tolls', count: 40 }, { set: 'teo_freed' }, { set: 'teo_freed_paid' }, { decision: { id: 'teo_freed_perpetua', text: 'You paid Perpetua forty Tolls to lose the count on Teo Marsh\'s debt.' } }, { trust: { npc: 'npc_rd_05', by: 10 } }, { news: { tag: 'freed_teo', text: 'the Dog-mother let Teo Marsh go', valence: 10, size: 4, at: 'rustdogs' } }], next: 'paid' }, { text: 'Later.', exit: true }] },
     paid: { text: '"Lute. The trader\'s count is done." She doesn\'t look up from the dogs.', options: [bye] },
-    races: { text: '"Race day\'s when I say. The Dogs settle things on it — who leads the next run, who eats first. Come back when I say, and bring something to lose."', effects: [{ learn: 'dog_races' }], options: [bye] },
+    races: { text: '"The races are for Dogs. They settle things on it: who leads the next run, who eats first." She looks you up and down as she would a pup with a bad leg. "You\'d want to eat first. I\'ve nothing against you. You\'d just be in the way of somebody who\'s hungry."', effects: [{ learn: 'dog_races' }], options: [bye] },
   },
 };
 

@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { DIALOGUES, QUESTS } from '../src/content';
+import { DIALOGUES, NPCS, QUESTS } from '../src/content';
 import { newGameState } from '../src/engine/core/state';
 import { DialogueRunner } from '../src/engine/dialogue/dialogue';
 import { QuestEngine } from '../src/engine/quest/quest';
 import { countItem } from '../src/engine/inventory/inventory';
+import { apply, runTimers, test as cond } from '../src/engine/world/logic';
 
 /** Play a conversation by choosing options whose text starts with the given prefixes, in order. */
 function talk(id: string, g: ReturnType<typeof newGameState>, q: QuestEngine, picks: string[]): string {
@@ -73,6 +74,10 @@ describe('The opening at Knock', () => {
     expect(countItem(g.pc.inventory, 'k_photo')).toBe(1);
     expect(countItem(g.pc.inventory, 'k_notebook')).toBe(1);
     expect(g.flags.c9_examined).toBe(true);
+    // the chapter's card comes once, a minute after he is dead, and nowhere else in the chapter
+    const cards: unknown[] = [];
+    g.minutes += 2; runTimers(g, { event: (name, data) => { if (name === 'title') cards.push(data); } });
+    expect(cards).toEqual([{ text: 'CHAPTER ONE\nTHE KNOCK' }]);
     talk('d_kn_maud', g, q, ['(Sleep until morning.)']);
     expect(Math.floor((g.minutes % 1440) / 60)).toBe(7);
     expect(g.world.quests.q_ch1_knock.status).toBe('done');
@@ -135,5 +140,43 @@ describe('The opening at Knock', () => {
     q.update();
     expect(g.flags.kn_posthouse_burned).toBe(true);
     expect(g.world.quests.q_ch1_outriders.stage).toBe('burned');
+  });
+
+  it('a fight lost in the opening goes on: the Rusks keep the mast, and Linnet buys the road buyer off herself', () => {
+    const { g, q } = weakling();
+    hatchDay(g, q);
+    talk('d_kn_dace', g, q, ['What\'s the plan?', 'Lead on.']);
+    talk('d_kn_rib', g, q, ['Get off Knock']);
+    for (const id of ['npc_kn_rib_a', 'npc_kn_rib_b']) expect(cond(NPCS[id].hostileIf, g), id).toBe(true);
+    apply(NPCS.npc_kn_rib_a.beaten, g); q.update();
+    expect(g.flags.kn_rib_done).toBe(true);
+    for (const id of ['npc_kn_rib_a', 'npc_kn_rib_b']) expect(cond(NPCS[id].hostileIf, g), id).toBe(false);
+    expect(new DialogueRunner(DIALOGUES.d_kn_dace, g).view()!.text).toContain('Their mast');
+    expect(new DialogueRunner(DIALOGUES.d_kn_mast, g).view()!.text).toContain('Rusks have had it off');
+    talk('d_kn_corin', g, q, ['Let me look at it.', 'I\'m no use with gears']);
+    expect(new DialogueRunner(DIALOGUES.d_kn_windpump, g).view()!.text).toContain('shudders and stops');
+    talk('d_kn_corin', g, q, ['Let me look at that pump after all.', 'The leathers']);
+    expect(new DialogueRunner(DIALOGUES.d_kn_windpump, g).view()!.text).toContain('draws, steady');
+    talk('d_kn_maud', g, q, ['I\'ll find her.']);
+    g.flags.kn_buyer_fight = true;
+    expect(cond(NPCS.npc_kn_buyer.hostileIf, g)).toBe(true);
+    apply(NPCS.npc_kn_buyer.beaten, g); q.update();
+    expect(cond(NPCS.npc_kn_buyer.hostileIf, g)).toBe(false);
+    expect(g.world.quests.q_ch1_knock.stage).toBe('evening');
+    expect(g.flags.kn_linnet_choice).toBe('lost');
+    expect(new DialogueRunner(DIALOGUES.d_kn_linnet, g).view()!.text).toContain('You got up *twice*');
+    expect(new DialogueRunner(DIALOGUES.d_kn_maud, g).view()!.text).toContain('Then stay sat');
+  });
+
+  it('the two of them out through the back with the relay is the Rib done, and Afua answers for what the hatch bought', () => {
+    const { g, q } = weakling('clinic_aide');
+    g.pc.sheet.skillBought.stealth = 90;
+    hatchDay(g, q);
+    expect(new DialogueRunner(DIALOGUES.d_kn_afua, g).view()!.text).toContain('in her apron pocket');
+    talk('d_kn_dace', g, q, ['What\'s the plan?', 'Lead on.']);
+    talk('d_kn_rib', g, q, ['(Keep him talking']);
+    expect(g.flags.kn_rib_done).toBe(true);
+    g.flags.kn_outriders_gone = true;
+    expect(new DialogueRunner(DIALOGUES.d_kn_afua, g).view()!.text).toContain('slept through that');
   });
 });

@@ -29,7 +29,7 @@ export const d_map: DialogueDef = {
       options: [
         { id: 'map.clerk', text: '(Read it.) It\'s record shorthand under a substitution — your own hand, turned.', if: { origin: 'archive_clerk' }, next: 'first' },
         { id: 'map.key', text: '(Set the Tollmen\'s cipher wheel to the first block.)', if: { item: 'k_cipher_key' }, next: 'first' },
-        { id: 'map.science', text: '(Work the cipher: blocks of five, a shifted alphabet, the town names as cribs.)', check: { skill: 'science', dc: 50, mods: [{ if: { knows: 'notebook_cipher' }, dc: -15, why: 'you saw the notebook repeats in blocks of five' }, { if: { item: 'k_notebook_page' }, dc: -10, why: 'the torn page gives you a second sample' }] }, next: 'first', fail: 'fail' },
+        { id: 'map.science', text: '(Work the cipher: blocks of five, a shifted alphabet, the town names as cribs.)', check: { skill: 'science', dc: 50, mods: [{ if: { any: [{ item: 'k_notebook' }, { knows: 'notebook_cipher' }] }, dc: -15, why: 'his notebook repeats in the same blocks of five' }, { if: { item: 'k_notebook_page' }, dc: -10, why: 'the torn page gives you a second sample' }] }, next: 'first', fail: 'fail' },
         { text: '(Put it away.)', exit: true },
       ],
     },
@@ -46,7 +46,6 @@ export const d_map: DialogueDef = {
     jonah: {
       text: 'Twenty-two, earnest, reads both books. Someone, somewhere, has written down that he has a month. The other eleven blocks are still blocks. The road runs on.',
       interject: [{ companion: ILYA, text: '"A month." Ilya doesn\'t look at the map. "I\'ve watched a month go by from a fence. It goes quicker than you\'d think."' }],
-      effects: [{ event: 'title', data: { text: 'CHAPTER ONE\nTHE KNOCK' } }],
       options: [{ text: '(Fold the map.)', exit: true }],
     },
     again: {

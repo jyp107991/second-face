@@ -635,7 +635,7 @@ export const MAREN_LATE: Cond = ALL(NOT(F('ks_maren')), NOT({ dead: 'npc_hs_02' 
  * (Shale's trace; the map got from Kessler; Tribute Day faced at the wells, not the `settled` stage, which passes without the
  * player), the overpass's own first meetings, Wren joined, the buyout come due in Shale. Slides 1–4 have no condition: they are
  * always shown. */
-const TRIBUTE_FACED: Cond = { quest: 'q_ch1_tribute', stage: ['paid', 'negotiated', 'sabotaged', 'fought'] };
+const TRIBUTE_FACED: Cond = { quest: 'q_ch1_tribute', stage: ['paid', 'negotiated', 'zero', 'sabotaged', 'fought'] };
 export const MET_SHALE: Cond = ANY({ quest: 'q_ch1_shale', status: 'done' }, TRIBUTE_FACED, F('a3_buyout'));
 export const MET_DOGS: Cond = ANY(F('rd_kessler_met'), F('rd_vasha_met'), F('rd_wren_met'), F('wren_joined'), { quest: 'q_ch1_map', status: 'done' }, TRIBUTE_FACED);
 /** B6t: slides 7–12's subjects met (dialogue/a3_epilogue_city.ts), read only from what content writes: the place's own first
@@ -1166,7 +1166,7 @@ export const AMENDS_FULL: Cond = { flag: 'a3_amends', gte: 3 };
  *                            covers; the Cistern's reserve and passenger clauses), ep_sky held | hard | burning (EP_SKY: B6r's
  *                            record of the night's price wins over the readiness count), a3_ash_target vane | vasha | sarr (whose
  *                            hand, in the twelve's lines), a3_ash = self and a3_blade = fought | ash (the steps' own lines)
- *   (read, met)              MET_SHALE: q_ch1_shale done, Tribute Day faced (q_ch1_tribute paid | negotiated | sabotaged | fought,
+ *   (read, met)              MET_SHALE: q_ch1_shale done, Tribute Day faced (q_ch1_tribute paid | negotiated | zero | sabotaged | fought,
  *                            never settled), a3_buyout;  MET_DOGS: rd_kessler_met, rd_vasha_met, rd_wren_met, wren_joined, q_ch1_map
  *                            done, Tribute Day faced
  *   conditions:              ENDED, ENDED_A1, ENDED_A2, ON_SCHEDULE(...covers), EP_SKY, JONAH_DEAD, ADA_DEAD, ADA_OPEN, ADA_LATE,

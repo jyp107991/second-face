@@ -1,4 +1,5 @@
 import type { WorldEventDef } from '../../engine/world/frontier';
+import type { Cond } from '../../engine/world/logic';
 import { DS_EVENTS } from './ds_shore';
 import { DK_EVENTS } from './md_docks';
 import { B5C_EVENTS } from './b5c_wilds';
@@ -6,28 +7,45 @@ import { B5D_EVENTS } from './b5d_ashlands';
 import { A3_EVENTS } from './a3_events';
 import { A3_ROAD_EVENTS } from './a3_roads';
 
+/** The player is known in Shale and has heard, from anybody, that the Dogs' tithe is due. */
+const TITHE_HEARD: Cond = { all: [{ flag: 'visited_shale' }, { any: [{ knows: 'tribute_due' }, { knows: 'overpass_dogs' }, { quest: 'q_ch1_tribute' }] }] };
+
 /**
  * Scheduled world events. There are no day limits in this game: an event waits for the player (it fires at its
  * hour once armed, and only while the player is where it happens), so nothing is missed by being elsewhere.
  */
 export const WORLD_EVENTS: Record<string, WorldEventDef> = {
-  /** Tribute Day: the Rust Dogs come into Shale at ten the morning after the player hears the tithe is due, if the player is in town; otherwise the morning they are next there. */
+  /** Tribute Day: the Rust Dogs come into Shale at ten on the first morning the player is there after hearing of the tithe
+   * and seeing the Dogs' camp (so every way to meet them has been open), while Vasha lives and has no night's work with the
+   * player still to do. They stay at the wells until the player answers them, whatever the player does meanwhile. */
   tribute_day: {
-    id: 'tribute_day', at: { hour: 10, where: 'shale' }, armedIf: { all: [{ flag: 'visited_shale' }, { any: [{ knows: 'tribute_due' }, { knows: 'overpass_dogs' }, { quest: 'q_ch1_tribute' }] }] },
+    id: 'tribute_day', at: { hour: 10, where: 'shale' },
+    armedIf: { all: [TITHE_HEARD, { flag: 'visited_overpass' }, { not: { dead: 'npc_rd_02' } }, { not: { flag: 'tribute_resolved' } }, { not: { all: [{ flag: 'vasha_coup_agreed', eq: true }, { not: { flag: 'have_map' } }] } }] },
     effects: [
       { set: 'tribute_day' }, { quest: 'q_ch1_tribute', start: true }, { quest: 'q_ch1_tribute', stage: 'day' },
       { news: { tag: 'dogs_in_shale', text: 'the Rust Dogs came into Shale for the tithe', valence: 0, size: 5, at: 'shale' } },
     ],
   },
-  /** By evening it is settled one way or another; if the player walked away from it, Shale pays and a deputy is hurt. */
+  /** Vasha died before the day: nobody comes, and Shale keeps its water without knowing whom to thank. */
+  tribute_uncollected: {
+    id: 'tribute_uncollected', at: { hour: 10, where: 'shale' },
+    armedIf: { all: [TITHE_HEARD, { dead: 'npc_rd_02' }, { not: { event: 'tribute_day' } }, { not: { flag: 'tribute_resolved' } }] },
+    effects: [
+      { set: 'tribute_resolved' }, { set: 'tribute_outcome', value: 'uncollected' },
+      { quest: 'q_ch1_tribute', start: true }, { quest: 'q_ch1_tribute', stage: 'uncollected' },
+      { news: { tag: 'tribute_uncollected', text: 'the Dogs did not come for the tithe this half-year', valence: 10, size: 6, at: 'shale' } },
+    ],
+  },
+  /** Left unanswered, it is settled by the story and never by the clock: Chapter One is closed, the player is through the
+   * Tollhouse and up the road, and only then does Shale pay, with a deputy hurt for arguing the count. */
   tribute_settled: {
-    id: 'tribute_settled', at: { hour: 18 }, armedIf: { flag: 'tribute_day' }, preventedIf: { flag: 'tribute_resolved' },
+    id: 'tribute_settled', at: { hour: 18 },
+    armedIf: { all: [{ flag: 'ch1_done' }, { flag: 'th_passed' }, { not: { at: 'shale' } }, { not: { flag: 'tribute_resolved' } }, { not: { dead: 'npc_rd_02' } }] },
     effects: [
       { set: 'tribute_resolved' }, { set: 'tribute_outcome', value: 'default' }, { set: 'jonah_beaten' }, { set: 'tribute_day', value: false },
       { news: { tag: 'tribute_paid', text: 'Shale paid the Dogs\' tithe; Deputy Reese took a beating for arguing', valence: 0, size: 6, at: 'shale' } },
       { memory: { npc: 'npc_sh_01', tag: 'absent_on_tribute_day', valence: -10, strength: 70 } },
     ],
-    preventedEffects: [{ set: 'tribute_day', value: false }],
   },
   /** The Sink's spring (B3.6 → B3.11): no date resolves it. A hearing of the designate at the top of the Spire closes the
    * season's accounts and enters every schedule on its docket as final (the plate on its door says so, and lists the

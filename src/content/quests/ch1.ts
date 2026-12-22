@@ -1,4 +1,5 @@
 import type { QuestDef } from '../../engine/quest/quest';
+import type { Cond } from '../../engine/world/logic';
 
 /** Chapter One quests. */
 
@@ -68,7 +69,7 @@ export const q_ch1_shale: QuestDef = {
     },
     overpass: {
       journal: [
-        'He went to the Rust Dogs under the overpass, and he went knowing what they were. Whatever he carried, he meant to trade it there — and he reached us with only the photograph.',
+        'He went to the Rust Dogs under the overpass, and he went knowing what they were. Whatever he carried, he meant to trade it there. He reached us with a notebook, a mask and my face.',
       ].join(''),
       objectives: [
         { id: 'go', text: 'Go to the Rust Dogs\' overpass (Exit Fourteen on the map)', done: { flag: 'visited_overpass' } },
@@ -79,6 +80,9 @@ export const q_ch1_shale: QuestDef = {
     done: { journal: 'I found the Rust Dogs\' camp under the dead highway. If he traded here, Kessler has what he traded.', end: 'done', onEnter: [{ quest: 'q_ch1_map', start: true }] },
   },
 };
+
+/** The player knows what the stranger traded to the Dogs, and to whom. */
+const KNOWS_PAPER: Cond = { any: [{ knows: 'kessler_has_map' }, { knows: 'kessler_met_stranger' }, { knows: 'map_sold' }] };
 
 export const q_ch1_map: QuestDef = {
   id: 'q_ch1_map', title: 'Paper', act: 'ch1', critical: true, start: 'camp', xp: 300,
@@ -94,12 +98,22 @@ export const q_ch1_map: QuestDef = {
   ],
   stages: {
     camp: {
-      journal: 'He traded the paper to Kessler for water. Kessler can\'t read it, won\'t sell it to the Tollmen, and keeps it under his lamp. There are more ways into a thing like that than through the front of it.',
+      journal: 'The Rust Dogs live under the dead highway, and somewhere in there is whatever he traded them. A man called Kessler runs it. Somebody else always knows more than the man who runs it.',
       objectives: [
         { id: 'kessler', text: 'Speak with Kessler', done: { flag: 'rd_kessler_met' } },
-        { id: 'map', text: 'Get the stranger\'s map', done: { flag: 'have_map' } },
+        { id: 'what', text: 'Find out what the stranger traded in the Dogs\' camp', done: KNOWS_PAPER, at: { map: 'overpass' } },
         { id: 'vasha', text: 'Hear Vasha out', done: { flag: 'rd_vasha_met' }, optional: true },
-        { id: 'wren', text: 'Talk to the scout who found him', done: { flag: 'rd_wren_met' }, optional: true },
+        { id: 'wren', text: 'Talk to the scout who found him', done: { flag: 'rd_wren_met' }, optional: true, at: { map: 'overpass' } },
+      ],
+      next: [{ if: { flag: 'have_map' }, stage: 'done' }, { if: KNOWS_PAPER, stage: 'paper' }],
+    },
+    paper: {
+      journal: 'He traded a folded paper to Kessler for water, and Kessler still has it. It\'s a map, or it was worth a drink to call it one. There are more ways into a thing like that than through the front of it.',
+      objectives: [
+        { id: 'kessler', text: 'Speak with Kessler', done: { flag: 'rd_kessler_met' } },
+        { id: 'map', text: 'Get the stranger\'s map from Kessler, or from under his nose', done: { flag: 'have_map' }, at: { map: 'overpass' } },
+        { id: 'vasha', text: 'Hear Vasha out', done: { flag: 'rd_vasha_met' }, optional: true },
+        { id: 'wren', text: 'Talk to the scout who found him', done: { flag: 'rd_wren_met' }, optional: true, at: { map: 'overpass' } },
       ],
       next: [{ if: { flag: 'have_map' }, stage: 'done' }],
     },
@@ -145,36 +159,41 @@ export const q_ch1_tribute: QuestDef = {
   ],
   stages: {
     due: {
-      journal: 'Twice a year the Rust Dogs come into Shale for a tithe of water and drink, and twice a year Shale pays it and hates itself. The next one is days away. Everyone knows the day; nobody says it.',
+      journal: 'Twice a year the Rust Dogs come into Shale for a tithe of water and drink, and twice a year Shale pays it and hates itself. It is that time again. Nobody will say the day. Everyone looks at the road.',
       objectives: [
         { id: 'ada', text: 'Ask Sheriff Vey what she means to do about the tithe', done: { any: [{ knows: 'ada_will_pay' }, { flag: 'ada_terms_decided' }, { dead: 'npc_sh_01' }] } },
+        { id: 'camp', text: 'See the Dogs\' camp at the overpass before they come to Shale', done: { flag: 'visited_overpass' } },
         { id: 'terms', text: 'Put Kessler\'s terms to the sheriff', done: { flag: 'ada_terms_decided' }, optional: true, hidden: true },
         { id: 'truck', text: 'Do something about the Dogs\' truck', done: { flag: 'truck_sabotaged' }, optional: true, hidden: true },
+        { id: 'morning', text: 'Be in Shale of a morning, when they come', done: { flag: 'tribute_day' }, at: { map: 'shale' } },
       ],
-      next: [{ if: { flag: 'tribute_day' }, stage: 'day' }, { if: { flag: 'tribute_resolved' }, stage: 'settled' }],
+      next: [{ if: { flag: 'tribute_day' }, stage: 'day' }, { if: { flag: 'tribute_outcome', eq: 'uncollected' }, stage: 'uncollected' }, { if: { flag: 'tribute_resolved' }, stage: 'settled' }],
     },
     day: {
-      journal: 'They are here. Vasha Kade and four Dogs at the wells, and the whole town leaning toward them the way it leans toward the pumps.',
-      objectives: [{ id: 'wells', text: 'Face the Dogs at the wells', done: { flag: 'tribute_resolved' } }],
+      journal: 'They are here: Vasha Kade and four Dogs at the wells, and the whole town leaning toward them. She has sat down on the pump step and says she has all day, and all the days after it. She means it, too. If I take the road on past the Tollhouse with this unanswered, Ada will pay her.',
+      objectives: [{ id: 'wells', text: 'Face the Dogs at the wells', done: { flag: 'tribute_resolved' }, at: { map: 'shale' } }],
       next: [
         { if: { flag: 'tribute_outcome', eq: 'fought' }, stage: 'fought' },
+        { if: { flag: 'tribute_zero' }, stage: 'zero' },
         { if: { flag: 'tribute_outcome', eq: 'negotiated' }, stage: 'negotiated' },
         { if: { flag: 'tribute_outcome', eq: 'sabotaged' }, stage: 'sabotaged' },
         { if: { flag: 'tribute_outcome', eq: 'paid' }, stage: 'paid' },
-        { if: { all: [{ flag: 'tribute_fight' }, { dead: 'tribute_vasha' }] }, stage: 'fought' },
-        { if: { all: [{ flag: 'tribute_fight' }, { dead: 'tribute_t1' }, { dead: 'tribute_t2' }, { dead: 'tribute_t3' }, { dead: 'tribute_t4' }] }, stage: 'fought' },
+        { if: { dead: 'tribute_vasha' }, stage: 'fought' },
+        { if: { all: [{ dead: 'tribute_t1' }, { dead: 'tribute_t2' }, { dead: 'tribute_t3' }, { dead: 'tribute_t4' }] }, stage: 'fought' },
         { if: { flag: 'tribute_resolved' }, stage: 'settled' },
       ],
     },
-    paid: { journal: 'Shale paid. The water went up the west road on the Dogs\' cart, and nobody died, and the sheriff has not looked at anyone since.', end: 'done', onEnter: [{ set: 'tribute_day', value: false }] },
+    paid: { journal: 'The Dogs were paid. The cart went back up the road to the overpass, and nobody died, and nobody in Shale has looked at anybody since.', end: 'done', onEnter: [{ set: 'tribute_day', value: false }] },
     negotiated: { journal: 'Half of what they took last time, in water, and Vasha Kade walked out of Shale with less than she came for. She will remember whose doing that was.', end: 'done', onEnter: [{ set: 'tribute_day', value: false }] },
+    zero: { journal: 'Nothing. She took the drink and left the water, and before she went Vasha Kade asked me for my name again, to have it right.', end: 'done', onEnter: [{ set: 'tribute_day', value: false }] },
     sabotaged: { journal: 'They walked in and they walked out, carrying what they could carry, which was not much. Vasha knows somebody cut the truck. She does not know who. Yet.', end: 'done', onEnter: [{ set: 'tribute_day', value: false }] },
     fought: {
-      journal: 'Shale fought. The street is quiet and the wells are Shale\'s, and the price of that is going to arrive from the overpass one night soon.',
+      journal: 'Shale fought. The street is quiet and the wells are Shale\'s, and nobody has slept well since.',
       end: 'done',
       onEnter: [{ set: 'tribute_resolved' }, { set: 'tribute_outcome', value: 'fought' }, { set: 'tribute_day', value: false }, { news: { tag: 'shale_fought', text: 'Shale fought the Rust Dogs at the wells on Tribute Day and held them off', valence: 20, size: 8, at: 'shale' } }, { rep: { faction: 'rust_dogs', fear: 20 } }, { rep: { faction: 'shale_militia', respect: 20 } }],
     },
-    settled: { journal: 'Tribute Day came and went without me. Shale paid, and Deputy Reese took a beating for arguing the count. People have noticed who was not there.', end: 'done' },
+    settled: { journal: 'Shale paid while I was up the road, and Deputy Reese took a beating for arguing the count. People have noticed who was not there.', end: 'done' },
+    uncollected: { journal: 'The Dogs did not come for the tithe this half-year. It was always Vasha Kade who came for it, and she is dead, and nobody else under the overpass has picked up her side of the list. Shale has kept its water and goes on looking at the road.', end: 'done' },
   },
 };
 

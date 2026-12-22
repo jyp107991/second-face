@@ -716,9 +716,27 @@ export const overpass: MapDef = {
       y: 20,
       facing: 3,
       if: {
-        not: {
-          flag: "a2_spire_done"
-        }
+        all: [
+          {
+            not: {
+              flag: "a2_spire_done"
+            }
+          },
+          {
+            not: {
+              all: [
+                {
+                  flag: "tribute_day"
+                },
+                {
+                  not: {
+                    flag: "tribute_resolved"
+                  }
+                }
+              ]
+            }
+          }
+        ]
       }
     },
     {

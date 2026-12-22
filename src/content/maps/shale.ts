@@ -1636,6 +1636,30 @@ export const shale: MapDef = {
       }
     },
     {
+      def: "npc_kn_linnet",
+      id: "npc_kn_linnet_shale",
+      x: 14,
+      y: 16,
+      facing: 2,
+      schedule: [],
+      dialogue: "d_kn_linnet_shale",
+      if: {
+        all: [
+          {
+            not: {
+              flag: "a3_open"
+            }
+          },
+          {
+            flag: "c9_left"
+          },
+          {
+            flag: "kn_linnet_to_shale"
+          }
+        ]
+      }
+    },
+    {
       def: "npc_c9_03",
       x: 17,
       y: 16,

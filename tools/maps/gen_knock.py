@@ -19,6 +19,8 @@ W, H = 56, 46
 # src/content/world/a3_conds.ts (tests/b6f.test.ts checks each against the TS one on the fixture's states).
 A3 = {'flag': 'a3_open'}
 NOT_A3 = {'not': A3}
+# Linnet goes on ahead to Shale with the salt cart as the player leaves Knock with her (she is at Mags's: gen_shale.py)
+GONE_TO_SHALE = {'all': [{'flag': 'c9_left'}, {'flag': 'kn_linnet_to_shale'}]}
 ORDER_READ = {'flag': 'a3_order_read'}
 COLUMN_HERE = {'all': [A3, {'not': {'flag': 'a3_c9'}}]}
 LOWE_DEAD = {'dead': 'npc_md_01'}
@@ -404,7 +406,7 @@ knock = {
         # (the night the stranger comes she comes down in her nightdress, by the door, until the player goes to bed)
         {'def': 'npc_kn_maud', 'x': 12, 'y': 18, 'facing': 2, 'if': {'not': {'all': [{'flag': 'kn_stranger_dead'}, {'not': {'flag': 'kn_outriders'}}]}}},
         {'def': 'npc_kn_maud', 'id': 'maud_night', 'x': 24, 'y': 38, 'facing': 0, 'schedule': [], 'if': {'all': [{'flag': 'kn_stranger_dead'}, {'not': {'flag': 'kn_outriders'}}]}},
-        {'def': 'npc_kn_linnet', 'x': 9, 'y': 21, 'facing': 1, 'if': {'any': [{'not': {'flag': 'kn_linnet_away'}}, {'flag': 'kn_linnet_home'}]}},
+        {'def': 'npc_kn_linnet', 'x': 9, 'y': 21, 'facing': 1, 'if': {'all': [{'any': [{'not': {'flag': 'kn_linnet_away'}}, {'flag': 'kn_linnet_home'}]}, {'not': GONE_TO_SHALE}]}},
         {'def': 'npc_kn_linnet', 'id': 'linnet_post', 'x': 34, 'y': 6, 'facing': 1, 'schedule': [], 'if': {'all': [{'flag': 'kn_linnet_away'}, {'not': {'flag': 'kn_linnet_home'}}]}},
         {'def': 'npc_kn_dace', 'x': 13, 'y': 8, 'facing': 3, 'if': {'not': {'all': [{'flag': 'kn_rib_open'}, {'not': {'flag': 'kn_rib_done'}}]}}},
         {'def': 'npc_kn_dace', 'id': 'dace_rib', 'x': 9, 'y': 8, 'facing': 3, 'schedule': [], 'if': {'all': [{'flag': 'kn_rib_open'}, {'not': {'flag': 'kn_rib_done'}}]}},
@@ -427,7 +429,8 @@ knock = {
     'triggers': [
         {'id': 'rib_mouth', 'x': 11, 'y': 6, 'w': 2, 'h': 4, 'text': 'The Rib. The mast came down before you were born and took the cut with it. Somebody is in there: the scrape of a bar on steel, a woman laughing.', 'effects': [{'learn': 'kn_rib_rusks'}]},
         {'id': 'rib_rusks', 'x': 3, 'y': 3, 'w': 8, 'h': 8, 'once': True, 'if': {'all': [{'flag': 'kn_rib_open'}, {'not': {'any': [{'flag': 'kn_rib_clear'}, {'flag': 'kn_rib_fight'}, {'flag': 'kn_rib_done'}]}}]}, 'effects': [{'event': 'talk', 'data': {'npc': 'npc_kn_rib_a'}}]},
-        {'id': 'road_leave', 'x': 24, 'y': 0, 'w': 8, 'h': 2, 'if': {'all': [{'flag': 'kn_free_to_leave'}, {'not': {'flag': 'c9_left'}}]}, 'text': 'You walk up past the stand. You look back once, at the black frame of the post-house and the door in the rock, and then you don\'t.', 'effects': [{'set': 'c9_left'}]},
+        {'id': 'road_leave_two', 'x': 24, 'y': 0, 'w': 8, 'h': 2, 'if': {'all': [{'flag': 'kn_free_to_leave'}, {'flag': 'kn_linnet_to_shale'}, {'not': {'flag': 'c9_left'}}]}, 'text': 'The salt cart is at the stand, going north, with one place on the tailboard. Linnet has it, with her bag in her lap, before you have finished asking. "Mags\'s," she says. "I\'ll be there. I\'ll be *working*." You look back once, at the black frame of the post-house and the door in the rock. She doesn\'t.', 'effects': [{'set': 'c9_left'}]},
+        {'id': 'road_leave', 'x': 24, 'y': 0, 'w': 8, 'h': 2, 'if': {'all': [{'flag': 'kn_free_to_leave'}, {'not': {'flag': 'kn_linnet_to_shale'}}, {'not': {'flag': 'c9_left'}}]}, 'text': 'You walk up past the stand. You look back once, at the black frame of the post-house and the door in the rock, and then you don\'t.', 'effects': [{'set': 'c9_left'}]},
         {'id': 'apron', 'x': 18, 'y': 37, 'w': 21, 'h': 3, 'text': 'The door is the colour of the rock and as old. Nobody in Knock has ever seen it move. Beside it, the hatch and the Grille, the only two mouths it has.', 'effects': [{'learn': 'kn_seen_door'}]},
         {'id': 'road_top', 'x': 24, 'y': 1, 'w': 8, 'h': 2, 'text': 'The toll road. North to Shale in a day, if your water holds. Nobody from Knock walks it without a reason.', 'effects': [{'learn': 'kn_road'}], 'if': {'not': {'flag': 'kn_free_to_leave'}}},
         {'id': 'stranger_seen', 'x': 22, 'y': 36, 'w': 13, 'h': 7, 'once': True, 'if': {'all': [{'flag': 'kn_night'}, {'not': {'flag': 'kn_stranger_dead'}}]}, 'effects': [{'event': 'talk', 'data': {'npc': 'npc_kn_stranger'}}]},
