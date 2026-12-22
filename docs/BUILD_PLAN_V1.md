@@ -1362,6 +1362,16 @@ import readable for it, nature scans stand in as their boxes). Roads stop at a p
 (`RoadStrips.PlaceFade`): the place's streets are its own. Captures `place_shale_street`, `_square`, `_wide`
 (`PlacePlayTests`, which also walks the NavMesh road to road and in through the saloon's door).
 
+**A.5b What lies about in a place** (2026-12-22). `PlaceDress` (Core, no Unity) lays out every map from its plan, seeded by
+the map's name: groups where a job is done (`Layouts`, by theme and region), scenes by walls, islands, quays, marks on the
+ground, lamps. It keeps the ways between doors, exits and posts bare, shuts no post or thing off, takes at most 12 % of the
+open floor (`FloorTaken`) and 30,000 triangles a 24 m cell (`CellTriangles`). Cells and ruins are dressed too. `PlaceBuilder`
+keeps the layout with the prefab; Game `PlaceDressing` makes it into one mesh per material and cell round the player (never per
+thing), and `SunMesh` throws its shadows. Lamps are not `Light`s: one box each, drawn by `SecondFace/Dress Light` over the
+frame's depth, so floors must write depth in cells (`Surface(raise: 0)`). The grounds of a map run into each other by
+`GroundEdge`. Its rules are held by `PlaceDressTests`, `PlaceGroundTests` and `PlacePlanTests`; `PlacesPlayTests` photographs
+every place and writes draws and triangles per view (`Screenshots/places.csv`; 150 draws, 400,000 triangles).
+
 **A.6 Day, weather, light.** `TimeService` keeps world minutes; sun elevation by hour and region latitude;
 `Light` directional; shadows in one cascade, as far as the frame shows ground (corrected 2026-12-22: Core `ShadowReach`, Game `SunReach`; the grade sets the most, `Quality.Of`); ambient from the sky gradient (trilight);
 fog colour and density per region/weather with exponential-squared mode. Point lights realtime ≤ 4 visible,
@@ -2673,6 +2683,17 @@ widest zoom, inside the saloon (opened), the town's edge over the scrub; each vi
   to 1.9 cm on the same code over six runs: it takes the deepest of whoever stands in view for three seconds of real time.
   Before blaming the last change, read what the failing reading was (`ArmClearance.DepthWhere`: the arm's part, its sleeve,
   the body's clothes) and measure the same reading in the gate's fixed states (`tools/qa/patches/arm_depth_diag.py`).
+- **Far from the world's middle, rebuild a point from the camera, not from the whole matrix.** `ComputeWorldSpacePosition` with
+  the inverse view-projection, at Shale (15 km out), put points about 24 mm off in 32-bit floats, more than a pixel; a facing
+  taken from neighbouring pixels failed on one in five (simulated) and lamps' light fell in dashes. Carry the ray from the camera in the
+  vertex stage and scale it by the pixel's eye depth (`DressLight.shader`): 0.1 mm.
+- **A light that multiplies the frame needs room above white.** `Blend DstColor One` into an 8-bit target stops at double,
+  channel by channel: grey discs with coloured rings, and a warm lamp that only reddens. The game's frame is HDR; a test
+  camera drawing straight into a texture is not, so it must draw into a half-float target (`PlacesPlayTests.PixelsOf`).
+- **A texture's `.meta` of two lines imports as nothing useful, in silence.** The ground's noise and the marks' sheet were
+  unbound up to run 51170632767 and every floor drew flat grey. Write whole metas, and log what a material's map loaded as.
+- **Before saying shadows are off, ask which sun.** A cell under a place throws its shadows through its own map's sun, not the
+  surface's; and a caster switched on and photographed in the same frame has not cast yet.
 
 ## 9. Open decisions for the owner (spoiler-free; defaults in force until answered)
 
