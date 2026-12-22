@@ -8,6 +8,7 @@ for i in $(seq 120); do [ "$(adb shell getprop sys.boot_completed 2>/dev/null | 
 echo "booted after $SECONDS s"; adb shell getprop ro.product.cpu.abilist; adb shell wm size
 adb shell settings put system accelerometer_rotation 0; adb shell settings put system user_rotation 1
 adb shell settings put global window_animation_scale 0; adb shell svc power stayon true
+adb shell settings put secure immersive_mode_confirmations confirmed   # (Android's own 'viewing full screen' card)
 P=$($(ls -d $S/build-tools/* | sort -V | tail -1)/aapt2 dump badging app.apk | sed -n "s/^package: name='\([^']*\)'.*/\1/p"); echo "package $P"
 T0=$SECONDS; adb install --no-streaming -r app.apk; echo "installed in $((SECONDS-T0)) s"
 adb logcat -c; adb logcat -G 16M; adb logcat -v time > out/logcat.txt &

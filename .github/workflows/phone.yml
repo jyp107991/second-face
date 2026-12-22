@@ -8,7 +8,11 @@ on:
   workflow_dispatch:
 jobs:
   phone:
-    name: The app on an emulated phone
+    name: The app on an emulated phone (${{ matrix.android }})
+    strategy:
+      fail-fast: false
+      matrix:
+        android: [35, 36]
     runs-on: ubuntu-latest
     timeout-minutes: 120
     permissions:
@@ -39,9 +43,9 @@ jobs:
         run: |
           S=/usr/local/lib/android/sdk; T=$S/cmdline-tools/latest/bin
           yes | $T/sdkmanager --licenses > /dev/null || true
-          $T/sdkmanager --install emulator platform-tools "system-images;android-34;google_apis;x86_64" > /dev/null
+          $T/sdkmanager --install emulator platform-tools "system-images;android-${{ matrix.android }};google_apis;x86_64" > /dev/null
           mkdir -p $ANDROID_AVD_HOME
-          echo no | $T/avdmanager create avd -n phone -k "system-images;android-34;google_apis;x86_64" -d pixel_6 --force
+          echo no | $T/avdmanager create avd -n phone -k "system-images;android-${{ matrix.android }};google_apis;x86_64" -d pixel_6 --force
           C=$ANDROID_AVD_HOME/phone.avd/config.ini
           { echo 'hw.ramSize=8192'; echo 'disk.dataPartition.size=10G'; echo 'hw.cpu.ncore=4'; echo 'hw.gpu.enabled=yes'; echo 'hw.initialOrientation=landscape'; echo 'vm.heapSize=512'; } >> $C
           grep -n "lcd\|ram\|gpu" $C
@@ -50,6 +54,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: Phone
+          name: Phone-${{ matrix.android }}
           path: out
           retention-days: 14
