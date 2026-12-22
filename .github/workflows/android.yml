@@ -21,6 +21,15 @@ on:
         type: choice
         options: [all, tests, build]
         default: all
+      development:
+        description: "A development build (the debug overlay's counters, the profiler)"
+        type: boolean
+        default: false
+      package:
+        description: "The app to install (apk) or the store's bundle (store)"
+        type: choice
+        options: [apk, store]
+        default: apk
       filter:
         description: "PlayMode tests to run (Unity's -testFilter: full names, ';' between; empty: every test but Heavy, in slices)"
         required: false
@@ -72,6 +81,10 @@ jobs:
           restore-keys: |
             Library-Android-
 
+      - name: The key builds are signed with until the owner's own is there
+        id: key
+        run: echo "debug=$(base64 -w0 tools/unity/debug.keystore)" >> "$GITHUB_OUTPUT"
+
       - name: Build
         id: build
         continue-on-error: true
@@ -83,12 +96,19 @@ jobs:
         with:
           projectPath: unity
           targetPlatform: Android
-          androidExportType: androidPackage
+          androidExportType: ${{ inputs.package == 'store' && 'androidAppBundle' || 'androidPackage' }}
           buildName: SecondFace
           versioning: Semantic
-          # a development build until release hardening (P13): the debug overlay's draw-call and memory counters
-          # (BUILD_PLAN §7.4) need one; game-ci's default build script ORs in every BuildOptions name passed here
-          customParameters: -Development
+          # the app as it is released, unless a development build is asked for: the debug overlay's draw-call and memory
+          # counters (BUILD_PLAN §7.4) need one; game-ci's default build script ORs in every BuildOptions name passed here
+          customParameters: ${{ inputs.development && '-Development' || '' }}
+          # the owner's key once it is among the repository's secrets; till then the debug key every Android project shares
+          # (tools/unity/debug.keystore), always the same one, so that a newer build installs over an older and its saves stay
+          androidKeystoreName: signing.keystore
+          androidKeystoreBase64: ${{ secrets.ANDROID_KEYSTORE_BASE64 || steps.key.outputs.debug }}
+          androidKeystorePass: ${{ secrets.ANDROID_KEYSTORE_BASE64 && secrets.ANDROID_KEYSTORE_PASS || 'android' }}
+          androidKeyaliasName: ${{ secrets.ANDROID_KEYSTORE_BASE64 && secrets.ANDROID_KEYALIAS_NAME || 'androiddebugkey' }}
+          androidKeyaliasPass: ${{ secrets.ANDROID_KEYSTORE_BASE64 && secrets.ANDROID_KEYALIAS_PASS || 'android' }}
 
       # once more, with the Library now warm: on 2026-11-28 the build was lost, 47 minutes in, to Gradle failing to fetch the Android
       # plugin from Google's repository; the second try fails the job if the fault is ours
@@ -102,12 +122,19 @@ jobs:
         with:
           projectPath: unity
           targetPlatform: Android
-          androidExportType: androidPackage
+          androidExportType: ${{ inputs.package == 'store' && 'androidAppBundle' || 'androidPackage' }}
           buildName: SecondFace
           versioning: Semantic
-          # a development build until release hardening (P13): the debug overlay's draw-call and memory counters
-          # (BUILD_PLAN §7.4) need one; game-ci's default build script ORs in every BuildOptions name passed here
-          customParameters: -Development
+          # the app as it is released, unless a development build is asked for: the debug overlay's draw-call and memory
+          # counters (BUILD_PLAN §7.4) need one; game-ci's default build script ORs in every BuildOptions name passed here
+          customParameters: ${{ inputs.development && '-Development' || '' }}
+          # the owner's key once it is among the repository's secrets; till then the debug key every Android project shares
+          # (tools/unity/debug.keystore), always the same one, so that a newer build installs over an older and its saves stay
+          androidKeystoreName: signing.keystore
+          androidKeystoreBase64: ${{ secrets.ANDROID_KEYSTORE_BASE64 || steps.key.outputs.debug }}
+          androidKeystorePass: ${{ secrets.ANDROID_KEYSTORE_BASE64 && secrets.ANDROID_KEYSTORE_PASS || 'android' }}
+          androidKeyaliasName: ${{ secrets.ANDROID_KEYSTORE_BASE64 && secrets.ANDROID_KEYALIAS_NAME || 'androiddebugkey' }}
+          androidKeyaliasPass: ${{ secrets.ANDROID_KEYSTORE_BASE64 && secrets.ANDROID_KEYALIAS_PASS || 'android' }}
           allowDirtyBuild: true
 
       - name: What is in it

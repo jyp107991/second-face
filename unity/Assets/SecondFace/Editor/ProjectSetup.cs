@@ -223,6 +223,8 @@ namespace SecondFace.EditorTools
         public void OnPreprocessBuild(UnityEditor.Build.Reporting.BuildReport report)
         {
             ProjectSetup.EnsurePlayerSettings();
+            // (the store's bundle: what is over its limit for the app itself goes beside it, installed with it)
+            PlayerSettings.Android.splitApplicationBinary = EditorUserBuildSettings.buildAppBundle;
             if (!EditorBuildSettings.scenes.Any(sc => sc.enabled && sc.path.EndsWith("Boot.unity")))
                 throw new BuildFailedException("The Boot scene is not in the build settings (ProjectSettings/EditorBuildSettings.asset)");
             var world = AssetDatabase.AssetPathToGUID(WorldAssetsBuild.AssetPath);
