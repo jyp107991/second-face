@@ -60,7 +60,15 @@ Views over the budget: draws 27, lights 16.
 ## Memory
 - In the editor, four rounds of the same play (`LongPlayTests`): 2,451, 2,457, 2,463, 2,464 MB. It settles; the editor itself is most of it.
 - On the emulated phone (Android 15, OpenGL ES, 2026-12-22), the title with the world behind it: 1.56 GB, of it the game's own 1.44 GB.
-- Seventy-five starts one after another grew the editor by some 5 MB a start. Open: what is held is not known.
+- Seventy-five starts one after another grew the editor by some 5 MB a start. Open: what is held is not known; `StartsTests` now writes
+  what is left with the game gone after 4, 29, 54 and 74 starts (`test-results/starts_memory.txt`).
+- A development build on a phone writes to its log once a minute what the memory holds, by kind and by its heaviest things
+  (`DebugOverlay.Weigh`): the title's 1.44 GB is to be read from it before anything is made smaller.
+
+## Starts
+Seventy-five starts from the app's scene to a walk begun (`StartsTests`, 2026-12-22, a server without a graphics card): none stood still.
+The longest single frame was 5.8 s, in the first start; the others stayed under 1.5 s. A start left standing takes about 2 s, one played
+to the whole town 21 to 24 s (36 s for the first).
 
 ## The app
 847 MB as an APK (2026-12-22, ARM64). Google Play takes the store's package with the game's data beside the app.
