@@ -1710,9 +1710,12 @@ namespace SecondFace.Game.Fighting
         /// sole point over its ground now), held, stepped or following as <see cref="Feet"/> says.</summary>
         private Vector3 Place(ref Foot f, ref Foot o, Vector3 a, float e, float dt, bool pin, float k, bool lifted, bool otherLifted, bool loaded, bool wait, bool soon, Vector3 ballOff, bool haveDrawn, Vector3 drawn, bool past, bool leave, bool haveTo, Vector3 to, float left, float untilDown)
         {
-            // (a foot the clip's own record lifts is left as the clip has it, wherever its sole stands)
+            // (a foot the clip's own record lifts is left as the clip has it, wherever its sole stands over the ground)
             var down = lifted ? 0f : Mathf.Clamp01((0.04f - e) / 0.02f);
-            var want = new Vector3(a.x, a.y - e * down, a.z);
+            // (the floor rule, ruled 2026-12-22) but never under it: a foot is never below its own ground. The hips stand on the foot that is down, and
+            // where an actor's two feet stand at different heights (CMU 141: her right ankle 0.3-6.3 cm over her left) the lifted one was left up to
+            // 5 cm in the floor (the women's throw, F1 on 25 of 25). Continuous where the sole meets the floor; it changes nothing above it
+            var want = new Vector3(a.x, a.y - (lifted ? Mathf.Min(e, 0f) : e * down), a.z);
             var speed = f.HaveWas ? Flat(a - f.Was).magnitude / dt : 0f;
             f.Was = a; f.HaveWas = true;
             var was = f.Pinned;

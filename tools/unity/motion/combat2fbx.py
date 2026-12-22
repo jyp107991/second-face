@@ -113,13 +113,19 @@ def cmu_take(d, dirs):
     C.set_head_rebase(d['src'], asf, amc, fps)   # B66: the head re-based on its BASE window or its subject's offset (head_rebase.py)
     f0, f1 = _cut(len(frames), fps, d.get('range'))
     rows = C.repair_flips(C.continuous(C.build_rows(bones, frames, f0, f1)), fps, d['_flips'], d.get('max_rate', C.MAX_RATE))
+    if d.get('feet_zero'):   # both feet's zero from the take's own standing keys (feet_zero.py): the feet are no longer the raw take's
+        import feet_zero as FZ
+        win = FZ.window(asf, amc, fps, f0, f1)
+        if win is None: raise SystemExit(d['name'] + ': no standing keys at its start')
+        d['feet_zero_record'] = FZ.zero(C, bones, rows, win, f0); d['feet_zero_record']['window_s'] = [round(win[0] / fps, 3), round(win[1] / fps, 3)]
     pts = []
     for r in rows:
         wp = C.world_pose(bones, r['loc'], r['pos'])
         r['rootq'] = wp['root'][0]
         pts.append({'L': wp['lhand'][2], 'R': wp['rhand'][2], 'chest': wp['thorax'][1]})
     sex, why = CMU_SEX.get(subj, ('u', 'not recorded (CMU records sex only in a subject title)'))
-    meta = dict(src='CMU ' + d['src'], src_fps=fps, sex=sex, sex_source=why, licence=LIC_CMU,
+    # (z: a take whose feet's zero was changed is another standing foot to the pools, CombatAnimatorBuild.CaptureSubject: it votes for no other clip of its actor)
+    meta = dict(src='CMU ' + (d['src'].replace('_', 'z_', 1) if d.get('feet_zero') else d['src']), src_fps=fps, sex=sex, sex_source=why, licence=LIC_CMU,
                 source=f"http://mocap.cs.cmu.edu/search.php?subjectnumber={int(subj)} (trial {d['src']})")
     write = lambda path, rows_: C.write_bvh(path, bones, rows_)
     return rows, pts, fps, C.hip_height(bones), 0.0, meta, write, len(frames)
