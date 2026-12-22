@@ -48,7 +48,7 @@ const d_sq_marthe: DialogueDef = {
         ask('marthe.feet', 'What have they got?', 'feet'),
         ask('marthe.say', 'What does Sawtown say it is?', 'say'),
         { id: 'marthe.take', text: `I'll ask round for you.`, if: { quest: ROW, status: 'none' }, effects: [{ quest: ROW, start: true }], next: 'take' },
-        { id: 'marthe.fires', text: `It isn't the water and it isn't the food. It's what they burn.`, if: ALL(Q(ROW, 'sick'), WHAT_BURNS, ROUND), next: 'pull' },
+        { id: 'marthe.fires', text: `It isn't the water and it isn't the food. It's what they burn.`, if: ALL(Q(ROW, 'sick'), WHAT_BURNS, ROUND, NOT(KN('sq_source_known'))), next: 'pull' },
         { id: 'marthe.fires_guess', text: `It's something in the houses themselves.`, if: ALL(Q(ROW, 'sick'), WHAT_BURNS, NOT(ROUND)), next: 'notyet', repeat: true },
         bye,
       ],

@@ -617,7 +617,7 @@ describe('the order\'s first name, on the Line', () => {
     expect(where(d.g)).toEqual([]);
     // through to Carrick on the guild's Line: on the quay, not home
     expect(where(eve({ rc_line: 'guild' }).g)).toEqual(['md_docks/ln_calla_dk']);
-    // freed at the halt: at Openfield, where she stays; home if the night leaves Openfield the guild's or the city's
+    // freed at the halt: at Openfield, on the line for the night and with hours of her own after it; home if the night leaves Openfield the guild's or the city's
     const f = eve({ rc_pilot: true, rc_line: 'halts' });
     f.g.locationId = 'rc_halt_w';
     talk('d_ln_car', f.g, f.q, ['(No pilotman will take the car on.']);
@@ -625,7 +625,7 @@ describe('the order\'s first name, on the Line', () => {
     expect(where(f.g)).toEqual(['openfield/ln_calla_of']);
     for (const v of ['stands', 'scorched', 'burned', 'guild', 'evicted']) {
       Object.assign(f.g.flags, { ln_done: true, ln_openfield: v });
-      expect(where(f.g), v).toEqual(v === 'guild' || v === 'evicted' ? ['shale/npc_sh_05'] : ['openfield/ln_calla_of']);
+      expect(where(f.g), v).toEqual(v === 'guild' || v === 'evicted' ? ['shale/npc_sh_05'] : ['openfield/npc_sh_05_of']);
     }
     // the mission's placement is the generator's
     for (const m of regenerate('gen_shale.py')) expect(m.generated, m.map).toBe(m.committed);

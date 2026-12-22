@@ -25,22 +25,6 @@ function talk(id: string, g: ReturnType<typeof newGameState>, q: QuestEngine, pi
 }
 
 describe('Chapter One opening', () => {
-  it('a character with no useful skills can still get out (critical path never gated)', () => {
-    const g = newGameState('c9', 0, 0);
-    for (const k of Object.keys(g.pc.sheet.baseAttrs) as (keyof typeof g.pc.sheet.baseAttrs)[]) g.pc.sheet.baseAttrs[k] = 1;
-    const q = new QuestEngine(QUESTS, g);
-    q.questStart('q_ch1_door');
-    talk('d_c9_pell', g, q, ['Who was he', 'Did he carry', '(Look at', 'I need to see']);
-    expect(countItem(g.pc.inventory, 'k_photo')).toBe(1);
-    talk('d_c9_ines', g, q, ['I\'ll go.', 'I\'ll make do']);
-    expect(g.world.quests.q_ch1_door.stage).toBe('door');
-    talk('d_c9_bram', g, q, ['(Hand him', 'Open it', '(Step into']);
-    expect(g.world.quests.q_ch1_door.stage).toBe('leave');
-    g.flags.c9_left = true;
-    q.update();
-    expect(g.world.quests.q_ch1_door.status).toBe('done');
-  });
-
   it('origins change lines and open routes', () => {
     const g = newGameState('c9', 0, 0);
     g.origin = 'door_watch';
@@ -54,13 +38,8 @@ describe('Chapter One opening', () => {
     const g = newGameState('c9', 0, 0);
     g.origin = 'pump_hand';
     const q = new QuestEngine(QUESTS, g);
-    q.questStart('q_ch1_door');
-    g.flags.c9_examined = true; g.flags.c9_council_done = true;
-    q.update();
-    expect(g.world.quests.q_ch1_door.stage).toBe('door');
     talk('d_c9_shaft', g, q, ['You\'ve cycled this hatch', '(Leave it open.)']);
     expect(g.flags.c9_shaft_open).toBe(true);
-    expect(g.world.quests.q_ch1_door.stage).toBe('leave');
     expect(g.world.decisions.map((d) => d.id)).toContain('c9_shaft');
   });
 
@@ -102,13 +81,12 @@ describe('build coverage', () => {
 });
 
 describe('Shale: tracing the stranger', () => {
-  it('starts when the Cistern quest ends and advances on the sheriff\'s word', () => {
+  it('starts when the opening ends and advances on the sheriff\'s word', () => {
     const g = newGameState('c9', 0, 0);
     const q = new QuestEngine(QUESTS, g);
-    q.questStart('q_ch1_door');
-    g.flags.c9_examined = true; g.flags.c9_council_done = true; g.flags.c9_door_open = true; g.flags.c9_left = true;
-    q.update();
-    expect(g.world.quests.q_ch1_door.status).toBe('done');
+    const last = Object.values(QUESTS.q_ch1_outriders.stages).find((s) => s.end === 'done')!;
+    expect(last.onEnter).toContainEqual({ quest: 'q_ch1_shale', start: true });
+    q.questStart('q_ch1_shale');
     expect(g.world.quests.q_ch1_shale?.stage).toBe('road');
     g.flags.visited_shale = true;
     talk('d_sh_ada', g, q, ['The salt cut.', 'Did he say his name?', 'Thanks.', 'Understood.']);

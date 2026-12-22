@@ -413,21 +413,33 @@ namespace SecondFace.Tests
         /// <summary>The camera's frame as a picture (jpg: there are hundreds).</summary>
         internal static void Shot(Camera cam, string name, int width = 1280, int height = 720)
         {
+            var px = PixelsOf(cam, width, height); if (name == null) return;
+            var tex = new Texture2D(width, height, TextureFormat.RGB24, false);
+            tex.SetPixels(px); tex.Apply();
+            File.WriteAllBytes(Path.Combine(ScreenshotTests.OutDir(), name + ".jpg"), tex.EncodeToJPG(88));
+            Object.Destroy(tex);
+        }
+
+        /// <summary>The camera's frame as the screen shows it. Drawn into a target with room above white, as the game's own frame has: into one of
+        /// 8 bits, where nothing is graded after, every light laid over the ground stopped at its double, channel by channel, and a warm lamp was a
+        /// grey disc in a yellow ring in a red one (the night pictures to 2026-12-22).</summary>
+        private static Color[] PixelsOf(Camera cam, int across, int high)
+        {
             cam.transform.rotation = cam.transform.rotation.normalized;
-            var rt = RenderTexture.GetTemporary(width, height, 24, RenderTextureFormat.ARGB32);
+            var rt = RenderTexture.GetTemporary(across, high, 24, RenderTextureFormat.ARGBHalf, RenderTextureReadWrite.Linear);
             var request = new RenderPipeline.StandardRequest { destination = rt };
             if (RenderPipeline.SupportsRenderRequest(cam, request)) RenderPipeline.SubmitRenderRequest(cam, request);
             else { var prev = cam.targetTexture; cam.targetTexture = rt; cam.Render(); cam.targetTexture = prev; }
-            var tex = new Texture2D(width, height, TextureFormat.RGB24, false);
-            var active = RenderTexture.active;
-            RenderTexture.active = rt;
-            tex.ReadPixels(new Rect(0, 0, width, height), 0, 0);
-            tex.Apply();
-            RenderTexture.active = active;
-            RenderTexture.ReleaseTemporary(rt);
-            if (name != null) File.WriteAllBytes(Path.Combine(ScreenshotTests.OutDir(), name + ".jpg"), tex.EncodeToJPG(88));
-            Object.Destroy(tex);
+            var tex = new Texture2D(across, high, TextureFormat.RGBAHalf, false, true);
+            var active = RenderTexture.active; RenderTexture.active = rt;
+            tex.ReadPixels(new Rect(0, 0, across, high), 0, 0); tex.Apply();
+            RenderTexture.active = active; RenderTexture.ReleaseTemporary(rt);
+            var px = tex.GetPixels(); Object.Destroy(tex);
+            for (var i = 0; i < px.Length; i++) { var c = px[i]; px[i] = new Color(Shown(c.r), Shown(c.g), Shown(c.b), 1f); }
+            return px;
         }
+
+        private static float Shown(float linear) => linear >= 1f ? 1f : linear > 0f ? Mathf.LinearToGammaSpace(linear) : 0f;
 
         // ---- the ways, in the game -------------------------------------------------------------------------------
 
@@ -706,15 +718,6 @@ namespace SecondFace.Tests
             Assert.That(wrong, Is.Empty);
         }
 
-        private static Color[] PixelsOf(Camera cam, int across, int high)
-        {
-            var rt = RenderTexture.GetTemporary(across, high, 24, RenderTextureFormat.ARGB32); var request = new RenderPipeline.StandardRequest { destination = rt };
-            RenderPipeline.SubmitRenderRequest(cam, request);
-            var tex = new Texture2D(across, high, TextureFormat.RGB24, false); var active = RenderTexture.active; RenderTexture.active = rt;
-            tex.ReadPixels(new Rect(0, 0, across, high), 0, 0); tex.Apply(); RenderTexture.active = active; RenderTexture.ReleaseTemporary(rt);
-            var px = tex.GetPixels(); Object.Destroy(tex); return px;
-        }
-
         /// <summary>What a lamp, a fire or a sign shines on is lit by it at night: the ground a step from each is brighter with the lamps' light
         /// drawn than without. (It was drawn before the picture's depth was there to be read, and lit nothing, for weeks.)</summary>
         [UnityTest, Timeout(1200000)]
@@ -745,7 +748,7 @@ namespace SecondFace.Tests
                 Vector3? on = null; cam.transform.rotation = Quaternion.Euler(62f, 30f, 0f);
                 for (var k = 0; k < 16 && on == null; k++)
                 {
-                    var a = k * 0.785f; var r = k < 8 ? 0.7f : 1.2f; if (!Physics.Raycast(new Vector3(at.x + Mathf.Cos(a) * r, at.y + 1f, at.z + Mathf.Sin(a) * r), Vector3.down, out var hit, 6f, ~0, QueryTriggerInteraction.Ignore) || hit.normal.y < 0.95f || at.y - hit.point.y > 4f) continue;
+                    var a = k * 0.785f; var r = k < 8 ? 0.7f : 1.2f; if (!Physics.Raycast(new Vector3(at.x + Mathf.Cos(a) * r, at.y + 1f, at.z + Mathf.Sin(a) * r), Vector3.down, out var hit, 6f, ~0, QueryTriggerInteraction.Ignore) || hit.normal.y < 0.95f || at.y - hit.point.y is > 4f or < 0.15f) continue;   // (the ground under it, not the awning or the table it hangs over)
                     if (!Physics.Raycast(hit.point - cam.transform.forward * 0.05f, -cam.transform.forward, 14f, ~0, QueryTriggerInteraction.Ignore)) on = hit.point;
                 }
                 if (on == null) continue;

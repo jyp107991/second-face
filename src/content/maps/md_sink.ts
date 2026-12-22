@@ -1237,7 +1237,13 @@ export const md_sink: MapDef = {
       x: 19,
       y: 3,
       facing: 0,
-      schedule: [],
+      schedule: [
+        {
+          from: 21,
+          to: 7,
+          activity: "away"
+        }
+      ],
       if: {
         flag: "ca_squatter",
         eq: "catalogued"

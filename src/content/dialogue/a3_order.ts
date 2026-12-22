@@ -4,6 +4,7 @@ import {
   ASH, ILYA, KES, LN, NINE, NINE_KEEPER_CITY, NINE_KEEPER_PLAYER, NINE_KEEPER_SELF, ODILE, ON_SIDE, ORDER_READ, RECALL_OPEN, SIDES, TAMSIN, WREN, type Side,
 } from '../world/a3_conds';
 import { CRADLE_RUNS } from './md_docks';
+import { yielded } from './yielded';
 
 /**
  * Act 3's fourth order (B6a: the read tree; B6b: the courier, the recall at the Precinct gate and its routes).
@@ -223,6 +224,18 @@ const ANSWERS = (sfx: string): OptionDef[] => [
 const STOP_TEXT = (sheet: string) => `Two wardens step out of the gate's lamplight as you come through it, not quickly. They are not the gate's: their grey has the Spire's white piping at the cuff, and the older of them, a woman with a face that has stood at a great many doors, takes out a sheet in a clear sleeve. "Unit 9," she says, to Nine, and reads on, because the sheet tells her to. "Precinct of Meridian. Disposal, as scheduled. R31, brought forward. The keeper will present the unit." ${sheet}`;
 
 const recallNodes: Record<string, NodeDef> = {
+  yielded: {
+    text: [
+      { if: { dead: W1 }, text: `"There's a line for this on the sheet," says the young warden. "She'd have known what to put."` },
+      { text: `"Resistance," says the older warden, and writes it down, slowly, because of her hand. "I said that it would be entered." She looks at what she has written. "I never liked this one. That isn't entered."` },
+    ],
+    again: [
+      { if: { dead: W1 }, text: `The young warden is still looking at the sheet.` },
+      { text: `"It's entered," says the older warden.` },
+    ],
+    options: [{ id: 'recall.y.more', text: 'Will they send somebody else?', if: { not: { dead: W1 } }, next: 'y_more', once: true }, { text: '(Go on.)', exit: true }],
+  },
+  y_more: { text: `"They'll send a sheet," she says. "There's always a sheet. Somebody has to be found to carry it, and it won't be me."`, again: `"There's always a sheet," says the older warden.`, options: [{ text: '(Go on.)', exit: true }] },
   stop: {
     text: [
       { if: NINE_KEEPER_SELF, text: STOP_TEXT('She reads the keeper\'s line twice. "The keeper of Unit 9 is Unit 9." She looks from the sheet to the cracked lens and back. Nobody has written her a line for this.') },
@@ -365,6 +378,7 @@ const recallNodes: Record<string, NodeDef> = {
 export const d_a3_recall: DialogueDef = {
   id: 'd_a3_recall', owner: W1,
   start: [
+    { if: yielded(F('a3_recall_fight'), W1, 'npc_a3_g2'), node: 'yielded' },
     { if: F('a3_recall_fight'), node: 'hostile' },
     { if: F('a3_recall'), node: 'done' },
     { if: F('a3_recall_stay'), node: 'waiting' },

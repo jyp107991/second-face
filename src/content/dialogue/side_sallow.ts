@@ -45,7 +45,7 @@ const d_sq_iskra: DialogueDef = {
         offer('iskra.why2', 'What\'s happened to the money?', 'weeks', PAY),
         ask('iskra.boy', 'You could go home.', 'boy', Q(PAY)),
         ask('iskra.guild', 'What do you think\'s happened to the guild?', 'guild', Q(PAY)),
-        { id: 'iskra.night', text: `What happens if there isn't a reason?`, if: Q(PAY), next: 'night' },
+        { id: 'iskra.night', text: `What happens if there isn't a reason?`, if: { all: [Q(PAY), NOT(KN('sq_box_open'))] }, next: 'night' },
         bye,
       ],
     },
@@ -83,7 +83,7 @@ const d_sq_iskra: DialogueDef = {
       again: `"Somebody always says something."`,
       effects: [{ learn: 'sq_iskra_night' }],
       options: [
-        { id: 'iskra.fight', text: `Then you'll find me in the doorway at two o'clock.`, effects: [{ until: 2 }], next: 'door' },
+        { id: 'iskra.fight', text: `Then you'll find me in the doorway at two o'clock.`, if: NOT(KN('sq_box_open')), effects: [{ until: 2 }], next: 'door' },
         back('again', 'Give me a day.'),
       ],
     },

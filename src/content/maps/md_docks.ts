@@ -2102,7 +2102,6 @@ export const md_docks: MapDef = {
       x: 70,
       y: 21,
       facing: 3,
-      schedule: [],
       dialogue: "d_dk_thorne",
       if: {
         flag: "ds_thorne",
@@ -2606,7 +2605,14 @@ export const md_docks: MapDef = {
       x: 66,
       y: 35,
       facing: 2,
-      schedule: [],
+      schedule: [
+        {
+          from: 22,
+          to: 6,
+          spot: "bunk",
+          activity: "sleep"
+        }
+      ],
       dialogue: "d_a3_ck_ines",
       if: {
         all: [
@@ -2657,7 +2663,14 @@ export const md_docks: MapDef = {
       x: 48,
       y: 47,
       facing: 2,
-      schedule: [],
+      schedule: [
+        {
+          from: 22,
+          to: 5,
+          spot: "bunk",
+          activity: "sleep"
+        }
+      ],
       dialogue: "d_a3_ck_effie",
       if: {
         all: [
@@ -2708,7 +2721,14 @@ export const md_docks: MapDef = {
       x: 68,
       y: 35,
       facing: 2,
-      schedule: [],
+      schedule: [
+        {
+          from: 22,
+          to: 6,
+          spot: "bunk",
+          activity: "sleep"
+        }
+      ],
       dialogue: "d_a3_tam_after",
       if: {
         all: [
@@ -2772,7 +2792,13 @@ export const md_docks: MapDef = {
       x: 9,
       y: 7,
       facing: 1,
-      schedule: [],
+      schedule: [
+        {
+          from: 22,
+          to: 6,
+          activity: "away"
+        }
+      ],
       dialogue: "d_a3_ck_ines",
       if: {
         all: [
@@ -2821,7 +2847,13 @@ export const md_docks: MapDef = {
       x: 13,
       y: 4,
       facing: 2,
-      schedule: [],
+      schedule: [
+        {
+          from: 22,
+          to: 6,
+          activity: "away"
+        }
+      ],
       dialogue: "d_a3_ck_effie",
       if: {
         all: [
@@ -2870,7 +2902,13 @@ export const md_docks: MapDef = {
       x: 11,
       y: 9,
       facing: 0,
-      schedule: [],
+      schedule: [
+        {
+          from: 22,
+          to: 6,
+          activity: "away"
+        }
+      ],
       dialogue: "d_a3_tam_after",
       if: {
         all: [

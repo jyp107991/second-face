@@ -173,14 +173,14 @@ const d_sq_lift: DialogueDef = {
       again: `"Like a thumb on a picture."`,
       effects: [{ learn: 'sq_page_seven' }],
       options: [
-        { id: 'bell.kept', text: `I noticed you didn't touch a single post. (Say nothing to anyone.)`, effects: KEPT, next: 'kept' },
+        { id: 'bell.kept', text: `I noticed you didn't touch a single post. (Say nothing to anyone.)`, if: NOT(F('ds_bell')), effects: KEPT, next: 'kept' },
         {
-          id: 'bell.two', text: `In clear weather you're blind and she isn't. In fog it's the other way about. That's one good pilot between you.`,
+          id: 'bell.two', text: `In clear weather you're blind and she isn't. In fog it's the other way about. That's one good pilot between you.`, if: NOT(F('ds_bell')),
           check: { skill: 'speech', dc: 55, mods: [
             { if: KN('sq_corrie_steers'), dc: -20, why: 'Corrie has told you that she could do it' }, { if: KN('sq_corrie_told'), dc: -10, why: 'you know how long Corrie has been calling the marks' }, { if: { skill: 'survival', gte: 45 }, dc: -5, why: 'you know what fog is' }, { if: IN(ILYA), dc: -5, why: 'Ilya, whose dog was right more often than he was' },
           ] }, effects: SHARED, next: 'two', fail: 'two_no',
         },
-        { id: 'bell.book', text: `(Tell Oona Brack. Six people drowned the last time.)`, effects: WRITTEN, next: 'book' },
+        { id: 'bell.book', text: `(Tell Oona Brack. Six people drowned the last time.)`, if: NOT(F('ds_bell')), effects: WRITTEN, next: 'book' },
         { text: `(Sit there a bit longer.)`, next: 'talk2' },
       ],
     },

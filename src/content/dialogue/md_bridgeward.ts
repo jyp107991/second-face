@@ -1,6 +1,7 @@
 import type { DialogueDef } from '../../engine/dialogue/dialogue';
 import type { Cond } from '../../engine/world/logic';
 import { CRADLE_SIGNAL, DOCKS_ANSWER, DOCKS_ASK } from './md_docks';
+import { yielded } from './yielded';
 
 /**
  * Bridgeward: the broken bridge and its toll, three crews and their paint, the Saints' tower and the girl who hears,
@@ -91,13 +92,23 @@ export const d_bw_chain: DialogueDef = {
 export const d_bw_dagmar: DialogueDef = {
   id: 'd_bw_dagmar', owner: 'npc_bw_01',
   start: [
-    { if: { flag: 'bw_fight_rustmouths' }, node: 'fight' },
+    { if: { all: [yielded({ flag: 'bw_fight_rustmouths' }, 'npc_bw_01'), { not: { flag: 'bw_turf' } }] }, node: 'yielded' },
+    { if: { all: [{ flag: 'bw_fight_rustmouths' }, { not: { out: 'npc_bw_01' } }] }, node: 'fight' },
     { if: { all: [{ flag: 'lr_fight_gilt' }, { out: 'npc_bw_08' }, OPEN] }, node: 'held_blood' },
     { if: { flag: 'bw_turf' }, node: 'after' },
     { if: { flag: 'dagmar_met' }, node: 'again' },
     { node: 'intro' },
   ],
   nodes: {
+    yielded: {
+      text: `"Go and tell the boy that he's got his chain," says Solveig Holt. "I expect he'll want it in writing." She looks her age, which she doesn't do as a rule.`,
+      again: `"He'll be at the chain," says Solveig Holt. "Where else would he be? He's never owned one before."`,
+      options: [
+        { id: 'dagmar.y.toll', text: 'The bridge goes nowhere. Why a toll?', if: { not: { knows: 'bw_vane_toll' } }, next: 'y_toll' },
+        bye,
+      ],
+    },
+    y_toll: { text: `She turns the ledger round for you: a warrant, Crown-printed, HOUSE VANE. "A Tenured house holds the bridge. We collect, and a woman in a clean coat comes on Tuesdays for the ledger," she says. "It'll be the boy she comes to, now. I hope he can add."`, effects: [{ learn: 'bw_vane_toll' }, { lead: 'l_bw_tenured_road' }], options: [{ text: 'Something else.', next: 'yielded' }, bye] },
     intro: {
       text: 'A woman at a table in a metal hall with a sawn-off beside her hand and a ledger beside the sawn-off, who has been Boss of the Rustmouths since the Rustmouths were a union and looks it. "Solveig Holt. They say Auntie Scrap. Not to my face." She looks at you until you understand that she is waiting for you to say it. "The bridge is ours because we\'re on it. That is the whole of law in Bridgeward. What do you want on it?"',
       interject: [{ companion: WREN, text: '"Auntie Scrap," Wren says flatly, before anyone else can, and the Boss\'s eyes go to her and stay there. "A Dog," Solveig Holt says at last. "I can smell the garage on you." Wren does not answer, which is an answer.' }],
@@ -137,8 +148,22 @@ export const d_bw_dagmar: DialogueDef = {
 
 export const d_bw_corvo: DialogueDef = {
   id: 'd_bw_corvo', owner: 'npc_bw_02',
-  start: [{ if: { flag: 'bw_fight_rustmouths' }, node: 'fight' }, { if: { member: 'rustmouths' }, node: 'member' }, { if: { flag: 'corvo_met' }, node: 'again' }, { node: 'intro' }],
+  start: [{ if: yielded({ flag: 'bw_fight_rustmouths' }, 'npc_bw_02'), node: 'yielded' }, { if: { flag: 'bw_fight_rustmouths' }, node: 'fight' }, { if: { member: 'rustmouths' }, node: 'member' }, { if: { flag: 'corvo_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
+    yielded: {
+      text: [
+        { if: { dead: 'npc_bw_01' }, text: `"She'd have sent me out for bread about now," says Corvo. He is looking at the hall door. "Don't say anything. I'd take it kindly if you didn't say anything."` },
+        { text: `"The hand does the lifting," says Corvo. He is looking at the hall door. "Is she all right?"` },
+      ],
+      again: `Corvo looks at the hall door.`,
+      options: [
+        { id: 'corvo.y.alive', text: 'She\'s alive.', if: { not: { dead: 'npc_bw_01' } }, next: 'y_alive', once: true },
+        { id: 'corvo.y.now', text: 'What will you do now?', next: 'y_now', once: true },
+        { text: '(Leave him.)', exit: true },
+      ],
+    },
+    y_alive: { text: `"Right," says Corvo. He nods several times. "Right. Then there's still a hall."`, options: [{ text: 'Something else.', next: 'yielded' }, { text: '(Leave him.)', exit: true }] },
+    y_now: { text: `"Petrov's got a wreck on the blocks that wants cutting," he says. "It wanted cutting yesterday as well. That's what I like about a wreck."`, options: [{ text: 'Something else.', next: 'yielded' }, { text: '(Leave him.)', exit: true }] },
     intro: {
       text: 'The Boss\'s Hand: a big man with a length of pipe on the table beside him and a revolver he has not drawn in a year, who looks at the hall door more than at you. "Corvo. The hand does the lifting." He weighs you. "Tithe\'s a hundred, or a haul. A haul\'s honest. Petrov\'s got a wreck on the blocks that wants cutting for the yard; cut it, bring me the ticket."',
       effects: [{ set: 'corvo_met' }, { learn: 'bw_tithe_heard' }],
@@ -181,6 +206,7 @@ export const d_bw_petrov: DialogueDef = {
 export const d_bw_jax: DialogueDef = {
   id: 'd_bw_jax', owner: 'npc_bw_08',
   start: [
+    { if: yielded({ flag: 'lr_fight_gilt' }, 'npc_bw_08'), node: 'yielded' },
     { if: { flag: 'lr_fight_gilt' }, node: 'fight' },
     { if: { all: [{ flag: 'bw_fight_rustmouths' }, { out: 'npc_bw_r1' }, { out: 'npc_bw_r2' }, OPEN] }, node: 'won' },
     { if: { flag: 'bw_turf' }, node: 'after' },
@@ -188,6 +214,18 @@ export const d_bw_jax: DialogueDef = {
     { node: 'intro' },
   ],
   nodes: {
+    yielded: {
+      text: `"You said to go back," says Jax. "I could have just gone back." There is gold in his hair and a good deal of the street. "Pip's going to ask me how it went."`,
+      again: `"I was going to go back," says Jax.`,
+      options: [
+        { id: 'jax.y.pip', text: 'What will you tell him?', if: { not: { dead: 'npc_lr_06' } }, next: 'y_pip', once: true },
+        { id: 'jax.y.why', text: 'What does a Crown kid want with a bridge to nowhere?', if: { not: { knows: 'bw_vane_road' } }, next: 'y_why' },
+        bye,
+      ],
+    },
+    y_pip: { text: `"That there were more of you," says Jax. He looks at you hopefully. "There were, weren't there? There were more of you?"`, options: [{ text: 'Dozens.', next: 'y_dozens' }, { text: 'No.', next: 'yielded' }] },
+    y_dozens: { text: `"Dozens," says Jax. He says it over to himself, two or three times. He is already standing up straighter.`, options: [{ text: '(Leave him to it.)', exit: true }] },
+    y_why: { text: `"The Crown wants a road to the Docks, and whoever has the near end of the bridge when they build it has the toll," says Jax. "Pip's mother sits on the committee." He rubs his nose. "I never wanted a toll. I wanted somebody to say that I could stand somewhere."`, effects: [{ learn: 'bw_vane_road' }, { lead: 'l_bw_tenured_road' }], options: [{ text: 'Something else.', next: 'yielded' }, bye] },
     intro: {
       text: 'A Gilt at the chain with gold in his hair and a pistol he keeps touching, like a man checking a pocket. "Jax. Gilt. The chain says works, and from here to the fire barrel it means ours." He looks east, at the bridge, the way a boy looks at a thing he has been promised. "Pip says the bridge is next. Pip says the runner says."',
       effects: [{ set: 'jax_met' }, { learn: 'jax_seen' }],

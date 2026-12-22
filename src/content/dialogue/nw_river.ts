@@ -2,6 +2,7 @@ import type { DialogueDef, NodeDef, OptionDef } from '../../engine/dialogue/dial
 import type { Cond, Effect } from '../../engine/world/logic';
 import { WORLD_MAP } from '../world/map';
 import { A, ASH, IN, ILYA, KES, NINE, ODILE, TAMSIN, TOLLS, WREN, leave } from './rc_line';
+import { payFirst } from './first';
 import { ARM, ARM_USED } from '../chrome/use';
 
 /**
@@ -95,8 +96,8 @@ export function bargeBoard(id: string, here: string, owner: string, intro: NodeD
     text: 'The bargemaster looks at your arms. "Sweeps take two and the river takes everybody. A turn on the oars and you ride free, if you can keep a stroke."',
     again: '"Keep a stroke."',
     options: [
-      { id: `${id}.sweeps.arms`, text: '(Take an oar and pull.)', check: { attr: 'brawn', dc: 6 }, effects: [{ set: 'nw_sweeps_ride' }, { xp: 15 }], next: 'sweeps_ok', fail: 'sweeps_no' },
-      { id: `${id}.sweeps.water`, text: '(Read the water for him instead.)', check: { skill: 'survival', dc: 40 }, effects: [{ set: 'nw_sweeps_ride' }, { xp: 15 }], next: 'sweeps_ok', fail: 'sweeps_no' },
+      ...payFirst({ id: `${id}.sweeps.arms`, text: '(Take an oar and pull.)', check: { attr: 'brawn', dc: 6 }, effects: [{ set: 'nw_sweeps_ride' }], next: 'sweeps_ok', fail: 'sweeps_no' }, [{ xp: 15 }], 'nw_sweeps_done'),
+      ...payFirst({ id: `${id}.sweeps.water`, text: '(Read the water for him instead.)', check: { skill: 'survival', dc: 40 }, effects: [{ set: 'nw_sweeps_ride' }], next: 'sweeps_ok', fail: 'sweeps_no' }, [{ xp: 15 }], 'nw_sweeps_done'),
       { text: 'Never mind.', next: 'board' },
     ],
   };

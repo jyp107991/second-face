@@ -72,8 +72,8 @@ export const d_sh_ilya: DialogueDef = {
     },
     again: { text: [{ if: I_BACK, text: 'There are ten bottles along the bottom rail of the fence, all empty, and he is standing over them with nothing in his hand. He sees you, and he stops counting.' }, { text: '"Eight. Right." The bottle is lower.' }], again: 'He counts something you didn\'t see. "Right."', options: [
       { id: 'ilya.who.again', text: 'Who are you?', if: { not: { seen: 'ilya.who' } }, next: 'who' },
-      { id: 'ilya.show.again', text: 'Show them. One shot.', if: { not: { seen: 'ilya.show' } }, next: 'show' },
-      { id: 'ilya.shame.again', text: 'You\'re drunk in front of boys who\'d follow you if you stood up.', if: { not: { seen: 'ilya.shame' } }, check: { skill: 'speech', dc: 45 }, next: 'shamed', fail: 'shame_no' },
+      { id: 'ilya.show.again', once: true, text: 'Show them. One shot.', if: { not: { seen: 'ilya.show' } }, next: 'show' },
+      { id: 'ilya.shame.again', text: 'You\'re drunk in front of boys who\'d follow you if you stood up.', if: { all: [{ not: { seen: 'ilya.shame' } }, { not: { flag: 'ilya_shamed' } }] }, check: { skill: 'speech', dc: 45 }, next: 'shamed', fail: 'shame_no' },
       { id: 'ilya.recruit.again', text: 'Come up the road with me. Vasha Kade rides it.', if: { all: [{ not: { flag: 'ilya_refused' } }, { any: [{ quest: 'q_a1_tollhouse' }, { quest: 'q_a1_tollhouse', status: 'done' }, { knows: 'overpass_dogs' }] }] }, next: 'recruit' },
       { id: 'ilya.recruit.back', text: 'I\'m asking you again.', if: I_BACK, next: 'recruit_back' },
       bye,

@@ -1,5 +1,6 @@
 import type { DialogueDef } from '../../engine/dialogue/dialogue';
 import type { Cond, Effect } from '../../engine/world/logic';
+import { yielded } from './yielded';
 
 /**
  * The Sump: two clans, one purse, a tunnel to a door that never opened. Cistern 4 below: the rooms of a reserve
@@ -101,8 +102,22 @@ export const d_sp_mouth: DialogueDef = {
 
 export const d_sp_grel: DialogueDef = {
   id: 'd_sp_grel', owner: 'npc_sp_01',
-  start: [{ if: { flag: 'sp_fight_grel' }, node: 'fight' }, { if: { flag: 'sp_feud_outcome' }, node: 'after' }, { if: { flag: 'grel_met' }, node: 'again' }, { node: 'intro' }],
+  start: [{ if: yielded({ flag: 'sp_fight_grel' }, 'npc_sp_01'), node: 'yielded' }, { if: { flag: 'sp_fight_grel' }, node: 'fight' }, { if: { flag: 'sp_feud_outcome' }, node: 'after' }, { if: { flag: 'grel_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
+    yielded: {
+      text: [
+        { if: { any: [{ dead: 'npc_sp_w1' }, { dead: 'npc_sp_w2' }, { dead: 'npc_sp_g1' }] }, text: `"They dug forty feet a week and they were good company," says Grel. "That's who you shot. Diggers." He looks across the bowl. "What do you want? The table?"` },
+        { text: `"West rim," says Grel, and looks round at as much of it as he can see. "It was. What do you want? The table?"` },
+      ],
+      again: `"Take the table," says Grel. "It's a car."`,
+      options: [
+        { id: 'grel.y.tunnel', text: 'What\'s down the tunnel?', if: { not: { knows: 'sp_tunnel_door' } }, next: 'y_tunnel' },
+        { id: 'grel.y.guild', text: 'Who pays you to dig?', if: { not: { knows: 'sp_pike_pays' } }, next: 'y_guild' },
+        bye,
+      ],
+    },
+    y_tunnel: { text: `"A storm drain that the city made, and at the end of it a door that the city made, with a number on it. Four." He shrugs, and it hurts him somewhere. "I never wanted what was behind it. I got paid by the foot."`, effects: [{ learn: 'sp_tunnel_door' }], options: [{ text: 'Something else.', next: 'yielded' }, bye] },
+    y_guild: { text: `"Pike. Post nine-south, through a runner who sleeps on the south rim, with a purse and a horse." He almost laughs. "He'll have to find out who to give it to, now. I'd like to see his face. I'd like to see him try to put it in a column."`, effects: [{ learn: 'sp_pike_pays' }], options: [{ text: 'Something else.', next: 'yielded' }, bye] },
     intro: {
       text: 'A scarred man with a table made of a car bonnet, and on it a balance made of two pans and a rail spike. "Grel. West rim. If you\'re the guild\'s, the runner\'s on the south rim. If you\'re the Tanners\', go back across the bowl before it gets dark. If you\'re neither — " he looks up — "then you want the tunnel, and the tunnel\'s mine."',
       effects: [{ set: 'grel_met' }, { quest: 'q_sp_feud', start: true }, { learn: 'sp_two_rims' }],
@@ -116,7 +131,7 @@ export const d_sp_grel: DialogueDef = {
         bye,
       ],
     },
-    again: { text: '"West rim."', again: 'He looks you over as if he were waiting for you to settle.', options: [{ id: 'grel.tunnel.again', text: 'What\'s down the tunnel?', if: { not: { seen: 'grel.tunnel' } }, next: 'tunnel' }, { id: 'grel.guild.again', text: 'Who pays you to dig?', if: { not: { seen: 'grel.guild' } }, next: 'guild' }, { id: 'grel.marr.again', text: 'The Marrs.', if: { all: [{ knows: 'dw_origin_known' }, { not: { seen: 'grel.marr' } }] }, next: 'marr' }, { id: 'grel.pay.again', text: 'A leave to go down. (40 Tolls)', if: { all: [{ item: 'tolls', count: 40 }, { not: { flag: 'sp_grel_leave' } }] }, effects: [{ take: 'tolls', count: 40 }, { set: 'sp_grel_leave' }], next: 'leave' }, { id: 'grel.purse.again', text: 'The Tanners are paid from the same purse.', if: { all: [{ lead: 'l_sump_one_purse' }, { not: { seen: 'grel.purse' } }] }, check: { skill: 'speech', dc: 40, mods: [{ if: { item: 'k_sp_pay_ledger' }, dc: -20, why: 'the ledger' }] }, next: 'purse_ok', fail: 'purse_no' }, { id: 'grel.side.again', text: 'Clear the Tanners off the east rim.', if: { not: { seen: 'grel.side' } }, next: 'side' }, bye] },
+    again: { text: '"West rim."', again: 'He looks you over as if he were waiting for you to settle.', options: [{ id: 'grel.tunnel.again', text: 'What\'s down the tunnel?', if: { not: { seen: 'grel.tunnel' } }, next: 'tunnel' }, { id: 'grel.guild.again', text: 'Who pays you to dig?', if: { not: { seen: 'grel.guild' } }, next: 'guild' }, { id: 'grel.marr.again', once: true, text: 'The Marrs.', if: { all: [{ knows: 'dw_origin_known' }, { not: { seen: 'grel.marr' } }] }, next: 'marr' }, { id: 'grel.pay.again', text: 'A leave to go down. (40 Tolls)', if: { all: [{ item: 'tolls', count: 40 }, { not: { flag: 'sp_grel_leave' } }] }, effects: [{ take: 'tolls', count: 40 }, { set: 'sp_grel_leave' }], next: 'leave' }, { id: 'grel.purse.again', text: 'The Tanners are paid from the same purse.', if: { all: [{ lead: 'l_sump_one_purse' }, { not: { seen: 'grel.purse' } }] }, check: { skill: 'speech', dc: 40, mods: [{ if: { item: 'k_sp_pay_ledger' }, dc: -20, why: 'the ledger' }] }, next: 'purse_ok', fail: 'purse_no' }, { id: 'grel.side.again', text: 'Clear the Tanners off the east rim.', if: { not: { seen: 'grel.side' } }, next: 'side' }, bye] },
     tunnel: { text: '"A storm drain the city made, and at the end of it a door the city made, with a number on it. Four." He weighs a bracket. "The guild wants what\'s behind it. I want the forty feet a week it pays me to find out. The Tanners want the door, because Hesk Tanner wants things."', effects: [{ learn: 'sp_tunnel_door' }], options: [bye] },
     guild: { text: '"Pike. Post nine-south, through a runner who sleeps on the south rim with a purse and a horse." He does not look up. "He pays us on the fourth day and the Tanners on — well. On a day. I don\'t ask what day."', effects: [{ learn: 'sp_pike_pays' }], options: [bye] },
     marr: { text: 'He puts the bracket down. "Marr." A long breath. "My grandfather\'s camp was on the east rim then, before there was an east rim. Eleven people came up out of that hole with a key and a photograph and nothing else, and one of them was a pump man called Marr, and my grandfather fed them, which is the only good thing anyone has ever said about my grandfather." He looks at the hole. "Go down. No leave. Tell the old woman, if she\'s alive, that the Sump remembers."', interject: [{ companion: ILYA, text: '"Marr," Ilya says. "The old woman at Dry Wells. Her father." He looks down the hole a long while, counting something under his breath. "Right. She\'ll want to hear that. She won\'t say so."' }], effects: [{ set: 'sp_grel_leave' }, { learn: 'sp_grel_marr' }, { trust: { npc: 'npc_sp_01', by: 25 } }, { xp: 50 }], options: [bye] },
@@ -135,8 +150,19 @@ export const d_sp_grel: DialogueDef = {
 
 export const d_sp_hesk: DialogueDef = {
   id: 'd_sp_hesk', owner: 'npc_sp_02',
-  start: [{ if: { flag: 'sp_fight_tanner' }, node: 'fight' }, { if: { flag: 'sp_feud_outcome' }, node: 'after' }, { if: { flag: 'hesk_met' }, node: 'again' }, { node: 'intro' }],
+  start: [{ if: yielded({ flag: 'sp_fight_tanner' }, 'npc_sp_02'), node: 'yielded' }, { if: { flag: 'sp_fight_tanner' }, node: 'fight' }, { if: { flag: 'sp_feud_outcome' }, node: 'after' }, { if: { flag: 'hesk_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
+    yielded: {
+      text: `"A leave was forty Tolls," says Hesk Tanner. "I'd have come down to thirty." There is chalk on his fingers, and he looks at it for a time. "Well. What?"`,
+      again: `"Thirty," says Hesk Tanner.`,
+      options: [
+        { id: 'hesk.y.door', text: 'What do you think is behind the door?', if: { not: { knows: 'sp_hesk_theory' } }, next: 'y_door' },
+        { id: 'hesk.y.box', text: 'The boxed piece in your locker. The hatch at Old Market says it\'s theirs.', if: { all: [{ quest: 'q_gig_box' }, { not: { item: 'ci_ch_eye_heat' } }, { not: { flag: 'sp_box_paid' } }, { not: { flag: 'unlocked:sump/sp_tanner_locker' } }] }, next: 'y_box' },
+        bye,
+      ],
+    },
+    y_door: { text: `"People," he says. "A cistern like the one in the Sallow that everyone pretends isn't there. It was sealed, and it never opened. Or it's bones." He rubs the chalk off on his coat. "If you get there, would you come back and tell me which? I know how that sounds. I'd still like to know."`, effects: [{ learn: 'sp_hesk_theory' }], options: [{ text: 'Something else.', next: 'yielded' }, bye] },
+    y_box: { text: `"Half-Price only paid for the half of it," says Hesk. "But I don't see that I'm in a position." He nods at the container. "It's open. Leave us the jerky, if you would."`, effects: [{ set: 'unlocked:sump/sp_tanner_locker' }], options: [{ text: 'Something else.', next: 'yielded' }, bye] },
     intro: {
       text: 'A lean man with chalk on his fingers and a map of the tunnel on the wall of his container, and a line on it at a hundred and sixty feet marked DOOR. "Hesk Tanner. East rim." He has the look of somebody still reading it. "Grel digs for scrip. I dig for that. There is a door at the end of this that has never opened, and I would like to be the one standing there when it does."',
       effects: [{ set: 'hesk_met' }, { quest: 'q_sp_feud', start: true }, { learn: 'sp_two_rims' }, { learn: 'sp_tunnel_door' }],
@@ -191,7 +217,7 @@ export const d_sp_dace: DialogueDef = {
         bye,
       ],
     },
-    again: { text: '"Fourth day."', again: 'He looks round for the horse as if it might answer for him.', options: [{ id: 'dace.both.again', text: 'Both rims.', if: { not: { seen: 'dace.both' } }, check: { skill: 'barter', dc: 35 }, next: 'both_ok', fail: 'both_no' }, { id: 'dace.cut.again', text: 'A tenth of the purse, and I keep them angry.', if: { all: [{ lead: 'l_sump_one_purse' }, { not: { flag: 'sp_feud_outcome' } }] }, check: { skill: 'stealth', dc: 35 }, next: 'cut', fail: 'cut_no' }, { id: 'dace.why.again', text: 'Why does Factor Pike want a storm drain?', if: { not: { seen: 'dace.why' } }, next: 'why' }, bye] },
+    again: { text: '"Fourth day."', again: 'He looks round for the horse as if it might answer for him.', options: [{ id: 'dace.both.again', text: 'Both rims.', if: { all: [{ not: { seen: 'dace.both' } }, { not: { knows: 'sp_one_purse' } }] }, check: { skill: 'barter', dc: 35 }, next: 'both_ok', fail: 'both_no' }, { id: 'dace.cut.again', text: 'A tenth of the purse, and I keep them angry.', if: { all: [{ lead: 'l_sump_one_purse' }, { not: { flag: 'sp_feud_outcome' } }] }, check: { skill: 'stealth', dc: 35 }, next: 'cut', fail: 'cut_no' }, { id: 'dace.why.again', text: 'Why does Factor Pike want a storm drain?', if: { not: { seen: 'dace.why' } }, next: 'why' }, bye] },
     both_ok: { text: 'He closes his eyes. "Both. One purse, two columns, and a note from the factor to keep them apart because they dig faster angry." He opens them. "I didn\'t write the note. I just read it to the horse."', effects: [{ lead: 'l_sump_one_purse' }, { learn: 'sp_one_purse' }, { quest: 'q_sp_feud', start: true }, { xp: 40 }], options: [bye] },
     both_no: { text: '"Both — both weeks. I pay fortnightly." He is not good at this and knows it.', options: [bye] },
     cut: { text: 'He looks at the two rims and the bowl between them and does the sum a runner does. "A tenth. On the fourth day. And they never read that ledger." He pushes twenty across. "Don\'t let them read it."', effects: [{ give: 'tolls', count: 20 }, { set: 'sp_feud_outcome', value: 'skim' }, { rep: { faction: 'tollmen', respect: 4 } }], options: [bye] },

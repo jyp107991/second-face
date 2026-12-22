@@ -1065,7 +1065,6 @@ export const tm_pit: MapDef = {
       x: 5,
       y: 47,
       facing: 1,
-      schedule: [],
       if: {
         any: [
           {
@@ -1088,7 +1087,6 @@ export const tm_pit: MapDef = {
       x: 5,
       y: 48,
       facing: 1,
-      schedule: [],
       if: {
         flag: "tm_family_in"
       }

@@ -230,7 +230,9 @@ export const d_rd_vasha: DialogueDef = {
     /** The booth's hand in Bridgeward once the season has closed (B3.12); at night she can be walked up to alone. */
     { if: { all: [{ at: 'md_bridgeward' }, { flag: 'bw_raid', eq: 'lost' }] }, node: 'bw_after' },
     { if: { at: 'md_bridgeward' }, node: 'bw_hand' },
-    { if: { all: [{ dead: 'npc_rd_01' }, { flag: 'rd_coup' }] }, node: 'after_coup' },
+    { if: { all: [{ dead: 'npc_rd_01' }, { flag: 'rd_coup' }, { not: { flag: 'rd_leader', eq: 'vasha' } }] }, node: 'after_coup' },
+    { if: { all: [{ flag: 'rd_leader', eq: 'vasha' }, { flag: 'tribute_opened' }, { flag: 'tribute_resolved' }, { not: { knows: 'vasha_tribute_told' } }] }, node: 'tribute_after' },
+    { if: { flag: 'rd_leader', eq: 'vasha' }, node: 'leads' },
     { if: { flag: 'warned_kessler' }, node: 'betrayed' },
     { if: { flag: 'vasha_coup_agreed', eq: true }, node: 'waiting' },
     { if: { all: [{ flag: 'tribute_opened' }, { flag: 'tribute_resolved' }, { not: { knows: 'vasha_tribute_told' } }] }, node: 'tribute_after' },
@@ -293,6 +295,11 @@ export const d_rd_vasha: DialogueDef = {
       effects: [...MAP_EFFECTS('coup', 'Kessler died in his hall. Vasha leads the Rust Dogs and gave me the map.'), { set: 'rd_leader', value: 'vasha' }, { rep: { faction: 'rust_dogs', fear: 25 } }, { news: { tag: 'kessler_dead', text: 'Kessler of the Rust Dogs was killed in his own hall; Vasha Kade leads now', valence: -25, size: 8, at: 'rustdogs' } }],
       options: [{ text: '(Take it.)', exit: true }],
     },
+    leads: {
+      text: 'Vasha looks you over like something she has already paid for. "They ask me everything now," she says. "Where to sleep. Who owes who. He must have liked being asked." She doesn\'t sound as if she minds it either.',
+      again: '"Ask," says Vasha. "Everybody else does."',
+      options: [{ text: '(Leave.)', exit: true }],
+    },
     betrayed: { text: 'You might be one of the pens. "You told him." Nothing else. You hear the safety go.', again: 'She doesn\'t speak. The thumb hasn\'t moved.', options: [{ text: '(Leave.)', exit: true }] },
     shale: { text: '"A well with people around it. I\'m going to take the well. The people can stay if they\'re useful."', effects: [{ learn: 'vasha_wants_shale' }], options: [{ text: 'They might have a view on that.', next: 'menu' }] },
     kessler: { text: '"He keeps a list of who he hasn\'t robbed. I keep count of who\'s hungry. Guess which list is longer."', options: [{ text: 'I can guess.', next: 'menu' }] },
@@ -321,7 +328,7 @@ export const d_rd_vasha: DialogueDef = {
         { id: 'vasha.bw.who', text: 'Who hired you?', next: 'bw_who', once: true },
         { id: 'vasha.bw.wren', text: 'Wren.', if: { flag: 'wren_joined' }, next: 'bw_wren', once: true },
         { id: 'vasha.bw.read', text: 'You\'ve read your own forecast, and you like it.', next: 'bw_read', once: true },
-        { id: 'vasha.bw.night', text: '(Wait until the Rustmouths have gone in, and walk up to the booth.)', if: { hour: { from: 0, to: 4 } }, effects: [{ set: 'vasha_cornered' }], next: 'cornered' },
+        { id: 'vasha.bw.night', text: '(Wait until the Rustmouths have gone in, and walk up to the booth.)', if: { all: [{ hour: { from: 0, to: 4 } }, { not: { flag: 'vasha_fate' } }] }, effects: [{ set: 'vasha_cornered' }], next: 'cornered' },
         bye,
       ],
     },
@@ -333,7 +340,7 @@ export const d_rd_vasha: DialogueDef = {
       again: 'Vasha by the booth. She doesn\'t look up at the beam.',
       interject: [{ companion: ILYA, text: 'Ilya says nothing at all. He looks at the beam, and then at her, and then at the street, and counts the Rustmouths in it under his breath, and gets to four, and stops.' }],
       options: [
-        { id: 'vasha.after.night', text: '(Wait until the Rustmouths have gone in, and walk up to the booth.)', if: { hour: { from: 0, to: 4 } }, effects: [{ set: 'vasha_cornered' }], next: 'cornered' },
+        { id: 'vasha.after.night', text: '(Wait until the Rustmouths have gone in, and walk up to the booth.)', if: { all: [{ hour: { from: 0, to: 4 } }, { not: { flag: 'vasha_fate' } }] }, effects: [{ set: 'vasha_cornered' }], next: 'cornered' },
         bye,
       ],
     },
@@ -935,7 +942,7 @@ export const d_rd_teo: DialogueDef = {
       again: 'You came back. Forty, not sixty. I\'ve counted it again since, twice.',
       effects: [{ learn: 'teo_seen' }],
       options: [
-        { id: 'teo.mags', text: 'Mags sent me. She\'s running the bar alone.', if: { flag: 'promised_mags_teo' }, effects: [{ trust: { npc: 'npc_sh_07', by: 10 } }], next: 'mags' },
+        { id: 'teo.mags', once: true, text: 'Mags sent me. She\'s running the bar alone.', if: { flag: 'promised_mags_teo' }, effects: [{ trust: { npc: 'npc_sh_07', by: 10 } }], next: 'mags' },
         { id: 'teo.how', text: 'How did you end up in here?', next: 'how', once: true },
         { id: 'teo.out', text: 'I\'ll get you out.', next: 'out' },
         bye,
@@ -957,7 +964,7 @@ export const d_rd_cage: DialogueDef = {
       options: [
         { id: 'cage.pick', text: '(Pick the lock.)', if: NIGHT, check: { skill: 'security', dc: 40 }, effects: [{ set: 'teo_freed' }, { set: 'teo_freed_picked' }, { decision: { id: 'teo_freed_picked', text: 'I picked the cage open in the night and let Teo Marsh walk.' } }, { news: { tag: 'cage_opened', text: 'the trader walked out of the Dogs\' cage in the night', valence: -5, size: 5, at: 'rustdogs' } }, { xp: 40 }], next: 'picked', fail: 'pick_fail' },
         { id: 'cage.arm', text: '(Take the chain in the arm\'s fist, close to the lock, and turn it like a cloth. Drift +4)', if: { all: [ARM, NIGHT] }, effects: [ARM_USED, { set: 'teo_freed' }, { set: 'teo_freed_picked' }, { decision: { id: 'teo_freed_broken', text: 'I broke the cage\'s chain with my hand in the night and let Teo Marsh walk.' } }, { news: { tag: 'cage_opened', text: 'the trader walked out of the Dogs\' cage in the night', valence: -5, size: 5, at: 'rustdogs' } }, { xp: 40 }], next: 'wrung' },
-        { id: 'cage.day', text: '(Try the lock anyway.)', if: { not: NIGHT }, effects: [{ set: 'rustdogs_hostile' }, { decision: { id: 'cage_in_daylight', text: 'I went at the cage lock in daylight, in front of the Dogs.' } }, { event: 'combat' }], exit: true },
+        { id: 'cage.day', text: '(Try the lock anyway.)', if: { not: NIGHT }, effects: [{ set: 'rustdogs_hostile' }, { decision: { id: 'cage_in_daylight', text: 'I went at the cage lock in front of the Dogs.' } }, { event: 'combat' }], exit: true },
         { text: '(Leave it.)', exit: true },
       ],
     },

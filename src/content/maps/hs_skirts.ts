@@ -2026,7 +2026,13 @@ export const hs_skirts: MapDef = {
       x: 22,
       y: 34,
       facing: 2,
-      schedule: [],
+      schedule: [
+        {
+          from: 22,
+          to: 6,
+          activity: "away"
+        }
+      ],
       if: {
         flag: "hs_nils",
         eq: "freed"
@@ -2044,7 +2050,13 @@ export const hs_skirts: MapDef = {
       x: 7,
       y: 31,
       facing: 2,
-      schedule: [],
+      schedule: [
+        {
+          from: 22,
+          to: 6,
+          activity: "away"
+        }
+      ],
       if: {
         all: [
           {
@@ -2124,7 +2136,13 @@ export const hs_skirts: MapDef = {
       x: 30,
       y: 12,
       facing: 1,
-      schedule: [],
+      schedule: [
+        {
+          from: 22,
+          to: 6,
+          activity: "away"
+        }
+      ],
       if: {
         flag: "hs_scabs",
         eq: "turned"
@@ -2136,7 +2154,13 @@ export const hs_skirts: MapDef = {
       x: 18,
       y: 9,
       facing: 2,
-      schedule: [],
+      schedule: [
+        {
+          from: 20,
+          to: 6,
+          activity: "away"
+        }
+      ],
       if: {
         flag: "hs_scabs",
         eq: "through"

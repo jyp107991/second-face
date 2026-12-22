@@ -269,8 +269,8 @@ namespace SecondFace.Game.UI
         /// <summary>The zoom the names were last set out at (0: not yet, or a name was laid out anew).</summary>
         private float _named;
 
-        /// <summary>The names set out so that none lies over another, a dot or the player's arrow: right of its dot, else left, below or
-        /// above; one with room nowhere waits for a closer look (a tap on its dot still opens its card). Where the player is, where the
+        /// <summary>The names set out so that none lies over another, a dot or the player's arrow: right of its dot, else left, below,
+        /// above, at a corner or a little further off; one with room nowhere waits for a closer look (a tap on its dot still opens its card). Where the player is, where the
         /// objective is and the place chosen come first and are always named.</summary>
         private void Names()
         {
@@ -279,9 +279,10 @@ namespace SecondFace.Game.UI
             _named = _zoom;
             Vector2 At(PlaceInfo p) => new(p.Centre[0] / WorldGrid.Width * _sw * _zoom, (1f - p.Centre[1] / WorldGrid.Depth) * _sh * _zoom);
             int First(string id) => id == Chosen ? 0 : id == _m.Here ? 1 : id == _m.Aim ? 2 : 3;
-            var taken = new List<Rect>();
+            var taken = new List<Rect>(); var marks = 0;   // (the dots and the arrow first: a name forced to stand somewhere takes another name's room before a dot's)
             foreach (var id in _names.Keys) { var c = At(_m.Layout.Places[id]); taken.Add(new Rect(c.x - 12f, c.y - 12f, 24f, 24f)); }
             if (_m.Player is { } at) taken.Add(new Rect(at.x / WorldGrid.Width * _sw * _zoom - 17f, (1f - at.y / WorldGrid.Depth) * _sh * _zoom - 17f, 34f, 34f));
+            marks = taken.Count;
             var ids = new List<string>(_names.Keys);
             ids.Sort((a, b) => First(a) != First(b) ? First(a).CompareTo(First(b)) : string.CompareOrdinal(a, b));
             foreach (var id in ids)
@@ -290,14 +291,20 @@ namespace SecondFace.Game.UI
                 float w = name.layout.width, h = name.layout.height;
                 var c = At(_m.Layout.Places[id]);
                 // (from the marker's middle: its 64 units about the dot)
-                var spots = new[] { new Vector2(16f, -h * 0.5f), new Vector2(-16f - w, -h * 0.5f), new Vector2(-w * 0.5f, 14f), new Vector2(-w * 0.5f, -14f - h) };
+                var spots = new[] { new Vector2(16f, -h * 0.5f), new Vector2(-16f - w, -h * 0.5f), new Vector2(-w * 0.5f, 14f), new Vector2(-w * 0.5f, -14f - h),
+                    new Vector2(10f, -h - 6f), new Vector2(10f, 6f), new Vector2(-10f - w, -h - 6f), new Vector2(-10f - w, 6f),
+                    new Vector2(30f, -h * 0.5f), new Vector2(-30f - w, -h * 0.5f), new Vector2(-w * 0.5f, 28f), new Vector2(-w * 0.5f, -28f - h),
+                    new Vector2(24f, -h - 18f), new Vector2(24f, 18f), new Vector2(-24f - w, -h - 18f), new Vector2(-24f - w, 18f) };
                 int best = -1; var least = float.MaxValue;
                 for (var i = 0; i < spots.Length && least > 0f; i++)
                 {
                     var r = new Rect(c + spots[i], new Vector2(w, h));
                     var over = 0f;
-                    foreach (var t in taken)
-                        over += Mathf.Max(0f, Mathf.Min(r.xMax, t.xMax) - Mathf.Max(r.xMin, t.xMin)) * Mathf.Max(0f, Mathf.Min(r.yMax, t.yMax) - Mathf.Max(r.yMin, t.yMin));
+                    for (var k = 0; k < taken.Count; k++)
+                    {
+                        var t = taken[k];
+                        over += (k < marks ? 8f : 1f) * Mathf.Max(0f, Mathf.Min(r.xMax, t.xMax) - Mathf.Max(r.xMin, t.xMin)) * Mathf.Max(0f, Mathf.Min(r.yMax, t.yMax) - Mathf.Max(r.yMin, t.yMin));
+                    }
                     if (over < least) { least = over; best = i; }
                 }
                 var shown = least <= 0f || First(id) < 3;

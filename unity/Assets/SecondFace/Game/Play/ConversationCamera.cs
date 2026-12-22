@@ -32,6 +32,8 @@ namespace SecondFace.Game.Play
         /// <summary>The view's pitch (inside the game rig's <see cref="OrbitRig.MinPitch"/>-<see cref="OrbitRig.MaxPitch"/>),
         /// its distance from the pair and its lens (the game camera's).</summary>
         public const float Pitch = 48f, Distance = 9f, FieldOfView = 28f;
+        /// <summary>The farthest the view stands off to hold two who talk from apart.</summary>
+        public const float Farthest = 26f;
         /// <summary>How far round from the line between them the camera may stand and still show the other's face.</summary>
         public const float FaceArc = 70f;
 
@@ -130,16 +132,20 @@ namespace SecondFace.Game.Play
         }
 
         /// <summary>The distance that keeps both heads, with room round them, inside the free part of the screen (play-ch1 T45:
-        /// at night the stranger stood half under the page): never nearer than <see cref="Distance"/>, never past 18 m.</summary>
+        /// at night the stranger stood half under the page): never nearer than <see cref="Distance"/>, never past <see cref="Farthest"/>.
+        /// Apart along the view they stand one above the other on the screen, the near one larger (a talk on the road opened with
+        /// ten metres between them, 2026-12-22: neither was in the picture).</summary>
         private float Fit(Vector3 ph, Vector3 oh, float yaw)
         {
             var right = Quaternion.Euler(0f, yaw, 0f) * Vector3.right;
             var across = Mathf.Abs(Vector3.Dot(oh - ph, right)) * 0.5f + 0.7f;   // half the pair across the view, and a shoulder's room
             var aspect = _camera != null && _camera.aspect > 0f ? _camera.aspect : 16f / 9f;
             var halfW = Mathf.Tan(FieldOfView * 0.5f * Mathf.Deg2Rad) * aspect * Frame;   // the free part's half width, per metre away
-            var up = Mathf.Abs(oh.y - ph.y) * 0.5f + 0.9f;
+            var forward = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward;
+            var deep = Mathf.Abs(Vector3.Dot(oh - ph, forward)) * 0.5f;   // half the pair along the view
+            var up = Mathf.Abs(oh.y - ph.y) * 0.5f + deep * Mathf.Sin(Pitch * Mathf.Deg2Rad) + 0.9f;
             var halfH = Mathf.Tan(FieldOfView * 0.5f * Mathf.Deg2Rad) * 0.8f;
-            return Mathf.Clamp(Mathf.Max(across / Mathf.Max(0.05f, halfW), up / halfH), Distance, 18f);
+            return Mathf.Clamp(Mathf.Max(across / Mathf.Max(0.05f, halfW), up / halfH) + deep * Mathf.Cos(Pitch * Mathf.Deg2Rad), Distance, Farthest);
         }
 
         /// <summary>The pair moved (one still arriving, one turning to the other; play-ch1 T47: the view stayed on bare ground

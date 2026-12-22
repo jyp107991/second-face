@@ -60,7 +60,7 @@ namespace SecondFace.Tests
             ContentFixture.Db();
             var builds = ContentFixture.Db().Table("builds")["reference"].OfType<JObject>().ToList();
             var w = new StoryWalk(907, builds[1 % builds.Count]) { Curt = true };
-            foreach (var o in new[] { "v.amend", "v.do.amend", "e.up", "e.wait", way }) w.Insists[o] = 1;
+            foreach (var o in new[] { "st.wear", "v.amend", "v.do.amend", "e.up", "e.wait", way }) w.Insists[o] = 1;
             foreach (var o in new[] { "plinth.register", "three.register", "vault.after.amend" }) if (o != way) w.Shuns.Add(o);
             w.Play(120000);
             var left = string.Join(", ", w.Insists.Where(o => o.Value > 0).Select(o => o.Key));

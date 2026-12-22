@@ -4507,6 +4507,26 @@ MonoBehaviour:
     m_Localized: "The lock comes away in your hand. +{0} XP"
     m_Metadata:
       m_Items: []
+  - m_Id: 6961751300358630
+    m_Localized: "None left"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358631
+    m_Localized: "Unseen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358632
+    m_Localized: "Seen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358633
+    m_Localized: "Shot at"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358634
+    m_Localized: "Too late"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -83,8 +83,8 @@ namespace SecondFace.Tests
         }
 
         /// <summary>What a phone shows of a linear colour, 0 to 255 a channel: the game's look (LookBuild: exposure +0.25, contrast 12 about mid grey in
-        /// LogC, saturation 10) and the ACES curve URP draws on Vulkan. The editor's OpenGL path has no grading, so its pictures are lighter at night
-        /// than the phone's, where dark tones fall by half and the darkest go to nothing.</summary>
+        /// LogC, saturation 10) and the ACES curve URP draws on Vulkan. Dark tones fall by half in it and the darkest go to
+        /// nothing: a night set by the picture without it, as all were before, was nearly black on a phone.</summary>
         private static (double r, double g, double b) Phone(Rgb light, double ar, double ag, double ab)
         {
             double Contrast(double v)
