@@ -73,6 +73,13 @@ namespace SecondFace.Tests
             if (_logged.Add(first) && _logged.Count < 60) Row("error", first, string.Join(" < ", (trace ?? "").Split('\n').Take(3)));
         }
 
+        /// <summary>What a finger there comes to, near to far.</summary>
+        private static string Before(Camera cam, Vector3 at, Transform me)
+        {
+            var hits = Physics.RaycastAll(cam.ScreenPointToRay(at), 300f, ~0, QueryTriggerInteraction.Collide).Where(h => !h.collider.transform.IsChildOf(me)).OrderBy(h => h.distance);
+            return string.Join("; ", hits.Take(4).Select(h => $"{h.distance:0.0} m {h.collider.transform.parent?.name}/{h.collider.name} ({h.collider.GetType().Name}{(h.collider.isTrigger ? ", a trigger" : "")})")) + $"; the thing is {Vector3.Distance(cam.transform.position, cam.ScreenToWorldPoint(at)):0.0} m away";
+        }
+
         private IEnumerator Shot(string what)
         {
             if (_shots >= Pictures) yield break;
@@ -223,7 +230,7 @@ namespace SecondFace.Tests
             // can a finger find it from the game's own view?
             var cam = Camera.main; var at = cam.WorldToScreenPoint(it.transform.position + Vector3.up * 0.9f);
             var under = at.z > 0f ? Interactable.Under(cam, at, Walk.Walker.transform) : null;
-            if (under != it) { _untappable++; Row("not under the finger", title, under != null ? under.Title : at.x < 0 || at.y < 0 || at.x > cam.pixelWidth || at.y > cam.pixelHeight ? "off the screen" : "something stands before it"); }
+            if (under != it) { _untappable++; Row("not under the finger", title, under != null ? under.Title : at.x < 0 || at.y < 0 || at.x > cam.pixelWidth || at.y > cam.pixelHeight ? "off the screen" : "before it: " + Before(cam, at, Walk.Walker.transform)); }
             var verb = Doing.First(v => it.Verbs.Contains(v) && !it.Closed.Contains(v));
             Row("goes to", title, $"{verb}; by {why}; {walked:0} m");
             _seconds += 2;
