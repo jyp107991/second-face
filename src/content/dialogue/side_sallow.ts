@@ -16,13 +16,13 @@ const D = (v: string) => F('a3_days', v);
 // ---------------------------------------------------------------- Nine Weeks
 
 const payEnd = (v: string, text: string, ...more: Effect[]): Effect[] => [{ set: 'a3_pay', value: v }, TEL('a3_pay', text), ...more];
-const ORDER = payEnd('order', 'You wrote the guild a letter ordering it to pay its own people, and Tollhouse 9 obeyed it.',
+const ORDER = payEnd('order', 'I wrote the guild a letter ordering it to pay its own people, and Tollhouse 9 obeyed it.',
   { news: { tag: 'a3_pay', text: 'Tollhouse 9\'s been paid, every week of it, and there\'s an order for it with a seal on', valence: 10, size: 2, at: 'tollhouse' } }, { memory: { npc: 'npc_th_02', tag: 'wrote_the_order', valence: 25, strength: 85 } });
-const THEIRS = payEnd('theirs', 'You read Tollhouse 9 the letter that closed it six weeks ago, and they kept the gate.',
+const THEIRS = payEnd('theirs', 'I read Tollhouse 9 the letter that closed it six weeks ago, and they kept the gate.',
   { news: { tag: 'a3_pay', text: 'the guild shut Tollhouse 9 six weeks back and forgot to say, and now it belongs to the eleven people standing at it', valence: 16, size: 3, at: 'tollhouse' } }, { memory: { npc: 'npc_th_01', tag: 'read_them_the_letter', valence: 40, strength: 95 } }, { rep: { faction: 'tollmen', respect: -4 } });
-const BURNT = payEnd('burnt', 'You burned the letter that closed Tollhouse 9, and left eleven people guarding a gate for nobody.',
+const BURNT = payEnd('burnt', 'I burned the letter that closed Tollhouse 9, and left eleven people guarding a gate for nobody.',
   { news: { tag: 'a3_pay', text: 'they\'re taking the toll in bread at Tollhouse 9, and they\'ve stopped asking when the money\'s coming', valence: -8, size: 2, at: 'tollhouse' } }, { memory: { npc: 'npc_th_02', tag: 'burned_it_with_me', valence: 10, strength: 85 } });
-const FOUGHT = payEnd('fight', 'You stood at the door of the booth at Tollhouse 9 when three of its own came for the box.',
+const FOUGHT = payEnd('fight', 'I stood at the door of the booth at Tollhouse 9 when three of its own came for the box.',
   { news: { tag: 'a3_pay', text: 'there was shooting inside Tollhouse 9, guard against guard, over nine weeks\' wages', valence: -14, size: 3, at: 'tollhouse' } }, { set: 'a3_pay_fight' }, A(ILYA, 1), A(ASH, -4), A(TAMSIN, -4), { memory: { npc: 'npc_th_01', tag: 'shot_her_corporal', valence: -10, strength: 90 } }, { event: 'combat' });
 
 const d_sq_iskra: DialogueDef = {

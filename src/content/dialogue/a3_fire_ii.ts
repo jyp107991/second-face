@@ -316,10 +316,10 @@ const STEP_BELOW = '"If you put it on tomorrow, he\'ll come up the steps for you
 /** His last question, as his own fire asked it (U8 S4), with the same answers and what each sets. */
 const ASK = (p: string): OptionDef[] => [
   { id: `${p}.no`, text: 'No. Burn it.', if: BAND40, effects: [...BURNED, { set: 'a3_ash_word' }], next: 'ash_burn' },
-  { id: `${p}.no.low`, text: 'No. Burn it.', if: UNDER40, effects: [{ set: 'ash_orders', value: 'warned' }, { set: 'a3_ash_word' }, { decision: { id: 'ash_orders', text: 'Brother Ash kept the letter, and promised to come to you first if it ever came to it.' } }], next: 'ash_doubt' },
-  { id: `${p}.unsure`, text: 'I don\'t know yet. I won\'t lie to you about it.', effects: [{ set: 'ash_orders', value: 'warned' }, S(5), { decision: { id: 'ash_orders', text: 'Brother Ash kept the letter, and promised to come to you first if it ever came to it.' } }], next: 'ash_warned' },
-  { id: `${p}.inside`, text: 'If it\'s the only way to change it from inside, yes.', effects: [{ set: 'ash_orders', value: 'undecided' }, { decision: { id: 'ash_orders', text: 'Brother Ash kept the letter: he will be there if you take the sash, as your friend or as theirs.' } }], next: 'ash_inside' },
-  { id: `${p}.other`, text: 'There are names on Petra\'s board who wear theirs gladly. Let it fall on them.', effects: [{ set: 'ash_orders', value: 'other' }, S(-10), { decision: { id: 'ash_orders', text: 'You told Brother Ash to let his orders fall on other names. He did not say no.' } }], next: 'ash_other' },
+  { id: `${p}.no.low`, text: 'No. Burn it.', if: UNDER40, effects: [{ set: 'ash_orders', value: 'warned' }, { set: 'a3_ash_word' }, { decision: { id: 'ash_orders', text: 'Brother Ash kept the letter, and promised to come to me first if it ever came to it.' } }], next: 'ash_doubt' },
+  { id: `${p}.unsure`, text: 'I don\'t know yet. I won\'t lie to you about it.', effects: [{ set: 'ash_orders', value: 'warned' }, S(5), { decision: { id: 'ash_orders', text: 'Brother Ash kept the letter, and promised to come to me first if it ever came to it.' } }], next: 'ash_warned' },
+  { id: `${p}.inside`, text: 'If it\'s the only way to change it from inside, yes.', effects: [{ set: 'ash_orders', value: 'undecided' }, { decision: { id: 'ash_orders', text: 'Brother Ash kept the letter: he will be there if I take the sash, as my friend or as theirs.' } }], next: 'ash_inside' },
+  { id: `${p}.other`, text: 'There are names on Petra\'s board who wear theirs gladly. Let it fall on them.', effects: [{ set: 'ash_orders', value: 'other' }, S(-10), { decision: { id: 'ash_orders', text: 'I told Brother Ash to let his orders fall on other names. He did not say no.' } }], next: 'ash_other' },
 ];
 
 function ashNodes(kit: FireKit): Record<string, NodeDef> {

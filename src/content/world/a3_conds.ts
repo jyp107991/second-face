@@ -411,7 +411,7 @@ export const NINE_WALKIN: Cond = ALL(F('a3_nine_hid'), NOT(F('a3_nine_fetched'))
 export const LOWE_CLOSE: Cond = ALL(AT_CLOSE, NOT(LOWE_DEAD));
 export const REYES_CLOSE: Cond = ALL(AT_CLOSE, LOWE_DEAD, NOT({ dead: REYES }), NOT({ dead: `${REYES}_apron` }));
 export const UW_CLOSE: Cond = ALL(AT_CLOSE, F('a3_unwritten', 'with_you'));
-/** The Concern's terms are worse for a designate the Shift marked and the Clean's gate was shut on (B4a). */
+/** The Concern's terms are worse for a designate the Shift marked and the greys' gate was shut on (B4a). */
 export const TERMS_WORSE: Cond = ALL(F('hs_marked'), F('hs_gate_shut'));
 /** C_BUYER's second chance (§3): the officer's paper refused at the close (or no officer left alive to offer it), the Grand
  * Factor at Ninebridge holds the same paper for the guild, while she lives and until she has been answered once. */
@@ -1254,7 +1254,7 @@ export const AMENDS_FULL: Cond = { flag: 'a3_amends', gte: 3 };
  *                            AN_SORLIE, AN_KWESI_DEAD, AN_BOARD_CHALKED, HC_CLINIC, HC_NILS, HC_CHAIR_RETIRED
  *   facts later slides keep  Kennel Seven is four hundred and twelve hounds; under C the core goes up the funicular in sealed crates and
  *                            the through carries it east; under B no schedule card comes up the river and the Line's law is the clock at
- *                            Four Ways; Kes, never joined, is in the Skirts keeping the Window's lenses (B6v's slide agrees)
+ *                            Four Ways; Kes, never joined, is in the Skirts keeping the pay office's lenses (B6v's slide agrees)
  * B6v (built; the epilogue's slides 20–27: dialogue/a3_epilogue_people.ts, SLIDES_PEOPLE spread into EP_SPECS; no map, no world event):
  *   ep_<slide>               ep_tamsin door | taken | inside | stood | reserve | chair | gone | waited | deputy | sheriff | wheel | knock
  *                            | after;  ep_wren hanged | rope_late | gone_sold | gone_concern | gone_guild | gone_girl | gone_floor |

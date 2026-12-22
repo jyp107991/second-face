@@ -202,7 +202,7 @@ export const q_ds_ear: QuestDef = {
     },
     gone: { journal: 'Hum\'s people went off the Rigs in the launch, with a bag each, and Lamp went with them. She left the slate on its nail. Somebody has written on it: WE TOOK HER WITH US. — L.', end: 'failed' },
     dark: { journal: 'Leila cut both wires, after ten to six. Ondine hears the gulls now. At Two-Twelve a boy says goodnight to nobody at the same time every evening.', end: 'done' },
-    turned: { journal: 'I cut the half that talks. She has both lists now, and the Skirts have her slates. For the first time somebody is reading the Window\'s own book back to it.', end: 'done' },
+    turned: { journal: 'I cut the half that talks. She has both lists now, and the Skirts have her slates. For the first time somebody is reading the pay office\'s own book back to it.', end: 'done' },
     returned: { journal: 'She let me take it off her. She wrote that it was all right. She knows them all by heart.', end: 'done' },
   },
 };

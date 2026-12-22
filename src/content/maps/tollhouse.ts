@@ -1129,7 +1129,7 @@ export const tollhouse: MapDef = {
         {
           decision: {
             id: "th_fought_through",
-            text: "You went through Tollhouse 9 without a stamp, over the people who sell them."
+            text: "I went through Tollhouse 9 without a stamp, over the people who sell them."
           }
         },
         {

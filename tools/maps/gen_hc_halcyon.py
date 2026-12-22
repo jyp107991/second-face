@@ -5,7 +5,7 @@ hc_board.ts and hc_works.ts.
 hc_terrace (open, at the Teeth's `halcyon` location): along the south, the funicular's top station (the car's platform, its
 track coming up out of the rock, the freight dock, the brakeman's cabin) and the gate: a screen of white steel across the
 whole rim with one lens arch in it and a reception desk on the station side. West, outside the screen, the service yard
-where the road up from Footgate comes in past the Clean's post: sheds, carts, compost, and the mouth of the gardeners'
+where the road up from Footgate comes in past the greys' post: sheds, carts, compost, and the mouth of the gardeners'
 tunnel, which runs under the screen into the gardens. Inside: the concourse, the registry and the gate's fitting room; the
 gardens under glass (orchard rows, the paths, the rain pipes, a single orange tree in a pot with a bench, the keeper's
 lodge, the seed vault, the gardeners' sheds where the tunnel comes up); east, the citizens' terraces (the refectory, two
@@ -189,7 +189,7 @@ props = [
     # the gate: the arch, the reception desk on the station side
     P('machine', 37, 43, 0, 'hc_gate'), P('counter', 39, 44, 0), P('counter', 40, 44, 0), P('counter', 41, 44, 0), P('planter', 33, 44), P('planter', 43, 44),
     P('sign', 26, 44, 0, 'hc_screen'),
-    # the yard: the Clean's post on the road, sheds, carts, compost, the tunnel mouth
+    # the yard: the greys' post on the road, sheds, carts, compost, the tunnel mouth
     P('sign', 3, 37, 1, 'hc_roadpost'), P('fence_post', 5, 36), P('fence_post', 5, 44), P('lamp_post', 6, 38), P('lamp_post', 6, 43),
     P('vault_door', 14, 30, 0, 'hc_tunnel'), P('sign', 17, 31, 0, 'hc_gardeners'), P('crate', 11, 33), P('crate', 16, 33), P('barrel', 11, 36), P('table', 15, 35),
     P('wagon', 9, 45, 1), P('barrel', 3, 47), P('planter', 5, 50), P('planter', 7, 52), P('debris', 4, 53), P('lamp_post', 19, 39),
@@ -254,7 +254,7 @@ npcs = [
     {'def': 'npc_hc_15', 'x': 65, 'y': 7, 'facing': 2},
     {'def': 'npc_hc_19', 'x': 63, 'y': 9, 'facing': 3},
     {'def': 'npc_st_09', 'id': 'npc_st_09_hc', 'x': 59, 'y': 7, 'facing': 1, 'dialogue': 'd_hc_latch', 'schedule': [], 'if': {'knows': 'latch_heard'}},
-    # the Clean on the hill: two inside the arch, two at the road's post, one in the gardens, one at the lifts
+    # the greys on the hill: two inside the arch, two at the road's post, one in the gardens, one at the lifts
     {'def': 'npc_hc_g1', 'x': 35, 'y': 42, 'facing': 2},
     {'def': 'npc_hc_g2', 'x': 39, 'y': 42, 'facing': 2},
     {'def': 'npc_hc_g3', 'x': 7, 'y': 39, 'facing': 3},
@@ -296,7 +296,7 @@ hc_terrace = {
         'hc_freightdock': {'dialogue': 'd_hc_freightdock', 'name': 'The freight dock'},
         'hc_gate': {'dialogue': 'd_hc_gate', 'name': 'The arch'},
         'hc_screen': {'dialogue': 'd_hc_screen', 'name': 'The screen'},
-        'hc_roadpost': {'dialogue': 'd_hc_roadpost', 'name': 'The Clean\'s post'},
+        'hc_roadpost': {'dialogue': 'd_hc_roadpost', 'name': 'The greys\' post'},
         'hc_tunnel': {'dialogue': 'd_hc_tunnel', 'name': 'The gardeners\' tunnel'},
         'hc_gardeners': {'dialogue': 'd_hc_gardeners', 'name': 'The gardeners\' line'},
         'hc_tunnel_in': {'dialogue': 'd_hc_tunnel_in', 'name': 'The tunnel hatch'},
@@ -315,10 +315,10 @@ hc_terrace = {
     'npcs': npcs,
     'triggers': [
         {'id': 'station', 'x': 24, 'y': 44, 'w': 27, 'h': 10, 'text': 'The top station: the car stops against a buffer of white steel with a sigh, and the doors open on air that smells of nothing at all. Ahead, across the whole of the rim, a screen of steel and glass, and one arch in it with a lens at its crown. Through the glass, green: trees in rows, real ones, and light that has never had dust in it.', 'effects': [{'learn': 'hc_station_seen'}, {'learn': 'seen_halcyon'}]},
-        {'id': 'road', 'x': 1, 'y': 36, 'w': 6, 'h': 9, 'text': 'The road comes up the last bend and through a cut in the rim, and there is the Clean\'s post: a lamp, a board, two of them in grey with nothing on their boots. Past them, a yard of sheds and barrows and compost, and the white screen of Halcyon running along the rim, and through it, green.', 'effects': [{'learn': 'hc_road_seen'}, {'learn': 'seen_halcyon'}]},
+        {'id': 'road', 'x': 1, 'y': 36, 'w': 6, 'h': 9, 'text': 'The road comes up the last bend and through a cut in the rim, and there is the greys\' post: a lamp, a board, two of them in grey with nothing on their boots. Past them, a yard of sheds and barrows and compost, and the white screen of Halcyon running along the rim, and through it, green.', 'effects': [{'learn': 'hc_road_seen'}, {'learn': 'seen_halcyon'}]},
         {'id': 'yard', 'x': 8, 'y': 30, 'w': 14, 'h': 8, 'text': 'The service yard. Barrows, sacks of compost, a hose. A low iron door under the screen with a lens beside it, and a bench along the wall where, at dawn, the gardeners from the Skirts wait to be let in.', 'effects': [{'learn': 'hc_yard_seen'}]},
         {'id': 'inside', 'x': 1, 'y': 1, 'w': 70, 'h': 28, 'text': 'Inside. The air is warm and wet and smells of leaves. Fruit trees in tubs in rows down the paths, a man sweeping leaves that have not fallen yet, rain pipes along the glass overhead. People in clean clothes walk past without looking at you, and nobody among them who is old looks old.', 'effects': [{'set': 'hc_inside'}, {'learn': 'hc_inside_seen'}, {'quest': 'q_hc_longlived', 'start': True}]},
-        {'id': 'concourse', 'x': 23, 'y': 34, 'w': 30, 'h': 9, 'text': 'The concourse inside the arch: white floor, benches nobody sits on, two of the Clean, and on an easel a card in a frame: THE BOARD\'S BALL — THE SEASON\'S RENEWAL — ON THE BOARD\'S FLOOR, WHEN THE DESIGNATE IS PLEASED TO ATTEND.', 'effects': [{'set': 'hc_inside'}, {'learn': 'hc_inside_seen'}, {'learn': 'hc_ball_card'}, {'quest': 'q_hc_longlived', 'start': True}]},
+        {'id': 'concourse', 'x': 23, 'y': 34, 'w': 30, 'h': 9, 'text': 'The concourse inside the arch: white floor, benches nobody sits on, two of the greys, and on an easel a card in a frame: THE BOARD\'S BALL — THE SEASON\'S RENEWAL — ON THE BOARD\'S FLOOR, WHEN THE DESIGNATE IS PLEASED TO ATTEND.', 'effects': [{'set': 'hc_inside'}, {'learn': 'hc_inside_seen'}, {'learn': 'hc_ball_card'}, {'quest': 'q_hc_longlived', 'start': True}]},
         {'id': 'clinicword', 'x': 23, 'y': 34, 'w': 30, 'h': 9, 'if': {'all': [{'flag': 'hs_nils', 'eq': 'up'}, {'not': {'flag': 'hc_nils'}}]}, 'text': 'A gardener with Skirts hands goes past you with a barrow and says, without stopping or looking at you, "Joran\'s boy is on nine. The Chair\'s list. Before the ball." Then she is gone up the path.', 'effects': [{'learn': 'hc_nils_listed'}]},
     ],
     'extras': [
@@ -331,7 +331,7 @@ hc_terrace = {
         {'count': 3, 'roles': ['corp', 'tech', 'medic'], 'life': 'soft', 'faction': 'concern', 'ages': [25, 50], 'area': {'x': 54, 'y': 24, 'w': 15, 'h': 7}, 'spots': ['lobby_sit', 'lobby_pair_a', 'lobby_pair_b'], 'hours': {'from': 7, 'to': 21},
          'barks': ['Nine is for staff.', 'The works are down; the gardens are here; the Board is up. That is the whole of Halcyon.', 'Face to the lens, please.']},
         {'count': 3, 'roles': ['labourer', 'settler'], 'life': 'hard', 'ages': [16, 58], 'area': {'x': 8, 'y': 30, 'w': 14, 'h': 4}, 'spots': ['tunnel_queue', 'tunnel_queue_b', 'yard_sit'], 'hours': {'from': 4, 'to': 7},
-         'barks': ['Face to the lens. Then boots. Then mouths.', 'Day pass, one scrip. They take it off the Window.', 'If you\'re not on the list, you\'re not on the list.']},
+         'barks': ['Face to the lens. Then boots. Then mouths.', 'Day pass, one scrip. They take it off your balance.', 'If you\'re not on the list, you\'re not on the list.']},
         {'count': 2, 'roles': ['labourer', 'tech'], 'life': 'hard', 'area': {'x': 52, 'y': 46, 'w': 17, 'h': 7}, 'spots': ['dock_work', 'dock_work_b'], 'hours': {'from': 6, 'to': 22},
          'barks': ['MEDICAL — COLD. Mind your feet.', 'Freight at two. Freight doesn\'t strike.']},
     ],

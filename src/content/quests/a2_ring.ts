@@ -53,7 +53,7 @@ export const q_dr_clover: QuestDef = {
       ],
     },
     card: {
-      journal: 'You won the final at Clover. Two hundred, and in your pocket a Crown envelope with a citizen card in it, blank on the name line. Bello is sitting on the Heron\'s bonnet in the pits, not looking at it.',
+      journal: 'I won the final at Clover. Two hundred, and in my pocket a Crown envelope with a citizen card in it, blank on the name line. Bello is sitting on the Heron\'s bonnet in the pits, not looking at it.',
       objectives: [{ id: 'card', text: 'Decide what is written in the card', done: { any: [{ flag: 'dr_card' }, BELLO('inside')] } }],
       next: [{ if: BELLO('inside'), stage: 'inside' }, { if: { flag: 'dr_card' }, stage: 'champion' }],
     },
@@ -63,11 +63,11 @@ export const q_dr_clover: QuestDef = {
       next: [{ if: BELLO('inside'), stage: 'inside' }],
     },
     inside: {
-      journal: 'Nkechi Bello is on the right side of the gate. On Fridays now her brother stands on the same side of it as she does. The Heron is in Emil\'s pits with the seat bolted low, and it is yours.',
+      journal: 'Nkechi Bello is on the right side of the gate. On Fridays now her brother stands on the same side of it as she does. The Heron is in Emil\'s pits with the seat bolted low, and it is mine.',
       end: 'done',
     },
     champion: {
-      journal: 'You won Clover\'s final and kept what it paid. Bello is still in the pits, under the Heron, and she does not come out when you pass.',
+      journal: 'I won Clover\'s final and kept what it paid. Bello is still in the pits, under the Heron, and she does not come out when I pass.',
       end: 'done',
     },
     crippled: {
@@ -112,7 +112,7 @@ export const q_dr_leven: QuestDef = {
       end: 'done',
     },
     paid: {
-      journal: 'You took sixty Tolls from Ruben Iturbe to look the other way. The chalk on Leven\'s door is back, darker than before.',
+      journal: 'I took sixty Tolls from Ruben Iturbe to look the other way. The chalk on Leven\'s door is back, darker than before.',
       next: [{ if: { flag: 'dr_leven_burned' }, stage: 'burned' }],
     },
     burned: {

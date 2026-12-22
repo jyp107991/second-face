@@ -22,20 +22,20 @@ export const q_tm_path: QuestDef = {
     { id: 'exposed', kind: 'knowledge', label: 'Read the Concern\'s requests card to Number Four at the lamp meeting' },
     { id: 'ended', kind: 'talk', label: 'Make the winchwoman end the arrangement herself', requires: { skill: 'speech', gte: 50 } },
     { id: 'kept', kind: 'barter', label: 'Take the winchwoman\'s tin money for silence' },
-    { id: 'fought', kind: 'fight', label: 'Fight the Clean at the switchback below the col' },
+    { id: 'fought', kind: 'fight', label: 'Fight the greys at the switchback below the col' },
     { id: 'adit', kind: 'survival', label: 'Bring the family down the old drift under the mountain', requires: { skill: 'survival', gte: 40 } },
   ],
   stages: {
     taken: {
-      journal: 'Number Four, the free pit on the Teeth\'s south face, chalks the names of the runaways the Clean take on the path below the col under a line on its lamp board: three this year. The Shift\'s runner there, Desmond Achebe, is waiting for a woman and her son to come over the col.',
+      journal: 'Number Four, the free pit on the Teeth\'s south face, chalks the names of the runaways the greys take on the path below the col under a line on its lamp board: three this year. The Shift\'s runner there, Desmond Achebe, is waiting for a woman and her son to come over the col.',
       objectives: [
         { id: 'family', text: 'Bring the family down from the col', done: { flag: 'tm_family_in' }, optional: true },
-        { id: 'told', text: 'Find out how the Clean know who is coming over', done: { knows: 'tm_told_known' } },
+        { id: 'told', text: 'Find out how the greys know who is coming over', done: { knows: 'tm_told_known' } },
       ],
       next: [...FOUR_ENDS, { if: { any: [{ knows: 'tm_radio_known' }, { knows: 'tm_arrangement_known' }] }, stage: 'arrangement' }],
     },
     arrangement: {
-      journal: 'Number Four is free by arrangement. Ragna Holm, who walked its first dozen over the col, tells the Clean on her set when somebody the Concern wants comes over, a name a season, and the Concern pays double for Four\'s tin through the guild and lets the pit stand.',
+      journal: 'Number Four is free by arrangement. Ragna Holm, who walked its first dozen over the col, tells the greys on her set when somebody the Concern wants comes over, a name a season, and the Concern pays double for Four\'s tin through the guild and lets the pit stand.',
       objectives: [
         { id: 'parts', text: 'Find out what the letters on the Concern\'s card mean', done: { knows: 'tm_parts_known' }, optional: true },
         { id: 'end', text: 'Decide what becomes of the arrangement', done: { flag: 'tm_four' } },
@@ -45,7 +45,7 @@ export const q_tm_path: QuestDef = {
     exposed: { journal: 'I read the Concern\'s card to Number Four at the lamp meeting. Four voted Ragna Holm down the mountain and broke her set. Its tin sells at the ordinary price now, and the Concern\'s eye is on it.', end: 'done' },
     ended: { journal: 'Ragna Holm ended her arrangement herself, on the set and at the board, and stepped down, and winds the cage still. Number Four is poorer, and its own.', end: 'done' },
     kept: { journal: 'I took Ragna Holm\'s tin money and kept her secret. Number Four stays free and fed, and the Concern takes a name a season off its path.', end: 'done' },
-    fought: { journal: 'I fought the Clean on the col. The Concern ended its arrangement with Number Four itself by stopping the money. Four is poorer, and watched.', end: 'done' },
+    fought: { journal: 'I fought the greys on the col. The Concern ended its arrangement with Number Four itself by stopping the money. Four is poorer, and watched.', end: 'done' },
   },
 };
 

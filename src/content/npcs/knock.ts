@@ -43,7 +43,7 @@ export const KNOCK: NpcDef[] = [
     id: 'npc_kn_buyer', name: 'Tiago Varro', look: { seed: 1206, frame: 'broad', age: 33, ancestry: 'latin_american' }, role: 'raider', level: 3, team: 'road', faction: 'tollmen', settlement: 'cistern9', courage: 50,
     dialogue: 'd_kn_buyer', hostileIf: { all: [{ flag: 'kn_buyer_fight' }, { not: { flag: 'kn_linnet_settled' } }] },
     // (he puts the player down, takes the water he came for and goes; Linnet gets the player home)
-    beaten: [{ set: 'kn_linnet_choice', value: 'lost' }, { set: 'kn_linnet_settled' }, { set: 'kn_linnet_home' }, { decision: { id: 'kn_linnet_lost', text: 'You fought the road buyer over Linnet, and lost. She gave him the water to make him stop.' } }, { memory: { npc: 'npc_kn_linnet', tag: 'fought_for_her', valence: 15 } }],
+    beaten: [{ set: 'kn_linnet_choice', value: 'lost' }, { set: 'kn_linnet_settled' }, { set: 'kn_linnet_home' }, { decision: { id: 'kn_linnet_lost', text: 'I fought the road buyer over Linnet, and lost. She gave him the water to make him stop.' } }, { memory: { npc: 'npc_kn_linnet', tag: 'fought_for_her', valence: 15 } }],
     equip: ['w_pipe'], skills: { melee: 35 }, tolls: 12,
     barks: ['Six measures. She said six.', 'Girl owes me water, I take it in water or in teeth.'],
   },
@@ -72,12 +72,12 @@ export const KNOCK: NpcDef[] = [
   {
     id: 'npc_kn_rib_a', name: 'Abner Rusk', look: { seed: 1221, frame: 'broad', age: 39, ancestry: 'north_european' }, role: 'drifter', level: 2, team: 'rib', settlement: 'cistern9', courage: 45,
     // (whichever of them is left standing takes the mast; the player and Dace go home)
-    dialogue: 'd_kn_rib', hostileIf: { all: [{ flag: 'kn_rib_fight' }, { not: { flag: 'kn_rib_done' } }] }, beaten: [{ set: 'kn_rib_lost' }, { set: 'kn_rib_backed_off' }, { set: 'kn_rib_done' }, { decision: { id: 'kn_rib_lost', text: 'You fought the Rusks for the mast in the Rib, and lost it to them.' } }], equip: ['w_pipe'], skills: { melee: 30 }, tolls: 6, inventory: [['j_wiring', 2]],
+    dialogue: 'd_kn_rib', hostileIf: { all: [{ flag: 'kn_rib_fight' }, { not: { flag: 'kn_rib_done' } }] }, beaten: [{ set: 'kn_rib_lost' }, { set: 'kn_rib_backed_off' }, { set: 'kn_rib_done' }, { decision: { id: 'kn_rib_lost', text: 'I fought the Rusks for the mast in the Rib, and lost it to them.' } }], equip: ['w_pipe'], skills: { melee: 30 }, tolls: 6, inventory: [['j_wiring', 2]],
     barks: ['Copper don\'t belong to anybody, friend.', 'Hattie, mind the cable.'],
   },
   {
     id: 'npc_kn_rib_b', name: 'Hattie Rusk', look: { seed: 1222, frame: 'narrow', age: 35, ancestry: 'north_european' }, role: 'drifter', level: 2, team: 'rib', settlement: 'cistern9', courage: 40,
-    hostileIf: { all: [{ flag: 'kn_rib_fight' }, { not: { flag: 'kn_rib_done' } }] }, beaten: [{ set: 'kn_rib_lost' }, { set: 'kn_rib_backed_off' }, { set: 'kn_rib_done' }, { decision: { id: 'kn_rib_lost', text: 'You fought the Rusks for the mast in the Rib, and lost it to them.' } }], equip: ['w_shiv'], skills: { melee: 30, stealth: 30 }, tolls: 4, inventory: [['c_dirtywater', 1]],
+    hostileIf: { all: [{ flag: 'kn_rib_fight' }, { not: { flag: 'kn_rib_done' } }] }, beaten: [{ set: 'kn_rib_lost' }, { set: 'kn_rib_backed_off' }, { set: 'kn_rib_done' }, { decision: { id: 'kn_rib_lost', text: 'I fought the Rusks for the mast in the Rib, and lost it to them.' } }], equip: ['w_shiv'], skills: { melee: 30, stealth: 30 }, tolls: 4, inventory: [['c_dirtywater', 1]],
     barks: ['We was here first.', 'Abner. Abner, they\'ve a knife.'],
   },
   // the night

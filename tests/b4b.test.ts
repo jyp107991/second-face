@@ -208,14 +208,14 @@ describe('Beat 16: the gate by four ways in', () => {
     expect(b.g.flags).toMatchObject({ hc_contract: 'citizen', hc_confessed: 'map', hc_contract_how: 'confess' });
   });
 
-  it('B, forged: Kes writes a citizen into the Window; or your own grid chrome at the registry; the lens believes both', () => {
+  it('B, forged: Kes writes a citizen into the pay office; or your own grid chrome at the registry; the lens believes both', () => {
     const { g, q } = atGate('broken');
     withKes(g);
     g.locationId = 'hs_skirts';
     talk('d_hs_grid', g, q, ['Write me a citizen\'s contract.']);
     expect(g.flags.hc_contract).toBe('infiltrator');
     g.locationId = 'hc_terrace';
-    talk('d_hc_gate', g, q, ['(Face the lens with the Window', '(Go in.)']);
+    talk('d_hc_gate', g, q, ['(Face the lens with the pay office', '(Go in.)']);
     expect(g.flags.hc_inside).toBe(true);
     expect(stage(g, 'q_hc_contract')).toBe('infiltrator');
 

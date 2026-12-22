@@ -14,11 +14,11 @@ const R = (v: string) => F('tm_rope', v);
 const end = (v: string, text: string, ...more: Effect[]): Effect[] => [{ set: 'tm_rope', value: v }, TEL('tm_rope', text), ...more];
 const TURNED = end('turned', 'Gaspard Okoro said at the lamp board what he had said eighteen winters ago, and sixty people turned the winding rope end for end.',
   { news: { tag: 'tm_rope', text: 'Number Four stopped winding for four days and turned its rope by hand, all sixty of them, and their furnace man stood up and said why', valence: 18, size: 3, at: 'number_four' } }, { memory: { npc: 'npc_sq_13', tag: 'made_him_say_it', valence: 45, strength: 95 } }, { memory: { npc: 'npc_tm_04', tag: 'made_him_say_it', valence: 20, strength: 95 } });
-const SWAPPED = end('swapped', 'You hung Number Four\'s bad rope on the bucket line and the bucket line\'s good one on the cage.',
+const SWAPPED = end('swapped', 'I hung Number Four\'s bad rope on the bucket line and the bucket line\'s good one on the cage.',
   { news: { tag: 'tm_rope', text: 'don\'t stand under Number Four\'s buckets, they\'ve put the old winding rope on them', valence: -4, size: 2, at: 'east_halt' } }, { memory: { npc: 'npc_sq_13', tag: 'swapped_the_ropes', valence: 15, strength: 70 } });
-const BOUGHT = end('bought', 'You bought Number Four a new winding rope, off the guild\'s own crane.',
+const BOUGHT = end('bought', 'I bought Number Four a new winding rope, off the guild\'s own crane.',
   { news: { tag: 'tm_rope', text: 'somebody has paid four hundred and fifty Tolls for a rope for a pit they don\'t live at', valence: 14, size: 2, at: 'number_four' } }, { memory: { npc: 'npc_sq_13', tag: 'bought_the_rope', valence: 30, strength: 80 } });
-const CUT = end('cut', 'You cut the winding rope at Number Four in the night, with the cage at the bottom and nobody in it, and said nothing.',
+const CUT = end('cut', 'I cut the winding rope at Number Four in the night, with the cage at the bottom and nobody in it, and said nothing.',
   { news: { tag: 'tm_rope', text: 'the rope-woman at Number Four cut her own rope to be proved right, and they have put her down the bucket line', valence: -12, size: 3, at: 'number_four' } }, { memory: { npc: 'npc_sq_13', tag: 'blamed_for_the_cut', valence: -20, strength: 95 } });
 
 const d_sq_lubna: DialogueDef = {

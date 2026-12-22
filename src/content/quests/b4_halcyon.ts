@@ -25,7 +25,7 @@ export const HALCYON_STAGES: Record<string, StageDef> = {
     next: [...OFFER_ENDS, { if: { flag: 'hc_soto_met' }, stage: 'offer' }],
   },
   offer: {
-    journal: 'Director Pilar Soto received me in an office with real wood on the walls. The Board wants to buy something from the designate, not take it; purchase, she says, is kinder than war, and she has seen a war. The Chair will say what in person, at the season\'s ball in the hall, whenever I am pleased to attend. The Board renews before the ball. Everybody up here says it the way you would say the weather.',
+    journal: 'Director Pilar Soto received me in an office with real wood on the walls. The Board wants to buy something from the designate, not take it; purchase, she says, is kinder than war, and she has seen a war. The Chair will say what in person, at the season\'s ball in the hall, whenever I am pleased to attend. The Board renews before the ball. Everybody up here says it the way I would say the weather.',
     objectives: [
       { id: 'chair', text: 'Go to the ball and hear the Chair out', done: { flag: 'hc_board_wants' } },
       { id: 'answer', text: 'Give the Board an answer', done: { flag: 'hc_offer' } },
@@ -58,7 +58,7 @@ export const q_hc_contract: QuestDef = {
   routes: [
     { id: 'term', kind: 'barter', label: 'Sign for a season\'s term at the Contract Office, to be served when the Concern calls it' },
     { id: 'confess', kind: 'talk', label: 'Pay Agnes Bell her one price: something true', requires: { skill: 'speech', gte: 40 } },
-    { id: 'kes', kind: 'tech', label: 'Kes writes a citizen into the Window from its own exchange' },
+    { id: 'kes', kind: 'tech', label: 'Kes writes a citizen into the pay office\'s books from its own exchange' },
     { id: 'jack', kind: 'tech', label: 'Your own grid chrome, at the registry on the hill', requires: { skill: 'science', gte: 55 } },
     { id: 'guest', kind: 'talk', label: 'The Board\'s guest, on the invitation: paper that is not a contract' },
   ],
@@ -111,7 +111,7 @@ export const q_hc_leash: QuestDef = {
       next: [...LEASH_ENDS, { if: { knows: 'hc_lawal_told' }, stage: 'keeper' }],
     },
     keeper: {
-      journal: 'The leash is a man in a chair. Femi Lawal has sat in the grid core for forty-one years with the channel run through the lattice in his spine, because after the Scald the Concern would not trust its leash to a machine. Every Concern piece in the Reach is a voice in his head, and when the Window says so he makes one of them go quiet. It can be burned out at the trunk, or cut out of his chair and held.',
+      journal: 'The leash is a man in a chair. Femi Lawal has sat in the grid core for forty-one years with the channel run through the lattice in his spine, because after the Scald the Concern would not trust its leash to a machine. Every Concern piece in the Reach is a voice in his head, and when the pay office says so he makes one of them go quiet. It can be burned out at the trunk, or cut out of his chair and held.',
       objectives: [{ id: 'decide', text: 'Decide what becomes of the leash', done: { flag: 'hc_leash' } }],
       next: LEASH_ENDS,
     },
@@ -304,7 +304,7 @@ export const q_hc_garden: QuestDef = {
     skirts: { journal: 'The jars went down to Nursery, and a net of oranges with them. The Skirts planted the old lines in the gaps between the shacks and the graves, and the children ate the oranges peel and all. Kojo sweeps his leaves and says nothing at all, smiling.', end: 'done' },
     openfield: { journal: 'The jars went down the Line to Openfield\'s seed store, to people who plant by hand and save what they plant. The guild paid for Openfield\'s seed by night. Openfield will grow Kojo\'s by day.', end: 'done' },
     sold: { journal: 'I sold Kojo Frimpong\'s jars to the guild\'s factor on the hill. The guild buys anything that grows. Kojo looked at the bench where they had been for a long time, and went back to his leaves.', end: 'failed' },
-    caught: { journal: 'The Clean found the seed at the tunnel. Kojo Frimpong is under review, which on this hill is a word with a floor number. The jars are in the vault now, with everything else the Concern owns.', end: 'failed' },
+    caught: { journal: 'The greys found the seed at the tunnel. Kojo Frimpong is under review, which on this hill is a word with a floor number. The jars are in the vault now, with everything else the Concern owns.', end: 'failed' },
   },
 };
 
@@ -320,7 +320,7 @@ export const q_hc_funicular: QuestDef = {
     { id: 'forge', kind: 'tech', label: 'Kes prints a pass down at the registry' },
     { id: 'soto', kind: 'talk', label: 'Soto signs a pass, if asked the right way', requires: { skill: 'speech', gte: 50 } },
     { id: 'freight', kind: 'barter', label: 'The freight at two, and the brakeman paid' },
-    { id: 'road', kind: 'stealth', label: 'The road down past the Clean at night', requires: { skill: 'stealth', gte: 45 } },
+    { id: 'road', kind: 'stealth', label: 'The road down past the greys at night', requires: { skill: 'stealth', gte: 45 } },
     { id: 'report', kind: 'barter', label: 'Tell the registry a citizen wants to go down' },
   ],
   stages: {

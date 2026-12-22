@@ -34,9 +34,9 @@ export const q_comp_ilya: QuestDef = {
       ],
     },
     shot: { journal: 'Ilya shot Vasha Kade at the booth, after she knew why. He has stopped counting rounds.', end: 'done' },
-    taken: { journal: 'You shot Vasha Kade before Ilya could. He is working out whether he minds.', end: 'done' },
+    taken: { journal: 'I shot Vasha Kade before Ilya could. He is working out whether he minds.', end: 'done' },
     carried: { journal: 'Vasha Kade read the city\'s letter at the booth and walked away from it alive, knowing what she was for. Ilya let her carry it. He says that is longer than a round.', end: 'done' },
-    let_go: { journal: 'You let Vasha Kade walk away from the booth without the why. Ilya went after her alone.', end: 'failed' },
+    let_go: { journal: 'I let Vasha Kade walk away from the booth without the why. Ilya went after her alone.', end: 'failed' },
     robbed: { journal: 'Vasha Kade is dead, and it was not at the booth, and it was not Ilya. Eleven years, and somebody else.', end: 'done' },
   },
 };

@@ -75,8 +75,8 @@ export const d_kn_maud: DialogueDef = {
         { text: 'Rib, then the windpump.', exit: true },
       ],
     },
-    dace_debt: { text: 'Dace owes everyone. Dace owes the air he breathes. He\'s a good boy with bad sums. Don\'t lend him anything you want back.', effects: [{ learn: 'kn_dace_debt' }], options: [{ text: 'Noted.', next: 'chores' }] },
-    corin_ask: { text: 'That\'s why I ask for him. A man who never asks dies of it in the end. Mind his rifle; it\'s the only one on the slope and he knows it.', options: [{ text: 'Noted.', next: 'chores' }] },
+    dace_debt: { text: 'Dace owes everyone. Dace owes the air he breathes. He\'s a good boy with bad sums. Don\'t lend him anything you want back.', effects: [{ learn: 'kn_dace_debt' }], options: [{ text: 'I\'ll count my fingers after.', next: 'chores' }] },
+    corin_ask: { text: 'That\'s why I ask for him. A man who never asks dies of it in the end. Mind his rifle; it\'s the only one on the slope and he knows it.', options: [{ text: 'I\'ll mind it.', next: 'chores' }] },
     chores_done: {
       text: 'You\'re back. Good. Have you seen Linnet? She hasn\'t come for food. She always comes for food.',
       passives: [{ attr: 'wits', dc: 6, text: 'Maud\'s spare water skins are not on their peg. Three of them.', effects: [{ learn: 'kn_skins_missing' }] }],
@@ -127,7 +127,7 @@ export const d_kn_maud: DialogueDef = {
       ],
     },
     night: {
-      text: [{ if: { flag: 'kn_stranger_dead' }, text: 'She comes down in her nightdress with a blanket and doesn\'t say anything for a long time. Then: "Bed. All of it can wait till light. Bed, love."' }, { text: 'Maud is asleep, or pretending to be. The lamp is at the hatch.' }],
+      text: [{ if: { flag: 'kn_stranger_dead' }, text: 'She comes down in her nightdress with a blanket, and puts it round you before she says anything. "Bed. All of it can wait till light. Bed, love."' }, { text: 'Maud is asleep, or pretending to be. The lamp is at the hatch.' }],
       options: [
         { id: 'maud.sleep', text: '(Sleep until morning.)', if: { flag: 'kn_stranger_dead' }, effects: [{ until: 7 }, { set: 'kn_outriders' }], exit: true },
         bye,
@@ -145,7 +145,7 @@ export const d_kn_maud: DialogueDef = {
     },
     after: {
       text: [
-        { if: { flag: 'kn_maud_saved' }, text: 'Maud is propped on the cot with her leg splinted in white tape that came out of the hatch an hour ago, out of turn, for the first time in sixty years. Her voice is thin. "The post-house," she says. "Sixty years of letters." Then: "MOTHER opened for me. Ines didn\'t. Remember which."' },
+        { if: { flag: 'kn_maud_saved' }, text: 'Maud is propped on the cot with her leg splinted in white tape that came out of the hatch an hour ago, out of turn. Her voice is thin. "The post-house," she says. "Sixty years of letters." Then: "MOTHER opened for me. Ines didn\'t. Remember which."' },
         { text: 'Maud lies on the cot with her leg splinted and her face grey, and the smell of burnt paper over everything. The post-house is a black frame. "Sixty years of letters," she says, and then nothing for a while. "Ines wouldn\'t open the door. I heard her say it. I\'ll walk crooked now. Doesn\'t matter."' },
       ],
       effects: [{ set: 'kn_maud_spoke_after' }],
@@ -191,7 +191,7 @@ export const d_kn_hatch: DialogueDef = {
   nodes: {
     open: {
       speaker: 'npc_c9_05',
-      text: 'A panel lights behind a grime-dull window, and the steel tray under it slides out with a sound Knock has heard every week for sixty years. "Good morning, Knock. Thank you for your continuity. Please place this week\'s exchange in the tray."',
+      text: 'A panel lights behind a grime-dull window, and the steel tray under it slides out with a sound that Knock could pick out in its sleep. "Good morning, Knock. Thank you for your continuity. Please place this week\'s exchange in the tray."',
       options: [{ text: '(Put the wool bale and Knock\'s post in the tray.)', effects: [{ take: 'k_kn_wool' }, { take: 'k_kn_post' }], next: 'weighed' }],
     },
     weighed: {
@@ -215,7 +215,7 @@ export const d_kn_hatch: DialogueDef = {
     },
     haggle_fail: {
       speaker: 'npc_c9_05',
-      text: '"The valuation is correct. Please indicate your selection." The voice does not change, which is somehow worse.',
+      text: '"The valuation is correct. Please indicate your selection." The voice does not change.',
       options: [
         { text: 'Four measures of water.', effects: [{ give: 'c_water', count: 4 }, { set: 'kn_hatch_traded' }, { set: 'kn_hatch_water' }], next: 'post' },
         { text: 'Two of water and the medicine.', effects: [{ give: 'c_water', count: 2 }, { give: 'c_knitkit' }, { set: 'kn_hatch_traded' }, { set: 'kn_hatch_meds' }, { memory: { npc: 'npc_kn_r1', tag: 'medicine_for_boy', valence: 20 } }], next: 'post' },
@@ -280,7 +280,7 @@ export const d_kn_grille: DialogueDef = {
     morning: {
       text: [
         { if: { flag: 'kn_tamsin_morning' }, text: 'Still here? I\'ve run out of riddles. That\'s a lie. I never run out of riddles.' },
-        { text: 'The Grille is a plate of steel the size of a door\'s window, drilled with holes, worn smooth by sixty years of hands. Behind it, the dark, and a voice you have known since you were six: "There you are. Tell me what the sky is doing. Don\'t say blue. You always say blue."' },
+        { text: 'The Grille is a plate of steel the size of a door\'s window, drilled with holes, worn smooth by hands. Behind it, the dark, and a voice you have known since you were six: "There you are. Tell me what the sky is doing. Don\'t say blue. You always say blue."' },
       ],
       again: 'Go on, then. What else? I\'ve got all morning. I\'ve got all of every morning.',
       options: [
@@ -360,7 +360,7 @@ export const d_kn_grille: DialogueDef = {
     ines_why: {
       speaker: 'npc_c9_01',
       text: 'For a long time, nothing. Then, quietly: "Because the last time anyone asked that door to open, the people who answered were not ours. I was nine. I watched my mother weld it." The voice steadies. "Try the hatch. MOTHER keeps the schedule. Not me." The light goes out.',
-      effects: [{ set: 'kn_ines_refused' }, { set: 'c9_council_done' }, { learn: 'ines_welded' }, { decision: { id: 'kn_ines_refused', text: 'Ines would not open the door for Maud. She told you why.' } }],
+      effects: [{ set: 'kn_ines_refused' }, { set: 'c9_council_done' }, { learn: 'ines_welded' }, { decision: { id: 'kn_ines_refused', text: 'Ines would not open the door for Maud. She told me why.' } }],
       options: [{ text: '(Leave the Grille.)', exit: true }],
     },
     farewell: {
@@ -372,7 +372,7 @@ export const d_kn_grille: DialogueDef = {
     },
     farewell2: {
       text: '"One day I\'ll see yours. Older, probably. I hear you get older." She laughs, badly. "Go on. Before Ines hears me crying through the vent."',
-      effects: [{ set: 'kn_tamsin_farewell' }, { set: 'c9_tamsin_decided' }, { set: 'c9_tamsin_inside' }, { decision: { id: 'kn_tamsin_grille', text: 'You promised Tamsin letters through the Grille.' } }],
+      effects: [{ set: 'kn_tamsin_farewell' }, { set: 'c9_tamsin_decided' }, { set: 'c9_tamsin_inside' }, { decision: { id: 'kn_tamsin_grille', text: 'I promised Tamsin letters through the Grille.' } }],
       options: [{ text: 'Not blue. I promise.', exit: true }],
     },
     later: {
@@ -388,7 +388,7 @@ export const d_kn_grille: DialogueDef = {
     tam_ask: {
       text: '"Out." A long silence behind the holes. "You know I\'ve measured the hatch? Since I was eighteen. I fit. I\'ve always fit." Another silence, and her breathing, close. "Hatch day. MOTHER opens at seven. If it holds the hatch for me, I\'ll climb. Don\'t wait for me here; I\'ve been waited for through a wall my whole life. Go to Shale. I\'ll find you at Mags\'s."',
       again: '"Mags\'s," she says through the holes. "Go on."',
-      effects: [{ set: 'tam_out' }, { set: 'tam_asked' }, { decision: { id: 'tam_asked', text: 'You asked Tamsin to come out of the Cistern, through the Grille.' } }],
+      effects: [{ set: 'tam_out' }, { set: 'tam_asked' }, { decision: { id: 'tam_asked', text: 'I asked Tamsin to come out of the Cistern, through the Grille.' } }],
       options: [{ text: 'Mags\'s. I\'ll be there.', exit: true }],
     },
     later_out: {
@@ -396,7 +396,7 @@ export const d_kn_grille: DialogueDef = {
         { if: { inParty: 'npc_c9_03' }, text: 'The Grille. Tamsin stands in front of it with her hands in her pockets, looking at the holes from the wrong side for the first time in her life. "It\'s smaller," she says. "From out here."' },
         { text: 'The Grille. Behind the holes, somebody else\'s breathing now. Tamsin isn\'t on the other side of it any more.' },
       ],
-      again: 'The plate of holes, worn smooth by sixty years of hands.',
+      again: 'The plate of holes, worn smooth, and the dark behind it.',
       options: [
         { id: 'grille.pell.chart', text: '(Tamsin puts her mouth to the holes.) "Pell. It\'s me. My chart. Before I was six."', if: { all: [{ inParty: 'npc_c9_03' }, { flag: 'tam_s3' }, { not: { flag: 'tam_why' } }] }, next: 'pell_chart' },
         { id: 'grille.bram.out', text: 'Is Bram there? Anything he wants carried out?', if: { quest: 'q_a1_bram', status: 'none' }, next: 'bram' },
@@ -462,7 +462,7 @@ export const d_kn_linnet: DialogueDef = {
         { if: { flag: 'kn_linnet_paid' }, text: '"I\'ll pay you back. Every Toll." She means it, and she can\'t.' },
         { if: { flag: 'kn_linnet_choice', eq: 'fought' }, text: 'She hasn\'t washed the dust off. "He\'s still there," she says. "By the stand. I looked back." Then: "I took his Tolls and gave him half. Is it because of that? Is it because of *that*?"' },
         { if: { flag: 'kn_linnet_choice', eq: 'lost' }, text: 'She has a wet rag, and she is looking for the worst of it on you, and there is a good deal to choose from. "You got up *twice*," she says. "I was hanging on to your arm and you got up." She wrings the rag out. "I gave him the skins. All three. That was all he ever wanted, and he walked off with them." Then, very low: "Don\'t tell Maud how much it bled."' },
-        { text: '"You talked him down. Like it was nothing." She looks at you as if you\'re someone else. "Teach me that."' },
+        { text: '"You talked him down. Like it was nothing." She has stopped in the middle of the path to say it. "Teach me that."' },
       ],
       options: [{ id: 'lin.home.why', text: 'Why, Lin? Maud\'s water?', next: 'why', once: true }, bye],
     },
@@ -470,7 +470,7 @@ export const d_kn_linnet: DialogueDef = {
     ask_come: {
       text: 'She has a bag packed. Of course she has. "Take me with you. Just to Shale. I\'ll find work. I\'m not a child, I\'m — take me with you."',
       options: [
-        { id: 'lin.come', text: 'To Shale. Not one step further without telling me.', effects: [{ set: 'kn_linnet_to_shale' }, { set: 'kn_linnet_decided' }, { memory: { npc: 'npc_kn_linnet', tag: 'took_her', valence: 30, strength: 90 } }, { decision: { id: 'kn_linnet_came', text: 'You took Linnet as far as Shale.' } }], next: 'come' },
+        { id: 'lin.come', text: 'To Shale. Not one step further without telling me.', effects: [{ set: 'kn_linnet_to_shale' }, { set: 'kn_linnet_decided' }, { memory: { npc: 'npc_kn_linnet', tag: 'took_her', valence: 30, strength: 90 } }, { decision: { id: 'kn_linnet_came', text: 'I took Linnet as far as Shale.' } }], next: 'come' },
         { id: 'lin.stay', text: 'Maud needs you. Stay with her.', check: { skill: 'speech', dc: 35, mods: [{ if: { flag: 'kn_linnet_paid' }, dc: -10, why: 'you paid her debt' }] }, effects: [{ set: 'kn_linnet_stays' }, { set: 'kn_linnet_decided' }, { decision: { id: 'kn_linnet_stayed', text: 'Linnet stayed with Maud, for now.' } }], next: 'stay', fail: 'stay_angry' },
       ],
     },
@@ -603,18 +603,18 @@ export const d_kn_buyer: DialogueDef = {
     },
     paid: {
       text: 'He lets go. "There. Somebody in this family can count." Linnet rubs her wrist and won\'t look at you.',
-      effects: [{ set: 'kn_linnet_paid' }, { set: 'kn_linnet_settled' }, { set: 'kn_linnet_home' }, { set: 'kn_linnet_choice', value: 'paid' }, { xp: 25 }, { decision: { id: 'kn_linnet_paid', text: 'You paid Linnet\'s debt on the road.' } }, { memory: { npc: 'npc_kn_linnet', tag: 'paid_debt', valence: 10 } }],
+      effects: [{ set: 'kn_linnet_paid' }, { set: 'kn_linnet_settled' }, { set: 'kn_linnet_home' }, { set: 'kn_linnet_choice', value: 'paid' }, { xp: 25 }, { decision: { id: 'kn_linnet_paid', text: 'I paid Linnet\'s debt on the road.' } }, { memory: { npc: 'npc_kn_linnet', tag: 'paid_debt', valence: 10 } }],
       options: [{ text: 'Home, Lin.', exit: true }],
     },
     talked: {
-      text: 'He looks at you a long time, then at the factor, who has become very interested in her ledger. He lets go. "Three measures, then. Call it a lesson. Hers." He spits. "Or mine."',
-      effects: [{ set: 'kn_linnet_talked' }, { set: 'kn_linnet_settled' }, { set: 'kn_linnet_home' }, { set: 'kn_linnet_choice', value: 'talked' }, { xp: 50 }, { decision: { id: 'kn_linnet_talked', text: 'You talked the road buyer out of Linnet\'s debt.' } }, { memory: { npc: 'npc_kn_linnet', tag: 'talked_him_down', valence: 20 } }],
+      text: 'He weighs you up, and then he looks over at the factor, who has become very interested in her ledger. He lets go. "Three measures, then. Call it a lesson. Hers." He spits. "Or mine."',
+      effects: [{ set: 'kn_linnet_talked' }, { set: 'kn_linnet_settled' }, { set: 'kn_linnet_home' }, { set: 'kn_linnet_choice', value: 'talked' }, { xp: 50 }, { decision: { id: 'kn_linnet_talked', text: 'I talked the road buyer out of Linnet\'s debt.' } }, { memory: { npc: 'npc_kn_linnet', tag: 'talked_him_down', valence: 20 } }],
       options: [{ text: 'Home, Lin.', exit: true }],
     },
     factor: {
       speaker: 'npc_kn_factor',
       text: 'Orme closes her ledger with one finger. "No, it isn\'t. Varro, the Guild buys Knock water at a fair rate and sells it at a fair rate, and men who buy girls\' grandmothers\' water at a third of it don\'t trade at my stand. Let go." He does. Orme looks at you over her glasses. "You owe me for that. Not today."',
-      effects: [{ set: 'kn_linnet_talked' }, { set: 'kn_linnet_settled' }, { set: 'kn_linnet_home' }, { set: 'kn_linnet_choice', value: 'factor' }, { set: 'kn_owes_orme' }, { xp: 50 }, { decision: { id: 'kn_linnet_factor', text: 'Factor Orme took Linnet\'s side, and you owe her for it.' } }, { memory: { npc: 'npc_kn_linnet', tag: 'talked_him_down', valence: 15 } }],
+      effects: [{ set: 'kn_linnet_talked' }, { set: 'kn_linnet_settled' }, { set: 'kn_linnet_home' }, { set: 'kn_linnet_choice', value: 'factor' }, { set: 'kn_owes_orme' }, { xp: 50 }, { decision: { id: 'kn_linnet_factor', text: 'Factor Orme took Linnet\'s side, and I owe her for it.' } }, { memory: { npc: 'npc_kn_linnet', tag: 'talked_him_down', valence: 15 } }],
       options: [{ text: 'Home, Lin.', exit: true }],
     },
     talk_fail: {
@@ -629,7 +629,7 @@ export const d_kn_buyer: DialogueDef = {
     beaten: {
       speaker: 'narrator',
       text: 'You turn your back. Behind you, one short sound and then a longer one. When you look round, Linnet is sitting in the dust holding her face and the buyer is walking north with three skins over his shoulder. "Lesson," he calls back. Linnet gets up on her own. She walks home past you.',
-      effects: [{ set: 'kn_linnet_beaten' }, { set: 'kn_linnet_settled' }, { set: 'kn_linnet_home' }, { set: 'kn_linnet_choice', value: 'beaten' }, { decision: { id: 'kn_linnet_beaten', text: 'You let Linnet take the beating she had earned.' } }, { memory: { npc: 'npc_kn_linnet', tag: 'let_beaten', valence: -30, strength: 90 } }],
+      effects: [{ set: 'kn_linnet_beaten' }, { set: 'kn_linnet_settled' }, { set: 'kn_linnet_home' }, { set: 'kn_linnet_choice', value: 'beaten' }, { decision: { id: 'kn_linnet_beaten', text: 'I let Linnet take the beating she had earned.' } }, { memory: { npc: 'npc_kn_linnet', tag: 'let_beaten', valence: -30, strength: 90 } }],
       options: [{ text: '(Follow her home.)', exit: true }],
     },
     fight: { text: 'He shoves Linnet away and the pipe comes out of his belt. "Your choice, friend."', options: [{ text: '(Fight.)', exit: true }] },
@@ -727,9 +727,9 @@ export const d_kn_dace: DialogueDef = {
       again: 'He wipes his face with the back of his wrist and doesn\'t get up. He is waiting for whatever you say next.',
       options: [
         { id: 'dace.after.ask', text: 'Did you tell the Guild about him, Dace?', if: { not: { knows: 'kn_dace_told' } }, check: { attr: 'wits', dc: 6 }, next: 'confess', fail: 'deny' },
-        { id: 'dace.after.forgive', text: 'You didn\'t know. Help Maud. That\'s how you pay it back.', if: { knows: 'kn_dace_told' }, effects: [{ memory: { npc: 'npc_kn_dace', tag: 'forgiven', valence: 30, strength: 90 } }, { decision: { id: 'kn_dace_forgiven', text: 'You forgave Dace for bringing the outriders.' } }], exit: true },
-        { id: 'dace.after.condemn', text: 'Maud will walk crooked because of you.', if: { all: [{ knows: 'kn_dace_told' }, { not: { flag: 'kn_maud_saved' } }] }, effects: [{ memory: { npc: 'npc_kn_dace', tag: 'condemned', valence: -30, strength: 90 } }, { decision: { id: 'kn_dace_condemned', text: 'You told Dace what he had done.' } }], exit: true },
-        { id: 'dace.after.condemn.saved', text: 'Sixty years of letters, and Maud\'s leg. For two Tolls.', if: { all: [{ knows: 'kn_dace_told' }, { flag: 'kn_maud_saved' }] }, effects: [{ memory: { npc: 'npc_kn_dace', tag: 'condemned', valence: -30, strength: 90 } }, { decision: { id: 'kn_dace_condemned', text: 'You told Dace what he had done.' } }], exit: true },
+        { id: 'dace.after.forgive', text: 'You didn\'t know. Help Maud. That\'s how you pay it back.', if: { knows: 'kn_dace_told' }, effects: [{ memory: { npc: 'npc_kn_dace', tag: 'forgiven', valence: 30, strength: 90 } }, { decision: { id: 'kn_dace_forgiven', text: 'I forgave Dace for bringing the outriders.' } }], exit: true },
+        { id: 'dace.after.condemn', text: 'Maud will walk crooked because of you.', if: { all: [{ knows: 'kn_dace_told' }, { not: { flag: 'kn_maud_saved' } }] }, effects: [{ memory: { npc: 'npc_kn_dace', tag: 'condemned', valence: -30, strength: 90 } }, { decision: { id: 'kn_dace_condemned', text: 'I told Dace what he had done.' } }], exit: true },
+        { id: 'dace.after.condemn.saved', text: 'Sixty years of letters, and Maud\'s leg. For two Tolls.', if: { all: [{ knows: 'kn_dace_told' }, { flag: 'kn_maud_saved' }] }, effects: [{ memory: { npc: 'npc_kn_dace', tag: 'condemned', valence: -30, strength: 90 } }, { decision: { id: 'kn_dace_condemned', text: 'I told Dace what he had done.' } }], exit: true },
         bye,
       ],
     },
@@ -752,7 +752,7 @@ export const d_kn_rib: DialogueDef = {
         { id: 'rib.fight', text: 'Get off Knock\'s mast.', effects: [{ set: 'kn_rib_fight' }], next: 'fight' },
       ],
     },
-    share: { text: 'Abner looks at the box, then at the copper, then at Hattie. "Box is welded. You\'ll want luck." He shrugs. "Copper\'s ours, then." They drag their coils off down the cut, arguing.', effects: [{ set: 'kn_rib_shared' }, { set: 'kn_rib_clear' }, { xp: 30 }, { decision: { id: 'kn_rib_shared', text: 'You split the Rib with the Rusks: their copper, Knock\'s box.' } }], options: [{ text: '(Go to the box.)', exit: true }] },
+    share: { text: 'Abner looks at the box, then at the copper, then at Hattie. "Box is welded. You\'ll want luck." He shrugs. "Copper\'s ours, then." They drag their coils off down the cut, arguing.', effects: [{ set: 'kn_rib_shared' }, { set: 'kn_rib_clear' }, { xp: 30 }, { decision: { id: 'kn_rib_shared', text: 'I split the Rib with the Rusks: their copper, Knock\'s box.' } }], options: [{ text: '(Go to the box.)', exit: true }] },
     scared: { text: 'Abner looks up at the rise. Hattie already has. "Not worth a hole," she says, and they go, leaving half a coil behind them.', effects: [{ set: 'kn_rib_scared' }, { set: 'kn_rib_clear' }, { give: 'j_wiring', count: 2 }, { xp: 30 }], options: [{ text: '(Go to the box.)', exit: true }] },
     sneak: { text: 'Dace starts an argument about whose grandfather put the mast up. While Abner shouts, you are round the back, at the box, with your bar in its seam. By the time they look round the lid is off and the box is empty and the two of you are out through the gap, and the Rusks go off down the cut at a run, after the wrong footprints.', effects: [{ set: 'kn_rib_sneak' }, { set: 'kn_rib_clear' }, { set: 'kn_rib_done' }, { give: 'j_electronics', count: 2 }, { give: 'j_wiring', count: 1 }, { xp: 50 }], options: [{ text: '(Go.)', exit: true }] },
     share_fail: { text: '"No." Abner drops the copper. Hattie steps round him. "Our mast now."', options: [{ text: 'Then we do this the other way.', effects: [{ set: 'kn_rib_fight' }], next: 'fight' }, { text: '(Back off.)', next: 'back_off' }] },
@@ -814,7 +814,7 @@ export const d_kn_corin: DialogueDef = {
         { id: 'corin.snares', text: 'I\'m no use with gears. Can I check your snares instead?', if: { not: { flag: 'kn_snares_given' } }, next: 'snares' },
       ],
     },
-    fixed: { text: 'You pull the valve, scrape the scale off its seat with your thumbnail, and seat it again. Corin puts the pump back in gear. It draws. Water comes, cold and steady. He looks at you for a long moment. "Your mother had good hands too."', effects: [{ set: 'kn_corin_done' }, { set: 'kn_corin_fixed' }, { set: 'kn_pump_fixed' }, { xp: 50 }, { memory: { npc: 'npc_kn_corin', tag: 'fixed_pump', valence: 20 } }, { trust: { npc: 'npc_kn_corin', by: 10 } }], options: [{ text: 'You knew her?', next: 'mother' }, bye] },
+    fixed: { text: 'You pull the valve, scrape the scale off its seat with your thumbnail, and seat it again. Corin puts the pump back in gear. It draws. Water comes, cold and steady. He wipes his hands, one and then the other. "Your mother had good hands too."', effects: [{ set: 'kn_corin_done' }, { set: 'kn_corin_fixed' }, { set: 'kn_pump_fixed' }, { xp: 50 }, { memory: { npc: 'npc_kn_corin', tag: 'fixed_pump', valence: 20 } }, { trust: { npc: 'npc_kn_corin', by: 10 } }], options: [{ text: 'You knew her?', next: 'mother' }, bye] },
     leather: { text: 'You and Corin pull the cylinder and replace leathers that weren\'t worn. The pump still coughs. Corin grunts, pulls the valve, scrapes it clean, and seats it. It draws. "Valve," he says. "Always look where it stops." It is the most he has said to you in a year.', effects: [{ set: 'kn_corin_done' }, { set: 'kn_pump_fixed' }, { xp: 25 }, { learn: 'kn_valve' }], options: [bye] },
     snares: { text: '"Three on the scrub line, east, below the rise. Bring what\'s in them. Reset them if you know how. Don\'t if you don\'t." He goes back under the gearbox.', effects: [{ set: 'kn_snares_given' }, { set: 'kn_corin_done' }], options: [{ text: 'Right.', exit: true }] },
     mother: { text: 'He doesn\'t answer for a while. "Everybody knew everybody," he says. "Road fever took her and your father the same week. Maud took you. Took Linnet too, a baby." He goes back under the pump.', effects: [{ learn: 'kn_parents' }], options: [bye] },
@@ -839,7 +839,7 @@ export const d_kn_corin: DialogueDef = {
     rode: { text: '"I said once." That\'s all. His thumb is on the bolt.', options: [{ text: '(Go down to the square.)', exit: true }] },
     rifle: {
       text: 'Corin holds out the rifle. "Take it. No — take it. I\'ve the snares and Afua\'s goats and nobody I need to shoot." He presses a twist of rounds into your hand. "Point it right. And when you get to the Tollhouse, ask nobody about me."',
-      effects: [{ give: 'w_bolt308' }, { give: 'a_308', count: 8 }, { set: 'kn_corin_rifle' }, { decision: { id: 'kn_corin_rifle', text: 'Corin gave you his rifle.' } }],
+      effects: [{ give: 'w_bolt308' }, { give: 'a_308', count: 8 }, { set: 'kn_corin_rifle' }, { decision: { id: 'kn_corin_rifle', text: 'Corin gave me his rifle.' } }],
       options: [{ text: 'Thank you, Corin.', exit: true }],
     },
   },
@@ -945,9 +945,9 @@ export const d_kn_watch: DialogueDef = {
   id: 'd_kn_watch', owner: 'npc_kn_maud',
   start: [{ if: { all: [{ flag: 'kn_supper' }, { not: { flag: 'kn_night' } }] }, node: 'take' }, { node: 'stool' }],
   nodes: {
-    take: { speaker: 'narrator', text: 'The watch stool by the hatch lamp. Knock keeps one person awake at the door every night, for sixty years, for nothing.', again: 'The stool, the lamp. The night isn\'t going anywhere without you.', options: [{ id: 'watch.sit', text: '(Take the night watch.)', effects: [{ until: 22 }, { set: 'kn_night' }], next: 'sat' }, { text: '(Not yet.)', exit: true }] },
+    take: { speaker: 'narrator', text: 'The watch stool by the hatch lamp. Knock keeps one person awake at the door every night, and always has, for nothing.', again: 'The stool, the lamp. The night isn\'t going anywhere without you.', options: [{ id: 'watch.sit', text: '(Take the night watch.)', effects: [{ until: 22 }, { set: 'kn_night' }], next: 'sat' }, { text: '(Not yet.)', exit: true }] },
     sat: { speaker: 'narrator', text: 'The lamp hisses. The wind drops. Stars, more than anyone could count, and the dark road coming down past the stand. Hours. Then, far up the road, something that is not the wind.', options: [{ text: '(Watch the road.)', exit: true }] },
-    stool: { speaker: 'narrator', text: 'The watch stool, worn to the shape of sixty years of Knock.', again: 'The stool, empty, waiting for whoever has the watch.', options: [{ text: '(Leave it.)', exit: true }] },
+    stool: { speaker: 'narrator', text: 'The watch stool, worn to the shape of everybody in Knock.', again: 'The stool, empty, waiting for whoever has the watch.', options: [{ text: '(Leave it.)', exit: true }] },
   },
 };
 
@@ -1030,13 +1030,13 @@ export const d_kn_outriders: DialogueDef = {
       ],
     },
     give: {
-      text: 'Hale turns the notebook over, flicks it, frowns. "This is all?" He looks at you a long time. "This is all." He tucks it into his coat. "The Guild thanks Knock." Then, almost gently: "We\'ll be taking our due for the trouble."',
-      effects: [{ take: 'k_notebook' }, { set: 'kn_out_choice', value: 'gave' }, { set: 'kn_gave_notebook' }, { decision: { id: 'kn_gave_notebook', text: 'You gave the outriders the stranger\'s notebook and kept the photograph.' } }],
+      text: 'Hale turns the notebook over, flicks it, frowns. "This is all?" He leaves you plenty of room to say something else. "This is all." He tucks it into his coat. "The Guild thanks Knock." Then, almost gently: "We\'ll be taking our due for the trouble."',
+      effects: [{ take: 'k_notebook' }, { set: 'kn_out_choice', value: 'gave' }, { set: 'kn_gave_notebook' }, { decision: { id: 'kn_gave_notebook', text: 'I gave the outriders the stranger\'s notebook and kept the photograph.' } }],
       options: [{ text: 'What due?', next: 'due' }],
     },
     lie: {
       text: '"Buried." Hale weighs it. Weighs you. "With his things." He looks at the fresh earth by the door where Amos and Sim worked half the night. "Then the Guild will take its due for the trouble, and the dead can keep what they stole."',
-      effects: [{ set: 'kn_out_choice', value: 'lied' }, { decision: { id: 'kn_lied_hale', text: 'You lied to the outriders: the stranger was buried with his things.' } }, { xp: 50 }],
+      effects: [{ set: 'kn_out_choice', value: 'lied' }, { decision: { id: 'kn_lied_hale', text: 'I lied to the outriders: the stranger was buried with his things.' } }, { xp: 50 }],
       options: [{ text: 'What due?', next: 'due' }],
     },
     lie_fail: {
@@ -1046,7 +1046,7 @@ export const d_kn_outriders: DialogueDef = {
     },
     hide: {
       text: 'They search the post-house, the shacks, you. The photograph is flat in your boot under your foot and nobody thinks to look at your boots, because nobody ever does. Hale stands in the square with his hands on his hips. "Knock," he says. "Sixty years of the Guild\'s good water, and this is the thanks."',
-      effects: [{ set: 'kn_out_choice', value: 'hid' }, { decision: { id: 'kn_hid_it', text: 'You hid the stranger\'s things from the outriders.' } }, { xp: 50 }],
+      effects: [{ set: 'kn_out_choice', value: 'hid' }, { decision: { id: 'kn_hid_it', text: 'I hid the stranger\'s things from the outriders.' } }, { xp: 50 }],
       options: [{ text: '...', next: 'due' }],
     },
     hide_fail: {

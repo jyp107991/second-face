@@ -1118,3 +1118,8 @@ days; reads city shorthand; *Copyist*: the toll cards' likenesses go to the city
 - TODO (P8): Shale's trace dialogue should read the opening's flags (Linnet in Shale at Mags's; Orme's debt; Dace in Shale
   or at the Tollhouse on the debt route); the letters-home line from Knock (Maud, Linnet, Tamsin; Tamsin's escape after
   the first letter); the old shelter-interior content is retired from the critical path but still in the content.
+
+### Names in the Skirts (after the critic's review, F-33)
+Three institutions carry what people would call them, everywhere in the content: the Concern's security are **the greys**
+(were "the Clean"), the counter that pays and cuts is **the pay office** (was "the Window"), and the Contract Office's
+clerk is called by her name, Agnes **Bell** (was "the Letter"). Older notes in `story/` keep the old words.

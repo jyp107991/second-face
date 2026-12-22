@@ -9,9 +9,9 @@ import type { RoadEncounterDef } from '../../engine/world/roads';
 
 export const B5C_LEADS: LeadDef[] = [
   // Number Four
-  { id: 'l_tm_taken', label: 'Taken on the path', text: 'Three names chalked under a line on Number Four\'s lamp board this year: runaways from the Skirts taken by the Clean at the switchback below the col, before they reached the pit.' },
-  { id: 'l_tm_cut', label: 'Nothing to track', text: 'Four\'s cutter took the Concern\'s chrome out of all three of the taken, weeks before. Nothing in them could have told the Clean where they were.' },
-  { id: 'l_tm_waiting', label: 'Told the hour', text: 'The Clean were at the switchback on the col at dawn before the last taking, waiting, with no lamp: men who had been told the hour.' },
+  { id: 'l_tm_taken', label: 'Taken on the path', text: 'Three names chalked under a line on Number Four\'s lamp board this year: runaways from the Skirts taken by the greys at the switchback below the col, before they reached the pit.' },
+  { id: 'l_tm_cut', label: 'Nothing to track', text: 'Four\'s cutter took the Concern\'s chrome out of all three of the taken, weeks before. Nothing in them could have told the greys where they were.' },
+  { id: 'l_tm_waiting', label: 'Told the hour', text: 'The greys were at the switchback on the col at dawn before the last taking, waiting, with no lamp: men who had been told the hour.' },
   { id: 'l_tm_radio', label: 'VISITORS', text: 'The winding house\'s old field set, and its log in the winchwoman\'s hand: FOUR — CLEAR — SNOW ON THE COL every dawn, and on three nights this year, the nights before the takings, VISITORS.' },
   { id: 'l_tm_price', label: 'Double for tin', text: 'The guild\'s buyer at East Halt pays twelve a bar for Number Four\'s tin. Ninebridge pays six. Nobody pays double for tin.' },
   { id: 'l_tm_requests', label: 'The requests card', text: 'A Concern card in the winchwoman\'s locker: a name a season for fifteen winters, a letter or two after each name, and this season\'s line a woman\'s name. FOUR — ARRANGEMENT — RENEWED.' },
@@ -38,10 +38,10 @@ export const B5C_LEADS: LeadDef[] = [
 ];
 
 export const B5C_CONCLUSIONS: ConclusionDef[] = [
-  { id: 'c_tm_told', from: ['l_tm_cut', 'l_tm_waiting'], text: 'Nothing in the taken could have told the Clean where they were, and the Clean knew the hour. Somebody at Number Four tells them who is coming over the col.', effects: [{ learn: 'tm_told_known' }] },
+  { id: 'c_tm_told', from: ['l_tm_cut', 'l_tm_waiting'], text: 'Nothing in the taken could have told the greys where they were, and the greys knew the hour. Somebody at Number Four tells them who is coming over the col.', effects: [{ learn: 'tm_told_known' }] },
   { id: 'c_tm_radio', from: ['l_tm_taken', 'l_tm_radio'], text: 'The nights before the takings are the nights the winding house\'s set said VISITORS. It is the boss\'s own set.', effects: [{ learn: 'tm_radio_known' }, { learn: 'tm_told_known' }] },
   { id: 'c_tm_arrangement', from: ['l_tm_price', 'l_tm_requests'], text: 'The free pit is free by arrangement: the Concern pays double for its tin through the guild, and takes a name a season off its path.', effects: [{ learn: 'tm_arrangement_known' }, { learn: 'tm_told_known' }] },
-  { id: 'c_tm_parts', from: ['l_tm_requests', 'l_tm_yield'], text: 'The people the Concern asks Number Four for are graded by what is in them. They do not go back to the Window. They go up to the Clinic floors.', effects: [{ learn: 'tm_parts_known' }] },
+  { id: 'c_tm_parts', from: ['l_tm_requests', 'l_tm_yield'], text: 'The people the Concern asks Number Four for are graded by what is in them. They do not go back to the pay office. They go up to the Clinic floors.', effects: [{ learn: 'tm_parts_known' }] },
   { id: 'c_nw_lie', from: ['l_nw_gauge', 'l_nw_jam'], text: 'Ashby has never been full. Its keepers have wedged the gauge so the city\'s controller reads a lake that is not there.', effects: [{ learn: 'nw_lie_known' }] },
   { id: 'c_nw_why', from: ['l_nw_crack', 'l_nw_keepers_log'], text: 'The keepers hold the Water at the sixth mark because the dam is cracked and would not hold it higher. Above the sixth mark it fails, and everything down the river with it.', effects: [{ learn: 'nw_why_known' }] },
   { id: 'c_nw_sink', from: ['l_nw_short', 'l_nw_clause31'], text: 'Every spring Ashby comes in short of a schedule written for a full lake, and every spring the city makes the shortfall good with the Sink\'s pumps. The keepers\' lie is one reason the Sink drowns.', effects: [{ learn: 'nw_sink_link' }] },
@@ -102,7 +102,7 @@ export const B5C_ENCOUNTERS: RoadEncounterDef[] = [
   },
   {
     id: 're_tm_clean', regions: ['teeth'], hours: { from: 6, to: 18 }, weight: 2, once: true,
-    text: 'Far up the slope, against the snow, four figures in grey moving in a line along a ridge path with the patience of people who are paid by the day: the Clean, walking the Concern\'s side of the mountain. They do not look down. You are fairly sure they know you are there.',
+    text: 'Far up the slope, against the snow, four figures in grey moving in a line along a ridge path with the patience of people who are paid by the day: the greys, walking the Concern\'s side of the mountain. They do not look down. You are fairly sure they know you are there.',
     effects: [{ learn: 'seen_tm_clean' }],
   },
   // --- the Teeth: things that stop you on the trail

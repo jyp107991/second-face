@@ -129,7 +129,7 @@ export const q_ds_court: QuestDef = {
     },
     living: { journal: 'The Stilt Court wrote a new page: what the water gives back is not the water\'s. The Curlew is Mateo\'s again, and Paz was asked, for once, and answered for herself.', end: 'done' },
     sold: { journal: 'The court heard that Rui Sousa sold his neighbour to the press for a boat, and put him off the stilts. Paz lives alone with the baby. Mateo moors the Curlew under her loft and waits.', end: 'done' },
-    written: { journal: 'The court kept page twelve: Mateo Ibarra is still the water\'s. He went out to the Rigs, where they take anyone who can carry, and from Hum\'s flare stack you can see the Curlew if you know where to look.', end: 'done' },
+    written: { journal: 'The court kept page twelve: Mateo Ibarra is still the water\'s. He went out to the Rigs, where they take anyone who can carry, and from Hum\'s flare stack I can see the Curlew if I know where to look.', end: 'done' },
     quiet: { journal: 'I paid for a skiff and Mateo Ibarra rowed up the delta again, and left Paz be. She will never know what Rui did, unless somebody tells her. Nobody on the Stilts is going to.', end: 'done' },
   },
 };
@@ -173,7 +173,7 @@ export const q_ds_dives: QuestDef = {
   ],
   stages: {
     first: {
-      journal: 'Yewande Coker takes divers down to Ellery, the drowned town under Gull Stilts, at slack water: six Tolls on her hose for the roofs, and you keep what you bring up. The city\'s tide table at the Landing says when the water is slack.',
+      journal: 'Yewande Coker takes divers down to Ellery, the drowned town under Gull Stilts, at slack water: six Tolls on her hose for the roofs, and I keep what I bring up. The city\'s tide table at the Landing says when the water is slack.',
       objectives: [{ id: 'roofs', text: 'Dive Ellery\'s roofs', done: F('ds_dived_roofs') }],
       next: [{ if: F('ds_dived_roofs'), stage: 'more' }],
     },

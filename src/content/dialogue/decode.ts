@@ -12,7 +12,7 @@ const ILYA = 'npc_sh_17';
 
 const DECODE_FIRST = [
   { learn: 'name1_decoded' }, { set: 'jonah_named' }, { lead: 'l_name_jonah' }, { xp: 80 },
-  { decision: { id: 'read_first_name', text: 'You read the first name on the stranger\'s map: Jonah Reese, Shale — within the month.' } },
+  { decision: { id: 'read_first_name', text: 'I read the first name on the stranger\'s map: Jonah Reese, Shale — within the month.' } },
   { quest: 'q_ch1_name', stage: 'read' },
 ];
 

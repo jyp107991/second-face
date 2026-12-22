@@ -1241,7 +1241,7 @@ export const md_crown: MapDef = {
         {
           decision: {
             id: "cr_forced",
-            text: "You went into the Crown over its wardens."
+            text: "I went into the Crown over its wardens."
           }
         },
         {

@@ -28,7 +28,7 @@ export const d_x_settler = tree('d_x_settler', [
   { text: '"You\'re not from here." Not a question. "We get a few. Most go on. Water\'s two a measure if you\'re asking."' },
 ], [
   { text: 'Where\'s the sheriff?', reply: '"Office is the one with the flag that was a sheet once. Knock; she doesn\'t like surprises."' },
-  { text: 'Anywhere to sleep?', reply: '"Mags has a room behind the saloon, if you\'ve got ten and don\'t mind the noise. The Choir\'ll put you on a cot for nothing and pray at you for less."' },
+  { text: 'Anywhere to sleep?', reply: '"Mags has a room behind the saloon, if you\'ve got ten and don\'t mind the noise. The Choir\'ll put you on a cot for nothing and they\'ll have you up at dawn to thank the sky for it."' },
   { text: 'How\'s the water?', reply: '"Comes when it comes. Twice a year somebody turns a dial somewhere and it comes less." A shrug. "Nobody here knows where the dial is."' },
 ], '"Something else?" They\'re already half turned back to their day.');
 

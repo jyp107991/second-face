@@ -27,7 +27,7 @@ export const q_a2_calendar: QuestDef = {
   ],
   stages: {
     back: {
-      journal: 'Everyone outside the Wall counts from the Burn, so the pencil on the back of the photograph — 49 — read as forty-one years gone. Meridian counts its own years: the Wall says RESTORATION YEAR 30, and the lens at the gate filed your face under a date with an R in front of it. Somebody in this city can read a date for what it is.',
+      journal: 'Everyone outside the Wall counts from the Burn, so the pencil on the back of the photograph — 49 — read as forty-one years gone. Meridian counts its own years: the Wall says RESTORATION YEAR 30, and the lens at the gate filed my face under a date with an R in front of it. Somebody in this city can read a date for what it is.',
       objectives: [
         { id: 'date', text: 'Work out what the date on the back of the photograph counts from', done: { knows: 'cal_future' } },
         { id: 'made', text: 'Find out what made the picture', done: { any: [{ concluded: 'c_photo_forecast' }, { concluded: 'c_photo_made' }, { knows: 'cal_render' }] }, optional: true },
@@ -39,7 +39,7 @@ export const q_a2_calendar: QuestDef = {
       end: 'done',
       onEnter: [
         { set: 'a2_calendar_done' }, { learn: 'ar_known' }, { quest: 'q_a2_spire', start: true },
-        { decision: { id: 'cal_future', text: 'You worked out that the date on the stranger\'s photograph is nineteen years from now, in the city\'s own calendar.' } },
+        { decision: { id: 'cal_future', text: 'I worked out that the date on the stranger\'s photograph is nineteen years from now, in the city\'s own calendar.' } },
       ],
     },
   },
@@ -72,7 +72,7 @@ export const q_a2_spire: QuestDef = {
       next: [{ if: { all: [{ knows: 'ar_refusals' }, { knows: 'ar_cast_list' }] }, stage: 'summons' }],
     },
     summons: {
-      journal: 'At the end of landing ninety-one a round door with a brass plate: HEARINGS OF THE DESIGNATE. The record knows you are up here, and has asked for you by title. A hearing closes the season\'s accounts — every schedule on its docket is entered as final when it ends — so whatever is on that docket is worth settling first. The hearing will wait for you.',
+      journal: 'At the end of landing ninety-one a round door with a brass plate: HEARINGS OF THE DESIGNATE. The record knows I am up here, and has asked for me by title. A hearing closes the season\'s accounts — every schedule on its docket is entered as final when it ends — so whatever is on that docket is worth settling first. The hearing will wait for me.',
       objectives: [
         { id: 'sink', text: 'The Sink\'s spring relief is on the docket', done: { flag: 'sk_pumps' }, optional: true },
         { id: 'hear', text: 'Go in and answer, when you are ready', done: { flag: 'ar_verdict' } },
@@ -83,23 +83,23 @@ export const q_a2_spire: QuestDef = {
       ],
     },
     agreed: {
-      journal: 'You told the voice at the top of the Spire that you agree with the record. It thanked you, which it does not do for wardens, and printed a warrant with your title on it. The season\'s accounts are closed. Whatever was on the docket is final now; whatever is on the list is a little more likely than it was.',
+      journal: 'I told the voice at the top of the Spire that I agree with the record. It thanked me, which it does not do for wardens, and printed a warrant with my title on it. The season\'s accounts are closed. Whatever was on the docket is final now; whatever is on the list is a little more likely than it was.',
       end: 'done', onEnter: [...SPIRE_DONE, { news: { tag: 'ar_agreed', text: 'the Magistrate-designate was heard at the top of the Spire and came down with a warrant', valence: 2, size: 7, at: 'meridian' } }],
     },
     contested: {
-      journal: 'You contested the record at the top of the Spire, and the voice did not overrule you: it wrote CONTESTED on a file that has never been contested, and said it would rather be persuaded than obeyed, and would hear you again. The season\'s accounts are closed. The file is the same file. It is not the same.',
+      journal: 'I contested the record at the top of the Spire, and the voice did not overrule me: it wrote CONTESTED on a file that has never been contested, and said it would rather be persuaded than obeyed, and would hear me again. The season\'s accounts are closed. The file is the same file. It is not the same.',
       end: 'done', onEnter: [...SPIRE_DONE, { news: { tag: 'ar_contested', text: 'they say the designate contested their own file at the top of the Spire, and the Ledger wrote it down', valence: 4, size: 7, at: 'meridian' } }],
     },
     noted: {
-      journal: 'You argued with the record at the top of the Spire and it heard you out, all of it, and said it was unpersuaded. Noted. The season\'s accounts are closed, and the schedule holds.',
+      journal: 'I argued with the record at the top of the Spire and it heard me out, all of it, and said it was unpersuaded. Noted. The season\'s accounts are closed, and the schedule holds.',
       end: 'done', onEnter: [...SPIRE_DONE, { news: { tag: 'ar_noted', text: 'the designate was heard at the top of the Spire; the schedule holds, the wardens say', valence: 0, size: 6, at: 'meridian' } }],
     },
     refused: {
-      journal: 'You told the voice at the top of the Spire no. It said "noted" the way MOTHER says thank you, and that the schedule holds, and let you go down all ninety-one landings without another word. The season\'s accounts are closed. The wardens on the lane already know.',
+      journal: 'I told the voice at the top of the Spire no. It said "noted" the way MOTHER says thank you, and that the schedule holds, and let me go down all ninety-one landings without another word. The season\'s accounts are closed. The wardens on the lane already know.',
       end: 'done', onEnter: [...SPIRE_DONE, { news: { tag: 'ar_refused', text: 'the designate refused the Ledger to its face at the top of the Spire', valence: 6, size: 8, at: 'meridian' } }],
     },
     silent: {
-      journal: 'You sat in the round room and said nothing, and went back down the stair. A designate who does not answer is recorded as not yet answering. The season\'s accounts are closed all the same.',
+      journal: 'I sat in the round room and said nothing, and went back down the stair. A designate who does not answer is recorded as not yet answering. The season\'s accounts are closed all the same.',
       end: 'done', onEnter: [...SPIRE_DONE],
     },
   },
@@ -124,7 +124,7 @@ export const q_ca_court: QuestDef = {
       next: [{ if: { flag: 'ca_cases_heard', gte: 2 }, stage: 'register' }],
     },
     register: {
-      journal: 'Two rulings in the register with your voice in them. Three said nothing about it, which from Three is a remark. The docket does not close; there will be other cases, and each will be read against what was said at the rail this season.',
+      journal: 'Two rulings in the register with my voice in them. Three said nothing about it, which from Three is a remark. The docket does not close; there will be other cases, and each will be read against what was said at the rail this season.',
       end: 'done',
     },
   },
@@ -173,7 +173,7 @@ export const q_ca_squatter: QuestDef = {
       end: 'done',
     },
     refused: {
-      journal: 'The room was being cleared for you, nineteen years early, and you refused it at the rail, on the record. A beneficiary may refuse a scheduled benefit: the first entry under that heading. The works board on the steps says CHAMBERS — REROUTED. Comfort Asamoah is still copying. So, somewhere above the Court, is something that has heard you say no.',
+      journal: 'The room was being cleared for me, nineteen years early, and I refused it at the rail, on the record. A beneficiary may refuse a scheduled benefit: the first entry under that heading. The works board on the steps says CHAMBERS — REROUTED. Comfort Asamoah is still copying. So, somewhere above the Court, is something that has heard me say no.',
       end: 'done',
     },
     catalogued: {

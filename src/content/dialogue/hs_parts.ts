@@ -5,7 +5,7 @@ import { A, ASH, FREE_NILS, K, KES, KES_IN, NIGHT, NINE, ODILE, PARTS_EXPOSED, S
 /**
  * The Skirts (B4a), part two: Spare Parts (the Weighhouse, its book, the freight at two, Nils Haber in the ward), Scrip
  * (the changer at Two-Twelve, the rate board, Ama Owusu's tin), and the Skirts' services: the wall on Cascade, Provision,
- * Lampblack, the Pond, Lev Ostrander's table (where Kes's link can be cut), the shack on Nursery, and the Window's grid
+ * Lampblack, the Pond, Lev Ostrander's table (where Kes's link can be cut), the shack on Nursery, and the pay office's grid
  * exchange (where it can be turned dark). Story notes: story/STORY_PLAN_SECRET.md, Build notes — B4.
  */
 
@@ -21,12 +21,12 @@ const PARTS_COVERED = (how: string, text: string, more: Effect[] = []): Effect[]
 ];
 const PARTS_PROFIT: Effect[] = [
   { set: 'hs_parts', value: 'profit' }, { set: 'hs_parts_how', value: 'fee' }, { give: 'tolls', count: 100 }, K(-40), { set: 'kes_refused' },
-  { decision: { id: 'hs_parts', text: 'You took the Weighhouse\'s finder\'s fee: a name for a hundred Tolls.' } },
+  { decision: { id: 'hs_parts', text: 'I took the Weighhouse\'s finder\'s fee: a name for a hundred Tolls.' } },
 ];
 const SCRIP = (v: string, how: string, text: string, more: Effect[] = []): Effect[] => [
   { set: 'hs_scrip', value: v }, { set: 'hs_scrip_how', value: how }, { decision: { id: 'hs_scrip', text } }, ...more,
 ];
-const SCRIP_PAR = (how: string): Effect[] => SCRIP('par', how, 'You made the changer at Two-Twelve change Ama Owusu\'s savings at par. Her family went down the Line.', [
+const SCRIP_PAR = (how: string): Effect[] => SCRIP('par', how, 'I made the changer at Two-Twelve change Ama Owusu\'s savings at par. Her family went down the Line.', [
   { set: 'hs_vulpe_docked' }, K(5), { xp: 100 }, { news: { tag: 'hs_scrip_par', text: 'the changer at Two-Twelve changed a miner\'s savings at par for once; the guild docked him for it', valence: 3, size: 4, at: 'skirts' } },
 ]);
 const LINK = (v: string, text: string, more: Effect[] = []): Effect[] => [{ set: 'kes_link', value: v }, { decision: { id: 'kes_link', text } }, { xp: 150 }, ...more];
@@ -51,7 +51,7 @@ export const d_hs_notice: DialogueDef = {
       ],
     },
     saba: {
-      text: 'DAWIT MEKONNEN, MINER, NUMBER FOUR, WENT TO THE WEIGHHOUSE TO CLEAR HIS PAPER. THE WINDOW WROTE DISCHARGED IN SERVICE. HE HAS NOT WRITTEN. IF YOU HAVE SEEN HIM UP THE HILL TELL SABA, NURSERY, THE SECOND ROW. HE IS TALL AND HE HUMS.',
+      text: 'DAWIT MEKONNEN, MINER, NUMBER FOUR, WENT TO THE WEIGHHOUSE TO CLEAR HIS PAPER. THE PAY OFFICE WROTE DISCHARGED IN SERVICE. HE HAS NOT WRITTEN. IF YOU HAVE SEEN HIM UP THE HILL TELL SABA, NURSERY, THE SECOND ROW. HE IS TALL AND HE HUMS.',
       again: 'HE IS TALL AND HE HUMS.',
       effects: [{ learn: 'hs_saba_notice' }, { quest: 'q_hs_parts', start: true }],
       options: [leave],
@@ -60,7 +60,7 @@ export const d_hs_notice: DialogueDef = {
     pin: {
       text: 'You nail the page up beside Saba\'s notice and stand back. It takes an hour. First one person stops, then four, then the whole of Cascade is reading it over each other\'s shoulders, and somebody who can read the letters says them out loud, and somebody else says what they stand for. By dark there are three hundred people outside the Weighhouse. By midnight there are none inside it.',
       again: 'The page, nailed up beside Saba\'s notice.',
-      effects: PARTS_EXPOSED('wall', 'You nailed a page of the Weighhouse book to the wall on Cascade. The Skirts read it, and shut the Weighhouse.'),
+      effects: PARTS_EXPOSED('wall', 'I nailed a page of the Weighhouse book to the wall on Cascade. The Skirts read it, and shut the Weighhouse.'),
       interject: [
         { companion: ASH, text: '"There\'s a weight to that," Ash says, watching them read. "Now it\'s everyone\'s."', effects: [A(ASH, 5)] },
         { companion: TAMSIN, text: 'Tamsin reads it with them and then turns round to you with a face like a slammed door. "Bits," she says. "They weigh them for bits."', effects: [A(TAMSIN, 5)] },
@@ -122,7 +122,7 @@ export const d_hs_saba: DialogueDef = {
       ],
     },
     what: {
-      text: '"His paper crossed the line after the winter. The cough took two months\' tally. You go to the Weighhouse when you cross the line; they weigh you and offer you service, and service clears it all, and the family gets a settlement." She says it like a lesson. "He went on a Tuesday. On the Friday the Window gave me forty scrip and his boots, cleaned. Nobody comes back from service. Everybody says they\'re in the gardens." She looks at the notice. "He would have written."',
+      text: '"His paper crossed the line after the winter. The cough took two months\' tally. You go to the Weighhouse when you cross the line; they weigh you and offer you service, and service clears it all, and the family gets a settlement." She says it like a lesson. "He went on a Tuesday. On the Friday the pay office gave me forty scrip and his boots, cleaned. Nobody comes back from service. Everybody says they\'re in the gardens." She looks at the notice. "He would have written."',
       again: '"He would have written."',
       effects: [{ learn: 'hs_saba_boots' }, { learn: 'hs_service_rumour' }],
       options: [{ id: 'saba.boots.ask', text: 'Can I see the boots?', next: 'boots' }, { text: 'Something else.', next: 'again' }],
@@ -195,7 +195,7 @@ export const d_hs_lisle: DialogueDef = {
       options: [{ text: 'Something else.', next: 'again' }],
     },
     service: {
-      text: 'She looks at the bench, at the queue on it, and lowers her voice. "Service is on the Clinic floors. Floor nine. They go up on the freight car at two, asleep; it is kinder. I have never been up." She says the last part as if it were a defence. "I weigh. I don\'t ask what the scale is for. Someone has to stand between this bench and the Clean collecting the old way, and that someone is me."',
+      text: 'She looks at the bench, at the queue on it, and lowers her voice. "Service is on the Clinic floors. Floor nine. They go up on the freight car at two, asleep; it is kinder. I have never been up." She says the last part as if it were a defence. "I weigh. I don\'t ask what the scale is for. Someone has to stand between this bench and the greys collecting the old way, and that someone is me."',
       again: '"I weigh. I don\'t ask what the scale is for."',
       effects: [{ learn: 'hs_service_floors' }, { lead: 'l_hs_floor_nine' }],
       options: [{ text: 'Something else.', next: 'again' }],
@@ -204,7 +204,7 @@ export const d_hs_lisle: DialogueDef = {
     boots: { text: 'She looks at the tag and her face does something small and quickly put away. "Effects return to kin," she says. "That is in the contract. It is a kindness. Most contracts don\'t send anything back."', again: '"It is a kindness."', effects: [{ learn: 'hs_lisle_boots' }], options: [{ text: 'Something else.', next: 'again' }] },
     nils: { text: '"Haber. Twenty-two, a miner\'s lungs, no cough yet, a father\'s paper by transfer." She reads it off the board without needing to. "Queued. He\'s a good weight." She hears herself say it. "The paper decides. Not me."', again: '"The paper decides."', effects: [{ learn: 'hs_nils_queued' }], options: [{ text: 'Something else.', next: 'again' }] },
     yield: {
-      text: 'She doesn\'t deny it. She closes the board. "Do you know what the Clean did before the Weighhouse?" Quietly. "They collected. Paper over the line, a family on the slope, and a cart in the morning. Now there is a bench, and a settlement, and the boots come home." She looks at you steadily. "Put it on the wall, if you like. They\'ll stop coming. The paper will still be over the line. And the cart will come back."',
+      text: 'She doesn\'t deny it. She closes the board. "Do you know what the greys did before the Weighhouse?" Quietly. "They collected. Paper over the line, a family on the slope, and a cart in the morning. Now there is a bench, and a settlement, and the boots come home." She looks at you steadily. "Put it on the wall, if you like. They\'ll stop coming. The paper will still be over the line. And the cart will come back."',
       again: '"And the cart will come back."',
       effects: [{ learn: 'hs_lisle_case' }],
       options: [
@@ -218,14 +218,14 @@ export const d_hs_lisle: DialogueDef = {
       text: '"A hundred and fifty." Out of a drawer, in clean Halcyon notes. "For the book, and for the Skirts not to read what it wouldn\'t understand."',
       again: '"A hundred and fifty."',
       options: [
-        { id: 'lisle.pay.yes', text: '(Take it.)', effects: [{ give: 'tolls', count: 150 }, { take: 'k_hs_weighbook' }, ...PARTS_COVERED('paid', 'You took a hundred and fifty from Dr Lisle to keep the Weighhouse book off the wall.')], next: 'covered' },
+        { id: 'lisle.pay.yes', text: '(Take it.)', effects: [{ give: 'tolls', count: 150 }, { take: 'k_hs_weighbook' }, ...PARTS_COVERED('paid', 'I took a hundred and fifty from Dr Lisle to keep the Weighhouse book off the wall.')], next: 'covered' },
         { text: 'No.', next: 'again' },
       ],
     },
     favour: {
       text: 'A long silence. Then she rubs one name off the board with her thumb. "Haber walks," she says. "He was never weighed." She looks at you. "And you owe the Weighhouse a silence, and I owe you a door, when you go up. The Clinic floors know my name."',
       again: '"Haber walks."',
-      effects: [...FREE_NILS, { set: 'hs_nils_how', value: 'favour' }, { set: 'hs_lisle_favour' }, ...PARTS_COVERED('favour', 'You kept the Weighhouse quiet for Dr Lisle, in exchange for Nils Haber\'s name off her board.')],
+      effects: [...FREE_NILS, { set: 'hs_nils_how', value: 'favour' }, { set: 'hs_lisle_favour' }, ...PARTS_COVERED('favour', 'I kept the Weighhouse quiet for Dr Lisle, in exchange for Nils Haber\'s name off her board.')],
       options: [{ text: 'Something else.', next: 'again' }],
     },
     fee: {
@@ -284,14 +284,14 @@ export const d_hs_nils: DialogueDef = {
       options: [
         { id: 'nils.service2', text: 'What do you think service is?', if: { not: { seen: 'nils.service' } }, next: 'service' },
         { id: 'nils.truth', text: 'I\'ve read the book. Service isn\'t the gardens.', if: { all: [{ knows: 'hs_yield_read' }, { not: { seen: 'nils.truth' } }] }, next: 'truth' },
-        { id: 'nils.walk', text: 'Walk out with me. Now, while the door\'s asleep.', if: { all: [NIGHT, { not: { flag: 'hs_nils' } }] }, check: { skill: 'stealth', dc: 45, mods: [{ if: KES_IN, dc: -10, why: 'Kes blinds the ward\'s lens for a minute' }] }, effects: [...FREE_NILS, { set: 'hs_nils_how', value: 'walked' }, K(10), { decision: { id: 'hs_nils', text: 'You walked Nils Haber out of the Weighhouse ward at night.' } }], next: 'walked', fail: 'caught' },
+        { id: 'nils.walk', text: 'Walk out with me. Now, while the door\'s asleep.', if: { all: [NIGHT, { not: { flag: 'hs_nils' } }] }, check: { skill: 'stealth', dc: 45, mods: [{ if: KES_IN, dc: -10, why: 'Kes blinds the ward\'s lens for a minute' }] }, effects: [...FREE_NILS, { set: 'hs_nils_how', value: 'walked' }, K(10), { decision: { id: 'hs_nils', text: 'I walked Nils Haber out of the Weighhouse ward at night.' } }], next: 'walked', fail: 'caught' },
         bye,
       ],
     },
     service: { text: '"Work. Up the hill. Clean work, gardens, orange trees." He looks at his boots. "Nobody writes back. They say that\'s because it\'s good up there and they forget us." He laughs. "I wouldn\'t forget."', again: '"I wouldn\'t forget."', options: [{ text: 'Something else.', next: 'again' }] },
     truth: { text: 'He listens, and when you have finished he takes his boots off, very slowly, and puts them side by side under the cot as if somebody would come to collect them. Then he puts them on again. "Get me out," he says. "Please."', again: '"Get me out."', options: [{ text: 'Something else.', next: 'again' }] },
-    walked: { speaker: 'narrator', text: 'Past the sleeping cots, past the scale deck, past the Clean at the door who is looking at Cascade, and out into the cold. He doesn\'t stop until he is on Nursery among the shacks, and then he sits down in the mud and shakes.', again: 'Nils, on Nursery, shaking.', options: [leave] },
-    caught: { text: '"Back on your cot." The Clean at the door, without looking round. Nils lies down again with his boots on.', again: 'Nils, lying down with his boots on.', options: [leave] },
+    walked: { speaker: 'narrator', text: 'Past the sleeping cots, past the scale deck, past the grey at the door, who is looking at Cascade, and out into the cold. He doesn\'t stop until he is on Nursery among the shacks, and then he sits down in the mud and shakes.', again: 'Nils, on Nursery, shaking.', options: [leave] },
+    caught: { text: '"Back on your cot." The grey at the door, without looking round. Nils lies down again with his boots on.', again: 'Nils, lying down with his boots on.', options: [leave] },
     free: { text: 'Nils Haber on Nursery, splitting kindling for somebody else\'s stove. "Joran\'s boy," people call him. "My paper\'s nothing," he says. "First time in my life." He doesn\'t know what to do with his hands.', again: 'Nils, splitting kindling.', options: [bye] },
   },
 };
@@ -301,7 +301,7 @@ export const d_hs_freight: DialogueDef = {
   nodes: {
     day: { text: 'A gate in the fence at the top of the freight lane, and a board on it: FREIGHT — 02:00 — CONCERN CREW. The Concern runs its own freight on its own crew, strike or no strike. Crates on the dock behind the station, stencilled MEDICAL — COLD.', again: 'FREIGHT — 02:00.', effects: [{ learn: 'hs_freight_board' }], options: [leave] },
     two: {
-      text: 'Two in the morning. The freight car comes down its track with no lamps lit and stops at the dock. Out of the Weighhouse\'s back door and up the lane come two of the Clean with a stretcher between them, and on it someone asleep under a white sheet with a tag on their wrist. Then another. They go into the freight car with the cold crates. A bag comes down off the car the other way and is put inside the Weighhouse\'s back door: a coat, a pair of boots.',
+      text: 'Two in the morning. The freight car comes down its track with no lamps lit and stops at the dock. Out of the Weighhouse\'s back door and up the lane come two of the greys with a stretcher between them, and on it someone asleep under a white sheet with a tag on their wrist. Then another. They go into the freight car with the cold crates. A bag comes down off the car the other way and is put inside the Weighhouse\'s back door: a coat, a pair of boots.',
       again: 'The freight at two: stretchers up, a bag of effects down.',
       effects: [{ learn: 'hs_freight_seen' }, { lead: 'l_hs_freight' }],
       interject: [{ companion: NINE, text: '"I have watched the Precinct\'s carts take people who would not be counted," Nine says, very low. "They did not send the boots back." It does not say which is worse.' }],
@@ -317,7 +317,7 @@ export const d_hs_lev: DialogueDef = {
   start: [{ if: { flag: 'hs_lev_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A shack with a surgeon\'s table in it, a good one, with a lamp on an arm and a tray of tools that are clean. The man at it is big and bearded and grey, and his hands are the steadiest thing on Nursery. "Lev. Dark work: no channel, no warranty, no Window." He looks at the back of your neck before he looks at your face. "What are you carrying?"',
+      text: 'A shack with a surgeon\'s table in it, a good one, with a lamp on an arm and a tray of tools that are clean. The man at it is big and bearded and grey, and his hands are the steadiest thing on Nursery. "Lev. Dark work: no channel, no warranty, no pay office." He looks at the back of your neck before he looks at your face. "What are you carrying?"',
       again: 'Lev at his table.',
       effects: [{ set: 'hs_lev_met' }],
       options: [
@@ -348,11 +348,11 @@ export const d_hs_lev: DialogueDef = {
       options: [{ text: 'Something else.', next: 'again' }],
     },
     kes: {
-      text: 'Lev looks at Kes the way he looked at the back of your neck. "Lattice port. Window issue." He touches the cable at her nape with one finger and she doesn\'t flinch, which costs her. "It\'s in the top of the spine. Cut a live channel and it takes the person with it: that\'s the Scald\'s lesson, and the Pale\'s, and anyone who\'s held a hand while it went." He sets out the tray. "Somebody holds the channel quiet while I cut. If they hold it, she walks out blind on the grid and free. If they don\'t, she walks out and has fits. I don\'t lose people on this table."',
+      text: 'Lev looks at Kes the way he looked at the back of your neck. "Lattice port. Pay-office issue." He touches the cable at her nape with one finger and she doesn\'t flinch, which costs her. "It\'s in the top of the spine. Cut a live channel and it takes the person with it: that\'s the Scald\'s lesson, and the Pale\'s, and anyone who\'s held a hand while it went." He sets out the tray. "Somebody holds the channel quiet while I cut. If they hold it, she walks out blind on the grid and free. If they don\'t, she walks out and has fits. I don\'t lose people on this table."',
       again: 'Lev, with the tray set out.',
       effects: [{ learn: 'kes_cut_possible' }],
       options: [
-        { id: 'lev.kes.cut', text: '(Hold the channel while he cuts.)', check: { skill: 'medicine', dc: 45, mods: [{ if: { knows: 'kes_ash_word' }, dc: -10, why: 'Ash\'s word: burn the channel first, then cut' }, { if: { item: 'u_holdfast' }, dc: -5, why: 'holdfast in the pack' }] }, effects: LINK('cut', 'Lev Ostrander cut the Concern\'s port out of Kes\'s neck at his table, with you holding the channel. She walked out free.', [K(10)]), next: 'cut', fail: 'fits', failEffects: LINK('cut', 'Lev Ostrander cut the Concern\'s port out of Kes\'s neck. The channel slipped in your hands; she lives, and has fits now.', [{ set: 'kes_fits' }, K(5)]) },
+        { id: 'lev.kes.cut', text: '(Hold the channel while he cuts.)', check: { skill: 'medicine', dc: 45, mods: [{ if: { knows: 'kes_ash_word' }, dc: -10, why: 'Ash\'s word: burn the channel first, then cut' }, { if: { item: 'u_holdfast' }, dc: -5, why: 'holdfast in the pack' }] }, effects: LINK('cut', 'Lev Ostrander cut the Concern\'s port out of Kes\'s neck at his table, with me holding the channel. She walked out free.', [K(10)]), next: 'cut', fail: 'fits', failEffects: LINK('cut', 'Lev Ostrander cut the Concern\'s port out of Kes\'s neck. The channel slipped in my hands; she lives, and has fits now.', [{ set: 'kes_fits' }, K(5)]) },
         { text: 'Not today.', next: 'again' },
       ],
     },
@@ -374,14 +374,14 @@ export const d_hs_ama: DialogueDef = {
       interject: [{ companion: ODILE, text: '"Six to one," Odile says, mostly to herself. She is looking at the booth\'s board the way she looks at a sheet. "My dear, I priced that spread on a slate at Ninebridge in the year the bridge had eight spans."', effects: [{ learn: 'odile_spread' }] }],
       options: [
         { id: 'ama.see', text: 'Let me see what the changer can do.', exit: true },
-        { id: 'ama.pay', text: '(Give her the difference. 59 Tolls.)', if: TOLLS(59), effects: [{ take: 'tolls', count: 59 }, ...SCRIP('paid', 'pocket', 'You paid the difference on Ama Owusu\'s fares yourself. Her family went down the Line.', [K(2), { xp: 60 }])], next: 'paid' },
+        { id: 'ama.pay', text: '(Give her the difference. 59 Tolls.)', if: TOLLS(59), effects: [{ take: 'tolls', count: 59 }, ...SCRIP('paid', 'pocket', 'I paid the difference on Ama Owusu\'s fares myself. Her family went down the Line.', [K(2), { xp: 60 }])], next: 'paid' },
       ],
     },
     again: {
       text: '"Anything?" Ama says. The children are awake now and watching you.',
       again: 'Ama waits with the tin.',
       options: [
-        { id: 'ama.pay2', text: '(Give her the difference. 59 Tolls.)', if: { all: [TOLLS(59), SCRIP_OPEN] }, effects: [{ take: 'tolls', count: 59 }, ...SCRIP('paid', 'pocket', 'You paid the difference on Ama Owusu\'s fares yourself. Her family went down the Line.', [K(2), { xp: 60 }])], next: 'paid' },
+        { id: 'ama.pay2', text: '(Give her the difference. 59 Tolls.)', if: { all: [TOLLS(59), SCRIP_OPEN] }, effects: [{ take: 'tolls', count: 59 }, ...SCRIP('paid', 'pocket', 'I paid the difference on Ama Owusu\'s fares myself. Her family went down the Line.', [K(2), { xp: 60 }])], next: 'paid' },
         bye,
       ],
     },
@@ -431,7 +431,7 @@ export const d_hs_vulpe: DialogueDef = {
       text: '"One in ten." He says it without looking up, like the rate. "Anyone you send me with scrip to change, I give you one Toll in ten of what I take. Thirty now, for the woman with the tin, if she changes with me today."',
       again: '"One in ten."',
       options: [
-        { id: 'vulpe.cut.yes', text: '(Take it. Send Ama to change at six.)', effects: SCRIP('cut', 'cut', 'You took the changer\'s cut and sent Ama Owusu to change her savings at six to one.', [{ give: 'tolls', count: 30 }, K(-10)]), next: 'cut_done' },
+        { id: 'vulpe.cut.yes', text: '(Take it. Send Ama to change at six.)', effects: SCRIP('cut', 'cut', 'I took the changer\'s cut and sent Ama Owusu to change her savings at six to one.', [{ give: 'tolls', count: 30 }, K(-10)]), next: 'cut_done' },
         { text: 'No.', next: 'again' },
       ],
     },
@@ -452,7 +452,7 @@ export const d_hs_rates: DialogueDef = {
       effects: [{ learn: 'hs_seal' }, { lead: 'l_hs_seal' }],
       options: [
         { id: 'rates.forge.kes', text: '(Kes: "Obviously the glass is a screen. Give me the night.")', if: { all: [KES_IN, { knows: 'hs_ama_story' }, SCRIP_OPEN] }, effects: SCRIP('forged', 'kes', 'Kes re-sealed the changer\'s board at par for a day. Everyone on the slope changed everything they had.', [{ set: 'hs_guild_man' }, { set: 'hs_prices_up' }, K(5), { xp: 120 }, { news: { tag: 'hs_scrip_forged', text: 'the rate board at Two-Twelve read PAR for one day under the Exchange\'s own seal; the guild sent a man up the Line', valence: 4, size: 6, at: 'skirts' } }]), next: 'forged' },
-        { id: 'rates.forge', text: '(Lift the glass, and the seal with it, and re-paint the rate at par.)', if: { all: [{ not: KES_IN }, { knows: 'hs_ama_story' }, SCRIP_OPEN, NIGHT] }, check: { skill: 'science', dc: 50 }, effects: SCRIP('forged', 'hand', 'You re-sealed the changer\'s board at par for a day. Everyone on the slope changed everything they had.', [{ set: 'hs_guild_man' }, { set: 'hs_prices_up' }, K(5), { xp: 120 }, { news: { tag: 'hs_scrip_forged', text: 'the rate board at Two-Twelve read PAR for one day under the Exchange\'s own seal; the guild sent a man up the Line', valence: 4, size: 6, at: 'skirts' } }]), next: 'forged', fail: 'forge_no', once: true },
+        { id: 'rates.forge', text: '(Lift the glass, and the seal with it, and re-paint the rate at par.)', if: { all: [{ not: KES_IN }, { knows: 'hs_ama_story' }, SCRIP_OPEN, NIGHT] }, check: { skill: 'science', dc: 50 }, effects: SCRIP('forged', 'hand', 'I re-sealed the changer\'s board at par for a day. Everyone on the slope changed everything they had.', [{ set: 'hs_guild_man' }, { set: 'hs_prices_up' }, K(5), { xp: 120 }, { news: { tag: 'hs_scrip_forged', text: 'the rate board at Two-Twelve read PAR for one day under the Exchange\'s own seal; the guild sent a man up the Line', valence: 4, size: 6, at: 'skirts' } }]), next: 'forged', fail: 'forge_no', once: true },
         leave,
       ],
     },
@@ -461,14 +461,14 @@ export const d_hs_rates: DialogueDef = {
   },
 };
 
-// ---------------------------------------------------------------- Provision, Lampblack, the Pond, the shack, the Window's exchange
+// ---------------------------------------------------------------- Provision, Lampblack, the Pond, the shack, the pay office's exchange
 
 export const d_hs_prices: DialogueDef = {
   id: 'd_hs_prices', owner: 'narrator', start: [{ node: 'board' }],
   nodes: {
     board: {
       text: [
-        { if: { any: [KES_IN, { chrome: 'ch_eye_concern' }] }, text: 'Provision\'s price board: a lit screen of what things cost in scrip. And over it, faint, an overlay you were not meant to see: every price shifts by a few points as each customer steps up to the counter, a little higher for the ones whose Window balance is deep. The deeper the paper, the dearer the bread.' },
+        { if: { any: [KES_IN, { chrome: 'ch_eye_concern' }] }, text: 'Provision\'s price board: a lit screen of what things cost in scrip. And over it, faint, an overlay you were not meant to see: every price shifts by a few points as each customer steps up to the counter, a little higher for the ones whose balance is deep. The deeper the paper, the dearer the bread.' },
         { if: { flag: 'hs_prices_up' }, text: 'Provision\'s price board: a lit screen of what things cost in scrip, and every price on it higher than last week. Somebody has scratched UP into the frame.' },
         { text: 'Provision\'s price board: a lit screen of what things cost in scrip. The prices flicker now and then, by a point or two, as people step up to the counter.' },
       ],
@@ -528,7 +528,7 @@ export const d_hs_rosa: DialogueDef = {
     },
     talk: { text: '"Strike. Always the strike." She wipes the counter. "Maren says hold. Rafe drinks here less than he did and talks less than that, which with Rafe means something. And the Weighhouse had a busy month." She doesn\'t say anything about the Weighhouse. She doesn\'t need to.', again: '"Strike. Always the strike."', effects: [{ learn: 'hs_rosa_rafe' }], options: [{ text: 'Something else.', next: 'again' }] },
     rafe: { text: '"Six cases out of the magazine." Very quietly, wiping the same place on the counter. "Orrin counts them every night; he told me, and I\'m telling you, and now it\'s three of us and that\'s too many." She looks at the door. "Rafe means the car. He says it in here when he\'s had two."', again: '"Rafe means the car."', effects: [{ learn: 'hs_rafe_powder' }, { lead: 'l_hs_powder' }], options: [{ text: 'Something else.', next: 'again' }] },
-    kes: { text: '"Kes?" Rosa laughs. "The Window\'s girl. Fixes their lenses and their boards. Drinks here at six, sits in the corner, says \'obviously\' at everybody. If she\'s writing on the Line board she likes you." She pours. "Or she wants something. With Kes it\'s both."', again: '"With Kes it\'s both."', options: [{ text: 'Something else.', next: 'again' }] },
+    kes: { text: '"Kes?" Rosa laughs. "The pay office\'s girl. Fixes their lenses and their boards. Drinks here at six, sits in the corner, says \'obviously\' at everybody. If she\'s writing on the Line board she likes you." She pours. "Or she wants something. With Kes it\'s both."', again: '"With Kes it\'s both."', options: [{ text: 'Something else.', next: 'again' }] },
   },
 };
 
@@ -539,7 +539,7 @@ export const d_hs_baek: DialogueDef = {
   start: [{ if: { flag: 'hs_baek_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A man in the middle of the dry pond with his shirt off and his knuckles taped, and on his right arm, from the elbow down, a company limb in grey composite with a lamp-tag number on it. He sees you look. "No chrome in the Pond. The Pond\'s rule." He holds the arm up. "This one they switch off for me, when I\'m behind on the Window. Saves me the trouble." He grins with a split lip. "Twenty on yourself, forty-five back if you win."',
+      text: 'A man in the middle of the dry pond with his shirt off and his knuckles taped, and on his right arm, from the elbow down, a company limb in grey composite with a lamp-tag number on it. He sees you look. "No chrome in the Pond. The Pond\'s rule." He holds the arm up. "This one they switch off for me, when I\'m behind with the pay office. Saves me the trouble." He grins with a split lip. "Twenty on yourself, forty-five back if you win."',
       again: 'Baek, in the middle of the pond.',
       effects: [{ set: 'hs_baek_met' }, { learn: 'hs_arm_numbed' }, { lead: 'l_hs_numbed' }],
       options: [{ id: 'baek.fight', text: '(Fight. 20 Tolls on yourself.)', if: TOLLS(20), effects: [{ take: 'tolls', count: 20 }, { event: 'fight', data: PIT }], exit: true, repeat: true }, { id: 'baek.arm', text: 'They switch your arm off?', next: 'arm' }, bye],
@@ -554,7 +554,7 @@ export const d_hs_baek: DialogueDef = {
       ],
     },
     arm: {
-      text: '"Hauler arm, company issue. Fitted at the Weighhouse when I was nineteen, against the paper." He flexes the fingers; they move, slow. "Fall behind on the Window and one morning it\'s dead to the shoulder. Pay the Window and it wakes up. Nobody touches it. Nobody has to." He shrugs. "Everybody in the Skirts with company chrome knows. Nobody says. What would you say?"',
+      text: '"Hauler arm, company issue. Fitted at the Weighhouse when I was nineteen, against the paper." He flexes the fingers; they move, slow. "Fall behind with the pay office and one morning it\'s dead to the shoulder. Pay up and it wakes. Nobody touches it. Nobody has to." He shrugs. "Everybody in the Skirts with company chrome knows. Nobody says. What would you say?"',
       again: '"What would you say?"',
       effects: [{ learn: 'hs_leash_rumour' }],
       interject: [{ companion: KES, text: 'Kes looks at the arm and then away, fast. "Obviously," she says, and nothing else, and her hand is at the back of her neck.' }],
@@ -578,10 +578,10 @@ export const d_hs_shack: DialogueDef = {
   id: 'd_hs_shack', owner: 'narrator', start: [{ if: { flag: 'hs_shack_rented' }, node: 'mine' }, { node: 'let' }],
   nodes: {
     let: {
-      text: 'A shack on Nursery with a padlock and a card in the window: TO LET. ASK ANYONE. A bed, a stove, a locker, a window that looks up at the gardens\' glow. Somebody on the next step says thirty Tolls and it\'s yours as long as you like, and nobody from the Window comes in.',
+      text: 'A shack on Nursery with a padlock and a card in the window: TO LET. ASK ANYONE. A bed, a stove, a locker, a window that looks up at the gardens\' glow. Somebody on the next step says thirty Tolls and it\'s yours as long as you like, and nobody from the pay office comes in.',
       again: 'TO LET. Thirty Tolls.',
       options: [
-        { id: 'shack.rent', text: '(Pay thirty Tolls.)', if: TOLLS(30), effects: [{ take: 'tolls', count: 30 }, { set: 'hs_shack_rented' }, { decision: { id: 'hs_shack', text: 'You rented a shack on Nursery in the Skirts.' } }], next: 'mine' },
+        { id: 'shack.rent', text: '(Pay thirty Tolls.)', if: TOLLS(30), effects: [{ take: 'tolls', count: 30 }, { set: 'hs_shack_rented' }, { decision: { id: 'hs_shack', text: 'I rented a shack on Nursery in the Skirts.' } }], next: 'mine' },
         leave,
       ],
     },
@@ -596,35 +596,35 @@ export const d_hs_shack: DialogueDef = {
 export const d_hs_grid: DialogueDef = {
   id: 'd_hs_grid', owner: 'narrator', start: [{ if: KES_IN, node: 'kes' }, { if: GRID_CHROME, node: 'jack' }, { node: 'locked' }],
   nodes: {
-    locked: { text: 'A terminal in a steel cabinet behind the Window\'s counter, with a lens on top and a plate: GRID-HAND ONLY. The lens looks at you and the screen stays dark.', again: 'GRID-HAND ONLY.', options: [leave] },
+    locked: { text: 'A terminal in a steel cabinet behind the pay office\'s counter, with a lens on top and a plate: GRID-HAND ONLY. The lens looks at you and the screen stays dark.', again: 'GRID-HAND ONLY.', options: [leave] },
     jack: {
-      text: 'A terminal in a steel cabinet behind the Window\'s counter, GRID-HAND ONLY. Your port warms when you get near it. The Window\'s grid is there, under the glass, a whole town\'s paper laid out like a field.',
-      again: 'The Window\'s grid, under the glass.',
+      text: 'A terminal in a steel cabinet behind the pay office\'s counter, GRID-HAND ONLY. Your port warms when you get near it. The pay office\'s grid is there, under the glass, a whole town\'s paper laid out like a field.',
+      again: 'The pay office\'s grid, under the glass.',
       options: [
         { id: 'grid.jack.order', text: '(Think your way into Number Six\'s work orders.)', if: { all: [{ not: { item: 'k_hs_order' } }, { knows: 'hs_six_story' }] }, check: { skill: 'science', dc: 50 }, effects: [{ give: 'k_hs_order' }, { learn: 'hs_robbed' }], next: 'order', fail: 'jack_no', once: true },
         leave,
       ],
     },
     jack_no: { text: 'The grid notices you a moment before you find the drawer you want, and the screen goes dark. The lens on top of the cabinet turns, slowly, to look at you.', again: 'The dark screen.', options: [leave] },
-    order: { text: 'PILLARS 14–22 — RETREAT MINING AUTHORISED TO QUARTER TONNAGE. STEWARD\'S OBJECTION NOTED. The Window keeps everything. The printer under the counter hums and gives it to you warm.', again: 'The printer, humming.', options: [leave] },
+    order: { text: 'PILLARS 14–22 — RETREAT MINING AUTHORISED TO QUARTER TONNAGE. STEWARD\'S OBJECTION NOTED. The pay office keeps everything. The printer under the counter hums and gives it to you warm.', again: 'The printer, humming.', options: [leave] },
     kes: {
       text: 'Kes leans on the steel cabinet like a woman leaning on her own front door. "My desk," she says. "Obviously." The lens on top of it turns away from both of you without being asked.',
-      again: 'Kes at the Window\'s exchange, the lens looking politely elsewhere.',
+      again: 'Kes at the pay office\'s exchange, the lens looking politely elsewhere.',
       options: [
         { id: 'grid.kes.order', text: 'Number Six\'s work orders. Dysart\'s.', if: { all: [{ not: { item: 'k_hs_order' } }, { knows: 'hs_six_story' }] }, once: true, effects: [{ give: 'k_hs_order' }, { learn: 'hs_robbed' }, K(2)], next: 'kes_order' },
         { id: 'grid.kes.book', text: 'The Weighhouse\'s book.', if: { all: [{ not: { item: 'k_hs_weighbook' } }, { knows: 'hs_service' }] }, once: true, effects: [{ give: 'k_hs_weighbook' }, K(2)], next: 'kes_book' },
-        { id: 'grid.kes.citizen', text: 'Write me a citizen\'s contract. One the hill will believe.', if: { not: { flag: 'hc_contract' } }, effects: [{ give: 'k_hc_contract_forged' }, { set: 'hc_contract', value: 'infiltrator' }, { quest: 'q_hc_contract', start: true }, { decision: { id: 'hc_contract', text: 'Kes wrote you into the Window as a citizen who does not exist.' } }, K(3)], next: 'kes_citizen' },
+        { id: 'grid.kes.citizen', text: 'Write me a citizen\'s contract. One the hill will believe.', if: { not: { flag: 'hc_contract' } }, effects: [{ give: 'k_hc_contract_forged' }, { set: 'hc_contract', value: 'infiltrator' }, { quest: 'q_hc_contract', start: true }, { decision: { id: 'hc_contract', text: 'Kes wrote me into the pay office\'s books as a citizen who does not exist.' } }, K(3)], next: 'kes_citizen' },
         { id: 'grid.kes.prices', text: 'Provision\'s board. What does it read?', if: { not: { knows: 'hs_price_overlay' } }, effects: [{ learn: 'hs_price_overlay' }, { lead: 'l_hs_overlay' }], next: 'kes_prices' },
-        { id: 'grid.kes.dark', text: 'Your link. Turn it dark for good, from in here.', if: { all: [KES_Q, NIGHT, { not: { flag: 'kes_dark_failed' } }] }, check: { skill: 'science', dc: 50, mods: [{ if: GRID_CHROME, dc: -15, why: 'your own port: you can ride in beside her' }, { if: { approval: { companion: KES, gte: 50 } }, dc: -5, why: 'she trusts your hands in her head' }] }, effects: LINK('dark', 'You and Kes turned the Concern\'s backdoor on her own port for good, from the Window\'s exchange. She is dark to Halcyon, and keeps her sight.', [K(10)]), next: 'kes_dark', fail: 'kes_dark_fail', failEffects: [{ set: 'kes_dark_failed' }, { set: 'hs_window_alert' }] },
+        { id: 'grid.kes.dark', text: 'Your link. Turn it dark for good, from in here.', if: { all: [KES_Q, NIGHT, { not: { flag: 'kes_dark_failed' } }] }, check: { skill: 'science', dc: 50, mods: [{ if: GRID_CHROME, dc: -15, why: 'your own port: you can ride in beside her' }, { if: { approval: { companion: KES, gte: 50 } }, dc: -5, why: 'she trusts your hands in her head' }] }, effects: LINK('dark', 'I and Kes turned the Concern\'s backdoor on her own port for good, from the pay office\'s exchange. She is dark to Halcyon, and keeps her sight.', [K(10)]), next: 'kes_dark', fail: 'kes_dark_fail', failEffects: [{ set: 'kes_dark_failed' }, { set: 'hs_window_alert' }] },
         leave,
       ],
     },
-    kes_order: { text: 'Her fingers go into the cabinet\'s guts and something clicks behind her eyes. "Paper\'s paper. The Window keeps everything, because nobody up there thinks anybody down here can read." The printer under the counter hums. PILLARS 14–22 — RETREAT MINING AUTHORISED. "There," she says. "Obviously."', again: 'The printer, humming.', options: [{ text: 'Something else.', next: 'kes' }] },
+    kes_order: { text: 'Her fingers go into the cabinet\'s guts and something clicks behind her eyes. "Paper\'s paper. The pay office keeps everything, because nobody up there thinks anybody down here can read." The printer under the counter hums. PILLARS 14–22 — RETREAT MINING AUTHORISED. "There," she says. "Obviously."', again: 'The printer, humming.', options: [{ text: 'Something else.', next: 'kes' }] },
     kes_book: { text: '"Weighhouse." Her face goes still. "I keep that board too." The printer hums for a long time. She hands you the pages without reading them and doesn\'t look at you while you do.', again: 'Pages, warm from the printer.', options: [{ text: 'Something else.', next: 'kes' }] },
-    kes_prices: { text: '"Provision reads your Window balance off your lamp tag when you step up to the counter and moves the price a few points. Deeper paper, dearer bread." She says it flat. "I keep it running. If I don\'t, they send someone who\'ll keep it running worse."', again: '"Deeper paper, dearer bread."', options: [{ text: 'Something else.', next: 'kes' }] },
-    kes_dark: { text: 'You go in beside her, or she takes you in; there is no telling. The Window\'s grid like a field at night, and in it a single channel, lit, running up the hill: hers. She takes it in both hands, so to speak, and turns it round, and the light goes out of it. When you are back in the cabinet\'s hum she is crying without noticing. "Nobody," she says. "Nobody\'s looking. For good." Then: "Obviously I\'m not crying."', again: 'Kes, not crying.', options: [{ text: 'Something else.', next: 'kes' }] },
-    kes_citizen: { text: '"Citizen." Kes\'s fingers go into the cabinet\'s guts. "Face. A number nobody\'s got. Fitted last spring at the gate, very brave, no complications." The printer under the counter hums for a long time and gives you forty pages, warm, the Window\'s own print on the Window\'s own stock. "Every lens on the hill will believe that," she says. "Obviously don\'t let a person read it."', again: 'Forty warm pages.', options: [{ text: 'Something else.', next: 'kes' }] },
-    kes_dark_fail: { text: 'Halfway round, something on the hill notices. Kes rips out of the cabinet so fast she cuts her hand on its edge. "Bricked," she says. "They\'ve put a watch on the Window. That door\'s shut." She sucks the cut. "Other doors."', again: '"That door\'s shut."', options: [{ text: 'Something else.', next: 'kes' }] },
+    kes_prices: { text: '"Provision reads your balance off your lamp tag when you step up to the counter and moves the price a few points. Deeper paper, dearer bread." She says it flat. "I keep it running. If I don\'t, they send someone who\'ll keep it running worse."', again: '"Deeper paper, dearer bread."', options: [{ text: 'Something else.', next: 'kes' }] },
+    kes_dark: { text: 'You go in beside her, or she takes you in; there is no telling. The pay office\'s grid like a field at night, and in it a single channel, lit, running up the hill: hers. She takes it in both hands, so to speak, and turns it round, and the light goes out of it. When you are back in the cabinet\'s hum she is crying without noticing. "Nobody," she says. "Nobody\'s looking. For good." Then: "Obviously I\'m not crying."', again: 'Kes, not crying.', options: [{ text: 'Something else.', next: 'kes' }] },
+    kes_citizen: { text: '"Citizen." Kes\'s fingers go into the cabinet\'s guts. "Face. A number nobody\'s got. Fitted last spring at the gate, very brave, no complications." The printer under the counter hums for a long time and gives you forty pages, warm, the pay office\'s own print on the pay office\'s own stock. "Every lens on the hill will believe that," she says. "Obviously don\'t let a person read it."', again: 'Forty warm pages.', options: [{ text: 'Something else.', next: 'kes' }] },
+    kes_dark_fail: { text: 'Halfway round, something on the hill notices. Kes rips out of the cabinet so fast she cuts her hand on its edge. "Bricked," she says. "They\'ve put a watch on the pay office. That door\'s shut." She sucks the cut. "Other doors."', again: '"That door\'s shut."', options: [{ text: 'Something else.', next: 'kes' }] },
   },
 };
 

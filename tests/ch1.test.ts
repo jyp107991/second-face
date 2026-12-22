@@ -124,7 +124,7 @@ describe('Shale: tracing the stranger', () => {
     q.questStart('q_ch1_shale');
     g.flags.visited_shale = true;
     g.pc.inventory.tolls = 20;
-    talk('d_sh_pike', g, q, ['An old man came through', '(Pay. 15 Tolls)', 'Noted.']);
+    talk('d_sh_pike', g, q, ['An old man came through', '(Pay. 15 Tolls)', 'That\'s all I wanted.']);
     expect(g.pc.inventory.tolls).toBe(5);
     expect(g.world.knowledge.kessler_has_map).toBe(true);
     expect(g.world.quests.q_ch1_shale.stage).toBe('overpass');
@@ -289,7 +289,7 @@ describe('Tribute Day', () => {
     q.questStart('q_ch1_tribute');
     g.flags.rd_terms_carried = true; g.flags.sh_ada_met = true; g.world.knowledge.kessler_no_lives = true;
     g.pc.sheet.skillBought.speech = 30;
-    talk('d_sh_ada', g, q, ['Kessler\'s terms', 'Because he keeps a list', 'Noted.']);
+    talk('d_sh_ada', g, q, ['Kessler\'s terms', 'Because he keeps a list', 'I\'ll be standing there.']);
     expect(g.flags.ada_terms_accepted).toBe(true);
     g.flags.tribute_day = true; q.update();
     talk('d_tribute', g, q, ['(Listen.)', '(Listen.)', '(Answer.)', 'Kessler\'s terms were half of last time, in water. The sheriff', '(Watch them go.)']);
@@ -321,7 +321,7 @@ describe('The First Name (Chapter One end)', () => {
     q.questStart('q_ch1_name');
     g.pc.inventory.tolls = 50; g.flags.sh_pike_met = true;
     g.pc.inventory.items.push({ def: 'k_map', qty: 1 });
-    talk('d_sh_pike', g, q, ['Do the Tollmen read this hand?', '(Buy the wheel. 40 Tolls)', 'Noted.']);
+    talk('d_sh_pike', g, q, ['Do the Tollmen read this hand?', '(Buy the wheel. 40 Tolls)', 'The nearest town.']);
     expect(countItem(g.pc.inventory, 'k_cipher_key')).toBe(1);
     talk('d_map', g, q, ['(Set the Tollmen', 'Jonah Reese.', '(Fold the map.)']);
     expect(g.world.quests.q_ch1_name.status).toBe('done');

@@ -388,7 +388,7 @@ const CONNIE_TOPICS = (n: string): OptionDef[] => [
 const BLACK: Effect[] = [
   { set: 'dk_crane', value: 'black' }, { set: 'dk_stand', value: 'black' }, { rep: { faction: 'tollmen', respect: -5 } }, { rep: { faction: 'concern', respect: -5 } },
   T(CONNIE, 15), A(WREN, 5), A(TAMSIN, 3), A(KES, 5), A(ASH, 3), { xp: 120 },
-  DEC('dk_crane', 'You brought the Stand at Carrick to black the Concern\'s Bond: no docker would touch a Concern box until the Concern paid for Dmytro Lysenko and its boxes went over the weighbridge.'),
+  DEC('dk_crane', 'I brought the Stand at Carrick to black the Concern\'s Bond: no docker would touch a Concern box until the Concern paid for Dmytro Lysenko and its boxes went over the weighbridge.'),
   NEWS('dk_black', 'the dockers at Carrick have blacked the Concern\'s Bond over a man killed under Crane Six; the through stands at the yard throat', 2, 6),
 ];
 
@@ -515,7 +515,7 @@ const STOOD_FX = (how: string): Effect[] => [
 const BROKEN_FX: Effect[] = [
   { set: 'dk_black', value: 'broken' }, { set: 'dk_stand', value: 'broken' }, T(CONNIE, -30),
   A(WREN, -10), A(TAMSIN, -10), A(KES, -5), A(ASH, -5),
-  DEC('dk_black', 'You stepped off the line at dawn and the stoppage at Carrick broke: the Ring\'s men worked Crane Six for a day\'s pay and Gang Nine is off the quay.'),
+  DEC('dk_black', 'I stepped off the line at dawn and the stoppage at Carrick broke: the Ring\'s men worked Crane Six for a day\'s pay and Gang Nine is off the quay.'),
   NEWS('dk_black_broken', 'the dockers\' stoppage at Carrick broke at dawn; hired men from the Ring worked the cranes', -3, 5),
 ];
 
@@ -889,12 +889,12 @@ export const d_dk_roux: DialogueDef = {
         { id: 'dk.roux.take', text: '(Take the hundred and fifty.)', effects: [
           { take: 'k_dk_tin' }, { take: 'k_dk_slip' }, { give: 'tolls', count: 150 }, { set: 'dk_crane', value: 'bought' }, { set: 'dk_stand', value: 'quiet' },
           { rep: { faction: 'concern', respect: 5 } }, A(WREN, -10), A(TAMSIN, -10), A(ASH, -10), A(KES, -10), A(NINE, -3), { xp: 100 },
-          DEC('dk_crane', 'Lucien Roux paid you a hundred and fifty for what you had found about Crane Six, and it stayed in his drawer.'),
+          DEC('dk_crane', 'Lucien Roux paid me a hundred and fifty for what I had found about Crane Six, and it stayed in his drawer.'),
         ], next: 'took' },
         { id: 'dk.roux.widow', text: 'Pay the widow what you\'d pay me, and keep your papers.', check: { skill: 'speech', dc: 40, mods: [{ if: IN(ODILE), dc: -10, why: 'Odile names a figure first' }] }, effects: [
           { take: 'k_dk_tin' }, { take: 'k_dk_slip' }, { set: 'dk_crane', value: 'bought' }, { set: 'dk_widow_paid' }, { set: 'dk_stand', value: 'quiet' },
           T(OKSANA, 10), A(WREN, -5), A(TAMSIN, -3), A(ASH, -3), A(KES, -5), { xp: 100 },
-          DEC('dk_crane', 'You let Lucien Roux keep what you had found about Crane Six in his drawer, for the price of it paid to Dmytro\'s widow.'),
+          DEC('dk_crane', 'I let Lucien Roux keep what I had found about Crane Six in his drawer, for the price of it paid to Dmytro\'s widow.'),
         ], next: 'widow', fail: 'widow_no' },
         { id: 'dk.roux.no', text: 'No.', next: 'refused' },
       ],
@@ -926,7 +926,7 @@ export const d_dk_roux: DialogueDef = {
         { id: 'dk.roux.return.take', text: '(Take the sixty.)', effects: [
           { give: 'tolls', count: 60 }, { set: 'dk_girl', value: 'returned' }, { rep: { faction: 'concern', respect: 5 } },
           A(KES, -20), A(TAMSIN, -15), A(WREN, -20), A(ASH, -10), A(NINE, -3), { trust: { npc: 'npc_dk_11', by: -30 } }, { xp: 50 },
-          DEC('dk_girl', 'You told the Concern\'s bond officer where Mirela Stan was hiding, for sixty Tolls.'),
+          DEC('dk_girl', 'I told the Concern\'s bond officer where Mirela Stan was hiding, for sixty Tolls.'),
         ], next: 'returned' },
         { id: 'dk.roux.return.no', text: 'Keep your money.', next: 'again' },
       ],
@@ -963,7 +963,7 @@ export const d_dk_roux: DialogueDef = {
       again: '"Tell her to burn the other one."',
       options: [{ id: 'dk.roux.discharged', text: '(Take it to her.)', effects: [
         { set: 'dk_girl', value: 'bought' }, ...GIRL_FREE_GOOD, A(ODILE, 3), { trust: { npc: 'npc_dk_11', by: 20 } }, { xp: 150 },
-        DEC('dk_girl', 'You bought Mirela Stan\'s surety off the Concern\'s Bond; her mother\'s contract stood whole and the girl was nobody\'s.'),
+        DEC('dk_girl', 'I bought Mirela Stan\'s surety off the Concern\'s Bond; her mother\'s contract stood whole and the girl was nobody\'s.'),
         NEWS('dk_girl_bought', 'somebody bought a runaway surety\'s paper off the Concern at the Docks and the girl stayed on the quay', 2, 3),
       ], exit: true }],
     },
@@ -1034,14 +1034,14 @@ const COURT_SITS: Effect[] = [{ until: 18 }, { learn: 'dk_court_sat' }];
 const RULED_BOND: Effect[] = [
   { set: 'dk_crane', value: 'bond' }, { set: 'dk_weighbridge', value: 'on' }, { set: 'dk_concern_billed' }, { set: 'dk_stand', value: 'quiet' },
   { rep: { faction: 'tollmen', respect: 5 } }, { rep: { faction: 'concern', respect: -10 } }, T(CONNIE, 5), A(NINE, 5), A(ODILE, 3), A(KES, 3), { xp: 300 },
-  DEC('dk_crane', 'You laid the whole of Crane Six before the Harbour court: Dmytro Lysenko had overridden the cutout at the Bond\'s pay, and the guild\'s weighbridge had been blind to the through for two years. Every Concern box goes over the plate now.'),
+  DEC('dk_crane', 'I laid the whole of Crane Six before the Harbour court: Dmytro Lysenko had overridden the cutout at the Bond\'s pay, and the guild\'s weighbridge had been blind to the through for two years. Every Concern box goes over the plate now.'),
   NEWS('dk_crane_bond', 'the Harbour court at the Docks found the Concern\'s Bond paid a docker to switch off a crane\'s cutout; every through box is weighed now', 3, 7),
 ];
 /** The court rules on the short gang: the negligence struck, the master's fault. */
 const RULED_GANG: Effect[] = [
   { set: 'dk_crane', value: 'gang' }, { set: 'dk_buried', value: 'guild' }, { set: 'dk_complement' }, { set: 'dk_stand', value: 'quiet' },
   { rep: { faction: 'tollmen', respect: -5 } }, T(CONNIE, 20), T(OKSANA, 10), A(WREN, 3), A(TAMSIN, 3), { xp: 250 },
-  DEC('dk_crane', 'You argued Gang Nine\'s appeal at the Harbour court on the short gang, and kept Dmytro\'s tin out of it. The negligence was struck and the guild paid for his funeral.'),
+  DEC('dk_crane', 'I argued Gang Nine\'s appeal at the Harbour court on the short gang, and kept Dmytro\'s tin out of it. The negligence was struck and the guild paid for his funeral.'),
   NEWS('dk_crane_gang', 'the Harbour court at the Docks struck a dead docker\'s negligence: his gang had been worked short by the guild\'s own order', 3, 5),
 ];
 
@@ -1114,7 +1114,7 @@ export const d_dk_dahl: DialogueDef = {
         { id: 'dk.dahl.private.take', text: '(Take the fee.)', effects: [
           { take: 'k_dk_tin' }, { give: 'tolls', count: 100 }, { set: 'dk_crane', value: 'guild' }, { set: 'dk_concern_billed' }, { set: 'dk_stand', value: 'quiet' },
           { rep: { faction: 'tollmen', respect: 10 } }, A(WREN, -5), A(ASH, -10), A(TAMSIN, -5), A(ODILE, 3), { xp: 100 },
-          DEC('dk_crane', 'You gave the Harbour Master Dmytro Lysenko\'s tin in private. The guild billed the Concern quietly; the tally board still says docker\'s negligence.'),
+          DEC('dk_crane', 'I gave the Harbour Master Dmytro Lysenko\'s tin in private. The guild billed the Concern quietly; the tally board still says docker\'s negligence.'),
           NEWS('dk_crane_guild', 'the guild sent the Concern\'s Bond at the Docks a bill nobody will talk about', 0, 3),
         ], next: 'private_done' },
         { id: 'dk.dahl.private.steps', text: 'No. The steps.', next: 'call' },
@@ -1253,7 +1253,7 @@ export const d_dk_dahl: DialogueDef = {
       again: '"Passenger."',
       options: [{ id: 'dk.gfare.done', text: '(Leave the steps.)', effects: [
         { set: 'dk_girl', value: 'ruled' }, { set: 'dk_prec_passenger' }, { set: 'dk_fare_paid' }, ...GIRL_FREE_GOOD, A(NINE, 5), { rep: { faction: 'concern', respect: -5 } }, { trust: { npc: 'npc_dk_11', by: 20 } }, { xp: 200 },
-        DEC('dk_girl', 'At the Harbour court you had it found that a person cannot be goods under bond: in Carrick Mirela Stan is a passenger, and you paid her fare.'),
+        DEC('dk_girl', 'At the Harbour court I had it found that a person cannot be goods under bond: in Carrick Mirela Stan is a passenger, and I paid her fare.'),
         NEWS('dk_passenger', 'the Harbour court at the Docks ruled that a person landed on the quay is a passenger, never cargo, whatever the Concern\'s paper says', 4, 7),
       ], exit: true }],
     },
@@ -1263,7 +1263,7 @@ export const d_dk_dahl: DialogueDef = {
       again: 'Mirela, her back to the fence.',
       options: [{ id: 'dk.gwork.done', text: '(Leave the steps.)', effects: [
         { set: 'dk_girl', value: 'ruled' }, { set: 'dk_prec_passenger' }, ...GIRL_FREE_GOOD, A(NINE, 5), { rep: { faction: 'concern', respect: -5 } }, { xp: 200 },
-        DEC('dk_girl', 'At the Harbour court you had it found that a person cannot be goods under bond: in Carrick Mirela Stan is a passenger who owes her fare.'),
+        DEC('dk_girl', 'At the Harbour court I had it found that a person cannot be goods under bond: in Carrick Mirela Stan is a passenger who owes her fare.'),
         NEWS('dk_passenger', 'the Harbour court at the Docks ruled that a person landed on the quay is a passenger, never cargo, whatever the Concern\'s paper says', 4, 7),
       ], exit: true }],
     },
@@ -1298,7 +1298,7 @@ export const d_dk_dahl: DialogueDef = {
       again: '"These are vessels in port, and they are crewed."',
       options: [{ id: 'dk.hcrewed.done', text: '(Leave the steps.)', effects: [
         { set: 'dk_hulls', value: 'crewed' }, { rep: { faction: 'tenured', respect: -10 } }, T(KOBBY, 25), A(NINE, 5), A(ASH, 5), A(TAMSIN, 3), A(WREN, 3), { xp: 200 },
-        DEC('dk_hulls', 'At the Harbour court you had the Hulls found to be crewed vessels in port: House Vane\'s lease cannot move them.'),
+        DEC('dk_hulls', 'At the Harbour court I had the Hulls found to be crewed vessels in port: House Vane\'s lease cannot move them.'),
         NEWS('dk_hulls_crewed', 'the Harbour court at the Docks found the old ships on the dry river are crewed and cannot be moved for a Crown bridge', 4, 6),
       ], exit: true }],
     },
@@ -1469,11 +1469,11 @@ export const d_dk_mirela: DialogueDef = {
       options: [
         { id: 'dk.mir.shore', text: 'The tide boat goes down the delta to Gull Stilts. The water keeps no paper. (6 Tolls for her passage)', if: ALL(GIRL_OPEN, TOLLS(6)), effects: [
           { take: 'tolls', count: 6 }, { set: 'dk_girl', value: 'shore' }, ...GIRL_FREE_GOOD, { trust: { npc: 'npc_dk_11', by: 10 } }, { xp: 150 },
-          DEC('dk_girl', 'You put Mirela Stan on the tide boat down the delta to Gull Stilts, with the Concern\'s paper still on her.'),
+          DEC('dk_girl', 'I put Mirela Stan on the tide boat down the delta to Gull Stilts, with the Concern\'s paper still on her.'),
         ], next: 'shore' },
         { id: 'dk.mir.choir', text: 'The seven o\'clock east to West Halt, and the track south to Openfield by night. The Choir takes anyone. (25 Tolls for her ticket)', if: ALL(GIRL_OPEN, TOLLS(25)), check: { skill: 'survival', dc: 30, mods: [{ if: { flag: 'rc_stock', eq: 'openfield' }, dc: -30, why: 'the twelve walked it from West Halt, and West Halt will see her down the track' }, { if: IN(ASH), dc: -10, why: 'Ash draws her the way and the names to ask for' }] }, effects: [
           { take: 'tolls', count: 25 }, { set: 'dk_girl', value: 'choir' }, ...GIRL_FREE_GOOD, A(ASH, 5), { trust: { npc: 'npc_dk_11', by: 10 } }, { xp: 150 },
-          DEC('dk_girl', 'You bought Mirela Stan a ticket east to West Halt and the way south by night to Openfield, where the Choir takes anyone.'),
+          DEC('dk_girl', 'I bought Mirela Stan a ticket east to West Halt and the way south by night to Openfield, where the Choir takes anyone.'),
         ], next: 'choir', fail: 'choir_no' },
         { id: 'dk.mir.wait', text: 'Stay hidden a while. I\'ll find a way to make the paper go away.', next: 'wait' },
         { text: 'Something else.', next: 'again' },
@@ -1518,7 +1518,7 @@ export const d_dk_mirela: DialogueDef = {
 const CLEARED: Effect[] = [
   { set: 'dk_hulls', value: 'cleared' }, { rep: { faction: 'tenured', respect: 10 } }, T(KOBBY, -40),
   A(ASH, -10), A(TAMSIN, -10), A(WREN, -10), A(KES, -5), A(NINE, -3), { xp: 100 },
-  DEC('dk_hulls', 'You got House Vane the masters\' marks on the Hulls: the old ships on the dry river were abandoned on paper, for the Crown\'s bridge.'),
+  DEC('dk_hulls', 'I got House Vane the masters\' marks on the Hulls: the old ships on the dry river were abandoned on paper, for the Crown\'s bridge.'),
 ];
 
 export const d_dk_imogen: DialogueDef = {
@@ -1618,7 +1618,7 @@ export const d_dk_imogen: DialogueDef = {
       options: [
         { id: 'dk.im.price.go', text: 'A hundred and twenty a hull, all nine together, paid to the masters on the steps, or nobody signs at all.', check: { skill: 'barter', dc: 50, mods: [{ if: { knows: 'dk_crewed' }, dc: -10, why: 'the Act gives the masters a veto, and you say so' }, { if: IN(ODILE), dc: -10, why: 'Odile names the figure first, and higher' }, { if: { item: 'k_dk_crewbook' }, dc: -5, why: 'the crew book on her table' }] }, effects: [
           { set: 'dk_hulls', value: 'sold' }, { set: 'dk_hulls_empty' }, { rep: { faction: 'tenured', respect: 5 } }, T(KOBBY, 10), A(ODILE, 5), A(ASH, -3), A(TAMSIN, -3), { xp: 150 },
-          DEC('dk_hulls', 'You made House Vane buy all nine of the Hulls together at three times its price; the masters walked up the river stairs with the money.'),
+          DEC('dk_hulls', 'I made House Vane buy all nine of the Hulls together at three times its price; the masters walked up the river stairs with the money.'),
           NEWS('dk_hulls_sold', 'the old ships on the dry river at the Docks were sold to a Crown house all together, at a price that made the Hulls\' masters rich for a season', 1, 5),
         ], next: 'sold', fail: 'price_no' },
         { text: 'Not yet.', next: 'again' },
@@ -1646,7 +1646,7 @@ export const d_dk_imogen: DialogueDef = {
         { id: 'dk.im.move.go', text: '(Work the old tram bridge\'s loads with her, footing by footing.)', check: { skill: 'science', dc: 45, mods: [{ if: { skill: 'mechanics', gte: 50 }, dc: -10, why: 'you can read the old load tables' }, { if: IN(NINE), dc: -10, why: 'Nine has the tram bridge\'s drawings in its memory, to the bolt' }] }, effects: [
           { set: 'dk_hulls', value: 'moved' }, { set: 'dk_abutment', value: 'bond' }, { rep: { faction: 'tenured', respect: 3 } }, { rep: { faction: 'concern', respect: -5 } }, T(KOBBY, 20),
           A(TAMSIN, 3), A(ASH, 5), A(KES, 5), A(ODILE, 3), A(NINE, 3), { xp: 200 },
-          DEC('dk_hulls', 'You worked House Vane\'s far end onto the old tram bridge\'s footing under the edge of the Concern\'s Bond; the Hulls stay, and the Crown and the Concern want the same ground.'),
+          DEC('dk_hulls', 'I worked House Vane\'s far end onto the old tram bridge\'s footing under the edge of the Concern\'s Bond; the Hulls stay, and the Crown and the Concern want the same ground.'),
           NEWS('dk_abutment_bond', 'House Vane moved its bridge\'s far end at the Docks onto the Concern\'s bonded yard; the Hulls stay', 2, 6),
         ], next: 'moved', fail: 'move_no' },
         { text: 'Not yet.', next: 'again' },

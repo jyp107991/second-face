@@ -122,7 +122,7 @@ const FINES = courtCase({
   rulings: {
     void: {
       text: '"Held: a forecast is not an act. A fine lies against an act." The lens clicks once, which from Three is a long time. "The fines are void. Entered in the register under a heading the register did not have." Behind you, on the public benches, somebody breathes out who has been holding it since the morning.',
-      effects: [{ set: 'prec_forecast_fine', value: 'void' }, { set: 'md_fines_void' }, { xp: 120 }, { decision: { id: 'ca_fines_void', text: 'The Court of Accounts voided your forecast fines: a forecast is not an act.' } }, { news: { tag: 'ca_fines_void', text: 'the Court of Accounts voided a fine for a crime nobody had committed yet; the counter is said to be relieved', valence: 6, size: 6, at: 'meridian' } }],
+      effects: [{ set: 'prec_forecast_fine', value: 'void' }, { set: 'md_fines_void' }, { xp: 120 }, { decision: { id: 'ca_fines_void', text: 'The Court of Accounts voided my forecast fines: a forecast is not an act.' } }, { news: { tag: 'ca_fines_void', text: 'the Court of Accounts voided a fine for a crime nobody had committed yet; the counter is said to be relieved', valence: 6, size: 6, at: 'meridian' } }],
       interject: [
         { companion: NINE, text: '"Under a heading the register did not have," Nine repeats, very low. "I will remember the number of the page."', effects: [A(NINE, 5)] },
         { companion: ODILE, text: '"A forecast is not an act." Odile has her hand flat on her coat, over whatever is in the inside pocket. "My dear, you have just made a great deal of paper into paper."', effects: [A(ODILE, 5)] },
@@ -132,7 +132,7 @@ const FINES = courtCase({
     },
     priced: {
       text: '"Held: a forecast fine is charged at its odds." Three writes for some time. "The respondent pays twenty-seven at the rail. The register is amended to carry a price." The usher takes your Tolls in a dish and does not look at them.',
-      effects: [{ take: 'tolls', count: 27 }, { set: 'prec_forecast_fine', value: 'priced' }, { set: 'md_fines_paid' }, { xp: 80 }, { decision: { id: 'ca_fines_priced', text: 'You had the Court of Accounts price your forecast fines at their odds, and paid twenty-seven.' } }, { news: { tag: 'ca_fines_priced', text: 'the Court of Accounts priced a fine at the odds of its forecast; they say the Exchange sent a runner to copy the ruling', valence: 0, size: 6, at: 'meridian' } }],
+      effects: [{ take: 'tolls', count: 27 }, { set: 'prec_forecast_fine', value: 'priced' }, { set: 'md_fines_paid' }, { xp: 80 }, { decision: { id: 'ca_fines_priced', text: 'I had the Court of Accounts price my forecast fines at their odds, and paid twenty-seven.' } }, { news: { tag: 'ca_fines_priced', text: 'the Court of Accounts priced a fine at the odds of its forecast; they say the Exchange sent a runner to copy the ruling', valence: 0, size: 6, at: 'meridian' } }],
       interject: [
         { companion: ODILE, text: '"Priced at its odds." Odile laughs once, delighted and appalled. "You\'ve brought the floor into the law, my dear. Imelda will want to buy you a drink and then a lawyer."', effects: [A(ODILE, 5)] },
         { companion: NINE, text: '"The register has a price in it now," Nine says. "I will be logging that elsewhere."', effects: [A(NINE, -5)] },
@@ -141,7 +141,7 @@ const FINES = courtCase({
     },
     designate: {
       text: '"The respondent is the Magistrate-designate." It does not need to look; it reads the file it already has. "The fines are withdrawn, for the designate." The lens does not say *held*. It is not a principle. It is a courtesy, and everyone on the public benches heard whom it was for.',
-      effects: [{ set: 'prec_forecast_fine', value: 'designate' }, { set: 'md_fines_void' }, { xp: 40 }, { rep: { faction: 'wardens', respect: 3 } }, { decision: { id: 'ca_fines_designate', text: 'The Court of Accounts withdrew your fines because the file calls you Magistrate-designate.' } }, { news: { tag: 'ca_fines_designate', text: 'the Court of Accounts withdrew a fine for the Magistrate-designate, and only for the designate', valence: -4, size: 6, at: 'meridian' } }],
+      effects: [{ set: 'prec_forecast_fine', value: 'designate' }, { set: 'md_fines_void' }, { xp: 40 }, { rep: { faction: 'wardens', respect: 3 } }, { decision: { id: 'ca_fines_designate', text: 'The Court of Accounts withdrew my fines because the file calls me Magistrate-designate.' } }, { news: { tag: 'ca_fines_designate', text: 'the Court of Accounts withdrew a fine for the Magistrate-designate, and only for the designate', valence: -4, size: 6, at: 'meridian' } }],
       interject: [
         { companion: ASH, text: '"For the designate," Ash says. "Not for anyone else on those benches." He does not lower his voice.', effects: [A(ASH, -5)] },
         { companion: TAMSIN, text: 'Tamsin looks at the benches, and at you. "So it does favours," she says. "Good to know who for."', effects: [A(TAMSIN, -5)] },
@@ -150,7 +150,7 @@ const FINES = courtCase({
     },
     upheld: {
       text: '"Held: the fines stand." The lens is already turning away. "Forty-five, at the warden\'s counter, and the Court notes its own time. Entered." The usher rings his bell once for the next case, which there is not.',
-      effects: [{ set: 'prec_forecast_fine', value: 'upheld' }, { set: 'md_fines_upheld' }, { xp: 30 }, { decision: { id: 'ca_fines_upheld', text: 'The Court of Accounts upheld your forecast fines.' } }],
+      effects: [{ set: 'prec_forecast_fine', value: 'upheld' }, { set: 'md_fines_upheld' }, { xp: 30 }, { decision: { id: 'ca_fines_upheld', text: 'The Court of Accounts upheld my forecast fines.' } }],
     },
   },
 });
@@ -201,7 +201,7 @@ const SQUATTER = courtCase({
       text: '"Held: the record yields to a living person standing at this rail." Three writes, and stamps, and writes again. "The respondent is entered living. Eighteen years\' occupation: residence, under clause 1. The petition fails." A pause. "The register has no keeper of record. The Court appoints one." It does not say whom. It does not need to; it is looking at her.',
       effects: [
         { set: 'prec_unrecorded', value: 'yields' }, { set: 'prec_register', value: 'kept' }, { learn: 'ca_comfort_living' }, { xp: 150 },
-        { decision: { id: 'ca_squatter_living', text: 'You had the Court of Accounts enter Comfort Asamoah living; she keeps her room and the Court\'s register.' } },
+        { decision: { id: 'ca_squatter_living', text: 'I had the Court of Accounts enter Comfort Asamoah living; she keeps her room and the Court\'s register.' } },
         { news: { tag: 'ca_living', text: 'the Court of Accounts entered a dead woman living, and gave her a desk under the bench', valence: 8, size: 6, at: 'meridian' } },
       ],
       interject: [
@@ -215,7 +215,7 @@ const SQUATTER = courtCase({
       text: '"Held: the Court has no jurisdiction over the deceased. A petition against no one is void." Three closes the case in the ledger. "The Court can neither move nor shelter a person the record does not hold. Entered." On the back stair, somebody who was listening goes back up, slowly.',
       effects: [
         { set: 'prec_unrecorded', value: 'outside' }, { xp: 120 },
-        { decision: { id: 'ca_squatter_outside', text: 'You had case 1187 voided: the Court has no jurisdiction over a person the record holds dead.' } },
+        { decision: { id: 'ca_squatter_outside', text: 'I had case 1187 voided: the Court has no jurisdiction over a person the record holds dead.' } },
       ],
       interject: [{ companion: NINE, text: '"Neither move nor shelter." Nine has its hand on the other ledger. "That is true of more people than her. I will be noting how many."', effects: [A(NINE, -3)] }],
       precedent: true,
@@ -224,7 +224,7 @@ const SQUATTER = courtCase({
       text: '"Held: a beneficiary may refuse a scheduled benefit, on the record, once." Three writes it under your name. "The relief is struck. The works will be rerouted." And then, which it has not done for any case: "The Court notes that the designate has refused something. The Court is not the only reader of its register."',
       effects: [
         { set: 'prec_refuse_benefit' }, { learn: 'ar_refused_benefit' }, { xp: 150 },
-        { decision: { id: 'ca_squatter_refused', text: 'You refused, at the Court of Accounts, the room being cleared for you as Magistrate, and the copyist kept it.' } },
+        { decision: { id: 'ca_squatter_refused', text: 'I refused, at the Court of Accounts, the room being cleared for me as Magistrate, and the copyist kept it.' } },
         { news: { tag: 'ca_refused', text: 'the Magistrate-designate refused a room at the Court of Accounts so an old copyist could keep it', valence: 6, size: 7, at: 'meridian' } },
       ],
       interject: [
@@ -237,7 +237,7 @@ const SQUATTER = courtCase({
       text: '"Held: the room is vacant in law. Its contents are removed as property." Three does not look up. "Entered." The wardens at the door are already on the back stair. When they come down, one of them is carrying a cot, and the other is holding an old woman by the elbow, gently, the way you carry something that is not on the inventory.',
       effects: [
         { set: 'prec_unrecorded', value: 'property' }, { xp: 40 },
-        { decision: { id: 'ca_squatter_lost', text: 'You spoke for Comfort Asamoah at the Court of Accounts and lost; she was put outside the Wall as property.' } },
+        { decision: { id: 'ca_squatter_lost', text: 'I spoke for Comfort Asamoah at the Court of Accounts and lost; she was put outside the Wall as property.' } },
         { news: { tag: 'ca_lost', text: 'wardens cleared a dead woman out of the Spire\'s copy room and put her outside the Wall with the line', valence: -8, size: 6, at: 'meridian' } },
       ],
       interject: [
@@ -283,7 +283,7 @@ const DEED = courtCase({
     },
     citizen: {
       text: '"Held: a lapsed unit may pass to a citizen keeper." Three writes your name on the line. "Registered. The schedule will ask its keeper before it asks the unit."',
-      effects: [{ set: 'prec_unit_keeper', value: 'citizen' }, { xp: 80 }, { decision: { id: 'ca_deed_citizen', text: 'The Court of Accounts registered you as Assessor Nine\'s keeper.' } }],
+      effects: [{ set: 'prec_unit_keeper', value: 'citizen' }, { xp: 80 }, { decision: { id: 'ca_deed_citizen', text: 'The Court of Accounts registered me as Assessor Nine\'s keeper.' } }],
       interject: [{ companion: NINE, text: '"The schedule will ask you," Nine says. "I would like to be there when it does."', effects: [A(NINE, 3)] }],
       precedent: true,
     },

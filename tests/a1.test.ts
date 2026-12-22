@@ -138,7 +138,7 @@ describe('Tollhouse Ledger', () => {
     expect(g.world.leads.l_pike_paid).toBeTruthy();
     expect(g.world.quests.q_a1_ledger?.stage).toBe('evidence');
     g.locationId = 'shale'; g.flags.sh_ada_met = true;
-    talk('d_sh_ada', g, q, ['Pike paid the outriders', 'Noted.']);
+    talk('d_sh_ada', g, q, ['Pike paid the outriders', 'It\'s yours.']);
     expect(g.flags.ledger_shown_ada).toBe(true);
     expect(g.world.quests.q_a1_ledger.status).toBe('done');
     expect(countItem(g.pc.inventory, 'k_ledger_page')).toBe(0);
@@ -311,7 +311,7 @@ describe('The Month: Jonah Reese and the three ways', () => {
     q.questStart('q_a1_jonah');
     g.flags.jonah_named = true;
     g.pc.sheet.skillBought.speech = 90;
-    talk('d_sh_jonah', g, q, ['What does a deputy do with his week?', 'Noted.', 'Who walks the street at night?', 'Noted.', 'Where do you drink?', 'Noted.', 'Someone wrote your name on a list.', 'Then don\'t help them.', 'Good.', 'Something else.']);
+    talk('d_sh_jonah', g, q, ['What does a deputy do with his week?', 'Somebody has to.', 'Who walks the street at night?', 'East street.', 'Where do you drink?', 'I\'d drink first', 'Someone wrote your name on a list.', 'Then don\'t help them.', 'Good.', 'Something else.']);
     expect(g.world.knowledge.jonah_climbs && g.world.knowledge.jonah_patrols && g.world.knowledge.jonah_drinks).toBe(true);
     expect(g.flags.jonah_fall_blocked).toBe(true);
     expect(g.world.quests.q_a1_jonah.done).toContain('ways');
@@ -382,7 +382,7 @@ describe('The Month: Jonah Reese and the three ways', () => {
     expect(s.g.flags.ada_broke).toBe(true);
     s = inShale();
     s.g.flags.sh_ada_met = true; s.g.flags.jonah_lived = true;
-    talk('d_sh_ada', s.g, s.q, ['The month\'s out. He\'s alive.', 'Noted.']);
+    talk('d_sh_ada', s.g, s.q, ['The month\'s out. He\'s alive.', 'I\'d have held the door.']);
     expect(s.g.world.knowledge.ada_threw_pike_out).toBe(true);
   });
 });
@@ -537,7 +537,7 @@ describe('The Water Clock: Dry Wells', () => {
     let s = inShale();
     s.g.flags.sh_ada_met = true; s.g.world.knowledge.dw_oriel_would_go = true; s.g.flags.dw_restored = true; s.g.pc.sheet.skillBought.speech = 50;
     s.q.questStart('q_dw_ghosts');
-    talk('d_sh_ada', s.g, s.q, ['Five people live at Dry Wells', 'Three generations out of a cistern', 'Noted.']);
+    talk('d_sh_ada', s.g, s.q, ['Five people live at Dry Wells', 'Three generations out of a cistern', 'I\'ll tell them.']);
     expect(s.g.flags.ada_ghosts_ok).toBe(true);
     s.g.locationId = 'drywells'; s.g.flags.dw_oriel_met = true;
     talk('d_dw_oriel', s.g, s.q, ['Sheriff Vey says yes.', '(Help her up.)']);

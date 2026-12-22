@@ -242,7 +242,7 @@ export const d_re_tm_trapper: DialogueDef = {
     helped: { text: 'You get the hang of it after the second, and he gives you the third to keep. "Winter coat comes in early this year," he says. "Hares know things." He looks up the mountain. "So do I."', again: 'The pelts, pegged.', options: [{ text: 'What\'s up the mountain?', next: 'four' }, on] },
     clumsy: { text: 'You tear the first one, and he takes it back from you gently and finishes it himself. "Hare doesn\'t care," he says. "I care a little."', again: 'The torn pelt.', options: [{ text: 'What\'s up the mountain?', next: 'four' }, on] },
     four: {
-      text: '"Number Four. Free pit." He says it the way people say a name they are not sure of. "Folk come over from the Skirts by the col, at night, and some get down to it and some don\'t. The Clean sit on the switchback some nights." He turns the hare on its stick. "Not every night. Just the nights they want somebody. You\'d think they\'d sit every night, if they were guessing."',
+      text: '"Number Four. Free pit." He says it the way people say a name they are not sure of. "Folk come over from the Skirts by the col, at night, and some get down to it and some don\'t. The greys sit on the switchback some nights." He turns the hare on its stick. "Not every night. Just the nights they want somebody. You\'d think they\'d sit every night, if they were guessing."',
       again: '"Just the nights they want somebody."',
       effects: [{ learn: 'loc_mine_teeth' }, { learn: 'tm_ostap_word' }],
       interject: [{ companion: WREN, text: '"They\'re not guessing," Wren says, very quietly, looking up the mountain.' }],
@@ -258,11 +258,11 @@ export const d_re_tm_runaway: DialogueDef = {
     lost: {
       text: 'A young woman in Skirts grey cut down for walking, sitting in the snow at the trail\'s edge with her knees up and her hands in her armpits, a company arm on her left side gone dull and dead from the elbow. She stares at you. "Is this the way to Four? They said follow the cairns. I lost the cairns."',
       again: 'Ylva, in the snow, waiting to be told.',
-      passives: [{ attr: 'senses', dc: 6, text: 'The company arm is switched off, not broken: the dull finish of a limb the Window has stopped paying for. She will have to have it out, where she is going, or carry it dead.' }],
+      passives: [{ attr: 'senses', dc: 6, text: 'The company arm is switched off, not broken: the dull finish of a limb the pay office has stopped paying for. She will have to have it out, where she is going, or carry it dead.' }],
       options: [
         { id: 'runaway.walk', text: '(Walk her to the cairns and point her down to Four.)', effects: [{ time: 60 }, { xp: 30 }, { learn: 'tm_ylva_helped' }, A(ASH, 2), A(KES, 2)], next: 'walked' },
         { id: 'runaway.water', text: '(Give her water and the way, and go on.)', if: { item: 'c_water' }, effects: [{ take: 'c_water' }, { learn: 'tm_ylva_helped' }], next: 'pointed' },
-        { id: 'runaway.back', text: 'Go back. The Clean watch that path.', next: 'back' },
+        { id: 'runaway.back', text: 'Go back. The greys watch that path.', next: 'back' },
       ],
     },
     walked: { text: 'You find the cairns a quarter mile on, a line of them down a scree with a tin cup on the first. She looks down at the lamps of the pit in the bowl below, and does not thank you, because she is crying, and then she goes, fast, as if the mountain might change its mind.', again: 'The cairns, and Ylva going down.', interject: [{ companion: KES, text: '"Dead arm," Kes says, watching her go. "They switched it off when she missed a shift. That\'s how you know you\'ve left. Your own arm tells you."' }], options: [on] },

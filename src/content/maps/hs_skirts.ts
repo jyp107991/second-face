@@ -1406,7 +1406,7 @@ export const hs_skirts: MapDef = {
     },
     hs_grid: {
       dialogue: "d_hs_grid",
-      name: "The Window's exchange"
+      name: "The pay office's exchange"
     },
     hs_prices: {
       dialogue: "d_hs_prices",
@@ -2203,7 +2203,7 @@ export const hs_skirts: MapDef = {
       y: 9,
       w: 23,
       h: 10,
-      text: "Number Six: a headframe of riveted girders over a cage house, a winding engine gone cold, and a lamp room with every lamp on its rack. People sit along the spoil heaps in their work clothes, not working. Two of the Concern's security stand at the cage in clean grey with nothing on their boots. Nobody in the Skirts calls them anything but the Clean.",
+      text: "Number Six: a headframe of riveted girders over a cage house, a winding engine gone cold, and a lamp room with every lamp on its rack. People sit along the spoil heaps in their work clothes, not working. Two of the Concern's security stand at the cage in clean grey with nothing on their boots. Nobody in the Skirts calls them anything but the greys.",
       effects: [
         {
           learn: "hs_six_seen"
@@ -2233,7 +2233,7 @@ export const hs_skirts: MapDef = {
       y: 17,
       w: 20,
       h: 3,
-      text: "Footgate. A fence, a gate, the Clean, and behind them the valley station where the funicular goes up into the rock on a track as steep as a ladder. The car sits at the bottom with its doors shut. A board on the station says, in clean print, SERVICE SUSPENDED \u2014 INDUSTRIAL ACTION. Somebody has chalked under it: NO LAMPS DOWN, NO CAR UP.",
+      text: "Footgate. A fence, a gate, the greys, and behind them the valley station where the funicular goes up into the rock on a track as steep as a ladder. The car sits at the bottom with its doors shut. A board on the station says, in clean print, SERVICE SUSPENDED \u2014 INDUSTRIAL ACTION. Somebody has chalked under it: NO LAMPS DOWN, NO CAR UP.",
       effects: [
         {
           learn: "hs_footgate_seen"
@@ -2325,9 +2325,9 @@ export const hs_skirts: MapDef = {
       barks: [
         "No lamps down.",
         "Eleven. Say the number.",
-        "The Window cut the ration again. Let it.",
+        "The pay office cut the ration again. Let it.",
         "Maren says hold. We hold.",
-        "The Clean don't get their boots dirty. Look at them."
+        "The greys don't get their boots dirty. Look at them."
       ]
     },
     {
@@ -2453,7 +2453,7 @@ export const hs_skirts: MapDef = {
       barks: [
         "The Line's late. The Line's always late.",
         "Six to one at the booth. Six to one.",
-        "Whatever comes up the Line is for the Window."
+        "Whatever comes up the Line is for the pay office."
       ]
     },
     {

@@ -31,7 +31,7 @@ export const q_a2_ninebridge: QuestDef = {
       end: 'done',
       onEnter: [
         { set: 'nb_truth_known' }, { learn: 'loc_openfield' }, { quest: 'q_a2_openfield', start: true },
-        { decision: { id: 'nb_paid_truth', text: 'You learned at Ninebridge that the Exchange paid the outriders who shot the stranger.' } },
+        { decision: { id: 'nb_paid_truth', text: 'I learned at Ninebridge that the Exchange paid the outriders who shot the stranger.' } },
         { news: { tag: 'asked_at_exchange', text: 'someone from the salt cut was asking after the protection account on the Exchange floor', valence: -5, size: 4, at: 'ninebridge' } },
       ],
     },
@@ -60,10 +60,10 @@ export const q_nb_auction: QuestDef = {
         { if: { flag: 'nb_sable_outcome', eq: 'sold_on' }, stage: 'sold_on' },
       ],
     },
-    freed: { journal: 'Sable Calloway walked off the block with her paper in her own hand, which is the only place a debt contract is worth nothing. She said she would go down to Shale, where a sister might be, and that she would not thank you, and then did.', end: 'done', onEnter: [{ news: { tag: 'lot_four_freed', text: 'a debtor walked off the Ninebridge block free, and the auctioneer called it a sale', valence: 10, size: 4, at: 'ninebridge' } }, { rep: { faction: 'tollmen', respect: -4 } }] },
-    kept: { journal: 'You hold Sable Calloway\'s contract. Fifty-eight Tolls and interest, service until cleared. She keeps the berth at the Span swept and does not look at you, and the paper is in your pack, and you could tear it up any morning.', end: 'done', onEnter: [{ decision: { id: 'nb_sable_kept', text: 'You bought Sable Calloway\'s debt at Ninebridge and kept it.' } }] },
-    resold: { journal: 'You bought Sable Calloway\'s contract at sixty and sold it on the same day. The clerk did not ask where she was going. Thirty Tolls, and a sister somewhere who will hear.', end: 'done', onEnter: [{ decision: { id: 'nb_sable_resold', text: 'You bought and resold a debtor\'s contract at Ninebridge for the margin.' } }, { news: { tag: 'lot_four_resold', text: 'someone bought lot four at the Ninebridge block and sold her on the same day', valence: -15, size: 5, at: 'ninebridge' } }] },
-    sold_on: { journal: 'Lot four went to a guild buyer at ninety, the way lots do. You watched. The crowd moved to lot five.', end: 'done', onEnter: [{ decision: { id: 'nb_sable_watched', text: 'You watched Sable Calloway sold at the Ninebridge block and did nothing.' } }] },
+    freed: { journal: 'Sable Calloway walked off the block with her paper in her own hand, which is the only place a debt contract is worth nothing. She said she would go down to Shale, where a sister might be, and that she would not thank me, and then did.', end: 'done', onEnter: [{ news: { tag: 'lot_four_freed', text: 'a debtor walked off the Ninebridge block free, and the auctioneer called it a sale', valence: 10, size: 4, at: 'ninebridge' } }, { rep: { faction: 'tollmen', respect: -4 } }] },
+    kept: { journal: 'I hold Sable Calloway\'s contract. Fifty-eight Tolls and interest, service until cleared. She keeps the berth at the Span swept and does not look at me, and the paper is in my pack, and I could tear it up any morning.', end: 'done', onEnter: [{ decision: { id: 'nb_sable_kept', text: 'I bought Sable Calloway\'s debt at Ninebridge and kept it.' } }] },
+    resold: { journal: 'I bought Sable Calloway\'s contract at sixty and sold it on the same day. The clerk did not ask where she was going. Thirty Tolls, and a sister somewhere who will hear.', end: 'done', onEnter: [{ decision: { id: 'nb_sable_resold', text: 'I bought and resold a debtor\'s contract at Ninebridge for the margin.' } }, { news: { tag: 'lot_four_resold', text: 'someone bought lot four at the Ninebridge block and sold her on the same day', valence: -15, size: 5, at: 'ninebridge' } }] },
+    sold_on: { journal: 'Lot four went to a guild buyer at ninety, the way lots do. I watched. The crowd moved to lot five.', end: 'done', onEnter: [{ decision: { id: 'nb_sable_watched', text: 'I watched Sable Calloway sold at the Ninebridge block and did nothing.' } }] },
   },
 };
 
@@ -87,8 +87,8 @@ export const q_nb_strike: QuestDef = {
         { if: { flag: 'nb_strike_outcome', eq: 'paid' }, stage: 'won' },
       ],
     },
-    broken: { journal: 'The porters put their straps back on for the guild\'s terms, on the day the paper said. Eighty Tolls, the warden\'s nod, and forty people who know your face.', end: 'done', onEnter: [{ set: 'nb_toll_rate', value: 'high' }, { news: { tag: 'strike_broken', text: 'the Ninebridge porters went back under the guild\'s terms; a stranger talked them down', valence: -12, size: 6, at: 'ninebridge' } }] },
-    won: { journal: 'The guild came to the table. A tenth of the crossing goes to the porters now — the first time, Voss says, that the bridge has paid the backs that carry it. The warden has a new rate painted, and a new face when he sees you.', end: 'done', onEnter: [{ set: 'nb_toll_rate', value: 'fair' }, { news: { tag: 'strike_won', text: 'the Ninebridge porters won a share of the bridge toll', valence: 15, size: 7, at: 'ninebridge' } }, { rep: { faction: 'tollmen', respect: -6, fear: 4 } }] },
+    broken: { journal: 'The porters put their straps back on for the guild\'s terms, on the day the paper said. Eighty Tolls, the warden\'s nod, and forty people who know my face.', end: 'done', onEnter: [{ set: 'nb_toll_rate', value: 'high' }, { news: { tag: 'strike_broken', text: 'the Ninebridge porters went back under the guild\'s terms; a stranger talked them down', valence: -12, size: 6, at: 'ninebridge' } }] },
+    won: { journal: 'The guild came to the table. A tenth of the crossing goes to the porters now — the first time, Voss says, that the bridge has paid the backs that carry it. The warden has a new rate painted, and a new face when he sees me.', end: 'done', onEnter: [{ set: 'nb_toll_rate', value: 'fair' }, { news: { tag: 'strike_won', text: 'the Ninebridge porters won a share of the bridge toll', valence: 15, size: 7, at: 'ninebridge' } }, { rep: { faction: 'tollmen', respect: -6, fear: 4 } }] },
   },
 };
 
@@ -117,7 +117,7 @@ export const q_a2_openfield: QuestDef = {
       next: [{ if: { dead: 'openfield/npc_of_04' }, stage: 'dead' }, { if: OF_FOUND, stage: 'found' }],
     },
     found: {
-      journal: 'Not blight. The north trough is dosed every night by the Elder\'s own son, who has read a guild forecast until it fell apart: Openfield burns if its harvest rises above plan, so he keeps it below. What you do with that is the whole of Openfield.',
+      journal: 'Not blight. The north trough is dosed every night by the Elder\'s own son, who has read a guild forecast until it fell apart: Openfield burns if its harvest rises above plan, so he keeps it below. What I do with that is the whole of Openfield.',
       objectives: [
         { id: 'settle', text: 'Settle it with Tobias', done: { flag: 'of_blight_outcome' } },
       ],
@@ -130,19 +130,19 @@ export const q_a2_openfield: QuestDef = {
       ],
     },
     exposed: {
-      journal: 'You told the Elder. He heard it the way a man hears his own name read from a list, and then he walked his son to the track and did not come back for an hour. The well is clean. The rows will come back. Mason will not. The road runs on, to a dead shelter and the city.',
+      journal: 'I told the Elder. He heard it the way a man hears his own name read from a list, and then he walked his son to the track and did not come back for an hour. The well is clean. The rows will come back. Mason will not. The road runs on, to a dead shelter and the city.',
       end: 'done',
-      onEnter: [{ set: 'of_well_clean' }, { set: 'of_tobias_gone' }, { set: 'a2_openfield_done' }, { learn: 'loc_sump' }, { quest: 'q_a2_cistern4', start: true }, { decision: { id: 'of_exposed', text: 'You told Elder Mason that his son was poisoning Openfield\'s well.' } }, { news: { tag: 'of_son_cast_out', text: 'the Elder of Openfield cast out his own son over the well', valence: -10, size: 7, at: 'openfield' } }, { rep: { faction: 'choir', respect: 8 } }],
+      onEnter: [{ set: 'of_well_clean' }, { set: 'of_tobias_gone' }, { set: 'a2_openfield_done' }, { learn: 'loc_sump' }, { quest: 'q_a2_cistern4', start: true }, { decision: { id: 'of_exposed', text: 'I told Elder Mason that his son was poisoning Openfield\'s well.' } }, { news: { tag: 'of_son_cast_out', text: 'the Elder of Openfield cast out his own son over the well', valence: -10, size: 7, at: 'openfield' } }, { rep: { faction: 'choir', respect: 8 } }],
     },
     mercy: {
-      journal: 'Tobias stopped. You hold his secret and his sheet, and the Elder holds a theory about blight that he can go on not believing. The well is clean by the week\'s end. The rows will come back. The road runs on, to a dead shelter and the city.',
+      journal: 'Tobias stopped. I hold his secret and his sheet, and the Elder holds a theory about blight that he can go on not believing. The well is clean by the week\'s end. The rows will come back. The road runs on, to a dead shelter and the city.',
       end: 'done',
-      onEnter: [{ set: 'of_well_clean' }, { set: 'of_tobias_secret' }, { set: 'a2_openfield_done' }, { learn: 'loc_sump' }, { quest: 'q_a2_cistern4', start: true }, { decision: { id: 'of_mercy', text: 'You let Tobias Mason stop poisoning the well without telling his father.' } }, { rep: { faction: 'choir', respect: 4 } }, { trust: { npc: 'npc_of_04', by: 30 } }],
+      onEnter: [{ set: 'of_well_clean' }, { set: 'of_tobias_secret' }, { set: 'a2_openfield_done' }, { learn: 'loc_sump' }, { quest: 'q_a2_cistern4', start: true }, { decision: { id: 'of_mercy', text: 'I let Tobias Mason stop poisoning the well without telling his father.' } }, { rep: { faction: 'choir', respect: 4 } }, { trust: { npc: 'npc_of_04', by: 30 } }],
     },
     unwritten: {
-      journal: 'You gave Tobias to Petra, and the Unwritten took him down the hatch to argue about whether a man who breaks a forecast by starving his own people is one of them or the opposite. The Elder thinks his son went up the road. The well is clean. The road runs on, to a dead shelter and the city.',
+      journal: 'I gave Tobias to Petra, and the Unwritten took him down the hatch to argue about whether a man who breaks a forecast by starving his own people is one of them or the opposite. The Elder thinks his son went up the road. The well is clean. The road runs on, to a dead shelter and the city.',
       end: 'done',
-      onEnter: [{ set: 'of_well_clean' }, { set: 'of_tobias_gone' }, { set: 'of_tobias_unwritten' }, { set: 'a2_openfield_done' }, { learn: 'loc_sump' }, { quest: 'q_a2_cistern4', start: true }, { decision: { id: 'of_unwritten', text: 'You handed Tobias Mason to the Unwritten.' } }, { rep: { faction: 'choir', respect: 2 } }],
+      onEnter: [{ set: 'of_well_clean' }, { set: 'of_tobias_gone' }, { set: 'of_tobias_unwritten' }, { set: 'a2_openfield_done' }, { learn: 'loc_sump' }, { quest: 'q_a2_cistern4', start: true }, { decision: { id: 'of_unwritten', text: 'I handed Tobias Mason to the Unwritten.' } }, { rep: { faction: 'choir', respect: 2 } }],
     },
     dead: {
       journal: 'Tobias Mason died at his own well with a knife in his hand. The Choir buried him under the open sky and did not sing. The well is clean. Nothing else here is. The road runs on.',
@@ -172,8 +172,8 @@ export const q_of_seed: QuestDef = {
       ],
     },
     exposed: { journal: 'Ishan Kadam, who came from the Sump with nothing and was given the yard, carried a crate a night to the guild\'s hand for twelve Tolls each. Doria wanted him gone. The Elder gave him the yard back and the night watch, which is a Choir punishment and worse than the track.', end: 'done', onEnter: [{ set: 'of_corso_gone' }, { rep: { faction: 'choir', respect: 6 } }, { rep: { faction: 'tollmen', respect: -4 } }] },
-    chaff: { journal: 'The guild\'s hand left Openfield with six crates of seed that will grow nothing anywhere, bought at a future\'s price, and a receipt. Doria laughed for the first time in a month. Somewhere up in the Teeth a client will plant it and wait.', end: 'done', onEnter: [{ set: 'of_corso_gone' }, { set: 'guild_chaff' }, { decision: { id: 'of_chaff', text: 'You let the Tollmen buy dead seed from Openfield at a living price.' } }, { rep: { faction: 'choir', respect: 8 } }, { news: { tag: 'guild_chaff', text: 'the guild bought Choir seed by night at Openfield and got chaff with manners', valence: 10, size: 5, at: 'openfield' } }] },
-    cut: { journal: 'A crate a night still walks, and a tenth of each walks to you. Doria counts, and the Elder calls it blight of a different kind, and nobody says your name.', end: 'done', onEnter: [{ set: 'of_seed_cut' }, { decision: { id: 'of_seed_cut', text: 'You took a cut of the seed stolen from Openfield for the guild.' } }, { rep: { faction: 'tollmen', respect: 5 } }] },
+    chaff: { journal: 'The guild\'s hand left Openfield with six crates of seed that will grow nothing anywhere, bought at a future\'s price, and a receipt. Doria laughed for the first time in a month. Somewhere up in the Teeth a client will plant it and wait.', end: 'done', onEnter: [{ set: 'of_corso_gone' }, { set: 'guild_chaff' }, { decision: { id: 'of_chaff', text: 'I let the Tollmen buy dead seed from Openfield at a living price.' } }, { rep: { faction: 'choir', respect: 8 } }, { news: { tag: 'guild_chaff', text: 'the guild bought Choir seed by night at Openfield and got chaff with manners', valence: 10, size: 5, at: 'openfield' } }] },
+    cut: { journal: 'A crate a night still walks, and a tenth of each walks to me. Doria counts, and the Elder calls it blight of a different kind, and nobody says my name.', end: 'done', onEnter: [{ set: 'of_seed_cut' }, { decision: { id: 'of_seed_cut', text: 'I took a cut of the seed stolen from Openfield for the guild.' } }, { rep: { faction: 'tollmen', respect: 5 } }] },
     gone: { journal: 'Daichi Nakai took his coin and his future-paper back down the track to Ninebridge. The store is whole at dawn. Ishan keeps the yard and his tent and the look of a man who has been let off once.', end: 'done', onEnter: [{ rep: { faction: 'choir', respect: 5 } }, { rep: { faction: 'tollmen', respect: -3 } }] },
   },
 };
@@ -183,11 +183,11 @@ export const q_of_rite: QuestDef = {
   routes: [{ id: 'bury', kind: 'talk', label: 'Raise a cairn for someone you lost, under the open sky' }],
   stages: {
     asked: {
-      journal: 'The Choir\'s door is a burial: raise a cairn in the ground under the windpump for someone you have lost, with Petra Mason saying the words, and you are a sister or brother of the Open Sky — which opens the long halls, and other doors.',
+      journal: 'The Choir\'s door is a burial: raise a cairn in the ground under the windpump for someone I have lost, with Petra Mason saying the words, and I am a sister or brother of the Open Sky — which opens the long halls, and other doors.',
       objectives: [{ id: 'cairn', text: 'Raise a cairn at the burial ground', done: { flag: 'sky_rite' } }],
       next: [{ if: { flag: 'sky_rite' }, stage: 'done' }],
     },
-    done: { journal: 'A cairn under the windpump with no name on it, and a stone from it in your pack. Sister, or brother, of the Open Sky. The Choir\'s halls are open to you from Shale to the city.', end: 'done', onEnter: [{ decision: { id: 'sky_rite', text: 'You raised a cairn under the open sky at Openfield and took the Choir\'s second vow.' } }] },
+    done: { journal: 'A cairn under the windpump with no name on it, and a stone from it in my pack. Sister, or brother, of the Open Sky. The Choir\'s halls are open to me from Shale to the city.', end: 'done', onEnter: [{ decision: { id: 'sky_rite', text: 'I raised a cairn under the open sky at Openfield and took the Choir\'s second vow.' } }] },
   },
 };
 
@@ -220,7 +220,7 @@ export const q_a2_cistern4: QuestDef = {
       end: 'done',
       onEnter: [
         { set: 'a2_cistern4_done' }, { lead: 'l_c4_order' }, { lead: 'l_c4_same_order' }, { learn: 'loc_meridian' }, { quest: 'q_a2_precinct', start: true },
-        { decision: { id: 'c4_proof', text: 'You found in Cistern 4 what the city ordered of the cisterns.' } },
+        { decision: { id: 'c4_proof', text: 'I found in Cistern 4 what the city ordered of the cisterns.' } },
         { news: { tag: 'c4_opened', text: 'someone went down the Sump\'s tunnel to the dead cistern and came back up with paper', valence: 0, size: 5, at: 'sump' } },
       ],
     },
@@ -247,9 +247,9 @@ export const q_sp_feud: QuestDef = {
       ],
     },
     united: { journal: 'Grel and Hesk Tanner read the same ledger at the same fire and did not speak for a while, and then went together to the south rim. The runner left in the night with his purse and without his horse. The Sump digs for itself now, both rims, and the tunnel is open to anyone it does not mind.', end: 'done', onEnter: [{ set: 'sp_runner_gone' }, { set: 'sp_united' }, { rep: { faction: 'tollmen', respect: -8 } }, { news: { tag: 'sump_united', text: 'the two clans at the Sump threw out the guild\'s runner and dig for themselves', valence: 12, size: 6, at: 'sump' } }] },
-    grel: { journal: 'The east rim is empty. Grel\'s people have both cabins and the tunnel and the purse, and the guild pays one column now instead of two, which Factor Pike will call a saving.', end: 'done', onEnter: [{ set: 'sp_grel_won' }, { decision: { id: 'sp_grel', text: 'You cleared the Tanners off the Sump\'s east rim for Grel.' } }, { news: { tag: 'sump_grel', text: 'Grel\'s clan took the whole Sump; a stranger\'s gun was in it', valence: -10, size: 6, at: 'sump' } }] },
-    tanner: { journal: 'The west rim is empty. Hesk Tanner has the cabins, the tunnel, the purse and the door, which is what Hesk Tanner wanted; the guild pays one column now.', end: 'done', onEnter: [{ set: 'sp_tanner_won' }, { decision: { id: 'sp_tanner', text: 'You cleared Grel\'s clan off the Sump\'s west rim for Hesk Tanner.' } }, { news: { tag: 'sump_tanner', text: 'the Tanners took the whole Sump; a stranger\'s gun was in it', valence: -10, size: 6, at: 'sump' } }] },
-    skim: { journal: 'A tenth of the purse comes to you on the fourth day, and both rims keep digging, and hating, and neither knows why the runner looks at you when he counts.', end: 'done', onEnter: [{ decision: { id: 'sp_skim', text: 'You took a cut of the guild\'s purse at the Sump and let the clans keep feuding.' } }] },
+    grel: { journal: 'The east rim is empty. Grel\'s people have both cabins and the tunnel and the purse, and the guild pays one column now instead of two, which Factor Pike will call a saving.', end: 'done', onEnter: [{ set: 'sp_grel_won' }, { decision: { id: 'sp_grel', text: 'I cleared the Tanners off the Sump\'s east rim for Grel.' } }, { news: { tag: 'sump_grel', text: 'Grel\'s clan took the whole Sump; a stranger\'s gun was in it', valence: -10, size: 6, at: 'sump' } }] },
+    tanner: { journal: 'The west rim is empty. Hesk Tanner has the cabins, the tunnel, the purse and the door, which is what Hesk Tanner wanted; the guild pays one column now.', end: 'done', onEnter: [{ set: 'sp_tanner_won' }, { decision: { id: 'sp_tanner', text: 'I cleared Grel\'s clan off the Sump\'s west rim for Hesk Tanner.' } }, { news: { tag: 'sump_tanner', text: 'the Tanners took the whole Sump; a stranger\'s gun was in it', valence: -10, size: 6, at: 'sump' } }] },
+    skim: { journal: 'A tenth of the purse comes to me on the fourth day, and both rims keep digging, and hating, and neither knows why the runner looks at me when he counts.', end: 'done', onEnter: [{ decision: { id: 'sp_skim', text: 'I took a cut of the guild\'s purse at the Sump and let the clans keep feuding.' } }] },
   },
 };
 
@@ -258,7 +258,7 @@ export const q_c4_diary: QuestDef = {
   routes: [{ id: 'deliver', kind: 'knowledge', label: 'Carry the last doctor\'s letter to the city it was written to' }],
   stages: {
     carry: {
-      journal: 'The last doctor of Cistern 4 wrote the end of it in a clinic ledger, and addressed the last page to whoever came from Meridian. Nobody came. You have it. The city is west, over the glass.',
+      journal: 'The last doctor of Cistern 4 wrote the end of it in a clinic ledger, and addressed the last page to whoever came from Meridian. Nobody came. I have it. The city is west, over the glass.',
       objectives: [{ id: 'deliver', text: 'Put the diary in front of someone in Meridian who should read it', done: { flag: 'c4_diary_delivered' } }],
       next: [{ if: { flag: 'c4_diary_delivered' }, stage: 'delivered' }],
     },
@@ -292,14 +292,14 @@ export const q_a2_precinct: QuestDef = {
       next: [{ if: { flag: 'md_detained' }, stage: 'cells' }, { if: MD_IN, stage: 'inside' }],
     },
     cells: {
-      journal: 'A cell in the warden station, tile floor, a cot, a fence door. The Precinct has a procedure for you and is following it. Someone will come; the file will say who.',
+      journal: 'A cell in the warden station, tile floor, a cot, a fence door. The Precinct has a procedure for me and is following it. Someone will come; the file will say who.',
       objectives: [{ id: 'out', text: 'Get out of the cells', done: MD_IN }],
       next: [{ if: MD_IN, stage: 'inside' }],
     },
     inside: {
-      journal: 'Inside the Wall, with a status the Precinct can read off a card — or a storm drain and no card at all. The city knew your face before you gave a name; the file calls you something the clerk had never seen. The records office will know what. So will the assessor who keeps it.',
+      journal: 'Inside the Wall, with a status the Precinct can read off a card — or a storm drain and no card at all. The city knew my face before I gave a name; the file calls me something the clerk had never seen. The records office will know what. So will the assessor who keeps it.',
       end: 'done',
-      onEnter: [{ set: 'a2_precinct_done' }, { quest: 'q_a2_calendar', start: true }, { decision: { id: 'md_entered', text: 'You got inside Meridian\'s Wall.' } }, { news: { tag: 'stranger_at_gate', text: 'someone from the salt cut came through the Precinct gate and the lens knew their face', valence: 0, size: 5, at: 'meridian' } }],
+      onEnter: [{ set: 'a2_precinct_done' }, { quest: 'q_a2_calendar', start: true }, { decision: { id: 'md_entered', text: 'I got inside Meridian\'s Wall.' } }, { news: { tag: 'stranger_at_gate', text: 'someone from the salt cut came through the Precinct gate and the lens knew their face', valence: 0, size: 5, at: 'meridian' } }],
     },
   },
 };
@@ -309,7 +309,7 @@ export const q_md_exam: QuestDef = {
   routes: [{ id: 'sit', kind: 'knowledge', label: 'Five questions on the charter, the drains and the calendar; three right makes a citizen' }],
   stages: {
     sit: {
-      journal: 'The records office sets an exam for provisional residents: five questions on the charter, the drains and the Restoration Calendar. Three right and the card is yours. The assessor says the questions are the same every year; it has filed a complaint about that.',
+      journal: 'The records office sets an exam for provisional residents: five questions on the charter, the drains and the Restoration Calendar. Three right and the card is mine. The assessor says the questions are the same every year; it has filed a complaint about that.',
       objectives: [{ id: 'pass', text: 'Pass the exam', done: { flag: 'md_exam_passed' } }],
       next: [{ if: { flag: 'md_exam_passed' }, stage: 'passed' }],
     },
@@ -325,11 +325,11 @@ export const q_md_fines: QuestDef = {
   ],
   stages: {
     notice: {
-      journal: 'The Precinct has fined you for three offences, each with a forecast date: a curfew you will break, an avenue you will loiter on, an assembly you will attend. Forty-five Tolls, payable at the warden\'s counter. The desk warden was apologetic about the dates.',
+      journal: 'The Precinct has fined me for three offences, each with a forecast date: a curfew I will break, an avenue I will loiter on, an assembly I will attend. Forty-five Tolls, payable at the warden\'s counter. The desk warden was apologetic about the dates.',
       objectives: [{ id: 'settle', text: 'Pay the fines, or contest them', done: { any: [{ flag: 'md_fines_paid' }, { flag: 'md_fines_contested' }] } }],
       next: [{ if: { flag: 'md_fines_paid' }, stage: 'paid' }, { if: { flag: 'md_fines_contested' }, stage: 'contested' }],
     },
-    paid: { journal: 'Paid. The receipt is stamped twice. You are, for the moment, a person the Precinct has no complaint against, including the ones it has not had yet.', end: 'done' },
+    paid: { journal: 'Paid. The receipt is stamped twice. I am, for the moment, a person the Precinct has no complaint against, including the ones it has not had yet.', end: 'done' },
     contested: { journal: 'Contested. The Court of Accounts will hear it, by appointment, which the assessor says could be any time and will be when the schedule says.', end: 'done' },
   },
 };
@@ -345,7 +345,7 @@ export const q_md_kiosk: QuestDef = {
   ],
   stages: {
     name: {
-      journal: 'A pre-Burn kiosk on Old Market\'s east street that still talks, and said your name before you gave it, and said other things after: a number, a reserve, a chair, a date. A boy feeds it cells. Something feeds it names.',
+      journal: 'A pre-Burn kiosk on Old Market\'s east street that still talks, and said my name before I gave it, and said other things after: a number, a reserve, a chair, a date. A boy feeds it cells. Something feeds it names.',
       objectives: [{ id: 'how', text: 'Find out how the kiosk knows faces', done: { lead: 'l_kiosk_wire' } }, { id: 'end', text: 'Decide what to do about it', done: { flag: 'mk_kiosk_outcome' } }],
       next: [
         { if: { flag: 'mk_kiosk_outcome', eq: 'cut' }, stage: 'cut' },
@@ -354,10 +354,10 @@ export const q_md_kiosk: QuestDef = {
         { if: { flag: 'mk_kiosk_outcome', eq: 'reported' }, stage: 'reported' },
       ],
     },
-    cut: { journal: 'The wire is cut where it left the lamp post. The kiosk sells fortunes now out of a memory forty years deep and no newer, and gets everyone\'s name wrong, and the boy says it is happier.', end: 'done', onEnter: [{ decision: { id: 'mk_kiosk_cut', text: 'You cut the kiosk\'s tap on the city\'s wire.' } }] },
-    sold: { journal: 'The Broker bought the splice: a tap on the Precinct\'s lamp wire, which is a tap on the file. The kiosk still talks. So, now, does the hatch.', end: 'done', onEnter: [{ decision: { id: 'mk_kiosk_sold', text: 'You sold the Broker a tap on the city\'s file.' } }, { set: 'broker_has_tap' }] },
-    left: { journal: 'You left the kiosk talking. It knows your name and the date, and will tell anyone who stands in front of it with two Tolls.', end: 'done' },
-    reported: { journal: 'The wardens took the wire and the kiosk, and the boy, for an hour, and Captain Lowe wrote it up as an unlicensed tap and filed it where the Saints of Static will find it when it is their turn.', end: 'done', onEnter: [{ decision: { id: 'mk_kiosk_reported', text: 'You reported the kiosk\'s tap to the wardens.' } }, { rep: { faction: 'wardens', respect: 5 } }] },
+    cut: { journal: 'The wire is cut where it left the lamp post. The kiosk sells fortunes now out of a memory forty years deep and no newer, and gets everyone\'s name wrong, and the boy says it is happier.', end: 'done', onEnter: [{ decision: { id: 'mk_kiosk_cut', text: 'I cut the kiosk\'s tap on the city\'s wire.' } }] },
+    sold: { journal: 'The Broker bought the splice: a tap on the Precinct\'s lamp wire, which is a tap on the file. The kiosk still talks. So, now, does the hatch.', end: 'done', onEnter: [{ decision: { id: 'mk_kiosk_sold', text: 'I sold the Broker a tap on the city\'s file.' } }, { set: 'broker_has_tap' }] },
+    left: { journal: 'I left the kiosk talking. It knows my name and the date, and will tell anyone who stands in front of it with two Tolls.', end: 'done' },
+    reported: { journal: 'The wardens took the wire and the kiosk, and the boy, for an hour, and Captain Lowe wrote it up as an unlicensed tap and filed it where the Saints of Static will find it when it is their turn.', end: 'done', onEnter: [{ decision: { id: 'mk_kiosk_reported', text: 'I reported the kiosk\'s tap to the wardens.' } }, { rep: { faction: 'wardens', respect: 5 } }] },
   },
 };
 
@@ -380,10 +380,10 @@ export const q_md_riot: QuestDef = {
         { if: { flag: 'mk_riot_outcome', eq: 'loot' }, stage: 'loot' },
       ],
     },
-    talked: { journal: 'The square sat down. You gave them the arithmetic and a place to send it, and Caddo Vell took the count to the Precinct himself with forty names on it, which is a petition and not a riot and gets a notice instead of a club.', end: 'done', onEnter: [{ set: 'mk_riot_over' }, { rep: { faction: 'wardens', respect: 3 } }, { news: { tag: 'market_petition', text: 'Old Market\'s standpipe queue sent a petition to the Precinct instead of breaking the dial', valence: 8, size: 5, at: 'meridian' } }] },
+    talked: { journal: 'The square sat down. I gave them the arithmetic and a place to send it, and Caddo Vell took the count to the Precinct himself with forty names on it, which is a petition and not a riot and gets a notice instead of a club.', end: 'done', onEnter: [{ set: 'mk_riot_over' }, { rep: { faction: 'wardens', respect: 3 } }, { news: { tag: 'market_petition', text: 'Old Market\'s standpipe queue sent a petition to the Precinct instead of breaking the dial', valence: 8, size: 5, at: 'meridian' } }] },
     lowe: { journal: 'Captain Lowe came down to the square himself with the notice in his hand, read both numbers aloud, and turned the dial to point eight with his own fingers while the queue watched. He checked the arithmetic. It was wrong. He wrote that down.', end: 'done', onEnter: [{ set: 'mk_riot_over' }, { set: 'mk_dial_fixed' }, { trust: { npc: 'npc_md_01', by: 20 } }, { rep: { faction: 'wardens', respect: 6 } }, { news: { tag: 'lowe_dial', text: 'the warden captain came to Old Market and turned the water dial up himself', valence: 10, size: 6, at: 'meridian' } }] },
-    crowd: { journal: 'The queue went for the dial and you went with it, and the two wardens went down under forty people and were let up again, and the dial is broken open and the standpipe runs. The Precinct will count this one carefully.', end: 'done', onEnter: [{ set: 'mk_riot_over' }, { set: 'mk_dial_broken' }, { rep: { faction: 'wardens', respect: -15, fear: 8 } }, { decision: { id: 'mk_riot_crowd', text: 'You stood with Old Market\'s queue when it broke the water dial.' } }, { news: { tag: 'market_riot', text: 'Old Market broke its water dial; a stranger was in the front of it', valence: -10, size: 8, at: 'meridian' } }] },
-    loot: { journal: 'It ran. The dial went, the wardens went for help, the crates at the square\'s edge went in the confusion, and so did you, with what was in them. The queue drinks; the Precinct counts; nobody saw you.', end: 'done', onEnter: [{ set: 'mk_riot_over' }, { set: 'mk_dial_broken' }, { give: 'tolls', count: 40 }, { give: 'c_water', count: 4 }, { decision: { id: 'mk_riot_loot', text: 'You let Old Market riot and took what ran loose.' } }] },
+    crowd: { journal: 'The queue went for the dial and I went with it, and the two wardens went down under forty people and were let up again, and the dial is broken open and the standpipe runs. The Precinct will count this one carefully.', end: 'done', onEnter: [{ set: 'mk_riot_over' }, { set: 'mk_dial_broken' }, { rep: { faction: 'wardens', respect: -15, fear: 8 } }, { decision: { id: 'mk_riot_crowd', text: 'I stood with Old Market\'s queue when it broke the water dial.' } }, { news: { tag: 'market_riot', text: 'Old Market broke its water dial; a stranger was in the front of it', valence: -10, size: 8, at: 'meridian' } }] },
+    loot: { journal: 'It ran. The dial went, the wardens went for help, the crates at the square\'s edge went in the confusion, and so did I, with what was in them. The queue drinks; the Precinct counts; nobody saw me.', end: 'done', onEnter: [{ set: 'mk_riot_over' }, { set: 'mk_dial_broken' }, { give: 'tolls', count: 40 }, { give: 'c_water', count: 4 }, { decision: { id: 'mk_riot_loot', text: 'I let Old Market riot and took what ran loose.' } }] },
   },
 };
 
@@ -395,7 +395,7 @@ const GIG = (id: string, title: string, journal: string, done: Cond, reward: str
   },
 });
 
-export const q_gig_case = GIG('q_gig_case', 'Gig: A Sealed Case', 'A flat steel case for the clerk at the Exchange in Ninebridge, by hand, unopened. Sixty on delivery, the board says. It ticks, faintly.', { flag: 'gig_case_delivered' }, 'Sixty Tolls through the hatch, and a hand you did not see take the receipt.');
+export const q_gig_case = GIG('q_gig_case', 'Gig: A Sealed Case', 'A flat steel case for the clerk at the Exchange in Ninebridge, by hand, unopened. Sixty on delivery, the board says. It ticks, faintly.', { flag: 'gig_case_delivered' }, 'Sixty Tolls through the hatch, and a hand I did not see take the receipt.');
 export const q_gig_meds = GIG('q_gig_meds', 'Gig: Knit Kits for the Farms', 'Two knit kits for the sick hall at Openfield, where the Choir\'s healer is short. Fifty, the board says, and the Choir\'s thanks, which the Broker does not pay in.', { flag: 'gig_meds_delivered' }, 'Fifty through the hatch. The healer at Openfield has two knit kits she did not have.');
 export const q_gig_lot7 = GIG('q_gig_lot7', 'Gig: Lot Seven', 'A debt contract on the block at Ninebridge: lot seven, a mechanic, forty-eight. The Broker wants the paper, and fronts nothing. A hundred and twenty for it, the board says; the lot opens at seventy.', { item: 'k_gig_lot7' }, 'A hundred and twenty through the hatch for the mechanic\'s paper. Whoever he is, he is the Broker\'s now, and the Broker says that is better than the block, and is probably right.');
 export const q_gig_letter = GIG('q_gig_letter', 'Gig: A Letter for the Captain', 'A sealed letter for Captain Lowe at the Precinct station, by hand. Twenty, the board says. It is the weight of a letter with something flat inside.', { flag: 'gig_letter_done' }, 'Twenty through the hatch. "He always refuses," the voice box said. "The point is that he knows who asked."');
@@ -424,10 +424,10 @@ export const q_sk_highwater: QuestDef = {
         { if: { flag: 'sk_flooded' }, stage: 'flooded' },
       ],
     },
-    paid: { journal: 'A variance under clause 14, the drains being the city\'s first duty: the relief pumps run for the Sink this spring and the Precinct bears the shortfall. Dagny Roos read it twice and turned her own dial, which she has not been allowed to do in eleven years. The Precinct will drink point six and notice.', end: 'done', onEnter: [{ set: 'sk_pumps_running' }, { set: 'sk_saved' }, { decision: { id: 'sk_paid', text: 'You had the Sink\'s relief pumping varied under clause 14; the Precinct bears the shortfall.' } }, { news: { tag: 'sink_variance', text: 'the Sink\'s pumps will run this spring on a variance; the Precinct\'s ration drops to pay for it', valence: 6, size: 7, at: 'meridian' } }] },
-    retimed: { journal: 'The relief dial reads what you set it to. Two pumps that were the Precinct\'s in spring are the Sink\'s again, and the seal on the dial is a seal on a dial, which the wardens will find out when they next count. Dagny Roos says she does not know who did it, which is nearly true.', end: 'done', onEnter: [{ set: 'sk_pumps_running' }, { set: 'sk_saved' }, { decision: { id: 'sk_retimed', text: 'You retimed the Sink\'s relief pumps behind the Plan\'s seal.' } }, { news: { tag: 'sink_retimed', text: 'somebody retimed the Sink\'s pumps under the Plan\'s seal; the Precinct\'s pressure dropped overnight', valence: 2, size: 6, at: 'meridian' } }] },
+    paid: { journal: 'A variance under clause 14, the drains being the city\'s first duty: the relief pumps run for the Sink this spring and the Precinct bears the shortfall. Dagny Roos read it twice and turned her own dial, which she has not been allowed to do in eleven years. The Precinct will drink point six and notice.', end: 'done', onEnter: [{ set: 'sk_pumps_running' }, { set: 'sk_saved' }, { decision: { id: 'sk_paid', text: 'I had the Sink\'s relief pumping varied under clause 14; the Precinct bears the shortfall.' } }, { news: { tag: 'sink_variance', text: 'the Sink\'s pumps will run this spring on a variance; the Precinct\'s ration drops to pay for it', valence: 6, size: 7, at: 'meridian' } }] },
+    retimed: { journal: 'The relief dial reads what I set it to. Two pumps that were the Precinct\'s in spring are the Sink\'s again, and the seal on the dial is a seal on a dial, which the wardens will find out when they next count. Dagny Roos says she does not know who did it, which is nearly true.', end: 'done', onEnter: [{ set: 'sk_pumps_running' }, { set: 'sk_saved' }, { decision: { id: 'sk_retimed', text: 'I retimed the Sink\'s relief pumps behind the Plan\'s seal.' } }, { news: { tag: 'sink_retimed', text: 'somebody retimed the Sink\'s pumps under the Plan\'s seal; the Precinct\'s pressure dropped overnight', valence: 2, size: 6, at: 'meridian' } }] },
     flooded: { journal: 'The season closed with the relief still diverted, and the spring came up the stair a hand higher than the chalk. Ocho held the clinic door until the water was over the cots, and then it was over him. His name is at the top of the tally wall, still white. Anju keeps his table with the lamp turned down and does what her hands can do, which is not surgery yet.', end: 'failed' },
-    seized: { journal: 'The Pale hold the pump house. The wardens who held it are on the tally wall, by the Pale\'s hand and yours, and the pumps run for the Sink because Saskia Lehto says so. The Precinct will come down the stair for this, in its own time, with its own count.', end: 'done', onEnter: [{ set: 'sk_pumps_running' }, { set: 'sk_saved' }, { set: 'sk_pale_leave' }, { decision: { id: 'sk_seized', text: 'You took the Sink\'s pump house from the Precinct with the Pale.' } }, { news: { tag: 'sink_seized', text: 'the Pale took the Sink\'s pump house from the wardens; a stranger was in it', valence: -8, size: 9, at: 'meridian' } }] },
+    seized: { journal: 'The Pale hold the pump house. The wardens who held it are on the tally wall, by the Pale\'s hand and mine, and the pumps run for the Sink because Saskia Lehto says so. The Precinct will come down the stair for this, in its own time, with its own count.', end: 'done', onEnter: [{ set: 'sk_pumps_running' }, { set: 'sk_saved' }, { set: 'sk_pale_leave' }, { decision: { id: 'sk_seized', text: 'I took the Sink\'s pump house from the Precinct with the Pale.' } }, { news: { tag: 'sink_seized', text: 'the Pale took the Sink\'s pump house from the wardens; a stranger was in it', valence: -8, size: 9, at: 'meridian' } }] },
   },
 };
 
@@ -448,9 +448,9 @@ export const q_sk_organ: QuestDef = {
       next: [{ if: { flag: 'sk_organ_how', eq: 'chrome' }, stage: 'fitted_chrome' }, { if: { flag: 'sk_organ_lied' }, stage: 'fitted_lie' }, { if: { flag: 'sk_organ_fitted' }, stage: 'fitted' }, { if: { flag: 'sk_flooded' }, stage: 'drowned' }],
     },
     drowned: { journal: 'Nobody fits a heart in the Sink now. Ocho drowned at his clinic door in the spring the season closed on, and Baraka Mwangi sits on the end cot with his old heart, listening to it, and to the water.', end: 'failed' },
-    fitted: { journal: 'Baraka Mwangi has a heart that beats. Ocho asked where it came from and you told him, and he asked Baraka, and Baraka said yes before the sentence was finished. The Code says the patient decides. It does not say Ocho has to like it.', end: 'done' },
+    fitted: { journal: 'Baraka Mwangi has a heart that beats. Ocho asked where it came from and I told him, and he asked Baraka, and Baraka said yes before the sentence was finished. The Code says the patient decides. It does not say Ocho has to like it.', end: 'done' },
     fitted_chrome: { journal: 'Baraka Mwangi has a Second Heart under his ribs, Mender-built, no leash. It does not skip. He says it ticks, and that he can live with ticking.', end: 'done' },
-    fitted_lie: { journal: 'Baraka Mwangi has a heart that beats and a number inked on a bag in Ocho\'s bin, crossed out. Ocho believes it came from under the water. You know whose walk it came off.', end: 'done' },
+    fitted_lie: { journal: 'Baraka Mwangi has a heart that beats and a number inked on a bag in Ocho\'s bin, crossed out. Ocho believes it came from under the water. I know whose walk it came off.', end: 'done' },
   },
 };
 
@@ -463,7 +463,7 @@ export const q_sk_code: QuestDef = {
       next: [{ if: { member: 'menders' }, stage: 'apprentice' }, { if: { flag: 'sk_flooded' }, stage: 'closed' }],
     },
     closed: { journal: 'Ocho drowned at his clinic door in the spring flood, and the Code has nobody in the Sink to say its words over a table. Anju says the hands come in the third year. She is in her second.', end: 'failed' },
-    apprentice: { journal: 'Apprentice, by the Menders\' Code. Ocho said the words over a table with a man still open on it, which Anju says is how he says everything. Menders\' prices are yours now, where there are Menders, and so is the thing the Code asks: fit only what the patient can bear.', end: 'done' },
+    apprentice: { journal: 'Apprentice, by the Menders\' Code. Ocho said the words over a table with a man still open on it, which Anju says is how he says everything. Menders\' prices are mine now, where there are Menders, and so is the thing the Code asks: fit only what the patient can bear.', end: 'done' },
   },
 };
 
@@ -478,7 +478,7 @@ export const q_lr_pits: QuestDef = {
   ],
   stages: {
     card: {
-      journal: 'Lantern Row\'s pit: Kariuki against Doubt on the undercard at two to one, and Anvil against all comers — thirty to enter, ninety if you are standing at the end. Nobody has stood since spring. Mab Corrigan keeps the slate and the guns.',
+      journal: 'Lantern Row\'s pit: Kariuki against Doubt on the undercard at two to one, and Anvil against all comers — thirty to enter, ninety if I am standing at the end. Nobody has stood since spring. Mab Corrigan keeps the slate and the guns.',
       objectives: [
         { id: 'under', text: 'Bet on the undercard', done: { flag: 'lr_under_paid' }, optional: true },
         { id: 'comer', text: 'Stand against Anvil, or fall for the house', done: { any: [{ flag: 'lr_bout_paid' }, { flag: 'lr_dive_done' }] } },
@@ -499,11 +499,11 @@ export const q_lr_reverie: QuestDef = {
   ],
   stages: {
     shelf: {
-      journal: 'The Lantern\'s evidence shelf holds a reel a Rustmouth took off a warden: a man with no face in it recorded his last day in the city, start to end, a season ago, and was gone before dawn. Ysolde Nwosu wants two hundred for it, or something of yours.',
+      journal: 'The Lantern\'s evidence shelf holds a reel a Rustmouth took off a warden: a man with no face in it recorded his last day in the city, start to end, a season ago, and was gone before dawn. Ysolde Nwosu wants two hundred for it, or something of mine.',
       objectives: [{ id: 'reel', text: 'Get the reel', done: { item: 'k_lr_reel' } }, { id: 'play', text: 'Live his day, on a cot in the Lantern', done: { flag: 'lr_reel_seen' } }],
       next: [{ if: { flag: 'lr_reel_seen' }, stage: 'seen' }],
     },
-    seen: { journal: 'You lived the stranger\'s last day in the city through his eyes: a long stair, something flat carried against the ribs, this cot, a bowl of noodles eaten standing, and a gate at dawn with somebody on the road beyond it who was waiting. What you made of it is in the notebook\'s leads.', end: 'done' },
+    seen: { journal: 'I lived the stranger\'s last day in the city through his eyes: a long stair, something flat carried against the ribs, this cot, a bowl of noodles eaten standing, and a gate at dawn with somebody on the road beyond it who was waiting. What I made of it is in the notebook\'s leads.', end: 'done' },
   },
 };
 
@@ -522,7 +522,7 @@ export const q_st_flat: QuestDef = {
       objectives: [{ id: 'key', text: 'Get the flat, one way or another', done: { flag: 'st_flat' } }],
       next: [{ if: { flag: 'st_flat' }, stage: 'home' }],
     },
-    home: { journal: 'A flat of your own, nine floors up: a bed to rest in, a locker to keep things in, a table to write at, a door that locks from your side. The Loop is downstairs.', end: 'done' },
+    home: { journal: 'A flat of my own, nine floors up: a bed to rest in, a locker to keep things in, a table to write at, a door that locks from my side. The Loop is downstairs.', end: 'done' },
   },
 };
 
@@ -551,7 +551,7 @@ export const q_st_gardens: QuestDef = {
     shared: { journal: 'Five to two for the beds, two to five for the trays, in the keeper\'s log in capitals and in the committee\'s ledger with a date. Nine is wet at six and Twelve is green at eight. Nobody is happy and everybody is fed.', end: 'done', onEnter: [{ set: 'st_roof_settled' }, { news: { tag: 'stacks_schedule', text: 'Block Seven\'s roof got a water schedule after three springs; the committee signed it', valence: 7, size: 5, at: 'meridian' } }] },
     nines: { journal: 'The pump is dead, or the valve is wired west; either way the tank is the beds\' all night and the trays are drying. Sixty people will carry buckets. Lio Brand will remember the sum.', end: 'done', onEnter: [{ set: 'st_roof_settled' }, { news: { tag: 'stacks_beds', text: 'the Twelves\' pump on Block Seven stopped; the Nines\' beds are wet for the first time in three springs', valence: 2, size: 5, at: 'meridian' } }] },
     twelves: { journal: 'The committee gave the tank to the trays, out loud, in the ledger. Nine carries buckets from the laundry. Mama Deel has stopped coming to committee. A man in a clean coat was pleased, which should worry someone.', end: 'done', onEnter: [{ set: 'st_roof_settled' }, { news: { tag: 'stacks_trays', text: 'Block Seven\'s committee gave the roof tank to the hydroponic deck', valence: -3, size: 5, at: 'meridian' } }] },
-    burned: { journal: 'The trays burned at two in the morning with the pump loud, and sixty dinners with them, and Nessa Kord\'s hands. The Twelves came across the deck with pipes. Kimani Okello is sitting in the dirt with an empty can. The committee has written your name beside his.', end: 'done', onEnter: [{ set: 'st_roof_settled' }, { rep: { faction: 'wardens', respect: -4 } }] },
+    burned: { journal: 'The trays burned at two in the morning with the pump loud, and sixty dinners with them, and Nessa Kord\'s hands. The Twelves came across the deck with pipes. Kimani Okello is sitting in the dirt with an empty can. The committee has written my name beside his.', end: 'done', onEnter: [{ set: 'st_roof_settled' }, { rep: { faction: 'wardens', respect: -4 } }] },
   },
 };
 
@@ -572,7 +572,7 @@ export const q_bw_turf: QuestDef = {
     },
     /** The chain unsettled when the Dogs came back for it (B3.12): it is theirs now. */
     dogs: { journal: 'Nobody settled the chain before the Rust Dogs came back for it in the night. A dog\'s head is burned over the three paints on the slate and the chain is coiled at the booth\'s foot. The Crown\'s road stops at the Dogs\' paint.', end: 'done', onEnter: [{ set: 'bw_turf_settled' }] },
-    rustmouths: { journal: 'The Rustmouths hold the chain and you are a mouth on it, with a cut of a toll that goes nowhere. The Gilt went back to their fire barrel. The Crown\'s paper is the same paper it was.', end: 'done', onEnter: [{ set: 'bw_turf_settled' }] },
+    rustmouths: { journal: 'The Rustmouths hold the chain and I am a mouth on it, with a cut of a toll that goes nowhere. The Gilt went back to their fire barrel. The Crown\'s paper is the same paper it was.', end: 'done', onEnter: [{ set: 'bw_turf_settled' }] },
     gilt: { journal: 'The chain is on the ground and the slate says STAND — FREE — GILT in gold, and the Rustmouths who held it are on the tally of a street that keeps no tally. Pip Aldous is coming down the Loop to see it. The Crown\'s agent has stopped coming Tuesdays.', end: 'done', onEnter: [{ set: 'bw_turf_settled' }] },
     peace: { journal: 'Two Tolls to stand, split three ways, with a Gilt, a Rustmouth and a white hand at the chain together and nobody liking it. The girl said the Crown takes the near end by the Long Night. Three crews on one chain is the only thing it cannot take.', end: 'done', onEnter: [{ set: 'bw_turf_settled' }, { set: 'bw_three_crews' }] },
   },
@@ -592,9 +592,9 @@ export const q_bw_static: QuestDef = {
       objectives: [{ id: 'hear', text: 'Hear her', done: { knows: 'bw_immy_heard' } }, { id: 'decide', text: 'Decide what she is', done: { flag: 'bw_static' } }],
       next: [{ if: { flag: 'bw_static', eq: 'kept' }, stage: 'kept' }, { if: { flag: 'bw_static', eq: 'silenced' }, stage: 'silenced' }, { if: { flag: 'bw_static', eq: 'sold' }, stage: 'sold' }, { if: { flag: 'bw_static', eq: 'concern' }, stage: 'concern' }],
     },
-    kept: { journal: 'She stays at the altar, sixteen, saying the city\'s lines to forty dead radios. You swore on the hiss. When the wire says something you need, Verity will tell you, and nobody else.', end: 'done' },
-    silenced: { journal: 'Wardens came for the tower at dusk with the captain at their head and took the girl to a cell with a blanket and no radio. Lawful. The altar has a gap in it and the Saints have your name.', end: 'done', onEnter: [{ news: { tag: 'bw_static_wardens', text: 'wardens took the Saints\' girl who hears from the Bridgeward tower', valence: -6, size: 6, at: 'meridian' } }] },
-    sold: { journal: 'Guild riders came at dawn with a sealed sheet with her name on it, and she went to wherever the Exchange keeps the things it sells. The floor thanked you. The floor always thanks you.', end: 'done', onEnter: [{ news: { tag: 'bw_static_guild', text: 'guild riders took the Saints\' girl who hears from the Bridgeward tower', valence: -8, size: 6, at: 'meridian' } }] },
+    kept: { journal: 'She stays at the altar, sixteen, saying the city\'s lines to forty dead radios. I swore on the hiss. When the wire says something I need, Verity will tell me, and nobody else.', end: 'done' },
+    silenced: { journal: 'Wardens came for the tower at dusk with the captain at their head and took the girl to a cell with a blanket and no radio. Lawful. The altar has a gap in it and the Saints have my name.', end: 'done', onEnter: [{ news: { tag: 'bw_static_wardens', text: 'wardens took the Saints\' girl who hears from the Bridgeward tower', valence: -6, size: 6, at: 'meridian' } }] },
+    sold: { journal: 'Guild riders came at dawn with a sealed sheet with her name on it, and she went to wherever the Exchange keeps the things it sells. The floor thanked me. The floor always thanks me.', end: 'done', onEnter: [{ news: { tag: 'bw_static_guild', text: 'guild riders took the Saints\' girl who hears from the Bridgeward tower', valence: -8, size: 6, at: 'meridian' } }] },
     concern: { journal: 'A man in a clean coat came with a radio that worked and she went with him, and by Thursday she will have something in her neck and hear everything, all of it, all the time. Verity could keep one thing from her. Now she cannot.', end: 'done', onEnter: [{ news: { tag: 'bw_static_concern', text: 'a man in a clean coat took the Saints\' girl who hears up the Loop', valence: -8, size: 5, at: 'meridian' } }] },
   },
 };
@@ -623,7 +623,7 @@ export const q_cr_masque: QuestDef = {
   ],
   stages: {
     lift: {
-      journal: 'The Loop\'s invitation car goes up to the Crown and costs nothing. At the top a lens and a sergeant decide what they have seen: a chit, a pass, a card, standing, a face the lens has filed, or clothes that say you belong. The help goes round the back. It is House Vane\'s season, and the Committee\'s Chair is decided at the toast.',
+      journal: 'The Loop\'s invitation car goes up to the Crown and costs nothing. At the top a lens and a sergeant decide what they have seen: a chit, a pass, a card, standing, a face the lens has filed, or clothes that say I belong. The help goes round the back. It is House Vane\'s season, and the Committee\'s Chair is decided at the toast.',
       objectives: [{ id: 'in', text: 'Get past the lens', done: { flag: 'cr_entry' } }],
       next: [{ if: { flag: 'cr_entry' }, stage: 'terraces' }],
     },
@@ -634,7 +634,7 @@ export const q_cr_masque: QuestDef = {
     },
     vane: { journal: 'The Chair went to House Vane, as the file expected. The road to the Docks will be voted, the bridge\'s near end signed for, and the Committee\'s forecasts go wherever Celestine Vane sends them. The Concern\'s man went down the lift before the toast, satisfied.', end: 'done', onEnter: [{ set: 'ks_vane', value: 'rises' }, { set: 'cr_settled' }] },
     ashby: { journal: 'The Chair went to House Ashby-Crane, against the file. Ninety years and nothing sold, and now a Chair. The Concern\'s man went down the lift without the toast. Celestine Vane turned her cup a quarter turn and said there would be another season.', end: 'done', onEnter: [{ set: 'ks_vane', value: 'broken' }, { set: 'cr_settled' }] },
-    exposed: { journal: 'The room heard a room it was not in: House Vane\'s terms with the Concern, aloud, at the toast. The Chair went to Ashby-Crane and the Crown turned, all at once, politely, on Celestine Vane and on you. The lens filed every face. Yours is on a list up here now that has nothing to do with the sash.', end: 'done', onEnter: [{ set: 'ks_vane', value: 'broken' }, { set: 'cr_settled' }] },
+    exposed: { journal: 'The room heard a room it was not in: House Vane\'s terms with the Concern, aloud, at the toast. The Chair went to Ashby-Crane and the Crown turned, all at once, politely, on Celestine Vane and on me. The lens filed every face. Mine is on a list up here now that has nothing to do with the sash.', end: 'done', onEnter: [{ set: 'ks_vane', value: 'broken' }, { set: 'cr_settled' }] },
     mourning: { journal: 'Celestine Vane took ill at her own toast and was dead before the car went down. The Committee met in the morning with the chair beside her table empty and voted the way frightened people vote: Ashby-Crane. Lawful, the wardens said. Nobody up here asks what was in a cup.', end: 'done', onEnter: [{ set: 'ks_vane', value: 'broken' }, { set: 'cr_settled' }] },
   },
 };
@@ -657,7 +657,7 @@ export const q_cr_kidnap: QuestDef = {
       objectives: [{ id: 'decide', text: 'Take her down, sell her back, or stand beside her', done: { flag: 'cr_tillie' } }],
       next: [{ if: { flag: 'cr_tillie', eq: 'row' }, stage: 'row' }, { if: { flag: 'cr_tillie', eq: 'sold' }, stage: 'sold' }, { if: { flag: 'cr_tillie', eq: 'stays' }, stage: 'stays' }],
     },
-    row: { journal: 'She went down the service lift in a kitchen coat and is at the Velvet in a Row dress that fits her badly, tasting things. Her mother knows where she is and has sent nobody, which is the kindest thing she has ever done. The hatch owes you two hundred.', end: 'done' },
+    row: { journal: 'She went down the service lift in a kitchen coat and is at the Velvet in a Row dress that fits her badly, tasting things. Her mother knows where she is and has sent nobody, which is the kindest thing she has ever done. The hatch owes me two hundred.', end: 'done' },
     sold: { journal: 'Her mother paid three hundred for the lift and the hour. The window in the salon is empty; Miss Ottilie is in her room, and will be. The hatch pays for results, and will not pay for this one.', end: 'done' },
     stays: { journal: 'Her mother said off. The marriage, the seal on the Chair, the sixty years under glass. Ottilie Ashby-Crane is still at the window, but she is sitting, and the dress is plainer, and she might go down anyway, with a house behind her, which is different.', end: 'done' },
   },
@@ -667,15 +667,15 @@ export const q_cr_studio: QuestDef = {
   id: 'q_cr_studio', title: 'Photographer\'s Studio', act: 'a2', start: 'portraits', xp: 120,
   stages: {
     portraits: {
-      journal: 'A studio on the Crown\'s terraces hung with portraits of people as they will be: older, finished, in the chairs their forecast sheets say, with dates under them that have not happened. The machine is on the city\'s wire. It is never wrong about a face. It has your name at the top of its queue, unrequested.',
+      journal: 'A studio on the Crown\'s terraces hung with portraits of people as they will be: older, finished, in the chairs their forecast sheets say, with dates under them that have not happened. The machine is on the city\'s wire. It is never wrong about a face. It has my name at the top of its queue, unrequested.',
       objectives: [{ id: 'see', text: 'See what the renderer makes', done: { any: [{ knows: 'cr_render_seen' }, { knows: 'cr_halden_photo' }] } }, { id: 'print', text: 'Decide what to do with your print', done: { flag: 'cr_render' } }],
       next: [{ if: { flag: 'cr_render' }, stage: 'print' }, { if: { knows: 'cr_halden_photo' }, stage: 'shown' }],
     },
     shown: {
-      journal: 'Halden looked at the photograph and would not touch it. Not his: the original, the city\'s own hand, no grain because there was no light. Nobody took it. It was expected. He will render you for fifty, if you want to see it printed warm.',
+      journal: 'Halden looked at the photograph and would not touch it. Not his: the original, the city\'s own hand, no grain because there was no light. Nobody took it. It was expected. He will render me for fifty, if I want to see it printed warm.',
       objectives: [{ id: 'print', text: 'Decide what to do with your print, or leave it in the drawer', done: { flag: 'cr_render' } }],
       next: [{ if: { flag: 'cr_render' }, stage: 'print' }],
     },
-    print: { journal: 'The renderer had you already, the day you came through the gate: the steps, the sash, the date. Halden printed it once then for nobody, because the machine told him to. What you did with the print is done, and the machine will print it again, because it always does.', end: 'done' },
+    print: { journal: 'The renderer had me already, the day I came through the gate: the steps, the sash, the date. Halden printed it once then for nobody, because the machine told him to. What I did with the print is done, and the machine will print it again, because it always does.', end: 'done' },
   },
 };

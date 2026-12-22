@@ -27,7 +27,7 @@ export const q_comp_wren: QuestDef = {
       ],
     },
     raid: {
-      journal: 'Wren will take the bridge back for the Dogs on a night the two of you pick, not the night the city wrote. Who holds the chain will matter when it comes; so will who stands beside her.',
+      journal: 'Wren will take the bridge back for the Dogs on a night the two of us pick, not the night the city wrote. Who holds the chain will matter when it comes; so will who stands beside her.',
       objectives: [
         { id: 'night', text: 'Take the bridge with Wren', done: { flag: 'bw_raid' } },
         { id: 'ilya', text: 'A second rifle on the bridge, with its own reason to be there', done: { flag: 'ilya_wren_bridge' }, optional: true, hidden: true },
@@ -39,7 +39,7 @@ export const q_comp_wren: QuestDef = {
       ],
     },
     alone: {
-      journal: 'Wren is going to take the bridge without you, on a night she won\'t name. She has stopped asking.',
+      journal: 'Wren is going to take the bridge without me, on a night she won\'t name. She has stopped asking.',
       objectives: [{ id: 'night', text: 'The night she picks', done: { flag: 'bw_raid' } }],
       next: [
         { if: { flag: 'bw_raid', eq: 'won' }, stage: 'walked' },

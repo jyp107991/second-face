@@ -14,7 +14,7 @@ export const q_comp_ash: QuestDef = {
   ],
   stages: {
     told: {
-      journal: 'Ash was a Rust Dog, under Kessler\'s father, the night the Dogs burned the Gully. A woman who counted them in at the well counts seed at Openfield now: Doria, the keeper, who does not know his face. He wants to tell her himself, with you beside him, the next time the road goes back through Openfield.',
+      journal: 'Ash was a Rust Dog, under Kessler\'s father, the night the Dogs burned the Gully. A woman who counted them in at the well counts seed at Openfield now: Doria, the keeper, who does not know his face. He wants to tell her himself, with me beside him, the next time the road goes back through Openfield.',
       objectives: [{ id: 'store', text: 'Go back to Openfield with Ash, to the seed store', done: { flag: 'ash_gully_outcome' } }],
       next: [{ if: GONE, stage: 'parted' }, { if: { flag: 'ash_gully_outcome' }, stage: 'carried' }],
     },
@@ -24,11 +24,11 @@ export const q_comp_ash: QuestDef = {
       next: [{ if: GONE, stage: 'parted' }, { if: { flag: 'ash_orders_known' }, stage: 'orders' }],
     },
     orders: {
-      journal: 'Ash is one of the Unwritten who keep standing orders, and a letter in his scarf has your face in it: if you take the sash, the sky is owed. He has not decided what he will do about it, and neither, he says, have you.',
+      journal: 'Ash is one of the Unwritten who keep standing orders, and a letter in his scarf has my face in it: if I take the sash, the sky is owed. He has not decided what he will do about it, and neither, he says, have I.',
       objectives: [{ id: 'choose', text: 'Hear what Ash chooses', done: { flag: 'ash_orders' } }],
       next: [{ if: GONE, stage: 'parted' }, { if: { flag: 'ash_orders' }, stage: 'done' }],
     },
-    done: { journal: 'Ash has chosen what he will do with the letter, and told you to your face. Whatever comes for you next comes through him, or past him.', end: 'done' },
-    parted: { journal: 'Ash went back to the burial ground with what he carries, and does not walk with you any more.', end: 'failed' },
+    done: { journal: 'Ash has chosen what he will do with the letter, and told me to my face. Whatever comes for me next comes through him, or past him.', end: 'done' },
+    parted: { journal: 'Ash went back to the burial ground with what he carries, and does not walk with me any more.', end: 'failed' },
   },
 };
