@@ -523,7 +523,7 @@ export const md_stacks_9: MapDef = {
     {
       x: 21,
       y: 17,
-      w: 2,
+      w: 1,
       h: 3,
       to: {
         location: "md_stacks",
@@ -532,9 +532,9 @@ export const md_stacks_9: MapDef = {
       label: "Down: nine floors to the lobby"
     },
     {
-      x: 24,
+      x: 26,
       y: 17,
-      w: 2,
+      w: 1,
       h: 3,
       to: {
         location: "md_stacks_roof",

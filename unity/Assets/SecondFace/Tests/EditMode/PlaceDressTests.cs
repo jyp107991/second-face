@@ -281,11 +281,13 @@ namespace SecondFace.Tests
             var wrong = new List<string>(); var marks = 0;
             foreach (var (id, (dress, _, _)) in Made)
             {
+                // (a group's own things may be alike: two wheelsets on one bench of rail)
+                bool Near((string Name, float X, float Z, float Yaw) g, DressKit.Thing t) => (g.X - t.X) * (g.X - t.X) + (g.Z - t.Z) * (g.Z - t.Z) < 3.6f * 3.6f;
                 float Off(DressKit.Thing a, DressKit.Thing b) => (float)Math.Sqrt((a.X - b.X) * (a.X - b.X) + (a.Z - b.Z) * (a.Z - b.Z));
                 foreach (var g in dress.Things.Where(t => PlaceDress.Once.ContainsKey(t.Kind)).GroupBy(t => t.Kind))
                 {
                     var l = g.ToList();
-                    for (var a = 0; a < l.Count; a++) for (var b = a + 1; b < l.Count; b++) if (Off(l[a], l[b]) < PlaceDress.Once[g.Key] - 0.05f) wrong.Add($"{id}: two {g.Key} {Off(l[a], l[b]):0} m apart at {l[a].X:0}, {l[a].Z:0}");
+                    for (var a = 0; a < l.Count; a++) for (var b = a + 1; b < l.Count; b++) if (Off(l[a], l[b]) < PlaceDress.Once[g.Key] - 0.05f && !dress.Groups.Any(q => Near(q, l[a]) && Near(q, l[b]))) wrong.Add($"{id}: two {g.Key} {Off(l[a], l[b]):0} m apart at {l[a].X:0}, {l[a].Z:0}");
                 }
                 foreach (var m in dress.Things.Where(t => PlaceDress.Dark(t.Kind)))
                 {
@@ -331,6 +333,49 @@ namespace SecondFace.Tests
                 }
             }
             if (lone > all * 0.01f) wrong.Add($"{lone} of {all} by themselves in all"); TestContext.WriteLine($"{lone} of {all} by themselves"); TestContext.WriteLine(string.Join("\n", says));
+            Assert.That(wrong.Take(20), Is.Empty);
+        }
+
+        /// <summary>Boards thrown across one another read as an X from above, and an X means something is barred: only what is braced
+        /// has any (a water tower, a hoist), and no view has two.</summary>
+        [Test]
+        public void NoViewHasTwoThingsWithCrossedBeams()
+        {
+            var wrong = new List<string>(); var by = new Dictionary<(string, int), int>(); int most = 0, all = 0;
+            int Crosses(DressKit.Thing t) { if (!by.TryGetValue((t.Kind, t.Seed), out var n)) by[(t.Kind, t.Seed)] = n = DressKit.Crosses(new DressKit.Thing { Kind = t.Kind, Seed = t.Seed, Scale = 1, Colours = t.Colours }).Count; return n; }
+            foreach (var kind in DressKit.Kinds.Where(k => !k.StartsWith("m_") && !k.StartsWith("span_") && !DressKit.Braced.Contains(k)))
+                for (var look = 0; look < PlaceDress.Looks; look++) if (Crosses(new DressKit.Thing { Kind = kind, Seed = look }) > 0) wrong.Add($"{kind}, look {look}: boards lie across one another");
+            foreach (var (id, (dress, _, _)) in Made)
+            {
+                var crossed = dress.Things.Where(t => !t.Kind.StartsWith("m_") && !t.Kind.StartsWith("span_") && Crosses(t) > 0).ToList(); all += crossed.Count;
+                foreach (var t in crossed) { var n = crossed.Count(o => (o.X - t.X) * (o.X - t.X) + (o.Z - t.Z) * (o.Z - t.Z) < 13f * 13f); most = Math.Max(most, n); if (n > 1) wrong.Add($"{id}: {n} things with crossed beams in the view of {t.X:0}, {t.Z:0}"); }
+            }
+            TestContext.WriteLine($"{all} things with crossed beams on {Made.Count} maps, at most {most} in a view");
+            Assert.That(wrong.Take(20), Is.Empty);
+        }
+
+        /// <summary>Where people live there is a group at work by the road's end and by the heart of the place; where nobody does, what is
+        /// left of its work says what it was; and a landmark is one place's alone.</summary>
+        [Test]
+        public void EveryPlaceSaysWhatItIsWhereItIsSeenFirst()
+        {
+            var wrong = new List<string>(); var says = new List<string>();
+            foreach (var (id, (dress, _, _)) in Made)
+            {
+                PlaceWorks.Walk(Registry.Maps[id], out var plan, Region(id), _layout);
+                var spawn = plan.Markers.FirstOrDefault(m => m.Kind == "spawn" && m.Id == "start") ?? plan.Markers.First(m => m.Kind == "spawn"); var life = plan.Markers.Where(m => m.Kind is "npc" or "talk" or "container").ToList();
+                double Nearest(float x, float z) => dress.Groups.Select(g => Math.Sqrt((g.X - x) * (g.X - x) + (g.Z - z) * (g.Z - z))).Concat(dress.Things.Where(t => DressKit.Hearts.Contains(t.Kind)).Select(t => Math.Sqrt((t.X - x) * (t.X - x) + (t.Z - z) * (t.Z - z)))).DefaultIfEmpty(99).Min();
+                double first = Nearest(spawn.X, spawn.Z), heart = life.Count == 0 ? 0 : Nearest(life.Average(m => m.X), life.Average(m => m.Z)); says.Add($"{id}: {first:0.0} m from the arrival, {heart:0.0} m from the heart");
+                if (dress.Trades.Count > 0)
+                {
+                    foreach (var name in dress.Trades) if (dress.Groups.Count(g => g.Name == name) != 1) wrong.Add($"{id}: {dress.Groups.Count(g => g.Name == name)} of {name}");
+                    if (id.StartsWith("ruin_") && first > 9) wrong.Add($"{id}: nothing of what it was within {first:0.0} m of the arrival");
+                }
+                else if (id.StartsWith("ruin_")) wrong.Add($"{id}: nothing says what it was");
+                else if (first > 10 || heart > 11) wrong.Add($"{id}: nobody at work within {first:0.0} m of the arrival, {heart:0.0} m of the heart");
+            }
+            foreach (var (map, kind) in PlaceDress.Landmarks) foreach (var (id, (dress, _, _)) in Made) { var n = dress.Things.Count(t => t.Kind == kind); if (n != (id == map ? 1 : 0)) wrong.Add($"{id}: {n} of {kind}"); }
+            TestContext.WriteLine(string.Join("\n", says));
             Assert.That(wrong.Take(20), Is.Empty);
         }
 

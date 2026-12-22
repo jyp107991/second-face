@@ -67,6 +67,8 @@ namespace SecondFace.Core.World
             public string[] Heart = Array.Empty<string>(), Hall = Array.Empty<string>(); public float HeartEvery = 26f;
             /// <summary>The jobs done in its open ground (<see cref="Layouts"/>), what is seen first in its middle first, and what stands along its quays.</summary>
             public string[] Pitches = Array.Empty<string>(), Quay = Array.Empty<string>();
+            /// <summary>The group nearest where people come in (null: none in particular).</summary>
+            public string Gate;
             /// <summary>What parts a big room into corners of its own; what is strung from wall to wall over people's heads, how
             /// far apart (m, 0 none); the share of scenes at outer walls under an awning.</summary>
             public string Bays = "partition|curtain", Over = "span_cable"; public float OverEvery = 0f, Awnings = 0f;
@@ -78,12 +80,12 @@ namespace SecondFace.Core.World
 
         private static readonly Dictionary<string, Theme> Themes = new Theme[]
         {
-            new() { Id = "town", Pitches = L("sell", "cook", "eat", "repair", "store", "wash", "garden"), Heart = L("water_tower", "basin", "bus"), Hall = L("long_table"), Scenes = L("stall; crate sacks crate_open stool pallet_load; crate_open jars bucket bottles litter; m_track m_drift", "cook; table bench crate sacks bench; bucket jars bottles stool; m_soot m_stain", "workbench; tyres drum crate planks tools; bucket litter jerrycans; m_oil m_stain", "pallet_load; crate sacks drums pallet_load tarp; crate_open bucket hose; m_drift m_track", "bed_garden; bed_garden planters handcart bed_garden; bucket hose jars weeds; m_tread", "washing; table drum bench washing; bucket bucket jars stool; m_puddle m_splash", "table; bench bench parasol planters crate; bottles stool jars litter; m_drift", "handcart; crate sacks crate_open drum; bucket jars litter; m_track"),
+            new() { Id = "town", Gate = "water", Pitches = L("sell", "cook", "eat", "repair", "store", "wash", "garden"), Heart = L("water_tower", "basin", "bus"), Hall = L("long_table"), Scenes = L("stall; crate sacks crate_open stool pallet_load; crate_open jars bucket bottles litter; m_track m_drift", "cook; table bench crate sacks bench; bucket jars bottles stool; m_soot m_stain", "workbench; tyres drum crate planks tools; bucket litter jerrycans; m_oil m_stain", "pallet_load; crate sacks drums pallet_load tarp; crate_open bucket hose; m_drift m_track", "bed_garden; bed_garden planters handcart bed_garden; bucket hose jars weeds; m_tread", "washing; table drum bench washing; bucket bucket jars stool; m_puddle m_splash", "table; bench bench parasol planters crate; bottles stool jars litter; m_drift", "handcart; crate sacks crate_open drum; bucket jars litter; m_track"),
                 Bays = "partition|curtain|partition", Over = "span_cloth|span_flags|span_cable|span_lamps", OverEvery = 11f, Awnings = 0.3f, Colours = 0, Fill = 0.68f, Apart = 5.6f, Smalls = 10, Marked = 5, Green = 9, Lamp = "pole_lamp",
                 Wall = L("crate sacks jars", "shelf crate_open bucket", "bench planters", "planks_lean planks bucket", "sheets_lean tyres|drum bucket", "drums jerrycans", "lean_to", "washing_wall jars|bucket", "cartons bottle_crate", "tarp crate_open", "handcart sacks", "genset cable jerrycans", "logs chopping", "planters bench jars", "pipe_wall bucket", "crate drum bottle_crate", "aircon cartons", "door_lean planks", "table stool stool crate_open"),
                 Island = L("stall crate sacks", "table bench bench", "handcart pallet_load", "washing", "brazier bench stool crate", "pallet_load pallet tyres", "bed_garden bed_garden", "spool stool stool", "parasol", "bulbs mat table", "tarp drum crate", "bed_garden planters bucket", "tools crate handcart"),
                 Small = L("litter", "bucket", "bottles", "tyre", "jars", "bricks", "gravel", "hose"), Marks = L("m_drift", "m_track", "m_stain", "m_drift", "m_oil", "m_track") },
-            new() { Id = "camp", Pitches = L("cook", "tents", "salvage", "guard", "sleep", "store"), Heart = L("bus", "hoist", "car_wreck"), Hall = L("long_table", "hoist"), Scenes = L("brazier; bedroll bedroll bench crate tarp; bottles bucket bottles litter; m_soot m_drift", "cook; table bench drums bedroll crate; bucket bottles jars litter; m_soot m_stain", "workbench; scrap tyres drums car_door; tools tyre bucket bottles; m_oil m_oil", "tarp; drums crate jerrycans pallet_load tyres; bottles litter tyre; m_track m_oil", "scrap; car_door tyres drums; tyre litter gravel bottles; m_oil m_drift", "table; bench bottle_crate bench crate; bottles bottles stool litter; m_stain"),
+            new() { Id = "camp", Gate = "guard", Pitches = L("cook", "tents", "salvage", "guard", "sleep", "store"), Heart = L("bus", "hoist", "car_wreck"), Hall = L("long_table", "hoist"), Scenes = L("brazier; bedroll bedroll bench crate tarp; bottles bucket bottles litter; m_soot m_drift", "cook; table bench drums bedroll crate; bucket bottles jars litter; m_soot m_stain", "workbench; scrap tyres drums car_door; tools tyre bucket bottles; m_oil m_oil", "tarp; drums crate jerrycans pallet_load tyres; bottles litter tyre; m_track m_oil", "scrap; car_door tyres drums; tyre litter gravel bottles; m_oil m_drift", "table; bench bottle_crate bench crate; bottles bottles stool litter; m_stain"),
                 Bays = "partition|curtain", Over = "span_cable|span_cloth", OverEvery = 14f, Awnings = 0.12f, Colours = 1, Fill = 0.66f, Apart = 5.2f, Smalls = 12, Marked = 6, Green = 6, Lamp = "brazier", LampEvery = 13,
                 Wall = L("sheets_lean scrap", "tyres drum bottles", "drums jerrycans jerrycans", "sandbags stakes", "bags cartons", "lean_to", "crate sacks bottle_crate", "scrap car_door", "tarp tyres", "planks_lean", "mattress bedroll", "genset cable drum"),
                 Island = L("brazier bedroll bedroll crate", "tarp drums", "scrap car_door tyres", "stakes stakes", "table bench bottle_crate", "pallet_load jerrycans", "sandbags sandbags crate", "spool stool bottles", "genset drums tools", "rubble"),
@@ -190,22 +192,23 @@ namespace SecondFace.Core.World
         /// <summary>What a map is, for its dressing.</summary>
         public static string ThemeOf(string map, CityKit.Style city, RegionKit.Look look, bool ruin)
         {
-            if (ruin) return look?.Climate switch { "city" => "ruin_city", "ash" => "burned", _ => map == "overpass" ? "ruin_city" : "ruin" };
+            if (ruin) return look?.Climate switch { "city" => "ruin_city", "ash" => "burned", _ => "ruin" };
             if (city != null)
                 return city.Id switch { "market" => "market", "stacks" or "sink" => "slum", "crown" or "spire" or "halcyon" => "rich", "docks" => "docks", _ => "street" };
             switch (map)
             {
                 case "shale": case "tollhouse": case "drywells": case "ninebridge": return "town";
-                case "c9_mouth": case "sump": case "signalhill": return "ruin";
-                case "orchard": return "farm";
-                case "rustdogs": case "wheel": case "openfield": case "ds_wade": case "tm_trail": case "nw_bank": return "camp";
+                case "c9_mouth": return "town";   // (forty people live there)
+                case "signalhill": return "ruin";
+                case "orchard": case "openfield": return "farm";
+                case "sump": case "overpass": case "an_spindle": case "rustdogs": case "wheel": case "ds_wade": case "tm_trail": case "nw_bank": return "camp";
                 case "cistern9": case "hs_six": return "shelter";
                 case "cistern4": case "md_vault": case "an_hall": return "ruined_room";
                 case "hc_clinic": case "hc_board": return "clean";
                 case "hc_works": case "nw_dam": case "nw_gallery": case "ds_rigs": case "ds_rig_leg": case "ds_terminal": return "works";
                 case "md_stacks_9": case "md_stacks_roof": return "slum";
                 case "md_spire_top": return "rich";
-                case "overpass": case "an_kelso": return "ruin_city";
+                case "an_kelso": return "ruin_city";
                 case "windpumps": case "saltpan": case "an_glass": return "ruin";
                 case "an_pemberton": case "an_saddleback": return "burned";
                 case "tm_pit": case "tm_level": return "mine";
@@ -304,7 +307,7 @@ namespace SecondFace.Core.World
         /// <summary>Over a walk already worked out (<see cref="PlaceWorks.Walk"/>, without dressing).</summary>
         public PlaceDress(MapDef map, PlacePlan plan, PlaceReach walk, CityKit.City city, RegionKit.Region country, bool ruin)
         {
-            _plan = plan; _walk = walk; _city = city; _country = country; _map = map.Id;
+            _was = Was(map); _plan = plan; _walk = walk; _city = city; _country = country; _map = map.Id;
             var cell = PlaceCells.For(map.Id);
             _outside = cell == null || cell.Kind == PlaceCells.Kind.District || cell.Kind == PlaceCells.Kind.Roof;
             _open = cell != null;   // (a cell's rooms have no roof over them: what is strung there is seen)
@@ -611,7 +614,7 @@ namespace SecondFace.Core.World
         private bool Put(string kind, int look, float x, float z, float yaw, int colours, float around, bool atWall = false, bool over = false, bool across = false, bool dry = false, bool roof = false, bool edge = false)
         {
             // (a shape the eye knows again comes once in a view)
-            if (Once.TryGetValue(kind, out var alone) && _once.Any(o => o.Kind == kind && (o.X - x) * (o.X - x) + (o.Z - z) * (o.Z - z) < alone * alone)) return false;
+            if (Once.TryGetValue(kind, out var alone) && _once.Take(_group < 0 ? _once.Count : _group).Any(o => o.Kind == kind && (o.X - x) * (o.X - x) + (o.Z - z) * (o.Z - z) < alone * alone)) return false;
             var f = FitOf(kind, look);
             var cell = CellOf(x, z);
             _tris.TryGetValue(cell, out var used);
@@ -853,6 +856,8 @@ namespace SecondFace.Core.World
 
         /// <summary>The most hearts a map has besides the story's own large things.</summary>
         private const int MostHearts = 6;
+        /// <summary>What a place has and no other: one large thing the eye knows it by.</summary>
+        public static readonly Dictionary<string, string> Landmarks = new() { ["sump"] = "trommel", ["saltpan"] = "trailer" };
 
         /// <summary>The one large thing a place gathers round: first where most of the story's people are, then by the others in turn
         /// that have none near. It has floor all round it, faces the people, and is put down before the ways are found.</summary>
@@ -865,25 +870,40 @@ namespace SecondFace.Core.World
             middles.AddRange(people.OrderByDescending(m => people.Count(o => (o.X - m.X) * (o.X - m.X) + (o.Z - m.Z) * (o.Z - m.Z) < 81f)).Select(m => (m.X, m.Z)));
             var clear = Away(k => _walk.What(k) >= PlaceReach.Low || _nothing[k] || _noThing[k]);
             // (the story's own large things are hearts already)
+            // (the place's own landmark stands first, as near the middle as it goes, whatever of the story's stands about)
             var stand = _plan.Items.Where(i => { var m = PlaceKinds.For(_map, i.Kind, i.Id); return m != null && (m.X1 - m.X0) * (m.Z1 - m.Z0) * m.Scale * m.Scale > 3.5f && Math.Min(m.X1 - m.X0, m.Z1 - m.Z0) * m.Scale > 1.4f && m.Height * m.Scale > 1.8f; }).Select(i => (i.X, i.Z)).ToList(); var had = new Dictionary<string, int>(); var put = 0;
+            var like = new List<(string Kind, float X, float Z)>();
+            if (Landmarks.TryGetValue(_map, out var own))
+            {
+                var (x, z) = middles[0]; var at = new List<(float D, int K)>(); for (var k = 0; k < clear.Length; k++) if (clear[k] > 1.6f && _walk.ZoneAt(k) != 0 && _roomAt[k] < 0 && (k % _n + k / _n) % 2 == 0) { var (a, b) = _walk.Middle(k); at.Add(((a - x) * (a - x) + (b - z) * (b - z), k)); }
+                foreach (var (d, k) in at.OrderBy(n => n.D).ThenBy(n => n.K))
+                {
+                    var (a, b) = _walk.Middle(k); var down = false; if (d > 400f) break;
+                    // (its front to where the camera stands, unless that is turned)
+                    foreach (var turn in new[] { 18f, 44f, 0f, 62f, -20f, 85f, -45f, -90f }) { _own.Clear(); if (!Put(own, _r.Int(0, Looks - 1), a, b, turn, Themes[_theme].Colours, Around)) continue; down = true; break; }
+                    if (down) { stand.Add((a, b)); _middles.Add((a, b)); _hearts.Add((a, b)); put++; break; }
+                }
+            }
             foreach (var (x, z) in middles)
             {
                 var near = new List<(float D, int K)>(); const float Within = 11f; if (put >= MostHearts) break;
                 if (stand.Any(s => (s.X - x) * (s.X - x) + (s.Z - z) * (s.Z - z) < 196f)) continue;
                 Box(x, z, Within, Within, k => { if (clear[k] < 1.6f || _walk.ZoneAt(k) == 0 || (k % _n + k / _n) % 2 != 0) return; var (a, b) = _walk.Middle(k); near.Add(((a - x) * (a - x) + (b - z) * (b - z), k)); });
-                foreach (var (_, k) in near.OrderBy(n => n.D).ThenBy(n => n.K).Take(260))
+                // (first what the place has none of, wherever that fits; then what it has, well away from its like)
+                foreach (var (n, k) in new[] { true, false }.SelectMany(fresh => near.OrderBy(n => n.D).ThenBy(n => n.K).Take(260).Select(n => (fresh, n.K))))
                 {
                     var theme = At(k); var (a, b) = _walk.Middle(k);
                     if (stand.Any(s => (s.X - a) * (s.X - a) + (s.Z - b) * (s.Z - b) < theme.HeartEvery * theme.HeartEvery)) continue;
                     var inside = _roomAt[k] >= 0; var kinds = inside ? theme.Hall : theme.Heart; if (inside && _plan.Rooms[_roomAt[k]].Tiles * PlacePlan.Tile * PlacePlan.Tile < 60f) continue;
                     var toward = (float)(Math.Atan2(a - x, b - z) * 180 / Math.PI); var square = (float)Math.Round(toward / 90) * 90; var down = false;
                     // (what the place has fewest of first)
-                    foreach (var kind in kinds.Distinct().OrderBy(w => had.TryGetValue(w, out var n) ? n : 0))
+                    foreach (var kind in kinds.Distinct().OrderBy(w => had.TryGetValue(w, out var h) ? h : 0))
                     {
+                        if (n && had.ContainsKey(kind) || like.Any(l => l.Kind == kind && (l.X - a) * (l.X - a) + (l.Z - b) * (l.Z - b) < (kinds.Length > 1 ? 1800f : 1000f))) continue;
                         foreach (var turn in ruined ? new[] { R(0, 360), R(0, 360) } : new[] { 0f, 180f, 90f, -90f })
                         {
                             _own.Clear(); if (!Put(kind, _r.Int(0, Looks - 1), a, b, ruined ? turn : square + turn + (inside ? 0 : R(-7, 7)), theme.Colours, Around)) continue;
-                            had[kind] = had.TryGetValue(kind, out var n) ? n + 1 : 1; down = true; break;
+                            had[kind] = had.TryGetValue(kind, out var h) ? h + 1 : 1; like.Add((kind, a, b)); down = true; break;
                         }
                         if (down) break;
                     }
@@ -891,7 +911,7 @@ namespace SecondFace.Core.World
                 }
             }
             // (the middle of them all is open ground with something round it whether or not a thing stands there)
-            _hearts.AddRange(stand); if (!ruined && !stand.Any(s => (s.X - middles[0].X) * (s.X - middles[0].X) + (s.Z - middles[0].Z) * (s.Z - middles[0].Z) < 80f)) _hearts.Insert(0, middles[0]);
+            _hearts.AddRange(stand.Where(s => !_hearts.Contains(s))); if (!ruined && !stand.Any(s => (s.X - middles[0].X) * (s.X - middles[0].X) + (s.Z - middles[0].Z) * (s.Z - middles[0].Z) < 80f)) _hearts.Insert(0, middles[0]);
         }
 
         // --- scenes --------------------------------------------------------------------------------------------------------
@@ -1223,10 +1243,13 @@ namespace SecondFace.Core.World
             for (var n = (int)(area * 0.55f); n > 0; n--)
             {
                 var k = free[_r.Int(0, free.Count - 1)]; var (x, z) = _walk.Middle(k); x += R(-0.12f, 0.12f); z += R(-0.12f, 0.12f); var theme = At(k);
-                if ((Worked(k) || _roomAt[k] < 0 || _open) && wall[k] > 1.6f && things[k] > 0.9f) continue;   // (open ground is left empty)
+                if ((Worked(k) || _roomAt[k] < 0 || _open) && wall[k] > 0.8f && things[k] > 0.7f) continue;   // (open ground is left empty)
                 var by = Math.Max(1f - Math.Min(1f, wall[k] / 2.2f), 0.9f - Math.Min(0.9f, things[k] / 1.8f)) + (Settled(k, theme) ? 0.05f : 0.004f); var patch = Patch(x, z, 5.5f, 11); patch = patch * patch * 2.6f;
                 // (0.55 tries a square metre: a hundred square metres get what the theme says)
-                if (_r.Chance(theme.Smalls / 55f * by * patch * 4f)) Put(theme.Small[_r.Int(0, theme.Small.Length - 1)], _r.Int(0, Looks - 1), x, z, R(0, 360), theme.Colours, Around);
+                if (!_r.Chance(theme.Smalls / 55f * by * patch * 4f)) continue; var kind = theme.Small[_r.Int(0, theme.Small.Length - 1)]; var look = _r.Int(0, Looks - 1);
+                // (what is walked round needs its floor about it, so it would always stand alone: only a closed room has it so)
+                if ((Worked(k) || _roomAt[k] < 0 || _open) && FitOf(kind, look).Walked.Length > 0) continue;
+                Put(kind, look, x, z, R(0, 360), theme.Colours, Around);
             }
             for (var n = (int)(area * 0.8f); n > 0; n--)
             {

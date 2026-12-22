@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using SecondFace.Core.Scene;
 
 namespace SecondFace.Core.World
 {
@@ -18,9 +19,9 @@ namespace SecondFace.Core.World
             ["repair"] = "workbench@-0.1,1.4 locker|shelf@1.5,1.5 drum@-1.45,1.4 genset|wheelset|handcart@-0.5,-0.6,14 tools@1.2,-0.45,-8 tyres@-2.1,0.45 planks@2.35,0.2,90 stool@0.7,0.7 canopy@-0.1,0.95 m_oil@-0.4,-0.6",
             ["salvage"] = "workbench@-0.6,1.35 scrap@1.6,1.1 drums@-2.2,1.2 tyres@-2.35,0 tools@0.2,-0.4,8 genset@-1.0,-0.7,-12 jerrycans@2.4,-0.3,90 crate@1.3,-0.7,90 canopy@-0.6,0.95 m_oil@-0.4,-0.6 m_oil@1.4,0.8",
             ["bench_city"] = "workbench@-0.9,1.3 monitors@1.1,1.2 cartons@-0.4,-0.5 crate_open@-1.9,0.1,90 crate_open@-1.9,-0.7,90 stool@-0.8,0.6 cable@1.0,0.2 bottle_crate@2.2,0.3 canopy@-0.8,0.9 m_oil@-0.2,0",
-            ["cook"] = "cook@-1.3,1.05 crate@0.75,1.3 sacks@-2.4,0.9,90 jars@1.95,1.1 table@0.3,-0.55 bench@0.3,-1.25,180 bench@0.3,0.15 bucket@-1.4,-0.1 stool@-1.0,-0.75,90 canopy@-0.4,1.1 m_soot@-1.2,0.5 m_stain@0.3,-0.7",
-            ["eat"] = "table@0,0.1 bench@0,-0.65,180 bench@0,0.8 planters@-1.75,0.1,90 crate@1.7,0.3,90 bottle_crate@1.7,-0.75 stool@-1.15,-0.6,60 parasol@-0.2,1.9 m_drift@0,0",
-            ["wash"] = "washing@0.1,1.5 washing@-0.1,0.95 bench@-0.7,-0.2 bucket@0.75,-0.25 drum@-2.1,0.6 jars@1.95,0.35 crate_open@-1.95,-0.35 m_puddle@0.3,-0.3 m_splash@-0.5,-0.7",
+            ["cook"] = "cook@-1.3,1.05 crate@0.75,1.3 sacks@-2.4,0.9,90 jars@1.85,1.25 table@0.3,-0.55 bench@0.3,-1.25,180 bench@0.3,0.15 bucket@-1.4,-0.1 stool@-1.0,-0.75,90 canopy@-0.4,1.1 m_soot@-1.2,0.5 m_stain@0.3,-0.7",
+            ["eat"] = "table@0,0.1 bench@0,-0.65,180 bench@0,0.8 planters@-1.75,0.1,90 crate@1.7,0.3,90 bottle_crate@1.7,-0.7 stool@-1.15,-0.6,60 parasol@-0.2,1.9 m_drift@0,0",
+            ["wash"] = "washing@0.1,1.5 washing@-0.1,0.95 bench@-0.7,-0.2 bucket@0.75,-0.25 drum@-2.1,0.6 jars@1.5,0.2 crate_open@-1.95,-0.35 m_puddle@0.3,-0.3 m_splash@-0.5,-0.7",
             ["sleep"] = "lean_to@-1.0,1.3 bedroll@-1.4,-0.35,80 bedroll@-0.4,-0.3,95 brazier@1.2,-0.45 bench|crate@1.3,0.55 stool@2.0,-0.55,-90 bags@1.6,1.5 jerrycans@-2.7,0.9,90 bottles@0.6,-1.1 m_soot@1.2,-0.45",
             ["tents"] = "tent@-1.6,1.1,12 tent@1.9,0.9,-24 brazier@0.1,-0.9 bench@0.1,-1.8,180 stool@-0.9,-0.85,90 crate@1.4,-1.0,-80 jerrycans@-2.9,-0.2 bags@0.2,1.6 m_soot@0.1,-0.9",
             ["sell"] = "stall@0,0.2 crate_open@-1.8,-0.1,90 crate_open@-1.8,-0.75,90 sacks@1.95,0,90 cartons@-0.5,1.8 crate@1.2,1.8 stool@0,1.15 m_stain@0,-1 m_drift@0,-1.2",
@@ -41,6 +42,32 @@ namespace SecondFace.Core.World
             ["sort"] = "bags@-1.7,1.3 bags@0,1.35 scrap@1.9,1.1 drum@-2.8,0.7 crate_open@-1.4,0.1 crate_open@-0.6,0.1 crate_open@0.3,0.1 stool@-0.6,0.65 trolley@1.6,-0.5,20 canopy@-0.6,0.9 m_stain@0,-0.5 m_splash@-1.6,1",
             ["lounge"] = "lounge@0,0.2 trough@-2.75,0.2,90 trough@2.6,0.2,90 trough@0,2.1 lamp_fine@-2.4,-1.4 parasol@1.9,-1.2",
             ["pergola"] = "pergola@0,0.4 trough@-2.4,0.3,90 trough@2.4,0.3,90 lamp_fine@2.4,-1.3 stool@-0.8,-0.5 stool@0.7,-0.6 m_leaves@0.4,0.6",
+            // (at a road's end, for whoever comes in on it: water sold out of drums)
+            ["water"] = "drums@-1.2,1.15 drum@0.15,1.25 jerrycans@1.15,1.15 jerrycans@1.7,0.55,90 bucket@-0.2,0.25 bench@-0.9,-0.55,180 handcart@1.5,-0.75,78 stool@0.55,0.55 crate@-2.35,0.55,90 canopy@-0.4,1.65 m_puddle@0.1,0.3 m_splash@0.8,-0.2",
+            // (small ones, for a room or a corner)
+            ["cards"] = "crate@0,0.05 stool@-0.95,0,90 stool@0.95,0.1,-90 stool@0,-0.75 bottle_crate@1.15,0.9 bottles@-0.8,0.85 m_stain@0,0",
+            ["corner"] = "mat@0,0.1 stool@-0.6,0.95 jars@0.6,1.05 crate_open@1.45,0.2,90 bucket@-1.35,0.1 m_stain@0,-0.4",
+            ["mending"] = "table@0,0.55 stool@0,-0.15 tools@1.2,-0.05,80 crate_open@-1.2,0.45,90 cable@0.2,-0.7 m_oil@0,0",
+            // (what is left of work, by what a ruin was: the thing that says it first, the rest as it was dropped)
+            ["was_fill"] = "forecourt@0,0.4 drums@-3.3,0.3 tyres@-3.0,-0.9,30 jerrycans@3.0,-0.6,70 bricks@1.7,-1.2 weeds@-0.2,-1.3 m_oil@-0.6,-0.8 m_cracks@0.6,0",
+            ["was_farm"] = "tractor@0,0.5 bed_garden@-2.9,0.3,84 stakes@0.4,2.3,4 sacks@2.6,1.5,40 bucket@1.9,-1.1 weeds@-1.2,-1.2 weeds@0.9,-1.0 m_moss@0,0 m_track@0,-0.4,90",
+            ["was_barn"] = "tractor@0.2,0.4,8 drum@-2.5,1.2 crate_open@-2.6,0.2,70 sacks@0,2.0,10 tools@-0.7,-1.3,20 rubble@2.9,1.3 weeds@1.6,-1.2 m_leaves@0,0 m_oil@-0.6,0.4",
+            ["was_clinic"] = "cot@-1.3,0.6,90 cot@0,0.75,82 cot@1.4,0.4,64 locker@-2.6,1.0,86 trolley@0.4,-1.0,28 crate_open@-2.4,-0.6,30 bottles@-0.7,-0.8 litter@1.9,-0.9 m_stain@0,0",
+            ["was_pumps"] = "pump_set@0,0.7 pipes@-0.3,-0.8,7 spool@-2.6,0.6 drum@2.4,1.1 bucket@1.7,-0.7 rubble@-2.4,-0.8 bricks@1.0,-1.5 m_puddle@1.1,0 m_oil@-0.6,-0.1",
+            ["was_school"] = "school_desks@0,0.2 locker@-2.9,0.8,80 furniture@2.9,0.6,70 bricks@-2.4,-0.9 litter@0.9,-1.7 weeds@-0.6,-1.9 m_drift@0,-0.4",
+            ["was_depot"] = "pallet_load@-1.3,1.1,6 pallet@0.3,1.2,-13 crate_open@1.6,1.1,22 crate_open@1.7,0.3,-34 trolley@-0.1,-0.4,36 cartons@-2.5,-0.2,78 drum@2.7,0.7 rubble@-1.4,-1.0 m_track@0,-0.6,90 m_drift@0.6,0.4",
+            ["was_post"] = "sandbags@-1.3,-0.3,8 sandbags@1.0,-0.5,-11 jersey@-0.4,1.6,5 barrier@1.9,1.0,34 locker@-2.6,1.0,72 crate_open@0.1,0.5,20 drum@0.9,0.5 bottles@-0.9,0.6 m_stripes@0,-1.2 m_soot@0.6,0.4",
+            ["was_motel"] = "sign_down@0.2,1.3,-5 mattress@-1.7,-0.6,72 mattress@-0.4,-0.7,98 furniture@1.4,-0.7,18 aircon@2.7,0,20 bags@-2.9,0.6 bottles@0.6,-1.6 m_stain@-1,-0.7 m_cracks@0.8,0.4",
+            ["was_relay"] = "dish@-0.2,1.0,22 dish@1.2,0.9,-40 solar@-1.9,0.8,-14 genset@2.7,0.5,74 cable@0.2,-0.4,6 spool@-2.3,-0.7 crate_open@1.4,-0.6,30 m_soot@0.2,0.4 m_drift@0,0",
+            ["was_solar"] = "solar@-1.9,1.0,4 solar@0.1,1.1,-5 solar@2.1,0.9,12 solar@-1.6,-0.4,-8 genset@0.6,-0.5,20 cable@1.6,-0.9,14 bricks@2.6,-0.2 m_soot@0,0.3 m_drift@0.6,-0.3",
+            ["was_cold"] = "locker@-1.4,1.2,4 aircon@0.3,1.2,-10 aircon@1.4,1.1,30 crate_open@-1.2,0,16 bottle_crate@0,0.1,-20 pallet@1.6,-0.4,31 cartons@-2.7,0.4,80 drum@2.7,0.8 m_puddle@0.3,0.2 m_stain@-0.8,-0.4",
+            ["was_halt"] = "rails@-0.2,-0.5,3 sleepers@2.9,0.2,8 wheelset@-1.9,0.9,16 bench@0.1,1.1,4 bench@1.6,1.9,-22 trolley@-2.7,-0.6,40 bricks@0.9,0.5 weeds@-0.8,0.4 m_oil@-1.4,0.3 m_gravel@0,-0.4",
+            ["was_boats"] = "boat@0,0.8,9 nets@-2.6,0.1,80 crab_pots@2.5,0.2,68 planks@0.3,-0.8,14 drum@-2.5,1.5 bucket@1.4,-0.5 weeds@1.8,1.6 m_drift@0,0.4 m_puddle@-0.7,-0.4",
+            ["was_saw"] = "saw_bench@0,0.7,4 logs@-3.0,0.5,82 planks@2.7,0.2,80 chopping@0.6,2.7 tools@-1.0,-1.1,20 drum@2.8,1.9 weeds@1.2,-1.1 m_leaves@-0.6,-0.6 m_drift@0.6,0",
+            ["was_wind"] = "mine_tub@-1.1,0.9,17 mine_tub@0.6,1.0,-28 ore@2.4,0.9,10 spool@-2.6,0.2 rails@-0.2,-0.6,5 pit_props@2.6,-0.9,14 drum@-2.5,1.5 m_track@0,-0.2,90 m_gravel@1.4,0.4",
+            ["was_block"] = "furniture@-1.0,1.0,12 mattress@0.9,0.9,74 aircon@-2.5,0.7,16 trolley@2.4,0.3,32 crate_open@-0.6,-0.4,24 bags@2.2,1.5 bottles@0.7,-0.6 rubble@-2.3,-0.9 m_stain@0.4,0.2 m_cracks@-0.8,0",
+            ["was_camp"] = "lean_to@-0.3,1.2,5 bedroll@-1.2,-0.3,78 crate@1.4,0.7,64 jerrycans@-2.3,0.8,80 tyre@0.9,-0.6 stool@1.8,-0.3,-60 bottles@0,-1.0 litter@-0.8,-1.5 m_soot@0.3,-0.4",
+            ["was_load"] = "pallet_load@-1.1,1.0,14 drums@0.8,1.1 drum@2.1,0.3 sacks@-2.4,-0.1,70 crate_open@0.6,-0.4,-24 crate@-0.7,-0.6,40 tarp@2.6,1.6,20 tyre@1.8,-0.9 m_drift@0,0.2 m_track@0,-0.8,84",
             ["green"] = "trough@-1.1,0.5 trough@1.1,0.5 trough@-2.4,-0.4,90 trough@2.4,-0.4,90 lamp_fine@0,1.0 bench@0,-0.3 m_leaves@0,0",
         };
 
@@ -65,20 +92,26 @@ namespace SecondFace.Core.World
         /// <summary>Lays a group out, where at least three quarters of it find their places.</summary>
         private bool Pitch(string name, float x, float z, float yaw, Theme theme)
         {
-            var parts = Parts[name]; var kinds = parts.Select(p => One(p.Kind)).ToArray(); var looks = parts.Select(_ => _r.Int(0, Looks - 1)).ToArray(); int all = 0, fit = 0;
+            // (the group's own things may be alike)
+            _group = _once.Count; try { return Laid(name, x, z, yaw, theme); } finally { _group = -1; }
+        }
+        private int _group = -1;
+        private bool Laid(string name, float x, float z, float yaw, Theme theme)
+        {
+            var broken = name.StartsWith("was_", StringComparison.Ordinal); var parts = Parts[name]; var kinds = parts.Select(p => One(p.Kind)).ToArray(); var looks = parts.Select(_ => _r.Int(0, Looks - 1)).ToArray(); int all = 0, fit = 0;
             bool At(int k, float dx, float dz, bool dry)
             {
                 var p = parts[k]; float px = x + Px(yaw, p.X + dx, p.Z + dz), pz = z + Pz(yaw, p.X + dx, p.Z + dz);
                 return Put(kinds[k], looks[k], px, pz, yaw + p.Yaw, theme.Colours, Close, dry: dry, roof: kinds[k] is "canopy" or "bulbs");
             }
             _own.Clear();
-            for (var k = 0; k < parts.Length; k++) { if (kinds[k].StartsWith("m_", StringComparison.Ordinal)) continue; all++; if (At(k, 0, 0, true)) fit++; else if (k == 0) return false; }
+            for (var k = 0; k < parts.Length; k++) { if (kinds[k].StartsWith("m_", StringComparison.Ordinal) || broken && kinds[k] is "weeds" or "litter" or "bottles" or "bricks") continue; all++; if (At(k, 0, 0, true)) fit++; else if (k == 0) return false; }
             if (fit < all * 0.75f) return false;
             for (var k = 0; k < parts.Length; k++)
             {
                 if (kinds[k].StartsWith("m_", StringComparison.Ordinal)) { Put(kinds[k], looks[k], x + Px(yaw, parts[k].X, parts[k].Z), z + Pz(yaw, parts[k].X, parts[k].Z), yaw + parts[k].Yaw + R(-12, 12), theme.Colours, 0, over: true); continue; }
                 // (a hand's breadth out of true, no more; what does not fit there, a step on)
-                foreach (var (dx, dz) in new[] { (R(-0.06f, 0.06f), R(-0.06f, 0.06f)), (0.2f, 0f), (-0.2f, 0f), (0f, -0.25f), (0.4f, 0f), (-0.4f, 0f), (0f, 0.25f) }) if (At(k, dx, dz, false)) break;
+                foreach (var (dx, dz) in new[] { (R(-0.06f, 0.06f), R(-0.06f, 0.06f)), (0f, 0f), (0.2f, 0f), (-0.2f, 0f), (0f, -0.25f), (0.4f, 0f), (-0.4f, 0f), (0f, 0.25f) }) if (At(k, dx, dz, false)) break;
             }
             Groups.Add((name, x, z, yaw)); _middles.Add((x, z)); var here = _walk.At(x, z); if (here >= 0) _grouped.Add(_roomAt[here]);
             Turned(x, z, yaw, -2.3f, -1.7f, 2.3f, 1.7f, k => { _pack[k] = true; return true; });
@@ -99,6 +132,7 @@ namespace SecondFace.Core.World
         /// <summary>The groups of a place that is lived in.</summary>
         private void Pitches()
         {
+            if (_was != null) { Former(); return; }
             bool Near(float x, float z, float least) => Groups.Any(g => (g.X - x) * (g.X - x) + (g.Z - z) * (g.Z - z) < least * least);
             bool Any(int k, float x, float z, float yaw, int first = -1)
             {
@@ -122,6 +156,14 @@ namespace SecondFace.Core.World
             foreach (var (hx, hz, most) in rings)
             {
                 var from = R(0, 360); var had = 0;
+                // (and one of them a few steps from where they stand: at a road's end somebody sells water, or keeps watch)
+                var inward = _hearts.Count == 0 ? 0 : (float)(Math.Atan2(_hearts[0].X - hx, _hearts[0].Z - hz) * 180 / Math.PI);
+                if (most < 5 && Themes[_theme].Gate is { } gate) for (var n = 0; n < 60 && had == 0; n++)
+                {
+                    // (before them as they come in, on one side of the way or the other)
+                    float r = 3.9f + n / 12 * 0.5f, a = inward + (n % 2 == 0 ? 1 : -1) * (28 + n % 12 / 2 * 25), x = hx + r * (float)Math.Sin(a * Math.PI / 180), z = hz + r * (float)Math.Cos(a * Math.PI / 180); var k = _walk.At(x, z);
+                    if (k >= 0 && _walk.ZoneAt(k) != 0 && _roomAt[k] < 0 && !Near(x, z, 5.6f) && !Groups.Any(g => g.Name == gate && (g.X - x) * (g.X - x) + (g.Z - z) * (g.Z - z) < 400f) && Pitch(gate, x, z, (float)Math.Round(a / 15) * 15, Themes[_theme])) had = 1;
+                }
                 for (var n = 0; n < 36 && had < most; n++)
                 {
                     var a = from + n * 137.5f;   // (evenly about, in no order)
@@ -131,6 +173,16 @@ namespace SecondFace.Core.World
                         if (Near(x, z, 5.6f)) continue;
                         if (Any(k, x, z, (float)Math.Round(a / 15) * 15, had)) { had++; break; }
                     }
+                }
+            }
+            // (a heart that no group fits round, in a room or a corner, has a small one beside it)
+            foreach (var (hx, hz, _) in rings)
+            {
+                if (Near(hx, hz, 9.6f)) continue; var set = false; var from = R(0, 360);
+                for (var n = 0; n < 90 && !set; n++)
+                {
+                    float r = 2.6f + n * 0.075f, a = from + n * 137.5f, x = hx + r * (float)Math.Sin(a * Math.PI / 180), z = hz + r * (float)Math.Cos(a * Math.PI / 180); var k = _walk.At(x, z); if (k < 0 || _walk.ZoneAt(k) == 0 || At(k).Pitches.Length == 0 || Near(x, z, 5.6f)) continue;
+                    foreach (var name in Smaller) foreach (var turn in new[] { 0, 90, 180, 270 }) if (!set && !Groups.Any(g => g.Name == name && (g.X - x) * (g.X - x) + (g.Z - z) * (g.Z - z) < 400f)) set = Pitch(name, x, z, (float)Math.Round(a / 90) * 90 + turn, At(k));
                 }
             }
             // with their backs to the walls of streets and yards
@@ -154,6 +206,41 @@ namespace SecondFace.Core.World
             }
             // the ground they stand on is trodden hard
             var off = Away(k => _pack[k]); for (var k = 0; k < off.Length; k++) _tread[k] = Math.Min(_tread[k], 0.55f + off[k] * 1.3f);
+        }
+
+        private static readonly string[] Smaller = { "cards", "mending", "corner" };
+
+        /// <summary>What a place was, where nobody lives in it now: a group for each (the ruins beside the roads by their plan).</summary>
+        private static readonly Dictionary<string, string[]> Formerly = new()
+        {
+            ["saltpan"] = L("was_load", "was_camp"), ["signalhill"] = L("was_relay", "was_camp"), ["windpumps"] = L("was_pumps", "was_camp"), ["an_glass"] = L("was_camp"), ["an_kelso"] = L("was_post", "was_depot"), ["an_pemberton"] = L("was_solar", "was_camp"), ["an_saddleback"] = L("was_camp"),
+            ["cistern4"] = L("was_clinic", "was_pumps"), ["an_hall"] = L("was_depot"), ["md_vault"] = L("was_relay"),
+        };
+        private static string[] Was(MapDef map) => map is Quest.RuinMapDef r ? new[] { "was_" + r.Plan } : Formerly.TryGetValue(map.Id, out var w) ? w : null;
+        private readonly string[] _was;
+        /// <summary>What it was, for the tests.</summary>
+        public IReadOnlyList<string> Trades => _was ?? Array.Empty<string>();
+
+        /// <summary>What is left of a ruin's work: one group of it, broken, where whoever comes in sees it; a place of the story has
+        /// two, about its heart. The first that fits, from the middle out.</summary>
+        private void Former()
+        {
+            var spawn = _plan.Markers.Where(m => m.Kind == "spawn").OrderBy(m => m.Id == "start" ? 0 : 1).FirstOrDefault(); if (spawn == null) return;
+            var about = new List<(float X, float Z)>(); var site = _was.Length == 1 && _hearts.Count == 0 || !Landmarks.ContainsKey(_map) && _hearts.Count == 0; if (!site) about.AddRange(_hearts.Take(1)); about.Add((spawn.X, spawn.Z));
+            var life = _plan.Markers.Where(m => m.Kind is "npc" or "talk" or "container").ToList(); float mx = life.Count > 0 ? life.Average(m => m.X) : 0, mz = life.Count > 0 ? life.Average(m => m.Z) : 0;
+            for (var n = 0; n < _was.Length; n++)
+            {
+                var (hx, hz) = about[Landmarks.ContainsKey(_map) ? 0 : (n + (_was.Length == 1 ? about.Count - 1 : 0)) % about.Count]; var done = false; var inner = hx == spawn.X && hz == spawn.Z;   // (where people come in: before them, towards the middle)
+                float ix = mx - hx, iz = mz - hz, il = Math.Max(1f, (float)Math.Sqrt(ix * ix + iz * iz)); ix /= il; iz /= il;
+                var spots = new List<(float D, int K)>(); for (var k = 0; k < _toWay.Length; k++) if ((k % _n + k / _n) % 2 == 0 && _walk.ZoneAt(k) != 0 && !_nothing[k] && _toWay[k] > 1.2f) { var (a, b) = _walk.Middle(k); var d = (float)Math.Sqrt((a - hx) * (a - hx) + (b - hz) * (b - hz)); if (d is > 4f and < 26f && !Groups.Any(g => (g.X - a) * (g.X - a) + (g.Z - b) * (g.Z - b) < 60f)) spots.Add((Math.Abs(d - (inner ? 5.4f : 7f)) + 1.6f * (float)Hash.Hash2(k % _n / 6, k / _n / 6, _seed) + (inner ? 3f * (1f - ((a - hx) * ix + (b - hz) * iz) / d) : 0), k)); }
+                foreach (var (_, k) in spots.OrderBy(q => q.D).ThenBy(q => q.K))
+                {
+                    var (x, z) = _walk.Middle(k); var to = (float)(Math.Atan2(x - hx, z - hz) * 180 / Math.PI);
+                    foreach (var turn in new[] { 0f, 30f, -30f, 65f, -65f, 100f, -100f, 180f }) if (Pitch(_was[n], x, z, to + turn, At(k))) { done = true; break; }
+                    if (done) break;
+                }
+            }
+            var off = Away(k => _pack[k]); for (var k = 0; k < off.Length; k++) _tread[k] = Math.Min(_tread[k], 0.7f + off[k] * 1.5f);
         }
 
         /// <summary>What stands out in the open by itself, more than a stride from any other thing and from every wall. A place has

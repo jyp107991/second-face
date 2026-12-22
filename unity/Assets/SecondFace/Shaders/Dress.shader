@@ -119,7 +119,8 @@ Shader "SecondFace/Dress"
                 input.positionCS = i.positionCS;
                 input.normalWS = normalWS;
                 input.viewDirectionWS = GetWorldSpaceNormalizeViewDir(i.positionWS);
-                input.shadowCoord = TransformWorldToShadowCoord(i.positionWS + normalWS * 0.06);
+                // (the boxes that cast stand a little proud of what they stand for: a step towards the light, or a thing lies in its own shade)
+                input.shadowCoord = TransformWorldToShadowCoord(i.positionWS + normalWS * 0.06 + _MainLightPosition.xyz * 0.2);
                 input.fogCoord = i.more.w;
                 input.bakedGI = SampleSH(normalWS);
                 input.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(i.positionCS);

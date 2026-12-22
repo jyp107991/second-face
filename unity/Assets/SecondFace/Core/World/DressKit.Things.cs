@@ -22,6 +22,8 @@ namespace SecondFace.Core.World
             "bus", "water_tower", "long_table", "hoist", "basin", "car_wreck",
             // (worked ground, quays, the rich quarter: DressKit.Pitches)
             "canopy", "bollard", "trough", "lounge", "lamp_fine", "pergola",
+            // (a place's own landmark, and what says what a ruin was: DressKit.Wrecks)
+            "trailer", "trommel", "forecourt", "tractor", "school_desks", "saw_bench", "pump_set", "sign_down",
         };
 
         private sealed partial class Maker
@@ -48,6 +50,14 @@ namespace SecondFace.Core.World
                     case "lounge": Lounge(); break;
                     case "lamp_fine": LampFine(); break;
                     case "pergola": Pergola(); break;
+                    case "trailer": Trailer(); break;
+                    case "trommel": Trommel(); break;
+                    case "forecourt": Forecourt(); break;
+                    case "tractor": Tractor(); break;
+                    case "school_desks": SchoolDesks(); break;
+                    case "saw_bench": SawBench(); break;
+                    case "pump_set": PumpSet(); break;
+                    case "sign_down": SignDown(); break;
                     case "crate": Crates(_r.Int(1, 3)); break;
                     case "crate_open": Under(0, 0, 0.7f, 0.5f); Open(0, 0, 0, 0.66f, 0.34f, 0.46f); Solid(0, 0.17f, 0, 0.6f, 0.3f, 0.42f, 0, false); break;
                     case "cartons": Cartons(_r.Int(2, 5)); break;
@@ -150,7 +160,7 @@ namespace SecondFace.Core.World
                     case "rails": Rails(); break;
                     case "wheelset":
                         Push(0, 0.42f, 0, Turn.Roll(90)); Cyl(0, -0.75f, 0, 0.42f, 0.09f, 12, Skin.Rust, Own); Cyl(0, 0.66f, 0, 0.42f, 0.09f, 12, Skin.Rust, Own); Cyl(0, -0.9f, 0, 0.07f, 1.8f, 6, Skin.Steel, Iron); Pop();
-                        Under(0, 0, 1.7f, 0.5f); Solid(0, 0.4f, 0, 1.5f, 0.7f, 0.5f); break;
+                        Under(0, 0, 1.7f, 0.5f); foreach (var s in new[] { -1, 1 }) Solid(s * 0.7f, 0.42f, 0, 0.08f, 0.76f, 0.56f, 0, true); Solid(0, 0.42f, 0, 1.4f, 0.1f, 0.1f, 0, true); break;
                     case "ore":
                         Mound(0, 0, R(0.9f, 1.3f), R(0.7f, 1f), R(0.4f, 0.7f), Skin.Rubble, C(0x6a625c));
                         for (var k = 0; k < 9; k++) Chunk(R(-1f, 1f), 0.08f, R(-0.8f, 0.8f), R(0.12f, 0.3f), R(0.1f, 0.22f), R(0.12f, 0.28f), Skin.Concrete, C(0x6a625c));
@@ -489,11 +499,13 @@ namespace SecondFace.Core.World
 
             private void Scrap()
             {
-                Mound(0, 0, 0.8f, 0.6f, 0.2f, Skin.Rust, Own);
+                // (what is long was thrown on one way: bars that lie across one another read as an X from above)
+                Mound(0, 0, 0.8f, 0.6f, 0.2f, Skin.Rust, Own); var lie = R(0, 360);
                 for (var k = _r.Int(7, 12); k > 0; k--)
                 {
-                    Push(R(-0.7f, 0.7f), R(0.08f, 0.35f), R(-0.5f, 0.5f), Turn.Yaw(R(0, 360)) * Turn.Roll(R(-28, 28)));
-                    switch (_r.Int(0, 4))
+                    var what = _r.Int(0, 4); var bar = what is 2 or 4;
+                    Push(R(-0.7f, 0.7f), R(0.08f, 0.35f), R(-0.5f, 0.5f), Turn.Yaw(bar ? lie + R(-8, 8) : R(0, 360)) * Turn.Roll(bar ? R(-9, 9) : R(-28, 28)));
+                    switch (what)
                     {
                         case 0: Box(0, 0, 0, R(0.4f, 0.9f), 0.02f, R(0.3f, 0.6f), Pick(Skin.Scrap, Skin.Rust), Own, 1, false, true); break;
                         case 1: Box(0, 0, 0, R(0.4f, 0.8f), 0.02f, R(0.3f, 0.6f), Skin.Paint, Shade(Pick(Drums), 0.85f), 1, false, true); break;
@@ -510,7 +522,7 @@ namespace SecondFace.Core.World
             private void PoleDown()
             {
                 var l = R(4f, 6f); Push(0, 0.11f, 0, Turn.Roll(-90)); Cyl(0, -l / 2, 0, 0.1f, l, 7, Skin.Bark, C(0x8a7258)); Pop();
-                Push(l * 0.36f, 0.1f, 0, Turn.Yaw(R(-15, 15))); Box(0, 0, 0, 0.1f, 0.1f, 1.7f, Skin.Planks, C(0x7a6450)); Pop();
+                Push(l * 0.36f, 0.1f, 0.62f, Turn.Yaw(R(-15, 15))); Box(0, 0, 0, 0.1f, 0.1f, 1.15f, Skin.Planks, C(0x7a6450)); Pop();   // (half its crossarm)
                 for (var c = 0; c < 3; c++) { var z = -0.7f + c * 0.7f; Tube(new[] { (l * 0.36f, 0.15f, z), (l * 0.1f, 0.03f, z * 1.5f + R(-0.4f, 0.4f)), (-l * 0.2f, 0.02f, z * 1.8f + R(-0.5f, 0.5f)), (-l * 0.5f, 0.02f, z * 1.2f + R(-0.8f, 0.8f)) }, 0.013f, 3, Skin.Plain, Dark); }
                 Under(0, 0, l, 0.4f); Solid(0, 0.1f, 0, l * 0.96f, 0.16f, 0.16f, 0, false);
             }
@@ -1045,7 +1057,7 @@ namespace SecondFace.Core.World
             {
                 foreach (var x in new[] { -0.55f, 0.55f }) { Pole(x, 0, 0.3f, x, 0.75f, 0.3f, 0.02f, Skin.Steel, Pale, 4); Pole(x, 0, -0.35f, x, 0.3f, -0.35f, 0.02f, Skin.Steel, Pale, 4); }
                 Push(0, 0.55f, 0, Turn.Pitch(-32)); Box(0, 0, 0, 1.6f, 0.04f, 0.95f, Skin.Steel, Pale, 1, false, true); for (var i = 0; i < 4; i++) for (var j = 0; j < 2; j++) Box(-0.585f + i * 0.39f, 0.022f, -0.225f + j * 0.45f, 0.37f, 0.012f, 0.42f, Skin.Plain, Shade(C(0x1e2f4a), R(0.85f, 1.15f))); Pop();
-                Tube(new[] { (0.5f, 0.3f, 0.3f), (0.6f, 0.02f, 0.35f), (1f, 0.02f, 0.4f) }, 0.012f, 3, Skin.Plain, Dark); Under(0, 0, 1.5f, 0.9f, 0.5f); Solid(0, 0.5f, 0, 1.45f, 0.4f, 0.75f, 0, true);
+                Tube(new[] { (0.5f, 0.3f, 0.3f), (0.6f, 0.02f, 0.35f), (1f, 0.02f, 0.4f) }, 0.012f, 3, Skin.Plain, Dark); Under(0, 0, 1.5f, 0.9f, 0.5f); foreach (var k in new[] { -1, 0, 1 }) Solid(0, 0.43f + k * 0.165f, k * 0.27f, 1.5f, 0.06f, 0.27f, 0, true);
             }
 
             private void Dish()

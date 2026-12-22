@@ -195,8 +195,8 @@ md_stacks_9 = {
         {'id': 'start', 'x': 23, 'y': 22, 'facing': 0}, {'id': 'stair_down', 'x': 23, 'y': 22, 'facing': 0}, {'id': 'stair_up', 'x': 23, 'y': 22, 'facing': 0}, {'id': 'flat', 'x': 38, 'y': 14, 'facing': 1},
     ],
     'exits': [
-        {'x': 21, 'y': 17, 'w': 2, 'h': 3, 'to': {'location': 'md_stacks', 'spawn': 'from_floor'}, 'label': 'Down: nine floors to the lobby'},
-        {'x': 24, 'y': 17, 'w': 2, 'h': 3, 'to': {'location': 'md_stacks_roof', 'spawn': 'stair_top'}, 'label': 'Up: the roof'},
+        {'x': 21, 'y': 17, 'w': 1, 'h': 3, 'to': {'location': 'md_stacks', 'spawn': 'from_floor'}, 'label': 'Down: nine floors to the lobby'},
+        {'x': 26, 'y': 17, 'w': 1, 'h': 3, 'to': {'location': 'md_stacks_roof', 'spawn': 'stair_top'}, 'label': 'Up: the roof'},
     ],
     'talk': {
         'st9_board': {'dialogue': 'd_st9_board', 'name': 'Nine\'s board'},

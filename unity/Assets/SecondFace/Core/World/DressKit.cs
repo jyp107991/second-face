@@ -130,7 +130,16 @@ namespace SecondFace.Core.World
             public readonly List<Solid> Solids = new();
             public readonly List<Blot> Blots = new();
             public readonly List<Pool> Pools = new();
+            /// <summary>What is long and thin in it (boards, beams, poles; no wires), where that is asked for.</summary>
+            public List<Beam> Beams;
             public int Triangles => (I.Count + CutI.Count) / 3;
+        }
+
+        /// <summary>A board, a beam or a pole from end to end, and half its thickness.</summary>
+        public readonly struct Beam
+        {
+            public readonly float X0, Y0, Z0, X1, Y1, Z1, R;
+            public Beam(float x0, float y0, float z0, float x1, float y1, float z1, float r) { X0 = x0; Y0 = y0; Z0 = z0; X1 = x1; Y1 = y1; Z1 = z1; R = r; }
         }
 
         /// <summary>One thing put down: its kind, its place, its turn, and the seed everything about it comes from.</summary>
@@ -183,6 +192,30 @@ namespace SecondFace.Core.World
 
         /// <summary>A thing's reach from its middle, its height, its triangles, and whether it is walked round (for the planner
         /// and the tests).</summary>
+        /// <summary>What stands on crossed braces: the only things in which boards cross.</summary>
+        public static readonly HashSet<string> Braced = new() { "water_tower", "hoist" };
+
+        /// <summary>Where two boards, beams or poles of a thing lie across one another in an X: they touch well inside both, at a
+        /// slant, or squarely and by themselves (many squarely over many are joinery: a pallet, a stack; so is what crosses an upright: a
+        /// window, a frame). What is braced has its braces (<see cref="Braced"/>).</summary>
+        public static List<(float X, float Y, float Z)> Crosses(in Thing t)
+        {
+            var m = new Made { Beams = new List<Beam>() }; Make(t, m); var at = new List<(float, float, float)>(); var b = m.Beams; var square = new List<(int I, int J, (float, float, float) At)>(); var times = new int[b.Count];
+            for (var i = 0; i < b.Count; i++)
+                for (var j = i + 1; j < b.Count; j++)
+                {
+                    Beam p = b[i], q = b[j]; double ux = p.X1 - p.X0, uy = p.Y1 - p.Y0, uz = p.Z1 - p.Z0, vx = q.X1 - q.X0, vy = q.Y1 - q.Y0, vz = q.Z1 - q.Z0, wx = p.X0 - q.X0, wy = p.Y0 - q.Y0, wz = p.Z0 - q.Z0;
+                    double a = ux * ux + uy * uy + uz * uz, c = vx * vx + vy * vy + vz * vz, e = ux * vx + uy * vy + uz * vz, d = ux * wx + uy * wy + uz * wz, f = vx * wx + vy * wy + vz * wz, den = a * c - e * e;
+                    var cos = Math.Abs(e) / Math.Sqrt(a * c); if (cos > 0.94) continue;   // (within 20° of one line)
+                    double s = (e * f - c * d) / den, r = (a * f - e * d) / den; if (s < 0.14 || s > 0.86 || r < 0.14 || r > 0.86) continue;
+                    double x = wx + s * ux - r * vx, y = wy + s * uy - r * vy, z = wz + s * uz - r * vz;
+                    if (x * x + y * y + z * z >= (p.R + q.R + 0.06) * (p.R + q.R + 0.06)) continue;
+                    var here = ((float)(p.X0 + s * ux), (float)(p.Y0 + s * uy), (float)(p.Z0 + s * uz)); if (cos > 0.09) at.Add(here); else if (Math.Max(uy * uy / a, vy * vy / c) < 0.7) { square.Add((i, j, here)); times[i]++; times[j]++; }
+                }
+            foreach (var (i, j, here) in square) if (times[i] == 1 && times[j] == 1) at.Add(here);
+            return at;
+        }
+
         public static (float Radius, float Height, int Triangles, bool Blocks) Measure(string kind, int seed = 1)
         {
             var m = new Made();
@@ -307,6 +340,7 @@ namespace SecondFace.Core.World
             private void Box(float x, float y, float z, float sx, float sy, float sz, Skin skin, Rgb tint, float taper = 1, bool along = false, bool bottom = false)
             {
                 float hx = sx / 2, hy = sy / 2, hz = sz / 2, m = Skins[(int)skin].Metres;
+                if (_m.Beams != null) { if (sx >= sy && sx >= sz) Beamed(x - hx, y, z, x + hx, y, z, Math.Max(sy, sz)); else if (sy >= sz) Beamed(x, y - hy, z, x, y + hy, z, Math.Max(sx, sz)); else Beamed(x, y, z - hz, x, y, z + hz, Math.Max(sx, sy)); }
                 float u0 = R(0, 1), v0 = R(0, 1);
                 void Face(float nx, float ny, float nz, float tx, float ty, float tz, (float X, float Y, float Z) a, (float X, float Y, float Z) b, (float X, float Y, float Z) c, (float X, float Y, float Z) d, float w, float h)
                 {
@@ -327,6 +361,7 @@ namespace SecondFace.Core.World
             /// that deep, with its bottom.</summary>
             private void Lathe(float x, float y, float z, (float R, float Y)[] rings, int sides, Skin skin, Rgb tint, bool cap = true, float open = 0, Rgb? inside = null)
             {
+                if (_m.Beams != null) Beamed(x, y + rings[0].Y, z, x, y + rings[^1].Y, z, 2 * rings[0].R);
                 float m = Skins[(int)skin].Metres, round = 2 * (float)Math.PI * rings[0].R / m, u0 = R(0, 1), turn = R(0, 1);
                 (float C, float S) Round(int s) { var t = (s + turn) * 2 * Math.PI / sides; return ((float)Math.Cos(t), (float)Math.Sin(t)); }
                 var prev = -1;
@@ -363,12 +398,20 @@ namespace SecondFace.Core.World
                 for (var s = 0; s < sides; s++) Quad(false, low + s + 1, lip + s + 1, lip + s, low + s);
             }
 
+            private void Beamed(float x0, float y0, float z0, float x1, float y1, float z1, float thick)
+            {
+                float l = (float)Math.Sqrt((x1 - x0) * (x1 - x0) + (y1 - y0) * (y1 - y0) + (z1 - z0) * (z1 - z0)); if (l < 0.6f || thick > 0.36f || thick < 0.03f || l < thick * 4) return;
+                var (ax, ay, az) = _t.Go(x0 * _scale, y0 * _scale, z0 * _scale); var (bx, by, bz) = _t.Go(x1 * _scale, y1 * _scale, z1 * _scale);
+                _m.Beams.Add(new Beam(_x + ax, _y + ay, _z + az, _x + bx, _y + by, _z + bz, thick * _scale / 2));
+            }
+
             private void Cyl(float x, float y, float z, float r, float h, int sides, Skin skin, Rgb tint, bool cap = true) => Lathe(x, y, z, new[] { (r, 0f), (r, h) }, sides, skin, tint, cap);
 
             /// <summary>A tube through points.</summary>
             private void Tube((float X, float Y, float Z)[] p, float r, int sides, Skin skin, Rgb tint)
             {
                 var m = Skins[(int)skin].Metres; float run = 0; var prev = -1;
+                if (_m.Beams != null && p.Length == 2) Beamed(p[0].X, p[0].Y, p[0].Z, p[1].X, p[1].Y, p[1].Z, 2 * r);
                 for (var k = 0; k < p.Length; k++)
                 {
                     var a = p[Math.Max(0, k - 1)]; var b = p[Math.Min(p.Length - 1, k + 1)];
