@@ -4,6 +4,7 @@ import {
   A3_OPEN, ASH, ASH_REFUSED, ASH_WITH_UNWRITTEN, GUILD_IN_PLAY, HALE, HALE_HERE, HOUNDS_IN_PLAY, ILYA, IN, KES, LOWE_DEAD, MASON_DEAD, MASON_EXILED,
   MASON_SCARRED, NINE, ODILE, OPENFIELD, ORME, PETRA, PETRA_DEAD, PETRA_DOWN, PETRA_KNIFE, PETRA_TAKEN, SARR_DEAD, TAMSIN, WREN,
 } from '../world/a3_conds';
+import { payFirst } from './first';
 
 /**
  * Knock at night (B6g, Act 3 beat 20a–20b): the forces camped round the home hamlet besides the column. Written whole over
@@ -88,10 +89,11 @@ const LAMP = (lead: string): Effect[] => UW_OUT('stopped', 'lamp', 'At Knock I t
 const BURN: Effect[] = UW_OUT('burning', 'let', 'At Knock I told the Unwritten I would not stand in their way, and they went down the grate to burn the Cistern\'s count.', [
   A(TAMSIN, -20), A(ODILE, -10), A(NINE, -10), A(WREN, -5), A(KES, -5), A(ILYA, -5), A(ASH, -5),
 ]);
-const DRAW = (who: 'petra' | 'juniper'): Effect[] => [
-  { set: 'a3_uw_fight', value: who }, { rep: { faction: 'choir', respect: -15, fear: 5 } }, A(ASH, -10), A(TAMSIN, 3), A(NINE, -2),
+const DRAW = (who: 'petra' | 'juniper'): Effect[] => [{ set: 'a3_uw_fight', value: who }, { event: 'combat' }];
+/** (What drawing on them is taken for, the first time.) */
+const DREW: Effect[] = [
+  { rep: { faction: 'choir', respect: -15, fear: 5 } }, A(ASH, -10), A(TAMSIN, 3), A(NINE, -2),
   { decision: { id: 'a3_uw_fight', text: 'At Knock I drew on the Unwritten at the apron in the dark rather than let them burn the Cistern\'s count.' } },
-  { event: 'combat' },
 ];
 /** Set by the map's after-trigger once the three are down. */
 export const UW_FOUGHT: Effect[] = [
@@ -372,7 +374,7 @@ function uwNodes(L: Lead): Record<string, NodeDef> {
       again: `${name} waits, watching your hand.`,
       interject: [{ companion: ASH, text: '"Don\'t," Ash says. "Friend. Don\'t be first." He has not moved toward his shotgun. He will not.' }],
       options: [
-        { id: id('draw.yes'), text: '(Draw.)', effects: DRAW(P ? 'petra' : 'juniper'), exit: true },
+        ...payFirst({ id: id('draw.yes'), text: '(Draw.)', effects: DRAW(P ? 'petra' : 'juniper'), exit: true }, DREW, 'a3_uw_fight'),
         { id: id('draw.no'), text: '(Not like this.)', next: n('hub') },
       ],
     },

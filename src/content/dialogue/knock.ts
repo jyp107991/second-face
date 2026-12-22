@@ -285,7 +285,7 @@ export const d_kn_grille: DialogueDef = {
       again: 'Go on, then. What else? I\'ve got all morning. I\'ve got all of every morning.',
       options: [
         { id: 'tam.sky', text: 'White at the edges. Dust coming up from the south. A hawk.', if: { not: { flag: 'kn_tamsin_morning' } }, next: 'sky' },
-        { id: 'tam.riddle', text: 'Give me a riddle, then.', if: { not: { seen: 'tam.riddle' } }, next: 'riddle' },
+        { id: 'tam.riddle', text: 'Give me a riddle, then.', if: { all: [{ not: { seen: 'tam.riddle' } }, { not: { any: [{ seen: 'tam.riddle.mother' }, { seen: 'tam.riddle.you' }, { seen: 'tam.riddle.knock' }] } }] }, next: 'riddle' },
         { id: 'tam.inside', text: 'How is it in there? Really?', next: 'inside', once: true },
         { id: 'tam.pell', text: 'Is Pell there? I need to ask about Afua\'s boy.', if: { not: { flag: 'pell_met' } }, next: 'pell_boy' },
         { text: 'I\'ve the hatch to do. Later, Tam.', exit: true },
@@ -294,7 +294,7 @@ export const d_kn_grille: DialogueDef = {
     sky: {
       text: 'A hawk. I\'ve read about hawks. Do they look down at you? I\'d look down at you. I\'d circle you for an hour and then go eat a lizard.' + ' She laughs; somebody behind her tells her to keep it down. "That was Teague. Teague says a hawk is a bird that hasn\'t learned its place."',
       effects: [{ set: 'kn_tamsin_morning' }, { approval: { companion: 'npc_c9_03', by: 5 } }, { learn: 'tamsin_restless' }],
-      options: [{ text: 'Your turn. Riddle.', next: 'riddle' }, { text: 'Later, Tam.', exit: true }],
+      options: [{ text: 'Your turn. Riddle.', if: { not: { any: [{ seen: 'tam.riddle.mother' }, { seen: 'tam.riddle.you' }, { seen: 'tam.riddle.knock' }] } }, next: 'riddle' }, { text: 'Later, Tam.', exit: true }],
     },
     riddle: {
       text: '"Right. I have no face and everyone knows my voice. I keep you alive and you thank me every week and you have never seen me. What am I?" A pause. "And before you say MOTHER — I\'m lying about one of those things. Which one?"',

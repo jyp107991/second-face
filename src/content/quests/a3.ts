@@ -298,7 +298,7 @@ export const q_a3_platform: QuestDef = {
 
 const PNR = F('a3_pnr'), SASH = F('a3_sash'), END = F('a3_end');
 export const q_a3_spire: QuestDef = {
-  id: 'q_a3_spire', title: 'Public Steps Reopen', act: 'a3', critical: true, start: 'close', xp: 1000,
+  id: 'q_a3_spire', title: 'Public Steps Reopen', act: 'a3', critical: true, start: 'close',
   routes: [
     // the Plan needs nothing but the steps climbed (worn: sign; refused: walk out); the rest need their gate's keys (B6q: the
     // vault's desk offers exactly the ways held, and the sash decides the worn ones at the steps)
@@ -324,6 +324,8 @@ export const q_a3_spire: QuestDef = {
       next: [{ if: END, stage: 'begun' }, { if: SASH, stage: 'vault' }],
     },
     vault: {
+      // the quest's experience comes here, for the climb: what follows is the ending, and a level gained after it is of no use
+      onEnter: [{ xp: 1000 }],
       journal: 'Under the Spire\'s foot, down a stair from the steel door: the Vault of Accounts, the racks that keep them humming one note, and the voice that has been speaking to me since Knock, waiting at the far end of the aisle by an oak desk. It will answer anything. It will wait as long as I like. What I do down here is the end of it.',
       objectives: [
         // B6q: heard out in the hall (optional), then the choice at the desk

@@ -547,12 +547,12 @@ const NODES: Record<string, NodeDef> = {
     text: 'There is a stack of blank charts in front of Pell that was not there a minute ago; Effie fetched them from the clinic without being asked. "So," he says. "I have never lied on one of these. I ticked no once, and it was true, and a child went off the count for good. I don\'t know what a lie does." He picks up his pen and does not uncap it. "What do I write?"',
     again: '"What do I write?" Pell says, the pen still capped.',
     options: [
-      { id: 'ring.pell.aide', text: 'You taught me to splint a leg through a grille. Trust me once more. Tick no, sixty times.', if: { origin: 'clinic_aide' }, effects: PELL_UNFIT, next: 'pell_unfit' },
+      { id: 'ring.pell.aide', text: 'You taught me to splint a leg through a grille. Trust me once more. Tick no, sixty times.', if: { all: [{ origin: 'clinic_aide' }, NOT(F('a3_pell'))] }, effects: PELL_UNFIT, next: 'pell_unfit' },
       {
-        id: 'ring.pell.unfit', text: 'Tick no. Sixty times. Half of it\'s true, and the other half is the city\'s own word turned round on it.', if: NOT({ origin: 'clinic_aide' }),
+        id: 'ring.pell.unfit', text: 'Tick no. Sixty times. Half of it\'s true, and the other half is the city\'s own word turned round on it.', if: { all: [NOT({ origin: 'clinic_aide' }), NOT(F('a3_pell'))] },
         check: { skill: 'speech', dc: 40, mods: PELL_MODS }, effects: PELL_UNFIT, next: 'pell_unfit', fail: 'pell_refused', failEffects: PELL_REFUSED,
       },
-      { id: 'ring.pell.fit', text: 'Write what\'s true.', effects: PELL_FIT, next: 'pell_fit' },
+      { id: 'ring.pell.fit', text: 'Write what\'s true.', if: NOT(F('a3_pell')), effects: PELL_FIT, next: 'pell_fit' },
       { text: '(Not yet.)', if: NOT(VOTED), next: 'hub' },
       { text: '(Not yet.)', if: VOTED, next: 'after' },
     ],

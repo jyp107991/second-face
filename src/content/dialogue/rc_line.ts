@@ -1,6 +1,7 @@
 import type { DialogueDef, NodeDef, OptionDef } from '../../engine/dialogue/dialogue';
 import type { Cond, Effect } from '../../engine/world/logic';
 import { WORLD_MAP } from '../world/map';
+import { payFirst } from './first';
 
 /**
  * The Rail Corridor (B5a): the Line as transport and the corridor's roads. Every stop's ticket point is one service tree
@@ -158,8 +159,8 @@ export const d_rc_board_yd = lineBoard('d_rc_board_yd', 'depot', 'narrator',
       text: 'The driver looks you over from the cab step. "A pair of hands that can read a gauge, or a pair of eyes and a rifle for the cuttings. Either rides free. Neither rides if it\'s useless."',
       again: '"Gauges or a rifle."',
       options: [
-        { id: 'yd.foot.gauges', text: '(Read the gauges for him.)', check: { skill: 'mechanics', dc: 35 }, effects: [{ set: 'rc_free_ride' }, { xp: 20 }], next: 'foot_ok', fail: 'foot_no' },
-        { id: 'yd.foot.rifle', text: '(Ride as his eyes at the cuttings.)', check: { skill: 'firearms', dc: 35 }, effects: [{ set: 'rc_free_ride' }, { xp: 20 }], next: 'foot_ok', fail: 'foot_no' },
+        ...payFirst({ id: 'yd.foot.gauges', text: '(Read the gauges for him.)', check: { skill: 'mechanics', dc: 35 }, effects: [{ set: 'rc_free_ride' }], next: 'foot_ok', fail: 'foot_no' }, [{ xp: 20 }], 'rc_footplate_done'),
+        ...payFirst({ id: 'yd.foot.rifle', text: '(Ride as his eyes at the cuttings.)', check: { skill: 'firearms', dc: 35 }, effects: [{ set: 'rc_free_ride' }], next: 'foot_ok', fail: 'foot_no' }, [{ xp: 20 }], 'rc_footplate_done'),
         { text: 'Never mind.', next: 'board' },
       ],
     },

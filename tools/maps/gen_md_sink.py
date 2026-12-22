@@ -199,7 +199,7 @@ md_sink = {
         {'def': 'npc_sk_02', 'x': 39, 'y': 46, 'facing': 3, 'if': {'not': {'flag': 'sk_flooded'}}},
         {'def': 'npc_sk_02', 'id': 'npc_sk_02_table', 'x': 34, 'y': 47, 'facing': 1, 'if': {'flag': 'sk_flooded'}},
         # the Court's old copyist, come down to see her own name on the wall when her book went to the catalogue (B3.11)
-        {'def': 'npc_ar_04', 'id': 'npc_ar_04_tally', 'x': 19, 'y': 3, 'facing': 0, 'schedule': [], 'if': {'flag': 'ca_squatter', 'eq': 'catalogued'}},
+        {'def': 'npc_ar_04', 'id': 'npc_ar_04_tally', 'x': 19, 'y': 3, 'facing': 0, 'schedule': [{'from': 21, 'to': 7, 'activity': 'away'}], 'if': {'flag': 'ca_squatter', 'eq': 'catalogued'}},
         {'def': 'npc_sk_03', 'x': 9, 'y': 24, 'facing': 1},
         {'def': 'npc_sk_04', 'x': 21, 'y': 3, 'facing': 2},
         {'def': 'npc_sk_05', 'x': 55, 'y': 47, 'facing': 3},

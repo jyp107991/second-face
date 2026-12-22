@@ -5,6 +5,7 @@ import {
   MOTHER_DARK, NINE, NINE_CONSCIENCE, NINE_KEEPER_CITY, NINE_KEEPER_PLAYER, NINE_KEEPER_SELF, ODILE, ORME, ORME_HERE, RESERVE_STAYED, REYES,
   STRUCK_CLAIMED, TAM_CAN_STAND, TAMSIN, TEAGUE_LEADS, WREN,
 } from '../world/a3_conds';
+import { payFirst } from './first';
 
 /**
  * The door (B6j, Act 3 beat 20e). The column comes down the lane to Knock's apron and holds at the yellow line, and the city's
@@ -321,7 +322,7 @@ const NODES: Record<string, NodeDef> = {
       { id: 'door.sign', text: '(Take the guild\'s paper out of your pack.)', if: ALL(PAPER, F('a3_guild_in'), NOT(RING_CITY)), next: 'sold_warn' },
       { id: 'door.order', text: 'Carry on, Captain.', if: NOT(RING_CITY), next: 'order_warn' },
       { id: 'door.consent', text: 'They\'ve voted to come with you. On their own feet.', if: RING_CITY, next: 'consent' },
-      { id: 'door.fight', text: '(Break the column.)', if: NOT(RING_CITY), next: 'fight_warn' },
+      { id: 'door.fight', text: '(Break the column.)', if: { all: [NOT(RING_CITY), NOT(F('a3_door_fight'))] }, next: 'fight_warn' },
       { id: 'door.later', text: '(Not yet.)', exit: true, repeat: true },
     ],
   },
@@ -692,7 +693,7 @@ const NODES: Record<string, NodeDef> = {
         id: 'door.force.sold', text: '(Give the word.) Force it.', if: WORD('sold'),
         effects: [...SOLD_FX, ...FORCED_FX], next: 'forced',
       },
-      { id: 'door.force.no', text: 'No. Not over her.', effects: [{ set: 'a3_door_word', value: false }, A(NINE, 3)], next: 'relent' },
+      ...payFirst({ id: 'door.force.no', text: 'No. Not over her.', effects: [{ set: 'a3_door_word', value: false }], next: 'relent' }, [A(NINE, 3)], 'a3_force_refused'),
     ],
   },
   relent: {
@@ -978,7 +979,7 @@ const NODES: Record<string, NodeDef> = {
     ],
     options: [
       {
-        id: 'door.fight.go', text: '(Draw.)',
+        id: 'door.fight.go', text: '(Draw.)', if: NOT(F('a3_door_fight')),
         effects: [{ set: 'a3_door_fight' }, { rep: { faction: 'wardens', respect: -25, fear: 10 } }, MEM(LOWE, 'a3_drawn_on', -50, 100),
           A(NINE, -15), A(ASH, -10), A(ILYA, -3), A(ODILE, -5), A(TAMSIN, 5), A(WREN, 3), A(KES, 2),
           { decision: { id: 'a3_door_fight', text: 'At the Cistern\'s door I drew on the city\'s column, in front of Knock.' } }],

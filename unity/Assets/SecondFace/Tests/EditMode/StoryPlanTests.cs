@@ -94,7 +94,7 @@ namespace SecondFace.Tests
         public void Made()
         {
             var story = int.Parse(Environment.GetEnvironmentVariable("SF_STORY_PLAN") ?? "1");
-            var run = int.Parse(Environment.GetEnvironmentVariable("SF_STORY_RUN") ?? (story == 1 ? "1" : "6"));
+            var run = int.Parse(Environment.GetEnvironmentVariable("SF_STORY_RUN") ?? (story == 1 ? "1" : "5"));
             var builds = ContentFixture.Db().Table("builds")["reference"].OfType<JObject>().ToList(); var world = Layout();
             var plan = StoryPlan.Make(run, builds[(run - 1) % builds.Count], world, Console.WriteLine, story == 1 ? null : StoryPlan.Read(File.ReadAllText(PlanPath(1))).Closes);
             Assert.That(plan, Is.Not.Null, "a story that comes to its end when it is cut down");

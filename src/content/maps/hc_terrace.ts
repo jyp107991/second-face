@@ -1807,7 +1807,13 @@ export const hc_terrace: MapDef = {
       x: 32,
       y: 17,
       facing: 3,
-      schedule: [],
+      schedule: [
+        {
+          from: 21,
+          to: 6,
+          activity: "away"
+        }
+      ],
       if: {
         flag: "hc_funicular",
         eq: "stayed"
@@ -1819,7 +1825,13 @@ export const hc_terrace: MapDef = {
       x: 34,
       y: 17,
       facing: 3,
-      schedule: [],
+      schedule: [
+        {
+          from: 20,
+          to: 8,
+          activity: "away"
+        }
+      ],
       if: {
         flag: "hc_chair",
         eq: "retired"
@@ -1831,7 +1843,13 @@ export const hc_terrace: MapDef = {
       x: 38,
       y: 20,
       facing: 2,
-      schedule: [],
+      schedule: [
+        {
+          from: 22,
+          to: 6,
+          activity: "away"
+        }
+      ],
       if: {
         flag: "hc_lawal",
         eq: "free"

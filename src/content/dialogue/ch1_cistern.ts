@@ -190,7 +190,7 @@ export const d_c9_ines: DialogueDef = {
     },
     armed_no: { text: 'We have eleven rifles for sixty people, and nobody has fired one in a generation. No. Find what you need out there — I suspect it\'s full of rifles.', options: [{ text: 'Fine.', exit: true }] },
     after: { text: 'Go carefully. Write. And if you find the people who sent him — be polite until you can\'t.', again: 'You\'re still inside, {name}. The door won\'t keep forever, and neither will I.', options: [
-        { id: 'ines.seed', text: 'Factor Pike at Shale would pay the Cistern a fortune for viable seed.', if: { quest: 'q_a1_seed', status: 'active' }, next: 'seed' },
+        { id: 'ines.seed', text: 'Factor Pike at Shale would pay the Cistern a fortune for viable seed.', if: { all: [{ quest: 'q_a1_seed', status: 'active' }, { not: { knows: 'seed_from_ines' } }] }, next: 'seed' },
        { text: 'I will.', exit: true }] },
     seed: {
       text: '"The bank is the ring\'s. It is not mine to sell and it is not the guild\'s to buy." She lets that stand. Then, more quietly: "It is also ninety years old and has never been under a sky. If it went into the ground somewhere with sun on it, I would call that the bank doing what it was built to do."',

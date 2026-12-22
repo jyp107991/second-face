@@ -660,7 +660,13 @@ export const ds_rigs: MapDef = {
       x: 34,
       y: 25,
       facing: 2,
-      schedule: [],
+      schedule: [
+        {
+          from: 22,
+          to: 6,
+          activity: "away"
+        }
+      ],
       if: {
         flag: "ds_court",
         eq: "written"

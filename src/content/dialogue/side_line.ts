@@ -226,7 +226,7 @@ const d_sq_perrine: DialogueDef = {
 
 // ---------------------------------------------------------------- West Halt: Number Two Road
 
-const rdEnd = (v: string, text: string, ...more: Effect[]): Effect[] => [{ set: 'rc_ballast', value: v }, TEL('rc_ballast', text), ...more];
+const rdEnd = (v: string, text: string, ...more: Effect[]): Effect[] => [{ set: 'rc_ballast', value: v }, TEL('rc_ballast', text), { xp: 60 }, ...more];
 const NAMED = rdEnd('named', 'I stopped the Line for an hour at West Halt and read out who was under Number Two Road, and who put them there.',
   { news: { tag: 'rc_ballast', text: 'the Line stood still for an hour while they buried the gang that built it', valence: 14, size: 3, at: 'west_halt' } }, { memory: { npc: 'npc_rc_10', tag: 'read_his_too', valence: 20, strength: 90 } });
 const BURIED = rdEnd('quiet', 'I buried eleven people at West Halt by lamplight, and told nobody who they were.',
@@ -411,7 +411,6 @@ export const LINE_LAYS: Lay[] = [
       sq_decide: {
         text: `He puts his rag down and stands there with his arms hanging. You tell him. Gang Number One, forty-four of them, that walked up from the delta with their own tools and put back every rail he has ever tightened. The eleven nights. The crate of carbines. You tell him that there were nine men on the platform, and that Halina's register has the receipt they signed, and he says, before you can, "Colm Fahy had the watch." You nod. "Aye," says Eamon. "He would have." He looks toward the siding. "He never lost a night's sleep on that side of the house. He couldn't. He slept in the kitchen. All my life he slept in the kitchen, sitting up." He turns round. "Well, you've done the knowing. Now what?"`,
         again: `"He slept in the kitchen."`,
-        effects: [{ xp: 60 }],
         interject: [{ companion: ASH, text: `"I'll tell you what he'd have wanted," says Ash. "I'm in a position to know. He'd have wanted somebody to find it while he was living, and shout it down the street, so that he could stop holding the door." He has never sounded less like a man of the Choir. "I had that done for me. It was the worst hour of my life, and I've slept since."`, effects: [A(ASH, 5), { learn: 'sq_ash_speaks' }] }],
         options: [
           {

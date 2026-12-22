@@ -280,10 +280,10 @@ A3_NPCS = [
     {'def': 'npc_a3_g18', 'x': 44, 'y': 34, 'facing': 3, 'schedule': [], 'if': {'all': [COLUMN_HERE, {'flag': 'a3_ally_dogs'}]}},
     # (B6k) after an opened door, the residents out on the apron and the slope (the rest of the sixty are the runtime's crowd):
     # Ines at the apron's edge, Wes facing south for rain, Ola at Afua's goat pen, Effie at the head of the lane
-    {'def': 'npc_c9_01', 'id': 'npc_c9_01_apron', 'x': 26, 'y': 38, 'facing': 0, 'dialogue': 'd_a3_ap_ines', 'schedule': [], 'if': OPENED},
-    {'def': 'npc_c9_r2', 'id': 'npc_c9_r2_apron', 'x': 30, 'y': 40, 'facing': 2, 'dialogue': 'd_a3_ap_wes', 'schedule': [], 'if': OPENED},
-    {'def': 'npc_c9_r1', 'id': 'npc_c9_r1_apron', 'x': 15, 'y': 37, 'facing': 3, 'dialogue': 'd_a3_ap_ola', 'schedule': [], 'if': OPENED},
-    {'def': 'npc_c9_r4', 'id': 'npc_c9_r4_apron', 'x': 27, 'y': 7, 'facing': 0, 'dialogue': 'd_a3_ap_effie', 'schedule': [], 'if': OPENED},
+    {'def': 'npc_c9_01', 'id': 'npc_c9_01_apron', 'x': 26, 'y': 38, 'facing': 0, 'dialogue': 'd_a3_ap_ines', 'schedule': [{'from': 22, 'to': 5, 'activity': 'away'}], 'if': OPENED},
+    {'def': 'npc_c9_r2', 'id': 'npc_c9_r2_apron', 'x': 30, 'y': 40, 'facing': 2, 'dialogue': 'd_a3_ap_wes', 'schedule': [{'from': 22, 'to': 6, 'activity': 'away'}], 'if': OPENED},
+    {'def': 'npc_c9_r1', 'id': 'npc_c9_r1_apron', 'x': 15, 'y': 37, 'facing': 3, 'dialogue': 'd_a3_ap_ola', 'schedule': [{'from': 21, 'to': 6, 'activity': 'away'}], 'if': OPENED},
+    {'def': 'npc_c9_r4', 'id': 'npc_c9_r4_apron', 'x': 27, 'y': 7, 'facing': 0, 'dialogue': 'd_a3_ap_effie', 'schedule': [{'from': 22, 'to': 6, 'activity': 'away'}], 'if': OPENED},
     # (B6k) Tamsin, who walked into the door over the designate's word and lives, on the apron by the door once it is settled
     # (unless she went after the car to Carrick: md_docks places her there)
     {'def': 'npc_c9_03', 'id': 'npc_c9_03_after', 'x': 27, 'y': 42, 'facing': 0, 'dialogue': 'd_a3_tam_after', 'schedule': [], 'if': TAM_AT_KNOCK_AFTER},

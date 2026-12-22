@@ -2,6 +2,7 @@ import type { CheckDef, DialogueDef, OptionDef } from '../../engine/dialogue/dia
 import type { Cond, Effect } from '../../engine/world/logic';
 import { A3_OPEN, ALLY, ALLY_NEEDS, ASH, ILYA, IN, KES, MAST_BOARDS, NINE, ODILE, TAMSIN, WREN } from '../world/a3_conds';
 import { d_sg_mast, d_sg_speaker } from './signalhill';
+import { yielded } from './yielded';
 import { LINK, LINK_USED } from '../chrome/use';
 
 /**
@@ -269,7 +270,7 @@ export const d_a3_mast: DialogueDef = {
     { if: ALL(A3_OPEN, MAST_RAISED), node: 'a3_kept' },
     { if: ALL(A3_OPEN, MAST_NARROW), node: 'a3_narrow' },
     { if: ALL(A3_OPEN, MAST_OPEN), node: 'a3_keeper' },
-    { if: A3_OPEN, node: 'a3' },
+    { if: ALL(A3_OPEN, MAST_UNTOUCHED), node: 'a3' },
     ...d_sg_mast.start,
   ],
   nodes: {
@@ -475,6 +476,7 @@ const KEEP_AT_FIRE: OptionDef[] = [
 export const d_a3_hollow: DialogueDef = {
   id: 'd_a3_hollow', owner: TALLY,
   start: [
+    { if: yielded(F('sg_fight'), TALLY), node: 'yielded' },
     { if: F('sg_fight'), node: 'hostile' },
     { if: KEEPER('knock'), node: 'leaving' },
     { if: KEEPER('hollow'), node: 'keeping' },
@@ -484,6 +486,12 @@ export const d_a3_hollow: DialogueDef = {
     { node: 'hub' },
   ],
   nodes: {
+    yielded: {
+      text: `"Have the hill," says Tally. "I mean it. The copper's on the outside, and what you want is on the inside, and we won't be standing in front of either."`,
+      again: `"I said have it," says Tally.`,
+      options: [{ id: 'hol.y.mast', text: 'The mast. What would it take to make it reach past the Sallow?', if: { not: { knows: 'a3_crown_told' } }, next: 'y_mast' }, bye],
+    },
+    y_mast: { text: `"There's a crown of rods in the gully on the west side, in the crack. City men let it down there on ropes, before my mother's time. And the box at the head is where it thinks." Tally shrugs. "I'd have wanted sixty Tolls for the rest of it. There isn't any rest of it. That's what I know."`, again: `"Crown in the gully. Box at the head," says Tally.`, effects: [{ learn: 'a3_crown_told' }], options: [{ text: 'Something else.', next: 'yielded' }, bye] },
     hub: {
       text: [
         { if: NOT(F('sg_tally_met')), text: `"Tally. We're the Hollow, which is three people and a word." She pushes the hood back and looks at you properly. ${TAIL}` },

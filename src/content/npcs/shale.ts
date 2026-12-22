@@ -70,7 +70,7 @@ export const SHALE_NPCS: NpcDef[] = [
     id: 'npc_sh_10', name: 'Nell Durrow', look: { seed: 2110, frame: 'narrow', age: 19, over: { hair: { style: 'ponytail01', color: 0x6a4a30 } } }, role: 'settler',
     level: 1, ...SH, courage: 50, dialogue: 'd_sh_nell', attrs: { reflex: 6, presence: 6 }, tolls: 4,
     schedule: [{ from: 9, to: 23, spot: 'bar_hand', activity: 'work' }, home('home_b', 23, 9)],
-    barks: ['Aunt Mags says smile. I\'m smiling.', 'The Wheel came through last month. Forty wagons. Forty.', 'If you want the room, ask her, not me.'],
+    barks: ['Aunt Mags says smile. I\'m smiling.', 'The Wheel came through last month. Seven wagons. I counted.', 'If you want the room, ask her, not me.'],
   },
   {
     id: 'npc_sh_11', name: 'Corporal Issa Lind', look: { seed: 2111, frame: 'narrow', age: 34, over: { hair: { style: 'paint_fade', color: 0x120e0b } } }, role: 'guard',

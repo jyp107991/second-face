@@ -1,6 +1,7 @@
 import type { DialogueDef } from '../../engine/dialogue/dialogue';
 import type { Cond, Effect } from '../../engine/world/logic';
 import { A, ASH, BANDITS, IN, ILYA, KES, KETTLE_OPEN, NIGHT, NINE, ODILE, TAMSIN, TOLLS, WREN, bye, leave } from './rc_line';
+import { payFirst } from './first';
 
 /**
  * Four Ways, the Junction (B5a): the stationmaster and his timetable law, the guild's factor and his reward, the
@@ -554,7 +555,7 @@ export const d_rc_berth: DialogueDef = {
 };
 
 const SPRINT_HOURS: Cond = { hour: { from: 17, to: 22 } };
-const SPRINT_WIN: Effect[] = [{ give: 'tolls', count: 30 }, { inc: 'rc_sprint_wins' }, { xp: 15 }];
+const SPRINT_WIN: Effect[] = [{ give: 'tolls', count: 30 }, { inc: 'rc_sprint_wins' }];
 
 export const d_rc_sprint: DialogueDef = {
   id: 'd_rc_sprint', owner: 'narrator', start: [{ if: SPRINT_HOURS, node: 'slate' }, { node: 'day' }],
@@ -581,11 +582,11 @@ export const d_rc_sprint: DialogueDef = {
       ],
     },
     ahead: { speaker: 'narrator', text: 'You come level with Petar halfway and then past him by a length, arms burning. The points at the far end come up fast: a switch in the rails that throws a careless car into the grass.', again: 'A length ahead, the points coming.', options: [
-      { id: 'sprint.ahead.flat', text: '(Take the points flat out.)', check: { attr: 'reflex', dc: 7 }, effects: SPRINT_WIN, next: 'win', fail: 'off' },
-      { id: 'sprint.ahead.brake', text: '(Brake for the points.)', effects: SPRINT_WIN, next: 'win' },
+      ...payFirst({ id: 'sprint.ahead.flat', text: '(Take the points flat out.)', check: { attr: 'reflex', dc: 7 }, effects: SPRINT_WIN, next: 'win', fail: 'off' }, [{ xp: 15 }], 'rc_sprint_won'),
+      ...payFirst({ id: 'sprint.ahead.brake', text: '(Brake for the points.)', effects: SPRINT_WIN, next: 'win' }, [{ xp: 15 }], 'rc_sprint_won'),
     ] },
     even: { speaker: 'narrator', text: 'Stroke for stroke with Petar the whole way down, the crowd on its feet. The points come up.', again: 'Stroke for stroke.', options: [
-      { id: 'sprint.even.flat', text: '(Take the points flat out.)', check: { attr: 'reflex', dc: 7 }, effects: SPRINT_WIN, next: 'win', fail: 'off' },
+      ...payFirst({ id: 'sprint.even.flat', text: '(Take the points flat out.)', check: { attr: 'reflex', dc: 7 }, effects: SPRINT_WIN, next: 'win', fail: 'off' }, [{ xp: 15 }], 'rc_sprint_won'),
       { id: 'sprint.even.brake', text: '(Brake for the points.)', next: 'lose' },
     ] },
     behind: { speaker: 'narrator', text: 'Your arms go at the halfway post and Petar\'s car pulls away, three lengths, four. The points come up.', again: 'Four lengths down.', options: [

@@ -668,12 +668,12 @@ const NIGHT_NODES: Record<string, NodeDef> = {
     { if: KNIFE, text: 'The small hours. The lamps on the lane are low. Down among the guild\'s wagons, where the Grand Factor sleeps in the middle one on her rug with her clock, something moves that is not a rider: three shapes in grey scarves, along the wagons\' shadow, low.' },
     { text: 'The small hours. The lamps on the lane are low, the wardens\' line is a row of grey shapes sitting on their packs, the Choir sleeps sitting up against each other in front of the store. Nothing moves that does not have to.' },
   ], 'The small hours.', [
-    { id: 'night.k.ash', text: '(Ash is already moving.)', if: { all: [KNIFE, IN(ASH), F('ash_orders', 'refused')] }, effects: [{ set: 'ln_sarr', value: 'lives' }, { set: 'ln_ash_stood' }, A(ASH, 5), A(ODILE, 5)], next: 'ash_stands' },
+    { id: 'night.k.ash', once: true, text: '(Ash is already moving.)', if: { all: [KNIFE, IN(ASH), F('ash_orders', 'refused')] }, effects: [{ set: 'ln_sarr', value: 'lives' }, { set: 'ln_ash_stood' }, A(ASH, 5), A(ODILE, 5)], next: 'ash_stands' },
     { id: 'night.k.ashknife', text: '(Ash is already moving. Toward the wagons.)', if: { all: [KNIFE, IN(ASH), F('ash_orders', 'other')] }, next: 'ash_knife' },
-    { id: 'night.k.between', text: '(Get between the knives and the Grand Factor\'s wagon.)', if: { all: [KNIFE, { not: { all: [IN(ASH), { any: [F('ash_orders', 'refused'), F('ash_orders', 'other')] }] } }] },
+    { id: 'night.k.between', once: true, text: '(Get between the knives and the Grand Factor\'s wagon.)', if: { all: [KNIFE, { not: { all: [IN(ASH), { any: [F('ash_orders', 'refused'), F('ash_orders', 'other')] }] } }] },
       check: { attr: 'reflex', dc: 7, mods: [{ if: { lead: 'l_ln_knife' }, dc: -1, why: 'you knew they would come' }, { if: { all: [IN(ODILE), F('odile_price', 'sarr')] }, dc: -1, why: 'Odile is running beside you' }] },
       effects: [{ set: 'ln_sarr', value: 'lives' }, { xp: 80 }, A(ODILE, 5), { trust: { npc: 'npc_nb_01', by: 20 } }], next: 'knife_stopped', fail: 'knife_late', failEffects: [{ set: 'ln_sarr', value: 'dead' }, { set: 'ks_sarr', value: 'dead' }] },
-    { id: 'night.k.shout', text: '(Shout for the riders.)', if: { all: [KNIFE, { not: { all: [IN(ASH), { any: [F('ash_orders', 'refused'), F('ash_orders', 'other')] }] } }] }, effects: [{ set: 'ln_sarr', value: 'lives' }, { set: 'ln_petra_taken' }, { rep: { faction: 'choir', respect: -10 } }, A(ASH, -5), A(ODILE, 3)], next: 'knife_shout' },
+    { id: 'night.k.shout', once: true, text: '(Shout for the riders.)', if: { all: [KNIFE, { not: { all: [IN(ASH), { any: [F('ash_orders', 'refused'), F('ash_orders', 'other')] }] } }] }, effects: [{ set: 'ln_sarr', value: 'lives' }, { set: 'ln_petra_taken' }, { rep: { faction: 'choir', respect: -10 } }, A(ASH, -5), A(ODILE, 3)], next: 'knife_shout' },
     { id: 'night.k.let', text: '(Let it happen.)', if: { all: [KNIFE, { not: { all: [IN(ASH), { any: [F('ash_orders', 'refused'), F('ash_orders', 'other')] }] } }] }, effects: [{ set: 'ln_sarr', value: 'dead' }, { set: 'ks_sarr', value: 'dead' }, A(ODILE, -20), A(NINE, -5)], next: 'knife_done' },
     { id: 'night.dawn', text: '(Dawn.)', if: { not: KNIFE }, next: 'dawn' },
   ]),
@@ -694,7 +694,7 @@ const NIGHT_NODES: Record<string, NodeDef> = {
       { if: { all: [LN('guild'), STRONG, { not: F('ln_store_fired') }] }, node: 'guild_company' }, { if: { all: [LN('guild'), { any: [STRONG, MIXED] }] }, node: 'guild_scorched' }, { if: LN('guild'), node: 'guild_burned' },
       { if: { all: [LN('ledger'), STRONG] }, node: 'ledger_evicted' }, { if: { all: [LN('ledger'), MIXED] }, node: 'ledger_scorched' }, { if: LN('ledger'), node: 'ledger_burned' },
       { if: LN('truce'), node: 'truce_dawn' },
-    ], 'none_dawn', '(See what the night left.)'),
+    ], 'none_dawn', '(See what the night left.)').map((o) => ({ ...o, once: true })),
   ]),
   // ------------------------------------------------ the Choir's dawn
   choir_stands: N('The guild\'s wagons go back down the lane at first light with their beds empty, and the wardens\' line folds its tents at the west end and walks away west behind Lowe, slowly, the way men walk who will have to explain. The order is still on the well. Nobody has taken it down; nobody needs to. Openfield stands. The store stands, counted at dawn. Mason gets up off his bench at last, very stiffly, and goes to the store\'s door and puts his hand flat on it, and stands there a long time.', 'Openfield, standing.', toTail('end.cs'), {
@@ -833,7 +833,10 @@ const CALLA_FREE = (how: string, text: string, extra: Effect[]): Effect[] => [
   { decision: { id: 'ln_calla_freed', text } },
   { news: { tag: 'ln_calla_freed', text: 'the Choir\'s sister of Shale was taken off the city\'s warden car before it reached the Wall', valence: 6, size: 6, at: 'openfield' } },
 ];
-const CHELA_HERE: Cond = { all: [{ not: { dead: 'npc_rc_02' } }, { not: F('rc_chela', 'off') }, { not: F('rc_chela', 'dead') }] };
+/** On Openfield's line with West Halt's watch while the Long Night is on (the condition of `ln_chela` in tools/maps/gen_openfield.py). */
+const CHELA_AT_OPENFIELD: Cond = { all: [F('ln_called'), { not: F('ln_done') }, F('ln_came_halts'), { not: F('rc_kettle_fight') }, { not: { all: [F('rc_kettle_run'), { not: F('rc_bandits') }] } }] };
+/** At West Halt: she and her watch, to be asked (as her placement in tools/maps/gen_rc_corridor.py has it). */
+const CHELA_HERE: Cond = { all: [{ not: { dead: 'npc_rc_02' } }, { not: F('rc_chela', 'off') }, { not: F('rc_chela', 'stocks') }, { not: F('rc_chela', 'dead') }, { not: CHELA_AT_OPENFIELD }] };
 
 export const d_ln_car: DialogueDef = {
   id: 'd_ln_car', owner: 'npc_sh_05', start: [{ node: 'car' }],

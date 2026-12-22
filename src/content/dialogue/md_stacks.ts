@@ -1,6 +1,7 @@
 import type { DialogueDef } from '../../engine/dialogue/dialogue';
 import type { Cond, Effect } from '../../engine/world/logic';
 import { DOCKS_ANSWER, DOCKS_ASK } from './md_docks';
+import { yielded } from './yielded';
 import { ARM, ARM_USED } from '../chrome/use';
 
 /**
@@ -200,7 +201,7 @@ export const d_st_oskar: DialogueDef = {
         bye,
       ],
     },
-    again: { text: '"The tank." The log.', again: 'He looks at the view, and back at you, and waits.', options: [{ id: 'oskar.log.again', text: 'The log.', if: { not: { seen: 'oskar.log' } }, next: 'log' }, { id: 'oskar.valve.again', text: 'The valve.', if: { all: [{ knows: 'st_tank_log' }, { not: { seen: 'oskar.valve' } }] }, next: 'valve' }, { id: 'oskar.schedule.again', text: 'A schedule. Would you keep it?', if: { all: [{ knows: 'st_tank_log' }, { not: { seen: 'oskar.schedule' } }] }, next: 'schedule' }, bye] },
+    again: { text: '"The tank." The log.', again: 'He looks at the view, and back at you, and waits.', options: [{ id: 'oskar.log.again', once: true, text: 'The log.', if: { not: { seen: 'oskar.log' } }, next: 'log' }, { id: 'oskar.valve.again', text: 'The valve.', if: { all: [{ knows: 'st_tank_log' }, { not: { seen: 'oskar.valve' } }] }, next: 'valve' }, { id: 'oskar.schedule.again', text: 'A schedule. Would you keep it?', if: { all: [{ knows: 'st_tank_log' }, { not: { seen: 'oskar.schedule' } }] }, next: 'schedule' }, bye] },
     log: { text: 'He unhooks it and holds it so you can read and not take. Three years of nights in a careful hand: FILL 23–05. TWELVE PUMP 02–05, FULL DRAW. NINE: RESIDUE. Beside each spring week, the beds\' depth in fingers, going to one finger, going to none. "The pump takes it all because the pump can. Nothing in the log says it has to."', effects: [{ learn: 'st_tank_log' }, { lead: 'l_st_tank' }, { give: 'k_st_tank_log' }], options: [bye] },
     valve: { text: '"It\'s a pre-Burn valve. Two outlets and a stop between." He looks at it the way the Sink\'s keeper looks at hers. "Somebody who knew the stops could set it to give each side its hours without anybody having to agree to anything. I\'m not that somebody. I\'m the keeper." A pause. "I\'d not notice it done, is what I\'m saying."', effects: [{ learn: 'st_valve_hint' }], options: [bye] },
     schedule: { text: '"I\'d keep anything that\'s written down." He taps the log. "Three years I\'ve wanted a line in here that isn\'t *residue*. Get Lio to say the hours and Gudrun to sign them and I\'ll keep them with my own hand on the stop."', effects: [{ learn: 'st_oskar_keeps' }], options: [bye] },
@@ -229,8 +230,18 @@ export const d_st_valve: DialogueDef = {
 
 export const d_st_lio: DialogueDef = {
   id: 'd_st_lio', owner: 'npc_st_03',
-  start: [{ if: { flag: 'st_fight_twelves' }, node: 'fight' }, { if: { flag: 'st_roof' }, node: 'after' }, { if: { flag: 'lio_met' }, node: 'again' }, { node: 'intro' }],
+  start: [{ if: { all: [{ flag: 'st_fight_twelves' }, { not: { out: 'npc_st_03' } }] }, node: 'fight' }, { if: { flag: 'st_roof' }, node: 'after' }, { if: yielded({ flag: 'st_fight_twelves' }, 'npc_st_03'), node: 'yielded' }, { if: { flag: 'lio_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
+    yielded: {
+      text: `"It's greens," says Lio Brand. "You know that? That's what it was about. It's mostly greens." He wipes his nose on his wrist. "Well, go on. The panel's over there."`,
+      again: `"Mostly greens," says Lio.`,
+      options: [
+        { id: 'lio.y.pump', text: 'The pump takes the whole tank from two to five.', if: { all: [{ knows: 'st_tank_log' }, { not: { knows: 'st_lio_sixty' } }] }, next: 'y_pump' },
+        { id: 'lio.y.latch', text: 'Who\'s Latch?', if: { all: [{ knows: 'latch_heard' }, { not: { knows: 'st_latch_concern' } }] }, next: 'latch' },
+        bye,
+      ],
+    },
+    y_pump: { text: `"If I stop at three the trays go yellow by Thursday, and then sixty people don't eat," he says. "Nine old people had a dry bed. I did the sum. You'd have done the same sum." He thinks about it. "You'd have come up and hit yourself, then."`, effects: [{ learn: 'st_lio_sixty' }], options: [{ text: 'Something else.', next: 'yielded' }, bye] },
     intro: {
       text: 'A young man under the awning with green on his hands and a pipe-wrench on his belt he has not had to use yet. "Lio Brand. Twelve." He waves at the trays. "Sixty people eat off this deck. Nine people eat off the dirt, and a tree. You\'re the one asking round; everyone says. Ask."',
       effects: [{ set: 'lio_met' }, { learn: 'lio_seen' }],
@@ -255,8 +266,18 @@ export const d_st_lio: DialogueDef = {
 
 export const d_st_nessa: DialogueDef = {
   id: 'd_st_nessa', owner: 'npc_st_04',
-  start: [{ if: { flag: 'st_fight_twelves' }, node: 'fight' }, { node: 'intro' }],
+  start: [{ if: yielded({ flag: 'st_fight_twelves' }, 'npc_st_04'), node: 'yielded' }, { if: { flag: 'st_fight_twelves' }, node: 'fight' }, { node: 'intro' }],
   nodes: {
+    yielded: {
+      text: [
+        { if: { flag: 'st_roof', eq: 'nines' }, text: `"I'm having it for the parts," says Nessa. "It was a good pump. It never knew whose side it was on."` },
+        { if: { flag: 'st_roof', eq: 'burned' }, text: `"There's nothing left to touch," says Nessa. She has grease to the shoulder and nothing to put it on.` },
+        { text: `"Don't touch the pump," says Nessa. "I mean it. Do what you like to me, but it's primed, and if you touch it you'll lose the prime."` },
+      ],
+      again: `"I said don't," says Nessa.`,
+      options: [{ id: 'nessa.y.why', text: 'Why two o\'clock?', if: { not: { knows: 'st_power_at_two' } }, next: 'y_why' }, bye],
+    },
+    y_why: { text: `"Because the main's only live from eleven to five, and the lifts eat it till two," she says. "Everyone thinks that we chose two. The Plan chose two. We only stayed up for it."`, effects: [{ learn: 'st_power_at_two' }, { lead: 'l_st_tank' }], options: [{ text: 'Something else.', next: 'yielded' }, bye] },
     intro: {
       text: 'A woman with pump grease to the shoulder. "Nessa. The pump\'s mine. Don\'t touch the pump." She does not take her eyes off it. "Two to five. It\'s on the panel. It\'s not a secret; it\'s a schedule."',
       again: '"Don\'t touch the pump," Nessa says, from inside it.',
@@ -322,7 +343,7 @@ export const d_st_ren: DialogueDef = {
         bye,
       ],
     },
-    again: { text: '"One night."', again: 'He rubs his palms and looks at the deck again.', options: [{ id: 'ren.burn.again', text: 'Then let\'s burn them.', if: { all: [OPEN, { not: { flag: 'st_ren_talked_down' } }] }, next: 'burn' }, { id: 'ren.fight.again', text: 'Not fire. Take the deck.', if: { all: [OPEN, { not: { flag: 'st_ren_talked_down' } }] }, next: 'fight_offer' }, { id: 'ren.no.again', text: 'Dirt remembers.', if: { all: [{ knows: 'st_deel_no_burn' }, { not: { seen: 'ren.no' } }] }, check: { skill: 'speech', dc: 35 }, next: 'no_ok', fail: 'no_no' }, bye] },
+    again: { text: '"One night."', again: 'He rubs his palms and looks at the deck again.', options: [{ id: 'ren.burn.again', text: 'Then let\'s burn them.', if: { all: [OPEN, { not: { flag: 'st_ren_talked_down' } }] }, next: 'burn' }, { id: 'ren.fight.again', text: 'Not fire. Take the deck.', if: { all: [OPEN, { not: { flag: 'st_ren_talked_down' } }] }, next: 'fight_offer' }, { id: 'ren.no.again', text: 'Dirt remembers.', if: { all: [{ knows: 'st_deel_no_burn' }, { not: { seen: 'ren.no' } }, { not: { flag: 'st_ren_talked_down' } }] }, check: { skill: 'speech', dc: 35 }, next: 'no_ok', fail: 'no_no' }, bye] },
     burn: { text: '"Tonight." He says it like a man who has said it to himself for a year and never to anyone else. "Two, when the pump\'s loud. You take Nessa\'s side; I take the can."', options: [{ id: 'burn.yes', text: '(Two, then.)', effects: [{ time: 240 }, { set: 'st_roof', value: 'burned' }, { set: 'st_trays_burned' }, { set: 'st_fight_twelves' }, { rep: { faction: 'wardens', respect: 0 } }, { decision: { id: 'st_burned', text: 'I and Kimani Okello burned the Twelves\' trays on the Stacks\' roof.' } }, { trust: { npc: 'npc_st_05', by: -30 } }, { trust: { npc: 'npc_st_01', by: -30 } }, { news: { tag: 'stacks_fire', text: 'the Twelves\' hydroponic deck on Block Seven burned in the night; a stranger was seen on the roof', valence: -12, size: 7, at: 'meridian' } }], next: 'burned' }, { text: 'No.', exit: true }] },
     burned: { text: 'Two in the morning, and the pump loud, and the awning going up faster than either of you thought a thing that wet could, and sixty dinners with it, and Nessa Kord\'s hands when she went in after the pump. Kimani is standing in the beds afterwards with the can still in his hand, not looking at anything. "Dirt doesn\'t," he says. The Twelves are coming across the deck with pipes.', interject: [
       { companion: TAMSIN, text: '"Sixty dinners," Tamsin says. "You — " Then the pipes are coming, and she has to pick a side, and she picks yours, and she will not forgive you for making her.', effects: [{ approval: { companion: TAMSIN, by: -15 } }] },
