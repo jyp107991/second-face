@@ -112,14 +112,16 @@ namespace SecondFace.EditorTools
                 CityRenderer(inPlace ? cityRoot : skyline, name, cells[key], $"{meshDir}/{prefix}city_{name}.asset", stored, inPlace);
             }
 
-            // the street: each surface a patch of whole tiles (crisp, as paved ground is), on the road shader
+            // the street: each paving a patch of whole tiles, dirt along the joints between them; earth and rubble run out over it
             var ground = Child(parent, "ground");
             var fields = Fields(plan, dress, city.Style.Damp, new Hasher(1200));
+            var edge = new GroundEdge(plan, city.Wet, null, f => GroundEdge.Loose(f, false, city.Style.Lawns));
             foreach (var floor in plan.Ground.Where(g => g != null && g != "water").Distinct().OrderBy(g => g, StringComparer.Ordinal))
             {
                 if (!CityGroundKeys.TryGetValue(floor, out var key)) key = "concrete";
                 if (floor == "dirt" && city.Style.Lawns) key = "grass";
-                var mesh = TilePatch(plan, floor, fields, k => plan.RoomAt[k] >= 0 || city.Wet[k]);
+                var mesh = cell == null && GroundEdge.Loose(floor, false, city.Style.Lawns) ? Ground(plan, floor, edge, fields)
+                    : TilePatch(plan, floor, Joined(fields, edge, floor, cell != null), k => plan.RoomAt[k] >= 0 || city.Wet[k]);
                 if (mesh == null) continue;
                 var mat = cell != null ? Surface(key, 0f, 0f) : Surface(key, floor == "rubble" ? 0.3f : floor == "asphalt" ? 0.15f : 0f);
                 if (mat == null) continue;
@@ -128,6 +130,7 @@ namespace SecondFace.EditorTools
                 var mr = go.AddComponent<MeshRenderer>();
                 mr.sharedMaterial = mat;
                 mr.shadowCastingMode = ShadowCastingMode.Off;
+                if (cell != null && GroundEdge.Loose(floor, false, city.Style.Lawns)) Spilt(ground, plan, floor, key, edge, fields, _ => 0.04f, $"{meshDir}/{prefix}ground_{floor}_over.asset", stored);
             }
 
             Indoors(ground, plan, dress, city.Style.Damp * 0.5f, meshDir, prefix, stored);
@@ -158,7 +161,7 @@ namespace SecondFace.EditorTools
             for (var k = 0; k < plan.Items.Count; k++)
             {
                 var item = plan.Items[k];
-                if (CityKit.Overrides.Contains(item.Kind) || city.Afloat.Contains(k)) continue;
+                if (CityKit.Overrides.Contains(item.Kind) || city.Afloat.Contains(k)) { if (item.Id != null) Answers(Child(props, item.Id), city, k); continue; }
                 var y = city.ItemY.TryGetValue(k, out var dy) ? dy : item.Room >= 0 ? FloorTop(plan.Rooms[item.Room]) : 0f;
                 Prop(props, plan, item, new Vector3(item.X, y, item.Z), item.Yaw, unknown);
             }
@@ -179,8 +182,20 @@ namespace SecondFace.EditorTools
             Scenes(plan, city.Yards, Child(parent, "yards"));
 
             Lights(parent, plan);
-            Markers(parent, plan);
+            Markers(parent, plan, city);
             Debug.Log($"PlaceBuilder: {plan.Id}: {cells.Count(c => c.Key >= 0)} cells, {cells.Count(c => c.Key < 0)} skyline groups, {city.Pieces.Count} pieces");
+        }
+
+        /// <summary>A thing the city makes itself (a lit sign up on its post, a street light, a boat) and the story has a mark on: its pieces
+        /// are drawn with the rest of the city, so what a finger meets is a body of its own, a box for each of its greater pieces
+        /// (Game Interactable.Stands finds it by the mark's name).</summary>
+        private static void Answers(Transform body, CityKit.City city, int item)
+        {
+            foreach (var p in city.Pieces.Where(p => p.Item == item && p.Shape != CityKit.Shape.Quad).OrderByDescending(p => Mathf.Max(p.SX, p.SZ) * p.SY).Take(6))
+            {
+                var part = Child(body, "body"); part.SetLocalPositionAndRotation(new Vector3(p.X, p.Y, p.Z), Quaternion.Euler(p.Pitch, p.Yaw, 0));
+                part.gameObject.AddComponent<BoxCollider>().size = new Vector3(Mathf.Max(p.SX, 0.2f), Mathf.Max(p.SY, 0.1f), Mathf.Max(p.Shape == CityKit.Shape.Prism ? p.SX : p.SZ, 0.2f));
+            }
         }
 
         /// <summary>A surface's patch: its tiles (but those <paramref name="not"/> of it: in rooms, under water) at the street's
@@ -230,19 +245,57 @@ namespace SecondFace.EditorTools
 
         /// <summary>The floors of the rooms as the ground outside is drawn (slabs, cracks, stains, the worn way through a door):
         /// the top of each room's slab (<see cref="PlacePlan.Sheeted"/>), one mesh a surface for all of the map.</summary>
-        private static void Indoors(Transform ground, PlacePlan plan, PlaceDress dress, float damp, string meshDir, string prefix, HashSet<string> stored)
+        private static void Indoors(Transform ground, PlacePlan plan, PlaceDress dress, float damp, string meshDir, string prefix, HashSet<string> stored, RegionKit.Region region = null)
         {
-            var fields = Fields(plan, dress, damp, new Hasher(1300));
+            var fields = Fields(plan, dress, damp, new Hasher(1300)); var edge = GroundEdge.Indoors(plan);
+            // (earth and rubble inside are the country's own, as outside)
+            string Key(string f) => GroundEdge.Loose(f, false) && region != null && region.Look.Ground.TryGetValue(f, out var own) && own != null ? own : CityGroundKeys[f];
             foreach (var floor in plan.Rooms.SelectMany(r => plan.Floored(r).Select(f => f.Floor)).Where(PlacePlan.Sheeted).Distinct().OrderBy(f => f, StringComparer.Ordinal))
             {
-                var mesh = Patch($"inside_{floor}", plan.Rooms.SelectMany(r => plan.Floored(r).Where(f => f.Floor == floor).Select(f => (f.X0, f.Z0, f.X1, f.Z1, FloorTop(r)))), fields);
-                var mat = mesh != null ? Surface(CityGroundKeys[floor], 0f, 0f) : null;
+                var mesh = Patch($"inside_{floor}", plan.Rooms.SelectMany(r => plan.Floored(r).Where(f => f.Floor == floor).Select(f => (f.X0, f.Z0, f.X1, f.Z1, FloorTop(r)))), Joined(fields, edge, floor, true));
+                var mat = mesh != null ? Surface(Key(floor), 0f, 0f) : null;
                 if (mat == null) { Debug.LogError($"PlaceBuilder: {plan.Id}: no surface for the rooms' {floor}: their floor is open"); continue; }
                 var go = Child(ground, $"inside_{floor}").gameObject;
                 go.AddComponent<MeshFilter>().sharedMesh = Store($"{meshDir}/{prefix}inside_{floor}.asset", mesh, stored);
                 var mr = go.AddComponent<MeshRenderer>();
                 mr.sharedMaterial = mat; mr.shadowCastingMode = ShadowCastingMode.Off;
+                if (GroundEdge.Loose(floor, false)) Spilt(ground, plan, floor, Key(floor), edge, fields, k => FloorTop(plan.Rooms[plan.RoomAt[k]]), $"{meshDir}/{prefix}inside_{floor}_over.asset", stored);
             }
+        }
+
+        /// <summary>What a loose floor that is whole on its own tiles (indoors, in a cell) runs out over the paving beside it: a metre
+        /// grid over the paved tiles it reaches, drawn over them as the ground outdoors is over the country's.</summary>
+        private static void Spilt(Transform ground, PlacePlan plan, string floor, string key, GroundEdge edge, Func<float, float, Color> fields, Func<int, float> level, string path, HashSet<string> stored)
+        {
+            var v = new List<Vector3>(); var uv = new List<Vector2>(); var col = new List<Color>(); var tris = new List<int>(); var index = new Dictionary<(int, int, int), int>();
+            for (var k = 0; k < plan.RoomAt.Length; k++)
+            {
+                if (!edge.Laid(k)) continue;
+                var y = level(k); var (cx, cz) = plan.Centre(k % plan.Columns, k / plan.Columns);
+                for (var q = 0; q < 4; q++)
+                {
+                    float x0 = cx - 1 + (q & 1), z0 = cz - 1 + (q >> 1); var a = new float[4]; var any = false;
+                    for (var c = 0; c < 4; c++) any |= (a[c] = edge.LooseAt(floor, x0 + (c & 1), z0 + (c >> 1))) > 0.01f;
+                    if (!any) continue;
+                    int V(int c)
+                    {
+                        float x = x0 + (c & 1), z = z0 + (c >> 1); var at = (Mathf.RoundToInt(x * 10), Mathf.RoundToInt(z * 10), Mathf.RoundToInt(y * 100));
+                        if (index.TryGetValue(at, out var n)) return n;
+                        index[at] = n = v.Count; v.Add(new Vector3(x, y, z)); uv.Add(new Vector2(x, z)); var f = fields(x, z); f.a = a[c]; col.Add(f);
+                        return n;
+                    }
+                    int i0 = V(0), i1 = V(1), i2 = V(2), i3 = V(3);
+                    tris.Add(i0); tris.Add(i2); tris.Add(i1); tris.Add(i1); tris.Add(i2); tris.Add(i3);
+                }
+            }
+            if (tris.Count == 0) return;
+            var mesh = new Mesh { name = $"{floor}_over" };
+            mesh.SetVertices(v); mesh.SetUVs(0, uv); mesh.SetColors(col); mesh.SetTriangles(tris, 0);
+            mesh.SetNormals(Enumerable.Repeat(Vector3.up, v.Count).ToList()); mesh.SetTangents(Enumerable.Repeat(new Vector4(1, 0, 0, 1), v.Count).ToList()); mesh.RecalculateBounds();
+            var mat = Surface(key, 0f); if (mat == null) return;
+            var go = Child(ground, $"{floor}_over").gameObject; go.AddComponent<MeshFilter>().sharedMesh = Store(path, mesh, stored);
+            var mr = go.AddComponent<MeshRenderer>(); mr.sharedMaterial = mat; mr.shadowCastingMode = ShadowCastingMode.Off;
+            go.AddComponent<NavMeshModifier>().ignoreFromBuild = true;
         }
 
         /// <summary>A pool's sheet of water at its level (SecondFace/Water: uv0.x the depth under it, uv1 the flow).</summary>

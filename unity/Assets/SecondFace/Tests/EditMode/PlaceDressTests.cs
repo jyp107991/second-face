@@ -318,7 +318,7 @@ namespace SecondFace.Tests
                 var made = new DressKit.Made(); foreach (var t in dress.Things) if (PlaceDress.FitOf(t.Kind, t.Seed).Lamps > 0) DressKit.Make(t, made);
                 foreach (var arrival in new[] { true, false })
                 {
-                    var frame = PlaceDress.Frame(plan, arrival); var seen = made.Pools.Where(p => frame(p.X, p.Y, p.Z)).ToList();
+                    var frame = dress.Frame(arrival); var seen = made.Pools.Where(p => frame(p.X, p.Y, p.Z)).ToList();
                     // (two lamps of one string or stall are one light)
                     var lights = new List<DressKit.Pool>(); foreach (var p in seen) if (!lights.Any(o => (o.X - p.X) * (o.X - p.X) + (o.Z - p.Z) * (o.Z - p.Z) < 6f)) lights.Add(p);
                     says.Add($"{id} {(arrival ? "arrival" : "heart")}: {lights.Count}"); if (lights.Count < 3) wrong.Add($"{id}, {(arrival ? "arrival" : "heart")}: {lights.Count} lights in view");
@@ -339,7 +339,7 @@ namespace SecondFace.Tests
                 // every level top a foot could come to: the rooms' floors, laid ground, the tops of what the kits build
                 var tops = new List<(string Name, float X0, float Z0, float X1, float Z1, float Y, float Foot, float Cx, float Cz, float Hx, float Hz, float Yaw)>();
                 void Flat(string name, float x0, float z0, float x1, float z1, float y) => tops.Add((name, x0, z0, x1, z1, y, y - 0.02f, (x0 + x1) / 2, (z0 + z1) / 2, (x1 - x0) / 2, (z1 - z0) / 2, 0));
-                foreach (var r in plan.Rooms) foreach (var (floor, x0, z0, x1, z1) in plan.Floored(r)) if (floor != "water" && (city == null || PlacePlan.Sheeted(floor))) Flat("the floor of " + floor, x0, z0, x1, z1, CityKit.FloorTop(r));
+                foreach (var r in plan.Rooms) foreach (var (floor, x0, z0, x1, z1) in plan.Floored(r)) if (floor != "water") Flat("the floor of " + floor, x0, z0, x1, z1, CityKit.FloorTop(r));
                 for (var k = 0; k < plan.Ground.Length; k++)
                 {
                     if (plan.Ground[k] == null || plan.Ground[k] == "water" || plan.RoomAt[k] >= 0 || plan.Void[k] || plan.Water[k] > 0 || (country != null && (country.Wet[k] || country.Deck[k])) || (city != null && city.Wet[k])) continue;

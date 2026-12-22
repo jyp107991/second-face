@@ -14,10 +14,10 @@ namespace SecondFace.EditorTools
         /// steel 3 %) to what the thing reflects outdoors.</summary>
         private readonly struct Use
         {
-            public readonly float Slab, Joint, Lift, Calm, Turn, Cracks, Stains, Patches, Weeds, Path, Dust, Grey;
-            public Use(float slab, float joint, float lift, float calm, float turn, float cracks, float stains, float patches, float weeds, float path, float dust, float grey = 0f)
+            public readonly float Slab, Joint, Lift, Calm, Turn, Cracks, Stains, Patches, Weeds, Path, Dust, Grey, Hollow;
+            public Use(float slab, float joint, float lift, float calm, float turn, float cracks, float stains, float patches, float weeds, float path, float dust, float grey = 0f, float hollow = 0.35f)
             {
-                Slab = slab; Joint = joint; Lift = lift; Calm = calm; Turn = turn; Cracks = cracks; Stains = stains; Patches = patches; Weeds = weeds; Path = path; Dust = dust; Grey = grey;
+                Slab = slab; Joint = joint; Lift = lift; Calm = calm; Turn = turn; Cracks = cracks; Stains = stains; Patches = patches; Weeds = weeds; Path = path; Dust = dust; Grey = grey; Hollow = hollow;
             }
         }
 
@@ -27,15 +27,15 @@ namespace SecondFace.EditorTools
             ["concrete"] = new(3.2f, 0.05f, 2.6f, 0.0f, 1.0f, 0.85f, 0.3f, 0.34f, 0.7f, 0.35f, 0.8f),
             ["concrete_wall"] = new(3.2f, 0.05f, 1.6f, 0.0f, 1.0f, 0.85f, 0.3f, 0.34f, 0.7f, 0.35f, 0.8f),
             ["tiles"] = new(0f, 0f, 1.6f, 0f, 0f, 0.55f, 0.3f, 0.32f, 0.3f, 0.2f, 0.7f),
-            ["asphalt"] = new(0f, 0f, 1.35f, 0.25f, 1.0f, 0.8f, 0.3f, 0.4f, 0.6f, 0.35f, 0.9f),
+            ["asphalt"] = new(0f, 0f, 1.35f, 0.25f, 1.0f, 0.8f, 0.3f, 0.4f, 0.6f, 0.35f, 0.65f),
             ["metal_plate"] = new(2.4f, 0.03f, 3.2f, 0.15f, 0f, 0f, 0.35f, 0.3f, 0f, 0.2f, 0.55f, 0.7f),
             ["grate"] = new(0f, 0f, 0.85f, 0.35f, 0f, 0f, 0.5f, 0.3f, 0f, 0f, 0.3f, 0.35f),
             ["planks"] = new(0f, 0f, 2.6f, 0f, 0f, 0f, 0.45f, 0.35f, 0.2f, 0.3f, 0.4f, 0.2f),
             ["wood_floor"] = new(0f, 0f, 0.95f, 0.1f, 0f, 0f, 0.45f, 0.35f, 0f, 0.4f, 0.5f, 0.62f),
-            ["gravel"] = new(0f, 0f, 2.6f, 0f, 1.0f, 0f, 0.3f, 0.4f, 0.4f, 0.9f, 0f),
-            ["mud"] = new(0f, 0f, 1.7f, 0f, 1.0f, 0f, 0.3f, 0.4f, 0.4f, 0.9f, 0f),
+            ["gravel"] = new(0f, 0f, 2.3f, 0f, 1.0f, 0f, 0.3f, 0.4f, 0.4f, 0.9f, 0f, hollow: 0.8f),
+            ["mud"] = new(0f, 0f, 1.7f, 0f, 1.0f, 0f, 0.3f, 0.4f, 0.4f, 0.9f, 0f, hollow: 0.6f),
         };
-        private static readonly Use Natural = new(0f, 0f, 1f, 0f, 1f, 0.12f, 0.25f, 0.35f, 0.5f, 0.85f, 0f);
+        private static readonly Use Natural = new(0f, 0f, 1f, 0f, 1f, 0.12f, 0.25f, 0.35f, 0.5f, 0.85f, 0f, hollow: 0.85f);
 
         /// <summary>A ground surface's material on SecondFace/Ground from the library key and how much of it is gone;
         /// <paramref name="raise"/> 0 for a floor laid in its place, indoors and in a cell: it writes its depth (the sky is drawn
@@ -54,7 +54,7 @@ namespace SecondFace.EditorTools
             m.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(TextureLibrary.MapPath(key, "d")));
             m.SetTexture("_BumpMap", AssetDatabase.LoadAssetAtPath<Texture2D>(TextureLibrary.MapPath(key, "n")));
             m.SetTexture("_MaskMap", AssetDatabase.LoadAssetAtPath<Texture2D>(TextureLibrary.MapPath(key, "mask")));
-            m.SetTexture("_NoiseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(DressTextures.Dir + "/ground.png"));
+            m.SetTexture("_NoiseMap", DressTextures.Own("ground"));
             m.SetFloat("_Tile", e.Metres);
             m.SetFloat("_Decay", decay); m.SetFloat("_Raise", raise);
             m.SetFloat("_Laid", raise > 0f ? 0f : 1f);
@@ -63,10 +63,20 @@ namespace SecondFace.EditorTools
             m.SetFloat("_Lift", u.Lift); m.SetFloat("_Calm", u.Calm); m.SetFloat("_Turn", u.Turn);
             m.SetFloat("_Slab", u.Slab); m.SetFloat("_Joint", u.Joint); m.SetFloat("_Cracks", u.Cracks);
             m.SetFloat("_Stains", u.Stains); m.SetFloat("_Patches", u.Patches); m.SetFloat("_Weeds", raise > 0f ? u.Weeds : 0f);
-            m.SetFloat("_Path", u.Path); m.SetFloat("_Dust", u.Dust); m.SetFloat("_Grey", u.Grey);
+            // (no wind lays dust indoors as it does in a street)
+            m.SetFloat("_Path", u.Path); m.SetFloat("_Dust", raise > 0f ? u.Dust : u.Dust * 0.4f); m.SetFloat("_Grey", u.Grey); m.SetFloat("_Hollow", u.Hollow);
+            // (what runs out over other ground is drawn after it: paving, then earth, then stones, then what grows or drifts)
+            m.renderQueue = raise > 0f ? shader.renderQueue + (Uses.TryGetValue(key, out _) && key is not ("gravel" or "mud") ? 0 : key is "gravel" or "rubble" or "coast" ? 2 : key is "sand" or "snow" or "forest" or "cracked" or "grass" ? 3 : 1) : -1;
             EditorUtility.SetDirty(m);
             return m;
         }
+
+        /// <summary>The fields of a paving: the same, broken along loose ground, with dirt along its joints (<see cref="GroundEdge"/>).</summary>
+        private static Func<float, float, Color> Joined(Func<float, float, Color> fields, GroundEdge edge, string floor, bool cell) => (x, z) =>
+        {
+            var c = fields(x, z); c.g = Mathf.Min(c.g, 1f - edge.SeamAt(floor, x, z)); if (!cell) c.a = edge.PavedAt(floor, x, z);
+            return c;
+        };
 
         /// <summary>What the ground's vertices say (Shaders/Ground.shader: white says nothing): the foot of every wall and rock
         /// is grimy for two metres, the ways are worn (<see cref="PlaceDress.Worn"/>), and a damp place has its wet.</summary>
@@ -95,7 +105,20 @@ namespace SecondFace.EditorTools
         public const string Dir = "Assets/SecondFace/Textures/Dress";
 
         /// <summary>Bump when the rules below change: Unity reimports affected assets only on a new version.</summary>
-        public override uint GetVersion() => 1;
+        public override uint GetVersion() => 2;
+
+        /// <summary>One of them for a material. A material takes a texture that is not there without a word and draws the shader's
+        /// stand-in: every ground was flat grey and every mark invisible in Unity's pictures until it was noticed (only the pictures whose
+        /// metas were two lines long were lost, so they say all their import now). Never silent again: PlacesPlayTests looks too.</summary>
+        public static Texture2D Own(string name)
+        {
+            var path = $"{Dir}/{name}.png"; var t = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+            if (t != null) return t;
+            AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate | ImportAssetOptions.ForceSynchronousImport);
+            t = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+            Debug.LogError($"PlaceBuilder: {path} did not load as a texture (it is {AssetDatabase.GetMainAssetTypeAtPath(path)?.Name ?? "nothing"}; the file {(System.IO.File.Exists(path) ? "is there" : "is missing")}); brought in again: {(t != null ? "it does now" : "still not")}");
+            return t;
+        }
 
         private void OnPreprocessTexture()
         {
@@ -103,6 +126,7 @@ namespace SecondFace.EditorTools
             var imp = (TextureImporter)assetImporter;
             var name = System.IO.Path.GetFileNameWithoutExtension(assetPath);
             imp.textureType = TextureImporterType.Default;
+            imp.textureShape = TextureImporterShape.Texture2D;
             imp.sRGBTexture = name != "ground";
             imp.alphaIsTransparency = false;
             imp.wrapMode = name == "marks" ? TextureWrapMode.Clamp : TextureWrapMode.Repeat;

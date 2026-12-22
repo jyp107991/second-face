@@ -28,6 +28,7 @@ Shader "SecondFace/Ground"
         _Cracks ("Cracks", Range(0, 1)) = 0.5
         _Stains ("Stains", Range(0, 1)) = 0.4
         _Patches ("Patches", Range(0, 1)) = 0.35
+        _Hollow ("Dark and warm in the hollows", Range(0, 1)) = 0
         _Soil ("Soil in joints and grime", Color) = (0.27, 0.22, 0.16, 1)
         _Weeds ("Green in joints and at walls", Range(0, 1)) = 0.4
         _Path ("Trodden flat and pale on the ways", Range(0, 1)) = 0.85
@@ -67,7 +68,7 @@ Shader "SecondFace/Ground"
             CBUFFER_START(UnityPerMaterial)
                 float4 _BaseMap_ST;
                 float _Tile, _Slab, _Joint, _Raise, _Laid;
-                half _Decay, _Lift, _Calm, _Turn, _Cracks, _Stains, _Patches, _Weeds, _Path, _Dust, _Grey;
+                half _Decay, _Lift, _Calm, _Turn, _Cracks, _Stains, _Patches, _Weeds, _Path, _Dust, _Grey, _Hollow;
                 half4 _Tint, _Mean, _Soil;
             CBUFFER_END
 
@@ -120,7 +121,7 @@ Shader "SecondFace/Ground"
                 half3 nTS = UnpackNormal(SAMPLE_TEXTURE2D(_BumpMap, sampler_BaseMap, uv));
 
                 // the edge and the decay (SecondFace/Road)
-                half a = saturate((i.fields.a - (1.0h - mask.b) * 0.55h) * 2.2h);
+                half a = saturate((i.fields.a + (close.r - 0.5h) * 1.1h * i.fields.a * (1.0h - i.fields.a) * 2.0h - (1.0h - mask.b) * 0.55h) * 2.2h);
                 UNITY_BRANCH if (_Decay > 0.001h)
                     a *= saturate((wide.r * 0.75h + close.r * 0.25h - _Decay * 0.7h + mask.b * 0.25h - 0.05h) * 6.0h);
                 clip(a - 0.01h);
@@ -136,6 +137,10 @@ Shader "SecondFace/Ground"
 
                 // slabs: laid by the yard, no two yards the same way (square, long, in bond, or poured whole), each its own shade;
                 // where dust lies the joints are filled with it
+                // (nothing out here is whiter than 0.65 on the screen: it burnt out at noon. The bare surface first, or shade and dirt
+                // on a white floor only took it down to the same white)
+                albedo *= 0.36h / max(0.36h, max(albedo.r, max(albedo.g, albedo.b)));
+                half3 trodden = _Mean.rgb * _Tint.rgb * _Lift * half3(1.24h, 1.14h, 1.02h); trodden *= 0.36h / max(0.36h, max(trodden.r, max(trodden.g, trodden.b)));
                 half filled = close.r * 0.5h + wide.r * 0.5h;
                 half joint = 0, green = 0;
                 UNITY_BRANCH if (_Slab > 0.01)
@@ -160,18 +165,22 @@ Shader "SecondFace/Ground"
                 green = _Weeds * smoothstep(0.45h, 0.75h, close.r + (1.0h - wide.r) * 0.3h) * saturate(i.fields.y * 1.3h + i.fields.z * 1.5h);
 
                 // broad shade, stains, the walked line and the foot of the walls
-                albedo *= 1.0h + (wide.r - 0.5h) * _Patches + (close.r - 0.5h) * _Patches * 0.45h + (close.a - 0.5h) * 0.10h;
                 // (a way is trodden with a ragged edge; loose ground is flat and pale there, its stones pushed to both sides, and on
                 // laid floors dust lies wherever nobody walks)
                 half wear = saturate((i.fields.x - 0.55h + (close.r - 0.5h) * 0.34h + (wide.r - 0.5h) * 0.22h) * 3.2h);
                 half stain = smoothstep(0.0h, 1.0h, wide.b * 0.7h + close.b * 0.2h) * _Stains * (1.0h - wear * 0.5h);
                 albedo *= lerp(half3(1, 1, 1), half3(0.62h, 0.56h, 0.50h), stain);
-                albedo = lerp(albedo, _Mean.rgb * _Tint.rgb * _Lift * half3(1.24h, 1.14h, 1.02h) * (0.86h + 0.28h * close.a), wear * _Path * (1.0h - _Grey));
+                albedo = lerp(albedo, trodden * (0.86h + 0.28h * close.a), wear * _Path * (1.0h - _Grey));
                 albedo *= 1.0h - wear * (1.0h - wear) * 0.8h * _Path;
                 nTS.xy *= 1.0h - 0.8h * wear * _Path;
-                half dust = _Dust * (1.0h - wear) * smoothstep(0.36h, 0.66h, filled + i.fields.y * 0.25h) * 0.8h;
+                half dust = _Dust * (1.0h - wear) * smoothstep(0.32h, 0.80h, filled + i.fields.y * 0.25h) * 0.78h;
                 albedo = lerp(albedo, half3(0.30h, 0.235h, 0.16h) * (0.75h + 0.5h * close.a), dust);
                 nTS.xy *= 1.0h - 0.6h * dust;
+                // the broad shade lies on all of it, dust and stones (under the dust it was gone); the hollows, where what is blown
+                // and washed off the rest comes to lie, are darker and warmer, and the trodden ways stand out against them
+                albedo *= 1.0h + (wide.r - 0.5h) * _Patches + (close.r - 0.5h) * _Patches * 0.45h + (close.a - 0.5h) * 0.10h;
+                half hollow = smoothstep(0.66h, 0.18h, wide.r * 0.82h + close.r * 0.18h - i.fields.y * 0.15h) * _Hollow * (1.0h - wear * _Path);
+                albedo *= lerp(half3(1, 1, 1), half3(0.68h, 0.59h, 0.49h), hollow);
                 half grime = saturate(i.fields.y * 1.25h - 0.35h * close.r - 0.15h);
                 half3 soil = lerp(_Soil.rgb, half3(0.17h, 0.21h, 0.09h), green);
                 albedo = lerp(albedo, soil * (0.75h + 0.5h * close.a), saturate(max(joint * 0.55h, crack * 0.8h) * (1.0h - wear * 0.3h) + grime * 0.72h));
@@ -198,7 +207,7 @@ Shader "SecondFace/Ground"
 
                 half covered = saturate(dirt + grime + stain * 0.3h + dust);
                 SurfaceData surface = (SurfaceData)0;
-                albedo *= 0.38h / max(0.38h, max(albedo.r, max(albedo.g, albedo.b)));   // (nothing out here is whiter than 0.65 on the screen: it burnt out at noon)
+                albedo *= 0.38h / max(0.38h, max(albedo.r, max(albedo.g, albedo.b)));
                 surface.albedo = saturate(albedo);
                 surface.metallic = mask.r * (1.0h - covered);
                 surface.smoothness = lerp(mask.a * (1.0h - covered * 0.6h) + wear * 0.06h, 0.93h, max(pool, wet * 0.6h));
@@ -230,7 +239,7 @@ Shader "SecondFace/Ground"
             CBUFFER_START(UnityPerMaterial)
                 float4 _BaseMap_ST;
                 float _Tile, _Slab, _Joint, _Raise, _Laid;
-                half _Decay, _Lift, _Calm, _Turn, _Cracks, _Stains, _Patches, _Weeds, _Path, _Dust, _Grey;
+                half _Decay, _Lift, _Calm, _Turn, _Cracks, _Stains, _Patches, _Weeds, _Path, _Dust, _Grey, _Hollow;
                 half4 _Tint, _Mean, _Soil;
             CBUFFER_END
             struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; };
@@ -263,7 +272,7 @@ Shader "SecondFace/Ground"
             CBUFFER_START(UnityPerMaterial)
                 float4 _BaseMap_ST;
                 float _Tile, _Slab, _Joint, _Raise, _Laid;
-                half _Decay, _Lift, _Calm, _Turn, _Cracks, _Stains, _Patches, _Weeds, _Path, _Dust, _Grey;
+                half _Decay, _Lift, _Calm, _Turn, _Cracks, _Stains, _Patches, _Weeds, _Path, _Dust, _Grey, _Hollow;
                 half4 _Tint, _Mean, _Soil;
             CBUFFER_END
             struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; };

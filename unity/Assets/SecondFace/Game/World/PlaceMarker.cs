@@ -14,5 +14,9 @@ namespace SecondFace.Game.World
         public Vector2 Size;
         /// <summary>The map it comes from (a place may hold two: a shelter under its mouth).</summary>
         public string Map;
+        /// <summary>Of the view from behind one who comes in here, how much something tall stands before, at each heading (spawns; Core PlaceSight).</summary>
+        public byte[] Shut;
+        /// <summary>The camera's heading here for one that was meant: turned to the nearest that is open, where a front stands before it.</summary>
+        public float Open(float yaw) => (float)Core.World.PlaceSight.Open(Shut, yaw);
     }
 }

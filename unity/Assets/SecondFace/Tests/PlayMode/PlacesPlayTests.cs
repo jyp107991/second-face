@@ -117,6 +117,13 @@ namespace SecondFace.Tests
             var order = new[] { "SecondFace/Terrain/Lit", "SecondFace/Road", "SecondFace/Ground", "SecondFace/Dress Marks" }.Select(n => Shader.Find(n)).ToArray();
             if (order.Any(q => q == null) || order.Zip(order.Skip(1), (a, b) => a.renderQueue < b.renderQueue).Any(q => !q) || order[^1].renderQueue >= 2000)
                 wrong.Add("the ground is not drawn between the terrain and what stands on it: " + string.Join(", ", order.Select(q => q == null ? "missing" : $"{q.name} {q.renderQueue}")));
+            // a texture that did not load is silent: the shader draws its grey stand-in (the noise of every ground, the sheet of every mark)
+            foreach (var (path, slots) in Directory.GetFiles("Assets/SecondFace/Terrain", "Ground_*.mat").Select(f => (f, new[] { "_BaseMap", "_BumpMap", "_MaskMap", "_NoiseMap" }))
+                         .Concat(Directory.Exists("Assets/SecondFace/Materials/Dress") ? Directory.GetFiles("Assets/SecondFace/Materials/Dress", "DressMarks*.mat").Select(f => (f, new[] { "_Sheet" })) : Enumerable.Empty<(string, string[])>()))
+            {
+                var mat = AssetDatabase.LoadAssetAtPath<Material>(path.Replace('\\', '/')); if (mat == null) { wrong.Add($"{path} is no material"); continue; }
+                foreach (var slot in slots) { var tex = mat.GetTexture(slot); if (tex == null) wrong.Add($"{mat.name} has no {slot}"); else if (slot is "_NoiseMap" or "_Sheet") Debug.Log($"PlacesPlayTests: {mat.name} {slot}: {tex.name}, {tex.GetType().Name} {tex.width} x {tex.height}, {tex.mipmapCount} mips, {tex.graphicsFormat}"); }
+            }
             foreach (var name in new[] { "SecondFace/Ground", "SecondFace/Road", "SecondFace/Weathered", "SecondFace/City", "SecondFace/Dress", "SecondFace/Dress Marks", "SecondFace/Dress Light", "SecondFace/Shade" })
             {
                 var shader = Shader.Find(name);
@@ -174,7 +181,7 @@ namespace SecondFace.Tests
                     var markers = place.GetComponentsInChildren<PlaceMarker>().Where(m => m.Map == mapId).ToList();
                     var spawns = markers.Where(m => m.Kind == "spawn").ToList();
                     if (markers.Count == 0) { wrong.Add($"{mapId}: nothing of it stands in {id}"); continue; }
-                    var arrive = (spawns.FirstOrDefault(m => m.Id == "start") ?? spawns.FirstOrDefault() ?? markers[0]).transform.position;
+                    var door = spawns.FirstOrDefault(m => m.Id == "start") ?? spawns.FirstOrDefault() ?? markers[0]; var arrive = door.transform.position;
                     // the NavMesh as the game builds it, over the map
                     world.Focus = arrive;
                     for (var i = 0; i < 3; i++) yield return null;
@@ -213,7 +220,7 @@ namespace SecondFace.Tests
                     heart.y = arrive.y;
                     var to = heart - arrive; to.y = 0f;
                     var yaw = to.sqrMagnitude > 16f ? Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg : 30f;
-                    var views = new List<(string Name, Vector3 At, float Pitch, float Yaw, float Distance)> { ("arrival", arrive, 50f, yaw + 20f, 20f) };
+                    var views = new List<(string Name, Vector3 At, float Pitch, float Yaw, float Distance)> { ("arrival", arrive, 50f, door.Open(yaw + 20f), 20f) };
                     if (!ruins) views.Add(("heart", heart, 55f, 30f, OrbitRig.MaxDistance));
                     // (the farthest and steepest the player can look: no terrain through the place's ground)
                     if (mapId is "shale" or "rc_fourways" or "orchard" or "nw_sawtown") views.Add(("far", heart, 62f, 30f, OrbitRig.MaxDistance));
@@ -356,7 +363,9 @@ namespace SecondFace.Tests
             foreach (var g in map.GetComponentsInChildren<PlaceGate>(true)) foreach (var r in g.GetComponentsInChildren<MeshRenderer>(true)) if (r.shadowCastingMode != ShadowCastingMode.On) not.Add($"the gate {g.Way} opens, and its shadow would stay");
             var all = new Bounds(); for (var k = 0; k < its.Length; k++) if (k == 0) all = its[k].bounds; else all.Encapsulate(its[k].bounds);
             all.Expand(0.6f);
-            foreach (var r in map.GetComponentsInChildren<MeshRenderer>(true).Where(r => r.name == "shell" && r.shadowCastingMode == ShadowCastingMode.Off))
+            // (a cell stands under its place's surface map and has a sun of its own: its rooms are asked about with it)
+            bool Its(Transform t) { for (t = t.parent; t != null && t != map; t = t.parent) if (t.Find("sun") != null) return false; return true; }
+            foreach (var r in map.GetComponentsInChildren<MeshRenderer>(true).Where(r => r.name == "shell" && r.shadowCastingMode == ShadowCastingMode.Off && Its(r.transform)))
                 if (its.Length == 0 || !all.Contains(r.bounds.min + Vector3.up) || !all.Contains(r.bounds.max)) not.Add($"{r.transform.parent.name}'s walls throw no shadow");
             foreach (var b in map.GetComponentsInChildren<PlaceBuilding>(true).Where(b => b.Roof != null))
             {
@@ -647,9 +656,8 @@ namespace SecondFace.Tests
 #endif
             var rod = GameObject.CreatePrimitive(PrimitiveType.Cylinder); Object.Destroy(rod.GetComponent<Collider>());
             rod.transform.localScale = new Vector3(0.1f, 0.85f, 0.1f); var body = rod.GetComponent<MeshRenderer>();
-#if UNITY_EDITOR
-            body.sharedMaterial = new Material(Shader.Find("Universal Render Pipeline/Lit"));
-#endif
+            // (its shadow alone, of the material the places' own shadows are thrown with: it stands in front of nothing)
+            var shade = dressings.First(d => d.Shade != null); body.sharedMaterial = shade.Shade; body.shadowCastingMode = ShadowCastingMode.ShadowsOnly; rod.layer = shade.gameObject.layer;
             var feet = walk.Walker.transform.position; const int across = 1600, high = 900;
             Color[] Pixels() => PixelsOf(cam, across, high);
             foreach (var time in new[] { "noon", "low", "moon" })
@@ -675,10 +683,11 @@ namespace SecondFace.Tests
                     // (the light from the side: the shadow lies across the frame, behind nothing)
                     cam.transform.rotation = Quaternion.Euler(pitch, Mathf.Atan2(away.x, away.z) * Mathf.Rad2Deg + 90f, 0f);
                     cam.transform.position = feet + Vector3.up * 1.2f - cam.transform.rotation * Vector3.forward * distance;
-                    for (var i = 0; i < 3; i++) yield return null;
-                    rod.SetActive(false); Shot(cam, $"shadow_{name}_{time}", across, high); rod.SetActive(true);
-                    cam.aspect = (float)across / high;
-                    body.shadowCastingMode = ShadowCastingMode.On; var with = Pixels(); body.shadowCastingMode = ShadowCastingMode.Off; var without = Pixels();
+                    body.enabled = false; for (var i = 0; i < 3; i++) yield return null;
+                    Shot(cam, $"shadow_{name}_{time}", across, high);
+                    // (the rod in the middle of the frame, and a frame gone by between each two pictures: what is switched is drawn a frame later)
+                    cam.transform.position = found.Value + Vector3.up * 0.4f - cam.transform.rotation * Vector3.forward * distance; cam.aspect = (float)across / high;
+                    yield return null; var without = Pixels(); body.enabled = true; yield return null; yield return null; var with = Pixels(); Shot(cam, $"rod_{name}_{time}", across, high);
                     var begins = -1f; var share = 1f;
                     for (var d = 0f; d < 0.6f && begins < 0f; d += 0.01f)
                     {

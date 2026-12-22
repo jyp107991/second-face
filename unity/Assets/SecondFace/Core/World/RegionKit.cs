@@ -150,7 +150,7 @@ namespace SecondFace.Core.World
         private static readonly Look Mine = new() { Id = "mine", Damp = 0.26f, Climate = "under", Ground = G("stony_ground", "gravel"), Worn = 1f, Bed = "stony_ground", Level = -0.2f, Lit = 0f };
         private static readonly Look Hollow = new() { Id = "hollow", Damp = 0.5f, Climate = "shore", Ground = G("mud", "gravel"), Worn = 1f, Bed = "coast", Level = -0.25f, Lit = 0f };
         private static readonly Look Gallery = new() { Id = "gallery", Damp = 0.46f, Climate = "wet", Ground = G("mud", "gravel"), Worn = 1f, Bed = "concrete", Level = -0.3f, Lit = 0f };
-        private static readonly Look Bunker = new() { Id = "bunker", Climate = "ash", Ground = G("burned", "rubble"), Worn = 1f, Lit = 0f };
+        private static readonly Look Bunker = new() { Id = "bunker", Damp = 0.55f, Climate = "ash", Ground = G("burned", "rubble"), Worn = 1f, Lit = 0f };
         private static readonly Look Clean = new() { Id = "clean", Climate = "clean", Ground = G("grass", "gravel"), Worn = 1f, Lit = 0.8f, Lamp = C(0xfff0d8), Tower = C(0xe6e4dc), TowerBody = "painted" };
         private static readonly Look Upstairs = new() { Id = "upstairs", Climate = "city", Ground = G("grass_dry", "rubble"), Worn = 1f, Lit = 0.4f, Tower = C(0x9a8a7a),
             Yards = new() { ["cookfire"] = 1, ["stove"] = 1, ["stores"] = 1, ["workbench"] = 1, ["junk"] = 1, ["generator"] = 1, ["rest"] = 1.4, ["garden"] = 2.5, ["water"] = 1.2 } };

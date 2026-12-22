@@ -1431,7 +1431,7 @@ namespace SecondFace.Core.World
         /// it is darkest there; at the end (<paramref name="low"/>) only what nobody walks round, so nothing is shut off by it.</summary>
         private void Seen(bool arrival, bool low = false)
         {
-            if (!Lit || !_plan.Markers.Any(m => m.Kind == "spawn")) return; var frame = Frame(_plan, arrival); var theme = Themes[_theme]; var lights = new List<(float X, float Z)>();
+            if (!Lit || !_plan.Markers.Any(m => m.Kind == "spawn")) return; var frame = Frame(arrival); var theme = Themes[_theme]; var lights = new List<(float X, float Z)>();
             void Count(DressKit.Thing t)
             {
                 if (FitOf(t.Kind, t.Seed).Lamps == 0 && !t.Kind.StartsWith("span", StringComparison.Ordinal)) return; var m = new DressKit.Made(); DressKit.Make(t, m);
@@ -1459,11 +1459,12 @@ namespace SecondFace.Core.World
 
         /// <summary>What a view of a place shows, as the game's camera first stands there: where one comes in, looking to its people, and over the
         /// people themselves (Tests PlacesPlayTests takes the same two; a lens of 28 degrees, 16:9).</summary>
-        public static Func<float, float, float, bool> Frame(PlacePlan plan, bool arrival)
+        public Func<float, float, float, bool> Frame(bool arrival) => Frame(_plan, _city, arrival);
+        public static Func<float, float, float, bool> Frame(PlacePlan plan, CityKit.City city, bool arrival)
         {
             var spawn = plan.Markers.FirstOrDefault(m => m.Kind == "spawn" && m.Id == "start") ?? plan.Markers.First(m => m.Kind == "spawn"); var life = plan.Markers.Where(m => m.Kind is "npc" or "talk" or "container").ToList();
             float hx = life.Count > 0 ? life.Average(m => m.X) : 0, hz = life.Count > 0 ? life.Average(m => m.Z) : 0; double dx = hx - spawn.X, dz = hz - spawn.Z;
-            double yaw = (arrival ? (dx * dx + dz * dz > 16 ? Math.Atan2(dx, dz) * 180 / Math.PI : 30) + 20 : 30) * Math.PI / 180, pitch = (arrival ? 50 : 55) * Math.PI / 180, far = arrival ? 20 : 26, half = Math.Tan(14 * Math.PI / 180);
+            double yaw = (arrival ? PlaceSight.Open(PlaceSight.Shut(plan, city, spawn.X, spawn.Z), (dx * dx + dz * dz > 16 ? Math.Atan2(dx, dz) * 180 / Math.PI : 30) + 20) : 30) * Math.PI / 180, pitch = (arrival ? 50 : 55) * Math.PI / 180, far = arrival ? 20 : 26, half = Math.Tan(14 * Math.PI / 180);
             double fx = Math.Sin(yaw) * Math.Cos(pitch), fy = -Math.Sin(pitch), fz = Math.Cos(yaw) * Math.Cos(pitch), rx = Math.Cos(yaw), rz = -Math.Sin(yaw), ux = Math.Sin(yaw) * Math.Sin(pitch), uy = Math.Cos(pitch), uz = Math.Cos(yaw) * Math.Sin(pitch);
             double ex = (arrival ? spawn.X : hx) - fx * far, ey = 1.2 - fy * far, ez = (arrival ? spawn.Z : hz) - fz * far;
             return (x, y, z) => { double qx = x - ex, qy = y - ey, qz = z - ez, d = qx * fx + qy * fy + qz * fz; return d > 1 && Math.Abs(qx * rx + qz * rz) < d * half * 16 / 9 && Math.Abs(qx * ux + qy * uy + qz * uz) < d * half; };

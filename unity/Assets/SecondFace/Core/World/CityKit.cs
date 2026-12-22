@@ -209,6 +209,8 @@ namespace SecondFace.Core.World
             public bool[] Wet;
             /// <summary>It stands on towers' tops: its voids are open air, with nothing under them.</summary>
             public bool Aloft;
+            /// <summary>The fronts of the districts that abut this one, near its edge, in this place's metres (<see cref="PlaceSight"/>).</summary>
+            public List<PlaceSight.Tall> Beside = new();
 
             public int CellOf(float x, float z)
             {

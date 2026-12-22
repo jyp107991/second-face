@@ -310,6 +310,7 @@ namespace SecondFace.Game.Play
             Road.Raise(Game);
             Vector3 at;
             float yaw;
+            PlaceMarker door = null;
             if (spot != null) { at = WorldOrigin.ToUnity(new Vector3(spot.X, spot.Y, spot.Z)); yaw = spot.Yaw; }
             else
             {
@@ -322,7 +323,7 @@ namespace SecondFace.Game.Play
                 var arrival = Arrival(place);
                 var marker = arrival ?? Stage.Marker(place, "spawn", StartSpawn) ?? Stage.Marker(place, "spawn");
                 at = marker != null ? marker.transform.position : centre;
-                yaw = marker != null ? marker.transform.eulerAngles.y : 0f;
+                yaw = marker != null ? marker.transform.eulerAngles.y : 0f; door = marker;
                 // arriving, the walker and the view face where the place's life is, not the map's drawn facing (an arrival
                 // looked out at bare ground beside the road, play-ch1 T43); a named spawn keeps its own facing
                 var heart = arrival != null ? null : Stage.Heart(place, marker != null ? marker.Map : null);
@@ -352,7 +353,7 @@ namespace SecondFace.Game.Play
             if (Rig == null) Rig = OrbitRig.Create(Stage.Camera, Walker.transform);
             Rig.Follow(Walker.transform);
             if (spot != null) Rig.View(spot.CamYaw, spot.CamPitch, spot.CamDistance);
-            else Rig.View(yaw + 20f, Rig.Pitch, Rig.Distance);
+            else Rig.View(door != null ? door.Open(yaw + 20f) : yaw + 20f, Rig.Pitch, Rig.Distance);   // (past a wall that stands before it)
             if (Input == null)
             {
                 Input = gameObject.AddComponent<TouchInput>();

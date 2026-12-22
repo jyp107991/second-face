@@ -112,7 +112,7 @@ namespace SecondFace.EditorTools
             var solid = Mat("Dress", "SecondFace/Dress"); solid.SetTexture("_Slices", slices); solid.SetFloat("_Cull", 2); solid.DisableKeyword("_CUT"); solid.SetFloat("_Cut", 0);
             var cut = Mat("DressCut", "SecondFace/Dress"); cut.SetTexture("_Slices", slices); cut.SetFloat("_Cull", 0); cut.EnableKeyword("_CUT"); cut.SetFloat("_Cut", 1);
             cut.renderQueue = (int)UnityEngine.Rendering.RenderQueue.AlphaTest;
-            var marks = Mat("DressMarks", "SecondFace/Dress Marks"); marks.SetTexture("_Sheet", AssetDatabase.LoadAssetAtPath<Texture2D>(DressTextures.Dir + "/marks.png"));
+            var marks = Mat("DressMarks", "SecondFace/Dress Marks"); marks.SetTexture("_Sheet", DressTextures.Own("marks"));
             var on = Mat("DressMarksOn", "SecondFace/Dress Marks"); on.SetTexture("_Sheet", marks.GetTexture("_Sheet")); on.renderQueue = (int)UnityEngine.Rendering.RenderQueue.AlphaTest + 10;
             return (solid, cut, marks, on, Mat("DressLight", "SecondFace/Dress Light"), Mat("DressShade", "SecondFace/Shade"));
         }

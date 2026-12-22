@@ -201,7 +201,7 @@ namespace SecondFace.Core.World
 
         /// <summary>Whether a room's floor of this kind is drawn as laid ground is (slabs, stains, the worn way): one sheet a surface at the top of the
         /// room's slab, which has no top of its own there (two floors a hair apart cut through each other in great angular patches).</summary>
-        public static bool Sheeted(string floor) => floor is "concrete" or "tile" or "metal" or "wood" or "grate";
+        public static bool Sheeted(string floor) => floor is "concrete" or "tile" or "metal" or "wood" or "grate" or "rubble" or "dirt" or "sand";
 
         /// <summary>A room's floor as the map lays it: the same rectangles, each of one kind (lanes of tile through rough ground,
         /// a grating beside a pit). Where water stands in the room there is "water" and no floor; a dry edge goes round it at the

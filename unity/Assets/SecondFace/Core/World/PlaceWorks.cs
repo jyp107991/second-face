@@ -61,7 +61,10 @@ namespace SecondFace.Core.World
             var cell = PlaceCells.For(map.Id);
             var style = CityKit.StyleFor(map.Id);
             if (cell != null || layout == null || place == null || !layout.Places.TryGetValue(place, out var me))
-                return CityKit.Build(plan, map, style, Seed(map), aloft: cell is { Below: false });
+            {
+                var own = CityKit.Build(plan, map, style, Seed(map), aloft: cell is { Below: false }); if (cell == null) own.Beside = Beside(map.Id, plan, layout);
+                return own;
+            }
             CityKit.Area Area(PlaceInfo p) => new(p.Id, p.Centre[0], p.Centre[1], p.Size[0], p.Size[1]);
             var city = new List<CityKit.Area>();
             var keepOut = new List<CityKit.Area>();
@@ -81,7 +84,26 @@ namespace SecondFace.Core.World
             foreach (var w in layout.Roads.Concat(layout.Rails).Concat(layout.Rivers))
                 for (var k = 0; k + 1 < w.Points.Count; k++)
                     ways.Add(new CityKit.Way(w.Points[k][0], w.Points[k][1], w.Points[k + 1][0], w.Points[k + 1][1], w.Width / 2));
-            return CityKit.Build(plan, map, style, Seed(map), Area(me), city, keepOut, ways);
+            var built = CityKit.Build(plan, map, style, Seed(map), Area(me), city, keepOut, ways); built.Beside = Beside(map.Id, plan, layout);
+            return built;
+        }
+
+        private static readonly Dictionary<string, List<PlaceSight.Tall>> Tops = new();
+
+        /// <summary>What stands within 30 m of a district in those that abut it, as high as their own kit raises it.</summary>
+        private static List<PlaceSight.Tall> Beside(string map, PlacePlan plan, WorldLayout layout)
+        {
+            const float Reach = 30f; var list = new List<PlaceSight.Tall>();
+            var me = layout?.Places.Values.Where(p => p.Map == map && p.Centre != null).OrderBy(p => p.Id, System.StringComparer.Ordinal).FirstOrDefault(); if (me == null) return list;
+            foreach (var p in layout.Places.Values.OrderBy(p => p.Id, System.StringComparer.Ordinal))
+            {
+                if (p == me || p.Map == null || p.Centre == null || p.Size == null || !City(p.Map) || !Registry.Maps.TryGetValue(p.Map, out var other)) continue;
+                float dx = (float)(p.Centre[0] - me.Centre[0]), dz = (float)(p.Centre[1] - me.Centre[1]);
+                if (System.Math.Abs(dx) > (p.Size[0] + plan.Width) / 2 + Reach || System.Math.Abs(dz) > (p.Size[1] + plan.Depth) / 2 + Reach) continue;
+                if (!Tops.TryGetValue(p.Map, out var tops)) Tops[p.Map] = tops = PlaceSight.Fronts(CityKit.Build(Plan(other), other, CityKit.StyleFor(p.Map), Seed(other))).ToList();
+                list.AddRange(tops.Select(t => t.By(dx, dz)).Where(t => t.X1 > -plan.Width / 2 - Reach && t.X0 < plan.Width / 2 + Reach && t.Z1 > -plan.Depth / 2 - Reach && t.Z0 < plan.Depth / 2 + Reach));
+            }
+            return list;
         }
 
         /// <summary>The walk over a map as it is built.</summary>
@@ -98,7 +120,7 @@ namespace SecondFace.Core.World
             var gates = PlaceGates.Of(map, plan, layout).Where(g => !g.Opens).SelectMany(g => g.Pieces).ToList();
             if (City(map.Id))
             {
-                var c = city = District(map, plan);
+                var c = city = District(map, plan, null, layout);
                 return new PlaceReach(plan, outside, c.Pieces.Concat(gates), c.Bridge, c.Afloat, null, walls: false, dressing: dressing);
             }
             var look = Look(map.Id, region);

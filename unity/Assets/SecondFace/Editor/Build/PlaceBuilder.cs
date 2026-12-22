@@ -193,7 +193,7 @@ namespace SecondFace.EditorTools
         /// <summary>The code a place is built by, hashed: a change to a rule builds every place again.</summary>
         private static string Rules()
         {
-            var core = new[] { "PlacePlan", "PlaceKinds", "PlaceCells", "PlaceExits", "PlaceGates", "PlaceWorks", "PlaceYards", "CityKit", "RegionKit", "PlaceReach", "PlaceDress", "PlaceCover", "PlaceRound", "PlaceDress.Pitches", "SunMesh", "DressKit", "DressKit.Hearts", "DressKit.Pitches", "DressKit.Wrecks", "DressKit.Props", "DressKit.Scenes", "DressKit.Things" };
+            var core = new[] { "PlacePlan", "PlaceKinds", "PlaceCells", "PlaceExits", "PlaceGates", "PlaceWorks", "PlaceYards", "CityKit", "RegionKit", "PlaceReach", "PlaceDress", "PlaceCover", "PlaceRound", "GroundEdge", "PlaceSight", "PlaceDress.Pitches", "SunMesh", "DressKit", "DressKit.Hearts", "DressKit.Pitches", "DressKit.Wrecks", "DressKit.Props", "DressKit.Scenes", "DressKit.Things" };
             var files = Directory.GetFiles("Assets/SecondFace/Editor/Build", "PlaceBuilder*.cs").Concat(core.Select(c => $"Assets/SecondFace/Core/World/{c}.cs"));
             return Hash(files.Select(f => f.Replace('\\', '/')).OrderBy(f => f, StringComparer.Ordinal).Select(f => File.Exists(f) ? File.ReadAllText(f).Replace("\r", "") : f).ToArray());
         }
@@ -435,7 +435,7 @@ namespace SecondFace.EditorTools
                 // (the maps draw a railway as grating: it lies on ballast)
                 if (floor == "grate" && region != null && region.Tracks.Count > 0) GroundPatch(ground, plan, region, dress, cell != null, floor, $"{meshDir}/{prefix}ground_ballast.asset", stored, rng, true);
             }
-            Indoors(ground, plan, dress, (region?.Look.Damp ?? 0f) * 0.6f, meshDir, prefix, stored);
+            Indoors(ground, plan, dress, (region?.Look.Damp ?? 0f) * 0.6f, meshDir, prefix, stored, region);
 
             // props
             var props = Child(parent, "props");
@@ -502,7 +502,7 @@ namespace SecondFace.EditorTools
             }
         }
 
-        private static void Markers(Transform parent, PlacePlan plan)
+        private static void Markers(Transform parent, PlacePlan plan, CityKit.City city = null)
         {
             var markers = Child(parent, "markers");
             foreach (var m in plan.Markers)
@@ -511,6 +511,7 @@ namespace SecondFace.EditorTools
                 go.transform.SetLocalPositionAndRotation(new Vector3(m.X, 0, m.Z), Quaternion.Euler(0, m.Yaw, 0));
                 var pm = go.AddComponent<PlaceMarker>();
                 pm.Kind = m.Kind; pm.Id = m.Id; pm.Ref = m.Ref; pm.Size = new Vector2(m.W, m.D); pm.Map = plan.Id;
+                if (m.Kind == "spawn") pm.Shut = PlaceSight.Shut(plan, city, m.X, m.Z);
             }
         }
 
@@ -1059,39 +1060,40 @@ namespace SecondFace.EditorTools
 
         // --- ground ----------------------------------------------------------------------------------------------------
 
-        /// <summary>A surface's patch over the place: a 1 m grid whose vertex alpha is the share of the surface's tiles
-        /// round the vertex, broken by noise (ragged edges); only the cells it reaches. Null when the map has none.</summary>
-        private static Mesh Ground(PlacePlan plan, string surface, Hasher rng, Func<float, float, Color> fields, Func<int, bool> not = null, float share = 1f)
+        /// <summary>A loose surface's patch over the place: a 1 m grid whose vertex alpha is how much of it lies there
+        /// (<see cref="GroundEdge.LooseAt"/>); only the cells it reaches, and down a bank to the water's line where the bed is
+        /// known. Null when the map has none.</summary>
+        private static Mesh Ground(PlacePlan plan, string surface, GroundEdge edge, Func<float, float, Color> fields, float share = 1f, RegionKit.Region region = null)
         {
             int cols = plan.Columns, rows = plan.Rows;
-            bool On(int k) => plan.Ground[k] == surface && (not == null || !not(k));
+            bool On(int k) => plan.Ground[k] == surface && !edge.Shut(k);
             if (!Enumerable.Range(0, cols * rows).Any(On)) return null;
             float W = plan.Width, D = plan.Depth;
             int nx = Mathf.RoundToInt(W) + 1, nz = Mathf.RoundToInt(D) + 1;
-            float Mask(float x, float z)
+            var bed = region?.Fields.FirstOrDefault(f => f.Key == region.Look.Bed && f.Nx == nx && f.Nz == nz);
+            const float shallow = -0.8f;   // (a deep bank is a quay's or a rock's: nothing runs down it)
+            // the tiles a vertex touches
+            bool Touches(int i, int j, Func<int, bool> kind)
             {
-                // tiles round (x, z), weighted by distance (a 3 m blur)
-                float sum = 0, wsum = 0;
-                for (var dz = -2; dz <= 2; dz++)
-                    for (var dx = -2; dx <= 2; dx++)
+                for (var dj = -1; dj <= 0; dj++)
+                    for (var di = -1; di <= 0; di++)
                     {
-                        float px = x + dx * 0.75f, pz = z + dz * 0.75f;
-                        int i = Mathf.FloorToInt((px + W / 2) / PlacePlan.Tile), j = Mathf.FloorToInt((D / 2 - pz) / PlacePlan.Tile);
-                        var w = 1f / (1 + dx * dx + dz * dz);
-                        wsum += w;
-                        if (i >= 0 && j >= 0 && i < cols && j < rows && On(j * cols + i)) sum += w;
+                        int ti = (i + di) >> 1, tj = rows - 1 - ((j + dj) >> 1);
+                        if (i + di >= 0 && j + dj >= 0 && ti < cols && tj >= 0 && kind(tj * cols + ti)) return true;
                     }
-                if (share >= 1f) return sum / wsum;
-                // the country's own ground, showing through but where it is trodden
-                return sum / wsum * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.85f - share * 0.7f, 1.15f - share * 0.7f, rng.Noise(x / 7.5f + 31f, z / 7.5f)));
+                return false;
             }
-            var alpha = new float[nx * nz];
+            var alpha = new float[nx * nz]; var high = new float[nx * nz];
             for (var j = 0; j < nz; j++)
                 for (var i = 0; i < nx; i++)
                 {
-                    float x = i - W / 2, z = j - D / 2;
-                    var n = rng.Noise(x / 3.5f, z / 3.5f) * 0.35f + rng.Noise(x / 1.1f, z / 1.1f) * 0.15f - 0.25f;
-                    alpha[j * nx + i] = Mathf.SmoothStep(0, 1, Mathf.Clamp01((Mask(x, z) + n - 0.25f) / 0.45f));
+                    var k = j * nx + i; high[k] = 0.04f;
+                    if (bed != null && Touches(i, j, t => region.Wet[t]) && !Touches(i, j, t => !region.Wet[t]))
+                    {
+                        // (out in the shallows: on the bed, and only as far as earth runs down)
+                        high[k] = bed.H[k] + 0.05f; alpha[k] = bed.H[k] > shallow ? edge.ShoreAt(i - W / 2, j - D / 2) : 0f;
+                    }
+                    else alpha[k] = edge.LooseAt(surface, i - W / 2, j - D / 2, share);
                 }
             var v = new List<Vector3>(); var uv = new List<Vector2>(); var col = new List<Color>(); var tris = new List<int>();
             var index = new Dictionary<int, int>();
@@ -1101,15 +1103,23 @@ namespace SecondFace.EditorTools
                 if (index.TryGetValue(k, out var at)) return at;
                 at = v.Count; index[k] = at;
                 float x = i - W / 2, z = j - D / 2;
-                v.Add(new Vector3(x, 0.04f, z)); uv.Add(new Vector2(x, z)); var c = fields(x, z); c.a = alpha[k]; col.Add(c);
+                v.Add(new Vector3(x, high[k], z)); uv.Add(new Vector2(x, z)); var c = fields(x, z); c.a = alpha[k]; col.Add(c);
                 return at;
             }
             for (var j = 0; j + 1 < nz; j++)
                 for (var i = 0; i + 1 < nx; i++)
                 {
                     if (alpha[j * nx + i] + alpha[j * nx + i + 1] + alpha[(j + 1) * nx + i] + alpha[(j + 1) * nx + i + 1] < 0.01f) continue;
-                    // (never over water or a drop: what is cut there would show the patch hanging)
-                    if (not != null) { int ti = Mathf.Min(cols - 1, i / 2), tj = Mathf.Max(0, rows - 1 - j / 2); if (not(tj * cols + ti)) continue; }
+                    // (never in a room, over boards or a drop: what is cut there would show the patch hanging; over water only down
+                    // its own bank)
+                    var tile = Mathf.Max(0, rows - 1 - j / 2) * cols + Mathf.Min(cols - 1, i / 2);
+                    if (edge.Shut(tile))
+                    {
+                        if (bed == null || !region.Wet[tile]) continue;
+                        bool Bank(int p, int q) => Touches(p, q, On);
+                        if (!Bank(i, j) && !Bank(i + 1, j) && !Bank(i, j + 1) && !Bank(i + 1, j + 1)) continue;
+                        if (Mathf.Min(Mathf.Min(high[j * nx + i], high[j * nx + i + 1]), Mathf.Min(high[(j + 1) * nx + i], high[(j + 1) * nx + i + 1])) < shallow) continue;
+                    }
                     int a = V(i, j), b = V(i + 1, j), c = V(i, j + 1), d = V(i + 1, j + 1);
                     // clockwise seen from above (Unity's front face)
                     tris.Add(a); tris.Add(c); tris.Add(b); tris.Add(b); tris.Add(c); tris.Add(d);
@@ -1127,7 +1137,7 @@ namespace SecondFace.EditorTools
         /// is blurred into the country round it (in a cell there is none: whole tiles), paving is whole tiles.</summary>
         private static void GroundPatch(Transform ground, PlacePlan plan, RegionKit.Region region, PlaceDress dress, bool cell, string floor, string path, HashSet<string> stored, Hasher rng, bool ballast = false)
         {
-            var natural = floor is "dirt" or "rubble" or "sand" || (region == null && floor == "concrete");
+            var natural = GroundEdge.Loose(floor, region == null);
             string key;
             if (region != null) { if (!region.Look.Ground.TryGetValue(floor, out key) || key == null) return; }
             else if (floor == "sand" && !cell) return;   // (the desert's own)
@@ -1142,17 +1152,20 @@ namespace SecondFace.EditorTools
             bool Not(int k) => plan.RoomAt[k] >= 0 || plan.Void[k] || (region != null && (region.Wet[k] || region.Deck[k])) || Rails(k) != ballast;
             Mesh mesh;
             var fields = Fields(plan, dress, region == null ? 0f : region.Look.Damp, rng);
-            if (cell || !natural) mesh = TilePatch(plan, floor, fields, Not);
-            else if (region == null) mesh = Ground(plan, floor, rng, fields);
-            else mesh = Ground(plan, floor, rng, fields, k => plan.Void[k] || region.Wet[k] || region.Deck[k], floor == region.Base ? region.Look.Worn : 1f);
+            var edge = new GroundEdge(plan, region?.Wet, region?.Deck, f => GroundEdge.Loose(f, region == null));
+            if (cell || !natural) mesh = TilePatch(plan, floor, Joined(fields, edge, floor, cell), Not);
+            else mesh = Ground(plan, floor, edge, fields, region != null && floor == region.Base ? region.Look.Worn : 1f, region);
             if (mesh == null) return;
-            var mat = Surface(key, floor switch { "concrete" => region == null ? 0.5f : 0.3f, "rubble" when region != null => 0.2f, "asphalt" => 0.25f, _ => 0f });
+            // (in a cell it is the only ground there is: whole, and in the depth, or what lies under it is drawn over it, as a tower's
+            // top was over every roof's floor)
+            var mat = cell ? Surface(key, 0f, 0f) : Surface(key, floor switch { "concrete" => region == null ? 0.5f : 0.3f, "rubble" when region != null => 0.2f, "asphalt" => 0.25f, _ => 0f });
             if (mat == null) return;
             var go = Child(ground, ballast ? "ground_ballast" : $"ground_{floor}").gameObject;
             go.AddComponent<MeshFilter>().sharedMesh = Store(path, mesh, stored);
             var mr = go.AddComponent<MeshRenderer>();
             mr.sharedMaterial = mat;
             mr.shadowCastingMode = ShadowCastingMode.Off;
+            if (cell && natural) Spilt(ground, plan, floor, key, edge, fields, _ => 0.04f, path.Replace(".asset", "_over.asset"), stored);
         }
 
         // --- helpers ---------------------------------------------------------------------------------------------------
