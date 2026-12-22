@@ -150,6 +150,62 @@ namespace SecondFace.Tests
             Assert.That(Journey.Plan(g, Map, "shale", "nowhere", 8), Is.Null);
         }
 
+        /// <summary>The world's own places and roads, as the game reads them.</summary>
+        private static WorldLayout Layout()
+        {
+            var at = TestContext.CurrentContext.TestDirectory;
+            const string file = "unity/Assets/StreamingAssets/world/";
+            while (at != null && !Directory.Exists(Path.Combine(at, file))) at = Path.GetDirectoryName(at);
+            if (at == null) at = Directory.GetCurrentDirectory();
+            while (at != null && !Directory.Exists(Path.Combine(at, file))) at = Path.GetDirectoryName(at);
+            Assert.That(at, Is.Not.Null, "the world's data");
+            return WorldLayout.Read(File.ReadAllText(Path.Combine(at, file, "places.json")), File.ReadAllText(Path.Combine(at, file, "roads.json")));
+        }
+
+        [Test]
+        public void EveryPlaceOfTheWorldCanBeSetOutFromAndGoneTo()
+        {
+            var g = New(); var w = Layout();
+            foreach (var p in w.Places.Values)
+            {
+                if (p.Id == "shale") continue;
+                foreach (var l in Map.Locations.Keys) g.World.Knowledge.Add("loc_" + l);
+                Trip there = Journey.Plan(g, Map, w, "shale", p.Id, 8), back = Journey.Plan(g, Map, w, p.Id, "shale", 8);
+                Assert.That(there, Is.Not.Null, "to " + p.Id); Assert.That(back, Is.Not.Null, "from " + p.Id);
+                Journey.Go(g, Map, p.Id, there, new Rng(5), null, true);
+                Assert.That(g.LocationId, Is.EqualTo(p.Id));
+            }
+            var within = Journey.Plan(g, Map, w, "site_md_market", "site_md_lantern", 8);
+            Assert.That(within.Legs, Is.Empty); Assert.That(within.Hours, Is.InRange(0.01, 0.5), "across the city");
+        }
+
+        [Test]
+        public void AStopOnTheWayToARuinOrADistrictEndsThere()
+        {
+            var w = Layout(); int stops = 0, whole = 0;
+            var ruin = Registry.Ruins.Sites.First(x => x.Road.StartsWith("shale-") || x.Road.EndsWith("-shale"));
+            foreach (var to in new[] { ruin.Id, "site_md_market" })
+                for (uint s = 1; s <= 250; s++)
+                {
+                    var g = New();
+                    foreach (var l in Map.Locations.Keys) g.World.Knowledge.Add("loc_" + l);
+                    var trip = Journey.Plan(g, Map, w, "shale", to, 8);
+                    var before = g.Minutes;
+                    var r = Journey.Go(g, Map, to, trip, new Rng(s * 7919));
+                    if (r.Stop == null) { Assert.That(g.LocationId, Is.EqualTo(to)); continue; }
+                    stops++;
+                    var leg = trip.Legs.First(l => l.From == r.Stop.LegFrom && l.To == r.Stop.LegTo);
+                    Assert.That(r.Stop.Along, Is.InRange(leg.Enter, leg.Leave), "on the part of the road that is walked");
+                    Assert.That(Journey.Plan(g, Map, w, r.Stop.Map, to, 8), Is.Not.Null, "the map can plan on from the stop");
+                    var left = Journey.HoursLeft(g, Map, r.Stop);
+                    // (a passing thing can cost hours of its own: only the journeys without one add up to the way)
+                    if (r.Passed.Count == 0) { whole++; Assert.That((g.Minutes - before) / 60 + left, Is.EqualTo(trip.Legs.Sum(l => l.Hours)).Within(0.3), "no hours lost or added"); }
+                    Journey.GoOn(g, Map, new Rng(1));
+                    Assert.That(g.LocationId, Is.EqualTo(to));
+                }
+            Assert.That(stops, Is.GreaterThan(20)); Assert.That(whole, Is.GreaterThan(20));
+        }
+
         [Test]
         public void FromAStopTheWayBackIsAsLongAsTheWayWalked()
         {

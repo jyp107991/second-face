@@ -716,6 +716,13 @@ settings.combat_skip_on	Skip the show
 settings.combat_skip_off	Show everything
 travel.not_yet	Not yet. Knock still needs you.
 travel.on_the_road	On the road to {0}
+road.made_out	Off the road you make out {0}, about {1} km away. You mark it on your map.
+road.next	Keep walking
+road.last	Carry on
+road.go_on	{1} of road left to {0}. Go on now?
+road.yes	Go on
+road.no	Not yet
+chrome.upkeep	{0}: it has gone too long without upkeep.
 create.person	Who you are
 create.person_prev	Before
 create.person_next	Next

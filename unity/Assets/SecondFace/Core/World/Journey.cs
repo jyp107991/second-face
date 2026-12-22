@@ -15,6 +15,10 @@ namespace SecondFace.Core.World
     public sealed class RoadStop
     {
         public string To, LegFrom, LegTo;
+        /// <summary>Where the roads to <see cref="To"/> end (a city's district is reached by the city's own), and whether this
+        /// road is the last of them.</summary>
+        public string End;
+        public bool Last;
         /// <summary>How far along the leg, 0 to 1 from <see cref="LegFrom"/>, and the hours of it still to walk.</summary>
         public double Along, HoursLeft;
         public string Encounter, Map, Dialogue;
@@ -62,14 +66,18 @@ namespace SecondFace.Core.World
         {
             var r = new JourneyResult();
             Keep(g, null);
-            foreach (var leg in trip.Legs)
+            for (var i = 0; i < trip.Legs.Count; i++)
             {
+                var leg = trip.Legs[i];
                 foreach (var d in Roads.DiscoveriesOnLeg(g, m, leg, id => Known(g, id)))
                 {
                     g.World.Knowledge.Add("loc_" + d.Id);
                     r.Seen.Add(d);
                 }
                 var e = quiet ? Quest.Jobs.On(g, leg) : Roads.Roll(g, m, leg, Registry.RoadEncounters, rng);
+                // (work waits at its own point of the road: not on the part of it left out)
+                double? at = e?.Along is double a ? (e.AlongFrom == leg.To ? 1 - a : a) : null;
+                if (at < leg.Enter || at > leg.Leave) e = null;
                 if (e != null && e.Once == true) g.World.RoadSeen.Add(e.Id);
                 if (e?.Map == null)
                 {
@@ -79,11 +87,14 @@ namespace SecondFace.Core.World
                     if (!string.IsNullOrEmpty(e.Text)) r.Passed.Add(e.Text);
                     continue;
                 }
-                var along = e.Along is double a ? (e.AlongFrom == leg.To ? 1 - a : a) : Math.Round(rng.Range(0.35, 0.65), 3);
-                Live(g, leg.Hours * along, host);
+                var share = leg.Leave - leg.Enter;
+                var along = at ?? Math.Round(leg.Enter + share * rng.Range(0.35, 0.65), 3);
+                var done = share > 0 ? (along - leg.Enter) / share : 1;
+                Live(g, leg.Hours * done, host);
                 r.Stop = new RoadStop
                 {
-                    To = to, LegFrom = leg.From, LegTo = leg.To, Along = along, HoursLeft = leg.Hours * (1 - along),
+                    To = to, End = trip.End ?? to, Last = i == trip.Legs.Count - 1,
+                    LegFrom = leg.From, LegTo = leg.To, Along = along, HoursLeft = leg.Hours * (1 - done),
                     Encounter = e.Id, Map = e.Map, Dialogue = e.Dialogue, Npcs = e.Npcs ?? new List<EncounterNpc>(),
                 };
                 Keep(g, r.Stop);
@@ -102,17 +113,44 @@ namespace SecondFace.Core.World
             if (s == null) return null;
             Keep(g, null);
             Live(g, s.HoursLeft, host);
-            if (s.LegTo == s.To) { Arrive(g, s.To); return new JourneyResult(); }
+            if (s.Last) { Arrive(g, s.To); return new JourneyResult(); }
             var trip = Rest(g, m, s);
             if (trip == null) { Arrive(g, s.LegTo); return new JourneyResult(); }
             return Go(g, m, s.To, trip, rng, host, true);
         }
 
         /// <summary>The hours a broken-off journey still wants.</summary>
-        public static double HoursLeft(GameState g, WorldMap m, RoadStop s) => s.HoursLeft + (s.LegTo == s.To ? 0 : Rest(g, m, s)?.Hours ?? 0);
+        public static double HoursLeft(GameState g, WorldMap m, RoadStop s) => s.HoursLeft + (s.Last ? 0 : Rest(g, m, s)?.Hours ?? 0);
 
         // (on foot from here: a ride is a journey of its own, and is asked for at its stop)
-        private static Trip Rest(GameState g, WorldMap m, RoadStop s) => Plan(g, m, s.LegTo, s.To, Clock.HourOf(g.Minutes));
+        private static Trip Rest(GameState g, WorldMap m, RoadStop s) => Plan(g, m, s.LegTo, s.End, Clock.HourOf(g.Minutes));
+
+        /// <summary>The same, for every place of the open world: a city's districts are none of the world map's, and are walked
+        /// to from the city's own gate (a few minutes; within the city, from one to the other).</summary>
+        public static Trip Plan(GameState g, WorldMap m, WorldLayout w, string from, string to, double hour)
+        {
+            if (from == null || to == null || from == to) return null;
+            string a = Gate(g, m, w, from), b = Gate(g, m, w, to);
+            if (a == null || b == null) return null;
+            if (a != b) { var way = Plan(g, m, a, b, hour); if (way != null) way.End = b; return way; }
+            return w.Places.TryGetValue(from, out var p) && w.Places.TryGetValue(to, out var q)
+                ? new Trip { Hours = Math.Round(Math.Sqrt(Sq(p.Centre[0] - q.Centre[0]) + Sq(p.Centre[1] - q.Centre[1])) / 3000, 2), End = b }
+                : null;
+        }
+
+        private static string Gate(GameState g, WorldMap m, WorldLayout w, string id)
+        {
+            if (m.Locations.ContainsKey(id) || Beside(g, m, id) != null) return id;
+            if (!w.Places.TryGetValue(id, out var p) || p.Centre == null) return null;
+            string best = null; var near = double.MaxValue;
+            foreach (var q in w.Places.Values)
+            {
+                if (q.Centre == null || !m.Locations.ContainsKey(q.Id)) continue;
+                var d = Sq(q.Centre[0] - p.Centre[0]) + Sq(q.Centre[1] - p.Centre[1]);
+                if (d < near) { near = d; best = q.Id; }
+            }
+            return best;
+        }
 
         /// <summary>The quickest walk between two places the map can show: the world's own places, the ruins by its roads, and
         /// (as <paramref name="from"/>, by its map's id) the point of the road the player's journey broke off at. Null when no
@@ -122,7 +160,7 @@ namespace SecondFace.Core.World
             if (from == null || to == null || from == to) return null;
             var a = Beside(g, m, from); var b = Beside(g, m, to);
             if (a is { } p && b is { } q && ReferenceEquals(p.Road, q.Road))
-                return Joined(new List<TripLeg> { q.Along >= p.Along ? Part(m, p.Road, p.Road.A, p.Road.B, q.Along - p.Along) : Part(m, p.Road, p.Road.B, p.Road.A, p.Along - q.Along) });
+                return Joined(new List<TripLeg> { q.Along >= p.Along ? Part(m, p.Road, true, p.Along, q.Along) : Part(m, p.Road, false, 1 - p.Along, 1 - q.Along) });
             Trip best = null;
             foreach (var (start, lead) in Ends(m, from, a, true))
                 foreach (var (end, tail) in Ends(m, to, b, false))
@@ -162,14 +200,15 @@ namespace SecondFace.Core.World
         {
             if (m.Locations.ContainsKey(id)) { yield return (id, null); yield break; }
             if (by is not { } p) yield break;
-            yield return (p.Road.A, leaving ? Part(m, p.Road, p.Road.B, p.Road.A, p.Along) : Part(m, p.Road, p.Road.A, p.Road.B, p.Along));
-            yield return (p.Road.B, leaving ? Part(m, p.Road, p.Road.A, p.Road.B, 1 - p.Along) : Part(m, p.Road, p.Road.B, p.Road.A, 1 - p.Along));
+            yield return (p.Road.A, leaving ? Part(m, p.Road, false, 1 - p.Along, 1) : Part(m, p.Road, true, 0, p.Along));
+            yield return (p.Road.B, leaving ? Part(m, p.Road, true, p.Along, 1) : Part(m, p.Road, false, 0, 1 - p.Along));
         }
 
-        private static TripLeg Part(WorldMap m, RouteDef r, string from, string to, double share)
+        /// <summary>A part of a road, walked <paramref name="on"/> from its A to its B or back.</summary>
+        private static TripLeg Part(WorldMap m, RouteDef r, bool on, double enter, double leave)
         {
-            var hours = (Travel.OverlandHours(m, r, "foot") ?? 24) * share;
-            return new TripLeg { From = from, To = to, Mode = "foot", Hours = hours, Risk = Math.Min(0.95, r.Danger * (hours / 24)) };
+            var hours = (Travel.OverlandHours(m, r, "foot") ?? 24) * (leave - enter);
+            return new TripLeg { From = on ? r.A : r.B, To = on ? r.B : r.A, Enter = enter, Leave = leave, Mode = "foot", Hours = hours, Risk = Math.Min(0.95, r.Danger * (hours / 24)) };
         }
 
         private static void Live(GameState g, double hours, ILogicHost host)
