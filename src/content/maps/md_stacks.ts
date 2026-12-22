@@ -609,10 +609,12 @@ export const md_stacks: MapDef = {
         to: 24
       },
       barks: [
-        "Nine's dry again. Twelve's pumping.",
-        "Forty floors and the lift says *as per schedule*.",
-        "Committee meets in the lobby. Everyone shouts; Gudrun writes.",
-        "Don't rent above twenty. The water doesn't."
+        "Below! Mind your head!",
+        "Has anybody seen a green sock?",
+        "Thirty-one floors. For an onion.",
+        "Not above twenty. I said.",
+        "They're running to schedule, are they?",
+        "Committee's sitting. Gudrun's got her pencil out."
       ]
     },
     {
@@ -638,9 +640,11 @@ export const md_stacks: MapDef = {
         "board_read"
       ],
       barks: [
-        "Fitch has water. Fitch always has water; ask him whose.",
-        "The board says Nine, Twelve and the roof. The board always says that.",
-        "Stairs. Nine floors. I count them every night."
+        "One more flight. That's a lie.",
+        "Whose child is this?",
+        "Fitch has water. Don't ask whose.",
+        "Hold the door! Oh. There isn't one.",
+        "Ask the committee. Ask Gudrun, I mean."
       ]
     }
   ],

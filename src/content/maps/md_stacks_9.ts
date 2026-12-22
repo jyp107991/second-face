@@ -716,10 +716,11 @@ export const md_stacks_9: MapDef = {
         "corr_w"
       ],
       barks: [
-        "Nine's dry. Twelve's pumping. Same every night.",
-        "Gudrun says the committee's meeting. Gudrun's been saying.",
-        "Ulla hears the lifts. Ulla hears everything that's stopped.",
-        "9-14's been empty since the Ostrows went to the Ring."
+        "Don't sit down. You'll live here.",
+        "Who's cooking that?",
+        "Your turn for the laundry.",
+        "The shaft's warm. It's always warm.",
+        "That's him, back without his hat."
       ]
     }
   ],

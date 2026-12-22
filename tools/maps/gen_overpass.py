@@ -170,7 +170,7 @@ overpass = {
         {'id': 'water', 'x': 47, 'y': 24, 'w': 7, 'h': 6, 'text': 'Shale\'s water, in a tank with Shale\'s name still stencilled on it.', 'effects': [{'learn': 'seen_stolen_water'}]},
     ],
     'extras': [
-        {'count': 5, 'roles': ['raider', 'raider', 'street'], 'life': 'hard', 'team': 'rustdogs', 'faction': 'rust_dogs', 'hostileIf': {'flag': 'rustdogs_hostile'}, 'area': {'x': 20, 'y': 17, 'w': 22, 'h': 10}},
+        {'count': 5, 'roles': ['raider', 'raider', 'street'], 'life': 'hard', 'team': 'rustdogs', 'faction': 'rust_dogs', 'hostileIf': {'flag': 'rustdogs_hostile'}, 'area': {'x': 20, 'y': 17, 'w': 22, 'h': 10}, 'barks': ['Keep that fire low.', "Who's on the rail?", "That's my blanket. That is mine.", "That's an engine. No. No, it isn't.", "Beans. It's always beans."]},
     ],
     'ambience': {'indoor': False, 'fogColor': 'hex:0xb8a284', 'fogDensity': 0.02, 'dust': 0.9, 'grade': 0.75, 'mood': 'grim', 'sound': 'wind'},
 }

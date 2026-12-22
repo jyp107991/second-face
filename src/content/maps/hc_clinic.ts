@@ -750,10 +750,10 @@ export const hc_clinic: MapDef = {
         "corridor_pair_b"
       ],
       barks: [
-        "Bed four is a Board renewal. Quiet, please.",
-        "Holdfast at six. Holdfast at six.",
-        "The match is good. The match is always good.",
-        "Don't read the charts, read the numbers."
+        "Quiet, please.",
+        "Read the numbers. Not the faces.",
+        "Bed four's a renewal.",
+        "Has somebody signed for that?"
       ]
     }
   ],

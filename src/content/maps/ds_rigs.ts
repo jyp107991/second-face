@@ -734,11 +734,11 @@ export const ds_rigs: MapDef = {
         from: 6,
         to: 20
       },
-      talk: "d_ds_x_crew",
       barks: [
         "Don't let her stop.",
-        "Lamp oil, rig diesel, and tar for the Stilts' hulls. That's Hum's whole catalogue.",
-        "Pressure's down again. Hamid says she's tired."
+        "Pressure's down.",
+        "Mind that. It's hot. It's all hot.",
+        "Hear that? That's a good noise."
       ]
     },
     {
@@ -765,11 +765,11 @@ export const ds_rigs: MapDef = {
         from: 17,
         to: 23
       },
-      talk: "d_ds_x_crew",
       barks: [
-        "Fish again. Fish from the Stilts. They hate us and they sell us fish.",
-        "One tanker a month. One. And the guild wants two.",
-        "My grandfather climbed up a leg with a knife in his teeth. Now look at us. Accountants."
+        "Fish. From the Stilts. Again.",
+        "Lovely view. It's the same view.",
+        "One tanker a month. One.",
+        "It's only the wind. Eat up."
       ]
     }
   ],

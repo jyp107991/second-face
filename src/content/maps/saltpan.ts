@@ -382,9 +382,11 @@ export const saltpan: MapDef = {
         to: 16
       },
       barks: [
-        "Salt's the one thing out here that keeps.",
         "Cut while it's cool.",
-        "Mind your eyes. The glare takes them."
+        "Mind your eyes.",
+        "Salt keeps. We don't.",
+        "Is that a cut? Don't touch it.",
+        "One more row before the sun."
       ]
     }
   ],

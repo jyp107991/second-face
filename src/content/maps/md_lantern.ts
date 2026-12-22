@@ -1581,11 +1581,12 @@ export const md_lantern: MapDef = {
         to: 5
       },
       barks: [
-        "Anvil's three to one. He's always three to one.",
-        "The Velvet's a queue tonight. Try the hall.",
-        "Don't buy a reverie you can't put down.",
-        "Gilt pay in Crown coin. Don't take it; it's counted.",
-        "Somebody's stranger on the card again."
+        "Is this the queue?",
+        "Twenty on the small one!",
+        "That's Crown money. Give it back.",
+        "Pink's still lit.",
+        "I'm only stopping for one.",
+        "Hands on your purses, my loves."
       ]
     },
     {
@@ -1616,9 +1617,11 @@ export const md_lantern: MapDef = {
         to: 4
       },
       barks: [
-        "Twenty on the small one.",
-        "He went down in the second last week. Took the dive, you watch.",
-        "Mab pays. Mab always pays. That's why Mab's rich."
+        "Get up! Get up, you lump!",
+        "He walked right onto it.",
+        "Watch his knees.",
+        "My round! No. It was yours.",
+        "I can't look. What's he doing?"
       ]
     },
     {
@@ -1642,8 +1645,10 @@ export const md_lantern: MapDef = {
         "chem_lean"
       ],
       barks: [
-        "Boat's two. Bridge is free and further.",
-        "Canal's warm. Don't ask."
+        "Boat's two. Bridge is further.",
+        "Don't put your hand in it.",
+        "Something moved.",
+        "Look at it. All upside down."
       ]
     }
   ],

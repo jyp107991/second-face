@@ -274,9 +274,9 @@ an_spindle = {
     ],
     'extras': [
         {'count': 4, 'roles': ['drifter', 'labourer', 'nomad'], 'life': 'hard', 'ages': [16, 58], 'area': {'x': 22, 'y': 29, 'w': 14, 'h': 14}, 'spots': ['fire_a', 'fire_b', 'yard_work', 'yard_work_b', 'laager', 'well'], 'hours': {'from': 6, 'to': 21},
-         'barks': ['Names on the board before you go.', 'Glass cuts boots. Glass cuts everything.', 'If the flag goes up, you go in. No arguing with a kite.', 'Hester weighs fair. Hester weighs everything.', 'Iodine first, then the glass. Not the other way.']},
+         'barks': ['Names on the board before you go.', 'Glass cuts boots.', 'Iodine first. Then the glass.', 'Watch the flag.', 'Never argue with a kite.']},
         {'count': 2, 'roles': ['drifter', 'settler'], 'life': 'hard', 'ages': [8, 66], 'area': {'x': 15, 'y': 6, 'w': 9, 'h': 10}, 'spots': ['hall_sit', 'hester_board'],
-         'barks': ['Four names not ticked. Four.', 'Don\'t touch his hound. It doesn\'t like hands.', 'Kelso\'s shut. Hester says.']},
+         'barks': ["Is that somebody? No. It's glass.", "Don't put your hand on that.", "They'll be back. They'll be back.", 'It sings, when it gets dark.']},
     ],
     'ambience': {'indoor': False, 'fogColor': 'hex:0xc8bfae', 'fogDensity': 0.01, 'dust': 0.25, 'grade': 0.35, 'mood': 'haze', 'sound': 'wind'},
     'hunting': 0.2,

@@ -945,9 +945,11 @@ export const sump: MapDef = {
         "west_rim"
       ],
       barks: [
-        "Grel says the tunnel's ours. The Tanners say otherwise. The guild says keep digging.",
-        "Scrip on the fourth day. Always the fourth day.",
-        "Don't cross the bowl after dark."
+        "Mind the edge.",
+        "Is that the tunnel? Or me?",
+        "Scrip on the fourth day.",
+        "Don't breathe through your mouth.",
+        "Who's got my lamp?"
       ]
     },
     {
@@ -971,9 +973,10 @@ export const sump: MapDef = {
         "east_rim"
       ],
       barks: [
-        "Hesk says the tunnel's ours. Grel says otherwise. The guild pays both, which should tell you something.",
-        "There's a door down there that never opened.",
-        "West rim's got the better cabins. We've got the better knives."
+        "We've got the better cabins.",
+        "Rope! Mind the rope!",
+        "It's gone quiet down there.",
+        "Never whistle. Not here."
       ]
     }
   ],

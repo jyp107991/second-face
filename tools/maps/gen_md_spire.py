@@ -321,11 +321,11 @@ md_spire = {
         {'id': 'copyroom', 'x': 3, 'y': 2, 'w': 7, 'h': 4, 'text': 'A room behind the court that smells of ink and a stove. Shelves of bound copies, a desk with a lamp, a cot made with corners. Somebody lives here, and has for a long time.', 'effects': [{'learn': 'seen_copyroom'}]},
     ] + A3_CLOSE_TRIGGERS + A3_READY_TRIGGERS + A3_STEPS_TRIGGERS + A3_ENDS_TRIGGERS,
     'extras': [
-        {'count': 4, 'roles': ['corp', 'settler', 'trader'], 'faction': 'wardens', 'area': {'x': 10, 'y': 28, 'w': 44, 'h': 20}, 'spots': ['close_pair_a', 'close_pair_b', 'close_sit', 'close_lean', 'close_e', 'close_w', 'steps_sit'], 'hours': {'from': 7, 'to': 21}, 'barks': ['The steps reopen R49. It says so on the board.', 'Don\'t stand on the scaffold. They count the planks.', 'My sister had a case. Eleven times called. Then they stopped calling.', 'Ninety-one floors. Nobody\'s been to the top that came down to say.']},
-        {'count': 3, 'roles': ['settler', 'street', 'labourer'], 'life': 'hard', 'area': {'x': 3, 'y': 15, 'w': 12, 'h': 9}, 'spots': ['court_sit', 'court_pair_a', 'court_pair_b', 'court_lean'], 'hours': {'from': 8, 'to': 18}, 'barks': ['Case four hundred and something. They said today.', 'It reads everything. Bring everything.', 'Nobody speaks for you unless you bring them.']},
-        {'count': 2, 'roles': ['corp'], 'area': {'x': 48, 'y': 15, 'w': 12, 'h': 10}, 'spots': ['reading_sit', 'reading_lean', 'reading_pair_a', 'reading_pair_b'], 'hours': {'from': 8, 'to': 19}, 'barks': ['Slip first. Then the index. Then wait.', 'Ninety-one landings. I\'ve been to the fortieth.']},
-        {'count': 2, 'roles': ['labourer'], 'life': 'hard', 'area': {'x': 23, 'y': 17, 'w': 18, 'h': 8}, 'spots': ['scaffold_work', 'steps_lean'], 'hours': {'from': 7, 'to': 19}, 'barks': ['R30 works. On schedule.', 'Every stone numbered. Every stone back where it was.']},
-        {'count': 1, 'roles': ['guard'], 'faction': 'wardens', 'team': 'wardens', 'area': {'x': 20, 'y': 26, 'w': 24, 'h': 20}, 'spots': ['close_e', 'close_w'], 'hours': {'from': 0, 'to': 24}, 'barks': ['Papers.', 'The steps are closed. The works say so.']},
+        {'count': 4, 'roles': ['corp', 'settler', 'trader'], 'faction': 'wardens', 'area': {'x': 10, 'y': 28, 'w': 44, 'h': 20}, 'spots': ['close_pair_a', 'close_pair_b', 'close_sit', 'close_lean', 'close_e', 'close_w', 'steps_sit'], 'hours': {'from': 7, 'to': 21}, 'barks': ["Don't stand near the scaffold.", 'The steps are shut. It says so.', 'Keep to the left of the steps.', "I've got a slip. I've got two."]},
+        {'count': 3, 'roles': ['settler', 'street', 'labourer'], 'life': 'hard', 'area': {'x': 3, 'y': 15, 'w': 12, 'h': 9}, 'spots': ['court_sit', 'court_pair_a', 'court_pair_b', 'court_lean'], 'hours': {'from': 8, 'to': 18}, 'barks': ['Did they say a number?', 'Bring everything. It reads everything.', "I said I'd be home by dinner.", 'What do I do with my hands?']},
+        {'count': 2, 'roles': ['corp'], 'area': {'x': 48, 'y': 15, 'w': 12, 'h': 10}, 'spots': ['reading_sit', 'reading_lean', 'reading_pair_a', 'reading_pair_b'], 'hours': {'from': 8, 'to': 19}, 'barks': ['Slip first. Then the index.', 'Ninety-one landings.', 'Did you put that back?', "Shh. It's filing."]},
+        {'count': 2, 'roles': ['labourer'], 'life': 'hard', 'area': {'x': 23, 'y': 17, 'w': 18, 'h': 8}, 'spots': ['scaffold_work', 'steps_lean'], 'hours': {'from': 7, 'to': 19}, 'barks': ['Every stone has a number.', 'Left a bit. Left. Other left.', 'On schedule. So they tell me.', 'Mind out below!']},
+        {'count': 1, 'roles': ['guard'], 'faction': 'wardens', 'team': 'wardens', 'area': {'x': 20, 'y': 26, 'w': 24, 'h': 20}, 'spots': ['close_e', 'close_w'], 'hours': {'from': 0, 'to': 24}, 'barks': ['The steps are closed.', 'Mind the works.', 'Nobody up there but dust.', 'Stand back from the rope.']},
     ],
     'ambience': {'indoor': False, 'fogColor': 'hex:0xa4a8ae', 'fogDensity': 0.012, 'dust': 0.08, 'grade': 0.28, 'mood': 'haze', 'sound': 'murmur'},
 }
@@ -406,7 +406,7 @@ md_spire_top = {
         {'id': 'gallery', 'x': 1, 'y': 21, 'w': 5, 'h': 7, 'text': 'A gallery along the west wall with a stone sill at waist height and nothing past it but haze and, very far down, the city.', 'effects': [{'learn': 'seen_spire_window'}]},
     ],
     'extras': [
-        {'count': 2, 'roles': ['corp'], 'area': {'x': 26, 'y': 16, 'w': 12, 'h': 13}, 'spots': ['stacks_a', 'stacks_b'], 'hours': {'from': 8, 'to': 18}, 'barks': ['Slip.', 'Nobody reads up here. We dust.']},
+        {'count': 2, 'roles': ['corp'], 'area': {'x': 26, 'y': 16, 'w': 12, 'h': 13}, 'spots': ['stacks_a', 'stacks_b'], 'hours': {'from': 8, 'to': 18}, 'barks': ['Slip, please.', 'Nobody reads up here. We dust.', 'Bless you.', "That's not where that goes."]},
     ],
     'ambience': {'indoor': True, 'fogColor': 'hex:0x2e3236', 'fogDensity': 0.016, 'dust': 0.12, 'ambient': {'color': 'hex:0xb8c4d0', 'intensity': 0.9}, 'grade': 0.3, 'mood': 'grim'},
 }

@@ -23,6 +23,7 @@ import { d_wp_marit, d_wp_pump, d_wp_valvehouse } from './landmarks';
 import { d_sp_hound, d_sp_truck } from './saltpan';
 import { d_or_anselm, d_or_dun, d_or_leavings, d_or_petra, d_or_shrine, d_or_thieves, d_or_well } from './orchard';
 import { EXTRA_DIALOGUES } from './extras';
+import { SMALLTALK_DIALOGUES } from './smalltalk';
 import { WHEEL_DIALOGUES } from './wheel';
 import { ACT1_SIDE_DIALOGUES } from './act1_sides';
 import { NINEBRIDGE_DIALOGUES } from './ninebridge';
@@ -92,7 +93,7 @@ export const DIALOGUES: Record<string, DialogueDef> = ranked(laidOver(Object.fro
   d_dw_approach, d_dw_sable, d_dw_oriel, d_dw_juno, d_dw_cato, d_dw_wick, d_dw_door, d_dw_console, d_dw_panel, d_dw_valve, d_dw_pumps, d_dw_diary_table, d_dw_clerk,
   d_re_patrol, d_re_drifter, d_re_scouts, d_re_wheel, d_re_walker, d_re_caravan, d_re_axle, d_re_shakedown, d_wp_marit, d_wp_pump, d_wp_valvehouse,
   d_sp_hound, d_sp_truck, d_or_anselm, d_or_petra, d_or_dun, d_or_shrine, d_or_well, d_or_leavings, d_or_thieves,
-  ...CARAVAN_DIALOGUES, ...EXTRA_DIALOGUES, ...WHEEL_DIALOGUES, ...ACT1_SIDE_DIALOGUES, ...NINEBRIDGE_DIALOGUES, ...OPENFIELD_DIALOGUES, ...SUMP_DIALOGUES, ...MERIDIAN_DIALOGUES, ...MARKET_DIALOGUES, ...SINK_DIALOGUES, ...LANTERN_DIALOGUES, ...STACKS_DIALOGUES, ...BRIDGEWARD_DIALOGUES, ...CROWN_DIALOGUES, ...SPIRE_DIALOGUES, ...COURT_DIALOGUES, ...RING_DIALOGUES, ...RAID_DIALOGUES, ...SKIRTS_DIALOGUES, ...PARTS_DIALOGUES, ...KES_DIALOGUES, ...LINE_DIALOGUES, ...FOURWAYS_DIALOGUES, ...HALTS_DIALOGUES, ...YARD_DIALOGUES,
+  ...CARAVAN_DIALOGUES, ...EXTRA_DIALOGUES, ...SMALLTALK_DIALOGUES, ...WHEEL_DIALOGUES, ...ACT1_SIDE_DIALOGUES, ...NINEBRIDGE_DIALOGUES, ...OPENFIELD_DIALOGUES, ...SUMP_DIALOGUES, ...MERIDIAN_DIALOGUES, ...MARKET_DIALOGUES, ...SINK_DIALOGUES, ...LANTERN_DIALOGUES, ...STACKS_DIALOGUES, ...BRIDGEWARD_DIALOGUES, ...CROWN_DIALOGUES, ...SPIRE_DIALOGUES, ...COURT_DIALOGUES, ...RING_DIALOGUES, ...RAID_DIALOGUES, ...SKIRTS_DIALOGUES, ...PARTS_DIALOGUES, ...KES_DIALOGUES, ...LINE_DIALOGUES, ...FOURWAYS_DIALOGUES, ...HALTS_DIALOGUES, ...YARD_DIALOGUES,
   ...STILTS_DIALOGUES, ...RIGS_DIALOGUES, ...DOCKS_DIALOGUES,
   ...RARE_DIALOGUES,
   ...RIVER_DIALOGUES, ...PIT_DIALOGUES, ...DAM_DIALOGUES, ...SAWTOWN_DIALOGUES, ...LANDING_DIALOGUES,

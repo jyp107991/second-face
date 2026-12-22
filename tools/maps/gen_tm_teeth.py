@@ -270,9 +270,9 @@ tm_pit = {
     ],
     'extras': [
         {'count': 5, 'roles': ['labourer', 'settler'], 'life': 'hard', 'ages': [14, 60], 'area': {'x': 22, 'y': 32, 'w': 26, 'h': 18}, 'spots': ['face_work', 'spoil_work', 'spoil_work_b', 'stream_work', 'yard_pair_a', 'yard_pair_b'], 'hours': {'from': 6, 'to': 20},
-         'barks': ['No paper past the cage.', 'Tin\'s tin. Nobody up the hill gets a say in it.', 'Snow on the col. Anybody coming over will be cold.', 'Mind the spoil. It moves.', 'Six cuts a day out of the pillars. Old men\'s pillars. They left us plenty.']},
+         'barks': ['No paper past the cage.', "Tin's tin.", 'Mind the spoil. It moves.', "Lamp's low. Coming up.", 'Listen. Was that the roof?']},
         {'count': 3, 'roles': ['settler', 'labourer', 'street'], 'life': 'hard', 'ages': [6, 70], 'area': {'x': 3, 'y': 42, 'w': 26, 'h': 10}, 'spots': ['bunk_sit', 'board_sit', 'board_pair_a', 'board_pair_b'],
-         'barks': ['Three this year. Three. Count them on the board.', 'She counts the tags every night. Every single one.', 'The cutter took my arm out. I can\'t lift much. I can lift my own kid.']},
+         'barks': ['Is that the cage?', 'Count them. Count them again.', 'Snow on the col.', "He'll be up in a minute."]},
     ],
     'ambience': {'indoor': False, 'fogColor': 'hex:0xc4ccd6', 'fogDensity': 0.008, 'dust': 0.05, 'grade': 0.25, 'mood': 'peaceful', 'sound': 'wind'},
     'hunting': 0.7,

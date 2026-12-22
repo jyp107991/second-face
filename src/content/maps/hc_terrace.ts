@@ -2060,11 +2060,11 @@ export const hc_terrace: MapDef = {
         to: 22
       },
       barks: [
-        "The rain is at four. Walk under it; it is good for the skin.",
-        "My grandmother planted that row. She still walks it.",
-        "One does not go down the hill. Why would one?",
-        "The Board renews before the ball. Everyone knows.",
-        "Look at the light. They say it is the same light as before."
+        "The rain is at four.",
+        "One doesn't go down the hill.",
+        "My grandmother planted that row.",
+        "What lovely light. They do it beautifully.",
+        "You look rested. Who did you see?"
       ]
     },
     {
@@ -2095,10 +2095,10 @@ export const hc_terrace: MapDef = {
         to: 18
       },
       barks: [
-        "Thirty years I've grown fruit I've never eaten.",
-        "Don't look up. Look at the beds.",
-        "They search us at the tunnel. Our boots, our mouths.",
-        "The keeper's all right. The keeper's from Nursery."
+        "Don't look up.",
+        "Thirty years. I've not had one.",
+        "Hands where they can see them.",
+        "Mind the hoses."
       ]
     },
     {
@@ -2130,10 +2130,10 @@ export const hc_terrace: MapDef = {
         to: 23
       },
       barks: [
-        "The orange is from the tree. There is only the one tree.",
+        "There's only the one tree.",
         "Nobody has to decide anything today.",
-        "Did you see the designate? One should not look.",
-        "Tenure review in the spring. One renews or one is reviewed."
+        "Tenure review's in the spring.",
+        "Is that this season's? How funny."
       ]
     },
     {
@@ -2165,9 +2165,10 @@ export const hc_terrace: MapDef = {
         to: 21
       },
       barks: [
+        "Face to the lens, please.",
         "Nine is for staff.",
-        "The works are down; the gardens are here; the Board is up. That is the whole of Halcyon.",
-        "Face to the lens, please."
+        "I'm not late. I'm not late.",
+        "Has the Board gone in?"
       ]
     },
     {
@@ -2197,9 +2198,10 @@ export const hc_terrace: MapDef = {
         to: 7
       },
       barks: [
-        "Face to the lens. Then boots. Then mouths.",
-        "Day pass, one scrip. They take it off your balance.",
-        "If you're not on the list, you're not on the list."
+        "Boots, please. Then mouths.",
+        "If you're not on the list...",
+        "One scrip. They take it off you.",
+        "It's still dark. It's always still dark."
       ]
     },
     {
@@ -2224,8 +2226,10 @@ export const hc_terrace: MapDef = {
         to: 22
       },
       barks: [
-        "MEDICAL \u2014 COLD. Mind your feet.",
-        "Freight at two. Freight doesn't strike."
+        "Mind your feet. It's cold.",
+        "Freight at two.",
+        "This side up.",
+        "Don't tip it. Whatever you do."
       ]
     }
   ],
