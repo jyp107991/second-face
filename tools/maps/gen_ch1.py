@@ -131,9 +131,10 @@ cistern9 = {
         {'id': 'from_shaft', 'x': 42, 'y': 28, 'facing': 3},
     ],
     'exits': [
-        {'x': 5, 'y': 1, 'w': 3, 'h': 1, 'to': {'location': 'c9_mouth', 'spawn': 'door'}, 'label': 'The great door',
+        {'x': 5, 'y': 1, 'w': 3, 'h': 1, 'to': {'location': 'c9_mouth', 'spawn': 'door'}, 'label': 'The great door', 'kind': 'door',
          'if': {'flag': 'c9_door_open'}, 'effects': [{'set': 'c9_left'}]},
         {'x': 43, 'y': 29, 'to': {'location': 'c9_mouth', 'spawn': 'shaft'}, 'label': 'The pump run',
+         'kind': 'hatch', 'shut': 'The hatch is dogged down, and the wheel has not turned in years.',
          'if': {'flag': 'c9_shaft_open'}, 'effects': [{'set': 'c9_left'}, {'set': 'c9_left_by_shaft'}]},
     ],
     'talk': {
@@ -288,9 +289,10 @@ cistern9['talk'].update({
     'hatch_lift': {'dialogue': 'd_a3_lift', 'name': 'The tray lift'},
 })
 cistern9['exits'] += [
-    {'x': 5, 'y': 1, 'w': 3, 'h': 1, 'to': {'location': 'c9_mouth', 'spawn': 'door'}, 'label': 'The apron',
+    {'x': 5, 'y': 1, 'w': 3, 'h': 1, 'to': {'location': 'c9_mouth', 'spawn': 'door'}, 'label': 'The apron', 'kind': 'door',
      'if': {'all': [{'flag': 'a3_door_cycled'}, {'not': {'flag': 'c9_door_open'}}]}},
     {'x': 43, 'y': 29, 'to': {'location': 'c9_mouth', 'spawn': 'shaft'}, 'label': 'The pump run',
+     'kind': 'hatch', 'shut': 'The hatch is dogged down, and the wheel has not turned in years.',
      'if': {'all': [{'flag': 'a3_shaft_open'}, {'not': {'flag': 'c9_shaft_open'}}]}},
 ]
 for t_ in cistern9['triggers']:

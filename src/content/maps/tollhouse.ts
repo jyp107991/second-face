@@ -1026,9 +1026,9 @@ export const tollhouse: MapDef = {
     },
     {
       id: "fence",
-      x: 30,
+      x: 29,
       y: 4,
-      w: 2,
+      w: 4,
       h: 3,
       once: false,
       if: {

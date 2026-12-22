@@ -266,7 +266,7 @@ md_spire = {
     ],
     'exits': [
         {'x': 30, 'y': H - 1, 'w': 4, 'h': 1, 'to': {'location': 'md_precinct', 'spawn': 'from_spire'}, 'label': 'The lane south, to the Precinct'},
-        {'x': 58, 'y': 7, 'w': 2, 'h': 1, 'to': {'location': 'md_spire_top', 'spawn': 'stair_top'}, 'label': 'The stair: ninety-one landings up', 'if': {'flag': 'ar_up'}},
+        {'x': 58, 'y': 7, 'w': 2, 'h': 1, 'to': {'location': 'md_spire_top', 'spawn': 'stair_top'}, 'label': 'The stair: ninety-one landings up', 'kind': 'stair', 'shut': 'The porter\'s desk stands across the foot of the stair. Nobody goes up without a slip, or a name the lens knows.', 'if': {'flag': 'ar_up'}},
     ],
     'talk': {
         'ar_doors': {'dialogue': 'd_ar_doors', 'name': 'The great doors'},

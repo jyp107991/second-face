@@ -55,7 +55,7 @@ namespace SecondFace.Tests
         }
 
         /// <summary>What cannot be reached on purpose (a cage; as Core's own walk has it).</summary>
-        private static readonly HashSet<string> Shut = new() { "overpass spot cage", "overpass npc npc_sh_07", "wheel spot ring_b_sit" };
+        private static readonly HashSet<string> Shut = new() { "overpass spot cage", "overpass npc npc_sh_07" };
 
         [UnitySetUp]
         public IEnumerator Clean() => BootTests.Clear();

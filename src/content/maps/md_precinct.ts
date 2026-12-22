@@ -1007,6 +1007,7 @@ export const md_precinct: MapDef = {
         spawn: "from_precinct"
       },
       label: "The avenue east, to Old Market",
+      kind: "gate",
       if: {
         flag: "md_market_open"
       }
@@ -1021,6 +1022,7 @@ export const md_precinct: MapDef = {
         spawn: "from_precinct"
       },
       label: "The lane north, to the Spire close",
+      kind: "gate",
       if: {
         flag: "md_inside"
       }
