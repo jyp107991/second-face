@@ -1,32 +1,52 @@
 # title
 15 shot start
 15 shot start
-20 shot start
-20 shot start
-20 shot start
-20 shot start
+15 shot start
+15 shot start
+15 shot start
+15 shot start
 1 tap 117 465
-10 shot create
-10 shot create
+12 shot create
 # the name, on the first page
-1 tap 720 965
-3 text Sam
-2 shot name
-1 back
-2 shot name
+2 tap 720 965
+8 text Sam
+4 shot name
+4 back
+6 shot name
 # the last page and its button
-1 tap 790 75
-6 shot begin
-1 tap 540 625
-10 shot opening
-10 shot opening
-10 shot opening
-1 tap 500 900
-5 shot opening
-1 tap 500 900
-5 shot opening
-1 tap 500 900
-5 shot opening
-1 tap 500 900
-5 shot opening
-20 shot opening
+4 tap 790 75
+8 shot begin
+3 tap 540 625
+15 shot opening
+15 shot opening
+15 shot opening
+15 shot opening
+# the first walk, the view turned, the pages
+2 tap 600 640
+10 shot walk
+2 drag 420 450 620 450 900
+6 shot turned
+2 tap 674 905
+8 shot notebook
+2 back
+6 shot back
+2 tap 744 905
+8 shot map
+2 back
+6 shot back
+2 tap 815 905
+8 shot pack
+2 back
+6 shot back
+2 tap 967 160
+8 shot menu
+2 back
+6 shot back
+# left and come back to
+2 home
+8 shot home
+2 open
+12 shot again
+2 tap 560 300
+10 shot walk
+20 shot end

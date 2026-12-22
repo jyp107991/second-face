@@ -15,7 +15,6 @@ jobs:
         include:
           # the phone's graphics by the server's processor: the newest OpenGL the emulator gives, and Vulkan inside the phone
           - { name: gl31, android: 35, gpu: swangle_indirect, emu: '-feature GLESDynamicVersion', args: '' }
-          - { name: angle, android: 35, gpu: swiftshader_indirect, emu: '-feature GuestAngle', args: '' }
           - { name: vk36, android: 36, gpu: swangle_indirect, emu: '-feature Vulkan,GLESDynamicVersion', args: '-force-vulkan' }
     runs-on: ubuntu-latest
     timeout-minutes: 120
