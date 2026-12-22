@@ -27,6 +27,9 @@ namespace SecondFace.Tests
     /// </summary>
     public class EconomyTests
     {
+        /// <summary>No run's jobs left in the registries for the tests of the written content.</summary>
+        [TearDown] public void Clean() => Jobs.Register(States.NewGame("shale", 1, 1));
+
         /// <summary>What a typical player does (the only guesses here, all in one place).</summary>
         private static class Habits
         {
@@ -303,14 +306,24 @@ namespace SecondFace.Tests
             while (r.Wear >= 0.5) { r.Wear -= 0.5; Use(r, "t_repair", 1, "repairs"); }
         }
 
+        /// <summary>A seed of its own for each player, and for each place they come to: two playthroughs never share their luck, and
+        /// something new in one town moves nothing in the next.</summary>
+        private static int Seed(string of)
+        {
+            var h = 2166136261u;
+            foreach (var c in of) h = unchecked((h ^ c) * 16777619u);
+            return (int)(h & 0x7fffffff);
+        }
+
         private static Run Play(ReferenceBuild build, int seed)
         {
+            var who = $"{build.Id}/{seed}";
             var g = States.NewGame("cistern9", 1, 1);
-            g.RngState = (uint)(seed * 7919 + 13); g.World.JobSeed = (uint)(seed * 104729 + 1);
+            g.RngState = (uint)Seed(who + "/world") + 1; g.World.JobSeed = (uint)Seed(who + "/jobs") + 1;
             g.Merchants ??= new Dictionary<string, MerchantState>();
             g.Pc.Inventory.Items.Clear(); g.Pc.Inventory.Tolls = 0;
             foreach (var a in build.Attrs) g.Pc.Sheet.BaseAttrs[a.Key] = a.Value;
-            var r = new Run { G = g, Build = build, Rng = new Rng((uint)(seed * 31 + 7)), R = new Random(seed) };
+            var r = new Run { G = g, Build = build, Rng = new Rng((uint)Seed(who) + 1), R = new Random(Seed(who)) };
             string region = null;
             foreach (var act in Route)
             {
@@ -318,6 +331,7 @@ namespace SecondFace.Tests
                 foreach (var map in act.Maps)
                 {
                     var m = Registry.Maps[map];
+                    r.Rng = new Rng((uint)Seed($"{who}/{map}/{act.Level}") + 1); r.R = new Random(Seed($"{who}/{map}/{act.Level}"));
                     var here = m.Settlement != null && Registry.Settlements.TryGetValue(m.Settlement, out var s) ? s.Region : region;
                     var last = act.Level >= 24; var again = !r.Been.Add(map);
                     Search(r, map, m.Containers);
@@ -333,7 +347,7 @@ namespace SecondFace.Tests
                         Nights(r, Habits.Nights);
                     }
                 }
-                if (region != null) Ruin(r, region);
+                if (region != null) { r.R = new Random(Seed($"{who}/{region}/{act.Level}")); Ruin(r, region); }
                 var kit = (int)r.Inv.Items.Where(i => Kind(i) is "weapon" or "armor").Sum(Worth) + r.Chrome.Sum(c => (int)Items.Def("ci_" + c).Value);
                 r.At.Add((r.Inv.Tolls, kit, new Dictionary<string, double>(r.In), new Dictionary<string, double>(r.Out)));
             }

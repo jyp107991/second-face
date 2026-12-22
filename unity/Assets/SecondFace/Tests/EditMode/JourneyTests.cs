@@ -18,6 +18,10 @@ namespace SecondFace.Tests
     public class JourneyTests
     {
         private static WorldMap Map => Registry.WorldMap;
+
+        /// <summary>No test's jobs or ruins' people left in the registries for the tests of the written content.</summary>
+        [TearDown] public void Clean() { var g = States.NewGame("shale", 1, 1); Jobs.Register(g); Ruins.Register(g); }
+
         private static GameState New(string at = "shale") { ContentFixture.Db(); var g = States.NewGame(at, 0, 0); g.World.KnownLocations.Add(at); return g; }
         private static Trip Plan(GameState g, string from, string to) => Travel.PlanTrip(Map, from, to, new TravelOptions { Known = id => Journey.Known(g, id) || id == from || id == to });
 

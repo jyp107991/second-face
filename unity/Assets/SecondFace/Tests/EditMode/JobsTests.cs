@@ -20,7 +20,7 @@ namespace SecondFace.Tests
     public class JobsTests
     {
         [SetUp] public void Load() => ContentFixture.Db();
-        [TearDown] public void Clean() => Jobs.Sync(States.NewGame("shale", 1, 1));   // (no test's jobs left in the registries)
+        [TearDown] public void Clean() => Jobs.Register(States.NewGame("shale", 1, 1));   // (no test's jobs left in the registries)
 
         /// <summary>Someone with nothing: no skill worth the name, no money, empty pockets.</summary>
         private static GameState Nobody(uint seed = 7)
