@@ -23,12 +23,18 @@ namespace SecondFace.Game.World
             if (_build != null && !_build.isDone) _rebuildAfter = true;
         }
         private bool _rebuildAfter;
+        /// <summary>How far the mesh's farthest places lie from its data's own zero (m; 0: none of this kind is up): what its float grid
+        /// rounds every agent's place by. The data keep the zero of the session's first build and only move with the rebases, so it grows with
+        /// the way travelled from there.</summary>
+        public static float Far { get; private set; }
+        private float Reach() => _data == null ? 0f : Mathf.Max(Mathf.Abs(_data.position.x), Mathf.Abs(_data.position.z)) + Size;
         private void Move(Vector3 d)
         {
             if (_data == null || d == Vector3.zero) return;
             if (_instance.valid) _instance.Remove();
             _data.position += d;
             _instance = NavMesh.AddNavMeshData(_data);
+            Far = Reach();
             Changed?.Invoke();
         }
         /// <summary>The mesh changed under the world: a build landed, or the data moved with a rebase (a fight finds its paths afresh and
@@ -66,6 +72,7 @@ namespace SecondFace.Game.World
         private void OnDisable()
         {
             PlaceNav.Disabled = false;
+            Far = 0f;
             if (_instance.valid) _instance.Remove();
         }
 
@@ -148,6 +155,7 @@ namespace SecondFace.Game.World
             _seen = Seen(_pending); _lastBuild = Time.unscaledTime;
             // (the bounds in the data's own space, as NavMeshSurface gives them; the sources stay in the world's: once a rebase has moved
             // the data, world bounds built the walker's surroundings that far off, MRC §19.3)
+            Far = Reach();
             var local = new Bounds(_pending.center - _data.position, _pending.size);
             _build = NavMeshBuilder.UpdateNavMeshDataAsync(_data, settings, PlaceNav.Collect(_pending), local);
         }

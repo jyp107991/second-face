@@ -302,6 +302,7 @@ namespace SecondFace.Game.Play
 
         private void Settle(UnityEngine.AI.NavMeshAgent ag, Vector3 goal, string why)
         {
+            if (_offs.Walked() is { } offs) Debug.LogFormat(LogType.Log, LogOption.NoStacktrace, null, "{0}", $"Combat: steps off their mark in that walk ({Unit?.C?.Id}, {_stepN} steps): {offs}");
             if (Body == null || ag == null) return;
             var d = goal - Body.position; d.y = 0f;
             LastSettleAny = d.magnitude;
@@ -371,7 +372,7 @@ namespace SecondFace.Game.Play
             if (_stepAt.HasValue)
             {
                 var drift = Flat(at - _stepAt.Value);
-                if (drift > StepTolerance) { StepDrifts++; Debug.LogWarning($"Combat: a planned walk's body moved {drift * 1000f:0.000} mm between its steps by something other than its step ({Unit?.C?.Id}, before its step {_stepN + 1}; {StepDrifts} so far)"); }
+                if (drift > StepTolerance) { StepDrifts++; StepOff(StepLog.Kind.Moved, ag, drift, _stride, at - _stepAt.Value); }
             }
             if (!ag.isStopped) ag.isStopped = true;
             ag.velocity = Vector3.zero;
@@ -386,9 +387,10 @@ namespace SecondFace.Game.Play
                 took = Flat(moved);
                 // (S3, ruled 2026-12-03 19:40Z: the clamps split) a refusal: the body not moved at all (0 mm, the step refused); a clamp: the body
                 // moved, off its step at a mesh edge (an edge clamp under a millimetre: r46b's 0.022 mm at a corner)
-                if (err > StepTolerance && took <= StepTolerance) { StepRefusals++; Debug.LogWarning($"Combat: a planned step of {Flat(m) * 1000f:0.000} mm was refused by the mesh, the body not moved ({Unit?.C?.Id}; {StepRefusals} refusal(s) so far)"); }
-                else if (err > StepTolerance) { StepClamps++; Debug.LogWarning($"Combat: a planned step of {Flat(m) * 1000f:0.000} mm moved the body {took * 1000f:0.000} mm ({Unit?.C?.Id}): the mesh clamped it {(err < 1e-3f ? "at an edge" : "by over a millimetre")}, {err * 1000f:0.000} mm off ({StepClamps} clamp(s) so far)"); }
+                if (err > StepTolerance && took <= StepTolerance) { StepRefusals++; StepOff(StepLog.Kind.Refused, ag, err, m, moved); }
+                else if (err > StepTolerance) { StepClamps++; StepOff(StepLog.Kind.Clamped, ag, err, m, moved); }
             }
+            _stride = stride ?? Vector3.zero;
             _stepAt = ag.transform.position;
             _vNow = dt > 0f ? took / dt : 0f;
             StepFrames++; _stepN++;
@@ -398,8 +400,9 @@ namespace SecondFace.Game.Play
         /// <summary>(Q1) The most a planned step and the body's move may differ by float alone (m): two roundings of a place within 64 m of
         /// the origin, each under 8e-6 m.</summary>
         public const float StepTolerance = 2e-5f;
-        /// <summary>(Q1) Planned frames stepped by displacement since the game began; steps the mesh clamped (each logged); frames whose body
-        /// moved between its steps by anything else (each logged; 0 expected: the stopped agent adds nothing).</summary>
+        /// <summary>(Q1) Planned frames stepped by displacement since the game began; steps the mesh clamped; frames whose body moved between its
+        /// steps by anything else (0 expected near the world's first mesh: the stopped agent adds nothing). Every one counted, the mesh's
+        /// rounding too; what is over that is said by <see cref="StepLog"/>.</summary>
         public static int StepFrames { get; private set; }
         public static int StepClamps { get; private set; }
         /// <summary>(S3) Planned steps the mesh refused, the body not moved at all (0 expected with no agent path, S3 (ii)).</summary>
@@ -407,6 +410,21 @@ namespace SecondFace.Game.Play
         public static int StepDrifts { get; private set; }
         private Vector3? _stepAt; private float _vNow;
         private int _stepN;
+        private Vector3 _stride; private readonly StepLog _offs = new();
+
+        /// <summary>A planned step off its mark, said when it is more than the mesh's rounding (once per kind for this body, no stack), with what
+        /// tells the causes apart: how much of it lies along the step (-1: the step undone), how near the mesh's edge is, and the agent.</summary>
+        private void StepOff(StepLog.Kind kind, NavMeshAgent ag, float off, Vector3 step, Vector3 moved)
+        {
+            if (!_offs.Says(kind, off, StepLog.Rounding(SecondFace.Game.World.WorldNav.Far))) return;
+            var len = Flat(step);
+            var along = len > 0f ? (moved.x * step.x + moved.z * step.z) / (len * len) : 0f;
+            var edge = ag.FindClosestEdge(out var hit) ? $"{hit.distance:0.000} m" : "not found";
+            var at = SecondFace.Game.World.WorldOrigin.ToWorld(ag.transform.position);
+            var what = kind == StepLog.Kind.Moved ? "the body was moved between two steps" : kind == StepLog.Kind.Refused ? "a planned step was refused by the mesh" : "a planned step was cut by the mesh";
+            Debug.LogFormat(LogType.Warning, LogOption.NoStacktrace, null, "{0}", $"Combat: {what} ({Unit?.C?.Id}, step {_stepN + 1} of its walk): {off * 1000f:0.0} mm off a step of {len * 1000f:0.0} mm, {along:0.00} of it along the step; "
+                + $"at ({at.x:0.00}, {at.z:0.00}), the mesh's edge {edge} off; agent {(ag.isStopped ? "stopped" : "running")}, {(ag.hasPath ? "with" : "no")} path{(ag.pathPending ? " (pending)" : "")}{(ag.updatePosition ? "" : ", its body held")}; said once for this body");
+        }
         private static float Flat(Vector3 d) => new Vector2(d.x, d.z).magnitude;
 
         /// <summary>The command on the channel the agent applies in its next step, its velocity (the bare-agent probe, u19, 2026-11-28: a
@@ -450,7 +468,7 @@ namespace SecondFace.Game.Play
             _route.Clear(); if (path != null) _route.AddRange(path);
             var v = ag.velocity; v.y = 0f; _v0 = v.magnitude; _pace = pace; _along = 0f;
             _stepAt = null; _vNow = _v0;
-            _stepN = 0;
+            _stepN = 0; _stride = Vector3.zero;
             // (the slowest the played gait can render, ruled 2026-12-03: a walk's, Arrival.WalkFloor; a sneak, crouched at its own pace, has none)
             var anim = Speed == null && Body != null ? Body.GetComponentInChildren<Animator>() : null;
             _floor = anim != null ? Arrival.WalkFloor(anim) : 0f;

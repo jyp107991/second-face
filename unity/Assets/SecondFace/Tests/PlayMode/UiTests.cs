@@ -347,6 +347,7 @@ namespace SecondFace.Tests
                 _ui.Root.Insert(0, World());
                 var hud = new Hud(_ui);
                 hud.Actions(() => { }, () => { }, () => { }, () => { }, () => { });
+                hud.Menu(() => { });   // (the button stands only where it has something to do)
                 hud.Watched(true, 0.5);
                 hud.Show(new HudState { Place = "Shale", Day = 2, Clock = "14:20", Quest = "Water rights", Where = "Dry Wells", Objective = "Ask at the water tower who weighs the ration, and who holds its key at night", Bearing = 40f,
                     Party = { new HudMember { Name = "Ash", Hp = 34, MaxHp = 40, Leader = true }, new HudMember { Name = "Pell", Hp = 12, MaxHp = 30 }, new HudMember { Name = "Oro", Hp = 4, MaxHp = 28 } } });
