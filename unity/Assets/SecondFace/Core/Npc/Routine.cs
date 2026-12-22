@@ -23,7 +23,7 @@ namespace SecondFace.Core.Npc
     public static class Routine
     {
         public static List<ScheduleEntry> Of(NpcPlacement placement, NpcDef def) =>
-            placement?.Schedule != null && placement.Schedule.Count > 0 ? placement.Schedule : def?.Schedule;
+            placement?.Schedule ?? def?.Schedule;
 
         /// <summary>The entry in force at an hour (null: the person stays where they were placed).</summary>
         public static ScheduleEntry Now(NpcPlacement placement, NpcDef def, double hour) => Schedule.At(Of(placement, def), hour % 24);

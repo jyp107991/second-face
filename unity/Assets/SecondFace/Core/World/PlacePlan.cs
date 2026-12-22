@@ -77,6 +77,23 @@ namespace SecondFace.Core.World
             public int Room = -1;
             public readonly List<Opening> Gates = new();
             public float Length => (float)Math.Sqrt((Bx - Ax) * (Bx - Ax) + (Bz - Az) * (Bz - Az));
+
+            /// <summary>The stretches of wire (each middle and length along the fence, from its first end), in pieces of about
+            /// <paramref name="piece"/> metres: all of it but the gates, which stand open over their whole width wherever they fall.</summary>
+            public IEnumerable<(float At, float Length)> Panels(float piece = 2f)
+            {
+                var from = 0f; var len = Length;
+                foreach (var g in Gates.OrderBy(g => g.At).Append(new Opening { At = len, Width = 0f }))
+                {
+                    var to = Math.Min(len, g.At - g.Width / 2);
+                    if (to - from > 0.1f)
+                    {
+                        var n = Math.Max(1, (int)Math.Round((to - from) / piece));
+                        for (var i = 0; i < n; i++) yield return (from + (to - from) * (i + 0.5f) / n, (to - from) / n);
+                    }
+                    from = Math.Max(from, g.At + g.Width / 2);
+                }
+            }
         }
 
         /// <summary>A solid block of wall: rock (always), or a building wall two tiles or more thick (a bunker's front, a

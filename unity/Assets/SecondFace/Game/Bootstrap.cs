@@ -641,7 +641,9 @@ namespace SecondFace.Game
 
         private readonly System.Collections.Generic.List<string> _early = new();
         private TipCard _tip;
-        private float _tipNext;
+        private float _tipNext, _tipAt;
+        private UIScreen _tipOver;
+        private bool _tipFight;
         private double _walked, _turned;
         private Vector3 _walkedFrom;
         private float _turnedFrom;
@@ -667,7 +669,14 @@ namespace SecondFace.Game
             var talk = Walkabout.Conversation != null && Walkabout.Conversation.IsOpen ? Walkabout.Conversation : null;
             var fight = Walkabout.Combat != null && Walkabout.Combat.Active;
             var open = UI.Top != null;
-            if (_tip != null && _tip.Showing != null) { if (open && talk == null) _tip.Hide(); return; }   // (a page opened over it: it has been read or is in the way)
+            if (_tip != null && _tip.Showing != null)
+            {
+                if (UI.Top == _tipOver && fight == _tipFight) return;
+                // (a page opened or closed, or a fight began: it is of what went before, and in the way; told again if there was no time to read it)
+                if (Time.unscaledTime - _tipAt < SecondFace.Core.World.Tips.Read) { var cut = _tip.Showing; Session.Change(s => s.TipsTold.Remove(cut)); }
+                _tip.Hide();
+                return;
+            }
             if (Time.unscaledTime < _tipNext || Time.timeScale <= 0f || Walkabout.Game == null) return;
             _tipNext = Time.unscaledTime + 0.5f;
             var facts = new SecondFace.Core.World.TipFacts
@@ -685,6 +694,7 @@ namespace SecondFace.Game
             if (id == null) return;
             if (_tip == null) { _tip = new TipCard(UI); _tip.Gone += () => _tipNext = Time.unscaledTime + SecondFace.Core.World.Tips.Gap; }
             _tip.Show(id, talk != null, fight);
+            _tipOver = UI.Top; _tipFight = fight; _tipAt = Time.unscaledTime;
         }
 
         /// <summary>The party strip: the player, then each companion travelling with them (their portrait once their body

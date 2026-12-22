@@ -23,6 +23,8 @@ const NIGHT = { hour: { from: 0, to: 4 } };
 const GIG_KITS: Cond = { all: [{ item: 'c_knitkit', count: 2 }, { quest: 'q_gig_meds' }, { not: { flag: 'gig_meds_delivered' } }] };
 const GIG_KITS_DONE: Effect[] = [{ take: 'c_knitkit', count: 2 }, { set: 'gig_meds_delivered' }, { trust: { npc: 'npc_of_05', by: 15 } }, { rep: { faction: 'choir', respect: 3 } }, { xp: 30 }];
 const KNOWN = { knows: 'of_poisoner_known' };
+/** Somebody has said that the rows and the sick are one question, and nobody has the answer yet. */
+const DRINK: Cond = { all: [{ not: KNOWN }, { any: [{ flag: 'of_blight_told' }, { knows: 'of_sick_no_fever' }] }] };
 const FOUND = [{ learn: 'of_poisoner_known' }, { lead: 'l_tobias_nights' }, { xp: 80 }];
 const EXPOSE = [{ set: 'of_blight_outcome', value: 'exposed' }, { set: 'of_tobias_caught' }, { xp: 150 }];
 const MERCY = [{ set: 'of_blight_outcome', value: 'mercy' }, { set: 'of_tobias_caught' }, { xp: 150 }];
@@ -41,8 +43,44 @@ export const d_of_well: DialogueDef = {
       options: [
         { id: 'well.test', text: '(Test the two troughs.)', if: { not: { knows: 'of_well_dosed' } }, check: { skill: 'science', dc: 40, mods: [{ if: { knows: 'of_well_smell' }, dc: -5, why: 'you know which trough to test' }] }, next: 'test_ok', fail: 'test_no' },
         { id: 'well.tracks', text: '(Read the ground round the north trough.)', if: { not: KNOWN }, check: { skill: 'survival', dc: 40 }, next: 'tracks_ok', fail: 'tracks_no' },
+        { id: 'well.cup', text: '(Drink from the north trough. A cup, and another after it, until somebody can say what it does.)', if: DRINK, next: 'drink' },
         { text: '(Leave it.)', exit: true },
       ],
+    },
+    // The way that asks for no skill and no coin: it is paid for in days, and in somebody else's medicine. Always there.
+    drink: {
+      text: 'It tastes of pennies. You drink a second cup, because one could be your imagination, and sit down on the edge of the other trough to see what comes. For an hour nothing does. By dusk you cannot do up your own buttons. Sister Imre finds you looking at your hands. "How much?" she says, and you tell her, and you tell her why. She does not shout. "I had three cots full," she says, and gets her shoulder under your arm.',
+      again: 'The north trough, and your hands, which have started to do things on their own.',
+      interject: [
+        { companion: TAMSIN, text: '"You saw the sign," Tamsin says, walking backwards in front of you, all the way to the hall. "I *saw* you see the sign. You drank it anyway. Rust it, you drank it *twice*."' },
+        { companion: ILYA, text: 'Ilya takes your other arm. "I\'ve watched men do that with bitters," he says. "They had better reasons." He carries most of the weight, and doesn\'t say anything else.' },
+        { companion: ODILE, text: '"There are cheaper ways to read a label, my dear," Odile says, and puts her coat round you, and complains of the cold all the way to the hall.' },
+      ],
+      effects: [{ time: 480 }, { memory: { npc: 'npc_of_05', tag: 'drank_north', valence: -5, strength: 70 } }],
+      options: [{ text: 'So now you can watch one from the start.', next: 'cot' }],
+    },
+    cot: {
+      text: 'The sick hall, the empty cot, Wyn on one side of you and Marta on the other. Imre writes it down by the hour: the hands, then the stomach, then a grey line coming up at the gum. "It\'s the water," she says on the second evening, and shows you the page as if you were another healer. "Nothing you ate and nothing you caught. It was never anything but that trough." Then she stands for a while in front of the high shelf. There is one jar of ground charcoal left in Openfield, and she has been spooning it into the girl.',
+      again: 'The jar of charcoal on the high shelf, a third full. Wyn, watching it too.',
+      effects: [{ time: 1440 }, { learn: 'of_well_dosed' }, { lead: 'l_well_powder' }, { learn: 'of_sick_no_fever' }, { set: 'imre_met' }],
+      options: [
+        { id: 'well.cot.half', text: 'I can\'t keep water down, Imre.', effects: [{ set: 'of_black_shared' }, { memory: { npc: 'npc_of_05', tag: 'halved_the_jar', valence: -15, strength: 80 } }], next: 'cot_half' },
+        { id: 'well.cot.none', text: 'It\'s hers. Put it back.', effects: [{ set: 'of_black_refused' }, { time: 4320 }, { trust: { npc: 'npc_of_05', by: 15 } }, { trust: { npc: 'npc_of_09', by: 15 } }], next: 'cot_none' },
+      ],
+    },
+    cot_half: { text: 'She halves it. You drink your share black and gritty, and by morning you have kept down a cup. In the next cot Wyn, who had held her own spoon yesterday, has gone back to keeping her hands under the blanket. She doesn\'t say anything about it. She\'s twelve, and she can count a jar.', again: 'Wyn, with her hands under the blanket.', options: [{ text: '(Lie there.)', next: 'cot_night' }] },
+    cot_none: { text: 'Imre puts it back without a word, and you find out what the charcoal is for by not having any. Four days of it. You learn the ceiling. Marta tells you which boards creak, and Wyn teaches you the sky-song a line at a time, and corrects you, and on the fourth day your hands will hold a cup if you use both of them.', again: 'The ceiling, which you know now.', options: [{ text: '(Lie there.)', next: 'cot_night' }] },
+    cot_night: {
+      text: 'You are awake, because nobody sleeps with this, when the door opens and no lamp comes in with it. A man with a can of water, for Marta\'s jug, the way he does every morning before anyone is up. He fills it. Then he comes down the aisle, heavy on his left foot, and stands at the end of your cot. "They\'re saying somebody drank it on purpose," says Tobias Mason. "I said nobody would." He watches your hands going on the blanket. "It\'s a spoon and a half to the trough. It takes the rows and it doesn\'t take people. I worked that out. I was a month working that out."',
+      again: 'Tobias Mason, at the end of your cot, with an empty can.',
+      effects: [...FOUND, { set: 'of_drank' }, { set: 'tobias_met' }, { until: 3 }],
+      options: [{ text: 'Look at them.', next: 'cot_why' }],
+    },
+    cot_why: {
+      text: 'He does. Then he sits down on the floor with his back against your cot, where he doesn\'t have to, and tells it to the door. A guild paper, bought with a year\'s seed money: the harvest above plan, and the Long Night, and after that one word, *burns*. So he keeps them small. Every third row, so that there will still be an Openfield to be small. "My father calls it blight," he says. "He looks at me when he says it." Across the aisle Wyn has her eyes shut much too hard for somebody asleep. He gets up, and takes the can. "I\'ll be in the rows. Say it to me in daylight. I won\'t run."',
+      again: 'The can, and his back, and the door he is telling it to.',
+      effects: [{ lead: 'l_openfield_sheet' }, { learn: 'of_tobias_why' }, { time: 1440 }, { decision: { id: 'of_drank', text: 'I drank from Openfield\'s north trough until the man who dosed it came to look at what he had done.' } }],
+      options: [{ text: '(Get up, when you can.)', exit: true }],
     },
     test_ok: { text: 'Iodine from the healer\'s shelf, a tin cup, patience. The south trough stays brown. The north goes the grey-green of a thing that should not be drunk: a metal salt, dosed, not leached. The glass did not do this. Someone did, at the north trough, at night.', effects: [{ learn: 'of_well_dosed' }, { lead: 'l_well_powder' }, { xp: 50 }], options: [{ text: '(Dosed.)', exit: true }] },
     test_no: { text: 'Both troughs taste of stone. Without a reagent you cannot say more than the Elder says: something is wrong with the water and the rows.', options: [{ text: '(Leave it.)', exit: true }] },
@@ -215,7 +253,10 @@ export const d_of_mason: DialogueDef = {
     seed: { text: '"She did. Ninety years in the cold under the Cistern and it came up in nine days in the north rows." His face changes. "The north rows." He looks at the fields and the thing he will not think about gets closer. "Tomato and millet. Dying first, with the rest."', interject: [{ companion: TAMSIN, text: '"Our seed," Tamsin says. "From the cold room. Ninety years and it comes up in nine days and then — " She looks at the north rows and stops talking, which for her is a great deal.' }], effects: [{ learn: 'of_cistern_seed_north' }, { trust: { npc: 'npc_of_01', by: 10 } }], options: [bye] },
     guild: { text: '"Nakai. He wants to buy the harvest before it\'s grown, at a price that would feed us through two winters, and the guild would carry the risk." He almost smiles. "I asked him what the guild knows about my fields that I don\'t. He said *the future*, and smiled, and I have not slept well since."', effects: [{ learn: 'mason_guild_doubt' }], options: [bye] },
     son: {
-      text: 'He does not say *no*. That is the worst of it: he does not say no, he sits down on the bench by the well and looks at his hands for a long time, and then he says, "Show me," and you do, and he reads the paper his son bought with a year\'s seed money, and reads it again. "Burns," he says. "If we grow." He folds it. "He thought he was keeping us. He was." He stands up, old. "Fetch him to me. I\'ll do the rest myself."',
+      text: [
+        { if: { item: 'k_tobias_sheet' }, text: 'He does not say *no*. That is the worst of it: he does not say no, he sits down on the bench by the well and looks at his hands for a long time, and then he says, "Show me," and you do, and he reads the paper his son bought with a year\'s seed money, and reads it again. "Burns," he says. "If we grow." He folds it. "He thought he was keeping us. He was." He stands up, old. "Fetch him to me. I\'ll do the rest myself."' },
+        { text: 'He does not say *no*. That is the worst of it: he does not say no, he looks at his hands for a long time, and then he says, "Show me," and you walk him to the small hut past the store, and it is he who gets down on his knees and puts his hand under the bench. There is a pouch, and a paper bought with a year\'s seed money. He reads it, and reads it again. "Burns," he says. "If we grow." He folds it. "He thought he was keeping us. He was." He gets up, old. "Fetch him to me. I\'ll do the rest myself."' },
+      ],
       interject: [{ companion: ODILE, text: '"That\'s a floor sheet," Odile says quietly, when he has folded it. "Sealed, at the price of a year\'s seed. I know the hand that writes them out." Nobody thanks her for knowing.' }],
       effects: EXPOSE,
       options: [{ text: '(Fetch him.)', next: 'son_done' }],
@@ -739,7 +780,7 @@ export const d_of_ash: DialogueDef = {
 
 export const d_of_tobias: DialogueDef = {
   id: 'd_of_tobias', owner: 'npc_of_04',
-  start: [{ if: { flag: 'of_fight' }, node: 'fight' }, { if: { flag: 'of_blight_outcome', eq: 'mercy' }, node: 'after_mercy' }, { if: KNOWN, node: 'caught' }, { if: { flag: 'tobias_met' }, node: 'again' }, { node: 'intro' }],
+  start: [{ if: { all: [{ flag: 'of_fight' }, { out: 'npc_of_04' }, { not: { flag: 'of_blight_outcome' } }] }, node: 'gave_up' }, { if: { all: [{ flag: 'of_fight' }, { not: { flag: 'of_blight_outcome' } }] }, node: 'fight' }, { if: { flag: 'of_blight_outcome', eq: 'mercy' }, node: 'after_mercy' }, { if: KNOWN, node: 'caught' }, { if: { flag: 'tobias_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
       text: 'The Elder\'s son, in the rows with a hoe, broad like his father and tired in a way his father is not. "Tobias. You\'ll be the one he\'s asked to find out about the rows." He goes on hoeing. "It\'s blight. Blight counts, sometimes. Don\'t drink from the north trough; that\'s all anyone needs to know."',
@@ -761,7 +802,7 @@ export const d_of_tobias: DialogueDef = {
     confess: { text: 'The hoe stops. He looks at the sick hall, and at the Elder\'s house, and then, strangely, at the sky, the way his sister does. "Not here." He walks you to the hut, and takes a paper from under the bench, and gives it to you to read, and it is OPENFIELD — HARVEST ABOVE PLAN — THE LONG NIGHT — BURNS. "I bought that with a year\'s seed money. If we grow, we burn. So I keep us small. Every third row. Nobody dies of it." He says the last part to the floor.', interject: [{ companion: ILYA, text: 'Ilya has gone very still. "If you grow," he says, "you burn." His hand finds the pocket of his jacket where he keeps a letter, and stays there. "Right."' }], effects: [...FOUND, { lead: 'l_openfield_sheet' }, { learn: 'of_tobias_why' }, { give: 'k_tobias_sheet' }], options: [{ text: 'Sem died of it.', if: { knows: 'of_child_grave' }, next: 'sem' }, { text: 'What now?', next: 'caught' }] },
     sem: { text: 'He does not say anything for a long time. "I measured it," he says at last. "For the rows. I didn\'t measure it for a child." And then nothing, and then: "What now?"', interject: [{ companion: TAMSIN, text: '"Sem was six," Tamsin says. Her voice is perfectly level, which is worse than if she had shouted.' }], effects: [{ memory: { npc: 'npc_of_04', tag: 'sem_named', valence: -20, strength: 80 } }], options: [{ text: 'What now.', next: 'caught' }] },
     caught: {
-      text: [{ if: { seen: 'tobias.dosed' }, text: 'He stands in the hut with his hands empty, waiting to be told what he is.' }, { if: { seen: 'tobias.light' }, text: 'He stands in the hut with his hands empty, waiting to be told what he is.' }, { text: 'He knows that you know; it is in the way he puts the hoe down. "Say it, then."' }],
+      text: [{ if: { flag: 'of_drank' }, text: 'He puts the hoe down when he sees you coming on your own feet. "You\'re walking," he says, and for a moment that is all he wanted to know. Then: "Say it, then."' }, { if: { seen: 'tobias.dosed' }, text: 'He stands in the hut with his hands empty, waiting to be told what he is.' }, { if: { seen: 'tobias.light' }, text: 'He stands in the hut with his hands empty, waiting to be told what he is.' }, { text: 'He knows that you know; it is in the way he puts the hoe down. "Say it, then."' }],
       options: [
         { id: 'tobias.expose', text: 'Your father hears it. From you, or from me.', effects: EXPOSE, next: 'exposed' },
         { id: 'tobias.mercy', text: 'Stop. I keep the paper and the pouch. Your father keeps his son.', effects: MERCY, next: 'mercy' },
@@ -774,6 +815,16 @@ export const d_of_tobias: DialogueDef = {
     mercy: { text: 'He gives you the pouch. His hands are empty and he looks at them. "The north rows will come back in a month," he says. "If we burn, you\'ll know why." He goes back to the hoe, because there is nothing else to go back to.', options: [{ text: '(Go.)', exit: true }] },
     unwritten: { text: 'He looks at the common hall, where the hatch is, and something that has been tired in him for a year stops arguing. "Petra." Not a question. He walks there himself. The hatch closes on both of them.', options: [{ text: '(Go.)', exit: true }] },
     after_mercy: { text: 'He hoes the rows that are coming back, and does not look at you, and the north trough runs brown and ordinary, and his father sings at dusk and does not know why his son will not.', again: 'He goes on hoeing, and does not look up.', options: [{ text: '(Leave him.)', exit: true }] },
+    gave_up: {
+      text: 'He is sitting where he went down, with his back against the trough and one hand held shut in the other. The shiv is in the mud between his boots, and he keeps looking at it as if somebody ought to take it away from him. "I\'ve never," Tobias says. He starts that three times. "What happens to me?"',
+      again: '"What happens to me?" He hasn\'t moved. Nor has the shiv.',
+      options: [
+        { id: 'tobias.down.expose', text: 'You get up, and you go and tell your father. I\'ll walk behind you.', effects: EXPOSE, next: 'exposed' },
+        { id: 'tobias.down.mercy', text: '(Pick up the shiv.) You stop. Your father keeps his son.', effects: MERCY, next: 'mercy' },
+        { id: 'tobias.down.unwritten', text: 'Your sister keeps a door for people who break forecasts. You can bleed on her floor.', if: { knows: 'petra_keeps_door' }, effects: UNWRITTEN, next: 'unwritten' },
+        { text: '(Leave him sitting there.)', exit: true },
+      ],
+    },
     fight: { text: 'The shiv is in his hand and he is crying.', again: 'The shiv, still. He has not stopped crying.', options: [{ text: '(Nothing.)', exit: true }] },
   },
 };
@@ -793,7 +844,11 @@ export const d_of_imre: DialogueDef = {
         bye,
       ],
     },
-    again: { text: '"Boiled water only. Sit or help."', again: 'She wrings out a cloth and waits, not long.', options: [{ id: 'imre.sick.again', text: 'The sick.', if: { not: { knows: 'of_well_dosed' } }, next: 'sick' }, { id: 'imre.heal.again', text: 'Patch me up.', if: { not: { flag: 'imre_healed_today' } }, next: 'heal', repeat: true }, { id: 'imre.trade.again', text: 'What have you got?', effects: [{ event: 'barter' }], exit: true, repeat: true }, { id: 'imre.kits.again', text: '(Hand over two knit kits.) From the board at Old Market.', if: GIG_KITS, effects: GIG_KITS_DONE, next: 'kits' }, bye] },
+    again: { text: [
+      { if: { flag: 'of_black_shared' }, text: '"Boiled water only." She looks at your hands before she looks at you. "Yours are steady. Hers aren\'t. I halved it and I\'d halve it again, and I would take it kindly if you didn\'t thank me."' },
+      { if: { flag: 'of_black_refused' }, text: '"Boiled water only. Show me." She turns your hands over, and back. "People have died in this hall asking me for that jar," she says. "You gave it back. I don\'t know what to do with that, so I\'m checking your hands."' },
+      { text: '"Boiled water only. Sit or help."' },
+    ], again: 'She wrings out a cloth and waits, not long.', options: [{ id: 'imre.sure.again', text: 'What would you need, to be sure?', if: { all: [{ seen: 'imre.diagnose' }, { not: { seen: 'imre.sure' } }, { not: { knows: 'of_well_dosed' } }] }, next: 'sure' }, { id: 'imre.sick.again', text: 'The sick.', if: { not: { knows: 'of_well_dosed' } }, next: 'sick' }, { id: 'imre.heal.again', text: 'Patch me up.', if: { not: { flag: 'imre_healed_today' } }, next: 'heal', repeat: true }, { id: 'imre.trade.again', text: 'What have you got?', effects: [{ event: 'barter' }], exit: true, repeat: true }, { id: 'imre.kits.again', text: '(Hand over two knit kits.) From the board at Old Market.', if: GIG_KITS, effects: GIG_KITS_DONE, next: 'kits' }, bye] },
     kits: { text: 'She turns one over, reads the pre-Burn print on it, and does not ask what it cost. "Two." They go on the high shelf, out of the children\'s reach, where the empty space was. "The hatch sends these every few months and never a note. Tell them the Choir thanks the sky, and I thank them, and I know the difference."', effects: [{ learn: 'of_imre_hatch' }], options: [bye] },
     sick: {
       text: '"Shaking hands. Bad stomachs. A taste of pennies, the child says. No fever, no rash, nothing passing from one to the next." She folds a cloth. "All three drank from the north trough before I made the rule. That\'s as far as I can take it. I\'m a healer; I\'m not a well."',
@@ -803,7 +858,8 @@ export const d_of_imre: DialogueDef = {
       ],
     },
     diag_ok: { text: 'A grey line at the gum. Tremor in the small muscles. A metal salt, taken in small doses over weeks, in water: not a thing the glass does by itself. "Say that again," Imre says, and you do, and she sits down. "Then somebody is doing it."', effects: [{ learn: 'of_well_dosed' }, { lead: 'l_well_powder' }, { xp: 50 }, { trust: { npc: 'npc_of_05', by: 15 } }], options: [bye] },
-    diag_no: { text: 'Pale, shaking, frightened. It could be a dozen things. Imre has been through the dozen already.', options: [bye] },
+    diag_no: { text: 'Pale, shaking, frightened. It could be a dozen things. Imre has been through the dozen already.', options: [{ id: 'imre.sure', text: 'What would you need, to be sure?', next: 'sure', once: true }, bye] },
+    sure: { text: '"One from the start. From the first cup, by the hour, written down." She hears herself say it, and her hands stop in the cloth. "I\'ve had that thought every night for a month. I\'ve never once said it to somebody who could walk to the well, and I\'d be glad if you forgot I had."', options: [bye] },
     heal: { text: 'She works fast and talks to the wound, not to you. "The sky doesn\'t charge. I do, a little, in water: drink the south trough and not the north."', effects: [{ event: 'heal' }, { set: 'imre_healed_today' }, { after: { minutes: 1440, id: 'imre_heal_reset', effects: [{ set: 'imre_healed_today', value: false }] } }], options: [{ text: 'Thanks.', exit: true }] },
   },
 };
@@ -945,7 +1001,11 @@ export const d_of_corso: DialogueDef = {
 
 export const d_of_wyn: DialogueDef = {
   id: 'd_of_wyn', owner: 'npc_of_09', start: [{ node: 'intro' }],
-  nodes: { intro: { text: 'A girl of twelve on a cot with her hands under the blanket so you cannot see them shake. "I drank from the north one. It tasted of pennies. Imre says don\'t." She looks at the door. "Is the sky still up?"', again: 'Wyn, with her hands under the blanket. "Still up?" she asks, the way you check a thing you were told.', effects: [{ learn: 'of_wyn_pennies' }], options: [{ id: 'wyn.up', text: 'It\'s still up.', if: { not: { seen: 'wyn.up' } }, effects: [{ trust: { npc: 'npc_of_09', by: 10 } }], exit: true }, { id: 'wyn.up.again', text: 'Still up.', if: { seen: 'wyn.up' }, exit: true }, { text: '(Leave her.)', exit: true }] } },
+  nodes: { intro: { text: [
+    { if: { all: [{ flag: 'of_drank' }, { flag: 'of_black_shared' }] }, text: '"I was asleep," Wyn says, before you have asked her anything. "I didn\'t hear anybody." Her hands are under the blanket again. "You can have the cot by the stove, if you have to come back. It\'s all right. Imre\'s burning bones for more of the black." She looks at the door. "Is the sky still up?"' },
+    { if: { flag: 'of_drank' }, text: '"I was asleep," Wyn says, before you have asked her anything. "I didn\'t hear anybody." Her hands are on top of the blanket, where you can see them, and they are nearly still. "You still get the third line wrong." She looks at the door. "Is the sky still up?"' },
+    { text: 'A girl of twelve on a cot with her hands under the blanket so you cannot see them shake. "I drank from the north one. It tasted of pennies. Imre says don\'t." She looks at the door. "Is the sky still up?"' },
+  ], again: 'Wyn, with her hands under the blanket. "Still up?" she asks, the way you check a thing you were told.', effects: [{ learn: 'of_wyn_pennies' }], options: [{ id: 'wyn.up', text: 'It\'s still up.', if: { not: { seen: 'wyn.up' } }, effects: [{ trust: { npc: 'npc_of_09', by: 10 } }], exit: true }, { id: 'wyn.up.again', text: 'Still up.', if: { seen: 'wyn.up' }, exit: true }, { text: '(Leave her.)', exit: true }] } },
 };
 
 export const d_of_marta: DialogueDef = {

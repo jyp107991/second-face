@@ -334,4 +334,48 @@ describe('The First Name (Chapter One end)', () => {
     expect(g2.world.knowledge.name3_decoded).toBe(true);
     expect(g2.world.quests.q_ch1_name.status).toBe('done');
   });
+
+  it('a map left with Hollis for a night is read out in the bar, and the people on it have heard', () => {
+    const g = newGameState('c9', 0, 0);
+    const q = new QuestEngine(QUESTS, g);
+    q.questStart('q_ch1_name');
+    g.pc.inventory.tolls = 0;
+    g.pc.inventory.items.push({ def: 'k_map', qty: 1 });
+    g.flags.sh_ada_met = true;
+    talk('d_sh_hollis', g, q, ['(Show him the map.)', '(Leave the map with him till morning.)', '(Take the map from under him.)']);
+    expect(g.world.quests.q_ch1_name.status).toBe('done');
+    expect(countItem(g.pc.inventory, 'k_map')).toBe(1);
+    // each says it once
+    for (const [tree, says] of [['d_sh_ada', 'goat'], ['d_sh_dov', 'forty yards']]) {
+      expect(new DialogueRunner(DIALOGUES[tree], g, q).view()!.text).toContain(says);
+      expect(new DialogueRunner(DIALOGUES[tree], g, q).view()!.text).not.toContain(says);
+    }
+    const jonah = new DialogueRunner(DIALOGUES.d_sh_jonah, g, q);
+    expect(jonah.view()!.text).toContain('I heard.');
+  });
+
+  it('a deputy who fell at the wells does not fall off a tower as well', () => {
+    const g = newGameState('c9', 0, 0);
+    const q = new QuestEngine(QUESTS, g);
+    q.questStart('q_ch1_map');
+    g.npcs['shale/npc_sh_02'] = { dead: true } as (typeof g.npcs)[string]; g.npcs.npc_sh_02 = { dead: true } as (typeof g.npcs)[string];
+    g.flags.have_map = true; q.update();
+    g.world.knowledge.name1_decoded = true; q.update();
+    expect(g.world.quests.q_a1_jonah).toMatchObject({ stage: 'wells', status: 'done' });
+    expect(g.flags.jonah_death).toBe('wells');
+    g.flags.sh_ada_met = true; g.world.knowledge.jonah_climbs = true;
+    const ada = new DialogueRunner(DIALOGUES.d_sh_ada, g, q);
+    ada.choose('ada.jonah.dead');
+    expect(ada.view()!.text).toContain('trough');
+    expect(new DialogueRunner(DIALOGUES.d_sh_dov, g, q).view()!.text).toContain('chapter six');
+    expect(new DialogueRunner(DIALOGUES.d_sh_dov, g, q).view()!.options.map((o) => o.text).join()).not.toMatch(/Jonah|son/);
+  });
+
+  it('Kessler dead before a word was said is no errand left over', () => {
+    const g = newGameState('c9', 0, 0);
+    const q = new QuestEngine(QUESTS, g);
+    q.questStart('q_ch1_map');
+    g.npcs.npc_rd_01 = { dead: true } as (typeof g.npcs)[string]; q.update();
+    expect(test(QUESTS.q_ch1_map.stages.camp.objectives!.find((o) => o.id === 'kessler')!.done, g)).toBe(true);
+  });
 });

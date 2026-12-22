@@ -240,6 +240,10 @@ describe('B6a: Act 3\'s quests as skeletons', () => {
     apply(g, q, { a3_sash: 'refused' });
     expect(stage(g, 'q_a3_spire')).toBe('vault');
     apply(g, q, { a3_end: 'plan' });
+    // (chosen, and not yet played to its last beat: the page stays open and says where it goes on)
+    expect(stage(g, 'q_a3_spire')).toBe('begun');
+    expect(status(g, 'q_a3_spire')).toBe('active');
+    apply(g, q, { a3_climax_done: true });
     expect(stage(g, 'q_a3_spire')).toBe('ended');
     expect(status(g, 'q_a3_spire')).toBe('done');
     expect(waitFor(g, q, 'md_spire', 7)).toEqual([]);

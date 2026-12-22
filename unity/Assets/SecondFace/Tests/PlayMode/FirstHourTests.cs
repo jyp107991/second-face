@@ -235,7 +235,7 @@ namespace SecondFace.Tests
             if (it == null || Asks) yield break;
             // can a finger find it from the game's own view?
             var cam = Camera.main; var at = cam.WorldToScreenPoint(it.transform.position + Vector3.up * 0.9f);
-            var under = at.z > 0f ? Interactable.Under(cam, at, Walk.Walker.transform) : null;
+            var under = at.z > 0f ? Interactable.Near(cam, at, Walk.Walker.transform) : null;
             if (under != it) { _untappable++; Row("not under the finger", title, under != null ? under.Title : at.x < 0 || at.y < 0 || at.x > cam.pixelWidth || at.y > cam.pixelHeight ? "off the screen" : "before it: " + Before(cam, at, Walk.Walker.transform)); }
             var verb = Doing.First(v => it.Verbs.Contains(v) && !it.Closed.Contains(v));
             Row("goes to", title, $"{verb}; by {why}; {walked:0} m");

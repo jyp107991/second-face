@@ -100,7 +100,7 @@ export const q_ch1_map: QuestDef = {
     camp: {
       journal: 'The Rust Dogs live under the dead highway, and somewhere in there is whatever he traded them. A man called Kessler runs it. Somebody else always knows more than the man who runs it.',
       objectives: [
-        { id: 'kessler', text: 'Speak with Kessler', done: { flag: 'rd_kessler_met' } },
+        { id: 'kessler', text: 'Speak with Kessler', done: { any: [{ flag: 'rd_kessler_met' }, { dead: 'npc_rd_01' }] } },
         { id: 'what', text: 'Find out what the stranger traded in the Dogs\' camp', done: KNOWS_PAPER, at: { map: 'overpass' } },
         { id: 'vasha', text: 'Hear Vasha out', done: { flag: 'rd_vasha_met' }, optional: true },
         { id: 'wren', text: 'Talk to the scout who found him', done: { flag: 'rd_wren_met' }, optional: true, at: { map: 'overpass' } },
@@ -110,7 +110,7 @@ export const q_ch1_map: QuestDef = {
     paper: {
       journal: 'He traded a folded paper to Kessler for water, and Kessler still has it. It\'s a map, or it was worth a drink to call it one. There are more ways into a thing like that than through the front of it.',
       objectives: [
-        { id: 'kessler', text: 'Speak with Kessler', done: { flag: 'rd_kessler_met' } },
+        { id: 'kessler', text: 'Speak with Kessler', done: { any: [{ flag: 'rd_kessler_met' }, { dead: 'npc_rd_01' }] } },
         { id: 'map', text: 'Get the stranger\'s map from Kessler, or from under his nose', done: { flag: 'have_map' }, at: { map: 'overpass' } },
         { id: 'vasha', text: 'Hear Vasha out', done: { flag: 'rd_vasha_met' }, optional: true },
         { id: 'wren', text: 'Talk to the scout who found him', done: { flag: 'rd_wren_met' }, optional: true, at: { map: 'overpass' } },
@@ -205,6 +205,7 @@ export const q_ch1_name: QuestDef = {
     { id: 'clerk', kind: 'knowledge', label: 'Read it as record shorthand (Archive Clerk)', requires: { origin: 'archive_clerk' } },
     { id: 'key', kind: 'barter', label: 'Buy the Tollmen\'s cipher wheel from Pike' },
     { id: 'hollis', kind: 'talk', label: 'Hollis Crane knows the hand' },
+    { id: 'left', kind: 'talk', label: 'Leave the map with Hollis for a night, and whoever is buying' },
   ],
   stages: {
     cipher: {

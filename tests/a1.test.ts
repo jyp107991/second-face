@@ -219,6 +219,24 @@ describe('The Hill with the Mast', () => {
     expect(r.view()!.options.some((o) => o.text.includes('30 Tolls'))).toBe(true);
   });
 
+  it('with nothing to give and nobody to vouch: two days of the Hollow\'s copper, and at the relay a night on the floor', () => {
+    for (const start of [[], ['I\'m not here for copper', 'I haven\'t got fifteen.']]) {
+      const { g, q } = atSignalHill();
+      for (const k of Object.keys(g.pc.sheet.baseAttrs) as (keyof typeof g.pc.sheet.baseAttrs)[]) g.pc.sheet.baseAttrs[k] = 1;
+      g.pc.inventory.tolls = 0;
+      const from = g.minutes;
+      talk('d_sg_camp', g, q, [...(start.length ? start : ['I\'ve got nothing you\'d want.']), '(Take the fourth corner.)', '(Go up.)']);
+      expect(g.flags.sg_hauled).toBe(true);
+      expect(g.minutes - from).toBeGreaterThanOrEqual(2 * 1440);
+      g.flags.sg_station = true; q.update();
+      talk('d_sg_relay', g, q, ['(Type at the cursor.)', '(Type nothing.', '(Step back.)']);
+      expect(g.world.quests.q_a1_signal.status).toBe('active');
+      talk('d_sg_relay', g, q, ['(Sit down on the floor', '(Get up, slowly.)']);
+      expect(g.flags.relay_named).toBe('none');
+      expect(g.world.quests.q_a1_signal.status).toBe('done');
+    }
+  });
+
   it('the relay answers east, feeds a line west, and takes a name', () => {
     const { g, q } = atSignalHill();
     g.flags.sg_camp_passed = true; g.flags.sg_station = true; q.update();

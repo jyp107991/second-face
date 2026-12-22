@@ -40,6 +40,8 @@ namespace SecondFace.Core.World
 
         /// <summary>The least time between two of them, in seconds, and how long one stays.</summary>
         public const float Gap = 12f, Stay = 14f;
+        /// <summary>Seconds it takes to read one: taken away sooner by a page or a fight, it is told again another time.</summary>
+        public const float Read = 4f;
 
         private static CharacterSheet Pc(TipFacts f) => f.Game.Pc.Sheet;
         private static bool HasWeapon(TipFacts f) => f.Game.Pc.Inventory.Items.Any(i => Items.Has(i.Def) && Items.Def(i.Def).Weapon != null);
