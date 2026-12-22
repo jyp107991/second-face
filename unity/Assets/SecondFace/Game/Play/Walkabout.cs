@@ -171,6 +171,7 @@ namespace SecondFace.Game.Play
             if (Combat != null && Game.TruceSecondsLeft > 0) Combat.Truce(Game.TruceSecondsLeft, Game.PlaytimeSec);
             Game.TruceSecondsLeft = 0;
             Begun = true;
+            if (Stage != null && Stage.Clock != null) { Stage.Clock.Paused = false; Stage.Clock.Seed = Core.World.Weather.SeedOf(Game.Pc?.Sheet?.Name, Game.Origin); }
             if (fresh || state == null)
             {
                 Kit();   // a loaded game keeps what it carries, even nothing
@@ -1510,7 +1511,11 @@ namespace SecondFace.Game.Play
         {
             // while a load sets the walker down elsewhere the world streams round where they are going, not where they were
             if (!Paused && Walker != null && _down == _placing) Stage.World.Focus = Walker.transform.position;
-            if (Begun && Walker != null && Time.timeScale > 0f) Game.PlaytimeSec += Time.unscaledDeltaTime;
+            // (a frame counts for no more than the longest the world moves on in one: the frame a load, or a phone's sleep, ran in
+            // was counted whole, and took its seconds from a truce the save had kept)
+            if (Begun && Walker != null && Time.timeScale > 0f) Game.PlaytimeSec += Mathf.Min(Time.unscaledDeltaTime, Time.maximumDeltaTime);
+            // the day goes on while the player is out in it, and waits for them everywhere else
+            if (Stage != null && Stage.Clock != null) Stage.Clock.Held = !Begun || !Placed || Paused || Busy || UIService.Instance is { Top: not null };
             if (Ready && Time.unscaledTime >= _nextVisit) { _nextVisit = Time.unscaledTime + 0.5f; Visit(); }
             if (Ready && Placed && !Busy && Time.unscaledTime >= _nextPass) { _nextPass = Time.unscaledTime + 1f; Pass(); }
         }

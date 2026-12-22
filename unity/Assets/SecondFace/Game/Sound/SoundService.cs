@@ -74,7 +74,9 @@ namespace SecondFace.Game.Sound
         public static SoundService Create(Transform parent, SoundSet set, SoundsDef def, int seed)
         {
             if (set == null || def == null) return null;
-            var s = new GameObject("Sound").AddComponent<SoundService>();
+            // (a container: it stays at Unity's origin, and a rebase moves each source it holds. Moved itself, its voices were
+            // carried twice, once with it and once by hand, and a shot under way was heard half a kilometre off)
+            var s = World.WorldOrigin.Contain(new GameObject("Sound")).AddComponent<SoundService>();
             s.transform.SetParent(parent, false);
             s.Set = set; s.Def = def;
             s.Begin(seed);
@@ -181,8 +183,7 @@ namespace SecondFace.Game.Sound
 
         public void OnRebase(Vector3 d)
         {
-            _ears.position += d;
-            foreach (var s in _shots) s.transform.position += d;
+            // (the ears and the voices move as any child of a container does)
             foreach (var l in _loops.Values) { l.At += d; l.Source.transform.position = l.At; }
         }
 

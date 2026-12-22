@@ -293,7 +293,7 @@ namespace SecondFace.Tests
             var running = true;
             IEnumerator Play() { while (c.Active && running) { if (c.PlayersTurn) yield return c.PlayerTurnByAi(); yield return null; } }
             var co = walk.StartCoroutine(Play());
-            var t0 = Time.realtimeSinceStartup; var f = 0;
+            var t0 = Time.realtimeSinceStartup; var g0 = Time.time; var f = 0;   // (the blend runs on the game's time: a slow machine's frames pass less of it)
             Transform folWas = null; var folSince = 0f;
             try
             {
@@ -310,7 +310,7 @@ namespace SecondFace.Tests
                     var fol = c.CameraDirector != null ? c.CameraDirector.Following : null;
                     if (fol != folWas) { folWas = fol; folSince = Time.time; }
                     if (fol != null && Time.time - folSince >= SettleSeconds(walk.Rig) && walk.Rig.Focus is { } fc && new Vector2(fc.x - fol.position.x, fc.z - fol.position.z).magnitude < 0.5f && !OnScreen(cam, fol)) n[3]++;
-                    if (Time.realtimeSinceStartup - t0 > ConversationCamera.Blend + 0.5f && Object.FindAnyObjectByType<ConversationCamera>() != null) n[4]++;
+                    if (Time.time - g0 > ConversationCamera.Blend + 0.5f && Object.FindAnyObjectByType<ConversationCamera>() != null) n[4]++;
                     if (first.Count < 3 && (open || live != rig)) first.Add($"f{f}: conversation {(open ? "open" : "closed")}, live {live ?? "-"}");
                 }
             }
