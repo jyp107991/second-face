@@ -340,10 +340,10 @@
 
 .sf-hud__actions { position: absolute; right: 20px; bottom: 20px; flex-direction: row; }
 .sf-hud__action {
-    width: 100px;
+    min-width: 100px;
     height: 100px;
     margin: 0 0 0 12px;
-    padding: 0;
+    padding: 0 8px;
     border-width: 0;
     border-radius: 8px;
     background-color: var(--plate);
@@ -640,6 +640,7 @@
     font-size: var(--fs-24);
     color: var(--pencil);
     margin: 12px 4px;
+    white-space: normal;
 }
 .sf-notebook__title {
     -unity-font-definition: url("../Fonts/Literata-SemiBold.asset");
@@ -647,7 +648,7 @@
     color: var(--ink);
     white-space: normal;
 }
-.sf-notebook__sub { font-size: var(--fs-20); color: var(--pencil); margin-top: 4px; }
+.sf-notebook__sub { font-size: var(--fs-20); color: var(--pencil); margin-top: 4px; white-space: normal; }
 .sf-notebook__track { align-self: flex-start; margin: 14px 0 6px 0; }
 .sf-notebook__item { flex-direction: row; align-items: flex-start; margin-top: 12px; }
 .sf-notebook__box {
@@ -811,15 +812,17 @@
     border-bottom-width: 1px;
     border-color: rgba(201, 185, 148, 0.6);
 }
-.sf-stat__label { width: 40%; font-size: var(--fs-21); color: var(--pencil); }
+.sf-stat__label { flex-grow: 1; flex-shrink: 1; white-space: normal; font-size: var(--fs-21); color: var(--pencil); }
 .sf-stat__value {
-    flex-grow: 1;
-    flex-shrink: 1;
+    /* the number is never cut: the words before it give way */
+    flex-grow: 0;
+    flex-shrink: 0;
+    margin-left: 10px;
     -unity-font-definition: url("../Fonts/Barlow-SemiBold.asset");
     font-size: var(--fs-22);
     color: var(--ink);
 }
-.sf-stat__delta { min-width: 92px; font-size: var(--fs-20); -unity-text-align: middle-right; }
+.sf-stat__delta { flex-shrink: 0; margin-left: 8px; font-size: var(--fs-20); -unity-text-align: middle-right; }
 .sf-stat__delta--better { color: var(--sage); }
 .sf-stat__delta--worse { color: var(--rust); }
 
