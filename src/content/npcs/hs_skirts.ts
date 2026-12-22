@@ -65,7 +65,7 @@ export const SKIRTS_NPCS: NpcDef[] = [
     // the ripper on Nursery: dark chrome, cheap, unnetworked
     id: 'npc_hs_08', name: 'Lev Ostrander', look: { seed: 4108, frame: 'broad', age: 61, ancestry: 'north_european', over: { hair: { style: 'none', color: 0xa8a098 }, facialHair: 'full_beard', weathering: 0.7 } }, role: 'medic',
     level: 4, ...SK, courage: 45, dialogue: 'd_hs_lev', attrs: { wits: 8, grit: 6 }, skills: { medicine: 65, mechanics: 50, barter: 40 }, tolls: 90,
-    surgeon: { stock: ['ch_arm_breaker', 'ch_eye_heat', 'ch_skin_plate', 'ch_legs_spring'], fee: 30 },
+    surgeon: { stock: ['ch_arm_breaker', 'ch_eye_heat', 'ch_skin_plate', 'ch_legs_spring', 'ch_spine_load'], fee: 30 },
     merchant: { faction: 'menders', buys: ['junk', 'tool', 'misc', 'consumable'], cash: 180, restockDays: 6, markup: 1.4, stock: [['u_holdfast', 6], ['u_powercell', 3], ['c_bandage', 4], ['c_stillwater', 2]] },
     schedule: [{ from: 6, to: 23, spot: 'lev', activity: 'work' }, sleep('lev_cot', 23, 6)],
     barks: ['Dark work. No channel, no warranty, no pay office.', 'Nine years I carried holdfast up there. I know what a body\'s worth by the piece.', 'Sit still or I charge double.'],

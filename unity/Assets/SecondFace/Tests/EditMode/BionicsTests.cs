@@ -684,6 +684,15 @@ namespace SecondFace.Tests
             Assert.That(Containers.Tear(g, "shale", "t_locker", locker, new Rng(1)), Is.Null); Assert.That(s.Drift - before, Is.EqualTo(Bionics.Of(Bionics.Break).Drift), "and paid for once");
         }
 
+        /// <summary>Every piece can be come by: a surgeon somewhere on the maps has it on the shelf, or somebody sells it in its box.</summary>
+        [Test]
+        public void EveryPieceInTheCatalogueIsSoldSomewhere()
+        {
+            var placed = Registry.Maps.Values.Where(m => m.Npcs != null).SelectMany(m => m.Npcs).Select(p => p.Def).ToHashSet();
+            var sold = Registry.Npcs.Values.Where(n => placed.Contains(n.Id)).SelectMany(n => (n.Surgeon?.Stock ?? new List<string>()).Concat(n.Merchant?.Stock?.Select(s => s.item.Replace("ci_", "")) ?? Enumerable.Empty<string>())).ToHashSet();
+            Assert.That(Registry.Chrome.Keys.Where(c => !sold.Contains(c)), Is.Empty);
+        }
+
         [Test]
         public void EveryAbilityInTheCatalogueActs()
         {

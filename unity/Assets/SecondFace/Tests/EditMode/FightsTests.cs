@@ -25,7 +25,7 @@ namespace SecondFace.Tests
     /// into the place (<see cref="EconomyTests.Kits"/>), companions at the player's pace. The AI plays both sides, so a win rate here is
     /// that of a player who fights sensibly and does not reload; what fights should come to is asserted at the end (DESIGN §3.6).
     /// </summary>
-    public class FightsTests
+    public partial class FightsTests
     {
         [TearDown] public void Clean() { Jobs.Register(States.NewGame("shale", 1, 1)); Arena.Forget("w_smoke_t", "w_flash_t"); }
 
@@ -147,7 +147,7 @@ namespace SecondFace.Tests
         /// <summary>What somebody who fights hand to hand learns first (none of it asks for a skill, so the rule below would miss it).</summary>
         private static readonly string[] CloseFighter = { "charge", "toughness", "brute", "cleave", "lifegiver", "last_stand" };
 
-        private static List<BattleUnit> Party(Group g, JObject build, EconomyTests.Kit kit)
+        private static List<BattleUnit> Party(Group g, JObject build, EconomyTests.Kit kit, Body body = null)
         {
             var s = Sheet.Empty("You");
             foreach (var a in ((JObject)build["attrs"]).Properties()) s.BaseAttrs[a.Name] = (int)a.Value;
@@ -164,7 +164,8 @@ namespace SecondFace.Tests
                 var pick = can.OrderByDescending(p => Rank(p.Id)).ThenByDescending(p => p.Req?.Skills?.Keys.Any(k => s.Tagged.Contains(k) && k is "firearms" or "melee" or "arc" or "explosives") == true ? 2 : p.Id is "toughness" or "lifegiver" or "last_stand" or "quick_draw" ? 1 : 0).ThenBy(p => p.Id, StringComparer.Ordinal).First();
                 if (!Sheet.TakePerk(s, pick.Id)) break;
             }
-            foreach (var c in kit.Chrome) Chrome.Install(s, c, 1, 90, 8, 0.99);
+            foreach (var c in body?.Chrome ?? kit.Chrome) Chrome.Install(s, c, 1, 90, 8, 0.99);
+            s.Drift = body?.Drift ?? Chrome.DriftBaseline(s, Sheet.Attr(s, "grit"));
             var bags = kit.Items.Select(i => Inv.MakeItem(i.Def, i.Qty, i.Cond)).ToList();
             var inv = Inv.Empty(); Arm(s, inv, bags, true);
             var l = new List<BattleUnit> { new() { C = new Combatant { Id = "pc", Name = "You", Team = "player", Sheet = s, Inv = inv, Morale = 70, IsPlayer = true } } };
@@ -187,10 +188,10 @@ namespace SecondFace.Tests
 
         internal sealed class Result { public bool Won; public int Rounds; public double Hp, Cost; public int Down; }
 
-        private static Result Play(Group g, JObject build, EconomyTests.Kit kit, int n, string difficulty)
+        private static Result Play(Group g, JObject build, EconomyTests.Kit kit, int n, string difficulty, Body body = null)
         {
             var field = Arena.Field(Arena.Fields[n % Arena.Fields.Length]);
-            var ours = Party(g, build, kit);
+            var ours = Party(g, build, kit, body);
             // the player a few paces from whoever it began with, their people behind; the others where they stand, as far as the field goes
             for (var i = 0; i < ours.Count; i++) Stand(field, ours, ours[i], 9 - 2 * i, 14.5 + (i == 0 ? 0 : i % 2 == 0 ? 3 : -3));
             var all = new List<BattleUnit>(ours);
@@ -201,8 +202,9 @@ namespace SecondFace.Tests
             if (Environment.GetEnvironmentVariable("FIGHT_WHO") is string who && who == (string)build["id"])
                 foreach (var u in all) TestContext.Out.WriteLine($"WHO {g.Key} {(u.Hostile ? "foe" : "own")} {u.C.Id} lvl {u.C.Sheet.Level} hp {Sheet.Derived(u.C.Sheet).MaxHp} dt {Sheet.Derived(u.C.Sheet).Dt} dr {Sheet.Derived(u.C.Sheet).Dr} ap {Sheet.Derived(u.C.Sheet).Ap} | {string.Join(" ", new[] { "primary", "secondary" }.Select(x => u.C.Inv.EquippedAt(x)?.Def))} | melee {Sheet.Skill(u.C.Sheet, "melee")} guns {Sheet.Skill(u.C.Sheet, "firearms")} | {string.Join(" ", u.C.Sheet.Perks.Select(p => p.Key + p.Value))}");
             b.Start(all, false, true);
-            var st = Arena.Play(b, 40, null, false);
+            var st = Arena.Play(b, 40, body == null ? null : (_, u) => { if (u == ours[0]) body.Turn(b, u); }, false);
             var pc = ours[0].C.Sheet;
+            body?.Over(ours[0], b);
             return new Result { Won = b.Outcome is "victory" or "fled", Rounds = st.Rounds, Hp = Math.Max(0, pc.Hp) / (double)Sheet.Derived(pc).MaxHp, Down = ours.Count(u => u.C.Sheet.Hp <= 0),
                 Cost = 1 - ours.Sum(u => Math.Max(0.0, u.C.Sheet.Hp)) / ours.Sum(u => (double)Sheet.Derived(u.C.Sheet).MaxHp) };
         }
