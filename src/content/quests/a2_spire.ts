@@ -29,8 +29,8 @@ export const q_a2_calendar: QuestDef = {
     back: {
       journal: 'Everyone outside the Wall counts from the Burn, so the pencil on the back of the photograph — 49 — read as forty-one years gone. Meridian counts its own years: the Wall says RESTORATION YEAR 30, and the lens at the gate filed my face under a date with an R in front of it. Somebody in this city can read a date for what it is.',
       objectives: [
-        { id: 'date', text: 'Work out what the date on the back of the photograph counts from', done: { knows: 'cal_future' } },
-        { id: 'made', text: 'Find out what made the picture', done: { any: [{ concluded: 'c_photo_forecast' }, { concluded: 'c_photo_made' }, { knows: 'cal_render' }] }, optional: true },
+        { id: 'date', text: 'Work out what the date on the back of the photograph counts from', at: { map: 'md_precinct' }, done: { knows: 'cal_future' } },
+        { id: 'made', text: 'Find out what made the picture: somebody in the city must make likenesses', done: { any: [{ concluded: 'c_photo_forecast' }, { concluded: 'c_photo_made' }, { knows: 'cal_render' }] }, optional: true },
       ],
       next: [{ if: { knows: 'cal_future' }, stage: 'future' }],
     },
@@ -64,7 +64,7 @@ export const q_a2_spire: QuestDef = {
       journal: 'The steps in the photograph are at the foot of the Archive Spire, behind the Precinct. The city keeps everything it has ever written in that tower: what it ordered of the Cistern, and the list the stranger carried out of it. There is a stair of ninety-one landings, a porter at its foot, and a lens on a post beside him.',
       objectives: [
         { id: 'reach', text: 'Reach the Spire close', done: { flag: 'visited_md_spire' } },
-        { id: 'up', text: 'Get up the stair', done: { flag: 'ar_up' } },
+        { id: 'up', text: 'Get up the stair', at: { map: 'md_spire' }, done: { flag: 'ar_up' } },
         { id: 'refusals', text: 'Find what the record says of Reserve 9', done: { knows: 'ar_refusals' } },
         { id: 'list', text: 'Find the list', done: { knows: 'ar_cast_list' } },
       ],
@@ -74,8 +74,8 @@ export const q_a2_spire: QuestDef = {
     summons: {
       journal: 'At the end of landing ninety-one a round door with a brass plate: HEARINGS OF THE DESIGNATE. The record knows I am up here, and has asked for me by title. A hearing closes the season\'s accounts — every schedule on its docket is entered as final when it ends — so whatever is on that docket is worth settling first. The hearing will wait for me.',
       objectives: [
-        { id: 'sink', text: 'The Sink\'s spring relief is on the docket', done: { flag: 'sk_pumps' }, optional: true },
-        { id: 'hear', text: 'Go in and answer, when you are ready', done: { flag: 'ar_verdict' } },
+        { id: 'sink', text: 'The Sink\'s spring relief is on the docket', at: { map: 'md_sink' }, done: { flag: 'sk_pumps' }, optional: true },
+        { id: 'hear', text: 'Go in and answer, when I am ready', done: { flag: 'ar_verdict' } },
       ],
       next: [
         { if: VERDICT('agreed'), stage: 'agreed' }, { if: VERDICT('contested'), stage: 'contested' }, { if: VERDICT('noted'), stage: 'noted' },
@@ -117,9 +117,9 @@ export const q_ca_court: QuestDef = {
     docket: {
       journal: 'The Court of Accounts sits in the west wing at the foot of the Archive Spire: fines, titles, petitions, debts. Assessor Three reads what is put on the rail and nothing else, and rules, and the ruling goes into a register the next case is read against. Anyone may contest a fine; any citizen may speak for a respondent who has nobody. The usher calls the cases. Behind the bench there is a second chair with dust on it.',
       objectives: [
-        { id: 'fines', text: 'Have your contested fines heard', done: { flag: 'ca_fines' }, optional: true },
-        { id: 'one', text: 'See a case ruled with your voice in it', done: { flag: 'ca_cases_heard', gte: 1 } },
-        { id: 'two', text: 'And another', done: { flag: 'ca_cases_heard', gte: 2 } },
+        { id: 'fines', text: 'Have my contested fines heard', done: { flag: 'ca_fines' }, optional: true },
+        { id: 'one', text: 'See a case ruled with my voice in it', at: { map: 'md_spire' }, done: { flag: 'ca_cases_heard', gte: 1 } },
+        { id: 'two', text: 'And another', at: { map: 'md_spire' }, done: { flag: 'ca_cases_heard', gte: 2 } },
       ],
       next: [{ if: { flag: 'ca_cases_heard', gte: 2 }, stage: 'register' }],
     },
@@ -145,14 +145,14 @@ export const q_ca_squatter: QuestDef = {
   stages: {
     docket: {
       journal: 'Case 1187 on the Court\'s docket: the Registry against an occupant of the old copy room behind the court. Called eleven times. No speaker for the respondent. The usher brings her bread, and says the back stair is not locked.',
-      objectives: [{ id: 'meet', text: 'Find the occupant of the copy room', done: MET }],
+      objectives: [{ id: 'meet', text: 'Find the occupant of the copy room', at: { map: 'md_spire' }, done: MET }],
       next: [{ if: MET, stage: 'room' }],
     },
     room: {
       journal: 'Comfort Asamoah, seventy-one, was the Court\'s last copyist. The record says she drowned in the Sink in R12, as forecast; she climbed the Spire\'s stair that spring instead, and has lived eighteen years in a room no lens looks into, copying every ruling the Court makes into a book by hand. She will not come down to the rail: the dead do not stand at rails. Somebody has to speak for her, and know why the Registry wants the room now.',
       objectives: [
         { id: 'why', text: 'Find out who filed the petition, and why now', done: { knows: 'ca_squatter_for_you' }, optional: true },
-        { id: 'alive', text: 'Something the Court will read as proof that she is alive', done: { any: [{ item: 'k_ca_certificate' }, { flag: 'ca_comfort_stands' }] }, optional: true },
+        { id: 'alive', text: 'Something the Court will read as proof that she is alive: a paper with a stamp on it, or a witness', done: { any: [{ item: 'k_ca_certificate' }, { flag: 'ca_comfort_stands' }] }, optional: true },
         { id: 'book', text: 'What the Court reads from every morning', done: { knows: 'ca_register_is_book' }, optional: true },
         { id: 'hear', text: 'Have case 1187 called, and speak for her — or settle it another way', done: { flag: 'ca_squatter' } },
       ],

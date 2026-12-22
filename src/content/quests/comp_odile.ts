@@ -27,7 +27,7 @@ export const q_comp_odile: QuestDef = {
     city: {
       journal: 'The buyer of Shale\'s failure is the thing that sets Shale\'s water, and Odile sold the floor the arithmetic it uses. She came all this way to tear the sheet up. She wants to see the city that bought it before she decides whether tearing it is unwinding a trade or burning a witness.',
       objectives: [
-        { id: 'gate', text: 'Get inside Meridian\'s Wall', done: { flag: 'a2_precinct_done' } },
+        { id: 'gate', text: 'Get inside Meridian\'s Wall', at: { map: 'md_precinct' }, done: { flag: 'a2_precinct_done' } },
         { id: 'sheet', text: 'Decide with Odile what the sheet is for', done: { flag: 'odile_sheet' } },
       ],
       next: [{ if: GONE, stage: 'parted' }, { if: { flag: 'odile_sheet' }, stage: 'price' }],

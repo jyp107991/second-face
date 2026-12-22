@@ -265,7 +265,7 @@ describe('B6w: no lockout, §3\'s table row by row, from the hostile game', () =
     // the Court's own count is unchanged; the finding counts once beside it
     expect(a.g.flags.ca_precedents).toBe(1);
     expect(holds(a.g, E_PREC)).toBe(true);
-    expect(a.q.journal().find((j) => j.id === 'q_a3_hold')!.objectives.map((o) => o.text)).toContain('Two rulings or more in the city\'s courts are yours');
+    expect(a.q.journal().find((j) => j.id === 'q_a3_hold')!.objectives.map((o) => o.text)).toContain('Two rulings or more in the city\'s courts are mine');
     summons(a);
     const won = await down(goUp(fork(a.g)), 'worn');
     expect(won.g.flags.a3_file).toBe('contested');

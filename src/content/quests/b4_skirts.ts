@@ -35,7 +35,7 @@ export const q_a2_halcyon: QuestDef = {
         { give: 'k_hc_invitation' }, { learn: 'hc_invited' }, { lead: 'l_hc_invitation' },
         { post: { from: 'npc_hs_04', text: 'THE BOARD OF THE CONCERN WOULD BE PLEASED TO RECEIVE THE DESIGNATE AT HALCYON. The Line runs to the Skirts. The Contract Office at Footgate has your name. Nobody has to decide anything today. — A. Bell, Contract Office, Footgate.' } },
       ],
-      objectives: [{ id: 'skirts', text: 'Take the Line east to the Skirts', done: ARRIVED }],
+      objectives: [{ id: 'skirts', text: 'Take the Line east to the Skirts', at: { map: 'hs_skirts' }, done: ARRIVED }],
       next: [{ if: ARRIVED, stage: 'skirts' }],
     },
     skirts: {
@@ -78,8 +78,8 @@ export const q_hs_cavein: QuestDef = {
     board: {
       journal: 'Number Six\'s lamp board: eleven tags hung back on dead men\'s pegs, chalked STILL DOWN, and the pay office\'s notice beside them: SIX EAST — CLOSED — GEOLOGICAL — RECOVERY NOT ECONOMIC. The debts of the dead pass to their kin. The Shift says the roof talked before it went, and you don\'t get a roof talking in good ground.',
       objectives: [
-        { id: 'down', text: 'See the east gallery for yourself', done: { any: [{ knows: 'hs_six_fall_seen' }, { knows: 'hs_robbed' }] } },
-        { id: 'pillars', text: 'Find out why the roof came down', done: { knows: 'hs_robbed' } },
+        { id: 'down', text: 'See the east gallery for myself', at: { map: 'hs_six' }, done: { any: [{ knows: 'hs_six_fall_seen' }, { knows: 'hs_robbed' }] } },
+        { id: 'pillars', text: 'Find out why the roof came down', at: { map: 'hs_six' }, done: { knows: 'hs_robbed' } },
         { id: 'boy', text: 'Hear the trapper boy out', done: { flag: 'hs_pim_word' }, optional: true },
         { id: 'order', text: 'Who signed for it', done: { item: 'k_hs_order' }, optional: true, hidden: true },
       ],
@@ -88,7 +88,7 @@ export const q_hs_cavein: QuestDef = {
     robbed: {
       journal: 'Six East did not fall. Pillars fourteen to twenty-two were cut back to a waist, a bit a week, for the quarter\'s tonnage, on the pit manager\'s order, after the steward who refused to work them had his paper doubled. The eleven went in because the pay office cut their families\' rations. Then the Concern billed the families.',
       objectives: [
-        { id: 'proof', text: 'Decide what to do with what you know', done: { flag: 'hs_cavein' } },
+        { id: 'proof', text: 'Decide what to do with what I know', done: { flag: 'hs_cavein' } },
         { id: 'up', text: 'Bring the eleven up', done: { flag: 'hs_dead_up' }, optional: true },
       ],
       next: [
@@ -130,8 +130,8 @@ export const q_hs_shift: QuestDef = {
     strike: {
       journal: 'Maren Okafor holds the Shift\'s pen. Three demands on the strike board at the Lodge: the eleven of Six East brought up and buried; their debts void, not passed to their children; a steward with a stop, the right to walk off bad ground. "We go up together, or we don\'t go up." The Concern has not answered yet.',
       objectives: [
-        { id: 'six', text: 'Find out what happened at Six East', done: { knows: 'hs_robbed' }, optional: true },
-        { id: 'answer', text: 'Wait for the Concern\'s answer', done: { flag: 'hs_scabs_here' } },
+        { id: 'six', text: 'Find out what happened at Six East', at: { map: 'hs_six' }, done: { knows: 'hs_robbed' }, optional: true },
+        { id: 'answer', text: 'Wait for the Concern\'s answer', at: { map: 'hs_skirts' }, done: { flag: 'hs_scabs_here' } },
         { id: 'claim', text: 'Take the Shift\'s claim to the Contract Office', done: { flag: 'hs_claim' }, optional: true, hidden: true },
       ],
       next: [

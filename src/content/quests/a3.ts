@@ -25,7 +25,7 @@ export const q_a3_order: QuestDef = {
   stages: {
     post: {
       journal: 'The post found me the morning after Openfield\'s night: a letter from Maud, a slip out of the Cistern\'s hatch tray, and a sealed order from the city, carried by hand and signed for.',
-      objectives: [{ id: 'read', text: 'Read the city\'s order', done: ORDER_READ }],
+      objectives: [{ id: 'read', text: 'Read the city\'s order: it is in my pack', done: ORDER_READ }],
       next: [{ if: ORDER_READ, stage: 'read' }],
     },
     read: { journal: 'The city has issued its fourth order for the Cistern, and it will not carry it out until I am standing at the door. Knock is under a column of wardens. I am going home.', end: 'done' },
@@ -49,8 +49,8 @@ export const q_a3_recall: QuestDef = {
     notice: {
       journal: 'A Precinct notice for Nine, in the city\'s post: DISPOSAL — AS SCHEDULED — R31 BROUGHT FORWARD. The city wants its unit back before the year it had written down.',
       objectives: [
-        { id: 'gate', text: 'Hear the recall wardens out at the Precinct gate', done: { any: [F('a3_recall_met'), F('a3_recall')] }, optional: true },
-        { id: 'answer', text: 'Answer the city\'s recall of Unit 9', done: F('a3_recall') },
+        { id: 'gate', text: 'Hear the recall wardens out at the Precinct gate', at: { map: 'md_precinct' }, done: { any: [F('a3_recall_met'), F('a3_recall')] }, optional: true },
+        { id: 'answer', text: 'Answer the city\'s recall of Unit 9', at: { map: 'md_precinct' }, done: F('a3_recall') },
       ],
       next: [
         { if: RECALL('declined'), stage: 'declined' }, { if: RECALL('stayed'), stage: 'stayed' }, { if: RECALL('court'), stage: 'court' },
@@ -88,8 +88,8 @@ export const q_a3_return: QuestDef = {
     west: {
       journal: 'The city\'s column is camped at Knock by the stand, waiting for me, and the hatch is shut. It is a long road east to the Sallow, and there is more than one way to travel it. Some people owe me; some would come to Knock if I wrote.',
       objectives: [
-        { id: 'sallow', text: 'Get back to the Sallow', done: { any: [IN_SALLOW, AT_KNOCK] } },
-        { id: 'muster', text: 'Write to the people who might stand with me at Knock', done: { any: ALLIES_AT_KNOCK.map(ALLY) }, optional: true },
+        { id: 'sallow', text: 'Get back to the Sallow', at: { map: 'shale' }, done: { any: [IN_SALLOW, AT_KNOCK] } },
+        { id: 'muster', text: 'Write to the people who might stand with me at Knock, wherever letters are taken', done: { any: ALLIES_AT_KNOCK.map(ALLY) }, optional: true },
         { id: 'knock', text: 'Go home to Knock', done: AT_KNOCK },
       ],
       next: [{ if: AT_KNOCK, stage: 'knock' }, { if: IN_SALLOW, stage: 'sallow' }],
@@ -97,7 +97,7 @@ export const q_a3_return: QuestDef = {
     sallow: {
       journal: 'I am back in the Sallow, under its white sky. Knock is a day\'s walk up the track from Shale.',
       objectives: [
-        { id: 'muster', text: 'Write to the people who might stand with me at Knock', done: { any: ALLIES_AT_KNOCK.map(ALLY) }, optional: true },
+        { id: 'muster', text: 'Write to the people who might stand with me at Knock, wherever letters are taken', done: { any: ALLIES_AT_KNOCK.map(ALLY) }, optional: true },
         { id: 'knock', text: 'Go home to Knock', done: AT_KNOCK },
       ],
       next: [{ if: AT_KNOCK, stage: 'knock' }],
@@ -215,7 +215,7 @@ export const q_a3_cistern: QuestDef = {
         { id: 'maud', text: 'Go home to Maud, at the hatch', done: F('a3_maud_home'), optional: true },
         { id: 'lowe', text: 'Hear the column\'s captain out', done: F('a3_lowe_heard'), optional: true },
         { id: 'grille', text: 'Speak at the Grille', done: { knows: 'a3_mother_named' }, optional: true },
-        { id: 'water', text: 'See that Knock has water while the hatch is shut', done: KNOCK_WATERED, optional: true },
+        { id: 'water', text: 'See that Knock has water while the hatch is shut', at: { map: 'c9_mouth' }, done: KNOCK_WATERED, optional: true },
         { id: 'in', text: 'Find a way into the Cistern', done: F('a3_inside') },
       ],
       next: [...C9_ENDS, { if: F('a3_in_how', 'door'), stage: 'door' }, { if: F('a3_inside'), stage: 'inside' }],
@@ -423,7 +423,7 @@ export const q_a3_hold: QuestDef = {
       journal: 'Before the steps: who came, what I hold, what I carry, and what the places I have been think of me. The ones who came can be asked for the night after at the works\' trestle by the fire. I go up from the lamp at the foot of the steps, where the photograph was made, and once I go up there is no coming back down to finish anything.',
       objectives: [
         ...HOLD_LINES.map((l) => ({ id: l.id, text: l.text, done: l.done, hidden: true, optional: true })),
-        { id: 'up', text: 'Climb the steps when you are ready', done: PNR },
+        { id: 'up', text: 'Climb the steps when I am ready', done: PNR },
       ],
       next: [{ if: PNR, stage: 'climbed' }],
     },

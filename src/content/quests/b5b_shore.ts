@@ -47,7 +47,7 @@ export const q_ds_sheen: QuestDef = {
       journal: 'Oona Brack keeps the Book of Water on a grounded ferry, the Greta, and the court sits on her car deck. Page nine: a life for a life, or a boat for a life. The court will hear Lua Tanoa\'s claim against the Rigs when somebody stands up with what the water knows: who fouled it, and that they knew. Everybody on the Stilts says the Rig. Saying is cheap.',
       objectives: [
         { id: 'source', text: 'Find where the oil comes from', done: { any: [{ knows: 'ds_sheen_source' }, { knows: 'ds_old_line' }] } },
-        { id: 'rigs', text: 'See the Rigs for yourself', done: { any: [{ knows: 'ds_rigs_seen' }, F('visited_ds_rigs')] } },
+        { id: 'rigs', text: 'See the Rigs for myself', done: { any: [{ knows: 'ds_rigs_seen' }, F('visited_ds_rigs')] } },
         { id: 'net', text: 'Find Kai\'s net under the Gut', done: { any: [{ item: 'k_ds_net' }, F('ds_net_up')] }, optional: true },
       ],
       next: [{ if: { knows: 'ds_line_open' }, stage: 'hum' }, ...CLAIM_ENDS],
@@ -63,7 +63,7 @@ export const q_ds_sheen: QuestDef = {
       journal: 'Nobody on Hum opened the line. The guild did: its diver went down the leg at night and turned the export wheel, and sealed it TOLLMEN — LINE ACCOUNT, so Hum\'s oil runs under the Stilts to the guild\'s tank at Blackcap, and the guild\'s barge loads two tankers a month for the price of one. The old line leaks at every joint. The factor calls it shrinkage. The tide post is also the shore\'s only buyer of fish and seller of salt and medicine, and its anchorage is half the widows\' bread.',
       objectives: [
         { id: 'proof', text: 'Something the court can hold: the seal, the post\'s tally, the barge\'s manifest, the guild\'s diver', done: { any: [{ item: 'k_ds_seal' }, { item: 'k_ds_tally' }, { item: 'k_ds_manifest' }, F('ds_marek_word')] }, optional: true },
-        { id: 'valve', text: 'Decide what to do with Hum\'s export valve', done: F('ds_valve'), optional: true },
+        { id: 'valve', text: 'Decide what to do with Hum\'s export valve', at: { map: 'ds_rig_leg' }, done: F('ds_valve'), optional: true },
         { id: 'court', text: 'Have Oona call the court on Lua\'s claim', done: F('ds_claim') },
       ],
       next: CLAIM_ENDS,
@@ -109,7 +109,7 @@ export const q_ds_court: QuestDef = {
   stages: {
     back: {
       journal: 'A man walked into Gull Stilts on the Meridian road whom the Book of Water says drowned two years ago: Mateo Ibarra. His boat, the Curlew, was found adrift with his coat aboard and went to its finder by page twelve; the finder married his wife.',
-      objectives: [{ id: 'mateo', text: 'Talk to the man at the Landing', done: F('ds_mateo_met') }],
+      objectives: [{ id: 'mateo', text: 'Talk to the man at the Landing', at: { map: 'ds_stilts' }, done: F('ds_mateo_met') }],
       next: [{ if: F('ds_mateo_met'), stage: 'book' }, ...COURT_ENDS],
     },
     book: {
@@ -124,7 +124,7 @@ export const q_ds_court: QuestDef = {
     },
     turn: {
       journal: 'Mateo never went in the water. The guild\'s press took him off the Gut at night for three hundred Tolls owed at the tide post and sold him to its own barges, and set the Curlew adrift with his coat aboard so the shore would write him drowned. Rui Sousa told them where he slept. The Curlew was his fee. Paz does not know.',
-      objectives: [{ id: 'court', text: 'Settle it: at the court, or outside it', done: F('ds_court') }],
+      objectives: [{ id: 'court', text: 'Settle it: at the court, or outside it', at: { map: 'ds_stilts' }, done: F('ds_court') }],
       next: COURT_ENDS,
     },
     living: { journal: 'The Stilt Court wrote a new page: what the water gives back is not the water\'s. The Curlew is Mateo\'s again, and Paz was asked, for once, and answered for herself.', end: 'done' },

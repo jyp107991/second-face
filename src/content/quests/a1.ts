@@ -80,7 +80,7 @@ export const q_a1_signal: QuestDef = {
       journal: 'The next pin on the map is a hill with a mast, a day past Tollhouse 9 and up off the highway. The guild does not go up there. Something up there still answers the city.',
       objectives: [
         { id: 'reach', text: 'Find the track to Signal Hill', done: { flag: 'visited_signalhill' } },
-        { id: 'camp', text: 'Get past the camp on the track', done: { flag: 'sg_camp_passed' } },
+        { id: 'camp', text: 'Get past the camp on the track', at: { map: 'signalhill' }, done: { flag: 'sg_camp_passed' } },
         { id: 'top', text: 'Reach the station', done: { flag: 'sg_station' } },
       ],
       next: [{ if: { flag: 'sg_station' }, stage: 'station' }],
@@ -183,7 +183,7 @@ export const q_sh_drills: QuestDef = {
       journal: 'Nine rifles, four that shoot. Drills at dawn and dusk with rounds Shale cannot spare, and from the first night nobody walks the street alone. Corporal Lind says a man who used to be the best shot in the Sallow drinks behind the yard.',
       objectives: [
         { id: 'days', text: 'Drill them until nine rifles shoot', done: { flag: 'militia_drilled' } },
-        { id: 'ilya', text: 'The man behind the yard', done: { any: [{ flag: 'ilya_shamed' }, { flag: 'ilya_recruited' }, { flag: 'ilya_showed' }] }, optional: true },
+        { id: 'ilya', text: 'The man behind the yard', at: { map: 'shale' }, done: { any: [{ flag: 'ilya_shamed' }, { flag: 'ilya_recruited' }, { flag: 'ilya_showed' }] }, optional: true },
       ],
       next: [{ if: { flag: 'militia_drilled' }, stage: 'done' }],
     },
@@ -214,14 +214,14 @@ export const q_a1_drywells: QuestDef = {
       journal: 'The line from Signal Hill runs down to a pump station marked DW-4: Dry Wells, a day east of Shale on a track nobody uses. Whatever sets Shale\'s water sits there. Somebody is living there too; the Tollmen call them ghosts.',
       objectives: [
         { id: 'reach', text: 'Find Dry Wells', done: { flag: 'visited_drywells' } },
-        { id: 'perch', text: 'Get past the rifle on the approach', done: { flag: 'dw_admitted' } },
+        { id: 'perch', text: 'Get past the rifle on the approach', at: { map: 'drywells' }, done: { flag: 'dw_admitted' } },
       ],
       next: [{ if: { flag: 'dw_admitted' }, stage: 'station' }],
     },
     station: {
       journal: 'The shacks are the family\'s; the station is Oriel Marr\'s; the room at the east end of the pump hall is locked and hums, and her father\'s key is on a cord round her neck. A lock can be picked and a door can be forced, and the family will remember which.',
       objectives: [
-        { id: 'door', text: 'Open the room at the end of the station', done: { flag: 'dw_control_open' } },
+        { id: 'door', text: 'Open the room at the end of the station', at: { map: 'drywells' }, done: { flag: 'dw_control_open' } },
         { id: 'who', text: 'Learn who the family are', done: { knows: 'dw_origin_known' }, optional: true },
         { id: 'diary', text: 'Read the pump man\'s diary', done: { knows: 'dw_diary_read' }, optional: true },
       ],
@@ -308,7 +308,7 @@ export const q_sw_wreck: QuestDef = {
       objectives: [
         { id: 'cab', text: 'Get into the cab', done: { item: 'k_hound_controller' } },
         { id: 'what', text: 'Find out what the convoy was carrying', done: { any: [{ item: 'k_convoy_manifest' }, { knows: 'sp_hound_make' }] }, optional: true },
-        { id: 'decide', text: 'Decide what the machine is for', done: { flag: 'hound_outcome' } },
+        { id: 'decide', text: 'Decide what the machine is for', at: { map: 'saltpan' }, done: { flag: 'hound_outcome' } },
       ],
       next: [{ if: { flag: 'hound_for_shale' }, stage: 'shale' }, { if: { flag: 'hound_sold' }, stage: 'sold' }, { if: { flag: 'hound_kept' }, stage: 'kept' }],
     },
@@ -371,14 +371,14 @@ export const q_a1_seed: QuestDef = {
   stages: {
     fetch: {
       journal: 'Factor Pike buys viable seed at absurd prices, in advance, for a client up in the Teeth he will not name. Cistern 9 has kept a seed bank behind its door for ninety years; Ines at the Grille might pass a case out through the hatch. The guild would pay a great deal. The Choir would plant it.',
-      objectives: [{ id: 'case', text: 'Get a case of viable seed from the Cistern', done: { item: 'k_seed_case' } }],
+      objectives: [{ id: 'case', text: 'Get a case of viable seed from the Cistern', at: { map: 'c9_mouth' }, done: { item: 'k_seed_case' } }],
       next: [{ if: { item: 'k_seed_case' }, stage: 'deliver' }],
     },
     deliver: {
       journal: 'The case is cold in my pack. Pike at the Tollmen post pays in Tolls and standing; Sister Calla or Brother Anselm would put it in the ground.',
       objectives: [
         { id: 'sell', text: 'Sell it to Factor Pike', done: { knows: 'seed_sold_pike' }, optional: true },
-        { id: 'give', text: 'Give it to the Choir', done: { knows: 'seed_given_choir' }, optional: true },
+        { id: 'give', text: 'Give it to the Choir', at: { map: 'shale' }, done: { knows: 'seed_given_choir' }, optional: true },
       ],
       next: [{ if: { knows: 'seed_sold_pike' }, stage: 'sold' }, { if: { knows: 'seed_given_choir' }, stage: 'given' }],
     },
@@ -421,7 +421,7 @@ export const q_a1_books: QuestDef = {
   stages: {
     audit: {
       journal: 'Mags has handed me two ledgers and a night\'s room for reading them. She says it is to catch a thieving barman.',
-      objectives: [{ id: 'read', text: 'Read the Dry Well\'s books', done: { any: [{ knows: 'mags_cooked' }, { knows: 'mags_books_clean' }] } }],
+      objectives: [{ id: 'read', text: 'Read the Dry Well\'s books', at: { map: 'shale' }, done: { any: [{ knows: 'mags_cooked' }, { knows: 'mags_books_clean' }] } }],
       next: [{ if: { knows: 'mags_cooked' }, stage: 'decide' }, { if: { knows: 'mags_books_clean' }, stage: 'clean' }],
     },
     decide: {

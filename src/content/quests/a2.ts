@@ -19,9 +19,9 @@ export const q_a2_ninebridge: QuestDef = {
       journal: 'The stranger\'s road runs off the map\'s edge, past the Tollhouse, over the glass, to a bridge with a town on it — Ninebridge, where the guild keeps its Exchange and, the caravan woman said, sells things that have not happened yet. If the outriders who shot him were paid, they were paid from there.',
       objectives: [
         { id: 'reach', text: 'Reach Ninebridge', done: { flag: 'visited_ninebridge' } },
-        { id: 'floor', text: 'Get onto the Exchange floor', done: { flag: 'nb_floor_ok' } },
-        { id: 'who', text: 'Find who paid for the outriders', done: NB_TRUTH },
-        { id: 'packet', text: 'Deliver the sealed packet to the Exchange', done: { any: [{ flag: 'nb_packet_delivered' }, { flag: 'packet_opened' }] }, optional: true, hidden: true },
+        { id: 'floor', text: 'Get onto the Exchange floor', at: { map: 'ninebridge' }, done: { flag: 'nb_floor_ok' } },
+        { id: 'who', text: 'Find who paid for the outriders', at: { map: 'ninebridge' }, done: NB_TRUTH },
+        { id: 'packet', text: 'Deliver the sealed packet to the Exchange', at: { map: 'ninebridge' }, done: { any: [{ flag: 'nb_packet_delivered' }, { flag: 'packet_opened' }] }, optional: true, hidden: true },
       ],
       onEnter: [{ learn: 'loc_ninebridge' }],
       next: [{ if: NB_TRUTH, stage: 'paid' }],
@@ -209,8 +209,8 @@ export const q_a2_cistern4: QuestDef = {
       journal: 'The Marrs walked out of a cistern with a number on it when its pumps stopped and its door would not open: Cistern 4, under the glass south-east of Ninebridge, where two scavenger clans are being paid to dig toward a door. What the city told Cistern 4, it told Cistern 9. The proof is down there.',
       objectives: [
         { id: 'reach', text: 'Reach the Sump', done: { flag: 'visited_sump' } },
-        { id: 'down', text: 'Get down the tunnel', done: { flag: 'sp_tunnel_open' } },
-        { id: 'proof', text: 'Find what Cistern 4 was told', done: C4_PROOF },
+        { id: 'down', text: 'Get down the tunnel', at: { map: 'sump' }, done: { flag: 'sp_tunnel_open' } },
+        { id: 'proof', text: 'Find what Cistern 4 was told', at: { map: 'cistern4' }, done: C4_PROOF },
       ],
       onEnter: [{ learn: 'loc_sump' }],
       next: [{ if: C4_PROOF, stage: 'proof' }],
@@ -259,7 +259,7 @@ export const q_c4_diary: QuestDef = {
   stages: {
     carry: {
       journal: 'The last doctor of Cistern 4 wrote the end of it in a clinic ledger, and addressed the last page to whoever came from Meridian. Nobody came. I have it. The city is west, over the glass.',
-      objectives: [{ id: 'deliver', text: 'Put the diary in front of someone in Meridian who should read it', done: { flag: 'c4_diary_delivered' } }],
+      objectives: [{ id: 'deliver', text: 'Put the diary in front of someone in Meridian who should read it', at: { map: 'md_precinct' }, done: { flag: 'c4_diary_delivered' } }],
       next: [{ if: { flag: 'c4_diary_delivered' }, stage: 'delivered' }],
     },
     delivered: { journal: 'Read, in the city it was written to. What that changes is the city\'s to decide.', end: 'done' },
@@ -285,15 +285,15 @@ export const q_a2_precinct: QuestDef = {
       journal: 'Meridian: the Wall, the gate, and the Ledger behind it that keeps a face for everyone it has ever seen. The map\'s road runs through the gate to the towers; so does the city\'s interest in a cistern that would not comply. There is a hearing for people without papers, and a line for the hearing, and a lens before the line.',
       objectives: [
         { id: 'reach', text: 'Reach Meridian', done: { flag: 'visited_md_precinct' } },
-        { id: 'in', text: 'Get inside the Wall', done: { flag: 'md_inside' } },
-        { id: 'status', text: 'Settle what you are to the Precinct', done: MD_IN },
+        { id: 'in', text: 'Get inside the Wall', at: { map: 'md_precinct' }, done: { flag: 'md_inside' } },
+        { id: 'status', text: 'Settle what I am to the Precinct', at: { map: 'md_precinct' }, done: MD_IN },
       ],
       onEnter: [{ learn: 'loc_meridian' }],
       next: [{ if: { flag: 'md_detained' }, stage: 'cells' }, { if: MD_IN, stage: 'inside' }],
     },
     cells: {
       journal: 'A cell in the warden station, tile floor, a cot, a fence door. The Precinct has a procedure for me and is following it. Someone will come; the file will say who.',
-      objectives: [{ id: 'out', text: 'Get out of the cells', done: MD_IN }],
+      objectives: [{ id: 'out', text: 'Get out of the cells', at: { map: 'md_precinct' }, done: MD_IN }],
       next: [{ if: MD_IN, stage: 'inside' }],
     },
     inside: {
@@ -310,7 +310,7 @@ export const q_md_exam: QuestDef = {
   stages: {
     sit: {
       journal: 'The records office sets an exam for provisional residents: five questions on the charter, the drains and the Restoration Calendar. Three right and the card is mine. The assessor says the questions are the same every year; it has filed a complaint about that.',
-      objectives: [{ id: 'pass', text: 'Pass the exam', done: { flag: 'md_exam_passed' } }],
+      objectives: [{ id: 'pass', text: 'Pass the exam', at: { map: 'md_precinct' }, done: { flag: 'md_exam_passed' } }],
       next: [{ if: { flag: 'md_exam_passed' }, stage: 'passed' }],
     },
     passed: { journal: 'Three of five, or better. A citizen of the Precinct, by examination, which the assessor says is the only lawful way and the least used.', end: 'done' },
@@ -326,7 +326,7 @@ export const q_md_fines: QuestDef = {
   stages: {
     notice: {
       journal: 'The Precinct has fined me for three offences, each with a forecast date: a curfew I will break, an avenue I will loiter on, an assembly I will attend. Forty-five Tolls, payable at the warden\'s counter. The desk warden was apologetic about the dates.',
-      objectives: [{ id: 'settle', text: 'Pay the fines, or contest them', done: { any: [{ flag: 'md_fines_paid' }, { flag: 'md_fines_contested' }] } }],
+      objectives: [{ id: 'settle', text: 'Pay the fines, or contest them', at: { map: 'md_precinct' }, done: { any: [{ flag: 'md_fines_paid' }, { flag: 'md_fines_contested' }] } }],
       next: [{ if: { flag: 'md_fines_paid' }, stage: 'paid' }, { if: { flag: 'md_fines_contested' }, stage: 'contested' }],
     },
     paid: { journal: 'Paid. The receipt is stamped twice. I am, for the moment, a person the Precinct has no complaint against, including the ones it has not had yet.', end: 'done' },
@@ -372,7 +372,7 @@ export const q_md_riot: QuestDef = {
   stages: {
     queue: {
       journal: 'The standpipe square in Old Market: the notice says point eight and the dial says point six, and forty people in a queue have done the arithmetic. Two wardens are counting them. Something will happen at the dial before dark.',
-      objectives: [{ id: 'end', text: 'See the square through', done: { flag: 'mk_riot_outcome' } }],
+      objectives: [{ id: 'end', text: 'See the square through', at: { map: 'md_market' }, done: { flag: 'mk_riot_outcome' } }],
       next: [
         { if: { flag: 'mk_riot_outcome', eq: 'talked' }, stage: 'talked' },
         { if: { flag: 'mk_riot_outcome', eq: 'lowe' }, stage: 'lowe' },
@@ -415,7 +415,7 @@ export const q_sk_highwater: QuestDef = {
       journal: 'The first pier of the Sink\'s stilt-walk has a chalk line for every spring, each a hand above the last, and next spring\'s already drawn with a question mark. Something is pumping, far off, for somebody else.',
       objectives: [
         { id: 'schedule', text: 'Learn what the pumps are told to do in spring', done: { knows: 'sk_schedule_known' } },
-        { id: 'decide', text: 'See the Sink through the spring', done: { flag: 'sk_pumps' } },
+        { id: 'decide', text: 'See the Sink through the spring', at: { map: 'md_sink' }, done: { flag: 'sk_pumps' } },
       ],
       next: [
         { if: { flag: 'sk_pumps', eq: 'paid' }, stage: 'paid' },
@@ -442,7 +442,7 @@ export const q_sk_organ: QuestDef = {
     need: {
       journal: 'Baraka Mwangi pumped the Sink for the Precinct for eleven years and the wet got into his heart. Ocho can fit a new one — a real one, chilled, or a dark-chrome Second Heart — if one comes through the clinic door. Teng sells hearts. Nobody says whose.',
       objectives: [
-        { id: 'heart', text: 'Bring Ocho a heart he can fit', done: { any: [{ item: 'k_sk_heart' }, { item: 'ci_ch_org_heart' }, { flag: 'sk_organ_fitted' }] } },
+        { id: 'heart', text: 'Bring Ocho a heart he can fit', at: { map: 'md_sink' }, done: { any: [{ item: 'k_sk_heart' }, { item: 'ci_ch_org_heart' }, { flag: 'sk_organ_fitted' }] } },
         { id: 'fit', text: 'See it fitted', done: { flag: 'sk_organ_fitted' } },
       ],
       next: [{ if: { flag: 'sk_organ_how', eq: 'chrome' }, stage: 'fitted_chrome' }, { if: { flag: 'sk_organ_lied' }, stage: 'fitted_lie' }, { if: { flag: 'sk_organ_fitted' }, stage: 'fitted' }, { if: { flag: 'sk_flooded' }, stage: 'drowned' }],
@@ -459,7 +459,7 @@ export const q_sk_code: QuestDef = {
   stages: {
     hands: {
       journal: 'Ocho does not take apprentices; he takes hands. Hold a clamp steady through one fitting and he will say the words, which are: *fit only what the patient can bear*. Shake, and Anju takes the clamp, and there is always a next time down here.',
-      objectives: [{ id: 'assist', text: 'Hold steady through a fitting at Ocho\'s table', done: { member: 'menders' } }],
+      objectives: [{ id: 'assist', text: 'Hold steady through a fitting at Ocho\'s table', at: { map: 'md_sink', npc: 'npc_sk_01' }, done: { member: 'menders' } }],
       next: [{ if: { member: 'menders' }, stage: 'apprentice' }, { if: { flag: 'sk_flooded' }, stage: 'closed' }],
     },
     closed: { journal: 'Ocho drowned at his clinic door in the spring flood, and the Code has nobody in the Sink to say its words over a table. Anju says the hands come in the third year. She is in her second.', end: 'failed' },
@@ -500,7 +500,7 @@ export const q_lr_reverie: QuestDef = {
   stages: {
     shelf: {
       journal: 'The Lantern\'s evidence shelf holds a reel a Rustmouth took off a warden: a man with no face in it recorded his last day in the city, start to end, a season ago, and was gone before dawn. Ysolde Nwosu wants two hundred for it, or something of mine.',
-      objectives: [{ id: 'reel', text: 'Get the reel', done: { item: 'k_lr_reel' } }, { id: 'play', text: 'Live his day, on a cot in the Lantern', done: { flag: 'lr_reel_seen' } }],
+      objectives: [{ id: 'reel', text: 'Get the reel', done: { item: 'k_lr_reel' } }, { id: 'play', text: 'Live his day, on a cot in the Lantern', at: { map: 'md_lantern' }, done: { flag: 'lr_reel_seen' } }],
       next: [{ if: { flag: 'lr_reel_seen' }, stage: 'seen' }],
     },
     seen: { journal: 'I lived the stranger\'s last day in the city through his eyes: a long stair, something flat carried against the ribs, this cot, a bowl of noodles eaten standing, and a gate at dawn with somebody on the road beyond it who was waiting. What I made of it is in the notebook\'s leads.', end: 'done' },
@@ -519,7 +519,7 @@ export const q_st_flat: QuestDef = {
   stages: {
     offer: {
       journal: 'Flat 9-14 in Block Seven: two rooms, a stove, a bed the Ostrows left, a window on the canyon. The committee wants two hundred and fifty in key money, or the roof settled so Nine is not dry at six. The door has a seal on it.',
-      objectives: [{ id: 'key', text: 'Get the flat, one way or another', done: { flag: 'st_flat' } }],
+      objectives: [{ id: 'key', text: 'Get the flat, one way or another', at: { map: 'md_stacks' }, done: { flag: 'st_flat' } }],
       next: [{ if: { flag: 'st_flat' }, stage: 'home' }],
     },
     home: { journal: 'A flat of my own, nine floors up: a bed to rest in, a locker to keep things in, a table to write at, a door that locks from my side. The Loop is downstairs.', end: 'done' },
@@ -539,7 +539,7 @@ export const q_st_gardens: QuestDef = {
       journal: 'Block Seven\'s roof: a tank that fills off the Precinct main at night, beds of real dirt on the Nines\' side that are dry by noon, trays on the Twelves\' side that take the whole tank from two to five. Nine old people and a tree against sixty dinners and a man in a clean coat. Three springs of committee pending.',
       objectives: [
         { id: 'log', text: 'Learn who takes what from the tank, and when', done: { knows: 'st_tank_log' } },
-        { id: 'settle', text: 'Settle the roof', done: { flag: 'st_roof' } },
+        { id: 'settle', text: 'Settle the roof', at: { map: 'md_stacks_roof' }, done: { flag: 'st_roof' } },
       ],
       next: [
         { if: { flag: 'st_roof', eq: 'shared' }, stage: 'shared' },
@@ -589,7 +589,7 @@ export const q_bw_static: QuestDef = {
   stages: {
     hiss: {
       journal: 'A girl at the Saints\' tower in Bridgeward says the city\'s lines in the city\'s voice — reserve nine, point six, Thursday, a hand higher — and what she says comes true. The wardens would call her a tap, the Exchange a leak, the Concern a find. Verity wants her to be sixteen.',
-      objectives: [{ id: 'hear', text: 'Hear her', done: { knows: 'bw_immy_heard' } }, { id: 'decide', text: 'Decide what she is', done: { flag: 'bw_static' } }],
+      objectives: [{ id: 'hear', text: 'Hear her', done: { knows: 'bw_immy_heard' } }, { id: 'decide', text: 'Decide what she is', at: { map: 'md_bridgeward' }, done: { flag: 'bw_static' } }],
       next: [{ if: { flag: 'bw_static', eq: 'kept' }, stage: 'kept' }, { if: { flag: 'bw_static', eq: 'silenced' }, stage: 'silenced' }, { if: { flag: 'bw_static', eq: 'sold' }, stage: 'sold' }, { if: { flag: 'bw_static', eq: 'concern' }, stage: 'concern' }],
     },
     kept: { journal: 'She stays at the altar, sixteen, saying the city\'s lines to forty dead radios. I swore on the hiss. When the wire says something I need, Verity will tell me, and nobody else.', end: 'done' },
@@ -649,12 +649,12 @@ export const q_cr_kidnap: QuestDef = {
   stages: {
     gig: {
       journal: 'A Broker\'s gig off the Old Market board: a daughter, out of the Crown, down to the Row, two hundred; a kitchen pass for the service lift comes with it. Nobody at the hatch said kidnapping. Nobody at the hatch says anything.',
-      objectives: [{ id: 'find', text: 'Find the daughter in the Crown', done: { knows: 'cr_tillie_met' } }],
+      objectives: [{ id: 'find', text: 'Find the daughter in the Crown', at: { map: 'md_crown' }, done: { knows: 'cr_tillie_met' } }],
       next: [{ if: { knows: 'cr_tillie_met' }, stage: 'daughter' }],
     },
     daughter: {
       journal: 'Ottilie Ashby-Crane paid the Broker herself, with money Osric Vane gave her, to be taken out of a marriage that seals the Chair. Her mother will pay three hundred to keep her. The service lift goes down at four with the rubbish and anyone in a kitchen coat with their head down.',
-      objectives: [{ id: 'decide', text: 'Take her down, sell her back, or stand beside her', done: { flag: 'cr_tillie' } }],
+      objectives: [{ id: 'decide', text: 'Take her down, sell her back, or stand beside her', at: { map: 'md_crown' }, done: { flag: 'cr_tillie' } }],
       next: [{ if: { flag: 'cr_tillie', eq: 'row' }, stage: 'row' }, { if: { flag: 'cr_tillie', eq: 'sold' }, stage: 'sold' }, { if: { flag: 'cr_tillie', eq: 'stays' }, stage: 'stays' }],
     },
     row: { journal: 'She went down the service lift in a kitchen coat and is at the Velvet in a Row dress that fits her badly, tasting things. Her mother knows where she is and has sent nobody, which is the kindest thing she has ever done. The hatch owes me two hundred.', end: 'done' },
@@ -668,12 +668,12 @@ export const q_cr_studio: QuestDef = {
   stages: {
     portraits: {
       journal: 'A studio on the Crown\'s terraces hung with portraits of people as they will be: older, finished, in the chairs their forecast sheets say, with dates under them that have not happened. The machine is on the city\'s wire. It is never wrong about a face. It has my name at the top of its queue, unrequested.',
-      objectives: [{ id: 'see', text: 'See what the renderer makes', done: { any: [{ knows: 'cr_render_seen' }, { knows: 'cr_halden_photo' }] } }, { id: 'print', text: 'Decide what to do with your print', done: { flag: 'cr_render' } }],
+      objectives: [{ id: 'see', text: 'See what the renderer makes', done: { any: [{ knows: 'cr_render_seen' }, { knows: 'cr_halden_photo' }] } }, { id: 'print', text: 'Decide what to do with my print', done: { flag: 'cr_render' } }],
       next: [{ if: { flag: 'cr_render' }, stage: 'print' }, { if: { knows: 'cr_halden_photo' }, stage: 'shown' }],
     },
     shown: {
       journal: 'Halden looked at the photograph and would not touch it. Not his: the original, the city\'s own hand, no grain because there was no light. Nobody took it. It was expected. He will render me for fifty, if I want to see it printed warm.',
-      objectives: [{ id: 'print', text: 'Decide what to do with your print, or leave it in the drawer', done: { flag: 'cr_render' } }],
+      objectives: [{ id: 'print', text: 'Decide what to do with my print, or leave it in the drawer', done: { flag: 'cr_render' } }],
       next: [{ if: { flag: 'cr_render' }, stage: 'print' }],
     },
     print: { journal: 'The renderer had me already, the day I came through the gate: the steps, the sash, the date. Halden printed it once then for nobody, because the machine told him to. What I did with the print is done, and the machine will print it again, because it always does.', end: 'done' },

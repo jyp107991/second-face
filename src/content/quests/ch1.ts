@@ -16,7 +16,7 @@ export const q_ch1_door: QuestDef = {
     wake: {
       journal: 'A stranger hammered on the great door before dawn — the first outsider in living memory — and died before he could speak. Doc Pell has the body. Elder Halloran is waiting for me.',
       objectives: [
-        { id: 'pell', text: 'See the body in the clinic', done: { flag: 'c9_examined' } },
+        { id: 'pell', text: 'See the body in the clinic', at: { map: 'cistern9' }, done: { flag: 'c9_examined' } },
         { id: 'ines', text: 'Speak with Elder Halloran', done: { flag: 'c9_council_done' } },
         { id: 'tamsin', text: 'Talk to Tamsin', done: { flag: 'c9_tamsin_decided' }, optional: true },
       ],
@@ -26,7 +26,7 @@ export const q_ch1_door: QuestDef = {
       journal: 'Halloran wants me to go outside and find out who he was, and why he carried my face. Bram Coyle keeps the great door, and he does not want to open it.',
       objectives: [
         { id: 'open', text: 'Get the great door open — or find another way out', done: { any: [{ flag: 'c9_door_open' }, { flag: 'c9_shaft_open' }] } },
-        { id: 'armed', text: 'Get something better than a shiv', done: { any: [{ flag: 'c9_armed' }, { item: 'w_bolt308' }] }, optional: true },
+        { id: 'armed', text: 'Get something better than a shiv', at: { map: 'cistern9' }, done: { any: [{ flag: 'c9_armed' }, { item: 'w_bolt308' }] }, optional: true },
       ],
       next: [{ if: { any: [{ flag: 'c9_door_open' }, { flag: 'c9_shaft_open' }] }, stage: 'leave' }],
     },
@@ -61,8 +61,8 @@ export const q_ch1_shale: QuestDef = {
       objectives: [
         { id: 'shale', text: 'Reach Shale', done: { flag: 'visited_shale' } },
         { id: 'seen', text: 'Find someone who saw him', done: { any: [{ knows: 'ada_saw_stranger' }, { knows: 'pardo_has_ring' }, { knows: 'hollis_saw_stranger' }, { knows: 'mags_saw_stranger' }, { knows: 'pike_saw_stranger' }, { knows: 'tracks_read' }] } },
-        { id: 'where', text: 'Learn where he went from here', done: { any: [{ knows: 'ada_saw_stranger' }, { knows: 'kessler_has_map' }, { knows: 'map_sold' }, { knows: 'tracks_read' }] } },
-        { id: 'carried', text: 'Learn what he carried', done: { any: [{ knows: 'kessler_has_map' }, { knows: 'map_sold' }] }, optional: true },
+        { id: 'where', text: 'Learn where he went from here', at: { map: 'shale' }, done: { any: [{ knows: 'ada_saw_stranger' }, { knows: 'kessler_has_map' }, { knows: 'map_sold' }, { knows: 'tracks_read' }] } },
+        { id: 'carried', text: 'Learn what he carried', at: { map: 'shale' }, done: { any: [{ knows: 'kessler_has_map' }, { knows: 'map_sold' }] }, optional: true },
         { id: 'ring', text: 'Buy back his ring', done: { item: 'k_ring' }, optional: true },
       ],
       next: [{ if: { all: [{ flag: 'visited_shale' }, { any: [{ knows: 'ada_saw_stranger' }, { knows: 'kessler_has_map' }, { knows: 'map_sold' }, { knows: 'tracks_read' }] }] }, stage: 'overpass' }],
@@ -73,7 +73,7 @@ export const q_ch1_shale: QuestDef = {
       ].join(''),
       objectives: [
         { id: 'go', text: 'Go to the Rust Dogs\' overpass (Exit Fourteen on the map)', done: { flag: 'visited_overpass' } },
-        { id: 'carried', text: 'Learn what he carried', done: { any: [{ knows: 'kessler_has_map' }, { knows: 'map_sold' }] }, optional: true },
+        { id: 'carried', text: 'Learn what he carried', at: { map: 'overpass' }, done: { any: [{ knows: 'kessler_has_map' }, { knows: 'map_sold' }] }, optional: true },
       ],
       next: [{ if: { flag: 'visited_overpass' }, stage: 'done' }],
     },
@@ -210,7 +210,7 @@ export const q_ch1_name: QuestDef = {
     cipher: {
       journal: 'Twelve places on a road, a block of marks beside each, and the nearest pin is Shale. Somebody can read this: a clerk, a drifter who has seen the hand, the Tollmen who sell keys to everything — or me, with time and a crib.',
       objectives: [
-        { id: 'read', text: 'Read the first name on the map', done: { knows: 'name1_decoded' } },
+        { id: 'read', text: 'Read the first name on the map', at: { map: 'shale' }, done: { knows: 'name1_decoded' } },
         { id: 'key', text: 'Get a key to the cipher', done: { any: [{ item: 'k_cipher_key' }, { knows: 'hollis_read_map' }] }, optional: true },
       ],
       next: [{ if: { knows: 'name1_decoded' }, stage: 'read' }],

@@ -64,7 +64,7 @@ export const q_nw_inquest: QuestDef = {
         { id: 'bao', text: 'Ask Bao Tran how he found him', done: K('sq_bao_said'), optional: true },
         { id: 'magda', text: 'Ask Magda Kowal, who couldn\'t stand him', done: K('sq_magda_rope'), optional: true },
         { id: 'hall', text: 'Look behind the machines in the campus hall', done: K('sq_route_known'), optional: true, hidden: true },
-        { id: 'say', text: 'Tell Factor Pryce you are ready, and say how he died', done: F('nw_inquest') },
+        { id: 'say', text: 'Tell Factor Pryce I am ready, and say how he died', at: { map: 'nw_landing', npc: 'npc_nw_13' }, done: F('nw_inquest') },
       ],
       next: [
         { if: ALL(F('nw_inquest', 'drink'), K('sq_route_known')), stage: 'drink' }, { if: F('nw_inquest', 'drink'), stage: 'drink_blind' },
@@ -95,8 +95,8 @@ export const q_rc_shares: QuestDef = {
     thief: {
       journal: 'Perrine Vauclair holds the Winter Shares at Yard Nine: a Toll a week from two hundred and six people on the Line, given back at midwinter with a quarter on top. She says somebody is robbing the tin, a little more every week, through two padlocks and her arm. She has told nobody but me, because if the yard hears, the halts will be last in the queue.',
       objectives: [
-        { id: 'tin', text: 'Count the tin with her', done: K('sq_sh_tin'), optional: true },
-        { id: 'who', text: 'Read her book, or ask the big savers: Jide at the still, Nuno at Four Ways, Gerrit at East Halt', done: ANY(K('sq_sh_book'), TWO(K('sq_sh_jide'), K('sq_sh_nuno'), K('sq_sh_halt'))) },
+        { id: 'tin', text: 'Count the tin with her', at: { map: 'rc_yard' }, done: K('sq_sh_tin'), optional: true },
+        { id: 'who', text: 'Read her book, or ask the big savers: Jide at the still, Nuno at Four Ways, Gerrit at East Halt', at: { map: 'rc_yard' }, done: ANY(K('sq_sh_book'), TWO(K('sq_sh_jide'), K('sq_sh_nuno'), K('sq_sh_halt'))) },
         { id: 'say', text: 'Tell Perrine who is robbing her', done: K('sq_sh_sum') },
       ],
       next: [...ends('rc_shares', 'shared', 'filled', 'guild', 'run', 'left'), { if: K('sq_sh_sum'), stage: 'short' }],
@@ -104,7 +104,7 @@ export const q_rc_shares: QuestDef = {
     short: {
       journal: 'There is no thief. The quarter on top used to come out of the halts\' length money, and the length money stopped two springs ago. She went on paying it, out of the tin, and then out of new people\'s savings. She owes 1,140 and has 480, and until I told her she had no idea.',
       objectives: [
-        { id: 'big', text: 'Ask Jide and Nuno, who have the most in, to stand at the back of the line', done: ALL(K('sq_sh_jide_waits'), K('sq_sh_nuno_waits')), optional: true },
+        { id: 'big', text: 'Ask Jide, at the yard\'s still, and Nuno, at Four Ways, who have the most in, to stand at the back of the line', done: ALL(K('sq_sh_jide_waits'), K('sq_sh_nuno_waits')), optional: true },
         { id: 'end', text: 'Decide with Perrine what becomes of the tin', done: F('rc_shares') },
       ],
       next: ends('rc_shares', 'shared', 'filled', 'guild', 'run', 'left'),
@@ -157,7 +157,7 @@ export const q_ds_bell: QuestDef = {
       objectives: [
         { id: 'seen', text: 'Ask somebody who has been down to it: Ade, at the dive stage', done: K('sq_bell_seen') },
         { id: 'way', text: 'Find something that will lift three tons: the Stilts\' boats (Oona), Hum\'s air (Leila, on the Rigs), or 180 Tolls', done: ANY(K('sq_bell_boats'), K('sq_bell_drums'), F('sq_bell_up')) },
-        { id: 'lift', text: 'Tell Mele', done: F('sq_bell_up') },
+        { id: 'lift', text: 'Tell Mele', at: { map: 'ds_stilts', npc: 'npc_ds_08' }, done: F('sq_bell_up') },
       ],
       next: [...ends('ds_bell', 'kept', 'two', 'book'), { if: F('sq_bell_up'), stage: 'up' }],
     },
@@ -165,7 +165,7 @@ export const q_ds_bell: QuestDef = {
       journal: 'The bell is on the Jesty. Mele took the boat out in the fog and threaded it home between the posts by ear, without touching one. Then she stood up under four good lamps and missed the jetty by a foot.',
       objectives: [
         { id: 'girl', text: 'Ask Corrie how long she has been calling the marks', done: K('sq_corrie_told'), optional: true },
-        { id: 'end', text: 'Decide what is said about Mele\'s eyes, and to whom', done: F('ds_bell') },
+        { id: 'end', text: 'Decide what is said about Mele\'s eyes, and to whom', at: { map: 'ds_stilts', npc: 'npc_ds_08' }, done: F('ds_bell') },
       ],
       next: ends('ds_bell', 'kept', 'two', 'book'),
     },
@@ -364,7 +364,7 @@ export const q_a3_days: QuestDef = {
         { id: 'zuri', text: 'Talk to the child under the wagon', done: K('sq_zuri_knows'), optional: true },
         { id: 'way', text: 'Ask Mirren whether the horses know the way', done: K('sq_mare_knows'), optional: true, hidden: true },
         { id: 'day', text: 'Ask Sefa what day it is', done: K('sq_sefa_said'), optional: true, hidden: true },
-        { id: 'end', text: 'Get the Wheel moving again', done: F('a3_days') },
+        { id: 'end', text: 'Get the Wheel moving again', at: { map: 'wheel' }, done: F('a3_days') },
       ],
       next: ends('a3_days', 'led', 'passed', 'cord'),
     },
@@ -385,13 +385,13 @@ export const q_a3_forty: QuestDef = {
     row: {
       journal: 'A tram conductor called Lorna Greaves has walked forty people out from the city, because she did not like the look of the lorry she was told to set them down at. They have sat down at the windpumps. There are six poles in a row, and they think that it is a stop. She counts them every night, and she says that she is one short. She needs somewhere to put them off that has a name on it.',
       objectives: [
-        { id: 'count', text: 'Walk down the row with her, counting', done: K('sq_count_done'), optional: true },
-        { id: 'one', text: 'Find the one she is short of', done: K('sq_counted'), optional: true, hidden: true },
-        { id: 'hollo', text: 'Talk to the old man holding on to the pole', done: ANY(K('sq_hollo_steps'), K('sq_hollo_off')), optional: true },
+        { id: 'count', text: 'Walk down the row with her, counting', at: { map: 'windpumps' }, done: K('sq_count_done'), optional: true },
+        { id: 'one', text: 'Find the one she is short of', at: { map: 'windpumps' }, done: K('sq_counted'), optional: true, hidden: true },
+        { id: 'hollo', text: 'Talk to the old man holding on to the pole', at: { map: 'windpumps' }, done: ANY(K('sq_hollo_steps'), K('sq_hollo_off')), optional: true },
         { id: 'pump', text: 'Ask the boots under the third pump whether it is dead', done: K('sq_forty_well'), optional: true },
         { id: 'shale', text: 'Ask people in Shale whether they would have them', done: THREE_VOICES, optional: true },
         { id: 'cards', text: 'Ask Ruth Avel about the cards on her board', done: K('sq_cards'), optional: true, hidden: true },
-        { id: 'end', text: 'Find them a stop', done: F('a3_forty') },
+        { id: 'end', text: 'Find them a stop', at: { map: 'windpumps' }, done: F('a3_forty') },
       ],
       next: ends('a3_forty', 'pump', 'shale', 'stops'),
     },
@@ -416,9 +416,9 @@ export const q_a3_table: QuestDef = {
         { id: 'tansy', text: 'Talk to Tansy, at Exit Fourteen', done: K('sq_tansy_dont') },
         { id: 'wenna', text: 'Ask Wenna Doran, in Shale, who she\'ll sit by', done: K('sq_wenna_asks') },
         { id: 'lew', text: 'Talk to Lew Doran', done: K('sq_lew_father'), optional: true },
-        { id: 'cart', text: 'Find out what it is that nobody will say', done: ANY(K('sq_perp_cart'), K('sq_hob_cart'), K('sq_lew_knows')) },
+        { id: 'cart', text: 'Find out what it is that nobody will say: somebody at one table or the other knows', done: ANY(K('sq_perp_cart'), K('sq_hob_cart'), K('sq_lew_knows')) },
         { id: 'hob', text: 'Talk to Hob, at his fire across the road', done: ANY(K('sq_hob_cart'), K('sq_hob_gun')), optional: true },
-        { id: 'end', text: 'Lay out the pegs with Perpetua', done: F('a3_table') },
+        { id: 'end', text: 'Lay out the pegs with Perpetua', at: { map: 'overpass', npc: 'npc_rd_05' }, done: F('a3_table') },
       ],
       next: [...ends('a3_table', 'told', 'chair', 'lie', 'away'), { if: ANY(F('rustdogs_hostile'), { dead: 'npc_rd_g4' }, { dead: 'npc_rd_05' }), stage: 'over' }],
     },
@@ -441,7 +441,7 @@ export const q_a3_letters: QuestDef = {
     bag: {
       journal: 'A goat found the west carrier in a ditch, three miles from the caravan post at Shale. Ruth Avel had told everybody that he had robbed the mail. He has been lying on it for two years. The covers have gone to porridge, so that nobody can tell who any of it is for without reading it, and Ruth has never opened a letter that was not hers. I said that I would.',
       objectives: [
-        { id: 'read', text: 'Sit down on the step with the satchel, and read what is in it', done: ALL(K('sq_let_two'), K('sq_let_salt'), K('sq_let_mare'), K('sq_let_last')) },
+        { id: 'read', text: 'Sit down on the step with the satchel, and read what is in it', at: { map: 'shale' }, done: ALL(K('sq_let_two'), K('sq_let_salt'), K('sq_let_mare'), K('sq_let_last')) },
         { id: 'late', text: 'Ask Ruth whether anyone would want them, two years late', done: ANY(K('sq_tarn_hill'), F('a3_letters')), optional: true },
         { id: 'two', text: 'The two days: a girl who was left with a fever', done: K('sq_gave_two'), optional: true, hidden: true },
         { id: 'salt', text: 'The salt: a boy who was given away', done: K('sq_gave_salt'), optional: true, hidden: true },

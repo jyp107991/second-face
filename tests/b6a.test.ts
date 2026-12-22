@@ -255,7 +255,7 @@ describe('B6a: Act 3\'s quests as skeletons', () => {
       'Nine walks with me, and reads the record as it is written', 'I can read the city\'s record myself, every line of it', 'Openfield would walk out under any sky behind me',
       'Sister Calla is free', 'MOTHER\'s replies and Tamsin\'s count, side by side', 'The Ledger wrote CONTESTED on my file', 'Two rulings or more in the city\'s courts are mine',
       'The Court\'s register is in the Court\'s keeping',
-      'The copy of the Cistern\'s replies', 'The designate\'s warrant', 'Knock thinks well of me', 'Shale thinks well of me', 'Openfield thinks well of me', 'Climb the steps when you are ready',
+      'The copy of the Cistern\'s replies', 'The designate\'s warrant', 'Knock thinks well of me', 'Shale thinks well of me', 'Openfield thinks well of me', 'Climb the steps when I am ready',
     ]);
     apply(g, q, { a3_ally_shale: true, a3_ally_stand: true });
     give(g, 'k_a3_charge');
