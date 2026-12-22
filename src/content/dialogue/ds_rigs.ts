@@ -160,7 +160,7 @@ export const d_ds_sunhee: DialogueDef = {
   nodes: {
     intro: {
       text: 'A small woman in a cut-down survival suit with the marks of the goggles still round her eyes. "Sun-hee. I dive for Hum." She looks at your chest, judging your lungs, and does not say what she thinks. "Stump goes down sixty feet and then it goes down some more. If Hamid says you can, I\'ll take you. Ten Tolls and you do exactly what I say."',
-      again: 'Sun-hee wrings out her hood.',
+      again: 'Sun-hee rubs at the marks round her eyes.',
       effects: [{ set: 'ds_sunhee_met' }],
       options: [
         { id: 'sun.night', text: 'Have you seen anyone at Hum\'s legs who shouldn\'t be?', next: 'night' },

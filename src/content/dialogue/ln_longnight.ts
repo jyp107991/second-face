@@ -228,7 +228,7 @@ export const d_ln_sarr: DialogueDef = {
   start: [{ if: { knows: 'ln_sarr_met' }, node: 'hub' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'Imelda Sarr, the Grand Factor of the guild, in the lee of three wagons on Openfield\'s lane, beside a folding chair with a rug and a clock on it, the clock\'s back off, its works in the lamplight. She does not come to you; she never comes to anybody. "The harvest\'s shares fall due tonight," she says. "Every one of them signed. I came to collect in person because I wanted to see the Elder\'s face when I did." She closes the clock. "And because the city has nailed a paper to his well that says it is all theirs. Not at that price."',
+      text: 'Imelda Sarr, the Grand Factor of the guild, in the lee of three wagons on Openfield\'s lane, beside a folding chair with a rug and a clock on it, the clock\'s back off, its works showing. She does not come to you; she never comes to anybody. "The harvest\'s shares fall due tonight," she says. "Every one of them signed. I came to collect in person because I wanted to see the Elder\'s face when I did." She closes the clock. "And because the city has nailed a paper to his well that says it is all theirs. Not at that price."',
       again: 'Sarr, beside her folding chair, with the clock.',
       effects: [{ learn: 'ln_sarr_met' }, { quest: 'q_a2_longnight', start: true }],
       interject: [{ companion: ODILE, text: 'Odile stops at the wagons\' edge. "Imelda." "Odile." Neither says anything else for a moment; it is a long moment. Then Sarr says, "You look well, for a woman who left," and Odile says, "You look rich, for a woman who stayed," and both of them almost smile.', effects: [A(ODILE, 2)] }],

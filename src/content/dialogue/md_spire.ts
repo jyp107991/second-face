@@ -218,8 +218,8 @@ export const d_ar_marisol: DialogueDef = {
   nodes: {
     intro: {
       text: [
-        { if: { flag: 'prec_forecast_fine', eq: 'upheld' }, text: 'A woman on the public bench with a folded notice on her knee and her hands flat on it. "They upheld the forecast fines," she says, before you ask anything. "Mine\'s a forecast too. Ahead of plan. I\'ll be in the line by the spring."' },
-        { text: 'A woman on the public bench with a folded notice on her knee and her hands flat on it, the way you hold something down in a wind. "Quiroga. Eleven ninety. Eviction." She looks at the bench. "Ahead of plan, it says. I didn\'t know I was ahead of anything."' },
+        { if: { flag: 'prec_forecast_fine', eq: 'upheld' }, text: 'A woman by the public bench with a folded notice buttoned inside her coat and one hand flat over it. "They upheld the forecast fines," she says, before you ask anything. "Mine\'s a forecast too. Ahead of plan. I\'ll be in the line by the spring."' },
+        { text: 'A woman by the public bench with a folded notice buttoned inside her coat and one hand flat over it, the way you hold something down in a wind. "Quiroga. Eleven ninety. Eviction." She looks at the bench. "Ahead of plan, it says. I didn\'t know I was ahead of anything."' },
       ],
       effects: [{ learn: 'ar_marisol_met' }],
       options: [
@@ -230,7 +230,7 @@ export const d_ar_marisol: DialogueDef = {
     },
     again: {
       text: '"Eleven ninety," she says. "Still listed."',
-      again: 'She smooths the notice on her knee and waits.',
+      again: 'She smooths the notice flat under her coat and waits.',
       options: [
         { id: 'marisol.ahead.again', text: 'What does "ahead of plan" mean?', if: NOT_SEEN('marisol.ahead'), next: 'ahead' },
         { id: 'marisol.speak.again', text: 'Has anyone spoken for you?', if: NOT_SEEN('marisol.speak'), next: 'speak' },
@@ -395,13 +395,13 @@ export const d_ar_keeper: DialogueDef = {
   id: 'd_ar_keeper', owner: 'npc_ar_03', start: [{ if: { knows: 'ar_keeper_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A small woman behind the catalogue counter with grey hair dragged back into a braid that has given up, reading glasses pushed up into it, and ink on the side of her right hand from forty years of the same habit. "Keeper Marwood. The catalogue." She does not stop writing in the index. "Everything written in this city is written once and kept here. Kept is not the same as read. That is what I am for."',
+      text: 'A small woman behind the catalogue counter with grey hair dragged back into a braid that has given up, reading glasses pushed up into it, and ink on the side of her right hand from forty years of the same habit. "Keeper Marwood. The catalogue." She does not look up from the index. "Everything written in this city is written once and kept here. Kept is not the same as read. That is what I am for."',
       effects: [{ learn: 'ar_keeper_met' }],
       options: KEEPER_TOPICS(''),
     },
     again: {
       text: [{ if: { item: 'k_ar_slip' }, text: '"You have a slip." She nods at the stair. "The porter takes it."' }, { text: '"The catalogue," Keeper Marwood says.' }],
-      again: 'She writes a line in the index, blots it, and waits.',
+      again: 'She finds a line in the index with one finger, and waits.',
       options: KEEPER_TOPICS('.again'),
     },
     slips: { text: '"A slip." She taps a buff card in a tray. "Readers with a slip go up the stair; readers without one go home. Slips are issued to clerk grade, to next of kin for a person\'s or a reserve\'s file, and to officers of the Court." She looks at you over the glasses she is not wearing. "And to the designate, I am told, without one. The lens at the stair does that. I don\'t."', effects: [{ learn: 'ar_slips_known' }], options: [bye] },
@@ -497,8 +497,8 @@ export const d_ar_stair: DialogueDef = {
       ],
     },
     night: {
-      text: 'The porter is asleep at his desk with his chin on his chest and his lamp turned down to a bead. Behind him the stair goes up into the dark, landing lamps glowing faintly one above another until they stop being lamps and become a rumour. The lens on its post watches the desk, not the stair.',
-      again: 'The porter, asleep. The stair, dark. The lens, watching the wrong thing.',
+      text: 'The porter\'s desk has nobody at it, his lamp is turned down to a bead, and from behind the lockers comes the sound of a big man asleep. Behind him the stair goes up into the dark, landing lamps glowing faintly one above another until they stop being lamps and become a rumour. The lens on its post watches the desk, not the stair.',
+      again: 'The porter, asleep, behind the lockers. The stair, dark. The lens, watching the wrong thing.',
       options: [
         { id: 'stair.sneak', text: '(Up the stair past him, in the dark.)', check: { skill: 'stealth', dc: 45, mods: [{ if: { lead: 'l_rev_spire' }, dc: -10, why: 'you have climbed this stair before, in a dead man\'s memory' }, { if: { inParty: WREN }, dc: -5, why: 'Wren goes first and tells you where the treads talk' }] }, effects: UP('stair', 'I went up the Archive Spire\'s stair in the dark, past the sleeping porter.'), next: 'sneak_up', fail: 'woke', failEffects: [{ rep: { faction: 'wardens', respect: -2 } }] },
         ...STAIR_ROUTES('.night'),
@@ -519,7 +519,7 @@ export const d_ar_stair: DialogueDef = {
     woke: { text: 'The third tread groans like a door. The porter\'s head comes up. "Slip," he says, awake all at once, "or the lens." He turns his lamp up full and sets it between you and the stair, and that is the end of that tonight.', again: 'The porter is awake, his lamp turned up full between you and the stair.', options: [{ text: '(Leave it.)', exit: true }] },
     open: {
       text: '"Up?" Hemant says, and turns the lamp up.',
-      again: 'The porter holds the lamp out, and waits.',
+      again: 'The porter has a lamp ready, and waits.',
       options: [{ id: 'stair.climb', text: '(Climb.)', effects: [GOTO_TOP], exit: true, repeat: true }, { text: '(Not now.)', exit: true }],
     },
   },
