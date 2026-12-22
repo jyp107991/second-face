@@ -1055,11 +1055,13 @@ namespace SecondFace.EditorTools
             if (len < 0.01f) { var post = Instance(Frontier + "fence_post.fbx", parent); if (post != null) post.transform.localPosition = a; return; }
             dir /= len;
             var rot = Quaternion.LookRotation(Vector3.Cross(dir, Vector3.up), Vector3.up);
-            for (var s = 1f; s < len; s += 2f)
+            // (the kit's panel is 2 m; a gate of one tile falls on two of them, so each is cut to what the gate leaves)
+            foreach (var (at, wide) in f.Panels())
             {
-                if (f.Gates.Any(g => Mathf.Abs(g.At - s) < g.Width / 2)) continue;
                 var go = Instance(Frontier + "fence_wire.fbx", parent);
-                if (go != null) go.transform.SetLocalPositionAndRotation(a + dir * s, rot);
+                if (go == null) continue;
+                go.transform.SetLocalPositionAndRotation(a + dir * at, rot);
+                if (Mathf.Abs(wide - 2f) > 0.01f) go.transform.localScale = Vector3.Scale(go.transform.localScale, new Vector3(wide / 2f, 1f, 1f));
             }
             foreach (var g in f.Gates)
                 foreach (var side in new[] { -1f, 1f })
