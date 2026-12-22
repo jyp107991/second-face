@@ -51,8 +51,11 @@ namespace SecondFace.Game
         private void Awake()
         {
             SecondFace.Game.People.AfterPasses.Step += AutosaveAtStep;
+            Application.lowMemory += ShortOfMemory;
             RenderTier.Apply();   // the rendering tier by graphics API, before anything renders
             Application.targetFrameRate = 60;
+            if (Application.isMobilePlatform) QualityService.Create(transform);   // (as the phone carries it; the settings' choice once they are read)
+            if (QualityService.Instance != null) QualityService.Instance.Apply(null);
             Screen.sleepTimeout = SleepTimeout.NeverSleep;
             Screen.fullScreen = true;
             Screen.autorotateToPortrait = false;
@@ -72,6 +75,7 @@ namespace SecondFace.Game
         {
             // the interface's words (the UI table is preloaded with the settings)
             if (Strings.Available) yield return UnityEngine.Localization.Settings.LocalizationSettings.InitializationOperation;
+            Step("the words");
             _card?.Set(Strings.Get("title.loading"));
             var db = new ContentDb();
             foreach (var name in ContentDb.Registries)
@@ -96,8 +100,10 @@ namespace SecondFace.Game
                 _card?.Set($"{Strings.Get("title.loading")} {name}");
             }
             Content = db;
+            Step("the content read");
             try { Registry.Load(db); }   // the typed registries the rules read (conversations, people, quests)
             catch (System.Exception e) { Debug.LogError($"Bootstrap: the content registries did not load: {e.Message}"); }
+            Step("the registries");
             var loaded = $"{db.Count("maps")} places · {db.Count("npcs")} people · {db.Count("dialogues")} conversations · {db.Count("quests")} quests · {db.Count("items")} items\n{Screen.width}×{Screen.height} {SystemInfo.graphicsDeviceType} · {SystemInfo.deviceModel}";
             _status = "THE SECOND FACE\n" + loaded;
             _card?.Set(Strings.Get("title.raising"), loaded);
@@ -112,6 +118,7 @@ namespace SecondFace.Game
             Fighting.CombatViews.Install(World != null ? World.Combat : null);
             if (UI != null) UI.BackUnhandled += () => { if (Walkabout != null && Walkabout.Walker != null && Tour == null) OpenPause(); };
             var overlay = DebugOverlay.Ensure();
+            Step("the saves and settings");
             if (World == null) yield break;
             WorldOrigin.Contain(gameObject);   // (the boot's object holds the walk's people, piles and overlays: it stays at the origin)
             Stage = gameObject.AddComponent<WorldStage>();
@@ -128,6 +135,7 @@ namespace SecondFace.Game
                 sound.Title = () => Title != null && Title.IsOpen;
                 sound.Listen(UI);
             }
+            Step("the stage and the sound");
             Walkabout.SetDown += SetDown;
             Walkabout.Said += line => _hud?.Note(line);
             Walkabout.Told += (line, ms) => _hud?.Note(line, ms);
@@ -172,6 +180,31 @@ namespace SecondFace.Game
             if (UI == null) { Walkabout.Begin(null); yield break; }   // no interface: straight into a new game
             _card?.Close();
             OpenTitle();
+            Step("the title");
+            Debug.Log($"Bootstrap: started in {_steps.ElapsedMilliseconds} ms: {_took}");
+        }
+
+        // (what each step of the start took: a start that stood still for minutes, seen on 3 of 65 in the tests, says where)
+        private readonly System.Diagnostics.Stopwatch _steps = System.Diagnostics.Stopwatch.StartNew();
+        private readonly System.Text.StringBuilder _took = new();
+        private long _stepAt;
+        private string _step = "the start";
+        private void Step(string what)
+        {
+            var now = _steps.ElapsedMilliseconds;
+            _took.Append(_took.Length > 0 ? ", " : "").Append(what).Append(' ').Append(now - _stepAt).Append(" ms");
+            _stepAt = now; _step = what;
+        }
+
+        /// <summary>A frame longer than this (s) is told to the record: the game stood still, and where it had got to.</summary>
+        private const float Stood = 5f;
+        private double _frameAt;
+        private void Watch()
+        {
+            var now = Time.realtimeSinceStartupAsDouble;
+            if (_frameAt > 0 && now - _frameAt > Stood)
+                Debug.LogWarning($"Bootstrap: one frame of {now - _frameAt:0.0} s; the last step told: {_step}; {(UI != null && UI.Top != null ? UI.Top.GetType().Name : "no page")} open, {(Stage != null ? Stage.Line() : "no stage")}");
+            _frameAt = now;
         }
 
         // --- the game: begun, saved, loaded, left ----------------------------------------------------------------
@@ -202,6 +235,7 @@ namespace SecondFace.Game
         public CreationScreen OpenCreation()
         {
             if (UI == null || World == null) return null;
+            _step = "character creation";
             return UI.Open(new CreationScreen(new CreationModel
             {
                 BodyF = World.PlayerF, BodyM = World.PlayerM, Idle = World.Locomotion, Rocketbox = World.Rocketbox,
@@ -219,6 +253,7 @@ namespace SecondFace.Game
         public void Begin(GameState g, bool fresh = false)
         {
             if (Walkabout == null) return;
+            _step = "a game begun";
             Walkabout.Drop();   // (the last game's queue first: a conversation closed for the load asks for nothing)
             UI?.CloseAll();
             Title = null;
@@ -230,6 +265,7 @@ namespace SecondFace.Game
                 _card.Set(Strings.Get("title.setting_down"));
             }
             Walkabout.Begin(g, fresh);
+            StartCoroutine(LetGo());
         }
 
         private void SetDown()
@@ -303,7 +339,32 @@ namespace SecondFace.Game
             Autosave();
         }
 
-        private void OnDestroy() => SecondFace.Game.People.AfterPasses.Step -= AutosaveAtStep;
+        private void OnDestroy()
+        {
+            SecondFace.Game.People.AfterPasses.Step -= AutosaveAtStep;
+            Application.lowMemory -= ShortOfMemory;
+        }
+
+        /// <summary>The phone says it is short of memory (it closes what does not give some back): the game is saved, and what it
+        /// holds and does not use is let go. At most every <see cref="ShortEvery"/> seconds: letting go costs a moment.</summary>
+        private void ShortOfMemory()
+        {
+            if (_short > 0f && Time.realtimeSinceStartup - _short < ShortEvery) return;
+            _short = Time.realtimeSinceStartup;
+            Play.Troubles.Record?.Say("memory", $"the phone is short of memory; {UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong() / 1000000} MB held");
+            if (Walkabout != null && Walkabout.Ready) _autosaveDue = true;
+            Resources.UnloadUnusedAssets();
+            System.GC.Collect();
+        }
+        private const float ShortEvery = 30f;
+        private float _short;
+
+        /// <summary>What the place left behind held is let go while the card is still up (it costs a moment nobody sees there).</summary>
+        private System.Collections.IEnumerator LetGo()
+        {
+            yield return new WaitForSecondsRealtime(1f);
+            if (_card != null && _card.IsOpen && _awaitingSetDown) yield return Resources.UnloadUnusedAssets();
+        }
 
         /// <summary>Loads a slot and plays it (false when it is empty or cannot be read).</summary>
         public bool Load(string slot)
@@ -379,6 +440,7 @@ namespace SecondFace.Game
         private void OnApplicationPause(bool paused)
         {
             if (paused) Autosave();
+            _frameAt = 0;   // (the time in the pocket is no frame)
             Troubles.Record?.Front(!paused);
         }
 
@@ -422,13 +484,16 @@ namespace SecondFace.Game
             return UI.Open(new SettingsScreen(() => Session.Settings, edit => Session.Change(edit), Troubles.Record != null ? Troubles.Share : null));
         }
 
-        /// <summary>The settings where they take: the words' size and contrast, the camera's turn.</summary>
+        private string _graphics; private int _frames;
+
+        /// <summary>The settings where they take: the words' size and contrast, the camera's turn, the look the phone is asked for.</summary>
         private void Apply(Settings s)
         {
             if (s == null) return;
             UI?.Present(System.Array.IndexOf(Settings.TextScales, s.TextScale), s.HighContrast, s.ClearColours);
             CombatOverlay.Colours = SecondFace.Core.Combat.FightColours.Of(s.ClearColours);
             DialoguePanel.HeardWhole = s.SkipSeen;
+            if (QualityService.Instance != null && (_graphics != s.Graphics || _frames != s.Frames)) { _graphics = s.Graphics; _frames = s.Frames; QualityService.Instance.Apply(s); }
             var rig = Walkabout != null ? Walkabout.Rig : null;
             if (rig != null) { rig.TurnSpeed = s.TurnSpeed; rig.InvertTurn = s.InvertTurn; }
         }
@@ -762,6 +827,7 @@ namespace SecondFace.Game
 
         private void LateUpdate()
         {
+            Watch();
             if (Tour != null) _lastTour = Tour.Report() ?? _lastTour;
             UpdateHud();
             // the card stays over the world while a game's ground comes in

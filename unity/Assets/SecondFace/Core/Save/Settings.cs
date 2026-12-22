@@ -11,7 +11,7 @@ namespace SecondFace.Core.Save
     /// stand out, how the camera turns under a finger, how hard the fights are (enemy aim and damage only: scarcity and
     /// checks are never touched), how fast they play, whether heard lines can be skipped, the one-time tips, autosaves and
     /// how loud each part of the sound is
-    /// (the quality tiers come with Adaptive Performance, P6.7). Kept beside the saves (<see cref="Load"/>, <see cref="Store"/>); anything unreadable or out of
+    /// and how much of the look the phone is asked for (Core <c>Quality</c>). Kept beside the saves (<see cref="Load"/>, <see cref="Store"/>); anything unreadable or out of
     /// range reads as the default.
     /// </summary>
     public sealed class Settings
@@ -52,6 +52,10 @@ namespace SecondFace.Core.Save
         [JsonProperty("ambienceVolume")] public float AmbienceVolume = 1f;
         [JsonProperty("effectsVolume")] public float EffectsVolume = 1f;
 
+        /// <summary>How much of the look the phone is asked for ("auto": as much as it carries), and the frames a second aimed at (0: as that has it).</summary>
+        [JsonProperty("graphics")] public string Graphics = "auto";
+        [JsonProperty("frames")] public int Frames;
+
         /// <summary>Enemy hit and damage modifiers by difficulty.</summary>
         public static (int HitMod, double DmgMul) DifficultyMods(string d) =>
             d == "story" ? (-15, 0.6) : d == "hard" ? (8, 1.25) : (0, 1.0);
@@ -72,6 +76,8 @@ namespace SecondFace.Core.Save
             s.AmbienceVolume = Nearest(Volumes, s.AmbienceVolume, d.AmbienceVolume);
             s.EffectsVolume = Nearest(Volumes, s.EffectsVolume, d.EffectsVolume);
             if (Array.IndexOf(Difficulties, s.Difficulty) < 0) s.Difficulty = d.Difficulty;
+            if (Array.IndexOf(World.Quality.Choices, s.Graphics) < 0) s.Graphics = d.Graphics;
+            if (Array.IndexOf(World.Quality.Frames, s.Frames) < 0) s.Frames = d.Frames;
             return s;
         }
 

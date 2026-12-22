@@ -27,8 +27,11 @@ namespace SecondFace.Tests
     /// a town is known as walked to wherever the origin has moved; a board's papers open; a ruin's people and salvage are
     /// there when it is come to.
     /// </summary>
-    public class RoadPlayTests
+    public class RoadPlayTests : IPrebuildSetup
     {
+        /// <summary>The places it goes to stand as the app has them.</summary>
+        public void Setup() => new PlacesPlayTests().Setup();
+
         private static string SavesDir => Path.Combine(Application.temporaryCachePath, "road-play-saves");
 
         [UnityTearDown]

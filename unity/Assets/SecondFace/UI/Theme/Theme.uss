@@ -13,7 +13,7 @@
     --pencil: #51483A;
     --rust: #A1402A;
     --ochre: #C48A2C;
-    --sage: #5D7354;
+    --sage: #50654A;
     --slate: #2E4A63;
     --plate: rgba(22, 19, 16, 0.78);
     --plate-text: #F2EADB;
@@ -775,7 +775,7 @@
 .sf-cell:enabled:active { background-color: var(--paper-deep); }
 .sf-cell--on { border-width: 3px; border-color: var(--ochre); padding: 8px; }
 .sf-cell--empty { background-color: rgba(244, 238, 223, 0.35); border-color: rgba(201, 185, 148, 0.7); }
-.sf-cell--dim { opacity: 0.45; }
+.sf-cell--dim { opacity: 0.56; }
 .sf-cell .sf-glyph { flex-grow: 1; }
 .sf-cell__qty {
     position: absolute;
@@ -1040,7 +1040,7 @@
     color: var(--paper);
 }
 .sf-barter__pill--unmet { background-color: rgba(0, 0, 0, 0); border-width: 2px; border-color: #E07A5F; color: #E07A5F; }
-.sf-barter__pill--spent { opacity: 0.5; }
+.sf-barter__pill--spent { background-color: rgba(0, 0, 0, 0); border-width: 2px; border-color: var(--plate-dim); color: var(--plate-dim); }
 .sf-barter__terms { font-size: var(--fs-18); color: var(--plate-dim); white-space: normal; margin-top: 4px; }
 .sf-barter__buttons { flex-direction: row; flex-shrink: 0; margin: 8px -5px 0 -5px; }
 .sf-barter__buttons .sf-button { flex-grow: 1; flex-basis: 0; margin: 0 5px; padding: 0 10px; }

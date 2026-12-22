@@ -203,8 +203,22 @@ namespace SecondFace.Game.Play
         {
             var g = Walkabout.Game;
             var at = Walkabout.Walker.transform.position;
-            return People.StandingPeople.Where(p => p.Def != null && (at - p.transform.position).sqrMagnitude < Reach * Reach
-                                                    && Hostile(g, p) && !Dead(g, p) && !WithPlayer(g, p) && !Yielded(g, p)).ToList();
+            return People.StandingPeople.Where(p => p.Def != null && !p.Inside && Enemy(g, p, at)).ToList();
+        }
+
+        private bool Enemy(GameState g, Townsperson p, Vector3 at) => (at - p.transform.position).sqrMagnitude < Reach * Reach
+                                                                             && Hostile(g, p) && !Dead(g, p) && !WithPlayer(g, p) && !Yielded(g, p);
+
+        /// <summary>Someone indoors comes out of their door to a fight that has begun, friend or enemy (they were counted in it switched
+        /// off: no body, no place on the mesh, nothing to aim at). One who is away from the place altogether does not come (false).</summary>
+        private static bool Roused(Townsperson p)
+        {
+            if (!p.Inside) return p.gameObject.activeInHierarchy;
+            if (p.Entry?.Activity == "away") return false;
+            p.Inside = false;
+            p.gameObject.SetActive(true);
+            var ag = p.Agent;
+            return ag != null && ag.enabled && UnityEngine.AI.NavMesh.SamplePosition(p.transform.position, out var hit, 4f, ag.areaMask) && ag.Warp(hit.position);
         }
 
         /// <summary>They surrendered to the player in a fight that has ended and the story has not turned them since (their save's
@@ -424,6 +438,10 @@ namespace SecondFace.Game.Play
             };
             _player = new BattleUnit { C = pc };
             var wp = Walkabout.Walker.transform.position;
+            // (nobody begins a fight from their bed, but the shots wake those who are enemies too)
+            if (pit == null)
+                foreach (var p in People.StandingPeople)
+                    if (p.Def != null && p.Inside && !hostiles.Contains(p) && Enemy(g, p, wp) && Roused(p)) hostiles.Add(p);
             _player.Place(WorldOrigin.WorldX(wp.x), WorldOrigin.WorldZ(wp.z));
             _player.Facing = Battle.Wrap(Walkabout.Walker.transform.eulerAngles.y);
             _bodies[_player] = Walkabout.Walker.transform;
@@ -448,7 +466,7 @@ namespace SecondFace.Game.Play
                 var against = hostiles.Select(h => h.Def).ToList();
                 foreach (var p in People.StandingPeople)
                     if (p.Def != null && !hostiles.Contains(p) && (wp - p.transform.position).sqrMagnitude < AllyReach * AllyReach
-                        && ((p.Def.Ally != null && Logic.Test(p.Def.Ally, g)) || Ranks.StandsWith(g, p.Def, against)) && !Dead(g, p) && !WithPlayer(g, p))
+                        && ((p.Def.Ally != null && Logic.Test(p.Def.Ally, g)) || Ranks.StandsWith(g, p.Def, against)) && !Dead(g, p) && !WithPlayer(g, p) && Roused(p))
                         units.Add(UnitOf(p, false));
                 pc.Lawful = Ranks.Word(g);
             }

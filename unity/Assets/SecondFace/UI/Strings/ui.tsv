@@ -73,6 +73,14 @@ settings.volume_music	Music
 settings.volume_ambience	The world around you
 settings.volume_effects	Steps, blows and shots
 settings.volume_off	Off
+settings.look	The look and the battery
+settings.graphics	How much of it
+settings.graphics_auto	As the phone carries
+settings.graphics_low	Less
+settings.graphics_mid	Middling
+settings.graphics_high	All of it
+settings.frames	Pictures a second
+settings.look_note	Less of the look and thirty pictures a second keep the phone cool and the battery longer. When it grows hot the game asks less of it by itself.
 settings.play	Play
 settings.difficulty	Difficulty
 settings.difficulty_story	Story
