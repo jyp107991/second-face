@@ -344,6 +344,12 @@ export const nw_sawtown: MapDef = {
       rot: 1
     },
     {
+      kind: "fence_post",
+      x: 42,
+      y: 24,
+      id: "nw_st_row"
+    },
+    {
       kind: "cot",
       x: 41,
       y: 4,
@@ -695,6 +701,10 @@ export const nw_sawtown: MapDef = {
       dialogue: "d_nw_railhead",
       name: "The railhead"
     },
+    nw_st_row: {
+      dialogue: "d_sq_row",
+      name: "The Row"
+    },
     jobs_board: {
       dialogue: "d_jobs_sawtown",
       name: "The stump"
@@ -875,6 +885,22 @@ export const nw_sawtown: MapDef = {
     rail_work: {
       x: 55,
       y: 39
+    },
+    marthe: {
+      x: 22,
+      y: 20
+    },
+    marthe_sleep: {
+      x: 22,
+      y: 18
+    },
+    halvard: {
+      x: 52,
+      y: 26
+    },
+    halvard_sleep: {
+      x: 56,
+      y: 22
     }
   },
   npcs: [
@@ -967,6 +993,18 @@ export const nw_sawtown: MapDef = {
       def: "npc_nw_11",
       x: 31,
       y: 20,
+      facing: 2
+    },
+    {
+      def: "npc_sq_01",
+      x: 22,
+      y: 20,
+      facing: 2
+    },
+    {
+      def: "npc_sq_02",
+      x: 52,
+      y: 26,
       facing: 2
     }
   ],

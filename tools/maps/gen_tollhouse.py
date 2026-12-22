@@ -71,6 +71,7 @@ fill(48, 29, 60, 44, 'r')
 fill(37, 18, 40, 20, 'm')
 
 rows = [''.join(r) for r in g]
+PAY = {'all': [{'flag': 'a3_open'}, {'not': {'flag': 'th_fight'}}]}
 
 props = [
     # the gate: sandbags, lamps, the rates board
@@ -168,6 +169,8 @@ tollhouse = {
         {'def': 'npc_th_07', 'x': 10, 'y': 36, 'facing': 1},
         {'def': 'npc_th_g1', 'x': 28, 'y': 19, 'facing': 2}, {'def': 'npc_th_g2', 'x': 33, 'y': 25, 'facing': 3},
         {'def': 'npc_th_g3', 'x': 42, 'y': 17, 'facing': 2}, {'def': 'npc_th_g4', 'x': 57, 'y': 23, 'facing': 1},
+        # Act 3: the ones on the west side of the bar (side quest q_a3_pay)
+        {'def': 'npc_sq_15', 'x': 28, 'y': 23, 'facing': 3, 'if': PAY}, {'def': 'npc_sq_17', 'x': 27, 'y': 21, 'facing': 3, 'if': PAY}, {'def': 'npc_sq_18', 'x': 27, 'y': 26, 'facing': 3, 'if': PAY},
         # The Dogs, if you brought them: they wait at the west verge until the gate talk turns to a fight.
         {'def': 'npc_rd_02', 'id': 'raid_vasha', 'schedule': [], 'x': 12, 'y': 21, 'facing': 1, 'if': {'all': [{'flag': 'rd_raid_agreed'}, {'not': {'flag': 'th_raided'}}]}},
         {'def': 'npc_rd_g2', 'id': 'raid_d1', 'schedule': [], 'x': 11, 'y': 26, 'facing': 1, 'if': {'all': [{'flag': 'rd_raid_agreed'}, {'not': {'flag': 'th_raided'}}]}},

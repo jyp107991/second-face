@@ -238,6 +238,11 @@ export const rc_yard: MapDef = {
       y: 16
     },
     {
+      kind: "table",
+      x: 41,
+      y: 27
+    },
+    {
       kind: "pump",
       x: 35,
       y: 28
@@ -563,6 +568,18 @@ export const rc_yard: MapDef = {
       x: 12,
       y: 42,
       facing: 1
+    },
+    {
+      def: "npc_sq_05",
+      x: 41,
+      y: 26,
+      facing: 2,
+      if: {
+        not: {
+          flag: "rc_shares",
+          eq: "run"
+        }
+      }
     }
   ],
   triggers: [

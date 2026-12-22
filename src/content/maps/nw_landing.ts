@@ -349,6 +349,12 @@ export const nw_landing: MapDef = {
       y: 33
     },
     {
+      kind: "blanket",
+      x: 27,
+      y: 34,
+      id: "nw_ll_body"
+    },
+    {
       kind: "cot",
       x: 51,
       y: 5,
@@ -564,6 +570,10 @@ export const nw_landing: MapDef = {
       dialogue: "d_nw_ll_road",
       name: "The road south"
     },
+    nw_ll_body: {
+      dialogue: "d_sq_body",
+      name: "The quay by the chain"
+    },
     jobs_board: {
       dialogue: "d_jobs_low_landing",
       name: "The berth list"
@@ -701,6 +711,49 @@ export const nw_landing: MapDef = {
         not: {
           flag: "nw_dam"
         }
+      }
+    },
+    {
+      def: "npc_sq_03",
+      x: 28,
+      y: 34,
+      facing: 3,
+      if: {
+        not: {
+          all: [
+            {
+              flag: "nw_inquest",
+              eq: "drink"
+            },
+            {
+              not: {
+                knows: "sq_keren_told"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      def: "npc_sq_04",
+      x: 66,
+      y: 41,
+      facing: 3,
+      if: {
+        all: [
+          {
+            quest: "q_nw_inquest",
+            status: "active"
+          },
+          {
+            knows: "sq_hall_known"
+          },
+          {
+            not: {
+              flag: "sq_dube_away"
+            }
+          }
+        ]
       }
     }
   ],

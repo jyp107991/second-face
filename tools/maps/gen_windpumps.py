@@ -50,6 +50,7 @@ building(10, 25, 19, 32, 'C', 'c', [(14, 25)])
 fill(40, 10, 47, 13, ',')
 
 rows = [''.join(r) for r in g]
+ROW = {'all': [{'flag': 'a3_open'}, {'not': {'flag': 'a3_forty', 'eq': 'shale'}}, {'not': {'flag': 'a3_forty', 'eq': 'stops'}}]}
 
 props = [
     # the pumps' feet
@@ -107,6 +108,9 @@ windpumps = {
     },
     'npcs': [
         {'def': 'npc_wp_01', 'x': 43, 'y': 17, 'facing': 0, 'if': {'not': {'dead': 'windpumps/npc_wp_01'}}},
+        # Act 3: off the Clover car (side quest q_a3_forty), until they are set down somewhere else
+        {'def': 'npc_sq_19', 'x': 31, 'y': 21, 'facing': 1, 'if': ROW}, {'def': 'npc_sq_20', 'x': 37, 'y': 17, 'facing': 2, 'if': ROW}, {'def': 'npc_sq_21', 'x': 23, 'y': 16, 'facing': 0, 'if': ROW},
+        {'def': 'npc_sq_22', 'x': 29, 'y': 23, 'facing': 1, 'if': ROW}, {'def': 'npc_sq_23', 'x': 32, 'y': 23, 'facing': 1, 'if': ROW}, {'def': 'npc_sq_24', 'x': 33, 'y': 24, 'facing': 1, 'if': ROW}, {'def': 'npc_sq_25', 'x': 35, 'y': 23, 'facing': 1, 'if': ROW},
     ],
     'triggers': [
         {'id': 'arrive', 'x': 1, 'y': 17, 'w': 8, 'h': 6, 'text': 'The windpump graveyard. Six towers in a line across the pan, vanes locked, pumping nothing, and under them stone troughs with the dark stain of water that is not there any more. Something small bolts from the nearest trough as you come up.', 'effects': [{'learn': 'seen_windpumps'}, {'xp': 30}]},

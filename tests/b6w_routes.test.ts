@@ -510,8 +510,8 @@ describe('B6w: all of Act 3, checked whole', () => {
       s.add(o.eq !== undefined ? String(o.eq) : o.gte !== undefined || o.lte !== undefined ? '#num' : '*');
       reads.set(o.flag, s);
     });
-    // written by the runtime, not by content: where the player has been, and the camp
-    const RUNTIME = /^(visited_|at_camp$)/;
+    // written by the runtime, not by content: where the player has been, the camp, and where a camp that moves stands (Elapsed.cs)
+    const RUNTIME = /^(visited_|at_camp$|wheel_near$)/;
     const bad: string[] = [];
     for (const [f, vs] of reads) {
       if (RUNTIME.test(f)) continue;

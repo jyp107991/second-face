@@ -314,6 +314,7 @@ building(g, 4, 22, 10, 27, 'S', 'w', [(7, 22)])       # shacks south of the Line
 building(g, 13, 22, 19, 27, 'S', 'w', [(16, 22)])
 building(g, 36, 21, 44, 27, 'W', 'w', [(40, 21)])     # the handcar shed
 fill(g, 34, 19, 46, 19, 'g')                          # its spur
+fill(g, 32, 32, 45, 32, 'g')                          # Number Two Road, the old siding (P13)
 fill(g, 24, 19, 25, 34, 'd')                          # the track south to Openfield
 g[35][24] = 'd'; g[35][25] = 'd'
 rows = [''.join(r) for r in g]
@@ -326,6 +327,7 @@ props = [
     {'kind': 'cot', 'x': 44, 'y': 5, 'rot': 3},
     {'kind': 'cot', 'x': 5, 'y': 26, 'rot': 1}, {'kind': 'stove', 'x': 9, 'y': 26}, {'kind': 'cot', 'x': 14, 'y': 26, 'rot': 1}, {'kind': 'planter', 'x': 12, 'y': 29}, {'kind': 'planter', 'x': 20, 'y': 29},
     {'kind': 'machine', 'x': 40, 'y': 24, 'rot': 1, 'id': 'rc_hw_handcar'}, {'kind': 'shelf', 'x': 37, 'y': 22, 'rot': 1}, {'kind': 'crate', 'x': 43, 'y': 26},
+    {'kind': 'debris', 'x': 37, 'y': 31, 'id': 'rc_hw_ballast'},   # Number Two Road, and what is pegged down over it (P13)
     {'kind': 'sign', 'x': 26, 'y': 31, 'rot': 1, 'id': 'rc_hw_south'}, {'kind': 'fire_barrel', 'x': 22, 'y': 20}, {'kind': 'dead_tree', 'x': 30, 'y': 30}, {'kind': 'rock', 'x': 6, 'y': 32},
 ]
 spots = {
@@ -370,6 +372,7 @@ rc_halt_w = {
         'rc_hw_chalk': {'dialogue': 'd_rc_chalk', 'name': 'Chalk on the tower'},
         'rc_hw_handcar': {'dialogue': 'd_rc_handcar', 'name': 'The handcar'},
         'rc_hw_south': {'dialogue': 'd_rc_south', 'name': 'The track south'},
+        'rc_hw_ballast': {'dialogue': 'd_sq_ballast', 'name': 'Number Two Road'},
     },
     'spots': spots, 'npcs': npcs,
     'triggers': [
@@ -424,6 +427,7 @@ npcs = [
     {'def': 'npc_rc_13', 'x': 11, 'y': 7, 'facing': 2, 'if': {'not': {'any': [{'flag': 'rc_east', 'eq': 'told'}, {'flag': 'rc_imani', 'eq': 'gone'}]}}},
     {'def': 'npc_rc_14', 'x': 20, 'y': 8, 'facing': 2},
     {'def': 'npc_rc_15', 'x': 25, 'y': 15, 'facing': 2},
+    {'def': 'npc_sq_05', 'id': 'sq_perrine_he', 'x': 24, 'y': 22, 'facing': 2, 'if': {'flag': 'rc_shares', 'eq': 'run'}},   # she went down with the empty tin (P13)
 ]
 spawns = [
     {'id': 'start', 'x': 20, 'y': 15, 'facing': 2}, {'id': 'platform', 'x': 20, 'y': 15, 'facing': 2},
@@ -482,7 +486,7 @@ props = [
     {'kind': 'tank', 'x': 55, 'y': 5}, {'kind': 'tank', 'x': 61, 'y': 5}, {'kind': 'counter', 'x': 57, 'y': 8, 'rot': 0}, {'kind': 'counter', 'x': 58, 'y': 8, 'rot': 0}, {'kind': 'pipe_h', 'x': 59, 'y': 5},
     {'kind': 'tank', 'x': 56, 'y': 16}, {'kind': 'tank', 'x': 59, 'y': 16},
     # the water column, the dead cars, Ferris's fire
-    {'kind': 'pump', 'x': 35, 'y': 28}, {'kind': 'car_wreck', 'x': 10, 'y': 34}, {'kind': 'car_wreck', 'x': 20, 'y': 37}, {'kind': 'car_wreck', 'x': 34, 'y': 40}, {'kind': 'car_wreck', 'x': 46, 'y': 34}, {'kind': 'car_wreck', 'x': 52, 'y': 37},
+    {'kind': 'table', 'x': 41, 'y': 27}, {'kind': 'pump', 'x': 35, 'y': 28}, {'kind': 'car_wreck', 'x': 10, 'y': 34}, {'kind': 'car_wreck', 'x': 20, 'y': 37}, {'kind': 'car_wreck', 'x': 34, 'y': 40}, {'kind': 'car_wreck', 'x': 46, 'y': 34}, {'kind': 'car_wreck', 'x': 52, 'y': 37},
     {'kind': 'campfire', 'x': 10, 'y': 42}, {'kind': 'blanket', 'x': 8, 'y': 41}, {'kind': 'sign', 'x': 3, 'y': 29, 'rot': 1, 'id': 'rc_yd_curve'},
     {'kind': 'lamp_post', 'x': 29, 'y': 18}, {'kind': 'lamp_post', 'x': 44, 'y': 28}, {'kind': 'lamp_post', 'x': 52, 'y': 18},
     # B5c: the north track's foot, where the timber train for Sawtown leaves when Dorcas runs
@@ -502,6 +506,7 @@ npcs = [
     {'def': 'npc_rc_18', 'x': 58, 'y': 7, 'facing': 2},
     {'def': 'npc_rc_19', 'x': 49, 'y': 6, 'facing': 2, 'if': {'not': {'flag': 'rc_whitlock_gone'}}},
     {'def': 'npc_rc_08', 'x': 12, 'y': 42, 'facing': 1},
+    {'def': 'npc_sq_05', 'x': 41, 'y': 26, 'facing': 2, 'if': {'not': {'flag': 'rc_shares', 'eq': 'run'}}},   # the Winter Shares' table (P13)
 ]
 spawns = [
     {'id': 'start', 'x': 32, 'y': 32, 'facing': 0}, {'id': 'platform', 'x': 32, 'y': 32, 'facing': 0},

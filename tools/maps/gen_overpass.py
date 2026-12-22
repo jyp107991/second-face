@@ -156,6 +156,8 @@ overpass = {
         {'def': 'npc_rd_07', 'x': 43, 'y': 19, 'facing': 2},
         {'def': 'npc_sh_07', 'x': 34, 'y': 25, 'facing': 2, 'if': {'not': {'flag': 'teo_freed'}}},
         {'def': 'npc_rd_g1', 'x': 49, 'y': 26, 'facing': 3}, {'def': 'npc_rd_g2', 'x': 26, 'y': 28, 'facing': 0}, {'def': 'npc_rd_g3', 'x': 13, 'y': 21, 'facing': 1},
+        # Act 3: a Dog with a wedding coat to let out (side quest q_a3_table), until she has gone up the Line
+        {'def': 'npc_sq_26', 'x': 21, 'y': 27, 'facing': 1, 'if': {'all': [{'flag': 'a3_open'}, {'not': {'dead': 'npc_rd_05'}}, {'not': {'flag': 'a3_table', 'eq': 'away'}}]}},
         {'def': 'npc_rd_g4', 'x': 35, 'y': 6, 'facing': 2}, {'def': 'npc_rd_g5', 'x': 13, 'y': 11, 'facing': 2}, {'def': 'npc_rd_g6', 'x': 23, 'y': 6, 'facing': 2},
     ],
     'triggers': [
