@@ -71,7 +71,7 @@ namespace SecondFace.Game.UI
             var column = new VisualElement { name = "hud-column", pickingMode = PickingMode.Ignore };
             column.AddToClassList("sf-hud__column");
             column.Add(Objective);
-            Place = new PlaceCard(column);
+            Place = new PlaceCard(column, () => Party.childCount > 0 && Party.worldBound.height > 0f ? Party.worldBound.yMin : ui.Root.worldBound.yMax);
             area.Add(column);
 
             Compass = new Compass();

@@ -846,7 +846,7 @@ namespace SecondFace.Game.Play
                 }
                 if (asked) continue;
                 var body = _bodies.TryGetValue(u, out var b) ? b : null;
-                _portraits[u] = body != null ? Portraits.Of(body.gameObject) : null;
+                _portraits[u] = body != null ? FacePictures.Of(body.gameObject) : null;
                 asked = true;
             }
             // (placed from the camera's own view, not the window's pixels: a camera drawing to another size, a capture,

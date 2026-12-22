@@ -332,6 +332,7 @@ namespace SecondFace.Tests
                 Assert.That(tip.Root.worldBound.xMin, Is.GreaterThan(card.Root.worldBound.xMax), $"{width}: the tip beside the card");
                 Assert.That(tip.Root.worldBound.xMin, Is.GreaterThan(hud.Eye.worldBound.xMax), $"{width}: and beside the eye");
                 Assert.That(tip.Root.worldBound.yMin, Is.GreaterThan(hud.Compass.worldBound.yMax), $"{width}: under the compass");
+                Assert.That(tip.Root.worldBound.yMin, Is.GreaterThanOrEqualTo(note.yMax), $"{width}: and under the note");
                 Assert.That(note.xMin, Is.GreaterThan(hud.Objective.worldBound.xMax), $"{width}: the note beside the objective");
                 Assert.That(note.xMax, Is.LessThan(hud.Compass.worldBound.xMin), $"{width}: and beside the compass");
                 Assert.That(note.yMax, Is.LessThan(hud.Eye.worldBound.yMin + 1f), $"{width}: over the eye");
@@ -360,8 +361,8 @@ namespace SecondFace.Tests
         {
             var words = string.Join(" ", Enumerable.Repeat("The scale at the tower weighs light and everybody in the queue has known it since the spring.", 9));
             var def = JObject.Parse(@"{ ""id"": ""t_long"", ""start"": [ { ""node"": ""a"" } ], ""nodes"": { ""a"": { ""speaker"": ""npc_test"", ""text"": """ + words + @""", ""options"": [
-                { ""id"": ""one"", ""text"": ""Who weighs it?"", ""to"": ""b"" }, { ""id"": ""two"", ""text"": ""Who holds the key?"", ""to"": ""b"" }, { ""id"": ""three"", ""text"": ""And nobody has said so?"", ""to"": ""b"" }, { ""id"": ""four"", ""text"": ""I will look at it."", ""to"": ""b"" } ] },
-                ""b"": { ""speaker"": ""npc_test"", ""text"": ""Ask."", ""options"": [ { ""id"": ""end"", ""text"": ""Goodbye."", ""end"": true } ] } } }").ToObject<DialogueDef>();
+                { ""id"": ""one"", ""text"": ""Who weighs it?"", ""next"": ""b"" }, { ""id"": ""two"", ""text"": ""Who holds the key?"", ""next"": ""b"" }, { ""id"": ""three"", ""text"": ""And nobody has said so?"", ""next"": ""b"" }, { ""id"": ""four"", ""text"": ""I will look at it."", ""next"": ""b"" } ] },
+                ""b"": { ""speaker"": ""npc_test"", ""text"": ""Ask."", ""options"": [ { ""id"": ""end"", ""text"": ""Goodbye."", ""exit"": true } ] } } }").ToObject<DialogueDef>();
             _ui = Offscreen(1600, 720, out _rt);
             _ui.Root.Insert(0, World());
             var panel = _ui.Open(new DialoguePanel(new DialogueRunner(def, States.NewGame("shale", 0, 0)), _ => "Teller Vos") { CharsPerSecond = 0f });

@@ -193,7 +193,7 @@ export function apply(effects: Effect[] | undefined, g: GameState, host: LogicHo
     else if ('enlist' in e) {
       const defs = factionDefs();
       for (const out of enlist(g, defs, e.enlist, { rank: e.rank, cover: e.cover })) {
-        w.decisions.push({ id: `expelled_${out}_for_${e.enlist}`, text: `Joining ${defs[e.enlist].name} cost you your place with ${defs[out].name}.`, minutes: g.minutes });
+        w.decisions.push({ id: `expelled_${out}_for_${e.enlist}`, text: `Joining ${defs[e.enlist].name} cost me my place with ${defs[out].name}.`, minutes: g.minutes });
       }
       syncMembership(g, defs);
     } else if ('promote' in e) { setRank(g, factionDefs(), e.promote.faction, e.promote.rank); syncMembership(g, factionDefs()); }

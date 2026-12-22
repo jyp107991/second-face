@@ -228,7 +228,7 @@ namespace SecondFace.Game.Play
             for (var i = 0; i < set.Count; i++)
             {
                 var p = at + new Vector3(set[i].X, 0f, set[i].Z);
-                if (walkable != null) { if (NavMesh.SamplePosition(p, out var h, 1.5f, NavMesh.AllAreas)) p.y = h.position.y; }
+                if (walkable != null) { if (NavMesh.SamplePosition(p, out var h, 1.5f, NavMesh.AllAreas)) p = Flat(h.position, p) < PlaceNav.AgentRadius ? h.position : new Vector3(p.x, h.position.y, p.z); }
                 else p.y = marker != null ? at.y : stage.Ground(p, at.y);
                 var body = who[i] == "pc" ? Player(o.Years ?? 0, p, set[i].Yaw) : Person(who[i], p, set[i].Yaw, who.Count > 1);
                 if (body == null) { Debug.LogWarning($"ClosingPages: no body for {who[i]}"); continue; }
@@ -257,6 +257,8 @@ namespace SecondFace.Game.Play
             _making = null;
             Reveal();
         }
+
+        private static float Flat(Vector3 a, Vector3 b) => new Vector2(a.x - b.x, a.z - b.z).magnitude;
 
         /// <summary>The words may be read.</summary>
         private void Uphold()
