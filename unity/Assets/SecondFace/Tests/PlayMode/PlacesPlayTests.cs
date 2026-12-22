@@ -114,6 +114,8 @@ namespace SecondFace.Tests
             using var passes = ProfilerRecorder.StartNew(ProfilerCategory.Render, "SetPass Calls Count");
             using var tris = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Triangles Count");
             var csv = Path.Combine(ScreenshotTests.OutDir(), ruins ? "places_ruins.csv" : "places.csv");
+            var parts = Path.Combine(ScreenshotTests.OutDir(), ruins ? "places_ruins_parts.csv" : "places_parts.csv");
+            File.WriteAllText(parts, "map,view,without,draws,setpass,triangles\n");
             File.WriteAllText(csv, "place,map,kind,view,hour,draws,batches,setpass,triangles,seen_renderers,seen_submeshes,seen_triangles,seen_lights,nav_m2,nav_s,markers,unreached,prefab_mb,prefab_triangles,prefab_renderers,build_s\n");
 
             foreach (var id in ids)
@@ -184,6 +186,31 @@ namespace SecondFace.Tests
                             string N(double x) => x.ToString("0.##", CultureInfo.InvariantCulture);
                             File.AppendAllText(csv, string.Join(",", id, mapId, kind, v.Name, name, draws.LastValue, batches.LastValue, passes.LastValue, tris.LastValue, renderers, submeshes, triangles, lights,
                                 N(area), N(navS), markers.Count, unreached.Count, N((double?)made?["Bytes"] / 1048576.0 ?? 0), (int?)made?["Triangles"] ?? 0, (int?)made?["Renderers"] ?? 0, N((double?)made?["Seconds"] ?? 0)) + "\n");
+                            if (name != "noon") continue;
+                            // what the view's calls are made of: the same frame without each part of it in turn
+                            var sun = Object.FindObjectsByType<Light>(FindObjectsSortMode.None).Where(l => l.type == LightType.Directional).ToList();
+                            var terrains = Object.FindObjectsByType<Terrain>(FindObjectsSortMode.None);
+                            var its = place.GetComponentsInChildren<Renderer>().Where(r => r.enabled && !r.forceRenderingOff).ToList();
+                            var shadows = sun.Select(l => l.shadows).ToList();
+                            foreach (var (part, off, on) in new (string, Action, Action)[]
+                            {
+                                ("nothing", () => { }, () => { }),
+                                ("shadows", () => sun.ForEach(l => l.shadows = LightShadows.None), () => { for (var i = 0; i < sun.Count; i++) sun[i].shadows = shadows[i]; }),
+                                ("place", () => its.ForEach(r => r.forceRenderingOff = true), () => its.ForEach(r => r.forceRenderingOff = false)),
+                                ("scatter", () => streamer.Spawner.SetVisible(false), () => streamer.Spawner.SetVisible(!below)),
+                                ("details", () => { foreach (var t in terrains) t.drawTreesAndFoliage = false; }, () => { foreach (var t in terrains) t.drawTreesAndFoliage = true; }),
+                                ("ground", () => { foreach (var t in terrains) t.drawHeightmap = false; }, () => { foreach (var t in terrains) t.drawHeightmap = true; }),
+                            })
+                            {
+                                off();
+                                yield return null;
+                                Shot(cam, null);
+                                yield return null;
+                                File.AppendAllText(parts, string.Join(",", mapId, v.Name, part, draws.LastValue, passes.LastValue, tris.LastValue) + "\n");
+                                on();
+                            }
+                            yield return null; yield return null;
+                            File.AppendAllText(parts, string.Join(",", mapId, v.Name, "the picture", draws.LastValue, passes.LastValue, tris.LastValue) + "\n");
                         }
                     }
                     Debug.Log($"PlacesPlayTests: {mapId} ({id}, {kind}): {markers.Count} markers, {unreached.Count} not reached, {area:0} m² walkable, NavMesh in {navS:0.0} s");
@@ -295,7 +322,7 @@ namespace SecondFace.Tests
             tex.Apply();
             RenderTexture.active = active;
             RenderTexture.ReleaseTemporary(rt);
-            File.WriteAllBytes(Path.Combine(ScreenshotTests.OutDir(), name + ".jpg"), tex.EncodeToJPG(88));
+            if (name != null) File.WriteAllBytes(Path.Combine(ScreenshotTests.OutDir(), name + ".jpg"), tex.EncodeToJPG(88));
             Object.Destroy(tex);
         }
 
