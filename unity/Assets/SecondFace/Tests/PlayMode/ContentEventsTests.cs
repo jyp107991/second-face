@@ -225,6 +225,37 @@ namespace SecondFace.Tests
             Assert.That(wrong, Is.Empty);
         }
 
+        /// <summary>What a quest waits for is had on a page (bought, taken, fitted): the quest moves on as the page closes, not at the next
+        /// word with somebody.</summary>
+        [UnityTest, Timeout(1200000)]
+        public IEnumerator AQuestMovesOnAsThePageCloses()
+        {
+            Bootstrap boot = null;
+            yield return Boot(b => boot = b);
+            var walk = boot.Walkabout;
+            yield return Quiet(walk);
+            Registry.Quests["test_page"] = new SecondFace.Core.Quest.QuestDef
+            {
+                Id = "test_page", Title = "A splint", Act = "a1", Start = "seek",
+                Stages = new Dictionary<string, SecondFace.Core.Quest.StageDef>
+                {
+                    ["seek"] = new() { Journal = "Find one.", Next = new() { new() { If = JObject.Parse("{\"item\":\"c_splint\",\"count\":9}"), Stage = "had" } } },
+                    ["had"] = new() { Journal = "Found.", End = "done" },
+                },
+            };
+            _restore.Add(() => Registry.Quests.Remove("test_page"));
+            walk.Quests.QuestStart("test_page");
+            var pack = boot.OpenPack();
+            yield return null;
+            Assert.That(pack != null && pack.IsOpen, Is.True, "the pack is open");
+            SecondFace.Core.Inventory.Inv.AddItem(walk.Game.Pc.Inventory, new SecondFace.Core.Inventory.ItemInst { Def = "c_splint", Qty = 9 });
+            yield return null;
+            Assert.That(walk.Game.World.Quests["test_page"].Status, Is.EqualTo("active"), "with the page still open");
+            pack.Close();
+            yield return null;
+            Assert.That(walk.Game.World.Quests["test_page"].Status, Is.EqualTo("done"), "as the page closes");
+        }
+
         /// <summary>The place opens somebody's talk itself while the player is still on the way to them for a word (the outriders in
         /// Knock's square, 2026-12-22: their second page, "We're done talking", lay over the first): one page, and none again after it.
         /// And a page laid out again keeps the line being said in view.</summary>

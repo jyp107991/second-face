@@ -135,6 +135,16 @@ namespace SecondFace.Game.Play
             if (People != null) People.Refresh();
         }
 
+        /// <summary>The last page has closed and the player is on their feet again: what was bought, sold, used, dropped, taken or fitted on
+        /// it may be what a quest or somebody was waiting for (they stood still until the next word with anyone).</summary>
+        public void PagesClosed()
+        {
+            if (Game == null || Quests == null || Quests.G != Game || Walker == null || !Placed || Telling || Combat != null && Combat.Active) return;
+            Quests.Update();
+            if (Party != null) Party.Sync();
+            if (People != null) People.Refresh();
+        }
+
         /// <summary>The story moved on after a conversation or a fight: the quests, the places' people, a fight if anyone
         /// turned hostile.</summary>
         public void Settle()
