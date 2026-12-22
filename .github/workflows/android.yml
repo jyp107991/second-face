@@ -150,6 +150,15 @@ jobs:
             unzip -lv "$f" | awk '$1 ~ /^[0-9]+$/ && NF >= 8 { printf "%8.1f MB %s\n", $3 / 1048576, $8 }' | sort -rn | head -60
           done
 
+      # the release goes on no network, and the store and the player are told so (docs/STORE.md; Editor/Build/OfflineApp)
+      - name: What it asks the phone for
+        if: ${{ !inputs.development }}
+        run: |
+          find build -name '*.apk' | while read -r f; do
+            "$(ls -d /usr/local/lib/android/sdk/build-tools/* | sort -V | tail -1)/aapt2" dump badging "$f" | grep -E "^package|sdkVersion|targetSdk|uses-permission|native-code|application-label:|densities" | tee badging.txt
+            ! grep -E "android.permission.(INTERNET|ACCESS_NETWORK_STATE|ACCESS_WIFI_STATE)" badging.txt || { echo "::error::the app asks for the network"; exit 1; }
+          done
+
       - uses: actions/upload-artifact@v4
         with:
           name: SecondFace-Android-APK
