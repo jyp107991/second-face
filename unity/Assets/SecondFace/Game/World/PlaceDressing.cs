@@ -1,6 +1,7 @@
 using System;
 using System.Buffers;
 using System.Collections.Generic;
+using System.Linq;
 using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 using SecondFace.Core.World;
@@ -23,7 +24,7 @@ namespace SecondFace.Game.World
     {
         /// <summary>The things and their boxes as <see cref="PlaceDress"/> packs them.</summary>
         [HideInInspector] public byte[] Things = Array.Empty<byte>(), Boxes = Array.Empty<byte>();
-        public Material Solid, CutOut, Marks, Light, Shade;
+        public Material Solid, CutOut, Marks, MarksOn, Light, Shade;
         /// <summary>The parent of the cells: the NavMesh leaves out what is under it.</summary>
         public Transform Holder;
 
@@ -35,12 +36,12 @@ namespace SecondFace.Game.World
         private readonly Dictionary<(int, int), List<int>> _things = new();
         private readonly Dictionary<(int, int), Live> _live = new();
         private readonly List<(int, int)> _gone = new();
-        private Material[] _day, _night;
+        private Material[] _parts;
         private bool _lit, _shown = true;
         private float _next;
         private static readonly int NightId = Shader.PropertyToID("_SF_Night");
 
-        private sealed class Live { public Task<Build> Task; public GameObject Go; public Mesh Mesh; public MeshRenderer Renderer; }
+        private sealed class Live { public Task<Build> Task; public GameObject Go; public Mesh Mesh; public MeshRenderer Renderer; public Material[] Day, Night; }
 
         /// <summary>Everything about the focus stands (a picture may be taken).</summary>
         public bool Settled { get; private set; }
@@ -52,7 +53,7 @@ namespace SecondFace.Game.World
         {
             _interiors = GetComponentInParent<PlaceInteriors>(true);
             _whole = GetComponent<PlaceBuilding>();
-            _day = new[] { Solid, CutOut, Marks }; _night = new[] { Solid, CutOut, Marks, Light };
+            _parts = new[] { Solid, CutOut, Marks, MarksOn, Light };
             for (var k = 0; k < Things.Length / PlaceDress.ThingBytes; k++)
             {
                 var t = PlaceDress.Unpack(Things, k);
@@ -98,7 +99,7 @@ namespace SecondFace.Game.World
         private void Update()
         {
             var night = Shader.GetGlobalFloat(NightId) > 0.02f;
-            if (night != _lit) { _lit = night; foreach (var l in _live.Values) if (l.Renderer != null) l.Renderer.sharedMaterials = night ? _night : _day; }
+            if (night != _lit) { _lit = night; foreach (var l in _live.Values) if (l.Renderer != null) l.Renderer.sharedMaterials = night ? l.Night : l.Day; }
             // one cell a frame is handed to the graphics card
             foreach (var kv in _live)
             {
@@ -174,7 +175,7 @@ namespace SecondFace.Game.World
         };
 
         /// <summary>A cell worked out, in rented arrays.</summary>
-        private sealed class Build { public Vertex[] V; public int Nv; public int[] I; public int Ni; public int[] Starts = new int[5]; public Vector3 Min, Max; }
+        private sealed class Build { public Vertex[] V; public int Nv; public int[] I; public int Ni; public int[] Starts = new int[6]; public Vector3 Min, Max; }
 
         private static Build Make(byte[] bytes, List<int> list)
         {
@@ -205,8 +206,10 @@ namespace SecondFace.Game.World
             }
             Add(m.V, m.I); b.Starts[1] = ni;
             Add(m.CutV, m.CutI); b.Starts[2] = ni;
-            foreach (var q in m.Blots)
+            // the marks on the open ground, drawn with it before all that stands there; then those on decks and floors
+            for (var on = 0; on < 2; on++, b.Starts[2 + on] = ni) foreach (var q in m.Blots)
             {
+                if (q.Y < 0.05f != (on == 0)) continue;
                 float c = (float)Math.Cos(q.Yaw * Math.PI / 180), s = (float)Math.Sin(q.Yaw * Math.PI / 180); var cell = (int)q.Mark; var first = nv;
                 for (var k = 0; k < 4; k++)
                 {
@@ -220,7 +223,6 @@ namespace SecondFace.Game.World
                 }
                 foreach (var i in Quad) b.I[ni++] = first + i;
             }
-            b.Starts[3] = ni;
             foreach (var q in m.Pools)
             {
                 var first = nv;
@@ -232,7 +234,7 @@ namespace SecondFace.Game.World
                 }
                 foreach (var i in Box) b.I[ni++] = first + i;
             }
-            b.Starts[4] = ni;
+            b.Starts[5] = ni;
             return b;
         }
         private static readonly int[] Quad = { 0, 1, 2, 0, 2, 3 };
@@ -255,8 +257,11 @@ namespace SecondFace.Game.World
             mesh.SetIndexBufferParams(b.Ni, IndexFormat.UInt32);
             mesh.SetIndexBufferData(b.I, 0, 0, b.Ni, Quiet);
             var bounds = new Bounds(); bounds.SetMinMax(b.Min, b.Max);
-            mesh.subMeshCount = 4;
-            for (var s = 0; s < 4; s++) mesh.SetSubMesh(s, new SubMeshDescriptor(b.Starts[s], b.Starts[s + 1] - b.Starts[s]) { firstVertex = 0, vertexCount = b.Nv, bounds = bounds }, Quiet);
+            // (a part with nothing in it has no material to be drawn with; the light is the last)
+            var parts = Enumerable.Range(0, 5).Where(s => b.Starts[s + 1] > b.Starts[s]).ToArray();
+            l.Night = parts.Select(s => _parts[s]).ToArray(); l.Day = parts.Where(s => s < 4).Select(s => _parts[s]).ToArray();
+            mesh.subMeshCount = parts.Length;
+            for (var n = 0; n < parts.Length; n++) { var s = parts[n]; mesh.SetSubMesh(n, new SubMeshDescriptor(b.Starts[s], b.Starts[s + 1] - b.Starts[s]) { firstVertex = 0, vertexCount = b.Nv, bounds = bounds }, Quiet); }
             mesh.bounds = bounds;
             mesh.UploadMeshData(true);
             ArrayPool<Vertex>.Shared.Return(b.V); ArrayPool<int>.Shared.Return(b.I);
@@ -264,7 +269,7 @@ namespace SecondFace.Game.World
             go.transform.SetParent(Holder, false);
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
             var r = go.AddComponent<MeshRenderer>();
-            r.sharedMaterials = _lit ? _night : _day;
+            r.sharedMaterials = _lit ? l.Night : l.Day;
             r.shadowCastingMode = ShadowCastingMode.Off;
             r.lightProbeUsage = LightProbeUsage.Off; r.reflectionProbeUsage = ReflectionProbeUsage.BlendProbes;
             r.motionVectorGenerationMode = MotionVectorGenerationMode.ForceNoMotion;

@@ -20,7 +20,7 @@ namespace SecondFace.EditorTools
     {
         public const string DressDir = "Assets/SecondFace/Materials/Dress";
         public const string SlicesPath = DressDir + "/" + DressSlices.Name;
-        private static (Material Solid, Material Cut, Material Marks, Material Light, Material Shade)? _dress;
+        private static (Material Solid, Material Cut, Material Marks, Material MarksOn, Material Light, Material Shade)? _dress;
 
         /// <summary>A map's dressing under its layer of the place, and how worn its ground is; null when nothing is planned.</summary>
         private static PlaceDress Dressing(Transform parent, MapDef map, PlacePlan plan, string region, bool ruin, WorldLayout layout)
@@ -31,13 +31,13 @@ namespace SecondFace.EditorTools
             var on = parent.gameObject.AddComponent<PlaceDressing>();
             on.Things = PlaceDress.Pack(dress.Things.OrderBy(t => PlaceDress.CellOf(t.X, t.Z)).ToList());
             on.Boxes = PlaceDress.Pack(dress.Boxes());
-            on.Solid = m.Solid; on.CutOut = m.Cut; on.Marks = m.Marks; on.Light = m.Light; on.Shade = m.Shade;
+            on.Solid = m.Solid; on.CutOut = m.Cut; on.Marks = m.Marks; on.MarksOn = m.MarksOn; on.Light = m.Light; on.Shade = m.Shade;
             on.Holder = Child(parent, "dressing_cells");
             on.Holder.gameObject.AddComponent<NavMeshModifier>().ignoreFromBuild = true;
             return dress;
         }
 
-        private static (Material, Material, Material, Material, Material) DressMaterials()
+        private static (Material, Material, Material, Material, Material, Material) DressMaterials()
         {
             Directory.CreateDirectory(DressDir);
             DressSlices.Build(SlicesPath);
@@ -57,7 +57,8 @@ namespace SecondFace.EditorTools
             var cut = Mat("DressCut", "SecondFace/Dress"); cut.SetTexture("_Slices", slices); cut.SetFloat("_Cull", 0); cut.EnableKeyword("_CUT"); cut.SetFloat("_Cut", 1);
             cut.renderQueue = (int)UnityEngine.Rendering.RenderQueue.AlphaTest;
             var marks = Mat("DressMarks", "SecondFace/Dress Marks"); marks.SetTexture("_Sheet", AssetDatabase.LoadAssetAtPath<Texture2D>(DressTextures.Dir + "/marks.png"));
-            return (solid, cut, marks, Mat("DressLight", "SecondFace/Dress Light"), Mat("DressShade", "SecondFace/Shade"));
+            var on = Mat("DressMarksOn", "SecondFace/Dress Marks"); on.SetTexture("_Sheet", marks.GetTexture("_Sheet")); on.renderQueue = (int)UnityEngine.Rendering.RenderQueue.AlphaTest + 10;
+            return (solid, cut, marks, on, Mat("DressLight", "SecondFace/Dress Light"), Mat("DressShade", "SecondFace/Shade"));
         }
     }
 

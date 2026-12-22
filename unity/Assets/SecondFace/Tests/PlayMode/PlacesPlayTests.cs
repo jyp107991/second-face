@@ -112,6 +112,10 @@ namespace SecondFace.Tests
             if (ids.Count == 0) { Assert.Ignore("none of the places asked for is in this set"); yield break; }
             var wrong = new List<string>();
 #if UNITY_EDITOR
+            // the terrain, the roads, a place's ground, the marks on it, then all that stands there (from 2000 on)
+            var order = new[] { "SecondFace/Terrain/Lit", "SecondFace/Road", "SecondFace/Ground", "SecondFace/Dress Marks" }.Select(n => Shader.Find(n)).ToArray();
+            if (order.Any(q => q == null) || order.Zip(order.Skip(1), (a, b) => a.renderQueue < b.renderQueue).Any(q => !q) || order[^1].renderQueue >= 2000)
+                wrong.Add("the ground is not drawn between the terrain and what stands on it: " + string.Join(", ", order.Select(q => q == null ? "missing" : $"{q.name} {q.renderQueue}")));
             foreach (var name in new[] { "SecondFace/Ground", "SecondFace/Road", "SecondFace/Weathered", "SecondFace/City", "SecondFace/Dress", "SecondFace/Dress Marks", "SecondFace/Dress Light", "SecondFace/Shade" })
             {
                 var shader = Shader.Find(name);
@@ -195,6 +199,8 @@ namespace SecondFace.Tests
                     var yaw = to.sqrMagnitude > 16f ? Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg : 30f;
                     var views = new List<(string Name, Vector3 At, float Pitch, float Yaw, float Distance)> { ("arrival", arrive, 50f, yaw + 20f, 20f) };
                     if (!ruins) views.Add(("heart", heart, 55f, 30f, OrbitRig.MaxDistance));
+                    // (the farthest and steepest the player can look: no terrain through the place's ground)
+                    if (mapId is "shale" or "rc_fourways" or "orchard" or "nw_sawtown") views.Add(("far", heart, 62f, 30f, OrbitRig.MaxDistance));
                     foreach (var (hour, name) in ruins ? new[] { (12.0, "noon") } : new[] { (12.0, "noon"), (22.5, "night") })
                     {
                         clock.SetHour(hour); sky.Apply();

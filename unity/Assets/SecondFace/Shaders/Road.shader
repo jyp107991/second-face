@@ -17,7 +17,7 @@ Shader "SecondFace/Road"
     }
     SubShader
     {
-        Tags { "Queue" = "Geometry+450" "RenderType" = "Transparent" "RenderPipeline" = "UniversalPipeline" "IgnoreProjector" = "True" }
+        Tags { "Queue" = "Geometry-95" "RenderType" = "Transparent" "RenderPipeline" = "UniversalPipeline" "IgnoreProjector" = "True" }
 
         Pass
         {

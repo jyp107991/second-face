@@ -33,7 +33,9 @@ Shader "SecondFace/Ground"
     }
     SubShader
     {
-        Tags { "Queue" = "Geometry+450" "RenderType" = "Transparent" "RenderPipeline" = "UniversalPipeline" "IgnoreProjector" = "True" }
+        // straight after the terrain (Geometry-100) and the roads (-95), before all that stands on it: it is pulled towards the
+        // camera to clear the terrain, and drawn last it covered shoes, mats and sleepers up to 12 cm high
+        Tags { "Queue" = "Geometry-90" "RenderType" = "Transparent" "RenderPipeline" = "UniversalPipeline" "IgnoreProjector" = "True" }
 
         Pass
         {

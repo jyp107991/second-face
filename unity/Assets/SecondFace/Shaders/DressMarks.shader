@@ -9,7 +9,8 @@ Shader "SecondFace/Dress Marks"
     }
     SubShader
     {
-        Tags { "Queue" = "Geometry+460" "RenderType" = "Transparent" "RenderPipeline" = "UniversalPipeline" "IgnoreProjector" = "True" }
+        // (straight after the ground, as it is lifted; on decks and indoor floors a second material draws them late, not lifted)
+        Tags { "Queue" = "Geometry-85" "RenderType" = "Transparent" "RenderPipeline" = "UniversalPipeline" "IgnoreProjector" = "True" }
 
         Pass
         {
