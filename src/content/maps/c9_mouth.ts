@@ -987,7 +987,7 @@ export const c9_mouth: MapDef = {
       ]
     },
     rib_box: {
-      name: "Relay Box",
+      name: "Battery Box",
       items: [
         [
           "j_electronics",

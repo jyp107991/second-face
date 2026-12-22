@@ -38,7 +38,7 @@ namespace SecondFace.Game.UI
         private readonly Label _when, _quest, _line, _note;
         private readonly VisualElement _eyeFill;
         private IVisualElementScheduledItem _noteOff;
-        private readonly VisualElement _actions;
+        private readonly VisualElement _actions, _column;
         private readonly List<Member> _members = new();
         private Action _notebook, _map, _pack, _camp, _sneak, _menu;
 
@@ -70,6 +70,7 @@ namespace SecondFace.Game.UI
             // what there is to read stands in one column: the objective, and under it what the place says
             var column = new VisualElement { name = "hud-column", pickingMode = PickingMode.Ignore };
             column.AddToClassList("sf-hud__column");
+            _column = column;
             column.Add(Objective);
             Place = new PlaceCard(column, () => Party.childCount > 0 && Party.worldBound.height > 0f ? Party.worldBound.yMin : ui.Root.worldBound.yMax);
             area.Add(column);
@@ -140,12 +141,14 @@ namespace SecondFace.Game.UI
             return b;
         }
 
-        /// <summary>A fight is on: the walkabout's buttons and the eye give way to the fight's own (Combat's HUD); the
-        /// party and the objective stay.</summary>
+        /// <summary>A fight is on: the walkabout's buttons, the objective, what a place says and the eye give way to the fight's own
+        /// (Combat's HUD: the turn order stands where the objective did, which it covered until 2026-12-22); the party stays.</summary>
         public void Fighting(bool on)
         {
             _actions.style.display = on ? DisplayStyle.None : DisplayStyle.Flex;
+            _column.style.display = on ? DisplayStyle.None : DisplayStyle.Flex;
             if (on) Eye.style.display = DisplayStyle.None;
+            Root.EnableInClassList("sf-hud--fight", on);
             Fight = on;
         }
 

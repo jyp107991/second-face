@@ -717,7 +717,12 @@ combat.undo.ground	The ground did something: no undo
 combat.undo.dice	No undo
 combat.undo.away	No undo
 combat.undo.done	Walk taken back.
+combat.undo.note.ready	Unseen
+combat.undo.note.seen	Seen
+combat.undo.note.shot	Shot at
+combat.undo.note.late	Too late
 combat.hold.ends_turn	Ends the turn
+combat.none	None left
 combat.end_turn.ap_left	{0} AP left
 combat.end_turn.confirm	{0} AP left. Press End turn again to end it.
 combat.end.victory	Victory

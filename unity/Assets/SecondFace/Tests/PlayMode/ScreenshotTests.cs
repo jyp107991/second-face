@@ -115,16 +115,18 @@ namespace SecondFace.Tests
             var world = Read(rt);
             var prt = new RenderTexture(width, height, 24, RenderTextureFormat.ARGB32);
             prt.Create();
-            var was = ui.Panel.targetTexture;
+            var was = ui.Panel.targetTexture; var cleared = ui.Panel.clearColor; var clear = ui.Panel.colorClearValue;
             Texture2D over;
             // (given up on halfway it must not leave the interface drawn into the texture in every frame after)
             try
             {
+                // (wiped each frame: without it three frames lay over one another, and whatever moved stood twice in the picture)
+                ui.Panel.clearColor = true; ui.Panel.colorClearValue = Color.clear;
                 ui.Panel.targetTexture = prt;
                 for (var i = 0; i < 3; i++) yield return null;
                 over = Read(prt);
             }
-            finally { ui.Panel.targetTexture = was; }
+            finally { ui.Panel.targetTexture = was; ui.Panel.clearColor = cleared; ui.Panel.colorClearValue = clear; }
             var a = world.GetPixels32(); var b = over.GetPixels32();
             for (var i = 0; i < a.Length; i++)
             {
