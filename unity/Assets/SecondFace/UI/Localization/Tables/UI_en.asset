@@ -4168,6 +4168,18 @@ MonoBehaviour:
     m_Localized: "Before the fight"
     m_Metadata:
       m_Items: []
+  - m_Id: 6961751300358542
+    m_Localized: "You went down"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358543
+    m_Localized: "Before the fight"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358544
+    m_Localized: "How hard a fight is"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

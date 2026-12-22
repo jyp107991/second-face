@@ -233,7 +233,7 @@ export const d_kn_hatch: DialogueDef = {
     ask: { speaker: 'npc_c9_05', text: 'The panel lights again, briefly. "The welfare of the Cistern population is within tolerance. Variance is unchanged." Dark.', effects: [{ learn: 'mother_variance' }], options: [{ text: '(Step back.)', exit: true }] },
     closed: {
       speaker: 'narrator',
-      text: [{ if: { flag: 'kn_mother_opened' }, text: 'The tray is shut, scorched along one edge where the outriders put a boot to it. It opened out of turn once. It may never again.' }, { text: 'The tray is shut. The panel is dark. Seven days, MOTHER said. It is always seven days.' }],
+      text: [{ if: { flag: 'kn_mother_opened' }, text: 'The tray is shut, scorched along one edge where the outriders put a boot to it. It opened out of turn once. It may never again.' }, { if: { all: [{ quest: 'q_ch1_knock', stage: 'hatch' }, { not: { flag: 'kn_hatch_traded' } }] }, text: 'The panel is lit, and the tray stays shut. MOTHER gives nothing until there is wool to weigh, and this week\'s bale is still with Maud.' }, { text: 'The tray is shut. The panel is dark. Seven days, MOTHER said. It is always seven days.' }],
       options: [{ text: '(Leave it.)', exit: true }],
     },
     plea: {

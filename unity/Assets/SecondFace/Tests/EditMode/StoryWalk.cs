@@ -40,6 +40,13 @@ namespace SecondFace.Tests
         public bool Finished; public string Stopped; public int Steps;
         /// <summary>One who reaches for the gun every other time it can be reached for.</summary>
         public bool Violent;
+        /// <summary>One no check is ever met by: the least of every attribute, no skill to speak of, and nothing made of what they learn.</summary>
+        public bool Luckless;
+        /// <summary>One who walks away: out by the first way out of every conversation, twice, before they will hear it.</summary>
+        public bool Curt;
+        /// <summary>One with nothing in their purse, ever.</summary>
+        public bool Penniless;
+        private readonly Dictionary<string, int> _left = new();
         public readonly List<string> Trail = new();
         /// <summary>What the last round of the places did, for finding out why a story stands still.</summary>
         public readonly List<string> LastRound = new();
@@ -80,25 +87,34 @@ namespace SecondFace.Tests
         /// <summary>Plays until the closing pages end or nothing anywhere is left to do.</summary>
         public void Play(int maxSteps = 40000)
         {
+            if (Luckless)
+            {
+                foreach (var a in G.Pc.Sheet.BaseAttrs.Keys.ToList()) G.Pc.Sheet.BaseAttrs[a] = 1;
+                G.Pc.Sheet.Tagged.Clear();
+            }
             Arrive("cistern9", "c9_mouth");
-            var idle = 0;
+            _idle = 0;
             while (!Finished && Steps < maxSteps)
             {
                 var before = Fingerprint(); LastRound.Clear();
-                foreach (var (place, map) in Reachable(idle > 0))
+                foreach (var (place, map) in Reachable(_idle > 0))
                 {
                     if (Finished || Steps >= maxSteps) return;
                     if (map != Here.Map(G)) Arrive(place, map);
                     // (taken somewhere by what was said or stepped on: there first)
-                    for (var hops = 0; hops < 12 && !Finished; hops++) { var at = Here.Map(G); Look(); if (idle > 0 && !Finished && Here.Map(G) == at) { G.Minutes += 60 * 11; Settle(); Look(); } G.Minutes += 60 * 3; if (Here.Map(G) == at) break; }
+                    for (var hops = 0; hops < 12 && !Finished; hops++) { var at = Here.Map(G); Look(); for (var watch = 0; _idle > 0 && watch < 3 && !Finished && Here.Map(G) == at; watch++) { G.Minutes += 60 * 6; Settle(); Look(); } G.Minutes += 60 * 3; if (Here.Map(G) == at) break; }
                 }
                 // (a night here and there: some things are only there after dark)
                 G.Minutes += 60 * (5 + _r.Next(9));
                 Settle();
-                if (Fingerprint() == before) { if (++idle >= 6) { Stopped = "nothing left to do"; return; } } else idle = 0;
+                if (Fingerprint() == before) { if (++_idle >= 6) { Stopped = "nothing left to do"; return; } } else _idle = 0;
             }
             if (!Finished) Stopped = "too long";
         }
+
+        /// <summary>Rounds of everywhere in which nothing went on: from the first, one looks at every hour of the day (some of the story waits
+        /// for the night), and at everything that can happen again.</summary>
+        private int _idle;
 
         private string Fingerprint() => $"{G.Flags.Count}|{G.World.Knowledge.Count}|{G.World.Visited.Count}|{G.World.Quests.Count}|{string.Join(",", G.World.Quests.Values.Select(q => q.Stage + q.Status))}";
 
@@ -204,7 +220,7 @@ namespace SecondFace.Tests
                 if (Finished || Here.Map(G) != map.Id) return;
                 var key = map.Id + "/" + t.Id;
                 if (t.Once != false && _fired.Contains(key) || !Logic.Test(t.If, G)) continue;
-                if (t.Once == false && _fired.Contains(key) && _r.Next(3) > 0) continue;
+                if (t.Once == false && _fired.Contains(key) && _idle == 0 && _r.Next(3) > 0) continue;
                 _fired.Add(key); Words(t.Text);
                 Count("places", () => Logic.Apply(t.Effects, G, Q)); Settle();
             }
@@ -220,7 +236,7 @@ namespace SecondFace.Tests
                 });
             }
             // (somebody who plays buys and sells: the purse the economy simulation gives, near enough)
-            G.Pc.Inventory.Tolls = Math.Max(G.Pc.Inventory.Tolls, 60 + 25 * G.Pc.Sheet.Level);
+            G.Pc.Inventory.Tolls = Penniless ? 0 : Math.Max(G.Pc.Inventory.Tolls, 60 + 25 * G.Pc.Sheet.Level);
             Settle();
             // (papers carried are read)
             foreach (var i in G.Pc.Inventory.Items.ToList()) if (Items.Has(i.Def) && Items.Def(i.Def).Read is string page && page != "") { if (Finished || Here.Map(G) != map.Id) return; Talk(page); }
@@ -261,6 +277,9 @@ namespace SecondFace.Tests
             Count("talk", () => r = new DialogueRunner(def, G, Q));
             if (r.Ended) return false;
             Now.Talks++; LastRound.Add(tree);
+            _left.TryGetValue(tree, out var left);
+            var curt = Curt && left < 2;
+            if (curt) _left[tree] = left + 1;
             for (var step = 0; step < 80 && !r.Ended && !Finished; step++)
             {
                 Steps++;
@@ -279,6 +298,7 @@ namespace SecondFace.Tests
                 var blows = pick.Where(o => Blows(def, r.Node, o)).ToList();
                 if (blows.Count > 0 && blows.Count < pick.Count) pick = _r.Next(Violent ? 2 : 12) == 0 ? blows : pick.Except(blows).ToList();
                 var met = pick.Where(o => o.CheckLabel != "" && o.CheckMet).ToList(); if (met.Count > 0 && _r.Next(3) > 0) pick = met;
+                if (curt && open.Any(o => o.Exit)) pick = open.Where(o => o.Exit).ToList();
                 var c = pick[_r.Next(pick.Count)];
                 if (tree == Environment.GetEnvironmentVariable("PACE_TREE")) LastRound.Add($"[{r.Node}: {string.Join(" ", v.Options.Select(o => o.Id + (o.Seen ? "" : "*") + (o.Locked ? "!" : "") + (o.Exit ? "x" : "")))} => {c.Id}]");
                 if (!c.Seen) Words(c.Text);
@@ -366,6 +386,7 @@ namespace SecondFace.Tests
         private void Spend()
         {
             var s = G.Pc.Sheet;
+            if (Luckless) return;
             for (var guard = 0; s.UnspentSkill > 0 && guard < 400; guard++)
             {
                 var k = _tags.OrderBy(t => s.SkillBought.TryGetValue(t, out var b) ? b : 0).FirstOrDefault(t => Sheet.Skill(s, t) < 95);

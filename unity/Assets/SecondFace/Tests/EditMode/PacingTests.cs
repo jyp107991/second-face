@@ -35,6 +35,22 @@ namespace SecondFace.Tests
 
         private static int Middle(List<int> v) => v.OrderBy(x => x).ElementAt(v.Count / 2);
 
+        /// <summary>The people a tester plays (docs/QA.md, pass two), each to the story's end: one no check is ever met by, one who walks
+        /// away from everybody twice before listening, one who never has a coin, one who goes for a weapon, and all of it in one.</summary>
+        [Test]
+        public void NobodysTemperOrPurseLeavesTheStoryWithNoWayOn([Values("luckless", "curt", "penniless", "violent", "worst")] string who, [Values(1, 2, 3)] int seed)
+        {
+            ContentFixture.Db();
+            var builds = ContentFixture.Db().Table("builds")["reference"].OfType<JObject>().ToList();
+            var all = who == "worst";
+            var w = new StoryWalk(900 + seed * 7, builds[seed % builds.Count]) { Luckless = all || who == "luckless", Curt = all || who == "curt", Penniless = all || who == "penniless", Violent = all || who == "violent" };
+            w.Play(120000);
+            string Open() => string.Join(", ", w.G.World.Quests.Where(q => q.Value.Status == "active").Select(q => $"{q.Key}.{q.Value.Stage}").Take(30));
+            TestContext.Out.WriteLine($"{who}/{seed}: {(w.Finished ? "finished" : w.Stopped)} level {w.G.Pc.Sheet.Level} steps {w.Steps} stuck {w.Stuck}");
+            Assert.That(w.Stuck, Is.Null, "a conversation with no way out");
+            Assert.That(w.Finished, Is.True, $"{who}: {w.Stopped}; open: {Open()}");
+        }
+
         [Test]
         public void TheStoryPlaysToItsEnd()
         {

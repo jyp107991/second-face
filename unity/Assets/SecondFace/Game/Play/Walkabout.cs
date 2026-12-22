@@ -539,6 +539,10 @@ namespace SecondFace.Game.Play
             if (Walker != null) Walker.Sneak(!Walker.Sneaking);
         }
 
+        private readonly Dictionary<string, Interactable> _things = new();
+        /// <summary>One of a map's things to look at or to open, by its key there (null: not standing in the world now).</summary>
+        public Interactable Thing(string map, string key) => map != null && key != null && _things.TryGetValue(map + "/" + key, out var it) && it != null && it.isActiveAndEnabled ? it : null;
+
         /// <summary>The place's things (P6.1): its containers open (a lock first), its talking props say their piece, its
         /// fires are somewhere to camp.</summary>
         private void Equip(GameObject place, string placeId)
@@ -565,6 +569,7 @@ namespace SecondFace.Game.Play
                 }
                 var it = Interactable.Add(m.gameObject, m.Id, title, 0.5f, 1.2f, verb);
                 it.Chosen += (thing, v) => StartCoroutine(Use(thing, v, map?.Id ?? placeId, map));
+                if (verb is "look" or "open") _things[(map?.Id ?? placeId) + "/" + m.Id] = it;
                 n++;
             }
             _equipped[place] = n;

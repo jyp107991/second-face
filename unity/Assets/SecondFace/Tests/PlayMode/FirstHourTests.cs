@@ -190,6 +190,7 @@ namespace SecondFace.Tests
             var things = Things().Where(i => !_tried.Contains(i.Id)).ToList();
             // someone the compass points at
             if (_boot.HudState?.Bearing != null && objective?.At?.Npc is { } npc && Walk.People?.Of(npc) is { } who && who.GetComponent<Interactable>() is { } p && !_tried.Contains(p.Id)) return new Lead { It = p, Why = "the compass" };
+            if (_boot.HudState?.Bearing != null && objective?.At is { Thing: { } thing } at && Walk.Thing(at.Map, thing) is { } t && !_tried.Contains(t.Id)) return new Lead { It = t, Why = "the compass" };
             // something or someone the objective names
             var named = Words(objective?.Text).ToHashSet();
             var best = things.Select(i => (i, n: Words(i.Title).Count(named.Contains))).Where(x => x.n > 0).OrderByDescending(x => x.n).FirstOrDefault();

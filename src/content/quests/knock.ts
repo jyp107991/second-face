@@ -14,6 +14,7 @@ export const q_ch1_knock: QuestDef = {
     hatch: {
       journal: 'Hatch day at Knock. Once a week MOTHER opens the drop-hatch beside the Cistern\'s door: our wool and our letters in, the Cistern\'s water, medicine and letters out. Maud wants it done before the factor at the toll stand starts sniffing about.',
       objectives: [
+        { id: 'wool', text: 'Get this week\'s wool from Maud', done: { any: [{ flag: 'kn_maud_woke' }, { flag: 'kn_hatch_traded' }] } },
         { id: 'trade', text: 'Trade Knock\'s wool at the hatch', done: { flag: 'kn_hatch_traded' } },
         { id: 'post', text: 'Bring the Cistern\'s post back to Maud', done: { flag: 'kn_post_done' } },
         { id: 'tamsin', text: 'Talk to Tamsin at the Grille', done: { flag: 'kn_tamsin_morning' }, optional: true },
