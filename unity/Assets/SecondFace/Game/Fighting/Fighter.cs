@@ -103,6 +103,7 @@ namespace SecondFace.Game.Fighting
         private float _standW;
         private bool _standSlow;
         private bool _thighsOnSpine;
+        private StanceWidth _width;
         /// <summary>The whole-body state playing (or being crossfaded into) on the fight's layer.</summary>
         public string Current { get; private set; }
 
@@ -128,6 +129,10 @@ namespace SecondFace.Game.Fighting
         /// humanScale x the animator's lossy scale over the row's humanScale (P7).</summary>
         public Vector3 AnchorAt { get; private set; }
         public double AnchorFacing { get; private set; } = double.NaN;
+        /// <summary>The way the play's path runs from the anchor (degrees): the facing, and behind a long gun the turn its feet stand in
+        /// (<see cref="LongGunStance.Path"/>). The body keeps the facing.</summary>
+        public double AnchorWay => AnchorFacing + _anchorTurn;
+        private double _anchorTurn;
         public float AnchorScale { get; private set; } = 1f;
         /// <summary>Who gave the anchor: "logic" (the battle), "body" (the body's own as the play began).</summary>
         public string AnchorBy { get; private set; }
@@ -303,7 +308,8 @@ namespace SecondFace.Game.Fighting
             first.Fighter = this;
             // RF after the turn onto the actor (-30), before every pass that plants or solves the legs (B107; a fighter made
             // without the people's foot plant gets it here)
-            if (GetComponent<StanceWidth>() == null) gameObject.AddComponent<StanceWidth>();
+            _width = GetComponent<StanceWidth>();
+            if (_width == null) _width = gameObject.AddComponent<StanceWidth>();
             _spine = _a.GetBoneTransform(HumanBodyBones.Spine);
             _chest = _a.GetBoneTransform(HumanBodyBones.UpperChest) ?? _a.GetBoneTransform(HumanBodyBones.Chest) ?? _spine;
             _head = _a.GetBoneTransform(HumanBodyBones.Head);
@@ -532,7 +538,7 @@ namespace SecondFace.Game.Fighting
         {
             if (!Ready || s == null || _a == null || !_a.isActiveAndEnabled) return false;
             var layer = s.Layer == CombatMotion.ArmsLayer ? _armsLayer : _full;
-            var f = Mathf.Max(0f, fade ?? s.Fade);
+            var f = Mathf.Max(0f, fade ?? HitFade(s, from ?? s.From));
             _a.SetInteger(ArmsId, (int)Held.Arms);
             _a.SetBool(CrouchId, Crouched);
             if (!restart && Is(state) && s.Loop) { Bring(layer, f); return true; }
@@ -548,6 +554,35 @@ namespace SecondFace.Game.Fighting
                 _rootAsked = RootRow(s, state, out _rootCut) ? _plays : -1; _rootState = state; _rootAskedAt = Now;
             }
             else { Carrying = state; _askedArms = Time.frameCount; }
+            return true;
+        }
+
+        /// <summary>A hit's fade behind a long gun, by how far the hips stand from its start now (<see cref="LongGunStance.HitFade"/>); any other
+        /// play's: its own.</summary>
+        private float HitFade(MotionState s, float at)
+        {
+            if (_gunW <= 0f || _fullW < 0.5f || LongGunStance.HitRise(s) <= 0.0 || Set == null || !HipLine(s, at, out var to)) return s.Fade;
+            var info = _a.GetCurrentAnimatorStateInfo(_full);
+            if (!HipLine(info, out var now)) return s.Fade;
+            if (_a.IsInTransition(_full) && HipLine(_a.GetNextAnimatorStateInfo(_full), out var next))
+                now += Mathf.DeltaAngle(now, next) * Mathf.Clamp01(_a.GetAnimatorTransitionInfo(_full).normalizedTime);
+            return (float)LongGunStance.HitFade(s, Mathf.DeltaAngle(now, to));
+        }
+
+        private bool HipLine(AnimatorStateInfo info, out float deg)
+        {
+            deg = 0f;
+            return Names.TryGetValue(info.shortNameHash, out var n) && HipLine(CombatMotion.State(n), info.loop ? info.normalizedTime - Mathf.Floor(info.normalizedTime) : Mathf.Clamp01(info.normalizedTime), out deg);
+        }
+
+        /// <summary>The way a state stands the hip joints' line at its normalized time (degrees about up in the root's frame, + clockwise from
+        /// above), the turn behind a long gun on it; false: no hip joints baked.</summary>
+        private bool HipLine(MotionState s, float t, out float deg)
+        {
+            deg = 0f;
+            if (s == null || !Set.HipsOf(s.ClipFor(Female), _skel, t, out var l, out var r)) return false;
+            LongGunStance.Of(s, Female, _thighsOnSpine, t, out var yaw, out var line, out _);
+            deg = Mathf.Atan2(-(r.z - l.z), r.x - l.x) * Mathf.Rad2Deg + (float)(yaw + line) * Smooth(_gunW);
             return true;
         }
 
@@ -937,7 +972,8 @@ namespace SecondFace.Game.Fighting
                 if (AnchorRow == null) { AppliedNoRow++; Debug.LogWarning($"Fighter: {name} {now} ({clip}) applies its root with no path row: its root from the animator's deltas"); }
                 AnchorScale = AnchorRow != null ? (float)(_a.humanScale * _a.transform.lossyScale.y / AnchorRow.HumanScale) : 1f;
                 AnchorAt = Body != null ? Body.position : transform.position;
-                AnchorFacing = (Body != null ? Body.eulerAngles.y : transform.eulerAngles.y) + LongGunStance.Path(Held.Arms, CombatMotion.State(now));
+                AnchorFacing = Body != null ? Body.eulerAngles.y : transform.eulerAngles.y;
+                _anchorTurn = LongGunStance.Path(Held.Arms, CombatMotion.State(now));
                 AnchorBy = "body";
                 _anchored = AnchorRow != null;
                 // (the agent stays off for the play: the body follows the clip, never the agent)
@@ -959,7 +995,7 @@ namespace SecondFace.Game.Fighting
         {
             if (!_anchored) return;
             // (behind a long gun the way turns with the pose, as the battle's own end does: Battle.OrderPlay)
-            AnchorAt = at; AnchorFacing = facing + LongGunStance.Path(Held.Arms, CombatMotion.State(_applied)); AnchorBy = "logic";
+            AnchorAt = at; AnchorFacing = facing; _anchorTurn = LongGunStance.Path(Held.Arms, CombatMotion.State(_applied)); AnchorBy = "logic";
         }
 
         /// <summary>(A1, Q1 ruled 2026-12-03 20:45Z) The play under way keeps the body where it stands: a root-applying play the battle did not
@@ -1069,7 +1105,7 @@ namespace SecondFace.Game.Fighting
             yaw = double.NaN;
             if (AnchorRow == null) return AnchorAt;
             AnchorRow.At(t, out var px, out var pz, out var py);
-            double k = AnchorScale, a = AnchorFacing * (System.Math.PI / 180.0), c = System.Math.Cos(a), sn = System.Math.Sin(a), dx = px * k, dz = pz * k;
+            double k = AnchorScale, a = AnchorWay * (System.Math.PI / 180.0), c = System.Math.Cos(a), sn = System.Math.Sin(a), dx = px * k, dz = pz * k;
             if (AnchorRow.Turns) yaw = AnchorFacing + py;
             return new Vector3((float)(AnchorAt.x + dx * c + dz * sn), AnchorAt.y, (float)(AnchorAt.z - dx * sn + dz * c));
         }
@@ -1278,6 +1314,9 @@ namespace SecondFace.Game.Fighting
         /// above), and of the hip joints' line under the held chest.</summary>
         public float StandYaw { get; private set; }
         public float StandHips { get; private set; }
+        /// <summary>The share of <see cref="StandYaw"/> the feet take (degrees), and how far the hips came down for the legs' reach (m).</summary>
+        public float StandFeet { get; private set; }
+        public float StandDrop { get; private set; }
         /// <summary>By how much the hips' and the trunk's share of the stance is ahead of (+) or behind (-) the layer's: a walk's start and end.</summary>
         public float StandLate { get; private set; }
 
@@ -1296,21 +1335,21 @@ namespace SecondFace.Game.Fighting
             if (_hips != null && _footL != null && _footR != null)
                 _clipUnder = new Vector2(Flat(_footL.position - _hips.position).magnitude, Flat(_footR.position - _hips.position).magnitude);
             if (RecordAnimatorKnees) { AnimatorKnees = _clipKnees; AnimatorKneesFrame = Time.frameCount; }
-            TurnAngle = 0f; TurnShift = Vector3.zero; TurnRot = TurnThighL = TurnThighR = Quaternion.identity; TurnThighs = 0f; StandYaw = StandHips = StandLate = 0f;
+            TurnAngle = 0f; TurnShift = Vector3.zero; TurnRot = TurnThighL = TurnThighR = Quaternion.identity; TurnThighs = 0f; StandYaw = StandHips = StandLate = StandFeet = StandDrop = 0f;
             if (!BonesWritten) return;   // (H5: no pose written this frame to turn)
             if (!Ready || _a == null || !_a.enabled || _hips == null || Set == null || _skel == null || _full < 0) return;
             var w = Smooth(_fullW);
             var late = Smooth(_standW) - w;   // (the hips and the trunk behind, or ahead of, the layer: a walk's start and end)
             if (w <= 0.001f && late <= 0.001f) return;
             TurnOf(_a.GetCurrentAnimatorStateInfo(_full), out var hips, out var tl, out var tr, out var shift);
-            StanceOf(_a.GetCurrentAnimatorStateInfo(_full), out var yaw, out var line);
+            StanceOf(_a.GetCurrentAnimatorStateInfo(_full), out var yaw, out var line, out var feet);
             var own = Mathf.Abs(late) > 0.001f ? OwnHips(_a.GetCurrentAnimatorStateInfo(_full)) : 0f;
             if (_a.IsInTransition(_full))
             {
                 TurnOf(_a.GetNextAnimatorStateInfo(_full), out var hn, out var ln, out var rn, out var sn);
-                StanceOf(_a.GetNextAnimatorStateInfo(_full), out var yn, out var jn);
+                StanceOf(_a.GetNextAnimatorStateInfo(_full), out var yn, out var jn, out var fn);
                 var k = Mathf.Clamp01(_a.GetAnimatorTransitionInfo(_full).normalizedTime);
-                yaw = Mathf.Lerp(yaw, yn, k); line = Mathf.Lerp(line, jn, k);
+                yaw = Mathf.Lerp(yaw, yn, k); line = Mathf.Lerp(line, jn, k); feet = Mathf.Lerp(feet, fn, k);
                 if (Mathf.Abs(late) > 0.001f) own = Mathf.Lerp(own, OwnHips(_a.GetNextAnimatorStateInfo(_full)), k);
                 hips = Quaternion.Slerp(hips, hn, k); tl = Quaternion.Slerp(tl, ln, k); tr = Quaternion.Slerp(tr, rn, k); shift = Vector3.Lerp(shift, sn, k);
             }
@@ -1320,25 +1359,21 @@ namespace SecondFace.Game.Fighting
             // (the hips first, every bone under them with it; then each thigh about its own joint)
             _hips.rotation = rr * hips * ir * _hips.rotation;
             float trunk = yaw * late, pelvis = (yaw + line + own) * late;
-            yaw *= w; line *= w;
-            // (behind a long gun: the hip joints' line put back on the actor's, under a chest and thighs that keep the turn they have)
-            if (Mathf.Abs(line) > 0.001f && _chest != null && _upL != null && _upR != null)
-            {
-                var chest = _chest.rotation; var thL = _upL.rotation; var thR = _upR.rotation;
-                _hips.rotation = Quaternion.AngleAxis(line, root.up) * _hips.rotation;
-                _chest.rotation = chest; _upL.rotation = thL; _upR.rotation = thR;
-            }
+            yaw *= w; line *= w; feet *= w;
             if (_upL != null) _upL.rotation = rr * tl * ir * _upL.rotation;
             if (_upR != null) _upR.rotation = rr * tr * ir * _upR.rotation;
             var move = root.TransformVector(shift);
             _hips.position += move;
-            // (and the finished pose turned whole about the body's root: the feet, the trunk and the arms as one)
-            if (Mathf.Abs(yaw) > 0.001f)
+            // (behind a long gun, on main's finished stance, its width first: the feet's share of the turn on the whole body about its root, then
+            // the rest of it, and the hip joints' line put back on the actor's, over the standing feet)
+            if ((Mathf.Abs(yaw) > 0.001f || Mathf.Abs(line) > 0.001f) && _width != null && _width.isActiveAndEnabled) _width.Run();
+            if (Mathf.Abs(feet) > 0.001f)
             {
-                var q = Quaternion.AngleAxis(yaw, root.up);
+                var q = Quaternion.AngleAxis(feet, root.up);
                 _hips.position = root.position + q * (_hips.position - root.position);
                 _hips.rotation = q * _hips.rotation;
             }
+            OverTheFeet(yaw - feet + line, yaw - feet, root.up);
             // (a walk's start and end: the hips and the trunk stand where two steps have brought them, the legs where the layer has: turned with
             // the whole pose, a walking foot would travel 11 degrees off the way the body goes and slide)
             if (Mathf.Abs(pelvis) > 0.001f && _chest != null && _upL != null && _upR != null)
@@ -1347,19 +1382,46 @@ namespace SecondFace.Game.Fighting
                 _hips.rotation = Quaternion.AngleAxis(pelvis, root.up) * _hips.rotation;
                 _chest.rotation = Quaternion.AngleAxis(trunk, root.up) * chest; _upL.rotation = thL; _upR.rotation = thR;
             }
-            StandYaw = yaw; StandHips = line; StandLate = late;
+            StandYaw = yaw; StandHips = line; StandLate = late; StandFeet = feet;
             TurnAngle = Quaternion.Angle(Quaternion.identity, hips); TurnShift = move; TurnRot = hips; TurnThighL = tl; TurnThighR = tr;
             TurnThighs = Mathf.Max(Quaternion.Angle(Quaternion.identity, tl), Quaternion.Angle(Quaternion.identity, tr));
         }
 
 
-        /// <summary>The turn behind a long gun in a state now (<see cref="LongGunStance.Of"/>), by the share of the gun in hand.</summary>
-        private void StanceOf(AnimatorStateInfo info, out float yaw, out float line)
+        /// <summary>The hips turned <paramref name="pelvis"/> and the chest <paramref name="trunk"/> degrees about up over the feet where they
+        /// stand: about the middle of the hip joints, each leg then solved onto its own ankle in its own bend, the feet's turn kept; the hips
+        /// come down where a leg would else be drawn past the straightest it was (0.1 cm at most on the ready's stance).</summary>
+        private void OverTheFeet(float pelvis, float trunk, Vector3 up)
         {
-            yaw = line = 0f;
+            if ((Mathf.Abs(pelvis) <= 0.001f && Mathf.Abs(trunk) <= 0.001f) || _chest == null || _upL == null || _upR == null || _loL == null || _loR == null || _footL == null || _footR == null) return;
+            Vector3 aL = _footL.position, aR = _footR.position, mid = (_upL.position + _upR.position) * 0.5f;
+            Quaternion fL = _footL.rotation, fR = _footR.rotation, tL = _upL.rotation, tR = _upR.rotation, chest = _chest.rotation;
+            float sL = Vector3.Distance(_upL.position, aL), sR = Vector3.Distance(_upR.position, aR);
+            _hips.rotation = Quaternion.AngleAxis(pelvis, up) * _hips.rotation;
+            _hips.position += mid - (_upL.position + _upR.position) * 0.5f;
+            _chest.rotation = Quaternion.AngleAxis(trunk, up) * chest;
+            _upL.rotation = tL; _upR.rotation = tR;
+            StandDrop = Mathf.Max(Down(_upL, _loL, _footL, aL, sL), Down(_upR, _loR, _footR, aR, sR));
+            _hips.position -= up * StandDrop;
+            TwoBone.Solve(_upL, _loL, _footL, aL, 1f, TwoBone.OwnBend(_upL, _loL, _footL, aL));
+            TwoBone.Solve(_upR, _loR, _footR, aR, 1f, TwoBone.OwnBend(_upR, _loR, _footR, aR));
+            _footL.rotation = fL; _footR.rotation = fR;
+
+            float Down(Transform hip, Transform knee, Transform foot, Vector3 ankle, float was)
+            {
+                var most = Mathf.Max(was, 0.9995f * (Vector3.Distance(hip.position, knee.position) + Vector3.Distance(knee.position, foot.position)));
+                var to = hip.position - ankle; var h = Vector3.Dot(to, up); var flat = (to - up * h).sqrMagnitude;
+                return to.magnitude <= most ? 0f : Mathf.Max(0f, h - Mathf.Sqrt(Mathf.Max(0f, most * most - flat)));
+            }
+        }
+
+        /// <summary>The turn behind a long gun in a state now (<see cref="LongGunStance.Of"/>), by the share of the gun in hand.</summary>
+        private void StanceOf(AnimatorStateInfo info, out float yaw, out float line, out float feet)
+        {
+            yaw = line = feet = 0f;
             if (_gunW <= 0f || !Names.TryGetValue(info.shortNameHash, out var name)) return;
-            LongGunStance.Of(CombatMotion.State(name), Female, _thighsOnSpine, info.loop ? info.normalizedTime - Mathf.Floor(info.normalizedTime) : Mathf.Clamp01(info.normalizedTime), out var y, out var h);
-            yaw = (float)y * Smooth(_gunW); line = (float)h * Smooth(_gunW);
+            LongGunStance.Of(CombatMotion.State(name), Female, _thighsOnSpine, info.loop ? info.normalizedTime - Mathf.Floor(info.normalizedTime) : Mathf.Clamp01(info.normalizedTime), out var y, out var h, out var ft);
+            var g = Smooth(_gunW); yaw = (float)y * g; line = (float)h * g; feet = (float)ft * g;
         }
 
         /// <summary>How far the ready's own clip stands its hip joints' line round (degrees about up, + clockwise from above; the trunk stands
@@ -1373,33 +1435,19 @@ namespace SecondFace.Game.Fighting
         }
 
         /// <summary>Two baked points of a clip (the ankles, <see cref="CombatSet.PlantOf"/>, or the hip joints, <see cref="CombatSet.HipsOf"/>; the
-        /// root's frame) where the turn behind a long gun puts them: each with its hip joint, about the middle of the two (an ankle,
-        /// <paramref name="ankles"/>, then as far across the turned hip line as the baked one stands across its own: <see cref="StanceWidth"/>
-        /// runs on the pose so turned), then with the whole pose.</summary>
+        /// root's frame) where the turn behind a long gun puts them: the ankles by the feet's share alone, about the root; the hip joints by the
+        /// rest and the hip line's too, about the middle of the two.</summary>
         private void Stood(MotionState s, float t, ref Vector3 left, ref Vector3 right, bool ankles)
         {
             if (_gunW <= 0f || s == null) return;
-            LongGunStance.Of(s, Female, _thighsOnSpine, t, out var yaw, out var line);
+            LongGunStance.Of(s, Female, _thighsOnSpine, t, out var yaw, out var line, out var feet);
             var g = Smooth(_gunW);
-            if (Set.HipsOf(s.ClipFor(Female), _skel, t, out var hl, out var hr))
+            if (!ankles)
             {
-                var mid = (hl + hr) * 0.5f; var h = Quaternion.AngleAxis((float)line * g, Vector3.up);
-                Vector3 l = mid + h * (hl - mid), r = mid + h * (hr - mid);
-                if (ankles)
-                {
-                    var e = hl - hr; e.y = 0f; e.Normalize();
-                    left = Across(left - hl, l, Vector3.Dot(left - mid, e)); right = Across(right - hr, r, Vector3.Dot(right - mid, e));
-                    // (StanceWidth.Turn on a baked leg: the across part to the goal, the fore-aft part and the reach about it kept)
-                    Vector3 Across(Vector3 leg, Vector3 hip, float goal)
-                    {
-                        var x = h * e; var ahead = Vector3.Cross(Vector3.up, x);
-                        float x0 = Vector3.Dot(leg, x), reach = Mathf.Sqrt(x0 * x0 + leg.y * leg.y), at = Mathf.Clamp(goal - Vector3.Dot(hip - mid, x), -StanceWidth.Reach * reach, StanceWidth.Reach * reach);
-                        return hip + ahead * Vector3.Dot(leg, ahead) + x * at + Vector3.down * Mathf.Sqrt(Mathf.Max(0f, reach * reach - at * at));
-                    }
-                }
-                else { left = l; right = r; }
+                var mid = (left + right) * 0.5f; var h = Quaternion.AngleAxis((float)(yaw - feet + line) * g, Vector3.up);
+                left = mid + h * (left - mid); right = mid + h * (right - mid);
             }
-            var q = Quaternion.AngleAxis((float)yaw * g, Vector3.up);
+            var q = Quaternion.AngleAxis((float)feet * g, Vector3.up);
             left = q * left; right = q * right;
         }
 
@@ -2615,6 +2663,9 @@ namespace SecondFace.Game.Fighting
         /// <summary>The most <see cref="AimFix"/> turns a long gun onto its target (°): the captured hands mimed a gun, and the
         /// held aim's line misses by up to 7.8° (the target's height and the take's own line; 4.4° median, mostly in pitch).</summary>
         public const float AimFixMax = 12f;
+        /// <summary>TEMP (pick 7): the correction this frame (degrees: the gun off the target, and what of it was laid on the trunk; the axis's part
+        /// about up), and the frame it ran in.</summary>
+        public float AimFixRaw, AimFixTurn, AimFixUp; public int AimFixFrame = -1;
 
         /// <summary>
         /// A long gun's muzzle onto the target, by the upper body: the gun held in both hands, its stock in the shoulder and the
@@ -2628,6 +2679,7 @@ namespace SecondFace.Game.Fighting
         /// </summary>
         private void AimFix(float w)
         {
+            AimFixRaw = AimFixTurn = 0f; AimFixFrame = Time.frameCount;   // TEMP pick 7
             if (_w == null || !_w.HasMuzzle) return;
             var t = _weapon.transform;
             var muzzle = t.position + t.rotation * _w.Muzzle;
@@ -2636,8 +2688,10 @@ namespace SecondFace.Game.Fighting
             var turn = Quaternion.FromToRotation(t.forward, want.normalized);
             turn.ToAngleAxis(out var angle, out var axis);
             if (angle > 180f) angle -= 360f;
+            AimFixRaw = angle;   // TEMP pick 7
             var near = Mathf.Clamp01((2f * AimFixMax - Mathf.Abs(angle)) / AimFixMax);
             angle = Mathf.Clamp(angle, -AimFixMax, AimFixMax) * w * near;
+            AimFixTurn = angle; AimFixUp = Vector3.Dot(axis, Vector3.up);   // TEMP pick 7
             if (Mathf.Abs(angle) < 1e-3f) return;
             var chain = 0;
             foreach (var b in _trunk) if (b != null) chain++;

@@ -1,6 +1,7 @@
-// TEMP pick (m2rifle, 2026-12-22; wip/pick-rifle5 only, never merged): the long gun's family turned at run time (Core LongGunStance), the ready
-// hold on the clip's shoulders and the rifle's own hit with the ready's hold on its arms, against today's, all 79 people, both arms and a
-// control in one launch, in the gate's own order of states. It writes measurements, no verdict; PREREG_PICK5.txt says how they are read.
+// TEMP pick (m2rifle, 2026-12-22; wip/pick-rifle7 only, never merged): the long gun's ready turned at run time over standing feet (Core
+// LongGunStance), the ready hold on the clip's shoulders and the rifle's own hits, entered at the actor's rate; the aim as main has it. Against
+// today's, all 79 people, with a control (A2) and with the stand-off (F), in the gate's own order of states. It writes measurements, no
+// verdict; PREREG_PICK7.txt says how they are read.
 using System.Collections;
 using System.Collections.Generic;
 using System.Globalization;
@@ -28,7 +29,7 @@ namespace SecondFace.Tests
 {
     public class ZRifleFamilyPickTests : IPrebuildSetup
     {
-        private const string Tag = "TEMP pick5: ";
+        private const string Tag = "TEMP pick7: ";
         private const string Torso = "hit_front_torso_long_u_built", Head = "hit_front_head_long_u_built";
         private const float Lane = 7f, Budget = 14000f;   // real seconds
         private const int Dense = 90;                     // frames of a hit whose skin is read every frame
@@ -41,7 +42,7 @@ namespace SecondFace.Tests
         private static string F(float v) => v.ToString("0.####", CultureInfo.InvariantCulture);
         private static void Say(string s) => Debug.Log(Tag + s);
         private static string BakedPath => Path.GetFullPath(Path.Combine(Application.dataPath, "..", "Temp", "pick5_facts.json"));
-        private static readonly string Out = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "test-results", "riflepick6"));
+        private static readonly string Out = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "test-results", "riflepick7"));
         private static float HoldWeight(Fighter f) => typeof(Fighter).GetField("_holdW", BindingFlags.Instance | BindingFlags.NonPublic)?.GetValue(f) is float v ? v : float.NaN;
         private static int Frames(float s) => Mathf.Max(1, Mathf.RoundToInt(s * 60f));
 
@@ -102,6 +103,42 @@ namespace SecondFace.Tests
 #endif
         }
 
+        /// <summary>The fight's feet test (CombatMotionPlayTests), as today and with the family, one after the other in this launch: what each says,
+        /// written side by side (fightsfeet.txt). It fails only if it cannot run.</summary>
+        [UnityTest, Timeout(900000)]
+        public IEnumerator TheFightsFeetAsTodayAndWithTheFamily()
+        {
+            LogAssert.ignoreFailingMessages = true;
+            Directory.CreateDirectory(Out);
+            var said = new StringBuilder(); string broke = null;
+            foreach (var arm in new[] { "A", "E", "A2" })
+            {
+                LongGunStance.Off = arm != "E"; LongGunStance.AimAsClip = LongGunStance.NoStandOff = true;
+                var of = new CombatMotionPlayTests(); var stack = new Stack<IEnumerator>(); stack.Push(of.TheFightsFeetStandOnTheGroundAndStepBetweenStances());
+                var end = "passes";
+                while (stack.Count > 0)
+                {
+                    object now;
+                    try
+                    {
+                        if (!stack.Peek().MoveNext()) { stack.Pop(); continue; }
+                        now = stack.Peek().Current;
+                        if (now is IEnumerator deeper) { stack.Push(deeper); continue; }
+                    }
+                    catch (AssertionException e) { end = e.Message; break; }
+                    catch (System.Exception e) { end = broke = "ERROR " + e; break; }
+                    yield return now;
+                }
+                while (stack.Count > 0) (stack.Pop() as System.IDisposable)?.Dispose();
+                said.Append("== ").Append(arm).Append('\n').Append(end.Trim()).Append('\n'); Say($"the fight's feet, {arm}: {end}");
+                yield return of.CleanUp();
+                yield return BootTests.Clear();
+            }
+            LongGunStance.Off = false; Fighter.RecordAnimatorKnees = false; Time.captureDeltaTime = 0f;
+            File.WriteAllText(Path.Combine(Out, "fightsfeet.txt"), said.ToString());
+            Assert.That(broke, Is.Null);
+        }
+
         [UnityTest, Timeout(14400000)]
         public IEnumerator RifleFamilyAgainstToday()
         {
@@ -112,6 +149,8 @@ namespace SecondFace.Tests
             Directory.CreateDirectory(Out);
             File.WriteAllText(Path.Combine(Out, "cells.csv"), "arm,person,state,measure,n,p2,p50,p98,min,max,mean,pass,why\n");
             File.WriteAllText(Path.Combine(Out, "frames.csv"), "arm,person,hit,frame,c1,holdW,state,where\n");
+            File.WriteAllText(Path.Combine(Out, "touch.csv"), "arm,person,state,frame,current,fading,t,c1,holdW,standOff,what\n");
+            File.WriteAllText(Path.Combine(Out, "aimfix.csv"), "arm,person,state,frame,current,off,turn,up,yP,yS\n");
             File.WriteAllText(Path.Combine(Out, "log.txt"), "");
             var stack = new Stack<IEnumerator>(); stack.Push(Run(t0));
             while (stack.Count > 0)
@@ -127,7 +166,7 @@ namespace SecondFace.Tests
                 catch (System.Exception e) { end = "ERROR " + e; break; }
                 yield return now;
             }
-            _back?.Invoke(); _back = null; LongGunStance.Off = LongGunStance.NoStandOff = false;
+            _back?.Invoke(); _back = null; LongGunStance.Off = false; LongGunStance.NoStandOff = LongGunStance.AimAsClip = true;
             Time.captureDeltaTime = keep;
             Note($"{end}, {Time.realtimeSinceStartup - t0:0} s");
             // (what failed to run fails the test; what the people measured never does)
@@ -168,7 +207,7 @@ namespace SecondFace.Tests
             var byName = (Dictionary<string, CombatSet.ClipFacts>)typeof(CombatSet).GetField("_clips", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(set);
             foreach (var f in baked.Clips) byName[f.Name] = f;
             // the controller with the rifle's two clips in the hit states' places
-            var ours = new AnimatorOverrideController(assets.Locomotion) { name = "pick5" };
+            var ours = new AnimatorOverrideController(assets.Locomotion) { name = "pick7" };
             var pairs = new List<KeyValuePair<AnimationClip, AnimationClip>>(); ours.GetOverrides(pairs);
             var swap = new Dictionary<AnimationClip, AnimationClip>();
             foreach (var (state, clip) in new[] { ("hit_front", Torso), ("hit_head", Head) })
@@ -183,15 +222,16 @@ namespace SecondFace.Tests
             ours.ApplyOverrides(pairs);
             Note($"overrides {put} of {swap.Count}");
             if (put != swap.Count) throw new System.InvalidOperationException("a hit clip is not in the controller");
+            Footprints(set);
             var ids = cat.People.Where(e => e != null && e.Prefab != null).Select(e => e.Id).OrderBy(s => s).ToArray();
             Note($"{ids.Length} people");
             for (var from = 0; from < ids.Length; from += 10)
-                foreach (var arm in new[] { "A", "B", "D", "A2" })
+                foreach (var arm in new[] { "A", "E", "F", "A2" })
                 {
                     if (Time.realtimeSinceStartup - t0 > Budget) throw new System.InvalidOperationException($"over its {Budget:0} s at person {from}, arm {arm}");
-                    // (A, A2: main as it is, every change behind the one switch; B: the family, a walk's start and end spread over two steps; D: with it, the ready stood off the trunk)
-                    var family = arm is "B" or "D";
-                    LongGunStance.Off = !family; LongGunStance.NoStandOff = arm != "D"; LongGunStance.Ticks = LongGunStance.Calls = 0;
+                    // (A, A2: main as it is, every change behind the one switch; E: the family, the aim as main's; F: with it, the ready stood off the trunk)
+                    var family = arm is "E" or "F";
+                    LongGunStance.Off = !family; LongGunStance.AimAsClip = true; LongGunStance.NoStandOff = arm != "F"; LongGunStance.Ticks = LongGunStance.Calls = 0;
                     if (family) _back = SwapStates();
                     yield return Batch(arm, ids.Skip(from).Take(10).ToArray(), cat, assets, family ? ours : assets.Locomotion);
                     _back?.Invoke(); _back = null;
@@ -204,6 +244,32 @@ namespace SecondFace.Tests
                     Note($"twins {from}: {off} of {_cells["A"].Count(c => c == '\n')} cells and {offF} of {_frames["A"].Count(c => c == '\n')} frames differ between A and A2");
                     if (from == 0 && off + offF > 0) throw new System.InvalidOperationException("A and A2 differ in the first batch: the harness is not repeatable, stopped");
                 }
+        }
+
+        /// <summary>How far each state's baked ankles stand from the ready's, from its start to its cut, at most on any skeleton: written beside
+        /// whether its feet turn (LongGunStance.OnTheReadysFeet), for the record; no limit is asked of it.</summary>
+        private static void Footprints(CombatSet set)
+        {
+            var back = SwapStates();
+            try
+            {
+                var ready = CombatMotion.State("rifle_idle"); var at = set.ClipOf(ready.Clip);
+                foreach (var name in new[] { "rifle_idle", "rifle_raise", "rifle_aim", "rifle_lower", "rifle_reload", "yield_enter_long", "yield_hold_long", "hit_front", "hit_head", "hit_shove", "throw", "cover_down", "cover_hold_long", "cover_rise_long" })
+                {
+                    var s = CombatMotion.State(name); var most = 0f;
+                    foreach (var female in new[] { false, true })
+                        foreach (var sk in at.Turns.Select(t => t.Skeleton))
+                            for (var i = 0; i <= 40; i++)
+                            {
+                                var t = Mathf.Lerp((float)s.From, s.Loop ? 1f : (float)s.Cut, i / 40f);
+                                if (!set.PlantOf(ready.ClipFor(female), sk, 0.5f, out var l0, out var r0) || !set.PlantOf(s.ClipFor(female), sk, t, out var l, out var r)) { most = float.NaN; break; }
+                                most = Mathf.Max(most, new Vector2(l.x - l0.x, l.z - l0.z).magnitude, new Vector2(r.x - r0.x, r.z - r0.z).magnitude);
+                            }
+                    var stands = LongGunStance.OnTheReadysFeet(s);
+                    Note($"footprints {name}: at most {most * 100f:0.0} cm from the ready's, {(stands ? "over the clip's feet" : "the feet turn with it")}");
+                }
+            }
+            finally { back(); }
         }
 
         private static IEnumerator Batch(string arm, string[] ids, RocketboxCatalog cat, WorldAssets assets, RuntimeAnimatorController controller)
@@ -247,7 +313,8 @@ namespace SecondFace.Tests
                 s.Probe.FaceTarget = ahead;
             }
             for (var n = Frames(1.2f); n > 0; n--) yield return null;
-            var frames = new StringBuilder();
+            _touch.Clear(); _touches.Clear();
+            var frames = new StringBuilder(); _fix = arm == "A2" ? null : new StringBuilder(); _arm = arm;
             IEnumerator Then(System.Action act, float t) { act(); for (var n = Frames(t); n > 0; n--) yield return null; }
             IEnumerator Shoot(AnimatedUnitView v, int rounds) { for (var i = 0; i < rounds; i++) yield return v.OnFire(v.Body.position + ahead + Vector3.up * 1.1f, true, i, rounds); }
             IEnumerator Throw(AnimatedUnitView v)
@@ -319,6 +386,8 @@ namespace SecondFace.Tests
             _cells[arm] = cells.ToString(); _frames[arm] = frames.ToString();
             File.AppendAllText(Path.Combine(Out, "cells.csv"), cells.ToString());
             File.AppendAllText(Path.Combine(Out, "frames.csv"), frames.ToString());
+            File.AppendAllText(Path.Combine(Out, "touch.csv"), _touches.ToString());
+            if (_fix != null) File.AppendAllText(Path.Combine(Out, "aimfix.csv"), _fix.ToString());
             Object.Destroy(root);
             yield return null;
         }
@@ -344,7 +413,7 @@ namespace SecondFace.Tests
             if (f.OffError >= 0f) Put(p, state, "WG2", f.OffError * 100f);
             float Yaw(Vector3 l, Vector3 r) => Vector3.SignedAngle(Vector3.right, Vector3.ProjectOnPlane(r - l, Vector3.up), Vector3.up);
             float yp = Yaw(hL, hR), ys = Yaw(P(HumanBodyBones.LeftUpperArm), P(HumanBodyBones.RightUpperArm));
-            Put(p, state, "yP", yp); Put(p, state, "yS", ys); Put(p, state, "sY", f.StandYaw); Put(p, state, "sH", f.StandHips); Put(p, state, "sL", f.StandLate); Put(p, state, "sO", f.StandOff * 100f);
+            Put(p, state, "yP", yp); Put(p, state, "yS", ys); Put(p, state, "sY", f.StandYaw); Put(p, state, "sH", f.StandHips); Put(p, state, "sL", f.StandLate); Put(p, state, "sF", f.StandFeet); Put(p, state, "sD", f.StandDrop * 100f); Put(p, state, "sO", f.StandOff * 100f);
             // (the first frame of a state is timed against the last frame of the one before it: Extra runs through every recorded state)
             if (p.At != null && Time.frameCount - _lastExtra <= 1) { Put(p, state, "rP", Mathf.Abs(Mathf.DeltaAngle(p.Yp, yp)) * 60f); Put(p, state, "rS", Mathf.Abs(Mathf.DeltaAngle(p.Ys, ys)) * 60f); }
             p.Yp = yp; p.Ys = ys; p.At = state;
@@ -363,9 +432,36 @@ namespace SecondFace.Tests
                 yield return null;
                 foreach (var p in people) Extra(p, state);
                 _lastExtra = Time.frameCount;
+                Touches(people, state, i);
+                // (AimFix's angle, frame by frame, through the raise and the lower: whose turn the lowering's shoulders are)
+                if (_fix != null && state is "pick5:raise" or "pick5:lower")
+                    foreach (var p in people)
+                    {
+                        var f = p.View.Fighter; var on = Time.frameCount - f.AimFixFrame <= 1;
+                        _fix?.Append(_arm).Append(',').Append(p.Id).Append(',').Append(state.Substring(6)).Append(',').Append(i).Append(',').Append(f.Current).Append(',').Append(on ? F(f.AimFixRaw) : "").Append(',').Append(on ? F(f.AimFixTurn) : "").Append(',').Append(on ? F(f.AimFixUp) : "")
+                            .Append(',').Append(F(p.Yp)).Append(',').Append(F(p.Ys)).Append('\n');
+                    }
             }
             foreach (var p in people) p.Probe.Kind = null;
         }
+        private static StringBuilder _fix; private static string _arm;
+
+        /// <summary>Every person's deepest contact so far in a state, as it deepens (the probe keeps those over 0.5 cm; metres): when, in what play, what touches what, and how the
+        /// gun's hold stood; so that a cell that opens has its frame and its parts (touch.csv, the last line of a person and state the worst).</summary>
+        private static void Touches(List<One> people, string state, int i)
+        {
+            foreach (var p in people)
+            {
+                if (!p.Probe.WorstClip.TryGetValue(state, out var w)) continue;
+                var key = p.Id + state;
+                if (_touch.TryGetValue(key, out var was) && was >= w.Item1) continue;
+                _touch[key] = w.Item1;
+                var f = p.View.Fighter; var a = f.Animator; var layer = a.GetLayerIndex(CombatMotion.FullLayer);
+                _touches.Append(_arm).Append(',').Append(p.Id).Append(',').Append(state).Append(',').Append(i).Append(',').Append(f.Current).Append(',').Append(a.IsInTransition(layer) ? "1" : "0").Append(',').Append(F(a.GetCurrentAnimatorStateInfo(layer).normalizedTime)).Append(',')
+                    .Append(F(w.Item1 * 100f)).Append(',').Append(F(HoldWeight(f))).Append(',').Append(F(f.StandOff * 100f)).Append(',').Append(w.Item2.Replace(',', ' ').Replace('\n', ' ')).Append('\n');
+            }
+        }
+        private static readonly Dictionary<string, float> _touch = new(); private static readonly StringBuilder _touches = new();
 
         private static IEnumerator Hit(List<One> people, string arm, string zone, string state, Vector3 ahead, StringBuilder frames)
         {
@@ -377,6 +473,7 @@ namespace SecondFace.Tests
                 yield return null;   // (the frame is posed and measured; read here before the next one is)
                 foreach (var p in people) Extra(p, state);
                 _lastExtra = Time.frameCount;
+                Touches(people, state, f);
                 for (var k = 0; k < people.Count; k++)
                 {
                     var p = people[k]; var c1 = float.NaN;

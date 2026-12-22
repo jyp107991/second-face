@@ -64,8 +64,15 @@ namespace SecondFace.Game.People
             return found == 4;
         }
 
-        private void LateUpdate()
+        private int _ran = -1;
+        private void LateUpdate() => Run();
+
+        /// <summary>The rule on this frame's pose, once a frame: here at its own order, or before the turn behind a long gun, which is laid on the
+        /// finished stance (Fighter.TurnOntoTheActor).</summary>
+        public void Run()
         {
+            if (_ran == Time.frameCount) return;
+            _ran = Time.frameCount;
             Turned = Vector2.zero;
             if (!_ready || !_a.isActiveAndEnabled) return;
             if (!_has) { _has = Has(_a); if (!_has) return; }   // (a controller set after Awake)

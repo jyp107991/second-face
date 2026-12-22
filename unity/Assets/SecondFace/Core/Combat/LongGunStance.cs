@@ -30,23 +30,41 @@ namespace SecondFace.Core.Combat
 
         /// <summary>Off: the clips as they are (what measures a clip's own line, AimBladeTableTests, sets it for as long as it measures).</summary>
         public static bool Off;
-        /// <summary>TEMP (wip/pick-rifle5, arm C): the aim left as its clip has it, the rest turned.</summary>
-        public static bool AimAsClip;
-        /// <summary>TEMP (wip/pick-rifle6, arm B): the ready hold as main places it. And the turn's cost, timed.</summary>
-        public static bool NoStandOff;
+        /// <summary>TEMP (picks): the aim left as its clip has it, the rest turned (pick 7: on, the aim's turn waits).</summary>
+        public static bool AimAsClip = true;
+        /// <summary>TEMP (picks): the ready hold as main places it (pick 7: on, but in arm F). And the turn's cost, timed.</summary>
+        public static bool NoStandOff = true;
         public static long Ticks, Calls;
 
         public static bool Holds(Arms arms) => arms == Arms.Rifle && !Off;
+
+        /// <summary>The states the clips' actor plays without moving his feet from the ready's places: ready, raise, aim, lower, reload, hands up,
+        /// the long gun's two front hits. In his take he turns his hips 27.6 degrees over feet that stay within 1.1 cm, so the turn is laid
+        /// over the feet as the clip has them; turned with the pose, they moved 3.6-4.3 cm more between the ready and the aim and stepped in
+        /// the raise (the more bent knee 20 degrees up). In every other state (a kneel, a throw, a slip, a duck, a get-up) the feet are 5-36 cm
+        /// away, stepped to, and turn with the whole body. (The game's own ankles in the aim stand up to 3.4 cm off the ready's on the bodies
+        /// whose thighs hang from the spine, 1.5 on the others: main's, untouched here.)</summary>
+        public static bool OnTheReadysFeet(MotionState s) => s != null && (s.Gate == "ready" || s.Gate == "aim" || s.Gate == "reload" || s.Gate == "yield" || HitRise(s) > 0.0);
+
+        /// <summary>How long a long gun's front hits take to their peak (s; the clips' own record, layer_hit.t_pk); 0: another state.</summary>
+        public static double HitRise(MotionState s) => s?.Name == "hit_front" ? 0.19 : s?.Name == "hit_head" ? 0.13 : 0.0;
+        /// <summary>The clips' actor bringing his hips back to the ready (rifle_lower_cmu on the body), at most (deg/s).</summary>
+        public const double BackToReady = 54.0;
+        /// <summary>A hit's fade (s) with the hips <paramref name="gap"/> degrees off its start: at the actor's own rate back to the ready, never
+        /// longer than the flinch takes to its peak (it is whole there), never shorter than the state's own. (The throw's end stands 9.7-12.2
+        /// off: in 0.06 s the hips swung 154-193 deg/s.)</summary>
+        public static double HitFade(MotionState s, double gap) => Math.Max(s.Fade, Math.Min(HitRise(s), Math.Abs(gap) / BackToReady));
 
         private static double Smooth(double x) { x = Math.Max(0.0, Math.Min(1.0, x)); return x * x * (3.0 - 2.0 * x); }
         private static double Through(MotionState s, double t) => Smooth((t - s.From) / Math.Max(1e-6, s.Cut - s.From));
 
         /// <summary>The turn and the hip line's in a state at its normalized time <paramref name="t"/>: the aim's in the aim, the ready's in
         /// every other, eased from the one to the other over the raise and the lower as they are played; a get-up starts on the pose the
-        /// body lies in (none) and comes to the ready's as it stands; a body lying prone has none.</summary>
-        public static void Of(MotionState s, bool female, bool thighsOnSpine, double t, out double yaw, out double hips)
+        /// body lies in (none) and comes to the ready's as it stands; a body lying prone has none. <paramref name="feet"/>: how much of the turn the feet take with the
+        /// body (<see cref="OnTheReadysFeet"/>).</summary>
+        public static void Of(MotionState s, bool female, bool thighsOnSpine, double t, out double yaw, out double hips, out double feet)
         {
-            yaw = hips = 0.0;
+            yaw = hips = feet = 0.0;
             if (s == null) return;
             var ready = s.Name == "rifle_aim" ? 0.0 : s.Name == "rifle_raise" ? 1.0 - Through(s, t) : s.Name == "rifle_lower" ? Through(s, t) : 1.0;
             var up = s.Gate != "rise" ? 1.0 : s.Loop ? 0.0 : Through(s, t);
@@ -55,10 +73,11 @@ namespace SecondFace.Core.Combat
             if (AimAsClip) aim = ha = 0.0;
             yaw = up * (aim + (Ready - aim) * ready);
             hips = up * (ha + (hr - ha) * ready);
+            feet = OnTheReadysFeet(s) ? 0.0 : yaw;
         }
 
         /// <summary>The turn on the way a state's clip carries the body (its root's path, <see cref="AppliedSteps"/>): the pose's own, so that the
-        /// feet travel the way they point. None for a get-up, whose way is the lying body's.</summary>
-        public static double Path(Arms arms, MotionState s) => Holds(arms) && s != null && s.Gate != "rise" ? Ready : 0.0;
+        /// feet travel the way they point: as far as the feet turn. None for a get-up, whose way is the lying body's.</summary>
+        public static double Path(Arms arms, MotionState s) => Holds(arms) && s != null && s.Gate != "rise" && !OnTheReadysFeet(s) ? Ready : 0.0;
     }
 }
