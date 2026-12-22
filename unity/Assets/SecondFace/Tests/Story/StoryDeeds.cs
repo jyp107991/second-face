@@ -16,8 +16,8 @@ namespace SecondFace.Tests
     public sealed class Beat
     {
         /// <summary>To a map; onto a trigger; into a container; a paper read; a word with somebody, with a thing of the map, with one of
-        /// the party; time let pass; a fight; a game of Dust; down a road to whatever is at its end.</summary>
-        public const string Go = "go", Step = "step", Open = "open", Read = "read", Talk = "talk", Look = "look", Party = "party", Wait = "wait", Fight = "fight", Dust = "dust", Far = "far";
+        /// the party, or with one of them by the camp's fire; time let pass; a fight; a game of Dust; down a road to whatever is at its end.</summary>
+        public const string Go = "go", Step = "step", Open = "open", Read = "read", Talk = "talk", Look = "look", Party = "party", Camp = "camp", Wait = "wait", Fight = "fight", Dust = "dust", Far = "far";
         public string Kind, Place, Map, Id, Tree;
         /// <summary>The time let pass; of anything else, the time of day it was done at (below nought: any will do).</summary>
         public double Minutes;
@@ -299,7 +299,7 @@ namespace SecondFace.Tests
         public bool Make(Beat b, bool hour = true)
         {
             if (Finished) return false;
-            if (b.Map != null && b.Kind is not (Beat.Party or Beat.Read or Beat.Go) && !To(b.Map)) return false;
+            if (b.Map != null && b.Kind is not (Beat.Party or Beat.Camp or Beat.Read or Beat.Go) && !To(b.Map)) return false;
             if (hour) Hour(b);
             return Do(b);
         }
@@ -313,7 +313,7 @@ namespace SecondFace.Tests
             if (b.Kind == Beat.Go) return b.Map != here && To(b.Map);
             if (b.Kind == Beat.Far) { if (Journey.Known(G, b.Place)) return false; G.World.KnownLocations.Add(b.Place); Note(new Beat { Kind = Beat.Far, Place = b.Place }); return true; }
             if (b.Kind == Beat.Wait) { Wait(b.Minutes); return true; }
-            if (b.Kind is Beat.Party or Beat.Read) return There(b.Kind, b.Id) && Spoken(b);
+            if (b.Kind is Beat.Party or Beat.Camp or Beat.Read) return There(b.Kind, b.Id) && Spoken(b);
             if (b.Map != here) return false;
             var map = Registry.Maps[here];
             if (b.Kind == Beat.Step)
@@ -345,7 +345,7 @@ namespace SecondFace.Tests
         /// <summary>Whether somebody, or a thing, is here to be talked to.</summary>
         private bool There(string kind, string id)
         {
-            if (kind == Beat.Party) return G.World.Party.Contains(id);
+            if (kind is Beat.Party or Beat.Camp) return G.World.Party.Contains(id);
             if (kind == Beat.Read) return G.Pc.Inventory.Items.Any(i => i.Def == id);
             var map = Registry.Maps[Here.Map(G)];
             if (kind == Beat.Look) return map.Talk != null && map.Talk.ContainsKey(id);

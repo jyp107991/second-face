@@ -49,6 +49,8 @@ namespace SecondFace.Tests
         public bool Curt;
         /// <summary>One with nothing in their purse, ever.</summary>
         public bool Penniless;
+        /// <summary>One who keeps company: nobody who travels along is sent home again; when there are too many, somebody waits.</summary>
+        public bool Keeps;
         /// <summary>One nobody dies of who would give up: the beaten yield or get away, all but those who fight to the end.</summary>
         public bool Merciful;
         /// <summary>Answers given the first so many times they are offered, by their ids, whatever chance would have had.</summary>
@@ -111,6 +113,7 @@ namespace SecondFace.Tests
                 {
                     if (Finished || Steps >= maxSteps) return;
                     if (map != Here.Map(G)) { if (_world == null) Arrive(place, map); else if (!To(map)) continue; }
+                    Camped();
                     // (taken somewhere by what was said or stepped on: there first)
                     for (var hops = 0; hops < 12 && !Finished; hops++) { var at = Here.Map(G); Look(); for (var watch = 0; _idle > 0 && watch < 3 && !Finished && Here.Map(G) == at; watch++) { Wait(60 * 6); Look(); } Lapse(60 * 3); if (Here.Map(G) == at) break; }
                 }
@@ -120,6 +123,15 @@ namespace SecondFace.Tests
             }
             if (!Finished) Stopped = "too long";
         }
+
+        /// <summary>Once a day, wherever the day has got to, camp is made and those who travel along are talked to by the fire.</summary>
+        private void Camped()
+        {
+            if (G.World.Party.Count == 0 || G.Minutes - _camp < 1440 || Registry.Maps[Here.Map(G)].Interior == true) return;
+            _camp = G.Minutes;
+            foreach (var id in G.World.Party.ToList()) if (Registry.Npcs.TryGetValue(id, out var c)) { if (Finished) return; TalkOut(c.Dialogue, id, Beat.Camp); }
+        }
+        private double _camp;
 
         /// <summary>Rounds of everywhere in which nothing went on: from the first, one looks at every hour of the day (some of the story waits
         /// for the night), and at everything that can happen again.</summary>
@@ -221,7 +233,7 @@ namespace SecondFace.Tests
                     case "fight": Fought(PitTerms.From(data)); break;
                     case "heal": Camp.HealAll(G); break;
                     // (more travel with the player than they can keep together: who waits is asked until there are no more than there should be)
-                    case Company.Full: for (var k = 0; _world != null && k < 8 && Company.Owed(G); k++) { Company.Ask(G, "?", who => who); After(() => Talk(Company.Question)); } break;
+                    case Company.Full: for (var k = 0; k < 8 && Company.Owed(G); k++) { Company.Ask(G, "?", who => who); After(() => Talk(Company.Question)); } break;
                     case "credits": Finished = true; break;
                 }
             }
@@ -299,6 +311,13 @@ namespace SecondFace.Tests
         private bool Talk(string tree, string who = null, string kind = Beat.Talk)
         {
             if (tree == null || !Registry.Dialogues.TryGetValue(tree, out var def)) return false;
+            if (kind != Beat.Camp || G.FlagTruthy(Camp.Flag)) return Say(def, tree, who, kind);
+            Camp.Fireside(G, true);
+            try { return Say(def, tree, who, kind); } finally { Camp.Fireside(G, false); }
+        }
+
+        private bool Say(DialogueDef def, string tree, string who, string kind)
+        {
             DialogueRunner r = null; var fresh = 0; var here = Here.Map(G);
             Count("talk", () => r = new DialogueRunner(def, G, Q));
             if (r.Ended) return false;
@@ -334,6 +353,7 @@ namespace SecondFace.Tests
                 if (pick.Count == 0 || fresher.Count == 0 && _r.Next(4) == 0) pick = open;
                 var blows = pick.Where(o => Blows(def, r.Node, o)).ToList();
                 if (blows.Count > 0 && blows.Count < pick.Count) pick = _r.Next(Violent ? 2 : 12) == 0 ? blows : pick.Except(blows).ToList();
+                if (Keeps && pick.Any(o => Leads(def, r.Node, o, Parts))) pick = pick.Where(o => !Leads(def, r.Node, o, Parts)).ToList() is { Count: > 0 } stay ? stay : open.Where(o => o.Exit && !Leads(def, r.Node, o, Parts)).ToList() is { Count: > 0 } bye ? bye : pick;
                 var met = pick.Where(o => o.CheckLabel != "" && o.CheckMet).ToList(); if (met.Count > 0 && _r.Next(3) > 0) pick = met;
                 if (curt && open.Any(o => o.Exit)) pick = open.Where(o => o.Exit).ToList();
                 if (Insists.Count > 0 && open.FirstOrDefault(o => Insists.TryGetValue(o.Id, out var n) && n > 0) is { } wished) { Insists[wished.Id]--; pick = open.Where(o => o.Id == wished.Id).ToList(); }
@@ -379,11 +399,15 @@ namespace SecondFace.Tests
             return false;
         }
 
-        private static bool Blows(DialogueDef def, string node, OptionView o)
+        private static bool Blows(DialogueDef def, string node, OptionView o) => Leads(def, node, o, Turns);
+        private static bool Parts(JArray fx) => fx != null && fx.OfType<JObject>().Any(e => e["leave"] != null);
+
+        /// <summary>Whether an answer does something at once, or as what is said next begins.</summary>
+        private static bool Leads(DialogueDef def, string node, OptionView o, Func<JArray, bool> does)
         {
             var n = def.Nodes[node];
             for (var i = 0; i < n.Options.Count; i++)
-                if ((n.Options[i].Id ?? $"{def.Id}.{node}.{i}") == o.Id) return Turns(n.Options[i].Effects) || n.Options[i].Next is string to && def.Nodes.TryGetValue(to, out var m) && Turns(m.Effects);
+                if ((n.Options[i].Id ?? $"{def.Id}.{node}.{i}") == o.Id) return does(n.Options[i].Effects) || n.Options[i].Next is string to && def.Nodes.TryGetValue(to, out var m) && does(m.Effects);
             return false;
         }
         private static bool Turns(JArray fx) => fx != null && fx.OfType<JObject>().Any(e => (string)e["event"] is "combat" or "fight" || ((string)e["set"])?.EndsWith("_hostile") == true || ((string)e["set"])?.EndsWith("_fight") == true);

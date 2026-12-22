@@ -187,6 +187,7 @@ namespace SecondFace.Game.Play
         public void Begin(GameState state, bool fresh = false)
         {
             Game = state ?? States.NewGame(StartAt, 0, 0);
+            Camp.Fireside(Game, false);   // (saved in the middle of a talk by the fire: it is over)
             _quests = null;
             _arriving = null;
             Drop();
@@ -714,11 +715,21 @@ namespace SecondFace.Game.Play
                 Talk = id =>
                 {
                     var who = FindObjectsByType<Interactable>(FindObjectsSortMode.None).FirstOrDefault(i => i.Id == id);
-                    if (who != null) StartCoroutine(Respond(who, "talk"));
+                    if (who != null) StartCoroutine(Fireside(who));
                 },
                 Done = () => { if (sits) GetUp(); },
             }));
             return Camping;
+        }
+
+        /// <summary>A talk by the camp's fire with one who travels along: what they say only there is said while it goes on
+        /// (<see cref="Camp.Fireside"/>).</summary>
+        public IEnumerator Fireside(Interactable who)
+        {
+            var game = Game;
+            Camp.Fireside(game, true);
+            try { yield return Respond(who, "talk"); }
+            finally { Camp.Fireside(game, false); }
         }
 
         /// <summary>Sits on the ground where the walker is, facing a fire if there is one (the animator on unscaled time:

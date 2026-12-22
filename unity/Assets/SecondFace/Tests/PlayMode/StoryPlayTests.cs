@@ -331,7 +331,7 @@ namespace SecondFace.Tests
 
         private IEnumerator Deed(Beat b)
         {
-            for (var n = 0; n < 24 && b.Map != null && b.Kind is not (Beat.Party or Beat.Read or Beat.Go) && Here.Map(_core.G) != b.Map; n++)
+            for (var n = 0; n < 24 && b.Map != null && b.Kind is not (Beat.Party or Beat.Camp or Beat.Read or Beat.Go) && Here.Map(_core.G) != b.Map; n++)
             {
                 var hop = _core.Toward(b.Map);
                 if (hop == null) { Row(true, "way", $"{Here.Map(_core.G)} to {b.Map}", "one", "none"); yield break; }
@@ -550,7 +550,7 @@ namespace SecondFace.Tests
                 case Beat.Far: G.World.KnownLocations.Add(b.Place); break;
                 case Beat.Step: yield return Step(b); break;
                 case Beat.Talk: yield return Talk(b); break;
-                case Beat.Party:
+                case Beat.Party: case Beat.Camp:
                 {
                     yield return Until(() => Walk.Party != null && Walk.Party.Of(b.Id) != null, 15f);
                     var one = Walk.Party != null ? Walk.Party.Of(b.Id) : null;
@@ -589,7 +589,7 @@ namespace SecondFace.Tests
             _acted = true;
             var heard = _heard.Count;
             Finger(who.GetComponent<Interactable>(), $"{b.Map} {b.Id}");
-            Walk.StartCoroutine(Walk.Respond(who.GetComponent<Interactable>(), "talk"));
+            Walk.StartCoroutine(b.Kind == Beat.Camp ? Walk.Fireside(who.GetComponent<Interactable>()) : Walk.Respond(who.GetComponent<Interactable>(), "talk"));
             yield return Until(() => Asks, 25f);
             if (!Asks) { Row(true, "talk", $"{b.Map} {b.Id} {b.Tree}", "opens", $"did not ({State()})"); yield break; }
             yield return Attend();
