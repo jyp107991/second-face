@@ -54,14 +54,14 @@ const d_rr_shade: DialogueDef = {
       again: 'Otis Penhale, in his shade.',
       passives: [{ attr: 'wits', dc: 5, text: 'He has set up exactly where you begin to think about shade. He must have walked it, both ways, to find the place.' }],
       options: [
-        { id: 'rr.shade.pay', text: 'An hour, then. (1 Toll)', if: TOLLS(1), effects: [{ take: 'tolls', count: 1 }, { time: 60 }, { xp: 10 }], next: 'hour' },
-        { id: 'rr.shade.haggle', text: 'I\'ll give you news for it.', check: { skill: 'barter', dc: 25 }, effects: [{ time: 60 }, { xp: 20 }], next: 'hour', fail: 'news_no' },
+        { id: 'rr.shade.pay', text: 'An hour, then. (1 Toll)', if: { all: [TOLLS(1), { not: { flag: 'rr_shade_sat' } }] }, effects: [{ take: 'tolls', count: 1 }, { set: 'rr_shade_sat' }, { time: 60 }, { xp: 10 }], next: 'hour' },
+        { id: 'rr.shade.haggle', text: 'I\'ll give you news for it.', if: { not: { flag: 'rr_shade_sat' } }, check: { skill: 'barter', dc: 25 }, effects: [{ set: 'rr_shade_sat' }, { time: 60 }, { xp: 20 }], next: 'hour', fail: 'news_no' },
         { id: 'rr.shade.trade', text: 'Is there a living in it?', next: 'living' },
-        { id: 'rr.shade.none', text: 'I haven\'t got a Toll.', if: { not: TOLLS(1) }, next: 'none' },
+        { id: 'rr.shade.none', text: 'I haven\'t got a Toll.', if: { all: [{ not: TOLLS(1) }, { not: { flag: 'rr_shade_sat' } }] }, next: 'none' },
         { text: '(Walk on in the sun.)', exit: true },
       ],
     },
-    none: { text: 'He considers you, and then the horizon, and then his own knees, which have been in one position since breakfast. "You mind it, then," says Otis Penhale, getting up. "I\'ll have a walk round. If anybody comes it\'s one Toll, and don\'t let them have half hours." He goes off with his hands behind him, into the sun, like a man in a park.', again: 'Otis, having a walk round.', options: [{ id: 'rr.shade.mind', text: '(Mind the shade.)', effects: [{ set: 'rr_shade', value: 'minded' }, { time: 60 }, { xp: 20 }], next: 'hour' }, on] },
+    none: { text: 'He considers you, and then the horizon, and then his own knees, which have been in one position since breakfast. "You mind it, then," says Otis Penhale, getting up. "I\'ll have a walk round. If anybody comes it\'s one Toll, and don\'t let them have half hours." He goes off with his hands behind him, into the sun, like a man in a park.', again: 'Otis, having a walk round.', options: [{ id: 'rr.shade.mind', text: '(Mind the shade.)', if: { not: { flag: 'rr_shade_sat' } }, effects: [{ set: 'rr_shade', value: 'minded' }, { set: 'rr_shade_sat' }, { time: 60 }, { xp: 20 }], next: 'hour' }, on] },
     news_no: { text: '"Everybody\'s got news," says Otis. "Nobody\'s got shade."', again: '"Nobody\'s got shade."', options: [{ text: '(Consider the box.)', next: 'shade' }] },
     living: {
       text: '"Four customers yesterday. One the day before, but he fell asleep and I charged him the three hours." He looks out at the white. "I was a roofer. You put a roof up, they pay you once. I thought about that."',

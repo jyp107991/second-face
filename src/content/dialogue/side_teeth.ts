@@ -216,7 +216,7 @@ const d_sq_emrys: DialogueDef = {
       again: `"And it goes in one spring."`,
       options: [
         {
-          id: 'emrys.what', text: `What's different since the thaw?`,
+          id: 'emrys.what', text: `What's different since the thaw?`, if: NOT(KN('sq_double')),
           check: { skill: 'speech', dc: 45, mods: [{ if: KN('sq_cage_floor'), dc: -40, why: 'you have looked under the floor of the cage' }, { if: { skill: 'mechanics', gte: 45 }, dc: -15, why: 'you can tell him what weight it would take' }, { if: KN('sq_lubna_log'), dc: -10, why: 'you tell him about Cascade' }] },
           effects: [{ learn: 'sq_double' }, { xp: 40 }], next: 'double', fail: 'asked_no',
         },

@@ -209,7 +209,7 @@ openfield = {
         {'def': 'npc_of_01', 'x': 42, 'y': 21, 'facing': 0, 'if': MASON_HERE},
         {'def': 'npc_of_02', 'x': 32, 'y': 17, 'facing': 2, 'if': PETRA_HERE},
         {'def': 'npc_of_03', 'x': 55, 'y': 21, 'facing': 1, 'if': {'any': [{'not': {'flag': 'ash_joined'}}, {'all': [{'any': [{'flag': 'ash_left'}, {'flag': 'ash_gone'}]}, {'not': {'inParty': 'npc_of_03'}}]}]}},
-        {'def': 'npc_of_04', 'x': 10, 'y': 9, 'facing': 2, 'if': CHOIR_STAYS},
+        {'def': 'npc_of_04', 'x': 10, 'y': 9, 'facing': 2, 'if': {'all': [CHOIR_STAYS, {'not': {'flag': 'of_tobias_gone'}}]}},   # (his father walked him to the track, or his sister took him in)
         {'def': 'npc_of_05', 'x': 41, 'y': 36, 'facing': 0, 'if': CHOIR_STAYS},
         {'def': 'npc_of_06', 'x': 21, 'y': 20, 'facing': 2, 'if': CHOIR_STAYS},
         {'def': 'npc_of_07', 'x': 22, 'y': 7, 'facing': 2, 'if': CHOIR_STAYS},
@@ -239,7 +239,8 @@ openfield = {
         {'def': 'npc_hs_02', 'id': 'ln_maren', 'x': 26, 'y': 27, 'facing': 0, 'schedule': [], 'dialogue': 'd_ln_maren', 'if': CAME('ln_came_shift')},
         {'def': 'npc_hs_03', 'id': 'ln_rafe', 'x': 12, 'y': 30, 'facing': 1, 'schedule': [], 'dialogue': 'd_ln_rafe', 'if': CAME('ln_came_shift_armed')},
         {'def': 'npc_rd_02', 'id': 'ln_vasha', 'x': 59, 'y': 28, 'facing': 3, 'schedule': [], 'dialogue': 'd_ln_vasha', 'if': {'all': [LN_ON, {'any': [{'flag': 'ln_came_vasha'}, {'flag': 'ln_against_vasha'}]}, {'not': {'flag': 'rustdogs_hostile'}}]}},
-        {'def': 'npc_sh_05', 'id': 'ln_calla_of', 'x': 33, 'y': 16, 'facing': 2, 'schedule': [], 'dialogue': 'd_ln_calla', 'if': {'all': [{'flag': 'ln_calla', 'eq': 'freed'}, {'not': OF_IS('evicted', 'guild')}]}},
+        {'def': 'npc_sh_05', 'id': 'ln_calla_of', 'x': 33, 'y': 16, 'facing': 2, 'schedule': [], 'dialogue': 'd_ln_calla', 'if': {'all': [LN_ON, {'flag': 'ln_calla', 'eq': 'freed'}, {'not': OF_IS('evicted', 'guild')}]}},
+        {'def': 'npc_sh_05', 'id': 'npc_sh_05_of', 'x': 33, 'y': 16, 'facing': 2, 'schedule': [{'from': 22, 'to': 5, 'spot': 'hall_door', 'activity': 'sleep'}], 'dialogue': 'd_ln_calla', 'if': {'all': [{'not': LN_ON}, {'flag': 'ln_calla', 'eq': 'freed'}, {'not': OF_IS('evicted', 'guild')}]}},
         {'def': 'npc_or_05', 'id': 'of_mote', 'x': 56, 'y': 45, 'facing': 0, 'schedule': [{'from': 7, 'to': 18, 'spot': 'field_d_work', 'activity': 'work'}, {'from': 18, 'to': 22, 'spot': 'camp_fire', 'activity': 'idle'}, {'from': 22, 'to': 7, 'spot': 'camp_tent_b', 'activity': 'sleep'}], 'dialogue': 'd_of_mote', 'if': {'flag': 'or_thieves_choir'}},
     ],
     'triggers': [

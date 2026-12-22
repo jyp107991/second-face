@@ -1,6 +1,8 @@
 import type { DialogueDef, OptionDef } from '../../engine/dialogue/dialogue';
 import type { Cond, Effect } from '../../engine/world/logic';
 import { LEASHED } from '../chrome/catalogue';
+import { payFirst } from './first';
+import { yielded } from './yielded';
 import { VOICE, VOICE_USED } from '../chrome/use';
 
 /**
@@ -144,7 +146,7 @@ export const d_hs_cage: DialogueDef = {
       effects: [{ learn: 'hs_cage_seen' }],
       options: [
         { id: 'cage.ride', text: '(Ride down.)', if: CAR_RUNS, effects: DOWN, exit: true, repeat: true },
-        { id: 'cage.kes', text: '(Kes puts two fingers on the brake housing. "Ten seconds. Nobody saw that.")', if: { all: [KES_IN, SHIFT_OPEN] }, effects: [...DOWN, K(1)], exit: true, repeat: true },
+        ...payFirst({ id: 'cage.kes', text: '(Kes puts two fingers on the brake housing. "Ten seconds. Nobody saw that.")', if: { all: [KES_IN, SHIFT_OPEN] }, effects: [...DOWN], exit: true, repeat: true }, [K(1)], 'hs_kes_brake'),
         { id: 'cage.sneak', text: '(Slip past the sleeping guard and work the winch yourself.)', if: { all: [NIGHT, SHIFT_OPEN, { not: { inParty: KES } }] }, check: { skill: 'stealth', dc: 45 }, next: 'winch', fail: 'woke', repeat: true },
         { id: 'cage.talk', text: 'The Concern will want the pillar log before the Shift gets it. Let me go down and bring it.', if: { all: [{ not: NIGHT }, SHIFT_OPEN] }, check: { skill: 'speech', dc: 50, mods: [{ if: { flag: 'hs_bell_met' }, dc: -10, why: 'the Contract Office has your name: the greys have heard it' }, { if: LEASHED, dc: -5, why: 'their lens reads Concern chrome in you' }] }, effects: DOWN, exit: true, fail: 'no', once: true },
         { id: 'cage.voice', text: '(From round the corner of the cage house, in Agnes Bell\'s voice. Drift +3) Is there a reason that cage is not moving? The office is waiting on a log.', if: { all: [VOICE, { not: NIGHT }, SHIFT_OPEN, { flag: 'hs_bell_met' }] }, effects: [VOICE_USED], next: 'voiced' },
@@ -748,8 +750,13 @@ export const d_hs_tomas: DialogueDef = {
 };
 
 export const d_hs_clean: DialogueDef = {
-  id: 'd_hs_clean', owner: 'npc_hs_g2', start: [{ node: 'face' }],
+  id: 'd_hs_clean', owner: 'npc_hs_g2', start: [{ if: yielded({ any: [{ flag: 'hs_shift', eq: 'revolt' }, { flag: 'hs_clean_fight' }] }, 'npc_hs_g1', 'npc_hs_g2', 'npc_hs_g3', 'npc_hs_g4', 'npc_hs_g5'), node: 'yielded' }, { node: 'face' }],
   nodes: {
+    yielded: {
+      text: `"Don't tell the lens," says the guard, and nods at it, on the shoulder. "If it catches me doing nothing it's a day's pay."`,
+      again: `The guard looks at the lens, and does nothing, carefully.`,
+      options: [leave],
+    },
     face: {
       text: [
         { if: LEASHED, text: 'Grey that stays clean, a lens on the shoulder that turns to you on its own. A small green light on it. "Citizen-grade implant," the guard says, to the lens as much as to you. "You may stand here." Then, as if correcting himself: "For now."' },

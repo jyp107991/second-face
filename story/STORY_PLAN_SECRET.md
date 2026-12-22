@@ -96,7 +96,7 @@ or endanger other memberships. Public mechanics in DESIGN §2d. Rank ids are sta
 Routes: F fight · T talk · S stealth · X science/tech · B barter · K knowledge/leads · V survival · M medicine · C chrome.
 | # | id | Beat | Routes |
 |---|---|---|---|
-| 1 | q_ch1_door | The stranger dies; leave Cistern 9 | T (Ines), B (Bram's boards), X (manual cycle), S (shaft), T (shame) |
+| 1 | q_ch1_knock, q_ch1_outriders | The day at Knock and the rupture (they took the place of q_ch1_door, now out of the game; see the new origin below) | see the new origin |
 | 2 | q_ch1_shale | Shale: trace the stranger; the map went to Kessler | T (Mags/Ada/Hollis), V (tracks at the salt pan), B (buy the rumour), K (notebook line) |
 | 3 | q_ch1_tribute | Tribute Day: the Rust Dogs come for Shale's tithe | F (militia), T (negotiate), S/X (sabotage the truck), B (pay) |
 | 4 | q_ch1_map | Get the map from Kessler | B, T (wager / speech), S (steal with Wren), F (Vasha's coup), T (Wren's exodus deal) |
@@ -1089,7 +1089,7 @@ the home to come back to; her letters carry Act 1). Knock's anger turns on the C
 something. Maud: "Find out who he was before they come back for you. Then come home." Linnet asks to come (take her
 as far as Shale, where she finds work at Mags's and can be drawn into the Rust Dogs' orbit; or leave her, and she
 runs to Meridian on her own in Act 2). Tamsin at the Grille: "Write to me. Tell me what the sky looks like."
-**What it changes downstream:** q_ch1_door → **q_ch1_knock** (the day) + **q_ch1_outriders** (the rupture); Shale's
+**What it changes downstream:** q_ch1_door → **q_ch1_knock** (the day) + **q_ch1_outriders** (the rupture); q_ch1_door itself is out of the game since 2026-12-22 (nothing started it, nothing read it), while the old opening's talks in `ch1_cistern.ts` stay, because the Act 3 talks of the Cistern are built on their nodes; Shale's
 trace (q_ch1_shale) follows Dray back along his road; Chapter One still ends with the map and the first name. The
 letters-home line (§5 Cistern 9) becomes **Knock and the Grille**: what the PC writes shapes Maud, Linnet, Ines and
 whether Tamsin comes out. Act 3: the relocation force comes up through Knock to the door; the people the PC grew up

@@ -74,7 +74,7 @@ describe('the road: what people on it say', () => {
 
   it('the Wheel rider says where the Wheel is; the walker can be stopped; the carter can be fixed', () => {
     let s = onRoad();
-    talk('d_re_wheel', s.g, s.q, ['The Wheel. Forty wagons.', 'Noted.', 'Where is the Wheel now?', 'Noted.', '(Leave him to his horses.)']);
+    talk('d_re_wheel', s.g, s.q, ['The Wheel. Seven wagons.', 'Noted.', 'Where is the Wheel now?', 'Noted.', '(Leave him to his horses.)']);
     expect(s.g.world.knowledge.wheel_sefa).toBe(true);
     expect(s.g.world.leads.l_wheel_where).toBeTruthy();
     s = onRoad(23); s.g.pc.sheet.baseAttrs.brawn = 8; addItem(s.g.pc.inventory, makeItem('c_water'));

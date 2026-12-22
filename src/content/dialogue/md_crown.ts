@@ -1,5 +1,6 @@
 import type { DialogueDef } from '../../engine/dialogue/dialogue';
 import type { Cond } from '../../engine/world/logic';
+import { yielded } from './yielded';
 
 /**
  * The Crown: the lift lobby and its lens (four ways in and one through), the terraces, House Vane's Masque and the
@@ -45,8 +46,17 @@ export const d_cr_lobby_sign = SIGN('d_cr_lobby_sign', 'BY INVITATION — CHIT, 
 
 export const d_cr_ambrose: DialogueDef = {
   id: 'd_cr_ambrose', owner: 'npc_cr_08',
-  start: [{ if: { flag: 'cr_fight_wardens' }, node: 'fight' }, { if: IN, node: 'in' }, { if: { flag: 'ambrose_met' }, node: 'again' }, { node: 'intro' }],
+  start: [{ if: yielded({ flag: 'cr_fight_wardens' }, 'npc_cr_08'), node: 'yielded' }, { if: { flag: 'cr_fight_wardens' }, node: 'fight' }, { if: IN, node: 'in' }, { if: { flag: 'ambrose_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
+    yielded: {
+      text: [
+        { if: { any: [{ dead: 'npc_cr_w1' }, { dead: 'npc_cr_w2' }] }, text: `"They'd swapped shifts," says Sergeant Ambrose. "They'd swapped so that they could be on together." It is a while before he looks at you. "Straight on. You know where it is."` },
+        { text: `"Nobody forces the Crown," says Sergeant Ambrose. "I've said that every day for eleven years. I shall have to think of something else."` },
+      ],
+      again: `"Straight on," says Sergeant Ambrose.`,
+      options: [{ id: 'ambrose.y.alarm', text: 'Are you going to raise the alarm?', next: 'y_alarm', once: true }, bye],
+    },
+    y_alarm: { text: `"The lens sent it up while you were still making your mind up," he says. "They'll have it on a tray by now. Somebody will be asking whether it can wait until after the season."`, options: [{ text: 'Something else.', next: 'yielded' }, bye] },
     intro: {
       text: 'A sergeant in grey that has been pressed, with a carbine he has never fired up here and a face that has turned back better people than you with the same courtesy. "Face to the lens." You do. The green light thinks. "Sergeant Ambrose. The lens decides; I say it aloud. Chit, pass, or standing. The help goes round the back."',
       effects: [{ set: 'ambrose_met' }, { learn: 'ambrose_seen' }],
@@ -107,8 +117,14 @@ export const d_cr_view = SIGN('d_cr_view', 'The parapet. All of Meridian under i
 
 export const d_cr_dace: DialogueDef = {
   id: 'd_cr_dace', owner: 'npc_cr_03',
-  start: [{ if: { flag: 'cr_alarm' }, node: 'alarm' }, { if: { flag: 'cr_duel' }, node: 'after_duel' }, { if: { flag: 'cr_hall_open' }, node: 'open' }, { if: { flag: 'dace_met' }, node: 'again' }, { node: 'intro' }],
+  start: [{ if: yielded({ flag: 'cr_alarm' }, 'npc_cr_03'), node: 'yielded' }, { if: { flag: 'cr_alarm' }, node: 'alarm' }, { if: { flag: 'cr_duel' }, node: 'after_duel' }, { if: { flag: 'cr_hall_open' }, node: 'open' }, { if: { flag: 'dace_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
+    yielded: {
+      text: `"I was told that it would be a quiet season," says Ettore Mancuso. He moves his arm, and stops moving it. "You fight like somebody who has had to. I have only ever been asked."`,
+      again: `Mancuso bows to you, a quarter of an inch. It costs him something.`,
+      options: [{ id: 'dace.y.house', text: 'What will the house do with you?', next: 'y_house', once: true }, bye],
+    },
+    y_house: { text: `"Thank me," he says, "in front of people. After that I expect that I shall be found something nearer the lift."`, options: [{ text: 'Something else.', next: 'yielded' }, bye] },
     intro: {
       text: 'A man at the hall doors in House Vane\'s green with a sabre on his hip that is not for show and a scar on his cheek that was. "Ettore Mancuso. The house\'s door." He looks at your shoes, which is where he looks at everyone. "Chit, name, or face. The help goes round the back."',
       effects: [{ set: 'dace_met' }, { learn: 'dace_seen' }],
@@ -173,7 +189,7 @@ export const d_cr_celestine: DialogueDef = {
       { if: { flag: 'cr_chair', eq: 'vane' }, text: '"The Chair." She says it the way other people say good morning. "The file was not in doubt. The room, briefly, was. You were in the room." The cup. "The house remembers."' },
       { text: '"Ashby-Crane." She turns the cup a quarter turn. "A season. There will be another; there is always another, up here; that is what up here is." She looks at you. "You were in the room. I remember rooms."' },
     ], options: [bye] },
-    alarm: { text: 'Nothing.', again: 'She is behind the house\'s green now, and the bell is going. Nobody is talking.', options: [{ text: '(Nothing.)', exit: true }] },
+    alarm: { text: 'She has put the house\'s green between you and her, and the bell is going, and she is not going to raise her voice over it.', again: 'The house\'s green, and the bell.', options: [{ text: '(Nothing.)', exit: true }] },
   },
 };
 
@@ -297,7 +313,7 @@ export const d_cr_honora: DialogueDef = {
       { if: { flag: 'cr_chair', eq: 'ashby' }, text: '"The Chair." She lets the crane over the door hear it. "Ninety years. Nothing sold." She looks at you. "The house remembers who stood. Sit; you have a chair here, which is more than you have anywhere else in this city."' },
       { text: '"Vane." She says it the way other people say rain. "A season. There will be another; this house has outlived better seasons than Celestine\'s." She looks at the window. "You were in the room. The room was not yours. Rooms seldom are, up here."' },
     ], options: [bye] },
-    alarm: { text: 'Nothing.', again: 'The salon door is barred, and the bell is going. Nobody is talking.', options: [{ text: '(Nothing.)', exit: true }] },
+    alarm: { text: 'She looks at the salon door, and at you, and at the bell, in that order, and does not say anything at all.', again: 'She has said nothing, and she is still saying it.', options: [{ text: '(Nothing.)', exit: true }] },
   },
 };
 

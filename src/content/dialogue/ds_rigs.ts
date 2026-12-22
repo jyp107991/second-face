@@ -1,6 +1,7 @@
 import type { DialogueDef } from '../../engine/dialogue/dialogue';
 import type { Cond, Effect } from '../../engine/world/logic';
 import { A, ASH, BAG, DEC, ILYA, KES, LOW_WATER, NEWS, NIGHT, NINE, ODILE, TAMSIN, TOLLS, WREN, bye, diveOptions, leave } from './ds_stilts';
+import { payFirst } from './first';
 
 /**
  * The Drowned Shore (B5b), offshore and on the road: the Rigs (Hum's keeper and crew, the board, the moonpool hatch, Lean's
@@ -104,8 +105,18 @@ export const d_ds_hamid: DialogueDef = {
 
 export const d_ds_leila: DialogueDef = {
   id: 'd_ds_leila', owner: 'npc_ds_11',
-  start: [{ if: F('ds_leila_met'), node: 'again' }, { node: 'intro' }],
+  start: [{ if: ALL(F('ds_hamid', 'dead'), NOT({ knows: 'ds_leila_after' })), node: 'yielded' }, { if: F('ds_leila_met'), node: 'again' }, { node: 'intro' }],
   nodes: {
+    yielded: {
+      text: `"He said that she would never start again if she stopped," says Leila Farouk. The turbine is still running. "So I haven't stopped her. I went from him to the board, and I haven't stopped her." She has a voice that is used to shouting, and she isn't using it. "What do you want?"`,
+      again: `"What do you want?" says Leila Farouk, to the board.`,
+      effects: [{ set: 'ds_leila_met' }, { learn: 'ds_leila_after' }],
+      options: [
+        { id: 'lei.y.sorry', text: 'I\'m sorry.', next: 'y_sorry' },
+        { text: 'It can wait.', exit: true },
+      ],
+    },
+    y_sorry: { text: `"You came with the boats," she says. "I saw you out of the window. You can be sorry on the Stilts." She puts the defenders back over her ears.`, again: `Leila Farouk has the defenders over her ears.`, options: [{ text: '(Leave her.)', exit: true }] },
     intro: {
       text: 'A young woman with ear defenders round her neck and a wrench in her back pocket, who has shouted over a turbine for so long that she does it everywhere: "Leila Farouk. Engineer. If you want to buy, I sell; if you want to talk, outside." Outside, on the deck, she pulls the defenders off and her ears ring in the quiet. "Pressure\'s down eleven since the thaw," she says, as if you had asked. "Hum isn\'t tired. My father says she\'s tired. Something\'s drinking."',
       again: 'Leila wipes a black thumb down her trousers.',
@@ -118,7 +129,7 @@ export const d_ds_leila: DialogueDef = {
       ],
     },
     again: {
-      text: 'Leila, with the defenders round her neck. "What?"',
+      text: [{ if: F('ds_hamid', 'dead'), text: `Leila, with her eyes on the board. "What?"` }, { text: 'Leila, with the defenders round her neck. "What?"' }],
       again: 'Leila waits.',
       options: [
         { id: 'lei.trade2', text: 'What do you sell?', effects: [{ event: 'barter' }], exit: true, repeat: true },
@@ -128,7 +139,7 @@ export const d_ds_leila: DialogueDef = {
         bye,
       ],
     },
-    drinking: { text: '"The export line reads open. Father says the board lies." She shrugs. "The board doesn\'t lie, it\'s too stupid to lie. If the line\'s open, Hum\'s oil is going down it under the Stilts to that tank at Blackcap, and the line was laid ninety years ago and every joint on it\'s rotten." She looks south. "So some of it\'s getting to Blackcap. And some of it isn\'t."', again: '"Some of it\'s getting to Blackcap. Some of it isn\'t."', effects: [{ learn: 'ds_line_open' }, { learn: 'ds_old_line' }], options: [{ text: 'Something else.', next: 'again' }] },
+    drinking: { text: '"The export line reads open. Father had it that the board lies." She shrugs. "The board doesn\'t lie, it\'s too stupid to lie. If the line\'s open, Hum\'s oil is going down it under the Stilts to that tank at Blackcap, and the line was laid ninety years ago and every joint on it\'s rotten." She looks south. "So some of it\'s getting to Blackcap. And some of it isn\'t."', again: '"Some of it\'s getting to Blackcap. Some of it isn\'t."', effects: [{ learn: 'ds_line_open' }, { learn: 'ds_old_line' }], options: [{ text: 'Something else.', next: 'again' }] },
     you: { text: '"A city." She says it without any shame. "Streets you can walk on that don\'t move. A room that isn\'t a container. I hear the Precinct has a library you can sit in all day." She looks at the turbine house. "I\'d stay if Hum had a future that wasn\'t one tanker a month for the guild until she stops. She hasn\'t."', again: '"A city. Or a future for Hum. One or the other."', effects: [{ learn: 'ds_leila_city' }], options: [{ text: 'Something else.', next: 'again' }] },
     sleeve: { text: 'She grins for the first time. "I\'ve had it made since the thaw. Nobody asked." She goes into a container and comes out with a split steel sleeve, its bolts in a bag, gaskets cut from a tyre and a tin of Hum\'s own pitch. "At the valve, round the riser where the old joint\'s weakest. Takes the strain off the line so it runs clean all the way. Then Blackcap\'s a real tank, for whoever holds it." She hands it over. "It\'s a two-hand job under water. Somebody with good hands."', again: '"At the valve. Good hands."', effects: [{ give: 'k_ds_sleeve' }, { set: 'ds_sleeve_given' }], interject: [{ companion: KES, text: '"Obviously that works," Kes says, turning the sleeve over. "Obviously nobody\'s done it. That\'s the whole history of the world, that sentence."' }], options: [{ text: 'Something else.', next: 'again' }] },
   },
@@ -156,8 +167,17 @@ export const d_ds_ewan: DialogueDef = {
 
 export const d_ds_sunhee: DialogueDef = {
   id: 'd_ds_sunhee', owner: 'npc_ds_13',
-  start: [{ if: F('ds_sunhee_met'), node: 'again' }, { node: 'intro' }],
+  start: [{ if: ALL(F('ds_hamid', 'dead'), NOT({ knows: 'ds_sunhee_after' })), node: 'yielded' }, { if: F('ds_sunhee_met'), node: 'again' }, { node: 'intro' }],
   nodes: {
+    yielded: {
+      text: `"He never once sent me down in a swell," says the small woman in the survival suit. "Eleven years. Sun-hee, he'd say, it'll keep." She rubs at the marks round her eyes. "What is it?"`,
+      again: `"It'll keep," says Sun-hee. "He was right about that. It mostly did."`,
+      effects: [{ set: 'ds_sunhee_met' }, { learn: 'ds_sunhee_after' }],
+      options: [
+        { id: 'sun.y.night', text: 'Have you seen anyone at Hum\'s legs who shouldn\'t be?', if: NOT({ seen: 'sun.night' }), next: 'night' },
+        { text: 'It\'ll keep.', exit: true },
+      ],
+    },
     intro: {
       text: 'A small woman in a cut-down survival suit with the marks of the goggles still round her eyes. "Sun-hee. I dive for Hum." She looks at your chest, judging your lungs, and does not say what she thinks. "Stump goes down sixty feet and then it goes down some more. If Hamid says you can, I\'ll take you. Ten Tolls and you do exactly what I say."',
       again: 'Sun-hee rubs at the marks round her eyes.',
@@ -185,7 +205,7 @@ export const d_ds_sunhee: DialogueDef = {
       ],
     },
     court_yes: { text: '"On the Greta." She considers the Stilts on the horizon. "They\'ll hate it. Good." She goes back to the hood.', again: '"On the Greta. Good."', options: [{ text: 'Something else.', next: 'again' }] },
-    court_no: { text: '"And have Hamid lose the tanker?" She shakes her head. "Not on your word. Show me something."', again: '"Show me something."', options: [{ text: 'Something else.', next: 'again' }] },
+    court_no: { text: [{ if: F('ds_hamid', 'dead'), text: `"And who would it help?" says Sun-hee. "Not on your word."` }, { text: '"And have Hamid lose the tanker?" She shakes her head. "Not on your word. Show me something."' }], again: '"Show me something."', options: [{ text: 'Something else.', next: 'again' }] },
   },
 };
 
@@ -385,7 +405,7 @@ export const d_ds_barge: DialogueDef = {
       again: 'The barge loads in the dark.',
       interject: [{ companion: ILYA, text: 'Ilya, very low: "Three. Shotgun on the roof, revolver by the hose, the third\'s got a knife and no stomach for it." He counts again. "Right."' }],
       options: [
-        { id: 'barge.fight', text: '(Come at the barge.)', effects: [{ set: 'ds_barge_fight' }, { rep: { faction: 'tollmen', respect: -15, fear: 10 } }, DEC('ds_barge_fight', 'I came at the guild\'s night barge at Blackcap.'), { event: 'combat' }], exit: true },
+        ...payFirst({ id: 'barge.fight', text: '(Come at the barge.)', effects: [{ set: 'ds_barge_fight' }, DEC('ds_barge_fight', 'I came at the guild\'s night barge at Blackcap.'), { event: 'combat' }], exit: true }, [{ rep: { faction: 'tollmen', respect: -15, fear: 10 } }], 'ds_barge_fight'),
         leave,
       ],
     },
@@ -412,7 +432,7 @@ export const d_ds_silas: DialogueDef = {
       again: '"Off my jetty."',
       options: [
         { id: 'silas.load', text: 'Whose oil is that?', next: 'load' },
-        { id: 'silas.bribe', text: 'Twenty Tolls to look at your manifest.', if: TOLLS(20), check: { skill: 'barter', dc: 50 }, effects: [{ take: 'tolls', count: 20 }, { give: 'k_ds_manifest' }], next: 'bribed', fail: 'no' },
+        { id: 'silas.bribe', text: 'Twenty Tolls to look at your manifest.', if: { all: [TOLLS(20), { not: { item: 'k_ds_manifest' } }] }, check: { skill: 'barter', dc: 50 }, effects: [{ take: 'tolls', count: 20 }, { give: 'k_ds_manifest' }], next: 'bribed', fail: 'no' },
         leave,
       ],
     },

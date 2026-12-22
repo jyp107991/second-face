@@ -492,7 +492,7 @@ export const d_an_parveen: DialogueDef = {
       again: 'Parveen, her fingers curled.',
       effects: [{ learn: 'an_parveen_met' }],
       options: [
-        { id: 'parveen.dress', text: '(Kneel and dress her hands.)', check: { skill: 'medicine', dc: 30, mods: [{ if: { knows: 'an_parveen_hands' }, dc: -10, why: 'you know what the glass did' }] }, effects: [{ take: 'c_bandage' }, { trust: { npc: 'npc_an_06', by: 15 } }], if: { item: 'c_bandage' }, next: 'dressed', fail: 'dress_no' },
+        { id: 'parveen.dress', text: '(Kneel and dress her hands.)', check: { skill: 'medicine', dc: 30, mods: [{ if: { knows: 'an_parveen_hands' }, dc: -10, why: 'you know what the glass did' }] }, effects: [{ take: 'c_bandage' }, { set: 'an_parveen_dressed' }, { trust: { npc: 'npc_an_06', by: 15 } }], if: { item: 'c_bandage' }, next: 'dressed', fail: 'dress_no' },
         { id: 'parveen.ask', text: 'I\'m going to Kelso. I\'d rather not die at the door.', check: { skill: 'speech', dc: 40, mods: [{ if: { lead: 'l_an_four' }, dc: -5, why: 'you know the four names' }] }, next: 'told', fail: 'no' },
         bye,
       ],
@@ -501,8 +501,8 @@ export const d_an_parveen: DialogueDef = {
       text: 'Parveen by the fire. "You again."',
       again: 'Parveen waits.',
       options: [
-        { id: 'parveen.dress2', text: '(Kneel and dress her hands.)', if: { all: [{ item: 'c_bandage' }, { not: { trust: { npc: 'npc_an_06', gte: 15 } } }] }, check: { skill: 'medicine', dc: 30, mods: [{ if: { knows: 'an_parveen_hands' }, dc: -10, why: 'you know what the glass did' }] }, effects: [{ take: 'c_bandage' }, { trust: { npc: 'npc_an_06', by: 15 } }], next: 'dressed', fail: 'dress_no' },
-        { id: 'parveen.ask2', text: 'Kelso. The door. What happened?', if: { trust: { npc: 'npc_an_06', gte: 15 } }, next: 'told' },
+        { id: 'parveen.dress2', text: '(Kneel and dress her hands.)', if: { all: [{ item: 'c_bandage' }, { not: { trust: { npc: 'npc_an_06', gte: 15 } } }, { not: { flag: 'an_parveen_dressed' } }] }, check: { skill: 'medicine', dc: 30, mods: [{ if: { knows: 'an_parveen_hands' }, dc: -10, why: 'you know what the glass did' }] }, effects: [{ take: 'c_bandage' }, { set: 'an_parveen_dressed' }, { trust: { npc: 'npc_an_06', by: 15 } }], next: 'dressed', fail: 'dress_no' },
+        { id: 'parveen.ask2', text: 'Kelso. The door. What happened?', if: { all: [{ trust: { npc: 'npc_an_06', gte: 15 } }, { not: { knows: 'an_parveen_told' } }] }, next: 'told' },
         bye,
       ],
     },
@@ -511,7 +511,7 @@ export const d_an_parveen: DialogueDef = {
     dressed: {
       text: 'You clean the glazed skin and lay the dressing on loose, the way it has to go on a burn that has to breathe, and she watches your hands the whole time. When you have done she flexes the fingers an inch. "Delphine does it tight," she says. "She thinks I\'ll pick at it. I would." She breathes out. "Ask, then."',
       again: '"Ask, then."',
-      options: [{ id: 'parveen.dressed.ask', text: 'Kelso. The door. What happened?', next: 'told' }],
+      options: [{ id: 'parveen.dressed.ask', text: 'Kelso. The door. What happened?', if: { not: { knows: 'an_parveen_told' } }, next: 'told' }, { text: '(Let her have her hands back.)', exit: true }],
     },
     told: {
       text: '"Matei found a way across. By day, past the three in the shade, the long way round the craters, quiet. We were at the blockhouse by noon." She is looking at the fire. "The clean man gave him a card. White, with copper. He said hold it to the door and the door would know him. Matei held it to the door." Her fingers curl. "The door didn\'t open. The three got up. All at once, like they\'d been called to supper. Matei still had the card in his hand when they reached him." She looks at you at last. "Don\'t hold it to the door. Whatever he tells you."',
@@ -708,7 +708,7 @@ export const d_an_well: DialogueDef = {
         { text: 'Spindle\'s well: a pre-war pump on a cracked board that grinds as the handle goes, and a still beside it to boil what comes up, because what comes up tastes of metal.' },
       ],
       again: 'Spindle\'s well.',
-      options: [{ id: 'well.drink', text: '(Fill a bottle.)', effects: [{ give: 'c_water', count: 1 }, { time: 10 }], if: { flag: 'an_well_clean' }, exit: true, repeat: true }, leave],
+      options: [{ id: 'well.drink', text: '(Fill a bottle.)', effects: [{ give: 'c_water', count: 1 }, { time: 10 }], if: { all: [{ flag: 'an_well_clean' }, { not: { item: 'c_water', count: 3 } }] }, exit: true, repeat: true }, leave],
     },
   },
 };

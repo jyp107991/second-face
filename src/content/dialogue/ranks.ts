@@ -84,7 +84,7 @@ const GIVEN: Laid[] = [
     take: 'I\'ll carry.',
     then: '"Crate\'s open. Close it after you." He raises his voice, not much, and the hall stops to hear it. "This one\'s a prospect. Nobody shoots it."',
   }),
-  offer({ d_rd_vasha: ['menu', 'after_coup'] }, {
+  offer({ d_rd_vasha: ['menu', 'after_coup', 'leads'] }, {
     id: 'vasha.join', faction: 'rust_dogs', rank: 'prospect',
     when: ALL(NOT(R('rust_dogs')), NOT(F('tribute_fight')), ANY(F('rd_terms_carried'), F('rd_raid_agreed'), F('rd_coup'), RESPECT('rust_dogs', 10))),
     ask: 'I could run with you.',
@@ -92,7 +92,7 @@ const GIVEN: Laid[] = [
     take: 'I\'ll carry.',
     then: '"Then carry." She tells the yard your name, once, the way you would tell a dog. "They\'ll know it by dark."',
   }),
-  given({ d_rd_kessler: ['menu'], d_rd_vasha: ['menu', 'after_coup'] }, {
+  given({ d_rd_kessler: ['menu'], d_rd_vasha: ['menu', 'after_coup', 'leads'] }, {
     id: 'dogs.dog', faction: 'rust_dogs', rank: 'dog',
     when: ALL(NEXT('rust_dogs', 'dog'), ANY(F('th_raided'), RESPECT('rust_dogs', 25))),
     ask: 'I\'ve carried enough.',
@@ -104,7 +104,7 @@ const GIVEN: Laid[] = [
     ask: 'You need somebody who tells you things.',
     says: '"I had one. She told me what she liked." He turns his cup round once. "Lieutenant. When you shout, they come; don\'t shout for nothing, I only have so many. Jack\'s shelf is open to you. He\'ll say it isn\'t."',
   }),
-  given({ d_rd_vasha: ['after_coup'] }, {
+  given({ d_rd_vasha: ['after_coup', 'leads'] }, {
     id: 'vasha.lieutenant', faction: 'rust_dogs', rank: 'lieutenant',
     when: NEXT('rust_dogs', 'lieutenant', 'dog'),
     ask: 'You\'ll want a second.',

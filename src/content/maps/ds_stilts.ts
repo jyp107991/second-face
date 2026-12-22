@@ -1230,7 +1230,13 @@ export const ds_stilts: MapDef = {
       x: 27,
       y: 34,
       facing: 1,
-      schedule: [],
+      schedule: [
+        {
+          from: 22,
+          to: 5,
+          activity: "away"
+        }
+      ],
       if: {
         any: [
           {
@@ -1304,7 +1310,14 @@ export const ds_stilts: MapDef = {
       x: 64,
       y: 49,
       facing: 2,
-      schedule: [],
+      schedule: [
+        {
+          from: 19,
+          to: 6,
+          spot: "amara_bed",
+          activity: "sleep"
+        }
+      ],
       if: {
         flag: "ds_coker_dead"
       }
@@ -1349,7 +1362,13 @@ export const ds_stilts: MapDef = {
       x: 22,
       y: 33,
       facing: 2,
-      schedule: [],
+      schedule: [
+        {
+          from: 21,
+          to: 7,
+          activity: "away"
+        }
+      ],
       if: {
         flag: "ds_press_boy",
         eq: "freed"

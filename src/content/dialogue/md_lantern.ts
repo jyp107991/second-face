@@ -1,6 +1,7 @@
 import type { DialogueDef } from '../../engine/dialogue/dialogue';
 import type { Cond } from '../../engine/world/logic';
 import { DOCKS_ANSWER, DOCKS_ASK } from './md_docks';
+import { yielded } from './yielded';
 import { FACES } from '../chrome/use';
 
 /**
@@ -276,8 +277,19 @@ export const d_lr_reverie: DialogueDef = {
 
 export const d_lr_pip: DialogueDef = {
   id: 'd_lr_pip', owner: 'npc_lr_06',
-  start: [{ if: { flag: 'lr_fight_gilt' }, node: 'fight' }, { if: { member: 'pale' }, node: 'pale' }, { if: { flag: 'pip_met' }, node: 'again' }, { node: 'intro' }],
+  start: [{ if: yielded({ flag: 'lr_fight_gilt' }, 'npc_lr_06'), node: 'yielded' }, { if: { flag: 'lr_fight_gilt' }, node: 'fight' }, { if: { member: 'pale' }, node: 'pale' }, { if: { flag: 'pip_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
+    yielded: {
+      text: `"Mother will hear about this," says Pip Aldous. "She hears about everything, up there. She'll be so pleased." He has gone a bad colour under the gold. "Are you going to hit me again?"`,
+      again: `"You said that you wouldn't," says Pip, who may have dreamed it.`,
+      options: [
+        { id: 'pip.y.no', text: 'No.', next: 'y_no', once: true },
+        { id: 'pip.y.gilt', text: 'What are the Gilt?', if: { not: { knows: 'gilt_what' } }, next: 'y_gilt' },
+        { text: '(Leave him.)', exit: true },
+      ],
+    },
+    y_no: { text: `"Good," says Pip. "I didn't like it. You don't think of it as a thing that's going to happen to *you*."`, options: [{ text: 'Something else.', next: 'yielded' }, { text: '(Leave him.)', exit: true }] },
+    y_gilt: { text: `"Crown kids who came down the Loop and didn't go back up," he says. "We fence what the Crown loses, and we fit what the Concern won't licence. It's a lot of fun, mostly." He touches his mouth and looks at his finger. "Mother thinks I'm at a salon."`, effects: [{ learn: 'gilt_what' }], options: [{ text: 'Something else.', next: 'yielded' }, { text: '(Leave him.)', exit: true }] },
     intro: {
       text: 'A boy of twenty-two at the bar with gold in his hair and gold at his wrist, which is a watch, and gold behind his left eye, which is not. "Pip Aldous. Gilt." He says it like a family name, which it has replaced. "You\'re not Row and you\'re not Crown. That makes you trade. Chrome, coin or trouble?"',
       effects: [{ set: 'pip_met' }, { learn: 'pip_seen' }, { learn: 'gilt_seen' }],

@@ -1,6 +1,7 @@
 import type { DialogueDef } from '../../engine/dialogue/dialogue';
 import type { Cond, Effect } from '../../engine/world/logic';
 import { A, ASH, IN, ILYA, KES, NINE, ODILE, TAMSIN, WREN, bye, leave, NIGHT } from './nw_river';
+import { payFirst } from './first';
 
 /**
  * Ashby Dam (B5c): Low Water (`q_nw_dam`: the city's audit of the dam's delivery, the gauge, the gallery's crack, the
@@ -76,7 +77,7 @@ export const d_nw_hedda: DialogueDef = {
         { id: 'hedda.dam2', text: 'Tell me about the dam.', if: { not: { seen: 'hedda.dam' } }, next: 'dam' },
         { id: 'hedda.gauge2', text: 'The gauge on the face says the sixth mark.', if: { not: { seen: 'hedda.gauge' } }, next: 'gauge' },
         { id: 'hedda.audit', text: 'There\'s an inspector from the city on the crest.', if: { all: [AUDIT, UNDECIDED, { not: { seen: 'hedda.audit' } }] }, next: 'audit' },
-        { id: 'hedda.block', text: 'There\'s a block in your gauge well.', if: { all: [LIE, UNDECIDED] }, next: 'block' },
+        ...payFirst({ id: 'hedda.block', text: 'There\'s a block in your gauge well.', if: { all: [LIE, UNDECIDED] }, next: 'block' }, [{ give: 'k_nw_keepers_log' }], 'nw_hedda_log'),
         bye,
       ],
     },
@@ -100,7 +101,7 @@ export const d_nw_hedda: DialogueDef = {
     block: {
       text: 'For a long time she only looks at the Water. Then she takes a book down off the shelf by the controller, a fat old ledger with a cracked spine, and opens it at its first page and holds it out to you. In a square hand, faded brown: NEVER ABOVE THE SIXTH MARK. SHE WILL NOT HOLD IT. — M.W. "My grandmother," Hedda says. "The year the city started sending cards. She went down the gallery and found the west wall weeping and a crack in it you could put a knife in. She cut an oak block for the well that night. Sixty years the card\'s said FULL and sixty years we\'ve kept her at the sixth, and she\'s stood." She closes the book. "You go down the gallery and look at the pins, if you don\'t believe me."',
       again: '"Sixty years, and she\'s stood."',
-      effects: [{ lead: 'l_nw_keepers_log' }, { give: 'k_nw_keepers_log' }, { learn: 'nw_hedda_told' }],
+      effects: [{ lead: 'l_nw_keepers_log' }, { learn: 'nw_hedda_told' }],
       interject: [{ companion: TAMSIN, text: 'Tamsin is looking at the old woman with an expression you have not seen on her before. "You lied to a machine for sixty years to keep people alive," she says. "I know someone like that. She\'s a fridge." She laughs, shakily. "You\'d like her."', effects: [A(TAMSIN, 3)] }],
       options: [
         { id: 'hedda.sink', text: 'Do you know what the shortfall costs the city?', if: { all: [SINK, { not: { flag: 'nw_hedda_sink' } }] }, effects: [{ set: 'nw_hedda_sink' }], next: 'sink' },

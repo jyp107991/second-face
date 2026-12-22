@@ -1,4 +1,5 @@
-import type { DialogueDef } from '../../engine/dialogue/dialogue';
+import type { DialogueDef, NodeDef } from '../../engine/dialogue/dialogue';
+import { yielded } from './yielded';
 import { LINK, LINK_USED } from '../chrome/use';
 
 /**
@@ -94,8 +95,23 @@ export const d_th_gate: DialogueDef = {
 
 export const d_th_sergeant: DialogueDef = {
   id: 'd_th_sergeant', owner: 'npc_th_01',
-  start: [{ if: { flag: 'th_fight' }, node: 'hostile' }, { if: { flag: 'th_sergeant_met' }, node: 'again' }, { node: 'intro' }],
+  start: [{ if: yielded({ flag: 'th_fight' }, 'npc_th_01'), node: 'yielded' }, { if: { flag: 'th_fight' }, node: 'hostile' }, { if: { flag: 'th_sergeant_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
+    yielded: {
+      text: [
+        { if: { any: [{ dead: 'npc_th_g1' }, { dead: 'npc_th_g2' }, { dead: 'npc_th_g3' }, { dead: 'npc_th_g4' }] }, text: `"I wrote their names down myself," says Sergeant Brecht. "The clerk would have put them under losses." She waits for you to say something useful.` },
+        { text: `"The rates are posted," says Sergeant Brecht. "They were posted the whole time." She sounds tired more than anything. "What is it?"` },
+      ],
+      again: `"What is it?" says Sergeant Brecht. She doesn't look at the gate.`,
+      options: [
+        { id: 'sgt.y.riders', text: 'The outriders. Whose are they?', if: { not: { knows: 'outriders_named' } }, next: 'y_riders' },
+        { id: 'sgt.y.hill', text: 'What\'s the hill with the mast, further on?', if: { not: { knows: 'signal_mast' } }, next: 'hill' },
+        { id: 'sgt.y.page', text: 'Your clerk\'s ledger says the guild paid for a killing.', if: { item: 'k_ledger_page' }, next: 'y_page', once: true },
+        bye,
+      ],
+    },
+    y_riders: { text: `"Cass Mohr and Nikko Bracco. They ride the road between posts and they answer to paper. They were never mine." She thinks about that. "I used to say it as if it let me off."`, effects: [{ learn: 'outriders_named' }, { lead: 'l_outriders' }], options: [{ text: 'Something else.', next: 'yielded' }, bye] },
+    y_page: { text: `She reads it without touching it. "That's Sayle's hand, and that's Pike's name," she says. "I'd heard that there was one of these. I'd made up my mind not to have heard." She gives you a nod, which is more than you had expected. "Take it to somebody."`, options: [{ text: 'Something else.', next: 'yielded' }, bye] },
     intro: {
       text: '"Sergeant Brecht. I keep the gate and the people who keep the gate." She has the look of someone who has been asked every question twice. "If it\'s about rates, they\'re posted. If it\'s about the road, it\'s behind me, and it\'s ours."',
       effects: [{ set: 'th_sergeant_met' }],
@@ -247,10 +263,38 @@ export const d_th_bikes: DialogueDef = {
   nodes: { look: { text: 'Two bikes on their stands, fuel cans chained to the frames, the guild\'s half-moon on each tank. One has a rifle scabbard, oiled. The tyres have salt in the tread, from somewhere down in the Sallow.', again: 'The bikes on their stands, the half-moon on each tank, and salt still in the tread.', passives: [{ skill: 'survival', dc: 35, text: 'The salt is salt-pan salt. The pan is the road the stranger took to Shale.', effects: [{ lead: 'l_bikes_salt' }] }], effects: [{ learn: 'seen_outrider_bikes' }], options: [{ text: '(Leave them.)', exit: true }] } },
 };
 
+/** What the companions say when Cass owns to it, before the fight or after it. */
+const CASS_SAID: NodeDef['interject'] = [
+  { companion: WREN, text: '"He walked off it as far as our camp," Wren says, to Cass and nobody else. "I put water in him. Now I know who put the hole there."' },
+  { companion: TAMSIN, text: '"Paid on confirmation," Tamsin says back to him, slowly, like a word in a language she means to hate. "That\'s what a man costs out here."' },
+  { companion: ILYA, text: '"Eighty Tolls. Four days. One old man." Ilya counts it under his breath, the way he counts everything. "Right."' },
+];
+
 export const d_th_outrider_a: DialogueDef = {
   id: 'd_th_outrider_a', owner: 'npc_th_04',
-  start: [{ if: { any: [{ flag: 'th_fight' }, { flag: 'th_outriders_hostile' }] }, node: 'hostile' }, { if: { knows: 'outriders_confessed' }, node: 'after' }, { if: { flag: 'th_cass_met' }, node: 'again' }, { node: 'intro' }],
+  start: [{ if: yielded({ any: [{ flag: 'th_fight' }, { flag: 'th_outriders_hostile' }] }, 'npc_th_04'), node: 'yielded' }, { if: { any: [{ flag: 'th_fight' }, { flag: 'th_outriders_hostile' }] }, node: 'hostile' }, { if: { knows: 'outriders_confessed' }, node: 'after' }, { if: { flag: 'th_cass_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
+    yielded: {
+      text: [
+        { if: { knows: 'outriders_confessed' }, text: `"You'd had it out of me already," says Cass. "The rest of it was for you, I suppose." He opens and shuts the hand with the oil on it. "Did it help?"` },
+        { text: `"Well, get on with it," says Cass. He waits. When nothing happens he looks almost put out. "What, then?"` },
+      ],
+      again: `"I'm still here," says Cass. "I don't know why that is."`,
+      options: [
+        { id: 'cass.y.mask', text: 'Three weeks ago. An old man on the salt pan. You shot him.', if: { all: [{ any: [{ quest: 'q_ch1_name' }, { lead: 'l_outriders' }] }, { not: { knows: 'outriders_confessed' } }] }, next: 'y_confess' },
+        { id: 'cass.y.name', text: 'Say the name on the paper.', if: { all: [{ knows: 'outriders_confessed' }, { not: { lead: 'l_pike_paid' } }] }, next: 'y_name' },
+        { id: 'cass.y.help', text: 'Some.', if: { knows: 'outriders_confessed' }, next: 'y_help', once: true },
+        { text: '(Leave him.)', exit: true },
+      ],
+    },
+    y_confess: {
+      text: `"Yes," says Cass. "It was a contract. Paper from nine-south: one traveller, old, southbound, paid on confirmation. We confirmed. He got up and walked off it." He looks at your face a moment too long, and then at the ground. "They don't put a face on the paper. You'd think that would make it easier, after."`,
+      interject: CASS_SAID,
+      effects: [{ learn: 'outriders_confessed' }, { lead: 'l_outriders_confessed' }, { decision: { id: 'outriders_confessed', text: 'The guild\'s outriders admitted shooting the stranger on a contract from Pike.' } }, { xp: 60 }],
+      options: [{ id: 'cass.y.name2', text: 'Say the name on the paper.', if: { not: { lead: 'l_pike_paid' } }, next: 'y_name' }, { text: '(Walk away.)', exit: true }],
+    },
+    y_name: { text: `"Pike. Factor, post nine-south," says Cass. "It's in the booth, with the rest of them. There's a drawer." He thinks. "It's quite a deep drawer."`, effects: [{ lead: 'l_pike_paid' }], options: [{ text: '(Walk away.)', exit: true }] },
+    y_help: { text: `"Good," says Cass, and he seems to mean it. "I'd hate to think that it was for nothing."`, options: [{ text: '(Leave him.)', exit: true }] },
     intro: {
       text: 'He is getting carbine oil off his fingers with a cloth, one at a time, and does not stop. "Yard\'s guild. You\'re not." He looks up. "Unless you\'re buying fuel, in which case you\'re not either, because we don\'t sell it."',
       effects: [{ set: 'th_cass_met' }],
@@ -274,11 +318,7 @@ export const d_th_outrider_a: DialogueDef = {
     deny: { text: '"Then nobody shot anybody." He goes back to the carbine. Nikko doesn\'t.', effects: [{ memory: { npc: 'npc_th_04', tag: 'asked_about_mask', valence: -10, strength: 60 } }], options: [{ text: '(Leave it. For now.)', exit: true }] },
     confess: {
       text: 'He puts the cloth down. "A contract. Paper from nine-south: one traveller, old, southbound, confirmed and paid on confirmation." He says it flat, like reading it. "We confirmed. He walked off it. I\'ve never seen anyone walk off that." Nikko, behind you: "Cass."  "She can hear it. Everyone can hear it. Contracts don\'t have faces." He looks at yours. "His did."',
-      interject: [
-        { companion: WREN, text: '"He walked off it as far as our camp," Wren says, to Cass and nobody else. "I put water in him. Now I know who put the hole there."' },
-        { companion: TAMSIN, text: '"Paid on confirmation," Tamsin says back to him, slowly, like a word in a language she means to hate. "That\'s what a man costs out here."' },
-        { companion: ILYA, text: '"Eighty Tolls. Four days. One old man." Ilya counts it under his breath, the way he counts everything. "Right."' },
-      ],
+      interject: CASS_SAID,
       effects: [{ learn: 'outriders_confessed' }, { lead: 'l_outriders_confessed' }, { decision: { id: 'outriders_confessed', text: 'The guild\'s outriders admitted shooting the stranger on a contract from Pike.' } }, { xp: 60 }],
       options: [
         { id: 'cass.kill', text: '(Draw.)', effects: [{ set: 'th_outriders_hostile' }, { decision: { id: 'th_outriders_fought', text: 'I drew on the outriders after they admitted it.' } }, { rep: { faction: 'tollmen', fear: 8, respect: -15 } }, { event: 'combat' }], exit: true },
@@ -294,8 +334,20 @@ export const d_th_outrider_a: DialogueDef = {
 
 export const d_th_outrider_b: DialogueDef = {
   id: 'd_th_outrider_b', owner: 'npc_th_05',
-  start: [{ if: { any: [{ flag: 'th_fight' }, { flag: 'th_outriders_hostile' }] }, node: 'hostile' }, { if: { knows: 'outriders_confessed' }, node: 'after' }, { node: 'intro' }],
+  start: [{ if: yielded({ any: [{ flag: 'th_fight' }, { flag: 'th_outriders_hostile' }] }, 'npc_th_05'), node: 'yielded' }, { if: { any: [{ flag: 'th_fight' }, { flag: 'th_outriders_hostile' }] }, node: 'hostile' }, { if: { knows: 'outriders_confessed' }, node: 'after' }, { node: 'intro' }],
   nodes: {
+    yielded: {
+      text: [
+        { if: { dead: 'npc_th_04' }, text: `"Cass did the talking," says Nikko. It takes her two goes.` },
+        { text: `"Cass does the talking," says Nikko. Her voice isn't up to much. "Is he all right? He won't tell me."` },
+      ],
+      again: `Nikko looks at the gate.`,
+      options: [
+        { id: 'nikko.y.word', text: 'The old man on the salt pan.', if: { all: [{ any: [{ quest: 'q_ch1_name' }, { lead: 'l_outriders' }] }, { not: { knows: 'nikko_heard_word' } }] }, next: 'y_word' },
+        { text: '(Leave her.)', exit: true },
+      ],
+    },
+    y_word: { text: `"He said something," says Nikko. "When he was down. It was one word, and it wasn't for us. He said it past us, towards wherever he was going." She looks at you. "If that's where you're from, then you know it. I'd sooner not."`, effects: [{ learn: 'nikko_heard_word' }, { lead: 'l_nikko_word' }], options: [{ text: '(Leave her.)', exit: true }] },
     intro: { text: '"Cass does the talking." She has her boots unlaced, and she does not stop looking at the gate. "I do the other thing. Ask him."', again: '"Still Cass." She hasn\'t moved off the tyre, and she hasn\'t stopped watching the gate.', passives: [{ attr: 'senses', dc: 8, text: 'Her hands are not steady. She has put them under her thighs so you won\'t see.', effects: [{ learn: 'nikko_shaken' }] }], options: [{ id: 'nikko.sleep', text: 'You said you sleep fine.', if: { knows: 'nikko_shaken' }, next: 'sleep', once: true }, { text: 'I will.', exit: true }] },
     sleep: { text: '"I do." A long pause. "He said something. When he was down. Not to us. Past us, the way he\'d been going. One word." She looks at you for the first time. "If you\'re from where he was going, you know it. I don\'t want to."', effects: [{ learn: 'nikko_heard_word' }, { lead: 'l_nikko_word' }], options: [{ text: '(Leave her.)', exit: true }] },
     after: { text: '"Told you. Cass does the talking." She has her boots laced now.', again: 'Boots laced, eyes on the gate. Nothing for you.', options: [{ text: '(Leave her.)', exit: true }] },

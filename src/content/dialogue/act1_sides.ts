@@ -57,8 +57,8 @@ export const d_sh_tent_b: DialogueDef = {
       again: 'She is watching the flap again. "You\'re back," she says to it.',
       passives: [{ attr: 'senses', dc: 7, text: 'The sleeve of her good arm has ridden up. On the forearm, in blue, badly: a dog\'s head with a bolt through it. The overpass puts that on its children.', effects: [{ learn: 'pip_is_dog' }] }],
       options: [
-        { id: 'tent_b.med', text: '(Check the splint and re-tie it; the board has slipped.)', check: { skill: 'medicine', dc: 25 }, next: 'set', fail: 'set_no' },
-        { id: 'tent_b.splint', text: '(Replace the board with a proper splint.)', if: { item: 'c_splint' }, effects: [{ take: 'c_splint' }], next: 'splinted' },
+        { id: 'tent_b.med', text: '(Check the splint and re-tie it; the board has slipped.)', if: { not: { knows: 'tent_b_done' } }, check: { skill: 'medicine', dc: 25 }, next: 'set', fail: 'set_no' },
+        { id: 'tent_b.splint', text: '(Replace the board with a proper splint.)', if: { all: [{ item: 'c_splint' }, { not: { knows: 'tent_b_done' } }] }, effects: [{ take: 'c_splint' }], next: 'splinted' },
         { id: 'tent_b.dog', text: 'You\'re from the overpass.', if: { knows: 'pip_is_dog' }, next: 'dog', once: true },
         tentBye,
       ],
