@@ -222,11 +222,12 @@ namespace SecondFace.EditorTools
                     if (!made.TryGetValue(s.AnimName(female), out var from)) continue;
                     if (from.transitions.Length > 0) continue;   // (one sex's state shared by both: done)
                     var exit = Mathf.Min(s.Cut, 0.97f);
-                    if (s.Then == CombatMotion.None) { Exit(from, none, exit); continue; }
+                    var back = s.BackFor(female);
+                    if (s.Then == CombatMotion.None) { Exit(from, none, exit, back); continue; }
                     if (s.Then != CombatMotion.ToIdle && s.Then != CombatMotion.ToCover)
                     {
                         var to = CombatMotion.State(s.Then);
-                        if (to != null && made.TryGetValue(to.AnimName(female), out var target)) Exit(from, target, exit);
+                        if (to != null && made.TryGetValue(to.AnimName(female), out var target)) Exit(from, target, exit, back);
                         continue;
                     }
                     foreach (Arms arms in System.Enum.GetValues(typeof(Arms)))
@@ -234,19 +235,19 @@ namespace SecondFace.EditorTools
                         {
                             var to = CombatMotion.State(CombatMotion.Next(s, arms, crouched));
                             if (to == null || !made.TryGetValue(to.AnimName(female), out var target)) continue;
-                            var t = Exit(from, target, exit);
+                            var t = Exit(from, target, exit, back);
                             t.AddCondition(AnimatorConditionMode.Equals, (int)arms, CombatMotion.ArmsParam);
                             if (s.Then == CombatMotion.ToIdle) t.AddCondition(crouched ? AnimatorConditionMode.If : AnimatorConditionMode.IfNot, 0, CombatMotion.CrouchParam);
                         }
                 }
         }
 
-        private static AnimatorStateTransition Exit(AnimatorState from, AnimatorState to, float at)
+        private static AnimatorStateTransition Exit(AnimatorState from, AnimatorState to, float at, float back)
         {
             var t = from.AddTransition(to);
             t.hasExitTime = true;
             t.exitTime = at;
-            t.duration = 0.25f;
+            t.duration = back;
             t.hasFixedDuration = true;
             t.interruptionSource = TransitionInterruptionSource.None;
             return t;

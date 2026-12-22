@@ -64,6 +64,21 @@ namespace SecondFace.EditorTools
                 log.AppendLine(string.Format(CultureInfo.InvariantCulture, "{0}: {1}, {2:0.0000} s, {3} skeletons' turns, beats {4}", state, clip, f.Length, f.Turns.Length,
                     string.Join(" ", f.Events.Select((e, i) => e + "@" + f.Times[i].ToString("0.000", CultureInfo.InvariantCulture)))));
             }
+            // TEMP way back: every one-shot's way out as built, by body: 0.25 s for everyone but the women's trial blow, 0.45 s
+            var ways = 0; var slow = new System.Collections.Generic.List<string>();
+            foreach (var s in CombatMotion.States.Where(s => s.Layer == CombatMotion.FullLayer && !s.Loop))
+                foreach (var female in new[] { false, true })
+                {
+                    if (!states.TryGetValue(s.AnimName(female), out var st)) continue;
+                    foreach (var t in st.transitions)
+                    {
+                        ways++;
+                        if (!t.hasFixedDuration || Mathf.Abs(t.duration - s.BackFor(female)) > 1e-4f) throw new InvalidDataException($"{st.name}'s way back is {t.duration}, not {s.BackFor(female)}");
+                        if (t.duration != CombatMotion.Back && !slow.Contains(st.name)) slow.Add(st.name);
+                    }
+                }
+            log.AppendLine($"ways back: {ways}; not {CombatMotion.Back.ToString(CultureInfo.InvariantCulture)} s: {string.Join(" ", slow.OrderBy(x => x, StringComparer.Ordinal))}");
+            if (slow.Count != 2 || slow.Any(x => !x.EndsWith("_t_f"))) throw new InvalidDataException("the slow ways back are not the women's two trial blows alone");
             log.AppendLine($"turn stamp {set.TurnStamp}");
         }
 
