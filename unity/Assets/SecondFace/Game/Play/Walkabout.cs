@@ -571,11 +571,28 @@ namespace SecondFace.Game.Play
                     title = c.Name; verb = "open";
                 }
                 var it = Interactable.Add(m.gameObject, m.Id, title, 0.5f, 1.2f, verb);
+                it.Stands(PropOf(m));
                 it.Chosen += (thing, v) => StartCoroutine(Use(thing, v, map?.Id ?? placeId, map));
                 if (verb is "look" or "open") _things[(map?.Id ?? placeId) + "/" + m.Id] = it;
                 n++;
             }
             _equipped[place] = n;
+        }
+
+        /// <summary>The model a thing's mark belongs to: the prop of its name in the same place, else the one standing on the mark.</summary>
+        private static Transform PropOf(PlaceMarker m)
+        {
+            var part = m.transform.parent != null ? m.transform.parent.parent : null;
+            var props = part != null ? part.Find("props") : null;
+            if (props == null) return null;
+            Transform best = null; var near = 0.4f;
+            foreach (Transform p in props)
+            {
+                if (p.name == m.Id) return p;
+                var d = p.position - m.transform.position; d.y = 0f;
+                if (d.magnitude < near) { near = d.magnitude; best = p; }
+            }
+            return best;
         }
 
         /// <summary>How near a thing must be to be used (metres, on the ground).</summary>
