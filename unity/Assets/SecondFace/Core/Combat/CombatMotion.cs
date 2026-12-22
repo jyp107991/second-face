@@ -198,7 +198,7 @@ namespace SecondFace.Core.Combat
             C("rise_long_f_built", y: RootY.Keep, set: "f"), C("duck_f_built", y: RootY.Keep, set: "f"),
             // combat set v4.5 (staging combat/v4_6, as v4.5 made it): the throws from a still stance to a still stance, resolved at the release
             // (resolve_at), and the break from the crouched hold into a run on the hold's feet (its travel applied in the take's frame)
-            C("throw_full_m_cmu", set: "m", resolve: 73), C("throw_full_c_f_cmu", RootXZ.Apply, set: "f", resolve: 56),
+            C("throw_full_m_cmu", set: "m", resolve: 73), C("throw_full_c_f_cmu", set: "f", resolve: 56),
             C("cover_leave_m_built", y: RootY.Keep, set: "m"), C("cover_leave_f_built", RootXZ.Apply, y: RootY.Keep, set: "f"),
             // the re-stance steps (combat sets v4.3 and v4.4, gate "step"): captured from a still stance to the next, played
             // between two states whose stances differ past G13 (ChooseStep), the root by the min-residual rule (docs/COMBAT.md)
