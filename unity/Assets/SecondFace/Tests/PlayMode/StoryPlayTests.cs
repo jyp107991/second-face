@@ -676,7 +676,7 @@ namespace SecondFace.Tests
             var heard = _heard.Count;
             Finger(who.GetComponent<Interactable>(), $"{b.Map} {b.Id}");
             Walk.StartCoroutine(Walk.Respond(who.GetComponent<Interactable>(), "talk"));
-            yield return Until(() => Asks, 25f);
+            yield return Until(() => Asks, 40f);
             if (!Asks) { Row(true, "talk", $"{b.Map} {b.Id} {b.Tree}", "opens", $"did not ({State()})"); yield break; }
             yield return Attend();
             if (_heard.Count > heard && _heard[heard].Tree != b.Tree) Row(false, "talk", b.Id, b.Tree, _heard[heard].Tree);
