@@ -356,6 +356,7 @@ namespace SecondFace.Core.Quest
             {
                 Id = "re_" + p.Id, Regions = new List<string> { p.Region }, Weight = 0,
                 If = new JObject { ["quest"] = p.Id, ["stage"] = "go" },
+                AlongFrom = p.From, Along = p.Along,
                 Map = MapOf(p.Region, road?.Terrain ?? "track"), Dialogue = SceneTree(p.Id),
                 Npcs = x.People.Where(kv => kv.Value.Spot != null).Select(kv => new EncounterNpc { Def = PersonId(p, kv.Key), Spot = kv.Value.Spot, Dialogue = SceneTree(p.Id) }).ToList(),
             };
