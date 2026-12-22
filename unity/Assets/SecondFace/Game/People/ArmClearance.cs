@@ -26,6 +26,14 @@ namespace SecondFace.Game.People
         /// stands under a uniform's surface by about a centimetre in places, and a walking man's swinging arms went 0.8-1.1
         /// cm into his chest's side (C1, 2026-11-06). At rest the hand's place and the elbow's contact set it instead.</summary>
         public float MoveMargin = 0.006f;
+        /// <summary>The clear air the elbow's search asks for in a long gun's held aim (m), in place of both margins above: what the body model this search
+        /// reads (the drawn arm's own points against the drawn trunk's own triangles, since 2026-11-26) can miss of the real skin where that arm can touch:
+        /// 0.001 cm at p98 over the cast's 158 arms (79 people, 2,502 frames within 2.5 cm; 0.28 cm on one man), rounded up to a tenth of a millimetre.
+        /// Worn layers stand out by themselves (<see cref="BodySkin.Wear"/>). The 0.9 cm it replaces was for the body model of 2026-11-06, and turned
+        /// the men's elbows 8-24 degrees out of their own plane for air they do not need (A1).</summary>
+        public const float AimAir = 0.0001f;
+        /// <summary>TEMP (picks): the held aim's search asks for the moving arm's margin, as before.</summary>
+        public static bool AirAsToday;
         /// <summary>At rest, how far a resting arm's contact (the forearm and hand against the hip or thigh, the upper arm by
         /// the elbow against the flank) may press into the body's skin before the shoulder turns it out (m): the soft
         /// tissue gives under a hanging arm's light contact (the thigh's fat and muscle shear at 0.5-1.7 kPa, Segain et al.

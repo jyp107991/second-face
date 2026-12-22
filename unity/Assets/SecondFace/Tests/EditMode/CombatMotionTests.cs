@@ -108,7 +108,15 @@ namespace SecondFace.Tests
                         Assert.That(names, Does.Contain(CombatMotion.Miss(a, f, i % 2 == 0, i)), $"{a} miss {i}");
                     }
             }
-            foreach (var z in new[] { "head", "torso", "legL" }) foreach (var b in new[] { false, true }) Assert.That(names, Does.Contain(CombatMotion.Heavy(b, z)));
+            foreach (Arms a in System.Enum.GetValues(typeof(Arms)))
+            {
+                foreach (var z in new[] { "head", "torso", "legL" }) foreach (var b in new[] { false, true }) Assert.That(names, Does.Contain(CombatMotion.Heavy(b, z, a)));
+                foreach (var f in new[] { false, true })
+                {
+                    Assert.That(names, Does.Contain(CombatMotion.Throw(a, f)), $"{a}: a throw");
+                    Assert.That(CombatMotion.State(CombatMotion.Throw(a, f)).Only, Is.Not.EqualTo(f ? "m" : "f"), $"{a}: a throw is the other sex's");
+                }
+            }
             foreach (var up in new[] { 1.0, 0.0, -1.0 }) foreach (var c in new[] { false, true }) Assert.That(names, Does.Contain(CombatMotion.Rise(up, c)));
         }
 

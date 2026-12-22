@@ -1,0 +1,1795 @@
+{
+ "name": "rifle_aim_cmu",
+ "src": "CMU 79_96",
+ "loop": true,
+ "speed": 0.0,
+ "root": false,
+ "hip": 0.9883,
+ "fps": 30,
+ "frames": 32,
+ "src_fps": 60,
+ "sex": "u",
+ "sex_source": "not recorded (CMU records sex only in a subject title)",
+ "set": "both",
+ "licence": "CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu): free for all uses, may not be resold as data",
+ "source": "http://mocap.cs.cmu.edu/search.php?subjectnumber=79 (trial 79_96)",
+ "state": "S2",
+ "gate": "aim",
+ "kind": "aim hold, long gun (captured; the still stretch after the jolt, forward and back)",
+ "weapon": "long",
+ "two_hands": true,
+ "source_kind": "captured",
+ "authoring": "captured (feet planted; weapon hands by IK (Shoulder))",
+ "range": [
+  5.45,
+  5.983
+ ],
+ "facing": "strike_L",
+ "travel_m": [
+  0.0,
+  0.0
+ ],
+ "root_note": "in place",
+ "closed": false,
+ "inbetween": {
+  "LeftHipJoint": {
+   "rest_lcl_quat": [
+    0.3706283,
+    0.3822406,
+    -0.0,
+    -0.8464791
+   ],
+   "kept": "under the root, never turned: at its rest in the bind and the take"
+  },
+  "RightHipJoint": {
+   "rest_lcl_quat": [
+    0.3614368,
+    0.3992339,
+    0.0,
+    0.8426006
+   ],
+   "kept": "under the root, never turned: at its rest in the bind and the take"
+  },
+  "Neck2": {
+   "rest_lcl_quat": [
+    0.9911064,
+    -0.1314605,
+    0.0001941,
+    -0.0206453
+   ],
+   "mode": "rest",
+   "into": [
+    "Neck",
+    "Head"
+   ],
+   "parent_swung_max_deg": 15.51,
+   "child_joint_moved_max_mm": 0.11
+  },
+  "LeftWristTwist": {
+   "rest_lcl_quat": [
+    1.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "mode": "straight",
+   "into": [
+    "LeftLowerArm",
+    "LeftHand"
+   ],
+   "parent_swung_max_deg": 0.0,
+   "child_joint_moved_max_mm": 0.0
+  },
+  "RightWristTwist": {
+   "rest_lcl_quat": [
+    1.0,
+    0.0,
+    0.0,
+    -0.0
+   ],
+   "mode": "straight",
+   "into": [
+    "RightLowerArm",
+    "RightHand"
+   ],
+   "parent_swung_max_deg": 0.0,
+   "child_joint_moved_max_mm": 0.0
+  }
+ },
+ "resolved": false,
+ "floor_shift_m": 0.0,
+ "mirrored": false,
+ "humanoid": {
+  "mapping": {
+   "Hips": "Hips",
+   "Spine": "Spine",
+   "Chest": "Chest",
+   "UpperChest": "UpperChest",
+   "Neck": "Neck",
+   "Head": "Head",
+   "LeftShoulder": "LeftShoulder",
+   "LeftUpperArm": "LeftUpperArm",
+   "LeftLowerArm": "LeftLowerArm",
+   "LeftHand": "LeftHand",
+   "LeftUpperLeg": "LeftUpperLeg",
+   "LeftLowerLeg": "LeftLowerLeg",
+   "LeftFoot": "LeftFoot",
+   "LeftToes": "LeftToes",
+   "RightShoulder": "RightShoulder",
+   "RightUpperArm": "RightUpperArm",
+   "RightLowerArm": "RightLowerArm",
+   "RightHand": "RightHand",
+   "RightUpperLeg": "RightUpperLeg",
+   "RightLowerLeg": "RightLowerLeg",
+   "RightFoot": "RightFoot",
+   "RightToes": "RightToes"
+  },
+  "inbetween": [
+   "LeftHipJoint",
+   "LeftWristTwist",
+   "Neck2",
+   "RightHipJoint",
+   "RightWristTwist"
+  ],
+  "rule": "explicit: each Humanoid bone is the bone of its own name (LeftHand/RightHand are the hands); every other bone is in-between (the wrist twist bones, Neck2, the hip joints, 100STYLE's Chest3), held at its rest under convention D (docs/MOTION_ROOT_CAUSE.md \u00a77, motion v6.1)"
+ },
+ "stature_est_m": 1.666,
+ "root_basis": "take",
+ "chain": "long_u",
+ "frame": {
+  "yaw_deg": 176.968,
+  "origin_m": [
+   -0.0264,
+   0.3189
+  ],
+  "ref": "rifle_ready_u_built",
+  "note": "origin: rifle_ready_u_built's first-key centre of mass; +Z: the gun line of the aim as first cut (79_96 4.1-6.9 s)",
+  "front": {
+   "by": "gun line",
+   "clip": "rifle_aim_cmu",
+   "range_s": [
+    4.1,
+    6.9
+   ]
+  }
+ },
+ "plant_record": {
+  "stances": {
+   "Left": [
+    [
+     0,
+     31
+    ]
+   ],
+   "Right": [
+    [
+     0,
+     31
+    ]
+   ]
+  },
+  "held_keys": 64,
+  "max_shift_cm": 0.1,
+  "out_of_reach_keys": 0,
+  "foot_pitched_keys": 24,
+  "foot_pitched_max_deg": 0.1,
+  "pivots": {
+   "Left": {
+    "0-31": {
+     "u": 0.85,
+     "reach_cm": 0.05
+    }
+   },
+   "Right": {
+    "0-31": {
+     "u": 0.0,
+     "reach_cm": 0.1
+    }
+   }
+  },
+  "second_pass": {
+   "stances": {
+    "Left": [
+     [
+      0,
+      31
+     ]
+    ],
+    "Right": [
+     [
+      0,
+      31
+     ]
+    ]
+   },
+   "held_keys": 64,
+   "max_shift_cm": 0.0,
+   "out_of_reach_keys": 0,
+   "foot_pitched_keys": 0,
+   "foot_pitched_max_deg": 0.0,
+   "pivots": {
+    "Left": {
+     "0-31": {
+      "u": 0.85,
+      "reach_cm": 0.0,
+      "from_capture": true
+     }
+    },
+    "Right": {
+     "0-31": {
+      "u": 0.0,
+      "reach_cm": 0.0,
+      "from_capture": true
+     }
+    }
+   }
+  },
+  "third_pass": {
+   "stances": {
+    "Left": [
+     [
+      0,
+      31
+     ]
+    ],
+    "Right": [
+     [
+      0,
+      31
+     ]
+    ]
+   },
+   "held_keys": 64,
+   "max_shift_cm": 0.0,
+   "out_of_reach_keys": 0,
+   "foot_pitched_keys": 0,
+   "foot_pitched_max_deg": 0.0,
+   "pivots": {
+    "Left": {
+     "0-31": {
+      "u": 0.85,
+      "reach_cm": 0.0,
+      "from_capture": true
+     }
+    },
+    "Right": {
+     "0-31": {
+      "u": 0.0,
+      "reach_cm": 0.0,
+      "from_capture": true
+     }
+    }
+   }
+  }
+ },
+ "ik_record": {
+  "beyond_reach_cm_max": 0.0,
+  "main_grip_moved_cm_max": 0.0
+ },
+ "collar": {
+  "db": "cmu",
+  "set": "both",
+  "R": [
+   -13.1,
+   -1.65
+  ],
+  "mirrored": false,
+  "flags": {
+   "L0": true,
+   "anchor": true,
+   "rhythm": true
+  },
+  "subject": "CMU 79",
+  "take": null,
+  "S": {
+   "Left": [
+    0.0,
+    0.0
+   ],
+   "Right": [
+    0.0,
+    0.0
+   ]
+  },
+  "note": "no girdle channel: S = 0 after L0",
+  "l0": {
+   "L": {
+    "before_deg": 23.658,
+    "turned_deg": 8.658
+   },
+   "R": {
+    "before_deg": 26.446,
+    "turned_deg": 11.446
+   }
+  },
+  "rhythm": {
+   "k_deg_per_deg": 0.057143,
+   "ht0_deg": 15.0,
+   "source": "Ludewig et al. 2009, JBJS Am 91(2):378-389"
+  },
+  "offset": {
+   "Left": [
+    -13.1,
+    -1.65
+   ],
+   "Right": [
+    -13.1,
+    -1.65
+   ]
+  },
+  "anchor_applied": true,
+  "rhythm_g": {
+   "Left": {
+    "p50": 2.431,
+    "p98": 2.442
+   },
+   "Right": {
+    "p50": 2.912,
+    "p98": 2.937
+   }
+  },
+  "rhythm_final_hand_shift_cm": {
+   "Left": {
+    "p50": 0.014,
+    "p98": 0.015
+   },
+   "Right": {
+    "p50": 0.036,
+    "p98": 0.037
+   }
+  }
+ },
+ "head_rebase": {
+  "applied": true,
+  "source": "BASE",
+  "rests": [
+   "79_96 0.0-1.5 s"
+  ],
+  "how": "the calibration's own window (combat_states.BASE)",
+  "offset_on_chest_deg": {
+   "pitch": -22.58,
+   "yaw": -7.27,
+   "roll": 4.62
+  },
+  "rule": "Head' = Head B^T, B the head on the UpperChest over the rest(s) (SVD mean), as combat_states.per_frame"
+ },
+ "ik": {
+  "mode": "Shoulder",
+  "model": "rifle_auto",
+  "main_grip": "PistolGrip",
+  "off_grip": "ForeEnd",
+  "keys": [
+   {
+    "grip_main": [
+     -0.1241,
+     1.2541,
+     -0.2044
+    ],
+    "fwd": [
+     -0.01,
+     0.0072,
+     -0.9999
+    ],
+    "up": [
+     0.0001,
+     1.0,
+     0.0072
+    ],
+    "w_main": 1.0,
+    "w_off": 1.0,
+    "grip_main_chest": [
+     -0.0883,
+     0.0139,
+     0.1967
+    ],
+    "fwd_chest": [
+     -0.85,
+     -0.0346,
+     0.5256
+    ],
+    "up_chest": [
+     -0.0176,
+     0.9992,
+     0.0372
+    ],
+    "grip_off": [
+     -0.1279,
+     1.3188,
+     -0.5809
+    ],
+    "grip_off_chest": [
+     -0.4099,
+     0.0628,
+     0.3971
+    ]
+   },
+   {
+    "grip_main": [
+     -0.1253,
+     1.2539,
+     -0.2054
+    ],
+    "fwd": [
+     -0.01,
+     0.0051,
+     -0.9999
+    ],
+    "up": [
+     0.0001,
+     1.0,
+     0.0051
+    ],
+    "w_main": 1.0,
+    "w_off": 1.0,
+    "grip_main_chest": [
+     -0.0874,
+     0.0146,
+     0.1984
+    ],
+    "fwd_chest": [
+     -0.8469,
+     -0.0331,
+     0.5307
+    ],
+    "up_chest": [
+     -0.0181,
+     0.9993,
+     0.0334
+    ],
+    "grip_off": [
+     -0.1291,
+     1.3178,
+     -0.582
+    ],
+    "grip_off_chest": [
+     -0.4079,
+     0.064,
+     0.4006
+    ]
+   },
+   {
+    "grip_main": [
+     -0.1255,
+     1.2534,
+     -0.2057
+    ],
+    "fwd": [
+     -0.0087,
+     0.0046,
+     -1.0
+    ],
+    "up": [
+     0.0,
+     1.0,
+     0.0046
+    ],
+    "w_main": 1.0,
+    "w_off": 1.0,
+    "grip_main_chest": [
+     -0.087,
+     0.0143,
+     0.1989
+    ],
+    "fwd_chest": [
+     -0.846,
+     -0.0343,
+     0.5321
+    ],
+    "up_chest": [
+     -0.0206,
+     0.9993,
+     0.0318
+    ],
+    "grip_off": [
+     -0.1288,
+     1.3171,
+     -0.5824
+    ],
+    "grip_off_chest": [
+     -0.4072,
+     0.0633,
+     0.4015
+    ]
+   },
+   {
+    "grip_main": [
+     -0.1258,
+     1.2534,
+     -0.2062
+    ],
+    "fwd": [
+     -0.0089,
+     0.006,
+     -0.9999
+    ],
+    "up": [
+     0.0001,
+     1.0,
+     0.006
+    ],
+    "w_main": 1.0,
+    "w_off": 1.0,
+    "grip_main_chest": [
+     -0.0867,
+     0.0143,
+     0.1994
+    ],
+    "fwd_chest": [
+     -0.8454,
+     -0.0344,
+     0.533
+    ],
+    "up_chest": [
+     -0.0223,
+     0.9993,
+     0.0292
+    ],
+    "grip_off": [
+     -0.1292,
+     1.3176,
+     -0.5828
+    ],
+    "grip_off_chest": [
+     -0.4068,
+     0.0633,
+     0.4022
+    ]
+   },
+   {
+    "grip_main": [
+     -0.126,
+     1.2533,
+     -0.2065
+    ],
+    "fwd": [
+     -0.0092,
+     0.0061,
+     -0.9999
+    ],
+    "up": [
+     0.0001,
+     1.0,
+     0.0061
+    ],
+    "w_main": 1.0,
+    "w_off": 1.0,
+    "grip_main_chest": [
+     -0.0865,
+     0.0141,
+     0.1996
+    ],
+    "fwd_chest": [
+     -0.8448,
+     -0.0349,
+     0.5339
+    ],
+    "up_chest": [
+     -0.0229,
+     0.9993,
+     0.0291
+    ],
+    "grip_off": [
+     -0.1295,
+     1.3176,
+     -0.5831
+    ],
+    "grip_off_chest": [
+     -0.4064,
+     0.0629,
+     0.4027
+    ]
+   },
+   {
+    "grip_main": [
+     -0.1259,
+     1.2531,
+     -0.2063
+    ],
+    "fwd": [
+     -0.0111,
+     0.0078,
+     -0.9999
+    ],
+    "up": [
+     0.0001,
+     1.0,
+     0.0078
+    ],
+    "w_main": 1.0,
+    "w_off": 1.0,
+    "grip_main_chest": [
+     -0.0863,
+     0.0131,
+     0.1993
+    ],
+    "fwd_chest": [
+     -0.8452,
+     -0.0383,
+     0.5331
+    ],
+    "up_chest": [
+     -0.0261,
+     0.9992,
+     0.0304
+    ],
+    "grip_off": [
+     -0.1301,
+     1.318,
+     -0.5828
+    ],
+    "grip_off_chest": [
+     -0.4066,
+     0.0606,
+     0.4022
+    ]
+   },
+   {
+    "grip_main": [
+     -0.1258,
+     1.2533,
+     -0.2062
+    ],
+    "fwd": [
+     -0.0123,
+     0.01,
+     -0.9999
+    ],
+    "up": [
+     0.0001,
+     1.0,
+     0.01
+    ],
+    "w_main": 1.0,
+    "w_off": 1.0,
+    "grip_main_chest": [
+     -0.0864,
+     0.0128,
+     0.199
+    ],
+    "fwd_chest": [
+     -0.8457,
+     -0.039,
+     0.5322
+    ],
+    "up_chest": [
+     -0.027,
+     0.9992,
+     0.0304
+    ],
+    "grip_off": [
+     -0.1304,
+     1.3191,
+     -0.5825
+    ],
+    "grip_off_chest": [
+     -0.4069,
+     0.0601,
+     0.4015
+    ]
+   },
+   {
+    "grip_main": [
+     -0.1255,
+     1.2534,
+     -0.2071
+    ],
+    "fwd": [
+     -0.0108,
+     0.0092,
+     -0.9999
+    ],
+    "up": [
+     0.0001,
+     1.0,
+     0.0092
+    ],
+    "w_main": 1.0,
+    "w_off": 1.0,
+    "grip_main_chest": [
+     -0.0862,
+     0.0132,
+     0.1996
+    ],
+    "fwd_chest": [
+     -0.8446,
+     -0.0377,
+     0.5341
+    ],
+    "up_chest": [
+     -0.0254,
+     0.9992,
+     0.0303
+    ],
+    "grip_off": [
+     -0.1296,
+     1.3188,
+     -0.5835
+    ],
+    "grip_off_chest": [
+     -0.4062,
+     0.061,
+     0.4028
+    ]
+   },
+   {
+    "grip_main": [
+     -0.1252,
+     1.2533,
+     -0.2078
+    ],
+    "fwd": [
+     -0.0092,
+     0.0094,
+     -0.9999
+    ],
+    "up": [
+     0.0001,
+     1.0,
+     0.0094
+    ],
+    "w_main": 1.0,
+    "w_off": 1.0,
+    "grip_main_chest": [
+     -0.0861,
+     0.0133,
+     0.1998
+    ],
+    "fwd_chest": [
+     -0.8441,
+     -0.0373,
+     0.5349
+    ],
+    "up_chest": [
+     -0.0249,
+     0.9992,
+     0.0303
+    ],
+    "grip_off": [
+     -0.1286,
+     1.3189,
+     -0.5842
+    ],
+    "grip_off_chest": [
+     -0.4058,
+     0.0612,
+     0.4034
+    ]
+   },
+   {
+    "grip_main": [
+     -0.1246,
+     1.2531,
+     -0.2081
+    ],
+    "fwd": [
+     -0.0084,
+     0.0092,
+     -0.9999
+    ],
+    "up": [
+     0.0001,
+     1.0,
+     0.0092
+    ],
+    "w_main": 1.0,
+    "w_off": 1.0,
+    "grip_main_chest": [
+     -0.0862,
+     0.013,
+     0.1995
+    ],
+    "fwd_chest": [
+     -0.8445,
+     -0.0382,
+     0.5342
+    ],
+    "up_chest": [
+     -0.0253,
+     0.9992,
+     0.0315
+    ],
+    "grip_off": [
+     -0.1278,
+     1.3186,
+     -0.5845
+    ],
+    "grip_off_chest": [
+     -0.4061,
+     0.0605,
+     0.4029
+    ]
+   },
+   {
+    "grip_main": [
+     -0.1245,
+     1.2532,
+     -0.2084
+    ],
+    "fwd": [
+     -0.0082,
+     0.0097,
+     -0.9999
+    ],
+    "up": [
+     0.0001,
+     1.0,
+     0.0097
+    ],
+    "w_main": 1.0,
+    "w_off": 1.0,
+    "grip_main_chest": [
+     -0.0863,
+     0.0131,
+     0.1994
+    ],
+    "fwd_chest": [
+     -0.8447,
+     -0.038,
+     0.5339
+    ],
+    "up_chest": [
+     -0.0249,
+     0.9992,
+     0.0316
+    ],
+    "grip_off": [
+     -0.1276,
+     1.3188,
+     -0.5848
+    ],
+    "grip_off_chest": [
+     -0.4063,
+     0.0607,
+     0.4027
+    ]
+   },
+   {
+    "grip_main": [
+     -0.1242,
+     1.2534,
+     -0.209
+    ],
+    "fwd": [
+     -0.0075,
+     0.0105,
+     -0.9999
+    ],
+    "up": [
+     0.0001,
+     0.9999,
+     0.0105
+    ],
+    "w_main": 1.0,
+    "w_off": 1.0,
+    "grip_main_chest": [
+     -0.0863,
+     0.0132,
+     0.1993
+    ],
+    "fwd_chest": [
+     -0.8449,
+     -0.0374,
+     0.5337
+    ],
+    "up_chest": [
+     -0.0241,
+     0.9992,
+     0.032
+    ],
+    "grip_off": [
+     -0.1271,
+     1.3194,
+     -0.5853
+    ],
+    "grip_off_chest": [
+     -0.4063,
+     0.061,
+     0.4025
+    ]
+   },
+   {
+    "grip_main": [
+     -0.124,
+     1.2537,
+     -0.2096
+    ],
+    "fwd": [
+     -0.0066,
+     0.0106,
+     -0.9999
+    ],
+    "up": [
+     0.0001,
+     0.9999,
+     0.0106
+    ],
+    "w_main": 1.0,
+    "w_off": 1.0,
+    "grip_main_chest": [
+     -0.0864,
+     0.0135,
+     0.1993
+    ],
+    "fwd_chest": [
+     -0.845,
+     -0.0364,
+     0.5336
+    ],
+    "up_chest": [
+     -0.023,
+     0.9992,
+     0.0316
+    ],
+    "grip_off": [
+     -0.1265,
+     1.3197,
+     -0.586
+    ],
+    "grip_off_chest": [
+     -0.4064,
+     0.0617,
+     0.4024
+    ]
+   },
+   {
+    "grip_main": [
+     -0.1237,
+     1.2538,
+     -0.2102
+    ],
+    "fwd": [
+     -0.0054,
+     0.01,
+     -0.9999
+    ],
+    "up": [
+     0.0001,
+     0.9999,
+     0.01
+    ],
+    "w_main": 1.0,
+    "w_off": 1.0,
+    "grip_main_chest": [
+     -0.0867,
+     0.0137,
+     0.1991
+    ],
+    "fwd_chest": [
+     -0.8456,
+     -0.0356,
+     0.5327
+    ],
+    "up_chest": [
+     -0.0221,
+     0.9993,
+     0.0316
+    ],
+    "grip_off": [
+     -0.1257,
+     1.3195,
+     -0.5865
+    ],
+    "grip_off_chest": [
+     -0.4068,
+     0.0622,
+     0.4019
+    ]
+   },
+   {
+    "grip_main": [
+     -0.1234,
+     1.254,
+     -0.2109
+    ],
+    "fwd": [
+     -0.0041,
+     0.011,
+     -0.9999
+    ],
+    "up": [
+     0.0,
+     0.9999,
+     0.011
+    ],
+    "w_main": 1.0,
+    "w_off": 1.0,
+    "grip_main_chest": [
+     -0.0866,
+     0.014,
+     0.1993
+    ],
+    "fwd_chest": [
+     -0.8453,
+     -0.0346,
+     0.5332
+    ],
+    "up_chest": [
+     -0.0216,
+     0.9993,
+     0.0306
+    ],
+    "grip_off": [
+     -0.1249,
+     1.3201,
+     -0.5872
+    ],
+    "grip_off_chest": [
+     -0.4066,
+     0.0629,
+     0.4022
+    ]
+   },
+   {
+    "grip_main": [
+     -0.1231,
+     1.2539,
+     -0.2114
+    ],
+    "fwd": [
+     -0.0028,
+     0.0107,
+     -0.9999
+    ],
+    "up": [
+     0.0,
+     0.9999,
+     0.0107
+    ],
+    "w_main": 1.0,
+    "w_off": 1.0,
+    "grip_main_chest": [
+     -0.0867,
+     0.0141,
+     0.1992
+    ],
+    "fwd_chest": [
+     -0.8454,
+     -0.0341,
+     0.533
+    ],
+    "up_chest": [
+     -0.021,
+     0.9993,
+     0.0308
+    ],
+    "grip_off": [
+     -0.1242,
+     1.3199,
+     -0.5877
+    ],
+    "grip_off_chest": [
+     -0.4067,
+     0.0632,
+     0.4021
+    ]
+   },
+   {
+    "grip_main": [
+     -0.1231,
+     1.2539,
+     -0.2114
+    ],
+    "fwd": [
+     -0.0028,
+     0.0107,
+     -0.9999
+    ],
+    "up": [
+     0.0,
+     0.9999,
+     0.0107
+    ],
+    "w_main": 1.0,
+    "w_off": 1.0,
+    "grip_main_chest": [
+     -0.0867,
+     0.0141,
+     0.1992
+    ],
+    "fwd_chest": [
+     -0.8454,
+     -0.0341,
+     0.533
+    ],
+    "up_chest": [
+     -0.021,
+     0.9993,
+     0.0308
+    ],
+    "grip_off": [
+     -0.1242,
+     1.3199,
+     -0.5877
+    ],
+    "grip_off_chest": [
+     -0.4067,
+     0.0632,
+     0.4021
+    ]
+   },
+   {
+    "grip_main": [
+     -0.1234,
+     1.254,
+     -0.2109
+    ],
+    "fwd": [
+     -0.0041,
+     0.011,
+     -0.9999
+    ],
+    "up": [
+     0.0,
+     0.9999,
+     0.011
+    ],
+    "w_main": 1.0,
+    "w_off": 1.0,
+    "grip_main_chest": [
+     -0.0866,
+     0.014,
+     0.1993
+    ],
+    "fwd_chest": [
+     -0.8453,
+     -0.0346,
+     0.5332
+    ],
+    "up_chest": [
+     -0.0216,
+     0.9993,
+     0.0306
+    ],
+    "grip_off": [
+     -0.1249,
+     1.3201,
+     -0.5872
+    ],
+    "grip_off_chest": [
+     -0.4066,
+     0.0629,
+     0.4022
+    ]
+   },
+   {
+    "grip_main": [
+     -0.1237,
+     1.2538,
+     -0.2102
+    ],
+    "fwd": [
+     -0.0054,
+     0.01,
+     -0.9999
+    ],
+    "up": [
+     0.0001,
+     0.9999,
+     0.01
+    ],
+    "w_main": 1.0,
+    "w_off": 1.0,
+    "grip_main_chest": [
+     -0.0867,
+     0.0137,
+     0.1991
+    ],
+    "fwd_chest": [
+     -0.8456,
+     -0.0356,
+     0.5327
+    ],
+    "up_chest": [
+     -0.0221,
+     0.9993,
+     0.0316
+    ],
+    "grip_off": [
+     -0.1257,
+     1.3195,
+     -0.5865
+    ],
+    "grip_off_chest": [
+     -0.4068,
+     0.0622,
+     0.4019
+    ]
+   },
+   {
+    "grip_main": [
+     -0.124,
+     1.2537,
+     -0.2096
+    ],
+    "fwd": [
+     -0.0066,
+     0.0106,
+     -0.9999
+    ],
+    "up": [
+     0.0001,
+     0.9999,
+     0.0106
+    ],
+    "w_main": 1.0,
+    "w_off": 1.0,
+    "grip_main_chest": [
+     -0.0864,
+     0.0135,
+     0.1993
+    ],
+    "fwd_chest": [
+     -0.845,
+     -0.0364,
+     0.5336
+    ],
+    "up_chest": [
+     -0.023,
+     0.9992,
+     0.0316
+    ],
+    "grip_off": [
+     -0.1265,
+     1.3197,
+     -0.586
+    ],
+    "grip_off_chest": [
+     -0.4064,
+     0.0617,
+     0.4024
+    ]
+   },
+   {
+    "grip_main": [
+     -0.1242,
+     1.2534,
+     -0.209
+    ],
+    "fwd": [
+     -0.0075,
+     0.0105,
+     -0.9999
+    ],
+    "up": [
+     0.0001,
+     0.9999,
+     0.0105
+    ],
+    "w_main": 1.0,
+    "w_off": 1.0,
+    "grip_main_chest": [
+     -0.0863,
+     0.0132,
+     0.1993
+    ],
+    "fwd_chest": [
+     -0.8449,
+     -0.0374,
+     0.5337
+    ],
+    "up_chest": [
+     -0.0241,
+     0.9992,
+     0.032
+    ],
+    "grip_off": [
+     -0.1271,
+     1.3194,
+     -0.5853
+    ],
+    "grip_off_chest": [
+     -0.4063,
+     0.061,
+     0.4025
+    ]
+   },
+   {
+    "grip_main": [
+     -0.1245,
+     1.2532,
+     -0.2084
+    ],
+    "fwd": [
+     -0.0082,
+     0.0097,
+     -0.9999
+    ],
+    "up": [
+     0.0001,
+     1.0,
+     0.0097
+    ],
+    "w_main": 1.0,
+    "w_off": 1.0,
+    "grip_main_chest": [
+     -0.0863,
+     0.0131,
+     0.1994
+    ],
+    "fwd_chest": [
+     -0.8447,
+     -0.038,
+     0.5339
+    ],
+    "up_chest": [
+     -0.0249,
+     0.9992,
+     0.0316
+    ],
+    "grip_off": [
+     -0.1276,
+     1.3188,
+     -0.5848
+    ],
+    "grip_off_chest": [
+     -0.4063,
+     0.0607,
+     0.4027
+    ]
+   },
+   {
+    "grip_main": [
+     -0.1246,
+     1.2531,
+     -0.2081
+    ],
+    "fwd": [
+     -0.0084,
+     0.0092,
+     -0.9999
+    ],
+    "up": [
+     0.0001,
+     1.0,
+     0.0092
+    ],
+    "w_main": 1.0,
+    "w_off": 1.0,
+    "grip_main_chest": [
+     -0.0862,
+     0.013,
+     0.1995
+    ],
+    "fwd_chest": [
+     -0.8445,
+     -0.0382,
+     0.5342
+    ],
+    "up_chest": [
+     -0.0253,
+     0.9992,
+     0.0315
+    ],
+    "grip_off": [
+     -0.1278,
+     1.3186,
+     -0.5845
+    ],
+    "grip_off_chest": [
+     -0.4061,
+     0.0605,
+     0.4029
+    ]
+   },
+   {
+    "grip_main": [
+     -0.1252,
+     1.2533,
+     -0.2078
+    ],
+    "fwd": [
+     -0.0092,
+     0.0094,
+     -0.9999
+    ],
+    "up": [
+     0.0001,
+     1.0,
+     0.0094
+    ],
+    "w_main": 1.0,
+    "w_off": 1.0,
+    "grip_main_chest": [
+     -0.0861,
+     0.0133,
+     0.1998
+    ],
+    "fwd_chest": [
+     -0.8441,
+     -0.0373,
+     0.5349
+    ],
+    "up_chest": [
+     -0.0249,
+     0.9992,
+     0.0303
+    ],
+    "grip_off": [
+     -0.1286,
+     1.3189,
+     -0.5842
+    ],
+    "grip_off_chest": [
+     -0.4058,
+     0.0612,
+     0.4034
+    ]
+   },
+   {
+    "grip_main": [
+     -0.1255,
+     1.2534,
+     -0.2071
+    ],
+    "fwd": [
+     -0.0108,
+     0.0092,
+     -0.9999
+    ],
+    "up": [
+     0.0001,
+     1.0,
+     0.0092
+    ],
+    "w_main": 1.0,
+    "w_off": 1.0,
+    "grip_main_chest": [
+     -0.0862,
+     0.0132,
+     0.1996
+    ],
+    "fwd_chest": [
+     -0.8446,
+     -0.0377,
+     0.5341
+    ],
+    "up_chest": [
+     -0.0254,
+     0.9992,
+     0.0303
+    ],
+    "grip_off": [
+     -0.1296,
+     1.3188,
+     -0.5835
+    ],
+    "grip_off_chest": [
+     -0.4062,
+     0.061,
+     0.4028
+    ]
+   },
+   {
+    "grip_main": [
+     -0.1258,
+     1.2533,
+     -0.2062
+    ],
+    "fwd": [
+     -0.0123,
+     0.01,
+     -0.9999
+    ],
+    "up": [
+     0.0001,
+     1.0,
+     0.01
+    ],
+    "w_main": 1.0,
+    "w_off": 1.0,
+    "grip_main_chest": [
+     -0.0864,
+     0.0128,
+     0.199
+    ],
+    "fwd_chest": [
+     -0.8457,
+     -0.039,
+     0.5322
+    ],
+    "up_chest": [
+     -0.027,
+     0.9992,
+     0.0304
+    ],
+    "grip_off": [
+     -0.1304,
+     1.3191,
+     -0.5825
+    ],
+    "grip_off_chest": [
+     -0.4069,
+     0.0601,
+     0.4015
+    ]
+   },
+   {
+    "grip_main": [
+     -0.1259,
+     1.2531,
+     -0.2063
+    ],
+    "fwd": [
+     -0.0111,
+     0.0078,
+     -0.9999
+    ],
+    "up": [
+     0.0001,
+     1.0,
+     0.0078
+    ],
+    "w_main": 1.0,
+    "w_off": 1.0,
+    "grip_main_chest": [
+     -0.0863,
+     0.0131,
+     0.1993
+    ],
+    "fwd_chest": [
+     -0.8452,
+     -0.0383,
+     0.5331
+    ],
+    "up_chest": [
+     -0.0261,
+     0.9992,
+     0.0304
+    ],
+    "grip_off": [
+     -0.1301,
+     1.318,
+     -0.5828
+    ],
+    "grip_off_chest": [
+     -0.4066,
+     0.0606,
+     0.4022
+    ]
+   },
+   {
+    "grip_main": [
+     -0.126,
+     1.2533,
+     -0.2065
+    ],
+    "fwd": [
+     -0.0092,
+     0.0061,
+     -0.9999
+    ],
+    "up": [
+     0.0001,
+     1.0,
+     0.0061
+    ],
+    "w_main": 1.0,
+    "w_off": 1.0,
+    "grip_main_chest": [
+     -0.0865,
+     0.0141,
+     0.1996
+    ],
+    "fwd_chest": [
+     -0.8448,
+     -0.0349,
+     0.5339
+    ],
+    "up_chest": [
+     -0.0229,
+     0.9993,
+     0.0291
+    ],
+    "grip_off": [
+     -0.1295,
+     1.3176,
+     -0.5831
+    ],
+    "grip_off_chest": [
+     -0.4064,
+     0.0629,
+     0.4027
+    ]
+   },
+   {
+    "grip_main": [
+     -0.1258,
+     1.2534,
+     -0.2062
+    ],
+    "fwd": [
+     -0.0089,
+     0.006,
+     -0.9999
+    ],
+    "up": [
+     0.0001,
+     1.0,
+     0.006
+    ],
+    "w_main": 1.0,
+    "w_off": 1.0,
+    "grip_main_chest": [
+     -0.0867,
+     0.0143,
+     0.1994
+    ],
+    "fwd_chest": [
+     -0.8454,
+     -0.0344,
+     0.533
+    ],
+    "up_chest": [
+     -0.0223,
+     0.9993,
+     0.0292
+    ],
+    "grip_off": [
+     -0.1292,
+     1.3176,
+     -0.5828
+    ],
+    "grip_off_chest": [
+     -0.4068,
+     0.0633,
+     0.4022
+    ]
+   },
+   {
+    "grip_main": [
+     -0.1255,
+     1.2534,
+     -0.2057
+    ],
+    "fwd": [
+     -0.0087,
+     0.0046,
+     -1.0
+    ],
+    "up": [
+     0.0,
+     1.0,
+     0.0046
+    ],
+    "w_main": 1.0,
+    "w_off": 1.0,
+    "grip_main_chest": [
+     -0.087,
+     0.0143,
+     0.1989
+    ],
+    "fwd_chest": [
+     -0.846,
+     -0.0343,
+     0.5321
+    ],
+    "up_chest": [
+     -0.0206,
+     0.9993,
+     0.0318
+    ],
+    "grip_off": [
+     -0.1288,
+     1.3171,
+     -0.5824
+    ],
+    "grip_off_chest": [
+     -0.4072,
+     0.0633,
+     0.4015
+    ]
+   },
+   {
+    "grip_main": [
+     -0.1253,
+     1.2539,
+     -0.2054
+    ],
+    "fwd": [
+     -0.01,
+     0.0051,
+     -0.9999
+    ],
+    "up": [
+     0.0001,
+     1.0,
+     0.0051
+    ],
+    "w_main": 1.0,
+    "w_off": 1.0,
+    "grip_main_chest": [
+     -0.0874,
+     0.0146,
+     0.1984
+    ],
+    "fwd_chest": [
+     -0.8469,
+     -0.0331,
+     0.5307
+    ],
+    "up_chest": [
+     -0.0181,
+     0.9993,
+     0.0334
+    ],
+    "grip_off": [
+     -0.1291,
+     1.3178,
+     -0.582
+    ],
+    "grip_off_chest": [
+     -0.4079,
+     0.064,
+     0.4006
+    ]
+   },
+   {
+    "grip_main": [
+     -0.1241,
+     1.2541,
+     -0.2044
+    ],
+    "fwd": [
+     -0.01,
+     0.0072,
+     -0.9999
+    ],
+    "up": [
+     0.0001,
+     1.0,
+     0.0072
+    ],
+    "w_main": 1.0,
+    "w_off": 1.0,
+    "grip_main_chest": [
+     -0.0883,
+     0.0139,
+     0.1967
+    ],
+    "fwd_chest": [
+     -0.85,
+     -0.0346,
+     0.5256
+    ],
+    "up_chest": [
+     -0.0176,
+     0.9992,
+     0.0372
+    ],
+    "grip_off": [
+     -0.1279,
+     1.3188,
+     -0.5809
+    ],
+    "grip_off_chest": [
+     -0.4099,
+     0.0628,
+     0.3971
+    ]
+   }
+  ],
+  "axes": "Unity's (+X the body's right, +Y up, +Z the clip's forward), metres; *_chest: in the UpperChest's frame (its rotation from the T-pose bind), from its joint; w_main / w_off: the hand on its grip (1) or free (0)"
+ },
+ "layer_recoil": {
+  "kick_chest_pitch_deg": 2.6,
+  "shoulder_push_cm": 1.5,
+  "rise_s": 0.03,
+  "settle_tau_s": 0.1,
+  "burst_climb_deg": 0.6,
+  "shotgun": {
+   "kick_chest_pitch_deg": 5.0,
+   "shoulder_push_cm": 3.0,
+   "settle_tau_s": 0.25
+  },
+  "bolt_cycle": {
+   "main_hand_to_bolt_s": 0.8,
+   "path": "grip -> bolt handle up and back -> forward and down -> grip (design)"
+  },
+  "evidence": [
+   "R6 (bracing before a live round)",
+   "R26 (recoil momentum = the projectile's and the gas's)",
+   "design: settles as exp(-t/0.1 s), Fighter.Recoil"
+  ]
+ },
+ "stance_width": {"schema":"b107.stance.v1","source":"own-actor playback (StanceWidthBuild.Sample, Unity 6000.3.27f1): Assets/SecondFace/Combat/Motion/rifle_aim_cmu.fbx, .fbx d1e8c415e4e978c1, .meta f860706573066550, 32 keys; weight: own hipsN, B79 (1) band","humanScale_own":1.0007600784301758,"tn":[0.0,0.0322581,0.0645161,0.0967742,0.1290323,0.1612903,0.1935484,0.2258065,0.2580645,0.2903226,0.3225806,0.3548387,0.3870968,0.4193548,0.4516129,0.483871,0.516129,0.5483871,0.5806452,0.6129032,0.6451613,0.6774194,0.7096774,0.7419355,0.7741935,0.8064516,0.8387097,0.8709677,0.9032258,0.9354839,0.9677419,1.0],"wL":[0.0909196,0.0912467,0.0915296,0.0916736,0.091662,0.0916826,0.0916003,0.0913286,0.0910357,0.0906928,0.0906503,0.0903909,0.0904203,0.0905548,0.0905231,0.0906496,0.0906756,0.0904967,0.090531,0.0904006,0.0903808,0.0906308,0.0906538,0.0909925,0.0913217,0.0915765,0.0916341,0.0916282,0.0916277,0.0914824,0.0912248,0.0909201],"wR":[-0.1986175,-0.1991733,-0.1996135,-0.2002824,-0.2009469,-0.2015555,-0.2020041,-0.2022344,-0.2026198,-0.2029007,-0.2030934,-0.2033312,-0.2033369,-0.2033796,-0.2034332,-0.2038178,-0.2038296,-0.2036874,-0.2034206,-0.2033715,-0.203348,-0.2031091,-0.2029295,-0.2026472,-0.2022066,-0.2019661,-0.2015046,-0.2008501,-0.2001897,-0.1997786,-0.1993953,-0.1986194],"w":[1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0]}
+}

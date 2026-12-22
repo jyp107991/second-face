@@ -377,7 +377,7 @@ namespace SecondFace.Game.People
         private Settings SettingsNow() => new()
         {
             RestGap = RestGap, RestMax = RestMax, RestRate = RestRate, Margin = Margin,
-            SkinMargin = SkinMargin, MoveMargin = MoveMargin, RestGive = RestGive, SkinGap = SkinGap, SkinRange = SkinRange, Release = Release,
+            SkinMargin = SkinMargin, MoveMargin = MoveMargin, AimAir = AirAsToday ? SkinMargin + MoveMargin : AimAir, RestGive = RestGive, SkinGap = SkinGap, SkinRange = SkinRange, Release = Release,
             FlankFull = FlankFull, FlankNone = FlankNone, SwingFull = SwingFull, SwingNone = SwingNone, RestFlex = RestFlex, RestFront = RestFront,
             RestIn = RestIn, RestOut2 = RestOut2, RestReachMax = RestReachMax, AbdMin = AbdMin, AbdMax = AbdMax, AbdStart = AbdStart, AbdRate = AbdRate,
             UpperForward = UpperForward, BackMax = BackMax, BackRate = BackRate, BendMin = BendMin, BendMax = BendMax, HandHang = HandHang, HandTaper = HandTaper,
