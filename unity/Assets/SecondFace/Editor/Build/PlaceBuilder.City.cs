@@ -115,7 +115,7 @@ namespace SecondFace.EditorTools
             // the street: each paving a patch of whole tiles, dirt along the joints between them; earth and rubble run out over it
             var ground = Child(parent, "ground");
             var fields = Fields(plan, dress, city.Style.Damp, new Hasher(1200));
-            var edge = new GroundEdge(plan, city.Wet, null, f => GroundEdge.Loose(f, false, city.Style.Lawns));
+            var edge = new GroundEdge(plan, city.Wet, null, f => GroundEdge.Loose(f, false, city.Style.Lawns)) { Whole = cell != null };
             foreach (var floor in plan.Ground.Where(g => g != null && g != "water").Distinct().OrderBy(g => g, StringComparer.Ordinal))
             {
                 if (!CityGroundKeys.TryGetValue(floor, out var key)) key = "concrete";
@@ -263,14 +263,14 @@ namespace SecondFace.EditorTools
             }
         }
 
-        /// <summary>What a loose floor that is whole on its own tiles (indoors, in a cell) runs out over the paving beside it: a metre
-        /// grid over the paved tiles it reaches, drawn over them as the ground outdoors is over the country's.</summary>
+        /// <summary>What a loose floor that is whole on its own tiles (indoors, in a cell) runs out over the floors beside it: a metre
+        /// grid over the tiles it reaches, drawn over them as the ground outdoors is over the country's.</summary>
         private static void Spilt(Transform ground, PlacePlan plan, string floor, string key, GroundEdge edge, Func<float, float, Color> fields, Func<int, float> level, string path, HashSet<string> stored)
         {
             var v = new List<Vector3>(); var uv = new List<Vector2>(); var col = new List<Color>(); var tris = new List<int>(); var index = new Dictionary<(int, int, int), int>();
             for (var k = 0; k < plan.RoomAt.Length; k++)
             {
-                if (!edge.Laid(k)) continue;
+                if (edge.Shut(k) || edge.Floor(k) == null || edge.Floor(k) == floor) continue;
                 var y = level(k); var (cx, cz) = plan.Centre(k % plan.Columns, k / plan.Columns);
                 for (var q = 0; q < 4; q++)
                 {

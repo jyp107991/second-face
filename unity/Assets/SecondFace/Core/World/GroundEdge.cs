@@ -18,6 +18,8 @@ namespace SecondFace.Core.World
         private readonly Func<string, bool> _loose;
         private readonly int _seed;
         private readonly bool _inside;
+        /// <summary>Every floor lies whole on its own tiles (indoors, in a cell) and what runs out of one is laid over the next: neither goes under the other.</summary>
+        public bool Whole;
 
         /// <param name="wet">The tiles the look puts under water, and <paramref name="deck"/> those under boards (null: none).</param>
         /// <param name="loose">Which floors are loose ground on this map (<see cref="Loose"/>).</param>
@@ -31,7 +33,7 @@ namespace SecondFace.Core.World
 
         private GroundEdge(PlacePlan plan, string[] floor, Func<int, bool> shut, Func<string, bool> loose, bool inside)
         {
-            _p = plan; _floor = floor; _loose = loose; _inside = inside;
+            _p = plan; _floor = floor; _loose = loose; _inside = Whole = inside;
             _shut = new bool[plan.RoomAt.Length]; for (var k = 0; k < _shut.Length; k++) _shut[k] = shut(k);
             unchecked { var h = 2166136261u; foreach (var ch in plan.Id ?? "") { h ^= ch; h *= 16777619u; } _seed = (int)(h & 0x7fffffff); }
         }
@@ -95,7 +97,7 @@ namespace SecondFace.Core.World
             if (by >= 0)
             {
                 var up = Rank(floor) - Rank(_floor[by]); var w = (Noise(1, x / 3.1f, z / 3.1f) * 2 - 1) * 1.1f + (Noise(2, x / 1.3f, z / 1.3f) * 2 - 1) * 0.45f;
-                a = Smooth(0.5f + (off + (up < 0 ? 0.55f - w : w)) / 0.9f);
+                a = Smooth(0.5f + (off + (up < 0 ? (Whole ? 0f : 0.55f) - w : w)) / 0.9f);
             }
             var worn = share >= 1f ? 1f : Smooth((Noise(3, x / 7.5f, z / 7.5f) - (0.85f - share * 0.7f)) / 0.3f); a *= worn;
             // out over the paving beside it

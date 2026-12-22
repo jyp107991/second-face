@@ -1152,7 +1152,7 @@ namespace SecondFace.EditorTools
             bool Not(int k) => plan.RoomAt[k] >= 0 || plan.Void[k] || (region != null && (region.Wet[k] || region.Deck[k])) || Rails(k) != ballast;
             Mesh mesh;
             var fields = Fields(plan, dress, region == null ? 0f : region.Look.Damp, rng);
-            var edge = new GroundEdge(plan, region?.Wet, region?.Deck, f => GroundEdge.Loose(f, region == null));
+            var edge = new GroundEdge(plan, region?.Wet, region?.Deck, f => GroundEdge.Loose(f, region == null)) { Whole = cell };
             if (cell || !natural) mesh = TilePatch(plan, floor, Joined(fields, edge, floor, cell), Not);
             else mesh = Ground(plan, floor, edge, fields, region != null && floor == region.Base ? region.Look.Worn : 1f, region);
             if (mesh == null) return;
