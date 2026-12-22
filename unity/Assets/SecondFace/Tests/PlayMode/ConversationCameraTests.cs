@@ -99,7 +99,7 @@ namespace SecondFace.Tests
                     Assert.That(vp.y, Is.InRange(0.15f, 0.9f), $"{shot}: {who.name} in frame");
                 }
                 var mid = cam.WorldToViewportPoint(shots.Subject);
-                Assert.That(mid.x, Is.EqualTo(shots.Frame * 0.5f).Within(0.08f), $"{shot}: centred in the free part");
+                Assert.That(mid.x, Is.EqualTo(shots.Frame * 0.5f).Within(0.02f), $"{shot}: centred in the free part");
                 Composite(cam, uiRt, name);
             }
             var open = cam.transform.position;
