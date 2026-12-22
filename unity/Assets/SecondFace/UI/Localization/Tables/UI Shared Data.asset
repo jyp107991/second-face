@@ -3259,10 +3259,6 @@ MonoBehaviour:
     m_Key: verb.go
     m_Metadata:
       m_Items: []
-  - m_Id: 6961751300358319
-    m_Key: way.shut
-    m_Metadata:
-      m_Items: []
   - m_Id: 6961751300358320
     m_Key: pack.read
     m_Metadata:
@@ -4161,6 +4157,330 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 6961751300358544
     m_Key: fell.settings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358545
+    m_Key: way.shut.door
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358546
+    m_Key: way.shut.hatch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358547
+    m_Key: way.shut.gate
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358548
+    m_Key: way.shut.tunnel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358549
+    m_Key: way.shut.stair
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358550
+    m_Key: way.shut.road
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358551
+    m_Key: map.hold
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358552
+    m_Key: hud.marked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358553
+    m_Key: combat.status.overclocked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358554
+    m_Key: combat.status.scanning
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358555
+    m_Key: combat.status.read
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358556
+    m_Key: combat.status.linked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358557
+    m_Key: combat.status.staggered
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358558
+    m_Key: combat.status.shakes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358559
+    m_Key: combat.status.lockup
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358560
+    m_Key: combat.status.cutout
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358561
+    m_Key: combat.reason.read
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358562
+    m_Key: combat.why.cut_out
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358563
+    m_Key: combat.why.jammed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358564
+    m_Key: combat.why.used_turn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358565
+    m_Key: combat.why.scanning
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358566
+    m_Key: combat.why.nothing_to_link
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358567
+    m_Key: combat.why.nobody_in_reach
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358568
+    m_Key: combat.why.read_already
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358569
+    m_Key: combat.why.linked_already
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358570
+    m_Key: combat.why.too_far_link
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358571
+    m_Key: combat.why.too_far_dash
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358572
+    m_Key: combat.bionics
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358575
+    m_Key: verb.read
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358576
+    m_Key: verb.link
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358577
+    m_Key: verb.break
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358578
+    m_Key: verb.aim_body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358579
+    m_Key: bionic.cost
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358581
+    m_Key: bionic.risk
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358582
+    m_Key: bionic.risk.none
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358583
+    m_Key: bionic.overclock
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358584
+    m_Key: bionic.overclock.does
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358585
+    m_Key: bionic.dash
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358586
+    m_Key: bionic.dash.does
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358587
+    m_Key: bionic.scan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358588
+    m_Key: bionic.scan.does
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358589
+    m_Key: bionic.read
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358590
+    m_Key: bionic.read.does
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358591
+    m_Key: bionic.link
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358592
+    m_Key: bionic.link.does
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358593
+    m_Key: bionic.break
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358594
+    m_Key: bionic.break.does
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358595
+    m_Key: bionic.bearer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358596
+    m_Key: bionic.bearer.does
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358597
+    m_Key: bionic.lungs
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358598
+    m_Key: bionic.lungs.does
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358599
+    m_Key: bionic.heart
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358600
+    m_Key: bionic.heart.does
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358601
+    m_Key: bionic.heart.does_any
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358602
+    m_Key: bionic.faces
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358603
+    m_Key: bionic.faces.does
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358604
+    m_Key: bionic.voice
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358605
+    m_Key: bionic.voice.does
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358606
+    m_Key: drift.level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358607
+    m_Key: drift.risk
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358608
+    m_Key: drift.safe
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358609
+    m_Key: drift.rest
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358610
+    m_Key: drift.settled
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358611
+    m_Key: drift.episode
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358612
+    m_Key: combat.drift
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358613
+    m_Key: combat.drift.risk
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358614
+    m_Key: combat.episode.shakes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358615
+    m_Key: combat.episode.lockup
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358616
+    m_Key: combat.episode.cutout
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358617
+    m_Key: combat.bionic.tap_foe
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358618
+    m_Key: combat.bionic.tap_ground
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358619
+    m_Key: combat.bionic.cancel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358623
+    m_Key: combat.bionic.found
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358624
+    m_Key: combat.bionic.found_none
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358625
+    m_Key: combat.float.second_heart
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358626
+    m_Key: combat.float.shut_out
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358627
+    m_Key: bionic.drift
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358628
+    m_Key: combat.bionic.again
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358629
+    m_Key: combat.bionic.caught
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358630
+    m_Key: combat.bionic.metres
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358631
+    m_Key: combat.float.not_today
     m_Metadata:
       m_Items: []
   m_Metadata:

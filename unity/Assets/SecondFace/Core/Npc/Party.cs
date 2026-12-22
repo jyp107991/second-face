@@ -260,6 +260,13 @@ namespace SecondFace.Core.Npc
             if (def.Tolls is int t && t != 0) inv.Tolls += t;
             foreach (var slot in new[] { "primary", "secondary" }) if (inv.EquippedAt(slot) != null) Inv.Reload(inv, slot);
             Inv.SyncGear(sheet, inv);
+            foreach (var id in def.Chrome ?? new List<string>())
+            {
+                if (Chrome.Def(id) is not { } piece) continue;
+                sheet.Chrome ??= new Dictionary<string, InstalledChrome>();
+                sheet.Chrome[piece.Slot] = new InstalledChrome { Id = id, Condition = 1 };
+            }
+            if (sheet.Chrome != null) sheet.Drift = Math.Max(def.Drift ?? 0, Chrome.DriftBaseline(sheet, Sheet.Attr(sheet, "grit")));
             sheet.Hp = Sheet.Derived(sheet).MaxHp;
             return (sheet, inv);
         }
