@@ -24,6 +24,20 @@ namespace SecondFace.Tests
             Assert.That(RenderTier.For(GraphicsDeviceType.OpenGLCore), Is.EqualTo(RenderTier.Gles), "anything else falls back to the safe tier");
         }
 
+#if UNITY_EDITOR
+        /// <summary>What a phone's build carries: both tiers (the fallback was left out of Android's to 2026-12-22, and a phone without
+        /// Vulkan drew no world), and the haze as the sky draws it (its kind is set as the game runs, so no scene in the build says it).</summary>
+        [Test]
+        public void ThePhonesBuildCarriesBothTiersAndTheHaze()
+        {
+            foreach (var platform in new[] { "Android", "iPhone" })
+                Assert.That(QualitySettings.GetActiveQualityLevelsForPlatform(platform), Is.EquivalentTo(new[] { 0, 1 }), platform);
+            var g = new UnityEditor.SerializedObject(GraphicsSettings.GetGraphicsSettings());
+            Assert.That(g.FindProperty("m_FogStripping").intValue, Is.EqualTo(1), "the kinds of haze are chosen, not guessed from the scenes");
+            Assert.That(g.FindProperty("m_FogKeepExp2").boolValue, Is.True, "the sky's own kind");
+        }
+#endif
+
         [Test]
         public void TheQualityLevelsCarryTheirTiersPipelines()
         {

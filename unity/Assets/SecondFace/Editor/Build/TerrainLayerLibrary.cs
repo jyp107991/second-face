@@ -58,7 +58,7 @@ namespace SecondFace.EditorTools
             // what a build keeps of a shader is what the materials in it say they use. The terrain is drawn instanced (ChunkTerrain) and
             // turns the normal and the mask maps on by itself when the game runs: said here, or a phone draws no ground (2026-12-22)
             Kept(mat, "_TERRAIN_BLEND_HEIGHT", "_NORMALMAP", "_MASKMAP");
-            Material Pass(string name, string of, params string[] keywords)
+            Material Pass(string name, string of, bool instanced, params string[] keywords)
             {
                 var s = Shader.Find(of);
                 if (s == null) { Debug.LogError($"TerrainLayerLibrary: {of} is missing"); return null; }
@@ -67,6 +67,7 @@ namespace SecondFace.EditorTools
                 if (m == null) { m = new Material(s) { name = name }; AssetDatabase.CreateAsset(m, path); }
                 if (m.shader != s) m.shader = s;
                 Kept(m, keywords);
+                m.enableInstancing = instanced;
                 return m;
             }
             static void Kept(Material m, params string[] keywords)
@@ -81,8 +82,11 @@ namespace SecondFace.EditorTools
             set.TerrainMaterial = mat;
             set.Passes = new[]
             {
-                Pass("TerrainLitAdd", "Hidden/SecondFace/Terrain/Lit (Add Pass)", "_TERRAIN_BLEND_HEIGHT", "_NORMALMAP", "_MASKMAP"),
-                Pass("TerrainLitBase", "Hidden/SecondFace/Terrain/Lit (Base Pass)", "_NORMALMAP"),
+                Pass("TerrainLitAdd", "Hidden/SecondFace/Terrain/Lit (Add Pass)", true, "_TERRAIN_BLEND_HEIGHT", "_NORMALMAP", "_MASKMAP"),
+                Pass("TerrainLitBase", "Hidden/SecondFace/Terrain/Lit (Base Pass)", true, "_NORMALMAP"),
+                // (what bakes the far ground's one picture from its surfaces: with the masks and without)
+                Pass("TerrainLitFar", "Hidden/Universal Render Pipeline/Terrain/Lit (Basemap Gen)", false, "_TERRAIN_BLEND_HEIGHT"),
+                Pass("TerrainLitFarMask", "Hidden/Universal Render Pipeline/Terrain/Lit (Basemap Gen)", false, "_TERRAIN_BLEND_HEIGHT", "_MASKMAP"),
             };
             set.Layers = TerrainPaint.Palettes.Values.SelectMany(k => k).Distinct().OrderBy(k => k)
                 .Select(k => new BiomeLayerSet.Entry { Key = k, Layer = Layer(k) }).ToArray();
