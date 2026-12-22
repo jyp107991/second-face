@@ -775,7 +775,8 @@ namespace SecondFace.Tests
         /// <summary>TEMP way back: what is ordered as early as the fight orders it, 0.35 s after the blow's impact (CombatStage's own beat): a walk of 4 m on
         /// the mesh with a turn at its end, the next blow as the stage gives it (OnAim, then OnStrike), the same at a target 90 deg round, a hard hit,
         /// a fall; and the walk at twice the pace. The 25 women and two men. For each: the frames a walk or a turn waited, how long until the asked play
-        /// was the fighter's own, and the trunk's speed. It judges nothing (w8/PREREG16.txt does); writes test-results/way_back_orders.csv.</summary>
+        /// was the fighter's own, and the trunk's speed. It judges nothing (w18/PREREG18.txt does); writes test-results/way_back_orders.csv. Then, in the same launch, the
+        /// same orders to the same 25 women on the same cut with the landed way back (way_back_orders_landed.csv), and on today's blow (way_back_orders_today.csv).</summary>
         [UnityTest, Timeout(7200000), PrebuildSetup(typeof(MeleePickSetup))]
         public IEnumerator WayBackOrders() => Fixed(Orders());
 
@@ -801,12 +802,12 @@ namespace SecondFace.Tests
                 Registry.Load(db);
             }
             var fx = new CombatFx(root.transform);
-            var rows = new List<string> { "person,order,pace,impact_s,coming_back,at_bound,walk_waits,turn_waits,wait_frames,own_after_frames,fall_wait_frames,moved_m,peak_deg_s,peak_at_s,tilt_before,tilt_after,done" };
-            CombatMotion.MeleePick = CombatMotion.SlowBack = true;
+            var files = new[] { "", "_landed", "_today" }.ToDictionary(way => way, way => new List<string> { "person,order,pace,impact_s,coming_back,at_bound,walk_waits,turn_waits,wait_frames,own_after_frames,fall_wait_frames,moved_m,peak_deg_s,peak_at_s,tilt_before,tilt_after,done" });
             try
             {
-                foreach (var id in MeleePeople.Concat(new[] { "Business_Male_01", "Male_Adult_05" }))
+                foreach (var (way, id) in MeleePeople.Concat(new[] { "Business_Male_01", "Male_Adult_05" }).Select(x => ("", x)).Concat(MeleePeople.Select(x => ("_landed", x))).Concat(MeleePeople.Select(x => ("_today", x))))
                 {
+                    var rows = files[way]; CombatMotion.MeleePick = way != "_today"; CombatMotion.SlowBack = way == "";
                     var female = Female(id);
                     var walker = Walker.Create(cat.Get(id), assets.Locomotion, Vector3.zero, 0f, !female);
                     var go = walker.gameObject; go.name = "gate_" + id; go.transform.SetParent(root.transform);
@@ -863,9 +864,9 @@ namespace SecondFace.Tests
                     yield return null;
                 }
             }
-            finally { CombatMotion.MeleePick = CombatMotion.SlowBack = false; UnityEngine.AI.NavMesh.RemoveNavMeshData(mesh); WayBackCsv("way_back_orders.csv", rows); }
-            Debug.Log($"TEMP way back: {rows.Count - 1} orders written");
-            Assert.That(rows.Count, Is.GreaterThan(1), "TEMP way back: nothing was ordered");
+            finally { CombatMotion.MeleePick = CombatMotion.SlowBack = false; UnityEngine.AI.NavMesh.RemoveNavMeshData(mesh); foreach (var f in files) WayBackCsv("way_back_orders" + f.Key + ".csv", f.Value); }
+            Debug.Log("TEMP way back: orders written: " + string.Join(", ", files.Select(f => $"way_back_orders{f.Key} {f.Value.Count - 1}")));
+            Assert.That(files.Values.All(f => f.Count > 1), Is.True, "TEMP way back: nothing was ordered");
             Object.Destroy(root);
             yield return null;
 #else
