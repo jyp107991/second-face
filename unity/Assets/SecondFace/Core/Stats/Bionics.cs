@@ -14,7 +14,7 @@ namespace SecondFace.Core.Stats
         /// <summary>self (used on oneself), foe (on an enemy), ground (at a place), passive (always at work), talk (an answer in a
         /// conversation).</summary>
         public string Kind;
-        /// <summary>The AP a use takes and the Drift it adds.</summary>
+        /// <summary>The AP a use takes and the Drift it adds (in a conversation or at a door too: the content's <c>drift</c> effect says the same).</summary>
         public int Ap, Drift;
         /// <summary>What each further use in the same fight adds to that Drift.</summary>
         public int Step;
@@ -46,7 +46,7 @@ namespace SecondFace.Core.Stats
             new Bionic { Ability = Lungs, Id = "lungs", Kind = "passive", Organ = true },
             new Bionic { Ability = Heart, Id = "heart", Kind = "passive", Drift = 10, Organ = true },
             new Bionic { Ability = Faces, Id = "faces", Kind = "talk" },
-            new Bionic { Ability = Voice, Id = "voice", Kind = "talk" },
+            new Bionic { Ability = Voice, Id = "voice", Kind = "talk", Drift = 3 },
         };
 
         /// <summary>By the ability's name or the verb's id; null for neither.</summary>

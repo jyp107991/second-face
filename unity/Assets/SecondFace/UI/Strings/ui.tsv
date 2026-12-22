@@ -1019,6 +1019,9 @@ loot.blow	The lock holds. You carry something it would not hold against: {0}.
 loot.blow_yes	Blow it open
 loot.blow_no	Leave it
 loot.blown	The lock is gone. +{0} XP
+loot.tear	The lock holds. Your arm is stronger than it is. Tearing it off adds {0} to your Drift, now {1}.
+loot.tear_yes	Tear it off. Drift +{0}
+loot.torn	The lock comes away in your hand. +{0} XP
 surgery.rejected_own	{1} hours by your own hand, and the body will not have it. The {2} comes out again.
 dialogue.takes_well	{0} would like it
 dialogue.takes_badly	{0} would not

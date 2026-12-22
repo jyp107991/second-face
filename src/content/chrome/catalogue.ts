@@ -47,7 +47,7 @@ const C: ChromeDef[] = [
   // Organs
   { id: 'ch_org_lungs', name: 'Filter Lungs', desc: 'Scrubber lungs. Dust storms, spores and gas are just weather.', slot: 'organs', grade: 'old', drift: 6, price: 1200, visible: false,
     mods: [{ target: 'derived:radResist', add: 20 }, { target: 'derived:poisonResist', add: 30 }], abilities: ['chrome_filter_lungs'], surgery: { hours: 10, difficulty: 60 } },
-  { id: 'ch_org_heart', name: 'Second Heart', desc: 'A backup pump that kicks when the first one stops. Once.', slot: 'organs', grade: 'dark', drift: 10, price: 2400, visible: false,
+  { id: 'ch_org_heart', name: 'Second Heart', desc: 'A backup pump that kicks when the first one stops. Once a day.', slot: 'organs', grade: 'dark', drift: 10, price: 2400, visible: false,
     abilities: ['chrome_backup_heart'], upkeep: { item: 'u_holdfast', everyDays: 10 }, surgery: { hours: 14, difficulty: 75 } },
   { id: 'ch_org_voice', name: 'Echo Larynx', desc: 'A voice box that can wear anyone’s voice it has heard long enough.', slot: 'organs', grade: 'concern', drift: 9, price: 3000, visible: false, networked: true,
     mods: [{ target: 'skill:speech', add: 5 }], abilities: ['chrome_mimic_voice'], surgery: { hours: 6, difficulty: 70 } },

@@ -29,7 +29,7 @@ const exact = (g: G, k: SkillId, v: number) => { g.pc.sheet.skillBought[k] += v 
 const here = (g: G, map = SG) => MAPS[map].npcs!.filter((n) => cond(n.if, g)).map((n) => n.id ?? n.def);
 const later = (g: G, q: QuestEngine, minutes: number) => { g.minutes += minutes; runTimers(g, q); q.update(); };
 const link = (g: G, id = 'ch_neural_link') => { g.pc.sheet.chrome = { neural: { id, condition: 1, installedDay: 1 } }; };
-const MAST_ROUTES = ['(Work the feed cabinet', '(Open the band through your neural port.)', 'Kes. Can you talk to it?', '(Set the feed by the figures in Verity', '(Haul the crown up the lattice', '(Climb with the crown on your back'];
+const MAST_ROUTES = ['(Work the feed cabinet', '(Open the band through your neural port. Drift +5)', 'Kes. Can you talk to it?', '(Set the feed by the figures in Verity', '(Haul the crown up the lattice', '(Climb with the crown on your back'];
 const routesOffered = (g: G, q: QuestEngine) => options('d_a3_mast', g, q).filter((o) => MAST_ROUTES.some((r) => o.startsWith(r)));
 const own = (id: string) => {
   const inherited = id === 'd_a3_mast' ? d_sg_mast.nodes : id === 'd_a3_station' ? d_sg_speaker.nodes : {};
@@ -163,7 +163,7 @@ describe('B6d: the six routes, each with its requirement', () => {
       const { g, q } = hill('choir', { companions: 'nobody' });
       expect(routesOffered(g, q).some((o) => o.startsWith('(Open the band'))).toBe(false);
       link(g, chrome);
-      const r = talk('d_a3_mast', g, q, ['(Open the band through your neural port.)']);
+      const r = talk('d_a3_mast', g, q, ['(Open the band through your neural port. Drift +5)']);
       expect(r.view()!.text).toContain('REQUEST FROM THE DESIGNATE');
       expect(r.view()!.text).toContain('GRANTED');
       expect(g.flags.a3_mast_how).toBe('c');

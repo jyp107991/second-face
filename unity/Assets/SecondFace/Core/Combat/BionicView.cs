@@ -93,7 +93,7 @@ namespace SecondFace.Core.Combat
             foreach (var a in def?.Abilities ?? new List<string>())
             {
                 var v = Bionics.Of(a);
-                if (v != null) l.Add((Name(v, w), v.Active ? w("bionic.cost", v.Ap, v.Drift) : null, Does(v, w, s)));
+                if (v != null) l.Add((Name(v, w), v.Active ? w("bionic.cost", v.Ap, v.Drift) : v.Kind == "talk" && v.Drift > 0 ? w("bionic.drift", v.Drift) : null, Does(v, w, s)));
             }
             return l;
         }

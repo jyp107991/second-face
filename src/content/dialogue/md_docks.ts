@@ -3,6 +3,7 @@ import type { Cond, Effect } from '../../engine/world/logic';
 import { A, ASH, ILYA, KES, NINE, ODILE, TAMSIN, TOLLS, WREN, bye, leave, lineBoard } from './rc_line';
 import { bargeBoard } from './nw_river';
 import { FIRST_CLASS_OPTION } from './a3_road';
+import { ARM, ARM_USED, FACES } from '../chrome/use';
 
 /**
  * Carrick, Meridian's docks across the dry river (B5b, the last piece). The Line's terminus (its ticket point is the Line's own
@@ -276,6 +277,7 @@ export const d_dk_cab: DialogueDef = {
       options: [
         { id: 'dk.cab.lock', text: '(Pick the padlock.)', check: { skill: 'security', dc: 30 }, next: 'cab', fail: 'locked' },
         { id: 'dk.cab.relief2', text: '(Unhook the chain, as Connie\'s relief.)', if: F('dk_cab_leave'), next: 'cab' },
+        { id: 'dk.cab.arm', text: '(Take the padlock in the arm\'s hand and make a fist. Drift +4)', if: ARM, effects: [ARM_USED], next: 'cab' },
         leave,
       ],
     },
@@ -1412,6 +1414,7 @@ export const d_dk_mirela: DialogueDef = {
       again: '"I\'m washing pots."',
       options: [
         { id: 'dk.mir.through', text: 'You came off the through.', if: { lead: 'l_dk_returnable' }, check: { skill: 'speech', dc: 40, mods: [{ if: IN(KES), dc: -15, why: 'Kes says the name of a terrace, and the girl looks up' }, { if: F('dk_connie_vouch'), dc: -5, why: 'Connie has spoken for you on the quay' }] }, effects: [{ set: 'dk_mirela_known' }], next: 'intro', fail: 'still' },
+        { id: 'dk.mir.eye', text: '(The eye has a number for her, and a word: RETURNABLE.) I know what they have you down as. I\'m not going to read it out in here.', if: ALL(FACES, { lead: 'l_dk_returnable' }), effects: [{ set: 'dk_mirela_known' }], next: 'intro' },
         { text: '(Leave her be.)', exit: true },
       ],
     },

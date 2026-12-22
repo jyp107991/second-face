@@ -14,6 +14,7 @@ using SecondFace.Core.Npc;
 using SecondFace.Core.Scene;
 using SecondFace.Core.State;
 using SecondFace.Core.Stats;
+using SecondFace.Core.World;
 
 namespace SecondFace.Tests
 {
@@ -624,17 +625,71 @@ namespace SecondFace.Tests
 
         // ---- nothing sold for nothing ---------------------------------------------------------------------------------------------
 
-        /// <summary>Abilities whose part is on its way in files of its own (each must go from here when it lands).</summary>
-        private static readonly HashSet<string> Coming = new() { Bionics.Faces, Bionics.Voice };
-
         private static string Root([CallerFilePath] string here = "") => Path.GetFullPath(Path.Combine(Path.GetDirectoryName(here)!, "..", ".."));
+
+        /// <summary>Outside a fight too: an option that asks for an implant that costs Drift takes that Drift, passed or failed, and says how
+        /// much before it is chosen.</summary>
+        [Test]
+        public void EveryOptionThatUsesAnImplantPaysItsDrift()
+        {
+            static IEnumerable<string> Asks(JToken c) => c switch
+            {
+                JObject o => o.Properties().Where(p => p.Name != "not").SelectMany(p => p.Name == "ability" ? new[] { (string)p.Value } : Asks(p.Value)),
+                JArray a => a.SelectMany(Asks),
+                _ => Array.Empty<string>(),
+            };
+            static double Paid(JToken fx) => fx is JArray l ? l.OfType<JObject>().Sum(e => (double?)e["drift"] ?? 0) : 0;
+            var wrong = new List<string>(); var used = new Dictionary<string, int>();
+            foreach (var d in ((JObject)ContentFixture.Db().Table("dialogues")).Properties())
+                foreach (var o in d.Value["nodes"].Children<JProperty>().SelectMany(n => n.Value["options"]?.OfType<JObject>() ?? Enumerable.Empty<JObject>()))
+                    foreach (var v in Asks(o["if"]).Select(Bionics.Of).Where(v => v != null))
+                    {
+                        used[v.Id] = used.TryGetValue(v.Id, out var n) ? n + 1 : 1;
+                        var ok = Paid(o["effects"]) == v.Drift && (o["check"] == null || Paid(o["failEffects"]) == v.Drift) && (v.Drift == 0 || ((string)o["text"]).Contains($"Drift +{v.Drift})"));
+                        if (!ok) wrong.Add($"{(string)o["id"]}: {(string)o["text"]}");
+                    }
+            Assert.That(wrong, Is.Empty);
+            foreach (var id in new[] { "link", "break", "faces", "voice" }) Assert.That(used.TryGetValue(id, out var n) ? n : 0, Is.GreaterThanOrEqualTo(4), id + ": there are places for it");
+        }
+
+        [Test]
+        public void AUseOutsideAFightIsOnTheBodyInTheNextOne()
+        {
+            var g = States.NewGame("shale", 1, 1); var s = g.Pc.Sheet; s.Drift = 72;
+            var ask = JObject.Parse("{\"ability\":\"chrome_grid_link\"}");
+            Assert.That(Logic.Test(ask, g), Is.False);
+            Chrome.Install(s, "ch_neural_regent", 1, 100, 5, 0.99);
+            Assert.That(Logic.Test(ask, g), Is.True, "whatever the make");
+            s.Chrome["neural"].Condition = 0.1;
+            Assert.That(Logic.Test(ask, g), Is.False, "not a dead one");
+            s.Chrome["neural"].Condition = 1;
+            Assert.That(Bionics.Risk(s), Is.EqualTo(0));
+            Logic.Apply(JArray.Parse("[{\"drift\":5}]"), g);
+            Assert.That(s.Drift, Is.EqualTo(77).Within(1e-9)); Assert.That(Bionics.Risk(s), Is.GreaterThan(0));
+            Logic.Apply(JArray.Parse("[{\"drift\":50}]"), g);
+            Assert.That(s.Drift, Is.EqualTo(100), "and no further");
+        }
+
+        [Test]
+        public void ABreakerArmTearsALockOffAndPaysForIt()
+        {
+            var g = States.NewGame("shale", 1, 1); var s = g.Pc.Sheet;
+            var locker = new ContainerDef { Name = "Locker", Lock = Containers.TearLimit, Tolls = 5 }; var vault = new ContainerDef { Name = "Vault", Lock = Containers.TearLimit + 5 };
+            Assert.That(Containers.CanTear(g, locker), Is.False); Assert.That(Containers.Tear(g, "shale", "t_locker", locker, new Rng(1)), Is.Null);
+            Chrome.Install(s, "ch_arm_breaker", 1, 100, 5, 0.99); var before = s.Drift ?? 0;
+            Assert.That(Containers.CanTear(g, vault), Is.False, "a vault holds against an arm");
+            var o = Containers.Tear(g, "shale", "t_locker", locker, new Rng(1));
+            Assert.That(o?.Open, Is.True); Assert.That(o.Inv.Tolls, Is.EqualTo(5)); Assert.That(s.Drift - before, Is.EqualTo(Bionics.Of(Bionics.Break).Drift));
+            Assert.That(Containers.Locked(g, "shale", "t_locker", locker), Is.False, "open for good");
+            Assert.That(Containers.Tear(g, "shale", "t_locker", locker, new Rng(1)), Is.Null); Assert.That(s.Drift - before, Is.EqualTo(Bionics.Of(Bionics.Break).Drift), "and paid for once");
+        }
 
         [Test]
         public void EveryAbilityInTheCatalogueActs()
         {
             var sold = Registry.Chrome.Values.SelectMany(c => c.Abilities ?? new List<string>()).Distinct().ToList();
             Assert.That(sold.Count, Is.GreaterThan(8));
-            Assert.That(Idle(sold.Where(a => !Coming.Contains(a))), Is.Empty, "sold, and it does nothing");
+            Assert.That(Idle(sold), Is.Empty, "sold, and it does nothing");
             Assert.That(Idle(new[] { "chrome_made_up" }), Is.Not.Empty, "(one that does nothing is caught)");
             foreach (var v in Bionics.All) Assert.That(sold, Has.Member(v.Ability), v.Ability + " can be had");
         }

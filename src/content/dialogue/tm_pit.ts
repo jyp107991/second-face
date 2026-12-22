@@ -1,6 +1,7 @@
 import type { CheckDef, DialogueDef, OptionDef } from '../../engine/dialogue/dialogue';
 import type { Cond, Effect } from '../../engine/world/logic';
 import { A, ASH, IN, ILYA, KES, NINE, ODILE, TAMSIN, TOLLS, WREN, bye, leave } from './nw_river';
+import { LINK, LINK_USED, VOICE, VOICE_USED } from '../chrome/use';
 
 /**
  * Number Four (B5c): the free pit on the Teeth's south face. Taken on the Path (`q_tm_path`: the runaways the greys take at
@@ -24,7 +25,7 @@ const RAGNA_HERE: Cond = { not: { flag: 'tm_ragna', eq: 'gone' } };
 const CLEAN_ON_PATH: Cond = { all: [RUNNING, { not: { flag: 'tm_clean_fought' } }] };
 const FAMILY_IN: Cond = { flag: 'tm_family_in' };
 const SAFE_IN: Cond = { any: [{ flag: 'tm_family_in', eq: 'path' }, { flag: 'tm_family_in', eq: 'adit' }, { flag: 'tm_family_in', eq: 'escorted' }] };
-const GRID_CHROME: Cond = { any: [{ chrome: 'ch_neural_link' }, { chrome: 'ch_neural_lattice' }] };
+const GRID_CHROME: Cond = LINK;
 
 // ---------------------------------------------------------------- the ends of the arrangement
 
@@ -559,9 +560,11 @@ export const d_tm_set: DialogueDef = {
       again: 'The winding house, Ragna asleep.',
       options: [
         { id: 'set.night', text: '(Read the log by the stove\'s light.)', if: { not: { lead: 'l_tm_radio' } }, check: { skill: 'stealth', dc: 35 }, effects: [{ lead: 'l_tm_radio' }], next: 'log', fail: 'woke', failEffects: [{ set: 'tm_ragna_wary' }] },
+        { id: 'set.night.voice', text: '(Read the log. If she stirs, be Tova. Drift +3)', if: { all: [VOICE, { flag: 'tm_tova_met' }, { not: { lead: 'l_tm_radio' } }] }, effects: [VOICE_USED, { lead: 'l_tm_radio' }], next: 'voiced' },
         leave,
       ],
     },
+    voiced: { text: 'A board creaks. "Who\'s that?" Ragna says to the wall. "Tova," you say, in Tova\'s voice. "Your stove was smoking. Sleep." A long breath. "Mind the drum," says Ragna, and sleeps. By the light of the stove you find out what she writes in the book.', again: 'Ragna, asleep, and the book.', options: [{ id: 'set.voice.log', text: '(Read.)', next: 'log' }] },
     tuned: { text: 'Not a weather band. The dial has a scratch on it at a point well off the trappers\' net, and the needle sits on the scratch. A Concern frequency: you have seen the same number painted on the greys\' posts at Footgate.', again: 'The dial on its scratch.', options: [leave] },
     log: { text: 'The log, in a winchwoman\'s square hand, a line every dawn for fifteen years: FOUR — CLEAR — SNOW ON THE COL. FOUR — CLEAR — WIND ON THE RIDGE. And on three mornings this year, and on one morning a season every year back to the first page, a different line: FOUR — CLEAR — VISITORS.', again: 'FOUR — CLEAR — VISITORS.', options: [leave] },
     hiss: { text: 'A steel box, a dial, a hiss. You learn nothing from it except that Ragna has stopped working the levers to watch you.', again: 'The hiss, and Ragna watching.', options: [leave] },
@@ -794,7 +797,7 @@ export const d_tm_digger: DialogueDef = {
       options: [
         { id: 'digger.pull', text: '(Open the housing and pull its controller.)', check: { skill: 'mechanics', dc: 45, mods: [{ if: { skill: 'science', gte: 45 }, dc: -10, why: 'you can read the board\'s map' }] }, effects: DIGGER_SALVAGED, next: 'pulled', fail: 'pull_no' },
         { id: 'digger.kes', text: '(Kes: tell it to dig for Four.)', if: IN(KES), effects: DIGGER_TAMED, next: 'tamed' },
-        { id: 'digger.jack', text: '(Go into it through your own link and tell it to dig.)', if: { all: [GRID_CHROME, { not: IN(KES) }] }, check: { skill: 'science', dc: 55 }, effects: DIGGER_TAMED, next: 'tamed', fail: 'jack_no' },
+        { id: 'digger.jack', text: '(Go into it through your own link and tell it to dig. Drift +5)', if: { all: [GRID_CHROME, { not: IN(KES) }] }, check: { skill: 'science', dc: 55 }, effects: [LINK_USED, ...DIGGER_TAMED], failEffects: [LINK_USED], next: 'tamed', fail: 'jack_no' },
         leave,
       ],
     },

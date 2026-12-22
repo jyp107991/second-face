@@ -1,6 +1,7 @@
 import type { DialogueDef } from '../../engine/dialogue/dialogue';
 import type { Cond, Effect } from '../../engine/world/logic';
 import { A, AMBUSH, ASH, BANDITS, HALTS_PAID, IN, ILYA, KES, NIGHT, NINE, ODILE, TAMSIN, TOLLS, WREN, bye, leave } from './rc_line';
+import { VOICE, VOICE_USED } from '../chrome/use';
 
 /**
  * West Halt, Kettle Cut and East Halt (B5a). West Halt: its watch (the rail bandits) and their captain, the boy who fired,
@@ -233,10 +234,12 @@ export const d_rc_tower: DialogueDef = {
       effects: [{ learn: 'rc_tower_cough' }, { lead: 'l_rc_tower' }, { quest: 'q_rc_stock', start: true }],
       options: [
         { id: 'tower.call', text: '(Call up softly: you are not the guild.)', check: { skill: 'speech', dc: 40, mods: [{ if: { knows: 'rc_joaquin_known' }, dc: -10, why: 'you can say Joaquin\'s name' }] }, next: 'inside', fail: 'silent' },
+        { id: 'tower.voice', text: '(Call up in Chela\'s voice. Drift +3) Joaquin. It\'s me. Let the ladder down.', if: { all: [VOICE, { knows: 'rc_chela_told' }] }, effects: [VOICE_USED], next: 'voiced' },
         { id: 'tower.climb', text: '(Climb the overflow pipe in the dark.)', if: NIGHT, check: { skill: 'stealth', dc: 40 }, next: 'inside', fail: 'heard' },
         leave,
       ],
     },
+    voiced: { text: 'The ladder comes down before you have finished saying it. The face over the hatch is young, and it is already talking, and then it sees who is at the bottom, and stops. He could pull the ladder up again. "How did you do that?" he says. And then, because he is her brother: "Is she all right?"', again: 'The ladder, down, and Joaquin at the top of it.', options: [{ id: 'tower.voice.up', text: 'She\'s all right. (Climb.)', next: 'inside' }] },
     silent: { text: 'Nobody answers. Nobody coughs. Somewhere above you in the dark, twelve people are holding their breath.', again: 'Silence, held.', options: [leave] },
     heard: { text: 'The pipe groans under you halfway up and the hatch above slams shut. You come down with rust in your palms and the keeper\'s lamp coming across the platform.', again: 'The hatch, slammed shut.', options: [leave] },
     inside: {

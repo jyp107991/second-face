@@ -4479,6 +4479,18 @@ MonoBehaviour:
     m_Key: surgery.drift_settles
     m_Metadata:
       m_Items: []
+  - m_Id: 6961751300358627
+    m_Key: loot.tear
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358628
+    m_Key: loot.tear_yes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358629
+    m_Key: loot.torn
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

@@ -4496,6 +4496,18 @@ MonoBehaviour:
     m_Localized: "Your Drift would settle at {0}, not {1}."
     m_Metadata:
       m_Items: []
+  - m_Id: 6961751300358627
+    m_Localized: "The lock holds. Your arm is stronger than it is. Tearing it off adds {0} to your Drift, now {1}."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358628
+    m_Localized: "Tear it off. Drift +{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358629
+    m_Localized: "The lock comes away in your hand. +{0} XP"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

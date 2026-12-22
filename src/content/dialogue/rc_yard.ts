@@ -2,6 +2,7 @@ import type { DialogueDef } from '../../engine/dialogue/dialogue';
 import type { Cond, Effect } from '../../engine/world/logic';
 import { A, IN, KES, NINE, ODILE, TOLLS, WREN, bye, leave } from './rc_line';
 import { STOCK_BOUGHT, STOCK_SOLD } from './rc_halts';
+import { LINK, LINK_USED } from '../chrome/use';
 
 /**
  * Yard Nine, the depot (B5a): Dorcas dead on her pit and the Concern's offer (The Dead Engine), the fitter, the driver of
@@ -9,7 +10,7 @@ import { STOCK_BOUGHT, STOCK_SOLD } from './rc_halts';
  * and the rod rider on the curve. Story notes: story/STORY_PLAN_SECRET.md, Build notes — B5.
  */
 
-const GRID_CHROME: Cond = { any: [{ chrome: 'ch_neural_link' }, { chrome: 'ch_neural_lattice' }] };
+const GRID_CHROME: Cond = LINK;
 const RUNS: Cond = { flag: 'rc_engine' };
 const ENGINE = (v: string, text: string, extra: Effect[]): Effect[] => [
   { set: 'rc_engine', value: v }, ...extra, { decision: { id: 'rc_engine', text } },
@@ -45,7 +46,7 @@ export const d_rc_dorcas: DialogueDef = {
         { id: 'dorcas.mech', text: '(Take the plate off and look at the board.)', if: { not: { lead: 'l_rc_asleep' } }, check: { skill: 'mechanics', dc: 40 }, effects: [{ lead: 'l_rc_asleep' }], next: 'board', fail: 'blank' },
         { id: 'dorcas.sci', text: '(Read the board\'s lamps.)', if: { not: { lead: 'l_rc_asleep' } }, check: { skill: 'science', dc: 45 }, effects: [{ lead: 'l_rc_asleep' }], next: 'board', fail: 'blank' },
         { id: 'dorcas.kes', text: '(Kes: wake her without the channel.)', if: { all: [IN(KES), { knows: 'rc_leashed_known' }] }, effects: ENGINE_DARK, next: 'woke_dark' },
-        { id: 'dorcas.jack', text: '(Go into the board through your own link and wake it without its channel.)', if: { all: [GRID_CHROME, { knows: 'rc_leashed_known' }, { not: IN(KES) }] }, check: { skill: 'science', dc: 55 }, effects: ENGINE_DARK, next: 'woke_dark', fail: 'jack_no' },
+        { id: 'dorcas.jack', text: '(Go into the board through your own link and wake it without its channel. Drift +5)', if: { all: [GRID_CHROME, { knows: 'rc_leashed_known' }, { not: IN(KES) }] }, check: { skill: 'science', dc: 55 }, effects: [LINK_USED, ...ENGINE_DARK], failEffects: [LINK_USED], next: 'woke_dark', fail: 'jack_no' },
         { id: 'dorcas.army', text: '(Fit the army board out of Kelso\'s shunter.)', if: { item: 'k_an_board' }, check: { skill: 'mechanics', dc: 30, mods: [{ if: { flag: 'rc_ida_helps' }, dc: -30, why: 'Ida fits it with you' }] }, effects: ENGINE_ASHLANDS, next: 'woke_army', fail: 'spare_no' },
         { id: 'dorcas.spare', text: '(Fit Halina Wrona\'s spare board.)', if: { item: 'k_rc_spare' }, check: { skill: 'mechanics', dc: 30, mods: [{ if: { flag: 'rc_ida_helps' }, dc: -30, why: 'Ida fits it with you' }] }, effects: ENGINE_SPARE, next: 'woke_spare', fail: 'spare_no' },
         leave,

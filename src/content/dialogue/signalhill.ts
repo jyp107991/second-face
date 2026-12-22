@@ -1,4 +1,5 @@
 import type { DialogueDef } from '../../engine/dialogue/dialogue';
+import { LINK, LINK_USED } from '../chrome/use';
 
 /**
  * Signal Hill: the Hollow on the track, the relay that still answers something east, and the voice in the
@@ -116,7 +117,7 @@ export const d_sg_relay: DialogueDef = {
       ],
       options: [
         { id: 'relay.log', text: '(Read the traffic log.)', if: { not: { knows: 'relay_log_read' } }, check: { skill: 'science', dc: 35, mods: [{ if: { origin: 'archive_clerk' }, dc: -15, why: 'record formats are your trade' }] }, next: 'log', fail: 'log_no' },
-        { id: 'relay.link', text: '(Listen through the link.)', if: { chrome: 'ch_neural_link' }, next: 'grid' },
+        { id: 'relay.link', text: '(Listen through the link. Drift +5)', if: LINK, effects: [LINK_USED], next: 'grid' },
         { id: 'relay.ident', text: '(Type at the cursor.)', next: 'ident' },
         { text: '(Leave it.)', exit: true },
       ],
@@ -124,7 +125,7 @@ export const d_sg_relay: DialogueDef = {
     log: {
       text: 'Inbound, nightly, from upstream: a bulletin, twelve lines, the same twelve each night, relayed to the speaker and to a second line that runs — you trace it on the panel — back down. Into the Sallow. To a pump station marked DW-4. Outbound, one entry, three weeks old: a request for the bulletin to stop. DENIED.',
       effects: [{ learn: 'relay_answers_city' }, { learn: 'relay_log_read' }, { lead: 'l_relay_city' }, { lead: 'l_relay_west_line' }, { lead: 'l_relay_denied' }, { xp: 50 }],
-      options: [{ id: 'relay.ident2', text: '(Type at the cursor.)', next: 'ident' }, { id: 'relay.link2', text: '(Listen through the link.)', if: { chrome: 'ch_neural_link' }, next: 'grid' }, { text: '(Leave it.)', exit: true }],
+      options: [{ id: 'relay.ident2', text: '(Type at the cursor.)', next: 'ident' }, { id: 'relay.link2', text: '(Listen through the link. Drift +5)', if: LINK, effects: [LINK_USED], next: 'grid' }, { text: '(Leave it.)', exit: true }],
     },
     log_no: { text: 'The log is a format you cannot read fast enough: the screen times out and the cursor comes back, patient.', effects: [{ time: 30 }], options: [{ id: 'relay.ident3', text: '(Type at the cursor.)', next: 'ident' }, { text: '(Leave it.)', exit: true }] },
     grid: {
