@@ -192,12 +192,18 @@ namespace SecondFace.Tests
         private static IEnumerable<string> Words(string x) => (x ?? "").ToLowerInvariant().Split(' ', ',', '.', '\'', '(', ')', '-', ':').Where(w => w.Length > 3 && !Plain.Contains(w)).Select(w => w.TrimEnd('s'));
         private static readonly HashSet<string> Plain = new() { "with", "what", "find", "from", "that", "when", "then", "them", "they", "their", "your", "back", "both", "done", "have", "something", "someone", "about", "into", "over", "help" };
 
+        /// <summary>What the story had come to when a thing was last gone to: where the compass still points once something has changed
+        /// ("go to the box", when who stood before it has gone), a player goes again.</summary>
+        private readonly Dictionary<string, int> _when = new();
+        private int Story() => G.Flags.Count;
+        private bool Fresh(Interactable i) => !_tried.Contains(i.Id) || _when.TryGetValue(i.Id, out var then) && then != Story();
+
         private Lead Next(NoteItem objective)
         {
             var things = Things().Where(i => !_tried.Contains(i.Id)).ToList();
             // someone the compass points at
-            if (_boot.HudState?.Bearing != null && objective?.At?.Npc is { } npc && Walk.People?.Of(npc) is { } who && who.GetComponent<Interactable>() is { } p && !_tried.Contains(p.Id)) return new Lead { It = p, Why = "the compass" };
-            if (_boot.HudState?.Bearing != null && objective?.At is { Thing: { } thing } at && Walk.Thing(at.Map, thing) is { } t && !_tried.Contains(t.Id)) return new Lead { It = t, Why = "the compass" };
+            if (_boot.HudState?.Bearing != null && objective?.At?.Npc is { } npc && Walk.People?.Of(npc) is { } who && who.GetComponent<Interactable>() is { } p && Fresh(p)) return new Lead { It = p, Why = "the compass" };
+            if (_boot.HudState?.Bearing != null && objective?.At is { Thing: { } thing } at && Walk.Thing(at.Map, thing) is { } t && Fresh(t)) return new Lead { It = t, Why = "the compass" };
             // something or someone the objective names
             var named = Words(objective?.Text).ToHashSet();
             var best = things.Select(i => (i, n: Words(i.Title).Count(named.Contains))).Where(x => x.n > 0).OrderByDescending(x => x.n).FirstOrDefault();
@@ -207,7 +213,7 @@ namespace SecondFace.Tests
 
         private IEnumerator Go(Interactable it, string why)
         {
-            var id = it.Id; var title = it.Title; _tried.Add(id);
+            var id = it.Id; var title = it.Title; _tried.Add(id); _when[id] = Story();
             var from = Walk.Walker.transform.position; var t = Now; var walked = 0f; var last = from;
             if (!NavMesh.SamplePosition(it.transform.position, out var hit, 4f, NavMesh.AllAreas)) { Row("out of reach", title, "no ground to stand on by it"); yield break; }
             var shot = false;
