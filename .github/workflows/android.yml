@@ -287,6 +287,10 @@ jobs:
           restore-keys: |
             Library-Tests-
 
+      # every job signs in to the one Unity account; a dozen at once were refused (2026-12-22, "maximum same user attempt retry count")
+      - name: Take turns at the licence server
+        run: sleep $((RANDOM % 300))
+
       - name: Run PlayMode tests
         uses: game-ci/unity-test-runner@v4
         id: tests
