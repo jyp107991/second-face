@@ -497,6 +497,7 @@ namespace SecondFace.Game.Play
             if (People == null)
             {
                 People = gameObject.AddComponent<PeopleService>();
+                Extras.Playing = () => this != null ? Game : null;
                 People.Chosen += (person, verb) => StartCoroutine(Respond(person, verb));
                 if (spawner != null)
                 {

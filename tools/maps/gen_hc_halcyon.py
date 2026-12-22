@@ -407,7 +407,7 @@ hc_clinic = {
     ],
     'extras': [
         {'count': 3, 'roles': ['medic', 'medic', 'corp'], 'life': 'soft', 'faction': 'concern', 'ages': [26, 55], 'area': {'x': 10, 'y': 3, 'w': 19, 'h': 12}, 'spots': ['ward_staff', 'ward_staff_b', 'corridor_pair_a', 'corridor_pair_b'],
-         'barks': ['Quiet, please.', 'Read the numbers. Not the faces.', "Bed four's a renewal.", 'Has somebody signed for that?']},
+         'barks': ['Quiet, please.', 'Read the numbers. Not the faces.', "Bed four's a renewal.", 'Has somebody signed for that?'], 'if': {'not': {'any': [{'flag': 'hc_clinic', 'eq': 'freed'}, {'flag': 'hc_clinic', 'eq': 'closed'}]}}, 'own': [{'k': 0}, {'k': 1}]},
     ],
     'ambience': {'indoor': True, 'fogColor': 'hex:0xe8eef4', 'fogDensity': 0.006, 'dust': 0.0, 'ambient': {'color': 'hex:0xeef6ff', 'intensity': 0.9}, 'grade': 0.15, 'mood': 'grim', 'sound': 'hum'},
 }

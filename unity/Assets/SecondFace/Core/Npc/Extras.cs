@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 using SecondFace.Core.Content;
 using SecondFace.Core.Scene;
+using SecondFace.Core.State;
+using SecondFace.Core.World;
 
 namespace SecondFace.Core.Npc
 {
@@ -98,14 +100,29 @@ namespace SecondFace.Core.Npc
             return null;
         }
 
-        /// <summary>Every extra a map asks for.</summary>
+        /// <summary>The game being played, for those who are in a place only while something holds (null: everybody the map asks for).</summary>
+        public static Func<GameState> Playing;
+
+        /// <summary>Whether the <paramref name="k"/>th of a definition's people is there, as the world stands.</summary>
+        public static bool There(ExtrasDef def, int k, GameState g)
+        {
+            var own = def.Own?.FirstOrDefault(o => o.K == k);
+            return Logic.Test(own != null ? own.If : def.If, g);
+        }
+
+        /// <summary>Every extra a map asks for, less those whom the world as it stands has sent away.</summary>
         public static List<Extra> Of(MapDef map)
         {
+            var g = Playing?.Invoke();
             var l = new List<Extra>();
             if (map?.Extras == null) return l;
             var taken = new HashSet<string>();   // a place's names, so three women of one town are not all Lia (P4.15b)
             var faces = Cast.Faces(map);           // and its faces: none drawn from a real face its named people were (#112)
-            for (var i = 0; i < map.Extras.Count; i++) l.AddRange(Make(map, i, map.Extras[i], taken, faces));
+            for (var i = 0; i < map.Extras.Count; i++)
+            {
+                var def = map.Extras[i];
+                l.AddRange(Make(map, i, def, taken, faces).Where((_, k) => g == null || There(def, k, g)));   // (all are made, so that those who stay are who they were)
+            }
             return l;
         }
 

@@ -754,6 +754,28 @@ export const hc_clinic: MapDef = {
         "Read the numbers. Not the faces.",
         "Bed four's a renewal.",
         "Has somebody signed for that?"
+      ],
+      if: {
+        not: {
+          any: [
+            {
+              flag: "hc_clinic",
+              eq: "freed"
+            },
+            {
+              flag: "hc_clinic",
+              eq: "closed"
+            }
+          ]
+        }
+      },
+      own: [
+        {
+          k: 0
+        },
+        {
+          k: 1
+        }
       ]
     }
   ],
