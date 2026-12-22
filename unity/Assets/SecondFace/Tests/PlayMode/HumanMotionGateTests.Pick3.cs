@@ -81,6 +81,7 @@ namespace SecondFace.Tests
             "c" => Pick3Tree.Lines.Where(l => l != "heading").ToArray(),
             "d" => Pick3Tree.Lines.Where(l => l != "rise_f").ToArray(),
             "e" => new[] { "rise_f" },
+            "f" => new[] { "loaded_first" },   // TEMP crouch4 (m3feet 2026-12-22, branch wip/pick-crouch4 only)
             _ => throw new ArgumentException(tree),
         };
 
@@ -143,7 +144,7 @@ namespace SecondFace.Tests
     }
 
     /// <summary>One tree of the pick.</summary>
-    public sealed class Pick3Tree
+    public sealed partial class Pick3Tree
     {
         public static readonly string[] Lines = { "down_f", "rise_m", "rise_f", "heading" };
         /// <summary>The clips of each line.</summary>
@@ -174,6 +175,7 @@ namespace SecondFace.Tests
         public WorldAssets Assets(WorldAssets real)
         {
             Fighter.HeldHeading = On.Contains("heading");
+            Fighter.LoadedFirst = On.Contains("loaded_first"); Fighter.CarryLog = l => _carries.Append(l).Append('\n');   // TEMP crouch4 (m3feet 2026-12-22, branch wip/pick-crouch4 only)
             // the controller: every line's clip that is off, back to batch 2's copy (both trees run through an override controller)
             var oc = new AnimatorOverrideController(real.Locomotion) { name = "Locomotion_pick3_" + Name };
             var said = new List<string>();
@@ -208,14 +210,14 @@ namespace SecondFace.Tests
             said.Add($"{RowKey} {(On.Contains("down_f") ? "measured" : "as compiled")}");
             _assets = Object.Instantiate(real); _assets.name = "WorldAssets_pick3_" + Name;
             _assets.Locomotion = oc; _assets.Combat = _set;
-            Debug.Log($"TEMP pick3: tree {Name}: held heading {Fighter.HeldHeading}; {string.Join("; ", said)}");
-            _trace.Append("person,state,f,current,t,fade,kneeL,kneeR,hips,ankLx,ankLy,ankLz,toeLx,toeLy,toeLz,ankRx,ankRy,ankRz,toeRx,toeRy,toeRz\n");
+            Debug.Log($"TEMP pick3: tree {Name}: held heading {Fighter.HeldHeading}; loaded first {Fighter.LoadedFirst}; {string.Join("; ", said)}");
+            _trace.Append("person,state,f,current,t,fade,kneeL,kneeR,hips,ankLx,ankLy,ankLz,toeLx,toeLy,toeLz,ankRx,ankRy,ankRz,toeRx,toeRy,toeRz,pins,c1\n");
             return _assets;
         }
 
         public void End()
         {
-            Fighter.HeldHeading = false;
+            Fighter.HeldHeading = false; Fighter.LoadedFirst = false; Fighter.CarryLog = null; EndDump();   // TEMP crouch4 (m3feet 2026-12-22, branch wip/pick-crouch4 only)
             if (_oldRow != null) Table()[RowKey] = _oldRow;
             using (var o = File.Create(Path.Combine(Dir, _file + "_frames.csv.gz"))) using (var z = new GZipStream(o, CompressionMode.Compress))
             { var by = Encoding.UTF8.GetBytes(_trace.ToString()); z.Write(by, 0, by.Length); }
@@ -223,7 +225,7 @@ namespace SecondFace.Tests
         }
 
         /// <summary>One person's frame as drawn (<see cref="Pick3Trace"/>), in the crouch and the way up only; cm, in the person's own frame.</summary>
-        public void Frame(string person, string state, string current, float t, bool fade, Animator a)
+        public void Frame(string person, string state, string current, float t, bool fade, Animator a, string pins, string c1)
         {
             var c = CultureInfo.InvariantCulture; var r = a.transform;
             Vector3 P(HumanBodyBones b) { var x = a.GetBoneTransform(b); return x != null ? r.InverseTransformPoint(x.position) * 100f : Vector3.zero; }
@@ -232,7 +234,7 @@ namespace SecondFace.Tests
             var hr = P(HumanBodyBones.RightUpperLeg); var kr = P(HumanBodyBones.RightLowerLeg); var ar = P(HumanBodyBones.RightFoot);
             _trace.Append(person).Append(',').Append(state).Append(',').Append(Time.frameCount).Append(',').Append(current).Append(',').Append(t.ToString("0.0000", c)).Append(fade ? ",1," : ",0,")
                 .Append(Vector3.Angle(kl - hl, al - kl).ToString("0.00", c)).Append(',').Append(Vector3.Angle(kr - hr, ar - kr).ToString("0.00", c)).Append(',').Append(P(HumanBodyBones.Hips).y.ToString("0.00", c)).Append(',')
-                .Append(V(al)).Append(',').Append(V(P(HumanBodyBones.LeftToes))).Append(',').Append(V(ar)).Append(',').Append(V(P(HumanBodyBones.RightToes))).Append('\n');
+                .Append(V(al)).Append(',').Append(V(P(HumanBodyBones.LeftToes))).Append(',').Append(V(ar)).Append(',').Append(V(P(HumanBodyBones.RightToes))).Append(',').Append(pins).Append(',').Append(c1).Append('\n');
         }
 
         public static AnimationClip ClipAt(string path) => AssetDatabase.LoadAllAssetsAtPath(path).OfType<AnimationClip>().FirstOrDefault(c => !c.name.StartsWith("__preview"));
@@ -343,11 +345,31 @@ namespace SecondFace.Tests
         private Fighter _f;
         private void LateUpdate()
         {
-            if (Tree == null || Probe == null || Probe.Kind == null || Probe.State == null || !(Probe.State.StartsWith("combat:crouch:") || Probe.State.StartsWith("combat:cover_up:"))) return;
+            if (Tree == null || Probe == null) return;
+            if (_f == null) { _f = A.GetComponent<Fighter>(); if (_f == null) _f = A.GetComponentInParent<Fighter>(); }
+            Watch();   // TEMP crouch4 (m3feet 2026-12-22, branch wip/pick-crouch4 only)
+            if (Probe.Kind == null || Probe.State == null || !(Probe.State.StartsWith("combat:crouch:") || Probe.State.StartsWith("combat:cover_up:"))) return;
             if (_f == null) { _f = A.GetComponent<Fighter>(); if (_f == null) _f = A.GetComponentInParent<Fighter>(); }
             if (_layer == -2) _layer = A.GetLayerIndex(CombatMotion.FullLayer);
             var i = A.IsInTransition(_layer) ? A.GetNextAnimatorStateInfo(_layer) : A.GetCurrentAnimatorStateInfo(_layer);
-            Tree.Frame(Probe.Person, Probe.State, _f != null ? _f.Current : "", i.normalizedTime, A.IsInTransition(_layer), A);
+            Tree.Frame(Probe.Person, Probe.State, _f != null ? _f.Current : "", i.normalizedTime, A.IsInTransition(_layer), A, _pins, _c1);
+        }
+
+        // TEMP crouch4 (m3feet 2026-12-22, branch wip/pick-crouch4 only): each step of a foot in the whole fight, and the frames C1 is read on
+        private bool _sl, _sr; private string _pins = "", _c1 = "", _st = ""; private int _n;
+        private void Watch()
+        {
+            _c1 = "";
+            var st = Probe.State ?? "";
+            var l = Probe.Kind != null && Probe.Samples.TryGetValue(st, out var m) && m.TryGetValue("C1", out var v) ? v : null;
+            if (st != _st) { _st = st; _n = 0; }
+            if (l != null && l.Count > _n) { _c1 = l[l.Count - 1].ToString("0.00", CultureInfo.InvariantCulture); _n = l.Count; }
+            if (_f == null || !_f.isActiveAndEnabled) { _sl = _sr = false; _pins = ""; return; }
+            var (pl, sl, cl, pr, sr, cr, load, _, _) = _f.FeetNow;
+            _pins = $"{(pl ? "P" : "")}{(sl ? "S" : "")}{(cl ? "C" : "")}/{(pr ? "P" : "")}{(sr ? "S" : "")}{(cr ? "C" : "")}/{(load ? "L" : "R")}";
+            if (sl && !_sl) Tree.Step(Probe.Person, st, Probe.Kind != null, _f.Current, "L", cl, load);
+            if (sr && !_sr) Tree.Step(Probe.Person, st, Probe.Kind != null, _f.Current, "R", cr, !load);
+            _sl = sl; _sr = sr;
         }
     }
 

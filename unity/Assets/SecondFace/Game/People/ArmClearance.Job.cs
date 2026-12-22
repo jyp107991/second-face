@@ -108,6 +108,27 @@ namespace SecondFace.Game.People
             public NativeArray<float3> KeptP, KeptN;   // 5 slots of the arm's points, each SlotLen long
             public NativeArray<float4> KeptRot;          // 5 slots x (upper, lower)
             public NativeArray<HeldReq> Held;            // (3a) the held arms: right 0-2, left 3-4, in the order they apply
+            public NativeArray<float> RT;                // TEMP rise: the stages' record (RT[0] their count, then TRW floats each); written, never read here
+            internal const int TRW = 24, TRMax = 64;
+            /// <summary>TEMP rise: one stage's record: code, side (0 left), a, b, the need (deg), its axis, the carried push, its axis, the pushes
+            /// summed (deg), the point the need is for and its depth past the margin (cm), the arm's depth in the body's skin now (cm, InDepth:
+            /// the points C1 counts), the upper arm's and forearm's world rotations. Reads only; Sk.Near put back.</summary>
+            private void TR(int code, BodySkin.Part first, float a = 0f, float b = 0f)
+            {
+                int u = U(first), l = Lo(first);
+                if (u < 0 || l < 0) return;
+                var n = (int)RT[0]; var o = 1 + n * TRW;
+                if (n >= TRMax || o + TRW > RT.Length) return;
+                var near = Sk.Near;
+                RT[o] = code; RT[o + 1] = first == BodySkin.Part.UpperArmL ? 0f : 1f; RT[o + 2] = a; RT[o + 3] = b;
+                RT[o + 4] = _need; RT[o + 5] = _dir.x; RT[o + 6] = _dir.y; RT[o + 7] = _dir.z;
+                RT[o + 8] = _ang; RT[o + 9] = _ax.x; RT[o + 10] = _ax.y; RT[o + 11] = _ax.z; RT[o + 12] = _pushed;
+                RT[o + 13] = St.NeedAt; RT[o + 14] = St.NeedDepth * 100f; RT[o + 15] = InDepth(u, first) * 100f;
+                var ru = Rot(u); var rl = Rot(l);
+                RT[o + 16] = ru.x; RT[o + 17] = ru.y; RT[o + 18] = ru.z; RT[o + 19] = ru.w; RT[o + 20] = rl.x; RT[o + 21] = rl.y; RT[o + 22] = rl.z; RT[o + 23] = rl.w;
+                Sk.Near = near;
+                RT[0] = n + 1;
+            }
             public int SlotLen;
 
             private State St;
@@ -196,8 +217,10 @@ namespace SecondFace.Game.People
                 // (Near: within SkinRange of the camera; the system takes only people with the skin and near)
                 St.RestW = CM.MoveTowards(St.RestW, resting ? 1f : 0f, Ease(dt / (resting ? S.RestIn : S.RestOut2)));
                 Sk.Pose();
+                RT[0] = 0f; TR(1, BodySkin.Part.UpperArmL, St.RestW); TR(1, BodySkin.Part.UpperArmR, St.RestW);   // TEMP rise: as found
                 RestArm(-1, BodySkin.Part.UpperArmL, St.RestW);
                 RestArm(1, BodySkin.Part.UpperArmR, St.RestW);
+                TR(2, BodySkin.Part.UpperArmL); TR(2, BodySkin.Part.UpperArmR);   // TEMP rise: after the rest's law
                 Diag(1, HandGap(BodySkin.Part.UpperArmL)); Diag(3, HandGap(BodySkin.Part.UpperArmR));
                 Diag(0, 0f); Diag(2, 0f);
                 Stage(BodySkin.Part.UpperArmL, 0); Stage(BodySkin.Part.UpperArmR, 0);
@@ -218,9 +241,10 @@ namespace SecondFace.Game.People
                     HandIn(BodySkin.Part.UpperArmL);
                     HandIn(BodySkin.Part.UpperArmR);
                     Stage(BodySkin.Part.UpperArmL, 5); Stage(BodySkin.Part.UpperArmR, 5);
+                    TR(30, BodySkin.Part.UpperArmL); TR(30, BodySkin.Part.UpperArmR);   // TEMP rise: after SetHand, KeepHang, HandIn
                 }
-                if (Striding()) { Swing(BodySkin.Part.UpperArmL); Swing(BodySkin.Part.UpperArmR); }
-                if (S.ElbowFirst != 0 && St.RestW < 0.99f) { if (clipL) MoveElbowClear(BodySkin.Part.UpperArmL); if (clipR) MoveElbowClear(BodySkin.Part.UpperArmR); }
+                if (Striding()) { Swing(BodySkin.Part.UpperArmL); Swing(BodySkin.Part.UpperArmR); TR(31, BodySkin.Part.UpperArmL); TR(31, BodySkin.Part.UpperArmR); }
+                if (S.ElbowFirst != 0 && St.RestW < 0.99f) { if (clipL) MoveElbowClear(BodySkin.Part.UpperArmL); if (clipR) MoveElbowClear(BodySkin.Part.UpperArmR); TR(32, BodySkin.Part.UpperArmL); TR(32, BodySkin.Part.UpperArmR); }
                 // (3a) the held arms, the main hand first (the off hand's grip follows its weapon as the batch leaves it)
                 if (heldL || heldR)
                 {
@@ -228,7 +252,10 @@ namespace SecondFace.Game.People
                     SolveSide(BodySkin.Part.UpperArmR, 0, 2, 0, clipR);
                     SolveSide(BodySkin.Part.UpperArmL, 3, 4, 1, clipL);
                     ClearanceMarker.Held.End();
+                    TR(33, BodySkin.Part.UpperArmL); TR(33, BodySkin.Part.UpperArmR);   // TEMP rise: after the held arms' solve
+                    DeepTR(BodySkin.Part.UpperArmR, 0, 2, heldR); DeepTR(BodySkin.Part.UpperArmL, 3, 4, heldL);   // TEMP crouch4 (m3feet 2026-12-22, branch wip/pick-crouch4 only)
                 }
+                TR(40, BodySkin.Part.UpperArmL, clipL ? 1f : 0f, heldL ? 1f : 0f); TR(40, BodySkin.Part.UpperArmR, clipR ? 1f : 0f, heldR ? 1f : 0f);   // TEMP rise: as left
                 LateTrace();
                 Diag(6, St.CarryL); Diag(7, St.AngleL); Diag(8, St.CarryR); Diag(9, St.AngleR);
             }
@@ -318,7 +345,21 @@ namespace SecondFace.Game.People
             /// past 0.5) may sit at the surface (the triceps on the knee).</summary>
             private float Deep(BodySkin.Part first, bool crouched, bool withHand)
             {
-                int from = Sk.Begin(first), to = withHand ? Sk.End(first + 2) : Sk.Begin(first + 2), fore = Sk.Begin(first + 1);
+                return DeepIn(Sk.Begin(first), withHand ? Sk.End(first + 2) : Sk.Begin(first + 2), Sk.Begin(first + 1), crouched);
+            }
+            // TEMP crouch4 (m3feet 2026-12-22, branch wip/pick-crouch4 only): the held arm's depths as Deep reads them (cm past the margin): 34 a the upper arm's low part, b the forearm; 35 a the hand, b crouched
+            private void DeepTR(BodySkin.Part first, int a, int b, bool held)
+            {
+                if (!held) return;
+                var last = -1; for (var s = a; s <= b; s++) if (Held[s].On != 0 && Held[s].W > 1e-4f) last = s;
+                if (last < 0) return;
+                var near = Sk.Near; var c = Held[last].Crouched != 0; int u = Sk.Begin(first), l = Sk.Begin(first + 1), h = Sk.Begin(first + 2), e = Sk.End(first + 2);
+                var du = DeepIn(u, l, l, c) * 100f; var df = DeepIn(l, h, l, c) * 100f; var dh = DeepIn(h, e, l, c) * 100f;
+                Sk.Near = near;
+                TR(34, first, du, df); TR(35, first, dh, c ? 1f : 0f);
+            }
+            private float DeepIn(int from, int to, int fore, bool crouched)
+            {
                 Sk.DepthRange(from, to);
                 var worst = float.MinValue;
                 for (var i = from; i < to; i++)
@@ -893,19 +934,23 @@ namespace SecondFace.Game.People
                 if (how != 0) { var r = SkinNeed(upper, first, false, elbowFirst, elbowForearm); _need = r.x; _dir = r.yzw; }
                 St.NeedFirst = _need > 0f ? St.NeedAt : -1; St.FirstDepth = St.NeedDepth;
                 _forUpper = St.NeedAt >= Sk.Begin(first) && St.NeedAt < Sk.Begin(first + 1);
+                var trWas = _ang;   // TEMP rise
                 if (_need > 0f) _ax = _dir;
                 _ang = _need >= _ang ? _need : CM.MoveTowards(_ang, _need, Ease(S.Release * dt));
                 _pushed = 0f;
+                TR(20, first, how, trWas);   // TEMP rise: a push begins (a: its mode; b: the turn carried from the last frame)
                 if (_ang > 0.01f)
                 {
                     TurnArm(upper, first, _ang, _ax);
                     _pushed += _ang;
+                    TR(21, first, how);   // TEMP rise: after the first turn
                     for (var pass = 0; pass < 2; pass++)
                     {
                         var r = SkinNeed(upper, first, false, elbowFirst, elbowForearm);
                         if (r.x <= 0.01f) break;
                         TurnArm(upper, first, r.x, r.yzw);
                         _pushed += r.x;
+                        TR(22, first, pass, r.x);   // TEMP rise: after a pass (b: its turn)
                     }
                     if (S.KeepHand != 0 && _forUpper && St.RestW >= 0.99f && lower >= 0 && handT >= 0) KeepHandAt(upper, lower, handT, first, wrist0);
                 }
@@ -923,6 +968,7 @@ namespace SecondFace.Game.People
                 var st = left ? 0 : 10;
                 if (S.TraceStages != 0 && lower >= 0) { TraceAngles(st, 0, upper, lower); for (var q = 3; q < 10; q++) OutF[OSwingTrace + st + q] = 0f; }
                 var r0 = SkinNeed(upper, first, false, elbowFirst, elbowForearm); _need = r0.x; _dir = r0.yzw;
+                TR(10, first, Striding() ? 1f : 0f, lower >= 0 && St.RestW < 0.01f ? 1f : 0f);   // TEMP rise: what the arm needs as found
                 var swung = 0f;
                 if (S.SwingFirst != 0 && _need > 0f && lower >= 0 && St.RestW < 0.01f && Striding())
                 {
@@ -978,6 +1024,7 @@ namespace SecondFace.Game.People
                     Keep(upper, lower, from, to, 2);
                     Push(0, upper, lower, handT, first, elbowFirst, elbowForearm, dt, wrist0);
                     var inN = InDepth(upper, first);
+                    TR(13, first, inN * 100f);   // TEMP rise: the push along the contact's normal, its residual (cm)
                     if (inN > S.OutRetryIn)
                     {
                         Keep(upper, lower, from, to, 3);
@@ -1003,11 +1050,13 @@ namespace SecondFace.Game.People
                         }
                         var inO = InDepth(upper, first);
                         if (S.TraceStages != 0) OutF[OOutRetryCm + (left ? 0 : 1)] = (inN - inO) * 100f;
+                        TR(14, first, inO * 100f, CM.SqrMag(sideAx) <= 1e-8f || inO + 0.001f >= inN ? 0f : 1f);   // TEMP rise: the turn out to the side, its residual (cm), kept (1) or not
                         if (CM.SqrMag(sideAx) <= 1e-8f || inO + 0.001f >= inN) { Back(upper, lower, from, to, 3); _ang = angN; _ax = axN; _pushed = pushedN; St.NeedFirst = nfN; St.FirstDepth = fdN; _forUpper = fuN; }
                     }
                 }
                 else Push(0, upper, lower, handT, first, elbowFirst, elbowForearm, dt, wrist0);
                 if (left) { St.AngleL = _ang; St.AxisL = _ax; } else { St.AngleR = _ang; St.AxisR = _ax; }
+                TR(15, first);   // TEMP rise: the shoulder's push done
                 if (S.TraceStages != 0 && lower >= 0)
                 {
                     TraceAngles(st, 4, upper, lower);

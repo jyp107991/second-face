@@ -2221,10 +2221,47 @@ namespace SecondFace.Game.Fighting
             var rL = 0f; var rR = 0f;
             if (Set.HipsOf(s.ClipFor(Female), _skel, tEnd, out var hl, out var hr)) { rL = Reach(_fl, hl, pl, _upL, _loL, _footL); rR = Reach(_fr, hr, pr, _upR, _loR, _footR); }
             var leftFirst = rL > 1f || rR > 1f ? rL >= rR : dL >= dR;
+            // (the loaded foot first) both feet due, and neither leg out of its reach (or both, by as much as each other to within
+            // Replant): the foot the incoming pose loads as the carried foot lands goes first. The other, unloaded then, can still step
+            // after it; a loaded foot left for later may step only past StepReach, and stood up to 4.8 cm off its place until the next
+            // crossfade lifted it at full crouch (l7c, crouch:rifle, frames 197-214: Kb 150.1-150.9, C1 2.9 cm)
+            // TEMP crouch4 (m3feet 2026-12-22, branch wip/pick-crouch4 only): behind a switch, and logged
+            var tFirst = leftFirst; var tLoad = -1;
+            if (dL > hold && dR > hold)
+            {
+                float Leg(Transform up, Transform lo, Transform foot) => up == null || lo == null || foot == null ? 0f : Vector3.Distance(up.position, lo.position) + Vector3.Distance(lo.position, foot.position);
+                var even = rL > 1f || rR > 1f ? rL > 1f && rR > 1f && Mathf.Abs(rL * Leg(_upL, _loL, _footL) - rR * Leg(_upR, _loR, _footR)) < hold : true;
+                if (LoadsLeft(s.ClipFor(Female), next, Mathf.Max(left, StepTime), out var loadL)) { tLoad = loadL ? 1 : 0; if (even) tFirst = loadL; }
+            }
+            CarryLog?.Invoke(string.Join(",", RiseDump.Who(transform), Time.frameCount, name, _loadedL ? 1 : 0, tLoad, dL.ToString("0.0000"), dR.ToString("0.0000"), rL.ToString("0.0000"), rR.ToString("0.0000"), hold.ToString("0.0000"), leftFirst ? 1 : 0, tFirst ? 1 : 0, LoadedFirst ? 1 : 0));
+            if (LoadedFirst) leftFirst = tFirst;
             var liftL = dL > hold && leftFirst; var liftR = dR > hold && !liftL;
             if (liftL) Carry(ref _fl, toL, Now + Mathf.Max(left, StepTime), BallOff(_footL, _ballL));
             if (liftR) Carry(ref _fr, toR, Now + Mathf.Max(left, StepTime), BallOff(_footR, _ballR));
         }
+
+        /// <summary>Whether the left foot is the one a clip loads <paramref name="after"/> seconds on (K1 a's reading, on the clip's own baked hip
+        /// joints and ankles on this skeleton: the straighter knee; within <see cref="LoadKnee"/>, the foot nearer under the hips).</summary>
+        private bool LoadsLeft(string clip, AnimatorStateInfo at, float after, out bool left)
+        {
+            left = false;
+            var t = at.normalizedTime + after / Mathf.Max(1e-3f, at.length);
+            t = at.loop ? t - Mathf.Floor(t) : Mathf.Clamp01(t);
+            if (_upL == null || _loL == null || _footL == null || _upR == null || _loR == null || _footR == null) return false;
+            if (!Set.PlantOf(clip, _skel, t, out var fl, out var fr) || !Set.HipsOf(clip, _skel, t, out var hl, out var hr)) return false;
+            var root = _a.transform;
+            float Bend(Vector3 hip, Vector3 foot, Transform up, Transform lo, Transform an)
+            {
+                float a = Vector3.Distance(up.position, lo.position), b = Vector3.Distance(lo.position, an.position), d = Vector3.Distance(root.TransformPoint(hip), root.TransformPoint(foot));
+                return 180f - Mathf.Acos(Mathf.Clamp((a * a + b * b - d * d) / Mathf.Max(1e-6f, 2f * a * b), -1f, 1f)) * Mathf.Rad2Deg;
+            }
+            float kl = Bend(hl, fl, _upL, _loL, _footL), kr = Bend(hr, fr, _upR, _loR, _footR); var mid = (hl + hr) * 0.5f;
+            left = Mathf.Abs(kl - kr) >= LoadKnee ? kl < kr : Flat(fl - mid).magnitude <= Flat(fr - mid).magnitude;
+            return true;
+        }
+        // TEMP crouch4 (m3feet 2026-12-22, branch wip/pick-crouch4 only): the switch, the decisions' log, and the feet now (pinned, stepping, carried; the loaded foot; how far each stands from the clip's)
+        public static bool LoadedFirst; public static System.Action<string> CarryLog;
+        public (bool PL, bool SL, bool CL, bool PR, bool SR, bool CR, bool LoadedL, Vector3 PinL, Vector3 PinR) FeetNow => (_fl.Pinned, _fl.Stepping, _fl.Carry, _fr.Pinned, _fr.Stepping, _fr.Carry, _loadedL, _fl.Pin, _fr.Pin);
 
         private void Carry(ref Foot f, Vector3 to, float t1, Vector3 ballOff)
         {

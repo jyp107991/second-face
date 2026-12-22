@@ -834,8 +834,8 @@ namespace SecondFace.Tests
             Assert.That(people.Count, Is.GreaterThan(0), "no people made");
             yield return Wait(1f);
 
-            void Record(string state, MotionProbe.K? kind) { foreach (var s in people) { s.Probe.State = state; s.Probe.Kind = kind; } }
-            void Stop() { foreach (var s in people) s.Probe.Kind = null; }
+            void Record(string state, MotionProbe.K? kind) { Pick3?.State(state); foreach (var s in people) { s.Probe.State = state; s.Probe.Kind = kind; } }
+            void Stop() { Pick3?.Idle(); foreach (var s in people) s.Probe.Kind = null; }
             void Place(Vector3 offset, float yaw)
             {
                 foreach (var s in people)
@@ -852,6 +852,7 @@ namespace SecondFace.Tests
             if (Pick3 != null)   // TEMP pick3: the fight alone, with the crouch of every weapon and the way up
             {
                 foreach (var s in people) { var tr = s.A.gameObject.AddComponent<Pick3Trace>(); tr.Tree = Pick3; tr.Probe = s.Probe; tr.A = s.A; }
+                Pick3.People(people.Select(s => s.Go));   // TEMP crouch4 (m3feet 2026-12-22, branch wip/pick-crouch4 only)
                 yield return Fighting(people, root, runner, assets.Combat, false, (st, k) => Record(st, k), Stop, Place);
                 goto pick3Judged;
             }
