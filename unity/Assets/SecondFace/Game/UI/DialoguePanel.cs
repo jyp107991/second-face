@@ -29,7 +29,7 @@ namespace SecondFace.Game.UI
         private readonly Func<string, string> _nameOf;
         private readonly Func<string, Texture> _portraitOf;
         private ScrollView _scroll;
-        private VisualElement _log, _passives, _options, _face;
+        private VisualElement _log, _passives, _options, _head, _face;
         private Label _speaker, _line, _initial;
         private VisualElement _below;
         private string _full = "";
@@ -92,7 +92,7 @@ namespace SecondFace.Game.UI
             safe.AddToClassList(UIService.SafeNoLeftClass);
             page.Add(safe);
 
-            var head = new VisualElement();
+            var head = _head = new VisualElement();
             head.AddToClassList("sf-dialogue__head");
             _face = new VisualElement { pickingMode = PickingMode.Ignore };
             _face.AddToClassList("sf-dialogue__face");
@@ -166,6 +166,8 @@ namespace SecondFace.Game.UI
             var face = _portraitOf(speaker);
             _initial.text = string.IsNullOrEmpty(name) ? "" : name.Substring(0, 1).ToUpperInvariant();
             _initial.style.display = face == null ? DisplayStyle.Flex : DisplayStyle.None;
+            // (nobody speaks: no empty frame over the words)
+            _head.style.display = face == null && string.IsNullOrEmpty(name) ? DisplayStyle.None : DisplayStyle.Flex;
             _face.style.backgroundImage = face switch
             {
                 RenderTexture rt => new StyleBackground(Background.FromRenderTexture(rt)),

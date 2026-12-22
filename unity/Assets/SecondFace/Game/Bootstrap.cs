@@ -51,6 +51,7 @@ namespace SecondFace.Game
         private void Awake()
         {
             SecondFace.Game.People.AfterPasses.Step += AutosaveAtStep;
+            Application.lowMemory += ShortOfMemory;
             RenderTier.Apply();   // the rendering tier by graphics API, before anything renders
             Application.targetFrameRate = 60;
             if (Application.isMobilePlatform) QualityService.Create(transform);   // (as the phone carries it; the settings' choice once they are read)
@@ -232,6 +233,7 @@ namespace SecondFace.Game
                 _card.Set(Strings.Get("title.setting_down"));
             }
             Walkabout.Begin(g, fresh);
+            StartCoroutine(LetGo());
         }
 
         private void SetDown()
@@ -305,7 +307,32 @@ namespace SecondFace.Game
             Autosave();
         }
 
-        private void OnDestroy() => SecondFace.Game.People.AfterPasses.Step -= AutosaveAtStep;
+        private void OnDestroy()
+        {
+            SecondFace.Game.People.AfterPasses.Step -= AutosaveAtStep;
+            Application.lowMemory -= ShortOfMemory;
+        }
+
+        /// <summary>The phone says it is short of memory (it closes what does not give some back): the game is saved, and what it
+        /// holds and does not use is let go. At most every <see cref="ShortEvery"/> seconds: letting go costs a moment.</summary>
+        private void ShortOfMemory()
+        {
+            if (_short > 0f && Time.realtimeSinceStartup - _short < ShortEvery) return;
+            _short = Time.realtimeSinceStartup;
+            Play.Troubles.Record?.Say("memory", $"the phone is short of memory; {UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong() / 1000000} MB held");
+            if (Walkabout != null && Walkabout.Ready) _autosaveDue = true;
+            Resources.UnloadUnusedAssets();
+            System.GC.Collect();
+        }
+        private const float ShortEvery = 30f;
+        private float _short;
+
+        /// <summary>What the place left behind held is let go while the card is still up (it costs a moment nobody sees there).</summary>
+        private System.Collections.IEnumerator LetGo()
+        {
+            yield return new WaitForSecondsRealtime(1f);
+            if (_card != null && _card.IsOpen && _awaitingSetDown) yield return Resources.UnloadUnusedAssets();
+        }
 
         /// <summary>Loads a slot and plays it (false when it is empty or cannot be read).</summary>
         public bool Load(string slot)
