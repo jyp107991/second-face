@@ -261,7 +261,7 @@ export const q_a3_unwritten: QuestDef = {
       ],
       next: [{ if: UW('with_you'), stage: 'with_you' }, { if: UW('gone'), stage: 'gone' }, { if: UW('stopped'), stage: 'stopped' }, { if: UW('burning'), stage: 'burning' }],
     },
-    with_you: { journal: 'The Unwritten will not burn the Cistern\'s count. They are coming east with me, to the city.', end: 'done' },
+    with_you: { journal: 'The Unwritten will not burn the Cistern\'s count. They are coming with me, to the city.', end: 'done' },
     gone: { journal: 'The Unwritten went home from Knock without lighting anything.', end: 'done' },
     stopped: { journal: 'I stopped the Unwritten\'s burning party at the apron in the dark.', end: 'done' },
     burning: { journal: 'I let the Unwritten have their night at Knock.', end: 'failed' },
@@ -365,7 +365,7 @@ const PLACES: { id: string; text: string }[] = [
 /** What the player holds toward the gates' keys, by source (first person on the page is "you", as the other lines). */
 const KEY_LINES: { id: string; text: string; done: Cond }[] = [
   // people who would go where the player goes, and something that would bring a roof down
-  { id: 'key_unwritten', text: 'The Unwritten came east with you, for the book', done: F('a3_unwritten', 'with_you') },
+  { id: 'key_unwritten', text: 'The Unwritten came with you, for the book', done: F('a3_unwritten', 'with_you') },
   { id: 'key_choir_night', text: 'The Choir stood with you on the Long Night', done: LN('choir') },
   { id: 'key_ash', text: 'Ash walks with you, his orders refused', done: { all: [IN(ASH), ASH_REFUSED] } },
   { id: 'key_bram', text: 'Bram Coyle told you how the city\'s core is fed, and you have the hands to cut it', done: { all: [F('a3_bram_cut'), { skill: 'mechanics', gte: 50 }] } },

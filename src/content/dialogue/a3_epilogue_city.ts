@@ -183,8 +183,8 @@ const SLIDE_CHOIR: SlideSpec = {
     {
       label: 'Petra Mason', text: [
         { if: PETRA_GONE, text: 'She was buried under the open sky with no stone and no likeness, as she had always asked.' },
-        { if: ALL(F('a3_unwritten', 'with_you'), ENDED('opensky')), text: 'She had come east for the city\'s book. When it was read she sat in the common hall with her face bare and heard every line, and never wore the hood again.' },
-        { if: F('a3_unwritten', 'with_you'), text: 'She had come east for the city\'s book, and went home without it, and kept her hood up, and kept the war.' },
+        { if: ALL(F('a3_unwritten', 'with_you'), ENDED('opensky')), text: 'She had come for the city\'s book. When it was read she sat in the common hall with her face bare and heard every line, and never wore the hood again.' },
+        { if: F('a3_unwritten', 'with_you'), text: 'She had come for the city\'s book, and went home without it, and kept her hood up, and kept the war.' },
         { if: F('a3_unwritten', 'gone'), text: 'She went home from Knock when she was asked to, and stayed home, and the others did not forgive her for it.' },
         { if: F('a3_unwritten', 'burning'), text: 'She had sent the oil down the Cistern\'s grate. Nobody at Openfield asked her about Knock, and she did not tell them.' },
         { if: PETRA_TAKEN, text: 'The guild had held their lamps to her face on the Long Night. Her likeness was in somebody\'s ledger now, and she knew it every day.' },

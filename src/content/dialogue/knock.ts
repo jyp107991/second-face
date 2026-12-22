@@ -550,10 +550,10 @@ export const d_kn_factor: DialogueDef = {
         bye,
       ],
     },
-    card: { text: '"So the road knows who walks it. Nobody walks the toll road the Guild doesn\'t know." She taps the card. "Faces are cheap to copy and hard to fake. The Guild sends copies south with the forecasts. Everybody wants to know who\'s coming."', effects: [{ learn: 'kn_cards_copied' }, { lead: 'l_toll_faces' }], options: [{ text: 'South? To whom?', next: 'card_who' }] },
+    card: { text: '"So the road knows who walks it. Nobody walks the toll road the Guild doesn\'t know." She taps the card. "Faces are cheap to copy and hard to fake. The Guild sends copies up the road with the forecasts. Everybody wants to know who\'s coming."', effects: [{ learn: 'kn_cards_copied' }, { lead: 'l_toll_faces' }], options: [{ text: 'South? To whom?', next: 'card_who' }] },
     card_who: { text: '"Whoever pays for forecasts." She returns to her ledger. "Not my end of it, love."', options: [{ text: 'Right.', next: 'desk' }] },
     rate: { text: '"On the road? Two Tolls the measure in a good week, four in a bad one. Here, one. Knock\'s water is the cleanest on the Sallow and the Guild pays Knock a fair price for it." She says "fair" as if she has heard it argued.', effects: [{ learn: 'kn_factor_rate' }], options: [{ text: 'Right.', next: 'desk' }] },
-    ledger: { text: 'You read down the week\'s lines in the Guild shorthand you learned at this stand. Three caravans north, two south. And a note in another hand: "Outriders north from the Tollhouse, asking after an old man, wounded, masked." Dated four days ago.', effects: [{ learn: 'kn_outriders_asking' }, { lead: 'l_outriders_asking' }, { xp: 15 }], options: [{ text: '(Close the book.)', next: 'desk' }] },
+    ledger: { text: 'You read down the week\'s lines in the Guild shorthand you learned at this stand. Three caravans north, two south. And a note in another hand: "Outriders down from the Tollhouse, asking after an old man, wounded, masked." Dated four days ago.', effects: [{ learn: 'kn_outriders_asking' }, { lead: 'l_outriders_asking' }, { xp: 15 }], options: [{ text: '(Close the book.)', next: 'desk' }] },
   },
 };
 

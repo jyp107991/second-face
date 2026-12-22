@@ -27,10 +27,25 @@ Choir of the Open Sky, the Ledger; Chapter One ends when the player gets the str
    orders "from the city" and has kept it from everyone — twice stopping young people from leaving.
 5. **The stranger** was **Hollis Dray** of the Unwritten (the Choir's inner circle; they keep no likeness and sign nothing, which defeats the
    Ledger's face-tracking). He stole a bundle of keystone portraits and the cast list from the Archive
-   Spire to warn the people on it. Tollmen outriders shot him at Tollhouse 9 (the Tollmen protect the trade
-   in forecasts); he walked west three weeks on the wound; the Rust Dogs' scouts (Wren) found him at the
-   overpass; Kessler traded water and passage for the map; he kept "the face" and his notebook and reached
+   Spire to warn the people on it. Tollmen outriders out of Tollhouse 9 shot him on the salt pan (the
+   Tollmen protect the trade in forecasts); he carried the wound three weeks (his days are settled below);
+   the Rust Dogs' scout (Wren) found him on the track; Kessler traded water for the map; he kept "the face" and his notebook and reached
    Cistern 9 with a day of life left. (Not to be confused with Hollis Crane, the Shale drifter.)
+
+   **His days, settled (every line is held to these; N = the night he knocks at Knock; the player reaches Shale about
+   N+2).** The city lies far WEST on the map, so he came down the road from the west and the north; no line says that he
+   "walked west" or that the city is "east" of the Sallow.
+   - N-21: comes down from the station on Signal Hill by night; its voice starts reading again that night.
+   - N-20: Cass Mohr and Nikko Bracco, riders of Tollhouse 9, shoot him on the salt pan below Shale and report him
+     confirmed (four days' wage, eighty Tolls, on Pike's paper). He gets up and walks off it.
+   - N-19: Shale, one night. Pardo (the ring), Mags, Nell, Hollis Crane, Ada, Pike. When the player asks, this is "three
+     weeks ago", and everyone in Shale says so.
+   - N-18: Wren finds him on the west track and brings him in to the overpass across Biter. He trades the map to Kessler
+     for water. By morning he is gone, and Kessler, Wren and the camp believe that he walked on.
+   - N-18 to N-4: he lies two weeks among Perpetua's dogs until he can stand. She tells nobody (her line `days`).
+   - N-4 to N: four nights' walk to Knock. The Tollhouse has heard by now that he is not dead: Hale's riders ask for him at
+     Knock's stand on N-4 (Orme's ledger, "four days ago"). He knocks on N.
+
 6. **The map** is the cast list: twelve names and places in Unwritten cipher, with a route to the Spire.
    Decoding it (progressively) turns each name into a **scheduled world event** with a date. The first
    decodable name is in Shale: *Jonah Reese, dead within the month*. Chapter One ends with the map in hand
@@ -1059,7 +1074,7 @@ if they wake) → the windpump with Corin (mechanics; or the snares: survival) �
 post on the road selling water (the toll road, toll cards with faces, a factor, the price of things; the first choice:
 pay her debt, talk the factor down, or let her take the beating she has earned) → evening at Maud's fire (camp: cook,
 mend, write; Maud tells the story of the door) → night watch at the hatch.
-**The night:** the masked stranger (Hollis Dray, shot at Tollhouse 9, three weeks on the road) comes up the road past
+**The night:** the masked stranger (Hollis Dray, shot on the salt pan by riders out of Tollhouse 9, three weeks before) comes up the road past
 the shacks to the Cistern's door and hammers on it, then sees the PC at the hatch lamp, says "you" (Night Watch hears
 *Larkspur*), and dies. Pell talks the PC through the wound from behind the Grille. The pack: the photograph (the PC
 older on the steps of a ruined city), a notebook, Unwritten marks; the map is not there (Kessler has it).

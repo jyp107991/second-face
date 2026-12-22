@@ -16,7 +16,7 @@ export const q_a2_ninebridge: QuestDef = {
   ],
   stages: {
     road: {
-      journal: 'The stranger\'s road runs east off the map\'s edge, past the Tollhouse, over the glass, to a bridge with a town on it — Ninebridge, where the guild keeps its Exchange and, the caravan woman said, sells things that have not happened yet. If the outriders who shot him were paid, they were paid from there.',
+      journal: 'The stranger\'s road runs off the map\'s edge, past the Tollhouse, over the glass, to a bridge with a town on it — Ninebridge, where the guild keeps its Exchange and, the caravan woman said, sells things that have not happened yet. If the outriders who shot him were paid, they were paid from there.',
       objectives: [
         { id: 'reach', text: 'Reach Ninebridge', done: { flag: 'visited_ninebridge' } },
         { id: 'floor', text: 'Get onto the Exchange floor', done: { flag: 'nb_floor_ok' } },
@@ -27,7 +27,7 @@ export const q_a2_ninebridge: QuestDef = {
       next: [{ if: NB_TRUTH, stage: 'paid' }],
     },
     paid: {
-      journal: 'Paid from the floor. The Exchange at Ninebridge bought the stranger\'s death the way it buys everything: two riders, four days, a line in a ledger, by order of the floor. The guild sells paper that says what will happen, and someone was selling them the paper. The road runs on east, to the farms and the city, and the map\'s next pins.',
+      journal: 'Paid from the floor. The Exchange at Ninebridge bought the stranger\'s death the way it buys everything: two riders, four days, a line in a ledger, by order of the floor. The guild sells paper that says what will happen, and someone was selling them the paper. The road runs on, to the farms and the city, and the map\'s next pins.',
       end: 'done',
       onEnter: [
         { set: 'nb_truth_known' }, { learn: 'loc_openfield' }, { quest: 'q_a2_openfield', start: true },
@@ -60,7 +60,7 @@ export const q_nb_auction: QuestDef = {
         { if: { flag: 'nb_sable_outcome', eq: 'sold_on' }, stage: 'sold_on' },
       ],
     },
-    freed: { journal: 'Sable Calloway walked off the block with her paper in her own hand, which is the only place a debt contract is worth nothing. She said she would go west, to Shale, where a sister might be, and that she would not thank you, and then did.', end: 'done', onEnter: [{ news: { tag: 'lot_four_freed', text: 'a debtor walked off the Ninebridge block free, and the auctioneer called it a sale', valence: 10, size: 4, at: 'ninebridge' } }, { rep: { faction: 'tollmen', respect: -4 } }] },
+    freed: { journal: 'Sable Calloway walked off the block with her paper in her own hand, which is the only place a debt contract is worth nothing. She said she would go down to Shale, where a sister might be, and that she would not thank you, and then did.', end: 'done', onEnter: [{ news: { tag: 'lot_four_freed', text: 'a debtor walked off the Ninebridge block free, and the auctioneer called it a sale', valence: 10, size: 4, at: 'ninebridge' } }, { rep: { faction: 'tollmen', respect: -4 } }] },
     kept: { journal: 'You hold Sable Calloway\'s contract. Fifty-eight Tolls and interest, service until cleared. She keeps the berth at the Span swept and does not look at you, and the paper is in your pack, and you could tear it up any morning.', end: 'done', onEnter: [{ decision: { id: 'nb_sable_kept', text: 'You bought Sable Calloway\'s debt at Ninebridge and kept it.' } }] },
     resold: { journal: 'You bought Sable Calloway\'s contract at sixty and sold it on the same day. The clerk did not ask where she was going. Thirty Tolls, and a sister somewhere who will hear.', end: 'done', onEnter: [{ decision: { id: 'nb_sable_resold', text: 'You bought and resold a debtor\'s contract at Ninebridge for the margin.' } }, { news: { tag: 'lot_four_resold', text: 'someone bought lot four at the Ninebridge block and sold her on the same day', valence: -15, size: 5, at: 'ninebridge' } }] },
     sold_on: { journal: 'Lot four went to a guild buyer at ninety, the way lots do. You watched. The crowd moved to lot five.', end: 'done', onEnter: [{ decision: { id: 'nb_sable_watched', text: 'You watched Sable Calloway sold at the Ninebridge block and did nothing.' } }] },
@@ -107,7 +107,7 @@ export const q_a2_openfield: QuestDef = {
   ],
   stages: {
     rows: {
-      journal: 'Openfield: the Choir\'s farms in the glass, and every third row dying. The Elder calls it blight and does not believe himself. The road east runs through here, and so does the map\'s; and a man at Openfield, Calla said, knows more about the word the stranger died saying.',
+      journal: 'Openfield: the Choir\'s farms in the glass, and every third row dying. The Elder calls it blight and does not believe himself. The road to the city runs through here, and so does the map\'s; and a man at Openfield, Calla said, knows more about the word the stranger died saying.',
       objectives: [
         { id: 'reach', text: 'Reach Openfield', done: { flag: 'visited_openfield' } },
         { id: 'elder', text: 'Hear the Elder out', done: { flag: 'of_blight_told' } },
@@ -130,22 +130,22 @@ export const q_a2_openfield: QuestDef = {
       ],
     },
     exposed: {
-      journal: 'You told the Elder. He heard it the way a man hears his own name read from a list, and then he walked his son to the track and did not come back for an hour. The well is clean. The rows will come back. Mason will not. The road runs on east, to a dead shelter and the city.',
+      journal: 'You told the Elder. He heard it the way a man hears his own name read from a list, and then he walked his son to the track and did not come back for an hour. The well is clean. The rows will come back. Mason will not. The road runs on, to a dead shelter and the city.',
       end: 'done',
       onEnter: [{ set: 'of_well_clean' }, { set: 'of_tobias_gone' }, { set: 'a2_openfield_done' }, { learn: 'loc_sump' }, { quest: 'q_a2_cistern4', start: true }, { decision: { id: 'of_exposed', text: 'You told Elder Mason that his son was poisoning Openfield\'s well.' } }, { news: { tag: 'of_son_cast_out', text: 'the Elder of Openfield cast out his own son over the well', valence: -10, size: 7, at: 'openfield' } }, { rep: { faction: 'choir', respect: 8 } }],
     },
     mercy: {
-      journal: 'Tobias stopped. You hold his secret and his sheet, and the Elder holds a theory about blight that he can go on not believing. The well is clean by the week\'s end. The rows will come back. The road runs on east, to a dead shelter and the city.',
+      journal: 'Tobias stopped. You hold his secret and his sheet, and the Elder holds a theory about blight that he can go on not believing. The well is clean by the week\'s end. The rows will come back. The road runs on, to a dead shelter and the city.',
       end: 'done',
       onEnter: [{ set: 'of_well_clean' }, { set: 'of_tobias_secret' }, { set: 'a2_openfield_done' }, { learn: 'loc_sump' }, { quest: 'q_a2_cistern4', start: true }, { decision: { id: 'of_mercy', text: 'You let Tobias Mason stop poisoning the well without telling his father.' } }, { rep: { faction: 'choir', respect: 4 } }, { trust: { npc: 'npc_of_04', by: 30 } }],
     },
     unwritten: {
-      journal: 'You gave Tobias to Petra, and the Unwritten took him down the hatch to argue about whether a man who breaks a forecast by starving his own people is one of them or the opposite. The Elder thinks his son went east. The well is clean. The road runs on east, to a dead shelter and the city.',
+      journal: 'You gave Tobias to Petra, and the Unwritten took him down the hatch to argue about whether a man who breaks a forecast by starving his own people is one of them or the opposite. The Elder thinks his son went up the road. The well is clean. The road runs on, to a dead shelter and the city.',
       end: 'done',
       onEnter: [{ set: 'of_well_clean' }, { set: 'of_tobias_gone' }, { set: 'of_tobias_unwritten' }, { set: 'a2_openfield_done' }, { learn: 'loc_sump' }, { quest: 'q_a2_cistern4', start: true }, { decision: { id: 'of_unwritten', text: 'You handed Tobias Mason to the Unwritten.' } }, { rep: { faction: 'choir', respect: 2 } }],
     },
     dead: {
-      journal: 'Tobias Mason died at his own well with a knife in his hand. The Choir buried him under the open sky and did not sing. The well is clean. Nothing else here is. The road runs on east.',
+      journal: 'Tobias Mason died at his own well with a knife in his hand. The Choir buried him under the open sky and did not sing. The well is clean. Nothing else here is. The road runs on.',
       end: 'done',
       onEnter: [{ set: 'of_well_clean' }, { set: 'of_tobias_dead' }, { set: 'a2_openfield_done' }, { learn: 'loc_sump' }, { quest: 'q_a2_cistern4', start: true }, { decision: { id: 'of_dead', text: 'Tobias Mason died at Openfield\'s well.' } }, { news: { tag: 'of_son_dead', text: 'the Elder\'s son died at the well in Openfield; a stranger\'s hand was in it', valence: -25, size: 8, at: 'openfield' } }, { rep: { faction: 'choir', respect: -20, fear: 10 } }],
     },
@@ -172,7 +172,7 @@ export const q_of_seed: QuestDef = {
       ],
     },
     exposed: { journal: 'Ishan Kadam, who came from the Sump with nothing and was given the yard, carried a crate a night to the guild\'s hand for twelve Tolls each. Doria wanted him gone. The Elder gave him the yard back and the night watch, which is a Choir punishment and worse than the track.', end: 'done', onEnter: [{ set: 'of_corso_gone' }, { rep: { faction: 'choir', respect: 6 } }, { rep: { faction: 'tollmen', respect: -4 } }] },
-    chaff: { journal: 'The guild\'s hand left Openfield with six crates of seed that will grow nothing anywhere, bought at a future\'s price, and a receipt. Doria laughed for the first time in a month. Somewhere east of the Teeth a client will plant it and wait.', end: 'done', onEnter: [{ set: 'of_corso_gone' }, { set: 'guild_chaff' }, { decision: { id: 'of_chaff', text: 'You let the Tollmen buy dead seed from Openfield at a living price.' } }, { rep: { faction: 'choir', respect: 8 } }, { news: { tag: 'guild_chaff', text: 'the guild bought Choir seed by night at Openfield and got chaff with manners', valence: 10, size: 5, at: 'openfield' } }] },
+    chaff: { journal: 'The guild\'s hand left Openfield with six crates of seed that will grow nothing anywhere, bought at a future\'s price, and a receipt. Doria laughed for the first time in a month. Somewhere up in the Teeth a client will plant it and wait.', end: 'done', onEnter: [{ set: 'of_corso_gone' }, { set: 'guild_chaff' }, { decision: { id: 'of_chaff', text: 'You let the Tollmen buy dead seed from Openfield at a living price.' } }, { rep: { faction: 'choir', respect: 8 } }, { news: { tag: 'guild_chaff', text: 'the guild bought Choir seed by night at Openfield and got chaff with manners', valence: 10, size: 5, at: 'openfield' } }] },
     cut: { journal: 'A crate a night still walks, and a tenth of each walks to you. Doria counts, and the Elder calls it blight of a different kind, and nobody says your name.', end: 'done', onEnter: [{ set: 'of_seed_cut' }, { decision: { id: 'of_seed_cut', text: 'You took a cut of the seed stolen from Openfield for the guild.' } }, { rep: { faction: 'tollmen', respect: 5 } }] },
     gone: { journal: 'Daichi Nakai took his coin and his future-paper back down the track to Ninebridge. The store is whole at dawn. Ishan keeps the yard and his tent and the look of a man who has been let off once.', end: 'done', onEnter: [{ rep: { faction: 'choir', respect: 5 } }, { rep: { faction: 'tollmen', respect: -3 } }] },
   },
@@ -216,7 +216,7 @@ export const q_a2_cistern4: QuestDef = {
       next: [{ if: C4_PROOF, stage: 'proof' }],
     },
     proof: {
-      journal: 'Cistern 4 was ordered to send its people to the city on a date, and could not, and had its water cut for not complying, and died in the dark with its door shut and its records filed for return. The same order sits sealed in MOTHER\'s log three times over, refused. The cisterns were never anyone\'s but the city\'s. The city is east, and the map\'s road runs into it.',
+      journal: 'Cistern 4 was ordered to send its people to the city on a date, and could not, and had its water cut for not complying, and died in the dark with its door shut and its records filed for return. The same order sits sealed in MOTHER\'s log three times over, refused. The cisterns were never anyone\'s but the city\'s. The city is west of here, and the map\'s road runs into it.',
       end: 'done',
       onEnter: [
         { set: 'a2_cistern4_done' }, { lead: 'l_c4_order' }, { lead: 'l_c4_same_order' }, { learn: 'loc_meridian' }, { quest: 'q_a2_precinct', start: true },
@@ -258,7 +258,7 @@ export const q_c4_diary: QuestDef = {
   routes: [{ id: 'deliver', kind: 'knowledge', label: 'Carry the last doctor\'s letter to the city it was written to' }],
   stages: {
     carry: {
-      journal: 'The last doctor of Cistern 4 wrote the end of it in a clinic ledger, and addressed the last page to whoever came from Meridian. Nobody came. You have it. The city is east.',
+      journal: 'The last doctor of Cistern 4 wrote the end of it in a clinic ledger, and addressed the last page to whoever came from Meridian. Nobody came. You have it. The city is west, over the glass.',
       objectives: [{ id: 'deliver', text: 'Put the diary in front of someone in Meridian who should read it', done: { flag: 'c4_diary_delivered' } }],
       next: [{ if: { flag: 'c4_diary_delivered' }, stage: 'delivered' }],
     },
@@ -499,7 +499,7 @@ export const q_lr_reverie: QuestDef = {
   ],
   stages: {
     shelf: {
-      journal: 'The Lantern\'s evidence shelf holds a reel a Rustmouth took off a warden: a man with no face in it recorded his last day in the city, start to end, a season ago, and went west before dawn. Ysolde Nwosu wants two hundred for it, or something of yours.',
+      journal: 'The Lantern\'s evidence shelf holds a reel a Rustmouth took off a warden: a man with no face in it recorded his last day in the city, start to end, a season ago, and was gone before dawn. Ysolde Nwosu wants two hundred for it, or something of yours.',
       objectives: [{ id: 'reel', text: 'Get the reel', done: { item: 'k_lr_reel' } }, { id: 'play', text: 'Live his day, on a cot in the Lantern', done: { flag: 'lr_reel_seen' } }],
       next: [{ if: { flag: 'lr_reel_seen' }, stage: 'seen' }],
     },

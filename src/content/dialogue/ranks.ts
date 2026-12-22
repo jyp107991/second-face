@@ -286,7 +286,7 @@ const OPENED: Laid[] = [
   {
     at: { d_th_gate: ['intro', 'night'] },
     options: [{ id: 'gate.ticket', text: '(Show the guild\'s ticket.)', if: { access: 'toll_gate' }, effects: TICKET, next: 'ticket_ok' }],
-    nodes: { ticket_ok: { text: '"Guild." She turns the ticket over, because she turns everything over, and the stamp comes down without a word about twenty Tolls. The highway runs on east.', options: [{ text: '(Go through.)', exit: true }] } },
+    nodes: { ticket_ok: { text: '"Guild." She turns the ticket over, because she turns everything over, and the stamp comes down without a word about twenty Tolls. The highway runs on.', options: [{ text: '(Go through.)', exit: true }] } },
   },
   { at: { d_of_petra: ['again'] }, options: [REST('petra.bed', '(Sleep in the halls. Rest, mend, write.)', { access: 'openfield_halls' })] },
   healed({ d_sh_calla: ['menu'] }, 'calla.rite', ALL({ ability: 'sky_rite' }, F('calla_healed_today')), 'Again, Sister. All of us.',

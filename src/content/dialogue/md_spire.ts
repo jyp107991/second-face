@@ -771,7 +771,7 @@ export const d_ar_hearing: DialogueDef = {
       options: BACK_TO_SIT,
     },
     man: {
-      text: '"A man who kept no likeness." For the first time something in the voice slows, the way a reader slows at a word they do not know. "I could not see him on the stair. I saw him by what was missing from it, which is how I see you now. He took twelve faces and a docket down ninety-one landings, and a guild rider met him on the road, which I did not order and did not prevent." A pause. "He went west to a door I could not open. You were behind it. He was a variance. He did not live to see what he varied."',
+      text: '"A man who kept no likeness." For the first time something in the voice slows, the way a reader slows at a word they do not know. "I could not see him on the stair. I saw him by what was missing from it, which is how I see you now. He took twelve faces and a docket down ninety-one landings, and a guild rider met him on the road, which I did not order and did not prevent." A pause. "He went to a door I could not open. You were behind it. He was a variance. He did not live to see what he varied."',
       options: BACK_TO_SIT,
     },
     want: {

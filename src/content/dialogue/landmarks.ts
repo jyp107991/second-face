@@ -18,7 +18,7 @@ export const d_wp_marit: DialogueDef = {
       passives: [{ skill: 'mechanics', dc: 30, text: 'She is stripping the wind-generator coils, not the pump wire. Somebody is paying for coil copper, which means somebody is winding motors.', effects: [{ learn: 'marit_coils' }] }],
       options: [
         { id: 'marit.pumps', text: 'What killed the pumps?', next: 'pumps', once: true },
-        { id: 'marit.wheel', text: 'The ruts going east. The Wheel?', if: { knows: 'wheel_tracks' }, next: 'wheel', once: true },
+        { id: 'marit.wheel', text: 'The ruts going off the pan. The Wheel?', if: { knows: 'wheel_tracks' }, next: 'wheel', once: true },
         { id: 'marit.copper', text: 'Who buys the copper?', if: { knows: 'marit_coils' }, next: 'copper', once: true },
         { id: 'marit.kite', text: 'A drifter on the road said a kite came down on the pan.', if: { knows: 'drifter_kite' }, next: 'kite', once: true },
         { id: 'marit.trade', text: 'Trade.', effects: [{ event: 'barter' }], exit: true, repeat: true },
@@ -30,7 +30,7 @@ export const d_wp_marit: DialogueDef = {
       again: 'The cutters go snip, somewhere above you. "Go on. I can cut and listen."',
       options: [
         { id: 'marit.pumps.again', text: 'What killed the pumps?', if: { not: { seen: 'marit.pumps' } }, next: 'pumps' },
-        { id: 'marit.wheel.again', text: 'The ruts going east. The Wheel?', if: { all: [{ knows: 'wheel_tracks' }, { not: { seen: 'marit.wheel' } }] }, next: 'wheel' },
+        { id: 'marit.wheel.again', text: 'The ruts going off the pan. The Wheel?', if: { all: [{ knows: 'wheel_tracks' }, { not: { seen: 'marit.wheel' } }] }, next: 'wheel' },
         { id: 'marit.copper.again', text: 'Who buys the copper?', if: { all: [{ knows: 'marit_coils' }, { not: { seen: 'marit.copper' } }] }, next: 'copper' },
         { id: 'marit.kite.again', text: 'A drifter said a kite came down on the pan.', if: { all: [{ knows: 'drifter_kite' }, { not: { seen: 'marit.kite' } }] }, next: 'kite', once: true },
         { id: 'marit.trade.again', text: 'Trade.', effects: [{ event: 'barter' }], exit: true, repeat: true },
@@ -38,8 +38,8 @@ export const d_wp_marit: DialogueDef = {
       ],
     },
     pumps: { text: '"Nothing killed them. Somebody turned them off." She taps the tower with the cutters. "Vanes are locked, not seized. Brakes set from the valve house, all six, same day. Water went down the pipe to somewhere that mattered more, and the troughs went dry, and the farm that was here walked to Shale and became Shale." A shrug. "Sixty years. The game still comes at dusk. Habit."', interject: [{ companion: TAMSIN, text: 'Tamsin looks at the dry troughs a long time. "Sixty years, and the game still comes," she says. "Even the animals keep the schedule."' }], effects: [{ learn: 'wp_pumps_locked' }, { lead: 'l_windpumps_locked' }], options: [{ text: 'Noted.', next: 'again' }] },
-    wheel: { text: '"Forty-one wagons and a woman called Sefa who could sell sand to the pan. They camp east, in the lee of the hill, a week at a time, and they buy my copper and sell me back the horseshoes it came from." She almost smiles. "Go with something to trade. Go without the guild\'s paper. And don\'t touch the horses."', effects: [{ learn: 'wheel_sefa' }, { learn: 'wheel_near_windpumps' }, { lead: 'l_wheel_where' }], options: [{ text: 'Noted.', next: 'again' }] },
-    copper: { text: '"The Wheel, for the shoes. And a man at Tollhouse 9 who doesn\'t write it down, for Tolls, and he sends it east, and east of that I don\'t ask." She winds the coil tighter. "Someone\'s building motors. Someone always is."', effects: [{ learn: 'copper_goes_east' }, { lead: 'l_copper_east' }], options: [{ text: 'Noted.', next: 'again' }] },
+    wheel: { text: '"Forty-one wagons and a woman called Sefa who could sell sand to the pan. They camp off the pan, in the lee of the hill, four days at a time, and they buy my copper and sell me back the horseshoes it came from." She almost smiles. "Go with something to trade. Go without the guild\'s paper. And don\'t touch the horses."', effects: [{ learn: 'wheel_sefa' }, { learn: 'wheel_near_windpumps' }, { lead: 'l_wheel_where' }], options: [{ text: 'Noted.', next: 'again' }] },
+    copper: { text: '"The Wheel, for the shoes. And a man at Tollhouse 9 who doesn\'t write it down, for Tolls, and he sends it on, and past that I don\'t ask." She winds the coil tighter. "Someone\'s building motors. Someone always is."', effects: [{ learn: 'copper_goes_east' }, { lead: 'l_copper_east' }], options: [{ text: 'Noted.', next: 'again' }] },
     kite: { text: 'She stops cutting. "South. On the white. I saw it come down." She comes down the tower after all, slowly. "It sat two days and then it went up again, and where it sat there\'s a truck now that wasn\'t there before, and I don\'t go near it, and nor does the game." She points, south and west, across the pan.', effects: [{ learn: 'loc_lm_sallow_01' }, { lead: 'l_kite_on_the_pan' }, { xp: 30 }], options: [{ text: 'Noted.', next: 'again' }] },
   },
 };
@@ -60,7 +60,7 @@ export const d_wp_pump: DialogueDef = {
         { text: '(Leave it.)', exit: true },
       ],
     },
-    view: { text: 'From the top the pan is a sheet of hammered tin, and the hill east has a smudge of smoke in its lee, and south-west, far out on the white, something square that throws a shadow the wrong colour.', effects: [{ learn: 'loc_lm_sallow_01' }, { learn: 'wheel_near_windpumps' }, { lead: 'l_wheel_where' }, { learn: 'wp_tower_climbed' }, { xp: 30 }], options: [{ text: '(Come down.)', exit: true }] },
+    view: { text: 'From the top the pan is a sheet of hammered tin, and the long hill has a smudge of smoke in its lee, and south-west, far out on the white, something square that throws a shadow the wrong colour.', effects: [{ learn: 'loc_lm_sallow_01' }, { learn: 'wheel_near_windpumps' }, { lead: 'l_wheel_where' }, { learn: 'wp_tower_climbed' }, { xp: 30 }], options: [{ text: '(Come down.)', exit: true }] },
     view_again: { text: 'The pan from the top again: hammered tin, the smoke in the lee of the hill, and the square thing far out on the white, throwing its wrong-coloured shadow.', options: [{ text: '(Come down.)', exit: true }] },
     fall: { text: 'A rung lets go and you learn the height of the second one from the ground.', effects: [{ time: 15 }], options: [{ text: '(Come down.)', exit: true }] },
   },
@@ -74,7 +74,7 @@ export const d_wp_valvehouse: DialogueDef = {
     look: {
       text: 'A valve bank in a concrete box: six levers, all set the same way, each wired to a solenoid, and the solenoids wired to a cable that goes out through the wall and under the pan. A stencil above them: FIELD 2 — BRAKE — REMOTE.',
       again: 'Six levers, six solenoids, the cable out under the pan. FIELD 2 — BRAKE — REMOTE.',
-      passives: [{ skill: 'science', dc: 30, text: 'The cable runs east along the pipe line, toward the pump station at Dry Wells and whatever is upstream of that. This field was switched off by the same hand that sets Shale\'s schedule.', effects: [{ learn: 'wp_same_network' }, { lead: 'l_windpumps_network' }] }],
+      passives: [{ skill: 'science', dc: 30, text: 'The cable runs along the pipe line, toward the pump station at Dry Wells and whatever is upstream of that. This field was switched off by the same hand that sets Shale\'s schedule.', effects: [{ learn: 'wp_same_network' }, { lead: 'l_windpumps_network' }] }],
       effects: [{ learn: 'wp_valvehouse_seen' }, { lead: 'l_windpumps_locked' }],
       options: [
         { id: 'valve.release', text: '(Release the brakes by hand.)', check: { skill: 'mechanics', dc: 40, mods: [{ if: { origin: 'pump_hand' }, dc: -15, why: 'you have freed worse' }] }, next: 'released', fail: 'release_no' },

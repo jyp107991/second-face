@@ -67,7 +67,7 @@ const d_sq_iskra: DialogueDef = {
       options: [{ text: '(Go in to the booth.)', exit: true }],
     },
     boy: {
-      text: `"I could." She looks along the highway, east. "I've a boy at Four Ways. He's six. He's with a landlady. She's very decent; she's put it on the slate, and she says that when it gets to seventy she's going to have to have a think." She shifts the basket up her arm. "If I walk off now, that's breach, I don't get the nine weeks. If I stop here one more, it's ten. It's always one more. You'd have to be stupid to walk away from ten weeks' money." She has said this to herself before, you can tell; it has gone quite smooth. "I sent him an egg," says Iskra Dane.`,
+      text: `"I could." She looks along the highway. "I've a boy at Four Ways. He's six. He's with a landlady. She's very decent; she's put it on the slate, and she says that when it gets to seventy she's going to have to have a think." She shifts the basket up her arm. "If I walk off now, that's breach, I don't get the nine weeks. If I stop here one more, it's ten. It's always one more. You'd have to be stupid to walk away from ten weeks' money." She has said this to herself before, you can tell; it has gone quite smooth. "I sent him an egg," says Iskra Dane.`,
       again: `"It's always one more."`,
       effects: [{ learn: 'sq_iskra_boy' }],
       interject: [{ companion: ILYA, text: `"How far," says Ilya. "Four Ways." "Two days," she says. He nods, and he goes on nodding. "I was a day and a half," Ilya says. "Once. I thought, one more." He walks off to look at the wall.`, effects: [A(ILYA, 6)] }],
@@ -136,7 +136,7 @@ const d_sq_iskra: DialogueDef = {
       text: [
         { if: P('theirs'), text: `The basket has gone. Corporal Dane has a small boy on the bar beside her, swinging his legs. "Toll's a Toll a head," she says. "It's posted. It's eleven ways, at the end of the week, and it comes out of there in front of everybody." She nods at the clerk's window. "Kids are free. That was his idea," and she jogs the boy with her elbow. "He's on the committee."` },
         { if: P('order'), text: `"Sixty-three," says Corporal Dane, "and he'd put another seven on it, for the tenth week, and I hadn't even asked." She has a new pair of boots. "An order's an order. I'll tell you what, though. I read it. I've been reading guild orders for nine years." She scratches her nose. "It's the first one I ever saw that said sorry."` },
-        { if: P('burnt'), text: `"Two eggs," she says. She is thinner. "Or a loaf. Eleven weeks, this Friday." She shifts the basket up her arm, and looks down the highway to the east. "It'd be stupid to walk off now," says Iskra Dane.` },
+        { if: P('burnt'), text: `"Two eggs," she says. She is thinner. "Or a loaf. Eleven weeks, this Friday." She shifts the basket up her arm, and looks along the highway. "It'd be stupid to walk off now," says Iskra Dane.` },
         { text: `There is nobody at the bar.` },
       ],
       again: `The bar at Tollhouse 9.`,
@@ -497,7 +497,7 @@ export const SALLOW_LAYS: Lay[] = [
   {
     tree: 'd_sh_ruth', says: [
       { at: 'intro', if: P('theirs'), text: `"Caravan post," says Ruth Avel. There is a new card nailed up beside the board. TOLLHOUSE 9: ONE TOLL. CHILDREN FREE. SOUP FRIDAYS. "I thought it was a joke," she says. "Then I went through it. They said good morning. One of them carried my box."` },
-      { at: 'intro', if: P('fight'), text: `"Caravan post. Nothing's going east this week." Ruth Avel is doing up a parcel, with a great deal of string. "Three of theirs, at the Tollhouse, by their own booth. One had a boy at Four Ways. There's a landlady wants to know who she sends him to." She pulls the knot tight. "You came through there, didn't you?" says Ruth.` },
+      { at: 'intro', if: P('fight'), text: `"Caravan post. Nothing's going up the road this week." Ruth Avel is doing up a parcel, with a great deal of string. "Three of theirs, at the Tollhouse, by their own booth. One had a boy at Four Ways. There's a landlady wants to know who she sends him to." She pulls the knot tight. "You came through there, didn't you?" says Ruth.` },
     ],
   },
   // ---- Four Days

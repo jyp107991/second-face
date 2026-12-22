@@ -29,6 +29,6 @@ export const q_comp_ash: QuestDef = {
       next: [{ if: GONE, stage: 'parted' }, { if: { flag: 'ash_orders' }, stage: 'done' }],
     },
     done: { journal: 'Ash has chosen what he will do with the letter, and told you to your face. Whatever comes for you next comes through him, or past him.', end: 'done' },
-    parted: { journal: 'Ash went west to the burial ground with what he carries, and does not walk with you any more.', end: 'failed' },
+    parted: { journal: 'Ash went back to the burial ground with what he carries, and does not walk with you any more.', end: 'failed' },
   },
 };

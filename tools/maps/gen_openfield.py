@@ -160,8 +160,8 @@ openfield = {
         {'id': 'green', 'x': 32, 'y': 25, 'facing': 0},
     ],
     'exits': [
-        {'x': 0, 'y': 26, 'w': 1, 'h': 4, 'to': {'worldMap': True}, 'label': 'The track west'},
-        {'x': 63, 'y': 26, 'w': 1, 'h': 4, 'to': {'worldMap': True}, 'label': 'The track east'},
+        {'x': 0, 'y': 26, 'w': 1, 'h': 4, 'to': {'worldMap': True}, 'label': 'The track to Ninebridge'},
+        {'x': 63, 'y': 26, 'w': 1, 'h': 4, 'to': {'worldMap': True}, 'label': 'The track on, to the city'},
     ],
     'talk': {
         'of_well': {'dialogue': 'd_of_well', 'name': 'The well'},
@@ -239,7 +239,7 @@ openfield = {
     ],
     'triggers': [
         {'id': 'arrive_w', 'x': 1, 'y': 24, 'w': 6, 'h': 8, 'text': 'Openfield. Rows and rows of green in the glass, which is a thing you have seen once before in your life, on a smaller scale, north of Shale; two long timber halls; a well with a wheel on it; and people in grey scarves bending to the soil who straighten as you come, and look at the sky, and go back to it.', 'effects': [{'learn': 'seen_openfield'}, {'learn': 'loc_openfield'}]},
-        {'id': 'arrive_e', 'x': 57, 'y': 24, 'w': 6, 'h': 8, 'text': 'Openfield, from the east: a burial ground of cairns under a dead windpump, and past it the green rows the Choir has coaxed out of the glass.', 'effects': [{'learn': 'seen_openfield'}, {'learn': 'loc_openfield'}]},
+        {'id': 'arrive_e', 'x': 57, 'y': 24, 'w': 6, 'h': 8, 'text': 'Openfield, from the city side: a burial ground of cairns under a dead windpump, and past it the green rows the Choir has coaxed out of the glass.', 'effects': [{'learn': 'seen_openfield'}, {'learn': 'loc_openfield'}]},
         {'id': 'fields', 'x': 6, 'y': 3, 'w': 51, 'h': 11, 'text': 'The fields. Every third row is grey: leaves curled and spotted, stalks gone soft at the root, the smell of something sweet going wrong. The rows between are green and do not know yet.', 'effects': [{'learn': 'seen_blight'}]},
         {'id': 'burial', 'x': 49, 'y': 12, 'w': 12, 'h': 13, 'text': 'The burial ground: cairns in rows under the open sky, no names on them, a dead windpump turning for nobody. One grave is new.', 'effects': [{'learn': 'seen_burial_ground'}]},
         {'id': 'ln_arrive', 'x': 1, 'y': 18, 'w': 62, 'h': 14, 'if': {'all': [LN_ARRIVE, {'not': CAR_CARRICK}]}, 'text': LN_ARRIVE_TEXT, 'effects': [{'set': 'ln_car', 'value': 'west_halt'}] + LN_ARRIVE_FX},

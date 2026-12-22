@@ -56,6 +56,7 @@ export const d_sh_mags: DialogueDef = {
         { id: 'mags.dust', text: 'A game of Dust. (5 Tolls)', if: { item: 'tolls', count: 5 }, effects: [{ event: 'dust', data: { stake: 5 } }], exit: true, repeat: true },
         { id: 'mags.trade', text: 'Let me see what you\'re selling.', effects: [{ event: 'barter' }], exit: true, repeat: true },
         { id: 'mags.town', text: 'Tell me about Shale.', next: 'town' },
+        { id: 'mags.fire', text: 'Maud\'s hurt. Guild riders burned the post-house at Knock.', if: { flag: 'kn_posthouse_burned' }, next: 'fire', once: true },
         { id: 'mags.books', text: 'You look like someone with a problem.', if: { all: [{ quest: 'q_a1_books', status: 'none' }, { any: [{ flag: 'shale_room' }, { flag: 'teo_freed' }, { trust: { npc: 'npc_sh_03', gte: 5 } }] }] }, next: 'books' },
         { id: 'mags.books.cooked', text: 'About your books.', if: { all: [{ quest: 'q_a1_books', stage: 'decide' }, { knows: 'mags_cooked' }] }, next: 'books_back' },
         { id: 'mags.books.clean', text: 'Your books. There\'s no thief in them.', if: { all: [{ item: 'k_mags_books' }, { knows: 'mags_books_clean' }] }, next: 'books_clean' },
@@ -79,12 +80,13 @@ export const d_sh_mags: DialogueDef = {
       options: [{ text: 'Thank you.', next: 'menu' }],
     },
     stranger_no: { text: '"Then it\'s five Tolls, love, same as everyone." Not unkind.', options: [{ text: 'Fine.', next: 'stranger' }, { text: 'Never mind.', next: 'menu' }] },
+    fire: { text: 'She stops wiping. "Maud Ferrow taught me to count change. I was eight. I\'d been doing it wrong on purpose." She takes a bottle down, looks at it, and bangs a cork into it with the heel of her hand. "That\'s not for you, love. That\'s for the leg. There\'s a salt cart goes down to the cut in the morning, and it goes on that, and I\'m not asking you for it."', effects: [{ trust: { npc: 'npc_sh_03', by: 5 } }], options: [{ text: 'She\'ll say she doesn\'t want it.', next: 'menu' }] },
     drink: { text: 'She pours something brown that smells of fruit and lamp oil. "Rot bitters. Don\'t ask what rotted." It goes down like a decision you\'ll regret.', effects: [{ give: 'c_bitters' }, { trust: { npc: 'npc_sh_03', by: 3 } }], options: [{ text: 'Obliged.', next: 'menu' }] },
     room: { text: 'Back through there, past the barrels. Bed, a locker, a door that locks from the inside and a window that doesn\'t open. Welcome to Shale, love.', options: [{ text: 'Thanks.', next: 'menu' }] },
     room_owed: { text: 'She looks at you a long moment. "Teo used to say that. All right. You owe me ten, and I don\'t forget." She writes it on the wall behind the bar with a stub of pencil.', options: [{ text: 'I\'m good for it.', next: 'menu' }] },
     room_no: { text: '"Everybody\'s good for it, love. That\'s why I\'ve got a wall of names." Come back with Tolls.', options: [{ text: 'Fair.', next: 'menu' }] },
     town: {
-      text: 'Two pumps, one sheriff, one saloon, one Tollman, one Choir tent full of people who\'ll bandage you for free and pray at you for less. The Dogs under the overpass take a tithe twice a year and the rest of the time we pretend they don\'t. And my Teo — my partner — went east with a wagon of salt five weeks ago and the wagon came back without him.',
+      text: 'Two pumps, one sheriff, one saloon, one Tollman, one Choir tent full of people who\'ll bandage you for free and pray at you for less. The Dogs under the overpass take a tithe twice a year and the rest of the time we pretend they don\'t. And my Teo — my partner — went up the toll road with a wagon of salt five weeks ago and the wagon came back without him.',
       effects: [{ learn: 'mags_teo' }, { learn: 'shale_tribute' }, { quest: 'q_ch1_tribute', start: true }],
       options: [{ text: 'Who\'s Teo?', next: 'teo' }, { text: 'Thanks.', next: 'menu' }],
     },
@@ -124,7 +126,7 @@ export const d_sh_pumps: DialogueDef = {
         { text: 'Two pumps on a concrete apron, pre-Burn work patched with everything since. They run in bursts and stop, and the whole town leans toward them when they start.' },
       ],
       passives: [
-        { skill: 'mechanics', dc: 35, text: 'There is no hand-switch. The pumps are driven from somewhere else — the pipe runs north, under the pump house, and keeps going.', effects: [{ learn: 'pumps_remote' }, { lead: 'l_pumps_remote' }] },
+        { skill: 'mechanics', dc: 35, text: 'There is no hand-switch. The pumps are driven from somewhere else — the pipe runs out under the pump house, and keeps going.', effects: [{ learn: 'pumps_remote' }, { lead: 'l_pumps_remote' }] },
         { attr: 'senses', dc: 7, text: 'A faint click before each burst, from a box on the north pump. Something counts before the water comes.', effects: [{ learn: 'pumps_click' }] },
       ],
       options: [{ text: '(Step back.)', exit: true }],
@@ -137,9 +139,10 @@ export const d_sh_nell: DialogueDef = {
   start: [{ node: 'intro' }],
   nodes: {
     intro: {
-      text: 'Hi. Nell. Mags is my aunt, which means I pour and she talks. You\'re the one from the salt cut? Everyone says there\'s a bunker out there with people in it. Everyone says a lot.',
+      text: 'Hi. Nell. Mags is my aunt, which means I pour and she talks. You\'re from Knock. It\'s all right, it\'s only the wool, you can smell it on a person. Is it true about the hatch? That it says thank you?',
       again: 'You again. Pour, or talk? I can do both. She says I can\'t.',
       options: [
+        { id: 'nell.hatch', text: 'It says thank you for your continuity.', next: 'hatch', once: true },
         { id: 'nell.wheel', text: 'You mentioned the Wheel.', next: 'wheel', once: true },
         { id: 'nell.leave', text: 'You want to leave Shale.', if: { attr: 'wits', gte: 6 }, next: 'leave', once: true },
         { id: 'nell.mother', text: 'Is it just you and Mags?', next: 'mother', once: true },
@@ -147,6 +150,7 @@ export const d_sh_nell: DialogueDef = {
         bye,
       ],
     },
+    hatch: { text: '"For your continuity." She tries it on the man at the end of the bar as she pours. "Two Tolls. Thank you for your continuity." He looks round to see whether he has been insulted. She is delighted.', options: [{ text: 'It does it better.', next: 'intro' }] },
     wheel: { text: 'Forty wagons, horses, a whole town that moves. They stayed two days and when they left the street was quiet for a week. Ruth at the caravan post rides with them sometimes. I asked her what they need. She said "people who don\'t ask".', effects: [{ learn: 'nell_wheel' }], options: [{ text: 'Huh.', next: 'intro' }] },
     leave: { text: 'She goes red. "Does it show? Don\'t tell her. She\'d say it was the house that was leaving, not me." She wipes a glass that was already clean.', effects: [{ learn: 'nell_wants_out' }, { trust: { npc: 'npc_sh_10', by: 5 } }], options: [{ text: 'I won\'t.', next: 'intro' }] },
     mother: { text: '"My mum died when I was nine. Fever year. Mags took me on like a bar tab — says it every birthday." She smiles like it doesn\'t cost anything.', effects: [{ learn: 'nell_mother_dead' }], options: [{ text: 'I\'m sorry.', next: 'intro' }] },
@@ -168,7 +172,7 @@ export const d_sh_ada: DialogueDef = {
   start: [{ if: { flag: 'sh_ada_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'Sheriff Vey. You\'re new, you\'re armed or you\'re stupid, and you came in on the west road, which means the salt cut or the Dogs. Which?',
+      text: 'Sheriff Vey. You\'re new, you\'re armed or you\'re stupid, and you came in on foot, which means the salt cut or the Dogs. Which?',
       effects: [{ set: 'sh_ada_met' }],
       passives: [{ attr: 'wits', dc: 7, text: 'A folded letter under the blotter, Tollmen seal up. She moves a cup onto it as you look.', effects: [{ learn: 'ada_letter' }] }],
       options: [
@@ -180,15 +184,20 @@ export const d_sh_ada: DialogueDef = {
       ],
     },
     cut: {
-      text: '"Knock." She says it like a name from a story. "The hamlet that sits on the bunker\'s step and trades through a slot. I\'d heard there were people out there. Noted." A pause. "A dead man at that door — tall, old, walking like he\'d been shot? He came through here. Three weeks back. Bought water from Pardo with a ring and asked for the east road and the overpass. I told him the overpass would kill him. He thanked me."',
+      text: '"Knock." She puts the cup down. "Maud Ferrow\'s wool goes over Mags\'s bar every spring. And there was smoke over the salt cut that nobody here had the legs to go and look at." She lets that stand. "Your dead man I can help you with. Tall, old, walking like he\'d been shot? He came through here, three weeks back. Bought water from Pardo with a ring and asked the way to the overpass. I told him the overpass would kill him. He thanked me."',
       effects: [{ learn: 'ada_saw_stranger' }, { lead: 'l_stranger_shale' }, { trust: { npc: 'npc_sh_01', by: 5 } }, { news: { tag: 'cistern_person', text: 'someone from Knock, under the salt-cut bunker, is in town', valence: 2, size: 4, at: 'shale' } }],
+      options: [{ id: 'ada.smoke', text: 'The smoke was our post-house. Guild riders burned it, for what he carried.', if: { flag: 'kn_posthouse_burned' }, next: 'smoke', once: true }, { text: 'Did he say his name?', next: 'name' }, { text: 'What\'s at the overpass?', next: 'overpass' }, { text: 'I\'ll ask around.', next: 'rules' }],
+    },
+    smoke: {
+      text: '"Outriders. That far down." She writes it, and for once she doesn\'t say noted. "Is Maud alive?" You tell her about the leg. "Then there\'s a hamlet with no post, and a guild that burns houses for it, and the guild\'s counter is across the street from mine." She looks at Pike\'s awning through the window for some time. "I can\'t hang a rate card. But I know it now, and I\'ll know it the next time he smiles at me."',
+      effects: [{ learn: 'ada_knows_fire' }, { trust: { npc: 'npc_sh_01', by: 5 } }],
       options: [{ text: 'Did he say his name?', next: 'name' }, { text: 'What\'s at the overpass?', next: 'overpass' }, { text: 'I\'ll ask around.', next: 'rules' }],
     },
     lie_ok: { text: '"Everybody\'s passing through. Some of them stop." She lets it go, and you can see her file it. "Rules are short."', options: [{ text: 'Go on.', next: 'rules' }] },
-    lie_no: { text: '"No, you\'re not." Flat. "You came out of the salt cut; Pardo saw you on the ridge. Don\'t lie to me in my own office; it wastes both our mornings."', effects: [{ trust: { npc: 'npc_sh_01', by: -5 } }], options: [{ text: 'Fine. Cistern 9.', next: 'cut' }] },
+    lie_no: { text: '"No, you\'re not." Flat. "You came out of the salt cut; Pardo saw you on the ridge. Don\'t lie to me in my own office; it wastes both our mornings."', effects: [{ trust: { npc: 'npc_sh_01', by: -5 } }], options: [{ text: 'Fine. Knock.', next: 'cut' }] },
     dogs: { text: '"Then I\'d ask you to leave the gun on the counter and I\'d watch you walk back out." She doesn\'t reach for anything. "Are you saying it?"', options: [{ text: 'No. The salt cut.', next: 'cut' }, { text: 'Passing through.', next: 'rules' }] },
     name: { text: '"He didn\'t, and I asked twice. He had a way of not hearing questions. Pike at the Tollmen post talked to him longer than I did — ask him what it cost."', effects: [{ learn: 'pike_met_stranger' }], options: [{ text: 'What\'s at the overpass?', next: 'overpass' }, { text: 'Thanks.', next: 'rules' }] },
-    overpass: { text: '"The Rust Dogs. Forty, fifty of them under a dead highway, with the water they take from us and the people they take from the road. Kessler runs them; he\'s a thief with manners. His lieutenant has none." She looks at you. "If you go, go in daylight, hands empty, and don\'t say my name like it\'s a password."', effects: [{ learn: 'overpass_dogs' }, { learn: 'kessler_name' }, { learn: 'loc_rustdogs' }], options: [{ text: 'Noted.', next: 'rules' }] },
+    overpass: { text: '"The Rust Dogs. Forty, fifty of them under a dead highway, with the water they take from us and the people they take from the road. The sign over it still says Exit Fourteen, and so do the maps; everybody here says the overpass. Kessler runs them; he\'s a thief with manners. His lieutenant has none." She looks at you. "If you go, go in daylight, hands empty, and don\'t say my name like it\'s a password."', effects: [{ learn: 'overpass_dogs' }, { learn: 'kessler_name' }, { learn: 'loc_rustdogs' }], options: [{ text: 'Noted.', next: 'rules' }] },
     jonah_dead: {
       text: [{ if: { flag: 'jonah_death', eq: 'fall' }, text: '"The tower." She doesn\'t look up from the desk. "Forty feet. Half the rungs. Everyone knew and I signed nothing." A long breath. "The militia\'s four rifles again. Pike was here this morning with a rate card for protection. I didn\'t throw him out."' }, { if: { flag: 'jonah_death', eq: 'fight' }, text: '"East street. Midnight. Alone, because that\'s how I had it drawn up." She is very still. "They didn\'t even take anything. The militia\'s four rifles again and Pike was here this morning with a rate card for protection. I didn\'t throw him out."' }, { text: '"Fever. From the east cistern, Nell says, and Nell\'s usually right." She looks at her hands. "I wrote the ration. Deputy drinks last. The militia\'s four rifles again and Pike was here this morning with a rate card for protection. I didn\'t throw him out."' }],
       effects: [{ set: 'ada_broke' }, { trust: { npc: 'npc_sh_01', by: -10 } }, { learn: 'ada_pike_protection' }, { lead: 'l_ada_protection' }],
@@ -239,7 +248,10 @@ export const d_sh_ada: DialogueDef = {
       options: [{ text: 'It needed doing.', exit: true }],
     },
     ledger_page: {
-      text: 'She reads it twice, and the second time her lips move on the name. "Post nine-west." She folds it into her shirt, not her pocket. "He sells us water. He stands in my street." A breath. "This stays with me. If I use it, it\'ll be when it costs him more than it costs Shale, and I don\'t know when that is yet."',
+      text: [
+        { if: { knows: 'ada_knows_fire' }, text: 'She reads it twice, and the second time her lips move on the name. "And then three more of them rode down to the cut and burned Maud Ferrow out of her house, to see what he\'d left there." She folds it into her shirt, not her pocket. "He sells us water. He stands in my street." A breath. "This stays with me. If I use it, it\'ll be when it costs him more than it costs Shale, and I don\'t know when that is yet."' },
+        { text: 'She reads it twice, and the second time her lips move on the name. "Factor Pike." She folds it into her shirt, not her pocket. "He sells us water. He stands in my street." A breath. "This stays with me. If I use it, it\'ll be when it costs him more than it costs Shale, and I don\'t know when that is yet."' },
+      ],
       effects: [{ take: 'k_ledger_page' }, { set: 'ledger_shown_ada' }, { decision: { id: 'ledger_shown_ada', text: 'You gave Sheriff Vey the ledger page proving Pike paid for the stranger\'s shooting.' } }, { trust: { npc: 'npc_sh_01', by: 15 } }, { rep: { faction: 'shale_militia', respect: 10 } }, { rep: { faction: 'tollmen', respect: -10 } }, { memory: { npc: 'npc_sh_01', tag: 'pike_page', valence: 20, strength: 100 } }, { xp: 60 }],
       options: [{ text: 'Noted.', exit: true }],
     },
@@ -392,21 +404,21 @@ export const d_sh_pike: DialogueDef = {
   start: [{ if: { flag: 'sh_pike_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'Good day. Factor Pike, Tollmen post nine-west. Rates are posted; delivery is guaranteed between posts; water is sold by the measure and I do not haggle, as it wastes the time of the person who would have paid.',
+      text: 'Good day. Factor Pike, Tollmen post nine-south. Rates are posted; delivery is guaranteed between posts; water is sold by the measure and I do not haggle, as it wastes the time of the person who would have paid.',
       again: 'Something further? Rates are as posted.',
       effects: [{ set: 'sh_pike_met' }],
       passives: [{ attr: 'wits', dc: 8, text: 'A list on the wall behind him: SEED — ANY VARIETY — ANY QUANTITY — PAID IN TOLLS OR SCRIP. The prices are absurd.', effects: [{ learn: 'pike_buys_seed' }] }],
-      options: [{ text: 'Let\'s see the stock.', effects: [{ event: 'barter' }], exit: true, repeat: true }, { id: 'pike.seed', text: 'You\'re buying seed.', if: { knows: 'pike_buys_seed' }, next: 'seed', once: true }, { id: 'pike.who', text: 'Who are the Tollmen?', next: 'who', once: true }, { id: 'pike.stranger', text: 'An old man came through three weeks ago, hurt. You spoke with him.', if: { quest: 'q_ch1_shale' }, next: 'stranger', once: true }, bye],
+      options: [{ text: 'Let\'s see the stock.', effects: [{ event: 'barter' }], exit: true, repeat: true }, { id: 'pike.seed', text: 'You\'re buying seed.', if: { knows: 'pike_buys_seed' }, next: 'seed', once: true }, { id: 'pike.who', text: 'Who are the Tollmen?', next: 'who', once: true }, { id: 'pike.fire', text: 'Three of your riders burned the post-house at Knock.', if: { flag: 'kn_posthouse_burned' }, next: 'fire', once: true }, { id: 'pike.stranger', text: 'An old man came through three weeks ago, hurt. You spoke with him.', if: { quest: 'q_ch1_shale' }, next: 'stranger', once: true }, bye],
     },
-    again: { text: 'As per. Stock, or something else?', again: 'Good day. The rates have not moved since you last read them.', options: [{ id: 'pike.seed.sell', text: '(Put the seed case on the counter.)', if: { all: [{ item: 'k_seed_case' }, { quest: 'q_a1_seed', status: 'active' }] }, next: 'seed_sell' }, { text: 'Stock.', effects: [{ event: 'barter' }], exit: true, repeat: true }, { id: 'pike.seed.again', text: 'About the seed.', if: { all: [{ knows: 'pike_buys_seed' }, { not: { seen: 'pike.seed' } }] }, next: 'seed' }, { id: 'pike.stranger.again', text: 'About the old man.', if: { all: [{ quest: 'q_ch1_shale' }, { not: { seen: 'pike.stranger' } }] }, next: 'stranger' }, { id: 'pike.key', text: 'Do the Tollmen read this hand?', if: { all: [{ item: 'k_map' }, { not: { item: 'k_cipher_key' } }] }, next: 'key' }, { id: 'pike.ledger', text: '(Put the Tollhouse ledger page on the counter.)', if: { item: 'k_ledger_page' }, next: 'ledger_page' }, { id: 'pike.station', text: 'The console at Dry Wells. The guild would pay to hold what it holds.', if: { all: [{ flag: 'dw_console_seen' }, { not: { flag: 'dw_outcome' } }] }, next: 'station' }, { id: 'pike.controller', text: '(Put the grey slab from the pan on the counter.)', if: { all: [{ item: 'k_hound_controller' }, { not: { flag: 'hound_outcome' } }] }, next: 'controller' }, bye] },
+    again: { text: 'As per. Stock, or something else?', again: 'Good day. The rates have not moved since you last read them.', options: [{ id: 'pike.seed.sell', text: '(Put the seed case on the counter.)', if: { all: [{ item: 'k_seed_case' }, { quest: 'q_a1_seed', status: 'active' }] }, next: 'seed_sell' }, { text: 'Stock.', effects: [{ event: 'barter' }], exit: true, repeat: true }, { id: 'pike.seed.again', text: 'About the seed.', if: { all: [{ knows: 'pike_buys_seed' }, { not: { seen: 'pike.seed' } }] }, next: 'seed' }, { id: 'pike.fire.again', text: 'Three of your riders burned the post-house at Knock.', if: { all: [{ flag: 'kn_posthouse_burned' }, { not: { seen: 'pike.fire' } }] }, next: 'fire', once: true }, { id: 'pike.stranger.again', text: 'About the old man.', if: { all: [{ quest: 'q_ch1_shale' }, { not: { seen: 'pike.stranger' } }] }, next: 'stranger' }, { id: 'pike.key', text: 'Do the Tollmen read this hand?', if: { all: [{ item: 'k_map' }, { not: { item: 'k_cipher_key' } }] }, next: 'key' }, { id: 'pike.ledger', text: '(Put the Tollhouse ledger page on the counter.)', if: { item: 'k_ledger_page' }, next: 'ledger_page' }, { id: 'pike.station', text: 'The console at Dry Wells. The guild would pay to hold what it holds.', if: { all: [{ flag: 'dw_console_seen' }, { not: { flag: 'dw_outcome' } }] }, next: 'station' }, { id: 'pike.controller', text: '(Put the grey slab from the pan on the counter.)', if: { all: [{ item: 'k_hound_controller' }, { not: { flag: 'hound_outcome' } }] }, next: 'controller' }, bye] },
     station: {
-      text: '"Post nine-west has known about DW-4 for eleven years, and been unable to get a man past the rifle." He does not blink. "One hundred and fifty Tolls. A guild engineer walks in behind you, and Shale\'s water is sold by the measure, as per: reliably. There is a word for what Shale has now, and it is not reliable."',
+      text: '"Post nine-south has known about DW-4 for eleven years, and been unable to get a man past the rifle." He does not blink. "One hundred and fifty Tolls. A guild engineer walks in behind you, and Shale\'s water is sold by the measure, as per: reliably. There is a word for what Shale has now, and it is not reliable."',
       options: [
         { id: 'pike.station.sell', text: '(Take the money.)', effects: [{ give: 'tolls', count: 150 }, { set: 'dw_outcome', value: 'sold' }, { set: 'dw_sold' }, { set: 'dw_how', value: 'sold' }, { set: 'escort_east', value: 'tollmen' }, { decision: { id: 'dw_sold', text: 'You sold the Dry Wells console to Factor Pike for a hundred and fifty Tolls.' } }, { memory: { npc: 'npc_sh_04', tag: 'sold_station', valence: 30, strength: 100 } }, { xp: 120 }], next: 'station_sold' },
         { id: 'pike.station.no', text: 'No.', effects: [{ memory: { npc: 'npc_sh_04', tag: 'refused_station', valence: -10, strength: 60 } }, { set: 'pike_station_refused' }], next: 'station_no' },
       ],
     },
-    station_sold: { text: '"As per." He counts it out in a way that makes a hundred and fifty look like a courtesy. "An engineer leaves tonight. A caravan goes east in three days from the gate; there is a seat on it with a description on it that is not your name." He is already writing. "Shale will find this reliable. Everyone does, in the end."', interject: [
+    station_sold: { text: '"As per." He counts it out in a way that makes a hundred and fifty look like a courtesy. "An engineer leaves tonight. A caravan goes up the road in three days from the gate; there is a seat on it with a description on it that is not your name." He is already writing. "Shale will find this reliable. Everyone does, in the end."', interject: [
       { companion: ILYA, text: '"Shale\'s water, by the measure." Ilya counts the coins as they go across. "Right."', effects: [{ approval: { companion: ILYA, by: -10 } }] },
       { companion: 'npc_c9_03', text: '"As per," Tamsin says outside, in his voice. "You sold the town its own water." She doesn\'t wait for you on the steps.', effects: [{ approval: { companion: 'npc_c9_03', by: -10 } }] },
       { companion: WREN, text: '"The guild owns the well now," Wren says. "Write that down somewhere."', effects: [{ approval: { companion: WREN, by: -5 } }] },
@@ -450,20 +462,21 @@ export const d_sh_pike: DialogueDef = {
       effects: [{ learn: 'pike_saw_stranger' }, { learn: 'kessler_has_map' }, { lead: 'l_map_traded' }, { learn: 'pike_reported' }, { lead: 'l_pike_reported' }, { learn: 'loc_rustdogs' }, { learn: 'loc_tollhouse' }, { xp: 30 }],
       options: [{ text: 'Reported to whom?', next: 'reported' }, { text: 'Noted.', next: 'intro' }],
     },
-    reported: { text: '"To the post east. As per." The ledger closes.', options: [{ text: 'Noted.', next: 'intro' }] },
+    reported: { text: '"To Tollhouse 9. As per." The ledger closes.', options: [{ text: 'Noted.', next: 'intro' }] },
     stranger_no: { text: '"Fifteen. The rate does not move because the buyer is clever."', options: [{ text: 'Fine.', next: 'stranger' }, { text: 'Not today.', next: 'intro' }] },
+    fire: { text: '"The guild has a great many riders, and one counter in Shale, and I am the counter." He squares the rate card against the edge of the wood. "For a loss by fire there is a form. Hamlet rate." He writes the figure on a slip and turns it to face you, and it would not buy the door. "I am told that it was mostly letters." He does not look up until the sentence is over. "I am sorry about the letters."', options: [{ text: 'Keep the slip.', next: 'intro' }] },
     who: { text: '"A guild. We hold the roads between the posts, we carry, we insure, we lend. The Reach moves because we move it." He smiles with the top half of his face. "Everything you own came through a Tollhouse, or it was stolen from someone whose did."', effects: [{ learn: 'loc_tollhouse' }, { learn: 'tollmen_guild' }], options: [{ text: 'Noted.', next: 'intro' }] },
     seed: {
       text: '"Any variety. Any quantity. Viable, which I test." He does not explain who wants it. "You came from the salt cut, I\'m told, where the old shelter is. A shelter like that keeps a seed bank, or it wouldn\'t have lasted the first winter, and you people trade at its hatch. I would pay very well. I would pay in advance."',
       effects: [{ learn: 'pike_seed_offer' }, { lead: 'l_seed_buyer' }],
       options: [{ id: 'pike.seed.get', text: 'The Cistern keeps a bank. I could ask at the Grille.', if: { quest: 'q_a1_seed', status: 'none' }, effects: [{ quest: 'q_a1_seed', start: true }], next: 'seed_get' }, { text: 'I\'ll think about it.', next: 'intro' }, { id: 'pike.seed.who', text: 'Who\'s it for?', check: { skill: 'speech', dc: 50 }, next: 'seed_who', fail: 'seed_who_no', once: true }],
     },
-    seed_who: { text: '"A client east of the Teeth with a great deal of glass and not enough green under it." He stops, surprised at himself, and his face closes like a ledger. "Rates are posted."', effects: [{ learn: 'seed_client_east' }], options: [{ text: 'Noted.', next: 'intro' }] },
+    seed_who: { text: '"A client up in the Teeth, with a great deal of glass and not enough green under it." He stops, surprised at himself, and his face closes like a ledger. "Rates are posted."', effects: [{ learn: 'seed_client_east' }], options: [{ text: 'Noted.', next: 'intro' }] },
     seed_who_no: { text: '"A client. As per." The ledger closes.', options: [{ text: 'Fine.', next: 'intro' }] },
-    seed_get: { text: '"Then ask." He writes a figure on a slip and turns it to face you: more than the saloon takes in a month. "Viable. Sealed. I test it here. Bring it to this counter and the guild will remember your name, which is worth more than the figure."', options: [{ text: 'I\'ll see what the Elder says.', next: 'intro' }] },
+    seed_get: { text: '"Then ask." He writes a figure on a slip and turns it to face you: more than the saloon takes in a month. "Viable. Sealed. I test it here. Bring it to this counter and the guild will remember your name, which is worth more than the figure."', options: [{ text: 'I\'ll ask at the Grille.', next: 'intro' }] },
     seed_sell: {
       text: 'He does not open the case here. He weighs it, reads the label twice, and sets it under the counter the way other men set down a loaded gun. "Viable." The Tolls come out in a stack that has been counted in advance. "The guild remembers. As per."',
-      effects: [{ take: 'k_seed_case' }, { give: 'tolls', count: 250 }, { rep: { faction: 'tollmen', respect: 10 } }, { enlist: 'tollmen', rank: 'ticket' }, { learn: 'seed_sold_pike' }, { news: { tag: 'seed_sold', text: 'The Cistern\'s seed went east with the guild.', valence: -1, at: 'shale' } }, { decision: { id: 'seed_sold', text: 'You sold the Cistern\'s seed to the Tollmen.' } }],
+      effects: [{ take: 'k_seed_case' }, { give: 'tolls', count: 250 }, { rep: { faction: 'tollmen', respect: 10 } }, { enlist: 'tollmen', rank: 'ticket' }, { learn: 'seed_sold_pike' }, { news: { tag: 'seed_sold', text: 'The Cistern\'s seed went up the road with the guild.', valence: -1, at: 'shale' } }, { decision: { id: 'seed_sold', text: 'You sold the Cistern\'s seed to the Tollmen.' } }],
       options: [{ text: 'As per.', next: 'intro' }],
     },
   },
@@ -519,7 +532,7 @@ export const d_sh_calla: DialogueDef = {
     orchard: { text: '"Ours, and the sky\'s. Brother Anselm has had twelve of them back from the roots in nine years, which is twelve more than anyone else in the Sallow." The smile goes. "Something robs him at night. He won\'t have it hurt and he won\'t have it go on, and he asked me, and I am asking you, since you look like someone who can tell the difference between those two."', effects: [{ learn: 'calla_orchard' }, { learn: 'loc_orchard' }, { learn: 'or_thefts' }, { quest: 'q_orchard', start: true }, { lead: 'l_orchard_thieves' }], options: [{ text: 'I\'ll go and look.', next: 'menu' }] },
     choir: { text: '"People who decided the sky was enough to pray to, since it was all that was left. We farm, we heal, we bury." She smiles. "That\'s the short version. The long one has a lot of singing."', effects: [{ learn: 'choir_what' }], options: [{ text: 'Thanks.', next: 'menu' }] },
     larkspur: {
-      text: 'She goes very still, then very busy. "Where did you hear that?" You tell her: a dying man at a door. She closes her eyes. "Then he got that far. Say it to no one else. Not here. There\'s a man east, at Openfield — I can\'t tell you more than that, and you should not want me to."',
+      text: 'She goes very still, then very busy. "Where did you hear that?" You tell her: a dying man at a door. She closes her eyes. "Then he got that far. Say it to no one else. Not here. There\'s a man up the road, at Openfield — I can\'t tell you more than that, and you should not want me to."',
       effects: [{ learn: 'calla_knows_word' }, { lead: 'l_larkspur_calla' }, { trust: { npc: 'npc_sh_05', by: 15 } }, { decision: { id: 'said_larkspur_calla', text: 'You said the dead man\'s word to Sister Calla.' } }],
       options: [{ text: 'All right.', next: 'menu' }],
     },
@@ -553,7 +566,7 @@ export const d_sh_hollis: DialogueDef = {
       options: [{ text: 'You knew the sign?', next: 'mask' }, { text: 'Thank you.', exit: true }],
     },
     mask: { text: '"I knew a man who painted that sign on everything he owned. Forty years ago, in a place with boards." He won\'t say more; he turns his cup over. "Ask me again when I\'m drunker, pup. Or soberer. One of the two."', effects: [{ lead: 'l_hollis_knew_mask' }], options: [{ text: 'I will.', exit: true }] },
-    gift: { text: 'He drinks it like a man checking the time. "Pup. Pup, you\'re all right." His eyes go somewhere far east. "Ask me something. Quick, while I like you."', effects: [{ learn: 'hollis_likes_you' }], options: [{ text: 'What are "the boards"?', next: 'boards' }, { text: 'Later.', exit: true }] },
+    gift: { text: 'He drinks it like a man checking the time. "Pup. Pup, you\'re all right." His eyes go somewhere a long way off. "Ask me something. Quick, while I like you."', effects: [{ learn: 'hollis_likes_you' }], options: [{ text: 'What are "the boards"?', next: 'boards' }, { text: 'Later.', exit: true }] },
     gift_b: { text: '"Mags\'s rot." He drinks it anyway. "That\'s not a kindness, pup, but I\'ll take the thought."', options: [{ text: 'What are "the boards"?', next: 'boards' }, bye] },
     boards: { text: '"City boards. Screens, pup, tall as a house, with your face on \'em if you were worth a line. Said who paid, who owed, who was next." He laughs, dry as the street. "I had a line once. A short one."', effects: [{ learn: 'hollis_city_boards' }, { lead: 'l_hollis_city' }], options: [{ text: 'Which city?', next: 'which' }, bye] },
     which: { text: '"The only one that counts, pup. West, past the glass, where it rains." He won\'t say the name; he mouths it and looks at the Tollmen post. "Forty years. They don\'t let you out, you know. You leave."', effects: [{ learn: 'hollis_was_in_city' }], options: [{ text: 'Thanks, old man.', exit: true }] },
@@ -650,7 +663,7 @@ export const d_sh_pardo: DialogueDef = {
         bye,
       ],
     },
-    clock: { text: '"You listened. Nobody listens." He holds up a finger each. "Six, eleven, four, nine — the hours the water comes. For thirty years. Then one spring it was five, ten, three, eight, for two months, and then it went back. Somebody turned a dial. Not here." He looks north, past the pump house, past the ridge. "Not anywhere here."', effects: [{ learn: 'pardo_clock' }, { lead: 'l_pumps_clock' }], options: [{ text: 'Who?', next: 'who' }, bye] },
+    clock: { text: '"You listened. Nobody listens." He holds up a finger each. "Six, eleven, four, nine — the hours the water comes. For thirty years. Then one spring it was five, ten, three, eight, for two months, and then it went back. Somebody turned a dial. Not here." He looks out past the pump house, past the ridge. "Not anywhere here."', effects: [{ learn: 'pardo_clock' }, { lead: 'l_pumps_clock' }], options: [{ text: 'Who?', next: 'who' }, bye] },
     who: { text: '"If I knew that, pup, I\'d sell it. I\'m not Pike." He sips his own water. "Something counts, and the water comes."', options: [bye] },
     stranger: { text: '"The ring\'s here." He opens his hand: a plain band, worn thin on the inside. "Three weeks back. He drank like a man who\'d forgotten how. Asked the way to the overpass. I said the Dogs. He said he knew." He closes his hand. "Ten Tolls and it\'s yours. It should go back to somebody."', effects: [{ learn: 'pardo_has_ring' }], options: [{ id: 'pardo.ring', text: '(Buy the ring. 10 Tolls)', if: { item: 'tolls', count: 10 }, effects: [{ take: 'tolls', count: 10 }, { give: 'k_ring' }, { lead: 'l_ring_shale' }], next: 'ring' }, { text: 'Later.', exit: true }] },
     ring: { text: 'Inside the band, worn almost away, two letters and a mark like half a sun.', effects: [{ learn: 'ring_initials' }], options: [bye] },
@@ -705,10 +718,10 @@ export const d_sh_tracks: DialogueDef = {
   start: [{ node: 'look' }],
   nodes: {
     look: {
-      text: 'A board on a post: SHALE — WATER BY THE CUP — NO DOGS. The road runs west into hardpan, toward the salt cut and, further, the line of a dead highway against the sky.',
+      text: 'A board on a post: SHALE — WATER BY THE CUP — NO DOGS. One road goes down to the salt cut. The other runs west into hardpan, toward the line of a dead highway against the sky.',
       again: 'The board, the ruts, the dead highway on the sky. The west road keeps what it keeps.',
       passives: [
-        { skill: 'survival', dc: 40, text: 'Old prints in the crust at the road\'s edge, kept by three dry weeks: one man, boots worn on the outer edge, a long drag on the right leg. He went west — not toward the salt cut, but north-west, toward the highway. And he was alone.', effects: [{ learn: 'tracks_read' }, { lead: 'l_tracks_overpass' }, { learn: 'loc_rustdogs' }, { xp: 30 }] },
+        { skill: 'survival', dc: 40, text: 'Old prints in the crust at the road\'s edge, kept by three dry weeks: one man, boots worn on the outer edge, a long drag on the right leg. He didn\'t go down toward the salt cut. He went north-west, toward the highway. And he was alone.', effects: [{ learn: 'tracks_read' }, { lead: 'l_tracks_overpass' }, { learn: 'loc_rustdogs' }, { xp: 30 }] },
         { attr: 'senses', dc: 8, text: 'Scuffs where somebody sat down hard against the post, and a dark stain in the dust that the wind hasn\'t taken yet.', effects: [{ learn: 'tracks_blood' }] },
       ],
       options: [{ text: '(Move on.)', exit: true }],

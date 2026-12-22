@@ -84,8 +84,8 @@ export const d_a3_close: DialogueDef = {
         {
           if: UW_CLOSE, label: 'the Unwritten',
           text: [
-            { if: PETRA_DEAD, text: 'At the west end of the close, on the cold stone with their hoods down and their faces bare to the city\'s lamps: Juniper Lowry and the two who came with her from Knock. They said they would come east for the book, and came.' },
-            { text: 'At the west end of the close, on the cold stone with their hoods down and their faces bare to the city\'s lamps: Petra Mason and two of her people. They said they would come east for the book, and came.' },
+            { if: PETRA_DEAD, text: 'At the west end of the close, on the cold stone with their hoods down and their faces bare to the city\'s lamps: Juniper Lowry and the two who came with her from Knock. They said they would come for the book, and came.' },
+            { text: 'At the west end of the close, on the cold stone with their hoods down and their faces bare to the city\'s lamps: Petra Mason and two of her people. They said they would come for the book, and came.' },
           ],
         },
         { if: ALLY('choir'), label: 'the Choir', text: 'Below the planters, a sister of the Choir in undyed homespun, and behind her a dozen more on the stone in a loose ring. Two of them are singing under their breath. The wardens at the lane post keep looking at them.' },
@@ -697,8 +697,8 @@ const uwNodes = (p: 'p' | 'j', who: string): Record<string, NodeDef> => {
   const nodes: Record<string, NodeDef> = {
     [`${p}_intro`]: {
       text: p === 'p'
-        ? 'Petra Mason on the cold stone at the west end of the close, her hood down and her face bare to the city\'s lamps, which may be the bravest thing anybody has done on this square in ninety years. Thaddeus is beside her with the machete across his knees, not sharpened, only out; Rhoda has her back to the Spire. "We came east," Petra says. "Not for you. For the book." She looks up the steps to the doors, and down to the steel door in the Spire\'s foot. "It\'s under there. Everybody in the Reach is in it, a season early. And you\'re the only one it\'s going to open for."'
-        : 'Juniper Lowry on the cold stone at the west end of the close, hood down, her face bare to the lamps, which she has never got used to and faces anyway. Thaddeus beside her with the machete across his knees; Rhoda with her back to the Spire. "We came east. For the book." She says the next name the way the Unwritten say names, once, so that it stays said. "Petra would have." She looks down at the steel door in the Spire\'s foot. "It\'s under there. You\'re the only one it opens for."',
+        ? 'Petra Mason on the cold stone at the west end of the close, her hood down and her face bare to the city\'s lamps, which may be the bravest thing anybody has done on this square in ninety years. Thaddeus is beside her with the machete across his knees, not sharpened, only out; Rhoda has her back to the Spire. "We came," Petra says. "Not for you. For the book." She looks up the steps to the doors, and down to the steel door in the Spire\'s foot. "It\'s under there. Everybody in the Reach is in it, a season early. And you\'re the only one it\'s going to open for."'
+        : 'Juniper Lowry on the cold stone at the west end of the close, hood down, her face bare to the lamps, which she has never got used to and faces anyway. Thaddeus beside her with the machete across his knees; Rhoda with her back to the Spire. "We came. For the book." She says the next name the way the Unwritten say names, once, so that it stays said. "Petra would have." She looks down at the steel door in the Spire\'s foot. "It\'s under there. You\'re the only one it opens for."',
       again: `${lead}, on the stone, her face to the lamps.`,
       effects: [{ learn: 'a3_uw_close_met' }],
       options: uwTopics(p, false),

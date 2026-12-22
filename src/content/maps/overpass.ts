@@ -526,7 +526,7 @@ export const overpass: MapDef = {
       to: {
         worldMap: true
       },
-      label: "The road south"
+      label: "The track to Shale"
     },
     {
       x: 58,
@@ -536,7 +536,7 @@ export const overpass: MapDef = {
       to: {
         worldMap: true
       },
-      label: "The track north-east"
+      label: "The track up to the highway"
     }
   ],
   talk: {

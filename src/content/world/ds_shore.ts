@@ -101,7 +101,7 @@ export const DS_ENCOUNTERS: RoadEncounterDef[] = [
   {
     id: 're_ds_roof_lamp', regions: ['drowned_shore'], hours: { from: 21, to: 5 }, weight: 6, once: true,
     if: { all: [{ quest: 'q_ds_light' }, { not: { flag: 'ds_light' } }] },
-    text: 'From the dike, across the bay in the fog, a light moves low over the water toward the drowned roofs off Gull Stilts: a lamp, carried in a boat, steady, rowed by someone who knows the way. It stops on the tallest roof and stays there. Out to the west, where Lean\'s light should be, there is nothing.',
+    text: 'From the dike, across the bay in the fog, a light moves low over the water toward the drowned roofs off Gull Stilts: a lamp, carried in a boat, steady, rowed by someone who knows the way. It stops on the tallest roof and stays there. Out to sea, where Lean\'s light should be, there is nothing.',
     effects: [{ lead: 'l_ds_roof_lamp' }, { learn: 'ds_roof_lamp_seen' }],
   },
   // --- things that stop you on the dike

@@ -30,8 +30,8 @@ export const d_tribute: DialogueDef = {
     ada_asks: { speaker: ADA, text: 'Say the number, Vasha.', options: [{ text: '(Listen.)', next: 'number' }] },
     number: {
       text: [
-        { if: { flag: 'rd_terms_carried' }, text: 'Forty measures of water, everything the bar has brewed, and the salt-cut face there tells me what the bunker\'s worth. Kessler may have said less. Kessler isn\'t here.' },
-        { text: 'Forty measures of water, everything the bar has brewed, and the salt-cut face there tells me what the bunker\'s worth.' },
+        { if: { flag: 'rd_terms_carried' }, text: 'Forty measures of water, everything the bar has brewed, and the salt-cut face there tells me what that hatch at Knock is worth. Kessler may have said less. Kessler isn\'t here.' },
+        { text: 'Forty measures of water, everything the bar has brewed, and the salt-cut face there tells me what that hatch at Knock is worth.' },
       ],
       passives: [{ attr: 'wits', dc: 7, text: 'Four Dogs. Two revolvers, a sawn-off, a pipe. Issa has the bolt rifle on the office roof and Vasha has not looked up once, which means she knows.' }],
       options: [{ text: '(Answer.)', next: 'menu' }],

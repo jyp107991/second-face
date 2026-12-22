@@ -326,7 +326,7 @@ export const POST_LAYS: Lay[] = [
   },
   {
     tree: 'd_sh_tracks', says: [
-      { at: 'look', if: E('buried'), text: `A board on a post: SHALE — WATER BY THE CUP — NO DOGS. The road runs west into hardpan, toward the salt cut. Three miles along it, where it comes over the rise, there's a heap of white stones with a hook on a pole. You can pick it out from here. You could have hit it with a stone.` },
+      { at: 'look', if: E('buried'), text: `A board on a post: SHALE — WATER BY THE CUP — NO DOGS. One road goes down to the salt cut. The other runs west into hardpan, and three miles along it, where it comes over the rise, there's a heap of white stones with a hook on a pole. You can pick it out from here. You could have hit it with a stone.` },
     ],
   },
   {

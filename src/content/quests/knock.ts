@@ -27,6 +27,7 @@ export const q_ch1_knock: QuestDef = {
         { id: 'rib', text: 'Help Dace salvage the relay mast in the Rib', done: { flag: 'kn_rib_done' } },
         { id: 'pump', text: 'See to Corin\'s windpump (or his snares)', done: { flag: 'kn_corin_done' } },
         { id: 'snares', text: 'Check the snare line on the east scrub', done: { flag: 'kn_snares_done' }, optional: true },
+        { id: 'back', text: 'Go back to Maud when both are done', done: { flag: 'kn_linnet_away' } },
       ],
       next: [
         { if: { all: [{ flag: 'kn_rib_done' }, { flag: 'kn_corin_done' }, { flag: 'kn_linnet_away' }] }, stage: 'linnet' },

@@ -61,7 +61,7 @@ export const q_a2_spire: QuestDef = {
   ],
   stages: {
     close: {
-      journal: 'The steps in the photograph are at the foot of the Archive Spire, behind the Precinct. The city keeps everything it has ever written in that tower: what it ordered of the Cistern, and the list the stranger carried west. There is a stair of ninety-one landings, a porter at its foot, and a lens on a post beside him.',
+      journal: 'The steps in the photograph are at the foot of the Archive Spire, behind the Precinct. The city keeps everything it has ever written in that tower: what it ordered of the Cistern, and the list the stranger carried out of it. There is a stair of ninety-one landings, a porter at its foot, and a lens on a post beside him.',
       objectives: [
         { id: 'reach', text: 'Reach the Spire close', done: { flag: 'visited_md_spire' } },
         { id: 'up', text: 'Get up the stair', done: { flag: 'ar_up' } },
