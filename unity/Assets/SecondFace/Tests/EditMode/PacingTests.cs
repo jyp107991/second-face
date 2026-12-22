@@ -51,6 +51,26 @@ namespace SecondFace.Tests
             Assert.That(w.Finished, Is.True, $"{who}: {w.Stopped}; open: {Open()}");
         }
 
+        /// <summary>A story once stood still on its last page: put off by the player, with no way back to it. The same story by the same
+        /// player, gone on with first by each of the three ways there are. (With those three answers' effects taken out of the content all
+        /// three cases stand still.)</summary>
+        [Test]
+        public void TheLastPagePutOffIsGoneOnWith([Values("plinth.register", "three.register", "vault.after.amend")] string way)
+        {
+            ContentFixture.Db();
+            var builds = ContentFixture.Db().Table("builds")["reference"].OfType<JObject>().ToList();
+            var w = new StoryWalk(907, builds[1 % builds.Count]) { Curt = true };
+            foreach (var o in new[] { "v.amend", "v.do.amend", "e.up", "e.wait", way }) w.Insists[o] = 1;
+            foreach (var o in new[] { "plinth.register", "three.register", "vault.after.amend" }) if (o != way) w.Shuns.Add(o);
+            w.Play(120000);
+            var left = string.Join(", ", w.Insists.Where(o => o.Value > 0).Select(o => o.Key));
+            TestContext.Out.WriteLine($"{way}: {(w.Finished ? "finished" : w.Stopped)} steps {w.Steps} not come to: {left}");
+            Assert.That(left, Is.Empty, "the walk never came to the page, or never left it open, or never went on with it");
+            Assert.That(w.Stuck, Is.Null, "a conversation with no way out");
+            Assert.That(w.Finished, Is.True, $"{way}: {w.Stopped}");
+            Assert.That(w.G.Flags.ContainsKey("a3_climax_done"), Is.True);
+        }
+
         [Test]
         public void TheStoryPlaysToItsEnd()
         {

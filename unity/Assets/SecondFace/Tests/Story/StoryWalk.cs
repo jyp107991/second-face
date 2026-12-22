@@ -51,6 +51,10 @@ namespace SecondFace.Tests
         public bool Penniless;
         /// <summary>One nobody dies of who would give up: the beaten yield or get away, all but those who fight to the end.</summary>
         public bool Merciful;
+        /// <summary>Answers given the first so many times they are offered, by their ids, whatever chance would have had.</summary>
+        public readonly Dictionary<string, int> Insists = new();
+        /// <summary>Answers never given while there is another, by their ids.</summary>
+        public readonly HashSet<string> Shuns = new();
         private readonly Dictionary<string, int> _left = new();
         public readonly List<string> Trail = new();
         /// <summary>What the last round of the places did, for finding out why a story stands still.</summary>
@@ -311,6 +315,7 @@ namespace SecondFace.Tests
                 var open = v.Options.Where(o => !o.Locked && !(o.CheckLabel != "" && !o.CheckMet && o.Seen)).ToList();
                 if (open.Count == 0) open = v.Options.Where(o => !o.Locked).ToList();
                 if (open.Count == 0) { Stuck ??= $"{tree}.{r.Node}"; break; }
+                if (Shuns.Count > 0 && open.Any(o => !Shuns.Contains(o.Id))) open = open.Where(o => !Shuns.Contains(o.Id)).ToList();
                 if (Following)
                 {
                     var next = Next(open, said); said.Add(next);
@@ -331,6 +336,7 @@ namespace SecondFace.Tests
                 if (blows.Count > 0 && blows.Count < pick.Count) pick = _r.Next(Violent ? 2 : 12) == 0 ? blows : pick.Except(blows).ToList();
                 var met = pick.Where(o => o.CheckLabel != "" && o.CheckMet).ToList(); if (met.Count > 0 && _r.Next(3) > 0) pick = met;
                 if (curt && open.Any(o => o.Exit)) pick = open.Where(o => o.Exit).ToList();
+                if (Insists.Count > 0 && open.FirstOrDefault(o => Insists.TryGetValue(o.Id, out var n) && n > 0) is { } wished) { Insists[wished.Id]--; pick = open.Where(o => o.Id == wished.Id).ToList(); }
                 var c = pick[_r.Next(pick.Count)];
                 if (tree == Environment.GetEnvironmentVariable("PACE_TREE")) LastRound.Add($"[{r.Node}: {string.Join(" ", v.Options.Select(o => o.Id + (o.Seen ? "" : "*") + (o.Locked ? "!" : "") + (o.Exit ? "x" : "")))} => {c.Id}]");
                 if (!c.Seen) Words(c.Text);

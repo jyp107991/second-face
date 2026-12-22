@@ -377,16 +377,16 @@ const d_sq_keren: DialogueDef = {
   start: [{ if: F('nw_inquest'), node: 'after' }, { if: F('sq_keren_met'), node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: `A young woman in a tug hand's jersey is sitting on a bollard beside something long under a tarpaulin, with one hand flat on the tarpaulin, the way you keep a hand on a boat. She looks at your boots, and at your pack, and at the dust of six other places on the pair of them. "You're not river," she says. "Good. Everyone's been waiting for one of you to walk in."`,
-      again: `One hand flat on the tarpaulin.`,
+      text: `A young woman in a tug hand's jersey is standing over something long under a tarpaulin, as close as you would stand to a boat you had the line of. She looks at your boots, and at your pack, and at the dust of six other places on the pair of them. "You're not river," she says. "Good. Everyone's been waiting for one of you to walk in."`,
+      again: `She has not moved from the tarpaulin.`,
       effects: [{ set: 'sq_keren_met' }],
       options: [ask('keren.waiting', 'Waiting for what?', 'custom'), ask('keren.who', 'Who is it?', 'who')],
     },
     again: {
       text: [
-        { if: ALL(Q(TOW), KN('sq_keren_told')), text: `Keren on the bollard. She has washed her face. "Go on in, then," she says. "I know what I know. Say whatever you've got to say to them. I'll keep my face still."` },
-        { if: Q(TOW), text: `Keren on the bollard, with her hand on the tarpaulin. "Well? Have they told you he was a drunk yet?"` },
-        { text: `Keren on the bollard. "Still not river," she says.` },
+        { if: ALL(Q(TOW), KN('sq_keren_told')), text: `Keren, by the bollard. She has washed her face. "Go on in, then," she says. "I know what I know. Say whatever you've got to say to them. I'll keep my face still."` },
+        { if: Q(TOW), text: `Keren by the bollard, close to the tarpaulin. "Well? Have they told you he was a drunk yet?"` },
+        { text: `Keren, by the bollard. "Still not river," she says.` },
       ],
       options: [
         ask('keren.waiting2', 'What were you waiting for?', 'custom', NOT({ seen: 'keren.waiting' })),
@@ -414,7 +414,7 @@ const d_sq_keren: DialogueDef = {
       options: [ask('keren.waiting3', 'You said people were waiting for me.', 'custom', NOT(ANY({ seen: 'keren.waiting' }, { seen: 'keren.waiting2' }))), back()],
     },
     take: {
-      text: `"Ask them all, then. Bao, who found him. Magda Kowal, who couldn't stand him. Factor Pryce, who paid him. The lads on the winch. And him." She means the tarpaulin. "He'll not lie to you, he never could; he went red." She stands up to let you by, and it is plain that she has not moved for some time. "Then go in to Pryce, and say how he died, and I'll have it cut. I only want it to be so. I don't mind if it's bad."`,
+      text: `"Ask them all, then. Bao, who found him. Magda Kowal, who couldn't stand him. Factor Pryce, who paid him. The lads on the winch. And him." She means the tarpaulin. "He'll not lie to you, he never could; he went red." She steps aside to let you by, stiffly, and it is plain that she has not moved for some time. "Then go in to Pryce, and say how he died, and I'll have it cut. I only want it to be so. I don't mind if it's bad."`,
       again: `"I don't mind if it's bad."`,
       options: [{ text: '(Start with him.)', exit: true }],
     },
@@ -442,9 +442,9 @@ const d_sq_keren: DialogueDef = {
     },
     after: {
       text: [
-        { if: T('truth'), text: `There is a stone on the quay, new, set in the wall where the hulk's chain comes ashore. JORY PENHALLOW. HE WENT IN AFTER A MAN. Keren is oiling the tug's winch. The guild took the captaincy off the family and then could not find anybody on the river who would steer her. "So I'm hired by the day," she says. "Till they do." She looks as if she could wait.` },
+        { if: T('truth'), text: `There is a stone on the quay, new, set in the wall where the hulk's chain comes ashore. JORY PENHALLOW. HE WENT IN AFTER A MAN. Keren has the tug's winch oil on her hands. The guild took the captaincy off the family and then could not find anybody on the river who would steer her. "So I'm hired by the day," she says. "Till they do." She looks as if she could wait.` },
         { if: T('hawser'), text: `There is a stone on the quay. JORY PENHALLOW. THE ROPE WAS ROTTEN. "Three hundred and forty," says Keren. "And new hawsers on every bollard from here to the Chute." She has a berth on the Patience, and her own oilskin. "I've had Willie Marsh and his one hand in tears on my neck. Pryce watches the river now like it owes him. It isn't Thursdays any more. I don't know what day it is. I was told not to ask, and this time I like it."` },
-        { if: KN('sq_keren_told'), text: `There is a stone on the quay. JORY PENHALLOW. HE WAS THIRSTY. Keren is baking, in the hulk's little galley, with flour to her elbows: a great deal of bread for one. "Six loaves," she says. "I get through it." She looks at you, and goes slowly, helplessly red.` },
+        { if: KN('sq_keren_told'), text: `There is a stone on the quay. JORY PENHALLOW. HE WAS THIRSTY. Keren has flour to her elbows from the hulk's little galley: a great deal of bread for one. "Six loaves," she says. "I get through it." She looks at you, and goes slowly, helplessly red.` },
         { text: `There is a stone on the quay. JORY PENHALLOW. HE FELL OFF THE PLANK. The bollard beside it is empty. "Gone down to the city," Magda says from the Patience, without being asked. "She said if that's what he was, she'd been keeping house for a stranger." She spits in the river. "He wasn't, you know. I couldn't stand him, and he wasn't."` },
       ],
       again: `The stone in the quay wall.`,
@@ -501,7 +501,7 @@ const d_sq_lindani: DialogueDef = {
   start: [{ if: KN('sq_route_known'), node: 'again' }, { node: 'found' }],
   nodes: {
     found: {
-      text: `Behind the dead machines at the back of the campus hall there is a tarpaulin rigged like a tent, two old blankets, a small lamp shaded with a tin, and a man with a boathook held in both hands and no idea how to use it. He is shaking so hard that the hook taps the wall. On the inside of his wrist is a Ninebridge brand. There is half a loaf beside him. He has been trying to make it last.`,
+      text: `Behind the dead machines at the back of the campus hall there is a tarpaulin rigged like a tent, two old blankets, a small lamp shaded with a tin, a boathook against the wall, and a man in front of it with no idea how to use it. He is shaking so hard that you can hear his teeth. On the inside of his wrist is a Ninebridge brand. There is half a loaf beside him. He has been trying to make it last.`,
       again: `The hook taps the wall.`,
       options: [
         { id: 'lindani.bread', text: `I'm the stranger. I'm here about Jory Penhallow.`, next: 'story' },
@@ -713,7 +713,7 @@ export const WET_LAYS: Lay[] = [
       },
     },
     says: [
-      { at: 'again', if: ALL(H('quiet'), KN('sq_bao_boards'), NOT(KN('sq_bao_told'))), text: `Bao is sitting down behind his counter, which he never used to do. "Rope?" he says. "You'll have to reach it down yourself. My feet have gone to sleep." There is a box of square board ends beside his stove, and the shop is beautifully warm.` },
+      { at: 'again', if: ALL(H('quiet'), KN('sq_bao_boards'), NOT(KN('sq_bao_told'))), text: `Bao is holding on to his counter, which he never used to do. "Rope?" he says. "You'll have to reach it down yourself. My feet have gone to sleep." There is a box of square board ends beside his stove, and the shop is beautifully warm.` },
       { at: 'again', if: F('sq_bao_shut'), text: `The shutters are up, with a green seal across them. Bao serves from the barrel outside, out of his pockets. "Rope?" he says. "I have a very short piece."` },
     ],
   },
@@ -759,7 +759,7 @@ export const WET_LAYS: Lay[] = [
   // ---- heard further on
   {
     tree: 'd_rc_nuno', says: [
-      { at: 'again', if: ALL(F('nw_inquest'), F('sq_dube_away')), text: `Nuno Batista is winding a watch. It is a big steel river watch, and it is telling the right time. "A fellow paid for a berth with this," he says. "Tall. Ate like a horse and asked was there any honest work. It was stopped at ten past three when he gave it to me." He holds it to his ear. "I said to him, that's worth ten nights, not one. He said, keep it going, then. He said somebody ought to."` },
+      { at: 'again', if: ALL(F('nw_inquest'), F('sq_dube_away')), text: `Nuno Batista has a watch ticking on the bar. It is a big steel river watch, and it is telling the right time. "A fellow paid for a berth with this," he says. "Tall. Ate like a horse and asked was there any honest work. It was stopped at ten past three when he gave it to me." He holds it to his ear. "I said to him, that's worth ten nights, not one. He said, keep it going, then. He said somebody ought to."` },
     ],
   },
 ];
