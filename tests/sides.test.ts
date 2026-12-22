@@ -254,6 +254,90 @@ describe('the Drowned Shore', () => {
   });
 });
 
+describe('the Ashlands', () => {
+  const office = (p: Play) => {
+    say(p, 'an_spindle', 'd_sq_sabela', 'Whose are they', 'Something else', "What's the matter", "I'll find out where", '(Go and find');
+    say(p, 'an_spindle', 'd_sq_tolly', 'Early for what', 'Who\'s Rose', 'Do the others', '(Think');
+    say(p, 'an_spindle', 'd_sq_office', "I'm a visitor", 'How disappointing', 'call the register', '(Thank her', 'in charge', 'waiting for them', '(Say nothing', 'How many dinners', 'Four years', 'about Rose Abbott', 'why do you serve', '(Think about it', 'take new children', '(Look at the box');
+    expect(p.g.world.quests.q_an_register.stage).toBe('office');
+  };
+  const told = (p: Play) => {
+    say(p, 'an_spindle', 'd_sq_office', '(Open the drawer', '(Shut', 'I can give you the reason', 'Not today', '(Leave it', 'I can give you the reason', 'They were on the road', '(Go out into');
+    expect(p.g.world.quests.q_an_register.stage).toBe('head');
+  };
+  it('Present: a school under either teacher, thirty-one names, and the store broken or given', () => {
+    let p = start(); office(p); told(p);
+    say(p, 'an_spindle', 'd_an_parveen', 'The school wants a teacher', "Matei's two", '(Go in ahead');
+    say(p, 'an_spindle', 'd_sq_office', 'called Parveen Rao', '(Watch the shutter', '(Leave them');
+    ends(p, 'q_an_register', 'school');
+    expect(sees('an_spindle', 'd_an_parveen', p)).toMatch(/strapped to her forearm/);
+    expect(sees('drywells', 'd_dw_wick', p)).toMatch(/going to school/);
+
+    p = start({ skill: 0 }); office(p); told(p);
+    say(p, 'an_spindle', 'd_an_parveen', 'The school wants a teacher', "Matei's two", '(Go away, very');
+    expect(cond({ knows: 'sq_parveen_yes' }, p.g)).toBe(true);
+
+    p = start(); office(p); told(p);
+    say(p, 'an_spindle', 'd_sq_sabela', "It's the wall that feeds", 'Something else', 'Could you teach them', 'Something else', "That's all");
+    say(p, 'an_spindle', 'd_sq_office', 'called Sabela Quintero', '(Watch the shutter', '(Leave them');
+    ends(p, 'q_an_register', 'school');
+    expect(sees('an_spindle', 'd_sq_sabela', p)).toMatch(/comes after Z/);
+
+    p = start(); office(p);
+    say(p, 'an_spindle', 'd_sq_office', 'Suppose the others came back', '(Go and teach', '(Thirty-one dinners', '(Hand in');
+    ends(p, 'q_an_register', 'rose');
+    expect(sees('an_spindle', 'd_sq_sabela', p)).toMatch(/Edith Yarrow/);
+
+    p = start(); office(p);
+    say(p, 'an_spindle', 'd_an_hester', 'Understood', "what's behind that shutter", '(Leave her');
+    say(p, 'an_spindle', 'd_sq_office', '(Fetch a bar', '(Break it open', '(Take your share', '(Pack up');
+    ends(p, 'q_an_register', 'store');
+    expect(sees('an_spindle', 'd_sq_office', p)).toMatch(/one runner/);
+
+    p = start(); office(p); told(p);
+    say(p, 'an_spindle', 'd_sq_office', "Open the store, Miss", '(Take your share', '(Pack up');
+    ends(p, 'q_an_register', 'store');
+    expect(sees('an_spindle', 'd_sq_office', p)).toMatch(/swept clean/);
+  });
+
+  const writ = (p: Play) => {
+    say(p, 'an_spindle', 'd_sq_garnet', 'What document', "I'll go and talk", '(Go in to');
+    say(p, 'an_spindle', 'd_an_radu', 'A tame hound', 'Something else', 'a writ for Pidge', 'Give me till');
+  };
+  it("Twenty-Eight Years' Keep: billed, walked, called and then walked, bought, fought", () => {
+    let p = start(); writ(p);
+    say(p, 'an_spindle', 'd_sq_garnet', 'Who are you', 'Something else', 'one old hound', 'Something else', '(Read the writ', 'Something else', "That's all");
+    say(p, 'an_spindle', 'd_an_radu', 'What has she cost', 'Hester writes');
+    say(p, 'an_spindle', 'd_an_hester', 'Understood', 'copy out everything', '(Rule the columns');
+    say(p, 'an_spindle', 'd_sq_garnet', "twenty-eight years' keep", 'In full', '(Take her in', '(Leave them');
+    ends(p, 'q_an_keep', 'bill');
+    expect(sees('an_spindle', 'd_an_radu', p)).toMatch(/ABANDONED TO THE KEEPER/);
+    say(p, 'hs_skirts', 'd_hs_mercy');
+    p.g.flags.hs_mercy_met = true;
+    expect(sees('hs_skirts', 'd_hs_mercy', p)).toMatch(/two years on my paper/);
+    expect(() => say(p, 'an_spindle', 'd_sq_garnet')).toThrow(/nobody to speak to/);
+
+    p = start(); writ(p);
+    say(p, 'an_spindle', 'd_an_radu', 'She knows feet', '(Watch her');
+    say(p, 'an_spindle', 'd_sq_garnet', 'Whose is she', 'Blow it', "Don't call her", '(See what', '(Go on in');
+    ends(p, 'q_an_keep', 'walk');
+
+    p = start(); writ(p);
+    say(p, 'an_spindle', 'd_sq_garnet', 'Whose is she', 'Blow it', 'Call her, Radu', 'She knows feet', '(See what', '(Go on in');
+    ends(p, 'q_an_keep', 'walk');
+
+    p = start(); writ(p);
+    say(p, 'an_spindle', 'd_sq_garnet', 'one old hound', 'Something else', 'What would you sell', '(Count out 400', '(Leave them');
+    ends(p, 'q_an_keep', 'bought');
+    expect(p.g.pc.inventory.tolls).toBe(510);
+
+    p = start(); writ(p);
+    say(p, 'an_spindle', 'd_sq_garnet', "You're not going in there");
+    ends(p, 'q_an_keep', 'fight');
+    expect(cond(NPCS.npc_sq_11.hostileIf!, p.g)).toBe(true);
+  });
+});
+
 it('every end of every side quest has been walked to', () => {
   const all = SIDE_QUESTS.flatMap((q) => Object.entries(q.stages).filter(([, s]) => s.end).map(([k]) => `${q.id}/${k}`));
   expect(all.filter((e) => !reached.has(e))).toEqual([]);

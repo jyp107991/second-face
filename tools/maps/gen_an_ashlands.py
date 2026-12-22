@@ -152,6 +152,7 @@ OUT = {}
 # The kite flag is up (a kite day: Spindle stays indoors) while the boy is out at Pemberton and nobody has brought him in.
 KITE_DAY = {'all': [{'flag': 'an_kite_day'}, {'not': {'flag': 'an_kite'}}]}
 SORLIE_HERE = {'not': {'flag': 'an_sorlie'}}
+RECOVERY = {'any': [{'not': {'flag': 'an_keep'}}, {'flag': 'an_keep', 'eq': 'fight'}]}
 
 # ================================================================ Spindle (the pickers' camp)
 W, H = 64, 48
@@ -176,7 +177,7 @@ props = [
     # the school: the hall (the weigher's table, the board, the stove), the west room (bunks), the east rooms
     {'kind': 'table', 'x': 19, 'y': 9, 'id': 'an_table'}, {'kind': 'chair', 'x': 19, 'y': 8, 'rot': 2}, {'kind': 'counter', 'x': 17, 'y': 9},
     {'kind': 'sign', 'x': 16, 'y': 6, 'rot': 2, 'id': 'an_board'}, {'kind': 'stove', 'x': 22, 'y': 7}, {'kind': 'shelf', 'x': 23, 'y': 15, 'rot': 3},
-    {'kind': 'crate', 'x': 16, 'y': 15}, {'kind': 'barrel', 'x': 22, 'y': 15},
+    {'kind': 'crate', 'x': 16, 'y': 15}, {'kind': 'barrel', 'x': 22, 'y': 15}, {'kind': 'counter', 'x': 20, 'y': 6, 'id': 'sq_office'},
     {'kind': 'cot', 'x': 7, 'y': 6, 'rot': 1}, {'kind': 'cot', 'x': 7, 'y': 9, 'rot': 1}, {'kind': 'cot', 'x': 7, 'y': 12, 'rot': 1}, {'kind': 'cot', 'x': 7, 'y': 15, 'rot': 1},
     {'kind': 'cot', 'x': 13, 'y': 6, 'rot': 3}, {'kind': 'cot', 'x': 13, 'y': 9, 'rot': 3, 'id': 'an_kwesi_cot'}, {'kind': 'cot', 'x': 13, 'y': 15, 'rot': 3},
     {'kind': 'table', 'x': 27, 'y': 7, 'id': 'an_sorlie_desk'}, {'kind': 'cot', 'x': 29, 'y': 6, 'rot': 3}, {'kind': 'locker', 'x': 25, 'y': 6, 'id': 'an_sorlie_case'},
@@ -194,6 +195,8 @@ props = [
     {'kind': 'hound_dormant', 'x': 13, 'y': 34, 'rot': 1, 'id': 'an_pidge'}, {'kind': 'tent', 'x': 17, 'y': 32, 'rot': 3}, {'kind': 'crate', 'x': 10, 'y': 36}, {'kind': 'fence_post', 'x': 21, 'y': 33},
     # the doctor's shack
     {'kind': 'table', 'x': 50, 'y': 37, 'id': 'an_doc_table'}, {'kind': 'cot', 'x': 47, 'y': 35, 'rot': 1}, {'kind': 'cot', 'x': 47, 'y': 39, 'rot': 1}, {'kind': 'shelf', 'x': 53, 'y': 35, 'rot': 3}, {'kind': 'stove', 'x': 53, 'y': 40},
+    # the assessor's cloth is laid on this one
+    {'kind': 'car_wreck', 'x': 9, 'y': 21, 'rot': 1},
     # the road signs
     {'kind': 'sign', 'x': 3, 'y': 21, 'rot': 1, 'id': 'an_sign_w'}, {'kind': 'sign', 'x': 60, 'y': 21, 'rot': 3, 'id': 'an_sign_e'},
     {'kind': 'rock', 'x': 58, 'y': 31}, {'kind': 'rock_small', 'x': 5, 'y': 45}, {'kind': 'rock', 'x': 60, 'y': 44}, {'kind': 'debris', 'x': 56, 'y': 29},
@@ -220,6 +223,9 @@ npcs = [
     # the Concern's man in the school's east room, until he is put out, has what he came for, or is dead
     {'def': 'npc_an_07', 'x': 26, 'y': 7, 'facing': 2, 'if': SORLIE_HERE},
     {'def': 'npc_an_g1', 'x': 26, 'y': 9, 'facing': 2, 'schedule': [], 'if': SORLIE_HERE},
+    # the school's children; the Concern's Recovery of Property on the road, until it is settled
+    {'def': 'npc_sq_08', 'x': 10, 'y': 14, 'facing': 1}, {'def': 'npc_sq_09', 'x': 20, 'y': 7, 'facing': 0},
+    {'def': 'npc_sq_10', 'x': 11, 'y': 21, 'facing': 2, 'if': RECOVERY}, {'def': 'npc_sq_11', 'x': 12, 'y': 20, 'facing': 2, 'if': RECOVERY}, {'def': 'npc_sq_12', 'x': 9, 'y': 23, 'facing': 2, 'if': RECOVERY},
 ]
 spawns = [
     {'id': 'start', 'x': 2, 'y': 23, 'facing': 1}, {'id': 'from_drywells', 'x': 2, 'y': 24, 'facing': 1},
@@ -242,6 +248,7 @@ an_spindle = {
     'talk': {
         'an_table': {'dialogue': 'd_an_table', 'name': 'The weigher\'s table'},
         'an_board': {'dialogue': 'd_an_board', 'name': 'The board'},
+        'sq_office': {'dialogue': 'd_sq_office', 'name': 'A painted-over shutter'},
         'an_kwesi_cot': {'dialogue': 'd_an_kwesi_cot', 'name': 'A cot'},
         'an_sorlie_desk': {'dialogue': 'd_an_sorlie_desk', 'name': 'A clean desk'},
         'an_bunk': {'dialogue': 'd_an_bunk', 'name': 'The room to let'},

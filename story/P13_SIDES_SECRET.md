@@ -33,3 +33,20 @@ Rules kept: no time limits, every quest starts from a person or a place that is 
   receives the Window's roll-call and transmits where it is. Arlo Finch was not lost, he turned twelve. The roll's voice is
   Kes's, recorded at seventeen (`sq_kes_voice`). Ends `ds_ear` = dark | turned (the Skirts get the roll) | returned; failed
   only if the player empties the Rigs (`ds_hamid` = left).
+
+## The Ashlands (Spindle)
+
+**Present (`q_an_register`, end flag `an_register`: school | rose | store).** Stallard Primary's office (a pre-Burn school
+office, still running behind the kitchen hatch) has called thirty-one names for ninety years and kept dinner. Mrs Pell took
+the school down the road in twos on the fourteenth. Since November one of the four dead pickers' children has answered to a
+dead girl's name and been fed. It knows; it marks what it is told. Told the truth, it rings the playtime bell thirty-two
+times and closes the register, and needs a head: Parveen Rao (who taught Matei to read the board) or Sabela Quintero (who
+cannot read, a page in front). Or forty grown pickers answer "Present, Miss" and nobody says so. Or the store is opened
+(broken, or given up). Tamsin's quest at heart (what somebody might have said to MOTHER), and Nine's (the better book).
+Heard again: Sabela, Tolly, the hatch, Parveen, Wick at Dry Wells.
+
+**Twenty-Eight Years' Keep (`q_an_keep`, end flag `an_keep`: bill | walk | bought | fight).** The Concern has sent for Pidge:
+the only hound of four thousand and eleven that does not do what it was last told, and a floor on the hill would like to see
+what it does instead. Clause 9(c) owes a finder reasonable keep with no ceiling; Hester's weigh-book has twenty-eight years
+of cells. Or the hound settles it herself: she cannot hear, she knows feet. Nine declares an interest. Assessor Garnet
+loses her window for it and is happier at Provision (or is a notice edged in black). Heard again: Radu, Mercy at the Skirts.

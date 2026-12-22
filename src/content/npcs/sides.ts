@@ -7,6 +7,8 @@ import type { NpcDef } from '../../engine/npc/defs';
 const sleep = (spot: string, from = 22, to = 6) => ({ from, to, spot, activity: 'sleep' as const });
 const SAW = { team: 'neutral', settlement: 'sawtown' } as const;
 const LINE = { team: 'neutral' } as const;
+const SPN = { team: 'neutral', settlement: 'spindle' } as const;
+const GARNET = { team: 'concern', faction: 'concern', hostileIf: { flag: 'an_keep_fight' } } as const;
 const LOW = { team: 'neutral', settlement: 'low_landing' } as const;
 
 export const SIDE_NPCS: NpcDef[] = [
@@ -57,4 +59,25 @@ export const SIDE_NPCS: NpcDef[] = [
     level: 1, team: 'neutral', settlement: 'rigs', courage: 45, dialogue: 'd_sq_ondine', attrs: { wits: 8, senses: 7 }, skills: { science: 20 }, tolls: 0, schedule: [],
     barks: ['Shh. It\'s the names.', 'I\'m Lamp.', 'She\'s on in a minute.'],
   },
+  // ---------------------------------------------------------------- the Ashlands
+  {
+    // came up for one season's glass; has had five other people's children since the spring
+    id: 'npc_sq_08', name: 'Sabela Quintero', look: { seed: 6608, frame: 'narrow', age: 26, ancestry: 'latin_american', over: { hair: { style: 'elvs_unkempt_french_braid', color: 0x1e1612 }, weathering: 0.55 } }, role: 'drifter',
+    level: 2, ...SPN, courage: 50, dialogue: 'd_sq_sabela', attrs: { grit: 7, presence: 6 }, skills: { survival: 35, speech: 25 }, tolls: 6, schedule: [],
+    barks: ['Till supper, they said.', 'Whose shoe is this?', 'Not in the stove. Not in the stove!'],
+  },
+  {
+    // has been Rose since November
+    id: 'npc_sq_09', name: 'Tolly', look: { seed: 6609, frame: 'broad', age: 12, ancestry: 'mediterranean', over: { hair: { style: 'paint_buzz', color: 0x2a2018 }, weathering: 0.1 } }, role: 'settler',
+    level: 1, ...SPN, courage: 40, dialogue: 'd_sq_tolly', attrs: { wits: 7 }, skills: {}, tolls: 0, schedule: [],
+    barks: ['I\'m just early.', 'You\'ve got to stand on the line.', 'I washed them.'],
+  },
+  {
+    // the Concern's Recovery of Property: brings a cloth
+    id: 'npc_sq_10', name: 'Ottoline Garnet', look: { seed: 6610, frame: 'narrow', age: 56, ancestry: 'north_european', over: { hair: { style: 'cut_crop', color: 0xaaa69e }, weathering: 0.25 } }, role: 'corp',
+    level: 4, ...GARNET, courage: 30, dialogue: 'd_sq_garnet', attrs: { wits: 8, presence: 6 }, skills: { speech: 50, barter: 45, firearms: 20 }, tolls: 35, equip: ['w_pistol9'], inventory: [['a_9mm', 12]], schedule: [],
+    barks: ['It\'s only a thing on a list.', 'Do mind the cloth.', 'Page two, I think you\'ll find.'],
+  },
+  { id: 'npc_sq_11', name: 'Guard', look: { seed: 6611, frame: 'broad', age: 33, ancestry: 'west_african', over: { hair: { style: 'paint_fade', color: 0x120e0b } } }, role: 'guard', minor: true, level: 5, ...GARNET, courage: 55, dialogue: 'd_sq_hands', attrs: { brawn: 7, reflex: 6 }, skills: { firearms: 40 }, equip: ['w_carbine556', 'r_riot'], inventory: [['a_556', 16]], tolls: 20, schedule: [], barks: ['Paid by the day.', 'Thursday, she says.'] },
+  { id: 'npc_sq_12', name: 'Guard', look: { seed: 6612, frame: 'broad', age: 29, ancestry: 'southeast_asian', over: { hair: { style: 'cut_crew', color: 0x16120e } } }, role: 'guard', minor: true, level: 4, ...GARNET, courage: 45, dialogue: 'd_sq_hands', attrs: { brawn: 6, reflex: 6 }, skills: { firearms: 35 }, equip: ['w_carbine556', 'r_riot'], inventory: [['a_556', 16]], tolls: 14, schedule: [], barks: ['Is it asleep?', 'I had a dog.'] },
 ];

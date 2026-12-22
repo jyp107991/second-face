@@ -206,5 +206,76 @@ export const q_ds_ear: QuestDef = {
   },
 };
 
-export const SIDE_QUESTS: QuestDef[] = [q_nw_houses, q_nw_inquest, q_rc_shares, q_rc_ballast, q_ds_bell, q_ds_ear];
+// ---------------------------------------------------------------- the Ashlands
+
+export const q_an_register: QuestDef = {
+  id: 'q_an_register', title: 'Present', act: 'a2', start: 'gravy', xp: 240,
+  routes: [
+    { id: 'school', kind: 'talk', label: 'Tell the office what became of its pupils, and find it a head teacher' },
+    { id: 'rose', kind: 'knowledge', label: 'Teach the camp to answer to thirty-one names' },
+    { id: 'store', kind: 'survival', label: 'Open the store and share it out' },
+  ],
+  stages: {
+    gravy: {
+      journal: 'Sabela Quintero at Spindle has been minding five children till supper since the spring; their parents are the four names with no tick on Hester\'s board. The children have stopped being hungry, and one of them has gravy on his shirt. There is no gravy at Spindle. She is afraid they have got into the camp\'s winter, and has asked me to find out before Hester does.',
+      objectives: [
+        { id: 'tolly', text: 'Find out where Tolly goes at ten to twelve', done: K('sq_rose_known') },
+        { id: 'wall', text: 'Stand on the line in the school\'s hall', done: K('sq_office_met') },
+      ],
+      next: [...ends('an_register', 'school', 'rose', 'store'), { if: K('sq_office_met'), stage: 'office' }],
+    },
+    office: {
+      journal: 'Stallard Primary\'s office is still running, behind a painted-over shutter in the hall. It calls thirty-one names every school day, and keeps dinner. For ninety years nobody answered. Since November somebody small has been saying "Present, Miss" for Rose Abbott, and it has been giving Rose Abbott pie.',
+      objectives: [
+        { id: 'roll', text: 'Hear the register, and what the office is waiting for', done: ALL(K('sq_office_roll'), K('sq_mrs_pell')) },
+        { id: 'dinners', text: 'Find out how much is in the store', done: K('sq_office_dinners'), optional: true },
+        { id: 'rose', text: 'Ask it about Rose', done: K('sq_office_knows'), optional: true },
+        { id: 'sabela', text: 'Tell Sabela where the gravy comes from', done: K('sq_sabela_told'), optional: true },
+        { id: 'end', text: 'Decide what the office is told, and who eats', done: F('an_register') },
+      ],
+      next: [...ends('an_register', 'school', 'rose', 'store'), { if: K('sq_truth_told'), stage: 'head' }],
+    },
+    head: {
+      journal: 'I told it. It closed the register, all thirty-one and the head teacher, and rang the playtime bell for each of them, and the whole camp came out and stood there. Now it has no pupils and no head, and there is a boy standing on the line with clean hands. It could begin again if somebody would take the school. Parveen Rao used to teach. Sabela can write her name.',
+      objectives: [
+        { id: 'who', text: 'Find somebody to be head teacher', done: ANY(K('sq_parveen_yes'), K('sq_sabela_yes')) },
+        { id: 'end', text: 'Go back to the office', done: F('an_register') },
+      ],
+      next: ends('an_register', 'school', 'rose', 'store'),
+    },
+    school: { journal: 'There is a school at Spindle. Nine pupils, one head, one office. Tolly told it his own name, and it said that it had been looking forward to meeting him.', end: 'done' },
+    rose: { journal: 'I taught forty glass-pickers to say "Present, Miss", and to wash their hands first. The office has marked them all in. It wrote LATE under reason for absence. It knows, and nobody says so.', end: 'done' },
+    store: { journal: 'Four years of dinners in forty heaps in the yard. Nobody at Spindle goes short till next winter but one. The hall is very quiet.', end: 'done' },
+  },
+};
+
+export const q_an_keep: QuestDef = {
+  id: 'q_an_keep', title: 'Twenty-Eight Years\' Keep', act: 'a2', start: 'writ', xp: 240,
+  routes: [
+    { id: 'bill', kind: 'knowledge', label: 'Read page four, and hand the Concern a bill' },
+    { id: 'walk', kind: 'talk', label: 'Let the hound settle whose she is' },
+    { id: 'bought', kind: 'barter', label: 'Buy her' },
+    { id: 'fight', kind: 'fight', label: 'Stop them on the road' },
+  ],
+  stages: {
+    writ: {
+      journal: 'The Concern has sent an assessor to Spindle with a writ for one border unit, strayed. It means Pidge. Ottoline Garnet is quite pleasant about it, and has two men with carbines. On Thursday they go in. She says there is no hurry about Thursday; it is whichever one she runs out of sandwiches on.',
+      objectives: [
+        { id: 'radu', text: 'Talk to Radu Ilie, in his yard', done: K('sq_keep_radu') },
+        { id: 'why', text: 'Ask the assessor what the hill wants with an old hound', done: K('sq_garnet_why'), optional: true },
+        { id: 'read', text: 'Read the writ, all four pages', done: K('sq_keep_clause'), optional: true },
+        { id: 'feet', text: 'Ask Radu what he means, she knows feet', done: K('sq_pidge_feet'), optional: true, hidden: true },
+        { id: 'book', text: 'Ask Hester what the hound has cost, in writing', done: K('sq_keep_book'), optional: true, hidden: true },
+        { id: 'end', text: 'Settle it with Assessor Garnet', done: F('an_keep') },
+      ],
+      next: ends('an_keep', 'bill', 'walk', 'bought', 'fight'),
+    },
+    bill: { journal: 'Six thousand, three hundred and eleven Tolls, and eight, for twenty-eight years\' keep. The Concern has abandoned its hound to the keeper in settlement. The assessor asked if she might meet her.', end: 'done' },
+    walk: { journal: 'She blew the recall and Pidge did not move. Radu could not call her either. So he turned his back and walked home, and the hound got up and went with him. Not ours, the assessor wrote.', end: 'done' },
+    bought: { journal: 'I bought a border hound for four hundred Tolls, sold as seen, and gave Radu Ilie the receipt.', end: 'done' },
+    fight: { journal: 'We fought the assessor and her two men on the road, over a white cloth. Radu still has his hound. They will put it down as a loss, and send more.', end: 'done' },
+  },
+};
+
+export const SIDE_QUESTS: QuestDef[] = [q_nw_houses, q_nw_inquest, q_rc_shares, q_rc_ballast, q_ds_bell, q_ds_ear, q_an_register, q_an_keep];
 void NOT;
