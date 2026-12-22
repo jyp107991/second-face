@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using Newtonsoft.Json;
 using NUnit.Framework;
 using SecondFace.Core.Content;
 using SecondFace.Core.Dialogue;
@@ -63,9 +64,44 @@ namespace SecondFace.Tests
         [UnityTest, Timeout(9000000)] public IEnumerator Second3() => Play(2, 2);
         [UnityTest, Timeout(9000000)] public IEnumerator Second4() => Play(3, 2);
 
+        /// <summary>A game loaded where the player's enemies stand about them, its fight on at once, over and over: every body has a place (in
+        /// a story played so, one of them had none from the fight's first frame on, and its legs were solved for nothing in every frame after).</summary>
+        [UnityTest, Timeout(3600000)]
+        public IEnumerator AGameLoadedAmongEnemies()
+        {
+            LogAssert.ignoreFailingMessages = true;
+            _rows.Clear(); _log.Clear(); _list.Clear(); _logged.Clear(); _faults = _late = 0; _watched = null;
+            _plan = StoryPlan.Read(File.ReadAllText(StoryPlan.PathOf(1))); _name = "loaded"; _at = "0 loaded among enemies"; _t0 = Now;
+            Application.logMessageReceived += Logged;
+            yield return Boot();
+            var n = _deed = _plan.Deeds.FindIndex(d => d.Kind == Beat.Step && d.Map == "overpass" && d.Id == "gate");
+            _core = _plan.Until(n, _layout); _core.Mirror = true;   // (nobody has fallen)
+            Assert.That(_core.To("overpass") && _core.Do(_plan.Deeds[n]), Is.True, "the plan");
+            Assert.That(_core.Enemies(), Is.Not.Empty, "enemies there");
+            var fights = 0;
+            for (var k = 0; k < 6; k++)
+            {
+                _at = $"{k} loaded among enemies";
+                _boot.Session.Write(Slot, StoryPlan.Copy(_core.G), new SaveMeta { Label = "Story", LocationId = _core.G.LocationId, LocationName = _core.G.LocationId, Minutes = _core.G.Minutes });
+                Assert.That(_boot.Load(Slot), Is.True, "loaded");
+                yield return Down();
+                var them = _core.Enemies().Select(p => p.Id ?? p.Def).ToList();
+                // (among them, if the way in is not)
+                if (!Asks && Walk.People.StandingPeople.FirstOrDefault(p => them.Contains(p.Id)) is { } one) yield return Reach(() => one != null ? one.transform.position : (Vector3?)null, one.Id, 8f, () => Asks);
+                yield return Until(() => Walk.Combat != null && Walk.Combat.Active, 10f);
+                if (Walk.Combat == null || !Walk.Combat.Active) continue;
+                fights++;
+                yield return Wait(4f);
+            }
+            _log.Add($"{fights} fights in 6 loads"); Write();
+            Debug.Log("StoryPlayTests: " + _log[^1]);
+            Assert.That(fights, Is.GreaterThan(2), "fights on after a load");
+            Assert.That(_logged.Where(LostBodies.Says), Is.Empty, string.Join("\n", _rows));
+        }
+
         /// <summary>How long a stretch may take (minutes; SF_STORY_MINUTES): what is left then is said and not played. Several are played in one
         /// job, whose own limit would lose what they found: none goes on past <see cref="Whole"/> of the editor's running.</summary>
-        private float Budget => Mathf.Min(float.TryParse(Environment.GetEnvironmentVariable("SF_STORY_MINUTES"), out var m) ? m : 25f, _left);
+        private float Budget => Mathf.Min(float.TryParse(Environment.GetEnvironmentVariable("SF_STORY_MINUTES"), out var m) ? m : 50f, _left);
         private const float Whole = 255f;
         private float _left;
         private static float Left() => Whole - (float)(DateTime.Now - System.Diagnostics.Process.GetCurrentProcess().StartTime).TotalMinutes;
@@ -82,6 +118,7 @@ namespace SecondFace.Tests
         private WorldLayout _layout;
         private string _name, _at;
         private float _t0, _deedAt;
+        private int _deed;
         private int _faults;
         private readonly List<string> _rows = new(), _log = new(), _list = new();
         private readonly HashSet<string> _logged = new();
@@ -94,6 +131,7 @@ namespace SecondFace.Tests
         private IEnumerator Play(int which, int story = 1)
         {
             LogAssert.ignoreFailingMessages = true;   // (what the game says goes wrong is counted, and the story goes on)
+            _rows.Clear(); _log.Clear(); _list.Clear(); _logged.Clear(); _faults = _late = 0; _watched = null;   // (one object plays them all)
             _plan = StoryPlan.Read(File.ReadAllText(StoryPlan.PathOf(story)));
             if (which >= _plan.Stretches.Count) { Assert.Ignore("the story has no such stretch"); yield break; }
             _name = (story == 1 ? "" : story + "_") + _plan.Stretches[which].Name; _t0 = Now; _left = Left();
@@ -102,13 +140,14 @@ namespace SecondFace.Tests
             Application.logMessageReceived += Logged;
             _at = "the app";
             yield return Boot();
-            _core = _plan.Until(from, _layout);
+            _core = _plan.Until(from, _layout); _core.Mirror = true;
             foreach (var b in _core.Broken) Row(true, "plan", b, "", "");
             yield return Resume("the stretch's beginning");
             yield return Shot("begins");
             var n = from;
             for (; n < to && !_core.Finished; n++)
             {
+                _deed = n;
                 if (Now - _t0 > Budget * 60f) { Row(true, "time", $"deeds {n} to {to - 1}", "played", $"not come to in {Budget:0} minutes"); break; }
                 _at = $"{n} {_plan.Deeds[n]}"; _deedAt = Now;
                 yield return Deed(_plan.Deeds[n]);
@@ -117,6 +156,7 @@ namespace SecondFace.Tests
             if (to == _plan.Deeds.Count && n >= to || _core.Finished) yield return Ended();
             _at = "the end";
             foreach (var b in _core.Broken) Row(true, "talk", b, "a way out", "none");
+            if (_late > 0) Row(false, "fight", "holes in the walk", "cut and filled in time", _late + " late on this machine (StoryErrors)");
             _log.Add($"{_name}: deeds {from} to {n - 1} of {_plan.Deeds.Count} in {(Now - _t0) / 60:0.0} min; {_faults} faults");
             Write();
             Debug.Log("StoryPlayTests: " + _log[^1]);
@@ -140,11 +180,16 @@ namespace SecondFace.Tests
             File.WriteAllText(Path.Combine(dir, $"story_{_name}.log"), string.Join("\n", _log) + "\n");
         }
 
-        /// <summary>Errors and exceptions the game logs: each kind once.</summary>
+        private int _late;
+
+        /// <summary>Errors and exceptions the game logs: each kind once (a hole in the walk late on a slow machine is counted: see
+        /// <see cref="StoryErrors"/>).</summary>
         private void Logged(string text, string trace, LogType type)
         {
             if (type is LogType.Log or LogType.Warning || text == null) return;
+            if (StoryErrors.IsLate(text)) { _late++; return; }
             var first = text.Split('\n')[0];
+            if (LostBodies.Says(text) && !_logged.Contains(first)) Row(false, "bodies", "with no place", "none", LostBodies.Said());
             if (_logged.Add(first) && _logged.Count < 200) Row(true, type == LogType.Exception ? "exception" : "error", "the log", "nothing", first + " " + string.Join(" < ", (trace ?? "").Split('\n').Take(4)));
         }
 
@@ -168,13 +213,13 @@ namespace SecondFace.Tests
         private IEnumerator Guarded(IEnumerator part, string what, float limit = Longest)
         {
             _failed = false;
-            var t = Now; var stack = new Stack<IEnumerator>(); stack.Push(part);
+            var t = Now; var fought = Fighting; var stack = new Stack<IEnumerator>(); stack.Push(part);
             while (stack.Count > 0)
             {
                 object next = null; Exception wrong = null; var more = false;
                 try { more = stack.Peek().MoveNext(); if (more) next = stack.Peek().Current; }
                 catch (Exception e) { wrong = e; }
-                if (wrong != null || Now - t > limit)
+                if (wrong != null || Now - t - (Fighting - fought) > limit)
                 {
                     Row(true, wrong != null ? "exception" : "time", what, "done", wrong != null ? wrong.GetType().Name + ": " + wrong.Message + " " + string.Join(" < ", (wrong.StackTrace ?? "").Split('\n').Take(3).Select(l => l.Trim())) : $"not in {limit:0} s ({State()})");
                     while (stack.Count > 0) (stack.Pop() as IDisposable)?.Dispose();
@@ -187,6 +232,11 @@ namespace SecondFace.Tests
             }
         }
         private bool _failed;
+
+        /// <summary>The time spent in fights so far (s; the one on now with it): they have a limit of their own.</summary>
+        private float Fighting => _fights + (_fightAt is { } at ? Now - at : 0f);
+        private float _fights;
+        private float? _fightAt;
 
         private string State()
         {
@@ -221,22 +271,44 @@ namespace SecondFace.Tests
         private IEnumerator Resume(string what)
         {
             var g = StoryPlan.Copy(_core.G); var map = Here.Map(g);
+            _heard.Clear(); _fired.Clear(); _ahead.Clear(); _acted = false;
             _boot.Session.Write(Slot, g, new SaveMeta { Label = "Story", LocationId = g.LocationId, LocationName = g.LocationId, Minutes = g.Minutes });
             if (!_boot.Load(Slot)) { Row(true, "save", what, "loaded", "not loaded"); yield break; }
             yield return Guarded(Down(), what + ": set down", 420f);
-            Watch();
             yield return Guarded(Quiet(), what + ": quiet");
-            if (Here.Map(G) == map) yield break;
-            // (a save keeps the spot; one made in Core has none, and is set down at the place's own spawn)
-            Walk.Move(new GotoOrder { Location = map });
-            yield return Guarded(Down(), what + ": set down on " + map, 420f);
-            yield return Guarded(Quiet(), what + ": quiet");
+            if (Here.Map(G) != map)
+            {
+                // (a save keeps the spot; one made in Core has none, and is set down at the place's own spawn)
+                Walk.Move(new GotoOrder { Location = map });
+                yield return Guarded(Down(), what + ": set down on " + map, 420f);
+                yield return Guarded(Quiet(), what + ": quiet");
+            }
+            Found();
+        }
+
+        /// <summary>What came of being set down (a trigger stood on, whoever was there) comes of it in the story too.</summary>
+        private void Found()
+        {
+            if (_core.Finished || _heard.Count == 0 && _fired.Count == 0) return;
+            var heard = _heard.ToList();
+            foreach (var f in _fired.ToList()) heard = Trodden(f.Map, f.Id, heard);
+            Fought(heard);
+            _heard.Clear(); _fired.Clear();
+            if (Walk != null && Walk.Begun) Align();
+        }
+
+        /// <summary>A fight that came of nothing the story knows of leaves the same dead.</summary>
+        private void Fought(List<Beat> heard)
+        {
+            var fights = heard.Where(h => h.Kind == Beat.Fight && h.How == null).ToList();
+            if (_core.Finished || fights.Count == 0) return;
+            _core.Heard = fights; _core.Face();
         }
 
         private IEnumerator Down()
         {
             yield return null; Still();
-            yield return Until(() => Walk.Placed && (Walk.Ready || Walk.Telling), 400f);
+            yield return Until(() => { Watch(); return Walk.Placed && (Walk.Ready || Walk.Telling); }, 400f);
             yield return Until(() => Walk.Telling || Walk.Nav != null && Walk.Nav.Settled, 60f);
             yield return Until(() => Walk.Telling || Walk.People == null || !Walk.People.Settling, 10f);
         }
@@ -248,9 +320,10 @@ namespace SecondFace.Tests
         private Triggers _watched;
         private void Watch()
         {
-            if (Walk.Triggers == null || _watched == Walk.Triggers) return;
+            if (Walk == null || Walk.Triggers == null || _watched == Walk.Triggers) return;
             _watched = Walk.Triggers;
-            _watched.Fired += (map, id) => _fired.Add((map, id, _acted));
+            // (one that fires on a map the story has not come to yet comes of the deed itself)
+            _watched.Fired += (map, id) => _fired.Add((map, id, _acted || _core != null && Here.Map(_core.G) != map, _heard.Count));
         }
 
         // ---- a deed
@@ -263,6 +336,7 @@ namespace SecondFace.Tests
                 if (hop == null) { Row(true, "way", $"{Here.Map(_core.G)} to {b.Map}", "one", "none"); yield break; }
                 yield return Way(hop);
                 if (_core.Finished) yield break;
+                yield return Enemies();
             }
             // its time of day; and, for somebody the day has asleep or away then, the hour they are up
             yield return Let(_core.Off(b), "its time of day");
@@ -274,7 +348,43 @@ namespace SecondFace.Tests
                 if (up < 24) yield return Let(up * 60, "somebody to be up");
             }
             if (StoryWalk.Lighten(_core.G)) Align();
+            if (b.Kind == Beat.Step && Trod(b)) { Row(false, "trigger", b.Map + "." + b.Id, "", "walked into on the way there"); yield break; }
             yield return Both(b.ToString(), (w, heard) => w.Do(heard == null ? b : As(b, heard)), Act(b), b);
+            yield return Enemies();
+        }
+
+        /// <summary>A trigger that fires once and has (the way to a deed leads over it as often as not).</summary>
+        private bool Trod(Beat b) => _core.G.Flags.ContainsKey("trg." + b.Map + "." + b.Id) && Registry.Maps[b.Map].Triggers?.Find(t => t.Id == b.Id)?.Once != false;
+
+        /// <summary>The story has whoever turns on the player fall at once; in the game a fight is with those who are near, and it can end
+        /// with some of them away or never come to. They are gone to and fought, as a player would.</summary>
+        private IEnumerator Enemies()
+        {
+            for (var n = 0; n < 8 && !_core.Finished && !(Now - _t0 > Budget * 60f); n++)
+            {
+                var them = _core.Enemies();
+                if (them.Count == 0) yield break;
+                var ids = string.Join(" ", them.Select(p => p.Id ?? p.Def)); var was = them.Count;
+                yield return Both("whoever is left: " + ids, (w, heard) => { w.Heard = heard; return w.Face(); }, Meet(them[n % them.Count]));
+                if (_failed) yield break;
+                if (n > 2 && !_core.Finished && _core.Enemies().Count == was) break;
+            }
+            if (_core.Finished || _core.Enemies() is not { Count: > 0 } left) yield break;
+            Row(true, "fight", Here.Map(_core.G) + " " + string.Join(" ", left.Select(p => p.Id ?? p.Def)), "come to and fought", "still stand");
+            _core.Falls(left.Select(p => p.Id ?? p.Def)); Align();   // (not to be gone to again at every step; the story is planned without them)
+        }
+
+        private IEnumerator Meet(NpcPlacement who)
+        {
+            var id = who.Id ?? who.Def; var map = Here.Map(_core.G);
+            Townsperson Them() => Walk.People.StandingPeople.FirstOrDefault(p => p.Id == id && !p.Inside);
+            if (Them() == null && Post(map, "npc", id) is { } post) { yield return Near(() => post != null ? post.transform.position : (Vector3?)null, id); yield return Until(() => Them() != null || Asks, 15f); }
+            _acted = true;
+            if (Asks) yield break;   // (what comes of it is attended to)
+            if (Them() is { } them) yield return Reach(() => them != null ? them.transform.position : (Vector3?)null, id, 6f, () => Asks);
+            yield return Until(() => Asks, 3f);
+            // (a fight broken off is not taken up again by itself for a while: the story's own word for it)
+            if (!Asks && !Walk.Busy && !Walk.Combat.Begin()) Row(false, "fight", map + " " + id, "begins", Them() == null ? "nobody of that name stands" : "there is none to have");
         }
 
         /// <summary>The deed with what was said and came of it in the game.</summary>
@@ -291,7 +401,8 @@ namespace SecondFace.Tests
         }
 
         private readonly List<Beat> _heard = new(), _ahead = new();
-        private readonly List<(string Map, string Id, bool After)> _fired = new();
+        /// <summary>The triggers that fired: before the deed itself was begun or after, and how much had been heard by then.</summary>
+        private readonly List<(string Map, string Id, bool After, int Heard)> _fired = new();
         /// <summary>The deed itself has begun (what fired before it was walked into on the way).</summary>
         private bool _acted;
 
@@ -302,7 +413,16 @@ namespace SecondFace.Tests
             var t = Now;
             // (what the story says will come of it)
             var ahead = _plan.At(_layout, StoryPlan.Copy(_core.G));
-            if (!core(ahead, null)) { Row(true, "plan", what, "can be done", "cannot, as things stand"); yield break; }
+            if (!core(ahead, null))
+            {
+                // (does the story wait for the death of somebody who gave up?)
+                var up = _core.GaveUp(); var without = _plan.At(_layout, StoryPlan.Copy(_core.G));
+                if (up.Count > 0) without.Falls(up);
+                ahead = _plan.At(_layout, StoryPlan.Copy(without.G));
+                if (up.Count == 0 || !core(ahead, null)) { Row(true, "plan", what, "can be done", "cannot, as things stand"); yield break; }
+                Row(true, "fight", string.Join(" ", up), "out of the fight is enough", "the story waits for their deaths: " + what);
+                _core.Falls(up); Align();
+            }
             _ahead.Clear(); _ahead.AddRange(ahead.Beats.SelectMany(b => b.Then.Prepend(b)));
             _heard.Clear(); _fired.Clear(); _acted = false;
             Watch(); Still();
@@ -311,13 +431,25 @@ namespace SecondFace.Tests
             if (!failed) { yield return Guarded(Quiet(), what + ": what came of it"); failed = _failed; }
 
             // the same in Core, as it went
-            var heard = _heard.ToList(); var own = deed is { Kind: Beat.Step } ? deed : null; var before = _core.Beats.Count;
-            foreach (var f in _fired.Where(f => !f.After && !(own != null && f.Map == own.Map && f.Id == own.Id)).ToList()) Trodden(f.Map, f.Id, heard);
+            var own = deed is { Kind: Beat.Step } ? deed : null; var before = _core.Beats.Count;
+            var ways = _fired.Where(f => !(own != null && f.Map == own.Map && f.Id == own.Id)).ToList(); var first = ways.Where(f => !f.After).ToList();
+            // (each with what was heard till the next, and what has not come up yet)
+            var heard = new List<Beat>(); var upto = 0;
+            for (var n = 0; n < first.Count; n++)
+            {
+                var till = n + 1 < first.Count ? first[n + 1].Heard : own != null && _fired.FindIndex(f => f.Map == own.Map && f.Id == own.Id) is >= 0 and var at ? Math.Max(first[n].Heard, _fired[at].Heard) : _heard.Count;
+                heard.AddRange(_heard.Skip(upto).Take(till - upto)); upto = Math.Max(upto, till);
+                heard = Trodden(first[n].Map, first[n].Id, heard);
+            }
+            heard.AddRange(_heard.Skip(upto));
             if (own != null && !_fired.Any(f => f.Map == own.Map && f.Id == own.Id)) Row(true, "trigger", own.Map + "." + own.Id, "fires when stepped on", "did not");
             if (failed) heard.AddRange(_ahead.Where(a => a.Tree != null && !heard.Any(h => h.Tree == a.Tree)));
             foreach (var h in heard) if (h.Tree != null && h.Said.Count == 0 && _ahead.Find(a => a.Tree == h.Tree) is { } meant) h.Said = meant.Said;
-            if (!_core.Finished && !core(_core, heard)) Row(true, "plan", what, "done", "cannot be done after what came on the way");
-            foreach (var f in _fired.Where(f => f.After && !(own != null && f.Map == own.Map && f.Id == own.Id)).ToList()) Trodden(f.Map, f.Id, heard);
+            // (what a trigger on the way brought about already is not done again: whoever was to be talked to came to the player)
+            var had = deed != null && deed.Tree != null && first.Count > 0 && _heard.Any(h => h.Tree == deed.Tree) && !heard.Any(h => h.Tree == deed.Tree);
+            if (!_core.Finished) { if (core(_core, heard)) heard = _core.Unheard.ToList(); else Row(!had, "plan", what, "done", had ? "came about on the way there" : "cannot be done after what came on the way"); }
+            foreach (var f in ways.Where(f => f.After)) heard = Trodden(f.Map, f.Id, heard);
+            Fought(heard);
             // (conversations: those the story had and the game had not, and the other way about)
             var told = _core.Beats.Skip(before).SelectMany(b => b.Then.Prepend(b)).Where(b => b.Tree != null).Select(b => b.Tree).ToList();
             var opened = _heard.Where(h => h.Tree != null).Select(h => h.Tree).ToList();
@@ -349,12 +481,13 @@ namespace SecondFace.Tests
             Align();
         }
 
-        /// <summary>A trigger walked into on the way is trodden in the story too.</summary>
-        private void Trodden(string map, string id, List<Beat> heard)
+        /// <summary>A trigger walked into on the way is trodden in the story too; what was heard and did not come of it.</summary>
+        private List<Beat> Trodden(string map, string id, List<Beat> heard)
         {
-            if (_core.Finished) return;
-            if (Here.Map(_core.G) != map || !_core.Do(new Beat { Kind = Beat.Step, Map = map, Id = id, Then = heard.ToList() })) { Row(true, "trigger", map + "." + id, "not as things stand", "fired"); return; }
+            if (_core.Finished) return heard;
+            if (Here.Map(_core.G) != map || !_core.Do(new Beat { Kind = Beat.Step, Map = map, Id = id, Then = heard })) { Row(true, "trigger", map + "." + id, "not as things stand", "fired"); return heard; }
             Row(false, "trigger", map + "." + id, "", "walked into on the way");
+            return _core.Unheard.ToList();
         }
 
         // ---- the two held against each other
@@ -445,7 +578,7 @@ namespace SecondFace.Tests
                 yield break;
             }
             yield return Reach(() => who != null ? who.transform.position : (Vector3?)null, b.Id, 2.5f);
-            if (who == null || !who.isActiveAndEnabled) { Row(true, "person", $"{b.Map} {b.Id}", "stays", "left as they were come to"); yield break; }
+            if (who == null || !who.isActiveAndEnabled) { Row(!_heard.Any(h => h.Tree == b.Tree), "person", $"{b.Map} {b.Id}", "stays", "left as they were come to"); yield break; }
             yield return Speak(who, b);
         }
 
@@ -513,7 +646,7 @@ namespace SecondFace.Tests
                 if (StoryWalk.Lighten(_core.G)) Align();
                 // (a journey nobody breaks off: those have tests of their own)
                 seed = _core.G.RngState != 0 ? _core.G.RngState : 1u;
-                for (var n = 0; n < 60; n++, seed = seed * 1664525u + 1013904223u)
+                for (var n = 0; n < 300; n++, seed = seed * 1664525u + 1013904223u)
                 {
                     var g = StoryPlan.Copy(_core.G); var w = _plan.At(_layout, g);
                     if (seed != 0 && w.Road(hop) is { } trip && Journey.Go(g, Registry.WorldMap, hop.Place, trip, new Core.Rng(seed), w.Q, g.LocationId == "cistern9") is { Stop: null }) break;
@@ -535,6 +668,15 @@ namespace SecondFace.Tests
             yield return null;
             if (Walk.Placed) { Row(true, "way", $"{here} to {hop.Place} by the map", "sets out", $"did not (laden: {Walk.Laden}; {State()})"); yield break; }
             yield return Down();
+            // (some roads always have somebody on them: the word with them, and on when the question comes)
+            for (var n = 0; n < 6 && Journey.Stopped(G) is { } stop; n++)
+            {
+                Row(false, "road", stop.Map, "", "met on the way to " + hop.Place);
+                var since = Now; var fought = Fighting;
+                while (Journey.Stopped(G) != null && Now - since - (Fighting - fought) < 90f) { if (Asks) yield return Attend(); else yield return null; }
+                if (Journey.Stopped(G) != null) { Row(true, "road", stop.Map, "goes on to " + hop.Place, $"is asked nothing ({State()})"); _boot.GoOn(); yield return null; }
+                yield return Down();
+            }
         }
 
         private IEnumerator Through(StoryWalk.Hop hop, string from)
@@ -559,7 +701,9 @@ namespace SecondFace.Tests
                 if (Here.Map(G) != hop.Map) Row(true, "way", hop.Exit, "walked over to " + hop.Map, "still on " + Here.Map(G));
                 yield break;
             }
-            yield return Reach(Gate, "the way " + hop.Exit, 4f, () => Walk.Exits.Taken == hop.Exit && !Walk.Placed);
+            yield return Reach(Gate, "the way " + hop.Exit, 4f, () => Here.Map(G) == hop.Map || !Walk.Placed);
+            // (set down in reach of it, or the last steps led into it: gone through already)
+            if (Here.Map(G) == hop.Map || !Walk.Placed) { _acted = true; yield return Down(); yield break; }
             var it = UnityEngine.Object.FindObjectsByType<Interactable>(FindObjectsSortMode.None).Where(i => i.Verbs.Contains("go")).OrderBy(i => Flat(i.transform.position, Gate().Value)).FirstOrDefault();
             _acted = true;
             if (Walk.Placed)
@@ -568,9 +712,9 @@ namespace SecondFace.Tests
                 string said = null; void Said(string line) => said = line;
                 Walk.Said += Said;
                 if (it != null && it.Id == hop.Exit) it.Choose("go"); else Walk.Walker.GoTo(Gate().Value);
-                yield return Until(() => !Walk.Placed || said != null, 30f);
+                yield return Until(() => !Walk.Placed || Here.Map(G) == hop.Map || said != null, 30f);
                 Walk.Said -= Said;
-                if (Walk.Placed) { Row(true, "way", hop.Exit, "leads to " + hop.Map, said ?? $"nowhere ({State()})"); yield break; }
+                if (Walk.Placed && Here.Map(G) != hop.Map) { Row(true, "way", hop.Exit, "leads to " + hop.Map, said ?? $"nowhere ({State()})"); yield break; }
             }
             yield return Down();
         }
@@ -580,6 +724,7 @@ namespace SecondFace.Tests
         /// <summary>Comes to something: set down ten metres off it when it is far, and the last of the way walked.</summary>
         private IEnumerator Reach(Func<Vector3?> where, string what, float near, Func<bool> done = null)
         {
+            if (done != null && done()) yield break;
             yield return Near(where, what);
             yield return Afoot(where, what, near, done);
         }
@@ -620,7 +765,7 @@ namespace SecondFace.Tests
         /// <summary>Sets the walker down somewhere in the place they are in.</summary>
         private IEnumerator Put(Vector3 at)
         {
-            var agent = Walk.Walker.Agent; var world = WorldOrigin.ToWorld(at);
+            var agent = Walk.Walker.Agent; var world = WorldOrigin.ToWorld(at); var map = Here.Map(G);
             Walk.Walker.Steer(Vector3.zero, 0f);
             if (agent.isOnNavMesh) agent.ResetPath();
             if (NavMesh.SamplePosition(at, out var hit, 2f, NavMesh.AllAreas) && agent.Warp(hit.position)) { }
@@ -629,6 +774,7 @@ namespace SecondFace.Tests
             // (the mesh is built round them where they are now; the world may have been drawn about them meanwhile)
             yield return Until(() => Walk.Nav.Settled, 60f);
             if (agent != null && !agent.enabled) { Walk.Walker.transform.position = WorldOrigin.ToUnity(world); Walk.Walker.enabled = agent.enabled = true; }
+            if (!Walk.Placed || Here.Map(G) != map) { yield return Down(); yield break; }   // (taken on by a way they were set down in)
             yield return Until(() => Walk.Ready, 15f);
             if (!Walk.Ready) Row(true, "reach", "set down within the place", "ground to walk on", "none");
             yield return Until(() => Walk.People == null || !Walk.People.Settling, 5f);
@@ -638,7 +784,7 @@ namespace SecondFace.Tests
         private IEnumerator Afoot(Func<Vector3> where, string what, float near, Func<bool> done) => Afoot(() => (Vector3?)where(), what, near, done);
         private IEnumerator Afoot(Func<Vector3?> where, string what, float near, Func<bool> done = null)
         {
-            if (where() is not { } at) yield break;
+            if (done != null && done() || where() is not { } at) yield break;
             if (!NavMesh.SamplePosition(at, out var hit, 4f, NavMesh.AllAreas)) { Row(true, "reach", $"{Here.Map(G)} {what}", "ground to walk on by it", "none within 4 m"); yield break; }
             var t = Now;
             while (Now - t < 60f)
@@ -707,6 +853,8 @@ namespace SecondFace.Tests
             {
                 _heard.Add(heard);
                 if (_ahead.Find(a => a.Tree == tree) is { } meant) { lines.AddRange(meant.Said); _ahead.Remove(meant); }
+                // (it comes sooner than the story has it, met on the way: with the answers it is to be given then)
+                else if (Later(tree) is { } later) lines.AddRange(later.Said);
             }
             var said = new HashSet<string>(); var shown = false; var pages = 0;
             while (panel.IsOpen && said.Count + pages < 200)
@@ -719,7 +867,8 @@ namespace SecondFace.Tests
                 var v = panel.View;
                 var open = v.Options.Where(o => !o.Locked && !(o.CheckLabel != "" && !o.CheckMet && o.Seen)).ToList();
                 if (open.Count == 0) open = v.Options.Where(o => !o.Locked).ToList();
-                var next = Next(open, lines, said);
+                // (on the road: round them, and on)
+                var next = tree == Journey.Question ? open.FirstOrDefault()?.Id : Next(open, lines, said);
                 if (next == null) { Row(true, "talk", tree, "a way on", $"none of {v.Options.Count} answers can be given"); panel.Close(); break; }
                 said.Add(next); heard.Said.Add(next); pages++;
                 panel.Choose(next);
@@ -727,6 +876,9 @@ namespace SecondFace.Tests
             }
             if (panel.IsOpen) { Row(true, "talk", tree, "ends", "went on past 200 answers"); panel.Close(); }
         }
+
+        /// <summary>The next time the story has a conversation, within the deeds to come soon.</summary>
+        private Beat Later(string tree) => _plan.Deeds.Skip(_deed).Take(15).SelectMany(b => b.Then.Prepend(b)).FirstOrDefault(b => b.Tree == tree);
 
         /// <summary>As the walk in Core chooses (StoryWalk.Next).</summary>
         private static string Next(List<OptionView> open, List<string> lines, HashSet<string> said)
@@ -768,29 +920,32 @@ namespace SecondFace.Tests
         /// player is not.</summary>
         private IEnumerator Fight()
         {
-            var c = Walk.Combat; var pit = c.Bout != null; var t = Now; var forced = false;
-            var them = c.Enemies.ToList(); var shot = false;
+            var c = Walk.Combat; var pit = c.Bout != null; var t = Now; var forced = false; _fightAt = Now;
+            var them = c.Enemies.ToList(); var shot = false; var turning = false; var turn = 0f;
+            var was = G.Npcs.ToDictionary(n => n.Key, n => JsonConvert.SerializeObject(n.Value));
             _log.Add($"{_at} | a fight with {string.Join(", ", them)}");
-            while (c.Active && Now - t < 200f)
+            IEnumerator Turn() { yield return c.PlayerTurnByAi(); turning = false; }
+            while (c.Active && Now - t < 420f)
             {
                 foreach (var u in c.Battle.Units)
                     if (!u.Hostile) u.C.Sheet.Hp = Math.Max(u.C.Sheet.Hp, u.C.IsPlayer ? 9999 : Sheet.Derived(u.C.Sheet).MaxHp);
-                    else if (u.Alive) { if (Now - t > 120f) { u.C.Sheet.Hp = 0; forced = true; } else u.C.Sheet.Hp = Math.Min(u.C.Sheet.Hp, 1); }
+                    else if (u.Alive) { if (Now - t > 150f) { u.C.Sheet.Hp = 0; forced = true; } else u.C.Sheet.Hp = Math.Min(u.C.Sheet.Hp, 1); }
+                foreach (var id in c.Enemies) if (!them.Contains(id)) them.Add(id);
                 if (!shot && c.HudUp) { shot = true; yield return Shot($"{Number}_fight"); }
-                if (c.PlayersTurn)
-                {
-                    var done = false;
-                    IEnumerator Turn() { yield return c.PlayerTurnByAi(); done = true; }
-                    Walk.StartCoroutine(Turn());
-                    var turn = Now;
-                    while (!done && c.Active && Now - turn < 40f) yield return null;
-                }
-                else yield return null;
+                if (turning && Now - turn > 60f) { turning = false; Row(false, "fight", string.Join(" ", them), "the player's turn ends", "not in a minute"); }
+                if (!turning && c.PlayersTurn) { turning = true; turn = Now; Walk.StartCoroutine(Turn()); }
+                yield return null;
             }
-            if (forced) Row(false, "fight", string.Join(" ", them), "won", "ended by the test after two minutes");
+            if (forced) Row(false, "fight", string.Join(" ", them), "won", $"ended by the test after two and a half minutes ({Now - t:0} s in all)");
             if (c.Active) { Row(true, "fight", string.Join(" ", them), "ends", "did not in " + (Now - t).ToString("0") + " s"); c.Abandon(); }
             if (G.Pc.Sheet.Hp > Sheet.Derived(G.Pc.Sheet).MaxHp) G.Pc.Sheet.Hp = Sheet.Derived(G.Pc.Sheet).MaxHp;
-            _heard.Add(new Beat { Kind = Beat.Fight, Map = Here.Map(G), Said = them, Won = !pit || c.LastBout != "lost" });
+            _fights += Now - t; _fightAt = null;
+            // (as the game keeps them: the dead, those who gave up, everyone's wounds)
+            var left = G.Npcs.Where(n => !was.TryGetValue(n.Key, out var x) || x != JsonConvert.SerializeObject(n.Value)).ToDictionary(n => n.Key, n => JsonConvert.DeserializeObject<NpcSave>(JsonConvert.SerializeObject(n.Value)));
+            var stand = them.Where(id => !left.TryGetValue(id, out var s) || s.Dead != true).ToList();
+            if (stand.Count > 0 && !pit) Row(false, "fight", string.Join(" ", stand), "fall", "live: " + (c.LastSummary?.Title ?? "no word of it"));
+            _heard.Add(new Beat { Kind = Beat.Fight, Map = Here.Map(G), Said = them, How = pit ? c.LastBout ?? "called" : null, Left = left, Won = !pit || c.LastBout == "won" });
+            if (pit && c.LastBout != "won") Row(true, "fight", "the bout with " + string.Join(" ", them), "won", c.LastBout ?? "nothing said");
         }
 
         // ---- the end

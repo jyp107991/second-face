@@ -4,6 +4,7 @@ using System.Linq;
 using SecondFace.Core.Content;
 using SecondFace.Core.Dialogue;
 using SecondFace.Core.Inventory;
+using SecondFace.Core.Npc;
 using SecondFace.Core.Quest;
 using SecondFace.Core.Scene;
 using SecondFace.Core.State;
@@ -21,6 +22,10 @@ namespace SecondFace.Tests
         /// <summary>The time let pass; of anything else, the time of day it was done at (below nought: any will do).</summary>
         public double Minutes;
         public bool Won;
+        /// <summary>How a bout in the pit went (won, lost, called; null: a fight with no such terms, or won or lost as <see cref="Won"/> has it).</summary>
+        public string How;
+        /// <summary>What a fight in the game left of whoever was in it, by their names there.</summary>
+        public Dictionary<string, NpcSave> Left;
         /// <summary>The answers given, by their ids (of a fight: who was fought, by their posts).</summary>
         public List<string> Said = new();
         /// <summary>What the story made of it by itself: the talks it opened, the moves, the fights.</summary>
@@ -40,6 +45,11 @@ namespace SecondFace.Tests
         /// <summary>What will come of the next way gone or the next wait, unasked (null: nothing is said of it): a story played in the game
         /// says here what was heard there.</summary>
         public List<Beat> Heard;
+        /// <summary>Held up to a story played in the game: who fell, how a bout or a game of Dust went and whether there was one at all are as
+        /// it was there (<see cref="Heard"/>, a deed's <see cref="Beat.Then"/>), not as this walk would have it.</summary>
+        public bool Mirror;
+        /// <summary>What was heard in the game and has not come up here yet.</summary>
+        public List<Beat> Unheard => _then;
         private int _unasked;
         private List<Beat> _then = new();
         private List<string> _lines = new();
@@ -206,10 +216,71 @@ namespace SecondFace.Tests
                 var rng = new SecondFace.Core.Rng(seed != 0 ? seed : G.RngState != 0 ? G.RngState : 1u);
                 Journey.Go(G, Registry.WorldMap, hop.Place, Road(hop), rng, Q, quiet);
                 G.RngState = rng.State;
+                for (var n = 0; n < 6 && Journey.Stopped(G) is { } stop; n++) Met(stop);
             }
             Arrive(hop.Place, hop.Map);
             Beats[Beats.Count - 1].Id = hop.Exit;
         }
+
+        /// <summary>A journey stopped by somebody on the road: the word with them and what comes of it, and on.</summary>
+        private void Met(RoadStop stop)
+        {
+            if (!Mirror) { if (stop.Dialogue != null) After(() => Talk(stop.Dialogue)); }
+            else
+                while (_then.Count > 0 && _then[0].Map == stop.Map)
+                {
+                    var n = _then.Count; var b = _then[0];
+                    if (b.Kind == Beat.Fight) Fights(); else if (b.Tree != null) After(() => Talk(b.Tree));
+                    if (_then.Count == n) _then.RemoveAt(0);
+                }
+            var rng = new SecondFace.Core.Rng(G.RngState != 0 ? G.RngState : 1u);
+            Journey.GoOn(G, Registry.WorldMap, rng, Q);
+            G.RngState = rng.State;
+        }
+
+        // ---- fights as the game had them
+
+        /// <summary>The fights the game had next, each leaving whoever was in it as it left them there.</summary>
+        private void Fights()
+        {
+            while (_then.Count > 0 && _then[0] is { Kind: Beat.Fight, How: null } f) { _then.RemoveAt(0); Fought(f); }
+        }
+
+        private void Fought(Beat f)
+        {
+            Now.Fights++; Note(new Beat { Kind = Beat.Fight, Map = f.Map, Said = f.Said, Won = f.Won }, true);
+            foreach (var n in f.Left ?? new Dictionary<string, NpcSave>())
+            {
+                if (n.Value.Dead == true && !Dead(n.Key) && Registry.Npcs.ContainsKey(n.Key)) { Now.Foes++; Count("fights", () => SecondFace.Core.Stats.Sheet.AddXp(G.Pc.Sheet, CombatRules_KillXp(n.Key))); }
+                G.Npcs[n.Key] = n.Value;
+            }
+            Count("quests", () => Q.Update());
+            Asked();
+        }
+
+        /// <summary>Whoever here has turned on the player and is still to be fought.</summary>
+        public List<NpcPlacement> Enemies() =>
+            (Registry.Maps[Here.Map(G)].Npcs ?? new List<NpcPlacement>()).Where(p => Stands(p) && Registry.Npcs.TryGetValue(p.Def, out var d)
+                && (d.HostileIf != null && Logic.Test(d.HostileIf, G) || G.Npcs.TryGetValue(p.Def, out var s) && s.Hostile == true)
+                && !(G.Npcs.TryGetValue(p.Def, out var y) && y.Yielded == true)).ToList();
+
+        /// <summary>Those who gave up a fight and live.</summary>
+        public List<string> GaveUp() => G.Npcs.Where(n => n.Value.Yielded == true && n.Value.Dead != true && Registry.Npcs.ContainsKey(n.Key)).Select(n => n.Key).ToList();
+
+        /// <summary>They fall, whether the game saw it or not: the story goes on as it was planned.</summary>
+        public void Falls(IEnumerable<string> who)
+        {
+            var map = Here.Map(G);
+            foreach (var id in who)
+            {
+                var posts = (Registry.Maps[map].Npcs ?? new List<NpcPlacement>()).Where(p => p.Def == id || p.Id == id).ToList();
+                if (posts.Count == 0) Deaths.Fell(G, id); else foreach (var p in posts) Deaths.Fell(G, p.Def, p.Id, map);
+            }
+            Expect(); Settle();
+        }
+
+        /// <summary>The player has gone to them: the fight there, and what comes of it.</summary>
+        public bool Face() { Expect(); Turned(); Settle(); return true; }
 
         /// <summary>To a map, by whatever ways lead there: false when none does.</summary>
         public bool To(string map)

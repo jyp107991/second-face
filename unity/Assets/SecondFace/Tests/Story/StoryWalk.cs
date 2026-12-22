@@ -81,24 +81,27 @@ namespace SecondFace.Tests
 
         private static readonly string[] Order = { "ch1", "a1", "a2", "a3" };
 
+        /// <summary>How many times round everywhere in a row nothing has moved.</summary>
+        private int _idle;
+
         /// <summary>Plays until the closing pages end or nothing anywhere is left to do.</summary>
         public void Play(int maxSteps = 40000)
         {
             Arrive("cistern9", "c9_mouth");
-            var idle = 0;
+            _idle = 0;
             while (!Finished && Steps < maxSteps)
             {
                 var before = Fingerprint(); LastRound.Clear();
-                foreach (var (place, map) in Reachable(idle > 0))
+                foreach (var (place, map) in Reachable(_idle > 0))
                 {
                     if (Finished || Steps >= maxSteps) return;
                     if (map != Here.Map(G)) { if (_world == null) Arrive(place, map); else if (!To(map)) continue; }
                     // (taken somewhere by what was said or stepped on: there first)
-                    for (var hops = 0; hops < 12 && !Finished; hops++) { var at = Here.Map(G); Look(); if (idle > 0 && !Finished && Here.Map(G) == at) { Wait(60 * 11); Look(); } Lapse(60 * 3); if (Here.Map(G) == at) break; }
+                    for (var hops = 0; hops < 12 && !Finished; hops++) { var at = Here.Map(G); Look(); if (_idle > 0 && !Finished && Here.Map(G) == at) { Wait(60 * 11); Look(); } Lapse(60 * 3); if (Here.Map(G) == at) break; }
                 }
                 // (a night here and there: some things are only there after dark)
                 Wait(60 * (5 + _r.Next(9)));
-                if (Fingerprint() == before) { if (++idle >= 6) { Stopped = "nothing left to do"; return; } } else idle = 0;
+                if (Fingerprint() == before) { if (++_idle >= 6) { Stopped = "nothing left to do"; return; } } else _idle = 0;
             }
             if (!Finished) Stopped = "too long";
         }
@@ -187,7 +190,11 @@ namespace SecondFace.Tests
                 var (name, data) = _asked.Dequeue();
                 switch (name)
                 {
-                    case "goto": if ((string)data?["location"] is string to && Registry.Maps.ContainsKey(to) && to != Here.Map(G)) { After(() => Arrive(PlaceOf(to), to)); if (!Following) Look(false); } break;
+                    case "goto":
+                        var order = _world != null ? GotoOrder.From(data) : null;
+                        if (order != null) G.Minutes += order.Minutes;
+                        if ((string)data?["location"] is string to && Registry.Maps.ContainsKey(to) && to != Here.Map(G)) { After(() => Arrive(PlaceOf(to), to)); if (!Following) Look(false); }
+                        break;
                     case "dialogue": case "reverie": if ((string)data?["tree"] is string tree) After(() => Talk(tree)); break;
                     case "talk": if ((string)data?["npc"] is string who && Registry.Npcs.TryGetValue(who, out var d) && d.Dialogue != null && !Dead(who)) After(() => Talk(d.Dialogue, who)); break;
                     case "combat": Turned(); break;
@@ -205,9 +212,13 @@ namespace SecondFace.Tests
         /// <summary>A game of Dust, won half the time.</summary>
         private void Dust(JToken data)
         {
+            if (Mirror && !_then.Any(b => b.Kind == Beat.Dust)) return;   // (one of them could not put up the stake)
             var stake = (int?)data?["stake"] ?? 0; var won = Won(() => _r.Next(2) == 0); var prize = data?["prize"];
             if (prize?[won ? "win" : "lose"] is JArray fx) Logic.Apply(fx, G, Q);
             else G.Pc.Inventory.Tolls = Math.Max(0, G.Pc.Inventory.Tolls + (won ? stake : -stake));
+            if (_world == null) return;
+            // (counted, as the game counts them: Core Dust.Settle)
+            foreach (var f in won ? new[] { "dust_games", "dust_wins" } : new[] { "dust_games" }) G.SetFlag(f, (G.Flag(f) is double n ? n : 0) + 1);
         }
 
         // ---- a place
@@ -220,7 +231,7 @@ namespace SecondFace.Tests
                 if (Finished || Here.Map(G) != map.Id) return;
                 var key = map.Id + "/" + t.Id;
                 if (t.Once != false && _fired.Contains(key) || !Logic.Test(t.If, G)) continue;
-                if (t.Once == false && _fired.Contains(key) && _r.Next(3) > 0) continue;
+                if (t.Once == false && _fired.Contains(key) && _idle == 0 && _r.Next(3) > 0) continue;   // (with nothing better to do, each time)
                 Step(map, t);
             }
             if (!deep) return;
@@ -355,6 +366,7 @@ namespace SecondFace.Tests
         /// <summary>Whoever has turned on the player here is fought, and falls.</summary>
         private void Turned()
         {
+            if (Mirror) { Fights(); return; }
             var map = Registry.Maps[Here.Map(G)];
             var them = (map.Npcs ?? new List<NpcPlacement>()).Where(p => Registry.Npcs.TryGetValue(p.Def, out var d) && d.HostileIf != null && !Dead(p.Id ?? p.Def) && !Dead(p.Def) && !G.World.Party.Contains(p.Def) && Logic.Test(p.If, G) && Logic.Test(d.HostileIf, G)).ToList();
             if (them.Count == 0) return;
@@ -367,10 +379,13 @@ namespace SecondFace.Tests
         /// <summary>A word that came to blows: whoever it was said to falls; a bout in the pit is won, and nobody dies of it.</summary>
         private void Fought(PitTerms pit)
         {
+            if (Mirror && pit == null) { Fights(); return; }
             if (_world == null || pit == null) { Fell(_last, _world == null ? null : _post); return; }
-            var won = !Following || (Took(b => b.Kind == Beat.Fight)?.Won ?? true);
-            Note(new Beat { Kind = Beat.Fight, Map = Here.Map(G), Id = _post ?? _last, Won = won }, true);
-            Count("fights", () => Pit.Settle(G, NpcStats.Build(Registry.Npcs[_last]).sheet, _last, won ? "victory" : "defeat", pit, Q));
+            var bout = Following ? Took(b => b.Kind == Beat.Fight) : null;
+            if (Mirror && bout == null) return;
+            var how = bout == null ? "won" : bout.How ?? (bout.Won ? "won" : "lost");
+            Note(new Beat { Kind = Beat.Fight, Map = Here.Map(G), Id = _post ?? _last, Won = how == "won", How = how == "called" ? how : null }, true);
+            Count("fights", () => Pit.Settle(G, NpcStats.Build(Registry.Npcs[_last]).sheet, _last, how == "won" ? "victory" : how == "lost" ? "defeat" : "truce", pit, Q));
         }
 
         /// <summary>Someone falls: by the name of the post they stood at, as the places keep it.</summary>

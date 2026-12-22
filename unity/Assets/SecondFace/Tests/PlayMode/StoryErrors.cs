@@ -26,10 +26,13 @@ namespace SecondFace.Tests
             Application.logMessageReceived += Hear;
         }
 
+        /// <summary>Said of a hole in the walk that this machine had not cut or filled in time.</summary>
+        public static bool IsLate(string message) => message.StartsWith("Combat: a carve not ", StringComparison.Ordinal) && message.EndsWith("the fight goes on", StringComparison.Ordinal);
+
         private void Hear(string message, string trace, LogType kind)
         {
             if (kind is LogType.Log or LogType.Warning) return;
-            if (message.StartsWith("Combat: a carve not ", StringComparison.Ordinal) && message.EndsWith("the fight goes on", StringComparison.Ordinal)) { Late++; return; }
+            if (IsLate(message)) { Late++; return; }
             _said.Add(message);
         }
 
