@@ -603,14 +603,17 @@ namespace SecondFace.Game.Fighting
             }
         }
 
-        /// <summary>(F1) The fall, once the body's own ordered plays have ended (at most <see cref="Fighter.DeferBound"/>: past it the body falls
-        /// anyway, logged as an error and counted). Each wait counted and logged with what held it.</summary>
+        /// <summary>(F1) The fall, once the body's own ordered plays have ended (at most <see cref="Fighter.DeferBound"/> for each of them, as the
+        /// funnel gives them: past it the body falls anyway, logged as an error and counted; one bound for them all cut a row of three dodges,
+        /// 2.3 s each, in its second). Each wait counted and logged with what held it.</summary>
         private IEnumerator FallAfterChain(Vector3 from)
         {
             var f0 = Time.frameCount; var t0 = Time.time; var why = ChainWhy; var atBound = false;
+            var since = t0; var begun = Fighter.Begun;
             while (Body != null && Chained)
             {
-                if (Time.time - t0 > Fighter.DeferBound) { atBound = true; break; }
+                if (Fighter.Begun != begun) { begun = Fighter.Begun; since = Time.time; }
+                if (Time.time - since > Fighter.DeferBound) { atBound = true; break; }
                 yield return null;
             }
             var n = Time.frameCount - f0;

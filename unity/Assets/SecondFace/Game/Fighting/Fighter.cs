@@ -157,6 +157,8 @@ namespace SecondFace.Game.Fighting
         public bool Deferring => _queue.Any;
         /// <summary>(Q2) A play the battle ordered is waiting for its turn: the body has not shown yet what already happened to it.</summary>
         public bool OwesOrdered => _queue.HasOrdered;
+        /// <summary>How many whole-body plays it has begun: who waits for a row of them sees by it that the row gets on.</summary>
+        public int Begun => _plays;
         /// <summary>The battle's play the whole-body play now asked (or under way) is, null for one of the view's own.</summary>
         public AppliedPlay Ordered { get; private set; }
         /// <summary>Told each of the battle's plays that will not be played after all (a walk, a release or a get-up came first), and by what:

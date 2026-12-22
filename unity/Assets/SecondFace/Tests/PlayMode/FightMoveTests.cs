@@ -841,6 +841,11 @@ namespace SecondFace.Tests
             Assert.That(bad, Is.Empty, string.Join("\n", bad));
         }
 
+        /// <summary>Three men of the fight on their feet, enemies first, the one acting left out: those whose slips to either side the battle can
+        /// order (a woman's one dodge, the duck, does not move her).</summary>
+        private static List<BattleUnit> ThreeMen(Combat c) => c.Battle.Units.Where(x => x.Alive && !x.Female && x != c.Battle.Current && x.C.Stance is null or "stand" or "")
+            .OrderByDescending(x => x.Hostile).Take(3).ToList();
+
         /// <summary>Blows that miss one body faster than it can dodge them: every dodge the battle ordered begins once, in order, each from the
         /// end of the one before; and whoever falls just then falls once they are over, not after the bound. (Three blows inside one dodge lost
         /// the second's, PlayQueue: a fall waited 4.0 s for it, and the next play started away from its pending play's end.)</summary>
@@ -857,9 +862,8 @@ namespace SecondFace.Tests
             yield return Wait(1.5f);
             var viewOf = typeof(Combat).GetMethod("ViewOf", Np);
             var bad = new List<string>(); var cases = 0;
-            foreach (var u in b.Units.Where(x => x.Alive && x.Hostile).ToList())
+            foreach (var u in ThreeMen(c))
             {
-                if (cases == 3) break;
                 if (viewOf.Invoke(c, new object[] { u }) is not SecondFace.Game.Fighting.AnimatedUnitView v || v.Fighter == null || v.Body == null) continue;
                 var f = v.Fighter; var body = v.Body; var who = u.C.Id;
                 var tRest = Time.realtimeSinceStartup;
@@ -886,16 +890,17 @@ namespace SecondFace.Tests
                     var t = Time.time;
                     if (fall) { u.C.Sheet.Hp = 0; v.OnFall(body.position + body.forward); }
                     while (Time.time - t < 12f && ended.Count < 3) yield return null;
-                    if (fall) { while (Time.time - t < 12f && f.Current != null) yield return null; falls.Add(Time.time - t); }
+                    t = Time.time;
+                    if (fall) { while (Time.time - t < 6f && f.Current != null) yield return null; falls.Add(Time.time - t); }
                     yield return Wait(0.5f);
                 }
                 finally { SecondFace.Game.Fighting.Fighter.AppliedRootStarted -= Begins; c.ShiftTaken -= Ends; }
-                var line = $"{who}: asked {string.Join(" ", asked)}, begun {string.Join(" ", begun)}, ended {string.Join(" ", ended)}{(fall ? $", down {falls[0]:0.0} s after the last blow" : "")}";
+                var line = $"{who}: asked {string.Join(" ", asked)}, begun {string.Join(" ", begun)}, ended {string.Join(" ", ended)}{(fall ? $", falling {falls[0]:0.0} s after the last dodge" : "")}";
                 Debug.Log("Dodges: " + line);
                 if (!begun.SequenceEqual(asked) || !ended.SequenceEqual(asked)) bad.Add(line);
                 if (SecondFace.Game.Fighting.AnimatedUnitView.Unplayed != unplayed) bad.Add($"{line}: {SecondFace.Game.Fighting.AnimatedUnitView.Unplayed - unplayed} never played");
                 if (c.MisChained != mis) bad.Add($"{line}: {c.MisChained - mis} started away from the end of the one before");
-                if (SecondFace.Game.Fighting.AnimatedUnitView.FallsAtBound != atBound || fall && falls[0] >= SecondFace.Game.Fighting.Fighter.DeferBound) bad.Add($"{line}: the fall waited out the bound");
+                if (SecondFace.Game.Fighting.AnimatedUnitView.FallsAtBound != atBound || fall && falls[0] >= 1f) bad.Add($"{line}: the fall waited out the bound");
             }
             Assert.That(cases, Is.EqualTo(3), "three bodies struck at" + (bad.Count > 0 ? ": " + string.Join("; ", bad) : ""));
             Assert.That(bad, Is.Empty, string.Join("\n", bad));
