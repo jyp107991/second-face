@@ -356,6 +356,7 @@ namespace SecondFace.Game.Play
                 Input = gameObject.AddComponent<TouchInput>();
                 Input.Rig = Rig; Input.Camera = Stage.Camera;
                 Input.Tapped += OnTapped;
+                Input.GroundHeld += at => { if (Wayfinder.Mark(this, at)) Said?.Invoke(Strings.Get("hud.marked")); };
             }
             Input.Walker = Walker;
             if (Combat == null)
@@ -1273,7 +1274,7 @@ namespace SecondFace.Game.Play
             var runner = new DialogueRunner(def, Game, Quests);
             if (runner.Ended) return false;
             _speaking = null;
-            var panel = new DialoguePanel(runner, _ => talk.Name);
+            var panel = new DialoguePanel(runner, _ => talk.Name) { Thing = true };
             TimeFollows(panel);
             Conversation = ui.Open(panel);
             return true;
@@ -1459,7 +1460,7 @@ namespace SecondFace.Game.Play
             var face = who.GetComponentInChildren<Animator>() != null ? who.gameObject : null;
             var panel = new DialoguePanel(runner,
                 id => Registry.Npcs.TryGetValue(id, out var n) && !string.IsNullOrEmpty(n.Name) ? n.Name : who.Title,
-                id => id == who.Id && face != null ? Portraits.Of(face) : null);
+                id => id == who.Id && face != null ? FacePictures.Of(face) : null);
             // the conversation view (CLAUDE.md §2, overhead always): the game view eases closer over the two of them and
             // stays there, line after line; no cuts, never eye level
             if (Stage.Camera != null && Walker != null)
@@ -1483,7 +1484,7 @@ namespace SecondFace.Game.Play
             Trade = ui.Open(new BarterScreen(new BarterModel
             {
                 Game = Game, MerchantId = npc.Id, Def = npc.Merchant, Name = string.IsNullOrEmpty(npc.Name) ? who.Title : npc.Name,
-                Settlement = string.IsNullOrEmpty(npc.Settlement) ? "shale" : npc.Settlement, Face = face != null ? Portraits.Of(face) : null,
+                Settlement = string.IsNullOrEmpty(npc.Settlement) ? "shale" : npc.Settlement, Face = face != null ? FacePictures.Of(face) : null,
             }));
             return true;
         }
@@ -1511,7 +1512,7 @@ namespace SecondFace.Game.Play
             var screen = ui.Open(new SurgeryScreen(new SurgeryModel
             {
                 Game = Game, SurgeonId = npc.Id, Def = npc, Name = string.IsNullOrEmpty(npc.Name) ? who.Title : npc.Name,
-                Face = face != null ? Portraits.Of(face) : null,
+                Face = face != null ? FacePictures.Of(face) : null,
                 Now = ClockNow, Then = ClockTo,
                 Said = line => Said?.Invoke(line),
             }));
@@ -1555,7 +1556,7 @@ namespace SecondFace.Game.Play
             _with = who;
             var screen = ui.Open(new DustScreen(new DustModel
             {
-                Game = Game, Npc = npc, Name = name, Face = face != null ? Portraits.Of(face) : null, Terms = terms, Host = Quests,
+                Game = Game, Npc = npc, Name = name, Face = face != null ? FacePictures.Of(face) : null, Terms = terms, Host = Quests,
                 Said = line => Said?.Invoke(line),
                 Settled = () => Quests.Update(),
             }));

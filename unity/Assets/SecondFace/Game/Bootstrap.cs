@@ -622,7 +622,7 @@ namespace SecondFace.Game
             _hudState.Place = PlaceName(g.LocationId);
             // the player's own face in the party strip (a letter stood there, T36), drawn once a walker
             var me = Walkabout.Walker.gameObject;
-            if (_hudFace != me && _hudState.Party.Count > 0) { _hudFace = me; _hudState.Party[0].Portrait = SecondFace.Game.People.Portraits.Of(me); }
+            if (_hudFace != me && _hudState.Party.Count > 0) { _hudFace = me; _hudState.Party[0].Portrait = Play.FacePictures.Of(me); }
             Members(g);
             var tracked = SecondFace.Core.World.Notebook.Tracked(g, Registry.Quests);
             var page = tracked == null ? null : SecondFace.Core.World.Notebook.Quests(g, Registry.Quests).Find(e => e.Id == tracked);
@@ -632,6 +632,7 @@ namespace SecondFace.Game
             var aim = Wayfinder.Place(Walkabout, next?.At);
             _hudState.Where = aim == null || aim == g.LocationId ? null : PlaceName(aim);
             _hudState.Bearing = Wayfinder.Bearing(Walkabout, next?.At);
+            _hudState.Mark = Wayfinder.Marked(Walkabout);
             _hudState.Clock = $"{(int)(minutes % 1440 / 60):00}:{(int)(minutes % 60):00}";
             _hud.Show(_hudState);
         }
@@ -712,7 +713,7 @@ namespace SecondFace.Game
                 m.MaxHp = save.Sheet != null ? System.Math.Max(1, SecondFace.Core.Stats.Sheet.Derived(save.Sheet).MaxHp) : 1;
                 // (drawn once for each body: a portrait is cached by the body it is of)
                 var body = Walkabout.Party != null ? Walkabout.Party.Of(id) : null;
-                m.Portrait = body != null ? SecondFace.Game.People.Portraits.Of(body.gameObject) : null;
+                m.Portrait = body != null ? Play.FacePictures.Of(body.gameObject) : null;
             }
         }
 
@@ -786,6 +787,8 @@ namespace SecondFace.Game
                 Heading = Mathf.Atan2(face.x, face.z) * Mathf.Rad2Deg,
                 Plan = to => Journey.Plan(g, Registry.WorldMap, layout, from, to, hour),
                 Travel = to => TravelTo(from, to),
+                Mark = g.Mark is { Length: 2 } m ? new Vector2(m[0], m[1]) : null,
+                Marked = to => { Walkabout.Game.Mark = to is { } t ? new[] { t.x, t.y } : null; _hudNext = 0f; },
             }));
         }
 

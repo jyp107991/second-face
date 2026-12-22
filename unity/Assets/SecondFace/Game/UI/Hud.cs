@@ -71,7 +71,7 @@ namespace SecondFace.Game.UI
             var column = new VisualElement { name = "hud-column", pickingMode = PickingMode.Ignore };
             column.AddToClassList("sf-hud__column");
             column.Add(Objective);
-            Place = new PlaceCard(column);
+            Place = new PlaceCard(column, () => Party.childCount > 0 && Party.worldBound.height > 0f ? Party.worldBound.yMin : ui.Root.worldBound.yMax);
             area.Add(column);
 
             Compass = new Compass();
@@ -102,7 +102,7 @@ namespace SecondFace.Game.UI
             Eye.style.display = DisplayStyle.None;
             area.Add(Eye);
 
-            Bark = new BarkLabel(ui, area);
+            Bark = new BarkLabel(ui, area, () => new[] { Objective, Place.Root, Compass, MenuButton, _note, Eye, Party, _actions });
 
             Party = new VisualElement { name = "hud-party", pickingMode = PickingMode.Ignore };
             Party.AddToClassList("sf-hud__party");
@@ -170,7 +170,9 @@ namespace SecondFace.Game.UI
         public void Watched(bool sneaking, double awareness)
         {
             SneakButton.EnableInClassList("sf-hud__action--on", sneaking);
-            var show = !Fight && (sneaking || awareness >= 0.05);
+            // (only while sneaking: a town sees who walks through it all day long, and an eye that burns red for that says nothing;
+            // whose a thing is and who is watching stands on its page before anything is taken)
+            var show = !Fight && sneaking;
             Eye.style.display = show ? DisplayStyle.Flex : DisplayStyle.None;
             if (!show) return;
             _eyeFill.style.width = Length.Percent((float)Math.Clamp(awareness, 0, 1) * 100f);
@@ -218,6 +220,7 @@ namespace SecondFace.Game.UI
             _line.text = !string.IsNullOrEmpty(s.Objective) ? s.Objective : string.IsNullOrEmpty(s.Quest) ? Strings.Get("hud.quiet") : "";
             _line.style.display = _line.text.Length > 0 ? DisplayStyle.Flex : DisplayStyle.None;
             Compass.Pin = s.Bearing;
+            Compass.Mark = s.Mark;
             while (_members.Count < s.Party.Count) _members.Add(NewMember());
             for (var i = 0; i < _members.Count; i++)
             {
