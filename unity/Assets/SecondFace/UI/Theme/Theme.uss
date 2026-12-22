@@ -457,7 +457,7 @@
 .sf-dialogue__below { position: absolute; left: 0; right: 0; bottom: 0; height: 64px; align-items: center; justify-content: flex-end; }
 .sf-dialogue__more {
     width: 128px;
-    height: 48px;
+    height: 60px;
     min-width: 0;
     min-height: 0;
     margin: 0;
@@ -563,7 +563,8 @@
     min-height: 72px;
 }
 .sf-notebook__tab {
-    min-height: 64px;
+    min-height: 72px;
+    min-width: 72px;
     margin: 0 8px 0 0;
     padding: 0 14px;
     border-width: 0;
@@ -1011,7 +1012,7 @@
 .sf-barter__line--sell .sf-barter__line-dir { color: #9DB38F; }
 .sf-barter__less {
     min-width: 72px;
-    min-height: 64px;
+    min-height: 72px;
     width: 72px;
     padding: 0;
     font-size: var(--fs-30);
@@ -1093,7 +1094,7 @@
     border-color: var(--paper-edge);
 }
 .sf-creation__tab {
-    min-height: 64px;
+    min-height: 72px;
     margin: 0 4px 0 0;
     padding: 0 12px;
     border-width: 0;
@@ -1150,7 +1151,7 @@
     white-space: normal;
 }
 .sf-creation__choice-sub { font-size: var(--fs-20); color: var(--pencil); white-space: normal; margin-top: 2px; -unity-text-align: upper-left; }
-.sf-creation__chip { min-height: 56px; min-width: 0; padding: 4px 12px; margin: 0 8px 8px 0; }
+.sf-creation__chip { min-height: 72px; min-width: 72px; padding: 4px 12px; margin: 0 8px 8px 0; }
 .sf-creation__chip.sf-creation__choice--on { padding: 3px 11px; }
 .sf-creation__action { margin: 0 10px 10px 0; }
 .sf-creation__begin { min-width: 260px; background-color: var(--ochre); color: var(--ink); }
@@ -1188,15 +1189,15 @@
 }
 .sf-creation__swatches { margin-bottom: 4px; }
 .sf-creation__swatch {
-    width: 64px;
-    height: 64px;
-    min-width: 64px;
-    min-height: 64px;
+    width: 72px;
+    height: 72px;
+    min-width: 72px;
+    min-height: 72px;
     margin: 0 10px 8px 0;
     padding: 0;
     border-width: 2px;
     border-color: rgba(36, 32, 27, 0.25);
-    border-radius: 32px;
+    border-radius: 36px;
 }
 .sf-creation__swatch--on { border-width: 4px; border-color: var(--ochre); }
 .sf-creation__attr { flex-direction: row; align-items: center; flex-wrap: nowrap; min-height: 80px; border-bottom-width: 1px; border-color: rgba(201, 185, 148, 0.6); }
@@ -1484,8 +1485,8 @@
 .sf-photo__scroll .unity-scroll-view__content-container > * { flex-shrink: 0; }
 .sf-photo__chips { flex-direction: row; flex-wrap: wrap; flex-shrink: 0; }
 .sf-photo__chip {
-    min-height: 52px;
-    min-width: 0;
+    min-height: 66px;
+    min-width: 66px;
     margin: 0 6px 6px 0;
     padding: 0 12px;
     border-width: 2px;
