@@ -8,7 +8,7 @@ namespace SecondFace.Game.Play
     /// <summary>
     /// Where the tracked objective is met, for the compass, the HUD and the map: the place that holds its map, and once the player
     /// is there, the person its words name. A place the player does not know of yet is not pointed at (finding it is the quest),
-    /// nor is anything inside the place but a person who stands there.
+    /// nor is anything inside the place but a person who stands there, or a thing its words name.
     /// </summary>
     public static class Wayfinder
     {
@@ -35,8 +35,9 @@ namespace SecondFace.Game.Play
             else
             {
                 var p = at.Npc != null ? w.People?.Of(at.Npc) : null;
-                if (p == null || p.Inside || !p.gameObject.activeInHierarchy) return null;
-                to = WorldOrigin.ToWorld(p.transform.position);
+                if (p != null && !p.Inside && p.gameObject.activeInHierarchy) to = WorldOrigin.ToWorld(p.transform.position);
+                else if (at.Thing != null && w.Thing(at.Map, at.Thing) is { } thing) to = WorldOrigin.ToWorld(thing.transform.position);
+                else return null;
             }
             float x = to.x - from.x, z = to.z - from.z;
             return x * x + z * z < 4f ? null : Mathf.Repeat(Mathf.Atan2(x, z) * Mathf.Rad2Deg, 360f);

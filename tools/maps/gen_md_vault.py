@@ -197,7 +197,7 @@ md_vault = {
          'effects': [{'event': 'dialogue', 'data': {'tree': 'd_a3_ledger', 'name': 'Ledger'}}]},
         # B6r: the wardens drawn on under the dark Spire, all down (or the player beaten on the stair): the climax goes on
         {'id': 'a3_vault_after', 'x': 1, 'y': 1, 'w': 46, 'h': 29,
-         'if': ALL(VAULT_FIGHTING, ANY(ALL(*[{'dead': d} for d, *_ in VAULT_WARDENS]), F('a3_vault_beaten'))),
+         'if': ALL(VAULT_FIGHTING, ANY(ALL(*[{'out': d} for d, *_ in VAULT_WARDENS]), F('a3_vault_beaten'))),
          'effects': [{'event': 'dialogue', 'data': {'tree': 'd_a3_end_unwritten', 'name': 'The core'}}]},
     ],
     'ambience': {'indoor': True, 'fogColor': 'hex:0x161a1e', 'fogDensity': 0.016, 'dust': 0.14, 'ambient': {'color': 'hex:0xa8bccc', 'intensity': 0.75}, 'grade': 0.28, 'mood': 'grim', 'sound': 'hum'},

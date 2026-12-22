@@ -874,16 +874,16 @@ export const md_vault: MapDef = {
               {
                 all: [
                   {
-                    dead: "npc_a3_g19"
+                    out: "npc_a3_g19"
                   },
                   {
-                    dead: "npc_a3_g20"
+                    out: "npc_a3_g20"
                   },
                   {
-                    dead: "npc_a3_g21"
+                    out: "npc_a3_g21"
                   },
                   {
-                    dead: "npc_a3_g22"
+                    out: "npc_a3_g22"
                   }
                 ]
               },

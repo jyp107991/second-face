@@ -4143,6 +4143,26 @@ MonoBehaviour:
     m_Key: settings.look_note
     m_Metadata:
       m_Items: []
+  - m_Id: 6961751300358540
+    m_Key: hud.saved_as
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358541
+    m_Key: saves.before_fight
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358542
+    m_Key: fell.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358543
+    m_Key: fell.again
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358544
+    m_Key: fell.settings
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

@@ -1,13 +1,14 @@
 // Where a quest's objective is met, worked out from the content: whoever or whatever settles its condition (the conversation that
 // sets the flag, the thing that holds the item, the person who dies), and the map they are on. The compass and the map point
-// there. What is shown never says more than the objective does: a person is marked only when its words name them, otherwise
+// there. What is shown never says more than the objective does: a person or a thing is marked only when its words name them, otherwise
 // only the place; and nothing is marked where several places could settle it (then it is the player's to find out).
 import type { QuestDef } from '../../src/engine/quest/quest';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
-export interface Whither { map: string; npc?: string }
+/** `thing`: one of the map's things to look at (`talk`) or to open (`containers`), by its key. */
+export interface Whither { map: string; npc?: string; thing?: string }
 interface Content { quests: Record<string, QuestDef>; dialogues: Record<string, any>; npcs: Record<string, any>; maps: Record<string, any> }
-interface Writer { map: string; npc?: string }
+interface Writer { map: string; npc?: string; thing?: string }
 
 const key = (kind: string, id: unknown) => `${kind}:${String(id)}`;
 
@@ -45,7 +46,7 @@ export function writersOf(c: Content): Map<string, Writer[]> {
   const by = new Map<string, Writer[]>();
   const put = (k: string, w: Writer) => {
     const l = by.get(k) ?? [];
-    if (!l.some((x) => x.map === w.map && x.npc === w.npc)) l.push(w);
+    if (!l.some((x) => x.map === w.map && x.npc === w.npc && x.thing === w.thing)) l.push(w);
     by.set(k, l);
   };
   const trees = new Map<string, Writer[]>();
@@ -54,25 +55,25 @@ export function writersOf(c: Content): Map<string, Writer[]> {
     for (const p of m.npcs ?? []) {
       const def = c.npcs[p.def];
       speaks(p.dialogue ?? def?.dialogue, { map, npc: p.def });
-      for (const id of [p.def, p.id]) if (id) { put(key('dead', id), { map, npc: p.def }); put(key('inParty', id), { map, npc: p.def }); }
+      for (const id of [p.def, p.id]) if (id) { put(key('dead', id), { map, npc: p.def }); put(key('out', id), { map, npc: p.def }); put(key('inParty', id), { map, npc: p.def }); }
       const own = new Set<string>();
       writes(def?.beaten, own);
       for (const [i] of def?.inventory ?? []) own.add(key('item', i));
       for (const i of def?.equip ?? []) own.add(key('item', i));
       for (const k of own) put(k, { map, npc: p.def });
     }
-    for (const t of Object.values(m.talk ?? {}) as any[]) speaks(t.dialogue, { map });
+    for (const [thing, t] of Object.entries(m.talk ?? {}) as any[]) speaks(t.dialogue, { map, thing });
     for (const t of m.triggers ?? []) {
       const own = new Set<string>();
       writes(t.effects, own);
       for (const k of own) put(k, { map });
       for (const e of t.effects ?? []) if (e.event === 'talk') { const p = (m.npcs ?? []).find((n: any) => n.def === e.data?.npc || n.id === e.data?.npc); if (p) speaks(e.data?.dialogue ?? p.dialogue ?? c.npcs[p.def]?.dialogue, { map, npc: p.def }); }
     }
-    for (const b of Object.values(m.containers ?? {}) as any[]) {
+    for (const [thing, b] of Object.entries(m.containers ?? {}) as any[]) {
       const own = new Set<string>();
       writes(b.effects, own);
       for (const [i] of b.items ?? []) own.add(key('item', i));
-      for (const k of own) put(k, { map });
+      for (const k of own) put(k, { map, thing });
     }
   }
   for (const [id, tree] of Object.entries(c.dialogues)) {
@@ -91,7 +92,7 @@ function settle(cond: any, by: Map<string, Writer[]>, maps: Record<string, any>)
   // (being there is the place's own to settle, whoever else may note that the player has been)
   const seen = typeof cond.flag === 'string' && cond.flag.startsWith('visited_') ? cond.flag.slice(8) : cond.at;
   if (typeof seen === 'string') return maps[seen] ? [{ map: seen }] : null;
-  for (const k of ['flag', 'knows', 'lead', 'item', 'dead', 'inParty']) if (typeof cond[k] === 'string') return by.get(key(k, cond[k])) ?? null;
+  for (const k of ['flag', 'knows', 'lead', 'item', 'dead', 'out', 'inParty']) if (typeof cond[k] === 'string') return by.get(key(k, cond[k])) ?? null;
   return null;
 }
 
@@ -102,6 +103,16 @@ export function names(text: string, npc: any): boolean {
   const words = String(npc.name).split(/[\s"“”()]+/).filter((w: string) => w.length > 2 && !TITLES.has(w.toLowerCase()));
   return words.some((w: string) => new RegExp(`(^|[^\\p{L}])${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}($|[^\\p{L}])`, 'u').test(text));
 }
+
+/** The words of a thing's name that say which thing it is (not how, whose way or what kind). */
+const PLAIN = new Set(['the', 'long', 'night', 'old', 'and', 'for', 'with', 'your', 'box', 'crate', 'locker', 'shelf', 'chest', 'case', 'knock']);
+/** How many of a thing's own words an objective uses ("the hatch" for the drop-hatch, "the windpump"). */
+export function saysThing(text: string, name: unknown): number {
+  if (typeof name !== 'string') return 0;
+  const said = new Set(text.toLowerCase().split(/[^\p{L}]+/u));
+  return new Set(name.toLowerCase().split(/[^\p{L}]+/u).filter((w) => w.length > 2 && !PLAIN.has(w) && said.has(w))).size;
+}
+const thingName = (m: any, thing: string): unknown => m?.talk?.[thing]?.name ?? m?.containers?.[thing]?.name;
 
 /** A place's name in an objective's words, whole. */
 function saysPlace(text: string, place: unknown): boolean {
@@ -132,7 +143,13 @@ export function whither(c: Content): Map<string, Whither> {
     if (named.length === 1) { const id = (named[0] as any).id; out.set(at, { map: w!.find((x) => x.npc === id)!.map, npc: id }); continue; }
     if (!w) continue;
     const maps = [...new Set(w.map((x) => x.map))];
-    if (maps.length === 1) { out.set(at, { map: maps[0] }); continue; }
+    if (maps.length === 1) {
+      const m = c.maps[maps[0]];
+      const things = [...new Set(w.filter((x) => x.thing).map((x) => x.thing!))].map((t) => ({ t, n: saysThing(o.text, thingName(m, t)) })).filter((x) => x.n > 0).sort((a, b) => b.n - a.n);
+      const one = things.length > 0 && (things.length === 1 || things[0].n > things[1].n) ? things[0].t : null;
+      out.set(at, one ? { map: maps[0], thing: one } : { map: maps[0] });
+      continue;
+    }
     // several could settle it, and its words name one of them
     const said = maps.filter((m) => saysPlace(o.text, c.maps[m]?.name));
     if (said.length === 1) out.set(at, { map: said[0] });
@@ -157,6 +174,7 @@ export function validatePlaces(c: Content, nowhere: Record<string, string> = NOW
       const m = c.maps[o.at.map];
       if (!m) out.push(`objective ${id}: no map "${o.at.map}"`);
       else if (o.at.npc && !(m.npcs ?? []).some((n: any) => n.def === o.at!.npc)) out.push(`objective ${id}: "${o.at.npc}" is not on ${o.at.map}`);
+      if (m && o.at.thing && !m.talk?.[o.at.thing] && !m.containers?.[o.at.thing]) out.push(`objective ${id}: no thing "${o.at.thing}" on ${o.at.map}`);
       if (o.at.npc && c.npcs[o.at.npc] && !names(o.text, c.npcs[o.at.npc])) out.push(`objective ${id}: marks ${o.at.npc}, whom its words do not name`);
     }
     if (!q.critical || o.optional || o.hidden) continue;

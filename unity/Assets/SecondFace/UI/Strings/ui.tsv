@@ -18,6 +18,9 @@ pause.load	Load
 pause.settings	Settings
 pause.quit	To the title
 pause.photo	Photo mode
+fell.title	You went down
+fell.again	Before the fight
+fell.settings	How hard a fight is
 photo.title	Photo
 photo.hour	Light
 photo.face	Face
@@ -45,6 +48,7 @@ photo.done	Done
 photo.taken	Kept with your photographs.
 photo.not_taken	That one did not keep.
 hud.saved	Saved.
+hud.saved_as	Saved: {0}
 hud.not_saved	Not saved.
 hud.no_quicksave	No quicksave yet.
 menu.back	Back
@@ -100,6 +104,7 @@ saves.minutes	{0} min
 saves.auto	Autosave
 saves.quick	Quicksave
 saves.story	Kept by the story
+saves.before_fight	Before the fight
 saves.finished	The end
 saves.slot	Slot {0}
 saves.overwrite	Save over {0}? What it holds now will be gone.
@@ -122,7 +127,12 @@ verb.give	Give
 verb.attack	Attack
 verb.open	Open
 verb.go	Go through
-way.shut	It is shut.
+way.shut.door	The door is shut fast, and nothing on this side will move it.
+way.shut.hatch	The hatch is dogged shut. It will not lift.
+way.shut.gate	The gate is barred. It opens for people it has been told about.
+way.shut.tunnel	The way down is blocked. Nobody goes through it as it stands.
+way.shut.stair	The stair is closed off at its foot.
+way.shut.road	The road is closed to you for now.
 loot.take_all	Take all
 loot.steal_all	Steal all
 loot.whose	{0}'s

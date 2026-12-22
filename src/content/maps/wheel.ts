@@ -390,7 +390,7 @@ export const wheel: MapDef = {
     },
     ring_b_sit: {
       x: 24,
-      y: 20
+      y: 19
     },
     ring_c_lean: {
       x: 15,

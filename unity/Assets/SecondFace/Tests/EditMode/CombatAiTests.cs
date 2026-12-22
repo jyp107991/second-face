@@ -166,6 +166,23 @@ namespace SecondFace.Tests
             Assert.That(b.Ai.LastOptions.Any(o => o.Kind == "shout" || o.Kind == "capture"), Is.False);
         }
 
+        /// <summary>Somebody whose end the story tells as a death gives no quarter and asks none: broken and nearly dead, the same raider
+        /// beside them gives up or runs, and they do not.</summary>
+        [Test]
+        public void WhoGivesNoQuarterNeverBreaks()
+        {
+            var g = new GridField(40, 20);
+            var r = Arena.Unit("r", 10.5, 10.5, true, "w_pistol9", "a_9mm", archetype: Archetypes.Raider);
+            var l = Arena.Unit("l", 10.5, 14.5, true, "w_pistol9", "a_9mm", archetype: Archetypes.Raider);
+            foreach (var u in new[] { r, l }) { u.C.Morale = 0; u.C.Sheet.Hp = 1; }
+            l.C.NoQuarter = true;
+            var e = Arena.Unit("e", 24.5, 12.5, false, "w_pistol9", "a_9mm", player: true);
+            var b = Start(g, 10, r, l, e);
+            Assert.That(b.Choose(r).Kind, Is.EqualTo("flee").Or.EqualTo("surrender"), "the raider breaks");
+            b.Choose(l);
+            Assert.That(b.Ai.LastOptions.Any(o => o.Kind == "flee" || o.Kind == "surrender"), Is.False, "and the one who gives no quarter does not");
+        }
+
         [Test]
         public void MachinesNeverBreakAndAnimalsRunWhenHurtAndUseNoTools()
         {

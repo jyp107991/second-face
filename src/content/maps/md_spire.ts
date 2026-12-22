@@ -799,6 +799,8 @@ export const md_spire: MapDef = {
         spawn: "stair_top"
       },
       label: "The stair: ninety-one landings up",
+      kind: "stair",
+      shut: "The porter's desk stands across the foot of the stair. Nobody goes up without a slip, or a name the lens knows.",
       if: {
         flag: "ar_up"
       }
@@ -3044,13 +3046,13 @@ export const md_spire: MapDef = {
               {
                 all: [
                   {
-                    dead: "npc_a3_g23"
+                    out: "npc_a3_g23"
                   },
                   {
-                    dead: "npc_a3_g24"
+                    out: "npc_a3_g24"
                   },
                   {
-                    dead: "npc_a3_g25"
+                    out: "npc_a3_g25"
                   }
                 ]
               },

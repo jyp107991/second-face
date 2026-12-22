@@ -236,7 +236,7 @@ A3_ENDS_TRIGGERS = [
      'effects': [{'event': 'dialogue', 'data': {'tree': 'd_a3_end_concern', 'name': 'The close'}}]},
     # the house's men fought at dawn: the morning goes on once they are down, or once they have left the player on the steps
     {'id': 'a3_sky_after', 'x': 1, 'y': 16, 'w': 62, 'h': 38,
-     'if': ALL(F('a3_sky_fight'), NOT(F('ep_sky')), ANY(ALL(*[{'dead': d} for d, *_ in SKY_GUARDS]), F('a3_sky_beaten'))),
+     'if': ALL(F('a3_sky_fight'), NOT(F('ep_sky')), ANY(ALL(*[{'out': d} for d, *_ in SKY_GUARDS]), F('a3_sky_beaten'))),
      'effects': [{'event': 'dialogue', 'data': {'tree': 'd_a3_end_opensky', 'name': 'The close'}}]},
 ]
 
@@ -266,7 +266,7 @@ md_spire = {
     ],
     'exits': [
         {'x': 30, 'y': H - 1, 'w': 4, 'h': 1, 'to': {'location': 'md_precinct', 'spawn': 'from_spire'}, 'label': 'The lane south, to the Precinct'},
-        {'x': 58, 'y': 7, 'w': 2, 'h': 1, 'to': {'location': 'md_spire_top', 'spawn': 'stair_top'}, 'label': 'The stair: ninety-one landings up', 'if': {'flag': 'ar_up'}},
+        {'x': 58, 'y': 7, 'w': 2, 'h': 1, 'to': {'location': 'md_spire_top', 'spawn': 'stair_top'}, 'label': 'The stair: ninety-one landings up', 'kind': 'stair', 'shut': 'The porter\'s desk stands across the foot of the stair. Nobody goes up without a slip, or a name the lens knows.', 'if': {'flag': 'ar_up'}},
     ],
     'talk': {
         'ar_doors': {'dialogue': 'd_ar_doors', 'name': 'The great doors'},

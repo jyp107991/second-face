@@ -2814,13 +2814,13 @@ export const openfield: MapDef = {
                   {
                     all: [
                       {
-                        dead: "npc_ln_r1"
+                        out: "npc_ln_r1"
                       },
                       {
-                        dead: "npc_ln_r2"
+                        out: "npc_ln_r2"
                       },
                       {
-                        dead: "npc_ln_r3"
+                        out: "npc_ln_r3"
                       }
                     ]
                   }
@@ -2834,13 +2834,13 @@ export const openfield: MapDef = {
                   {
                     all: [
                       {
-                        dead: "npc_ln_w1"
+                        out: "npc_ln_w1"
                       },
                       {
-                        dead: "npc_ln_w2"
+                        out: "npc_ln_w2"
                       },
                       {
-                        dead: "npc_ln_w3"
+                        out: "npc_ln_w3"
                       }
                     ]
                   }

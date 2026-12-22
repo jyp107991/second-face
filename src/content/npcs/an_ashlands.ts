@@ -61,7 +61,7 @@ export const ASHLANDS_NPCS: NpcDef[] = [
   },
   {
     // the Concern's contractor: a Skirts man with a contract, a good coat and a work order
-    id: 'npc_an_07', name: 'Benedikt Sorlie', look: { seed: 5807, frame: 'broad', age: 49, ancestry: 'north_european', over: { hair: { style: 'cut_crop', color: 0x6a5a48 }, facialHair: 'stubble_light', weathering: 0.35 } }, role: 'corp',
+    id: 'npc_an_07', name: 'Benedikt Sorlie', noQuarter: true, look: { seed: 5807, frame: 'broad', age: 49, ancestry: 'north_european', over: { hair: { style: 'cut_crop', color: 0x6a5a48 }, facialHair: 'stubble_light', weathering: 0.35 } }, role: 'corp',
     level: 6, team: 'concern', settlement: 'spindle', faction: 'concern', hostileIf: { flag: 'an_sorlie_fight' }, courage: 50, dialogue: 'd_an_sorlie', attrs: { wits: 8, presence: 7 }, skills: { barter: 55, speech: 50, science: 45, firearms: 35 }, tolls: 300,
     equip: ['w_pistol9'], inventory: [['a_9mm', 12]],
     schedule: [{ from: 7, to: 22, spot: 'sorlie', activity: 'work' }, sleep('sorlie_sleep', 22, 7)],

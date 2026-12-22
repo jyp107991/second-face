@@ -55,13 +55,67 @@ namespace SecondFace.Game.UI
             return root;
         }
 
-        private static Button Choice(VisualElement into, string name, string key, Action act)
+        internal static Button Choice(VisualElement into, string name, string key, Action act)
         {
             var b = new Button(act) { name = name, text = Strings.Get(key) };
             b.AddToClassList("sf-pause__choice");
             into.Add(b);
             return b;
         }
+
+        protected internal override void Shown()
+        {
+            _timeScale = Time.timeScale > 0f ? Time.timeScale : 1f;
+            Time.timeScale = 0f;
+        }
+
+        protected internal override void Hidden() => Time.timeScale = _timeScale;
+    }
+
+    /// <summary>What a lost fight leaves to choose (null: not to be had).</summary>
+    public sealed class FellModel
+    {
+        public string Line;
+        public Action Again, Load, Settings, Quit;
+    }
+
+    /// <summary>A fight lost: the world stops where the player fell, and they choose: the moment before the fight, another save, how hard
+    /// fights are, the title. There is no going back to a game that is over.</summary>
+    public sealed class FellScreen : UIScreen
+    {
+        private readonly FellModel _m;
+        private float _timeScale = 1f;
+
+        public FellScreen(FellModel model) { _m = model; }
+
+        public override bool Opaque => false;
+        public override bool HidesHud => true;
+
+        protected internal override VisualElement Build()
+        {
+            var root = new VisualElement();
+            root.AddToClassList("sf-pause");
+            root.AddToClassList(UIService.SafeClass);
+            var column = new VisualElement();
+            column.AddToClassList("sf-pause__column");
+            root.Add(column);
+            void Says(string text, string style)
+            {
+                if (string.IsNullOrEmpty(text)) return;
+                var l = new Label(text) { pickingMode = PickingMode.Ignore };
+                l.AddToClassList(style);
+                column.Add(l);
+            }
+            Says(Strings.Get("fell.title"), "sf-pause__title");
+            Says(_m.Line, "sf-pause__line");
+            if (_m.Again != null) PauseScreen.Choice(column, "fell-again", "fell.again", () => _m.Again());
+            PauseScreen.Choice(column, "fell-load", "pause.load", () => _m.Load?.Invoke()).SetEnabled(_m.Load != null);
+            PauseScreen.Choice(column, "fell-settings", "fell.settings", () => _m.Settings?.Invoke());
+            PauseScreen.Choice(column, "fell-quit", "pause.quit", () => _m.Quit?.Invoke());
+            return root;
+        }
+
+        protected internal override bool Back() => false;
 
         protected internal override void Shown()
         {

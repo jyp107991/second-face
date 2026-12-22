@@ -75,6 +75,7 @@ namespace SecondFace.Tests
         [UnityTest, Timeout(1200000)]
         public IEnumerator TheOpeningPlaysAtHome()
         {
+            using var heard = new StoryErrors();
             Bootstrap boot = null;
             yield return NewGame(b => boot = b, Capture: true);
             var walk = boot.Walkabout;
@@ -206,6 +207,7 @@ namespace SecondFace.Tests
             yield return Wait(0.3f);
             Assert.That(UIService.Instance.Root.Q("combat-hud"), Is.Null, "the fight's HUD is gone after it");
             Assert.That(UIService.Instance.Root.Q("hud-actions").resolvedStyle.display, Is.EqualTo(DisplayStyle.Flex), "the walkabout's buttons are back");
+            heard.None();
         }
     }
 }

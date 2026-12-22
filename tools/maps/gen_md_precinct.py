@@ -160,8 +160,8 @@ md_precinct = {
     'exits': [
         {'x': 0, 'y': 28, 'w': 1, 'h': 4, 'to': {'worldMap': True}, 'label': 'The road out'},
         {'x': 40, 'y': 53, 'w': 2, 'h': 1, 'to': {'location': 'md_sink', 'spawn': 'from_precinct'}, 'label': 'The stair down to the Sink'},
-        {'x': 71, 'y': 27, 'w': 1, 'h': 6, 'to': {'location': 'md_market', 'spawn': 'from_precinct'}, 'label': 'The avenue east, to Old Market', 'if': {'flag': 'md_market_open'}},
-        {'x': 56, 'y': 0, 'w': 2, 'h': 1, 'to': {'location': 'md_spire', 'spawn': 'from_precinct'}, 'label': 'The lane north, to the Spire close', 'if': {'flag': 'md_inside'}},
+        {'x': 71, 'y': 27, 'w': 1, 'h': 6, 'to': {'location': 'md_market', 'spawn': 'from_precinct'}, 'label': 'The avenue east, to Old Market', 'kind': 'gate', 'if': {'flag': 'md_market_open'}},
+        {'x': 56, 'y': 0, 'w': 2, 'h': 1, 'to': {'location': 'md_spire', 'spawn': 'from_precinct'}, 'label': 'The lane north, to the Spire close', 'kind': 'gate', 'if': {'flag': 'md_inside'}},
         {'x': 3, 'y': 0, 'w': 5, 'h': 1, 'to': {'location': 'md_ring', 'spawn': 'from_precinct'}, 'label': 'The gate road north along the Wall, to the Ring'},
         {'x': 3, 'y': H - 1, 'w': 5, 'h': 1, 'to': {'location': 'md_docks', 'spawn': 'from_precinct'}, 'label': 'The river road south along the Wall, to the Docks', 'effects': [{'time': 60}]},
     ],

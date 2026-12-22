@@ -92,7 +92,7 @@ export const d_bw_dagmar: DialogueDef = {
   id: 'd_bw_dagmar', owner: 'npc_bw_01',
   start: [
     { if: { flag: 'bw_fight_rustmouths' }, node: 'fight' },
-    { if: { all: [{ flag: 'lr_fight_gilt' }, { dead: 'npc_bw_08' }, OPEN] }, node: 'held_blood' },
+    { if: { all: [{ flag: 'lr_fight_gilt' }, { out: 'npc_bw_08' }, OPEN] }, node: 'held_blood' },
     { if: { flag: 'bw_turf' }, node: 'after' },
     { if: { flag: 'dagmar_met' }, node: 'again' },
     { node: 'intro' },
@@ -129,7 +129,7 @@ export const d_bw_dagmar: DialogueDef = {
     sit_ok: { text: 'She looks at the warrant for a long moment. "The Crown wants the near end. The Crown always wants the near end." She closes the ledger. "I\'ll sit. Under the mast, where the girl can hear me. Get the boy there, and the white hands. If they come, I come."', effects: [{ set: 'bw_dagmar_sitdown' }, { xp: 40 }], options: [bye] },
     sit_no: { text: '"Sit with the Gilt." She almost laughs. "I\'d sooner sit with the drop."', options: [bye] },
     tithe: { text: '"A hundred, or a haul. Corvo takes both." She looks at your hands. "You\'d be a hauler. Haulers haul. In a year, a mouth, and the tolls are yours to take a cut of. In ten, maybe my hand, if Corvo\'s dead." She says it without weight; Corvo is beside her and does not look up.', effects: [{ learn: 'bw_tithe_heard' }], options: [bye] },
-    held_blood: { text: 'The chain is up and Jax is on the ground beside it and the Gilt have gone back to their fire barrel without him. Solveig Holt has come out of the hall to look, which she does not do. "Held." She says it to the chain. "Blood on it now. That\'s a chain the Gilt will remember." She looks at you. "Mouth. You\'re a mouth now. Take a cut."', effects: [{ set: 'bw_turf', value: 'rustmouths' }, { set: 'bw_held_blood' }, { promote: { faction: 'rustmouths', rank: 'crew' } }, { rep: { faction: 'rustmouths', respect: 15 } }, { rep: { faction: 'gilt', respect: -20, fear: 8 } }, { xp: 150 }, { decision: { id: 'bw_held_blood', text: 'I held the Rustmouths\' chain against the Gilt with blood on it.' } }], interject: [{ companion: WREN, text: '"Their chain," Wren says. "Held with your hands." She looks at the booth, not at you.', effects: [{ approval: { companion: WREN, by: -10 } }] }], options: [bye] },
+    held_blood: { text: [{ if: { dead: 'npc_bw_08' }, text: 'The chain is up and Jax is on the ground beside it and the Gilt have gone back to their fire barrel without him. Solveig Holt has come out of the hall to look, which she does not do. "Held." She says it to the chain. "Blood on it now. That\'s a chain the Gilt will remember." She looks at you. "Mouth. You\'re a mouth now. Take a cut."' }, { text: 'The chain is up and the Gilt have gone back to their fire barrel, and Jax is sitting on the far side of it holding his arm and not looking this way. Solveig Holt has come out of the hall to look, which she does not do. "Held." She says it to the chain. "Blood on it now. That\'s a chain the Gilt will remember." She looks at you. "Mouth. You\'re a mouth now. Take a cut."' }], effects: [{ set: 'bw_turf', value: 'rustmouths' }, { set: 'bw_held_blood' }, { promote: { faction: 'rustmouths', rank: 'crew' } }, { rep: { faction: 'rustmouths', respect: 15 } }, { rep: { faction: 'gilt', respect: -20, fear: 8 } }, { xp: 150 }, { decision: { id: 'bw_held_blood', text: 'I held the Rustmouths\' chain against the Gilt with blood on it.' } }], interject: [{ companion: WREN, text: '"Their chain," Wren says. "Held with your hands." She looks at the booth, not at you.', effects: [{ approval: { companion: WREN, by: -10 } }] }], options: [bye] },
     after: { text: [{ if: { flag: 'bw_turf', eq: 'rustmouths' }, text: '"Held." The ledger is open at the warrant and she has written beside it, in rust-red: HELD. "The Crown\'s paper and our chain. Same as before, with you on it."' }, { if: { flag: 'bw_turf', eq: 'gilt' }, text: 'The hall is quieter. Half the yard is gone. "Gold on my booth." She does not touch the sawn-off. "I\'ve been a union and a mob. I\'ll be a union again. Get out of my hall."' }, { if: { flag: 'bw_turf', eq: 'peace' }, text: '"Split three ways." She says it like a diagnosis. "Two Tolls to stand, and the Pale\'s share goes down a hatch to buy bread for people who hate me. The girl said the Crown takes the near end by the Long Night." She shrugs. "Then we\'ll have been three crews on one chain when it comes. That\'s something."' }, { text: '"Auntie Scrap."' }], options: [bye] },
     fight: { text: 'Nothing.', again: 'The hall door is shut, and there are guns behind it. Nobody is talking.', options: [{ text: '(Nothing.)', exit: true }] },
   },
@@ -182,7 +182,7 @@ export const d_bw_jax: DialogueDef = {
   id: 'd_bw_jax', owner: 'npc_bw_08',
   start: [
     { if: { flag: 'lr_fight_gilt' }, node: 'fight' },
-    { if: { all: [{ flag: 'bw_fight_rustmouths' }, { dead: 'npc_bw_r1' }, { dead: 'npc_bw_r2' }, OPEN] }, node: 'won' },
+    { if: { all: [{ flag: 'bw_fight_rustmouths' }, { out: 'npc_bw_r1' }, { out: 'npc_bw_r2' }, OPEN] }, node: 'won' },
     { if: { flag: 'bw_turf' }, node: 'after' },
     { if: { flag: 'jax_met' }, node: 'again' },
     { node: 'intro' },

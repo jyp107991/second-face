@@ -16,7 +16,7 @@ export const OPENFIELD_NPCS: NpcDef[] = [
     barks: ['The sky keeps no books.', 'Every third row. I have counted them so often the counting is a prayer.', 'Sit. Nobody here will ask you to sing.'],
   },
   {
-    id: 'npc_of_02', name: 'Petra Mason', look: { seed: 7102, frame: 'narrow', age: 29, ancestry: 'north_european', over: { hair: { style: 'cut_pixie', color: 0x6a5a40 }, weathering: 0.5 } }, role: 'pilgrim',
+    id: 'npc_of_02', name: 'Petra Mason', noQuarter: true, look: { seed: 7102, frame: 'narrow', age: 29, ancestry: 'north_european', over: { hair: { style: 'cut_pixie', color: 0x6a5a40 }, weathering: 0.5 } }, role: 'pilgrim',
     level: 6, ...OF, courage: 75, dialogue: 'd_of_petra', attrs: { reflex: 7, wits: 7, presence: 7, grit: 7 }, skills: { stealth: 45, melee: 40, speech: 40, survival: 40 }, tolls: 20,
     // B6g: hostile only once drawn on at Knock's apron, until the map's after-trigger settles it
     hostileIf: { all: [{ flag: 'a3_uw_fight' }, { not: { flag: 'a3_unwritten' } }] },

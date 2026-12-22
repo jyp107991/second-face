@@ -2357,10 +2357,10 @@ export const shale: MapDef = {
           {
             all: [
               {
-                dead: "npc_a3_g7"
+                out: "npc_a3_g7"
               },
               {
-                dead: "npc_a3_g8"
+                out: "npc_a3_g8"
               }
             ]
           }

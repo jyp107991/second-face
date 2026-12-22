@@ -28,6 +28,8 @@ namespace SecondFace.Core.Combat
         public bool IsPlayer;
         /// <summary>Personality courage 0..100 (NPCs).</summary>
         public double? Courage;
+        /// <summary>Fights to the end: never gives up, never runs, hears no parley.</summary>
+        public bool NoQuarter;
         /// <summary>stand, crouch or prone (<see cref="Stances"/>).</summary>
         public string Stance = Stances.Stand;
         /// <summary>Statuses with their turns left (<see cref="Status"/>).</summary>

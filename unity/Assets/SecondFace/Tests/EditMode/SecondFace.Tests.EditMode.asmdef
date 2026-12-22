@@ -3,6 +3,7 @@
   "rootNamespace": "SecondFace.Tests",
   "references": [
     "SecondFace.Core",
+    "SecondFace.Tests.Story",
     "UnityEngine.TestRunner",
     "UnityEditor.TestRunner"
   ],

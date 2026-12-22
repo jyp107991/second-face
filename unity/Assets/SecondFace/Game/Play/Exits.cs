@@ -89,7 +89,7 @@ namespace SecondFace.Game.Play
             foreach (var ground in _near.GroupBy(w => w.Area.Ground))
             {
                 if (!ground.First().Holds(_at)) { _told.Remove(ground.Key); continue; }
-                if (!ground.Any(w => Open(w.Area)) && _told.Add(ground.Key)) Walkabout.Say(Strings.Get("way.shut"));
+                if (!ground.Any(w => Open(w.Area)) && _told.Add(ground.Key)) Walkabout.Say(PlaceExits.ShutLine(ground.First().Area.Exit, k => Strings.Get(k)));
             }
         }
 
@@ -155,7 +155,7 @@ namespace SecondFace.Game.Play
             PlaceExits.Area OpenOne() => _near.Where(w => w.Area.Ground == ground && Open(w.Area)).Select(w => w.Area).FirstOrDefault();
             if (way.Holds(WorldOrigin.ToWorld(walker.transform.position)))
             {
-                if (OpenOne() is { } through) Take(through); else Walkabout.Say(Strings.Get("way.shut"));
+                if (OpenOne() is { } through) Take(through); else Walkabout.Say(PlaceExits.ShutLine(way.Area.Exit, k => Strings.Get(k)));
                 yield break;
             }
             var goal = WorldOrigin.ToUnity(way.Origin + new Vector3(way.Area.X, 0.2f, way.Area.Z));

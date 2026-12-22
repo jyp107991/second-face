@@ -807,6 +807,7 @@ export const cistern9: MapDef = {
         spawn: "door"
       },
       label: "The great door",
+      kind: "door",
       if: {
         flag: "c9_door_open"
       },
@@ -824,6 +825,8 @@ export const cistern9: MapDef = {
         spawn: "shaft"
       },
       label: "The pump run",
+      kind: "hatch",
+      shut: "The hatch is dogged down, and the wheel has not turned in years.",
       if: {
         flag: "c9_shaft_open"
       },
@@ -846,6 +849,7 @@ export const cistern9: MapDef = {
         spawn: "door"
       },
       label: "The apron",
+      kind: "door",
       if: {
         all: [
           {
@@ -867,6 +871,8 @@ export const cistern9: MapDef = {
         spawn: "shaft"
       },
       label: "The pump run",
+      kind: "hatch",
+      shut: "The hatch is dogged down, and the wheel has not turned in years.",
       if: {
         all: [
           {
