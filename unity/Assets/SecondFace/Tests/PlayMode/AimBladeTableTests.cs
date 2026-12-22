@@ -39,6 +39,7 @@ namespace SecondFace.Tests
         [UnityTearDown]
         public IEnumerator CleanUp()
         {
+            LongGunStance.Off = false;
             if (_root != null) Object.Destroy(_root);
             _bodies.Clear();
             yield return null;
@@ -118,6 +119,8 @@ namespace SecondFace.Tests
             Assert.That(Directory.Exists(tools), Is.True, tools);
             var keep = Time.captureDeltaTime;
             Time.captureDeltaTime = 1f / 60f;
+            // (the clip's own blade: without the turn the body gets behind a long gun, which is built on this table)
+            LongGunStance.Off = true;
             yield return Arena();
             var wrong = new List<string>();
             var rows = new Newtonsoft.Json.Linq.JObject();

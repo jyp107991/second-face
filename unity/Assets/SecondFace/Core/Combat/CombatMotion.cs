@@ -181,7 +181,7 @@ namespace SecondFace.Core.Combat
             C("crouch_rifle_built", y: RootY.Keep, set: "m"), C("crouch_rifle_f_built", y: RootY.Keep, set: "f"), 
             C("stagger_cmu", RootXZ.Apply, RootY.Keep, dropTurn: true, set: "f"), C("stagger_fwd_cmu", RootXZ.Apply, RootY.Keep),
             C("hit_front_torso_built", RootXZ.Apply, set: "m"), C("hit_front_torso_f_built", RootXZ.Apply, set: "f"), C("hit_front_head_built", RootXZ.Apply, set: "m"),
-            C("hit_front_head_f_built", RootXZ.Apply, set: "f"), C("dodge_l_accad", RootXZ.Apply, set: "m"), C("dodge_r_accad", RootXZ.Apply, set: "m"),
+            C("hit_front_head_f_built", RootXZ.Apply, set: "f"), C("hit_front_torso_long_u_built"), C("hit_front_head_long_u_built"), C("dodge_l_accad", RootXZ.Apply, set: "m"), C("dodge_r_accad", RootXZ.Apply, set: "m"),
             C("duck_cmu", y: RootY.Keep),
             C("getup_back_cmu", RootXZ.Apply, RootY.Keep, turn: true), C("getup_front_cmu", RootXZ.Apply, RootY.Keep, turn: true), C("getup_side_cmu", RootXZ.Apply, RootY.Keep, turn: true),
             C("getup_f_cmu", RootXZ.Apply, RootY.Keep, turn: true, set: "f"), C("getup_to_crouch_accad", RootXZ.Apply, RootY.Keep, turn: true, set: "m"), C("getup_to_crouch_f_accad", RootXZ.Apply, RootY.Keep, turn: true, set: "f"),
@@ -198,7 +198,7 @@ namespace SecondFace.Core.Combat
             C("rise_long_f_built", y: RootY.Keep, set: "f"), C("duck_f_built", y: RootY.Keep, set: "f"),
             // combat set v4.5 (staging combat/v4_6, as v4.5 made it): the throws from a still stance to a still stance, resolved at the release
             // (resolve_at), and the break from the crouched hold into a run on the hold's feet (its travel applied in the take's frame)
-            C("throw_full_m_cmu", set: "m", resolve: 73), C("throw_full_f_cmu", RootXZ.Apply, set: "f", resolve: 56),
+            C("throw_full_m_cmu", set: "m", resolve: 73), C("throw_long_m_cmu", set: "m", resolve: 73), C("throw_full_f_cmu", RootXZ.Apply, set: "f", resolve: 56),
             C("cover_leave_m_built", y: RootY.Keep, set: "m"), C("cover_leave_f_built", RootXZ.Apply, y: RootY.Keep, set: "f"),
             // the re-stance steps (combat sets v4.3 and v4.4, gate "step"): captured from a still stance to the next, played
             // between two states whose stances differ past G13 (ChooseStep), the root by the min-residual rule (docs/COMBAT.md)
@@ -339,6 +339,9 @@ namespace SecondFace.Core.Combat
             // (combat set v4.5: from a still stance to a still stance; the action resolves at the release, ResolveAt, and the
             // recovery plays on to the still stance, 0.97, unless a new order blends it out)
             S("throw", "throw_full_m_cmu", "throw_full_f_cmu", fade: 0.15f, cut: 0.97f, hands: HandsIk.Free, gate: "throw");
+            // a man's behind a long gun: the same take, his two recovery steps turned 10.85 degrees further round onto the long gun's ready (authored,
+            // from key 97; captured to there): the common end stands the hips 9.6-12.1 degrees off that ready's, this one 1.3
+            S("throw_long", "throw_long_m_cmu", fade: 0.15f, cut: 0.97f, hands: HandsIk.Free, gate: "throw", only: "m");
             // cover: down into a crouch, held (two hands on a long gun or a club; a wary crouch otherwise), up and away (the
             // run out cut at its first stride, crossfading into the locomotion). The way down holds a two-handed weapon as the
             // stances either side of it do (HandsIk.Hold; a pistol's or a blade's hands stay the clip's): its captures are
@@ -357,6 +360,9 @@ namespace SecondFace.Core.Combat
             S("hit_shove", "stagger_fwd_cmu", cut: 0.33f, fade: 0.08f, gate: "hit");
             S("hit_front", "hit_front_torso_built", "hit_front_torso_f_built", cut: 0.9f, fade: 0.06f, gate: "hit");
             S("hit_head", "hit_front_head_built", "hit_front_head_f_built", cut: 0.9f, fade: 0.06f, gate: "hit");
+            // the same behind a long gun: its own ready's actor's stance under the same blow, the gun held through it
+            S("hit_front_long", "hit_front_torso_long_u_built", cut: 0.9f, fade: 0.06f, hands: HandsIk.Hold, gate: "hit");
+            S("hit_head_long", "hit_front_head_long_u_built", cut: 0.9f, fade: 0.06f, hands: HandsIk.Hold, gate: "hit");
             // a blow that misses: slipped (men's captured dodges), or ducked (everyone's captured duck, cut when it is lowest:
             // its take then holds low for seconds)
             S("miss_left", "dodge_l_accad", cut: 1f, fade: 0.08f, gate: "dodge", only: "m");
@@ -490,7 +496,14 @@ namespace SecondFace.Core.Combat
             return clip != null && clip.XZ == RootXZ.Apply && AppliedSteps.TryGet(name, state, out row) && row != null;
         }
 
-        public static string Heavy(bool fromBehind, string zone) => fromBehind ? "hit_shove" : zone == "head" || zone == "eyes" ? "hit_head" : "hit_front";
+        public static string Heavy(bool fromBehind, string zone, Arms a = Arms.Unarmed) => fromBehind ? "hit_shove"
+            : (zone == "head" || zone == "eyes" ? "hit_head" : "hit_front") + (a == Arms.Rifle && !HitsAsToday ? "_long" : "");
+
+        /// <summary>A throw's state, by the weapon it is thrown from behind: a man's from a long gun comes back to the long gun's ready; everyone else's is the common one.</summary>
+        public static string Throw(Arms a, bool female) => a == Arms.Rifle && !female && !ThrowAsToday ? "throw_long" : "throw";
+
+        /// <summary>TEMP (pick 10, not to land): the long gun's hits, and the men's throw behind it, left as main plays them.</summary>
+        public static bool HitsAsToday, ThrowAsToday;
 
         /// <summary>The get-up for the side the body lies on (the chest's front against up: 1 face up, -1 face down).</summary>
         public static string Rise(double frontUp, bool toCrouch)

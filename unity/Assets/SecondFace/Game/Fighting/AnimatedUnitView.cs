@@ -485,7 +485,7 @@ namespace SecondFace.Game.Fighting
             {
                 if (Body == null || (play != null ? _fell : _down)) { Unplay(play, "down"); return; }   // (F1) ordered before the fall: it plays
                 if (play == null && (_yielded || _stance != "stand")) return;
-                var state = play != null ? play.State : CombatMotion.Heavy(Vector3.Dot(Body.forward, from - Body.position) < -0.3f, zone);
+                var state = play != null ? play.State : CombatMotion.Heavy(Vector3.Dot(Body.forward, from - Body.position) < -0.3f, zone, Fighter.Arms);
                 Rate();
                 if (!Fighter.Play(state, null, restart: true)) { Unplay(play, "the fighter could not play it"); return; }
                 Asked(play);
@@ -730,16 +730,17 @@ namespace SecondFace.Game.Fighting
             var def = item != null && Items.Has(item) ? Items.Def(item) : ItemOf(Unit);
             var thrown = CombatMotion.Thrown(def);
             var inHand = Fighter.InHand;
+            var state = play?.State ?? CombatMotion.Throw(Fighter.Arms, Fighter.Female);
             Fighter.BeginThrow(thrown);
-            if (!Fighter.Play(play?.State ?? "throw", null, restart: true)) Unplay(play, "the fighter could not play it");
+            if (!Fighter.Play(state, null, restart: true)) Unplay(play, "the fighter could not play it");
             else Asked(play);
-            var release = Fighter.Set != null ? Fighter.Set.Beat("throw", Fighter.Female, "release") : -1f;
+            var release = Fighter.Set != null ? Fighter.Set.Beat(state, Fighter.Female, "release") : -1f;
             if (release < 0f) release = 0.35f;
             // (combat set v4.5: a throw from a still stance resolves at its release, CombatMotion.ResolveAt: 2.4 s into the
             // men's, 1.9 s into the women's; the wait reaches it at any pace, and the recovery plays on after)
-            var st = CombatMotion.State("throw");
-            var toRelease = Fighter.Set != null && st != null ? Mathf.Max(0f, release - st.From) * Fighter.Set.Length("throw", Fighter.Female) / Mathf.Max(0.1f, st.Speed) : 1f;
-            yield return Fighter.Until("throw", release, Mathf.Max(2.5f, Secs(toRelease) + 1f));
+            var st = CombatMotion.State(state);
+            var toRelease = Fighter.Set != null && st != null ? Mathf.Max(0f, release - st.From) * Fighter.Set.Length(state, Fighter.Female) / Mathf.Max(0.1f, st.Speed) : 1f;
+            yield return Fighter.Until(state, release, Mathf.Max(2.5f, Secs(toRelease) + 1f));
             var t = Fighter.Release();
             var flight = Mathf.Max(0.15f, Secs(0.65f));
             if (t != null) yield return Fly(t, arc, flight);

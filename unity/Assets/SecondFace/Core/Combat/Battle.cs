@@ -536,7 +536,8 @@ namespace SecondFace.Core.Combat
             p.RawX = p.X = u.PX; p.RawZ = p.Z = u.PZ;
             if (!double.IsNaN(u.Facing) && CombatMotion.AppliesRoot(state, u.Female, out var row))
             {
-                double k = u.BodyScale / row.HumanScale, a = u.Facing * (Math.PI / 180.0), c = Math.Cos(a), sn = Math.Sin(a), dx = row.X * k, dz = row.Z * k;
+                // (the way turned with the pose behind a long gun, as the fighter's anchor: LongGunStance)
+                double k = u.BodyScale / row.HumanScale, a = (u.Facing + LongGunStance.Path(ArmsOf(u), s)) * (Math.PI / 180.0), c = Math.Cos(a), sn = Math.Sin(a), dx = row.X * k, dz = row.Z * k;
                 p.RawX = u.PX + dx * c + dz * sn; p.RawZ = u.PZ - dx * sn + dz * c;
                 p.Facing = row.Yaw != 0.0 ? Wrap(u.Facing + row.Yaw) : double.NaN;
                 double x = p.RawX, z = p.RawZ;
@@ -575,7 +576,7 @@ namespace SecondFace.Core.Combat
                 var h = answers && i < hit.Result.Hits.Count ? hit.Result.Hits[i] : null;
                 if (h != null && def != null && def.InFight && !def.Surrendered && def.C.Stance == Stances.Stand)
                 {
-                    if (h.Hit && h.Crit) answer = OrderPlay(def, CombatMotion.Heavy(Behind(def, att), h.Part));
+                    if (h.Hit && h.Crit) answer = OrderPlay(def, CombatMotion.Heavy(Behind(def, att), h.Part, ArmsOf(def)));
                     else if (!h.Hit && melee) answer = OrderPlay(def, CombatMotion.Miss(ArmsOf(def), def.Female, FromLeft(def, att), def.Misses++));
                 }
                 hit.Reactions.Add(answer);

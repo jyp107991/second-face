@@ -8,6 +8,11 @@ namespace SecondFace.Game.Fighting
     /// as it was (each turned by the least rotation).</summary>
     public static class TwoBone
     {
+        /// <summary>The pole that keeps the chain's own bend as its end goes to <paramref name="target"/>: the middle joint swung with the line
+        /// from the root to the end, so that it stays on the same side of it.</summary>
+        public static Vector3 OwnBend(Transform upper, Transform lower, Transform end, Vector3 target) =>
+            upper.position + Quaternion.FromToRotation(end.position - upper.position, target - upper.position) * (lower.position - upper.position);
+
         /// <summary>Puts <paramref name="end"/> at <paramref name="target"/> by turning <paramref name="upper"/> and
         /// <paramref name="lower"/>, blended from the pose by <paramref name="weight"/>; <paramref name="pole"/>: a point the
         /// middle joint bends towards (null: the way it bends now).</summary>

@@ -214,7 +214,7 @@ namespace SecondFace.Tests
                     // a crit from the front staggers; a graze from behind only turns the body (the procedural hit)
                     seen.Clear();
                     yield return Seen(v, Do(() => v.OnHit(target, "torso", "crit")), seen, 0.3f);
-                    if (!seen.Contains(CombatMotion.Heavy(false, "torso"))) wrong.Add($"{who}: a crit played {string.Join(",", seen)}");
+                    if (!seen.Contains(CombatMotion.Heavy(false, "torso", arms))) wrong.Add($"{who}: a crit played {string.Join(",", seen)}");
                     yield return Returns("a crit", 5f);
                     // down into cover and up
                     seen.Clear();
@@ -230,7 +230,7 @@ namespace SecondFace.Tests
                     var arc = new List<Vector3>();
                     PlaceholderUnitView.ArcPoints(v.Body.position + Vector3.up * 1.5f, target, arc);
                     yield return Seen(v, v.OnThrow(arc, "w_frag"), seen, 0.2f);
-                    if (!seen.Contains("throw")) wrong.Add($"{who}: a throw played {string.Join(",", seen)}");
+                    if (!seen.Contains(CombatMotion.Throw(arms, f.Female))) wrong.Add($"{who}: a throw played {string.Join(",", seen)}");
                     yield return Returns("a throw", 3f);
                     if (f.Held.Shown && !f.InHand) wrong.Add($"{who}: the weapon not back in hand after the throw");
                     // hands up
@@ -283,7 +283,7 @@ namespace SecondFace.Tests
                     v.OnStance("crouch", play);
                     for (var w = 0f; w < 2f && !started; w += Time.deltaTime) yield return null;
                     if (!started) { wrong.Add($"{id}: cover_down never applied its root ({f.Current})"); continue; }
-                    var row = f.AnchorRow; var at = f.AnchorAt; var facing = f.AnchorFacing; var scale = f.AnchorScale;
+                    var row = f.AnchorRow; var at = f.AnchorAt; var facing = f.AnchorFacing; var way = f.AnchorWay; var scale = f.AnchorScale;
                     var a = f.Animator;
                     var want = a.humanScale * a.transform.lossyScale.y / row.HumanScale;
                     if (Mathf.Abs(a.transform.lossyScale.y - 1.1f) > 1e-4f) wrong.Add($"{id}: the animator's lossy scale {a.transform.lossyScale.y:0.0000}, not 1.1");
@@ -291,7 +291,7 @@ namespace SecondFace.Tests
                     for (var w = 0f; w < 4f && !ended; w += Time.deltaTime) yield return null;
                     if (!ended) { wrong.Add($"{id}: cover_down still applying after 4 s"); continue; }
                     row.At(endT, out var px, out var pz, out _);
-                    double k = a.humanScale * 1.1 / row.HumanScale, r = facing * System.Math.PI / 180.0, c = System.Math.Cos(r), sn = System.Math.Sin(r);
+                    double k = a.humanScale * 1.1 / row.HumanScale, r = way * System.Math.PI / 180.0, c = System.Math.Cos(r), sn = System.Math.Sin(r);
                     var ex = at.x + (px * c + pz * sn) * k; var ez = at.z + (-px * sn + pz * c) * k;
                     var off = new Vector2(endAt.x - (float)ex, endAt.z - (float)ez).magnitude;
                     var unscaled = new Vector2((float)(px * (1.1 - 1.0) * a.humanScale / row.HumanScale), (float)(pz * (1.1 - 1.0) * a.humanScale / row.HumanScale)).magnitude;
