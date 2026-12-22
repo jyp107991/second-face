@@ -83,7 +83,7 @@ export const d_hs_saba: DialogueDef = {
   ],
   nodes: {
     hc_home: {
-      text: 'Saba is not at the wall. Her notice is gone; there is a nail where it was. You find her outside the shack on Nursery with a bowl of beans to shell, and Dawit beside her on a crate with a patch over one eye, humming. She looks at you for a long time. "They carried him up Cascade on a door," she says. "Nobody would let me help. They said I\'d drop him laughing." She goes back to the beans. "I would have."',
+      text: 'Saba is not at the wall. Her notice is gone; there is a nail where it was. You find her outside the shack on Nursery with bean husks down her front, and Dawit beside her with a patch over one eye, humming. She looks at you for a long time. "They carried him up Cascade on a door," she says. "Nobody would let me help. They said I\'d drop him laughing." She picks a husk off her sleeve. "I would have."',
       again: 'Saba, shelling beans beside Dawit.',
       options: [{ text: '(Leave them be.)', exit: true }],
     },
@@ -139,7 +139,7 @@ export const d_hs_saba: DialogueDef = {
       effects: [{ set: 'hs_saba_told' }],
       options: [bye],
     },
-    exposed: { text: 'Saba on the step of her shack with Dawit\'s name chalked on the door. "They shut it," she says. "Three hundred people. I didn\'t know there were three hundred people who would." She looks up the hill. "It won\'t bring him down."', again: '"It won\'t bring him down."', options: [bye] },
+    exposed: { text: 'Saba outside her shack, with chalk on her fingers and Dawit\'s name on the door. "They shut it," she says. "Three hundred people. I didn\'t know there were three hundred people who would." She looks up the hill. "It won\'t bring him down."', again: '"It won\'t bring him down."', options: [bye] },
   },
 };
 
@@ -165,7 +165,7 @@ export const d_hs_lisle: DialogueDef = {
   start: [{ if: { flag: 'hs_lisle_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A woman in clinic white at a table by the scale deck, with a board of names and a pen she uses like a scalpel. "Sit. Breathe." Then she sees you are not from the bench. "Fittings are by appointment. Weighing is for paper that has crossed the line. Which are you?"',
+      text: 'A woman in clinic white by the scale deck, with a board of names and ink on her fingers, which move as if they still had a scalpel in them. "Sit. Breathe." Then she sees you are not from the bench. "Fittings are by appointment. Weighing is for paper that has crossed the line. Which are you?"',
       again: 'Dr Lisle, with her board of names.',
       effects: [{ set: 'hs_lisle_met' }, { learn: 'hs_weighhouse' }],
       options: [
@@ -175,8 +175,8 @@ export const d_hs_lisle: DialogueDef = {
       ],
     },
     again: {
-      text: [{ if: { knows: 'hs_yield_read' }, text: 'Dr Lisle looks up and, for the first time, puts the pen down. "You\'ve been reading," she says.' }, { text: '"Sit. Breathe," Dr Lisle says, to the bench, and then, to you: "Yes?"' }],
-      again: 'Dr Lisle, with her pen.',
+      text: [{ if: { knows: 'hs_yield_read' }, text: 'Dr Lisle looks up and, for the first time, stops writing. "You\'ve been reading," she says.' }, { text: '"Sit. Breathe," Dr Lisle says, to the bench, and then, to you: "Yes?"' }],
+      again: 'Dr Lisle, ink on her fingers.',
       options: [
         { id: 'lisle.what2', text: 'What is the Weighhouse?', if: { not: { seen: 'lisle.what' } }, next: 'what' },
         { id: 'lisle.service', text: 'What is Clinic service?', if: { all: [{ knows: 'hs_service' }, { not: { knows: 'hs_service_floors' } }] }, check: { skill: 'speech', dc: 50, mods: [{ if: { item: 'k_hs_boots' }, dc: -10, why: 'a pair of boots with a tag in the tongue' }] }, next: 'service', fail: 'service_no' },
@@ -273,14 +273,14 @@ export const d_hs_nils: DialogueDef = {
   start: [{ if: { flag: 'hs_nils', eq: 'freed' }, node: 'free' }, { if: { flag: 'hs_nils_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A young man on a cot in the Weighhouse ward with his boots on, as if he might be leaving. "Haber," he says. "My father\'s under Six East. His paper came to me; that\'s the contract. Ninety over the line." He tries a smile. "They say service is up in the gardens. Orange trees."',
-      again: 'Nils, on the cot, with his boots on.',
+      text: 'A young man by a cot in the Weighhouse ward with his boots on, as if he might be leaving. "Haber," he says. "My father\'s under Six East. His paper came to me; that\'s the contract. Ninety over the line." He tries a smile. "They say service is up in the gardens. Orange trees."',
+      again: 'Nils, by the cot, with his boots on.',
       effects: [{ set: 'hs_nils_met' }, { learn: 'hs_nils_queued' }],
       options: [{ id: 'nils.service', text: 'What do you think service is?', next: 'service' }, bye],
     },
     again: {
-      text: 'Nils sits up on the cot. "Still here."',
-      again: 'Nils, sitting up.',
+      text: 'Nils looks round when the ward door goes. "Still here."',
+      again: 'Nils, still up.',
       options: [
         { id: 'nils.service2', text: 'What do you think service is?', if: { not: { seen: 'nils.service' } }, next: 'service' },
         { id: 'nils.truth', text: 'I\'ve read the book. Service isn\'t the gardens.', if: { all: [{ knows: 'hs_yield_read' }, { not: { seen: 'nils.truth' } }] }, next: 'truth' },
@@ -291,8 +291,8 @@ export const d_hs_nils: DialogueDef = {
     service: { text: '"Work. Up the hill. Clean work, gardens, orange trees." He looks at his boots. "Nobody writes back. They say that\'s because it\'s good up there and they forget us." He laughs. "I wouldn\'t forget."', again: '"I wouldn\'t forget."', options: [{ text: 'Something else.', next: 'again' }] },
     truth: { text: 'He listens, and when you have finished he takes his boots off, very slowly, and puts them side by side under the cot as if somebody would come to collect them. Then he puts them on again. "Get me out," he says. "Please."', again: '"Get me out."', options: [{ text: 'Something else.', next: 'again' }] },
     walked: { speaker: 'narrator', text: 'Past the sleeping cots, past the scale deck, past the grey at the door, who is looking at Cascade, and out into the cold. He doesn\'t stop until he is on Nursery among the shacks, and then he sits down in the mud and shakes.', again: 'Nils, on Nursery, shaking.', options: [leave] },
-    caught: { text: '"Back on your cot." The grey at the door, without looking round. Nils lies down again with his boots on.', again: 'Nils, lying down with his boots on.', options: [leave] },
-    free: { text: 'Nils Haber on Nursery, splitting kindling for somebody else\'s stove. "Joran\'s boy," people call him. "My paper\'s nothing," he says. "First time in my life." He doesn\'t know what to do with his hands.', again: 'Nils, splitting kindling.', options: [bye] },
+    caught: { text: '"Back on your cot." The grey at the door, without looking round. Nils goes back to his cot with his boots on.', again: 'Nils, lying down with his boots on.', options: [leave] },
+    free: { text: 'Nils Haber on Nursery, chips in his hair from splitting somebody else\'s kindling. "Joran\'s boy," people call him. "My paper\'s nothing," he says. "First time in my life." He doesn\'t know what to do with his hands.', again: 'Nils, splitting kindling.', options: [bye] },
   },
 };
 
@@ -368,8 +368,8 @@ export const d_hs_ama: DialogueDef = {
   start: [{ if: { flag: 'hs_scrip', eq: 'cut' }, node: 'cut' }, { if: { flag: 'hs_ama_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A woman on the platform beside the changer\'s booth with two children asleep on the bags and a tea tin held in both hands. "Two years," she says, not to you exactly. "A hundred scrip. The Line to Meridian is twenty-five a head, Tolls, and there are three of us." She opens the tin to show you: tens, tied with string. "He changes at six. That\'s sixteen." She closes it. "Meridian has schools. That\'s all I know about Meridian."',
-      again: 'Ama, the tin, the children asleep on the bags.',
+      text: 'A woman on the platform beside the changer\'s booth, with a tea tin\'s shape in her coat and an ear out for two children asleep behind her bags. "Two years," she says, not to you exactly. "A hundred scrip. The Line to Meridian is twenty-five a head, Tolls, and there are three of us." She takes the tin out and opens it to show you: tens, tied with string. "He changes at six. That\'s sixteen." She closes it. "Meridian has schools. That\'s all I know about Meridian."',
+      again: 'Ama, a hand over the tin in her coat, listening for the children.',
       effects: [{ set: 'hs_ama_met' }, { learn: 'hs_ama_story' }, { quest: 'q_hs_scrip', start: true }],
       interject: [{ companion: ODILE, text: '"Six to one," Odile says, mostly to herself. She is looking at the booth\'s board the way she looks at a sheet. "My dear, I priced that spread on a slate at Ninebridge in the year the bridge had eight spans."', effects: [{ learn: 'odile_spread' }] }],
       options: [
@@ -379,14 +379,14 @@ export const d_hs_ama: DialogueDef = {
     },
     again: {
       text: '"Anything?" Ama says. The children are awake now and watching you.',
-      again: 'Ama waits with the tin.',
+      again: 'Ama waits, a hand over the tin in her coat.',
       options: [
         { id: 'ama.pay2', text: '(Give her the difference. 59 Tolls.)', if: { all: [TOLLS(59), SCRIP_OPEN] }, effects: [{ take: 'tolls', count: 59 }, ...SCRIP('paid', 'pocket', 'I paid the difference on Ama Owusu\'s fares myself. Her family went down the Line.', [K(2), { xp: 60 }])], next: 'paid' },
         bye,
       ],
     },
     paid: { text: 'She looks at the Tolls for a long time before she takes them. "I\'ll pay it back," she says, which you both know she won\'t be able to. "Seven o\'clock." She wakes the children.', again: 'Ama and the children, waiting for seven.', options: [bye] },
-    cut: { text: 'Ama, on the platform with the tin. "Sixteen," she says. "I\'ll save for another year." She doesn\'t look at the booth, or at you.', again: '"Another year."', options: [bye] },
+    cut: { text: 'Ama, on the platform, a tea tin\'s shape in her coat. "Sixteen," she says. "I\'ll save for another year." She doesn\'t look at the booth, or at you.', again: '"Another year."', options: [bye] },
   },
 };
 
@@ -436,7 +436,7 @@ export const d_hs_vulpe: DialogueDef = {
       ],
     },
     cut_done: { text: 'Thirty Tolls across the counter. In the afternoon Ama changes her tin at the booth, and counts sixteen, and sits back down on the bags.', again: 'Sixteen.', interject: [{ companion: ODILE, text: 'Odile watches the woman count sixteen. "That is how I started," she says. "One in ten." She does not say anything else.', effects: [A(ODILE, -5)] }], options: [bye] },
-    ruined: { text: 'The booth is shut. A guild man came up the Line and took the board, the box and Vulpe\'s ticket. Vulpe sits on the platform\'s edge with his ledger on his knees. "One day at par," he says. "Everyone on the slope changed everything they had. I\'ll be paying it back to the guild till I die." He almost laughs. "Best day the booth ever had."', again: 'Vulpe, with his ledger, on the platform\'s edge.', options: [bye] },
+    ruined: { text: 'The booth is shut. A guild man came up the Line and took the board, the box and Vulpe\'s ticket. Vulpe is on the platform with his collar undone and ink down his cuff. "One day at par," he says. "Everyone on the slope changed everything they had. I\'ll be paying it back to the guild till I die." He almost laughs. "Best day the booth ever had."', again: 'Vulpe, on the platform, with his collar undone.', options: [bye] },
   },
 };
 
@@ -509,13 +509,13 @@ export const d_hs_rosa: DialogueDef = {
   nodes: {
     intro: {
       text: 'A container fitted out as a bar, coal dust in every crease, a stove, a counter, and a woman behind it with a long plait and forearms like a miner\'s. "Lampblack. Coal dust and a door that shuts." She pours before you ask. "Strike pours are half. You\'re not on strike. The Dust table\'s open if you\'ve something you\'d miss."',
-      again: 'Rosa, pouring.',
+      again: 'Rosa pours.',
       effects: [{ set: 'hs_rosa_met' }],
       options: [{ id: 'rosa.drink', text: 'What have you got?', effects: [{ event: 'barter' }], exit: true, repeat: true }, { id: 'rosa.talk', text: 'What\'s the talk?', next: 'talk' }, bye],
     },
     again: {
       text: '"Back," Rosa says. "Pour, play, or talk?"',
-      again: 'Rosa waits with the bottle.',
+      again: 'Rosa waits, wiping the counter.',
       options: [
         { id: 'rosa.drink2', text: 'What have you got?', effects: [{ event: 'barter' }], exit: true, repeat: true },
         { id: 'rosa.dust10', text: 'Ten the hand.', if: TOLLS(10), effects: [{ event: 'dust', data: { stake: 10 } }], exit: true, repeat: true },

@@ -595,8 +595,8 @@ export const d_a3_hollow: DialogueDef = {
       options: [on],
     },
     leaving: {
-      text: '"We\'re going," Tally says, rolling a coil of copper. "Knock\'s target. Not ours."',
-      again: 'Tally rolls the copper and does not look up.',
+      text: '"We\'re going," Tally says, with wire cuts on both her palms. "Knock\'s target. Not ours."',
+      again: 'Tally does not look up.',
       options: [bye],
     },
     keeping: {
@@ -659,8 +659,8 @@ export const d_a3_keeper: DialogueDef = {
   nodes: {
     hill: {
       text: [
-        { if: { knows: 'dario_told_door' }, text: '"A door," Dario says, and shuts the station door, and opens it again to show you. "It shuts. You said a door is a door, and what I do behind it is mine." He sits on the step with the carbine across his knees. "Switch is down. It stays down till your word comes up the wire. Mother says I\'m a fool. Mother sent me."' },
-        { text: '"A door," Dario says, and shuts the station door, and opens it again to show you. "It shuts." He sits on the step with the carbine across his knees. "Switch is down. It stays down till your word comes up the wire. Mother says I\'m a fool. Mother sent me."' },
+        { if: { knows: 'dario_told_door' }, text: '"A door," Dario says, and shuts the station door, and opens it again to show you. "It shuts. You said a door is a door, and what I do behind it is mine." He plants himself in front of it. "Switch is down. It stays down till your word comes up the wire. Mother says I\'m a fool. Mother sent me."' },
+        { text: '"A door," Dario says, and shuts the station door, and opens it again to show you. "It shuts." He plants himself in front of it. "Switch is down. It stays down till your word comes up the wire. Mother says I\'m a fool. Mother sent me."' },
       ],
       again: '"Still down," Dario says, and taps the cabinet with his boot. "Still mine."',
       options: [

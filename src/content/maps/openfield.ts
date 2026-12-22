@@ -1797,6 +1797,73 @@ export const openfield: MapDef = {
               flag: "a3_unwritten",
               eq: "with_you"
             }
+          },
+          {
+            not: {
+              any: [
+                {
+                  all: [
+                    {
+                      flag: "a3_open"
+                    },
+                    {
+                      hour: {
+                        from: 21,
+                        to: 4
+                      }
+                    },
+                    {
+                      any: [
+                        {
+                          not: {
+                            flag: "a3_unwritten"
+                          }
+                        },
+                        {
+                          all: [
+                            {
+                              flag: "a3_unwritten",
+                              eq: "burning"
+                            },
+                            {
+                              not: {
+                                event: "a3_burning"
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      not: {
+                        any: [
+                          {
+                            flag: "a3_c9",
+                            eq: "opened"
+                          },
+                          {
+                            flag: "a3_c9",
+                            eq: "relocated"
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  all: [
+                    {
+                      flag: "a3_uw_fight"
+                    },
+                    {
+                      not: {
+                        flag: "a3_unwritten"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
           }
         ]
       }
@@ -2315,6 +2382,38 @@ export const openfield: MapDef = {
           {
             not: {
               flag: "rc_kettle_fight"
+            }
+          },
+          {
+            not: {
+              all: [
+                {
+                  flag: "rc_kettle_run"
+                },
+                {
+                  not: {
+                    flag: "rc_bandits"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            not: {
+              flag: "rc_chela",
+              eq: "off"
+            }
+          },
+          {
+            not: {
+              flag: "rc_chela",
+              eq: "stocks"
+            }
+          },
+          {
+            not: {
+              flag: "rc_chela",
+              eq: "dead"
             }
           }
         ]

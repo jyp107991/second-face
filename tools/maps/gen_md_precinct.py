@@ -25,6 +25,11 @@ g = [['c'] * W for _ in range(H)]
 
 # Act 3 (B6b): Unit 9's recall is open (src/content/world/a3_conds.ts RECALL_OPEN: the notice come, unanswered, Nine on
 # the player's side: joined, not left, not gone)
+# the captain and the column's own sergeant out of the building: at Openfield for the Long Night, at Knock with the column until the
+# Cistern's door is settled, at Carrick's buffer with the Cistern's people (gen_openfield.py, gen_knock.py, gen_md_docks.py)
+LONG_NIGHT = {'all': [{'flag': 'ln_called'}, {'not': {'flag': 'ln_done'}}]}
+COLUMN_OUT = {'any': [{'all': [{'flag': 'a3_open'}, {'not': {'flag': 'a3_c9'}}]},
+                      {'all': [{'flag': 'a3_c9', 'eq': 'relocated'}, {'any': [{'flag': 'a3_c9_how', 'eq': v} for v in ('order', 'forced', 'consent')]}, {'not': {'flag': 'a3_c9_after'}}]}]}
 RECALL_OPEN = {'all': [{'flag': 'a3_recall_due'}, {'not': {'flag': 'a3_recall'}}, {'all': [{'flag': 'nine_joined'}, {'not': {'flag': 'nine_left'}}, {'not': {'any': [{'flag': 'nine_gone'}, {'flag': 'nine_disposed'}, {'flag': 'a3_nine_struck'}]}}]}]}
 
 
@@ -205,10 +210,10 @@ md_precinct = {
     },
     'npcs': [
         # B6l: off his desk once the Ledger's card has come (he keeps the Spire's close), and never at it once killed on Knock's apron
-        {'def': 'npc_md_01', 'x': 20, 'y': 14, 'facing': 0, 'if': {'not': {'any': [{'flag': 'a3_summoned'}, {'dead': 'npc_md_01_apron'}]}}},
+        {'def': 'npc_md_01', 'x': 20, 'y': 14, 'facing': 0, 'if': {'not': {'any': [{'flag': 'a3_summoned'}, {'dead': 'npc_md_01_apron'}, LONG_NIGHT, COLUMN_OUT]}}},
         {'def': 'npc_md_nine', 'x': 33, 'y': 17, 'facing': 0, 'if': {'any': [{'not': {'flag': 'nine_joined'}}, {'all': [{'flag': 'nine_left'}, {'not': {'inParty': 'npc_md_nine'}}]}]}},
         # B6l: at the Spire's close in Lowe's place once the card has come and he is dead; never here once killed on Knock's apron
-        {'def': 'npc_md_12', 'x': 16, 'y': 29, 'facing': 3, 'if': {'not': {'any': [{'dead': 'npc_md_12_apron'}, {'all': [{'flag': 'a3_summoned'}, {'any': [{'dead': 'npc_md_01'}, {'dead': 'npc_md_01_apron'}]}]}]}}},
+        {'def': 'npc_md_12', 'x': 16, 'y': 29, 'facing': 3, 'if': {'not': {'any': [{'dead': 'npc_md_12_apron'}, {'all': [{'any': [{'flag': 'a3_summoned'}, COLUMN_OUT]}, {'any': [{'dead': 'npc_md_01'}, {'dead': 'npc_md_01_apron'}]}]}]}}},
         {'def': 'npc_md_13', 'x': 17, 'y': 23, 'facing': 0},
         {'def': 'npc_md_14', 'x': 30, 'y': 40, 'facing': 0},
         {'def': 'npc_md_15', 'x': 16, 'y': 40, 'facing': 0},
@@ -222,7 +227,7 @@ md_precinct = {
         {'def': 'npc_dr_05', 'id': 'npc_dr_05_line', 'x': 6, 'y': 38, 'facing': 1, 'schedule': [], 'if': {'flag': 'dr_leven_burned'}},
         # Act 3 (B6b): the courier who carries the Ledger's paper, once the order has come; the two recall wardens while
         # Unit 9's recall is open (and through a fight over it)
-        {'def': 'npc_a3_01', 'x': 57, 'y': 12, 'facing': 2, 'if': {'flag': 'a3_open'}},
+        {'def': 'npc_a3_01', 'x': 57, 'y': 12, 'facing': 2, 'if': {'all': [{'flag': 'a3_open'}, {'not': {'all': [{'flag': 'a3_end', 'eq': 'concern'}, {'flag': 'a3_sold_up'}, {'not': {'flag': 'a3_crates'}}]}}]}},
         {'def': 'npc_a3_g1', 'x': 14, 'y': 28, 'facing': 3, 'if': {'any': [RECALL_OPEN, {'flag': 'a3_recall_fight'}]}},
         {'def': 'npc_a3_g2', 'x': 14, 'y': 31, 'facing': 3, 'if': {'any': [RECALL_OPEN, {'flag': 'a3_recall_fight'}]}},
     ],

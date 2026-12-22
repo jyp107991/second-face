@@ -26,7 +26,7 @@ const d_sq_lubna: DialogueDef = {
   start: [{ if: F('tm_rope'), node: 'after' }, { if: F('sq_lubna_met'), node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: `The cage is hanging in its gate with a chain across it and a card on the chain: STOPPED. L.S. A woman of about fifty is standing on an upturned crate beside it, running a rag down the winding rope, an inch at a time, with her eyes shut. A dozen men sit along the wall with their lamps lit and their arms folded. "Fifth time since the thaw," says one of them, to you, or to God. The rag snags. She opens her eyes, looks, moves her lips, and makes a chalk mark. "Four," she says. She has not turned round. "You're new. Good. Can you count? They tell me that I can't."`,
+      text: `The cage is hanging in its gate with a chain across it and a card on the chain: STOPPED. L.S. A woman of about fifty stands beside it with one palm on the winding rope, moving it down an inch at a time, with her eyes shut. A dozen men sit along the wall with their lamps lit and their arms folded. "Fifth time since the thaw," says one of them, to you, or to God. The rag snags. She opens her eyes, looks, moves her lips, and makes a chalk mark. "Four," she says. She has not turned round. "You're new. Good. Can you count? They tell me that I can't."`,
       again: `"Can you count?"`,
       effects: [{ set: 'sq_lubna_met' }],
       options: [ask('lubna.what', 'What are you counting?', 'what'), offer('lubna.five', 'Why did you stop it?', 'why', ROPE)],
@@ -34,7 +34,7 @@ const d_sq_lubna: DialogueDef = {
     again: {
       text: [
         { if: Q(ROPE, 'load'), text: `Lubna Sarkis has the bottom forty feet marked in red. She keeps going back to look at it, as you would with a tooth. "Now what do I do?" she says. She has never been believed as far as this before.` },
-        { text: `Lubna Sarkis, on her crate, with her rag. "Mm? Mind the chalk."` },
+        { text: `Lubna Sarkis, black grease in the lines of her palm. "Mm? Mind the chalk."` },
       ],
       options: [
         ask('lubna.what2', 'What are you counting?', 'what', NOT({ seen: 'lubna.what' })),
@@ -191,7 +191,7 @@ const d_sq_lubna: DialogueDef = {
     },
     after: {
       text: [
-        { if: R('turned'), text: `"Two," says Lubna Sarkis. "Two. One. Two." She is on her crate. There is somebody else on another crate beside her, a girl of about fourteen from the face crew, with a rag of her own and her eyes shut. "She snagged one that I'd missed," says Lubna, "on Tuesday." She has slept. It makes her look like quite a different person. "They stand and wait for me now, of a morning. They take their caps off. I wish that they wouldn't."` },
+        { if: R('turned'), text: `"Two," says Lubna Sarkis. "Two. One. Two." She has the rag over her shoulder. There is somebody else beside her most mornings, a girl of about fourteen from the face crew, with a rag of her own and her eyes shut. "She snagged one that I'd missed," says Lubna, "on Tuesday." She has slept. It makes her look like quite a different person. "They stand and wait for me now, of a morning. They take their caps off. I wish that they wouldn't."` },
         { if: R('swapped'), text: `She has a crick in her neck. "I've walked it," she says. "Top to bottom, looking up. Five in a foot, over the cutting." She rubs it. "It's only tin," says Lubna, as if she had been saying it to herself all the way back.` },
         { if: R('bought'), text: `"It doesn't talk," says Lubna. She lays her palm on the new rope as you would on a horse. "I come in at five and do it all the same. Not one. I don't know what to do with my mornings." She has washed the rag.` },
         { text: `The crate is there, and the chalk. There is a man on it with a rag, doing it as she did, but fast, because it is cold.` },
@@ -207,12 +207,12 @@ const d_sq_emrys: DialogueDef = {
   start: [{ if: F('tm_rope'), node: 'after' }, { if: Q(ROPE, 'load'), node: 'asked' }, { node: 'hi' }],
   nodes: {
     hi: {
-      text: `The eldest of the face crew has his back against the cage-house wall, and his boots off, and is wringing out a sock. "Emrys Vance," he says. "Thirty years under. I've come up those ladders twice this week with a pick down my trousers." He puts the sock back on wet. "She's a good hand. I'd not hear a word said. But there's nothing wrong with that rope, and I'm fifty-eight."`,
+      text: `The eldest of the face crew has wet trousers to the thigh and is wringing out his cap. "Emrys Vance," he says. "Thirty years under. I've come up those ladders twice this week with a pick down my trousers." He puts the cap back on wet. "She's a good hand. I'd not hear a word said. But there's nothing wrong with that rope, and I'm fifty-eight."`,
       again: `"And I'm fifty-eight," says Emrys.`,
       options: [leave],
     },
     asked: {
-      text: `He is standing in the winding-house door with his cap in his hand. He has not taken his eyes off the flat place in the rope. "Fifteen winters it sat like that," says Emrys Vance. "And it goes in one spring." It is not quite a question. He looks at his boots, and he looks at the others. They look at theirs.`,
+      text: `He has his cap off. He has not taken his eyes off the flat place in the rope. "Fifteen winters it sat like that," says Emrys Vance. "And it goes in one spring." It is not quite a question. He looks at his boots, and he looks at the others. They look at theirs.`,
       again: `"And it goes in one spring."`,
       options: [
         {
@@ -242,11 +242,11 @@ const d_sq_emrys: DialogueDef = {
     },
     after: {
       text: [
-        { if: R('turned'), text: `Emrys Vance is sitting on the bottom rung of the ladder with his lamp out, waiting. The cage has gone up with the tin. "Nineteen minutes," he says. "We sing, now. It's terrible." He pats the rung. "Sit down. It isn't as long as I thought."` },
+        { if: R('turned'), text: `Emrys Vance is by the bottom rung of the ladder with his lamp out, waiting. The cage has gone up with the tin. "Nineteen minutes," he says. "We sing, now. It's terrible." He pats the rung. "Sit down. It isn't as long as I thought."` },
         { if: R('cut'), text: `"I'd not have believed it of her," says Emrys Vance. He is splicing, badly. "I keep looking at it. She'd have cut it cleaner. She'd have been ashamed of a cut like that." He raises his eyes to you, and goes on looking for rather a long time. "Well," says Emrys. "You'd be on your way."` },
         { text: `"Runs lovely," says Emrys Vance. He has got his socks dry. "You could put a piano in there, and the lot of us on top." He sees your face. "I'm only saying that you could," says Emrys.` },
       ],
-      again: `Emrys, by the cage.`,
+      again: `Emrys, by the ladder.`,
       options: [leave],
     },
   },
@@ -328,7 +328,7 @@ export const TEETH_LAYS: Lay[] = [
       },
     },
     says: [
-      { at: 'again', if: R('turned'), text: `There is something chalked over the furnace mouth, where he has to look at it: SUNDAY, with a line through it. Gaspard Okoro is teaching a boy to pour. "I tell them why, now," he says. "Everything. It takes all bloody day." He looks as if he has been ill, and is getting over it.` },
+      { at: 'again', if: R('turned'), text: `There is something chalked over the furnace mouth, where he has to look at it: SUNDAY, with a line through it. Gaspard Okoro has a boy\'s burned thumb to look at. "I tell them why, now," he says. "Everything. It takes all bloody day." He looks as if he has been ill, and is getting over it.` },
       { at: 'again', if: R('cut'), text: `"Eighteen years," says Gaspard Okoro. He is not pouring anything. "I'd a girl come to me once and tell me that a rope would go. And I'd another, and I put her on the bucket line." He rubs his arm. "I never even asked her where she'd learned it."` },
     ],
   },

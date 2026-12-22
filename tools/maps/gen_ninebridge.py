@@ -198,7 +198,8 @@ ninebridge = {
         'east_fire': {'x': 54, 'y': 27}, 'east_wreck': {'x': 63, 'y': 27},
     },
     'npcs': [
-        {'def': 'npc_nb_01', 'x': 39, 'y': 18, 'facing': 0},
+        # at Openfield while the Long Night is on, and not at her desk once it has killed her
+        {'def': 'npc_nb_01', 'x': 39, 'y': 18, 'facing': 0, 'if': {'all': [{'not': {'all': [{'flag': 'ln_called'}, {'not': {'flag': 'ln_done'}}]}}, {'not': {'flag': 'ln_sarr', 'eq': 'dead'}}]}},
         {'def': 'npc_nb_02', 'x': 55, 'y': 12, 'facing': 2},
         {'def': 'npc_nb_03', 'x': 27, 'y': 17, 'facing': 2, 'if': {'any': [{'not': {'flag': 'odile_joined'}}, {'all': [{'any': [{'flag': 'odile_left'}, {'flag': 'odile_gone'}]}, {'not': {'inParty': 'npc_nb_03'}}]}]}},
         {'def': 'npc_nb_04', 'x': 20, 'y': 21, 'facing': 3},

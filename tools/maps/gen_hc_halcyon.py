@@ -253,7 +253,7 @@ npcs = [
     {'def': 'npc_hc_12', 'id': 'npc_hc_12_free', 'x': 38, 'y': 20, 'facing': 2, 'schedule': [], 'if': {'flag': 'hc_lawal', 'eq': 'free'}},
     {'def': 'npc_hc_15', 'x': 65, 'y': 7, 'facing': 2},
     {'def': 'npc_hc_19', 'x': 63, 'y': 9, 'facing': 3},
-    {'def': 'npc_st_09', 'id': 'npc_st_09_hc', 'x': 59, 'y': 7, 'facing': 1, 'dialogue': 'd_hc_latch', 'schedule': [], 'if': {'knows': 'latch_heard'}},
+    {'def': 'npc_st_09', 'id': 'npc_st_09_hc', 'x': 59, 'y': 7, 'facing': 1, 'dialogue': 'd_hc_latch', 'schedule': [], 'if': {'all': [{'knows': 'latch_heard'}, {'not': {'hour': {'from': 17, 'to': 21}}}]}},
     # the greys on the hill: two inside the arch, two at the road's post, one in the gardens, one at the lifts
     {'def': 'npc_hc_g1', 'x': 35, 'y': 42, 'facing': 2},
     {'def': 'npc_hc_g2', 'x': 39, 'y': 42, 'facing': 2},
@@ -448,7 +448,9 @@ npcs3 = [
     {'def': 'npc_hc_01', 'id': 'npc_hc_01_room', 'x': 45, 'y': 4, 'facing': 3, 'schedule': [], 'if': IN_ROOM},
     {'def': 'npc_hc_17', 'x': 30, 'y': 15, 'facing': 1},
     {'def': 'npc_hc_18', 'x': 44, 'y': 15, 'facing': 3},
-    {'def': 'npc_cr_11', 'id': 'npc_cr_11_hc', 'x': 46, 'y': 22, 'facing': 3, 'dialogue': 'd_hc_quill', 'schedule': [], 'if': {'flag': 'cr_concern'}},
+    {'def': 'npc_cr_11', 'id': 'npc_cr_11_hc', 'x': 46, 'y': 22, 'facing': 3, 'dialogue': 'd_hc_quill', 'schedule': [],
+     # up the hill once the Chair is given (gen_md_crown.py), and down again if the Concern sends him to the Spire's close
+     'if': {'all': [{'flag': 'cr_concern'}, {'flag': 'cr_chair'}, {'not': {'all': [{'flag': 'a3_summoned'}, {'not': {'all': [{'flag': 'hc_soto_met'}, {'not': {'dead': 'npc_hc_02'}}]}}]}}]}},
     {'def': 'npc_hc_g7', 'x': 26, 'y': 17, 'facing': 1},
     {'def': 'npc_hc_g8', 'x': 6, 'y': 18, 'facing': 1},
 ]

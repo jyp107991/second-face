@@ -408,8 +408,10 @@ export const SOTO_COMES: Cond = ALL(B4B.sotoMet, NOT({ dead: SOTO }));
 export const QUILL_COMES: Cond = ALL(NOT(SOTO_COMES), NOT({ dead: QUILL }));
 export const OFFICER_HERE: Cond = ANY(SOTO_COMES, QUILL_COMES);
 export const NINE_WALKIN: Cond = ALL(F('a3_nine_hid'), NOT(F('a3_nine_fetched')));
-export const LOWE_CLOSE: Cond = ALL(AT_CLOSE, NOT(LOWE_DEAD));
-export const REYES_CLOSE: Cond = ALL(AT_CLOSE, LOWE_DEAD, NOT({ dead: REYES }), NOT({ dead: `${REYES}_apron` }));
+/** The lead is still with the car at Carrick's buffer (B6k's `PLATFORM_OPEN`, below) until the designate has been there. */
+const LEAD_AT_BUFFER: Cond = ALL(F('a3_c9', 'relocated'), ANY(F('a3_c9_how', 'order'), F('a3_c9_how', 'forced'), F('a3_c9_how', 'consent')), NOT(F('a3_c9_after')));
+export const LOWE_CLOSE: Cond = ALL(AT_CLOSE, NOT(LEAD_AT_BUFFER), NOT(LOWE_DEAD));
+export const REYES_CLOSE: Cond = ALL(AT_CLOSE, NOT(LEAD_AT_BUFFER), LOWE_DEAD, NOT({ dead: REYES }), NOT({ dead: `${REYES}_apron` }));
 export const UW_CLOSE: Cond = ALL(AT_CLOSE, F('a3_unwritten', 'with_you'));
 /** The Concern's terms are worse for a designate the Shift marked and the greys' gate was shut on (B4a). */
 export const TERMS_WORSE: Cond = ALL(F('hs_marked'), F('hs_gate_shut'));

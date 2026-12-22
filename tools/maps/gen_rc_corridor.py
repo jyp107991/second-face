@@ -340,13 +340,16 @@ spots = {
 }
 CHELA_HERE = {'all': [{'not': {'dead': 'npc_rc_02'}}, {'not': {'flag': 'rc_chela', 'eq': 'off'}}, {'not': {'flag': 'rc_chela', 'eq': 'stocks'}}, {'not': {'flag': 'rc_chela', 'eq': 'dead'}}]}
 ABE_HERE = {'all': [{'not': {'dead': 'npc_rc_03'}}, {'not': {'flag': 'rc_abe'}}]}
+# the Long Night's line at Openfield (gen_openfield.py), unless her own night at the Kettle is still to come
+CHELA_AT_OPENFIELD = {'all': [{'flag': 'ln_called'}, {'not': {'flag': 'ln_done'}}, {'flag': 'ln_came_halts'}, {'not': {'flag': 'rc_kettle_fight'}},
+                              {'not': {'all': [{'flag': 'rc_kettle_run'}, {'not': {'flag': 'rc_bandits'}}]}}]}
 FREED = {'any': [{'flag': 'rc_stock', 'eq': 'bought'}, {'flag': 'rc_stock', 'eq': 'forged'}]}
 npcs = [
     {'def': 'npc_rc_09', 'x': 13, 'y': 7, 'facing': 2},
-    {'def': 'npc_rc_02', 'x': 24, 'y': 8, 'facing': 2, 'if': CHELA_HERE},
+    {'def': 'npc_rc_02', 'x': 24, 'y': 8, 'facing': 2, 'if': {'all': [CHELA_HERE, {'not': CHELA_AT_OPENFIELD}]}},
     {'def': 'npc_rc_03', 'x': 22, 'y': 9, 'facing': 2, 'if': ABE_HERE},
     {'def': 'npc_rc_10', 'x': 40, 'y': 23, 'facing': 0},
-    {'def': 'npc_rc_11', 'x': 35, 'y': 15, 'facing': 2, 'schedule': [], 'if': FREED},
+    {'def': 'npc_rc_11', 'x': 35, 'y': 15, 'facing': 2, 'schedule': [], 'if': {'all': [FREED, {'not': {'all': [{'flag': 'ln_called'}, {'not': {'flag': 'ln_done'}}, {'flag': 'ln_came_twelve'}]}}]}},
     {'def': 'npc_rc_12', 'x': 22, 'y': 15, 'facing': 2, 'schedule': [], 'if': {'any': [FREED, {'flag': 'rc_joaquin', 'eq': 'home'}]}},
     # the Long Night (B5d): the city's warden car with the order's first name in it, held at the platform road
     {'def': 'npc_sh_05', 'id': 'ln_calla_wh', 'x': 12, 'y': 14, 'facing': 2, 'schedule': [], 'dialogue': 'd_ln_car', 'if': {'all': [{'flag': 'ln_car', 'eq': 'west_halt'}, {'not': {'flag': 'ln_calla'}}]}},

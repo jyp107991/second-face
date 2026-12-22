@@ -165,14 +165,14 @@ describe('The opening at Knock', () => {
     expect(g.world.quests.q_ch1_knock.stage).toBe('evening');
     expect(g.flags.kn_linnet_choice).toBe('lost');
     expect(new DialogueRunner(DIALOGUES.d_kn_linnet, g).view()!.text).toContain('You got up *twice*');
-    expect(new DialogueRunner(DIALOGUES.d_kn_maud, g).view()!.text).toContain('Then stay sat');
+    expect(new DialogueRunner(DIALOGUES.d_kn_maud, g).view()!.text).toContain('Then stand still');
   });
 
   it('the two of them out through the back with the relay is the Rib done, and Afua answers for what the hatch bought', () => {
     const { g, q } = weakling('clinic_aide');
     g.pc.sheet.skillBought.stealth = 90;
     hatchDay(g, q);
-    expect(new DialogueRunner(DIALOGUES.d_kn_afua, g).view()!.text).toContain('in her apron pocket');
+    expect(new DialogueRunner(DIALOGUES.d_kn_afua, g).view()!.text).toContain('over her apron pocket');
     talk('d_kn_dace', g, q, ['What\'s the plan?', 'Lead on.']);
     talk('d_kn_rib', g, q, ['(Keep him talking']);
     expect(g.flags.kn_rib_done).toBe(true);

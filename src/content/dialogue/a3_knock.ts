@@ -135,8 +135,8 @@ export const d_a3_maud: DialogueDef = {
     home: {
       text: mix([
         [
-          { if: SCARRED, t: 'Maud is on her stool at the hatch, as if it might open at seven, with her stick across her knees and the leg that never set right out in front of her. She sees you and starts to get up, which takes her a while now, and you are there before she has done it.' },
-          { t: 'Maud is on her stool at the hatch, as if it might open at seven, her reading lenses on their cord and her hands in her lap. She is up before you reach her, quick as she ever was, and you had forgotten how small she is.' },
+          { if: SCARRED, t: 'Maud has been on her stool at the hatch since before it was light, as if it might open at seven, and the leg that never set right shows it. She sees you and starts across, which takes her a while now, and you are there before she has gone three steps.' },
+          { t: 'Maud has been at the hatch since before it was light, as if it might open at seven, her reading lenses on their cord. She is across to you before you have your pack off, quick as she ever was, and you had forgotten how small she is.' },
         ],
         [
           { if: ROUTE('column'), t: ' Over your shoulder she looks at the city\'s car by the stand. "I watched you get down out of that. In front of everybody." She does not say what she thought.' },
@@ -153,8 +153,8 @@ export const d_a3_maud: DialogueDef = {
     },
     hub: {
       text: [
-        { if: SCARRED, text: 'Maud settles back on her stool by the hatch, the stick against her knee. "Well?"' },
-        { text: 'Maud settles back on her stool by the hatch. "Well?"' },
+        { if: SCARRED, text: 'Maud takes the weight off the bad leg. "Well?"' },
+        { text: 'Maud folds her hands. "Well?"' },
       ],
       again: '"Go on, love. I\'m not going anywhere. Nor\'s the hatch."',
       options: [
@@ -323,15 +323,15 @@ export const d_a3_linnet: DialogueDef = {
     // the cadet
     column: {
       text: [
-        { if: DROVE, text: '"Don\'t." Linnet, in a ward-cadet\'s grey with the collar too big for her, at the end of the column\'s table with a clipboard. "Don\'t say anything about the driving. I know I took the bend by the stand too fast. The captain said." Her chin is up, exactly the way it was on the tank when Maud told her to get off it. "The Precinct takes cadets at sixteen if they can read. I can read. They asked who knew the road to Reserve 9, and I put my hand up." She looks at the end of the lane, not down it. "I didn\'t think." She did think. You can see that she did.' },
-        { text: 'Linnet. In a ward-cadet\'s grey with the collar too big for her and her hair hacked shorter than ever, at the end of the column\'s table with a clipboard, entering barrels. She sees you, and her chin comes up exactly the way it did on the tank when Maud told her to get off it. "Designate," she says. Then, because she can\'t help it: "Hello." Then, fast: "The Precinct takes cadets at sixteen if they can read. I can read. They asked who knew the road to Reserve 9, and I put my hand up. I didn\'t think." She did think. You can see that she did.' },
+        { if: DROVE, text: '"Don\'t." Linnet, in a ward-cadet\'s grey with the collar too big for her and a pencil behind her ear, counting barrels for the column\'s clipboard. "Don\'t say anything about the driving. I know I took the bend by the stand too fast. The captain said." Her chin is up, exactly the way it was on the tank when Maud told her to get off it. "The Precinct takes cadets at sixteen if they can read. I can read. They asked who knew the road to Reserve 9, and I put my hand up." She looks at the end of the lane, not down it. "I didn\'t think." She did think. You can see that she did.' },
+        { text: 'Linnet. In a ward-cadet\'s grey with the collar too big for her and her hair hacked shorter than ever, a pencil behind her ear, counting barrels for the column\'s clipboard. She sees you, and her chin comes up exactly the way it did on the tank when Maud told her to get off it. "Designate," she says. Then, because she can\'t help it: "Hello." Then, fast: "The Precinct takes cadets at sixteen if they can read. I can read. They asked who knew the road to Reserve 9, and I put my hand up. I didn\'t think." She did think. You can see that she did.' },
       ],
-      again: 'Linnet with her clipboard, not looking down the lane.',
+      again: 'Linnet in the grey, not looking down the lane.',
       effects: [{ set: 'a3_linnet', value: 'column' }, { learn: 'a3_linnet_cadet' }],
       options: [{ id: 'lin.col.go', text: '(Go on.)', next: 'col_hub' }],
     },
     col_hub: {
-      text: 'Linnet, in the grey, at the end of the column\'s table, with her clipboard held like a shield.',
+      text: 'Linnet, in the grey, her arms folded over it like a shield.',
       again: '"What?" Linnet says. "I\'m working."',
       options: [
         { id: 'lin.col.why', text: 'Why the city, Lin?', once: true, next: 'why_city' },
@@ -373,13 +373,13 @@ export const d_a3_linnet: DialogueDef = {
     },
     // with the Dogs
     dogs: {
-      text: 'Linnet, on the slope above the apron among the Rust Dogs\' horses, with a Dogs\' red rag knotted over the green guild scarf she stole off the stand a lifetime ago. She sees you and whoops, actually whoops, and three Dogs look round. "They said you\'d called! Kade said you\'d never, and I said you would, and you did." She jumps down off the rock. "I ride now. Properly. Don\'t tell Maud I said properly."',
-      again: 'Linnet among the Dogs\' horses, the red rag over the green.',
+      text: 'Linnet, on the slope above the apron among the Rust Dogs, with a Dogs\' red rag knotted over the green guild scarf she stole off the stand a lifetime ago. She sees you and whoops, actually whoops, and three Dogs look round. "They said you\'d called! Kade said you\'d never, and I said you would, and you did." She jumps down off the rock. "I ride now. Properly. Don\'t tell Maud I said properly."',
+      again: 'Linnet among the Dogs, the red rag over the green.',
       effects: [{ set: 'a3_linnet', value: 'dogs' }],
       options: [{ id: 'lin.dogs.go', text: '(Go on.)', next: 'dogs_hub' }],
     },
     dogs_hub: {
-      text: 'Linnet, on the slope among the Dogs\' horses.',
+      text: 'Linnet, on the slope among the Dogs.',
       again: '"What?" Linnet says, grinning. "Ask, then."',
       options: [
         { id: 'lin.dogs.why', text: 'The Dogs, Lin?', once: true, next: 'why_dogs' },
@@ -408,8 +408,8 @@ export const d_a3_linnet: DialogueDef = {
     },
     // at Mags's (Shale's map places her when a later slice does)
     shale: {
-      text: 'Linnet behind Mags\'s bar with a cloth over her shoulder, pouring something brown for somebody who doesn\'t deserve it. "Look what the road dragged in," she says, in Mags\'s exact voice, and then, in her own, too loud: "You came!"',
-      again: 'Linnet behind Mags\'s bar, the cloth over her shoulder.',
+      text: 'Linnet behind Mags\'s bar with her sleeves rolled like Mags\'s, giving somebody who doesn\'t deserve it the look that goes with his drink. "Look what the road dragged in," she says, in Mags\'s exact voice, and then, in her own, too loud: "You came!"',
+      again: 'Linnet behind Mags\'s bar, her sleeves rolled.',
       effects: [{ set: 'a3_linnet', value: 'shale' }],
       options: [{ id: 'lin.shale.go', text: '(Go on.)', next: 'shale_hub' }],
     },
@@ -428,13 +428,13 @@ export const d_a3_linnet: DialogueDef = {
     },
     // at home
     knock: {
-      text: 'Linnet, with two buckets on a yoke across her shoulders and Corin\'s ration in them, coming up from the well. She drops the yoke when she sees you, which costs Knock a cup of water, and doesn\'t care. "You came back," she says into your neck. "Everybody said you would. I said you would. I didn\'t believe me."',
-      again: 'Linnet, the yoke on her shoulders again.',
+      text: 'Linnet, with a yoke\'s red mark across the back of her neck from bringing Corin\'s ration up from the well. She drops the yoke when she sees you, which costs Knock a cup of water, and doesn\'t care. "You came back," she says into your neck. "Everybody said you would. I said you would. I didn\'t believe me."',
+      again: 'Linnet, off to the well again in a minute.',
       effects: [{ set: 'a3_linnet', value: 'knock' }],
       options: [{ id: 'lin.knock.go', text: '(Go on.)', next: 'knock_hub' }],
     },
     knock_hub: {
-      text: 'Linnet, with the yoke, by the well.',
+      text: 'Linnet, rubbing the yoke\'s mark on her neck.',
       again: '"Ask, then," Linnet says. "The water won\'t carry itself. That\'s Maud\'s line. I hate that it\'s mine now."',
       options: [
         { id: 'lin.knock.maud', text: 'How\'s Maud, really?', once: true, next: 'maud_really' },
@@ -480,8 +480,8 @@ export const d_a3_linnet: DialogueDef = {
     },
     // a cadet who stood down
     down: {
-      text: 'Linnet in her own shirt again, the grey coat folded on the end of her cot inside the door, carrying water up from the well with Corin\'s yoke. "Don\'t," she says, before you can say anything about it.',
-      again: '"Don\'t," Linnet says, and keeps carrying.',
+      text: 'Linnet in her own shirt again, the grey coat folded on the end of her cot inside the door, her palms red from carrying water with Corin\'s yoke. "Don\'t," she says, before you can say anything about it.',
+      again: '"Don\'t," Linnet says, and blows on her palms.',
       options: [
         { id: 'lin.down.maud', text: 'Go and see Maud.', if: NOT(F('a3_linnet_maud')), once: true, effects: [{ set: 'a3_linnet_maud' }, TRUST(MAUD, 5), { memory: { npc: MAUD, tag: 'a3_linnet_came', valence: 20, strength: 90 } }], next: 'down_maud' },
         LIN_LATER,
@@ -506,23 +506,23 @@ export const d_a3_dace: DialogueDef = {
   start: [{ if: ALL(F('a3_guild_in'), NOT(F('a3_dace'))), node: 'guide' }, { if: NOT(F('a3_dace')), node: 'home' }, { node: 'hub' }],
   nodes: {
     guide: {
-      text: 'Dace Moro, with the guild\'s party on the flat east of the stand, holding two of the guild\'s horses, a guide\'s brass tag pinned to his coat. He sees you, and the tag gets turned to the inside of his lapel, which is worse. "Somebody had to show them the road," he says, before you have said anything. "Better me than a stranger. A stranger wouldn\'t know which houses to go round."',
-      again: 'Dace with the guild\'s horses, the tag turned in.',
+      text: 'Dace Moro, with the guild\'s party on the flat east of the stand, horsehair on his sleeves and a guide\'s brass tag pinned to his coat. He sees you, and the tag gets turned to the inside of his lapel, which is worse. "Somebody had to show them the road," he says, before you have said anything. "Better me than a stranger. A stranger wouldn\'t know which houses to go round."',
+      again: 'Dace with the guild\'s party, the tag turned in.',
       effects: [{ set: 'a3_dace', value: 'guide' }],
       options: [DACE_BACK],
     },
     home: {
-      text: 'Dace Moro on the post-house roof with a mouthful of nails, putting the last boards on over the black. He comes down the ladder faster than he should on that knee. "Look at you. Look at you. A face on a card and a captain at the end of the lane." He wipes his hands on his shirt. "I put the boards on. Somebody had to. I owed her a house."',
-      again: 'Dace at the foot of the ladder, nails in his fist.',
+      text: 'Dace Moro, sawdust to the elbows and a nail behind each ear, with the last boards on over the black. He comes at you faster than he should on that knee. "Look at you. Look at you. A face on a card and a captain at the end of the lane." He wipes his hands on his shirt. "I put the boards on. Somebody had to. I owed her a house."',
+      again: 'Dace, a nail behind each ear.',
       effects: [{ set: 'a3_dace', value: 'knock' }, { memory: { npc: DACE, tag: 'a3_boards', valence: 5, strength: 60 } }],
       options: [DACE_BACK],
     },
     hub: {
       text: [
-        { if: F('a3_dace', 'guide'), text: 'Dace, by the guild\'s horses, not quite meeting your eye.' },
+        { if: F('a3_dace', 'guide'), text: 'Dace, with the guild\'s party, not quite meeting your eye.' },
         { if: F('a3_dace', 'square'), text: 'Dace, without the brass tag, at a loose end for the first time in his life and not sure what to do with it.' },
         { if: F('a3_dace', 'quit'), text: 'Dace, back on Knock\'s side of the road, with his shoulders up round his ears.' },
-        { text: 'Dace, with his hammer, by the post-house.' },
+        { text: 'Dace, with sawdust to his elbows.' },
       ],
       again: '"Go on," Dace says. "I talk too much. You talk."',
       options: [
@@ -581,10 +581,10 @@ export const d_a3_corin: DialogueDef = {
   nodes: {
     slope: {
       text: [
-        { if: F('kn_corin_rifle'), text: 'Corin Asch on the rise by the stopped windpump, sitting on an upturned bucket with a rifle across his knees, watching the column\'s tents across the road the way he watches a sky for weather. The rifle is not the one he gave you. It is older, its stock bound with wire, and he holds it like something he would rather not be holding. He doesn\'t look round. "Took your time." Then: "Captain\'s polite. I\'ve known polite men. I rode with some."' },
-        { text: 'Corin Asch on the rise by the stopped windpump, sitting on an upturned bucket with his rifle across his knees, watching the column\'s tents across the road the way he watches a sky for weather. He doesn\'t look round. "Took your time." Then: "Captain\'s polite. I\'ve known polite men. I rode with some."' },
+        { if: F('kn_corin_rifle'), text: 'Corin Asch on the rise by the stopped windpump, up off an upturned bucket with a rifle propped against it, watching the column\'s tents across the road the way he watches a sky for weather. The rifle is not the one he gave you. It is older, its stock bound with wire, and he keeps it like something he would rather not be keeping. He doesn\'t look round. "Took your time." Then: "Captain\'s polite. I\'ve known polite men. I rode with some."' },
+        { text: 'Corin Asch on the rise by the stopped windpump, up off an upturned bucket with his rifle propped against it, watching the column\'s tents across the road the way he watches a sky for weather. He doesn\'t look round. "Took your time." Then: "Captain\'s polite. I\'ve known polite men. I rode with some."' },
       ],
-      again: 'Corin on his bucket, the rifle across his knees.',
+      again: 'Corin on the rise, the rifle against his bucket.',
       effects: [{ set: 'a3_corin_met' }],
       options: [CORIN_BACK],
     },
@@ -608,7 +608,7 @@ export const d_a3_corin: DialogueDef = {
     well: {
       text: [
         { if: F('a3_well', 'deepened'), text: 'Corin listens to the pump drawing behind him. "Not stopped now," he says, and almost smiles.' },
-        { text: '"Well\'s gone down past the foot valve. She draws air at the bottom of the stroke and burns her leathers dry, so I stopped her before she killed herself." He nods at the rope by his bucket, the cup. "Hand-draw. A cup a head, morning and night. I stand over it." He looks at you. "There\'s a length of pipe in the workshop. Lower the valve one length and she\'d draw again, if the old threads take. Or dig the silt out of the sump so the valve sits in water. I\'ve no hands for either, with this on my knees."' },
+        { text: '"Well\'s gone down past the foot valve. She draws air at the bottom of the stroke and burns her leathers dry, so I stopped her before she killed herself." He nods at the rope by his bucket, the cup. "Hand-draw. A cup a head, morning and night. I stand over it." He looks at you. "There\'s a length of pipe in the workshop. Lower the valve one length and she\'d draw again, if the old threads take. Or dig the silt out of the sump so the valve sits in water. I\'ve no hands for either, with this to mind."' },
       ],
       again: '"Cup a head," Corin says. "Or not."',
       options: [
@@ -641,7 +641,7 @@ export const d_a3_corin: DialogueDef = {
       options: [CORIN_BACK],
     },
     door: {
-      text: '"Be up here." He doesn\'t have to think. "Where I can see the tents and the apron and the road. If it goes bad, I\'ll be where I can do something about it." He turns the rifle a little on his knees. "That\'s all I\'ve got. It\'s one rifle."',
+      text: '"Be up here." He doesn\'t have to think. "Where I can see the tents and the apron and the road. If it goes bad, I\'ll be where I can do something about it." He turns the rifle a little against the bucket. "That\'s all I\'ve got. It\'s one rifle."',
       again: '"One rifle," Corin says.',
       options: [
         { id: 'corin.door.hold', text: 'Hold the slope, then. If it goes bad, I want you up here.', effects: [{ set: 'a3_corin', value: 'holds' }, { memory: { npc: CORIN, tag: 'a3_slope', valence: 5, strength: 70 } }], next: 'hold' },
@@ -653,12 +653,12 @@ export const d_a3_corin: DialogueDef = {
       ],
     },
     hold: {
-      text: '"I\'ll hold it." He settles on the bucket as if he had been asked to sit for his portrait. "You won\'t see me. That\'s the point of a slope."',
+      text: '"I\'ll hold it." He settles back on the bucket as if he had been asked to sit for his portrait. "You won\'t see me. That\'s the point of a slope."',
       again: '"I\'ll hold it," Corin says.',
       options: [CORIN_BACK],
     },
     down: {
-      text: 'He looks at you for a long time. Then he stands up off the bucket, which costs his knees something, and works the bolt, and catches the round, and puts it in his pocket. "Workshop," he says. "On the shelf, where I can see it and not reach it." He walks down off the rise ahead of you. Halfway, without turning round: "Your mother would\'ve said the same. She had good hands and no patience for rifles."',
+      text: 'He looks at you for a long time. Then he bends for the rifle, which costs his knees something, and works the bolt, and catches the round, and puts it in his pocket. "Workshop," he says. "On the shelf, where I can see it and not reach it." He walks down off the rise ahead of you. Halfway, without turning round: "Your mother would\'ve said the same. She had good hands and no patience for rifles."',
       again: '"On the shelf," Corin says.',
       options: [CORIN_BACK],
     },
@@ -680,7 +680,7 @@ export const d_a3_corin: DialogueDef = {
       options: [CORIN_BACK],
     },
     rifle: {
-      text: '"Kept one back." He doesn\'t look at it. "From before. The one I gave you was the one I liked." He sets it across his knees again. "This is the other one."',
+      text: '"Kept one back." He doesn\'t look at it. "From before. The one I gave you was the one I liked." He sets it back against the bucket. "This is the other one."',
       again: '"The other one," Corin says.',
       options: [CORIN_BACK],
     },
@@ -708,9 +708,9 @@ export const d_a3_lowe: DialogueDef = {
     intro: {
       text: mix([
         [
-          { if: ROUTE('column'), t: 'Captain Lowe at the column\'s table under the canvas, the order squared in front of him with a stone on it against the wind, as if he had not got down off the car beside you an hour ago. He stands, and uncovers, because a captain uncovers for a magistrate, designate or not. "Designate."' },
-          { if: F('lowe_met'), t: 'Captain Idris Lowe at the column\'s table under the canvas, the order squared in front of him with a stone on it against the wind. He stands as you come off the road, and takes his cap off, and holds it against his chest. "Designate."' },
-          { t: 'A man at the column\'s table under the canvas, in a captain\'s grey with a close beard going white at the chin, the order squared in front of him with a stone on it against the wind. He stands, and takes off his cap. "Captain Idris Lowe, Precinct wardens, commanding the column for Reserve 9." He says the whole of it, as if it were a clause. "Designate."' },
+          { if: ROUTE('column'), t: 'Captain Lowe at the column\'s table, which is the tail of a wagon, the order squared in front of him with a stone on it against the wind, as if he had not got down off the car beside you an hour ago. He straightens, and uncovers, because a captain uncovers for a magistrate, designate or not. "Designate."' },
+          { if: F('lowe_met'), t: 'Captain Idris Lowe at the column\'s table, which is the tail of a wagon, the order squared in front of him with a stone on it against the wind. He straightens as you come off the road, and takes his cap off. "Designate."' },
+          { t: 'A man at the column\'s table, which is the tail of a wagon, in a captain\'s grey with a close beard going white at the chin, the order squared in front of him with a stone on it against the wind. He straightens, and takes off his cap. "Captain Idris Lowe, Precinct wardens, commanding the column for Reserve 9." He says the whole of it, as if it were a clause. "Designate."' },
         ],
         [
           { if: ASKED('down'), t: ' "At Tollhouse 9 you told me what you would say. I am still waiting to hear it here."' },
@@ -816,7 +816,7 @@ export const d_a3_lowe: DialogueDef = {
     // his sergeant, if he is dead
     r_intro: {
       speaker: REYES,
-      text: 'Sergeant Paloma Reyes at the column\'s table under the canvas, in a captain\'s coat still being taken in at the shoulders, with Lowe\'s cap on the table beside the order like a second stone. She stands. "Designate. The order executes on your attendance. Nothing moves until you\'re at the door." She touches the cap. "That was his reading. It\'s mine."',
+      text: 'Sergeant Paloma Reyes at the column\'s table, which is the tail of a wagon, in a captain\'s coat still being taken in at the shoulders, with Lowe\'s cap on the table beside the order like a second stone. She squares up to you. "Designate. The order executes on your attendance. Nothing moves until you\'re at the door." She touches the cap. "That was his reading. It\'s mine."',
       again: '"Nothing moves until you\'re at the door," Reyes says.',
       effects: [{ set: 'a3_lowe_heard' }, { learn: 'a3_lowe_clause' }],
       options: [REYES_BACK],
@@ -902,8 +902,8 @@ export const d_a3_kn_r1: DialogueDef = {
     ...KNOCK_R_AFTER.r1.nodes,
     pen: {
       text: [
-        { if: KNOCK_WATERED, text: 'Afua Danso at the goat pen with a full bucket, which she keeps looking at as if it might leave. "Your Maud," she says, before hello. "Sitting at that hatch every morning like it owes her money." Then: "My boy\'s coughing again. No blue tablets since it shut."' },
-        { text: 'Afua Danso at the goat pen with a bucket that has a cup of water in the bottom of it, for six goats. "Your Maud," she says, before hello. "Sitting at that hatch every morning like it owes her money." Then: "My boy\'s coughing again. No blue tablets since it shut."' },
+        { if: KNOCK_WATERED, text: 'Afua Danso at the goat pen, where the barrel is full, and she keeps looking at it as if it might leave. "Your Maud," she says, before hello. "Sitting at that hatch every morning like it owes her money." Then: "My boy\'s coughing again. No blue tablets since it shut."' },
+        { text: 'Afua Danso at the goat pen, where the barrel has a cup of water in the bottom of it, for six goats. "Your Maud," she says, before hello. "Sitting at that hatch every morning like it owes her money." Then: "My boy\'s coughing again. No blue tablets since it shut."' },
       ],
       again: '"Goats don\'t care whose water it is," Afua says. "Nor do I, now."',
       options: [
@@ -931,7 +931,7 @@ export const d_a3_kn_r2: DialogueDef = {
   nodes: {
     ...KNOCK_R_AFTER.r2.nodes,
     lines: {
-      text: 'Sim Nassar at the wash lines with nothing to wash in, wringing out a dry shirt from habit. "Three in my life," he says. "Maud\'s had four. Every one before, MOTHER said continuity through the panel, out loud, so the whole apron heard. This one she printed it on a slip, for you, and then the tray just stopped."',
+      text: 'Sim Nassar at the wash lines with nothing to wash in, drying dry hands on his shirt from habit. "Three in my life," he says. "Maud\'s had four. Every one before, MOTHER said continuity through the panel, out loud, so the whole apron heard. This one she printed it on a slip, for you, and then the tray just stopped."',
       again: '"Three," Sim says. "Maud\'s four. I keep count. Somebody has to."',
       options: [
         { id: 'sim.a3.split', text: 'What does Knock say about the column?', once: true, next: 'split' },
@@ -953,10 +953,10 @@ export const d_a3_kn_r3: DialogueDef = {
     ...KNOCK_R_AFTER.r3.nodes,
     tank: {
       text: [
-        { if: IN(TAMSIN), text: 'Binta Diop by the dry tank with a stub of chalk, adding the day\'s stroke. She sees who is with you and the chalk stops. "Is that her?" she whispers, staring past you. "Tamsin? She\'s tall. I always thought she\'d be little. Voices are little."' },
-        { text: 'Binta Diop by the dry tank with a stub of chalk, adding the day\'s stroke to the others. "Somebody has to count," she says, not looking up.' },
+        { if: IN(TAMSIN), text: 'Binta Diop in the square, across from the dry tank, with the chalk of the day\'s stroke on her fingers. She sees who is with you and the chalk stops. "Is that her?" she whispers, staring past you. "Tamsin? She\'s tall. I always thought she\'d be little. Voices are little."' },
+        { text: 'Binta Diop in the square, across from the dry tank, with the chalk of the day\'s stroke still on her fingers and all the others behind it. "Somebody has to count," she says, not looking up.' },
       ],
-      again: 'Binta and her chalk, and the strokes on the tank.',
+      again: 'Binta, chalk on her fingers, and the strokes on the tank.',
       interject: [{ companion: TAMSIN, text: '"Wet dust," Tamsin says. "You told me through the holes, when I was nine. I found out, Binta. You were right." Binta bursts into tears and laughter at the same time and drops the chalk.', effects: [A(TAMSIN, 5)] }],
       options: [
         { id: 'binta.a3.chalk', text: 'Why chalk the days?', once: true, next: 'chalk' },
@@ -977,7 +977,7 @@ export const d_a3_kn_r4: DialogueDef = {
   nodes: {
     ...KNOCK_R_AFTER.r4.nodes,
     bench: {
-      text: 'Amos Crofts on his bench at the east end of the slope, a blanket on his knees in the heat. "Told you," he says. "A face for you in the city, on a card. Now they\'ve sent a car for the sixty to match."',
+      text: 'Amos Crofts by his bench at the east end of the slope, buttoned to the neck in the heat. "Told you," he says. "A face for you in the city, on a card. Now they\'ve sent a car for the sixty to match."',
       again: '"Told you," Amos says, and pulls the blanket up.',
       options: [
         { id: 'amos.a3.road', text: 'You came up that road sixty years back.', once: true, next: 'road' },

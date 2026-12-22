@@ -459,7 +459,7 @@ npcs = [
     {'def': 'npc_nw_13', 'x': 41, 'y': 20, 'facing': 3},
     {'def': 'npc_nw_14', 'x': 40, 'y': 31, 'facing': 3},
     {'def': 'npc_nw_15', 'x': 41, 'y': 9, 'facing': 2},
-    {'def': 'npc_nw_03', 'x': 30, 'y': 27, 'facing': 3, 'if': {'not': {'flag': 'nw_dam'}}},
+    {'def': 'npc_nw_03', 'x': 30, 'y': 27, 'facing': 3, 'if': {'not': {'any': [{'flag': 'nw_dam'}, {'flag': 'nw_audit'}]}}},
     # side quests (P13): the captain's daughter by the chain, and whoever is behind the machines in the campus hall
     {'def': 'npc_sq_03', 'x': 28, 'y': 34, 'facing': 3, 'if': {'not': {'all': [{'flag': 'nw_inquest', 'eq': 'drink'}, {'not': {'knows': 'sq_keren_told'}}]}}},
     {'def': 'npc_sq_04', 'x': 66, 'y': 41, 'facing': 3, 'if': {'all': [{'quest': 'q_nw_inquest', 'status': 'active'}, {'knows': 'sq_hall_known'}, {'not': {'flag': 'sq_dube_away'}}]}},

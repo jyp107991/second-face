@@ -201,7 +201,7 @@ export const d_nb_voss: DialogueDef = {
   start: [{ if: { flag: 'nb_strike_outcome', eq: 'broken' }, node: 'broken' }, { if: { flag: 'nb_strike_over' }, node: 'won' }, { if: { flag: 'nb_voss_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A broad man with a porter\'s shoulders and a porter\'s ruined knees sits by the fire with his strap coiled beside him like a sleeping dog. "If you\'re the guild\'s, say so and I\'ll save us both the breath. If you\'re not, sit. We\'ve water. We\'ve nothing else."',
+      text: 'A broad man with a porter\'s shoulders and a porter\'s ruined knees stands by the fire with his strap coiled at his feet like a sleeping dog. "If you\'re the guild\'s, say so and I\'ll save us both the breath. If you\'re not, sit. We\'ve water. We\'ve nothing else."',
       effects: [{ set: 'nb_voss_met' }, { quest: 'q_nb_strike', start: true }, { learn: 'nb_strike_heard' }],
       options: [
         { id: 'voss.what', text: 'What do you want?', next: 'what', once: true },
@@ -213,7 +213,7 @@ export const d_nb_voss: DialogueDef = {
         bye,
       ],
     },
-    again: { text: '"Still sitting."', again: 'He turns the coiled strap over in his hands and waits for you to say it.', options: [{ id: 'voss.what.again', text: 'What do you want?', if: { not: { seen: 'voss.what' } }, next: 'what' }, { id: 'voss.third.again', text: 'The warden says the third day.', if: { all: [{ knows: 'nb_strike_heard' }, { not: { seen: 'voss.third' } }] }, next: 'third' }, { id: 'voss.sheet.again', text: '(Give him the guild\'s sheet.)', if: { item: 'k_strike_sheet' }, next: 'sheet' }, { id: 'voss.carry.again', text: '(Pick up a strap.)', next: 'carry' }, { id: 'voss.pay.again', text: '(Pay the tenth yourself. 60 Tolls)', if: { item: 'tolls', count: 60 }, next: 'pay' }, { id: 'voss.break.again', text: 'You\'ll lose. Go up the ramp.', if: { not: { seen: 'voss.break' } }, check: { skill: 'speech', dc: 40, mods: [{ if: { knows: 'nb_sheet_strike' }, dc: -10, why: 'you have seen the paper' }] }, next: 'break_ok', fail: 'break_no' }, bye] },
+    again: { text: '"Still sitting."', again: 'He turns the coiled strap over with his boot and waits for you to say it.', options: [{ id: 'voss.what.again', text: 'What do you want?', if: { not: { seen: 'voss.what' } }, next: 'what' }, { id: 'voss.third.again', text: 'The warden says the third day.', if: { all: [{ knows: 'nb_strike_heard' }, { not: { seen: 'voss.third' } }] }, next: 'third' }, { id: 'voss.sheet.again', text: '(Give him the guild\'s sheet.)', if: { item: 'k_strike_sheet' }, next: 'sheet' }, { id: 'voss.carry.again', text: '(Pick up a strap.)', next: 'carry' }, { id: 'voss.pay.again', text: '(Pay the tenth yourself. 60 Tolls)', if: { item: 'tolls', count: 60 }, next: 'pay' }, { id: 'voss.break.again', text: 'You\'ll lose. Go up the ramp.', if: { not: { seen: 'voss.break' } }, check: { skill: 'speech', dc: 40, mods: [{ if: { knows: 'nb_sheet_strike' }, dc: -10, why: 'you have seen the paper' }] }, next: 'break_ok', fail: 'break_no' }, bye] },
     what: { text: '"A tenth of the crossing. Twelve Tolls a head comes over this bridge and not one of them goes to the backs that carry the goods up the ramp. One in ten. The guild says the bridge can\'t afford it." He looks up at eight spans of concrete. "The bridge was free when it was built."', effects: [{ learn: 'nb_strike_demand' }], options: [{ text: 'And the guild?', next: 'third' }] },
     third: { text: '"They said that before we sat down. Third day. Like weather." He turns the strap over. "I don\'t know how they know. I know that if a man tells you how a fight ends before it starts, he\'s either lying or he\'s fixed it. And the guild doesn\'t lie; it\'s too dear."', effects: [{ learn: 'nb_voss_suspects' }], options: [bye] },
     sheet: {
@@ -253,8 +253,8 @@ export const d_nb_voss: DialogueDef = {
       options: [{ text: '(Go and collect from the warden.)', exit: true }],
     },
     break_no: { text: '"Keep your knees." He says it back to you, slowly. "That\'s what they said to my father when the ninth span fell with him on it. Sit down or go up the ramp, stranger, but don\'t tell a porter about his knees."', effects: [{ memory: { npc: 'npc_nb_05', tag: 'tried_to_break', valence: -15, strength: 50 } }], options: [bye] },
-    broken: { text: 'He is carrying. He does not stop, and he does not look at you, and the forty behind him have learned your face the way porters learn a step that gives.', again: 'He goes up the ramp under a load and down it empty, and neither time does he see you.', options: [{ text: '(Nothing.)', exit: true }] },
-    won: { text: 'He is carrying, with his strap on, and when he passes you he lifts two fingers off the strap. A tenth. "Off the page," he says, and goes up the ramp.', again: 'Two fingers off the strap as he passes, and he is gone up the ramp again.', options: [{ text: '(Nothing.)', exit: true }] },
+    broken: { text: 'He has the strap\'s mark across his brow. He does not speak, and he does not look at you, and the forty behind him have learned your face the way porters learn a step that gives.', again: 'He looks at the fire, and then at the ramp, and neither time does he see you.', options: [{ text: '(Nothing.)', exit: true }] },
+    won: { text: 'He has his strap on, and when he sees you he lifts two fingers off it. A tenth. "Off the page," he says, and looks up the ramp.', again: 'Two fingers off the strap as he passes, and he is gone up the ramp again.', options: [{ text: '(Nothing.)', exit: true }] },
   },
 };
 
@@ -296,7 +296,7 @@ export const d_nb_lazlo: DialogueDef = {
         bye,
       ],
     },
-    again: { text: '"Bitters, water, Dust." He is already pouring something.', again: 'Lazlo wipes the same yard of bar and waits.', options: [{ id: 'lazlo.trade.again', text: 'Let me see what you\'ve got.', effects: [{ event: 'barter' }], exit: true, repeat: true }, { id: 'lazlo.dust.again', text: 'A game of Dust. (5 Tolls)', if: { item: 'tolls', count: 5 }, effects: [{ event: 'dust', data: { stake: 5 } }], exit: true, repeat: true }, { id: 'lazlo.berth.again', text: 'The berth. Thirty?', if: { not: { flag: 'nb_berth' } }, next: 'berth' }, { id: 'lazlo.her.again', text: 'Who\'s at the corner table?', if: { not: { seen: 'lazlo.her' } }, next: 'her' }, { id: 'lazlo.news.again', text: 'What\'s the talk?', if: { not: { seen: 'lazlo.news' } }, next: 'news' }, bye] },
+    again: { text: '"Bitters, water, Dust." He is already pouring something.', again: 'Lazlo looks along the same yard of bar and waits.', options: [{ id: 'lazlo.trade.again', text: 'Let me see what you\'ve got.', effects: [{ event: 'barter' }], exit: true, repeat: true }, { id: 'lazlo.dust.again', text: 'A game of Dust. (5 Tolls)', if: { item: 'tolls', count: 5 }, effects: [{ event: 'dust', data: { stake: 5 } }], exit: true, repeat: true }, { id: 'lazlo.berth.again', text: 'The berth. Thirty?', if: { not: { flag: 'nb_berth' } }, next: 'berth' }, { id: 'lazlo.her.again', text: 'Who\'s at the corner table?', if: { not: { seen: 'lazlo.her' } }, next: 'her' }, { id: 'lazlo.news.again', text: 'What\'s the talk?', if: { not: { seen: 'lazlo.news' } }, next: 'news' }, bye] },
     berth: {
       text: '"Berth A. A bed, a locker, a door that locks from your side. Thirty, once, and it\'s yours for as long as I\'m alive and you don\'t bring the guild to my door." He puts a brass tag on the bar. "Berth B is hers. Has been for years. Don\'t ask."',
       options: [{ id: 'lazlo.berth.pay', text: '(Pay. 30 Tolls)', if: { item: 'tolls', count: 30 }, effects: [{ take: 'tolls', count: 30 }, { give: 'k_berth_token' }, { set: 'nb_berth' }, { learn: 'nb_berth_rented' }, { xp: 20 }], next: 'berth_done' }, { text: 'Not yet.', exit: true }] },
@@ -441,7 +441,7 @@ export const d_nb_odile: DialogueDef = {
   ],
   nodes: {
     intro: {
-      text: 'A woman of fifty-some in a good coat gone shabby sits at the corner table with reading glasses on a chain and a glass of bitters she is not drinking. She looks at your boots, your pack, the way you stand, and has priced you before you sit. "You came in over the planks and you didn\'t look down. Either brave or from somewhere flat. Sit, my dear. I don\'t bite; I negotiate."',
+      text: 'A woman of fifty-some in a good coat gone shabby has the corner table, with reading glasses on a chain and a glass of bitters she is not drinking. She looks at your boots, your pack, the way you stand, and has priced you before you sit. "You came in over the planks and you didn\'t look down. Either brave or from somewhere flat. Sit, my dear. I don\'t bite; I negotiate."',
       effects: [{ set: 'odile_met' }, { learn: 'odile_seen' }],
       passives: [
         { attr: 'senses', dc: 7, text: 'Her left hand is chrome: an old, beautiful piece, every joint visible, that she uses to turn the glass the way other people use a breath.', effects: [{ learn: 'odile_hand' }] },
@@ -505,7 +505,7 @@ export const d_nb_odile: DialogueDef = {
       options: [{ id: 'odile.paid.sworn', text: 'I\'ll take your word.', if: { flag: 'odile_joined' }, effects: [...TRUTH('odile'), { approval: { companion: 'npc_nb_03', by: 5 } }], exit: true }, bye],
     },
     join: {
-      text: 'She stands, which she does well for someone who has been sitting for a year, puts the glasses in the coat, and leaves the glass. "Lazlo. The tab stays open; let her keep paying it." At the door she takes your arm with the hand that is not hers. "Two blocks a night, my dear. Any more and the eyes go."',
+      text: 'She comes out from behind it, which she does well for someone who has been there for a year, puts the glasses in the coat, and leaves the glass. "Lazlo. The tab stays open; let her keep paying it." At the door she takes your arm with the hand that is not hers. "Two blocks a night, my dear. Any more and the eyes go."',
       effects: [{ join: 'npc_nb_03' }, { set: 'odile_joined' }, { give: 'k_odile_note' }, { approval: { companion: 'npc_nb_03', by: 10 } }, { decision: { id: 'odile_joined', text: 'Odile Marchetti, who was the Exchange once, left the Span with me to unwind a trade.' } }, { news: { tag: 'odile_left', text: 'the old trader with the tab left the Span with a stranger from the salt cut', valence: 0, size: 5, at: 'ninebridge' } }, { xp: 100 }],
       options: [{ text: '(Go.)', exit: true }],
     },
@@ -527,7 +527,7 @@ export const d_nb_odile: DialogueDef = {
         { if: { knows: 'odile_read_two' }, text: 'She has the glasses on and the fire at her back, so the light falls on the cloth and not in her eyes. "The next two, then. Or let me rest them."' },
         { text: 'She has the glasses on and your map weighted flat with a tin. "Two a night. Sit; this is slow, and I want you to see how it\'s done so that when I\'m gone you can do it badly yourself."' },
       ],
-      again: 'She turns the chrome hand over on her knee, the way she turns a glass at the Span, and waits for the next thing.',
+      again: 'She turns the chrome hand over in the firelight, the way she turns a glass at the Span, and waits for the next thing.',
       options: [
         { id: 'odile.camp.read', text: '(Read two blocks with her.)', if: { all: [{ item: 'k_map' }, { not: { knows: 'odile_read_two' } }] }, next: 'read_two' },
         { id: 'odile.camp.more', text: '(Read on.)', if: { all: [{ knows: 'odile_read_two' }, { not: { seen: 'odile.camp.more' } }] }, next: 'read_more' },
@@ -939,9 +939,9 @@ export const d_nb_clerk: DialogueDef = {
       ],
       options: [{ text: '(Let her go.)', exit: true }],
     },
-    asleep: { text: 'The clerk is asleep on her folded arms over the two ledgers, ink on her cheek. The floor is dark but for the board\'s green.', again: 'Still asleep over the ledgers. The board hums green to itself.', options: [{ text: '(Leave her.)', exit: true }] },
+    asleep: { text: 'The clerk is asleep on her feet over the two ledgers, ink on her cheek. The floor is dark but for the board\'s green.', again: 'Still asleep over the ledgers. The board hums green to itself.', options: [{ text: '(Leave her.)', exit: true }] },
     reported: { text: 'The desk is empty. The ledgers are in the Grand Factor\'s office now, and a new clerk with no ink on him is learning the board. Lot nine on the block this morning was young and knew her numbers.', again: 'The new clerk, learning the board. He does not know your face, and nobody tells him.', options: [{ id: 'rook.case.new', text: '(Put the sealed case on the desk.) From the board at Old Market.', if: GIG_CASE, effects: GIG_CASE_DONE, next: 'case_new' }, { id: 'rook.trade.new', text: 'What does the floor take, from people with no coin?', if: SELL_ASK, next: 'desk' }, { text: '(Nothing.)', exit: true }] },
-    fight: { text: 'Nothing.', again: 'The clerk keeps her hands in her lap, where you can see them. The two ledgers are on the desk.', options: [{ text: '(Nothing.)', exit: true }] },
+    fight: { text: 'Nothing.', again: 'The clerk keeps her hands on the desk, where you can see them. The two ledgers are on the desk.', options: [{ text: '(Nothing.)', exit: true }] },
   },
 };
 
@@ -1021,7 +1021,7 @@ export const d_nb_sarr: DialogueDef = {
       { companion: ASH, text: '"A girl who says things for nothing," Ash says, outside. "And you got two hundred for her." He does not say friend.', effects: [{ approval: { companion: ASH, by: -10 } }] }, { companion: 'npc_md_nine', text: '"Sealed," Nine says, outside. "Fed. Listened to." The lens clicks. "The record has a word for a person kept so that others may hear her: an asset. I did not know it could be done to people."', effects: [{ approval: { companion: 'npc_md_nine', by: -10 } }] }], options: [bye] },
     closed: { text: 'The Grand Factor does not look up. "By appointment."', again: 'The pen. "By appointment," she says again, to the page.', options: [{ text: '(Go.)', exit: true }] },
     intro: {
-      text: 'A woman of nearly sixty with silver hair swept back and a pen she has not put down since you came in. Clocks on every shelf, none of them agreeing. "Imelda Sarr. Grand Factor." She looks at you once, the way the board looks at a lot. "Everything is for sale. Say what you want and I\'ll say what it costs, and we\'ll save each other the part where you pretend it\'s free."',
+      text: 'A woman of nearly sixty with silver hair swept back and ink on two fingers, who has not looked up from the desk since you came in. Clocks on every shelf, none of them agreeing. "Imelda Sarr. Grand Factor." She looks at you once, the way the board looks at a lot. "Everything is for sale. Say what you want and I\'ll say what it costs, and we\'ll save each other the part where you pretend it\'s free."',
       effects: [{ set: 'nb_sarr_met' }, { learn: 'sarr_seen' }],
       passives: [{ attr: 'wits', dc: 7, text: 'The clocks: each is set to a different day, not a different hour. She keeps time by dates.', effects: [{ learn: 'sarr_clocks' }] }],
       options: [
@@ -1234,7 +1234,7 @@ export const d_nb_fen: DialogueDef = {
       { companion: WREN, text: 'Wren watches the coat go with the paper in his pocket. She does not say anything. She does not look at you, then or for a long time after.', effects: [{ approval: { companion: WREN, by: -20 } }] },
       { companion: ODILE, text: 'Odile watches the coat take the paper, and you can see her price it, and see her hate that she did.', effects: [{ approval: { companion: ODILE, by: -5 } }] },
       { companion: ASH, text: 'Ash looks at the cage a long time after it is empty.', effects: [{ approval: { companion: ASH, by: -5 } }] }, { companion: ILYA, text: 'Ilya counts the cup coming down on the counter. "Right," he says, and nothing else.', effects: [{ approval: { companion: ILYA, by: -5 } }] }], effects: [{ set: 'nb_sable_outcome', value: 'sold_on' }, { set: 'nb_sable_settled' }], options: [{ text: '(Walk away.)', exit: true }] },
-    off: { text: 'Off the block he is somebody else: smaller, by the fire, with a cup. "Lots at nine. I don\'t sell at night; it\'s the one rule I made myself."', again: 'He lifts the cup an inch by way of a greeting. "Nine," he says. "Not before."', options: [bye] },
+    off: { text: 'Off the block he is somebody else: smaller, and nearer the fire. "Lots at nine. I don\'t sell at night; it\'s the one rule I made myself."', again: 'He lifts two fingers by way of a greeting. "Nine," he says. "Not before."', options: [bye] },
     settled: { text: [{ if: { all: [{ flag: 'nb_sable_outcome', eq: 'freed' }, { not: { flag: 'nb_lot7_sold' } }] }, text: '"Lot four, stolen, lost, mislaid — I\'ve said all three to the guild and they wrote down the one they liked." He almost smiles. "Lot seven\'s a mechanic. Nobody comes for mechanics."' }, { if: { flag: 'nb_lot7_sold' }, text: '"Lot eight. A carrier, thirty." The voice is back, and the board is one card shorter.' }, { text: '"Lot seven. A mechanic, forty-eight." The voice is back.' }], options: [{ id: 'fen.lot7.settled', text: 'Lot seven. The mechanic.', if: GIG_LOT7, next: 'lot7' }, bye] },
   },
 };
@@ -1244,7 +1244,7 @@ export const d_nb_sable: DialogueDef = {
   start: [{ if: { item: 'k_sable_contract' }, node: 'held' }, { if: { flag: 'nb_sable_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A young woman on a cot in a cage, knees up, who looks at you the way the lots look at the crowd: as a sum. "Sixty. I heard him. If you\'ve sixty, don\'t stand there being sorry about it."',
+      text: 'A young woman in a cage, as far off the cot as it lets her get, who looks at you the way the lots look at the crowd: as a sum. "Sixty. I heard him. If you\'ve sixty, don\'t stand there being sorry about it."',
       effects: [{ set: 'nb_sable_met' }],
       passives: [{ if: { flag: 'rd_wren_met' }, attr: 'senses', dc: 7, text: 'A burn scar on the inside of her left forearm, old, the shape of a hand that grabbed. Wren has one like it, on her left hand.', effects: [{ lead: 'l_sable' }, { learn: 'sable_is_wren_sister' }] }],
       options: [
@@ -1254,10 +1254,10 @@ export const d_nb_sable: DialogueDef = {
         bye,
       ],
     },
-    again: { text: '"Still sixty."', again: 'She has her chin on her knees again. "Sixty," she says, to the bars.', options: [{ id: 'sable.name.again', text: 'Your name?', if: { not: { seen: 'sable.name' } }, next: 'name' }, { id: 'sable.wren.again', text: 'Wren.', if: { all: [{ inParty: 'npc_rd_03' }, { not: { seen: 'sable.wren' } }] }, next: 'wren' }, { id: 'sable.sister.again', text: 'You\'ve a sister.', if: { all: [{ knows: 'sable_is_wren_sister' }, { not: { inParty: 'npc_rd_03' } }, { not: { seen: 'sable.sister' } }] }, next: 'sister' }, bye] },
+    again: { text: '"Still sixty."', again: 'She has her arms folded again. "Sixty," she says, to the bars.', options: [{ id: 'sable.name.again', text: 'Your name?', if: { not: { seen: 'sable.name' } }, next: 'name' }, { id: 'sable.wren.again', text: 'Wren.', if: { all: [{ inParty: 'npc_rd_03' }, { not: { seen: 'sable.wren' } }] }, next: 'wren' }, { id: 'sable.sister.again', text: 'You\'ve a sister.', if: { all: [{ knows: 'sable_is_wren_sister' }, { not: { inParty: 'npc_rd_03' } }, { not: { seen: 'sable.sister' } }] }, next: 'sister' }, bye] },
     name: { text: '"Sable. Calloway, if the paper wants it. My brother signed for a bike and rode it away and the paper doesn\'t care who signed." She looks at the chalk board. "I had a sister. Everyone had a sister once."', effects: [{ learn: 'sable_name' }, { learn: 'sable_story' }], options: [bye] },
     wren: {
-      text: 'Wren has not said a word since the block came in sight. Now she steps up to the cage and says, "Sable," and the girl on the cot looks up and says nothing at all for a long time, and then, "You left," and Wren says, "I know," and that is all either of them can manage.',
+      text: 'Wren has not said a word since the block came in sight. Now she steps up to the cage and says, "Sable," and the girl in the cage looks up and says nothing at all for a long time, and then, "You left," and Wren says, "I know," and that is all either of them can manage.',
       effects: [{ lead: 'l_sable' }, { learn: 'sable_is_wren_sister' }, { set: 'wren_found_sable' }, { approval: { companion: 'npc_rd_03', by: 15 } }, { memory: { npc: 'npc_rd_03', tag: 'found_sable', valence: 20, strength: 90 } }],
       options: [{ text: '(Give them a minute.)', exit: true }],
     },
@@ -1283,8 +1283,8 @@ export const d_nb_sable: DialogueDef = {
       { companion: ASH, text: '"Good," Ash says, the way he says it to a row that came up.', effects: [{ approval: { companion: ASH, by: 5 } }] },
     ], options: [{ text: '(Let her go.)', exit: true }] },
     kept: { text: [
-      { if: { inParty: WREN }, text: 'She stands up off the cot and folds the blanket and does not look at you, or at her sister. "Where do you sleep? I\'ll keep it." Her voice is level. Wren has already gone. You can see her back, a long way down the deck, not hurrying, and nobody finds her until morning.' },
-      { text: 'She stands up off the cot and folds the blanket and does not look at you. "Where do you sleep? I\'ll keep it." Her voice is level.' },
+      { if: { inParty: WREN }, text: 'She takes the blanket off the cot and folds it and does not look at you, or at her sister. "Where do you sleep? I\'ll keep it." Her voice is level. Wren has already gone. You can see her back, a long way down the deck, not hurrying, and nobody finds her until morning.' },
+      { text: 'She takes the blanket off the cot and folds it and does not look at you. "Where do you sleep? I\'ll keep it." Her voice is level.' },
     ], interject: [
       { companion: TAMSIN, if: { inParty: WREN }, text: '"You bought a person," Tamsin says. It isn\'t a question, and she doesn\'t wait for an answer; she walks off after Wren.', effects: [{ approval: { companion: TAMSIN, by: -10 } }] },
       { companion: TAMSIN, if: { not: { inParty: WREN } }, text: '"You bought a person," Tamsin says. It isn\'t a question. She takes the other end of the blanket out of the girl\'s hands and folds it with her, and goes on not looking at you.', effects: [{ approval: { companion: TAMSIN, by: -10 } }] },

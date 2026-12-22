@@ -13,7 +13,7 @@ export const d_wp_marit: DialogueDef = {
   start: [{ if: { flag: 'wp_marit_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A woman with a burn down one side of her face and a coil of green wire over her shoulder, halfway up the last tower with a pair of cutters. She looks down at you the way the towers do. "Copper\'s mine. Say what you\'re here for from down there; I\'m not coming down for a face."',
+      text: 'A woman with a burn down one side of her face, green to the elbows with old copper, at work by the last tower. She looks at you the way the towers do. "Copper\'s mine. Say what you\'re here for from over there; I\'m not stopping for a face."',
       effects: [{ set: 'wp_marit_met' }, { learn: 'marit_met' }],
       passives: [{ skill: 'mechanics', dc: 30, text: 'She is stripping the wind-generator coils, not the pump wire. Somebody is paying for coil copper, which means somebody is winding motors.', effects: [{ learn: 'marit_coils' }] }],
       options: [
@@ -27,7 +27,7 @@ export const d_wp_marit: DialogueDef = {
     },
     again: {
       text: '"Still here. Still copper."',
-      again: 'The cutters go snip, somewhere above you. "Go on. I can cut and listen."',
+      again: 'The cutters go snip. "Go on. I can cut and listen."',
       options: [
         { id: 'marit.pumps.again', text: 'What killed the pumps?', if: { not: { seen: 'marit.pumps' } }, next: 'pumps' },
         { id: 'marit.wheel.again', text: 'The ruts going off the pan. The Wheel?', if: { all: [{ knows: 'wheel_tracks' }, { not: { seen: 'marit.wheel' } }] }, next: 'wheel' },
@@ -40,7 +40,7 @@ export const d_wp_marit: DialogueDef = {
     pumps: { text: '"Nothing killed them. Somebody turned them off." She taps the tower with the cutters. "Vanes are locked, not seized. Brakes set from the valve house, all six, same day. Water went down the pipe to somewhere that mattered more, and the troughs went dry, and the farm that was here walked to Shale and became Shale." A shrug. "Sixty years. The game still comes at dusk. Habit."', interject: [{ companion: TAMSIN, text: 'Tamsin looks at the dry troughs a long time. "Sixty years, and the game still comes," she says. "Even the animals keep the schedule."' }], effects: [{ learn: 'wp_pumps_locked' }, { lead: 'l_windpumps_locked' }], options: [{ text: 'Noted.', next: 'again' }] },
     wheel: { text: '"Forty-one wagons and a woman called Sefa who could sell sand to the pan. They camp off the pan, in the lee of the hill, four days at a time, and they buy my copper and sell me back the horseshoes it came from." She almost smiles. "Go with something to trade. Go without the guild\'s paper. And don\'t touch the horses."', effects: [{ learn: 'wheel_sefa' }, { learn: 'wheel_near_windpumps' }, { lead: 'l_wheel_where' }], options: [{ text: 'Noted.', next: 'again' }] },
     copper: { text: '"The Wheel, for the shoes. And a man at Tollhouse 9 who doesn\'t write it down, for Tolls, and he sends it on, and past that I don\'t ask." She winds the coil tighter. "Someone\'s building motors. Someone always is."', effects: [{ learn: 'copper_goes_east' }, { lead: 'l_copper_east' }], options: [{ text: 'Noted.', next: 'again' }] },
-    kite: { text: 'She stops cutting. "South. On the white. I saw it come down." She comes down the tower after all, slowly. "It sat two days and then it went up again, and where it sat there\'s a truck now that wasn\'t there before, and I don\'t go near it, and nor does the game." She points, south and west, across the pan.', effects: [{ learn: 'loc_lm_sallow_01' }, { lead: 'l_kite_on_the_pan' }, { xp: 30 }], options: [{ text: 'Noted.', next: 'again' }] },
+    kite: { text: 'She stops cutting. "South. On the white. I saw it come down." She puts the cutters away after all, slowly. "It sat two days and then it went up again, and where it sat there\'s a truck now that wasn\'t there before, and I don\'t go near it, and nor does the game." She points, south and west, across the pan.', effects: [{ learn: 'loc_lm_sallow_01' }, { lead: 'l_kite_on_the_pan' }, { xp: 30 }], options: [{ text: 'Noted.', next: 'again' }] },
   },
 };
 

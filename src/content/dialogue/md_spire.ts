@@ -309,14 +309,14 @@ export const d_ar_copyist: DialogueDef = {
   ],
   nodes: {
     intro: {
-      text: 'An old woman at a desk under a lamp, copying, who does not look up. Her hair is white and cropped close, her cardigan was Precinct grey before the war of attrition with the elbows, and her hand never stops. "Held," she tells the page, "the dead do not open doors to a third knock. You knocked twice. Sit, if you\'re sitting." She finishes the line before she looks at you. "Comfort Asamoah. Copyist to the Court. Late."',
+      text: 'An old woman with ink in every crease of her writing hand, who does not look up. Her hair is white and cropped close, her cardigan was Precinct grey before the war of attrition with the elbows, and her lips move over a line that is somewhere else. "Held," she tells it, "the dead do not open doors to a third knock. You knocked twice. Sit, if you\'re sitting." She finishes the line before she looks at you. "Comfort Asamoah. Copyist to the Court. Late."',
       effects: [{ learn: 'ca_comfort_met' }, { learn: 'ca_comfort_name' }, { quest: 'q_ca_squatter', start: true }],
       passives: [{ attr: 'senses', dc: 6, text: 'A citizen\'s card in a cracked sleeve is pinned over the desk, face to the wall, the way you hang a picture of someone you have stopped speaking to.', effects: [{ learn: 'ca_comfort_card' }] }],
       options: COPY_TOPICS(''),
     },
     again: {
       text: '"Sit, if you\'re sitting."',
-      again: 'She finishes the line, wipes the pen, and waits.',
+      again: 'She finishes the line under her breath, and waits.',
       options: COPY_TOPICS('.again'),
     },
     late: {
@@ -347,7 +347,7 @@ export const d_ar_copyist: DialogueDef = {
     returned: { text: 'She takes it in both hands and opens it at the last page and reads the last line, which is the ruling in her own case, in her own hand. "Thank you," she says. Then, because she is who she is: "You\'ve bent the corner."', options: [bye] },
     register: {
       text: 'At the desk below the bench, in the light, with the book open and a card on a string round her neck. "Keeper of the register." She says it as if tasting it. "They gave me a card and a ration and a forecast, all in one morning." She taps the page. "It says I\'ll die in my sleep at eighty-three. I\'ve had worse news from this city."',
-      again: 'She is copying the morning\'s ruling into the register, in the light, where anyone can see her hand.',
+      again: 'The morning\'s ruling is in the register, in the light, where anyone can see her hand.',
       options: [{ id: 'copy.return.register', text: '(Give the book back.)', if: { item: 'k_ca_copybook' }, effects: [{ take: 'k_ca_copybook' }, { set: 'ca_book_returned' }, { trust: { npc: 'npc_ar_04', by: 15 } }], next: 'returned' }, bye],
     },
     after: {
@@ -359,14 +359,14 @@ export const d_ar_copyist: DialogueDef = {
       options: [{ id: 'copy.return.after', text: '(Give the book back.)', if: { item: 'k_ca_copybook' }, effects: [{ take: 'k_ca_copybook' }, { set: 'ca_book_returned' }, { trust: { npc: 'npc_ar_04', by: 15 } }], next: 'returned' }, bye],
     },
     tally: {
-      text: [COMFORT_TALLY_BACK, { text: 'At the foot of the Sink\'s tally wall with her hand flat over a name: ASAMOAH, C. — R12 — STAIR. "It\'s true, you know," she says, without turning. "I was on a stair." She takes her hand away. "You sold it. I lent it to you, and you sold it to the catalogue, and now the city keeps its own precedents, which is to say it keeps none." A long breath. "I came down to see if they\'d spelled it right. They have."' }],
+      text: [COMFORT_TALLY_BACK, { text: 'At the foot of the Sink\'s tally wall, in front of a name: ASAMOAH, C. — R12 — STAIR. "It\'s true, you know," she says, without turning. "I was on a stair." She puts one finger on the name, and takes it away. "You sold it. I lent it to you, and you sold it to the catalogue, and now the city keeps its own precedents, which is to say it keeps none." A long breath. "I came down to see if they\'d spelled it right. They have."' }],
       again: 'She stands at the wall in front of her own name, and does not turn round.',
       options: [COMFORT_WORD_OPTION, bye],
     },
     ...COMFORT_WORD_NODES,
     line: {
-      text: 'Outside the Wall, in the line, on a blanket somebody gave her, with the book under her coat and her back very straight. "Property," she says. "Held." She does not say it to blame you. She says it the way she says everything, so it will be remembered right. "They let me keep the book. Nobody thought it was worth anything."',
-      again: 'In the line outside the Wall, the book under her coat, copying in the margins of someone\'s notice.',
+      text: 'Outside the Wall, in the line, with the book under her coat and her back very straight. "Property," she says. "Held." She does not say it to blame you. She says it the way she says everything, so it will be remembered right. "They let me keep the book. Nobody thought it was worth anything."',
+      again: 'In the line outside the Wall, the book under her coat, and a ruling in the margins of someone\'s notice.',
       options: [{ id: 'copy.return.line', text: '(Give the book back.)', if: { item: 'k_ca_copybook' }, effects: [{ take: 'k_ca_copybook' }, { set: 'ca_book_returned' }], next: 'returned' }, bye],
     },
   },

@@ -709,7 +709,14 @@ export const nw_landing: MapDef = {
       facing: 3,
       if: {
         not: {
-          flag: "nw_dam"
+          any: [
+            {
+              flag: "nw_dam"
+            },
+            {
+              flag: "nw_audit"
+            }
+          ]
         }
       }
     },

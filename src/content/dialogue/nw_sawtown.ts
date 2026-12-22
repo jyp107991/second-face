@@ -56,8 +56,8 @@ export const d_nw_berit: DialogueDef = {
   start: [{ if: { flag: 'nw_berit_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A grey-braided woman in an oilskin at a desk by the boom office\'s window, with a tally book open in front of her and a pike pole leaning by her chair. "Solberg. The boom." She does not get up. "Every log that comes down to Sawtown comes into my pens with a mark on its butt, and I sort it by the mark and pay by the mark. That\'s the boom. That\'s the law here, too, near enough." She closes the book on her pencil. "The boom pays what the mark says."',
-      again: 'Berit, at the tally book.',
+      text: 'A grey-braided woman in an oilskin with a pencil on a string round her neck and pitch on both cuffs. "Solberg. The boom." She does not offer her hand. "Every log that comes down to Sawtown comes into my pens with a mark on its butt, and I sort it by the mark and pay by the mark. That\'s the boom. That\'s the law here, too, near enough." She tucks the pencil away. "The boom pays what the mark says."',
+      again: 'Berit, the pencil on its string.',
       effects: [{ set: 'nw_berit_met' }, { quest: 'q_nw_feud', start: true }],
       options: [
         { id: 'berit.notice', text: 'Your notice says marks are being cut.', next: 'notice' },
@@ -72,7 +72,7 @@ export const d_nw_berit: DialogueDef = {
         { if: F('burned'), text: '"Half the Water\'s hooks are gone down the river with the Bottoms." Berit closes the tally book. "Ridge marks, now, all of them. And no Ridge to speak of without its foreman\'s boy." She looks at you a long time. "Don\'t bring me any more help."' },
         { text: '"Mm?" Berit does not look up from the tally.' },
       ],
-      again: 'Berit, at the tally.',
+      again: 'Berit, the pencil on its string.',
       options: [
         { id: 'berit.notice2', text: 'Your notice says marks are being cut.', if: { not: { seen: 'berit.notice' } }, next: 'notice' },
         { id: 'berit.feud2', text: 'The Ridge and the Bottoms.', if: { not: { seen: 'berit.feud' } }, next: 'feud' },
@@ -103,7 +103,7 @@ export const d_nw_berit: DialogueDef = {
       ],
     },
     caught: {
-      text: 'Berit writes it in the book, and sits looking at it. "His girl." She puts the pencil down. "Well. The Water is wide." She counts sixty Tolls out of a tin and pushes them over. "That\'s the boom\'s, for the marks. It\'ll be at dawn." She does not ask why. Nobody in Sawtown will ask why.',
+      text: 'Berit writes it in the book, and stands looking at it. "His girl." She puts the pencil down. "Well. The Water is wide." She counts sixty Tolls out of a tin and pushes them over. "That\'s the boom\'s, for the marks. It\'ll be at dawn." She does not ask why. Nobody in Sawtown will ask why.',
       again: '"It\'ll be at dawn."',
       interject: [{ companion: TAMSIN, text: '"One oar," Tamsin says outside, very quietly. "They give her one oar and a lake." She looks at you. "You didn\'t ask why she did it. I would have asked why."' }],
       options: [bye],
@@ -202,14 +202,14 @@ export const d_nw_sigrun: DialogueDef = {
   start: [{ if: { flag: 'nw_sigrun_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A young faller with a sun-bleached braid, sharpening a saw chain on her knee outside the Ridge\'s bunkhouse. "I\'m busy." She does not look up. "Ask my father. Everyone asks my father."',
-      again: 'Sigrun, at the saw chain.',
+      text: 'A young faller with a sun-bleached braid and a saw chain looped over one shoulder, black to the knuckles. "I\'m busy." She does not look up. "Ask my father. Everyone asks my father."',
+      again: 'Sigrun, the saw chain on her shoulder.',
       effects: [{ set: 'nw_sigrun_met' }],
       options: [bye],
     },
     again: {
       text: [
-        { if: F('truth'), text: 'Sigrun with a baby on her hip and a saw chain in her other hand, looking like someone who has not slept and does not mind. "She bites," she says. "Like Mikkel did."' },
+        { if: F('truth'), text: 'Sigrun with milk on one shoulder and saw oil on the other, looking like someone who has not slept and does not mind. "She bites," she says. "Like Mikkel did."' },
         { if: F('quiet'), text: '"My father went to the cookhouse," Sigrun says. "He sat with her an hour. He hasn\'t said a word to me about it." She almost smiles. "I stopped cutting."' },
         { text: '"I\'m busy," Sigrun says again.' },
       ],
@@ -230,7 +230,7 @@ export const d_nw_arvid: DialogueDef = {
   start: [{ if: { flag: 'nw_arvid_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A big grey-bearded man with a scar down one cheek, sitting on the step of the foreman\'s house with an axe across his knees, honing it with long strokes. "Brandvold." He does not stop. "The Ridge cuts the Ridge. The Bottoms cut mud. If you\'re here to buy timber, see Berit."',
+      text: 'A big grey-bearded man with a scar down one cheek and an axe through his belt that has been honed so often it has gone narrow. "Brandvold." He does not look round. "The Ridge cuts the Ridge. The Bottoms cut mud. If you\'re here to buy timber, see Berit."',
       again: 'Arvid, honing the axe.',
       effects: [{ set: 'nw_arvid_met' }],
       options: [
@@ -241,11 +241,11 @@ export const d_nw_arvid: DialogueDef = {
     },
     again: {
       text: [
-        { if: F('quiet'), text: 'Arvid on the step, the axe across his knees, not honing it. "I sat with her," he says, before you can speak. "She has his chin." He says nothing else.' },
+        { if: F('quiet'), text: 'Arvid with the axe through his belt, not honing it. "I sat with her," he says, before you can speak. "She has his chin." He says nothing else.' },
         { if: F('burned'), text: '"They\'re gone," Arvid says. "Down the river. All of them." He hones the axe. "The Ridge cuts the Ridge."' },
         { text: '"Mm." Arvid does not stop honing.' },
       ],
-      again: 'Arvid, on the step.',
+      again: 'Arvid, the axe at his belt.',
       options: [
         { id: 'arvid.mikkel2', text: 'I heard about your son.', if: { not: { seen: 'arvid.mikkel' } }, next: 'mikkel' },
         { id: 'arvid.bottoms2', text: 'The Bottoms.', if: { not: { seen: 'arvid.bottoms' } }, next: 'bottoms' },
@@ -259,7 +259,7 @@ export const d_nw_arvid: DialogueDef = {
     mikkel: { text: 'The honing stops for one stroke, and starts again. "Don\'t say his name in my house." He is not in his house; he is on its step. You do not point this out.', again: '"Don\'t say his name."', options: [{ text: 'Something else.', next: 'again' }] },
     bottoms: { text: '"They dropped a tree on my boy." He says it flat, the way you say a thing you have said every day for two years so you would not have to hear yourself think anything else. "From the flats. A big leaner on the boundary. They wanted it before we got to it. They got it." The axe goes on. "Mud and money, the Bottoms. Always were."', again: '"They dropped a tree on my boy."', options: [{ text: 'Something else.', next: 'again' }] },
     quiet: {
-      text: 'The axe stops. For a long time he only sits, looking at the stumps on the hill. "I told him the Bottoms would have it by noon," he says. "It was raining. He said it was leaning wrong. I told him to fell it anyway." He puts the axe down on the step, carefully, as if it might break. "I\'ve been saying it was them for two years so I wouldn\'t have to hear that." He stands up. He goes down the hill, not fast, to the cookhouse, and through the cookhouse door. Through the window you see him stop in front of Wayra Huaman, and hold out his hands.',
+      text: 'His hand stops on the axe. For a long time he only looks at the stumps on the hill. "I told him the Bottoms would have it by noon," he says. "It was raining. He said it was leaning wrong. I told him to fell it anyway." He puts the axe down on the step, carefully, as if it might break. "I\'ve been saying it was them for two years so I wouldn\'t have to hear that." He stands up. He goes down the hill, not fast, to the cookhouse, and through the cookhouse door. Through the window you see him stop in front of Wayra Huaman, and hold out his hands.',
       again: 'Arvid, holding out his hands.',
       interject: [{ companion: ASH, text: 'Ash watches through the cookhouse window and does not say anything at all. When he turns away he is smiling, which he does not do often.' }],
       options: [{ text: '(Leave him to it.)', exit: true }],
@@ -273,7 +273,7 @@ export const d_nw_cillian: DialogueDef = {
   start: [{ if: { flag: 'nw_cillian_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A red-headed faller with a black eye a week old, kicking a stump on the Ridge path as if it had done something. "Somebody should do something," he says, to you, to the stump, to the hill. "Mikkel was my friend. And they cut hooks on our timber and Berit pays them for it, and Arvid just hones that axe." He kicks the stump. "Somebody should do something."',
+      text: 'A red-headed faller with a black eye a week old and one boot split at the toe from kicking stumps. "Somebody should do something," he says, to you, to the nearest stump, to the hill. "Mikkel was my friend. And they cut hooks on our timber and Berit pays them for it, and Arvid just hones that axe." He kicks the stump with the other boot. "Somebody should do something."',
       again: 'Cillian, kicking the stump.',
       effects: [{ set: 'nw_cillian_met' }],
       options: [
@@ -283,7 +283,7 @@ export const d_nw_cillian: DialogueDef = {
     },
     again: {
       text: [
-        { if: F('truth'), text: 'Cillian with Arvid\'s axe on his shoulder, looking as if it is far too heavy. "Foreman," he says. "Me." He shakes his head. "I\'d have burned them. I\'d have burned them, and it was him."' },
+        { if: F('truth'), text: 'Cillian with Arvid\'s axe through his belt, looking as if it is far too heavy. "Foreman," he says. "Me." He shakes his head. "I\'d have burned them. I\'d have burned them, and it was him."' },
         { text: '"Well?" says Cillian.' },
       ],
       again: 'Cillian, on the Ridge path.',
@@ -302,7 +302,7 @@ export const d_nw_cillian: DialogueDef = {
       options: [{ text: 'Something else.', next: 'again' }],
     },
     burn: { text: 'He grins, a terrible bright grin. "Two in the morning," he says. "Watch the shore path." He goes off up to the bunkhouse at a run, and you hear him laughing.', again: '"Two in the morning."', interject: [{ companion: ASH, text: 'Ash puts his hand on your arm, very hard. "There\'s a baby in that camp," he says. "Did you know that? There\'s a baby."' }], options: [bye] },
-    calm: { text: 'He glares at you, and at the hill, and then all the fight goes out of him at once and he sits down on the stump. "Fine," he says. "Fine. It\'s under my bunk." He puts his face in his hands. "He was my friend."', again: '"He was my friend."', options: [{ text: 'Something else.', next: 'again' }] },
+    calm: { text: 'He glares at you, and at the hill, and then all the fight goes out of him at once and he leaves the stump alone. "Fine," he says. "Fine. It\'s under my bunk." He puts his face in his hands. "He was my friend."', again: '"He was my friend."', options: [{ text: 'Something else.', next: 'again' }] },
     shut: { text: '"What do you care?" He kicks the stump again and walks off up the hill.', again: '"What do you care?"', options: [{ text: 'Something else.', next: 'again' }] },
   },
 };
@@ -312,7 +312,7 @@ export const d_nw_rufino: DialogueDef = {
   start: [{ if: { flag: 'nw_rufino_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A broad man with a weathered face and cropped black hair, splitting kindling at the Bottoms\' fire on the shore with neat, unhurried strokes. "Huaman. The Bottoms." He nods at the flats. "Slow ground. Slow ground never killed anybody." He splits another stick. "Whatever the Ridge told you, it was before breakfast, and we were at breakfast."',
+      text: 'A broad man with a weathered face and cropped black hair, a hatchet at his belt and kindling splinters all down his front. "Huaman. The Bottoms." He nods at the flats. "Slow ground. Slow ground never killed anybody." He picks off a splinter. "Whatever the Ridge told you, it was before breakfast, and we were at breakfast."',
       again: 'Rufino, splitting kindling.',
       effects: [{ set: 'nw_rufino_met' }],
       options: [
@@ -322,10 +322,10 @@ export const d_nw_rufino: DialogueDef = {
     },
     again: {
       text: [
-        { if: F('truth'), text: 'Rufino at the fire, not splitting anything. "My granddaughter eats at the Ridge\'s table," he says. "I never thought I\'d say that sentence." He laughs. "I\'ll have to get used to it."' },
+        { if: F('truth'), text: 'Rufino, not splitting anything. "My granddaughter eats at the Ridge\'s table," he says. "I never thought I\'d say that sentence." He laughs. "I\'ll have to get used to it."' },
         { text: '"Mm?" Rufino splits another stick.' },
       ],
-      again: 'Rufino, at the fire.',
+      again: 'Rufino, picking off splinters.',
       options: [
         { id: 'rufino.morning2', text: 'The morning Mikkel Brandvold died.', if: { not: { seen: 'rufino.morning' } }, next: 'morning' },
         { id: 'rufino.money', text: 'The boom\'s paid you for half again what you can fell this season.', if: { all: [{ lead: 'l_nw_tally' }, { not: { lead: 'l_nw_baby' } }] }, effects: [{ lead: 'l_nw_baby' }], next: 'money' },
@@ -346,8 +346,8 @@ export const d_nw_wayra: DialogueDef = {
   start: [{ if: { flag: 'nw_wayra_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A young woman at the end of the cookhouse table with a baby asleep in a sling on her chest and a bowl of potatoes she is peeling round it. "Shh." She does not look up. "She\'s only just gone down. Mika." The baby has a fist up by her face. "If you\'re from the Ridge, you can go back up it."',
-      again: 'Wayra, peeling round the baby.',
+      text: 'A young woman at the end of the cookhouse table with potato peel to the wrists and a baby asleep in the cot behind her. "Shh." She does not look up. "She\'s only just gone down. Mika." The baby has a fist up by her face. "If you\'re from the Ridge, you can go back up it."',
+      again: 'Wayra, potato peel to the wrists.',
       effects: [{ set: 'nw_wayra_met' }],
       interject: [{ companion: ASH, text: 'Ash sits down across the table, a long way from the baby, and looks at her the way he looks at seedlings. "Mika," he says. "That\'s a good name." Wayra looks at him, and after a moment, nearly smiles.', effects: [A(ASH, 2)] }],
       options: [
@@ -357,7 +357,7 @@ export const d_nw_wayra: DialogueDef = {
     },
     again: {
       text: [
-        { if: F('quiet'), text: '"He came in and held out his hands," Wayra says, astonished, still. "Arvid Brandvold. I gave her to him. He held her an hour and didn\'t say anything and gave her back." She looks down at the baby. "He comes every evening now."' },
+        { if: F('quiet'), text: '"He came in and held out his hands," Wayra says, astonished, still. "Arvid Brandvold. I gave her to him. He held her an hour and didn\'t say anything and gave her back." She looks round at the baby. "He comes every evening now."' },
         { if: F('truth'), text: '"Sigrun says I\'m to eat at the Ridge now." Wayra shakes her head. "Ridge on one side, Bottoms on the other, and me in the middle with the baby." She smiles. "Like a wedding nobody had."' },
         { text: 'Wayra glances up from the potatoes, and down again.' },
       ],
@@ -376,7 +376,7 @@ export const d_nw_dorit: DialogueDef = {
   start: [{ if: { flag: 'nw_dorit_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A dark-haired woman with her sleeves rolled at a range the size of a cart, stirring three pots at once. "Avraham. The cookhouse." She points with the spoon. "Ridge on the left, Bottoms on the right, and nobody in the middle. Eat, you look like the rain\'s been at you. The room upstairs is twenty-five a week, and dry, mostly."',
+      text: 'A dark-haired woman with her sleeves rolled at a range the size of a cart, three pots going at once. "Avraham. The cookhouse." She points with her chin. "Ridge on the left, Bottoms on the right, and nobody in the middle. Eat, you look like the rain\'s been at you. The room upstairs is twenty-five a week, and dry, mostly."',
       again: 'Dorit, at the range.',
       effects: [{ set: 'nw_dorit_met' }],
       options: [

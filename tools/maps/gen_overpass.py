@@ -9,6 +9,8 @@ tents and fires. The road in comes from the south (Shale); a track leaves north-
 import json, os, re
 
 ROOT = os.path.join(os.path.dirname(__file__), '..', '..')
+# the raid on Tollhouse 9 agreed and not yet run (nor made idle by a stamped pass): Vasha and her Dogs wait by the wall, not at the camp
+RAID_ON = {'all': [{'flag': 'rd_raid_agreed'}, {'not': {'flag': 'th_raided'}}, {'not': {'flag': 'th_passed'}}, {'not': {'flag': 'a2_spire_done'}}]}
 W, H = 60, 46
 
 
@@ -150,16 +152,17 @@ overpass = {
         {'def': 'npc_rd_01', 'x': 25, 'y': 20, 'facing': 2},
         # Vasha goes to the city when the season closes there (B3.12: the Bridgeward booth), and is at Shale's wells while the
         # tithe is unanswered; Wren is nowhere once she has hanged
-        {'def': 'npc_rd_02', 'x': 33, 'y': 20, 'facing': 3, 'if': {'all': [{'not': {'flag': 'a2_spire_done'}}, {'not': {'all': [{'flag': 'tribute_day'}, {'not': {'flag': 'tribute_resolved'}}]}}]}},
-        {'def': 'npc_rd_03', 'x': 29, 'y': 34, 'facing': 2, 'if': {'all': [{'not': {'inParty': 'npc_rd_03'}}, {'not': {'flag': 'wren_hanged'}}]}},
+        {'def': 'npc_rd_02', 'x': 33, 'y': 20, 'facing': 3, 'if': {'all': [{'not': {'flag': 'a2_spire_done'}}, {'not': RAID_ON}, {'not': {'all': [{'flag': 'tribute_day'}, {'not': {'flag': 'tribute_resolved'}}]}}]}},
+        {'def': 'npc_rd_03', 'x': 29, 'y': 34, 'facing': 2, 'if': {'all': [{'not': {'inParty': 'npc_rd_03'}}, {'not': {'flag': 'wren_hanged'}},
+         {'not': {'all': [{'flag': 'a3_summoned'}, {'flag': 'wren_joined'}, {'not': {'flag': 'wren_left'}}]}}]}},  # with the others at the Spire's close
         {'def': 'npc_rd_05', 'x': 11, 'y': 26, 'facing': 1},
         {'def': 'npc_rd_06', 'x': 29, 'y': 36, 'facing': 2},
         {'def': 'npc_rd_07', 'x': 43, 'y': 19, 'facing': 2},
         {'def': 'npc_sh_07', 'x': 34, 'y': 25, 'facing': 2, 'if': {'not': {'flag': 'teo_freed'}}},
-        {'def': 'npc_rd_g1', 'x': 49, 'y': 26, 'facing': 3}, {'def': 'npc_rd_g2', 'x': 26, 'y': 28, 'facing': 0}, {'def': 'npc_rd_g3', 'x': 13, 'y': 21, 'facing': 1},
+        {'def': 'npc_rd_g1', 'x': 49, 'y': 26, 'facing': 3}, {'def': 'npc_rd_g2', 'x': 26, 'y': 28, 'facing': 0, 'if': {'not': RAID_ON}}, {'def': 'npc_rd_g3', 'x': 13, 'y': 21, 'facing': 1},
         # Act 3: a Dog with a wedding coat to let out (side quest q_a3_table), until she has gone up the Line
         {'def': 'npc_sq_26', 'x': 21, 'y': 27, 'facing': 1, 'if': {'all': [{'flag': 'a3_open'}, {'not': {'dead': 'npc_rd_05'}}, {'not': {'flag': 'a3_table', 'eq': 'away'}}]}},
-        {'def': 'npc_rd_g4', 'x': 35, 'y': 6, 'facing': 2}, {'def': 'npc_rd_g5', 'x': 13, 'y': 11, 'facing': 2}, {'def': 'npc_rd_g6', 'x': 23, 'y': 6, 'facing': 2},
+        {'def': 'npc_rd_g4', 'x': 35, 'y': 6, 'facing': 2, 'if': {'not': RAID_ON}}, {'def': 'npc_rd_g5', 'x': 13, 'y': 11, 'facing': 2}, {'def': 'npc_rd_g6', 'x': 23, 'y': 6, 'facing': 2, 'if': {'not': RAID_ON}},
     ],
     'triggers': [
         {'id': 'gate', 'x': 26, 'y': 36, 'w': 7, 'h': 2, 'if': {'not': {'flag': 'rd_admitted'}}, 'effects': [{'event': 'dialogue', 'data': {'tree': 'd_rd_gate', 'name': 'The gate'}}]},

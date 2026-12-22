@@ -964,6 +964,16 @@ export const tollhouse: MapDef = {
             not: {
               flag: "th_raided"
             }
+          },
+          {
+            not: {
+              flag: "th_passed"
+            }
+          },
+          {
+            not: {
+              flag: "a2_spire_done"
+            }
           }
         ]
       }
@@ -983,6 +993,16 @@ export const tollhouse: MapDef = {
           {
             not: {
               flag: "th_raided"
+            }
+          },
+          {
+            not: {
+              flag: "th_passed"
+            }
+          },
+          {
+            not: {
+              flag: "a2_spire_done"
             }
           }
         ]
@@ -1004,6 +1024,16 @@ export const tollhouse: MapDef = {
             not: {
               flag: "th_raided"
             }
+          },
+          {
+            not: {
+              flag: "th_passed"
+            }
+          },
+          {
+            not: {
+              flag: "a2_spire_done"
+            }
           }
         ]
       }
@@ -1023,6 +1053,16 @@ export const tollhouse: MapDef = {
           {
             not: {
               flag: "th_raided"
+            }
+          },
+          {
+            not: {
+              flag: "th_passed"
+            }
+          },
+          {
+            not: {
+              flag: "a2_spire_done"
             }
           }
         ]

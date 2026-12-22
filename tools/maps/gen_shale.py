@@ -88,7 +88,7 @@ def forty(v):
 def shale_is(v):
     return {'flag': 'a3_shale', 'eq': v}
 # the buyout open: Act 3, Ada and Pike alive, nothing settled (the guild's two hands keep the sheriff's door)
-RIDE = {'all': [A3, {'not': {'flag': 'ks_ada'}}, alive('npc_sh_01'), alive('npc_sh_04')]}
+RIDE = {'all': [A3, {'not': {'flag': 'ks_ada'}}, {'not': {'flag': 'a3_shale'}}, alive('npc_sh_01'), alive('npc_sh_04')]}
 # the hands drawn on, and the street not yet told how it ended (Ada is out in the street, not at her desk)
 FIGHTING = {'all': [{'flag': 'a3_sh_fight'}, {'not': {'flag': 'a3_sh_after'}}]}
 HANDS_DOWN = {'all': [{'out': 'npc_a3_g7'}, {'out': 'npc_a3_g8'}]}
@@ -243,7 +243,9 @@ shale = {
         # Tamsin, out of the Cistern (U8): at Mags's while she is out and not on the road with the player. (B6j) Not once she has
         # gone to stand in the Cistern's door at Knock (tam_left = door), or died in it.
         {'def': 'npc_c9_03', 'x': 17, 'y': 16, 'facing': 2, 'schedule': [], 'if': {'all': [{'any': [{'knows': 'tamsin_replied'}, {'flag': 'tam_out'}]}, {'not': {'inParty': 'npc_c9_03'}}, {'not': {'flag': 'tam_home'}},
-                                                                                       {'not': {'flag': 'tam_left', 'eq': 'door'}}, {'not': {'flag': 'a3_tamsin_dead'}}]}},
+                                                                                       {'not': {'flag': 'tam_left', 'eq': 'door'}}, {'not': {'flag': 'a3_tamsin_dead'}},
+                                                                                       # with the others at the Spire's close
+                                                                                       {'not': {'all': [{'flag': 'a3_summoned'}, {'flag': 'tam_joined'}, {'not': {'flag': 'tam_left'}}, {'not': {'flag': 'tam_broken'}}]}}]}},
         {'def': 'npc_rd_02', 'id': 'tribute_vasha', 'x': 32, 'y': 22, 'facing': 2, 'dialogue': 'd_tribute', 'schedule': [], 'if': {'all': [{'flag': 'tribute_day'}, {'not': {'flag': 'tribute_resolved'}}]}},
         {'def': 'npc_rd_t1', 'id': 'tribute_t1', 'x': 30, 'y': 23, 'facing': 2, 'if': {'all': [{'flag': 'tribute_day'}, {'not': {'flag': 'tribute_resolved'}}]}},
         {'def': 'npc_rd_t2', 'id': 'tribute_t2', 'x': 34, 'y': 23, 'facing': 2, 'if': {'all': [{'flag': 'tribute_day'}, {'not': {'flag': 'tribute_resolved'}}]}},
@@ -252,7 +254,7 @@ shale = {
         # Act 3 (B6e): Ada at her desk while she is sheriff (out in the street while the guild's hands are fought); on her step,
         # a pensioner, if she signed and the guild holds the town; gone west if the Dogs took it or it is emptying
         {'def': 'npc_sh_01', 'id': 'npc_sh_01_a3', 'x': 45, 'y': 16, 'facing': 2, 'dialogue': 'd_a3_ada', 'if': {'all': [A3, alive('npc_sh_01'), {'not': ada('dead')}, {'not': ada('resigns')}, {'not': FIGHTING}]}},
-        {'def': 'npc_sh_01', 'id': 'npc_sh_01_step', 'x': 42, 'y': 22, 'facing': 2, 'dialogue': 'd_a3_ada', 'schedule': [{'from': 7, 'to': 19, 'spot': 'office_step', 'activity': 'idle'}, {'from': 19, 'to': 23, 'spot': 'saloon_table', 'activity': 'drink'}, {'from': 23, 'to': 7, 'spot': 'home_e', 'activity': 'sleep'}], 'if': {'all': [ada('resigns'), shale_is('company'), alive('npc_sh_01')]}},
+        {'def': 'npc_sh_01', 'id': 'npc_sh_01_step', 'x': 42, 'y': 22, 'facing': 2, 'dialogue': 'd_a3_ada', 'schedule': [{'from': 7, 'to': 19, 'spot': 'office_step', 'activity': 'idle'}, {'from': 19, 'to': 23, 'spot': 'saloon_table', 'activity': 'drink'}, {'from': 23, 'to': 7, 'spot': 'home_e', 'activity': 'sleep'}], 'if': {'all': [A3, ada('resigns'), shale_is('company'), alive('npc_sh_01')]}},
         {'def': 'npc_sh_02', 'id': 'npc_sh_02_a3', 'x': 43, 'y': 18, 'facing': 1, 'dialogue': 'd_a3_jonah', 'if': {'all': [A3, {'not': {'flag': 'jonah_dead'}}, alive('npc_sh_02'), {'not': shale_is('abandoned')}]}},
         {'def': 'npc_sh_11', 'id': 'npc_sh_11_a3', 'x': 40, 'y': 7, 'facing': 2, 'dialogue': 'd_a3_militia', 'if': {'all': [A3, alive('npc_sh_11'), {'not': shale_is('abandoned')}]}},
         {'def': 'npc_sh_03', 'id': 'npc_sh_03_a3', 'x': 12, 'y': 14, 'facing': 2, 'dialogue': 'd_a3_mags', 'if': {'all': [A3, alive('npc_sh_03')]}},

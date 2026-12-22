@@ -1868,10 +1868,28 @@ export const md_docks: MapDef = {
       y: 20,
       facing: 2,
       if: {
-        not: {
-          flag: "dk_roux",
-          eq: "recalled"
-        }
+        all: [
+          {
+            not: {
+              flag: "dk_roux",
+              eq: "recalled"
+            }
+          },
+          {
+            not: {
+              all: [
+                {
+                  flag: "ln_called"
+                },
+                {
+                  not: {
+                    flag: "ln_done"
+                  }
+                }
+              ]
+            }
+          }
+        ]
       }
     },
     {
@@ -2245,9 +2263,18 @@ export const md_docks: MapDef = {
             ]
           },
           {
-            not: {
-              dead: "npc_md_01"
-            }
+            all: [
+              {
+                not: {
+                  flag: "a3_pnr"
+                }
+              },
+              {
+                not: {
+                  dead: "npc_md_01"
+                }
+              }
+            ]
           }
         ]
       }
@@ -2297,6 +2324,11 @@ export const md_docks: MapDef = {
           },
           {
             all: [
+              {
+                not: {
+                  flag: "a3_pnr"
+                }
+              },
               {
                 dead: "npc_md_01"
               },

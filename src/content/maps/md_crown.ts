@@ -1046,6 +1046,11 @@ export const md_crown: MapDef = {
           },
           {
             not: {
+              flag: "cr_chair"
+            }
+          },
+          {
+            not: {
               all: [
                 {
                   flag: "a3_summoned"

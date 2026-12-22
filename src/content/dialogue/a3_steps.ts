@@ -664,8 +664,8 @@ export const d_a3_steps: DialogueDef = {
 const leadText = (who: 'lowe' | 'reyes'): Text => who === 'lowe'
   ? [
     { if: F('a3_ash', 'self'), text: 'Captain Lowe at the foot of the steps, his cap still on the stone where he put it down beside the Brother. He has not picked it up. "Designate," he says, and then nothing, because there is nothing in the order for this.' },
-    { if: F('a3_sash', 'worn'), text: 'Captain Lowe at the foot of the steps, cap under his arm. "Magistrate." He has never saluted you, and he does not now. "I keep the Precinct\'s close. It is yours now, I am told. I find I keep it exactly the same."' },
-    { if: F('a3_sash', 'refused'), text: 'Captain Lowe at the foot of the steps, cap under his arm. "Designate." The same voice he uses for everything. "The Precinct will write that you declined. I will write it myself, so that it is spelled correctly."' },
+    { if: F('a3_sash', 'worn'), text: 'Captain Lowe at the foot of the steps, bareheaded. "Magistrate." He has never saluted you, and he does not now. "I keep the Precinct\'s close. It is yours now, I am told. I find I keep it exactly the same."' },
+    { if: F('a3_sash', 'refused'), text: 'Captain Lowe at the foot of the steps, bareheaded. "Designate." The same voice he uses for everything. "The Precinct will write that you declined. I will write it myself, so that it is spelled correctly."' },
     { text: 'Captain Lowe at the foot of the steps, cap under his arm, the column\'s grey drawn up behind him in two lines. "Designate. Take whatever time it takes. Nobody on this close has anywhere else to be today."' },
   ]
   : [

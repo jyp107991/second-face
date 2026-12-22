@@ -24,8 +24,8 @@ export const d_ds_hamid: DialogueDef = {
   start: [{ if: TAKING, node: 'taking' }, { if: F('ds_hamid_met'), node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A grey man in the control room with his hand flat on a steel desk, feeling it the way a doctor feels a wrist. The whole room trembles faintly; he trembles with it and does not notice. "Hamid Farouk. I keep Hum." He looks you over for oil on your boots and finds it. "Nobody comes out to Hum to visit. You want lamp oil, tar, or work? Leila sells; I don\'t."',
-      again: 'Hamid keeps his hand on the desk.',
+      text: 'A grey man with his hand flat on the rig\'s steel, feeling it the way a doctor feels a wrist. The whole room trembles faintly; he trembles with it and does not notice. "Hamid Farouk. I keep Hum." He looks you over for oil on your boots and finds it. "Nobody comes out to Hum to visit. You want lamp oil, tar, or work? Leila sells; I don\'t."',
+      again: 'Hamid keeps his hand on the steel.',
       effects: [{ set: 'ds_hamid_met' }, { learn: 'ds_hamid' }],
       interject: [
         { companion: KES, text: 'Kes has gone straight past him to the board, which is a wall of dials and switches older than anyone\'s grandmother. "Oh, you beauty," she says to it. "Pre-war production controller. Not networked. Dumb as a brick and twice as stubborn." Hamid looks at her with the first warmth you have seen in him. "She is," he says.', effects: [A(KES, 3)] },
@@ -39,11 +39,11 @@ export const d_ds_hamid: DialogueDef = {
     },
     again: {
       text: [
-        { if: F('ds_claim', 'guild'), text: 'Hamid at the board. The pressure needle stands where it stood in his father\'s day. "She\'s not tired," he says. "She never was."' },
-        { if: NIGHT, text: 'Hamid in the mess with a mug of something, listening to the hull. "She sounds better at night," he says. "Everything does."' },
-        { text: 'Hamid at the board, hand flat on the desk. "Yes?"' },
+        { if: F('ds_claim', 'guild'), text: 'Hamid, one hand flat on Hum\'s steel. The pressure needle stands where it stood in his father\'s day. "She\'s not tired," he says. "She never was."' },
+        { if: NIGHT, text: 'Hamid in the mess, listening to the hull. "She sounds better at night," he says. "Everything does."' },
+        { text: 'Hamid, one hand flat on Hum\'s steel. "Yes?"' },
       ],
-      again: 'Hamid keeps his hand on the desk.',
+      again: 'Hamid keeps his hand on the steel.',
       options: [
         { id: 'ham.kai2', text: 'A boy drowned at Gull Stilts in your oil.', if: NOT({ seen: 'ham.kai' }), next: 'kai' },
         { id: 'ham.hum2', text: 'Tell me about Hum.', if: NOT({ seen: 'ham.hum' }), next: 'hum' },
@@ -107,8 +107,8 @@ export const d_ds_leila: DialogueDef = {
   start: [{ if: F('ds_leila_met'), node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A young woman in the turbine hall with ear defenders round her neck and a wrench in her back pocket, reading a gauge with her nose almost on the glass. She shouts over the noise without turning: "Leila Farouk. Engineer. If you want to buy, I sell; if you want to talk, outside." Outside, on the deck, she pulls the defenders off and her ears ring in the quiet. "Pressure\'s down eleven since the thaw," she says, as if you had asked. "Hum isn\'t tired. My father says she\'s tired. Something\'s drinking."',
-      again: 'Leila wipes the gauge glass with her thumb.',
+      text: 'A young woman with ear defenders round her neck and a wrench in her back pocket, who has shouted over a turbine for so long that she does it everywhere: "Leila Farouk. Engineer. If you want to buy, I sell; if you want to talk, outside." Outside, on the deck, she pulls the defenders off and her ears ring in the quiet. "Pressure\'s down eleven since the thaw," she says, as if you had asked. "Hum isn\'t tired. My father says she\'s tired. Something\'s drinking."',
+      again: 'Leila wipes a black thumb down her trousers.',
       effects: [{ set: 'ds_leila_met' }, { learn: 'ds_pressure' }, { lead: 'l_ds_pressure' }],
       options: [
         { id: 'lei.trade', text: 'What do you sell?', effects: [{ event: 'barter' }], exit: true, repeat: true },
@@ -118,7 +118,7 @@ export const d_ds_leila: DialogueDef = {
       ],
     },
     again: {
-      text: 'Leila on the deck with the defenders round her neck. "What?"',
+      text: 'Leila, with the defenders round her neck. "What?"',
       again: 'Leila waits.',
       options: [
         { id: 'lei.trade2', text: 'What do you sell?', effects: [{ event: 'barter' }], exit: true, repeat: true },
@@ -159,7 +159,7 @@ export const d_ds_sunhee: DialogueDef = {
   start: [{ if: F('ds_sunhee_met'), node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A small woman in a cut-down survival suit on Stump\'s grate, wringing out a hood. "Sun-hee. I dive for Hum." She looks at your chest, judging your lungs, and does not say what she thinks. "Stump goes down sixty feet and then it goes down some more. If Hamid says you can, I\'ll take you. Ten Tolls and you do exactly what I say."',
+      text: 'A small woman in a cut-down survival suit with the marks of the goggles still round her eyes. "Sun-hee. I dive for Hum." She looks at your chest, judging your lungs, and does not say what she thinks. "Stump goes down sixty feet and then it goes down some more. If Hamid says you can, I\'ll take you. Ten Tolls and you do exactly what I say."',
       again: 'Sun-hee wrings out her hood.',
       effects: [{ set: 'ds_sunhee_met' }],
       options: [
@@ -168,7 +168,7 @@ export const d_ds_sunhee: DialogueDef = {
       ],
     },
     again: {
-      text: 'Sun-hee on Stump\'s grate. "Diving?"',
+      text: 'Sun-hee, goggle marks round her eyes. "Diving?"',
       again: 'Sun-hee waits.',
       options: [
         { id: 'sun.night2', text: 'Have you seen anyone at Hum\'s legs who shouldn\'t be?', if: NOT({ seen: 'sun.night' }), next: 'night' },
@@ -408,7 +408,7 @@ export const d_ds_silas: DialogueDef = {
   start: [{ node: 'off' }],
   nodes: {
     off: {
-      text: 'The big man on the deck-house roof, with a shotgun across his knees and his face shaved to the skull. "Silas Venn. Bargemaster. Guild\'s business." He does not get up. "No lamps on the water. You didn\'t see a barge. Off my jetty."',
+      text: 'The big man by the deck-house, with a shotgun slung and his face shaved to the skull. "Silas Venn. Bargemaster. Guild\'s business." He does not come any nearer. "No lamps on the water. You didn\'t see a barge. Off my jetty."',
       again: '"Off my jetty."',
       options: [
         { id: 'silas.load', text: 'Whose oil is that?', next: 'load' },
@@ -427,14 +427,14 @@ export const d_ds_marek: DialogueDef = {
   start: [{ if: F('ds_marek_word'), node: 'said' }, { if: F('ds_marek_met'), node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A diver in a guild jersey with salt in his stubble and a bottle he is not drinking from. "Zielinski. Marek." He does not look at you; he looks at the water. "I dive for whoever pays. That\'s diving." Then, before you ask: "Don\'t talk to me about the boy."',
+      text: 'A diver in a guild jersey with salt in his stubble and the neck of a bottle sticking out of his pocket. "Zielinski. Marek." He does not look at you; he looks at the water. "I dive for whoever pays. That\'s diving." Then, before you ask: "Don\'t talk to me about the boy."',
       again: 'Marek looks at the water.',
       effects: [{ set: 'ds_marek_met' }],
       options: [{ id: 'mar.boy', text: 'The boy.', next: 'boy' }, bye],
     },
     again: {
-      text: 'Marek with his bottle, looking at the water.',
-      again: 'Marek turns the bottle in his hands.',
+      text: 'Marek, smelling of the bottle, looking at the water.',
+      again: 'Marek pushes the bottle down into his pocket.',
       options: [
         { id: 'mar.boy2', text: 'The boy.', if: NOT({ seen: 'mar.boy' }), next: 'boy' },
         {

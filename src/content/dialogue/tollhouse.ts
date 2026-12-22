@@ -127,7 +127,7 @@ export const d_th_clerk: DialogueDef = {
   start: [{ if: { flag: 'th_fight' }, node: 'hostile' }, { if: { flag: 'th_clerk_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: '"Name, cargo, destination." He has a pen in his hand before you\'ve answered. "Stamps are twenty. Contracts are free. Complaints are in writing, and there is a fee for the paper."',
+      text: '"Name, cargo, destination." He has started to write before you\'ve answered. "Stamps are twenty. Contracts are free. Complaints are in writing, and there is a fee for the paper."',
       effects: [{ set: 'th_clerk_met' }],
       passives: [{ attr: 'wits', dc: 7, text: 'The ledger is open on the desk behind him: columns of names, sums, and a column headed ROAD.', effects: [{ learn: 'ledger_on_desk' }] }],
       options: [
@@ -161,7 +161,7 @@ export const d_th_clerk: DialogueDef = {
     forged_stamp: { text: 'The ten Tolls go somewhere and the stamp comes down without the pass ever being looked at. "Bearer and goods." He is already writing the next line.', effects: [{ take: 'tolls', count: 10 }, { take: 'k_pass_forged' }, { give: 'k_pass_stamped' }, ...PASS_EFFECTS('forged', 'The clerk stamped my forged pass for ten Tolls he did not write down.'), { memory: { npc: 'npc_th_02', tag: 'took_bribe', valence: 5, strength: 60 } }], options: [{ text: '(Take it.)', exit: true }] },
     forged_no: { text: 'He looks at the pass, and then at the ten Tolls, and slides both back. "The hand is wrong and I am not that cheap." He does not call anyone. That, you understand, costs extra.', effects: [{ memory: { npc: 'npc_th_02', tag: 'refused_bribe', valence: -5 } }], options: [bye] },
     stamped: { text: '"Bearer and goods. The far posts will want to see it."', options: [{ text: '(Take it.)', exit: true }] },
-    hostile: { text: 'He is under the desk and not coming out.', again: 'Still under the desk. He has taken the ledger down there with him.', options: [{ text: '(Leave him.)', exit: true }] },
+    hostile: { text: 'He has put the desk between himself and you, and is not coming out.', again: 'Still behind the desk. He has taken the ledger down there with him.', options: [{ text: '(Leave him.)', exit: true }] },
   },
 };
 
@@ -250,7 +250,7 @@ export const d_th_outrider_a: DialogueDef = {
   start: [{ if: { any: [{ flag: 'th_fight' }, { flag: 'th_outriders_hostile' }] }, node: 'hostile' }, { if: { knows: 'outriders_confessed' }, node: 'after' }, { if: { flag: 'th_cass_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'He is cleaning a carbine on an oilcloth across his knees and does not stop. "Yard\'s guild. You\'re not." He looks up. "Unless you\'re buying fuel, in which case you\'re not either, because we don\'t sell it."',
+      text: 'He is getting carbine oil off his fingers with a cloth, one at a time, and does not stop. "Yard\'s guild. You\'re not." He looks up. "Unless you\'re buying fuel, in which case you\'re not either, because we don\'t sell it."',
       effects: [{ set: 'th_cass_met' }],
       options: [
         { id: 'cass.road', text: 'You ride the road down. Toward Shale.', next: 'road', once: true },
@@ -258,7 +258,7 @@ export const d_th_outrider_a: DialogueDef = {
         { text: 'Just looking.', exit: true },
       ],
     },
-    again: { text: '"Still not buying fuel."', again: 'The oilcloth, the carbine, the same slow strokes. He doesn\'t look up this time.', options: [{ id: 'cass.mask.again', text: 'The old man on the salt pan.', if: { any: [{ quest: 'q_ch1_name' }, { lead: 'l_outriders' }] }, next: 'mask' }, { text: 'Just looking.', exit: true }] },
+    again: { text: '"Still not buying fuel."', again: 'The cloth, the fingers, the same slow strokes. He doesn\'t look up this time.', options: [{ id: 'cass.mask.again', text: 'The old man on the salt pan.', if: { any: [{ quest: 'q_ch1_name' }, { lead: 'l_outriders' }] }, next: 'mask' }, { text: 'Just looking.', exit: true }] },
     road: { text: '"Between posts. That\'s the job. Nobody robs guild custom between posts, and if somebody tries, somebody doesn\'t get to try twice." The cloth moves. "Shale isn\'t a post. Shale\'s a place the road goes past."', effects: [{ learn: 'outriders_patrol_west' }], options: [{ id: 'cass.mask2', text: 'Three weeks ago. A man in a mask, on the salt pan.', if: { any: [{ quest: 'q_ch1_name' }, { lead: 'l_outriders' }] }, next: 'mask' }, { text: 'Noted.', exit: true }] },
     mask: {
       text: 'The cloth stops. Across the yard Nikko has stopped too. "Lot of people on the road," he says. "Lot of old men. Lot of salt." He looks at the carbine instead of you. "Who\'s asking?"',
@@ -286,7 +286,7 @@ export const d_th_outrider_a: DialogueDef = {
     },
     name: { text: '"Pike. Factor, post nine-south. It\'s on the paper, and the paper is in the booth, and the booth is the guild\'s." He picks the cloth up again. "You want someone to be sorry, you\'re in the wrong yard. Sorry isn\'t a column."', effects: [{ lead: 'l_pike_paid' }], options: [{ text: '(Walk away.)', exit: true }] },
     after: { text: 'He doesn\'t look up. "Said what I said."', again: 'He works the cloth down the barrel and says nothing. He has said it.', options: [{ id: 'cass.kill.after', text: '(Draw.)', effects: [{ set: 'th_outriders_hostile' }, { rep: { faction: 'tollmen', fear: 8, respect: -15 } }, { event: 'combat' }], exit: true }, { text: '(Leave him.)', exit: true }] },
-    hostile: { text: 'The carbine is not on the oilcloth any more.', again: 'The carbine is still not on the oilcloth.', options: [{ text: '(Fight.)', exit: true }] },
+    hostile: { text: 'He has put the cloth down, and the carbine is not on its peg any more.', again: 'The carbine is still not on its peg.', options: [{ text: '(Fight.)', exit: true }] },
   },
 };
 
@@ -294,9 +294,9 @@ export const d_th_outrider_b: DialogueDef = {
   id: 'd_th_outrider_b', owner: 'npc_th_05',
   start: [{ if: { any: [{ flag: 'th_fight' }, { flag: 'th_outriders_hostile' }] }, node: 'hostile' }, { if: { knows: 'outriders_confessed' }, node: 'after' }, { node: 'intro' }],
   nodes: {
-    intro: { text: '"Cass does the talking." She is sitting on a tyre with her boots off, and she does not stop looking at the gate. "I do the other thing. Ask him."', again: '"Still Cass." She hasn\'t moved off the tyre, and she hasn\'t stopped watching the gate.', passives: [{ attr: 'senses', dc: 8, text: 'Her hands are not steady. She has put them under her thighs so you won\'t see.', effects: [{ learn: 'nikko_shaken' }] }], options: [{ id: 'nikko.sleep', text: 'You said you sleep fine.', if: { knows: 'nikko_shaken' }, next: 'sleep', once: true }, { text: 'I will.', exit: true }] },
+    intro: { text: '"Cass does the talking." She has her boots unlaced, and she does not stop looking at the gate. "I do the other thing. Ask him."', again: '"Still Cass." She hasn\'t moved off the tyre, and she hasn\'t stopped watching the gate.', passives: [{ attr: 'senses', dc: 8, text: 'Her hands are not steady. She has put them under her thighs so you won\'t see.', effects: [{ learn: 'nikko_shaken' }] }], options: [{ id: 'nikko.sleep', text: 'You said you sleep fine.', if: { knows: 'nikko_shaken' }, next: 'sleep', once: true }, { text: 'I will.', exit: true }] },
     sleep: { text: '"I do." A long pause. "He said something. When he was down. Not to us. Past us, the way he\'d been going. One word." She looks at you for the first time. "If you\'re from where he was going, you know it. I don\'t want to."', effects: [{ learn: 'nikko_heard_word' }, { lead: 'l_nikko_word' }], options: [{ text: '(Leave her.)', exit: true }] },
-    after: { text: '"Told you. Cass does the talking." She has her boots on now.', again: 'Boots on, eyes on the gate. Nothing for you.', options: [{ text: '(Leave her.)', exit: true }] },
+    after: { text: '"Told you. Cass does the talking." She has her boots laced now.', again: 'Boots laced, eyes on the gate. Nothing for you.', options: [{ text: '(Leave her.)', exit: true }] },
     hostile: { text: 'The revolver is already out.', again: 'The revolver hasn\'t gone anywhere.', options: [{ text: '(Fight.)', exit: true }] },
   },
 };
@@ -306,10 +306,10 @@ export const d_th_quartermaster: DialogueDef = {
   start: [{ if: { flag: 'th_fight' }, node: 'hostile' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: '"Guild prices. Guild water. Guild everything." She doesn\'t get up. "Shelf\'s for sale. Cage isn\'t, unless you\'re buying the paper on him, which is thirty-five, which nobody ever does."',
+      text: '"Guild prices. Guild water. Guild everything." She doesn\'t move. "Shelf\'s for sale. Cage isn\'t, unless you\'re buying the paper on him, which is thirty-five, which nobody ever does."',
       again: [
-        { if: { flag: 'th_debtor_freed' }, text: '"Shelf\'s still for sale. The cage isn\'t anything, now." She still doesn\'t get up.' },
-        { text: '"Guild prices haven\'t moved." She still doesn\'t get up. "Shelf or the cage?"' },
+        { if: { flag: 'th_debtor_freed' }, text: '"Shelf\'s still for sale. The cage isn\'t anything, now." She still doesn\'t move.' },
+        { text: '"Guild prices haven\'t moved." She still doesn\'t move. "Shelf or the cage?"' },
       ],
       options: [
         { text: 'Let\'s see the shelf.', effects: [{ event: 'barter' }], exit: true, repeat: true },
@@ -318,7 +318,7 @@ export const d_th_quartermaster: DialogueDef = {
       ],
     },
     freed: { text: 'She writes PAID across a line without looking at it and shouts "Tulley!" toward the cage. "Gate\'s open. Don\'t fix anything on the way out."', interject: [{ companion: WREN, text: '"Thirty-five Tolls for a man," Wren says, watching Tulley come out of the cage blinking. "Cheap. That\'s the part I can\'t stand."', effects: [{ approval: { companion: WREN, by: 5 } }] }], options: [bye] },
-    hostile: { text: 'She has a shotgun under the counter and both hands on it.', again: 'Both hands still on the shotgun under the counter.', options: [{ text: '(Back off.)', exit: true }] },
+    hostile: { text: 'She has a shotgun under the counter, and both her hands are out of sight.', again: 'Both hands still out of sight under the counter.', options: [{ text: '(Back off.)', exit: true }] },
   },
 };
 
@@ -327,7 +327,7 @@ export const d_th_debtor: DialogueDef = {
   start: [{ node: 'intro' }],
   nodes: {
     intro: {
-      text: '"Thirty-one days." He says it before you ask. "I fixed their pump for a tank of water and the tank was short, so I said so, and saying so is a fee." He sits on the cot like a man who has learned the exact size of it. "Rask has the paper. Thirty-five. I had thirty-four once."',
+      text: '"Thirty-one days." He says it before you ask. "I fixed their pump for a tank of water and the tank was short, so I said so, and saying so is a fee." He goes round the cot like a man who has learned the exact size of the cage. "Rask has the paper. Thirty-five. I had thirty-four once."',
       again: [
         { if: { flag: 'th_debtor_freed' }, text: '"Paid." He says it like a word he is trying out. "I keep sitting on the cot anyway. Habit."' },
         { text: '"Still thirty-five." He hasn\'t moved off the cot. "I counted again. It\'s still thirty-five."' },

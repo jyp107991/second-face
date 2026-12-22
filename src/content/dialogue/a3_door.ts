@@ -212,16 +212,16 @@ const SETTLE = (route: Route, extra: Effect[] = [], tag: string = route): Option
 // ---------------------------------------------------------------- text by axis
 
 const LINE_DOOR: Part[] = [
-  { if: TAM_DOOR, t: 'Tamsin sits in the door with her back against the steel and her knees drawn up, and does not look at you.' },
+  { if: TAM_DOOR, t: 'Tamsin stands in the door, up off the concrete for this, and does not look at you.' },
   { if: DOOR_OPEN, t: 'Behind you the great door stands open on its manual cycle, swung out over the white arc it scraped in the concrete, and the warm breath of the Cistern comes out of the dark. Faces at the edge of the light.' },
-  { t: 'Behind you the door, the colour of the rock, shut, and the hatch beside it, shut, and Maud on her stool between them with her hands in her lap.' },
+  { t: 'Behind you the door, the colour of the rock, shut, and the hatch beside it, shut, and Maud between them, up off her stool.' },
 ];
 const LINE_LEAD: Part[] = LEAD_P(
-  'At the top of the apron, at the yellow line, the column waits in its grey: four wardens with their rifles slung, and Captain Lowe a pace in front of them with his cap under his arm and the order folded in his breast pocket.',
-  'At the top of the apron, at the yellow line, the column waits in its grey: four wardens with their rifles slung, and Sergeant Reyes a pace in front of them in a captain\'s coat that still does not fit her, Lowe\'s cap under her arm.',
+  'At the top of the apron, at the yellow line, the column waits in its grey: four wardens with their rifles slung, and Captain Lowe a pace in front of them with no cap on and the order folded in his breast pocket.',
+  'At the top of the apron, at the yellow line, the column waits in its grey: four wardens with their rifles slung, and Sergeant Reyes a pace in front of them in a captain\'s coat that still does not fit her, Lowe\'s cap folded into the belt.',
   'At the top of the apron, at the yellow line, the column waits in its grey: three wardens with their rifles slung, and Warden Kress a pace in front of them, who has never in thirty years been the one in front.',
 );
-const LINE_LINNET: Part[] = [{ if: LINNET_COLUMN, t: 'Cadet Ferrow stands at the end of the line with her clipboard and does not look at Maud, and Maud does not look at her.' }, { t: '' }];
+const LINE_LINNET: Part[] = [{ if: LINNET_COLUMN, t: 'Cadet Ferrow stands at the end of the line, very straight, and does not look at Maud, and Maud does not look at her.' }, { t: '' }];
 
 const ARRIVE_SLOPE: Part[] = [
   { if: ALL(ALLY('shale'), ALLY('dogs')), t: 'Above the lane on the west bank, two of Shale\'s militia sit on their heels with rifles across their knees, where the wardens can count them; on the east slope the Dogs sit their bikes and look ugly, which they told you is what they are best at. Neither lot looks at the other.' },
@@ -1134,8 +1134,8 @@ export const d_a3_tam_door: DialogueDef = {
   nodes: {
     sit: {
       text: [
-        { if: F('tam_pledge', 'door'), text: 'Tamsin, in the door, her back against the steel and her knees drawn up. "I said I\'d stand in it," she says, without looking at you. "Sitting counts. My legs are tired."' },
-        { text: 'Tamsin, in the door, her back against the steel and her knees drawn up. She does not look at you.' },
+        { if: F('tam_pledge', 'door'), text: 'Tamsin, in the door. She has been sitting in it, and got up when she heard your boots. "I said I\'d stand in it," she says, without looking at you. "Sitting counts. My legs are tired."' },
+        { text: 'Tamsin, in the door. She has been sitting in it, and got up when she heard your boots. She does not look at you.' },
       ],
       again: 'Tamsin does not look up.',
       options: [
