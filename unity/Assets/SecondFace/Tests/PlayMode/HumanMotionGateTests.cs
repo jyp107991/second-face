@@ -846,6 +846,8 @@ namespace SecondFace.Tests
                 }
             }
 
+            // TEMP rise (m3feet 2026-12-22; put back by the chain): RiseFresh_1..8: only the fall and the get-up, RiseRounds times
+            if (RiseRounds > 0) { yield return RiseOnly(people, root, runner, assets.Combat, (st, k) => Record(st, k), Stop, Place); goto riseJudged; }
             // 0. the pace each gait plays at for this body at the game's speeds, and the cadence it gives (P1, P2)
             foreach (var s in people)
             {
@@ -1102,6 +1104,7 @@ namespace SecondFace.Tests
                 Object.Destroy(cam.gameObject);
             }
 
+            riseJudged: ;   // TEMP rise
             // the verdict
             var fails = failures ?? new List<string>();
             var table = new List<Dictionary<string, object>>();
@@ -1371,6 +1374,97 @@ namespace SecondFace.Tests
             }
             if (cam != null) Object.Destroy(cam.gameObject);
             foreach (var s in people) s.Probe.FaceTarget = null;
+        }
+
+        // ---------------------------------------------------------------- TEMP rise (m3feet 2026-12-22; put back by the chain)
+        private static int RiseRounds;   // (0 but while RiseFresh runs)
+        private static string RiseFile;
+        /// <summary>TEMP rise3: the tree as built, ten people of the cast at a time in the gate's own places. Its measures are written as
+        /// test-results/motion_gate_rise3_{chunk}.*, never a verdict; it passes when every round ran and its dump was written.</summary>
+        [UnityTest, Timeout(3600000)] public IEnumerator RiseFresh_1() => Rise(1);
+        [UnityTest, Timeout(3600000)] public IEnumerator RiseFresh_2() => Rise(2);
+        [UnityTest, Timeout(3600000)] public IEnumerator RiseFresh_3() => Rise(3);
+        [UnityTest, Timeout(3600000)] public IEnumerator RiseFresh_4() => Rise(4);
+        [UnityTest, Timeout(3600000)] public IEnumerator RiseFresh_5() => Rise(5);
+        [UnityTest, Timeout(3600000)] public IEnumerator RiseFresh_6() => Rise(6);
+        [UnityTest, Timeout(3600000)] public IEnumerator RiseFresh_7() => Rise(7);
+        [UnityTest, Timeout(3600000)] public IEnumerator RiseFresh_8() => Rise(8);
+        private IEnumerator Rise(int chunk)
+        {
+            LogAssert.ignoreFailingMessages = true;
+            var cat = AssetDatabase.LoadAssetAtPath<RocketboxCatalog>("Assets/SecondFace/People/Rocketbox/RocketboxCatalog.asset");
+            var ids = cat.People.Where(e => e != null && e.Prefab != null).Select(e => e.Id).OrderBy(s => s).Skip((chunk - 1) * 10).Take(10).ToArray();   // (EveryPerson's order)
+            _riseDone = 0; RiseRounds = RiseClass.Length; RiseFile = $"rise3_{chunk}.bin.gz"; RiseDump.On = true;
+            MotionProbe.WhyPath = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "test-results", "risedump", $"c1why_{chunk}.csv"));
+            Directory.CreateDirectory(Path.GetDirectoryName(MotionProbe.WhyPath)); File.WriteAllText(MotionProbe.WhyPath, MotionProbe.WhyHead);
+            for (var i = 0; i < 60 && Time.frameCount % 60 != 0; i++) yield return null;
+            UnityEngine.Random.InitState(20261222);
+            var inner = Fixed(Gate(ids, "motion_gate_rise3_" + chunk, captures: false, assert: false));
+            try { while (inner.MoveNext()) yield return inner.Current; }
+            finally { RiseDump.End(); RiseRounds = 0; RiseDump.On = false; MotionProbe.WhyPath = null; }
+            Assert.That(_riseDone, Is.EqualTo(RiseClass.Length), "TEMP rise3: the rounds done");
+        }
+        private static int _riseDone;
+        // (the frame's class mod 6, the physics phase, at each round's fall: 4 the mixed chunks' in the gate, then another)
+        private static readonly int[] RiseClass = { 4, 0 };
+
+        /// <summary>The gate's own fall and get-up (Fighting's unarmed block, line for line: the view, 1 s, the fall, 2.5 s, the measure over the
+        /// rise, the end, 1.5 s, the place, 0.5 s), RiseRounds times: round 1 is measured as combat:rise:unarmed, round r as
+        /// combat:rise:unarmed_r{r} (the same set, so the same limits).</summary>
+        private static IEnumerator RiseOnly(List<Subject> people, GameObject root, Runner runner, CombatSet set,
+            System.Action<string, MotionProbe.K?> record, System.Action stop, System.Action<Vector3, float> place)
+        {
+            if (Registry.Items.Count == 0)
+            {
+                var db = new ContentDb();
+                foreach (var name in ContentDb.Registries) db.Load(name, File.ReadAllText(Path.Combine(Application.streamingAssetsPath, "content", name + ".json")));
+                Registry.Load(db);
+            }
+            foreach (var s in people) if (s.Gaze != null) s.Gaze.Target = null;
+            RiseDump.Begin(Path.GetFullPath(Path.Combine(Application.dataPath, "..", "test-results", "risedump", RiseFile)));
+            place(Vector3.zero, 0f);
+            yield return Wait(1f);
+            var fx = new CombatFx(root.transform);
+            var ahead = Vector3.forward * 8f;
+            foreach (var s in people) s.Probe.FaceTarget = ahead;
+            var views = new List<AnimatedUnitView>();
+            for (var r = 1; r <= RiseRounds; r++)
+            {
+                var cls = RiseClass[(r - 1) % RiseClass.Length]; var moved = false;
+                var state = r == 1 ? "combat:rise:unarmed" : $"combat:rise:unarmed_r{r}";
+                RiseDump.Round = r;
+                place(moved ? new Vector3(-7f, 0f, 0f) : Vector3.zero, 0f);
+                yield return Wait(0.5f);
+                while (Time.frameCount % 6 != cls) yield return null;
+                views.Clear();
+                foreach (var s in people) views.Add(CombatViews.ForBody(GateUnit(s.Id, null), s.Go.transform, runner, fx, set, Female(s.Id), theirs: false));
+                yield return Wait(1f);
+                Debug.Log($"TEMP rise: round {r} {state} fall at frame {Time.frameCount} class {Time.frameCount % 6} (asked {cls}) phase {(Time.timeAsDouble - Time.fixedTimeAsDouble) * 1000.0:R} ms (the gate's clock: {(6 - cls) % 6 * 10.0 / 3.0:0.###}) moved {moved} dump {RiseDump.On} standfix {RiseDump.StandFix}");
+                foreach (var v in views) v?.OnFall(v.Body.position + ahead);
+                yield return Wait(2.5f);
+                Debug.Log($"TEMP rise: round {r} rise at frame {Time.frameCount}");
+                record(state, MotionProbe.K.Stand);
+                var running = 0;
+                foreach (var v in views) { if (v == null) continue; running++; runner.StartCoroutine(Counted(Up(v), () => running--)); }
+                for (int cap = Frames(25f), i = 0; running > 0 && i < cap; i++)
+                {
+                    yield return null;
+                    for (var k = 0; k < people.Count && k < views.Count; k++) Grips(people[k], views[k], state);
+                }
+                stop();
+                Debug.Log($"TEMP rise: round {r} up at frame {Time.frameCount}");
+                foreach (var v in views) v?.OnEnd();
+                yield return Wait(1.5f);
+            }
+            RiseDump.End(); _riseDone = RiseRounds;
+            Debug.Log($"TEMP rise: {RiseRounds} rounds done at frame {Time.frameCount}");
+
+            IEnumerator Up(AnimatedUnitView v)
+            {
+                v.OnRise();
+                yield return null;
+                for (var t = 0f; t < 20f && v.Rising; t += Time.deltaTime) yield return null;
+            }
         }
 
         /// <summary>One cell's judgement: a state's samples of one measure against its limit (p98 and p2 against the limit, max

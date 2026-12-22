@@ -301,7 +301,7 @@ namespace SecondFace.Tests
                     if (times[0] != 0f || times[^1] != 1f || times.Zip(times.Skip(1), (a, b) => b > a).Any(x => !x)) wrong.Add($"{c} on {k}: its keys' times");
                 }
             }
-            foreach (var c in new[] { "fist_guard_accad", "club_overhead_cmu" }.Where(clips.Contains))
+            foreach (var c in new[] { "fist_guard_accad", "melee_guard_m_built", "club_overhead_cmu" }.Where(clips.Contains))
                 foreach (var (k, v) in skels)
                 {
                     var again = CombatAnimatorBuild.BakeTurn(c, k, v.Prefab, out _, out _, out _).Floats();

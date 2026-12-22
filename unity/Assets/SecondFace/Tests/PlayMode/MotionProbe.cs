@@ -1074,6 +1074,72 @@ namespace SecondFace.Tests
         public static readonly string C1Dump = System.Environment.GetEnvironmentVariable("C1_DUMP") == "1"
             ? Path.GetFullPath(Path.Combine(Application.dataPath, "..", "test-results", "c1dump")) : null;
 
+        // ---------------------------------------------------------------- TEMP rise3 (m3feet 2026-12-22, branch wip/pick-rise3 only)
+        /// <summary>Where C1's diagnostic goes (null: none). Never changes what is measured: it runs before C1 is added, on the same bake, and
+        /// writes only the arrays every reading fills anew (Collide's).</summary>
+        public static string WhyPath;
+        public const string WhyHead = "row,frame,person,state,bake,i,part,depth,cells,i0,i1,i2,d0,d1,d2,s0,s1,s2,candidate,votes,x,y,z,b0,b1,b2,e0,e1,e2,p0,p1,p2,gate,gateAt,hipx,hipy,hipz,grid,normals\n";
+        private int _whyBake; private string _whyState;
+        private int Votes(Vector3 p)
+        {
+            var away = p - _hips.position; away.y = 0f;
+            away = away.sqrMagnitude > 1e-6f ? away.normalized : _root.right;
+            var votes = 0;
+            foreach (var dir in new[] { away, Quaternion.AngleAxis(90f, Vector3.up) * away, Quaternion.AngleAxis(-90f, Vector3.up) * away })
+            {
+                var crossings = 0;
+                for (int t = 0, k = 0; t < _bodyTris.Length; t += 3, k++)
+                {
+                    if (p.y < _tyLo[k] || p.y > _tyHi[k]) continue;
+                    if (Hit(p, dir, _cv[_bodyTris[t]], _cv[_bodyTris[t + 1]], _cv[_bodyTris[t + 2]], 0.8f)) crossings++;
+                }
+                if ((crossings & 1) == 1) votes++;
+            }
+            return votes;
+        }
+        private void Why(Vector3[] v, Vector3[] n, bool hasNormals, float gate, int gateAt)
+        {
+            if (State == null || !State.StartsWith("combat:rise")) return;
+            if (State != _whyState) { _whyState = State; _whyBake = 0; }
+            if (++_whyBake > 9) return;   // (the blend is over in 0.7 s: 42 frames, a bake each 7)
+            Collide(v);
+            var iv = System.Globalization.CultureInfo.InvariantCulture; var sb = new System.Text.StringBuilder(); var hp = _hips.position; var total = 0; foreach (var l in _grid.Values) total += l.Count;
+            string N(float x) => x.ToString("0.0000", iv);
+            string Tail() => $"{N(gate * 100f)},{gateAt},{N(hp.x)},{N(hp.y)},{N(hp.z)},{total},{(hasNormals ? 1 : 0)}\n";
+            sb.Append($"BAKE,{Time.frameCount},{Person},{State},{_whyBake}{new string(',', 28)}").Append(Tail());
+            for (var i = 0; i < v.Length; i++)
+            {
+                var s = (Part)_seg[i];
+                if (s != Part.HandL && s != Part.HandR && s != Part.ForearmL && s != Part.ForearmR && !_armLow[i]) continue;
+                var p = v[i];
+                var depth = DrawnDepth(p, v, _bodyTris, _tLo, _tHi, 0.15f);
+                if (depth < 0.002f || depth > 0.1499f) continue;
+                var votes = Votes(p); if (votes < 2) continue;
+                // the gate's own three (its 27 cells), then the three nearest of every body point, whatever the cells say
+                var c = new Vector3Int(Mathf.FloorToInt(p.x / Cell), Mathf.FloorToInt(p.y / Cell), Mathf.FloorToInt(p.z / Cell));
+                float b0 = float.MaxValue, b1 = b0, b2 = b0; int i0 = -1, i1 = -1, i2 = -1; var cells = 0;
+                for (var dx = -1; dx <= 1; dx++) for (var dy = -1; dy <= 1; dy++) for (var dz = -1; dz <= 1; dz++)
+                    if (_grid.TryGetValue(new Vector3Int(c.x + dx, c.y + dy, c.z + dz), out var l))
+                        foreach (var j in l)
+                        {
+                            cells++; var d = (v[j] - p).sqrMagnitude;
+                            if (d < b0) { b2 = b1; i2 = i1; b1 = b0; i1 = i0; b0 = d; i0 = j; } else if (d < b1) { b2 = b1; i2 = i1; b1 = d; i1 = j; } else if (d < b2) { b2 = d; i2 = j; }
+                        }
+                float a0 = float.MaxValue, a1 = a0, a2 = a0; int k0 = -1, k1 = -1, k2 = -1;
+                for (var j = 0; j < v.Length; j++)
+                {
+                    var q = (Part)_seg[j]; if (q != Part.Torso && q != Part.ThighL && q != Part.ThighR) continue;
+                    var d = (v[j] - p).sqrMagnitude;
+                    if (d < a0) { a2 = a1; k2 = k1; a1 = a0; k1 = k0; a0 = d; k0 = j; } else if (d < a1) { a2 = a1; k2 = k1; a1 = d; k1 = j; } else if (d < a2) { a2 = d; k2 = j; }
+                }
+                float Pl(int j) => j < 0 || !hasNormals ? -99f : -Vector3.Dot(p - v[j], n[j]) * 100f;
+                string D(int j, float d) => j < 0 ? "-1" : N(Mathf.Sqrt(d) * 100f);
+                var cand = i2 >= 0 && hasNormals && Mathf.Min(Pl(i0), Mathf.Min(Pl(i1), Pl(i2))) > 0f;
+                sb.Append($"POINT,{Time.frameCount},{Person},{State},{_whyBake},{i},{s},{N(depth * 100f)},{cells},{i0},{i1},{i2},{D(i0, b0)},{D(i1, b1)},{D(i2, b2)},{N(Pl(i0))},{N(Pl(i1))},{N(Pl(i2))},{(cand ? 1 : 0)},{votes},{N(p.x)},{N(p.y)},{N(p.z)},{k0},{k1},{k2},{D(k0, a0)},{D(k1, a1)},{D(k2, a2)},{N(Pl(k0))},{N(Pl(k1))},{N(Pl(k2))},").Append(Tail());
+            }
+            File.AppendAllText(WhyPath, sb.ToString());
+        }
+
         /// <summary>For a trace of C1's worst contact in a state: the arm vertex, every triangle of the mesh with a corner within
         /// 8 cm of it (corners in cm in the hips' frame, their parts and normals, whether the gate's body set has it) and the
         /// inside test's three rays with each crossing (distance, the triangle's parts).</summary>
@@ -1445,6 +1511,7 @@ namespace SecondFace.Tests
                 }
                 _candidates.Clear();
             }
+            if (WhyPath != null) Why(v, n, hasNormals, depthMax, worstVertex);   // TEMP rise3 (reads only)
             Add("C1", depthMax * 100f);
             // (the vertices' planes' reading, C1 before 2026-11-18: a diagnostic beside the verdict, never judged, for the record of
             // the cells the drawn surface changed)

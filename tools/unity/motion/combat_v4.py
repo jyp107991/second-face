@@ -42,7 +42,9 @@ import kitlib as K
 import combat_v4_jobs as J
 
 REL = 'Assets/SecondFace/Combat/Motion'
-WEAPONS = '/home/user/second-face-staging/combat/weapons'
+# the game's own weapon sidecars, in the repo beside this script; the old staging set only where the repo's is missing and it exists
+WEAPONS, _STAGED = os.path.normpath(os.path.join(HERE, '..', '..', '..', 'unity', 'Assets', 'SecondFace', 'Combat', 'Weapons')), '/home/user/second-face-staging/combat/weapons'
+if not os.path.isdir(WEAPONS) and os.path.isdir(_STAGED): WEAPONS = _STAGED
 UP, FWD, LEFT = Vector((0.0, 0.0, 1.0)), Vector((0.0, -1.0, 0.0)), Vector((1.0, 0.0, 0.0))   # Blender's world after the BVH import
 # the front the build's world-fixed choices take (a knee's pole, the pistol's line): FWD, the file's +Z, for a clip Unity
 # re-bases on its first key; for a clip written in its take's frame (combat v4.6), the frame's front, the file's -Z
@@ -116,6 +118,11 @@ P1 = os.environ.get('SF_PLANT_P1', '1') != '0'
 P2 = os.environ.get('SF_PLANT_P2', '1') != '0'
 P1B = P1 and os.environ.get('SF_PLANT_P1B', '1') != '0'
 PLAN = P1 and os.environ.get('SF_PLANT_PLAN', '1') != '0'
+# B89 (the plant every shipped combat clip was built with; SF_B89_PA=0 / SF_B89_PB=0: without): P-A, the held point's height as
+# captured at each key (its floor place alone is held); P-B, the reach tested against the leg as captured: a leg the take holds
+# straighter than 0.998 of its length is not bent for the limit
+B89_PA = os.environ.get('SF_B89_PA', '1') != '0'
+B89_PB = os.environ.get('SF_B89_PB', '1') != '0'
 P1_ENV, P1B_ENV, PLAN_ENV = P1, P1B, PLAN     # (the build's own flags; make() sets P1, P1B and PLAN per clip from these)
 # B67 (main's rulings (ii) and A, 2026-12-19): the clips planted with P2 alone (P1', P1'b and PLAN off), so that a default build
 # reproduces the delivery. A clip is here when it failed clip QA under P1'+P1'b+PLAN with cause C4, C5 or C6, or when on any
@@ -135,7 +142,15 @@ PLANSTATE = {'n': 0, 'plan': None}     # (PLAN: the pass within a set of three, 
 
 def weapon(model):
     j = json.load(open(os.path.join(WEAPONS, model, model + '.json')))
-    return {k: tuple(v) for k, v in j['points_unity'].items()}
+    pts = {k: tuple(v) for k, v in j['points_unity'].items()}
+    # where the hands hold, if not on the nulls of those names (`hands`: a two-handed club, the main hand toward the head and the
+    # off hand at the butt): every point from the main hand's place and grip_off the off hand's, exactly as the game reads the
+    # sidecar (Editor/Build/CombatAnimatorBuild.cs Weapons); before, the builder put the off hand 9 cm on the other side
+    h = j.get('hands')
+    if h and h.get('main'):
+        m = h['main']; pts = {k: tuple(a - b for a, b in zip(v, m)) for k, v in pts.items()}
+        if h.get('off'): pts['grip_off'] = tuple(a - b for a, b in zip(h['off'], m))
+    return pts
 
 
 def main_grip(model): return 'PistolGrip' if model in ('pistol', 'revolver') or model in LONG else 'HammerGrip'
@@ -769,6 +784,13 @@ def plant(rig, rows, fps, skip=None):
     tgt = {s: [None] * n for s in an}; piv = {s: [None] * n for s in an}
     first = PLANSTATE['n'] == 0; PLANSTATE['n'] += 1     # (PLAN: the first pass of a set reads the capture's plan)
     if first: PLANSTATE['plan'] = {}
+    if first:     # (B89 P-B: the leg as captured, the hip-ankle distance of the rows the set's first pass receives)
+        dc = {s: [] for s in an}
+        for r in rows:
+            rig.pose(r)
+            for s in dc:
+                dc[s].append((rig.head(s + 'Foot') - rig.head(s + 'UpperLeg')).length)
+        PLANSTATE['dcap'] = dc
     rec = {'stances': {}, 'held_keys': 0, 'max_shift_cm': 0.0, 'out_of_reach_keys': 0, 'foot_pitched_keys': 0, 'foot_pitched_max_deg': 0.0}
     for s in an:
         A_, B_, R_ = np.array(an[s]), np.array(ba[s]), np.array(Rf[s])
@@ -840,9 +862,12 @@ def plant(rig, rows, fps, skip=None):
                     held = (held + R_[k] @ (bl - hl)) if held is not None else None
                     mode = 'ball'
                 if held is None: held = (heel[k] if mode in ('heel', 'rheel') else ball[k] if mode == 'ball' else heel[k] + pivot[cur][0] * (ball[k] - heel[k])) + off
-                tgt[s][k] = held - R_[k] @ (hl if mode in ('heel', 'rheel') else bl if mode == 'ball' else pl)
-                if mode == 'pt': piv[s][k] = (held + R_[k] @ (bl - pl), 'ball')     # (P1': out of reach, the foot rises on its ball)
-                else: piv[s][k] = (held.copy(), 'heel' if mode == 'rheel' else mode)
+                _c = (hl if mode in ('heel', 'rheel') else bl if mode == 'ball' else pl)
+                hk = held
+                if B89_PA: hk = held.copy(); hk[1] = (A_[k] + R_[k] @ _c)[1]     # (B89 P-A: the held point's height as captured at this key)
+                tgt[s][k] = hk - R_[k] @ _c
+                if mode == 'pt': piv[s][k] = (hk + R_[k] @ (bl - pl), 'ball')     # (P1': out of reach, the foot rises on its ball)
+                else: piv[s][k] = (hk.copy(), 'heel' if mode == 'rheel' else mode)
                 off = tgt[s][k] - A_[k]; off[1] = 0.0
             else:
                 cur = None
@@ -861,6 +886,7 @@ def plant(rig, rows, fps, skip=None):
             rec['max_shift_cm'] = max(rec['max_shift_cm'], round(shift * 100, 2))
             H = rig.head(s + 'UpperLeg')
             L = ((rig.head(s + 'LowerLeg') - H).length + (rig.head(s + 'Foot') - rig.head(s + 'LowerLeg')).length) * 0.998
+            if B89_PB: L = max(L, PLANSTATE['dcap'][s][k])     # (B89 P-B: never bend a leg the capture holds straighter)
             if (T - H).length > L and piv[s][k] is not None:
                 # out of the leg's reach (a lunge, a strike's drive): the foot turned about its held point, the heel rising
                 # off a held ball (to 35°) or the toes off a held heel (to 20°), just enough to bring the ankle in (plant.py's
@@ -1061,7 +1087,9 @@ def weapon_frame_from_hands(rig, model, u_prev=None, f_prev=None):
         if f_prev is None: return None
         f = f_prev.copy()
     else:
-        f = (po - pm).normalized()
+        # the line runs toward the weapon's head: from the main palm on to the off one (a long gun's fore-end lies ahead), or,
+        # where the off hand holds the butt (grip_off behind the main grip), from the off palm on to the main one
+        f = (pm - po).normalized() if weapon(model).get('grip_off', (0, 0, 1))[2] < 0 else (po - pm).normalized()
     u0 = u_prev if u_prev is not None else (a.cross(n) if main_grip(model) == 'HammerGrip' else a)
     u = u0 - f * u0.dot(f)
     if u.length < 1e-3: u = UP - f * UP.dot(f)
@@ -1941,15 +1969,34 @@ def op_crouch_gait(rig, rows, d, fps):
     return None, {'drop_m': round(drop, 3), 'lean_deg': lean, 'stride_share': s, 'speed_before': round(v, 3)}
 
 
+def mirror_rest(rig):
+    """The rest skeleton reflected through the body's mid-plane: every joint where its twin's was, reflected, so each side has
+    the other's lengths (an actor's two legs are not one length: CMU 80's 3.4 cm apart, 34's 5.4). Each bone keeps its roll."""
+    arm = rig.arm; sw = lambda nm: nm.replace('Left', '#').replace('Right', 'Left').replace('#', 'Right')
+    S_ = rig.Mi @ Matrix.Diagonal((-1.0, 1.0, 1.0, 1.0)) @ rig.M
+    at = {b.name: (S_ @ b.head_local, S_ @ b.tail_local) for b in arm.data.bones}
+    bpy.context.view_layer.objects.active = arm; bpy.ops.object.mode_set(mode='EDIT')
+    for nm in rig.order:
+        eb = arm.data.edit_bones[nm]; roll = eb.roll
+        eb.head, eb.tail = at[sw(nm) if sw(nm) in at else nm]; eb.roll = roll
+    bpy.ops.object.mode_set(mode='OBJECT')
+    rig.__init__(arm)     # its binds, lengths and pose bones are the reflected skeleton's from here on
+
+
 def mirror_rows(rig, rows):
     """Left and right swapped and the body reflected through its mid-plane (a left-handed capture made right-handed): each
-    bone takes its mirror twin's turn from the bind, reflected (x -> -x in the clip's frame)."""
+    bone takes its mirror twin's turn from the bind, reflected (x -> -x in the clip's frame), on the reflected skeleton
+    (mirror_rest): a mirrored pose on the take's own lengths stands on the wrong legs."""
     Mx = Matrix(((-1, 0, 0), (0, 1, 0), (0, 0, 1)))
     sw = lambda nm: nm.replace('Left', '#').replace('Right', 'Left').replace('#', 'Right')
-    for k, r in enumerate(rows):
+    took = []
+    for r in rows:
         rig.pose(r)
-        rel = {nm: rig.rel(nm).to_matrix() for nm in rig.order}
-        hips = rig.head('Hips')
+        took.append(({nm: rig.rel(nm).to_matrix() for nm in rig.order}, rig.head('Hips')))
+    mirror_rest(rig)
+    rest = {nm: (Vector((0.0, 0.0, 0.0)), Quaternion()) for nm in rig.order}
+    for k, (rel, hips) in enumerate(took):
+        rig.pose(rest)
         for nm in rig.order:
             src = sw(nm) if sw(nm) in rel else nm
             R = (Mx @ rel[src] @ Mx).to_quaternion() @ rig.bind[nm]
@@ -2178,7 +2225,9 @@ def make(d, out_dir):
         if CO.ANCHOR:
             for k in range(len(rows)):
                 rig.pose(rows[k]); CO.anchor_pose(rig, COLLAR['bind'], cp); rows[k] = rig.capture()
-    if d.get('mirror'): mirror_rows(rig, rows); ops.append('mirror')
+    if d.get('mirror'):
+        mirror_rows(rig, rows); ops.append('mirror')
+        if cp is not None: COLLAR['bind'] = CO.Bind(arm)     # (the reflected skeleton's own)
     if cp is not None and CO.RHYTHM and cp['db'] == 'cmu':
         COLLAR['stand'] = CO.standing(COLLAR['bind'], cp)
         for k in range(len(rows)):

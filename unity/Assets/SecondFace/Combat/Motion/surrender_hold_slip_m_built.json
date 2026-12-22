@@ -1,0 +1,240 @@
+{
+ "name": "surrender_hold_slip_m_built",
+ "src": "ACCAD Male2_E19_DodgeLeft",
+ "loop": true,
+ "speed": 0.0,
+ "root": false,
+ "hip": 0.9082,
+ "fps": 30,
+ "frames": 27,
+ "src_fps": 30.0,
+ "sex": "m",
+ "sex_source": "ACCAD names its subjects by sex (Male2)",
+ "set": "m",
+ "licence": "ACCAD Open Motion Project (Ohio State University), CC BY 3.0",
+ "source": "https://accad.osu.edu/research/motion-lab/mocap-system-and-data (Male2_bvh.zip: Male2_E19_DodgeLeft.bvh)",
+ "state": "S20",
+ "gate": "yield",
+ "kind": "hands up, open, palms forward, held, where his slip left him (man; built on ACCAD Male2_E19_DodgeLeft's end stance)",
+ "weapon": "any",
+ "two_hands": false,
+ "source_kind": "built",
+ "authoring": "built on capture ACCAD Male2_E19_DodgeLeft (feet planted; hands up by IK; feet planted (after the stance was lengthened))",
+ "evidence": [
+  "design"
+ ],
+ "range": [
+  2.3,
+  2.53
+ ],
+ "facing": "mean",
+ "travel_m": [
+  0.0,
+  0.0
+ ],
+ "root_note": "in place",
+ "closed": false,
+ "resolved": true,
+ "floor_shift_m": 0.0,
+ "mirrored": false,
+ "humanoid": {
+  "mapping": {
+   "Hips": "Hips",
+   "Spine": "Spine",
+   "Chest": "Chest",
+   "UpperChest": "UpperChest",
+   "Neck": "Neck",
+   "Head": "Head",
+   "LeftShoulder": "LeftShoulder",
+   "LeftUpperArm": "LeftUpperArm",
+   "LeftLowerArm": "LeftLowerArm",
+   "LeftHand": "LeftHand",
+   "LeftUpperLeg": "LeftUpperLeg",
+   "LeftLowerLeg": "LeftLowerLeg",
+   "LeftFoot": "LeftFoot",
+   "LeftToes": "LeftToes",
+   "RightShoulder": "RightShoulder",
+   "RightUpperArm": "RightUpperArm",
+   "RightLowerArm": "RightLowerArm",
+   "RightHand": "RightHand",
+   "RightUpperLeg": "RightUpperLeg",
+   "RightLowerLeg": "RightLowerLeg",
+   "RightFoot": "RightFoot",
+   "RightToes": "RightToes"
+  },
+  "inbetween": [],
+  "rule": "explicit: each Humanoid bone is the bone of its own name (LeftHand/RightHand are the hands); every other bone is in-between (the wrist twist bones, Neck2, the hip joints, 100STYLE's Chest3), held at its rest under convention D (docs/MOTION_ROOT_CAUSE.md \u00a77, motion v6.1)"
+ },
+ "stature_est_m": 1.366,
+ "root_basis": "take",
+ "chain": "slip_m",
+ "frame": {
+  "yaw_deg": 133.079,
+  "origin_m": [
+   0.1944,
+   -0.001
+  ],
+  "ref": "dodge_l_accad",
+  "note": "origin: dodge_l_accad's centre of mass at its cut (1.0), where its applied root motion leaves the root; +Z: its first key's body orientation (its turn is baked there)",
+  "front": {
+   "by": "body at its first key",
+   "clip": "dodge_l_accad"
+  }
+ },
+ "after": {
+  "clip": "dodge_l_accad",
+  "note": "written with its origin where that clip's applied root motion leaves the root at its cut, +Z that clip's first-key body orientation (root_basis: take)"
+ },
+ "plant_record": {
+  "stances": {
+   "Left": [
+    [
+     0,
+     26
+    ]
+   ],
+   "Right": [
+    [
+     0,
+     26
+    ]
+   ]
+  },
+  "held_keys": 54,
+  "max_shift_cm": 0.0,
+  "out_of_reach_keys": 0,
+  "foot_pitched_keys": 0,
+  "foot_pitched_max_deg": 0.0,
+  "pivots": {
+   "Left": {
+    "0-26": {
+     "u": 0.45,
+     "reach_cm": 0.0
+    }
+   },
+   "Right": {
+    "0-26": {
+     "u": 0.0,
+     "reach_cm": 0.0
+    }
+   }
+  },
+  "second_pass": {
+   "stances": {
+    "Left": [
+     [
+      0,
+      26
+     ]
+    ],
+    "Right": [
+     [
+      0,
+      26
+     ]
+    ]
+   },
+   "held_keys": 54,
+   "max_shift_cm": 0.0,
+   "out_of_reach_keys": 0,
+   "foot_pitched_keys": 0,
+   "foot_pitched_max_deg": 0.0,
+   "pivots": {
+    "Left": {
+     "0-26": {
+      "u": 0.45,
+      "reach_cm": 0.0,
+      "from_capture": true
+     }
+    },
+    "Right": {
+     "0-26": {
+      "u": 0.0,
+      "reach_cm": 0.0,
+      "from_capture": true
+     }
+    }
+   }
+  },
+  "third_pass": {
+   "stances": {
+    "Left": [
+     [
+      0,
+      26
+     ]
+    ],
+    "Right": [
+     [
+      0,
+      26
+     ]
+    ]
+   },
+   "held_keys": 54,
+   "max_shift_cm": 0.0,
+   "out_of_reach_keys": 0,
+   "foot_pitched_keys": 0,
+   "foot_pitched_max_deg": 0.0,
+   "pivots": {
+    "Left": {
+     "0-26": {
+      "u": 0.45,
+      "reach_cm": 0.0,
+      "from_capture": true
+     }
+    },
+    "Right": {
+     "0-26": {
+      "u": 0.0,
+      "reach_cm": 0.0,
+      "from_capture": true
+     }
+    }
+   }
+  }
+ },
+ "ik_record": {
+  "hands": "up, open, palms forward",
+  "enter_s": null,
+  "beyond_reach_cm_max": 0.0
+ },
+ "collar": {
+  "db": "accad",
+  "set": "m",
+  "R": [
+   -12.8,
+   -0.7
+  ],
+  "mirrored": false,
+  "flags": {
+   "L0": true,
+   "anchor": true,
+   "rhythm": true
+  },
+  "subject": "Male2",
+  "take": "Male2_A1_Stand.bvh",
+  "S": {
+   "Left": [
+    -29.469,
+    9.224
+   ],
+   "Right": [
+    -36.79,
+    10.175
+   ]
+  },
+  "offset": {
+   "Left": [
+    16.669,
+    -9.924
+   ],
+   "Right": [
+    23.99,
+    -10.875
+   ]
+  },
+  "anchor_applied": true
+ },
+ "stance_width": {"schema": "b107.stance.v1", "source": "own-actor playback (StanceWidthBuild.Capture, Unity 6000.3.27f1): Assets/SecondFace/Combat/Motion/surrender_hold_slip_m_built.fbx, .fbx 6aa30d38067be7b8, .meta df4ad652cb11829a, 27 keys; weight: own hipsN, B79 (1) band", "humanScale_own": 1.01861453, "tn": [0.0, 0.0384615, 0.0769231, 0.1153846, 0.1538462, 0.1923077, 0.2307692, 0.2692308, 0.3076923, 0.3461538, 0.3846154, 0.4230769, 0.4615385, 0.5, 0.5384615, 0.5769231, 0.6153846, 0.6538462, 0.6923077, 0.7307692, 0.7692308, 0.8076923, 0.8461538, 0.8846154, 0.9230769, 0.9615385, 1.0], "wL": [0.2136067, 0.2131899, 0.2120456, 0.2104639, 0.2090102, 0.2075861, 0.2065071, 0.2059387, 0.2051056, 0.2056311, 0.2067156, 0.2077686, 0.2085141, 0.2088037, 0.2086373, 0.2079071, 0.2065895, 0.2054876, 0.2051543, 0.2055414, 0.2068643, 0.2076212, 0.2088187, 0.210629, 0.2121865, 0.213292, 0.2136057], "wR": [-0.2944547, -0.2946455, -0.2953715, -0.2963663, -0.2969759, -0.297627, -0.2980363, -0.2978418, -0.2982571, -0.2964541, -0.294572, -0.2932612, -0.2925351, -0.2924106, -0.2928548, -0.2936748, -0.2947513, -0.2964301, -0.2980865, -0.2981649, -0.2975333, -0.2974819, -0.2971293, -0.2960518, -0.2952434, -0.2946096, -0.2944552], "w": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]}
+}

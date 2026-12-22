@@ -39,6 +39,7 @@ namespace SecondFace.Game.People
         private bool _built;
         private readonly List<(Transform t, Vector3 p, Quaternion r)> _snapshot = new();
         private float _blendT = -1f;
+        private static readonly RaycastHit[] StandHits = new RaycastHit[32];   // (StandUp)
 
         public bool Fallen { get; private set; }
         public bool Blending => _blendT >= 0f;
@@ -70,6 +71,7 @@ namespace SecondFace.Game.People
                 if (d < best) { best = d; nearest = p; }
             }
             nearest?.Body.AddForceAtPosition(impulse, at, ForceMode.Impulse);
+            if (RiseDump.On) RiseDump.Fell(this);
         }
 
         /// <summary>The pose the person is in now, on the bones, before a fall (ruled 2026-12-02): an unseen fighter's bones are culled
@@ -93,12 +95,23 @@ namespace SecondFace.Game.People
             var hips = _parts[0].T;
             // where to stand: the ground under the hips; which way: the hips' forward flattened (face up or down)
             var at = hips.position;
-            if (Physics.Raycast(at + Vector3.up, Vector3.down, out var hit, 4f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)) at = hit.point;
-            else at.y = transform.position.y;
+            // (every hit, the nearest that is not this body's own: its colliders are still on here, and the first hit was the pelvis's top, so
+            // everyone rose from 24.6 cm over the ground and sank back through the blend, 2026-12-20)
+            var hits = Physics.RaycastNonAlloc(at + Vector3.up, Vector3.down, StandHits, 4f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            var ground = float.MaxValue;
+            for (var i = 0; i < hits; i++)
+            {
+                var h = StandHits[i];
+                if (h.collider == null || h.collider.transform.IsChildOf(transform) || h.distance >= ground) continue;
+                ground = h.distance; at = h.point;
+            }
+            if (ground == float.MaxValue) at.y = transform.position.y;
+            var riseRoot0 = transform.position; var riseRot0 = transform.rotation;   // TEMP rise3
             var forward = Vector3.ProjectOnPlane(hips.forward, Vector3.up);
             if (forward.sqrMagnitude < 1e-4f) forward = Vector3.ProjectOnPlane(-hips.up, Vector3.up);
             _snapshot.Clear();
             foreach (var t in hips.GetComponentsInChildren<Transform>()) _snapshot.Add((t, t.position, t.rotation));
+            if (RiseDump.On) RiseDump.Stand(this, _snapshot, hips.position, at, riseRoot0, riseRot0);
             foreach (var p in _parts) { p.Body.isKinematic = true; p.Body.interpolation = RigidbodyInterpolation.None; p.Collider.enabled = false; }   // (Build) at rest it writes nothing
             transform.SetPositionAndRotation(at, Quaternion.LookRotation(forward.normalized, Vector3.up));
             _animator.enabled = true;
@@ -121,11 +134,13 @@ namespace SecondFace.Game.People
             var w = Mathf.Clamp01(_blendT / Mathf.Max(0.01f, BlendSeconds));
             w = w * w * (3f - 2f * w);
             // from the lying pose (world) to what the animator just wrote
+            if (RiseDump.On) RiseDump.Blend(this, _snapshot, _blendT, w, false);
             foreach (var (t, p, r) in _snapshot)
             {
                 if (t == null) continue;
                 t.SetPositionAndRotation(Vector3.Lerp(p, t.position, w), Quaternion.Slerp(r, t.rotation, w));
             }
+            if (RiseDump.On) RiseDump.Blend(this, _snapshot, _blendT, w, true);
             if (w >= 1f) { _blendT = -1f; Others(true); }
         }
 
@@ -252,6 +267,154 @@ namespace SecondFace.Game.People
             cap.height = Mathf.Max(local.magnitude, cap.radius * 2f);
             cap.center = local * 0.5f;
             return cap;
+        }
+    }
+
+    /// <summary>TEMP rise (m3feet 2026-12-22; never committed, put back by the chain): the get-up's dump. RiseDump.On only. Records, each: tag (4 ASCII
+    /// bytes), frame (int), round (int), person (string), length (int), payload; gzip. FELL, LIES (the drawn bones, every 6th frame of the
+    /// lying pose), STND (StandUp), BLN0/BLN1 (the clip's pose the blend reads / the pose it leaves), CLIN/CLOT (ArmClearance's inputs as the
+    /// job gets them / what it leaves, with its stages), SKIP (a frame the clearance did not take, and why), TAIL (the bones as drawn).
+    /// Reads transforms and the clearance's arrays; writes nothing the game reads.</summary>
+    public static class RiseDump
+    {
+        public static bool On;         // (set by the TEMP tests alone, while they run)
+        public static readonly bool StandFix = true;   // (batch 2's own rule; the dump's STND record says so)
+        public const int Window = 54;   // (frames from StandUp: 0.9 s, past the blend's 0.7 s)
+        public static int Round;
+        private static System.IO.Stream _file;
+        private static System.IO.BinaryWriter _w;
+        private static readonly System.IO.MemoryStream Buf = new();
+        private static readonly System.IO.BinaryWriter B = new(Buf);
+        private static readonly Dictionary<string, int> Until = new();
+        private static readonly List<(string Who, Ragdoll Rag, SkinnedMeshRenderer Body, ArmClearance Clear)> People = new();
+        private struct Tail_ { }
+
+        public static string Who(Transform t)
+        {
+            for (; t != null; t = t.parent) if (t.name.StartsWith("gate_")) return t.name.Substring(5);
+            return "?";
+        }
+        public static bool In(string who) => On && _w != null && Until.TryGetValue(who, out var f) && Time.frameCount <= f;
+
+        public static void Begin(string path)
+        {
+            if (!On || _w != null) return;
+            System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(path));
+            _file = new System.IO.Compression.GZipStream(System.IO.File.Create(path), System.IO.Compression.CompressionLevel.Fastest);
+            _w = new System.IO.BinaryWriter(_file);
+            _w.Write(new[] { (byte)'R', (byte)'I', (byte)'S', (byte)'1' });
+            Until.Clear(); People.Clear();
+            Hook(true);
+        }
+        public static void End()
+        {
+            if (_w == null) return;
+            Hook(false);
+            _w.Flush(); _file.Dispose(); _w = null; _file = null;
+        }
+        public static System.IO.BinaryWriter Rec() { Buf.SetLength(0); return B; }
+        public static void Put(string tag, string who)
+        {
+            B.Flush();
+            for (var i = 0; i < 4; i++) _w.Write((byte)tag[i]);
+            _w.Write(Time.frameCount); _w.Write(Round); _w.Write(who); _w.Write((int)Buf.Length);
+            _w.Write(Buf.GetBuffer(), 0, (int)Buf.Length);
+        }
+        public static void V(System.IO.BinaryWriter b, Vector3 v) { b.Write(v.x); b.Write(v.y); b.Write(v.z); }
+        public static void Q(System.IO.BinaryWriter b, Quaternion q) { b.Write(q.x); b.Write(q.y); b.Write(q.z); b.Write(q.w); }
+        // (the bones the blend's record names: the body's own, no fingers, no face, no ends)
+        private static bool Named(Transform t) => t != null && t.name.StartsWith("Bip01") && !t.name.Contains("Finger") && !t.name.Contains("Nub")
+            && !t.name.Contains("Jaw") && !t.name.Contains("Eye") && !t.name.Contains("Lip") && !t.name.Contains("Brow") && !t.name.Contains("Cheek")
+            && !t.name.Contains("Mouth") && !t.name.Contains("Tongue") && !t.name.Contains("Nose") && !t.name.Contains("Masseter") && !t.name.Contains("Caninus");
+
+        public static void Fell(Ragdoll r)
+        {
+            if (_w == null) return;
+            var who = Who(r.transform);
+            if (!People.Exists(p => p.Rag == r))
+            {
+                SkinnedMeshRenderer body = null;
+                foreach (var s in r.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+                    if (!s.name.StartsWith("layer_") && s.sharedMesh != null && (body == null || s.sharedMesh.vertexCount > body.sharedMesh.vertexCount)) body = s;
+                var skin = r.GetComponent<BodySkin>();
+                if (skin != null && skin.Body != null) body = skin.Body;
+                People.Add((who, r, body, r.GetComponent<ArmClearance>()));
+                var b0 = Rec();
+                var bones = body != null ? body.bones : new Transform[0];
+                b0.Write(bones.Length);
+                foreach (var t in bones) b0.Write(t != null ? t.name : "");
+                Put("BONE", who);
+            }
+            var b = Rec();
+            V(b, r.transform.position); Q(b, r.transform.rotation);
+            Put("FELL", who);
+        }
+
+        public static void Stand(Ragdoll r, List<(Transform t, Vector3 p, Quaternion r)> snap, Vector3 hips, Vector3 at, Vector3 root0, Quaternion rot0)
+        {
+            if (_w == null) return;
+            var who = Who(r.transform);
+            Until[who] = Time.frameCount + Window;
+            var b = Rec();
+            V(b, hips); V(b, at); V(b, root0); Q(b, rot0); b.Write(StandFix);
+            var hits = Physics.RaycastAll(hips + Vector3.up, Vector3.down, 4f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            System.Array.Sort(hits, (x, y) => x.distance.CompareTo(y.distance));
+            b.Write(hits.Length);
+            foreach (var h in hits) { b.Write(h.collider.name); b.Write(h.collider.transform.IsChildOf(r.transform)); b.Write(h.point.y); }
+            b.Write(snap.Count);
+            foreach (var (t, p, q) in snap) { b.Write(t != null ? t.name : ""); b.Write(Named(t)); V(b, p); Q(b, q); }
+            Put("STND", who);
+        }
+
+        public static void Blend(Ragdoll r, List<(Transform t, Vector3 p, Quaternion r)> snap, float blendT, float w, bool after)
+        {
+            var who = Who(r.transform);
+            if (!In(who)) return;
+            var b = Rec();
+            b.Write(blendT); b.Write(w); V(b, r.transform.position); Q(b, r.transform.rotation);
+            var n = 0; foreach (var (t, _, _) in snap) if (Named(t)) n++;
+            b.Write(n);
+            foreach (var (t, _, _) in snap) if (Named(t)) { V(b, t.position); Q(b, t.rotation); }   // (in STND's order of the named)
+            Put(after ? "BLN1" : "BLN0", who);
+        }
+
+        private static void Tails()
+        {
+            if (_w == null) return;
+            foreach (var (who, rag, body, clear) in People)
+            {
+                if (rag == null || body == null) continue;
+                var lies = rag.Fallen;
+                if (lies ? Time.frameCount % 6 != 0 : !In(who)) continue;
+                var b = Rec();
+                V(b, rag.transform.position); Q(b, rag.transform.rotation);
+                b.Write(clear != null && clear.isActiveAndEnabled); b.Write(clear != null && clear.Holding);
+                var ground = Physics.Raycast(rag.transform.position + Vector3.up * 3f, Vector3.down, out var h, 8f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)
+                    && !h.collider.transform.IsChildOf(rag.transform) ? h.point.y : float.NaN;
+                b.Write(ground);
+                var bones = body.bones;
+                b.Write(bones.Length);
+                foreach (var t in bones)
+                {
+                    var m = t != null ? t.localToWorldMatrix : Matrix4x4.identity;
+                    for (var c = 0; c < 4; c++) for (var k = 0; k < 3; k++) b.Write(m[k, c]);
+                }
+                Put(lies ? "LIES" : "TAIL", who);
+            }
+        }
+
+        private static void Hook(bool on)
+        {
+            var loop = UnityEngine.LowLevel.PlayerLoop.GetCurrentPlayerLoop();
+            for (var i = 0; i < loop.subSystemList.Length; i++)
+            {
+                if (loop.subSystemList[i].type != typeof(UnityEngine.PlayerLoop.PostLateUpdate)) continue;
+                var l = new List<UnityEngine.LowLevel.PlayerLoopSystem>(loop.subSystemList[i].subSystemList ?? new UnityEngine.LowLevel.PlayerLoopSystem[0]);
+                l.RemoveAll(s => s.type == typeof(Tail_));
+                if (on) l.Insert(0, new UnityEngine.LowLevel.PlayerLoopSystem { type = typeof(Tail_), updateDelegate = Tails });
+                loop.subSystemList[i].subSystemList = l.ToArray();
+            }
+            UnityEngine.LowLevel.PlayerLoop.SetPlayerLoop(loop);
         }
     }
 }
