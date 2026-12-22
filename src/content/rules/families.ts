@@ -34,4 +34,6 @@ export const FAMILIES: Record<string, string[]> = {
   Huaman: ['npc_nw_09', 'npc_nw_10'],
   // the Ashlands (B5d): Spindle's weigher and her grandson
   Kwarteng: ['npc_an_01', 'npc_an_02'],
+  // a groom and his mother, met on the road on the day (B7)
+  Amery: ['npc_rr_06', 'npc_rr_07'],
 };

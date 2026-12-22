@@ -42,6 +42,7 @@ import { STILTS_DIALOGUES } from './ds_stilts';
 import { RIGS_DIALOGUES } from './ds_rigs';
 import { DOCKS_DIALOGUES } from './md_docks';
 import { RIVER_DIALOGUES } from './nw_river';
+import { RARE_DIALOGUES } from './rare';
 import { PIT_DIALOGUES } from './tm_pit';
 import { DAM_DIALOGUES } from './nw_dam';
 import { SAWTOWN_DIALOGUES } from './nw_sawtown';
@@ -81,6 +82,7 @@ export const DIALOGUES: Record<string, DialogueDef> = Object.fromEntries([
   d_sp_hound, d_sp_truck, d_or_anselm, d_or_petra, d_or_dun, d_or_shrine, d_or_well, d_or_leavings, d_or_thieves,
   ...EXTRA_DIALOGUES, ...WHEEL_DIALOGUES, ...ACT1_SIDE_DIALOGUES, ...NINEBRIDGE_DIALOGUES, ...OPENFIELD_DIALOGUES, ...SUMP_DIALOGUES, ...MERIDIAN_DIALOGUES, ...MARKET_DIALOGUES, ...SINK_DIALOGUES, ...LANTERN_DIALOGUES, ...STACKS_DIALOGUES, ...BRIDGEWARD_DIALOGUES, ...CROWN_DIALOGUES, ...SPIRE_DIALOGUES, ...COURT_DIALOGUES, ...RING_DIALOGUES, ...RAID_DIALOGUES, ...SKIRTS_DIALOGUES, ...PARTS_DIALOGUES, ...KES_DIALOGUES, ...LINE_DIALOGUES, ...FOURWAYS_DIALOGUES, ...HALTS_DIALOGUES, ...YARD_DIALOGUES,
   ...STILTS_DIALOGUES, ...RIGS_DIALOGUES, ...DOCKS_DIALOGUES,
+  ...RARE_DIALOGUES,
   ...RIVER_DIALOGUES, ...PIT_DIALOGUES, ...DAM_DIALOGUES, ...SAWTOWN_DIALOGUES, ...LANDING_DIALOGUES,
   ...SPINDLE_DIALOGUES, ...KELSO_DIALOGUES, ...LONGNIGHT_DIALOGUES,
   ...A3_ORDER_DIALOGUES,
