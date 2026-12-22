@@ -119,7 +119,7 @@ namespace SecondFace.EditorTools
             foreach (var floor in plan.Ground.Where(g => g != null && g != "water").Distinct().OrderBy(g => g, StringComparer.Ordinal))
             {
                 if (!CityGroundKeys.TryGetValue(floor, out var key)) key = "concrete";
-                if (floor == "dirt" && city.Style.Lawns) key = "grass";
+                if (floor == "dirt" && city.Style.Lawns) key = "lawn";
                 var mesh = cell == null && GroundEdge.Loose(floor, false, city.Style.Lawns) ? Ground(plan, floor, edge, fields)
                     : TilePatch(plan, floor, Joined(fields, edge, floor, cell != null), k => plan.RoomAt[k] >= 0 || city.Wet[k]);
                 if (mesh == null) continue;

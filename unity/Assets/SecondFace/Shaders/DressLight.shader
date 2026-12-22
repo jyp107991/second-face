@@ -38,14 +38,17 @@ Shader "SecondFace/Dress Light"
 
             // (the lamp's middle: the corner less its own way out of the box, which the normal and the reach give)
             struct Attributes { float4 positionOS : POSITION; half3 corner : NORMAL; half4 color : COLOR; float2 reach : TEXCOORD0; };
-            struct Varyings { float4 positionCS : SV_POSITION; float4 lamp : TEXCOORD0; half4 tint : TEXCOORD1; };
+            struct Varyings { float4 positionCS : SV_POSITION; float4 lamp : TEXCOORD0; half4 tint : TEXCOORD1; float4 ray : TEXCOORD2; };
 
             Varyings Vert(Attributes v)
             {
                 Varyings o;
                 float3 ws = TransformObjectToWorld(v.positionOS.xyz);
                 o.positionCS = TransformWorldToHClip(ws);
-                o.lamp = float4(ws - sign(v.corner) * v.reach.x, v.reach.x);
+                // (all from the camera: put together again from the whole matrix, fifteen kilometres from the world's middle, a point of the
+                // picture was a few centimetres off, more than a pixel, and one pixel in five had no facing: the light fell in dashes)
+                o.ray = float4(ws - _WorldSpaceCameraPos, o.positionCS.w);
+                o.lamp = float4(o.ray.xyz - sign(v.corner) * v.reach.x, v.reach.x);
                 o.tint = half4(SRGBToLinear(v.color.rgb), v.color.a * 4.0h);
                 return o;
             }
@@ -53,17 +56,12 @@ Shader "SecondFace/Dress Light"
             half4 Frag(Varyings i) : SV_Target
             {
                 float2 uv = GetNormalizedScreenSpaceUV(i.positionCS);
-                #if UNITY_REVERSED_Z
-                    float depth = SampleSceneDepth(uv);
-                #else
-                    float depth = lerp(UNITY_NEAR_CLIP_VALUE, 1, SampleSceneDepth(uv));
-                #endif
-                float3 p = ComputeWorldSpacePosition(uv, depth, UNITY_MATRIX_I_VP);
+                float3 p = i.ray.xyz * (LinearEyeDepth(SampleSceneDepth(uv), _ZBufferParams) / i.ray.w);
                 float3 d = i.lamp.xyz - p;
                 float q = saturate(1.0 - dot(d, d) / (i.lamp.w * i.lamp.w));
                 clip(q - 0.002);
-                float3 n = normalize(cross(ddy(p), ddx(p)));
-                n *= sign(dot(n, _WorldSpaceCameraPos - p));
+                float3 n = cross(ddy(p), ddx(p));
+                n *= (dot(n, p) > 0 ? -1.0 : 1.0) * rsqrt(max(dot(n, n), 1e-20));
                 half facing = (half)saturate(dot(n, normalize(d)) * 0.75 + 0.25);
                 half night = (half)saturate(_SF_Night);
                 return half4(i.tint.rgb * (_SF_LampWhite.w > 0.5 ? (half3)_SF_LampWhite.rgb : half3(1, 1, 1)) * (half)(q * q * _Gain) * facing * i.tint.a * night, 1);
