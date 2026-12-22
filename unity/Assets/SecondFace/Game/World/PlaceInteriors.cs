@@ -5,8 +5,8 @@ namespace SecondFace.Game.World
 {
     /// <summary>
     /// Interiors open instantly (BUILD_PLAN §6.A.5, step 21): when the focus (the player) is inside one of the place's
-    /// buildings, its roof and what is kept on it, its doors and shutters stop drawing (they still cast their shadow, so
-    /// the room keeps its shade; over the ground the roof's is let through in hatches, so that by day the sun lies on the floor
+    /// buildings, its roof and what is kept on it, its doors and shutters stop drawing (doors, shutters and walls keep their
+    /// shadow; over the ground the roof's goes with it and is let through in hatches, so that by day the sun lies on the floor
     /// in patches and one lamp's worth of it comes back off them: <see cref="Hatches"/>), and its walls are cut away above <see cref="CutHeight"/> over the floor by SecondFace/Weathered (globals
     /// _SF_CutMin, _SF_CutMax, _SF_CutHeight: one box at a time, round the building the player is in), so the camera sees the
     /// room from its usual height. A room inside a hall opens with the hall round it, and a hall with the rooms in it. An
@@ -182,7 +182,7 @@ namespace SecondFace.Game.World
                 _shades[b] = shade;
             }
             shade.enabled = on;
-            foreach (var r in roof) if (r != null) r.forceRenderingOff = on;
+            foreach (var r in roof) if (r != null) r.forceRenderingOff = on;   // (its shadow with it, the sun's mesh of it too)
         }
 
         /// <summary>What comes back off a sunlit floor: one light without a shadow over the middle of the room, by day.</summary>
@@ -200,15 +200,39 @@ namespace SecondFace.Game.World
             _bounce.transform.position = new Vector3(box.center.x, box.min.y + 0.5f + Mathf.Clamp(reach * 0.35f, 2.4f, 4.5f), box.center.z);
         }
 
+        /// <summary>What stopped drawing when its building was opened, and whether it was throwing its own shadow.</summary>
+        private readonly System.Collections.Generic.Dictionary<Renderer, bool> _lifted = new();
+
+        /// <summary>The map a building stands in is drawn: the one under the ground only from under it, one over the place only from there.</summary>
+        private bool Drawn(PlaceBuilding b)
+        {
+            for (var t = b.transform; t != null; t = t.parent)
+                if (t.TryGetComponent<PlaceBuilding>(out var of) && (of.Underground ? !_below : of.Cavern && of != _aloft)) return false;
+            return true;
+        }
+
+        /// <summary>Opens a building (its roof, doors and shutters are not drawn) or closes it. Its walls, doors and shutters keep
+        /// their shadow, which is the place's own (Core SunMesh) and never opens; its roof's own goes with the roof, and the hatched shade
+        /// takes its place (<see cref="Daylight"/>). What still throws its shadow itself is left throwing it.</summary>
         private void Show(PlaceBuilding b, bool on)
         {
-            Daylight(b, !on);
             foreach (var t in new[] { b.Roof, b.Fittings })
             {
                 if (t == null) continue;
                 foreach (var r in t.GetComponentsInChildren<Renderer>(true))
-                    r.shadowCastingMode = on ? ShadowCastingMode.On : ShadowCastingMode.ShadowsOnly;
+                {
+                    if (!on && !_lifted.ContainsKey(r) && r.shadowCastingMode != ShadowCastingMode.ShadowsOnly)
+                    {
+                        var own = r.shadowCastingMode == ShadowCastingMode.On; _lifted[r] = own;
+                        if (own) r.shadowCastingMode = ShadowCastingMode.ShadowsOnly; else r.forceRenderingOff = true;
+                    }
+                    else if (on && _lifted.Remove(r, out var was))
+                    {
+                        if (was) r.shadowCastingMode = ShadowCastingMode.On; else r.forceRenderingOff = !Drawn(b);
+                    }
+                }
             }
+            Daylight(b, !on);
         }
 
         /// <summary>Under the ground: the world view goes below and this place's surface stops drawing (everything not

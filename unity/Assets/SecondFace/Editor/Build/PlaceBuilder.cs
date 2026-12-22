@@ -56,6 +56,8 @@ namespace SecondFace.EditorTools
             public long Bytes;
             /// <summary>Its own meshes and the props' (their nearest level); renderers; a submesh of each renderer is a draw at most.</summary>
             public int Triangles, OwnTriangles, Renderers, Submeshes, Lights, Cells;
+            /// <summary>What the sun sees of it (PlaceBuilder.Sun): bytes in memory, triangles, meshes.</summary>
+            public long SunBytes; public int SunTriangles, SunMeshes;
         }
 
         /// <summary>The places built last time (id → what it was built from).</summary>
@@ -175,7 +177,7 @@ namespace SecondFace.EditorTools
                 File.WriteAllText(ManifestPath, JsonConvert.SerializeObject(made, Formatting.Indented) + "\n");
                 AssetDatabase.ImportAsset(ManifestPath);
             }
-            string Sum(string set1) { var l = made.Values.Where(m => m.Set == set1).ToList(); return $"{l.Count} places, {l.Sum(m => m.Bytes) / 1048576.0:0.0} MB, {l.Sum(m => m.Seconds):0} s"; }
+            string Sum(string set1) { var l = made.Values.Where(m => m.Set == set1).ToList(); return $"{l.Count} places, {l.Sum(m => m.Bytes) / 1048576.0:0.0} MB ({l.Sum(m => m.SunMeshes)} meshes, {l.Sum(m => m.SunTriangles) / 1000} k triangles, {l.Sum(m => m.SunBytes) / 1048576.0:0.0} MB of them the sun's), {l.Sum(m => m.Seconds):0} s"; }
             Debug.Log($"PlaceBuilder: {built} built of {entries.Count} in {total.Elapsed.TotalSeconds:0} s ({failed.Count} failed); the story's: {Sum("story")}; the ruins: {Sum("ruins")}");
             return set;
         }
@@ -191,7 +193,7 @@ namespace SecondFace.EditorTools
         /// <summary>The code a place is built by, hashed: a change to a rule builds every place again.</summary>
         private static string Rules()
         {
-            var core = new[] { "PlacePlan", "PlaceKinds", "PlaceCells", "PlaceExits", "PlaceGates", "PlaceWorks", "PlaceYards", "CityKit", "RegionKit", "PlaceReach", "PlaceDress", "PlaceCover", "PlaceDress.Pitches", "DressKit", "DressKit.Hearts", "DressKit.Pitches", "DressKit.Wrecks", "DressKit.Props", "DressKit.Scenes", "DressKit.Things" };
+            var core = new[] { "PlacePlan", "PlaceKinds", "PlaceCells", "PlaceExits", "PlaceGates", "PlaceWorks", "PlaceYards", "CityKit", "RegionKit", "PlaceReach", "PlaceDress", "PlaceCover", "PlaceDress.Pitches", "SunMesh", "DressKit", "DressKit.Hearts", "DressKit.Pitches", "DressKit.Wrecks", "DressKit.Props", "DressKit.Scenes", "DressKit.Things" };
             var files = Directory.GetFiles("Assets/SecondFace/Editor/Build", "PlaceBuilder*.cs").Concat(core.Select(c => $"Assets/SecondFace/Core/World/{c}.cs"));
             return Hash(files.Select(f => f.Replace('\\', '/')).OrderBy(f => f, StringComparer.Ordinal).Select(f => File.Exists(f) ? File.ReadAllText(f).Replace("\r", "") : f).ToArray());
         }
@@ -225,6 +227,7 @@ namespace SecondFace.EditorTools
             Open(meshDir);
             var stored = new HashSet<string>();
             var unknown = new Dictionary<string, int>();
+            _sun = default; _name = id;
             var root = new GameObject(id);
             var summary = new List<string>();
             var cells = 0;
@@ -266,7 +269,7 @@ namespace SecondFace.EditorTools
             EditorUtility.SetDirty(_file);
             AssetDatabase.SaveAssets();   // (before the prefab, which refers to them)
             var stats = Measure(root);
-            stats.Cells = cells;
+            stats.Cells = cells; stats.SunBytes = _sun.Bytes; stats.SunTriangles = _sun.Triangles; stats.SunMeshes = _sun.Meshes;
             PrefabUtility.SaveAsPrefabAsset(root, $"{Dir}/{id}.prefab", out var saved);
             UnityEngine.Object.DestroyImmediate(root);
             if (!saved) throw new IOException($"{id}.prefab was not saved");
@@ -281,7 +284,7 @@ namespace SecondFace.EditorTools
             var lower = new HashSet<Renderer>(root.GetComponentsInChildren<LODGroup>(true).SelectMany(g => g.GetLODs().Skip(1)).SelectMany(l => l.renderers).Where(r => r != null));
             foreach (var r in root.GetComponentsInChildren<MeshRenderer>(true))
             {
-                if (lower.Contains(r) || !r.TryGetComponent<MeshFilter>(out var f) || f.sharedMesh == null) continue;
+                if (lower.Contains(r) || r.shadowCastingMode == ShadowCastingMode.ShadowsOnly || !r.TryGetComponent<MeshFilter>(out var f) || f.sharedMesh == null) continue;
                 m.Renderers++;
                 m.Submeshes += f.sharedMesh.subMeshCount;
                 var t = 0;
@@ -307,6 +310,7 @@ namespace SecondFace.EditorTools
                 CityLayer(parent, plan, city, dress, cell, meshDir, prefix, stored, unknown);
                 Give(parent);
                 Gates(parent, map, plan, layout, meshDir, prefix, stored);
+                Sun(parent, meshDir, prefix, stored);
                 summary.Add($"{what}, the {city.Style.Id} kit: {city.Pieces.Count} pieces, {city.Towers.Count} towers, {city.Pools.Count} pools, a view about {CityKit.EstimateDraws(city)} draws");
                 return;
             }
@@ -316,6 +320,7 @@ namespace SecondFace.EditorTools
             Layer(parent, map, plan, region, dress, cell, ruin, meshDir, prefix, stored, unknown, new Hasher(Stable(prefix + id)));
             Give(parent);
             Gates(parent, map, plan, layout, meshDir, prefix, stored);
+            Sun(parent, meshDir, prefix, stored);
             summary.Add(region == null ? what : $"{what}, {look.Id}: {region.Pieces.Count} pieces, {region.Extras.Count} things about, {region.Tracks.Count} tracks, {region.Holes.Count} holes");
             _climate = null;
         }

@@ -1363,7 +1363,7 @@ import readable for it, nature scans stand in as their boxes). Roads stop at a p
 (`PlacePlayTests`, which also walks the NavMesh road to road and in through the saloon's door).
 
 **A.6 Day, weather, light.** `TimeService` keeps world minutes; sun elevation by hour and region latitude;
-`Light` directional with `shadows.distance` 80 m (Mid), cascades 2; ambient from the sky gradient (trilight);
+`Light` directional; shadows in one cascade, as far as the frame shows ground (corrected 2026-12-22: Core `ShadowReach`, Game `SunReach`; the grade sets the most, `Quality.Of`); ambient from the sky gradient (trilight);
 fog colour and density per region/weather with exponential-squared mode. Point lights realtime ≤ 4 visible,
 others emissive-only. No baked lighting in v1 (CI cannot afford bakes; APV revisited after v1 if the Floor tier
 needs it).
@@ -1801,7 +1801,7 @@ points of the fixture game and reloads each, asserting state equality.
 - **Decals**: URP Decal Projector (grime, cracks, posters, blood, scorch).
 
 ### 6.K Performance
-Tiers (PORT.md §4): Flagship (2024+ flagship SoC): 60 fps, 1.0× render scale, shadows 2 cascades 100 m,
+Tiers (PORT.md §4): Flagship (2024+ flagship SoC): 60 fps, 1.0× render scale, shadows 1 cascade, 70 m at most (corrected 2026-12-22: seen from above, a near cascade covers air),
 SSAO on, scatter density 1.0; Mid: 30 fps, 0.85× scale, 1 cascade 60 m, SSAO off, density 0.7; Floor: 30 fps,
 0.7× scale, no realtime shadows beyond the sun at 30 m, density 0.4, LOD bias 0.7. `QualityService` picks the
 tier on first run from `SystemInfo` (GPU name list + memory + core count), Adaptive Performance lowers render

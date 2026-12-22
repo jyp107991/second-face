@@ -14,9 +14,9 @@ namespace SecondFace.Game.World
     /// What lies about in a place (Core <see cref="PlaceDress"/>), made where the player is: the place's prefab holds the list of
     /// things, ten bytes each, and the cells of it (<see cref="PlaceDress.Cell"/> m) within <see cref="Near"/> of the focus are
     /// made into one mesh each on a worker thread and let go again further off. A cell is at most four draws: the things, what of
-    /// them is drawn with holes, the marks on the ground, and at night the light of their lamps. All of the place's shadows from
-    /// it are one mesh of boxes (Shade), and what people walk round is another, never drawn: it stands from the first frame, since the
-    /// NavMesh is made of it. The cells themselves are kept out of the NavMesh. One map of a place has one of these; it is drawn while
+    /// them is drawn with holes, the marks on the ground, and at night the light of their lamps. Its shadows are meshes
+    /// of their own, a cell each (Shade), and what people walk round is another, never drawn: it stands from the first frame, since
+    /// the NavMesh is made of it. The cells themselves are kept out of the NavMesh. One map of a place has one of these; it is drawn while
     /// that map is (its surface over the ground, a cell while the player is in it).
     /// </summary>
     [DefaultExecutionOrder(-60)]   // before PlaceInteriors, which lists what is under the ground, and WorldNav
@@ -57,7 +57,7 @@ namespace SecondFace.Game.World
         private struct Stood { public DressKit.Model Model; public Vector3 At, Size; public float Yaw; }
         /// <summary>The kits' models read once for all places.</summary>
         private static readonly Dictionary<Mesh, DressKit.Model> Models = new();
-        private Task<(Vector3[] V, int[] I)> _givenShade;
+        private Task<List<SunMesh.Part>> _casts;
 
         /// <summary>Everything about the focus stands (a picture may be taken).</summary>
         public bool Settled { get; private set; }
@@ -90,9 +90,8 @@ namespace SecondFace.Game.World
                 list.Add(s);
                 if (!_things.ContainsKey(cell)) _things[cell] = new List<int>();
             }
-            BoxMesh("walked", transform, true);
-            BoxMesh("shade", Holder, false);
-            if (all.Count > 0) _givenShade = Task.Run(() => Shadow(all));
+            Walked();
+            var boxes = Boxes; if (boxes.Length > 0 || all.Count > 0) _casts = Task.Run(() => Casts(boxes, all));
         }
 
         /// <summary>A kit's mesh as Core makes things of it (the kits are imported readable, for the NavMesh).</summary>
@@ -118,39 +117,54 @@ namespace SecondFace.Game.World
             return Models[kit.Mesh] = new DressKit.Model { Name = kit.Name, Slots = slots, V = to.ToArray(), I = ix.ToArray() };
         }
 
-        /// <summary>The story's things as the sun sees them: their own shapes, one mesh for the place.</summary>
-        private static (Vector3[] V, int[] I) Shadow(List<Stood> all)
+        /// <summary>What the sun sees of the dressing: its boxes and the story's things in their own shapes, a mesh a cell (as the rest of the
+        /// place is given it, Core <see cref="SunMesh"/>): of one for the whole place, every triangle was drawn for every view.</summary>
+        private static List<SunMesh.Part> Casts(byte[] boxes, List<Stood> all)
         {
-            var v = new List<Vector3>(); var ix = new List<int>();
+            var sun = new SunMesh(0f); var at = new int[8]; var slim = new Dictionary<DressKit.Model, SunMesh.Part>();
+            for (var k = 0; k < boxes.Length / PlaceDress.SolidBytes; k++)
+            {
+                var b = PlaceDress.UnpackSolid(boxes, k); if (b.Unseen) continue;
+                var turn = Quaternion.Euler(0f, b.Yaw, 0f); var c = new Vector3(b.X, b.Y, b.Z);
+                for (var q = 0; q < 8; q++) { var p = c + turn * Corner(b, q); at[q] = sun.Corner(p.x, p.y, p.z); }
+                for (var q = 0; q < Box.Length; q += 3) sun.Face(at[Box[q]], at[Box[q + 1]], at[Box[q + 2]]);
+            }
             foreach (var s in all)
             {
-                var turn = Quaternion.Euler(0f, s.Yaw, 0f); var first = v.Count;
-                foreach (var c in s.Model.V) v.Add(s.At + turn * Vector3.Scale(s.Size, new Vector3(c.X, c.Y, c.Z)));
-                foreach (var i in s.Model.I) ix.Add(first + i);
+                if (!slim.TryGetValue(s.Model, out var part))
+                {
+                    var own = new SunMesh(0.12f / Mathf.Max(0.01f, s.Size.y)); var to = Array.ConvertAll(s.Model.V, v => own.Corner(v.X, v.Y, v.Z));
+                    for (var q = 0; q < s.Model.I.Length; q += 3) own.Face(to[s.Model.I[q]], to[s.Model.I[q + 1]], to[s.Model.I[q + 2]]);
+                    slim[s.Model] = part = own.Whole().FirstOrDefault() ?? new SunMesh.Part { V = Array.Empty<float>(), I = Array.Empty<int>() };
+                }
+                var turn = Quaternion.Euler(0f, s.Yaw, 0f); var ids = new int[part.V.Length / 3];
+                for (var q = 0; q < ids.Length; q++) { var p = s.At + turn * Vector3.Scale(s.Size, new Vector3(part.V[q * 3], part.V[q * 3 + 1], part.V[q * 3 + 2])); ids[q] = sun.Corner(p.x, p.y, p.z); }
+                for (var q = 0; q < part.I.Length; q += 3) sun.Face(ids[part.I[q]], ids[part.I[q + 1]], ids[part.I[q + 2]]);
             }
-            return (v.ToArray(), ix.ToArray());
+            return sun.Cells();
         }
+
+        private static Vector3 Corner(in DressKit.Solid b, int q) => new((q & 1) == 0 ? -b.Sx / 2 : b.Sx / 2, (q & 2) == 0 ? -b.Sy / 2 : b.Sy / 2, (q & 4) == 0 ? -b.Sz / 2 : b.Sz / 2);
 
         /// <summary>What the walk's boxes stand to at least, over their foot (m): more than an agent climbs (0.75 m, the project's), or
         /// the NavMesh went up over every crate and sack.</summary>
         public const float WalkedTop = 0.95f;
 
-        /// <summary>The boxes as one mesh, twice: what the NavMesh takes in, which nothing draws (those walked round, high enough not
-        /// to be climbed, their tops turned down so nobody stands there), and what only the sun sees (all that is there).</summary>
-        private void BoxMesh(string name, Transform parent, bool walk)
+        /// <summary>The boxes as the NavMesh takes them in, which nothing draws: those walked round, high enough not to be climbed, their
+        /// tops turned down so nobody stands there. There from the first frame, since the NavMesh is made of it.</summary>
+        private void Walked()
         {
             var v = new List<Vector3>(); var i = new List<int>();
             for (var k = 0; k < Boxes.Length / PlaceDress.SolidBytes; k++)
             {
-                var b = PlaceDress.UnpackSolid(Boxes, k);
-                if (walk ? !b.Walk : b.Unseen) continue;
-                if (walk && b.Sy < WalkedTop) { b.Y += (WalkedTop - b.Sy) / 2; b.Sy = WalkedTop; }
+                var b = PlaceDress.UnpackSolid(Boxes, k); if (!b.Walk) continue;
+                if (b.Sy < WalkedTop) { b.Y += (WalkedTop - b.Sy) / 2; b.Sy = WalkedTop; }
                 var turn = Quaternion.Euler(0f, b.Yaw, 0f); var o = v.Count; var c = new Vector3(b.X, b.Y, b.Z);
-                for (var q = 0; q < 8; q++) v.Add(c + turn * new Vector3((q & 1) == 0 ? -b.Sx / 2 : b.Sx / 2, (q & 2) == 0 ? -b.Sy / 2 : b.Sy / 2, (q & 4) == 0 ? -b.Sz / 2 : b.Sz / 2));
+                for (var q = 0; q < 8; q++) v.Add(c + turn * Corner(b, q));
                 foreach (var q in Box) i.Add(o + q);
-                if (walk) for (var q = i.Count - 12; q < i.Count - 6; q += 3) (i[q + 1], i[q + 2]) = (i[q + 2], i[q + 1]);
+                for (var q = i.Count - 12; q < i.Count - 6; q += 3) (i[q + 1], i[q + 2]) = (i[q + 2], i[q + 1]);
             }
-            if (v.Count > 0) Shades(name, parent, v.ToArray(), i.ToArray(), !walk);
+            if (v.Count > 0) Shades("walked", transform, v.ToArray(), i.ToArray(), false);
         }
 
         private void Shades(string name, Transform parent, Vector3[] v, int[] i, bool cast)
@@ -161,7 +175,7 @@ namespace SecondFace.Game.World
             go.transform.SetParent(parent, false);
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
             var r = go.AddComponent<MeshRenderer>();
-            r.sharedMaterial = Shade; r.shadowCastingMode = cast ? ShadowCastingMode.On : ShadowCastingMode.Off; r.receiveShadows = false;
+            r.sharedMaterial = Shade; r.shadowCastingMode = cast ? ShadowCastingMode.ShadowsOnly : ShadowCastingMode.Off; r.receiveShadows = false;
             r.lightProbeUsage = LightProbeUsage.Off; r.reflectionProbeUsage = ReflectionProbeUsage.Off;
             _shades.Add(mesh);
         }
@@ -177,10 +191,11 @@ namespace SecondFace.Game.World
         {
             var night = Shader.GetGlobalFloat(NightId) > 0.02f;
             if (night != _lit) { _lit = night; foreach (var l in _live.Values) if (l.Renderer != null) l.Renderer.sharedMaterials = night ? l.Night : l.Day; }
-            if (_givenShade is { IsCompleted: true })
+            if (_casts is { IsCompleted: true })
             {
-                if (_givenShade.IsFaulted) Debug.LogException(_givenShade.Exception); else Shades("shade_given", Holder, _givenShade.Result.V, _givenShade.Result.I, true);
-                _givenShade = null;
+                if (_casts.IsFaulted) Debug.LogException(_casts.Exception);
+                else foreach (var c in _casts.Result) Shades($"shade_{c.X}_{c.Z}", Holder, MemoryMarshal.Cast<float, Vector3>(c.V).ToArray(), c.I, true);
+                _casts = null;
             }
             // one cell a frame is handed to the graphics card
             foreach (var kv in _live)
@@ -228,7 +243,7 @@ namespace SecondFace.Game.World
                     _live[best] = new Live { Task = Task.Run(() => Make(bytes, list, given, palette)) };
                     busy++; wanted = true;
                 }
-            Settled = busy == 0 && !wanted && _givenShade == null;
+            Settled = busy == 0 && !wanted && _casts == null;
         }
 
         private static void Drop(Live l)

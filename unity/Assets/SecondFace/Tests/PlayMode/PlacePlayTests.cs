@@ -157,16 +157,21 @@ namespace SecondFace.Tests
             interiors.Refresh();
             Assert.That(interiors.Inside, Is.Not.Null, "the bar is inside a building");
             Assert.That(interiors.Inside.name, Does.EndWith("_wood"), "the timber saloon");
+            var saloon = interiors.Inside; world.Focus = centre; interiors.Refresh();
+            var modes = saloon.GetComponentsInChildren<Renderer>().ToDictionary(r => r, r => r.shadowCastingMode); world.Focus = bar; interiors.Refresh();
             var hidden = interiors.Inside.Roof.GetComponentsInChildren<Renderer>().Concat(interiors.Inside.Fittings.GetComponentsInChildren<Renderer>()).ToList();
             Assert.That(hidden.Count, Is.GreaterThan(0));
-            Assert.That(hidden.All(r => r.shadowCastingMode == UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly), "the roof and the doors draw only their shadow");
+            Assert.That(hidden.All(r => r.forceRenderingOff || r.shadowCastingMode == UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly), "the roof and the doors are not drawn");
+            Assert.That(interiors.Inside.Roof.GetComponentsInChildren<Renderer>().All(r => r.forceRenderingOff), "nor does the roof throw its shadow, the sun's mesh of it neither");
+            var walls = shale.transform.Find("sun").GetComponentsInChildren<MeshRenderer>();
+            Assert.That(walls.Length > 0 && walls.All(r => r.enabled && !r.forceRenderingOff && r.shadowCastingMode == UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly), "what stands fast (its walls and doors too) throws it as before");
             var shade = interiors.Inside.transform.Find("roof_shade");
             Assert.That(shade != null && shade.GetComponent<MeshRenderer>().enabled, "the day comes in through the roof's hatches");
             yield return Shot(cam, bar + new Vector3(4f, 0, -2f), 55f, 25f, 24f, "place_shale_saloon");
             world.Focus = centre;
             interiors.Refresh();
             Assert.That(interiors.Inside, Is.Null, "back in the street");
-            Assert.That(hidden.All(r => r.shadowCastingMode == UnityEngine.Rendering.ShadowCastingMode.On), "the saloon closes again");
+            Assert.That(modes.All(m => m.Key.shadowCastingMode == m.Value), "the saloon closes again: everything of it as it was");
             Assert.That(shade.GetComponent<MeshRenderer>().enabled, Is.False, "and its roof throws its own shadow again");
             Assert.That(hidden.All(r => !r.forceRenderingOff), "and is drawn");
         }
