@@ -1,7 +1,7 @@
 import type { DialogueDef } from '../../engine/dialogue/dialogue';
 import type { Effect } from '../../engine/world/logic';
 import { A, ASH, bye, ILYA, IN, KES, leave, NINE, ODILE, TAMSIN, WREN } from './rc_line';
-import { ALL, ANY, ask, back, cost, F, go, has, KN, type Lay, NOT, pay, Q, TEL } from './side_lib';
+import { ALL, ANY, ask, back, cost, F, go, has, KN, type Lay, NOT, offer, pay, Q, TEL } from './side_lib';
 
 /**
  * Two side quests of the Drowned Shore: Port Ellery's Bell (Gull Stilts: the tide-boat's master wants a drowned bell hung
@@ -270,7 +270,7 @@ const d_sq_ondine: DialogueDef = {
       options: [
         ask('ondine.names2', 'What names do you hear?', 'names', NOT({ seen: 'ondine.names' })),
         ask('ondine.ear', 'What is that, behind your ear?', 'ear'),
-        ask('ondine.finch', 'You look worried.', 'finch', ANY({ seen: 'ondine.names' }, { seen: 'ondine.names2' })),
+        offer('ondine.finch', 'You look worried.', 'finch', EAR, ANY({ seen: 'ondine.names' }, { seen: 'ondine.names2' })),
         ask('ondine.home', 'Do you live up here?', 'home'),
         { text: 'About those two halves.', if: ALL(Q(EAR), F('sq_finch_told'), KN('sq_ear_sends')), next: 'halves' },
         bye,
@@ -419,7 +419,7 @@ export const SHORE_LAYS: Lay[] = [
   {
     tree: 'd_ds_mele', at: ['again', 'intro'],
     options: [
-      ask('sq.mele', 'What are you listening for?', 'sq_listen', { quest: BELL, status: 'none' }),
+      offer('sq.mele', 'What are you listening for?', 'sq_listen', BELL),
       ask('sq.mele.when', 'Five boats on that roof. Why did nobody raise it before?', 'sq_before', Q(BELL, 'down')),
       { id: 'sq.mele.lift', text: `I've found a way to bring the bell up.`, if: ALL(Q(BELL, 'down'), LIFTS, KN('sq_bell_seen')), next: 'sq_ways' },
       { id: 'sq.mele.jetty', text: `(Sit down on the jetty with her again.)`, if: ALL(Q(BELL), F('sq_bell_up'), KN('sq_page_seven')), effects: [{ event: 'dialogue', data: { tree: 'd_sq_lift', name: 'Mele Tui' } }], exit: true, repeat: true },

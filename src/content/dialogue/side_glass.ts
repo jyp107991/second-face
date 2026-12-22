@@ -1,7 +1,7 @@
 import type { DialogueDef } from '../../engine/dialogue/dialogue';
 import type { Effect } from '../../engine/world/logic';
 import { A, ASH, bye, ILYA, KES, leave, NINE, ODILE, TAMSIN, WREN } from './rc_line';
-import { ALL, ANY, ask, back, cost, F, go, has, KN, type Lay, NOT, pay, Q, TEL } from './side_lib';
+import { ALL, ANY, ask, back, cost, F, go, has, KN, type Lay, NOT, offer, pay, Q, TEL } from './side_lib';
 
 /**
  * Two side quests of the Ashlands, both at Spindle: Present (the shutter in the old school's wall that has served one child
@@ -39,7 +39,7 @@ const d_sq_sabela: DialogueDef = {
       ],
       options: [
         ask('sabela.whose2', 'Whose are the children?', 'whose', NOT({ seen: 'sabela.whose' })),
-        ask('sabela.gravy', 'What\'s the matter?', 'gravy', ANY({ seen: 'sabela.whose' }, { seen: 'sabela.whose2' })),
+        offer('sabela.gravy', 'What\'s the matter?', 'gravy', REG, ANY({ seen: 'sabela.whose' }, { seen: 'sabela.whose2' })),
         ask('sabela.told', 'It\'s the wall that feeds them.', 'told', ALL(Q(REG), KN('sq_office_met'))),
         ask('sabela.read', 'Could you teach them, if somebody taught you?', 'read', ALL(Q(REG, 'head'), NOT(KN('sq_parveen_yes')))),
         bye,
@@ -360,7 +360,7 @@ const d_sq_garnet: DialogueDef = {
       text: `At the side of the road into Spindle somebody has laid a white cloth over the bonnet of a dead car, and squared the corners. Behind it stands a neat grey woman in a Concern coat, buttoned to the neck and exactly the colour of the dust, eating a sandwich with the crusts cut off; and behind her stand two men with nothing in their hands and carbines on their backs. "Good morning," she says. "Would you be from here at all? No? Then I wonder whether I might trouble you. I need somebody to witness a document. It pays twenty."`,
       again: `"I need somebody to witness a document."`,
       effects: [{ set: 'sq_garnet_met' }],
-      options: [ask('garnet.what', 'What document?', 'writ'), back('again', 'Who are you?')],
+      options: [offer('garnet.what', 'What document?', 'writ', KEEP), back('again', 'Who are you?')],
     },
     again: {
       text: [
@@ -368,7 +368,7 @@ const d_sq_garnet: DialogueDef = {
         { text: `"Good morning," says the neat grey woman. "I'm still in need of a witness."` },
       ],
       options: [
-        ask('garnet.what2', 'What document?', 'writ', NOT({ seen: 'garnet.what' })),
+        offer('garnet.what2', 'What document?', 'writ', KEEP),
         ask('garnet.who', 'Who are you?', 'who'),
         ask('garnet.why', 'What does the hill want with one old hound?', 'why', PIDGE_OPEN),
         ask('garnet.clause', '(Read the writ again. All of it. Including the back.)', 'clause', PIDGE_OPEN),

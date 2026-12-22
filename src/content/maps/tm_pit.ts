@@ -972,6 +972,24 @@ export const tm_pit: MapDef = {
       facing: 2
     },
     {
+      def: "npc_sq_13",
+      x: 34,
+      y: 28,
+      facing: 3,
+      if: {
+        not: {
+          flag: "tm_rope",
+          eq: "cut"
+        }
+      }
+    },
+    {
+      def: "npc_sq_14",
+      x: 35,
+      y: 30,
+      facing: 0
+    },
+    {
       def: "npc_tm_06",
       id: "npc_tm_06_col",
       x: 14,

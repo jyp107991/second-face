@@ -7,4 +7,5 @@ export const SIDE_ITEMS: ItemDef[] = [
   { id: 'k_sq_tags', icon: 'tag', name: 'Eleven brass checks', category: 'key', weight: 0.2, value: 0, desc: 'On one cord. LINE RESTORATION — GANG No. 1, and eleven numbers, and no names.' },
   { id: 'k_sq_paybook', icon: 'book', name: 'Gang No. 1, pay-book', category: 'key', weight: 0.5, value: 0, desc: 'Forty-four numbers, and against each a name and what the man could do: CARRIES. COOKS, BADLY. ALSO MENDS BOOTS. Behind the last page, a receipt for nine carbines, and nine signatures.' },
   { id: 'k_sq_fern', icon: 'scrap', name: 'Fern in coal', category: 'key', weight: 0.1, value: 0, desc: 'A flat piece of coal from the roof of Level Two, and in it a whole fern, every leaf, finer than a drawing. It is from down the bottom. There is a forest.' },
+  { id: 'k_sq_wire', icon: 'scrap', name: 'Flat of a winding rope', category: 'key', weight: 0.3, value: 0, desc: 'Four inches of wire rope, worn flat on one side and bright as a coin. Eleven wires stand up out of it. A tag on a string: TILL SUNDAY.' },
 ];

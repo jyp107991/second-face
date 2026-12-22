@@ -23,6 +23,8 @@ export const DONE = (quest: string): Cond => ({ quest, status: 'done' });
 export const ask = (id: string, text: Text, next: string, when?: Cond, effects?: Effect[]): OptionDef => ({
   id, text, if: when ? ALL(when, NOT(SEEN(id))) : NOT(SEEN(id)), next, ...(effects ? { effects } : {}),
 });
+/** What leads to a quest: it stays to be asked again for as long as nobody has taken it up. */
+export const offer = (id: string, text: Text, next: string, quest: string, when?: Cond): OptionDef => ({ id, text, if: when ? ALL(when, NO_Q(quest)) : NO_Q(quest), next });
 /** On to the next page, or back to the hub. */
 export const go = (next: string, text = 'Go on.'): OptionDef => ({ text, next });
 export const back = (next = 'again', text = 'Something else.'): OptionDef => ({ text, next });
@@ -54,8 +56,10 @@ export function laidOver(trees: Record<string, DialogueDef>, lays: Lay[]): Recor
       let end = n.options.length;
       while (end > 0 && n.options[end - 1].exit && !n.options[end - 1].if) end--;
       // (the same thing asked at two hubs is one question: the second goes by another name and closes with the first)
-      const own = (l.options ?? []).map((o) => (i === 0 || !o.id ? o : { ...o, id: `${o.id}~${i}`, if: o.if ? { all: [o.if, { not: { seen: o.id } }] } as Cond : { not: { seen: o.id } } as Cond }));
-      const first = i === 0 && (l.at ?? []).length > 1 ? own.map((o) => (o.id && !o.repeat ? { ...o, if: { all: [...(o.if ? [o.if] : []), ...(l.at ?? []).slice(1).map((_, j): Cond => ({ not: { seen: `${o.id}~${j + 1}` } }))] } as Cond } : o)) : own;
+      // (only what is asked once closes: an offer, or a thing to decide, stays wherever it is met)
+      const once = (o: OptionDef) => !!o.id && JSON.stringify(o.if ?? null).includes(`{"not":{"seen":"${o.id}"}}`);
+      const own = (l.options ?? []).map((o) => (i === 0 || !o.id ? o : { ...o, id: `${o.id}~${i}`, ...(once(o) ? { if: ALL(o.if!, NOT(SEEN(o.id)), NOT(SEEN(`${o.id}~${i}`))) } : {}) }));
+      const first = i === 0 && (l.at ?? []).length > 1 ? own.map((o) => (once(o) ? { ...o, if: { all: [...(o.if ? [o.if] : []), ...(l.at ?? []).slice(1).map((_, j): Cond => ({ not: { seen: `${o.id}~${j + 1}` } }))] } as Cond } : o)) : own;
       nodes[k] = { ...n, options: [...n.options.slice(0, end), ...first, ...n.options.slice(end)] };
     });
     // (in the order they are written: the first that holds is what is said)

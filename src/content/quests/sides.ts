@@ -277,5 +277,41 @@ export const q_an_keep: QuestDef = {
   },
 };
 
-export const SIDE_QUESTS: QuestDef[] = [q_nw_houses, q_nw_inquest, q_rc_shares, q_rc_ballast, q_ds_bell, q_ds_ear, q_an_register, q_an_keep];
+// ---------------------------------------------------------------- the Teeth
+
+export const q_tm_rope: QuestDef = {
+  id: 'q_tm_rope', title: 'Till Sunday', act: 'a2', start: 'count', xp: 240,
+  routes: [
+    { id: 'turned', kind: 'talk', label: 'Have the man who once said it would do till Sunday tell them so himself' },
+    { id: 'swapped', kind: 'tech', label: 'Hang the bad rope on the bucket line' },
+    { id: 'bought', kind: 'barter', label: 'Buy a new one' },
+    { id: 'cut', kind: 'stealth', label: 'Cut it by night, with nobody in the cage' },
+  ],
+  stages: {
+    count: {
+      journal: 'Lubna Sarkis does the ropes at Number Four. She has stopped the cage five times since the thaw because the winding rope is going to break, and five times there has been nothing wrong with it. The face crew climb four hundred feet of ladder each time, and have had enough. I have said I will look at it with her.',
+      objectives: [
+        { id: 'count', text: 'Count wires with Lubna, from the headframe down', done: K('sq_rope_sound') },
+        { id: 'where', text: 'Find the part of the rope that nobody has looked at', done: K('sq_rope_seen') },
+      ],
+      next: [...ends('tm_rope', 'turned', 'swapped', 'bought', 'cut'), { if: K('sq_rope_seen'), stage: 'load' }],
+    },
+    load: {
+      journal: 'Eleven broken in a foot. It is the last forty, the part that sat on the drum for fifteen winters and that they only stand on when the cage goes to the lower level. She was right, and they have been riding it since the thaw.',
+      objectives: [
+        { id: 'why', text: 'Find out why it went so fast', done: K('sq_double'), optional: true },
+        { id: 'gaspard', text: 'Tell Gaspard Okoro', done: K('sq_till_sunday'), optional: true },
+        { id: 'book', text: 'Ask Lubna about the rope she passed', done: K('sq_lubna_log'), optional: true },
+        { id: 'end', text: 'Put it right', done: F('tm_rope') },
+      ],
+      next: ends('tm_rope', 'turned', 'swapped', 'bought', 'cut'),
+    },
+    turned: { journal: 'Gaspard got up on her crate and told them about a white hat and a green light. Then sixty people walked the rope down the track and round the spoil heaps and put it on again the other way about. It took four days. Two in a foot.', end: 'done' },
+    swapped: { journal: 'The cage has the bucket line\'s rope and the bucket line has the cage\'s. Not a shift lost. Lubna went down on foot to tell the people who live under it.', end: 'done' },
+    bought: { journal: 'Four hundred and fifty Tolls. It runs quieter, they say. She burned the book.', end: 'done' },
+    cut: { journal: 'It broke in the night with nobody in it. They could see that it had been cut, and they put her on the bucket line. She looked straight at me, and she did not say it.', end: 'done' },
+  },
+};
+
+export const SIDE_QUESTS: QuestDef[] = [q_nw_houses, q_nw_inquest, q_rc_shares, q_rc_ballast, q_ds_bell, q_ds_ear, q_an_register, q_an_keep, q_tm_rope];
 void NOT;

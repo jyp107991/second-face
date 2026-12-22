@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { DIALOGUES, MAPS, NPCS, QUESTS } from '../src/content';
+import { GLASS_LAYS, GLASS_SIDE_DIALOGUES } from '../src/content/dialogue/side_glass';
+import { LINE_LAYS, LINE_SIDE_DIALOGUES } from '../src/content/dialogue/side_line';
+import { SHORE_LAYS, SHORE_SIDE_DIALOGUES } from '../src/content/dialogue/side_shore';
+import { TEETH_LAYS, TEETH_SIDE_DIALOGUES } from '../src/content/dialogue/side_teeth';
+import { WET_LAYS, WET_SIDE_DIALOGUES } from '../src/content/dialogue/side_wet';
 import { SIDE_QUESTS } from '../src/content/quests/sides';
 import { newGameState } from '../src/engine/core/state';
 import { DialogueRunner } from '../src/engine/dialogue/dialogue';
@@ -335,6 +340,94 @@ describe('the Ashlands', () => {
     say(p, 'an_spindle', 'd_sq_garnet', "You're not going in there");
     ends(p, 'q_an_keep', 'fight');
     expect(cond(NPCS.npc_sq_11.hostileIf!, p.g)).toBe(true);
+  });
+});
+
+describe('the Teeth', () => {
+  const found = (p: Play) => {
+    say(p, 'tm_pit', 'd_sq_lubna', 'What are you counting', 'Something else', 'Why do you keep', "I'll look at it", 'find out', 'Is that all of it', '(Send the cage', '(Think about how');
+    expect(p.g.world.quests.q_tm_rope.stage).toBe('load');
+  };
+  it('Till Sunday: said and turned (asked well, and not), swapped, bought, cut', () => {
+    let p = start(); found(p);
+    say(p, 'tm_pit', 'd_tm_cage', '(Look under the boards', '(Put the boards');
+    say(p, 'tm_pit', 'd_sq_emrys', 'different since the thaw', 'Does Gaspard know', '(Leave him to find');
+    say(p, 'tm_pit', 'd_sq_lubna', "You've seen one go", '(Give her back');
+    say(p, 'tm_pit', 'd_tm_gaspard', 'eleven in a foot', '(Say nothing. Wait', '(Leave him');
+    say(p, 'tm_pit', 'd_sq_lubna', 'Somebody asked you to pass it', 'Something else');
+    say(p, 'tm_pit', 'd_tm_gaspard', "You've said that before", 'Go and say it', '(Take hold of', '(Go and find some');
+    ends(p, 'q_tm_rope', 'turned');
+    expect(sees('rc_halt_e', 'd_rc_kofi', p)).toMatch(/SUNDAY/);
+
+    p = start({ skill: 0 }); found(p);
+    say(p, 'tm_pit', 'd_sq_emrys', 'different since the thaw', '(Go and look');
+    say(p, 'tm_pit', 'd_tm_cage', '(Look under the boards', '(Put the boards');
+    say(p, 'tm_pit', 'd_sq_emrys', 'different since the thaw', 'Does Gaspard know');
+    say(p, 'tm_pit', 'd_sq_lubna', "You've seen one go", '(Give her back');
+    say(p, 'tm_pit', 'd_tm_gaspard', 'eleven in a foot', '(Go and find Lubna');
+    say(p, 'tm_pit', 'd_tm_gaspard', "You've said that before", 'Go and say it', '(Get out of', '(Take hold of', '(Go and find some');
+    ends(p, 'q_tm_rope', 'turned');
+
+    p = start(); found(p);
+    say(p, 'tm_pit', 'd_sq_lubna', 'What will it take', 'Swap them', '(Do it', '(Go and get warm');
+    ends(p, 'q_tm_rope', 'swapped');
+    p.g.minutes = 300 * 1440 + 600;
+    expect(sees('tm_pit', 'd_tm_bucket', p)).toMatch(/IF YOU MUST/);
+    expect(sees('rc_halt_e', 'd_rc_kofi', p)).toMatch(/moved his stall/);
+
+    p = start(); found(p);
+    say(p, 'tm_pit', 'd_sq_lubna', 'What will it take', '(Put four hundred', '(Push it across', '(Leave her with it');
+    ends(p, 'q_tm_rope', 'bought');
+
+    p = start(); found(p);
+    say(p, 'tm_pit', 'd_sq_lubna', 'What will it take', '(Say nothing. Think', '(Do it tonight', '(Watch the bucket');
+    ends(p, 'q_tm_rope', 'cut');
+    expect(() => say(p, 'tm_pit', 'd_sq_lubna')).toThrow(/nobody to speak to/);
+    expect(sees('rc_halt_e', 'd_rc_kofi', p)).toMatch(/three in a foot/);
+  });
+});
+
+/** The conversations the side quests are made of: their own, and those they are laid into. */
+const TREES = [...new Set([
+  ...[WET_SIDE_DIALOGUES, LINE_SIDE_DIALOGUES, SHORE_SIDE_DIALOGUES, GLASS_SIDE_DIALOGUES, TEETH_SIDE_DIALOGUES].flat().map((d) => d.id),
+  ...[WET_LAYS, LINE_LAYS, SHORE_LAYS, GLASS_LAYS, TEETH_LAYS].flat().map((l) => l.tree),
+])];
+
+/** Somebody who says anything to anyone in any order: nothing they can say or put off saying may lose them a quest or shut its ends. */
+describe('no side quest can be lost by what is said, or put off', () => {
+  const where = Object.fromEntries(TREES.map((t) => [t, Object.values(MAPS).filter((m) => Object.values(m.talk ?? {}).some((x) => x.dialogue === t) || (m.npcs ?? []).some((n) => (n.dialogue ?? NPCS[n.def]?.dialogue) === t))]));
+  it.each(SIDE_QUESTS.map((q) => [q.id]))('%s', (id) => {
+    const words = JSON.stringify(QUESTS[id]);
+    // (the people of its own region: those whose words turn on what this quest turns on)
+    const keys = [...new Set([id, ...[...words.matchAll(/"(?:flag|knows)":"([^"]+)"/g)].map((m) => m[1])])];
+    const trees = TREES.filter((t) => keys.some((k) => JSON.stringify(DIALOGUES[t]).includes(`"${k}"`)));
+    const stuck: string[] = [];
+    for (let seed = 1; seed <= 24; seed++) {
+      let s = seed * 7919; const rnd = (n: number) => { s = (s * 1103515245 + 12345) & 0x7fffffff; return (s >> 8) % n; };
+      const p = start({ skill: seed % 2 ? 0 : 100, tolls: seed % 3 ? 900 : 0 });
+      const over = () => { const w = p.g.world.quests[id]; return !!w && w.status !== 'active'; };
+      const queue: string[] = [];
+      p.q = new QuestEngine(QUESTS, p.g, { event: (e, d) => { if (e === 'dialogue') queue.push((d as { tree: string }).tree); } });
+      for (let n = 0; n < 1500 && !over(); n++) {
+        let tree = queue.shift();
+        if (!tree) {
+          tree = trees[rnd(trees.length)];
+          const here = where[tree].filter((m) => Object.values(m.talk ?? {}).some((x) => x.dialogue === tree) || (m.npcs ?? []).some((x) => (x.dialogue ?? NPCS[x.def]?.dialogue) === tree && (!x.if || cond(x.if, p.g))));
+          if (!here.length) continue;
+          p.g.locationId = here[rnd(here.length)].id;
+        }
+        p.g.minutes += 60 * rnd(9);
+        const r = new DialogueRunner(DIALOGUES[tree], p.g, p.q);
+        for (let k = 0; k < 40; k++) {
+          const v = r.view(); p.q.update();
+          const open = v?.options.filter((o) => !o.locked) ?? [];
+          if (!v || !open.length) break;
+          r.choose(open[rnd(open.length)].id); p.q.update();
+        }
+      }
+      if (!over()) stuck.push(`seed ${seed}: ${JSON.stringify(p.g.world.quests[id] ?? 'never asked')}`);
+    }
+    expect(stuck).toEqual([]);
   });
 });
 

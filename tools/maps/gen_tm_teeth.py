@@ -214,6 +214,8 @@ npcs = [
     {'def': 'npc_tm_03', 'x': 59, 'y': 39, 'facing': 0},
     {'def': 'npc_tm_04', 'x': 15, 'y': 37, 'facing': 2},
     {'def': 'npc_tm_05', 'x': 64, 'y': 26, 'facing': 2},
+    # the ropes, at the cage, until she is put on the bucket line; the face crew's eldest against the wall
+    {'def': 'npc_sq_13', 'x': 34, 'y': 28, 'facing': 3, 'if': {'not': {'flag': 'tm_rope', 'eq': 'cut'}}}, {'def': 'npc_sq_14', 'x': 35, 'y': 30, 'facing': 0},
     # the family, waiting in the col hut at night once the Shift's runner has asked for them to be brought down
     {'def': 'npc_tm_06', 'id': 'npc_tm_06_col', 'x': 14, 'y': 4, 'facing': 2, 'schedule': [], 'dialogue': 'd_tm_family', 'if': FAMILY_WAITING},
     {'def': 'npc_tm_07', 'id': 'npc_tm_07_col', 'x': 15, 'y': 4, 'facing': 2, 'schedule': [], 'dialogue': 'd_tm_family', 'if': FAMILY_WAITING},

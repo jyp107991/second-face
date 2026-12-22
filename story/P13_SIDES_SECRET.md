@@ -50,3 +50,16 @@ the only hound of four thousand and eleven that does not do what it was last tol
 what it does instead. Clause 9(c) owes a finder reasonable keep with no ceiling; Hester's weigh-book has twenty-eight years
 of cells. Or the hound settles it herself: she cannot hear, she knows feet. Nine declares an interest. Assessor Garnet
 loses her window for it and is happier at Provision (or is a notice edged in black). Heard again: Radu, Mercy at the Skirts.
+
+## The Teeth (Number Four)
+
+**Till Sunday (`q_tm_rope`, end flag `tm_rope`: turned | swapped | bought | cut).** Lubna Sarkis counts broken wires. The
+rope is sound wherever anybody has looked; the last forty feet sat on the drum for fifteen winters and are only stood on
+since Gaspard pumped the lower level. It went in one spring because the face crew have been riding up on top of the tin to
+save twenty minutes. Eighteen winters ago at Cascade, in the Skirts, a foreman in a white hat told Lubna it would do till
+Sunday; eleven died on the Saturday. The foreman is Gaspard Okoro, who never told Four why there is a rule. She has known
+him for two winters. He says the same words again, about flour, and hears himself. Heard again: the bucket line's board,
+Kofi at East Halt (each end), Gaspard, Emrys.
+
+Spindle is now heard of at Batista's bar (Yard Nine) and on the wall at Cascade (the Skirts): half of all roads never led
+there before.

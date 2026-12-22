@@ -80,4 +80,17 @@ export const SIDE_NPCS: NpcDef[] = [
   },
   { id: 'npc_sq_11', name: 'Guard', look: { seed: 6611, frame: 'broad', age: 33, ancestry: 'west_african', over: { hair: { style: 'paint_fade', color: 0x120e0b } } }, role: 'guard', minor: true, level: 5, ...GARNET, courage: 55, dialogue: 'd_sq_hands', attrs: { brawn: 7, reflex: 6 }, skills: { firearms: 40 }, equip: ['w_carbine556', 'r_riot'], inventory: [['a_556', 16]], tolls: 20, schedule: [], barks: ['Paid by the day.', 'Thursday, she says.'] },
   { id: 'npc_sq_12', name: 'Guard', look: { seed: 6612, frame: 'broad', age: 29, ancestry: 'southeast_asian', over: { hair: { style: 'cut_crew', color: 0x16120e } } }, role: 'guard', minor: true, level: 4, ...GARNET, courage: 45, dialogue: 'd_sq_hands', attrs: { brawn: 6, reflex: 6 }, skills: { firearms: 35 }, equip: ['w_carbine556', 'r_riot'], inventory: [['a_556', 16]], tolls: 14, schedule: [], barks: ['Is it asleep?', 'I had a dog.'] },
+  // ---------------------------------------------------------------- the Teeth
+  {
+    // Number Four's ropes: counts broken wires, and does not believe the cloth
+    id: 'npc_sq_13', name: 'Lubna Sarkis', look: { seed: 6613, frame: 'narrow', age: 48, ancestry: 'mediterranean', over: { hair: { style: 'paint_buzz', color: 0x2a221c }, weathering: 0.6 } }, role: 'labourer',
+    level: 3, team: 'neutral', settlement: 'number_four', courage: 60, dialogue: 'd_sq_lubna', attrs: { senses: 8, grit: 7 }, skills: { mechanics: 55 }, tolls: 7, schedule: [],
+    barks: ['Four.', 'Mind the chalk.', 'I don\'t believe the cloth.'],
+  },
+  {
+    // the face crew's eldest
+    id: 'npc_sq_14', name: 'Emrys Vance', look: { seed: 6614, frame: 'broad', age: 58, ancestry: 'north_european', over: { hair: { style: 'paint_shaved', color: 0x8a857c }, facialHair: 'moustache', weathering: 0.75 } }, role: 'labourer',
+    level: 3, team: 'neutral', settlement: 'number_four', courage: 55, dialogue: 'd_sq_emrys', attrs: { brawn: 7, grit: 8 }, skills: { survival: 40, mechanics: 30 }, tolls: 11, schedule: [],
+    barks: ['Twenty minutes.', 'She has us on the ladders again.', 'Wet to the neck.'],
+  },
 ];
