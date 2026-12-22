@@ -365,6 +365,7 @@ namespace SecondFace.Game.People
             // (3a) the held arms the batch solved (the torso sections' step solves none)
             HeldSolvedFrame = Time.frameCount; HeldSolvedR = d.OutI[IHeld] != 0; HeldSolvedL = d.OutI[IHeld + 1] != 0;
             for (var i = 0; i < 8; i++) HeldOut[i] = d.OutF[OHeld + i];
+            ElbowSeen?.Invoke(this, new Vector4(d.OutF[OElbow], d.OutF[OElbow + 1], d.OutF[OElbow + 2], d.OutF[OElbow + 3]));   // TEMP elbow trace
             if (HeldSolvedL || HeldSolvedR) ClearanceSystem.HeldNow++;
             if (d.Skin != null) _skin.FromNative(d.Skin);
             // (the flank's weights: none when the neck or hips are missing, as Flank sets none then)
@@ -425,6 +426,8 @@ namespace SecondFace.Game.People
         // ---------------------------------------------------------------- the held arms (item 3a, ruled 2026-12-19)
         private readonly HeldReq[] _held = new HeldReq[5];
         private int _heldFrame = -1;
+        /// <summary>TEMP elbow trace (never to land): each frame's elbow bend, left before and after the forearm's turn, right before and after.</summary>
+        public static System.Action<ArmClearance, Vector4> ElbowSeen;
         /// <summary>(3a) Whether the clearance's batch solved each held arm this frame (Fighter skips its own IK for those), and the frame.</summary>
         [System.NonSerialized] public bool HeldSolvedL, HeldSolvedR;
         [System.NonSerialized] public int HeldSolvedFrame = -1;

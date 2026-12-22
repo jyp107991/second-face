@@ -701,6 +701,176 @@ namespace SecondFace.Tests
             }
         }
 
+        // ---------------------------------------------------------------- TEMP melee pick (m1melee 2026-12-22; never to land)
+        // (the 54 men, 27 to a job; each arm first in its own launch, so on the gate's own regime; the whole gate, as PickedPeopleStandAndMove runs it)
+        private static readonly string[] MeleePeople =
+        {
+            "Business_Male_01", "Business_Male_02", "Business_Male_03", "Business_Male_04", "Business_Male_05", "Business_Male_06",
+            "Business_Male_07", "Construction_Male_02", "Construction_Male_03", "Construction_Male_05", "Construction_Male_06", "Construction_Male_07",
+            "Construction_Male_08", "Gardener_Male_01", "Male_Adult_01", "Male_Adult_02", "Male_Adult_03", "Male_Adult_04",
+            "Male_Adult_05", "Male_Adult_06", "Male_Adult_07", "Male_Adult_08", "Male_Adult_09", "Male_Adult_10",
+            "Male_Adult_11", "Male_Adult_12", "Male_Adult_13", "Male_Adult_14", "Male_Adult_16", "Male_Adult_20",
+            "Medical_Male_01", "Medical_Male_02", "Medical_Male_03", "Police_Male_06", "Police_Male_07", "Sports_Male_04",
+            "Wood_Male_01", "cap_DM01s", "cap_Fire_Male_07n", "cap_MA17k", "cap_Military_Male_02n", "cap_Military_Male_03n",
+            "cap_Military_Male_05n", "cap_PM01i", "cap_PM02m", "cap_Pilot_Male_03n", "cap_Police_Male_01n", "cap_Police_Male_03n",
+            "cap_Police_Male_04n", "cap_Police_Male_05n", "cap_Security_Male_01n", "rel_MA15s", "rel_MA19k", "rel_MA21pk"
+        };
+
+        /// <summary>TEMP melee pick: the editor's part before play mode (Editor/Build/MeleePickBuild.cs), once a launch.</summary>
+        public sealed class MeleePickSetup : IPrebuildSetup
+        {
+            public void Setup()
+            {
+#if UNITY_EDITOR
+                if (!EditorApplication.ExecuteMenuItem("Second Face/TEMP melee pick")) Debug.LogError("TEMP melee pick: the menu step did not run");
+#endif
+            }
+        }
+
+        /// <summary>TEMP melee pick, arm A: the clips as landed; arm B: a man's two-handed blow on the trial clip (CombatMotion.MeleePick). Writes test-results/motion_gate_men_*,
+        /// never a verdict; each passes when its people were measured, whatever the measures say.</summary>
+        [UnityTest, Timeout(14400000), PrebuildSetup(typeof(MeleePickSetup))]
+        public IEnumerator MenPickA1() => Melee(false, "a1", 0);
+        [UnityTest, Timeout(14400000), PrebuildSetup(typeof(MeleePickSetup))]
+        public IEnumerator MenPickA2() => Melee(false, "a2", 1);
+        [UnityTest, Timeout(14400000), PrebuildSetup(typeof(MeleePickSetup))]
+        public IEnumerator MenPickB1() => Melee(true, "b1", 0);
+        [UnityTest, Timeout(14400000), PrebuildSetup(typeof(MeleePickSetup))]
+        public IEnumerator MenPickB2() => Melee(true, "b2", 1);
+
+        private IEnumerator Melee(bool cut, string arm, int part)
+        {
+#if UNITY_EDITOR
+            // the editor's part must have gone through, or neither arm is worth its hours: it writes OK as its first word only at its end
+            var built = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "test-results", "melee_pick_build.txt"));
+            Assert.That(File.Exists(built) ? File.ReadAllText(built) : "no " + built, Does.StartWith("OK"), "TEMP melee pick: the editor's part");
+            var set = AssetDatabase.LoadAssetAtPath<WorldAssets>("Assets/SecondFace/World/WorldAssets.asset")?.Combat;
+            var facts = set != null ? set.Clips.FirstOrDefault(c => c.Name == "club_cut_m_cmu") : null;
+            Assert.That(facts != null && facts.Turns.Length > 0 && facts.Length > 0f, Is.True, "TEMP melee pick: the trial clip's facts and turns are in the set");
+#endif
+            var measured = new int[1]; var failed = new List<string>();
+            CombatMotion.MeleePick = cut;
+            Debug.Log($"TEMP melee pick: arm {arm}: a man's two-handed blows are {string.Join(" and ", new[] { 0, 1 }.Select(n => { var s = CombatMotion.Strike(Arms.Club2, false, n); return s + " = " + CombatMotion.State(s)?.ClipFor(false); }))}");
+            var inner = Fixed(Gate(MeleePeople.Skip(27 * part).Take(27).ToArray(), "motion_gate_men_" + arm, captures: false, failures: failed, assert: false, measured: measured));
+            try { while (inner.MoveNext()) yield return inner.Current; }
+            finally { CombatMotion.MeleePick = false; }
+            Debug.Log($"TEMP melee pick: arm {arm}: {measured[0]} measures, {failed.Count} past their limits");
+            Assert.That(measured[0], Is.GreaterThan(0), "TEMP melee pick: nothing was measured");
+        }
+
+        /// <summary>TEMP melee pick, pictures only, three of the men give today's blow and then the trial's, seen from the game's
+        /// camera (unity/Screenshots/men_pick_*). Nothing is measured and nothing is judged by it. THE GATE IS RED: no picture of it is a pass.</summary>
+        [UnityTest, Timeout(3600000), PrebuildSetup(typeof(MeleePickSetup))]
+        public IEnumerator MenPickShots() => Fixed(MeleeShots());
+
+        private static IEnumerator MeleeShots()
+        {
+#if UNITY_EDITOR
+            var cat = AssetDatabase.LoadAssetAtPath<RocketboxCatalog>("Assets/SecondFace/People/Rocketbox/RocketboxCatalog.asset");
+            var assets = AssetDatabase.LoadAssetAtPath<WorldAssets>("Assets/SecondFace/World/WorldAssets.asset");
+            Assert.That(cat != null && assets != null && assets.Combat != null, Is.True, "TEMP melee pick: the catalogue and the set");
+            yield return BootTests.Clear();
+            foreach (var c in Object.FindObjectsByType<Camera>(FindObjectsSortMode.None)) { c.enabled = false; c.tag = "Untagged"; }
+            var root = new GameObject("melee shots");
+            var runner = root.AddComponent<Runner>();
+            var flat = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            flat.transform.SetParent(root.transform); flat.transform.localScale = new Vector3(60f, 1f, 60f); flat.transform.position = new Vector3(0f, -0.5f, 0f);
+            flat.GetComponent<Renderer>().sharedMaterial.color = new Color(0.58f, 0.55f, 0.5f);
+            Physics.SyncTransforms();
+            var sun = new GameObject("sun").AddComponent<Light>();
+            sun.transform.SetParent(root.transform); sun.type = LightType.Directional; sun.intensity = 1.6f; sun.shadows = LightShadows.Soft;
+            sun.transform.rotation = Quaternion.Euler(45f, 150f, 0f);
+            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
+            RenderSettings.ambientLight = new Color(0.55f, 0.56f, 0.6f);
+            if (Registry.Items.Count == 0)
+            {
+                var db = new ContentDb();
+                foreach (var name in ContentDb.Registries) db.Load(name, File.ReadAllText(Path.Combine(Application.streamingAssetsPath, "content", name + ".json")));
+                Registry.Load(db);
+            }
+            var fx = new CombatFx(root.transform);
+            var cam = new GameObject("shots camera") { tag = "MainCamera" }.AddComponent<Camera>();
+            cam.transform.SetParent(root.transform);
+            cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = new Color(0.7f, 0.75f, 0.8f); cam.fieldOfView = 28f; cam.enabled = false;
+            foreach (var id in new[] { "Male_Adult_05", "Business_Male_01", "Police_Male_06" })
+            {
+                var go = Object.Instantiate(cat.Get(id), Vector3.zero, Quaternion.identity, root.transform);
+                go.name = "gate_" + id;
+                var p = RbPeople.Of(id);
+                RbDress.Apply(go, RbPeople.DyesFor(p, "gate_" + id, p?.Roles?.FirstOrDefault() ?? "settler", null));
+                var a = go.GetComponentInChildren<Animator>();
+                var amb = PeopleService.Animate(a, assets.Locomotion, id, p?.Male ?? false);
+                if (amb != null) amb.MinGap = amb.MaxGap = 1e6f;
+                a.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+                yield return Wait(1f);
+                var v = CombatViews.ForBody(GateUnit(id, "w_sledge"), go.transform, runner, fx, assets.Combat, true, theirs: false);
+                yield return Wait(1.5f);
+                foreach (var cut in new[] { false, true })
+                {
+                    CombatMotion.MeleePick = cut;
+                    try
+                    {
+                        var done = false;
+                        runner.StartCoroutine(Counted(v.OnStrike(go.transform.position + Vector3.forward * 0.96f, true), () => done = true));
+                        for (var f = 0; f <= 72; f++)
+                        {
+                            if (f % 12 == 0 || f == 42)
+                            {
+                                var keep = Time.timeScale; Time.timeScale = 0f;   // the frame held while it is captured, as the gate's walk captures are
+                                cam.enabled = true;
+                                var focus = go.transform.position + Vector3.up * 1.2f; var rot = Quaternion.Euler(50f, 210f, 0f);
+                                cam.transform.SetPositionAndRotation(focus - rot * Vector3.forward * OrbitRig.MinDistance, rot);
+                                yield return ScreenshotTests.Capture($"men_pick_{(cut ? "b" : "a")}_{id}_{f:00}", 900, 900);
+                                cam.enabled = false; Time.timeScale = keep;
+                            }
+                            yield return null;
+                        }
+                        for (var f = 0; f < Frames(3f) && !done; f++) yield return null;
+                        yield return Wait(1f);
+                    }
+                    finally { CombatMotion.MeleePick = false; Time.timeScale = 1f; }
+                }
+                v.OnEnd();
+                Object.Destroy(go);
+                yield return null;
+            }
+            Object.Destroy(root);
+            yield return null;
+#else
+            Assert.Ignore("editor only");
+            yield break;
+#endif
+        }
+
+        // ---------------------------------------------------------------- TEMP elbow trace (m1melee 2026-12-22; never to land)
+        /// <summary>The three men whose fist blow bends an elbow past 145.7 deg, and one the gate reads at the clip's own 143.8: what the clearance's
+        /// forearm turn adds. The whole gate on the four, as PickedPeopleStandAndMove runs it; it judges nothing.</summary>
+        [UnityTest, Timeout(7200000)]
+        public IEnumerator MenTraceElbow()
+        {
+            var seen = new Dictionary<string, List<Vector4>>();
+            void See(SecondFace.Game.People.ArmClearance c, Vector4 v)
+            {
+                var f = c.GetComponent<Fighter>(); if (f == null || f.Current == null) return;
+                var t = c.transform; while (t.parent != null && !t.name.StartsWith("gate_")) t = t.parent;
+                var k = t.name + " " + f.Current; if (!seen.TryGetValue(k, out var l)) seen[k] = l = new List<Vector4>(); l.Add(v);
+            }
+            var measured = new int[1]; var failed = new List<string>();
+            var inner = Fixed(Gate(new[] { "cap_Fire_Male_07n", "Construction_Male_02", "cap_Military_Male_03n", "Business_Male_02" }, "motion_gate_elbow_trace", captures: false, failures: failed, assert: false, measured: measured));
+            SecondFace.Game.People.ArmClearance.ElbowSeen = See;
+            try { while (inner.MoveNext()) yield return inner.Current; }
+            finally { SecondFace.Game.People.ArmClearance.ElbowSeen = null; }
+            float P98(IEnumerable<float> x) { var a = x.OrderBy(y => y).ToArray(); return a.Length == 0 ? 0f : a[Mathf.Min(a.Length - 1, (int)(0.98f * a.Length))]; }
+            foreach (var kv in seen.OrderBy(x => x.Key, System.StringComparer.Ordinal))
+            {
+                if (!kv.Key.Contains(" unarmed_") && !kv.Key.Contains(" melee_")) continue;
+                var v = kv.Value;
+                Debug.Log($"TEMP elbow trace: {kv.Key}: {v.Count} frames; left before p98 {P98(v.Select(x => x.x)):0.0} max {v.Max(x => x.x):0.0}, after p98 {P98(v.Select(x => x.y)):0.0} max {v.Max(x => x.y):0.0}, added max {v.Max(x => x.y - x.x):0.0}; "
+                    + $"right before p98 {P98(v.Select(x => x.z)):0.0} max {v.Max(x => x.z):0.0}, after p98 {P98(v.Select(x => x.w)):0.0} max {v.Max(x => x.w):0.0}, added max {v.Max(x => x.w - x.z):0.0}");
+            }
+            Assert.That(seen.Count, Is.GreaterThan(0), "TEMP elbow trace: no fighter was seen by the clearance's job");
+        }
+
         [Test]
         public void ChunksAssembleOnlyUnderOneHash()
         {

@@ -78,7 +78,7 @@ namespace SecondFace.Game.People
         /// <summary>The outputs the gate's report and trace read, as one block (offsets below).</summary>
         internal const int ODiag = 0, OHandDepth = 20, OForearmDepth = 32, OStageA1 = 44, OHold = 58, OHoldFlank = 66, OPushDeg = 68, ORestDepth = 70,
             ORestBodyY = 72, ORestDeg = 74, OPushDepth = 76, OSwingDeg = 78, OSwingTrace = 80, ORestOutDeg = 100, OOutRetryCm = 102, OStrideEndDeg = 104,
-            OFlank = 106, OHeld = 108, OFloats = 116;
+            OFlank = 106, OHeld = 108, OElbow = 116, OFloats = 120;   // TEMP elbow trace: OElbow
         internal const int IDiagAt = 0, IPushPart = 8, IRestPart = 10, IRestBody = 12, IHeld = 14, IInts = 16;
 
         [BurstCompile(CompileSynchronously = true, FloatMode = FloatMode.Strict, FloatPrecision = FloatPrecision.Standard)]
@@ -220,7 +220,9 @@ namespace SecondFace.Game.People
                     Stage(BodySkin.Part.UpperArmL, 5); Stage(BodySkin.Part.UpperArmR, 5);
                 }
                 if (Striding()) { Swing(BodySkin.Part.UpperArmL); Swing(BodySkin.Part.UpperArmR); }
+                OutF[OElbow] = Flex(BodySkin.Part.UpperArmL); OutF[OElbow + 2] = Flex(BodySkin.Part.UpperArmR);   // TEMP elbow trace
                 if (S.ElbowFirst != 0 && St.RestW < 0.99f) { if (clipL) MoveElbowClear(BodySkin.Part.UpperArmL); if (clipR) MoveElbowClear(BodySkin.Part.UpperArmR); }
+                OutF[OElbow + 1] = Flex(BodySkin.Part.UpperArmL); OutF[OElbow + 3] = Flex(BodySkin.Part.UpperArmR);   // TEMP elbow trace
                 // (3a) the held arms, the main hand first (the off hand's grip follows its weapon as the batch leaves it)
                 if (heldL || heldR)
                 {
@@ -233,6 +235,12 @@ namespace SecondFace.Game.People
                 Diag(6, St.CarryL); Diag(7, St.AngleL); Diag(8, St.CarryR); Diag(9, St.AngleR);
             }
 
+            // TEMP elbow trace: the elbow's bend (deg), as the gate's A2 reads it
+            private float Flex(BodySkin.Part first)
+            {
+                int u = U(first), l = Lo(first), h = H(first);
+                return u < 0 || l < 0 || h < 0 ? 0f : CM.Angle(CM.Sub(Pos(l), Pos(u)), CM.Sub(Pos(h), Pos(l)));
+            }
             private int U(BodySkin.Part first) => Bone(first == BodySkin.Part.UpperArmL ? NLU : NRU);
             private int Lo(BodySkin.Part first) => Bone(first == BodySkin.Part.UpperArmL ? NLL : NRL);
             private int H(BodySkin.Part first) => Bone(first == BodySkin.Part.UpperArmL ? NLH : NRH);
