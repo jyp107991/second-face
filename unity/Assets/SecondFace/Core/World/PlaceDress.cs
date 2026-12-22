@@ -354,6 +354,7 @@ namespace SecondFace.Core.World
             Edges();
             Loose();
             Mend();   // (some of what is loose is walked round too)
+            Seen(true, true); Seen(false, true);   // (a lamp may have gone with what shut a corner off)
         }
 
         private Theme At(int k) => Themes[_roomAt[k] >= 0 ? _rooms.TryGetValue(_roomAt[k], out var t) ? t : _rooms[_roomAt[k]] = RoomTheme(_theme, _plan, _roomAt[k]) : _theme];
@@ -1427,8 +1428,8 @@ namespace SecondFace.Core.World
         }
 
         /// <summary>Where one comes in, and where the people are, there are never fewer than three lights in view: what is short of it is put where
-        /// it is darkest there.</summary>
-        private void Seen(bool arrival)
+        /// it is darkest there; at the end (<paramref name="low"/>) only what nobody walks round, so nothing is shut off by it.</summary>
+        private void Seen(bool arrival, bool low = false)
         {
             if (!Lit || !_plan.Markers.Any(m => m.Kind == "spawn")) return; var frame = Frame(_plan, arrival); var theme = Themes[_theme]; var lights = new List<(float X, float Z)>();
             void Count(DressKit.Thing t)
@@ -1447,7 +1448,9 @@ namespace SecondFace.Core.World
                 foreach (var k in free.OrderByDescending(k => { var (x, z) = _walk.Middle(k); return Math.Min(7f, lights.Select(l => (float)Math.Sqrt((l.X - x) * (l.X - x) + (l.Z - z) * (l.Z - z))).DefaultIfEmpty(5f).Min()) - 0.5f * Math.Abs(_toWay[k] - WayHalf - 0.5f); }).ThenBy(k => k))
                 {
                     var (x, z) = _walk.Middle(k); if (lights.Any(l => (l.X - x) * (l.X - x) + (l.Z - z) * (l.Z - z) < 6.5f)) continue;   // (those by a light are the last but for the ways' part in the order)
-                    _own.Clear(); var was = Things.Count; if (!Put(_roomAt[k] >= 0 && theme.Lamp != null ? "lantern" : theme.Lamp ?? "beacon", _r.Int(0, Looks - 1), x, z, Facing(k), theme.Colours, Close) && !(theme.Lamp != null && Put("lantern", _r.Int(0, Looks - 1), x, z, Facing(k), theme.Colours, 0, edge: true))) continue;   // (no room for a post: one set down on the ground)
+                    _own.Clear(); var was = Things.Count; var room = _roomAt[k] >= 0 && theme.Lamp != null; var look = _r.Int(0, Looks - 1); if (low && theme.Lamp == null) while (look < Looks - 1 && FitOf("beacon", look).Walked.Length > 0) look++;
+                    if (low && theme.Lamp != null || !Put(room ? "lantern" : theme.Lamp ?? "beacon", look, x, z, Facing(k), theme.Colours, Close))
+                        if (theme.Lamp == null || !Put("lantern", look, x, z, Facing(k), theme.Colours, 0, edge: true)) continue;   // (no room for a post: one set down on the ground)
                     Count(Things[was]); done = true; free.Remove(k); break;   // (a post's light may fall out of the frame: then one more)
                 }
                 if (!done) break;
