@@ -25,11 +25,22 @@ namespace SecondFace.Game.Play
 
         public const float Lift = 0.05f, Line = 0.08f, Soft = 0.06f, Feather = 0.9f;
 
-        public static readonly Color32 ActFill = new(120, 196, 255, 46), ActLine = new(178, 228, 255, 235);
-        public static readonly Color32 DashFill = new(255, 190, 86, 34), DashLine = new(255, 186, 78, 225);
-        public static readonly Color32 PathAct = new(214, 238, 255, 240), PathDash = new(255, 200, 96, 240), PathFar = new(236, 92, 70, 225);
-        public static readonly Color32 Shot = new(240, 74, 52, 255), Hazard = new(255, 140, 40, 255), Cursor = new(255, 255, 255, 210);
-        public static readonly Color32 WatchFill = new(230, 70, 52, 20), WatchEdge = new(236, 84, 60, 120);
+        /// <summary>The set of colours the marks are drawn in (the settings' choice, Core <see cref="FightColours"/>).</summary>
+        public static FightColours Colours = FightColours.Usual;
+
+        private static Color32 Of(int rgb, byte a) => new((byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb, a);
+        public static Color32 ActFill => Of(Colours.ActFill, 46);
+        public static Color32 ActLine => Of(Colours.Act, 235);
+        public static Color32 DashFill => Of(Colours.DashFill, 34);
+        public static Color32 DashLine => Of(Colours.Dash, 225);
+        public static Color32 PathAct => Of(Colours.ActPath, 240);
+        public static Color32 PathDash => Of(Colours.DashPath, 240);
+        public static Color32 PathFar => Of(Colours.Far, 225);
+        public static Color32 Shot => Of(Colours.Shot, 255);
+        public static Color32 Hazard => Of(Colours.Hazard, 255);
+        public static Color32 WatchFill => Of(Colours.WatchFill, 20);
+        public static Color32 WatchEdge => Of(Colours.Watch, 120);
+        public static readonly Color32 Cursor = new(255, 255, 255, 210);
 
         private Material _material;
         private Layer _reach, _path, _area, _watches, _cursor, _ground;

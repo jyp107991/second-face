@@ -14,6 +14,9 @@ namespace SecondFace.Game.UI
         /// <summary>What the world is doing while it comes in (null once it is in).</summary>
         public Func<string> Status;
         public Action Continue, NewGame, Load, Settings;
+        /// <summary>The game stopped by itself last time: the title says so and offers its report.</summary>
+        public bool Stopped;
+        public Action Share;
     }
 
     /// <summary>
@@ -37,6 +40,8 @@ namespace SecondFace.Game.UI
         public Button NewButton { get; private set; }
         public Button LoadButton { get; private set; }
         public Button SettingsButton { get; private set; }
+        /// <summary>Hands over the report of a run that stopped by itself (null when none did).</summary>
+        public Button ShareButton { get; private set; }
 
         protected internal override VisualElement Build()
         {
@@ -68,6 +73,19 @@ namespace SecondFace.Game.UI
             LoadButton = Choice(choices, "title-load", "title.load", () => _m.Load?.Invoke());
             LoadButton.SetEnabled(_m.AnySave);
             SettingsButton = Choice(choices, "title-settings", "title.settings", () => _m.Settings?.Invoke());
+            if (_m.Stopped)
+            {
+                var row = new VisualElement { name = "title-stopped" };
+                row.AddToClassList("sf-start__stopped");
+                var say = new Label(Strings.Get("title.stopped")) { pickingMode = PickingMode.Ignore };
+                say.AddToClassList("sf-start__stopped-text");
+                row.Add(say);
+                ShareButton = new Button(() => _m.Share?.Invoke()) { name = "title-share", text = Strings.Get("title.share") };
+                ShareButton.AddToClassList("sf-button");
+                ShareButton.AddToClassList("sf-button--quiet");
+                row.Add(ShareButton);
+                band.Add(row);
+            }
             _status = new Label { name = "title-status", pickingMode = PickingMode.Ignore };
             _status.AddToClassList("sf-start__status");
             band.Add(_status);

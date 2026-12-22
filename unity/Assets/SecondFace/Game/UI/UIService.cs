@@ -141,11 +141,12 @@ namespace SecondFace.Game.UI
         }
 
         /// <summary>The settings' text size (an index into Core <c>Settings.TextScales</c>) and contrast, as classes on the
-        /// root the theme answers (every font size is a variable the size class scales; contrast darkens the soft inks).</summary>
-        public void Present(int textSize, bool highContrast)
+        /// root the theme answers (every font size is a variable the size class scales; contrast darkens the soft inks), and the fight's clearer colours.</summary>
+        public void Present(int textSize, bool highContrast, bool clearColours = false)
         {
             for (var i = 0; i < 4; i++) Root.EnableInClassList("sf-text-" + i, i == textSize);
             Root.EnableInClassList("sf-contrast", highContrast);
+            Root.EnableInClassList("sf-clear", clearColours);
         }
 
         /// <summary>Works the insets out from the safe area and the panel's size and pads the safe elements (once laid out).</summary>

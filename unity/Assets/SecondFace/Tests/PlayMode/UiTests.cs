@@ -949,7 +949,7 @@ namespace SecondFace.Tests
             _ui = Offscreen(1600, 720, out _rt);
             _ui.SafeAreaOverride = new Rect(0.05f, 0.04f, 0.95f, 0.96f);
             _ui.Root.Insert(0, World());
-            session.SettingsChanged += s => _ui.Present(System.Array.IndexOf(SecondFace.Core.Save.Settings.TextScales, s.TextScale), s.HighContrast);
+            session.SettingsChanged += s => _ui.Present(System.Array.IndexOf(SecondFace.Core.Save.Settings.TextScales, s.TextScale), s.HighContrast, s.ClearColours);
             // the title
             var chose = "";
             var latest = session.Latest();
@@ -970,14 +970,27 @@ namespace SecondFace.Tests
             Assert.That(Save(_rt, "ui_title"), Is.GreaterThan(0.95f));
             Assert.That(_ui.Back(), Is.True);
             Assert.That(title.IsOpen, Is.True, "the back gesture leaves the title");
+            Assert.That(title.ShareButton, Is.Null, "nothing to report");
+            title.Close();
+            // after a run that stopped by itself, the title says so and offers its report
+            title = _ui.Open(new TitleScreen(new TitleModel { Latest = latest, AnySave = true, Stopped = true, Share = () => chose = "share" }));
+            for (var i = 0; i < 3; i++) yield return null;
+            Press(title.ShareButton);
+            Assert.That(chose, Is.EqualTo("share"));
+            Assert.That(title.SettingsButton.worldBound.yMax, Is.LessThanOrEqualTo(title.Root.Q("title-stopped").worldBound.yMin + 0.5f), "under the choices");
+            Assert.That(title.Root.Q("title-stopped").worldBound.yMax, Is.LessThanOrEqualTo(_ui.Root.worldBound.yMax), "on the screen");
+            Assert.That(Save(_rt, "ui_title_stopped"), Is.GreaterThan(0.95f));
 
             // the settings: a larger size re-sets the words; contrast; the camera; kept beside the saves
-            var settings = _ui.Open(new SettingsScreen(() => session.Settings, edit => session.Change(edit)));
+            var settings = _ui.Open(new SettingsScreen(() => session.Settings, edit => session.Change(edit), () => chose = "report"));
             for (var i = 0; i < 3; i++) yield return null;
+            Press(settings.Root.Q<Button>("settings-report"));
+            Assert.That(chose, Is.EqualTo("report"));
             var heading = settings.Root.Q<Label>(className: "sf-menu__title");
             var size = heading.resolvedStyle.fontSize;
             Press(settings.Root.Q<Button>("text-1.3"));
             Press(settings.Root.Q<Button>("contrast-on"));
+            Press(settings.Root.Q<Button>("colours-on"));
             Press(settings.Root.Q<Button>("turn-1.5"));
             Press(settings.Root.Q<Button>("invert-on"));
             Press(settings.Root.Q<Button>("difficulty-story"));
@@ -985,6 +998,8 @@ namespace SecondFace.Tests
             heading = settings.Root.Q<Label>(className: "sf-menu__title");
             Assert.That(heading.resolvedStyle.fontSize, Is.EqualTo(size * 1.3f).Within(1f), "the words are larger");
             Assert.That(_ui.Root.ClassListContains("sf-contrast"), Is.True);
+            Assert.That(_ui.Root.ClassListContains("sf-clear"), Is.True);
+            Assert.That(session.Settings.ClearColours, Is.True);
             Assert.That(settings.Root.Q<Button>("text-1.3").ClassListContains("sf-creation__choice--on"), Is.True, "the page shows what is chosen");
             var kept = SecondFace.Core.Save.Settings.Parse(System.IO.File.ReadAllText(Path.Combine(dir, "settings.json")));
             Assert.That((kept.TextScale, kept.HighContrast, kept.TurnSpeed, kept.InvertTurn, kept.Difficulty), Is.EqualTo((1.3f, true, 1.5f, true, "story")), "kept");
@@ -992,6 +1007,7 @@ namespace SecondFace.Tests
             Assert.That(Save(_rt, "ui_settings_large"), Is.GreaterThan(0.95f));
             Press(settings.Root.Q<Button>("text-1"));
             Press(settings.Root.Q<Button>("contrast-off"));
+            Press(settings.Root.Q<Button>("colours-off"));
             for (var i = 0; i < 3; i++) yield return null;
             Assert.That(settings.Root.Q<Label>(className: "sf-menu__title").resolvedStyle.fontSize, Is.EqualTo(size).Within(0.5f), "and back");
             Assert.That(Save(_rt, "ui_settings"), Is.GreaterThan(0.95f));

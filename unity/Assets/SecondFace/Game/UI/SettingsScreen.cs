@@ -17,12 +17,14 @@ namespace SecondFace.Game.UI
     {
         private readonly Func<Settings> _get;
         private readonly Action<Action<Settings>> _change;
+        private readonly Action _report;
         private ScrollView _scroll;
         private VisualElement _page;
 
         /// <param name="get">The settings now.</param>
         /// <param name="change">Changes them (kept and applied by the owner).</param>
-        public SettingsScreen(Func<Settings> get, Action<Action<Settings>> change) { _get = get; _change = change; }
+        /// <param name="report">Hands over what the game wrote down of its troubles (null: no such line).</param>
+        public SettingsScreen(Func<Settings> get, Action<Action<Settings>> change, Action report = null) { _get = get; _change = change; _report = report; }
 
         protected internal override VisualElement Build()
         {
@@ -73,6 +75,8 @@ namespace SecondFace.Game.UI
             Heading("settings.words");
             Chips("settings.text_size", Settings.TextScales, s.TextScale, v => Strings.Get("settings.text_" + Array.IndexOf(Settings.TextScales, v)), v => _change(x => x.TextScale = v), "text");
             Toggle("settings.contrast", s.HighContrast, v => _change(x => x.HighContrast = v), "contrast");
+            Toggle("settings.colours", s.ClearColours, v => _change(x => x.ClearColours = v), "colours", "settings.colours_clear", "settings.colours_usual");
+            Note(Strings.Get("settings.colours_note"));
             Heading("settings.camera");
             Chips("settings.turn_speed", TurnSpeeds, s.TurnSpeed, v => v.ToString("0.##", CultureInfo.InvariantCulture) + "×", v => _change(x => x.TurnSpeed = v), "turn");
             Toggle("settings.invert_turn", s.InvertTurn, v => _change(x => x.InvertTurn = v), "invert", "settings.turn_reversed", "settings.turn_natural");
@@ -95,6 +99,13 @@ namespace SecondFace.Game.UI
             credits.AddToClassList("sf-button--quiet");
             credits.AddToClassList("sf-notebook__track");
             _page.Add(credits);
+            if (_report == null) return;
+            var report = new Button(() => _report()) { name = "settings-report", text = Strings.Get("settings.report") };
+            report.AddToClassList("sf-button");
+            report.AddToClassList("sf-button--quiet");
+            report.AddToClassList("sf-notebook__track");
+            _page.Add(report);
+            Note(Strings.Get("settings.report_note"));
         }
 
         /// <summary>The turn speeds offered (Core clamps 0.5..2).</summary>

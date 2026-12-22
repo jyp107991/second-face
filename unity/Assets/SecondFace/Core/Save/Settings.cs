@@ -27,6 +27,8 @@ namespace SecondFace.Core.Save
 
         [JsonProperty("textScale")] public float TextScale = 1f;
         [JsonProperty("highContrast")] public bool HighContrast;
+        /// <summary>The fight in colours that eyes which confuse colours tell apart (Core <c>FightColours.Clear</c>).</summary>
+        [JsonProperty("clearColours")] public bool ClearColours;
         /// <summary>How far the camera turns for a finger's drag (0.5..2).</summary>
         [JsonProperty("turnSpeed")] public float TurnSpeed = 1f;
         /// <summary>The camera turns the other way under the finger.</summary>
@@ -102,7 +104,13 @@ namespace SecondFace.Core.Save
         /// <summary>The settings kept in a backend (defaults when none are kept or they cannot be read).</summary>
         public static async Task<Settings> Load(ISaveBackend backend)
         {
-            try { return Parse(await backend.Get(Key)); }
+            try
+            {
+                var raw = await backend.Get(Key);
+                // (cut short as they were written: the ones before)
+                if (string.IsNullOrEmpty(raw) || raw[raw.Length - 1] != '}') raw = await backend.Previous(Key) ?? raw;
+                return Parse(raw);
+            }
             catch (Exception) { return new Settings(); }
         }
 

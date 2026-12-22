@@ -14,6 +14,8 @@ namespace SecondFace.Core.Save
         Task Set(string key, string value);
         Task Remove(string key);
         Task<List<string>> Keys();
+        /// <summary>What was kept there before what is there now (null when nothing was): read when that cannot be.</summary>
+        Task<string> Previous(string key);
     }
 
     public sealed class MemoryBackend : ISaveBackend
@@ -23,9 +25,11 @@ namespace SecondFace.Core.Save
         public Task Set(string k, string v) { _m[k] = v; return Task.CompletedTask; }
         public Task Remove(string k) { _m.Remove(k); return Task.CompletedTask; }
         public Task<List<string>> Keys() => Task.FromResult(new List<string>(_m.Keys));
+        public Task<string> Previous(string k) => Task.FromResult<string>(null);
     }
 
-    /// <summary>Files in a directory, one per slot (Application.persistentDataPath in the app).</summary>
+    /// <summary>Files in a directory, one per slot (Application.persistentDataPath in the app), the one before each kept beside it: a
+    /// phone that dies while one is written leaves a whole one, whichever moment it chose.</summary>
     public sealed class DirectoryBackend : ISaveBackend
     {
         private readonly string _dir;
@@ -34,14 +38,39 @@ namespace SecondFace.Core.Save
         public Task<string> Get(string k) => Task.FromResult(System.IO.File.Exists(PathOf(k)) ? System.IO.File.ReadAllText(PathOf(k)) : null);
         public Task Set(string k, string v)
         {
-            // Write beside, then move into place: a crash mid-write never leaves a half save.
-            var tmp = PathOf(k) + ".tmp";
-            System.IO.File.WriteAllText(tmp, v);
-            if (System.IO.File.Exists(PathOf(k))) System.IO.File.Delete(PathOf(k));
-            System.IO.File.Move(tmp, PathOf(k));
+            // written beside and pushed to the disk itself, then moved into place; what was there stays as the one before (unless
+            // it was no whole file: then the one before it stays)
+            var path = PathOf(k); var tmp = path + ".tmp";
+            using (var f = new System.IO.FileStream(tmp, System.IO.FileMode.Create, System.IO.FileAccess.Write))
+            {
+                var bytes = new System.Text.UTF8Encoding(false).GetBytes(v);
+                f.Write(bytes, 0, bytes.Length); f.Flush(true);
+            }
+            if (Whole(path)) { if (System.IO.File.Exists(OldOf(k))) System.IO.File.Delete(OldOf(k)); System.IO.File.Move(path, OldOf(k)); }
+            else if (System.IO.File.Exists(path)) System.IO.File.Delete(path);
+            System.IO.File.Move(tmp, path);
             return Task.CompletedTask;
         }
-        public Task Remove(string k) { if (System.IO.File.Exists(PathOf(k))) System.IO.File.Delete(PathOf(k)); return Task.CompletedTask; }
+
+        private string OldOf(string k) => PathOf(k) + ".old";
+
+        /// <summary>The file is there to its end (a JSON object's last brace).</summary>
+        private static bool Whole(string path)
+        {
+            if (!System.IO.File.Exists(path)) return false;
+            using var f = System.IO.File.OpenRead(path);
+            if (f.Length < 2) return false;
+            f.Seek(-1, System.IO.SeekOrigin.End);
+            return f.ReadByte() == '}';
+        }
+
+        public Task<string> Previous(string k) => Task.FromResult(System.IO.File.Exists(OldOf(k)) ? System.IO.File.ReadAllText(OldOf(k)) : null);
+
+        public Task Remove(string k)
+        {
+            foreach (var f in new[] { PathOf(k), OldOf(k), PathOf(k) + ".tmp" }) if (System.IO.File.Exists(f)) System.IO.File.Delete(f);
+            return Task.CompletedTask;
+        }
         public Task<List<string>> Keys()
         {
             var l = new List<string>();
@@ -129,10 +158,20 @@ namespace SecondFace.Core.Save
             return file;
         }
 
+        /// <summary>A slot's save; the one before it when it was cut short as it was written (not when it is a newer game's: that
+        /// one is whole, and says so).</summary>
         public async Task<SaveFile> Read(string slot)
         {
             var raw = await _backend.Get(slot);
-            return raw == null ? null : Parse(raw);
+            InvalidDataException broken = null;
+            if (raw != null)
+            {
+                try { return Parse(raw); }
+                catch (InvalidDataException e) when (raw.Length == 0 || raw[raw.Length - 1] != '}') { broken = e; }
+            }
+            var before = await _backend.Previous(slot);
+            if (before != null) return Parse(before);
+            return broken == null ? (SaveFile)null : throw broken;
         }
 
         public async Task<Dictionary<string, SaveMeta>> List()

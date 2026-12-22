@@ -1196,6 +1196,8 @@
     color: var(--plate-text);
 }
 .sf-start__choice-sub { font-size: var(--fs-21); color: var(--plate-dim); margin-top: 2px; white-space: normal; }
+.sf-start__stopped { flex-direction: row; align-items: center; flex-wrap: wrap; margin-top: 26px; padding-left: 14px; border-left-width: 3px; border-color: var(--ochre); }
+.sf-start__stopped-text { font-size: var(--fs-21); color: var(--plate-text); margin-right: 18px; white-space: normal; }
 .sf-start__status {
     position: absolute;
     left: 56px;
@@ -2036,3 +2038,21 @@
     white-space: normal;
 }
 .sf-dust__rules { font-size: var(--fs-18); color: var(--pencil); white-space: normal; margin-top: 6px; flex-shrink: 0; }
+
+/* ---- the fight in colours every eye tells apart (P13; the values are Core FightColours.Clear, FightColoursTests compares them) ---- */
+.sf-clear .sf-hud__fill { background-color: #6FB4E8; }
+.sf-clear .sf-hud__fill--low { background-color: #F2E6A0; }
+.sf-clear .sf-hud__fill--critical { background-color: #C2185B; }
+.sf-clear .sf-combat__float--hostile .sf-hud__fill { background-color: #D6452A; }
+.sf-clear .sf-combat__float--hostile .sf-hud__fill--critical { background-color: #6E1710; }
+.sf-clear .sf-combat__mark--cover { color: #8EC9F0; }
+.sf-clear .sf-combat__mark--flank { color: #FFD94A; }
+.sf-clear .sf-combat__mark--eye { color: #E0337F; }
+.sf-clear .sf-combat__mark--watch { color: #E0337F; }
+.sf-clear .sf-combat__mark--intent { color: #E0337F; }
+.sf-clear .sf-combat__shield { color: #8EC9F0; }
+.sf-clear .sf-combat__num--hit { color: #FFFFFF; }
+.sf-clear .sf-combat__num--crit { color: #FFC21A; }
+.sf-clear .sf-combat__num--heal { color: #58B4FF; }
+.sf-clear .sf-combat__reason--plus .sf-combat__reason-value { color: #7CC4FF; }
+.sf-clear .sf-combat__reason--minus .sf-combat__reason-value { color: #FF9A3D; }

@@ -56,6 +56,10 @@ settings.text_1	Standard
 settings.text_2	Larger
 settings.text_3	Largest
 settings.contrast	High contrast
+settings.colours	Colours in a fight
+settings.colours_usual	Standard
+settings.colours_clear	Clearer
+settings.colours_note	Clearer colours never ask you to tell red from green, or blue from yellow.
 settings.on	On
 settings.off	Off
 settings.camera	Camera
@@ -1001,3 +1005,7 @@ debt.paid	{0} counts it twice, crosses something out, and stands aside.
 debt.halved	{0} looks at the other one, who shrugs. "Half is more than most people have on them." The hand comes out.
 debt.over	"We are done," {0} says.
 debt.leave	(Go on.)
+title.stopped	The game stopped by itself last time.
+title.share	Share a report
+settings.report	Share a report of problems
+settings.report_note	What went wrong while the game ran, for you to send to whoever asks for it. Nothing is sent by itself.

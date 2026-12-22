@@ -102,6 +102,7 @@ namespace SecondFace.Game
             _status = "THE SECOND FACE\n" + loaded;
             _card?.Set(Strings.Get("title.raising"), loaded);
             Session = MakeSession != null ? MakeSession() : Session.OnDevice();
+            if (MakeSession == null) Troubles.Begin(Path.Combine(Application.persistentDataPath, "record"));
             Apply(Session.Settings);
             Session.SettingsChanged += Apply;
             Play.Combat.Difficulty = () => Session?.Settings != null ? Session.Settings.Mods : (0, 1.0);
@@ -182,7 +183,10 @@ namespace SecondFace.Game
                 NewGame = () => OpenCreation(),
                 Load = () => OpenSaves(false),
                 Settings = () => OpenSettings(),
+                Stopped = Troubles.Record?.Stopped != null,
+                Share = Troubles.Share,
             }));
+            Troubles.Record?.Told();
             return Title;
         }
 
@@ -315,7 +319,7 @@ namespace SecondFace.Game
                 Thumb = Session.Thumb(Stage.Camera), Title = title, Finished = Epilogue.Finished(g),
             };
             try { return Session.Write(slot, g, meta).Meta; }
-            catch (System.Exception e) { Debug.LogWarning($"Bootstrap: the game was not saved to {slot} ({e.Message})"); return null; }
+            catch (System.Exception e) { Debug.LogWarning($"Bootstrap: the game was not saved to {slot} ({e.Message})"); if (slot == Session.Auto) _hud?.Note(Strings.Get("hud.not_saved"), 6000); return null; }
         }
 
         /// <summary>The save the story makes itself before a point of no return (the content's <c>save</c>, <c>{ slot, label }</c>), at
@@ -364,7 +368,13 @@ namespace SecondFace.Game
 
         public SaveMeta Autosave() => Session != null && Session.Settings.Autosave ? Save(Session.Auto) : null;
 
-        private void OnApplicationPause(bool paused) { if (paused) Autosave(); }
+        private void OnApplicationPause(bool paused)
+        {
+            if (paused) Autosave();
+            Troubles.Record?.Front(!paused);
+        }
+
+        private void OnApplicationQuit() => Troubles.Record?.Front(false);
 
         /// <summary>The pause over the game (null when there is no game, or the measuring tour runs).</summary>
         public PauseScreen OpenPause()
@@ -401,14 +411,15 @@ namespace SecondFace.Game
         public SettingsScreen OpenSettings()
         {
             if (UI == null || Session == null) return null;
-            return UI.Open(new SettingsScreen(() => Session.Settings, edit => Session.Change(edit)));
+            return UI.Open(new SettingsScreen(() => Session.Settings, edit => Session.Change(edit), Troubles.Record != null ? Troubles.Share : null));
         }
 
         /// <summary>The settings where they take: the words' size and contrast, the camera's turn.</summary>
         private void Apply(Settings s)
         {
             if (s == null) return;
-            UI?.Present(System.Array.IndexOf(Settings.TextScales, s.TextScale), s.HighContrast);
+            UI?.Present(System.Array.IndexOf(Settings.TextScales, s.TextScale), s.HighContrast, s.ClearColours);
+            CombatOverlay.Colours = SecondFace.Core.Combat.FightColours.Of(s.ClearColours);
             DialoguePanel.HeardWhole = s.SkipSeen;
             var rig = Walkabout != null ? Walkabout.Rig : null;
             if (rig != null) { rig.TurnSpeed = s.TurnSpeed; rig.InvertTurn = s.InvertTurn; }
