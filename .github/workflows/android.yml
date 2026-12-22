@@ -16,20 +16,29 @@ on:
         description: "A playable build: the release (and tag) to publish this run's APK as, e.g. play-walkabout (empty: none)"
         required: false
         default: ''
+      what:
+        description: "What to run: the tests, the APK or both"
+        type: choice
+        options: [all, tests, build]
+        default: all
+      filter:
+        description: "PlayMode tests to run (Unity's -testFilter: full names, ';' between; empty: every test but Heavy, in slices)"
+        required: false
+        default: ''
 
 concurrency:
   # a release run (dispatched with `release`) has its own group: a later push to the branch must not cancel it. A running
   # test job is never cancelled by a later push (it takes an hour and more; checkpoint pushes every few minutes would cut off
   # every run before it tested anything): later pushes wait, and only the newest waiting one runs next
-  group: android-${{ github.ref }}-${{ inputs.release || 'ci' }}
+  group: android-${{ github.ref }}-${{ inputs.release || inputs.filter || inputs.what || 'ci' }}
   cancel-in-progress: false
 
 jobs:
   build:
     name: Build APK
     runs-on: ubuntu-latest
-    timeout-minutes: 90
-    if: ${{ !cancelled() }}
+    timeout-minutes: 120
+    if: ${{ !cancelled() && inputs.what != 'tests' }}
     permissions:
       contents: read
     steps:
@@ -64,6 +73,8 @@ jobs:
             Library-Android-
 
       - name: Build
+        id: build
+        continue-on-error: true
         uses: game-ci/unity-builder@v4
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
@@ -78,6 +89,26 @@ jobs:
           # a development build until release hardening (P13): the debug overlay's draw-call and memory counters
           # (BUILD_PLAN §7.4) need one; game-ci's default build script ORs in every BuildOptions name passed here
           customParameters: -Development
+
+      # once more, with the Library now warm: on 2026-11-28 the build was lost, 47 minutes in, to Gradle failing to fetch the Android
+      # plugin from Google's repository; the second try fails the job if the fault is ours
+      - name: Build, second try
+        if: steps.build.outcome == 'failure'
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: unity
+          targetPlatform: Android
+          androidExportType: androidPackage
+          buildName: SecondFace
+          versioning: Semantic
+          # a development build until release hardening (P13): the debug overlay's draw-call and memory counters
+          # (BUILD_PLAN §7.4) need one; game-ci's default build script ORs in every BuildOptions name passed here
+          customParameters: -Development
+          allowDirtyBuild: true
 
       - uses: actions/upload-artifact@v4
         with:
@@ -126,8 +157,44 @@ jobs:
           body: "The Second Face, playable build ${{ steps.tag.outputs.name }} (see docs/PROGRESS.md for what it holds and how to play it). Install SecondFace.apk on an Android phone."
           files: apk/**/*.apk
 
+  # The PlayMode tests in slices, side by side: in one job they took 3 h 40 min (run of 2026-11-28; UiTests an hour of it, the
+  # motion gate 35 min). The last slice is everything the others do not name, so a new test class always runs somewhere.
+  slices:
+    name: The tests to run
+    if: ${{ !cancelled() && inputs.what != 'build' }}
+    runs-on: ubuntu-latest
+    outputs:
+      list: ${{ steps.list.outputs.list }}
+    steps:
+      - id: list
+        env:
+          FILTER: ${{ inputs.filter }}
+        run: |
+          [[ "$FILTER" =~ ^[A-Za-z0-9_.\;]*$ ]] || { echo "::error::a filter holds names and ';' only"; exit 1; }
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os
+          full = lambda names: ['SecondFace.Tests.' + n for n in names.split()]
+          named = {
+              'people': full('HumanMotionGateTests PeopleGateTests PeopleMotionTests PeopleCostTests MotionGateRuleTests GateClockTests'),
+              'pages': full('UiTests CharacterScreenTests TipsPlayTests'),
+              'play': full('BootTests KnockTests KnockPlaythroughTests ChapterOneTests ContentEventsTests PartyTests RoadPlayTests EpilogueTests'),
+              'fight': full('CombatMotionPlayTests CombatQolTests FightMoveTests'),
+          }
+          pick = os.environ['FILTER']
+          if pick: out = [{'name': 'picked', 'filter': pick}]
+          else:
+              out = [{'name': k, 'filter': ';'.join(v)} for k, v in named.items()]
+              out.append({'name': 'rest', 'filter': ';'.join('!' + n for v in named.values() for n in v)})
+          print('list=' + json.dumps(out))
+          PY
+
   test:
-    name: Unity tests and screenshots
+    name: Unity tests (${{ matrix.slice.name }})
+    needs: slices
+    strategy:
+      fail-fast: false
+      matrix:
+        slice: ${{ fromJSON(needs.slices.outputs.list) }}
     runs-on: ubuntu-latest
     # a full pass: the Library's import from a cold cache (half an hour and more since the people and the world grew) plus
     # PlayMode, the people's gate render among them. At 40 min every run since P4.15c was cut off before EditMode finished
@@ -135,7 +202,7 @@ jobs:
     # EditMode (46 min of it), now the Core workflow's. Run 426 (13 place tests added) was cut off at 150 min in PlayMode:
     # raised to 330 until the place tests run in a job of their own (GitHub's limit for a job is 360)
     timeout-minutes: 330
-    if: ${{ !cancelled() }}
+    if: ${{ !cancelled() && needs.slices.result == 'success' }}
     permissions:
       contents: read
       checks: write        # the test runner posts its results as a check run
@@ -179,10 +246,10 @@ jobs:
           # No quotes: GameCI passes them through literally, and a category of "!Heavy" (quotes included) matches
           # nothing, so Unity ran 0 tests and reported success (run 40663317991). Heavy captures run in the
           # session's editor (BUILD_PLAN §7.0).
-          customParameters: -testCategory !Heavy
+          customParameters: -testCategory !Heavy -testFilter ${{ matrix.slice.filter }}
           artifactsPath: test-results
           githubToken: ${{ secrets.GITHUB_TOKEN }}
-          checkName: Unity tests
+          checkName: Unity tests (${{ matrix.slice.name }})
 
       # saved whatever the tests did (a cache saved only on success was never saved once the runs began to time out, and
       # every later run imported from the same old Library)
@@ -206,14 +273,17 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: Unity-test-results
-          path: test-results
+          name: Unity-test-results-${{ matrix.slice.name }}
+          # (the runner's report, and what the tests themselves write: the gate's verdict and traces)
+          path: |
+            test-results
+            unity/test-results
           retention-days: 14
 
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: Unity-screenshots
+          name: Unity-screenshots-${{ matrix.slice.name }}
           path: unity/Screenshots
           if-no-files-found: warn
           retention-days: 30

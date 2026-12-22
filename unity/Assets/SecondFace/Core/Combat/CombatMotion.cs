@@ -173,7 +173,7 @@ namespace SecondFace.Core.Combat
             C("crouch_hold_built", y: RootY.Keep, set: "m"), C("crouch_hold_f_built", y: RootY.Keep, set: "f"),
             C("fist_ready_accad", RootXZ.Apply, set: "m"), C("fist_relax_accad", set: "m"), C("block_mid_r_accad", set: "m"),
             C("melee_thrust_built", RootXZ.Apply, set: "m"), C("melee_forehand_built", RootXZ.Apply, set: "m"),
-            C("club_overhead_cmu"), C("club_thrust_f_built", set: "f"),
+            C("club_overhead_cmu"), C("club_thrust_f_built", set: "f"), C("club_cut_f_cmu", set: "f"),   // TEMP melee pick: the last
             C("rifle_raise_cmu"), C("rifle_aim_cmu"), C("rifle_lower_cmu", RootXZ.Apply),
             C("rifle_aim_c_100s"), C("pistol_aim_m_built", set: "m"), C("pistol_aim_c_built", set: "f"),
             C("reload_rifle_u_built"), C("reload_pistol_built", RootXZ.Apply, set: "m"),
@@ -332,6 +332,9 @@ namespace SecondFace.Core.Combat
             // two-handed club (captured; the off hand on the handle by IK)
             S("club2_strike", "club_overhead_cmu", "club_thrust_f_built", fade: 0.15f, cut: 0.9f, hands: HandsIk.OffHand, gate: "strike2");
             S("club2_strike_b", "club_overhead_cmu", "club_thrust_f_built", fade: 0.15f, cut: 0.9f, hands: HandsIk.OffHand, gate: "strike2");
+            // TEMP melee pick: the same two states with the trial clip for a woman (played only while MeleePick is on)
+            S("club2_strike_t", "club_overhead_cmu", "club_cut_f_cmu", fade: 0.15f, cut: 0.9f, hands: HandsIk.OffHand, gate: "strike2");
+            S("club2_strike_b_t", "club_overhead_cmu", "club_cut_f_cmu", fade: 0.15f, cut: 0.9f, hands: HandsIk.OffHand, gate: "strike2");
             // throws (the woman's captured; the man's a flagged hand-keyed stopgap: no man's throw is captured)
             // (combat set v4.5: from a still stance to a still stance; the action resolves at the release, ResolveAt, and the
             // recovery plays on to the still stance, 0.97, unless a new order blends it out)
@@ -443,6 +446,9 @@ namespace SecondFace.Core.Combat
         // (v4.2: her jab shares no take with a still guard; one blow under G2's two takes, flagged)
         private static readonly string[] WomenBlows = { "unarmed_cross" };
 
+        /// <summary>TEMP melee pick (never to land): on only while MeleePickB runs: a woman's two-handed blow is the trial clip.</summary>
+        public static bool MeleePick;
+
         /// <summary>The blow for an attack (<paramref name="n"/>: the fighter's count of blows so far, so they vary).</summary>
         public static string Strike(Arms a, bool female, int n)
         {
@@ -451,7 +457,7 @@ namespace SecondFace.Core.Combat
             {
                 // (the slash's body is a man's captured hook on everyone, flagged: no woman's hook is captured)
                 case Arms.Melee: return n % 3 == 2 ? "melee_strike" : "melee_slash";
-                case Arms.Club2: return n % 2 == 0 ? "club2_strike" : "club2_strike_b";
+                case Arms.Club2: return (n % 2 == 0 ? "club2_strike" : "club2_strike_b") + (MeleePick && female ? "_t" : "");   // TEMP melee pick: the switch
                 default:
                     var pool = female ? WomenBlows : MenBlows;
                     return pool[n % pool.Length];

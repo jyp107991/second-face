@@ -701,6 +701,140 @@ namespace SecondFace.Tests
             }
         }
 
+        // ---------------------------------------------------------------- TEMP melee pick (m1melee 2026-12-22; never to land)
+        // (the 25 women, in the order of the cast; the whole gate for each arm, as PickedPeopleStandAndMove runs it)
+        private static readonly string[] MeleePeople =
+        {
+            "Business_Female_01", "Business_Female_02", "Business_Female_03", "Business_Female_04", "Construction_Female_01", "Female_Adult_01",
+            "Female_Adult_02", "Female_Adult_03", "Female_Adult_04", "Female_Adult_05", "Female_Adult_07", "Female_Adult_08",
+            "Female_Adult_09", "Female_Adult_11", "Female_Adult_12", "Female_Adult_13", "Female_Adult_14", "Female_Adult_15",
+            "Female_Adult_17", "Medical_Female_01", "Medical_Female_02", "Medical_Female_03", "Sports_Female_02", "rel_FA06k",
+            "rel_FA10k"
+        };
+
+        /// <summary>TEMP melee pick: the editor's part before play mode (Editor/Build/MeleePickBuild.cs), once a launch.</summary>
+        public sealed class MeleePickSetup : IPrebuildSetup
+        {
+            public void Setup()
+            {
+#if UNITY_EDITOR
+                if (!EditorApplication.ExecuteMenuItem("Second Face/TEMP melee pick")) Debug.LogError("TEMP melee pick: the menu step did not run");
+#endif
+            }
+        }
+
+        /// <summary>TEMP melee pick, arm A: the clips as landed. Writes test-results/motion_gate_melee_a.*, never a verdict; it passes when the
+        /// people were measured, whatever the measures say (they are judged by w3/pick/PREREG8.txt).</summary>
+        [UnityTest, Timeout(14400000), PrebuildSetup(typeof(MeleePickSetup))]
+        public IEnumerator MeleePickA() => Melee(false, "a");
+        /// <summary>Arm B: the same with a woman's two-handed blow on the trial clip (CombatMotion.MeleePick).</summary>
+        [UnityTest, Timeout(14400000), PrebuildSetup(typeof(MeleePickSetup))]
+        public IEnumerator MeleePickB() => Melee(true, "b");
+
+        private IEnumerator Melee(bool cut, string arm)
+        {
+#if UNITY_EDITOR
+            // the editor's part must have gone through, or neither arm is worth its hours: it writes OK as its first word only at its end
+            var built = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "test-results", "melee_pick_build.txt"));
+            Assert.That(File.Exists(built) ? File.ReadAllText(built) : "no " + built, Does.StartWith("OK"), "TEMP melee pick: the editor's part");
+            var set = AssetDatabase.LoadAssetAtPath<WorldAssets>("Assets/SecondFace/World/WorldAssets.asset")?.Combat;
+            var facts = set != null ? set.Clips.FirstOrDefault(c => c.Name == "club_cut_f_cmu") : null;
+            Assert.That(facts != null && facts.Turns.Length > 0 && facts.Length > 0f, Is.True, "TEMP melee pick: the trial clip's facts and turns are in the set");
+#endif
+            var measured = new int[1]; var failed = new List<string>();
+            CombatMotion.MeleePick = cut;
+            Debug.Log($"TEMP melee pick: arm {arm}: a woman's two-handed blows are {string.Join(" and ", new[] { 0, 1 }.Select(n => { var s = CombatMotion.Strike(Arms.Club2, true, n); return s + " = " + CombatMotion.State(s)?.ClipFor(true); }))}");
+            var inner = Fixed(Gate(MeleePeople, "motion_gate_melee_" + arm, captures: false, failures: failed, assert: false, measured: measured));
+            try { while (inner.MoveNext()) yield return inner.Current; }
+            finally { CombatMotion.MeleePick = false; }
+            Debug.Log($"TEMP melee pick: arm {arm}: {measured[0]} measures, {failed.Count} past their limits");
+            Assert.That(measured[0], Is.GreaterThan(0), "TEMP melee pick: nothing was measured");
+        }
+
+        /// <summary>TEMP melee pick, pictures only, after both arms: three of the women give today's blow and then the trial's, seen from the game's
+        /// camera (unity/Screenshots/melee_pick_*). Nothing is measured and nothing is judged by it. THE GATE IS RED: no picture of it is a pass.</summary>
+        [UnityTest, Timeout(3600000), PrebuildSetup(typeof(MeleePickSetup))]
+        public IEnumerator MeleePickShots() => Fixed(MeleeShots());
+
+        private static IEnumerator MeleeShots()
+        {
+#if UNITY_EDITOR
+            var cat = AssetDatabase.LoadAssetAtPath<RocketboxCatalog>("Assets/SecondFace/People/Rocketbox/RocketboxCatalog.asset");
+            var assets = AssetDatabase.LoadAssetAtPath<WorldAssets>("Assets/SecondFace/World/WorldAssets.asset");
+            Assert.That(cat != null && assets != null && assets.Combat != null, Is.True, "TEMP melee pick: the catalogue and the set");
+            yield return BootTests.Clear();
+            foreach (var c in Object.FindObjectsByType<Camera>(FindObjectsSortMode.None)) { c.enabled = false; c.tag = "Untagged"; }
+            var root = new GameObject("melee shots");
+            var runner = root.AddComponent<Runner>();
+            var flat = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            flat.transform.SetParent(root.transform); flat.transform.localScale = new Vector3(60f, 1f, 60f); flat.transform.position = new Vector3(0f, -0.5f, 0f);
+            flat.GetComponent<Renderer>().sharedMaterial.color = new Color(0.58f, 0.55f, 0.5f);
+            Physics.SyncTransforms();
+            var sun = new GameObject("sun").AddComponent<Light>();
+            sun.transform.SetParent(root.transform); sun.type = LightType.Directional; sun.intensity = 1.6f; sun.shadows = LightShadows.Soft;
+            sun.transform.rotation = Quaternion.Euler(45f, 150f, 0f);
+            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
+            RenderSettings.ambientLight = new Color(0.55f, 0.56f, 0.6f);
+            if (Registry.Items.Count == 0)
+            {
+                var db = new ContentDb();
+                foreach (var name in ContentDb.Registries) db.Load(name, File.ReadAllText(Path.Combine(Application.streamingAssetsPath, "content", name + ".json")));
+                Registry.Load(db);
+            }
+            var fx = new CombatFx(root.transform);
+            var cam = new GameObject("shots camera") { tag = "MainCamera" }.AddComponent<Camera>();
+            cam.transform.SetParent(root.transform);
+            cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = new Color(0.7f, 0.75f, 0.8f); cam.fieldOfView = 28f; cam.enabled = false;
+            foreach (var id in new[] { "Female_Adult_11", "Business_Female_04", "Medical_Female_03" })
+            {
+                var go = Object.Instantiate(cat.Get(id), Vector3.zero, Quaternion.identity, root.transform);
+                go.name = "gate_" + id;
+                var p = RbPeople.Of(id);
+                RbDress.Apply(go, RbPeople.DyesFor(p, "gate_" + id, p?.Roles?.FirstOrDefault() ?? "settler", null));
+                var a = go.GetComponentInChildren<Animator>();
+                var amb = PeopleService.Animate(a, assets.Locomotion, id, p?.Male ?? false);
+                if (amb != null) amb.MinGap = amb.MaxGap = 1e6f;
+                a.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+                yield return Wait(1f);
+                var v = CombatViews.ForBody(GateUnit(id, "w_sledge"), go.transform, runner, fx, assets.Combat, true, theirs: false);
+                yield return Wait(1.5f);
+                foreach (var cut in new[] { false, true })
+                {
+                    CombatMotion.MeleePick = cut;
+                    try
+                    {
+                        var done = false;
+                        runner.StartCoroutine(Counted(v.OnStrike(go.transform.position + Vector3.forward * 0.96f, true), () => done = true));
+                        for (var f = 0; f <= 72; f++)
+                        {
+                            if (f % 12 == 0 || f == 42)
+                            {
+                                var keep = Time.timeScale; Time.timeScale = 0f;   // the frame held while it is captured, as the gate's walk captures are
+                                cam.enabled = true;
+                                var focus = go.transform.position + Vector3.up * 1.2f; var rot = Quaternion.Euler(50f, 210f, 0f);
+                                cam.transform.SetPositionAndRotation(focus - rot * Vector3.forward * OrbitRig.MinDistance, rot);
+                                yield return ScreenshotTests.Capture($"melee_pick_{(cut ? "b" : "a")}_{id}_{f:00}", 900, 900);
+                                cam.enabled = false; Time.timeScale = keep;
+                            }
+                            yield return null;
+                        }
+                        for (var f = 0; f < Frames(3f) && !done; f++) yield return null;
+                        yield return Wait(1f);
+                    }
+                    finally { CombatMotion.MeleePick = false; Time.timeScale = 1f; }
+                }
+                v.OnEnd();
+                Object.Destroy(go);
+                yield return null;
+            }
+            Object.Destroy(root);
+            yield return null;
+#else
+            Assert.Ignore("editor only");
+            yield break;
+#endif
+        }
+
         [Test]
         public void ChunksAssembleOnlyUnderOneHash()
         {
