@@ -9,4 +9,5 @@ export const SIDE_ITEMS: ItemDef[] = [
   { id: 'k_sq_fern', icon: 'scrap', name: 'Fern in coal', category: 'key', weight: 0.1, value: 0, desc: 'A flat piece of coal from the roof of Level Two, and in it a whole fern, every leaf, finer than a drawing. It is from down the bottom. There is a forest.' },
   { id: 'k_sq_wire', icon: 'scrap', name: 'Flat of a winding rope', category: 'key', weight: 0.3, value: 0, desc: 'Four inches of wire rope, worn flat on one side and bright as a coin. Eleven wires stand up out of it. A tag on a string: TILL SUNDAY.' },
   { id: 'k_sq_ticket', icon: 'card', name: 'Tram ticket, single', category: 'key', weight: 0, value: 0, desc: 'Buff card. CLOVER 2 — CARRICK QUAY, and a row of stops down the edge in small print. It has been punched, neatly, past the end of the list.' },
+  { id: 'k_sq_shells', icon: 'casings', name: 'Two shotgun shells', category: 'key', weight: 0.1, value: 0, desc: 'Old red card, gone soft from handling. One has a dent in the cap, and is empty. The other has been carried eight winters, and has not been fired.' },
 ];

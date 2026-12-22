@@ -1566,6 +1566,15 @@ export const shale: MapDef = {
       }
     },
     {
+      def: "npc_sq_27",
+      x: 22,
+      y: 22,
+      facing: 2,
+      if: {
+        flag: "a3_open"
+      }
+    },
+    {
       def: "npc_sh_20",
       x: 11,
       y: 36,
@@ -1769,7 +1778,13 @@ export const shale: MapDef = {
       def: "npc_sh_15",
       x: 34,
       y: 21,
-      facing: 3
+      facing: 3,
+      if: {
+        not: {
+          flag: "a3_table",
+          eq: "away"
+        }
+      }
     },
     {
       def: "npc_sh_16",

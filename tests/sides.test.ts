@@ -3,6 +3,7 @@ import { DIALOGUES, MAPS, NPCS, QUESTS } from '../src/content';
 import { GLASS_LAYS, GLASS_SIDE_DIALOGUES } from '../src/content/dialogue/side_glass';
 import { HOME_LAYS, HOME_SIDE_DIALOGUES } from '../src/content/dialogue/side_home';
 import { LINE_LAYS, LINE_SIDE_DIALOGUES } from '../src/content/dialogue/side_line';
+import { PLANK_LAYS, PLANK_SIDE_DIALOGUES } from '../src/content/dialogue/side_plank';
 import { SALLOW_LAYS, SALLOW_SIDE_DIALOGUES } from '../src/content/dialogue/side_sallow';
 import { SHORE_LAYS, SHORE_SIDE_DIALOGUES } from '../src/content/dialogue/side_shore';
 import { TEETH_LAYS, TEETH_SIDE_DIALOGUES } from '../src/content/dialogue/side_teeth';
@@ -514,12 +515,57 @@ describe('the Sallow, once the road has turned home', () => {
     expect(sees('rc_halt_e', 'd_rc_kofi', p)).toMatch(/This is my stop/);
     expect(sees('shale', 'd_sq_hollo', p)).toMatch(/Ten minutes/);
   });
+
+  const pegs = (p: Play) => {
+    say(p, 'overpass', 'd_rd_perpetua', 'long table for', "I'm neither", '(Take the rest');
+    say(p, 'overpass', 'd_sq_tansy', '(Hold the other', 'your father say', 'Something else', 'live in Shale', 'Something else');
+    say(p, 'shale', 'd_sq_wenna', 'Ask it', 'find out', 'his coat', 'Something else', 'Not yet');
+  };
+  const layOut = (p: Play, ...picks: string[]) => { say(p, 'overpass', 'd_rd_perpetua', '(Lay out'); return words(p, 'd_sq_table', ...picks); };
+  it('Who Sits by Whom: said (well, and only after everything), a chair, a lie, and the milestone', () => {
+    let p = start({ flags: HOME }); pegs(p);
+    expect(say(p, 'overpass', 'd_sq_hob').view()!.options.map((o) => o.text).join()).not.toMatch(/water cart|say it to her/);
+    say(p, 'overpass', 'd_rd_perpetua', 'if he\'ll be there', 'Something else', 'do for their dead');
+    say(p, 'overpass', 'd_sq_hob', 'would like you', 'Something else', 'water cart', '(Put his good', 'say it to her', "(Tell him you'll");
+    layOut(p, '(Put HOB down', '(Watch her', '(Sit down', '(Sit down, then');
+    ends(p, 'q_a3_table', 'told');
+    expect(sees('shale', 'd_sq_wenna', p)).toMatch(/ladder/);
+
+    // nobody much of a talker, and all of it found out
+    p = start({ flags: HOME, skill: 0 }); pegs(p);
+    say(p, 'shale', 'd_sq_lew', 'mind her sleeve', 'Something else', 'your father', 'Something else', 'You saw who', '(Let him go');
+    say(p, 'shale', 'd_sq_wenna', "He won't be there", '(Go and tell them');
+    say(p, 'overpass', 'd_sq_hob', 'water cart', '(Put his good', 'say it to her', 'Something else', 'Lew knows', 'Something else');
+    say(p, 'overpass', 'd_sq_hob', 'say it to her', "(Tell him you'll");
+    layOut(p, '(Put HOB down', '(Watch her', '(Sit down');
+    ends(p, 'q_a3_table', 'told');
+
+    p = start({ flags: HOME }); pegs(p);
+    say(p, 'overpass', 'd_rd_perpetua', 'do for their dead');
+    layOut(p, '(Set an empty chair', "(Watch who can't", '(Sit down');
+    ends(p, 'q_a3_table', 'chair');
+    expect(sees('overpass', 'd_sq_hob', p)).toMatch(/the salt/);
+
+    p = start({ flags: HOME }); pegs(p);
+    say(p, 'shale', 'd_sq_wenna', "He won't be there", '(Leave her');
+    layOut(p, '(Put HOB back', '(Take it up', '(Yes', '(Look up');
+    ends(p, 'q_a3_table', 'lie');
+    expect(sees('shale', 'd_sq_wenna', p)).toMatch(/on the watch/);
+
+    p = start({ flags: HOME }); pegs(p);
+    say(p, 'shale', 'd_sq_lew', 'your father', 'Something else', 'You saw who');
+    say(p, 'overpass', 'd_sq_tansy', '(Tell her.)', '(Wait till', '(Go and find');
+    layOut(p, '(Pick up TANSY', '(Fill the jug', '(Go by');
+    ends(p, 'q_a3_table', 'away');
+    expect(sees('shale', 'd_sh_nell', p)).toMatch(/done my hair/);
+    expect(() => say(p, 'shale', 'd_sq_lew')).toThrow(/nobody to speak to/);
+  });
 });
 
 /** The conversations the side quests are made of: their own, and those they are laid into. */
 const TREES = [...new Set([
-  ...[WET_SIDE_DIALOGUES, LINE_SIDE_DIALOGUES, SHORE_SIDE_DIALOGUES, GLASS_SIDE_DIALOGUES, TEETH_SIDE_DIALOGUES, SALLOW_SIDE_DIALOGUES, HOME_SIDE_DIALOGUES].flat().map((d) => d.id),
-  ...[WET_LAYS, LINE_LAYS, SHORE_LAYS, GLASS_LAYS, TEETH_LAYS, SALLOW_LAYS, HOME_LAYS].flat().map((l) => l.tree),
+  ...[WET_SIDE_DIALOGUES, LINE_SIDE_DIALOGUES, SHORE_SIDE_DIALOGUES, GLASS_SIDE_DIALOGUES, TEETH_SIDE_DIALOGUES, SALLOW_SIDE_DIALOGUES, HOME_SIDE_DIALOGUES, PLANK_SIDE_DIALOGUES].flat().map((d) => d.id),
+  ...[WET_LAYS, LINE_LAYS, SHORE_LAYS, GLASS_LAYS, TEETH_LAYS, SALLOW_LAYS, HOME_LAYS, PLANK_LAYS].flat().map((l) => l.tree),
 ])];
 
 /** Somebody who says anything to anyone in any order: nothing they can say or put off saying may lose them a quest or shut its ends. */

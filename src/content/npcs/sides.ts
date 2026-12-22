@@ -143,4 +143,17 @@ export const SIDE_NPCS: NpcDef[] = [
   { id: 'npc_sq_23', name: 'Pascoe Teel', look: { seed: 6623, frame: 'broad', age: 38, ancestry: 'east_african', over: { hair: { style: 'paint_buzz', color: 0x15110e } } }, role: 'labourer', minor: true, level: 2, ...CAR, courage: 45, tolls: 1, schedule: [], barks: ['It\'s my turn for the gloves.', 'He knows it is.'] },
   { id: 'npc_sq_24', name: 'Yann Teel', look: { seed: 6624, frame: 'broad', age: 35, ancestry: 'east_african', over: { hair: { style: 'coily_twa', color: 0x15110e } } }, role: 'labourer', minor: true, level: 2, ...CAR, courage: 45, tolls: 1, schedule: [], barks: ['It isn\'t.', 'We don\'t talk about it.'] },
   { id: 'npc_sq_25', name: 'Huw Abbs', look: { seed: 6625, frame: 'narrow', age: 49, ancestry: 'north_european', over: { hair: { style: 'paint_shaved', color: 0x5a4a3a }, facialHair: 'stubble', weathering: 0.5 } }, role: 'labourer', minor: true, level: 2, ...CAR, courage: 60, skills: { mechanics: 30 }, tolls: 2, schedule: [], barks: ['I just went faster.', 'She never rang it.', 'It\'s me knees.'] },
+  // ---------------------------------------------------------------- the plank
+  {
+    // a Dog of six winters' standing: letting out a coat
+    id: 'npc_sq_26', name: 'Tansy', look: { seed: 6626, frame: 'narrow', age: 22, ancestry: 'north_european', over: { hair: { style: 'elvs_unkempt_french_braid', color: 0x7a4a2a } } }, role: 'raider',
+    level: 3, team: 'rustdogs', faction: 'rust_dogs', settlement: 'rustdogs', hostileIf: { flag: 'rustdogs_hostile' }, courage: 60, dialogue: 'd_sq_tansy', attrs: { reflex: 7, presence: 6 }, skills: { firearms: 30, melee: 30 }, tolls: 3, equip: ['w_zip38'], inventory: [['a_38', 6]], schedule: [],
+    barks: ['He\'s wide. You\'d not think so.', 'Don\'t what?', 'Mind your sleeve.'],
+  },
+  {
+    // eight winters a widow: eleven eggs
+    id: 'npc_sq_27', name: 'Wenna Doran', look: { seed: 6627, frame: 'narrow', age: 49, ancestry: 'north_european', over: { hair: { style: 'cut_crop', color: 0x6a5a4c }, weathering: 0.55 } }, role: 'settler',
+    level: 1, team: 'neutral', settlement: 'shale', courage: 65, dialogue: 'd_sq_wenna', attrs: { presence: 7, senses: 7 }, skills: { survival: 25 }, tolls: 6, schedule: [],
+    barks: ['Eleven eggs.', 'I\'ve had to be polite to people.', 'Somebody left that girl hungry.'],
+  },
 ];

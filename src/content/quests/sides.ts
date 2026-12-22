@@ -401,5 +401,33 @@ export const q_a3_forty: QuestDef = {
   },
 };
 
-export const SIDE_QUESTS: QuestDef[] = [q_nw_houses, q_nw_inquest, q_rc_shares, q_rc_ballast, q_ds_bell, q_ds_ear, q_an_register, q_an_keep, q_tm_rope, q_a3_pay, q_a3_days, q_a3_forty];
+export const q_a3_table: QuestDef = {
+  id: 'q_a3_table', title: 'Who Sits by Whom', act: 'a3', start: 'pegs', xp: 280,
+  routes: [
+    { id: 'told', kind: 'talk', label: 'Have him walk up to the line and say it to her himself' },
+    { id: 'chair', kind: 'knowledge', label: 'Set a chair for the dead man, and let nobody say how' },
+    { id: 'lie', kind: 'talk', label: 'Look her in the face, and tell her he won\'t be there' },
+    { id: 'away', kind: 'stealth', label: 'Take the two of them out of it, to a stone halfway' },
+  ],
+  stages: {
+    pegs: {
+      journal: 'A Rust Dog called Tansy is marrying Lew Doran, who carries water in Shale. The Dog-mother wanted somebody who was neither to do the seating, and she has given me a bagful of washing pegs with names on. She kept one back. It is the bride\'s father, Hob. Wherever she puts him, she says, she has to move the woman.',
+      objectives: [
+        { id: 'tansy', text: 'Talk to Tansy, at Exit Fourteen', done: K('sq_tansy_dont') },
+        { id: 'wenna', text: 'Ask Wenna Doran, in Shale, who she\'ll sit by', done: K('sq_wenna_asks') },
+        { id: 'lew', text: 'Talk to Lew Doran', done: K('sq_lew_father'), optional: true },
+        { id: 'cart', text: 'Find out what it is that nobody will say', done: ANY(K('sq_perp_cart'), K('sq_hob_cart'), K('sq_lew_knows')) },
+        { id: 'hob', text: 'Talk to Hob, at his fire across the road', done: ANY(K('sq_hob_cart'), K('sq_hob_gun')), optional: true },
+        { id: 'end', text: 'Lay out the pegs with Perpetua', done: F('a3_table') },
+      ],
+      next: ends('a3_table', 'told', 'chair', 'lie', 'away'),
+    },
+    told: { journal: 'He came out to the white line with nothing in his hands and told her. She asked him if Tobin had said anything. Then she had him sit across from her, where she could see him, and cut up her meat.', end: 'done' },
+    chair: { journal: 'There was a chair for Tobin Doran with his coat on it, and a bowl. Everybody went by it but one. She sent him down the salt.', end: 'done' },
+    lie: { journal: 'I told her that he would not be there. It was a lovely wedding. She sent him up her husband\'s coat, because he looked cold.', end: 'done' },
+    away: { journal: 'They did it at the milestone at five in the morning, over the white line, with a bucket. I had to go and tell the other forty.', end: 'done' },
+  },
+};
+
+export const SIDE_QUESTS: QuestDef[] = [q_nw_houses, q_nw_inquest, q_rc_shares, q_rc_ballast, q_ds_bell, q_ds_ear, q_an_register, q_an_keep, q_tm_rope, q_a3_pay, q_a3_days, q_a3_forty, q_a3_table];
 void NOT;

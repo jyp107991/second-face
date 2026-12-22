@@ -789,6 +789,25 @@ export const overpass: MapDef = {
       facing: 1
     },
     {
+      def: "npc_sq_26",
+      x: 21,
+      y: 27,
+      facing: 1,
+      if: {
+        all: [
+          {
+            flag: "a3_open"
+          },
+          {
+            not: {
+              flag: "a3_table",
+              eq: "away"
+            }
+          }
+        ]
+      }
+    },
+    {
       def: "npc_rd_g4",
       x: 35,
       y: 6,
