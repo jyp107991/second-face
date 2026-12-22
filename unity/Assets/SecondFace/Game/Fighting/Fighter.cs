@@ -1269,8 +1269,8 @@ namespace SecondFace.Game.Fighting
         public static int LostPoses { get; private set; }
         private Vector3 _keptAt; private Quaternion _keptTurn; private bool _kept;
 
-        /// <summary>The Animator's pose has its hips at no number: seen on one frame of one run, the first after a fight took a body just
-        /// loaded. Why it does is not known; what followed was: the hips' moves refused, the legs solved from nothing, and the arms' clearance
+        /// <summary>The Animator's pose has its hips at no number: seen twice, each time as a fight took a body, and traced the second time to
+        /// the base's crossfade (<see cref="Base"/>), where it is mended; this is for a cause not yet met. What followed was: the hips' moves refused, the legs solved from nothing, and the arms' clearance
         /// reading its tables at the index such a number casts to (caught by the editor's bounds, which a phone's build has not). So the hips
         /// are put back where they last were, the frame counts as one with no pose written (<see cref="Drawn.Lost"/>), and the state the
         /// Animator was in is said for whoever looks for the cause.</summary>
@@ -1373,7 +1373,10 @@ namespace SecondFace.Game.Fighting
             var from = stance ? _loco : _stanceBase;
             if (info.shortNameHash != from) return;
             var phase = info.loop ? info.normalizedTime - Mathf.Floor(info.normalizedTime) : Mathf.Clamp01(info.normalizedTime);
-            // (a state just entered can tell a length of 0 or none at all: begun at its start then, never at a time that is no number)
+            // (a body stopped dead from a walk stands with its cadence at 0 until its gait has eased out (Pace.Set), and a state whose speed is 0
+            // is without end: its length infinite, the phase of it no time at all, and the state entered there at no number for as long as it
+            // played, the whole body with it. A fight that took somebody in those frames lost them from the picture until it was over. The legs
+            // stand still then: the state begins at its start, under the crossfade)
             var into = phase * info.length;
             _a.CrossFadeInFixedTime(stance ? _stanceBase : _loco, BaseFade, 0, into >= 0f && into < 1e4f ? into : 0f);
         }

@@ -791,6 +791,54 @@ namespace SecondFace.Tests
             finally { Application.logMessageReceived -= Heard; if (graph.IsValid()) graph.Destroy(); }
         }
 
+        /// <summary>A fight takes a body in the moment it has stopped dead from a walk: its gait still easing out, its cadence 0 (Pace.Set), the
+        /// base's state without end. The base goes over to the fight's own state at a time that is a number, and the body is drawn all through
+        /// (one of a story's fights took a companion so, and nothing of her was seen until it was over). And the crossfade as it was asked, on
+        /// a second body, still gives none: the set-up is the fault's.</summary>
+        [UnityTest, Timeout(300000)]
+        public IEnumerator ABodyStoppedDeadIsTakenByAFightWithItsPose()
+        {
+            yield return Arena();
+            int speed = Animator.StringToHash("Speed"), rate = Animator.StringToHash("LocoRate"), loco = Animator.StringToHash("Locomotion"), stand = Animator.StringToHash(CombatMotion.StanceBase);
+            var bad = new List<string>();
+            var f = Person(Man, Vector3.zero, "w_pistol9").Fighter; var g = Person(Woman, new Vector3(3f, 0f, 0f), "w_pistol9").Fighter;
+            yield return Wait(1.5f);
+            IEnumerator WalkedAndStopped(Fighter x)
+            {
+                var a = x.Animator;
+                x.Release(0.05f);
+                for (var t = 0f; t < 6f && (a.IsInTransition(0) || a.GetCurrentAnimatorStateInfo(0).shortNameHash != loco); t += Time.deltaTime) yield return null;
+                a.SetFloat(speed, 1.3f); a.SetFloat(rate, 1f);
+                yield return Wait(0.7f);
+                a.SetFloat(rate, 0f);
+                yield return null; yield return null;
+                var i = a.GetCurrentAnimatorStateInfo(0);
+                Assert.That(i.shortNameHash == loco && float.IsInfinity(i.length), Is.True, $"the set-up: the locomotion at a cadence of 0 (its length {i.length} s)");
+            }
+            yield return WalkedAndStopped(f);
+            var hips = f.Animator.GetBoneTransform(HumanBodyBones.Hips); var lost = Fighter.LostPoses;
+            f.Play(CombatMotion.Idle(Arms.Pistol));
+            var into = false;
+            for (var n = 0; n < 60; n++)
+            {
+                yield return null;
+                var a = f.Animator; var now = a.GetCurrentAnimatorStateInfo(0); var next = a.GetNextAnimatorStateInfo(0); var p = hips.position;
+                into |= now.shortNameHash == stand;
+                if (float.IsNaN(now.normalizedTime) || a.IsInTransition(0) && float.IsNaN(next.normalizedTime)) bad.Add($"frame {n}: the base's state at no number");
+                if (float.IsNaN(p.x + p.y + p.z)) bad.Add($"frame {n}: the hips at no number");
+            }
+            if (!into) bad.Add("the base never went over to the fight's state");
+            if (Fighter.LostPoses != lost) bad.Add($"{Fighter.LostPoses - lost} pose(s) lost");
+            Assert.That(bad, Is.Empty, string.Join("\n", bad));
+            LogAssert.ignoreFailingMessages = true;
+            yield return WalkedAndStopped(g);
+            var was = g.Animator.GetCurrentAnimatorStateInfo(0);
+            g.Animator.CrossFadeInFixedTime(stand, Fighter.BaseFade, 0, 0.5f * was.length);
+            yield return null; yield return null;
+            var to = g.Animator.IsInTransition(0) ? g.Animator.GetNextAnimatorStateInfo(0) : g.Animator.GetCurrentAnimatorStateInfo(0);
+            Assert.That(float.IsNaN(to.normalizedTime) || float.IsInfinity(to.normalizedTime), Is.True, $"the fault itself: the state entered at {to.normalizedTime}");
+        }
+
         /// <summary>The fight clips' turn back onto their actors (CombatSet.ClipTurn, docs/COMBAT_ROOT_CAUSE.md 19) comes in with
         /// the stance, eases across every crossfade between stances and goes out with the stance, nothing popping: at the gate's
         /// 1/60 s step, through a draw, the aims and their lowering, the blows, the way into cover and up, hands up and the end,
