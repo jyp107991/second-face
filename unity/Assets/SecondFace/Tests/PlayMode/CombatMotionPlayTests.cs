@@ -36,11 +36,11 @@ namespace SecondFace.Tests
     {
         private sealed class Host : MonoBehaviour { }
 
-        private GameObject _root;
+        internal GameObject _root;
         private Host _host;
         private CombatFx _fx;
         private WorldAssets _assets;
-        private RocketboxCatalog _cat;
+        internal RocketboxCatalog _cat;
         private readonly List<GameObject> _bodies = new();
 
         private const string Man = "Male_Adult_08", Woman = "Female_Adult_01";
@@ -62,7 +62,7 @@ namespace SecondFace.Tests
         }
 
         /// <summary>Flat ground, a sun, the catalogue and the fight's set (ignored when it is not built).</summary>
-        private IEnumerator Arena()
+        internal IEnumerator Arena()
         {
 #if UNITY_EDITOR
             _cat = AssetDatabase.LoadAssetAtPath<RocketboxCatalog>("Assets/SecondFace/People/Rocketbox/RocketboxCatalog.asset");
@@ -94,7 +94,7 @@ namespace SecondFace.Tests
         }
 
         /// <summary>A person as the game makes them, in a fight's view holding <paramref name="weapon"/>.</summary>
-        private AnimatedUnitView Person(string id, Vector3 at, string weapon)
+        internal AnimatedUnitView Person(string id, Vector3 at, string weapon)
         {
             var go = Object.Instantiate(_cat.Get(id), at, Quaternion.identity, _root.transform);
             go.name = "fighter_" + id;

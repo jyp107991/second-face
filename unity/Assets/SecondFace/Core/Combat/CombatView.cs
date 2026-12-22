@@ -626,15 +626,15 @@ namespace SecondFace.Core.Combat
             l.Add(new CombatAction("stance", mine && !b.Pit && u.C.Ap >= cheapest, cheapest, w("combat.card.ap", cheapest)));
             var throws = Battle.Throwables(u.C);
             var tw = throws.Count > 0 ? Battle.Throwable(u.C, throws[0]) : null;
-            l.Add(new CombatAction("throw", mine && !b.Pit && tw != null && u.C.Ap >= tw.Ap, tw?.Ap ?? 0, tw == null ? w("combat.why.nothing_to_throw") : w("combat.card.ap", tw.Ap)));
+            l.Add(new CombatAction("throw", mine && !b.Pit && tw != null && u.C.Ap >= tw.Ap, tw?.Ap ?? 0, tw == null ? w("combat.none") : w("combat.card.ap", tw.Ap)));
             var hasSecond = u.C.Inv.EquippedAt(u.C.Inv.Active == "primary" ? "secondary" : "primary") != null;
             var swap = CombatRules.SwapAp(u.C);
             l.Add(new CombatAction("swap", mine && hasSecond && u.C.Ap >= swap, swap, w("combat.card.ap", swap)));
             var heals = Battle.HealItems(u.C);
             var healAp = heals.Count > 0 ? CombatRules.ItemAp(u.C.Inv.Items.First(i => i.Def == heals[0])) : 2;
-            l.Add(new CombatAction("heal", mine && heals.Count > 0 && u.C.Ap >= healAp, healAp, heals.Count == 0 ? w("combat.why.no_heal") : w("combat.card.ap", healAp)));
+            l.Add(new CombatAction("heal", mine && heals.Count > 0 && u.C.Ap >= healAp, healAp, heals.Count == 0 ? w("combat.none") : w("combat.card.ap", healAp)));
             var canUndo = undo != null && b.CanUndo(undo);
-            l.Add(new CombatAction("undo", mine && canUndo, 0, canUndo ? w("combat.undo.ready") : undo != null && undo.Unit == u && undo.Blocked != null && undo.Blocked != "turn" ? w("combat.undo." + undo.Blocked) : null));
+            l.Add(new CombatAction("undo", mine && canUndo, 0, canUndo ? w("combat.undo.note.ready") : undo != null && undo.Unit == u && undo.Blocked != null && undo.Blocked != "turn" ? w("combat.undo.note." + (undo.Blocked is "seen" or "shot" ? undo.Blocked : "late")) : null));
             var (wd, item) = CombatRules.WeaponOf(u.C);
             var reloadAp = CombatRules.ReloadAp(u.C);
             var canLoad = wd.Magazine != null && (item?.Loaded ?? 0) < wd.Magazine.Value && wd.Ammo != null && u.C.Inv.Items.Any(i => i.Qty > 0 && Items.Has(i.Def) && Items.Def(i.Def).Ammo?.Type == wd.Ammo);

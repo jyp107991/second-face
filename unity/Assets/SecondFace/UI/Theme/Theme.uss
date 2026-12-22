@@ -263,7 +263,7 @@
     position: absolute;
     right: 20px;
     top: 20px;
-    width: 360px;
+    width: 340px;
     height: 52px;
     background-color: var(--plate);
     border-radius: 6px;
@@ -376,12 +376,12 @@
 .sf-radial--open .sf-radial__ring { scale: 1 1; opacity: 1; }
 .sf-radial__verb {
     position: absolute;
-    width: 104px;
-    height: 104px;
+    width: 116px;
+    height: 116px;
     margin: 0;
     padding: 0;
     border-width: 0;
-    border-radius: 52px;
+    border-radius: 58px;
     background-color: rgba(30, 26, 22, 0.95);
     color: var(--plate-text);
     align-items: center;
@@ -395,7 +395,11 @@
 .sf-radial__verb-label {
     -unity-font-definition: url("../Fonts/Barlow-SemiBold.asset");
     font-size: var(--fs-20);
-    margin-top: 2px;
+    margin: 0;
+    padding: 0;
+    max-width: 112px;
+    white-space: normal;
+    -unity-text-align: middle-center;
     color: var(--plate-text);
 }
 .sf-radial__hub {
@@ -633,6 +637,7 @@
 .sf-you__person { max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sf-notebook__row-sub {
     font-size: var(--fs-20);
+    white-space: normal;
     margin-top: 2px;
     color: var(--pencil);
     -unity-text-align: middle-left;
@@ -1412,6 +1417,8 @@
     -unity-text-align: middle-center;
 }
 
+.sf-hud--fight .sf-hud__note { top: 156px; left: 30%; right: 30%; }
+
 /* ---- a one-time tip (TipCard.cs, P12): a plate at the top, off the page while people talk ---- */
 .sf-tip {
     position: absolute;
@@ -1669,11 +1676,12 @@
 /* ---- the fight's HUD (CombatHud; COMBAT.md B2-B11): the turn order as portraits under the top row, health and marks over
    heads, numbers that float up, the shot card on the right, a card over a previewed point, the AP as pips with the
    log over the turn's actions (two rows of four, where the walkabout's cluster stands), a banner, the end in words ---- */
+/* (the objective gives way in a fight, Hud.Fighting: the order has the top of the screen up to the compass) */
 .sf-combat__order {
     position: absolute;
-    top: 84px;
-    left: 22%;
-    right: 22%;
+    top: 20px;
+    left: 20px;
+    right: 400px;
     flex-direction: row;
     justify-content: center;
     align-items: flex-start;
@@ -1693,6 +1701,9 @@
 .sf-combat__chip--current { scale: 1.12 1.12; border-width: 3px; background-color: rgba(40, 33, 24, 0.94); }
 .sf-combat__chip--down { opacity: 0.35; }
 .sf-combat__chip--next-round { margin-left: 18px; }
+.sf-combat__order--many .sf-combat__chip { width: 56px; margin: 0 3px; }
+.sf-combat__order--many .sf-combat__face { width: 44px; height: 44px; }
+.sf-combat__order--many .sf-combat__chip--next-round { margin-left: 12px; }
 .sf-combat__face {
     width: 58px;
     height: 58px;
@@ -1847,19 +1858,13 @@
 
 /* the turn's actions: two rows of four, 100 units each (B10) */
 .sf-combat__actions { position: absolute; right: 20px; bottom: 20px; flex-direction: column; align-items: flex-end; }
-.sf-combat__actions:disabled { opacity: 0.5; }
+.sf-combat__actions:disabled { opacity: 0.6; }
 .sf-combat__action-row { flex-direction: row; justify-content: flex-end; margin-top: 10px; }
-.sf-combat__action:disabled { opacity: 0.4; }
-.sf-combat__action-note {
-    position: absolute;
-    bottom: 4px;
-    left: 0;
-    right: 0;
-    font-size: var(--fs-16);
-    color: var(--plate-dim);
-    -unity-text-align: middle-center;
-}
-.sf-combat__action .sf-hud__action-label { margin-bottom: 14px; }
+/* (a button that is off keeps its own dark plate: the theme's own is a light grey, on which the pale words were not to be read) */
+.sf-combat__action:disabled { opacity: 0.55; background-color: var(--plate); color: var(--plate-text); }
+/* (under the label and as wide as it needs, the button with it: laid over the button until 2026-12-22, it ran over the label and the next one) */
+.sf-combat__action-note { margin: 0; padding: 0; font-size: var(--fs-16); color: var(--plate-dim); -unity-text-align: middle-center; }
+.sf-combat__action .sf-hud__action-label { margin: 0; padding: 0; }
 .sf-combat__action--armed { background-color: rgba(161, 64, 42, 0.92); border-width: 3px; border-color: #FFB13B; }
 .sf-combat__action--armed:enabled:hover { background-color: rgba(181, 80, 47, 0.95); }
 
@@ -1890,7 +1895,7 @@
 .sf-combat__bionic:enabled:hover { background-color: rgba(62, 54, 46, 0.96); }
 .sf-combat__bionic:enabled:active { background-color: rgba(8, 7, 6, 0.95); }
 .sf-combat__bionic:enabled:focus { border-width: 3px; border-color: var(--ochre); }
-.sf-combat__bionic:disabled { opacity: 0.62; }
+.sf-combat__bionic:disabled { opacity: 0.62; background-color: rgba(48, 42, 36, 0.92); color: var(--plate-text); }
 .sf-combat__bionic .sf-icon { color: #59D9FF; flex-shrink: 0; }
 .sf-combat__bionic-text { flex-grow: 1; flex-shrink: 1; margin-left: 12px; }
 .sf-combat__bionic-head { flex-direction: row; align-items: center; flex-wrap: wrap; }
@@ -1930,7 +1935,7 @@
 /* a banner as a turn begins; the fight's end in words (B11) */
 .sf-combat__banner {
     position: absolute;
-    top: 200px;
+    top: 156px;
     left: 30%;
     right: 30%;
     align-items: center;
@@ -1961,7 +1966,9 @@
 .sf-radial__verb-note {
     -unity-font-definition: url("../Fonts/Barlow-SemiBold.asset");
     font-size: var(--fs-16);
-    margin-top: 0;
+    margin: 0;
+    padding: 0;
+    -unity-text-align: middle-center;
     color: #E0A645;
 }
 

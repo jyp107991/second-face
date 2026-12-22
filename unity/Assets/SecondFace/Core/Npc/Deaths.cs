@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using SecondFace.Core.State;
 
@@ -49,5 +50,32 @@ namespace SecondFace.Core.Npc
         }
 
         public static bool Is(GameState g, string id) => id != null && g.Npcs.TryGetValue(id, out var s) && s.Dead == true;
+
+        // ---- where they fell (ruled 2026-12-22): who falls in a fight lies there, and goes when nobody is looking
+
+        /// <summary>A body goes once the player is further off than this (m), and at most so many lie at once.</summary>
+        public const double Far = 60;
+        public const int Most = 12;
+
+        /// <summary>When a place where people live has cleared somebody who died at <paramref name="died"/> (minutes of the game): the next
+        /// morning at six.</summary>
+        public static double Cleared(double died) => (Math.Floor((died - 360) / 1440) + 1) * 1440 + 360;
+
+        /// <summary>Whether a body goes now: never while it is <paramref name="seen"/>, unless the clock has <paramref name="jumped"/> over the
+        /// morning a place where people live (<paramref name="kept"/>) has cleared it by.</summary>
+        public static bool Goes(double away, bool elsewhere, bool seen, bool kept, double died, double now, bool jumped)
+        {
+            if (kept && now >= Cleared(died) && (jumped || !seen)) return true;
+            return !seen && (elsewhere || away > Far);
+        }
+
+        /// <summary>Which go because more than <see cref="Most"/> lie (their places in the list, which is oldest first): the oldest of those
+        /// out of sight.</summary>
+        public static List<int> TooMany(IReadOnlyList<bool> seen)
+        {
+            var go = new List<int>();
+            for (var i = 0; i < seen.Count && seen.Count - go.Count > Most; i++) if (!seen[i]) go.Add(i);
+            return go;
+        }
     }
 }

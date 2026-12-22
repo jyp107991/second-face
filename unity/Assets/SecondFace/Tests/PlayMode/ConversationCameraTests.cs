@@ -102,6 +102,22 @@ namespace SecondFace.Tests
                 Assert.That(mid.x, Is.EqualTo(shots.Frame * 0.5f).Within(0.02f), $"{shot}: centred in the free part");
                 Composite(cam, uiRt, name);
             }
+            // apart (across a road, before one has walked up): both still in the picture, along the view and across it
+            foreach (var to in new[] { new Vector3(0f, 0f, 7f), new Vector3(-7f, 0f, 0f), new Vector3(5f, 0f, 5f), new Vector3(-5f, 0f, 5f) })
+            {
+                other.position = to;
+                shots.Cut(ConversationCamera.Shot.TwoShot);
+                for (var i = 0; i < 90; i++) yield return null;
+                foreach (var who in new[] { player, other })
+                {
+                    var vp = cam.WorldToViewportPoint(ConversationCamera.Head(who));
+                    Assert.That(vp.x, Is.InRange(0.02f, shots.Frame), $"{to}: {who.name} left of the page");
+                    Assert.That(vp.y, Is.InRange(0.05f, 0.97f), $"{to}: {who.name} in frame");
+                }
+            }
+            other.position = new Vector3(0, 0, 1.4f);
+            shots.Cut(ConversationCamera.Shot.TwoShot);
+            for (var i = 0; i < 90; i++) yield return null;
             var open = cam.transform.position;
             // a wall where the view stood: it turns round or rises, and still looks down on them
             var wall = Made(GameObject.CreatePrimitive(PrimitiveType.Cube));

@@ -987,7 +987,7 @@ export const c9_mouth: MapDef = {
       ]
     },
     rib_box: {
-      name: "Relay Box",
+      name: "Battery Box",
       items: [
         [
           "j_electronics",
@@ -2316,14 +2316,14 @@ export const c9_mouth: MapDef = {
       facing: 2,
       schedule: [
         {
-          from: 6,
-          to: 22,
+          from: 14,
+          to: 6,
           spot: "ward_road",
           activity: "patrol"
         },
         {
-          from: 22,
-          to: 6,
+          from: 6,
+          to: 14,
           spot: "camp_tent_c",
           activity: "sleep"
         }
@@ -2357,14 +2357,14 @@ export const c9_mouth: MapDef = {
       facing: 0,
       schedule: [
         {
-          from: 6,
-          to: 22,
+          from: 14,
+          to: 6,
           spot: "ward_apron",
           activity: "work"
         },
         {
-          from: 22,
-          to: 6,
+          from: 6,
+          to: 14,
           spot: "camp_tent_a",
           activity: "sleep"
         }

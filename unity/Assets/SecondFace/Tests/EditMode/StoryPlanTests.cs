@@ -45,6 +45,49 @@ namespace SecondFace.Tests
             }
         }
 
+        /// <summary>The play tests wait for whoever is asleep and walk for hours, so the clock is never where it was when the story was written
+        /// down: each stretch goes all the same, with those waits and with others put in anywhere.</summary>
+        [TestCase(1), TestCase(2)]
+        public void EveryStretchGoesWhateverTheHour(int story)
+        {
+            ContentFixture.Db();
+            var plan = StoryPlan.Read(File.ReadAllText(PlanPath(story))); var world = Layout(); var not = new List<string>();
+            foreach (var b in plan.Deeds) if (b.Kind != Beat.Wait && b.Minutes < 0 && StoryWalk.Hours(b).Count > 0) not.Add($"{b} hangs on the hour and says none (StoryPlan.Clocked)");
+            for (var seed = 0; seed < 3; seed++)
+                for (var s = 0; s < plan.Stretches.Count; s++)
+                {
+                    var r = new Random(seed); var w = plan.Until(plan.Stretches[s].From, world); var to = s + 1 < plan.Stretches.Count ? plan.Stretches[s + 1].From : plan.Deeds.Count;
+                    void Wait(double minutes) { if (minutes is > 0 and < 1440) w.Do(new Beat { Kind = Beat.Wait, Minutes = minutes }); }
+                    for (var n = plan.Stretches[s].From; n < to && !w.Finished; n++)
+                    {
+                        var b = plan.Deeds[n];
+                        if (seed > 0 && r.Next(3) == 0) Wait(r.Next(20, 420));
+                        if (b.Map != null && b.Kind is not (Beat.Party or Beat.Read or Beat.Go)) w.To(b.Map);
+                        Wait(w.Off(b)); Wait(w.Up(b)); Wait(w.Due(b));
+                        if (!w.Finished && !w.Do(b)) not.Add($"clock {seed}, {n} {b}");
+                    }
+                    if (to == plan.Deeds.Count && !w.Finished) not.Add($"clock {seed}: no end");
+                }
+            Assert.That(not, Is.Empty);
+        }
+
+        /// <summary>Somebody the day brings at an hour of the clock, once the player is in the place, is waited for.</summary>
+        [Test]
+        public void WhoeverTheDayBringsIsWaitedFor()
+        {
+            ContentFixture.Db();
+            var plan = StoryPlan.Read(File.ReadAllText(PlanPath(1))); var world = Layout();
+            var n = plan.Deeds.FindIndex(b => b.Kind == Beat.Talk && b.Id == "npc_ds_05"); var met = plan.Deeds.FindIndex(b => b.Kind == Beat.Talk && b.Id == "npc_ds_01");
+            Assert.That(met, Is.InRange(0, n - 1));
+            var w = plan.Until(met + 1, world);
+            Assert.That(w.To(plan.Deeds[n].Map) && !w.Do(plan.Deeds[n]), Is.True, "not there yet");
+            var due = w.Due(plan.Deeds[n]);
+            Assert.That(due, Is.InRange(1, 1441));
+            w.Do(new Beat { Kind = Beat.Wait, Minutes = due });
+            Assert.That(w.Due(plan.Deeds[n]), Is.Zero);
+            Assert.That(w.Do(plan.Deeds[n]), Is.True, "and there now");
+        }
+
         /// <summary>Writes a plan again (SF_STORY_PLAN: 1, or 2, which need not close what the first does), of the run SF_STORY_RUN (1 to 16),
         /// in <see cref="StoryPlan.PathOf"/>; several minutes. Its stretches have about as many ways to go each.</summary>
         [Test, Explicit("writes the plan the play tests play")]

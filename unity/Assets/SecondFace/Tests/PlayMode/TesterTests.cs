@@ -136,14 +136,16 @@ namespace SecondFace.Tests
             for (var i = 0; i < 400 && !Inv.Overloaded(g.Pc.Inventory, g.Pc.Sheet); i++) Inv.AddItem(g.Pc.Inventory, Inv.MakeItem("j_scrap", 20));
             Assert.That(Inv.Overloaded(g.Pc.Inventory, g.Pc.Sheet), Is.True);
             // (the weight is felt when the time next passes, within a second or so of free walking)
-            var w0 = Now; while (!walk.Laden && Now - w0 < 30f) { PartyTests.Quiet(walk); yield return null; }
-            Assert.That(walk.Laden, Is.True, "too much to carry");
+            // (what the last word of a talk brought, a stall or a table, is put away too: the time waits while it is up)
+            void Free() { PartyTests.Quiet(walk); if (boot.UI.Top != null) boot.UI.CloseAll(); }
+            var w0 = Now; while (!walk.Laden && Now - w0 < 30f) { Free(); yield return null; }
+            Assert.That(walk.Laden, Is.True, $"too much to carry (busy {walk.Busy}, placed {walk.Placed}, a fight {walk.Combat != null && walk.Combat.Active}, a talk {walk.Conversation is { IsOpen: true }}, a page {boot.UI.Top})");
             var from = walk.Walker.transform.position;
             Assert.That(walk.Walker.GoTo(from + walk.Walker.transform.forward * 6f) || walk.Walker.GoTo(from - walk.Walker.transform.forward * 6f), Is.True, "somewhere to go");
             yield return new WaitForSecondsRealtime(3f);
             Assert.That(Vector3.Distance(from, walk.Walker.transform.position), Is.GreaterThan(1f), "laden, and walking");
             g.Pc.Inventory.Items.RemoveAll(i => i.Def == "j_scrap");
-            w0 = Now; while (walk.Laden && Now - w0 < 30f) { PartyTests.Quiet(walk); yield return null; }
+            w0 = Now; while (walk.Laden && Now - w0 < 30f) { Free(); yield return null; }
             Assert.That(walk.Laden, Is.False, "put down");
 
             // sent where there is no world: they stay on the ground, inside it

@@ -142,6 +142,74 @@ namespace SecondFace.Tests
             PageChecks.Hold();
         }
 
+        /// <summary>The fight's screen with a crowd in it: the turn order at the top, up to the compass, over nothing that is there to be
+        /// read; every button's words inside it, on or off; no name over another name or under the order, and the one acting's always
+        /// there (`ui_combat_crowd_*`).</summary>
+        [UnityTest, Timeout(600000)]
+        public IEnumerator AFightWithACrowdStaysReadable()
+        {
+            UiTests.Content();
+            foreach (var (width, text) in Shapes)
+                foreach (var many in new[] { 9, 16 })
+                {
+                    var shape = $"{width}_{text}_{many}";
+                    Up(width, text);
+                    var walk = new Hud(_ui);
+                    walk.Actions(() => { }, () => { }, () => { }, () => { }, () => { });
+                    walk.Show(new HudState { Place = "Exit Fourteen", Day = 3, Clock = "21:10", Quest = "Water rights", Objective = "Ask at the water tower who weighs the ration, or read the book there while nobody looks", Party = { new HudMember { Name = "Ash", Hp = 30, MaxHp = 40, Leader = true } } });
+                    walk.Menu(() => { });
+                    var hud = new CombatHud(_ui);
+                    yield return Frames(2);
+                    Assert.That(walk.Objective.worldBound.height, Is.GreaterThan(20f), "before it");
+                    walk.Fighting(true);
+                    hud.Status("AP 7/7", "Ash hits Rust Dog (Badger) for 8.\nYour turn. 7 AP.");
+                    hud.Pips(7, 7, 0);
+                    hud.Mine(true);
+                    hud.Actions(new List<CombatAction>
+                    {
+                        new("stance", true, 0, "0 AP"), new("throw", false, 0, Strings.Get("combat.none")), new("swap", false, 1, "1 AP"), new("heal", false, 2, Strings.Get("combat.none")),
+                        new("undo", true, 0, Strings.Get("combat.undo.note.ready")), new("reload", false, 2, "2 AP"), new("overwatch", true, 5, Strings.Get("combat.hold.ends_turn")), new("end_turn", true, 0, Strings.Get("combat.end_turn.ap_left", 7)),
+                    });
+                    var names = new[] { "Ash", "Rust Dog (Badger)", "Rust Dog (Lute)", "Dog-mother Perpetua", "Kessler", "Rust Dog (Sprat)", "Anil", "Nam" };
+                    var fighters = Enumerable.Range(0, many).Select(i => new CombatHud.Fighter
+                    {
+                        Name = names[i % names.Length], Initials = CombatHud.InitialsOf(names[i % names.Length]), Hostile = i > 0, Player = i == 0, Current = i == 3, Hp = 20, MaxHp = 30,
+                        // (a knot of them round one spot, and two high up, where the order is)
+                        Over = i < 2 ? new Vector3(200f + 60f * i, 70f, 0f) : new Vector3(700f + 34f * (i % 5), 330f + 9f * i, 0f),
+                    }).ToList();
+                    for (var i = 0; i < 4; i++) { hud.Frame(fighters, many, p => new Vector2(p.x, p.y)); yield return null; }
+                    UiTests.Save(_rt, "ui_combat_crowd_" + shape);
+
+                    Assert.That(walk.Objective.resolvedStyle.display == DisplayStyle.None || walk.Objective.worldBound.height < 1f || float.IsNaN(walk.Objective.worldBound.height) || walk.Objective.parent.resolvedStyle.display == DisplayStyle.None, Is.True, shape + ": the objective gives way");
+                    Assert.That(CombatHud.InitialsOf("Rust Dog (Badger)"), Is.EqualTo("RB")); Assert.That(CombatHud.InitialsOf("Nam"), Is.EqualTo("Na"));
+                    var first = hud.Root.Q("combat-chip-0").worldBound; var last = hud.Root.Q("combat-chip-" + (many - 1)).worldBound;
+                    Assert.That(first.xMin, Is.GreaterThanOrEqualTo(hud.Root.worldBound.xMin + _ui.Insets.x - 0.5f), shape + ": the order inside the cutout");
+                    if (width >= 1600 || many <= 9) Assert.That(last.xMax, Is.LessThanOrEqualTo(walk.Compass.worldBound.xMin + 0.5f), shape + ": and short of the compass");
+                    var over = hud.NamesOverHeads();
+                    Assert.That(over.Select(n => n.Name), Does.Contain("Perpetua").Or.Contain("Dog-mother Perpetua"), shape + ": the one acting is named");
+                    Assert.That(over.Any(n => n.Name.Contains("(")), Is.False, "by the name they go by");
+                    var strip = Rect.MinMaxRect(first.xMin, first.yMin, last.xMax, Mathf.Max(first.yMax, last.yMax));
+                    for (var i = 0; i < over.Count; i++)
+                    {
+                        Assert.That(over[i].At.Overlaps(strip), Is.False, $"{shape}: {over[i].Name} under the order");
+                        for (var j = i + 1; j < over.Count; j++) Assert.That(over[i].At.Overlaps(over[j].At), Is.False, $"{shape}: {over[i].Name} over {over[j].Name}");
+                    }
+                    var buttons = hud.Root.Q("combat-buttons");
+                    Assert.That(Cut(buttons), Is.Empty, shape + ": every word whole");
+                    foreach (var id in CombatHud.ActionIds)
+                    {
+                        var b = hud.ActionButton(id); var at = b.worldBound;
+                        Assert.That(b.resolvedStyle.backgroundColor.grayscale, Is.LessThan(0.3f), $"{shape} {id}: a dark plate, on or off");
+                        foreach (var l in b.Query<Label>().ToList())
+                            if (l.resolvedStyle.display == DisplayStyle.Flex && !string.IsNullOrEmpty(l.text))
+                                Assert.That(l.worldBound.xMin >= at.xMin - 0.5f && l.worldBound.xMax <= at.xMax + 0.5f && l.worldBound.yMin >= at.yMin - 0.5f && l.worldBound.yMax <= at.yMax + 0.5f, Is.True, $"{shape} {id}: '{l.text}' inside its button");
+                    }
+                    Assert.That(buttons.worldBound.xMin, Is.GreaterThan(walk.Party.worldBound.xMax), shape + ": clear of the party");
+                    Assert.That(buttons.worldBound.Overlaps(hud.Root.Q("combat-plate").worldBound), Is.False, shape + ": and of the plate over them");
+                }
+            PageChecks.Hold();
+        }
+
         [UnityTest, Timeout(600000)]
         public IEnumerator TheCharacterPageSaysWhatIsInThemAndWhatTheirDriftRisks()
         {
@@ -223,6 +291,10 @@ namespace SecondFace.Tests
                     Assert.That(b.height, Is.GreaterThanOrEqualTo(79f), ids[i]);
                     Assert.That(b.xMin >= all.xMin + ins.x - 0.5f && b.xMax <= all.xMax - ins.z + 0.5f && b.yMin >= all.yMin + ins.y - 0.5f && b.yMax <= all.yMax - ins.w + 0.5f, Is.True, $"{ids[i]} inside the safe area ({b})");
                     for (var j = 0; j < i; j++) Assert.That(Vector2.Distance(b.center, radial.VerbButton(ids[j]).worldBound.center), Is.GreaterThanOrEqualTo(RadialMenu.Button), $"{ids[i]} on {ids[j]}");
+                    // (its words stand in it, whole, and on nobody else's)
+                    var words = radial.VerbButton(ids[i]).Query<Label>().ToList();
+                    foreach (var l in words) Assert.That(l.worldBound.xMin >= b.xMin - 4f && l.worldBound.xMax <= b.xMax + 4f && l.worldBound.yMin >= b.yMin - 1f && l.worldBound.yMax <= b.yMax + 1f, Is.True, $"{width} {text} {ids[i]}: \"{l.text}\" {l.worldBound} in {b}");
+                    Assert.That(Cut(radial.VerbButton(ids[i])), Is.Empty, $"{width} {text} {ids[i]}");
                 }
                 radial.Close();
                 yield return Frames(2);
