@@ -4491,6 +4491,26 @@ MonoBehaviour:
     m_Key: loot.torn
     m_Metadata:
       m_Items: []
+  - m_Id: 6961751300358630
+    m_Key: combat.none
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358631
+    m_Key: combat.undo.note.ready
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358632
+    m_Key: combat.undo.note.seen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358633
+    m_Key: combat.undo.note.shot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358634
+    m_Key: combat.undo.note.late
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

@@ -394,7 +394,7 @@ knock = {
         'dace_crate': {'name': 'Dace\'s Crate', 'items': [['j_scrap', 1], ['c_dirtywater', 1]], 'lock': 20},
         'rib_locker': {'name': 'Relay Locker', 'items': [['j_electronics', 1], ['j_wiring', 2]], 'lock': 20},
         'rib_crate': {'name': 'Relay Crate', 'items': [['j_scrap', 3], ['j_glass', 1], ['c_tin', 1]]},
-        'rib_box': {'name': 'Relay Box', 'items': [['j_electronics', 2], ['j_fuel', 1]], 'lock': 35},
+        'rib_box': {'name': 'Battery Box', 'items': [['j_electronics', 2], ['j_fuel', 1]], 'lock': 35},
         'home_crate': {'name': 'Household Crate', 'items': [['c_dirtywater', 1], ['j_hide', 1]]},
     },
     'spots': {
