@@ -560,6 +560,10 @@ describe('the Sallow, once the road has turned home', () => {
     ends(p, 'q_a3_table', 'away');
     expect(sees('shale', 'd_sh_nell', p)).toMatch(/done my hair/);
     expect(() => say(p, 'shale', 'd_sq_lew')).toThrow(/nobody to speak to/);
+
+    // guns drawn on the Dogs: there is nobody left to marry into, and the notebook says so
+    p = start({ flags: HOME }); pegs(p); p.g.flags.rustdogs_hostile = true; p.q.update();
+    expect(p.g.world.quests.q_a3_table).toMatchObject({ status: 'failed', stage: 'over' }); reached.add('q_a3_table/over');
   });
 
   const bag = (p: Play) => {

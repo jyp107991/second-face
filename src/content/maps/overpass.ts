@@ -800,6 +800,11 @@ export const overpass: MapDef = {
           },
           {
             not: {
+              dead: "npc_rd_05"
+            }
+          },
+          {
+            not: {
               flag: "a3_table",
               eq: "away"
             }
