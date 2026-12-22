@@ -1485,10 +1485,11 @@ export const ds_stilts: MapDef = {
       },
       talk: "d_ds_x_fisher",
       barks: [
-        "Mind the boards by the Greta. Rotten since the spring.",
-        "Mackerel tastes of the rig. Eat it anyway.",
-        "Slack at four. The city's table says.",
-        "Somebody fell off the Gut last week. Somebody always does."
+        "Mind the boards.",
+        "Slack water at four.",
+        "Mackerel! It only tastes a bit.",
+        "Tie that off.",
+        "Who's taken my knife?"
       ]
     },
     {
@@ -1518,9 +1519,10 @@ export const ds_stilts: MapDef = {
       },
       talk: "d_ds_x_fisher",
       barks: [
-        "Twine's dearer than the fish now.",
-        "Lua hasn't mended a net since. Who would.",
-        "Hold the end. No, the end."
+        "Twine's dearer than the fish.",
+        "Hold the end. No. The end.",
+        "That's a good knot. Who did that?",
+        "There's more hole than net."
       ]
     },
     {
@@ -1547,9 +1549,10 @@ export const ds_stilts: MapDef = {
       },
       talk: "d_ds_x_fisher",
       barks: [
-        "What the water wrecks, the water gives. That's the Book.",
-        "Salt. Sacks of it. Dry, some of it.",
-        "Two of the barge crew drowned. Guild men. Still men."
+        "The water wrecks. The water gives.",
+        "It's dry! This one's dry!",
+        "Heave it up. Mind your back.",
+        "Leave that one. Leave it."
       ]
     },
     {
@@ -1581,9 +1584,10 @@ export const ds_stilts: MapDef = {
       },
       talk: "d_ds_x_fisher",
       barks: [
-        "Out on the ebb. Same as my mother.",
-        "You can see the lamp posts from here at low water.",
-        "Don't swim under the Gut. Not now."
+        "Don't swim under there.",
+        "Out on the ebb.",
+        "You can see the lamp posts.",
+        "I felt that. Did you feel that?"
       ]
     },
     {
@@ -1612,9 +1616,10 @@ export const ds_stilts: MapDef = {
       },
       talk: "d_ds_x_fisher",
       barks: [
-        "Oona's got the Book open. Somebody's in trouble.",
-        "Page nine. Always page nine with her.",
-        "The guild pays the anchorage. The widows eat. Don't say it louder."
+        "She's got the Book open.",
+        "Shift up. I've been standing all day.",
+        "He's not back yet.",
+        "Fish again. What did you expect?"
       ]
     },
     {
@@ -1642,9 +1647,10 @@ export const ds_stilts: MapDef = {
       },
       talk: "d_ds_x_fisher",
       barks: [
-        "Tide boat's at six, if Mele's sober. She's always sober.",
-        "Salt up from the city again. Dearer.",
-        "Rigs folk in on the launch. Smell them before you see them."
+        "Tide boat's at six.",
+        "Smell that? That's the rigs.",
+        "Mind the rope!",
+        "Salt's up again."
       ]
     }
   ],

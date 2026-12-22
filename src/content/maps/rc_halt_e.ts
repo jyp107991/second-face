@@ -467,9 +467,10 @@ export const rc_halt_e: MapDef = {
         "platform_sit"
       ],
       barks: [
-        "Forty-five of us when the stops were stops.",
-        "The through goes by at two. You can set your teeth by it.",
-        "Nobody buys water from a halt nobody stops at."
+        "There used to be a queue.",
+        "Set your teeth by it.",
+        "Sweep up. Somebody might come.",
+        "Water! Clean water! Oh, well."
       ]
     }
   ],

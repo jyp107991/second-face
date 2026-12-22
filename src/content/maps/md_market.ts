@@ -1335,11 +1335,12 @@ export const md_market: MapDef = {
         to: 24
       },
       barks: [
-        "Half-Price pays half. That's the name.",
-        "Don't buy chrome from a box you can't open.",
-        "The kiosk said my name. It said my dead name.",
-        "The Precinct drinks what we don't.",
-        "Wardens count the market twice a day and never like the answer."
+        "Never buy a box you can't open.",
+        "Half pays half. That's the name.",
+        "Mind your backs!",
+        "I saw that cheaper yesterday.",
+        "Feel the weight of that.",
+        "That was three when I got here."
       ]
     },
     {
@@ -1363,8 +1364,10 @@ export const md_market: MapDef = {
         "square_sit"
       ],
       barks: [
-        "Point eight. For us it's point six.",
-        "The dial's theirs. The thirst's ours."
+        "Mind my bucket.",
+        "How many's in front?",
+        "The thirst's ours. The dial's theirs.",
+        "Forty of us. I've counted."
       ]
     },
     {
@@ -1390,8 +1393,10 @@ export const md_market: MapDef = {
         to: 23
       },
       barks: [
-        "Auntie Wen's. Two Tolls, a bowl. Three, with meat; don't ask which.",
-        "Best gossip in Meridian is in this queue."
+        "Two for a bowl. Three with meat.",
+        "Don't ask what's in it.",
+        "She knows. She always knows.",
+        "Did you hear who's dead?"
       ]
     }
   ],

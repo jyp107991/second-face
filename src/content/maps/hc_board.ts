@@ -734,11 +734,11 @@ export const hc_board: MapDef = {
         "hall_lean"
       ],
       barks: [
-        "Renewed last week. One feels thirty.",
-        "The designate. Do not stare; it is rude, and the designate is armed.",
-        "We were young at the old lodge. We are young here.",
-        "Soto wants to buy the future. The Chair would rather it were handed to him.",
-        "Nobody has to decide anything tonight."
+        "One feels thirty.",
+        "Is that the same waiter?",
+        "We were young here. We still are.",
+        "Don't stare. It's armed.",
+        "More light on the left, please."
       ]
     }
   ],

@@ -3103,10 +3103,10 @@ export const md_spire: MapDef = {
         to: 21
       },
       barks: [
-        "The steps reopen R49. It says so on the board.",
-        "Don't stand on the scaffold. They count the planks.",
-        "My sister had a case. Eleven times called. Then they stopped calling.",
-        "Ninety-one floors. Nobody's been to the top that came down to say."
+        "Don't stand near the scaffold.",
+        "They open in R49. It says so.",
+        "Keep to the left of the steps.",
+        "I've got a slip. I've got two."
       ]
     },
     {
@@ -3134,9 +3134,10 @@ export const md_spire: MapDef = {
         to: 18
       },
       barks: [
-        "Case four hundred and something. They said today.",
-        "It reads everything. Bring everything.",
-        "Nobody speaks for you unless you bring them."
+        "Did they say a number?",
+        "Bring everything. It reads everything.",
+        "I said I'd be home by dinner.",
+        "What do I do with my hands?"
       ]
     },
     {
@@ -3161,8 +3162,10 @@ export const md_spire: MapDef = {
         to: 19
       },
       barks: [
-        "Slip first. Then the index. Then wait.",
-        "Ninety-one landings. I've been to the fortieth."
+        "Slip first. Then the index.",
+        "Ninety-one landings.",
+        "Did you put that back?",
+        "Shh. It's filing."
       ]
     },
     {
@@ -3186,8 +3189,10 @@ export const md_spire: MapDef = {
         to: 19
       },
       barks: [
-        "R30 works. On schedule.",
-        "Every stone numbered. Every stone back where it was."
+        "Every stone has a number.",
+        "Left a bit. Left. Other left.",
+        "On schedule. So they tell me.",
+        "Mind out below!"
       ]
     },
     {
@@ -3212,8 +3217,10 @@ export const md_spire: MapDef = {
         to: 24
       },
       barks: [
-        "Papers.",
-        "The steps are closed. The works say so."
+        "The steps are closed.",
+        "Mind the works.",
+        "Nobody up there but dust.",
+        "Stand back from the rope."
       ]
     }
   ],

@@ -679,9 +679,10 @@ export const md_stacks_roof: MapDef = {
         to: 21
       },
       barks: [
-        "Beds are dry by noon. Tank's full by six. Do the sum.",
-        "Twelve pumps at two. I hear it through the floor.",
-        "Mama Deel grew tomatoes up here the year I was born."
+        "Bring up some dirt, next time.",
+        "Come on, then. Come on, my beauty.",
+        "Mind that cane.",
+        "It leaned. I saw it lean."
       ]
     },
     {
@@ -707,8 +708,10 @@ export const md_stacks_roof: MapDef = {
         to: 24
       },
       barks: [
-        "Trays don't need dirt. Trays need the tank.",
-        "Latch comes Thursdays. Don't talk to Latch."
+        "Eleven. Eleven. Eleven.",
+        "It's Thursday. Look busy.",
+        "Mind the pipes, there.",
+        "Whose is this tomato?"
       ]
     },
     {
@@ -731,8 +734,10 @@ export const md_stacks_roof: MapDef = {
         "edge_view"
       ],
       barks: [
-        "Best view in Meridian and nobody comes up for it.",
-        "You can see the Sink from here if you know where it isn't."
+        "Best view in Meridian.",
+        "Hold on to your hat.",
+        "There! That's our window.",
+        "It's all down, from here."
       ]
     }
   ],

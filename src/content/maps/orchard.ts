@@ -618,7 +618,13 @@ export const orchard: MapDef = {
       hours: {
         from: 6,
         to: 18
-      }
+      },
+      barks: [
+        "They're coming on. Look at that.",
+        "Gently. It'll bruise.",
+        "Mind the roots, there.",
+        "Who's been at the ladder?"
+      ]
     }
   ],
   ambience: {

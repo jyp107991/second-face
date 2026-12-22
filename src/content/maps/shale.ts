@@ -2397,7 +2397,14 @@ export const shale: MapDef = {
       hours: {
         from: 7,
         to: 19
-      }
+      },
+      barks: [
+        "Mind the trough!",
+        "That wind's getting up.",
+        "Who's left this gate?",
+        "Leather, and it's drying already.",
+        "Morning. If you can call it that."
+      ]
     },
     {
       count: 2,
@@ -2420,8 +2427,9 @@ export const shale: MapDef = {
       },
       barks: [
         "Race you to the pumps!",
-        "Mam says the Dogs eat kids.",
-        "Did you see the kite?"
+        "Did you see the kite?",
+        "That's my stick!",
+        "Mam said five more minutes."
       ]
     },
     {
@@ -2438,7 +2446,13 @@ export const shale: MapDef = {
       hours: {
         from: 6,
         to: 21
-      }
+      },
+      barks: [
+        "Look up. It's all still there.",
+        "The sky keeps no books.",
+        "There's soup, if anybody wants it.",
+        "Mind how you go, friend."
+      ]
     },
     {
       count: 3,
@@ -2459,8 +2473,10 @@ export const shale: MapDef = {
         to: 2
       },
       barks: [
-        "Mags waters it. Everyone knows.",
-        "One more and then home."
+        "One more, and then home.",
+        "He never said that. Did he?",
+        "Whose round is it?",
+        "It's not the drink, it's the walk."
       ]
     }
   ],

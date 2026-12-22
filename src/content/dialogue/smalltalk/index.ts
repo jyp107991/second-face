@@ -2,6 +2,7 @@ import type { DialogueDef } from '../../../engine/dialogue/dialogue';
 import { NINEBRIDGE, OPENFIELD, SUMP } from './glass';
 import { KNOCK } from './knock';
 import { MARKET, PRECINCT, SINK } from './meridian';
+import { LANTERN, NINE, ROOFTOP, STACKS } from './meridian_ii';
 import { OVERPASS, ORCHARD, SALTPAN, TOLLHOUSE, WHEEL, WINDPUMPS } from './sallow';
 import { SHALE } from './shale';
 
@@ -9,5 +10,5 @@ import { SHALE } from './shale';
 export const SMALLTALK_DIALOGUES: DialogueDef[] = [
   ...KNOCK, ...SHALE, ...OVERPASS, ...TOLLHOUSE, ...WINDPUMPS, ...SALTPAN, ...ORCHARD, ...WHEEL,
   ...NINEBRIDGE, ...OPENFIELD, ...SUMP,
-  ...PRECINCT, ...MARKET, ...SINK,
+  ...PRECINCT, ...MARKET, ...SINK, ...LANTERN, ...STACKS, ...NINE, ...ROOFTOP,
 ];

@@ -1029,10 +1029,10 @@ export const an_spindle: MapDef = {
       },
       barks: [
         "Names on the board before you go.",
-        "Glass cuts boots. Glass cuts everything.",
-        "If the flag goes up, you go in. No arguing with a kite.",
-        "Hester weighs fair. Hester weighs everything.",
-        "Iodine first, then the glass. Not the other way."
+        "Glass cuts boots.",
+        "Iodine first. Then the glass.",
+        "Watch the flag.",
+        "Never argue with a kite."
       ]
     },
     {
@@ -1057,9 +1057,10 @@ export const an_spindle: MapDef = {
         "hester_board"
       ],
       barks: [
-        "Four names not ticked. Four.",
-        "Don't touch his hound. It doesn't like hands.",
-        "Kelso's shut. Hester says."
+        "Is that somebody? No. It's glass.",
+        "Don't put your hand on that.",
+        "They'll be back. They'll be back.",
+        "It sings, when it gets dark."
       ]
     }
   ],

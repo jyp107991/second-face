@@ -1459,10 +1459,10 @@ export const md_sink: MapDef = {
         "shelf_sit"
       ],
       barks: [
-        "Line's a hand higher this year.",
-        "Pumps run for the Precinct. We run for the stairs.",
-        "Ocho's free. Ocho's always free. Don't ask what it costs him.",
-        "Don't go east on the walk. The Pale don't like faces."
+        "Mind the third board.",
+        "Listen. That's the pump.",
+        "Nothing dries. Nothing ever dries.",
+        "East? No. Not east."
       ]
     },
     {
@@ -1489,8 +1489,9 @@ export const md_sink: MapDef = {
       ],
       barks: [
         "Sit. The queue sits.",
-        "Teng buys. Teng buys anything that was ever warm.",
-        "Spring's coming up the stair this year, you watch."
+        "Is it me? Am I next?",
+        "Put your hand up. Keep it up.",
+        "You get used to the smell."
       ]
     },
     {
@@ -1513,8 +1514,10 @@ export const md_sink: MapDef = {
         "walk_e"
       ],
       barks: [
-        "Mind the third board.",
-        "Water's warm. That's the worst of it."
+        "It's warm. That's the worst of it.",
+        "Hold the rail. What rail?",
+        "Somebody's lost a shoe.",
+        "One, two. One, two."
       ]
     }
   ],

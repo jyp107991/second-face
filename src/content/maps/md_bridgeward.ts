@@ -1343,11 +1343,11 @@ export const md_bridgeward: MapDef = {
         "chop_work"
       ],
       barks: [
-        "Toll's five to stand on a bridge that goes nowhere.",
-        "Three paints on the wall. Mine's under all of them.",
-        "The girl at the tower said my name yesterday. I've never met her.",
-        "Rustmouths take for the Crown. Gilt take for the Gilt. Pale take what you've got two of.",
-        "The Dogs had the garage. Then the Rustmouths had the bridge. Then the Dogs had the Sallow."
+        "Don't look at the wall too long.",
+        "Five, to stand on that?",
+        "Which paint is it today?",
+        "Walk like you live here.",
+        "That bulb's been out a year."
       ]
     },
     {
@@ -1370,7 +1370,9 @@ export const md_bridgeward: MapDef = {
       ],
       barks: [
         "Haul's weighed Fridays.",
-        "Boss says the Crown pays by the car. The Crown doesn't know what a car is."
+        "Mind the sling!",
+        "Lift with your legs. My legs?",
+        "That was a good car, once."
       ]
     },
     {
@@ -1392,8 +1394,10 @@ export const md_bridgeward: MapDef = {
         "tower_fire"
       ],
       barks: [
-        "Listen. There \u2014 under the hiss.",
-        "She says true things. That's the trouble with her."
+        "Listen. There. Under the hiss.",
+        "That was my name. I swear it.",
+        "Don't touch the dial.",
+        "Quiet. She breathes in, first."
       ]
     }
   ],

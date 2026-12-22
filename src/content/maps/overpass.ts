@@ -917,7 +917,14 @@ export const overpass: MapDef = {
         y: 17,
         w: 22,
         h: 10
-      }
+      },
+      barks: [
+        "Keep that fire low.",
+        "Who's on the rail?",
+        "That's my blanket. That is mine.",
+        "That's an engine. No. No, it isn't.",
+        "Beans. It's always beans."
+      ]
     }
   ],
   ambience: {

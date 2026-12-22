@@ -3025,10 +3025,11 @@ export const openfield: MapDef = {
         to: 19
       },
       barks: [
-        "Every third row. We pull it and it comes back.",
-        "The sky keeps no books.",
-        "Don't drink from the north trough; the Elder says.",
-        "Sing or don't. The soil doesn't mind."
+        "Mind your feet. There's glass.",
+        "More for the bucket.",
+        "Sing or don't. The beans don't mind.",
+        "Who's got the good hoe?",
+        "It'll be cooler in an hour."
       ]
     },
     {
@@ -3059,9 +3060,10 @@ export const openfield: MapDef = {
         to: 20
       },
       barks: [
-        "Are you from the bridge? Did you see the planks?",
-        "Petra says don't talk to strangers. You're a stranger.",
-        "I can sing the whole sky-song. All of it."
+        "I can see the planks from here!",
+        "You're standing on a bean.",
+        "I counted nine lizards.",
+        "It's my go with the bucket!"
       ]
     },
     {
@@ -3082,8 +3084,10 @@ export const openfield: MapDef = {
         "camp_fire"
       ],
       barks: [
-        "They feed us first. First! Nobody ever fed us first.",
-        "Came from the Sump. Don't go to the Sump."
+        "They fed us first. First!",
+        "Is that bread?",
+        "I could sleep standing up.",
+        "Take your boots off. Nobody'll take them."
       ]
     }
   ],

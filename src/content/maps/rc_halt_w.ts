@@ -758,9 +758,10 @@ export const rc_halt_w: MapDef = {
         "south_pair_b"
       ],
       barks: [
-        "The through doesn't stop. Didn't blow, even.",
-        "Length money. Ask the guild where it went.",
-        "Bread's dear this week. Everything's dear."
+        "The through doesn't stop.",
+        "Bread's dear this week.",
+        "Put the flag up. Go on.",
+        "It might stop. You never know."
       ]
     },
     {
@@ -781,8 +782,10 @@ export const rc_halt_w: MapDef = {
         "platform_lean"
       ],
       barks: [
-        "Flag's up if you want the seven o'clock.",
-        "Openfield's a day south. They feed you if you dig."
+        "Is that smoke? Or is it dust?",
+        "Openfield's a day. They feed you.",
+        "My ticket says today.",
+        "I walked it, once."
       ]
     }
   ],
