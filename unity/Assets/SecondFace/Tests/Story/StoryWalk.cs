@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Newtonsoft.Json.Linq;
 using SecondFace.Core;
+using SecondFace.Core.Combat;
 using SecondFace.Core.Content;
 using SecondFace.Core.Dialogue;
 using SecondFace.Core.Inventory;
@@ -21,8 +22,10 @@ namespace SecondFace.Tests
     /// they can, fights what turns on them (and wins), spends what they learn, until the closing pages are done. Everything they
     /// decide is by chance from a seed; everything that happens is content and rules. It says where the experience comes from, how much
     /// there is to read and do, and where a story stops.
+    /// <para>What it did is kept as it goes (<see cref="Beats"/>), and the same can be done again from a saved state, step by step
+    /// (<see cref="StoryPlan"/>): the play tests take a story up from there in the game itself and hold the two against each other.</para>
     /// </summary>
-    public sealed class StoryWalk
+    public sealed partial class StoryWalk
     {
         /// <summary>The story's points, by the quests' own acts, and what has been gained by each.</summary>
         /// <summary>The level each place was first come to at.</summary>
@@ -55,9 +58,12 @@ namespace SecondFace.Tests
             public override void Event(string name, JToken data) => _w._asked.Enqueue((name, data));
         }
 
-        public StoryWalk(int seed, JObject build)
+        /// <param name="world">The open world's places: one gets about then as in the game (<see cref="To"/>). Null: the roads and the ways out of
+        /// wherever one has been, near enough for the pacing.</param>
+        public StoryWalk(int seed, JObject build, WorldLayout world = null)
         {
-            Fixture();
+            _world = world;
+            Jobs.Register(States.NewGame("shale", 1, 1));   // (the content is loaded: the caller's part)
             _r = new Random(seed); _rng = new Rng((uint)seed * 7919 + 3);
             G = States.NewGame("cistern9", 1, 1); G.RngState = (uint)seed * 104729 + 1;
             foreach (var a in ((JObject)build["attrs"]).Properties()) G.Pc.Sheet.BaseAttrs[a.Name] = (int)a.Value;
@@ -70,8 +76,6 @@ namespace SecondFace.Tests
             G.Pc.Inventory.Tolls = 20; G.Minutes = 7 * 60; G.World.KnownLocations.Add("cistern9"); G.World.KnownLocations.Add("shale");
             Q.QuestStart("q_ch1_knock");
         }
-
-        private static void Fixture() { ContentFixture.Db(); Jobs.Register(States.NewGame("shale", 1, 1)); }
 
         // ---- going about
 
@@ -88,13 +92,12 @@ namespace SecondFace.Tests
                 foreach (var (place, map) in Reachable(idle > 0))
                 {
                     if (Finished || Steps >= maxSteps) return;
-                    if (map != Here.Map(G)) Arrive(place, map);
+                    if (map != Here.Map(G)) { if (_world == null) Arrive(place, map); else if (!To(map)) continue; }
                     // (taken somewhere by what was said or stepped on: there first)
-                    for (var hops = 0; hops < 12 && !Finished; hops++) { var at = Here.Map(G); Look(); if (idle > 0 && !Finished && Here.Map(G) == at) { G.Minutes += 60 * 11; Settle(); Look(); } G.Minutes += 60 * 3; if (Here.Map(G) == at) break; }
+                    for (var hops = 0; hops < 12 && !Finished; hops++) { var at = Here.Map(G); Look(); if (idle > 0 && !Finished && Here.Map(G) == at) { Wait(60 * 11); Look(); } Lapse(60 * 3); if (Here.Map(G) == at) break; }
                 }
                 // (a night here and there: some things are only there after dark)
-                G.Minutes += 60 * (5 + _r.Next(9));
-                Settle();
+                Wait(60 * (5 + _r.Next(9)));
                 if (Fingerprint() == before) { if (++idle >= 6) { Stopped = "nothing left to do"; return; } } else idle = 0;
             }
             if (!Finished) Stopped = "too long";
@@ -107,6 +110,8 @@ namespace SecondFace.Tests
         /// place one knows to whatever is at its end.</summary>
         private List<(string Place, string Map)> Reachable(bool far)
         {
+            if (_world != null && far && Down() is { } off) { G.World.KnownLocations.Add(off); Walked.Add(off); Note(new Beat { Kind = Beat.Far, Place = off }); }
+            if (_world != null) return Ways().OrderBy(m => m == Here.Map(G) ? 0 : 1).ThenBy(_ => _r.Next()).Select(m => (Holds(m), m)).ToList();
             var l = new List<(string Place, string Map)> { (G.LocationId, Here.Map(G)) };
             void Add(string place, string map) { if (map != null && Registry.Maps.ContainsKey(map) && !l.Any(x => x.Map == map)) l.Add((place, map)); }
             foreach (var m in Registry.Maps.Values)
@@ -119,11 +124,18 @@ namespace SecondFace.Tests
                 foreach (var p in Registry.WorldMap.Locations.Values) if (Journey.Known(G, p.Id)) Add(p.Id, p.Map);
                 if (far)
                 {
-                    var ends = Registry.WorldMap.Routes.SelectMany(r => new[] { (r.A, r.B), (r.B, r.A) }).Where(r => Journey.Known(G, r.Item1) && !Journey.Known(G, r.Item2)).Select(r => r.Item2).Distinct().OrderBy(x => x, StringComparer.Ordinal).ToList();
-                    if (ends.Count > 0 && Registry.WorldMap.Locations.TryGetValue(ends[_r.Next(ends.Count)], out var p)) { G.World.KnownLocations.Add(p.Id); Walked.Add(p.Id); Add(p.Id, p.Map); }
+                    if (Down() is { } end) { var p = Registry.WorldMap.Locations[end]; G.World.KnownLocations.Add(p.Id); Walked.Add(p.Id); Add(p.Id, p.Map); }
                 }
             }
             return l.OrderBy(m => m == l[0] ? 0 : 1).ThenBy(_ => _r.Next()).ToList();
+        }
+
+        /// <summary>What is at the end of a road from a place one knows, and is not known itself (null: nothing is, or nobody goes on the road yet).</summary>
+        private string Down()
+        {
+            if (!G.Flags.ContainsKey("kn_free_to_leave")) return null;
+            var ends = Registry.WorldMap.Routes.SelectMany(r => new[] { (r.A, r.B), (r.B, r.A) }).Where(r => Journey.Known(G, r.Item1) && !Journey.Known(G, r.Item2)).Select(r => r.Item2).Distinct().OrderBy(x => x, StringComparer.Ordinal).ToList();
+            return ends.Count > 0 && Registry.WorldMap.Locations.TryGetValue(ends[_r.Next(ends.Count)], out var p) ? p.Id : null;
         }
 
         /// <summary>The places come to only by walking down a road to its end, told of by nobody.</summary>
@@ -131,8 +143,9 @@ namespace SecondFace.Tests
 
         private static readonly Dictionary<string, string> Places = new();
         /// <summary>The place of the open world a map belongs to (the world's own, a city's site, or its town's).</summary>
-        private static string PlaceOf(string map)
+        private string PlaceOf(string map)
         {
+            if (_world != null) return Holds(map);
             if (Places.TryGetValue(map, out var p)) return p;
             var loc = Registry.WorldMap.Locations.Values.FirstOrDefault(l => l.Map == map) ?? (map.StartsWith("md_") ? null : Registry.WorldMap.Locations.Values.FirstOrDefault(l => l.Settlement != null && l.Settlement == Registry.Maps[map].Settlement));
             return Places[map] = loc?.Id ?? (map.StartsWith("md_") ? "site_" + map : map);
@@ -143,9 +156,10 @@ namespace SecondFace.Tests
             if (G.LocationId != place) Now.Journeys++;
             Here.Enter(G, place, map); if (!G.World.KnownLocations.Contains(place)) G.World.KnownLocations.Add(place);
             if (!G.Flags.ContainsKey("visited_" + map)) { Now.Places++; Arrived[map] = G.Pc.Sheet.Level; }
-            G.Flags["visited_" + map] = true; G.Flags["visited_" + place] = true;
+            if (_world == null) { G.Flags["visited_" + map] = true; G.Flags["visited_" + place] = true; }
+            else if (PlaceCells.For(map) != null) Discoveries.Visit(G, Q, map); else Discoveries.Visit(G, Q, map, place);
             if (map is not ("cistern9" or "c9_mouth") && !G.Flags.ContainsKey("c9_left")) G.Flags["c9_left"] = true;
-            Trail.Add(map); LastRound.Add("> " + map);
+            Trail.Add(map); LastRound.Add("> " + map); Note(new Beat { Kind = Beat.Go, Place = place, Map = map });
             Settle();
         }
 
@@ -173,13 +187,15 @@ namespace SecondFace.Tests
                 var (name, data) = _asked.Dequeue();
                 switch (name)
                 {
-                    case "goto": if ((string)data?["location"] is string to && Registry.Maps.ContainsKey(to) && to != Here.Map(G)) { Arrive(PlaceOf(to), to); Look(false); } break;
-                    case "dialogue": case "reverie": if ((string)data?["tree"] is string tree) Talk(tree); break;
-                    case "talk": if ((string)data?["npc"] is string who && Registry.Npcs.TryGetValue(who, out var d) && d.Dialogue != null && !Dead(who)) Talk(d.Dialogue); break;
+                    case "goto": if ((string)data?["location"] is string to && Registry.Maps.ContainsKey(to) && to != Here.Map(G)) { After(() => Arrive(PlaceOf(to), to)); if (!Following) Look(false); } break;
+                    case "dialogue": case "reverie": if ((string)data?["tree"] is string tree) After(() => Talk(tree)); break;
+                    case "talk": if ((string)data?["npc"] is string who && Registry.Npcs.TryGetValue(who, out var d) && d.Dialogue != null && !Dead(who)) After(() => Talk(d.Dialogue, who)); break;
                     case "combat": Turned(); break;
                     case "dust": Dust(data); break;
-                    case "fight": Fell(_last); break;
+                    case "fight": Fought(PitTerms.From(data)); break;
                     case "heal": Camp.HealAll(G); break;
+                    // (more travel with the player than they can keep together: who waits is asked until there are no more than there should be)
+                    case Company.Full: for (var k = 0; _world != null && k < 8 && Company.Owed(G); k++) { Company.Ask(G, "?", who => who); After(() => Talk(Company.Question)); } break;
                     case "credits": Finished = true; break;
                 }
             }
@@ -189,7 +205,7 @@ namespace SecondFace.Tests
         /// <summary>A game of Dust, won half the time.</summary>
         private void Dust(JToken data)
         {
-            var stake = (int?)data?["stake"] ?? 0; var won = _r.Next(2) == 0; var prize = data?["prize"];
+            var stake = (int?)data?["stake"] ?? 0; var won = Won(() => _r.Next(2) == 0); var prize = data?["prize"];
             if (prize?[won ? "win" : "lose"] is JArray fx) Logic.Apply(fx, G, Q);
             else G.Pc.Inventory.Tolls = Math.Max(0, G.Pc.Inventory.Tolls + (won ? stake : -stake));
         }
@@ -205,62 +221,59 @@ namespace SecondFace.Tests
                 var key = map.Id + "/" + t.Id;
                 if (t.Once != false && _fired.Contains(key) || !Logic.Test(t.If, G)) continue;
                 if (t.Once == false && _fired.Contains(key) && _r.Next(3) > 0) continue;
-                _fired.Add(key); Words(t.Text);
-                Count("places", () => Logic.Apply(t.Effects, G, Q)); Settle();
+                Step(map, t);
             }
             if (!deep) return;
             foreach (var kv in map.Containers ?? new Dictionary<string, ContainerDef>())
             {
                 var key = Containers.Key(map.Id, kv.Key); if (!_fired.Add("box " + key + (G.Pc.Sheet.Level / 4))) continue;
-                Count("locks", () =>
-                {
-                    var o = Containers.Open(G, map.Id, kv.Key, kv.Value, _rng);
-                    if (!o.Open) return;
-                    Now.Containers++; foreach (var i in o.Inv.Items) Inv.AddItem(G.Pc.Inventory, i); G.Pc.Inventory.Tolls += o.Inv.Tolls; o.Inv.Items.Clear(); o.Inv.Tolls = 0;
-                });
+                Open(map, kv.Key, kv.Value);
             }
             // (somebody who plays buys and sells: the purse the economy simulation gives, near enough)
-            G.Pc.Inventory.Tolls = Math.Max(G.Pc.Inventory.Tolls, 60 + 25 * G.Pc.Sheet.Level);
+            Purse(G);
             Settle();
             // (papers carried are read)
-            foreach (var i in G.Pc.Inventory.Items.ToList()) if (Items.Has(i.Def) && Items.Def(i.Def).Read is string page && page != "") { if (Finished || Here.Map(G) != map.Id) return; Talk(page); }
+            foreach (var i in G.Pc.Inventory.Items.ToList()) if (Items.Has(i.Def) && Items.Def(i.Def).Read is string page && page != "") { if (Finished || Here.Map(G) != map.Id) return; Talk(page, i.Def, Beat.Read); }
             // (what there is to talk to here, in any order; the doors that lead away after everything else)
-            var tell = (map.Talk ?? new Dictionary<string, TalkDef>()).Values.Select(t => (Tree: t.Dialogue, Who: (NpcPlacement)null))
-                .Concat((map.Npcs ?? new List<NpcPlacement>()).Where(p => Registry.Npcs.ContainsKey(p.Def)).Select(p => (Tree: p.Dialogue ?? Registry.Npcs[p.Def].Dialogue, Who: p)))
+            var tell = (map.Talk ?? new Dictionary<string, TalkDef>()).Select(t => (Tree: t.Value.Dialogue, Thing: t.Key, Who: (NpcPlacement)null))
+                .Concat((map.Npcs ?? new List<NpcPlacement>()).Where(p => Registry.Npcs.ContainsKey(p.Def)).Select(p => (Tree: p.Dialogue ?? Registry.Npcs[p.Def].Dialogue, Thing: (string)null, Who: p)))
                 .OrderBy(x => (x.Tree != null && _away.Contains(x.Tree) ? 1 : 0) + _r.NextDouble() * 0.9).ToList();
-            foreach (var (tree, p) in tell)
+            foreach (var (tree, thing, p) in tell)
             {
                 if (Finished || Here.Map(G) != map.Id) return;
                 if (p != null)
                 {
-                    if (Dead(p.Id ?? p.Def) || Dead(p.Def) || !Logic.Test(p.If, G) || G.World.Party.Contains(p.Def)) continue;
-                    _last = p.Def;
+                    if (!Stands(p)) continue;
+                    _last = p.Def; _post = p.Id;
                 }
-                TalkOut(tree);
+                TalkOut(tree, p != null ? p.Id ?? p.Def : thing, p != null ? Beat.Talk : Beat.Look);
                 if (Here.Map(G) != map.Id && tree != null) _away.Add(tree);
             }
-            foreach (var id in G.World.Party.ToList()) if (Registry.Npcs.TryGetValue(id, out var c)) { if (Finished) return; TalkOut(c.Dialogue); }
+            foreach (var id in G.World.Party.ToList()) if (Registry.Npcs.TryGetValue(id, out var c)) { if (Finished) return; TalkOut(c.Dialogue, id, Beat.Party); }
         }
 
-        private string _last;
+        /// <summary>Whoever was talked to last, and the post they stand at when it has a name of its own.</summary>
+        private string _last, _post;
         /// <summary>Conversations that took one somewhere else.</summary>
         private readonly HashSet<string> _away = new();
+        private bool Stands(NpcPlacement p) => !(Dead(p.Id ?? p.Def) || Dead(p.Def) || !Logic.Test(p.If, G) || G.World.Party.Contains(p.Def));
         private bool Dead(string id) => G.Npcs.TryGetValue(id, out var s) && s.Dead == true;
 
         /// <summary>Talks to someone until they have nothing new to say (a few goes at most in a visit).</summary>
-        private void TalkOut(string tree)
+        private void TalkOut(string tree, string who, string kind)
         {
-            for (var n = 0; n < 4 && !Finished; n++) if (!Talk(tree)) return;
+            for (var n = 0; n < 4 && !Finished; n++) if (n > 0 && _world != null && !There(kind, who) || !Talk(tree, who, kind)) return;
         }
 
         /// <summary>A conversation: what has not been asked first; whether anything new was said.</summary>
-        private bool Talk(string tree)
+        private bool Talk(string tree, string who = null, string kind = Beat.Talk)
         {
             if (tree == null || !Registry.Dialogues.TryGetValue(tree, out var def)) return false;
             DialogueRunner r = null; var fresh = 0; var here = Here.Map(G);
             Count("talk", () => r = new DialogueRunner(def, G, Q));
             if (r.Ended) return false;
-            Now.Talks++; LastRound.Add(tree);
+            Now.Talks++; LastRound.Add(tree); var beat = Note(new Beat { Kind = kind, Map = here, Tree = tree, Id = who });
+            var said = new HashSet<string>(); if (Following && _unasked > 0) _lines = Took(b => b.Tree == tree)?.Said.ToList() ?? new List<string>();
             for (var step = 0; step < 80 && !r.Ended && !Finished; step++)
             {
                 Steps++;
@@ -269,6 +282,15 @@ namespace SecondFace.Tests
                 var open = v.Options.Where(o => !o.Locked && !(o.CheckLabel != "" && !o.CheckMet && o.Seen)).ToList();
                 if (open.Count == 0) open = v.Options.Where(o => !o.Locked).ToList();
                 if (open.Count == 0) { Stuck ??= $"{tree}.{r.Node}"; break; }
+                if (Following)
+                {
+                    var next = Next(open, said); said.Add(next);
+                    if (next == null) { Broken.Add($"{tree}.{r.Node}: no way out"); break; }
+                    beat.Said.Add(next); Now.Answers++;
+                    Count("talk", () => r.Choose(next));
+                    Count("quests", () => Q.Update());
+                    continue;
+                }
                 // (what one can do and has not done; blows only now and then; the way out last)
                 // (what was beyond one before, and is not now, is new again)
                 var fresher = open.Where(o => (!o.Seen || o.CheckLabel != "" && o.CheckMet && _failed.Contains(o.Id)) && (!o.Exit || Of(def, r.Node, o.Id)?.Effects != null)).ToList();
@@ -284,7 +306,7 @@ namespace SecondFace.Tests
                 if (!c.Seen) Words(c.Text);
                 if (fresher.Contains(c)) fresh++;
                 if (c.CheckLabel != "") { if (c.CheckMet) _failed.Remove(c.Id); else _failed.Add(c.Id); }
-                Now.Answers++;
+                Now.Answers++; beat.Said.Add(c.Id);
                 Count("talk", () => r.Choose(c.Id));
                 Count("quests", () => Q.Update());
             }
@@ -336,18 +358,26 @@ namespace SecondFace.Tests
             var map = Registry.Maps[Here.Map(G)];
             var them = (map.Npcs ?? new List<NpcPlacement>()).Where(p => Registry.Npcs.TryGetValue(p.Def, out var d) && d.HostileIf != null && !Dead(p.Id ?? p.Def) && !Dead(p.Def) && !G.World.Party.Contains(p.Def) && Logic.Test(p.If, G) && Logic.Test(d.HostileIf, G)).ToList();
             if (them.Count == 0) return;
-            Now.Fights++;
+            Now.Fights++; Note(new Beat { Kind = Beat.Fight, Map = map.Id, Said = them.Select(p => p.Id ?? p.Def).ToList() }, true);
             foreach (var p in them) Fell(p.Def, p.Id);
             Count("quests", () => Q.Update());
             Asked();
+        }
+
+        /// <summary>A word that came to blows: whoever it was said to falls; a bout in the pit is won, and nobody dies of it.</summary>
+        private void Fought(PitTerms pit)
+        {
+            if (_world == null || pit == null) { Fell(_last, _world == null ? null : _post); return; }
+            var won = !Following || (Took(b => b.Kind == Beat.Fight)?.Won ?? true);
+            Note(new Beat { Kind = Beat.Fight, Map = Here.Map(G), Id = _post ?? _last, Won = won }, true);
+            Count("fights", () => Pit.Settle(G, NpcStats.Build(Registry.Npcs[_last]).sheet, _last, won ? "victory" : "defeat", pit, Q));
         }
 
         /// <summary>Someone falls: by the name of the post they stood at, as the places keep it.</summary>
         private void Fell(string id, string post = null)
         {
             if (id == null || Dead(post ?? id)) return;
-            if (!G.Npcs.TryGetValue(post ?? id, out var s)) G.Npcs[post ?? id] = s = new NpcSave();
-            s.Dead = true; Now.Foes++;
+            Deaths.Fell(G, id, post, Here.Map(G)); Now.Foes++;
             Count("fights", () => Sheet.AddXp(G.Pc.Sheet, CombatRules_KillXp(id)));
         }
         private static int CombatRules_KillXp(string id) => SecondFace.Core.Combat.CombatRules.KillXp(new SecondFace.Core.Combat.Combatant { Sheet = NpcStats.Build(Registry.Npcs[id]).sheet });
@@ -372,7 +402,7 @@ namespace SecondFace.Tests
                 if (guard % 4 == 3 || k == null) k = _also[guard / 4 % _also.Length];
                 if (!Sheet.RaiseSkill(s, k)) break;
             }
-            while (s.PendingPerks > 0) { var p = Registry.Perks.Keys.Where(x => Sheet.PerkAvailable(s, x)).OrderBy(_ => _r.Next()).FirstOrDefault(); if (p == null || !Sheet.TakePerk(s, p)) break; }
+            while (s.PendingPerks > 0) { var p = Registry.Perks.Keys.Where(x => Sheet.PerkAvailable(s, x)).OrderBy(x => _world != null ? 0 : _r.Next()).ThenBy(x => x, StringComparer.Ordinal).FirstOrDefault(); if (p == null || !Sheet.TakePerk(s, p)) break; }
         }
     }
 }
