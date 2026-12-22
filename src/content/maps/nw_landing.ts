@@ -403,6 +403,12 @@ export const nw_landing: MapDef = {
       y: 28,
       rot: 0,
       id: "nw_ll_road"
+    },
+    {
+      kind: "sign",
+      x: 32,
+      y: 12,
+      id: "jobs_board"
     }
   ],
   lights: [
@@ -557,6 +563,10 @@ export const nw_landing: MapDef = {
     nw_ll_road: {
       dialogue: "d_nw_ll_road",
       name: "The road south"
+    },
+    jobs_board: {
+      dialogue: "d_jobs_low_landing",
+      name: "The berth list"
     }
   },
   containers: {

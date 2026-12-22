@@ -63,6 +63,12 @@ settings.turn_speed	How far a drag turns it
 settings.invert_turn	Which way it turns
 settings.turn_natural	With the finger
 settings.turn_reversed	Against the finger
+settings.sound	Sound
+settings.volume	Everything
+settings.volume_music	Music
+settings.volume_ambience	The world around you
+settings.volume_effects	Steps, blows and shots
+settings.volume_off	Off
 settings.play	Play
 settings.difficulty	Difficulty
 settings.difficulty_story	Story
@@ -81,6 +87,8 @@ saves.hours	{0} h {1} min
 saves.minutes	{0} min
 saves.auto	Autosave
 saves.quick	Quicksave
+saves.story	Kept by the story
+saves.finished	The end
 saves.slot	Slot {0}
 saves.overwrite	Save over {0}? What it holds now will be gone.
 saves.overwrite_yes	Save over it
@@ -109,7 +117,7 @@ loot.done	Done
 loot.yours	Your pack · {0}
 loot.empty	Nothing left in it.
 loot.weight	Carrying {0} of {1} kg
-loot.locked	Locked. Your Locks, {0}%, are not enough: it needs {1}.
+loot.locked	Locked. Your Security, {0}%, is not enough: it needs {1}%.
 loot.picked	Lock picked. +{0} XP
 loot.cannot_reach	You cannot get to it from here.
 people.someone	Someone from the town
@@ -173,6 +181,8 @@ pack.equipped	{0}: worn.
 pack.unequipped	{0}: back in the pack.
 pack.healed	{0}: {1} health back.
 pack.used	{0}: used.
+pack.read	Read
+pack.read_not	Not now: there is a fight on.
 pack.slot.head	HEAD
 pack.slot.body	BODY
 pack.slot.primary	IN HAND
@@ -710,6 +720,13 @@ settings.combat_skip_on	Skip the show
 settings.combat_skip_off	Show everything
 travel.not_yet	Not yet. Knock still needs you.
 travel.on_the_road	On the road to {0}
+road.made_out	Off the road you make out {0}, about {1} km away. You mark it on your map.
+road.next	Keep walking
+road.last	Carry on
+road.go_on	{1} of road left to {0}. Go on now?
+road.yes	Go on
+road.no	Not yet
+chrome.upkeep	{0}: it has gone too long without upkeep.
 create.person	Who you are
 create.person_prev	Before
 create.person_next	Next
@@ -800,3 +817,186 @@ dust.won_prize	You win: {0}.
 dust.lost_prize	{0} wins: {1}.
 dust.you_short	You need {0} Tolls to sit down.
 dust.they_short	{0} can't cover the stake.
+you.self	You
+you.skills	Skills
+you.perks	Perks
+you.close	Close
+you.level	Level {0}
+you.xp	{0} of {1} XP to the next level
+you.top	The highest level there is
+you.point	1 point to put in
+you.points	{0} points to put in
+you.pick	1 perk to choose
+you.picks	{0} perks to choose
+you.no_picks	A perk comes with every {0} levels.
+you.kept	You can take these back until you close the page.
+you.companion	{0} levels up with you and chooses for themselves.
+you.condition	Condition
+you.health	{0} of {1} health
+you.attributes	Attributes
+you.traits	Traits
+you.chrome	Chrome
+you.base	{0} without gear, chrome and injuries
+you.group.combat	Fighting
+you.group.active	Working
+you.group.social	People and the road
+you.tagged	Tagged
+you.tagged_long	Tagged: each point put in counts twice
+you.mastery	At {0}%: {1}. {2}
+you.perks_open	You can take
+you.perks_had	Taken
+you.perks_closed	Not yet
+you.no_perks	No perks yet.
+you.rank	Rank {0} of {1}
+you.had	Taken
+you.choose	Take this perk
+you.choose_more	Take the next rank
+you.leave	Put it back
+you.has	(you have {0})
+you.without	Without {0}
+you.rads	Radiation: {0} rads
+you.drift	Drift: {0}
+you.armour	{0} off each hit, then {1}%
+you.kg	{0} kg
+you.crippled.head	Head injury
+you.crippled.eyes	Eyes hurt: Senses −3
+you.crippled.torso	Body injury
+you.crippled.armL	Left arm crippled: worse aim
+you.crippled.armR	Right arm crippled: worse aim
+you.crippled.legL	Left leg crippled: 1 AP less
+you.crippled.legR	Right leg crippled: 1 AP less
+you.crippled.groin	Groin injury
+you.derived.ap	Action points
+you.derived.initiative	Initiative
+you.derived.crit	Critical chance
+you.derived.armour	Damage stopped, without armour
+you.derived.sight	Sight, in tiles
+you.derived.carry	Can carry
+you.derived.rads	Radiation resisted
+you.derived.poison	Poison resisted
+you.derived.companions	Companions at once
+hud.xp	+{0} XP
+hud.level	+{0} XP. Level {1}: tap your portrait to choose what it gives you.
+tip.walk	Tap the ground to walk there. Tap far off to jog.
+tip.turn	Drag with one finger to turn the view. Pinch with two to come closer.
+tip.touch	Tap a person or a thing to see what you can do.
+tip.checks	Some answers need a skill. The number is what they need, and there are no dice: have it, and it works.
+tip.notebook	The line at the top is what you are doing. Tap it to open your notebook.
+tip.arm	You have a weapon but nothing in hand. Open your pack to hold it.
+tip.map	The map shows every place you have heard of. Tap one to see the way there and how long it takes.
+tip.laden	You are carrying too much: you cannot jog or set out on a journey. Drop something from your pack, or sell it.
+tip.hurt	You are hurt. Use something from your pack, or make camp and rest. Sleep heals more with food and water.
+tip.rads	Radiation builds up until you treat it. From 200 rads it starts to weaken you.
+tip.level	The mark on your portrait means there is something to choose. Tap it.
+tip.sneak	Sneaking is slow and quiet. The eye fills as someone notices you.
+tip.companion	Tap a portrait to see how someone is and what they can do.
+tip.chrome	Chrome needs looking after. Carry the supplies it uses, or it wears out and stops working.
+tip.fight_points	Everything costs action points. Tap the ground to see a walk and its cost, then tap where it ends to go.
+tip.fight_target	Tap someone to see what you can do to them, and your chances.
+tip.fight_cover	Standing behind something makes you harder to hit. It protects you only from that side.
+settings.tips	Tips
+settings.tips_note	A line the first time something new comes up. Turning them on again starts them over.
+settings.credits	Credits
+credits.title	Credits
+credits.motion	How people move
+credits.people	How people look
+credits.world	The land and what is in it
+credits.type	The letters
+credits.made	Made with
+credits.thanks	Thank you to everyone who gives their work away for others to build on.
+travel.laden	You are carrying too much to set out. Drop something, or sell it.
+verb.aim_weapon	Aim at the weapon
+verb.fan	Fan the hammer
+verb.charge	Charge
+verb.shove	Shove down
+verb.grab	Grab
+verb.parley	Call a parley
+verb.hide	Hide
+combat.reason.fan	Fanning
+combat.reason.shielded	Behind someone held
+combat.card.condition	{0}% condition
+combat.card.worn	{0}% condition, will jam
+combat.float.jammed	Jammed
+combat.float.twists_free	Twists free
+combat.status.grabbed	Held
+combat.status.placing	Placed
+combat.status.hidden	Hidden
+combat.why.needs_speech	Needs Speech {0}
+combat.why.needs_revolver	Needs a revolver
+combat.why.needs_blade	Needs a melee weapon in hand
+combat.why.already_down	Already down
+combat.why.already_held	Already held
+combat.why.stand_first	Stand up first
+combat.why.too_close	Too close to charge
+combat.why.too_far_charge	Too far to charge
+combat.why.no_clear_run	No clear run
+combat.why.laid_here	One lies here already
+combat.why.in_sight	They can see you
+combat.why.deaf	They do not listen
+combat.mine.lay	Lay {0}
+combat.parleyed	They lower their guns. It is over.
+camp.rest_forager	You live off the land: a rest uses no water and no food.
+camp.set_limbs	Set crippled limbs: {0}
+camp.limbs_set	An hour with splints and cloth. Everyone can use what they have.
+camp.load	Load ammunition
+camp.brew	Brew
+camp.make_item	{0} (takes {1})
+camp.made	You make {0}.
+camp.strip	Strip for parts
+camp.strip_item	{0} (gives {1})
+camp.strip_none	No spare weapon or armour to strip.
+camp.stripped	{0} comes apart: {1}.
+road.spotted	There are people on the road ahead. They have not seen you.
+road.round	Go round them
+road.meet	Walk on up to them
+road.foraged	You gather what the way offers: {0}.
+party.full_one	You cannot keep more than one companion beside you. Who waits here?
+party.full	You cannot keep more than {0} companions beside you. Who waits here?
+party.waits	{0} waits here
+dialogue.regard	How they stand
+dialogue.regard_stands	Trust {0}, affection {1}.
+dialogue.regard_against	They hold something against you.
+dialogue.regard_for	They remember something you did for them.
+dialogue.short	{0} short
+dialogue.costly	failing costs you
+dialogue.note_again	You may try that once more, and it is {0} easier.
+dialogue.note_more	You hold out for more and get it: {0} tolls on top.
+dialogue.note_place	They tell you of a place on no map: {0}. You mark it on yours.
+dialogue.note_told	They tell you something worth knowing. {0} XP.
+verb.deadeye	Dead eye
+verb.overcharge	Overcharge
+verb.disarm	Strike the weapon away
+verb.plant	Slip a charge on them
+combat.reason.deadeye	It cannot miss
+combat.status.planted	Carrying a charge
+combat.why.nothing_in_hands	Nothing in their hands
+combat.why.planted	They carry one already
+combat.float.disarmed	Disarmed
+combat.float.keeps_hold	Keeps hold
+combat.float.burnt_out	Burnt out
+camp.rest_set	The night does for broken limbs too: splinted, and set.
+camp.rest_hungry	Water each time. Food from three hours on, and twice the usual for a night.
+camp.operate	Operate on yourself
+camp.charges	Make charges
+camp.kit_scrap	With no kit, {0} scrap mend a thing a little, up to {1}% of its condition.
+camp.rework	Rework {0} (takes {1})
+camp.reworked	Two hours with a file. {0} hits harder than it was made to.
+pack.worth	Worth {0} Tolls
+loot.locked_science	Locked. Your Science, {0}%, is not enough: it needs {1}.
+loot.parts	You take the lock apart: {0}.
+loot.blow	The lock holds. You carry something it would not hold against: {0}.
+loot.blow_yes	Blow it open
+loot.blow_no	Leave it
+loot.blown	The lock is gone. +{0} XP
+surgery.rejected_own	{1} hours by your own hand, and the body will not have it. The {2} comes out again.
+dialogue.takes_well	{0} would like it
+dialogue.takes_badly	{0} would not
+debt.met	Two people come off the verge and stand in the road. The nearer one gives a name, {0}, as if you should know it. "You set out in life with things that were not paid for. It has been written down. {1} Tolls, and we have never met."
+debt.firm	"No," {0} says. "All of it."
+debt.pay	(Pay the {0} Tolls.)
+debt.half	"Half, now, and you never have to find me again."
+debt.refuse	"Then you will have to take it."
+debt.paid	{0} counts it twice, crosses something out, and stands aside.
+debt.halved	{0} looks at the other one, who shrugs. "Half is more than most people have on them." The hand comes out.
+debt.over	"We are done," {0} says.
+debt.leave	(Go on.)

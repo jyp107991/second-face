@@ -166,7 +166,7 @@ export const d_an_hall_door: DialogueDef = {
         leave,
       ],
     },
-    opened: { text: 'The ratchet takes your weight, click by click, and the door comes out of its frame a hand\'s breadth with a sigh of air ninety years old, and then the width of a body. Stairs go down into the dark. Across the apron, nothing stirs.', again: 'The door, open the width of a body.', options: [{ id: 'door.down', text: '(Go down.)', effects: [{ event: 'goto', data: { location: 'an_hall', spawn: 'stair' } }], exit: true, repeat: true }, leave] },
+    opened: { text: 'The ratchet takes your weight, click by click, and the door comes out of its frame a hand\'s breadth with a sigh of air ninety years old, and then the width of a body. Stairs go down into the dark. Across the apron, nothing stirs.', again: 'The door, open the width of a body.', options: [{ id: 'hall.door.down', text: '(Go down.)', effects: [{ event: 'goto', data: { location: 'an_hall', spawn: 'stair' } }], exit: true, repeat: true }, leave] },
     opened_kes: { text: 'Kes puts her palm flat on the concrete beside the slot, not on it, and closes her eyes. "It wants to tell somebody I\'m here," she says. "I\'m telling it I\'m not." The door sighs out of its frame. Across the apron, nothing stirs. Kes opens her eyes and wipes her nose. "Obviously."', again: 'The door Kes opened.', options: [{ id: 'door.kes.down', text: '(Go down.)', effects: [{ event: 'goto', data: { location: 'an_hall', spawn: 'stair' } }], exit: true, repeat: true }, leave] },
     crank_no: { text: 'The crank turns a quarter and stops, the ratchet rusted on its pawl, and you hang on it with all your weight and it does not care. Across the apron one lens lifts at the sound. You let go and keep still until it lowers.', again: 'The rusted crank.', options: [leave] },
     jack_no: { text: 'You go into the door and the door is not alone: behind it, deeper, something turns its attention toward you like a lamp. You come out with a nosebleed. The door has not moved.', again: 'The door, and what is behind it.', options: [leave] },
@@ -542,7 +542,7 @@ export const d_re_an_hound: DialogueDef = {
       ],
       options: [
         { id: 'hound.core', text: '(Hold up the core out of Kelso\'s rack.)', if: CORE, effects: [{ learn: 'an_core_obeyed' }, { xp: 40 }], next: 'core' },
-        { id: 'hound.controller', text: '(Hold up the controller from the salt pan.)', if: { item: 'k_hound_controller' }, effects: [{ xp: 30 }], next: 'controller' },
+        { id: 'road.hound.controller', text: '(Hold up the controller from the salt pan.)', if: { item: 'k_hound_controller' }, effects: [{ xp: 30 }], next: 'controller' },
         { id: 'hound.still', text: '(Stand still and let it look.)', check: { attr: 'grit', dc: 6, mods: [{ if: { knows: 'an_patrol_keeps' }, dc: -1, why: 'you know they read movement' }] }, effects: [{ time: 20 }, { xp: 25 }], failEffects: [{ time: 90 }, { set: 'an_hound_chased' }], next: 'passed', fail: 'chased' },
         { id: 'hound.shoot', text: '(Shoot out its lens.)', check: { skill: 'firearms', dc: 50 }, effects: [{ give: 'j_an_lens' }, { xp: 40 }, A(ASH, -2), A(ILYA, 2)], failEffects: [{ time: 90 }, { set: 'an_hound_chased' }], next: 'shot', fail: 'chased' },
         { id: 'hound.back', text: '(Back away the way you came.)', effects: [{ time: 60 }], next: 'back' },

@@ -13,6 +13,9 @@
     "test": "vitest run",
     "check": "npm run typecheck && npm run validate && npm run test && node tools/qa/locomotion_guard.mjs && node tools/qa/derived_guard.mjs && node tools/qa/people_gate.mjs",
     "export": "tsx tools/port/export.ts",
+    "econ": "ECON_SEEDS=${ECON_SEEDS:-48} ECON_REPORT=$PWD/docs/qa/economy.txt dotnet test core/SecondFace.Core.Tests -c Release --filter FullyQualifiedName~EconomyTests",
+    "pacing": "npm run -s export && PACE_REPORT=$PWD/docs/qa/pacing.txt dotnet test core/SecondFace.Core.Tests -c Release --filter FullyQualifiedName~PacingTests",
+    "fights": "FIGHT_REPORT=$PWD/docs/qa/fights.txt dotnet test core/SecondFace.Core.Tests -c Release --filter FullyQualifiedName~FightsTests",
     "people-gate": "node tools/qa/people_gate.mjs"
   },
   "dependencies": {

@@ -454,6 +454,18 @@ export const tollhouse: MapDef = {
       x: 4,
       y: 21,
       rot: 2
+    },
+    {
+      kind: "sign",
+      x: 24,
+      y: 26,
+      id: "jobs_board"
+    },
+    {
+      kind: "sign",
+      x: 10,
+      y: 34,
+      id: "caravan_post"
     }
   ],
   lights: [
@@ -623,6 +635,14 @@ export const tollhouse: MapDef = {
     bike_b: {
       dialogue: "d_th_bikes",
       name: "Outriders' bikes"
+    },
+    jobs_board: {
+      dialogue: "d_jobs_tollhouse",
+      name: "The guild board"
+    },
+    caravan_post: {
+      dialogue: "d_caravan_tollhouse",
+      name: "The caravan post"
     }
   },
   containers: {
@@ -1027,6 +1047,43 @@ export const tollhouse: MapDef = {
       ]
     },
     {
+      id: "east_fought",
+      x: 58,
+      y: 20,
+      w: 5,
+      h: 7,
+      if: {
+        all: [
+          {
+            not: {
+              flag: "th_passed"
+            }
+          },
+          {
+            flag: "th_fight"
+          }
+        ]
+      },
+      text: "The far posts. Nobody is standing at them. The stamp is on its string by the empty chair, swinging a little.",
+      effects: [
+        {
+          set: "th_passed"
+        },
+        {
+          set: "th_fought_through"
+        },
+        {
+          decision: {
+            id: "th_fought_through",
+            text: "You went through Tollhouse 9 without a stamp, over the people who sell them."
+          }
+        },
+        {
+          xp: 60
+        }
+      ]
+    },
+    {
       id: "east_block",
       x: 62,
       y: 22,
@@ -1034,9 +1091,18 @@ export const tollhouse: MapDef = {
       h: 4,
       once: false,
       if: {
-        not: {
-          flag: "th_passed"
-        }
+        all: [
+          {
+            not: {
+              flag: "th_passed"
+            }
+          },
+          {
+            not: {
+              flag: "th_fight"
+            }
+          }
+        ]
       },
       text: "The highway runs on east. The guard at the far posts looks for a stamp you do not have."
     },

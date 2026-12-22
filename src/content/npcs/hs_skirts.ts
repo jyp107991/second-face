@@ -122,7 +122,7 @@ export const SKIRTS_NPCS: NpcDef[] = [
   {
     id: 'npc_hs_17', name: 'Mercy Adjei', look: { seed: 4117, frame: 'narrow', age: 41, ancestry: 'west_african', over: { hair: { style: 'coily_twa', color: 0x15110d }, weathering: 0.35 } }, role: 'trader',
     level: 2, ...SK, courage: 35, dialogue: 'd_hs_mercy', attrs: { wits: 7, presence: 6 }, skills: { barter: 50 }, tolls: 60,
-    merchant: { buys: ['junk', 'consumable', 'tool'], cash: 260, restockDays: 4, markup: 1.8, faction: 'concern', stock: [['c_tin', 8], ['c_water', 8], ['c_algae', 6], ['c_bandage', 4], ['a_9mm', 20], ['a_cell', 6], ['u_holdfast', 3]] },
+    merchant: { buys: ['junk', 'consumable', 'tool', 'weapon', 'armor', 'ammo'], cash: 800, restockDays: 4, markup: 1.8, faction: 'concern', stock: [['c_tin', 8], ['c_water', 8], ['c_algae', 6], ['c_bandage', 4], ['a_9mm', 20], ['a_556', 24], ['a_cell', 12], ['w_carbine556', 1], ['r_helmet', 1], ['u_holdfast', 3]] },
     schedule: [{ from: 7, to: 21, spot: 'mercy', activity: 'trade' }, { from: 21, to: 7, activity: 'away' }],
     barks: ['Provision. Prices on the board.', 'Outsiders pay in Tolls, at the outsider\'s price.', 'Don\'t look at me. I pay the same board.'],
   },

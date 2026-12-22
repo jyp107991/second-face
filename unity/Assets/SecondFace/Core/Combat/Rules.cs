@@ -38,6 +38,12 @@ namespace SecondFace.Core.Combat
         public HashSet<string> Used = new();
         /// <summary>It is this fighter's turn (a status put on now is not counted down at its end).</summary>
         public bool InTurn;
+        /// <summary>Not seen where they are: an attack from hiding is what Shadow Strike asks for. Their next attack ends it.</summary>
+        public bool Unseen;
+        /// <summary>The metres run into the blow of a charge (0 otherwise): a point of damage for each AP's walking.</summary>
+        public double Run;
+        /// <summary>Who they have hold of, and who has hold of them (Grappler; the status is <see cref="Status.Grabbed"/>).</summary>
+        public Combatant Holds, HeldBy;
     }
 
     public sealed class CombatContext
@@ -50,7 +56,9 @@ namespace SecondFace.Core.Combat
 
     public sealed class AttackOpts
     {
-        /// <summary>A body part (torso, head, eyes, armL, armR, legL, legR, groin) or "weapon"; null for a snap shot.</summary>
+        /// <summary>A body part (torso, head, eyes, armL, armR, legL, legR, groin) or "weapon"; null for a snap shot;
+        /// <see cref="CombatRules.Fan"/> for a revolver emptied from the hip, <see cref="CombatRules.DeadEye"/> for the one shot that
+        /// cannot miss, <see cref="CombatRules.Overcharge"/> for a cell burnt in one.</summary>
         public string Aimed;
         /// <summary>Flat hit-chance change (difficulty).</summary>
         public double HitMod;
@@ -96,6 +104,8 @@ namespace SecondFace.Core.Combat
         public bool Bleeding;
         /// <summary>A perk kept them up (not_today) or shrugged a cripple off (cripple_shrug).</summary>
         public string Saved;
+        /// <summary>The weapon it was aimed at has jammed: its rounds are out of it, and it has to be loaded again.</summary>
+        public bool Jammed;
     }
 
     public sealed class AttackResult
@@ -121,6 +131,38 @@ namespace SecondFace.Core.Combat
         public static readonly Dictionary<string, int> AimPenalty = new() { ["torso"] = 0, ["head"] = 40, ["eyes"] = 60, ["armL"] = 30, ["armR"] = 30, ["legL"] = 20, ["legR"] = 20, ["groin"] = 30 };
         public static readonly Dictionary<string, int> AimCrit = new() { ["torso"] = 0, ["head"] = 15, ["eyes"] = 30, ["armL"] = 5, ["armR"] = 5, ["legL"] = 5, ["legR"] = 5, ["groin"] = 15 };
         public const int AimWeaponPenalty = 50;
+        /// <summary>A revolver's whole cylinder at one target (Fan the Hammer): every chamber at this much off the aim, for two AP over a
+        /// shot's.</summary>
+        public const string Fan = "fan";
+        public const int FanPenalty = 30, FanAp = 2;
+        /// <summary>One shot that cannot miss, once a fight (Dead Eye), and an arc weapon's cell spent at once (Overcharge): twice the
+        /// harm, and one time in five the weapon is burnt out by it (it can be mended).</summary>
+        public const string DeadEye = "deadeye", Overcharge = "overcharge";
+        public const double OverMul = 2, BurnOut = 0.2;
+        /// <summary>Whether a shot is aimed at a part of the body (not at the weapon, and not one of the ways of shooting that go by the
+        /// same name).</summary>
+        public static bool AtPart(string aimed) => aimed != null && AimPenalty.ContainsKey(aimed);
+        /// <summary>A weapon in worse shape than this can be jammed by a shot at it (Mechanic's Eye).</summary>
+        public const double Worn = 0.5;
+        /// <summary>An arc weapon in tuned hands (Arc Tuner): armour ignored, crit added.</summary>
+        public const int ArcDt = 5, ArcCrit = 10;
+
+        /// <summary>A six-gun: a pistol of six chambers with no burst.</summary>
+        public static bool Revolver(WeaponDef w) => w.Kind == "pistol" && w.Burst == null && w.Magazine == 6;
+
+        /// <summary>The distance (m) from which a weapon loses aim by its range: Marksman puts it four tiles out a rank, as it does the eye.</summary>
+        public static double FarRange(CharacterSheet s, WeaponDef w) => w.Range + 4 * s.PerkRank("marksman");
+
+        private static double DtIgnored(CharacterSheet s, WeaponDef w, AmmoDef ammo) => (ammo?.DtPen ?? 0) + (w.Skill == "arc" && Sheet.HasFlag(s, "arc_tuned") ? ArcDt : 0);
+
+        /// <summary>Not Today: a killing blow, whatever dealt it, leaves them at 1 health, once a day (<see cref="OnceADay"/> carries it
+        /// from fight to fight).</summary>
+        public static bool Spared(Combatant c)
+        {
+            if (c.Sheet.Hp > 0 || !Sheet.HasFlag(c.Sheet, "not_today") || !c.Used.Add("not_today")) return false;
+            c.Sheet.Hp = 1;
+            return true;
+        }
 
         public static (WeaponDef def, ItemInst item) WeaponOf(Combatant c)
         {
@@ -150,7 +192,7 @@ namespace SecondFace.Core.Combat
             var w = WeaponOf(c).def;
             int ap = burst && w.Burst != null ? w.Burst.Ap : w.Ap;
             if (aimed) ap += 1;
-            if (w.Kind == "pistol" && Sheet.HasFlag(c.Sheet, "gunslinger")) ap -= 1;
+            if (w.Kind == "pistol" && Sheet.HasFlag(c.Sheet, "pistol_ap")) ap -= 1;
             return Math.Max(1, ap);
         }
 
@@ -208,7 +250,7 @@ namespace SecondFace.Core.Combat
                 if (armCrip) { Add("crippled_arm", -15); m += 15; }
                 Add("aim_mods", m);
                 int sight = Sheet.Derived(s).SightRange;
-                var over = Math.Max(0, dist - sight) * 4 + Math.Max(0, dist - w.Range) * 8;
+                var over = Math.Max(0, dist - sight) * 4 + Math.Max(0, dist - FarRange(s, w)) * 8;
                 Add("range", -over, $"{dist:0.#} m");
                 if (w.Kind == "shotgun" && dist <= 3) Add("close", 10);
                 var cover = opts.Cover ?? "none";
@@ -222,6 +264,8 @@ namespace SecondFace.Core.Combat
                 if (cover == "full") Add("cover", Sheet.HasFlag(s, "ricochet") ? -25 : -40, low && opts.Cover == "half" ? "half, " + def.Stance : "full");
                 else if (cover == "half") Add("cover", -20, "half");
                 else if (opts.Flanked) b.Reasons.Add(new HitReason { Key = "flanked", Value = 0, Note = $"+{Tactics.FlankCrit} crit" });
+                // (someone held in front of them takes the place of cover)
+                if (def.Holds != null && def.Holds.Sheet.Hp > 0) Add("shielded", cover == "full" ? 0 : cover == "half" ? -20 : -40);
                 if (cover == "none")
                 {
                     if (def.Stance == Stances.Prone && dist > 4) Add("target_stance", -20, "prone");
@@ -241,7 +285,8 @@ namespace SecondFace.Core.Combat
             Add("evasion", -def.Evasion);
             if (w.MinBrawn != null) Add("heavy", -Math.Max(0, w.MinBrawn.Value - Sheet.Attr(s, "brawn", mods)) * 15);
             if (opts.Aimed == "weapon") Add("aimed", -AimWeaponPenalty, "weapon");
-            else if (opts.Aimed != null) Add("aimed", -AimPenalty[opts.Aimed], opts.Aimed);
+            else if (opts.Aimed == Fan) Add("fan", -FanPenalty);
+            else if (AtPart(opts.Aimed)) Add("aimed", -AimPenalty[opts.Aimed], opts.Aimed);
             if (opts.Burst) Add("burst", -10);
             var ctx = opts.Ctx;
             if (ctx != null && ctx.Darkness > 0)
@@ -253,8 +298,10 @@ namespace SecondFace.Core.Combat
             }
             double traits = 0;
             if (Sheet.HasFlag(s, "one_hand")) traits += w.Hands == 1 ? 15 : -40;
-            if (Sheet.HasFlag(s, "hesitant") && def.Morale < 20) traits -= 10;
-            if (ctx != null && Sheet.HasFlag(s, "cistern_pale")) traits += ctx.Indoor ? 10 : !ctx.Night ? -5 : 0;
+            // (people only: nobody is sorry for a dog that runs)
+            if (Sheet.HasFlag(s, "hesitant") && def.Natural == null && def.Morale < 20) traits -= 10;
+            // (what the open sky costs them is their Senses and Reflex: World.Traits)
+            if (ctx != null && ctx.Indoor && Sheet.HasFlag(s, "cistern_pale")) traits += 10;
             if (Sheet.HasFlag(s, "last_stand") && s.Hp < Sheet.Derived(s).MaxHp * 0.25) traits += 10;
             Add("traits", traits);
             if (s.IsCrippled("eyes")) Add("eyes", -15);
@@ -263,10 +310,25 @@ namespace SecondFace.Core.Combat
             if (opts.Inspired) Add("inspired", 10);
             Add("difficulty", opts.HitMod);
             b.Chance = Num.RoundInt(Math.Max(5, Math.Min(95, b.Raw)));
+            if (opts.Aimed == DeadEye) { b.Reasons.Add(new HitReason { Key = "deadeye", Value = Num.RoundInt(100 - b.Raw) }); b.Chance = 100; }
             b.Crit = CritChance(att, opts) + (opts.Flanked && !melee ? Tactics.FlankCrit : 0);
             b.Crit = Math.Max(0, Math.Min(90, b.Crit));
+            if (FromHiding(att)) b.Crit = 100;
             return b;
         }
+
+        /// <summary>An attack by someone nobody has seen, who knows how to use it (Shadow Strike).</summary>
+        private static bool FromHiding(Combatant c) => c.Unseen && Sheet.HasFlag(c.Sheet, "sneak_crit");
+
+        /// <summary>
+        /// What practice adds to a hit (DESIGN §3.6): past 30 each point of the weapon's skill is worth one per cent more damage, up to
+        /// seven tenths more at 100. Skill goes on paying once the hit chance is near its top, and since health grows with
+        /// the level, a fight between seasoned people takes about as many rounds as one between beginners.
+        /// </summary>
+        public static double Practised(CharacterSheet s, WeaponDef w, List<Modifier> mods = null) => 1 + Math.Max(0, Math.Min(100, Sheet.Skill(s, w.Skill, mods)) - 30) / 100.0;
+
+        /// <summary>What a strong arm adds to a blow: two for every point of Brawn over 5.</summary>
+        public static int Strength(CharacterSheet s, List<Modifier> mods = null) => 2 * Math.Max(0, Sheet.Attr(s, "brawn", mods) - 5);
 
         /// <summary>The damage one hit would do to this defender after their armour (min, max, a critical's max), as the
         /// UI shows it (COMBAT.md B3).</summary>
@@ -278,12 +340,12 @@ namespace SecondFace.Core.Combat
             var ammo = item?.LoadedAmmo != null && Items.Has(item.LoadedAmmo) ? Items.Def(item.LoadedAmmo).Ammo : null;
             double Raw(double d)
             {
-                if (IsMelee(w)) d = Sheet.ModValue(mods, "dmg_melee", d + Math.Max(0, Sheet.Attr(att.Sheet, "brawn", mods) - 5));
+                if (IsMelee(w)) d = Sheet.ModValue(mods, "dmg_melee", d + Strength(att.Sheet, mods) + Math.Floor(att.Run / Battle.MetresPerAp));
                 else { d = Sheet.ModValue(mods, "dmg_ranged", d); if (ammo != null) d *= ammo.DmgMult; }
-                return d * opts.DmgMul;
+                return d * opts.DmgMul * Practised(att.Sheet, w, mods) * MadeOf(item, opts.Aimed);
             }
             var dd = Sheet.Derived(def.Sheet);
-            double dt = Math.Max(0, dd.Dt - (ammo?.DtPen ?? 0)) + (Sheet.HasFlag(def.Sheet, "cover_dt") && (opts.Cover ?? "none") != "none" ? 3 : 0);
+            double dt = Math.Max(0, dd.Dt - DtIgnored(att.Sheet, w, ammo)) + (Sheet.HasFlag(def.Sheet, "cover_dt") && (opts.Cover ?? "none") != "none" ? 3 : 0);
             double dr = Math.Max(0, Math.Min(90, dd.Dr + (ammo?.DrMod ?? 0)));
             int After(double d, double t) => Math.Max(0, Num.RoundInt((d - t) * (1 - dr / 100)));
             var k = opts.Aimed == "weapon" ? 0.3 : 1;
@@ -292,11 +354,16 @@ namespace SecondFace.Core.Combat
             return (Num.RoundInt(lo * k), Num.RoundInt(hi * k), Num.RoundInt(crit * k));
         }
 
+        /// <summary>What a weapon's damage is multiplied by for what has been done to it (a machinist's reworking) or with it (a cell
+        /// overcharged).</summary>
+        private static double MadeOf(ItemInst item, string aimed) => (item?.Worked ?? 1) * (aimed == Overcharge ? OverMul : 1);
+
         public static int CritChance(Combatant att, AttackOpts opts = null)
         {
             opts ??= new AttackOpts();
             int c = Sheet.Derived(att.Sheet).Crit;
-            if (opts.Aimed != null && opts.Aimed != "weapon")
+            if (Sheet.HasFlag(att.Sheet, "arc_tuned") && WeaponOf(att).def.Skill == "arc") c += ArcCrit;
+            if (AtPart(opts.Aimed))
             {
                 c += AimCrit[opts.Aimed];
                 if (Sheet.HasFlag(att.Sheet, "aimed_crit")) c += 5 * Math.Max(1, att.Sheet.PerkRank("sniper_eye"));
@@ -313,7 +380,9 @@ namespace SecondFace.Core.Combat
             var (w, item) = WeaponOf(att);
             var res = new AttackResult();
             bool burst = opts.Burst && w.Burst != null;
-            int rounds = burst ? w.Burst.Rounds : 1;
+            var sure = opts.SureCrit || FromHiding(att);
+            att.Unseen = false;
+            int rounds = burst ? w.Burst.Rounds : opts.Aimed == Fan ? w.Magazine ?? 1 : 1;
             if (w.Magazine != null && item != null) rounds = Math.Min(rounds, item.Loaded ?? 0);
             if (rounds <= 0) { res.Messages.Add("Click. Empty."); return res; }
 
@@ -327,6 +396,7 @@ namespace SecondFace.Core.Combat
             var bd = Breakdown(att, def, opts);
             int chance = bd.Chance;
             int crit = bd.Crit;
+            if (opts.Aimed == DeadEye) att.Used.Add(DeadEye);
             for (int r = 0; r < rounds && def.Sheet.Hp > 0; r++)
             {
                 double roll = rng.Next() * 100;
@@ -337,9 +407,9 @@ namespace SecondFace.Core.Combat
                         res.Fumble = IsMelee(w) ? (rng.Chance(0.5) ? "drop" : "hurt_self") : rng.Chance(0.6) ? "jam" : "drop";
                     continue;
                 }
-                bool isCrit = opts.SureCrit || roll < chance * (crit / 100.0);
-                string part = opts.Aimed != null && opts.Aimed != "weapon" ? opts.Aimed : rng.Pick(RandomParts);
-                var h = ApplyHit(rng, att, def, w, item, part, isCrit, opts.Aimed == "weapon", opts.DmgMul, (opts.Cover ?? "none") != "none");
+                bool isCrit = sure || roll < chance * (crit / 100.0);
+                string part = AtPart(opts.Aimed) ? opts.Aimed : rng.Pick(RandomParts);
+                var h = ApplyHit(rng, att, def, w, item, part, isCrit, opts.Aimed == "weapon", opts.DmgMul * MadeOf(item, opts.Aimed), (opts.Cover ?? "none") != "none");
                 res.Hits.Add(h);
                 res.Damage += h.Damage;
                 if (h.Killed) res.Killed = true;
@@ -351,10 +421,16 @@ namespace SecondFace.Core.Combat
                 item.Qty -= 1;
                 if (item.Qty <= 0) att.Inv.Equipped.Remove(att.Inv.Active);
             }
-            if (item != null && w.Durability > 1 && Inv.Wear(item, rounds))
+            if (item != null && w.Durability > 1 && Inv.Wear(att.Sheet, item, rounds))
             {
                 res.WeaponBroke = true;
                 res.Messages.Add($"{att.Name}'s {Items.Def(item.Def).Name} breaks.");
+            }
+            if (opts.Aimed == Overcharge && item?.Cond > 0 && rng.Chance(BurnOut))
+            {
+                item.Cond = 0;
+                res.WeaponBroke = true;
+                res.Messages.Add($"{att.Name}'s {Items.Def(item.Def).Name} burns out.");
             }
             if (res.Fumble == "hurt_self")
             {
@@ -380,7 +456,7 @@ namespace SecondFace.Core.Combat
             var ammo = item?.LoadedAmmo != null ? Items.Def(item.LoadedAmmo).Ammo : null;
             if (IsMelee(w))
             {
-                dmg += Math.Max(0, Sheet.Attr(aSheet, "brawn") - 5);
+                dmg += Strength(aSheet, mods) + Math.Floor(att.Run / Battle.MetresPerAp);
                 dmg = Sheet.ModValue(mods, "dmg_melee", dmg);
             }
             else
@@ -388,13 +464,13 @@ namespace SecondFace.Core.Combat
                 dmg = Sheet.ModValue(mods, "dmg_ranged", dmg);
                 if (ammo != null) dmg *= ammo.DmgMult;
             }
-            dmg *= dmgMul;
+            dmg *= dmgMul * Practised(aSheet, w, mods);
             var dd = Sheet.Derived(ds);
-            double dt = Math.Max(0, dd.Dt - (ammo?.DtPen ?? 0));
+            double dt = Math.Max(0, dd.Dt - DtIgnored(aSheet, w, ammo));
             double dr = Math.Max(0, Math.Min(90, dd.Dr + (ammo?.DrMod ?? 0)));
             // (Hold the Line: in cover only, as the perk says; it counted everywhere before 2026-11-17)
             if (inCover && Sheet.HasFlag(ds, "cover_dt")) dt += 3;
-            bool bypassed = false, stunned = false;
+            bool bypassed = false, stunned = false, jammed = false;
             string crippled = null;
             if (isCrit)
             {
@@ -418,7 +494,16 @@ namespace SecondFace.Core.Combat
             if (atWeapon)
             {
                 var target = Inv.ActiveWeapon(def.Inv);
-                if (target != null && Sheet.HasFlag(aSheet, "jam_shot")) Inv.Wear(target, final * 4);
+                if (target != null && Sheet.HasFlag(aSheet, "jam_shot"))
+                {
+                    Inv.Wear(target, final * 4);
+                    if ((target.Cond ?? 1) < Worn && (target.Loaded ?? 0) > 0)
+                    {
+                        jammed = true;
+                        if (target.LoadedAmmo != null) Inv.AddItem(def.Inv, Inv.MakeItem(target.LoadedAmmo, target.Loaded.Value));
+                        target.Loaded = 0;
+                    }
+                }
                 final = Num.RoundInt(final * 0.3);
             }
             string saved = null;
@@ -430,10 +515,10 @@ namespace SecondFace.Core.Combat
             var bleeding = w.DmgType == "blade" && final > 0 && (isCrit || final >= dd.MaxHp * 0.2);
             if (bleeding) Status.Add(def, Status.Bleeding, 3, isCrit ? 3 : 2, att.Id);
             if (final > 0 && Sheet.HasFlag(ds, "adrenaline")) { var a = Status.Add(def, Status.Adrenaline, 1); a.Power = Math.Min(2, a.Power + 1); }
-            if (ds.Hp <= 0 && Sheet.HasFlag(ds, "not_today") && def.Used.Add("not_today")) { ds.Hp = 1; saved = "not_today"; }
+            if (Spared(def)) saved = "not_today";
             bool killed = ds.Hp <= 0;
             if (killed) ds.Hp = 0;
-            return new HitResult { Hit = true, Crit = isCrit, Damage = final, Part = part, Crippled = crippled, Killed = killed, Stunned = stunned, BypassedArmour = bypassed, Bleeding = bleeding, Saved = saved };
+            return new HitResult { Hit = true, Crit = isCrit, Damage = final, Part = part, Crippled = crippled, Killed = killed, Stunned = stunned, BypassedArmour = bypassed, Bleeding = bleeding, Saved = saved, Jammed = jammed };
         }
 
         public static List<Combatant> TurnOrder(Rng rng, IEnumerable<Combatant> cs)
@@ -454,7 +539,7 @@ namespace SecondFace.Core.Combat
 
         public static int InitialMorale(double courage = 50) => Num.RoundInt(40 + courage * 0.5);
 
-        public const int XpPerKillBase = 10;
+        public const int XpPerKillBase = 3;
         /// <summary>Kill XP is deliberately small: scaled by victim level.</summary>
         public static int KillXp(Combatant victim) => XpPerKillBase * Math.Max(1, victim.Sheet.Level);
     }

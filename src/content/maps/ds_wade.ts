@@ -53,13 +53,15 @@ export const ds_wade: MapDef = {
       kind: "car_wreck",
       x: 27,
       y: 18,
-      rot: 1
+      rot: 1,
+      id: "ds_wd_car"
     },
     {
       kind: "wagon",
       x: 10,
       y: 17,
-      rot: 0
+      rot: 0,
+      id: "ds_wd_wagon"
     },
     {
       kind: "fence_post",
@@ -180,5 +182,39 @@ export const ds_wade: MapDef = {
     mood: "haze",
     sound: "birds"
   },
-  hunting: 0.45
+  hunting: 0.45,
+  containers: {
+    ds_wd_wagon: {
+      name: "Drowned Wagon",
+      items: [
+        [
+          "j_tin",
+          2
+        ],
+        [
+          "c_stillwater",
+          1
+        ],
+        [
+          "c_iodine",
+          1
+        ]
+      ],
+      tolls: 18
+    },
+    ds_wd_car: {
+      name: "Car Below the Waterline",
+      items: [
+        [
+          "r_gasmask",
+          1
+        ],
+        [
+          "j_controller",
+          1
+        ]
+      ],
+      lock: 55
+    }
+  }
 };

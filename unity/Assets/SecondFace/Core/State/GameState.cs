@@ -67,6 +67,9 @@ namespace SecondFace.Core.State
     public sealed class GameState
     {
         public string LocationId;
+        /// <summary>The map walked on when it is not the place's own: a room under it, a storey, a clinic up a lift
+        /// (<see cref="World.Here"/>).</summary>
+        public string MapId;
         public PlayerPos Player = new();
         /// <summary>The player's place in the open world (the Unity game; the grid fallback keeps <see cref="Player"/>).</summary>
         public WorldSpot Spot;

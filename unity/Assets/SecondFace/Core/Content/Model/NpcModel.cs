@@ -120,6 +120,14 @@ namespace SecondFace.Core.Npc
         [JsonProperty("fee")] public double? Fee;
     }
 
+    /// <summary>How a companion grows with the player: where their skill points go (shares), and their perks in the order they
+    /// are taken.</summary>
+    public sealed class GrowthDef
+    {
+        [JsonProperty("skills")] public Dictionary<string, int> Skills = new();
+        [JsonProperty("perks")] public List<string> Perks = new();
+    }
+
     /// <summary>NPC definition (content): the physical and combat core, plus dialogue, trade, routine and faction.</summary>
     public sealed class NpcDef
     {
@@ -137,6 +145,8 @@ namespace SecondFace.Core.Npc
         [JsonProperty("tagged")] public List<string> Tagged;
         [JsonProperty("traits")] public List<string> Traits;
         [JsonProperty("perks")] public Dictionary<string, int> Perks;
+        /// <summary>Someone who can travel with the player: how they keep pace with them (<c>Growth</c>).</summary>
+        [JsonProperty("grows")] public GrowthDef Grows;
         /// <summary>Pairs of [item id, count].</summary>
         [JsonProperty("inventory")] public List<JArray> InventoryRaw;
         /// <summary>Item ids to equip (weapon → primary, then secondary; armour to its slot).</summary>

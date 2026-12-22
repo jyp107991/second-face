@@ -73,6 +73,12 @@ packs re-textured to the lore (salvaged, taped). Each new state is added to the 
 Tests: AI-vs-AI simulations over the content's fights (win rates in band by difficulty), "never" assertions on
 thousands of seeded turns, decision time per turn.
 
+**The content's own fights** (2026-12-22): `npm run fights` (`FightsTests`) finds every story fight (who turns, when and where),
+puts a party of the level at which the player first gets there against it (`place_levels`, DESIGN §3.6) and plays it with the
+game's AI on both sides. The band it asserts on normal: no fight under 25% (large) or 50% (small) won by a party nobody is
+thinking for, none over 30 rounds, 5–12 rounds on average, and the late world's fights with three or more costing 12–45% of the
+party's health. Before it, everything after the first valley was won unhurt.
+
 ## Work packages (order)
 1. **Rules and AI in Core** (C1–C7, C9–C10, D1–D6): pure C#, EditMode tests and simulations. (Side worktree.)
 2. **Animation set** (A1–A8; sourced and staged 2026-11-17: 69 clips, 13 weapons, `docs/COMBAT_ASSETS.md`): retarget, weapon props, Animator states, gate states for aim/fire/melee/hit/

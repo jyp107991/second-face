@@ -111,7 +111,7 @@ namespace SecondFace.Core.Combat
 
         private void ClearCaches() { _cover.Clear(); _height.Clear(); ClearTurnCaches(); }
         /// <summary>Forget sight lines and paths (someone moved, a cloud rose): the next questions go to the field.</summary>
-        public void ClearTurnCaches() { _los.Clear(); _sight.Clear(); _paths.Clear(); _walks.Clear(); }
+        public void ClearTurnCaches() { _los.Clear(); _sight.Clear(); _paths.Clear(); _walks.Clear(); Loosen(); }
         /// <summary>Forget the paths (the walkable ground changed: a standing body carved into it or cleared from it, the mesh built again):
         /// the next walks go to the field.</summary>
         public void ClearPaths() { _paths.Clear(); _walks.Clear(); }
@@ -172,13 +172,17 @@ namespace SecondFace.Core.Combat
             double ax = o.FromX ?? att.PX, az = o.FromZ ?? att.PZ;
             var (w, item) = CombatRules.WeaponOf(att.C);
             var burst = o.Burst && w.Burst != null;
-            sp.Ap = AttackAp(att, def, o.Aimed, burst);
+            var fan = o.Aimed == CombatRules.Fan;
+            sp.Ap = fan ? AttackAp(att, def) + CombatRules.FanAp : AttackAp(att, def, o.Aimed, burst);
             var ca = CombatRules.CanAttack(att.C, burst);
             var melee = CombatRules.IsMelee(w);
             var dist = Tactics.Dist(ax, az, def.PX, def.PZ);
             string why = null;
             if (!ca.Ok) why = ca.Reason;
             else if (o.Burst && w.Burst == null) why = "No burst";
+            else if (fan && !(CombatRules.Revolver(w) && Sheet.HasFlag(att.C.Sheet, "fan_fire"))) why = "Needs a revolver";
+            else if (o.Aimed == CombatRules.DeadEye && !CanDeadEye(att)) why = "Not now";
+            else if (o.Aimed == CombatRules.Overcharge && !CanOvercharge(att)) why = "Not now";
             else if (Pit && !melee) why = "No guns in the pit";
             else if (def.Surrendered || def.Fled || !def.Alive) why = "Out of the fight";
             else if (melee && dist > CombatRules.MeleeReach(w)) why = "Out of reach";
@@ -189,7 +193,8 @@ namespace SecondFace.Core.Combat
             if (why == null && melee && bd.OutOfReach) why = "Out of reach";
             var (lo, hi, cmax) = CombatRules.DamageRange(att.C, def.C, opts);
             sp.DamageMin = lo; sp.DamageMax = hi; sp.CritMax = cmax;
-            sp.Rounds = burst ? Math.Max(1, Math.Min(w.Burst.Rounds, w.Magazine != null ? item?.Loaded ?? 0 : w.Burst.Rounds)) : 1;
+            sp.Rounds = burst ? Math.Max(1, Math.Min(w.Burst.Rounds, w.Magazine != null ? item?.Loaded ?? 0 : w.Burst.Rounds)) : fan ? Math.Max(1, item?.Loaded ?? 1) : 1;
+            if (Sheet.HasFlag(att.C.Sheet, "see_condition") && CombatRules.WeaponOf(def.C).item is { Cond: { } cond } theirs) { sp.TheirWeapon = theirs.Def; sp.TheirCond = cond; }
             if (!melee) sp.InTheWay = InTheWay(att, ax, az, def, def.PX, def.PZ);
             foreach (var cf in Units)
                 if (cf.InFight && cf.Hostile != att.Hostile && cf.Watch != null && cf.Watch.Mode == Watch.Cover && (cf.Watch.Target == null || cf.Watch.Target == def) && SeesPoint(cf, ax, az))

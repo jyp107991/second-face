@@ -160,8 +160,8 @@ export const d_hc_gate: DialogueDef = {
       ],
       options: [
         { id: 'gate.guest', text: '(Take the Board\'s card to reception.)', if: { item: 'k_hc_invitation' }, next: 'reception' },
-        { id: 'gate.contract', text: '(Face the lens with your contract.)', if: { item: 'k_hc_contract' }, next: 'citizen' },
-        { id: 'gate.forged', text: '(Face the lens with the Window\'s copy of a contract.)', if: { item: 'k_hc_contract_forged' }, next: 'forged' },
+        { id: 'arch.contract', text: '(Face the lens with your contract.)', if: { item: 'k_hc_contract' }, next: 'citizen' },
+        { id: 'arch.forged', text: '(Face the lens with the Window\'s copy of a contract.)', if: { item: 'k_hc_contract_forged' }, next: 'forged' },
         { id: 'gate.chrome', text: '(Walk into the lens and let it read what is in you.)', if: LEASHED, next: 'chrome' },
         { id: 'gate.walk', text: '(Walk into the lens.)', if: { not: LEASHED }, once: true, next: 'refused' },
         leave,

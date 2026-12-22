@@ -226,6 +226,19 @@ export const an_hall: MapDef = {
       facing: 2
     }
   ],
+  exits: [
+    {
+      x: 16,
+      y: 1,
+      w: 5,
+      h: 1,
+      to: {
+        location: "an_kelso",
+        spawn: "start"
+      },
+      label: "Up the stair"
+    }
+  ],
   talk: {
     an_hall_stair: {
       dialogue: "d_an_hall_stair",

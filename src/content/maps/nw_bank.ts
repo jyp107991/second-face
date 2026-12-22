@@ -97,13 +97,15 @@ export const nw_bank: MapDef = {
     {
       kind: "debris",
       x: 26,
-      y: 12
+      y: 12,
+      id: "nw_bk_drift"
     },
     {
       kind: "wagon",
       x: 36,
       y: 8,
-      rot: 1
+      rot: 1,
+      id: "nw_bk_wagon"
     }
   ],
   lights: [
@@ -202,5 +204,39 @@ export const nw_bank: MapDef = {
     mood: "haze",
     sound: "birds"
   },
-  hunting: 0.6
+  hunting: 0.6,
+  containers: {
+    nw_bk_wagon: {
+      name: "Wagon in the Reeds",
+      items: [
+        [
+          "j_pelt",
+          4
+        ],
+        [
+          "c_smoked_fish",
+          3
+        ],
+        [
+          "w_machete",
+          1
+        ]
+      ],
+      tolls: 24
+    },
+    nw_bk_drift: {
+      name: "Driftwood",
+      items: [
+        [
+          "c_stillwater",
+          1
+        ],
+        [
+          "j_glass",
+          3
+        ]
+      ],
+      tolls: 16
+    }
+  }
 };

@@ -85,14 +85,15 @@ namespace SecondFace.Game.UI
             return b;
         }
 
-        /// <summary>A save in a line: who, where, which day and hour.</summary>
+        /// <summary>A save in a line: what the story calls it (or that it is over), who, where, which day and hour.</summary>
         public static string Describe(SaveMeta m)
         {
             if (m == null) return "";
             var when = Strings.Get("hud.when", Clock.DayOf(m.Minutes), $"{(int)Clock.HourOf(m.Minutes):00}:{(int)(m.Minutes % 60):00}");
             var who = string.IsNullOrEmpty(m.Label) ? "" : m.Label + " · ";
             var where = string.IsNullOrEmpty(m.LocationName) ? "" : m.LocationName + " · ";
-            return who + where + when;
+            var what = m.Finished ? Strings.Get("saves.finished") + " · " : string.IsNullOrEmpty(m.Title) ? "" : m.Title + " · ";
+            return what + who + where + when;
         }
 
         protected internal override void Shown()

@@ -142,7 +142,8 @@ export const md_spire: MapDef = {
     {
       kind: "crate",
       x: 39,
-      y: 23
+      y: 23,
+      id: "ar_sp_crate"
     },
     {
       kind: "crate",
@@ -253,7 +254,8 @@ export const md_spire: MapDef = {
     {
       kind: "crate",
       x: 8,
-      y: 40
+      y: 40,
+      id: "ar_sp_crate2"
     },
     {
       kind: "crate",
@@ -263,7 +265,8 @@ export const md_spire: MapDef = {
     {
       kind: "barrel",
       x: 55,
-      y: 42
+      y: 42,
+      id: "ar_sp_barrel"
     },
     {
       kind: "debris",
@@ -494,7 +497,8 @@ export const md_spire: MapDef = {
       kind: "shelf",
       x: 48,
       y: 8,
-      rot: 1
+      rot: 1,
+      id: "ar_sp_shelf"
     },
     {
       kind: "shelf",
@@ -547,7 +551,8 @@ export const md_spire: MapDef = {
       kind: "shelf",
       x: 60,
       y: 22,
-      rot: 3
+      rot: 3,
+      id: "ar_sp_shelf2"
     },
     {
       kind: "shelf",
@@ -894,6 +899,63 @@ export const md_spire: MapDef = {
       ],
       tolls: 30,
       lock: 30
+    },
+    ar_sp_crate: {
+      name: "Bindery Crate",
+      items: [
+        [
+          "j_cloth",
+          6
+        ],
+        [
+          "c_stillwater",
+          2
+        ]
+      ],
+      lock: 40
+    },
+    ar_sp_shelf: {
+      name: "Surety Shelf",
+      items: [],
+      tolls: 380
+    },
+    ar_sp_shelf2: {
+      name: "Warden's Shelf",
+      items: [
+        [
+          "a_556",
+          24
+        ],
+        [
+          "c_knitkit",
+          2
+        ]
+      ],
+      lock: 55
+    },
+    ar_sp_crate2: {
+      name: "Undercroft Crate",
+      items: [
+        [
+          "r_riot",
+          1
+        ],
+        [
+          "a_12ga_slug",
+          10
+        ]
+      ],
+      lock: 65
+    },
+    ar_sp_barrel: {
+      name: "Barrel by the Steps",
+      items: [
+        [
+          "j_glass",
+          4
+        ]
+      ],
+      tolls: 18
     }
   },
   spots: {

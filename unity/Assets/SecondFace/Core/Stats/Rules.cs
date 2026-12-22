@@ -85,19 +85,28 @@ namespace SecondFace.Core.Stats
             ["firearms"] = new[] { new Mastery { Name = "Steady Hands", Desc = "Aimed shots cost no extra AP with pistols and rifles.", Flag = "m_firearms_aim" }, new Mastery { Name = "Dead Eye", Desc = "Once per fight, a shot that cannot miss.", Flag = "m_firearms_deadeye" } },
             ["arc"] = new[] { new Mastery { Name = "Overcharge", Desc = "Overcharge a cell for double damage at the risk of burning out the weapon.", Flag = "m_arc_overcharge" }, new Mastery { Name = "Arc Chain", Desc = "Arc hits leap to a second target in reach.", Flag = "m_arc_chain" } },
             ["melee"] = new[] { new Mastery { Name = "Disarm", Desc = "Strike an enemy's weapon from their hands.", Flag = "m_melee_disarm" }, new Mastery { Name = "Riposte", Desc = "Missed melee attacks against you can be answered for free.", Flag = "m_melee_riposte" } },
-            ["explosives"] = new[] { new Mastery { Name = "Sapper", Desc = "Disarm mines and keep them; craft simple charges.", Flag = "m_expl_sapper" }, new Mastery { Name = "Shaped Charge", Desc = "Breach walls and doors marked as weak.", Flag = "m_expl_breach" } },
-            ["medicine"] = new[] { new Mastery { Name = "Triage", Desc = "Stabilise downed allies and treat crippled limbs in the field.", Flag = "m_med_triage" }, new Mastery { Name = "Surgeon", Desc = "Operate: remove implants, save the dying, perform procedures others cannot.", Flag = "m_med_surgeon" } },
-            ["mechanics"] = new[] { new Mastery { Name = "Jury-Rig", Desc = "Repair gear with parts from unrelated items.", Flag = "m_mech_jury" }, new Mastery { Name = "Machinist", Desc = "Build turrets and modify weapons with unique mods.", Flag = "m_mech_machinist" } },
-            ["science"] = new[] { new Mastery { Name = "Backchannel", Desc = "Read terminal logs others cannot; turn hostile machines off.", Flag = "m_sci_backchannel" }, new Mastery { Name = "Override", Desc = "Take control of robots and automated defences.", Flag = "m_sci_override" } },
-            ["security"] = new[] { new Mastery { Name = "Salvager", Desc = "Disarmed traps yield parts.", Flag = "m_sec_salvage" }, new Mastery { Name = "Trapsmith", Desc = "Re-arm traps against your enemies.", Flag = "m_sec_rearm" } },
-            ["stealth"] = new[] { new Mastery { Name = "Plant", Desc = "Plant items in pockets (evidence, explosives, keys).", Flag = "m_stealth_plant" }, new Mastery { Name = "Vanish", Desc = "Break line of sight in combat to slip back into hiding.", Flag = "m_stealth_vanish" } },
+            ["explosives"] = new[] { new Mastery { Name = "Sapper", Desc = "Make charges and firebottles at a camp; your blasts do you and your companions half the harm.", Flag = "m_expl_sapper" }, new Mastery { Name = "Shaped Charge", Desc = "Your charges go through cover and half of any armour, and one of them opens any lock.", Flag = "m_expl_breach" } },
+            ["medicine"] = new[] { new Mastery { Name = "Triage", Desc = "Stabilise downed allies and treat crippled limbs in the field.", Flag = "m_med_triage" }, new Mastery { Name = "Surgeon", Desc = "Operate at a camp: fit boxed chrome, mend your own and take it out, with nobody to pay.", Flag = "m_med_surgeon" } },
+            ["mechanics"] = new[] { new Mastery { Name = "Jury-Rig", Desc = "Repair gear with parts from unrelated items.", Flag = "m_mech_jury" }, new Mastery { Name = "Machinist", Desc = "A repair kit makes a thing whole, gear wears half as fast in your hands, and any weapon can be reworked once at a camp for 15% more damage.", Flag = "m_mech_machinist" } },
+            ["science"] = new[] { new Mastery { Name = "Backchannel", Desc = "See everything old machines and their records hide, and open locks with Science when it is better than your Locks.", Flag = "m_sci_backchannel" }, new Mastery { Name = "Override", Desc = "Your Science answers for Mechanics and Locks with anything that is not a person, and your own chrome needs no upkeep and weighs half as much on the mind.", Flag = "m_sci_override" } },
+            ["security"] = new[] { new Mastery { Name = "Salvager", Desc = "A lock you open by skill gives you its parts: scrap and wire, and electronics from the good ones.", Flag = "m_sec_salvage" }, new Mastery { Name = "Trapsmith", Desc = "In a fight others start, two traps are already set on the ways to you.", Flag = "m_sec_rearm" } },
+            ["stealth"] = new[] { new Mastery { Name = "Plant", Desc = "Slip a charge into the pocket of an enemy who has not seen you. It goes off as their turn begins.", Flag = "m_stealth_plant" }, new Mastery { Name = "Vanish", Desc = "Break line of sight in a fight to slip back into hiding; once a fight, even in plain view.", Flag = "m_stealth_vanish" } },
             ["speech"] = new[] { new Mastery { Name = "Read the Room", Desc = "See how each person present will react before you speak.", Flag = "m_speech_read" }, new Mastery { Name = "Last Word", Desc = "End most fights before they start, if you are heard.", Flag = "m_speech_lastword" } },
-            ["barter"] = new[] { new Mastery { Name = "Appraiser", Desc = "See true value and origin of items; spot fakes.", Flag = "m_barter_appraise" }, new Mastery { Name = "Contracts", Desc = "Strike standing deals: supply runs, shares, debts that pay.", Flag = "m_barter_contracts" } },
-            ["survival"] = new[] { new Mastery { Name = "Tracker", Desc = "Follow tracks on maps and the world map; foresee ambushes.", Flag = "m_surv_tracker" }, new Mastery { Name = "Wasteborn", Desc = "Live off the land: no food or water costs when travelling.", Flag = "m_surv_wasteborn" } },
+            ["barter"] = new[] { new Mastery { Name = "Appraiser", Desc = "See the true value of things, in your pack and on the table; any trader will take anything from you.", Flag = "m_barter_appraise" }, new Mastery { Name = "Contracts", Desc = "Your name is good: jobs pay you a quarter more, and every board has one more paper up.", Flag = "m_barter_contracts" } },
+            ["survival"] = new[] { new Mastery { Name = "Tracker", Desc = "Follow the tracks by a road to every hidden place within a day's walk of it, and see an ambush before it sees you.", Flag = "m_surv_tracker" }, new Mastery { Name = "Wasteborn", Desc = "Live off the land: no food or water used at camps, and your company heals on the road as at rest.", Flag = "m_surv_wasteborn" } },
         };
 
+        /// <summary>
+        /// What the climb costs (§3.6): each level asks this much more than the last. Set from what the content pays,
+        /// measured by playing the whole story (`npm run pacing`), so that people reach the levels the acts are made for.
+        /// </summary>
+        public const int XpStep = 130;
+
         /// <summary>Total XP needed to be level n.</summary>
-        public static int XpForLevel(int n) => 750 * n * (n - 1) / 2;
+        public static int XpForLevel(int n) => XpStep * n * (n - 1) / 2;
+
+        /// <summary>What passing a check teaches, once per check: more for a harder one (a skill's difficulty, 0-100).</summary>
+        public static int CheckXp(int difficulty) => 5 + Math.Max(0, difficulty) / 5;
 
         public const int LevelCap = 30;
         public const int PerkEvery = 2;

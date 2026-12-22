@@ -1,4 +1,5 @@
 using System;
+using SecondFace.Core.Stats;
 
 namespace SecondFace.Core.World
 {
@@ -56,6 +57,16 @@ namespace SecondFace.Core.World
             var r = sneaking ? 1.6 * (1 - Math.Clamp(stealth, 0, 100) / 200.0) : speed < 2 ? 4.5 : 10;
             return r * surface;
         }
+
+        /// <summary>What the player brings to a sneak at an hour: their Stealth, and 15 more after dark for a night walker.</summary>
+        public static int SkillAt(CharacterSheet s, double hour) =>
+            Sheet.Skill(s, "stealth") + (Dark(hour) && Sheet.HasFlag(s, "night_walker") ? 15 : 0);
+
+        /// <summary>From nine in the evening to five in the morning.</summary>
+        public static bool Dark(double hour) => hour >= 21 || hour < 5;
+
+        /// <summary>How much of the noise of walking a light step makes.</summary>
+        public static double Tread(CharacterSheet s) => Sheet.HasFlag(s, "light_step") ? 0.5 : 1;
 
         /// <summary>An observer's awareness after <paramref name="dt"/> s: rising while they see the player (in sight
         /// range, in the eye, nothing between) faster the nearer, and while they hear them; else fading.</summary>

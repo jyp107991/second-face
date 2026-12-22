@@ -18,6 +18,9 @@ export interface SurgeonDef {
   fee?: number;
 }
 
+/** How a companion grows with the player: where their skill points go (shares), and their perks in the order they are taken. */
+export interface GrowthDef { skills: Partial<Record<SkillId, number>>; perks: string[] }
+
 export interface NpcDef {
   id: string;
   name: string;
@@ -34,6 +37,8 @@ export interface NpcDef {
   tagged?: SkillId[];
   traits?: string[];
   perks?: Record<string, number>;
+  /** Someone who can travel with the player: how they keep pace with them. */
+  grows?: GrowthDef;
   inventory?: [string, number][];
   /** Item ids to equip (weapon → primary, then secondary; armour to its slot). */
   equip?: string[];

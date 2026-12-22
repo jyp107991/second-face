@@ -118,7 +118,7 @@ export const DOCKS_NPCS: NpcDef[] = [
     // the Hulls' fence: what comes over the cradle, what falls off the boxes
     id: 'npc_dk_14', name: 'Nadia Kassab', look: { seed: 9814, frame: 'narrow', age: 38, ancestry: 'mediterranean', over: { hair: { style: 'cut_pixie', color: 0x1a1410 }, weathering: 0.5, scars: ['lip_split'] } }, role: 'street',
     level: 4, ...DK, courage: 45, dialogue: 'd_dk_nadia', attrs: { wits: 8, reflex: 6 }, skills: { barter: 55, stealth: 40 }, tolls: 70,
-    merchant: { buys: 'all', cash: 160, restockDays: 4, markup: 1.6, stock: [['j_electronics', 2], ['a_9mm', 20], ['c_knitkit', 1], ['c_dk_inhaler', 2], ['t_picks', 1]] },
+    merchant: { buys: 'all', cash: 260, restockDays: 4, markup: 1.6, stock: [['j_electronics', 2], ['a_9mm', 20], ['c_knitkit', 1], ['c_dk_inhaler', 2], ['t_picks', 1], ['w_arc_pistol', 1], ['a_cell', 10], ['r_riot', 1]] },
     schedule: [{ from: 9, to: 21, spot: 'nadia', activity: 'trade' }, { from: 21, to: 9, activity: 'away' }],
     barks: ['Nothing I sell fell off anything.', 'Concern goods, Crown prices, Hulls manners.', 'Ask Kobby about the rope. Don\'t ask me.'],
   },

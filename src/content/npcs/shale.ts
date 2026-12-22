@@ -33,7 +33,7 @@ export const SHALE_NPCS: NpcDef[] = [
     id: 'npc_sh_04', name: 'Factor Ozias Pike', look: { seed: 2104, frame: 'broad', age: 44, over: { hair: { style: 'cut_slickback', color: 0x120e0b }, facialHair: 'none' } }, role: 'corp',
     level: 5, ...SH, faction: 'tollmen', courage: 50, dialogue: 'd_sh_pike', attrs: { wits: 8, presence: 7 }, skills: { barter: 55, speech: 40 }, tolls: 400,
     equip: ['w_pistol9'], inventory: [['a_9mm', 16]],
-    merchant: { buys: 'all', cash: 400, restockDays: 4, faction: 'tollmen', markup: 1.6, stock: [['a_38', 30], ['a_9mm', 24], ['a_12ga', 12], ['c_water', 8], ['c_jerky', 6], ['c_tin', 2], ['j_fuel', 2], ['t_repair', 2], ['r_hood', 1], ['w_revolver38', 1], ['w_sawnoff', 1], ['c_bandage', 3], ['t_lamp', 1]] },
+    merchant: { buys: 'all', cash: 400, restockDays: 4, faction: 'tollmen', markup: 1.6, stock: [['a_38', 30], ['a_9mm', 24], ['a_12ga', 12], ['c_water', 8], ['c_jerky', 6], ['c_tin', 2], ['j_fuel', 2], ['t_repair', 2], ['r_hood', 1], ['r_duster', 1], ['w_revolver38', 1], ['w_sawnoff', 1], ['c_bandage', 3], ['t_lamp', 1]] },
     schedule: [{ from: 8, to: 20, spot: 'toll_counter', activity: 'trade' }, { from: 20, to: 22, spot: 'toll_desk', activity: 'work' }, { from: 22, to: 8, activity: 'away' }],
     barks: ['As per the posted rates.', 'The Tollmen guarantee delivery. The road guarantees nothing.', 'Seed. Any seed, any price.'],
   },

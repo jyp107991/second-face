@@ -80,7 +80,12 @@ namespace SecondFace.Core.World
             if (c.TryGetValue("item", out var item)) return Inv.CountItem(g.Pc.Inventory, (string)item) >= (int)(Num(c["count"]) ?? 1);
             if (c.TryGetValue("knows", out var knows)) return w.Knowledge.Contains((string)knows);
             if (c.TryGetValue("remembers", out var rem)) return w.Memories.TryGetValue((string)rem["npc"], out var ml) && ml.Any(m => m.Tag == (string)rem["tag"]);
-            if (c.TryGetValue("trust", out var trust)) { w.Relations.TryGetValue((string)trust["npc"], out var r); return InRange(r?.Trust ?? 0, Num(trust["gte"]), Num(trust["lte"])); }
+            if (c.TryGetValue("trust", out var trust)) { 
+                // (what somebody drawn to the player feels for them counts as trust, where trust is asked for: a charmer's way)
+                w.Relations.TryGetValue((string)trust["npc"], out var r);
+                var warm = trust["gte"] != null && r != null && Sheet.HasFlag(sh, "charm") ? Math.Max(0, r.Affection) : 0;
+                return InRange((r?.Trust ?? 0) + warm, Num(trust["gte"]), Num(trust["lte"]));
+            }
             if (c.TryGetValue("affection", out var aff)) { w.Relations.TryGetValue((string)aff["npc"], out var r); return InRange(r?.Affection ?? 0, Num(aff["gte"]), Num(aff["lte"])); }
             if (c.TryGetValue("approval", out var appr)) { w.Approval.TryGetValue((string)appr["companion"], out var a); return InRange(a, Num(appr["gte"]), Num(appr["lte"])); }
             if (c.TryGetValue("inParty", out var inParty)) return w.Party.Contains((string)inParty);
@@ -118,7 +123,7 @@ namespace SecondFace.Core.World
             if (c.TryGetValue("chrome", out var chrome)) return sh.Chrome != null && sh.Chrome.Values.Any(p => p?.Id == (string)chrome);
             if (c.TryGetValue("chromeSlot", out var slot)) return sh.Chrome != null && sh.Chrome.TryGetValue((string)slot, out var p) && p != null;
             if (c.TryGetValue("drift", out var drift)) return InRange(sh.Drift ?? 0, Num(drift["gte"]), Num(drift["lte"]));
-            if (c.TryGetValue("at", out var at)) return g.LocationId == (string)at;
+            if (c.TryGetValue("at", out var at)) return Here.Is(g, (string)at);
             if (c.TryGetValue("wearing", out var wearing)) return g.Pc.Inventory.EquippedAt("body")?.Def == (string)wearing;
             if (c.TryGetValue("member", out var member))
             {
@@ -127,6 +132,19 @@ namespace SecondFace.Core.World
                 return Factions.IsMember(g, Registry.Factions, (string)member, Str(c["rank"]));
             }
             return false;
+        }
+
+        /// <summary>From this much at one stroke, a companion's red line has been crossed.</summary>
+        public const double RedLine = 25;
+
+        /// <summary>What a companion holds against one they are bound to (<c>bonds</c>): the first red line crossed is forgiven, and
+        /// everything after it counts for half.</summary>
+        private static double Bonds(GameState g, string id, double by)
+        {
+            if (by >= 0 || !Sheet.HasFlag(g.Pc.Sheet, "bonds")) return by;
+            var forgiven = "forgiven:" + id;
+            if (by <= -RedLine && !g.FlagTruthy(forgiven)) { g.SetFlag(forgiven, true); return 0; }
+            return by / 2;
         }
 
         public static void Apply(JToken effects, GameState g, ILogicHost host = null)
@@ -148,11 +166,11 @@ namespace SecondFace.Core.World
                     var old = list.Find(x => x.Tag == m.Tag);
                     if (old != null) { old.Valence = m.Valence; old.Strength = m.Strength; old.Day = m.Day; old.Source = m.Source; } else list.Add(m);
                 }
-                else if (e.TryGetValue("trust", out var trust)) { var r = w.RelationWith((string)trust["npc"]); r.Trust = WorldState.Clamp100(r.Trust + (double)trust["by"]); }
-                else if (e.TryGetValue("affection", out var aff)) { var r = w.RelationWith((string)aff["npc"]); r.Affection = WorldState.Clamp100(r.Affection + (double)aff["by"]); }
+                else if (e.TryGetValue("trust", out var trust)) { var r = w.RelationWith((string)trust["npc"]); r.Trust = WorldState.Clamp100(r.Trust + Traits.Warmth(g, (string)trust["npc"], (double)trust["by"])); }
+                else if (e.TryGetValue("affection", out var aff)) { var r = w.RelationWith((string)aff["npc"]); r.Affection = WorldState.Clamp100(r.Affection + Traits.Warmth(g, (string)aff["npc"], (double)aff["by"])); }
                 else if (e.TryGetValue("approval", out var appr))
                 {
-                    var id = (string)appr["companion"]; double by = (double)appr["by"];
+                    var id = (string)appr["companion"]; double by = Bonds(g, id, Traits.Warmth(g, id, (double)appr["by"], true));
                     w.Approval.TryGetValue(id, out var cur);
                     w.Approval[id] = WorldState.Clamp100(cur + by);
                     host.Approval(id, by);
@@ -185,7 +203,7 @@ namespace SecondFace.Core.World
                 else if (e.TryGetValue("after", out var after)) w.Timers.Add(new Timer { Id = (string)after["id"], At = g.Minutes + (double)after["minutes"], Effects = (JArray)after["effects"] });
                 // the party (Core Npc.Party): a join puts them on the road with their sheet and pack; a leave alone is "wait
                 // here", a leave with a decision or a flag of its own is leaving the road
-                else if (e.TryGetValue("join", out var join)) Npc.Party.Joined(g, (string)join);
+                else if (e.TryGetValue("join", out var join)) { Npc.Party.Joined(g, (string)join); Company.Joined(g, host); }
                 else if (e.TryGetValue("leave", out var leave)) Npc.Party.Departed(g, (string)leave, Npc.Party.LeavesTheRoad(effects));
                 else if (e.TryGetValue("time", out var time)) g.Minutes += (double)time;
                 else if (e.TryGetValue("until", out var until))
@@ -205,6 +223,7 @@ namespace SecondFace.Core.World
                 }
                 else if (e.TryGetValue("promote", out var promote)) { Factions.SetRank(g, Registry.Factions, (string)promote["faction"], (string)promote["rank"]); Factions.SyncMembership(g, Registry.Factions); }
                 else if (e.TryGetValue("expel", out var expel)) { Factions.Expel(g, (string)expel, Str(e["status"]) ?? "expelled"); Factions.SyncMembership(g, Registry.Factions); }
+                else if (e.TryGetValue("job", out var job)) { if (Quest.Jobs.Take(g, (string)job)) host.QuestStart((string)job); }
                 else if (e.TryGetValue("post", out var post)) w.PostBag.Add(new Post { From = (string)post["from"], Text = (string)post["text"], Day = Clock.DayOf(g.Minutes) });
             }
         }

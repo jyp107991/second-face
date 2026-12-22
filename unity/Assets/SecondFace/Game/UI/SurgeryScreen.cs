@@ -176,7 +176,7 @@ namespace SecondFace.Game.UI
             {
                 case "cannot_pay": note = Strings.Get("surgery.cannot_pay", o.Total, G.Pc.Inventory.Tolls); break;
                 case "rejected":
-                    note = Strings.Get("surgery.rejected", _m.Name, Hours(r.Hours), o.Def.Name);
+                    note = Strings.Get(_m.SurgeonId == Surgery.Own ? "surgery.rejected_own" : "surgery.rejected", _m.Name, Hours(r.Hours), o.Def.Name);
                     _m.Said?.Invoke(Strings.Get("surgery.said_rejected", o.Def.Name));
                     break;
                 default:

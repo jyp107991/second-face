@@ -92,7 +92,8 @@ export const an_saddleback: MapDef = {
     {
       kind: "crate",
       x: 35,
-      y: 8
+      y: 8,
+      id: "an_sb_crate"
     },
     {
       kind: "rock",
@@ -199,5 +200,25 @@ export const an_saddleback: MapDef = {
     grade: 0.35,
     mood: "grim",
     sound: "wind"
+  },
+  containers: {
+    an_sb_crate: {
+      name: "Cable Crate",
+      items: [
+        [
+          "j_an_lens",
+          1
+        ],
+        [
+          "u_powercell",
+          2
+        ],
+        [
+          "c_radflush",
+          1
+        ]
+      ],
+      lock: 45
+    }
   }
 };

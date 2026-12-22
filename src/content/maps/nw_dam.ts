@@ -275,6 +275,12 @@ export const nw_dam: MapDef = {
       kind: "rock_small",
       x: 52,
       y: 36
+    },
+    {
+      kind: "sign",
+      x: 10,
+      y: 17,
+      id: "jobs_board"
     }
   ],
   lights: [
@@ -403,6 +409,10 @@ export const nw_dam: MapDef = {
     nw_dm_tailrace: {
       dialogue: "d_nw_tailrace",
       name: "The tailrace"
+    },
+    jobs_board: {
+      dialogue: "d_jobs_ashby",
+      name: "The gauge house wall"
     }
   },
   spots: {

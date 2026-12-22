@@ -1,3 +1,5 @@
+import { grown } from './npcs/growth';
+import { threatened } from './npcs/threat';
 import type { MapDef } from '../engine/data/types';
 import { registerRules } from '../engine/stats/sheet';
 import { registerChrome } from '../engine/stats/chrome';
@@ -96,6 +98,7 @@ import { an_pemberton } from './maps/an_pemberton';
 import { an_saddleback } from './maps/an_saddleback';
 import { an_glass } from './maps/an_glass';
 import { ASHLANDS_NPCS } from './npcs/an_ashlands';
+import { RARE_NPCS } from './npcs/rare';
 import { LONGNIGHT_NPCS } from './npcs/ln_longnight';
 import { SKIRTS_NPCS } from './npcs/hs_skirts';
 import { RING_NPCS } from './npcs/md_ring';
@@ -138,7 +141,7 @@ export const MAPS: Record<string, MapDef> = {
   md_vault,
 };
 
-export const NPCS: Record<string, NpcDef> = Object.fromEntries([...DEV_NPCS, ...CH1_CISTERN, ...KNOCK, ...SHALE_NPCS, ...RUSTDOG_NPCS, ...TOLLHOUSE_NPCS, ...SIGNALHILL_NPCS, ...DRYWELLS_NPCS, ...WILDS_NPCS, ...LANDMARK_NPCS, ...ORCHARD_NPCS, ...WHEEL_NPCS, ...NINEBRIDGE_NPCS, ...OPENFIELD_NPCS, ...SUMP_NPCS, ...MERIDIAN_NPCS, ...MARKET_NPCS, ...SINK_NPCS, ...LANTERN_NPCS, ...STACKS_NPCS, ...BRIDGEWARD_NPCS, ...CROWN_NPCS, ...SPIRE_NPCS, ...RING_NPCS, ...SKIRTS_NPCS, ...HALCYON_NPCS, ...CORRIDOR_NPCS, ...SHORE_NPCS, ...DOCKS_NPCS, ...TEETH_NPCS, ...WET_NPCS, ...ASHLANDS_NPCS, ...LONGNIGHT_NPCS, ...BENCH_NPCS, ...A3_NPCS, ...A3_KNOCK_NPCS, ...A3_SLOPE_NPCS, ...A3_CLOSE_NPCS].map((n) => [n.id, n]));
+export const NPCS: Record<string, NpcDef> = threatened(grown(Object.fromEntries([...DEV_NPCS, ...CH1_CISTERN, ...KNOCK, ...SHALE_NPCS, ...RUSTDOG_NPCS, ...TOLLHOUSE_NPCS, ...SIGNALHILL_NPCS, ...DRYWELLS_NPCS, ...WILDS_NPCS, ...LANDMARK_NPCS, ...ORCHARD_NPCS, ...WHEEL_NPCS, ...NINEBRIDGE_NPCS, ...OPENFIELD_NPCS, ...SUMP_NPCS, ...MERIDIAN_NPCS, ...MARKET_NPCS, ...SINK_NPCS, ...LANTERN_NPCS, ...STACKS_NPCS, ...BRIDGEWARD_NPCS, ...CROWN_NPCS, ...SPIRE_NPCS, ...RING_NPCS, ...SKIRTS_NPCS, ...HALCYON_NPCS, ...CORRIDOR_NPCS, ...SHORE_NPCS, ...DOCKS_NPCS, ...TEETH_NPCS, ...WET_NPCS, ...ASHLANDS_NPCS, ...RARE_NPCS, ...LONGNIGHT_NPCS, ...BENCH_NPCS, ...A3_NPCS, ...A3_KNOCK_NPCS, ...A3_SLOPE_NPCS, ...A3_CLOSE_NPCS].map((n) => [n.id, n]))), MAPS);
 
 export { FAMILIES, LETTERS, FACTIONS, WORLD_MAP, REGIONS, TRAITS, PERKS, CHROME, ITEMS, ORIGINS, DIALOGUES, QUESTS, SETTLEMENTS, LEADS, CONCLUSIONS, WORLD_EVENTS, ROAD_ENCOUNTERS };
 registerRules({ traits: TRAITS, perks: PERKS });

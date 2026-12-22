@@ -125,6 +125,7 @@ namespace SecondFace.Core.Npc
             var c = Save(g, id);
             c.WaitingAt = null;
             c.Left = null;
+            Growth.KeepPace(g);
         }
 
         /// <summary>The content's <c>leave</c>: waiting where they stand (a bare leave; the game writes the point), or gone

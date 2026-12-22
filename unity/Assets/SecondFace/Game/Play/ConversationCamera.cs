@@ -119,7 +119,7 @@ namespace SecondFace.Game.Play
             var lens = Virtual.Lens;
             lens.FieldOfView = FieldOfView;
             Virtual.Lens = lens;
-            _goalPos = pos; _goalRot = Aim(pos, Subject);
+            _goalPos = pos; _goalRot = Aim(_camera, pos, Subject, Frame, Line);
             if (!_easing) Virtual.transform.SetPositionAndRotation(_goalPos, _goalRot);
             _ph = ph; _oh = oh;
         }
@@ -149,7 +149,7 @@ namespace SecondFace.Game.Play
                 Subject = Vector3.Lerp(ph, oh, 0.5f) + Vector3.down * 0.35f;
                 ViewDistance = Fit(ph, oh, Yaw);
                 var pos = Place(Yaw, ViewPitch);
-                _goalPos = pos; _goalRot = Aim(pos, Subject);
+                _goalPos = pos; _goalRot = Aim(_camera, pos, Subject, Frame, Line);
                 _ph = ph; _oh = oh;
             }
             if (!_easing) return;
@@ -161,14 +161,15 @@ namespace SecondFace.Game.Play
 
         private Vector3 Place(float yaw, float pitch) => Subject - Quaternion.Euler(pitch, yaw, 0f) * Vector3.forward * ViewDistance;
 
-        /// <summary>A rotation that puts the subject at the middle of the free part of the screen, at <see cref="Line"/>.</summary>
-        private Quaternion Aim(Vector3 from, Vector3 subject)
+        /// <summary>A rotation that puts the subject at the middle of the part of the screen left free (<paramref name="frame"/>: that
+        /// part's share of the width, from the left), at <paramref name="line"/> of its height.</summary>
+        public static Quaternion Aim(Camera camera, Vector3 from, Vector3 subject, float frame, float line)
         {
-            var aspect = _camera != null && _camera.aspect > 0f ? _camera.aspect : 16f / 9f;
+            var aspect = camera != null && camera.aspect > 0f ? camera.aspect : 16f / 9f;
             var halfH = Mathf.Atan(Mathf.Tan(FieldOfView * 0.5f * Mathf.Deg2Rad) * aspect);
-            var ndc = Frame - 1f;   // the free part's centre, -1..1 across the screen
+            var ndc = frame - 1f;   // the free part's centre, -1..1 across the screen
             var offset = Mathf.Atan(ndc * Mathf.Tan(halfH)) * Mathf.Rad2Deg;
-            var down = Mathf.Atan((Line * 2f - 1f) * Mathf.Tan(FieldOfView * 0.5f * Mathf.Deg2Rad)) * Mathf.Rad2Deg;
+            var down = Mathf.Atan((line * 2f - 1f) * Mathf.Tan(FieldOfView * 0.5f * Mathf.Deg2Rad)) * Mathf.Rad2Deg;
             var look = Quaternion.LookRotation((subject - from).normalized, Vector3.up);
             return Quaternion.AngleAxis(-offset, Vector3.up) * look * Quaternion.Euler(down, 0f, 0f);
         }

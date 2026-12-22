@@ -144,7 +144,7 @@ export const d_nw_tally: DialogueDef = {
       again: 'The tally book.',
       interject: [{ companion: ODILE, if: { not: { lead: 'l_nw_tally' } }, text: 'Odile turns three pages and runs a finger down the hooks. "Four saws on the flats, my dear, if I read the payroll. They are being paid for six." She closes it. "Somebody is cutting hooks, yes. But somebody on the Bottoms is also not asking why they are suddenly rich."', effects: [{ lead: 'l_nw_tally' }, A(ODILE, 2)] }],
       options: [
-        { id: 'tally.read', text: '(Add up the Bottoms\' season.)', if: { not: { lead: 'l_nw_tally' } }, check: { skill: 'barter', dc: 35, mods: [{ if: { attr: 'wits', gte: 7 }, dc: -10, why: 'quick with numbers' }] }, effects: [{ lead: 'l_nw_tally' }], next: 'sum', fail: 'muddle' },
+        { id: 'sawtown.tally.read', text: '(Add up the Bottoms\' season.)', if: { not: { lead: 'l_nw_tally' } }, check: { skill: 'barter', dc: 35, mods: [{ if: { attr: 'wits', gte: 7 }, dc: -10, why: 'quick with numbers' }] }, effects: [{ lead: 'l_nw_tally' }], next: 'sum', fail: 'muddle' },
         leave,
       ],
     },

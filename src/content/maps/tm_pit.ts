@@ -379,7 +379,8 @@ export const tm_pit: MapDef = {
     {
       kind: "crate",
       x: 62,
-      y: 27
+      y: 27,
+      id: "tm_pt_crate"
     },
     {
       kind: "sign",
@@ -398,7 +399,8 @@ export const tm_pit: MapDef = {
     {
       kind: "crate",
       x: 55,
-      y: 51
+      y: 51,
+      id: "tm_pt_crate2"
     },
     {
       kind: "barrel",
@@ -529,6 +531,12 @@ export const tm_pit: MapDef = {
       kind: "rock_small",
       x: 14,
       y: 30
+    },
+    {
+      kind: "sign",
+      x: 33,
+      y: 36,
+      id: "jobs_board"
     }
   ],
   lights: [
@@ -742,6 +750,10 @@ export const tm_pit: MapDef = {
     tm_drift: {
       dialogue: "d_tm_drift",
       name: "The old drift"
+    },
+    jobs_board: {
+      dialogue: "d_jobs_number_four",
+      name: "The tally hut"
     }
   },
   containers: {
@@ -766,6 +778,34 @@ export const tm_pit: MapDef = {
       yoursIf: {
         flag: "tm_bunk_rented"
       }
+    },
+    tm_pt_crate: {
+      name: "Winch Crate",
+      items: [
+        [
+          "t_repair",
+          1
+        ],
+        [
+          "j_fuel",
+          2
+        ]
+      ],
+      lock: 35
+    },
+    tm_pt_crate2: {
+      name: "Blasting Crate",
+      items: [
+        [
+          "w_frag",
+          2
+        ],
+        [
+          "j_powder",
+          4
+        ]
+      ],
+      lock: 55
     }
   },
   spots: {

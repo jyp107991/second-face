@@ -62,6 +62,11 @@ namespace SecondFace.Core.Save
         public long Timestamp;
         /// <summary>Small JPEG of the scene at save time (base64), optional.</summary>
         public string Thumb;
+        /// <summary>What the story calls this save (the one it makes itself before a point of no return); null otherwise.</summary>
+        public string Title;
+        /// <summary>The game saved is over: its last page has been read. It can still be loaded; <see cref="SaveManager.Latest"/>
+        /// goes on from one that is not over while there is one.</summary>
+        public bool Finished;
     }
 
     public sealed class SaveFile
@@ -75,7 +80,8 @@ namespace SecondFace.Core.Save
     /// Save format migrations for the Unity port's own line of saves (version 1 = the port's first format). Each entry
     /// upgrades a raw JSON save from version N to N+1. NEVER edit a published migration; add a new one and bump
     /// CurrentVersion. Web-game saves are not imported. Optional fields added to version 1 since, each loading with its default
-    /// from a save without it (so no step): GameState.TruceSecondsLeft (2026-11-28; absent: no truce).
+    /// from a save without it (so no step): GameState.TruceSecondsLeft (2026-11-28; absent: no truce); SaveMeta.Title
+    /// and SaveMeta.Finished (2026-12-22; absent: unnamed, not over).
     /// </summary>
     public static class Migrations
     {
@@ -104,7 +110,9 @@ namespace SecondFace.Core.Save
     /// <summary>Save slots on top of a backend; versioning and import/export (port of save/saves.ts).</summary>
     public sealed class SaveManager
     {
-        public static readonly string[] Slots = { "auto", "quick", "slot1", "slot2", "slot3" };
+        /// <summary>The slot the story saves to itself, before a point of no return: apart from the autosave and never written by hand.</summary>
+        public const string Story = "steps";
+        public static readonly string[] Slots = { "auto", "quick", Story, "slot1", "slot2", "slot3" };
         private readonly ISaveBackend _backend;
         public static readonly JsonSerializerSettings Json = new() { NullValueHandling = NullValueHandling.Ignore, Formatting = Formatting.None };
 
@@ -140,10 +148,15 @@ namespace SecondFace.Core.Save
 
         public Task Remove(string slot) => _backend.Remove(slot);
 
-        public async Task<SaveMeta> Latest()
+        /// <summary>The save to go on from: the newest of the games that are not over (after the last page, the one the story
+        /// made before its point of no return, or a later one), the newest of all when every one is. Null when there is none.</summary>
+        public async Task<SaveMeta> Latest() => Latest((await List()).Values);
+
+        public static SaveMeta Latest(IEnumerable<SaveMeta> saves)
         {
             SaveMeta best = null;
-            foreach (var m in (await List()).Values) if (best == null || m.Timestamp > best.Timestamp) best = m;
+            foreach (var m in saves)
+                if (best == null || (m.Finished == best.Finished ? m.Timestamp > best.Timestamp : best.Finished)) best = m;
             return best;
         }
 

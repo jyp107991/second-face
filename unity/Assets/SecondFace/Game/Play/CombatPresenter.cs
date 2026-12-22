@@ -119,6 +119,7 @@ namespace SecondFace.Game.Play
             _tracer.SetPosition(0, from); _tracer.SetPosition(1, to);
             _tracer.enabled = true;
             _flash.transform.position = from;
+            if (!_flash.enabled) Sound.SoundService.Now?.Fired(from);   // (a round whose muzzle did not flash first: the plain view's)
             _flash.enabled = true;
             yield return Wait(seconds);
             _tracer.enabled = false;
@@ -141,6 +142,7 @@ namespace SecondFace.Game.Play
             }
             _flash.transform.position = muzzle;
             _flash.enabled = true;
+            Sound.SoundService.Now?.Fired(muzzle);
         }
 
         public void FlashOff() { if (_flash != null) _flash.enabled = false; }
@@ -172,6 +174,7 @@ namespace SecondFace.Game.Play
                 s.AddComponent<Rigidbody>().mass = 0.01f;
             }
             _shells.Enqueue(s);
+            Sound.SoundService.Now?.Case(at);
             s.SetActive(true);
             s.transform.position = at;
             var rb = s.GetComponent<Rigidbody>();

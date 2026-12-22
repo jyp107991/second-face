@@ -113,7 +113,7 @@ export const d_sg_relay: DialogueDef = {
     log_no: { text: 'The log is a format you cannot read fast enough: the screen times out and the cursor comes back, patient.', effects: [{ time: 30 }], options: [{ id: 'relay.ident3', text: '(Type at the cursor.)', next: 'ident' }, { text: '(Leave it.)', exit: true }] },
     grid: {
       text: 'The link in your skull finds the relay before you have decided to let it. Not a voice: a weight of attention, east, enormous and tidy, that notices you the way a clerk notices a line. It reads you — your link\'s serial, your position, the hour — and files it. Then, politely, it waits.',
-      effects: [{ learn: 'relay_grid_heard' }, { lead: 'l_relay_grid' }, { set: 'relay_done' }, { set: 'relay_grid_filed' }, { decision: { id: 'relay_grid', text: 'You listened to Signal Hill\'s relay through your grid link, and something east filed you.' } }, { xp: 60 }],
+      effects: [{ learn: 'relay_grid_heard' }, { learn: 'relay_answers_city' }, { lead: 'l_relay_grid' }, { set: 'relay_done' }, { set: 'relay_grid_filed' }, { decision: { id: 'relay_grid', text: 'You listened to Signal Hill\'s relay through your grid link, and something east filed you.' } }, { xp: 60 }],
       options: [{ text: '(Pull out.)', exit: true }],
     },
     ident: {
@@ -124,7 +124,7 @@ export const d_sg_relay: DialogueDef = {
         { id: 'relay.none', text: '(Type nothing. Leave the cursor.)', effects: [{ set: 'relay_done' }, { set: 'relay_named', value: 'none' }, { decision: { id: 'relay_declined', text: 'You left Signal Hill\'s relay waiting for a name.' } }], next: 'declined' },
       ],
     },
-    named: { text: 'The cursor eats it. UPSTREAM: ACK. The green lamp blinks once, and then, for the first time, a second lamp beside it comes on and stays on.', options: [{ text: '(Step back.)', exit: true }] },
+    named: { text: 'The cursor eats it. UPSTREAM: ACK. The green lamp blinks once, and then, for the first time, a second lamp beside it comes on and stays on.', effects: [{ learn: 'relay_answers_city' }, { lead: 'l_relay_city' }], options: [{ text: '(Step back.)', exit: true }] },
     declined: { text: 'The cursor waits. It is good at it.', options: [{ text: '(Step back.)', exit: true }] },
     again: { text: 'RELAY 7 — LINK UP — UPSTREAM: ACK. The cursor, and the lamps.', again: 'The cursor and the lamps. Whatever is upstream has not written back.', options: [{ id: 'relay.log.again', text: '(Read the traffic log.)', if: { not: { knows: 'relay_log_read' } }, check: { skill: 'science', dc: 35 }, next: 'log', fail: 'log_no' }, { text: '(Leave it.)', exit: true }] },
   },

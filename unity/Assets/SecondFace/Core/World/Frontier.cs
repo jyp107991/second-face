@@ -103,7 +103,7 @@ namespace SecondFace.Core.World
                     double dayStart = Math.Floor(armed / 1440) * 1440;
                     due = dayStart + (e.At.Hour ?? 0) * 60;
                     if (due <= armed) due += 1440;
-                    if (e.At.Where != null && g.LocationId != e.At.Where) continue;
+                    if (e.At.Where != null && !Here.Is(g, e.At.Where)) continue;
                 }
                 if (g.Minutes < due) continue;
                 bool prevented = e.PreventedIf != null && Logic.Test(e.PreventedIf, g);

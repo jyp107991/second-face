@@ -17,6 +17,14 @@ namespace SecondFace.Core.Dialogue
         public string CheckLabel = "";
         public bool CheckMet = true;
         public List<string> CheckNotes = new();
+        /// <summary>For one who knows their way round a machine: how far short they are of it (0 when they are not), and whether
+        /// failing costs anything. Null for anybody else.</summary>
+        public int? Short;
+        public bool Costly;
+        /// <summary>Met by frightening them, not by talk.</summary>
+        public bool Forced;
+        /// <summary>For one who reads a room: who present would take it well (above nothing) or badly. Null for anybody else.</summary>
+        public List<(string Who, double By)> Taken;
         /// <summary>Picking it ends the conversation.</summary>
         public bool Exit;
         public bool Locked;
@@ -43,18 +51,29 @@ namespace SecondFace.Core.Dialogue
         /// <summary>A travelling companion's word on this node (at most one; U7).</summary>
         public List<InterjectView> Interjections = new();
         public List<OptionView> Options = new();
+        /// <summary>How the speaker stands with the player, on the first page of a talk, for one who can read it (else null).</summary>
+        public Regard Regard;
+    }
+
+    /// <summary>Something the player's own ways brought about in a talk, told by the page in the game's words.</summary>
+    public sealed class TalkNote
+    {
+        /// <summary>again (a failed check may be tried once more), more (asked for more and got <see cref="Count"/>), secret (told of
+        /// <see cref="Place"/>, or of nothing on a map: <see cref="Count"/> XP).</summary>
+        public string Kind, Place;
+        public int Count;
     }
 
     /// <summary>Hooks a conversation reaches: the quest engine, plus XP for passing a check.</summary>
     public interface IDialogueHost : ILogicHost
     {
-        /// <summary>XP for passing a check (once per option); 0 for none.</summary>
-        int CheckXp { get; }
+        /// <summary>XP for passing a check of this difficulty (once per option); 0 for none.</summary>
+        int CheckXp(int difficulty);
     }
 
     public class DialogueHost : LogicHost, IDialogueHost
     {
-        public virtual int CheckXp => 0;
+        public virtual int CheckXp(int difficulty) => 0;
         public static new readonly DialogueHost None = new();
     }
 
@@ -74,6 +93,8 @@ namespace SecondFace.Core.Dialogue
         private bool _returned;
         /// <summary>The greeting said in place of an opening already heard in an earlier talk (null: the opening itself).</summary>
         private string _greeting;
+        /// <summary>What came of the player's own ways since the page last asked (it takes them as it shows them).</summary>
+        public readonly List<TalkNote> Notes = new();
 
         public DialogueRunner(DialogueDef def, GameState g, IDialogueHost host = null)
         {
@@ -91,6 +112,8 @@ namespace SecondFace.Core.Dialogue
             _openedAt = Node;
             Enter(Node);
             if (_greeting != null) _returned = false;
+            if (Talents.Confess(g, def.Owner, Host) is { } secret)
+                Notes.Add(new TalkNote { Kind = "secret", Place = secret.Length > 0 ? secret : null, Count = Talents.SecretXp });
         }
 
         public bool Ended => Node == null;
@@ -122,11 +145,23 @@ namespace SecondFace.Core.Dialogue
             });
         }
 
-        private int CheckValue(CheckDef c) => c.Skill != null ? Checks.EffectiveSkill(G.Pc.Sheet, G.Pc.Inventory, c.Skill) : Sheet.Attr(G.Pc.Sheet, c.Attr);
+        private int CheckValue(CheckDef c) => c.Skill == "stealth" ? Stealth.SkillAt(G.Pc.Sheet, G.Minutes / 60 % 24)
+            : c.Skill != null ? Talents.Skill(G, Def.Owner, c.Skill) : Sheet.Attr(G.Pc.Sheet, c.Attr);
 
-        private (int dc, List<string> notes) CheckDc(CheckDef c)
+        /// <summary>Whether a check is met as it stands, and whether only by frightening them.</summary>
+        private (bool Met, bool Forced) Meets(CheckDef c, int dc)
         {
-            int dc = c.Dc;
+            if (CheckValue(c) >= dc) return (true, false);
+            var forced = Talents.Force(G, c) >= dc;
+            return (forced, forced);
+        }
+
+        /// <summary>How hard a check is on the skills' scale: an attribute runs to 10 where a skill runs to 100.</summary>
+        private static int Difficulty(CheckDef c) => c.Skill != null ? c.Dc : c.Dc * 10;
+
+        private (int dc, List<string> notes) CheckDc(CheckDef c, string option)
+        {
+            int dc = c.Dc - Talents.Easier(G, Def.Owner, option, c);
             var notes = new List<string>();
             if (c.Mods != null)
                 foreach (var m in c.Mods)
@@ -156,6 +191,7 @@ namespace SecondFace.Core.Dialogue
             var view = new NodeView { Speaker = n.Speaker ?? Def.Owner, Text = greet ? _greeting : _returned ? Render(n.Again, G) : Render(n.Text, G), Returned = _returned, Greeting = greet };
             G.World.Visited.TryGetValue($"{Def.Id}.{Node}", out var visits);
             view.Seen = visits > 1;
+            if (Node == _openedAt && !_returned) view.Regard = Talents.Read(G, Def.Owner);
             if (n.Passives != null)
             {
                 for (int i = 0; i < n.Passives.Count; i++)
@@ -165,7 +201,7 @@ namespace SecondFace.Core.Dialogue
                     if (p.Skill != null || p.Attr != null)
                     {
                         int value = p.Skill != null ? Sheet.Skill(G.Pc.Sheet, p.Skill) : Sheet.Attr(G.Pc.Sheet, p.Attr);
-                        if (value < (p.Dc ?? 0)) continue;
+                        if (!Talents.Notices(G, Def.Owner, p, value)) continue;
                     }
                     var key = $"{Node}.{i}";
                     if (_passivesShown.Add(key)) Logic.Apply(p.Effects, G, Host);
@@ -188,10 +224,10 @@ namespace SecondFace.Core.Dialogue
             // (U7: a topic heard to its end closes; a node whose topics are all spent keeps them rather than strand the talk)
             var spent = new HashSet<int>();
             for (int i = 0; i < n.Options.Count; i++)
-                if (Spent(Node, i, new HashSet<string> { Node })) spent.Add(i);
+                if (!Back(n.Options[i].Next) && Spent(Node, i, new HashSet<string> { Node })) spent.Add(i);
             var open = 0;
             for (int i = 0; i < n.Options.Count; i++)
-                if (!spent.Contains(i) && (Logic.Test(n.Options[i].If, G) || n.Options[i].ShowLocked == true)) open++;
+                if (!spent.Contains(i) && (Logic.Test(n.Options[i].If, G) || n.Options[i].ShowLocked == true) && !Asked(i, n.Options[i])) open++;
             if (open == 0) spent.Clear();
             for (int i = 0; i < n.Options.Count; i++)
             {
@@ -200,20 +236,42 @@ namespace SecondFace.Core.Dialogue
                 bool ok = Logic.Test(o.If, G);
                 if (!ok && o.ShowLocked != true) continue;
                 G.World.Seen.TryGetValue(id, out var seen);
-                if (o.Once == true && seen != 0) continue;
+                if (Asked(i, o)) continue;
                 if (spent.Contains(i)) continue;
                 var ov = new OptionView { Id = id, Text = Render(o.Text, G), Locked = !ok, Seen = seen != 0, Exit = o.Exit == true && o.Check == null };
                 if (o.Check != null)
                 {
-                    var (dc, notes) = CheckDc(o.Check);
-                    ov.CheckLabel = $"{CheckName(o.Check.Skill, o.Check.Attr)} {dc}";
-                    ov.CheckMet = CheckValue(o.Check) >= dc;
+                    var (dc, notes) = CheckDc(o.Check, id);
+                    (ov.CheckMet, ov.Forced) = Meets(o.Check, dc);
+                    ov.CheckLabel = $"{(ov.Forced ? CheckName(null, "brawn") : CheckName(o.Check.Skill, o.Check.Attr))} {dc}";
                     ov.CheckNotes = notes;
+                    if (o.Check.Skill == "science" && !Talents.Person(Def.Owner) && Sheet.HasFlag(G.Pc.Sheet, "hack_hint"))
+                    {
+                        ov.Short = Math.Max(0, dc - CheckValue(o.Check));
+                        ov.Costly = o.FailEffects is { Count: > 0 };
+                    }
                 }
+                if (ok) ov.Taken = Talents.Reading(G, Def, o, ov.CheckMet, ov.Forced, _said.Contains);
                 view.Options.Add(ov);
             }
             return view;
         }
+
+        /// <summary>In this talk, the line each line was first come to from.</summary>
+        private readonly Dictionary<string, string> _from = new();
+
+        /// <summary>That way leads back where this line was come from: not a topic, and never closed ("Not yet" can be said as
+        /// often as one likes).</summary>
+        private bool Back(string to)
+        {
+            if (to == null) return false;
+            var at = Node;
+            for (var i = 0; i < 64 && _from.TryGetValue(at, out at); i++) if (at == to) return true;
+            return false;
+        }
+
+        /// <summary>An answer given once and not offered again.</summary>
+        private bool Asked(int i, OptionDef o, string nodeId = null) => o.Once == true && G.World.Seen.TryGetValue(OptionId(i, o, nodeId ?? Node), out var n) && n != 0;
 
         /// <summary>A companion who travels with the player now (in the party; or joined and neither left waiting somewhere
         /// nor gone from the road).</summary>
@@ -262,7 +320,15 @@ namespace SecondFace.Core.Dialogue
             for (int k = 0; k < n.Options.Count; k++)
             {
                 var o = n.Options[k];
-                if (o.Exit == true || o.Repeat == true || o.Next == null || !Logic.Test(o.If, G)) continue;
+                if (o.Repeat == true || !Logic.Test(o.If, G) || Asked(k, o, nodeId)) continue;
+                // (a way out that does something, not taken yet or able to do it again, is still there to take: "Come with me
+                // now" stays open to somebody who first said "Not yet")
+                if (o.Exit == true || o.Next == null)
+                {
+                    G.World.Seen.TryGetValue(OptionId(k, o, nodeId), out var taken);
+                    if (o.Check != null || o.Effects != null && (taken == 0 || !Harmless(o.Effects))) { path.Remove(nodeId); return false; }
+                    continue;
+                }
                 if (path.Contains(o.Next)) continue;
                 if (!Spent(nodeId, k, path)) { path.Remove(nodeId); return false; }
             }
@@ -284,17 +350,29 @@ namespace SecondFace.Core.Dialogue
             if (!Logic.Test(o.If, G)) throw new InvalidOperationException($"Dialogue {Def.Id}: option {optionId} is locked");
             G.World.Seen.TryGetValue(optionId, out var seen);
             bool firstTime = seen == 0;
+            bool passed = true, forced = false;
+            if (o.Check != null) (passed, forced) = Meets(o.Check, CheckDc(o.Check, optionId).dc);
+            if (!passed && Talents.Retries(G, Def.Owner, optionId, o.Check))
+            {
+                // (not said yet, as far as anybody remembers: the talk stands where it stood, and another way of putting it is easier)
+                G.SetFlag(Talents.Tried(optionId), true);
+                Notes.Add(new TalkNote { Kind = "again", Count = Talents.Again });
+                _returned = true;
+                return false;
+            }
             G.World.Seen[optionId] = seen + 1;
-            bool passed = true;
-            if (o.Check != null) { var (dc, _) = CheckDc(o.Check); passed = CheckValue(o.Check) >= dc; }
             if (passed)
             {
-                Logic.Apply(o.Effects, G, Host);
-                if (o.Check != null && firstTime && Host.CheckXp > 0) Logic.Apply(new JArray { new JObject { ["xp"] = Host.CheckXp } }, G, Host);
+                Logic.Apply(Talents.Paid(G, Def.Owner, o, out var more), G, Host);
+                if (more > 0) Notes.Add(new TalkNote { Kind = "more", Count = more });
+                if (forced && Talents.Person(Def.Owner)) Logic.Apply(new JArray { new JObject { ["trust"] = new JObject { ["npc"] = Def.Owner, ["by"] = -Talents.Frightened } } }, G, Host);
+                int learned = o.Check != null && firstTime ? Host.CheckXp(Difficulty(o.Check)) : 0;
+                if (learned > 0) Logic.Apply(new JArray { new JObject { ["xp"] = learned } }, G, Host);
             }
-            else Logic.Apply(o.FailEffects, G, Host);
+            else Logic.Apply(Talents.Failing(G, Def.Owner, o.Check, o.FailEffects), G, Host);
             var next = passed ? o.Next : (o.Fail ?? o.Next);
             if (o.Exit == true || next == null) { Node = null; return passed; }
+            if (next != _openedAt && !_from.ContainsKey(next)) _from[next] = Node;
             Node = next;
             Enter(next);
             return passed;

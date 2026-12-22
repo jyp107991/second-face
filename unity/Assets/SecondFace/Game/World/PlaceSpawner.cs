@@ -28,17 +28,43 @@ namespace SecondFace.Game.World
         /// <summary>A place is about to be taken away (its id, its instance, still there).</summary>
         public event System.Action<string, GameObject> Dropping;
 
+        /// <summary>A place is about to be said to have come (its id): what is in it can still be settled before anyone looks
+        /// (a ruin's people and salvage, Core Ruins).</summary>
+        public System.Action<string> Coming;
+
+        // places made while playing (a stop on a road: RoadStops): no prefab, no footprint of the world's
+        private readonly Dictionary<string, GameObject> _made = new();
+
+        /// <summary>Puts a place made at run time among the standing ones (it moves with the world, as they do).</summary>
+        public void Put(string id, GameObject place)
+        {
+            Take(id);
+            if (_root == null) _root = WorldOrigin.Contain(new GameObject("Places")).transform;
+            place.transform.SetParent(_root, true);
+            _made[id] = place;
+        }
+
+        /// <summary>Takes a place put in by <see cref="Put"/> away.</summary>
+        public void Take(string id)
+        {
+            if (!_made.TryGetValue(id, out var place)) return;
+            if (place != null) { Dropping?.Invoke(id, place); Destroy(place); }
+            _made.Remove(id);
+        }
+
         /// <summary>The places standing in the world now.</summary>
         public IEnumerable<(string Id, GameObject Place)> Standing()
         {
+            foreach (var kv in new List<KeyValuePair<string, GameObject>>(_made))
+                if (kv.Value != null) yield return (kv.Key, kv.Value);
             foreach (var id in new List<string>(_live.Keys))
                 if (Instance(id) is { } go) yield return (id, go);
         }
 
         /// <summary>No instantiation in flight.</summary>
         public bool Idle => _pending == null;
-        public bool IsShown(string id) => _live.TryGetValue(id, out var h) && h.IsDone && h.Status == AsyncOperationStatus.Succeeded;
-        public GameObject Instance(string id) => IsShown(id) ? _live[id].Result : null;
+        public bool IsShown(string id) => _made.ContainsKey(id) || _live.TryGetValue(id, out var h) && h.IsDone && h.Status == AsyncOperationStatus.Succeeded;
+        public GameObject Instance(string id) => _made.TryGetValue(id, out var made) ? made : IsShown(id) ? _live[id].Result : null;
         public int LiveCount => _live.Count;
         private (double X, double Z) _pendingStamp;
 
@@ -55,6 +81,7 @@ namespace SecondFace.Game.World
                     // (a rebase while it loaded: placed where the world now is)
                     p.Result.transform.position += WorldOrigin.Since(_pendingStamp);
                     Ready(p.Result);
+                    Coming?.Invoke(_pendingId);
                     Shown?.Invoke(_pendingId, p.Result);
                 }
             }

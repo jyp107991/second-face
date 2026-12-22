@@ -706,6 +706,12 @@ export const md_precinct: MapDef = {
       kind: "lamp_post",
       x: 40,
       y: 49
+    },
+    {
+      kind: "sign",
+      x: 7,
+      y: 32,
+      id: "caravan_post"
     }
   ],
   lights: [
@@ -1103,6 +1109,10 @@ export const md_precinct: MapDef = {
     md_river_sign: {
       dialogue: "d_md_river_sign",
       name: "Chalk on the Wall"
+    },
+    caravan_post: {
+      dialogue: "d_caravan_meridian",
+      name: "The caravan post"
     }
   },
   containers: {

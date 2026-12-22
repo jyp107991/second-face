@@ -85,7 +85,8 @@ namespace SecondFace.Core.Inventory
             {
                 var w = d.Weapon;
                 var o = a?.Weapon;
-                Add("damage", w.Dmg[0], o?.Dmg[0], to: w.Dmg[1], kind: w.DmgType, otherTo: o?.Dmg[1]);
+                double mine = it.Worked ?? 1, its = against?.Worked ?? 1;
+                Add("damage", w.Dmg[0] * mine, o?.Dmg[0] * its, to: w.Dmg[1] * mine, kind: w.DmgType, otherTo: o?.Dmg[1] * its);
                 Add("ap", w.Ap, o?.Ap, lower: true);
                 Add("range", w.Range, o?.Range);
                 if (w.Magazine != null) Add("magazine", w.Magazine.Value, o?.Magazine, kind: w.Ammo);

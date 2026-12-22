@@ -192,7 +192,8 @@ export const ds_rigs: MapDef = {
     {
       kind: "barrel_rust",
       x: 26,
-      y: 25
+      y: 25,
+      id: "ds_rg_barrel"
     },
     {
       kind: "cot",
@@ -278,7 +279,8 @@ export const ds_rigs: MapDef = {
     {
       kind: "crate",
       x: 56,
-      y: 30
+      y: 30,
+      id: "ds_rg_crate"
     },
     {
       kind: "crate",
@@ -326,6 +328,12 @@ export const ds_rigs: MapDef = {
       kind: "pipe_h",
       x: 35,
       y: 44
+    },
+    {
+      kind: "sign",
+      x: 47,
+      y: 11,
+      id: "jobs_board"
     }
   ],
   lights: [
@@ -457,6 +465,10 @@ export const ds_rigs: MapDef = {
     ds_stump_dive: {
       dialogue: "d_ds_stump",
       name: "The hatch on Stump"
+    },
+    jobs_board: {
+      dialogue: "d_jobs_rigs",
+      name: "The muster panel"
     }
   },
   containers: {
@@ -473,6 +485,29 @@ export const ds_rigs: MapDef = {
         ]
       ],
       lock: 40
+    },
+    ds_rg_barrel: {
+      name: "Oil Barrel",
+      items: [
+        [
+          "j_fuel",
+          5
+        ]
+      ]
+    },
+    ds_rg_crate: {
+      name: "Diver's Crate",
+      items: [
+        [
+          "t_rebreather",
+          1
+        ],
+        [
+          "j_controller",
+          1
+        ]
+      ],
+      lock: 60
     }
   },
   spots: {

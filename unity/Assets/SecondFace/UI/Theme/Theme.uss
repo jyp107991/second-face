@@ -274,6 +274,21 @@
     font-size: var(--fs-40);
     color: var(--plate-dim);
 }
+/* something to choose on their page (points, a perk): a mark on the portrait's corner */
+.sf-hud__mark {
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: 32px;
+    height: 32px;
+    border-radius: 16px;
+    background-color: var(--ochre);
+    color: #16130F;
+    -unity-font-definition: url("../Fonts/Barlow-SemiBold.asset");
+    font-size: var(--fs-26);
+    -unity-text-align: middle-center;
+    padding: 0;
+}
 .sf-hud__name {
     -unity-font-definition: url("../Fonts/Barlow-SemiBold.asset");
     font-size: var(--fs-20);
@@ -558,6 +573,16 @@
     -unity-text-align: middle-left;
 }
 .sf-notebook__row--closed .sf-notebook__row-title { color: var(--pencil); }
+/* ---- the character's pages (P12): the notebook's, with numbers and steps ---- */
+.sf-you__standing { margin: 0 12px 10px 12px; }
+.sf-you__bar { height: 10px; margin-top: 8px; border-radius: 5px; background-color: var(--paper-edge); overflow: hidden; }
+.sf-you__fill { height: 100%; background-color: var(--ochre); }
+.sf-you__lit { color: var(--rust); -unity-font-definition: url("../Fonts/Barlow-SemiBold.asset"); }
+.sf-you__line { flex-direction: row; align-items: center; align-self: stretch; }
+.sf-you__value { flex-shrink: 0; margin-left: 12px; -unity-text-align: middle-right; -unity-font-definition: url("../Fonts/Barlow-SemiBold.asset"); }
+.sf-you__steps { flex-direction: row; margin: 16px 0 4px 0; }
+.sf-you__step { min-width: 88px; min-height: 80px; margin: 0 12px 0 0; }
+.sf-you__person { max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sf-notebook__row-sub {
     font-size: var(--fs-20);
     margin-top: 2px;
@@ -1305,6 +1330,27 @@
     color: var(--plate-text);
     -unity-text-align: middle-center;
 }
+
+/* ---- a one-time tip (TipCard.cs, P12): a plate at the top, off the page while people talk ---- */
+.sf-tip {
+    position: absolute;
+    top: 92px;
+    left: 32%;
+    right: 32%;
+    min-height: 80px;
+    padding: 14px 22px;
+    justify-content: center;
+    border-left-width: 4px;
+    border-left-color: var(--ochre);
+}
+.sf-tip--talk { left: 6%; right: 60%; }
+.sf-tip__text { font-size: var(--fs-24); color: var(--plate-text); white-space: normal; -unity-text-align: middle-left; }
+
+/* ---- the credits (CreditsScreen.cs, P12) ---- */
+.sf-credits__who { -unity-font-definition: url("../Fonts/Literata-SemiBold.asset"); font-size: var(--fs-24); color: var(--ink); white-space: normal; margin-top: 12px; }
+.sf-credits__what { -unity-font-definition: url("../Fonts/Literata-Regular.asset"); font-size: var(--fs-22); color: var(--ink-soft); white-space: normal; }
+.sf-credits__terms { font-size: var(--fs-20); color: var(--pencil); white-space: normal; }
+.sf-credits__thanks { -unity-font-definition: url("../Fonts/Literata-Italic.asset"); font-size: var(--fs-24); color: var(--ink); white-space: normal; margin: 28px 0 20px 0; }
 
 /* ---- the sneak (Hud.Watched, P6.3): the button lit while sneaking; an eye that fills as the people about notice ---- */
 .sf-hud__action.sf-hud__action--on { background-color: rgba(196, 138, 44, 0.42); }

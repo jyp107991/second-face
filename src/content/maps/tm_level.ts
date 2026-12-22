@@ -125,12 +125,14 @@ export const tm_level: MapDef = {
     {
       kind: "crate",
       x: 12,
-      y: 10
+      y: 10,
+      id: "tm_lv_crate"
     },
     {
       kind: "barrel_rust",
       x: 30,
-      y: 9
+      y: 9,
+      id: "tm_lv_barrel"
     },
     {
       kind: "debris",
@@ -308,5 +310,38 @@ export const tm_level: MapDef = {
     mood: "grim",
     sound: "drip"
   },
-  interior: true
+  interior: true,
+  containers: {
+    tm_lv_crate: {
+      name: "Powder Crate",
+      items: [
+        [
+          "j_powder",
+          5
+        ],
+        [
+          "w_frag",
+          2
+        ]
+      ],
+      lock: 45
+    },
+    tm_lv_barrel: {
+      name: "Dry Barrel",
+      items: [
+        [
+          "t_lamp",
+          1
+        ],
+        [
+          "c_tin",
+          2
+        ],
+        [
+          "a_308",
+          6
+        ]
+      ]
+    }
+  }
 };

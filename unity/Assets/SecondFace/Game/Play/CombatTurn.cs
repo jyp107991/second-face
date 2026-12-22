@@ -417,6 +417,15 @@ namespace SecondFace.Game.Play
                 case "attack": case "aim_head": case "aim_legs": case "burst":
                     StartCoroutine(Run(AttackUnit(me, target, id == "aim_head" ? "head" : id == "aim_legs" ? "legL" : null, id == "burst")));
                     break;
+                case "aim_weapon": StartCoroutine(Run(AttackUnit(me, target, "weapon", false))); break;
+                case "fan": StartCoroutine(Run(AttackUnit(me, target, CombatRules.Fan, false))); break;
+                case "deadeye": StartCoroutine(Run(AttackUnit(me, target, CombatRules.DeadEye, false))); break;
+                case "overcharge": StartCoroutine(Run(AttackUnit(me, target, CombatRules.Overcharge, false))); break;
+                case "disarm": StartCoroutine(Run(DisarmUnit(me, target))); break;
+                case "plant": StartCoroutine(Run(Simple(me, () => _battle.Plant(me, target)))); break;
+                case "charge": StartCoroutine(Run(ChargeUnit(me, target))); break;
+                case "shove": case "grab": StartCoroutine(Run(HandsOn(me, target, id == "shove"))); break;
+                case "parley": StartCoroutine(Run(Simple(me, () => _battle.Parley(me)))); break;
                 case "suppress": StartCoroutine(Run(SuppressUnit(me, target))); break;
                 case "demand": StartCoroutine(Run(Simple(me, () => _battle.Shout(me)))); break;
                 case "take_prisoner": StartCoroutine(Run(Simple(me, () => _battle.TakePrisoner(me, target)))); break;
@@ -458,17 +467,25 @@ namespace SecondFace.Game.Play
                 case "stance":
                     if (ui == null) break;
                     ui.Open(new RadialMenu(at, Strings.Get("combat.stance"), CombatActions.StanceChoices(_battle, me, Strings.Get).Select(a => new RadialVerb(a.Id, a.Open, a.Note)).ToList(),
-                        v => { if (Mine()) StartCoroutine(Run(StanceUnit(me, v == "crouch" ? Stances.Crouch : v == "prone" ? Stances.Prone : Stances.Stand))); }));
+                        v => { if (Mine()) StartCoroutine(Run(v == "hide" ? Simple(me, () => _battle.Hide(me)) : StanceUnit(me, v == "crouch" ? Stances.Crouch : v == "prone" ? Stances.Prone : Stances.Stand))); }));
                     break;
                 case "throw":
                 {
                     if (_throwItem != null) { ExitThrow(); Say(Strings.Get("combat.throw.cancel")); Refresh(); break; }
                     var items = Battle.Throwables(me.C);
                     if (items.Count == 0) break;
-                    if (items.Count == 1 || ui == null) { EnterThrow(items[0]); break; }
+                    // (who lays mines may put each of them at their feet instead)
+                    var lay = _battle.CanLay(me);
+                    var lays = Core.Stats.Sheet.HasFlag(me.C.Sheet, "combat_mines") ? items : new List<string>();
+                    if ((items.Count == 1 && lays.Count == 0) || ui == null) { EnterThrow(items[0]); break; }
                     ui.Open(new RadialMenu(at, Strings.Get("combat.throw"),
-                        items.Select((item, i) => new RadialVerb("throw_" + i, me.C.Ap >= (Battle.Throwable(me.C, item)?.Ap ?? 99), Strings.Get("combat.card.ap", Battle.Throwable(me.C, item)?.Ap ?? 0), ItemName(item), "throw")).ToList(),
-                        v => { if (Mine() && int.TryParse(v.Substring(6), out var k) && k < items.Count) EnterThrow(items[k]); }));
+                        items.Select((item, i) => new RadialVerb("throw_" + i, me.C.Ap >= (Battle.Throwable(me.C, item)?.Ap ?? 99), Strings.Get("combat.card.ap", Battle.Throwable(me.C, item)?.Ap ?? 0), ItemName(item), "throw"))
+                            .Concat(lays.Select((item, i) => new RadialVerb("mine_" + i, lay.Ok, Strings.Get("combat.card.ap", lay.Ap), Strings.Get("combat.mine.lay", ItemName(item)), "mine"))).ToList(),
+                        v =>
+                        {
+                            if (!Mine() || !int.TryParse(v.Substring(v.IndexOf('_') + 1), out var k) || k >= items.Count) return;
+                            if (v.StartsWith("mine_")) StartCoroutine(Run(Simple(me, () => _battle.LayMine(me, items[k])))); else EnterThrow(items[k]);
+                        }));
                     break;
                 }
                 case "overwatch":

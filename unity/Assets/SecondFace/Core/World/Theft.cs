@@ -1,20 +1,26 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Newtonsoft.Json.Linq;
 using SecondFace.Core.Content;
 using SecondFace.Core.Npc;
 using SecondFace.Core.Scene;
 using SecondFace.Core.State;
+using SecondFace.Core.Stats;
 
 namespace SecondFace.Core.World
 {
     /// <summary>
     /// Whose things are whose (P6.3): a container belongs to whoever keeps the room it stands in, the one who sleeps
     /// there first, else the one who works or trades there, else the one placed there; in the open, or in a room nobody
-    /// keeps, it is nobody's (salvage). Visitors (placements with a condition) keep nothing.
+    /// keeps, it is nobody's (salvage). Visitors (placements that wait on something) keep nothing.
     /// </summary>
     public static class Owners
     {
+        /// <summary>Whether someone stands in a place when a game begins: always, or until something has happened.</summary>
+        public static bool FromTheStart(NpcPlacement p) =>
+            p.If == null || (p.If.Count == 1 && p.If["not"] is JObject n && n.Count == 1 && n["flag"] != null);
+
         public static Dictionary<string, string> Of(MapDef map, PlacePlan plan)
         {
             var keeps = new Dictionary<int, (string Who, int Rank)>();
@@ -25,7 +31,7 @@ namespace SecondFace.Core.World
             }
             foreach (var p in map.Npcs ?? new List<NpcPlacement>())
             {
-                if (p.If != null || !Registry.Npcs.TryGetValue(p.Def, out var def)) continue;
+                if (!FromTheStart(p) || !Registry.Npcs.TryGetValue(p.Def, out var def)) continue;
                 foreach (var e in Routine.Of(p, def) ?? new List<ScheduleEntry>())
                 {
                     if (e.Spot == null || map.Spots == null || !map.Spots.TryGetValue(e.Spot, out var t)) continue;
@@ -61,6 +67,13 @@ namespace SecondFace.Core.World
     public static class Theft
     {
         public const string Tag = "theft";
+
+        /// <summary>How near somebody must be to see it for what it is when quick hands do it (<c>steal_equipped</c>), metres.</summary>
+        public const double Near = 3;
+
+        /// <summary>Whether somebody who has the player in their eye sees the theft too: anybody does, but quick fingers are only
+        /// caught at it from close by.</summary>
+        public static bool Sees(CharacterSheet thief, double distance) => distance <= Near || !Sheet.HasFlag(thief, "steal_equipped");
         public const double WitnessTrust = -10, OwnerSawTrust = -25, OwnerToldTrust = -15;
 
         /// <summary>Records a theft; the news item when it was seen (null when not).</summary>

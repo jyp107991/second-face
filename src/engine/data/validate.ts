@@ -112,6 +112,8 @@ export function validateContent(c: ContentBundle): string[] {
     for (const [item] of n.inventory ?? []) if (c.items && !c.items[item]) errs.push(`npc ${key}: unknown item ${item}`);
     for (const item of n.equip ?? []) if (c.items && !c.items[item]) errs.push(`npc ${key}: unknown equip ${item}`);
     for (const t of n.traits ?? []) if (c.traits && !c.traits[t]) errs.push(`npc ${key}: unknown trait ${t}`);
+    for (const k of Object.keys(n.grows?.skills ?? {})) if (!SKILLS.includes(k as never)) errs.push(`npc ${key}: grows unknown skill ${k}`);
+    for (const p of n.grows?.perks ?? []) if (c.perks && !c.perks[p]) errs.push(`npc ${key}: grows unknown perk ${p}`);
     if (n.dialogue && c.dialogues && !c.dialogues[n.dialogue]) errs.push(`npc ${key}: unknown dialogue ${n.dialogue}`);
     if (n.role && !OUTFIT_ROLES.includes(n.role)) errs.push(`npc ${key}: unknown role ${n.role}`);
     for (const [item] of n.merchant?.stock ?? []) if (c.items && !c.items[item]) errs.push(`npc ${key}: merchant stocks unknown item ${item}`);

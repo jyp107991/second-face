@@ -118,7 +118,8 @@ export const hs_six: MapDef = {
     {
       kind: "crate",
       x: 25,
-      y: 14
+      y: 14,
+      id: "hs_six_crate"
     },
     {
       kind: "lamp_post",
@@ -177,7 +178,8 @@ export const hs_six: MapDef = {
     {
       kind: "crate",
       x: 28,
-      y: 26
+      y: 26,
+      id: "hs_six_crate2"
     }
   ],
   lights: [
@@ -316,5 +318,35 @@ export const hs_six: MapDef = {
     grade: 0.4,
     mood: "grim",
     sound: "drip"
+  },
+  containers: {
+    hs_six_crate: {
+      name: "Shift Crate",
+      items: [
+        [
+          "c_radflush",
+          2
+        ],
+        [
+          "c_splint",
+          1
+        ]
+      ],
+      lock: 40
+    },
+    hs_six_crate2: {
+      name: "Sealed Crate",
+      items: [
+        [
+          "u_holdfast",
+          3
+        ],
+        [
+          "u_powercell",
+          2
+        ]
+      ],
+      lock: 60
+    }
   }
 };

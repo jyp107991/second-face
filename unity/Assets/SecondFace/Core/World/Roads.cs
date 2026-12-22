@@ -37,11 +37,22 @@ namespace SecondFace.Core.World
                 (e.If == null || Logic.Test(e.If, g))).ToList();
         }
 
+        /// <summary>How often a quiet road has something odd on it after all, for those such things happen to.</summary>
+        public const double Odd = 0.25;
+
         /// <summary>Roll the leg: nothing, or one encounter, weighted.</summary>
         public static RoadEncounterDef Roll(GameState g, WorldMap m, TripLeg leg, IReadOnlyDictionary<string, RoadEncounterDef> defs, Rng rng)
         {
-            if (rng.Next() >= leg.Risk) return null;
+            var due = Quest.Jobs.On(g, leg);   // (work the player took on this road is there, whatever the road's risk)
+            due ??= Debts.On(g, m, leg, rng);   // (and so is whoever has been looking for them)
+            if (due != null) return due;
             var pool = Eligible(g, m, leg, defs);
+            if (rng.Next() >= leg.Risk)
+            {
+                // the odd things of the road, that happen once and to some more than to others
+                if (!Sheet.HasFlag(g.Pc.Sheet, "odd_encounters") || !rng.Chance(Odd)) return null;
+                pool.RemoveAll(e => e.Once != true);
+            }
             double total = pool.Sum(e => e.Weight);
             if (total <= 0) return null;
             double r = rng.Next() * total;
@@ -58,18 +69,24 @@ namespace SecondFace.Core.World
             return Math.Sqrt((px - cx) * (px - cx) + (py - cy) * (py - cy));
         }
 
-        /// <summary>Hidden places near the way a traveller on foot can make out, with the Survival to read the land (anything within a few km is plain).</summary>
+        /// <summary>How far to either side of the way a tracker follows what leads off it, km.</summary>
+        public const double TracksKm = 30;
+
+        /// <summary>Hidden places near the way a traveller on foot can make out, with the Survival to read the land (anything within a few km is
+        /// plain). A tracker needs no telling: whatever has tracks leading to it, within a day's walk of the road, is found.</summary>
         public static List<Discovery> DiscoveriesOnLeg(GameState g, WorldMap m, TripLeg leg, Func<string, bool> known, double reachKm = 20)
         {
             var outList = new List<Discovery>();
             if (!m.Locations.TryGetValue(leg.From, out var a) || !m.Locations.TryGetValue(leg.To, out var b) || leg.Ride) return outList;
             int survival = Sheet.Skill(g.Pc.Sheet, "survival");
+            var tracks = Sheet.HasFlag(g.Pc.Sheet, "m_surv_tracker");
+            if (tracks) reachKm = Math.Max(reachKm, TracksKm);
             foreach (var loc in m.Locations.Values)
             {
                 if (loc.Hidden != true || known(loc.Id) || loc.Id == leg.From || loc.Id == leg.To) continue;
                 double km = SegmentKm(loc.X, loc.Y, a.X, a.Y, b.X, b.Y);
                 if (km > reachKm) continue;
-                int dc = km <= 3 ? 0 : 15 + Num.RoundInt(km * 3);
+                int dc = tracks || km <= 3 ? 0 : 15 + Num.RoundInt(km * 3);
                 if (survival >= dc) outList.Add(new Discovery { Id = loc.Id, Name = loc.Name, Km = Num.RoundInt(km) });
             }
             return outList;
@@ -86,11 +103,14 @@ namespace SecondFace.Core.World
         {
             int s = Sheet.Skill(sheet, "survival");
             bool good = (hourOfDay >= 5 && hourOfDay < 8) || (hourOfDay >= 17 && hourOfDay < 20);
-            int dc = Num.RoundInt(45 - abundance * 30 - (good ? 10 : 0));
+            // (those the animals are easy with walk up to what others only track, and waste nothing of it)
+            bool easy = Sheet.HasFlag(sheet, "beast_friend");
+            int dc = Num.RoundInt(45 - abundance * 30 - (good ? 10 : 0)) - (easy ? 15 : 0);
             if (s < dc) return new HuntOutcome { Hours = 3, Meat = 0, Hides = 0, Text = good ? "Tracks, a shape at the edge of sight, nothing in the hand. Three hours." : "Nothing moves in the heat but you. Three hours, and the water you drank doing it." };
             int margin = s - dc;
             int meat = 1 + (margin >= 20 ? 1 : 0) + (margin >= 40 && rng.Next() < 0.5 ? 1 : 0);
             int hides = rng.Next() < 0.3 + abundance * 0.3 ? 1 : 0;
+            if (easy) { meat++; hides = 1; }
             string text = meat >= 3 ? "A good day: a hare run down in the rocks and a brace of something slower, dressed where they fell." : meat == 2 ? "Two kills, small and quick, and the sun on your neck while you dressed them." : "One, after a long stalk. Enough.";
             return new HuntOutcome { Hours = 3, Meat = meat, Hides = hides, Text = text };
         }
@@ -102,7 +122,7 @@ namespace SecondFace.Core.World
             if (hours < 8) return 0;
             int per = Math.Min(2, (int)Math.Floor(hours / 12));
             double skillBonus = Sheet.Skill(sheet, "survival") >= 40 ? 1 : 0.7;
-            return Num.RoundInt(per * line.Count * (0.4 + abundance * 0.6) * skillBonus);
+            return Num.RoundInt(per * line.Count * (0.4 + abundance * 0.6) * skillBonus) + (Sheet.HasFlag(sheet, "beast_friend") ? line.Count : 0);
         }
     }
 }

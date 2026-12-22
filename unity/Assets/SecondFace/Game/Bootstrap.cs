@@ -3,6 +3,7 @@ using System.IO;
 using SecondFace.Core.Content;
 using SecondFace.Core.Save;
 using SecondFace.Core.State;
+using SecondFace.Core.World;
 using SecondFace.Game.Play;
 using SecondFace.Game.UI;
 using SecondFace.Game.World;
@@ -118,8 +119,17 @@ namespace SecondFace.Game
             if (Stage.Camera != null) SecondFace.Game.World.Look.Apply(Stage.Camera, World != null ? World.Look : null);   // the look (P4.14 step 6)
             Walkabout = gameObject.AddComponent<Walkabout>();
             Walkabout.Stage = Stage;
+            var sound = Sound.SoundService.Create(transform, World.Sounds, Registry.Sounds, System.Environment.TickCount);
+            if (sound != null)
+            {
+                sound.Stage = Stage; sound.Walkabout = Walkabout;
+                sound.Settings = () => Session?.Settings;
+                sound.Title = () => Title != null && Title.IsOpen;
+                sound.Listen(UI);
+            }
             Walkabout.SetDown += SetDown;
             Walkabout.Said += line => _hud?.Note(line);
+            Walkabout.Learnt += (xp, level) => { if (level > 0) _hud?.Note(Strings.Get("hud.level", xp, level), 6000); else _hud?.Note(Strings.Get("hud.xp", xp)); _hudNext = 0f; };
             // a fight lost: the game ends; the title offers the last save (the autosave is not overwritten by the defeat)
             Walkabout.Defeated += () => { Walkabout?.End(); OpenTitle(); };
             // the auto slot kept close behind the story (a conversation's end, a fight's start), never more than twice a
@@ -130,7 +140,13 @@ namespace SecondFace.Game
                 _autoAt = Time.unscaledTime;
                 _autosaveDue = true;   // (made in the frame's step after the passes: AutosaveAtStep)
             };
-            Walkabout.Asked += (name, _) => { if (name == "map") OpenMap(); };
+            Walkabout.Asked += (name, data) =>
+            {
+                if (name == "map") OpenMap();
+                else if (name == Journey.GoOnEvent) GoOn();
+                else if (name == "save") StorySave(data);
+                else if (name == "credits") StartCoroutine(TheEnd());
+            };
             // a move the content asked for (a lift, a district's transit): the place's name over the world until the walker
             // stands there
             Walkabout.Moving += where =>
@@ -207,11 +223,13 @@ namespace SecondFace.Game
         private void SetDown()
         {
             _awaitingSetDown = false;
-            if (_card != null && _card.IsOpen) _card.Close();
+            // (only the card goes: a conversation the move's own page opened over it goes on)
+            if (_card != null && _card.IsOpen) UI.Dismiss(_card);
             if (Session != null) Apply(Session.Settings);
             WirePad();
             if (_autosaveOnSetDown) StartCoroutine(AutosaveSoon());
             _autosaveOnSetDown = false;
+            TellTheWay();
             _hudNext = 0f;
         }
 
@@ -242,7 +260,7 @@ namespace SecondFace.Game
         /// <summary>Photo mode over the game (null when there is no walker): the world stops until it is done.</summary>
         public PhotoScreen OpenPhoto()
         {
-            if (UI == null || Walkabout == null || Walkabout.Walker == null || Tour != null) return null;
+            if (UI == null || Walkabout == null || Walkabout.Walker == null || Tour != null || Walkabout.Telling) return null;
             if (Photo != null && Photo.IsOpen) return Photo;
             UI.CloseAll();
             var mode = gameObject.AddComponent<PhotoMode>();
@@ -285,8 +303,8 @@ namespace SecondFace.Game
         }
 
         /// <summary>Saves the game as it stands to a slot, with a picture of the scene (null when there is no game to
-        /// save or it could not be written).</summary>
-        public SaveMeta Save(string slot)
+        /// save or it could not be written); <paramref name="title"/>: what the story calls it.</summary>
+        public SaveMeta Save(string slot, string title = null)
         {
             if (Session == null || Walkabout == null || !Walkabout.Begun || Walkabout.Walker == null) return null;
             var g = Walkabout.Snapshot();
@@ -294,11 +312,52 @@ namespace SecondFace.Game
             var meta = new SaveMeta
             {
                 Label = g.Pc?.Sheet?.Name, LocationId = here, LocationName = name, Minutes = g.Minutes, PlaytimeSec = g.PlaytimeSec,
-                Thumb = Session.Thumb(Stage.Camera),
+                Thumb = Session.Thumb(Stage.Camera), Title = title, Finished = Epilogue.Finished(g),
             };
             try { return Session.Write(slot, g, meta).Meta; }
             catch (System.Exception e) { Debug.LogWarning($"Bootstrap: the game was not saved to {slot} ({e.Message})"); return null; }
         }
+
+        /// <summary>The save the story makes itself before a point of no return (the content's <c>save</c>, <c>{ slot, label }</c>), at
+        /// once: the game as it stands before the choice is made. It has a slot of its own that nothing else writes to, whatever the
+        /// settings say of autosaves.</summary>
+        private void StorySave(Newtonsoft.Json.Linq.JToken data)
+        {
+            var slot = (string)data?["slot"];
+            if (slot != SaveManager.Story) { Debug.LogWarning($"Bootstrap: the story asked for a save to {slot}; kept in its own slot"); slot = SaveManager.Story; }
+            var kept = Save(slot, (string)data?["label"]);
+            _hud?.Note(Strings.Get(kept != null ? "hud.saved" : "hud.not_saved"));
+        }
+
+        /// <summary>After the last page (the content's <c>credits</c>): the finished game is kept in the auto slot, the credits are
+        /// read, and the title comes back. What it offers to continue is then the save the story made before its point of no return,
+        /// or a later one of a game that is not over (<see cref="SaveManager.Latest"/>); the finished game can still be loaded, and
+        /// its player stands where the story left them.</summary>
+        private IEnumerator TheEnd()
+        {
+            if (_ending) yield break;
+            _ending = true;
+            try
+            {
+                yield return null;
+                while (Walkabout.Conversation != null && Walkabout.Conversation.IsOpen) yield return null;
+                if (!Walkabout.Begun) yield break;
+                _autosaveDue = false;
+                Autosave();
+                if (UI != null)
+                {
+                    var page = Credited = UI.Open(new CreditsScreen());
+                    while (page.IsOpen) yield return null;
+                }
+                if (!Walkabout.Begun) yield break;
+                Walkabout.End();
+                OpenTitle();
+            }
+            finally { _ending = false; }
+        }
+        private bool _ending;
+        /// <summary>The credits read at the end of a story (null before; tests turn them).</summary>
+        public CreditsScreen Credited { get; private set; }
 
         /// <summary>Saves to the auto slot (when the settings keep autosaves).</summary>
         private float _autoAt = -100f;
@@ -336,7 +395,7 @@ namespace SecondFace.Game
         public SavesScreen OpenSaves(bool saving)
         {
             if (UI == null || Session == null) return null;
-            return UI.Open(new SavesScreen(new SavesModel { Session = Session, Saving = saving, Save = Save, Load = slot => Load(slot) }));
+            return UI.Open(new SavesScreen(new SavesModel { Session = Session, Saving = saving, Save = slot => Save(slot), Load = slot => Load(slot) }));
         }
 
         public SettingsScreen OpenSettings()
@@ -418,10 +477,12 @@ namespace SecondFace.Game
                 _hud = new Hud(UI);
                 _hud.Actions(OpenNotebook, () => OpenMap(), () => OpenPack(), () => Walkabout.OpenCamp(), () => Walkabout.ToggleSneak());
                 _hud.Menu(() => OpenPause());
+                _hud.MemberTapped += who => OpenCharacter(who);
                 _hud.ObjectiveTapped += () => OpenNotebook(SecondFace.Core.World.Notebook.Tracked(Walkabout.Game));
                 UI.StackChanged += () => _hudNext = 0f;   // a quest tracked in the notebook, or one a conversation began, shows at once
                 _hudState = new HudState { Place = "", Party = { new HudMember { Name = Strings.Get("hud.you"), Hp = 1, MaxHp = 1, Leader = true } } };
             }
+            TickTips();
             _hud.Root.style.display = Tour != null ? UnityEngine.UIElements.DisplayStyle.None : UnityEngine.UIElements.DisplayStyle.Flex;
             var cam = Stage.Camera;
             if (cam != null)
@@ -452,6 +513,55 @@ namespace SecondFace.Game
             _hud.Show(_hudState);
         }
 
+        // ---- the one-time tips (P12, Core Tips) ----------------------------------------------------------------------
+
+        private TipCard _tip;
+        private float _tipNext;
+        private double _walked, _turned;
+        private Vector3 _walkedFrom;
+        private float _turnedFrom;
+        private bool _walkedBegun;
+        /// <summary>The card the tips are shown on (tests read it).</summary>
+        public TipCard Tip => _tip;
+
+        /// <summary>Tells the player how a thing is done the first time it can be: one line at a time, kept as told with the
+        /// settings; none while they are off, under a page or a question, or while the world waits.</summary>
+        private void TickTips()
+        {
+            if (Session?.Settings == null || Tour != null) return;
+            var at = WorldOrigin.ToWorld(Walkabout.Walker.transform.position);   // (the origin moves; the world's own terms do not)
+            var yaw = Walkabout.Rig != null ? Walkabout.Rig.Yaw : 0f;
+            if (_walkedBegun)
+            {
+                var step = Vector3.Distance(at, _walkedFrom);
+                if (step < 5f) _walked += step;   // (a journey or a move is not a walk)
+                _turned += Mathf.Abs(Mathf.DeltaAngle(_turnedFrom, yaw));
+            }
+            _walkedBegun = true; _walkedFrom = at; _turnedFrom = yaw;
+            if (!Session.Settings.Tips) { _tip?.Hide(); return; }
+            var talk = Walkabout.Conversation != null && Walkabout.Conversation.IsOpen ? Walkabout.Conversation : null;
+            var fight = Walkabout.Combat != null && Walkabout.Combat.Active;
+            var open = UI.Top != null;
+            if (_tip != null && _tip.Showing != null) { if (open && talk == null) _tip.Hide(); return; }   // (a page opened over it: it has been read or is in the way)
+            if (Time.unscaledTime < _tipNext || Time.timeScale <= 0f || Walkabout.Game == null) return;
+            _tipNext = Time.unscaledTime + 0.5f;
+            var facts = new SecondFace.Core.World.TipFacts
+            {
+                Game = Walkabout.Game, Walked = _walked, Turned = _turned, Sneaking = Walkabout.Walker.Sneaking,
+                Free = !open && !fight && !Walkabout.Busy,
+                Check = talk != null && talk.Checks,
+                Turn = fight && !open && Walkabout.Combat.PlayersTurn,
+            };
+            var told = Session.Settings.TipsTold;
+            var had = told.Count;
+            var id = SecondFace.Core.World.Tips.Next(facts, told);
+            if (id != null) told.Add(id);
+            if (told.Count != had) Session.Change(s => s.TipsTold = new System.Collections.Generic.List<string>(told));
+            if (id == null) return;
+            if (_tip == null) { _tip = new TipCard(UI); _tip.Gone += () => _tipNext = Time.unscaledTime + SecondFace.Core.World.Tips.Gap; }
+            _tip.Show(id, talk != null);
+        }
+
         /// <summary>The party strip: the player, then each companion travelling with them (their portrait once their body
         /// stands, else their initial; their name; their health from their own sheet).</summary>
         private void Members(GameState g)
@@ -461,6 +571,7 @@ namespace SecondFace.Game
             var pc = g.Pc.Sheet;
             party[0].Hp = pc.Hp;
             party[0].MaxHp = System.Math.Max(1, SecondFace.Core.Stats.Sheet.Derived(pc).MaxHp);
+            party[0].Mark = SecondFace.Core.Stats.SheetDraft.Waiting(pc);
             var ids = new System.Collections.Generic.List<string>();
             foreach (var id in g.World.Party) if (Registry.Npcs.ContainsKey(id)) ids.Add(id);
             while (party.Count > ids.Count + 1) party.RemoveAt(party.Count - 1);
@@ -491,6 +602,20 @@ namespace SecondFace.Game
 
         private void OpenNotebook() => OpenNotebook(null);
 
+        /// <summary>Opens the character's pages: the player's, or at whoever of the party was tapped (they follow the player in the
+        /// strip's order). Not in a fight: what a level gives is chosen when there is time to.</summary>
+        public CharacterScreen OpenCharacter(int person = 0)
+        {
+            if (UI == null || Walkabout == null || Walkabout.Combat != null && Walkabout.Combat.Active) return null;
+            if (UI.Top is CharacterScreen open) return open;
+            var g = Walkabout.Game;
+            var people = new System.Collections.Generic.List<CharacterPage> { new() { Id = "you", Name = Strings.Get("hud.you"), Sheet = g.Pc.Sheet, Chooses = true } };
+            foreach (var id in g.World.Party)
+                if (Registry.Npcs.TryGetValue(id, out var def))
+                    people.Add(new CharacterPage { Id = id, Name = !string.IsNullOrEmpty(def.Name) ? def.Name : id, Sheet = SecondFace.Core.Npc.Party.Save(g, id).Sheet });
+            return UI.Open(new CharacterScreen(people, person, () => _hudNext = 0f));
+        }
+
         /// <summary>Opens the pack over the walkabout: the walker's kit, the live figure in the player's body.</summary>
         public PackScreen OpenPack()
         {
@@ -503,6 +628,7 @@ namespace SecondFace.Game
                 Game = Walkabout.Game, Body = SecondFace.Game.People.PlayerBody.Base(look, assets.PlayerF, assets.PlayerM, assets.Rocketbox),
                 Idle = assets.Locomotion, Fit = look.Body, Look = look,
                 Drop = Walkabout.Walker != null ? (i, n) => Walkabout.Drop(i, n) != null : null,
+                Read = (tree, name) => Walkabout.OpenTree(tree, name) != null,
             }));
         }
 
@@ -515,8 +641,13 @@ namespace SecondFace.Game
             if (UI.Top is MapScreen open) return open;
             var g = Walkabout.Game;
             var at = WorldOrigin.ToWorld(Walkabout.Walker.transform.position);   // (the map is the world's)
-            var here = Nearest().Id;
-            var known = new System.Collections.Generic.HashSet<string>(g.World.KnownLocations);
+            // (at a stop on the road the player is at no place: journeys are reckoned from that point of the way)
+            var stop = Walkabout.Road != null ? Walkabout.Road.Stop : null;
+            var here = stop != null ? null : Nearest().Id;
+            var from = stop != null ? stop.Map : here;
+            // what the player has walked to, been told of, or made out from the way (Core Journey)
+            var known = new System.Collections.Generic.HashSet<string>();
+            foreach (var id in layout.Places.Keys) if (Journey.Known(g, id)) known.Add(id);
             if (here != null) known.Add(here);
             var face = Walkabout.Walker.transform.forward;
             var hour = Stage.Clock != null ? Stage.Clock.Hour : 8.0;
@@ -528,9 +659,8 @@ namespace SecondFace.Game
                 Here = here,
                 Player = new Vector2(at.x, at.z),
                 Heading = Mathf.Atan2(face.x, face.z) * Mathf.Rad2Deg,
-                Plan = to => SecondFace.Core.World.Travel.PlanTrip(Registry.WorldMap, here, to,
-                    new SecondFace.Core.World.TravelOptions { Known = id => known.Contains(id), Hour = hour }),
-                Travel = to => TravelTo(here, to),
+                Plan = to => Journey.Plan(g, Registry.WorldMap, layout, from, to, hour),
+                Travel = to => TravelTo(from, to),
             }));
         }
 
@@ -539,7 +669,8 @@ namespace SecondFace.Game
         /// story lets the player go (the stranger's road waits for them); leaving it so is leaving by the toll road.</summary>
         public void TravelTo(string here, string to)
         {
-            if (Walkabout == null || to == null || to == here) return;
+            var layout = Stage?.World?.Layout;
+            if (Walkabout == null || layout == null || to == null || to == here) return;
             var g = Walkabout.Snapshot();
             if (Walkabout.Busy) return;
             if (here == Play.Walkabout.StartPlace && !g.Flags.ContainsKey("kn_free_to_leave"))
@@ -547,16 +678,56 @@ namespace SecondFace.Game
                 _hud?.Note(Strings.Get("travel.not_yet"));
                 return;
             }
-            var trip = SecondFace.Core.World.Travel.PlanTrip(Registry.WorldMap, here, to,
-                new SecondFace.Core.World.TravelOptions { Known = id => g.World.KnownLocations.Contains(id) || id == here || id == to, Hour = Stage.Clock != null ? Stage.Clock.Hour : 8.0 });
+            if (Walkabout.Laden) { _hud?.Note(Strings.Get("travel.laden"), 4000); return; }
+            var trip = Journey.Plan(g, Registry.WorldMap, layout, here, to, Clock.HourOf(g.Minutes));
+            if (trip == null) { _hud?.Note(Strings.Get("map.no_way")); return; }
+            // (the road out of the opening's home is the story's; and a journey is broken off at most once)
+            var quiet = here == Play.Walkabout.StartPlace || Journey.Stopped(g) != null;
             if (here == Play.Walkabout.StartPlace) g.Flags["c9_left"] = true;
-            g.Minutes += (trip != null ? trip.Hours : 4.0) * 60.0;
-            g.LocationId = to;
-            g.Spot = null;
-            if (!g.World.KnownLocations.Contains(to)) g.World.KnownLocations.Add(to);
+            SetOut(g, to, rng => Journey.Go(g, Registry.WorldMap, to, trip, rng, Walkabout.Quests, quiet));
+        }
+
+        /// <summary>On from where a journey broke off (the question at a stop on the road, Core <see cref="Journey.Ask"/>).</summary>
+        public void GoOn()
+        {
+            if (Walkabout == null || Walkabout.Game == null || Walkabout.Busy) return;
+            var g = Walkabout.Snapshot();
+            if (Journey.Stopped(g) is not { } stop) return;
+            SetOut(g, stop.To, rng => Journey.GoOn(g, Registry.WorldMap, rng, Walkabout.Quests));
+        }
+
+        /// <summary>Makes a journey and sets the player down where it came to: at its end, or at the point of the road where
+        /// someone wants them. What was seen and met on the way is told once they stand there.</summary>
+        private void SetOut(GameState g, string to, System.Func<SecondFace.Core.Rng, JourneyResult> walk)
+        {
+            var rng = new SecondFace.Core.Rng(g.RngState != 0 ? g.RngState : 1u);
+            var r = walk(rng);
+            _told.Clear();
+            for (; r != null; r = Journey.GoOn(g, Registry.WorldMap, rng, Walkabout.Quests))
+            {
+                foreach (var d in r.Seen) _told.Add(Strings.Get("road.made_out", Play.RoadStops.PlaceName(d.Id), Mathf.Max(1, Mathf.RoundToInt((float)d.Km))));
+                _told.AddRange(r.Passed);
+                if (r.Foraged.Count > 0) _told.Add(Strings.Get("road.foraged", string.Join(", ", System.Linq.Enumerable.Select(r.Foraged, f => f.Value > 1 ? $"{ItemName(f.Key)} ×{f.Value}" : ItemName(f.Key)))));
+                if (r.Stop == null) break;
+                g.Spot = Play.RoadStops.Spot(Stage != null ? Stage.World : null, r.Stop);
+                if (g.Spot != null) break;   // (no dry ground by that road to stand on: the journey goes on)
+            }
+            g.RngState = rng.State;
             UI?.CloseAll();
             Begin(g);
-            _card?.Set(Strings.Get("travel.on_the_road", Registry.WorldMap.Locations.TryGetValue(to, out var loc) && !string.IsNullOrEmpty(loc.Name) ? loc.Name : to).ToUpperInvariant());
+            _card?.Set(Strings.Get("travel.on_the_road", Play.RoadStops.PlaceName(to)).ToUpperInvariant());
+        }
+
+        private readonly System.Collections.Generic.List<string> _told = new();
+        private static string ItemName(string id) => Core.Inventory.Items.Has(id) ? Core.Inventory.Items.Def(id).Name : id;
+
+        /// <summary>What the way showed, read as a page once the player stands (nothing when it showed nothing).</summary>
+        private void TellTheWay()
+        {
+            if (_told.Count == 0 || Walkabout == null) return;
+            Journey.Tell(_told, Strings.Get("road.next"), Strings.Get("road.last"));
+            _told.Clear();
+            Walkabout.OpenTree(Journey.Page, "");
         }
 
         private void LateUpdate()

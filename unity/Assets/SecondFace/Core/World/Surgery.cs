@@ -60,11 +60,23 @@ namespace SecondFace.Core.World
 
         public static int SurgeonMedicine(NpcDef npc) => npc?.Skills != null && npc.Skills.TryGetValue("medicine", out var m) ? m : 30;
 
+        /// <summary>The id the player goes by as a surgeon (<see cref="Self"/>).</summary>
+        public const string Own = "self";
+
+        /// <summary>The player as their own surgeon, for one who has the mastery of it (Surgeon): their own Medicine, nothing to sell
+        /// and nobody to pay. Null for anybody else.</summary>
+        public static NpcDef Self(GameState g) => !Sheet.HasFlag(g.Pc.Sheet, "m_med_surgeon") ? null : new NpcDef
+        {
+            Id = Own, Name = g.Pc.Sheet.Name, Surgeon = new SurgeonDef { Fee = 0 },
+            Skills = new Dictionary<string, int> { ["medicine"] = Checks.EffectiveSkill(g.Pc.Sheet, g.Pc.Inventory, "medicine") },
+        };
+
+        private static bool Free(NpcDef npc) => npc?.Id == Own;
         private static double BaseFee(NpcDef npc) => npc?.Surgeon?.Fee ?? 40;
 
         /// <summary>Base fee plus the piece's difficulty.</summary>
-        public static int FitFee(NpcDef npc, ChromeDef def) => Num.RoundInt(BaseFee(npc) + def.Surgery.Difficulty);
-        public static int RepairFee(NpcDef npc, double condition) => Num.RoundInt(BaseFee(npc) * 0.5 + (1 - condition) * 80);
+        public static int FitFee(NpcDef npc, ChromeDef def) => Free(npc) ? 0 : Num.RoundInt(BaseFee(npc) + def.Surgery.Difficulty);
+        public static int RepairFee(NpcDef npc, double condition) => Free(npc) ? 0 : Num.RoundInt(BaseFee(npc) * 0.5 + (1 - condition) * 80);
         public static int RemoveFee(NpcDef npc) => Num.RoundInt(BaseFee(npc) * 0.75);
 
         /// <summary>The flag that remembers a stock piece was sold (each once a game).</summary>

@@ -190,7 +190,7 @@ export const d_dr_hound: DialogueDef = {
         { companion: WREN, text: '"Kids touch it for luck," Wren says. "Dogs\' kids did that too, in the salt, with the one by the wreck. Nobody touches it twice."' },
       ],
       options: [
-        { id: 'hound.touch', text: '(Put your hand on it, with the children\'s.)', next: 'touch' },
+        { id: 'ring.hound.touch', text: '(Put your hand on it, with the children\'s.)', next: 'touch' },
         leave,
       ],
     },

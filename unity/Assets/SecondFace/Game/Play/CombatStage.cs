@@ -41,6 +41,9 @@ namespace SecondFace.Game.Play
 
         private bool Theirs(BattleUnit u) => !_controlled.Contains(u);
 
+        /// <summary>What the fight sounds like (null: a silent game, a test).</summary>
+        private static Sound.SoundService Heard => Sound.SoundService.Now;
+
         /// <summary>Whether anyone of the player's side (still in the fight) would see someone standing at a point.</summary>
         private bool SeenByUs(double x, double z)
         {
@@ -145,6 +148,7 @@ namespace SecondFace.Game.Play
             Uncarved(u);   // (D6: a fallen fighter is no longer in anyone's way: its carve goes at once, the next decision waits for the clear)
             Say(Strings.Get("combat.down", u.C.Name));
             ViewOf(u)?.OnFall(from);
+            if (BodyOf(u) is { } b && b != null) Heard?.Fell(u, b.position);
         }
 
         // ---- the others' turns (B9) ------------------------------------------------------------------------------------
@@ -233,7 +237,9 @@ namespace SecondFace.Game.Play
                 PlaceholderUnitView.ArcPoints(from + Vector3.up * 1.5f, land, _arc);
                 _camera?.Frame(from, land, theirs);
                 v.FaceNext(r.Throw.Facing);
+                Heard?.Moment("throw", from);
                 yield return v.OnThrow(_arc, a.Item, r.Throw.Play);
+                Heard?.Landed(a.Item, land);
                 _events.Clear(); Floats.FromThrow(r.Throw, _events, Strings.Get); Floats_(_events, shown);
                 _camera?.Release();
             }
@@ -251,6 +257,7 @@ namespace SecondFace.Game.Play
             }
             if (a.Kind == "overwatch" || a.Kind == "cover" || a.Kind == "suppress") v?.OnHold(a.Kind);
             if (a.Kind == "stance") v?.OnStance(u.C.Stance, r.Play);
+            if (a.Kind == "reload" && r.Done && v?.Body != null) Heard?.Reload(u, v.Body.position + Vector3.up);
             if (a.Kind == "reload" && r.Done && v != null) yield return v.OnReload(r.Play);
             ShowChanges(pic, shown);
             ShowWatches();
@@ -295,6 +302,13 @@ namespace SecondFace.Game.Play
             if (!NavMesh.CalculatePath(from, hit.position, NavMesh.AllAreas, path) || path.status == NavMeshPathStatus.PathInvalid) yield break;
             // as far along the path as the AP goes (at the stance's pace: a crouch or a crawl goes less far for the AP)
             var metres = Mathf.Min(PathLength(path), (float)_battle.Reach(u));
+            // (a mine of the other side's on the way: the walk goes no further than where it goes off)
+            var mine = false;
+            if (_battle.Mines.Count > 0)
+            {
+                var at = _battle.ToMine(u, path.corners.Select(c => (WorldOrigin.WorldX(c.x), WorldOrigin.WorldZ(c.z))).ToList());
+                if (at < metres) { metres = (float)at; mine = true; }
+            }
             var goal = PointAlong(path, metres);
             // (the move's own corners: the walk reads them every frame, an unseen one after this returns, while the player's path
             // preview and the next unit's move refill the turn's shared buffer, CombatTurn._corners)
@@ -323,7 +337,7 @@ namespace SecondFace.Game.Play
                 // all the way onto it, CombatPresenter)
                 moved = _battle.Moved(u, goalX, goalZ, Mathf.Max(0.5f, metres));
                 PlaceY(u, goalX, goalZ, goal.y);
-                if (record == null && moved.Reactions.Count == 0)
+                if (record == null && moved.Reactions.Count == 0 && !mine)
                 {
                     // nothing to play at its end: walked on while the next decision is taken; the same unit's next move walks on through
                     // this one's goal without braking (its MoveEnded and the next one's MoveBegun as the body turns onto it)
@@ -372,7 +386,7 @@ namespace SecondFace.Game.Play
                 moved = _battle.Moved(u, goalX, goalZ, Mathf.Max(0.5f, metres));
                 v.FaceWalk(moved.Facing);
                 PlaceY(u, goalX, goalZ, goal.y);
-                if (moved.Reactions.Count > 0) yield return Arrive(u);
+                if (moved.Reactions.Count > 0 || mine) yield return Arrive(u);
             }
             // the shots held for the walk (overwatch, cover fire, a suppressor): a tracer each, a flinch, the number
             var shown = new Dictionary<BattleUnit, int>();
@@ -385,7 +399,14 @@ namespace SecondFace.Game.Play
                 yield return wv.OnAim(body.position);
                 yield return wv.OnFire(body.position + Vector3.up * 1.1f + (struck ? Vector3.zero : Random.insideUnitSphere * 0.9f), struck, 0);
                 if (struck) v.OnHit(wv.Body.position, r.Result.Hits.First(h => h.Hit).Part, "hit");
+                if (struck) Heard?.Struck(r.Attacker, u, body.position + Vector3.up * 1.1f, false); else Heard?.Missed(u, body.position + Vector3.up * 1.1f, false);
                 _events.Clear(); Floats.FromHit(r, _events, Strings.Get); Floats_(_events, shown);
+            }
+            if (mine && u.InFight && _battle.Trip(u) is { } blast)
+            {
+                Heard?.Landed(blast.Item, WorldOrigin.ToUnity(blast.X, body.position.y, blast.Z));
+                _events.Clear(); Floats.FromThrow(blast, _events, Strings.Get); Floats_(_events, shown);
+                ShowWatches();
             }
             ShowChanges(pic, shown);
             if (!u.Alive && !_fallen.Contains(u)) Fell(u, body.position + body.forward);
@@ -424,6 +445,7 @@ namespace SecondFace.Game.Play
                 yield return cv.OnAim(a.position);
                 yield return cv.OnFire(a.position + Vector3.up * 1.1f + (struck ? Vector3.zero : Random.insideUnitSphere * 0.9f), struck, 0);
                 if (struck) av.OnHit(cv.Body.position, "torso", "hit");
+                if (struck) Heard?.Struck(r.Attacker, att, a.position + Vector3.up * 1.1f, false); else Heard?.Missed(att, a.position + Vector3.up * 1.1f, false);
                 _events.Clear(); Floats.FromHit(r, _events, Strings.Get); Floats_(_events, shown);
             }
             var melee = CombatRules.IsMelee(hit.Weapon);
@@ -432,7 +454,9 @@ namespace SecondFace.Game.Play
                 var land = WorldOrigin.ToUnity(hit.BlastX, d.position.y, hit.BlastZ);
                 PlaceholderUnitView.ArcPoints(a.position + Vector3.up * 1.5f, land, _arc);
                 av.FaceNext(hit.Facing);
+                Heard?.Moment("throw", a.position);
                 yield return av.OnThrow(_arc, null, hit.ThrowPlay);
+                Heard?.Landed(hit.Weapon, land);
                 _events.Clear(); Floats.FromHit(hit, _events, Strings.Get); Floats_(_events, shown);
             }
             // (A1, Q3 ruled 2026-12-03 20:45Z) the logic's guards decide: rounds whose blows the battle ordered are shown even when a riposte
@@ -446,8 +470,9 @@ namespace SecondFace.Game.Play
                     var struck = h != null && h.Hit;
                     var at = d.position + Vector3.up * 1.1f + (struck ? Vector3.zero : Random.insideUnitSphere * 0.9f);
                     if (!melee) yield return av.OnFire(at, struck, i, rounds);
-                    else yield return av.OnStrike(at, struck, i < hit.Strikes.Count ? hit.Strikes[i] : null);
+                    else { Heard?.Swing(att, a.position + Vector3.up * 1.2f); yield return av.OnStrike(at, struck, i < hit.Strikes.Count ? hit.Strikes[i] : null); }
                     if (h == null) continue;
+                    if (struck) Heard?.Struck(att, def, at, melee); else Heard?.Missed(def, at, melee);
                     var kind = !h.Hit ? "miss" : h.Crit ? "crit" : h.Damage <= Floats.Graze ? "graze" : "hit";
                     var answer = i < hit.Reactions.Count ? hit.Reactions[i] : null;
                     if (h.Hit) dv.OnHit(a.position, h.Part, kind, answer);
@@ -456,7 +481,9 @@ namespace SecondFace.Game.Play
                     FloatOver(def, text, kind);
                     if (h.Hit) shown[def] = (shown.TryGetValue(def, out var s) ? s : 0) + h.Damage;
                     if (h.Crippled != null) FloatOver(def, Strings.Get(Floats.CrippleKey(h.Crippled)), "status");
+                    if (h.Jammed) FloatOver(def, Strings.Get("combat.float.jammed"), "status");
                 }
+                if (aimed == CombatRules.Overcharge && hit.Result.WeaponBroke) FloatOver(att, Strings.Get("combat.float.burnt_out"), "status");
                 foreach (var (u, dmg) in hit.Splash) { FloatOver(u, Strings.Get("combat.float.damage", dmg), "hit"); shown[u] = (shown.TryGetValue(u, out var s) ? s : 0) + dmg; }
             }
             if (hit.Stray != null) { _events.Clear(); Floats.FromHit(hit.Stray, _events, Strings.Get); Floats_(_events, shown); }
@@ -467,8 +494,10 @@ namespace SecondFace.Game.Play
                 {
                     fv.FaceNext(f.Facing);
                     yield return fv.OnAim(tv.Body.position);
+                    Heard?.Swing(f.Attacker, fv.Body.position + Vector3.up * 1.2f);
                     yield return fv.OnStrike(tv.Body.position, f.Result != null && f.Result.Hits.Any(x => x.Hit), f.Strikes.Count > 0 ? f.Strikes[0] : null);
                 }
+                if (tv?.Body != null && f.Result != null && f.Result.Hits.Any(x => x.Hit)) Heard?.Struck(f.Attacker, f.Defender, tv.Body.position + Vector3.up * 1.1f, true);
                 _events.Clear(); Floats.FromHit(f, _events, Strings.Get); Floats_(_events, shown);
             }
             var any = hit.Result?.Hits.Where(h => h.Hit).ToList() ?? new List<HitResult>();
@@ -476,6 +505,63 @@ namespace SecondFace.Game.Play
             else Say(Strings.Get(any.Any(h => h.Crit) ? "combat.crit" : "combat.hit", att.C.Name, def.C.Name, hit.Result.Damage));
             ShowChanges(pic, shown);
             yield return Beat(0.35f, theirs);
+            _camera?.Release();
+        }
+
+        /// <summary>A charge (Core <see cref="Battle.PlanCharge"/>): the run is a walk like any other, the shots held for it
+        /// included; the blow comes at its end if there is still one to strike.</summary>
+        private IEnumerator ChargeUnit(BattleUnit u, BattleUnit t)
+        {
+            var p = _battle.BeginCharge(u, t);
+            if (p == null) yield break;
+            yield return MoveUnit(u, WorldOrigin.ToUnity(p.X, 0f, p.Z));
+            _undo = null;
+            if (_battle.RunHome(u, t)) yield return AttackUnit(u, t, null, false);
+            _battle.EndCharge(u);
+        }
+
+        /// <summary>Something done to an enemy with the hands: a shove (the blow, then their drop to the ground) or a hold (turned to
+        /// them; what came of it is said over them).</summary>
+        private IEnumerator HandsOn(BattleUnit u, BattleUnit t, bool shove)
+        {
+            var v = ViewOf(u); var d = BodyOf(t);
+            if (v?.Body == null || d == null) yield break;
+            if (!(shove ? _battle.CanShove(u, t) : _battle.CanGrab(u, t)).Ok) yield break;
+            _camera?.Frame(v.Body.position, d.position, false);
+            v.FaceNext(_battle.Face(u, t.PX, t.PZ));
+            yield return v.OnAim(d.position);
+            var pic = Floats.Picture(_battle);
+            if (shove && _battle.Shove(u, t, out var push, out var fall))
+            {
+                Heard?.Swing(u, v.Body.position + Vector3.up * 1.2f);
+                yield return v.OnStrike(d.position + Vector3.up * 1.1f, true, push);
+                ViewOf(t)?.OnStance(Stances.Prone, fall);
+            }
+            else if (!shove && _battle.Grab(u, t, out var held) && !held) FloatOver(t, Strings.Get("combat.float.twists_free"), "miss");
+            ShowChanges(pic, null);
+            yield return Beat(0.35f, false);
+            _camera?.Release();
+        }
+
+        /// <summary>A blow at what an enemy holds (Disarm): the weapon struck away, or kept hold of.</summary>
+        private IEnumerator DisarmUnit(BattleUnit u, BattleUnit t)
+        {
+            var v = ViewOf(u); var d = BodyOf(t);
+            if (v?.Body == null || d == null || !_battle.CanDisarm(u, t).Ok) yield break;
+            _camera?.Frame(v.Body.position, d.position, false);
+            v.FaceNext(_battle.Face(u, t.PX, t.PZ));
+            yield return v.OnAim(d.position);
+            var pic = Floats.Picture(_battle);
+            if (_battle.Disarm(u, t, out var loose, out var blow))
+            {
+                var at = d.position + Vector3.up * 1.1f;
+                Heard?.Swing(u, v.Body.position + Vector3.up * 1.2f);
+                yield return v.OnStrike(at, loose, blow);
+                if (loose) Heard?.Struck(u, t, at, true); else Heard?.Missed(t, at, true);
+                FloatOver(t, Strings.Get(loose ? "combat.float.disarmed" : "combat.float.keeps_hold"), loose ? "hit" : "miss");
+            }
+            ShowChanges(pic, null);
+            yield return Beat(0.35f, false);
             _camera?.Release();
         }
 
@@ -514,7 +600,9 @@ namespace SecondFace.Game.Play
             if (_overlay != null) land.y = _overlay.GroundY(land.x, land.z, at.y);
             PlaceholderUnitView.ArcPoints(from + Vector3.up * 1.5f, land, _arc);
             v.FaceNext(t.Facing);
+            Heard?.Moment("throw", from);
             yield return v.OnThrow(_arc, item, t.Play);
+            Heard?.Landed(item, land);
             var shown = new Dictionary<BattleUnit, int>();
             _events.Clear(); Floats.FromThrow(t, _events, Strings.Get); Floats_(_events, shown);
             ShowChanges(pic, shown);
@@ -526,6 +614,7 @@ namespace SecondFace.Game.Play
         {
             var v = ViewOf(u);
             if (!_battle.Reload(u, out var play)) { Say(Strings.Get("combat.why.no_ammo")); yield break; }
+            if (v?.Body != null) Heard?.Reload(u, v.Body.position + Vector3.up);
             if (v != null) yield return v.OnReload(play);
         }
 
@@ -562,7 +651,8 @@ namespace SecondFace.Game.Play
         private void ShowWatches()
         {
             if (_overlay == null || _battle == null) return;
-            _overlay.ShowWatches(_battle.Watches(), u => BodyOf(u) is { } b && b != null ? b.position : (Vector3?)null);
+            _overlay.ShowWatches(_battle.Watches(), u => BodyOf(u) is { } b && b != null ? b.position : (Vector3?)null,
+                _battle.Mines.Where(m => _controlled.Contains(m.By)).Select(m => WorldOrigin.ToUnity(m.X, _acting != null ? BodyY(_acting) : 0f, m.Z)).ToList());
             if (_battle.Surfaces.Count > 0 || _overlay.SurfacesShown) _overlay.ShowSurfaces(_battle.Surfaces, Walkabout != null && Walkabout.Walker != null ? Walkabout.Walker.transform.position.y : 0f);
         }
     }

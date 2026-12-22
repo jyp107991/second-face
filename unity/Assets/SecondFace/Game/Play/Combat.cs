@@ -73,6 +73,8 @@ namespace SecondFace.Game.Play
         /// turn it is now (null on anyone else's).</summary>
         private readonly HashSet<BattleUnit> _controlled = new();
         private readonly HashSet<BattleUnit> _companions = new();
+        /// <summary>The fight is under a roof (where the player stood as it began).</summary>
+        private bool _indoors;
         private BattleUnit _acting;
         /// <summary>The terms of the pit bout on now (null in a real fight).</summary>
         private PitTerms _pit;
@@ -450,12 +452,16 @@ namespace SecondFace.Game.Play
             _ys.Clear(); _marksAt = null; _ends.Clear(); _legsLeft.Clear(); _queuedTo.Clear();
             _battle = new Battle(new NavField(this), new Rng(g.RngState != 0 ? g.RngState : 7u));
             _battle.PlayResolved += Resolved;   // (A1) the carve moves at resolution
+            _indoors = Walkabout.Indoors();     // (asked once a fight: it is found by asking every interior)
             _toPlay.Clear(); PlaysDone.Clear(); ResolvedAt.Clear(); LongestLead = 0f; MostPending = 0; _walkField = null; _walkBuilds = -1;
             var (hitMod, dmgMul) = Difficulty != null ? Difficulty() : (0, 1.0);
             _battle.Difficulty = CombatDifficulty.For(DifficultyName != null ? DifficultyName() : "normal");
             _battle.EnemyHitMod = hitMod; _battle.EnemyDmgMul = dmgMul;
+            foreach (var u in units) if (_controlled.Contains(u)) OnceADay.Enter(g, u.C);   // (what was used up today stays used up)
             _battle.Start(units, pit != null, ourMove || unaware.Count > 0);
-            if (unaware.Count > 0) _battle.Surprise(unaware);
+            if (unaware.Count > 0) { _battle.Surprise(unaware); _player.C.Unseen = true; }   // (their first blow comes from hiding)
+            else if (!ourMove) _battle.SetTraps();   // (their fight: what a trapsmith had waiting for them)
+            _battle.TakePlaces();
             Debug.Log("Combat: " + string.Join(", ", units.Select(x => $"{x.C.Name} ({(x == _player ? "you" : x.Hostile ? "hostile" : "ally")}, hp {x.C.Sheet.Hp})")) + (unaware.Count > 0 ? $"; {unaware.Count} caught unaware" : ""));
             Walkabout.Walker.GoTo(Walkabout.Walker.transform.position);
             // the fight re-centred before its views, its camera and its first turn (MRC §19.4): once no sequence in flight holds the world
@@ -563,11 +569,14 @@ namespace SecondFace.Game.Play
                 if (!g.Npcs.TryGetValue(u.C.Id, out var save)) g.Npcs[u.C.Id] = save = new NpcSave();
                 save.Hp = u.C.Sheet.Hp;
                 if (!u.Alive) save.Dead = true;
-                if (u.Alive && u.Surrendered) save.Yielded = true;
+                if (u.Alive && (u.Surrendered || (_battle.Parleyed && u.Hostile))) save.Yielded = true;   // (a parley holds as a surrender does)
             }
+            foreach (var u in _battle.Units) if (_controlled.Contains(u)) OnceADay.Leave(g, u.C);
+            _battle.LiftMines();
             // companions who went down get up wounded, never dead
             if (Walkabout.Party != null) Walkabout.Party.AfterFight((int)g.Minutes);
             else Party.AfterFight(g, (int)g.Minutes);
+            Camp.Triage(g);
             var outcome = _battle.Outcome ?? "truce";
             // losing forward: people whose content says what follows when they beat the player leave them on the ground, hurt,
             // and the story goes on (the opening's outriders: a lost fight sent the player back to the title, an hour of play
@@ -585,9 +594,14 @@ namespace SecondFace.Game.Play
                     outcome = "beaten";
                 }
             }
+            // whoever of a job's or a ruin's people were in it: that is settled now (P12)
+            var they = _battle.Units.Where(u => u != _player && u.Hostile).Select(u => u.C.Id).ToList();
+            var settled = outcome == "victory" || (outcome == "truce" && _battle.Parleyed);
+            Core.Quest.Jobs.FightOver(g, they, settled);
+            Core.Quest.Ruins.FightOver(g, they, settled);
             // (a fight that did not end in a win is not taken up again by itself at once: the beaten get up, a truce holds)
             if (outcome != "victory") _quietUntil = System.Math.Max(_quietUntil, Clock + 120.0);
-            Say(Strings.Get(outcome == "defeat" || outcome == "beaten" ? "combat.lost" : outcome == "truce" ? "combat.truce" : "combat.won"));
+            Say(Strings.Get(outcome == "defeat" || outcome == "beaten" ? "combat.lost" : outcome == "truce" ? _battle.Parleyed ? "combat.parleyed" : "combat.truce" : "combat.won"));
             // (B11: how it ended, in words: the dead, the prisoners, those who got away, the XP)
             LastSummary = FightSummary.Of(_battle, Strings.Get, outcome);
             _hud?.Summary(LastSummary.Title, LastSummary.Lines);
@@ -1081,7 +1095,7 @@ namespace SecondFace.Game.Play
                 var clock = _c.Walkabout.Stage != null ? _c.Walkabout.Stage.Clock : null;
                 var hour = clock != null ? (clock.Minutes % 1440) / 60.0 : 12.0;
                 var night = hour < 5.5 || hour >= 20.5;
-                return new CombatContext { Night = night, Darkness = night ? 0.55 : 0, Indoor = false };
+                return new CombatContext { Night = night, Darkness = night ? 0.55 : 0, Indoor = _c._indoors };
             }
 
             public IEnumerable<(double X, double Z)> Candidates(BattleUnit u, double reach)

@@ -83,7 +83,7 @@ namespace SecondFace.Core.Combat
         {
             _cands = null; _safeNear = null;
             var wait = new AiStep { Kind = "wait", Score = 0 };
-            var foeUnits = _b.EnemiesOf(u).Where(f => !f.Surrendered).ToList();
+            var foeUnits = _b.Known(u, out var search);
             var p = _b.ProfileOf(u);
             // a fight gone quiet (everyone holding for everyone): caution, respect for held shots and the taste for holding
             // all wane round by round, so someone steps out
@@ -93,6 +93,7 @@ namespace SecondFace.Core.Combat
                 p = p.Clone();
                 p.Caution *= 1 - 0.75 * pressure; p.ReadThreats *= 1 - 0.85 * pressure; p.Overwatch *= 1 - 0.9 * pressure; p.Aggression *= 1 + 0.5 * pressure;
             }
+            if (foeUnits.Count == 0 && search != null) return Search(u, search.Value) ?? wait;
             if (foeUnits.Count == 0)
             {
                 // only the surrendered are left: take them prisoner if that is this side's way
@@ -102,6 +103,8 @@ namespace SecondFace.Core.Combat
             var x = Build(u, p, foeUnits);
             var acts = new List<AiStep> { wait };
             var s = u.C.Sheet;
+
+            var exposedHere = Exposed(x, u.PX, u.PZ);
 
             // ---- nerve: surrender, flight ------------------------------------------------------------------------------
             // (the player's own body never gives up or runs on the AI's say: an auto-turn fights or holds)
@@ -136,8 +139,9 @@ namespace SecondFace.Core.Combat
                 }
                 var (wd, it) = CombatRules.WeaponOf(u.C);
                 // a dry gun and nothing to load: the other hand (a sidearm, a blade, or bare fists)
-                // (and a gun in the pit, where only fists and blades go)
-                if (((wd.Magazine != null && it != null && (it.Loaded ?? 0) == 0 && !HasAmmo(u.C, wd)) || (_b.Pit && !x.Melee)) && u.C.Ap >= CombatRules.SwapAp(u.C))
+                // (and a gun in the pit, where only fists and blades go; and a hand whose weapon was struck out of it)
+                var struck = it == null && !_b.Pit && u.C.Inv.EquippedAt(u.C.Inv.Active == "primary" ? "secondary" : "primary") != null;
+                if ((struck || (wd.Magazine != null && it != null && (it.Loaded ?? 0) == 0 && !HasAmmo(u.C, wd)) || (_b.Pit && !x.Melee)) && u.C.Ap >= CombatRules.SwapAp(u.C))
                 {
                     var other = u.C.Inv.EquippedAt(u.C.Inv.Active == "primary" ? "secondary" : "primary");
                     var ow = other != null && Items.Has(other.Def) ? Items.Def(other.Def).Weapon : null;
@@ -153,8 +157,11 @@ namespace SecondFace.Core.Combat
                     acts.Add(new AiStep { Kind = "stance", Stance = Stances.Prone, Score = 22, Why = "put out the flames" });
             }
 
+            // pinned by one who knows how (Suppressing Fire): not out of the cover it has for anything
+            var pinned = (Status.Get(u.C, Status.Suppressed)?.Power ?? 0) >= 2 && !exposedHere && InCover(x);
+            if (pinned) acts.RemoveAll(a => a.Kind == "flee");
+
             // ---- attacks from here --------------------------------------------------------------------------------------
-            var exposedHere = Exposed(x, u.PX, u.PZ);
             var threatHere = Threat(x, u.PX, u.PZ);
             double bestAttack = double.NegativeInfinity;
             var snapChance = new Dictionary<BattleUnit, int>();
@@ -218,12 +225,12 @@ namespace SecondFace.Core.Combat
 
             // ---- a demand to yield, prisoners ----------------------------------------------------------------------------
             if (p.ArrestFirst && !u.C.MinorUsed && !u.C.Used.Contains("shout") && x.Foes.Any(f => f.SeenNow && !f.U.C.IsPlayer && f.Dist <= 15))
-                acts.Add(new AiStep { Kind = "shout", Score = 60, Why = "free" });
+                acts.Add(new AiStep { Kind = "shout", Score = 1000, Why = "free, so always first" });
             var capture = Capture(u, p);
             if (capture != null) acts.Add(capture);
 
             // ---- moving ------------------------------------------------------------------------------------------------------
-            var cands = u.C.Ap > 0 ? Candidates(x) : new List<(double X, double Z, int Cost)>();
+            var cands = u.C.Ap > 0 && !pinned ? Candidates(x) : new List<(double X, double Z, int Cost)>();
             var here = Eval(x, u.PX, u.PZ, u.C.Ap, 0, null);
             AiStep bestMove = null; double bestMoveScore = double.NegativeInfinity;
             var evals = new List<(double X, double Z, int Cost, double Score, bool Exposed)>();
@@ -239,7 +246,7 @@ namespace SecondFace.Core.Combat
             if (bestMove != null && bestMoveScore > 1.5) acts.Add(bestMove);
             // (a hopeless long shot is no reason to stand still)
             var hasAttack = bestAttack > 8;
-            if (!hasAttack && u.C.Ap > 0 && (bestMove == null || bestMoveScore <= 1.5 || x.Melee))
+            if (!hasAttack && !pinned && u.C.Ap > 0 && (bestMove == null || bestMoveScore <= 1.5 || x.Melee))
             {
                 var ci = CloseIn(x, evals);
                 if (ci != null) acts.Add(ci);
@@ -298,6 +305,29 @@ namespace SecondFace.Core.Combat
             }
             if (best.Kind == "shout") u.C.Used.Add("shout");
             return best;
+        }
+
+        /// <summary>Some enemy who would see them there has cover in the way.</summary>
+        private bool InCover(Ctx x) => x.Foes.Any(f => !f.Melee && _b.SeesPoint(f.U, x.U.PX, x.U.PZ)) || _b.CoverCached(x.U.PX, x.U.PZ).Count > 0;
+
+        /// <summary>Everyone it could fight has slipped out of sight: it goes to look where it last saw them, two thirds of its reach at a
+        /// time so that something is left if it finds them, and holds a shot ready when it is there.</summary>
+        private AiStep Search(BattleUnit u, (double X, double Z) at)
+        {
+            var d = Tactics.Dist(u.PX, u.PZ, at.X, at.Z);
+            if (d > 2)
+            {
+                var path = _b.PathFor(u, at.X, at.Z);
+                double len = 0;
+                for (var i = 1; i < path.Count; i++) len += Tactics.Dist(path[i - 1].X, path[i - 1].Z, path[i].X, path[i].Z);
+                var go = Math.Min(len - 1, _b.Reach(u) * 0.66);
+                if (go >= 1)
+                {
+                    var (px, pz) = Battle.Along(path, go);
+                    return new AiStep { Kind = "move", X = px, Z = pz, Score = 5, Why = "looking for them" };
+                }
+            }
+            return _b.CanHold(u) ? new AiStep { Kind = "overwatch", X = at.X - u.PX, Z = at.Z - u.PZ, HalfAngle = 180, Score = 3 } : null;
         }
 
         // ---- the decision's context --------------------------------------------------------------------------------

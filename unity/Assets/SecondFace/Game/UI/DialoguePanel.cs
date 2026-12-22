@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using SecondFace.Core.Dialogue;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -55,7 +56,18 @@ namespace SecondFace.Game.UI
         }
         private bool _reverie;
 
+        /// <summary>The page is kept back (a closing page while its picture is being made): it is not drawn, takes no choice and
+        /// its line is not begun until it is let go.</summary>
+        public bool Held
+        {
+            get => _held;
+            set { _held = value; if (Root != null) Root.style.visibility = value ? Visibility.Hidden : Visibility.Visible; }
+        }
+        private bool _held;
+
         public NodeView View => _view;
+        /// <summary>Whether an answer on the page asks for a skill or an attribute.</summary>
+        public bool Checks => _view != null && _view.Options.Exists(o => o.CheckLabel != null);
         /// <summary>The line is still being written out.</summary>
         public bool Revealing => _reveal != null && _reveal.isActive;
         public VisualElement Options => _options;
@@ -110,6 +122,7 @@ namespace SecondFace.Game.UI
             _options = new VisualElement { name = "dialogue-options" };
             _options.AddToClassList("sf-dialogue__options");
             _scroll.Add(_options);
+            root.style.visibility = _held ? Visibility.Hidden : Visibility.Visible;
             return root;
         }
 
@@ -124,6 +137,7 @@ namespace SecondFace.Game.UI
         /// <summary>Back leaves the conversation only where the content offers a way out (an exit choice).</summary>
         protected internal override bool Back()
         {
+            if (_held) return false;
             if (Revealing) { Finish(); return false; }
             if (_view == null) return true;
             foreach (var o in _view.Options)
@@ -150,18 +164,13 @@ namespace SecondFace.Game.UI
             };
 
             _passives.Clear();
-            foreach (var p in _view.Passives)
-            {
-                var row = new VisualElement();
-                row.AddToClassList("sf-dialogue__passive");
-                var label = new Label(p.Label);
-                label.AddToClassList("sf-dialogue__passive-label");
-                var text = new Label(p.Text);
-                text.AddToClassList("sf-dialogue__passive-text");
-                row.Add(label);
-                row.Add(text);
-                _passives.Add(row);
-            }
+            // what the last choice came to beyond its words (a second try, more paid, something told)
+            foreach (var note in _runner.Notes) Passive(null, Note(note));
+            _runner.Notes.Clear();
+            if (_view.Regard is { } r)
+                Passive(Strings.Get("dialogue.regard"), Strings.Get("dialogue.regard_stands", Mathf.RoundToInt((float)r.Trust), Mathf.RoundToInt((float)r.Affection))
+                    + (r.Against != 0 ? " " + Strings.Get("dialogue.regard_against") : "") + (r.For != 0 ? " " + Strings.Get("dialogue.regard_for") : ""));
+            foreach (var p in _view.Passives) Passive(p.Label, p.Text);
             foreach (var ij in _view.Interjections)
             {
                 var row = new VisualElement();
@@ -191,9 +200,21 @@ namespace SecondFace.Game.UI
                 b.Add(number);
                 if (!string.IsNullOrEmpty(opt.CheckLabel))
                 {
-                    var pill = new Label(opt.CheckLabel.ToUpperInvariant()) { pickingMode = PickingMode.Ignore };
+                    // (one who reads machines sees how far off they are, and whether a wrong move is paid for)
+                    var said = opt.CheckLabel + (opt.Short is int off and > 0 ? " · " + Strings.Get("dialogue.short", off) : "") + (opt.Costly ? " · " + Strings.Get("dialogue.costly") : "");
+                    var pill = new Label(said.ToUpperInvariant()) { pickingMode = PickingMode.Ignore };
                     pill.AddToClassList("sf-dialogue__check");
                     pill.EnableInClassList("sf-dialogue__check--unmet", !opt.CheckMet);
+                    b.Add(pill);
+                }
+                // (one who reads a room sees who here would take it well, and who badly)
+                foreach (var well in new[] { true, false })
+                {
+                    var who = opt.Taken?.Where(t => t.By > 0 == well).Select(t => _nameOf(t.Who) ?? t.Who).ToList();
+                    if (who == null || who.Count == 0) continue;
+                    var pill = new Label(Strings.Get(well ? "dialogue.takes_well" : "dialogue.takes_badly", string.Join(", ", who)).ToUpperInvariant()) { pickingMode = PickingMode.Ignore };
+                    pill.AddToClassList("sf-dialogue__check");
+                    pill.EnableInClassList("sf-dialogue__check--unmet", !well);
                     b.Add(pill);
                 }
                 var text = new Label(opt.Text) { pickingMode = PickingMode.Ignore };
@@ -222,8 +243,33 @@ namespace SecondFace.Game.UI
             ScrollToLine();
         }
 
+        /// <summary>A line under what was said: what a skill notices, under its name (none: a plain note).</summary>
+        private void Passive(string label, string text)
+        {
+            var row = new VisualElement();
+            row.AddToClassList("sf-dialogue__passive");
+            if (label != null)
+            {
+                var l = new Label(label);
+                l.AddToClassList("sf-dialogue__passive-label");
+                row.Add(l);
+            }
+            var t = new Label(text);
+            t.AddToClassList("sf-dialogue__passive-text");
+            row.Add(t);
+            _passives.Add(row);
+        }
+
+        private static string Note(TalkNote n) => n.Kind switch
+        {
+            "again" => Strings.Get("dialogue.note_again", n.Count),
+            "more" => Strings.Get("dialogue.note_more", n.Count),
+            _ => n.Place != null ? Strings.Get("dialogue.note_place", Play.RoadStops.PlaceName(n.Place)) : Strings.Get("dialogue.note_told", n.Count),
+        };
+
         private void Tick(TimerState t)
         {
+            if (_held) return;
             _shown += CharsPerSecond * Math.Max(t.deltaTime, 1L) / 1000f;
             if (_shown >= _full.Length) { Finish(); return; }
             _line.text = _full.Substring(0, (int)_shown);
@@ -242,7 +288,7 @@ namespace SecondFace.Game.UI
         /// <summary>Takes a choice (what its button does): the line and the choice go to the log, then the next node.</summary>
         public void Choose(string optionId)
         {
-            if (_view == null) return;
+            if (_view == null || _held) return;
             var o = _view.Options.Find(x => x.Id == optionId);
             if (o == null || o.Locked) return;
             if (Revealing) Finish();

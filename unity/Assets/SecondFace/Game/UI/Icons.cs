@@ -13,7 +13,11 @@ namespace SecondFace.Game.UI
             // the fight's (COMBAT.md B4–B10): actions, marks over fighters, statuses
             "overwatch", "cover_fire", "suppress", "throw", "stance", "stand", "crouch", "prone", "swap", "undo", "take_prisoner", "demand", "heal_ally",
             "shield_half", "shield_full", "flanked", "intent", "caught", "surprised", "watching",
-            "bleeding", "burning", "blinded", "suppressed", "choking", "shocked", "adrenaline", "stunned", "crippled_arm", "crippled_leg", "crippled_eyes" };
+            "bleeding", "burning", "blinded", "suppressed", "choking", "shocked", "adrenaline", "stunned", "crippled_arm", "crippled_leg", "crippled_eyes",
+            // what the perks add to a fight
+            "aim_weapon", "fan", "charge", "shove", "grab", "parley", "hide", "mine", "grabbed", "placing", "hidden",
+            // and the masteries
+            "deadeye", "overcharge", "disarm", "plant", "planted" };
 
         public static VisualElement Make(string name, float size = 40f)
         {
@@ -451,6 +455,91 @@ namespace SecondFace.Game.UI
                     break;
                 case "crouch":
                     Draw("sneak", p, r, colour);
+                    break;
+                case "aim_weapon":   // a pistol, crossed out
+                    p.BeginPath();
+                    p.MoveTo(P(0.16f, 0.34f)); p.LineTo(P(0.84f, 0.34f)); p.LineTo(P(0.84f, 0.50f)); p.LineTo(P(0.42f, 0.50f));
+                    p.LineTo(P(0.36f, 0.76f)); p.LineTo(P(0.18f, 0.76f)); p.LineTo(P(0.24f, 0.50f)); p.LineTo(P(0.16f, 0.50f));
+                    p.ClosePath();
+                    p.MoveTo(P(0.62f, 0.62f)); p.LineTo(P(0.84f, 0.84f));
+                    p.MoveTo(P(0.84f, 0.62f)); p.LineTo(P(0.62f, 0.84f));
+                    p.Stroke();
+                    break;
+                case "fan": Draw("burst", p, r, colour); break;
+                case "charge":   // an arrow with its speed behind it
+                    p.BeginPath();
+                    p.MoveTo(P(0.40f, 0.50f)); p.LineTo(P(0.88f, 0.50f));
+                    p.MoveTo(P(0.68f, 0.30f)); p.LineTo(P(0.88f, 0.50f)); p.LineTo(P(0.68f, 0.70f));
+                    p.MoveTo(P(0.12f, 0.36f)); p.LineTo(P(0.42f, 0.36f));
+                    p.MoveTo(P(0.12f, 0.64f)); p.LineTo(P(0.42f, 0.64f));
+                    p.Stroke();
+                    break;
+                case "shove":   // pushed over: an arrow, and a line going down
+                    p.BeginPath();
+                    p.MoveTo(P(0.10f, 0.40f)); p.LineTo(P(0.46f, 0.40f));
+                    p.MoveTo(P(0.32f, 0.26f)); p.LineTo(P(0.46f, 0.40f)); p.LineTo(P(0.32f, 0.54f));
+                    p.MoveTo(P(0.56f, 0.86f)); p.LineTo(P(0.86f, 0.34f));
+                    p.MoveTo(P(0.30f, 0.86f)); p.LineTo(P(0.90f, 0.86f));
+                    p.Stroke();
+                    break;
+                case "grab":   // two rings through each other
+                case "grabbed":
+                    p.BeginPath();
+                    p.Arc(P(0.36f, 0.50f), r.width * 0.22f, 0f, 360f);
+                    p.Stroke();
+                    p.BeginPath();
+                    p.Arc(P(0.64f, 0.50f), r.width * 0.22f, 0f, 360f);
+                    p.Stroke();
+                    break;
+                case "parley": Draw("talk", p, r, colour); break;
+                case "hide": case "hidden": Draw("sneak", p, r, colour); break;
+                case "mine":   // a can on the ground, its reach about it
+                    p.BeginPath();
+                    p.MoveTo(P(0.38f, 0.76f)); p.LineTo(P(0.38f, 0.56f)); p.LineTo(P(0.62f, 0.56f)); p.LineTo(P(0.62f, 0.76f));
+                    p.MoveTo(P(0.14f, 0.76f)); p.LineTo(P(0.86f, 0.76f));
+                    p.Stroke();
+                    p.BeginPath();
+                    p.Arc(P(0.50f, 0.66f), r.width * 0.38f, 200f, 340f);
+                    p.Stroke();
+                    break;
+                case "deadeye":   // a ring, and the point in it
+                    p.BeginPath();
+                    p.Arc(P(0.50f, 0.50f), r.width * 0.34f, 0f, 360f);
+                    p.Stroke();
+                    p.BeginPath();
+                    p.Arc(P(0.50f, 0.50f), r.width * 0.07f, 0f, 360f);
+                    p.Fill();
+                    break;
+                case "overcharge":   // a cell, and the bolt in it too big for it
+                    p.BeginPath();
+                    p.MoveTo(P(0.24f, 0.30f)); p.LineTo(P(0.76f, 0.30f)); p.LineTo(P(0.76f, 0.70f)); p.LineTo(P(0.24f, 0.70f));
+                    p.ClosePath();
+                    p.MoveTo(P(0.60f, 0.10f)); p.LineTo(P(0.40f, 0.52f)); p.LineTo(P(0.60f, 0.48f)); p.LineTo(P(0.40f, 0.90f));
+                    p.Stroke();
+                    break;
+                case "disarm":   // a blade going down out of an open hand
+                    p.BeginPath();
+                    p.MoveTo(P(0.14f, 0.30f)); p.LineTo(P(0.50f, 0.30f));
+                    p.MoveTo(P(0.14f, 0.18f)); p.LineTo(P(0.14f, 0.42f));
+                    p.MoveTo(P(0.44f, 0.48f)); p.LineTo(P(0.82f, 0.86f));
+                    p.MoveTo(P(0.62f, 0.52f)); p.LineTo(P(0.48f, 0.66f));
+                    p.Stroke();
+                    break;
+                case "plant":   // a charge in a pocket
+                case "planted":
+                    p.BeginPath();
+                    p.MoveTo(P(0.20f, 0.46f)); p.LineTo(P(0.20f, 0.86f)); p.LineTo(P(0.80f, 0.86f)); p.LineTo(P(0.80f, 0.46f));
+                    p.ClosePath();
+                    p.Stroke();
+                    p.BeginPath();
+                    p.Arc(P(0.50f, 0.46f), r.width * 0.16f, 180f, 360f);
+                    p.MoveTo(P(0.50f, 0.30f)); p.LineTo(P(0.58f, 0.14f));
+                    p.Stroke();
+                    break;
+                case "placing":   // a small flag planted
+                    p.BeginPath();
+                    p.MoveTo(P(0.32f, 0.88f)); p.LineTo(P(0.32f, 0.14f)); p.LineTo(P(0.78f, 0.30f)); p.LineTo(P(0.32f, 0.46f));
+                    p.Stroke();
                     break;
                 default:   // a verb with no icon of its own yet
                     p.BeginPath();

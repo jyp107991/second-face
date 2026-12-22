@@ -290,8 +290,9 @@ namespace SecondFace.Game.Play
         // ---- B5: held shots -----------------------------------------------------------------------------------------
 
         /// <summary>Draws every held shot: a cone (faint fill, a brighter edge) for one aimed one way, a ring at its reach for
-        /// one held all round. <paramref name="at"/>: where each holder's body stands.</summary>
-        public void ShowWatches(IReadOnlyList<WatchView> watches, System.Func<BattleUnit, Vector3?> at)
+        /// one held all round. <paramref name="at"/>: where each holder's body stands. <paramref name="mines"/>: where the
+        /// player's side has laid something to go off, a small disc and the reach that sets it off.</summary>
+        public void ShowWatches(IReadOnlyList<WatchView> watches, System.Func<BattleUnit, Vector3?> at, IReadOnlyList<Vector3> mines = null)
         {
             Build();
             var l = _watches;
@@ -305,6 +306,12 @@ namespace SecondFace.Game.Play
                 if (w.HalfAngle >= 180) Ring(l, o, r, 0.05f, WatchEdge, 64, o.y);
                 else Fan(l, o, new Vector3((float)w.DirX, 0, (float)w.DirZ), (float)w.HalfAngle, r, WatchFill, WatchEdge, o.y);
             }
+            if (mines != null)
+                foreach (var m in mines)
+                {
+                    Disc(l, m, 0.18f, WatchEdge, 12, m.y);
+                    Ring(l, m, (float)Battle.TripRadius, 0.04f, WatchEdge, 32, m.y);
+                }
             l.Apply();
         }
 

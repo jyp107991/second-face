@@ -155,7 +155,8 @@ export const hc_terrace: MapDef = {
     {
       kind: "crate",
       x: 53,
-      y: 47
+      y: 47,
+      id: "hc_tr_crate"
     },
     {
       kind: "crate",
@@ -344,7 +345,8 @@ export const hc_terrace: MapDef = {
     {
       kind: "debris",
       x: 4,
-      y: 53
+      y: 53,
+      id: "hc_tr_drop"
     },
     {
       kind: "lamp_post",
@@ -437,7 +439,8 @@ export const hc_terrace: MapDef = {
       kind: "shelf",
       x: 68,
       y: 41,
-      rot: 2
+      rot: 2,
+      id: "hc_tr_shelf"
     },
     {
       kind: "chair",
@@ -1520,6 +1523,45 @@ export const hc_terrace: MapDef = {
         ]
       ],
       lock: 50
+    },
+    hc_tr_crate: {
+      name: "Landing Crate",
+      items: [
+        [
+          "u_powercell",
+          2
+        ],
+        [
+          "c_fruit",
+          5
+        ]
+      ],
+      lock: 45
+    },
+    hc_tr_shelf: {
+      name: "Guest Shelf",
+      items: [
+        [
+          "c_stillwater",
+          3
+        ],
+        [
+          "c_kick",
+          1
+        ]
+      ],
+      tolls: 320,
+      lock: 55
+    },
+    hc_tr_drop: {
+      name: "Something Dropped",
+      items: [
+        [
+          "c_radflush",
+          1
+        ]
+      ],
+      tolls: 60
     }
   },
   spots: {

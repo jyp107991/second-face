@@ -12,7 +12,7 @@
    "id": "cistern9",
    "kind": "major",
    "map": "c9_mouth",
-   "name": "Cistern 9",
+   "name": "Knock",
    "offshore": false,
    "region": "sallow",
    "size": [
@@ -31,13 +31,13 @@
    "hidden": false,
    "id": "dam",
    "kind": "landmark",
-   "map": null,
-   "name": "the Dam",
+   "map": "nw_dam",
+   "name": "Ashby Dam",
    "offshore": false,
    "region": "northern_wet",
    "size": [
-    48.0,
-    48.0
+    128.0,
+    88.0
    ]
   },
   "depot": {
@@ -51,13 +51,13 @@
    "hidden": false,
    "id": "depot",
    "kind": "minor",
-   "map": null,
-   "name": "the Depot",
+   "map": "rc_yard",
+   "name": "Yard Nine",
    "offshore": false,
    "region": "rail_corridor",
    "size": [
-    96.0,
-    96.0
+    128.0,
+    88.0
    ]
   },
   "drywells": {
@@ -91,13 +91,13 @@
    "hidden": false,
    "id": "halcyon",
    "kind": "major",
-   "map": null,
+   "map": "hc_terrace",
    "name": "Halcyon",
    "offshore": false,
    "region": "teeth",
    "size": [
-    160.0,
-    160.0
+    144.0,
+    112.0
    ]
   },
   "halt_e": {
@@ -111,13 +111,13 @@
    "hidden": false,
    "id": "halt_e",
    "kind": "minor",
-   "map": null,
+   "map": "rc_halt_e",
    "name": "East Halt",
    "offshore": false,
    "region": "rail_corridor",
    "size": [
     96.0,
-    96.0
+    72.0
    ]
   },
   "halt_w": {
@@ -131,13 +131,13 @@
    "hidden": false,
    "id": "halt_w",
    "kind": "minor",
-   "map": null,
+   "map": "rc_halt_w",
    "name": "West Halt",
    "offshore": false,
    "region": "rail_corridor",
    "size": [
     96.0,
-    96.0
+    72.0
    ]
   },
   "hamlet_shore": {
@@ -151,13 +151,13 @@
    "hidden": false,
    "id": "hamlet_shore",
    "kind": "minor",
-   "map": null,
+   "map": "ds_stilts",
    "name": "Gull Stilts",
    "offshore": false,
    "region": "drowned_shore",
    "size": [
-    96.0,
-    96.0
+    160.0,
+    120.0
    ]
   },
   "junction": {
@@ -171,13 +171,13 @@
    "hidden": false,
    "id": "junction",
    "kind": "major",
-   "map": null,
-   "name": "the Junction",
+   "map": "rc_fourways",
+   "name": "Four Ways",
    "offshore": false,
    "region": "rail_corridor",
    "size": [
     160.0,
-    160.0
+    120.0
    ]
   },
   "lm_ash_01": {
@@ -191,13 +191,53 @@
    "hidden": true,
    "id": "lm_ash_01",
    "kind": "landmark",
-   "map": null,
-   "name": "Cratered base",
+   "map": "an_kelso",
+   "name": "Kelso",
    "offshore": false,
    "region": "ashlands",
    "size": [
-    48.0,
-    48.0
+    144.0,
+    104.0
+   ]
+  },
+  "lm_ash_02": {
+   "biome": "ashlands",
+   "centre": [
+    20704.0,
+    2176.0
+   ],
+   "elevation": 44.5,
+   "entryYaw": 311.1,
+   "hidden": true,
+   "id": "lm_ash_02",
+   "kind": "landmark",
+   "map": "an_pemberton",
+   "name": "Pemberton",
+   "offshore": false,
+   "region": "ashlands",
+   "size": [
+    112.0,
+    80.0
+   ]
+  },
+  "lm_ash_03": {
+   "biome": "ashlands",
+   "centre": [
+    22176.0,
+    2880.0
+   ],
+   "elevation": 44.5,
+   "entryYaw": 276.8,
+   "hidden": true,
+   "id": "lm_ash_03",
+   "kind": "landmark",
+   "map": "an_saddleback",
+   "name": "Saddleback",
+   "offshore": false,
+   "region": "ashlands",
+   "size": [
+    88.0,
+    56.0
    ]
   },
   "lm_flats_01": {
@@ -207,7 +247,7 @@
     5824.0
    ],
    "elevation": 30.8,
-   "entryYaw": 295.1,
+   "entryYaw": 294.4,
    "hidden": true,
    "id": "lm_flats_01",
    "kind": "landmark",
@@ -220,6 +260,26 @@
     48.0
    ]
   },
+  "lm_rc_kettle": {
+   "biome": "rail_corridor",
+   "centre": [
+    8992.0,
+    8832.0
+   ],
+   "elevation": 50.06,
+   "entryYaw": 249.4,
+   "hidden": true,
+   "id": "lm_rc_kettle",
+   "kind": "landmark",
+   "map": "rc_kettle",
+   "name": "Kettle Cut",
+   "offshore": false,
+   "region": "rail_corridor",
+   "size": [
+    96.0,
+    56.0
+   ]
+  },
   "lm_sallow_01": {
    "biome": "sallow",
    "centre": [
@@ -227,7 +287,7 @@
     4096.0
    ],
    "elevation": 38.14,
-   "entryYaw": 40.6,
+   "entryYaw": 49.2,
    "hidden": true,
    "id": "lm_sallow_01",
    "kind": "landmark",
@@ -247,7 +307,7 @@
     4960.0
    ],
    "elevation": 38.5,
-   "entryYaw": 164.9,
+   "entryYaw": 169.9,
    "hidden": true,
    "id": "lm_sallow_02",
    "kind": "landmark",
@@ -258,6 +318,26 @@
    "size": [
     104.0,
     80.0
+   ]
+  },
+  "lm_shore_01": {
+   "biome": "drowned_shore",
+   "centre": [
+    2976.0,
+    2752.0
+   ],
+   "elevation": 4.93,
+   "entryYaw": 235.1,
+   "hidden": true,
+   "id": "lm_shore_01",
+   "kind": "landmark",
+   "map": "ds_terminal",
+   "name": "Blackcap",
+   "offshore": false,
+   "region": "drowned_shore",
+   "size": [
+    96.0,
+    72.0
    ]
   },
   "meridian": {
@@ -291,13 +371,13 @@
    "hidden": false,
    "id": "mine_teeth",
    "kind": "minor",
-   "map": null,
+   "map": "tm_pit",
    "name": "Number Four Pit",
    "offshore": false,
    "region": "teeth",
    "size": [
-    96.0,
-    96.0
+    144.0,
+    112.0
    ]
   },
   "ninebridge": {
@@ -347,12 +427,12 @@
     4832.0
    ],
    "elevation": 38.5,
-   "entryYaw": 169.7,
+   "entryYaw": 159.5,
    "hidden": false,
    "id": "orchard",
    "kind": "minor",
    "map": "orchard",
-   "name": "the Burnt Orchard",
+   "name": "Burnt Orchard",
    "offshore": false,
    "region": "sallow",
    "size": [
@@ -371,13 +451,13 @@
    "hidden": false,
    "id": "rigs",
    "kind": "landmark",
-   "map": null,
-   "name": "the Rigs",
+   "map": "ds_rigs",
+   "name": "Rigs",
    "offshore": true,
    "region": "drowned_shore",
    "size": [
-    48.0,
-    48.0
+    128.0,
+    96.0
    ]
   },
   "riverdock": {
@@ -391,13 +471,1053 @@
    "hidden": false,
    "id": "riverdock",
    "kind": "minor",
-   "map": null,
+   "map": "nw_landing",
    "name": "Low Landing",
    "offshore": false,
    "region": "northern_wet",
    "size": [
-    96.0,
+    144.0,
     96.0
+   ]
+  },
+  "ruin_al_01": {
+   "biome": "ashlands",
+   "centre": [
+    18879.3,
+    3280.9
+   ],
+   "elevation": 41.58,
+   "entryYaw": 203.9,
+   "hidden": false,
+   "id": "ruin_al_01",
+   "kind": "ruin",
+   "map": "ruin_al_01",
+   "name": "Post Nineteen",
+   "offshore": false,
+   "region": "ashlands",
+   "size": [
+    50.0,
+    54.0
+   ]
+  },
+  "ruin_al_02": {
+   "biome": "ashlands",
+   "centre": [
+    19351.4,
+    3153.4
+   ],
+   "elevation": 42.47,
+   "entryYaw": 179.3,
+   "hidden": false,
+   "id": "ruin_al_02",
+   "kind": "ruin",
+   "map": "ruin_al_02",
+   "name": "Terrace End",
+   "offshore": false,
+   "region": "ashlands",
+   "size": [
+    52.0,
+    54.0
+   ]
+  },
+  "ruin_al_03": {
+   "biome": "ashlands",
+   "centre": [
+    20110.7,
+    3185.4
+   ],
+   "elevation": 44.34,
+   "entryYaw": 176.1,
+   "hidden": false,
+   "id": "ruin_al_03",
+   "kind": "ruin",
+   "map": "ruin_al_03",
+   "name": "Bent Mast",
+   "offshore": false,
+   "region": "ashlands",
+   "size": [
+    50.0,
+    52.0
+   ]
+  },
+  "ruin_al_04": {
+   "biome": "ashlands",
+   "centre": [
+    19971.7,
+    2871.0
+   ],
+   "elevation": 44.13,
+   "entryYaw": 32.2,
+   "hidden": false,
+   "id": "ruin_al_04",
+   "kind": "ruin",
+   "map": "ruin_al_04",
+   "name": "Last Shift",
+   "offshore": false,
+   "region": "ashlands",
+   "size": [
+    54.0,
+    56.0
+   ]
+  },
+  "ruin_al_05": {
+   "biome": "ashlands",
+   "centre": [
+    19793.9,
+    3307.9
+   ],
+   "elevation": 43.7,
+   "entryYaw": 23.3,
+   "hidden": false,
+   "id": "ruin_al_05",
+   "kind": "ruin",
+   "map": "ruin_al_05",
+   "name": "Stairs",
+   "offshore": false,
+   "region": "ashlands",
+   "size": [
+    62.0,
+    54.0
+   ]
+  },
+  "ruin_ds_01": {
+   "biome": "drowned_shore",
+   "centre": [
+    2980.2,
+    3129.2
+   ],
+   "elevation": 5.41,
+   "entryYaw": 129.4,
+   "hidden": false,
+   "id": "ruin_ds_01",
+   "kind": "ruin",
+   "map": "ruin_ds_01",
+   "name": "Netmaker's",
+   "offshore": false,
+   "region": "drowned_shore",
+   "size": [
+    54.0,
+    52.0
+   ]
+  },
+  "ruin_ds_02": {
+   "biome": "drowned_shore",
+   "centre": [
+    3181.9,
+    3450.4
+   ],
+   "elevation": 5.7,
+   "entryYaw": 114.0,
+   "hidden": false,
+   "id": "ruin_ds_02",
+   "kind": "ruin",
+   "map": "ruin_ds_02",
+   "name": "Tide House",
+   "offshore": false,
+   "region": "drowned_shore",
+   "size": [
+    54.0,
+    54.0
+   ]
+  },
+  "ruin_ds_03": {
+   "biome": "drowned_shore",
+   "centre": [
+    2073.7,
+    6195.0
+   ],
+   "elevation": 5.77,
+   "entryYaw": 213.3,
+   "hidden": false,
+   "id": "ruin_ds_03",
+   "kind": "ruin",
+   "map": "ruin_ds_03",
+   "name": "Icehouse",
+   "offshore": false,
+   "region": "drowned_shore",
+   "size": [
+    52.0,
+    54.0
+   ]
+  },
+  "ruin_ds_04": {
+   "biome": "drowned_shore",
+   "centre": [
+    5613.7,
+    5232.0
+   ],
+   "elevation": 6.5,
+   "entryYaw": 168.2,
+   "hidden": false,
+   "id": "ruin_ds_04",
+   "kind": "ruin",
+   "map": "ruin_ds_04",
+   "name": "High Water School",
+   "offshore": false,
+   "region": "drowned_shore",
+   "size": [
+    56.0,
+    56.0
+   ]
+  },
+  "ruin_ds_05": {
+   "biome": "drowned_shore",
+   "centre": [
+    4343.9,
+    6889.0
+   ],
+   "elevation": 3.68,
+   "entryYaw": 104.0,
+   "hidden": false,
+   "id": "ruin_ds_05",
+   "kind": "ruin",
+   "map": "ruin_ds_05",
+   "name": "Relift Two",
+   "offshore": false,
+   "region": "drowned_shore",
+   "size": [
+    56.0,
+    52.0
+   ]
+  },
+  "ruin_ds_06": {
+   "biome": "drowned_shore",
+   "centre": [
+    6293.2,
+    5483.8
+   ],
+   "elevation": 6.5,
+   "entryYaw": 148.7,
+   "hidden": false,
+   "id": "ruin_ds_06",
+   "kind": "ruin",
+   "map": "ruin_ds_06",
+   "name": "Saltings Post",
+   "offshore": false,
+   "region": "drowned_shore",
+   "size": [
+    54.0,
+    54.0
+   ]
+  },
+  "ruin_ds_07": {
+   "biome": "drowned_shore",
+   "centre": [
+    4603.2,
+    7569.2
+   ],
+   "elevation": 4.83,
+   "entryYaw": 115.3,
+   "hidden": false,
+   "id": "ruin_ds_07",
+   "kind": "ruin",
+   "map": "ruin_ds_07",
+   "name": "Rooms to Let",
+   "offshore": false,
+   "region": "drowned_shore",
+   "size": [
+    68.0,
+    52.0
+   ]
+  },
+  "ruin_gf_01": {
+   "biome": "glass_flats",
+   "centre": [
+    12455.4,
+    6447.8
+   ],
+   "elevation": 33.88,
+   "entryYaw": 162.5,
+   "hidden": false,
+   "id": "ruin_gf_01",
+   "kind": "ruin",
+   "map": "ruin_gf_01",
+   "name": "Last Gallon",
+   "offshore": false,
+   "region": "glass_flats",
+   "size": [
+    58.0,
+    58.0
+   ]
+  },
+  "ruin_gf_02": {
+   "biome": "glass_flats",
+   "centre": [
+    10337.8,
+    5811.9
+   ],
+   "elevation": 26.22,
+   "entryYaw": 125.4,
+   "hidden": false,
+   "id": "ruin_gf_02",
+   "kind": "ruin",
+   "map": "ruin_gf_02",
+   "name": "Shed Eleven",
+   "offshore": false,
+   "region": "glass_flats",
+   "size": [
+    60.0,
+    56.0
+   ]
+  },
+  "ruin_gf_03": {
+   "biome": "glass_flats",
+   "centre": [
+    11557.2,
+    5527.3
+   ],
+   "elevation": 24.74,
+   "entryYaw": 224.6,
+   "hidden": false,
+   "id": "ruin_gf_03",
+   "kind": "ruin",
+   "map": "ruin_gf_03",
+   "name": "Barrier Up",
+   "offshore": false,
+   "region": "glass_flats",
+   "size": [
+    48.0,
+    54.0
+   ]
+  },
+  "ruin_gf_04": {
+   "biome": "glass_flats",
+   "centre": [
+    11140.0,
+    4559.0
+   ],
+   "elevation": 24.5,
+   "entryYaw": 219.2,
+   "hidden": false,
+   "id": "ruin_gf_04",
+   "kind": "ruin",
+   "map": "ruin_gf_04",
+   "name": "Long Mast",
+   "offshore": false,
+   "region": "glass_flats",
+   "size": [
+    52.0,
+    52.0
+   ]
+  },
+  "ruin_gf_05": {
+   "biome": "glass_flats",
+   "centre": [
+    12059.2,
+    4607.6
+   ],
+   "elevation": 26.75,
+   "entryYaw": 251.0,
+   "hidden": false,
+   "id": "ruin_gf_05",
+   "kind": "ruin",
+   "map": "ruin_gf_05",
+   "name": "Vacancy",
+   "offshore": false,
+   "region": "glass_flats",
+   "size": [
+    64.0,
+    52.0
+   ]
+  },
+  "ruin_gf_06": {
+   "biome": "glass_flats",
+   "centre": [
+    9206.6,
+    5935.3
+   ],
+   "elevation": 27.35,
+   "entryYaw": 235.8,
+   "hidden": false,
+   "id": "ruin_gf_06",
+   "kind": "ruin",
+   "map": "ruin_gf_06",
+   "name": "Burns Unit",
+   "offshore": false,
+   "region": "glass_flats",
+   "size": [
+    52.0,
+    54.0
+   ]
+  },
+  "ruin_md_01": {
+   "biome": "meridian",
+   "centre": [
+    4882.4,
+    5191.9
+   ],
+   "elevation": 6.85,
+   "entryYaw": 181.9,
+   "hidden": false,
+   "id": "ruin_md_01",
+   "kind": "ruin",
+   "map": "ruin_md_01",
+   "name": "Cope House",
+   "offshore": false,
+   "region": "meridian",
+   "size": [
+    54.0,
+    54.0
+   ]
+  },
+  "ruin_md_02": {
+   "biome": "meridian",
+   "centre": [
+    4404.2,
+    5537.0
+   ],
+   "elevation": 7.17,
+   "entryYaw": 326.7,
+   "hidden": false,
+   "id": "ruin_md_02",
+   "kind": "ruin",
+   "map": "ruin_md_02",
+   "name": "Outer Parcels",
+   "offshore": false,
+   "region": "meridian",
+   "size": [
+    60.0,
+    56.0
+   ]
+  },
+  "ruin_md_03": {
+   "biome": "meridian",
+   "centre": [
+    4173.5,
+    5872.1
+   ],
+   "elevation": 3.82,
+   "entryYaw": 288.8,
+   "hidden": false,
+   "id": "ruin_md_03",
+   "kind": "ruin",
+   "map": "ruin_md_03",
+   "name": "Fare Stage",
+   "offshore": false,
+   "region": "meridian",
+   "size": [
+    56.0,
+    58.0
+   ]
+  },
+  "ruin_md_04": {
+   "biome": "meridian",
+   "centre": [
+    4923.0,
+    5943.7
+   ],
+   "elevation": 10.28,
+   "entryYaw": 146.0,
+   "hidden": false,
+   "id": "ruin_md_04",
+   "kind": "ruin",
+   "map": "ruin_md_04",
+   "name": "Wallside Clinic",
+   "offshore": false,
+   "region": "meridian",
+   "size": [
+    58.0,
+    54.0
+   ]
+  },
+  "ruin_nw_01": {
+   "biome": "northern_wet",
+   "centre": [
+    9424.4,
+    13413.7
+   ],
+   "elevation": 62.5,
+   "entryYaw": 201.4,
+   "hidden": false,
+   "id": "ruin_nw_01",
+   "kind": "ruin",
+   "map": "ruin_nw_01",
+   "name": "Upper Saw",
+   "offshore": false,
+   "region": "northern_wet",
+   "size": [
+    54.0,
+    56.0
+   ]
+  },
+  "ruin_nw_02": {
+   "biome": "northern_wet",
+   "centre": [
+    10357.6,
+    12059.5
+   ],
+   "elevation": 61.31,
+   "entryYaw": 107.2,
+   "hidden": false,
+   "id": "ruin_nw_02",
+   "kind": "ruin",
+   "map": "ruin_nw_02",
+   "name": "Kessel's",
+   "offshore": false,
+   "region": "northern_wet",
+   "size": [
+    46.0,
+    52.0
+   ]
+  },
+  "ruin_nw_03": {
+   "biome": "northern_wet",
+   "centre": [
+    6294.0,
+    12628.3
+   ],
+   "elevation": 62.5,
+   "entryYaw": 110.0,
+   "hidden": false,
+   "id": "ruin_nw_03",
+   "kind": "ruin",
+   "map": "ruin_nw_03",
+   "name": "Relift Nine",
+   "offshore": false,
+   "region": "northern_wet",
+   "size": [
+    52.0,
+    52.0
+   ]
+  },
+  "ruin_nw_04": {
+   "biome": "northern_wet",
+   "centre": [
+    8638.4,
+    13659.9
+   ],
+   "elevation": 60.0,
+   "entryYaw": 198.2,
+   "hidden": false,
+   "id": "ruin_nw_04",
+   "kind": "ruin",
+   "map": "ruin_nw_04",
+   "name": "No Wheel",
+   "offshore": false,
+   "region": "northern_wet",
+   "size": [
+    50.0,
+    56.0
+   ]
+  },
+  "ruin_nw_05": {
+   "biome": "northern_wet",
+   "centre": [
+    5912.0,
+    11891.6
+   ],
+   "elevation": 58.03,
+   "entryYaw": 110.7,
+   "hidden": false,
+   "id": "ruin_nw_05",
+   "kind": "ruin",
+   "map": "ruin_nw_05",
+   "name": "Slipway",
+   "offshore": false,
+   "region": "northern_wet",
+   "size": [
+    52.0,
+    52.0
+   ]
+  },
+  "ruin_nw_06": {
+   "biome": "northern_wet",
+   "centre": [
+    5380.3,
+    10848.8
+   ],
+   "elevation": 53.02,
+   "entryYaw": 113.5,
+   "hidden": false,
+   "id": "ruin_nw_06",
+   "kind": "ruin",
+   "map": "ruin_nw_06",
+   "name": "Reedy Halt",
+   "offshore": false,
+   "region": "northern_wet",
+   "size": [
+    52.0,
+    52.0
+   ]
+  },
+  "ruin_nw_07": {
+   "biome": "northern_wet",
+   "centre": [
+    6648.5,
+    13334.6
+   ],
+   "elevation": 61.84,
+   "entryYaw": 306.5,
+   "hidden": false,
+   "id": "ruin_nw_07",
+   "kind": "ruin",
+   "map": "ruin_nw_07",
+   "name": "Wet Mast",
+   "offshore": false,
+   "region": "northern_wet",
+   "size": [
+    50.0,
+    52.0
+   ]
+  },
+  "ruin_rc_01": {
+   "biome": "rail_corridor",
+   "centre": [
+    14270.8,
+    8867.4
+   ],
+   "elevation": 52.44,
+   "entryYaw": 158.3,
+   "hidden": false,
+   "id": "ruin_rc_01",
+   "kind": "ruin",
+   "map": "ruin_rc_01",
+   "name": "Mile Ninety",
+   "offshore": false,
+   "region": "rail_corridor",
+   "size": [
+    52.0,
+    52.0
+   ]
+  },
+  "ruin_rc_02": {
+   "biome": "rail_corridor",
+   "centre": [
+    11664.2,
+    8924.5
+   ],
+   "elevation": 47.82,
+   "entryYaw": 15.5,
+   "hidden": false,
+   "id": "ruin_rc_02",
+   "kind": "ruin",
+   "map": "ruin_rc_02",
+   "name": "Parcels",
+   "offshore": false,
+   "region": "rail_corridor",
+   "size": [
+    58.0,
+    54.0
+   ]
+  },
+  "ruin_rc_03": {
+   "biome": "rail_corridor",
+   "centre": [
+    15405.9,
+    8936.7
+   ],
+   "elevation": 52.65,
+   "entryYaw": 190.1,
+   "hidden": false,
+   "id": "ruin_rc_03",
+   "kind": "ruin",
+   "map": "ruin_rc_03",
+   "name": "Second Pumps",
+   "offshore": false,
+   "region": "rail_corridor",
+   "size": [
+    58.0,
+    58.0
+   ]
+  },
+  "ruin_rc_04": {
+   "biome": "rail_corridor",
+   "centre": [
+    8139.6,
+    7756.5
+   ],
+   "elevation": 40.9,
+   "entryYaw": 221.6,
+   "hidden": false,
+   "id": "ruin_rc_04",
+   "kind": "ruin",
+   "map": "ruin_rc_04",
+   "name": "Bright's",
+   "offshore": false,
+   "region": "rail_corridor",
+   "size": [
+    46.0,
+    52.0
+   ]
+  },
+  "ruin_rc_05": {
+   "biome": "rail_corridor",
+   "centre": [
+    16536.6,
+    8832.4
+   ],
+   "elevation": 52.5,
+   "entryYaw": 351.9,
+   "hidden": false,
+   "id": "ruin_rc_05",
+   "kind": "ruin",
+   "map": "ruin_rc_05",
+   "name": "Doubleday Dairy",
+   "offshore": false,
+   "region": "rail_corridor",
+   "size": [
+    54.0,
+    56.0
+   ]
+  },
+  "ruin_rc_06": {
+   "biome": "rail_corridor",
+   "centre": [
+    10393.2,
+    10170.5
+   ],
+   "elevation": 55.44,
+   "entryYaw": 268.8,
+   "hidden": false,
+   "id": "ruin_rc_06",
+   "kind": "ruin",
+   "map": "ruin_rc_06",
+   "name": "Little Chairs",
+   "offshore": false,
+   "region": "rail_corridor",
+   "size": [
+    54.0,
+    56.0
+   ]
+  },
+  "ruin_rc_07": {
+   "biome": "rail_corridor",
+   "centre": [
+    6301.1,
+    7037.4
+   ],
+   "elevation": 23.2,
+   "entryYaw": 325.2,
+   "hidden": false,
+   "id": "ruin_rc_07",
+   "kind": "ruin",
+   "map": "ruin_rc_07",
+   "name": "Control Four",
+   "offshore": false,
+   "region": "rail_corridor",
+   "size": [
+    54.0,
+    54.0
+   ]
+  },
+  "ruin_rc_08": {
+   "biome": "rail_corridor",
+   "centre": [
+    13404.4,
+    8016.1
+   ],
+   "elevation": 42.14,
+   "entryYaw": 240.1,
+   "hidden": false,
+   "id": "ruin_rc_08",
+   "kind": "ruin",
+   "map": "ruin_rc_08",
+   "name": "Traveller's",
+   "offshore": false,
+   "region": "rail_corridor",
+   "size": [
+    60.0,
+    52.0
+   ]
+  },
+  "ruin_rc_09": {
+   "biome": "rail_corridor",
+   "centre": [
+    7061.2,
+    7854.1
+   ],
+   "elevation": 45.88,
+   "entryYaw": 130.9,
+   "hidden": false,
+   "id": "ruin_rc_09",
+   "kind": "ruin",
+   "map": "ruin_rc_09",
+   "name": "Cross Ward",
+   "offshore": false,
+   "region": "rail_corridor",
+   "size": [
+    52.0,
+    54.0
+   ]
+  },
+  "ruin_sl_01": {
+   "biome": "sallow",
+   "centre": [
+    14986.3,
+    4903.9
+   ],
+   "elevation": 38.14,
+   "entryYaw": 226.6,
+   "hidden": false,
+   "id": "ruin_sl_01",
+   "kind": "ruin",
+   "map": "ruin_sl_01",
+   "name": "Cobb's Fill",
+   "offshore": false,
+   "region": "sallow",
+   "size": [
+    58.0,
+    56.0
+   ]
+  },
+  "ruin_sl_02": {
+   "biome": "sallow",
+   "centre": [
+    15876.1,
+    4074.1
+   ],
+   "elevation": 38.5,
+   "entryYaw": 216.0,
+   "hidden": false,
+   "id": "ruin_sl_02",
+   "kind": "ruin",
+   "map": "ruin_sl_02",
+   "name": "Aldine's",
+   "offshore": false,
+   "region": "sallow",
+   "size": [
+    46.0,
+    52.0
+   ]
+  },
+  "ruin_sl_03": {
+   "biome": "sallow",
+   "centre": [
+    16413.8,
+    3754.8
+   ],
+   "elevation": 38.5,
+   "entryYaw": 222.8,
+   "hidden": false,
+   "id": "ruin_sl_03",
+   "kind": "ruin",
+   "map": "ruin_sl_03",
+   "name": "Relift Six",
+   "offshore": false,
+   "region": "sallow",
+   "size": [
+    52.0,
+    52.0
+   ]
+  },
+  "ruin_sl_04": {
+   "biome": "sallow",
+   "centre": [
+    14914.5,
+    5219.8
+   ],
+   "elevation": 37.93,
+   "entryYaw": 252.1,
+   "hidden": false,
+   "id": "ruin_sl_04",
+   "kind": "ruin",
+   "map": "ruin_sl_04",
+   "name": "Long Acre",
+   "offshore": false,
+   "region": "sallow",
+   "size": [
+    50.0,
+    54.0
+   ]
+  },
+  "ruin_sl_05": {
+   "biome": "sallow",
+   "centre": [
+    14764.2,
+    5709.3
+   ],
+   "elevation": 37.86,
+   "entryYaw": 256.2,
+   "hidden": false,
+   "id": "ruin_sl_05",
+   "kind": "ruin",
+   "map": "ruin_sl_05",
+   "name": "Day Ward",
+   "offshore": false,
+   "region": "sallow",
+   "size": [
+    54.0,
+    54.0
+   ]
+  },
+  "ruin_sl_06": {
+   "biome": "sallow",
+   "centre": [
+    14371.0,
+    5836.6
+   ],
+   "elevation": 36.51,
+   "entryYaw": 78.7,
+   "hidden": false,
+   "id": "ruin_sl_06",
+   "kind": "ruin",
+   "map": "ruin_sl_06",
+   "name": "Bluebird",
+   "offshore": false,
+   "region": "sallow",
+   "size": [
+    64.0,
+    52.0
+   ]
+  },
+  "ruin_sl_07": {
+   "biome": "sallow",
+   "centre": [
+    13948.0,
+    6950.6
+   ],
+   "elevation": 39.08,
+   "entryYaw": 247.5,
+   "hidden": false,
+   "id": "ruin_sl_07",
+   "kind": "ruin",
+   "map": "ruin_sl_07",
+   "name": "Tally School",
+   "offshore": false,
+   "region": "sallow",
+   "size": [
+    52.0,
+    56.0
+   ]
+  },
+  "ruin_sl_08": {
+   "biome": "sallow",
+   "centre": [
+    16657.5,
+    4175.6
+   ],
+   "elevation": 38.5,
+   "entryYaw": 251.5,
+   "hidden": false,
+   "id": "ruin_sl_08",
+   "kind": "ruin",
+   "map": "ruin_sl_08",
+   "name": "Brine Store",
+   "offshore": false,
+   "region": "sallow",
+   "size": [
+    50.0,
+    54.0
+   ]
+  },
+  "ruin_tt_01": {
+   "biome": "teeth",
+   "centre": [
+    19474.4,
+    8915.2
+   ],
+   "elevation": 133.99,
+   "entryYaw": 171.9,
+   "hidden": false,
+   "id": "ruin_tt_01",
+   "kind": "ruin",
+   "map": "ruin_tt_01",
+   "name": "Number Nine",
+   "offshore": false,
+   "region": "teeth",
+   "size": [
+    58.0,
+    56.0
+   ]
+  },
+  "ruin_tt_02": {
+   "biome": "teeth",
+   "centre": [
+    20191.5,
+    9534.1
+   ],
+   "elevation": 179.95,
+   "entryYaw": 114.7,
+   "hidden": false,
+   "id": "ruin_tt_02",
+   "kind": "ruin",
+   "map": "ruin_tt_02",
+   "name": "Saddle Post",
+   "offshore": false,
+   "region": "teeth",
+   "size": [
+    50.0,
+    54.0
+   ]
+  },
+  "ruin_tt_03": {
+   "biome": "teeth",
+   "centre": [
+    20488.0,
+    9987.8
+   ],
+   "elevation": 205.48,
+   "entryYaw": 104.0,
+   "hidden": false,
+   "id": "ruin_tt_03",
+   "kind": "ruin",
+   "map": "ruin_tt_03",
+   "name": "Cold Mast",
+   "offshore": false,
+   "region": "teeth",
+   "size": [
+    50.0,
+    52.0
+   ]
+  },
+  "ruin_tt_04": {
+   "biome": "teeth",
+   "centre": [
+    18958.2,
+    8854.7
+   ],
+   "elevation": 105.09,
+   "entryYaw": 174.3,
+   "hidden": false,
+   "id": "ruin_tt_04",
+   "kind": "ruin",
+   "map": "ruin_tt_04",
+   "name": "Long Saw",
+   "offshore": false,
+   "region": "teeth",
+   "size": [
+    54.0,
+    56.0
+   ]
+  },
+  "ruin_tt_05": {
+   "biome": "teeth",
+   "centre": [
+    20670.0,
+    11068.7
+   ],
+   "elevation": 226.68,
+   "entryYaw": 108.5,
+   "hidden": false,
+   "id": "ruin_tt_05",
+   "kind": "ruin",
+   "map": "ruin_tt_05",
+   "name": "Snow Halt",
+   "offshore": false,
+   "region": "teeth",
+   "size": [
+    54.0,
+    52.0
+   ]
+  },
+  "ruin_tt_06": {
+   "biome": "teeth",
+   "centre": [
+    20647.3,
+    10631.0
+   ],
+   "elevation": 225.05,
+   "entryYaw": 268.9,
+   "hidden": false,
+   "id": "ruin_tt_06",
+   "kind": "ruin",
+   "map": "ruin_tt_06",
+   "name": "Widow Head",
+   "offshore": false,
+   "region": "teeth",
+   "size": [
+    56.0,
+    56.0
    ]
   },
   "rustdogs": {
@@ -412,7 +1532,7 @@
    "id": "rustdogs",
    "kind": "major",
    "map": "overpass",
-   "name": "the overpass",
+   "name": "Exit Fourteen",
    "offshore": false,
    "region": "sallow",
    "size": [
@@ -480,6 +1600,26 @@
     112.0
    ]
   },
+  "site_md_docks": {
+   "biome": "meridian",
+   "centre": [
+    4424.0,
+    5120.0
+   ],
+   "elevation": 7.2,
+   "entryYaw": 0.0,
+   "hidden": false,
+   "id": "site_md_docks",
+   "kind": "district",
+   "map": "md_docks",
+   "name": "Meridian \u2014 Carrick",
+   "offshore": false,
+   "region": "meridian",
+   "size": [
+    160.0,
+    120.0
+   ]
+  },
   "site_md_lantern": {
    "biome": "meridian",
    "centre": [
@@ -520,6 +1660,46 @@
     112.0
    ]
   },
+  "site_md_ring": {
+   "biome": "meridian",
+   "centre": [
+    3696.0,
+    5120.0
+   ],
+   "elevation": 7.29,
+   "entryYaw": 0.0,
+   "hidden": false,
+   "id": "site_md_ring",
+   "kind": "district",
+   "map": "md_ring",
+   "name": "Meridian \u2014 Dead Ring",
+   "offshore": false,
+   "region": "meridian",
+   "size": [
+    144.0,
+    112.0
+   ]
+  },
+  "site_md_spire": {
+   "biome": "meridian",
+   "centre": [
+    3840.0,
+    5236.0
+   ],
+   "elevation": 7.23,
+   "entryYaw": 0.0,
+   "hidden": false,
+   "id": "site_md_spire",
+   "kind": "district",
+   "map": "md_spire",
+   "name": "Meridian \u2014 Archive Spire",
+   "offshore": false,
+   "region": "meridian",
+   "size": [
+    128.0,
+    112.0
+   ]
+  },
   "site_md_stacks": {
    "biome": "meridian",
    "centre": [
@@ -551,13 +1731,33 @@
    "hidden": false,
    "id": "skirts",
    "kind": "major",
-   "map": null,
-   "name": "the Skirts",
+   "map": "hs_skirts",
+   "name": "Skirts",
    "offshore": false,
    "region": "teeth",
    "size": [
     160.0,
-    160.0
+    120.0
+   ]
+  },
+  "spindle": {
+   "biome": "ashlands",
+   "centre": [
+    19200.0,
+    3584.0
+   ],
+   "elevation": 42.15,
+   "entryYaw": 267.0,
+   "hidden": false,
+   "id": "spindle",
+   "kind": "minor",
+   "map": "an_spindle",
+   "name": "Spindle",
+   "offshore": false,
+   "region": "ashlands",
+   "size": [
+    128.0,
+    96.0
    ]
   },
   "sump": {
@@ -572,7 +1772,7 @@
    "id": "sump",
    "kind": "minor",
    "map": "sump",
-   "name": "the Sump",
+   "name": "Sump",
    "offshore": false,
    "region": "glass_flats",
    "size": [
@@ -591,13 +1791,13 @@
    "hidden": false,
    "id": "timber",
    "kind": "minor",
-   "map": null,
+   "map": "nw_sawtown",
    "name": "Sawtown",
    "offshore": false,
    "region": "northern_wet",
    "size": [
-    96.0,
-    96.0
+    144.0,
+    104.0
    ]
   },
   "tollhouse": {
@@ -632,7 +1832,7 @@
    "id": "wheel",
    "kind": "minor",
    "map": "wheel",
-   "name": "the Wheel",
+   "name": "Wheel",
    "offshore": false,
    "region": "sallow",
    "size": [

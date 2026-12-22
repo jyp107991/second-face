@@ -60,11 +60,15 @@ namespace SecondFace.Core.Stats
 
         private static double GradeDrift(string grade) => grade == "old" ? 1.15 : grade == "dark" ? 1.25 : 0.8;
 
+        /// <summary>Chrome that answers to whoever wears it (Override): it looks after itself, and is half the weight on the mind.</summary>
+        public static bool Mastered(CharacterSheet s) => Sheet.HasFlag(s, "m_sci_override");
+
         /// <summary>The Drift a body settles towards with its chrome, eased by Grit (each point above 5 takes 4% off).</summary>
         public static int DriftBaseline(CharacterSheet s, int grit)
         {
             double load = 0;
             foreach (var c in Installed(s)) load += c.Def.Drift * GradeDrift(c.Def.Grade);
+            if (load > 0 && Mastered(s)) load /= 2;
             return (int)Num.Clamp(Num.Round(load * (1 - 0.04 * (grit - 5))), 0, 100);
         }
 
@@ -114,10 +118,11 @@ namespace SecondFace.Core.Stats
         public static List<string> TickUpkeep(CharacterSheet s, int day, Func<string, bool> consume)
         {
             var missed = new List<string>();
+            var own = s.Chrome != null && Mastered(s);
             foreach (var c in Installed(s))
             {
                 if (c.Def.Upkeep == null || c.Piece.UpkeepDue == null || day < c.Piece.UpkeepDue) continue;
-                if (consume(c.Def.Upkeep.Item)) c.Piece.UpkeepDue = day + c.Def.Upkeep.EveryDays;
+                if (own || consume(c.Def.Upkeep.Item)) c.Piece.UpkeepDue = day + c.Def.Upkeep.EveryDays;
                 else { c.Piece.Condition = Math.Max(0, Num.Round((c.Piece.Condition - 0.1) * 100) / 100); missed.Add(c.Slot); }
             }
             return missed;

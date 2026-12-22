@@ -32,6 +32,8 @@ namespace SecondFace.Game.Play
         public GameState Game;
         /// <summary>Whether the walker is under a roof or the ground (no sun or moon on them).</summary>
         public Func<bool> Indoors;
+        /// <summary>The hour by the world's clock, which leads the game's while walking.</summary>
+        public Func<double> Hour;
 
         /// <summary>The light on the walker now, 0..1.</summary>
         public double Light { get; private set; }
@@ -64,9 +66,9 @@ namespace SecondFace.Game.Play
             var at = Walker.transform.position;
             Light = LightOn(at + Vector3.up * 1.2f);
             var speed = Walker.Agent != null ? Walker.Agent.velocity.magnitude : 0f;
-            var stealth = Game != null ? Sheet.Skill(Game.Pc.Sheet, "stealth") : 0;
+            var stealth = Game != null ? Stealth.SkillAt(Game.Pc.Sheet, (Hour != null ? Hour() : Game.Minutes / 60) % 24) : 0;
             Exposure = Stealth.Exposure(Light, Walker.Sneaking, stealth, speed);
-            Noise = Stealth.Noise(speed, Walker.Sneaking, stealth);
+            Noise = Stealth.Noise(speed, Walker.Sneaking, stealth) * (Game != null ? Stealth.Tread(Game.Pc.Sheet) : 1);
             Highest = 0; Watcher = null;
             if (People == null) return;
             foreach (var r in People.Residents)

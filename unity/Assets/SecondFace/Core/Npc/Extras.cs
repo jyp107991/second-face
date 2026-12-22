@@ -51,6 +51,9 @@ namespace SecondFace.Core.Npc
             ["latin_american"] = (new[] { "Mateo", "Luis", "Javi", "Tomas", "Rafa", "Nico", "Emilio", "Cruz" }, new[] { "Lucia", "Ana", "Sol", "Marisol", "Paz", "Ines", "Vera", "Rocio" }),
         };
 
+        /// <summary>Given names by people, men's and women's (the crowd's, and the people of paid work).</summary>
+        public static IReadOnlyDictionary<string, (string[] M, string[] F)> NamePools => Names;
+
         private static readonly Dictionary<string, string[]> RoleBarks = new()
         {
             ["settler"] = new[] { "Mind yourself.", "Dust's up again.", "Water's dear this month.", "You're not from here." },

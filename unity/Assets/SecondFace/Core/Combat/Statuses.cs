@@ -28,11 +28,17 @@ namespace SecondFace.Core.Combat
     public static class Status
     {
         public const string Bleeding = "bleeding", Burning = "burning", Blinded = "blinded", Suppressed = "suppressed",
-            Choking = "choking", Shocked = "shocked", Adrenaline = "adrenaline";
+            Choking = "choking", Shocked = "shocked", Adrenaline = "adrenaline",
+            /// <summary>Held by an enemy (Grappler): their turns are lost until they break free (its power is the holder's Brawn).</summary>
+            Grabbed = "grabbed",
+            /// <summary>Walking to their places as a tactician's fight opens: more AP this once.</summary>
+            Placing = "placing",
+            /// <summary>A charge in their pocket (Plant): it goes off as their turn begins (its power is the harm).</summary>
+            Planted = "planted";
 
         /// <summary>Every status the UI may show (the combatant's statuses, then the derived ones: stunned, prone,
         /// crippled limbs).</summary>
-        public static readonly string[] All = { Bleeding, Burning, Blinded, Suppressed, Choking, Shocked, Adrenaline, "stunned", "prone", "crouch", "crippled_arm", "crippled_leg", "crippled_eyes" };
+        public static readonly string[] All = { Bleeding, Burning, Blinded, Suppressed, Choking, Shocked, Adrenaline, Grabbed, Placing, Planted, "stunned", "hidden", "prone", "crouch", "crippled_arm", "crippled_leg", "crippled_eyes" };
 
         public static StatusEffect Get(Combatant c, string id)
         {
@@ -65,6 +71,7 @@ namespace SecondFace.Core.Combat
             {
                 if (s.Id == Suppressed) d += Math.Max(1, s.Power);
                 else if (s.Id == Choking) d += 1;
+                else if (s.Id == Placing) d -= s.Power;
                 else if (s.Id == Adrenaline) d -= Math.Min(2, Math.Max(1, s.Power));
             }
             return d;
@@ -96,6 +103,8 @@ namespace SecondFace.Core.Combat
                     case Bleeding: dmg = Math.Max(1, s.Power); lines.Add($"{c.Name} bleeds ({dmg})."); break;
                     case Burning: dmg = Math.Max(1, rng.Int(3, 6) - d.Dt / 2); lines.Add($"{c.Name} burns ({dmg})."); break;
                     case Choking: dmg = Math.Max(1, Num.RoundInt(rng.Int(3, 5) * (1 - Math.Min(80, d.PoisonResist) / 100.0))); lines.Add($"{c.Name} chokes ({dmg})."); break;
+                    case Planted: dmg = Math.Max(1, s.Power - d.Dt / 2); Remove(c, Planted); lines.Add($"The charge on {c.Name} goes off ({dmg})."); break;
+                    case Grabbed: Struggle(rng, c, s, lines); break;
                     case Shocked: dmg = Math.Max(1, rng.Int(4, 8)); lines.Add($"{c.Name} is shocked ({dmg})."); break;
                 }
                 if (dmg <= 0) continue;
@@ -103,7 +112,32 @@ namespace SecondFace.Core.Combat
                 from ??= s.From;
             }
             if (total > 0) c.Sheet.Hp = Math.Max(0, c.Sheet.Hp - total);
+            CombatRules.Spared(c);
             return (total, from, lines);
+        }
+
+        /// <summary>The odds of breaking out of a hold at a turn's start, by the Brawn on both sides.</summary>
+        public static int BreakChance(int brawn, int holder) => Math.Max(10, Math.Min(90, 35 + 10 * (brawn - holder)));
+
+        private static void Struggle(Rng rng, Combatant c, StatusEffect s, List<string> lines)
+        {
+            var h = c.HeldBy;
+            if (h == null || h.Sheet.Hp <= 0 || h.Stunned || rng.Next() * 100 < BreakChance(Sheet.Attr(c.Sheet, "brawn"), s.Power))
+            {
+                LetGo(c);
+                lines.Add($"{c.Name} breaks free.");
+                return;
+            }
+            c.Stunned = true;
+            lines.Add($"{c.Name} cannot get loose.");
+        }
+
+        /// <summary>A hold let go, on both sides of it.</summary>
+        public static void LetGo(Combatant held)
+        {
+            Remove(held, Grabbed);
+            if (held.HeldBy != null && held.HeldBy.Holds == held) held.HeldBy.Holds = null;
+            held.HeldBy = null;
         }
 
         /// <summary>The end of the bearer's turn: every status counts down; the spent ones go.</summary>
@@ -121,7 +155,8 @@ namespace SecondFace.Core.Combat
         public static List<(string Id, int Turns)> View(Combatant c)
         {
             var v = new List<(string, int)>();
-            foreach (var s in c.Statuses) v.Add((s.Id, s.Turns));
+            foreach (var s in c.Statuses) v.Add((s.Id, s.Id == Grabbed ? 0 : s.Turns));
+            if (c.Unseen) v.Add(("hidden", 0));
             if (c.Stunned) v.Add(("stunned", 1));
             if (c.Stance == Stances.Prone) v.Add(("prone", 0));
             else if (c.Stance == Stances.Crouch) v.Add(("crouch", 0));

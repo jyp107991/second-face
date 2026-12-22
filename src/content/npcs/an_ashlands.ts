@@ -17,9 +17,9 @@ export const ASHLANDS_NPCS: NpcDef[] = [
     // the weigher: buys what comes off the glass, keeps the board, closes the roads that kill
     id: 'npc_an_01', name: 'Hester Kwarteng', look: { seed: 5801, frame: 'narrow', age: 58, ancestry: 'west_african', over: { hair: { style: 'coily_twa', color: 0x8a8782 }, weathering: 0.8 } }, role: 'trader',
     level: 5, ...SPINDLE, courage: 60, dialogue: 'd_an_hester', attrs: { wits: 8, presence: 7, grit: 8 }, skills: { barter: 60, survival: 45, speech: 45 }, tolls: 220,
-    merchant: { buys: ['junk', 'tool', 'consumable'], cash: 260, restockDays: 5, markup: 1.3, stock: [['c_water', 4], ['c_jerky', 4], ['t_lamp', 1], ['j_scrap', 4], ['c_iodine', 2]] },
+    merchant: { buys: ['junk', 'tool', 'consumable', 'weapon', 'armor', 'ammo'], cash: 650, restockDays: 5, markup: 1.3, stock: [['c_water', 4], ['c_jerky', 4], ['t_lamp', 1], ['j_scrap', 4], ['c_iodine', 2], ['w_hand44', 1], ['a_44', 12], ['a_556', 16], ['r_gasmask', 1], ['t_repair', 1]] },
     schedule: [{ from: 7, to: 20, spot: 'hester', activity: 'trade' }, { from: 20, to: 22, spot: 'hester_board', activity: 'idle' }, sleep('hester_sleep', 22, 7)],
-    barks: ['Names on the board before you go.', 'I weigh what comes back. I don\'t weigh who doesn\'t.', 'Kelso\'s shut. I shut it.'],
+    barks: ['Names on the board before you go.', 'I weigh what comes back. I don\'t weigh who doesn\'t.', 'That gun came back. It\'s for sale.', 'Kelso\'s shut. I shut it.'],
   },
   {
     // her grandson: sixteen, and wants the glass the way boys want the sea

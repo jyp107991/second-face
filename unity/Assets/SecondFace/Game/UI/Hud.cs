@@ -41,7 +41,7 @@ namespace SecondFace.Game.UI
         private sealed class Member
         {
             public VisualElement Root, Face, Fill;
-            public Label Initial, Name;
+            public Label Initial, Name, Mark;
         }
 
         public Hud(UIService ui)
@@ -167,13 +167,21 @@ namespace SecondFace.Game.UI
             Eye.EnableInClassList("sf-hud__eye--seen", awareness >= SecondFace.Core.World.Stealth.Noticed);
         }
 
+        /// <summary>A portrait of the party strip was tapped (0 the player): their page opens.</summary>
+        public event Action<int> MemberTapped;
+        /// <summary>Whether a member's portrait carries the mark (something to choose; tests read it).</summary>
+        public bool Marked(int member) => _members[member].Mark.style.display == DisplayStyle.Flex;
+
         /// <summary>A line for a moment at the top (a quicksave made, a load failed).</summary>
-        public void Note(string text)
+        public void Note(string text) => Note(text, 2400);
+
+        /// <summary>A line at the top for as long as it takes to read.</summary>
+        public void Note(string text, long ms)
         {
             _note.text = text;
             _note.style.display = DisplayStyle.Flex;
             _noteOff?.Pause();
-            _noteOff = _note.schedule.Execute(() => _note.style.display = DisplayStyle.None).StartingIn(2400);
+            _noteOff = _note.schedule.Execute(() => _note.style.display = DisplayStyle.None).StartingIn(ms);
         }
 
         /// <summary>The line shown now (null when none; tests read it).</summary>
@@ -207,6 +215,7 @@ namespace SecondFace.Game.UI
                 m.Name.text = p.Name ?? "";
                 m.Root.EnableInClassList("sf-hud__member--leader", p.Leader);
                 SetFace(m, p);
+                m.Mark.style.display = p.Mark ? DisplayStyle.Flex : DisplayStyle.None;
                 var h = p.Health;
                 m.Fill.style.width = Length.Percent(h * 100f);
                 m.Fill.EnableInClassList("sf-hud__fill--low", h <= 0.5f && h > 0.25f);
@@ -245,6 +254,10 @@ namespace SecondFace.Game.UI
             m.Initial = Text("sf-hud__initial");
             m.Face.Add(m.Initial);
             m.Root.Add(m.Face);
+            m.Mark = Text("sf-hud__mark");
+            m.Mark.text = "+";
+            m.Mark.style.display = DisplayStyle.None;
+            m.Root.Add(m.Mark);
             m.Name = Text("sf-hud__name");
             m.Root.Add(m.Name);
             var bar = new VisualElement { pickingMode = PickingMode.Ignore };
@@ -254,6 +267,9 @@ namespace SecondFace.Game.UI
             bar.Add(m.Fill);
             m.Root.Add(bar);
             Party.Add(m.Root);
+            var at = _members.Count;
+            m.Root.name = "member-" + at;
+            m.Root.AddManipulator(new Clickable(() => MemberTapped?.Invoke(at)));
             return m;
         }
     }

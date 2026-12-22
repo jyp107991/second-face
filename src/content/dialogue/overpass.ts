@@ -56,7 +56,7 @@ export const d_rd_gate: DialogueDef = {
         { id: 'gate.teo', text: 'I\'ve come about Teo Marsh.', if: { knows: 'teo_prisoner' }, effects: [{ set: 'rd_admitted' }, { learn: 'teo_seen' }], next: 'in_teo' },
         { id: 'gate.ada', text: 'Sheriff Vey sent me.', if: { knows: 'ada_saw_stranger' }, effects: [{ set: 'rd_admitted' }, { set: 'rd_said_ada' }, { memory: { npc: 'npc_rd_01', tag: 'came_from_vey', valence: -5 } }], next: 'in_ada' },
         { id: 'gate.presence', text: '(Look at him until he moves.)', if: { attr: 'presence', gte: 7 }, effects: [{ set: 'rd_admitted' }, { memory: { npc: 'npc_rd_06', tag: 'stared_down', valence: -10 } }], next: 'in_stare' },
-        { id: 'gate.fight', text: 'Try and stop me.', effects: [{ set: 'rustdogs_hostile' }, { event: 'combat' }], exit: true },
+        { id: 'overpass.gate.fight', text: 'Try and stop me.', effects: [{ set: 'rustdogs_hostile' }, { event: 'combat' }], exit: true },
       ],
     },
     in: { text: 'Everyone is. Walk slow. The hall\'s the coach under the deck. Don\'t touch the dogs, don\'t touch the tank, don\'t touch Vasha.', options: [{ text: '(Walk slow.)', exit: true }] },
@@ -929,8 +929,21 @@ export const d_rd_cage: DialogueDef = {
 
 export const d_rd_table: DialogueDef = {
   id: 'd_rd_table', owner: 'narrator',
-  start: [{ if: HAVE_MAP, node: 'bare' }, { node: 'look' }],
+  start: [
+    { if: HAVE_MAP, node: 'bare' },
+    { if: { all: [{ dead: 'npc_rd_01' }, { any: [{ not: { flag: 'rd_coup' } }, { dead: 'npc_rd_02' }] }] }, node: 'nobodys' },
+    { node: 'look' },
+  ],
   nodes: {
+    // Kessler is dead and nobody has the hall: the paper lies where he kept it.
+    nobodys: {
+      text: 'Kessler\'s table. The lamp is out. The folded paper is still under its shotgun shell, exactly where he put it, and nobody is left who would mind.',
+      options: [
+        { id: 'table.take', text: '(Take the paper.)', effects: MAP_EFFECTS('taken', 'You took the stranger\'s map off Kessler\'s table, over Kessler.'), next: 'lifted_dead' },
+        { text: '(Leave it.)', exit: true },
+      ],
+    },
+    lifted_dead: { text: 'You tip the shell off and it rolls to the edge, and drops, and the sound is the only one in the coach.', options: [{ text: '(Go.)', exit: true }] },
     look: {
       text: [{ if: NIGHT, text: 'Kessler\'s table, one lamp turned low. The folded paper under a shotgun shell. Kessler on the cot an arm\'s length away, breathing like a man with a list.' }, { text: 'Kessler\'s table. The folded paper under a shotgun shell, and Kessler at the table.' }],
       options: [

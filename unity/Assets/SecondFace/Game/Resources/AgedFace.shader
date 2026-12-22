@@ -1,0 +1,107 @@
+// A person's own photographed textures some years on (Game AgedFace draws them once into textures of their own; Core Ageing says
+// how far): the colour with the library's older face's fine lines, folds and spots laid over it, the normal map with their relief
+// added, and the hair, brows and beard gone white strand by strand, the lighter strands first, their own light and dark
+// kept. The lines are one small map for each sex, in the layout every Rocketbox head shares: R the logarithm of their light and dark,
+// G and B the slopes of their relief, all about the middle; it covers the face alone (_Frame). Never a skin of its own:
+// everything drawn is a photograph of the library's. The hair is told by a mask for each head (R the head's, G the cut-out cards').
+Shader "Hidden/SecondFace/Aged Face"
+{
+    Properties
+    {
+        _MainTex ("The person's own texture", 2D) = "white" {}
+        [NoScaleOffset] _Lines ("The years' lines (linear)", 2D) = "gray" {}
+        [NoScaleOffset] _Hair ("Where the hair is (linear)", 2D) = "black" {}
+    }
+    SubShader
+    {
+        Cull Off ZWrite Off ZTest Always
+
+        CGINCLUDE
+        #include "UnityCG.cginc"
+        #pragma target 3.0
+        sampler2D _MainTex, _Lines, _Hair;
+        float4 _Frame;                  // the lines' place in the layout: its corner and its size
+        float4 _Tint;                   // the colour the lines take
+        float _Skin, _White, _HairLum;  // how much of the lines; the share gone white; the hair's own middle luminance (linear)
+
+        float3 Lines(float2 uv)
+        {
+            float2 p = (uv - _Frame.xy) / _Frame.zw;
+            float3 l = tex2Dlod(_Lines, float4(saturate(p), 0, 0)).rgb - 128.0 / 255.0;
+            return all(p > 0) && all(p < 1) ? l * _Skin : 0;
+        }
+
+        float3 Whitened(float3 c, float hair)
+        {
+            float lum = dot(c, float3(0.2126, 0.7152, 0.0722));
+            float r = clamp(lum / max(_HairLum, 0.004), 0.08, 6.0);
+            float w = saturate(_White + (min(sqrt(r), 2.0) - 1.0) * 1.4 * _White * (1.0 - _White));
+            // (the library's own white heads: 0.21 linear in the middle, a warm white)
+            float3 t = max(float3(0.24, 0.21, 0.178) * clamp(pow(r, 0.55), 0.3, 1.3), lum * float3(1.03, 1.0, 0.93));
+            return _White > 0 ? lerp(c, t, w * hair) : c;
+        }
+        ENDCG
+
+        Pass
+        {
+            Name "Colour"
+            CGPROGRAM
+            #pragma vertex vert_img
+            #pragma fragment Frag
+            float4 Frag(v2f_img i) : SV_Target
+            {
+                float4 c = tex2Dlod(_MainTex, float4(i.uv, 0, 0));
+                float hair = tex2Dlod(_Hair, float4(i.uv, 0, 0)).r;
+                c.rgb *= exp(Lines(i.uv).r * _Tint.rgb * (1.0 - hair));
+                return float4(Whitened(c.rgb, hair), c.a);
+            }
+            ENDCG
+        }
+
+        Pass
+        {
+            Name "Normal"
+            CGPROGRAM
+            #pragma vertex vert_img
+            #pragma fragment Frag
+            float4 Frag(v2f_img i) : SV_Target
+            {
+                // read and written as the platform keeps its normal maps (the render pipeline's UnpackNormal, in its order), so
+                // the people's shader reads this one as it does the imported ones
+                float4 p = tex2Dlod(_MainTex, float4(i.uv, 0, 0));
+                float3 n;
+                #if defined(UNITY_ASTC_NORMALMAP_ENCODING)
+                n.xy = p.ag * 2.0 - 1.0; n.z = sqrt(max(1e-4, 1.0 - saturate(dot(n.xy, n.xy))));
+                #elif defined(UNITY_NO_DXT5nm)
+                n = p.rgb * 2.0 - 1.0;
+                #else
+                p.a *= p.r; n.xy = p.ag * 2.0 - 1.0; n.z = sqrt(max(1e-4, 1.0 - saturate(dot(n.xy, n.xy))));
+                #endif
+                float hair = tex2Dlod(_Hair, float4(i.uv, 0, 0)).r;
+                float2 s = n.xy / max(n.z, 0.15) + Lines(i.uv).gb * (1.0 - hair);
+                n = normalize(float3(s, 1.0)) * 0.5 + 0.5;
+                #if defined(UNITY_ASTC_NORMALMAP_ENCODING)
+                return n.yyyx;
+                #else
+                return float4(n, 1.0);
+                #endif
+            }
+            ENDCG
+        }
+
+        Pass
+        {
+            Name "Cards"
+            CGPROGRAM
+            #pragma vertex vert_img
+            #pragma fragment Frag
+            float4 Frag(v2f_img i) : SV_Target
+            {
+                float4 c = tex2Dlod(_MainTex, float4(i.uv, 0, 0));
+                return float4(Whitened(c.rgb, tex2Dlod(_Hair, float4(i.uv, 0, 0)).g), c.a);
+            }
+            ENDCG
+        }
+    }
+    Fallback Off
+}

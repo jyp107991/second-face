@@ -162,7 +162,8 @@ export const rc_halt_w: MapDef = {
     {
       kind: "locker",
       x: 26,
-      y: 6
+      y: 6,
+      id: "rc_hw_locker"
     },
     {
       kind: "cot",
@@ -238,7 +239,8 @@ export const rc_halt_w: MapDef = {
     {
       kind: "crate",
       x: 43,
-      y: 26
+      y: 26,
+      id: "rc_hw_crate"
     },
     {
       kind: "sign",
@@ -261,6 +263,12 @@ export const rc_halt_w: MapDef = {
       kind: "rock",
       x: 6,
       y: 32
+    },
+    {
+      kind: "sign",
+      x: 18,
+      y: 12,
+      id: "jobs_board"
     }
   ],
   lights: [
@@ -395,6 +403,10 @@ export const rc_halt_w: MapDef = {
     rc_hw_south: {
       dialogue: "d_rc_south",
       name: "The track south"
+    },
+    jobs_board: {
+      dialogue: "d_jobs_west_halt",
+      name: "The ticket window"
     }
   },
   spots: {
@@ -772,5 +784,43 @@ export const rc_halt_w: MapDef = {
     grade: 0.25,
     mood: "haze",
     sound: "wind"
+  },
+  containers: {
+    rc_hw_locker: {
+      name: "Signal Locker",
+      items: [
+        [
+          "a_38",
+          18
+        ],
+        [
+          "j_wiring",
+          2
+        ],
+        [
+          "c_tin",
+          1
+        ]
+      ],
+      tolls: 35,
+      lock: 40
+    },
+    rc_hw_crate: {
+      name: "Track Crate",
+      items: [
+        [
+          "j_scrap",
+          8
+        ],
+        [
+          "j_fuel",
+          1
+        ],
+        [
+          "t_repair",
+          1
+        ]
+      ]
+    }
   }
 };

@@ -43,7 +43,7 @@ export const SHORE_NPCS: NpcDef[] = [
     // the guild's factor at the tide post: the shore's one buyer, one seller, and its anchorage
     id: 'npc_ds_04', name: 'Factor Cyprian Thorne', look: { seed: 5204, frame: 'broad', age: 51, ancestry: 'east_asian', over: { hair: { style: 'short04', color: 0x221c18 }, weathering: 0.15 } }, role: 'trader',
     level: 5, team: 'neutral', settlement: 'hamlet_shore', faction: 'tollmen', courage: 35, dialogue: 'd_ds_thorne', attrs: { wits: 9, presence: 7 }, skills: { barter: 65, speech: 55 }, tolls: 220,
-    merchant: { buys: ['junk', 'consumable', 'misc'], cash: 300, restockDays: 4, markup: 1.5, faction: 'tollmen', stock: [['c_bandage', 4], ['c_iodine', 3], ['c_water', 6], ['t_lamp', 1], ['c_bitters', 2]] },
+    merchant: { buys: ['junk', 'consumable', 'misc', 'weapon', 'armor', 'ammo'], cash: 650, restockDays: 4, markup: 1.5, faction: 'tollmen', stock: [['c_bandage', 4], ['c_iodine', 3], ['c_water', 6], ['t_lamp', 1], ['c_bitters', 2], ['w_pump', 1], ['r_duster', 1], ['a_12ga', 16], ['a_12ga_slug', 8], ['a_9mm', 20]] },
     schedule: [{ from: 7, to: 20, spot: 'thorne', activity: 'trade' }, { from: 20, to: 7, activity: 'away' }],
     barks: ['Fish by the weight, salt by the measure. The guild\'s scale is honest; check it.', 'Anchorage is a courtesy the guild pays. It is not a debt.', 'Nobody has to be unreasonable.'],
   },

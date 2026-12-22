@@ -27,6 +27,8 @@ namespace SecondFace.Game.UI
         public Action<double> Then;
         /// <summary>A companion to talk to (the camp closes first).</summary>
         public Action<string> Talk;
+        /// <summary>Opens the player's own operating table (the camp closes first), for one who can do that.</summary>
+        public Action Operate;
         /// <summary>When camp is broken (the walker gets up).</summary>
         public Action Done;
     }
@@ -131,7 +133,8 @@ namespace SecondFace.Game.UI
             var r = Camp.Rest(G, hours);
             var s = r.Healed > 0 ? Strings.Get("camp.rested_healed", hours, r.Healed) : Strings.Get("camp.rested", hours);
             if (!r.Water) s += " " + Strings.Get("camp.no_water");
-            if (hours >= 6 && !r.Food) s += " " + Strings.Get("camp.no_food");
+            if (!r.Food && Traits.Meals(G.Pc.Sheet, hours) > 0) s += " " + Strings.Get("camp.no_food");
+            if (r.Set > 0) s += " " + Strings.Get("camp.rest_set");
             return s;
         });
 
@@ -143,6 +146,9 @@ namespace SecondFace.Game.UI
             var it = G.Pc.Inventory.EquippedAt(slot);
             return Strings.Get("camp.mended", Name(it.Def), Mathf.RoundToInt((float)(it.Cond ?? 1) * 100f));
         });
+
+        /// <summary>Reworks the weapon in a slot (a machinist, once on each).</summary>
+        public void Rework(string slot) => Do(() => Camp.Rework(G, slot) ? Strings.Get("camp.reworked", Name(G.Pc.Inventory.EquippedAt(slot).Def)) : null);
 
         public void Hunt() => Do(() =>
         {
@@ -163,6 +169,19 @@ namespace SecondFace.Game.UI
             if (n > 1) return Strings.Get("camp.traps_caught", n);
             return Strings.Get((G.Minutes - line.SetAt) / 60 < 8 ? "camp.traps_soon" : "camp.traps_empty");
         });
+
+        /// <summary>Makes something at the fire (ammunition, a chem).</summary>
+        public void Make(Recipe r) => Do(() => Craft.Make(G, r) ? Strings.Get("camp.made", Some(r.Item, r.Count)) : null);
+
+        /// <summary>Takes a spare weapon or piece of armour apart, by its place in the pack.</summary>
+        public void Strip(int index) => Do(() =>
+        {
+            var name = index >= 0 && index < G.Pc.Inventory.Items.Count ? Name(G.Pc.Inventory.Items[index].Def) : "";
+            return Craft.Strip(G, index) is { } parts ? Strings.Get("camp.stripped", name, Listed(parts)) : null;
+        });
+
+        /// <summary>Sets every crippled limb of the player's and the party's.</summary>
+        public void SetLimbs() => Do(() => Camp.SetLimbs(G) ? Strings.Get("camp.limbs_set") : null);
 
         /// <summary>Sends a letter (from a town).</summary>
         public void Write(string letter) => Do(() =>
@@ -212,7 +231,11 @@ namespace SecondFace.Game.UI
             rest.Add(Act("rest-8", Strings.Get("camp.rest_8"), () => Rest(8)));
             var (until, morning) = Camp.UntilNext(G.Minutes);
             rest.Add(Act("rest-until", Strings.Get(morning ? "camp.rest_morning" : "camp.rest_evening", until), () => Rest(until)));
-            Hint("camp.rest_hint");
+            Hint(Sheet.HasFlag(G.Pc.Sheet, "forage") || Sheet.HasFlag(G.Pc.Sheet, "m_surv_wasteborn") ? "camp.rest_forager" : Sheet.HasFlag(G.Pc.Sheet, "hungry") ? "camp.rest_hungry" : "camp.rest_hint");
+            if (Sheet.HasFlag(G.Pc.Sheet, "field_surgery") && Camp.Crippled(G) is { Count: > 0 } hurt)
+                Row().Add(Act("limbs", Strings.Get("camp.set_limbs", string.Join(", ", hurt.Select(s => string.IsNullOrEmpty(s.Name) ? Strings.Get("dialogue.you") : s.Name))), SetLimbs));
+
+            if (_m.Operate != null && Surgery.Self(G) != null) Row().Add(Act("operate", Strings.Get("camp.operate"), () => { Close(); _m.Operate(); }));
 
             Heading("camp.talk");
             var party = G.World.Party.Where(id => Registry.Npcs.TryGetValue(id, out var n) && !string.IsNullOrEmpty(n.Dialogue)).ToList();
@@ -252,27 +275,83 @@ namespace SecondFace.Game.UI
                 Row().Add(Act("cook", Strings.Get("camp.cook_go", what), Cook));
             }
 
+            Making("handload", "camp.load");
+            Making("brew", "camp.brew");
+            Making("m_expl_sapper", "camp.charges");
+
             Heading("camp.mend");
             var kits = Camp.RepairKits(G);
             var worn = Inventory.EquipSlots.Where(s => G.Pc.Inventory.EquippedAt(s) is { Cond: < 1 }).ToList();
-            if (worn.Count > 0 && kits > 0)
+            // (hands that can make do mend with scrap when there is no kit, as far as that goes)
+            var can = worn.Where(s => Camp.MendsWith(G, G.Pc.Inventory.EquippedAt(s)) != null).ToList();
+            var scrap = kits == 0 && Sheet.HasFlag(G.Pc.Sheet, "m_mech_jury");
+            if (can.Count > 0)
             {
                 var mend = Row();
-                foreach (var slot in worn)
+                foreach (var slot in can)
                 {
                     var s = slot;
                     var it = G.Pc.Inventory.EquippedAt(s);
                     mend.Add(Act("mend-" + s, Strings.Get("camp.mend_item", Name(it.Def), Mathf.RoundToInt((float)it.Cond.Value * 100f)), () => Mend(s)));
                 }
-                Hint(kits == 1 ? "camp.kit_one" : "camp.kits", kits);
+                if (kits > 0) Hint(kits == 1 ? "camp.kit_one" : "camp.kits", kits);
             }
-            else Hint(kits > 0 ? "camp.mend_none" : "camp.no_kit");
+            else if (!scrap) Hint(kits > 0 ? "camp.mend_none" : "camp.no_kit");
+            if (scrap) Hint("camp.kit_scrap", Camp.ScrapToMend, Mathf.RoundToInt((float)Camp.ScrapUpTo * 100f));
+            var works = new[] { "primary", "secondary" }.Where(s => Camp.Reworks(G, s)).ToList();
+            if (works.Count > 0)
+            {
+                var rework = Row();
+                foreach (var slot in works)
+                {
+                    var s = slot;
+                    var b = Act("rework-" + s, Strings.Get("camp.rework", Name(G.Pc.Inventory.EquippedAt(s).Def), Listed(Camp.ReworkTakes)), () => Rework(s));
+                    b.SetEnabled(Camp.CanRework(G, s));
+                    rework.Add(b);
+                }
+            }
+
+            if (Sheet.HasFlag(G.Pc.Sheet, "robot_salvage"))
+            {
+                Heading("camp.strip");
+                var spare = Craft.Spare(G);
+                if (spare.Count == 0) Hint("camp.strip_none");
+                else
+                {
+                    var strip = Row();
+                    foreach (var i in spare)
+                    {
+                        var at = i;
+                        var it = G.Pc.Inventory.Items[i];
+                        strip.Add(Act("strip-" + i, Strings.Get("camp.strip_item", Name(it.Def), Listed(Craft.PartsOf(it))), () => Strip(at)));
+                    }
+                }
+            }
 
             Heading("camp.write");
             if (!_m.Town) Hint("camp.write_town");
             else if (Letters.Available(G, Registry.Letters).Count == 0) Hint("camp.write_none");
             else Row().Add(Act("write", Strings.Get("camp.write_go"), () => { _writing = true; Refresh(); }));
         }
+
+        /// <summary>What a perk knows how to make here, each with what it takes; what is short of its makings is dimmed.</summary>
+        private void Making(string knows, string heading)
+        {
+            var known = Craft.Known(G, knows);
+            if (known.Count == 0) return;
+            Heading(heading);
+            var row = Row();
+            foreach (var recipe in known)
+            {
+                var r = recipe;
+                var b = Act("make-" + r.Item, Strings.Get("camp.make_item", Some(r.Item, r.Count), Listed(Craft.Takes(G, r).Where(n => n.Count > 0))), () => Make(r));
+                b.SetEnabled(Craft.Can(G, r));
+                row.Add(b);
+            }
+        }
+
+        private static string Some(string item, int n) => n > 1 ? $"{Name(item)} ×{n}" : Name(item);
+        private static string Listed(IEnumerable<(string Item, int Count)> l) => string.Join(", ", l.Select(n => Some(n.Item, n.Count)));
 
         private void WriteView()
         {

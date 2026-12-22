@@ -38,7 +38,7 @@ export const TEETH_NPCS: NpcDef[] = [
     // the smelter: the furnace, the store, the face crew
     id: 'npc_tm_04', name: 'Gaspard Okoro', look: { seed: 5304, frame: 'broad', age: 45, ancestry: 'west_african', over: { hair: { style: 'paint_shaved', color: 0x120e0b }, facialHair: 'short_beard', weathering: 0.6, scars: ['burn_left'] } }, role: 'labourer',
     level: 4, ...FOUR, courage: 50, dialogue: 'd_tm_gaspard', attrs: { brawn: 8, grit: 7, wits: 7 }, skills: { mechanics: 50, barter: 45, science: 35 }, tolls: 140,
-    merchant: { buys: ['junk', 'tool', 'consumable'], cash: 150, restockDays: 4, markup: 1.3, stock: [['j_tin', 6], ['j_powder', 4], ['t_lamp', 1], ['c_jerky', 6], ['c_water', 4], ['j_scrap', 6]] },
+    merchant: { buys: ['junk', 'tool', 'consumable', 'ammo'], cash: 180, restockDays: 4, markup: 1.3, stock: [['a_12ga', 12], ['a_308', 8], ['j_tin', 6], ['j_powder', 4], ['t_lamp', 1], ['c_jerky', 6], ['c_water', 4], ['j_scrap', 6]] },
     schedule: [{ from: 6, to: 13, spot: 'gaspard', activity: 'work' }, { from: 13, to: 20, spot: 'gaspard_store', activity: 'trade' }, sleep('gaspard_sleep', 20, 6)],
     barks: ['Tin\'s the only honest metal. Ask anyone who\'s had to eat off it.', 'Twelve a bar, at East Halt. Don\'t ask me why. I don\'t.', 'Mind the furnace. It minds nobody.'],
   },

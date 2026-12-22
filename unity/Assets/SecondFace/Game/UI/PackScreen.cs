@@ -26,6 +26,9 @@ namespace SecondFace.Game.UI
         /// <summary>Drops some of a carried stack on the ground where the player stands (index, how many); null: nothing
         /// can be dropped here (no world under the pack).</summary>
         public Func<int, int, bool> Drop;
+        /// <summary>Opens the page a paper is read on (the item's <c>read</c> tree, its name); false when it cannot be read now.
+        /// Null: nothing can be read here.</summary>
+        public Func<string, string, bool> Read;
     }
 
     /// <summary>
@@ -33,7 +36,7 @@ namespace SecondFace.Game.UI
     /// (head and body on its right, the hand and the sling on its left), and two pages: the items as a grid of drawings
     /// by section (all, weapons, wear, aid, papers, other) with counts and condition lines, and the chosen item's card:
     /// its drawing, name, kind, the words about it, its figures each against what is worn or in hand in its place (better
-    /// in sage, worse in rust), and what can be done with it (equip, sling, use; take off, hold for a worn one). What is
+    /// in sage, worse in rust), and what can be done with it (equip, sling, use, read; take off, hold for a worn one). What is
     /// carried against what can be carried runs along the foot. Equipping dresses the figure at once (Core
     /// <see cref="Wear"/>, <see cref="Dresser"/>); a turn of the figure is a drag across it.
     /// </summary>
@@ -370,6 +373,13 @@ namespace SecondFace.Game.UI
             stats.AddToClassList("sf-pack__stats");
             foreach (var s in Pack.Stats(it, against)) stats.Add(ItemCells.Row(s));
             _card.Add(stats);
+            if (Barter.Appraises(Character))
+            {
+                var one = it.Clone(); one.Qty = 1;
+                var worth = new Label(Strings.Get("pack.worth", Mathf.RoundToInt((float)Inv.ItemValue(one)))) { name = "worth" };
+                worth.AddToClassList("sf-pack__card-sub");
+                _card.Add(worth);
+            }
             _cardScroll.scrollOffset = Vector2.zero;
 
             // what can be done with it
@@ -388,6 +398,7 @@ namespace SecondFace.Game.UI
             }
             else if (d.Armor != null) Act("pack.equip", () => Equip(index));
             else if (d.Consumable != null) Act("pack.use", () => Use(index));
+            if (_m.Read != null && !string.IsNullOrEmpty(d.Read)) Act("pack.read", () => Read(index));
             // keys and papers are kept: they weigh nothing and the story wants them
             if (_m.Drop != null && d.Category != "key" && d.Category != "note")
             {
@@ -405,6 +416,17 @@ namespace SecondFace.Game.UI
             Say(Strings.Get("pack.dropped", Items.Def(def).Name));
             Selected = Inventory.Items.FindIndex(x => x.Def == def);   // the rest of the stack, if any is left
             AfterChange(null);
+            return true;
+        }
+
+        /// <summary>Reads a paper: its page opens and the pack is put away under it.</summary>
+        public bool Read(int index)
+        {
+            if (_m.Read == null || index < 0 || index >= Inventory.Items.Count) return false;
+            var d = Items.Def(Inventory.Items[index].Def);
+            if (string.IsNullOrEmpty(d.Read)) return false;
+            if (!_m.Read(d.Read, d.Name)) { Say(Strings.Get("pack.read_not")); return false; }
+            UI?.Dismiss(this);
             return true;
         }
 
@@ -459,7 +481,9 @@ namespace SecondFace.Game.UI
             if (index < 0 || index >= Inventory.Items.Count) return false;
             var def = Inventory.Items[index].Def;
             var name = Items.Def(def).Name;
-            var r = Inv.UseConsumable(Inventory, index, Character, (int)_m.Game.Minutes);
+            var rng = new Core.Rng(_m.Game.RngState != 0 ? _m.Game.RngState : 1u);
+            var r = Inv.UseConsumable(Inventory, index, Character, (int)_m.Game.Minutes, rng.Next);
+            _m.Game.RngState = rng.State;
             if (!r.Ok) return false;
             Say(r.Healed > 0 ? Strings.Get("pack.healed", name, r.Healed) : Strings.Get("pack.used", name));
             Selected = Inventory.Items.FindIndex(x => x.Def == def);   // the rest of the stack, if any is left

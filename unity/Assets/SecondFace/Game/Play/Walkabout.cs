@@ -96,8 +96,12 @@ namespace SecondFace.Game.Play
         /// <summary>A conversation, a trade, a table (Dust, the surgeon's), a fight or a move to another place is under way:
         /// the world's own events wait.</summary>
         public bool Busy => (Conversation != null && Conversation.IsOpen) || (Trade != null && Trade.IsOpen) || (Table != null && Table.IsOpen)
-                            || (Combat != null && Combat.Active) || _responding > 0 || (Begun && !Placed);
+                            || (Combat != null && Combat.Active) || _responding > 0 || (Begun && !Placed) || Telling;
         private int _responding;
+        /// <summary>The closing pages' pictures (null until the first is asked for).</summary>
+        public ClosingPages Closing { get; private set; }
+        /// <summary>The story's closing pages are being read: the walk is laid by, and the clock and the game's own moment with it.</summary>
+        public bool Telling => Closing != null && Closing.On;
         /// <summary>A table open with someone now: Dust, the surgeon's (null when none).</summary>
         public UIScreen Table { get; private set; }
 
@@ -120,6 +124,7 @@ namespace SecondFace.Game.Play
         {
             Milestone?.Invoke();
             Quests.Update();
+            if (Telling) return;   // (nobody stands about to be moved on)
             // the party first: one who joined goes on in the body they stood in before the place's people are brought anew
             if (Party != null) Party.Sync();
             if (People != null) People.Refresh();
@@ -163,6 +168,7 @@ namespace SecondFace.Game.Play
             if (fresh || state == null)
             {
                 Kit();   // a loaded game keeps what it carries, even nothing
+                Debts.Start(Game);
                 // the opening (owner's note D): hatch day at Knock, seven in the morning, the day's quest begun
                 if (Game.LocationId == StartPlace && Game.Spot == null)
                 {
@@ -172,12 +178,19 @@ namespace SecondFace.Game.Play
             }
             Know("cistern9");
             Know("shale");
+            // the papers on the boards, and what the player has taken on or come to, put back among the content (P12)
+            Core.Quest.Jobs.Sync(Game);
+            Core.Quest.Ruins.Register(Game);
+            Debts.Register(Game, Strings.Get);
+            _ruin = null;
+            _owners.Clear();
             if (_raised) StartCoroutine(Place());
         }
 
         /// <summary>The game as it stands now, for a save: where the walker is and how the camera looks at them, the hour.</summary>
         public GameState Snapshot()
         {
+            if (Telling) return Game;   // (kept as the pages began)
             if (Party != null) Party.Keep();   // where the waiting stand
             if (Walker != null)
             {
@@ -200,6 +213,7 @@ namespace SecondFace.Game.Play
         public void Drop()
         {
             _era++;
+            if (Closing != null) Closing.Stop();
             if (Combat != null) { Combat.Abandon(); Combat.Clear(); }
         }
         private int _era;
@@ -254,6 +268,9 @@ namespace SecondFace.Game.Play
                 WorldOrigin.Keeper.Leader = null;
                 WorldOrigin.Rebase(WorldOrigin.ShiftFor(WorldOrigin.ToUnity(target)));
             }
+            // a journey broken off on the road: whoever is there stands about that point of it (P12)
+            if (Road == null) { Road = gameObject.AddComponent<RoadStops>(); Road.Walkabout = this; }
+            Road.Raise(Game);
             Vector3 at;
             float yaw;
             if (spot != null) { at = WorldOrigin.ToUnity(new Vector3(spot.X, spot.Y, spot.Z)); yaw = spot.Yaw; }
@@ -281,6 +298,8 @@ namespace SecondFace.Game.Play
             yield return Stage.WaitAround(at, People == null ? (Game.LocationId ?? "shale") : null, LoadTimeout);
             if (ticket != _placing || Stage.Camera == null) yield break;   // left meanwhile, or the camera went with the scene
             if (Stage.Clock != null) Stage.Clock.Minutes = Game.Minutes;
+            Road.Ground();
+            if (Road.Stop != null) at.y = Stage.Ground(at, at.y);
             if (Walker != null) Destroy(Walker.gameObject);
             var pcLook = PlayerBody.Look(Game.Pc);
             var body = PlayerBody.Base(pcLook, assets.PlayerF, assets.PlayerM, assets.Rocketbox);
@@ -332,17 +351,17 @@ namespace SecondFace.Game.Play
             Piles.Sync(Game);
             // a move's map is visited (as the web game's map entry had it): a room not stamped as a place of its own, or
             // under one, is not marked by walking in (Visit)
-            if (_arriving != null && !Game.Flags.ContainsKey("visited_" + _arriving.Map.Id))
-            {
-                Game.Flags["visited_" + _arriving.Map.Id] = true;
-                Quests.Update();
-            }
+            if (_arriving != null && Discoveries.Visit(Game, Quests, _arriving.Map.Id)) Quests.Update();
             _arriving = null;
+            if (Company.Owed(Game)) StartCoroutine(WhoWaits());   // (a game saved with the question still to be asked)
             SetDown?.Invoke();
+            // a game closed on one of the closing pages goes on with the next
+            if (Registry.Dialogues.TryGetValue(Epilogue.Tree, out var pages) && Epilogue.Interrupted(Game, pages))
+                StartCoroutine(TreeAfter(Epilogue.Tree, () => OpenTree(Epilogue.Tree, "")));
         }
 
         /// <summary>A place is built (it has a prefab to show; the rest stand as bare pads until their kits are made).</summary>
-        private bool Built(string place)
+        public bool Built(string place)
         {
             var set = Stage?.Streamer?.PlaceSpawner?.Places;
             return set == null || set.AddressOf(place) != null;
@@ -420,6 +439,7 @@ namespace SecondFace.Game.Play
                 {
                     spawner.Shown += (id, place) => Equip(place, id);
                     spawner.Dropping += (id, place) => _equipped.Remove(place);   // its things go with it
+                    spawner.Coming += id => { if (Game != null) Core.Quest.Ruins.Arrive(Game, id); };
                 }
             }
             People.Clock = Stage.Clock;
@@ -435,6 +455,7 @@ namespace SecondFace.Game.Play
             People.BaseF = assets.PlayerF;
             People.BaseM = assets.PlayerM;
             People.Rocketbox = assets.Rocketbox != null && assets.Rocketbox.People.Length > 0 ? assets.Rocketbox : null;
+            if (spawner != null) foreach (var (id, _) in spawner.Standing()) Core.Quest.Ruins.Arrive(Game, id);
             People.Begin(Game);
             if (Combat != null) Combat.People = People;
             if (Triggers != null) Triggers.Spawner = spawner;
@@ -450,6 +471,7 @@ namespace SecondFace.Game.Play
             Watch.Sky = Stage.Sky;
             Watch.Game = Game;
             Watch.Indoors = Indoors;
+            Watch.Hour = () => (Stage.Clock != null ? Stage.Clock.Minutes : Game.Minutes) / 60;
             Watch.Calm();
         }
 
@@ -592,6 +614,7 @@ namespace SecondFace.Game.Play
                     if (Stage != null && Stage.Sky != null) Stage.Sky.Apply();   // the world is stopped: turn the sky now
                     Quests.Update();
                 },
+                Operate = () => OperateOnSelf(),
                 Talk = id =>
                 {
                     var who = FindObjectsByType<Interactable>(FindObjectsSortMode.None).FirstOrDefault(i => i.Id == id);
@@ -669,6 +692,20 @@ namespace SecondFace.Game.Play
             return best;
         }
 
+        /// <summary>The stop on the road the player is at (P12; null before the first setting down).</summary>
+        public RoadStops Road { get; private set; }
+
+        /// <summary>Whoever waits at a stop on the road has their say: the one whose stop it is comes and talks; where nobody
+        /// does, the tree is read as the road's own.</summary>
+        public void Meet(RoadStop stop)
+        {
+            foreach (var n in stop.Npcs)
+                if ((n.Dialogue ?? stop.Dialogue) == stop.Dialogue && !IsDead(n.Id ?? n.Def)) { StartCoroutine(Comes(n.Id ?? n.Def)); return; }
+            if (stop.Npcs.Count == 0 && !string.IsNullOrEmpty(stop.Dialogue)) OpenTree(stop.Dialogue, "");
+        }
+
+        private bool IsDead(string id) => Game.Npcs.TryGetValue(id, out var n) && n.Dead == true;
+
         /// <summary>The conversations' host beyond the quests: their events reach the walkabout.</summary>
         private sealed class Host : LogicHost
         {
@@ -681,7 +718,8 @@ namespace SecondFace.Game.Play
         /// and logic hosts): camp (a bed of one's own); trade with whoever is being talked to; everyone healed; someone
         /// comes to talk; a move to another map (goto); a fight with whoever has turned (combat) or with the person talked
         /// to (fight; a pit bout with <c>{ pit: { win, lose } }</c>); another conversation (dialogue); a recorded memory
-        /// (reverie: the picture turns cold while it plays); a title card (title). The rest go to <see cref="Asked"/>.
+        /// (reverie: the picture turns cold while it plays); a title card (title); a photograph of the player (photo); a closing
+        /// page's picture (slide). The rest go to <see cref="Asked"/>.
         /// What opens a screen or moves the player waits for the conversation to close first.</summary>
         private void OnEvent(string name, Newtonsoft.Json.Linq.JToken data)
         {
@@ -739,8 +777,50 @@ namespace SecondFace.Game.Play
                     var terms = DustTerms.From(data);
                     if (who != null) StartCoroutine(AfterTalk(() => OpenDust(who, terms)));
                     break;
+                case Company.Full: StartCoroutine(WhoWaits()); break;
+                case Containers.BlowEvent: StartCoroutine(AfterTalk(() => { ClockToGame(); _blow?.Invoke(); })); break;
+                case "photo":
+                {
+                    var era = _era;
+                    StartCoroutine(Photograph.Take(this, (string)data?["place"], (string)data?["spot"], () => era == _era && Begun));
+                    break;
+                }
+                case "slide":
+                    if (Closing == null) { Closing = gameObject.AddComponent<ClosingPages>(); Closing.Walkabout = this; }
+                    Closing.Show(SlideOrder.From(data));
+                    break;
+                case "credits": EndPages(); break;
                 default: Asked?.Invoke(name, data); break;
             }
+        }
+
+        /// <summary>More travel with the player than they can keep together: once whatever is being said or fought is over, they are
+        /// asked who waits here, until there are no more than there should be.</summary>
+        private IEnumerator WhoWaits()
+        {
+            if (_whoWaits) yield break;
+            _whoWaits = true;
+            try
+            {
+                var game = Game;
+                while (true)
+                {
+                    yield return null;
+                    if (Game != game || !Company.Owed(game)) yield break;
+                    if (!Placed || Paused || Busy || _provoking > 0 || (Combat != null && Combat.Active) || Conversation is { IsOpen: true } || UIService.Instance is { Top: not null }) continue;
+                    var limit = Company.Limit(game);
+                    Company.Ask(game, limit == 1 ? Strings.Get("party.full_one") : Strings.Get("party.full", limit), n => Strings.Get("party.waits", n));
+                    if (OpenTree(Company.Question, "") == null) yield break;
+                }
+            }
+            finally { _whoWaits = false; }
+        }
+        private bool _whoWaits;
+        /// <summary>The last page has been turned: the credits are asked for (the content's <c>credits</c>), over the last picture.</summary>
+        public void EndPages()
+        {
+            if (Closing != null) Closing.Over();
+            Asked?.Invoke("credits", null);
         }
 
         /// <summary>The fight the content asked for starts once the conversation has closed (<paramref name="close"/>: closed
@@ -774,14 +854,18 @@ namespace SecondFace.Game.Play
             // (never while a fight is on, ruled 2026-11-28: no fight action opens one; the world's ask waits, TreeAfter)
             if (Combat != null && Combat.Active) return null;
             var ui = UIService.Instance;
-            if (ui == null || string.IsNullOrEmpty(tree) || !Registry.Dialogues.TryGetValue(tree, out var def)) return null;
+            if (ui == null || string.IsNullOrEmpty(tree)) return null;
             ClockToGame();
+            if (tree.StartsWith("d_jobs_", StringComparison.Ordinal)) Core.Quest.Jobs.Sync(Game);   // (a board has today's papers)
+            if (!Registry.Dialogues.TryGetValue(tree, out var def)) return null;
             var runner = new DialogueRunner(def, Game, Quests);
             if (runner.Ended) return null;
             _speaking = null;
             var panel = new DialoguePanel(runner, id => SpeakerName(id, def, name));
             TimeFollows(panel);
             Conversation = ui.Open(panel);
+            if (Telling) Closing.Page(panel);
+            if (tree == OldPrint.Tree) StartCoroutine(OldPrint.Show(this, panel));
             return panel;
         }
 
@@ -920,6 +1004,8 @@ namespace SecondFace.Game.Play
             var fought = false;
             while (_provoking > 0 || (Combat != null && Combat.Active)) { fought = true; yield return null; if (era != _era) yield break; }
             if (fought) while (Conversation != null && Conversation.IsOpen) { yield return null; if (era != _era) yield break; }
+            // (the closing pages lay the walk by: not while a move is still setting the player down)
+            while (tree == Epilogue.Tree && !Placed) { yield return null; if (era != _era) yield break; }
             if (open() == null && fought) Debug.Log($"Walkabout: the tree {tree} dropped: the fight overtook it (it has nothing to say now)");
         }
 
@@ -945,10 +1031,39 @@ namespace SecondFace.Game.Play
             if (!o.Open)
             {
                 var check = o.Check.GetValueOrDefault();
-                Said?.Invoke(Strings.Get("loot.locked", check.Value, check.Dc));
+                Said?.Invoke(Strings.Get(o.Skill == "science" ? "loot.locked_science" : "loot.locked", check.Value, check.Dc));
+                if (Containers.ChargeFor(Game) is { } charge) AskToBlow(thing, placeId, map, def, charge);
                 return null;
             }
             if (o.Picked) Said?.Invoke(Strings.Get("loot.picked", o.Xp));
+            if (o.Parts.Count > 0) Said?.Invoke(Strings.Get("loot.parts", string.Join(", ", o.Parts.Select(n => Core.Inventory.Items.Def(n.Item).Name))));
+            return ShowLoot(thing, map, o);
+        }
+
+        /// <summary>A lock that held, before someone who carries what opens any: whether to use a charge on it (Shaped Charge).</summary>
+        private void AskToBlow(Interactable thing, string placeId, MapDef map, ContainerDef def, string charge)
+        {
+            _blow = () =>
+            {
+                var rng = new Rng(Game.RngState != 0 ? Game.RngState : 1u);
+                var o = thing != null ? Containers.Blow(Game, placeId, thing.Id, def, rng) : null;
+                Game.RngState = rng.State;
+                if (o == null) return;
+                ClockTo(Game.Minutes);
+                Said?.Invoke(Strings.Get("loot.blown", o.Xp));
+                ShowLoot(thing, map, o);
+            };
+            Journey.Ask(Strings.Get("loot.blow", Core.Inventory.Items.Def(charge).Name), Strings.Get("loot.blow_yes"), Strings.Get("loot.blow_no"), Containers.BlowEvent);
+            OpenTree(Journey.Question, "");
+        }
+
+        /// <summary>What a yes to the last lock's question does.</summary>
+        private System.Action _blow;
+
+        /// <summary>What is in an open container, on the loot screen.</summary>
+        private LootScreen ShowLoot(Interactable thing, MapDef map, Opened o)
+        {
+            var ui = UIService.Instance;
             // someone else's (P6.3): whose it is, who is watching as it opens; what is taken from it is a theft, seen or not
             var model = new LootModel { Name = o.Name, Container = o.Inv, Pc = Game.Pc };
             var owner = Owners.Now(Game, map, thing.Id, OwnersOf(map));
@@ -956,6 +1071,8 @@ namespace SecondFace.Game.Play
             {
                 model.Owner = NameOf(owner);
                 var seeing = Watch != null ? Watch.Seeing() : new System.Collections.Generic.List<Townsperson>();
+                // (quick fingers: only somebody close by sees it for what it is)
+                if (Walker != null) seeing.RemoveAll(p => !Theft.Sees(Game.Pc.Sheet, Vector3.Distance(p.transform.position, Walker.transform.position)));
                 var witnesses = seeing.Select(p => p.Def != null ? p.Def.Id : p.Id).ToList();
                 if (seeing.Count > 0) model.Seen = string.Join(", ", seeing.Select(p => NameOf(p.Def != null ? p.Def.Id : p.Id)));
                 model.Stolen = worth =>
@@ -1014,6 +1131,7 @@ namespace SecondFace.Game.Play
         /// <summary>The game's minutes as the world's clock has them (before a conversation reckons with the time).</summary>
         private void ClockToGame()
         {
+            if (Telling) return;   // (the clock has the pictures' hours)
             if (Stage != null && Stage.Clock != null) Game.Minutes = Stage.Clock.Minutes;
         }
 
@@ -1285,6 +1403,22 @@ namespace SecondFace.Game.Play
             return screen;
         }
 
+        /// <summary>The player's own table, at a camp (Surgeon): themselves and whatever boxed pieces they carry. Null for anybody who
+        /// has not the hands for it.</summary>
+        public SurgeryScreen OperateOnSelf()
+        {
+            var ui = UIService.Instance;
+            var self = Surgery.Self(Game);
+            if (ui == null || self == null) return null;
+            var screen = ui.Open(new SurgeryScreen(new SurgeryModel
+            {
+                Game = Game, SurgeonId = Surgery.Own, Def = self, Name = string.IsNullOrEmpty(self.Name) ? Strings.Get("dialogue.you") : self.Name,
+                Now = ClockNow, Then = ClockTo, Said = line => Said?.Invoke(line),
+            }));
+            Table = screen;
+            return screen;
+        }
+
         /// <summary>Sits down to Dust with someone, their face over the table (null when they cannot: the player or they
         /// short of the stake, said): both put the stake in the pot (Core <see cref="Dust.Ante"/>), the game is played on
         /// Game <see cref="DustScreen"/>, and the pot or the prize is paid the moment it is decided.</summary>
@@ -1327,9 +1461,61 @@ namespace SecondFace.Game.Play
             if (!Paused && Walker != null && _down == _placing) Stage.World.Focus = Walker.transform.position;
             if (Begun && Walker != null && Time.timeScale > 0f) Game.PlaytimeSec += Time.unscaledDeltaTime;
             if (Ready && Time.unscaledTime >= _nextVisit) { _nextVisit = Time.unscaledTime + 0.5f; Visit(); }
+            if (Ready && Placed && !Busy && Time.unscaledTime >= _nextPass) { _nextPass = Time.unscaledTime + 1f; Pass(); }
+        }
+
+        private float _nextPass;
+
+        /// <summary>The time that has passed is lived by the world (Core <see cref="Elapsed"/>): timers, events that waited for
+        /// their hour, news on the roads, the body's day. Not while the player is in the middle of something.</summary>
+        public void Pass()
+        {
+            if (Game == null) return;
+            ClockToGame();
+            Learn();
+            Laden = Inv.Overloaded(Game.Pc.Inventory, Game.Pc.Sheet);
+            var minutes = Game.Minutes;
+            // (looked for only where somebody minds: a roof is found by asking every interior)
+            var r = Elapsed.Step(Game, Quests, Traits.MindRoofs(Game) && Indoors());
+            if (Game.Minutes != minutes && Stage != null && Stage.Clock != null) Stage.Clock.Minutes = Game.Minutes;
+            foreach (var piece in r.Neglected) Said?.Invoke(Strings.Get("chrome.upkeep", piece));
+            if (!r.Moved) return;
+            Quests.Update();
+            Party?.Sync();
+            People?.Refresh();
+        }
+
+        /// <summary>The player carries more than they can: no jogging and no journeys until something is put down (what Brawn, a
+        /// pack mule's back and the choice of what to take are for).</summary>
+        public bool Laden { get; private set; }
+
+        private void LateUpdate()
+        {
+            if (!Laden || Walker == null || Walker.Agent == null || Combat != null && Combat.Active) return;
+            var a = Walker.Agent;
+            if (a.speed > Walker.WalkSpeed) a.speed = Walker.WalkSpeed;
+            if (a.velocity.sqrMagnitude > Walker.WalkSpeed * Walker.WalkSpeed * 1.02f) a.velocity = a.velocity.normalized * Walker.WalkSpeed;
+        }
+
+        // ---- what the player has learnt since it was last said ------------------------------------------------------
+
+        private Core.State.GameState _learntIn;
+        private int _learntXp, _learntLevel;
+        /// <summary>The experience gained since the last time (a quest done, a fight, a find) and the level it made, once the
+        /// player is back on their feet: gained, level (0 when it made none).</summary>
+        public event System.Action<int, int> Learnt;
+
+        private void Learn()
+        {
+            var s = Game.Pc.Sheet;
+            var (gained, rose) = ReferenceEquals(_learntIn, Game) ? (s.Xp - _learntXp, s.Level > _learntLevel) : (0, false);   // (a game begun or loaded: nothing is news)
+            _learntIn = Game; _learntXp = s.Xp; _learntLevel = s.Level;
+            if (gained > 0) Learnt?.Invoke(gained, rose ? s.Level : 0);
         }
 
         private float _nextVisit;
+        /// <summary>The ruin the player is in (null in none): it is left behind when they go.</summary>
+        private string _ruin;
 
         /// <summary>The place the walker stands in is where the game is (the web game's map entry): its id the game's
         /// location, the place known on the map, and its maps visited (<c>visited_&lt;map&gt;</c>, which the story's
@@ -1339,15 +1525,20 @@ namespace SecondFace.Game.Play
             if (_down != _placing) return;   // (a setting down under way: the walker still stands where they were)
             var layout = Stage?.World?.Layout;
             if (layout == null || Walker == null || Game == null) return;
-            var at = Walker.transform.position;
+            var at = WorldOrigin.ToWorld(Walker.transform.position);   // (the places are in the world's own terms: the origin moves)
+            if (_ruin != null && !(layout.Places.TryGetValue(_ruin, out var was) && was.Contains(at.x, at.z, 12f)))
+            {
+                Core.Quest.Ruins.Leave(Game, _ruin);
+                _ruin = null;
+            }
             foreach (var p in layout.Places.Values)
             {
                 if (p.Centre == null || p.Size == null || !p.Contains(at.x, at.z, 4f)) continue;
+                if (Core.Quest.Ruins.Site(p.Id) != null) _ruin = p.Id;
                 var changed = false;
                 if (Game.LocationId != p.Id) { Game.LocationId = p.Id; changed = true; }
                 if (!Game.World.KnownLocations.Contains(p.Id)) { Game.World.KnownLocations.Add(p.Id); changed = true; }
-                foreach (var map in new[] { p.Map, p.Id })
-                    if (!string.IsNullOrEmpty(map) && !Game.Flags.ContainsKey("visited_" + map)) { Game.Flags["visited_" + map] = true; changed = true; }
+                changed |= Discoveries.Visit(Game, Quests, p.Map, p.Id);
                 if (changed) { Quests.Update(); Party?.Sync(); People?.Refresh(); }
                 return;
             }

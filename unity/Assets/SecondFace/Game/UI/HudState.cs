@@ -27,6 +27,8 @@ namespace SecondFace.Game.UI
         /// <summary>The portrait (People.Portraits); null shows the name's initial.</summary>
         public Texture Portrait;
         public bool Leader;
+        /// <summary>Something to choose on their page (points to put in, a perk): the portrait carries a mark.</summary>
+        public bool Mark;
 
         public float Health => MaxHp > 0 ? Mathf.Clamp01(Hp / (float)MaxHp) : 0f;
     }
