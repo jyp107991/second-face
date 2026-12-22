@@ -773,7 +773,7 @@ combat.pit_called	The bout is called off.
 surgery.body	Your body
 surgery.table	On the table
 surgery.tolls	You have {0} Tolls
-surgery.sheet	Medicine {0} · your Grit {1} · Drift {2}, {3}
+surgery.sheet	Medicine {0} · your Grit {1} · {2}
 surgery.drift.steady	steady
 surgery.drift.cool	cool
 surgery.drift.cold	cold
@@ -800,7 +800,7 @@ surgery.theirs	theirs
 surgery.yours	yours
 surgery.replaces	replaces {0}
 surgery.needs	needs {0} every {1} d
-surgery.drift_add	Drift +{0}
+surgery.drift_settles	Your Drift would settle at {0}, not {1}.
 surgery.terms	{0} h on the table · risk {1}% · fee {2} T
 surgery.terms_piece	{0} h on the table · risk {1}% · piece {2} T · fee {3} T
 surgery.total	{0} T
@@ -884,7 +884,6 @@ you.leave	Put it back
 you.has	(you have {0})
 you.without	Without {0}
 you.rads	Radiation: {0} rads
-you.drift	Drift: {0}
 you.armour	{0} off each hit, then {1}%
 you.kg	{0} kg
 you.crippled.head	Head injury
@@ -1066,7 +1065,7 @@ combat.why.linked_already	Down already
 combat.why.too_far_link	Too far to link
 combat.why.too_far_dash	Too far to bolt
 combat.bionics	Bionics
-verb.read	Read their armour
+verb.read	Read
 verb.link	Link
 verb.break	Break
 verb.aim_body	Aimed: body

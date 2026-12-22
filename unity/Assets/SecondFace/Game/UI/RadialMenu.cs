@@ -30,6 +30,10 @@ namespace SecondFace.Game.UI
         /// <summary>The ring's radius, a verb button's diameter and the room kept to the safe area's edge, panel units.</summary>
         public const float Radius = 160f, Button = 104f, Margin = 12f;
         public const float Extent = Radius + Button * 0.5f;
+        /// <summary>The ring's radius for so many verbs: grown past nine so that no button stands on another.</summary>
+        public static float RadiusFor(int verbs) => verbs < 3 ? Radius : Mathf.Clamp((Button + 6f) * 0.5f / Mathf.Sin(Mathf.PI / verbs), Radius, 270f);
+        private float R => RadiusFor(_verbs.Count);
+        private float Out => R + Button * 0.5f;
 
         private readonly Vector2 _at;
         private readonly string _title;
@@ -66,8 +70,8 @@ namespace SecondFace.Game.UI
             root.RegisterCallback<PointerDownEvent>(e => { if (e.target == root) Close(); });
             _ring = new VisualElement { pickingMode = PickingMode.Ignore };
             _ring.AddToClassList("sf-radial__ring");
-            _ring.style.width = Extent * 2f;
-            _ring.style.height = Extent * 2f;
+            _ring.style.width = Out * 2f;
+            _ring.style.height = Out * 2f;
             _ring.generateVisualContent += DrawRing;
             root.Add(_ring);
 
@@ -79,10 +83,11 @@ namespace SecondFace.Game.UI
                 var a = (start + 360f * i / n) * Mathf.Deg2Rad;
                 var b = new Button(() => Choose(v.Id)) { name = "verb-" + v.Id };
                 b.AddToClassList("sf-radial__verb");
-                b.style.left = Extent + Mathf.Cos(a) * Radius - Button * 0.5f;
-                b.style.top = Extent + Mathf.Sin(a) * Radius - Button * 0.5f;
+                b.style.left = Out + Mathf.Cos(a) * R - Button * 0.5f;
+                b.style.top = Out + Mathf.Sin(a) * R - Button * 0.5f;
                 b.SetEnabled(v.Open);
-                b.Add(Icons.Make(v.Icon ?? v.Id, 40f));
+                // (a note of two lines, a price in AP and one in Drift, has a smaller icon over it)
+                b.Add(Icons.Make(v.Icon ?? v.Id, v.Note != null && v.Note.IndexOf('\n') >= 0 ? 26f : 40f));
                 var label = new Label { pickingMode = PickingMode.Ignore };
                 label.AddToClassList("sf-radial__verb-label");
                 if (v.Label != null) label.text = v.Label;
@@ -109,8 +114,8 @@ namespace SecondFace.Game.UI
             _ring.Add(hub);
             hub.RegisterCallback<GeometryChangedEvent>(_ =>
             {
-                hub.style.left = Extent - hub.resolvedStyle.width * 0.5f;
-                hub.style.top = Extent - hub.resolvedStyle.height * 0.5f;
+                hub.style.left = Out - hub.resolvedStyle.width * 0.5f;
+                hub.style.top = Out - hub.resolvedStyle.height * 0.5f;
             });
             return root;
         }
@@ -141,12 +146,12 @@ namespace SecondFace.Game.UI
                 return;
             }
             var i = UI.Insets;
-            var e = Extent + Margin;
+            var e = Out + Margin;
             var x = Mathf.Clamp(_at.x, i.x + e, Mathf.Max(i.x + e, size.x - i.z - e));
             var y = Mathf.Clamp(_at.y, i.y + e, Mathf.Max(i.y + e, size.y - i.w - e));
             Centre = new Vector2(x, y);
-            _ring.style.left = x - Extent;
-            _ring.style.top = y - Extent;
+            _ring.style.left = x - Out;
+            _ring.style.top = y - Out;
         }
 
         /// <summary>Chooses a verb (what its button does): closes the ring, then reports it. A closed verb does nothing.</summary>
@@ -163,7 +168,7 @@ namespace SecondFace.Game.UI
             p.strokeColor = new Color(0.08f, 0.07f, 0.06f, 0.45f);
             p.lineWidth = 8f;
             p.BeginPath();
-            p.Arc(new Vector2(Extent, Extent), Radius, 0f, 360f);
+            p.Arc(new Vector2(Out, Out), R, 0f, 360f);
             p.Stroke();
         }
     }

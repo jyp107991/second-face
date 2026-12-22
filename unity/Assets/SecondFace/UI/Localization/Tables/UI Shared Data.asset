@@ -2371,10 +2371,6 @@ MonoBehaviour:
     m_Key: surgery.needs
     m_Metadata:
       m_Items: []
-  - m_Id: 6732710265864203
-    m_Key: surgery.drift_add
-    m_Metadata:
-      m_Items: []
   - m_Id: 6732710265864204
     m_Key: surgery.terms
     m_Metadata:
@@ -3447,10 +3443,6 @@ MonoBehaviour:
     m_Key: you.rads
     m_Metadata:
       m_Items: []
-  - m_Id: 6961751300358367
-    m_Key: you.drift
-    m_Metadata:
-      m_Items: []
   - m_Id: 6961751300358368
     m_Key: you.armour
     m_Metadata:
@@ -4481,6 +4473,10 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 6961751300358625
     m_Key: combat.float.not_today
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358626
+    m_Key: surgery.drift_settles
     m_Metadata:
       m_Items: []
   m_Metadata:

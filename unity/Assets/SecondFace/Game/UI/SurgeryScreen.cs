@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using SecondFace.Core;
+using SecondFace.Core.Combat;
 using SecondFace.Core.Inventory;
 using SecondFace.Core.Npc;
 using SecondFace.Core.State;
@@ -229,8 +230,7 @@ namespace SecondFace.Game.UI
         {
             if (Root == null) return;
             var grit = Surgery.Grit(G);
-            var drift = Chrome.DriftBaseline(G.Pc.Sheet, grit);
-            _sheet.text = Strings.Get("surgery.sheet", Surgery.SurgeonMedicine(_m.Def), grit, drift, Strings.Get("surgery.drift." + Chrome.DriftBand(drift)));
+            _sheet.text = Strings.Get("surgery.sheet", Surgery.SurgeonMedicine(_m.Def), grit, BionicView.Drift(G.Pc.Sheet, Chrome.DriftBaseline(G.Pc.Sheet, grit), Strings.Get).Level);
             _tolls.text = Strings.Get("surgery.tolls", G.Pc.Inventory.Tolls);
             _offersHead.text = Strings.Get("surgery.table").ToUpperInvariant();
             BodyPage();
@@ -321,12 +321,23 @@ namespace SecondFace.Game.UI
                     desc.AddToClassList("sf-surgery__desc");
                     text.Add(desc);
                 }
-                var gives = string.Join(" · ", Surgery.Gives(o.Def).Select(g => g.Amount == null ? g.What : $"{g.What} {g.Amount}"));
+                var gives = string.Join(" · ", Surgery.Gives(o.Def).Select(g => $"{g.What} {g.Amount}"));
                 var needs = o.Def.Upkeep != null ? Strings.Get("surgery.needs", ItemName(o.Def.Upkeep.Item), o.Def.Upkeep.EveryDays) : null;
-                var effect = string.Join(" · ", new[] { gives, needs, Strings.Get("surgery.drift_add", Num.RoundInt(o.Def.Drift)) }.Where(x => !string.IsNullOrEmpty(x)));
+                var effect = string.Join(" · ", new[] { gives, needs }.Where(x => !string.IsNullOrEmpty(x)));
                 var eff = new Label(effect);
                 eff.AddToClassList("sf-surgery__gives");
-                text.Add(eff);
+                if (effect != "") text.Add(eff);
+                foreach (var (name, cost, does) in BionicView.OfPiece(o.Def, Strings.Get, G.Pc.Sheet))
+                {
+                    var can = new Label((cost != null ? $"{name} ({cost})" : name) + ": " + does);
+                    can.AddToClassList("sf-surgery__gives");
+                    can.AddToClassList("sf-surgery__does");
+                    text.Add(can);
+                }
+                var grit = Surgery.Grit(G);
+                var settles = new Label(Strings.Get("surgery.drift_settles", Chrome.DriftBaselineWith(G.Pc.Sheet, o.Def, grit), Chrome.DriftBaseline(G.Pc.Sheet, grit)));
+                settles.AddToClassList("sf-surgery__dim");
+                text.Add(settles);
                 var risk = Mathf.RoundToInt((float)o.Risk * 100f);
                 var terms = new Label(o.Source == "stock"
                     ? Strings.Get("surgery.terms_piece", Hours(o.Hours), risk, o.Price, o.Fee)

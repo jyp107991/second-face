@@ -2276,7 +2276,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6732710261669895
-    m_Localized: "Medicine {0} \xB7 your Grit {1} \xB7 Drift {2}, {3}"
+    m_Localized: "Medicine {0} \u00b7 your Grit {1} \u00b7 {2}"
     m_Metadata:
       m_Items: []
   - m_Id: 6732710261669896
@@ -2381,10 +2381,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 6732710265864202
     m_Localized: needs {0} every {1} d
-    m_Metadata:
-      m_Items: []
-  - m_Id: 6732710265864203
-    m_Localized: Drift +{0}
     m_Metadata:
       m_Items: []
   - m_Id: 6732710265864204
@@ -3464,10 +3460,6 @@ MonoBehaviour:
     m_Localized: "Radiation: {0} rads"
     m_Metadata:
       m_Items: []
-  - m_Id: 6961751300358367
-    m_Localized: "Drift: {0}"
-    m_Metadata:
-      m_Items: []
   - m_Id: 6961751300358368
     m_Localized: "{0} off each hit, then {1}%"
     m_Metadata:
@@ -4289,7 +4281,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358573
-    m_Localized: "Read their armour"
+    m_Localized: "Read"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358574
@@ -4498,6 +4490,10 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 6961751300358625
     m_Localized: "Not today"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358626
+    m_Localized: "Your Drift would settle at {0}, not {1}."
     m_Metadata:
       m_Items: []
   references:

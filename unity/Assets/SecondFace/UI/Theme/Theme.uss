@@ -1858,7 +1858,7 @@
     right: 480px;
     bottom: 132px;
     width: 540px;
-    max-height: 480px;
+    max-height: 350px;
     padding: 8px 10px 0 10px;
     border-left-width: 4px;
     border-color: #59D9FF;
@@ -2040,6 +2040,7 @@
     margin-top: 2px;
 }
 .sf-surgery__gives { font-size: var(--fs-20); color: var(--slate); white-space: normal; margin-top: 4px; }
+.sf-surgery__does { margin-top: 2px; color: var(--ink-soft); }
 .sf-surgery__terms {
     -unity-font-definition: url("../Fonts/Barlow-SemiBold.asset");
     font-size: var(--fs-20);
