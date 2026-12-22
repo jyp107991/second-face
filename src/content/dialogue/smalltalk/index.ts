@@ -8,6 +8,8 @@ import { BRIDGEWARD, CROWN, RING, SPIRE, SPIRE_TOP } from './meridian_iii';
 import { FOURWAYS, HALT_E, HALT_W, YARD } from './corridor';
 import { RIGS, STILTS } from './shore';
 import { DOCKS } from './docks';
+import { PIT, SKIRTS } from './skirts';
+import { BOARD, CLINIC, TERRACE, WORKS } from './halcyon';
 import { SHALE } from './shale';
 
 /** What the ordinary people of each place say, a conversation each (see lib.ts). */
@@ -19,4 +21,6 @@ export const SMALLTALK_DIALOGUES: DialogueDef[] = [
   ...FOURWAYS, ...HALT_W, ...HALT_E, ...YARD,
   ...STILTS, ...RIGS,
   ...DOCKS,
+  ...SKIRTS, ...PIT,
+  ...TERRACE, ...CLINIC, ...BOARD, ...WORKS,
 ];
