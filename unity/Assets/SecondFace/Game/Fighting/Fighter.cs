@@ -297,6 +297,7 @@ namespace SecondFace.Game.Fighting
             _loco = _a.HasState(0, LocomotionId) ? LocomotionId : 0;
             _right = new Hand(_a, false); _left = new Hand(_a, true);
             _hips = _a.GetBoneTransform(HumanBodyBones.Hips);
+            if (_hips != null && !float.IsNaN(_hips.position.sqrMagnitude)) { _keptAt = _hips.localPosition; _keptTurn = _hips.localRotation; _kept = true; }   // (PoseLost: before the first frame's own)
             // the body's skeleton (the fight clips' turns back onto their actors are baked per skeleton) and the component that
             // turns it first in the frame
             _skel = CombatSet.SkeletonKey(_a);
@@ -1262,6 +1263,37 @@ namespace SecondFace.Game.Fighting
         /// <summary>Frames on which the fighter's passes were skipped because the Animator wrote no bones (H5).</summary>
         public static int CulledSkips;
 
+        /// <summary>Frames on which the Animator wrote a pose that is none (<see cref="PoseLost"/>): 0 expected.</summary>
+        public static int LostPoses { get; private set; }
+        private Vector3 _keptAt; private Quaternion _keptTurn; private bool _kept;
+
+        /// <summary>The Animator's pose has its hips at no number: seen on one frame of one run, the first after a fight took a body just
+        /// loaded. Why it does is not known; what followed was: the hips' moves refused, the legs solved from nothing, and the arms' clearance
+        /// reading its tables at the index such a number casts to (caught by the editor's bounds, which a phone's build has not). So the hips
+        /// are put back where they last were, the frame counts as one with no pose written (<see cref="Drawn.Lost"/>), and the state the
+        /// Animator was in is said for whoever looks for the cause.</summary>
+        private bool PoseLost()
+        {
+            if (_hips == null || _a == null || !BonesWritten) return false;
+            var at = _hips.localPosition; var turn = _hips.localRotation; var world = _hips.position;
+            var sum = at.x + at.y + at.z + turn.x + turn.y + turn.z + turn.w + world.x + world.y + world.z;   // (a number only when each of them is)
+            if (!float.IsNaN(sum) && !float.IsInfinity(sum)) { _keptAt = at; _keptTurn = turn; _kept = true; return false; }
+            LostPoses++;
+            string Layer(int l)
+            {
+                if (l < 0 || l >= _a.layerCount) return "none";
+                var s = _a.GetCurrentAnimatorStateInfo(l); var n = _a.GetNextAnimatorStateInfo(l);
+                return $"{s.shortNameHash} at {s.normalizedTime:0.000} of {s.length:0.000} s x{s.speed * s.speedMultiplier:0.00}, weight {_a.GetLayerWeight(l):0.000}"
+                       + (_a.IsInTransition(l) ? $", to {n.shortNameHash} at {n.normalizedTime:0.000} of {n.length:0.000} s, {_a.GetAnimatorTransitionInfo(l).normalizedTime:0.000} through" : "");
+            }
+            Debug.LogWarning($"Fighter: {name}'s Animator wrote no pose (hips {at}, turned {turn}; the body at {(Body != null ? Body.position : _a.transform.position)}): the hips {(_kept ? "kept where they were" : "at the bind")}, the frame's passes left out; "
+                + $"playing {Current ?? "nothing"}, frame {Time.frameCount}; base {Layer(0)}; whole body {Layer(_full)}; arms {Layer(_armsLayer)}");
+            _hips.localPosition = _kept ? _keptAt : Vector3.zero;
+            _hips.localRotation = _kept ? _keptTurn : Quaternion.identity;
+            Drawn.Lost(_a);
+            return true;
+        }
+
         /// <summary>The turn and shift put on the hips this frame (degrees, m in the world): tests read them.</summary>
         public float TurnAngle { get; private set; }
         public Vector3 TurnShift { get; private set; }
@@ -1282,6 +1314,7 @@ namespace SecondFace.Game.Fighting
         /// </summary>
         public void TurnOntoTheActor()
         {
+            if (PoseLost()) return;
             // (K1 a) the clip's own pose, before any pass: its knees and each ankle's distance from under the hips
             _clipKnees = new Vector2(KneeBend(true), KneeBend(false));
             if (_hips != null && _footL != null && _footR != null)
@@ -1338,7 +1371,9 @@ namespace SecondFace.Game.Fighting
             var from = stance ? _loco : _stanceBase;
             if (info.shortNameHash != from) return;
             var phase = info.loop ? info.normalizedTime - Mathf.Floor(info.normalizedTime) : Mathf.Clamp01(info.normalizedTime);
-            _a.CrossFadeInFixedTime(stance ? _stanceBase : _loco, BaseFade, 0, phase * info.length);
+            // (a state just entered can tell a length of 0 or none at all: begun at its start then, never at a time that is no number)
+            var into = phase * info.length;
+            _a.CrossFadeInFixedTime(stance ? _stanceBase : _loco, BaseFade, 0, into >= 0f && into < 1e4f ? into : 0f);
         }
 
         /// <summary>The base layer's crossfade into and out of <see cref="CombatMotion.StanceBase"/> (s): the fight's

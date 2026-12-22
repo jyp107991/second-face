@@ -13,6 +13,9 @@ using SecondFace.Game.People;
 using SecondFace.Game.Play;
 using SecondFace.Game.World;
 using UnityEngine;
+using UnityEngine.Animations;
+using UnityEngine.Experimental.Animations;
+using UnityEngine.Playables;
 using UnityEngine.TestTools;
 #if UNITY_EDITOR
 using UnityEditor;
@@ -738,6 +741,54 @@ namespace SecondFace.Tests
                 }
             SecondFace.Game.Fighting.Fighter.RecordAnimatorKnees = false;
             Assert.That(wrong, Is.Empty, string.Join("\n", wrong));
+        }
+
+        /// <summary>Over the Animator's own output, the hips at no number.</summary>
+        private struct NoPose : IAnimationJob
+        {
+            public TransformStreamHandle Hips;
+            public void ProcessRootMotion(AnimationStream stream) { }
+            public void ProcessAnimation(AnimationStream stream) => Hips.SetLocalPosition(stream, new Vector3(float.NaN, float.NaN, float.NaN));
+        }
+
+        /// <summary>A frame the Animator hands over with its hips at no number is not drawn so, nothing is solved from it, and the body is as it was
+        /// when the next one comes (<see cref="Fighter.LostPoses"/>: one run had such a frame, as a fight took a body just loaded).</summary>
+        [UnityTest, Timeout(300000)]
+        public IEnumerator APoseThatIsNoneIsNeitherDrawnNorSolvedFrom()
+        {
+            yield return Arena();
+            var refused = new List<string>();
+            void Heard(string s, string trace, LogType type) { if (s.Contains("assign attempt") || s.Contains("Assertion failed") || s.Contains("IndexOutOfRange")) refused.Add(s); }
+            Application.logMessageReceived += Heard;
+            var graph = PlayableGraph.Create("no pose");
+            try
+            {
+                var f = Person(Man, Vector3.zero, "hunting_rifle").Fighter; var a = f.Animator;
+                yield return Wait(2f);
+                var bones = System.Enum.GetValues(typeof(HumanBodyBones)).Cast<HumanBodyBones>().Where(b => b != HumanBodyBones.LastBone).Select(a.GetBoneTransform).Where(t => t != null).ToList();
+                var hips = a.GetBoneTransform(HumanBodyBones.Hips);
+                bool Sound() => bones.All(b => { var p = b.position; var s = p.x + p.y + p.z; return !float.IsNaN(s) && !float.IsInfinity(s); });
+                var stood = hips.localPosition; var lost = Fighter.LostPoses;
+                Assert.That(Sound(), Is.True, "the body before");
+                var output = AnimationPlayableOutput.Create(graph, "no pose", a);
+                output.SetAnimationStreamSource(AnimationStreamSource.PreviousInputs);
+                output.SetSourcePlayable(AnimationScriptPlayable.Create(graph, new NoPose { Hips = a.BindStreamTransform(hips) }));
+                graph.Play();
+                for (var i = 0; i < 10 && Fighter.LostPoses < lost + 3; i++)
+                {
+                    yield return null;   // (between frames: the bones as the last one drew them)
+                    Assert.That(Sound(), Is.True, $"drawn at no number, {Fighter.LostPoses - lost} such pose(s) in");
+                }
+                Assert.That(Fighter.LostPoses, Is.GreaterThanOrEqualTo(lost + 3), "the set-up: the Animator's output at no number");
+                graph.Stop();
+                yield return null; yield return null;
+                var after = Fighter.LostPoses;
+                for (var i = 0; i < 30; i++) { yield return null; Assert.That(Sound(), Is.True, "after it"); }
+                Assert.That(Fighter.LostPoses, Is.EqualTo(after), "its own pose again");
+                Assert.That((hips.localPosition - stood).magnitude, Is.LessThan(0.08f), "the hips where they stood");
+                Assert.That(refused, Is.Empty, string.Join("\n", refused.Distinct()));
+            }
+            finally { Application.logMessageReceived -= Heard; if (graph.IsValid()) graph.Destroy(); }
         }
 
         /// <summary>The fight clips' turn back onto their actors (CombatSet.ClipTurn, docs/COMBAT_ROOT_CAUSE.md 19) comes in with
