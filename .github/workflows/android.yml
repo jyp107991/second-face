@@ -117,6 +117,10 @@ jobs:
 
       # once more, with the Library now warm: on 2026-11-28 the build was lost, 47 minutes in, to Gradle failing to fetch the Android
       # plugin from Google's repository; the second try fails the job if the fault is ours
+      - name: Wait before a second try
+        if: steps.build.outcome == 'failure'
+        run: sleep $((120 + RANDOM % 120))
+
       - name: Build, second try
         if: steps.build.outcome == 'failure'
         uses: game-ci/unity-builder@v4
@@ -306,12 +310,42 @@ jobs:
       - name: Did the tests run at all
         id: ran
         if: always()
-        run: if [ -s test-results/playmode-results.xml ]; then echo "results=yes" >> "$GITHUB_OUTPUT"; fi
+        run: |
+          if [ -s test-results/playmode-results.xml ]; then echo "results=yes" >> "$GITHUB_OUTPUT"; exit 0; fi
+          # (the licence server was still out 25 seconds later when a try followed at once: give it a few minutes, each job its own)
+          sleep $((180 + RANDOM % 120))
 
       - name: Run PlayMode tests, second try
         uses: game-ci/unity-test-runner@v4
         id: again
         if: steps.tests.outcome == 'failure' && steps.ran.outputs.results == ''
+        continue-on-error: true
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: unity
+          testMode: playmode
+          # No quotes: GameCI passes them through literally, and a category of "!Heavy" (quotes included) matches
+          # nothing, so Unity ran 0 tests and reported success (run 40663317991). Heavy captures run in the
+          # session's editor (BUILD_PLAN §7.0).
+          customParameters: ${{ (inputs.heavy && inputs.filter) && ' ' || '-testCategory !Heavy' }} -testFilter ${{ matrix.slice.filter }}
+          artifactsPath: test-results
+          githubToken: ${{ secrets.GITHUB_TOKEN }}
+          checkName: Unity tests (${{ matrix.slice.name }})
+
+      - name: Did the second try run
+        id: ran2
+        if: always() && steps.again.outcome == 'failure'
+        run: |
+          if [ -s test-results/playmode-results.xml ]; then echo "results=yes" >> "$GITHUB_OUTPUT"; exit 0; fi
+          sleep $((600 + RANDOM % 300))
+
+      - name: Run PlayMode tests, third try
+        uses: game-ci/unity-test-runner@v4
+        id: last
+        if: steps.again.outcome == 'failure' && steps.ran2.outputs.results == ''
         continue-on-error: true
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
@@ -348,7 +382,7 @@ jobs:
           done
 
       - name: Fail if a test failed
-        if: always() && (steps.again.outcome == 'failure' || (steps.tests.outcome == 'failure' && steps.again.outcome != 'success'))
+        if: always() && steps.last.outcome != 'success' && steps.again.outcome != 'success' && steps.tests.outcome != 'success'
         run: |
           grep -o '<test-case [^>]*result="Failed"[^>]*' test-results/playmode-results.xml | sed 's/.*fullname="\([^"]*\)".*/failed: \1/' || true
           exit 1
