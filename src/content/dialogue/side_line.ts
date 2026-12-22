@@ -336,7 +336,7 @@ export const LINE_LAYS: Lay[] = [
         options: [back()],
       },
       sq_wait: {
-        text: `Nuno Batista puts down his cloth. "A hundred and twenty is my roof," he says. He looks up at it. You can both see the sky, in one place. "What does old Gerrit have in?" Eleven Tolls, you say. He breathes out through his moustache for a long time. "My mother ran this bar the winter of sixty-one," says Nuno. "The guild men sat in that window and told her how sorry they were. All right. 'All right.' Same as Gerrit, to the Toll. But she's to stop having the bun."`,
+        text: `Nuno Batista puts down his cloth. "A hundred and twenty is my roof," he says. He looks up at it. You can both see the sky, in one place. "What does old Gerrit have in?" Eleven Tolls, you say. He breathes out through his moustache for a long time. "My mother ran this bar the winter of sixty-one," says Nuno. "The guild men sat in that window and told her how sorry they were. All right. All right. Same as Gerrit, to the Toll. But she's to stop having the bun."`,
         again: `"She's to stop having the bun."`,
         effects: [{ learn: 'sq_sh_nuno_waits' }],
         options: [back()],

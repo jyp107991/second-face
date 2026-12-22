@@ -53,7 +53,7 @@ const d_sq_iskra: DialogueDef = {
       text: `"Nine weeks," she says. "The pay wagon comes the first of the month, and it hasn't. And it hasn't. Iskra Dane, corporal of the gate; I'm owed sixty-three Tolls, I've got it written on the wall by my cot." She jerks her chin at the booth. "Now I'll tell you the good bit. In there, under the clerk, there's a box. That's the takings. That's everything that's come through this gate since the autumn, and it's four thousand Tolls. It's got to go to Ninebridge, on the wagon. The one that doesn't come." She lets you have a moment to enjoy it. "So I stand here," says Corporal Dane, "with a rifle, all night long, keeping it safe from anybody who's hungry."`,
       again: `"Safe from anybody who's hungry."`,
       interject: [
-        { companion: ODILE, text: `"Oh, that is very fine," says Odile softly. "One would not dare to put it in a play. They are starving to death on top of their own wages, out of 'respect for the filing'." She has taken her glasses off, to see it better.`, effects: [A(ODILE, 3)] },
+        { companion: ODILE, text: `"Oh, that is very fine," says Odile softly. "One would not dare to put it in a play. They are starving to death on top of their own wages, out of respect for the filing." She has taken her glasses off, to see it better.`, effects: [A(ODILE, 3)] },
         { companion: WREN, text: `Wren has not come under the wall. She is out in the road, where she can see all three of the ones on top. "They used to shoot at the girl from up there," she says. "They were fatter."`, effects: [A(WREN, 1)] },
       ],
       options: [
@@ -102,7 +102,7 @@ const d_sq_iskra: DialogueDef = {
       ],
     },
     door_no: {
-      text: `"It's not 'pay day'," says the boy's voice, and cracks. The corporal says his name, sharply. It is all going to happen in the next second or two. It has got that look.`,
+      text: `"It's not pay day," says the boy's voice, and cracks. The corporal says his name, sharply. It is all going to happen in the next second or two. It has got that look.`,
       again: `It has got that look.`,
       options: [
         { id: 'iskra.no.fight', text: `(Don't move out of the door.)`, effects: FOUGHT, exit: true },
@@ -110,7 +110,7 @@ const d_sq_iskra: DialogueDef = {
       ],
     },
     door_talk: {
-      text: `Nobody breathes. Then from under the desk there comes a small, dry, furious voice. "In 'alphabetical order'," it says. And there he is, Emmett Sayle, in his nightshirt, with a pen; and he has put the box on the counter, and he is ruling a line. "Achterman. Dane. Then Ferreira. And I'll want a signature." It takes them a moment. They do, in the end, get into a line. They put their boots on first. It is so quiet in there that you can hear the nib. Outside, in the yard, Sergeant Brecht has been standing in her stockinged feet, with a shotgun, for some considerable time. "Is there room on the end of that?" she says.`,
+      text: `Nobody breathes. Then from under the desk there comes a small, dry, furious voice. "In alphabetical order," it says. And there he is, Emmett Sayle, in his nightshirt, with a pen; and he has put the box on the counter, and he is ruling a line. "Achterman. Dane. Then Ferreira. And I'll want a signature." It takes them a moment. They do, in the end, get into a line. They put their boots on first. It is so quiet in there that you can hear the nib. Outside, in the yard, Sergeant Brecht has been standing in her stockinged feet, with a shotgun, for some considerable time. "Is there room on the end of that?" she says.`,
       again: `"I'll want a signature."`,
       effects: [{ learn: 'sq_box_open' }, { xp: 80 }],
       interject: [
@@ -269,7 +269,7 @@ const d_sq_wall: DialogueDef = {
       again: `"It's only that my hands go."`,
       options: [{ text: 'Go and lie down, Milo.', exit: true }],
     },
-    theirs: { text: `"I've had 'nine nights'," Milo Ferreira tells you, before you can say good morning. He looks about fourteen. "I had a door. I shut it. Then I'd open it, to have another go at shutting it." He leans on his rifle, looking down the road with real pleasure. "I voted for the geese," he says. "They're to be free. It's posted."`, again: `"I voted for the geese."`, options: [bye] },
+    theirs: { text: `"I've had nine nights," Milo Ferreira tells you, before you can say good morning. He looks about fourteen. "I had a door. I shut it. Then I'd open it, to have another go at shutting it." He leans on his rifle, looking down the road with real pleasure. "I voted for the geese," he says. "They're to be free. It's posted."`, again: `"I voted for the geese."`, options: [bye] },
     order: { text: `"Eighty-one," says Milo Ferreira. He has it in his boot. He keeps moving his foot to feel it. "My aunt says that it was all in a letter, it had just got lost. I said, 'What's he crying for, then?' And she said, 'Hay fever.'"`, again: `"Hay fever."`, options: [bye] },
     burnt: { text: `He is asleep with his eyes open. The strokes on the wall by his shoulder have gone round the corner. "Any word?" he says, without waking up.`, again: `"Any word?"`, options: [{ text: '(Let him sleep.)', exit: true }] },
   },
@@ -322,7 +322,7 @@ const d_sq_fire: DialogueDef = {
   nodes: {
     done: { text: `The fire, in the middle of the ring.`, again: `The fire, in the middle of the ring.`, options: [leave] },
     mare: {
-      text: `You do it as the sky goes grey, you and Mirren Tarrow, with sacking round the buckles. The old mare has never gone in the lead shafts in her life. She stands there between them and thinks about it, and breathes on Mirren's neck. When it is light Sefa Oduya comes out to the front of the line with her stick, as she has each fourth morning for thirty years, and looks out over nine miles of white pan with not a mark on it. You see her not know. It is only a second: a kind of widening. Then the mare lets out a sigh, and leans, and the lead wagon's wheels come up out of the grass; and she walks off, a little to the left of where you would have gone. "There," says Sefa. She has set off after her. "What are you all standing about for? 'North, under the orchard!'"`,
+      text: `You do it as the sky goes grey, you and Mirren Tarrow, with sacking round the buckles. The old mare has never gone in the lead shafts in her life. She stands there between them and thinks about it, and breathes on Mirren's neck. When it is light Sefa Oduya comes out to the front of the line with her stick, as she has each fourth morning for thirty years, and looks out over nine miles of white pan with not a mark on it. You see her not know. It is only a second: a kind of widening. Then the mare lets out a sigh, and leans, and the lead wagon's wheels come up out of the grass; and she walks off, a little to the left of where you would have gone. "There," says Sefa. She has set off after her. "What are you all standing about for? North, under the orchard!"`,
       again: `A little to the left of where you would have gone.`,
       effects: [{ until: 6 }, ...LED],
       interject: [
@@ -442,7 +442,7 @@ export const SALLOW_LAYS: Lay[] = [
       },
     },
     says: [
-      { at: 'again', if: P('theirs'), text: `The half-moon has gone from the front of the desk, and there is a pale place where it was. "Name, cargo, destination," says Emmett Sayle, and then he stops with his pen in the air. "I don't believe that we need the cargo," he says. "It was never any of our business. Do you know, I've written it down for 'eleven years'."` },
+      { at: 'again', if: P('theirs'), text: `The half-moon has gone from the front of the desk, and there is a pale place where it was. "Name, cargo, destination," says Emmett Sayle, and then he stops with his pen in the air. "I don't believe that we need the cargo," he says. "It was never any of our business. Do you know, I've written it down for eleven years."` },
       { at: 'again', if: P('order'), text: `"As before. Stamps, contracts, complaints." He looks as though he has slept. There is a letter in a frame over the desk, under glass, with a seal. "I had an acknowledgement," says Emmett Sayle, very low. "From Ninebridge. 'Our order of the ninth is noted.' They must have looked it up." He is struggling with his face. "They think they wrote it."` },
       { at: 'again', if: P('burnt'), text: `"As before," says Emmett Sayle. There is a carbon on his desk. It is the tenth. You can read it upside down. 'I have the honour to draw your attention.' He sees you looking. "They like to see me writing," he says.` },
       { at: 'again', if: P('fight'), text: `He has three pay-books open in front of him, and is ruling a line across the bottom of each. "Sixty-three," says Emmett Sayle. "Seventy. Eighty-one." The box is under the desk. It is still sealed. "It's all there," he says to you, in a dreadful voice. "Every cent."` },

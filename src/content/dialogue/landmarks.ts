@@ -10,7 +10,7 @@ const bye = { text: 'That\'s all.', exit: true };
 
 export const d_wp_marit: DialogueDef = {
   id: 'd_wp_marit', owner: 'npc_wp_01',
-  start: [{ if: { flag: 'wp_marit_fight' }, node: 'hostile' }, { if: { flag: 'wp_marit_met' }, node: 'again' }, { node: 'intro' }],
+  start: [{ if: { flag: 'wp_marit_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
       text: 'A woman with a burn down one side of her face and a coil of green wire over her shoulder, halfway up the last tower with a pair of cutters. She looks down at you the way the towers do. "Copper\'s mine. Say what you\'re here for from down there; I\'m not coming down for a face."',
@@ -41,7 +41,6 @@ export const d_wp_marit: DialogueDef = {
     wheel: { text: '"Forty-one wagons and a woman called Sefa who could sell sand to the pan. They camp east, in the lee of the hill, a week at a time, and they buy my copper and sell me back the horseshoes it came from." She almost smiles. "Go with something to trade. Go without the guild\'s paper. And don\'t touch the horses."', effects: [{ learn: 'wheel_sefa' }, { learn: 'wheel_near_windpumps' }, { lead: 'l_wheel_where' }], options: [{ text: 'Noted.', next: 'again' }] },
     copper: { text: '"The Wheel, for the shoes. And a man at Tollhouse 9 who doesn\'t write it down, for Tolls, and he sends it east, and east of that I don\'t ask." She winds the coil tighter. "Someone\'s building motors. Someone always is."', effects: [{ learn: 'copper_goes_east' }, { lead: 'l_copper_east' }], options: [{ text: 'Noted.', next: 'again' }] },
     kite: { text: 'She stops cutting. "South. On the white. I saw it come down." She comes down the tower after all, slowly. "It sat two days and then it went up again, and where it sat there\'s a truck now that wasn\'t there before, and I don\'t go near it, and nor does the game." She points, south and west, across the pan.', effects: [{ learn: 'loc_lm_sallow_01' }, { lead: 'l_kite_on_the_pan' }, { xp: 30 }], options: [{ text: 'Noted.', next: 'again' }] },
-    hostile: { text: 'She is behind the tower with the zip gun.', again: 'Still behind the tower. The zip gun is still on you.', options: [{ text: '(Fight.)', exit: true }] },
   },
 };
 

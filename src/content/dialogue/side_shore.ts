@@ -583,7 +583,7 @@ export const SHORE_LAYS: Lay[] = [
     },
     says: [
       { at: 'again', if: E('turned'), text: `"There's a parcel comes on the tanker now," Rosa says, pouring. She does not look at the shelf where it is. "Slates. A child's writing. Last week it had old Dunmore down as fit, two trays of bread a day, and we buried him in the autumn. Maren took it up to the Window and read it out to them." She smiles, slowly. "They went white. They think it's one of theirs that's talking."` },
-      { at: 'again', if: ANY(E('dark'), E('returned')), text: `"See that?" says Rosa. The bar has gone quiet. In the corner by the stove a small black boy with his boots off the floor is looking at the clock. It is ten to six. His lips move. Then he gets on with his soup. "Every night," says Rosa. "I turn the pump off for it."` },
+      { at: 'again', if: ANY(E('dark'), E('returned')), text: `"See that?" says Rosa. The bar has gone quiet. In the corner by the stove a small boy, black with coal to the eyes, with his boots off the floor, is looking at the clock. It is ten to six. His lips move. Then he gets on with his soup. "Every night," says Rosa. "I turn the pump off for it."` },
     ],
   },
 ];

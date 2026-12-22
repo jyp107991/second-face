@@ -346,7 +346,7 @@ const d_sq_change: DialogueDef = {
         { news: { tag: 'a3_forty', text: 'there\'s people from the quays turning up all along the road with a tram ticket, punched, and a card that says what they can do', valence: 16, size: 5, at: 'shale' } }, { memory: { npc: 'npc_sq_19', tag: 'let_them_get_off', valence: 40, strength: 95 } }),
       interject: [
         { companion: WREN, text: `Wren knows every one of the places. She has gone along the wagons saying things into people's ears: which well, which dog, who to ask for and who not to. "Fair," she says, when you look at her. "The girl had to find out by getting bitten."`, effects: [A(WREN, 8)] },
-        { companion: TAMSIN, text: `"Nobody told them," says Tamsin. "Did you see? She just said what there 'was'." She lets a long breath go. "If she'd opened the door and just read out what there was. I bet that half of us would have stopped in anyway."`, effects: [A(TAMSIN, 9)] },
+        { companion: TAMSIN, text: `"Nobody told them," says Tamsin. "Did you see? She just said what there was." She lets a long breath go. "If she'd opened the door and just read out what there was. I bet that half of us would have stopped in anyway."`, effects: [A(TAMSIN, 9)] },
         { companion: ASH, text: `"That's a good seed-bed, a road," says Ash. "You'll see them come up all the way along it."`, effects: [A(ASH, 6)] },
         { companion: ILYA, text: `Ilya does not like it. He watches each wagon till it is out of sight, and then he watches where it was. "Forty places to look," he says. But he had lifted the birdcage up himself.`, effects: [A(ILYA, 1)] },
       ],

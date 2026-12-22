@@ -248,7 +248,7 @@ const d_sq_halvard: DialogueDef = {
       options: [back('faced', '(Give him a moment.)')],
     },
     owe: {
-      text: `"Then I've poisoned eleven houses with a smile on, and they've no wood." He counts it out for you, because he has evidently counted it often. "Eleven cords a month, November to March. The mill has fifty-five, dry, under the west shed, and it's all promised to the guild's tugs. If I say what the boards are, the Row stops burning them 'that night'. And it's four below. So every morning I thought: when it's warmer I'll tell them." He looks at the shut saw. "And then it was warmer, and they were better."`,
+      text: `"Then I've poisoned eleven houses with a smile on, and they've no wood." He counts it out for you, because he has evidently counted it often. "Eleven cords a month, November to March. The mill has fifty-five, dry, under the west shed, and it's all promised to the guild's tugs. If I say what the boards are, the Row stops burning them that night. And it's four below. So every morning I thought: when it's warmer I'll tell them." He looks at the shut saw. "And then it was warmer, and they were better."`,
       again: `"When it's warmer, I'll tell them."`,
       effects: [{ learn: 'sq_cord_owed' }],
       options: [back('faced', 'And round it went.')],
@@ -578,7 +578,10 @@ const d_sq_verdict: DialogueDef = {
       options: [back('sit', '(Take the rope back.)')],
     },
     drink: {
-      text: `You say it. Pryce blots the page before you have quite finished. "The river has heard," he says, and Magda Kowal says the same, looking at you as if you had tracked something in, and Bao Tran opens his mouth, and shuts it, and says it too. It is Keren you watch. If you told her, she keeps her face as still as she promised, and only you can see what it is costing. If you did not, you see it land. "He was thirsty," she says to the three of them, loudly. "Put that. Put, he was thirsty."`,
+      text: [
+        { if: KN('sq_keren_told'), text: `You say it. Pryce blots the page before you have quite finished. "The river has heard," he says, and Magda Kowal says the same, looking at you as if you had tracked something in, and Bao Tran opens his mouth, and shuts it, and says it too. It is Keren you watch. She keeps her face as still as she promised, and only you can see what it is costing. "He was thirsty," she says to the three of them, loudly. "Put that. Put, he was thirsty."` },
+        { text: `You say it. Pryce blots the page before you have quite finished. "The river has heard," he says, and Magda Kowal says the same, looking at you as if you had tracked something in, and Bao Tran opens his mouth, and shuts it, and says it too. It is Keren you watch. You see it land. "He was thirsty," she says to the three of them, loudly. "Put that. Put, he was thirsty."` },
+      ],
       again: `"Put, he was thirsty."`,
       interject: [
         { companion: NINE, text: `Nine does not speak until you are on the quay. "A false entry," it says. "Clause 40. I keep a file of such entries." Its cracked lens turns toward the hall, and the dark gap in the back of it, and then, with great precision, away. "I find that I have mislaid the number under which this one would be filed."`, effects: [A(NINE, 5)] },
@@ -639,7 +642,7 @@ export const WET_LAYS: Lay[] = [
     options: [ask('sq.dorit', 'Marthe Rosvold wants to know who eats at your tables.', 'sq_table', Q(ROW, 'sick'))],
     nodes: {
       sq_table: {
-        text: `"Everybody." Dorit counts with the spoon. "Ridge, Bottoms, boom, the Row, sixty mouths a night out of three pots. If it was my pots I'd have sixty with bad feet, and I've got forty, and I'll tell you a thing I haven't told Marthe because she'd want to draw it." She lowers her voice. "The four Row lads who sleep here, over the winter, on my floor, because they've quarrelled with their wives? 'They got better.' I thought it was my cooking. I was going to put it on a sign."`,
+        text: `"Everybody." Dorit counts with the spoon. "Ridge, Bottoms, boom, the Row, sixty mouths a night out of three pots. If it was my pots I'd have sixty with bad feet, and I've got forty, and I'll tell you a thing I haven't told Marthe because she'd want to draw it." She lowers her voice. "The four Row lads who sleep here, over the winter, on my floor, because they've quarrelled with their wives? They got better. I thought it was my cooking. I was going to put it on a sign."`,
         again: `"I was going to put it on a sign."`,
         effects: [{ learn: 'sq_same_table' }],
         options: [ask('sq.dorit.burn', 'What do you burn in that range?', 'sq_range'), back()],

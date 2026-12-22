@@ -84,7 +84,7 @@ const d_sq_sabela: DialogueDef = {
       text: [
         { if: ALL(R('school'), NOT(KN('sq_parveen_yes'))), text: `Sabela Quintero is on her bunk with a card held up to the lamp, moving her lips. She has a shadow under each eye, and somebody has given her a pointer. "H," she says to you. "We're doing it tomorrow. So I'm doing it tonight." She turns the card round. It is a horse. "Ion asked me what comes after Z," says Sabela. "I said that I'd let him know."` },
         { if: R('school'), text: `Sabela is on her bunk with her feet up. It is so quiet in the west room that you can hear the stove. "They're in lessons," she says, in a whisper, as if it might break. She has a card in her hand with a picture on it. "I go in at the back. I'm the oldest by twenty years. We've got to H." She turns it round to show you. It is a horse. "I've seen one of those," says Sabela.` },
-        { if: R('rose'), text: `"I'm Edith Yarrow," says Sabela. "I'm nine. I've a weak chest." She has gained half a stone. "Radu's Timothy Boyce. It 'told him off' on Monday, for his nails." She laughs until she has to hold on to the bunk; and then she wipes her eyes, and looks along the row of cots. "Four of us are down to leave in July," she says. "We'll have turned eleven. It's got it all in the book."` },
+        { if: R('rose'), text: `"I'm Edith Yarrow," says Sabela. "I'm nine. I've a weak chest." She has gained half a stone. "Radu's Timothy Boyce. It told him off on Monday, for his nails." She laughs until she has to hold on to the bunk; and then she wipes her eyes, and looks along the row of cots. "Four of us are down to leave in July," she says. "We'll have turned eleven. It's got it all in the book."` },
         { text: `Sabela has a wall of silver packets round her bunk, and counts them when she thinks you are not looking. "Three thousand and nine," she says. "I've told Tolly it's gone on its holidays. He goes and stands there, anyway. At ten to twelve." She turns a packet over. "He says 'present'. You know. In case."` },
       ],
       again: `Sabela, in the west room.`,
@@ -120,7 +120,7 @@ const d_sq_tolly: DialogueDef = {
       effects: [{ learn: 'sq_six_roses' }],
       options: [go('caught', '(Think about that.)')],
     },
-    after: { text: `The colander is hanging on a coat peg in the hall. There is a label over the peg, freshly typed: TOLLY. Under it, on a faded one that nobody has taken down, it says ROSE ABBOTT. Tolly comes past at a walk, very fast, because you are not allowed to run. "I'm 'milk monitor'," he says, not stopping.`, again: `"I'm milk monitor."`, options: [leave] },
+    after: { text: `The colander is hanging on a coat peg in the hall. There is a label over the peg, freshly typed: TOLLY. Under it, on a faded one that nobody has taken down, it says ROSE ABBOTT. Tolly comes past at a walk, very fast, because you are not allowed to run. "I'm milk monitor," he says, not stopping.`, again: `"I'm milk monitor."`, options: [leave] },
     after_else: { text: [{ if: R('rose'), text: `Tolly has his toes on the line. Behind him, in twos, holding hands, are thirty others, and most of them have beards. "No talking," Tolly says to the sky-watcher, severely.` }, { text: `Tolly is standing in front of the shutter. It is open, and behind it there is a dark place with shelves in it. His toes are on the line. "Present, Miss," he says. He waits for a bit. Then he goes and washes his hands.` }], again: `Tolly, with his toes on the line.`, options: [leave] },
   },
 };
@@ -204,7 +204,7 @@ const d_sq_office: DialogueDef = {
       again: `"Think first whether you need to."`,
       interject: [
         { companion: NINE, text: `"I should report that," says Nine, after a time. "A false entry, knowingly made, forty-one times." It has lowered its lens to the grille. "I once refused a man his own name because a register said that he was dead. He was standing where you are. The entry was entirely correct." It waits. "I believe, Office, that yours is the better book."`, effects: [A(NINE, 10), { learn: 'sq_nine_register' }] },
-        { companion: KES, text: `"She's 'lying to herself'," Kes says, awed. "She's not meant to be able to do that. That's not a — obviously that's not a feature."`, effects: [A(KES, 3)] },
+        { companion: KES, text: `"She's lying to herself," Kes says, awed. "She's not meant to be able to do that. That's not a — obviously that's not a feature."`, effects: [A(KES, 3)] },
       ],
       options: [back('hub', '(Think about it.)')],
     },
@@ -334,7 +334,7 @@ const d_sq_office: DialogueDef = {
       options: [{ text: '(Pack up.)', exit: true }],
     },
     after_school: { text: `"This is the office," says the grille. Behind it you can hear nine voices, more or less together, saying the seven times table, and one that is a good deal older, half a beat behind. "Visitors are asked to lower their voices," says the office. She is very happy. You can hear it. "Will you be staying to dinner?"`, again: `"Will you be staying to dinner?"`, options: [leave] },
-    after_rose: { text: `"This is the office. Attendance, 'one hundred per cent'," says the grille, and you can hear that she says it to everyone. "I do have a letter here for the parents. It is about nails."`, again: `"It is about nails."`, options: [leave] },
+    after_rose: { text: `"This is the office. Attendance, one hundred per cent," says the grille, and you can hear that she says it to everyone. "I do have a letter here for the parents. It is about nails."`, again: `"It is about nails."`, options: [leave] },
     after_store: { text: [{ if: KN('sq_truth_told'), text: `The shutter is up. Behind it is a long dark room with nothing on the shelves, swept clean; you do not know who by. The brass grille has been polished. There is a pair of child's gloves on the pipe. You can stand here as long as you like.` }, { text: `The shutter hangs by one runner, and behind it is a dark room with shelves in it. The brass grille has been polished. There is a pair of child's gloves on the pipe. You can stand here as long as you like.` }], again: `A pair of gloves, on the pipe.`, options: [leave] },
   },
 };
@@ -453,7 +453,7 @@ const d_sq_garnet: DialogueDef = {
       effects: BILL,
       interject: [
         { companion: NINE, text: `"Case the last," says Nine, "in the matter of Ilie, and of 0417-L. Judgment for the hound." It has bent down so as to look the other machine in the lens. "I should like to know what it does instead. I should like to know that very much. I do not propose to open it."`, effects: [A(NINE, 10)] },
-        { companion: ODILE, text: `"I have ruined four hundred families with clauses like that," Odile says, walking back through the gate beside you. Her eyes are extremely bright. "They 'work the other way as well!' Nobody ever told me! They work in both directions!"`, effects: [A(ODILE, 10)] },
+        { companion: ODILE, text: `"I have ruined four hundred families with clauses like that," Odile says, walking back through the gate beside you. Her eyes are extremely bright. "They work the other way as well! Nobody ever told me! They work in both directions!"`, effects: [A(ODILE, 10)] },
       ],
       options: [go('bill_after', '(Take her in to the yard.)')],
     },

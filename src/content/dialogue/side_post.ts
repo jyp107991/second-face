@@ -209,11 +209,11 @@ export const POST_LAYS: Lay[] = [
         options: [back('intro')],
       },
       sq_hers: {
-        text: `She knows the hand from across the counter. She wipes her fingers, one after another, on her shirt. "It's not got a cover," says Ruth. "No," you say. She reads it standing up, with her lips moving. You watch a wagon being loaded. When you look round she has gone back to the start. "'It isn't on the way to anywhere,'" says Ruth Avel. "It 'isn't'. I used to tell him that!" She's laughing; she has got the back of her hand pressed against her mouth. "I could see the lamp from there, he says. I'd have been doing the feed bills. I'd have been sat here, doing the feed bills." She folds it up along its creases and puts it inside her shirt. It isn't a minute before she has it out again.`,
+        text: `She knows the hand from across the counter. She wipes her fingers, one after another, on her shirt. "It's not got a cover," says Ruth. "No," you say. She reads it standing up, with her lips moving. You watch a wagon being loaded. When you look round she has gone back to the start. "'It isn't on the way to anywhere,'" says Ruth Avel. "It isn't. I used to tell him that!" She's laughing; she has got the back of her hand pressed against her mouth. "I could see the lamp from there, he says. I'd have been doing the feed bills. I'd have been sat here, doing the feed bills." She folds it up along its creases and puts it inside her shirt. It isn't a minute before she has it out again.`,
         again: `"It isn't. I used to tell him that!"`,
         effects: [{ learn: 'sq_gave_last' }, { memory: { npc: 'npc_sh_13', tag: 'gave_her_hers', valence: 40, strength: 95 } }],
         interject: [
-          { companion: WREN, text: `"He'd put a biscuit down for the girl," says Wren, to the floor. "On the west road. He'd say, 'Good evening, bush.'" Ruth Avel stares at her. "So 'that's' where they were going," says Ruth.`, effects: [A(WREN, 7)] },
+          { companion: WREN, text: `"He'd put a biscuit down for the girl," says Wren, to the floor. "On the west road. He'd say, 'Good evening, bush.'" Ruth Avel stares at her. "So that's where they were going," says Ruth.`, effects: [A(WREN, 7)] },
         ],
         options: [back('intro', '(Give her a minute.)')],
       },
