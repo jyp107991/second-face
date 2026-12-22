@@ -1209,7 +1209,7 @@ namespace SecondFace.Game.Play
         {
             var ui = UIService.Instance;
             // someone else's (P6.3): whose it is, who is watching as it opens; what is taken from it is a theft, seen or not
-            var model = new LootModel { Name = o.Name, Container = o.Inv, Pc = Game.Pc };
+            var model = new LootModel { Name = o.Name, Container = o.Inv, Pc = Game.Pc, Done = Took(Game) };
             var owner = Owners.Now(Game, map, thing.Id, OwnersOf(map));
             if (owner != null)
             {
@@ -1228,6 +1228,16 @@ namespace SecondFace.Game.Play
             Loot = ui.Open(new LootScreen(model));
             return Loot;
         }
+
+        /// <summary>What was taken may be what a quest was waiting for: the quests and the people brought up to date as the screen closes
+        /// (they stood still till the next word with somebody). Not when it closed because the game it was open in was left.</summary>
+        private System.Action Took(GameState g) => () =>
+        {
+            if (Game != g) return;
+            Quests.Update();
+            if (Party != null) Party.Sync();
+            if (People != null) People.Refresh();
+        };
 
         private readonly System.Collections.Generic.Dictionary<string, System.Collections.Generic.Dictionary<string, string>> _owners = new();
 
@@ -1254,7 +1264,7 @@ namespace SecondFace.Game.Play
             Loot = ui.Open(new LootScreen(new LootModel
             {
                 Name = Strings.Get("ground.title"), Container = inv, Pc = Game.Pc,
-                Done = () => { if (Piles != null) Piles.Sync(Game); },
+                Done = () => { if (Piles != null) Piles.Sync(Game); Took(Game)(); },
             }));
             return Loot;
         }
@@ -1695,16 +1705,13 @@ namespace SecondFace.Game.Play
                 _ruin = null;
             }
             var cell = Cell(at);
-            foreach (var p in layout.Places.Values)
-            {
-                if (p.Centre == null || p.Size == null || !(cell != null ? cell.Place == p.Id : p.Contains(at.x, at.z, 4f))) continue;
-                if (Core.Quest.Ruins.Site(p.Id) != null) _ruin = p.Id;
-                var changed = Core.World.Here.Enter(Game, p.Id, cell?.Map);
-                if (!Game.World.KnownLocations.Contains(p.Id)) { Game.World.KnownLocations.Add(p.Id); changed = true; }
-                changed |= cell != null ? Discoveries.Visit(Game, Quests, cell.Map) : Discoveries.Visit(Game, Quests, p.Map, p.Id);
-                if (changed) { Quests.Update(); Party?.Sync(); People?.Refresh(); }
-                return;
-            }
+            var p = cell != null ? layout.Places.TryGetValue(cell.Place, out var holds) ? holds : null : layout.PlaceAt(at.x, at.z, 4f);
+            if (p == null) return;
+            if (Core.Quest.Ruins.Site(p.Id) != null) _ruin = p.Id;
+            var changed = Core.World.Here.Enter(Game, p.Id, cell?.Map);
+            if (!Game.World.KnownLocations.Contains(p.Id)) { Game.World.KnownLocations.Add(p.Id); changed = true; }
+            changed |= cell != null ? Discoveries.Visit(Game, Quests, cell.Map) : Discoveries.Visit(Game, Quests, p.Map, p.Id);
+            if (changed) { Quests.Update(); Party?.Sync(); People?.Refresh(); }
         }
 
         /// <summary>Hands the camera to someone else (the measuring tour) or takes it back.</summary>

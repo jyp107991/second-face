@@ -286,7 +286,7 @@ namespace SecondFace.Tests
         private string _last, _post;
         /// <summary>Conversations that took one somewhere else.</summary>
         private readonly HashSet<string> _away = new();
-        private bool Stands(NpcPlacement p) => !(Dead(p.Id ?? p.Def) || Dead(p.Def) || !Logic.Test(p.If, G) || G.World.Party.Contains(p.Def));
+        public bool Stands(NpcPlacement p) => !(Dead(p.Id ?? p.Def) || Dead(p.Def) || !Logic.Test(p.If, G) || G.World.Party.Contains(p.Def));
         private bool Dead(string id) => G.Npcs.TryGetValue(id, out var s) && s.Dead == true;
 
         /// <summary>Talks to someone until they have nothing new to say (a few goes at most in a visit).</summary>

@@ -116,10 +116,15 @@ namespace SecondFace.Tests
             var prt = new RenderTexture(width, height, 24, RenderTextureFormat.ARGB32);
             prt.Create();
             var was = ui.Panel.targetTexture;
-            ui.Panel.targetTexture = prt;
-            for (var i = 0; i < 3; i++) yield return null;
-            var over = Read(prt);
-            ui.Panel.targetTexture = was;
+            Texture2D over;
+            // (given up on halfway it must not leave the interface drawn into the texture in every frame after)
+            try
+            {
+                ui.Panel.targetTexture = prt;
+                for (var i = 0; i < 3; i++) yield return null;
+                over = Read(prt);
+            }
+            finally { ui.Panel.targetTexture = was; }
             var a = world.GetPixels32(); var b = over.GetPixels32();
             for (var i = 0; i < a.Length; i++)
             {

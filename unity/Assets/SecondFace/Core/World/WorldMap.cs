@@ -222,6 +222,21 @@ namespace SecondFace.Core.World
             };
         }
 
+        /// <summary>The place somebody stands in: the one whose ground it is, and only where it is nobody's the nearest within
+        /// <paramref name="margin"/> metres (null: none). Between two places side by side the margins lie over each other's ground.</summary>
+        public PlaceInfo PlaceAt(float x, float z, float margin = 0f)
+        {
+            PlaceInfo best = null; var least = float.MaxValue;
+            foreach (var p in Places.Values)
+            {
+                if (p.Centre == null || p.Size == null) continue;
+                var off = Math.Max(Math.Abs(x - p.Centre[0]) - p.Size[0] / 2, Math.Abs(z - p.Centre[1]) - p.Size[1] / 2);
+                if (off <= 0f) return p;
+                if (off <= margin && off < least) { least = off; best = p; }
+            }
+            return best;
+        }
+
         /// <summary>The places whose footprint, widened by <paramref name="margin"/>, overlaps a chunk.</summary>
         public IEnumerable<PlaceInfo> PlacesIn(int cx, int cz, float margin = 24f)
         {

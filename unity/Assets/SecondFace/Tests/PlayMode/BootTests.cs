@@ -616,6 +616,14 @@ namespace SecondFace.Tests
             for (var i = 0; i < 2; i++) yield return null;
             Assert.That(walk.Conversation.IsOpen, Is.True);
             boot.UI.CloseAll();
+            // what is taken moves on the quest that waits for it, as the screen closes and not at the next word with somebody
+            walk.Quests.QuestStart("q_a2_cistern4");
+            Assert.That(walk.Game.World.Quests["q_a2_cistern4"].Stage, Is.EqualTo("sump"));
+            var found = walk.OpenContainer(crate, "shale", map);
+            SecondFace.Core.Inventory.Inv.AddItem(walk.Game.Containers["shale/water_crate"], SecondFace.Core.Inventory.Inv.MakeItem("k_c4_order"));
+            found.TakeAll();
+            found.Close();
+            Assert.That(walk.Game.World.Quests["q_a2_cistern4"].Stage, Is.EqualTo("proof"), "the quest knows of it");
         }
 
         /// <summary>P6.1: the town's fires are somewhere to camp: the walker goes to one, the camp's page opens and a rest

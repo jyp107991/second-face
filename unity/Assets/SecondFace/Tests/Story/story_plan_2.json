@@ -27,7 +27,7 @@
 {"Kind":"talk","Map":"shale","Id":"npc_sh_05","Tree":"d_sh_calla","Minutes":-1.0,"Said":["d_sh_calla.intro.0","calla.orchard","d_sh_calla.orchard.0","calla.heal","d_sh_calla.heal.0","calla.trade"]},
 {"Kind":"talk","Map":"shale","Id":"npc_sh_05","Tree":"d_sh_calla","Minutes":-1.0,"Said":["d_sh_calla.again.0","calla.help","d_sh_calla.help.0","calla.choir","d_sh_calla.choir.0","calla.sigil","d_sh_calla.sigil.0","d_sh_calla.sigil2.0","d_sh_calla.menu.10"]},
 {"Kind":"talk","Map":"shale","Id":"npc_sh_04","Tree":"d_sh_pike","Minutes":-1.0,"Said":["pike.stranger.again","d_sh_pike.stranger.2","pike.fire","d_sh_pike.fire.0","pike.stranger","pike.stranger.haggle","d_sh_pike.stranger_no.0","pike.stranger.pay","d_sh_pike.stranger_tell.0","d_sh_pike.reported.0","pike.who","d_sh_pike.who.0","d_sh_pike.intro.0"]},
-{"Kind":"step","Map":"tollhouse","Id":"gate","Minutes":-1.0,"Then":[
+{"Kind":"step","Map":"tollhouse","Id":"gate","Minutes":1114.0,"Then":[
 {"Kind":"talk","Map":"tollhouse","Tree":"d_th_gate","Minutes":1170.0,"Said":["gate.who","d_th_gate.who.0","gate.pay","d_th_gate.stamped_now.0"]}]},
 {"Kind":"open","Map":"tollhouse","Id":"caravan_crate","Minutes":-1.0},
 {"Kind":"talk","Map":"tollhouse","Id":"npc_th_03","Tree":"d_th_quartermaster","Minutes":-1.0,"Said":["qm.debtor","d_th_quartermaster.freed.0"]},
@@ -38,7 +38,7 @@
 {"Kind":"talk","Map":"ninebridge","Id":"npc_nb_03","Tree":"d_nb_odile","Minutes":-1.0,"Said":["odile.who.again","d_nb_odile.who.0","d_nb_odile.trade.1","odile.join.now","d_nb_odile.join.0"]},
 {"Kind":"talk","Map":"ninebridge","Id":"npc_nb_11","Tree":"d_nb_lazlo","Minutes":-1.0,"Said":["lazlo.news","d_nb_lazlo.news.0"]},
 {"Kind":"talk","Map":"ninebridge","Id":"npc_nb_11","Tree":"d_nb_lazlo","Minutes":-1.0,"Said":["lazlo.berth.again","lazlo.berth.pay","d_nb_lazlo.berth_done.0"]},
-{"Kind":"talk","Map":"ninebridge","Id":"npc_nb_02","Tree":"d_nb_fen","Minutes":-1.0,"Said":["fen.let","d_nb_fen.let_go.0"]},
+{"Kind":"talk","Map":"ninebridge","Id":"npc_nb_02","Tree":"d_nb_fen","Minutes":540.0,"Said":["fen.let","d_nb_fen.let_go.0"]},
 {"Kind":"talk","Map":"shale","Id":"npc_sh_13","Tree":"d_sh_ruth","Minutes":-1.0,"Said":["ruth.escort","ruth.escort.yes","d_sh_ruth.escort_yes.0"]},
 {"Kind":"talk","Map":"shale","Id":"npc_sh_03","Tree":"d_sh_mags","Minutes":-1.0,"Said":["d_sh_mags.intro.0","mags.drink","d_sh_mags.drink.0","mags.stranger","mags.stranger.trust","d_sh_mags.stranger_no.0","mags.stranger.pay","d_sh_mags.stranger_tell.0","mags.town","d_sh_mags.town.1","mags.room","d_sh_mags.room.0","mags.teo","d_sh_mags.teo.0","mags.books","d_sh_mags.books.0"]},
 {"Kind":"talk","Map":"shale","Id":"npc_sh_20","Tree":"d_sh_tent_a","Minutes":-1.0,"Said":["tent_a.med","d_sh_tent_a.eased.0"]},
@@ -50,7 +50,7 @@
 {"Kind":"talk","Map":"tollhouse","Id":"npc_th_01","Tree":"d_th_sergeant","Minutes":-1.0,"Said":["sgt.riders","d_th_sergeant.riders.0"]},
 {"Kind":"talk","Map":"tollhouse","Id":"npc_th_01","Tree":"d_th_sergeant","Minutes":-1.0,"Said":["sgt.hill.again","d_th_sergeant.hill.0"]},
 {"Kind":"talk","Map":"shale","Id":"npc_sh_05","Tree":"d_sh_calla","Minutes":-1.0,"Said":["d_sh_calla.again.0","calla.tents","d_sh_calla.tents_done.0","calla.trade"]},
-{"Kind":"step","Map":"ninebridge","Id":"office","Minutes":-1.0,"Then":[
+{"Kind":"step","Map":"ninebridge","Id":"office","Minutes":1419.0,"Then":[
 {"Kind":"talk","Map":"ninebridge","Tree":"d_nb_office_door","Minutes":90.0,"Said":["office.talk","d_nb_office_door.talk_ok.0"]}]},
 {"Kind":"talk","Map":"ninebridge","Id":"npc_nb_01","Tree":"d_nb_sarr","Minutes":-1.0,"Said":["sarr.what","d_nb_sarr.what.0"]},
 {"Kind":"talk","Map":"overpass","Id":"npc_rd_01","Tree":"d_rd_kessler","Minutes":-1.0,"Said":["d_rd_kessler.again.0","kessler.who","d_rd_kessler.who.0","kessler.tribute","d_rd_kessler.tribute.1","kessler.map","kessler.price","kessler.pay","d_rd_kessler.handover.0"]},
@@ -93,7 +93,7 @@
 {"Kind":"talk","Map":"md_lantern","Id":"npc_lr_05","Tree":"d_lr_ysolde","Minutes":-1.0,"Said":["ysolde.shelf.again","shelf.trade","trade.yes","reel.play"],"Then":[
 {"Kind":"talk","Map":"md_lantern","Tree":"d_lr_reverie","Minutes":317.0,"Said":["rev.bundle","d_lr_reverie.bundle.1","rev.gate","d_lr_reverie.gate.0","d_lr_reverie.wake.0"]}]},
 {"Kind":"look","Map":"md_ring","Id":"dr_leven_door","Tree":"d_dr_leven_door","Minutes":988.0,"Said":["d_dr_leven_door.door.0"]},
-{"Kind":"talk","Map":"md_ring","Id":"npc_dr_07","Tree":"d_dr_sami","Minutes":-1.0,"Said":["sami.water","water.night","d_dr_sami.told.0"]},
+{"Kind":"talk","Map":"md_ring","Id":"npc_dr_07","Tree":"d_dr_sami","Minutes":988.0,"Said":["sami.water","water.night","d_dr_sami.told.0"]},
 {"Kind":"talk","Map":"md_ring","Id":"npc_dr_01","Tree":"d_dr_slate","Minutes":-1.0,"Said":["dr.sami.again","d_dr_slate.leven.0","d_dr_slate.again.9"]},
 {"Kind":"look","Map":"md_market","Id":"mk_gigs_board","Tree":"d_mk_gigs","Minutes":-1.0,"Said":["gig.case","d_mk_gigs.took.0","gig.box","d_mk_gigs.took.0","gig.daughter","d_mk_gigs.took.0","gig.lot7","d_mk_gigs.took.0","gig.meds","d_mk_gigs.took.0","gig.letter","d_mk_gigs.took.1"]},
 {"Kind":"step","Map":"drywells","Id":"door","Minutes":-1.0,"Then":[
@@ -103,7 +103,7 @@
 {"Kind":"go","Place":"meridian","Map":"md_crown","Minutes":190.0}]},
 {"Kind":"step","Map":"md_crown","Id":"arrive","Minutes":-1.0},
 {"Kind":"step","Map":"md_crown","Id":"studio","Minutes":-1.0},
-{"Kind":"look","Map":"md_spire","Id":"ar_lift","Tree":"d_ar_stair","Minutes":-1.0,"Said":["stair.pay.night","d_ar_stair.paid_up.0"],"Then":[
+{"Kind":"look","Map":"md_spire","Id":"ar_lift","Tree":"d_ar_stair","Minutes":295.0,"Said":["stair.pay.night","d_ar_stair.paid_up.0"],"Then":[
 {"Kind":"go","Place":"site_md_spire","Map":"md_spire_top","Minutes":95.0}]},
 {"Kind":"look","Map":"md_spire_top","Id":"ar_docket","Tree":"d_ar_list","Minutes":-1.0,"Said":["d_ar_list.read.1"]},
 {"Kind":"look","Map":"md_spire_top","Id":"ar_hooks","Tree":"d_ar_render","Minutes":-1.0,"Said":["render.queue","d_ar_render.queue.0"]},
@@ -135,7 +135,7 @@
 {"Kind":"talk","Map":"md_crown","Id":"npc_cr_05","Tree":"d_cr_halden","Minutes":-1.0,"Said":["halden.photo.again","d_cr_halden.photo.0"]},
 {"Kind":"talk","Map":"md_crown","Id":"npc_cr_05","Tree":"d_cr_halden","Minutes":-1.0,"Said":["halden.render.again","render.hang","d_cr_halden.hung.0"]},
 {"Kind":"talk","Map":"md_crown","Id":"npc_cr_08","Tree":"d_cr_ambrose","Minutes":-1.0,"Said":["ambrose.card","d_cr_ambrose.card_in.0"]},
-{"Kind":"talk","Map":"rc_halt_w","Id":"npc_rc_10","Tree":"d_rc_eamon","Minutes":-1.0,"Said":["eamon.job","d_rc_eamon.job.0","eamon.guide","d_rc_eamon.guide.0","sq.eamon","d_rc_eamon.sq_promise.0","d_rc_eamon.sq_lifted.0"]},
+{"Kind":"talk","Map":"rc_halt_w","Id":"npc_rc_10","Tree":"d_rc_eamon","Minutes":1290.0,"Said":["eamon.job","d_rc_eamon.job.0","eamon.guide","d_rc_eamon.guide.0","sq.eamon","d_rc_eamon.sq_promise.0","d_rc_eamon.sq_lifted.0"]},
 {"Kind":"look","Map":"rc_halt_w","Id":"rc_hw_ballast","Tree":"d_sq_ballast","Minutes":-1.0,"Said":["ballast.bones","d_sq_ballast.bones.0","ballast.boots","d_sq_ballast.boots.0","ballast.tags","d_sq_ballast.tags.0","d_sq_ballast.look.4"]},
 {"Kind":"look","Map":"hs_skirts","Id":"hs_car","Tree":"d_hs_car","Minutes":-1.0,"Said":["hs.car.up"],"Then":[
 {"Kind":"go","Place":"halcyon","Map":"hc_terrace","Minutes":1162.0}]},
@@ -159,7 +159,7 @@
 {"Kind":"talk","Map":"an_spindle","Id":"npc_an_03","Tree":"d_an_ingmar","Minutes":-1.0,"Said":["ingmar.ok","d_an_ingmar.kites.0","ingmar.east","d_an_ingmar.east.0","d_an_ingmar.hub.4"]},
 {"Kind":"talk","Map":"an_spindle","Id":"npc_sq_08","Tree":"d_sq_sabela","Minutes":524.0,"Said":["sabela.whose","d_sq_sabela.whose.0","sabela.gravy","sabela.take","d_sq_sabela.take.0"]},
 {"Kind":"talk","Map":"ds_stilts","Id":"npc_ds_15","Tree":"d_ds_ade","Minutes":924.0,"Said":["sq.ade","d_ds_ade.sq_seen.0","d_ds_ade.pump.2"]},
-{"Kind":"look","Map":"ds_stilts","Id":"ds_sow","Tree":"d_ds_dive","Minutes":-1.0,"Said":["dive.stage.street.0.hose","d_ds_dive.street_up.0"]},
+{"Kind":"look","Map":"ds_stilts","Id":"ds_sow","Tree":"d_ds_dive","Minutes":924.0,"Said":["dive.stage.street.0.hose","d_ds_dive.street_up.0"]},
 {"Kind":"talk","Map":"ds_stilts","Id":"npc_ds_08","Tree":"d_ds_mele","Minutes":-1.0,"Said":["sq.mele.lift","sq.lift.tide"],"Then":[
 {"Kind":"talk","Map":"ds_stilts","Tree":"d_sq_lift","Minutes":1284.0,"Said":["d_sq_lift.lift_tide.0","d_sq_lift.lift_tide2.0","bell.tryher","d_sq_lift.six.0","d_sq_lift.six2.0","bell.two","d_sq_lift.two.0","d_sq_lift.two_after.0"]}]},
 {"Kind":"talk","Map":"rc_yard","Id":"npc_sq_05","Tree":"d_sq_perrine","Minutes":-1.0,"Said":["perrine.shares","d_sq_perrine.shares.0","perrine.count2","perrine.nobody","d_sq_perrine.nobody.0","perrine.take","d_sq_perrine.take.0"]},
@@ -175,11 +175,11 @@
 {"Kind":"look","Map":"nw_sawtown","Id":"nw_st_landing","Tree":"d_nw_board_st","Minutes":-1.0,"Said":["d_nw_board_st.sweeps","d_nw_board_st.sweeps.water","d_nw_board_st.sweeps_ok.0","d_nw_board_st.map"]},
 {"Kind":"look","Map":"nw_sawtown","Id":"nw_st_landing","Tree":"d_nw_board_st","Minutes":-1.0,"Said":["d_nw_board_st.dam.free","barge.timber.dam"],"Then":[
 {"Kind":"go","Place":"dam","Map":"nw_dam","Minutes":1200.0}]},
-{"Kind":"look","Map":"rc_halt_e","Id":"rc_he_bucket","Tree":"d_tm_bucket_foot","Minutes":-1.0,"Said":["bucketfoot.up"],"Then":[
+{"Kind":"look","Map":"rc_halt_e","Id":"rc_he_bucket","Tree":"d_tm_bucket_foot","Minutes":1062.0,"Said":["bucketfoot.up"],"Then":[
 {"Kind":"go","Place":"mine_teeth","Map":"tm_pit","Minutes":947.0}]},
 {"Kind":"talk","Map":"tm_pit","Id":"npc_sq_13","Tree":"d_sq_lubna","Minutes":-1.0,"Said":["lubna.five","lubna.take","d_sq_lubna.take.0","lubna.up.below","lubna.below.go","d_sq_lubna.seen.0"]},
 {"Kind":"talk","Map":"tm_pit","Id":"npc_sq_13","Tree":"d_sq_lubna","Minutes":-1.0,"Said":["lubna.now","lubna.swap","lubna.swap.do","d_sq_lubna.swapped.0"]},
-{"Kind":"talk","Map":"rc_halt_w","Id":"npc_rc_10","Tree":"d_rc_eamon","Minutes":-1.0,"Said":["sq.eamon.names","sq.eamon.named","d_rc_eamon.sq_named.0","d_rc_eamon.sq_named_after.0"]},
+{"Kind":"talk","Map":"rc_halt_w","Id":"npc_rc_10","Tree":"d_rc_eamon","Minutes":956.0,"Said":["sq.eamon.names","sq.eamon.named","d_rc_eamon.sq_named.0","d_rc_eamon.sq_named_after.0"]},
 {"Kind":"look","Map":"hc_terrace","Id":"hc_lift","Tree":"d_hc_lift","Minutes":-1.0,"Said":["lift.works"],"Then":[
 {"Kind":"go","Place":"halcyon","Map":"hc_works","Minutes":273.0}]},
 {"Kind":"look","Map":"hc_works","Id":"hc_lift_works","Tree":"d_hc_lift","Minutes":-1.0,"Said":["lift.nine"],"Then":[
@@ -202,7 +202,7 @@
 {"Kind":"talk","Map":"nw_sawtown","Id":"npc_nw_05","Tree":"d_nw_berit","Minutes":-1.0,"Said":["sq.berit","d_nw_berit.sq_water.0","d_nw_berit.again.6"]},
 {"Kind":"look","Map":"openfield","Id":"of_hall_table","Tree":"d_ln_table","Minutes":-1.0,"Said":["table.none","table.none.yes","d_ln_table.none_said.0"]},
 {"Kind":"look","Map":"an_spindle","Id":"sq_office","Tree":"d_sq_office","Minutes":-1.0,"Said":["d_sq_office.meet.0","d_sq_office.visitor.0","office.roll","d_sq_office.roll.0","office.dinners","d_sq_office.dinners.0","office.rose","d_sq_office.rose.0","d_sq_office.rose2.0","office.store","office.bar.do","d_sq_office.broken.0","d_sq_office.store_after.0"]},
-{"Kind":"look","Map":"rc_fourways","Id":"rc_fw_instrument","Tree":"d_rc_instrument","Minutes":-1.0,"Said":["d_rc_instrument.failed.0"]},
+{"Kind":"look","Map":"rc_fourways","Id":"rc_fw_instrument","Tree":"d_rc_instrument","Minutes":114.0,"Said":["d_rc_instrument.failed.0"]},
 {"Kind":"talk","Map":"rc_fourways","Id":"npc_rc_01","Tree":"d_rc_brodsky","Minutes":-1.0,"Said":["brodsky.argue","d_rc_brodsky.exiled.0","d_rc_brodsky.again.6"]},
 {"Kind":"look","Map":"nw_sawtown","Id":"nw_st_row","Tree":"d_sq_row","Minutes":-1.0,"Said":["row.haugen","d_sq_row.haugen.0","row.ash","d_sq_row.ash.0","row.aune","d_sq_row.aune.0","d_sq_row.street.3"]},
 {"Kind":"look","Map":"md_spire","Id":"ca_bench","Tree":"d_ca_court","Minutes":-1.0,"Said":["ca.squatter.call.again","d_ca_court.squatter.0","ca.squatter.g.dead","d_ca_court.squatter_r_lost.0"]},
@@ -214,7 +214,7 @@
 {"Kind":"look","Map":"nw_landing","Id":"nw_ll_body","Tree":"d_sq_body","Minutes":-1.0,"Said":["tow.feet","d_sq_body.feet.0","tow.hands","d_sq_body.hands.0","tow.rope","d_sq_body.rope.0","tow.pockets","d_sq_body.pockets.0","d_sq_body.look.4"]},
 {"Kind":"talk","Map":"nw_landing","Id":"npc_nw_13","Tree":"d_nw_pryce","Minutes":-1.0,"Said":["sq.pryce.hear"],"Then":[
 {"Kind":"talk","Map":"nw_landing","Tree":"d_sq_verdict","Minutes":1404.0,"Said":["tow.hawser","d_sq_verdict.hawser.0"]}]},
-{"Kind":"step","Map":"openfield","Id":"ln_night","Minutes":-1.0,"Then":[
+{"Kind":"step","Map":"openfield","Id":"ln_night","Minutes":282.0,"Then":[
 {"Kind":"talk","Map":"openfield","Tree":"d_ln_night","Minutes":198.0,"Said":["night.dusk","night.n.watch","night.dawn","dawn.last","end.nd.last","night.close"]}]},
 {"Kind":"talk","Map":"md_precinct","Id":"npc_a3_01","Tree":"d_a3_courier","Minutes":-1.0,"Said":["cou.you","d_a3_courier.you.0","cou.answer.h","d_a3_courier.answer.0","cou.drop.h","d_a3_courier.drop.0","cou.unit.h","d_a3_courier.unit.2","cou.bye.h"]},
 {"Kind":"talk","Map":"c9_mouth","Id":"npc_md_01","Tree":"d_a3_lowe","Minutes":-1.0,"Said":["d_a3_lowe.intro.0","lowe.a3.water.trust","d_a3_lowe.water_yes.0","lowe.a3.grieve","d_a3_lowe.grieve.0","lowe.a3.guild","d_a3_lowe.guild.0","lowe.a3.third","lowe.third.no","d_a3_lowe.third_no.0","lowe.a3.names","d_a3_lowe.names.0","lowe.a3.attend","d_a3_lowe.attend.0","lowe.a3.cadet","d_a3_lowe.cadet.0","lowe.a3.go","lowe.a3.go.walk"]},

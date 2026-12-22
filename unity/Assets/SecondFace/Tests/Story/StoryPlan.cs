@@ -138,11 +138,25 @@ namespace SecondFace.Tests
                 if (goes[n] && by[n] + n / 3.0 >= (all + Deeds.Count / 3.0) * Stretches.Count / into) Stretches.Add(new Stretch { Name = (Stretches.Count + 1).ToString(), From = n });
         }
 
+        /// <summary>Gives every deed that hangs on the hour the hour it was done at (one that said nothing of it was done right only as long as
+        /// the days went by to the minute as they had when the story was written down).</summary>
+        public int Clocked(WorldLayout world)
+        {
+            var w = Morning(world); var given = 0;
+            foreach (var b in Deeds)
+            {
+                var n = w.Beats.Count; w.Make(b);
+                if (b.Minutes >= 0 || b.Kind is Beat.Wait or Beat.Go or Beat.Far || StoryWalk.Hours(b).Count == 0) continue;
+                b.Minutes = Math.Floor(w.Beats.Skip(n).First(x => x.Kind == b.Kind && x.Id == b.Id).Minutes); given++;
+            }
+            return given;
+        }
+
         /// <summary>Cuts it down as far as it goes, and lets every deed that can be done at any time of day be done at any.</summary>
         public void Cut(WorldLayout world, Action<string> say)
         {
             for (var piece = 256; piece >= 1; piece /= 2) { Pieces(world, piece, _ => null); say($"   pieces of {piece}: {Deeds.Count} deeds left"); }
-            for (var piece = 32; piece >= 1; piece /= 2) Pieces(world, piece, b => b.Kind == Beat.Wait || b.Minutes < 0 ? b : new Beat { Kind = b.Kind, Place = b.Place, Map = b.Map, Id = b.Id, Tree = b.Tree, Minutes = -1, Won = b.Won, Said = b.Said, Then = b.Then });
+            for (var piece = 32; piece >= 1; piece /= 2) Pieces(world, piece, b => b.Kind == Beat.Wait || b.Minutes < 0 || StoryWalk.Hours(b).Count > 0 ? b : new Beat { Kind = b.Kind, Place = b.Place, Map = b.Map, Id = b.Id, Tree = b.Tree, Minutes = -1, Won = b.Won, Said = b.Said, Then = b.Then });
             say($"   {Deeds.Count(b => b.Kind != Beat.Wait && b.Minutes >= 0)} of them at a time of day");
         }
 
