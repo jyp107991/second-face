@@ -1494,6 +1494,7 @@ namespace SecondFace.Game.Fighting
             // (item 4, ruled 2026-12-19 on p72d6w) a step begun in the full layer's crossfade into a state that pins goes to that state's plant at
             // the crossfade's end (FadePlants), as a carry does
             var fadeTo = FadePlants(out var fadeToL, out var fadeToR, out var fadeLeft);
+            FloorBy = new Vector2(liftL ? Mathf.Max(0f, -eL) : 0f, liftR ? Mathf.Max(0f, -eR) : 0f); FloorAt = Time.frameCount;   // TEMP throw6 (m3feet 2026-12-22, branch wip/pick-throw6 only)
             var wantL = Place(ref _fl, ref _fr, _footL.position, eL, dt, pin, k, liftL, liftR, _loadedL, waitL, soonL, BallOff(_footL, _ballL), drawn, _drawnAnkL, pastL, leaveL, fadeTo, fadeToL, fadeLeft, liftL ? UntilDown(true) : 0f);
             var wantR = Place(ref _fr, ref _fl, _footR.position, eR, dt, pin, k, liftR, liftL, !_loadedL, waitR, soonR, BallOff(_footR, _ballR), drawn, _drawnAnkR, pastR, leaveR, fadeTo, fadeToR, fadeLeft, liftR ? UntilDown(false) : 0f);
             // (K1 b (2); item 1, 2026-12-04) the crossfade's carry is decided once both feet are held, after this frame's pins are set: decided
@@ -1706,13 +1707,19 @@ namespace SecondFace.Game.Fighting
         /// test for it, at the top of <see cref="Feet"/> and in <see cref="Place"/>.</summary>
         private static bool Jumped(in Foot f, Vector3 a) => f.Pinned && Flat(a - f.Pin).sqrMagnitude > 0.25f;
 
+        // TEMP throw6 (m3feet 2026-12-22, branch wip/pick-throw6 only): the floor rule on or off; how far under its ground each lifted foot's sole stood this frame before the pass (m; written with the rule off too), and the frame
+        public static bool FloorRule; public Vector2 FloorBy; public int FloorAt = -1;
+
         /// <summary>Where a foot goes (its ankle): down on its ground where the clip has it down (<paramref name="e"/>: its lowest
         /// sole point over its ground now), held, stepped or following as <see cref="Feet"/> says.</summary>
         private Vector3 Place(ref Foot f, ref Foot o, Vector3 a, float e, float dt, bool pin, float k, bool lifted, bool otherLifted, bool loaded, bool wait, bool soon, Vector3 ballOff, bool haveDrawn, Vector3 drawn, bool past, bool leave, bool haveTo, Vector3 to, float left, float untilDown)
         {
-            // (a foot the clip's own record lifts is left as the clip has it, wherever its sole stands)
+            // (a foot the clip's own record lifts is left as the clip has it, wherever its sole stands over the ground)
             var down = lifted ? 0f : Mathf.Clamp01((0.04f - e) / 0.02f);
-            var want = new Vector3(a.x, a.y - e * down, a.z);
+            // (the floor rule, ruled 2026-12-22) but never under it: a foot is never below its own ground. The hips stand on the foot that is down, and
+            // where an actor's two feet stand at different heights (CMU 141: her right ankle 0.3-6.3 cm over her left) the lifted one was left up to
+            // 5 cm in the floor (the women's throw, F1 on 25 of 25). Continuous where the sole meets the floor; it changes nothing above it
+            var want = new Vector3(a.x, a.y - (lifted && FloorRule ? Mathf.Min(e, 0f) : e * down), a.z);   // TEMP throw6 (m3feet 2026-12-22, branch wip/pick-throw6 only): behind the switch
             var speed = f.HaveWas ? Flat(a - f.Was).magnitude / dt : 0f;
             f.Was = a; f.HaveWas = true;
             var was = f.Pinned;

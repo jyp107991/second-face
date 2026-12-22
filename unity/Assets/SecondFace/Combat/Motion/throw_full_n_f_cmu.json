@@ -1,0 +1,671 @@
+{
+ "name": "throw_full_n_f_cmu",
+ "src": "CMU 141_11",
+ "loop": false,
+ "speed": 0.0,
+ "root": true,
+ "hip": 0.8433,
+ "fps": 30,
+ "frames": 107,
+ "src_fps": 60,
+ "sex": "f",
+ "sex_source": "CMU subject title: female general subject",
+ "set": "f",
+ "licence": "CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu): free for all uses, may not be resold as data",
+ "source": "http://mocap.cs.cmu.edu/search.php?subjectnumber=141 (trial 141_11)",
+ "state": "S19",
+ "gate": "throw",
+ "kind": "overhand throw, right hand, from a still stance to a still stance (woman, CMU 141_11): wind-up, release, recovery",
+ "weapon": "thrown",
+ "two_hands": false,
+ "source_kind": "captured",
+ "authoring": "captured (feet planted)",
+ "range": [
+  7.0,
+  10.57
+ ],
+ "facing": "strike_R",
+ "travel_m": [
+  -0.031,
+  -0.011
+ ],
+ "root_note": "travels 0.03 m: apply as root motion",
+ "closed": false,
+ "flips_repaired": {
+  "rthumb": [
+   [
+    104,
+    104
+   ],
+   [
+    106,
+    106
+   ],
+   [
+    109,
+    117
+   ]
+  ]
+ },
+ "inbetween": {
+  "LeftHipJoint": {
+   "rest_lcl_quat": [
+    0.5422469,
+    0.361874,
+    -0.0,
+    -0.7582978
+   ],
+   "kept": "under the root, never turned: at its rest in the bind and the take"
+  },
+  "RightHipJoint": {
+   "rest_lcl_quat": [
+    0.542294,
+    0.3617527,
+    0.0,
+    0.7583219
+   ],
+   "kept": "under the root, never turned: at its rest in the bind and the take"
+  },
+  "Neck2": {
+   "rest_lcl_quat": [
+    0.9879076,
+    -0.1548907,
+    0.0005681,
+    -0.0068675
+   ],
+   "mode": "rest",
+   "into": [
+    "Neck",
+    "Head"
+   ],
+   "parent_swung_max_deg": 15.61,
+   "child_joint_moved_max_mm": 2.25
+  },
+  "LeftWristTwist": {
+   "rest_lcl_quat": [
+    1.0,
+    0.0,
+    0.0,
+    -0.0
+   ],
+   "mode": "straight",
+   "into": [
+    "LeftLowerArm",
+    "LeftHand"
+   ],
+   "parent_swung_max_deg": 0.0,
+   "child_joint_moved_max_mm": 0.0
+  },
+  "RightWristTwist": {
+   "rest_lcl_quat": [
+    1.0,
+    -0.0,
+    0.0,
+    0.0
+   ],
+   "mode": "straight",
+   "into": [
+    "RightLowerArm",
+    "RightHand"
+   ],
+   "parent_swung_max_deg": 0.0,
+   "child_joint_moved_max_mm": 0.0
+  }
+ },
+ "resolved": false,
+ "floor_shift_m": 0.0,
+ "mirrored": false,
+ "events": {
+  "release": [
+   56
+  ]
+ },
+ "events_kind": "throw:R",
+ "timing": {
+  "what": "start->release (the action resolves)",
+  "lo": 1.0,
+  "hi": 2.3,
+  "design": true,
+  "src": "design 1-2.3 s to the release (standard S19); the recovery after the release is captured and not held to the design pace (combat v4.5: resolve_at release, the next turn starts there)",
+  "recovery": "captured (G3): the take's own recovery to a still stance; design timing waived",
+  "ref": "throw_release",
+  "measured": {
+   "onset_s": 0.917,
+   "beat_s": 1.85,
+   "span_s": 3.567,
+   "peak_mps": 3.45
+  }
+ },
+ "humanoid": {
+  "mapping": {
+   "Hips": "Hips",
+   "Spine": "Spine",
+   "Chest": "Chest",
+   "UpperChest": "UpperChest",
+   "Neck": "Neck",
+   "Head": "Head",
+   "LeftShoulder": "LeftShoulder",
+   "LeftUpperArm": "LeftUpperArm",
+   "LeftLowerArm": "LeftLowerArm",
+   "LeftHand": "LeftHand",
+   "LeftUpperLeg": "LeftUpperLeg",
+   "LeftLowerLeg": "LeftLowerLeg",
+   "LeftFoot": "LeftFoot",
+   "LeftToes": "LeftToes",
+   "RightShoulder": "RightShoulder",
+   "RightUpperArm": "RightUpperArm",
+   "RightLowerArm": "RightLowerArm",
+   "RightHand": "RightHand",
+   "RightUpperLeg": "RightUpperLeg",
+   "RightLowerLeg": "RightLowerLeg",
+   "RightFoot": "RightFoot",
+   "RightToes": "RightToes"
+  },
+  "inbetween": [
+   "LeftHipJoint",
+   "LeftWristTwist",
+   "Neck2",
+   "RightHipJoint",
+   "RightWristTwist"
+  ],
+  "rule": "explicit: each Humanoid bone is the bone of its own name (LeftHand/RightHand are the hands); every other bone is in-between (the wrist twist bones, Neck2, the hip joints, 100STYLE's Chest3), held at its rest under convention D (docs/MOTION_ROOT_CAUSE.md \u00a77, motion v6.1)"
+ },
+ "replaces": [
+  "throw_full_f_cmu"
+ ],
+ "stature_est_m": 1.548,
+ "resolve_at": {
+  "event": "release",
+  "frame": 56,
+  "s": 1.867,
+  "recovery_s": 1.667
+ },
+ "root_apply": true,
+ "plant_record": {
+  "stances": {
+   "Left": [
+    [
+     0,
+     7
+    ],
+    [
+     19,
+     49
+    ],
+    [
+     51,
+     78
+    ],
+    [
+     93,
+     106
+    ]
+   ],
+   "Right": [
+    [
+     0,
+     17
+    ],
+    [
+     20,
+     24
+    ],
+    [
+     37,
+     41
+    ],
+    [
+     43,
+     52
+    ],
+    [
+     75,
+     89
+    ],
+    [
+     91,
+     100
+    ]
+   ]
+  },
+  "held_keys": 172,
+  "max_shift_cm": 6.36,
+  "out_of_reach_keys": 10,
+  "foot_pitched_keys": 32,
+  "foot_pitched_max_deg": 16.6,
+  "pivots": {
+   "Left": {
+    "0-7": {
+     "u": 0.0,
+     "reach_cm": 2.55,
+     "rolloff_key": 5,
+     "rolloff_to": "heel"
+    },
+    "19-49": {
+     "u": 0.65,
+     "reach_cm": 1.72
+    },
+    "51-78": {
+     "u": 0.0,
+     "reach_cm": 3.18,
+     "rolloff_key": 73,
+     "rolloff_to": "heel"
+    },
+    "93-106": {
+     "u": 0.0,
+     "reach_cm": 2.39
+    }
+   },
+   "Right": {
+    "0-17": {
+     "u": 0.0,
+     "reach_cm": 2.97,
+     "rolloff_key": 16,
+     "rolloff_to": "ball"
+    },
+    "20-24": {
+     "u": 1.0,
+     "reach_cm": 2.97,
+     "rolloff_key": 22,
+     "rolloff_to": "ball"
+    },
+    "37-41": {
+     "u": 1.0,
+     "reach_cm": 1.42
+    },
+    "43-52": {
+     "u": 0.8,
+     "reach_cm": 4.71,
+     "rolloff_key": 46,
+     "rolloff_to": "heel"
+    },
+    "75-89": {
+     "u": 1.0,
+     "reach_cm": 5.37
+    },
+    "91-100": {
+     "u": 0.0,
+     "reach_cm": 0.52,
+     "rolloff_key": 97,
+     "rolloff_to": "ball"
+    }
+   }
+  },
+  "second_pass": {
+   "stances": {
+    "Left": [
+     [
+      0,
+      7
+     ],
+     [
+      19,
+      76
+     ],
+     [
+      79,
+      81
+     ],
+     [
+      93,
+      106
+     ]
+    ],
+    "Right": [
+     [
+      0,
+      17
+     ],
+     [
+      20,
+      24
+     ],
+     [
+      37,
+      41
+     ],
+     [
+      43,
+      52
+     ],
+     [
+      75,
+      89
+     ],
+     [
+      91,
+      100
+     ]
+    ]
+   },
+   "held_keys": 164,
+   "max_shift_cm": 2.26,
+   "out_of_reach_keys": 1,
+   "foot_pitched_keys": 16,
+   "foot_pitched_max_deg": 3.8,
+   "pivots": {
+    "Left": {
+     "0-7": {
+      "u": 0.0,
+      "reach_cm": 0.62,
+      "rolloff_key": 5,
+      "rolloff_to": "heel",
+      "from_capture": true
+     },
+     "19-76": {
+      "u": 0.65,
+      "reach_cm": 1.07,
+      "from_capture": true
+     },
+     "79-81": {
+      "u": 0.0,
+      "reach_cm": 1.77
+     },
+     "93-106": {
+      "u": 0.0,
+      "reach_cm": 0.0,
+      "from_capture": true
+     }
+    },
+    "Right": {
+     "0-17": {
+      "u": 0.0,
+      "reach_cm": 0.54,
+      "rolloff_key": 16,
+      "rolloff_to": "ball",
+      "from_capture": true
+     },
+     "20-24": {
+      "u": 1.0,
+      "reach_cm": 0.01,
+      "rolloff_key": 22,
+      "rolloff_to": "ball",
+      "from_capture": true
+     },
+     "37-41": {
+      "u": 1.0,
+      "reach_cm": 0.0,
+      "from_capture": true
+     },
+     "43-52": {
+      "u": 0.8,
+      "reach_cm": 0.01,
+      "rolloff_key": 46,
+      "rolloff_to": "heel",
+      "from_capture": true
+     },
+     "75-89": {
+      "u": 1.0,
+      "reach_cm": 0.0,
+      "from_capture": true
+     },
+     "91-100": {
+      "u": 0.0,
+      "reach_cm": 0.13,
+      "rolloff_key": 97,
+      "rolloff_to": "ball",
+      "from_capture": true
+     }
+    }
+   }
+  },
+  "third_pass": {
+   "stances": {
+    "Left": [
+     [
+      0,
+      7
+     ],
+     [
+      19,
+      76
+     ],
+     [
+      79,
+      81
+     ],
+     [
+      93,
+      106
+     ]
+    ],
+    "Right": [
+     [
+      0,
+      17
+     ],
+     [
+      20,
+      24
+     ],
+     [
+      37,
+      41
+     ],
+     [
+      43,
+      52
+     ],
+     [
+      75,
+      89
+     ],
+     [
+      91,
+      100
+     ]
+    ]
+   },
+   "held_keys": 148,
+   "max_shift_cm": 0.03,
+   "out_of_reach_keys": 0,
+   "foot_pitched_keys": 11,
+   "foot_pitched_max_deg": 0.1,
+   "pivots": {
+    "Left": {
+     "0-7": {
+      "u": 0.0,
+      "reach_cm": 0.0,
+      "rolloff_key": 5,
+      "rolloff_to": "heel",
+      "from_capture": true
+     },
+     "19-76": {
+      "u": 0.65,
+      "reach_cm": 0.0,
+      "from_capture": true
+     },
+     "79-81": {
+      "u": 0.0,
+      "reach_cm": 0.0,
+      "rolloff_key": 80,
+      "rolloff_to": "heel"
+     },
+     "93-106": {
+      "u": 0.0,
+      "reach_cm": 0.0,
+      "from_capture": true
+     }
+    },
+    "Right": {
+     "0-17": {
+      "u": 0.0,
+      "reach_cm": 0.28,
+      "rolloff_key": 16,
+      "rolloff_to": "ball",
+      "from_capture": true
+     },
+     "20-24": {
+      "u": 1.0,
+      "reach_cm": 0.0,
+      "rolloff_key": 22,
+      "rolloff_to": "ball",
+      "from_capture": true
+     },
+     "37-41": {
+      "u": 1.0,
+      "reach_cm": 0.0,
+      "from_capture": true
+     },
+     "43-52": {
+      "u": 0.8,
+      "reach_cm": 0.0,
+      "rolloff_key": 46,
+      "rolloff_to": "heel",
+      "from_capture": true
+     },
+     "75-89": {
+      "u": 1.0,
+      "reach_cm": 0.0,
+      "from_capture": true
+     },
+     "91-100": {
+      "u": 0.0,
+      "reach_cm": 0.13,
+      "rolloff_key": 97,
+      "rolloff_to": "ball",
+      "from_capture": true
+     }
+    }
+   }
+  },
+  "swing": {
+   "Left": [
+    {
+     "span": [
+      82,
+      92
+     ],
+     "run": [
+      81,
+      92
+     ],
+     "way": "backward",
+     "path_cm": 30.09,
+     "peak_cm": 1.1,
+     "lift_max_cm": 3.131,
+     "peel_deg": 16.23,
+     "land_deg": 0.0,
+     "out_of_reach_keys": 0
+    }
+   ]
+  }
+ },
+ "collar": {
+  "db": "cmu",
+  "set": "f",
+  "R": [
+   -13.4,
+   -2.6
+  ],
+  "mirrored": false,
+  "flags": {
+   "L0": true,
+   "anchor": true,
+   "rhythm": true
+  },
+  "subject": "CMU 141",
+  "take": null,
+  "S": {
+   "Left": [
+    0.0,
+    0.0
+   ],
+   "Right": [
+    0.0,
+    0.0
+   ]
+  },
+  "note": "no girdle channel: S = 0 after L0",
+  "l0": {
+   "L": {
+    "before_deg": 22.89,
+    "turned_deg": 7.89
+   },
+   "R": {
+    "before_deg": 27.825,
+    "turned_deg": 12.825
+   }
+  },
+  "rhythm": {
+   "k_deg_per_deg": 0.057143,
+   "ht0_deg": 15.0,
+   "source": "Ludewig et al. 2009, JBJS Am 91(2):378-389"
+  },
+  "offset": {
+   "Left": [
+    -13.4,
+    -2.6
+   ],
+   "Right": [
+    -13.4,
+    -2.6
+   ]
+  },
+  "anchor_applied": true,
+  "rhythm_g": {
+   "Left": {
+    "p50": 0.378,
+    "p98": 2.203
+   },
+   "Right": {
+    "p50": 0.802,
+    "p98": 3.627
+   }
+  },
+  "rhythm_final_hand_shift_cm": {
+   "Left": {
+    "p50": 0.0,
+    "p98": 0.0
+   },
+   "Right": {
+    "p50": 0.0,
+    "p98": 0.0
+   }
+  },
+  "facing_yaw_deg": 124.813033,
+  "facing_read_on": "the source skeleton as the control reads it (no L0, no anchor, no rhythm)"
+ },
+ "head_rebase": {
+  "applied": true,
+  "how": "subject 141's offset: the SVD mean of its 5 passing rests",
+  "source": "subject",
+  "subject": "141",
+  "rests": [
+   "141_03 start 0.0-1.0 s (-21.9/-15.9/-3.7 deg)",
+   "141_11 start 0.0-1.0 s (-31.9/-4.3/-0.8 deg)",
+   "141_13 start 0.0-1.0 s (-28.5/-6.3/-4.1 deg)",
+   "141_14 base 0.0-1.0 s (-25.7/-21.3/-1.7 deg)",
+   "141_24 start 0.0-0.533 s (-25.1/-12.2/+0.6 deg)"
+  ],
+  "rejected": [
+   "141_11 end 10.433-11.433 s (-23.8/-36.5/-6.2 deg): the head turned -36.5 deg on the chest (over 31)",
+   "141_28 start 0.0-0.717 s (-45.9/+8.3/+2.7 deg): the head pitched -45.9 deg on the chest (not level: outside -41.6..+9.3)"
+  ],
+  "criterion": "standing at rest throughout (head_rebase.standing); square: the head turned at most 31 deg on the chest; level: its pitch on the chest within -41.6..+9.3 deg (the calibration windows' -37.6..+5.3, widened by 4)",
+  "level": {
+   "range_deg": [
+    -41.6,
+    9.3
+   ],
+   "tolerance_deg": 4.0,
+   "windows": [
+    "144_13 0-0.7 s: -31.8",
+    "144_20 0-0.9 s: -28.4",
+    "144_21 0-0.8 s: -27.8",
+    "144_07 0-0.6 s: -33.2",
+    "144_26 0-0.6 s: -37.6",
+    "141_14 0-1 s: -25.7",
+    "113_13 0-0.8 s: +5.3",
+    "79_96 0-1.5 s: -22.6",
+    "80_03 10-11 s: -26.8"
+   ]
+  },
+  "offset_on_chest_deg": {
+   "pitch": -26.62,
+   "yaw": -12.06,
+   "roll": -2.06
+  },
+  "rule": "Head' = Head B^T, B the head on the UpperChest over the rest(s) (SVD mean), as combat_states.per_frame"
+ }
+}
