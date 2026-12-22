@@ -841,6 +841,66 @@ namespace SecondFace.Tests
             Assert.That(bad, Is.Empty, string.Join("\n", bad));
         }
 
+        /// <summary>Blows that miss one body faster than it can dodge them: every dodge the battle ordered begins once, in order, each from the
+        /// end of the one before; and whoever falls just then falls once they are over, not after the bound. (Three blows inside one dodge lost
+        /// the second's, PlayQueue: a fall waited 4.0 s for it, and the next play started away from its pending play's end.)</summary>
+        [UnityTest, Timeout(900000)]
+        public IEnumerator BlowsThatMissOneBodyInsideOneDodgeAreAllSeenInOrder()
+        {
+            LogAssert.ignoreFailingMessages = true;
+            Walkabout walk = null;
+            yield return TributeFight(w => walk = w, weak: false, seed: TributeSeeds[0]);
+            var c = walk.Combat; var b = c.Battle;
+            var t0 = Time.realtimeSinceStartup;
+            while (c.Active && !c.PlayersTurn && Time.realtimeSinceStartup - t0 < 300f) yield return null;
+            Assert.That(c.PlayersTurn, Is.True, "the player's turn");
+            yield return Wait(1.5f);
+            var viewOf = typeof(Combat).GetMethod("ViewOf", Np);
+            var bad = new List<string>(); var cases = 0;
+            foreach (var u in b.Units.Where(x => x.Alive && x.Hostile).ToList())
+            {
+                if (cases == 3) break;
+                if (viewOf.Invoke(c, new object[] { u }) is not SecondFace.Game.Fighting.AnimatedUnitView v || v.Fighter == null || v.Body == null) continue;
+                var f = v.Fighter; var body = v.Body; var who = u.C.Id;
+                var tRest = Time.realtimeSinceStartup;
+                while (Time.realtimeSinceStartup - tRest < 8f && (f.Bound || f.Deferring)) yield return null;
+                if (f.Bound || f.Deferring) { bad.Add($"{who}: not at rest after 8 s ({f.BoundWhy})"); continue; }
+                cases++;
+                var fall = cases == 3;   // (the last one falls right after the third blow)
+                var asked = new List<int>(); var begun = new List<int>(); var ended = new List<int>(); var falls = new List<float>();
+                int unplayed = SecondFace.Game.Fighting.AnimatedUnitView.Unplayed, mis = c.MisChained, atBound = SecondFace.Game.Fighting.AnimatedUnitView.FallsAtBound;
+                void Begins(SecondFace.Game.Fighting.Fighter x, string st, string clip) { if (x == f) begun.Add(f.Ordered?.Index ?? -1); }
+                void Ends(Combat.ShiftRecord r) { if (r.Unit == u) ended.Add(r.Play); }
+                SecondFace.Game.Fighting.Fighter.AppliedRootStarted += Begins; c.ShiftTaken += Ends;
+                try
+                {
+                    for (var k = 0; k < 3; k++)
+                    {
+                        // (two to one side: the same state twice, which only the play itself tells apart)
+                        var play = b.OrderPlay(u, k == 2 ? "miss_right" : "miss_left");
+                        Assert.That(play != null && play.Shifts, Is.True, $"{who}: a dodge the battle ordered");
+                        asked.Add(play.Index);
+                        v.OnMiss(body.position + body.forward, true, play);
+                        if (k < 2) yield return Wait(0.2f);
+                    }
+                    var t = Time.time;
+                    if (fall) { u.C.Sheet.Hp = 0; v.OnFall(body.position + body.forward); }
+                    while (Time.time - t < 12f && ended.Count < 3) yield return null;
+                    if (fall) { while (Time.time - t < 12f && f.Current != null) yield return null; falls.Add(Time.time - t); }
+                    yield return Wait(0.5f);
+                }
+                finally { SecondFace.Game.Fighting.Fighter.AppliedRootStarted -= Begins; c.ShiftTaken -= Ends; }
+                var line = $"{who}: asked {string.Join(" ", asked)}, begun {string.Join(" ", begun)}, ended {string.Join(" ", ended)}{(fall ? $", down {falls[0]:0.0} s after the last blow" : "")}";
+                Debug.Log("Dodges: " + line);
+                if (!begun.SequenceEqual(asked) || !ended.SequenceEqual(asked)) bad.Add(line);
+                if (SecondFace.Game.Fighting.AnimatedUnitView.Unplayed != unplayed) bad.Add($"{line}: {SecondFace.Game.Fighting.AnimatedUnitView.Unplayed - unplayed} never played");
+                if (c.MisChained != mis) bad.Add($"{line}: {c.MisChained - mis} started away from the end of the one before");
+                if (SecondFace.Game.Fighting.AnimatedUnitView.FallsAtBound != atBound || fall && falls[0] >= SecondFace.Game.Fighting.Fighter.DeferBound) bad.Add($"{line}: the fall waited out the bound");
+            }
+            Assert.That(cases, Is.EqualTo(3), "three bodies struck at" + (bad.Count > 0 ? ": " + string.Join("; ", bad) : ""));
+            Assert.That(bad, Is.Empty, string.Join("\n", bad));
+        }
+
         /// <summary>(S1, ruled 2026-12-03 16:25Z) The battle's place for an applied play's end is fixed in the frame that play ends, before
         /// any other play can move or turn the body. Constructed in the raiders' fight, in the player's turn, on every fighter: a root-applying
         /// play with a second play deferred over it (miss_right then miss_right; rifle_lower then rifle_raise, played, and asked as the game asks

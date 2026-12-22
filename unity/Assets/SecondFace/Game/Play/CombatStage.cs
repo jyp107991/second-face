@@ -472,6 +472,9 @@ namespace SecondFace.Game.Play
                     var h = i < hit.Result.Hits.Count ? hit.Result.Hits[i] : null;
                     var struck = h != null && h.Hit;
                     var at = d.position + Vector3.up * 1.1f + (struck ? Vector3.zero : Random.insideUnitSphere * 0.9f);
+                    // (a blow is not swung at a body that has yet to begin its dodge from the one before: blows come every half second, a dodge
+                    // takes a whole one, and under several attackers each dodge was seen later after its own blow than the last)
+                    if (melee) yield return Caught(dv);
                     if (!melee) yield return av.OnFire(at, struck, i, rounds);
                     else { Heard?.Swing(att, a.position + Vector3.up * 1.2f); yield return av.OnStrike(at, struck, i < hit.Strikes.Count ? hit.Strikes[i] : null); }
                     if (h == null) continue;
@@ -510,6 +513,13 @@ namespace SecondFace.Game.Play
             ShowChanges(pic, shown);
             yield return Beat(0.35f, theirs);
             _camera?.Release();
+        }
+
+        /// <summary>Until a body has begun the last of what the battle ordered of it (at most <see cref="SecondFace.Game.Fighting.Fighter.DeferBound"/>).</summary>
+        private static IEnumerator Caught(IUnitView view)
+        {
+            if (view is SecondFace.Game.Fighting.AnimatedUnitView v)
+                for (var w = 0f; v.Owes && w < SecondFace.Game.Fighting.Fighter.DeferBound; w += Time.deltaTime) yield return null;
         }
 
         /// <summary>A charge (Core <see cref="Battle.PlanCharge"/>): the run is a walk like any other, the shots held for it
