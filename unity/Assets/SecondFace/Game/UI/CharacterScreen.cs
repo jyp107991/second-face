@@ -375,7 +375,7 @@ namespace SecondFace.Game.UI
             Figure("you.derived.initiative", d.Initiative.ToString());
             Figure("you.derived.crit", d.Crit + "%");
             Figure("you.derived.armour", Strings.Get("you.armour", d.Dt, d.Dr));
-            Figure("you.derived.sight", d.SightRange.ToString());
+            Figure("you.derived.sight", Strings.Get("you.metres", d.SightRange));
             Figure("you.derived.carry", Strings.Get("you.kg", d.Carry));
             Figure("you.derived.rads", d.RadResist + "%");
             Figure("you.derived.poison", d.PoisonResist + "%");

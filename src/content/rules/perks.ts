@@ -7,13 +7,13 @@ import type { PerkDef } from '../../engine/stats/sheet';
 export const PERKS: Record<string, PerkDef> = {
   // --- Combat
   quick_draw: { id: 'quick_draw', name: 'Quick Draw', desc: 'Swapping weapons and reloading cost 1 AP less.', req: { level: 2, attrs: { reflex: 5 } }, flags: ['quick_draw'] },
-  marksman: { id: 'marksman', name: 'Marksman', desc: 'Range penalties start 4 tiles further out.', ranks: 2, req: { level: 2, attrs: { senses: 6 } }, mods: [{ target: 'derived:sightRange', add: 4 }] },
+  marksman: { id: 'marksman', name: 'Marksman', desc: 'Your aim holds 4 metres further out.', ranks: 2, req: { level: 2, attrs: { senses: 6 } }, mods: [{ target: 'derived:sightRange', add: 4 }] },
   brute: { id: 'brute', name: 'Brute', desc: '+3 melee damage, and you can shove an enemy to the ground (2 AP).', ranks: 2, req: { level: 2, attrs: { brawn: 6 } }, mods: [{ target: 'dmg_melee', add: 3 }], flags: ['shove'] },
   bonebreaker: { id: 'bonebreaker', name: 'Bonebreaker', desc: 'Your blows, armed or not, cripple limbs twice as easily.', req: { level: 6, skills: { melee: 60 } }, flags: ['easy_cripple_melee'] },
   sniper_eye: { id: 'sniper_eye', name: 'Eye for Weakness', desc: '+5% critical chance on aimed shots.', ranks: 2, req: { level: 6, attrs: { senses: 7, fortune: 4 } }, flags: ['aimed_crit'] },
   mechanics_eye: { id: 'mechanics_eye', name: "Mechanic's Eye", desc: "See enemies' weapon condition; an aimed shot at a worn weapon can jam it.", req: { level: 6, skills: { mechanics: 60 } }, flags: ['see_condition', 'jam_shot'] },
   gunslinger: { id: 'gunslinger', name: 'Gunslinger', desc: 'Pistol shots cost 1 AP less.', req: { level: 10, skills: { firearms: 75 } }, flags: ['pistol_ap'] },
-  hold_the_line: { id: 'hold_the_line', name: 'Hold the Line', desc: '+3 DT while in cover.', req: { level: 10, attrs: { grit: 6 } }, flags: ['cover_dt'] },
+  hold_the_line: { id: 'hold_the_line', name: 'Hold the Line', desc: 'While you are in cover, each hit on you does 3 less damage.', req: { level: 10, attrs: { grit: 6 } }, flags: ['cover_dt'] },
   last_stand: { id: 'last_stand', name: 'Last Stand', desc: 'Below 25% health you gain +2 AP and +10% hit chance.', req: { level: 14, attrs: { grit: 5 } }, flags: ['last_stand'] },
   overwatch: { id: 'overwatch', name: 'Overwatch', desc: 'End your turn with 4+ AP to shoot the first enemy who moves in sight.', req: { level: 14, attrs: { senses: 6, reflex: 6 } }, flags: ['overwatch'] },
   // --- Survival / exploration
@@ -39,7 +39,7 @@ export const PERKS: Record<string, PerkDef> = {
   strange_luck: { id: 'strange_luck', name: 'Strange Luck', desc: 'Odd things happen to you on the road. More unusual encounters.', req: { level: 2, attrs: { fortune: 7 } }, flags: ['odd_encounters'] },
   better_criticals: { id: 'better_criticals', name: 'Mean Streak', desc: 'Critical hits deal 50% more damage.', req: { level: 10, attrs: { fortune: 6, senses: 6 } }, mods: [{ target: 'crit_dmg', mul: 1.5 }] },
   // --- General
-  toughness: { id: 'toughness', name: 'Hide Like Leather', desc: '+2 DT and +10% DR.', ranks: 3, req: { level: 2 }, mods: [{ target: 'derived:dt', add: 2 }, { target: 'derived:dr', add: 10 }] },
+  toughness: { id: 'toughness', name: 'Hide Like Leather', desc: 'Each hit on you does 2 less damage, and 10% less of what is left.', ranks: 3, req: { level: 2 }, mods: [{ target: 'derived:dt', add: 2 }, { target: 'derived:dr', add: 10 }] },
   quick_learner: { id: 'quick_learner', name: 'Quick Learner', desc: '+10% experience from everything.', ranks: 2, req: { level: 2, attrs: { wits: 5 } }, mods: [{ target: 'xp', mul: 1.1 }] },
   lifegiver: { id: 'lifegiver', name: 'Second Wind', desc: '+4 health per level (retroactive).', ranks: 2, req: { level: 6, attrs: { grit: 4 } }, flags: ['lifegiver'] },
   educated: { id: 'educated', name: 'Educated', desc: '+2 skill points per level.', req: { level: 2, attrs: { wits: 6 } }, mods: [{ target: 'derived:skillPointsPerLevel', add: 2 }] },
@@ -53,12 +53,12 @@ export const PERKS: Record<string, PerkDef> = {
   grappler: { id: 'grappler', name: 'Grappler', desc: 'Grab an adjacent enemy: they can\'t act and shield you from fire until they break free.', req: { level: 8, skills: { melee: 60 }, attrs: { brawn: 6 } }, flags: ['grab'] },
   charge: { id: 'charge', name: 'Charge', desc: 'Move and strike in one action; damage rises with distance covered.', req: { level: 4, attrs: { brawn: 6, reflex: 5 } }, flags: ['charge'] },
   // --- Explosives
-  demolitions: { id: 'demolitions', name: 'Demolitions', desc: '+25% explosive damage and +1 tile blast radius.', ranks: 2, req: { level: 4, skills: { explosives: 45 } }, flags: ['demolitions'] },
+  demolitions: { id: 'demolitions', name: 'Demolitions', desc: '+25% explosive damage, and your blasts reach 1.5 metres further.', ranks: 2, req: { level: 4, skills: { explosives: 45 } }, flags: ['demolitions'] },
   cook_off: { id: 'cook_off', name: 'Cook-Off', desc: 'Hold a grenade a beat longer: it bursts in the air and ignores cover.', req: { level: 8, skills: { explosives: 60 } }, flags: ['airburst'] },
   mine_layer: { id: 'mine_layer', name: 'Mine Layer', desc: 'Plant mines and traps during combat (3 AP).', req: { level: 6, skills: { explosives: 50 } }, flags: ['combat_mines'] },
   // --- Tech
   machine_tongue: { id: 'machine_tongue', name: 'Machine Tongue', desc: 'Science and Mechanics checks with terminals, machines and old intelligences are 15 easier.', req: { level: 6, skills: { science: 55 } }, flags: ['machine_talk'] },
-  arc_tuner: { id: 'arc_tuner', name: 'Arc Tuner', desc: 'Arc weapons ignore 5 DT and crit more often.', req: { level: 6, skills: { arc: 55 } }, flags: ['arc_tuned'] },
+  arc_tuner: { id: 'arc_tuner', name: 'Arc Tuner', desc: 'Arc weapons go through 5 points of armour and land critical hits more often.', req: { level: 6, skills: { arc: 55 } }, flags: ['arc_tuned'] },
   salvager_perk: { id: 'salvager_perk', name: 'Strip-Down', desc: 'At a camp, strip spare weapons and armour for scrap; a good one gives a repair kit, an arc weapon its cells.', req: { level: 4, skills: { mechanics: 40 } }, flags: ['robot_salvage'] },
   // --- Stealth
   shadow_strike: { id: 'shadow_strike', name: 'Shadow Strike', desc: 'Attacks from hiding are automatic criticals.', req: { level: 8, skills: { stealth: 60 } }, flags: ['sneak_crit'] },

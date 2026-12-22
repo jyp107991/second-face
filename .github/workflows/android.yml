@@ -34,12 +34,17 @@ on:
         description: "PlayMode tests to run (Unity's -testFilter: full names, ';' between; empty: every test but Heavy, in slices)"
         required: false
         default: ''
+      heavy:
+        description: "Run the filter's Heavy tests too (the whole cast's verdict: EveryPersonStandsAndMovesLikePeople, alone)"
+        type: boolean
+        default: false
 
 concurrency:
   # a release run (dispatched with `release`) has its own group: a later push to the branch must not cancel it. A running
   # test job is never cancelled by a later push (it takes an hour and more; checkpoint pushes every few minutes would cut off
   # every run before it tested anything): later pushes wait, and only the newest waiting one runs next
-  group: android-${{ github.ref }}-${{ inputs.release || inputs.filter || inputs.what || 'ci' }}
+  # (tests picked by hand each run by themselves: their names made a group longer than GitHub takes, and the run died unsaid)
+  group: android-${{ github.ref }}-${{ inputs.release || (inputs.filter && github.run_id) || inputs.what || 'ci' }}
   cancel-in-progress: false
 
 jobs:
@@ -143,6 +148,15 @@ jobs:
             ls -l "$f"
             unzip -lv "$f" | awk '$1 ~ /^[0-9]+$/ && NF >= 8 { split($8, d, "/"); k = d[1] "/" d[2] "/" d[3]; s[k] += $3; n[k]++ } END { for (k in s) printf "%8.1f MB %6d %s\n", s[k] / 1048576, n[k], k }' | sort -rn | head -30
             unzip -lv "$f" | awk '$1 ~ /^[0-9]+$/ && NF >= 8 { printf "%8.1f MB %s\n", $3 / 1048576, $8 }' | sort -rn | head -60
+          done
+
+      # the release goes on no network, and the store and the player are told so (docs/STORE.md; Editor/Build/OfflineApp)
+      - name: What it asks the phone for
+        if: ${{ !inputs.development }}
+        run: |
+          find build -name '*.apk' | while read -r f; do
+            "$(ls -d /usr/local/lib/android/sdk/build-tools/* | sort -V | tail -1)/aapt2" dump badging "$f" | grep -E "^package|sdkVersion|targetSdk|uses-permission|native-code|application-label:|densities" | tee badging.txt
+            ! grep -E "android.permission.(INTERNET|ACCESS_NETWORK_STATE|ACCESS_WIFI_STATE)" badging.txt || { echo "::error::the app asks for the network"; exit 1; }
           done
 
       - uses: actions/upload-artifact@v4
@@ -283,7 +297,7 @@ jobs:
           # No quotes: GameCI passes them through literally, and a category of "!Heavy" (quotes included) matches
           # nothing, so Unity ran 0 tests and reported success (run 40663317991). Heavy captures run in the
           # session's editor (BUILD_PLAN §7.0).
-          customParameters: -testCategory !Heavy -testFilter ${{ matrix.slice.filter }}
+          customParameters: ${{ (inputs.heavy && inputs.filter) && ' ' || '-testCategory !Heavy' }} -testFilter ${{ matrix.slice.filter }}
           artifactsPath: test-results
           githubToken: ${{ secrets.GITHUB_TOKEN }}
           checkName: Unity tests (${{ matrix.slice.name }})
@@ -309,7 +323,7 @@ jobs:
           # No quotes: GameCI passes them through literally, and a category of "!Heavy" (quotes included) matches
           # nothing, so Unity ran 0 tests and reported success (run 40663317991). Heavy captures run in the
           # session's editor (BUILD_PLAN §7.0).
-          customParameters: -testCategory !Heavy -testFilter ${{ matrix.slice.filter }}
+          customParameters: ${{ (inputs.heavy && inputs.filter) && ' ' || '-testCategory !Heavy' }} -testFilter ${{ matrix.slice.filter }}
           artifactsPath: test-results
           githubToken: ${{ secrets.GITHUB_TOKEN }}
           checkName: Unity tests (${{ matrix.slice.name }})
