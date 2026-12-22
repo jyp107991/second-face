@@ -155,6 +155,9 @@ namespace SecondFace.EditorTools
             // (without Vulkan, OpenGL ES 3.1 at the least: on 3.0 neither the interface's text nor the world's shaders can be drawn)
             PlayerSettings.openGLRequireES31 = true;
             if (Emulated) AllowSoftwareVulkan();
+            // (a development build says in its log, and shows in pink, whatever the build left out of a shader that the game asks for; the
+            // released app draws the nearest thing it has, or nothing, and says nothing)
+            PlayerSettings.strictShaderVariantMatching = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-Development") >= 0;
             if (string.IsNullOrEmpty(PlayerSettings.GetApplicationIdentifier(NamedBuildTarget.Android)) || PlayerSettings.GetApplicationIdentifier(NamedBuildTarget.Android).StartsWith("com.DefaultCompany"))
                 PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, "com.secondface.game");
             EnsureIcons();

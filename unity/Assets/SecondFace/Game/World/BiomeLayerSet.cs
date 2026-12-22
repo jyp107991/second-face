@@ -27,6 +27,10 @@ namespace SecondFace.Game.World
         }
 
         public Material TerrainMaterial;
+        /// <summary>The ground's two further ways of being drawn (the fifth to the eighth surface of a chunk, and the ground far off). The
+        /// terrain makes their materials itself while the game runs, so a build finds nobody using them and leaves out how they are drawn,
+        /// unless they are named here with what they need (2026-12-22: on a phone there was no ground at all).</summary>
+        public Material[] Passes = Array.Empty<Material>();
         public Entry[] Layers = Array.Empty<Entry>();
         /// <summary>The road surfaces' materials by Core RoadStrips' surface key (asphalt, gravel, mud, trail).</summary>
         public SurfaceEntry[] Surfaces = Array.Empty<SurfaceEntry>();

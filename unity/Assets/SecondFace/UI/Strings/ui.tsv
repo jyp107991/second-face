@@ -90,7 +90,7 @@ settings.difficulty	Difficulty
 settings.difficulty_story	Story
 settings.difficulty_normal	Normal
 settings.difficulty_hard	Hard
-settings.difficulty_note	Difficulty changes only how well enemies aim and how hard they hit. What you find, what you can afford and what a check asks of you stay the same.
+settings.difficulty_note	Difficulty changes how well enemies aim, how hard they hit, how cleverly they fight and how much of what they mean to do you are shown. What you find, what you can afford and what a check asks of you stay the same.
 settings.combat_speed	Combat speed
 settings.skip_seen	Skip lines already heard
 settings.autosave	Autosave

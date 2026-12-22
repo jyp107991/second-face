@@ -98,6 +98,11 @@ namespace SecondFace.Tests
             {
                 onlooker.Beat("the last game goes");
                 yield return BootTests.Clear();
+                if (n % 25 == 4 || n == Starts - 1)   // (what is still held with the game gone, early and late: what grew between is what a start leaves behind)
+                {
+                    yield return Resources.UnloadUnusedAssets(); System.GC.Collect();
+                    File.AppendAllText(Path.Combine(results, "starts_memory.txt"), $"after {n} starts. {DebugOverlay.Weigh(60)}\n\n");
+                }
                 if (Directory.Exists(dir)) Directory.Delete(dir, true);
                 Bootstrap.MakeSession = () => new Session(new SecondFace.Core.Save.DirectoryBackend(dir));
                 Walkabout.StartAt = "shale";

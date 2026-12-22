@@ -619,7 +619,11 @@ namespace SecondFace.Game
                 _hud.Menu(() => OpenPause());
                 _hud.MemberTapped += who => OpenCharacter(who);
                 _hud.ObjectiveTapped += () => OpenNotebook(SecondFace.Core.World.Notebook.Tracked(Walkabout.Game, Registry.Quests));
-                UI.StackChanged += () => _hudNext = 0f;   // a quest tracked in the notebook, or one a conversation began, shows at once
+                UI.StackChanged += () =>
+                {
+                    _hudNext = 0f;   // a quest tracked in the notebook, or one a conversation began, shows at once
+                    if (UI.Top == null && Walkabout != null) Walkabout.PagesClosed();
+                };
                 foreach (var text in _early) _hud.Place.Tell(text);
                 _early.Clear();
                 _hudState = new HudState { Place = "", Party = { new HudMember { Name = Strings.Get("hud.you"), Hp = 1, MaxHp = 1, Leader = true } } };
