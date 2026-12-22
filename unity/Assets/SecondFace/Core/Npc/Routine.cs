@@ -25,8 +25,14 @@ namespace SecondFace.Core.Npc
         public static List<ScheduleEntry> Of(NpcPlacement placement, NpcDef def) =>
             placement?.Schedule ?? def?.Schedule;
 
-        /// <summary>The entry in force at an hour (null: the person stays where they were placed).</summary>
-        public static ScheduleEntry Now(NpcPlacement placement, NpcDef def, double hour) => Schedule.At(Of(placement, def), hour % 24);
+        private static readonly ScheduleEntry Gone = new ScheduleEntry { From = 0, To = 24, Activity = "away" };
+
+        /// <summary>The entry in force at an hour (null: the person stays where they were placed). The dead of the game being played
+        /// (<see cref="Extras.Playing"/>) keep no hours and are gone, the unnamed as the named: an unnamed one killed in a fight went on with
+        /// their day when it had ended, a lying body drawn along to its post, where it stood in the next fight's ways unseen, and stood up
+        /// alive once the player had been away.</summary>
+        public static ScheduleEntry Now(NpcPlacement placement, NpcDef def, double hour) =>
+            Extras.Playing?.Invoke() is { } g && Deaths.Is(g, def?.Id) ? Gone : Schedule.At(Of(placement, def), hour % 24);
 
         /// <summary>Out of sight: away from the place, or asleep (gone in to bed once at home).</summary>
         public static bool Hidden(ScheduleEntry e) => e != null && (e.Activity == "away" || e.Activity == "sleep");

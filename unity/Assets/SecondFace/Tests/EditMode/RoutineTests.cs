@@ -43,6 +43,27 @@ namespace SecondFace.Tests
             Assert.That(PlacePlan.TileCentre(map, 12, 7), Is.EqualTo(plan.Centre(12, 7)));
         }
 
+        /// <summary>Who is dead in the game being played keeps no hours, an unnamed one as a named one; and only they.</summary>
+        [Test]
+        public void TheDeadKeepNoHours()
+        {
+            var map = Registry.Maps.Values.First(m => m.Extras is { Count: > 0 } && m.Npcs is { Count: > 0 } && Extras.Of(m).Count > 1);
+            var them = Extras.Of(map); var dead = them[0]; var other = them[1];
+            var named = map.Npcs.First(p => Registry.Npcs.ContainsKey(p.Def));
+            var g = new GameState();
+            try
+            {
+                Extras.Playing = () => g;
+                bool Gone(NpcPlacement p, NpcDef d) => Enumerable.Range(0, 24).All(h => Routine.Now(p, d, h)?.Activity == "away");
+                Assert.That(Gone(dead.Placement, dead.Def), Is.False, "alive, they have their day");
+                Deaths.Fell(g, dead.Def.Id, dead.Def.Id, map.Id); Deaths.Fell(g, named.Def, named.Id, map.Id);
+                Assert.That(Gone(dead.Placement, dead.Def), Is.True, "an unnamed one killed is gone at every hour");
+                Assert.That(Gone(named, Registry.Npcs[named.Def]), Is.True, "a named one as well");
+                Assert.That(Gone(other.Placement, other.Def), Is.False, "nobody else is");
+            }
+            finally { Extras.Playing = null; }
+        }
+
         /// <summary>Where four people or more stand against the player, one in four of them are up at any hour, and where the others sleep whoever
         /// comes in by the road comes to one who is up first (ruled 2026-12-22: two camps slept from ten to six to a man).</summary>
         [Test]

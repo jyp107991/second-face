@@ -3247,6 +3247,43 @@ namespace SecondFace.Tests
             while (Time.realtimeSinceStartup - t0 < 60f && c.Active) yield return null;
         }
 
+        /// <summary>The unnamed killed in a fight are gone when it has ended, as the named are, and do not come again: nobody of theirs stands,
+        /// walks or is tapped, and no agent of theirs is on (a dead man's went back to his post under the body and stood in the ways of the
+        /// next fight: in a story's run a companion walked on the spot for 1.7 s, by every sign against one). One of Shale's unnamed people, turned on.</summary>
+        [UnityTest, Timeout(1200000)]
+        public IEnumerator TheUnnamedKilledInAFightAreGoneWhenItHasEnded()
+        {
+            Bootstrap boot = null;
+            yield return BootTests.Boot(b => boot = b);
+            var walk = boot.Walkabout;
+            yield return BootTests.TownSettled(() => walk.Townsfolk, "the town's people");
+            var g = walk.Game; var c = walk.Combat;
+            var me = walk.Walker.transform.position;
+            var who = walk.People.StandingPeople.Where(p => p.Def != null && p.Id.StartsWith("x_") && !p.Inside && p.Agent != null && p.Agent.enabled && p.Agent.isOnNavMesh)
+                .OrderBy(p => (p.transform.position - me).sqrMagnitude).FirstOrDefault();
+            Assert.That(who, Is.Not.Null, "an unnamed person about");
+            var id = who.Id;
+            PartyTests.Quiet(walk);
+            Assert.That(c.Begin(who), Is.True, "a fight with them");
+            var t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < 300f && !(c.Active && c.PlayersTurn)) yield return null;
+            Assert.That(c.PlayersTurn, Is.True, "the player's turn");
+            foreach (var u in c.Battle.Units.Where(u => u.Hostile)) u.C.Sheet.Hp = 0;
+            c.Battle.CheckEnd();
+            t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < 60f && c.Active) yield return null;
+            Assert.That(c.Active, Is.False, "the fight ended");
+            Assert.That(SecondFace.Core.Npc.Deaths.Is(g, id), Is.True, $"{id} is dead");
+            yield return Wait(1f);
+            t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < 6f)
+            {
+                var them = walk.People.StandingPeople.Where(p => p.Id == id).ToList();
+                Assert.That(them.Where(p => p.gameObject.activeInHierarchy), Is.Empty, $"{id} still about, {Time.realtimeSinceStartup - t0 + 1f:0.0} s after the fight");
+                yield return null;
+            }
+        }
+
         /// <summary>Enemies near are crept past until one of them notices (ruled 2026-12-22: they fell on the player whatever they had made of
         /// them, so nobody could be crept past but the sleeping). Shale's raiders turn on a player who crouches at night too far off to be
         /// made out: no fight in six seconds, and the radial over one of them has the first blow in it and no talk. One of them notices:
