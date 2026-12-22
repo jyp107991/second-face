@@ -19,7 +19,7 @@ namespace SecondFace.Tests
             var plan = PlacePlan.Build(map);
             var owners = Owners.Of(map, plan);
             TestContext.WriteLine(string.Join(", ", owners.Select(kv => $"{kv.Key}: {kv.Value}")));
-            var residents = map.Npcs.Where(p => p.If == null).Select(p => p.Def).ToHashSet();
+            var residents = map.Npcs.Where(Owners.FromTheStart).Select(p => p.Def).ToHashSet();
             Assert.That(owners.Count, Is.GreaterThanOrEqualTo(3), "the town's rooms have keepers");
             foreach (var (id, who) in owners) Assert.That(residents.Contains(who), Is.True, $"{id}: {who} lives here");
             Assert.That(owners["bar_shelf"], Is.EqualTo("npc_sh_03"), "the bar's shelf is the barkeep's");

@@ -389,6 +389,7 @@ an_hall = {
     'layout': rows, 'legend': legend_for(rows), 'props': props,
     'lights': [light(18, 2, 2.4, COLD, 0.8, 5), light(34, 12, 1.4, GREEN, 0.9, 6, 0.4), light(31, 9, 1.2, COLD, 0.6, 4)],
     'spawns': spawns,
+    'exits': [{'x': 16, 'y': 1, 'w': 5, 'h': 1, 'to': {'location': 'an_kelso', 'spawn': 'start'}, 'label': 'Up the stair'}],
     'talk': {
         'an_hall_stair': {'dialogue': 'd_an_hall_stair', 'name': 'The stair'},
         'an_lt': {'dialogue': 'd_an_lt', 'name': 'The rack'},
