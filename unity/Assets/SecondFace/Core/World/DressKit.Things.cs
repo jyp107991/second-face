@@ -18,6 +18,8 @@ namespace SecondFace.Core.World
             "m_stain", "m_oil", "m_soot", "m_puddle", "m_cracks", "m_drift", "m_gravel", "m_stripes", "m_arrow", "m_number", "m_leaves", "m_splash", "m_track", "m_tread", "m_moss",
             // (in the place of the kits' own: DressKit.Props)
             "tent", "cot", "porch_door", "porch_bench", "porch_store", "door_awning",
+            // (what a place gathers round: DressKit.Hearts)
+            "bus", "water_tower", "long_table", "hoist", "basin", "car_wreck",
         };
 
         private sealed partial class Maker
@@ -32,6 +34,12 @@ namespace SecondFace.Core.World
                     case "porch_bench": Porch(1); break;
                     case "porch_store": Porch(2); break;
                     case "door_awning": DoorAwning(); break;
+                    case "bus": Bus(); break;
+                    case "water_tower": WaterTower(); break;
+                    case "long_table": LongTable(); break;
+                    case "hoist": Hoist(); break;
+                    case "basin": Basin(); break;
+                    case "car_wreck": CarWreck(); break;
                     case "crate": Crates(_r.Int(1, 3)); break;
                     case "crate_open": Under(0, 0, 0.7f, 0.5f); Open(0, 0, 0, 0.66f, 0.34f, 0.46f); Solid(0, 0.17f, 0, 0.6f, 0.3f, 0.42f, 0, false); break;
                     case "cartons": Cartons(_r.Int(2, 5)); break;

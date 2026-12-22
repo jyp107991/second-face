@@ -51,7 +51,7 @@ namespace SecondFace.Game.World
         private float _next;
         private static readonly int NightId = Shader.PropertyToID("_SF_Night");
 
-        private sealed class Live { public Task<Build> Task; public GameObject Go; public Mesh Mesh; public MeshRenderer Renderer; public Material[] Day, Night; }
+        private sealed class Live { public Task<Build> Task; public GameObject Go; public Mesh Mesh; public MeshRenderer Renderer; public Material[] Day, Night; public int Solid; }
 
         /// <summary>One of the story's things as it stands in the place.</summary>
         private struct Stood { public DressKit.Model Model; public Vector3 At, Size; public float Yaw; }
@@ -215,7 +215,7 @@ namespace SecondFace.Game.World
             foreach (var kv in _live) if (kv.Value.Task == null && (!shown || Off(kv.Key) > Near + Keep)) _gone.Add(kv.Key);
             foreach (var c in _gone) { Drop(_live[c]); _live.Remove(c); }
             var busy = 0; Cells = 0; Triangles = 0;
-            foreach (var l in _live.Values) { if (l.Task != null) busy++; else if (l.Mesh != null) { Cells++; Triangles += (int)(l.Mesh.GetIndexCount(0) + l.Mesh.GetIndexCount(1)) / 3; } }
+            foreach (var l in _live.Values) { if (l.Task != null) busy++; else if (l.Mesh != null) { Cells++; Triangles += l.Solid; } }
             var wanted = false;
             if (shown)
                 while (busy < 2)
@@ -357,6 +357,7 @@ namespace SecondFace.Game.World
             r.lightProbeUsage = LightProbeUsage.Off; r.reflectionProbeUsage = ReflectionProbeUsage.BlendProbes;
             r.motionVectorGenerationMode = MotionVectorGenerationMode.ForceNoMotion;
             l.Go = go; l.Mesh = mesh; l.Renderer = r;
+            l.Solid = b.Starts[2] / 3;   // (counted here: a cell has the parts it needs, one or five)
         }
     }
 }

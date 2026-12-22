@@ -175,7 +175,8 @@ namespace SecondFace.Tests
                 {
                     var m = new DressKit.Made(); DressKit.Make(new DressKit.Thing { Kind = kind, Scale = 1, Seed = look }, m);
                     Assert.That(m.Triangles + m.Blots.Count + m.Pools.Count, Is.GreaterThan(0), kind);
-                    Assert.That(m.Triangles, Is.LessThan(1500), kind);
+                    // (what a place gathers round comes at most six times in a map, far apart)
+                    Assert.That(m.Triangles, Is.LessThan(DressKit.Hearts.Contains(kind) ? 2600 : 1500), kind);
                     Assert.That(m.V.Concat(m.CutV).All(v => !float.IsNaN(v.X + v.Y + v.Z + v.Nx + v.U + v.V) && v.Y > -0.4f && v.Y < 5f), Is.True, kind);
                 }
         }
