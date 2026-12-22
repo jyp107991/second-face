@@ -42,6 +42,9 @@ namespace SecondFace.Core.World
             ["sort"] = "bags@-1.7,1.3 bags@0,1.35 scrap@1.9,1.1 drum@-2.8,0.7 crate_open@-1.4,0.1 crate_open@-0.6,0.1 crate_open@0.3,0.1 stool@-0.6,0.65 trolley@1.6,-0.5,20 canopy@-0.6,0.9 m_stain@0,-0.5 m_splash@-1.6,1",
             ["lounge"] = "lounge@0,0.2 trough@-2.75,0.2,90 trough@2.6,0.2,90 trough@0,2.1 lamp_fine@-2.4,-1.4 parasol@1.9,-1.2",
             ["pergola"] = "pergola@0,0.4 trough@-2.4,0.3,90 trough@2.4,0.3,90 lamp_fine@2.4,-1.3 stool@-0.8,-0.5 stool@0.7,-0.6 m_leaves@0.4,0.6",
+            ["parterre"] = "trough@-1.65,1.35 trough@0,1.35 trough@1.65,1.35 trough@-2.65,0.35,90 trough@2.65,0.35,90 trough@-1.65,-0.95 trough@1.65,-0.95 lamp_fine@0,0.2 m_leaves@0.6,0.2",
+            ["cafe"] = "parasol@-1.45,0.75 parasol@1.45,0.6 trough@0,2.35 trough@-3.0,0.6,90 trough@3.0,0.6,90 lamp_fine@0,1.55 trough@0,-0.9",
+            ["grove"] = "basin@0,0.7 trough@-2.5,-0.7,90 trough@2.5,-0.7,90 lamp_fine@2.3,1.7 trough@-2.5,1.1,90 m_leaves@0.4,-0.4",
             // (at a road's end, for whoever comes in on it: water sold out of drums)
             ["water"] = "drums@-1.2,1.15 drum@0.15,1.25 jerrycans@1.15,1.15 jerrycans@1.7,0.55,90 bucket@-0.2,0.25 bench@-0.9,-0.55,180 handcart@1.5,-0.75,78 stool@0.55,0.55 crate@-2.35,0.55,90 canopy@-0.4,1.65 m_puddle@0.1,0.3 m_splash@0.8,-0.2",
             // (small ones, for a room or a corner)
@@ -248,7 +251,7 @@ namespace SecondFace.Core.World
         public List<DressKit.Thing> Lone(float gap = 0.6f)
         {
             bool Counts(DressKit.Thing t) => !t.Kind.StartsWith("m_", StringComparison.Ordinal) && !t.Kind.StartsWith("window", StringComparison.Ordinal) && !t.Kind.StartsWith("span_", StringComparison.Ordinal);
-            bool Loner(DressKit.Thing t) => Counts(t) && t.Kind is not ("weeds" or "weeds_line" or "shrub" or "litter" or "gravel" or "bottles" or "bricks" or "bulbs" or "awning" or "post" or "kerb" or "kerb_worn" or "edge_broken" or "lantern" or "glow" or "partition" or "curtain" or "trough") && !t.Kind.Contains("lamp") && !t.Kind.Contains("pole") && !t.Kind.Contains("sign") && !DressKit.Hearts.Contains(t.Kind);
+            bool Loner(DressKit.Thing t) => Counts(t) && t.Kind is not ("weeds" or "weeds_line" or "shrub" or "litter" or "gravel" or "bottles" or "bricks" or "bulbs" or "awning" or "post" or "kerb" or "kerb_worn" or "edge_broken" or "lantern" or "glow" or "beacon" or "shaft" or "partition" or "curtain" or "trough") && !t.Kind.Contains("lamp") && !t.Kind.Contains("pole") && !t.Kind.Contains("sign") && !DressKit.Hearts.Contains(t.Kind);
             var stands = Away(k => _walk.What(k) >= PlaceReach.Low); var all = Things.Where(Counts).ToList(); var lone = new List<DressKit.Thing>();
             float Half(DressKit.Thing t) { var f = FitOf(t.Kind, t.Seed); return (f.X1 - f.X0 + f.Z1 - f.Z0) / 4; }
             foreach (var t in all.Where(Loner))
@@ -269,13 +272,16 @@ namespace SecondFace.Core.World
                 for (var t = R(0.4f, 2f); t < length - 0.6f;)
                 {
                     _own.Clear(); var put = 0;
+                    // (a lamp wherever the last one's light has ended)
+                    var (lx, lz) = _walk.Middle((run.J + run.Dj * (int)(t / G)) * _n + run.I + run.Di * (int)(t / G));
+                    if (theme.Lamp != null && !_lamps.Concat(_plan.Lamps.Select(l => (l.X, l.Z))).Any(l => (l.X - lx) * (l.X - lx) + (l.Z - lz) * (l.Z - lz) < theme.LampEvery * theme.LampEvery * 0.7f) && Put(theme.Lamp, _r.Int(0, Looks - 1), lx + run.Nx * 0.2f, lz + run.Nz * 0.2f, yaw, theme.Colours, 0, atWall: true, edge: true)) t += 0.6f;
                     foreach (var word in Deal(theme, theme.Quay, 4).Split(' '))
                     {
                         var kind = One(word); var look = _r.Int(0, Looks - 1); var f = FitOf(kind, look); var w = f.X1 - f.X0; if (t + w > length) break;
                         var (x, z) = _walk.Middle((run.J + run.Dj * (int)((t + w / 2) / G)) * _n + run.I + run.Di * (int)((t + w / 2) / G)); var back = f.Z1 - G / 2 + 0.1f;
                         if (Put(kind, look, x + run.Nx * back, z + run.Nz * back, yaw + R(-3, 3), theme.Colours, 0, atWall: true, edge: true)) { put++; t += w + R(0.1f, 0.3f); } else t += 0.3f;
                     }
-                    t += put > 0 ? R(1.2f, 3.6f) : 0.6f;
+                    t += put > 0 ? theme.Id is "slum" or "market" or "docks" or "rich" ? R(0.5f, 1.9f) : R(1.2f, 3.6f) : 0.6f;
                 }
             }
         }

@@ -54,7 +54,8 @@ namespace SecondFace.Game.Play
 
         /// <summary>Waits for a body still walking a walk begun without waiting, then says its watched move ended. Its patience is
         /// the walk's own bound, set once as the wait begins (ruled 2026-11-29): each leg, the one under way and each queued after it,
-        /// is walked within <see cref="PlaceholderUnitView.LegSeconds"/> or given up, and a lead-in under way within its own bound
+        /// is walked within <see cref="PlaceholderUnitView.LegSeconds"/> or given up (longer while the body goes on: a leg is
+        /// given up when it has come no nearer for that long), and a lead-in under way within its own bound
         /// (<see cref="IUnitView.LeadInBound"/>). Re-read each frame from the legs still queued, it shrank as the legs were reached:
         /// a chain's last leg was said ended 1.5-1.6 m short of its goal, the body still walking (the fight-move trace, u26).</summary>
         private IEnumerator Arrive(BattleUnit u)
@@ -62,7 +63,12 @@ namespace SecondFace.Game.Play
             var v = ViewOf(u);
             var until = Time.time + PlaceholderUnitView.LegSeconds * (_legsLeft.GetValueOrDefault(u) + 1) + (v?.LeadInBound ?? 0f);
             // (ruled 2026-12-03, P3: the move's end is the arrival, before its end turn; "done standing" is Stood's)
-            while (v != null && v.Walking && Time.time < until) yield return null;
+            var body = BodyOf(u); var at = body != null ? body.position : default;
+            while (v != null && v.Walking && Time.time < until)
+            {
+                if (body != null && Flat(body.position, at) > 0.05f) { at = body.position; until = Mathf.Max(until, Time.time + PlaceholderUnitView.LegSeconds); }
+                yield return null;
+            }
             RaiseEnd(u);
         }
 

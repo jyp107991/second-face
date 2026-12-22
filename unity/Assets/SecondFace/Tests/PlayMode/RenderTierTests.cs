@@ -36,6 +36,7 @@ namespace SecondFace.Tests
             Assert.That(((UniversalRendererData)vulkan.rendererDataList[0]).renderingMode, Is.EqualTo(RenderingMode.ForwardPlus));
             Assert.That(((UniversalRendererData)gles.rendererDataList[0]).renderingMode, Is.EqualTo(RenderingMode.Forward));
             Assert.That(vulkan.useSRPBatcher && gles.useSRPBatcher, Is.True);
+            foreach (var p in new[] { vulkan, gles }) Assert.That(((UniversalRendererData)p.rendererDataList[0]).copyDepthMode, Is.EqualTo(CopyDepthMode.AfterOpaques), "the lamps' light reads the depth among what is see-through");
         }
 
         /// <summary>What the player chose reaches the renderer, and nothing of it stays behind on the project's own assets (on a phone the

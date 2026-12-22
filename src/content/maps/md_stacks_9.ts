@@ -605,8 +605,8 @@ export const md_stacks_9: MapDef = {
       y: 10
     },
     corr_lean: {
-      x: 9,
-      y: 10
+      x: 10,
+      y: 9
     },
     corr_e: {
       x: 40,

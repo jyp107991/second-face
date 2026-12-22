@@ -127,6 +127,7 @@ Shader "SecondFace/Dress"
                 input.shadowMask = half4(1, 1, 1, 1);
 
                 SurfaceData surface = (SurfaceData)0;
+                albedo *= 0.38h / max(0.38h, max(albedo.r, max(albedo.g, albedo.b)));   // (nothing out here is whiter than 0.65 on the screen: it burnt out at noon)
                 surface.albedo = saturate(albedo) * lerp(0.72h, 1.0h, i.paint.a);
                 surface.metallic = i.more.y;
                 surface.smoothness = i.more.z;

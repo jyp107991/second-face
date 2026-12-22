@@ -112,9 +112,9 @@ namespace SecondFace.Core.World
         {
             //        el    light            I     zenith           horizon          ground           glow             amb sky          amb equator      amb ground       fog
             // (the night: a pale moon and a blue sky's light, so the ground, the walls and the way between them read
-            // without a lamp; lamps, fires and signs are the warm in it. The last two: what the people in it see by)
-            new(-90f, H(0xc4d4fc), 0.48f, H(0x0d1830), H(0x24324f), H(0x10151e), H(0x000000), H(0x5a71ac), H(0x455480), H(0x252933), H(0x24314a), 0.32f, 0x3a4a70),
-            new(-14f, H(0xc4d4fc), 0.48f, H(0x101d3a), H(0x2a3a5a), H(0x121720), H(0x000000), H(0x5c73ae), H(0x475682), H(0x262a34), H(0x283652), 0.32f, 0x3c4c72),
+            // without a lamp, and no more: lamps, fires and signs are what one goes by. The last two: what the people in it see by)
+            new(-90f, H(0xccd6ec), 0.36f, H(0x0d1830), H(0x24324f), H(0x10151e), H(0x000000), H(0x48546f), H(0x384054), H(0x1f2127), H(0x1e2839), 0.32f, 0x3a4a70),
+            new(-14f, H(0xccd6ec), 0.36f, H(0x101d3a), H(0x2a3a5a), H(0x121720), H(0x000000), H(0x4b5877), H(0x3b4359), H(0x20222a), H(0x212c40), 0.32f, 0x3c4c72),
             new(-6f, H(0x9aa6d0), 0.10f, H(0x24365e), H(0x8a6a78), H(0x1e1c20), H(0x7a4a50), H(0x6276aa), H(0x6a6276), H(0x2a2830), H(0x6a5a68), 0.10f, 0x4e5a80),
             new(-1f, H(0xff9a5c), 0.25f, H(0x3a5a8e), H(0xe0906a), H(0x3a3028), H(0xff8a50), H(0x6a7aa0), H(0x9a7a6a), H(0x2e2620), H(0xc0907a)),
             new(4f, H(0xffb47a), 1.1f, H(0x4a74b0), H(0xf0b48a), H(0x5a4a3a), H(0xffa060), H(0x8496bc), H(0xb89c84), H(0x3c3228), H(0xd8b49a)),
@@ -127,6 +127,9 @@ namespace SecondFace.Core.World
         public static float Linear(float c) => c <= 0.04045f ? c / 12.92f : (float)Math.Pow((c + 0.055) / 1.055, 2.4);
         public static Rgb Linear(Rgb c) => new(Linear(c.R), Linear(c.G), Linear(c.B));
 
+        /// <summary>How bright the moon and the night's sky leave flat open ground (linear): what the lamps' light is measured against.</summary>
+        public const float MoonLit = 0.25f;
+
         /// <summary>Under the ground, at any hour and in any weather: a little light down the shafts, the rest from the lamps that
         /// burn there (the night's: the city's windows and signs are lit). <paramref name="lit"/> 0..1: how well lit the rooms are,
         /// a shelter's or a mine's at 0, a clinic's at 1.</summary>
@@ -137,10 +140,10 @@ namespace SecondFace.Core.World
             var (x, y, z) = Direction(70f, 215f);
             return new SkyLook
             {
-                LightX = x, LightY = y, LightZ = z, LightColour = L(0xb4c0cc, 0xf4f2ec), LightIntensity = 0.35f + 0.55f * lit, ShadowStrength = 0.6f,
+                LightX = x, LightY = y, LightZ = z, LightColour = L(0xc0c4c8, 0xf4f2ec), LightIntensity = 0.2f + 0.7f * lit, ShadowStrength = 0.6f,
                 EyeLight = 0.35f + 0.55f * lit, EyeSky = L(0x666a72, 0xb4bcc6).Luma,
                 SunX = 0f, SunY = -1f, SunZ = 0f, Zenith = dark, Horizon = dark, Ground = dark, SunGlow = new Rgb(0, 0, 0), CloudColour = dark,
-                AmbientSky = L(0x666a72, 0xb4bcc6), AmbientEquator = L(0x5a554f, 0xb0aca4), AmbientGround = L(0x2b2722, 0x5c5852),
+                AmbientSky = L(0x4c4e54, 0xb4bcc6), AmbientEquator = L(0x45423f, 0xb0aca4), AmbientGround = L(0x24211d, 0x5c5852),
                 Fog = L(0x15161a, 0x2a2c30), FogDensity = 0.0008f,
             };
         }

@@ -162,6 +162,7 @@ Shader "SecondFace/Weathered"
                 input.shadowMask = half4(1, 1, 1, 1);
 
                 SurfaceData surface = (SurfaceData)0;
+                albedo.rgb *= 0.38h / max(0.38h, max(albedo.r, max(albedo.g, albedo.b)));   // (nothing out here is whiter than 0.65 on the screen: it burnt out at noon)
                 surface.albedo = albedo.rgb;
                 surface.metallic = mask.r * (1.0h - saturate(grime + dust));
                 surface.smoothness = mask.a * (1.0h - saturate(grime + dust) * 0.7h);

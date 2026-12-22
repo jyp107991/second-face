@@ -302,6 +302,7 @@ Shader "SecondFace/City"
                 inputData.shadowMask = half4(1, 1, 1, 1);
 
                 SurfaceData surface = (SurfaceData)0;
+                albedo.rgb *= 0.38h / max(0.38h, max(albedo.r, max(albedo.g, albedo.b)));   // (nothing out here is whiter than 0.65 on the screen: it burnt out at noon)
                 surface.albedo = albedo.rgb;
                 surface.metallic = saturate(metallic * (1.0h - saturate(grime + dust)));
                 surface.smoothness = saturate(smoothness * (1.0h - saturate(grime + dust) * 0.7h));

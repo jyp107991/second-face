@@ -7,14 +7,14 @@ namespace SecondFace.Core.World
     /// <summary>
     /// What people walk round, as outlines on the ground. What lies about in a place is some hundred boxes, many of them a hand's breadth
     /// apart: given to the NavMesh one by one they left it ragged with crannies nobody fits into (four times the triangles, and walks that
-    /// caught on them). Boxes nobody can pass between are one outline here, bulging nowhere: it takes no more than
-    /// <see cref="Give"/> from where a body's middle could have been.
+    /// caught on them). Boxes nobody can pass between are one outline here, drawn tight round what sticks out: a way past
+    /// them is as wide as it was.
     /// </summary>
     public sealed class PlaceRound
     {
-        /// <summary>A person's half width (as the NavMesh has it), and what an outline may take of the ground beside it (m; under a
-        /// voxel of the walker's mesh, 0.15 m).</summary>
-        public const float Radius = PlaceReach.Radius, Give = 0.12f;
+        /// <summary>A person's half width (as the NavMesh has it), and how much nearer to a box a body beside an outline could have come (m): a notch
+        /// between two things that both stick out as far, which is no way to anywhere.</summary>
+        public const float Radius = PlaceReach.Radius, Give = 0.2f;
         /// <summary>Things whose feet are further apart than this do not stand on one ground (m).</summary>
         private const float Step = 0.3f;
 
@@ -168,7 +168,8 @@ namespace SecondFace.Core.World
         {
             var b = new List<byte>();
             void S(float v) { var n = (short)Math.Clamp((int)Math.Round(v * 100), short.MinValue, short.MaxValue); b.Add((byte)n); b.Add((byte)(n >> 8)); }
-            foreach (var r in all) { S(r.Foot); b.Add((byte)(r.P.Length / 2)); foreach (var v in r.P) S(v); }
+            // (the outline taken anew of the rounded corners: a centimetre may dent it)
+            foreach (var r in all) { var p = Hull(r.P.Select(v => (float)Math.Round(v * 100) / 100f).ToArray()); S(r.Foot); b.Add((byte)(p.Length / 2)); foreach (var v in p) S(v); }
             return b.ToArray();
         }
 

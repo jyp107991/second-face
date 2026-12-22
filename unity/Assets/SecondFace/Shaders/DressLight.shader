@@ -31,6 +31,7 @@ Shader "SecondFace/Dress Light"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
 
             float _SF_Night;
+            float4 _SF_LampWhite;   // (what takes the night's own blue out of the ground a lamp lights: SkyController; none given, none taken)
             CBUFFER_START(UnityPerMaterial)
                 float _Gain;
             CBUFFER_END
@@ -65,7 +66,7 @@ Shader "SecondFace/Dress Light"
                 n *= sign(dot(n, _WorldSpaceCameraPos - p));
                 half facing = (half)saturate(dot(n, normalize(d)) * 0.75 + 0.25);
                 half night = (half)saturate(_SF_Night);
-                return half4(i.tint.rgb * (half)(q * q * _Gain) * facing * i.tint.a * night, 1);
+                return half4(i.tint.rgb * (_SF_LampWhite.w > 0.5 ? (half3)_SF_LampWhite.rgb : half3(1, 1, 1)) * (half)(q * q * _Gain) * facing * i.tint.a * night, 1);
             }
             ENDHLSL
         }

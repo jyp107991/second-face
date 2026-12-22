@@ -210,7 +210,7 @@ md_stacks_9 = {
         'st9_committee_locker': {'name': 'Nine\'s Locker', 'items': [['c_water', 6], ['c_tin', 3]], 'tolls': 30, 'lock': 35},
     },
     'spots': {
-        'corr_n': {'x': 24, 'y': 9}, 'corr_s': {'x': 24, 'y': 30}, 'bench_a': {'x': 30, 'y': 10}, 'bench_b': {'x': 32, 'y': 10}, 'corr_lean': {'x': 9, 'y': 10}, 'corr_e': {'x': 40, 'y': 22}, 'corr_w': {'x': 8, 'y': 19},
+        'corr_n': {'x': 24, 'y': 9}, 'corr_s': {'x': 24, 'y': 30}, 'bench_a': {'x': 30, 'y': 10}, 'bench_b': {'x': 32, 'y': 10}, 'corr_lean': {'x': 10, 'y': 9}, 'corr_e': {'x': 40, 'y': 22}, 'corr_w': {'x': 8, 'y': 19},
         'committee': {'x': 5, 'y': 12}, 'committee_cot': {'x': 7, 'y': 15}, 'laundry': {'x': 5, 'y': 25}, 'laundry_tub': {'x': 4, 'y': 23},
         'shaft': {'x': 19, 'y': 24}, 'shaft_cot': {'x': 17, 'y': 25},
         'flat_table': {'x': 38, 'y': 14}, 'flat_bed': {'x': 43, 'y': 13},

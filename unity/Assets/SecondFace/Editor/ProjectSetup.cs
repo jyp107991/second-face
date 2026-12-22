@@ -82,6 +82,8 @@ namespace SecondFace.EditorTools
             var renderer = AssetDatabase.LoadAssetAtPath<UniversalRendererData>(rendererPath);
             if (renderer == null) { renderer = ScriptableObject.CreateInstance<UniversalRendererData>(); AssetDatabase.CreateAsset(renderer, rendererPath); }
             if (renderer.renderingMode != mode) { renderer.renderingMode = mode; EditorUtility.SetDirty(renderer); }
+            // (the lamps' light reads the depth among what is see-through: copied after that, as a new renderer has it, there is none yet and no lamp lit anything)
+            if (renderer.copyDepthMode != CopyDepthMode.AfterOpaques) { renderer.copyDepthMode = CopyDepthMode.AfterOpaques; EditorUtility.SetDirty(renderer); }
             // (the GLES3 renderer has no post-process data, so that tier renders without the look: given the data, the editor's
             // software GL driver crashed drawing many people with the look on, R4. Open: GLES3 phones are ungraded; decide on a
             // device, docs/PEOPLE_REALISM.md §14)

@@ -81,28 +81,35 @@ namespace SecondFace.Tests
         }
 
         /// <summary>What the NavMesh is given of the things walked round (<see cref="PlaceRound"/>): every box is in an outline, and wherever a
-        /// body stood clear of the boxes by its own half width and <see cref="PlaceRound.Give"/> it still does; there are fewer of them by a third at least.</summary>
+        /// body stood clear of the boxes by its own half width and <see cref="PlaceRound.Give"/> it still does; there are fewer of them by a quarter at least.</summary>
         [Test]
         public void WhatIsWalkedRoundIsOutlinedAndTakesNoStandingRoom()
         {
             var wrong = new List<string>(); int boxes = 0, outlines = 0, corners = 0, bytes = 0;
-            foreach (var (id, (dress, _, walk)) in Made)
+            foreach (var (id, (dress, plan, walk)) in Made)
             {
                 var all = dress.Boxes().Where(b => b.Walk).ToList(); var packed = PlaceRound.Pack(PlaceRound.Of(all)); var round = PlaceRound.Unpack(packed).ToList();
                 boxes += all.Count; outlines += round.Count; corners += round.Sum(r => r.P.Length / 2); bytes += packed.Length;
                 foreach (var b in all) if (!round.Any(r => r.Off(b.X, b.Z) < 0.02f && r.Foot < b.Y - b.Sy / 2 + 0.02f)) wrong.Add($"{id}: a box at {b.X:0.0}, {b.Z:0.0} is in no outline");
-                for (var k = 0; k < walk.Columns * walk.Rows; k++)
+                // where a body stands between the boxes, come to on foot from where people are; how far each spot is from a box, and from an outline
+                int n = walk.Columns, m = walk.Rows; var box = new float[n * m]; var line = new float[n * m]; Array.Fill(box, 9f); Array.Fill(line, 9f); var (ox, oz) = walk.Middle(0);
+                void Near(float[] to, float x0, float z0, float x1, float z1, Func<float, float, float> off)
                 {
-                    if (walk.ZoneAt(k) == 0) continue;
-                    var (x, z) = walk.Middle(k); var near = 9f; foreach (var r in round) { var d = Math.Abs(r.P[0] - x) + Math.Abs(r.P[1] - z) > 24f ? 9f : r.Off(x, z); if (d < near) near = d; }
-                    if (near >= PlaceRound.Radius) continue;
-                    var least = 9f; foreach (var b in all) if (Math.Abs(b.X - x) + Math.Abs(b.Z - z) < 8f) least = Math.Min(least, DressKit.Off(b, x, z));
-                    if (least > PlaceRound.Radius + PlaceRound.Give + 0.03f) wrong.Add($"{id}: a body stood at {x:0.0}, {z:0.0}, {least:0.00} m clear of every box");
+                    for (var b = Math.Max(0, (int)((z0 - 0.7f - oz) / PlaceReach.Cell)); b <= Math.Min(m - 1, (int)((z1 + 0.7f - oz) / PlaceReach.Cell) + 1); b++)
+                        for (var a = Math.Max(0, (int)((x0 - 0.7f - ox) / PlaceReach.Cell)); a <= Math.Min(n - 1, (int)((x1 + 0.7f - ox) / PlaceReach.Cell) + 1); a++) { var (x, z) = walk.Middle(b * n + a); to[b * n + a] = Math.Min(to[b * n + a], off(x, z)); }
                 }
+                foreach (var b in all) { var r = Math.Max(b.Sx, b.Sz) * 0.71f; Near(box, b.X - r, b.Z - r, b.X + r, b.Z + r, (x, z) => DressKit.Off(b, x, z)); }
+                foreach (var r in round) { var xs = r.P.Where((_, q) => q % 2 == 0).ToList(); var zs = r.P.Where((_, q) => q % 2 == 1).ToList(); Near(line, xs.Min(), zs.Min(), xs.Max(), zs.Max(), r.Off); }
+                bool Stood(int k) => walk.ZoneAt(k) != 0 && box[k] > PlaceRound.Radius;
+                var been = new bool[n * m]; var way = new Stack<int>();
+                foreach (var mark in plan.Markers) { int a = (int)Math.Round((mark.X - ox) / PlaceReach.Cell), b = (int)Math.Round((mark.Z - oz) / PlaceReach.Cell); var k = b * n + a; if (a >= 0 && b >= 0 && a < n && b < m && Stood(k) && !been[k]) { been[k] = true; way.Push(k); } }
+                while (way.Count > 0) { var k = way.Pop(); foreach (var (a, b) in new[] { (k % n - 1, k / n), (k % n + 1, k / n), (k % n, k / n - 1), (k % n, k / n + 1) }) { var q = b * n + a; if (a >= 0 && b >= 0 && a < n && b < m && Stood(q) && !been[q]) { been[q] = true; way.Push(q); } } }
+                for (var k = 0; k < n * m; k++)
+                    if (been[k] && line[k] < PlaceRound.Radius && box[k] > PlaceRound.Radius + PlaceRound.Give + 0.03f) { var (x, z) = walk.Middle(k); wrong.Add($"{id}: a body stood at {x:0.0}, {z:0.0}, {box[k]:0.00} m clear of every box, {line[k]:0.00} from an outline"); }
             }
             TestContext.WriteLine($"{boxes} boxes walked round in {outlines} outlines, {corners} corners (of {boxes * 4}), {bytes / 1024} KB");
             Assert.That(wrong.Take(20), Is.Empty, $"{wrong.Count}");
-            Assert.That(outlines, Is.LessThan(boxes * 2 / 3));
+            Assert.That(outlines, Is.LessThan(boxes * 3 / 4));
         }
 
         [Test]
@@ -299,6 +306,101 @@ namespace SecondFace.Tests
             Assert.That(wrong.Take(20), Is.Empty);
         }
 
+        /// <summary>At night a place where people live is lit by what they live by: three lamps, fires or signs at least in each view of it, each
+        /// with its light on what is about it; and under the ground, where nothing else is seen by, everywhere.</summary>
+        [Test]
+        public void EveryNightViewOfALivedInPlaceHasItsLights()
+        {
+            var wrong = new List<string>(); var says = new List<string>();
+            foreach (var (id, (dress, plan, _)) in Made)
+            {
+                if (!dress.Lit) continue;
+                var made = new DressKit.Made(); foreach (var t in dress.Things) if (PlaceDress.FitOf(t.Kind, t.Seed).Lamps > 0) DressKit.Make(t, made);
+                foreach (var arrival in new[] { true, false })
+                {
+                    var frame = PlaceDress.Frame(plan, arrival); var seen = made.Pools.Where(p => frame(p.X, p.Y, p.Z)).ToList();
+                    // (two lamps of one string or stall are one light)
+                    var lights = new List<DressKit.Pool>(); foreach (var p in seen) if (!lights.Any(o => (o.X - p.X) * (o.X - p.X) + (o.Z - p.Z) * (o.Z - p.Z) < 6f)) lights.Add(p);
+                    says.Add($"{id} {(arrival ? "arrival" : "heart")}: {lights.Count}"); if (lights.Count < 3) wrong.Add($"{id}, {(arrival ? "arrival" : "heart")}: {lights.Count} lights in view");
+                }
+            }
+            TestContext.WriteLine(string.Join("\n", says)); Assert.That(wrong, Is.Empty);
+        }
+
+        /// <summary>Two floors a hair apart cut through each other on the screen in great angular patches (the first rooms of the game, a market's
+        /// paving): over any half a square metre there is one of them, or the upper is 3 cm over the lower at least.</summary>
+        [Test]
+        public void NoFloorLiesInAnother()
+        {
+            const float Step = 0.25f, Apart = 0.03f; var wrong = new List<string>(); var pairs = 0L;
+            foreach (var (id, (_, plan, _)) in Made)
+            {
+                PlaceWorks.Walk(Registry.Maps[id], out _, out var city, out var country, Region(id), _layout);
+                // every level top a foot could come to: the rooms' floors, laid ground, the tops of what the kits build
+                var tops = new List<(string Name, float X0, float Z0, float X1, float Z1, float Y, float Foot, float Cx, float Cz, float Hx, float Hz, float Yaw)>();
+                void Flat(string name, float x0, float z0, float x1, float z1, float y) => tops.Add((name, x0, z0, x1, z1, y, y - 0.02f, (x0 + x1) / 2, (z0 + z1) / 2, (x1 - x0) / 2, (z1 - z0) / 2, 0));
+                foreach (var r in plan.Rooms) foreach (var (floor, x0, z0, x1, z1) in plan.Floored(r)) if (floor != "water" && (city == null || PlacePlan.Sheeted(floor))) Flat("the floor of " + floor, x0, z0, x1, z1, CityKit.FloorTop(r));
+                for (var k = 0; k < plan.Ground.Length; k++)
+                {
+                    if (plan.Ground[k] == null || plan.Ground[k] == "water" || plan.RoomAt[k] >= 0 || plan.Void[k] || plan.Water[k] > 0 || (country != null && (country.Wet[k] || country.Deck[k])) || (city != null && city.Wet[k])) continue;
+                    var (x, z) = plan.Centre(k % plan.Columns, k / plan.Columns); Flat("the ground", x - 1, z - 1, x + 1, z + 1, 0.04f);
+                }
+                foreach (var p in (city?.Pieces ?? new List<CityKit.Piece>()).Concat(country?.Pieces ?? new List<CityKit.Piece>()))
+                {
+                    if (p.Shape != CityKit.Shape.Box || p.Open || Math.Abs(p.Pitch) > 0.1f || p.Y1 > 3f || p.SX * p.SZ < 0.4f || p.Cell < 0) continue;
+                    var b = p.Bounds(); tops.Add(($"{p.TopKey ?? p.Key} {p.Tint.R:0.00} {p.Tint.G:0.00} {p.Tint.B:0.00} of the kit", b.X0, b.Z0, b.X1, b.Z1, p.Y1, p.Y0, p.X, p.Z, p.SX / 2, p.SZ / 2, p.Yaw));
+                }
+                var at = new Dictionary<(int, int), List<int>>();
+                for (var t = 0; t < tops.Count; t++)
+                {
+                    var o = tops[t]; var c = Math.Cos(o.Yaw * Math.PI / 180); var n = Math.Sin(o.Yaw * Math.PI / 180);
+                    for (var i = (int)Math.Ceiling(o.X0 / Step - 0.5f); (i + 0.5f) * Step < o.X1; i++) for (var j = (int)Math.Ceiling(o.Z0 / Step - 0.5f); (j + 0.5f) * Step < o.Z1; j++)
+                    {
+                        double x = (i + 0.5f) * Step - o.Cx, z = (j + 0.5f) * Step - o.Cz; if (Math.Abs(x * c - z * n) > o.Hx || Math.Abs(x * n + z * c) > o.Hz) continue;
+                        if (!at.TryGetValue((i, j), out var l)) at[(i, j)] = l = new List<int>(); l.Add(t);
+                    }
+                }
+                var met = new Dictionary<(string, string), (int N, float X, float Z, float Ya, float Yb)>();
+                foreach (var (q, l) in at)
+                    for (var a = 0; a < l.Count; a++) for (var b = a + 1; b < l.Count; b++)
+                    {
+                        pairs++; var (u, v) = (tops[l[a]], tops[l[b]]); if (Math.Abs(u.Y - v.Y) >= Apart - 1e-4f || u.Name == v.Name && u.Y == v.Y) continue;   // (the same stuff at the same height is one floor)
+                        // (one inside a third, or under its foot, is not seen)
+                        var y = Math.Max(u.Y, v.Y); if (l.Any(k => tops[k].Y > y + Apart && tops[k].Foot <= y + 0.05f)) continue;
+                        var key = (string.CompareOrdinal(u.Name, v.Name) <= 0 ? u.Name : v.Name, string.CompareOrdinal(u.Name, v.Name) <= 0 ? v.Name : u.Name);
+                        met.TryGetValue(key, out var was); met[key] = (was.N + 1, (q.Item1 + 0.5f) * Step, (q.Item2 + 0.5f) * Step, u.Y, v.Y);
+                    }
+                foreach (var (key, m) in met) if (m.N * Step * Step > 0.5f) wrong.Add($"{id}: {key.Item1} and {key.Item2}, {m.N * Step * Step:0.0} m² at {m.Ya:0.000} and {m.Yb:0.000} m, as at {m.X:0.0}, {m.Z:0.0}");
+            }
+            TestContext.WriteLine($"{pairs} pairs looked at\n" + string.Join("\n", wrong));
+            Assert.That(wrong, Is.Empty);
+        }
+
+        /// <summary>A fight plans its walks on the ground people walk: nothing with a body to it (what stops a shot is a collider) may stand where that
+        /// ground says somebody could be.</summary>
+        [Test]
+        public void NothingWithABodyStandsWhereTheWalkSaysSomebodyCould()
+        {
+            var wrong = new List<string>(); var boxes = 0;
+            foreach (var (id, (dress, plan, bare)) in Made)
+            {
+                PlaceWorks.Walk(Registry.Maps[id], out _, out var city, out var country, Region(id), _layout);
+                var after = PlaceWorks.Walk(Registry.Maps[id], out _, Region(id), _layout, dress.Solids);
+                foreach (var b in PlaceCover.Of(plan, bare, city, country, null, dress.Boxes()))
+                {
+                    boxes++; var worst = 0; (float X, float Z) at = default; var c = (float)Math.Cos(b.Yaw * Math.PI / 180); var n = (float)Math.Sin(b.Yaw * Math.PI / 180);
+                    for (var u = -b.Sx / 2; u <= b.Sx / 2; u += 0.1f) for (var v = -b.Sz / 2; v <= b.Sz / 2; v += 0.1f)
+                    {
+                        float x = b.X + u * c + v * n, z = b.Z - u * n + v * c; if (after.Zone(x, z) != 0) { worst++; at = (x, z); }
+                    }
+                    // (the walk is kept in quarter metres: a corner may reach into a square whose middle is clear)
+                    if (worst > 8) wrong.Add($"{id}: a box {b.Sx:0.00} by {b.Sz:0.00}, {b.Y - b.Sy / 2:0.0}-{b.Y + b.Sy / 2:0.0} m, at {b.X:0.0}, {b.Z:0.0}: {worst} points of it are walked, as {at.X:0.0}, {at.Z:0.0}");
+                }
+            }
+            TestContext.WriteLine($"{boxes} boxes that stop a shot, {wrong.Count} in the walk\n" + string.Join("\n", wrong.Take(60)));
+            Assert.That(wrong.Take(20), Is.Empty);
+        }
+
         [Test]
         public void EverybodyWhoMayFightKeepsTheirFootingAndRoomToMove()
         {
@@ -356,8 +458,9 @@ namespace SecondFace.Tests
             {
                 PlaceWorks.Walk(Registry.Maps[id], out var plan, out var city, out var country, Region(id), _layout);
                 var cover = PlaceCover.Of(plan, bare, city, country, null, dress.Boxes());
-                foreach (var m in plan.Markers.Where(m => m.Kind is "npc" or "spot" or "spawn" or "exit" && bare.Zone(m.X, m.Z) != 0))
-                    foreach (var c in cover.Where(c => c.Y - c.Sy / 2 < 1.5f && DressKit.Off(c, m.X, m.Z) < 0.01f))
+                // (a spot the generator put on a wall's tile counts too: the walk has no zone there, and asking for one let two of them by)
+                foreach (var m in plan.Markers.Where(m => m.Kind is "npc" or "spot" or "spawn" || m.Kind == "exit" && bare.Zone(m.X, m.Z) != 0))
+                    foreach (var c in cover.Where(c => c.Y - c.Sy / 2 < 1.55f && c.Y + c.Sy / 2 > 0.3f && DressKit.Off(c, m.X, m.Z) < 0.06f))
                     { wrong.Add($"{id}: {m.Kind} {m.Id} at {m.X:0.0}, {m.Z:0.0} stands in a box {c.Sx:0.0} × {c.Sz:0.0} × {c.Sy:0.0} m"); break; }
             }
             Assert.That(wrong, Is.Empty);

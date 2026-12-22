@@ -46,9 +46,6 @@ Shader "SecondFace/Ground"
             Tags { "LightMode" = "UniversalForward" }
             Blend SrcAlpha OneMinusSrcAlpha
             ZWrite [_Laid]
-            // (indoors it is a sheet a centimetre over the room's floor: where depth has 16 bits the two would cut through each
-            // other in great angular patches at the camera's distance; one step nearer, and it is always the upper)
-            Offset 0, -1
             Cull Back
 
             HLSLPROGRAM
@@ -201,6 +198,7 @@ Shader "SecondFace/Ground"
 
                 half covered = saturate(dirt + grime + stain * 0.3h + dust);
                 SurfaceData surface = (SurfaceData)0;
+                albedo *= 0.38h / max(0.38h, max(albedo.r, max(albedo.g, albedo.b)));   // (nothing out here is whiter than 0.65 on the screen: it burnt out at noon)
                 surface.albedo = saturate(albedo);
                 surface.metallic = mask.r * (1.0h - covered);
                 surface.smoothness = lerp(mask.a * (1.0h - covered * 0.6h) + wear * 0.06h, 0.93h, max(pool, wet * 0.6h));
@@ -221,7 +219,6 @@ Shader "SecondFace/Ground"
             Name "DepthOnly"
             Tags { "LightMode" = "DepthOnly" }
             ZWrite On
-            Offset 0, -1
             ColorMask R
             Cull Back
 
@@ -255,7 +252,6 @@ Shader "SecondFace/Ground"
             Name "DepthNormals"
             Tags { "LightMode" = "DepthNormals" }
             ZWrite On
-            Offset 0, -1
             Cull Back
 
             HLSLPROGRAM

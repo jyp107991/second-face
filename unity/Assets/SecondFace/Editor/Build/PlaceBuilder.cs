@@ -863,7 +863,7 @@ namespace SecondFace.EditorTools
             var foot = region != null && floors.Any(f => f.Floor == "water") ? region.Look.Level - region.Look.Wade - 0.15f : -0.1f;
             geo.Wear = room.Roof == "none" ? 0.5f : 0.12f;   // (no snow or ash lies on a floor under a roof)
             foreach (var (floor, x0, z0, x1, z1) in floors)
-                if (floor != "water" || region == null) geo.Box(new Vector3((x0 + x1) / 2, (top + foot) / 2, (z0 + z1) / 2), new Vector3(x1 - x0, top - foot, z1 - z0), Key(floor));
+                if (floor != "water" || region == null) geo.Box(new Vector3((x0 + x1) / 2, (top + foot) / 2, (z0 + z1) / 2), new Vector3(x1 - x0, top - foot, z1 - z0), Key(floor), null, PlacePlan.Sheeted(floor));
             geo.Wear = 0.5f;
         }
 
@@ -1364,14 +1364,14 @@ namespace SecondFace.EditorTools
                 for (var k = 1; k + 1 < corners.Length; k++) { tris.Add(i0); tris.Add(i0 + k); tris.Add(i0 + k + 1); }
             }
 
-            public void Box(Vector3 centre, Vector3 size, string key, Quaternion? rotation = null)
+            public void Box(Vector3 centre, Vector3 size, string key, Quaternion? rotation = null, bool open = false)
             {
                 var r = rotation ?? Quaternion.identity;
                 var h = size / 2;
                 Vector3 P(float x, float y, float z) => centre + r * new Vector3(x * h.x, y * h.y, z * h.z);
                 Face(new[] { P(1, -1, -1), P(1, 1, -1), P(1, 1, 1), P(1, -1, 1) }, r * Vector3.right, key);
                 Face(new[] { P(-1, -1, 1), P(-1, 1, 1), P(-1, 1, -1), P(-1, -1, -1) }, r * Vector3.left, key);
-                Face(new[] { P(-1, 1, -1), P(-1, 1, 1), P(1, 1, 1), P(1, 1, -1) }, r * Vector3.up, key);
+                if (!open) Face(new[] { P(-1, 1, -1), P(-1, 1, 1), P(1, 1, 1), P(1, 1, -1) }, r * Vector3.up, key);
                 Face(new[] { P(-1, -1, 1), P(-1, -1, -1), P(1, -1, -1), P(1, -1, 1) }, r * Vector3.down, key);
                 Face(new[] { P(1, -1, 1), P(1, 1, 1), P(-1, 1, 1), P(-1, -1, 1) }, r * Vector3.forward, key);
                 Face(new[] { P(-1, -1, -1), P(-1, 1, -1), P(1, 1, -1), P(1, -1, -1) }, r * Vector3.back, key);

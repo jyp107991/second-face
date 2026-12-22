@@ -190,7 +190,7 @@ ninebridge = {
         'span_bar': {'x': 25, 'y': 17}, 'span_table': {'x': 27, 'y': 17}, 'span_stool_a': {'x': 26, 'y': 18}, 'span_stool_b': {'x': 28, 'y': 18}, 'span_stove': {'x': 28, 'y': 16},
         'berth_a_bed': {'x': 25, 'y': 27}, 'berth_b_bed': {'x': 30, 'y': 27},
         'stall_cloth': {'x': 34, 'y': 16}, 'stall_guns': {'x': 40, 'y': 16}, 'stall_food': {'x': 35, 'y': 27}, 'stall_blanket_sit': {'x': 41, 'y': 27}, 'stall_tent': {'x': 43, 'y': 26},
-        'deck_w': {'x': 31, 'y': 22}, 'deck_mid': {'x': 42, 'y': 23}, 'deck_lean': {'x': 44, 'y': 18}, 'deck_pair_a': {'x': 32, 'y': 26}, 'deck_pair_b': {'x': 33, 'y': 26},
+        'deck_w': {'x': 31, 'y': 22}, 'deck_mid': {'x': 42, 'y': 23}, 'deck_lean': {'x': 44, 'y': 18}, 'deck_pair_a': {'x': 34, 'y': 26}, 'deck_pair_b': {'x': 33, 'y': 26},
         'hall_door_s': {'x': 36, 'y': 26}, 'hall_door_n': {'x': 38, 'y': 16}, 'hall_floor': {'x': 36, 'y': 21}, 'hall_board': {'x': 35, 'y': 18}, 'hall_desk': {'x': 37, 'y': 20},
         'office_chair': {'x': 39, 'y': 18}, 'office_stand': {'x': 40, 'y': 21},
         'planks_w': {'x': 45, 'y': 23}, 'planks_e': {'x': 50, 'y': 23},

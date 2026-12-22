@@ -72,11 +72,11 @@ namespace SecondFace.Tests
         /// <summary>The picture of a night is lighter than the night is for a guard: the player sees the ground, and a sneak through it is
         /// judged by the dark the sneaking was made for (0.12 of 1 away from lamps: unseen six metres off).</summary>
         [Test]
-        public void ANightIsDarkerForAGuardThanInThePicture()
+        public void ANightIsNoBrighterForAGuardThanInThePicture()
         {
             var night = Sky.At(23.5, WeatherKind.Clear);
             Assert.That(night.LightIntensity, Is.LessThan(0.5f), "the moon's, not the sun's");
-            Assert.That(night.EyeLight, Is.LessThan(night.LightIntensity * 0.7f)); Assert.That(night.EyeSky, Is.LessThan(night.AmbientSky.Luma * 0.6f));
+            Assert.That(night.EyeLight, Is.LessThanOrEqualTo(night.LightIntensity)); Assert.That(night.EyeSky, Is.LessThanOrEqualTo(night.AmbientSky.Luma), "what the player sees by is never less than what a guard does");
             Assert.That(Stealth.Light(night.EyeLight, false, night.EyeSky, 0), Is.EqualTo(0.12).Within(0.02), "dark enough to sneak");
             var noon = Sky.At(12, WeatherKind.Clear);
             Assert.That(noon.EyeLight, Is.EqualTo(noon.LightIntensity).Within(1e-4f)); Assert.That(noon.EyeSky, Is.EqualTo(noon.AmbientSky.Luma).Within(0.01f), "by day they are one");

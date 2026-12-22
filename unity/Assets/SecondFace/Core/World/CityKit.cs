@@ -82,6 +82,8 @@ namespace SecondFace.Core.World
             public Shape Shape;
             public int Sides = 8;
             public bool Bottom;
+            /// <summary>No top: what lies there is drawn by another (a room's slab under its floor, <see cref="PlacePlan.Sheeted"/>).</summary>
+            public bool Open;
             /// <summary>The merge cell (≥ 0 in the place), or a backdrop sector (−1 − sector).</summary>
             public int Cell;
             /// <summary>The room whose building it belongs to (−1 none).</summary>
@@ -1573,7 +1575,7 @@ namespace SecondFace.Core.World
                     // (concrete and plate take their colour from the piece: a worn grey, a browner one where the ground is broken; boards,
                     // tiles and grating their own)
                     var tint = floor is "rubble" or "dirt" or "sand" ? C(0x8d8070) : key == "slab" ? C(0xa49e94) : key == "plate" ? C(0x8a8c88) : White;
-                    Free(key, (x0 + x1) / 2, (top - 0.1f) / 2, (z0 + z1) / 2, x1 - x0, top + 0.1f, z1 - z0, 0, tint, 0.25f);
+                    Free(key, (x0 + x1) / 2, (top - 0.1f) / 2, (z0 + z1) / 2, x1 - x0, top + 0.1f, z1 - z0, 0, tint, 0.25f).Open = PlacePlan.Sheeted(floor);
                 }
             }
 
@@ -2089,7 +2091,8 @@ namespace SecondFace.Core.World
                             // the channel's wall along this edge, its face toward the water
                             var ex = cx + nx * PlacePlan.Tile / 2; var ez = cz + nz * PlacePlan.Tile / 2;
                             var along = Math.Abs(nx) > 0.5f;
-                            Free("concrete", ex + nx * 0.15f, (floor + 0.02f) / 2, ez + nz * 0.15f, along ? 0.3f : PlacePlan.Tile + 0.3f, -floor + 0.02f, along ? PlacePlan.Tile + 0.3f : 0.3f, 0, C(0x9a968c), 0.8f);
+                            // (its top well under the street laid over it: two tops a hair apart cut through each other on the screen)
+                            Free("concrete", ex + nx * 0.15f, (floor + 0.005f) / 2, ez + nz * 0.15f, along ? 0.3f : PlacePlan.Tile + 0.3f, -floor + 0.005f, along ? PlacePlan.Tile + 0.3f : 0.3f, 0, C(0x9a968c), 0.8f);
                             if (bridge[k] || wade[k]) continue;
                             // the coping and, where people walk, a rail
                             if (inside && Walk(a, b))
@@ -2101,7 +2104,7 @@ namespace SecondFace.Core.World
                         if (bridge[k])
                         {
                             // the deck, flush with the street, a girder under it
-                            Free("grate", cx, -0.13f, cz, PlacePlan.Tile, 0.26f, PlacePlan.Tile, 0, C(0x8a8a84), 0.5f);
+                            Free("grate", cx, -0.16f, cz, PlacePlan.Tile, 0.26f, PlacePlan.Tile, 0, C(0x8a8a84), 0.5f);
                             Free("steel", cx, -0.5f, cz, PlacePlan.Tile * 0.9f, 0.5f, 0.3f, 0, _s.Trim).Bottom = true;
                         }
                         else if (!(empty[k] && _c.Aloft)) Free("slab", cx, floor - 0.1f, cz, PlacePlan.Tile, 0.2f, PlacePlan.Tile, 0, C(0x6a665e), 1f);
@@ -2119,7 +2122,7 @@ namespace SecondFace.Core.World
                 float fx = (float)Math.Sin(rad), fz = (float)Math.Cos(rad);
                 var hull = Pick(_s.Canvas, H(250, (int)(it.X * 10), (int)(it.Z * 10)));
                 Free("planks", it.X, level + 0.1f, it.Z, 1.8f, 0.6f, 4.6f, yaw, White, 0.6f);
-                Free("painted", it.X, level + 0.42f, it.Z, 1.9f, 0.1f, 4.7f, yaw, hull, 0.5f);
+                Free("painted", it.X, level + 0.42f, it.Z, 1.9f, 0.18f, 4.7f, yaw, hull, 0.5f);
                 Free("planks", it.X + fx * 2.55f, level + 0.2f, it.Z + fz * 2.55f, 1.0f, 0.5f, 0.7f, yaw, White, 0.6f);
                 Free("planks", it.X - fx * 0.4f, level + 1.0f, it.Z - fz * 0.4f, 1.5f, 1.1f, 2.0f, yaw, White, 0.5f);
                 var roof = Free("canvas", it.X - fx * 0.4f, level + 1.6f, it.Z - fz * 0.4f, 1.8f, 0.04f, 2.4f, yaw, Pick(_s.Canvas, H(251, (int)it.X)), 0.4f);

@@ -5,13 +5,48 @@ namespace SecondFace.Core.World
     public static partial class DressKit
     {
         /// <summary>What a place gathers round.</summary>
-        public static readonly System.Collections.Generic.HashSet<string> Hearts = new() { "bus", "water_tower", "long_table", "hoist", "basin", "car_wreck", "trailer", "trommel", "tractor", "windpump_down", "big_dish" };
+        public static readonly System.Collections.Generic.HashSet<string> Hearts = new() { "bus", "water_tower", "long_table", "hoist", "basin", "car_wreck", "trailer", "trommel", "tractor", "windpump_down", "big_dish", "mast", "fountain" };
 
         /// <summary>The one large thing a place gathers round (<see cref="PlaceDress"/> puts it down before anything else, near where
         /// the story's people are, and the ways go round it): a dead bus somebody sells from, a water tower with its tap, a long
         /// table all eat at, a hoist with an engine under it, a tree in a planted basin; where nobody lives, a car left to rust.</summary>
         private sealed partial class Maker
         {
+            /// <summary>The lamp in the middle of a deck or a crossing: a mast in a drum of concrete with a bench round it, four arms with cloth between
+            /// them and a lamp at each end.</summary>
+            private void Mast()
+            {
+                const float Arm = 1.75f, H = 3.05f; var a = Cloth(); var b = Cloth(); var bark = Skin.Steel; var paint = Shade(Pick(Drums), 0.9f); var wood = Wood();
+                Lathe(0, 0, 0, new[] { (0.46f, 0f), (0.46f, 0.5f), (0.42f, 0.54f) }, 12, Skin.Concrete, C(0xa39d90)); foreach (var y in new[] { 0.16f, 0.4f }) Lathe(0, y, 0, new[] { (0.472f, 0f), (0.472f, 0.05f) }, 12, Skin.Paint, paint, false);
+                for (var k = 0; k < 6; k++) In((float)Math.Sin(k * Math.PI / 3) * 0.72f, 0, (float)Math.Cos(k * Math.PI / 3) * 0.72f, k * 60, () => { Box(0, 0.43f, 0, 0.8f, 0.05f, 0.34f, Skin.Timber, Shade(wood, R(0.85f, 1.1f))); foreach (var s in new[] { -0.3f, 0.3f }) Box(s, 0.2f, 0.02f, 0.05f, 0.4f, 0.24f, Skin.Steel, Iron); });
+                Pole(0, 0.5f, 0, 0, 4.7f, 0, 0.055f, bark, Pale, 7);
+                for (var k = 0; k < 4; k++)
+                {
+                    float t = (float)(k * Math.PI / 2 + Math.PI / 4), c = (float)Math.Cos(t), s = (float)Math.Sin(t), t1 = t + (float)Math.PI / 2, c1 = (float)Math.Cos(t1), s1 = (float)Math.Sin(t1);
+                    Pole(0, H + 0.5f, 0, c * Arm, H, s * Arm, 0.028f, bark, Pale); Pole(0, H - 0.35f, 0, c * Arm * 0.55f, H + 0.2f, s * Arm * 0.55f, 0.02f, bark, Pale, 4); Pole(0, 4.6f, 0, c * Arm, H + 0.03f, s * Arm, 0.007f, Skin.Plain, Dark, 3);
+                    var tint = k % 2 == 0 ? a : b; if (k != _look % 4 || Half(0.4)) Sheet(4, 3, (u, v) => { float q = 0.12f + v * 0.84f, x = (c + (c1 - c) * u) * Arm * q, z = (s + (s1 - s) * u) * Arm * q; return (x, H + 0.5f - 0.5f * q - 0.16f * (float)Math.Sin(u * Math.PI) * q, z); }, 2f, 1.7f, Skin.Canvas, (u, v) => Shade(tint, 1 - 0.12f * v), null, true);
+                    Pole(c * Arm, H, s * Arm, c * Arm, H - 0.2f, s * Arm, 0.008f, Skin.Plain, Dark, 3); Lathe(c * Arm, H - 0.32f, s * Arm, new[] { (0.15f, 0f), (0.05f, 0.13f) }, 8, Skin.Paint, paint); Glow(c * Arm, H - 0.35f, s * Arm, 0.11f, Lights[k % Lights.Length], 2.4f);
+                }
+                Glow(0, 4.74f, 0, 0.1f, C(0xff5a40), 2f); Box(0.12f, 4.2f, 0, 0.2f, 0.16f, 0.14f, Skin.Paint, Pale);
+                Lamp(0, 0, 6f, Lights[0], 1.05f, 2.7f); Under(0, 0, 1.9f, 1.9f, 0.6f); Solid(0, 0.27f, 0, 1.05f, 0.54f, 1.05f, 0, true); Solid(0, 0.24f, 0, 1.3f, 0.48f, 1.3f, 45, true); Solid(0, 2.4f, 0, 0.14f, 3.9f, 0.14f, 0, false); Solid(0, H + 0.2f, 0, 2.2f, 0.1f, 2.2f, 45, false, true);
+            }
+
+            /// <summary>Water kept running for its own sake: a round pool with a lit rim, three leaves of stone it falls from, white seats round it and
+            /// green cut to shape between them.</summary>
+            private void Fountain()
+            {
+                const float B = 1.5f; var stone = Shade(Pick(C(0xc4beb2), C(0xb4b2ac), C(0xbca894)), R(0.92f, 1f)); var glow = Pick(C(0x9fe8ff), C(0xc8f0ff), C(0xffe2b8)); var green = Shade(Pick(C(0x4f7a3c), C(0x5f8a46), C(0x567c4a)), R(0.9f, 1.08f));
+                Lathe(0, 0, 0, new[] { (B, 0f), (B, 0.06f) }, 20, Skin.Concrete, Shade(stone, 0.7f), false); _life = 1.5f; Lathe(0, 0.06f, 0, new[] { (B - 0.03f, 0f), (B - 0.03f, 0.05f) }, 20, Skin.Plain, glow, false); _life = 0;
+                Lathe(0, 0.11f, 0, new[] { (B, 0f), (B, 0.3f), (B - 0.03f, 0.33f), (B - 0.28f, 0.33f), (B - 0.28f, 0.2f) }, 20, Skin.Concrete, stone, false); _life = 0.05f; Cyl(0, 0.24f, 0, B - 0.27f, 0.02f, 20, Skin.Plain, C(0x2c5450)); _life = 0;
+                for (var k = 0; k < 3; k++) { float a = k * 2.094f + 0.4f, h = 0.55f + k * 0.34f, r = 0.62f - k * 0.1f; Push((float)Math.Cos(a) * 0.36f, h, (float)Math.Sin(a) * 0.36f, Turn.Yaw(-a * 57.3f) * Turn.Roll(-7)); Lathe(0, -0.05f, 0, new[] { (r * 0.7f, 0f), (r, 0.07f), (r, 0.1f) }, 14, Skin.Concrete, Shade(stone, 1.03f)); _life = 0.06f; Cyl(0, 0.055f, 0, r - 0.06f, 0.012f, 14, Skin.Plain, C(0x4c7c78)); _life = 0; Pop(); Pole((float)Math.Cos(a) * 0.3f, 0.2f, (float)Math.Sin(a) * 0.3f, (float)Math.Cos(a) * 0.36f, h, (float)Math.Sin(a) * 0.36f, 0.07f, Skin.Concrete, stone, 6); }
+                for (var k = 0; k < 6; k++) In((float)Math.Sin(k * Math.PI / 3) * 2.2f, 0, (float)Math.Cos(k * Math.PI / 3) * 2.2f, k * 60, () =>
+                {
+                    if (k % 2 == 0) { Box(0, 0.24f, 0, 1.5f, 0.1f, 0.46f, Skin.Plaster, C(0xbcb6aa)); Box(0, 0.1f, 0, 1.2f, 0.2f, 0.3f, Skin.Concrete, Shade(stone, 0.75f)); _life = 1.2f; Box(0, 0.17f, 0, 1.3f, 0.02f, 0.36f, Skin.Plain, glow); _life = 0; Solid(0, 0.23f, 0, 1.45f, 0.46f, 0.44f, 0, true); Under(0, 0, 1.5f, 0.46f); }
+                    else { Box(0, 0.14f, 0, 1.55f, 0.28f, 0.56f, Skin.Concrete, stone); Box(0, 0.48f, 0, 1.45f, 0.44f, 0.46f, Skin.Earth, green, 0.94f); for (var q = 0; q < 9; q++) Card(R(-0.66f, 0.66f), 0.36f, R(-0.2f, 0.2f), 0.5f, 0.42f, R(-25, 25) + (q % 2) * 90, Skin.Leaf, Shade(green, R(0.9f, 1.3f)), _r.Int(0, 3), R(-10, 10)); Solid(0, 0.36f, 0, 1.55f, 0.72f, 0.54f, 0, true); Under(0, 0, 1.55f, 0.56f); }
+                });
+                Lamp(0, 0, 6.6f, glow, 1f, 1.7f); Blot(Mark.Splash, 0, 0, 4.6f, 4.6f, C(0x3a4a50), 0.35f); Under(0, 0, B * 2, B * 2, 0.6f); Solid(0, 0.23f, 0, B * 1.8f, 0.46f, B * 1.8f, 0, true); Solid(0, 0.23f, 0, B * 1.8f, 0.46f, B * 1.8f, 45, true); Solid(0, 0.9f, 0, 0.9f, 0.9f, 0.9f, 0, true);
+            }
+
             /// <summary>A bus that will not run again, let down on its hubs and blocks: a hatch cut in its side with a counter and an
             /// awning before it (−z), a sign up on the roof edge, and all they own lashed on the roof.</summary>
             private void Bus()

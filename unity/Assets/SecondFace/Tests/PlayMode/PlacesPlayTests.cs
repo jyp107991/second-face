@@ -589,15 +589,22 @@ namespace SecondFace.Tests
                     if (found != null) break;
                 }
                 Assert.That(found, Is.Not.Null, $"{id}: a wall to try among {boxes.Count} boxes");
-                var them = walk.People.StandingPeople.Where(p => p.Def != null && !p.Inside && p.GetComponent<Interactable>() != null && p.Agent != null && p.Agent.enabled && !walk.Game.World.Party.Contains(p.Def.Id))
+                // (the fight's beginning sets the world's origin anew under the walker: the three places are kept as the world's)
+                var kept = WorldOrigin.Stamp;
+                // (by day, when people are out; they are made one by one as the place comes to stand, and set on its ground when that is walkable)
+                walk.Stage.Clock.SetHour(11);
+                Townsperson them = null;
+                Townsperson Near() => walk.People.StandingPeople.Where(p => p.Def != null && !p.Inside && p.GetComponent<Interactable>() != null && p.Agent != null && p.Agent.enabled && p.Agent.isOnNavMesh && !walk.Game.World.Party.Contains(p.Def.Id))
                     .OrderBy(p => (p.transform.position - here).sqrMagnitude).FirstOrDefault();
-                Assert.That(them, Is.Not.Null, $"{id}: somebody stands near");
+                yield return Until(() => (them = Near()) != null, 120f);
+                Assert.That(them, Is.Not.Null, $"{id}: somebody stands near at {walk.Stage.Clock.Hour:0.0} h; made: " + string.Join(", ", walk.People.StandingPeople.Take(12).Select(p =>
+                    $"{(p.Def != null ? p.Def.Id : p.name)}{(p.Inside ? " inside" : "")}{(p.Agent == null ? " no agent" : !p.Agent.enabled ? " agent off" : p.Agent.isOnNavMesh ? "" : " off the mesh")}")));
                 Assert.That(walk.Combat.Begin(them), Is.True, $"{id}: a fight begun");
                 yield return CombatQolTests.MyTurnOf(walk);
                 var battle = walk.Combat.Battle; var me = walk.Combat.Acting; var foe = battle.Units.First(u => u.Hostile && u.InFight);
                 var was = (me.PX, me.PZ, foe.PX, foe.PZ);
                 static void Put(Core.Combat.BattleUnit u, Vector3 p) => u.Place(WorldOrigin.WorldX(p.x), WorldOrigin.WorldZ(p.z));
-                var (stand, beyond, open) = found.Value;
+                var moved = WorldOrigin.Since(kept); var (stand, beyond, open) = (found.Value.By + moved, found.Value.Across + moved, found.Value.Same + moved);
                 Put(foe, stand); Put(me, beyond);
                 var shot = battle.Preview(me, foe, Core.Combat.ShotOptions.Snap); var cover = battle.Field.Cover(me, foe);
                 Put(me, open);
@@ -644,14 +651,7 @@ namespace SecondFace.Tests
             body.sharedMaterial = new Material(Shader.Find("Universal Render Pipeline/Lit"));
 #endif
             var feet = walk.Walker.transform.position; const int across = 1600, high = 900;
-            Color[] Pixels()
-            {
-                var rt = RenderTexture.GetTemporary(across, high, 24, RenderTextureFormat.ARGB32); var request = new RenderPipeline.StandardRequest { destination = rt };
-                RenderPipeline.SubmitRenderRequest(cam, request);
-                var tex = new Texture2D(across, high, TextureFormat.RGB24, false); var active = RenderTexture.active; RenderTexture.active = rt;
-                tex.ReadPixels(new Rect(0, 0, across, high), 0, 0); tex.Apply(); RenderTexture.active = active; RenderTexture.ReleaseTemporary(rt);
-                var px = tex.GetPixels(); Object.Destroy(tex); return px;
-            }
+            Color[] Pixels() => PixelsOf(cam, across, high);
             foreach (var time in new[] { "noon", "low", "moon" })
             {
                 stage.Clock.SetHour(time == "moon" ? 23.5 : 12.0); stage.Sky.Apply();
@@ -695,6 +695,62 @@ namespace SecondFace.Tests
             }
             Object.Destroy(rod); Object.Destroy(cam.gameObject);
             Assert.That(wrong, Is.Empty);
+        }
+
+        private static Color[] PixelsOf(Camera cam, int across, int high)
+        {
+            var rt = RenderTexture.GetTemporary(across, high, 24, RenderTextureFormat.ARGB32); var request = new RenderPipeline.StandardRequest { destination = rt };
+            RenderPipeline.SubmitRenderRequest(cam, request);
+            var tex = new Texture2D(across, high, TextureFormat.RGB24, false); var active = RenderTexture.active; RenderTexture.active = rt;
+            tex.ReadPixels(new Rect(0, 0, across, high), 0, 0); tex.Apply(); RenderTexture.active = active; RenderTexture.ReleaseTemporary(rt);
+            var px = tex.GetPixels(); Object.Destroy(tex); return px;
+        }
+
+        /// <summary>What a lamp, a fire or a sign shines on is lit by it at night: the ground a step from each is brighter with the lamps' light
+        /// drawn than without. (It was drawn before the picture's depth was there to be read, and lit nothing, for weeks.)</summary>
+        [UnityTest, Timeout(1200000)]
+        public IEnumerator ALampLightsTheGroundRoundItAtNight()
+        {
+            Bootstrap boot = null;
+            yield return Boot(b => boot = b);
+            var walk = boot.Walkabout; var stage = boot.Stage;
+            yield return Until(() => walk.Placed && walk.Ready && walk.Nav.Settled, 300f);
+            for (var i = 0; i < 5; i++) { if (walk.Conversation != null && walk.Conversation.IsOpen) walk.Conversation.Close(); yield return null; }
+            var dressings = Object.FindObjectsByType<PlaceDressing>(FindObjectsSortMode.None).Where(d => d.Light != null).ToList();
+            yield return Until(() => dressings.All(d => d.Settled), 60f);
+            stage.Clock.Paused = true; stage.Sky.Force = WeatherKind.Clear; stage.Clock.SetHour(23.5); stage.Sky.Apply();
+            for (var i = 0; i < 5; i++) yield return null;
+            var feet = walk.Walker.transform.position; var pools = new List<(PlaceDressing In, Vector3 At, float Reach)>();
+            foreach (var d in dressings)
+                for (var k = 0; k < d.Things.Length / PlaceDress.ThingBytes; k++)
+                {
+                    var t = PlaceDress.Unpack(d.Things, k); if ((d.transform.TransformPoint(t.X, t.Y, t.Z) - feet).sqrMagnitude > 900f) continue;
+                    var made = new DressKit.Made(); DressKit.Make(t, made); foreach (var p in made.Pools) pools.Add((d, d.transform.TransformPoint(p.X, p.Y, p.Z), p.R));
+                }
+            var cam = new GameObject("Lamp camera").AddComponent<Camera>(); cam.CopyFrom(stage.Camera); cam.enabled = false; const int across = 960, high = 540; cam.aspect = (float)across / high;
+            var says = new List<string>(); int lit = 0, tried = 0;
+            foreach (var (d, at, reach) in pools.OrderBy(p => (p.At - feet).sqrMagnitude))
+            {
+                if (tried >= 6) break;
+                // (a step from it on open ground, with nothing between that and the camera)
+                Vector3? on = null; cam.transform.rotation = Quaternion.Euler(62f, 30f, 0f);
+                for (var k = 0; k < 16 && on == null; k++)
+                {
+                    var a = k * 0.785f; var r = k < 8 ? 0.7f : 1.2f; if (!Physics.Raycast(new Vector3(at.x + Mathf.Cos(a) * r, at.y + 1f, at.z + Mathf.Sin(a) * r), Vector3.down, out var hit, 6f, ~0, QueryTriggerInteraction.Ignore) || hit.normal.y < 0.95f || at.y - hit.point.y > 4f) continue;
+                    if (!Physics.Raycast(hit.point - cam.transform.forward * 0.05f, -cam.transform.forward, 14f, ~0, QueryTriggerInteraction.Ignore)) on = hit.point;
+                }
+                if (on == null) continue;
+                tried++; cam.transform.position = on.Value - cam.transform.forward * 14f; yield return null;
+                float Bright(Color[] px) { var sum = 0f; for (var j = -3; j <= 3; j++) for (var i = -3; i <= 3; i++) sum += px[(high / 2 + j) * across + across / 2 + i].grayscale; return sum / 49f; }
+                var gain = d.Light.GetFloat("_Gain"); float with, without;
+                try { with = Bright(PixelsOf(cam, across, high)); d.Light.SetFloat("_Gain", 0f); without = Bright(PixelsOf(cam, across, high)); } finally { d.Light.SetFloat("_Gain", gain); }
+                if (tried == 1) Shot(cam, "lamp_ground_night", across, high);
+                if (with > without * 1.4f && with > 0.12f) lit++; says.Add($"{at}: {without:0.00} without, {with:0.00} with");
+            }
+            Object.Destroy(cam.gameObject);
+            Debug.Log($"PlacesPlayTests: lamps by night, {pools.Count} near: " + string.Join("; ", says));
+            Assert.That(tried, Is.GreaterThan(1), $"lamps near the arrival: {pools.Count}");
+            Assert.That(lit, Is.GreaterThanOrEqualTo(Mathf.CeilToInt(tried * 0.6f)), "the ground by the lamps: " + string.Join("; ", says));
         }
     }
 }

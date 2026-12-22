@@ -229,20 +229,19 @@ namespace SecondFace.EditorTools
         }
 
         /// <summary>The floors of the rooms as the ground outside is drawn (slabs, cracks, stains, the worn way through a door):
-        /// a sheet a hair over each room's floor, one mesh a surface for all of the map.</summary>
+        /// the top of each room's slab (<see cref="PlacePlan.Sheeted"/>), one mesh a surface for all of the map.</summary>
         private static void Indoors(Transform ground, PlacePlan plan, PlaceDress dress, float damp, string meshDir, string prefix, HashSet<string> stored)
         {
             var fields = Fields(plan, dress, damp, new Hasher(1300));
-            foreach (var floor in plan.Rooms.SelectMany(r => plan.Floored(r).Select(f => f.Floor)).Where(f => f is "concrete" or "tile" or "metal" or "wood" or "grate").Distinct().OrderBy(f => f, StringComparer.Ordinal))
+            foreach (var floor in plan.Rooms.SelectMany(r => plan.Floored(r).Select(f => f.Floor)).Where(PlacePlan.Sheeted).Distinct().OrderBy(f => f, StringComparer.Ordinal))
             {
-                var mesh = Patch($"inside_{floor}", plan.Rooms.SelectMany(r => plan.Floored(r).Where(f => f.Floor == floor).Select(f => (f.X0, f.Z0, f.X1, f.Z1, FloorTop(r) + 0.012f))), fields);
+                var mesh = Patch($"inside_{floor}", plan.Rooms.SelectMany(r => plan.Floored(r).Where(f => f.Floor == floor).Select(f => (f.X0, f.Z0, f.X1, f.Z1, FloorTop(r)))), fields);
                 var mat = mesh != null ? Surface(CityGroundKeys[floor], 0f, 0f) : null;
-                if (mat == null) continue;
+                if (mat == null) { Debug.LogError($"PlaceBuilder: {plan.Id}: no surface for the rooms' {floor}: their floor is open"); continue; }
                 var go = Child(ground, $"inside_{floor}").gameObject;
                 go.AddComponent<MeshFilter>().sharedMesh = Store($"{meshDir}/{prefix}inside_{floor}.asset", mesh, stored);
                 var mr = go.AddComponent<MeshRenderer>();
                 mr.sharedMaterial = mat; mr.shadowCastingMode = ShadowCastingMode.Off;
-                go.AddComponent<NavMeshModifier>().ignoreFromBuild = true;   // (the floor under it is)
             }
         }
 
@@ -380,7 +379,8 @@ namespace SecondFace.EditorTools
                 }
                 Face(new[] { P(1, -1, -1), P(1, 1, -1), P(1, 1, 1), P(1, -1, 1) }, r * Vector3.right, p.Key, colour, extra);
                 Face(new[] { P(-1, -1, 1), P(-1, 1, 1), P(-1, 1, -1), P(-1, -1, -1) }, r * Vector3.left, p.Key, colour, extra);
-                if (p.TopKey != null)
+                if (p.Open) { }
+                else if (p.TopKey != null)
                     Face(new[] { P(-1, 1, -1), P(-1, 1, 1), P(1, 1, 1), P(1, 1, -1) }, r * Vector3.up, p.TopKey, Linear(p.Tint * 0.85f, 0.6f), new Vector2(-1, 0));
                 else Face(new[] { P(-1, 1, -1), P(-1, 1, 1), P(1, 1, 1), P(1, 1, -1) }, r * Vector3.up, p.Key, colour, extra);
                 if (p.Bottom) Face(new[] { P(-1, -1, 1), P(-1, -1, -1), P(1, -1, -1), P(1, -1, 1) }, r * Vector3.down, p.Key, colour, extra);
