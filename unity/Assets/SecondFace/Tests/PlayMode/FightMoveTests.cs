@@ -3247,6 +3247,66 @@ namespace SecondFace.Tests
             while (Time.realtimeSinceStartup - t0 < 60f && c.Active) yield return null;
         }
 
+        /// <summary>Enemies near are crept past until one of them notices (ruled 2026-12-22: they fell on the player whatever they had made of
+        /// them, so nobody could be crept past but the sleeping). Shale's raiders turn on a player who crouches at night too far off to be
+        /// made out: no fight in six seconds, and the radial over one of them has the first blow in it and no talk. One of them notices:
+        /// the fight begins by itself, the others caught unaware.</summary>
+        [UnityTest, Timeout(1200000)]
+        public IEnumerator EnemiesAreCreptPastTillOneNotices()
+        {
+            Bootstrap boot = null;
+            yield return BootTests.Boot(b => boot = b);
+            var walk = boot.Walkabout;
+            yield return BootTests.TownSettled(() => walk.Townsfolk, "the town's people");
+            var g = walk.Game; var c = walk.Combat;
+            var ids = new[] { "npc_rd_t1", "npc_rd_t2", "npc_rd_t3", "npc_rd_t4" };
+            foreach (var id in ids) g.Npcs[id] = new SecondFace.Core.State.NpcSave { Hp = 1 };
+            boot.Stage.Clock.SetHour(23.5);
+            boot.Stage.Sky.Apply();
+            g.SetFlag("tribute_day", true);
+            walk.Settle();
+            List<Townsperson> Raiders() => walk.People.StandingPeople.Where(p => p != null && p.Def != null && ids.Contains(p.Def.Id) && !p.Inside).ToList();
+            var t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < 60f && (Raiders().Count < ids.Length || walk.People.Settling)) { PartyTests.Quiet(walk); yield return null; }
+            var them = Raiders();
+            Assert.That(them.Count, Is.GreaterThan(1), "the raiders came");
+            foreach (var p in them) { p.Held = true; if (p.Agent != null && p.Agent.enabled && p.Agent.isOnNavMesh) p.Agent.ResetPath(); }
+            // (farther off than anybody makes out a crouched body under a lamp, and within a fight's reach)
+            float Off(Vector3 at) => them.Min(p => Vector3.Distance(p.transform.position, at));
+            var mid = them.Aggregate(Vector3.zero, (sum, p) => sum + p.transform.position) / them.Count; Vector3? spot = null;
+            for (var k = 0; k < 72 && spot == null; k++)
+                if (UnityEngine.AI.NavMesh.SamplePosition(mid + Quaternion.Euler(0f, k * 15f, 0f) * Vector3.forward * (18f + k / 24 * 3f), out var hit, 3f, UnityEngine.AI.NavMesh.AllAreas) && Off(hit.position) is > 16f and < 26f) spot = hit.position;
+            Assert.That(spot, Is.Not.Null, "somewhere to crouch");
+            walk.Walker.Agent.Warp(spot.Value);
+            walk.ToggleSneak();
+            Assert.That(walk.Walker.Sneaking, Is.True, "in a sneak");
+            // (whatever was said on their coming is over)
+            t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < 7f) { if (walk.Conversation != null && walk.Conversation.IsOpen) { PartyTests.Quiet(walk); t0 = Time.realtimeSinceStartup; } yield return null; }
+            walk.Watch.Calm();
+            g.SetFlag("tribute_fight", true);
+            walk.Settle();
+            Assert.That(them.Count(p => Combat.Hostile(g, p) && Vector3.Distance(p.transform.position, walk.Walker.transform.position) < c.Reach), Is.GreaterThan(1), "enemies within a fight's reach (else this proves nothing)");
+            t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < 6f)
+            {
+                Assert.That(c.Active, Is.False, $"no fight while nobody has noticed (the most aware: {them.Max(p => p.Awareness):0.00})");
+                yield return null;
+            }
+            var ring = walk.Verbs(them[0].GetComponent<Interactable>()).Select(v => v.Id).ToList();
+            Assert.That(ring, Does.Contain("attack"), "the first blow is the player's"); Assert.That(ring, Does.Not.Contain("talk"));
+            // one of them notices
+            t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < 30f && !(c.Active && c.Battle != null)) { them[0].Awareness = SecondFace.Core.World.Stealth.Max; yield return null; }
+            Assert.That(c.Active && c.Battle != null, Is.True, "one has noticed: a fight");
+            var units = c.Battle.Units.Where(u => u.Hostile).ToList();
+            Assert.That(units.First(u => u.C.Id == them[0].Def.Id).Surprised, Is.False, "who has noticed is not caught unaware");
+            Assert.That(units.Count(u => u.Surprised), Is.GreaterThan(0), "the others are");
+            c.Battle.Standoff();
+            t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < 60f && c.Active) yield return null;
+        }
+
         /// <summary>A truce the saved moment held holds after the load, for its remaining time only (ruled 2026-11-28): Shale's raiders'
         /// fight ends at once in a truce; some seconds into its quiet window the game is saved; that save loaded, the window ends where
         /// the saved one would have (its remaining time counted from the load, never a fresh two minutes), and no fight starts in it.

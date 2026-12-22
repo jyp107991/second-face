@@ -22,7 +22,7 @@ namespace SecondFace.Game.Play
     /// fight starts when someone standing near the walker turns hostile (their definition's hostileIf comes true: a choice
     /// in a conversation): the walker, everyone hostile within <see cref="Reach"/> and everyone whose ally condition holds
     /// stand where they are and take turns by initiative; come on unaware from a sneak, the hostiles lose their first turn
-    /// (the surprise round). The companions following the player (<see cref="PartyFollowers"/>) fight on the player's side
+    /// (the surprise round). A sneak past enemies goes on until one of them notices or the player strikes (<see cref="Unaware"/>). The companions following the player (<see cref="PartyFollowers"/>) fight on the player's side
     /// under the player's hand (DESIGN_UNITY §5: direct control). On a turn under the player's hand the reachable area is on
     /// the ground (the move-and-act band and the dash), a tap on the ground previews the walk (its path, AP, the cover at its
     /// end, the shots it draws, whom it flanks, who would see it) and a second tap goes; a tap on an enemy opens the radial
@@ -102,6 +102,7 @@ namespace SecondFace.Game.Play
             if (_appliedEnds.Count > 0 || _shifts.Count > 0) TakeShifts();   // (the step mechanism's carve changes, before the frame's NavMesh update)
             if (Active) { FightUpdate(); return; }
             if (Walkabout == null || Walkabout.Walker == null || People == null) return;
+            if (Walkabout.Conversation != null && Walkabout.Conversation.IsOpen) _wordsAt = Time.unscaledTime;
             if (Time.unscaledTime < _nextCheck) return;
             _nextCheck = Time.unscaledTime + 0.5f;
             if (!Walkabout.Busy) Check();
@@ -114,6 +115,8 @@ namespace SecondFace.Game.Play
         public static System.Func<string> DifficultyName;
 
         private float _talkAt = -100f;
+        /// <summary>When a conversation was last open: whoever turns on the player over words has seen them, sneak or no.</summary>
+        private float _wordsAt = -100f;
         // (a fight that broke off: not taken up again at once. On the play clock the save keeps (GameState.PlaytimeSec: it runs only
         // while a walker plays and time runs), so a pause or a menu holds it: on unscaled time a truce ran out while the game was paused;
         // not the stage's game clock: it is created paused and moves by orders, waits and travel, the game's own design, which stays, so a
@@ -127,6 +130,7 @@ namespace SecondFace.Game.Play
         {
             _nextCheck = 0f;
             _talkAt = -100f;
+            _wordsAt = -100f;
             _quietUntil = double.NegativeInfinity;
         }
 
@@ -186,6 +190,7 @@ namespace SecondFace.Game.Play
             if (Walkabout.Game?.Pc?.Sheet != null && Walkabout.Game.Pc.Sheet.Hp <= 0) return false;   // (down: the defeat is under way)   // (the people the story just moved are still being stood up: looked at again soon)
             var hostile = Turned();
             if (hostile.Count == 0) return false;
+            if (!Stealth.Fallen(Creeping, hostile.Select(p => p.Awareness))) return false;   // (they are being crept past)
             _starting = true;
             try
             {
@@ -195,6 +200,14 @@ namespace SecondFace.Game.Play
             finally { _starting = false; }
             return true;
         }
+
+        /// <summary>The walker is in a sneak, and it is not words that have just been had.</summary>
+        private bool Creeping => Walkabout.Walker.Sneaking && Time.unscaledTime - _wordsAt >= 5f;
+
+        /// <summary>An enemy within reach whom the walker has come near in a sneak and who has not noticed: theirs is the first blow,
+        /// if they want one (<see cref="Begin"/>).</summary>
+        public bool Unaware(Townsperson p) => !Active && p != null && p.Def != null && !p.Inside && Walkabout != null && Walkabout.Walker != null && Walkabout.Game != null
+            && Clock >= _quietUntil && Creeping && p.Awareness < Stealth.Noticed && Enemy(Walkabout.Game, p, Walkabout.Walker.transform.position);
 
         /// <summary>Everyone standing near the walker who is hostile now (and alive, not travelling with them, and not yielded to them:
         /// one who surrendered in a fight that ended is not fought again by itself, ruled 2026-12-02 after u31, where their content's

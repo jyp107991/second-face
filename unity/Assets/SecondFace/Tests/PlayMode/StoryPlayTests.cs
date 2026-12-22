@@ -74,34 +74,62 @@ namespace SecondFace.Tests
             _plan = StoryPlan.Read(File.ReadAllText(StoryPlan.PathOf(1))); _name = "loaded"; _at = "0 loaded among enemies"; _t0 = Time.realtimeSinceStartup;
             Application.logMessageReceived += Logged;
             yield return Boot();
-            var n = _deed = _plan.Deeds.FindIndex(d => d.Kind == Beat.Step && d.Map == "overpass" && d.Id == "gate");
-            _core = _plan.Until(n, _layout); _core.Mirror = true;   // (nobody has fallen)
-            Assert.That(_core.To("overpass") && _core.Do(_plan.Deeds[n]), Is.True, "the plan");
-            // (by day: at the hour the story comes there they are all asleep in their tents, and nobody indoors begins a fight)
-            _core.G.Minutes = Math.Floor(_core.G.Minutes / 1440) * 1440 + 1440 + 720; StoryWalk.Arm(_core.G);
-            Assert.That(_core.Enemies(), Is.Not.Empty, "enemies there");
-            var fights = 0;
+            int fights = 0, night = 0;
             for (var k = 0; k < 6; k++)
             {
-                _at = $"{k} loaded among enemies";
-                _boot.Session.Write(Slot, StoryPlan.Copy(_core.G), new SaveMeta { Label = "Story", LocationId = _core.G.LocationId, LocationName = _core.G.LocationId, Minutes = _core.G.Minutes });
-                Assert.That(_boot.Load(Slot), Is.True, "loaded");
-                yield return Down();
-                var them = _core.Enemies().Select(p => p.Id ?? p.Def).ToList();
-                // (among them, if the way in is not)
-                if (!Asks && Walk.People.StandingPeople.FirstOrDefault(p => them.Contains(p.Id)) is { } one) yield return Reach(() => one != null ? one.transform.position : (Vector3?)null, one.Id, 8f, () => Asks);
-                // (whatever opens first is answered, as a player would)
-                for (var t = Now; Now - t < 15f && !(Walk.Combat != null && Walk.Combat.Active);) if (Asks) yield return Attend(); else yield return null;
-                var on = Walk.Combat != null && Walk.Combat.Active;
-                _log.Add($"{k}: {(on ? "a fight with " + string.Join(", ", Walk.Combat.Enemies) : "no fight")} ({State()}; {Walk.People.StandingPeople.Count(p => them.Contains(p.Id) && !p.Inside)} of {them.Count} about)");
-                if (!on) continue;
-                fights++;
+                var dark = k % 2 == 0; _at = $"{k} loaded among enemies {(dark ? "at night" : "at noon")}";
+                _core = Camp(dark ? (double?)null : 12);
+                Assert.That(_core.Enemies(), Is.Not.Empty, "enemies there");
+                yield return Among();
+                if (!Met) continue;
+                fights++; if (dark) night++;
                 yield return Wait(4f);
             }
-            _log.Add($"{fights} fights in 6 loads"); Write();
+            _log.Add($"{fights} fights in 6 loads, {night} of them at night"); Write();
             Debug.Log("StoryPlayTests: " + _log[^1]);
-            Assert.That(fights, Is.GreaterThan(2), "fights on after a load");
+            Assert.That(fights, Is.GreaterThan(2), "fights on after a load"); Assert.That(night, Is.GreaterThan(0), "the night's watch falls on whoever comes in by the road");
             Assert.That(_logged.Where(LostBodies.Says), Is.Empty, string.Join("\n", _rows));
+        }
+
+        /// <summary>The story where a whole camp has just turned on the player and nobody has fallen: at the hour it comes there (past
+        /// midnight: two on watch by the ways in, the yard's own about, the rest in their tents), or at another.</summary>
+        private StoryWalk Camp(double? hour = null)
+        {
+            var plan = StoryPlan.Read(File.ReadAllText(StoryPlan.PathOf(1)));
+            var n = plan.Deeds.FindIndex(d => d.Kind == Beat.Step && d.Map == "overpass" && d.Id == "gate");
+            var w = plan.Until(n, _layout); w.Mirror = true;
+            Assert.That(w.To("overpass") && w.Do(plan.Deeds[n]), Is.True, "the plan");
+            if (hour is { } h) { w.G.Minutes = Math.Floor(w.G.Minutes / 1440) * 1440 + 1440 + h * 60; StoryWalk.Arm(w.G); }
+            return w;
+        }
+
+        private bool Met => Walk.Combat != null && Walk.Combat.Active;
+
+        /// <summary>The story as it stands, its enemies about the player, saved and loaded; up to the fight that comes of it, or till none has.</summary>
+        private IEnumerator Among()
+        {
+            _boot.Session.Write(Slot, StoryPlan.Copy(_core.G), new SaveMeta { Label = "Story", LocationId = _core.G.LocationId, LocationName = _core.G.LocationId, Minutes = _core.G.Minutes });
+            Assert.That(_boot.Load(Slot), Is.True, "loaded");
+            yield return Down();
+            var them = _core.Enemies().Select(p => p.Id ?? p.Def).ToList();
+            // (among them, if the way in is not)
+            if (!Asks && Walk.People.StandingPeople.FirstOrDefault(p => them.Contains(p.Id) && !p.Inside) is { } one) yield return Reach(() => one != null ? one.transform.position : (Vector3?)null, one.Id, 8f, () => Asks);
+            // (whatever opens first is answered, as a player would)
+            for (var t = Now; Now - t < 15f && !Met;) if (Asks) yield return Attend(); else yield return null;
+            _log.Add($"{_at}: {(Met ? "a fight with " + string.Join(", ", Walk.Combat.Enemies) : "no fight")} ({State()}; {Walk.People.StandingPeople.Count(p => them.Contains(p.Id) && !p.Inside)} of {them.Count} about)");
+        }
+
+        /// <summary>Two of the ten stretches begin with a game loaded at night at the gate of a camp of enemies: its watch falls on the
+        /// player, and the stretch's own beginning is then loaded out of the fight.</summary>
+        private static bool ByNight(int story, int which) => (story, which) is (1, 1) or (2, 2);
+
+        private IEnumerator Night()
+        {
+            var own = _core; _core = Camp(); _at = "loaded among enemies at night";
+            yield return Guarded(Among(), _at, 600f);
+            if (!Met) Row(true, "fight", "a camp of enemies at night", "the watch falls on the player", _failed ? "given up" : State());
+            else { yield return Wait(4f); yield return Shot("by_night"); }
+            _core = own; _at = "the app"; _given.Clear();
         }
 
         /// <summary>How long a stretch may take (minutes; SF_STORY_MINUTES): what is left then is said and not played. Several are played in one
@@ -164,6 +192,7 @@ namespace SecondFace.Tests
             yield return Boot();
             _core = _plan.Until(from, _layout); _core.Mirror = true; StoryWalk.Arm(_core.G); _given.Clear();
             foreach (var b in _core.Broken) Row(true, "plan", b, "", "");
+            if (ByNight(story, which)) yield return Night();
             yield return Resume("the stretch's beginning");
             yield return Shot("begins");
             var n = from;

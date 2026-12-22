@@ -1412,8 +1412,16 @@ namespace SecondFace.Game.Play
             var ui = UIService.Instance;
             Registry.Dialogues.Ahead(TreeOf(it));   // (what they may say is read while the hand chooses and the walker comes over)
             if (ui == null) { it.Choose(it.Verbs.FirstOrDefault()); return; }
-            var verbs = it.Verbs.Select(v => new RadialVerb(v, !it.Closed.Contains(v))).ToList();
-            ui.Open(new RadialMenu(ui.ToPanel(screen), it.Title, verbs, it.Choose));
+            ui.Open(new RadialMenu(ui.ToPanel(screen), it.Title, Verbs(it), v => { if (v == "attack") Combat.Begin(); else it.Choose(v); }));
+        }
+
+        /// <summary>What the radial offers over someone (or something): an enemy who has not noticed the player's sneak is looked at or
+        /// fallen upon, not talked to.</summary>
+        public List<RadialVerb> Verbs(Interactable it)
+        {
+            var verbs = it.Verbs.Select(v => new RadialVerb(v, !it.Closed.Contains(v)));
+            if (Combat == null || !Combat.Unaware(it.GetComponent<Townsperson>())) return verbs.ToList();
+            return verbs.Where(v => v.Id is not ("talk" or "trade")).Prepend(new RadialVerb("attack")).ToList();
         }
 
         /// <summary>The townsfolk answer a verb: talk brings the walker over and the person turns and talks; look has
