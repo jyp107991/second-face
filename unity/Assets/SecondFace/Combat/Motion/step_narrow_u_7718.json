@@ -178,7 +178,7 @@
    ]
   },
   "held_keys": 52,
-  "max_shift_cm": 1.45,
+  "max_shift_cm": 1.33,
   "out_of_reach_keys": 0,
   "foot_pitched_keys": 0,
   "foot_pitched_max_deg": 0.0,
@@ -221,8 +221,8 @@
      ]
     ]
    },
-   "held_keys": 47,
-   "max_shift_cm": 0.03,
+   "held_keys": 46,
+   "max_shift_cm": 0.0,
    "out_of_reach_keys": 0,
    "foot_pitched_keys": 0,
    "foot_pitched_max_deg": 0.0,
@@ -237,14 +237,14 @@
     "Right": {
      "0-8": {
       "u": 0.8,
-      "reach_cm": 0.27,
+      "reach_cm": 0.25,
       "rolloff_key": 7,
       "rolloff_to": "heel",
       "from_capture": true
      },
      "15-25": {
       "u": 0.0,
-      "reach_cm": 0.03,
+      "reach_cm": 0.0,
       "from_capture": true
      }
     }
@@ -285,7 +285,7 @@
     "Right": {
      "0-8": {
       "u": 0.8,
-      "reach_cm": 0.26,
+      "reach_cm": 0.25,
       "rolloff_key": 7,
       "rolloff_to": "heel",
       "from_capture": true
@@ -410,5 +410,6 @@
    "roll": -3.69
   },
   "rule": "Head' = Head B^T, B the head on the UpperChest over the rest(s) (SVD mean), as combat_states.per_frame"
- }
+ },
+ "stance_width": {"schema": "b107.stance.v1", "source": "own-actor playback (StanceWidthBuild.Capture, Unity 6000.3.27f1): Assets/SecondFace/Combat/Motion/step_narrow_u_7718.fbx, .fbx b33788e725afe4a4, .meta ed5fdc03a1e839c8, 26 keys; weight: own hipsN, B79 (1) band", "humanScale_own": 0.939599335, "tn": [0.0, 0.04, 0.08, 0.12, 0.16, 0.2, 0.24, 0.28, 0.32, 0.36, 0.4, 0.44, 0.48, 0.52, 0.56, 0.6, 0.64, 0.68, 0.72, 0.76, 0.8, 0.84, 0.88, 0.92, 0.96, 1.0], "wL": [0.3287797, 0.3042578, 0.2830352, 0.2603771, 0.2393571, 0.2227685, 0.2044336, 0.1939682, 0.1839079, 0.1749919, 0.167565, 0.162759, 0.1573695, 0.1538895, 0.1539122, 0.1544725, 0.1572153, 0.1612699, 0.1655793, 0.1722624, 0.181018, 0.1906271, 0.2022206, 0.213148, 0.2272819, 0.2425586], "wR": [-0.2956858, -0.3205139, -0.3430171, -0.3652088, -0.3840838, -0.3985217, -0.4129449, -0.4216466, -0.4325369, -0.4324334, -0.4282841, -0.4216669, -0.418313, -0.4134231, -0.4061404, -0.4008289, -0.3979465, -0.3932387, -0.3879713, -0.380612, -0.3708417, -0.361379, -0.3496766, -0.3377803, -0.3252592, -0.3104807], "w": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]}
 }

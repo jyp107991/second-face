@@ -178,7 +178,7 @@
    ]
   },
   "held_keys": 52,
-  "max_shift_cm": 1.59,
+  "max_shift_cm": 1.55,
   "out_of_reach_keys": 0,
   "foot_pitched_keys": 0,
   "foot_pitched_max_deg": 0.0,
@@ -221,8 +221,8 @@
      ]
     ]
    },
-   "held_keys": 47,
-   "max_shift_cm": 0.04,
+   "held_keys": 46,
+   "max_shift_cm": 0.0,
    "out_of_reach_keys": 0,
    "foot_pitched_keys": 0,
    "foot_pitched_max_deg": 0.0,
@@ -230,21 +230,21 @@
     "Left": {
      "0-8": {
       "u": 0.55,
-      "reach_cm": 0.23,
+      "reach_cm": 0.2,
       "rolloff_key": 7,
       "rolloff_to": "heel",
       "from_capture": true
      },
      "15-25": {
       "u": 0.0,
-      "reach_cm": 0.03,
+      "reach_cm": 0.0,
       "from_capture": true
      }
     },
     "Right": {
      "0-25": {
       "u": 0.4,
-      "reach_cm": 0.01,
+      "reach_cm": 0.0,
       "from_capture": true
      }
     }
@@ -278,7 +278,7 @@
     "Left": {
      "0-8": {
       "u": 0.55,
-      "reach_cm": 0.21,
+      "reach_cm": 0.2,
       "rolloff_key": 7,
       "rolloff_to": "heel",
       "from_capture": true
@@ -410,5 +410,6 @@
    "roll": -3.69
   },
   "rule": "Head' = Head B^T, B the head on the UpperChest over the rest(s) (SVD mean), as combat_states.per_frame"
- }
+ },
+ "stance_width": {"schema": "b107.stance.v1", "source": "own-actor playback (StanceWidthBuild.Capture, Unity 6000.3.27f1): Assets/SecondFace/Combat/Motion/step_narrow_u_7718_mir.fbx, .fbx e88bcf584855b63e, .meta 20b2aa47452d15b2, 26 keys; weight: own hipsN, B79 (1) band", "humanScale_own": 0.939864278, "tn": [0.0, 0.04, 0.08, 0.12, 0.16, 0.2, 0.24, 0.28, 0.32, 0.36, 0.4, 0.44, 0.48, 0.52, 0.56, 0.6, 0.64, 0.68, 0.72, 0.76, 0.8, 0.84, 0.88, 0.92, 0.96, 1.0], "wL": [0.2977527, 0.3222645, 0.3444753, 0.3663678, 0.3845151, 0.398683, 0.413311, 0.4229069, 0.4337984, 0.4339924, 0.4302137, 0.4239379, 0.4210603, 0.4165961, 0.4096895, 0.4044018, 0.4014548, 0.3965382, 0.3913984, 0.3836654, 0.3740373, 0.3648387, 0.3533502, 0.3417409, 0.3295433, 0.3149767], "wR": [-0.3240959, -0.2979101, -0.2740992, -0.2502272, -0.2288025, -0.2114642, -0.1929344, -0.1796291, -0.1689269, -0.1595238, -0.1517696, -0.1472132, -0.1419831, -0.1390673, -0.1392741, -0.1401486, -0.1427565, -0.1467494, -0.1511088, -0.1576126, -0.1667246, -0.1769404, -0.1894848, -0.2022096, -0.2165682, -0.2318411], "w": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]}
 }

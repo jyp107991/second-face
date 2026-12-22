@@ -4,6 +4,7 @@ using System.Linq;
 using Newtonsoft.Json.Linq;
 using SecondFace.Core.Combat;
 using SecondFace.Game.Fighting;
+using SecondFace.Game.People;
 using UnityEditor;
 using UnityEditor.Animations;
 using UnityEngine;
@@ -53,8 +54,23 @@ namespace SecondFace.EditorTools
             set.TurnStamp = Turns(set.Clips);
             set.SeatStamp = Seats(set);
             EditorUtility.SetDirty(set);
+            var stance = StanceParams(AssetDatabase.LoadAssetAtPath<AnimatorController>(LocomotionBuild.ControllerPath));
             AssetDatabase.SaveAssets();
+            Debug.Log($"CombatAnimatorBuild: stance parameters added: {stance}");
             Debug.Log($"CombatAnimatorBuild: facts refreshed: {set.Clips.Length} clips, {set.Clips.Count(c => c.DownL.Length > 0 || c.DownR.Length > 0)} with a plant record, {set.Clips.Count(c => c.Turns.Length > 0)} with turns");
+        }
+
+        /// <summary>RF's parameters (<see cref="StanceWidth"/>; B79, B107) on the people's controller, each added if it is missing:
+        /// the clips that carry the stance curves drive them, and they read 0 where none plays. Nothing else on the controller is
+        /// touched (no layer is rebuilt). Returns how many were added.</summary>
+        public static int StanceParams(AnimatorController ctl)
+        {
+            if (ctl == null) return 0;
+            var added = 0;
+            foreach (var n in new[] { StanceWidth.OnParam, StanceWidth.LeftParam, StanceWidth.RightParam, StanceWidth.WeightParam })
+                if (!ctl.parameters.Any(p => p.name == n)) { ctl.AddParameter(n, AnimatorControllerParameterType.Float); added++; }
+            if (added > 0) EditorUtility.SetDirty(ctl);
+            return added;
         }
 
         public static CombatSet Build(bool force)
@@ -109,12 +125,14 @@ namespace SecondFace.EditorTools
                 ctl.RemoveLayer(i);
                 Purge(ctl, sm);
             }
-            var keep = ctl.parameters.Where(p => !p.name.StartsWith("combat_v") && p.name != CombatMotion.ArmsParam && p.name != CombatMotion.CrouchParam && p.name != CombatMotion.RateParam).ToArray();
+            var keep = ctl.parameters.Where(p => !p.name.StartsWith("combat_v") && p.name != CombatMotion.ArmsParam && p.name != CombatMotion.CrouchParam && p.name != CombatMotion.RateParam
+                && p.name != StanceWidth.OnParam && p.name != StanceWidth.LeftParam && p.name != StanceWidth.RightParam && p.name != StanceWidth.WeightParam).ToArray();
             ctl.parameters = keep;
             ctl.AddParameter(CombatMotion.ArmsParam, AnimatorControllerParameterType.Int);
             ctl.AddParameter(CombatMotion.CrouchParam, AnimatorControllerParameterType.Bool);
             ctl.AddParameter(new AnimatorControllerParameter { name = CombatMotion.RateParam, type = AnimatorControllerParameterType.Float, defaultFloat = 1f });
             ctl.AddParameter(VersionParam, AnimatorControllerParameterType.Bool);
+            StanceParams(ctl);
             Layer(ctl, CombatMotion.FullLayer, null);
             Layer(ctl, CombatMotion.ArmsLayer, ArmsMask());
             StanceBase(ctl);
@@ -303,7 +321,7 @@ namespace SecondFace.EditorTools
         /// its pose keeps a still root, so the root's turn read from its body curves over the pose played must stay within this (degrees)
         /// over the whole clip, or the bake fails (the reading of the take's root is wrong, and nothing is written).</summary>
         public const float TakeRootTolDeg = 0.5f;
-        public const int TurnBake = 9;   // 4: each clip's ankles baked beside its turn (K1 b (2), 2026-12-04); 5: each clip's feet's yaw in the take's own world (K1 a, 2026-12-04); 6: each clip's hip joints beside its ankles (R2, 2026-12-19); 7: each foot's sole pitch in the take (the take-pitch rule, 2026-12-19); 8: its flat foot from the actor's standing foot (its capture trial's, else its subject's median trial), one ground (2026-12-19); 9: no sole point read under the actor's ground (its standing foot's sole level): a point under it is the capture's solve error (2026-12-19)
+        public const int TurnBake = 11;   // 4: each clip's ankles baked beside its turn (K1 b (2), 2026-12-04); 5: each clip's feet's yaw in the take's own world (K1 a, 2026-12-04); 6: each clip's hip joints beside its ankles (R2, 2026-12-19); 7: each foot's sole pitch in the take (the take-pitch rule, 2026-12-19); 8: its flat foot from the actor's standing foot (its capture trial's, else its subject's median trial), one ground (2026-12-19); 9: no sole point read under the actor's ground (its standing foot's sole level): a point under it is the capture's solve error (2026-12-19); 10: each clip's ankles with the stance's width (StanceWidth, RF) applied after the turn as the runtime applies it, and the clip's sidecar (its stance curves) in the stamp (B107 q107b, 2026-12-21); 11: each capture trial's standing-foot pool from the recorded pools (tools/unity/motion/standing_pools.json, PoolRecordPath: a clip joins a pool only by a change of the record; a clip not in it reads its trial's recorded pool) and the record in the stamp (Y1 rev 3, main's ruling 2026-12-21)
         public const string CatalogPath = "Assets/SecondFace/People/Rocketbox/RocketboxCatalog.asset";
         /// <summary>The keys kept: a key between two kept ones is left out where easing between them errs by less than this
         /// (degrees, m).</summary>
@@ -340,7 +358,8 @@ namespace SecondFace.EditorTools
             .SelectMany(s => new[] { s.ClipFor(false), s.ClipFor(true) }).Where(n => n != null).Distinct().OrderBy(n => n, System.StringComparer.Ordinal).ToList();
 
         /// <summary>The turns' inputs: the bake's version, every whole-body clip's file and import settings (the .fbx and its
-        /// .meta, as committed: the same on every machine) and every skeleton's key.</summary>
+        /// .meta, as committed: the same on every machine), its sidecar (the .json beside it: its stance curves, which the ankles are
+        /// baked with since TurnBake 10), every skeleton's key and (TurnBake 11) the standing-foot pool record.</summary>
         public static string TurnStamp(IEnumerable<string> clips, IEnumerable<string> skeletons)
         {
             ulong h = 14695981039346656037UL;
@@ -351,11 +370,15 @@ namespace SecondFace.EditorTools
             {
                 Text(c + ":");
                 var fbx = $"{CombatMotion.Folder}/{c}.fbx";
-                foreach (var file in new[] { fbx, fbx + ".meta" })
+                foreach (var file in new[] { fbx, fbx + ".meta", Path.ChangeExtension(fbx, ".json") })
                     if (File.Exists(file)) foreach (var b in File.ReadAllBytes(file)) if (b != (byte)'\r') Add(b);
                 Text(";");
             }
             foreach (var k in skeletons) Text(k + ";");
+            // (TurnBake 11) the standing-foot pool record, as committed: a change of it bakes again
+            Text("pools:");
+            if (File.Exists(PoolRecordPath)) foreach (var b in File.ReadAllBytes(PoolRecordPath)) if (b != (byte)'\r') Add(b);
+            Text(";");
             return h.ToString("x16", System.Globalization.CultureInfo.InvariantCulture);
         }
 
@@ -581,6 +604,11 @@ namespace SecondFace.EditorTools
                 var (g1, ca) = Graph(aa, clip); ga = g1;
                 var (g2, cb) = Graph(ab, clip); gb = g2;
                 var scale = ab.humanScale / Mathf.Max(1e-4f, aa.humanScale);
+                // (TurnBake 10, B107 q107b) the clip's stance curves (CombatImportPostprocessor.Stance: on the imported clip, as the runtime's
+                // Animator reads them); none on a clip without them, which the rule leaves as it is
+                AnimationCurve Stance(string prop) => AnimationUtility.GetEditorCurve(clip, EditorCurveBinding.FloatCurve("", typeof(Animator), prop));
+                var stOn = Stance(StanceWidth.OnParam); var stL = Stance(StanceWidth.LeftParam); var stR = Stance(StanceWidth.RightParam); var stW = Stance(StanceWidth.WeightParam);
+                var stance = stOn != null && stL != null && stR != null && stW != null;
                 var n = Mathf.Max(2, Mathf.RoundToInt(clip.length * clip.frameRate) + 1);
                 var S = CombatSet.ClipTurn.Stride;
                 var F = new float[n * S];
@@ -620,6 +648,13 @@ namespace SecondFace.EditorTools
                     }
                     var d = turns[0];
                     for (var j = 3; j < Z.Length; j++) residual = Mathf.Max(residual, Quaternion.Angle(Ra(j), Rb(j)));
+                    // (TurnBake 10, B107 q107b) the stance's width as the runtime sets it after the turn (StanceWidth at -25, after ClipTurnFirst
+                    // at -30; the same code): the ankles below are where the runtime has the clip's feet when the fight's feet plan a carry or a
+                    // crossfade's step to them. Baked without it, they stood 2.7-6.3 cm inside the rule's feet (the women's pistol, hands-up and
+                    // crouch) and each such foot stepped back out on landing (q107b). The turns above, the hip joints and the take's pitch and
+                    // yaw are as before (the rule turns each thigh about its own hip joint and keeps the foot's turn)
+                    if (stance) StanceWidth.Apply(B(ab, HumanBodyBones.LeftUpperLeg), B(ab, HumanBodyBones.RightUpperLeg), B(ab, HumanBodyBones.LeftFoot), B(ab, HumanBodyBones.RightFoot),
+                        ab.humanScale, stOn.Evaluate(time), stL.Evaluate(time), stR.Evaluate(time), stW.Evaluate(time));
                     Vector3 Mid(Animator a) => (At(a, HumanBodyBones.LeftUpperLeg) + At(a, HumanBodyBones.RightUpperLeg)) * 0.5f;
                     var sh = scale * Mid(aa) - Mid(ab);
                     var o = i * S;
@@ -695,37 +730,41 @@ namespace SecondFace.EditorTools
         /// about a still ankle, 2.72 cm over the ground against 2.75 standing, its toe joint 1.2 cm under the floor: read 6.0 deg and laid
         /// heel up at runtime, the aiming knee bent 15 -> 26 deg, p72d6v). The ground under a foot is its standing foot's sole level in the
         /// take's trial (the ball's height at the flat frame, where the heel and the ball are level); a foot whose trial never stands on
-        /// that sole takes the trial's other foot's (one floor under one actor); with neither, no clamp. r76/flat6.py offline.</summary>
+        /// that sole takes the trial's other foot's (one floor under one actor); with neither, no clamp. r76/flat6.py offline.
+        /// (TurnBake 11; Y1 rev 3, main's ruling 2026-12-21) The pools are the recorded ones (<see cref="FormPools"/>): a new clip cut
+        /// from an old trial moved that trial's flat foot and ground, and so every old clip of the trial (qy1: two new takes of CMU
+        /// 144_21 re-pitched its six old clips by up to 0.96 deg). A clip that is not a member reads its trial's recorded pool and
+        /// votes for no subject; a trial with no recorded pool is pooled from its clips as before and named, as is a recorded member
+        /// that is missing (the bake goes on; StandingPoolTests fails).</summary>
         private static string ActorPitch(CombatSet.ClipFacts[] facts, HashSet<string> want, out int pitched)
         {
             pitched = 0;
             var log = new System.Text.StringBuilder();
             if (_feet == null) return "";
             string TakePath(string name) => $"{CombatMotion.Folder}/{name}.fbx";
-            var cap = new Dictionary<string, (string Trial, string Subject, bool Mirrored)>();
+            var cap = new Dictionary<string, (string Trial, bool Mirrored)>();
             foreach (var f in facts)
             {
                 if (f == null || !want.Contains(f.Name) || !_feet.ContainsKey(TakePath(f.Name))) continue;
-                var src = f.Name; var mir = false;
-                var json = $"{CombatMotion.Folder}/{f.Name}.json";
-                if (File.Exists(json)) { var j = JObject.Parse(File.ReadAllText(json)); src = j.Value<string>("src") ?? f.Name; mir = j.Value<bool?>("mirrored") ?? false; }
-                cap[f.Name] = (src, CaptureSubject(src), mir);
+                cap[f.Name] = CaptureOf(f.Name);
             }
-            var trials = cap.GroupBy(kv => (kv.Value.Trial, kv.Value.Mirrored)).ToDictionary(g => g.Key, g => g.Select(kv => kv.Key).OrderBy(x => x, System.StringComparer.Ordinal).ToList());
-            var subjects = cap.GroupBy(kv => (kv.Value.Subject, kv.Value.Mirrored)).ToDictionary(g => g.Key, g => g.Select(kv => kv.Value.Trial).Distinct().OrderBy(x => x, System.StringComparer.Ordinal).ToList());
+            // (TurnBake 11) the pools as recorded: each formed from its recorded members present, a non-member reading its trial's
+            var record = LoadPoolRecord();
+            var formed = FormPools(cap, record.Pools);
             var fell = new List<string>(); var under = 0;
-            var tf = new[] { true, false }.ToDictionary(l => l, l => trials.ToDictionary(kv => kv.Key, kv => StandingFoot(kv.Value.Select(TakePath), l)));
-            var sf = new[] { true, false }.ToDictionary(l => l, l => subjects.ToDictionary(kv => kv.Key, kv => { var r = kv.Value.Select(t => tf[l][(t, kv.Key.Mirrored)]).OrderBy(x => x.Elev).ToList(); return r[(r.Count - 1) / 2]; }));
+            var tf = new[] { true, false }.ToDictionary(l => l, l => formed.Pools.ToDictionary(kv => kv.Key, kv => StandingFoot(kv.Value.Select(TakePath), l)));
+            var sf = new[] { true, false }.ToDictionary(l => l, l => formed.Subjects.ToDictionary(kv => kv.Key, kv => { var r = kv.Value.Select(t => tf[l][(t, kv.Key.Mirrored)]).OrderBy(x => x.Elev).ToList(); return r[(r.Count - 1) / 2]; }));
             foreach (var left in new[] { true, false })
                 foreach (var f in facts)
                 {
-                    if (f == null || !cap.TryGetValue(f.Name, out var c)) continue;
-                    var et = tf[left][(c.Trial, c.Mirrored)]; var es = sf[left][(c.Subject, c.Mirrored)];
+                    if (f == null || !formed.Reads.TryGetValue(f.Name, out var k)) continue;
+                    var s = (CaptureSubject(k.Trial), k.Mirrored);
+                    var et = tf[left][k]; var es = sf[left][s];
                     var own = Mathf.Abs(et.Elev - es.Elev) <= OffSoleDeg;
-                    var otherOwn = Mathf.Abs(tf[!left][(c.Trial, c.Mirrored)].Elev - sf[!left][(c.Subject, c.Mirrored)].Elev) <= OffSoleDeg;
+                    var otherOwn = Mathf.Abs(tf[!left][k].Elev - sf[!left][s].Elev) <= OffSoleDeg;
                     // (TurnBake 9) the actor's ground under this foot: its standing foot's sole level in this trial; a foot the trial never
                     // stands on takes the trial's other foot's (one floor under one actor); neither foot: none, no clamp
-                    float? ground = own ? et.Ground : otherOwn ? tf[!left][(c.Trial, c.Mirrored)].Ground : (float?)null;
+                    float? ground = own ? et.Ground : otherOwn ? tf[!left][k].Ground : (float?)null;
                     if (!own) fell.Add(string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0} {1} ({2:0.0} vs {3:0.0}; {4})", f.Name, left ? "L" : "R", et.Elev, es.Elev, ground == null ? "no ground" : "the other foot's ground"));
                     var r0 = own ? et : es;
                     var ft = _feet[TakePath(f.Name)];
@@ -744,8 +783,165 @@ namespace SecondFace.EditorTools
             foreach (var f in facts)
                 if (f != null && cap.ContainsKey(f.Name))
                     foreach (var tu in f.Turns ?? new CombatSet.ClipTurn[0]) if (tu.PitchL.Length > 0 && tu.PitchR.Length > 0) pitched++;
-            log.AppendLine($"  the actor's standing foot: {cap.Count} clips, {trials.Count} capture trials, {subjects.Count} subjects; {fell.Count} feet on their subject's median trial (their trial never on that sole): {string.Join(", ", fell)}; {under} samples with a sole point under the actor's ground, read on it");
+            log.AppendLine($"  the actor's standing foot: {cap.Count} clips, {formed.Pools.Count} capture trials, {formed.Subjects.Count} subjects; {fell.Count} feet on their subject's median trial (their trial never on that sole): {string.Join(", ", fell)}; {under} samples with a sole point under the actor's ground, read on it");
+            log.AppendLine("  " + formed.Line(record));
             return log.ToString();
+        }
+
+        // ------------------------------------------------------------------------------------------- (TurnBake 11) the recorded pools
+
+        /// <summary>(TurnBake 11; Y1 rev 3, main's ruling 2026-12-21) The standing-foot pool record, relative to the Unity project:
+        /// generated by tools/unity/motion/standing_pools.py from the clip set as it stood, reviewed like code, outside the project
+        /// (nothing that scans the clip folders reads it; Unity does not import it).</summary>
+        public const string PoolRecordPath = "../tools/unity/motion/standing_pools.json";
+        public const string PoolSchema = "standing-pools/1";
+
+        /// <summary>One recorded pool: a capture trial (the clips' json src), its mirror flag and its member clips (ordinal).</summary>
+        public sealed class RecordedPool { public string Trial; public bool Mirrored; public string[] Members; }
+
+        /// <summary>The record as read: <see cref="Pools"/> is null when there is none to read (absent, unreadable, another schema, a
+        /// pool or member twice, or its stamp not its content's: edited by hand), and <see cref="Problem"/> says why.</summary>
+        public sealed class PoolRecord { public string Path, Sha256, Stamp, Problem; public RecordedPool[] Pools; }
+
+        /// <summary>The record's stamp: FNV-1a 64 over "standing-pools/1;" and each pool, in the record's order, as
+        /// "trial|1 or 0:member,member,...;" (standing_pools.py computes the same).</summary>
+        public static string PoolRecordStamp(IEnumerable<RecordedPool> pools)
+        {
+            ulong h = 14695981039346656037UL;
+            void Text(string s) { foreach (var b in System.Text.Encoding.UTF8.GetBytes(s)) { h ^= b; h *= 1099511628211UL; } }
+            Text(PoolSchema + ";");
+            foreach (var p in pools) Text($"{p.Trial}|{(p.Mirrored ? 1 : 0)}:{string.Join(",", p.Members)};");
+            return h.ToString("x16", System.Globalization.CultureInfo.InvariantCulture);
+        }
+
+        /// <summary>Reads the pool record (<see cref="PoolRecordPath"/> unless another path is given); never throws.</summary>
+        public static PoolRecord LoadPoolRecord(string path = PoolRecordPath)
+        {
+            var r = new PoolRecord { Path = path };
+            if (!File.Exists(path)) { r.Problem = $"no record at {path}"; return r; }
+            try
+            {
+                var bytes = File.ReadAllBytes(path);
+                using (var sha = System.Security.Cryptography.SHA256.Create()) r.Sha256 = string.Concat(sha.ComputeHash(bytes).Select(b => b.ToString("x2")));
+                var j = JObject.Parse(System.Text.Encoding.UTF8.GetString(bytes));
+                if (j.Value<string>("schema") != PoolSchema) { r.Problem = $"schema {j.Value<string>("schema")}, not {PoolSchema}"; return r; }
+                r.Stamp = j.Value<string>("stamp");
+                var pools = (j["pools"] as JArray ?? new JArray()).Select(p => new RecordedPool { Trial = p.Value<string>("trial"), Mirrored = p.Value<bool>("mirrored"),
+                    Members = (p["members"] as JArray ?? new JArray()).Select(m => m.Value<string>()).ToArray() }).ToArray();
+                var want = PoolRecordStamp(pools);
+                if (r.Stamp != want) { r.Problem = $"its stamp {r.Stamp} is not its content's {want} (edited by hand: regenerate it with the tool)"; return r; }
+                if (pools.Select(p => (p.Trial, p.Mirrored)).Distinct().Count() != pools.Length) { r.Problem = "a pool recorded twice"; return r; }
+                var members = pools.SelectMany(p => p.Members).ToList();
+                if (members.Distinct().Count() != members.Count) { r.Problem = "a member recorded twice"; return r; }
+                r.Pools = pools;
+            }
+            catch (System.Exception e) { r.Problem = $"unreadable ({e.GetType().Name}: {e.Message})"; r.Pools = null; }
+            return r;
+        }
+
+        /// <summary>A whole-body clip's capture trial and mirror flag, from its sidecar as the bake reads it (its json src, else its
+        /// name; mirrored, else false).</summary>
+        public static (string Trial, bool Mirrored) CaptureOf(string clip)
+        {
+            var src = clip; var mir = false;
+            var json = $"{CombatMotion.Folder}/{clip}.json";
+            if (File.Exists(json)) { var j = JObject.Parse(File.ReadAllText(json)); src = j.Value<string>("src") ?? clip; mir = j.Value<bool?>("mirrored") ?? false; }
+            return (src, mir);
+        }
+
+        /// <summary>The clips' pools as formed from the record (<see cref="FormPools"/>), and what did not fit it.</summary>
+        public sealed class PoolForming
+        {
+            /// <summary>Each pool formed, its clips in ordinal order: a recorded pool's members present, or (a trial with no recorded
+            /// pool, or none of its members present) every clip of the trial, as before TurnBake 11.</summary>
+            public readonly Dictionary<(string Trial, bool Mirrored), List<string>> Pools = new Dictionary<(string Trial, bool Mirrored), List<string>>();
+            /// <summary>Each clip's pool: a member's own, any other clip's its trial's.</summary>
+            public readonly Dictionary<string, (string Trial, bool Mirrored)> Reads = new Dictionary<string, (string Trial, bool Mirrored)>();
+            /// <summary>Each subject's trials (ordinal) whose flat feet vote for its median: its recorded pools'; a subject with none
+            /// recorded, its trials pooled as before.</summary>
+            public readonly Dictionary<(string Subject, bool Mirrored), List<string>> Subjects = new Dictionary<(string Subject, bool Mirrored), List<string>>();
+            public int Recorded, Members;
+            /// <summary>"clip -> trial|1 or 0": clips that read a recorded pool and are not in it.</summary>
+            public readonly List<string> NonMembers = new List<string>();
+            /// <summary>"trial|1 or 0 (clips)": trials with no recorded pool present, pooled from their clips.</summary>
+            public readonly List<string> Unrecorded = new List<string>();
+            /// <summary>"member (trial|1 or 0)": recorded members not in the set.</summary>
+            public readonly List<string> Missing = new List<string>();
+            /// <summary>"member (trial|1 or 0, its json: trial|1 or 0)": members whose sidecar names another trial.</summary>
+            public readonly List<string> Moved = new List<string>();
+            /// <summary>Every clip's trial has a recorded pool, every recorded member exists and stands in its own trial's pool.</summary>
+            public bool Clean => Unrecorded.Count == 0 && Missing.Count == 0 && Moved.Count == 0;
+
+            /// <summary>The bake log's line.</summary>
+            public string Line(PoolRecord r) =>
+                $"the standing-foot pools (record {r.Path}, stamp {r.Stamp ?? "-"}, sha256 {(r.Sha256 == null ? "-" : r.Sha256.Substring(0, 16))}{(r.Problem == null ? "" : ", NOT READ: " + r.Problem)}): " +
+                $"{Pools.Count} pools ({Recorded} recorded), {Members} members; {NonMembers.Count} non-members reading a recorded pool: {string.Join(", ", NonMembers)}; " +
+                $"{Unrecorded.Count} unrecorded trials (pooled from their clips): {string.Join("; ", Unrecorded)}; {Missing.Count} recorded members missing: {string.Join(", ", Missing)}; " +
+                $"{Moved.Count} members whose json names another trial: {string.Join(", ", Moved)}" + (r.Problem == null && Clean ? "" : " -- THE POOL CHECK FAILS (StandingPoolTests)");
+
+            /// <summary>The content check (StandingPoolTests writes it): one line, "STANDING-POOLS-CHECK " and a JSON object.</summary>
+            public string CheckLine(PoolRecord r) => "STANDING-POOLS-CHECK " + new JObject
+            {
+                ["record"] = r.Path, ["sha256"] = r.Sha256, ["stamp"] = r.Stamp, ["problem"] = r.Problem,
+                ["pools"] = Pools.Count, ["recorded"] = Recorded, ["members"] = Members,
+                ["nonmembers"] = new JObject(NonMembers.Select(n => n.Split(new[] { " -> " }, System.StringSplitOptions.None)).Select(p => new JProperty(p[0], p[1]))),
+                ["unrecorded"] = new JArray(Unrecorded), ["missing"] = new JArray(Missing), ["moved"] = new JArray(Moved),
+                ["clean"] = r.Problem == null && Clean,
+            }.ToString(Newtonsoft.Json.Formatting.None);
+        }
+
+        static string Key((string Trial, bool Mirrored) k) => $"{k.Trial}|{(k.Mirrored ? 1 : 0)}";
+
+        /// <summary>(TurnBake 11) Forms the clips' standing-foot pools from the record (pure: no clip data, so it is tested without
+        /// any). <paramref name="cap"/>: each clip's capture trial and mirror flag (<see cref="CaptureOf"/>); <paramref name="record"/>:
+        /// the recorded pools, or null (none read: every trial pooled from its clips, as before). A recorded pool is formed from its
+        /// members present; a clip that is not a member reads its own trial's recorded pool and joins none; a trial with no recorded
+        /// pool present is pooled from its clips and named; a recorded member missing from the set is named. The subjects' medians
+        /// are voted by the recorded pools only (a subject with none recorded: by its trials pooled as before), so a clip outside the
+        /// record changes no pool, no subject and no other clip's reference.</summary>
+        public static PoolForming FormPools(IReadOnlyDictionary<string, (string Trial, bool Mirrored)> cap, IEnumerable<RecordedPool> record)
+        {
+            var ord = System.StringComparer.Ordinal;
+            var f = new PoolForming();
+            var member = new Dictionary<string, (string Trial, bool Mirrored)>();
+            var recorded = new List<(string Trial, bool Mirrored)>();
+            foreach (var p in record ?? Enumerable.Empty<RecordedPool>())
+            {
+                var k = (p.Trial, p.Mirrored);
+                foreach (var m in p.Members.Where(m => !cap.ContainsKey(m)).OrderBy(m => m, ord)) f.Missing.Add($"{m} ({Key(k)})");
+                var present = p.Members.Where(cap.ContainsKey).Distinct().OrderBy(m => m, ord).ToList();
+                if (present.Count == 0 || f.Pools.ContainsKey(k)) continue;
+                f.Pools[k] = present; recorded.Add(k); f.Members += present.Count;
+                foreach (var m in present)
+                {
+                    member[m] = k;
+                    if (cap[m] != k) f.Moved.Add($"{m} ({Key(k)}, its json: {Key(cap[m])})");
+                }
+            }
+            f.Recorded = recorded.Count;
+            var unrecorded = new List<(string Trial, bool Mirrored)>();
+            foreach (var c in cap.Keys.OrderBy(x => x, ord))
+            {
+                if (member.TryGetValue(c, out var mk)) { f.Reads[c] = mk; continue; }
+                var k = cap[c];
+                f.Reads[c] = k;
+                if (recorded.Contains(k)) { f.NonMembers.Add($"{c} -> {Key(k)}"); continue; }
+                if (!f.Pools.TryGetValue(k, out var l)) { f.Pools[k] = l = new List<string>(); unrecorded.Add(k); }
+                l.Add(c);
+            }
+            foreach (var k in unrecorded) f.Unrecorded.Add($"{Key(k)} ({string.Join(", ", f.Pools[k])})");
+            var votes = new Dictionary<(string Subject, bool Mirrored), List<string>>();
+            foreach (var k in recorded) { var s = (CaptureSubject(k.Trial), k.Mirrored); if (!votes.TryGetValue(s, out var l)) votes[s] = l = new List<string>(); l.Add(k.Trial); }
+            var before = new HashSet<(string Subject, bool Mirrored)>(votes.Keys);
+            foreach (var k in unrecorded)
+            {
+                var s = (CaptureSubject(k.Trial), k.Mirrored);
+                if (before.Contains(s)) continue;
+                if (!votes.TryGetValue(s, out var l)) votes[s] = l = new List<string>();
+                l.Add(k.Trial);
+            }
+            foreach (var kv in votes) f.Subjects[kv.Key] = kv.Value.Distinct().OrderBy(x => x, ord).ToList();
+            return f;
         }
 
         /// <summary>(TurnBake 8) How far (deg) a capture trial's flat foot may lie from its subject's and still be its own standing foot.</summary>

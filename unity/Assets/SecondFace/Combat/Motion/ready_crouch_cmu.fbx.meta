@@ -297,7 +297,7 @@ ModelImporter:
       scale: {x: 1, y: 1, z: 1}
     - name: Hips
       parentName: ready_crouch_cmu(Clone)
-      position: {x: 0, y: -0.00000012389116, z: -0.9740598}
+      position: {x: 0, y: -0.00000012378645, z: -0.9731815}
       rotation: {x: -0.0070953793, y: -0.7070712, z: 0.7070712, w: 0.0070953793}
       scale: {x: 1, y: 1, z: 1}
     - name: LeftHipJoint
@@ -314,17 +314,17 @@ ModelImporter:
       parentName: LeftUpperLeg
       position: {x: 0.0000000012045932, y: 0.39355087, z: 0.0000000024176794}
       rotation: {x: 0.000000021737947, y: -0.0000001451474, z: 0.0000002664992, w: 1}
-      scale: {x: 1, y: 1, z: 1}
+      scale: {x: 0.99999994, y: 0.99999994, z: 1}
     - name: LeftFoot
       parentName: LeftLowerLeg
-      position: {x: 0.000000027303486, y: 0.3914013, z: 0.000000080954}
-      rotation: {x: 0.031208675, y: 0.83160454, z: -0.5275539, w: -0.17072642}
-      scale: {x: 0.99999994, y: 1, z: 1.0000001}
+      position: {x: 0.00000004220466, y: 0.39140138, z: 0.00000001389877}
+      rotation: {x: 0.06013491, y: 0.8206428, z: -0.52564234, w: -0.21593983}
+      scale: {x: 1, y: 1, z: 1.0000001}
     - name: LeftToes
       parentName: LeftFoot
-      position: {x: 0.000000037252903, y: 0.12338904, z: 0.000000027939677}
-      rotation: {x: 0.1799789, y: -0.083493516, z: 0.08349348, w: 0.9765579}
-      scale: {x: 1, y: 0.99999994, z: 1}
+      position: {x: 0, y: 0.123389065, z: -0.000000007450581}
+      rotation: {x: 0.1799789, y: -0.08349351, z: 0.08349346, w: 0.9765579}
+      scale: {x: 1, y: 1.0000001, z: 1.0000001}
     - name: RightHipJoint
       parentName: Hips
       position: {x: 0, y: 0, z: 0}
@@ -343,7 +343,7 @@ ModelImporter:
     - name: RightFoot
       parentName: RightLowerLeg
       position: {x: -0.000000033015784, y: 0.39770335, z: 0.000000051536823}
-      rotation: {x: -0.014987629, y: 0.81771344, z: -0.5625988, w: 0.12084428}
+      rotation: {x: -0.07302564, y: 0.801221, z: -0.5574369, w: 0.2048827}
       scale: {x: 0.9999997, y: 1.0000001, z: 1}
     - name: RightToes
       parentName: RightFoot
@@ -451,6 +451,6 @@ ModelImporter:
   importBlendShapeDeformPercent: 1
   remapMaterialsIfMaterialImportModeIsNone: 0
   additionalBone: 0
-  userData: stood-2 87da0385a1f7158c63f0583223d63a9abb3da86f4ee00ee097d895821e679a23
+  userData: stood-3 c465a771419070514be4c00057b980725f610f07d2eadc8dce34ed21391d41b1
   assetBundleName: 
   assetBundleVariant: 

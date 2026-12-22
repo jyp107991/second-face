@@ -17,8 +17,14 @@ namespace SecondFace.EditorTools
     /// idles +4-7 cm on a body grounded the same way). Here the configuration is stood as the actor stands in the take: the
     /// hips set so the T-pose ankles' mean height is the take's own flat-foot ankles' mean over the take's floor, and each
     /// foot at the actor's own flat-foot turn (its pitch and roll; the T-pose's heading kept). Measured on the file as
-    /// recorded (a copy read as a Generic take): a foot's flat keys are its flattest standing keys (the larger of its ankle's
-    /// and its toe joint's heights over their own floors, the median of their lowest 15 %, within 1 cm of its least).
+    /// recorded (a copy read as a Generic take, uncompressed: its own keys, see <see cref="Measure"/>): a foot's flat keys
+    /// are its flattest standing keys (the larger of its ankle's and its toe joint's heights over their own floors, the
+    /// median of their lowest 15 %, within 1 cm of its least).
+    /// Rule A (stamp "stood-3", <see cref="MotionImportPostprocessor"/>; 2026-12-20): until then the measuring copy kept the
+    /// clip's own keyframe reduction (Optimal, 0.3° and 0.3 %, copied with its .meta), so the stood height moved with the
+    /// compressor's error and not with the take: replayed with that error over 40 draws per take, the stood height spread up
+    /// to 0.69 cm and five gaits flipped between standing and seated. Read from the file's own keys, one file gives one
+    /// stood value, which the import log states to 1e-5 cm so that an offline reading of the same keys can check it.
     /// </summary>
     public static class TakeStance
     {
@@ -49,9 +55,13 @@ namespace SecondFace.EditorTools
 
         private static float Median(IEnumerable<float> v) { var s = v.OrderBy(x => x).ToList(); return s.Count == 0 ? float.NaN : s[s.Count / 2]; }
         private static float Pitch(Vector3 d) => Mathf.Atan2(-d.y, new Vector2(d.x, d.z).magnitude) * Mathf.Rad2Deg;
+        private static readonly System.Globalization.CultureInfo Inv = System.Globalization.CultureInfo.InvariantCulture;
+        /// <summary>A height in metres as centimetres to 1e-5 cm, as the stood line states it.</summary>
+        private static string Cm(float m) => (m * 100f).ToString("0.00000", Inv);
 
         /// <summary>The take as recorded: a copy of the file read as a Generic clip (outside the motion folder, so no
-        /// postprocessor configures it), sampled at every key.</summary>
+        /// postprocessor configures it), with no keyframe reduction (the copy would otherwise keep the clip's own Optimal
+        /// setting from its .meta and be measured on the compressor's approximation of the keys), sampled at every key.</summary>
         public static Stand Measure(string path, float leg)
         {
             var copy = "Assets/TakeStance_" + Path.GetFileName(path);
@@ -63,6 +73,7 @@ namespace SecondFace.EditorTools
                 var imp = (ModelImporter)AssetImporter.GetAtPath(copy);
                 imp.userData = ""; imp.animationType = ModelImporterAnimationType.Generic; imp.avatarSetup = ModelImporterAvatarSetup.NoAvatar;
                 imp.importAnimation = true; imp.clipAnimations = imp.defaultClipAnimations;
+                imp.animationCompression = ModelImporterAnimationCompression.Off;
                 imp.materialImportMode = ModelImporterMaterialImportMode.None;
                 imp.SaveAndReimport();
                 var clip = AssetDatabase.LoadAllAssetsAtPath(copy).OfType<AnimationClip>().First(c => !c.name.StartsWith("__preview__"));
@@ -150,10 +161,12 @@ namespace SecondFace.EditorTools
                     var dT = w[pre + "Toes"].p - w[name].p; var dF = st.Dir[side];
                     var yaw = Vector3.SignedAngle(new Vector3(dF.x, 0f, dF.z), new Vector3(dT.x, 0f, dT.z), Vector3.up);
                     sk[i].rotation = Quaternion.Inverse(w[ParentOf(model, name, sk)].r) * (Quaternion.AngleAxis(yaw, Vector3.up) * st.Foot[side]);
-                    feet += $"; {pre} foot pitch {Pitch(dT):0.0} -> {Pitch(dF):0.0}";
+                    feet += $"; {pre} foot pitch {Pitch(dT).ToString("0.000", Inv)} -> {Pitch(dF).ToString("0.000", Inv)}";
                 }
             }
-            note = $"T-pose ankles {tA[0] * 100f:0.00}/{tA[1] * 100f:0.00} cm over the root, the take's flat feet {st.Ankle[0] * 100f:0.00}/{st.Ankle[1] * 100f:0.00} over its floor ({st.Keys[0]}/{st.Keys[1]} keys): hips {dz * 100f:+0.00;-0.00} cm{feet}";
+            // (to 1e-5 cm and 0.001°, culture-invariant: the build's check reads these values back against the file's keys
+            // within 1e-4 cm, which the log's former 0.01 cm rounding could not show)
+            note = $"T-pose ankles {Cm(tA[0])}/{Cm(tA[1])} cm over the root, the take's flat feet {Cm(st.Ankle[0])}/{Cm(st.Ankle[1])} over its floor ({st.Keys[0]}/{st.Keys[1]} keys): hips {(dz * 100f).ToString("+0.00000;-0.00000", Inv)} cm{feet}";
             hd.skeleton = sk;
             return hd;
         }

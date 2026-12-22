@@ -297,7 +297,7 @@ ModelImporter:
       scale: {x: 1, y: 1, z: 1}
     - name: Hips
       parentName: crouch_down_b_accad(Clone)
-      position: {x: 0, y: -0.00000011920929, z: -1.077005}
+      position: {x: 0, y: -0.00000011920929, z: -1.0770053}
       rotation: {x: -0.060590006, y: 0.47747135, z: 0.8745081, w: -0.0598794}
       scale: {x: 1, y: 1.0000001, z: 0.9999999}
     - name: Spine
@@ -333,17 +333,17 @@ ModelImporter:
     - name: LeftUpperArm
       parentName: LeftShoulder
       position: {x: 0.00000003815627, y: 0.099308, z: 8.819567e-11}
-      rotation: {x: 2.328305e-10, y: -0.00000002980233, z: -0.0000000074142, w: 1}
-      scale: {x: 1, y: 1, z: 1}
+      rotation: {x: 2.3283006e-10, y: -0.00000002980233, z: -0.0000000074142, w: 1}
+      scale: {x: 0.99999994, y: 1, z: 1}
     - name: LeftLowerArm
       parentName: LeftUpperArm
-      position: {x: 0.000000039788574, y: 0.28854, z: -1.264917e-10}
-      rotation: {x: -3.081573e-16, y: 5.227226e-15, z: -3.2525695e-17, w: 1}
+      position: {x: 0.000000009986252, y: 0.28854, z: -1.2649082e-10}
+      rotation: {x: -1.1963357e-15, y: 5.227226e-15, z: 1.8951891e-16, w: 1}
       scale: {x: 1, y: 1, z: 1}
     - name: LeftHand
       parentName: LeftLowerArm
-      position: {x: 0.0000000437679, y: 0.27510804, z: 7.535039e-10}
-      rotation: {x: -3.081573e-16, y: -1.01844925e-16, z: -3.252559e-17, w: 1}
+      position: {x: 0.00000001396558, y: 0.27510804, z: 7.535057e-10}
+      rotation: {x: -1.1963357e-15, y: -1.01844945e-16, z: 1.8951902e-16, w: 1}
       scale: {x: 1, y: 1, z: 1}
     - name: RightShoulder
       parentName: UpperChest
@@ -372,18 +372,18 @@ ModelImporter:
       scale: {x: 0.9999998, y: 0.9999998, z: 0.9999998}
     - name: LeftLowerLeg
       parentName: LeftUpperLeg
-      position: {x: -0.00000001464505, y: 0.455116, z: -9.4857566e-11}
-      rotation: {x: 0.000000036728053, y: 0.000000007450579, z: -0.0000000074505797, w: 1}
-      scale: {x: 1, y: 1.0000001, z: 1.0000001}
+      position: {x: -0.00000001464505, y: 0.455116, z: -9.48574e-11}
+      rotation: {x: 0.000000036728057, y: 0.000000007450579, z: -0.000000007450581, w: 1}
+      scale: {x: 1, y: 1, z: 1}
     - name: LeftFoot
       parentName: LeftLowerLeg
-      position: {x: -0.000000014897073, y: 0.46840084, z: -0.000000026761036}
-      rotation: {x: -7.660069e-10, y: 0.84874564, z: -0.5288013, w: 0.000000089429584}
-      scale: {x: 1.0000001, y: 1, z: 0.99999994}
+      position: {x: -0.000000014897074, y: 0.4684009, z: -4.3723913e-11}
+      rotation: {x: -7.6601225e-10, y: 0.84874564, z: -0.5288013, w: 0.00000008942958}
+      scale: {x: 1, y: 1.0000001, z: 1}
     - name: LeftToes
       parentName: LeftFoot
-      position: {x: -0.00000000994409, y: 0.14153068, z: -0.00000001612804}
-      rotation: {x: 0.13279063, y: 0.00000004391449, z: -0.000000010209828, w: 0.9911441}
+      position: {x: 0.000000019858234, y: 0.14153066, z: 0.00000002485016}
+      rotation: {x: 0.13279063, y: 0.000000043914483, z: -0.000000010209825, w: 0.9911441}
       scale: {x: 1, y: 1, z: 1}
     - name: RightUpperLeg
       parentName: Hips
@@ -393,17 +393,17 @@ ModelImporter:
     - name: RightLowerLeg
       parentName: RightUpperLeg
       position: {x: 0.000000011280246, y: 0.454748, z: -5.631684e-11}
-      rotation: {x: 0.00000006655495, y: -4.3188484e-16, z: -0.000000007450577, w: 1}
-      scale: {x: 1, y: 0.9999997, z: 0.9999999}
+      rotation: {x: 0.00000006655496, y: -4.318848e-16, z: -0.0000000074505766, w: 1}
+      scale: {x: 1, y: 1.0000001, z: 1}
     - name: RightFoot
       parentName: RightLowerLeg
-      position: {x: 0.0000000075946, y: 0.468706, z: -7.864509e-11}
+      position: {x: 0.00000001504518, y: 0.46870595, z: -0.000000053804317}
       rotation: {x: 0.000000038068787, y: 0.8534497, z: -0.5211752, w: -0.00000011170946}
-      scale: {x: 1.0000001, y: 1.0000004, z: 1.0000004}
+      scale: {x: 1.0000001, y: 1.0000001, z: 1}
     - name: RightToes
       parentName: RightFoot
-      position: {x: -0.000000005385557, y: 0.14198056, z: -0.00000003002956}
-      rotation: {x: 0.10195892, y: -0.000000044603336, z: 0.000000015381758, w: 0.9947886}
+      position: {x: -0.0000000053856146, y: 0.14198057, z: -0.00000005983189}
+      rotation: {x: 0.10195893, y: -0.000000044603325, z: 0.00000001538176, w: 0.9947886}
       scale: {x: 1, y: 0.99999994, z: 0.99999994}
     armTwist: 0.5
     foreArmTwist: 0.5
@@ -426,6 +426,6 @@ ModelImporter:
   importBlendShapeDeformPercent: 1
   remapMaterialsIfMaterialImportModeIsNone: 0
   additionalBone: 0
-  userData: stood-2 6149a574c4bd4150be1e99a514a2e0dceba40d2f4c0338015c5d893ee1e56375
+  userData: stood-3 4286a9ece2e85e38ad815c87c060310c3dc275887c49a3e3f7ae451fe9ed7592
   assetBundleName: 
   assetBundleVariant: 

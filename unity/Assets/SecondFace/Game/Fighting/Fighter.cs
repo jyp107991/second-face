@@ -211,6 +211,8 @@ namespace SecondFace.Game.Fighting
         private Vector3 _heelL, _ballL, _heelR, _ballR;
         // (b') each foot's toe tip in its toes' frame (BodySkin.SoleL[3]), where the skin has it
         private Vector3 _tipL, _tipR; private bool _haveTipL, _haveTipR;
+        // (T3, ruled 2026-12-20) each foot's lowest point of its own skin (SoleSkin), which the feet ground by where the body has it
+        private SoleSkin _soles;
         private float _sink;
         /// <summary>(K3, ruled 2026-12-04) Set on a frame the Animator wrote no bones (<see cref="BonesWritten"/>), cleared after the next
         /// frame's passes: on the first frame drawn again every eased state of the fighter's passes starts at its target, never easing from
@@ -293,6 +295,9 @@ namespace SecondFace.Game.Fighting
             var first = GetComponent<ClipTurnFirst>();
             if (first == null) first = gameObject.AddComponent<ClipTurnFirst>();
             first.Fighter = this;
+            // RF after the turn onto the actor (-30), before every pass that plants or solves the legs (B107; a fighter made
+            // without the people's foot plant gets it here)
+            if (GetComponent<StanceWidth>() == null) gameObject.AddComponent<StanceWidth>();
             _spine = _a.GetBoneTransform(HumanBodyBones.Spine);
             _chest = _a.GetBoneTransform(HumanBodyBones.UpperChest) ?? _a.GetBoneTransform(HumanBodyBones.Chest) ?? _spine;
             _head = _a.GetBoneTransform(HumanBodyBones.Head);
@@ -329,6 +334,15 @@ namespace SecondFace.Game.Fighting
                 {
                     if (skin.SoleL is { Length: 4 }) { _heelL = skin.SoleL[0]; _ballL = skin.SoleL[2]; _tipL = skin.SoleL[3]; _haveTipL = true; }
                     if (skin.SoleR is { Length: 4 }) { _heelR = skin.SoleR[0]; _ballR = skin.SoleR[2]; _tipR = skin.SoleR[3]; _haveTipR = true; }
+                }
+                // (T3) the body's foot vertices; a body without them (or whose data does not match it: SoleSkin tells why) grounds by the
+                // rigid points above. A Rocketbox person (built with their skin points) should have them: said as an error in the editor
+                // and development builds (a test run with the fall-back fails), a warning in a release build; other rigs never carry them
+                _soles = TryGetComponent<SoleSkin>(out var soles) ? soles : null;
+                if (_soles == null && skin != null)
+                {
+                    var say = $"Fighter {name}: a Rocketbox person without SoleSkin; its feet ground by their rigid sole points";
+                    if (Debug.isDebugBuild) Debug.LogError(say); else Debug.LogWarning(say);
                 }
             }
             _fl = default; _fr = default; _sink = 0f; _leaveSince = -1f; _leaveDone = false;
@@ -1386,8 +1400,16 @@ namespace SecondFace.Game.Fighting
             // (b', ruled 2026-12-19) the lowest of the heel, the ball and the toe tip turned with the toes (FootPlant.SoleOver's points): by the
             // heel and the ball alone, a foot the take pitches heel up (the guard's rear foot, guard_f_cmu's heel 1.3-1.8 cm over its ball)
             // was set with its ball point on the floor and the toes ahead of it below it (F1 p2 -0.42 BF02, -0.35 CF01, guard:melee, p72d6p)
-            var eL = (_haveTipL && _toeL != null ? Mathf.Min(SoleLow(_footL, _heelL, _ballL), _toeL.TransformPoint(_tipL).y) : SoleLow(_footL, _heelL, _ballL)) - gL;
-            var eR = (_haveTipR && _toeR != null ? Mathf.Min(SoleLow(_footR, _heelR, _ballR), _toeR.TransformPoint(_tipR).y) : SoleLow(_footR, _heelR, _ballR)) - gR;
+            // (T3, ruled 2026-12-20) by each foot's own skin where the body has it (SoleSkin: the lowest of the foot's vertices, posed as the
+            // renderer poses them): the rigid points stood over the real sole where a foot is turned, and put it under the floor (to -3.6 cm
+            // in the dodge, a kneel's toe through it). For grounding only: the feet's step, roll and reach judgments keep the rigid points
+            float eL, eR;
+            if (_soles != null && _soles.Lowest(out var skinL, out var skinR)) { eL = skinL - gL; eR = skinR - gR; }
+            else
+            {
+                eL = (_haveTipL && _toeL != null ? Mathf.Min(SoleLow(_footL, _heelL, _ballL), _toeL.TransformPoint(_tipL).y) : SoleLow(_footL, _heelL, _ballL)) - gL;
+                eR = (_haveTipR && _toeR != null ? Mathf.Min(SoleLow(_footR, _heelR, _ballR), _toeR.TransformPoint(_tipR).y) : SoleLow(_footR, _heelR, _ballR)) - gR;
+            }
             // the hips: the lower sole onto its ground (on a slope, the higher one's less 1.5 cm, so the downhill leg reaches)
             var lo = Mathf.Min(eL, eR); var hi = Mathf.Max(eL, eR);
             // a foot the clip's own record of its actor's contacts lifts (CombatSet.ClipFacts.DownL/DownR: a step, a duck's or a

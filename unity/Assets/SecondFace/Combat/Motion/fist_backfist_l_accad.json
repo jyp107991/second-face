@@ -110,7 +110,7 @@
    ]
   },
   "held_keys": 76,
-  "max_shift_cm": 2.78,
+  "max_shift_cm": 2.31,
   "out_of_reach_keys": 0,
   "foot_pitched_keys": 0,
   "foot_pitched_max_deg": 0.0,
@@ -149,10 +149,10 @@
     "Left": [
      [
       0,
-      5
+      4
      ],
      [
-      14,
+      16,
       42
      ],
      [
@@ -166,37 +166,33 @@
       12
      ],
      [
-      26,
-      29
-     ],
-     [
-      39,
+      40,
       56
      ]
     ]
    },
-   "held_keys": 86,
-   "max_shift_cm": 2.3,
+   "held_keys": 71,
+   "max_shift_cm": 0.0,
    "out_of_reach_keys": 0,
    "foot_pitched_keys": 0,
    "foot_pitched_max_deg": 0.0,
    "pivots": {
     "Left": {
-     "0-5": {
+     "0-4": {
       "u": 0.3,
-      "reach_cm": 0.2,
+      "reach_cm": 0.0,
       "rolloff_key": 3,
       "rolloff_to": "heel",
       "from_capture": true
      },
-     "14-42": {
+     "16-42": {
       "u": 0.5,
-      "reach_cm": 0.71,
+      "reach_cm": 0.0,
       "from_capture": true
      },
      "48-56": {
       "u": 0.0,
-      "reach_cm": 0.02,
+      "reach_cm": 0.0,
       "from_capture": true
      }
     },
@@ -208,13 +204,9 @@
       "rolloff_to": "ball",
       "from_capture": true
      },
-     "26-29": {
-      "u": 0.9,
-      "reach_cm": 0.17
-     },
-     "39-56": {
+     "40-56": {
       "u": 0.15,
-      "reach_cm": 0.3,
+      "reach_cm": 0.0,
       "from_capture": true
      }
     }
@@ -225,10 +217,10 @@
     "Left": [
      [
       0,
-      5
+      4
      ],
      [
-      14,
+      16,
       42
      ],
      [
@@ -242,53 +234,45 @@
       12
      ],
      [
-      23,
-      29
-     ],
-     [
-      39,
+      40,
       56
      ]
     ]
    },
-   "held_keys": 85,
-   "max_shift_cm": 0.22,
+   "held_keys": 71,
+   "max_shift_cm": 0.0,
    "out_of_reach_keys": 0,
    "foot_pitched_keys": 0,
    "foot_pitched_max_deg": 0.0,
    "pivots": {
     "Left": {
-     "0-5": {
+     "0-4": {
       "u": 0.3,
-      "reach_cm": 0.08,
+      "reach_cm": 0.0,
       "rolloff_key": 3,
       "rolloff_to": "heel",
       "from_capture": true
      },
-     "14-42": {
+     "16-42": {
       "u": 0.5,
       "reach_cm": 0.0,
       "from_capture": true
      },
      "48-56": {
       "u": 0.0,
-      "reach_cm": 0.1,
+      "reach_cm": 0.0,
       "from_capture": true
      }
     },
     "Right": {
      "0-12": {
       "u": 0.25,
-      "reach_cm": 0.2,
+      "reach_cm": 0.21,
       "rolloff_key": 11,
       "rolloff_to": "ball",
       "from_capture": true
      },
-     "23-29": {
-      "u": 0.25,
-      "reach_cm": 0.17
-     },
-     "39-56": {
+     "40-56": {
       "u": 0.15,
       "reach_cm": 0.0,
       "from_capture": true

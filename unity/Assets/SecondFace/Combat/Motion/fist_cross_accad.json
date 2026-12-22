@@ -118,10 +118,10 @@
    ]
   },
   "held_keys": 98,
-  "max_shift_cm": 2.31,
+  "max_shift_cm": 2.19,
   "out_of_reach_keys": 0,
-  "foot_pitched_keys": 3,
-  "foot_pitched_max_deg": 2.1,
+  "foot_pitched_keys": 2,
+  "foot_pitched_max_deg": 0.8,
   "pivots": {
    "Left": {
     "0-9": {
@@ -197,10 +197,10 @@
      ]
     ]
    },
-   "held_keys": 88,
-   "max_shift_cm": 1.65,
+   "held_keys": 87,
+   "max_shift_cm": 1.59,
    "out_of_reach_keys": 0,
-   "foot_pitched_keys": 3,
+   "foot_pitched_keys": 0,
    "foot_pitched_max_deg": 0.0,
    "pivots": {
     "Left": {
@@ -318,7 +318,7 @@
     "Right": {
      "0-14": {
       "u": 0.45,
-      "reach_cm": 0.0,
+      "reach_cm": 0.38,
       "from_capture": true
      },
      "19-22": {

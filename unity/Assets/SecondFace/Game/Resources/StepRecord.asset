@@ -39,7 +39,7 @@ MonoBehaviour:
     - 0.047618978
     DownR:
     - 0.28571427
-    - 0.6190476
+    - 0.57142854
   - Name: run
     Motion: {fileID: -623603649343465320, guid: 3601d0d120b653b09a9d542a5ef312cb, type: 3}
     Length: 0.70000005
@@ -130,4 +130,4 @@ MonoBehaviour:
     DownR:
     - 0.7105263
     - 0.236842
-  Stamp: c9acf86765b03624
+  Stamp: e99158bc0edee804

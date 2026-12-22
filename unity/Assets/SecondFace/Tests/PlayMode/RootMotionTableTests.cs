@@ -30,7 +30,8 @@ namespace SecondFace.Tests
     /// from the transform in the transform's frame (x right, z forward) at the window's start, at its end, at its end had the
     /// transform stayed (the clip baked), and, for a loop, its mean. Each row carries the SHA-256 of the clip's .fbx: a row whose hash
     /// is not the file's is stale (CombatMotionTests fails it). Explicit: run it by name whenever a clip is added or changed, and
-    /// commit the table it writes.
+    /// commit the table it writes. Each clip is played alone (with its in-memory copy), and a window is the clip's first pass: its frames
+    /// end where the clip's time stops advancing (TD 2026-12-22).
     /// </summary>
     public class RootMotionTableTests
     {
@@ -38,8 +39,11 @@ namespace SecondFace.Tests
         private const float Dt = 1f / 60f;
         /// <summary>The gate's foot contact (MotionProbe F4) and the step event's landing (ruled 2026-12-02).</summary>
         private const float DownM = 0.02f, StepM = 0.01f;
-        /// <summary>Clips played side by side at once (each on its own actor and graph, 4 m apart).</summary>
-        private const int Batch = 8;
+        /// <summary>Clips played at once: one, with its in-memory copy (each on its own actor and graph, 4 m apart). Each row, window and
+        /// path then depends on its own clip alone (coord_1127.md l.4227-4229, TD 2026-12-22): played 8 at a time, in name order, a clip's
+        /// frames ran until its batch's longest clip ended and its actor stood at its place in the batch, 4 m a place, so adding a clip
+        /// changed the 'frames' of every later batch's full windows and, at the fifth decimal, the paths of the clips it moved.</summary>
+        private const int Batch = 1;
 
         private sealed class Fr { public float T; public Vector3 L, R, BL, BR, Root, D, Body; public float Yaw; public Quaternion Rot; }
 
@@ -104,6 +108,11 @@ namespace SecondFace.Tests
         {
             var t0 = from * length; var t1 = cut * length;
             var f = all.Where(x => x.T >= t0 - 1e-4f && x.T <= t1 + 1e-4f).ToList();
+            // (TD 2026-12-22) the clip's first pass, as PathOf reads it: a frame whose clip time does not advance (the playable held at its
+            // duration) is not the clip's, so a one-shot's held end does not count and a loop's window is exactly one cycle
+            var keep = 1;
+            while (keep < f.Count && f[keep].T > f[keep - 1].T + 1e-5f) keep++;
+            if (keep < f.Count) f.RemoveRange(keep, f.Count - keep);
             var w = new JObject { ["state"] = state, ["from"] = System.Math.Round(from, 3), ["cut"] = System.Math.Round(cut, 3), ["frames"] = f.Count };
             if (f.Count < 3) return w;
             var (st, smax, open, slist, _, _) = Contact(f, false);
@@ -140,7 +149,7 @@ namespace SecondFace.Tests
         {
             var t0 = from * length; var t1 = cut * length;
             var f = all.Where(x => x.T >= t0 - 1e-4f && x.T <= t1 + 1e-4f).ToList();
-            // (a clip that ends before its batch's longest keeps its last time while the others play on: its path ends at the first)
+            // (a clip held at its duration keeps its last time while the frames go on: its path ends at the first, as its Window does)
             var keep = 1;
             while (keep < f.Count && f[keep].T > f[keep - 1].T + 1e-5f) keep++;
             if (keep < f.Count) f.RemoveRange(keep, f.Count - keep);

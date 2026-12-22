@@ -77,7 +77,15 @@ It is binding. It sits beside the face and skin gate (`docs/PEOPLE_QA.md`) and i
    mesh samples count frames, never compare `Time.time` (a float whose size depends on how long the editor took to
    start: a wait by it ended a frame sooner or later from run to run, and the same code's whole-cast verdicts came out
    1073 and 1085, 174 lines apart, 2026-11-07); a check of the gate itself is two runs of the same code, line for line
-   the same. **Green means the whole cast** (`EveryPersonStandsAndMovesLikePeople`, every body of the
+   the same. **The deterministic regime (2026-12-20; `GateClock`).** In a gate launch (the command line's `-testFilter`
+   names the gate's own entries and nothing else) the clock runs at 1/60 s from play mode's first frame, the gate hands
+   over at frame 60 and in the physics phase that is class 0 at its first measured frame, and its ground is synced into
+   physics as it is built: the same tree gives the same cells, run after run. Only a run in that regime writes a verdict
+   (the quick set's or the whole cast's). Run anywhere else (CI's run of every test, a whole suite, the editor's test
+   window, after another test in its launch) the gate measures and judges as ever, so it passes or fails on the people
+   alone, says in a warning that it is outside the regime, and writes no verdict (its whole-cast chunks carry a stamp of
+   their own and never assemble into one); no other test and no Play in the editor ever runs on the gate's clock.
+   **Green means the whole cast** (`EveryPersonStandsAndMovesLikePeople`, every body of the
    catalogue, one verdict): the quick ten are a working check and never count as green. **The waiver policy** (owner,
    2026-11-18, replacing "no commit makes people worse"; CLAUDE.md §2): integrate often and never hold a large batch
    uncommitted. A batch commits on a whole-cast verdict of its own tree when (1) its failing cells fall, overall and
@@ -121,10 +129,10 @@ every frame. Angles are degrees, distances centimetres. "Down" and "horizon" are
 | H1 | Head level | the face's forward from the horizon (+ up) | −15 to +8 | −25 to +12 | natural head position: the Frankfort plane 2° ± 4° from horizontal, extremes about ±11° [2][3] |
 | H2 | Head on the body | yaw of the face relative to the chest | ≤ 30 | 45 | the eyes take a gaze shift up to about 30° and the head joins only beyond about 25° [4][5]; a sustained look further round turns the body |
 | H3 | Head upright | roll of the face from vertical | ≤ 10 | 15 | a level head; a tilt is an expression, not a rest pose |
-| F1 | Soles on the ground | height of the sole where it bears weight: the lower of the heel's and the ball's lowest skin over the ground under each (baked mesh), for a foot with some of its sole down (a foot 3 cm up or more is stepping: F5). Since 2026-12-16 (the owner: a raised heel over a planted ball is a planted foot) the lower end only; until then both ends, so a raised heel read as a floating foot. A raised heel is F2's; on raised toes the heel is read | −1.5 to +2.5 | −3 to +4 | standing feet bear weight: no floating, no sinking |
-| F2 | Heels down | heel height minus ball height | −2 to +2 | −4 to +4 | quiet standing is flat-footed (no tiptoe, no toes in the air) |
-| F3 | Stance | heels' width across the body (F3w); one foot ahead of the other (F3a); each foot's turn out from the body's front (F3s) | 8–32; ≤ 12; ≤ 25 | 5–40; 20; 35 | preferred quiet stance: 17 cm between heel centres, 14° between the feet [6]; self-selected widths 16–18 ± 4–5 cm [7][8]; F3a tightened from ≤ 28 (cap 35) on 2026-11-17: real quiet standing staggers ≤ 6.9 cm at p98 in every one of 14 captured segments (median 2.5) [17] |
-| F4 | Standing still | a foot bearing weight, at the point that bears it: the ball while it is the foot's lower end (flat, under a raised heel, or pivoting on it), else the heel (raised toes: heel-only contact); the point within 2 cm of the lowest it has been in that state (the whole state: a foot still in the air, mid-step, when the state begins is not bearing weight, 2026-11-07): that point's horizontal speed (heel and ball sole points rigid on the foot bone). Since 2026-12-16 (the owner: "a raised heel over a planted ball, and a pivot on the ball, are a planted foot. The ball is checked for sliding, not the ankle"); until then the ankle's speed, so a pivot on a planted ball read as a 20-30 cm/s slide. A flat foot turning on its heel scrubs its ball and fails | mean ≤ 3 cm/s; frames > 10 cm/s ≤ 2 % | — | foot skate is counted above 10 cm/s at contact [9] |
+| F1 | Soles on the ground | height of the sole where it bears weight: the lower of the heel's and the ball's lowest skin over the ground under each (baked mesh; since 2026-12-21 the lowest vertex of each part of the foot's skin, the parts fixed on the foot, and only on frames the foot is planted as calibrated, `measures.contacts`), for a foot with some of its sole down (a foot 3 cm up or more is stepping: F5). Since 2026-12-16 (the owner: a raised heel over a planted ball is a planted foot) the lower end only; until then both ends, so a raised heel read as a floating foot. A raised heel is F2's; on raised toes the heel is read | −1.5 to +2.5 | −3 to +4 | standing feet bear weight: no floating, no sinking |
+| F2 | Heels down | heel height minus ball height (as F1 reads them; planted frames only since 2026-12-21) | −2 to +2 | −4 to +4 | quiet standing is flat-footed (no tiptoe, no toes in the air) |
+| F3 | Stance | heels' width across the body (F3w; since 2026-12-21 across the pelvis's front averaged over 3 s, as calibrated, not the root's); one foot ahead of the other (F3a); each foot's turn out from the body's front (F3s) | 8–32; ≤ 12; ≤ 25 | 5–40; 20; 35 | preferred quiet stance: 17 cm between heel centres, 14° between the feet [6]; self-selected widths 16–18 ± 4–5 cm [7][8]; F3a tightened from ≤ 28 (cap 35) on 2026-11-17: real quiet standing staggers ≤ 6.9 cm at p98 in every one of 14 captured segments (median 2.5) [17] |
+| F4 | Standing still | a foot bearing weight, at the point that bears it: the ball while it is the foot's lower end (flat, under a raised heel, or pivoting on it), else the heel (raised toes: heel-only contact); the point within 2 cm of the lowest it has been in that state (the whole state: a foot still in the air, mid-step, when the state begins is not bearing weight, 2026-11-07): that point's horizontal speed (heel and ball sole points rigid on the foot bone until 2026-12-21; since then the lowest vertex of each part of the foot's skin, posed from the bones every frame as the renderer poses it (F1 reads the same parts on the baked mesh), and that vertex's level move since the frame before: its move about the renderer plus the renderer's own move); since 2026-12-21 only on frames the foot is planted as calibrated (`measures.contacts`): a swing's lift-off and landing at speed are not a slide. Since 2026-12-16 (the owner: "a raised heel over a planted ball, and a pivot on the ball, are a planted foot. The ball is checked for sliding, not the ankle"); until then the ankle's speed, so a pivot on a planted ball read as a 20-30 cm/s slide. A flat foot turning on its heel scrubs its ball and fails | mean ≤ 3 cm/s; frames > 10 cm/s ≤ 2 % | — | foot skate is counted above 10 cm/s at contact [9] |
 | F5 | Feet down | the share of the standing time a foot is off the ground (a sole 3 cm up or more: a step) | mean ≤ 0.12 | — | quiet standing shifts weight and now and then steps; it does not keep a foot in the air |
 | K1 | Standing on straight legs | the straighter knee's bend (the angle between thigh and shin) | ≤ 8 | 12 | in standing the knees are straight, neither bent nor locked back [16]; one leg may rest bent, never both: two bent knees are a crouch (the owner, 2026-11-09: "looks like he needs to urinate") |
 | K2 | Straight knees over the feet | a straight leg's (bent under 10°) knee turned in from its hip-to-ankle line, seen from the front (+ in) | ≤ 6 | 10 | the kneecaps face forward over the feet [16]; knees falling in read as a collapse |
@@ -262,7 +270,7 @@ standing's (§2.1) and walking's (§2.4) limits are never loosened by them.
 | A1 upper arm from hanging ° | ≤ 103 (119) | ≤ 88.5 (112) | ≤ 122.5 (129.4) | 54.8 … 86.2 (50.2 … 90.5) | (thrown about) | ≤ 134 (135) |
 | A2 elbow bend ° | 112.8 … 146.9 (109.3 … 149.9) | 83.9 … 140.5 (41.1 … 145.7) | 13.8 … 128.6 (11.6 … 135.2) | 100.3 … 135.7 (100.3 … 135.7), moved per body | (thrown about) | ≤ 140.7 (141.5) |
 
-**The owner's answers of 2026-12-16 (binding).** *The working arm*: a fight's A1 and A2 are judged per frame by the working arm, max(L, R) each, as §7 and §8 calibrated them (`combat_states.per_frame`); standing's stay pooled, as §3.1 calibrated them. *The crouch held*: the Crouch / cover column counts a frame only once the crouch is held, exactly as the calibration defines its crouch (§7: "hips ≤ 0.70 h0, hips moving under 0.2 m/s, both feet down"): the hips at or below 0.70 of their standing height (the bind pose's, over the soles), their height over the ground changing under 0.2 m/s, and each foot's lower sole point (heel or ball) under 3 cm over the ground; C1, F1, F4, WG1 and WG2 hold over the whole state, the way down included, and a crouch never held fails its held limits. *The throw*: its own limits, PROVISIONAL, from real stepping throws judged on their motion (`docs/qa/motion_calibration.md` §12; three takes, three actors, one woman), in place of the strike's borrowed ones: K1 ≤ 60.4 (63.3), Kb ≤ 105.1 (113.1), H1 −10.5 … +9.1 (−13.0 … +9.5), H2 ≤ 111.9 (115.8), H3 ≤ 8.7 (9.2), F2 ≤ 7.1 (11.3), F3w 4.8 … 88.7 (0.2 … 90.4). *The aim's elbow* (ruled 2026-12-18): the long gun's aim A2 from real shooters at the shot (Wan Din & Rambely 2012, the trigger elbow, 118 ± 8.63°): 100.3 … 135.7, caps the same, for the paper's actor; each body's band moved by its own arm at the paper's shoulder-to-grip distance, and the game holds the butt in each body's own shoulder pocket (`docs/qa/motion_calibration.md` §13). *The feet*: F1 and F4 as §2.1 (the point that bears the weight). `MotionGateRuleTests` holds each on synthetic motion: the pattern the owner named passes, the real faults (a sliding ball, an arm through the body, a clipping hold, a throw past its band) fail.
+**The owner's answers of 2026-12-16 (binding).** *The working arm*: a fight's A1 and A2 are judged per frame by the working arm, max(L, R) each, as §7 and §8 calibrated them (`combat_states.per_frame`); standing's stay pooled, as §3.1 calibrated them. *The crouch held*: the Crouch / cover column counts a frame only once the crouch is held, exactly as the calibration defines its crouch (§7: "hips ≤ 0.70 h0, hips moving under 0.2 m/s, both feet down"): the hips at or below 0.70 of their standing height (the bind pose's, over the soles), their height over the ground changing under 0.2 m/s, and each foot's lower sole point (heel or ball; on the foot's skin since 2026-12-21) under 3 cm over the ground; C1, F1, F4, WG1 and WG2 hold over the whole state, the way down included, and a crouch never held fails its held limits. *The throw*: its own limits, PROVISIONAL, from real stepping throws judged on their motion (`docs/qa/motion_calibration.md` §12; three takes, three actors, one woman), in place of the strike's borrowed ones: K1 ≤ 60.4 (63.3), Kb ≤ 105.1 (113.1), H1 −10.5 … +9.1 (−13.0 … +9.5), H2 ≤ 111.9 (115.8), H3 ≤ 8.7 (9.2), F2 ≤ 7.1 (11.3), F3w 4.8 … 88.7 (0.2 … 90.4). *The aim's elbow* (ruled 2026-12-18): the long gun's aim A2 from real shooters at the shot (Wan Din & Rambely 2012, the trigger elbow, 118 ± 8.63°): 100.3 … 135.7, caps the same, for the paper's actor; each body's band moved by its own arm at the paper's shoulder-to-grip distance, and the game holds the butt in each body's own shoulder pocket (`docs/qa/motion_calibration.md` §13). *The feet*: F1 and F4 as §2.1 (the point that bears the weight). `MotionGateRuleTests` holds each on synthetic motion: the pattern the owner named passes, the real faults (a sliding ball, an arm through the body, a clipping hold, a throw past its band) fail.
 
 Limit p2 … p98 (cap min … max). New measures for these states: **Kb**, the more bent knee (the angle between thigh and shin,
 as K1 for the straighter); **WG1**, the weapon's main grip from the palm's centre (≤ 1 cm, cap 2: the weapon stays in the hand,
@@ -275,18 +283,19 @@ held there (≤ 2 cm, cap 3: the fix for the captured long-gun and club takes wh
 It closes a hole: combat set v4.1's take-frame clips played with the body 180° from its target and no measure saw it
 (`docs/COMBAT_ROOT_CAUSE.md` §11). Limits from the §8 actors (`tools/qa/calibration/facing.py`, `docs/qa/calibration_facing.json`;
 `docs/qa/motion_calibration.md` §11), the target read from the action, as no capture records one: the aim's gun line (the main
-hand to the off hand), the ready's own take's later gun line, each blow's line (the upper chest to the striking hand at its
+hand to the off hand; since 2026-12-21 the line the game aims along, from the main shoulder's pocket to the off hand), the
+ready's own take's later gun line (the same line since 2026-12-21), each blow's line (the upper chest to the striking hand at its
 furthest). Right-handed fighters, as the game's.
 
 | Measure | Aim, long gun (3: CMU 79_96, 80_03, 100STYLE Swat_ID) | Ready, long gun (2: CMU 79_96, 80_03) | Strike (10 takes: ACCAD Male2, CMU 143, 144, 141, 113) |
 |---|---|---|---|
-| FY1 pelvis yaw ° | 45.3 … 60.4 (44.9 … 68.7) | 22.3 … 42.4 (22.3 … 42.5) | −69.5 … +47.6 (−87.2 … +109.5) |
-| FY2 chest yaw ° | 56.3 … 76.5 (56.1 … 84.6) | 15.4 … 44.3 (14.9 … 44.3) | −64.4 … +50.4 (−80.3 … +99.0) |
+| FY1 pelvis yaw ° | 38.3 … 57.4 (38.1 … 57.6) since 2026-12-21 (was 45.3 … 60.4 (44.9 … 68.7) on the hands' line) | 14.7 … 39.2 (14.7 … 39.3) since 2026-12-21 (was 22.3 … 42.4 (22.3 … 42.5)) | −69.5 … +47.6 (−87.2 … +109.5) |
+| FY2 chest yaw ° | 53.4 … 66.0 (53.4 … 69.3) since 2026-12-21 (was 56.3 … 76.5 (56.1 … 84.6)) | 7.8 … 41.1 (7.3 … 41.1) since 2026-12-21 (was 15.4 … 44.3 (14.9 … 44.3)) | −64.4 … +50.4 (−80.3 … +99.0) |
 
 Held in the sets `aim` (the long gun's aim, shot and burst), `strike` (blows and a block; a one-handed weapon's blows to the
 unarmed fighters', as §8's rule for them) and the long gun's ready (`combat:ready:rifle` only: no pistol's or club's ready
-facing is captured). A rifleman blades the body to his right of the gun line; a still ready stands 15-44° off the line the gun
-will take.
+facing is captured). A rifleman blades the body to his right of the gun line; a still ready stands 15-44° off the hands' line the gun
+will take (7-41° off the pocket line).
 
 Which limits each state is held to (`HumanMotionGateTests.CombatLimits`), and C1 (nothing clips) in every one:
 
@@ -337,6 +346,32 @@ the ground, the head on the target.
     and wear; not padded, inflated, rubbery or painted on; lore-bound (the wardrobe rule).
 
 ## 4. Changes to this gate
+
+2026-12-21, the owner's answers of 2026-12-21 (binding; asked as multiple choice, the questions as put to the owner):
+- Q3, "The next batch can't land: three waived foot measures from 11-27 must reach 0 failures at the next whole-cast verdict, and on today's measures they can't. One is stance width in the combat crouch. It is measured across the body root's sideways direction, which misreads crouches: all 15 test people fail it. Which direction should stance width be measured across?" The owner: "Across the hips (Recommended)".
+- Q4, "Foot height in the combat crouch and kneel is another blocking measure. It reads the heel and the ball of the foot from fixed reference points. In the rifle crouch, the kneeling foot's ball reads 4-5 cm above the floor while its skin touches it. On a raised heel, the ball reads 0.7-1.3 cm up once the skin is grounded. Should the gate read heel and ball contact from the foot's skin?" The owner: "Yes, from the skin (Recommended)".
+- Q1, "Should frames where a foot is swinging through the air be left out of the foot-slide and foot-height measures? Those measures are meant to judge a planted foot." The owner: "Yes, leave them out (Recommended)".
+- Q6, "The limit on how far a rifleman stands turned from his gun was measured on real shooters along the line between their hands. The gate measures along the line the gun points in the game. The two lines differ by 6-14°. Should the limit and the measure use the same line?" The owner: "Re-derive the limit (Recommended)".
+- Q2 (a knee bending backwards as a failure) and Q5 (CI's re-check tests held to the gate's limits) were asked and are UNANSWERED: nothing is changed for them.
+Read as the main session ruled the same day: Q3's front is the Hips bone's forward, as the calibration defines the body's front
+(`measures.body_front` 'stand'), averaged over 3 s in one continuous run through a fight's states and the frames between them,
+broken only where the gate places the person (a standing state's visit is a run of its own, as each still segment is); Q4 covers
+every reading of contact from the rigid points (the crouch's hold and F4 as well as F1 and F2), with the heel's and the ball's
+parts at the gate's windows as before (the toes are not the ball); Q6's line is the one the game aims along, from the main
+shoulder's pocket (`Fighter.Pocket`) to the supporting hand, and the long gun's ready follows the aim (its target was also the
+hands' line).
+Applied as: F3w across that front, not the root's (§2.1 F3, §2.7); the heel and the ball read on the foot's skin, the lowest
+vertex of each part (the vertices the foot bone or a bone beneath it moves at all, within 23 cm of that foot's lowest along the
+bind's up: the game's own SoleSkin data, built from the mesh in the editor, which the probe reads; the parts fixed on the foot in the
+bind), for F1, F2, F4, F5 and the crouch's "both feet down" (§2.1 F1, F2, F4, F5; §2.7): F1, F2 and F5 on the baked mesh; F4, the
+crouch's hold and the stance below on the skin posed from the bones every frame as the renderer poses it; both as offsets from the
+renderer's position (each bake compares the two and logs the largest gap over 1e-5 m, "foot skin posed vs baked": a record for
+review, not a measure); a foot's frames
+outside the calibration's stance (`measures.contacts`: the lower sole point under 2.5 cm and the ankle's level speed under 1 m/s,
+3 frames or more, gaps of up to max(1, round(0.025 × fps)) frames joined) leave F1, F2 and F4 (§2.1); the long gun's aim and ready FY1 and FY2 re-derived from
+the same captures by the same method along the pocket line (§2.7; `docs/qa/motion_calibration.md` §11). The walk's W1, W2 and W6
+keep their own calibrated stance rules. The fights' F2 limits and the crouch's held limits are unchanged: the captures have no
+skin, so none can give the skin's reading (`docs/qa/motion_calibration.md` §14).
 
 2026-12-16, the owner's answers of 2026-12-16 (binding): "the crouch counts only once it is held (hips at or below 0.70 of standing height, as the calibration defines it)"; "throws get their own limits, measured from real throwing captures"; "each frame is judged by the working arm, max(L,R), as the limits were calibrated"; "a raised heel over a planted ball, and a pivot on the ball, are a planted foot. The ball is checked for sliding, not the ankle." Applied as §2.1 F1, F4 and §2.7 (the working arm, the crouch held, the throw's own limits, provisional); the evidence and the throw's sources in `docs/qa/motion_calibration.md` §12.
 

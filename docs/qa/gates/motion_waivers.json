@@ -52,10 +52,10 @@
     {
       "key": "F2 combat:yield",
       "before": 0,
-      "after": 25,
-      "cause": "clip-level: the same value on every body of every woman in the unarmed yield (the heel over the ball p98 6.6-7.2 against 2.0), as on cast 3's tree (hash 8d5742a5) before this round's changes: the combat set's clip (v4.1-v4.6), not yet traced",
-      "fix": "docs/COMBAT_ROOT_CAUSE.md 18: the fight's largest groups by count from this verdict, each traced to its cause in order (the clip bare on its own actor, then the retarget, the runtime, the prop, the state machine) and removed there",
-      "since": "2026-11-27T04:34:21Z"
+      "after": 2,
+      "cause": "the yield's entry step: the step into the yield (its touchdown and step order, traced on 2026-12-20, coord_1127.md 00:02Z and 00:22Z: a foot set down on its ball, the heel up, before it bears weight); 2 cells on the landing verdict (2026-12-22T12:09:23Z), first seen again in l6a's first pick on Business_Female_03 (max 4.12 against the cap 4.0); on this tree it is traced by lane m3feet, not yet removed",
+      "fix": "lane m3feet, item 1 (main, 2026-12-22): the yield's entry step fixed at its source and landed on its own batch. Renewed with the owner's approval of 2026-12-22 (coord_1127.md 2026-12-22T07:34Z, OWNER APPROVED) for two verdicts from 2026-12-22T12:09:23Z: back at or under its pre-waiver 0 by the second verdict after it, or that batch is blocked",
+      "since": "2026-12-22T12:09:23Z"
     },
     {
       "key": "F3w combat:aim_pistol",
@@ -148,7 +148,7 @@
     {
       "key": "C1 combat:throw",
       "before": 48,
-      "after": 53,
+      "after": 78,
       "cause": "unknown: the rifle's throw, 53 people (6 new, 1 gone), mostly a peak frame, max 1.6-3.5 cm against the cap 1.5, with the fight's clips turned back onto their actors (this batch)",
       "fix": "docs/COMBAT_ROOT_CAUSE.md 20: the fight's remaining groups by count, each traced to its cause in order (the clip bare on its own actor, then the retarget, the runtime, the prop, the state machine) and removed there, after the next batch's trunk convention",
       "since": "2026-11-28T00:54:41Z"
@@ -164,7 +164,7 @@
     {
       "key": "H3 combat:aim",
       "before": 0,
-      "after": 1,
+      "after": 9,
       "cause": "unknown: one gear-held man's rifle aim (cap_Police_Male_03n), p98 16.5 against 16.3, with the fight's clips turned back onto their actors (this batch)",
       "fix": "docs/COMBAT_ROOT_CAUSE.md 20: the fight's remaining groups by count, each traced to its cause in order (the clip bare on its own actor, then the retarget, the runtime, the prop, the state machine) and removed there, after the next batch's trunk convention",
       "since": "2026-11-28T00:54:41Z"
@@ -182,7 +182,7 @@
       "before": 61,
       "after": 79,
       "cause": "the unarmed yield's feet, every person now (most a mean of 3.04-3.05 against 3.00; Female_Adult_12 and 14 8.8): the crossfade into yield_enter, the planted feet's first two frames, the pins' own entry, not the turn's blend (docs/COMBAT_ROOT_CAUSE.md 19)",
-      "fix": "docs/COMBAT_ROOT_CAUSE.md 20: the fight's remaining groups by count, each traced to its cause in order (the clip bare on its own actor, then the retarget, the runtime, the prop, the state machine) and removed there, after the next batch's trunk convention",
+      "fix": "Y1 rev 4: the yield's matched pair (its enter and hold, women and men), the first item after landing (main, 2026-12-21 19:09Z and 21:39Z)",
       "since": "2026-11-28T00:54:41Z"
     },
     {
@@ -192,6 +192,14 @@
       "cause": "clip-level: the rifle's aim, every person now (25 more men at p2 55.5-56.2 against 56.3), with the fight's clips turned back onto their actors (this batch); the clip's own actor fails it too, p2 54.4 against 56.3 (docs/COMBAT_ROOT_CAUSE.md 19)",
       "fix": "docs/COMBAT_ROOT_CAUSE.md 20: the fight's remaining groups by count, each traced to its cause in order (the clip bare on its own actor, then the retarget, the runtime, the prop, the state machine) and removed there, after the next batch's trunk convention",
       "since": "2026-11-28T00:54:41Z"
+    },
+    {
+      "key": "H3 combat:throw",
+      "before": 0,
+      "after": 25,
+      "cause": "unknown: worse on the landing verdict (2026-12-22T12:09:23Z), 0 -> 25; not traced (drafted by LAND4; main confirms or replaces this cause before the commit)",
+      "fix": "docs/COMBAT_ROOT_CAUSE.md 20: the fight's remaining groups by count, each traced to its cause in order (the clip bare on its own actor, then the retarget, the runtime, the prop, the state machine) and removed there, after the next batch's trunk convention",
+      "since": "2026-12-22T12:09:23Z"
     }
   ],
   "failing_tests": [

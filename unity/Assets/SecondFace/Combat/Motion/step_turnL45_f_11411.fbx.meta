@@ -308,23 +308,23 @@ ModelImporter:
     - name: LeftUpperLeg
       parentName: LeftHipJoint
       position: {x: 0, y: 0.1503396, z: -0.000000007450581}
-      rotation: {x: -0.00000016382903, y: 0.35634384, z: -0.4374154, w: 0.8256433}
-      scale: {x: 1.0000001, y: 1, z: 1}
+      rotation: {x: -0.000000102313805, y: 0.3563438, z: -0.43741542, w: 0.8256433}
+      scale: {x: 1.0000001, y: 0.99999994, z: 1}
     - name: LeftLowerLeg
       parentName: LeftUpperLeg
-      position: {x: 0.0000000033229384, y: 0.41732144, z: 3.9621284e-10}
-      rotation: {x: 0.00000001257422, y: 0.000000381929, z: 0.000000699168, w: 1}
+      position: {x: 0.0000000017314583, y: 0.41732147, z: 0.0000000023645583}
+      rotation: {x: 0.000000012574218, y: 0.00000038192903, z: 0.000000699168, w: 1}
       scale: {x: 1, y: 1, z: 1}
     - name: LeftFoot
       parentName: LeftLowerLeg
-      position: {x: 0.00000005452303, y: 0.41559777, z: 0.0000000144856696}
-      rotation: {x: 0.0000004843347, y: 0.7977156, z: -0.59659326, w: -0.087899454}
-      scale: {x: 0.9999999, y: 0.9999999, z: 1}
+      position: {x: -0.000000001642307, y: 0.4155977, z: -0.000000020082908}
+      rotation: {x: 0.0000004693213, y: 0.7977154, z: -0.59659344, w: -0.08789946}
+      scale: {x: 1, y: 1, z: 1}
     - name: LeftToes
       parentName: LeftFoot
-      position: {x: 0.000000007450581, y: 0.12247339, z: 0.000000016763806}
-      rotation: {x: 0.1422148, y: -0.06215398, z: 0.062154017, w: 0.9859253}
-      scale: {x: 0.99999994, y: 1, z: 1}
+      position: {x: 0.000000026077032, y: 0.12247335, z: -0.000000007450581}
+      rotation: {x: 0.1422148, y: -0.06215398, z: 0.062154014, w: 0.9859253}
+      scale: {x: 0.9999999, y: 0.99999994, z: 1}
     - name: RightHipJoint
       parentName: Hips
       position: {x: 0, y: 0, z: 0}
@@ -451,6 +451,6 @@ ModelImporter:
   importBlendShapeDeformPercent: 1
   remapMaterialsIfMaterialImportModeIsNone: 0
   additionalBone: 0
-  userData: stood-2 4776cfd4ec1d6f25958274162c38b0d0b9e76793a6ae800700b93acc7a5ba230
+  userData: stood-3 f8ca6fea5de028234ea5ebcd6fe2ebba74cadfc956ccb11d0bf30f70f5ef2c30
   assetBundleName: 
   assetBundleVariant: 

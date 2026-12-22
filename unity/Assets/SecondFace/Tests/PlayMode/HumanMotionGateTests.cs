@@ -312,9 +312,13 @@ namespace SecondFace.Tests
 
         /// <summary>Facing the fight's target (FY1 the pelvis, FY2 the chest, degrees, + clockwise from above; 2026-11-18, a new
         /// measure): the §8 actors' own (docs/qa/motion_calibration.md §11, tools/qa/calibration/facing.py), the long gun's aim from
-        /// three, its ready from two (no pistol's or club's ready facing is captured), the blows from ten takes.</summary>
-        private static readonly Lim[] AimFacing = { L("FY1", 45.3f, 60.4f, 44.9f, 68.7f), L("FY2", 56.3f, 76.5f, 56.1f, 84.6f) };
-        private static readonly Lim[] ReadyLongFacing = { L("FY1", 22.3f, 42.4f, 22.3f, 42.5f), L("FY2", 15.4f, 44.3f, 14.9f, 44.3f) };
+        /// three, its ready from two (no pistol's or club's ready facing is captured), the blows from ten takes. The long gun's aim and
+        /// ready re-derived 2026-12-21 (the owner, Q6: "Re-derive the limit"; main's ruling (h): the ready follows) along the line the
+        /// game aims along, from the main shoulder's pocket (Fighter.Pocket) to the supporting hand, from the same captures by the
+        /// same method (§11); until then along the hands' line (aim FY1 45.3 … 60.4 (44.9 … 68.7), FY2 56.3 … 76.5 (56.1 … 84.6);
+        /// ready FY1 22.3 … 42.4 (22.3 … 42.5), FY2 15.4 … 44.3 (14.9 … 44.3)).</summary>
+        private static readonly Lim[] AimFacing = { L("FY1", 38.3f, 57.4f, 38.1f, 57.6f), L("FY2", 53.4f, 66.0f, 53.4f, 69.3f) };
+        private static readonly Lim[] ReadyLongFacing = { L("FY1", 14.7f, 39.2f, 14.7f, 39.3f), L("FY2", 7.8f, 41.1f, 7.3f, 41.1f) };
         private static readonly Lim[] StrikeFacing = { L("FY1", -69.5f, 47.6f, -87.2f, 109.5f), L("FY2", -64.4f, 50.4f, -80.3f, 99.0f) };
 
         internal static Lim[] LimitsFor(string state)
@@ -554,6 +558,20 @@ namespace SecondFace.Tests
         /// takes to draw them: the same code measures the same, run after run (the test machine's frames ran 4-131 ms and
         /// the same code's verdicts differed by 3-6 failures a measure, so "no measure worse" compared noise,
         /// docs/PEOPLE_MOTION.md §1.9, 2026-11-06).</summary>
+        // The hand-over (GateClock; docs/PEOPLE_MOTION.md §1.9, 2026-12-20): the frames from Fixed()'s hand-over to Gate()'s first
+        // measured frame (BootTests.Clear 1, Wait(1 s) 60, Wait(1.2 s) 72).
+        private const int GateFirstMeasured = 133;
+        // With the gate's clock (GateClock: captureDeltaTime 1/60 from play mode's first frame, set in a gate launch only) the physics
+        // phase is a function of the frame; the hand-over waits to frame F0 (1 s of captured time, past every load seen, with margin
+        // for slower machines) and then to phase class 0, so the hand-over frame and its phase are the same in every run. A hand-over
+        // later than F0, or without the gate's clock, is outside the deterministic regime (GateClock.Deterministic): the gate measures
+        // and judges as ever, so its result is the people's measures and never the launch's order, but it writes no verdict.
+        private const int F0 = 60;
+        private static bool PhaseClass0At(int frames) => GateClock.Class0(Time.timeAsDouble - Time.fixedTimeAsDouble, frames, Time.fixedDeltaTime, Time.captureDeltaTime);
+        // (set by Fixed() at the hand-over and cleared after the gate: true only in the deterministic regime, the only runs whose
+        // results stand as a verdict)
+        private static bool _deterministic;
+
         private static IEnumerator Fixed(IEnumerator inner)
         {
             var keep = Time.captureDeltaTime;
@@ -562,8 +580,19 @@ namespace SecondFace.Tests
             // frame still timed by the editor's clock started from another pose, the first 18 s of two runs of the same code
             // apart, 2026-11-07)
             yield return null; yield return null;
+            // the hand-over (GateClock): to frame F0, then at most 6 frames more, until the physics phase is in class 0 at the gate's
+            // first measured frame (its last fixed step within one step less one frame of it: phase < fixedDeltaTime - captureDeltaTime)
+            var arrived = Time.frameCount;
+            for (var w = 0; w < F0 + 6 && GateClock.Waits(Time.frameCount, F0, PhaseClass0At(GateFirstMeasured)); w++) yield return null;
+            var class0 = PhaseClass0At(GateFirstMeasured);
+            _deterministic = GateClock.Deterministic(GateClock.FromFirstFrame, arrived, F0, class0);
+            var at = $"arrived at frame {arrived}, hand-over at frame {Time.frameCount}, phase {(Time.timeAsDouble - Time.fixedTimeAsDouble) * 1000.0:R} ms, class 0 at +{GateFirstMeasured}: {class0}";
+            if (_deterministic) Debug.Log($"HumanMotionGate hand-over: {at}; the deterministic regime");
+            // (not first in a gate launch, as in CI's run or a run of the whole suite: a warning, never an error, so the run fails
+            // only on the people's measures; its numbers are a working check and no verdict is written from it)
+            else Debug.LogWarning($"HumanMotionGate hand-over: {at}; F0 {F0}; the gate's clock {(GateClock.FromFirstFrame ? "set" : "not set")} from play mode's first frame: {GateClock.Outside} (not first in a gate launch): measured and judged as ever, no verdict written");
             try { while (inner.MoveNext()) yield return inner.Current; }
-            finally { Time.captureDeltaTime = keep; }
+            finally { Time.captureDeltaTime = keep; _deterministic = false; }
         }
 
         // (4 h: with the skin's points filled in, the whole cast ran past 2 h and the test was stopped in its last batch,
@@ -586,8 +615,12 @@ namespace SecondFace.Tests
             var dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "test-results"));
             Directory.CreateDirectory(dir);
             var batches = Enumerable.Range(0, (ids.Length + 9) / 10).Select(k => ids.Skip(k * 10).Take(10).ToArray()).ToArray();
-            string Hash() => InputsHash("people") + "|" + InputsHash("measures");
-            string ChunkPath(int k) => Path.Combine(dir, $"motion_gate_full_{k}.chunk.json");
+            // (a run outside the deterministic regime is a working check: its chunks carry a stamp no verdict run's can equal
+            // (GateClock.Stamp), so Chunks.Assemble never takes them into a verdict, and they live in files of their own, so they never
+            // overwrite a verdict run's chunks; the stamp and the files of a run in the regime are as they always were)
+            var deterministic = _deterministic;
+            string Hash() => GateClock.Stamp(InputsHash("people") + "|" + InputsHash("measures"), deterministic);
+            string ChunkPath(int k) => Path.Combine(dir, deterministic ? $"motion_gate_full_{k}.chunk.json" : $"motion_gate_full_{k}.outside.chunk.json");
             var hash = Hash();
             var plan = Chunks.Assemble(batches, Enumerable.Range(0, batches.Length).Select(k => Chunks.Load(ChunkPath(k))).ToArray(), hash);
             Debug.Log($"HumanMotionGate whole cast: {batches.Length} chunks, {batches.Length - plan.ToRun.Count} already measured under this tree's hash, {plan.ToRun.Count} to run");
@@ -596,7 +629,7 @@ namespace SecondFace.Tests
                 var failed = new List<string>();
                 var measured = new int[1];
                 BuildCm.Clear(); BuildTop.Clear();
-                yield return Gate(batches[k], $"motion_gate_full_{k}", captures: false, failures: failed, assert: false, measured: measured);
+                yield return Gate(batches[k], deterministic ? $"motion_gate_full_{k}" : $"motion_gate_full_{k}_outside", captures: false, failures: failed, assert: false, measured: measured);
                 // (stamped with the hash at its end: a tree changed under a chunk is not this chunk's tree)
                 var after = Hash();
                 Chunks.Save(ChunkPath(k), new Chunks.Result
@@ -613,7 +646,8 @@ namespace SecondFace.Tests
             Assert.That(whole.Complete, Is.True, $"the whole cast is not complete under one hash: chunks {string.Join(", ", whole.ToRun)} to run again");
             BuildCm.Clear(); BuildTop.Clear();
             foreach (var r in whole.Results) { foreach (var kv in r.Build) BuildCm[kv.Key] = kv.Value; foreach (var kv in r.Top) BuildTop[kv.Key] = kv.Value; }
-            Verdict("motion_gate_full", whole.Measured, whole.Failures, whole.People, ids.Length);
+            if (deterministic) Verdict("motion_gate_full", whole.Measured, whole.Failures, whole.People, ids.Length);
+            else Debug.LogWarning("HumanMotionGate whole cast: no verdict written (a working check: see its hand-over line)");
             Assert.That(whole.Failures, Is.Empty, $"{whole.Failures.Count} measures past their limits:\n" + string.Join("\n", whole.Failures.Take(80)));
         }
 
@@ -739,6 +773,9 @@ namespace SecondFace.Tests
             var groundMat = flat.GetComponent<Renderer>().sharedMaterial;
             if (groundMat != null) groundMat.color = new Color(0.58f, 0.55f, 0.5f);
             var grounds = new Collider[] { flat.GetComponent<Collider>(), slope.GetComponent<Collider>() };
+            // the ground as built, before anyone raycasts it (transforms are not synced on their own: without this, the first frames'
+            // foot raycasts hit nothing or a cube still at the origin, and the feet held what they found, GateClock (a), 2026-12-20)
+            Physics.SyncTransforms();
             var sun = new GameObject("sun").AddComponent<Light>();
             sun.transform.SetParent(root.transform);
             sun.type = LightType.Directional; sun.intensity = 1.6f; sun.shadows = LightShadows.Soft;
@@ -805,6 +842,7 @@ namespace SecondFace.Tests
                     var y = 0f;
                     foreach (var g in grounds) if (g.Raycast(ray, out var hit, 20f)) y = Mathf.Max(y, hit.point.y);
                     s.Go.transform.SetPositionAndRotation(new Vector3(at.x, y, at.z), Quaternion.Euler(0f, yaw, 0f));
+                    s.Probe.FrontBreak();   // (Q3: a placing is a jump no real trial has; the pelvis's 3 s front starts afresh)
                 }
             }
 
@@ -1144,7 +1182,11 @@ namespace SecondFace.Tests
             File.WriteAllText(Path.Combine(dir, report + ".md"), Markdown(table));
             Debug.Log($"HumanMotionGate {report}: {table.Count} measures, {table.Count(r => !(bool)r["pass"])} past their limits\n" + string.Join("\n", fails.Take(200)));
             if (measured != null) measured[0] += table.Count;
-            if (report == "motion_gate") Verdict(report, table.Count, fails, ids.Length, ids.Length);
+            if (report == "motion_gate")
+            {
+                if (_deterministic) Verdict(report, table.Count, fails, ids.Length, ids.Length);
+                else Debug.LogWarning("HumanMotionGate motion_gate: no verdict written (a working check: see its hand-over line)");
+            }
             Object.Destroy(root);
             yield return null;
             if (assert) Assert.That(fails, Is.Empty, $"{fails.Count} measures past their limits (docs/PEOPLE_MOTION.md):\n" + string.Join("\n", fails.Take(80)));

@@ -242,6 +242,9 @@ frame rates), `/home/user/second-face-staging/motion/README.md` (clip QA, clips 
   Female_Adult_07, Construction_Male_02, Male_Adult_11): men `walk_slow` 1.128, `walk_slow_b` 1.157, `walk_d` 1.025, `walk`
   1.140, `walk_b` 1.131, `walk_brisk_b` 1.029, `jog` 1.130, `jog_b` 1.145, `run` 1.176, `run_c` 1.015; women `walk_f_b` 1.028,
   `jog_f` 1.106, `jog` 1.087. The fight's clips get the same reference from the combat track.
+- A batch-mode import of new or changed clip FBX must call `MotionImportPostprocessor.ConfigureAll()` before any bake or test: the
+  importer's second pass (`Configure`) is queued on `EditorApplication.delayCall`, which never fires in a batch run, so without it the
+  clips stay without their take (found 2026-12-19, R68: a bake ran on takeless clips).
 - **The v6.1 batch's picks (14 people, against the same people in dfc732a4, the states measured before: 4 there).** v6 with
   the old metas and the lift-and-drop removed: 25 (W1 0 → 17, W3 2 → 6). v6.1 on first-key configurations, lift-and-drop
   removed: 23 (W1 0 → 17: 14 jogs of 13 people at 5-7 % of frames over 15 cm/s and three women's sneaks at 6-12 %; W6 0 → 5;

@@ -170,6 +170,8 @@ namespace SecondFace.Game.People
         private void Awake()
         {
             _animator = GetComponent<Animator>();
+            // RF, the stance's width as the clip's actor stood it, on every person (B107; it runs before this, at -25)
+            if (GetComponent<StanceWidth>() == null) gameObject.AddComponent<StanceWidth>();
             Bind();
             if (_animator == null || !_animator.isHuman) return;
             Transform B(HumanBodyBones b) => _animator.GetBoneTransform(b);

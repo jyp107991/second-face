@@ -154,10 +154,10 @@
    ]
   },
   "held_keys": 29,
-  "max_shift_cm": 1.6,
+  "max_shift_cm": 1.4,
   "out_of_reach_keys": 0,
-  "foot_pitched_keys": 1,
-  "foot_pitched_max_deg": 0.2,
+  "foot_pitched_keys": 0,
+  "foot_pitched_max_deg": 0.0,
   "pivots": {
    "Left": {
     "0-2": {

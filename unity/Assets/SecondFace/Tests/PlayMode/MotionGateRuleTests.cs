@@ -36,10 +36,10 @@ namespace SecondFace.Tests
                 Vector3 H(int j) => MotionProbe.OnFoot(poses[j].A, poses[j].R, HeelLoc);
                 Vector3 B(int j) => MotionProbe.OnFoot(poses[j].A, poses[j].R, BallLoc);
                 float V(Vector3 a, Vector3 b) { var d = a - b; d.y = 0f; return d.magnitude / Dt * 100f; }
-                visit.Add(new MotionProbe.Foot(H(i).y, V(H(i), H(i - 1)), B(i).y, V(B(i), B(i - 1)), 0));
+                visit.Add(new MotionProbe.Foot(H(i).y, V(H(i), H(i - 1)), B(i).y, V(B(i), B(i - 1)), 0, Mathf.Min(H(i).y, B(i).y), poses[i].A.x, poses[i].A.z));
             }
             var into = new List<float>();
-            MotionProbe.F4Samples(visit, into);
+            MotionProbe.F4Samples(visit, into, 60f);
             return into;
         }
         /// <summary>The rule before 2026-12-16: the ankle's speed while it is within 2 cm of its lowest in the visit.</summary>
@@ -100,6 +100,59 @@ namespace SecondFace.Tests
             Fail(fight, "F1", F1(2.8f, 2.9f), "a flat foot floating");
             // (ii) quiet standing's tiptoe is still F2's: a heel 3 cm up over the ball fails standing
             Fail("idle", "F2", Enumerable.Repeat(3f, 40).ToList(), "a standing heel raised 3 cm");
+        }
+
+        // ---------------------------------------------------------------- the owner's answers of 2026-12-21: Q1, Q3, Q4
+        /// <summary>Q1: a planted foot as the calibration defines one (measures.contacts); a swing leaves F4.</summary>
+        [Test]
+        public void ASwingingFootIsNotASlide()
+        {
+            // a foot's frames at 60 fps: low (m) and the ankle's level place (m)
+            List<float> low = new(); List<Vector2> an = new();
+            void Run(int n, float h, float speed) { for (var i = 0; i < n; i++) { low.Add(h); an.Add((an.Count > 0 ? an[^1] : Vector2.zero) + Vector2.right * speed * Dt); } }
+            Run(30, 0f, 0f); Run(30, 0.05f, 2f); Run(30, 0f, 0f);   // stance, a swing 5 cm up at 2 m/s, stance
+            var p = MotionProbe.Planted(low, an, 60f);
+            Assert.IsTrue(p.Take(29).All(x => x), "the first stance"); Assert.IsTrue(p.Skip(61).All(x => x), "the second stance");
+            Assert.IsTrue(p.Skip(31).Take(29).All(x => !x), "the swing");
+            // a lift-off at speed (the sole still under 2.5 cm, the ankle at 1.5 m/s) is the swing's, not the stance's
+            low.Clear(); an.Clear(); Run(30, 0f, 0f); Run(6, 0.01f, 1.5f); Run(30, 0.08f, 2f);
+            p = MotionProbe.Planted(low, an, 60f);
+            Assert.IsTrue(p.Skip(31).Take(5).All(x => !x), "the lift-off at speed");
+            // a blip of 2 frames off the ground inside a stance is joined (round(0.025 x 60) = 2); 3 frames are not
+            low.Clear(); an.Clear(); Run(20, 0f, 0f); Run(2, 0.03f, 0f); Run(20, 0f, 0f);
+            Assert.IsTrue(MotionProbe.Planted(low, an, 60f).All(x => x), "a 2-frame blip");
+            low.Clear(); an.Clear(); Run(20, 0f, 0f); Run(3, 0.03f, 0f); Run(20, 0f, 0f);
+            Assert.AreEqual(40, MotionProbe.Planted(low, an, 60f).Count(x => x), "a 3-frame lift");
+            // a touch of 2 frames alone is not a stance
+            low.Clear(); an.Clear(); Run(10, 0.05f, 0f); Run(2, 0f, 0f); Run(10, 0.05f, 0f);
+            Assert.IsTrue(MotionProbe.Planted(low, an, 60f).All(x => !x), "a 2-frame touch");
+            // F4: a step's skim at 1 cm and 150 cm/s while the ankle moves 1.5 m/s was a slide before 2026-12-21; now the swing's
+            var visit = new List<MotionProbe.Foot>();
+            for (var i = 0; i < 60; i++) visit.Add(new MotionProbe.Foot(0f, 0.5f, 0f, 0.5f, 0, 0f, 0f, 0f));
+            for (var i = 0; i < 8; i++) visit.Add(new MotionProbe.Foot(0.01f, 150f, 0.01f, 150f, 0, 0.01f, 0.025f * (i + 1), 0f));
+            var f4 = new List<float>(); MotionProbe.F4Samples(visit, f4, 60f);
+            Pass(Stand, "F4", f4, "a step's skim at its lift-off");
+            Assert.AreEqual(60, f4.Count, "the skim's frames left out");
+        }
+
+        /// <summary>Q3: the stance's width across the pelvis's front, smoothed over 3 s (measures.body_front 'stand').</summary>
+        [Test]
+        public void TheStanceIsMeasuredAcrossTheHips()
+        {
+            Assert.AreEqual(180, MotionProbe.FrontFrames(60f), "moving_avg's w at 60 fps");
+            // moving_avg on fronts turning 0 -> 90 deg over 9 frames, w 4: frame 0 averages frames 0..2, frame 4 frames 2..6
+            var fronts = Enumerable.Range(0, 9).Select(i => Quaternion.Euler(0f, 90f * i / 8f, 0f) * Vector3.forward).ToList();
+            var sx = new List<double> { 0d }; var sz = new List<double> { 0d };
+            foreach (var f in fronts) { sx.Add(sx[^1] + f.x); sz.Add(sz[^1] + f.z); }
+            Vector3 Mean(int a, int b) { var m = Vector3.zero; for (var i = a; i < b; i++) m += fronts[i]; return m.normalized; }
+            Assert.Less((MotionProbe.Smoothed(sx, sz, 0, 9, 4) - Mean(0, 3)).magnitude, 1e-5f, "the window shrinks at the start");
+            Assert.Less((MotionProbe.Smoothed(sx, sz, 4, 9, 4) - Mean(2, 7)).magnitude, 1e-5f, "a whole window");
+            Assert.Less((MotionProbe.Smoothed(sx, sz, 8, 9, 4) - Mean(6, 9)).magnitude, 1e-5f, "and at the end");
+            // feet 30 cm apart across a pelvis turned 20 deg from the root: 30 across the hips; 28.2 across the root (the rule before)
+            var front = Quaternion.Euler(0f, 20f, 0f) * Vector3.forward;
+            var d = Vector3.Cross(Vector3.up, front) * 0.30f;   // the ankles' line, 30 cm across the pelvis
+            Assert.AreEqual(30f, MotionProbe.StanceWidth(d, front), 1e-3f);
+            Assert.AreEqual(28.19f, MotionProbe.StanceWidth(d, Vector3.forward), 0.01f);
         }
 
         // ---------------------------------------------------------------- Q3: the working arm (A1, A2)

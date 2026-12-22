@@ -177,10 +177,10 @@
    ]
   },
   "held_keys": 45,
-  "max_shift_cm": 2.72,
+  "max_shift_cm": 1.93,
   "out_of_reach_keys": 0,
-  "foot_pitched_keys": 4,
-  "foot_pitched_max_deg": 3.0,
+  "foot_pitched_keys": 0,
+  "foot_pitched_max_deg": 0.0,
   "pivots": {
    "Left": {
     "5-26": {
@@ -215,21 +215,21 @@
       12
      ],
      [
-      14,
+      18,
       26
      ]
     ]
    },
-   "held_keys": 48,
-   "max_shift_cm": 0.94,
+   "held_keys": 44,
+   "max_shift_cm": 0.01,
    "out_of_reach_keys": 0,
-   "foot_pitched_keys": 5,
-   "foot_pitched_max_deg": 0.7,
+   "foot_pitched_keys": 0,
+   "foot_pitched_max_deg": 0.0,
    "pivots": {
     "Left": {
      "5-26": {
       "u": 1.0,
-      "reach_cm": 0.48,
+      "reach_cm": 0.47,
       "from_capture": true
      }
     },
@@ -241,9 +241,9 @@
       "rolloff_to": "ball",
       "from_capture": true
      },
-     "14-26": {
+     "18-26": {
       "u": 1.0,
-      "reach_cm": 0.35,
+      "reach_cm": 0.01,
       "from_capture": true
      }
     }
@@ -263,12 +263,12 @@
       12
      ],
      [
-      14,
+      18,
       26
      ]
     ]
    },
-   "held_keys": 48,
+   "held_keys": 44,
    "max_shift_cm": 0.0,
    "out_of_reach_keys": 0,
    "foot_pitched_keys": 0,
@@ -277,7 +277,7 @@
     "Left": {
      "5-26": {
       "u": 1.0,
-      "reach_cm": 0.0,
+      "reach_cm": 0.47,
       "from_capture": true
      }
     },
@@ -289,7 +289,7 @@
       "rolloff_to": "ball",
       "from_capture": true
      },
-     "14-26": {
+     "18-26": {
       "u": 1.0,
       "reach_cm": 0.0,
       "from_capture": true
@@ -1600,5 +1600,6 @@
    }
   ],
   "axes": "Unity's (+X the body's right, +Y up, +Z the clip's forward), metres; *_chest: in the UpperChest's frame (its rotation from the T-pose bind), from its joint; w_main / w_off: the hand on its grip (1) or free (0)"
- }
+ },
+ "stance_width": {"schema": "b107.stance.v1", "source": "own-actor playback (StanceWidthBuild.Capture, Unity 6000.3.27f1): Assets/SecondFace/Combat/Motion/club_thrust_f_built.fbx, .fbx 654b53641752d943, .meta ad2fd0a0919ab5e2, 27 keys; weight: own hipsN, B79 (1) band", "humanScale_own": 0.899957418, "tn": [0.0, 0.0384615, 0.0769231, 0.1153846, 0.1538462, 0.1923077, 0.2307692, 0.2692308, 0.3076923, 0.3461538, 0.3846154, 0.4230769, 0.4615385, 0.5, 0.5384615, 0.5769231, 0.6153846, 0.6538462, 0.6923077, 0.7307692, 0.7692308, 0.8076923, 0.8461538, 0.8846154, 0.9230769, 0.9615385, 1.0], "wL": [0.2408254, 0.2711274, 0.2919949, 0.2967914, 0.2911719, 0.2830178, 0.2787511, 0.2754505, 0.2692034, 0.2506615, 0.2262901, 0.200648, 0.1757558, 0.1587722, 0.1517859, 0.1514004, 0.1572413, 0.1680891, 0.1832958, 0.2010742, 0.2186518, 0.2322639, 0.2359188, 0.2317406, 0.2226129, 0.2081633, 0.1891999], "wR": [-0.2938145, -0.2842324, -0.2833776, -0.2898903, -0.2969673, -0.299492, -0.2985626, -0.2890388, -0.2684617, -0.2372407, -0.1952224, -0.1494391, -0.1121759, -0.1000195, -0.0909377, -0.0929139, -0.0999486, -0.1165691, -0.1469582, -0.1850339, -0.2206758, -0.247828, -0.2624482, -0.2630891, -0.2499151, -0.2254097, -0.1922887], "w": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]}
 }

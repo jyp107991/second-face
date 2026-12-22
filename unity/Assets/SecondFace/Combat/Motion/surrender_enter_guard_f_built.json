@@ -1,0 +1,414 @@
+{
+ "name": "surrender_enter_guard_f_built",
+ "src": "CMU 144_21",
+ "loop": false,
+ "speed": 0.0,
+ "root": false,
+ "hip": 0.8688,
+ "fps": 30,
+ "frames": 61,
+ "src_fps": 120,
+ "sex": "f",
+ "sex_source": "CMU subject title: punching female",
+ "set": "f",
+ "licence": "CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu): free for all uses, may not be resold as data",
+ "source": "http://mocap.cs.cmu.edu/search.php?subjectnumber=144 (trial 144_21)",
+ "state": "S20",
+ "gate": "yield",
+ "kind": "raising the hands into the hold from her guard (woman; built on CMU 144_21's guard, guard_f2_built's own rows)",
+ "weapon": "any",
+ "two_hands": false,
+ "source_kind": "built",
+ "authoring": "built on capture CMU 144_21 (feet planted; hands up by IK; feet planted (after the stance was lengthened); rear heel set down on its ball (Y1 rev 4))",
+ "evidence": [
+  "design"
+ ],
+ "range": [
+  13.62,
+  13.85
+ ],
+ "facing": "mean",
+ "travel_m": [
+  0.0,
+  0.0
+ ],
+ "root_note": "in place",
+ "closed": false,
+ "inbetween": {
+  "LeftHipJoint": {
+   "rest_lcl_quat": [
+    0.4491612,
+    0.4319617,
+    -0.0,
+    -0.7820891
+   ],
+   "kept": "under the root, never turned: at its rest in the bind and the take"
+  },
+  "RightHipJoint": {
+   "rest_lcl_quat": [
+    0.4611757,
+    0.4052808,
+    0.0,
+    0.7893444
+   ],
+   "kept": "under the root, never turned: at its rest in the bind and the take"
+  },
+  "Neck2": {
+   "rest_lcl_quat": [
+    0.9868471,
+    -0.1570406,
+    -0.0023728,
+    0.0382803
+   ],
+   "mode": "rest",
+   "into": [
+    "Neck",
+    "Head"
+   ],
+   "parent_swung_max_deg": 19.03,
+   "child_joint_moved_max_mm": 0.45
+  },
+  "LeftWristTwist": {
+   "rest_lcl_quat": [
+    1.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "mode": "straight",
+   "into": [
+    "LeftLowerArm",
+    "LeftHand"
+   ],
+   "parent_swung_max_deg": 0.0,
+   "child_joint_moved_max_mm": 0.0
+  },
+  "RightWristTwist": {
+   "rest_lcl_quat": [
+    1.0,
+    -0.0,
+    0.0,
+    -0.0
+   ],
+   "mode": "straight",
+   "into": [
+    "RightLowerArm",
+    "RightHand"
+   ],
+   "parent_swung_max_deg": 0.0,
+   "child_joint_moved_max_mm": 0.0
+  }
+ },
+ "resolved": false,
+ "floor_shift_m": 0.0,
+ "mirrored": false,
+ "timing": {
+  "what": "to the hold",
+  "lo": 1.0,
+  "hi": 2.0,
+  "src": "design 1-2 s to the hold (standard S20)",
+  "design": true,
+  "ref": "surrender"
+ },
+ "humanoid": {
+  "mapping": {
+   "Hips": "Hips",
+   "Spine": "Spine",
+   "Chest": "Chest",
+   "UpperChest": "UpperChest",
+   "Neck": "Neck",
+   "Head": "Head",
+   "LeftShoulder": "LeftShoulder",
+   "LeftUpperArm": "LeftUpperArm",
+   "LeftLowerArm": "LeftLowerArm",
+   "LeftHand": "LeftHand",
+   "LeftUpperLeg": "LeftUpperLeg",
+   "LeftLowerLeg": "LeftLowerLeg",
+   "LeftFoot": "LeftFoot",
+   "LeftToes": "LeftToes",
+   "RightShoulder": "RightShoulder",
+   "RightUpperArm": "RightUpperArm",
+   "RightLowerArm": "RightLowerArm",
+   "RightHand": "RightHand",
+   "RightUpperLeg": "RightUpperLeg",
+   "RightLowerLeg": "RightLowerLeg",
+   "RightFoot": "RightFoot",
+   "RightToes": "RightToes"
+  },
+  "inbetween": [
+   "LeftHipJoint",
+   "LeftWristTwist",
+   "Neck2",
+   "RightHipJoint",
+   "RightWristTwist"
+  ],
+  "rule": "explicit: each Humanoid bone is the bone of its own name (LeftHand/RightHand are the hands); every other bone is in-between (the wrist twist bones, Neck2, the hip joints, 100STYLE's Chest3), held at its rest under convention D (docs/MOTION_ROOT_CAUSE.md \u00a77, motion v6.1)"
+ },
+ "stature_est_m": 1.582,
+ "root_basis": "take",
+ "chain": "guard_f",
+ "frame": {
+  "yaw_deg": 175.051,
+  "origin_m": [
+   -0.0474,
+   0.1159
+  ],
+  "ref": "guard_f2_built",
+  "note": "origin and +Z: guard_f2_built's first-key centre of mass and body orientation",
+  "front": {
+   "by": "body",
+   "clip": "guard_f2_built"
+  }
+ },
+ "plant_record": {
+  "stances": {
+   "Left": [
+    [
+     0,
+     60
+    ]
+   ],
+   "Right": [
+    [
+     0,
+     60
+    ]
+   ]
+  },
+  "held_keys": 122,
+  "max_shift_cm": 0.0,
+  "out_of_reach_keys": 0,
+  "foot_pitched_keys": 48,
+  "foot_pitched_max_deg": 0.0,
+  "pivots": {
+   "Left": {
+    "0-60": {
+     "u": 0.3,
+     "reach_cm": 0.0
+    }
+   },
+   "Right": {
+    "0-60": {
+     "u": 1.0,
+     "reach_cm": 0.0
+    }
+   }
+  },
+  "second_pass": {
+   "stances": {
+    "Left": [
+     [
+      0,
+      60
+     ]
+    ],
+    "Right": [
+     [
+      0,
+      60
+     ]
+    ]
+   },
+   "held_keys": 122,
+   "max_shift_cm": 0.0,
+   "out_of_reach_keys": 0,
+   "foot_pitched_keys": 28,
+   "foot_pitched_max_deg": 0.0,
+   "pivots": {
+    "Left": {
+     "0-60": {
+      "u": 0.3,
+      "reach_cm": 0.0,
+      "from_capture": true
+     }
+    },
+    "Right": {
+     "0-60": {
+      "u": 1.0,
+      "reach_cm": 0.0,
+      "from_capture": true
+     }
+    }
+   }
+  },
+  "third_pass": {
+   "stances": {
+    "Left": [
+     [
+      0,
+      60
+     ]
+    ],
+    "Right": [
+     [
+      0,
+      60
+     ]
+    ]
+   },
+   "held_keys": 122,
+   "max_shift_cm": 0.0,
+   "out_of_reach_keys": 0,
+   "foot_pitched_keys": 6,
+   "foot_pitched_max_deg": 0.0,
+   "pivots": {
+    "Left": {
+     "0-60": {
+      "u": 0.3,
+      "reach_cm": 0.0,
+      "from_capture": true
+     }
+    },
+    "Right": {
+     "0-60": {
+      "u": 1.0,
+      "reach_cm": 0.0,
+      "from_capture": true
+     }
+    }
+   }
+  }
+ },
+ "ik_record": {
+  "hands": "up, open, palms forward",
+  "enter_s": 1.4,
+  "beyond_reach_cm_max": 0.0
+ },
+ "heel_down": {
+  "side": "Right",
+  "in_keys": 3,
+  "floor_m": 0.025012,
+  "D_cm": 1.9739,
+  "need_cm": [
+   0.5033,
+   1.9739
+  ],
+  "keys": 60,
+  "miss_cm": {
+   "Right": 0.0,
+   "Left": 0.0,
+   "Right_toe_joint": 2e-05,
+   "Left_ankle": 2e-05
+  },
+  "knee_inner_deg": {
+   "Right": [
+    158.594,
+    178.127
+   ],
+   "Left": [
+    124.992,
+    138.555
+   ]
+  },
+  "knee_inner_own_deg": {
+   "Right": [
+    178.11,
+    178.126
+   ],
+   "Left": [
+    131.633,
+    140.814
+   ]
+  },
+  "toe_joint_over_floor_cm": [
+   0.346,
+   1.4487
+  ],
+  "ankle_over_floor_cm": [
+   5.5116,
+   6.8945
+  ],
+  "straighter_than_own_deg": {
+   "Right": 0.001,
+   "Left": -2.148
+  }
+ },
+ "collar": {
+  "db": "cmu",
+  "set": "f",
+  "R": [
+   -13.4,
+   -2.6
+  ],
+  "mirrored": false,
+  "flags": {
+   "L0": true,
+   "anchor": true,
+   "rhythm": true
+  },
+  "subject": "CMU 144",
+  "take": null,
+  "S": {
+   "Left": [
+    0.0,
+    0.0
+   ],
+   "Right": [
+    0.0,
+    0.0
+   ]
+  },
+  "note": "no girdle channel: S = 0 after L0",
+  "l0": {
+   "L": {
+    "before_deg": 22.446,
+    "turned_deg": 7.446
+   },
+   "R": {
+    "before_deg": 22.617,
+    "turned_deg": 7.617
+   }
+  },
+  "rhythm": {
+   "k_deg_per_deg": 0.057143,
+   "ht0_deg": 15.0,
+   "source": "Ludewig et al. 2009, JBJS Am 91(2):378-389"
+  },
+  "offset": {
+   "Left": [
+    -13.4,
+    -2.6
+   ],
+   "Right": [
+    -13.4,
+    -2.6
+   ]
+  },
+  "anchor_applied": true,
+  "rhythm_g": {
+   "Left": {
+    "p50": 5.34,
+    "p98": 5.899
+   },
+   "Right": {
+    "p50": 4.485,
+    "p98": 5.051
+   }
+  },
+  "rhythm_final_hand_shift_cm": {
+   "Left": {
+    "p50": 0.055,
+    "p98": 0.064
+   },
+   "Right": {
+    "p50": 0.059,
+    "p98": 0.06
+   }
+  }
+ },
+ "head_rebase": {
+  "applied": true,
+  "source": "BASE",
+  "rests": [
+   "144_21 0.0-0.8 s"
+  ],
+  "how": "the calibration's own window (combat_states.BASE)",
+  "offset_on_chest_deg": {
+   "pitch": -27.83,
+   "yaw": -23.4,
+   "roll": -2.8
+  },
+  "rule": "Head' = Head B^T, B the head on the UpperChest over the rest(s) (SVD mean), as combat_states.per_frame"
+ },
+ "stance_width": {"schema": "b107.stance.v1", "source": "y1/diag5/y1r4/build/uniond/surrender_enter_guard_f_built.npz (Y1 rev 4: v4.7 + heel_down, builder copy y1/diag5/y1r4/runv) (own-actor dump sha256 6d8b9251cfe00d25570653fb31828b0fafbdfb98afb1f3e6b30cb60bdfcc8c09); weight: own hipsN, B79 (1) band", "humanScale_own": 0.90686, "tn": [0.0, 0.0166667, 0.0333333, 0.05, 0.0666667, 0.0833333, 0.1, 0.1166667, 0.1333333, 0.15, 0.1666667, 0.1833333, 0.2, 0.2166667, 0.2333333, 0.25, 0.2666667, 0.2833333, 0.3, 0.3166667, 0.3333333, 0.35, 0.3666667, 0.3833333, 0.4, 0.4166667, 0.4333333, 0.45, 0.4666667, 0.4833333, 0.5, 0.5166667, 0.5333333, 0.55, 0.5666667, 0.5833333, 0.6, 0.6166667, 0.6333333, 0.65, 0.6666667, 0.6833333, 0.7, 0.7166667, 0.7333333, 0.75, 0.7666667, 0.7833333, 0.8, 0.8166667, 0.8333333, 0.85, 0.8666667, 0.8833333, 0.9, 0.9166667, 0.9333333, 0.95, 0.9666667, 0.9833333, 1.0], "wL": [0.2907057, 0.2922076, 0.2962482, 0.3019395, 0.3083626, 0.3143843, 0.318806, 0.3207385, 0.3199527, 0.3169939, 0.3127381, 0.3079493, 0.3035263, 0.300335, 0.2991623, 0.300335, 0.3035263, 0.3079493, 0.3127379, 0.3169939, 0.3199527, 0.3207385, 0.318806, 0.3143843, 0.3083626, 0.3019395, 0.2962481, 0.2922074, 0.2907056, 0.2907056, 0.2922074, 0.2962481, 0.3019395, 0.3083626, 0.3143843, 0.318806, 0.3207385, 0.3199527, 0.3169939, 0.3127379, 0.3079493, 0.3035263, 0.300335, 0.2991623, 0.300335, 0.3035263, 0.3079493, 0.3127381, 0.3169939, 0.3199527, 0.3207385, 0.318806, 0.3143843, 0.3083626, 0.3019395, 0.2962481, 0.2922077, 0.2907056, 0.2907056, 0.2922074, 0.2962481], "wR": [-0.1960193, -0.1983059, -0.2046687, -0.2145016, -0.2271857, -0.241369, -0.2554844, -0.2685521, -0.2793345, -0.2872834, -0.292588, -0.2961092, -0.2985069, -0.3000226, -0.3005596, -0.3000226, -0.2985069, -0.2961092, -0.292588, -0.2872834, -0.2793345, -0.2685521, -0.2554844, -0.241369, -0.2271857, -0.2145016, -0.2046687, -0.1983062, -0.1960193, -0.1960193, -0.1983062, -0.2046687, -0.2145016, -0.2271857, -0.241369, -0.2554844, -0.2685521, -0.2793345, -0.2872834, -0.292588, -0.2961092, -0.2985069, -0.3000226, -0.3005596, -0.3000226, -0.2985069, -0.2961092, -0.292588, -0.2872834, -0.2793345, -0.2685521, -0.2554844, -0.241369, -0.2271857, -0.2145016, -0.2046687, -0.1983062, -0.1960193, -0.1960193, -0.1983062, -0.2046687], "w": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]}
+}

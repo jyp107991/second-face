@@ -783,15 +783,24 @@ namespace SecondFace.EditorTools
                     footOf[i] = fpart;
                 }
             }
-            // the drawn body (RBS6): the torso's and thighs' own triangles as the gate takes them (MotionProbe.Calibrate: every
-            // mesh vertex filed by its nearest segment in the neutral pose, every submesh; a triangle is the body's when its three
-            // corners are), so the runtime reads an arm's depth from the surface that is drawn, not from points sampled off it
+            // the drawn body (RBS6): the torso's and thighs' own triangles. Each mesh vertex is filed by the bones its skin moves with:
+            // its skin weights summed per part (the torso, each thigh, each upper arm, forearm and hand, the rest); it is the body's when
+            // the torso or a thigh holds the most weight, and ties within 1e-6 that include a body part go to the body. A triangle is the
+            // body's when its three corners are, so the runtime reads an arm's depth from the drawn surface, not from points sampled off it
             var gateBody = new bool[n0];
+            int PartOf(string n) { n = n.Replace("Bip01 ", "");
+                if (n is "Pelvis" or "Spine" or "Spine1" or "Spine2" or "L Clavicle" or "R Clavicle") return 0;
+                if (n.StartsWith("L Thigh")) return 1; if (n.StartsWith("R Thigh")) return 2;
+                if (n.StartsWith("L UpperArm")) return 3; if (n.StartsWith("L Forearm")) return 4; if (n.StartsWith("L Hand") || n.StartsWith("L Finger")) return 5;
+                if (n.StartsWith("R UpperArm")) return 6; if (n.StartsWith("R Forearm")) return 7; if (n.StartsWith("R Hand") || n.StartsWith("R Finger")) return 8;
+                return 9; }
+            var bpart = bones.Select(t => t != null ? PartOf(t.name) : 9).ToArray();
             for (var i = 0; i < n0; i++)
             {
-                var best = float.MaxValue; var part = SkinPart.None;
-                foreach (var (a, b, p) in segs) { var d = Along(lp[i], a, b, out _); if (d < best) { best = d; part = p; } }
-                gateBody[i] = part is SkinPart.Torso or SkinPart.ThighL or SkinPart.ThighR;
+                var s = new float[10]; var x = bw[i];
+                s[bpart[x.boneIndex0]] += x.weight0; s[bpart[x.boneIndex1]] += x.weight1; s[bpart[x.boneIndex2]] += x.weight2; s[bpart[x.boneIndex3]] += x.weight3;
+                var best = 0; for (var k = 1; k < 10; k++) if (s[k] > s[best]) best = k;
+                gateBody[i] = best <= 2 || s[best] - s[0] <= 1e-6f || s[best] - s[1] <= 1e-6f || s[best] - s[2] <= 1e-6f;
             }
             boneSrc = anim;
             if (copy != null) UnityEngine.Object.DestroyImmediate(copy);

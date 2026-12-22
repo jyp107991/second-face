@@ -297,7 +297,7 @@ ModelImporter:
       scale: {x: 1, y: 1, z: 1}
     - name: Hips
       parentName: throw_overhand_m_cmu(Clone)
-      position: {x: 0, y: -0.00000011920929, z: -0.87214607}
+      position: {x: 0, y: -0.00000011920929, z: -0.8721461}
       rotation: {x: 0.0008605377, y: -0.70710635, z: 0.70710635, w: -0.0008605377}
       scale: {x: 1, y: 1, z: 1}
     - name: LeftHipJoint
@@ -338,18 +338,18 @@ ModelImporter:
     - name: RightLowerLeg
       parentName: RightUpperLeg
       position: {x: -9.0705043e-10, y: 0.34736162, z: -0.0000000018685955}
-      rotation: {x: -0.0000000049142472, y: -0.00000035773292, z: 0.0000003459763, w: 1}
+      rotation: {x: -0.000000004914247, y: -0.00000035773292, z: 0.0000003459763, w: 1}
       scale: {x: 1, y: 1, z: 1}
     - name: RightFoot
       parentName: RightLowerLeg
-      position: {x: -0.00000003098766, y: 0.3876291, z: 0.000000015769137}
-      rotation: {x: 0.00000017493635, y: 0.8078429, z: -0.5804612, w: 0.10224786}
+      position: {x: -0.000000053339402, y: 0.3876291, z: 0.000000015769142}
+      rotation: {x: 0.00000017177582, y: 0.80784297, z: -0.5804612, w: 0.10224785}
       scale: {x: 1, y: 1, z: 0.99999994}
     - name: RightToes
       parentName: RightFoot
-      position: {x: 0.0000000018626451, y: 0.10861624, z: 0.000000045634806}
-      rotation: {x: 0.16078322, y: 0.072300404, z: -0.07230045, w: 0.9816792}
-      scale: {x: 0.99999994, y: 0.99999994, z: 0.99999994}
+      position: {x: 0.0000000037252903, y: 0.10861625, z: 0.000000048428774}
+      rotation: {x: 0.16078317, y: 0.072300404, z: -0.072300434, w: 0.98167926}
+      scale: {x: 0.99999994, y: 1, z: 1}
     - name: Spine
       parentName: Hips
       position: {x: 0, y: 0, z: 0}
@@ -451,6 +451,6 @@ ModelImporter:
   importBlendShapeDeformPercent: 1
   remapMaterialsIfMaterialImportModeIsNone: 0
   additionalBone: 0
-  userData: stood-2 13bf8437484abda0c255ba8e157a686d8de785105e147fc3c56a3dec7ef4886a
+  userData: stood-3 24c6dc05e354375d65e9d38ac2c01832208706d3d3be93c0f4509b8ee59f0603
   assetBundleName: 
   assetBundleVariant: 

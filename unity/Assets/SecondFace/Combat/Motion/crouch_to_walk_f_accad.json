@@ -99,10 +99,10 @@
    ]
   },
   "held_keys": 263,
-  "max_shift_cm": 3.15,
+  "max_shift_cm": 2.85,
   "out_of_reach_keys": 0,
-  "foot_pitched_keys": 10,
-  "foot_pitched_max_deg": 3.7,
+  "foot_pitched_keys": 19,
+  "foot_pitched_max_deg": 4.2,
   "pivots": {
    "Left": {
     "0-61": {
@@ -184,10 +184,10 @@
      ]
     ]
    },
-   "held_keys": 253,
-   "max_shift_cm": 0.74,
+   "held_keys": 249,
+   "max_shift_cm": 0.0,
    "out_of_reach_keys": 0,
-   "foot_pitched_keys": 1,
+   "foot_pitched_keys": 9,
    "foot_pitched_max_deg": 0.0,
    "pivots": {
     "Left": {
@@ -200,7 +200,7 @@
      },
      "79-100": {
       "u": 1.0,
-      "reach_cm": 1.16,
+      "reach_cm": 1.17,
       "rolloff_key": 97,
       "rolloff_to": "ball",
       "from_capture": true
@@ -214,7 +214,7 @@
      },
      "155-176": {
       "u": 1.0,
-      "reach_cm": 0.44,
+      "reach_cm": 0.45,
       "from_capture": true
      }
     },
@@ -278,11 +278,11 @@
      ]
     ]
    },
-   "held_keys": 250,
-   "max_shift_cm": 0.06,
+   "held_keys": 249,
+   "max_shift_cm": 0.0,
    "out_of_reach_keys": 0,
-   "foot_pitched_keys": 7,
-   "foot_pitched_max_deg": 0.1,
+   "foot_pitched_keys": 11,
+   "foot_pitched_max_deg": 0.0,
    "pivots": {
     "Left": {
      "0-61": {
@@ -294,21 +294,21 @@
      },
      "79-100": {
       "u": 1.0,
-      "reach_cm": 1.18,
+      "reach_cm": 1.17,
       "rolloff_key": 97,
       "rolloff_to": "ball",
       "from_capture": true
      },
      "118-137": {
       "u": 1.0,
-      "reach_cm": 0.0,
+      "reach_cm": 0.22,
       "rolloff_key": 134,
       "rolloff_to": "ball",
       "from_capture": true
      },
      "155-176": {
       "u": 1.0,
-      "reach_cm": 0.0,
+      "reach_cm": 0.45,
       "from_capture": true
      }
     },
@@ -349,9 +349,9 @@
       154
      ],
      "way": "forward",
-     "path_cm": 141.04,
-     "peak_cm": 3.244,
-     "lift_max_cm": 2.576,
+     "path_cm": 141.08,
+     "peak_cm": 3.245,
+     "lift_max_cm": 1.797,
      "peel_deg": 0.0,
      "land_deg": 0.0,
      "out_of_reach_keys": 0
@@ -370,7 +370,7 @@
      "way": "forward",
      "path_cm": 140.63,
      "peak_cm": 3.235,
-     "lift_max_cm": 2.351,
+     "lift_max_cm": 2.397,
      "peel_deg": 0.0,
      "land_deg": 0.0,
      "out_of_reach_keys": 0

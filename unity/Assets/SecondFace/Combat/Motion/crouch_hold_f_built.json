@@ -75,8 +75,8 @@
  "frame": {
   "yaw_deg": 178.375,
   "origin_m": [
-   0.3611,
-   0.1943
+   0.3614,
+   0.194
   ],
   "ref": "crouch_down_f_accad",
   "note": "origin: crouch_down_f_accad's centre of mass at its cut (0.92); +Z: its first key's body orientation",
@@ -105,20 +105,20 @@
    ]
   },
   "held_keys": 46,
-  "max_shift_cm": 0.24,
+  "max_shift_cm": 0.19,
   "out_of_reach_keys": 0,
   "foot_pitched_keys": 0,
   "foot_pitched_max_deg": 0.0,
   "pivots": {
    "Left": {
     "0-22": {
-     "u": 0.55,
+     "u": 0.5,
      "reach_cm": 0.05
     }
    },
    "Right": {
     "0-22": {
-     "u": 0.5,
+     "u": 0.55,
      "reach_cm": 0.19
     }
    }
@@ -139,22 +139,22 @@
     ]
    },
    "held_keys": 46,
-   "max_shift_cm": 0.01,
+   "max_shift_cm": 0.0,
    "out_of_reach_keys": 0,
    "foot_pitched_keys": 0,
    "foot_pitched_max_deg": 0.0,
    "pivots": {
     "Left": {
      "0-22": {
-      "u": 0.55,
+      "u": 0.5,
       "reach_cm": 0.0,
       "from_capture": true
      }
     },
     "Right": {
      "0-22": {
-      "u": 0.5,
-      "reach_cm": 0.01,
+      "u": 0.55,
+      "reach_cm": 0.0,
       "from_capture": true
      }
     }
@@ -183,14 +183,14 @@
    "pivots": {
     "Left": {
      "0-22": {
-      "u": 0.55,
+      "u": 0.5,
       "reach_cm": 0.0,
       "from_capture": true
      }
     },
     "Right": {
      "0-22": {
-      "u": 0.5,
+      "u": 0.55,
       "reach_cm": 0.0,
       "from_capture": true
      }
@@ -200,7 +200,7 @@
  },
  "pin_feet": {
   "from": "crouch_down_f_accad at its cut (0.92, key 98)",
-  "max_move_cm": 1.91
+  "max_move_cm": 1.51
  },
  "collar": {
   "db": "accad",
@@ -238,5 +238,6 @@
    ]
   },
   "anchor_applied": true
- }
+ },
+ "stance_width": {"schema": "b107.stance.v1", "source": "own-actor playback (StanceWidthBuild.Capture, Unity 6000.3.27f1): Assets/SecondFace/Combat/Motion/crouch_hold_f_built.fbx, .fbx 3f3f8e58900c352a, .meta 7f24451b0ed31b7d, 23 keys; weight: own hipsN, B79 (1) band", "humanScale_own": 0.951514482, "tn": [0.0, 0.0454545, 0.0909091, 0.1363636, 0.1818182, 0.2272727, 0.2727273, 0.3181818, 0.3636364, 0.4090909, 0.4545455, 0.5, 0.5454545, 0.5909091, 0.6363636, 0.6818182, 0.7272727, 0.7727273, 0.8181818, 0.8636364, 0.9090909, 0.9545455, 1.0], "wL": [0.1478354, 0.1478765, 0.1487269, 0.14832, 0.1477721, 0.1476682, 0.1487122, 0.1489288, 0.1494501, 0.1502623, 0.1513133, 0.1517717, 0.1521194, 0.1527591, 0.1533437, 0.152857, 0.1522979, 0.1521587, 0.1505026, 0.1492604, 0.1486398, 0.1483357, 0.147837], "wR": [-0.0827693, -0.0823871, -0.0819312, -0.0822062, -0.0824404, -0.0822696, -0.0816276, -0.0816689, -0.0813245, -0.0809383, -0.0799798, -0.0786505, -0.0787044, -0.0783121, -0.0772364, -0.0775427, -0.077987, -0.0786382, -0.0798964, -0.0810038, -0.0816687, -0.0821557, -0.0827675], "w": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]}
 }

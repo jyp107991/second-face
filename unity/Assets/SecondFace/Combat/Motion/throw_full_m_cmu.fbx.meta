@@ -308,23 +308,23 @@ ModelImporter:
     - name: LeftUpperLeg
       parentName: LeftHipJoint
       position: {x: 0, y: 0.13386644, z: 0.000000007450581}
-      rotation: {x: 0.00000018892163, y: 0.44463596, z: -0.4470126, w: 0.77619493}
-      scale: {x: 1.0000002, y: 1, z: 1.0000001}
+      rotation: {x: 0.00000015613666, y: 0.44463605, z: -0.44701272, w: 0.7761948}
+      scale: {x: 1.0000001, y: 0.99999994, z: 1}
     - name: LeftLowerLeg
       parentName: LeftUpperLeg
-      position: {x: -7.943406e-10, y: 0.34910783, z: -1.2082069e-10}
-      rotation: {x: 0.0000000028066016, y: -0.00000013366741, z: -0.000000668008, w: 1}
-      scale: {x: 1, y: 1, z: 0.9999999}
+      position: {x: -0.000000008038487, y: 0.34910786, z: 0.0000000039194212}
+      rotation: {x: 0.0000000028066058, y: -0.00000013366744, z: -0.00000066800794, w: 1}
+      scale: {x: 1, y: 1, z: 0.99999994}
     - name: LeftFoot
       parentName: LeftLowerLeg
-      position: {x: 0.00000005285911, y: 0.39037, z: 0.000000039624158}
-      rotation: {x: -0.00000038168662, y: 0.7924015, z: -0.60460645, w: -0.0809378}
-      scale: {x: 0.99999976, y: 0.99999994, z: 1.0000001}
+      position: {x: 0.00000002561444, y: 0.39036995, z: -0.000000027737954}
+      rotation: {x: -0.00000040825395, y: 0.7924015, z: -0.60460645, w: -0.08093778}
+      scale: {x: 0.99999976, y: 1.0000001, z: 1.0000001}
     - name: LeftToes
       parentName: LeftFoot
-      position: {x: 0.0000000018626451, y: 0.10242001, z: 0.000000033527613}
+      position: {x: 0.0000000055879354, y: 0.10241999, z: 0.0000000018626451}
       rotation: {x: 0.13279127, y: -0.057232026, z: 0.057232026, w: 0.98783374}
-      scale: {x: 0.99999994, y: 1, z: 1}
+      scale: {x: 0.9999999, y: 1, z: 0.99999994}
     - name: RightHipJoint
       parentName: Hips
       position: {x: 0, y: 0, z: 0}
@@ -451,6 +451,6 @@ ModelImporter:
   importBlendShapeDeformPercent: 1
   remapMaterialsIfMaterialImportModeIsNone: 0
   additionalBone: 0
-  userData: stood-2 3f1019c8deffcb0c37e73a00ded325549315962024203133a5d48896ba3ad7eb
+  userData: stood-3 8e344ff1d35e0647a4fc30c1cb25396f63068422d43da05ea768384f98523688
   assetBundleName: 
   assetBundleVariant: 

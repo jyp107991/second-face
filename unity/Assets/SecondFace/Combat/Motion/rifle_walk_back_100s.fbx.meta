@@ -297,7 +297,7 @@ ModelImporter:
       scale: {x: 1, y: 1, z: 1}
     - name: Hips
       parentName: rifle_walk_back_100s(Clone)
-      position: {x: 0, y: -0.000000118545344, z: -0.98861444}
+      position: {x: 0, y: -0.00000011855053, z: -0.98865795}
       rotation: {x: -0, y: -0.7071068, z: 0.7071068, w: 0}
       scale: {x: 1, y: 1, z: 1}
     - name: Spine
@@ -383,7 +383,7 @@ ModelImporter:
     - name: RightFoot
       parentName: RightLowerLeg
       position: {x: 0.00000000756611, y: 0.432143, z: 1.4381385e-11}
-      rotation: {x: 0.51456475, y: -0.0056954008, z: -0.0034178416, w: 0.85742605}
+      rotation: {x: 0.5152425, y: -0.0057183458, z: -0.0034378758, w: 0.85701877}
       scale: {x: 1, y: 1.0000001, z: 0.9999998}
     - name: RightToes
       parentName: RightFoot
@@ -403,7 +403,7 @@ ModelImporter:
     - name: LeftFoot
       parentName: LeftLowerLeg
       position: {x: 0.000000022467272, y: 0.432143, z: -4.800391e-10}
-      rotation: {x: 0.52240354, y: -0.0454383, z: -0.02789218, w: 0.85103023}
+      rotation: {x: 0.52325433, y: -0.04626438, z: -0.028464423, w: 0.85044384}
       scale: {x: 1.0000001, y: 1.0000001, z: 0.99999994}
     - name: LeftToes
       parentName: LeftFoot
@@ -431,6 +431,6 @@ ModelImporter:
   importBlendShapeDeformPercent: 1
   remapMaterialsIfMaterialImportModeIsNone: 0
   additionalBone: 0
-  userData: stood-2 bd0b1e56aa430f4f7e9c3d852298a4c0966285b4455ee9027e624b6cbcfcccc8
+  userData: stood-3 bd0b1e56aa430f4f7e9c3d852298a4c0966285b4455ee9027e624b6cbcfcccc8
   assetBundleName: 
   assetBundleVariant: 

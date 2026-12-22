@@ -667,6 +667,97 @@ def unbend_backward(rig, rows, name=''):
     return rec
 
 
+def heel_down(rig, rows, hd, name=''):
+    """Y1 rev 4 (DIAG_Y1R4 F2; Y1D's PREREG_T2 B0): a clip built on a stance whose rear foot stands on its raised heel (her
+    guard, CMU 144_21: the R heel 2.4-2.55 cm over the ball) gets that foot set down on its ball, as a settled stance stands
+    (the old yield's own R foot, surrender_enter_f_built's key 21, given by the job in the file's axes, Y up: `rel` its
+    yaw-free world turn from rest, `toe_dir` its toe segment's direction at rest, `toe_over_floor_cm` its toe joint over its
+    clip's floor). Per key, with w = smooth(k / in_keys) (1 everywhere when in_keys is 0; a key with w 0 is left as it is):
+    the hips lowered by w * D, D the least constant drop over the keys with w 1 that keeps that leg's hip-ankle distance (the
+    knee no straighter than the clip had it); the other leg solved again to its own ankle, its knee in its own plane and its
+    foot's world turn kept; this foot turned to slerp(own, target, w), the target the reference's yaw-free turn under the
+    foot's own heading at that key, its toe joint kept along the hips' forward, its height eased to the floor +
+    toe_over_floor_cm, and across the hips where the ankle keeps its own place (the stance's width unchanged); the leg
+    solved to that ankle (two_bone, knee_pole), the toes turned towards the target's toe direction by w. Nothing else is
+    moved. Returns the record (the drop, the IK misses, the knees)."""
+    s = hd.get('side', 'Right'); o = 'Left' if s == 'Right' else 'Right'
+    B2F = np.array([[1, 0, 0], [0, 0, 1], [0, -1, 0]], float)
+    rel = np.array(hd['rel'], float); u_ref = np.array(hd['toe_dir'], float); h_toe = float(hd['toe_over_floor_cm']) / 100.0
+    nin = int(hd.get('in_keys', 0))
+    def Ry(t):
+        c, s_ = math.cos(t), math.sin(t); return np.array([[c, 0, s_], [0, 1, 0], [-s_, 0, c]])
+    def tip(n): return rig.M @ rig.pb[n].tail
+    def inner(side_):
+        S_, E, A_ = rig.head(side_ + 'UpperLeg'), rig.head(side_ + 'LowerLeg'), rig.head(side_ + 'Foot')
+        return math.degrees((S_ - E).angle(A_ - E))
+    fl = float('inf')
+    for r in rows:
+        rig.pose(r)
+        for x in ('Left', 'Right'): fl = min(fl, rig.head(x + 'Toes').z, tip(x + 'Toes').z)
+    W = [1.0 if nin <= 0 else smooth(k / float(nin)) for k in range(len(rows))]
+    def target(k):
+        """This key's own foot (before any change) and its targets: (q_own, q, toe joint T_t, ankle A_t, toe dir own, toe dir w)."""
+        w = W[k]
+        A0, T0 = rig.head(s + 'Foot'), rig.head(s + 'Toes')
+        fv = to_file(T0 - A0); psi = math.atan2(fv[0], fv[2])
+        Rt = B2F.T @ (Ry(psi) @ rel) @ B2F
+        q_own = rig.rel(s + 'Foot'); qt = Matrix(Rt.tolist()).to_quaternion()
+        if q_own.dot(qt) < 0: qt = -qt
+        q = q_own.slerp(qt, w)
+        v_rest = q_own.inverted() @ (T0 - A0)
+        # (AMEND_T2_4 rule B) the toe joint keeps its place along the hips' forward f and eases to its height; across the hips
+        # (e, the hip line flattened) it goes where the ANKLE keeps its own place, which is what the stance block reads
+        e = rig.head('LeftUpperLeg') - rig.head('RightUpperLeg'); e.z = 0.0; e.normalize(); f = UP.cross(e).normalized()
+        T_t = e * (A0.dot(e) + (q @ v_rest).dot(e)) + f * T0.dot(f) + UP * ((1.0 - w) * T0.z + w * (fl + h_toe))
+        A_t = T_t - q @ v_rest
+        u_own = (tip(s + 'Toes') - T0).normalized()
+        u_t = from_file(Ry(psi) @ rel @ u_ref).normalized()
+        dq = u_own.rotation_difference(u_t)
+        u_w = Quaternion().slerp(dq, w) @ u_own
+        return q_own, q, T_t, A_t, u_own, u_w
+    need = []
+    for k, r in enumerate(rows):
+        if W[k] < 1.0: continue
+        rig.pose(r)
+        H, A0 = rig.head(s + 'UpperLeg'), rig.head(s + 'Foot')
+        A_t = target(k)[3]
+        L_own = (A0 - H).length; dxz = math.hypot(H.x - A_t.x, H.y - A_t.y); dy = H.z - A_t.z
+        need.append(dy - math.sqrt(max(L_own * L_own - dxz * dxz, 0.0)))
+    D = max(0.0, max(need)) if need else 0.0
+    rec = {'side': s, 'in_keys': nin, 'floor_m': round(fl, 6), 'D_cm': round(D * 100, 4), 'need_cm': [round(min(need) * 100, 4), round(max(need) * 100, 4)] if need else None,
+           'keys': 0, 'miss_cm': {s: 0.0, o: 0.0}, 'knee_inner_deg': {s: [], o: []}, 'knee_inner_own_deg': {s: [], o: []}, 'toe_joint_over_floor_cm': [], 'ankle_over_floor_cm': []}
+    for k, r in enumerate(rows):
+        w = W[k]
+        if w <= 0.0: continue
+        rig.pose(r)
+        for x in (s, o): rec['knee_inner_own_deg'][x].append(round(inner(x), 3))
+        PL, RL = rig.head(o + 'Foot'), rig.wrot(o + 'Foot')
+        q_own, q, T_t, A_t, u_own, u_w = target(k)
+        pb = rig.pb['Hips']; pb.matrix = rig.Mi @ (Matrix.Translation(-UP * (w * D)) @ (rig.M @ pb.matrix)); rig.update()
+        m_o = rig.two_bone(o + 'UpperLeg', o + 'LowerLeg', o + 'Foot', PL)
+        rig.set_wrot(o + 'Foot', RL)
+        m_s = rig.two_bone(s + 'UpperLeg', s + 'LowerLeg', s + 'Foot', A_t, knee_pole(rig, s, r))
+        rig.set_wrot(s + 'Foot', q @ rig.bind[s + 'Foot'])
+        T1 = rig.head(s + 'Toes'); v = tip(s + 'Toes') - T1
+        rig.turn(s + 'Toes', v.rotation_difference(u_w), T1)
+        rec['miss_cm'][o] = max(rec['miss_cm'][o], round(m_o * 100, 5)); rec['miss_cm'][s] = max(rec['miss_cm'][s], round(m_s * 100, 5))
+        rec['miss_cm'][s + '_toe_joint'] = max(rec['miss_cm'].get(s + '_toe_joint', 0.0), round((rig.head(s + 'Toes') - T_t).length * 100, 5))
+        rec['miss_cm'][o + '_ankle'] = max(rec['miss_cm'].get(o + '_ankle', 0.0), round((rig.head(o + 'Foot') - PL).length * 100, 5))
+        for x in (s, o): rec['knee_inner_deg'][x].append(round(inner(x), 3))
+        rec['toe_joint_over_floor_cm'].append(round((rig.head(s + 'Toes').z - fl) * 100, 4))
+        rec['ankle_over_floor_cm'].append(round((rig.head(s + 'Foot').z - fl) * 100, 4))
+        rows[k] = rig.capture(); rec['keys'] += 1
+    for x in (s, o):
+        a_, b_ = rec['knee_inner_deg'][x], rec['knee_inner_own_deg'][x]
+        rec['knee_inner_deg'][x] = [min(a_), max(a_)] if a_ else None
+        rec['knee_inner_own_deg'][x] = [min(b_), max(b_)] if b_ else None
+        rec.setdefault('straighter_than_own_deg', {})[x] = round(max((p - q_) for p, q_ in zip(a_, b_)), 4) if a_ else None
+    for key in ('toe_joint_over_floor_cm', 'ankle_over_floor_cm'):
+        v_ = rec[key]; rec[key] = [min(v_), max(v_)] if v_ else None
+    print('Y1R4 heel_down', name, json.dumps(rec))
+    return rec
+
+
 def plant(rig, rows, fps, skip=None):
     """G4: each weight-bearing foot's contact point held still (module docstring, step 2). Returns the record."""
     n = len(rows)
@@ -2144,6 +2235,8 @@ def make(d, out_dir):
         cp['rhythm_g'] = CO.summary(gs); cp['rhythm_final_hand_shift_cm'] = CO.summary(res)
         if os.environ.get('B70_TRACE'): print('B70R', name, json.dumps({s_: [round(max(res[s_]), 4), round(sorted(res[s_])[min(len(res[s_]) - 1, int(0.98 * len(res[s_])))], 4)] for s_ in res}))
     COLLAR.clear()
+    if b.get('heel_down'):     # (Y1 rev 4: the rear foot's heel set down, after the arms and the collar are final)
+        side['heel_down'] = heel_down(rig, rows, b['heel_down'], name); ops.append('rear heel set down on its ball (Y1 rev 4)')
     unbend_backward(rig, rows, name)     # (B73 (b): no knee left bent backward)
     write_action(arm, rows, name)
     sc.frame_start = 1; sc.frame_end = len(rows)      # the FBX exporter bakes the scene's range
@@ -2155,7 +2248,9 @@ def make(d, out_dir):
                              add_leaf_bones=False, bake_anim=True, bake_anim_use_all_bones=True, bake_anim_use_nla_strips=False, bake_anim_use_all_actions=False,
                              bake_anim_force_startend_keying=True, bake_anim_step=1.0, bake_anim_simplify_factor=0.0, path_mode='STRIP')
     K.write_model_meta(path, f'{REL}/{name}.fbx')
-    loop = bool(d.get('loop'))
+    # (v4.7) a hands-up enter is a one-shot whatever its base's loop: op_hands_up's `enter` raises the hands once over its
+    # base (a looped stance, as v4.7's on her guard, guard_f2_built's own rows) and the state goes on to its hold
+    loop = bool(d.get('loop')) and not (d.get('build') or {}).get('enter')
     tl = math.hypot(*travel)
     root = bool(d.get('root')) or ((not loop) and tl > 0.15)
     sex = d.get('sex') or meta['sex']

@@ -292,7 +292,7 @@
    ]
   },
   "held_keys": 85,
-  "max_shift_cm": 3.95,
+  "max_shift_cm": 3.55,
   "out_of_reach_keys": 0,
   "foot_pitched_keys": 0,
   "foot_pitched_max_deg": 0.0,
@@ -385,8 +385,8 @@
      ]
     ]
    },
-   "held_keys": 80,
-   "max_shift_cm": 0.64,
+   "held_keys": 78,
+   "max_shift_cm": 0.0,
    "out_of_reach_keys": 0,
    "foot_pitched_keys": 0,
    "foot_pitched_max_deg": 0.0,
@@ -408,7 +408,7 @@
      },
      "34-38": {
       "u": 0.0,
-      "reach_cm": 0.02,
+      "reach_cm": 0.0,
       "rolloff_key": 36,
       "rolloff_to": "heel",
       "from_capture": true
@@ -488,8 +488,8 @@
      ]
     ]
    },
-   "held_keys": 79,
-   "max_shift_cm": 0.63,
+   "held_keys": 78,
+   "max_shift_cm": 0.0,
    "out_of_reach_keys": 0,
    "foot_pitched_keys": 0,
    "foot_pitched_max_deg": 0.0,
@@ -518,7 +518,7 @@
      },
      "43-47": {
       "u": 0.0,
-      "reach_cm": 0.0,
+      "reach_cm": 0.19,
       "rolloff_key": 46,
       "rolloff_to": "ball",
       "from_capture": true

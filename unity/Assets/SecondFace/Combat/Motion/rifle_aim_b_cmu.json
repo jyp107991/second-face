@@ -182,10 +182,10 @@
    ]
   },
   "held_keys": 110,
-  "max_shift_cm": 1.74,
+  "max_shift_cm": 1.27,
   "out_of_reach_keys": 0,
-  "foot_pitched_keys": 93,
-  "foot_pitched_max_deg": 5.8,
+  "foot_pitched_keys": 68,
+  "foot_pitched_max_deg": 1.3,
   "pivots": {
    "Left": {
     "0-54": {
@@ -216,15 +216,15 @@
     ]
    },
    "held_keys": 110,
-   "max_shift_cm": 0.95,
+   "max_shift_cm": 0.02,
    "out_of_reach_keys": 0,
-   "foot_pitched_keys": 5,
-   "foot_pitched_max_deg": 0.1,
+   "foot_pitched_keys": 1,
+   "foot_pitched_max_deg": 0.0,
    "pivots": {
     "Left": {
      "0-54": {
       "u": 0.3,
-      "reach_cm": 0.25,
+      "reach_cm": 0.21,
       "from_capture": true
      }
     },
@@ -253,15 +253,15 @@
     ]
    },
    "held_keys": 110,
-   "max_shift_cm": 1.02,
+   "max_shift_cm": 0.0,
    "out_of_reach_keys": 0,
-   "foot_pitched_keys": 36,
-   "foot_pitched_max_deg": 0.5,
+   "foot_pitched_keys": 0,
+   "foot_pitched_max_deg": 0.0,
    "pivots": {
     "Left": {
      "0-54": {
       "u": 0.3,
-      "reach_cm": 0.03,
+      "reach_cm": 0.22,
       "from_capture": true
      }
     },

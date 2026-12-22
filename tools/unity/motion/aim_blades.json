@@ -1,32 +1,32 @@
 {
   "what": "A long gun's line against the body's front while rifle_aim holds (degrees about up, + to the right), per sex: the logic faces an aiming body at the target's heading less it (docs/COMBAT.md, the STEP: the facing).",
   "generator": "SecondFace.Tests.AimBladeTableTests.WriteTheAimBladeTable (PlayMode, Explicit: run by name, commit the result)",
-  "generated": "2026-12-20",
+  "generated": "2026-12-22",
   "method": "the game's own person (RbPeople, dressed, its Fighter) holding w_carbine556, OnAim at a point 8 m ahead with the aim IK cleared the frame it is asked (the clip's own blade), 1/60 s steps; once the hold weighs 0.99 or more, the gun's forward against the body's forward (both flat) each frame over one cycle of the hold's clip, aimed again at the same point every 0.4 s so it does not lower; deg = the mean, min/max = the frames' spread; learnt = the runtime value then (the old rule, removed with this table); targetFromFront = the aimed point from the body's front at the end.",
   "blades": {
     "m": {
       "state": "rifle_aim",
       "clip": "rifle_aim_cmu",
-      "fbx_sha256": "13bceb6a86823fb7a57c689e45104f8a532a21855c634192d3432752547fea4b",
+      "fbx_sha256": "eb4fbda44dc7210656f10f927f0e882f847b8a2e60b8515f99a7f7586986bbbe",
       "body": "Male_Adult_08",
       "gun": "w_carbine556",
-      "deg": 1.717,
-      "min": 0.947,
-      "max": 2.346,
+      "deg": 1.702,
+      "min": 0.945,
+      "max": 2.342,
       "frames": 103,
-      "targetFromFront": 1.717
+      "targetFromFront": 1.702
     },
     "f": {
       "state": "rifle_aim",
       "clip": "rifle_aim_cmu",
-      "fbx_sha256": "13bceb6a86823fb7a57c689e45104f8a532a21855c634192d3432752547fea4b",
+      "fbx_sha256": "eb4fbda44dc7210656f10f927f0e882f847b8a2e60b8515f99a7f7586986bbbe",
       "body": "Female_Adult_01",
       "gun": "w_carbine556",
-      "deg": 2.128,
-      "min": -0.088,
-      "max": 2.911,
+      "deg": 2.115,
+      "min": -0.077,
+      "max": 2.944,
       "frames": 103,
-      "targetFromFront": 2.128
+      "targetFromFront": 2.115
     }
   }
 }

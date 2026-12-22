@@ -92,6 +92,13 @@ namespace SecondFace.Tests
             {
                 foreach (var n in new[] { CombatMotion.Idle(a), CombatMotion.Cover(a), CombatMotion.Aim(a), CombatMotion.Carry(a), CombatMotion.Reload(a) })
                     if (n != null) Assert.That(names, Does.Contain(n), $"{a}: {n}");
+                // hands up: a state for each sex, never the other sex's
+                foreach (var f in new[] { false, true })
+                {
+                    var y = CombatMotion.Yield(a, f);
+                    Assert.That(names, Does.Contain(y), $"{a}: hands up ({(f ? "a woman" : "a man")})");
+                    Assert.That(CombatMotion.State(y).Only, Is.Not.EqualTo(f ? "m" : "f"), $"{a}: {y} is the other sex's");
+                }
                 for (var i = 0; i < 6; i++)
                     foreach (var f in new[] { false, true })
                     {

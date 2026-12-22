@@ -19,8 +19,17 @@ namespace SecondFace.EditorTools
     /// body straightens) and the sits, "sit", "sit_stool", "sit_ground", which hold until the walker stands (played
     /// back to "Locomotion" by name). "sneak" (P6.3): the captured crouched walk while the Bool "Sneak" is on, played at
     /// "SneakRate" (the walker's speed over the clip's own, so standing still holds the crouch), to and from the
-    /// locomotion by that Bool. Committed at <see cref="ControllerPath"/>; built when missing or
-    /// older than <see cref="Version"/>, in place (its GUID stays: the world assets refer to it).
+    /// locomotion by that Bool. Committed at <see cref="ControllerPath"/>; built when missing, older than <see cref="Version"/>
+    /// or built from other sidecar speeds than the tree's (<see cref="Stamp"/>), in place (its GUID stays: the world assets
+    /// refer to it). The blend thresholds are a copy of the sidecars' speeds, and Pace sends each gait's own speed as
+    /// "Speed": a threshold left behind by a sidecar's new speed puts that speed between two gaits and the Animator mixes
+    /// them (R84, B100: the men's jog played with 17 % of a run half a stride out of step, W1 at every touchdown), so the
+    /// controller is derived from the sidecars in one pass with everything else built from the clips (<see cref="Derive"/>:
+    /// Pace.Clips.g.cs, this controller, the record of contact), which MotionImportPostprocessor.ConfigureAll runs in the same
+    /// call, after every clip is configured and imported. No import hook builds it: a hook on the sidecars' import (2026-12,
+    /// B100's LocomotionSidecars) fired in the editor's startup import, before the clips it reads were imported (K4.2).
+    /// DerivedAssetTests (and tools/qa/locomotion_guard.mjs, derived_guard.mjs in `npm run check`) fail while any of the three
+    /// is not what its sources make.
     /// </summary>
     public static class LocomotionBuild
     {
@@ -28,6 +37,8 @@ namespace SecondFace.EditorTools
         public const string MaskPath = "Assets/SecondFace/People/UpperBody.mask";
         /// <summary>Bump when the layout changes; the controller carries it as the parameter "v&lt;Version&gt;".</summary>
         public const int Version = 11;
+        /// <summary>The parameter that carries <see cref="Stamp"/> (a Bool, never set: its name is the record).</summary>
+        public const string StampPrefix = "speeds_";
         /// <summary>The pickup clip (CMU 26_09, 6 s) stands still for its first 0.9 s, is lowest at 2.3 s and upright
         /// again by 3.7 s: it is played from 0.7 s in, 1.4 times as fast, and leaves for the locomotion at 62 %.</summary>
         public const float PickupFrom = 0.7f, PickupSpeed = 1.4f, PickupExit = 0.62f;
@@ -50,7 +61,10 @@ namespace SecondFace.EditorTools
         public static RuntimeAnimatorController Build(bool force)
         {
             var ctl = AssetDatabase.LoadAssetAtPath<AnimatorController>(ControllerPath);
-            if (ctl != null && !force && ctl.parameters.Any(p => p.name == $"v{Version}")) return ctl;
+            var stamp = Stamp();
+            if (ctl != null && !force && Current(ctl, stamp)) return ctl;
+            var had = ctl != null ? StampOf(ctl) ?? "none" : "no controller";
+            var fresh = ctl == null;
             if (ctl == null) ctl = AnimatorController.CreateAnimatorControllerAtPath(ControllerPath);
             else
             {
@@ -72,6 +86,8 @@ namespace SecondFace.EditorTools
             // the cadence the one clip playing is sped up or slowed to (Pace: one captured stride at a time)
             ctl.AddParameter(new AnimatorControllerParameter { name = "LocoRate", type = AnimatorControllerParameterType.Float, defaultFloat = 1f });
             ctl.AddParameter($"v{Version}", AnimatorControllerParameterType.Bool);
+            // what the thresholds below were built from (Derive compares it with the tree's sidecars)
+            ctl.AddParameter(StampPrefix + stamp, AnimatorControllerParameterType.Bool);
 
             // base: idle variants, then the moving clips at their speeds
             var state = ctl.CreateBlendTreeInController("Locomotion", out var tree, 0);
@@ -195,8 +211,158 @@ namespace SecondFace.EditorTools
             }
             EditorUtility.SetDirty(ctl);
             AssetDatabase.SaveAssets();
+            // the fight's layers (CombatAnimatorBuild) went with the old layers: put back now, not on a later editor tick
+            // (CombatImportPostprocessor's delayCall), which a batch run that quits after its method never reaches
+            if (!fresh && CombatAnimatorBuild.ClipsImported()) CombatAnimatorBuild.AddLayers(ctl, false);
+            Debug.Log($"LocomotionBuild: the controller built (stamp {had} -> {stamp}): {Thresholds(ctl)}");
             Steps(ctl);
             return ctl;
+        }
+
+        // ------------------------------------------------------------------------------------------- what it was built from
+
+        /// <summary>What the base layer's blend trees are built from: the layout's <see cref="Version"/>, each set's gaits (Pace.MenSets,
+        /// WomenSets) in order with their sidecar speeds (each float's bits) and the idles' names; FNV-1a, 64 bits.</summary>
+        public static string Stamp()
+        {
+            ulong h = 14695981039346656037UL;
+            void Text(string s) { foreach (var b in System.Text.Encoding.UTF8.GetBytes(s)) { h ^= b; h *= 1099511628211UL; } }
+            Text($"locomotion v{Version};");
+            foreach (var (label, idles, sets) in new[]
+                     {
+                         ("Men", Idles, SecondFace.Game.People.Pace.MenSets),
+                         ("Women", IdlesF, SecondFace.Game.People.Pace.WomenSets),
+                     })
+            {
+                Text(label + ":" + string.Join(",", idles) + ";");
+                for (var g = 0; g < sets.Length; g++)
+                {
+                    Text($"{g}:");
+                    foreach (var (name, _, _) in sets[g])
+                        Text(name + "=" + System.BitConverter.ToInt32(System.BitConverter.GetBytes(Speed(name)), 0).ToString("x8", System.Globalization.CultureInfo.InvariantCulture) + ",");
+                    Text(";");
+                }
+            }
+            return h.ToString("x16", System.Globalization.CultureInfo.InvariantCulture);
+        }
+
+        /// <summary>The stamp the controller carries (null: none, built before the stamp).</summary>
+        public static string StampOf(AnimatorController ctl) =>
+            ctl == null ? null : ctl.parameters.Select(p => p.name).FirstOrDefault(n => n.StartsWith(StampPrefix, System.StringComparison.Ordinal))?.Substring(StampPrefix.Length);
+
+        private static bool Current(AnimatorController ctl, string stamp) =>
+            ctl.parameters.Any(p => p.name == $"v{Version}") && StampOf(ctl) == stamp;
+
+        /// <summary>For the command line (tools/unity/editor.sh run): <see cref="Derive"/> (the name older notes give it).</summary>
+        public static void Refresh() => Derive();
+
+        /// <summary>Everything built from the captured clips and their sidecars, brought up to them in one pass and in this order
+        /// (MotionImportPostprocessor.ConfigureAll calls it in the same call, once every clip is configured and imported; the
+        /// command line may call it alone, tools/unity/editor.sh run SecondFace.EditorTools.LocomotionBuild.Derive):
+        /// (1) Game/People/Pace.Clips.g.cs written when it is not what the sidecars make (<see cref="PaceClips"/>);
+        /// (2) the controller built when missing, or again when its stamp is not the sidecars' (<see cref="Stamp"/>), only when
+        /// every clip it plays and every fight clip is imported (else an error and nothing built: a clip left out of its tree
+        /// would carry a current stamp), with the fight's layers on it (CombatAnimatorBuild.AddLayers) and its record of contact;
+        /// (3) the record of contact (<see cref="StepsPath"/>) built again when its stamp is not its clips' (<see cref="StepStamp"/>:
+        /// the base layer's clips' sidecars and import settings, which a configure changes).
+        /// Nothing is written when all three are current, so a second call in a row changes no byte. The line it logs names
+        /// everything the pass wrote, by what each file is at the end against what it was at the start, whichever call wrote it:
+        /// (2)'s Build also builds the record of contact and writes the gestures' mask (<see cref="MaskPath"/>), and the fight's
+        /// layers write the arms' mask (CombatAnimatorBuild.MaskPath); a report taken only from the step that meant to write a
+        /// file left out the record a rebuild had just built (lc1, 2026-12-21). Returns the line it logs.</summary>
+        public static string Derive()
+        {
+            var done = new System.Collections.Generic.List<string>();
+            // what the pass may write besides Pace.Clips.g.cs (written by step (1) alone), as it stands before the pass
+            var paths = new[] { ControllerPath, StepsPath, MaskPath, CombatAnimatorBuild.MaskPath };
+            var before = paths.ToDictionary(p => p, Read);
+            bool Changed(string p) { var a = before[p]; var b = Read(p); return a == null ? b != null : b == null || !a.SequenceEqual(b); }
+            var recordBefore = RecordStamp();
+            // (1) Pace's numbers, from the sidecars themselves (not from the compiled Pace: this same pass may have new ones)
+            var pace = PaceClips.Bytes(PaceClips.MotionDir);
+            if (!File.Exists(PaceClips.Path) || !File.ReadAllBytes(PaceClips.Path).SequenceEqual(pace))
+            {
+                File.WriteAllBytes(PaceClips.Path, pace);
+                AssetDatabase.ImportAsset(PaceClips.Path);
+                done.Add($"{PaceClips.Path} written");
+            }
+            // (2) the controller: its thresholds are the sidecars' speeds (Speed), as Pace.Clips.g.cs's are
+            var ctl = AssetDatabase.LoadAssetAtPath<AnimatorController>(ControllerPath);
+            var stamp = Stamp();
+            var built = false;
+            if (ctl == null || !Current(ctl, stamp))
+            {
+                var missing = Missing();
+                if (missing.Count > 0)
+                {
+                    var stale = $"LocomotionBuild.Derive: the controller is {(ctl == null ? "missing" : $"stale (stamp {StampOf(ctl) ?? "none"}, the sidecars' {stamp})")} but not built: {string.Join(", ", missing)} not imported (run MotionImportPostprocessor.ConfigureAll){(done.Count > 0 ? "; " + string.Join("; ", done) : "")}";
+                    Debug.LogError(stale);
+                    return stale;
+                }
+                var had = ctl != null ? StampOf(ctl) ?? "none" : "no controller";
+                ctl = (AnimatorController)Build(true);
+                // (a controller made from nothing has no fight layers to put back in Build: added here, as on a rebuild)
+                CombatAnimatorBuild.AddLayers(ctl, false);
+                built = true;
+                done.Add($"the controller built (stamp {had} -> {stamp})");
+            }
+            // (3) the record of contact: built here when its stamp is not its clips'; reported whenever this pass moved its stamp
+            // (step (2)'s Build builds it too), or wrote it and left the stamp as it was
+            var steps = StepStamp(BaseClips(ctl));
+            var rec = AssetDatabase.LoadAssetAtPath<SecondFace.Game.People.StepRecord>(StepsPath);
+            if (rec == null || rec.Stamp != steps) Steps(ctl);
+            var recordNow = RecordStamp();
+            if (recordNow != recordBefore) done.Add($"the record of contact built (stamp {recordBefore ?? "none"} -> {recordNow ?? "none"})");
+            else if (Changed(StepsPath)) done.Add($"the record of contact written (stamp {recordNow ?? "none"} kept)");
+            // whatever else the pass wrote: the controller when step (2) did not build it (nothing should), and the two masks
+            // the controller's build writes
+            if (!built && Changed(ControllerPath)) done.Add($"the controller written (stamp {StampOf(ctl) ?? "none"} kept)");
+            foreach (var p in new[] { MaskPath, CombatAnimatorBuild.MaskPath })
+                if (Changed(p)) done.Add($"{p} written");
+            var line = $"LocomotionBuild.Derive: {(done.Count == 0 ? "nothing written, all current" : string.Join("; ", done))} (controller stamp {stamp}, record of contact stamp {steps})";
+            Debug.Log(line);
+            return line;
+        }
+
+        /// <summary>A file's bytes as they stand on disk (null: none).</summary>
+        private static byte[] Read(string path) => File.Exists(path) ? File.ReadAllBytes(path) : null;
+
+        /// <summary>The committed record of contact's stamp (null: no record, or one with no stamp).</summary>
+        private static string RecordStamp()
+        {
+            var rec = AssetDatabase.LoadAssetAtPath<SecondFace.Game.People.StepRecord>(StepsPath);
+            return rec == null || string.IsNullOrEmpty(rec.Stamp) ? null : rec.Stamp;
+        }
+
+        /// <summary>What the controller plays and is not imported: its gaits, idles, whole-body states and gestures (Motion/), and
+        /// the fight's clips (CombatAnimatorBuild.ClipsImported), whose layers a rebuild puts back.</summary>
+        private static System.Collections.Generic.List<string> Missing()
+        {
+            var l = SecondFace.Game.People.Pace.MenSets.Concat(SecondFace.Game.People.Pace.WomenSets).SelectMany(s => s).Select(x => x.Name)
+                .Concat(Idles).Concat(IdlesF).Concat(new[] { "pickup", "sneak" }).Concat(Sits).Concat(Gestures).Distinct()
+                .Where(n => !AssetDatabase.LoadAllAssetsAtPath($"Assets/SecondFace/Motion/{n}.fbx").OfType<AnimationClip>().Any(c => !c.name.StartsWith("__preview")))
+                .ToList();
+            if (!CombatAnimatorBuild.ClipsImported()) l.Add("the fight's clips (Combat/Motion)");
+            return l;
+        }
+
+        /// <summary>Each base-layer tree on "Speed" with its gaits' thresholds, as the log records them, each tree once (the
+        /// fight's stance state on the base layer, CombatAnimatorBuild.StanceBase, plays the same tree as "Locomotion").</summary>
+        public static string Thresholds(AnimatorController ctl)
+        {
+            var parts = new System.Collections.Generic.List<string>();
+            var seen = new System.Collections.Generic.HashSet<BlendTree>();
+            void Walk(Motion m)
+            {
+                if (m is not BlendTree t || !seen.Add(t)) return;
+                if (t.blendParameter == "Speed")
+                    parts.Add(t.name + ": " + string.Join(", ", t.children.Where(c => c.motion is AnimationClip)
+                        .Select(c => Path.GetFileNameWithoutExtension(AssetDatabase.GetAssetPath(c.motion)) + " " + c.threshold.ToString("0.000", System.Globalization.CultureInfo.InvariantCulture))));
+                foreach (var c in t.children) Walk(c.motion);
+            }
+            if (ctl != null && ctl.layers.Length > 0)
+                foreach (var s in ctl.layers[0].stateMachine.states) Walk(s.state.motion);
+            return string.Join("; ", parts);
         }
 
         /// <summary>Arms, hands, head and the trunk: what a gesture moves while the legs keep the base layer's stance.</summary>
@@ -261,18 +427,23 @@ namespace SecondFace.EditorTools
         }
 
         /// <summary>What the record is built from: its version, each clip's sidecar, model and import settings, as committed.</summary>
-        public static string StepStamp(System.Collections.Generic.IEnumerable<AnimationClip> clips)
+        public static string StepStamp(System.Collections.Generic.IEnumerable<AnimationClip> clips) => StepStamp(clips.Select(c => AssetDatabase.GetAssetPath(c)), "");
+
+        /// <summary>The same over the clips' asset paths, each file read at <paramref name="root"/> + its path ("" the project; a
+        /// copy's folder for a check that touches nothing in the project). FNV-1a, 64 bits, over "steps v&lt;StepsBake&gt;;" and,
+        /// per clip, its path, ":", its sidecar's and its .meta's bytes (carriage returns skipped) and ";"
+        /// (tools/qa/derived_guard.mjs computes the same).</summary>
+        public static string StepStamp(System.Collections.Generic.IEnumerable<string> paths, string root)
         {
             ulong h = 14695981039346656037UL;
             void Add(byte b) { h ^= b; h *= 1099511628211UL; }
             void Text(string s) { foreach (var b in System.Text.Encoding.UTF8.GetBytes(s)) Add(b); }
             Text($"steps v{StepsBake};");
-            foreach (var c in clips)
+            foreach (var path in paths)
             {
-                var path = AssetDatabase.GetAssetPath(c);
                 Text(path + ":");
                 foreach (var file in new[] { Path.ChangeExtension(path, ".json"), path + ".meta" })
-                    if (File.Exists(file)) foreach (var b in File.ReadAllBytes(file)) if (b != (byte)'\r') Add(b);
+                    if (File.Exists(root + file)) foreach (var b in File.ReadAllBytes(root + file)) if (b != (byte)'\r') Add(b);
                 Text(";");
             }
             return h.ToString("x16", System.Globalization.CultureInfo.InvariantCulture);

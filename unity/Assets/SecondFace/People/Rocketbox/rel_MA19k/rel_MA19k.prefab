@@ -77,6 +77,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: f45b009abaf6514a195dcc414725e3e8, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1657841191721075568}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: f45b009abaf6514a195dcc414725e3e8, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 5956832228681106838}
   m_SourcePrefab: {fileID: 100100000, guid: f45b009abaf6514a195dcc414725e3e8, type: 3}
 --- !u!1 &1247611783726557533 stripped
 GameObject:
@@ -403,6 +406,21 @@ MonoBehaviour:
   P: []
   N: []
   Near: -1
+--- !u!114 &5956832228681106838
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1247611783726557533}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e5d5394f09d14904a08ff03c124d6343, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: SecondFace.Game::SecondFace.Game.People.SoleSkin
+  Data: {fileID: 4900000, guid: e04141c7dde316117a1d07030d2f7ef9, type: 3}
+  Body: {fileID: 8701302124264461707}
+  Built: 1
 --- !u!137 &8701302124264461707 stripped
 SkinnedMeshRenderer:
   m_CorrespondingSourceObject: {fileID: -1922969208343019129, guid: f45b009abaf6514a195dcc414725e3e8, type: 3}

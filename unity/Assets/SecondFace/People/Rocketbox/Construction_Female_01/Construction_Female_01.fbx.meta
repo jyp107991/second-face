@@ -877,8 +877,8 @@ ModelImporter:
       rotation: {x: 0, y: 0, z: 0, w: 1}
       scale: {x: 1.0000004, y: 1.0000005, z: 1.0000004}
     - name: Bip01 L Thigh
-      parentName: Bip01 Spine
-      position: {x: 0.120269075, y: -0.0010164785, z: 0.088368475}
+      parentName: Bip01 Pelvis
+      position: {x: 0.00000010817496, y: 0.0000001594849, z: 0.08836848}
       rotation: {x: 0, y: 1, z: 0, w: -0.00000004371139}
       scale: {x: 1.0000005, y: 1.0000004, z: 1.0000005}
     - name: Bip01 L Calf
@@ -897,8 +897,8 @@ ModelImporter:
       rotation: {x: 0, y: 0, z: 0.7071068, w: -0.7071068}
       scale: {x: 1.0000004, y: 1, z: 1.0000001}
     - name: Bip01 R Thigh
-      parentName: Bip01 Spine
-      position: {x: 0.120269075, y: -0.0010159874, z: -0.088368475}
+      parentName: Bip01 Pelvis
+      position: {x: -0.00000013694446, y: -0.00000008466958, z: -0.08836848}
       rotation: {x: 0, y: 1, z: 0, w: -0.00000004371139}
       scale: {x: 1.0000004, y: 1.0000006, z: 1.0000006}
     - name: Bip01 R Calf
@@ -942,6 +942,6 @@ ModelImporter:
   importBlendShapeDeformPercent: 1
   remapMaterialsIfMaterialImportModeIsNone: 0
   additionalBone: 0
-  userData: ground 17d236c4e880bc10742a48dba643dc4cc13cd408bc10a18608de7a6cdb8b1e3b
+  userData: ground cf5982da36179de3785aaa7c0481b8f054681d32eee5799549b7218df45fe709
   assetBundleName: 
   assetBundleVariant: 

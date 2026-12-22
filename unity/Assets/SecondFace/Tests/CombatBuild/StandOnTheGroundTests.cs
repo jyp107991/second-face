@@ -26,7 +26,9 @@ namespace SecondFace.Tests
 
         private static float Pitch(Vector3 d) => Mathf.Atan2(-d.y, new Vector2(d.x, d.z).magnitude) * Mathf.Rad2Deg;
 
-        [Test]
+        // (one test walks every captured clip of the library, so its time grows with the library: 151 s to 181 s over the
+        // runs to 2026-12-22, against Unity's default 180 s; its own limit, the checks unchanged, coord_1127.md 2026-12-22 l5a T5)
+        [Test, Timeout(600000)]
         public void EveryClipsTPoseStandsAsItsActorStandsInTheTake()
         {
             var wrong = new List<string>(); var report = new List<string>();

@@ -184,8 +184,8 @@
   "held_keys": 145,
   "max_shift_cm": 6.84,
   "out_of_reach_keys": 0,
-  "foot_pitched_keys": 5,
-  "foot_pitched_max_deg": 1.1,
+  "foot_pitched_keys": 0,
+  "foot_pitched_max_deg": 0.0,
   "pivots": {
    "Left": {
     "2-74": {
@@ -224,7 +224,7 @@
       10
      ],
      [
-      21,
+      20,
       63
      ],
      [
@@ -233,64 +233,7 @@
      ]
     ]
    },
-   "held_keys": 132,
-   "max_shift_cm": 0.92,
-   "out_of_reach_keys": 0,
-   "foot_pitched_keys": 2,
-   "foot_pitched_max_deg": 0.0,
-   "pivots": {
-    "Left": {
-     "2-74": {
-      "u": 0.0,
-      "reach_cm": 0.0,
-      "from_capture": true
-     }
-    },
-    "Right": {
-     "0-10": {
-      "u": 1.0,
-      "reach_cm": 0.0,
-      "rolloff_key": 8,
-      "rolloff_to": "ball",
-      "from_capture": true
-     },
-     "21-63": {
-      "u": 1.0,
-      "reach_cm": 0.0,
-      "from_capture": true
-     },
-     "70-74": {
-      "u": 1.0,
-      "reach_cm": 0.07,
-      "from_capture": true
-     }
-    }
-   }
-  },
-  "third_pass": {
-   "stances": {
-    "Left": [
-     [
-      2,
-      74
-     ]
-    ],
-    "Right": [
-     [
-      0,
-      10
-     ],
-     [
-      21,
-      63
-     ],
-     [
-      70,
-      74
-     ]
-    ]
-   },
-   "held_keys": 132,
+   "held_keys": 133,
    "max_shift_cm": 0.0,
    "out_of_reach_keys": 0,
    "foot_pitched_keys": 0,
@@ -311,7 +254,64 @@
       "rolloff_to": "ball",
       "from_capture": true
      },
-     "21-63": {
+     "20-63": {
+      "u": 1.0,
+      "reach_cm": 0.0,
+      "from_capture": true
+     },
+     "70-74": {
+      "u": 1.0,
+      "reach_cm": 0.0,
+      "from_capture": true
+     }
+    }
+   }
+  },
+  "third_pass": {
+   "stances": {
+    "Left": [
+     [
+      2,
+      74
+     ]
+    ],
+    "Right": [
+     [
+      0,
+      10
+     ],
+     [
+      20,
+      63
+     ],
+     [
+      70,
+      74
+     ]
+    ]
+   },
+   "held_keys": 133,
+   "max_shift_cm": 0.0,
+   "out_of_reach_keys": 0,
+   "foot_pitched_keys": 0,
+   "foot_pitched_max_deg": 0.0,
+   "pivots": {
+    "Left": {
+     "2-74": {
+      "u": 0.0,
+      "reach_cm": 0.0,
+      "from_capture": true
+     }
+    },
+    "Right": {
+     "0-10": {
+      "u": 1.0,
+      "reach_cm": 0.0,
+      "rolloff_key": 8,
+      "rolloff_to": "ball",
+      "from_capture": true
+     },
+     "20-63": {
       "u": 1.0,
       "reach_cm": 0.0,
       "from_capture": true

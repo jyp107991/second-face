@@ -92,7 +92,7 @@ namespace SecondFace.Tests
                 var imp = (ModelImporter)AssetImporter.GetAtPath(path);
                 using (var sha = System.Security.Cryptography.SHA256.Create())
                 {
-                    var stamp = "stood-2 " + System.BitConverter.ToString(sha.ComputeHash(File.ReadAllBytes(path))).Replace("-", "").ToLowerInvariant();
+                    var stamp = "stood-3 " + System.BitConverter.ToString(sha.ComputeHash(File.ReadAllBytes(path))).Replace("-", "").ToLowerInvariant();
                     if (imp.userData != stamp && imp.userData != stamp + " seated") wrong.Add($"{name}: configured for other bytes than its file's ({imp.userData?.Split(' ').FirstOrDefault()})");
                 }
                 var hd = imp.humanDescription;

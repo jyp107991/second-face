@@ -348,6 +348,17 @@ each blow's line (upper chest to the striking hand at its furthest, combat_state
 - **Strike** (ACCAD Male2 jab, cross, hooks, body cross; CMU 143_23, 144_13, 144_20, 141_14, 113_13; 89 blows): pelvis −69.5 …
   +47.6 (−87.2 … +109.5), chest −64.4 … +50.4 (−80.3 … +99.0); a jab blades the lead side on (Male2's +74), a cross turns square
   or past (−1 … −37), hooks swing through.
+- **Re-derived 2026-12-21 (the owner: "Re-derive the limit"; the main session's rulings the same day: the runtime pocket, and the
+  ready follows)**: the gate measures FY1/FY2 against the target's direction (+Z, `HumanMotionGateTests` FaceTarget), the line the
+  game aims along: from the butt in the shoulder pocket (§13: the main shoulder joint plus 8 cm ahead along the shoulders' level
+  front, scaled by the body's hip height over 0.935 m; `Fighter.Pocket`, Fighter.cs:2363-2376) to the target. This section's target
+  was the hands' line (main hand to off hand), 2.1-15.6° from the pocket line on these captures. Re-derived from the same captures,
+  the same frames and the same reading (`facing.py`'s pelvis and chest lines, percentiles over the pooled frames), along the line from
+  the pocket to the supporting hand: **aim** (606 frames: 168 + 138 + 300) **pelvis 38.3 … 57.4 (38.1 … 57.6), chest 53.4 … 66.0
+  (53.4 … 69.3)**; **ready** (221 frames: 110 + 111, against the later aim's median pocket line, as before against its hands' line)
+  **pelvis 14.7 … 39.2 (14.7 … 39.3), chest 7.8 … 41.1 (7.3 … 41.1)**. The same script reproduces this section's hands' line
+  exactly, aim and ready (45.3 … 60.4 (44.9 … 68.7), 56.3 … 76.5 (56.1 … 84.6); 22.3 … 42.4 (22.3 … 42.5), 15.4 … 44.3 (14.9 …
+  44.3)) (M1's `fy_q6.py`).
 - Not measured: a pistol's aim or ready, a two-handed weapon's ready (no capture holds one facing a known line).
 
 ## 12. The owner's answers of 2026-12-16: the crouch held, the working arm, the contact point, the throw's own limits
@@ -358,13 +369,13 @@ The owner's answers of 2026-12-16 (binding): "the crouch counts only once it is 
   crouch state, the way down included (K1 read 2-16° there against 16.7 … 147). The gate now counts a crouch's calibrated limits (K1, Kb,
   H1-H3, F2, F3w, A1, A2) only on the frames §7 calibrated them on, by its three clauses (`combat_states.per_frame`): the hips at or below
   0.70 of their standing height; the hips' height changing under 0.2 m/s (vertical, as `hv`); both feet down, each foot's lower sole
-  point (heel or ball, rigid on the foot) under 3 cm over the ground. Two readings differ only as the game must: h0 is the body's own
+  point (heel or ball, rigid on the foot; on the foot's skin since 2026-12-21, `docs/PEOPLE_MOTION.md` §4) under 3 cm over the ground. Two readings differ only as the game must: h0 is the body's own
   standing hips over its soles (the bind pose; the calibration estimates its actor's as the take's p90, the takes starting or ending
   standing), and the speed is taken from the frame before (the calibration's central gradient needs the frame after). C1, F1, F4, WG1 and WG2 are not calibrated on held crouches and hold over the whole state; a crouch never held fails.
 - **The working arm.** §7 and §8 take A1 and A2 per frame as max(L, R) (`combat_states.per_frame`), §3.1 pooled both arms
   (`measures.stand_measures`). A fight's A1 and A2 are now the frame's max(L, R); standing's stay pooled.
 - **The contact point.** F1 reads the lower of the heel's and the ball's skin (the point that bears the weight); F4 the horizontal speed of
-  the ball while it is the foot's lower end, else the heel's (raised toes), each point rigid on the foot bone, down within 2 cm of its
+  the ball while it is the foot's lower end, else the heel's (raised toes), each point rigid on the foot bone (on the foot's skin since 2026-12-21, `docs/PEOPLE_MOTION.md` §4), down within 2 cm of its
   lowest in the state. Neither reads the ankle. A raised heel stays F2's.
 - **The throw's own limits (PROVISIONAL: three takes, three actors, one woman; to be widened when more stepping throws turn up, as §7
   treated the aim).** The class rule was set before any take was measured (2026-12-18): the game's throw is a FULL throw, overhand at a
@@ -460,6 +471,29 @@ with 39 markers (Plug-in-Gait), 50 Hz. Table 1, at the shot: the trigger (right)
   - Only near the aim: fully within 12° of the target, none past 24°, so the raise and the lower stay the take's.
   - The gate logs the butt's distance from the pocket for each person ("HumanMotionGate stock"). It is a check, not a
     measure.
+
+## 14. The foot measures' limits against the owner's answers of 2026-12-21 (information; not applied)
+
+The owner's Q1 (a swinging foot leaves the feet's slide and height) and Q4 (contact read on the foot's skin) change how the gate
+reads F1, F2, F4 and F5 and the crouch's "both feet down". Where a limit of theirs came from captures, it was re-derived by the
+calibration's own scripts on the same captures (local copies; the loaders' folders pointed at them, nothing else changed):
+- **Reproduced exactly first.** `combat_states.py` gives back `motion_calibration_combat.json` whole (14 state pools, 38 trial
+  rows); `throw_states.py` gives back `calibration_throw.json` whole; `combat_v4_calib.py` gives back §8's tables (416 numbers),
+  except `rise` (one take of seven, CMU 111_06, not on hand; rise holds only C1) and `fall`'s FT (the table quotes the falls' own
+  values, two decimals). Every capture-derived F2 limit is reproduced: guard ≤ 9.8 (14.4), n 2191 frames; strike ≤ 13.2 (14.7),
+  2411; crouch ≤ 17.1 (17.2), 857; aim ≤ 1.8 (1.9), 606; two-handed strike ≤ 15.1 (15.3), 356; dodge ≤ 6.6 (10.5), 988; throw
+  ≤ 7.1 (11.3), 669.
+- **Q4 cannot be re-derived.** The captures have no skin: the calibration reads rigid heel and ball points as their stand-in
+  (`measures.py` :13-17). That reading enters F2 in every state (the heel over the ball, `combat_states.py` :82-85) and every
+  limit of the crouch, whose frames are chosen by both feet down on those points (:82, :91, :99; the gate's hold: K1, Kb, H1, H2,
+  H3, F2, F3w, A1, A2). No capture gives the skin's reading, so no limit is derived for it; these limits stay as calibrated. The
+  guard's and the strike's frames are chosen by the same "both feet down", but the gate reads no contact there.
+- **Q1 alone, for information.** The same scripts with F2h counting a foot only while it is planted (`measures.contacts`, the
+  rigid points as the calibration reads them): guard ≤ 6.5 (14.2), n 2074; strike ≤ 12.2 (14.6), 2383; crouch, aim and the
+  two-handed strike unchanged; dodge ≤ 6.0 (8.0), 982; throw ≤ 4.9 (6.6), 666. Not applied: the gate reads these feet on the skin.
+- **Not from captures.** Standing's F1 (−1.5 … 2.5, cap −3 … 4), F2 (±2, cap ±4), F4 (mean ≤ 3 cm/s, ≤ 2 % over 10) and F5 (mean
+  ≤ 0.12) are sourced (`docs/PEOPLE_MOTION.md` §2.1) and §4 found F1, F2 and F5 not calibratable on a skeleton; the fights borrow
+  standing's F1 and F4. Nothing to re-derive.
 
 ## 10. Sources
 

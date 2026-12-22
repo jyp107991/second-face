@@ -177,10 +177,10 @@
    ]
   },
   "held_keys": 62,
-  "max_shift_cm": 3.37,
+  "max_shift_cm": 3.3,
   "out_of_reach_keys": 0,
   "foot_pitched_keys": 2,
-  "foot_pitched_max_deg": 0.7,
+  "foot_pitched_max_deg": 1.0,
   "pivots": {
    "Left": {
     "0-4": {
@@ -212,11 +212,11 @@
     "Left": [
      [
       0,
-      3
+      4
      ],
      [
       9,
-      17
+      20
      ],
      [
       28,
@@ -230,35 +230,37 @@
      ]
     ]
    },
-   "held_keys": 55,
-   "max_shift_cm": 0.03,
+   "held_keys": 59,
+   "max_shift_cm": 0.01,
    "out_of_reach_keys": 0,
    "foot_pitched_keys": 0,
    "foot_pitched_max_deg": 0.0,
    "pivots": {
     "Left": {
-     "0-3": {
+     "0-4": {
       "u": 0.0,
-      "reach_cm": 0.03,
+      "reach_cm": 0.04,
       "rolloff_key": 2,
       "rolloff_to": "ball",
       "from_capture": true
      },
-     "9-17": {
+     "9-20": {
       "u": 1.0,
       "reach_cm": 0.0,
+      "rolloff_key": 19,
+      "rolloff_to": "ball",
       "from_capture": true
      },
      "28-34": {
       "u": 1.0,
-      "reach_cm": 0.0,
+      "reach_cm": 0.01,
       "from_capture": true
      }
     },
     "Right": {
      "0-34": {
       "u": 1.0,
-      "reach_cm": 0.35,
+      "reach_cm": 0.34,
       "from_capture": true
      }
     }
@@ -269,11 +271,11 @@
     "Left": [
      [
       0,
-      3
+      4
      ],
      [
       9,
-      17
+      20
      ],
      [
       28,
@@ -287,23 +289,25 @@
      ]
     ]
    },
-   "held_keys": 55,
+   "held_keys": 59,
    "max_shift_cm": 0.0,
    "out_of_reach_keys": 0,
-   "foot_pitched_keys": 1,
+   "foot_pitched_keys": 0,
    "foot_pitched_max_deg": 0.0,
    "pivots": {
     "Left": {
-     "0-3": {
+     "0-4": {
       "u": 0.0,
-      "reach_cm": 0.03,
+      "reach_cm": 0.04,
       "rolloff_key": 2,
       "rolloff_to": "ball",
       "from_capture": true
      },
-     "9-17": {
+     "9-20": {
       "u": 1.0,
       "reach_cm": 0.0,
+      "rolloff_key": 19,
+      "rolloff_to": "ball",
       "from_capture": true
      },
      "28-34": {
@@ -315,7 +319,7 @@
     "Right": {
      "0-34": {
       "u": 1.0,
-      "reach_cm": 0.33,
+      "reach_cm": 0.34,
       "from_capture": true
      }
     }

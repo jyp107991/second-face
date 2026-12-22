@@ -10,13 +10,37 @@ namespace SecondFace.Game.People
     /// walk and the walk, his jog between the brisk walk and the jog) put the planted foot of neither on the ground and slid
     /// it at up to 4 m/s, 2026-11-06. Below the slowest walk's range the walk blends with the idle (setting off, stopping).
     /// Everything that moves a person sets the pace here (the walker, the townsfolk, the gate).
+    /// The gait sets are named here; each gait's own speed and its subject's hip height are its sidecar's (Motion/&lt;clip&gt;.json),
+    /// written into Pace.Clips.g.cs (this class's other part) by LocomotionBuild.Derive from the same sidecars it builds the
+    /// controller's thresholds from, in one pass (MotionImportPostprocessor.ConfigureAll). Until 2026-12 the speeds were copied
+    /// here by hand and a sidecar's new speed left the copy behind (the women's jog_f, B100); DerivedAssetTests and
+    /// tools/qa/derived_guard.mjs fail while Pace.Clips.g.cs is not what the sidecars make.
     /// </summary>
-    public static class Pace
+    public static partial class Pace
     {
         private static readonly int SpeedId = Animator.StringToHash("Speed"), SneakRateId = Animator.StringToHash("SneakRate"),
             RateId = Animator.StringToHash("LocoRate"), SexId = Animator.StringToHash("Sex"), GaitId = Animator.StringToHash("Gait");
+
+        /// <summary>A captured gait as its sidecar has it (Pace.Clips.g.cs): its name, its own speed, m/s, and its subject's hip
+        /// height, m. A name the sidecars do not hold is an error (its speed and hip read 0).</summary>
+        public static (string Name, float Speed, float Hip) Captured(string name)
+        {
+            float speed = 0f, hip = 0f;
+            var found = false;
+            Sidecar(name, ref speed, ref hip, ref found);
+            if (!found) Debug.LogError($"Pace: no sidecar speed for the gait {name} in Pace.Clips.g.cs (MotionImportPostprocessor.ConfigureAll writes it from Motion/{name}.json)");
+            return (name, speed, hip);
+        }
+
+        /// <summary>Pace.Clips.g.cs's lookup (generated from the sidecars; left as it is when the gait is not there).</summary>
+        static partial void Sidecar(string name, ref float speed, ref float hip, ref bool found);
+
+        private static (string Name, float Speed, float Hip)[][] Sets(string[][] names) =>
+            System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Select(names, set => System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Select(set, n => Captured(n)))));
+
+        private static readonly (string Name, float Speed, float Hip) Sneak = Captured("sneak");
         /// <summary>The captured sneak's own speed (Motion/sneak.json), m/s, and its subject's hip height, m.</summary>
-        public const float SneakSpeed = 0.780f, SneakHip = 0.9411f;
+        public static readonly float SneakSpeed = Sneak.Speed, SneakHip = Sneak.Hip;
         /// <summary>The men's moving clips, by gait set, each slowest first (Motion/&lt;clip&gt;.json: their speed, m/s, and their
         /// subject's hip height, m; LocomotionBuild puts them at these speeds in the men's trees; the gate checks the two agree).
         /// Each man walks one set, by a hash of who he is (<see cref="SetSex"/>), so a crowd does not move in step; a set mixes
@@ -26,25 +50,29 @@ namespace SecondFace.Game.People
         /// 2.7-3.1 cm on two men in the game, W6), jogs and runs open (v5's); men's walks from CMU 07, 08, 104 and ACCAD
         /// Male1/Male2, jogs CMU 35_17 (`jog`) and 16_35 (`jog_b`); out: `walk_brisk` (138 steps/min at 1.97 m/s, past real
         /// walkers' 135), `walk_c` (its walk ratio past real people's), `jog_c` and `run_b` (CMU 104's runs: the capture's
-        /// solver turns the feet over 60-160° between frames).</summary>
-        public static readonly (string Name, float Speed, float Hip)[][] MenSets =
+        /// solver turns the feet over 60-160° between frames).
+        /// The sets by name (tools/qa/locomotion_guard.mjs reads them here, one set a line); the numbers their sidecars'.</summary>
+        public static readonly string[][] MenGaits =
         {
-            new[] { ("walk_slow", 0.959f, 0.9317f), ("walk", 1.356f, 0.9317f), ("jog", 3.119f, 1.0002f), ("run", 3.261f, 0.9924f) },
-            new[] { ("walk_slow_b", 0.880f, 0.9337f), ("walk_d", 1.310f, 0.9859f), ("walk_brisk_b", 1.663f, 0.9082f), ("jog_b", 2.729f, 0.9684f), ("run_c", 3.726f, 0.9082f) },
+            new[] { "walk_slow", "walk", "jog", "run" },
+            new[] { "walk_slow_b", "walk_d", "walk_brisk_b", "jog_b", "run_c" },
             // (walk_b alone after the slow walk left the townsfolk's 1.25 m/s between the two, played at 0.78: P1)
-            new[] { ("walk_slow", 0.959f, 0.9317f), ("walk", 1.356f, 0.9317f), ("walk_b", 1.567f, 0.8998f), ("jog", 3.119f, 1.0002f), ("run", 3.261f, 0.9924f) },
+            new[] { "walk_slow", "walk", "walk_b", "jog", "run" },
         };
+        public static readonly (string Name, float Speed, float Hip)[][] MenSets = Sets(MenGaits);
         /// <summary>The women's (one set: the free captures hold one woman's normal walk and one usable jog): ACCAD Female1's
         /// walk (B13, 1.15 m/s, set v4's cut; the player's 1.4 m/s plays it at about 1.2, a brisk 120 steps a minute, the
         /// townsfolk's 1.25 at about 1.09: game speed never depends on sex) and CMU 141_02's jog (`jog_f`, a woman's capture, an
         /// open loop), with `jog` (CMU 35_17, set v6's plant of the take set v1's retired `jog_v1` cut) after it only for a woman
         /// whose legs would play `jog_f` past <see cref="RateMax"/> (P1). Her slower walks (`walk_f`, `walk_f_c`, `walk_f_long`, 0.96-1.08 m/s) would be picked at the townsfolk's pace
         /// past a natural cadence; `walk_f_n` fails the clip QA's slide check; `jog_f_b` (CMU 141_03) creeps through its stance
-        /// in the clip itself, so its stride is 0.70 of its speed and it would play at 1.59 (P1).</summary>
-        public static readonly (string Name, float Speed, float Hip)[][] WomenSets =
+        /// in the clip itself, so its stride is 0.70 of its speed and it would play at 1.59 (P1).
+        /// The set by name, as the men's.</summary>
+        public static readonly string[][] WomenGaits =
         {
-            new[] { ("walk_f_b", 1.110f, 0.8747f), ("jog_f", 2.063f, 0.8433f), ("jog", 3.119f, 1.0002f) },
+            new[] { "walk_f_b", "jog_f", "jog" },
         };
+        public static readonly (string Name, float Speed, float Hip)[][] WomenSets = Sets(WomenGaits);
         /// <summary>Every moving clip any set holds (the gate checks each against its sidecar).</summary>
         public static readonly (string Name, float Speed, float Hip)[] Clips =
             System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Distinct(System.Linq.Enumerable.SelectMany(System.Linq.Enumerable.Concat(MenSets, WomenSets), x => x)));

@@ -139,7 +139,7 @@ namespace SecondFace.Core.Combat
     {
         /// <summary>Bump when the states or their clips change: the editor rebuilds the layers (the controller carries
         /// "combat_v&lt;Version&gt;").</summary>
-        public const int Version = 8;
+        public const int Version = 9;   // 9: a woman's hands up on her guard's stance, yield_enter_guard and yield_hold_guard (Y1 rev 4, 2026-12-21)
         public const string FullLayer = "Combat", ArmsLayer = "CombatArms";
         public const string ArmsParam = "CombatArms", CrouchParam = "CombatCrouch", RateParam = "CombatRate", SexParam = "Sex";
         public const string None = "none";
@@ -189,6 +189,8 @@ namespace SecondFace.Core.Combat
             C("surrender_enter_f_built", set: "f"), C("surrender_hold_built", set: "m"), C("surrender_hold_f_built", set: "f"),
             // combat set v4.1 (2026-11-18, staging combat/v4_1: one take per chain, written in its frame, "root_basis": "take")
             C("surrender_enter_u_built"), C("surrender_hold_u_built"), C("surrender_enter_club_u_built"), C("surrender_hold_club_u_built"),
+            // a woman's hands up on her guard's stance (staging: tools/unity/motion/combat_v47_jobs.py, chain guard_f, CMU 144_21)
+            C("surrender_enter_guard_f_built", set: "f"), C("surrender_hold_guard_f_built", set: "f"),
             // combat set v4.4 (staging combat/v4_6, as v4.4 made it): up from each crouched hold on the hold's feet, her duck on her guard's take
             C("rise_m_built", y: RootY.Keep, set: "m"), C("rise_f_built", y: RootY.Keep, set: "f"), C("rise_long_m_built", y: RootY.Keep, set: "m"),
             C("rise_long_f_built", y: RootY.Keep, set: "f"), C("duck_f_built", y: RootY.Keep, set: "f"),
@@ -374,6 +376,10 @@ namespace SecondFace.Core.Combat
             S("yield_hold_long", "surrender_hold_u_built", loop: true, fade: 0.2f, hands: HandsIk.Free, gate: "yield");
             S("yield_enter_club", "surrender_enter_club_u_built", then: "yield_hold_club", cut: 0.95f, fade: 0.15f, hands: HandsIk.Free, gate: "yield", only: "m");
             S("yield_hold_club", "surrender_hold_club_u_built", loop: true, fade: 0.2f, hands: HandsIk.Free, gate: "yield", only: "m");
+            // a woman's hands up on her guard's stance (CMU 144_21, chain guard_f: the stance her fists, a one-handed weapon and a
+            // throw stand on), built as the others are on theirs (on her stand's take, stand_f, both her feet had 35-39 cm to go)
+            S("yield_enter_guard", "surrender_enter_guard_f_built", then: "yield_hold_guard", cut: 0.95f, fade: 0.15f, hands: HandsIk.Free, gate: "yield", only: "f");
+            S("yield_hold_guard", "surrender_hold_guard_f_built", loop: true, fade: 0.2f, hands: HandsIk.Free, gate: "yield", only: "f");
             // the weapon carried while walking or jogging (arms only, over the locomotion's legs)
             S("carry_pistol", "pistol_ready_built", "pistol_ready_f_built", loop: true, fade: 0.25f, gate: "carry", layer: ArmsLayer);
             S("carry_long", "rifle_ready_u_built", loop: true, fade: 0.25f, hands: HandsIk.Hold, gate: "carry", layer: ArmsLayer);
@@ -425,9 +431,11 @@ namespace SecondFace.Core.Combat
         public static string Reload(Arms a) => a == Arms.Rifle ? "rifle_reload" : a == Arms.Pistol ? "pistol_reload" : null;
 
         /// <summary>Hands up, on the weapon class's own stance (the class held as the hands go up): a long gun's on its chain's
-        /// rest, a man's two-handed club's on the club's; everyone else's (a woman's club too: her stand) the common one. The
-        /// enter state; it goes on to its own hold.</summary>
-        public static string Yield(Arms a, bool female) => a == Arms.Rifle ? "yield_enter_long" : a == Arms.Club2 && !female ? "yield_enter_club" : "yield_enter";
+        /// rest, a man's two-handed club's on the club's, a woman's on her guard wherever her idle is her guard (fists, a
+        /// one-handed weapon, a throw); everyone else's (a woman's pistol and club: her stand) the common one. The enter state;
+        /// it goes on to its own hold.</summary>
+        public static string Yield(Arms a, bool female) => a == Arms.Rifle ? "yield_enter_long" : a == Arms.Club2 && !female ? "yield_enter_club"
+            : female && (Idle(a) is "unarmed_idle" or "melee_idle") ? "yield_enter_guard" : "yield_enter";
 
         // (combat set v4.2: CMU 143_23 throws no right hook, so unarmed_hook_r stays in the table but out of the pool)
         private static readonly string[] MenBlows = { "unarmed_jab", "unarmed_cross", "unarmed_cross_b", "unarmed_hook_l", "unarmed_uppercut_l", "unarmed_uppercut_r" };

@@ -178,10 +178,10 @@
    ]
   },
   "held_keys": 49,
-  "max_shift_cm": 2.04,
+  "max_shift_cm": 1.19,
   "out_of_reach_keys": 0,
-  "foot_pitched_keys": 7,
-  "foot_pitched_max_deg": 1.6,
+  "foot_pitched_keys": 0,
+  "foot_pitched_max_deg": 0.0,
   "pivots": {
    "Left": {
     "0-8": {
@@ -224,7 +224,7 @@
    "held_keys": 43,
    "max_shift_cm": 0.0,
    "out_of_reach_keys": 0,
-   "foot_pitched_keys": 1,
+   "foot_pitched_keys": 0,
    "foot_pitched_max_deg": 0.0,
    "pivots": {
     "Left": {
@@ -272,7 +272,7 @@
    "held_keys": 43,
    "max_shift_cm": 0.0,
    "out_of_reach_keys": 0,
-   "foot_pitched_keys": 2,
+   "foot_pitched_keys": 0,
    "foot_pitched_max_deg": 0.0,
    "pivots": {
     "Left": {
@@ -413,5 +413,6 @@
    "roll": 1.94
   },
   "rule": "Head' = Head B^T, B the head on the UpperChest over the rest(s) (SVD mean), as combat_states.per_frame"
- }
+ },
+ "stance_width": {"schema": "b107.stance.v1", "source": "own-actor playback (StanceWidthBuild.Capture, Unity 6000.3.27f1): Assets/SecondFace/Combat/Motion/step_right_m_14320.fbx, .fbx 7c74d582df0307c0, .meta f5eec01fa801b9f1, 26 keys; weight: own hipsN, B79 (1) band", "humanScale_own": 0.865435839, "tn": [0.0, 0.04, 0.08, 0.12, 0.16, 0.2, 0.24, 0.28, 0.32, 0.36, 0.4, 0.44, 0.48, 0.52, 0.56, 0.6, 0.64, 0.68, 0.72, 0.76, 0.8, 0.84, 0.88, 0.92, 0.96, 1.0], "wL": [0.1629394, 0.1731313, 0.1849485, 0.1981245, 0.2119643, 0.2263284, 0.2397637, 0.2503386, 0.2572169, 0.2469996, 0.2322534, 0.2125632, 0.1909026, 0.168767, 0.1488846, 0.1340437, 0.1225621, 0.1154079, 0.1126561, 0.1140662, 0.1133672, 0.1119803, 0.1095649, 0.1049384, 0.0991082, 0.0932813], "wR": [-0.2020145, -0.1936278, -0.1817367, -0.1674959, -0.1519321, -0.135753, -0.1202888, -0.1060928, -0.0926995, -0.0793383, -0.0664254, -0.0552425, -0.0457457, -0.0372515, -0.0302503, -0.0251963, -0.0222463, -0.0212285, -0.0229954, -0.0283547, -0.0363395, -0.0486241, -0.0633535, -0.0808933, -0.0987282, -0.1139012], "w": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]}
 }

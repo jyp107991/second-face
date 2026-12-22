@@ -84,7 +84,7 @@
    ]
   },
   "held_keys": 158,
-  "max_shift_cm": 0.1,
+  "max_shift_cm": 0.09,
   "out_of_reach_keys": 0,
   "foot_pitched_keys": 0,
   "foot_pitched_max_deg": 0.0,

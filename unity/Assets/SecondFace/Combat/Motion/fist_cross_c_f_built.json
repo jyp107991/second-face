@@ -162,8 +162,8 @@
  "frame": {
   "yaw_deg": 175.051,
   "origin_m": [
-   -0.0475,
-   0.1172
+   -0.0474,
+   0.1159
   ],
   "ref": "guard_f2_built",
   "note": "origin and +Z: guard_f2_built's first-key centre of mass and body orientation",
@@ -183,6 +183,20 @@
    "Right": [
     [
      0,
+     18
+    ]
+   ]
+  },
+  "stances_before_lead_in": {
+   "Left": [
+    [
+     0,
+     18
+    ]
+   ],
+   "Right": [
+    [
+     0,
      8
     ],
     [
@@ -192,10 +206,10 @@
    ]
   },
   "held_keys": 38,
-  "max_shift_cm": 2.56,
+  "max_shift_cm": 1.16,
   "out_of_reach_keys": 0,
-  "foot_pitched_keys": 9,
-  "foot_pitched_max_deg": 9.2,
+  "foot_pitched_keys": 4,
+  "foot_pitched_max_deg": 0.0,
   "second_pass": {
    "stances": {
     "Left": [
@@ -216,9 +230,9 @@
     ]
    },
    "held_keys": 37,
-   "max_shift_cm": 0.0,
+   "max_shift_cm": 0.01,
    "out_of_reach_keys": 0,
-   "foot_pitched_keys": 3,
+   "foot_pitched_keys": 0,
    "foot_pitched_max_deg": 0.0
   },
   "third_pass": {
@@ -243,15 +257,15 @@
    "held_keys": 37,
    "max_shift_cm": 0.0,
    "out_of_reach_keys": 0,
-   "foot_pitched_keys": 1,
+   "foot_pitched_keys": 0,
    "foot_pitched_max_deg": 0.0
   }
  },
  "lead_in": {
   "from": "guard_f2_built",
   "until_s": 0.576,
-  "max_move_cm": 3.29,
-  "max_turn_deg": 7.0
+  "max_move_cm": 3.22,
+  "max_turn_deg": 7.3
  },
  "collar": {
   "db": "cmu",
@@ -339,5 +353,6 @@
    "roll": -2.8
   },
   "rule": "Head' = Head B^T, B the head on the UpperChest over the rest(s) (SVD mean), as combat_states.per_frame"
- }
+ },
+ "stance_width": {"schema": "b107.stance.v1", "source": "own-actor playback (StanceWidthBuild.Capture, Unity 6000.3.27f1): Assets/SecondFace/Combat/Motion/fist_cross_c_f_built.fbx, .fbx bfb81c82ad54be11, .meta bd1d881997572c12, 19 keys; weight: own hipsN, B79 (1) band", "humanScale_own": 0.903128445, "tn": [0.0, 0.0555556, 0.1111111, 0.1666667, 0.2222222, 0.2777778, 0.3333333, 0.3888889, 0.4444444, 0.5, 0.5555556, 0.6111111, 0.6666667, 0.7222222, 0.7777778, 0.8333333, 0.8888889, 0.9444444, 1.0], "wL": [0.3314668, 0.3221731, 0.3041974, 0.2789676, 0.2506326, 0.2238622, 0.2042615, 0.1967704, 0.200166, 0.2107922, 0.2273704, 0.247697, 0.268539, 0.2862016, 0.3013533, 0.3125062, 0.3181535, 0.3184556, 0.3132719], "wR": [-0.3821731, -0.3560804, -0.3139919, -0.2605207, -0.2069941, -0.1623501, -0.1282962, -0.1107857, -0.1074747, -0.1100708, -0.1239584, -0.1458472, -0.170917, -0.1955546, -0.2188732, -0.2417372, -0.261376, -0.2777182, -0.2890154], "w": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]}
 }

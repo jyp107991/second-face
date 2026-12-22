@@ -297,7 +297,7 @@ ModelImporter:
       scale: {x: 1, y: 1, z: 1}
     - name: Hips
       parentName: crouch_walk_f_built(Clone)
-      position: {x: 0, y: -0.00000012133475, z: -0.96639574}
+      position: {x: 0, y: -0.00000012133374, z: -0.9663873}
       rotation: {x: -0.0010071427, y: 0.50860333, z: 0.86099976, w: -0.001007153}
       scale: {x: 1.0000001, y: 0.99999994, z: 0.99999994}
     - name: Spine
@@ -398,7 +398,7 @@ ModelImporter:
     - name: RightFoot
       parentName: RightLowerLeg
       position: {x: -0.000000014392576, y: 0.36146897, z: -0.000000027871097}
-      rotation: {x: 0.06223351, y: 0.8439867, z: -0.52319723, w: -0.10039129}
+      rotation: {x: 0.0625115, y: 0.844115, z: -0.5228552, w: -0.100920275}
       scale: {x: 1.0000001, y: 1, z: 1.0000002}
     - name: RightToes
       parentName: RightFoot
@@ -426,6 +426,6 @@ ModelImporter:
   importBlendShapeDeformPercent: 1
   remapMaterialsIfMaterialImportModeIsNone: 0
   additionalBone: 0
-  userData: stood-2 65ead008bbc8db421c0f5c8abf68eb826f579aa786c5dd540170aabf44af8af2
+  userData: stood-3 65ead008bbc8db421c0f5c8abf68eb826f579aa786c5dd540170aabf44af8af2
   assetBundleName: 
   assetBundleVariant: 

@@ -65,6 +65,8 @@ namespace SecondFace.EditorTools
             if (shader == null) Debug.LogError("RocketboxPeopleBuild: no SecondFace/Person shader");
             cat.People = entries.ToArray();
             if (fresh) AssetDatabase.CreateAsset(cat, CatalogPath); else EditorUtility.SetDirty(cat);
+            // what each body's layers, skin points and soles were built from (Person), for the freshness check
+            SkinStamps.Save();
             AssetDatabase.SaveAssets();
             Debug.Log($"RocketboxPeopleBuild: {entries.Count} people");
             return cat;
@@ -73,7 +75,10 @@ namespace SecondFace.EditorTools
         /// <summary>Every person's layers and skin points (<c>&lt;id&gt;_layers.bytes</c>, <c>&lt;id&gt;_skin.bytes</c>) built again
         /// from their FBX as <see cref="Build"/> builds them, and nothing else: no materials, no flank correctives, no prefab
         /// saved (the prefabs reference both files by their GUIDs, which stay). For a change to how the skin's points are made
-        /// (RocketboxLayers.Skin) without rewriting the rest of the people. PEOPLE_SKINS="id,id" builds only those.
+        /// (RocketboxLayers.Skin) without rewriting the rest of the people. PEOPLE_SKINS="id,id" builds only those. Each body
+        /// built whole (layers, skin points and soles) is recorded with what it was built from (<see cref="SkinStamps"/>; a body
+        /// that fails loses its record and reads stale). In the build's order it runs after MotionImportPostprocessor.ConfigureAll
+        /// (DerivedAssets.BuildAll).
         /// <c>tools/unity/editor.sh run SecondFace.EditorTools.RocketboxPeopleBuild.BuildSkins</c>.</summary>
         [MenuItem("Second Face/Build Rocketbox people's skin points")]
         public static void BuildSkins()
@@ -90,11 +95,43 @@ namespace SecondFace.EditorTools
                 var model = AssetDatabase.LoadAssetAtPath<GameObject>($"{root}/{id}/{id}.fbx");
                 if (model == null) continue;
                 var go = (GameObject)PrefabUtility.InstantiatePrefab(model);
-                try { if (RocketboxLayers.Build(go, $"{root}/{id}", id, _cloths ??= RocketboxLayers.Materials())) n++; }
+                try
+                {
+                    if (RocketboxLayers.Build(go, $"{root}/{id}", id, _cloths ??= RocketboxLayers.Materials()))
+                    {
+                        if (RocketboxSoles.Build(go, $"{root}/{id}", id)) SkinStamps.Record($"{root}/{id}", id); else SkinStamps.Forget(id);
+                        n++;
+                    }
+                    else SkinStamps.Forget(id);
+                }
                 finally { Object.DestroyImmediate(go); }
             }
+            SkinStamps.Save();
             AssetDatabase.SaveAssets();
             Debug.Log($"RocketboxPeopleBuild: skin points for {n} people");
+        }
+
+        /// <summary>(T3, ruled 2026-12-20) Every person's foot vertices (<c>&lt;id&gt;_soles.bytes</c>, <see cref="RocketboxSoles"/>) built
+        /// from their FBX and set on their prefab's <see cref="SoleSkin"/> (added where missing), and nothing else: no layers, skin points,
+        /// materials or flank correctives rebuilt. <c>tools/unity/editor.sh run SecondFace.EditorTools.RocketboxPeopleBuild.BuildSoles</c>.</summary>
+        [MenuItem("Second Face/Build Rocketbox people's soles")]
+        public static void BuildSoles()
+        {
+            var root = RocketboxImportPostprocessor.People.TrimEnd('/');
+            if (!Directory.Exists(root)) { Debug.LogWarning($"RocketboxPeopleBuild: no {root}"); return; }
+            int n = 0, of = 0;
+            foreach (var dir in Directory.GetDirectories(root).OrderBy(d => d))
+            {
+                var id = Path.GetFileName(dir);
+                var path = $"{root}/{id}/{id}.prefab";
+                if (AssetDatabase.LoadAssetAtPath<GameObject>(path) == null) continue;
+                of++;
+                var go = PrefabUtility.LoadPrefabContents(path);
+                try { if (RocketboxSoles.Build(go, $"{root}/{id}", id)) { PrefabUtility.SaveAsPrefabAsset(go, path); n++; } }
+                finally { PrefabUtility.UnloadPrefabContents(go); }
+            }
+            AssetDatabase.SaveAssets();
+            Debug.Log($"RocketboxPeopleBuild: soles for {n} of {of} people");
         }
 
         /// <summary>SKIN_DIAG ("id:vertex,..."): the named people built again and the coverage of their skin points reported
@@ -149,7 +186,11 @@ namespace SecondFace.EditorTools
             // (ArmClearance; docs/PEOPLE_MOTION.md A4, C1)
             TorsoMeasure.Measure(go);
             // the layers worn over the body's own clothes, cut from its skin (the wardrobe rule)
-            RocketboxLayers.Build(go, dir, id, _cloths ??= RocketboxLayers.Materials());
+            var layered = RocketboxLayers.Build(go, dir, id, _cloths ??= RocketboxLayers.Materials());
+            // each foot's vertices, for the fight's feet to ground by (SoleSkin; T3, ruled 2026-12-20)
+            var soled = RocketboxSoles.Build(go, dir, id);
+            // what the three were built from (written by Build's SkinStamps.Save)
+            if (layered && soled) SkinStamps.Record(dir, id); else SkinStamps.Forget(id);
             var path = $"{dir}/{id}.prefab";
             var prefab = PrefabUtility.SaveAsPrefabAsset(go, path);
             Object.DestroyImmediate(go);
