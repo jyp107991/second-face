@@ -14,6 +14,8 @@ jobs:
     permissions:
       contents: read
       actions: read
+    env:
+      ANDROID_AVD_HOME: /home/runner/avd
     steps:
       - uses: actions/checkout@v4
       - name: Free disk space
@@ -38,8 +40,9 @@ jobs:
           S=/usr/local/lib/android/sdk; T=$S/cmdline-tools/latest/bin
           yes | $T/sdkmanager --licenses > /dev/null || true
           $T/sdkmanager --install emulator platform-tools "system-images;android-34;google_apis;x86_64" > /dev/null
+          mkdir -p $ANDROID_AVD_HOME
           echo no | $T/avdmanager create avd -n phone -k "system-images;android-34;google_apis;x86_64" -d pixel_6 --force
-          C=~/.android/avd/phone.avd/config.ini
+          C=$ANDROID_AVD_HOME/phone.avd/config.ini
           { echo 'hw.ramSize=8192'; echo 'disk.dataPartition.size=10G'; echo 'hw.cpu.ncore=4'; echo 'hw.gpu.enabled=yes'; echo 'hw.initialOrientation=landscape'; echo 'vm.heapSize=512'; } >> $C
           grep -n "lcd\|ram\|gpu" $C
       - name: Installed, started and played
