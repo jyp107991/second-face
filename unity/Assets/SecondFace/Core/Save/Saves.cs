@@ -99,7 +99,7 @@ namespace SecondFace.Core.Save
     /// Save format migrations for the Unity port's own line of saves (version 1 = the port's first format). Each entry
     /// upgrades a raw JSON save from version N to N+1. NEVER edit a published migration; add a new one and bump
     /// CurrentVersion. Web-game saves are not imported. Optional fields added to version 1 since, each loading with its default
-    /// from a save without it (so no step): GameState.TruceSecondsLeft (2026-11-28; absent: no truce); SaveMeta.Title
+    /// from a save without it (so no step): GameState.TruceSecondsLeft (2026-11-28; absent: no truce); GameState.Mark (2026-12-22; absent: no mark); SaveMeta.Title
     /// and SaveMeta.Finished (2026-12-22; absent: unnamed, not over).
     /// </summary>
     public static class Migrations

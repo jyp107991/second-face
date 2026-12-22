@@ -632,6 +632,7 @@ namespace SecondFace.Game
             var aim = Wayfinder.Place(Walkabout, next?.At);
             _hudState.Where = aim == null || aim == g.LocationId ? null : PlaceName(aim);
             _hudState.Bearing = Wayfinder.Bearing(Walkabout, next?.At);
+            _hudState.Mark = Wayfinder.Marked(Walkabout);
             _hudState.Clock = $"{(int)(minutes % 1440 / 60):00}:{(int)(minutes % 60):00}";
             _hud.Show(_hudState);
         }
@@ -786,6 +787,8 @@ namespace SecondFace.Game
                 Heading = Mathf.Atan2(face.x, face.z) * Mathf.Rad2Deg,
                 Plan = to => Journey.Plan(g, Registry.WorldMap, layout, from, to, hour),
                 Travel = to => TravelTo(from, to),
+                Mark = g.Mark is { Length: 2 } m ? new Vector2(m[0], m[1]) : null,
+                Marked = to => { Walkabout.Game.Mark = to is { } t ? new[] { t.x, t.y } : null; _hudNext = 0f; },
             }));
         }
 

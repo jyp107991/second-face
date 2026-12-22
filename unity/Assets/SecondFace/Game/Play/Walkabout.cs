@@ -356,6 +356,7 @@ namespace SecondFace.Game.Play
                 Input = gameObject.AddComponent<TouchInput>();
                 Input.Rig = Rig; Input.Camera = Stage.Camera;
                 Input.Tapped += OnTapped;
+                Input.GroundHeld += at => { if (Wayfinder.Mark(this, at)) Said?.Invoke(Strings.Get("hud.marked")); };
             }
             Input.Walker = Walker;
             if (Combat == null)

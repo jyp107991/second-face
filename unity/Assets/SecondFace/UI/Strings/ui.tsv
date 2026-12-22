@@ -175,6 +175,8 @@ map.close	Close
 map.here	You are here.
 map.no_way	No known way there yet.
 map.travel	Travel
+map.hold	Hold to leave a mark; tap it to take it up.
+hud.marked	Marked. It is on the compass and the map.
 map.on_foot	on foot
 map.by_ride	by a line you can ride
 map.under_hour	Under an hour

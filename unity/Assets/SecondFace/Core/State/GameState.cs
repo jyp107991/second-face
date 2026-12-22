@@ -93,6 +93,8 @@ namespace SecondFace.Core.State
         /// hostiles to (Combat's quiet window, on the play clock <see cref="PlaytimeSec"/>), restored relative to the load. 0, or absent
         /// in a save from before it: none.</summary>
         public double TruceSecondsLeft;
+        /// <summary>The player's own mark on the map: the world's x and z, metres (null: none). It is theirs alone: no quest reads it.</summary>
+        public float[] Mark;
 
         // --- flags --------------------------------------------------------------------------------------------
         public object Flag(string key) => Flags.TryGetValue(key, out var v) ? v : null;

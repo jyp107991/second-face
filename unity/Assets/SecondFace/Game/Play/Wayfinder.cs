@@ -42,5 +42,28 @@ namespace SecondFace.Game.Play
             float x = to.x - from.x, z = to.z - from.z;
             return x * x + z * z < 4f ? null : Mathf.Repeat(Mathf.Atan2(x, z) * Mathf.Rad2Deg, 360f);
         }
+
+        /// <summary>How near the player's own mark is reached, metres: it has done its work and goes.</summary>
+        public const float Reached = 8f;
+
+        /// <summary>The bearing to the player's own mark (null: none); one come to is taken off.</summary>
+        public static float? Marked(Walkabout w)
+        {
+            if (w?.Game?.Mark is not { Length: 2 } m || w.Walker == null) return null;
+            var from = WorldOrigin.ToWorld(w.Walker.transform.position);
+            float x = m[0] - from.x, z = m[1] - from.z;
+            if (x * x + z * z < Reached * Reached) { w.Game.Mark = null; return null; }
+            return Mathf.Repeat(Mathf.Atan2(x, z) * Mathf.Rad2Deg, 360f);
+        }
+
+        /// <summary>Marks a point of the ground (Unity's): false when the player as good as stands on it.</summary>
+        public static bool Mark(Walkabout w, Vector3 ground)
+        {
+            if (w?.Game == null || w.Walker == null) return false;
+            var at = WorldOrigin.ToWorld(ground); var from = WorldOrigin.ToWorld(w.Walker.transform.position);
+            if (new Vector2(at.x - from.x, at.z - from.z).magnitude < Reached) return false;
+            w.Game.Mark = new[] { at.x, at.z };
+            return true;
+        }
     }
 }

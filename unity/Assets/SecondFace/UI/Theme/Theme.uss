@@ -738,6 +738,8 @@
     text-shadow: 0 0 4px rgba(238, 230, 211, 0.95);
 }
 .sf-map__you { width: 40px; height: 40px; translate: -20px -20px; }
+.sf-map__mark { padding: 0; }
+.sf-map__hint { font-size: var(--fs-20); color: var(--plate-dim); margin-left: 24px; white-space: normal; flex-shrink: 1; }
 .sf-map__card {
     position: absolute;
     left: 16px;
@@ -1397,15 +1399,15 @@
 .sf-tip {
     position: absolute;
     top: 124px;   /* under the compass and a note of two lines */
-    left: 58%;   /* beside the eye, at 20:9 and at 16:9 */
-    right: 20px;
+    left: 56%;   /* beside the eye, at 20:9 and at 16:9 */
+    right: 96px;   /* and the menu's button */
     min-height: 80px;
     padding: 14px 22px;
     justify-content: center;
     border-left-width: 4px;
     border-left-color: var(--ochre);
 }
-.sf-tip--talk { top: 84px; left: 6%; right: 60%; }
+.sf-tip--talk { top: 84px; left: 2%; right: 62%; }
 .sf-tip--fight { top: 236px; left: 20px; right: 62%; }
 .sf-tip__text { font-size: var(--fs-24); color: var(--plate-text); white-space: normal; -unity-text-align: middle-left; }
 

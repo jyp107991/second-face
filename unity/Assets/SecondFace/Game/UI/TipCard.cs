@@ -11,7 +11,7 @@ namespace SecondFace.Game.UI
     /// </summary>
     public sealed class TipCard
     {
-        private readonly VisualElement _root;
+        private readonly VisualElement _root, _safe;
         private readonly Label _text;
         private IVisualElementScheduledItem _off;
 
@@ -31,7 +31,16 @@ namespace SecondFace.Game.UI
             _root.Add(_text);
             _root.AddManipulator(new Clickable(Hide));
             _root.style.display = DisplayStyle.None;
-            ui.Root.Add(_root);
+            // (inside the safe area, as the HUD it stands beside: it never comes under the camera's hole, nor over the menu's button)
+            _safe = new VisualElement { name = "tip-safe", pickingMode = PickingMode.Ignore };
+            _safe.AddToClassList(UIService.SafeClass);
+            _safe.style.position = Position.Absolute;
+            _safe.style.left = 0f; _safe.style.top = 0f; _safe.style.right = 0f; _safe.style.bottom = 0f;
+            var area = new VisualElement { pickingMode = PickingMode.Ignore };
+            area.style.flexGrow = 1f;
+            _safe.Add(area); area.Add(_root);
+            ui.Root.Add(_safe);
+            ui.Pad(_safe);
         }
 
         /// <summary>Shows a tip: on the walk under the compass, in a conversation off its page, in a fight under the turn order.</summary>
@@ -42,7 +51,7 @@ namespace SecondFace.Game.UI
             _root.EnableInClassList("sf-tip--talk", talking);
             _root.EnableInClassList("sf-tip--fight", fighting);
             _root.style.display = DisplayStyle.Flex;
-            _root.BringToFront();
+            _safe.BringToFront();
             _off?.Pause();
             _off = _root.schedule.Execute(Hide).StartingIn((long)(Tips.Stay * 1000));
         }

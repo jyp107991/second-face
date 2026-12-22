@@ -233,7 +233,7 @@ namespace SecondFace.Tests
             hud.Show(new HudState
             {
                 Place = "Shale", Day = 2, Clock = "14:20", Quest = "Water rights",
-                Objective = "Ask at the water tower who weighs the ration", Bearing = 40f,
+                Objective = "Ask at the water tower who weighs the ration", Bearing = 40f, Mark = 350f,
                 Party =
                 {
                     new HudMember { Name = "Ash", Hp = 34, MaxHp = 40, Leader = true, Portrait = face },
@@ -370,6 +370,7 @@ namespace SecondFace.Tests
                 Assert.That(tip.Root.worldBound.xMin, Is.GreaterThan(card.Root.worldBound.xMax), $"{width}: the tip beside the card");
                 Assert.That(tip.Root.worldBound.xMin, Is.GreaterThan(hud.Eye.worldBound.xMax), $"{width}: and beside the eye");
                 Assert.That(tip.Root.worldBound.yMin, Is.GreaterThan(hud.Compass.worldBound.yMax), $"{width}: under the compass");
+                Assert.That(tip.Root.worldBound.xMax, Is.LessThan(hud.MenuButton.worldBound.xMin), $"{width}: and beside the menu's button");
                 Assert.That(tip.Root.worldBound.yMin, Is.GreaterThanOrEqualTo(note.yMax), $"{width}: and under the note");
                 Assert.That(note.xMin, Is.GreaterThan(hud.Objective.worldBound.xMax), $"{width}: the note beside the objective");
                 Assert.That(note.xMax, Is.LessThan(hud.Compass.worldBound.xMin), $"{width}: and beside the compass");
@@ -644,12 +645,13 @@ namespace SecondFace.Tests
             var known = new HashSet<string> { "shale", "cistern9" };
             var stranger = layout.Places.Keys.First(id => !known.Contains(id));
             string travelled = null;
+            Vector2? marked = null;
             var player = new Vector2(shale.Centre[0] + 40f, shale.Centre[1] - 20f);
             var model = new MapModel
             {
                 Sheet = assets.WorldMap, Layout = layout, Known = known, Here = "shale", Player = player, Heading = 60f,
                 Plan = to => to == "cistern9" ? new Trip { Hours = 6, Legs = { new TripLeg { From = "shale", To = "cistern9", Mode = "foot", Hours = 6 } } } : null,
-                Travel = id => travelled = id,
+                Travel = id => travelled = id, Marked = at => marked = at,
             };
             _ui = Offscreen(1600, 720, out _rt);
             _ui.SafeAreaOverride = new Rect(0.05f, 0.04f, 0.95f, 0.96f);
@@ -664,6 +666,21 @@ namespace SecondFace.Tests
             Assert.That(Vector2.Distance(map.InView(player.x, player.y), view.center), Is.LessThan(4f), "centred on the player");
             Assert.That(view.xMin, Is.GreaterThanOrEqualTo(_ui.Insets.x), "the map clears the cutout");
             Assert.That(Save(_rt, "ui_map"), Is.GreaterThan(0.95f));
+
+            // the player's own mark: put down where a finger is held, taken up by a tap, there again when the map opens
+            Assert.That(map.Mark.resolvedStyle.display, Is.EqualTo(DisplayStyle.None), "no mark yet");
+            var spot = map.OnSheet(new Vector2(view.width * 0.4f, view.height * 0.4f));
+            Assert.That(Vector2.Distance(map.InView(spot.x, spot.y), view.position + new Vector2(view.width * 0.4f, view.height * 0.4f)), Is.LessThan(1f), "the point under the finger");
+            map.SetMark(spot);
+            yield return null;
+            Assert.That(marked, Is.EqualTo((Vector2?)spot));
+            Assert.That(map.Mark.resolvedStyle.display, Is.EqualTo(DisplayStyle.Flex));
+            Assert.That(Vector2.Distance(map.Mark.worldBound.center, map.InView(spot.x, spot.y)), Is.LessThan(2f), "it stands there");
+            Assert.That(map.Mark.worldBound.width, Is.GreaterThanOrEqualTo(48f), "a finger's target");
+            Save(_rt, "ui_map_mark");
+            map.SetMark(null);
+            yield return null;
+            Assert.That(marked, Is.Null); Assert.That(map.Mark.resolvedStyle.display, Is.EqualTo(DisplayStyle.None));
 
             map.Choose("cistern9");
             yield return null;
