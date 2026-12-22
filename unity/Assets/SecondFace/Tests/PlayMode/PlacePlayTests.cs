@@ -166,13 +166,13 @@ namespace SecondFace.Tests
             var walls = shale.transform.Find("sun").GetComponentsInChildren<MeshRenderer>();
             Assert.That(walls.Length > 0 && walls.All(r => r.enabled && !r.forceRenderingOff && r.shadowCastingMode == UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly), "what stands fast (its walls and doors too) throws it as before");
             var shade = interiors.Inside.transform.Find("roof_shade");
-            Assert.That(shade != null && shade.GetComponent<MeshRenderer>().enabled, "the day comes in through the roof's hatches");
+            Assert.That(shade != null && !shade.GetComponent<MeshRenderer>().forceRenderingOff, "the day comes in through the roof's hatches");
             yield return Shot(cam, bar + new Vector3(4f, 0, -2f), 55f, 25f, 24f, "place_shale_saloon");
             world.Focus = centre;
             interiors.Refresh();
             Assert.That(interiors.Inside, Is.Null, "back in the street");
             Assert.That(modes.All(m => m.Key.shadowCastingMode == m.Value), "the saloon closes again: everything of it as it was");
-            Assert.That(shade.GetComponent<MeshRenderer>().enabled, Is.False, "and its roof throws its own shadow again");
+            Assert.That(shade.GetComponent<MeshRenderer>().forceRenderingOff, "and its roof throws its own shadow again");
             Assert.That(hidden.All(r => !r.forceRenderingOff), "and is drawn");
         }
 

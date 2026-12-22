@@ -374,7 +374,7 @@ namespace SecondFace.Tests
             foreach (var b in interiors.GetComponentsInChildren<PlaceBuilding>(true))
             {
                 if (b.Underground || b.Cavern || b.Roof == null || b.GetComponentsInParent<PlaceBuilding>(true).Length > 1) continue;
-                var shade = b.transform.Find("roof_shade"); var hatched = shade != null && shade.GetComponent<MeshRenderer>().enabled; var its = b.Roof.GetComponentsInChildren<Renderer>(true);
+                var shade = b.transform.Find("roof_shade"); var hatched = shade != null && !shade.GetComponent<MeshRenderer>().forceRenderingOff; var its = b.Roof.GetComponentsInChildren<Renderer>(true);
                 if (its.Length == 0) continue;
                 if (hatched ? its.Any(r => !r.forceRenderingOff) : its.Any(r => r.forceRenderingOff)) not.Add($"{b.name}'s roof is {(hatched ? "lifted, and something of it is still drawn or throws its shadow" : "down, and something of it is missing")}");
                 if (b == interiors.Inside != hatched && !(hatched && interiors.Inside != null)) not.Add($"{b.name} is {(hatched ? "open with nobody in it" : "entered, and shut")}");

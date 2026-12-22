@@ -181,7 +181,7 @@ namespace SecondFace.Game.World
                 shade.sharedMaterial = roof[0].sharedMaterial; shade.shadowCastingMode = ShadowCastingMode.ShadowsOnly;
                 _shades[b] = shade;
             }
-            shade.enabled = on;
+            shade.forceRenderingOff = !on;   // (not `enabled`, which is the whole surface's: back up from under the ground it stood over a closed roof)
             foreach (var r in roof) if (r != null) r.forceRenderingOff = on;   // (its shadow with it, the sun's mesh of it too)
         }
 
