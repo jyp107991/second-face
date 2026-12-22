@@ -124,7 +124,8 @@ namespace SecondFace.Game.Play
             if (!string.IsNullOrEmpty(def.Text)) Described?.Invoke(def.Text);
             if (Stage != null && Stage.Clock != null) Game.Minutes = Stage.Clock.Minutes;
             var before = Game.Minutes;
-            if (def.Effects != null) Logic.Apply(def.Effects, Game, new Host(this));
+            // (by the quests, as a conversation's are: a trigger or a way that begins, moves or ends one did nothing by the plain host)
+            if (def.Effects != null) Logic.Apply(def.Effects, Game, Quests);
             if (Stage != null && Stage.Clock != null && Game.Minutes != before) Stage.Clock.Minutes += Game.Minutes - before;
             Quests.Update();
             if (Party != null) Party.Sync();

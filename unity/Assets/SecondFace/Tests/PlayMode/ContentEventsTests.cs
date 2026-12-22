@@ -194,6 +194,36 @@ namespace SecondFace.Tests
             Assert.That(Mathf.Abs(Mathf.DeltaAngle(way.Value, Mathf.Atan2(to[0] - at.x, to[1] - at.z) * Mathf.Rad2Deg)), Is.LessThan(1f), "the way to it");
         }
 
+        /// <summary>A quest that a map's trigger or a way between maps begins is in the notebook once it has fired, and one it ends is
+        /// ended (every one of the content's, each on its own).</summary>
+        [Test]
+        public void WhatATriggerSaysOfAQuestIsDone()
+        {
+            UiTests.Content();
+            var go = new GameObject("the walk");
+            go.SetActive(false);
+            var walk = go.AddComponent<Walkabout>();
+            var wrong = new List<string>(); var n = 0;
+            foreach (var map in Registry.Maps.Values)
+            {
+                var all = (map.Triggers ?? new()).Select(t => (t.Id, t.Effects)).Concat((map.Exits ?? new()).Select((e, k) => (Id: $"exit {k}", e.Effects)));
+                foreach (var (id, effects) in all)
+                    foreach (var e in effects?.OfType<JObject>().Where(e => e["quest"] != null) ?? Enumerable.Empty<JObject>())
+                    {
+                        n++;
+                        var q = (string)e["quest"]; var ends = e["done"] != null || e["fail"] != null;
+                        walk.Game.World.Quests.Clear();
+                        if (ends) walk.Quests.QuestStart(q);
+                        walk.Fire(new SecondFace.Core.Scene.TriggerDef { Id = id, Effects = new JArray { e.DeepClone() } });
+                        walk.Game.World.Quests.TryGetValue(q, out var now);
+                        if (now == null || (ends && now.Status == "active")) wrong.Add($"{map.Id} {id} {q}: {now?.Status ?? "not begun"}");
+                    }
+            }
+            Object.DestroyImmediate(go);
+            Assert.That(n, Is.GreaterThan(30), "the maps' quests");
+            Assert.That(wrong, Is.Empty);
+        }
+
         /// <summary>Someone standing near who keeps the table the content names (the content's own when they stand, else the
         /// nearest person lent its terms for the test, given back after).</summary>
         private IEnumerator Keeper(Walkabout walk, string id, System.Func<SecondFace.Core.Npc.NpcDef, bool> keeps, System.Action<SecondFace.Core.Npc.NpcDef> lend, System.Action<Townsperson> done)
