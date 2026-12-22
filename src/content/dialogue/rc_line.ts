@@ -124,7 +124,7 @@ export const d_rc_board_fw = lineBoard('d_rc_board_fw', 'junction', 'npc_rc_06',
     { if: { not: { knows: 'rc_line_board' } }, text: 'A window in the ticket hall with a brass grille, and behind it a young woman with a card punch, a book of blank toll cards and a pencil. "The Line." She looks at your face the way a clerk looks at a form, and draws it on a card in four quick lines: the guild puts a likeness on every card. "Seven o\'clock both ways. Twenty-five a leg. The guild sets it, not me."' },
     ...FARE_LINE,
   ],
-  'Yetunde Ajayi, behind the grille, with the punch.',
+  'Yetunde Ajayi, behind the grille.',
   [
     { id: 'fw.gossip', text: 'Who robs the trains at Kettle?', if: { not: { seen: 'fw.gossip' } }, next: 'gossip' },
     { id: 'fw.card', text: 'Why a face on a ticket?', if: { not: { seen: 'fw.card' } }, next: 'card' },
