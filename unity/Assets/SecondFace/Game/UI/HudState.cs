@@ -20,6 +20,8 @@ namespace SecondFace.Game.UI
         public List<HudMember> Party = new();
         /// <summary>The objective's bearing from the leader, degrees clockwise from north (null: none to point at).</summary>
         public float? Bearing;
+        /// <summary>The bearing to the player's own mark on the map (null: none).</summary>
+        public float? Mark;
     }
 
     public sealed class HudMember

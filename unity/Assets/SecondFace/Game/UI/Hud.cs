@@ -220,6 +220,7 @@ namespace SecondFace.Game.UI
             _line.text = !string.IsNullOrEmpty(s.Objective) ? s.Objective : string.IsNullOrEmpty(s.Quest) ? Strings.Get("hud.quiet") : "";
             _line.style.display = _line.text.Length > 0 ? DisplayStyle.Flex : DisplayStyle.None;
             Compass.Pin = s.Bearing;
+            Compass.Mark = s.Mark;
             while (_members.Count < s.Party.Count) _members.Add(NewMember());
             for (var i = 0; i < _members.Count; i++)
             {
