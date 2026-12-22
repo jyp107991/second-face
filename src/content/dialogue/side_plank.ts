@@ -245,7 +245,7 @@ const d_sq_table: DialogueDef = {
   nodes: {
     done: { text: `The plank, across its two drums.`, again: `The plank, across its two drums.`, options: [leave] },
     plank: {
-      text: `The plank is laid out with washing pegs, a name scratched into each. TANSY and LEW, in the middle, where the light will come. BRINDLE by the food. You move SPRAT, who bites, and put OLD ANTON next to CLINKER, since both of them are deaf on the outside. Yusra Hadid between two people who won't let her see to their teeth. It goes round quite easily, once you have met them. WENNA DORAN, at the head of the town's side, facing down the hill. That leaves one peg in Perpetua's apron. She holds it out to you on the flat of her hand.`,
+      text: `The plank is laid out with washing pegs, a name scratched into each. TANSY and LEW, in the middle, where the light will come. BRINDLE by the food. You move SPRAT, who bites, and put OLD PARDO next to CLINKER, since neither of them will talk about anything but his knees. Yusra Hadid between two people who won't let her see to their teeth. It goes round quite easily, once you have met them. WENNA DORAN, at the head of the town's side, facing down the hill. That leaves one peg in Perpetua's apron. She holds it out to you on the flat of her hand.`,
       again: `It leaves one peg: HOB.`,
       options: [
         { id: 'plank.told', text: `(Put HOB down across from WENNA DORAN. He'll say it to her himself.)`, if: KN('sq_hob_will'), effects: [{ until: 19 }], next: 'told' },
@@ -274,7 +274,7 @@ const d_sq_table: DialogueDef = {
       options: [go('feast', '(Sit down.)')],
     },
     feast: {
-      text: `Nobody knows afterwards who began the singing. It's the wrong song: it's the Dogs' one, about the Sheriff's daughter, and halfway down the second verse they remember who they are sitting with; and it is Old Anton who does the last line, all alone, at the top of his voice. They step over the white line together, the two of them, because that is how a Dog does it. They fill one jug from two, because that's how it is done in Shale. The coat fits him nearly everywhere. Perpetua is going up and down behind the benches collecting her pegs, and putting them, one by one, into her apron; and at the last of them she stops, and gives it to you instead, with ninety Tolls folded round it. It hasn't got anyone's name on. "That's you," says the Dog-mother. "You never sat down."`,
+      text: `Nobody knows afterwards who began the singing. It's the wrong song: it's the Dogs' one, about the Sheriff's daughter, and halfway down the second verse they remember who they are sitting with; and it is Old Pardo who does the last line, all alone, at the top of his voice. They step over the white line together, the two of them, because that is how a Dog does it. They fill one jug from two, because that's how it is done in Shale. The coat fits him nearly everywhere. Perpetua is going up and down behind the benches collecting her pegs, and putting them, one by one, into her apron; and at the last of them she stops, and gives it to you instead, with ninety Tolls folded round it. It hasn't got anyone's name on. "That's you," says the Dog-mother. "You never sat down."`,
       again: `"You never sat down."`,
       effects: [pay(90)],
       interject: [

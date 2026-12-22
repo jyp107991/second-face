@@ -429,5 +429,32 @@ export const q_a3_table: QuestDef = {
   },
 };
 
-export const SIDE_QUESTS: QuestDef[] = [q_nw_houses, q_nw_inquest, q_rc_shares, q_rc_ballast, q_ds_bell, q_ds_ear, q_an_register, q_an_keep, q_tm_rope, q_a3_pay, q_a3_days, q_a3_forty, q_a3_table];
+export const q_a3_letters: QuestDef = {
+  id: 'q_a3_letters', title: 'By Hand', act: 'a3', start: 'bag', xp: 260,
+  routes: [
+    { id: 'posted', kind: 'knowledge', label: 'Work out who each of them was for, and put it in their hands' },
+    { id: 'aloud', kind: 'talk', label: 'Read them out in the bar, and let whoever it fits stand up' },
+    { id: 'buried', kind: 'survival', label: 'Bury them with the man who kept them dry' },
+  ],
+  stages: {
+    bag: {
+      journal: 'A goat found the west carrier in a ditch, three miles from the caravan post at Shale. Ruth Avel had told everybody that he had robbed the mail. He has been lying on it for two years. The covers have gone to porridge, so that nobody can tell who any of it is for without reading it, and Ruth has never opened a letter that was not hers. I said that I would.',
+      objectives: [
+        { id: 'read', text: 'Sit down on the step with the satchel, and read what is in it', done: ALL(K('sq_let_two'), K('sq_let_salt'), K('sq_let_mare'), K('sq_let_last')) },
+        { id: 'late', text: 'Ask Ruth whether anyone would want them, two years late', done: ANY(K('sq_tarn_hill'), F('a3_letters')), optional: true },
+        { id: 'two', text: 'The two days: a girl who was left with a fever', done: K('sq_gave_two'), optional: true, hidden: true },
+        { id: 'salt', text: 'The salt: a boy who was given away', done: K('sq_gave_salt'), optional: true, hidden: true },
+        { id: 'mare', text: 'The mare: somebody who says "Not behind her"', done: K('sq_gave_mare'), optional: true, hidden: true },
+        { id: 'last', text: 'The one in pencil', done: K('sq_gave_last'), optional: true, hidden: true },
+        { id: 'end', text: 'Decide with Ruth what becomes of them', done: F('a3_letters') },
+      ],
+      next: ends('a3_letters', 'posted', 'aloud', 'buried'),
+    },
+    posted: { journal: 'All of it delivered. She has entered it in the book, with his name against it, and put his hook back up by the door.', end: 'done' },
+    aloud: { journal: 'I read them out at Mags\'s. There were four letters, and about thirty people went home as if they had had one.', end: 'done' },
+    buried: { journal: 'We put him under white stones by the west road with the bag on top of him, and a hook on a post. What\'s late is late, Ruth says.', end: 'done' },
+  },
+};
+
+export const SIDE_QUESTS: QuestDef[] = [q_nw_houses, q_nw_inquest, q_rc_shares, q_rc_ballast, q_ds_bell, q_ds_ear, q_an_register, q_an_keep, q_tm_rope, q_a3_pay, q_a3_days, q_a3_forty, q_a3_table, q_a3_letters];
 void NOT;

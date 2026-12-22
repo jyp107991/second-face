@@ -63,3 +63,39 @@ Kofi at East Halt (each end), Gaspard, Emrys.
 
 Spindle is now heard of at Batista's bar (Yard Nine) and on the wall at Cascade (the Skirts): half of all roads never led
 there before.
+
+## The Sallow and Shale, the road home (Act 3, all after `a3_open`)
+
+**Nine Weeks (`q_a3_pay`, end flag `a3_pay`: theirs | order | burnt | fight).** Tollhouse 9 guards a sealed box of takings
+and has not been paid. The clerk (Sayle) had the reply six weeks ago: the post is discontinued, no arrears. He was the clerk
+at Post 6, where they read the letter out by the rules and by the Monday it was robbers. Read out in the yard, the garrison
+keeps the gate as its own; or the clerk forges the letter that ought to have come (Ninebridge later notes "our order"); or
+it is burned and they go on waiting; or three of them come for the box in their socks at two in the morning, and the player
+is in the door (fight, `a3_pay_fight`), or stands aside, or talks them into a pay parade. Needs the gate unfought
+(`th_fight` unset). Heard again: Ruth, Sayle, Brecht, Ferreira.
+
+**Four Days (`q_a3_days`, end flag `a3_days`: led | passed | cord).** The Wheel's law is four days on a pan; it has been nine.
+Sefa Oduya is losing her memory. Nobody says it. The old mare can lead with nobody saying why; or Sefa tells nine families
+herself and hands on the stick (`sq_wheel_to` mirren | bisi); or she keeps it, and her granddaughter Zuri keeps the count
+(a cord with knots) and tells her each morning what day it is. Nothing in the endings contradicts: Sefa is alive in all
+three. Zuri is a dead daughter's child; Nneka was that daughter's sister (also gone), not used elsewhere.
+
+**All Change (`q_a3_forty`, end flag `a3_forty`: pump | shale | stops).** Lorna Greaves, conductor of the quay tram
+(Clover 2), was told to set forty people down at a halt where a lorry with no seats was waiting, and did not ring the bell.
+She counts them every night and is one short: she has never counted herself. The pump at Field 2 draws on Shale's water
+(asking Dov, or not: `sq_pump_unasked`); Shale takes them if three of five townspeople say so aloud; or each gets off at a
+stop of their own from the cards on Ruth's board. Odile wrote "Premises required" for a warehouse. Hollis left the city on
+the same car forty years ago, let ride by Lorna's mother. The lorry: contracts for the hill; never said for certain.
+
+**Who Sits by Whom (`q_a3_table`, end flag `a3_table`: told | chair | lie | away).** Tansy, a Dog, is marrying Lew Doran of
+Shale. Her father Hob shot his father (Tobin Doran) at the tithe eight winters ago, three years into Kessler's law; Kessler
+made him carry the gun loaded ever since, so everyone says "Hob. Don't." Lew knows (the boots), and has told nobody. Hob
+tells the widow himself; or a chair and a bowl for the dead man and nobody says how; or the player lies to her face and she
+sends the man her husband's coat because he looks cold; or the two of them marry at the milestone and the parents are left
+at either end of an empty table. Needs Hob alive and the Dogs not hostile.
+
+**By Hand (`q_a3_letters`, end flag `a3_letters`: posted | aloud | buried).** Ezekiel Tarn, west carrier, died in a ditch
+three miles from Shale two years ago, in sight of Ruth Avel's lamp, with the post under him. She had written to twenty-six
+people that he robbed it. Four letters without covers: Hanne Berg's parents (left her with the Choir for "two days"),
+Perpetua to Dun Mercer (she gave him to the Choir to keep a gun out of his hands), a farm to Mirren (the dying mare she
+gave away had a filly), and Tarn to Ruth. Delivered, read out in the bar (hers with them, or kept back), or buried unread.

@@ -4,6 +4,7 @@ import { GLASS_LAYS, GLASS_SIDE_DIALOGUES } from '../src/content/dialogue/side_g
 import { HOME_LAYS, HOME_SIDE_DIALOGUES } from '../src/content/dialogue/side_home';
 import { LINE_LAYS, LINE_SIDE_DIALOGUES } from '../src/content/dialogue/side_line';
 import { PLANK_LAYS, PLANK_SIDE_DIALOGUES } from '../src/content/dialogue/side_plank';
+import { POST_LAYS, POST_SIDE_DIALOGUES } from '../src/content/dialogue/side_post';
 import { SALLOW_LAYS, SALLOW_SIDE_DIALOGUES } from '../src/content/dialogue/side_sallow';
 import { SHORE_LAYS, SHORE_SIDE_DIALOGUES } from '../src/content/dialogue/side_shore';
 import { TEETH_LAYS, TEETH_SIDE_DIALOGUES } from '../src/content/dialogue/side_teeth';
@@ -560,12 +561,45 @@ describe('the Sallow, once the road has turned home', () => {
     expect(sees('shale', 'd_sh_nell', p)).toMatch(/done my hair/);
     expect(() => say(p, 'shale', 'd_sq_lew')).toThrow(/nobody to speak to/);
   });
+
+  const bag = (p: Play) => {
+    say(p, 'shale', 'd_sh_ruth', 'stiff with mud', "see what he was carrying", '(Take it', 'What was he like', 'Something else', 'two years late', 'Something else', '(Sit down on the step');
+    words(p, 'd_sq_satchel', '(Unfold the first', '(Put a stone', '(Unfold the second', '(Put a stone', '(Unfold the third', '(Put a stone', '(Unfold the last', '(Put a stone', '(Read the one about the mare', '(Put a stone', '(Fold them');
+  };
+  it('By Hand: each to its own (after the wrong one), read out (hers kept back, or not), and buried', () => {
+    let p = start({ flags: HOME }); bag(p);
+    say(p, 'orchard', 'd_or_petra', 'about the salt', 'Something else', 'about the two days', '(Leave her');
+    expect(say(p, 'shale', 'd_sh_ruth').view()!.options.map((o) => o.text).join()).not.toMatch(/Read them out|Let him keep/);
+    say(p, 'orchard', 'd_or_dun', 'about the salt', '(Leave him');
+    say(p, 'wheel', 'd_wh_tulla', 'dying mare', 'Something else');
+    say(p, 'wheel', 'd_wh_mirren', 'about the mare', '(Leave her');
+    say(p, 'shale', 'd_sh_ruth', '(Give her the one in pencil', '(Give her a minute', "That's all of them", '(Mind the hook');
+    ends(p, 'q_a3_letters', 'posted');
+    expect(sees('wheel', 'd_wh_mirren', p)).toMatch(/fifth horse/);
+    expect(sees('overpass', 'd_rd_perpetua', p)).toMatch(/a sack beside/);
+
+    for (const [how, after] of [['(Read them three', /Caravan post, and you/], ['(Read them all four', /Ruth Avel is civil/]] as const) {
+      p = start({ flags: HOME }); bag(p);
+      say(p, 'shale', 'd_sh_ruth', 'Read them out', 'At eight');
+      words(p, 'd_sq_aloud', how, how === '(Read them three' ? '(Stop reading' : '(Fold it up', '(Go and find Ruth', '(Stay till');
+      ends(p, 'q_a3_letters', 'aloud');
+      expect(sees('shale', 'd_sh_ruth', p)).toMatch(after);
+    }
+
+    for (const how of [['One of them', '(Hand her'], ['(Say nothing']]) {
+      p = start({ flags: HOME }); bag(p);
+      say(p, 'shale', 'd_sh_ruth', 'Let him keep them', '(Go with her');
+      words(p, 'd_sq_ditch', ...how, '(Ride back');
+      ends(p, 'q_a3_letters', 'buried');
+      expect(sees('orchard', 'd_or_petra', p)).toMatch(/one for me/);
+    }
+  });
 });
 
 /** The conversations the side quests are made of: their own, and those they are laid into. */
 const TREES = [...new Set([
-  ...[WET_SIDE_DIALOGUES, LINE_SIDE_DIALOGUES, SHORE_SIDE_DIALOGUES, GLASS_SIDE_DIALOGUES, TEETH_SIDE_DIALOGUES, SALLOW_SIDE_DIALOGUES, HOME_SIDE_DIALOGUES, PLANK_SIDE_DIALOGUES].flat().map((d) => d.id),
-  ...[WET_LAYS, LINE_LAYS, SHORE_LAYS, GLASS_LAYS, TEETH_LAYS, SALLOW_LAYS, HOME_LAYS, PLANK_LAYS].flat().map((l) => l.tree),
+  ...[WET_SIDE_DIALOGUES, LINE_SIDE_DIALOGUES, SHORE_SIDE_DIALOGUES, GLASS_SIDE_DIALOGUES, TEETH_SIDE_DIALOGUES, SALLOW_SIDE_DIALOGUES, HOME_SIDE_DIALOGUES, PLANK_SIDE_DIALOGUES, POST_SIDE_DIALOGUES].flat().map((d) => d.id),
+  ...[WET_LAYS, LINE_LAYS, SHORE_LAYS, GLASS_LAYS, TEETH_LAYS, SALLOW_LAYS, HOME_LAYS, PLANK_LAYS, POST_LAYS].flat().map((l) => l.tree),
 ])];
 
 /** Somebody who says anything to anyone in any order: nothing they can say or put off saying may lose them a quest or shut its ends. */
