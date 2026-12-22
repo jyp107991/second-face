@@ -1239,7 +1239,7 @@ namespace SecondFace.Game.Play
         private static string NameOf(string npc)
         {
             if (npc != null && Registry.Npcs.TryGetValue(npc, out var d) && !string.IsNullOrEmpty(d.Name)) return d.Name;
-            return Bootstrap.Content?.Entry("npcs", npc)?["name"]?.ToString() ?? npc;
+            return npc;
         }
 
         /// <summary>A pile on the ground on the loot screen (its bundle goes when it is emptied); null when there is none.</summary>

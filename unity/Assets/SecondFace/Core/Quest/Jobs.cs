@@ -482,13 +482,13 @@ namespace SecondFace.Core.Quest
         /// changed since the last call is made again: a paper never changes once it is written, and a phone has a frame to keep.</summary>
         public static void Register(GameState g)
         {
-            void Clear<T>(Dictionary<string, T> d, string prefix) { foreach (var k in d.Keys.Where(k => k.StartsWith(prefix, StringComparison.Ordinal)).ToList()) d.Remove(k); }
+            void Clear(IEnumerable<string> ids, Func<string, bool> remove, string prefix) { foreach (var k in ids.Where(k => k.StartsWith(prefix, StringComparison.Ordinal)).ToList()) remove(k); }
             if (!ReferenceEquals(_in, Registry.Quests))
             {
-                Clear(Registry.Quests, Prefix);
-                Clear(Registry.Npcs, Prefix);
-                Clear(Registry.Dialogues, "d_" + Prefix);
-                Clear(Registry.RoadEncounters, "re_" + Prefix);
+                Clear(Registry.Quests.Keys, Registry.Quests.Remove, Prefix);
+                Clear(Registry.Npcs.Keys, Registry.Npcs.Remove, Prefix);
+                Clear(Registry.Dialogues.Keys, Registry.Dialogues.Remove, "d_" + Prefix);
+                Clear(Registry.RoadEncounters.Keys, Registry.RoadEncounters.Remove, "re_" + Prefix);
                 _put.Clear(); _boards.Clear(); _in = Registry.Quests;
             }
             foreach (var kv in _put.Where(kv => !g.World.Jobs.TryGetValue(kv.Key, out var now) || !ReferenceEquals(now, kv.Value)).ToList())

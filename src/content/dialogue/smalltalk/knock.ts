@@ -82,7 +82,7 @@ export const KNOCK = place('c9_mouth', {
         [`What if it knocks back?`, `She has plainly thought about very little else. "Then I'd say, 'Who is it?'" says the girl. "You've got to say that. And then I'd get your Maud."`],
       ],
       bye: [`I'll do it on the way back.`, `All right. Once.`],
-      when: [{ if: COLUMN_HERE, text: `"We're not to knock. It's in an order. The grey one read it out to us, and he said please." She looks very good, suddenly. "So we all do it on the yard tank instead. It's much louder."` }],
+      when: [{ if: COLUMN_HERE, text: `"We're not to knock. It's in an order. The grey one read it out to us, and he said please." She looks very good, suddenly. "So we all do it on the yard tank instead. It's much louder."`, then: `"I did it on the tank," she says, "and they *all* came out. The grey one dropped his pencil." She looks over at the door, and down at her knuckles. "I'm still counting you," she says. "You'll owe it three, by the time that we're let."` }],
     },
     { // a girl of ten
       open: `"Guess what I've got." Two hands, one on top of the other, and a whisker of something coming out between the thumbs. "It isn't dead. You can't look, {name}, you've got to guess."`,

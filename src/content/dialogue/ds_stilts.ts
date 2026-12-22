@@ -960,27 +960,7 @@ export const d_ds_tally: DialogueDef = {
   },
 };
 
-// ---------------------------------------------------------------- background people
-function tree(id: string, owner: string, lines: { if?: Cond; text: string }[], asks: { text: string; reply: string }[], again: string): DialogueDef {
-  const nodes: DialogueDef['nodes'] = {
-    hello: { text: lines, again, options: [...asks.map((a, i) => ({ id: `${id}.${i}`, text: a.text, next: `a${i}`, once: true })), { text: 'Take care.', exit: true }] },
-  };
-  asks.forEach((a, i) => { nodes[`a${i}`] = { text: a.reply, again: a.reply, options: [{ text: 'Thanks.', next: 'hello' }] }; });
-  return { id, owner, start: [{ node: 'hello' }], nodes };
-}
-
-export const d_ds_x_fisher = tree('d_ds_x_fisher', 'narrator', [
-  { if: { standing: { settlement: 'hamlet_shore', gte: 15 } }, text: '"It\'s you." A nod from somebody mending a float. "Mind the boards by the Greta. Rotten since the spring."' },
-  { if: { standing: { settlement: 'hamlet_shore', lte: -15 } }, text: 'They look at you, and then at the water, and go on with what they were doing.' },
-  { if: FISH_BACK, text: '"Mackerel came in clean this morning." Said as if it were the weather, which on the Stilts it is.' },
-  { text: '"Off the road?" Not unfriendly. "Mind your feet. The Gut\'s slippy when the tide\'s been over it."' },
-], [
-  { text: 'Where do I sleep?', reply: '"Hassan\'s got a cabin under the old hull over the net store, twenty. Or the Greta\'s deck, if Oona doesn\'t catch you."' },
-  { text: 'What\'s the oil?', reply: '"The Rig." They spit. "Or it isn\'t, and everybody says it is because it\'s easier. Ask Oona; she\'s the one who writes it down."' },
-  { text: 'Who\'s in charge?', reply: '"Nobody. The Book. Oona, when the Book needs a mouth." A shrug. "And the guild, when it\'s buying."' },
-], '"Something else?"');
-
 export const STILTS_DIALOGUES: DialogueDef[] = [
   d_ds_oona, d_ds_lua, d_ds_yewande, d_ds_thorne, d_ds_mateo, d_ds_paz, d_ds_rui, d_ds_mele, d_ds_tideboat, d_ds_hassan, d_ds_nets, d_ds_amara, d_ds_ade, d_ds_ishmael,
-  d_ds_dive, d_ds_tides, d_ds_book, d_ds_notice, d_ds_kai, d_ds_curlew, d_ds_loft, d_ds_ebb, d_ds_jesty, d_ds_wreck, d_ds_seawall, d_ds_tally, d_ds_x_fisher,
+  d_ds_dive, d_ds_tides, d_ds_book, d_ds_notice, d_ds_kai, d_ds_curlew, d_ds_loft, d_ds_ebb, d_ds_jesty, d_ds_wreck, d_ds_seawall, d_ds_tally,
 ];

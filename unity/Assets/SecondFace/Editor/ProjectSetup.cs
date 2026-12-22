@@ -152,6 +152,8 @@ namespace SecondFace.EditorTools
             PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
             PlayerSettings.SetGraphicsAPIs(BuildTarget.Android, new[] { GraphicsDeviceType.Vulkan, GraphicsDeviceType.OpenGLES3 });
             PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.Android, false);
+            // (without Vulkan, OpenGL ES 3.1 at the least: on 3.0 neither the interface's text nor the world's shaders can be drawn)
+            PlayerSettings.openGLRequireES31 = true;
             if (string.IsNullOrEmpty(PlayerSettings.GetApplicationIdentifier(NamedBuildTarget.Android)) || PlayerSettings.GetApplicationIdentifier(NamedBuildTarget.Android).StartsWith("com.DefaultCompany"))
                 PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, "com.secondface.game");
             EnsureIcons();

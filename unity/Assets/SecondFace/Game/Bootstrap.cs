@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using System.IO;
 using SecondFace.Core.Content;
 using SecondFace.Core.Save;
@@ -24,7 +25,9 @@ namespace SecondFace.Game
     /// </summary>
     public sealed class Bootstrap : MonoBehaviour
     {
-        public static ContentDb Content { get; private set; }
+        /// <summary>The content's files, while there is a reason to keep them: none has been found since the registry holds all the game
+        /// reads (null; the trees of them took some 200 MB for as long as the game ran).</summary>
+        public static ContentDb Content => null;
         /// <summary>What the world needs (set in the Boot scene by Second Face/Wire the Boot scene).</summary>
         public WorldAssets World;
         /// <summary>What the interface needs (set in the Boot scene by Second Face/Wire the Boot scene).</summary>
@@ -54,6 +57,7 @@ namespace SecondFace.Game
             Application.lowMemory += ShortOfMemory;
             RenderTier.Apply();   // the rendering tier by graphics API, before anything renders
             Application.targetFrameRate = 60;
+            QualityService.InSoftware();
             if (Application.isMobilePlatform) QualityService.Create(transform);   // (as the phone carries it; the settings' choice once they are read)
             if (QualityService.Instance != null) QualityService.Instance.Apply(null);
             Screen.sleepTimeout = SleepTimeout.NeverSleep;
@@ -73,40 +77,42 @@ namespace SecondFace.Game
 
         private IEnumerator Start()
         {
-            // the interface's words (the UI table is preloaded with the settings)
-            if (Strings.Available) yield return UnityEngine.Localization.Settings.LocalizationSettings.InitializationOperation;
-            Step("the words");
-            _card?.Set(Strings.Get("title.loading"));
-            var db = new ContentDb();
+            // the interface's words (the UI table is preloaded with the settings) and the content come in side by side: the words
+            // take their time in frames, the content in the disk's and a worker's
+            var words = Strings.Available ? UnityEngine.Localization.Settings.LocalizationSettings.InitializationOperation : default;
+            var reading = new List<(string name, UnityWebRequest web, System.Threading.Tasks.Task<byte[]> disk)>();
             foreach (var name in ContentDb.Registries)
             {
                 var path = Path.Combine(Application.streamingAssetsPath, "content", name + ".json");
-                string text = null;
                 // On Android StreamingAssets live inside the APK: only UnityWebRequest can read them.
-                if (path.Contains("://") || path.StartsWith("jar:"))
-                {
-                    using var req = UnityWebRequest.Get(path);
-                    yield return req.SendWebRequest();
-                    if (req.result != UnityWebRequest.Result.Success) { Fail($"{name}: {req.error}"); yield break; }
-                    text = req.downloadHandler.text;
-                }
-                else
-                {
-                    if (!File.Exists(path)) { Fail($"{name}: missing"); yield break; }
-                    text = File.ReadAllText(path);
-                }
-                db.Load(name, text);
-                _status = $"LOADING… {name}";
-                _card?.Set($"{Strings.Get("title.loading")} {name}");
+                if (path.Contains("://") || path.StartsWith("jar:")) { var req = UnityWebRequest.Get(path); req.SendWebRequest(); reading.Add((name, req, null)); }
+                else if (!File.Exists(path)) { Fail($"{name}: missing"); yield break; }
+                else reading.Add((name, null, System.Threading.Tasks.Task.Run(() => File.ReadAllBytes(path))));
             }
-            Content = db;
+            if (Strings.Available) yield return words;
+            Step("the words");
+            var db = new ContentDb();
+            for (var i = 0; i < reading.Count; i++)
+            {
+                var (name, web, disk) = reading[i];
+                _status = "LOADING…";
+                _card?.Set($"{Strings.Get("title.loading")} {i * 80 / reading.Count}%");
+                while (web != null ? !web.isDone : !disk.IsCompleted) yield return null;
+                if (web != null && web.result != UnityWebRequest.Result.Success) { Fail($"{name}: {web.error}"); yield break; }
+                if (disk is { IsFaulted: true }) { Fail($"{name}: {disk.Exception?.GetBaseException().Message}"); yield break; }
+                db.Load(name, web != null ? web.downloadHandler.data : disk.Result);
+                web?.Dispose();
+            }
             Step("the content read");
-            try { Registry.Load(db); }   // the typed registries the rules read (conversations, people, quests)
-            catch (System.Exception e) { Debug.LogError($"Bootstrap: the content registries did not load: {e.Message}"); }
+            // the typed registries the rules read (people, quests, where each conversation stands), made by a worker: the card moves on
+            _card?.Set($"{Strings.Get("title.loading")} 80%");
+            var typing = System.Threading.Tasks.Task.Run(() => Registry.Load(db));
+            while (!typing.IsCompleted) yield return null;
+            if (typing.IsFaulted) Debug.LogError($"Bootstrap: the content registries did not load: {typing.Exception?.GetBaseException()}");
             Step("the registries");
-            var loaded = $"{db.Count("maps")} places · {db.Count("npcs")} people · {db.Count("dialogues")} conversations · {db.Count("quests")} quests · {db.Count("items")} items\n{Screen.width}×{Screen.height} {SystemInfo.graphicsDeviceType} · {SystemInfo.deviceModel}";
-            _status = "THE SECOND FACE\n" + loaded;
-            _card?.Set(Strings.Get("title.raising"), loaded);
+            Debug.Log($"Bootstrap: {Registry.Maps.Count} places, {Registry.Npcs.Count} people, {Registry.Dialogues.Count} conversations, {Registry.Quests.Count} quests, {Registry.Items.Count} items; {Screen.width}×{Screen.height} {SystemInfo.graphicsDeviceType} · {SystemInfo.deviceModel}");
+            _status = "THE SECOND FACE";
+            _card?.Set(Strings.Get("title.raising"));
             Session = MakeSession != null ? MakeSession() : Session.OnDevice();
             if (MakeSession == null) Troubles.Begin(Path.Combine(Application.persistentDataPath, "record"));
             Apply(Session.Settings);
@@ -180,6 +186,7 @@ namespace SecondFace.Game
             overlay.Button = ToggleTour;
             if (UI == null) { Walkabout.Begin(null); yield break; }   // no interface: straight into a new game
             _card?.Close();
+            BeginView();
             OpenTitle();
             Step("the title");
             Debug.Log($"Bootstrap: started in {_steps.ElapsedMilliseconds} ms: {_took}");
@@ -210,6 +217,20 @@ namespace SecondFace.Game
 
         // --- the game: begun, saved, loaded, left ----------------------------------------------------------------
 
+        /// <summary>What stands behind the title at the start: the place the player goes on from.</summary>
+        private TitleView _view;
+        private void BeginView()
+        {
+            var latest = Session?.Latest();
+            _view = gameObject.AddComponent<TitleView>();
+            _view.Stage = Stage;
+            _view.Built = Walkabout.Built;
+            _view.Wanted = () => Walkabout != null && !Walkabout.Begun && Tour == null;
+            _view.Place = latest != null && !string.IsNullOrEmpty(latest.LocationId) ? latest.LocationId : Play.Walkabout.StartAt;
+            if (latest != null) _view.Hour = Core.State.Clock.HourOf(latest.Minutes);
+        }
+        private void EndView() { if (_view != null) _view.End(); _view = null; }
+
         /// <summary>The title over the world coming in (what is open goes).</summary>
         public TitleScreen OpenTitle()
         {
@@ -220,7 +241,8 @@ namespace SecondFace.Game
             {
                 Latest = latest,
                 AnySave = latest != null,
-                Status = () => Stage == null || Stage.Raised ? null : (Stage.Status ?? Strings.Get("title.raising")),
+                Status = () => Stage == null || Stage.Status == null ? null : Stage.Status.Length > 0 ? Stage.Status : Strings.Get("title.raising"),
+                View = () => _view == null || _view.In,
                 Continue = () => { if (latest != null) Load(latest.Slot); },
                 NewGame = () => OpenCreation(),
                 Load = () => OpenSaves(false),
@@ -256,6 +278,7 @@ namespace SecondFace.Game
             if (Walkabout == null) return;
             _step = "a game begun";
             _over = false;
+            EndView();
             Walkabout.Drop();   // (the last game's queue first: a conversation closed for the load asks for nothing)
             UI?.CloseAll();
             Title = null;
@@ -544,6 +567,7 @@ namespace SecondFace.Game
             if (Stage == null || !Stage.Raised) return;
             if (Tour == null)
             {
+                EndView();
                 Walkabout.Pause(true);
                 Tour = gameObject.AddComponent<MeasureTour>();
                 Tour.Stage = Stage;
@@ -875,7 +899,7 @@ namespace SecondFace.Game
             UpdateHud();
             // the card stays over the world while a game's ground comes in
             if (_card == null || !_card.IsOpen || !_awaitingSetDown || Stage == null) return;
-            _card.Set((Stage.Status ?? Strings.Get("title.setting_down")).ToUpperInvariant());
+            _card.Set((string.IsNullOrEmpty(Stage.Status) ? Strings.Get("title.setting_down") : Stage.Status).ToUpperInvariant());
         }
 
         private GUIStyle _style;
