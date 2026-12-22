@@ -26,6 +26,7 @@ namespace SecondFace.Game.People
             public NativeArray<float3> PushAt, KeptP, KeptN;
             public NativeArray<float4> KeptRot;
             public NativeArray<HeldReq> Held;   // (3a)
+            public NativeArray<float> RT;   // TEMP rise
             public int SlotLen;
             public Transform[] Bones;        // the rig's transforms (the upper arms' parents, then each side's subtree)
             public int[] SkelOfRig;          // each rig bone's index among the body renderer's bones (-1: none)
@@ -44,6 +45,7 @@ namespace SecondFace.Game.People
                 if (Named.IsCreated) Named.Dispose(); if (Ranges.IsCreated) Ranges.Dispose(); if (OutF.IsCreated) OutF.Dispose();
                 if (OutI.IsCreated) OutI.Dispose(); if (PushAt.IsCreated) PushAt.Dispose(); if (KeptP.IsCreated) KeptP.Dispose();
                 if (KeptN.IsCreated) KeptN.Dispose(); if (KeptRot.IsCreated) KeptRot.Dispose(); if (Held.IsCreated) Held.Dispose();
+                if (RT.IsCreated) RT.Dispose();   // TEMP rise
             }
             public void DisposeProfile()
             {
@@ -68,6 +70,7 @@ namespace SecondFace.Game.People
         internal void NoteFallback(string why)
         {
             FallbackWhy = why;
+            RiseSkip(why);   // TEMP rise
             Fallbacks[why] = Fallbacks.TryGetValue(why, out var n) ? n + 1 : 1;
         }
 
@@ -76,7 +79,7 @@ namespace SecondFace.Game.People
         /// and whether it is the first frame drawn again (every eased state at its target).</summary>
         internal bool DrawnNow()
         {
-            if (!Drawn.Written(_animator)) return false;
+            if (!Drawn.Written(_animator)) { RiseSkip("the Animator wrote no bones"); return false; }   // TEMP rise (the skip's record)
             _again = Drawn.Again(_animator);
             return true;
         }
@@ -119,6 +122,7 @@ namespace SecondFace.Game.People
             d.KeptP = new NativeArray<float3>(5 * d.SlotLen, Allocator.Persistent); d.KeptN = new NativeArray<float3>(5 * d.SlotLen, Allocator.Persistent);
             d.KeptRot = new NativeArray<float4>(10, Allocator.Persistent);
             d.Held = new NativeArray<HeldReq>(5, Allocator.Persistent);
+            d.RT = new NativeArray<float>(1 + K.TRW * K.TRMax, Allocator.Persistent);   // TEMP rise
             _job = d;
             return d;
         }
@@ -273,6 +277,7 @@ namespace SecondFace.Game.People
         /// <summary>The frame's inputs (what Striding, Resting, Flank and the sections read) and the rig's bones as they stand.</summary>
         private void Gather(JobData d)
         {
+            _gettingUp = GettingUp();
             if (_gestureLayer == -2 && _animator.runtimeAnimatorController != null)
             {
                 _gestureLayer = _animator.GetLayerIndex(Ambient.GestureLayer);
@@ -291,7 +296,7 @@ namespace SecondFace.Game.People
                 Hips = hipsB != null ? F(hipsB.position) : float3.zero, Neck = neck != null ? F(neck.position) : float3.zero, HasNeck = neck != null && hipsB != null ? 1 : 0,
                 TL = _tl != null ? F(_tl.position) : float3.zero, KL = _kl != null ? F(_kl.position) : float3.zero, HasLegsL = _tl != null && _kl != null ? 1 : 0,
                 TR = _tr != null ? F(_tr.position) : float3.zero, KR = _kr != null ? F(_kr.position) : float3.zero, HasLegsR = _tr != null && _kr != null ? 1 : 0,
-                Holding = Holding ? 1 : 0,
+                Holding = Holding ? 1 : 0, GetUp = _gettingUp ? 1 : 0,
                 Gesture = _gestureLayer >= 0 && _animator.GetLayerWeight(_gestureLayer) > 0.05f ? 1 : 0,
                 Moving = _hasSpeed && _animator.GetFloat(SpeedId) > 0.1f ? 1 : 0,
                 Halted = _plant != null && _plant.Halted ? 1 : 0,
@@ -340,9 +345,10 @@ namespace SecondFace.Game.People
                 Kernel = new K
                 {
                     S = SettingsNow(), StateIO = d.State, In = d.In, Sk = sk, Rig = d.Rig, Named = d.Named, Ranges = d.Ranges,
-                    OutF = d.OutF, OutI = d.OutI, OutPushAt = d.PushAt, KeptP = d.KeptP, KeptN = d.KeptN, KeptRot = d.KeptRot, SlotLen = d.SlotLen, Held = d.Held,
+                    OutF = d.OutF, OutI = d.OutI, OutPushAt = d.PushAt, KeptP = d.KeptP, KeptN = d.KeptN, KeptRot = d.KeptRot, SlotLen = d.SlotLen, Held = d.Held, RT = d.RT,
                 },
             };
+            RiseIn(d, job.Kernel);   // TEMP rise
             return true;
         }
 
@@ -353,6 +359,7 @@ namespace SecondFace.Game.People
             var d = _used;
             _used = null;
             if (d == null) return;
+            RiseOut(d);   // TEMP rise
             foreach (var n in ArmBones)
             {
                 var i = d.Named[n];
@@ -372,6 +379,70 @@ namespace SecondFace.Game.People
             if (wl < 0f) return;
             if (_skin != null) { _skin.FlankL = wl; _skin.FlankR = wr; }
             FlankShapes(wl, wr);
+        }
+
+        // ---------------------------------------------------------------- TEMP rise (m3feet 2026-12-22; put back by the chain): the dump's records of the job
+        private bool _riseOnce;
+        private static void Raw<T>(System.IO.BinaryWriter b, NativeArray<T> a) where T : struct
+        {
+            var size = Unity.Collections.LowLevel.Unsafe.UnsafeUtility.SizeOf<T>();
+            b.Write(a.Length); b.Write(size);
+            if (a.Length > 0) b.Write(a.Reinterpret<byte>(size).ToArray());
+        }
+        private void RiseSkip(string why)
+        {
+            if (!RiseDump.On) return;
+            var who = RiseDump.Who(transform);
+            if (!RiseDump.In(who)) return;
+            RiseDump.Rec().Write(why); RiseDump.Put("SKIP", who);
+        }
+        private void RiseIn(JobData d, K k)
+        {
+            if (!RiseDump.On) return;
+            var who = RiseDump.Who(transform);
+            if (!RiseDump.In(who)) return;
+            var s = k.Sk;
+            if (!_riseOnce)
+            {
+                _riseOnce = true;
+                var o = RiseDump.Rec();
+                var set = new NativeArray<Settings>(1, Allocator.Temp); set[0] = k.S; Raw(o, set); set.Dispose();
+                Raw(o, d.Named); Raw(o, d.Ranges); o.Write(d.SlotLen);
+                o.Write(d.Bones.Length); foreach (var t in d.Bones) o.Write(t != null ? t.name : "");
+                o.Write(d.Skel.Length); foreach (var t in d.Skel) o.Write(t != null ? t.name : "");
+                // (every array the skin's reckonings read, so that the step can be run again outside Unity on the frames' records)
+                foreach (var i in new[] { s.N, s.Body, s.HasW1, s.HasX, s.HasFlank, s.Drawn, s.KMax, s.Clock[2] }) o.Write(i);
+                Raw(o, s.P0); Raw(o, s.P1); Raw(o, s.N0); Raw(o, s.N1); Raw(o, s.XP); Raw(o, s.XNo); Raw(o, s.XD); Raw(o, s.D0); Raw(o, s.D1);
+                Raw(o, s.W); Raw(o, s.W1); Raw(o, s.XW); Raw(o, s.Off); Raw(o, s.Spacing); Raw(o, s.B0); Raw(o, s.B1); Raw(o, s.XN); Raw(o, s.XB); Raw(o, s.Flank); Raw(o, s.Flags);
+                Raw(o, s.Start); Raw(o, s.UsedBones); Raw(o, s.DBones); Raw(o, s.DBind);
+                Raw(o, s.dPos); Raw(o, s.dDelta); Raw(o, s.dB); Raw(o, s.dW); Raw(o, s.dK); Raw(o, s.dWeld); Raw(o, s.dFanStart); Raw(o, s.dFan);
+                Raw(o, s.hLeft); Raw(o, s.hRight); Raw(o, s.hStart); Raw(o, s.hCount); Raw(o, s.hOrder); Raw(o, s.dFl); Raw(o, s.dFlip); Raw(o, s.dTri); Raw(o, s.dOff);
+                o.Write(s.dq.Length); o.Write(s.dM.Length); o.Write(s.hLo.Length);
+                RiseDump.Put("ONCE", who);
+            }
+            var b = RiseDump.Rec();
+            Raw(b, d.State); Raw(b, d.In); Raw(b, d.Rig); Raw(b, d.Held);
+            RiseDump.V(b, (Vector3)s.Hips); RiseDump.V(b, (Vector3)s.Right3); b.Write(s.Carrying); b.Write(s.FlankL); b.Write(s.FlankR);
+            b.Write(s.Clock[0]); b.Write(s.Clock[2]);
+            Raw(b, d.OutF); Raw(b, d.OutI); Raw(b, d.PushAt);
+            // (the clothes' offsets do not change in a rise: their sums, so that the replay sees it if they did)
+            double so = 0; for (var i = 0; i < s.N; i++) so += s.Off[i] * (1 + i % 7); double sd = 0; for (var i = 0; i < s.dOff.Length; i++) sd += s.dOff[i] * (1 + i % 7);
+            b.Write(so); b.Write(sd);
+            Raw(b, s.M);
+            RiseDump.Put("CLIN", who);
+        }
+        private void RiseOut(JobData d)
+        {
+            if (!RiseDump.On || !d.RT.IsCreated) return;
+            var who = RiseDump.Who(transform);
+            if (!RiseDump.In(who)) return;
+            var b = RiseDump.Rec();
+            Raw(b, d.State);
+            foreach (var n in ArmBones) { var i = d.Named[n]; var q = i < 0 ? new float4(0f, 0f, 0f, 1f) : d.Rig[i].LR; b.Write(q.x); b.Write(q.y); b.Write(q.z); b.Write(q.w); }
+            Raw(b, d.OutF); Raw(b, d.OutI);
+            var c = (int)d.RT[0] * K.TRW; b.Write((int)d.RT[0]); b.Write(K.TRW);
+            for (var i = 0; i < c; i++) b.Write(d.RT[1 + i]);
+            RiseDump.Put("CLOT", who);
         }
 
         private Settings SettingsNow() => new()

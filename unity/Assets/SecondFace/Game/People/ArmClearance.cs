@@ -205,10 +205,29 @@ namespace SecondFace.Game.People
         /// only kept out of the body.</summary>
         [System.NonSerialized] public bool Holding;
 
+        /// <summary>Getting up from the ground: the ragdoll's blend from the lying pose writes the pose this frame (set and cleared by
+        /// Ragdoll.cs). The blend carries the arms through the body and draws the elbow off the arm's own length, so for these frames
+        /// alone the arm's points are the gate's own, chosen in the neutral pose, and its joints are turned for every contact at once
+        /// (<see cref="JointClear"/>); neither at rest nor striding. Kept on past the blend's end for as long as the turn it left on the
+        /// arms takes to be let go at <see cref="Release"/> (at most 2 s; handed over at once, the push turned a carried 40 degrees onto a
+        /// new contact's axis in one frame).</summary>
+        [System.NonSerialized] public bool GetUp;
+        // TEMP crouch5 (m3feet 2026-12-22, branch wip/pick-crouch5 only): the same rule, asked for by the fighter
+        [System.NonSerialized] public bool FromCover;
+        private float _getUpLeft;   // (0 off, -1 the blend runs, else the seconds left of its turn's release)
+        private bool _gettingUp;    // (this frame: GettingUp)
+        private bool GettingUp()
+        {
+            if (GetUp || FromCover) _getUpLeft = -1f;
+            else if (_getUpLeft < 0f) _getUpLeft = Mathf.Max(_angleL, _angleR) / Mathf.Max(1f, Release);
+            else if (_getUpLeft > 0f) _getUpLeft = Mathf.Max(0f, _getUpLeft - Time.deltaTime);
+            return _getUpLeft != 0f;
+        }
+
         /// <summary>Walking or running, or stopping from it in the last 0.8 s, and not gesturing.</summary>
         private bool Striding()
         {
-            if (Holding) return false;
+            if (Holding || _gettingUp) return false;
             if (_gestureLayer >= 0 && _animator.GetLayerWeight(_gestureLayer) > 0.05f) return false;
             if (_hasSpeed && _animator.GetFloat(SpeedId) > 0.1f) _movedAt = _clock;
             return _clock - _movedAt < 0.8f;
@@ -217,7 +236,7 @@ namespace SecondFace.Game.People
         /// <summary>Standing still and not gesturing (the arms hang).</summary>
         private bool Resting()
         {
-            if (Holding || _animator.runtimeAnimatorController == null) return false;
+            if (Holding || _gettingUp || _animator.runtimeAnimatorController == null) return false;
             if (_gestureLayer == -2)
             {
                 _gestureLayer = _animator.GetLayerIndex(Ambient.GestureLayer);
@@ -330,6 +349,7 @@ namespace SecondFace.Game.People
             if (!Ready) return;
             _t0 = System.Diagnostics.Stopwatch.GetTimestamp();
             _clock += Time.deltaTime;
+            _gettingUp = GettingUp();
             Flank();
             Mark(0);
             var dt = Time.deltaTime > 0f ? Time.deltaTime : Time.unscaledDeltaTime;
@@ -1095,13 +1115,14 @@ namespace SecondFace.Game.People
         {
             var lowerArm = first == BodySkin.Part.UpperArmL ? _ll : _rl;
             var shoulder = upper.position; var elbowAt = lowerArm != null ? lowerArm.position : shoulder;
-            var upperLen2 = (elbowAt - shoulder).sqrMagnitude; var forearm = _skin.Begin(first + 1);
+            var upperLen2 = (elbowAt - shoulder).sqrMagnitude; var forearm = _skin.Begin(first + 1); var flags = _gettingUp ? _skin.Native().Flags : default;
             int from = _skin.Begin(first), to = _skin.End(first + 2);
             _skin.DepthRange(from, to);
             var deep = 0f;
             for (var i = from; i < to; i++)
             {
-                if (i < forearm && Vector3.Dot(_skin.P[i] - shoulder, elbowAt - shoulder) < 0.65f * upperLen2) continue;
+                // (in the get-up's blend the elbow is not where the arm's length has it: the gate's own points, chosen in the neutral pose)
+                if (i < forearm && (_gettingUp ? (flags[i] & BodySkin.ArmLowFlag) == 0 : Vector3.Dot(_skin.P[i] - shoulder, elbowAt - shoulder) < 0.65f * upperLen2)) continue;
                 if (_skin.Got(i, out var d, out _) && d > deep) deep = d;
             }
             return deep;
@@ -1350,6 +1371,59 @@ namespace SecondFace.Game.People
             forward = nf; inward = ni; twist = nt; carry = nc;
         }
 
+        /// <summary>The get-up (<see cref="GetUp"/>): the least turn of the arm's own joints, the shoulder's three ways and the elbow's bend,
+        /// that takes every arm point past its margin out of the body: each round the contacts as read now, linearised, solved together
+        /// for the least turn (their multipliers by projected Gauss-Seidel), applied, and read again; the least deep round kept. A push for
+        /// the deepest point alone turned a forearm folded over the chest 40-60 degrees about the shoulder and put the next point in.
+        /// <paramref name="fore"/>: the forearm's direction in its bone's frame (elbow to wrist).</summary>
+        private void JointClear(Transform upper, Transform lower, BodySkin.Part first, Vector3 fore)
+        {
+            var forearm = _skin.Begin(first + 1); int from = _skin.Begin(first), to = _skin.End(first + 2);
+            var flags = _skin.Native().Flags;
+            var least = InDepth(upper, first); Keep(upper, lower, from, to, 4);
+            for (var round = 0; round < JointRounds; round++)
+            {
+                if (round > 0) { var now0 = InDepth(upper, first); if (now0 < least) { least = now0; Keep(upper, lower, from, to, 4); } }
+                var shoulder = upper.position; var elbow = lower.position;
+                var bend = Vector3.Cross((elbow - shoulder).normalized, (lower.rotation * fore).normalized);
+                var hinge = bend.sqrMagnitude > 1e-4f ? bend.normalized : Vector3.zero;
+                var count = 0;
+                _skin.DepthRange(from, to);
+                for (var i = from; i < to; i++)
+                {
+                    if (i < forearm && (flags[i] & BodySkin.ArmLowFlag) == 0) continue;
+                    if (!_skin.Got(i, out var d, out var n)) continue;
+                    var b = d + SkinMargin + MoveMargin;
+                    if (b <= 0f) continue;
+                    var w = Vector3.Cross(_skin.P[i] - shoulder, n); var e = i >= forearm ? Vector3.Dot(hinge, Vector3.Cross(_skin.P[i] - elbow, n)) : 0f;
+                    var c2 = w.sqrMagnitude + e * e;
+                    if (c2 < 1e-6f || count >= JointMost) continue;
+                    JointArm[count] = w; JointIn[count] = b; JointFlex[count] = e; JointSq[count] = c2; JointLam[count++] = 0f;
+                }
+                if (count == 0) return;
+                // (the elbow bent no further than the gate allows in the crouch and on the way up, HumanMotionGateTests A2 141.5, or than it is already: one more line of the same solve, idle until reached)
+                var bent = Vector3.Angle(elbow - shoulder, lower.rotation * fore);
+                if (hinge != Vector3.zero && count < JointMost) { JointArm[count] = Vector3.zero; JointIn[count] = -Mathf.Max(0f, JointBent - bent) * Mathf.Deg2Rad; JointFlex[count] = -1f; JointSq[count] = 1f; JointLam[count++] = 0f; }
+                var turn = Vector3.zero; var flex = 0f;
+                for (var sweep = 0; sweep < 60; sweep++)
+                    for (var j = 0; j < count; j++)
+                    {
+                        var was = JointLam[j];
+                        var now = Mathf.Max(0f, was + (JointIn[j] - Vector3.Dot(JointArm[j], turn) - JointFlex[j] * flex) / JointSq[j]);
+                        if (now == was) continue;
+                        JointLam[j] = now; turn += JointArm[j] * (now - was); flex += JointFlex[j] * (now - was);
+                    }
+                // (the linear reckoning holds for a small turn: at most half a radian a round; the hinge goes with the upper arm)
+                var big = Mathf.Max(turn.magnitude, Mathf.Abs(flex)); var k = big > 0.5f ? 0.5f / big : 1f; var deg = turn.magnitude * k * Mathf.Rad2Deg;
+                TurnArm(upper, first, deg, turn);
+                TurnForearm(lower, first, flex * k * Mathf.Rad2Deg, Quaternion.AngleAxis(deg, turn.normalized) * hinge);
+            }
+            if (InDepth(upper, first) > least) Back(upper, lower, from, to, 4);
+        }
+        private const int JointRounds = 8, JointMost = 511; private const float JointBent = 141.5f;   // (as many as the job's lists hold)
+        private static readonly Vector3[] JointArm = new Vector3[JointMost];
+        private static readonly float[] JointIn = new float[JointMost], JointFlex = new float[JointMost], JointSq = new float[JointMost], JointLam = new float[JointMost];
+
         /// <summary>With the body's skin: the upper arm turned at the shoulder just enough to bring the deepest point of
         /// the arm (the lower upper arm, the forearm, the hand and fingers) <see cref="SkinMargin"/> out of the body or its
         /// clothes, then again for what is left (twice); the turn comes at once and goes at <see cref="Release"/>° a second.</summary>
@@ -1458,6 +1532,27 @@ namespace SecondFace.Game.People
                 if (Mathf.Abs(inN - inO) > 0.001f ? inN < inO : endN <= endO) { Back(upper, lower, from, to, 3); ang = angN; ax = axN; pushed = pushedN; _needFirst = nfN; _firstDepth = fdN; forUpper = fuN; }
                 else Back(upper, lower, from, to, 4);
                 if (TraceStages) StrideEndDeg[left ? 0 : 1] = endO - endN;
+            }
+            else if (_gettingUp && lower != null && handT != null && _restW < 0.01f)
+            {
+                // the get-up: the push carried from the last frame let go about its own axis, then the arm's joints turned for
+                // every contact at once, from the pose itself where the carried push led it wrong, the less deep of the two kept
+                var was = upper.rotation; int from = _skin.Begin(first), to = _skin.End(first + 2);
+                Keep(upper, lower, from, to, 2);
+                ang = Mathf.MoveTowards(ang, 0f, Ease(Release * dt));
+                if (ang > 0.01f) TurnArm(upper, first, ang, ax);
+                var fore = Quaternion.Inverse(lower.rotation) * (handT.position - lower.position);
+                JointClear(upper, lower, first, fore);
+                var inW = InDepth(upper, first);
+                if (inW > OutRetryIn && ang > 0.01f)
+                {
+                    Keep(upper, lower, from, to, 3); Back(upper, lower, from, to, 2);
+                    JointClear(upper, lower, first, fore);
+                    if (InDepth(upper, first) + 0.001f >= inW) Back(upper, lower, from, to, 3);
+                }
+                (upper.rotation * Quaternion.Inverse(was)).ToAngleAxis(out ang, out ax);
+                if (ang > 180f) { ang = 360f - ang; ax = -ax; }
+                pushed = ang;
             }
             else if (OutRetry && need > 0f && lower != null && _restW < 0.01f)
             {
@@ -1643,7 +1738,10 @@ namespace SecondFace.Game.People
             {
                 var (n, ax) = SkinNeedAbout(lower.position, _skin.Begin(first + 1), _skin.End(first + 2), first);
                 if (n <= 0.01f) return;
+                // (getting up, the elbow's turn is kept only where the arm is not deeper for it)
+                var upper = first == BodySkin.Part.UpperArmL ? _lu : _ru; var in0 = _gettingUp ? InDepth(upper, first) : 0f;
                 TurnForearm(lower, first, Mathf.Min(n, MoveElbowMax), ax);
+                if (_gettingUp && InDepth(upper, first) > in0 + 0.001f) { TurnForearm(lower, first, -Mathf.Min(n, MoveElbowMax), ax); return; }
             }
         }
 
@@ -1713,6 +1811,7 @@ namespace SecondFace.Game.People
             // 2026-11-16)
             var upperLen = (elbowAt - shoulder).magnitude;
             var striding = _restW < 0.01f && Striding();
+            var flags = _gettingUp ? _skin.Native().Flags : default;
             _skin.DepthRange(from, to);
             for (var i = from; i < to; i++)
             {
@@ -1729,7 +1828,7 @@ namespace SecondFace.Game.People
                 // elbow from 0.65: by the distance to the elbow joint, the surface's own 4-5 cm off the bone counted, a point the
                 // gate holds in the third by the elbow was given the chest's contact, and an arm 1.6 cm into the chest stood
                 // unmoved, C1, Construction_Male_02 idle1, 2026-11-18)
-                var high = i < forearm && Vector3.Dot(p - shoulder, elbowAt - shoulder) < 0.65f * upperLen * upperLen;
+                var high = i < forearm && (_gettingUp ? (flags[i] & BodySkin.ArmLowFlag) == 0 : Vector3.Dot(p - shoulder, elbowAt - shoulder) < 0.65f * upperLen * upperLen);
                 // moving, the upper arm above its third by the elbow swings along the chest's side, the contact C1 leaves out
                 // (both soft tissues take it): never a reason to swing the arm out (on two broad men a point 6 cm in at the
                 // armpit turned the walking left arm 16-20° out, W3 39.8-44.6, 2026-11-18)
