@@ -1850,6 +1850,70 @@
 .sf-combat__action--armed { background-color: rgba(161, 64, 42, 0.92); border-width: 3px; border-color: #FFB13B; }
 .sf-combat__action--armed:enabled:hover { background-color: rgba(181, 80, 47, 0.95); }
 
+/* the implants (C8): their button beside the actions, only for whoever has one to use; the panel of them over it; the Drift on the plate */
+.sf-combat__bionics { position: absolute; right: 480px; bottom: 20px; margin: 0; border-bottom-width: 3px; border-color: #59D9FF; }
+.sf-combat__bionics .sf-icon { color: #59D9FF; }
+.sf-combat__bionics-panel {
+    position: absolute;
+    right: 480px;
+    bottom: 132px;
+    width: 540px;
+    max-height: 480px;
+    padding: 8px 10px 0 10px;
+    border-left-width: 4px;
+    border-color: #59D9FF;
+}
+.sf-combat__bionic {
+    flex-direction: row;
+    align-items: center;
+    min-height: 84px;
+    margin: 0 0 8px 0;
+    padding: 6px 12px 8px 12px;
+    border-width: 0;
+    border-radius: 6px;
+    background-color: rgba(48, 42, 36, 0.92);
+    color: var(--plate-text);
+}
+.sf-combat__bionic:enabled:hover { background-color: rgba(62, 54, 46, 0.96); }
+.sf-combat__bionic:enabled:active { background-color: rgba(8, 7, 6, 0.95); }
+.sf-combat__bionic:enabled:focus { border-width: 3px; border-color: var(--ochre); }
+.sf-combat__bionic:disabled { opacity: 0.62; }
+.sf-combat__bionic .sf-icon { color: #59D9FF; flex-shrink: 0; }
+.sf-combat__bionic-text { flex-grow: 1; flex-shrink: 1; margin-left: 12px; }
+.sf-combat__bionic-head { flex-direction: row; align-items: center; flex-wrap: wrap; }
+.sf-combat__bionic-name { -unity-font-definition: url("../Fonts/Barlow-SemiBold.asset"); font-size: var(--fs-22); color: var(--plate-text); margin-right: 12px; }
+.sf-combat__bionic-cost { -unity-font-definition: url("../Fonts/Barlow-SemiBold.asset"); font-size: var(--fs-18); color: #E0A645; margin-right: 12px; }
+.sf-combat__bionic-risk { font-size: var(--fs-18); color: var(--plate-dim); }
+.sf-combat__bionic-risk--on { -unity-font-definition: url("../Fonts/Barlow-SemiBold.asset"); color: #FF8A70; }
+.sf-combat__bionic-risk--why { color: #F2C14E; }
+.sf-combat__bionic-does { font-size: var(--fs-18); margin-top: 2px; color: var(--plate-dim); white-space: normal; -unity-text-align: upper-left; }
+.sf-combat__drift { font-size: var(--fs-18); color: var(--plate-dim); }
+.sf-combat__drift--near { color: #F2C14E; }
+.sf-combat__drift--on { -unity-font-definition: url("../Fonts/Barlow-SemiBold.asset"); color: #FF8A70; }
+.sf-combat__mark--heat { color: #FF8434; }
+
+/* threats out of view (B12): a mark at the edge toward each, its point turned to them */
+.sf-combat__edge {
+    position: absolute;
+    width: 64px;
+    height: 64px;
+    margin: 0;
+    padding: 0;
+    align-items: center;
+    justify-content: center;
+    border-width: 2px;
+    border-radius: 32px;
+    border-color: #F2C14E;
+    background-color: rgba(20, 17, 14, 0.9);
+    color: var(--plate-text);
+}
+.sf-combat__edge:enabled:active { background-color: rgba(48, 42, 36, 0.96); }
+.sf-combat__edge--watching { border-color: #E06A50; }
+.sf-combat__edge-arrow { position: absolute; left: -10px; top: -10px; color: #F2C14E; }
+.sf-combat__edge--watching .sf-combat__edge-arrow { color: #E06A50; }
+.sf-combat__edge-icon { color: var(--plate-text); }
+.sf-combat__edge-name { font-size: var(--fs-16); margin-top: -2px; color: var(--plate-text); -unity-text-align: middle-center; }
+
 /* a banner as a turn begins; the fight's end in words (B11) */
 .sf-combat__banner {
     position: absolute;
