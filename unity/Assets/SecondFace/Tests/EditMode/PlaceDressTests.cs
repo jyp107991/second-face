@@ -34,7 +34,7 @@ namespace SecondFace.Tests
         {
             var map = Registry.Maps[id];
             var walk = PlaceWorks.Walk(map, out var plan, out var city, out var country, Region(id), _layout);
-            return (new PlaceDress(map, plan, walk, city, country, PlaceWorks.Ruins(_layout).Any(p => _layout.Places[p].Map == id)), plan, walk);
+            return (PlaceDress.Of(map, plan, walk, city, country, PlaceWorks.Ruins(_layout).Any(p => _layout.Places[p].Map == id)), plan, walk);
         }
 
         [Test]
@@ -58,6 +58,24 @@ namespace SecondFace.Tests
                 if (b < a * 0.86f) wrong.Add($"{id}: {a:0} m² could be walked, {b:0} still can");
             }
             Assert.That(wrong, Is.Empty);
+        }
+
+        /// <summary>From wherever a person of the story stands, by day or night, to the nearest door, and between those a fight of the
+        /// story has in it, nothing put down makes the way longer by more than a fifth (ruled 2026-12-22; <see cref="PlaceErrands"/>): asked
+        /// of the walk as it is built again round everything, with the outlines the NavMesh is given.</summary>
+        [Test]
+        public void NothingPutDownMakesAWayLongerByAFifth()
+        {
+            var wrong = new List<string>(); int ways = 0, fights = 0, again = 0;
+            foreach (var (id, (dress, plan, bare)) in Made)
+            {
+                var errands = new PlaceErrands(Registry.Maps[id], plan, bare); ways += errands.All.Count; if (errands.Fighters.Count > 0) fights++; if (dress.LaidOutAgain > 0) again++;
+                if (errands.All.Count == 0) continue;
+                var after = PlaceWorks.Walk(Registry.Maps[id], out _, Region(id), _layout, dress.Solids);
+                foreach (var (way, now) in errands.Broken(k => after.ZoneAt(k) == 0)) wrong.Add($"{id}: {way.From} to {way.To}: {way.Bare:0.0} m, {now:0.0} m with things about");
+            }
+            TestContext.WriteLine($"PlaceDressTests: {ways} ways, {fights} maps with a fight, {again} maps laid out again for them");
+            Assert.That(ways, Is.GreaterThan(1000)); Assert.That(fights, Is.GreaterThan(20)); Assert.That(wrong, Is.Empty, string.Join("; ", wrong.Take(20)));
         }
 
         /// <summary>Whoever the content stages stays where it puts them at every hour, and the rest come to their posts: the floor they

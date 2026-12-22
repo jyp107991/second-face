@@ -13,12 +13,13 @@ namespace SecondFace.Core.World
     public sealed partial class PlaceDress
     {
         /// <summary>A group's parts as "kind|or another@x,z,turn": metres from its middle, its front to −z. A mark (m_…) lies under
-        /// the rest; a canopy stands over them on its poles.</summary>
+        /// the rest; a canopy stands over them on its poles. No row of them in the open is longer than a
+        /// person cares to walk round: side by side they are joined into one wall, so what does not go under the cloth stands off by a person's width.</summary>
         private static readonly Dictionary<string, string> Layouts = new()
         {
-            ["repair"] = "workbench@-0.1,1.4 locker|shelf@1.5,1.5 drum@-1.45,1.4 genset|wheelset|handcart@-0.5,-0.6,14 tools@1.2,-0.45,-8 tyres@-2.1,0.45 planks@2.35,0.2,90 stool@0.7,0.7 canopy@-0.1,0.95 m_oil@-0.4,-0.6",
-            ["salvage"] = "workbench@-0.6,1.35 scrap@1.6,1.1 drums@-2.2,1.2 tyres@-2.35,0 tools@0.2,-0.4,8 genset@-1.0,-0.7,-12 jerrycans@2.4,-0.3,90 crate@1.3,-0.7,90 canopy@-0.6,0.95 m_oil@-0.4,-0.6 m_oil@1.4,0.8",
-            ["bench_city"] = "workbench@-0.9,1.3 monitors@1.1,1.2 cartons@-0.4,-0.5 crate_open@-1.9,0.1,90 crate_open@-1.9,-0.7,90 stool@-0.8,0.6 cable@1.0,0.2 bottle_crate@2.2,0.3 canopy@-0.8,0.9 m_oil@-0.2,0",
+            ["repair"] = "workbench@-0.1,1.4 locker|shelf@1.25,0.5,90 drum@-1.3,0.65 genset|wheelset|handcart@-0.55,-0.75,14 tools@1.5,-0.95,-8 tyres@-1.8,-1.05 planks@2.5,1.0,90 stool@0.3,0.65 canopy@-0.1,0.95 m_oil@-0.4,-0.6",
+            ["salvage"] = "workbench@-0.6,1.35 scrap@2.35,1.1 drums@-1.9,0.4,90 tyres@2.75,-0.25 tools@0.2,-0.4,8 genset@-1.0,-0.75,-12 jerrycans@-2.2,-0.7,90 crate@1.3,-0.7,90 canopy@-0.6,0.95 m_oil@-0.4,-0.6 m_oil@1.4,0.8",
+            ["bench_city"] = "workbench@-0.9,1.3 monitors@1.1,1.2 cartons@-0.4,-0.5 crate_open@-1.9,0.1,90 crate_open@-1.9,-0.7,90 stool@-0.8,0.6 cable@1.0,0.2 bottle_crate@1.35,0.3 canopy@-0.8,0.9 m_oil@-0.2,0",
             ["cook"] = "cook@-1.3,1.05 crate@0.75,1.3 sacks@-2.4,0.9,90 jars@1.85,1.25 table@0.3,-0.55 bench@0.3,-1.25,180 bench@0.3,0.15 bucket@-1.4,-0.1 stool@-1.0,-0.75,90 canopy@-0.4,1.1 m_soot@-1.2,0.5 m_stain@0.3,-0.7",
             ["eat"] = "table@0,0.1 bench@0,-0.65,180 bench@0,0.8 planters@-1.75,0.1,90 crate@1.7,0.3,90 bottle_crate@1.7,-0.7 stool@-1.15,-0.6,60 parasol@-0.2,1.9 m_drift@0,0",
             ["wash"] = "washing@0.1,1.5 washing@-0.1,0.95 bench@-0.7,-0.2 bucket@0.75,-0.25 drum@-2.1,0.6 jars@1.5,0.2 crate_open@-1.95,-0.35 m_puddle@0.3,-0.3 m_splash@-0.5,-0.7",
@@ -29,12 +30,12 @@ namespace SecondFace.Core.World
             ["cloth"] = "racks@-1.15,1.2 racks@0.8,1.25 mat@-0.3,-0.3 crate_open@1.4,-0.1,90 crate_open@-1.8,-0.2,90 stool@-0.2,0.6 cartons@2.3,1.0,90 canopy@-0.2,1.0 m_stain@0,-0.9",
             ["wares"] = "mat@-0.6,0 mat@1.6,0.1,4 jars@-0.6,1.1 crate_open@0.6,1.1 crate_open@1.4,1.1 stool@2.3,1.1 sacks@-2.2,0.3,90 canopy@0.4,0.7 m_drift@0,-1",
             ["noodles"] = "noodle@0,1.0 table@-1.35,-0.9 table@1.35,-1.0 stool@-1.35,-1.65 stool@-1.35,-0.2 stool@1.35,-1.75 stool@1.35,-0.25 bottle_crate@1.7,1.0 bottle_crate@1.7,1.5 bags@-2.0,1.2 bulbs@0,-0.55 m_splash@0,0 m_puddle@0.6,0.2",
-            ["store"] = "pallet_load@-1.35,1.1 pallet_load@0,1.15 drums|pallet_load@1.4,1.1 crate@-1.3,-0.1 handcart@0.9,-0.45,80 jerrycans@2.4,0.6,90 tarp@-2.95,0.8,90 m_track@0.5,-0.9,90",
+            ["store"] = "pallet_load@-1.75,1.1 pallet_load@-0.6,1.15 drums|pallet_load@1.45,1.1 crate@-1.6,-0.1 handcart@0.95,-0.5,80 jerrycans@2.4,0.6,90 tarp@-2.95,0.8,90 m_track@0.5,-0.9,90",
             ["garden"] = "bed_garden@-1.4,0,90 bed_garden@0,0,90 bed_garden@1.4,0,90 planters@-1.0,1.8 bucket@0.6,1.75 tools@2.7,0.7,90 crate_open@1.6,1.8 m_tread@-0.7,-1.5 m_tread@1.2,-1.6",
             ["wood"] = "logs@-1.5,1.2 planks@-1.5,-0.35 chopping@1.2,0.6 handcart@1.1,-1.35,8 tools@2.9,0,90 m_leaves@1,0.2 m_track@0,-1.3,90",
             ["fish"] = "fish_rack@-1.3,1.3 fish_rack@1.3,1.3 table@-0.7,0 bucket@0.4,0 crab_pots@2.8,0.3,90 nets@-2.4,-0.4,90 crate_open@1.3,-0.2 m_splash@0,-0.1 m_puddle@0.5,-0.5",
             ["boatyard"] = "boat@0,0.9 tools@-0.7,-0.5 planks@2.6,0.6,90 drum@-2.4,1.0 nets@-2.5,-0.4,90 bucket@0.7,-0.4 m_puddle@0,0 m_drift@0.4,0.6",
-            ["rail"] = "wheelset@-1.0,1.2 wheelset@0.95,1.2 rails@-0.1,0 sleepers@3.1,0.7 drum@-2.35,1.1 tools@1.1,-0.95 m_oil@0,0.7",
+            ["rail"] = "wheelset@-1.15,1.2 wheelset@1.1,1.2 rails@-0.1,0 sleepers@3.1,0.7 drum@-2.35,1.1 tools@1.1,-0.95 m_oil@0,0.7",
             ["ore"] = "ore@-1.6,1.2 ore@1.4,1.3 mine_tub@-0.3,-0.3,90 pit_props@2.4,-0.3,90 drums@-2.7,-0.4 tools@1.1,-0.7 m_track@0,-1,90",
             ["plant"] = "genset@-0.9,1.2 drums@0.95,1.2 spool@2.35,1.0 pipes@-0.2,0.1 jerrycans@-2.3,1.1,90 cone@1.9,-0.5 crate@-1.2,-0.8 m_oil@-0.8,0.5 m_stripes@0.4,-0.7",
             ["guard"] = "sandbags@-1.1,-0.3 sandbags@1.0,-0.3 crate@0.2,0.6 brazier@-1.2,0.9 bench@-0.9,1.7 stakes@3.0,0,90 jerrycans@1.4,1.1 lean_to@0.6,2.3 m_soot@-1.2,0.8",

@@ -193,7 +193,7 @@ namespace SecondFace.EditorTools
         /// <summary>The code a place is built by, hashed: a change to a rule builds every place again.</summary>
         private static string Rules()
         {
-            var core = new[] { "PlacePlan", "PlaceKinds", "PlaceCells", "PlaceExits", "PlaceGates", "PlaceWorks", "PlaceYards", "CityKit", "RegionKit", "PlaceReach", "PlaceDress", "PlaceCover", "PlaceRound", "GroundEdge", "PlaceSight", "PlaceDress.Pitches", "SunMesh", "DressKit", "DressKit.Hearts", "DressKit.Pitches", "DressKit.Wrecks", "DressKit.Props", "DressKit.Scenes", "DressKit.Things" };
+            var core = new[] { "PlacePlan", "PlaceKinds", "PlaceCells", "PlaceExits", "PlaceGates", "PlaceWorks", "PlaceYards", "CityKit", "RegionKit", "PlaceReach", "PlaceDress", "PlaceErrands", "PlaceCover", "PlaceRound", "GroundEdge", "PlaceSight", "PlaceDress.Pitches", "SunMesh", "DressKit", "DressKit.Hearts", "DressKit.Pitches", "DressKit.Wrecks", "DressKit.Props", "DressKit.Scenes", "DressKit.Things" };
             var files = Directory.GetFiles("Assets/SecondFace/Editor/Build", "PlaceBuilder*.cs").Concat(core.Select(c => $"Assets/SecondFace/Core/World/{c}.cs"));
             return Hash(files.Select(f => f.Replace('\\', '/')).OrderBy(f => f, StringComparer.Ordinal).Select(f => File.Exists(f) ? File.ReadAllText(f).Replace("\r", "") : f).ToArray());
         }

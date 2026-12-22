@@ -26,7 +26,7 @@ namespace SecondFace.EditorTools
         private static PlaceDress Dressing(Transform parent, MapDef map, PlacePlan plan, string region, bool ruin, WorldLayout layout)
         {
             var walk = PlaceWorks.Walk(map, out var p, out var city, out var country, region, layout);
-            var dress = new PlaceDress(map, p, walk, city, country, ruin);
+            var dress = PlaceDress.Of(map, p, walk, city, country, ruin);
             var m = _dress ??= DressMaterials();
             var on = parent.gameObject.AddComponent<PlaceDressing>();
             on.Things = PlaceDress.Pack(dress.Things.OrderBy(t => PlaceDress.CellOf(t.X, t.Z)).ToList());

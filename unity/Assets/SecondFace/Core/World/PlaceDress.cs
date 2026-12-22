@@ -301,11 +301,26 @@ namespace SecondFace.Core.World
         public static PlaceDress For(MapDef map, string region = null, bool ruin = false, WorldLayout layout = null)
         {
             var walk = PlaceWorks.Walk(map, out var plan, out var city, out var country, region, layout);
-            return new PlaceDress(map, plan, walk, city, country, ruin);
+            return Of(map, plan, walk, city, country, ruin);
         }
 
-        /// <summary>Over a walk already worked out (<see cref="PlaceWorks.Walk"/>, without dressing).</summary>
-        public PlaceDress(MapDef map, PlacePlan plan, PlaceReach walk, CityKit.City city, RegionKit.Region country, bool ruin)
+        /// <summary>Over a walk already worked out, and laid out again where something came to stand in somebody's way
+        /// (<see cref="PlaceErrands"/>): the way they take is then kept bare, and what stood in it finds another place.</summary>
+        public static PlaceDress Of(MapDef map, PlacePlan plan, PlaceReach walk, CityKit.City city, RegionKit.Region country, bool ruin)
+        {
+            var errands = new PlaceErrands(map, plan, walk); var bare = new List<List<(float X, float Z)>>(); PlaceDress dress;
+            for (var round = 0; ; round++)
+            {
+                dress = new PlaceDress(map, plan, walk, city, country, ruin, bare);
+                var wrong = errands.All.Count == 0 ? null : errands.Broken(dress.Shut); if (wrong == null || wrong.Count == 0 || round == 5) break;
+                bare.AddRange(wrong.Select(w => w.Way.Line));
+            }
+            dress.LaidOutAgain = bare.Count; return dress;
+        }
+        /// <summary>How many ways had to be kept bare by name.</summary>
+        public int LaidOutAgain { get; private set; }
+
+        private PlaceDress(MapDef map, PlacePlan plan, PlaceReach walk, CityKit.City city, RegionKit.Region country, bool ruin, List<List<(float X, float Z)>> bare)
         {
             _was = Was(map); _plan = plan; _walk = walk; _city = city; _country = country; _map = map.Id;
             var cell = PlaceCells.For(map.Id);
@@ -336,6 +351,7 @@ namespace SecondFace.Core.World
             foreach (var f in PlaceWorks.Fronts(map, plan, country, ruin)) if (f.Porch) Box(f.X + f.OutX, f.Z + f.OutZ, 1f + 1.05f * Math.Abs(f.OutZ), 1f + 1.05f * Math.Abs(f.OutX), k => _nothing[k] = true);
             _shut = new bool[_n * _m]; for (var k = 0; k < _shut.Length; k++) if (walk.ZoneAt(k) != 0) _openAll++;
             Keep();
+            foreach (var line in bare) for (var k = 1; k < line.Count; k++) Along(line[k - 1], line[k], 0.55f, q => _noSolid[q] = true);
             Hearts();   // (before the ways, which go round them)
             FindWays();
             if (Lit && Themes[_theme].Lamp == null) Lamps();   // (where nobody lives what still burns is what one goes by: before anything stands in its place)
@@ -453,6 +469,12 @@ namespace SecondFace.Core.World
         // --- the grid ----------------------------------------------------------------------------------------------------
 
         private void Box(float x, float z, float hx, float hz, Action<int> on, float yaw = 0) => Turned(x, z, yaw, -hx, -hz, hx, hz, k => { on(k); return true; });
+
+        private void Along((float X, float Z) a, (float X, float Z) b, float half, Action<int> on)
+        {
+            float dx = b.X - a.X, dz = b.Z - a.Z, l = (float)Math.Sqrt(dx * dx + dz * dz);
+            Turned((a.X + b.X) / 2, (a.Z + b.Z) / 2, (float)(Math.Atan2(dx, dz) * 180 / Math.PI), -half, -l / 2 - half, half, l / 2 + half, k => { on(k); return true; });
+        }
 
         private void Disc(float x, float z, float r, Action<int> on) => Turned(x, z, 0, -r, -r, r, r, k => { var (a, b) = _walk.Middle(k); if ((a - x) * (a - x) + (b - z) * (b - z) <= r * r) on(k); return true; });
 
@@ -588,7 +610,7 @@ namespace SecondFace.Core.World
             _tread = Field(k => walked[k] ? taken[k] >= 6 ? 0 : 0.75f - taken[k] * 0.12f : 12f);
         }
 
-        private sealed class Heap
+        internal sealed class Heap
         {
             private readonly List<(float C, int K)> _a = new();
             public int Count => _a.Count;
@@ -1283,6 +1305,7 @@ namespace SecondFace.Core.World
 
         /// <summary>The floor nobody can stand on any more, how much of it, and how much there was.</summary>
         private readonly bool[] _shut; private int _shutBy; private readonly int _openAll;
+        public bool Shut(int k) => _shut[k];
 
         /// <summary>Marks what of a thing is walked round.</summary>
         private void Walked(in DressKit.Thing t, Fit f)
