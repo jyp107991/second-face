@@ -85,8 +85,9 @@ namespace SecondFace.Tests
         }
 
         /// <summary>Plays a run's story and cuts it down: first to the deeds that brought something new, then, from its end back and in
-        /// ever smaller pieces, by whatever can go without the story closing one quest less. A few minutes.</summary>
-        public static StoryPlan Make(int run, JObject build, WorldLayout world, Action<string> say)
+        /// ever smaller pieces, by whatever can go without the story closing one quest less (<paramref name="told"/>: quests another
+        /// story closes, that this one need not). A few minutes.</summary>
+        public static StoryPlan Make(int run, JObject build, WorldLayout world, Action<string> say, IEnumerable<string> told = null)
         {
             var w = new StoryWalk(run, build, world) { Violent = (run - 1) % 16 >= 8 };
             w.Play(120000);
@@ -105,7 +106,7 @@ namespace SecondFace.Tests
             var whole = story.Until(deeds.Count, world);
             say($"run {run}: {w.Beats.Count} deeds, {closes.Count} quests closed; {deeds.Count} deeds that bring something: {(whole.Finished ? "to the end" : "not to the end")} without {string.Join(" ", closes.Except(Closed(whole.G)))}");
             if (!whole.Finished) return null;
-            story.Closes = closes.Intersect(Closed(whole.G)).OrderBy(q => q, StringComparer.Ordinal).ToList();
+            story.Closes = closes.Intersect(Closed(whole.G)).Except(told ?? Array.Empty<string>()).OrderBy(q => q, StringComparer.Ordinal).ToList();
             story.Cut(world, say);
             var last = story.Until(deeds.Count, world);
             var hops = last.Beats.Where(b => b.Kind == Beat.Go).ToList();
