@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Collections;
 using System.Collections.Generic;
 using SecondFace.Core.Combat;
@@ -228,7 +229,16 @@ namespace SecondFace.Game.Play
             if (ViewOf(u) is { Grounded: true }) yield break;
             HeldAgents.Remove(ag);
             ag.enabled = true;
-            if (!ag.Warp(PlaceOf(u))) Debug.LogError($"Combat: {u.C.Id}'s agent not put back on the mesh at its place");
+            if (!ag.Warp(PlaceOf(u)))
+            {
+                var at = PlaceOf(u);
+                var any = NavMesh.SamplePosition(at, out var h, 3f, NavMesh.AllAreas); var mine = NavMesh.SamplePosition(at, out var m, 3f, ag.areaMask);
+                var near = string.Join("; ", _battle.Units.Select(o => $"{o.C.Id} ({o.PX:0.00},{o.PZ:0.00}) {(o.Alive ? "up" : "down")}{(_carves.ContainsKey(o) ? " carved" : "")}"));
+                var carves = string.Join("; ", _allCarves.Where(c => Flat(c.At, at) < 4f).Select(c => $"{c.Who} {Flat(c.At, at):0.00} m hole {c.Hole:0.00}"));
+                Debug.LogError($"Combat: {u.C.Id}'s agent not put back on the mesh at its place: active {ag.gameObject.activeInHierarchy}, enabled {ag.enabled}, on the mesh {ag.isOnNavMesh}, areas {ag.areaMask}, type {ag.agentTypeID}, body {ag.transform.position}, place {at}, " +
+                    $"any mesh {any} {(any ? Vector3.Distance(h.position, at) : -1f):0.000} m area {(any ? h.mask : 0)}, its own {mine} {(mine ? Vector3.Distance(m.position, at) : -1f):0.000} m; carves near: {carves}; units: {near}; TEMP frame {Time.frameCount}");
+                Debug.Log($"TEMP warp again: {ag.Warp(any ? h.position : at)}");
+            }
         }
 
         /// <summary>The hand-over (D1, D2): every body still walking a walk begun without waiting stands first (its own bound), then every
