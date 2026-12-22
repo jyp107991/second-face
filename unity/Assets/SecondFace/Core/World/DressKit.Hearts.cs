@@ -5,7 +5,7 @@ namespace SecondFace.Core.World
     public static partial class DressKit
     {
         /// <summary>What a place gathers round.</summary>
-        public static readonly System.Collections.Generic.HashSet<string> Hearts = new() { "bus", "water_tower", "long_table", "hoist", "basin", "car_wreck", "trailer", "trommel", "tractor" };
+        public static readonly System.Collections.Generic.HashSet<string> Hearts = new() { "bus", "water_tower", "long_table", "hoist", "basin", "car_wreck", "trailer", "trommel", "tractor", "windpump_down", "big_dish" };
 
         /// <summary>The one large thing a place gathers round (<see cref="PlaceDress"/> puts it down before anything else, near where
         /// the story's people are, and the ways go round it): a dead bus somebody sells from, a water tower with its tap, a long

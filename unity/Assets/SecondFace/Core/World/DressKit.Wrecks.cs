@@ -199,6 +199,70 @@ namespace SecondFace.Core.World
                 foreach (var z in new[] { -0.42f, 0.42f }) { Box(-2.7f, 0.1f, z, 0.45f, 0.2f, 0.4f, Skin.Concrete, C(0xb0aa9e), 0.9f); Box(-2.66f, 0.3f, z, 0.14f, 0.24f, 0.12f, Skin.Rust, Own); }
                 for (var k = 0; k < 9; k++) Weed(R(-2.4f, 2.2f), (Half() ? -1 : 1) * R(0.85f, 1.02f)); for (var k = 0; k < 6; k++) Chunk(R(-0.4f, 2.4f), 0.03f, R(-1.1f, 1.1f), R(0.06f, 0.14f), 0.03f, R(0.05f, 0.12f), Skin.Plain, C(0xd0c8b4)); Under(0.95f, 0, 2.6f, 1.75f, 0.7f); Solid(0.95f, 0.18f, 0, 2.5f, 0.34f, 1.65f, 0, true); Solid(-1.6f, 0.16f, 0, 2.3f, 0.16f, 1f, 0, false);
             }
+
+            /// <summary>A windpump that came down: its lattice along the ground, its footings torn out with it, the wheel broken off at
+            /// the head and lying by it with some of its blades gone, the vane beside.</summary>
+            private void WindpumpDown()
+            {
+                const float L = 5.4f; const int Bays = 5; var steel = Shade(C(0xa4a69f), R(0.92f, 1.04f)); var rust = C(0x94603f); var paint = Shade(Pick(C(0xb0402f), C(0x3f7a8a), C(0xc88a30)), R(0.92f, 1.04f)); var cream = C(0xdcd3bd);
+                float Half(float u) => 0.78f + (0.13f - 0.78f) * u; float At(float u) => -3.1f + L * u; Rgb Of(int k) => k % 4 == 1 ? rust : steel;
+                // (one face on the ground: the legs of that face at the shin, the other pair falling towards the head)
+                (float, float, float) P(float u, int c) { var h = Half(u); return (At(u), c < 2 ? 0.06f : 2 * h + 0.06f, c is 0 or 3 ? -h : h); }
+                void Bar(float u, int c, float v, int d, float r, Rgb tint) { var (ax, ay, az) = P(u, c); var (bx, by, bz) = P(v, d); Pole(ax, ay, az, bx, by, bz, r, Skin.Rust, tint, 4); }
+                for (var c = 0; c < 4; c++) Bar(0, c, 1, c, 0.045f, c == 2 ? rust : steel);
+                for (var k = 0; k <= Bays; k++) for (var c = 0; c < 4; c++) Bar(k / (float)Bays, c, k / (float)Bays, (c + 1) % 4, 0.024f, Of(k + c));
+                for (var k = 0; k < Bays; k++) for (var c = 1; c < 4; c++) if ((k + c) % 5 != 3) Bar((k + (k + c) % 2) / (float)Bays, c, (k + 1 - (k + c) % 2) / (float)Bays, (c + 1) % 4, 0.018f, Of(k * 2 + c));
+                foreach (var z in new[] { -0.74f, 0.74f }) { Push(-3.3f, 0.18f, z, Turn.Yaw(R(-18, 18)) * Turn.Roll(R(14, 32))); Box(0, 0, 0, 0.62f, 0.5f, 0.5f, Skin.Concrete, C(0xaca69a), 0.88f); Pop(); }
+                Mound(-3.5f, 0, 0.6f, 1.2f, 0.16f, Skin.Earth, C(0x9a7a58), 9);
+                // the head: its gearbox, the boom and the vane, whose paint still shows
+                Box(2.52f, 0.24f, 0, 0.42f, 0.36f, 0.34f, Skin.Rust, Own); Pole(2.6f, 0.3f, 0, 2.3f, 0.12f, -1.5f, 0.035f, Skin.Rust, rust, 5); Push(2.1f, 0.12f, -1.95f, Turn.Yaw(R(-24, -6)) * Turn.Roll(R(3, 7)));
+                Box(0, 0, 0, 1.5f, 0.035f, 0.86f, Skin.Paint, paint); Box(0.1f, 0.022f, 0.02f, 1.1f, 0.012f, 0.3f, Skin.Paint, cream); Flat(-0.45f, 0.03f, 0.1f, 0.5f, 0.6f, R(0, 90), 0, Skin.Rust, Own); Pop();
+                // the wheel, half propped on the gearbox
+                Push(3.95f, 0.42f, 0.35f, Turn.Yaw(R(-16, 16)) * Turn.Roll(13) * Turn.Pitch(-8)); var gone = _r.Int(0, 17);
+                (float, float, float) O(float a, float r, float y) => (r * (float)Math.Cos(a), y, r * (float)Math.Sin(a));
+                foreach (var (r, y) in new[] { (0.52f, 0f), (1.22f, 0f) }) { var ring = new (float X, float Y, float Z)[19]; for (var k = 0; k < 19; k++) ring[k] = O(k * (float)Math.PI / 9, r, y); Tube(ring, 0.022f, 4, Skin.Rust, rust); }
+                for (var k = 0; k < 18; k++)
+                {
+                    if (k == gone || k == (gone + 1) % 18 || k == (gone + 7) % 18) continue; Push(0, 0.02f, 0, Turn.Yaw(k * 20));
+                    Push(0, 0, 0.95f, Turn.Roll(24)); Box(0, 0, 0, 0.3f, 0.016f, 0.92f, Skin.Tin, k % 5 == 2 ? rust : k % 6 == 3 ? paint : Shade(steel, R(0.96f, 1.12f)), 1, false, true); Pop(); Pop();
+                }
+                for (var k = 0; k < 6; k++) { var a = k * (float)Math.PI / 3 + 0.17f; var (x, y, z) = O(a, 1.22f, 0); Pole(0, 0.05f, 0, x, y, z, 0.02f, Skin.Rust, steel, 4); } Cyl(0, -0.1f, 0, 0.13f, 0.24f, 9, Skin.Rust, Own); Pop();
+                Push(3.3f, 0.03f, 1.75f, Turn.Yaw(R(20, 60))); Box(0, 0, 0, 0.3f, 0.016f, 0.9f, Skin.Tin, rust); Pop();
+                for (var k = 0; k < 16; k++) Weed(R(-3.2f, 3.2f), R(-0.7f, 0.7f)); Blot(Mark.Drift, 0, 0.5f, 6.4f, 2.6f, C(0xbfa47c), 0.6f); Blot(Mark.Oil, 2.6f, -0.3f, 1.3f, 1f, C(0x2a2018), 0.5f);
+                Under(-1.2f, 0, 3.6f, 1.5f, 0.4f); Under(3.95f, 0.35f, 2.5f, 2.5f, 0.55f);
+                for (var k = 0; k < Bays; k++) { float u = (k + 0.5f) / Bays, h = Half(u); foreach (var s in new[] { -1, 1 }) { Solid(At(u), 2 * h + 0.03f, s * h, L / Bays, 0.07f, 0.08f, 0, false); Solid(At(u), 0.08f, s * h, L / Bays, 0.1f, 0.08f, 0, false); } if (k < 4) Solid(At(k / (float)Bays), 2 * Half(k / (float)Bays) + 0.02f, 0, 0.05f, 0.05f, 2 * Half(k / (float)Bays), 0, false); }
+                Solid(-3.3f, 0.2f, 0, 0.5f, 0.4f, 1.9f, 0, true); Solid(2.52f, 0.2f, 0, 0.4f, 0.34f, 0.32f, 0, true); foreach (var y in new[] { 0f, 45f }) Solid(3.95f, 0.22f, 0.35f, 2.1f, 0.12f, 1.1f, y, true);
+            }
+
+            /// <summary>The great dish of a hill, off its mount and down on its rim, its bowl to whoever comes up: some of its panels
+            /// gone from the ribs, some mended in another colour, one leg of its horn bent; the mount it came from behind it.</summary>
+            private void BigDish()
+            {
+                const float Ra = 2.05f, Deep = 0.64f; const int Round = 16; var white = Shade(C(0xe2dccb), R(0.95f, 1.03f)); var mend = Pick(C(0xc0683a), C(0x4f8a94), C(0xc89a3a)); var rust = C(0x94603f); var steel = C(0x8d8f8a);
+                (float, float, float) O(float a, float r, float off = 0) => (r * (float)Math.Cos(a), Deep * (r / Ra) * (r / Ra) + off, r * (float)Math.Sin(a));
+                Push(0, 0.62f, -0.1f, Turn.Yaw(R(-7, 7)) * Turn.Pitch(-35)); var gone = _r.Int(0, Round - 1);
+                for (var k = 0; k < Round; k++)
+                    for (var j = 0; j < 3; j++)
+                    {
+                        if (j == 2 && (k == gone || k == (gone + 1) % Round || k == (gone + 9) % Round) || j == 1 && k == gone) continue;
+                        float a0 = k * 2 * (float)Math.PI / Round + 0.012f, a1 = (k + 1) * 2 * (float)Math.PI / Round - 0.012f, r0 = j == 0 ? 0.12f : Ra * j / 3f, r1 = Ra * (j + 1) / 3f - 0.014f; var tint = (k * 7 + j * 5) % 23 == 3 ? mend : (k * 5 + j) % 17 == 2 ? rust : Shade(white, 0.93f + 0.09f * ((k * 3 + j * 2) % 5) / 4);
+                        Sheet(1, 1, (u, v) => O(a0 + (a1 - a0) * u, r0 + (r1 - r0) * v), 0.7f, 0.68f, Skin.Paint, (u, v) => tint, null, true);
+                    }
+                for (var k = 0; k < 8; k++) { var a = k * (float)Math.PI / 4; Tube(new[] { O(a, 0.1f, -0.16f), O(a, Ra * 0.55f, -0.1f), O(a, Ra, -0.03f) }, 0.032f, 4, Skin.Rust, k % 3 == 0 ? rust : steel); }
+                foreach (var r in new[] { Ra * 0.66f, Ra }) { var ring = new (float X, float Y, float Z)[Round + 1]; for (var k = 0; k <= Round; k++) ring[k] = O(k * 2 * (float)Math.PI / Round, r, r < Ra ? -0.08f : 0f); Tube(ring, r < Ra ? 0.024f : 0.04f, 4, Skin.Rust, r < Ra ? steel : rust); }
+                // the horn on its legs, over the middle
+                for (var k = 0; k < 3; k++) { var a = 0.6f + k * 2 * (float)Math.PI / 3; var (x, y, z) = O(a, Ra * 0.93f); if (k == 1) Tube(new[] { (x, y, z), (x * 0.72f, y + 0.2f, z * 0.62f), (x * 0.1f, 1.3f, z * 0.1f) }, 0.026f, 4, Skin.Steel, steel); else Pole(x, y, z, x * 0.07f, 1.34f, z * 0.07f, 0.026f, Skin.Steel, steel, 4); }
+                Cyl(0, 1.18f, 0, 0.13f, 0.34f, 10, Skin.Paint, mend); Cyl(0, 1.1f, 0, 0.18f, 0.08f, 10, Skin.Steel, steel); Tube(new[] { (0f, 1.2f, 0.12f), (0.25f, 0.8f, 0.5f), (0.5f, 0.42f, 1.35f), (0.62f, 0.5f, 1.95f) }, 0.018f, 3, Skin.Plain, Dark); Pop();
+                // the mount: a plinth, its column bent over, the yoke still on it
+                Box(-0.2f, 0.2f, 2.15f, 1.7f, 0.4f, 1.5f, Skin.Concrete, C(0xb2ac9f), 0.94f); Push(-0.2f, 0.4f, 2.2f, Turn.Pitch(-14) * Turn.Roll(9)); Lathe(0, 0, 0, new[] { (0.36f, 0f), (0.36f, 0.06f), (0.2f, 0.1f), (0.2f, 0.86f) }, 11, Skin.Paint, Shade(white, 0.86f)); Box(0, 0.98f, 0, 0.66f, 0.24f, 0.42f, Skin.Rust, Own); foreach (var s in new[] { -1, 1 }) Box(s * 0.36f, 1.18f, -0.06f, 0.07f, 0.5f, 0.3f, Skin.Paint, mend); Pop();
+                foreach (var x in new[] { -0.85f, 0.45f }) foreach (var z in new[] { 1.6f, 2.7f }) Cyl(x, 0.4f, z, 0.035f, 0.08f, 5, Skin.Plain, Dark);
+                Tube(new[] { (0.7f, 0.05f, 2.2f), (1.5f, 0.03f, 1.8f), (2.1f, 0.03f, 0.9f), (2.0f, 0.03f, -0.4f), (2.5f, 0.03f, -1.3f) }, 0.035f, 4, Skin.Plain, Dark); Tube(new[] { (0.7f, 0.05f, 2.4f), (1.7f, 0.03f, 2.1f), (2.4f, 0.03f, 1.0f), (2.7f, 0.03f, 0.1f) }, 0.025f, 4, Skin.Plain, rust);
+                for (var k = 0; k < 2; k++) { Push(R(-1.5f, 1.3f), 0.03f, -1.9f - k * 0.35f, Turn.Yaw(R(0, 180))); Box(0, 0, 0, 0.66f, 0.03f, 0.56f, Skin.Paint, k == 0 ? white : rust); Pop(); }
+                for (var k = 0; k < 12; k++) Weed(R(-1.9f, 1.9f), k % 2 == 0 ? R(-1.6f, -1.2f) : R(1.2f, 2.9f)); Mound(-0.3f, -1.95f, 1.5f, 0.34f, 0.16f, Skin.Earth, C(0xa88860), 10);
+                Blot(Mark.Drift, 0, -0.6f, 5f, 3.4f, C(0xbfa47c), 0.6f); Under(0, 0.2f, 3.7f, 3f, 0.6f); Under(-0.2f, 2.15f, 1.7f, 1.5f, 0.6f);
+                foreach (var s in new[] { -1.6f, -0.95f, -0.3f, 0.35f, 1f, 1.62f }) { float off = Deep * (s / Ra) * (s / Ra), y = 0.62f + off * 0.819f + s * 0.574f, w = 2 * (float)Math.Sqrt(Ra * Ra - s * s); Solid(0, y - 0.34f, -0.1f - off * 0.574f + s * 0.819f, w * 0.94f, 0.36f, 0.54f, 0, y > 0.5f); }
+                Solid(-0.2f, 0.2f, 2.15f, 1.6f, 0.38f, 1.4f, 0, true); Solid(-0.2f, 0.85f, 2.15f, 0.36f, 0.9f, 0.36f, 0, true);
+            }
         }
     }
 }

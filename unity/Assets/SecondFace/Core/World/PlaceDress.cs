@@ -857,7 +857,9 @@ namespace SecondFace.Core.World
         /// <summary>The most hearts a map has besides the story's own large things.</summary>
         private const int MostHearts = 6;
         /// <summary>What a place has and no other: one large thing the eye knows it by.</summary>
-        public static readonly Dictionary<string, string> Landmarks = new() { ["sump"] = "trommel", ["saltpan"] = "trailer" };
+        public static readonly Dictionary<string, string> Landmarks = new() { ["sump"] = "trommel", ["saltpan"] = "trailer", ["windpumps"] = "windpump_down", ["signalhill"] = "big_dish" };
+        /// <summary>Those whose landmark stands before whoever comes in, and not at the middle (a hill's heart is its bunker).</summary>
+        private static readonly HashSet<string> ByTheWayIn = new() { "signalhill" };
 
         /// <summary>The one large thing a place gathers round: first where most of the story's people are, then by the others in turn
         /// that have none near. It has floor all round it, faces the people, and is put down before the ways are found.</summary>
@@ -875,7 +877,8 @@ namespace SecondFace.Core.World
             var like = new List<(string Kind, float X, float Z)>();
             if (Landmarks.TryGetValue(_map, out var own))
             {
-                var (x, z) = middles[0]; var at = new List<(float D, int K)>(); for (var k = 0; k < clear.Length; k++) if (clear[k] > 1.6f && _walk.ZoneAt(k) != 0 && _roomAt[k] < 0 && (k % _n + k / _n) % 2 == 0) { var (a, b) = _walk.Middle(k); at.Add(((a - x) * (a - x) + (b - z) * (b - z), k)); }
+                var (x, z) = middles[0]; var at = new List<(float D, int K)>(); var spawn = _plan.Markers.Where(m => m.Kind == "spawn").OrderBy(m => m.Id == "start" ? 0 : 1).FirstOrDefault();
+                if (ByTheWayIn.Contains(_map) && spawn != null) { var d = Math.Max(1f, (float)Math.Sqrt((x - spawn.X) * (x - spawn.X) + (z - spawn.Z) * (z - spawn.Z))); (x, z) = (spawn.X + (x - spawn.X) / d * 4.2f, spawn.Z + (z - spawn.Z) / d * 4.2f); } for (var k = 0; k < clear.Length; k++) if (clear[k] > 1.6f && _walk.ZoneAt(k) != 0 && _roomAt[k] < 0 && (k % _n + k / _n) % 2 == 0) { var (a, b) = _walk.Middle(k); at.Add(((a - x) * (a - x) + (b - z) * (b - z), k)); }
                 foreach (var (d, k) in at.OrderBy(n => n.D).ThenBy(n => n.K))
                 {
                     var (a, b) = _walk.Middle(k); var down = false; if (d > 400f) break;

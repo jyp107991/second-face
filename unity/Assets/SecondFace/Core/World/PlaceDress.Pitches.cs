@@ -230,7 +230,7 @@ namespace SecondFace.Core.World
             var life = _plan.Markers.Where(m => m.Kind is "npc" or "talk" or "container").ToList(); float mx = life.Count > 0 ? life.Average(m => m.X) : 0, mz = life.Count > 0 ? life.Average(m => m.Z) : 0;
             for (var n = 0; n < _was.Length; n++)
             {
-                var (hx, hz) = about[Landmarks.ContainsKey(_map) ? 0 : (n + (_was.Length == 1 ? about.Count - 1 : 0)) % about.Count]; var done = false; var inner = hx == spawn.X && hz == spawn.Z;   // (where people come in: before them, towards the middle)
+                var (hx, hz) = about[Landmarks.ContainsKey(_map) && _map != "windpumps" ? 0 : (n + (_was.Length == 1 ? about.Count - 1 : 0)) % about.Count]; var done = false; var inner = hx == spawn.X && hz == spawn.Z;   // (where people come in: before them, towards the middle)
                 float ix = mx - hx, iz = mz - hz, il = Math.Max(1f, (float)Math.Sqrt(ix * ix + iz * iz)); ix /= il; iz /= il;
                 var spots = new List<(float D, int K)>(); for (var k = 0; k < _toWay.Length; k++) if ((k % _n + k / _n) % 2 == 0 && _walk.ZoneAt(k) != 0 && !_nothing[k] && _toWay[k] > 1.2f) { var (a, b) = _walk.Middle(k); var d = (float)Math.Sqrt((a - hx) * (a - hx) + (b - hz) * (b - hz)); if (d is > 4f and < 26f && !Groups.Any(g => (g.X - a) * (g.X - a) + (g.Z - b) * (g.Z - b) < 60f)) spots.Add((Math.Abs(d - (inner ? 5.4f : 7f)) + 1.6f * (float)Hash.Hash2(k % _n / 6, k / _n / 6, _seed) + (inner ? 3f * (1f - ((a - hx) * ix + (b - hz) * iz) / d) : 0), k)); }
                 foreach (var (_, k) in spots.OrderBy(q => q.D).ThenBy(q => q.K))

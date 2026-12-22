@@ -176,6 +176,8 @@ namespace SecondFace.Tests
                     var m = new DressKit.Made(); DressKit.Make(new DressKit.Thing { Kind = kind, Scale = 1, Seed = look }, m);
                     Assert.That(m.Triangles + m.Blots.Count + m.Pools.Count, Is.GreaterThan(0), kind);
                     // (what a place gathers round comes at most six times in a map, far apart)
+                    // (a landmark is the one large thing of its view and stands once in a place, so it may cost more than what is
+                    // strewn by the hundred; the tractor is one of them: a farm's, one in a ruin, wheels and all)
                     Assert.That(m.Triangles, Is.LessThan(DressKit.Hearts.Contains(kind) ? 2600 : 1500), kind);
                     Assert.That(m.V.Concat(m.CutV).All(v => !float.IsNaN(v.X + v.Y + v.Z + v.Nx + v.U + v.V) && v.Y > -0.4f && v.Y < 5f), Is.True, kind);
                 }
@@ -281,7 +283,9 @@ namespace SecondFace.Tests
             var wrong = new List<string>(); var marks = 0;
             foreach (var (id, (dress, _, _)) in Made)
             {
-                // (a group's own things may be alike: two wheelsets on one bench of rail)
+                // (the rule is against the same unmistakable shape met again as one looks round a place; a group is one sight, laid out by
+                // hand, and what it is about may well be a pair: two wheelsets on one bench of rail, the panels of one array. Held to the
+                // rule its own things forbid each other, and rc_fourways' old rail yards were counted as faults)
                 bool Near((string Name, float X, float Z, float Yaw) g, DressKit.Thing t) => (g.X - t.X) * (g.X - t.X) + (g.Z - t.Z) * (g.Z - t.Z) < 3.6f * 3.6f;
                 float Off(DressKit.Thing a, DressKit.Thing b) => (float)Math.Sqrt((a.X - b.X) * (a.X - b.X) + (a.Z - b.Z) * (a.Z - b.Z));
                 foreach (var g in dress.Things.Where(t => PlaceDress.Once.ContainsKey(t.Kind)).GroupBy(t => t.Kind))
@@ -377,6 +381,47 @@ namespace SecondFace.Tests
             foreach (var (map, kind) in PlaceDress.Landmarks) foreach (var (id, (dress, _, _)) in Made) { var n = dress.Things.Count(t => t.Kind == kind); if (n != (id == map ? 1 : 0)) wrong.Add($"{id}: {n} of {kind}"); }
             TestContext.WriteLine(string.Join("\n", says));
             Assert.That(wrong.Take(20), Is.Empty);
+        }
+
+        /// <summary>A way out (a stair, a lift, a door to another map) takes the player and a party of three together, whatever has been put
+        /// about it: they come to it side by side (1.5 m clear, or as wide as the way to it is without the dressing) and all four
+        /// stand in it; and nobody's post, bed or thing is in it, or the way takes the player when they go up to them.</summary>
+        [Test]
+        public void AWayOutTakesAPartyTogetherAndNobodyStandsInIt()
+        {
+            var wrong = new List<string>(); var said = new List<string>(); var ways = 0;
+            foreach (var (id, (dress, plan, bare)) in Made)
+            {
+                var map = Registry.Maps[id]; var ends = PlaceExits.Shown(map).ToList(); if (ends.Count == 0) continue;
+                var walk = PlaceWorks.Walk(map, out _, Region(id), _layout, dress.Solids);
+                // the widest way there is from where one is set down to a way out: metres clear between what stands on both sides
+                float Width(PlaceReach r, PlaceExits.Area a)
+                {
+                    int n = r.Columns, m = r.Rows; var off = new float[n * m]; const float G = PlaceReach.Cell;
+                    for (var k = 0; k < off.Length; k++) off[k] = r.What(k) >= PlaceReach.Thing ? 0 : 9;
+                    for (var pass = 0; pass < 2; pass++) for (var q = 0; q < off.Length; q++) { var k = pass == 0 ? q : off.Length - 1 - q; int i = k % n, j = k / n; foreach (var (dx, dz) in new[] { (-1, 0), (0, -1), (-1, -1), (1, -1) }) { int x = pass == 0 ? i + dx : i - dx, z = pass == 0 ? j + dz : j - dz; if (x >= 0 && z >= 0 && x < n && z < m) off[k] = Math.Min(off[k], off[z * n + x] + (dx != 0 && dz != 0 ? G * 1.4142f : G)); } }
+                    var from = Enumerable.Range(0, n * m).Where(k => { var (x, z) = r.Middle(k); return plan.Markers.Any(p => p.Kind == "spawn" && (p.X - x) * (p.X - x) + (p.Z - z) * (p.Z - z) < 1.6f * 1.6f); }).ToList();
+                    for (var c = 1.5f; c >= 0.25f; c -= 0.125f)
+                    {
+                        var seen = new HashSet<int>(from.Where(k => off[k] >= c)); var next = new Queue<int>(seen);
+                        while (next.Count > 0) { var k = next.Dequeue(); var (x, z) = r.Middle(k); if (a.Holds(x, z)) return 2 * c; int i = k % n, j = k / n; foreach (var (dx, dz) in new[] { (1, 0), (-1, 0), (0, 1), (0, -1) }) { int p = i + dx, q = j + dz; if (p < 0 || q < 0 || p >= n || q >= m) continue; var o = q * n + p; if (off[o] >= c && seen.Add(o)) next.Enqueue(o); } }
+                    }
+                    return 0;
+                }
+                foreach (var a in ends)
+                {
+                    ways++; float with = Width(walk, a), without = Width(bare, a); var stand = new List<(float X, float Z)>();
+                    for (var k = 0; k < walk.Columns * walk.Rows; k++) { var (x, z) = walk.Middle(k); if (Math.Abs(x - a.X) < a.W / 2 && Math.Abs(z - a.Z) < a.D / 2 && walk.ZoneAt(k) != 0 && stand.All(s => (s.X - x) * (s.X - x) + (s.Z - z) * (s.Z - z) >= 0.65f * 0.65f)) stand.Add((x, z)); }
+                    said.Add($"{a.Key}: {a.W:0} by {a.D:0} m, {with:0.0} m wide to it ({without:0.0} without the dressing), room for {stand.Count}");
+                    if (with < Math.Min(1.5f, without) - 0.01f) wrong.Add($"{a.Key}: {with:0.0} m wide to it, {without:0.0} without the dressing");
+                    if (stand.Count < 4) wrong.Add($"{a.Key}: room for {stand.Count}");
+                    foreach (var m in plan.Markers.Where(m => m.Kind is "npc" or "spot" or "talk" or "container" or "seat" or "bed" && a.Holds(m.X, m.Z)))
+                        // (the way's own sign or lift panel: it is read from before the way)
+                        if (m.Kind != "talk" || !Enumerable.Range(0, walk.Columns * walk.Rows).Any(k => { var (x, z) = walk.Middle(k); return walk.ZoneAt(k) != 0 && !a.Holds(x, z) && (x - m.X) * (x - m.X) + (z - m.Z) * (z - m.Z) < PlaceReach.UseWithin * PlaceReach.UseWithin; })) wrong.Add($"{a.Key}: {m.Kind} {m.Id} stands in it");
+                }
+            }
+            TestContext.WriteLine($"{ways} ways out\n" + string.Join("\n", said));
+            Assert.That(wrong.Take(30), Is.Empty);
         }
 
         /// <summary>Every group is worked at by somebody: its parts are kinds there are, they keep clear of each other, and it is

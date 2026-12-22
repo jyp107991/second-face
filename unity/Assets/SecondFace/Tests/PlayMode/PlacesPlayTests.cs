@@ -191,6 +191,7 @@ namespace SecondFace.Tests
                     }
                     var unreached = Unreached(markers, spawns, mapId);
                     foreach (var u in unreached) wrong.Add($"{mapId}: {u}");
+                    foreach (var u in Unanswered(markers, mapId)) wrong.Add($"{mapId}: {u}");
                     // nobody is set down, stands or leaves inside what stops a shot (Core PlaceCover, as it stands here)
                     Physics.SyncTransforms();
                     foreach (var m in markers.Where(m => m.Kind is "npc" or "spot" or "spawn" or "exit"))
@@ -404,6 +405,24 @@ namespace SecondFace.Tests
             Walkabout.StartAt = start;
             Assert.That(boot.Walkabout.Ready, Is.True, $"set down ({boot.Walkabout.Line()})");
             done(boot);
+        }
+
+        /// <summary>The things the story opens or looks at whose own model does not answer a finger: however much is drawn in one mesh, a
+        /// prop with a mark of its own keeps its object under "props", by its name, and a solid collider a finger's ray meets
+        /// (<see cref="Interactable.Stands"/>, which finds it by that name).</summary>
+        private static List<string> Unanswered(IEnumerable<PlaceMarker> markers, string mapId)
+        {
+            var not = new List<string>(); var items = PlaceWorks.Plan(Registry.Maps[mapId]).Items.Where(i => i.Id != null && PlaceKinds.For(mapId, i.Kind, i.Id) != null).ToLookup(i => i.Id);
+            foreach (var m in markers.Where(m => m.Kind is "container" or "talk" && items[m.Id].Any()))
+            {
+                var props = m.transform.parent.parent.Find("props"); var its = props != null ? props.Find(m.Id) : null;
+                if (its == null) { not.Add($"{m.Kind} {m.Id}: no object of its own under props"); continue; }
+                var solid = its.GetComponentsInChildren<Collider>().Where(c => c.enabled && !c.isTrigger && (PlaceCovers.Seen & (1 << c.gameObject.layer)) != 0).ToList();
+                // (straight down on it, in nine places: a bench is mostly gaps)
+                bool Met(Collider c) { var b = c.bounds; for (var k = 0; k < 9; k++) if (c.Raycast(new Ray(new Vector3(b.center.x + (k % 3 - 1) * 0.3f * b.size.x, b.max.y + 1f, b.center.z + (k / 3 - 1) * 0.3f * b.size.z), Vector3.down), out _, b.size.y + 2f)) return true; return false; }
+                if (!solid.Any(Met)) not.Add($"{m.Kind} {m.Id}: its model has no collider a finger meets ({solid.Count} solid)");
+            }
+            return not;
         }
 
         /// <summary>The Stacks: down their stair to the ninth floor, up to the roof, and out again. Each way takes the walker

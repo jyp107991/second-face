@@ -23,7 +23,7 @@ namespace SecondFace.Core.World
             // (worked ground, quays, the rich quarter: DressKit.Pitches)
             "canopy", "bollard", "trough", "lounge", "lamp_fine", "pergola",
             // (a place's own landmark, and what says what a ruin was: DressKit.Wrecks)
-            "trailer", "trommel", "forecourt", "tractor", "school_desks", "saw_bench", "pump_set", "sign_down",
+            "trailer", "trommel", "forecourt", "tractor", "school_desks", "saw_bench", "pump_set", "sign_down", "windpump_down", "big_dish",
         };
 
         private sealed partial class Maker
@@ -58,6 +58,8 @@ namespace SecondFace.Core.World
                     case "saw_bench": SawBench(); break;
                     case "pump_set": PumpSet(); break;
                     case "sign_down": SignDown(); break;
+                    case "windpump_down": WindpumpDown(); break;
+                    case "big_dish": BigDish(); break;
                     case "crate": Crates(_r.Int(1, 3)); break;
                     case "crate_open": Under(0, 0, 0.7f, 0.5f); Open(0, 0, 0, 0.66f, 0.34f, 0.46f); Solid(0, 0.17f, 0, 0.6f, 0.3f, 0.42f, 0, false); break;
                     case "cartons": Cartons(_r.Int(2, 5)); break;
