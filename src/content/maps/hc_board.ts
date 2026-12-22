@@ -58,6 +58,10 @@ export const hc_board: MapDef = {
       wallHeight: 4.2
     }
   },
+  containers: {
+    hc_bd_shelf: { name: "Drinks Shelf", items: [['c_bitters', 4], ['c_stillwater', 4]], tolls: 260 },
+    hc_bd_safe: { name: "Safe Behind the Books", items: [['w_arc_pistol', 1], ['a_cell', 8]], tolls: 850, lock: 75 },
+  },
   props: [
     {
       kind: "terminal",
@@ -120,13 +124,13 @@ export const hc_board: MapDef = {
     {
       kind: "shelf",
       x: 10,
-      y: 3,
+      y: 3, id: 'hc_bd_shelf',
       rot: 1
     },
     {
       kind: "shelf",
       x: 19,
-      y: 3,
+      y: 3, id: 'hc_bd_safe',
       rot: 3
     },
     {

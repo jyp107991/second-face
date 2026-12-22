@@ -192,7 +192,7 @@ export const ds_rigs: MapDef = {
     {
       kind: "barrel_rust",
       x: 26,
-      y: 25
+      y: 25, id: 'ds_rg_barrel'
     },
     {
       kind: "cot",
@@ -278,7 +278,7 @@ export const ds_rigs: MapDef = {
     {
       kind: "crate",
       x: 56,
-      y: 30
+      y: 30, id: 'ds_rg_crate'
     },
     {
       kind: "crate",
@@ -460,6 +460,8 @@ export const ds_rigs: MapDef = {
     }
   },
   containers: {
+    ds_rg_barrel: { name: "Oil Barrel", items: [['j_fuel', 5]] },
+    ds_rg_crate: { name: "Diver's Crate", items: [['t_rebreather', 1], ['j_controller', 1]], lock: 60 },
     ds_rig_store: {
       name: "Crew Store",
       items: [

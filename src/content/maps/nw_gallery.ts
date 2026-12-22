@@ -36,6 +36,10 @@ export const nw_gallery: MapDef = {
       roof: "flat"
     }
   },
+  containers: {
+    nw_gl_barrel: { name: "Oil Barrel", items: [['j_fuel', 4], ['t_repair', 1]] },
+    nw_gl_bag: { name: "Bag Under the Rubble", items: [['c_knitkit', 1], ['a_9mm', 14]], tolls: 55 },
+  },
   props: [
     {
       kind: "sign",
@@ -75,12 +79,12 @@ export const nw_gallery: MapDef = {
     {
       kind: "debris",
       x: 4,
-      y: 7
+      y: 7, id: 'nw_gl_bag'
     },
     {
       kind: "barrel_rust",
       x: 20,
-      y: 5
+      y: 5, id: 'nw_gl_barrel'
     }
   ],
   lights: [

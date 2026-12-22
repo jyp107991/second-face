@@ -51,6 +51,9 @@ export const tm_trail: MapDef = {
       wallHeight: 3.5
     }
   },
+  containers: {
+    tm_tr_cairn: { name: "Cairn", items: [['c_kick', 1], ['a_308', 5], ['j_pelt', 2]], tolls: 40 },
+  },
   props: [
     {
       kind: "dead_tree",
@@ -90,7 +93,7 @@ export const tm_trail: MapDef = {
     {
       kind: "debris",
       x: 16,
-      y: 12
+      y: 12, id: 'tm_tr_cairn'
     }
   ],
   lights: [

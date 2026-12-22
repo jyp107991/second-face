@@ -84,6 +84,10 @@ export const rc_halt_w: MapDef = {
       roof: "tin"
     }
   },
+  containers: {
+    rc_hw_locker: { name: "Signal Locker", items: [['a_38', 18], ['j_wiring', 2], ['c_tin', 1]], tolls: 35, lock: 40 },
+    rc_hw_crate: { name: "Track Crate", items: [['j_scrap', 8], ['j_fuel', 1], ['t_repair', 1]] },
+  },
   props: [
     {
       kind: "sign",
@@ -162,7 +166,7 @@ export const rc_halt_w: MapDef = {
     {
       kind: "locker",
       x: 26,
-      y: 6
+      y: 6, id: 'rc_hw_locker'
     },
     {
       kind: "cot",
@@ -238,7 +242,7 @@ export const rc_halt_w: MapDef = {
     {
       kind: "crate",
       x: 43,
-      y: 26
+      y: 26, id: 'rc_hw_crate'
     },
     {
       kind: "sign",

@@ -330,7 +330,7 @@ export const md_crown: MapDef = {
     {
       kind: "shelf",
       x: 44,
-      y: 4,
+      y: 4, id: 'cr_shelf',
       rot: 3
     },
     {
@@ -471,7 +471,7 @@ export const md_crown: MapDef = {
     {
       kind: "crate",
       x: 46,
-      y: 39
+      y: 39, id: 'cr_wine'
     },
     {
       kind: "crate",
@@ -481,7 +481,7 @@ export const md_crown: MapDef = {
     {
       kind: "barrel",
       x: 58,
-      y: 33
+      y: 33, id: 'cr_barrel'
     },
     {
       kind: "machine",
@@ -750,6 +750,9 @@ export const md_crown: MapDef = {
     }
   },
   containers: {
+    cr_wine: { name: "Wine Crate", items: [['c_stillwater', 5]], lock: 35 },
+    cr_shelf: { name: "Shelf of Favours", items: [['r_velvet', 1], ['c_kick', 2]], tolls: 210, lock: 50 },
+    cr_barrel: { name: "Kitchen Barrel", items: [['c_fruit', 6]] },
     cr_cabinet: {
       name: "House Vane's Cabinet",
       items: [

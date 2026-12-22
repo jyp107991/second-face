@@ -78,6 +78,10 @@ export const rc_halt_e: MapDef = {
       roof: "tin"
     }
   },
+  containers: {
+    rc_he_crate: { name: "Tin Crate", items: [['j_tin', 4], ['c_jerky', 2]], lock: 30 },
+    rc_he_shelf: { name: "Ticket Shelf", items: [['c_bitters', 2], ['j_electronics', 1]], tolls: 22 },
+  },
   props: [
     {
       kind: "sign",
@@ -111,7 +115,7 @@ export const rc_halt_e: MapDef = {
     {
       kind: "crate",
       x: 23,
-      y: 14
+      y: 14, id: 'rc_he_crate'
     },
     {
       kind: "table",
@@ -157,7 +161,7 @@ export const rc_halt_e: MapDef = {
     {
       kind: "shelf",
       x: 27,
-      y: 6,
+      y: 6, id: 'rc_he_shelf',
       rot: 1
     },
     {

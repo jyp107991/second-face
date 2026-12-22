@@ -58,6 +58,11 @@ export const hc_clinic: MapDef = {
       wallHeight: 3.2
     }
   },
+  containers: {
+    hc_cl_locker: { name: "Staff Locker", items: [['c_kick', 2], ['c_radflush', 2]], tolls: 140, lock: 55 },
+    hc_cl_locker2: { name: "Staff Locker", items: [['c_knitkit', 2], ['c_dk_inhaler', 1]], tolls: 95, lock: 55 },
+    hc_cl_shelf: { name: "Dispensary Shelf", items: [['c_iodine', 3], ['c_bandage', 5], ['c_splint', 2]], lock: 50 },
+  },
   props: [
     {
       kind: "terminal",
@@ -198,7 +203,7 @@ export const hc_clinic: MapDef = {
     {
       kind: "shelf",
       x: 41,
-      y: 12,
+      y: 12, id: 'hc_cl_shelf',
       rot: 1
     },
     {
@@ -222,7 +227,7 @@ export const hc_clinic: MapDef = {
     {
       kind: "locker",
       x: 10,
-      y: 28
+      y: 28, id: 'hc_cl_locker'
     },
     {
       kind: "locker",
@@ -237,7 +242,7 @@ export const hc_clinic: MapDef = {
     {
       kind: "locker",
       x: 21,
-      y: 28
+      y: 28, id: 'hc_cl_locker2'
     },
     {
       kind: "locker",

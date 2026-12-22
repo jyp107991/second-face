@@ -69,6 +69,10 @@ export const an_pemberton: MapDef = {
       roof: "flat"
     }
   },
+  containers: {
+    an_pb_crate: { name: "Surveyor's Crate", items: [['j_an_lens', 2], ['c_radflush', 1]] },
+    an_pb_crate2: { name: "Wired Crate", items: [['j_controller', 1], ['a_cell', 6]], lock: 65 },
+  },
   props: [
     {
       kind: "counter",
@@ -1561,7 +1565,7 @@ export const an_pemberton: MapDef = {
     {
       kind: "crate",
       x: 25,
-      y: 17
+      y: 17, id: 'an_pb_crate2'
     },
     {
       kind: "tent",
@@ -1578,7 +1582,7 @@ export const an_pemberton: MapDef = {
     {
       kind: "crate",
       x: 38,
-      y: 37
+      y: 37, id: 'an_pb_crate'
     },
     {
       kind: "rock_small",

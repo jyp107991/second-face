@@ -68,6 +68,11 @@ export const md_vault: MapDef = {
       floor: "wood"
     }
   },
+  containers: {
+    md_vt_crate: { name: "Bonded Crate", items: [['u_powercell', 4], ['a_556_ap', 16]], tolls: 420, lock: 60 },
+    md_vt_shelf: { name: "Deposit Shelf", items: [['c_stillwater', 2]], tolls: 640, lock: 70 },
+    md_vt_shelf2: { name: "Deposit Shelf", items: [['j_an_lens', 2]], tolls: 310 },
+  },
   props: [
     {
       kind: "fence_post",
@@ -123,7 +128,7 @@ export const md_vault: MapDef = {
     {
       kind: "crate",
       x: 10,
-      y: 20
+      y: 20, id: 'md_vt_crate'
     },
     {
       kind: "sign",
@@ -543,13 +548,13 @@ export const md_vault: MapDef = {
     {
       kind: "shelf",
       x: 46,
-      y: 12,
+      y: 12, id: 'md_vt_shelf',
       rot: 3
     },
     {
       kind: "shelf",
       x: 46,
-      y: 18,
+      y: 18, id: 'md_vt_shelf2',
       rot: 3
     },
     {

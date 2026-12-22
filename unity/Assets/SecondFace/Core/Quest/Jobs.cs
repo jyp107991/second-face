@@ -447,23 +447,49 @@ namespace SecondFace.Core.Quest
             Register(g);
         }
 
-        /// <summary>The definitions of the game's jobs and boards as they stand (<see cref="Sync"/> without new papers).</summary>
+        // what of the registries is ours: the papers each came from, and the registry they were put in
+        private static readonly Dictionary<string, JobPaper> _put = new();
+        private static readonly Dictionary<string, List<JobPaper>> _boards = new();
+        private static object _in;
+
+        /// <summary>The definitions of the game's jobs and boards as they stand (<see cref="Sync"/> without new papers). Only what
+        /// changed since the last call is made again: a paper never changes once it is written, and a phone has a frame to keep.</summary>
         public static void Register(GameState g)
         {
             void Clear<T>(Dictionary<string, T> d, string prefix) { foreach (var k in d.Keys.Where(k => k.StartsWith(prefix, StringComparison.Ordinal)).ToList()) d.Remove(k); }
-            Clear(Registry.Quests, Prefix);
-            Clear(Registry.Npcs, Prefix);
-            Clear(Registry.Dialogues, "d_" + Prefix);
-            Clear(Registry.RoadEncounters, "re_" + Prefix);
+            if (!ReferenceEquals(_in, Registry.Quests))
+            {
+                Clear(Registry.Quests, Prefix);
+                Clear(Registry.Npcs, Prefix);
+                Clear(Registry.Dialogues, "d_" + Prefix);
+                Clear(Registry.RoadEncounters, "re_" + Prefix);
+                _put.Clear(); _boards.Clear(); _in = Registry.Quests;
+            }
+            foreach (var kv in _put.Where(kv => !g.World.Jobs.TryGetValue(kv.Key, out var now) || !ReferenceEquals(now, kv.Value)).ToList())
+            {
+                Registry.Quests.Remove(kv.Key);
+                foreach (var who in kv.Value.People.Keys) Registry.Npcs.Remove(PersonId(kv.Value, who));
+                Registry.Dialogues.Remove(SceneTree(kv.Key));
+                Registry.RoadEncounters.Remove("re_" + kv.Key);
+                _put.Remove(kv.Key);
+            }
             foreach (var p in g.World.Jobs.Values)
             {
-                if (TwistOf(p) == null) continue;
+                if (_put.ContainsKey(p.Id) || TwistOf(p) == null) continue;
                 Registry.Quests[p.Id] = Quest(p);
                 foreach (var n in People(p)) Registry.Npcs[n.Id] = n;
                 Registry.Dialogues[SceneTree(p.Id)] = Scene(p);
                 Registry.RoadEncounters["re_" + p.Id] = Encounter(p);
+                _put[p.Id] = p;
             }
-            foreach (var b in Defs.Boards.Keys) Registry.Dialogues[BoardTree(b)] = Board(g, b);
+            foreach (var b in Defs.Boards.Keys)
+            {
+                var on = g.World.Jobs.Values.Where(j => j.Far == b)
+                    .Concat((g.World.Boards.TryGetValue(b, out var nails) ? nails : new List<JobNail>()).Select(n => n.Paper).Where(p => p != null)).ToList();
+                if (_boards.TryGetValue(b, out var was) && was.Count == on.Count && !was.Where((p, i) => !ReferenceEquals(p, on[i])).Any()) continue;
+                Registry.Dialogues[BoardTree(b)] = Board(g, b);
+                _boards[b] = on;
+            }
         }
 
         /// <summary>Takes a paper down (the <c>job</c> effect). False when it is not on a board.</summary>

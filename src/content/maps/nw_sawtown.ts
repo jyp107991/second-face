@@ -246,7 +246,7 @@ export const nw_sawtown: MapDef = {
     {
       kind: "crate",
       x: 55,
-      y: 20
+      y: 20, id: 'nw_st_crate'
     },
     {
       kind: "shelf",
@@ -384,7 +384,7 @@ export const nw_sawtown: MapDef = {
     {
       kind: "shelf",
       x: 54,
-      y: 8,
+      y: 8, id: 'nw_st_shelf',
       rot: 1
     },
     {
@@ -453,7 +453,7 @@ export const nw_sawtown: MapDef = {
     {
       kind: "tent",
       x: 4,
-      y: 27
+      y: 27, id: 'nw_st_tent'
     },
     {
       kind: "tent",
@@ -688,6 +688,9 @@ export const nw_sawtown: MapDef = {
     }
   },
   containers: {
+    nw_st_crate: { name: "Saw Crate", items: [['t_repair', 2], ['j_scrap', 6]], lock: 35 },
+    nw_st_shelf: { name: "Pay Shelf", items: [], tolls: 120, lock: 50 },
+    nw_st_tent: { name: "Empty Tent", items: [['j_pelt', 2], ['c_meat', 2]], tolls: 14 },
     nw_st_room_locker: {
       name: "Room Locker",
       items: [],

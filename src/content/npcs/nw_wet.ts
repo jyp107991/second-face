@@ -119,9 +119,9 @@ export const WET_NPCS: NpcDef[] = [
     // the chandler: rope, fuel, parts; the berth on the hulk
     id: 'npc_nw_14', name: 'Bao Tran', look: { seed: 5414, frame: 'broad', age: 57, ancestry: 'southeast_asian', over: { hair: { style: 'cut_crop', color: 0x8a8782 }, facialHair: 'moustache_stubble', weathering: 0.6 } }, role: 'trader',
     level: 3, ...LOW, courage: 40, dialogue: 'd_nw_bao', attrs: { wits: 8, presence: 6 }, skills: { barter: 55, mechanics: 45 }, tolls: 160,
-    merchant: { buys: ['junk', 'tool', 'consumable'], cash: 180, restockDays: 4, markup: 1.3, stock: [['t_repair', 2], ['j_fuel', 4], ['j_wiring', 3], ['j_cloth', 6], ['c_water', 4], ['t_lamp', 1], ['c_bandage', 3]] },
+    merchant: { buys: ['junk', 'tool', 'consumable', 'weapon', 'ammo'], cash: 480, restockDays: 4, markup: 1.3, stock: [['t_repair', 2], ['j_fuel', 4], ['j_wiring', 3], ['j_cloth', 6], ['c_water', 4], ['t_lamp', 1], ['c_bandage', 3], ['w_bolt308', 1], ['a_308', 14], ['a_12ga', 12], ['a_38', 20]] },
     schedule: [{ from: 6, to: 21, spot: 'bao', activity: 'trade' }, sleep('bao_sleep', 21, 6)],
-    barks: ['Rope, rings, rivets. Everything a barge forgets.', 'Fuel\'s the Rigs\' oil, cooked. Don\'t breathe it.', 'The hulk\'s berth is dry. Driest thing on the river.'],
+    barks: ['Rope, rings, rivets. Everything a barge forgets.', 'Rounds are for the bank. The river has no use for them.', 'Fuel\'s the Rigs\' oil, cooked. Don\'t breathe it.', 'The hulk\'s berth is dry. Driest thing on the river.'],
   },
   {
     // on the guild's winch on paper

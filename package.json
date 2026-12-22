@@ -13,6 +13,7 @@
     "test": "vitest run",
     "check": "npm run typecheck && npm run validate && npm run test && node tools/qa/people_gate.mjs",
     "export": "tsx tools/port/export.ts",
+    "econ": "ECON_SEEDS=${ECON_SEEDS:-12} ECON_REPORT=$PWD/docs/qa/economy.txt dotnet test core/SecondFace.Core.Tests -c Release --filter FullyQualifiedName~EconomyTests",
     "people-gate": "node tools/qa/people_gate.mjs"
   },
   "dependencies": {
