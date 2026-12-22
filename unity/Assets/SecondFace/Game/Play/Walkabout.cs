@@ -171,7 +171,7 @@ namespace SecondFace.Game.Play
             if (Combat != null && Game.TruceSecondsLeft > 0) Combat.Truce(Game.TruceSecondsLeft, Game.PlaytimeSec);
             Game.TruceSecondsLeft = 0;
             Begun = true;
-            if (Stage != null && Stage.Clock != null) { Stage.Clock.Paused = false; Stage.Clock.Seed = Core.World.Weather.SeedOf(Game.Pc?.Sheet?.Name, Game.Origin); }
+            _clockOf = null;
             if (fresh || state == null)
             {
                 Kit();   // a loaded game keeps what it carries, even nothing
@@ -183,6 +183,7 @@ namespace SecondFace.Game.Play
                     if (Registry.Quests.ContainsKey(StartQuest)) Quests.QuestStart(StartQuest);
                 }
             }
+            StartClock();
             Know("cistern9");
             Know("shale");
             // the papers on the boards, and what the player has taken on or come to, put back among the content (P12)
@@ -192,6 +193,21 @@ namespace SecondFace.Game.Play
             _ruin = null;
             _owners.Clear();
             if (_raised) StartCoroutine(Place());
+        }
+
+        private GameState _clockOf;
+
+        /// <summary>The world's clock takes the game's hour, and once a game runs from there, under its own weather. Called as the game
+        /// begins and again as the walker is set down: whoever makes their character faster than the world is raised begins before
+        /// there is a clock.</summary>
+        private void StartClock()
+        {
+            if (Stage == null || Stage.Clock == null) return;
+            Stage.Clock.Minutes = Game.Minutes;
+            if (_clockOf == Game) return;
+            _clockOf = Game;
+            Stage.Clock.Paused = false;
+            Stage.Clock.Seed = Core.World.Weather.SeedOf(Game.Pc?.Sheet?.Name, Game.Origin);
         }
 
         /// <summary>The game as it stands now, for a save: where the walker is and how the camera looks at them, the hour.</summary>
@@ -304,7 +320,7 @@ namespace SecondFace.Game.Play
             }
             yield return Stage.WaitAround(at, People == null ? (Game.LocationId ?? "shale") : null, LoadTimeout);
             if (ticket != _placing || Stage.Camera == null) yield break;   // left meanwhile, or the camera went with the scene
-            if (Stage.Clock != null) Stage.Clock.Minutes = Game.Minutes;
+            StartClock();
             Road.Ground();
             if (Road.Stop != null) at.y = Stage.Ground(at, at.y);
             if (Walker != null) Destroy(Walker.gameObject);
