@@ -82,6 +82,13 @@ namespace SecondFace.Tests
             foreach (var p in g.World.Party) yield return "with " + p;
             foreach (var i in g.Pc.Inventory.Items) yield return "has " + i.Def;
             foreach (var n in g.Npcs) if (n.Value.Dead == true) yield return "dead " + n.Key;
+            // (what people think of the player, and what the player has put together: much hangs on it later)
+            foreach (var a in g.World.Approval) yield return "thinks " + a.Key + "=" + a.Value;
+            foreach (var r in g.World.Relations) yield return "stands " + r.Key + "=" + JsonConvert.SerializeObject(r.Value);
+            foreach (var r in g.World.ReputationOf) yield return "name " + r.Key + "=" + JsonConvert.SerializeObject(r.Value);
+            foreach (var m in g.World.MembershipOf) yield return "belongs " + m.Key + "=" + JsonConvert.SerializeObject(m.Value);
+            foreach (var x in g.World.Leads.Concat(g.World.Conclusions)) yield return "lead " + x;
+            yield return "level " + g.Pc.Sheet.Level;
         }
 
         /// <summary>Plays a run's story and cuts it down: first to the deeds that brought something new, then, from its end back and in
@@ -98,9 +105,11 @@ namespace SecondFace.Tests
             foreach (var b in w.Beats)
             {
                 if (a.Finished) break;
+                var from = Here.Map(a.G);
                 if (!a.Make(b, false)) continue;
                 var now = new HashSet<string>(Facts(a.G));
-                if (!now.SetEquals(was) || b.Kind == Beat.Wait && b.Minutes >= 180) deeds.Add(b);
+                // (a word that takes one somewhere may be the only way there)
+                if (!now.SetEquals(was) || b.Kind == Beat.Wait && b.Minutes >= 180 || b.Kind != Beat.Go && Here.Map(a.G) != (b.Map ?? from)) deeds.Add(b);
                 was = now;
             }
             var whole = story.Until(deeds.Count, world);

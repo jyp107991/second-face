@@ -96,7 +96,7 @@ namespace SecondFace.Tests
 
         private void Wait(double minutes) { Expect(); Lapse(minutes); Settle(); }
         private void Expect() { if (Following) _then = Heard?.ToList() ?? new List<Beat>(); }
-        private void Lapse(double minutes) { Note(new Beat { Kind = Beat.Wait, Minutes = minutes }); G.Minutes += minutes; }
+        private void Lapse(double minutes) { Note(new Beat { Kind = Beat.Wait, Map = _world == null ? null : Here.Map(G), Minutes = minutes }); G.Minutes += minutes; }
 
         /// <summary>Onto a trigger.</summary>
         private void Step(MapDef map, TriggerDef t)
