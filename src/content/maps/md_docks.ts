@@ -3290,6 +3290,28 @@ export const md_docks: MapDef = {
         "That's only rust. It's only rust.",
         "Come away from the stakes.",
         "Keep the fire in."
+      ],
+      if: {
+        not: {
+          any: [
+            {
+              flag: "dk_hulls",
+              eq: "cleared"
+            },
+            {
+              flag: "dk_hulls",
+              eq: "sold"
+            }
+          ]
+        }
+      },
+      own: [
+        {
+          k: 1
+        },
+        {
+          k: 2
+        }
       ]
     },
     {

@@ -14,7 +14,7 @@ export const d_wh_sefa: DialogueDef = {
   start: [{ if: { knows: 'sefa_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'She does not get up. She looks at your boots, then your hands, then your face, in that order, and nods at the fire as if it were a chair. "Sit. You\'re a guest till you\'re not. Sefa Oduya; this is my wheel. Eat first; then tell me what you want from it."',
+      text: 'She does not come to meet you. She looks at your boots, then your hands, then your face, in that order, and nods at the fire as if it were a chair. "Sit. You\'re a guest till you\'re not. Sefa Oduya; this is my wheel. Eat first; then tell me what you want from it."',
       effects: [{ learn: 'sefa_met' }, { rep: { faction: 'wheel', respect: 4 } }, { enlist: 'wheel', rank: 'guest' }],
       options: [
         { id: 'sefa.wheel', text: 'What is the Wheel?', next: 'wheel', once: true },
@@ -26,7 +26,7 @@ export const d_wh_sefa: DialogueDef = {
     },
     again: {
       text: [
-        { if: { member: 'wheel', rank: 'roadkin' }, text: '"Road-kin." She moves her stick so there is room by the fire. "Sit. What have you brought us from the places that don\'t move?"' },
+        { if: { member: 'wheel', rank: 'roadkin' }, text: '"Road-kin." She moves over so there is room beside her. "Sit. What have you brought us from the places that don\'t move?"' },
         { text: '"Guest." The nod again. "Sit. The water\'s been paid for."' },
       ],
       again: 'Sefa feeds the fire a stick and waits for you to go on.',

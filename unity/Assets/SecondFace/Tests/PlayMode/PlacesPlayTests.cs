@@ -402,7 +402,7 @@ namespace SecondFace.Tests
         }
 
         /// <summary>The camera's frame as a picture (jpg: there are hundreds).</summary>
-        private static void Shot(Camera cam, string name, int width = 1280, int height = 720)
+        internal static void Shot(Camera cam, string name, int width = 1280, int height = 720)
         {
             cam.transform.rotation = cam.transform.rotation.normalized;
             var rt = RenderTexture.GetTemporary(width, height, 24, RenderTextureFormat.ARGB32);

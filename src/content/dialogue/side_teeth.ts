@@ -340,7 +340,7 @@ export const TEETH_LAYS: Lay[] = [
   {
     tree: 'd_rc_kofi', says: [
       { at: 'stall', if: R('swapped'), text: `Kofi has moved his stall. He has moved it a good forty yards along the platform, pyramid and all, and he keeps looking up. "It's fine," he says. "A lady came and told me it's fine. She told me to count the wires if I heard one." He looks up again. "Tins?" says Kofi.` },
-      { at: 'stall', if: R('cut'), text: `There is a woman sitting on the end of Kofi's crates, with a rag, wiping down his tins one by one with her eyes shut. "She came in a bucket," says Kofi in a whisper. "She doesn't say anything. She found the one with the hole." Lubna Sarkis opens her eyes, and sees who it is, and shuts them. "Tell him three in a foot," she says presently. "Whoever's doing it. Tell him to go slow."` },
+      { at: 'stall', if: R('cut'), text: `Every one of Kofi\'s tins has been wiped down, and there is a rag folded on the end of the crates. "She came in a bucket," says Kofi in a whisper. "She sits there and does them one by one with her eyes shut. She doesn\'t say anything. She found the one with the hole." He looks at the rag. "She said something when I told her about you. Three in a foot, she said. Whoever\'s doing it. Tell him to go slow."` },
       { at: 'stall', if: R('turned'), text: `"They sent the buckets down empty!" says Kofi. "For a whole week! So Imani put flour in one anyway, and then everybody did, and then somebody put a cat in." He rearranges the pyramid. "They sent us a bar each. Every house. It says SUNDAY on it, crossed out. Nobody knows why."` },
     ],
   },

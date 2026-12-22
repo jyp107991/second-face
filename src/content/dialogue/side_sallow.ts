@@ -290,12 +290,12 @@ const d_sq_zuri: DialogueDef = {
   start: [{ if: F('a3_days'), node: 'after' }, { if: Q(DAYS), node: 'on' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: `A girl of about nine is lying on her stomach under the salt wagon with her chin on her fists. There is grass growing up round the wheel. She has been watching it. "That wasn't there before," she says to you. "We've never stopped long enough to see any." She shows you with her finger how much it has grown since yesterday. "Don't tell Bisi. She'll say it's bad luck."`,
+      text: `A girl of about nine is standing by the salt wagon with grass stains on her elbows and her chin. There is grass growing up round the wheel. She has been watching it. "That wasn't there before," she says to you. "We've never stopped long enough to see any." She shows you with her finger how much it has grown since yesterday. "Don't tell Bisi. She'll say it's bad luck."`,
       again: `Zuri, watching the grass.`,
       options: [leave],
     },
     on: {
-      text: `"I know what it is," says Zuri from under the wagon, before you have opened your mouth. "Everyone thinks I don't. Gran calls me Nneka. Nneka was my mum's sister." She pulls up one blade of the grass, and looks at the white end of it. "So I'm Nneka. I don't mind. Nneka was good at finding things, Gran says; so I say 'It's this way, Gran.' And it is. I've been round eleven times. It's a circle."`,
+      text: `"I know what it is," says Zuri, by the wagon, before you have opened your mouth. "Everyone thinks I don't. Gran calls me Nneka. Nneka was my mum's sister." She pulls up one blade of the grass, and looks at the white end of it. "So I'm Nneka. I don't mind. Nneka was good at finding things, Gran says; so I say 'It's this way, Gran.' And it is. I've been round eleven times. It's a circle."`,
       again: `"It's a circle," says Zuri.`,
       effects: [{ learn: 'sq_zuri_knows' }],
       interject: [
@@ -307,10 +307,10 @@ const d_sq_zuri: DialogueDef = {
     after: {
       text: [
         { if: D('cord'), text: `Zuri has a cord round her neck with three knots in it. "It's the third day, Gran," she calls, without looking up from what she is doing. "Thank you, Zuri," says somebody at the fire. The girl's head comes up. She looks over at you with her mouth open. "She said Zuri," she says.` },
-        { if: D('passed'), text: `"She walks at the back with me now," Zuri says. "She does the names of all the pans, and I do the numbers. She knows where there was a shop." She has got a stick of her own, cut down to size.` },
-        { text: `Zuri is under the wagon. There is no grass here; they only came yesterday. "The mare knows," she says. "I know. Mirren knows." She counts them on her fingers. "Bisi knows, and she doesn't know that we know." It is evidently hard to keep straight. "What do I do when I'm not allowed to say it's this way?"` },
+        { if: D('passed'), text: `"She walks at the back with me now," Zuri says. "She does the names of all the pans, and I do the numbers. She knows where there was a shop." She has got a stick of her own, cut down to size, and has left it somewhere.` },
+        { text: `Zuri is by the wagon. There is no grass here; they only came yesterday. "The mare knows," she says. "I know. Mirren knows." She counts them on her fingers. "Bisi knows, and she doesn't know that we know." It is evidently hard to keep straight. "What do I do when I'm not allowed to say it's this way?"` },
       ],
-      again: `Zuri, under the wagon.`,
+      again: `Zuri, by the wagon.`,
       options: [leave],
     },
   },
@@ -526,7 +526,7 @@ export const SALLOW_LAYS: Lay[] = [
       },
     },
     says: [
-      { at: 'intro', if: D('passed'), text: `"Everything on the blanket walked here." Bisi Oduya spreads her hands over it; and she is up again at once, looking at the sky, looking at the wagons. "One night, two at the most. We've time to make up. Looking or buying? Buy quickly."` },
+      { at: 'intro', if: D('passed'), text: `"Everything on the blanket walked here." Bisi Oduya spreads her hands over it; and then at once she is looking at the sky, looking at the wagons. "One night, two at the most. We've time to make up. Looking or buying? Buy quickly."` },
       { at: 'intro', if: D('led'), text: `"Everything on the blanket walked here," says Bisi. She has set it out on the grass a good way from the fire. "Don't ask me anything," she says in an undertone. "I'm so happy that I'm afraid I'll say it."` },
     ],
   },
@@ -556,7 +556,7 @@ export const SALLOW_LAYS: Lay[] = [
       },
     },
     says: [
-      { at: 'intro', if: ALL(D('passed'), F('sq_wheel_to', 'mirren')), text: `Mirren Tarrow is leaning on a plain ash stick, with an expression of dread, while three people talk to her at once. When she sees you she shuts her eyes. "They want to know about everything," she says. "I tell them what I'd tell the bay. It seems to do." The three of them have gone away satisfied.` },
+      { at: 'intro', if: ALL(D('passed'), F('sq_wheel_to', 'mirren')), text: `Mirren Tarrow has a plain ash stick through her belt and an expression of dread, and three people have just been talking to her at once. When she sees you she shuts her eyes. "They want to know about everything," she says. "I tell them what I'd tell the bay. It seems to do." The three of them went away satisfied.` },
       { at: 'intro', if: D('led'), text: `"Not behind her," says Mirren Tarrow. She has the bay in the lead shafts, next to the old mare, on a long rope. Neither of them has a wagon. "Teaching," she says. She does not look round to see who is listening. She has been looking round a good deal lately.` },
     ],
   },
@@ -599,7 +599,7 @@ export const SALLOW_LAYS: Lay[] = [
       },
     },
     says: [
-      { at: 'again', if: D('passed'), text: `She is sitting on the tail of the last wagon with a blanket round her, and three children, and the oldest song there is. She looks at your boots, and your hands, and your face. "I know those boots," says Sefa Oduya, delighted. "Don't tell me. Don't tell me! You coughed."` },
+      { at: 'again', if: D('passed'), text: `She has a blanket round her shoulders, and is singing the oldest song there is, to nobody you can see. She looks at your boots, and your hands, and your face. "I know those boots," says Sefa Oduya, delighted. "Don't tell me. Don't tell me! You coughed."` },
       { at: 'again', if: D('cord'), text: `"Guest." The nod. "Sit. It's the second day." She says it with enormous satisfaction, like somebody putting down a winning tile. From behind the wagon a small voice says, "It is, Gran."` },
       { at: 'again', if: D('led'), text: `"Guest." The nod again. "Sit. The water's been paid for. We turn north on the fourth morning, under the orchard." Her thumb is moving along under her sleeve. Round the fire they are all very busy. "It's a fine thing, to know your own road," says Sefa.` },
     ],

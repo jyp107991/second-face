@@ -546,7 +546,7 @@ const STEPS_NODES: Record<string, NodeDef> = {
   blade_talked: {
     speaker: THAD,
     text: 'He looks at the clasp. Then he looks where you look: west along the top of the steps, at the steel door in the Spire\'s foot, warm under anybody\'s palm, humming. For a long moment he looks at that. "Petra said you\'d go down to the book," he says. "I didn\'t believe her. I don\'t believe you." He sits down on the step where he stopped, the machete across his knees, not sharpened, only out. "I\'ll watch you go down. I\'ll watch you come up. If you come up in that, I\'ll still be sitting here."',
-    again: 'Thaddeus sitting on the step, the machete across his knees, watching.',
+    again: 'Thaddeus on the step, the machete bare at his belt, watching.',
     effects: [{ set: 'a3_blade', value: 'talked' }, A(ASH, 3), DECIDE('a3_blade', 'On the Spire\'s steps the Unwritten sent a blade for me, and I talked the man who held it into sitting down to watch where I went.')],
     options: onward('bt'),
   },
@@ -613,7 +613,7 @@ const STEPS_NODES: Record<string, NodeDef> = {
     speaker: 'narrator',
     text: [
       { if: STEPS_WORN, text: 'The steps. The sash on your shoulder, the clasp cold at your hip, the close at the foot of the steps waiting to see what you will do with it.' },
-      { text: 'The steps. The sash folded over Three\'s arm, the lens in the lintel turned out over the crowd.' },
+      { text: 'The steps. The sash still in Three\'s keeping, the lens in the lintel turned out over the crowd.' },
     ],
     again: 'The steps.',
     options: onward('re'),
@@ -630,7 +630,7 @@ const STEPS_NODES: Record<string, NodeDef> = {
       { if: ALL(END_BEGUN, F('a3_down')), text: 'Three stands at the top of the steps by the doors, its hands folded and its lens on the steel door. It does not say anything.' },
       { if: END_BEGUN, text: 'Three stands at the top of the steps by the doors, its hands folded, and looks west, at the steel door. "A matter is begun at the desk, and it is not finished," it says. "It is kept there as it was left. That is what the desk is for."' },
       { if: F('a3_sash', 'worn'), text: 'Three stands at the top of the steps by the doors, its hands folded. "Magistrate. The vault is open to the chair." It looks west, at the steel door. "The Ledger is waiting. It has said that it does not mind waiting. Unit 3 does not believe that is true."' },
-      { text: 'Three stands at the top of the steps by the doors, the sash folded over its arm. "Designate. The vault is open to you." It looks west, at the steel door. "The Ledger is waiting. Unit 3 has never known it to wait for anyone before."' },
+      { text: 'Three stands at the top of the steps by the doors, the sash still in its keeping. "Designate. The vault is open to you." It looks west, at the steel door. "The Ledger is waiting. Unit 3 has never known it to wait for anyone before."' },
     ],
     again: 'Three at the top of the steps. The steel door open to the west.',
     options: [
@@ -666,7 +666,7 @@ const leadText = (who: 'lowe' | 'reyes'): Text => who === 'lowe'
     { if: F('a3_ash', 'self'), text: 'Captain Lowe at the foot of the steps, his cap still on the stone where he put it down beside the Brother. He has not picked it up. "Designate," he says, and then nothing, because there is nothing in the order for this.' },
     { if: F('a3_sash', 'worn'), text: 'Captain Lowe at the foot of the steps, bareheaded. "Magistrate." He has never saluted you, and he does not now. "I keep the Precinct\'s close. It is yours now, I am told. I find I keep it exactly the same."' },
     { if: F('a3_sash', 'refused'), text: 'Captain Lowe at the foot of the steps, bareheaded. "Designate." The same voice he uses for everything. "The Precinct will write that you declined. I will write it myself, so that it is spelled correctly."' },
-    { text: 'Captain Lowe at the foot of the steps, cap under his arm, the column\'s grey drawn up behind him in two lines. "Designate. Take whatever time it takes. Nobody on this close has anywhere else to be today."' },
+    { text: 'Captain Lowe at the foot of the steps, bareheaded, the column\'s grey drawn up behind him in two lines. "Designate. Take whatever time it takes. Nobody on this close has anywhere else to be today."' },
   ]
   : [
     { if: F('a3_sash', 'worn'), text: 'Sergeant Reyes at the foot of the steps, where the captain would have stood. "Magistrate." She looks at the clasp the way she looks at a bill. "He would have read every word of whatever you sign. I\'ll try."' },

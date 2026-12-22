@@ -34,14 +34,14 @@ const d_sq_perrine: DialogueDef = {
   start: [{ if: F('rc_shares'), node: 'after' }, { if: ALL(Q(SH), KN('sq_sh_sum')), node: 'table' }, { if: F('sq_perrine_met'), node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: `An old woman in a guard's coat with the braid picked off sits behind a card table on Yard Nine's platform, and on the table is a biscuit tin with two padlocks. She has the air of a person who is about to be robbed and has decided to be civil about it. "Shares?" she says. "A Toll a week from harvest, and at midwinter you have it all back and a quarter on top. Eleven winters, never missed." Then she looks at you properly, boots upwards, and lowers her voice. "You're not Line. Sit down. Can you count?"`,
+      text: `An old woman in a guard's coat with the braid picked off stands behind a card table on Yard Nine's platform, and on the table is a biscuit tin with two padlocks. She has the air of a person who is about to be robbed and has decided to be civil about it. "Shares?" she says. "A Toll a week from harvest, and at midwinter you have it all back and a quarter on top. Eleven winters, never missed." Then she looks at you properly, boots upwards, and lowers her voice. "You're not Line. Sit down. Can you count?"`,
       again: `"Can you count?" says the old woman.`,
       effects: [{ set: 'sq_perrine_met' }],
       options: [ask('perrine.count', 'I can count.', 'thief'), ask('perrine.shares', 'What are the Shares?', 'shares')],
     },
     again: {
       text: [
-        { if: Q(SH), text: `Perrine Vauclair with her forearms round the tin. "Well?" she whispers. "Is it one of the platelayers? I don't want him hanged. I only want him to stop."` },
+        { if: Q(SH), text: `Perrine Vauclair stands very close to the tin. "Well?" she whispers. "Is it one of the platelayers? I don't want him hanged. I only want him to stop."` },
         { text: `"Shares?" says Perrine Vauclair. "Or have you thought about the other thing?"` },
       ],
       options: [
@@ -164,7 +164,7 @@ const d_sq_perrine: DialogueDef = {
       options: [go('shared_after', '(Help her shut the tin.)')],
     },
     shared_after: {
-      text: `"I thought they'd hate me," Perrine says. The platform is empty and the tin is empty and she is holding it in her lap like a cat. "Some do. That's all right. I'd have liked to go on being the one with the tin." The fitter who went red comes back along the platform with his cap in his hand, and something in the cap: they have had a whip-round, two hundred and six people who have just lost more than half of what they had. "For the counting," he says to you, angrily, and goes.`,
+      text: `"I thought they'd hate me," Perrine says. The platform is empty and the tin is empty and she is holding it against her like a cat. "Some do. That's all right. I'd have liked to go on being the one with the tin." The fitter who went red comes back along the platform with his cap in his hand, and something in the cap: they have had a whip-round, two hundred and six people who have just lost more than half of what they had. "For the counting," he says to you, angrily, and goes.`,
       again: `"I'd have liked to go on being the one with the tin."`,
       effects: [pay(130)],
       options: [{ text: '(Take the cap. Give the cap back.)', exit: true }],
@@ -213,8 +213,8 @@ const d_sq_perrine: DialogueDef = {
     after: {
       text: [
         { if: S('left'), text: `There are two card tables now, and a girl at the second one. The board behind them says SHARES — ALL WELCOME. "Three hundred and forty!" says Perrine. She looks wonderfully well. She has a new coat on. Somebody gave it to her. She takes your arm and holds it a little too tight. "You did count it," she says. "You did say."` },
-        { if: S('run'), text: `Perrine Vauclair is pegging out other people's sheets behind East Halt, with the biscuit tin at her feet for the pegs. "I got off," she says. "I'd nothing to give them, so I thought I'd better stop and do something. Gerrit found me the end house." She shakes out a shirt. "They don't speak to me, much. Kofi said good morning on Tuesday." She thinks about the good morning. "It's a start," says Perrine.` },
-        { if: S('guild'), text: `A guild clerk sits at the card table, with a green cloth on it. Perrine has a stool beside him, because people come to her and not to him. "I just say hello to them," she tells you. "And then he gives them the slip. They like to see a face they know." She has stopped wearing the keys.` },
+        { if: S('run'), text: `Perrine Vauclair has a row of clothes pegs down her front like medals, and other people's sheets behind her, and the biscuit tin at her feet for the rest of the pegs. "I got off," she says. "I'd nothing to give them, so I thought I'd better stop and do something. Gerrit found me the end house." She shakes out a shirt. "They don't speak to me, much. Kofi said good morning on Tuesday." She thinks about the good morning. "It's a start," says Perrine.` },
+        { if: S('guild'), text: `There is a guild clerk at the card table now, with a green cloth on it. Perrine has a stool beside him, because people come to her and not to him. "I just say hello to them," she tells you. "And then he gives them the slip. They like to see a face they know." She has stopped wearing the keys.` },
         { if: S('filled'), text: `"No quarter!" says a card pinned to the front of the table, in a hand like knitting. "WHAT YOU PUT IN IS WHAT YOU GET OUT. SEE GERRIT ABOUT THE KEY." Perrine moves the tin so that you can see all four locks. "A hundred and ninety," she says. "I lost sixteen, that only came for the quarter. I was sorry about it for a day." She slides you a cup of tea. "Then I slept."` },
         { text: `The tin is on the card table with its lid off and a geranium in it. "I'm at Four Ways Mondays and here Tuesdays," says Perrine Vauclair, "and I don't touch a Toll. I just tell people how much they'd have if they put one by. They hate it." She looks at the flower. "Jide's lot have started a tin at the still. There's three of them hold the keys, and they've had it out four times to count it, because they don't trust each other an inch. It's lovely."` },
       ],
@@ -317,7 +317,7 @@ export const LINE_LAYS: Lay[] = [
       },
     },
     says: [
-      { at: 'hi', if: S('shared'), text: `Jide Olatunji among his copper, with a bent old coil on the bench and a patch brazed on it. "It'll do another year," he says. "It'll have to." On the shelf over the stove there is a biscuit tin with three padlocks, and a man asleep underneath it, sitting up. "That's Tuesday's guard," says Jide proudly.` },
+      { at: 'hi', if: S('shared'), text: `Jide Olatunji among his copper, with a bent old coil on the bench and a patch brazed on it. "It'll do another year," he says. "It'll have to." On the shelf over the stove there is a biscuit tin with three padlocks, and a bedroll underneath it. "That's for Tuesday's guard," says Jide proudly.` },
       { at: 'hi', if: S('run'), text: `Jide Olatunji among his copper, and a new coil on the still, bright as a trumpet. He does not hit it to make it ring. "I was fourth in the line," he says. "I got the lot. I got the quarter." He looks at it. "It's a good coil."` },
     ],
   },
@@ -409,7 +409,7 @@ export const LINE_LAYS: Lay[] = [
         options: [{ text: '(Go and look.)', exit: true }],
       },
       sq_decide: {
-        text: `He gets up off his board and stands there with his arms hanging. You tell him. Gang Number One, forty-four of them, that walked up from the delta with their own tools and put back every rail he has ever tightened. The eleven nights. The crate of carbines. You tell him that there were nine men on the platform, and that Halina's register has the receipt they signed, and he says, before you can, "Colm Fahy had the watch." You nod. "Aye," says Eamon. "He would have." He looks toward the siding. "He never lost a night's sleep on that side of the house. He couldn't. He slept in the kitchen. All my life he slept in the kitchen, sitting up." He turns round. "Well, you've done the knowing. Now what?"`,
+        text: `He puts his rag down and stands there with his arms hanging. You tell him. Gang Number One, forty-four of them, that walked up from the delta with their own tools and put back every rail he has ever tightened. The eleven nights. The crate of carbines. You tell him that there were nine men on the platform, and that Halina's register has the receipt they signed, and he says, before you can, "Colm Fahy had the watch." You nod. "Aye," says Eamon. "He would have." He looks toward the siding. "He never lost a night's sleep on that side of the house. He couldn't. He slept in the kitchen. All my life he slept in the kitchen, sitting up." He turns round. "Well, you've done the knowing. Now what?"`,
         again: `"He slept in the kitchen."`,
         effects: [{ xp: 60 }],
         interject: [{ companion: ASH, text: `"I'll tell you what he'd have wanted," says Ash. "I'm in a position to know. He'd have wanted somebody to find it while he was living, and shout it down the street, so that he could stop holding the door." He has never sounded less like a man of the Choir. "I had that done for me. It was the worst hour of my life, and I've slept since."`, effects: [A(ASH, 5), { learn: 'sq_ash_speaks' }] }],
@@ -469,9 +469,9 @@ export const LINE_LAYS: Lay[] = [
       },
     },
     says: [
-      { at: 'again', if: R('named'), text: `Eamon rolls out from under the handcar. He looks as though he has slept, lying down, in a bed. "The seven o'clock blows for them now," he says. "I didn't ask Willem to. He just does it." He listens a moment, as if it might be along. "What can I do for you?"` },
-      { at: 'again', if: { quest: RD, status: 'none' }, text: `The handcar is up on its blocks with a wheel off, and Eamon is not under it. He is sitting on his board with his back against the wall, looking at his hands. "What?" he says. It takes him a moment to find his grin, and it doesn't fit.` },
-      { at: 'again', if: R('guild'), text: `Eamon wipes his hands. "They're sending a man from Four Ways to ask about the stone," he says. "The guild is. He'll want to know who had the watch that morning. It's written down, isn't it, somewhere? It's always written down." He rolls back under the handcar, and does not go on with the bolt.` },
+      { at: 'again', if: R('named'), text: `Eamon has clean hands, for once. He looks as though he has slept, lying down, in a bed. "The seven o'clock blows for them now," he says. "I didn't ask Willem to. He just does it." He listens a moment, as if it might be along. "What can I do for you?"` },
+      { at: 'again', if: { quest: RD, status: 'none' }, text: `The handcar is up on its blocks with a wheel off, and Eamon is not working on it. He is looking at his hands. "What?" he says. It takes him a moment to find his grin, and it doesn't fit.` },
+      { at: 'again', if: R('guild'), text: `Eamon wipes his hands. "They're sending a man from Four Ways to ask about the stone," he says. "The guild is. He'll want to know who had the watch that morning. It's written down, isn't it, somewhere? It's always written down." He looks round at the handcar, and does not go on with the bolt.` },
     ],
   },
   {

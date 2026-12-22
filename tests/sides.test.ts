@@ -160,7 +160,7 @@ describe('the Rail Corridor', () => {
     say(p, 'rc_yard', 'd_sq_perrine', 'chalk it on the yard board', '(Go over', '(Take it');
     ends(p, 'q_rc_shares', 'run');
     expect(() => say(p, 'rc_yard', 'd_sq_perrine')).toThrow();
-    expect(sees('rc_halt_e', 'd_sq_perrine', p)).toMatch(/pegging/);
+    expect(sees('rc_halt_e', 'd_sq_perrine', p)).toMatch(/clothes pegs/);
 
     p = start(); found(p);
     say(p, 'rc_yard', 'd_sq_perrine', "That's all I came to say", '(Drink the tea');
@@ -387,7 +387,7 @@ describe('the Teeth', () => {
     say(p, 'tm_pit', 'd_sq_lubna', 'What will it take', '(Say nothing. Think', '(Do it tonight', '(Watch the bucket');
     ends(p, 'q_tm_rope', 'cut');
     expect(() => say(p, 'tm_pit', 'd_sq_lubna')).toThrow(/nobody to speak to/);
-    expect(sees('rc_halt_e', 'd_rc_kofi', p)).toMatch(/three in a foot/);
+    expect(sees('rc_halt_e', 'd_rc_kofi', p)).toMatch(/Three in a foot/);
   });
 });
 

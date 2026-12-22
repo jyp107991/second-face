@@ -11,12 +11,12 @@ export const BRIDGEWARD = place('md_bridgeward', {
       after: `"Mind, it's wet," she says. "It's always wet. It's the wettest wall in Meridian."`,
       back: `"I did you a nice bit on the corner," she says. "It was up for nearly an hour."`,
       asks: [
-        [`Don't they mind that you do all three?`, `"They pretend that they've not noticed. The Gilt pay the best, and they want it shiny. The Rustmouths want it *big*. The Pale just want a hand. I did it off my own hand, so there's a bit of me all over this street."`],
+        { if: NOT(TURF), q: `Don't they mind that you do all three?`, a: `"They pretend that they've not noticed. The Gilt pay the best, and they want it shiny. The Rustmouths want it *big*. The Pale just want a hand. I did it off my own hand, so there's a bit of me all over this street."` },
         { if: NOT(TURF), q: `Who does this street belong to?`, a: `"It depends who I did last. That's gold, as far as the fire barrel. That's rust from there to the chain. And the hatch is the Pale's. You could put a cup of tea down in the middle, and there'd be a meeting about it."` },
         [`What would you paint, if it was yours?`, `"A door," she says at once. "Just there, a green one. A bit open. I had it done, once, at four in the morning, and a man walked into it. He came to find me. He said would I do it again."`],
       ],
       bye: [`(Keep your sleeves in.)`, `Do the door.`],
-      when: [{ if: TURF, text: `There's only one tin by her, and one brush, and she's got clean elbows. "They've gone and settled it," says the young woman. "I'm down to one colour." She looks along all that dry wall. "I've been thinking," she says, "about doing a door."` }],
+      when: [{ if: TURF, text: `There's only one tin by her, and one brush, and she's got clean elbows. "They've gone and settled it," says the young woman. "I'm down to one colour." She looks along all that dry wall. "I've been thinking," she says, "about doing a door."`, then: `"I'm short of a wall," she says. "They're all *finished*. There was a man had me do his shutters, and he doesn't want anything on them. He only wants them brown." She's got some on her nose. "It's a good brown," she says.`, after: `She looks at her elbows, and they're clean. "Go on," she says. "I've not got anything drying."` }],
     },
     { // a man of forty-three, who shouts across the river
       open: `"HOW'S THE LEG?" bellows the man, straight past your ear. He waits. He's leaning out to listen. Then he says, in quite an ordinary voice, "Sorry. That's my brother. He's over in Carrick."`,
@@ -440,12 +440,13 @@ export const SPIRE = place('md_spire', {
       after: `"It's a good one, I'll say that," she says. "It's got a clasp. Go on."`,
       back: `"I saw it," she says. "The red one. It was on a woman by the tram. I ran. I ran all the way here."`,
       asks: [
-        [`They can fine you for that?`, `"It's fifteen, if you pay it now. It's forty if you wait till you've done it. My sister said, 'Pay the fifteen, and then you may as well.' So that's where I'm at. I've never stolen a thing, and I'm trying to work out if I can afford not to."`],
-        [`What will you say to them?`, `"I'm going to say, 'Look at me. Do I look like it?' And then they'll look at me, and I'll *go* like it. I do. I get it on the tram. Somebody says, 'Tickets, please,' and I feel like I've killed a man."`],
-        [`Has anybody ever won one?`, `"There's a woman in here says that it's got to be a thing that's happened, or else it isn't one. She's had it written on her arm. But she's four hundred and nine. We'll all of us have done it by the time that they get to her."`],
+        { if: NOT(F('prec_forecast_fine', 'void')), q: `They can fine you for that?`, a: `"It's fifteen, if you pay it now. It's forty if you wait till you've done it. My sister said, 'Pay the fifteen, and then you may as well.' So that's where I'm at. I've never stolen a thing, and I'm trying to work out if I can afford not to."` },
+        { if: NOT(F('prec_forecast_fine', 'void')), q: `What will you say to them?`, a: `"I'm going to say, 'Look at me. Do I look like it?' And then they'll look at me, and I'll *go* like it. I do. I get it on the tram. Somebody says, 'Tickets, please,' and I feel like I've killed a man."` },
+        { if: NOT(F('prec_forecast_fine', 'void')), q: `Has anybody ever won one?`, a: `"There's a woman in here says that it's got to be a thing that's happened, or else it isn't one. She's had it written on her arm. But she's four hundred and nine. We'll all of us have done it by the time that they get to her."` },
+        { if: F('prec_forecast_fine', 'void'), q: `What did they say, exactly?`, a: `"'A forecast is not an act.' And it stopped. We were all sat here waiting for the other half of it. There's a man on the end had nineteen of them, he's been paying it off by the week. He asked me what he was meant to *do*, now, on a Tuesday."` },
       ],
       bye: [`(Put your purse out of sight.)`, `Go home by a different street.`],
-      when: [{ if: F('md_fines_void'), text: `"Somebody won!" says the woman on the court bench. "It's in the book. It's a *ruling*. 'A forecast isn't an act.' I've been let off a purse!" She's laughing, and she's got both hands over her mouth. "I'm never going near the avenue again as long as I live."` }],
+      when: [{ if: F('prec_forecast_fine', 'designate'), text: `"It's been withdrawn," says the woman on the court bench. "'For the designate.' I put my hand up. I said, 'Would that be for all of us?'" She's holding her notice in both hands. It still says that the purse is red. "It wasn't," she says.` }, { if: F('prec_forecast_fine', 'void'), text: `"Somebody won!" says the woman on the court bench. "It's in the book. It's a *ruling*. 'A forecast isn't an act.' I've been let off a purse!" She's laughing, and she's got both hands over her mouth. "I'm never going near the avenue again as long as I live."`, then: `"I only came back for my scarf," she says. "I'd left it on the bench. And I sat down to put it on, and I got talking." She has a purse on her lap. It's brown. "I *bought* it," she says. "I've kept the paper."` }],
     },
   ],
   labourer: [
@@ -559,12 +560,12 @@ export const RING = place('md_ring', {
       after: `*Tink.* "Oh, that's a big one," he says. "Go on. I've got till the next."`,
       back: `"It was *four* last night," he says. "I lay there and I thought, somebody's rich."`,
       asks: [
-        [`What's the matter with you?`, `"It's my back. I carried a stove up here for a woman I liked. I got it to the top, and I put it down, and I straightened up, and I didn't. That's in the autumn. She comes and cooks on it. So it's worked out."`],
+        { if: UP, q: `What's the matter with you?`, a: `"It's my back. I carried a stove up here for a woman I liked. I got it to the top, and I put it down, and I straightened up, and I didn't. That's in the autumn. She comes and cooks on it. So it's worked out."` },
         { if: UP, q: `What's it like, living here?`, a: `"There's no windows, and there's no water but that, and there's a woman downstairs who writes your name in a book every night and gives it a tick. I've lived in a place with a lock and a tap. Nobody ever ticked me." *Tink.* "There," he says.` },
         [`Do you want for anything?`, `"I'd have liked to see a race. I can hear them. I've worked it all out, off the noise. There's one goes past like a big cat with a cold. If anybody asks, though, I'm all right. I'm on the list."`],
       ],
       bye: [`(Listen for the next one.)`, `I'll shout, if it's two.`],
-      when: [{ if: ASH, text: `They've made him up a cot against what's left of the wall. "Four of them carried me down," says the man on it. "The stairs were going. I kept saying, 'Leave me the *stove*.' I don't know why I said that." He's looking up. There's no ceiling there to listen to.` }],
+      when: [{ if: ASH, text: `They've made him up a cot against what's left of the wall. "Four of them carried me down," says the man on it. "The stairs were going. I kept saying, 'Leave me the *stove*.' I don't know why I said that." He's looking up. There's no ceiling there to listen to.`, then: `"It rained on me last night," he says from the cot, amazed. "Right on my *face*. I'd been listening to it come down through that building all that time, and I never thought." He thinks about it now. "It's very cold," he says.`, after: `He waits, with his head on one side, for something to go *tink*. "No," he says. "Go on."` }],
     },
   ],
   tech: [
@@ -646,10 +647,11 @@ export const RING = place('md_ring', {
       asks: [
         { if: UP, q: `Why count?`, a: `"They come and they put a mark on a door, and it burns, and then somebody says that it was empty. That's what they always say. So we're not going to be empty. Ha-eun's got it all in the one book. She's got my *mother* in it, and she only came for the soup."` },
         { if: ALL(UP, CUT_TOP), q: `What happened to the upstairs?`, a: `"We sold it. The top was only wind. So now it goes out of the gate by the ton, and we've got it in writing, and there's no mark on the door. My washing's out there on the ninth where there used to be a wall. It's never been so dry."` },
-        [`What do you live on?`, `"There's twenty of ours go and work at the yard. There's the races, somebody's always got to clear up. And it's rain. You learn to love a gutter. I'd a cup of tea off that roof last week that was as good as anything I've ever had."`],
+        { if: UP, q: `What do you live on?`, a: `"There's twenty of ours go and work at the yard. There's the races, somebody's always got to clear up. And it's rain. You learn to love a gutter. I'd a cup of tea off that roof last week that was as good as anything I've ever had."` },
+        { if: ASH, q: `Where will you all go?`, a: `"There's some gone down to the docks, and there's some in under the stands, where there's a bit of roof. Ha-eun's got the book. She's got it inside her coat. She went round last night and did every one of us, wherever we'd got to. It took her till it was light."` },
       ],
       bye: [`(Say something, so she knows which one you are.)`, `Twenty.`],
-      when: [{ if: ASH, text: `"I got to seventeen," says the woman at the fire. She's got a candle, and it isn't lit. "I'd got them all out on the road, and I did the feet, and I did them again. There's an old man and his boy, up on nine. They said they'd be right behind me. I keep *starting* again."` }],
+      when: [{ if: ASH, text: `"I got to seventeen," says the woman at the fire. She's got a candle, and it isn't lit. "I'd got them all out on the road, and I did the feet, and I did them again. There's an old man and his boy, up on nine. They said they'd be right behind me. I keep *starting* again."`, then: `"I still do it," she says. "I do it going off to sleep. I get to seventeen, and I put the two of them in, and it comes out right, and I drop off." She looks into the fire. "It's the waking up," she says.` }],
     },
     { // a woman of thirty-seven, sitting in Leven, with a lamp in her lap
       open: `"I've got a lamp," says the woman on the steps. She has it in her lap, and it's off. "You've got to have a card, for the wire. But my husband says that you can't have a home without a lamp. So we bought the lamp. We sit round it."`,
@@ -658,10 +660,10 @@ export const RING = place('md_ring', {
       asks: [
         [`Did you live inside, before?`, `"We'd a flat on the avenue, for nine years, and I was in the paper office. They'd a notice come, and it was the *form* that I'd have typed. It said 'surplus'. I looked to see if there was a mistake in it. There was a comma. I took it back to them, and they thanked me."`],
         [`Could you go back?`, `"They'd want me to say what I've been doing. What would I put? I've carried water. I held a woman's hand for two days, and there was a baby at the end of it. I've found out that I can shout." Click, goes the lamp. "There isn't a box for it," she says.`],
-        [`Is it safe out here at night?`, `"It's safer than you'd think. Everyone knows your step. There's one thing. If you see somebody going round the doors with a bit of chalk in his hand, then you come and tell us. We'll want to have a word about his *spelling*."`],
+        { if: UP, q: `Is it safe out here at night?`, a: `"It's safer than you'd think. Everyone knows your step. There's one thing. If you see somebody going round the doors with a bit of chalk in his hand, then you come and tell us. We'll want to have a word about his *spelling*."` },
       ],
       bye: [`(Admire the lamp.)`, `Leave it switched on. You never know.`],
-      when: [{ if: ASH, text: `She's got the lamp in her lap still. The shade's gone, and the glass has run down one side. "It *lit*," she tells you. "I'd got it in my arms, and I turned round, and it was all lit up. It was only the fire in it." She turns the switch over: click.` }],
+      when: [{ if: ASH, text: `She's got the lamp in her lap still. The shade's gone, and the glass has run down one side. "It *lit*," she tells you. "I'd got it in my arms, and I turned round, and it was all lit up. It was only the fire in it." She turns the switch over: click.`, then: `"My husband's found us another shade," she says. "He went all the way in to the market. It doesn't fit." The lamp's in her lap, with a hat on that's too big for it. "You can't say that it's not a *home*," she says. "There's a lamp."` }],
     },
   ],
   labourer: [
@@ -672,10 +674,10 @@ export const RING = place('md_ring', {
       asks: [
         [`What do they pay you?`, `"It's by the ton, at the gate. You get so that you can't look at a thing. I went to see my sister's new flat, and she says, 'What do you think?' and I said, 'About forty hundredweight.' She's still not talking to me."`],
         [`What happens to it all?`, `"It goes down to the docks. They make it into boats, or they lay it on something. I'd like to think I'd been a bit of a boat. The rest's sold to the wall. They're mending the wall with it! So there's people in there being kept in by where I *used to live*."`],
-        [`Do you live out here?`, `"I'm in Leven, on the fourth. There's a lot of us are. We cut them down all day, and then we go home to one, and wipe our feet." He shifts the pipe, and somewhere round the corner somebody shouts.`],
+        { if: UP, q: `Do you live out here?`, a: `"I'm in Leven, on the fourth. There's a lot of us are. We cut them down all day, and then we go home to one, and wipe our feet." He shifts the pipe, and somewhere round the corner somebody shouts.` },
       ],
       bye: [`It's clear. Go left a bit.`, `Mind the goose.`],
-      when: [{ if: ASH, text: `He's got nothing on his shoulder. He's just standing at the gate, with his gloves on. "They've sent us to cut Leven," says the man. "It's a job. It's by the ton. I went up to the fourth, and I'd got the torch lit, and there was my own *hook*. With my coat on it."` }],
+      when: [{ if: ASH, text: `He's got nothing on his shoulder. He's just standing at the gate, with his gloves on. "They've sent us to cut Leven," says the man. "It's a job. It's by the ton. I went up to the fourth, and I'd got the torch lit, and there was my own *hook*. With my coat on it."`, then: `"I did the stairs today," he says. "I know those stairs. You miss out the sixth one, it's loose." He's looking at his gloves. "I missed it out," he says. "I'd come up there to *cut* it, and I stepped over."`, after: `He's got nothing to carry, and he doesn't know where to put his arms. "What?" he says. "Go on. It's better if I'm talking."` }],
     },
     { // a man of sixty-three, in the yard, who worked on the towers in better days
       open: `"My granddad put that up," says the old man, and he points with his chin at a tower. "He was on the rivets. He used to say, 'It'll see you out.' Well." He strikes his torch, and pulls down his goggles. "We'll see."`,

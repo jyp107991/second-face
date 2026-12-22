@@ -81,6 +81,8 @@ namespace SecondFace.Game.Play
         public bool Begun { get; private set; }
         /// <summary>The walker was set down for the game begun last (a new game, or a load).</summary>
         public event System.Action SetDown;
+        /// <summary>A lock was blown with a charge, here.</summary>
+        public event System.Action<Vector3> Blown;
         /// <summary>The quests on <see cref="Game"/>: the conversations run with it as their host, so what is said can start
         /// and move the content's quests (the notebook and the HUD follow them).</summary>
         /// <summary>Where a new game begins (the opening: the home place above the Cistern's door), its spawn and quest.</summary>
@@ -495,6 +497,7 @@ namespace SecondFace.Game.Play
             if (People == null)
             {
                 People = gameObject.AddComponent<PeopleService>();
+                Extras.Playing = () => this != null ? Game : null;
                 People.Chosen += (person, verb) => StartCoroutine(Respond(person, verb));
                 if (spawner != null)
                 {
@@ -1190,6 +1193,7 @@ namespace SecondFace.Game.Play
                 Game.RngState = rng.State;
                 if (o == null) return;
                 ClockTo(Game.Minutes);
+                if (thing != null) Blown?.Invoke(thing.transform.position);
                 Said?.Invoke(Strings.Get("loot.blown", o.Xp));
                 ShowLoot(thing, map, o);
             };
@@ -1239,7 +1243,7 @@ namespace SecondFace.Game.Play
         private static string NameOf(string npc)
         {
             if (npc != null && Registry.Npcs.TryGetValue(npc, out var d) && !string.IsNullOrEmpty(d.Name)) return d.Name;
-            return Bootstrap.Content?.Entry("npcs", npc)?["name"]?.ToString() ?? npc;
+            return npc;
         }
 
         /// <summary>A pile on the ground on the loot screen (its bundle goes when it is emptied); null when there is none.</summary>
@@ -1353,6 +1357,7 @@ namespace SecondFace.Game.Play
         {
             if (Combat != null && Combat.Tapped(it, screen)) return;
             var ui = UIService.Instance;
+            Registry.Dialogues.Ahead(TreeOf(it));   // (what they may say is read while the hand chooses and the walker comes over)
             if (ui == null) { it.Choose(it.Verbs.FirstOrDefault()); return; }
             var verbs = it.Verbs.Select(v => new RadialVerb(v, !it.Closed.Contains(v))).ToList();
             ui.Open(new RadialMenu(ui.ToPanel(screen), it.Title, verbs, it.Choose));
@@ -1471,6 +1476,14 @@ namespace SecondFace.Game.Play
             if (person != null) person.rotation = goal;
         }
 
+        /// <summary>The conversation a person here has (a placement may say other things than the person's own).</summary>
+        private string TreeOf(Interactable who)
+        {
+            if (who == null) return null;
+            var stands = who.TryGetComponent<Townsperson>(out var t) ? t.Placement : null;
+            return stands?.Dialogue ?? NpcOf(who)?.Dialogue;
+        }
+
         /// <summary>Opens a person's conversation from the content in the panel (false when they have none): their own, or
         /// <paramref name="tree"/> with them.</summary>
         public bool OpenConversation(Interactable who, string tree = null)
@@ -1480,7 +1493,7 @@ namespace SecondFace.Game.Play
             if (Combat != null && Combat.Active) return false;
             var ui = UIService.Instance;
             var npc = NpcOf(who);
-            tree ??= who.GetComponent<Townsperson>()?.Placement?.Dialogue ?? npc?.Dialogue;   // a placement may say other things
+            tree ??= TreeOf(who);
             if (ui == null || npc == null || string.IsNullOrEmpty(tree) || !Registry.Dialogues.TryGetValue(tree, out var def)) return false;
             ClockToGame();
             var runner = new DialogueRunner(def, Game, Quests);

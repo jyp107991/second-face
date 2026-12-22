@@ -180,6 +180,12 @@ namespace SecondFace.Core.Scene
         [JsonProperty("barks")] public List<string> Barks;
         /// <summary>Generic talk tree (default by role).</summary>
         [JsonProperty("talk")] public string Talk;
+        /// <summary>There only while this holds (a picket until the strike is settled).</summary>
+        [JsonProperty("if")] public JObject If;
+        /// <summary>Those among them with a condition of their own instead (none: always there).</summary>
+        [JsonProperty("own")] public List<OwnIf> Own;
+
+        public sealed class OwnIf { [JsonProperty("k")] public int K; [JsonProperty("if")] public JObject If; }
     }
 
     /// <summary>An authored place: rows of legend characters, props, lights, spawns, exits, people and scripts.</summary>

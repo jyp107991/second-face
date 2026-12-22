@@ -228,7 +228,7 @@ export const d_ln_sarr: DialogueDef = {
   start: [{ if: { knows: 'ln_sarr_met' }, node: 'hub' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'Imelda Sarr, the Grand Factor of the guild, in the lee of three wagons on Openfield\'s lane, beside a folding chair with a rug and a clock on it, the clock\'s back off, its works in the lamplight. She does not come to you; she never comes to anybody. "The harvest\'s shares fall due tonight," she says. "Every one of them signed. I came to collect in person because I wanted to see the Elder\'s face when I did." She closes the clock. "And because the city has nailed a paper to his well that says it is all theirs. Not at that price."',
+      text: 'Imelda Sarr, the Grand Factor of the guild, in the lee of three wagons on Openfield\'s lane, beside a folding chair with a rug and a clock on it, the clock\'s back off, its works showing. She does not come to you; she never comes to anybody. "The harvest\'s shares fall due tonight," she says. "Every one of them signed. I came to collect in person because I wanted to see the Elder\'s face when I did." She closes the clock. "And because the city has nailed a paper to his well that says it is all theirs. Not at that price."',
       again: 'Sarr, beside her folding chair, with the clock.',
       effects: [{ learn: 'ln_sarr_met' }, { quest: 'q_a2_longnight', start: true }],
       interject: [{ companion: ODILE, text: 'Odile stops at the wagons\' edge. "Imelda." "Odile." Neither says anything else for a moment; it is a long moment. Then Sarr says, "You look well, for a woman who left," and Odile says, "You look rich, for a woman who stayed," and both of them almost smile.', effects: [A(ODILE, 2)] }],
@@ -646,7 +646,7 @@ const NIGHT_NODES: Record<string, NodeDef> = {
     { id: 'night.l.core', text: '(Hold up the core out of Kelso\'s rack and tell the guild\'s hounds to lie down.)', if: { all: [LN('ledger'), CORE, { any: [F('ln_against_kennel'), F('ln_against_pack')] }] }, effects: WIN('core', [{ set: 'ln_hounds', value: 'stood_down' }, { xp: 80 }]), next: 'core' },
     // a truce kept, or nobody's
     { id: 'night.t.keep', text: '(Keep the night.)', if: LN('truce'), effects: [{ set: 'ln_midnight', value: 'kept' }], next: 'small' },
-    { id: 'night.n.watch', text: '(Watch.)', if: LN('none'), effects: [{ set: 'ln_midnight', value: 'watched' }], next: 'small' },
+    { id: 'night.n.watch', text: '(Watch.)', if: { not: { any: [LN('choir'), LN('guild'), LN('ledger'), LN('truce')] } }, effects: [{ set: 'ln_midnight', value: 'watched' }], next: 'small' },
   ], {
     interject: [
       { companion: ASH, if: LN('choir'), text: 'Ash is on his feet. Then, slowly, he sits down again on the store\'s step, beside Mason\'s bench, and puts his shotgun on the ground in front of him, and leaves it there.', effects: [A(ASH, 3)] },
@@ -840,9 +840,9 @@ export const d_ln_car: DialogueDef = {
   nodes: {
     car: {
       text: [
-        { if: F('rc_pilot'), text: 'A warden car on West Halt\'s platform road, its windows plated, its door chained, standing where it has stood since it came in, because the section past West Halt is worked by pilot and no pilotman of West Halt will take it on. Through the slot in its door, Sister Calla, sitting on the bench inside with her hands in her lap. "You came," she says. "You shouldn\'t have. Don\'t get yourself shot for me."' },
-        { if: F('rc_box_nospare'), text: 'A warden car on West Halt\'s platform road, waiting on the section\'s token from Four Ways\' box, which has not come and will not come tonight: the box\'s instrument for this section is down, and there is no spare. Through the slot, Sister Calla, on the bench inside. "They say a wire has to say yes," she says. "It keeps saying nothing. I have been praying to it."' },
-        { text: 'A warden car on West Halt\'s platform road, its windows plated, its door chained, waiting for the seven o\'clock to take it west. Through the slot in its door, Sister Calla, sitting on the bench inside with her hands in her lap. "You came," she says. "You shouldn\'t have. Don\'t get yourself shot for me."' },
+        { if: F('rc_pilot'), text: 'A warden car on West Halt\'s platform road, its windows plated, its door chained, standing where it has stood since it came in, because the section past West Halt is worked by pilot and no pilotman of West Halt will take it on. Through the slot in its door, Sister Calla. "You came," she says. "You shouldn\'t have. Don\'t get yourself shot for me."' },
+        { if: F('rc_box_nospare'), text: 'A warden car on West Halt\'s platform road, waiting on the section\'s token from Four Ways\' box, which has not come and will not come tonight: the box\'s instrument for this section is down, and there is no spare. Through the slot, Sister Calla. "They say a wire has to say yes," she says. "It keeps saying nothing. I have been praying to it."' },
+        { text: 'A warden car on West Halt\'s platform road, its windows plated, its door chained, waiting for the seven o\'clock to take it west. Through the slot in its door, Sister Calla. "You came," she says. "You shouldn\'t have. Don\'t get yourself shot for me."' },
       ],
       again: 'Calla, through the slot.',
       effects: [{ learn: 'ln_car_found' }, { quest: 'q_ln_calla', start: true }],
