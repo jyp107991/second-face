@@ -3,6 +3,7 @@ import type { Cond, Effect } from '../../engine/world/logic';
 import { LEASHED } from '../chrome/catalogue';
 import { A, ASH, ILYA, K, KES, KES_IN, NINE, ODILE, SHIFT_BROKEN, SHIFT_WON, TAMSIN, TOLLS, WREN, bye, leave } from './hs_skirts';
 import { payFirst } from './first';
+import { yielded } from './yielded';
 
 /**
  * Halcyon (B4b), the top of the hill: the top station and the gate (beat 16's four ways in), the service yard and the
@@ -902,8 +903,13 @@ export const d_hc_arata: DialogueDef = {
 };
 
 export const d_hc_kask: DialogueDef = {
-  id: 'd_hc_kask', owner: 'npc_hc_10', start: [{ if: { flag: 'hc_kask_met' }, node: 'again' }, { node: 'intro' }],
+  id: 'd_hc_kask', owner: 'npc_hc_10', start: [{ if: yielded({ flag: 'hc_alarm' }, 'npc_hc_10'), node: 'yielded' }, { if: { flag: 'hc_kask_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
+    yielded: {
+      text: `"You'd better go where you like," says Saar. "I've told them that I can't stop you, and they've asked me to put it in writing." She looks down the hill, towards the bottom of it. "My father would have laughed. He'd a terrible laugh."`,
+      again: `"Where you like," says Saar.`,
+      options: [{ id: 'kask.y.from', text: 'Your accent. You\'re from the slope.', if: { not: { seen: 'kask.from' } }, next: 'from', once: true }, bye],
+    },
     intro: {
       text: [
         { if: MARKED, text: 'The captain of the greys on the hill: a lean woman in grey with a scar through one eyebrow and a carbine she carries the way other people carry their hands. "Saar," she says. "You stood beside the Shift. The Board says you are its guest. I say you are watched. Go where you like; I\'ll be there first."' },
@@ -1036,8 +1042,14 @@ export const d_hc_latch: DialogueDef = {
 };
 
 export const d_hc_clean: DialogueDef = {
-  id: 'd_hc_clean', owner: 'npc_hc_g1', start: [{ if: { flag: 'hc_alarm' }, node: 'alarm' }, { node: 'post' }],
+  id: 'd_hc_clean', owner: 'npc_hc_g1', start: [{ if: yielded({ flag: 'hc_alarm' }, 'npc_hc_g1', 'npc_hc_g2', 'npc_hc_g3', 'npc_hc_g4', 'npc_hc_g5', 'npc_hc_g6', 'npc_hc_g7', 'npc_hc_g8', 'npc_hc_g9'), node: 'yielded' }, { if: { flag: 'hc_alarm' }, node: 'alarm' }, { node: 'post' }],
   nodes: {
+    yielded: {
+      text: `"Your visit is important to us," says the guard. The polite voice has gone off somewhere, and the one that is left is about nineteen. "I'm to say that. Whatever happens, I'm to say it. Are we finished?"`,
+      again: `"Are we finished?" says the guard.`,
+      options: [{ id: 'clean.y.home', text: 'Go home.', next: 'y_home', once: true }, leave],
+    },
+    y_home: { text: `"I can't until six," says the guard. "They dock you."`, options: [leave] },
     post: { text: '"Face to the lens, please." The voice is polite and bored and has a rifle behind it.', again: '"Face to the lens."', options: [leave] },
     alarm: { text: 'The grey does not speak to you any more. The rifle speaks for it.', again: 'The rifle.', options: [leave] },
   },

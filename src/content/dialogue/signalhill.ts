@@ -1,4 +1,5 @@
 import type { DialogueDef } from '../../engine/dialogue/dialogue';
+import { yielded } from './yielded';
 
 /**
  * Signal Hill: the Hollow on the track, the relay that still answers something east, and the voice in the
@@ -85,8 +86,24 @@ export const d_sg_gully: DialogueDef = {
 
 export const d_sg_tally: DialogueDef = {
   id: 'd_sg_tally', owner: 'npc_sg_01',
-  start: [{ if: { flag: 'sg_fight' }, node: 'hostile' }, { if: { flag: 'sg_tally_met' }, node: 'again' }, { node: 'intro' }],
+  start: [{ if: yielded({ flag: 'sg_fight' }, 'npc_sg_01'), node: 'yielded' }, { if: { flag: 'sg_fight' }, node: 'hostile' }, { if: { flag: 'sg_tally_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
+    yielded: {
+      text: [
+        { if: { any: [{ dead: 'npc_sg_02' }, { dead: 'npc_sg_03' }] }, text: `"Say what you want and go," says Tally. "There used to be three of us."` },
+        { text: `"All right," says Tally. "All right. It's only copper." She breathes out for a long time. "Nobody's dead, and I'd like to go on saying so. What do you want?"` },
+      ],
+      again: `"What?" says Tally. She keeps her voice down, as if somebody was asleep.`,
+      options: [
+        { id: 'tally.y.voice', text: 'The voice in the station.', if: { not: { knows: 'voice_three_weeks' } }, next: 'y_voice' },
+        { id: 'tally.y.mask', text: 'An old man came this way three weeks ago. Hurt.', if: { all: [{ quest: 'q_ch1_name', status: 'done' }, { not: { knows: 'stranger_at_signal' } }] }, next: 'y_mask' },
+        { id: 'tally.y.pay', text: '(Give her the toll for the track, now.) 15 Tolls', if: { item: 'tolls', count: 15 }, effects: [{ take: 'tolls', count: 15 }], next: 'y_pay', once: true },
+        bye,
+      ],
+    },
+    y_voice: { text: `"It started again three weeks ago. The same words every night, in the same order: a place, a name, a number." Tally looks up the hill. "We don't go in. I'd tell you why, but you'll go in whatever I say."`, effects: [{ learn: 'voice_three_weeks' }, { lead: 'l_voice_restarted' }], options: [{ text: 'Something else.', next: 'yielded' }, bye] },
+    y_mask: { text: `"He sat up there a whole day. He didn't pay and he didn't fight, and nobody had the heart to make him do either." She counts on her fingers. "Three weeks. He came down at night with his hand on the wall like a blind man, and went off down the road. That's when the voice started again."`, effects: [{ learn: 'stranger_at_signal' }, { lead: 'l_stranger_signal' }], options: [{ text: 'Something else.', next: 'yielded' }, bye] },
+    y_pay: { text: `She counts it, twice. "Fifteen," says Tally. "That was the price before. It would have come out a lot cheaper for everybody."`, options: [{ text: 'Something else.', next: 'yielded' }, bye] },
     intro: {
       text: '"Tally. We\'re the Hollow, which is three people and a word." She pushes the hood back. "Copper buys water at the Tollhouse. Forty metres in that mast, if we can get it down without the light going out. It\'s gone out before. It came back."',
       effects: [{ set: 'sg_tally_met' }],

@@ -178,7 +178,7 @@ export const d_sh_nell: DialogueDef = {
       ],
     },
     hatch: { text: '"For your continuity." She tries it on the man at the end of the bar as she pours. "Two Tolls. Thank you for your continuity." He looks round to see whether he has been insulted. She is delighted.', options: [{ text: 'It does it better.', next: 'intro' }] },
-    wheel: { text: 'Forty wagons, horses, a whole town that moves. They stayed two days and when they left the street was quiet for a week. Ruth at the caravan post rides with them sometimes. I asked her what they need. She said "people who don\'t ask".', effects: [{ learn: 'nell_wheel' }], options: [{ text: 'Huh.', next: 'intro' }] },
+    wheel: { text: 'Seven wagons, four horses, a whole town that moves. They stayed two days and when they left the street was quiet for a week. Ruth at the caravan post rides with them sometimes. I asked her what they need. She said "people who don\'t ask".', effects: [{ learn: 'nell_wheel' }], options: [{ text: 'Huh.', next: 'intro' }] },
     leave: { text: 'She goes red. "Does it show? Don\'t tell her. She\'d say it was the house that was leaving, not me." She wipes a glass that was already clean.', effects: [{ learn: 'nell_wants_out' }, { trust: { npc: 'npc_sh_10', by: 5 } }], options: [{ text: 'I won\'t.', next: 'intro' }] },
     mother: { text: '"My mum died when I was nine. Fever year. Mags took me on like a bar tab — says it every birthday." She smiles like it doesn\'t cost anything.', effects: [{ learn: 'nell_mother_dead' }], options: [{ text: 'I\'m sorry.', next: 'intro' }] },
     water: {
@@ -823,7 +823,7 @@ export const d_sh_ruth: DialogueDef = {
       ],
     },
     letters: { text: '"Write it where you sleep — Mags\'s room, a camp, anywhere with a table. I carry it. If the person\'s where you say they are, you get an answer in a few days. If they aren\'t, you get the letter back, eventually, with dust on it."', effects: [{ learn: 'letters_how' }], options: [{ text: 'Thanks.', next: 'intro' }] },
-    wheel: { text: '"Nomads. Two hundred wagons across the Reach, in rings of forty. Neutral, armed, owed by everyone. We go where the Tollmen don\'t tax and we tax ourselves." She shrugs. "If you ever need to be somewhere else, and I mean *else*, the Wheel is how."', effects: [{ learn: 'wheel_what' }], options: [{ text: 'I\'ll remember that.', next: 'intro' }] },
+    wheel: { text: '"Nomads. Nine families and seven wagons, all the way round the Reach and back. Neutral, armed, owed by everyone. We go where the Tollmen don\'t tax and we tax ourselves." She shrugs. "If you ever need to be somewhere else, and I mean *else*, the Wheel is how."', effects: [{ learn: 'wheel_what' }], options: [{ text: 'I\'ll remember that.', next: 'intro' }] },
     escort: {
       text: [
         { if: { quest: 'q_a1_escort', status: 'active' }, text: '"You\'ve got it. The salt wagon, Tollhouse 9, the guild road. Keep it in your eye."' },

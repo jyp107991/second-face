@@ -4,6 +4,7 @@ import { QUESTS } from '../quests';
 import { ODILE_PRICE_NODES, ODILE_PRICE_START } from './a3_fire_ii';
 import { SARR_TERMS_NODES, SARR_TERMS_START } from './a3_close';
 import { payFirst } from './first';
+import { yielded } from './yielded';
 
 /**
  * Ninebridge: the guild's Exchange on the broken bridge. The toll at the sandbags, the porters sitting down
@@ -138,8 +139,19 @@ export const d_nb_toll: DialogueDef = {
 
 export const d_nb_toll_warden: DialogueDef = {
   id: 'd_nb_toll_warden', owner: 'npc_nb_04',
-  start: [{ if: { flag: 'nb_fight' }, node: 'fight' }, { if: { flag: 'nb_break_claim' }, node: 'paid_out' }, { if: { all: [{ flag: 'nb_strike_outcome', eq: 'broken' }, { not: { flag: 'nb_break_claim' } }] }, node: 'claim' }, { if: { flag: 'nb_strike_over' }, node: 'after' }, { if: { flag: 'nb_warden_met' }, node: 'again' }, { node: 'intro' }],
+  start: [{ if: yielded({ flag: 'nb_fight' }, 'npc_nb_04'), node: 'yielded' }, { if: { flag: 'nb_fight' }, node: 'fight' }, { if: { flag: 'nb_break_claim' }, node: 'paid_out' }, { if: { all: [{ flag: 'nb_strike_outcome', eq: 'broken' }, { not: { flag: 'nb_break_claim' } }] }, node: 'claim' }, { if: { flag: 'nb_strike_over' }, node: 'after' }, { if: { flag: 'nb_warden_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
+    yielded: {
+      text: `"Twelve a head," says Bors Varga. "That's what all that was for. Twelve." He seems to be doing the sum again, and it doesn't come out any better.`,
+      again: `"Twelve," says Bors Varga.`,
+      options: [
+        { id: 'esk.y.stop', text: 'Is anybody going to stop me now?', next: 'y_stop', once: true },
+        { id: 'esk.y.third', text: 'The porters. Who says they\'re back on the third day?', if: { all: [{ knows: 'nb_strike_heard' }, { not: { knows: 'nb_sheet_strike' } }] }, next: 'y_third' },
+        bye,
+      ],
+    },
+    y_stop: { text: `"What with?" he says. "Go over. Keep to the south side at the ninth, and one at a time. The planks don't know who won."`, options: [{ text: 'Something else.', next: 'yielded' }, bye] },
+    y_third: { text: `"The guild. It's on a sheet; I've seen the paper. Third day, straps on, nothing gained." He rubs his jaw. "I used to find that sort of thing a comfort. You weren't on it."`, effects: [{ learn: 'nb_sheet_strike' }, { lead: 'l_strike_forecast' }], options: [{ text: 'Something else.', next: 'yielded' }, bye] },
     intro: {
       text: '"Bors Varga. Toll-warden, Ninebridge." He does not offer a hand; he has a count going. "If it\'s about the rate, the rate\'s on the sign. If it\'s about the porters, I\'ve a job going."',
       effects: [{ set: 'nb_warden_met' }],
@@ -161,7 +173,7 @@ export const d_nb_toll_warden: DialogueDef = {
       effects: [{ learn: 'nb_sheet_strike' }, { lead: 'l_strike_forecast' }],
       options: [{ text: 'Paper.', exit: true }],
     },
-    bridge: { text: '"Nine spans when it was built. Eight when the river stopped — the ninth went into the bed the same year, with the market on it, and the guild bought the other eight from whoever was standing on them. Planks across the gap. Twelve to cross. That\'s the history."', effects: [{ learn: 'nb_history' }], options: [bye] },
+    bridge: { text: '"Nine spans when it was built. Then the river stopped, and people came up here to live. The ninth went into the bed one night two years before I was born, with the market on it, and the guild bought the other eight from whoever was standing on them. Planks across the gap. Twelve to cross. That\'s the history."', effects: [{ learn: 'nb_history' }], options: [bye] },
     claim: { text: 'He has heard. "Straps on, terms unchanged, and the Grand Factor asked me who did it." He counts eighty from a belt pouch into your hand without looking at it. "Don\'t drink it here. They\'re watching."', effects: [{ give: 'tolls', count: 80 }, { set: 'nb_break_claim' }, { rep: { faction: 'tollmen', respect: 12 } }], options: [bye] },
     paid_out: { text: '"Paid. We\'re square." He looks at the ramp, where the goods are moving.', again: '"Still square." He doesn\'t look away from the ramp.', options: [bye] },
     after: {
@@ -690,7 +702,7 @@ export const d_nb_odile: DialogueDef = {
       ],
     },
     price_yes: {
-      text: 'She nods once, a trader closing. Then, because nothing tonight costs, she tells you about Ninebridge with nine spans — the market on the ninth, the lamps on the water, the night she was born on the deck between two bales of salt — and this time you let her finish, and it takes an hour, and she does not apologise for it. "There," she says at the end. "Now somebody else has it."',
+      text: 'She nods once, a trader closing. Then, because nothing tonight costs, she tells you about Ninebridge with nine spans — the market on the ninth, the lamps along the rail, the night she was born on the deck between two bales of salt — and this time you let her finish, and it takes an hour, and she does not apologise for it. "There," she says at the end. "Now somebody else has it."',
       again: 'The fire, and the nine spans she put in it for you.',
       options: [{ text: 'Rest your eyes.', exit: true }],
     },
@@ -717,7 +729,7 @@ export const d_nb_odile: DialogueDef = {
       options: [{ id: 'odile.shale.kept.on', text: '(Go on.)', next: 'camp' }],
     },
     sarr: {
-      text: '"Imelda held the ink the night I wrote the first sheet, on a crate on this bridge, with the river still under it. Clever, and frightened of nothing, and she wanted to know why the market was kinder than a plan." Odile turns the hand over. "I told her: because you can bargain with it. She learned it better than I did. Now she is the market, and nobody bargains with her at all."',
+      text: '"Imelda held the ink the night I wrote the first sheet, on a crate on this bridge, with both our coats over it to keep the wind off. Clever, and frightened of nothing, and she wanted to know why the market was kinder than a plan." Odile turns the hand over. "I told her: because you can bargain with it. She learned it better than I did. Now she is the market, and nobody bargains with her at all."',
       again: '"Nobody bargains with her," she says again.',
       effects: [{ set: 'odile_sarr_done' }],
       options: [{ id: 'odile.sarr.on', text: '(Go on.)', next: 'camp' }],
@@ -729,7 +741,7 @@ export const d_nb_odile: DialogueDef = {
       options: [{ id: 'odile.chrome.on', text: '(Go on.)', next: 'camp' }],
     },
     bridge: {
-      text: '"Oh — before the Exchange. When the bridge still had all nine spans and the ninth had the market on it, salt and fish and rope, and lamps on the water at night so the barges could see where to tie, and the family who sold eels in vinegar — terrible, wonderful — and the bell they rang for the tide, though there\'d been no tide in sixty years, because somebody\'s grandmother always had — " She stops. "I\'m doing it."',
+      text: '"Oh — before the Exchange. When the bridge still had all nine spans and the ninth had the market on it, salt and fish and rope, and lamps along the rail at night so the carters could see where the edge was, and the family who sold eels in vinegar — terrible, wonderful — and the bell they rang for the tide, though there\'d been no tide in forty years, because somebody\'s grandmother always had — " She stops. "I\'m doing it."',
       again: 'She has stopped herself, and is waiting to see if you\'ll let her start again.',
       effects: [{ set: 'odile_bridge_done' }],
       options: [
@@ -942,7 +954,7 @@ export const d_nb_clerk: DialogueDef = {
     },
     asleep: { text: 'The clerk is asleep on her feet over the two ledgers, ink on her cheek. The floor is dark but for the board\'s green.', again: 'Still asleep over the ledgers. The board hums green to itself.', options: [{ text: '(Leave her.)', exit: true }] },
     reported: { text: 'The desk is empty. The ledgers are in the Grand Factor\'s office now, and a new clerk with no ink on him is learning the board. Lot nine on the block this morning was young and knew her numbers.', again: 'The new clerk, learning the board. He does not know your face, and nobody tells him.', options: [{ id: 'rook.case.new', text: '(Put the sealed case on the desk.) From the board at Old Market.', if: GIG_CASE, effects: GIG_CASE_DONE, next: 'case_new' }, { id: 'rook.trade.new', text: 'What does the floor take, from people with no coin?', if: SELL_ASK, next: 'desk' }, { text: '(Nothing.)', exit: true }] },
-    fight: { text: 'Nothing.', again: 'The clerk keeps her hands on the desk, where you can see them. The two ledgers are on the desk.', options: [{ text: '(Nothing.)', exit: true }] },
+    fight: { text: 'The clerk keeps her hands on the desk, where you can see them. The two ledgers are under them.', again: 'Her hands haven\'t moved.', options: [{ text: '(Nothing.)', exit: true }] },
   },
 };
 
@@ -1139,8 +1151,21 @@ export const d_nb_sarr: DialogueDef = {
 
 export const d_nb_captain: DialogueDef = {
   id: 'd_nb_captain', owner: 'npc_nb_07',
-  start: [{ if: { flag: 'nb_fight' }, node: 'fight' }, { if: { flag: 'nb_captain_met' }, node: 'again' }, { node: 'intro' }],
+  start: [{ if: yielded({ flag: 'nb_fight' }, 'npc_nb_07'), node: 'yielded' }, { if: { flag: 'nb_fight' }, node: 'fight' }, { if: { flag: 'nb_captain_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
+    yielded: {
+      text: [
+        { if: { any: [{ dead: 'npc_nb_g1' }, { dead: 'npc_nb_g2' }, { dead: 'npc_nb_g3' }, { dead: 'npc_nb_g4' }] }, text: `"I write to their people myself," says Captain Dent. "The guild sends a bill for the coat." He looks at the ramps, one and then the other, though there is nothing he could do about either. "What is it?"` },
+        { text: `"The deck's yours," says Captain Dent. "I've never said that to anybody." He looks at the ramps, one and then the other, though there is nothing he could do about either. "What is it?"` },
+      ],
+      again: `"What is it?" says Dent.`,
+      options: [
+        { id: 'dent.y.strike', text: 'The porters.', if: { all: [{ knows: 'nb_strike_heard' }, { not: { knows: 'dent_sympathy' } }] }, next: 'y_strike' },
+        { id: 'dent.y.span', text: 'Why hasn\'t the guild mended the span?', if: { not: { knows: 'nb_span_reason' } }, next: 'span' },
+        bye,
+      ],
+    },
+    y_strike: { text: `"Voss is a decent man with ruined knees, and the guild will starve him anyway, because it has paper that says it can." He doesn't lower his voice. "I can say so now. I don't suppose I've a post to lose."`, effects: [{ learn: 'dent_sympathy' }], options: [{ text: 'Something else.', next: 'yielded' }, bye] },
     intro: {
       text: 'The captain of the deck guard stands mid-span where he can see both ramps and the planks, and does not stop seeing them to talk to you. "Dent. Weapons stay down on the deck. Trouble goes in the river. The ninth span fell on its own; everything since, somebody pushed."',
       effects: [{ set: 'nb_captain_met' }],

@@ -7,6 +7,8 @@ import type { NpcDef } from '../../engine/npc/defs';
  */
 const CR = { team: 'neutral', settlement: 'meridian' } as const;
 const house = { team: 'tenured', settlement: 'meridian', faction: 'tenured', role: 'guard' as const, hostileIf: { flag: 'cr_alarm' }, courage: 60 };
+/** Two of them have a second post, inside the hall: whoever gave up at the door is not an enemy again there. */
+const inside = (id: string) => ({ hostileIf: { all: [{ flag: 'cr_alarm' }, { not: { out: id } }] } });
 const warden = { team: 'wardens', settlement: 'meridian', faction: 'wardens', role: 'guard' as const, hostileIf: { flag: 'cr_fight_wardens' }, courage: 70 };
 const stand = (spot: string) => [{ from: 0, to: 24, spot, activity: 'idle' as const }];
 
@@ -25,7 +27,7 @@ export const CROWN_NPCS: NpcDef[] = [
   },
   {
     id: 'npc_cr_03', name: 'Ettore Mancuso', look: { seed: 9703, frame: 'broad', age: 34, ancestry: 'mediterranean', over: { hair: { style: 'short04', color: 0x1a1410 }, weathering: 0.1, scars: ['cheek_slash'] } },
-    level: 7, ...house, role: 'gilded', courage: 85, dialogue: 'd_cr_dace', attrs: { reflex: 9, brawn: 7, presence: 7 }, skills: { melee: 75, speech: 40 }, tolls: 150,
+    level: 7, ...house, ...inside('npc_cr_03'), role: 'gilded', courage: 85, dialogue: 'd_cr_dace', attrs: { reflex: 9, brawn: 7, presence: 7 }, skills: { melee: 75, speech: 40 }, tolls: 150,
     equip: ['w_sabre'],
     schedule: stand('dace_door'),
     barks: ['House Vane\'s door. Chit, name, or face.', 'Nobody has drawn on me in two seasons. It is a dull season.', 'The Row sends its bravo up in borrowed clothes. One can tell by the shoes.'],
@@ -55,7 +57,7 @@ export const CROWN_NPCS: NpcDef[] = [
   },
   {
     id: 'npc_cr_08', name: 'Sergeant Ambrose', look: { seed: 9708, frame: 'broad', age: 41, ancestry: 'north_european', over: { hair: { style: 'short04', color: 0x5a5048 }, facialHair: 'short_beard', weathering: 0.2 } },
-    level: 6, ...warden, dialogue: 'd_cr_ambrose', attrs: { grit: 8, senses: 8, presence: 7 }, skills: { firearms: 55, speech: 45 }, tolls: 60, leader: true,
+    level: 6, ...warden, hostileIf: { all: [{ flag: 'cr_fight_wardens' }, { not: { flag: 'cr_entry' } }] }, dialogue: 'd_cr_ambrose', attrs: { grit: 8, senses: 8, presence: 7 }, skills: { firearms: 55, speech: 45 }, tolls: 60, leader: true,
     equip: ['w_carbine556'], inventory: [['a_556', 20]],
     barks: ['Face to the lens. The lens decides; I only say it aloud.', 'Chit, pass, or standing. The help goes round the back.', 'Nobody forces the Crown. It has been tried. The lens remembers them.'],
   },
@@ -88,6 +90,6 @@ export const CROWN_NPCS: NpcDef[] = [
   { id: 'npc_cr_w1', name: 'Lift Warden', look: { seed: 9713, frame: 'broad', age: 30, ancestry: 'mediterranean' }, ...warden, level: 5, minor: true, equip: ['w_pistol9'], inventory: [['a_9mm', 12]], schedule: stand('w1'), barks: ['Face to the lens.', 'The help goes round.'] },
   { id: 'npc_cr_w2', name: 'Lift Warden', look: { seed: 9714, frame: 'narrow', age: 27, ancestry: 'south_asian' }, ...warden, level: 5, minor: true, equip: ['w_pistol9'], inventory: [['a_9mm', 12]], schedule: stand('w2'), barks: ['Chit, pass or standing.'] },
   { id: 'npc_cr_hg1', name: 'House Guard', look: { seed: 9715, frame: 'broad', age: 35, ancestry: 'north_european' }, ...house, level: 5, minor: true, equip: ['w_pistol9'], inventory: [['a_9mm', 12]], schedule: stand('hg1'), barks: ['Vane\'s door. Mancuso decides.'] },
-  { id: 'npc_cr_hg2', name: 'House Guard', look: { seed: 9716, frame: 'broad', age: 38, ancestry: 'east_african' }, ...house, level: 5, minor: true, equip: ['w_pistol9'], inventory: [['a_9mm', 12]], barks: ['Back door\'s staff. Staff is Brisk\'s.'] },
+  { id: 'npc_cr_hg2', name: 'House Guard', look: { seed: 9716, frame: 'broad', age: 38, ancestry: 'east_african' }, ...house, ...inside('npc_cr_hg2'), level: 5, minor: true, equip: ['w_pistol9'], inventory: [['a_9mm', 12]], barks: ['Back door\'s staff. Staff is Brisk\'s.'] },
   { id: 'npc_cr_hg3', name: 'House Guard', look: { seed: 9717, frame: 'narrow', age: 31, ancestry: 'south_asian' }, ...house, level: 5, minor: true, equip: ['w_pistol9'], inventory: [['a_9mm', 12]], schedule: stand('hg3'), barks: ['Ashby-Crane\'s. The old crest.'] },
 ];

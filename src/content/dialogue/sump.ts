@@ -1,5 +1,6 @@
 import type { DialogueDef } from '../../engine/dialogue/dialogue';
 import type { Cond, Effect } from '../../engine/world/logic';
+import { yielded } from './yielded';
 
 /**
  * The Sump: two clans, one purse, a tunnel to a door that never opened. Cistern 4 below: the rooms of a reserve
@@ -101,8 +102,22 @@ export const d_sp_mouth: DialogueDef = {
 
 export const d_sp_grel: DialogueDef = {
   id: 'd_sp_grel', owner: 'npc_sp_01',
-  start: [{ if: { flag: 'sp_fight_grel' }, node: 'fight' }, { if: { flag: 'sp_feud_outcome' }, node: 'after' }, { if: { flag: 'grel_met' }, node: 'again' }, { node: 'intro' }],
+  start: [{ if: yielded({ flag: 'sp_fight_grel' }, 'npc_sp_01'), node: 'yielded' }, { if: { flag: 'sp_fight_grel' }, node: 'fight' }, { if: { flag: 'sp_feud_outcome' }, node: 'after' }, { if: { flag: 'grel_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
+    yielded: {
+      text: [
+        { if: { any: [{ dead: 'npc_sp_w1' }, { dead: 'npc_sp_w2' }, { dead: 'npc_sp_g1' }] }, text: `"They dug forty feet a week and they were good company," says Grel. "That's who you shot. Diggers." He looks across the bowl. "What do you want? The table?"` },
+        { text: `"West rim," says Grel, and looks round at as much of it as he can see. "It was. What do you want? The table?"` },
+      ],
+      again: `"Take the table," says Grel. "It's a car."`,
+      options: [
+        { id: 'grel.y.tunnel', text: 'What\'s down the tunnel?', if: { not: { knows: 'sp_tunnel_door' } }, next: 'y_tunnel' },
+        { id: 'grel.y.guild', text: 'Who pays you to dig?', if: { not: { knows: 'sp_pike_pays' } }, next: 'y_guild' },
+        bye,
+      ],
+    },
+    y_tunnel: { text: `"A storm drain that the city made, and at the end of it a door that the city made, with a number on it. Four." He shrugs, and it hurts him somewhere. "I never wanted what was behind it. I got paid by the foot."`, effects: [{ learn: 'sp_tunnel_door' }], options: [{ text: 'Something else.', next: 'yielded' }, bye] },
+    y_guild: { text: `"Pike. Post nine-south, through a runner who sleeps on the south rim, with a purse and a horse." He almost laughs. "He'll have to find out who to give it to, now. I'd like to see his face. I'd like to see him try to put it in a column."`, effects: [{ learn: 'sp_pike_pays' }], options: [{ text: 'Something else.', next: 'yielded' }, bye] },
     intro: {
       text: 'A scarred man with a table made of a car bonnet, and on it a balance made of two pans and a rail spike. "Grel. West rim. If you\'re the guild\'s, the runner\'s on the south rim. If you\'re the Tanners\', go back across the bowl before it gets dark. If you\'re neither — " he looks up — "then you want the tunnel, and the tunnel\'s mine."',
       effects: [{ set: 'grel_met' }, { quest: 'q_sp_feud', start: true }, { learn: 'sp_two_rims' }],
@@ -135,8 +150,19 @@ export const d_sp_grel: DialogueDef = {
 
 export const d_sp_hesk: DialogueDef = {
   id: 'd_sp_hesk', owner: 'npc_sp_02',
-  start: [{ if: { flag: 'sp_fight_tanner' }, node: 'fight' }, { if: { flag: 'sp_feud_outcome' }, node: 'after' }, { if: { flag: 'hesk_met' }, node: 'again' }, { node: 'intro' }],
+  start: [{ if: yielded({ flag: 'sp_fight_tanner' }, 'npc_sp_02'), node: 'yielded' }, { if: { flag: 'sp_fight_tanner' }, node: 'fight' }, { if: { flag: 'sp_feud_outcome' }, node: 'after' }, { if: { flag: 'hesk_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
+    yielded: {
+      text: `"A leave was forty Tolls," says Hesk Tanner. "I'd have come down to thirty." There is chalk on his fingers, and he looks at it for a time. "Well. What?"`,
+      again: `"Thirty," says Hesk Tanner.`,
+      options: [
+        { id: 'hesk.y.door', text: 'What do you think is behind the door?', if: { not: { knows: 'sp_hesk_theory' } }, next: 'y_door' },
+        { id: 'hesk.y.box', text: 'The boxed piece in your locker. The hatch at Old Market says it\'s theirs.', if: { all: [{ quest: 'q_gig_box' }, { not: { item: 'ci_ch_eye_heat' } }, { not: { flag: 'sp_box_paid' } }, { not: { flag: 'unlocked:sump/sp_tanner_locker' } }] }, next: 'y_box' },
+        bye,
+      ],
+    },
+    y_door: { text: `"People," he says. "A cistern like the one in the Sallow that everyone pretends isn't there. It was sealed, and it never opened. Or it's bones." He rubs the chalk off on his coat. "If you get there, would you come back and tell me which? I know how that sounds. I'd still like to know."`, effects: [{ learn: 'sp_hesk_theory' }], options: [{ text: 'Something else.', next: 'yielded' }, bye] },
+    y_box: { text: `"Half-Price only paid for the half of it," says Hesk. "But I don't see that I'm in a position." He nods at the container. "It's open. Leave us the jerky, if you would."`, effects: [{ set: 'unlocked:sump/sp_tanner_locker' }], options: [{ text: 'Something else.', next: 'yielded' }, bye] },
     intro: {
       text: 'A lean man with chalk on his fingers and a map of the tunnel on the wall of his container, and a line on it at a hundred and sixty feet marked DOOR. "Hesk Tanner. East rim." He has the look of somebody still reading it. "Grel digs for scrip. I dig for that. There is a door at the end of this that has never opened, and I would like to be the one standing there when it does."',
       effects: [{ set: 'hesk_met' }, { quest: 'q_sp_feud', start: true }, { learn: 'sp_two_rims' }, { learn: 'sp_tunnel_door' }],

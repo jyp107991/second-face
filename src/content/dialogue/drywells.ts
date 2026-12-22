@@ -1,4 +1,5 @@
 import type { DialogueDef } from '../../engine/dialogue/dialogue';
+import { yielded } from './yielded';
 
 /**
  * Dry Wells: the rifle on the approach, the family in the shacks, and the station at the end of the line from
@@ -54,8 +55,24 @@ export const d_dw_approach: DialogueDef = {
 
 export const d_dw_sable: DialogueDef = {
   id: 'd_dw_sable', owner: 'npc_dw_02',
-  start: [{ if: { flag: 'dw_fight' }, node: 'hostile' }, { if: { flag: 'dw_sable_met' }, node: 'again' }, { node: 'intro' }],
+  start: [{ if: yielded({ flag: 'dw_fight' }, 'npc_dw_02'), node: 'yielded' }, { if: { flag: 'dw_fight' }, node: 'hostile' }, { if: { flag: 'dw_sable_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
+    yielded: {
+      text: [
+        { if: { dead: 'npc_dw_04' }, text: `"Cato had a pipe," says Luz. "You had all that, and Cato had a pipe." She doesn't seem to want an answer.` },
+        { text: `"I had rounds left," says Luz. "I'd like you to know that. I stopped because the kids were watching."` },
+      ],
+      again: `"What?" says Luz. She isn't counting anything.`,
+      options: [
+        { id: 'sable.y.shale', text: 'Why shoot at Shale?', if: { not: { knows: 'dw_bypass_known' } }, next: 'y_why' },
+        { id: 'sable.y.station', text: 'What\'s in the station?', if: { not: { knows: 'dw_control_locked' } }, next: 'y_station' },
+        { id: 'sable.y.schedule', text: 'The pumps run on a schedule. Who sets it?', if: { not: { knows: 'dw_schedule_upstream' } }, next: 'y_schedule' },
+        bye,
+      ],
+    },
+    y_why: { text: `"The water under this floor is theirs, and the valve on the line is ours," she says. "We take a trickle. A trickle in Shale is a bucket. A bucket here is five people alive. You can go and tell their sheriff, now. I expect you will."`, effects: [{ learn: 'dw_bypass_known' }, { lead: 'l_dw_bypass' }], options: [{ text: 'Something else.', next: 'yielded' }, bye] },
+    y_station: { text: `"The pumps. A room at the end, with a green light on the other side of the door. It was locked when Grandmother was a girl, and she's got the key, and she doesn't go in." She looks at the ground between you. "It makes a noise before eleven. You'll hear it. There's nobody going to stop you hearing it."`, effects: [{ learn: 'dw_control_locked' }, { learn: 'dw_key_oriel' }], options: [{ text: 'Something else.', next: 'yielded' }, bye] },
+    y_schedule: { text: `"The city, Grandmother says. I say it doesn't matter who. It's been on time for ninety years, and nobody that I've met has been on time for a week." She rubs her shoulder, where the rifle goes. "You might meet it. I'd be interested to hear which of you gives up."`, effects: [{ learn: 'dw_schedule_upstream' }], options: [{ text: 'Something else.', next: 'yielded' }, bye] },
     intro: {
       text: '"Luz. I shoot things for the family and I count what I shoot with." The rifle lies along the sandbags. "Seven rounds. Six, now. I don\'t spend one on Shale unless Shale brings a wagon."',
       effects: [{ set: 'dw_sable_met' }],
@@ -208,7 +225,7 @@ export const d_dw_juno: DialogueDef = {
 
 export const d_dw_cato: DialogueDef = {
   id: 'd_dw_cato', owner: 'npc_dw_04',
-  start: [{ if: { flag: 'dw_fight' }, node: 'hostile' }, { if: { flag: 'dw_valve_closed' }, node: 'closed' }, { node: 'intro' }],
+  start: [{ if: { all: [{ flag: 'dw_fight' }, { not: { out: 'npc_dw_04' } }] }, node: 'hostile' }, { if: { flag: 'dw_valve_closed' }, node: 'closed' }, { if: yielded({ flag: 'dw_fight' }, 'npc_dw_04'), node: 'yielded' }, { node: 'intro' }],
   nodes: {
     intro: {
       text: '"The valve\'s mine." He says it before you have asked anything. "Grandmother says when, I say how far. A quarter turn at eleven, back at noon. Shale never missed it. Shale never will."',
@@ -219,6 +236,19 @@ export const d_dw_cato: DialogueDef = {
         bye,
       ],
     },
+    yielded: {
+      text: [
+        { if: { dead: 'npc_dw_02' }, text: `"Luz is dead," says Cato, as if you might not have heard. "So there's the valve. Shut it or don't. I'm not going to hit anybody."` },
+        { text: `"Go on, then, shut it," says Cato. "It's what anybody from Shale would come for." He swallows. "It sticks at the half. You have to lean on it."` },
+      ],
+      again: `"It sticks at the half," says Cato.`,
+      options: [
+        { id: 'cato.y.cut', text: 'Shale\'s short because the schedule was cut. Sixty-two parts in a hundred.', if: { all: [{ knows: 'dw_schedule_shale' }, { not: { knows: 'dw_cato_blames_room' } }] }, next: 'cut' },
+        { id: 'cato.y.who', text: 'Who else is here?', next: 'y_who', once: true },
+        bye,
+      ],
+    },
+    y_who: { text: `"Grandmother. Juno. Wick's up his tower." He wipes his face on his sleeve. "They saw it. You might think about that, going through."`, options: [{ text: 'Something else.', next: 'yielded' }, bye] },
     cut: { text: '"Then it was the city cut it, not us." He does not move. "Our quarter turn was there before the cut and after it. You want somebody to blame for Shale, there\'s a room at the end of the station with a green light in it. Go and blame that."', effects: [{ learn: 'dw_cato_blames_room' }], options: [{ text: 'Noted.', exit: true }] },
     close: { text: '"You close it and I open it. You break it and we die here, slow, in front of Grandmother." He picks up the pipe, not to use it, just to have it. "Which do you want to be?"', options: [{ text: 'Neither.', exit: true }] },
     closed: { text: 'He is standing about with nothing to turn, and does not look at you. "Noon," he says. "It\'s past noon."', again: 'The valve is still shut. He has nothing to turn, and his hands keep closing on it.', options: [{ text: '(Leave him.)', exit: true }] },

@@ -2,6 +2,7 @@ import type { DialogueDef, OptionDef } from '../../engine/dialogue/dialogue';
 import type { Cond, Effect } from '../../engine/world/logic';
 import { LEASHED } from '../chrome/catalogue';
 import { payFirst } from './first';
+import { yielded } from './yielded';
 
 /**
  * The Skirts under Halcyon (B4a): the place, the Cave-In (Six East) and the Shift's strike (No Lamps Down), the gallery
@@ -742,8 +743,13 @@ export const d_hs_tomas: DialogueDef = {
 };
 
 export const d_hs_clean: DialogueDef = {
-  id: 'd_hs_clean', owner: 'npc_hs_g2', start: [{ node: 'face' }],
+  id: 'd_hs_clean', owner: 'npc_hs_g2', start: [{ if: yielded({ any: [{ flag: 'hs_shift', eq: 'revolt' }, { flag: 'hs_clean_fight' }] }, 'npc_hs_g1', 'npc_hs_g2', 'npc_hs_g3', 'npc_hs_g4', 'npc_hs_g5'), node: 'yielded' }, { node: 'face' }],
   nodes: {
+    yielded: {
+      text: `"Don't tell the lens," says the guard, and nods at it, on the shoulder. "If it catches me doing nothing it's a day's pay."`,
+      again: `The guard looks at the lens, and does nothing, carefully.`,
+      options: [leave],
+    },
     face: {
       text: [
         { if: LEASHED, text: 'Grey that stays clean, a lens on the shoulder that turns to you on its own. A small green light on it. "Citizen-grade implant," the guard says, to the lens as much as to you. "You may stand here." Then, as if correcting himself: "For now."' },

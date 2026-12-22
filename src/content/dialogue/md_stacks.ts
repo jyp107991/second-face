@@ -1,6 +1,7 @@
 import type { DialogueDef } from '../../engine/dialogue/dialogue';
 import type { Cond, Effect } from '../../engine/world/logic';
 import { DOCKS_ANSWER, DOCKS_ASK } from './md_docks';
+import { yielded } from './yielded';
 
 /**
  * The Stacks: Block Seven's lobby, floor nine and the roof. The committee and its flat; the tank, the beds and the
@@ -227,8 +228,18 @@ export const d_st_valve: DialogueDef = {
 
 export const d_st_lio: DialogueDef = {
   id: 'd_st_lio', owner: 'npc_st_03',
-  start: [{ if: { flag: 'st_fight_twelves' }, node: 'fight' }, { if: { flag: 'st_roof' }, node: 'after' }, { if: { flag: 'lio_met' }, node: 'again' }, { node: 'intro' }],
+  start: [{ if: { all: [{ flag: 'st_fight_twelves' }, { not: { out: 'npc_st_03' } }] }, node: 'fight' }, { if: { flag: 'st_roof' }, node: 'after' }, { if: yielded({ flag: 'st_fight_twelves' }, 'npc_st_03'), node: 'yielded' }, { if: { flag: 'lio_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
+    yielded: {
+      text: `"It's greens," says Lio Brand. "You know that? That's what it was about. It's mostly greens." He wipes his nose on his wrist. "Well, go on. The panel's over there."`,
+      again: `"Mostly greens," says Lio.`,
+      options: [
+        { id: 'lio.y.pump', text: 'The pump takes the whole tank from two to five.', if: { all: [{ knows: 'st_tank_log' }, { not: { knows: 'st_lio_sixty' } }] }, next: 'y_pump' },
+        { id: 'lio.y.latch', text: 'Who\'s Latch?', if: { all: [{ knows: 'latch_heard' }, { not: { knows: 'st_latch_concern' } }] }, next: 'latch' },
+        bye,
+      ],
+    },
+    y_pump: { text: `"If I stop at three the trays go yellow by Thursday, and then sixty people don't eat," he says. "Nine old people had a dry bed. I did the sum. You'd have done the same sum." He thinks about it. "You'd have come up and hit yourself, then."`, effects: [{ learn: 'st_lio_sixty' }], options: [{ text: 'Something else.', next: 'yielded' }, bye] },
     intro: {
       text: 'A young man under the awning with green on his hands and a pipe-wrench on his belt he has not had to use yet. "Lio Brand. Twelve." He waves at the trays. "Sixty people eat off this deck. Nine people eat off the dirt, and a tree. You\'re the one asking round; everyone says. Ask."',
       effects: [{ set: 'lio_met' }, { learn: 'lio_seen' }],
@@ -253,8 +264,18 @@ export const d_st_lio: DialogueDef = {
 
 export const d_st_nessa: DialogueDef = {
   id: 'd_st_nessa', owner: 'npc_st_04',
-  start: [{ if: { flag: 'st_fight_twelves' }, node: 'fight' }, { node: 'intro' }],
+  start: [{ if: yielded({ flag: 'st_fight_twelves' }, 'npc_st_04'), node: 'yielded' }, { if: { flag: 'st_fight_twelves' }, node: 'fight' }, { node: 'intro' }],
   nodes: {
+    yielded: {
+      text: [
+        { if: { flag: 'st_roof', eq: 'nines' }, text: `"I'm having it for the parts," says Nessa. "It was a good pump. It never knew whose side it was on."` },
+        { if: { flag: 'st_roof', eq: 'burned' }, text: `"There's nothing left to touch," says Nessa. She has grease to the shoulder and nothing to put it on.` },
+        { text: `"Don't touch the pump," says Nessa. "I mean it. Do what you like to me, but it's primed, and if you touch it you'll lose the prime."` },
+      ],
+      again: `"I said don't," says Nessa.`,
+      options: [{ id: 'nessa.y.why', text: 'Why two o\'clock?', if: { not: { knows: 'st_power_at_two' } }, next: 'y_why' }, bye],
+    },
+    y_why: { text: `"Because the main's only live from eleven to five, and the lifts eat it till two," she says. "Everyone thinks that we chose two. The Plan chose two. We only stayed up for it."`, effects: [{ learn: 'st_power_at_two' }, { lead: 'l_st_tank' }], options: [{ text: 'Something else.', next: 'yielded' }, bye] },
     intro: {
       text: 'A woman with pump grease to the shoulder. "Nessa. The pump\'s mine. Don\'t touch the pump." She does not take her eyes off it. "Two to five. It\'s on the panel. It\'s not a secret; it\'s a schedule."',
       again: '"Don\'t touch the pump," Nessa says, from inside it.',

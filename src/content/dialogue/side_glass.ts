@@ -2,6 +2,7 @@ import type { DialogueDef } from '../../engine/dialogue/dialogue';
 import type { Effect } from '../../engine/world/logic';
 import { A, ASH, bye, ILYA, KES, leave, NINE, ODILE, TAMSIN, WREN } from './rc_line';
 import { ALL, ANY, ask, back, cost, F, go, has, KN, type Lay, NOT, offer, pay, Q, TEL } from './side_lib';
+import { yielded } from './yielded';
 
 /**
  * Two side quests of the Ashlands, both at Spindle: Present (the shutter in the old school's wall that has served one child
@@ -354,8 +355,17 @@ const PIDGE_OPEN = Q(KEEP);
 
 const d_sq_garnet: DialogueDef = {
   id: 'd_sq_garnet', owner: 'npc_sq_10',
-  start: [{ if: F('sq_garnet_met'), node: 'again' }, { node: 'intro' }],
+  start: [{ if: yielded(F('an_keep_fight'), 'npc_sq_10'), node: 'yielded' }, { if: F('sq_garnet_met'), node: 'again' }, { node: 'intro' }],
   nodes: {
+    yielded: {
+      text: [
+        { if: ANY({ dead: 'npc_sq_11' }, { dead: 'npc_sq_12' }), text: `"He was on the sheet as 'Escort, Two'," says Assessor Garnet. "I ought to have asked him. We were on that road for four days."` },
+        { text: `"I should like it noted that I did write first," says Assessor Garnet. There is dust down the front of the coat, and she has seen it, and she is leaving it there. "Would you care for a sandwich? I don't seem to want them."` },
+      ],
+      again: `Assessor Garnet squares the corners of the cloth.`,
+      options: [{ id: 'garnet.y.tell', text: 'What will you tell the Concern?', next: 'y_tell', once: true }, leave],
+    },
+    y_tell: { text: `"That the unit was not recovered," she says. "There's a box for that." She thinks about it. "There isn't a box for the rest."`, again: `"There's a box for it," says Assessor Garnet.`, options: [leave] },
     intro: {
       text: `At the side of the road into Spindle somebody has laid a white cloth over the bonnet of a dead car, and squared the corners. Behind it stands a neat grey woman in a Concern coat, buttoned to the neck and exactly the colour of the dust, with a sandwich in front of her, its crusts cut off; and behind her stand two men with nothing in their hands and carbines on their backs. "Good morning," she says. "Would you be from here at all? No? Then I wonder whether I might trouble you. I need somebody to witness a document. It pays twenty."`,
       again: `"I need somebody to witness a document."`,
@@ -513,8 +523,9 @@ const d_sq_garnet: DialogueDef = {
 };
 
 const d_sq_hands: DialogueDef = {
-  id: 'd_sq_hands', owner: 'narrator', start: [{ node: 'look' }],
+  id: 'd_sq_hands', owner: 'narrator', start: [{ if: yielded(F('an_keep_fight'), 'npc_sq_11', 'npc_sq_12'), node: 'yielded' }, { node: 'look' }],
   nodes: {
+    yielded: { text: `"I told her that he let it lie on his feet," says the man. "I told her on the first day. I said, 'That's not a stray.'" He shakes his head. "I had a dog like that."`, again: `"That's not a stray," says the man. "I *said*."`, options: [leave] },
     look: {
       text: `One of the two men behind the assessor. He has his thumbs in his belt, and has plainly been told not to talk. "Is it right that he lets it lie on his feet?" he says, out of the side of his mouth. "I had a dog like that."`,
       again: `"I had a dog like that."`,
