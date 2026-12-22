@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using SecondFace.Core.Combat;
 using SecondFace.Core.Content;
 using SecondFace.Core.Stats;
 using UnityEngine.UIElements;
@@ -250,7 +251,10 @@ namespace SecondFace.Game.UI
             if (chrome != null && chrome.Count > 0)
             {
                 Heading("you.chrome");
-                foreach (var c in chrome) Row("chrome." + c.Id, Chrome.Def(c.Id).Name, $"{(int)Math.Round(c.Condition * 100)}%");
+                var (level, risk) = DriftWords();
+                Row("drift", level, Bionics.Risk(S) > 0 ? Strings.Get("bionic.risk", BionicView.Percent(Bionics.Risk(S))) : null, risk);
+                foreach (var c in chrome)
+                    Row("chrome." + c.Id, Chrome.Def(c.Id).Name, $"{(int)Math.Round(c.Condition * 100)}%", string.Join(" · ", BionicView.OfPiece(Chrome.Def(c.Id), Strings.Get, S).Select(a => a.Name)));
             }
             return "condition";
         }
@@ -311,7 +315,26 @@ namespace SecondFace.Game.UI
             else if (id == "condition") Condition();
             else if (id.StartsWith("attr.")) Attribute(id.Substring(5));
             else if (id.StartsWith("trait.") && Registry.Traits.TryGetValue(id.Substring(6), out var t)) { Title(t.Name); Para(t.Desc); }
-            else if (id.StartsWith("chrome.")) { var c = Chrome.Def(id.Substring(7)); if (c != null) { Title(c.Name); Para(c.Desc); } }
+            else if (id.StartsWith("chrome.")) Piece(Chrome.Def(id.Substring(7)));
+            else if (id == "drift")
+            {
+                var (level, risk) = DriftWords();
+                Title(level); Para(risk); Para(Strings.Get("drift.episode"));
+            }
+        }
+
+        /// <summary>Drift in words: how much, and what it risks in the next fight and what brings it down.</summary>
+        private (string Level, string Risk) DriftWords() => BionicView.Drift(S, Chrome.DriftBaseline(S, Sheet.Attr(S, "grit")), Strings.Get);
+
+        /// <summary>An implant written out: what it is, whether it works, what it gives, what each of its abilities does and costs.</summary>
+        private void Piece(ChromeDef c)
+        {
+            if (c == null) return;
+            var works = S.Chrome.TryGetValue(c.Slot, out var p) && p != null && p.Condition >= Chrome.Working;
+            Title(c.Name, Strings.Get("surgery.slot." + c.Slot) + (works ? "" : " · " + Strings.Get("surgery.not_working")));
+            Para(c.Desc);
+            foreach (var (what, amount) in Core.World.Surgery.Gives(c)) Item($"{what} {amount}");
+            foreach (var (name, cost, does) in BionicView.OfPiece(c, Strings.Get, S)) Item((cost != null ? $"{name} ({cost})" : name) + ": " + does);
         }
 
         private void Title(string text, string sub = null)
@@ -370,7 +393,11 @@ namespace SecondFace.Game.UI
             foreach (var part in BodyParts.All) if (S.IsCrippled(part)) Item(Strings.Get("you.crippled." + part), false);
             if (S.Rads > 0) Item(Strings.Get("you.rads", S.Rads));
             foreach (var e in S.Effects) if (!string.IsNullOrEmpty(e.Name)) Item(e.Name);
-            if (S.Drift is { } drift && drift >= 1) Item(Strings.Get("you.drift", (int)Math.Round(drift)));
+            if (S.Drift is { } drift && drift >= 1 || Bionics.Any(S))
+            {
+                var (level, risk) = DriftWords();
+                Item(risk != null ? level + ". " + risk : level);
+            }
             Figure("you.derived.ap", d.Ap.ToString());
             Figure("you.derived.initiative", d.Initiative.ToString());
             Figure("you.derived.crit", d.Crit + "%");

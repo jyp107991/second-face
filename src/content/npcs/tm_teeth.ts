@@ -65,7 +65,7 @@ export const TEETH_NPCS: NpcDef[] = [
     barks: ['Is it always this cold?', 'I saw the gardens from the top. They glow.', 'Mum says don\'t talk to anyone. You\'re anyone.'],
   },
   // the greys' collection party at the switchback
-  { id: 'npc_tm_g1', name: 'Guard', look: { seed: 5321, frame: 'broad', age: 36, ancestry: 'north_european', over: { hair: { style: 'paint_buzz', color: 0x46301f } } }, ...clean, level: 6, dialogue: 'd_tm_clean', equip: ['w_carbine556', 'r_riot'], inventory: [['a_556', 20]], barks: ['Stand aside.', 'Concern business.'] },
+  { id: 'npc_tm_g1', name: 'Guard', look: { seed: 5321, frame: 'broad', age: 36, ancestry: 'north_european', over: { hair: { style: 'paint_buzz', color: 0x46301f } } }, ...clean, level: 6, chrome: ['ch_eye_concern'], dialogue: 'd_tm_clean', equip: ['w_carbine556', 'r_riot'], inventory: [['a_556', 20]], barks: ['Stand aside.', 'Concern business.'] },
   { id: 'npc_tm_g2', name: 'Guard', look: { seed: 5322, frame: 'narrow', age: 31, ancestry: 'south_asian', over: { hair: { style: 'ponytail01', color: 0x16120e } } }, ...clean, level: 6, dialogue: 'd_tm_clean', equip: ['w_smg9', 'r_riot'], inventory: [['a_9mm', 20]], barks: ['One name. That\'s all we\'re here for.', 'Keep your hands where I can see them.'] },
   // the Teeth's trails
   {

@@ -1762,7 +1762,9 @@ records with every roll logged (seeded `Rng` so replays are deterministic and te
   arc electrifies connected water/metal). Rendered as decals + particles.
 - Reactions: overwatch stores a cone; any enemy move through it triggers one shot at −15; interrupts from perks;
   companion cover fire as an overwatch granted by a perk.
-- Bionic abilities raise Drift (Core `Chrome`); an episode at the threshold forces a lost turn or a random move.
+- Bionic abilities raise Drift (Core `Chrome`, their numbers in `Core/Stats/Bionics.cs`). From 75 an episode may come at the start of a
+  turn or on a use, its chance shown beforehand (5 % at 75, 50 % at 100): one of three, said in words, and never a whole lost turn; it
+  takes Drift down by 10, and none comes while another lasts.
 - Party: direct control of every companion; undo of a move not yet observed by an enemy (store the pre-move state
   and replay); surrender when morale (a per-side value from losses) breaks; talk out on an enemy's turn start if
   a dialogue is marked `inCombat`.

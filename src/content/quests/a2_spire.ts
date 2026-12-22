@@ -57,7 +57,7 @@ export const q_a2_spire: QuestDef = {
     { id: 'slip', kind: 'tech', label: 'Issue yourself a reading slip at the catalogue terminal, clerk grade', requires: { skill: 'science', gte: 45 } },
     { id: 'paid', kind: 'barter', label: 'Fifty Tolls in the porter\'s lamp-oil drawer' },
     { id: 'stair', kind: 'stealth', label: 'Past the sleeping porter, up the stair in the dark', requires: { skill: 'stealth', gte: 45 } },
-    { id: 'lift', kind: 'chrome', label: 'Think at the dead service lift until the grid answers', requires: { chrome: 'ch_neural_link' } },
+    { id: 'lift', kind: 'chrome', label: 'Think at the dead service lift until the grid answers', requires: { ability: 'chrome_grid_link' } },
   ],
   stages: {
     close: {

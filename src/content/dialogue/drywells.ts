@@ -1,4 +1,5 @@
 import type { DialogueDef } from '../../engine/dialogue/dialogue';
+import { ARM, ARM_USED, LINK, LINK_USED } from '../chrome/use';
 
 /**
  * Dry Wells: the rifle on the approach, the family in the shacks, and the station at the end of the line from
@@ -259,6 +260,7 @@ export const d_dw_door: DialogueDef = {
         { id: 'door.key', text: '(Use the brass key.)', if: { item: 'k_station_key' }, effects: [{ set: 'dw_control_open' }, { set: 'dw_door_keyed' }], next: 'opens' },
         { id: 'door.pick', text: '(Pick it.)', check: { skill: 'security', dc: 35, mods: [{ if: { origin: 'door_watch' }, dc: -10, why: 'you have stood on the other side of locks like this' }] }, effects: [{ set: 'dw_control_open' }, { set: 'dw_door_picked' }, { xp: 40 }], next: 'opens', fail: 'pick_no' },
         { id: 'door.force', text: '(Force it.)', check: { attr: 'brawn', dc: 8, mods: [{ if: { item: 'w_pipe' }, dc: -2, why: 'a pipe for a lever' }, { if: { item: 'w_sledge' }, dc: -3, why: 'a sledge' }] }, effects: [{ set: 'dw_control_open' }, { set: 'dw_door_forced' }, { trust: { npc: 'npc_dw_01', by: -15 } }, { trust: { npc: 'npc_dw_02', by: -10 } }, { memory: { npc: 'npc_dw_01', tag: 'forced_door', valence: -20, strength: 80 } }, { xp: 30 }], next: 'forced', fail: 'force_no' },
+        { id: 'door.arm', text: '(Set the arm\'s fingers in the seam and pull the frame out of the wall. Drift +4)', if: ARM, effects: [ARM_USED, { set: 'dw_control_open' }, { set: 'dw_door_forced' }, { trust: { npc: 'npc_dw_01', by: -15 } }, { trust: { npc: 'npc_dw_02', by: -10 } }, { memory: { npc: 'npc_dw_01', tag: 'forced_door', valence: -20, strength: 80 } }, { xp: 30 }], next: 'forced' },
         { text: '(Leave it.)', exit: true },
       ],
     },
@@ -287,6 +289,7 @@ export const d_dw_console: DialogueDef = {
         { id: 'console.c9', text: '(Find the Cistern on the schedule.)', if: { any: [{ origin: 'pump_hand' }, { knows: 'c9_pressure_constant' }] }, next: 'c9', once: true },
         { id: 'console.word', text: '(Enter the pump man\'s credential and set Shale\'s allocation by hand.)', if: { knows: 'dw_override_word' }, effects: [{ set: 'dw_how', value: 'word' }], next: 'restored' },
         { id: 'console.restore', text: '(Override the schedule. Give Shale the full allocation.)', check: { skill: 'science', dc: 45, mods: [{ if: { knows: 'relay_log_read' }, dc: -10, why: 'you have seen the format upstream' }, { if: { origin: 'archive_clerk' }, dc: -10, why: 'the log is in your hand' }, { if: { knows: 'dw_allocation_target' }, dc: -5, why: 'you know what the number is' }] }, effects: [{ set: 'dw_how', value: 'science' }], next: 'restored', fail: 'restore_no' },
+        { id: 'console.link', text: '(Put the link to the console and turn Shale\'s number up from the inside. Drift +5)', if: LINK, effects: [LINK_USED, { set: 'dw_how', value: 'science' }], next: 'restored' },
         { id: 'console.keep', text: '(Leave the schedule as it is.)', next: 'keep_sure' },
         { text: '(Step back.)', exit: true },
       ],
@@ -304,6 +307,7 @@ export const d_dw_console: DialogueDef = {
         { id: 'console.c9.menu', text: '(Find the Cistern on the schedule.)', if: { all: [{ any: [{ origin: 'pump_hand' }, { knows: 'c9_pressure_constant' }] }, { not: { knows: 'c9_fed_from_outside' } }] }, next: 'c9' },
         { id: 'console.word2', text: '(Enter the pump man\'s credential and set Shale\'s allocation by hand.)', if: { knows: 'dw_override_word' }, effects: [{ set: 'dw_how', value: 'word' }], next: 'restored' },
         { id: 'console.restore2', text: '(Override the schedule. Give Shale the full allocation.)', check: { skill: 'science', dc: 45, mods: [{ if: { knows: 'relay_log_read' }, dc: -10, why: 'you have seen the format upstream' }, { if: { origin: 'archive_clerk' }, dc: -10, why: 'the log is in your hand' }, { if: { knows: 'dw_allocation_target' }, dc: -5, why: 'you know what the number is' }] }, effects: [{ set: 'dw_how', value: 'science' }], next: 'restored', fail: 'restore_no' },
+        { id: 'console.link2', text: '(Put the link to the console and turn Shale\'s number up from the inside. Drift +5)', if: LINK, effects: [LINK_USED, { set: 'dw_how', value: 'science' }], next: 'restored' },
         { id: 'console.keep2', text: '(Leave the schedule as it is.)', next: 'keep_sure' },
         { text: '(Step back.)', exit: true },
       ],

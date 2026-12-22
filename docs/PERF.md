@@ -60,7 +60,15 @@ Views over the budget: draws 27, lights 16.
 ## Memory
 - In the editor, four rounds of the same play (`LongPlayTests`): 2,451, 2,457, 2,463, 2,464 MB. It settles; the editor itself is most of it.
 - On the emulated phone (Android 15, OpenGL ES, 2026-12-22), the title with the world behind it: 1.56 GB, of it the game's own 1.44 GB.
-- Seventy-five starts one after another grew the editor by some 5 MB a start. Open: what is held is not known.
+- Seventy-five starts one after another grew the editor by some 5 MB a start. Open: what is held is not known; `StartsTests` now writes
+  what is left with the game gone after 4, 29, 54 and 74 starts (`test-results/starts_memory.txt`).
+- A development build on a phone writes to its log once a minute what the memory holds, by kind and by its heaviest things
+  (`DebugOverlay.Weigh`): the title's 1.44 GB is to be read from it before anything is made smaller.
+
+## Starts
+Seventy-five starts from the app's scene to a walk begun (`StartsTests`, 2026-12-22, a server without a graphics card): none stood still.
+The longest single frame was 5.8 s, in the first start; the others stayed under 1.5 s. A start left standing takes about 2 s, one played
+to the whole town 21 to 24 s (36 s for the first).
 
 ## The app
 847 MB as an APK (2026-12-22, ARM64). Google Play takes the store's package with the game's data beside the app.
@@ -69,7 +77,7 @@ Views over the budget: draws 27, lights 16.
 1. Places over the draws' budget and the lights' (the table): the dressing brings them down.
 2. The grades' numbers are chosen, not measured: to be set on a phone, with the resolution's upscaling and the contact shadows (SSAO).
 3. The cost of the people's motion on a phone (LongGunStance, the feet, the clearance of the arms): measured on a server only.
-4. The first sight of a thing: nothing prepares its shaders beforehand, so on a phone's first run a new material, a fight's effects or a
-   new kind of weather may catch for a moment (the driver keeps what it made for later runs). Unity's tool for it is a
-   `GraphicsStateCollection`, recorded in a played app on Vulkan, shipped with it and warmed behind the title. To be recorded from the
-   emulated phone's play once it plays through, and its gain measured there first.
+4. The first sight of a thing may catch for a moment on a phone's first run (the driver makes each material's program and state when it is
+   first drawn, and keeps it for later runs). `Game/Warm.cs` answers it: a development build on a phone writes down every state it draws
+   (`warm_<interface>_<grade>.graphicsstate` in the app's own folder, `adb pull`); put into `Game/Resources/Warm`, a release makes them
+   ready behind the title. The records are to be made from the emulated phone's play, and the gain measured there first.

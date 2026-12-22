@@ -120,8 +120,11 @@ namespace SecondFace.Game.UI
             body.Add(_below = Below(page));
             safe.Add(body);
             _scroll.verticalScroller.valueChanged += _ => LookBelow();
-            _scroll.contentContainer.RegisterCallback<GeometryChangedEvent>(_ => LookBelow());
-            _scroll.contentViewport.RegisterCallback<GeometryChangedEvent>(_ => LookBelow());
+            // (laid out again, the page is turned, unfolded or its words wrap anew: the line stays at its top)
+            _scroll.contentContainer.RegisterCallback<GeometryChangedEvent>(_ => { Follow(); LookBelow(); });
+            _scroll.contentViewport.RegisterCallback<GeometryChangedEvent>(_ => { Follow(); LookBelow(); });
+            _scroll.RegisterCallback<PointerDownEvent>(_ => _following = false, TrickleDown.TrickleDown);
+            _scroll.RegisterCallback<WheelEvent>(_ => _following = false, TrickleDown.TrickleDown);
             _log = new VisualElement { name = "dialogue-log" };
             _log.AddToClassList("sf-dialogue__log");
             _scroll.Add(_log);
@@ -157,6 +160,20 @@ namespace SecondFace.Game.UI
             return false;
         }
 
+        /// <summary>Shows a speaker's face, or their letter while there is none (false).</summary>
+        private bool Faced(string speaker)
+        {
+            var face = _portraitOf(speaker);
+            _initial.style.display = face == null ? DisplayStyle.Flex : DisplayStyle.None;
+            _face.style.backgroundImage = face switch
+            {
+                RenderTexture rt => new StyleBackground(Background.FromRenderTexture(rt)),
+                Texture2D t => new StyleBackground(t),
+                _ => new StyleBackground(StyleKeyword.None),
+            };
+            return face != null;
+        }
+
         /// <summary>Shows the runner's current node (or closes when the conversation has ended).</summary>
         private void Present()
         {
@@ -165,18 +182,13 @@ namespace SecondFace.Game.UI
             var speaker = _view.Speaker ?? "";
             var name = _nameOf(speaker) ?? speaker;
             _speaker.text = name;
-            var face = _portraitOf(speaker);
             _initial.text = string.IsNullOrEmpty(name) ? "" : name.Substring(0, 1).ToUpperInvariant();
-            _initial.style.display = face == null ? DisplayStyle.Flex : DisplayStyle.None;
-            // (nobody speaks: no empty frame over the words)
-            _head.style.display = face == null && string.IsNullOrEmpty(name) ? DisplayStyle.None : DisplayStyle.Flex;
+            _head.style.display = !Faced(speaker) && string.IsNullOrEmpty(name) ? DisplayStyle.None : DisplayStyle.Flex;   // (nobody speaks: no empty frame over the words)
             _face.style.display = Thing ? DisplayStyle.None : DisplayStyle.Flex;
-            _face.style.backgroundImage = face switch
-            {
-                RenderTexture rt => new StyleBackground(Background.FromRenderTexture(rt)),
-                Texture2D t => new StyleBackground(t),
-                _ => new StyleBackground(StyleKeyword.None),
-            };
+            // (someone still being dressed as they are spoken to: their letter, then their face when it is there)
+            var view = _view;
+            if (!Thing && _initial.text != "" && _initial.style.display == DisplayStyle.Flex)
+                _face.schedule.Execute(() => { if (_view == view) Faced(speaker); }).Every(250).Until(() => _view != view || _initial.style.display == DisplayStyle.None);
 
             _passives.Clear();
             // what the last choice came to beyond its words (a second try, more paid, something told)
@@ -341,7 +353,7 @@ namespace SecondFace.Game.UI
                 });
                 m.SetAllIndices(new ushort[] { 0, 1, 2, 1, 3, 2, 2, 3, 4, 3, 5, 4 });
             };
-            var b = new Button(() => _scroll.scrollOffset += new Vector2(0, _scroll.contentViewport.layout.height * 0.7f)) { name = "dialogue-more" };
+            var b = new Button(() => { _following = false; _scroll.scrollOffset += new Vector2(0, _scroll.contentViewport.layout.height * 0.7f); }) { name = "dialogue-more" };
             b.AddToClassList("sf-dialogue__more");
             b.generateVisualContent += c =>
             {
@@ -373,7 +385,24 @@ namespace SecondFace.Game.UI
         }
 
         /// <summary>Brings the current line to the top of the page (the log above it is a scroll up; the choices follow it).</summary>
-        private void ScrollToLine() => _scroll.schedule.Execute(() => _scroll.scrollOffset = new Vector2(0, Mathf.Max(0f, _line.layout.y - 8f))).ExecuteLater(30);
+        private void ScrollToLine()
+        {
+            _following = true;
+            _scroll.schedule.Execute(Follow).ExecuteLater(30);
+        }
+
+        /// <summary>Whether the page keeps its line at the top as it is laid out (until the player turns the page themselves).</summary>
+        private bool _following;
+
+        private void Follow()
+        {
+            if (!_following || _line == null || float.IsNaN(_line.layout.y)) return;
+            var to = new Vector2(0, Mathf.Max(0f, _line.layout.y - 8f));
+            if ((_scroll.scrollOffset - to).sqrMagnitude > 0.25f) _scroll.scrollOffset = to;
+        }
+
+        /// <summary>Whether the line being said is on the page from its first word (tests read it).</summary>
+        public bool LineInView => _line != null && _line.worldBound.yMin >= _scroll.contentViewport.worldBound.yMin - 1f;
 
         private void End() => Close();   // Hidden raises Ended
     }

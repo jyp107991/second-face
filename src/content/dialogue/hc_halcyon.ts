@@ -2,6 +2,7 @@ import type { DialogueDef, NodeDef, OptionDef } from '../../engine/dialogue/dial
 import type { Cond, Effect } from '../../engine/world/logic';
 import { LEASHED } from '../chrome/catalogue';
 import { A, ASH, ILYA, K, KES, KES_IN, NINE, ODILE, SHIFT_BROKEN, SHIFT_WON, TAMSIN, TOLLS, WREN, bye, leave } from './hs_skirts';
+import { LINK, LINK_USED } from '../chrome/use';
 
 /**
  * Halcyon (B4b), the top of the hill: the top station and the gate (beat 16's four ways in), the service yard and the
@@ -28,7 +29,7 @@ export const WARM: Cond = { any: [{ flag: 'cr_concern', eq: 'kept' }, { knows: '
 export const AT_HC: Cond = { any: ['hc_terrace', 'hc_clinic', 'hc_board', 'hc_works'].map((at) => ({ at })) };
 /** Kes walks with the player and has not left for good. */
 export const KES_JOINED: Cond = { all: [{ flag: 'kes_joined' }, { not: { flag: 'kes_left' } }] };
-export const GRID_CHROME: Cond = { any: [{ chrome: 'ch_neural_link' }, { chrome: 'ch_neural_lattice' }, { chrome: 'ch_neural_regent' }] };
+export const GRID_CHROME: Cond = LINK;
 /** The brakeman will carry what the player asks down on the freight at two. */
 export const MAZUR_OK: Cond = { any: [SHIFT_WON, { flag: 'hc_mazur_paid' }, { flag: 'hc_mazur_trust' }] };
 export const YAW_OK: Cond = { flag: 'hc_yaw_trust' };
@@ -403,6 +404,7 @@ export const d_hc_lift: DialogueDef = {
       options: [
         { id: 'lift.kes', text: '(Kes looks up at the lens.)', if: KES_IN, effects: [{ set: 'hc_lift_kes' }, K(1)], next: 'kes' },
         { id: 'lift.short', text: '(Open the panel under the buttons and talk to it with a screwdriver.)', if: { not: { seen: 'lift.short' } }, check: { skill: 'security', dc: 50 }, effects: [{ set: 'hc_lift_shorted' }], next: 'shorted', fail: 'short_no' },
+        { id: 'lift.link', text: '(Tell the lens, through your own port, that you are a grid-hand on a call. Drift +5)', if: LINK, effects: [LINK_USED, { set: 'hc_lift_shorted' }], next: 'linked' },
         { text: '(Leave it.)', next: 'panel' },
       ],
     },
@@ -415,6 +417,11 @@ export const d_hc_lift: DialogueDef = {
       text: 'The panel comes off with a click. Behind it the buttons are four switches and a little board that asks the lens before it closes any of them. You stop it asking. NINE lights, and stays lit, and will for whoever presses it until somebody notices.',
       again: 'NINE, lit by a screwdriver.',
       options: [{ id: 'lift.short.go', text: '(NINE.)', effects: [GOTO('hc_clinic', 'lift')], exit: true, repeat: true }, { text: '(Not now.)', next: 'panel' }],
+    },
+    linked: {
+      text: 'You think at the lens, and it thinks back, politely, and asks for your number. There are forty grid-hands on the hill tonight. You give it the forty-first. "Thank you," says the lens, and lights NINE, and for as long as it takes the doors to close you can feel it writing you down.',
+      again: 'NINE, lit for the forty-first grid-hand.',
+      options: [{ id: 'lift.link.go', text: '(NINE.)', effects: [GOTO('hc_clinic', 'lift')], exit: true, repeat: true }, { text: '(Not now.)', next: 'panel' }],
     },
     short_no: {
       text: 'The panel comes off and the little board behind it feels you there and locks every button but BOARD. The lens in the ceiling says, kindly, "Thank you. A technician has been called." You put the panel back.',

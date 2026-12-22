@@ -110,6 +110,24 @@ namespace SecondFace.Core.World
             return Fill(g, place, key, def, rng, o);
         }
 
+        /// <summary>The best lock a breaker arm tears off its hinges: the few above it are vaults.</summary>
+        public const double TearLimit = 60;
+
+        /// <summary>Whether the player's own arm could have this lock off (Breaker arm, working).</summary>
+        public static bool CanTear(GameState g, ContainerDef def) => def?.Lock is double l && l <= TearLimit && Chrome.Abilities(g.Pc.Sheet).Contains(Bionics.Break);
+
+        /// <summary>Tears it off: open for good, whatever the skill; what the arm does is paid in Drift, as in a fight. Null when it cannot be done.</summary>
+        public static Opened Tear(GameState g, string place, string id, ContainerDef def, Rng rng)
+        {
+            if (!Locked(g, place, id, def) || !CanTear(g, def)) return null;
+            Bionics.Strain(g.Pc.Sheet, Bionics.Of(Bionics.Break).Drift);
+            var key = Key(place, id);
+            var o = new Opened { Name = def.Name ?? id };
+            Unlocked(g, key, def.Lock.Value, o);
+            g.Minutes += 1;
+            return Fill(g, place, key, def, rng, o);
+        }
+
         /// <summary>What is in it, put there the first time it is opened.</summary>
         private static Opened Fill(GameState g, string place, string key, ContainerDef def, Rng rng, Opened o)
         {

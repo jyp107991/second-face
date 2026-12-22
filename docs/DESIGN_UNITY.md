@@ -144,8 +144,16 @@ grow the new terms and the tests follow.
   help.
 - **Reactions**: overwatch (hold a shot for anyone who moves into view), interrupts from perks, a companion's
   cover fire; the Ledger's wardens fight by the book, raiders by nerve, machines by programme.
-- **Bionic abilities** with Drift as the price: dash, overclock, scan through walls, a shock from the hand, a
-  targeting link; each use raises Drift, Drift raises the chance of an episode.
+- **Bionic abilities** with Drift as the price (built; `docs/COMBAT.md` C8, the numbers in Core `Bionics`): Overclock (3 AP now, 1
+  fewer next turn), Bolt (a run of up to 9 m that only the near can shoot at), Heat scan (who is behind the wall), Read
+  (half an armour gone for the next aimed shot), Link (a machine stops, a networked body loses its aim and its implants),
+  Break (an arm's blow that staggers). Each use adds 3 to 6 Drift, and the button says so before the press, with the chance of
+  an episode after it. From 75 the die is thrown at each turn's start and on each use. An episode is the shakes, a lock-up or
+  the implants cut out: felt and named, over by the end of the next turn at most, never harm by itself, never a lost game. It lets ten
+  Drift off. The other side pays by the same rules: a few of the Concern's guards, the Gilt, a strongman on the bridge; no machine,
+  and never the Pale. Outside a fight the link, the arm, the voice and the eye open options of their own in conversations and at
+  doors, and the first three of them cost Drift there too. Drift settles with rest, a third of the way to what the body
+  carries each day; the character page shows it, and what it will risk, before the next fight.
 - **Party control**: companions act under direct control (as in BG3), with a tactical camera, a turn bar, a combat
   log, and undo for a move that has not been seen. Combat can be avoided or ended by talking, surrender happens,
   and morale breaks.

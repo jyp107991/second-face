@@ -192,6 +192,8 @@ namespace SecondFace.Game.Play
                     case "wait": step = 99; break;
                     case "attack": case "burst": yield return AttackUnit(u, a.Target, a.Aimed, a.Kind == "burst"); break;
                     case "move": yield return MoveUnit(u, WorldOrigin.ToUnity(a.X, 0f, a.Z)); break;
+                    case "dash": yield return DashUnit(u, WorldOrigin.ToUnity(a.X, 0f, a.Z)); break;
+                    case "overclock": case "scan": case "read": case "link": case "break": yield return BionicUnit(u, a.Kind, a.Target); break;
                     case "surrender":
                     {
                         var pic = Floats.Picture(_battle);
@@ -341,7 +343,7 @@ namespace SecondFace.Game.Play
                 _camera?.Follow(body, theirs, seenStart || seenEnd);
                 // (F3, ruled 2026-11-28: the battle takes the planned goal as the walk begins, as the unseen path does; the body walks
                 // all the way onto it, CombatPresenter)
-                moved = _battle.Moved(u, goalX, goalZ, Mathf.Max(0.5f, metres));
+                moved = _battle.Walked(u, goalX, goalZ, Mathf.Max(0.5f, metres));
                 PlaceY(u, goalX, goalZ, goal.y);
                 if (record == null && moved.Reactions.Count == 0 && !mine)
                 {
@@ -389,7 +391,7 @@ namespace SecondFace.Game.Play
                 if (chained) yield return Arrive(u);
                 WalkUnseen?.Invoke(u, body, corners);
                 yield return v.OnMove(goal, corners, false);
-                moved = _battle.Moved(u, goalX, goalZ, Mathf.Max(0.5f, metres));
+                moved = _battle.Walked(u, goalX, goalZ, Mathf.Max(0.5f, metres));
                 v.FaceWalk(moved.Facing);
                 PlaceY(u, goalX, goalZ, goal.y);
                 if (moved.Reactions.Count > 0 || mine) yield return Arrive(u);
@@ -426,8 +428,9 @@ namespace SecondFace.Game.Play
 
         /// <summary>An attack: the camera frames the two; the shooter aims; the rules resolve it; cover fire that answered it
         /// plays first; then each round (or the blow) with its hit reaction and number as it lands; a stray, a riposte, a
-        /// follow-through; what it left (statuses, falls, a breaking nerve); the camera eases back.</summary>
-        private IEnumerator AttackUnit(BattleUnit att, BattleUnit def, string aimed, bool burst)
+        /// follow-through; what it left (statuses, falls, a breaking nerve); the camera eases back. <paramref name="strike"/>: the blow
+        /// in place of the weapon's (an implant's arm).</summary>
+        private IEnumerator AttackUnit(BattleUnit att, BattleUnit def, string aimed, bool burst, System.Func<BattleHit> strike = null)
         {
             var av = ViewOf(att); var dv = ViewOf(def);
             if (av?.Body == null || dv?.Body == null) yield break;
@@ -438,7 +441,7 @@ namespace SecondFace.Game.Play
             av.FaceNext(_battle.Face(att, def.PX, def.PZ, aims: true));
             yield return av.OnAim(d.position);
             var pic = Floats.Picture(_battle);
-            var hit = _battle.Attack(att, def, aimed, burst);
+            var hit = strike != null ? strike() : _battle.Attack(att, def, aimed, burst);
             if (hit == null) { _camera?.Release(); yield break; }
             var shown = new Dictionary<BattleUnit, int>();
             // cover fire answered first
@@ -488,6 +491,7 @@ namespace SecondFace.Game.Play
                     if (h.Hit) shown[def] = (shown.TryGetValue(def, out var s) ? s : 0) + h.Damage;
                     if (h.Crippled != null) FloatOver(def, Strings.Get(Floats.CrippleKey(h.Crippled)), "status");
                     if (h.Jammed) FloatOver(def, Strings.Get("combat.float.jammed"), "status");
+                    if (h.Saved != null) FloatOver(def, Strings.Get(Floats.SavedKey(h.Saved)), "heal");
                 }
                 if (aimed == CombatRules.Overcharge && hit.Result.WeaponBroke) FloatOver(att, Strings.Get("combat.float.burnt_out"), "status");
                 foreach (var (u, dmg) in hit.Splash) { FloatOver(u, Strings.Get("combat.float.damage", dmg), "hit"); shown[u] = (shown.TryGetValue(u, out var s) ? s : 0) + dmg; }
@@ -657,6 +661,7 @@ namespace SecondFace.Game.Play
         private void ShowWatches()
         {
             if (_overlay == null || _battle == null) return;
+            ShowHeat();
             _overlay.ShowWatches(_battle.Watches(), u => BodyOf(u) is { } b && b != null ? b.position : (Vector3?)null,
                 _battle.Mines.Where(m => _controlled.Contains(m.By)).Select(m => WorldOrigin.ToUnity(m.X, _acting != null ? BodyY(_acting) : 0f, m.Z)).ToList());
             if (_battle.Surfaces.Count > 0 || _overlay.SurfacesShown) _overlay.ShowSurfaces(_battle.Surfaces, Walkabout != null && Walkabout.Walker != null ? Walkabout.Walker.transform.position.y : 0f);

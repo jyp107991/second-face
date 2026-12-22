@@ -1,21 +1,21 @@
                         target     10%  median     90%     kit   in and out since the last point
 Leave Cistern             0-20       0       0       0      10   + 
                                                                  - 
-End Chapter One        150-400     121     382     545    1084   + sales 208, purses 153, jobs 81
-                                                                 - gear 47, fees and favours 21, ammunition 19, food and water 17, healing 1
-End Act 1             800-1500     487    1011    1956    2404   + rewards 468, jobs 328, purses 258, sales 223
-                                                                 - fees and favours 164, gear 139, ammunition 115, food and water 67, healing 20, repairs 14
-Mid Act 2            2000-4000    1419    2593    3481    5391   + sales 2046, jobs 1815, purses 1414, rewards 788
-                                                                 - gear 1829, fees and favours 1080, bionics 878, ammunition 513, food and water 266, healing 49, repairs 4
-End Act 2           (none set)    2135    3317    4155    9907   + jobs 1791, rewards 1538, sales 1310, purses 887
-                                                                 - bionics 3321, ammunition 472, food and water 425, fees and favours 310, gear 232, healing 35, repairs 6
-Act 3                5000-9000    3486    5360    8247   10612   + purses 1578, jobs 576, sales 505, rewards 456
-                                                                 - ammunition 342, gear 199, food and water 131, fees and favours 88, healing 7, repairs 4
-gunslinger             0     493    1452    2943    3843    7323   bought 12.0 things (r_helmet, r_gasmask, r_hood, ch_org_lungs, w_arc_pistol, ch_spine_hauler)
-bruiser                0     407    1019    3733    3193    4763   bought 13.0 things (r_helmet, r_gasmask, r_hood, w_sledge, ch_eye_heat, ch_spine_hauler)
-silver_tongue          0     382     812    2609    3233    4737   bought 12.7 things (r_helmet, r_hood, r_gasmask, ch_spine_hauler, w_arc_pistol, ch_eye_heat)
-shadow                 0     496    1457    2976    3894    7443   bought 11.7 things (r_helmet, r_gasmask, r_hood, ch_org_lungs, w_arc_pistol, ch_spine_hauler)
-technician             0     463    1301    2673    3738    7373   bought 11.8 things (r_helmet, r_gasmask, r_hood, ch_org_lungs, w_arc_pistol, ch_spine_hauler)
-survivor_medic         0     446     997    1944    2833    4449   bought 11.0 things (r_helmet, r_gasmask, r_hood, w_arc_pistol, ch_eye_heat, ch_spine_hauler)
-leader                 0     382     811    2577    3242    4746   bought 12.2 things (r_helmet, r_hood, r_gasmask, ch_spine_hauler, w_arc_pistol, ch_eye_heat)
-wildcard               0     458    1086    2425    3317    5143   bought 13.3 things (r_helmet, r_hood, r_gasmask, w_arc_pistol, ch_spine_hauler, ch_eye_heat)
+End Chapter One        150-400     144     360     705    1074   + purses 206, sales 197, jobs 78, rewards 46
+                                                                 - gear 68, fees and favours 26, food and water 17, ammunition 8
+End Act 1             800-1500     640    1215    1769    3885   + rewards 431, purses 358, jobs 350, sales 305
+                                                                 - fees and favours 223, gear 160, ammunition 143, food and water 69, healing 24, repairs 3
+Mid Act 2            2000-4000    1517    2687    4120    5828   + sales 2550, jobs 1696, purses 1409, rewards 946
+                                                                 - gear 1894, fees and favours 1329, bionics 998, ammunition 504, food and water 267, healing 50, repairs 9
+End Act 2           (none set)    2126    3189    4612   11410   + rewards 2069, jobs 1843, sales 1701, purses 1131
+                                                                 - bionics 4449, ammunition 528, fees and favours 526, food and water 444, gear 246, healing 39, repairs 15
+Act 3                5000-9000    3777    5979    8363   13378   + purses 1713, sales 786, jobs 621, rewards 388
+                                                                 - ammunition 252, gear 219, food and water 135, fees and favours 131, healing 11, repairs 4
+gunslinger             0     379    1521    3090    3862    7408   bought 12.8 things (r_helmet, r_hood, r_gasmask, w_arc_pistol, ch_spine_hauler, ch_org_lungs)
+bruiser                0     426    1184    3002    3277    4514   bought 13.4 things (r_helmet, r_hood, r_gasmask, ch_spine_hauler, w_machete, w_ram)
+silver_tongue          0     366    1532    4129    3123    7254   bought 13.4 things (r_helmet, r_hood, r_gasmask, w_arc_pistol, ch_spine_hauler, ch_arm_breaker)
+shadow                 0     358    1350    2749    4163    7584   bought 12.4 things (r_helmet, r_gasmask, r_hood, ch_spine_hauler, w_arc_pistol, ch_org_lungs)
+technician             0     366    1552    2895    3509    7491   bought 12.4 things (r_helmet, r_gasmask, r_hood, w_arc_pistol, ch_spine_hauler, ch_org_lungs)
+survivor_medic         0     232     886    1862    3058    4238   bought 11.1 things (r_helmet, r_gasmask, r_hood, ch_eye_heat, w_arc_pistol, ch_spine_hauler)
+leader                 0     409     970    2191    2624    4440   bought 12.9 things (r_helmet, r_hood, r_gasmask, ch_spine_hauler, w_arc_pistol, ch_eye_heat)
+wildcard               0     505     948    2366    2756    4937   bought 12.9 things (r_helmet, r_hood, r_gasmask, ch_spine_hauler, w_arc_pistol, ch_eye_heat)

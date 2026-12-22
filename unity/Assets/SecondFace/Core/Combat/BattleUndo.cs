@@ -14,7 +14,7 @@ namespace SecondFace.Core.Combat
         /// <summary>Where the unit stood before the walk.</summary>
         public double X, Z;
         internal uint Rng;
-        internal int Log, History, Round;
+        internal int Log, History, Round, Bionics;
         internal BattleUnit Current;
         /// <summary>Why it cannot be undone (null: it can): <c>seen</c> (someone of the other side saw the walk),
         /// <c>shot</c> (a held shot answered it), <c>ground</c> (fire, chem, current or water acted on it), <c>dice</c>
@@ -28,7 +28,7 @@ namespace SecondFace.Core.Combat
         /// <summary>The fight as it stands before a walk (call before <see cref="Moved"/>).</summary>
         public MoveUndo BeginMove(BattleUnit u) => new()
         {
-            Unit = u, Before = Snapshot(), X = u.PX, Z = u.PZ, Rng = Rng.State, Log = Log.Count, History = History.Count, Round = Round, Current = Current,
+            Unit = u, Before = Snapshot(), X = u.PX, Z = u.PZ, Rng = Rng.State, Log = Log.Count, History = History.Count, Round = Round, Current = Current, Bionics = BionicsUsed,
         };
 
         /// <summary>After the walk (<see cref="Moved"/>'s outcome and the path it took): whether it may be undone. Nobody of
@@ -61,10 +61,10 @@ namespace SecondFace.Core.Combat
         }
 
         /// <summary>Whether a walk can still be undone now: it could when made, it is still that unit's turn and nothing
-        /// has happened since (no line said, no shot, no roll).</summary>
+        /// has happened since (no shot, no roll, no implant used: the Drift of it is not given back).</summary>
         public bool CanUndo(MoveUndo m) =>
             m != null && m.Undoable && Active && Current == m.Unit && m.Current == m.Unit && Round == m.Round
-            && Rng.State == m.Rng && History.Count == m.History && Units.Select(u => u.C.Id).Distinct().Count() == Units.Count;
+            && Rng.State == m.Rng && History.Count == m.History && BionicsUsed == m.Bionics && Units.Select(u => u.C.Id).Distinct().Count() == Units.Count;
 
         /// <summary>Takes a walk back (B8): the fight as it was before it (AP, places, stances, statuses, held shots), the
         /// lines it added unsaid. False (and nothing changed) when it cannot be (<see cref="CanUndo"/>).</summary>

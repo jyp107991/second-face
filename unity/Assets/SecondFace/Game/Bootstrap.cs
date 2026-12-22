@@ -60,6 +60,7 @@ namespace SecondFace.Game
             QualityService.InSoftware();
             if (Application.isMobilePlatform) QualityService.Create(transform);   // (as the phone carries it; the settings' choice once they are read)
             if (QualityService.Instance != null) QualityService.Instance.Apply(null);
+            if (Application.isMobilePlatform) Warm.Create(transform);
             Screen.sleepTimeout = SleepTimeout.NeverSleep;
             Screen.fullScreen = true;
             Screen.autorotateToPortrait = false;
@@ -144,7 +145,7 @@ namespace SecondFace.Game
             Step("the stage and the sound");
             Walkabout.SetDown += SetDown;
             Walkabout.Said += line => _hud?.Note(line);
-            if (sound != null) Walkabout.Blown += at => sound.Moment("blast", at);
+            if (sound != null) { Walkabout.Blown += at => sound.Moment("blast", at); Walkabout.Torn += at => sound.Moment("trap", at); }
             Walkabout.Told += (line, ms) => _hud?.Note(line, ms);
             Walkabout.Described += text =>
             {
@@ -618,7 +619,11 @@ namespace SecondFace.Game
                 _hud.Menu(() => OpenPause());
                 _hud.MemberTapped += who => OpenCharacter(who);
                 _hud.ObjectiveTapped += () => OpenNotebook(SecondFace.Core.World.Notebook.Tracked(Walkabout.Game, Registry.Quests));
-                UI.StackChanged += () => _hudNext = 0f;   // a quest tracked in the notebook, or one a conversation began, shows at once
+                UI.StackChanged += () =>
+                {
+                    _hudNext = 0f;   // a quest tracked in the notebook, or one a conversation began, shows at once
+                    if (UI.Top == null && Walkabout != null) Walkabout.PagesClosed();
+                };
                 foreach (var text in _early) _hud.Place.Tell(text);
                 _early.Clear();
                 _hudState = new HudState { Place = "", Party = { new HudMember { Name = Strings.Get("hud.you"), Hp = 1, MaxHp = 1, Leader = true } } };

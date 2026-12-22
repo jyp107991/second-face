@@ -72,6 +72,16 @@ namespace SecondFace.Core.Stats
             return (int)Num.Clamp(Num.Round(load * (1 - 0.04 * (grit - 5))), 0, 100);
         }
 
+        /// <summary>What it would settle towards with this piece in (in place of whatever holds its slot): said before the operation.</summary>
+        public static int DriftBaselineWith(CharacterSheet s, ChromeDef def, int grit)
+        {
+            var was = s.Chrome;
+            s.Chrome = was != null ? new Dictionary<string, InstalledChrome>(was) : new Dictionary<string, InstalledChrome>();
+            s.Chrome[def.Slot] = new InstalledChrome { Id = def.Id, Condition = 1 };
+            try { return DriftBaseline(s, grit); }
+            finally { s.Chrome = was; }
+        }
+
         /// <summary>steady &lt;25 · cool 25–49 · cold 50–74 · drifting 75+.</summary>
         public static string DriftBand(double drift) => drift >= 75 ? "drifting" : drift >= 50 ? "cold" : drift >= 25 ? "cool" : "steady";
 
