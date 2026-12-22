@@ -36,7 +36,22 @@ namespace SecondFace.Game.World
                 data.antialiasing = AntialiasingMode.FastApproximateAntialiasing;
                 camera.allowHDR = true;
             }
+            Glow(_glow, volume);
             return volume;
+        }
+
+        private static bool _glow = true;
+
+        /// <summary>The brightest things glow, or do not (the grade of the look, <see cref="QualityService"/>): on the volume's own copy
+        /// of the profile, never the project's.</summary>
+        public static void Glow(bool on, Volume volume = null)
+        {
+            _glow = on;
+            if (volume == null)
+                foreach (var v in Object.FindObjectsByType<Volume>(FindObjectsSortMode.None))
+                    if (v.gameObject.name == VolumeName) { volume = v; break; }
+            if (volume == null || volume.sharedProfile == null || (on && !volume.HasInstantiatedProfile())) return;
+            if (volume.profile.TryGet<Bloom>(out var bloom)) bloom.active = on;
         }
     }
 }
