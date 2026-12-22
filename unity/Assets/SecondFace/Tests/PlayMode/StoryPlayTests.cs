@@ -755,17 +755,22 @@ namespace SecondFace.Tests
                 G.RngState = seed;
             }
             var seen = _core.G.Flags.ContainsKey("visited_" + hop.Map);
-            yield return Both(what, (w, heard) => { w.Heard = heard; w.Go(hop, seed); return true; }, hop.Exit != null ? Through(hop, from) : Travel(hop));
+            yield return Both(what, (w, heard) => { w.Heard = heard; w.Go(hop, seed); return true; }, hop.Exit != null ? Through(hop, from) : Travel(hop, seed));
             if (!seen && !_core.Finished && !_failed) yield return Shot($"{Number}_place");
         }
 
-        private IEnumerator Travel(StoryWalk.Hop hop)
+        private IEnumerator Travel(StoryWalk.Hop hop, uint seed)
         {
             var here = Walk.Here()?.Id;
             if (here != _core.G.LocationId) Row(false, "map", "the place the map reckons from", _core.G.LocationId, here);
             yield return Until(() => !Walk.Busy && !Walk.Laden, 10f);
             _acted = true;
+            // (at the minute and with the dice the journey was reckoned with: who is met on a road goes by the hour each part of it is come to, and
+            // on one of days a minute more met somebody the story had not; what they were is kept in the log, should the two still differ)
+            var clock = _boot.Stage.Clock; var set = $"{_at} | sets out {here} to {hop.Place} at {_core.G.Minutes:0.000}, the clock {clock.Minutes - _core.G.Minutes:0.000} on, dice {seed}{(G.RngState != seed ? $" (thrown since: {G.RngState})" : "")}";
+            clock.Minutes = _core.G.Minutes; G.RngState = seed;
             _boot.TravelTo(_core.G.LocationId, hop.Place);
+            _log.Add(set + (Journey.Stopped(G) is { } met ? $": stopped by {met.Encounter} from {met.LegFrom} to {met.LegTo} at {met.Along:0.000}, {G.Minutes:0.000}" : ""));
             yield return null;
             if (Walk.Placed) { Row(true, "way", $"{here} to {hop.Place} by the map", "sets out", $"did not (laden: {Walk.Laden}; {State()})"); yield break; }
             yield return Down();
@@ -899,18 +904,26 @@ namespace SecondFace.Tests
         {
             if (done != null && done() || where() is not { } at) yield break;
             if (!NavMesh.SamplePosition(at, out var hit, 4f, NavMesh.AllAreas)) { Row(true, "reach", $"{Here.Map(G)} {what}", "ground to walk on by it", "none within 4 m"); yield break; }
-            var t = Now;
+            var t = Now; var seen = Now;
             while (Now - t < 60f)
             {
                 if (done != null && done()) yield break;
-                if (Asks) { var asked = Now; yield return Attend(); t += Now - asked; continue; }
+                if (Asks) { var asked = Now; yield return Attend(); t += Now - asked; seen = Now; continue; }
                 if (!Walk.Placed) yield break;   // (taken somewhere)
+                if (WorldOrigin.Pending) { yield return null; continue; }   // (the world has moved under them, its mesh comes the frame after)
                 if (where() is not { } now) yield break;
-                if (Flat(now, at) > 1f || !hit.hit) { at = now; if (!NavMesh.SamplePosition(at, out hit, 4f, NavMesh.AllAreas)) break; Walk.Walker.GoTo(hit.position); }
+                if (Flat(now, at) > 1f || !hit.hit)
+                {
+                    // (no ground there for a moment is no reason to give up: the mesh is being made anew)
+                    if (!NavMesh.SamplePosition(now, out var there, 4f, NavMesh.AllAreas)) { if (Now - seen > 2f) break; yield return null; continue; }
+                    at = now; hit = there; Walk.Walker.GoTo(hit.position);
+                }
+                seen = Now;
                 if (Flat(Walk.Walker.transform.position, hit.position) <= near) yield break;
                 if (Walk.Walker.Goal == null) Walk.Walker.GoTo(hit.position);
                 yield return null;
             }
+            if (where() is { } last && !NavMesh.SamplePosition(last, out _, 4f, NavMesh.AllAreas)) { Row(true, "reach", $"{Here.Map(G)} {what}", "ground to walk on by it", $"none within 4 m any more, after {Now - t:0} s"); yield break; }
             var path = new NavMeshPath(); NavMesh.CalculatePath(Walk.Walker.transform.position, hit.position, NavMesh.AllAreas, path);
             Row(true, "reach", $"{Here.Map(G)} {what}", "come to on foot", $"{Flat(Walk.Walker.transform.position, hit.position):0.0} m short of it after {Now - t:0} s (the way: {path.status})");
         }
