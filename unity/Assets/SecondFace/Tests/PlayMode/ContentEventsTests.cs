@@ -163,7 +163,8 @@ namespace SecondFace.Tests
             foreach (var f in Object.FindObjectsByType<Townsfolk>(FindObjectsSortMode.None)) f.enabled = false;
             foreach (var p in new[] { one, two }) { p.Entry = null; p.Ambient.Pool = null; }   // (and neither has anything to do)
             two.Agent.Warp(beside); two.Agent.ResetPath(); two.transform.rotation = one.transform.rotation;
-            foreach (var p in walk.People.StandingPeople) if (p.Ambient != null) { p.Ambient.MinGap = 2f; p.Ambient.MaxGap = 5f; }
+            // (in the game those nobody sees are not animated: here all are, seen or not)
+            foreach (var p in walk.People.StandingPeople) if (p.Ambient != null) { p.Ambient.MinGap = 2f; p.Ambient.MaxGap = 5f; if (p.Animator != null) p.Animator.cullingMode = AnimatorCullingMode.AlwaysAnimate; }
             var layer = one.Animator.GetLayerIndex(SecondFace.Game.People.Ambient.GestureLayer);
             var last = new Dictionary<Townsperson, int>(); var faults = new List<string>(); int talks = 0, others = 0;
             var g0 = Time.time; var t0 = Time.realtimeSinceStartup;
@@ -186,6 +187,7 @@ namespace SecondFace.Tests
             }
             Debug.Log($"together|people={last.Count}|talks={talks}|other gestures={others}|faults={faults.Count}");
             Assert.That(faults, Is.Empty, string.Join("; ", faults.Take(10)));
+            Assert.That(talks + others, Is.GreaterThan(0), "somebody moves a hand in a minute, else this test looks at nothing");
             Assert.That(walk.Together.With(one), Is.SameAs(two)); Assert.That(walk.Together.With(two), Is.SameAs(one));
             var to = two.transform.position - one.transform.position; to.y = 0f;
             Assert.That(Vector3.Angle(one.transform.forward, to), Is.LessThan(30f), "the first faces the second");
