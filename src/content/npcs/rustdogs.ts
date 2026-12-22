@@ -28,7 +28,8 @@ export const RUSTDOG_NPCS: NpcDef[] = [
     id: 'npc_rd_03', name: 'Wren Calloway', look: { seed: 3103, frame: 'narrow', age: 27, ancestry: 'west_african', over: { hair: { style: 'coily_twa', color: 0x120e0b }, scars: ['burn_left'] } }, role: 'raider',
     level: 4, ...RD, courage: 70, dialogue: 'd_rd_wren', attrs: { reflex: 8, senses: 8, wits: 7, presence: 5 }, skills: { stealth: 50, firearms: 35, survival: 40 }, tolls: 12,
     equip: ['w_pistol9', 'r_hood'], inventory: [['a_9mm', 14], ['c_water', 1], ['c_jerky', 1]],
-    schedule: [{ from: 5, to: 11, spot: 'lookout', activity: 'patrol' }, { from: 11, to: 16, spot: 'lookout_b', activity: 'patrol' }, { from: 16, to: 22, spot: 'fire_a', activity: 'idle' }, sleep('tent_a', 22, 5)],
+    // (she keeps the night watch on the west track, and sleeps when the day watch has it)
+    schedule: [sleep('tent_a', 6, 11), { from: 11, to: 16, spot: 'lookout_b', activity: 'patrol' }, { from: 16, to: 22, spot: 'fire_a', activity: 'idle' }, { from: 22, to: 6, spot: 'lookout', activity: 'patrol' }],
     barks: ['Two riders, no dust. So they came from the wet.', 'Don\'t stand on the skyline. Everyone stands on the skyline.', 'The girl\'s fine. Don\'t ask about the girl.'],
   },
   {

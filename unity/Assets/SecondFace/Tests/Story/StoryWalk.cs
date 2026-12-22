@@ -122,7 +122,8 @@ namespace SecondFace.Tests
                 }
                 // (a night here and there: some things are only there after dark)
                 Wait(60 * (5 + _r.Next(9)));
-                if (Fingerprint() == before) { if (++_idle >= 6) { Stopped = "nothing left to do"; return; } } else _idle = 0;
+                // (a dozen rounds with nothing new before giving up: a door one may go through or not, in a place with several, can be missed six times running)
+                if (Fingerprint() == before) { if (++_idle >= 12) { Stopped = "nothing left to do"; return; } } else _idle = 0;
             }
             if (!Finished) Stopped = "too long";
         }
@@ -308,7 +309,8 @@ namespace SecondFace.Tests
         private string _last, _post;
         /// <summary>Conversations that took one somewhere else.</summary>
         private readonly HashSet<string> _away = new();
-        private bool Stands(NpcPlacement p) => !(Dead(p.Id ?? p.Def) || Dead(p.Def) || !Logic.Test(p.If, G) || G.World.Party.Contains(p.Def));
+        /// <summary>There to be talked to: alive, in their place as the story has it, and neither asleep nor away at this hour.</summary>
+        private bool Stands(NpcPlacement p) => !(Dead(p.Id ?? p.Def) || Dead(p.Def) || !Logic.Test(p.If, G) || G.World.Party.Contains(p.Def) || Routine.Hidden(Routine.Now(p, Registry.Npcs[p.Def], G.Minutes / 60.0)));
         private bool Dead(string id) => G.Npcs.TryGetValue(id, out var s) && s.Dead == true;
 
         /// <summary>Talks to someone until they have nothing new to say (a few goes at most in a visit).</summary>
@@ -365,8 +367,8 @@ namespace SecondFace.Tests
                 if (pick.Count == 0 || fresher.Count == 0 && _r.Next(4) == 0) pick = open;
                 var blows = pick.Where(o => Blows(def, r.Node, o)).ToList();
                 if (blows.Count > 0 && blows.Count < pick.Count) pick = _r.Next(Violent ? 2 : 12) == 0 ? blows : pick.Except(blows).ToList();
-                // (one who thinks it over does not draw on somebody for want of anything else to say, while there is a way out and anything else to do)
-                else if (Weighs && _idle == 0 && blows.Count > 0 && _r.Next(Violent ? 2 : 12) > 0 && open.Any(o => o.Exit && !blows.Contains(o))) pick = open.Where(o => o.Exit && !blows.Contains(o)).ToList();
+                // (nobody draws on people for want of anything else to say, while there is a way out and something else to do)
+                else if (_idle == 0 && blows.Count > 0 && _r.Next(Violent ? 2 : 12) > 0 && open.Any(o => o.Exit && !blows.Contains(o))) pick = open.Where(o => o.Exit && !blows.Contains(o)).ToList();
                 if (Weighs && _idle == 0 && pick.Any(o => PutOff(def, r.Node, o, held))) pick = pick.Where(o => !PutOff(def, r.Node, o, held)).ToList() is { Count: > 0 } other ? other : open.Where(o => o.Exit && !PutOff(def, r.Node, o, held)).ToList() is { Count: > 0 } off ? off : pick;
                 if (Keeps && pick.Any(o => Leads(def, r.Node, o, Parts))) pick = pick.Where(o => !Leads(def, r.Node, o, Parts)).ToList() is { Count: > 0 } stay ? stay : open.Where(o => o.Exit && !Leads(def, r.Node, o, Parts)).ToList() is { Count: > 0 } bye ? bye : pick;
                 var met = pick.Where(o => o.CheckLabel != "" && o.CheckMet).ToList(); if (met.Count > 0 && _r.Next(3) > 0) pick = met;

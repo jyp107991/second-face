@@ -904,7 +904,7 @@ export const d_nb_office_door: DialogueDef = {
 
 export const d_nb_clerk: DialogueDef = {
   id: 'd_nb_clerk', owner: 'npc_nb_06',
-  start: [{ if: { flag: 'nb_fight' }, node: 'fight' }, { if: NIGHT, node: 'asleep' }, { if: { flag: 'nb_rook_reported' }, node: 'reported' }, { if: { flag: 'nb_rook_met' }, node: 'again' }, { node: 'intro' }],
+  start: [{ if: { flag: 'nb_fight' }, node: 'fight' }, { if: { flag: 'nb_rook_reported' }, node: 'reported' }, { if: { flag: 'nb_rook_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
       text: 'The floor clerk has ink on three fingers and a face arranged for not being looked at. "Lots are on the board. Sealed sheets are by the lot number; the floor takes a tenth on resale. If you\'re selling a contract, I need the paper and a thumb. If you\'re buying, I need the sum first." She does not ask what you want. People on the floor say.',
@@ -973,7 +973,6 @@ export const d_nb_clerk: DialogueDef = {
       ],
       options: [{ text: '(Let her go.)', exit: true }],
     },
-    asleep: { text: 'The clerk is asleep on her feet over the two ledgers, ink on her cheek. The floor is dark but for the board\'s green.', again: 'Still asleep over the ledgers. The board hums green to itself.', options: [{ text: '(Leave her.)', exit: true }] },
     reported: { text: 'The desk is empty. The ledgers are in the Grand Factor\'s office now, and a new clerk with no ink on him is learning the board. Lot nine on the block this morning was young and knew her numbers.', again: 'The new clerk, learning the board. He does not know your face, and nobody tells him.', options: [{ id: 'rook.case.new', text: '(Put the sealed case on the desk.) From the board at Old Market.', if: GIG_CASE, effects: GIG_CASE_DONE, next: 'case_new' }, { id: 'rook.trade.new', text: 'What does the floor take, from people with no coin?', if: SELL_ASK, next: 'desk' }, { text: '(Nothing.)', exit: true }] },
     fight: { text: 'The clerk keeps her hands on the desk, where you can see them. The two ledgers are under them.', again: 'Her hands haven\'t moved.', options: [{ text: '(Nothing.)', exit: true }] },
   },

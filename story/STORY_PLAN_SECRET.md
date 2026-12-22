@@ -1147,5 +1147,11 @@ walk: 120 Tolls, or the heart given back and then bought for 80, or Speech 45, o
 - Ilya's letter: Nine reads it at the records desk with Ilya there (`nine.strand`); what he makes of it waits for the fire.
 - The changer's cut (`hs_scrip` = cut) asks for Ama's story first; his rate book counts as knowing his par.
 - Pike's seed list is seen by anybody on a second visit.
+- Wren comes away with the player whatever way the map was got: asked straight out (`wren.come`), or because the price was a
+  place at the player's side and the deal stands though the map came first (`wren.off.stands`). The exodus can be had with
+  the map already in hand (`exodus_late`: no second map).
+**Who is up at night.** The game puts sleepers out of sight, so a scene kept for the night needs somebody awake in it. Wren
+keeps the night watch at the lookout (sleeps 6 to 11). Kessler sits up in his hall the nights the coup is agreed
+(`npc_rd_01_late`). Fen is by the east fire the nights he has said he will be (`npc_nb_02_night`).
 **Leads.** Every conclusion here is made by the player in the notebook (pick the leads, put them together). A lead that is
 ready for one is listed first; nothing says what it will turn out to be.

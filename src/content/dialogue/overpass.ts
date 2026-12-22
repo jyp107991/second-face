@@ -439,6 +439,7 @@ export const d_rd_wren: DialogueDef = {
     { if: { all: [{ flag: 'wren_joined' }, { any: [W_SOLD, W_BLOCK] }] }, node: 'gone_away' },
     { if: { flag: 'wren_joined' }, node: 'waiting' },
     { if: { all: [{ flag: 'wren_deal' }, NIGHT, { not: HAVE_MAP }] }, node: 'steal_now' },
+    { if: { all: [{ flag: 'wren_deal' }, HAVE_MAP] }, node: 'deal_off' },
     { if: { flag: 'wren_deal' }, node: 'deal_wait' },
     { if: { flag: 'rd_wren_met' }, node: 'again' },
     { node: 'intro' },
@@ -457,8 +458,11 @@ export const d_rd_wren: DialogueDef = {
       again: 'What else. Keep it low.',
       options: [
         { id: 'wren.map', text: 'The paper. I want it. Help me.', if: { all: [{ not: HAVE_MAP }, { any: [{ knows: 'kessler_has_map' }, { knows: 'kessler_met_stranger' }] }, { not: { flag: 'wren_deal' } }] }, next: 'steal' },
-        { id: 'wren.exodus', text: 'Come to Shale. You and whoever follows you. Sheriff Vey will take you in, under her law.', if: { all: [{ flag: 'shale_exodus_ok' }, { not: { flag: 'wren_exodus' } }] }, next: 'exodus' },
+        { id: 'wren.exodus', text: 'Come to Shale. You and whoever follows you. Sheriff Vey will take you in, under her law.', if: { all: [{ flag: 'shale_exodus_ok' }, { not: { flag: 'wren_exodus' } }, { not: HAVE_MAP }] }, next: 'exodus' },
+        { id: 'wren.exodus.late', text: 'Come to Shale. You and whoever follows you. Sheriff Vey will take you in, under her law.', if: { all: [{ flag: 'shale_exodus_ok' }, { not: { flag: 'wren_exodus' } }, HAVE_MAP] }, next: 'exodus_late' },
         { id: 'wren.girl', text: 'Brindle says you\'re leaving.', if: { knows: 'wren_leaving' }, next: 'leaving', once: true },
+        // (the paper came some other way: she still wants out, and she need not have stolen anything for it)
+        { id: 'wren.come', text: 'You want to be gone from here. Walk with me.', if: { all: [HAVE_MAP, { any: [{ knows: 'wren_wants_out' }, { knows: 'wren_leaving' }, { knows: 'wren_wanted_release' }] }] }, next: 'come' },
         { id: 'wren.page', text: 'Did he have anything else on him? Besides the map.', if: { knows: 'wren_found_stranger' }, check: { skill: 'speech', dc: 40, mods: [{ if: { trust: { npc: 'npc_rd_03', gte: 5 } }, dc: -10, why: 'she has decided you are all right' }] }, next: 'page', fail: 'page_no', once: true },
         bye,
       ],
@@ -474,6 +478,29 @@ export const d_rd_wren: DialogueDef = {
     steal_yes: { text: '"After the fires. Find me here. Don\'t be near the hall."', options: [{ text: '(Nod.)', exit: true }] },
     girl: { text: '"That\'s asking." She goes back to watching the road, and the conversation is over for now.', options: [{ text: '(Leave it.)', next: 'menu' }] },
     deal_wait: { text: 'After the fires. Not before.', again: 'Still not after the fires. Go and be seen somewhere else.', options: [{ text: '(Wait.)', exit: true }] },
+    deal_off: {
+      text: '"You got it yourself." Wren has worked out the shape of the paper under your coat before you\'ve stopped walking. "I had the night picked. So I\'ve nothing to sell you."',
+      again: 'She has gone back to the track. "Still nothing to sell," she says.',
+      options: [
+        { id: 'wren.off.stands', text: 'The price was me. It stands. When I leave, you leave.', effects: [{ trust: { npc: 'npc_rd_03', by: 10 } }], next: 'come_yes' },
+        { id: 'wren.off.ask', text: 'I had some questions first.', next: 'menu', repeat: true },
+        { text: '(Leave it.)', exit: true },
+      ],
+    },
+    come: {
+      text: '"You\'ve got the paper. You don\'t need a thief." She says it to the track. "If I go, I go tonight, and nobody here hears it from you. And you don\'t ask about the girl until I tell you. That\'s the price."',
+      again: 'She waits, with her eyes on the track. "I told you the price," she says.',
+      options: [
+        { id: 'wren.come.yes', text: 'Deal.', next: 'come_yes' },
+        { id: 'wren.come.girl', text: 'What girl?', effects: [{ trust: { npc: 'npc_rd_03', by: -5 } }], next: 'girl', once: true },
+        { text: 'Not yet.', next: 'menu' },
+      ],
+    },
+    come_yes: {
+      text: 'She looks along the track once, both ways, the way other people lock a door. Her pack is behind the pier, and from the dust on it, it has been there for weeks. "Kessler counts heads at breakfast," she says. "Let\'s be a long way off by breakfast."',
+      effects: [{ join: 'npc_rd_03' }, { set: 'wren_joined' }, { approval: { companion: 'npc_rd_03', by: 5 } }, { xp: 40 }, { decision: { id: 'wren_came', text: 'Wren Calloway walked away from the overpass with me. The price was not to ask about the girl.' } }],
+      options: [{ text: 'Let\'s go.', exit: true }],
+    },
     steal_now: {
       text: '"Wait here. Watch the road for me — it\'s the one thing nobody else does." She is gone an hour, and comes back with the paper and no expression at all. "Kessler sleeps like a man with a list. Let\'s go, before he reads it."',
       effects: [...MAP_EFFECTS('stolen', 'Wren stole the stranger\'s map from Kessler\'s hall. She leaves with me.'), { time: 60 }, { join: 'npc_rd_03' }, { set: 'wren_joined' }, { approval: { companion: 'npc_rd_03', by: 10 } }, { news: { tag: 'map_stolen', text: 'something was taken from Kessler\'s coach in the night', valence: -10, size: 4, at: 'rustdogs' } }, { memory: { npc: 'npc_rd_01', tag: 'map_vanished', valence: -20, strength: 80 } }],
@@ -482,6 +509,11 @@ export const d_rd_wren: DialogueDef = {
     exodus: {
       text: '"…She said that." Wren is very still. "If it\'s true, I bring Brindle, and Sprat, and whoever else is tired of sleeping under a road, and the paper, and Kessler keeps his list and his camp. Tonight. If it isn\'t true, I\'ll know, and so will Vey."',
       effects: [...MAP_EFFECTS('exodus', 'Wren took the map and her people to Shale on my word that the sheriff would have them.'), { set: 'wren_exodus' }, { join: 'npc_rd_03' }, { set: 'wren_joined' }, { approval: { companion: 'npc_rd_03', by: 15 } }, { news: { tag: 'dogs_exodus', text: 'some of the Rust Dogs walked into Shale and asked for the sheriff', valence: 10, size: 7, at: 'shale' } }],
+      options: [{ text: 'It\'s true.', exit: true }],
+    },
+    exodus_late: {
+      text: '"…She said that." Wren is very still. "If it\'s true, I bring Brindle, and Sprat, and whoever else is tired of sleeping under a road, and whoever\'s left can keep the list and the camp. Tonight. If it isn\'t true, I\'ll know, and so will Vey."',
+      effects: [{ set: 'wren_exodus' }, { xp: 60 }, { decision: { id: 'dogs_exodus', text: 'Wren took her people to Shale on my word that the sheriff would have them.' } }, { join: 'npc_rd_03' }, { set: 'wren_joined' }, { approval: { companion: 'npc_rd_03', by: 15 } }, { news: { tag: 'dogs_exodus', text: 'some of the Rust Dogs walked into Shale and asked for the sheriff', valence: 10, size: 7, at: 'shale' } }],
       options: [{ text: 'It\'s true.', exit: true }],
     },
     leaving: { text: '"Brindle talks." Not angry. "Everyone\'s leaving; most people just do it by dying. I\'d rather walk." She doesn\'t say where.', effects: [{ learn: 'wren_wants_out' }], options: [{ text: '(Don\'t ask.)', next: 'menu' }] },

@@ -155,6 +155,49 @@ describe('what is written can be come to', () => {
     expect(shut).toEqual([]);
   });
 
+  /**
+   * People asleep or away are out of sight (Core `Routine.Hidden`): a line that waits for an hour is only ever heard if whoever says it
+   * is up at that hour, in the place where it is said.
+   */
+  it('what waits for an hour is said by somebody who is up then', () => {
+    const elsewhere: Record<string, string> = {
+      'd_rd_vasha/vasha.bw.night @overpass': 'said at the booth in Bridgeward only',
+      'd_rd_vasha/vasha.after.night @overpass': 'said at the booth in Bridgeward only',
+    };
+    const DAY = [...Array(24).keys()];
+    const within = (h: number, e: { from?: number; to?: number }): boolean => { const a = e.from ?? 0, b = e.to ?? 24; return a <= b ? h >= a && h < b : h >= a || h < b; };
+    /** The hours at which a condition can hold, whatever else it asks. */
+    const hours = (c: any, no = false): number[] => {
+      if (!c || typeof c !== 'object') return DAY;
+      if (c.not) return hours(c.not, !no);
+      if (c.hour) return DAY.filter((h) => within(h, c.hour) !== no);
+      const parts = c.all ?? c.any; if (!parts) return DAY;
+      const each = parts.map((x: any) => hours(x, no)) as number[][];
+      return !!c.all !== no ? DAY.filter((h) => each.every((x) => x.includes(h))) : DAY.filter((h) => each.some((x) => x.includes(h)));
+    };
+    const up = (p: any): number[] => DAY.filter((h) => { const e = (p.schedule ?? NPCS[p.def].schedule ?? []).find((x: any) => within(h, x)); return !e || (e.activity !== 'sleep' && e.activity !== 'away'); });
+    const things = new Set<string>();
+    walk([MAPS, DIALOGUES], (x) => { if (x && typeof x === 'object') { const t = x.data?.tree ?? (x.x === undefined && !x.def ? x.dialogue : undefined); if (typeof t === 'string') things.add(t); } });
+    const posts = new Map<string, Map<string, Set<number>>>();
+    for (const m of Object.values(MAPS)) for (const p of (m.npcs ?? []) as any[]) {
+      const tree = p.dialogue ?? NPCS[p.def]?.dialogue; if (!tree || !DIALOGUES[tree] || things.has(tree)) continue;
+      const at = posts.get(tree) ?? new Map<string, Set<number>>(); posts.set(tree, at);
+      const here = at.get(m.id) ?? new Set<number>(); at.set(m.id, here);
+      const may = hours(p.if); for (const h of up(p)) if (may.includes(h)) here.add(h);
+    }
+    const unheard: string[] = [], met = new Set<string>(); let looked = 0;
+    for (const [id, at] of posts) {
+      const t = DIALOGUES[id], lines = [...t.start.map((x) => ({ what: `> ${x.node}`, if: x.if })), ...Object.values(t.nodes).flatMap((n) => n.options.map((o) => ({ what: `/${o.id ?? o.text}`, if: o.if })))];
+      for (const l of lines) {
+        const h = hours(l.if); if (h.length === 24) continue; looked++;
+        for (const [map, seen] of at) if (!h.some((x) => seen.has(x))) { const key = `${id}${l.what} @${map}`; if (key in elsewhere) met.add(key); else unheard.push(key); }
+      }
+    }
+    expect(looked).toBeGreaterThan(20);
+    expect(unheard).toEqual([]);
+    expect([...met].sort(), 'an exception nothing needs any more').toEqual(Object.keys(elsewhere).sort());
+  });
+
   it('what the content leaves to the game, the game does write', () => {
     for (const w of WRITTEN_BY_THE_GAME) if (existsSync(w.file)) expect(readFileSync(w.file, 'utf8').includes(w.line), `${w.file}: ${w.line} (${w.why})`).toBe(true);
     // (the fire\'s flag is a name in the game; it has to be raised, too, by whoever starts the talk)

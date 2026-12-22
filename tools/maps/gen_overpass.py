@@ -150,6 +150,8 @@ overpass = {
     },
     'npcs': [
         {'def': 'npc_rd_01', 'x': 25, 'y': 20, 'facing': 2},
+        # the night somebody is expected in his hall he sits up for them, the lamp lit, instead of going to the cot
+        {'def': 'npc_rd_01', 'id': 'npc_rd_01_late', 'x': 25, 'y': 20, 'facing': 2, 'schedule': [], 'if': {'all': [{'flag': 'vasha_coup_agreed', 'eq': True}, {'hour': {'from': 22, 'to': 5}}]}},
         # Vasha goes to the city when the season closes there (B3.12: the Bridgeward booth), and is at Shale's wells while the
         # tithe is unanswered; Wren is nowhere once she has hanged
         {'def': 'npc_rd_02', 'x': 33, 'y': 20, 'facing': 3, 'if': {'all': [{'not': {'flag': 'a2_spire_done'}}, {'not': RAID_ON}, {'not': {'all': [{'flag': 'tribute_day'}, {'not': {'flag': 'tribute_resolved'}}]}}]}},
