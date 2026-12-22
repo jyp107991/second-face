@@ -177,6 +177,70 @@ function atOpenfield(hour = 12) {
   return { g, q };
 }
 
+/** Nobody: every attribute at one, no skill, no Tolls. */
+function nobody(g: ReturnType<typeof newGameState>): void {
+  for (const k of Object.keys(g.pc.sheet.baseAttrs) as (keyof typeof g.pc.sheet.baseAttrs)[]) g.pc.sheet.baseAttrs[k] = 1;
+  for (const k of Object.keys(g.pc.sheet.skillBought) as (keyof typeof g.pc.sheet.skillBought)[]) g.pc.sheet.skillBought[k] = 0;
+  g.pc.inventory.tolls = 0;
+}
+
+describe('a way on for whoever passes no check and has no Tolls', () => {
+  it('Ninebridge: the floor takes something else than coin, and the town it was about finds out', () => {
+    const { g, q } = atNinebridge();
+    nobody(g);
+    talk('d_nb_floor_door', g, q, ['I haven\'t got fifteen.', '(Go with him.)', 'Shale.', 'The protection account.', '(Pocket it.)']);
+    expect(countItem(g.pc.inventory, 'k_exchange_line')).toBe(1);
+    expect(g.world.quests.q_a2_ninebridge.status).toBe('done');
+    expect(g.flags.nb_shale_sold).toBe(true);
+    g.locationId = 'shale'; g.flags.sh_ada_met = true;
+    const ada = talk('d_sh_ada', g, q, ['It was me.']);
+    expect(ada.view()!.text).toContain('Did you get it?');
+    expect(g.flags.ada_count_owned).toBe(true);
+    ada.choose(ada.view()!.options[0].id);
+    expect(new DialogueRunner(DIALOGUES.d_sh_ada, g, q).view()!.options.some((o) => o.text.startsWith('It was me.'))).toBe(false);
+  });
+
+  it('Ninebridge: a sheet torn across is no trade, and the way stays open, at the desk as at the door', () => {
+    const { g, q } = atNinebridge();
+    nobody(g);
+    talk('d_nb_floor_door', g, q, ['I haven\'t got fifteen.', '(Go with him.)', 'Shale.', '(Take the sheet out', '(Get up.)']);
+    expect(g.flags.nb_shale_sold).toBeFalsy();
+    expect(g.world.quests.q_a2_ninebridge.status).toBe('active');
+    g.flags.nb_rook_met = true; g.flags.nb_rook_reported = true;
+    talk('d_nb_clerk', g, q, ['What does the floor take', 'Shale.', 'The protection account.', '(Pocket it.)']);
+    expect(g.world.quests.q_a2_ninebridge.status).toBe('done');
+  });
+
+  it('Openfield: whoever drinks what the sick drank is told by the man himself, by either road', () => {
+    for (const [pick, on] of [['I can\'t keep water down', 'of_black_shared'], ['It\'s hers.', 'of_black_refused']]) {
+      const { g, q } = atOpenfield();
+      nobody(g);
+      talk('d_of_mason', g, q, ['What\'s killing them?', 'I\'ll look at the well.']);
+      const from = g.minutes;
+      talk('d_of_well', g, q, ['(Drink from the north trough.', 'So now you can watch', pick, '(Lie there.)', 'Look at them.', '(Get up, when you can.)']);
+      expect(g.flags[on]).toBe(true);
+      expect(g.minutes - from).toBeGreaterThan(2 * 1440);
+      expect(g.world.quests.q_a2_openfield.stage).toBe('found');
+      talk('d_of_mason', g, q, ['Your son is dosing']);
+      expect(g.flags.of_blight_outcome).toBe('exposed');
+      expect(g.world.quests.q_a2_openfield.status).toBe('done');
+    }
+  });
+
+  it('Openfield: a man who has thrown down his knife can still be told what happens to him', () => {
+    const { g, q } = atOpenfield();
+    nobody(g);
+    talk('d_of_mason', g, q, ['What\'s killing them?', 'I\'ll look at the well.']);
+    g.world.knowledge.of_poisoner_known = true; q.update();
+    talk('d_of_tobias', g, q, ['(Draw.)']);
+    g.npcs['openfield/npc_of_04'] = { ...(g.npcs['openfield/npc_of_04'] ?? {}), yielded: true } as (typeof g.npcs)[string];
+    q.update();
+    expect(g.world.quests.q_a2_openfield.stage).toBe('found');
+    talk('d_of_tobias', g, q, ['(Pick up the shiv.)', '(Go.)']);
+    expect(g.world.quests.q_a2_openfield.stage).toBe('mercy');
+  });
+});
+
 describe('Openfield: every third row', () => {
   it('the Exchange beat ending starts the road to Openfield', () => {
     const { g, q } = atNinebridge();

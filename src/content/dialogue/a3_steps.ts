@@ -2,9 +2,10 @@ import type { DialogueDef, NodeDef, OptionDef, PassiveDef, Text } from '../../en
 import type { Cond, Effect } from '../../engine/world/logic';
 import {
   ALLY, ASH, ASH_DUE, ASH_MODE_IS, ASH_TARGET, B_MEANS, BLADE_DUE, BLADE_FIGHTING, COMPANIONS, HEARING_OPEN, ILYA, IN, KES, LOWE, LOWE_DEAD,
-  NINE, NINE_CONSCIENCE, NINE_DEPUTY, ODILE, ON_STEPS, PETRA_DEAD, RESERVE_STAYED, REYES, SIGN_FRIENDLY, STEPS_WORN, TAM_ASKS, TAMSIN, WREN,
+  END_BEGUN, NINE, NINE_CONSCIENCE, NINE_DEPUTY, ODILE, ON_STEPS, PETRA_DEAD, REGISTER_WAITS, RESERVE_STAYED, REYES, SIGN_FRIENDLY, STEPS_WORN, TAM_ASKS, TAMSIN, WREN,
   type CompanionKey,
 } from '../world/a3_conds';
+import { END_TREE } from './a3_ends';
 
 /**
  * The steps (B6p, beat 21b). After the point of no return (`a3_pnr`, B6m's "(Go up.)", which opens this tree), the photograph is
@@ -625,11 +626,17 @@ const STEPS_NODES: Record<string, NodeDef> = {
   st_after: {
     speaker: THREE,
     text: [
+      { if: REGISTER_WAITS, text: 'Three stands a step above the plinth, where it can see the page. "The register is open, Magistrate," it says. "It may stand open for a season. Unit 3 will stand with it." A pause. "Unit 3 would prefer it closed."' },
+      { if: ALL(END_BEGUN, F('a3_down')), text: 'Three stands at the top of the steps by the doors, its hands folded and its lens on the steel door. It does not say anything.' },
+      { if: END_BEGUN, text: 'Three stands at the top of the steps by the doors, its hands folded, and looks west, at the steel door. "A matter is begun at the desk, and it is not finished," it says. "It is kept there as it was left. That is what the desk is for."' },
       { if: F('a3_sash', 'worn'), text: 'Three stands at the top of the steps by the doors, its hands folded. "Magistrate. The vault is open to the chair." It looks west, at the steel door. "The Ledger is waiting. It has said that it does not mind waiting. Unit 3 does not believe that is true."' },
       { text: 'Three stands at the top of the steps by the doors, the sash folded over its arm. "Designate. The vault is open to you." It looks west, at the steel door. "The Ledger is waiting. Unit 3 has never known it to wait for anyone before."' },
     ],
     again: 'Three at the top of the steps. The steel door open to the west.',
-    options: [{ text: '(Leave it.)', exit: true }],
+    options: [
+      { id: 'three.register', text: 'Then let\'s go on with it.', if: REGISTER_WAITS, exit: true, repeat: true, effects: [{ event: 'dialogue', data: END_TREE.amend }] },
+      { text: '(Leave it.)', exit: true },
+    ],
   },
   st_none: {
     speaker: 'narrator',

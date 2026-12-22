@@ -28,6 +28,66 @@ const GIG_LOT7: Cond = { all: [{ quest: 'q_gig_lot7' }, { not: { item: 'k_gig_lo
 const LOT7_SOLD: Effect[] = [{ give: 'k_gig_lot7' }, { set: 'nb_lot7_sold' }, { approval: { companion: 'npc_rd_03', by: -15 } }, { approval: { companion: 'npc_nb_03', by: -10 } }];
 const TRUTH = (how: string) => [{ learn: 'nb_paid_truth' }, { lead: 'l_exchange_paid' }, { set: `nb_truth_${how}` }, { xp: 120 }];
 
+// What the floor takes from people with no coin: a town. It asks for no skill and no money, it is always there, and Shale pays for it
+// (d_sh_ada `again`, d_a3_ada `paper`). Reached from the hall door and from the clerk's desk.
+const SELL_ASK: Cond = { all: [{ quest: 'q_a2_ninebridge' }, { not: { knows: 'nb_paid_truth' } }] };
+const SELL_NODES: Record<string, NodeDef> = {
+  desk: {
+    speaker: 'narrator',
+    text: [
+      { if: { flag: 'nb_rook_reported' }, text: 'The new clerk finds a clean sheet and squares it. "Place," he says, as if he had been told to say it. That is all the question there is. The floor buys sums, and it buys towns: what a place has in its tank tonight, what it owes, how many guns it has and who is holding them. You have stood in Shale\'s street and drunk its water. You know all of that, and nobody there ever thought to ask you to keep it.' },
+      { text: 'The floor clerk moves her two ledgers a hand\'s width further from you and takes a clean sheet. "Place," she says. That is all the question there is. The floor buys sums, and it buys towns: what a place has in its tank tonight, what it owes, how many guns it has and who is holding them. You have stood in Shale\'s street and drunk its water. You know all of that, and nobody there ever thought to ask you to keep it.' },
+    ],
+    again: 'The clean sheet, and the pen over it. "Place?"',
+    options: [
+      { id: 'sell.shale', text: 'Shale.', next: 'sell_count' },
+      { id: 'sell.why', text: 'What does the floor do with it?', next: 'sell_why', once: true },
+      { text: '(Get up.)', exit: true },
+    ],
+  },
+  sell_why: {
+    speaker: 'narrator',
+    text: '"Sells it on. To whoever\'s about to deal with them." The pen has not moved. "So when the town sends to buy, the price has already heard how thirsty it is. Nobody\'s hurt. That\'s what I\'m to say, if I\'m asked." A look at the door, where the guard is. "You asked."',
+    options: [{ text: '(Go on.)', next: 'desk' }],
+  },
+  sell_count: {
+    speaker: 'narrator',
+    text: 'It takes less than an hour, and you are good at it, which you did not know. The mark on the side of the tank, and how far under the mark the water stands. How many rifles, and how many of them can shoot. What the town owes at its own water-seller\'s counter, and that it is behind. The pen writes small and does not stop, except once, to ask how many children. At the bottom it rules a line. "The floor would say forty, for a town that size," the clerk says. "You didn\'t come in here for forty."',
+    again: 'Shale, on one side of one sheet, with a line ruled under it.',
+    options: [
+      { id: 'sell.line', text: 'The protection account. Two riders, four days, Tollhouse 9.', effects: [
+        { give: 'k_exchange_line' }, ...TRUTH('sold_count'), { set: 'nb_floor_ok' }, { set: 'nb_floor_entered' }, { set: 'nb_shale_sold' }, { time: 60 },
+        { decision: { id: 'nb_shale_sold', text: 'I sold the Exchange a count of everything Shale has, and took the line about the outriders for it.' } },
+        { news: { tag: 'shale_counted', text: 'the guild\'s cart came into Shale knowing to the bucket what was in the tank; somebody had told it', valence: -10, size: 6, at: 'shale' } },
+      ], next: 'sell_line' },
+      { id: 'sell.back', text: '(Take the sheet out from under the pen, and tear it across.)', effects: [{ time: 60 }, { trust: { npc: 'npc_nb_06', by: 10 } }], next: 'sell_torn' },
+    ],
+  },
+  sell_line: {
+    speaker: 'narrator',
+    text: [
+      { if: { flag: 'nb_rook_reported' }, text: 'The new clerk carries your sheet to the door at the east end, and knocks, and is gone no time at all. He comes back with a lot card in a hand like a knife. PROTECTION — TOLLHOUSE 9 — TWO RIDERS, FOUR DAYS — "SOUTHBOUND TRAVELLER, CONFIRMED" — PAID FROM THE SARR ACCOUNT, BY ORDER OF THE FLOOR. "She says square," he says. On the board behind him the green letters shuffle up one place to make room. SHALE, WHAT IT HAS. SEALED. 60.' },
+      { text: 'The clerk folds your sheet once and puts it under the blotter, where the lots for the board go. Then she turns over the lower ledger, openly, in front of the guard, because it is a trade now, and copies one line of it onto a lot card. PROTECTION — TOLLHOUSE 9 — TWO RIDERS, FOUR DAYS — "SOUTHBOUND TRAVELLER, CONFIRMED" — PAID FROM THE SARR ACCOUNT, BY ORDER OF THE FLOOR. "Square," she says. On the board behind her the green letters shuffle up one place to make room. SHALE, WHAT IT HAS. SEALED. 60.' },
+    ],
+    interject: [
+      { companion: ILYA, text: '"You told them how many can shoot," Ilya says on the deck. He has stopped walking. "I know those boys. I could give you their names, and she\'d have paid more." He starts walking again. "Right."', effects: [{ approval: { companion: ILYA, by: -15 } }, { set: 'ilya_heard_count' }] },
+      { companion: TAMSIN, text: '"They let us in, in Shale," Tamsin says outside. "They didn\'t have to. I keep thinking that. They didn\'t *have* to."', effects: [{ approval: { companion: TAMSIN, by: -10 } }] },
+      { companion: WREN, text: '"I used to do that for Kessler," Wren says. "Lie on a ridge and count a town. I told myself he\'d find out anyway." She doesn\'t say whether it worked.', effects: [{ approval: { companion: WREN, by: -10 } }] },
+      { companion: ODILE, text: '"Tank, guns, debts, children," Odile says on the deck. "In that order. I drew up the form, my dear. I put the children last because people stop, there, if they are going to."', effects: [{ approval: { companion: ODILE, by: -5 } }] },
+      { companion: ASH, text: '"Sixty," Ash says, reading it off the board over your shoulder. He goes and waits outside.', effects: [{ approval: { companion: ASH, by: -10 } }] },
+    ],
+    options: [{ text: '(Pocket it.)', exit: true }],
+  },
+  sell_torn: {
+    speaker: 'narrator',
+    text: [
+      { if: { flag: 'nb_rook_reported' }, text: 'The new clerk looks at the pieces, and then at the guard, in case one of them is supposed to do something about it. Nobody does. The guard walks you back to the door the way he walked you in.' },
+      { text: 'She lets you. She even lifts the pen out of the way. "Floor\'s no record of that," she says to the blotter, and for a moment there is somebody there, behind the face she keeps for not being looked at. Then the guard shifts his feet, and there isn\'t.' },
+    ],
+    options: [{ text: '(Get up.)', exit: true }],
+  },
+};
+
 // ---------------------------------------------------------------- the west bank: toll and strike
 
 export const d_nb_toll: DialogueDef = {
@@ -737,9 +797,16 @@ export const d_nb_floor_door: DialogueDef = {
         { id: 'floor.odile.again', text: 'Odile Marchetti sent me.', if: { all: [{ knows: 'odile_history' }, { flag: 'nb_floor_entered' }] }, check: { skill: 'speech', dc: 30 }, next: 'odile_back', fail: 'odile_no' },
         { id: 'floor.talk', text: 'I\'m expected.', if: { not: { flag: 'nb_floor_entered' } }, check: { skill: 'speech', dc: 40, mods: [{ if: { knows: 'nb_news_heard' }, dc: -10, why: 'you know the Grand Factor is waiting on a packet from the Sallow' }] }, next: 'talk_ok', fail: 'talk_no' },
         { id: 'floor.talk.again', text: 'I\'m expected.', if: { flag: 'nb_floor_entered' }, check: { skill: 'speech', dc: 40, mods: [{ if: { knows: 'nb_news_heard' }, dc: -10, why: 'you know the Grand Factor is waiting on a packet from the Sallow' }] }, next: 'talk_back', fail: 'talk_no' },
+        { id: 'floor.seller', text: 'I haven\'t got fifteen. What do you do with people who\'ve come to sell?', if: SELL_ASK, next: 'seller' },
         { text: 'Another time.', exit: true },
       ],
     },
+    seller: {
+      text: '"Sellers go in free." He looks at your hands for the goods, and at your pack, and then, when you don\'t reach for either, at your face. "Oh. That sort." He hooks the door open with his boot. "They pay by the town. I\'ll walk you to the desk, and I\'ll walk you back, and you don\'t wander in between."',
+      again: '"That sort," the guard says, and hooks the door open with his boot.',
+      options: [{ id: 'floor.seller.in', text: '(Go with him.)', next: 'desk' }, { text: '(Stay outside.)', exit: true }],
+    },
+    ...SELL_NODES,
     night: {
       text: 'The night guard at the hall door is asleep on his feet, the way guards learn to be, carbine hooked in an elbow. The door behind him is on a latch.',
       again: 'The night guard, still asleep on his feet. The latch, still a latch.',
@@ -821,11 +888,12 @@ export const d_nb_clerk: DialogueDef = {
         bye,
       ],
     },
-    again: { text: '"Lots are on the board."', again: 'She writes a line and waits for you to say what you want, the way the floor does.', options: [{ id: 'rook.what.again', text: 'What is it you sell?', if: { not: { seen: 'rook.what' } }, next: 'what' }, { id: 'rook.protection.again', text: 'The protection account.', if: { all: [{ quest: 'q_a2_ninebridge' }, { not: { seen: 'rook.protection' } }] }, next: 'protection' }, { id: 'rook.leak.again', text: 'You\'re copying paper.', if: { all: [{ knows: 'nb_rook_leak' }, { not: { seen: 'rook.leak' } }] }, next: 'leak' }, { id: 'rook.line', text: 'The line. You said you\'d get it.', if: { all: [{ flag: 'nb_rook_deal' }, { not: { item: 'k_exchange_line' } }, { not: { knows: 'nb_paid_truth' } }] }, next: 'line' }, { id: 'rook.sell.again', text: 'I\'ve a debt contract to sell.', if: { item: 'k_sable_contract' }, next: 'sell_contract' }, { id: 'rook.case.again', text: '(Put the sealed case on the desk.) From the board at Old Market.', if: GIG_CASE, effects: GIG_CASE_DONE, next: 'case' }, bye] },
+    again: { text: '"Lots are on the board."', again: 'She writes a line and waits for you to say what you want, the way the floor does.', options: [{ id: 'rook.what.again', text: 'What is it you sell?', if: { not: { seen: 'rook.what' } }, next: 'what' }, { id: 'rook.protection.again', text: 'The protection account.', if: { all: [{ quest: 'q_a2_ninebridge' }, { not: { seen: 'rook.protection' } }] }, next: 'protection' }, { id: 'rook.leak.again', text: 'You\'re copying paper.', if: { all: [{ knows: 'nb_rook_leak' }, { not: { seen: 'rook.leak' } }] }, next: 'leak' }, { id: 'rook.trade.again', text: 'I\'ve no coin for the Grand Factor. What else does the floor take?', if: { all: [SELL_ASK, { knows: 'nb_ledgers_desk' }] }, next: 'desk' }, { id: 'rook.line', text: 'The line. You said you\'d get it.', if: { all: [{ flag: 'nb_rook_deal' }, { not: { item: 'k_exchange_line' } }, { not: { knows: 'nb_paid_truth' } }] }, next: 'line' }, { id: 'rook.sell.again', text: 'I\'ve a debt contract to sell.', if: { item: 'k_sable_contract' }, next: 'sell_contract' }, { id: 'rook.case.again', text: '(Put the sealed case on the desk.) From the board at Old Market.', if: GIG_CASE, effects: GIG_CASE_DONE, next: 'case' }, bye] },
     case: { text: 'She does not open it. She does not ask. A receipt comes across the desk already written, as if the case had been expected since morning: RECEIVED — EXCHANGE FLOOR — ONE CASE, SEALED. "Tell the hatch it still ticks," she says, not looking up. "They like to know."', effects: [{ learn: 'nb_case_received' }], options: [bye] },
     case_new: { text: 'The new clerk weighs it, listens to it, and puts it under the desk without a receipt. "Half-Price\'s," he says, to the board. "Tell the hatch the floor has it."', options: [bye] },
     what: { text: '"Futures. A sealed sheet says what happens at a place on a date. You buy it, you\'re on the right side of the date. You don\'t open it; opened, it\'s news, and news is free." She says it like the rates. "Where they come from is not a floor question."', effects: [{ learn: 'nb_futures' }, { lead: 'l_futures' }], options: [bye] },
-    protection: { text: 'Her pen stops for exactly as long as it takes to decide. "Accounts aren\'t lots. Accounts are the Grand Factor\'s." She turns the ledgers a quarter-inch further face down. "The floor closes at nine. I lock them in this desk." It is not clear whether that is a warning or a map.', effects: [{ learn: 'nb_ledgers_desk' }], options: [bye] },
+    protection: { text: 'Her pen stops for exactly as long as it takes to decide. "Accounts aren\'t lots. Accounts are the Grand Factor\'s." She turns the ledgers a quarter-inch further face down. "The floor closes at nine. I lock them in this desk." It is not clear whether that is a warning or a map.', effects: [{ learn: 'nb_ledgers_desk' }], options: [{ id: 'rook.trade', text: 'I\'ve no coin for the Grand Factor. What else does the floor take?', if: SELL_ASK, next: 'desk' }, bye] },
+    ...SELL_NODES,
     leak: {
       text: 'The colour goes out of her. "For — " She looks at the hall door, where the guard is, and back. "For people who\'ll be on the wrong side of a date and can\'t afford to know it. The porters. A farmer in Openfield, once." Her hands are flat on the ledgers. "Tell her and I\'m on the block by nine."',
       interject: [
@@ -872,7 +940,7 @@ export const d_nb_clerk: DialogueDef = {
       options: [{ text: '(Let her go.)', exit: true }],
     },
     asleep: { text: 'The clerk is asleep on her folded arms over the two ledgers, ink on her cheek. The floor is dark but for the board\'s green.', again: 'Still asleep over the ledgers. The board hums green to itself.', options: [{ text: '(Leave her.)', exit: true }] },
-    reported: { text: 'The desk is empty. The ledgers are in the Grand Factor\'s office now, and a new clerk with no ink on him is learning the board. Lot nine on the block this morning was young and knew her numbers.', again: 'The new clerk, learning the board. He does not know your face, and nobody tells him.', options: [{ id: 'rook.case.new', text: '(Put the sealed case on the desk.) From the board at Old Market.', if: GIG_CASE, effects: GIG_CASE_DONE, next: 'case_new' }, { text: '(Nothing.)', exit: true }] },
+    reported: { text: 'The desk is empty. The ledgers are in the Grand Factor\'s office now, and a new clerk with no ink on him is learning the board. Lot nine on the block this morning was young and knew her numbers.', again: 'The new clerk, learning the board. He does not know your face, and nobody tells him.', options: [{ id: 'rook.case.new', text: '(Put the sealed case on the desk.) From the board at Old Market.', if: GIG_CASE, effects: GIG_CASE_DONE, next: 'case_new' }, { id: 'rook.trade.new', text: 'What does the floor take, from people with no coin?', if: SELL_ASK, next: 'desk' }, { text: '(Nothing.)', exit: true }] },
     fight: { text: 'Nothing.', again: 'The clerk keeps her hands in her lap, where you can see them. The two ledgers are on the desk.', options: [{ text: '(Nothing.)', exit: true }] },
   },
 };
