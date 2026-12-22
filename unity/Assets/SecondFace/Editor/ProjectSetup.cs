@@ -118,6 +118,9 @@ namespace SecondFace.EditorTools
                 var l = levels.GetArrayElementAtIndex(i);
                 l.FindPropertyRelative("name").stringValue = name;
                 l.FindPropertyRelative("customRenderPipeline").objectReferenceValue = rp;
+                // (both ship in the phone's build. Unity's template left the second out of Android's: a phone without Vulkan was given
+                // Forward+, which OpenGL ES does not have, and its world was drawn with nothing, to 2026-12-22)
+                l.FindPropertyRelative("excludedTargetPlatforms").arraySize = 0;
             }
             Set(0, SecondFace.Game.RenderTier.Vulkan, vulkan);
             Set(1, SecondFace.Game.RenderTier.Gles, gles);
