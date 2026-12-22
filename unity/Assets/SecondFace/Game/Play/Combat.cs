@@ -660,6 +660,8 @@ namespace SecondFace.Game.Play
             // (the clears verified within the end's beat; the living's agents back on the mesh where they stand)
             _carveBound = beat;
             yield return AgentsBack();
+            // (the dead lie where they fell, no longer of the place's people)
+            foreach (var u in _battle.Units) if (!u.Alive && Walkabout.Dead != null && !_companions.Contains(u) && _people.TryGetValue(u, out var fell)) Walkabout.Dead.Lay(fell);
             ShowBar(false);
             _battle = null;
             // (their routines back last, once the fight is over (ruled 2026-12-02): released before its end sequence, the town's routines

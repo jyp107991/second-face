@@ -64,6 +64,26 @@ namespace SecondFace.Tests
             finally { Extras.Playing = null; }
         }
 
+        /// <summary>Who fell in a fight lies there until nobody is looking: the player far off or elsewhere, and in a place where people live by
+        /// the next morning (in sight only when the clock has jumped over it); at most twelve, the oldest out of sight going first.</summary>
+        [Test]
+        public void TheDeadLieUntilNobodyIsLooking()
+        {
+            const double day = 1440, evening = 3 * day + 20 * 60, morning = 4 * day + 6 * 60;
+            bool Goes(double away = 10, bool elsewhere = false, bool seen = false, bool kept = false, double now = evening + 10, bool jumped = false) =>
+                Deaths.Goes(away, elsewhere, seen, kept, evening, now, jumped);
+            Assert.That(Goes(), Is.False, "near, out of sight"); Assert.That(Goes(away: 60), Is.False); Assert.That(Goes(now: evening + 9 * day), Is.False, "in the wild they lie for days");
+            Assert.That(Goes(away: 61), Is.True, "far off"); Assert.That(Goes(elsewhere: true), Is.True, "in another place");
+            Assert.That(Goes(away: 61, seen: true) || Goes(elsewhere: true, seen: true), Is.False, "never in sight");
+            Assert.That(Deaths.Cleared(evening), Is.EqualTo(morning)); Assert.That(Deaths.Cleared(3 * day + 5 * 60), Is.EqualTo(3 * day + 6 * 60), "one of the small hours");
+            Assert.That(Goes(kept: true, now: morning - 1), Is.False); Assert.That(Goes(kept: true, now: morning), Is.True, "a town clears its dead");
+            Assert.That(Goes(kept: true, seen: true, now: morning + 60), Is.False, "not before the player's eyes"); Assert.That(Goes(kept: true, seen: true, now: morning + 60, jumped: true), Is.True, "over a night's rest");
+            Assert.That(Deaths.TooMany(new bool[12]), Is.Empty);
+            var seen = new bool[15]; seen[0] = seen[2] = true;
+            Assert.That(Deaths.TooMany(seen), Is.EqualTo(new[] { 1, 3, 4 }), "the oldest out of sight first");
+            Assert.That(Deaths.TooMany(Enumerable.Repeat(true, 15).ToArray()), Is.Empty, "none before the player's eyes");
+        }
+
         /// <summary>Where four people or more stand against the player, one in four of them are up at any hour, and where the others sleep whoever
         /// comes in by the road comes to one who is up first (ruled 2026-12-22: two camps slept from ten to six to a man).</summary>
         [Test]

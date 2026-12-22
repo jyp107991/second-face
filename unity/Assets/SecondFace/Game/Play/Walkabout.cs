@@ -74,6 +74,8 @@ namespace SecondFace.Game.Play
         public LootScreen Loot { get; private set; }
         /// <summary>Things on the ground: the bundles in the world (P6.1).</summary>
         public GroundPiles Piles { get; private set; }
+        /// <summary>Those who fell in the fights here, lying where they fell.</summary>
+        public LyingDead Dead { get; private set; }
         /// <summary>The game being played (<see cref="Begin"/>; a new game at Shale until one is begun): the conversations,
         /// the notebook, the pack and the saves run on it.</summary>
         public GameState Game { get; private set; } = States.NewGame(StartAt, 0, 0);
@@ -284,6 +286,7 @@ namespace SecondFace.Game.Play
             if (Pad != null) Pad.Walker = null;
             if (Rig != null) Rig.Leader = null;
             if (Piles != null) Piles.Clear();
+            if (Dead != null) Dead.Clear();
         }
 
         private bool _raised;
@@ -403,6 +406,8 @@ namespace SecondFace.Game.Play
             }
             Piles.Clear();
             Piles.Sync(Game);
+            if (Dead == null) { Dead = gameObject.AddComponent<LyingDead>(); Dead.Walkabout = this; }
+            Dead.Clear();
             // a move's map is visited (as the web game's map entry had it): a room not stamped as a place of its own, or
             // under one, is not marked by walking in (Visit)
             if (_arriving != null && Discoveries.Visit(Game, Quests, _arriving.Map.Id)) Quests.Update();

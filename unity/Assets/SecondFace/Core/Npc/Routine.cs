@@ -28,9 +28,9 @@ namespace SecondFace.Core.Npc
         private static readonly ScheduleEntry Gone = new ScheduleEntry { From = 0, To = 24, Activity = "away" };
 
         /// <summary>The entry in force at an hour (null: the person stays where they were placed). The dead of the game being played
-        /// (<see cref="Extras.Playing"/>) keep no hours and are gone, the unnamed as the named: an unnamed one killed in a fight went on with
-        /// their day when it had ended, a lying body drawn along to its post, where it stood in the next fight's ways unseen, and stood up
-        /// alive once the player had been away.</summary>
+        /// (<see cref="Extras.Playing"/>) keep no hours and are none of the place's people, the unnamed as the named: an unnamed one killed in a
+        /// fight went on with their day when it had ended, a lying body drawn along to its post, where it stood in the next fight's ways
+        /// unseen, and stood up alive once the player had been away. (Who fell in a fight lies where they fell: the game's LyingDead.)</summary>
         public static ScheduleEntry Now(NpcPlacement placement, NpcDef def, double hour) =>
             Extras.Playing?.Invoke() is { } g && Deaths.Is(g, def?.Id) ? Gone : Schedule.At(Of(placement, def), hour % 24);
 
