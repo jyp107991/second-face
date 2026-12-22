@@ -109,11 +109,15 @@ namespace SecondFace.Game.Play
         public void Say(string line) => Said?.Invoke(line);
         /// <summary>The player lost a fight.</summary>
         public event System.Action Defeated;
-        /// <summary>A conversation, a trade, a table (Dust, the surgeon's), a fight or a move to another place is under way:
-        /// the world's own events wait.</summary>
+        /// <summary>A conversation, a trade, a table (Dust, the surgeon's), a fight or a move to another place is under way, or asked for and
+        /// about to be: the world's own events wait.</summary>
         public bool Busy => (Conversation != null && Conversation.IsOpen) || (Trade != null && Trade.IsOpen) || (Table != null && Table.IsOpen)
-                            || (Combat != null && Combat.Active) || _responding > 0 || (Begun && !Placed) || Telling;
+                            || (Combat != null && Combat.Active) || _responding > 0 || _coming > 0 || (Begun && !Placed) || Telling;
         private int _responding;
+        /// <summary>What a word or a trigger asked for (a tree, a move, a table) and comes in the next frame. (Between the two nothing was open:
+        /// a trigger that waited on the same word fired just then, closed the page that had this moment opened and began it again, with its
+        /// first page counted as read; a way out underfoot could be taken by one who was to be somewhere else.)</summary>
+        private int _coming;
         /// <summary>The closing pages' pictures (null until the first is asked for).</summary>
         public ClosingPages Closing { get; private set; }
         /// <summary>The story's closing pages are being read: the walk is laid by, and the clock and the game's own moment with it.</summary>
@@ -1171,7 +1175,8 @@ namespace SecondFace.Game.Play
         private IEnumerator TreeAfter(string tree, System.Func<DialoguePanel> open)
         {
             var era = _era;
-            yield return null;
+            _coming++;
+            try { yield return null; } finally { _coming--; }
             if (era != _era) yield break;
             if (Conversation != null && Conversation.IsOpen) Conversation.Close();
             var fought = false;
@@ -1186,7 +1191,8 @@ namespace SecondFace.Game.Play
         private IEnumerator AfterTalk(System.Action then)
         {
             var era = _era;
-            yield return null;
+            _coming++;
+            try { yield return null; } finally { _coming--; }
             if (era != _era) yield break;
             if (Conversation != null && Conversation.IsOpen) Conversation.Close();
             then();
