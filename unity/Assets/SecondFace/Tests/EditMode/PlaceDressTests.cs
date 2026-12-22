@@ -122,6 +122,29 @@ namespace SecondFace.Tests
         }
 
         [Test]
+        public void EveryTileOfFloorOnAMapIsLaidByItsPlace()
+        {
+            var wrong = new List<string>();
+            foreach (var id in Made.Keys)
+            {
+                var map = Registry.Maps[id];
+                PlaceWorks.Walk(map, out var plan, out var city, out var country, Region(id), _layout);
+                var indoors = plan.Rooms.SelectMany(r => plan.Floored(r)).Where(f => f.Floor != "water").ToList();
+                for (var k = 0; k < plan.Columns * plan.Rows; k++)
+                {
+                    int i = k % plan.Columns, j = k / plan.Columns;
+                    if (map.Layout[j].Length <= i || !map.Legend.TryGetValue(map.Layout[j][i].ToString(), out var tile) || tile.Wall != null || tile.Floor == null || tile.Floor == "water" || plan.Void[k]) continue;
+                    var (x, z) = plan.Centre(i, j);
+                    var laid = plan.RoomAt[k] < 0 && plan.Ground[k] != null && plan.Ground[k] != "water" && !(city != null && city.Wet[k])
+                        || indoors.Any(f => x > f.X0 - 0.01f && x < f.X1 + 0.01f && z > f.Z0 - 0.01f && z < f.Z1 + 0.01f)
+                        || (country != null && country.Deck[k]) || (city != null && city.Bridge[k]);
+                    if (!laid) wrong.Add($"{id}: no floor at {i},{j} ({tile.Floor})");
+                }
+            }
+            Assert.That(wrong, Is.Empty);
+        }
+
+        [Test]
         public void EveryKindOfThingCanBeMade()
         {
             Assert.That(DressKit.Kinds.Length, Is.LessThan(256), "a kind is kept in a byte");

@@ -16,6 +16,7 @@ Shader "SecondFace/Ground"
         _NoiseMap ("Patches, cracks, stains, grit", 2D) = "grey" {}
         _Tile ("Metres per tile", Float) = 4
         _Decay ("Decay (holes in the surface)", Range(0, 1)) = 0
+        [ToggleUI] _Laid ("Laid in its place: writes depth (nothing lies under it, or its own floor)", Float) = 0
         _Raise ("Lifted to the camera, over the terrain", Range(0, 1)) = 1
         _Tint ("Tint", Color) = (1, 1, 1, 1)
         _Mean ("The texture's mean colour", Color) = (0.5, 0.5, 0.5, 1)
@@ -39,7 +40,7 @@ Shader "SecondFace/Ground"
             Name "ForwardLit"
             Tags { "LightMode" = "UniversalForward" }
             Blend SrcAlpha OneMinusSrcAlpha
-            ZWrite Off
+            ZWrite [_Laid]
             Cull Back
 
             HLSLPROGRAM
@@ -60,7 +61,7 @@ Shader "SecondFace/Ground"
             TEXTURE2D(_NoiseMap); SAMPLER(sampler_NoiseMap);
             CBUFFER_START(UnityPerMaterial)
                 float4 _BaseMap_ST;
-                float _Tile, _Slab, _Joint, _Raise;
+                float _Tile, _Slab, _Joint, _Raise, _Laid;
                 half _Decay, _Lift, _Calm, _Turn, _Cracks, _Stains, _Patches, _Weeds;
                 half4 _Tint, _Mean, _Soil;
             CBUFFER_END
@@ -186,6 +187,81 @@ Shader "SecondFace/Ground"
                 half4 colour = UniversalFragmentPBR(input, surface);
                 colour.rgb = MixFog(colour.rgb, i.fog);
                 return half4(colour.rgb, a);
+            }
+            ENDHLSL
+        }
+
+        // (for a floor laid in its place alone; the builder turns these passes off on what lies over the terrain)
+        Pass
+        {
+            Name "DepthOnly"
+            Tags { "LightMode" = "DepthOnly" }
+            ZWrite On
+            ColorMask R
+            Cull Back
+
+            HLSLPROGRAM
+            #pragma target 3.0
+            #pragma vertex Vert
+            #pragma fragment Frag
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            CBUFFER_START(UnityPerMaterial)
+                float4 _BaseMap_ST;
+                float _Tile, _Slab, _Joint, _Raise, _Laid;
+                half _Decay, _Lift, _Calm, _Turn, _Cracks, _Stains, _Patches, _Weeds;
+                half4 _Tint, _Mean, _Soil;
+            CBUFFER_END
+            struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; };
+            struct Varyings { float4 positionCS : SV_POSITION; half3 normalWS : TEXCOORD0; };
+            Varyings Vert(Attributes v)
+            {
+                Varyings o;
+                o.positionCS = TransformObjectToHClip(v.positionOS.xyz);
+                o.normalWS = TransformObjectToWorldNormal(v.normalOS);
+                return o;
+            }
+            half Frag(Varyings i) : SV_Target { return i.positionCS.z; }
+            ENDHLSL
+        }
+
+        // (for a floor laid in its place alone; the builder turns these passes off on what lies over the terrain)
+        Pass
+        {
+            Name "DepthNormals"
+            Tags { "LightMode" = "DepthNormals" }
+            ZWrite On
+            Cull Back
+
+            HLSLPROGRAM
+            #pragma target 3.0
+            #pragma vertex Vert
+            #pragma fragment Frag
+            #pragma multi_compile_fragment _ _GBUFFER_NORMALS_OCT
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            CBUFFER_START(UnityPerMaterial)
+                float4 _BaseMap_ST;
+                float _Tile, _Slab, _Joint, _Raise, _Laid;
+                half _Decay, _Lift, _Calm, _Turn, _Cracks, _Stains, _Patches, _Weeds;
+                half4 _Tint, _Mean, _Soil;
+            CBUFFER_END
+            struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; };
+            struct Varyings { float4 positionCS : SV_POSITION; half3 normalWS : TEXCOORD0; };
+            Varyings Vert(Attributes v)
+            {
+                Varyings o;
+                o.positionCS = TransformObjectToHClip(v.positionOS.xyz);
+                o.normalWS = TransformObjectToWorldNormal(v.normalOS);
+                return o;
+            }
+            half4 Frag(Varyings i) : SV_Target
+            {
+                float3 n = normalize(i.normalWS);
+                #if defined(_GBUFFER_NORMALS_OCT)
+                    float2 oct = PackNormalOctQuadEncode(n);
+                    return half4(PackFloat2To888(saturate(oct * 0.5 + 0.5)), 0);
+                #else
+                    return half4(n, 0);
+                #endif
             }
             ENDHLSL
         }

@@ -202,6 +202,39 @@ namespace SecondFace.Core.World
             public int Cells => On.Count(o => o);
         }
 
+        /// <summary>Rock as cliffs over the tiles that are <paramref name="rock"/>: a metre grid, at the ground along the foot, up
+        /// steeply, broken on top (some 4 to 9 m, by <paramref name="rise"/>). The regions' rock and the frontier's.</summary>
+        public static Field Cliffs(PlacePlan plan, bool[] rock, int seed, string key, float rise)
+        {
+            const float T = PlacePlan.Tile;
+            int n = plan.Columns, m = plan.Rows, nx = n * 2 + 1, nz = m * 2 + 1;
+            var f = new Field { Key = key, X0 = -plan.Width / 2, Z0 = -plan.Depth / 2, Nx = nx, Nz = nz, H = new float[nx * nz], On = new bool[(nx - 1) * (nz - 1)] };
+            bool Rock(int i, int j) => i >= 0 && j >= 0 && i < n && j < m && rock[j * n + i];
+            for (var q = 0; q < nz; q++)
+                for (var p = 0; p < nx; p++)
+                {
+                    float x = f.X0 + p, z = f.Z0 + q;
+                    int ci = (int)Math.Floor((x + plan.Width / 2) / T), cj = (int)Math.Floor((plan.Depth / 2 - z) / T);
+                    var d = 12f;
+                    for (var dj = -5; dj <= 5; dj++)
+                        for (var di = -5; di <= 5; di++)
+                        {
+                            if (Rock(ci + di, cj + dj)) continue;
+                            float tx = -plan.Width / 2 + (ci + di) * T, tz = plan.Depth / 2 - (cj + dj) * T;
+                            float ex = Math.Max(0, Math.Max(tx - x, x - tx - T)), ez = Math.Max(0, Math.Max(tz - T - z, z - tz));
+                            d = Math.Min(d, (float)Math.Sqrt(ex * ex + ez * ez));
+                        }
+                    if (d <= 0f) { f.H[q * nx + p] = -0.15f; continue; }
+                    // broad blocks (every 3 m a step of its own) and a fine break-up
+                    var block = CityKit.Hash(seed, 321, (int)Math.Floor(x / 3f), (int)Math.Floor(z / 3f));
+                    var top = (3.6f + block * 2.6f + Math.Min(3f, Math.Max(0, d - 3f) * 0.5f)) * rise;
+                    f.H[q * nx + p] = Math.Min(top, 2.6f * d + (CityKit.Hash(seed, 322, p, q) - 0.4f) * 1.1f) + (CityKit.Hash(seed, 323, p, q) - 0.5f) * 0.5f;
+                }
+            for (var q = 0; q < nz - 1; q++)
+                for (var p = 0; p < nx - 1; p++) f.On[q * (nx - 1) + p] = Rock(p / 2, m - 1 - q / 2);
+            return f;
+        }
+
         public readonly struct Rectangle
         {
             public readonly float X0, Z0, X1, Z1;
@@ -586,7 +619,7 @@ namespace SecondFace.Core.World
 
             // --- rock --------------------------------------------------------------------------------------------------------
 
-            /// <summary>Rock as cliffs: a metre grid over the map's rock, at the ground along its foot, up steeply, broken on top.
+            /// <summary>Rock as cliffs (<see cref="Cliffs"/>).
             /// Under the ground (a level cut in rock) it stops at the cutaway's height, flat: the rock goes on over it, unseen.</summary>
             private void Rocks()
             {
@@ -601,32 +634,7 @@ namespace SecondFace.Core.World
                     }
                     return;
                 }
-                int nx = _n * 2 + 1, nz = _m * 2 + 1;
-                var f = new Field { Key = _l.Rock, X0 = -_p.Width / 2, Z0 = -_p.Depth / 2, Nx = nx, Nz = nz, H = new float[nx * nz], On = new bool[(nx - 1) * (nz - 1)] };
-                bool Rock(int i, int j) => In(i, j) && _rock[j * _n + i];
-                for (var q = 0; q < nz; q++)
-                    for (var p = 0; p < nx; p++)
-                    {
-                        float x = f.X0 + p, z = f.Z0 + q;
-                        var (ci, cj) = TileAt(x, z);
-                        var d = 12f;
-                        for (var dj = -5; dj <= 5; dj++)
-                            for (var di = -5; di <= 5; di++)
-                            {
-                                if (Rock(ci + di, cj + dj)) continue;
-                                float tx = -_p.Width / 2 + (ci + di) * T, tz = _p.Depth / 2 - (cj + dj) * T;
-                                float ex = Math.Max(0, Math.Max(tx - x, x - tx - T)), ez = Math.Max(0, Math.Max(tz - T - z, z - tz));
-                                d = Math.Min(d, (float)Math.Sqrt(ex * ex + ez * ez));
-                            }
-                        if (d <= 0f) { f.H[q * nx + p] = -0.15f; continue; }
-                        // broad blocks (every 3 m a step of its own) and a fine break-up
-                        var block = CityKit.Hash(_seed, 321, (int)Math.Floor(x / 3f), (int)Math.Floor(z / 3f));
-                        var top = (3.6f + block * 2.6f + Math.Min(3f, Math.Max(0, d - 3f) * 0.5f)) * _l.RockRise;
-                        f.H[q * nx + p] = Math.Min(top, 2.6f * d + (H(322, p, q) - 0.4f) * 1.1f) + (H(323, p, q) - 0.5f) * 0.5f;
-                    }
-                for (var q = 0; q < nz - 1; q++)
-                    for (var p = 0; p < nx - 1; p++) f.On[q * (nx - 1) + p] = Rock(p / 2, _m - 1 - q / 2);
-                _r.Fields.Add(f);
+                _r.Fields.Add(Cliffs(_p, _rock, _seed, _l.Rock, _l.RockRise));
             }
 
             // --- the railway -------------------------------------------------------------------------------------------------

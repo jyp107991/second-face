@@ -349,7 +349,7 @@ namespace SecondFace.EditorTools
                     && o.X0 <= room.X0 + 0.1f && o.Z0 <= room.Z0 + 0.1f && o.X1 >= room.X1 - 0.1f && o.Z1 >= room.Z1 - 0.1f)) continue;
                 Roof(roofs[room.Index], room, plan, rng.For(1000 + room.Index), below || ruin ? null : roofThings, ruin);
             }
-            // solid masses: rock as a heap of boulders, a thick wall as one block with a coping (a region makes its own)
+            // solid masses: rock as cliffs, a thick wall as one block with a coping (a region makes its own)
             var rocks = new List<PlacePlan.Mass>();
             for (var k = 0; k < plan.Masses.Count; k++)
             {
@@ -453,7 +453,7 @@ namespace SecondFace.EditorTools
             // and the yards between, off the ways people walk: the small scenes a lived-in place is made of (play-ch1 T43)
             var yards = PlaceWorks.Yards(map, plan, null, region, ruin);
             if (yards.Count > 0) Scenes(plan, yards, Child(parent, "yards"));
-            if (rocks.Count > 0) Rocks(rocks, Child(parent, "rock"), rng.For(6000));
+            if (rocks.Count > 0) Rocks(rocks, plan, Child(parent, "rock"), $"{meshDir}/{prefix}rock.asset", stored, rng.For(6000));
 
             Lights(parent, plan);
             Markers(parent, plan);
@@ -681,40 +681,45 @@ namespace SecondFace.EditorTools
             }
         }
 
-        /// <summary>Boulder scans for rock: rock on a map is a cliff or an outcrop, not a wall; each mass is filled with
-        /// boulders 2.4 m apart (jittered), turned and tilted at random, scaled to fill their cell and reach the mass's
-        /// height, sunk a little into the ground.</summary>
-        private static readonly string[] Boulders = { "boulder_01", "rock_09", "coast_land_rocks_02", "namaqualand_boulder_03", "boulder_01" };
+        /// <summary>Rock on a map is a cliff or an outcrop, not a wall: the regions' cliffs (Core <see cref="RegionKit.Cliffs"/>) to
+        /// about the height the map gives it, and a boulder scan at its foot here and there, where one is seen beside it. (Scans
+        /// over the whole of it were millions of triangles, and most of them on top of a hill nobody stands on.)</summary>
+        private static readonly string[] Boulders = { "namaqualand_boulder_03", "namaqualand_boulder_02" };
+        private const float BoulderEvery = 9f;
 
-        private static void Rocks(List<PlacePlan.Mass> masses, Transform parent, Hasher rng)
+        private static void Rocks(List<PlacePlan.Mass> masses, PlacePlan plan, Transform parent, string path, HashSet<string> stored, Hasher rng)
         {
-            var sizes = new Dictionary<string, Vector3>();
-            Vector3 SizeOf(string stem)
+            var rock = new bool[plan.Columns * plan.Rows];
+            for (var k = 0; k < rock.Length; k++)
             {
-                if (sizes.TryGetValue(stem, out var v)) return v;
-                var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(ContentPrefabs.PathFor($"{ModelLibrary.Dir}/{stem}.fbx")) ?? ContentPrefabs.Bound($"{ModelLibrary.Dir}/{stem}.fbx");
-                var mf = prefab != null ? prefab.GetComponentInChildren<MeshFilter>() : null;
-                v = mf != null && mf.sharedMesh != null ? Vector3.Scale(mf.sharedMesh.bounds.size, mf.transform.lossyScale) : Vector3.one;
-                return sizes[stem] = v;
+                var (x, z) = plan.Centre(k % plan.Columns, k / plan.Columns);
+                rock[k] = masses.Any(m => x > m.X0 && x < m.X1 && z > m.Z0 && z < m.Z1);
             }
-            var n = 0;
-            foreach (var m in masses)
-                for (var x = m.X0 + 1.2f; x < m.X1; x += 2.4f)
-                    for (var z = m.Z0 + 1.2f; z < m.Z1; z += 2.4f)
-                    {
-                        n++;
-                        var stem = Boulders[rng.Int(n * 7 + 1, Boulders.Length)];
-                        var size = SizeOf(stem);
-                        var foot = Mathf.Max(0.3f, Mathf.Max(size.x, size.z));
-                        var scale = rng.Range(n * 7 + 2, 2.6f, 3.6f) / foot;
-                        // tall enough to make the mass's height, never a pillar
-                        scale = Mathf.Max(scale, Mathf.Min(m.Height * rng.Range(n * 7 + 3, 0.8f, 1.2f) / Mathf.Max(0.3f, size.y), scale * 1.8f));
-                        var go = Instance($"{ModelLibrary.Dir}/{stem}.fbx", parent);
-                        if (go == null) continue;
-                        var at = new Vector3(x + rng.Range(n * 7 + 4, -0.6f, 0.6f), -0.3f, z + rng.Range(n * 7 + 5, -0.6f, 0.6f));
-                        go.transform.SetLocalPositionAndRotation(at, Quaternion.Euler(rng.Range(n * 7 + 6, -8f, 8f), rng.Range(n * 7 + 7, 0f, 360f), rng.Range(n * 7 + 8, -8f, 8f)));
-                        go.transform.localScale = Vector3.one * scale;
-                    }
+            var mesh = FieldMesh(RegionKit.Cliffs(plan, rock, Stable(plan.Id), "rock", Mathf.Clamp(masses.Max(m => m.Height) / 4.4f, 0.5f, 1.4f)), true);
+            if (mesh == null) return;
+            parent.gameObject.AddComponent<MeshFilter>().sharedMesh = Store(path, mesh, stored);
+            parent.gameObject.AddComponent<MeshRenderer>().sharedMaterial = MaterialLibrary.Get("rock");
+            // where rock meets open ground: a boulder leaning on it, sunk in its foot
+            var put = new List<Vector2>(); var n = 0;
+            for (var k = 0; k < rock.Length; k++)
+            {
+                if (!rock[k]) continue;
+                int i = k % plan.Columns, j = k / plan.Columns; var (x, z) = plan.Centre(i, j);
+                foreach (var (di, dj) in new[] { (1, 0), (-1, 0), (0, 1), (0, -1) })
+                {
+                    if (i + di < 0 || j + dj < 0 || i + di >= plan.Columns || j + dj >= plan.Rows || rock[(j + dj) * plan.Columns + i + di]) continue;
+                    n++;
+                    var at = new Vector2(x + di * 0.35f + rng.Range(n * 5 + 1, -0.5f, 0.5f) * Mathf.Abs(dj), z - dj * 0.35f + rng.Range(n * 5 + 1, -0.5f, 0.5f) * Mathf.Abs(di));
+                    if (put.Any(p => (p - at).sqrMagnitude < BoulderEvery * BoulderEvery)) continue;
+                    var go = Instance($"{ModelLibrary.Dir}/{Boulders[rng.Int(n * 5 + 2, Boulders.Length)]}.fbx", parent);
+                    if (go == null) continue;
+                    put.Add(at);
+                    go.transform.SetLocalPositionAndRotation(new Vector3(at.x, -0.2f, at.y), Quaternion.Euler(rng.Range(n * 5 + 3, -8f, 8f), rng.Range(n * 5 + 4, 0f, 360f), 0f));
+                    // (its scans are some 2.5 m across; within the rock's own tiles, so nobody's way is narrower)
+                    go.transform.localScale = Vector3.one * rng.Range(n * 5, 0.38f, 0.55f);
+                    foreach (var r in go.GetComponentsInChildren<MeshRenderer>()) r.shadowCastingMode = ShadowCastingMode.Off;
+                }
+            }
         }
 
         /// <summary>How far a point is from a wall's line, squared.</summary>

@@ -121,7 +121,7 @@ namespace SecondFace.EditorTools
                 if (floor == "dirt" && city.Style.Lawns) key = "grass";
                 var mesh = TilePatch(plan, floor, fields, k => plan.RoomAt[k] >= 0 || city.Wet[k]);
                 if (mesh == null) continue;
-                var mat = Surface(key, floor == "rubble" ? 0.3f : floor == "asphalt" ? 0.15f : 0f);
+                var mat = cell != null ? Surface(key, 0f, 0f) : Surface(key, floor == "rubble" ? 0.3f : floor == "asphalt" ? 0.15f : 0f);
                 if (mat == null) continue;
                 var go = Child(ground, $"ground_{floor}").gameObject;
                 go.AddComponent<MeshFilter>().sharedMesh = Store($"{meshDir}/{prefix}ground_{floor}.asset", mesh, stored);

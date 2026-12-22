@@ -35,7 +35,8 @@ namespace SecondFace.EditorTools
         private static readonly Use Natural = new(0f, 0f, 1f, 0f, 1f, 0.12f, 0.25f, 0.35f, 0.5f);
 
         /// <summary>A ground surface's material on SecondFace/Ground from the library key and how much of it is gone;
-        /// <paramref name="raise"/> 0 for a floor laid in its place (outside it is lifted over the terrain).</summary>
+        /// <paramref name="raise"/> 0 for a floor laid in its place, indoors and in a cell: it writes its depth (the sky is drawn
+        /// wherever none is, and was, over every open floor of a district in a cell); outside it is lifted over the terrain.</summary>
         private static Material Surface(string key, float decay, float raise = 1f)
         {
             var shader = Shader.Find("SecondFace/Ground");
@@ -53,6 +54,8 @@ namespace SecondFace.EditorTools
             m.SetTexture("_NoiseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(DressTextures.Dir + "/ground.png"));
             m.SetFloat("_Tile", e.Metres);
             m.SetFloat("_Decay", decay); m.SetFloat("_Raise", raise);
+            m.SetFloat("_Laid", raise > 0f ? 0f : 1f);
+            foreach (var pass in new[] { "DepthOnly", "DepthNormals" }) m.SetShaderPassEnabled(pass, raise <= 0f);
             m.SetColor("_Mean", DressTextures.Mean(key));
             m.SetFloat("_Lift", u.Lift); m.SetFloat("_Calm", u.Calm); m.SetFloat("_Turn", u.Turn);
             m.SetFloat("_Slab", u.Slab); m.SetFloat("_Joint", u.Joint); m.SetFloat("_Cracks", u.Cracks);
