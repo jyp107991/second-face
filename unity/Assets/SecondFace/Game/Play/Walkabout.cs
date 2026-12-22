@@ -81,6 +81,8 @@ namespace SecondFace.Game.Play
         public bool Begun { get; private set; }
         /// <summary>The walker was set down for the game begun last (a new game, or a load).</summary>
         public event System.Action SetDown;
+        /// <summary>A lock was blown with a charge, here.</summary>
+        public event System.Action<Vector3> Blown;
         /// <summary>The quests on <see cref="Game"/>: the conversations run with it as their host, so what is said can start
         /// and move the content's quests (the notebook and the HUD follow them).</summary>
         /// <summary>Where a new game begins (the opening: the home place above the Cistern's door), its spawn and quest.</summary>
@@ -1190,6 +1192,7 @@ namespace SecondFace.Game.Play
                 Game.RngState = rng.State;
                 if (o == null) return;
                 ClockTo(Game.Minutes);
+                if (thing != null) Blown?.Invoke(thing.transform.position);
                 Said?.Invoke(Strings.Get("loot.blown", o.Xp));
                 ShowLoot(thing, map, o);
             };
