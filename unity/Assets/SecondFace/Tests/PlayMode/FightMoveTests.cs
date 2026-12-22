@@ -3247,6 +3247,177 @@ namespace SecondFace.Tests
             while (Time.realtimeSinceStartup - t0 < 60f && c.Active) yield return null;
         }
 
+        /// <summary>Who falls in a fight lies where they fell, the unnamed as the named (ruled 2026-12-22): still, in nobody's way, nobody to
+        /// talk to and none of the place's people (a dead man's agent went back to his post under the body and stood in the ways of the next
+        /// fight); there while the player is about, gone once the player has been far off, and nobody stands up in their stead. One of
+        /// Shale's unnamed people, turned on; and one whose death was never shown is not left standing.</summary>
+        [UnityTest, Timeout(1200000)]
+        public IEnumerator WhoFallsInAFightLiesWhereTheyFell()
+        {
+            Bootstrap boot = null;
+            yield return BootTests.Boot(b => boot = b);
+            var walk = boot.Walkabout;
+            yield return BootTests.TownSettled(() => walk.Townsfolk, "the town's people");
+            var g = walk.Game; var c = walk.Combat; var dead = walk.Dead;
+            var me = walk.Walker.transform.position;
+            var them = walk.People.StandingPeople.Where(p => p.Def != null && p.Id.StartsWith("x_") && !p.Inside && p.Agent != null && p.Agent.enabled && p.Agent.isOnNavMesh)
+                .OrderBy(p => (p.transform.position - me).sqrMagnitude).Take(2).ToList();
+            Assert.That(them.Count, Is.EqualTo(2), "two unnamed people about");
+            var who = them[0]; var id = who.Id; var map = Core.World.Here.Map(g);
+            PartyTests.Quiet(walk);
+            Assert.That(c.Begin(who), Is.True, "a fight with them");
+            var t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < 300f && !(c.Active && c.PlayersTurn)) yield return null;
+            Assert.That(c.PlayersTurn, Is.True, "the player's turn");
+            var fell = Vector3.zero; var stamp = WorldOrigin.Stamp;
+            foreach (var u in c.Battle.Units.Where(u => u.Hostile))
+            {
+                var v = c.ViewFor(u);
+                if (u.C.Id == who.Def.Id) fell = v.Body.position;
+                u.C.Sheet.Hp = 0;
+                v.OnFall(walk.Walker.transform.position);
+            }
+            c.Battle.CheckEnd();
+            t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < 60f && c.Active) yield return null;
+            Assert.That(c.Active, Is.False, "the fight ended");
+            c.Truce(1e6, 0);   // (nobody takes it up again: the bodies are what is tested here)
+            Assert.That(Core.Npc.Deaths.Is(g, id), Is.True, $"{id} is dead");
+            t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < 30f && !dead.Still(id)) yield return null;
+            var body = dead.Of(id);
+            Assert.That(body, Is.Not.Null, "they lie there");
+            Assert.That(dead.Still(id), Is.True, "their fall is over");
+            var hips = body.GetComponentInChildren<Animator>().GetBoneTransform(HumanBodyBones.Hips);
+            fell += WorldOrigin.Since(stamp);
+            Assert.That(FlatTo(hips.position, fell), Is.LessThan(2.5f), "where they fell (m off)");
+            Assert.That(UnityEngine.AI.NavMesh.SamplePosition(fell, out var ground, 0.3f, UnityEngine.AI.NavMesh.AllAreas), Is.True, "the ground there is walked on: nothing is cut out of it");
+            Assert.That(hips.position.y - ground.position.y, Is.LessThan(0.6f), "on the ground (hips over it, m)");
+            Assert.That(body.GetComponentsInChildren<Collider>().Where(x => x.enabled), Is.Empty, "nothing solid, and nothing for a finger");
+            Assert.That(body.GetComponentsInChildren<Rigidbody>().Where(x => !x.isKinematic), Is.Empty, "no physics");
+            Assert.That(body.GetComponentsInChildren<MonoBehaviour>().Where(x => x.enabled), Is.Empty, "nothing of theirs runs");
+            Assert.That(body.GetComponentInChildren<UnityEngine.AI.NavMeshAgent>(), Is.Null, "no agent"); Assert.That(body.GetComponentInChildren<UnityEngine.AI.NavMeshObstacle>(), Is.Null, "nothing cut out of the ground");
+            Assert.That(body.GetComponentInChildren<Animator>().enabled, Is.False, "no motion");
+            Assert.That(walk.People.StandingPeople.Where(p => p.Id == id), Is.Empty, "none of the town's people");
+            // still, to the bone
+            var bones = body.GetComponentsInChildren<Transform>(); var was = bones.Select(b => b.localRotation).ToList(); var at = hips.position; stamp = WorldOrigin.Stamp;
+            // (the player beside them, and the picture)
+            var side = at + (walk.Walker.transform.position - at).normalized * 2.5f;
+            if (UnityEngine.AI.NavMesh.SamplePosition(side, out var hit, 2f, UnityEngine.AI.NavMesh.AllAreas)) walk.Walker.Agent.Warp(hit.position);
+            walk.Rig.View(walk.Rig.Yaw, 45f, 9f);
+            yield return Wait(2f);
+            yield return ScreenshotTests.Capture("fight_dead", 1600, 720);
+            Assert.That(body != null, Is.True, "there while the player is");
+            Assert.That(Enumerable.Range(0, bones.Length).Max(i => bones[i] == null ? 0f : Quaternion.Angle(was[i], bones[i].localRotation)), Is.LessThan(0.1f), "a body lies still (a bone's turn, °)");
+            Assert.That((hips.position - at - WorldOrigin.Since(stamp)).magnitude, Is.LessThan(0.005f), "and where it is (m)");
+            // one whose death was never shown
+            var other = them[1];
+            if (other != null && !other.Inside && other.gameObject.activeInHierarchy && !Core.Npc.Deaths.Is(g, other.Id))
+            {
+                var second = other.Id;
+                Core.Npc.Deaths.Fell(g, other.Def.Id, other.Id, other.Map?.Id); dead.Lay(other);
+                t0 = Time.realtimeSinceStartup;
+                while (Time.realtimeSinceStartup - t0 < 40f && dead.Of(second) != null && !dead.Still(second)) yield return null;
+                var lies = dead.Of(second);
+                if (lies != null)
+                {
+                    var low = lies.GetComponentInChildren<Animator>().GetBoneTransform(HumanBodyBones.Hips).position;
+                    Assert.That(Physics.Raycast(low + Vector3.up * 0.1f, Vector3.down, out var under, 3f, ~0, QueryTriggerInteraction.Ignore) && under.distance < 0.7f, Is.True, "nobody dead is left standing");
+                }
+            }
+            // some way off, the player finds them where they were
+            yield return Off(walk, () => hips.position, 30f);
+            yield return Wait(2f);
+            Assert.That(Core.World.Here.Map(g), Is.EqualTo(map)); Assert.That(dead.Of(id), Is.Not.Null, "30 m off they still lie there");
+            var there = WorldOrigin.ToWorld(hips.position);
+            yield return Off(walk, () => WorldOrigin.ToUnity(there), (float)Core.Npc.Deaths.Far + 15f);
+            t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < 5f && dead.Of(id) != null) yield return null;
+            Assert.That(dead.Of(id), Is.Null, "gone once the player is far off"); Assert.That(body == null, Is.True, "and out of the world");
+            if (UnityEngine.AI.NavMesh.SamplePosition(WorldOrigin.ToUnity(there), out hit, 3f, UnityEngine.AI.NavMesh.AllAreas)) walk.Walker.Agent.Warp(hit.position);
+            t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < 6f)
+            {
+                Assert.That(walk.People.StandingPeople.Where(p => p.Id == id && p.gameObject.activeInHierarchy), Is.Empty, $"{id} stands again");
+                yield return null;
+            }
+        }
+
+        /// <summary>The player set down further and further from a place, over ground that is walked on, until they are so far off it.</summary>
+        private static IEnumerator Off(Walkabout walk, System.Func<Vector3> from, float far)
+        {
+            for (var n = 0; n < 12 && FlatTo(walk.Walker.transform.position, from()) < far; n++)
+            {
+                var here = walk.Walker.transform.position; var best = here;
+                for (var k = 0; k < 16; k++)
+                    if (UnityEngine.AI.NavMesh.SamplePosition(here + Quaternion.Euler(0f, k * 22.5f, 0f) * Vector3.forward * 20f, out var h, 4f, UnityEngine.AI.NavMesh.AllAreas) && FlatTo(h.position, from()) > FlatTo(best, from())) best = h.position;
+                walk.Walker.Agent.Warp(best);
+                yield return Wait(1f);
+                for (var t = Time.realtimeSinceStartup; Time.realtimeSinceStartup - t < 30f && !walk.Nav.Settled;) yield return null;
+            }
+            Assert.That(FlatTo(walk.Walker.transform.position, from()), Is.GreaterThanOrEqualTo(far), "so far off (m)");
+        }
+
+        /// <summary>Enemies near are crept past until one of them notices (ruled 2026-12-22: they fell on the player whatever they had made of
+        /// them, so nobody could be crept past but the sleeping). Shale's raiders turn on a player who crouches at night too far off to be
+        /// made out: no fight in six seconds, and the radial over one of them has the first blow in it and no talk. One of them notices:
+        /// the fight begins by itself, the others caught unaware.</summary>
+        [UnityTest, Timeout(1200000)]
+        public IEnumerator EnemiesAreCreptPastTillOneNotices()
+        {
+            Bootstrap boot = null;
+            yield return BootTests.Boot(b => boot = b);
+            var walk = boot.Walkabout;
+            yield return BootTests.TownSettled(() => walk.Townsfolk, "the town's people");
+            var g = walk.Game; var c = walk.Combat;
+            var ids = new[] { "npc_rd_t1", "npc_rd_t2", "npc_rd_t3", "npc_rd_t4" };
+            foreach (var id in ids) g.Npcs[id] = new SecondFace.Core.State.NpcSave { Hp = 1 };
+            boot.Stage.Clock.SetHour(23.5);
+            boot.Stage.Sky.Apply();
+            g.SetFlag("tribute_day", true);
+            walk.Settle();
+            List<Townsperson> Raiders() => walk.People.StandingPeople.Where(p => p != null && p.Def != null && ids.Contains(p.Def.Id) && !p.Inside).ToList();
+            var t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < 60f && (Raiders().Count < ids.Length || walk.People.Settling)) { PartyTests.Quiet(walk); yield return null; }
+            var them = Raiders();
+            Assert.That(them.Count, Is.GreaterThan(1), "the raiders came");
+            foreach (var p in them) { p.Held = true; if (p.Agent != null && p.Agent.enabled && p.Agent.isOnNavMesh) p.Agent.ResetPath(); }
+            // (farther off than anybody makes out a crouched body under a lamp, and within a fight's reach)
+            float Off(Vector3 at) => them.Min(p => Vector3.Distance(p.transform.position, at));
+            var mid = them.Aggregate(Vector3.zero, (sum, p) => sum + p.transform.position) / them.Count; Vector3? spot = null;
+            for (var k = 0; k < 72 && spot == null; k++)
+                if (UnityEngine.AI.NavMesh.SamplePosition(mid + Quaternion.Euler(0f, k * 15f, 0f) * Vector3.forward * (18f + k / 24 * 3f), out var hit, 3f, UnityEngine.AI.NavMesh.AllAreas) && Off(hit.position) is > 16f and < 26f) spot = hit.position;
+            Assert.That(spot, Is.Not.Null, "somewhere to crouch");
+            walk.Walker.Agent.Warp(spot.Value);
+            walk.ToggleSneak();
+            Assert.That(walk.Walker.Sneaking, Is.True, "in a sneak");
+            // (whatever was said on their coming is over)
+            t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < 7f) { if (walk.Conversation != null && walk.Conversation.IsOpen) { PartyTests.Quiet(walk); t0 = Time.realtimeSinceStartup; } yield return null; }
+            walk.Watch.Calm();
+            g.SetFlag("tribute_fight", true);
+            walk.Settle();
+            Assert.That(them.Count(p => Combat.Hostile(g, p) && Vector3.Distance(p.transform.position, walk.Walker.transform.position) < c.Reach), Is.GreaterThan(1), "enemies within a fight's reach (else this proves nothing)");
+            t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < 6f)
+            {
+                Assert.That(c.Active, Is.False, $"no fight while nobody has noticed (the most aware: {them.Max(p => p.Awareness):0.00})");
+                yield return null;
+            }
+            var ring = walk.Verbs(them[0].GetComponent<Interactable>()).Select(v => v.Id).ToList();
+            Assert.That(ring, Does.Contain("attack"), "the first blow is the player's"); Assert.That(ring, Does.Not.Contain("talk"));
+            // one of them notices
+            t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < 30f && !(c.Active && c.Battle != null)) { them[0].Awareness = SecondFace.Core.World.Stealth.Max; yield return null; }
+            Assert.That(c.Active && c.Battle != null, Is.True, "one has noticed: a fight");
+            var units = c.Battle.Units.Where(u => u.Hostile).ToList();
+            Assert.That(units.First(u => u.C.Id == them[0].Def.Id).Surprised, Is.False, "who has noticed is not caught unaware");
+            Assert.That(units.Count(u => u.Surprised), Is.GreaterThan(0), "the others are");
+            c.Battle.Standoff();
+            t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < 60f && c.Active) yield return null;
+        }
+
         /// <summary>A truce the saved moment held holds after the load, for its remaining time only (ruled 2026-11-28): Shale's raiders'
         /// fight ends at once in a truce; some seconds into its quiet window the game is saved; that save loaded, the window ends where
         /// the saved one would have (its remaining time counted from the load, never a fresh two minutes), and no fight starts in it.

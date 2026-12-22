@@ -658,6 +658,10 @@ export const overpass: MapDef = {
       x: 29,
       y: 36
     },
+    track: {
+      x: 54,
+      y: 22
+    },
     pens: {
       x: 11,
       y: 26
@@ -869,7 +873,27 @@ export const overpass: MapDef = {
       def: "npc_rd_g3",
       x: 13,
       y: 21,
-      facing: 1
+      facing: 1,
+      schedule: [
+        {
+          from: 14,
+          to: 22,
+          spot: "fire_b",
+          activity: "idle"
+        },
+        {
+          from: 22,
+          to: 6,
+          spot: "track",
+          activity: "patrol"
+        },
+        {
+          from: 6,
+          to: 14,
+          spot: "tent_b",
+          activity: "sleep"
+        }
+      ]
     },
     {
       def: "npc_sq_26",
@@ -929,7 +953,27 @@ export const overpass: MapDef = {
       def: "npc_rd_g5",
       x: 13,
       y: 11,
-      facing: 2
+      facing: 2,
+      schedule: [
+        {
+          from: 14,
+          to: 22,
+          spot: "lookout_b",
+          activity: "patrol"
+        },
+        {
+          from: 22,
+          to: 6,
+          spot: "gate",
+          activity: "patrol"
+        },
+        {
+          from: 6,
+          to: 14,
+          spot: "tent_a",
+          activity: "sleep"
+        }
+      ]
     },
     {
       def: "npc_rd_g6",

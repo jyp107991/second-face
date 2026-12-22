@@ -71,32 +71,65 @@ namespace SecondFace.Tests
         {
             LogAssert.ignoreFailingMessages = true;
             _rows.Clear(); _log.Clear(); _list.Clear(); _logged.Clear(); _faults = _late = _fingers = _missed = 0; _watched = null;
-            _plan = StoryPlan.Read(File.ReadAllText(StoryPlan.PathOf(1))); _name = "loaded"; _at = "0 loaded among enemies"; _t0 = Now;
+            _plan = StoryPlan.Read(File.ReadAllText(StoryPlan.PathOf(1))); _name = "loaded"; _at = "0 loaded among enemies"; _t0 = Time.realtimeSinceStartup;
             Application.logMessageReceived += Logged;
             yield return Boot();
-            var n = _deed = _plan.Deeds.FindIndex(d => d.Kind == Beat.Step && d.Map == "overpass" && d.Id == "gate");
-            _core = _plan.Until(n, _layout); _core.Mirror = true;   // (nobody has fallen)
-            Assert.That(_core.To("overpass") && _core.Do(_plan.Deeds[n]), Is.True, "the plan");
-            Assert.That(_core.Enemies(), Is.Not.Empty, "enemies there");
-            var fights = 0;
+            int fights = 0, night = 0;
             for (var k = 0; k < 6; k++)
             {
-                _at = $"{k} loaded among enemies";
-                _boot.Session.Write(Slot, StoryPlan.Copy(_core.G), new SaveMeta { Label = "Story", LocationId = _core.G.LocationId, LocationName = _core.G.LocationId, Minutes = _core.G.Minutes });
-                Assert.That(_boot.Load(Slot), Is.True, "loaded");
-                yield return Down();
-                var them = _core.Enemies().Select(p => p.Id ?? p.Def).ToList();
-                // (among them, if the way in is not)
-                if (!Asks && Walk.People.StandingPeople.FirstOrDefault(p => them.Contains(p.Id)) is { } one) yield return Reach(() => one != null ? one.transform.position : (Vector3?)null, one.Id, 8f, () => Asks);
-                yield return Until(() => Walk.Combat != null && Walk.Combat.Active, 10f);
-                if (Walk.Combat == null || !Walk.Combat.Active) continue;
-                fights++;
+                var dark = k % 2 == 0; _at = $"{k} loaded among enemies {(dark ? "at night" : "at noon")}";
+                _core = Camp(dark ? (double?)null : 12);
+                Assert.That(_core.Enemies(), Is.Not.Empty, "enemies there");
+                yield return Among();
+                if (!Met) continue;
+                fights++; if (dark) night++;
                 yield return Wait(4f);
             }
-            _log.Add($"{fights} fights in 6 loads"); Write();
+            _log.Add($"{fights} fights in 6 loads, {night} of them at night"); Write();
             Debug.Log("StoryPlayTests: " + _log[^1]);
-            Assert.That(fights, Is.GreaterThan(2), "fights on after a load");
+            Assert.That(fights, Is.GreaterThan(2), "fights on after a load"); Assert.That(night, Is.GreaterThan(0), "the night's watch falls on whoever comes in by the road");
             Assert.That(_logged.Where(LostBodies.Says), Is.Empty, string.Join("\n", _rows));
+        }
+
+        /// <summary>The story where a whole camp has just turned on the player and nobody has fallen: at the hour it comes there (past
+        /// midnight: two on watch by the ways in, the yard's own about, the rest in their tents), or at another.</summary>
+        private StoryWalk Camp(double? hour = null)
+        {
+            var plan = StoryPlan.Read(File.ReadAllText(StoryPlan.PathOf(1)));
+            var n = plan.Deeds.FindIndex(d => d.Kind == Beat.Step && d.Map == "overpass" && d.Id == "gate");
+            var w = plan.Until(n, _layout); w.Mirror = true;
+            Assert.That(w.To("overpass") && w.Do(plan.Deeds[n]), Is.True, "the plan");
+            if (hour is { } h) { w.G.Minutes = Math.Floor(w.G.Minutes / 1440) * 1440 + 1440 + h * 60; StoryWalk.Arm(w.G); }
+            return w;
+        }
+
+        private bool Met => Walk.Combat != null && Walk.Combat.Active;
+
+        /// <summary>The story as it stands, its enemies about the player, saved and loaded; up to the fight that comes of it, or till none has.</summary>
+        private IEnumerator Among()
+        {
+            _boot.Session.Write(Slot, StoryPlan.Copy(_core.G), new SaveMeta { Label = "Story", LocationId = _core.G.LocationId, LocationName = _core.G.LocationId, Minutes = _core.G.Minutes });
+            Assert.That(_boot.Load(Slot), Is.True, "loaded");
+            yield return Down();
+            var them = _core.Enemies().Select(p => p.Id ?? p.Def).ToList();
+            // (among them, if the way in is not)
+            if (!Asks && Walk.People.StandingPeople.FirstOrDefault(p => them.Contains(p.Id) && !p.Inside) is { } one) yield return Reach(() => one != null ? one.transform.position : (Vector3?)null, one.Id, 8f, () => Asks);
+            // (whatever opens first is answered, as a player would)
+            for (var t = Now; Now - t < 15f && !Met;) if (Asks) yield return Attend(); else yield return null;
+            _log.Add($"{_at}: {(Met ? "a fight with " + string.Join(", ", Walk.Combat.Enemies) : "no fight")} ({State()}; {Walk.People.StandingPeople.Count(p => them.Contains(p.Id) && !p.Inside)} of {them.Count} about)");
+        }
+
+        /// <summary>Two of the ten stretches begin with a game loaded at night at the gate of a camp of enemies: its watch falls on the
+        /// player, and the stretch's own beginning is then loaded out of the fight.</summary>
+        private static bool ByNight(int story, int which) => (story, which) is (1, 1) or (2, 2);
+
+        private IEnumerator Night()
+        {
+            var own = _core; _core = Camp(); _at = "loaded among enemies at night";
+            yield return Guarded(Among(), _at, 600f);
+            if (!Met) Row(true, "fight", "a camp of enemies at night", "the watch falls on the player", _failed ? "given up" : State());
+            else { yield return Wait(4f); yield return Shot("by_night"); }
+            _core = own; _at = "the app"; _given.Clear();
         }
 
         /// <summary>How long a stretch may take (minutes; SF_STORY_MINUTES): what is left then is said and not played. Several are played in one
@@ -123,7 +156,24 @@ namespace SecondFace.Tests
         private readonly List<string> _rows = new(), _log = new(), _list = new();
         private readonly HashSet<string> _logged = new();
 
-        private static float Now => Time.realtimeSinceStartup;
+        /// <summary>The time a part of the play is reckoned by (s): of a frame in which everything stood still no more than <see cref="Stood"/>.
+        /// (A runner once stood four hundred seconds in one frame of a capture: the talk it was of was given up, and the capture.)</summary>
+        private static float Now
+        {
+            get
+            {
+                var real = Time.realtimeSinceStartup; var frame = Time.frameCount;
+                if (frame != _frame)
+                {
+                    if (frame == _frame + 1 && real - _frameAt > Stood) _stood += real - _frameAt - Stood;
+                    _frame = frame; _frameAt = real;
+                }
+                return real - _stood;
+            }
+        }
+        private const float Stood = 5f;
+        private static float _stood, _frameAt;
+        private static int _frame = -10;
         private static IEnumerator Wait(float seconds) { var t = Now; while (Now - t < seconds) yield return null; }
         private static IEnumerator Until(Func<bool> so, float seconds) { var t = Now; while (Now - t < seconds && !so()) yield return null; }
         private static float Flat(Vector3 a, Vector3 b) { a.y = 0f; b.y = 0f; return Vector3.Distance(a, b); }
@@ -134,21 +184,22 @@ namespace SecondFace.Tests
             _rows.Clear(); _log.Clear(); _list.Clear(); _logged.Clear(); _faults = _late = _fingers = _missed = 0; _watched = null;   // (one object plays them all)
             _plan = StoryPlan.Read(File.ReadAllText(StoryPlan.PathOf(story)));
             if (which >= _plan.Stretches.Count) { Assert.Ignore("the story has no such stretch"); yield break; }
-            _name = (story == 1 ? "" : story + "_") + _plan.Stretches[which].Name; _t0 = Now; _left = Left();
+            _name = (story == 1 ? "" : story + "_") + _plan.Stretches[which].Name; _t0 = Time.realtimeSinceStartup; _left = Left(); var stood = _stood;
             if (_left < 10f) { Assert.Inconclusive($"no time left in this job for stretch {_name}: to be played in another"); yield break; }
             var from = _plan.Stretches[which].From; var to = which + 1 < _plan.Stretches.Count ? _plan.Stretches[which + 1].From : _plan.Deeds.Count;
             Application.logMessageReceived += Logged;
             _at = "the app";
             yield return Boot();
-            _core = _plan.Until(from, _layout); _core.Mirror = true;
+            _core = _plan.Until(from, _layout); _core.Mirror = true; StoryWalk.Arm(_core.G); _given.Clear(); _early.Clear();
             foreach (var b in _core.Broken) Row(true, "plan", b, "", "");
+            if (ByNight(story, which)) yield return Night();
             yield return Resume("the stretch's beginning");
             yield return Shot("begins");
             var n = from;
             for (; n < to && !_core.Finished; n++)
             {
                 _deed = n;
-                if (Now - _t0 > Budget * 60f) { Row(true, "time", $"deeds {n} to {to - 1}", "played", $"not come to in {Budget:0} minutes"); break; }
+                if (Time.realtimeSinceStartup - _t0 > Budget * 60f) { Row(true, "time", $"deeds {n} to {to - 1}", "played", $"not come to in {Budget:0} minutes"); break; }
                 _at = $"{n} {_plan.Deeds[n]}"; _deedAt = Now;
                 yield return Deed(_plan.Deeds[n]);
                 Write();
@@ -158,7 +209,7 @@ namespace SecondFace.Tests
             foreach (var b in _core.Broken) Row(true, "talk", b, "a way out", "none");
             if (_late > 0) Row(false, "fight", "holes in the walk", "cut and filled in time", _late + " late on this machine (StoryErrors)");
             Row(false, "finger", "in all", "", $"{_missed} of {_fingers} not on what was gone to");
-            _log.Add($"{_name}: deeds {from} to {n - 1} of {_plan.Deeds.Count} in {(Now - _t0) / 60:0.0} min; {_faults} faults");
+            _log.Add($"{_name}: deeds {from} to {n - 1} of {_plan.Deeds.Count} in {(Time.realtimeSinceStartup - _t0) / 60:0.0} min ({(_stood - stood) / 60:0.0} of it in frames that stood still); {_faults} faults");
             Write();
             Debug.Log("StoryPlayTests: " + _log[^1]);
             Assert.That(_faults, Is.Zero, $"{_faults} differences between the story and the game (test-results/story_{_name}.csv):\n" + string.Join("\n", _list.Take(60)));
@@ -279,7 +330,10 @@ namespace SecondFace.Tests
             yield return Guarded(Quiet(), what + ": quiet");
             if (Here.Map(G) != map)
             {
-                // (a save keeps the spot; one made in Core has none, and is set down at the place's own spawn)
+                // (a save keeps the spot; one made in Core has none, and is set down at the place's own spawn: what is trodden and met there is
+                // no part of the story, which stands on another of the place's maps)
+                foreach (var f in _fired) Row(false, "trigger", f.Map + "." + f.Id, "", "stood on at the place's own spawn, before the story's map");
+                _heard.Clear(); _fired.Clear(); Align();
                 Walk.Move(new GotoOrder { Location = map });
                 yield return Guarded(Down(), what + ": set down on " + map, 420f);
                 yield return Guarded(Quiet(), what + ": quiet");
@@ -329,8 +383,18 @@ namespace SecondFace.Tests
 
         // ---- a deed
 
+        /// <summary>Whether the same comes of a deed once the one it is done with is up: a word that is only to be had while they sleep is a fault of
+        /// the content's (the story written down knows no beds, so its own hour says nothing of it).</summary>
+        private bool Later(Beat b, double up)
+        {
+            var w = _plan.At(_layout, StoryPlan.Copy(_core.G)); w.G.Minutes += up;
+            return w.Do(b) && w.Beats.FindLast(x => x.Kind == b.Kind && x.Id == b.Id) is { } done
+                && b.Said.Where(x => b.Tree == null || !x.StartsWith(b.Tree + ".", StringComparison.Ordinal)).All(done.Said.Contains);   // (an answer with no name of its own goes by its place on the page, which changes)
+        }
+
         private IEnumerator Deed(Beat b)
         {
+            _trod.Clear();
             for (var n = 0; n < 24 && b.Map != null && b.Kind is not (Beat.Party or Beat.Read or Beat.Go) && Here.Map(_core.G) != b.Map; n++)
             {
                 var hop = _core.Toward(b.Map);
@@ -339,29 +403,42 @@ namespace SecondFace.Tests
                 if (_core.Finished) yield break;
                 yield return Enemies();
             }
-            // its time of day; and, for somebody the day has asleep or away then, the hour they are up
+            // its time of day; and, for somebody the day has asleep or away then, the hour they are up, or what the day is to bring
             yield return Let(_core.Off(b), "its time of day");
-            if (b.Kind == Beat.Talk && Registry.Maps[b.Map].Npcs?.Find(p => (p.Id ?? p.Def) == b.Id) is { } post && Registry.Npcs.TryGetValue(post.Def, out var def))
+            if (_core.Up(b) is > 0 and var up)
             {
-                var hour = _core.G.Minutes / 60 % 24; var up = 0d;
-                while (up < 24 && Routine.Hidden(Routine.Now(post, def, hour + up))) up += 0.5;
-                if (up > 0) Row(b.Minutes >= 0 && up > 3, "hour", b.Id, "about at " + hour.ToString("0.0"), up < 24 ? $"asleep or away for {up:0.0} h more" : "never about");
-                if (up < 24) yield return Let(up * 60, "somebody to be up");
+                Row(up >= 1440 || !Later(b, up), "hour", b.Id, "about at " + (_core.G.Minutes / 60 % 24).ToString("0.0"), up < 1440 ? $"asleep or away for {up / 60:0.0} h more" : "never about");
+                if (up < 1440) yield return Let(up, "somebody to be up");
             }
+            if (!(b.Kind == Beat.Step && Trod(b)) && _core.Due(b) is > 0 and var due) { Row(false, "hour", b.Map + " " + b.Id, "so already", $"the day brings it in {due / 60:0.0} h"); yield return Let(due, "what the day is to bring"); }
             if (StoryWalk.Lighten(_core.G)) Align();
-            if (b.Kind == Beat.Step && Trod(b)) { Row(false, "trigger", b.Map + "." + b.Id, "", "walked into on the way there"); yield break; }
+            if (b.Kind == Beat.Step && Trod(b))
+            {
+                // (over the line before its time, there was less to say there: what is left is said with whoever stands there)
+                var left = b.Then.Find(t => t.Tree != null && t.Said.Count > 0 && !_given.Contains(t.Tree + " " + t.Said[^1]));
+                var instead = left != null ? _core.Instead(b, left) : null;
+                Row(false, "trigger", b.Map + "." + b.Id, "", "walked into on the way there" + (left == null ? "" : instead == null ? "; what was to be said there was not, and nobody there has it" : "; what is left to say, with " + instead.Id));
+                if (instead == null) yield break;
+                b = instead;
+            }
             yield return Both(b.ToString(), (w, heard) => w.Do(heard == null ? b : As(b, heard)), Act(b), b);
             yield return Enemies();
         }
 
-        /// <summary>A trigger that fires once and has (the way to a deed leads over it as often as not).</summary>
-        private bool Trod(Beat b) => _core.G.Flags.ContainsKey("trg." + b.Map + "." + b.Id) && Registry.Maps[b.Map].Triggers?.Find(t => t.Id == b.Id)?.Once != false;
+        /// <summary>A trigger that fired on the way to this deed, or fires once and has (the way to a deed leads over it as often as not).</summary>
+        private bool Trod(Beat b) => _trod.Contains(b.Map + "." + b.Id) || _core.G.Flags.ContainsKey("trg." + b.Map + "." + b.Id) && Registry.Maps[b.Map].Triggers?.Find(t => t.Id == b.Id)?.Once != false;
+
+        /// <summary>The triggers trodden since the deed was set out to; the answers given in the stretch so far (their conversation, their name).</summary>
+        private readonly HashSet<string> _trod = new(), _given = new();
+        /// <summary>What came about in the stretch because its ground was walked on: the triggers and the conversations they brought. The story may
+        /// have the same later, as a deed of its own (a place walked through at another hour than the plan's).</summary>
+        private readonly HashSet<string> _early = new();
 
         /// <summary>The story has whoever turns on the player fall at once; in the game a fight is with those who are near, and it can end
         /// with some of them away or never come to. They are gone to and fought, as a player would.</summary>
         private IEnumerator Enemies()
         {
-            for (var n = 0; n < 8 && !_core.Finished && !(Now - _t0 > Budget * 60f); n++)
+            for (var n = 0; n < 8 && !_core.Finished && !(Time.realtimeSinceStartup - _t0 > Budget * 60f); n++)
             {
                 var them = _core.Enemies();
                 if (them.Count == 0) yield break;
@@ -420,6 +497,7 @@ namespace SecondFace.Tests
                 var up = _core.GaveUp(); var without = _plan.At(_layout, StoryPlan.Copy(_core.G));
                 if (up.Count > 0) without.Falls(up);
                 ahead = _plan.At(_layout, StoryPlan.Copy(without.G));
+                if (deed != null && (deed.Kind == Beat.Step ? _early.Contains(deed.Map + "." + deed.Id) : deed.Tree != null && _early.Contains(deed.Tree))) { Row(false, "plan", what, "", "came about earlier, when its ground was walked on"); yield break; }
                 if (up.Count == 0 || !core(ahead, null)) { Row(true, "plan", what, "can be done", "cannot, as things stand"); yield break; }
                 Row(true, "fight", string.Join(" ", up), "out of the fight is enough", "the story waits for their deaths: " + what);
                 _core.Falls(up); Align();
@@ -433,7 +511,10 @@ namespace SecondFace.Tests
 
             // the same in Core, as it went
             var own = deed is { Kind: Beat.Step } ? deed : null; var before = _core.Beats.Count;
-            var ways = _fired.Where(f => !(own != null && f.Map == own.Map && f.Id == own.Id)).ToList(); var first = ways.Where(f => !f.After).ToList();
+            // (walked into on the way: before the deed was begun, or on the last steps to what it is done with, nothing having been said yet)
+            var here = Here.Map(_core.G); var its = own != null ? _fired.FindIndex(f => f.Map == own.Map && f.Id == own.Id) : -1;
+            bool Before((string Map, string Id, bool After, int Heard) f) => !f.After || f.Heard == 0 && f.Map == here && (own == null || _fired.IndexOf(f) < its);
+            var ways = _fired.Where(f => !(own != null && f.Map == own.Map && f.Id == own.Id)).ToList(); var first = ways.Where(Before).ToList();
             // (each with what was heard till the next, and what has not come up yet)
             var heard = new List<Beat>(); var upto = 0;
             for (var n = 0; n < first.Count; n++)
@@ -449,7 +530,7 @@ namespace SecondFace.Tests
             // (what a trigger on the way brought about already is not done again: whoever was to be talked to came to the player)
             var had = deed != null && deed.Tree != null && first.Count > 0 && _heard.Any(h => h.Tree == deed.Tree) && !heard.Any(h => h.Tree == deed.Tree);
             if (!_core.Finished) { if (core(_core, heard)) heard = _core.Unheard.ToList(); else Row(!had, "plan", what, "done", had ? "came about on the way there" : "cannot be done after what came on the way"); }
-            foreach (var f in ways.Where(f => f.After)) heard = Trodden(f.Map, f.Id, heard);
+            foreach (var f in ways.Where(f => !Before(f))) heard = Trodden(f.Map, f.Id, heard);
             Fought(heard);
             // (conversations: those the story had and the game had not, and the other way about)
             var told = _core.Beats.Skip(before).SelectMany(b => b.Then.Prepend(b)).Where(b => b.Tree != null).Select(b => b.Tree).ToList();
@@ -488,6 +569,8 @@ namespace SecondFace.Tests
             if (_core.Finished) return heard;
             if (Here.Map(_core.G) != map || !_core.Do(new Beat { Kind = Beat.Step, Map = map, Id = id, Then = heard })) { Row(true, "trigger", map + "." + id, "not as things stand", "fired"); return heard; }
             Row(false, "trigger", map + "." + id, "", "walked into on the way");
+            _trod.Add(map + "." + id); _early.Add(map + "." + id);
+            foreach (var h in heard) if (h.Tree != null && !_core.Unheard.Contains(h)) _early.Add(h.Tree);
             return _core.Unheard.ToList();
         }
 
@@ -501,7 +584,8 @@ namespace SecondFace.Tests
             foreach (var x in g.World.Knowledge) f["knows " + x] = "yes";
             foreach (var q in g.World.Quests) { f["quest " + q.Key] = q.Value.Stage + "." + q.Value.Status; foreach (var d in q.Value.Done) f["quest step " + q.Key + "." + d] = "yes"; }
             foreach (var p in g.World.Party) f["travels along " + p] = "yes";
-            foreach (var i in g.Pc.Inventory.Items.Concat(g.Pc.Inventory.Equipped.Values.Where(i => i != null)).GroupBy(i => i.Def)) f["carries " + i.Key] = i.Sum(x => x.Qty).ToString();
+            // (rounds go in fights, and the story's are as good as won)
+            foreach (var i in g.Pc.Inventory.Items.Concat(g.Pc.Inventory.Equipped.Values.Where(i => i != null)).GroupBy(i => i.Def).Where(i => Core.Inventory.Items.Def(i.Key).Ammo == null)) f["carries " + i.Key] = i.Sum(x => x.Qty).ToString();
             foreach (var n in g.Npcs) if (n.Value.Dead == true) f["dead " + n.Key] = "yes";
             return f;
         }
@@ -587,10 +671,12 @@ namespace SecondFace.Tests
         {
             yield return Quiet(0.3f);
             _acted = true;
+            // (they came to the player meanwhile, said their piece and went)
+            if (who == null) { Row(!_heard.Any(h => h.Tree == b.Tree), "person", $"{b.Map} {b.Id}", "stays", "left before they were spoken to"); yield break; }
             var heard = _heard.Count;
             Finger(who.GetComponent<Interactable>(), $"{b.Map} {b.Id}");
             Walk.StartCoroutine(Walk.Respond(who.GetComponent<Interactable>(), "talk"));
-            yield return Until(() => Asks, 25f);
+            yield return Until(() => Asks, 40f);
             if (!Asks) { Row(true, "talk", $"{b.Map} {b.Id} {b.Tree}", "opens", $"did not ({State()})"); yield break; }
             yield return Attend();
             if (_heard.Count > heard && _heard[heard].Tree != b.Tree) Row(false, "talk", b.Id, b.Tree, _heard[heard].Tree);
@@ -644,9 +730,37 @@ namespace SecondFace.Tests
             var marker = Post(b.Map, "trigger", b.Id);
             if (marker == null) { Row(true, "trigger", $"{b.Map}.{b.Id}", "is in the place", "is not"); yield break; }
             bool Fired() => _fired.Any(f => f.Map == b.Map && f.Id == b.Id);
-            if (!Fired()) yield return Reach(() => marker != null ? marker.transform.position : (Vector3?)null, b.Id, Mathf.Max(0.6f, Mathf.Min(marker.Size.x, marker.Size.y) * 0.4f), Fired);
+            Vector3? There() => marker != null ? marker.transform.position : (Vector3?)null;
+            if (!Fired()) { yield return Near(There, b.Id, Others(marker)); yield return Afoot(There, b.Id, Mathf.Max(0.6f, Mathf.Min(marker.Size.x, marker.Size.y) * 0.4f), Fired); }
             _acted = true;
             yield return Until(() => Fired() || Asks, 6f);
+        }
+
+        /// <summary>The other triggers of a trigger's map that would go off now: one crossed before it may end what it waits for (a gate come to
+        /// from within, over the ground that says one is inside), so the way to it is taken from a side none of them lies on. Not those it stands
+        /// upon itself.</summary>
+        private List<PlaceMarker> Others(PlaceMarker one)
+        {
+            var map = Here.Map(G); var all = new List<PlaceMarker>();
+            if (!Registry.Maps.TryGetValue(map, out var def) || def.Triggers == null) return all;
+            foreach (var t in def.Triggers)
+                if (t.Id != one.Id && !(t.Once != false && G.Flags.ContainsKey($"trg.{map}.{t.Id}")) && (t.If == null || Logic.Test(t.If, G)) && Post(map, "trigger", t.Id) is { } m && !On(m, one.transform.position)) all.Add(m);
+            return all;
+        }
+
+        /// <summary>Upon a trigger, as the game has it (Triggers).</summary>
+        private static bool On(PlaceMarker m, Vector3 at)
+        {
+            var p = m.transform.InverseTransformPoint(at);
+            return Mathf.Abs(p.x) <= m.Size.x * 0.5f + 0.3f && Mathf.Abs(p.z) <= m.Size.y * 0.5f + 0.3f && Mathf.Abs(p.y) < 6f;
+        }
+
+        private static bool Over(PlaceMarker m, Vector3[] way)
+        {
+            for (var i = 1; i < way.Length; i++)
+                for (float d = 0f, l = Vector3.Distance(way[i - 1], way[i]); d <= l; d += 0.5f)
+                    if (On(m, Vector3.MoveTowards(way[i - 1], way[i], d))) return true;
+            return false;
         }
 
         /// <summary>A place's marker of a map, as the builder set it.</summary>
@@ -678,17 +792,22 @@ namespace SecondFace.Tests
                 G.RngState = seed;
             }
             var seen = _core.G.Flags.ContainsKey("visited_" + hop.Map);
-            yield return Both(what, (w, heard) => { w.Heard = heard; w.Go(hop, seed); return true; }, hop.Exit != null ? Through(hop, from) : Travel(hop));
+            yield return Both(what, (w, heard) => { w.Heard = heard; w.Go(hop, seed); return true; }, hop.Exit != null ? Through(hop, from) : Travel(hop, seed));
             if (!seen && !_core.Finished && !_failed) yield return Shot($"{Number}_place");
         }
 
-        private IEnumerator Travel(StoryWalk.Hop hop)
+        private IEnumerator Travel(StoryWalk.Hop hop, uint seed)
         {
             var here = Walk.Here()?.Id;
             if (here != _core.G.LocationId) Row(false, "map", "the place the map reckons from", _core.G.LocationId, here);
             yield return Until(() => !Walk.Busy && !Walk.Laden, 10f);
             _acted = true;
+            // (at the minute and with the dice the journey was reckoned with: who is met on a road goes by the hour each part of it is come to, and
+            // on one of days a minute more met somebody the story had not; what they were is kept in the log, should the two still differ)
+            var clock = _boot.Stage.Clock; var set = $"{_at} | sets out {here} to {hop.Place} at {_core.G.Minutes:0.000}, the clock {clock.Minutes - _core.G.Minutes:0.000} on, dice {seed}{(G.RngState != seed ? $" (thrown since: {G.RngState})" : "")}";
+            clock.Minutes = _core.G.Minutes; G.RngState = seed;
             _boot.TravelTo(_core.G.LocationId, hop.Place);
+            _log.Add(set + (Journey.Stopped(G) is { } met ? $": stopped by {met.Encounter} from {met.LegFrom} to {met.LegTo} at {met.Along:0.000}, {G.Minutes:0.000}" : ""));
             yield return null;
             if (Walk.Placed) { Row(true, "way", $"{here} to {hop.Place} by the map", "sets out", $"did not (laden: {Walk.Laden}; {State()})"); yield break; }
             yield return Down();
@@ -706,11 +825,7 @@ namespace SecondFace.Tests
         private IEnumerator Through(StoryWalk.Hop hop, string from)
         {
             var area = PlaceExits.Of(Registry.Maps[from]).Find(a => a.Key == hop.Exit);
-            Vector3 On(string map, float x, float z)
-            {
-                var c = PlaceCells.For(map); var at = _boot.Stage.World.PlaceCentreWorld(_core.Holds(map)) + (c != null ? new Vector3(c.X, c.Y, c.Z) : Vector3.zero);
-                return WorldOrigin.ToUnity(at + new Vector3(x, 0.2f, z));
-            }
+            Vector3 On(string map, float x, float z) => Ground(map, x, z);
             Vector3? Gate() => On(from, area.X, area.Z);
             if (PlaceGates.Walked(area, _layout))
             {
@@ -754,50 +869,66 @@ namespace SecondFace.Tests
         }
 
         private IEnumerator Near(Func<Vector3> where, string what) => Near(() => (Vector3?)where(), what);
-        private IEnumerator Near(Func<Vector3?> where, string what)
+        private IEnumerator Near(Func<Vector3?> where, string what, List<PlaceMarker> not = null)
         {
             if (where() is not { } far || !Walk.Placed || Walk.Walker == null) yield break;
-            var from = Walk.Walker.transform.position;
+            var from = Walk.Walker.transform.position; var map = Here.Map(G);
             if (Flat(from, far) <= OnFoot + 4f && Mathf.Abs(from.y - far.y) < 3f) yield break;
-            // (the ground is only there round the walker: near it first, if it is that far)
+            // (the ground is only there round the walker: near it first, if it is that far; and not upon it: a way out would take them
+            // through then and there, unwalked, and they were set down before it once more)
             var inner = Walk.Nav.Size / 2f - Walk.Nav.Margin; var c = Walk.Nav.Area.center;
             if (Mathf.Abs(far.x - c.x) > inner || Mathf.Abs(far.z - c.z) > inner)
             {
-                yield return Put(far);
-                if (where() is not { } again) yield break;
+                var middle = Ground(map, 0f, 0f) - far; middle.y = 0f;
+                yield return Put(far + Vector3.ClampMagnitude(middle, OnFoot), false);
+                if (!Walk.Placed) { yield return Down(); yield break; }
+                if (where() is not { } again) { yield return Put(far); yield break; }
                 far = again;
             }
-            if (!NavMesh.SamplePosition(far, out var hit, 4f, NavMesh.AllAreas)) yield break;   // (said by the walk there)
+            if (!NavMesh.SamplePosition(far, out var hit, 4f, NavMesh.AllAreas)) { if (!Walk.Walker.enabled) yield return Put(far); yield break; }   // (said by the walk there)
+            // (on their own side of a line between two places)
+            var held = PlaceCells.For(map) == null ? _core.Holds(map) : null;
+            bool Side(Vector3 at) { var w = WorldOrigin.ToWorld(at); return held == null || _layout.PlaceAt(w.x, w.z) is not { } p || p.Id == held; }
             Vector3? best = null; var least = float.MaxValue; var path = new NavMeshPath();
             foreach (var r in new[] { OnFoot, 8f, 12f, 6f })
             {
                 for (var k = 0; k < 16; k++)
                 {
                     if (!NavMesh.SamplePosition(hit.position + Quaternion.Euler(0f, k * 22.5f, 0f) * Vector3.forward * r, out var q, 1.5f, NavMesh.AllAreas)) continue;
-                    if (!NavMesh.CalculatePath(q.position, hit.position, NavMesh.AllAreas, path) || path.status != NavMeshPathStatus.PathComplete) continue;
+                    if (!Side(q.position) || !NavMesh.CalculatePath(q.position, hit.position, NavMesh.AllAreas, path) || path.status != NavMeshPathStatus.PathComplete) continue;
                     var way = 0f; for (var i = 1; i < path.corners.Length; i++) way += Vector3.Distance(path.corners[i - 1], path.corners[i]);
                     // (the side the walker comes from, by a way not much longer than it looks)
-                    var cost = Mathf.Max(0f, way - r) * 4f + Flat(from, q.position) * 0.05f;
+                    var cost = Mathf.Max(0f, way - r) * 4f + Flat(from, q.position) * 0.05f + (not != null ? 1000f * not.Count(m => m != null && Over(m, path.corners)) : 0f);
                     if (way >= r - 2f && cost < least) { least = cost; best = q.position; }
                 }
-                if (best != null) break;
+                if (best != null && least < 1000f) break;
             }
             if (best is not { } spot) { Row(false, "reach", what, "ground to walk on ten metres off", "none with a way to it"); spot = hit.position; }
             yield return Put(spot);
         }
 
-        /// <summary>Sets the walker down somewhere in the place they are in.</summary>
-        private IEnumerator Put(Vector3 at)
+        /// <summary>A point of a map (its own metres) where it stands in the scene now.</summary>
+        private Vector3 Ground(string map, float x, float z)
+        {
+            var c = PlaceCells.For(map); var at = _boot.Stage.World.PlaceCentreWorld(_core.Holds(map)) + (c != null ? new Vector3(c.X, c.Y, c.Z) : Vector3.zero);
+            return WorldOrigin.ToUnity(at + new Vector3(x, 0.2f, z));
+        }
+
+        /// <summary>Sets the walker down somewhere in the place they are in; or (<paramref name="stand"/> not) only has the world and the
+        /// ground made about it, for a spot near by to be found on it.</summary>
+        private IEnumerator Put(Vector3 at, bool stand = true)
         {
             var agent = Walk.Walker.Agent; var world = WorldOrigin.ToWorld(at); var map = Here.Map(G);
             Walk.Walker.Steer(Vector3.zero, 0f);
             if (agent.isOnNavMesh) agent.ResetPath();
-            if (NavMesh.SamplePosition(at, out var hit, 2f, NavMesh.AllAreas) && agent.Warp(hit.position)) { }
+            if (stand && agent.enabled && NavMesh.SamplePosition(at, out var hit, 2f, NavMesh.AllAreas) && agent.Warp(hit.position)) { }
             else { Walk.Walker.enabled = agent.enabled = false; Walk.Walker.transform.position = at; }
             yield return _boot.Stage.WaitAround(at, null, 60f);
             // (the mesh is built round them where they are now; the world may have been drawn about them meanwhile)
             yield return Until(() => Walk.Nav.Settled, 60f);
-            if (agent != null && !agent.enabled) { Walk.Walker.transform.position = WorldOrigin.ToUnity(world); Walk.Walker.enabled = agent.enabled = true; }
+            if (agent != null && !agent.enabled) { Walk.Walker.transform.position = WorldOrigin.ToUnity(world); if (stand) Walk.Walker.enabled = agent.enabled = true; }
+            if (!stand) yield break;
+            Walk.Visit();   // (where they are is reckoned twice a second: now, not as it was before)
             if (!Walk.Placed || Here.Map(G) != map) { yield return Down(); yield break; }   // (taken on by a way they were set down in)
             yield return Until(() => Walk.Ready, 15f);
             if (!Walk.Ready) Row(true, "reach", "set down within the place", "ground to walk on", "none");
@@ -810,18 +941,26 @@ namespace SecondFace.Tests
         {
             if (done != null && done() || where() is not { } at) yield break;
             if (!NavMesh.SamplePosition(at, out var hit, 4f, NavMesh.AllAreas)) { Row(true, "reach", $"{Here.Map(G)} {what}", "ground to walk on by it", "none within 4 m"); yield break; }
-            var t = Now;
+            var t = Now; var seen = Now;
             while (Now - t < 60f)
             {
                 if (done != null && done()) yield break;
-                if (Asks) { var asked = Now; yield return Attend(); t += Now - asked; continue; }
+                if (Asks) { var asked = Now; yield return Attend(); t += Now - asked; seen = Now; continue; }
                 if (!Walk.Placed) yield break;   // (taken somewhere)
+                if (WorldOrigin.Pending) { yield return null; continue; }   // (the world has moved under them, its mesh comes the frame after)
                 if (where() is not { } now) yield break;
-                if (Flat(now, at) > 1f || !hit.hit) { at = now; if (!NavMesh.SamplePosition(at, out hit, 4f, NavMesh.AllAreas)) break; Walk.Walker.GoTo(hit.position); }
+                if (Flat(now, at) > 1f || !hit.hit)
+                {
+                    // (no ground there for a moment is no reason to give up: the mesh is being made anew)
+                    if (!NavMesh.SamplePosition(now, out var there, 4f, NavMesh.AllAreas)) { if (Now - seen > 2f) break; yield return null; continue; }
+                    at = now; hit = there; Walk.Walker.GoTo(hit.position);
+                }
+                seen = Now;
                 if (Flat(Walk.Walker.transform.position, hit.position) <= near) yield break;
                 if (Walk.Walker.Goal == null) Walk.Walker.GoTo(hit.position);
                 yield return null;
             }
+            if (where() is { } last && !NavMesh.SamplePosition(last, out _, 4f, NavMesh.AllAreas)) { Row(true, "reach", $"{Here.Map(G)} {what}", "ground to walk on by it", $"none within 4 m any more, after {Now - t:0} s"); yield break; }
             var path = new NavMeshPath(); NavMesh.CalculatePath(Walk.Walker.transform.position, hit.position, NavMesh.AllAreas, path);
             Row(true, "reach", $"{Here.Map(G)} {what}", "come to on foot", $"{Flat(Walk.Walker.transform.position, hit.position):0.0} m short of it after {Now - t:0} s (the way: {path.status})");
         }
@@ -854,15 +993,19 @@ namespace SecondFace.Tests
         private IEnumerator Quiet() => Quiet(1.6f);
         private IEnumerator Quiet(float calm)
         {
-            var since = Now; UIScreen top = null; var topAt = Now;
-            while (Now - since < calm)
+            // (so long, and so many frames: what is asked for opens a frame or two after, and where a frame takes a second that is a while)
+            var since = Now; UIScreen top = null; var topAt = Now; var frames = 0;
+            while (Now - since < calm || frames < 12)
             {
                 if (_boot.Credited is { IsOpen: true } || _boot.Title is { IsOpen: true } && !Walk.Begun) yield break;
-                if (Asks) { yield return Attend(); since = Now; continue; }
+                if (Asks) { yield return Attend(); since = Now; frames = 0; continue; }
+                frames++;
                 var over = _boot.UI != null ? _boot.UI.Top : null;
                 if (over != top) { top = over; topAt = Now; }
+                // (an answer that asks for the map has it opened: the player's to close)
+                if (over is MapScreen map) { Row(false, "screen", nameof(MapScreen), "", "opened, and closed again"); map.Close(); yield return null; continue; }
                 if (over != null && Walk.Placed && Now - topAt > 20f) { Row(true, "screen", over.GetType().Name, "goes by itself", "stays up"); over.Close(); }
-                if (over != null || Walk.Busy || !Walk.Placed || !Walk.Telling && !Walk.Ready || Walk.People != null && Walk.People.Settling) since = Now;
+                if (over != null || Walk.Busy || !Walk.Placed || !Walk.Telling && !Walk.Ready || Walk.People != null && Walk.People.Settling) { since = Now; frames = 0; }
                 yield return null;
             }
         }
@@ -894,7 +1037,7 @@ namespace SecondFace.Tests
                 // (on the road: round them, and on)
                 var next = tree == Journey.Question ? open.FirstOrDefault()?.Id : Next(open, lines, said);
                 if (next == null) { Row(true, "talk", tree, "a way on", $"none of {v.Options.Count} answers can be given"); panel.Close(); break; }
-                said.Add(next); heard.Said.Add(next); pages++;
+                said.Add(next); heard.Said.Add(next); _given.Add(tree + " " + next); pages++;
                 panel.Choose(next);
                 yield return null;
             }
@@ -941,7 +1084,9 @@ namespace SecondFace.Tests
         }
 
         /// <summary>A fight, the player's side under its allies' own judgement; the story has it won, so its foes are weak and the
-        /// player is not.</summary>
+        /// player is not: they have a great deal to lose and lose none of it. (It must not be more than they have: whoever is hurt draws
+        /// fire by how much of them is left, and one with a hundred times their all drew none, so nobody shot at them and the fight was
+        /// called off.)</summary>
         private IEnumerator Fight()
         {
             var c = Walk.Combat; var pit = c.Bout != null; var t = Now; var forced = false; _fightAt = Now;
@@ -949,10 +1094,17 @@ namespace SecondFace.Tests
             var was = G.Npcs.ToDictionary(n => n.Key, n => JsonConvert.SerializeObject(n.Value));
             _log.Add($"{_at} | a fight with {string.Join(", ", them)}");
             IEnumerator Turn() { yield return c.PlayerTurnByAi(); turning = false; }
+            StoryWalk.Arm(G);
+            var stout = new Modifier("derived:maxHp", 1000);
             while (c.Active && Now - t < 420f)
             {
                 foreach (var u in c.Battle.Units)
-                    if (!u.Hostile) u.C.Sheet.Hp = Math.Max(u.C.Sheet.Hp, u.C.IsPlayer ? 9999 : Sheet.Derived(u.C.Sheet).MaxHp);
+                    if (!u.Hostile)
+                    {
+                        var s = u.C.Sheet;
+                        if (u.C.IsPlayer && !(s.FactionMods ??= new List<Modifier>()).Contains(stout)) s.FactionMods.Add(stout);
+                        s.Hp = Math.Max(s.Hp, Sheet.Derived(s).MaxHp);
+                    }
                     else if (u.Alive) { if (Now - t > 150f) { u.C.Sheet.Hp = 0; forced = true; } else u.C.Sheet.Hp = Math.Min(u.C.Sheet.Hp, 1); }
                 foreach (var id in c.Enemies) if (!them.Contains(id)) them.Add(id);
                 if (!shot && c.HudUp) { shot = true; yield return Shot($"{Number}_fight"); }
@@ -962,6 +1114,7 @@ namespace SecondFace.Tests
             }
             if (forced) Row(false, "fight", string.Join(" ", them), "won", $"ended by the test after two and a half minutes ({Now - t:0} s in all)");
             if (c.Active) { Row(true, "fight", string.Join(" ", them), "ends", "did not in " + (Now - t).ToString("0") + " s"); c.Abandon(); }
+            G.Pc.Sheet.FactionMods?.Remove(stout);
             if (G.Pc.Sheet.Hp > Sheet.Derived(G.Pc.Sheet).MaxHp) G.Pc.Sheet.Hp = Sheet.Derived(G.Pc.Sheet).MaxHp;
             _fights += Now - t; _fightAt = null;
             // (as the game keeps them: the dead, those who gave up, everyone's wounds)

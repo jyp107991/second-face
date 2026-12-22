@@ -100,7 +100,8 @@ namespace SecondFace.Core.Npc
             return null;
         }
 
-        /// <summary>The game being played, for those who are in a place only while something holds (null: everybody the map asks for).</summary>
+        /// <summary>The game being played, for those who are in a place only while something holds and for its dead (<see cref="Routine.Now"/>;
+        /// null: everybody the map asks for, and nobody dead).</summary>
         public static Func<GameState> Playing;
 
         /// <summary>Whether the <paramref name="k"/>th of a definition's people is there, as the world stands.</summary>

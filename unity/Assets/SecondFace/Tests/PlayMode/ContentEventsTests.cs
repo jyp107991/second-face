@@ -616,12 +616,26 @@ namespace SecondFace.Tests
             Assert.That(save.Hostile, Is.Not.True, "a bout does not make an enemy");
             var defeated = false;
             walk.Defeated += () => defeated = true;
+            // (their portrait was asked as the talk opened, a frame before the bout: once it is drawn they must still move out of sight)
+            int frames = 0, frozen = 0;
+            var watch = walk.StartCoroutine(Frozen());
+            IEnumerator Frozen()
+            {
+                while (walk.Combat.Active)
+                {
+                    frames++;
+                    if (them != null && them.Animator != null && them.Animator.cullingMode == AnimatorCullingMode.CullCompletely) frozen++;
+                    yield return null;
+                }
+            }
             while (Time.realtimeSinceStartup - t0 < 600f && walk.Combat.Active)
             {
                 if (walk.Combat.PlayersTurn) yield return walk.Combat.PlayerTurnByAi();
                 yield return null;
             }
             Assert.That(walk.Combat.Active, Is.False, "the bout ended");
+            walk.StopCoroutine(watch);
+            Assert.That(frozen, Is.EqualTo(0), $"their Animator stood still out of sight in {frozen} of the bout's {frames} frames");
             while (Time.realtimeSinceStartup - t0 < 620f && walk.Combat.HudUp) yield return null;
             Assert.That(new[] { "won", "lost", "called" }, Does.Contain(walk.Combat.LastBout), "the bout came to an end of its own");
             Assert.That(defeated, Is.False, "a bout lost is not the game lost");
