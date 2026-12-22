@@ -803,7 +803,7 @@ namespace SecondFace.Tests
                 if (amb != null) amb.MinGap = amb.MaxGap = 1e6f;
                 a.cullingMode = AnimatorCullingMode.AlwaysAnimate;
                 yield return Wait(1f);
-                var v = CombatViews.ForBody(GateUnit(id, "w_sledge"), go.transform, runner, fx, assets.Combat, true, theirs: false);
+                var v = CombatViews.ForBody(GateUnit(id, "w_sledge"), go.transform, runner, fx, assets.Combat, false, theirs: false);   // (a man: with true they gave the women's blow in both arms, run 51091455962)
                 yield return Wait(1.5f);
                 foreach (var cut in new[] { false, true })
                 {
@@ -812,8 +812,13 @@ namespace SecondFace.Tests
                     {
                         var done = false;
                         runner.StartCoroutine(Counted(v.OnStrike(go.transform.position + Vector3.forward * 0.96f, true), () => done = true));
-                        for (var f = 0; f <= 72; f++)
+                        for (var f = 0; f <= 84; f++)
                         {
+                            if (f == 24)
+                            {
+                                Debug.Log($"TEMP men pick shots: {id}, arm {(cut ? "b" : "a")}: playing {v.Fighter.Current} = {CombatMotion.State(v.Fighter.Current)?.ClipFor(false)}, female {v.Fighter.Female}");
+                                Assert.That(!v.Fighter.Female && CombatMotion.State(v.Fighter.Current)?.ClipFor(false) == (cut ? "club_cut_m_cmu" : "club_overhead_cmu"), Is.True, "TEMP melee pick: the pictures are of another blow");
+                            }
                             if (f % 12 == 0 || f == 42)
                             {
                                 var keep = Time.timeScale; Time.timeScale = 0f;   // the frame held while it is captured, as the gate's walk captures are
@@ -821,6 +826,13 @@ namespace SecondFace.Tests
                                 var focus = go.transform.position + Vector3.up * 1.2f; var rot = Quaternion.Euler(50f, 210f, 0f);
                                 cam.transform.SetPositionAndRotation(focus - rot * Vector3.forward * OrbitRig.MinDistance, rot);
                                 yield return ScreenshotTests.Capture($"men_pick_{(cut ? "b" : "a")}_{id}_{f:00}", 900, 900);
+                                if (cut)
+                                {
+                                    // the trial from his front left too, nearer: the left upper arm against the chest, the hands on the haft
+                                    var near = Quaternion.Euler(15f, 150f, 0f);
+                                    cam.transform.SetPositionAndRotation(focus - near * Vector3.forward * OrbitRig.MinDistance * 0.6f, near);
+                                    yield return ScreenshotTests.Capture($"men_pick_b_{id}_{f:00}_left", 900, 900);
+                                }
                                 cam.enabled = false; Time.timeScale = keep;
                             }
                             yield return null;
