@@ -730,6 +730,10 @@ export const SKY_FIGHTING: Cond = ALL(F('a3_sky_fight'), NOT(F('ep_sky')));
 export const SKY_GUARDS_DOWN: Cond = ALL(...SKY_GUARDS.map((id): Cond => ({ out: id })));
 export const HANDLE_IN_PACK: Cond = ALL(F('a3_mast_keeper', 'knock'), NOT(F('a3_mast_handle', 'amos')));
 export const AMENDS_FULL: Cond = { flag: 'a3_amends', gte: 3 };
+/** The register carried up and left open: it is taken up again where it lies (the plinth) or from Three on the steps. */
+export const REGISTER_WAITS: Cond = ALL(F('a3_end', 'amendment'), F('a3_register_up'), NOT(F('a3_climax_done')));
+/** An end chosen and not yet played to its last beat. */
+export const END_BEGUN: Cond = ALL(F('a3_end'), NOT(F('a3_climax_done')));
 
 /*
  * ---------------------------------------------------------------- the Act 3 flag registry

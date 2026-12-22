@@ -180,7 +180,7 @@ function atOpenfield(hour = 12) {
 /** Nobody: every attribute at one, no skill, no Tolls. */
 function nobody(g: ReturnType<typeof newGameState>): void {
   for (const k of Object.keys(g.pc.sheet.baseAttrs) as (keyof typeof g.pc.sheet.baseAttrs)[]) g.pc.sheet.baseAttrs[k] = 1;
-  g.pc.sheet.skillBought = {};
+  for (const k of Object.keys(g.pc.sheet.skillBought) as (keyof typeof g.pc.sheet.skillBought)[]) g.pc.sheet.skillBought[k] = 0;
   g.pc.inventory.tolls = 0;
 }
 
