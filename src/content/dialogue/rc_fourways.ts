@@ -57,7 +57,7 @@ export const d_rc_brodsky: DialogueDef = {
   ],
   nodes: {
     intro: {
-      text: 'A big grey man at a desk with a watch lying open on it beside the wire, who looks at the clock through his window before he looks at you. "Brodsky. Stationmaster." He makes a note. "You came in on foot, which is to say on no timetable at all. That is allowed. Walking is not a timetable offence."',
+      text: 'A big grey man with a watch open on its chain, who looks at the clock before he looks at you. "Brodsky. Stationmaster." He makes a note. "You came in on foot, which is to say on no timetable at all. That is allowed. Walking is not a timetable offence."',
       again: 'Brodsky, checking his watch against the clock.',
       effects: [{ set: 'rc_brodsky_met' }],
       options: [
@@ -157,8 +157,8 @@ export const d_rc_brodsky: DialogueDef = {
     // Murder hangs: Abe Mutasa, after the hold-ups are settled without the guild's justice
     sentence: {
       text: [
-        { if: BANDITS('paid'), text: 'There is a paper on his desk in his own hand, and he turns it round so that you can read it. ABE MUTASA, OF WEST HALT. HAMISH GORSE, GUARD, AT KETTLE. MURDER. "You were paid not to know about Kettle," he says. "You were not paid not to know about this. There is a dead man on my Line, and I have four rules, and one of them is the rope. My watch has fetched him from West Halt. Dawn, at the platform\'s end." He looks at the clock. "The timetable regrets it."' },
-        { text: 'There is a paper on his desk in his own hand, and he turns it round so that you can read it. ABE MUTASA, OF WEST HALT. HAMISH GORSE, GUARD, AT KETTLE. MURDER. "The hold-ups are over," he says. "There is still a dead man on my Line, and I have four rules, and one of them is the rope. My watch has fetched him from West Halt. Dawn, at the platform\'s end." He looks at the clock. "The timetable regrets it."' },
+        { if: BANDITS('paid'), text: 'He has a paper in his own hand, and he turns it round so that you can read it. ABE MUTASA, OF WEST HALT. HAMISH GORSE, GUARD, AT KETTLE. MURDER. "You were paid not to know about Kettle," he says. "You were not paid not to know about this. There is a dead man on my Line, and I have four rules, and one of them is the rope. My watch has fetched him from West Halt. Dawn, at the platform\'s end." He looks at the clock. "The timetable regrets it."' },
+        { text: 'He has a paper in his own hand, and he turns it round so that you can read it. ABE MUTASA, OF WEST HALT. HAMISH GORSE, GUARD, AT KETTLE. MURDER. "The hold-ups are over," he says. "There is still a dead man on my Line, and I have four rules, and one of them is the rope. My watch has fetched him from West Halt. Dawn, at the platform\'s end." He looks at the clock. "The timetable regrets it."' },
       ],
       again: '"Dawn, at the platform\'s end."',
       effects: [{ set: 'rc_abe_sentenced' }, { quest: 'q_rc_abe', start: true }],
@@ -213,7 +213,7 @@ export const d_rc_kask: DialogueDef = {
   start: [{ if: { flag: 'rc_kask_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A man in a guild coat that has been to a good tailor and come back, at a desk with nothing on it but a pen and a cup. "Kask. Factor for the Line." He gives you his whole attention, which is a thing guild men are taught to do. "You have the look of somebody who has come about the reward. Most people in Four Ways have the look of somebody who has not."',
+      text: 'A man in a guild coat that has been to a good tailor and come back, with one pen in its pocket and nothing else about him that looks used. "Kask. Factor for the Line." He gives you his whole attention, which is a thing guild men are taught to do. "You have the look of somebody who has come about the reward. Most people in Four Ways have the look of somebody who has not."',
       again: 'Kask, his whole attention on you.',
       effects: [{ set: 'rc_kask_met' }],
       options: [
@@ -271,7 +271,7 @@ export const d_rc_kask: DialogueDef = {
       ],
     },
     exposed: {
-      text: 'He reads it, or hears it, and then sits for a long time with the pen in his hand not writing anything. "West Halt," he says at last. "And Brodsky." He counts out two hundred in guild notes and writes a pass. "My riders go west at dawn. The guild needs the stationmaster\'s signals, so the guild will not have heard his name. It will hang whoever shot Gorse, and put the rest off the Line." He looks up. "You understand that the halts will empty."',
+      text: 'He reads it, or hears it, and then stands for a long time with the pen in his hand not writing anything. "West Halt," he says at last. "And Brodsky." He counts out two hundred in guild notes and writes a pass. "My riders go west at dawn. The guild needs the stationmaster\'s signals, so the guild will not have heard his name. It will hang whoever shot Gorse, and put the rest off the Line." He looks up. "You understand that the halts will empty."',
       again: '"My riders go west at dawn."',
       interject: [
         { companion: WREN, text: 'Outside, Wren spits on the platform. "Two hundred," she says. "That\'s what a halt costs."', effects: [] },
@@ -319,14 +319,14 @@ export const d_rc_halina: DialogueDef = {
   start: [{ if: { flag: 'rc_halina_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A small woman with white hair tied back hard, writing in a ledger by a lamp among brass instruments and levers worn bright, who finishes her line before she looks up. "Wrona. Signals." She puts the pen down exactly parallel to the page. "If you have come to move a lever, don\'t."',
+      text: 'A small woman with white hair tied back hard and ink on one finger, by a lamp among brass instruments and levers worn bright, who finishes her line before she looks up. "Wrona. Signals." She puts the pen down exactly parallel to the page. "If you have come to move a lever, don\'t."',
       again: 'Halina Wrona, finishing her line.',
       effects: [{ set: 'rc_halina_met' }],
       options: [{ id: 'halina.work', text: 'What do you do here?', next: 'work' }, bye],
     },
     again: {
-      text: [{ if: { flag: 'rc_pilot' }, text: 'A red card hangs on the instrument: SECTION WORKED BY PILOT — RULE 183. Halina is writing. "Pilot for the down seven o\'clock, West Halt, Eamon Fahy," she reads aloud as she writes it. "Paid."' }, { text: 'Halina writes the time, and looks up.' }],
-      again: 'Halina, writing.',
+      text: [{ if: { flag: 'rc_pilot' }, text: 'A red card hangs on the instrument: SECTION WORKED BY PILOT — RULE 183. Halina has her ledger open. "Pilot for the down seven o\'clock, West Halt, Eamon Fahy," she reads aloud as she writes it. "Paid."' }, { text: 'Halina writes the time, and looks up.' }],
+      again: 'Halina, at her instruments.',
       options: [
         { id: 'halina.work2', text: 'What do you do here?', if: { not: { seen: 'halina.work' } }, next: 'work' },
         { id: 'halina.read', text: 'Can I read the register?', if: { not: { flag: 'rc_register_open' } }, next: 'read' },
@@ -514,14 +514,14 @@ export const d_rc_nuno: DialogueDef = {
   start: [{ if: { flag: 'rc_nuno_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'The old refreshment room: tiles, a long counter, a mirror with the station\'s name in gilt half rubbed off it, and a broad man with a moustache drying cups. "Batista\'s. Food, drink, and a berth on the siding if you can pay for one." He looks at the clock through the window. "Nobody drinks before the seven o\'clock. After, everybody."',
+      text: 'The old refreshment room: tiles, a long counter, a mirror with the station\'s name in gilt half rubbed off it, and a broad man with a moustache and a cloth over his shoulder. "Batista\'s. Food, drink, and a berth on the siding if you can pay for one." He looks at the clock through the window. "Nobody drinks before the seven o\'clock. After, everybody."',
       again: 'Nuno Batista, drying a cup.',
       effects: [{ set: 'rc_nuno_met' }],
       options: [{ id: 'nuno.trade', text: '(Buy something.)', effects: [{ event: 'barter' }], exit: true, repeat: true }, { id: 'nuno.gorse', text: 'The guard who was killed at Kettle.', next: 'gorse' }, bye],
     },
     again: {
       text: [{ if: { flag: 'rc_halts', eq: 'paid' }, text: '"The halts are buying again," Nuno says. "Bread, nails, my second-best bitters. I don\'t know what you did." He pours you one. "On the house. Don\'t tell me."' }, { text: '"Back?" He holds a cup up to the light. "What\'ll it be?"' }],
-      again: 'Nuno, holding a cup to the light.',
+      again: 'Nuno, the cloth over his shoulder.',
       options: [
         { id: 'nuno.trade2', text: '(Buy something.)', effects: [{ event: 'barter' }], exit: true, repeat: true },
         { id: 'nuno.gorse2', text: 'The guard who was killed at Kettle.', if: { not: { seen: 'nuno.gorse' } }, next: 'gorse' },
@@ -604,8 +604,8 @@ export const d_rc_chela_off: DialogueDef = {
   id: 'd_rc_chela_off', owner: 'npc_rc_02', start: [{ node: 'stocks' }],
   nodes: {
     stocks: {
-      text: 'Chela Ortega in the stocks at the platform\'s end, where the four rules are, with her braid cut off and her boots taken. She looks at you and keeps looking. "They hanged Abe at Kettle at dawn," she says. "On the signal post. Kask watched. I\'m to go west on the next seven o\'clock in what I stand in, which isn\'t much." She looks at your boots. "You came in on your own feet. Remember that."',
-      again: 'Chela, in the stocks, looking at you.',
+      text: 'Chela Ortega at the platform\'s end, where the four rules are, let out of the stocks to stand a while, with her braid cut off and her boots taken. She looks at you and keeps looking. "They hanged Abe at Kettle at dawn," she says. "On the signal post. Kask watched. I\'m to go west on the next seven o\'clock in what I stand in, which isn\'t much." She looks at your boots. "You came in on your own feet. Remember that."',
+      again: 'Chela, by the stocks, looking at you.',
       effects: [{ set: 'rc_chela', value: 'off' }, { memory: { npc: 'npc_rc_02', tag: 'exposed_her', valence: -60, strength: 90 } }],
       interject: [{ companion: WREN, text: 'Wren goes to the stocks with her water bottle and holds it to Chela\'s mouth without a word, and Chela drinks, and neither of them looks at you.', effects: [A(WREN, -5)] }],
       options: [{ id: 'chela.off.water', text: '(Give her water.)', if: { item: 'c_water' }, effects: [{ take: 'c_water' }], exit: true }, leave],

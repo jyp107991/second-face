@@ -43,8 +43,8 @@ export const d_rc_chela: DialogueDef = {
   ],
   nodes: {
     intro: {
-      text: 'A woman in faded rail-crew orange with a rifle across her back and a work braid down it, cleaning a lamp at the watch house door with a rag. Her hood is green. "West Halt\'s watch." She looks at you over the lamp. "The seven o\'clock\'s from the platform; the flag\'s there. If it\'s anything else, I\'m the watch."',
-      again: 'Chela, cleaning the lamp.',
+      text: 'A woman in faded rail-crew orange with a rifle across her back and a work braid down it, and a lamp at her belt, very clean. Its hood is green. "West Halt\'s watch." She looks you over. "The seven o\'clock\'s from the platform; the flag\'s there. If it\'s anything else, I\'m the watch."',
+      again: 'Chela, the lamp at her belt.',
       effects: [{ set: 'rc_chela_met' }],
       passives: [{ if: { knows: 'rc_held_up' }, label: 'The cutting', text: 'You know her. She knows you: her rag stops on the lamp, once, and goes on. The woman in the cutting with her scarf down, as if she wanted you to see her face.', effects: [{ learn: 'rc_chela_recognised' }, { learn: 'rc_watch_known' }] }],
       options: [
@@ -55,7 +55,7 @@ export const d_rc_chela: DialogueDef = {
     },
     again: {
       text: [
-        { if: HALTS_PAID, text: 'Chela is on the platform with the pilot\'s flag rolled under her arm, waiting for the seven o\'clock to stop, which it will. "You," she says, and almost smiles. "Pilot\'s pay goes in the tin for the tower. Nobody hurt."' },
+        { if: HALTS_PAID, text: 'Chela has the pilot\'s flag rolled through her belt, and is waiting for the seven o\'clock to stop, which it will. "You," she says, and almost smiles. "Pilot\'s pay goes in the tin for the tower. Nobody hurt."' },
         { if: BANDITS('paid'), text: '"You took his money." She does not look up from the lamp. "Fine. We\'ll keep riding. Somebody has to."' },
         { text: 'Chela looks up from the lamp. "What?"' },
       ],
@@ -92,13 +92,13 @@ export const d_rc_chela: DialogueDef = {
       ],
     },
     plead: {
-      text: 'Chela is at the watch house door with the lamp unlit in her hand, and she does not pretend to be doing anything with it. "Casimir\'s watch took Abe to Four Ways last night. Dawn, he says, at the platform\'s end." She looks at you. "Speak for him. The guard fired first. Ferris on the rods saw it; ask him. I\'m asking you."',
+      text: 'Chela has the lamp unlit at her belt, and she does not pretend to be doing anything with it. "Casimir\'s watch took Abe to Four Ways last night. Dawn, he says, at the platform\'s end." She looks at you. "Speak for him. The guard fired first. Ferris on the rods saw it; ask him. I\'m asking you."',
       again: '"I\'m asking you."',
       effects: [{ learn: 'rc_chela_pleads' }, { set: 'rc_chela_met' }],
       options: [{ text: 'I\'ll go.', exit: true }, bye],
     },
     sold: {
-      text: 'Chela Ortega is standing on the platform with her rifle in her hands, not across her back, and she does not lift it, which costs her something you can see. "They came for the tower at dawn," she says. "The Concern\'s men, with a paper, and a list with your description on it where the name should be." She turns her back on you. "Get on your train."',
+      text: 'Chela Ortega has her rifle across her back, and she does not reach for it, which costs her something you can see. "They came for the tower at dawn," she says. "The Concern\'s men, with a paper, and a list with your description on it where the name should be." She turns her back on you. "Get on your train."',
       again: 'Chela\'s back.',
       options: [bye],
     },
@@ -109,7 +109,7 @@ export const d_rc_abe: DialogueDef = {
   id: 'd_rc_abe', owner: 'npc_rc_03', start: [{ node: 'hi' }],
   nodes: {
     hi: {
-      text: 'A boy of nineteen sitting on an upturned crate by the fire barrel in his watch orange, a pistol in his belt he keeps touching as if to check it is still there. "I\'m all right," he says, before you have asked him anything. "It\'s fine."',
+      text: 'A boy of nineteen by the fire barrel in his watch orange, a pistol in his belt he keeps touching as if to check it is still there. "I\'m all right," he says, before you have asked him anything. "It\'s fine."',
       again: 'Abe, by the fire barrel, touching the pistol.',
       options: [
         { id: 'abe.kettle', text: 'You were at Kettle.', if: { knows: 'rc_abe_named' }, next: 'kettle' },
@@ -139,8 +139,8 @@ export const d_rc_socorro: DialogueDef = {
   start: [{ if: { flag: 'rc_stock', eq: 'sold' }, node: 'sold' }, { if: { flag: 'rc_socorro_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A woman at a table in the keeper\'s house with a ledger, a jar of bolts and a loaf, which she covers with a cloth as you come in. "West Halt. I keep it." She does not get up. "Water\'s a Toll a cup, when the tank is working. It\'s not working."',
-      again: 'Socorro, with the cloth over the loaf.',
+      text: 'A woman with flour on one cuff and ink on the other, who folds a cloth over half a loaf in her apron pocket when she sees you. "West Halt. I keep it." She does not offer you any of the loaf. "Water\'s a Toll a cup, when the tank is working. It\'s not working."',
+      again: 'Socorro, one hand over the pocket with the loaf in it.',
       effects: [{ set: 'rc_socorro_met' }],
       passives: [{ skill: 'barter', dc: 35, text: 'That is a lot of bread for one keeper. The ledger on the table has a column for flour, and the flour has trebled since spring.', effects: [{ learn: 'rc_bread_noticed' }] }],
       options: [
@@ -151,10 +151,10 @@ export const d_rc_socorro: DialogueDef = {
     },
     again: {
       text: [
-        { if: { any: [{ flag: 'rc_stock', eq: 'openfield' }, { flag: 'rc_stock', eq: 'forged' }, { flag: 'rc_stock', eq: 'bought' }] }, text: 'Socorro uncovers the loaf when you come in and cuts you a slice without asking. "Sit," she says. "Eat. Nobody here is counting."' },
+        { if: { any: [{ flag: 'rc_stock', eq: 'openfield' }, { flag: 'rc_stock', eq: 'forged' }, { flag: 'rc_stock', eq: 'bought' }] }, text: 'Socorro breaks a piece off a loaf for you as soon as she sees you, without asking. "Sit," she says. "Eat. Nobody here is counting."' },
         { text: 'Socorro looks up from the ledger. "Yes?"' },
       ],
-      again: 'Socorro, at the ledger.',
+      again: 'Socorro, ink on one cuff.',
       options: [
         { id: 'socorro.tank2', text: 'What\'s wrong with the tank?', if: { not: { seen: 'socorro.tank' } }, next: 'tank' },
         { id: 'socorro.length2', text: 'How does a halt live, if the trains don\'t stop?', if: { not: { seen: 'socorro.length' } }, next: 'length' },
@@ -182,8 +182,8 @@ export const d_rc_eamon: DialogueDef = {
   start: [{ if: { all: [{ hour: { from: 21, to: 23 } }, { knows: 'rc_tower_cough' }, { not: { flag: 'rc_stock' } }] }, node: 'bread' }, { if: { flag: 'rc_eamon_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A red-haired man under the handcar with his sleeves rolled, who comes out on his back on a board when your boots stop by his head. "Eamon. Length." He sits up. "Every bolt on forty miles of track, I know by its first name."',
-      again: 'Eamon, on his back under the handcar.',
+      text: 'A red-haired man with his sleeves rolled and grease all down his back, the way it gets on somebody who lies under handcars. "Eamon. Length." He puts out a hand, sees the state of it, and takes it back. "Every bolt on forty miles of track, I know by its first name."',
+      again: 'Eamon, grease to the elbow.',
       effects: [{ set: 'rc_eamon_met' }],
       options: [{ id: 'eamon.job', text: 'What does a line-keeper do?', next: 'job' }, bye],
     },
@@ -203,7 +203,7 @@ export const d_rc_eamon: DialogueDef = {
       options: [{ text: 'Something else.', next: 'again' }],
     },
     bread: {
-      text: 'Eamon at the foot of the water tower in the dark with a sack of bread over his shoulder and the ladder\'s rope in his hand. He goes very still when he sees you. "It leaks," he says. "The tower."',
+      text: 'Eamon at the foot of the water tower in the dark, with a sack of bread at his feet, breathing as if he had just let go of the ladder. He goes very still when he sees you. "It leaks," he says. "The tower."',
       again: 'Eamon, the sack, the rope.',
       options: [
         { id: 'eamon.up', text: 'I\'m not the guild. Let me up.', check: { skill: 'speech', dc: 35, mods: [{ if: { knows: 'rc_joaquin_known' }, dc: -15, why: 'you know Joaquin is up there' }] }, effects: [{ set: 'rc_tower_leave' }], next: 'up', fail: 'down' },
@@ -302,12 +302,12 @@ export const d_rc_tower: DialogueDef = {
 
 export const d_rc_yaw: DialogueDef = {
   id: 'd_rc_yaw', owner: 'npc_rc_11', start: [{ node: 'hi' }],
-  nodes: { hi: { text: [{ if: { flag: 'rc_stock', eq: 'bought' }, text: 'Yaw Boateng, in faded orange with a spanner in his belt, on the platform. "Four of us stayed. Somebody has to keep the length." He shakes your hand, hard. "Free men keep it better."' }, { text: 'Yaw Boateng on the platform with the paper in his hand that says he owes nobody anything, reading it again. "I keep thinking it will say something else," he says.' }], again: 'Yaw, on the platform.', options: [bye] } },
+  nodes: { hi: { text: [{ if: { flag: 'rc_stock', eq: 'bought' }, text: 'Yaw Boateng, in faded orange with a spanner in his belt, on the platform. "Four of us stayed. Somebody has to keep the length." He shakes your hand, hard. "Free men keep it better."' }, { text: 'Yaw Boateng on the platform, with the paper that says he owes nobody anything folded in his breast pocket, where he keeps taking it out to read again. "I keep thinking it will say something else," he says.' }], again: 'Yaw, on the platform.', options: [bye] } },
 };
 
 export const d_rc_joaquin: DialogueDef = {
   id: 'd_rc_joaquin', owner: 'npc_rc_12', start: [{ node: 'hi' }],
-  nodes: { hi: { text: 'Joaquin Ortega on the platform with a borrowed spanner, being shown a fishplate by Eamon as if it were a holy thing. "I\'m going to keep the length," he says. "Chela says I\'m not old enough. Chela was keeping it at twelve."', again: 'Joaquin, and the fishplate.', options: [bye] } },
+  nodes: { hi: { text: 'Joaquin Ortega on the platform with a borrowed spanner through his belt and a fishplate at his feet, which Eamon has been explaining to him as if it were a holy thing. "I\'m going to keep the length," he says. "Chela says I\'m not old enough. Chela was keeping it at twelve."', again: 'Joaquin, and the fishplate.', options: [bye] } },
 };
 
 export const d_rc_chalk: DialogueDef = {
@@ -502,8 +502,8 @@ export const d_rc_imani: DialogueDef = {
   start: [{ if: { flag: 'rc_east' }, node: 'after' }, { if: { flag: 'rc_imani_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A woman in the keeper\'s house with her sleeves pushed up, mending a lamp with wire. She does not stop. "Imani. East Halt. Fourteen of us." She looks up. "Write that down somewhere. Fourteen. Last year it was forty-five."',
-      again: 'Imani, mending the lamp.',
+      text: 'A woman with her sleeves pushed up and a coil of lamp wire round one wrist. She does not put out a hand. "Imani. East Halt. Fourteen of us." She looks up. "Write that down somewhere. Fourteen. Last year it was forty-five."',
+      again: 'Imani, the lamp wire round her wrist.',
       effects: [{ set: 'rc_imani_met' }],
       options: [
         { id: 'imani.where', text: 'Where did they go?', next: 'where' },
@@ -542,9 +542,9 @@ export const d_rc_imani: DialogueDef = {
     told: { text: '"Go on, then." She goes back to the lamp. She is still mending it when Brodsky\'s watch comes for her at dawn, and she takes it with her.', again: 'The lamp.', options: [bye] },
     after: {
       text: [
-        { if: { flag: 'rc_derailed' }, text: 'Imani at the platform\'s edge, looking east at the cutting where the through lies on its side, and at her halt\'s people carrying crates up out of it in a line. She does not look happy. She does not look anything.' },
+        { if: { flag: 'rc_derailed' }, text: 'Imani does not take her eyes off the east, where the through lies on its side in the cutting and her halt\'s people are carrying crates up out of it in a line. She does not look happy. She does not look anything.' },
         { if: { flag: 'rc_east', eq: 'helped' }, text: '"Two o\'clock," Imani says. "Any night now." She does not sleep, you think.' },
-        { text: 'Imani, mending something, which is what she does. "Fourteen," she says. "Still."' },
+        { text: 'Imani has solder on her thumbs from mending something, which is what she does. "Fourteen," she says. "Still."' },
       ],
       again: 'Imani.',
       options: [bye],
@@ -557,8 +557,8 @@ export const d_rc_gerrit: DialogueDef = {
   start: [{ if: { flag: 'rc_gerrit_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'An old man with a bald brown head and a white beard to his chest, sitting on his step with a mug. "Gerrit. I keep the east length. Have done fifty years." He looks east. "Somebody\'s been at my fishplates. Two joints on the east length, bolts backed off. A rail\'s width from coming apart under a train." He drinks. "I walk it every morning. I find it every morning. I tighten it every morning."',
-      again: 'Gerrit on his step, looking east.',
+      text: 'An old man with a bald brown head and a white beard to his chest, with tea in it. "Gerrit. I keep the east length. Have done fifty years." He looks east. "Somebody\'s been at my fishplates. Two joints on the east length, bolts backed off. A rail\'s width from coming apart under a train." He wipes the beard. "I walk it every morning. I find it every morning. I tighten it every morning."',
+      again: 'Gerrit, looking east.',
       effects: [{ set: 'rc_gerrit_met' }, { learn: 'rc_bolts_heard' }, { quest: 'q_rc_east', start: true }],
       options: [
         { id: 'gerrit.who', text: 'Who would do that?', next: 'who' },
@@ -567,7 +567,7 @@ export const d_rc_gerrit: DialogueDef = {
     },
     again: {
       text: '"Bolts," Gerrit says, by way of hello.',
-      again: 'Gerrit, with his mug.',
+      again: 'Gerrit, tea in his beard.',
       options: [
         { id: 'gerrit.who2', text: 'Who would do that?', if: { not: { seen: 'gerrit.who' } }, next: 'who' },
         { id: 'gerrit.say', text: 'Would you say so to her face?', if: { all: [{ knows: 'rc_east_known' }, { not: { knows: 'rc_gerrit_word' } }, { not: { flag: 'rc_east' } }] }, next: 'say' },

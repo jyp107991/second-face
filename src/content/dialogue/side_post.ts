@@ -316,7 +316,7 @@ export const POST_LAYS: Lay[] = [
     },
     says: [
       { at: 'intro', if: ANY(E('posted'), E('aloud')), text: `"Not in front of her, either," says Mirren Tarrow. There's a fifth horse on the line. It is brown. It has its ears back, and somebody's hat in its mouth. "That's five," says Mirren. "I've not had a year when it went up. I don't know what you do. Is there something that you're supposed to do?" The filly looks you over, boots, hands and face, exactly as people do here. Then it bites you.` },
-      { at: 'intro', if: E('buried'), text: `"Not behind her," says Mirren Tarrow. "Front, slow, hand out." She's got her cheek against the mare. "I dreamed about one that I gave away," she says to you, or to it. "She was lying on grass. I expect she's been dead for two years." She scratches the grey neck. "I hope that they remembered to be quiet," says Mirren.` },
+      { at: 'intro', if: E('buried'), text: `"Not behind her," says Mirren Tarrow. "Front, slow, hand out." She's got grey hairs all down one cheek from the mare. "I dreamed about one that I gave away," she says to you, or to it. "She was lying on grass. I expect she's been dead for two years." She scratches the grey neck. "I hope that they remembered to be quiet," says Mirren.` },
     ],
   },
   {

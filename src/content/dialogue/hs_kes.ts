@@ -63,8 +63,8 @@ export const d_hs_kes: DialogueDef = {
   nodes: {
     // ---------------------------------------------------------------- meeting her
     intro: {
-      text: 'A young woman sitting cross-legged on the highest thing within reach, with a cable running from the back of her neck into a box on her knee, goggles pushed up into short coils of hair, a miner\'s jacket cut down to fit. She doesn\'t look up from the box. "You read my board." Then she does look up, and grins. "Obviously you did. You\'re lit up like the gardens. Every lens on the slope turns when you walk past it." She unplugs the cable with a click. "Kes. I keep the pay office\'s eyes working. Mostly."',
-      again: 'Kes, the cable coiled on her knee.',
+      text: 'A young woman with a cable running from the back of her neck into a box on her hip, goggles pushed up into short coils of hair, a miner\'s jacket cut down to fit. She doesn\'t look up from the box. "You read my board." Then she does look up, and grins. "Obviously you did. You\'re lit up like the gardens. Every lens on the slope turns when you walk past it." She unplugs the cable with a click. "Kes. I keep the pay office\'s eyes working. Mostly."',
+      again: 'Kes, the cable coiled at her hip.',
       effects: [{ set: 'kes_met' }, { learn: 'kes_met' }],
       options: [
         { id: 'kes.hail', text: 'You wrote on the Line board.', next: 'hail' },
@@ -95,9 +95,9 @@ export const d_hs_kes: DialogueDef = {
     again: {
       text: [
         { if: HELPED, text: 'Kes, swinging her legs. "I watched you," she says. "Down the cage, or at the counter, or wherever. I watch everything." She grins. "So?"' },
-        { text: 'Kes, with the cable in her neck and the box on her knee. "Still lit up," she says, without looking.' },
+        { text: 'Kes, with the cable in her neck and the box in her jacket. "Still lit up," she says, without looking.' },
       ],
-      again: 'Kes, with the box on her knee.',
+      again: 'Kes, with the box in her jacket.',
       options: [
         { id: 'kes.walk', text: 'Walk with me.', if: { all: [HELPED, { approval: { companion: KES, gte: -10 } }] }, effects: JOIN, next: 'joined' },
         { id: 'kes.why2', text: 'Why do you care what the Concern wants with me?', if: { not: { seen: 'kes.why' } }, next: 'why' },
@@ -113,8 +113,8 @@ export const d_hs_kes: DialogueDef = {
     },
     refused: {
       text: [
-        { if: SOLD_STRIKE, text: 'Kes doesn\'t get up. "Somebody told the Tonnage where the committee sat." She doesn\'t look at you. "I watch everything. Go away."' },
-        { if: SOLD_NAME, text: 'Kes doesn\'t get up. "You sold the Scales a name." Flat. "I keep her board. I saw it go up. Go away."' },
+        { if: SOLD_STRIKE, text: 'Kes doesn\'t turn round. "Somebody told the Tonnage where the committee sat." She doesn\'t look at you. "I watch everything. Go away."' },
+        { if: SOLD_NAME, text: 'Kes doesn\'t turn round. "You sold the Scales a name." Flat. "I keep her board. I saw it go up. Go away."' },
         { text: '"No." She doesn\'t look up from the box.' },
       ],
       again: 'Kes, not looking up.',
@@ -125,7 +125,7 @@ export const d_hs_kes: DialogueDef = {
     party: {
       text: [
         { if: { at: 'hs_skirts' }, text: 'Kes walks a half-step ahead of you, touching things: a lamp post, a stall\'s board, the Line\'s rail. Every lens on Cascade looks at you and then, as she passes, looks away. "Obviously nobody saw that," she says.' },
-        { if: { at: 'hs_six' }, text: 'Kes holds the lamp up to the roof and listens to it the way she listens to a board that is about to go. "Don\'t touch anything that ticks," she says. "Obviously."' },
+        { if: { at: 'hs_six' }, text: 'Kes tips her head back at the roof and listens to it the way she listens to a board that is about to go. "Don\'t touch anything that ticks," she says. "Obviously."' },
         { if: { at: 'md_precinct' }, text: '"The Ledger\'s town." Kes looks up at the Wall\'s lenses with real interest. "They can\'t see me. I\'m waving. Look." She is.' },
         { text: '"No lenses." Kes looks round at the open country as if it were a room nobody has wired yet. "I don\'t know where to put my hands."' },
       ],
@@ -136,7 +136,7 @@ export const d_hs_kes: DialogueDef = {
       ],
     },
     waiting: {
-      text: '"Back." Kes is on her feet before you reach her, box in her jacket. "Where?"',
+      text: '"Back." Kes has seen you before you reach her, box in her jacket. "Where?"',
       again: 'Kes, box in her jacket.',
       options: [{ id: 'kes.w.go', text: 'We\'re going.', effects: [{ join: KES }], exit: true, repeat: true }, { text: 'Wait a while longer.', exit: true }],
     },
@@ -144,9 +144,9 @@ export const d_hs_kes: DialogueDef = {
     // ---------------------------------------------------------------- at a fire
     camp: {
       text: [
-        { if: { approval: { companion: KES, lte: 4 } }, text: 'Kes sits with her back to the fire and the box on her knee, the cable in her neck, and doesn\'t talk to you. With Kes that is very loud.' },
-        { if: { flag: 'kes_link', eq: 'cut' }, text: 'Kes sits close to the fire with her hand on the dressing at the back of her neck, as if checking it is still quiet. "Nothing in there," she says. "Weird. Good weird."' },
-        { text: 'Kes sits cross-legged by the fire, winding a length of cable round her fingers and off again. "Fire\'s a terrible light source," she says. "Obviously I love it."' },
+        { if: { approval: { companion: KES, lte: 4 } }, text: 'Kes stands with her back to the fire and the box in her jacket, the cable in her neck, and doesn\'t talk to you. With Kes that is very loud.' },
+        { if: { flag: 'kes_link', eq: 'cut' }, text: 'Kes stands close to the fire and keeps touching the dressing at the back of her neck, as if checking it is still quiet. "Nothing in there," she says. "Weird. Good weird."' },
+        { text: 'Kes stands by the fire with a length of cable wound round one wrist. "Fire\'s a terrible light source," she says. "Obviously I love it."' },
       ],
       again: 'Kes, winding the cable.',
       options: [
@@ -398,13 +398,13 @@ export const d_hs_kes: DialogueDef = {
       options: [{ text: '(Let her go.)', exit: true }],
     },
     c_sold: {
-      text: '"You sold the door." Kes doesn\'t sit. Her hand is on the back of her neck. "Bell\'s put a watch on every port in the Skirts since yesterday. Baek\'s arm went dead in the Pond. Mine goes dark and comes back with someone else\'s hand on it." She is very calm. "I told you it was a timetable. I\'m gone."',
+      text: '"You sold the door." Kes stops short of you. Her hand is on the back of her neck. "Bell\'s put a watch on every port in the Skirts since yesterday. Baek\'s arm went dead in the Pond. Mine goes dark and comes back with someone else\'s hand on it." She is very calm. "I told you it was a timetable. I\'m gone."',
       again: 'Where Kes was.',
       effects: GONE('sold', 'Kes left me for selling the door in the Concern\'s chrome to the Contract Office.'),
       options: [{ text: '(Let her go.)', exit: true }],
     },
     c_handed: {
-      text: '"You told Rafe." Kes doesn\'t sit. "About the door. He came to me with your words in his mouth and asked me to switch off every piece on the slope." She is very calm. "Baek\'s arm. Mercy\'s eyes. Half the Shift\'s spines. I told you it was a timetable. I\'m gone."',
+      text: '"You told Rafe." Kes stops short of you. "About the door. He came to me with your words in his mouth and asked me to switch off every piece on the slope." She is very calm. "Baek\'s arm. Mercy\'s eyes. Half the Shift\'s spines. I told you it was a timetable. I\'m gone."',
       again: 'Where Kes was.',
       effects: GONE('rafe', 'Kes left me for handing the door in the Concern\'s chrome to Rafe Ansel.'),
       options: [{ text: '(Let her go.)', exit: true }],
@@ -417,9 +417,9 @@ export const d_hs_kes: DialogueDef = {
     },
     left: {
       text: [
-        { if: { flag: 'kes_left', eq: 'floor' }, text: 'Kes, with the cable in her neck and the box on her knee. She doesn\'t look up. "I said I\'d see you first," she says. She did.' },
+        { if: { flag: 'kes_left', eq: 'floor' }, text: 'Kes, with the cable in her neck and the box in her jacket. She doesn\'t look up. "I said I\'d see you first," she says. She did.' },
         { if: { flag: 'kes_left', eq: 'sold' }, text: 'Kes, with a dressing on the back of her neck where the port was. Somebody cut it out of her in a hurry. She doesn\'t look up, and she doesn\'t speak.' },
-        { text: 'Kes, with the box on her knee. She doesn\'t look up.' },
+        { text: 'Kes, with the box in her jacket. She doesn\'t look up.' },
       ],
       again: 'Kes doesn\'t look up.',
       options: [

@@ -492,7 +492,7 @@ export const HOME_LAYS: Lay[] = [
   },
   {
     tree: 'd_rc_kofi', says: [
-      { at: 'stall', if: E('stops'), text: `Half of the stall has a birdcage hanging over it now, and under the birdcage a thin grey woman is hemming something without looking at it. Pinned on the canvas there is a tram ticket, punched. "She has a corner," Kofi says to you, very low. "It was all that she asked. I keep offering her more of the stall. She says to me, 'No, dear. This is my stop.'"` },
+      { at: 'stall', if: E('stops'), text: `Half of the stall has a birdcage hanging over it now, and under the birdcage there is somebody\'s hemming, folded. Pinned on the canvas there is a tram ticket, punched. "She has a corner," Kofi says to you, very low, though she has only gone for water. "It was all that she asked. I keep offering her more of the stall. She says to me, 'No, dear. This is my stop.'"` },
     ],
   },
 ];
