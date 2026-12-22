@@ -25,6 +25,7 @@ namespace SecondFace.Tests
         private static SoundsDef Table()
         {
             var d = new SoundsDef();
+            d.Moods["explore"] = new MoodDef();
             d.Moments["tap"] = "ui_tap_"; d.Moments["open"] = "ui_open";
             return d;
         }

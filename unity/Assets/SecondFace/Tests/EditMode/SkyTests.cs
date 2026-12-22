@@ -73,6 +73,10 @@ namespace SecondFace.Tests
         public void WeatherIsFixedByRegionAndDayRunsInSpellsAndFollowsTheClimate()
         {
             Assert.That(Weather.For("sallow", 12, 3), Is.EqualTo(Weather.For("sallow", 12, 3)));
+            // (each playthrough has its own run of weather, the same through its saves; none named: the plain one)
+            Assert.That(Weather.SeedOf(null, null), Is.Zero);
+            Assert.That(Weather.SeedOf("Ash", "shadow"), Is.EqualTo(Weather.SeedOf("Ash", "shadow")).And.Not.EqualTo(Weather.SeedOf("Ash", "leader")));
+            Assert.That(Enumerable.Range(1, 60).Any(d => Weather.For("sallow", d, Weather.SeedOf("Ash", "shadow")) != Weather.For("sallow", d, Weather.SeedOf("Ash", "leader"))), Is.True);
             var days = Enumerable.Range(1, 3000).Select(d => Weather.For("sallow", d)).ToList();
             var clear = days.Count(w => w == WeatherKind.Clear) / (double)days.Count;
             var same = Enumerable.Range(0, days.Count - 1).Count(i => days[i] == days[i + 1]) / (double)(days.Count - 1);

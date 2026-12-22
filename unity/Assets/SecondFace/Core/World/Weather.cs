@@ -28,6 +28,9 @@ namespace SecondFace.Core.World
             ["northern_wet"] = new[] { 0.18f, 0.3f, 0.02f, 0.1f, 0.26f, 0.14f, 0f },
         };
 
+        /// <summary>A playthrough's own run of weather, from who is playing it: the same through its saves, another in the next.</summary>
+        public static int SeedOf(string name, string origin) => string.IsNullOrEmpty(name) && string.IsNullOrEmpty(origin) ? 0 : (int)(Hash($"{name}/{origin}") * 1000000);
+
         /// <summary>The weather in a region on a day (1-based, as <c>Clock.DayOf</c>).</summary>
         public static WeatherKind For(string region, int day, int seed = 0)
         {

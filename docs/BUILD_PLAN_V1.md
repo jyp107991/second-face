@@ -1378,8 +1378,8 @@ applies and lerps (region borders, weather changes). Core `Weather`: one kind pe
 table (the web game's, with its FNV hash, so a region's days match it), in spells of two to three days; most Sallow
 days are clear (0.54 measured), never snow; the Teeth snow; the Wet rains. Weather changes the look on top: sun ×,
 fog × (clear air 0.0012, 95 % fogged at ~1.4 km, just past the streamed ground's edge; a storm ~20 % at the game
-camera's 60 m), cloud cover, the sky towards grey or dust, particles. Game: `TimeService` (a day in 24 real minutes by
-default, `SetHour`, paused for captures), `SkyController` (recomputes ten times a second: the look of the regions
+camera's 60 m), cloud cover, the sky towards grey or dust, particles. Game: `TimeService` (a day in 72 real minutes of
+walking about, held while a page, a talk or a fight is on; 24 was too fast for a street's hours, 2026-12-22; `SetHour`, paused for captures), `SkyController` (recomputes ten times a second: the look of the regions
 round the focus, the focus's own weight 2 and six points 300 m out, the day's weather blended in over the two hours
 before dawn; applies the light, trilight ambient, exp² fog, the sky material; `DynamicGI.UpdateEnvironment` every half
 game hour, to be measured on the phone), `WeatherLayers` (rain ≤ 4000 stretched streaks, snow, drifting motes, and
