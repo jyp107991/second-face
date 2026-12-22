@@ -141,7 +141,10 @@ namespace SecondFace.Core.World
                     if (w.Kind == "wood" && plan.Rooms[w.Room].Roof == "pitched" && country != null) continue;   // (a cabin's eaves are its porch)
                     if (w.Kind == "wood")
                     {
-                        for (var s = 2f; s <= w.Length - 2f + 0.01f; s += 4f) list.Add((true, w.Ax + dx * s, w.Az + dz * s, w.OutX, w.OutZ));
+                        // (laid from the door: a length has a post at each end, and two of them met before the orchard cabin's door)
+                        var s0 = o.At; while (s0 - 6f > -0.01f) s0 -= 4f;
+                        if (s0 < 1.99f) s0 += 4f;
+                        for (var s = s0; s <= w.Length - 2f + 0.01f; s += 4f) list.Add((true, w.Ax + dx * s, w.Az + dz * s, w.OutX, w.OutZ));
                         break;
                     }
                     if (w.Kind is "adobe" or "brick" or "scrap" && Hash.Hash2(wi, (int)(o.At * 10), Seed(map)) < 0.6) list.Add((false, x, z, w.OutX, w.OutZ));

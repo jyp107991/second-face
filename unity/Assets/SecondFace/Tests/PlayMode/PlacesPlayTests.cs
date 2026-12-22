@@ -123,10 +123,24 @@ namespace SecondFace.Tests
             using var batches = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Batches Count");
             using var passes = ProfilerRecorder.StartNew(ProfilerCategory.Render, "SetPass Calls Count");
             using var tris = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Triangles Count");
+            // A view's own cost: drawn again until three frames running cost the same. A stretch of land coming in and the
+            // sky's light being remade add full-screen passes (two triangles each, up to 83 of them seen) for some frames.
+            (long Draws, long Batches, long Passes, long Tris) cost = default; long first = 0; var over = new List<string>();
+            IEnumerator Steady()
+            {
+                var same = 0; cost = (long.MaxValue, 0, 0, 0); first = draws.LastValue;
+                for (var n = 0; n < 24 && same < 3; n++)
+                {
+                    if (n > 0) { Shot(cam, null); yield return null; }
+                    var now = (draws.LastValue, batches.LastValue, passes.LastValue, tris.LastValue);
+                    if (now.Item1 == cost.Draws) same++;
+                    else if (now.Item1 > 0 && now.Item1 < cost.Draws) { cost = now; same = 1; }
+                }
+            }
             var csv = Path.Combine(ScreenshotTests.OutDir(), ruins ? "places_ruins.csv" : "places.csv");
             var parts = Path.Combine(ScreenshotTests.OutDir(), ruins ? "places_ruins_parts.csv" : "places_parts.csv");
             File.WriteAllText(parts, "map,view,without,draws,setpass,triangles\n");
-            File.WriteAllText(csv, "place,map,kind,view,hour,draws,batches,setpass,triangles,seen_renderers,seen_submeshes,seen_triangles,seen_lights,nav_m2,nav_s,markers,unreached,prefab_mb,prefab_triangles,prefab_renderers,build_s\n");
+            File.WriteAllText(csv, "place,map,kind,view,hour,draws,batches,setpass,triangles,seen_renderers,seen_submeshes,seen_triangles,seen_lights,nav_m2,nav_s,markers,unreached,prefab_mb,prefab_triangles,prefab_renderers,build_s,draws_at_first\n");
 
             foreach (var id in ids)
             {
@@ -197,19 +211,21 @@ namespace SecondFace.Tests
                             if (dressings.Any(q => !q.Settled)) wrong.Add($"{mapId}: its dressing did not come to stand");
                             Shot(cam, $"place_{mapId}_{v.Name}_{name}");
                             yield return null;   // (the counters are the last frame's: the one with the shot in it)
+                            yield return Steady();
+                            var whole = cost; var atFirst = first;
+                            if (whole.Draws > 150 || whole.Tris > 400000) over.Add($"{mapId} {v.Name} {name} {whole.Draws} draws, {whole.Tris / 1000} k triangles");
                             var (renderers, submeshes, triangles, lights) = Seen(cam, place);
                             string N(double x) => x.ToString("0.##", CultureInfo.InvariantCulture);
-                            File.AppendAllText(csv, string.Join(",", id, mapId, kind, v.Name, name, draws.LastValue, batches.LastValue, passes.LastValue, tris.LastValue, renderers, submeshes, triangles, lights,
-                                N(area), N(navS), markers.Count, unreached.Count, N((double?)made?["Bytes"] / 1048576.0 ?? 0), (int?)made?["Triangles"] ?? 0, (int?)made?["Renderers"] ?? 0, N((double?)made?["Seconds"] ?? 0)) + "\n");
-                            if (name != "noon") continue;
-                            // what the view's calls are made of: the same frame without each part of it in turn
+                            File.AppendAllText(csv, string.Join(",", id, mapId, kind, v.Name, name, whole.Draws, whole.Batches, whole.Passes, whole.Tris, renderers, submeshes, triangles, lights,
+                                N(area), N(navS), markers.Count, unreached.Count, N((double?)made?["Bytes"] / 1048576.0 ?? 0), (int?)made?["Triangles"] ?? 0, (int?)made?["Renderers"] ?? 0, N((double?)made?["Seconds"] ?? 0), atFirst) + "\n");
+                            if (name != "noon" || (whole.Draws <= 130 && whole.Tris <= 350000)) continue;
+                            // what a dear view's calls are made of: the same frame without each part of it in turn
                             var sun = Object.FindObjectsByType<Light>(FindObjectsSortMode.None).Where(l => l.type == LightType.Directional).ToList();
                             var terrains = Object.FindObjectsByType<Terrain>(FindObjectsSortMode.None);
                             var its = place.GetComponentsInChildren<Renderer>().Where(r => r.enabled && !r.forceRenderingOff).ToList();
                             var shadows = sun.Select(l => l.shadows).ToList();
                             foreach (var (part, off, on) in new (string, Action, Action)[]
                             {
-                                ("nothing", () => { }, () => { }),
                                 ("shadows", () => sun.ForEach(l => l.shadows = LightShadows.None), () => { for (var i = 0; i < sun.Count; i++) sun[i].shadows = shadows[i]; }),
                                 ("place", () => its.ForEach(r => r.forceRenderingOff = true), () => its.ForEach(r => r.forceRenderingOff = false)),
                                 ("dressing", () => Array.ForEach(dressings, q => q.Holder.localScale = Vector3.zero), () => Array.ForEach(dressings, q => q.Holder.localScale = Vector3.one)),
@@ -222,11 +238,11 @@ namespace SecondFace.Tests
                                 yield return null;
                                 Shot(cam, null);
                                 yield return null;
-                                File.AppendAllText(parts, string.Join(",", mapId, v.Name, part, draws.LastValue, passes.LastValue, tris.LastValue) + "\n");
+                                yield return Steady();
+                                File.AppendAllText(parts, string.Join(",", mapId, v.Name, part, cost.Draws, cost.Passes, cost.Tris) + "\n");
                                 on();
                             }
-                            yield return null; yield return null;
-                            File.AppendAllText(parts, string.Join(",", mapId, v.Name, "the picture", draws.LastValue, passes.LastValue, tris.LastValue) + "\n");
+                            File.AppendAllText(parts, string.Join(",", mapId, v.Name, "nothing", whole.Draws, whole.Passes, whole.Tris) + "\n");
                         }
                     }
                     Debug.Log($"PlacesPlayTests: {mapId} ({id}, {kind}): {markers.Count} markers, {unreached.Count} not reached, {area:0} m² walkable, NavMesh in {navS:0.0} s");
@@ -234,6 +250,7 @@ namespace SecondFace.Tests
                 world.Focus = centre;
                 for (var i = 0; i < 3; i++) yield return null;
             }
+            Debug.Log($"PlacesPlayTests: over the budget of a view: {(over.Count == 0 ? "none" : string.Join("; ", over))}");
             Debug.Log($"PlacesPlayTests: {ids.Count} places measured into {csv}; wrong: {(wrong.Count == 0 ? "nothing" : string.Join("; ", wrong))}");
             Assert.That(wrong, Is.Empty);
         }

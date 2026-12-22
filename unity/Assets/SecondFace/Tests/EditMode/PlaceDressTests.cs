@@ -145,6 +145,27 @@ namespace SecondFace.Tests
         }
 
         [Test]
+        public void NoPorchHasItsPostsBeforeADoor()
+        {
+            var porches = 0;
+            foreach (var id in Made.Keys)
+            {
+                PlaceWorks.Walk(Registry.Maps[id], out var plan, out _, out var country, Region(id), _layout);
+                foreach (var f in PlaceWorks.Fronts(Registry.Maps[id], plan, country, false).Where(f => f.Porch))
+                {
+                    porches++;
+                    foreach (var w in plan.Walls.Where(w => w.Exterior && w.OutX == f.OutX && w.OutZ == f.OutZ && Math.Abs((f.X - w.Ax) * w.OutX + (f.Z - w.Az) * w.OutZ) < 0.1f))
+                        foreach (var o in w.Openings.Where(o => o.Kind == PlacePlan.OpeningKind.Door))
+                        {
+                            float x = w.Ax + (w.Bx - w.Ax) / w.Length * o.At, z = w.Az + (w.Bz - w.Az) / w.Length * o.At, off = Math.Abs(x - f.X) + Math.Abs(z - f.Z);
+                            Assert.That(Math.Abs(off - 1.9f), Is.GreaterThan(o.Width / 2 + 0.3f), $"{id}: a post of the porch at {f.X}, {f.Z} stands before the door at {x}, {z}");
+                        }
+                }
+            }
+            Assert.That(porches, Is.GreaterThan(0));
+        }
+
+        [Test]
         public void EveryKindOfThingCanBeMade()
         {
             Assert.That(DressKit.Kinds.Length, Is.LessThan(256), "a kind is kept in a byte");
