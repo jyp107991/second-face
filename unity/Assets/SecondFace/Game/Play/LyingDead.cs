@@ -34,7 +34,7 @@ namespace SecondFace.Game.Play
             public Renderer[] Renderers;
             public double Died;
             public float For, Quiet;
-            public bool Still, Kept;
+            public bool Still, Rested, Kept;
         }
 
         private readonly List<One> _lying = new();   // (the oldest first)
@@ -48,8 +48,11 @@ namespace SecondFace.Game.Play
         /// <summary>Somebody's body (null when it is not lying here), and whether its fall is over.</summary>
         public GameObject Of(string id) => _lying.Find(o => o.Id == id)?.Body;
         public bool Still(string id) => _lying.Find(o => o.Id == id) is { Still: true };
+        /// <summary>Whether they came to rest themselves (else they were held still where <see cref="Bound"/> found them), and how long it
+        /// took (s).</summary>
+        public bool Rested(string id, out float after) { var o = _lying.Find(x => x.Id == id); after = o?.For ?? 0f; return o is { Still: true, Rested: true }; }
 
-        private double Minutes => Walkabout.Stage != null && Walkabout.Stage.Clock != null ? Walkabout.Stage.Clock.Minutes : Walkabout.Game.Minutes;
+        private double Minutes => Walkabout == null ? 0.0 : Walkabout.Stage != null && Walkabout.Stage.Clock != null ? Walkabout.Stage.Clock.Minutes : Walkabout.Game.Minutes;
 
         /// <summary>Somebody who fell in the fight that has just ended.</summary>
         public void Lay(Townsperson p)
@@ -59,18 +62,21 @@ namespace SecondFace.Game.Play
             var folk = p.GetComponentInParent<Townsfolk>();
             if (folk != null) folk.People.Remove(p);
             var map = Here.Map(Walkabout.Game);
-            _lying.Add(new One
-            {
-                Id = p.Id, Map = map, Body = go, Animator = p.Animator, Renderers = go.GetComponentsInChildren<Renderer>(), Died = Minutes,
-                Kept = map != null && Registry.Maps.ContainsKey(map) && !Containers.Wild(map),
-            });
-            go.name = "fallen_" + p.Id;
-            go.transform.SetParent(transform, true);
+            Lay(p.Id, go, p.Animator, map, map != null && Registry.Maps.ContainsKey(map) && !Containers.Wild(map));
             // (at once: the place's people are looked over in this same frame, and whoever of them has gone is taken out of the world)
             if (p.Agent != null) DestroyImmediate(p.Agent);
             if (go.TryGetComponent<Interactable>(out var it)) DestroyImmediate(it);
             foreach (var c in go.GetComponents<CapsuleCollider>()) if (c.isTrigger) DestroyImmediate(c);
             DestroyImmediate(p);
+        }
+
+        /// <summary>A body that falls or has fallen, on <paramref name="map"/>, which people live in and clear or not
+        /// (<paramref name="kept"/>, <see cref="Deaths.Goes"/>).</summary>
+        public void Lay(string id, GameObject body, Animator animator, string map, bool kept)
+        {
+            _lying.Add(new One { Id = id, Map = map, Body = body, Animator = animator, Renderers = body.GetComponentsInChildren<Renderer>(), Died = Minutes, Kept = kept });
+            body.name = "fallen_" + id;
+            body.transform.SetParent(transform, true);
         }
 
         /// <summary>Takes every body away (a game left, another loaded, a journey).</summary>
@@ -148,7 +154,7 @@ namespace SecondFace.Game.Play
             foreach (var m in o.Body.GetComponentsInChildren<MonoBehaviour>(true)) if (m != null) m.enabled = false;
             o.Animator.enabled = false;
             foreach (var r in o.Renderers) if (r is SkinnedMeshRenderer s) Keep(s);
-            o.Still = true;
+            o.Still = true; o.Rested = o.Quiet >= Rest;
         }
 
         /// <summary>The bounds of the pose it lies in, kept: worked out from the bones every frame while it fell.</summary>
