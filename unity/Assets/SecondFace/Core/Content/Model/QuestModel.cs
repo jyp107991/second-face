@@ -4,11 +4,13 @@ using Newtonsoft.Json.Linq;
 
 namespace SecondFace.Core.Quest
 {
-    /// <summary>Where an objective is met: a map, and the person there when its words name one.</summary>
+    /// <summary>Where an objective is met: a map, and the person or the thing there when its words name one.</summary>
     public sealed class ObjectivePlace
     {
         [JsonProperty("map")] public string Map;
         [JsonProperty("npc")] public string Npc;
+        /// <summary>One of the map's things to look at or to open, by its key.</summary>
+        [JsonProperty("thing")] public string Thing;
     }
 
     public sealed class ObjectiveDef

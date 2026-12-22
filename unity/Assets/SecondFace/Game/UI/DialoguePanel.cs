@@ -76,6 +76,8 @@ namespace SecondFace.Game.UI
         public VisualElement Options => _options;
         public VisualElement Log => _log;
         public Label Line => _line;
+        /// <summary>A thing speaks (a sign, a hatch): its name without a face.</summary>
+        public bool Thing { get; set; }
         public ScrollView Scroll => _scroll;
 
         protected internal override VisualElement Build()
@@ -168,6 +170,7 @@ namespace SecondFace.Game.UI
             _initial.style.display = face == null ? DisplayStyle.Flex : DisplayStyle.None;
             // (nobody speaks: no empty frame over the words)
             _head.style.display = face == null && string.IsNullOrEmpty(name) ? DisplayStyle.None : DisplayStyle.Flex;
+            _face.style.display = Thing ? DisplayStyle.None : DisplayStyle.Flex;
             _face.style.backgroundImage = face switch
             {
                 RenderTexture rt => new StyleBackground(Background.FromRenderTexture(rt)),

@@ -104,6 +104,13 @@ namespace SecondFace.Core.World
                 foreach (var kv in g.Npcs) if ((kv.Key == id || kv.Key.EndsWith("/" + id)) && kv.Value.Dead == true) return true;
                 return false;
             }
+            // (out of it: dead, or alive and beaten, given up or got away. What waits on a fight being over asks this, never "dead")
+            if (c.TryGetValue("out", out var gone))
+            {
+                var id = (string)gone;
+                foreach (var kv in g.Npcs) if ((kv.Key == id || kv.Key.EndsWith("/" + id)) && (kv.Value.Dead == true || kv.Value.Yielded == true)) return true;
+                return false;
+            }
             if (c.TryGetValue("hour", out var hour))
             {
                 double h = (g.Minutes % 1440) / 60, from = (double)hour["from"], to = (double)hour["to"];
@@ -242,7 +249,7 @@ namespace SecondFace.Core.World
                 var how = now.Status != "member" ? now.Status : !held ? "joined"
                     : defs.TryGetValue(kv.Key, out var d) && Factions.RankIndex(d, now.Rank) < Factions.RankIndex(d, o.Rank) ? "lowered" : "raised";
                 if (kv.Key != faction && how == "expelled" && defs.ContainsKey(faction) && defs.ContainsKey(kv.Key))
-                    w.Decisions.Add(new Decision { Id = $"expelled_{kv.Key}_for_{faction}", Text = $"Joining {defs[faction].Name} cost you your place with {defs[kv.Key].Name}.", Minutes = g.Minutes });
+                    w.Decisions.Add(new Decision { Id = $"expelled_{kv.Key}_for_{faction}", Text = $"Joining {defs[faction].Name} cost me my place with {defs[kv.Key].Name}.", Minutes = g.Minutes });
                 host.Event(Ranks.Event, new JObject { ["faction"] = kv.Key, ["rank"] = now.Rank, ["how"] = how });
             }
         }

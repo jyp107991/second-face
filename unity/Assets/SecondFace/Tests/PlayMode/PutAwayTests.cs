@@ -7,6 +7,7 @@ using SecondFace.Game.Play;
 using SecondFace.Game.UI;
 using UnityEngine;
 using UnityEngine.TestTools;
+using UnityEngine.UIElements;
 
 namespace SecondFace.Tests
 {
@@ -19,7 +20,7 @@ namespace SecondFace.Tests
         public void Setup() => new PlacesPlayTests().Setup();
 
         [UnityTearDown]
-        public IEnumerator CleanUp() { Time.timeScale = 1f; yield return BootTests.Clear(); }
+        public IEnumerator CleanUp() { Time.timeScale = 1f; Combat.Pace = null; yield return BootTests.Clear(); }
 
         private static float Now => Time.realtimeSinceStartup;
 
@@ -68,6 +69,47 @@ namespace SecondFace.Tests
             t0 = Now;
             while (Now - t0 < 60f && !walk.Combat.Active) { PartyTests.Quiet(walk); yield return null; }
             Assert.That(walk.Combat.Active, Is.True, "the fight comes again: a load is no way out of it");
+            heard.None();
+        }
+
+        /// <summary>A fight lost: the player chooses what to go on from; the game that is over is not saved over the one before it, and the
+        /// moment before the fight is there to be taken up.</summary>
+        [UnityTest, Timeout(1800000)]
+        public IEnumerator AFightLostIsTakenUpBeforeIt()
+        {
+            using var heard = new StoryErrors();
+            Walkabout walk = null;
+            yield return FightMoveTests.TributeFight(w => walk = w, weak: false, seed: 11);
+            var boot = Object.FindAnyObjectByType<Bootstrap>();
+            var hp = walk.Game.Pc.Sheet.Hp;
+            Combat.Pace = () => new SecondFace.Core.Combat.CombatPace(2f, true);
+            var t0 = Now;
+            while (Now - t0 < 900f && walk.Combat.Active)
+            {
+                walk.Game.Pc.Sheet.Hp = Mathf.Min(1, walk.Game.Pc.Sheet.Hp);   // (one more blow is the last)
+                if (walk.Combat.PlayersTurn) { var end = boot.UI.Root.Q<Button>("combat-end_turn"); if (end != null && end.enabledInHierarchy) BootTests.Press(end); }
+                yield return null;
+            }
+            t0 = Now;
+            while (Now - t0 < 30f && !(boot.UI.Top is FellScreen)) yield return null;
+            Assert.That(boot.UI.Top, Is.TypeOf<FellScreen>(), "what a lost fight leaves to choose");
+            Assert.That(boot.Save("slot2"), Is.Null, "a game that is over is not saved");
+            boot.SendMessage("OnApplicationPause", true);
+            boot.SendMessage("OnApplicationPause", false);
+            Assert.That(boot.Session.Read("auto").State.Pc.Sheet.Hp, Is.GreaterThan(1), "nor over the one before it");
+            for (var i = 0; i < 3; i++) yield return null;
+            yield return ScreenshotTests.CaptureWithUi("fell", 1920, 1080);
+            boot.UI.Root.Query<Button>().ForEach(b => { if (b.name.StartsWith("fell-")) Assert.That(b.worldBound.height, Is.GreaterThanOrEqualTo(48f), b.name + " is a finger's target"); });
+            BootTests.Press(boot.UI.Root.Q<Button>("fell-again"));
+            yield return null;
+            t0 = Now;
+            while (Now - t0 < 300f && (!boot.Walkabout.Ready || !boot.Walkabout.Placed)) yield return null;
+            Assert.That(boot.Walkabout.Ready, Is.True, $"set down ({boot.Walkabout.Line()})");
+            Assert.That(boot.Walkabout.Game.Pc.Sheet.Hp, Is.EqualTo(hp), "as they were before the fight");
+            Assert.That(Time.timeScale, Is.EqualTo(1f), "the world goes on");
+            t0 = Now;
+            while (Now - t0 < 60f && !walk.Combat.Active) { PartyTests.Quiet(walk); yield return null; }
+            Assert.That(walk.Combat.Active, Is.True, "and the fight comes again");
             heard.None();
         }
 

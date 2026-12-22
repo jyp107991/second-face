@@ -8,7 +8,7 @@ import { apply, test, type Cond, type Effect, type LogicHost } from '../world/lo
  */
 
 /** `at`: where it is met, for the compass and the map, when the exporter cannot tell from the content (tools/port/whither.ts). */
-export interface ObjectiveDef { id: string; text: string; done: Cond; optional?: boolean; hidden?: boolean; at?: { map: string; npc?: string } }
+export interface ObjectiveDef { id: string; text: string; done: Cond; optional?: boolean; hidden?: boolean; at?: { map: string; npc?: string; thing?: string } }
 
 export interface StageDef {
   journal: string;

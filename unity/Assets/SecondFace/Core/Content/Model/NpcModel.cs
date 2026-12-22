@@ -167,6 +167,8 @@ namespace SecondFace.Core.Npc
         [JsonProperty("musters")] public bool? Musters;
         /// <summary>0..100.</summary>
         [JsonProperty("courage")] public int? Courage;
+        /// <summary>Fights to the end: never gives up, never runs, hears no parley (somebody whose end the story tells as a death).</summary>
+        [JsonProperty("noQuarter")] public bool? NoQuarter;
         /// <summary>Creature attack when unarmed.</summary>
         [JsonProperty("natural")] public WeaponDef Natural;
         /// <summary>Leader of their team (morale hit when they fall).</summary>

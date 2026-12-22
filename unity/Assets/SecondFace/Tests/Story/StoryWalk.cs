@@ -43,6 +43,15 @@ namespace SecondFace.Tests
         public bool Finished; public string Stopped; public int Steps;
         /// <summary>One who reaches for the gun every other time it can be reached for.</summary>
         public bool Violent;
+        /// <summary>One no check is ever met by: the least of every attribute, no skill to speak of, and nothing made of what they learn.</summary>
+        public bool Luckless;
+        /// <summary>One who walks away: out by the first way out of every conversation, twice, before they will hear it.</summary>
+        public bool Curt;
+        /// <summary>One with nothing in their purse, ever.</summary>
+        public bool Penniless;
+        /// <summary>One nobody dies of who would give up: the beaten yield or get away, all but those who fight to the end.</summary>
+        public bool Merciful;
+        private readonly Dictionary<string, int> _left = new();
         public readonly List<string> Trail = new();
         /// <summary>What the last round of the places did, for finding out why a story stands still.</summary>
         public readonly List<string> LastRound = new();
@@ -81,12 +90,14 @@ namespace SecondFace.Tests
 
         private static readonly string[] Order = { "ch1", "a1", "a2", "a3" };
 
-        /// <summary>How many times round everywhere in a row nothing has moved.</summary>
-        private int _idle;
-
         /// <summary>Plays until the closing pages end or nothing anywhere is left to do.</summary>
         public void Play(int maxSteps = 40000)
         {
+            if (Luckless)
+            {
+                foreach (var a in G.Pc.Sheet.BaseAttrs.Keys.ToList()) G.Pc.Sheet.BaseAttrs[a] = 1;
+                G.Pc.Sheet.Tagged.Clear();
+            }
             Arrive("cistern9", "c9_mouth");
             _idle = 0;
             while (!Finished && Steps < maxSteps)
@@ -97,7 +108,7 @@ namespace SecondFace.Tests
                     if (Finished || Steps >= maxSteps) return;
                     if (map != Here.Map(G)) { if (_world == null) Arrive(place, map); else if (!To(map)) continue; }
                     // (taken somewhere by what was said or stepped on: there first)
-                    for (var hops = 0; hops < 12 && !Finished; hops++) { var at = Here.Map(G); Look(); if (_idle > 0 && !Finished && Here.Map(G) == at) { Wait(60 * 11); Look(); } Lapse(60 * 3); if (Here.Map(G) == at) break; }
+                    for (var hops = 0; hops < 12 && !Finished; hops++) { var at = Here.Map(G); Look(); for (var watch = 0; _idle > 0 && watch < 3 && !Finished && Here.Map(G) == at; watch++) { Wait(60 * 6); Look(); } Lapse(60 * 3); if (Here.Map(G) == at) break; }
                 }
                 // (a night here and there: some things are only there after dark)
                 Wait(60 * (5 + _r.Next(9)));
@@ -105,6 +116,10 @@ namespace SecondFace.Tests
             }
             if (!Finished) Stopped = "too long";
         }
+
+        /// <summary>Rounds of everywhere in which nothing went on: from the first, one looks at every hour of the day (some of the story waits
+        /// for the night), and at everything that can happen again.</summary>
+        private int _idle;
 
         private string Fingerprint() => $"{G.Flags.Count}|{G.World.Knowledge.Count}|{G.World.Visited.Count}|{G.World.Quests.Count}|{string.Join(",", G.World.Quests.Values.Select(q => q.Stage + q.Status))}";
 
@@ -231,7 +246,7 @@ namespace SecondFace.Tests
                 if (Finished || Here.Map(G) != map.Id) return;
                 var key = map.Id + "/" + t.Id;
                 if (t.Once != false && _fired.Contains(key) || !Logic.Test(t.If, G)) continue;
-                if (t.Once == false && _fired.Contains(key) && _idle == 0 && _r.Next(3) > 0) continue;   // (with nothing better to do, each time)
+                if (t.Once == false && _fired.Contains(key) && _idle == 0 && _r.Next(3) > 0) continue;
                 Step(map, t);
             }
             if (!deep) return;
@@ -241,7 +256,7 @@ namespace SecondFace.Tests
                 Open(map, kv.Key, kv.Value);
             }
             // (somebody who plays buys and sells: the purse the economy simulation gives, near enough)
-            Purse(G);
+            if (Penniless) G.Pc.Inventory.Tolls = 0; else Purse(G);
             Settle();
             // (papers carried are read)
             foreach (var i in G.Pc.Inventory.Items.ToList()) if (Items.Has(i.Def) && Items.Def(i.Def).Read is string page && page != "") { if (Finished || Here.Map(G) != map.Id) return; Talk(page, i.Def, Beat.Read); }
@@ -285,6 +300,9 @@ namespace SecondFace.Tests
             if (r.Ended) return false;
             Now.Talks++; LastRound.Add(tree); var beat = Note(new Beat { Kind = kind, Map = here, Tree = tree, Id = who });
             var said = new HashSet<string>(); if (Following && _unasked > 0) _lines = Took(b => b.Tree == tree)?.Said.ToList() ?? new List<string>();
+            _left.TryGetValue(tree, out var left);
+            var curt = Curt && left < 2;
+            if (curt) _left[tree] = left + 1;
             for (var step = 0; step < 80 && !r.Ended && !Finished; step++)
             {
                 Steps++;
@@ -312,6 +330,7 @@ namespace SecondFace.Tests
                 var blows = pick.Where(o => Blows(def, r.Node, o)).ToList();
                 if (blows.Count > 0 && blows.Count < pick.Count) pick = _r.Next(Violent ? 2 : 12) == 0 ? blows : pick.Except(blows).ToList();
                 var met = pick.Where(o => o.CheckLabel != "" && o.CheckMet).ToList(); if (met.Count > 0 && _r.Next(3) > 0) pick = met;
+                if (curt && open.Any(o => o.Exit)) pick = open.Where(o => o.Exit).ToList();
                 var c = pick[_r.Next(pick.Count)];
                 if (tree == Environment.GetEnvironmentVariable("PACE_TREE")) LastRound.Add($"[{r.Node}: {string.Join(" ", v.Options.Select(o => o.Id + (o.Seen ? "" : "*") + (o.Locked ? "!" : "") + (o.Exit ? "x" : "")))} => {c.Id}]");
                 if (!c.Seen) Words(c.Text);
@@ -368,7 +387,7 @@ namespace SecondFace.Tests
         {
             if (Mirror) { Fights(); return; }
             var map = Registry.Maps[Here.Map(G)];
-            var them = (map.Npcs ?? new List<NpcPlacement>()).Where(p => Registry.Npcs.TryGetValue(p.Def, out var d) && d.HostileIf != null && !Dead(p.Id ?? p.Def) && !Dead(p.Def) && !G.World.Party.Contains(p.Def) && Logic.Test(p.If, G) && Logic.Test(d.HostileIf, G)).ToList();
+            var them = (map.Npcs ?? new List<NpcPlacement>()).Where(p => Registry.Npcs.TryGetValue(p.Def, out var d) && d.HostileIf != null && !Dead(p.Id ?? p.Def) && !Dead(p.Def) && !Deaths.HasYielded(G, p.Def, p.Id, map.Id) && !G.World.Party.Contains(p.Def) && Logic.Test(p.If, G) && Logic.Test(d.HostileIf, G)).ToList();
             if (them.Count == 0) return;
             Now.Fights++; Note(new Beat { Kind = Beat.Fight, Map = map.Id, Said = them.Select(p => p.Id ?? p.Def).ToList() }, true);
             foreach (var p in them) Fell(p.Def, p.Id);
@@ -392,7 +411,9 @@ namespace SecondFace.Tests
         private void Fell(string id, string post = null)
         {
             if (id == null || Dead(post ?? id)) return;
-            Deaths.Fell(G, id, post, Here.Map(G)); Now.Foes++;
+            if (Merciful && Registry.Npcs[id].NoQuarter != true) Deaths.Yielded(G, id, post, Here.Map(G));
+            else Deaths.Fell(G, id, post, Here.Map(G));
+            Now.Foes++;
             Count("fights", () => Sheet.AddXp(G.Pc.Sheet, CombatRules_KillXp(id)));
         }
         private static int CombatRules_KillXp(string id) => SecondFace.Core.Combat.CombatRules.KillXp(new SecondFace.Core.Combat.Combatant { Sheet = NpcStats.Build(Registry.Npcs[id]).sheet });
@@ -411,6 +432,7 @@ namespace SecondFace.Tests
         private void Spend()
         {
             var s = G.Pc.Sheet;
+            if (Luckless) return;
             for (var guard = 0; s.UnspentSkill > 0 && guard < 400; guard++)
             {
                 var k = _tags.OrderBy(t => s.SkillBought.TryGetValue(t, out var b) ? b : 0).FirstOrDefault(t => Sheet.Skill(s, t) < 95);

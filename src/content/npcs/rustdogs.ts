@@ -10,7 +10,7 @@ const sleep = (spot: string, from = 23, to = 6) => ({ from, to, spot, activity: 
 
 export const RUSTDOG_NPCS: NpcDef[] = [
   {
-    id: 'npc_rd_01', name: 'Kessler', look: { seed: 3101, frame: 'broad', age: 52, over: { facialHair: 'short_beard', hair: { style: 'paint_buzz', color: 0x6a6660 } } }, role: 'raider',
+    id: 'npc_rd_01', name: 'Kessler', noQuarter: true, look: { seed: 3101, frame: 'broad', age: 52, over: { facialHair: 'short_beard', hair: { style: 'paint_buzz', color: 0x6a6660 } } }, role: 'raider',
     level: 7, ...RD, courage: 85, leader: true, dialogue: 'd_rd_kessler', attrs: { brawn: 7, grit: 8, presence: 8, wits: 7 }, skills: { firearms: 40, melee: 35, speech: 35 }, tolls: 120,
     equip: ['w_pump', 'r_duster'], inventory: [['a_12ga', 12], ['c_water', 2]],
     schedule: [{ from: 7, to: 22, spot: 'hall', activity: 'work' }, sleep('hall_cot', 22, 7)],

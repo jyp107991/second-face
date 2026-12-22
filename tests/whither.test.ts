@@ -18,6 +18,14 @@ describe('where an objective is met', () => {
     expect(at({ text: 'Find the key', done: { item: 'k_key' } })).toEqual({ map: 'road' });
     expect(at({ text: 'Reach Shale', done: { flag: 'visited_town' } })).toEqual({ map: 'town' });
   });
+  it('is the thing that settles it, when its words name it and no other as well', () => {
+    const m = { ...world, maps: { yard: { id: 'yard', name: 'The Yard', talk: { pump: { name: 'The windpump', dialogue: 'd3' }, old: { name: 'The old pump', dialogue: 'd3' } }, containers: { tin: { name: 'Blue Tin', items: [['k_tin', 1]] } } } }, dialogues: { ...world.dialogues, d3: { nodes: { a: { effects: [{ set: 'mended' }] } } } } };
+    const on = (o: any) => whither({ ...m, quests: quest([{ id: 'o', ...o }]) } as any).get('q/s/o');
+    expect(on({ text: 'Mend the windpump', done: { flag: 'mended' } })).toEqual({ map: 'yard', thing: 'pump' });
+    expect(on({ text: 'Mend it', done: { flag: 'mended' } })).toEqual({ map: 'yard' });
+    expect(on({ text: 'Find the blue tin', done: { item: 'k_tin' } })).toEqual({ map: 'yard', thing: 'tin' });
+    expect(on({ text: 'Find what they hid', done: { item: 'k_tin' } })).toEqual({ map: 'yard' });
+  });
   it('is not said where several places could settle it, unless its words say which', () => {
     expect(at({ text: 'Learn it', done: { knows: 'both' } })).toBeUndefined();
     expect(at({ text: 'Learn it at the Fourways', done: { knows: 'both' } })).toEqual({ map: 'road' });
@@ -38,6 +46,7 @@ describe('where an objective is met', () => {
     for (const [k, v] of w) {
       expect((MAPS as any)[v.map], k).toBeDefined();
       if (v.npc) expect((MAPS as any)[v.map].npcs.some((n: any) => n.def === v.npc), k).toBe(true);
+      if (v.thing) expect((MAPS as any)[v.map].talk?.[v.thing] ?? (MAPS as any)[v.map].containers?.[v.thing], k).toBeDefined();
     }
   });
   it('is owed by every objective the main story requires, or its reason is on the list', () => {

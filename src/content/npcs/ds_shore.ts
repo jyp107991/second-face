@@ -97,7 +97,7 @@ export const SHORE_NPCS: NpcDef[] = [
   // ---------------------------------------------------------------- the Rigs
   {
     // Hum's keeper, second generation; the crew's boss
-    id: 'npc_ds_10', name: 'Hamid Farouk', look: { seed: 5210, frame: 'broad', age: 56, ancestry: 'mediterranean', over: { hair: { style: 'short04', color: 0x8a8278 }, facialHair: 'stubble_heavy', weathering: 0.7, scars: ['brow_cut'] } }, role: 'tech',
+    id: 'npc_ds_10', name: 'Hamid Farouk', noQuarter: true, look: { seed: 5210, frame: 'broad', age: 56, ancestry: 'mediterranean', over: { hair: { style: 'short04', color: 0x8a8278 }, facialHair: 'stubble_heavy', weathering: 0.7, scars: ['brow_cut'] } }, role: 'tech',
     level: 6, ...crew, dialogue: 'd_ds_hamid', attrs: { wits: 8, grit: 7, presence: 7, brawn: 6 }, skills: { mechanics: 65, science: 45, speech: 40, firearms: 40 }, tolls: 80,
     equip: ['w_revolver38'], inventory: [['a_38', 12]],
     schedule: [{ from: 7, to: 18, spot: 'hamid', activity: 'work' }, { from: 18, to: 22, spot: 'hamid_mess', activity: 'idle' }, sleep('hamid_bed', 22, 7)],

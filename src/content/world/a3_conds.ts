@@ -383,7 +383,7 @@ export const DOOR_FIGHTING: Cond = ALL(F('a3_door_fight'), NOT(F('a3_c9')));
 export const DOOR_LEAD_DOWN: Cond = ANY(
   ALL(LED_BY_LOWE, { dead: APRON_ID(LOWE) }), ALL(LED_BY_REYES, { dead: APRON_ID(REYES) }), ALL(LED_BY_KRESS, { dead: APRON_ID(KRESS) }),
 );
-const WARDEN_DOWN = (id: string): Cond => ANY({ dead: id }, { dead: APRON_ID(id) });
+const WARDEN_DOWN = (id: string): Cond => ANY({ out: id }, { out: APRON_ID(id) });
 export const DOOR_TWO_DOWN: Cond = ANY(...COLUMN_WARDENS.flatMap((a, i) => COLUMN_WARDENS.slice(i + 1).map((b) => ALL(WARDEN_DOWN(a), WARDEN_DOWN(b)))));
 export const DOOR_BROKEN: Cond = ALL(DOOR_FIGHTING, DOOR_LEAD_DOWN);
 export const DOOR_YIELDS: Cond = ALL(DOOR_FIGHTING, NOT(DOOR_LEAD_DOWN), DOOR_TWO_DOWN);
@@ -717,7 +717,7 @@ export const EP_TOGETHER: Record<'tamsin' | 'wren' | 'ilya' | 'kes', Cond> = {
  * west before the relay can carry anything. E: the clause picker writes `a3_amend_<id>` and counts `a3_amends` (at most three). */
 export const VAULT_WARDENS = ['npc_a3_g19', 'npc_a3_g20', 'npc_a3_g21', 'npc_a3_g22'];
 export const VAULT_FIGHTING: Cond = ALL(F('a3_vault_fight'), NOT(F('a3_vault_out')));
-export const VAULT_WARDENS_DOWN: Cond = ALL(...VAULT_WARDENS.map((id): Cond => ({ dead: id })));
+export const VAULT_WARDENS_DOWN: Cond = ALL(...VAULT_WARDENS.map((id): Cond => ({ out: id })));
 export const LOWE_LETS_PASS: Cond = ALL(F('a3_lowe', 'stood_down'), { trust: { npc: LOWE, gte: 25 } }, NOT(LOWE_DEAD));
 export const CRATES_BLADE: Cond = ALL(NOT(THADDEUS_DEAD), NOT(F('a3_blade', 'wardens')));
 export const THAD_CRATES = `${THADDEUS}_crates`;
@@ -727,7 +727,7 @@ export const SKY_HELD: Cond = M7_SKY.values[0].if!;
 export const SKY_HARD: Cond = ALL(M7_SKY.values[1].if!, NOT(SKY_HELD));
 export const SKY_BURNING: Cond = NOT(M7_SKY.values[1].if!);
 export const SKY_FIGHTING: Cond = ALL(F('a3_sky_fight'), NOT(F('ep_sky')));
-export const SKY_GUARDS_DOWN: Cond = ALL(...SKY_GUARDS.map((id): Cond => ({ dead: id })));
+export const SKY_GUARDS_DOWN: Cond = ALL(...SKY_GUARDS.map((id): Cond => ({ out: id })));
 export const HANDLE_IN_PACK: Cond = ALL(F('a3_mast_keeper', 'knock'), NOT(F('a3_mast_handle', 'amos')));
 export const AMENDS_FULL: Cond = { flag: 'a3_amends', gte: 3 };
 

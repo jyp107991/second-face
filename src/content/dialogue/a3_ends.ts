@@ -867,7 +867,7 @@ const READ_NODES: Record<string, NodeDef> = {
     effects: [{ set: 'ep_sky', value: 'burning' }, { xp: 100 }],
     text: [
       { if: F('a3_sky_beaten'), text: 'You come to on the steps with a warden\'s coat under your head. The house\'s men are gone; the wardens held the foot of the steps once you were down, and the men did not want a war with the Precinct on top of everything else. The voice is alive. Bridgeward is still burning.' },
-      { text: 'The house\'s men lie on the close in their clean grey, and the lit trim at their cuffs goes on glowing in the brown light as if nothing had happened to the men wearing it. The wardens come out from behind the sandbags and hold the foot of the steps. Bridgeward is still burning.' },
+      { text: 'The house\'s men are down on the close in their clean grey, and the lit trim at their cuffs goes on glowing in the brown light as if nothing had happened to the men wearing it. The wardens come out from behind the sandbags and hold the foot of the steps. Bridgeward is still burning.' },
     ],
     again: 'The close, in the brown light.',
     options: D_BEATS.on('d_fought'),

@@ -49,7 +49,7 @@ export const RIDE_OPEN: Cond = ALL(A3_OPEN, NOT(F('ks_ada')), NOT({ dead: ADA })
 export const BUYOUT_DUE: Effect[] = [{ set: 'a3_buyout' }, { quest: 'q_a3_ride', start: true }];
 /** The guild's hands drawn on, and the street not yet told how it ended. */
 export const FIGHTING: Cond = ALL(F('a3_sh_fight'), NOT(F('a3_sh_after')));
-export const HANDS_DOWN: Cond = ALL({ dead: ESKO }, { dead: TAMAR });
+export const HANDS_DOWN: Cond = ALL({ out: ESKO }, { out: TAMAR });
 const JONAH_ALIVE: Cond = ALL(NOT(F('jonah_dead')), NOT({ dead: JONAH }));
 /** The one case in which Ada dies: shooting in her street, and nobody to keep her standing (the conditions, never chance). */
 export const ADA_FALLS: Cond = ALL(NOT(F('militia_drilled')), ANY(F('jonah_dead'), { dead: JONAH }));
@@ -801,7 +801,7 @@ const AFTER_NODES: Record<string, NodeDef> = {
     text: 'Pike comes out of the post when the street is quiet and takes his notice down off her door himself, four nails and all. "No witnesses, no possession," he says, to nobody. "As per." He goes back in. The guild sends no more hands to Shale.',
     again: 'Four nails in the sheriff\'s door.',
     effects: [{ set: 'a3_sh_after' }, ...STAYS('put_off', 'I put the guild\'s hands off Shale\'s street with the militia, and Ada Vey kept the star.', [{ memory: { npc: PIKE, tag: 'a3_put_off', valence: -30, strength: 100 } }])],
-    interject: [{ companion: NINE, text: '"Two dead for a contract that would have executed on a signature," Nine says. "The record will enter it as a breach of the peace. I will enter it as a cost."', effects: [A(NINE, -3)] }],
+    interject: [{ companion: NINE, if: NOT(ALL({ dead: ESKO }, { dead: TAMAR })), text: '"Two people put down in a street for a contract that would have executed on a signature," Nine says. "The record will enter it as a breach of the peace. I will enter it as a cost."', effects: [A(NINE, -3)] }, { companion: NINE, if: ALL({ dead: ESKO }, { dead: TAMAR }), text: '"Two dead for a contract that would have executed on a signature," Nine says. "The record will enter it as a breach of the peace. I will enter it as a cost."', effects: [A(NINE, -3)] }],
     options: [{ text: '(Go on.)', exit: true }],
   },
   fell_free: {

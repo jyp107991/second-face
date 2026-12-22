@@ -236,7 +236,7 @@ A3_ENDS_TRIGGERS = [
      'effects': [{'event': 'dialogue', 'data': {'tree': 'd_a3_end_concern', 'name': 'The close'}}]},
     # the house's men fought at dawn: the morning goes on once they are down, or once they have left the player on the steps
     {'id': 'a3_sky_after', 'x': 1, 'y': 16, 'w': 62, 'h': 38,
-     'if': ALL(F('a3_sky_fight'), NOT(F('ep_sky')), ANY(ALL(*[{'dead': d} for d, *_ in SKY_GUARDS]), F('a3_sky_beaten'))),
+     'if': ALL(F('a3_sky_fight'), NOT(F('ep_sky')), ANY(ALL(*[{'out': d} for d, *_ in SKY_GUARDS]), F('a3_sky_beaten'))),
      'effects': [{'event': 'dialogue', 'data': {'tree': 'd_a3_end_opensky', 'name': 'The close'}}]},
 ]
 

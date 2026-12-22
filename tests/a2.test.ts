@@ -98,6 +98,16 @@ describe('Ninebridge: the toll, the floor, the Grand Factor', () => {
     expect(countItem(g.pc.inventory, 'k_exchange_line')).toBe(1);
     expect(g.world.quests.q_a2_ninebridge.status).toBe('done');
   });
+
+  it('whoever drew on the bridge, with no hand for a lock or a keyboard, reads the ledgers nobody minds', () => {
+    for (const hour of [2, 11]) {
+      const { g, q } = atNinebridge(hour);
+      g.pc.inventory.tolls = 0;
+      g.flags.nb_fight = true;
+      talk('d_nb_ledgers', g, q, ['(Turn over the lower one.)', '(Put it back.)']);
+      expect(g.world.quests.q_a2_ninebridge.status).toBe('done');
+    }
+  });
 });
 
 describe('Ninebridge: Odile', () => {

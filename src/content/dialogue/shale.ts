@@ -165,7 +165,7 @@ export const d_sh_nell: DialogueDef = {
       text: 'Hi. Nell. Mags is my aunt, which means I pour and she talks. You\'re from Knock. It\'s all right, it\'s only the wool, you can smell it on a person. Is it true about the hatch? That it says thank you?',
       again: 'You again. Pour, or talk? I can do both. She says I can\'t.',
       options: [
-        { id: 'nell.hatch', text: 'It says thank you for your continuity.', next: 'hatch', once: true },
+        { id: 'nell.sh.hatch', text: 'It says thank you for your continuity.', next: 'hatch', once: true },
         { id: 'nell.wheel', text: 'You mentioned the Wheel.', next: 'wheel', once: true },
         { id: 'nell.leave', text: 'You want to leave Shale.', if: { attr: 'wits', gte: 6 }, next: 'leave', once: true },
         { id: 'nell.mother', text: 'Is it just you and Mags?', next: 'mother', once: true },

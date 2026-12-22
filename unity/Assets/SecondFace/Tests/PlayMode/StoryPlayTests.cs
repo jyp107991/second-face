@@ -942,7 +942,7 @@ namespace SecondFace.Tests
             _fights += Now - t; _fightAt = null;
             // (as the game keeps them: the dead, those who gave up, everyone's wounds)
             var left = G.Npcs.Where(n => !was.TryGetValue(n.Key, out var x) || x != JsonConvert.SerializeObject(n.Value)).ToDictionary(n => n.Key, n => JsonConvert.DeserializeObject<NpcSave>(JsonConvert.SerializeObject(n.Value)));
-            var stand = them.Where(id => !left.TryGetValue(id, out var s) || s.Dead != true).ToList();
+            var stand = them.Where(id => !left.TryGetValue(id, out var s) || s.Dead != true).Select(id => id + (left.TryGetValue(id, out var s) && s.Yielded == true ? " (out of it)" : "")).ToList();
             if (stand.Count > 0 && !pit) Row(false, "fight", string.Join(" ", stand), "fall", "live: " + (c.LastSummary?.Title ?? "no word of it"));
             _heard.Add(new Beat { Kind = Beat.Fight, Map = Here.Map(G), Said = them, How = pit ? c.LastBout ?? "called" : null, Left = left, Won = !pit || c.LastBout == "won" });
             if (pit && c.LastBout != "won") Row(true, "fight", "the bout with " + string.Join(" ", them), "won", c.LastBout ?? "nothing said");

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using SecondFace.Core.State;
 
 namespace SecondFace.Core.Npc
@@ -9,16 +10,42 @@ namespace SecondFace.Core.Npc
     {
         public static void Fell(GameState g, string person, string post = null, string map = null)
         {
-            Mark(g, person);
-            if (post != person) Mark(g, post);
-            if (!string.IsNullOrEmpty(map)) Mark(g, map + "/" + (string.IsNullOrEmpty(post) ? person : post));
+            foreach (var s in Of(g, person, post, map)) s.Dead = true;
         }
 
-        private static void Mark(GameState g, string id)
+        /// <summary>Beaten and alive: gave up, was let go in a parley, or got away from a fight that was lost. No fight with them starts
+        /// by itself again, and the story takes them for out of it (<c>{ "out": id }</c>), at the post they stood at as well.</summary>
+        public static void Yielded(GameState g, string person, string post = null, string map = null)
         {
-            if (string.IsNullOrEmpty(id)) return;
-            if (!g.Npcs.TryGetValue(id, out var s)) g.Npcs[id] = s = new NpcSave();
-            s.Dead = true;
+            foreach (var s in Of(g, person, post, map)) if (s.Dead != true) s.Yielded = true;
+        }
+
+        /// <summary>They gave up at this post and the story has not turned them since. (By the person alone where the post is not known: a
+        /// save made before posts were kept.)</summary>
+        public static bool HasYielded(GameState g, string person, string post = null, string map = null) =>
+            g.Npcs.TryGetValue(Post(person, post, map), out var s) ? s.Yielded == true : string.IsNullOrEmpty(map) && person != null && g.Npcs.TryGetValue(person, out s) && s.Yielded == true;
+
+        /// <summary>The story turns them on the player again: their yield is over.</summary>
+        public static void TurnedAgain(GameState g, string person, string post = null, string map = null)
+        {
+            foreach (var id in new[] { person, post, Post(person, post, map) }) if (id != null && g.Npcs.TryGetValue(id, out var s)) s.Yielded = null;
+        }
+
+        private static string Post(string person, string post, string map)
+        {
+            var at = string.IsNullOrEmpty(post) ? person : post;
+            return string.IsNullOrEmpty(map) ? at ?? "" : map + "/" + at;
+        }
+
+        private static IEnumerable<NpcSave> Of(GameState g, string person, string post, string map)
+        {
+            var ids = new HashSet<string> { person, post, string.IsNullOrEmpty(map) ? null : Post(person, post, map) };
+            foreach (var id in ids)
+            {
+                if (string.IsNullOrEmpty(id)) continue;
+                if (!g.Npcs.TryGetValue(id, out var s)) g.Npcs[id] = s = new NpcSave();
+                yield return s;
+            }
         }
 
         public static bool Is(GameState g, string id) => id != null && g.Npcs.TryGetValue(id, out var s) && s.Dead == true;

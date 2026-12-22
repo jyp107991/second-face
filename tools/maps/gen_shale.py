@@ -91,7 +91,7 @@ def shale_is(v):
 RIDE = {'all': [A3, {'not': {'flag': 'ks_ada'}}, alive('npc_sh_01'), alive('npc_sh_04')]}
 # the hands drawn on, and the street not yet told how it ended (Ada is out in the street, not at her desk)
 FIGHTING = {'all': [{'flag': 'a3_sh_fight'}, {'not': {'flag': 'a3_sh_after'}}]}
-HANDS_DOWN = {'all': [{'dead': 'npc_a3_g7'}, {'dead': 'npc_a3_g8'}]}
+HANDS_DOWN = {'all': [{'out': 'npc_a3_g7'}, {'out': 'npc_a3_g8'}]}
 A3_ARRIVE = 'Shale again. The pumps, the saloon, the flag that was a sheet once; and two guild hands at the sheriff\'s door, standing the way people stand who are paid by the day, and a new paper nailed over the old ones.'
 A3_DUE = [{'set': 'a3_buyout'}, {'quest': 'q_a3_ride', 'start': True}]
 

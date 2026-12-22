@@ -262,9 +262,9 @@ namespace SecondFace.Tests
         public List<NpcPlacement> Enemies() =>
             (Registry.Maps[Here.Map(G)].Npcs ?? new List<NpcPlacement>()).Where(p => Stands(p) && Registry.Npcs.TryGetValue(p.Def, out var d)
                 && (d.HostileIf != null && Logic.Test(d.HostileIf, G) || G.Npcs.TryGetValue(p.Def, out var s) && s.Hostile == true)
-                && !(G.Npcs.TryGetValue(p.Def, out var y) && y.Yielded == true)).ToList();
+                && !Deaths.HasYielded(G, p.Def, p.Id, Here.Map(G))).ToList();
 
-        /// <summary>Those who gave up a fight and live.</summary>
+        /// <summary>Those who gave up a fight, or got away from it, and live.</summary>
         public List<string> GaveUp() => G.Npcs.Where(n => n.Value.Yielded == true && n.Value.Dead != true && Registry.Npcs.ContainsKey(n.Key)).Select(n => n.Key).ToList();
 
         /// <summary>They fall, whether the game saw it or not: the story goes on as it was planned.</summary>

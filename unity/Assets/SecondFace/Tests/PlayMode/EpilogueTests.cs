@@ -152,7 +152,8 @@ namespace SecondFace.Tests
                 var (id, body) = c.Bodies[i];
                 var p = body.transform.position;
                 Assert.That(NavMesh.SamplePosition(p, out var hit, 1.5f, NavMesh.AllAreas), Is.True, $"{what}: {id} is on ground people walk on");
-                Assert.That(Flat(hit.position, p), Is.LessThan(0.2f), $"{what}: {id} is on ground people walk on");
+                // (the walked ground ends a person's own half-width from every wall: within it they still stand clear of the wall)
+                Assert.That(Flat(hit.position, p), Is.LessThan(PlaceNav.AgentRadius), $"{what}: {id} is on ground people walk on");
                 Assert.That(Mathf.Abs(hit.position.y - p.y), Is.LessThan(0.3f), $"{what}: {id} stands on it");
                 var head = cam.WorldToViewportPoint(ConversationCamera.Head(body.transform)); var feet = cam.WorldToViewportPoint(p);
                 Assert.That(head.z, Is.GreaterThan(0f), $"{what}: {id}");
