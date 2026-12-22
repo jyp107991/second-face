@@ -40,6 +40,8 @@ namespace SecondFace.Core.World
         /// <summary>Roll the leg: nothing, or one encounter, weighted.</summary>
         public static RoadEncounterDef Roll(GameState g, WorldMap m, TripLeg leg, IReadOnlyDictionary<string, RoadEncounterDef> defs, Rng rng)
         {
+            var due = Quest.Jobs.On(g, leg);   // (work the player took on this road is there, whatever the road's risk)
+            if (due != null) return due;
             if (rng.Next() >= leg.Risk) return null;
             var pool = Eligible(g, m, leg, defs);
             double total = pool.Sum(e => e.Weight);

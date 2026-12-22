@@ -40,6 +40,7 @@ namespace SecondFace.Core.Content
         public static List<string> GarmentIds = new();
         public static Dictionary<string, RoleDef> OutfitRoles = new();
         public static Dictionary<string, FactionLook> FactionLooks = new();
+        public static JobsDef Jobs = new();
 
         public static readonly JsonSerializer Strict = new() { MissingMemberHandling = MissingMemberHandling.Error };
         public static readonly JsonSerializer Lenient = new();
@@ -85,6 +86,7 @@ namespace SecondFace.Core.Content
             var outfits = (JObject)db.Table("outfits");
             OutfitRoles = outfits["roles"].ToObject<Dictionary<string, RoleDef>>(Lenient);
             FactionLooks = outfits["factions"].ToObject<Dictionary<string, FactionLook>>(Lenient);
+            Jobs = db.Table("jobs").ToObject<JobsDef>(Strict);
         }
     }
 }

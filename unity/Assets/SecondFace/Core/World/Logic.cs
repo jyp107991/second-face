@@ -205,6 +205,7 @@ namespace SecondFace.Core.World
                 }
                 else if (e.TryGetValue("promote", out var promote)) { Factions.SetRank(g, Registry.Factions, (string)promote["faction"], (string)promote["rank"]); Factions.SyncMembership(g, Registry.Factions); }
                 else if (e.TryGetValue("expel", out var expel)) { Factions.Expel(g, (string)expel, Str(e["status"]) ?? "expelled"); Factions.SyncMembership(g, Registry.Factions); }
+                else if (e.TryGetValue("job", out var job)) { if (Quest.Jobs.Take(g, (string)job)) host.QuestStart((string)job); }
                 else if (e.TryGetValue("post", out var post)) w.PostBag.Add(new Post { From = (string)post["from"], Text = (string)post["text"], Day = Clock.DayOf(g.Minutes) });
             }
         }

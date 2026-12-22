@@ -7,6 +7,7 @@ import { ACT_LEVEL, REFERENCE_BUILDS } from '../../src/content/rules/builds';
 import { garmentsInWorld } from '../../src/engine/data/garments';
 import { ROLES, FACTION_LOOK } from '../../src/engine/data/outfits';
 import { SITES } from '../../src/content/world/sites';
+import { JOBS } from '../../src/content/jobs';
 
 const OUT = path.resolve(process.argv[2] ?? 'unity/Assets/StreamingAssets/content');
 fs.mkdirSync(OUT, { recursive: true });
@@ -56,3 +57,4 @@ dump('sites', SITES);
 dump('garments', garmentsInWorld());   // retired pieces stay with the frozen web game
 dump('outfits', { roles: ROLES, factions: FACTION_LOOK });
 dump('builds', { actLevel: ACT_LEVEL, reference: REFERENCE_BUILDS });
+dump('jobs', JOBS);

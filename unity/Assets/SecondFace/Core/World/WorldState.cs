@@ -85,6 +85,10 @@ namespace SecondFace.Core.World
         public List<LogLine> Log = new();
         public string Pinned;
         public Dictionary<string, double> Visited = new();
+        /// <summary>Paid work (P12): the papers on each board, those the player took (kept for the notebook), and the seed.</summary>
+        public Dictionary<string, List<Quest.JobNail>> Boards = new();
+        public Dictionary<string, Quest.JobPaper> Jobs = new();
+        public uint? JobSeed;
 
         public Relation RelationWith(string npc)
         {
