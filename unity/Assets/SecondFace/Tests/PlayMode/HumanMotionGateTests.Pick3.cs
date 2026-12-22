@@ -68,30 +68,40 @@ namespace SecondFace.Tests
         [UnityTest, Timeout(Pick3Min), PrebuildSetup(typeof(Pick3Setup))] public IEnumerator FeetPick3d_7() => Pick3Run(7, "d");
         [UnityTest, Timeout(Pick3Min), PrebuildSetup(typeof(Pick3Setup))] public IEnumerator FeetPick3d_8() => Pick3Run(8, "d");
 
+        // tree e, the women's way up alone, beside tree a in the same launch: the 25 women of the cast, ten a launch (no man among them, whose
+        // longer ways up move the frames the clipping is read on)
+        [UnityTest, Timeout(Pick3Min), PrebuildSetup(typeof(Pick3Setup))] public IEnumerator FeetPick3e_1() => Pick3Run(1, true, "a", "e");
+        [UnityTest, Timeout(Pick3Min), PrebuildSetup(typeof(Pick3Setup))] public IEnumerator FeetPick3e_2() => Pick3Run(2, true, "a", "e");
+        [UnityTest, Timeout(Pick3Min), PrebuildSetup(typeof(Pick3Setup))] public IEnumerator FeetPick3e_3() => Pick3Run(3, true, "a", "e");
+
         private static string[] LinesOf(string tree) => tree switch
         {
             "a" or "a2" => new string[0],
             "b" => Pick3Tree.Lines,
             "c" => Pick3Tree.Lines.Where(l => l != "heading").ToArray(),
             "d" => Pick3Tree.Lines.Where(l => l != "rise_f").ToArray(),
+            "e" => new[] { "rise_f" },
             _ => throw new ArgumentException(tree),
         };
 
         /// <summary>Ten of the cast (the whole-cast verdict's own chunk <paramref name="chunk"/>, 1 to 8) through the fight, once a tree. Each
         /// tree starts at a frame that is a multiple of 60 with the same random seed. It passes when every tree ran to its end and wrote its
         /// files, whatever the measures say.</summary>
-        private IEnumerator Pick3Run(int chunk, params string[] trees)
+        private IEnumerator Pick3Run(int chunk, params string[] trees) => Pick3Run(chunk, false, trees);
+
+        private IEnumerator Pick3Run(int chunk, bool women, params string[] trees)
         {
             LogAssert.ignoreFailingMessages = true;   // (an error line is counted by the reader, never the end of the run)
             var cat = AssetDatabase.LoadAssetAtPath<RocketboxCatalog>("Assets/SecondFace/People/Rocketbox/RocketboxCatalog.asset");
             var all = cat.People.Where(e => e != null && e.Prefab != null).Select(e => e.Id).OrderBy(s => s).ToArray();   // (EveryPerson's order)
-            var ids = all.Skip((chunk - 1) * 10).Take(10).ToArray();
-            Pick3Tree.Out($"pick3_people_{chunk}.json", JsonConvert.SerializeObject(new { chunk, cast = all.Length, people = ids.Select(i => new { id = i, female = Female(i) }) }, Formatting.Indented));
+            var ids = (women ? all.Where(Female) : all).Skip((chunk - 1) * 10).Take(10).ToArray();
+            var part = women ? "w" + chunk : chunk.ToString();   // (the files' names; the women's are apart from the cast's chunks)
+            Pick3Tree.Out($"pick3_people_{part}.json", JsonConvert.SerializeObject(new { chunk, cast = all.Length, people = ids.Select(i => new { id = i, female = Female(i) }) }, Formatting.Indented));
             yield return Pick3Tree.MeasurePath();
             var done = 0;
             foreach (var t in trees)
             {
-                var name = $"motion_gate_pick3_{t}_{chunk}";
+                var name = $"motion_gate_pick3_{t}_{part}";
                 for (var i = 0; i < 60 && Time.frameCount % 60 != 0; i++) yield return null;
                 UnityEngine.Random.InitState(20261222);
                 Pick3 = new Pick3Tree(t, LinesOf(t), name);
