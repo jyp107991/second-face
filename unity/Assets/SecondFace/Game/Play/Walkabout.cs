@@ -70,6 +70,8 @@ namespace SecondFace.Game.Play
         internal void SpeakUp(Transform head, string line) => Spoke?.Invoke(head, line);
         /// <summary>The people about saying things as the player goes by.</summary>
         public Chatter Chatter { get; private set; }
+        /// <summary>Who of the people about stands with whom.</summary>
+        public Together Together { get; private set; }
         /// <summary>The container open now (null when none).</summary>
         public LootScreen Loot { get; private set; }
         /// <summary>Things on the ground: the bundles in the world (P6.1).</summary>
@@ -379,6 +381,7 @@ namespace SecondFace.Game.Play
                 Combat.Starting += () => { FightStarting?.Invoke(); Milestone?.Invoke(); };
             }
             if (Chatter == null) { Chatter = gameObject.AddComponent<Chatter>(); Chatter.Walkabout = this; }
+            if (Together == null) { Together = gameObject.AddComponent<Together>(); Together.Walkabout = this; }
             if (Triggers == null) { Triggers = gameObject.AddComponent<Triggers>(); Triggers.Walkabout = this; }
             if (Exits == null) { Exits = gameObject.AddComponent<Exits>(); Exits.Walkabout = this; }
             if (Pad == null)

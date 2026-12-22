@@ -129,6 +129,64 @@ namespace SecondFace.Tests
                 .OrderBy(p => Flat(p.transform.position, at)).FirstOrDefault();
         }
 
+        /// <summary>People talk to somebody: in a minute of the town's life nobody talks, argues or waves with nobody by, nobody lifts an
+        /// empty hand to drink, and two set down beside each other turn to each other, look at each other and talk.</summary>
+        [UnityTest, Timeout(1800000)]
+        public IEnumerator NobodyTalksToNobody()
+        {
+            Bootstrap boot = null;
+            yield return Boot(b => boot = b);
+            var walk = boot.Walkabout;
+            yield return Quiet(walk);
+            Assert.That(walk.Together, Is.Not.Null);
+            static bool Free(Townsperson p) => p.Ambient != null && p.Full && !p.Inside && !p.Held && p.Agent != null && p.Agent.enabled && p.Agent.isOnNavMesh && p.Entry?.Activity is null or "idle";
+            var idle = walk.People.StandingPeople.Where(p => p.Def != null && Free(p)).ToList();
+            Assert.That(idle.Count, Is.GreaterThanOrEqualTo(2), "two with nothing to do stand in town");
+            Townsperson one = null, two = null; Vector3 beside = default;
+            foreach (var a in idle)
+            {
+                var b = idle.FirstOrDefault(x => x != a);
+                var at = a.transform.position + a.transform.right * 1.4f;
+                if (!UnityEngine.AI.NavMesh.SamplePosition(at, out var hit, 0.3f, UnityEngine.AI.NavMesh.AllAreas)) continue;
+                if (walk.People.StandingPeople.Any(p => p != a && p != b && Flat(p.transform.position, a.transform.position) < 3.5f)) continue;
+                one = a; two = b; beside = hit.position; break;
+            }
+            Assert.That(one, Is.Not.Null, "one of them has room beside");
+            // (their routine would walk the one set down home again: both stand where they are for the test)
+            walk.People.enabled = false;
+            foreach (var f in Object.FindObjectsByType<Townsfolk>(FindObjectsSortMode.None)) f.enabled = false;
+            two.Agent.Warp(beside); two.Agent.ResetPath(); two.transform.rotation = one.transform.rotation;
+            foreach (var p in walk.People.StandingPeople) if (p.Ambient != null) { p.Ambient.MinGap = 2f; p.Ambient.MaxGap = 5f; }
+            var layer = one.Animator.GetLayerIndex(SecondFace.Game.People.Ambient.GestureLayer);
+            var last = new Dictionary<Townsperson, int>(); var faults = new List<string>(); int talks = 0, others = 0;
+            var g0 = Time.time; var t0 = Time.realtimeSinceStartup;
+            while (Time.time - g0 < 60f && Time.realtimeSinceStartup - t0 < 1200f)
+            {
+                yield return null;
+                if (Time.time - g0 < 1.5f) continue;   // (the first look round)
+                foreach (var p in walk.People.StandingPeople)
+                {
+                    if (p.Ambient == null || !p.Ambient.enabled || p.Animator == null) continue;
+                    var next = p.Animator.IsInTransition(layer) ? p.Animator.GetNextAnimatorStateInfo(layer) : p.Animator.GetCurrentAnimatorStateInfo(layer);
+                    var was = last.TryGetValue(p, out var h) ? h : 0; last[p] = next.shortNameHash;
+                    if (was == next.shortNameHash || next.IsName("none")) continue;
+                    if (next.IsName("drink")) faults.Add($"{p.Id} drinks from an empty hand");
+                    var social = SecondFace.Game.People.Ambient.Social.Any(s => next.IsName(s));
+                    if (!social) { others++; continue; }
+                    var by = walk.People.StandingPeople.Where(q => q != p && !q.Inside).Select(q => Flat(q.transform.position, p.transform.position)).DefaultIfEmpty(99f).Min();
+                    if (by > 3.2f) faults.Add($"{p.Id} {p.Ambient.Last}s with nobody nearer than {by:0.0} m"); else talks++;
+                }
+            }
+            Debug.Log($"together|people={last.Count}|talks={talks}|other gestures={others}|faults={faults.Count}");
+            Assert.That(faults, Is.Empty, string.Join("; ", faults.Take(10)));
+            Assert.That(walk.Together.With(one), Is.SameAs(two)); Assert.That(walk.Together.With(two), Is.SameAs(one));
+            var to = two.transform.position - one.transform.position; to.y = 0f;
+            Assert.That(Vector3.Angle(one.transform.forward, to), Is.LessThan(30f), "the first faces the second");
+            Assert.That(Vector3.Angle(two.transform.forward, -to), Is.LessThan(30f), "and the second the first");
+            Assert.That(one.Animator.GetComponent<SecondFace.Game.People.Gaze>().Target, Is.SameAs(two.Animator.GetBoneTransform(HumanBodyBones.Head)), "and looks at them");
+            Assert.That(talks, Is.GreaterThan(0), "and they talk");
+        }
+
         /// <summary>What the world says to a player who walks through it: a place's words stand under the objective until they are read,
         /// people say their piece as the player comes near and when spoken to with nothing more to give, and the compass points at the
         /// one the objective names.</summary>
