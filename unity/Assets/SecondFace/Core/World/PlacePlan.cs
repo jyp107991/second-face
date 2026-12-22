@@ -77,6 +77,17 @@ namespace SecondFace.Core.World
             public int Room = -1;
             public readonly List<Opening> Gates = new();
             public float Length => (float)Math.Sqrt((Bx - Ax) * (Bx - Ax) + (Bz - Az) * (Bz - Az));
+
+            /// <summary>What of it stands between its gates (metres along it from A): what a builder lays panels on.</summary>
+            public List<(float From, float To)> Stretches()
+            {
+                var list = new List<(float, float)>();
+                var gates = new List<Opening>(Gates); gates.Sort((a, b) => a.At.CompareTo(b.At));
+                var from = 0f;
+                foreach (var g in gates) { if (g.At - g.Width / 2 - from > 0.25f) list.Add((from, g.At - g.Width / 2)); from = Math.Max(from, g.At + g.Width / 2); }
+                if (Length - from > 0.25f) list.Add((from, Length));
+                return list;
+            }
         }
 
         /// <summary>A solid block of wall: rock (always), or a building wall two tiles or more thick (a bunker's front, a

@@ -81,10 +81,11 @@ namespace SecondFace.Tests
             var catalog = AssetDatabase.LoadAssetAtPath<ScatterCatalog>("Assets/SecondFace/World/ScatterCatalog.asset");
             var details = AssetDatabase.LoadAssetAtPath<DetailSet>("Assets/SecondFace/World/DetailSet.asset");
             var places = AssetDatabase.LoadAssetAtPath<PlaceSet>("Assets/SecondFace/World/PlaceSet.asset");
+            var look = AssetDatabase.LoadAssetAtPath<VolumeProfile>("Assets/SecondFace/Settings/Look.asset");
             const string manifest = "Assets/SecondFace/Prefabs/places/built.json";
             var built = File.Exists(manifest) ? Newtonsoft.Json.Linq.JObject.Parse(File.ReadAllText(manifest)) : new Newtonsoft.Json.Linq.JObject();
 #else
-            BiomeLayerSet layers = null; SkyProfile profile = null; ScatterCatalog catalog = null; DetailSet details = null; PlaceSet places = null;
+            BiomeLayerSet layers = null; SkyProfile profile = null; ScatterCatalog catalog = null; DetailSet details = null; PlaceSet places = null; VolumeProfile look = null;
             var built = new Newtonsoft.Json.Linq.JObject();
 #endif
             Assert.That(places, Is.Not.Null, "the place set (Second Face/Build places)");
@@ -102,6 +103,7 @@ namespace SecondFace.Tests
             var cam = new GameObject("Main Camera").AddComponent<Camera>();
             cam.tag = "MainCamera"; cam.fieldOfView = 28f; cam.nearClipPlane = 0.3f; cam.farClipPlane = 3000f;
             cam.clearFlags = CameraClearFlags.Skybox;
+            Look.Apply(cam, look);   // (as the player sees it)
             var nav = new GameObject("WorldNav").AddComponent<WorldNav>();
             var middle = new GameObject("NavCentre").transform;
 
@@ -109,6 +111,14 @@ namespace SecondFace.Tests
             var ids = (ruins ? PlaceWorks.Ruins(world.Layout) : PlaceWorks.Ids).Where(id => only.Length == 0 || only.Contains(id)).ToList();
             if (ids.Count == 0) { Assert.Ignore("none of the places asked for is in this set"); yield break; }
             var wrong = new List<string>();
+#if UNITY_EDITOR
+            foreach (var name in new[] { "SecondFace/Ground", "SecondFace/Road", "SecondFace/Weathered", "SecondFace/City" })
+            {
+                var shader = Shader.Find(name);
+                if (shader == null) { wrong.Add($"{name} is missing"); continue; }
+                foreach (var e in ShaderUtil.GetShaderMessages(shader).Where(e => e.severity == UnityEditor.Rendering.ShaderCompilerMessageSeverity.Error)) wrong.Add($"{name}: {e.message} (line {e.line})");
+            }
+#endif
             using var draws = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Draw Calls Count");
             using var batches = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Batches Count");
             using var passes = ProfilerRecorder.StartNew(ProfilerCategory.Render, "SetPass Calls Count");

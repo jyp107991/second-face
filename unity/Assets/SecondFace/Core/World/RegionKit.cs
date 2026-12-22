@@ -55,6 +55,8 @@ namespace SecondFace.Core.World
             /// <summary>The water's level, the wading depth and the deep's under it (m); its bed's surface.</summary>
             public float Level = -0.45f, Wade = 0.2f, Deep = 1.8f;
             public string Bed = "mud";
+            /// <summary>How wet the ground lies (0 dry .. 1): puddles stand in the low places.</summary>
+            public float Damp;
             /// <summary>The sea is the world's own (a rig): nothing is cut or filled, the decks stand on legs.</summary>
             public bool Offshore;
             /// <summary>Under a deck's edge: piles, a hull's plates, legs.</summary>
@@ -86,54 +88,54 @@ namespace SecondFace.Core.World
 
         private static readonly Look Teeth = new()
         {
-            Id = "teeth", Climate = "teeth", Ground = G("stony_ground", "gravel", "snow"), Worn = 0.55f, Bed = "stony_ground", Level = -0.3f,
+            Id = "teeth", Damp = 0.12f, Climate = "teeth", Ground = G("stony_ground", "gravel", "snow"), Worn = 0.55f, Bed = "stony_ground", Level = -0.3f,
             Trees = new[] { ("pine", 3f), ("fir", 2f), ("dead_tree_trunk", 0.6f) }, Wood = 0.22f, Lit = 0.5f,
             Yards = new() { ["cookfire"] = 1.2, ["stove"] = 2, ["stores"] = 2, ["workbench"] = 1, ["junk"] = 0.8, ["generator"] = 1, ["rest"] = 0.3, ["garden"] = 0, ["water"] = 0.5 },
         };
 
         private static readonly Look Skirts = new()
         {
-            Id = "skirts", Climate = "teeth", Ground = G("trail", "rubble", "snow"), Worn = 0.8f, Reads = PlacePlan.Reads.HighFences,
+            Id = "skirts", Damp = 0.18f, Climate = "teeth", Ground = G("trail", "rubble", "snow"), Worn = 0.8f, Reads = PlacePlan.Reads.HighFences,
             Trees = new[] { ("pine", 1f), ("dead_tree_trunk", 1f) }, Wood = 0.06f, Lit = 0.6f,
             Yards = new() { ["cookfire"] = 1.5, ["stove"] = 2, ["stores"] = 1.5, ["workbench"] = 1, ["junk"] = 1.5, ["generator"] = 0.6, ["rest"] = 0.8, ["garden"] = 0.2, ["water"] = 1 },
         };
 
         private static readonly Look Line = new()
         {
-            Id = "line", Climate = "rail", Ground = G("trail", "gravel"), Worn = 0.6f, Rail = true, Bed = "gravel",
+            Id = "line", Damp = 0.12f, Climate = "rail", Ground = G("trail", "gravel"), Worn = 0.6f, Rail = true, Bed = "gravel",
             Trees = new[] { ("dead_tree_trunk", 1f), ("shrub_02", 3f) }, Wood = 0.05f, Lit = 0.5f,
             Yards = new() { ["cookfire"] = 1, ["stove"] = 0.6, ["stores"] = 2.2, ["workbench"] = 2, ["junk"] = 1, ["generator"] = 1.2, ["rest"] = 1.2, ["garden"] = 0.5, ["water"] = 0.8 },
         };
 
         private static readonly Look Shore = new()
         {
-            Id = "shore", Climate = "shore", Ground = G("mud", "gravel", "coast"), Worn = 0.6f, Level = -0.75f, Deep = 1.7f, Bed = "coast",
+            Id = "shore", Damp = 0.42f, Climate = "shore", Ground = G("mud", "gravel", "coast"), Worn = 0.6f, Level = -0.75f, Deep = 1.7f, Bed = "coast",
             Trees = new[] { ("dead_tree_trunk", 1f) }, Wood = 0.03f, About = new[] { ("net_rack", 7), ("skiff", 8) }, Lit = 0.55f, Lamp = C(0xffc070),
             Yards = new() { ["cookfire"] = 1, ["stove"] = 1, ["stores"] = 2, ["workbench"] = 1, ["junk"] = 1, ["generator"] = 0.4, ["rest"] = 1, ["garden"] = 0.2, ["water"] = 1.6 },
         };
 
         private static readonly Look Hulk = new()
         {
-            Id = "hulk", Climate = "shore", Ground = G("mud", "gravel", "coast"), Level = -0.75f, Deep = 1.7f, Bed = "coast", Under = "hull",
+            Id = "hulk", Damp = 0.36f, Climate = "shore", Ground = G("mud", "gravel", "coast"), Level = -0.75f, Deep = 1.7f, Bed = "coast", Under = "hull",
             About = new[] { ("skiff", 2), ("net_rack", 2) }, Lit = 0.1f, Yards = Shore.Yards,
         };
 
         private static readonly Look Rigs = new()
         {
-            Id = "rigs", Climate = "shore", Ground = G("mud", "gravel", "coast"), Offshore = true, Under = "legs", Lit = 0.5f,
+            Id = "rigs", Damp = 0.34f, Climate = "shore", Ground = G("mud", "gravel", "coast"), Offshore = true, Under = "legs", Lit = 0.5f,
             About = new[] { ("net_rack", 3) }, Yards = Shore.Yards,
         };
 
         private static readonly Look Wet = new()
         {
-            Id = "wet", Climate = "wet", Ground = G("mud", "forest"), Worn = 0.7f, Level = -0.45f, Bed = "mud", Lit = 0.5f,
+            Id = "wet", Damp = 0.5f, Climate = "wet", Ground = G("mud", "forest"), Worn = 0.7f, Level = -0.45f, Bed = "mud", Lit = 0.5f,
             Trees = new[] { ("fir", 3f), ("broadleaf", 1.5f), ("fern_02", 3f), ("tree_stump_01", 1.5f) }, Wood = 0.2f, About = new[] { ("logs", 5) },
             Yards = new() { ["cookfire"] = 0.8, ["stove"] = 1.6, ["stores"] = 2.2, ["workbench"] = 1.6, ["junk"] = 0.6, ["generator"] = 0.8, ["rest"] = 0.8, ["garden"] = 0.6, ["water"] = 0.6 },
         };
 
         private static readonly Look Timber = new()
         {
-            Id = "timber", Climate = "wet", Ground = G("mud", "forest"), Worn = 0.8f, Level = -0.45f, Bed = "mud", Rail = true, Lit = 0.5f,
+            Id = "timber", Damp = 0.46f, Climate = "wet", Ground = G("mud", "forest"), Worn = 0.8f, Level = -0.45f, Bed = "mud", Rail = true, Lit = 0.5f,
             Trees = new[] { ("fir", 3f), ("fern_02", 2f), ("tree_stump_01", 4f) }, Wood = 0.14f, About = new[] { ("logs", 12) }, Yards = Wet.Yards,
         };
 
@@ -145,9 +147,9 @@ namespace SecondFace.Core.World
         };
 
         // the cells' own
-        private static readonly Look Mine = new() { Id = "mine", Climate = "under", Ground = G("stony_ground", "gravel"), Worn = 1f, Bed = "stony_ground", Level = -0.2f, Lit = 0f };
-        private static readonly Look Hollow = new() { Id = "hollow", Climate = "shore", Ground = G("mud", "gravel"), Worn = 1f, Bed = "coast", Level = -0.25f, Lit = 0f };
-        private static readonly Look Gallery = new() { Id = "gallery", Climate = "wet", Ground = G("mud", "gravel"), Worn = 1f, Bed = "concrete", Level = -0.3f, Lit = 0f };
+        private static readonly Look Mine = new() { Id = "mine", Damp = 0.26f, Climate = "under", Ground = G("stony_ground", "gravel"), Worn = 1f, Bed = "stony_ground", Level = -0.2f, Lit = 0f };
+        private static readonly Look Hollow = new() { Id = "hollow", Damp = 0.5f, Climate = "shore", Ground = G("mud", "gravel"), Worn = 1f, Bed = "coast", Level = -0.25f, Lit = 0f };
+        private static readonly Look Gallery = new() { Id = "gallery", Damp = 0.46f, Climate = "wet", Ground = G("mud", "gravel"), Worn = 1f, Bed = "concrete", Level = -0.3f, Lit = 0f };
         private static readonly Look Bunker = new() { Id = "bunker", Climate = "ash", Ground = G("burned", "rubble"), Worn = 1f, Lit = 0f };
         private static readonly Look Clean = new() { Id = "clean", Climate = "clean", Ground = G("grass", "gravel"), Worn = 1f, Lit = 0.8f, Lamp = C(0xfff0d8), Tower = C(0xe6e4dc), TowerBody = "painted" };
         private static readonly Look Upstairs = new() { Id = "upstairs", Climate = "city", Ground = G("grass_dry", "rubble"), Worn = 1f, Lit = 0.4f, Tower = C(0x9a8a7a),

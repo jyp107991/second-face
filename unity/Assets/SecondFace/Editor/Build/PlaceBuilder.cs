@@ -713,8 +713,6 @@ namespace SecondFace.EditorTools
         /// </summary>
         private static void Dress(PlacePlan plan, Transform parent, Hasher rng, RegionKit.Region region)
         {
-            var taken = plan.Items.Select(i => new Vector2(i.X, i.Z)).Concat(plan.Markers.Where(m => m.W == 0).Select(m => new Vector2(m.X, m.Z))).ToList();
-            bool Clear(Vector2 p, float r) => taken.All(q => (q - p).sqrMagnitude > r * r);
             string GroundAt(float x, float z)
             {
                 int i = Mathf.FloorToInt((x + plan.Width / 2) / PlacePlan.Tile), j = Mathf.FloorToInt((plan.Depth / 2 - z) / PlacePlan.Tile);
@@ -722,12 +720,7 @@ namespace SecondFace.EditorTools
                 var k = j * plan.Columns + i;
                 return plan.Ground[k] == "water" || plan.Water[k] > 0 || plan.Void[k] ? null : plan.Ground[k];
             }
-            // on the narrow walks of a place on piles, and by its track, nothing is left lying; nor in what already stands there
-            if (region != null)
-            {
-                foreach (var e in region.Extras) taken.Add(new Vector2(e.X, e.Z));
-                foreach (var kv in region.Items) taken.Add(new Vector2(kv.Value.X, kv.Value.Z));
-            }
+            // (on the narrow walks of a place on piles, and by its track, nothing stands out from a wall)
             bool Room(Vector3 at, Vector3 outN)
             {
                 if (region == null) return true;
@@ -739,7 +732,6 @@ namespace SecondFace.EditorTools
                 var go = Instance(model, parent);
                 if (go == null) return;
                 go.transform.SetLocalPositionAndRotation(at, Quaternion.Euler(0, yaw, 0));
-                taken.Add(new Vector2(at.x, at.z));
             }
             for (var wi = 0; wi < plan.Walls.Count; wi++)
             {
@@ -774,32 +766,7 @@ namespace SecondFace.EditorTools
                         Put(Frontier + "awning.fbx", door + outN * (t / 2), face);
                 }
                 if (porched) continue;
-                // clutter against the wall
-                var models = w.Kind == "scrap" || w.Kind == "metal"
-                    ? new[] { "barrel_rust", "crate_stack", "tire_pile", "debris", "barrel_rust" }
-                    : new[] { "barrel_rust", "crate_stack", "planter", "barrel_rust", "debris", "crate_stack" };
-                for (var s = 0.9f; s <= len - 0.9f; s += 1.6f)
-                {
-                    if (w.Openings.Any(o => o.Kind != PlacePlan.OpeningKind.Window && Mathf.Abs(o.At - s) < o.Width / 2 + 1.0f)) continue;
-                    if (r.Range((int)(s * 10) + 21, 0f, 1f) > 0.28f) continue;
-                    var m = models[r.Int((int)(s * 10) + 23, models.Length)];
-                    var path = m == "tire_pile" || m == "debris" || m == "planter" ? Furnish + m + ".fbx" : Frontier + m + ".fbx";
-                    var off = t / 2 + (m == "crate_stack" ? 0.55f : m == "debris" ? 0.9f : 0.42f) + r.Range((int)(s * 10) + 25, 0f, 0.15f);
-                    var at = a + dir * (s + r.Range((int)(s * 10) + 27, -0.3f, 0.3f)) + outN * off;
-                    if (!Clear(new Vector2(at.x, at.z), 1.1f)) continue;
-                    var ground = GroundAt(at.x, at.z);
-                    if (ground == null || !Room(at, outN)) continue;
-                    Put(path, at, face + r.Range((int)(s * 10) + 29, -40f, 40f));
-                }
-                // a chair by a door
-                foreach (var o in w.Openings.Where(o => o.Kind == PlacePlan.OpeningKind.Door))
-                {
-                    if (r.Range((int)(o.At * 10) + 31, 0f, 1f) > 0.35f) continue;
-                    var side = r.Range((int)(o.At * 10) + 33, 0f, 1f) < 0.5f ? -1f : 1f;
-                    var at = a + dir * (o.At + side * 1.2f) + outN * (t / 2 + 0.45f);
-                    if (o.At + side * 1.2f < 0.6f || o.At + side * 1.2f > len - 0.6f || !Clear(new Vector2(at.x, at.z), 0.9f) || GroundAt(at.x, at.z) == null || !Room(at, outN)) continue;
-                    Put(Furnish + "chair.fbx", at, face + r.Range((int)(o.At * 10) + 35, -25f, 25f));
-                }
+                // (what stands against the walls is PlaceDress's)
             }
         }
 
@@ -1055,11 +1022,19 @@ namespace SecondFace.EditorTools
             if (len < 0.01f) { var post = Instance(Frontier + "fence_post.fbx", parent); if (post != null) post.transform.localPosition = a; return; }
             dir /= len;
             var rot = Quaternion.LookRotation(Vector3.Cross(dir, Vector3.up), Vector3.up);
-            for (var s = 1f; s < len; s += 2f)
+            // (panels are laid from gate to gate, each stretched to fit: on a fixed step of 2 m a gate one tile wide lay between
+            // two of them and none was left out, so it stood shut)
+            foreach (var (from, to) in f.Stretches())
             {
-                if (f.Gates.Any(g => Mathf.Abs(g.At - s) < g.Width / 2)) continue;
-                var go = Instance(Frontier + "fence_wire.fbx", parent);
-                if (go != null) go.transform.SetLocalPositionAndRotation(a + dir * s, rot);
+                var n = Mathf.Max(1, Mathf.RoundToInt((to - from) / 2f));
+                var step = (to - from) / n;
+                for (var k = 0; k < n; k++)
+                {
+                    var go = Instance(Frontier + "fence_wire.fbx", parent);
+                    if (go == null) break;
+                    go.transform.SetLocalPositionAndRotation(a + dir * (from + (k + 0.5f) * step), rot);
+                    go.transform.localScale = Vector3.Scale(go.transform.localScale, new Vector3(step / 2f, 1f, 1f));
+                }
             }
             foreach (var g in f.Gates)
                 foreach (var side in new[] { -1f, 1f })
@@ -1123,7 +1098,7 @@ namespace SecondFace.EditorTools
 
         /// <summary>A surface's patch over the place: a 1 m grid whose vertex alpha is the share of the surface's tiles
         /// round the vertex, broken by noise (ragged edges); only the cells it reaches. Null when the map has none.</summary>
-        private static Mesh Ground(PlacePlan plan, string surface, Hasher rng, Func<int, bool> not = null, float share = 1f)
+        private static Mesh Ground(PlacePlan plan, string surface, Hasher rng, Func<float, float, Color> fields, Func<int, bool> not = null, float share = 1f)
         {
             int cols = plan.Columns, rows = plan.Rows;
             bool On(int k) => plan.Ground[k] == surface && (not == null || !not(k));
@@ -1163,7 +1138,7 @@ namespace SecondFace.EditorTools
                 if (index.TryGetValue(k, out var at)) return at;
                 at = v.Count; index[k] = at;
                 float x = i - W / 2, z = j - D / 2;
-                v.Add(new Vector3(x, 0.04f, z)); uv.Add(new Vector2(x, z)); col.Add(new Color(1, 1, 1, alpha[k]));
+                v.Add(new Vector3(x, 0.04f, z)); uv.Add(new Vector2(x, z)); var c = fields(x, z); c.a = alpha[k]; col.Add(c);
                 return at;
             }
             for (var j = 0; j + 1 < nz; j++)
@@ -1196,9 +1171,10 @@ namespace SecondFace.EditorTools
             else if (!CityGroundKeys.TryGetValue(floor, out key)) return;
             bool Not(int k) => plan.RoomAt[k] >= 0 || plan.Void[k] || (region != null && (region.Wet[k] || region.Deck[k]));
             Mesh mesh;
-            if (cell || !natural) mesh = TilePatch(plan, floor, Not);
-            else if (region == null) mesh = Ground(plan, floor, rng);
-            else mesh = Ground(plan, floor, rng, k => plan.Void[k] || region.Wet[k] || region.Deck[k], floor == region.Base ? region.Look.Worn : 1f);
+            var fields = Fields(plan, region == null ? 0f : region.Look.Damp, rng);
+            if (cell || !natural) mesh = TilePatch(plan, floor, fields, Not);
+            else if (region == null) mesh = Ground(plan, floor, rng, fields);
+            else mesh = Ground(plan, floor, rng, fields, k => plan.Void[k] || region.Wet[k] || region.Deck[k], floor == region.Base ? region.Look.Worn : 1f);
             if (mesh == null) return;
             var mat = Surface(key, floor switch { "concrete" => region == null ? 0.5f : 0.3f, "rubble" when region != null => 0.2f, "asphalt" => 0.25f, _ => 0f });
             if (mat == null) return;
@@ -1207,26 +1183,6 @@ namespace SecondFace.EditorTools
             var mr = go.AddComponent<MeshRenderer>();
             mr.sharedMaterial = mat;
             mr.shadowCastingMode = ShadowCastingMode.Off;
-        }
-
-        /// <summary>A ground surface's material on SecondFace/Road (the road strips' shader: ragged by the texture's
-        /// height at the vertex alpha's edge), from the library key; the trail's is the roads'.</summary>
-        private static Material Surface(string key, float decay)
-        {
-            var road = Shader.Find(TerrainLayerLibrary.RoadShaderName);
-            var lib = TextureLibrary.Load();
-            if (road == null || !lib.TryGetValue(key, out var e)) { Debug.LogWarning($"PlaceBuilder: no ground surface {key}"); return null; }
-            var path = $"{TerrainLayerLibrary.Dir}/Road_{key}.mat";
-            var m = AssetDatabase.LoadAssetAtPath<Material>(path);
-            if (m == null) { m = new Material(road) { name = $"Road_{key}" }; AssetDatabase.CreateAsset(m, path); }
-            if (m.shader != road) m.shader = road;
-            m.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(TextureLibrary.MapPath(key, "d")));
-            m.SetTexture("_BumpMap", AssetDatabase.LoadAssetAtPath<Texture2D>(TextureLibrary.MapPath(key, "n")));
-            m.SetTexture("_MaskMap", AssetDatabase.LoadAssetAtPath<Texture2D>(TextureLibrary.MapPath(key, "mask")));
-            m.SetFloat("_Tile", e.Metres);
-            m.SetFloat("_Decay", decay);
-            EditorUtility.SetDirty(m);
-            return m;
         }
 
         // --- helpers ---------------------------------------------------------------------------------------------------

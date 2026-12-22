@@ -114,11 +114,12 @@ namespace SecondFace.EditorTools
 
             // the street: each surface a patch of whole tiles (crisp, as paved ground is), on the road shader
             var ground = Child(parent, "ground");
+            var fields = Fields(plan, city.Style.Damp, new Hasher(1200));
             foreach (var floor in plan.Ground.Where(g => g != null && g != "water").Distinct().OrderBy(g => g, StringComparer.Ordinal))
             {
                 if (!CityGroundKeys.TryGetValue(floor, out var key)) key = "concrete";
                 if (floor == "dirt" && city.Style.Lawns) key = "grass";
-                var mesh = TilePatch(plan, floor, k => plan.RoomAt[k] >= 0 || city.Wet[k]);
+                var mesh = TilePatch(plan, floor, fields, k => plan.RoomAt[k] >= 0 || city.Wet[k]);
                 if (mesh == null) continue;
                 var mat = Surface(key, floor == "rubble" ? 0.3f : floor == "asphalt" ? 0.15f : 0f);
                 if (mat == null) continue;
@@ -182,9 +183,9 @@ namespace SecondFace.EditorTools
 
         /// <summary>A surface's patch: its tiles (but those <paramref name="not"/> of it: in rooms, under water) as quads at the
         /// street's level, alpha 1 (crisp edges), UVs in metres.</summary>
-        private static Mesh TilePatch(PlacePlan plan, string floor, Func<int, bool> not)
+        private static Mesh TilePatch(PlacePlan plan, string floor, Func<float, float, Color> fields, Func<int, bool> not)
         {
-            var v = new List<Vector3>(); var uv = new List<Vector2>(); var tris = new List<int>();
+            var v = new List<Vector3>(); var uv = new List<Vector2>(); var col = new List<Color>(); var tris = new List<int>();
             for (var j = 0; j < plan.Rows; j++)
                 for (var i = 0; i < plan.Columns; i++)
                 {
@@ -195,7 +196,7 @@ namespace SecondFace.EditorTools
                     foreach (var (dx, dz) in new[] { (-1f, -1f), (-1f, 1f), (1f, 1f), (1f, -1f) })
                     {
                         var p = new Vector3(cx + dx * PlacePlan.Tile / 2, 0.04f, cz + dz * PlacePlan.Tile / 2);
-                        v.Add(p); uv.Add(new Vector2(p.x, p.z));
+                        v.Add(p); uv.Add(new Vector2(p.x, p.z)); col.Add(fields(p.x, p.z));
                     }
                     // clockwise seen from above (Unity's front face)
                     tris.Add(i0); tris.Add(i0 + 1); tris.Add(i0 + 2); tris.Add(i0); tris.Add(i0 + 2); tris.Add(i0 + 3);
@@ -203,7 +204,7 @@ namespace SecondFace.EditorTools
             if (tris.Count == 0) return null;
             var mesh = new Mesh { name = $"ground_{floor}", indexFormat = v.Count > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16 };
             mesh.SetVertices(v); mesh.SetUVs(0, uv); mesh.SetTriangles(tris, 0);
-            mesh.SetColors(Enumerable.Repeat(Color.white, v.Count).ToList());
+            mesh.SetColors(col);
             mesh.SetNormals(Enumerable.Repeat(Vector3.up, v.Count).ToList());
             mesh.SetTangents(Enumerable.Repeat(new Vector4(1, 0, 0, 1), v.Count).ToList());
             mesh.RecalculateBounds();

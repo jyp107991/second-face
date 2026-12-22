@@ -245,6 +245,8 @@ namespace SecondFace.Core.World
             public Rgb Trim = C(0x55585c);
             public Rgb Interior = C(0xd8d2c4);
             public float Grime = 0.5f;
+            /// <summary>How wet the ground lies (0 dry .. 1): puddles stand in the low places.</summary>
+            public float Damp = 0.34f;
             public Rgb[] Neon, Rooms, Canvas;
             public float Lit = 0.5f, ShopLit = 0.7f;
             public float Balcony, Ac, Shutter, Blank, Laundry, Patch, Cornice;
@@ -272,7 +274,7 @@ namespace SecondFace.Core.World
         public static readonly Style Precinct = new()
         {
             // the Ledger's orderly middle: grey, clean-lined, regular; civic screens and cool light; tidy roofs
-            Id = "precinct", StoreysMin = 3, StoreysMax = 5, BayPitch = 2.7f, BayJitter = 0f, Window = 1.3f,
+            Id = "precinct", Damp = 0.28f, StoreysMin = 3, StoreysMax = 5, BayPitch = 2.7f, BayJitter = 0f, Window = 1.3f,
             Facades = new[] { ("concrete", C(0xe6e4de)), ("painted", C(0xb8c4cc)), ("painted", C(0xe9e4d6)), ("concrete", C(0xcfd3d4)), ("painted", C(0xb9c6b3)), ("brick", C(0xd9c9bc)) },
             Trim = C(0x4c5866), Interior = C(0xe8e6e0), Grime = 0.3f,
             Neon = new[] { C(0xd8f0ff), C(0x5fe4ff), C(0x9fc8ff) }, Rooms = new[] { C(0xfff1d6), C(0xdfeaff), C(0xf6fbff) },
@@ -321,7 +323,7 @@ namespace SecondFace.Core.World
         {
             // the megablocks: patched concrete walls of windows rising round the courts, balconies closed in with scrap,
             // dishes and laundry, gardens and shacks on the roofs
-            Id = "stacks", StoreysMin = 2, StoreysMax = 3, BayPitch = 2.0f, BayJitter = 0.15f, Window = 1.0f,
+            Id = "stacks", Damp = 0.4f, StoreysMin = 2, StoreysMax = 3, BayPitch = 2.0f, BayJitter = 0.15f, Window = 1.0f,
             Facades = new[] { ("concrete", C(0xd4cec4)), ("painted", C(0xe0d29a)), ("painted", C(0xa8c4a0)), ("painted", C(0x9cb4cc)), ("painted", C(0xd8a898)), ("concrete", C(0xc0b8ac)) },
             Trim = C(0x5a5650), Interior = C(0xd4ccbc), Grime = 0.65f,
             Neon = new[] { C(0x60ff90), C(0xffb040), C(0x60c0ff) }, Rooms = new[] { C(0xffd8a0), C(0xfff0d0), C(0xd8f0ff) },
@@ -353,7 +355,7 @@ namespace SecondFace.Core.World
 
         public static readonly Style Sink = new()
         {
-            Id = "sink", StoreysMin = 1, StoreysMax = 2, BayPitch = 2.4f, BayJitter = 0.4f, Window = 1.0f,
+            Id = "sink", Damp = 0.5f, StoreysMin = 1, StoreysMax = 2, BayPitch = 2.4f, BayJitter = 0.4f, Window = 1.0f,
             Facades = new[] { ("concrete", C(0x9a948a)), ("brick", C(0x8a6a58)), ("painted", C(0x6a8a80)), ("concrete", C(0x8a8478)) },
             Trim = C(0x3a3430), Interior = C(0xa89a88), Grime = 0.95f,
             Neon = new[] { C(0xffa040), C(0x60ff90), C(0xff4a6a) }, Rooms = new[] { C(0xffb060) }, Canvas = new[] { C(0x5a5040), C(0x3a4a5a) },
@@ -367,7 +369,7 @@ namespace SecondFace.Core.World
         public static readonly Style Crown = new()
         {
             // the Tenured's terraces: clean white and stone, glass, warm gold light, gardens and domes; no grime, no cables
-            Id = "crown", StoreysMin = 2, StoreysMax = 4, BayPitch = 3.2f, BayJitter = 0f, Window = 2.2f,
+            Id = "crown", Damp = 0.12f, StoreysMin = 2, StoreysMax = 4, BayPitch = 3.2f, BayJitter = 0f, Window = 2.2f,
             Facades = new[] { ("painted", C(0xf4f1ea)), ("painted", C(0xece2cc)), ("concrete", C(0xe8e2d6)), ("painted", C(0xdcd8cc)) },
             Trim = C(0xc8b07a), Interior = C(0xf6f2ea), Grime = 0f,
             Neon = new[] { C(0xffe0a0), C(0xfff4e0) }, Rooms = new[] { C(0xffe8c0), C(0xfff6e6) }, Canvas = new[] { C(0xf0ece0), C(0x3a5a4a) },
@@ -379,7 +381,7 @@ namespace SecondFace.Core.World
 
         public static readonly Style Spire = new()
         {
-            Id = "spire", StoreysMin = 3, StoreysMax = 5, BayPitch = 3.0f, Window = 1.8f,
+            Id = "spire", Damp = 0.1f, StoreysMin = 3, StoreysMax = 5, BayPitch = 3.0f, Window = 1.8f,
             Facades = new[] { ("concrete", C(0xdcd8d0)), ("painted", C(0xc8ccd0)), ("painted", C(0xe8e4dc)) },
             Trim = C(0x6a7480), Interior = C(0xeceae4), Grime = 0.15f,
             Neon = new[] { C(0xbfe8ff), C(0xffe8c0) }, Rooms = new[] { C(0xf0f4ff), C(0xfff0d8) }, Canvas = new[] { C(0x6a7a8a) },
@@ -392,7 +394,7 @@ namespace SecondFace.Core.World
         public static readonly Style Ring = new()
         {
             // the dead ring beyond the Wall: ruins, no light but fires
-            Id = "ring", StoreysMin = 1, StoreysMax = 3, BayPitch = 2.8f, BayJitter = 0.3f, Window = 1.2f,
+            Id = "ring", Damp = 0.25f, StoreysMin = 1, StoreysMax = 3, BayPitch = 2.8f, BayJitter = 0.3f, Window = 1.2f,
             Facades = new[] { ("concrete", C(0xa09a90)), ("brick", C(0x8a6a58)), ("concrete", C(0x8a8680)) },
             Trim = C(0x3a3632), Interior = C(0x9a9080), Grime = 1f,
             Neon = new[] { C(0xff8a30) }, Rooms = new[] { C(0xff9040) }, Canvas = new[] { C(0x5a5040) },
@@ -403,7 +405,7 @@ namespace SecondFace.Core.World
 
         public static readonly Style Docks = new()
         {
-            Id = "docks", StoreysMin = 1, StoreysMax = 3, BayPitch = 3.2f, BayJitter = 0.2f, Window = 1.4f,
+            Id = "docks", Damp = 0.46f, StoreysMin = 1, StoreysMax = 3, BayPitch = 3.2f, BayJitter = 0.2f, Window = 1.4f,
             Facades = new[] { ("metal", C(0x4a7a9a)), ("metal", C(0xb85a3a)), ("concrete", C(0xbab2a4)), ("metal", C(0x5a8a5a)), ("brick", C(0x9a6a52)) },
             Trim = C(0x3a3a38), Interior = C(0xb8b0a0), Grime = 0.7f,
             Neon = new[] { C(0xffa040), C(0xffd080) }, Rooms = new[] { C(0xffc080) }, Canvas = new[] { C(0x4a6a8a), C(0xb05a30) },
@@ -417,7 +419,7 @@ namespace SecondFace.Core.World
         {
             // the arcology over the snow: white shells and green glass, planting on every roof, one cool light; nothing worn, nothing
             // hung out, no signs in colour
-            Id = "halcyon", StoreysMin = 1, StoreysMax = 3, BayPitch = 3.0f, BayJitter = 0f, Window = 2.3f,
+            Id = "halcyon", Damp = 0.1f, StoreysMin = 1, StoreysMax = 3, BayPitch = 3.0f, BayJitter = 0f, Window = 2.3f,
             Facades = new[] { ("painted", C(0xf6f7f5)), ("painted", C(0xe9eeec)), ("painted", C(0xdfe7e4)), ("concrete", C(0xf0f0ec)) },
             Trim = C(0x8fa8a0), Interior = C(0xf4f6f4), Grime = 0f,
             Neon = new[] { C(0xe8fff4), C(0xf6ffe8) }, Rooms = new[] { C(0xf4f8ff), C(0xe6fff2), C(0xfff4dc) }, Canvas = new[] { C(0xf4f4f0), C(0x7fa48c) },

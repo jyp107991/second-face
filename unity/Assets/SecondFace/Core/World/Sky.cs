@@ -108,9 +108,11 @@ namespace SecondFace.Core.World
         private static readonly Key[] Keys =
         {
             //        el    light            I     zenith           horizon          ground           glow             amb sky          amb equator      amb ground       fog
-            new(-90f, H(0x8ea4d8), 0.32f, H(0x0b1426), H(0x1e2a44), H(0x0e1218), H(0x000000), H(0x3a4a70), H(0x2a3348), H(0x15171c), H(0x1f2a40)),
-            new(-14f, H(0x8ea4d8), 0.32f, H(0x0d1830), H(0x24324e), H(0x10141a), H(0x000000), H(0x3c4c72), H(0x2c364c), H(0x16181e), H(0x222e46)),
-            new(-6f, H(0x9aa6d0), 0.10f, H(0x24365e), H(0x8a6a78), H(0x1e1c20), H(0x7a4a50), H(0x4e5a80), H(0x5a5058), H(0x201e22), H(0x6a5a68)),
+            // (the night: a strong moon and a blue sky's light, so the ground, the walls and the way between them read
+            // without a lamp; lamps, fires and signs are the warm in it)
+            new(-90f, H(0xa2b8ee), 0.95f, H(0x0d1830), H(0x24324f), H(0x10151e), H(0x000000), H(0x566ca4), H(0x414f78), H(0x23262f), H(0x24314a)),
+            new(-14f, H(0xa2b8ee), 0.95f, H(0x101d3a), H(0x2a3a5a), H(0x121720), H(0x000000), H(0x586ea6), H(0x43517a), H(0x242730), H(0x283652)),
+            new(-6f, H(0x9aa6d0), 0.10f, H(0x24365e), H(0x8a6a78), H(0x1e1c20), H(0x7a4a50), H(0x6276aa), H(0x6a6276), H(0x2a2830), H(0x6a5a68)),
             new(-1f, H(0xff9a5c), 0.25f, H(0x3a5a8e), H(0xe0906a), H(0x3a3028), H(0xff8a50), H(0x6a7aa0), H(0x9a7a6a), H(0x2e2620), H(0xc0907a)),
             new(4f, H(0xffb47a), 1.1f, H(0x4a74b0), H(0xf0b48a), H(0x5a4a3a), H(0xffa060), H(0x8496bc), H(0xb89c84), H(0x3c3228), H(0xd8b49a)),
             new(14f, H(0xffd8a8), 1.9f, H(0x4c80c8), H(0xd8d0c4), H(0x7a6a56), H(0xffd090), H(0x8ca6d4), H(0xc4b49c), H(0x4a3e30), H(0xd8d2c8)),

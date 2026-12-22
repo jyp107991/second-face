@@ -1,0 +1,193 @@
+// The floors of places (docs/UNITY_PRACTICES.md: one draw a surface): a library surface laid as people lay it and used
+// as they use it. Over the texture, from one packed noise sheet (Textures/Dress/ground.png, tools/unity/
+// dress_textures.py: R broad patches, G cracks, B stains, A grit): slabs with joints between them (_Slab), each a little
+// its own shade, dirt and weeds in the joints; cracks; stains; broad and middling shade, and the texture laid a second way
+// where the noise says, so nothing repeats before the eye. The vertices say what the place knows, as what is missing (white:
+// nothing): 1 - R wear where people walk (paler, smoother), 1 - G grime at the foot of walls, 1 - B wet. Alpha and _Decay
+// as in SecondFace/Road. The pattern lies in the mesh's own metres (uv): the world's origin moves under a place, its floor
+// does not.
+Shader "SecondFace/Ground"
+{
+    Properties
+    {
+        _BaseMap ("Albedo", 2D) = "white" {}
+        _BumpMap ("Normal", 2D) = "bump" {}
+        _MaskMap ("Mask (metallic, occlusion, height, smoothness)", 2D) = "grey" {}
+        _NoiseMap ("Patches, cracks, stains, grit", 2D) = "grey" {}
+        _Tile ("Metres per tile", Float) = 4
+        _Decay ("Decay (holes in the surface)", Range(0, 1)) = 0
+        _Tint ("Tint", Color) = (1, 1, 1, 1)
+        _Mean ("The texture's mean colour", Color) = (0.5, 0.5, 0.5, 1)
+        _Lift ("Brightness", Float) = 1
+        _Calm ("Pattern calmed towards the mean", Range(0, 1)) = 0
+        _Turn ("Laid a second way", Range(0, 1)) = 1
+        _Slab ("Slab (m, 0 none)", Float) = 0
+        _Joint ("Joint (m)", Float) = 0.04
+        _Cracks ("Cracks", Range(0, 1)) = 0.5
+        _Stains ("Stains", Range(0, 1)) = 0.4
+        _Patches ("Patches", Range(0, 1)) = 0.35
+        _Soil ("Soil in joints and grime", Color) = (0.27, 0.22, 0.16, 1)
+        _Weeds ("Green in joints and at walls", Range(0, 1)) = 0.4
+    }
+    SubShader
+    {
+        Tags { "Queue" = "Geometry+450" "RenderType" = "Transparent" "RenderPipeline" = "UniversalPipeline" "IgnoreProjector" = "True" }
+
+        Pass
+        {
+            Name "ForwardLit"
+            Tags { "LightMode" = "UniversalForward" }
+            Blend SrcAlpha OneMinusSrcAlpha
+            ZWrite Off
+            Cull Back
+
+            HLSLPROGRAM
+            #pragma target 3.0
+            #pragma vertex Vert
+            #pragma fragment Frag
+            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
+            #pragma multi_compile _ _ADDITIONAL_LIGHTS_VERTEX _ADDITIONAL_LIGHTS
+            #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
+            #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
+            #pragma multi_compile_fog
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+
+            TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
+            TEXTURE2D(_BumpMap);
+            TEXTURE2D(_MaskMap);
+            TEXTURE2D(_NoiseMap); SAMPLER(sampler_NoiseMap);
+            CBUFFER_START(UnityPerMaterial)
+                float4 _BaseMap_ST;
+                float _Tile, _Slab, _Joint;
+                half _Decay, _Lift, _Calm, _Turn, _Cracks, _Stains, _Patches, _Weeds;
+                half4 _Tint, _Mean, _Soil;
+            CBUFFER_END
+
+            struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; float4 tangentOS : TANGENT; float2 uv : TEXCOORD0; half4 color : COLOR; };
+            struct Varyings
+            {
+                float4 positionCS : SV_POSITION;
+                float2 metres : TEXCOORD0;
+                float3 positionWS : TEXCOORD1;
+                half3 normalWS : TEXCOORD2;
+                half4 tangentWS : TEXCOORD3;
+                half4 fields : TEXCOORD4;   // wear, grime, wet, alpha
+                half fog : TEXCOORD5;
+            };
+
+            half Hash(float2 p)
+            {
+                float3 p3 = frac(float3(p.xyx) * 0.1031);
+                p3 += dot(p3, p3.yzx + 33.33);
+                return (half)frac((p3.x + p3.y) * p3.z);
+            }
+
+            Varyings Vert(Attributes v)
+            {
+                Varyings o;
+                float3 ws = TransformObjectToWorld(v.positionOS.xyz);
+                float3 toCam = _WorldSpaceCameraPos - ws;
+                float dist = length(toCam);
+                ws += toCam / max(dist, 1e-3) * (0.04 + 0.004 * dist);   // (as SecondFace/Road: over the terrain's coarse mesh)
+                o.positionWS = ws;
+                o.positionCS = TransformWorldToHClip(ws);
+                VertexNormalInputs n = GetVertexNormalInputs(v.normalOS, v.tangentOS);
+                o.normalWS = n.normalWS;
+                o.tangentWS = half4(n.tangentWS, v.tangentOS.w * GetOddNegativeScale());
+                o.metres = v.uv;
+                o.fields = half4(1.0h - v.color.rgb, v.color.a);
+                o.fog = ComputeFogFactor(o.positionCS.z);
+                return o;
+            }
+
+            half4 Frag(Varyings i) : SV_Target
+            {
+                float2 m = i.metres;
+                float2 uv = m / _Tile;
+                half4 wide = SAMPLE_TEXTURE2D(_NoiseMap, sampler_NoiseMap, m / 17.0);
+                half4 close = SAMPLE_TEXTURE2D(_NoiseMap, sampler_NoiseMap, float2(m.x * 0.8 - m.y * 0.6, m.x * 0.6 + m.y * 0.8) / 4.3);
+
+                half3 albedo = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, uv).rgb;
+                half4 mask = SAMPLE_TEXTURE2D(_MaskMap, sampler_BaseMap, uv);
+                half3 nTS = UnpackNormal(SAMPLE_TEXTURE2D(_BumpMap, sampler_BaseMap, uv));
+
+                // the edge and the decay (SecondFace/Road)
+                half a = saturate((i.fields.a - (1.0h - mask.b) * 0.55h) * 2.2h);
+                UNITY_BRANCH if (_Decay > 0.001h)
+                    a *= saturate((wide.r * 0.75h + close.r * 0.25h - _Decay * 0.7h + mask.b * 0.25h - 0.05h) * 6.0h);
+                clip(a - 0.01h);
+
+                // laid a second way: turned and at another scale, where the broad patches say
+                UNITY_BRANCH if (_Turn > 0.01h)
+                {
+                    half3 other = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, float2(m.x * 0.36 + m.y * 0.93, m.y * 0.36 - m.x * 0.93) / (_Tile * 1.37)).rgb;
+                    albedo = lerp(albedo, other, smoothstep(0.35h, 0.65h, close.r * 0.4h + wide.r * 0.6h) * _Turn);
+                }
+                albedo = lerp(albedo, _Mean.rgb, _Calm) * _Tint.rgb * _Lift;
+
+                // slabs: each its own shade, dirt in the joints, a worn arris
+                half joint = 0, green = 0;
+                UNITY_BRANCH if (_Slab > 0.01)
+                {
+                    float2 q = m / _Slab; float2 cell = floor(q); float2 e = (0.5 - abs(frac(q) - 0.5)) * _Slab;
+                    float d = min(e.x, e.y) + (close.a - 0.5) * 0.02;
+                    float w = fwidth(m.x) + fwidth(m.y);
+                    joint = (half)(1.0 - smoothstep(_Joint * 0.5, _Joint * 0.5 + 0.025 + w * 0.5, d)) * (half)saturate(1.2 - w * 4.0);
+                    half shade = Hash(cell);
+                    albedo *= 0.90h + 0.20h * shade;
+                    nTS.xy *= 1.0h - joint;
+                }
+                // cracks run through slabs and joints alike
+                half crack = saturate(wide.g * 1.3h + close.g * 0.45h * close.b) * _Cracks;
+                half dirt = saturate(max(joint, crack));
+                green = _Weeds * smoothstep(0.45h, 0.75h, close.r + (1.0h - wide.r) * 0.3h);
+
+                // broad shade, stains, the walked line and the foot of the walls
+                albedo *= 1.0h + (wide.r - 0.5h) * _Patches + (close.r - 0.5h) * _Patches * 0.45h + (close.a - 0.5h) * 0.10h;
+                half stain = saturate(wide.b * 0.8h + close.b * 0.35h) * _Stains * (1.0h - i.fields.x * 0.5h);
+                albedo *= lerp(half3(1, 1, 1), half3(0.62h, 0.56h, 0.50h), stain);
+                half wear = i.fields.x * (0.55h + 0.45h * close.r);
+                albedo = lerp(albedo, albedo * 1.10h + half3(0.030h, 0.025h, 0.018h), wear);
+                half grime = saturate(i.fields.y * 1.25h - 0.35h * close.r - 0.15h);
+                half3 soil = lerp(_Soil.rgb, half3(0.17h, 0.21h, 0.09h), green);
+                albedo = lerp(albedo, soil * (0.75h + 0.5h * close.a), saturate(dirt * 0.8h * (1.0h - wear * 0.3h) + grime * 0.72h));
+
+                // wet: dark, and standing in the low places
+                half wet = saturate(i.fields.z * 1.4h - 0.4h * close.r);
+                half pool = smoothstep(0.55h, 0.75h, i.fields.z + (0.5h - close.r) * 0.5h + (0.5h - mask.b) * 0.2h);
+                albedo *= 1.0h - 0.45h * max(wet, pool);
+                nTS = normalize(lerp(nTS, half3(0, 0, 1), pool * 0.92h));
+
+                half3 bitangent = cross(i.normalWS, i.tangentWS.xyz) * i.tangentWS.w;
+                half3 normalWS = normalize(TransformTangentToWorld(nTS, half3x3(i.tangentWS.xyz, bitangent, i.normalWS)));
+
+                InputData input = (InputData)0;
+                input.positionWS = i.positionWS;
+                input.positionCS = i.positionCS;
+                input.normalWS = normalWS;
+                input.viewDirectionWS = GetWorldSpaceNormalizeViewDir(i.positionWS);
+                input.shadowCoord = TransformWorldToShadowCoord(i.positionWS);
+                input.fogCoord = i.fog;
+                input.bakedGI = SampleSH(normalWS);
+                input.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(i.positionCS);
+                input.shadowMask = half4(1, 1, 1, 1);
+
+                half covered = saturate(dirt + grime + stain * 0.3h);
+                SurfaceData surface = (SurfaceData)0;
+                surface.albedo = saturate(albedo);
+                surface.metallic = mask.r * (1.0h - covered);
+                surface.smoothness = lerp(mask.a * (1.0h - covered * 0.6h) + wear * 0.06h, 0.93h, max(pool, wet * 0.6h));
+                surface.occlusion = mask.g * (1.0h - 0.35h * i.fields.y) * (1.0h - 0.4h * dirt);
+                surface.normalTS = nTS;
+                surface.alpha = a;
+
+                half4 colour = UniversalFragmentPBR(input, surface);
+                colour.rgb = MixFog(colour.rgb, i.fog);
+                return half4(colour.rgb, a);
+            }
+            ENDHLSL
+        }
+    }
+    Fallback Off
+}
