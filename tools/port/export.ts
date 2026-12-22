@@ -8,6 +8,7 @@ import { garmentsInWorld } from '../../src/engine/data/garments';
 import { ROLES, FACTION_LOOK } from '../../src/engine/data/outfits';
 import { SITES } from '../../src/content/world/sites';
 import { JOBS } from '../../src/content/jobs';
+import { SOUNDS } from '../../src/content/world/sound';
 import { RUINS } from '../../src/content/ruins';
 
 const OUT = path.resolve(process.argv[2] ?? 'unity/Assets/StreamingAssets/content');
@@ -60,3 +61,4 @@ dump('outfits', { roles: ROLES, factions: FACTION_LOOK });
 dump('builds', { actLevel: ACT_LEVEL, reference: REFERENCE_BUILDS });
 dump('jobs', JOBS);
 dump('ruins', RUINS);
+dump('sounds', SOUNDS);
