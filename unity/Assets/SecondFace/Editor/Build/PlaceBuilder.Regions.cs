@@ -273,7 +273,7 @@ namespace SecondFace.EditorTools
                 foreach (var p in Directory.GetFiles(dir, pattern).Select(p => p.Replace('\\', '/')).OrderBy(p => p, StringComparer.Ordinal))
                     mats.Add((p, $"{prefix}_{Path.GetFileNameWithoutExtension(p)}"));
             }
-            From(WeatheredDir, "weathered"); From(CityDir, "city"); From(TerrainLayerLibrary.Dir, "ground", "Road*.mat"); From(TerrainLayerLibrary.Dir, "ground", "Water*.mat");
+            From(WeatheredDir, "weathered"); From(CityDir, "city"); From(TerrainLayerLibrary.Dir, "ground", "Road*.mat"); From(TerrainLayerLibrary.Dir, "ground", "Ground_*.mat"); From(DressDir, "dress"); From(TerrainLayerLibrary.Dir, "ground", "Water*.mat");
             if (Directory.Exists(RegionsDir))
                 foreach (var dir in Directory.GetDirectories(RegionsDir).Select(d => d.Replace('\\', '/')).OrderBy(d => d, StringComparer.Ordinal)) From(dir, Path.GetFileName(dir));
             foreach (var (path, name) in mats)

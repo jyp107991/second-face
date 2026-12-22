@@ -191,7 +191,7 @@ namespace SecondFace.EditorTools
         /// <summary>The code a place is built by, hashed: a change to a rule builds every place again.</summary>
         private static string Rules()
         {
-            var core = new[] { "PlacePlan", "PlaceKinds", "PlaceCells", "PlaceExits", "PlaceGates", "PlaceWorks", "PlaceYards", "CityKit", "RegionKit" };
+            var core = new[] { "PlacePlan", "PlaceKinds", "PlaceCells", "PlaceExits", "PlaceGates", "PlaceWorks", "PlaceYards", "CityKit", "RegionKit", "PlaceReach", "PlaceDress", "DressKit", "DressKit.Things" };
             var files = Directory.GetFiles("Assets/SecondFace/Editor/Build", "PlaceBuilder*.cs").Concat(core.Select(c => $"Assets/SecondFace/Core/World/{c}.cs"));
             return Hash(files.Select(f => f.Replace('\\', '/')).OrderBy(f => f, StringComparer.Ordinal).Select(f => File.Exists(f) ? File.ReadAllText(f).Replace("\r", "") : f).ToArray());
         }
@@ -228,14 +228,14 @@ namespace SecondFace.EditorTools
             var root = new GameObject(id);
             var summary = new List<string>();
             var cells = 0;
-            var reveal = Raise(root.transform, surface, null, id, info, layout, ruin, meshDir, stored, unknown, summary);
+            Raise(root.transform, surface, null, id, info, layout, ruin, meshDir, stored, unknown, summary);
             foreach (var cell in PlaceCells.Of(id))
             {
                 if (!Registry.Maps.TryGetValue(cell.Map, out var map)) { Debug.LogWarning($"PlaceBuilder: {id}: no map {cell.Map}"); continue; }
                 var holder = Child(root.transform, cell.Map);
                 var offset = new Vector3(cell.X, cell.Y, cell.Z);
                 holder.localPosition = offset;
-                reveal |= Raise(holder, map, cell, id, info, layout, false, meshDir, stored, unknown, summary);
+                Raise(holder, map, cell, id, info, layout, false, meshDir, stored, unknown, summary);
                 var (w, d) = PlaceCells.Size(map);
                 if (!cell.Below)
                 {
@@ -253,8 +253,8 @@ namespace SecondFace.EditorTools
             }
             // the place opens the building the player walks into; its NavMesh is built where it is put
             root.AddComponent<PlaceInteriors>();
-            // what is drawn by the city's shader dissolves round the player where it stands between them and the camera
-            if (reveal) root.AddComponent<PlaceReveal>();
+            // what is drawn by the city's shader, and the dressing's (a stall's roof), dissolves round the player where it stands between them and the camera
+            root.AddComponent<PlaceReveal>();
             var nav = root.AddComponent<PlaceNav>();
             var (sw, sd) = PlaceCells.Size(surface);
             nav.Centre = new Vector3(0, 14f, 0); nav.Size = new Vector3(sw + 24f, 40f, sd + 24f);
@@ -292,30 +292,30 @@ namespace SecondFace.EditorTools
             return m;
         }
 
-        /// <summary>One map of a place under <paramref name="parent"/>, by the kit it is built with. True when it is drawn by the
-        /// city's shader.</summary>
-        private static bool Raise(Transform parent, MapDef map, PlaceCells.Cell cell, string id, PlaceInfo info, WorldLayout layout, bool ruin, string meshDir, HashSet<string> stored, Dictionary<string, int> unknown, List<string> summary)
+        /// <summary>One map of a place under <paramref name="parent"/>, by the kit it is built with.</summary>
+        private static void Raise(Transform parent, MapDef map, PlaceCells.Cell cell, string id, PlaceInfo info, WorldLayout layout, bool ruin, string meshDir, HashSet<string> stored, Dictionary<string, int> unknown, List<string> summary)
         {
             var plan = PlaceWorks.Plan(map);
             var prefix = cell != null ? cell.Map + "_" : "";
             var what = $"{(cell != null ? cell.Map + ": " : "")}{plan.Rooms.Count} buildings, {plan.Walls.Count} walls ({plan.Walls.Sum(w => w.Openings.Count)} openings), {plan.Fences.Count} fences, {plan.Items.Count} props, {plan.Lamps.Count} lights";
+            var dress = Dressing(parent, map, plan, info.Region, ruin, layout);
+            what += $", {dress.Things.Count} things about ({dress.Triangles / 1000} k triangles)";
             if (PlaceWorks.City(map.Id))
             {
                 _climate = null;
                 var city = PlaceWorks.District(map, plan, id, layout);
-                CityLayer(parent, plan, city, cell, meshDir, prefix, stored, unknown);
+                CityLayer(parent, plan, city, dress, cell, meshDir, prefix, stored, unknown);
                 Gates(parent, map, plan, layout, meshDir, prefix, stored);
                 summary.Add($"{what}, the {city.Style.Id} kit: {city.Pieces.Count} pieces, {city.Towers.Count} towers, {city.Pools.Count} pools, a view about {CityKit.EstimateDraws(city)} draws");
-                return true;
+                return;
             }
             var look = PlaceWorks.Look(map.Id, info.Region);
             _climate = look != null ? RegionKit.ClimateOf(look.Climate) : null;
             var region = look != null ? RegionKit.Build(plan, map, look, PlaceWorks.Seed(map), cell) : null;
-            Layer(parent, plan, region, cell, ruin, meshDir, prefix, stored, unknown, new Hasher(Stable(prefix + id)));
+            Layer(parent, map, plan, region, dress, cell, ruin, meshDir, prefix, stored, unknown, new Hasher(Stable(prefix + id)));
             Gates(parent, map, plan, layout, meshDir, prefix, stored);
             summary.Add(region == null ? what : $"{what}, {look.Id}: {region.Pieces.Count} pieces, {region.Extras.Count} things about, {region.Tracks.Count} tracks, {region.Holes.Count} holes");
             _climate = null;
-            return region != null;
         }
 
         /// <summary>One map's layer of a place under <paramref name="parent"/> (positions local to it): buildings (shell and
@@ -323,7 +323,7 @@ namespace SecondFace.EditorTools
         /// <paramref name="region"/> round and under them. A <paramref name="cell"/> under the ground opens as one building
         /// (the shelter is seen whole), its border walls have no windows, and nothing is dressed. A <paramref name="ruin"/>'s
         /// walls stand broken and its roofs have fallen in.</summary>
-        private static void Layer(Transform parent, PlacePlan plan, RegionKit.Region region, PlaceCells.Cell cell, bool ruin, string meshDir, string prefix, HashSet<string> stored, Dictionary<string, int> unknown, Hasher rng)
+        private static void Layer(Transform parent, MapDef map, PlacePlan plan, RegionKit.Region region, PlaceDress dress, PlaceCells.Cell cell, bool ruin, string meshDir, string prefix, HashSet<string> stored, Dictionary<string, int> unknown, Hasher rng)
         {
             var below = cell is { Below: true };
             var buildings = Child(parent, "buildings");
@@ -423,7 +423,8 @@ namespace SecondFace.EditorTools
             // the ground outside: streets of beaten earth and rubble, blurred into the country round them; paving in whole tiles
             var ground = Child(parent, "ground");
             foreach (var floor in plan.Ground.Where(g => g != null && g != "water").Distinct().OrderBy(g => g, StringComparer.Ordinal))
-                GroundPatch(ground, plan, region, cell != null, floor, $"{meshDir}/{prefix}ground_{floor}.asset", stored, rng);
+                GroundPatch(ground, plan, region, dress, cell != null, floor, $"{meshDir}/{prefix}ground_{floor}.asset", stored, rng);
+            Indoors(ground, plan, dress, (region?.Look.Damp ?? 0f) * 0.6f, meshDir, prefix, stored);
 
             // props
             var props = Child(parent, "props");
@@ -437,10 +438,21 @@ namespace SecondFace.EditorTools
             }
 
             if (region != null) Country(parent, plan, region, cell, meshDir, prefix, stored);
-            // what people leave against their walls, awnings over street doors, the saloon's porch
-            if (cell == null && !ruin) Dress(plan, Child(parent, "dressing"), rng.For(5000), region);
+            // awnings over street doors, a timber hall's porch
+            var fronts = PlaceWorks.Fronts(map, plan, region, ruin);
+            if (fronts.Count > 0)
+            {
+                var at = Child(parent, "fronts");
+                foreach (var f in fronts)
+                {
+                    var go = Instance(Frontier + (f.Porch ? "porch.fbx" : "awning.fbx"), at);
+                    var half = Thickness(plan.Walls.Where(w => w.Exterior && w.Room >= 0).OrderBy(w => Away(w, f.X, f.Z)).First().Kind) / 2;
+                    if (go != null) go.transform.SetLocalPositionAndRotation(new Vector3(f.X + f.OutX * half, 0f, f.Z + f.OutZ * half), Quaternion.LookRotation(new Vector3(-f.OutX, 0f, -f.OutZ), Vector3.up));
+                }
+            }
             // and the yards between, off the ways people walk: the small scenes a lived-in place is made of (play-ch1 T43)
-            if (!ruin && (cell == null || cell.Kind == PlaceCells.Kind.Roof)) Yards(plan, Child(parent, "yards"), Stable(prefix + plan.Id), region?.Look.Yards);
+            var yards = PlaceWorks.Yards(map, plan, null, region, ruin);
+            if (yards.Count > 0) Scenes(plan, yards, Child(parent, "yards"));
             if (rocks.Count > 0) Rocks(rocks, Child(parent, "rock"), rng.For(6000));
 
             Lights(parent, plan);
@@ -705,69 +717,11 @@ namespace SecondFace.EditorTools
                     }
         }
 
-        /// <summary>
-        /// Dressing (what the map does not place but a lived-in town has): along each building's outer walls, every 1.6 m
-        /// or so a chance of a barrel, crates, a planter, scrap or tyres against the wall, a chair by a door; an awning over
-        /// a door that opens onto a street; the timber hall's street front a porch. Kept clear of doorways, of the map's
-        /// own props and of its markers (where people stand and walk).
-        /// </summary>
-        private static void Dress(PlacePlan plan, Transform parent, Hasher rng, RegionKit.Region region)
+        /// <summary>How far a point is from a wall's line, squared.</summary>
+        private static float Away(PlacePlan.Wall w, float x, float z)
         {
-            string GroundAt(float x, float z)
-            {
-                int i = Mathf.FloorToInt((x + plan.Width / 2) / PlacePlan.Tile), j = Mathf.FloorToInt((plan.Depth / 2 - z) / PlacePlan.Tile);
-                if (i < 0 || j < 0 || i >= plan.Columns || j >= plan.Rows) return null;
-                var k = j * plan.Columns + i;
-                return plan.Ground[k] == "water" || plan.Water[k] > 0 || plan.Void[k] ? null : plan.Ground[k];
-            }
-            // (on the narrow walks of a place on piles, and by its track, nothing stands out from a wall)
-            bool Room(Vector3 at, Vector3 outN)
-            {
-                if (region == null) return true;
-                if (region.Tracks.Any(t => t.AlongX ? Mathf.Abs(at.z - t.Az) < 2.2f && at.x > Mathf.Min(t.Ax, t.Bx) && at.x < Mathf.Max(t.Ax, t.Bx) : Mathf.Abs(at.x - t.Ax) < 2.2f && at.z > Mathf.Min(t.Az, t.Bz) && at.z < Mathf.Max(t.Az, t.Bz))) return false;
-                return GroundAt(at.x + outN.x * 2f, at.z + outN.z * 2f) != null;
-            }
-            void Put(string model, Vector3 at, float yaw)
-            {
-                var go = Instance(model, parent);
-                if (go == null) return;
-                go.transform.SetLocalPositionAndRotation(at, Quaternion.Euler(0, yaw, 0));
-            }
-            for (var wi = 0; wi < plan.Walls.Count; wi++)
-            {
-                var w = plan.Walls[wi];
-                if (!w.Exterior || w.Room < 0) continue;
-                var a = new Vector3(w.Ax, 0, w.Az);
-                var dir = new Vector3(w.Bx - w.Ax, 0, w.Bz - w.Az);
-                var len = dir.magnitude;
-                if (len < 1f) continue;
-                dir /= len;
-                var outN = new Vector3(w.OutX, 0, w.OutZ);
-                var t = Thickness(w.Kind);
-                var steep = plan.Rooms[w.Room].Roof == "pitched";
-                var face = Quaternion.LookRotation(-outN, Vector3.up).eulerAngles.y;
-                var r = rng.For(wi);
-                // awnings and porches over doors that open onto a street
-                var porched = false;
-                foreach (var o in w.Openings.Where(o => o.Kind == PlacePlan.OpeningKind.Door))
-                {
-                    var door = a + dir * o.At;
-                    var street = GroundAt(door.x + outN.x * 3f, door.z + outN.z * 3f);
-                    if (street != "dirt" || !Room(door + outN * 1.5f, outN)) continue;
-                    if (w.Kind == "wood" && steep && region != null) continue;   // (a cabin's eaves are its porch)
-                    if (w.Kind == "wood")
-                    {
-                        // the hall's front: a boardwalk porch along the whole wall
-                        for (var s = 2f; s <= len - 2f + 0.01f; s += 4f) Put(Frontier + "porch.fbx", a + dir * s + outN * (t / 2), face);
-                        porched = true;
-                        break;
-                    }
-                    if (r.Range((int)(o.At * 10) + 1, 0f, 1f) < 0.6f && (w.Kind == "adobe" || w.Kind == "brick" || w.Kind == "scrap"))
-                        Put(Frontier + "awning.fbx", door + outN * (t / 2), face);
-                }
-                if (porched) continue;
-                // (what stands against the walls is PlaceDress's)
-            }
+            float dx = w.Bx - w.Ax, dz = w.Bz - w.Az, l = dx * dx + dz * dz, t = l < 1e-4f ? 0f : Mathf.Clamp01(((x - w.Ax) * dx + (z - w.Az) * dz) / l);
+            return (x - w.Ax - dx * t) * (x - w.Ax - dx * t) + (z - w.Az - dz * t) * (z - w.Az - dz * t);
         }
 
         /// <summary>The baked props (Models/Nature, tools/unity/models_bake.py), by key: their variants' paths.</summary>
@@ -779,12 +733,8 @@ namespace SecondFace.EditorTools
             return _baked.TryGetValue(key, out var v) && v.Count > 0 ? v[((pick % v.Count) + v.Count) % v.Count] : null;
         }
 
-        /// <summary>The yards' scenes (Core <see cref="PlaceYards"/>), each made of baked props round its anchor, turned to face
+        /// <summary>The yards' scenes (Core <see cref="PlaceWorks.Yards"/>), each made of baked props round its anchor, turned to face
         /// the nearest way; a prop that is not baked is left out.</summary>
-        private static void Yards(PlacePlan plan, Transform parent, int seed, Dictionary<string, double> weights = null) =>
-            Scenes(plan, PlaceYards.For(plan, seed, weights == null || weights.Count == 0 ? null : k => weights.TryGetValue(k, out var w) ? w : 0), parent);
-
-        /// <summary>The yards' scenes as built (the frontier's from <see cref="PlaceYards.For"/>, the city's from its kit).</summary>
         private static void Scenes(PlacePlan plan, List<PlaceYards.Vignette> scenes, Transform parent)
         {
             var made = 0;
@@ -1162,7 +1112,7 @@ namespace SecondFace.EditorTools
 
         /// <summary>One floor of the open ground: a region's in its look's surface, the Sallow's as it was drawn. Natural ground
         /// is blurred into the country round it (in a cell there is none: whole tiles), paving is whole tiles.</summary>
-        private static void GroundPatch(Transform ground, PlacePlan plan, RegionKit.Region region, bool cell, string floor, string path, HashSet<string> stored, Hasher rng)
+        private static void GroundPatch(Transform ground, PlacePlan plan, RegionKit.Region region, PlaceDress dress, bool cell, string floor, string path, HashSet<string> stored, Hasher rng)
         {
             var natural = floor is "dirt" or "rubble" or "sand" || (region == null && floor == "concrete");
             string key;
@@ -1171,7 +1121,7 @@ namespace SecondFace.EditorTools
             else if (!CityGroundKeys.TryGetValue(floor, out key)) return;
             bool Not(int k) => plan.RoomAt[k] >= 0 || plan.Void[k] || (region != null && (region.Wet[k] || region.Deck[k]));
             Mesh mesh;
-            var fields = Fields(plan, region == null ? 0f : region.Look.Damp, rng);
+            var fields = Fields(plan, dress, region == null ? 0f : region.Look.Damp, rng);
             if (cell || !natural) mesh = TilePatch(plan, floor, fields, Not);
             else if (region == null) mesh = Ground(plan, floor, rng, fields);
             else mesh = Ground(plan, floor, rng, fields, k => plan.Void[k] || region.Wet[k] || region.Deck[k], floor == region.Base ? region.Look.Worn : 1f);

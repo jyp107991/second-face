@@ -67,7 +67,7 @@ namespace SecondFace.EditorTools
         /// <summary>The district under <paramref name="parent"/>: buildings (their cutaway boxes), the merged cells and
         /// skyline, the street, the water, props, yards, lights, markers. A district under the city (<paramref name="cell"/>) is
         /// a cavern: the surface is not drawn while the player is in it.</summary>
-        private static void CityLayer(Transform parent, PlacePlan plan, CityKit.City city, PlaceCells.Cell cell, string meshDir, string prefix, HashSet<string> stored, Dictionary<string, int> unknown)
+        private static void CityLayer(Transform parent, PlacePlan plan, CityKit.City city, PlaceDress dress, PlaceCells.Cell cell, string meshDir, string prefix, HashSet<string> stored, Dictionary<string, int> unknown)
         {
             if (cell is { Below: true })
             {
@@ -114,7 +114,7 @@ namespace SecondFace.EditorTools
 
             // the street: each surface a patch of whole tiles (crisp, as paved ground is), on the road shader
             var ground = Child(parent, "ground");
-            var fields = Fields(plan, city.Style.Damp, new Hasher(1200));
+            var fields = Fields(plan, dress, city.Style.Damp, new Hasher(1200));
             foreach (var floor in plan.Ground.Where(g => g != null && g != "water").Distinct().OrderBy(g => g, StringComparer.Ordinal))
             {
                 if (!CityGroundKeys.TryGetValue(floor, out var key)) key = "concrete";
@@ -129,6 +129,8 @@ namespace SecondFace.EditorTools
                 mr.sharedMaterial = mat;
                 mr.shadowCastingMode = ShadowCastingMode.Off;
             }
+
+            Indoors(ground, plan, dress, city.Style.Damp * 0.5f, meshDir, prefix, stored);
 
             // water and drops: the ground cut away over them, a sheet of the world's water in the channel
             if (city.Pools.Count > 0)
@@ -181,34 +183,67 @@ namespace SecondFace.EditorTools
             Debug.Log($"PlaceBuilder: {plan.Id}: {cells.Count(c => c.Key >= 0)} cells, {cells.Count(c => c.Key < 0)} skyline groups, {city.Pieces.Count} pieces");
         }
 
-        /// <summary>A surface's patch: its tiles (but those <paramref name="not"/> of it: in rooms, under water) as quads at the
-        /// street's level, alpha 1 (crisp edges), UVs in metres.</summary>
-        private static Mesh TilePatch(PlacePlan plan, string floor, Func<float, float, Color> fields, Func<int, bool> not)
+        /// <summary>A surface's patch: its tiles (but those <paramref name="not"/> of it: in rooms, under water) at the street's
+        /// level, alpha 1 (crisp edges), UVs in metres.</summary>
+        private static Mesh TilePatch(PlacePlan plan, string floor, Func<float, float, Color> fields, Func<int, bool> not) =>
+            Patch($"ground_{floor}", Enumerable.Range(0, plan.Rows * plan.Columns).Where(k => plan.Ground[k] == floor && !not(k)).Select(k =>
+            {
+                var (x, z) = plan.Centre(k % plan.Columns, k / plan.Columns); const float h = PlacePlan.Tile / 2;
+                return (x - h, z - h, x + h, z + h, 0.04f);
+            }), fields);
+
+        /// <summary>Level rectangles (x0, z0, x1, z1, y) as one mesh, a vertex at least every metre (they carry the
+        /// <paramref name="fields"/>), shared where they meet; null for none.</summary>
+        private static Mesh Patch(string name, IEnumerable<(float X0, float Z0, float X1, float Z1, float Y)> rects, Func<float, float, Color> fields)
         {
             var v = new List<Vector3>(); var uv = new List<Vector2>(); var col = new List<Color>(); var tris = new List<int>();
-            for (var j = 0; j < plan.Rows; j++)
-                for (var i = 0; i < plan.Columns; i++)
-                {
-                    var k = j * plan.Columns + i;
-                    if (plan.Ground[k] != floor || not(k)) continue;
-                    var (cx, cz) = plan.Centre(i, j);
-                    var i0 = v.Count;
-                    foreach (var (dx, dz) in new[] { (-1f, -1f), (-1f, 1f), (1f, 1f), (1f, -1f) })
+            var index = new Dictionary<(int, int, int), int>();
+            int V(float x, float z, float y)
+            {
+                var key = (Mathf.RoundToInt(x * 100), Mathf.RoundToInt(z * 100), Mathf.RoundToInt(y * 100));
+                if (index.TryGetValue(key, out var at)) return at;
+                index[key] = at = v.Count;
+                v.Add(new Vector3(x, y, z)); uv.Add(new Vector2(x, z)); col.Add(fields(x, z));
+                return at;
+            }
+            foreach (var (x0, z0, x1, z1, y) in rects)
+            {
+                int nx = Mathf.Max(1, Mathf.CeilToInt(x1 - x0 - 0.05f)), nz = Mathf.Max(1, Mathf.CeilToInt(z1 - z0 - 0.05f));
+                for (var j = 0; j < nz; j++)
+                    for (var i = 0; i < nx; i++)
                     {
-                        var p = new Vector3(cx + dx * PlacePlan.Tile / 2, 0.04f, cz + dz * PlacePlan.Tile / 2);
-                        v.Add(p); uv.Add(new Vector2(p.x, p.z)); col.Add(fields(p.x, p.z));
+                        float ax = Mathf.Lerp(x0, x1, (float)i / nx), bx = Mathf.Lerp(x0, x1, (i + 1f) / nx), az = Mathf.Lerp(z0, z1, (float)j / nz), bz = Mathf.Lerp(z0, z1, (j + 1f) / nz);
+                        int a = V(ax, az, y), b = V(ax, bz, y), c = V(bx, bz, y), d = V(bx, az, y);
+                        // clockwise seen from above (Unity's front face)
+                        tris.Add(a); tris.Add(b); tris.Add(c); tris.Add(a); tris.Add(c); tris.Add(d);
                     }
-                    // clockwise seen from above (Unity's front face)
-                    tris.Add(i0); tris.Add(i0 + 1); tris.Add(i0 + 2); tris.Add(i0); tris.Add(i0 + 2); tris.Add(i0 + 3);
-                }
+            }
             if (tris.Count == 0) return null;
-            var mesh = new Mesh { name = $"ground_{floor}", indexFormat = v.Count > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16 };
+            var mesh = new Mesh { name = name, indexFormat = v.Count > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16 };
             mesh.SetVertices(v); mesh.SetUVs(0, uv); mesh.SetTriangles(tris, 0);
             mesh.SetColors(col);
             mesh.SetNormals(Enumerable.Repeat(Vector3.up, v.Count).ToList());
             mesh.SetTangents(Enumerable.Repeat(new Vector4(1, 0, 0, 1), v.Count).ToList());
             mesh.RecalculateBounds();
             return mesh;
+        }
+
+        /// <summary>The floors of the rooms as the ground outside is drawn (slabs, cracks, stains, the worn way through a door):
+        /// a sheet a hair over each room's floor, one mesh a surface for all of the map.</summary>
+        private static void Indoors(Transform ground, PlacePlan plan, PlaceDress dress, float damp, string meshDir, string prefix, HashSet<string> stored)
+        {
+            var fields = Fields(plan, dress, damp, new Hasher(1300));
+            foreach (var floor in plan.Rooms.SelectMany(r => plan.Floored(r).Select(f => f.Floor)).Where(f => f is "concrete" or "tile" or "metal" or "wood" or "grate").Distinct().OrderBy(f => f, StringComparer.Ordinal))
+            {
+                var mesh = Patch($"inside_{floor}", plan.Rooms.SelectMany(r => plan.Floored(r).Where(f => f.Floor == floor).Select(f => (f.X0, f.Z0, f.X1, f.Z1, FloorTop(r) + 0.012f))), fields);
+                var mat = mesh != null ? Surface(CityGroundKeys[floor], 0f, 0f) : null;
+                if (mat == null) continue;
+                var go = Child(ground, $"inside_{floor}").gameObject;
+                go.AddComponent<MeshFilter>().sharedMesh = Store($"{meshDir}/{prefix}inside_{floor}.asset", mesh, stored);
+                var mr = go.AddComponent<MeshRenderer>();
+                mr.sharedMaterial = mat; mr.shadowCastingMode = ShadowCastingMode.Off;
+                go.AddComponent<NavMeshModifier>().ignoreFromBuild = true;   // (the floor under it is)
+            }
         }
 
         /// <summary>A pool's sheet of water at its level (SecondFace/Water: uv0.x the depth under it, uv1 the flow).</summary>

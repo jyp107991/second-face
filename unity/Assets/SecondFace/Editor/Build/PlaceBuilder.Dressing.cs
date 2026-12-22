@@ -1,0 +1,151 @@
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using SecondFace.Core.Scene;
+using SecondFace.Core.World;
+using SecondFace.Game.World;
+using Unity.AI.Navigation;
+using UnityEditor;
+using UnityEngine;
+
+namespace SecondFace.EditorTools
+{
+    /// <summary>
+    /// What lies about in a place, put into its prefab: the plan of it is Core's (<see cref="PlaceDress"/>), kept as bytes on a
+    /// <see cref="PlaceDressing"/> that makes it into meshes where the player is. Here are the materials it is drawn with and the
+    /// one sheet all its surfaces are on: the library's own (<see cref="DressKit.Skins"/>), brought to a middle grey where a
+    /// thing's paint is to colour them, and the dressing's (Textures/Dress), 512² each in a 2D array.
+    /// </summary>
+    public static partial class PlaceBuilder
+    {
+        public const string DressDir = "Assets/SecondFace/Materials/Dress";
+        public const string SlicesPath = DressDir + "/" + DressSlices.Name;
+        private static (Material Solid, Material Cut, Material Marks, Material Light, Material Shade)? _dress;
+
+        /// <summary>A map's dressing under its layer of the place, and how worn its ground is; null when nothing is planned.</summary>
+        private static PlaceDress Dressing(Transform parent, MapDef map, PlacePlan plan, string region, bool ruin, WorldLayout layout)
+        {
+            var walk = PlaceWorks.Walk(map, out var p, out var city, out var country, region, layout);
+            var dress = new PlaceDress(map, p, walk, city, country, ruin);
+            var m = _dress ??= DressMaterials();
+            var on = parent.gameObject.AddComponent<PlaceDressing>();
+            on.Things = PlaceDress.Pack(dress.Things.OrderBy(t => PlaceDress.CellOf(t.X, t.Z)).ToList());
+            on.Boxes = PlaceDress.Pack(dress.Boxes());
+            on.Solid = m.Solid; on.CutOut = m.Cut; on.Marks = m.Marks; on.Light = m.Light; on.Shade = m.Shade;
+            on.Holder = Child(parent, "dressing_cells");
+            on.Holder.gameObject.AddComponent<NavMeshModifier>().ignoreFromBuild = true;
+            return dress;
+        }
+
+        private static (Material, Material, Material, Material, Material) DressMaterials()
+        {
+            Directory.CreateDirectory(DressDir);
+            DressSlices.Build(SlicesPath);
+            var slices = AssetDatabase.LoadAssetAtPath<Texture2DArray>(SlicesPath);
+            if (slices == null) Debug.LogError($"PlaceBuilder: {SlicesPath} is no texture array");
+            Material Mat(string name, string shader)
+            {
+                var path = $"{DressDir}/{name}.mat"; var s = Shader.Find(shader);
+                if (s == null) Debug.LogError($"PlaceBuilder: no shader {shader}");
+                var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+                if (m == null) { m = new Material(s); AssetDatabase.CreateAsset(m, path); }
+                if (m.shader != s) m.shader = s;
+                EditorUtility.SetDirty(m);
+                return m;
+            }
+            var solid = Mat("Dress", "SecondFace/Dress"); solid.SetTexture("_Slices", slices); solid.SetFloat("_Cull", 2); solid.DisableKeyword("_CUT"); solid.SetFloat("_Cut", 0);
+            var cut = Mat("DressCut", "SecondFace/Dress"); cut.SetTexture("_Slices", slices); cut.SetFloat("_Cull", 0); cut.EnableKeyword("_CUT"); cut.SetFloat("_Cut", 1);
+            cut.renderQueue = (int)UnityEngine.Rendering.RenderQueue.AlphaTest;
+            var marks = Mat("DressMarks", "SecondFace/Dress Marks"); marks.SetTexture("_Sheet", AssetDatabase.LoadAssetAtPath<Texture2D>(DressTextures.Dir + "/marks.png"));
+            return (solid, cut, marks, Mat("DressLight", "SecondFace/Dress Light"), Mat("DressShade", "SecondFace/Shade"));
+        }
+    }
+
+    /// <summary>The dressing's surfaces as one sheet of 4 by 6, imported as a texture array.</summary>
+    public sealed class DressSlices : AssetPostprocessor
+    {
+        public const string Name = "slices.png";
+        private const int Side = 512, Across = 4, Down = 6;
+
+        public override uint GetVersion() => 1;
+
+        private void OnPreprocessTexture()
+        {
+            if (assetPath != PlaceBuilder.SlicesPath) return;
+            var imp = (TextureImporter)assetImporter;
+            var s = new TextureImporterSettings(); imp.ReadTextureSettings(s);
+            s.textureShape = TextureImporterShape.Texture2DArray; s.flipbookColumns = Across; s.flipbookRows = Down;
+            s.sRGBTexture = true; s.alphaIsTransparency = false; s.mipmapEnabled = true; s.wrapMode = TextureWrapMode.Repeat; s.aniso = 4; s.npotScale = TextureImporterNPOTScale.None; s.mipMapsPreserveCoverage = true; s.alphaTestReferenceValue = 0.42f;
+            imp.SetTextureSettings(s);
+            imp.maxTextureSize = 4096;
+            var android = imp.GetPlatformTextureSettings("Android");
+            android.overridden = true; android.maxTextureSize = 4096; android.format = TextureImporterFormat.ASTC_6x6;
+            imp.SetPlatformTextureSettings(android);
+        }
+
+        /// <summary>Writes the sheet when what it is made of has changed (the hash is kept beside it).</summary>
+        public static void Build(string path)
+        {
+            var own = new Queue<string>(new[] { "plain", "print", "carton", "net", "grass", "leaf" });
+            var from = DressKit.Skins.Select(k => k.Library != null ? TextureLibrary.MapPath(k.Library, "d") : $"{DressTextures.Dir}/{own.Dequeue()}.png").ToArray();
+            using var sha = System.Security.Cryptography.SHA256.Create();
+            var mark = "1 " + string.Join(" ", from.Select((f, k) => $"{f}:{(File.Exists(f) ? System.BitConverter.ToString(sha.ComputeHash(File.ReadAllBytes(f)), 0, 6) : "none")}:{DressKit.Skins[k].Recolour}"));
+            var kept = path + ".from.txt";
+            if (File.Exists(path) && File.Exists(kept) && File.ReadAllText(kept) == mark) return;
+            var sheet = new Color32[Side * Across * Side * Down];
+            for (var k = 0; k < sheet.Length; k++) sheet[k] = new Color32(188, 188, 188, 255);
+            for (var k = 0; k < from.Length; k++)
+            {
+                if (!File.Exists(from[k])) { Debug.LogError($"PlaceBuilder: the dressing's surface {from[k]} is missing"); continue; }
+                var t = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+                t.LoadImage(File.ReadAllBytes(from[k]));
+                var px = Fit(t.GetPixels32(), t.width, t.height); Object.DestroyImmediate(t);
+                if (DressKit.Skins[k].Library != null && DressKit.Skins[k].Recolour > 0) Grey(px, DressKit.Skins[k].Recolour);
+                // (a flipbook's first cell is at the top left; a picture's first row at the bottom)
+                int cx = k % Across, cy = Down - 1 - k / Across;
+                for (var y = 0; y < Side; y++) System.Array.Copy(px, y * Side, sheet, (cy * Side + y) * Side * Across + cx * Side, Side);
+            }
+            var all = new Texture2D(Side * Across, Side * Down, TextureFormat.RGBA32, false);
+            all.SetPixels32(sheet); all.Apply();
+            File.WriteAllBytes(path, all.EncodeToPNG()); Object.DestroyImmediate(all);
+            File.WriteAllText(kept, mark);
+            AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport);
+        }
+
+        /// <summary>A picture at the sheet's size, averaged (in the light's own scale) or stretched.</summary>
+        private static Color32[] Fit(Color32[] px, int w, int h)
+        {
+            if (w == Side && h == Side) return px;
+            var to = new Color32[Side * Side];
+            var lin = new float[256]; for (var k = 0; k < 256; k++) lin[k] = Mathf.GammaToLinearSpace(k / 255f);
+            for (var y = 0; y < Side; y++)
+                for (var x = 0; x < Side; x++)
+                {
+                    int x0 = x * w / Side, x1 = Mathf.Max(x0 + 1, (x + 1) * w / Side), y0 = y * h / Side, y1 = Mathf.Max(y0 + 1, (y + 1) * h / Side);
+                    float r = 0, g = 0, b = 0, a = 0, n = 0;
+                    for (var j = y0; j < y1; j++) for (var i = x0; i < x1; i++) { var c = px[j * w + i]; r += lin[c.r]; g += lin[c.g]; b += lin[c.b]; a += c.a; n++; }
+                    to[y * Side + x] = new Color32(Byte(r / n), Byte(g / n), Byte(b / n), (byte)(a / n));
+                }
+            return to;
+        }
+
+        private static byte Byte(float linear) => (byte)Mathf.Clamp(Mathf.RoundToInt(Mathf.LinearToGammaSpace(Mathf.Clamp01(linear)) * 255f), 0, 255);
+
+        /// <summary>Its light and dark kept, its colour taken out by so much, its mean brought to a middle grey (0.5 of the light):
+        /// what is painted on it is then the colour seen.</summary>
+        private static void Grey(Color32[] px, float share)
+        {
+            var lin = new float[256]; for (var k = 0; k < 256; k++) lin[k] = Mathf.GammaToLinearSpace(k / 255f);
+            static float L(float r, float g, float b) => r * 0.2126f + g * 0.7152f + b * 0.0722f;
+            double sum = 0; foreach (var c in px) sum += L(lin[c.r], lin[c.g], lin[c.b]);
+            var up = 0.5f / Mathf.Max(0.01f, (float)(sum / px.Length));
+            for (var k = 0; k < px.Length; k++)
+            {
+                float r = lin[px[k].r], g = lin[px[k].g], b = lin[px[k].b], l = L(r, g, b);
+                // (a bright sheet's lights are kept from burning out)
+                float One(float v) { var o = Mathf.Lerp(v, l, share) * up; return o > 0.7f ? 0.7f + (o - 0.7f) / (1f + (o - 0.7f) * 2.4f) : o; }
+                px[k] = new Color32(Byte(One(r)), Byte(One(g)), Byte(One(b)), 255);
+            }
+        }
+    }
+}

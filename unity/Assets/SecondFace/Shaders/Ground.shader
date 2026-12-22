@@ -16,6 +16,7 @@ Shader "SecondFace/Ground"
         _NoiseMap ("Patches, cracks, stains, grit", 2D) = "grey" {}
         _Tile ("Metres per tile", Float) = 4
         _Decay ("Decay (holes in the surface)", Range(0, 1)) = 0
+        _Raise ("Lifted to the camera, over the terrain", Range(0, 1)) = 1
         _Tint ("Tint", Color) = (1, 1, 1, 1)
         _Mean ("The texture's mean colour", Color) = (0.5, 0.5, 0.5, 1)
         _Lift ("Brightness", Float) = 1
@@ -59,7 +60,7 @@ Shader "SecondFace/Ground"
             TEXTURE2D(_NoiseMap); SAMPLER(sampler_NoiseMap);
             CBUFFER_START(UnityPerMaterial)
                 float4 _BaseMap_ST;
-                float _Tile, _Slab, _Joint;
+                float _Tile, _Slab, _Joint, _Raise;
                 half _Decay, _Lift, _Calm, _Turn, _Cracks, _Stains, _Patches, _Weeds;
                 half4 _Tint, _Mean, _Soil;
             CBUFFER_END
@@ -89,7 +90,7 @@ Shader "SecondFace/Ground"
                 float3 ws = TransformObjectToWorld(v.positionOS.xyz);
                 float3 toCam = _WorldSpaceCameraPos - ws;
                 float dist = length(toCam);
-                ws += toCam / max(dist, 1e-3) * (0.04 + 0.004 * dist);   // (as SecondFace/Road: over the terrain's coarse mesh)
+                ws += toCam / max(dist, 1e-3) * (0.04 + 0.004 * dist) * _Raise;   // (as SecondFace/Road: over the terrain's coarse mesh)
                 o.positionWS = ws;
                 o.positionCS = TransformWorldToHClip(ws);
                 VertexNormalInputs n = GetVertexNormalInputs(v.normalOS, v.tangentOS);

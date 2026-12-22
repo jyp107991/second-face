@@ -34,14 +34,15 @@ namespace SecondFace.EditorTools
         };
         private static readonly Use Natural = new(0f, 0f, 1f, 0f, 1f, 0.12f, 0.25f, 0.35f, 0.5f);
 
-        /// <summary>A ground surface's material on SecondFace/Ground from the library key and how much of it is gone.</summary>
-        private static Material Surface(string key, float decay)
+        /// <summary>A ground surface's material on SecondFace/Ground from the library key and how much of it is gone;
+        /// <paramref name="raise"/> 0 for a floor laid in its place (outside it is lifted over the terrain).</summary>
+        private static Material Surface(string key, float decay, float raise = 1f)
         {
             var shader = Shader.Find("SecondFace/Ground");
             var lib = TextureLibrary.Load();
             if (shader == null || !lib.TryGetValue(key, out var e)) { Debug.LogWarning($"PlaceBuilder: no ground surface {key}"); return null; }
             // (its own by what is gone: one material for all was as the last place built left it)
-            var path = $"{TerrainLayerLibrary.Dir}/Ground_{key}_{Mathf.RoundToInt(decay * 100)}.mat";
+            var path = $"{TerrainLayerLibrary.Dir}/Ground_{key}_{Mathf.RoundToInt(decay * 100)}{(raise > 0f ? "" : "_in")}.mat";
             var m = AssetDatabase.LoadAssetAtPath<Material>(path);
             if (m == null) { m = new Material(shader); AssetDatabase.CreateAsset(m, path); }
             if (m.shader != shader) m.shader = shader;
@@ -51,28 +52,23 @@ namespace SecondFace.EditorTools
             m.SetTexture("_MaskMap", AssetDatabase.LoadAssetAtPath<Texture2D>(TextureLibrary.MapPath(key, "mask")));
             m.SetTexture("_NoiseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(DressTextures.Dir + "/ground.png"));
             m.SetFloat("_Tile", e.Metres);
-            m.SetFloat("_Decay", decay);
+            m.SetFloat("_Decay", decay); m.SetFloat("_Raise", raise);
             m.SetColor("_Mean", DressTextures.Mean(key));
             m.SetFloat("_Lift", u.Lift); m.SetFloat("_Calm", u.Calm); m.SetFloat("_Turn", u.Turn);
             m.SetFloat("_Slab", u.Slab); m.SetFloat("_Joint", u.Joint); m.SetFloat("_Cracks", u.Cracks);
-            m.SetFloat("_Stains", u.Stains); m.SetFloat("_Patches", u.Patches); m.SetFloat("_Weeds", u.Weeds);
+            m.SetFloat("_Stains", u.Stains); m.SetFloat("_Patches", u.Patches); m.SetFloat("_Weeds", raise > 0f ? u.Weeds : 0f);
             EditorUtility.SetDirty(m);
             return m;
         }
 
         /// <summary>What the ground's vertices say (Shaders/Ground.shader: white says nothing): the foot of every wall and rock
-        /// is grimy for two metres, and a damp place has its wet.</summary>
-        private static Func<float, float, Color> Fields(PlacePlan plan, float damp, Hasher rng)
+        /// is grimy for two metres, the ways are worn (<see cref="PlaceDress.Worn"/>), and a damp place has its wet.</summary>
+        private static Func<float, float, Color> Fields(PlacePlan plan, PlaceDress dress, float damp, Hasher rng)
         {
             return (x, z) =>
             {
                 var near = 4f;
-                foreach (var w in plan.Walls)
-                {
-                    float dx = w.Bx - w.Ax, dz = w.Bz - w.Az, l = dx * dx + dz * dz;
-                    var t = l < 1e-4f ? 0f : Mathf.Clamp01(((x - w.Ax) * dx + (z - w.Az) * dz) / l);
-                    near = Mathf.Min(near, (x - w.Ax - dx * t) * (x - w.Ax - dx * t) + (z - w.Az - dz * t) * (z - w.Az - dz * t));
-                }
+                foreach (var w in plan.Walls) near = Mathf.Min(near, Away(w, x, z));
                 foreach (var m in plan.Masses)
                 {
                     float ox = Mathf.Max(0f, Mathf.Max(m.X0 - x, x - m.X1)), oz = Mathf.Max(0f, Mathf.Max(m.Z0 - z, z - m.Z1));
@@ -80,7 +76,7 @@ namespace SecondFace.EditorTools
                 }
                 var grime = 1f - Mathf.Clamp01((Mathf.Sqrt(near) - 0.2f) / 1.8f);
                 var wet = damp <= 0f ? 0f : Mathf.Clamp01(damp * (0.35f + 1.3f * rng.Noise(x / 9f + 17f, z / 9f - 5f)));
-                return new Color(1f, 1f - grime, 1f - wet, 1f);
+                return new Color(1f - dress.Worn(x, z), 1f - grime, 1f - wet, 1f);
             };
         }
     }

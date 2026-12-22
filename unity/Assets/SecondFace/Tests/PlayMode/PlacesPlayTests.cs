@@ -112,7 +112,7 @@ namespace SecondFace.Tests
             if (ids.Count == 0) { Assert.Ignore("none of the places asked for is in this set"); yield break; }
             var wrong = new List<string>();
 #if UNITY_EDITOR
-            foreach (var name in new[] { "SecondFace/Ground", "SecondFace/Road", "SecondFace/Weathered", "SecondFace/City" })
+            foreach (var name in new[] { "SecondFace/Ground", "SecondFace/Road", "SecondFace/Weathered", "SecondFace/City", "SecondFace/Dress", "SecondFace/Dress Marks", "SecondFace/Dress Light", "SecondFace/Shade" })
             {
                 var shader = Shader.Find(name);
                 if (shader == null) { wrong.Add($"{name} is missing"); continue; }
@@ -139,6 +139,7 @@ namespace SecondFace.Tests
                 var place = streamer.PlaceSpawner?.Instance(id);
                 if (place == null) { wrong.Add($"{id}: did not come in"); continue; }
                 var interiors = place.GetComponent<PlaceInteriors>();
+                var dressings = place.GetComponentsInChildren<PlaceDressing>(true);
                 var made = built[id];
                 var maps = new List<(string Map, string Kind, Vector3 At, bool Below)> { (info.Map, "surface", Vector3.zero, false) };
                 maps.AddRange(PlaceCells.Of(id).Select(c => (c.Map, c.Kind.ToString().ToLowerInvariant(), new Vector3(c.X, c.Y, c.Z), c.Below)));
@@ -190,6 +191,10 @@ namespace SecondFace.Tests
                             cam.transform.position = v.At + Vector3.up * 1.2f - cam.transform.rotation * Vector3.forward * v.Distance;
                             for (var i = 0; i < 4; i++) yield return null;
                             interiors.Refresh(); sky.Apply();
+                            // (what lies about is made where the player is: until it stands)
+                            var d0 = Time.realtimeSinceStartup; yield return new WaitForSecondsRealtime(0.4f);
+                            while (Time.realtimeSinceStartup - d0 < 60f && dressings.Any(q => !q.Settled)) yield return null;
+                            if (dressings.Any(q => !q.Settled)) wrong.Add($"{mapId}: its dressing did not come to stand");
                             Shot(cam, $"place_{mapId}_{v.Name}_{name}");
                             yield return null;   // (the counters are the last frame's: the one with the shot in it)
                             var (renderers, submeshes, triangles, lights) = Seen(cam, place);
@@ -207,6 +212,7 @@ namespace SecondFace.Tests
                                 ("nothing", () => { }, () => { }),
                                 ("shadows", () => sun.ForEach(l => l.shadows = LightShadows.None), () => { for (var i = 0; i < sun.Count; i++) sun[i].shadows = shadows[i]; }),
                                 ("place", () => its.ForEach(r => r.forceRenderingOff = true), () => its.ForEach(r => r.forceRenderingOff = false)),
+                                ("dressing", () => Array.ForEach(dressings, q => q.Holder.localScale = Vector3.zero), () => Array.ForEach(dressings, q => q.Holder.localScale = Vector3.one)),
                                 ("scatter", () => streamer.Spawner.SetVisible(false), () => streamer.Spawner.SetVisible(!below)),
                                 ("details", () => { foreach (var t in terrains) t.drawTreesAndFoliage = false; }, () => { foreach (var t in terrains) t.drawTreesAndFoliage = true; }),
                                 ("ground", () => { foreach (var t in terrains) t.drawHeightmap = false; }, () => { foreach (var t in terrains) t.drawHeightmap = true; }),
