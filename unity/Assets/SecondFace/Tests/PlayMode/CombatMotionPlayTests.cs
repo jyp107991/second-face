@@ -763,7 +763,7 @@ namespace SecondFace.Tests
             var graph = PlayableGraph.Create("no pose");
             try
             {
-                var f = Person(Man, Vector3.zero, "hunting_rifle").Fighter; var a = f.Animator;
+                var f = Person(Man, Vector3.zero, "w_carbine556").Fighter; var a = f.Animator;
                 yield return Wait(2f);
                 var bones = System.Enum.GetValues(typeof(HumanBodyBones)).Cast<HumanBodyBones>().Where(b => b != HumanBodyBones.LastBone).Select(a.GetBoneTransform).Where(t => t != null).ToList();
                 var hips = a.GetBoneTransform(HumanBodyBones.Hips);
