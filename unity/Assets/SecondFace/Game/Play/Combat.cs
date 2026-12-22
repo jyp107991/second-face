@@ -100,7 +100,7 @@ namespace SecondFace.Game.Play
         private void Update()
         {
             if (_appliedEnds.Count > 0 || _shifts.Count > 0) TakeShifts();   // (the step mechanism's carve changes, before the frame's NavMesh update)
-            if (Active) { FightUpdate(); return; }
+            if (Active) { Wake(); FightUpdate(); return; }
             if (Walkabout == null || Walkabout.Walker == null || People == null) return;
             if (Walkabout.Conversation != null && Walkabout.Conversation.IsOpen) _wordsAt = Time.unscaledTime;
             if (Time.unscaledTime < _nextCheck) return;
@@ -372,6 +372,15 @@ namespace SecondFace.Game.Play
         private void CullForTheFight()
         {
             Uncull();
+            Wake();
+        }
+
+        /// <summary>Whoever of the fight's people is culled completely runs again: as it begins, and before each of its frames' Animators. One
+        /// whose portrait was asked in the frame before the fight began is AlwaysAnimate then (Portraits), so the fight's start passed them
+        /// over, and was put back to the culling the portrait had found once it was drawn: they stood frozen the whole fight off camera, a
+        /// dodge asked of them never began (4 s), and the walk after it went on over the next one (a pit bout, 2026-12-22).</summary>
+        private void Wake()
+        {
             foreach (var p in _people.Values)
             {
                 var a = p != null ? p.Animator : null;
