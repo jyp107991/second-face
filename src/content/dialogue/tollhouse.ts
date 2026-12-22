@@ -180,7 +180,7 @@ export const d_th_ledger: DialogueDef = {
     },
     caught: { text: '"That is guild property." He hasn\'t raised his voice; he has raised a hand, and the guard at the gate has turned round. "Thirty Tolls for the paper you were about to damage, or the sergeant can explain it."', effects: [{ memory: { npc: 'npc_th_02', tag: 'caught_at_ledger', valence: -15, strength: 70 } }, { rep: { faction: 'tollmen', respect: -5 } }], options: [{ id: 'ledger.fine', text: '(Pay. 30 Tolls)', if: { item: 'tolls', count: 30 }, effects: [{ take: 'tolls', count: 30 }], exit: true }, { text: '(Walk away.)', effects: [{ rep: { faction: 'tollmen', respect: -5 } }], exit: true }] },
     open: {
-      text: 'Pay lines, toll lines, a column headed ROAD. Three weeks back, in the clerk\'s tidy hand: OUTRIDERS MOHR, VANCE — four days — "one traveller, westbound, confirmed" — eighty Tolls — as per Factor Pike, post nine-west. A tick beside it.',
+      text: 'Pay lines, toll lines, a column headed ROAD. Three weeks back, in the clerk\'s tidy hand: OUTRIDERS MOHR, BRACCO — four days — "one traveller, westbound, confirmed" — eighty Tolls — as per Factor Pike, post nine-west. A tick beside it.',
       again: 'The book lies open at the same page: the ROAD column, eighty Tolls, Pike\'s name, and the tick beside it.',
       effects: [{ learn: 'ledger_read' }, { lead: 'l_pike_paid' }, { quest: 'q_a1_ledger', start: true }],
       options: [
