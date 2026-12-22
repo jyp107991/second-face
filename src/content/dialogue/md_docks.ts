@@ -1958,46 +1958,11 @@ export const d_dk_thorne: DialogueDef = {
   },
 };
 
-// ---------------------------------------------------------------- the crowd
-
-function crowd(id: string, lines: { if?: Cond; text: string }[], asks: { text: string; reply: string }[], again: string): DialogueDef {
-  const nodes: DialogueDef['nodes'] = {
-    hello: { text: lines, again, options: [...asks.map((a, i) => ({ id: `${id}.${i}`, text: a.text, next: `a${i}`, once: true })), { text: 'Take care.', exit: true }] },
-  };
-  asks.forEach((a, i) => { nodes[`a${i}`] = { text: a.reply, again: a.reply, options: [{ text: 'Thanks.', next: 'hello' }] }; });
-  return { id, owner: 'narrator', start: [{ node: 'hello' }], nodes };
-}
-
-export const d_dk_x_docker = crowd('d_dk_x_docker', [
-  { if: STOOD, text: '"You were on the line that morning." A nod, and something more than a nod. "Stand by me at the call-on any time."' },
-  { if: { standing: { settlement: 'meridian', lte: -15 } }, text: 'They look at you, and at the Bond, and go back to what they were doing.' },
-  { if: CRANE_OPEN, text: '"Mind the tarp." Not unfriendly. "That\'s Dmytro. Nobody\'s moved him; nobody\'s allowed."' },
-  { text: '"Off the Line?" Not unfriendly. "Mind the hooks. Mind the gang-masters more."' },
-], [
-  { text: 'Where do I sleep?', reply: '"Espe\'s bunk, twenty, next to the soup. Or the Hulls, if Kobby likes you. Or the Stand, if you like the cold."' },
-  { text: 'Who runs the quay?', reply: '"Dahl, by the Act. The Bond, past its fence. The Crown, whenever it wants a box. Us, on the line, for about four minutes at dawn."' },
-  { text: 'How do I get into the city?', reply: '"River road from the north end, round by the Wall to the gate: an hour, and papers. The quay tram to Clover. Or at night, Kobby\'s rope." They grin. "You didn\'t hear the last one from me."' },
-], '"Something else?"');
-
-export const d_dk_x_hulls = crowd('d_dk_x_hulls', [
-  { if: HULLS('crewed'), text: '"Crew," they say, and grin, and tap a ship\'s rail as if it were a friend\'s shoulder.' },
-  { text: '"You\'re not from the bed." A look up and down. "Mind the stakes. They\'re only paint, but the paint\'s the Crown\'s."' },
-], [
-  { text: 'How long have you lived down here?', reply: '"Always. My grandmother was born on the Star. So was I. So was my boy, in a storm, with the rain coming through the bridge."' },
-  { text: 'What happens if they build the bridge?', reply: '"Then there\'s a bridge." A shrug. "And we\'re up the stairs in the Boxes, four to a box, and nobody runs the rope."' },
-], '"Something else?"');
-
-export const d_dk_x_bond = crowd('d_dk_x_bond', [
-  { text: '"Please stay outside the line." Pleasant, clean, in the Concern\'s grey, and not looking at your face for longer than it takes to remember it.' },
-], [
-  { text: 'What\'s in the boxes?', reply: '"Everything inside the line is under bond." A small smile. "That\'s what\'s in the boxes."' },
-], '"Is there anything else?"');
-
 export const DOCKS_DIALOGUES: DialogueDef[] = [
   d_md_river_sign, d_dk_road_sign, d_dk_line, d_dk_tide, d_dk_tram, d_dk_cradle,
   d_dk_engine, d_dk_floor_notice, d_dk_bond_sign, d_dk_hulls_notice, d_dk_crane2, d_dk_barge, d_dk_fish, d_dk_fuel, d_dk_act,
   d_dk_box, d_dk_cab, d_dk_stand, d_dk_breakers, d_dk_connie, d_dk_platt, d_dk_oksana, d_dk_tin, d_dk_weighbridge, d_dk_tomas, d_dk_roux, d_dk_bond_desk, d_dk_dahl,
   d_dk_espe, d_dk_cookshop, d_dk_bunk, d_dk_mirela,
   d_dk_imogen, d_dk_kwabena, d_dk_abena, d_dk_stakes, d_dk_plate, d_dk_crewbooks,
-  d_dk_grigor, d_dk_nadia, d_dk_thorne, d_dk_x_docker, d_dk_x_hulls, d_dk_x_bond,
+  d_dk_grigor, d_dk_nadia, d_dk_thorne,
 ];

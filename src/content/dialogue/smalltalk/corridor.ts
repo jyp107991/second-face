@@ -49,7 +49,7 @@ export const FOURWAYS = place('rc_fourways', {
         [`What's it like to live here, apart from that?`, `"It's clean, and it's regular. Nobody's ever late for anything, and there's nobody ever comes round for no reason. My sister's in Shale. She says that people just walk *in*. I don't know if I'd hate that or not."`],
       ],
       bye: [`(Fold your end into hers.)`, `I hope that it got to see the city.`],
-      when: [{ if: WRECK, text: `The woman's washing is out across the street, and it's hanging perfectly straight. She has a peg in her hand, and she's just looking at it. "Two o'clock came," she says, "and there was nothing. It's lying on its side out past the East Halt. I'd been wishing it all sorts." She pegs up a nightie. "Not that," she says.` }],
+      when: [{ if: WRECK, text: `The woman's washing is out across the street, and it's hanging perfectly straight. She has a peg in her hand, and she's just looking at it. "Two o'clock came," she says, "and there was nothing. It's lying on its side out past the East Halt. I'd been wishing it all sorts." She pegs up a nightie. "Not that," she says.`, then: `"I can't sleep," she says. "I lie there, and it gets to two, and it doesn't come. And I *hated* that thing." She gives you the end of a sheet. "My husband says that I'm the only woman he knows who could miss having her pegs stolen."` }],
     },
     { // a girl of fourteen, in the street, who spots trains
       open: `"Quick! Don't *talk*," says the girl. She's flat on her stomach with her ear to the rail. "It's Sixty. She's got a flat on her third wheel, it goes *tunk*. She's past Kettle." She sits up. She has a line across her cheek. "You can say something now," she says.`,
@@ -57,7 +57,7 @@ export const FOURWAYS = place('rc_fourways', {
       back: `"You were on page nine," says the girl. "I've started doing people as well. You go *tunk* too, but only when you're tired."`,
       asks: [
         [`What's in the book?`, `"All of them. It's what time, and which engine, and how many cars on. There's a man at the window says that he's got a register, and it's official. I asked him if I could look and see who's *right*. He had to go and lie down."`],
-        [`How many engines are there?`, `"There's Sixty. And there's Dorcas, she's a proper big one, she's in the shed at Yard Nine, and people come out of there looking sad. Everything's got to be Sixty. She does the seven o'clock, and then it's her that does the through. Nobody's asked her."`],
+        { if: NOT(F('rc_engine')), q: `How many engines are there?`, a: `"There's Sixty. And there's Dorcas, she's a proper big one, she's in the shed at Yard Nine, and people come out of there looking sad. Everything's got to be Sixty. She does the seven o'clock, and then it's her that does the through. Nobody's asked her."` },
         [`You're allowed to do that on the track?`, `"The watch shoots, if you're on it out of the timetable. So I look at the timetable." She says it with some pity. "I know when it's *not* coming. That's most of the time. That's what grown-ups don't get about trains."`],
       ],
       bye: [`(Try not to go tunk.)`, `Put me down as on time.`],
@@ -287,7 +287,7 @@ export const HALT_W = place('rc_halt_w', {
         [`Don't you get cold out here?`, `"There's a lad comes and carries me in, if I've been coughing. He grumbles about it. He's off to Yard Nine, he tells me. I get him to tell me it every night, all about the engines, and we're home before he knows it."`],
       ],
       bye: [`It might stop.`, `(Stand well back, with him, for a bit.)`],
-      when: [{ if: PAID, text: `"By my *boot*," says the old man with the flag. He is standing very straight, and he can't get any further. He points. There's a chalk mark there on the platform's edge, and somebody has drawn a box round it, and written: HERE. "I put it up," he says, "and it stopped. It was only the seven o'clock. It stopped."` }],
+      when: [{ if: PAID, text: `"By my *boot*," says the old man with the flag. He is standing very straight, and he can't get any further. He points. There's a chalk mark there on the platform's edge, and somebody has drawn a box round it, and written: HERE. "I put it up," he says, "and it stopped. It was only the seven o'clock. It stopped."`, then: `"It stopped again," he says. "I've stopped counting. There was a fellow leaned out, and he said, 'Morning, Dad.'" He shifts the flag to the other arm. "I'll have to have a think about a new one," he says. "This has only ever been *held*."` }],
     },
   ],
 });
@@ -312,11 +312,11 @@ export const HALT_E = place('rc_halt_e', {
       back: `"There's a boy's been doing it on a *tin*," he says. "I went 'oom,' and there was somebody behind the tower went 'pah.' I had to put her down for a minute."`,
       asks: [
         [`Who did you play for?`, `"The trains! There was a band at every halt, and they'd come in, and you'd strike up. We played in a duchess. She'd got off by mistake. It was only two minutes, and off she went, and we'd got *thirteen* people here who knew somebody who'd nodded."`],
-        [`Do you still do it?`, `"When the seven o'clock goes by. There's no use playing to the other one, you'd never get your breath in. I do the oom, and I nod for the rest of them. I nod for the cornet a bit longer. She'd always come in late."`],
+        { if: RUNS, q: `Do you still do it?`, a: `"When the seven o'clock goes by. There's no use playing to the other one, you'd never get your breath in. I do the oom, and I nod for the rest of them. I nod for the cornet a bit longer. She'd always come in late."` },
         { if: RUNS, q: `What do you all live on here?`, a: `"There's water, and nobody stops for it. There's a lad who sells tins. We don't ask him about the tins, and he doesn't ask us why we're so *thin*. You'll want to be talking to Imani, in the keeper's house, if it's anything that's got to be decided."` },
       ],
       bye: [`(Pah.)`, `(Nod for the cornet.)`],
-      when: [{ if: WRECK, text: `The tuba's on the step, with a coat over it. "I heard it come off," says the man. "It's the lowest note I ever heard. It went right on down, and I could feel it in my *feet*." He pulls the coat a bit straighter. "I'll not play for a bit," he says. "It wouldn't be right, to go after that."` }],
+      when: [{ if: WRECK, text: `The tuba's on the step, with a coat over it. "I heard it come off," says the man. "It's the lowest note I ever heard. It went right on down, and I could feel it in my *feet*." He pulls the coat a bit straighter. "I'll not play for a bit," he says. "It wouldn't be right, to go after that."`, then: `"I gave her a clean," he says. The tuba's still got the coat on, but there's a shine coming off the rim of it. "There was a *nut* in there. It's come off something. I've put it on the step, in case there's anybody comes back for it."`, after: `He has one hand on the coat, as you would with a dog. "She's all right," he says. "What can I do for you?"` }],
     },
   ],
 });
@@ -351,11 +351,12 @@ export const YARD = place('rc_yard', {
       back: `"I said good morning to her," he tells you, "through the wall. It's daft. I left a gap."`,
       asks: [
         { if: NOT(F('rc_engine')), q: `What's wrong with her?`, a: `"There's nothing *wrong* with her. She ran, and then one day she didn't. There's some little green lamp blinking away in there, and Ida says that it's thinking. I said, 'She never had to think. She only had to be asked.'"` },
-        [`What was she like to work?`, `"Greedy. She'd have your arm. And she'd got a way of taking the bank out of the cutting, she'd drop her shoulder. You'd feel it right up through your boots, and you'd think, 'Oh, here we *go*, then.' I've not had that since. I've had stairs."`],
-        [`Who's the man in the office?`, `"Whitlock. He's the Concern's. He's forever so sorry about everything. He came and stood next to me, and he looked at her, and he said, 'The old ones reach the end of their service.' I looked at him. There wasn't a mark on him. I thought, 'What did you ever do *yours* in?'"`],
+        { if: NOT(F('rc_engine')), q: `What was she like to work?`, a: `"Greedy. She'd have your arm. And she'd got a way of taking the bank out of the cutting, she'd drop her shoulder. You'd feel it right up through your boots, and you'd think, 'Oh, here we *go*, then.' I've not had that since. I've had stairs."` },
+        { if: NOT(F('rc_whitlock_gone')), q: `Who's the man in the office?`, a: `"Whitlock. He's the Concern's. He's forever so sorry about everything. He came and stood next to me, and he looked at her, and he said, 'The old ones reach the end of their service.' I looked at him. There wasn't a mark on him. I thought, 'What did you ever do *yours* in?'"` },
+        { if: F('rc_engine'), q: `What was it like, when she started?`, a: `"She coughed. She always did. She'd cough, and then she'd have a think about it. There was a whole yard full of people, and nobody breathed. And then she caught." He looks at the whistle. "Ida said a word that I'd no idea she had," he says.` },
       ],
       bye: [`(Leave a gap.)`, `Say good morning from me.`],
-      when: [{ if: F('rc_engine'), text: `The grey man is sitting on an upturned bucket by the shed, black from head to foot, with two white tracks down his face. "They let me ride out on her," he says. "To the signal. She dropped her *shoulder*." He's holding the brass whistle in both hands. "It's only for tonight," he says. "I'm warming it."` }],
+      when: [{ if: F('rc_engine'), text: `The grey man is sitting on an upturned bucket by the shed, black from head to foot, with two white tracks down his face. "They let me ride out on her," he says. "To the signal. She dropped her *shoulder*." He's holding the brass whistle in both hands. "It's only for tonight," he says. "I'm warming it."`, then: `"She goes by, and she drops her shoulder, and I put my hand up," he says. "I don't need to. The lad on the plate, he's not looking." He gives the whistle a rub. "*She* is," he says.` }],
     },
   ],
   tech: [

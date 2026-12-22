@@ -17,7 +17,7 @@ export const SHALE = place('shale', {
         { if: NOT(RUNS), q: `Where does it come from?`, a: `"Up. If you want more than that you'll need Dov, and an afternoon. There's a station at Dry Wells, a day east, where the pipe comes out of the ground. Nobody goes. There's a rifle there that doesn't like it."` },
       ],
       bye: [`I'll go to the back.`, `I'll leave you your place.`],
-      when: [{ if: RUNS, text: `"It ran all night." There is no line. She is standing where she always stands in it. "I got up three times to look. I've come down here every day for nine years, and this morning I didn't need to, and I'd got my boots on before I knew."` }],
+      when: [{ if: RUNS, text: `"It ran all night." There is no line. She is standing where she always stands in it. "I got up three times to look. I've come down here every day for nine years, and this morning I didn't need to, and I'd got my boots on before I knew."`, then: `"I've come down to keep it company," she says. The pump's going by itself, and there isn't a soul waiting. "There's eleven of us used to stand here. We've none of us said good morning since. We've had no *reason* to."` }],
     },
     { // a man of twenty-seven, militia
       open: `"Number seven." It is a rifle, and he is holding it as you'd hold somebody else's baby. "It doesn't shoot. The Corporal says that nobody but us knows that, so I'm to look as if it does. How's this?"`,

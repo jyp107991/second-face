@@ -157,6 +157,62 @@ namespace SecondFace.Tests
             done(boot);
         }
 
+        /// <summary>The first thing anybody sees: the title is dark until a place of the world is in, then stands over that place
+        /// from the game's own height; what it brought in is what a new game begins in; and the view lets go of the camera.</summary>
+        [UnityTest, Timeout(900000)]
+        public IEnumerator TheTitleStandsOverAPlaceOnceItIsIn()
+        {
+            if (Directory.Exists(SavesDir)) Directory.Delete(SavesDir, true);
+            Bootstrap.MakeSession = () => new Session(new DirectoryBackend(SavesDir));
+            SecondFace.Game.Play.Walkabout.StartAt = SecondFace.Game.Play.Walkabout.StartPlace;
+            SceneManager.LoadScene("Boot");
+            yield return null;
+            var boot = Object.FindAnyObjectByType<Bootstrap>();
+            var t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < 120f && boot.Title == null) yield return null;
+            Assert.That(boot.Title, Is.Not.Null, "the title opened once the content was in");
+            Assert.That(SecondFace.Core.Content.Registry.Dialogues.Count, Is.GreaterThan(1000), "the conversations are there to be read");
+            Assert.That(SecondFace.Core.Content.Registry.Dialogues.Opened, Is.LessThan(50), "and none is read before it is wanted");
+            var view = boot.GetComponent<TitleView>();
+            Assert.That(view, Is.Not.Null, "something stands behind the title");
+            Assert.That(view.In, Is.False);
+            Assert.That(boot.Title.Root.Q("title-cover"), Is.Not.Null, "dark while the world comes in");
+            var said = new System.Collections.Generic.HashSet<string>();
+            while (Time.realtimeSinceStartup - t0 < 360f && !view.In)
+            {
+                var line = boot.Title.Root.Q<Label>("title-status").text;
+                if (!string.IsNullOrEmpty(line)) said.Add(line);
+                Assert.That(boot.Title.Root.Q("title-cover"), Is.Not.Null, "dark until the place is in");
+                yield return null;
+            }
+            Assert.That(view.In, Is.True, $"the place came in ({boot.Stage.Line()}) after {Time.realtimeSinceStartup - t0:0} s");
+            Debug.Log($"BootTests: the title's place in after {Time.realtimeSinceStartup - t0:0.0} s; it said {string.Join(" | ", said.OrderBy(x => x).Take(12))}");
+            Assert.That(said.All(x => !x.Contains("chunk") && !x.Contains(view.Place)), Is.True, "what is read while waiting is for a player");
+            t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < 20f && boot.Title.Root.Q("title-cover") != null) yield return null;
+            Assert.That(boot.Title.Root.Q("title-cover"), Is.Null, "the dark goes");
+            var cam = boot.Stage.Camera;
+            Assert.That(cam.transform.eulerAngles.x, Is.EqualTo(TitleView.Pitch).Within(0.5f), "seen from above, as the game is");
+            Assert.That(boot.Stage.Streamer.PlaceSpawner.IsShown(view.Place), Is.True, "the place stands there");
+            // the ground is under the middle of what the band leaves free, not the sky or nothing
+            Assert.That(Physics.Raycast(cam.ViewportPointToRay(new Vector3(0.72f, 0.5f, 0f)), out var hit, 200f), Is.True, "the view looks at ground");
+            PlacesPlayTests.Shot(cam, "title_place", 1600, 720);
+            // a new game from here: the world is already round the player, and the view has let go
+            Press(boot.Title.NewButton);
+            var creation = boot.UI.Top as CreationScreen;
+            Assert.That(creation, Is.Not.Null, "a new game begins with character creation");
+            for (var i = 0; i < 3; i++) yield return null;
+            Press(creation.Content.Q<UnityEngine.UIElements.Button>("origin-" + Creation.Origins()[0].Id));
+            creation.Content.Q<UnityEngine.UIElements.TextField>("name").value = "Ash Corran";
+            t0 = Time.realtimeSinceStartup;
+            Assert.That(creation.Finish(), Is.True, "the person is made and the game begins");
+            while (Time.realtimeSinceStartup - t0 < 240f && !boot.Walkabout.Ready) yield return null;
+            Assert.That(boot.Walkabout.Ready, Is.True, $"the walker stands ({boot.Walkabout.Line()})");
+            Debug.Log($"BootTests: from the made character to walking {Time.realtimeSinceStartup - t0:0.0} s, the place being in already");
+            Assert.That(boot.GetComponent<TitleView>() == null, Is.True, "the view is gone");
+            Assert.That(Vector3.Distance(cam.transform.position, boot.Walkabout.Walker.transform.position), Is.LessThan(40f), "the camera is the game's");
+        }
+
         [UnityTest, Timeout(900000)]
         public IEnumerator TheAppSetsTheWalkerDownAndTheyWalk()
         {

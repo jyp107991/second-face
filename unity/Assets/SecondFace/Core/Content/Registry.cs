@@ -28,7 +28,8 @@ namespace SecondFace.Core.Content
         public static Dictionary<string, ConclusionDef> Conclusions = new();
         public static Dictionary<string, WorldEventDef> WorldEvents = new();
         public static Dictionary<string, LetterDef> Letters = new();
-        public static Dictionary<string, DialogueDef> Dialogues = new();
+        /// <summary>The conversations: each is read when it is first asked for.</summary>
+        public static Conversations Dialogues = new();
         public static Dictionary<string, QuestDef> Quests = new();
         public static WorldMap WorldMap = new();
         public static Dictionary<string, RegionDef> Regions = new();
@@ -50,15 +51,20 @@ namespace SecondFace.Core.Content
         /// <summary>A registry as a dictionary by id: exported either as an object keyed by id or as a list of entries with ids.</summary>
         public static Dictionary<string, T> Table<T>(ContentDb db, string name, bool strict = false)
         {
-            var tok = db.Table(name);
             var ser = strict ? Strict : Lenient;
-            if (tok is JArray arr)
-            {
-                var d = new Dictionary<string, T>();
-                foreach (var e in arr) d[(string)e["id"]] = e.ToObject<T>(ser);
-                return d;
-            }
-            return tok.ToObject<Dictionary<string, T>>(ser);
+            var tok = Tree(db, name);
+            if (tok is not JArray arr) return tok.ToObject<Dictionary<string, T>>(ser);
+            var d = new Dictionary<string, T>();
+            foreach (var e in arr) d[(string)e["id"]] = e.ToObject<T>(ser);
+            return d;
+        }
+
+        /// <summary>A registry's tree, for as long as it takes to type it (kept, the trees of the content were some 200 MB of a phone's
+        /// memory); what looks like a date stays the text it is.</summary>
+        private static JToken Tree(ContentDb db, string name)
+        {
+            using var r = new JsonTextReader(db.Open(name)) { DateParseHandling = DateParseHandling.None };
+            return JToken.Load(r);
         }
 
         /// <summary>Install every registry the rules need from the loaded content.</summary>
@@ -75,22 +81,21 @@ namespace SecondFace.Core.Content
             Conclusions = Table<ConclusionDef>(db, "conclusions");
             WorldEvents = Table<WorldEventDef>(db, "world_events");
             Letters = Table<LetterDef>(db, "letters");
-            Dialogues = Table<DialogueDef>(db, "dialogues");
+            Dialogues = new Conversations(db.File("dialogues"));
             Quests = Table<QuestDef>(db, "quests");
-            WorldMap = db.Table("world_map").ToObject<WorldMap>(Lenient);
+            WorldMap = Tree(db, "world_map").ToObject<WorldMap>(Lenient);
             Regions = Table<RegionDef>(db, "regions");
             RoadEncounters = Table<RoadEncounterDef>(db, "road_encounters");
             Maps = Table<MapDef>(db, "maps");
             Npcs = Table<NpcDef>(db, "npcs");
             Garments = Table<GarmentDef>(db, "garments");
-            GarmentIds = new List<string>();
-            foreach (var prop in ((JObject)db.Table("garments")).Properties()) GarmentIds.Add(prop.Name);
-            var outfits = (JObject)db.Table("outfits");
+            GarmentIds = new List<string>(Garments.Keys);   // (as they were read: the file's order)
+            var outfits = Tree(db, "outfits");
             OutfitRoles = outfits["roles"].ToObject<Dictionary<string, RoleDef>>(Lenient);
             FactionLooks = outfits["factions"].ToObject<Dictionary<string, FactionLook>>(Lenient);
-            Jobs = db.Table("jobs").ToObject<JobsDef>(Strict);
-            Sounds = db.Table("sounds").ToObject<Sound.SoundsDef>(Strict);
-            Ruins = db.Table("ruins").ToObject<RuinsDef>(Strict);
+            Jobs = Tree(db, "jobs").ToObject<JobsDef>(Strict);
+            Sounds = Tree(db, "sounds").ToObject<Sound.SoundsDef>(Strict);
+            Ruins = Tree(db, "ruins").ToObject<RuinsDef>(Strict);
             foreach (var m in Ruins.Maps) Maps[m.Key] = m.Value;   // (a ruin is a place like any other)
         }
     }

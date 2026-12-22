@@ -81,6 +81,8 @@ namespace SecondFace.Game.Play
         public bool Begun { get; private set; }
         /// <summary>The walker was set down for the game begun last (a new game, or a load).</summary>
         public event System.Action SetDown;
+        /// <summary>A lock was blown with a charge, here; or torn off by an arm that is stronger than it.</summary>
+        public event System.Action<Vector3> Blown, Torn;
         /// <summary>The quests on <see cref="Game"/>: the conversations run with it as their host, so what is said can start
         /// and move the content's quests (the notebook and the HUD follow them).</summary>
         /// <summary>Where a new game begins (the opening: the home place above the Cistern's door), its spawn and quest.</summary>
@@ -1184,7 +1186,7 @@ namespace SecondFace.Game.Play
         /// <summary>A lock that held, before someone who carries what opens any: whether to use a charge on it (Shaped Charge).</summary>
         private void AskToBlow(Interactable thing, string placeId, MapDef map, ContainerDef def, string charge)
         {
-            _blow = () => Forced(thing, map, rng => Containers.Blow(Game, placeId, thing.Id, def, rng), "loot.blown");
+            _blow = () => Forced(thing, map, rng => Containers.Blow(Game, placeId, thing.Id, def, rng), "loot.blown", Blown);
             Journey.Ask(Strings.Get("loot.blow", Core.Inventory.Items.Def(charge).Name), Strings.Get("loot.blow_yes"), Strings.Get("loot.blow_no"), Containers.BlowEvent);
             OpenTree(Journey.Question, "");
         }
@@ -1192,19 +1194,20 @@ namespace SecondFace.Game.Play
         /// <summary>The same before someone whose arm is stronger than the lock: what it would add to their Drift, and whether to.</summary>
         private void AskToTear(Interactable thing, string placeId, MapDef map, ContainerDef def)
         {
-            _blow = () => Forced(thing, map, rng => Containers.Tear(Game, placeId, thing.Id, def, rng), "loot.torn");
+            _blow = () => Forced(thing, map, rng => Containers.Tear(Game, placeId, thing.Id, def, rng), "loot.torn", Torn);
             var drift = Core.Stats.Bionics.Of(Core.Stats.Bionics.Break).Drift;
             Journey.Ask(Strings.Get("loot.tear", drift, Mathf.RoundToInt((float)(Game.Pc.Sheet.Drift ?? 0))), Strings.Get("loot.tear_yes", drift), Strings.Get("loot.blow_no"), Containers.BlowEvent);
             OpenTree(Journey.Question, "");
         }
 
-        private void Forced(Interactable thing, MapDef map, System.Func<Rng, Opened> open, string said)
+        private void Forced(Interactable thing, MapDef map, System.Func<Rng, Opened> open, string said, System.Action<Vector3> heard)
         {
             var rng = new Rng(Game.RngState != 0 ? Game.RngState : 1u);
             var o = thing != null ? open(rng) : null;
             Game.RngState = rng.State;
             if (o == null) return;
             ClockTo(Game.Minutes);
+            heard?.Invoke(thing.transform.position);
             Said?.Invoke(Strings.Get(said, o.Xp));
             ShowLoot(thing, map, o);
         }
@@ -1251,7 +1254,7 @@ namespace SecondFace.Game.Play
         private static string NameOf(string npc)
         {
             if (npc != null && Registry.Npcs.TryGetValue(npc, out var d) && !string.IsNullOrEmpty(d.Name)) return d.Name;
-            return Bootstrap.Content?.Entry("npcs", npc)?["name"]?.ToString() ?? npc;
+            return npc;
         }
 
         /// <summary>A pile on the ground on the loot screen (its bundle goes when it is emptied); null when there is none.</summary>
@@ -1365,6 +1368,7 @@ namespace SecondFace.Game.Play
         {
             if (Combat != null && Combat.Tapped(it, screen)) return;
             var ui = UIService.Instance;
+            Registry.Dialogues.Ahead(TreeOf(it));   // (what they may say is read while the hand chooses and the walker comes over)
             if (ui == null) { it.Choose(it.Verbs.FirstOrDefault()); return; }
             var verbs = it.Verbs.Select(v => new RadialVerb(v, !it.Closed.Contains(v))).ToList();
             ui.Open(new RadialMenu(ui.ToPanel(screen), it.Title, verbs, it.Choose));
@@ -1483,6 +1487,14 @@ namespace SecondFace.Game.Play
             if (person != null) person.rotation = goal;
         }
 
+        /// <summary>The conversation a person here has (a placement may say other things than the person's own).</summary>
+        private string TreeOf(Interactable who)
+        {
+            if (who == null) return null;
+            var stands = who.TryGetComponent<Townsperson>(out var t) ? t.Placement : null;
+            return stands?.Dialogue ?? NpcOf(who)?.Dialogue;
+        }
+
         /// <summary>Opens a person's conversation from the content in the panel (false when they have none): their own, or
         /// <paramref name="tree"/> with them.</summary>
         public bool OpenConversation(Interactable who, string tree = null)
@@ -1492,7 +1504,7 @@ namespace SecondFace.Game.Play
             if (Combat != null && Combat.Active) return false;
             var ui = UIService.Instance;
             var npc = NpcOf(who);
-            tree ??= who.GetComponent<Townsperson>()?.Placement?.Dialogue ?? npc?.Dialogue;   // a placement may say other things
+            tree ??= TreeOf(who);
             if (ui == null || npc == null || string.IsNullOrEmpty(tree) || !Registry.Dialogues.TryGetValue(tree, out var def)) return false;
             ClockToGame();
             var runner = new DialogueRunner(def, Game, Quests);

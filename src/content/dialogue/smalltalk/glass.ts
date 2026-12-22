@@ -29,8 +29,8 @@ export const NINEBRIDGE = place('ninebridge', {
       ],
       bye: [`They're ordinary feet.`, `Lean well.`],
       when: [
-        { if: WON, text: `"A tenth!" He opens his hand and there's a Toll in it, and two bits. "Off the bridge. It's the first money that I ever had off this bridge that I didn't find on it."` },
-        { if: F('nb_strike_outcome', 'broken'), text: `"It's the same ramp," he says. "It's the same strap. I've worn it through on the one side, so I'm turning it round. That's all that's new here." He does not look at you while he does it.` },
+        { if: WON, text: `"A tenth!" He opens his hand and there's a Toll in it, and two bits. "Off the bridge. It's the first money that I ever had off this bridge that I didn't find on it."`, after: `"I've got a load to get up there, and there's something in it for me," he says. "I can't get used to it. What did you want?"` },
+        { if: F('nb_strike_outcome', 'broken'), text: `"It's the same ramp," he says. "It's the same strap. I've worn it through on the one side, so I'm turning it round. That's all that's new here." He does not look at you while he does it.`, after: `"Ask me on the way up," he says. He's got the strap on, and he's leaning already. "I've not got the wind for both."` },
       ],
     },
     { // a man of twenty-eight, a porter with a box
@@ -40,12 +40,12 @@ export const NINEBRIDGE = place('ninebridge', {
       asks: [
         { if: STRIKE, q: `What, the third day?`, a: `"That's one." He waits, with the box. "The guild's got a paper that says that's when we go back up. It was written before we'd even sat down. And then everybody was saying it, all the time. I heard my own mouth say it."` },
         [`Is there other work round here?`, `"There's a board, up on the deck. Openfield'll take on hands for the rows, and they feed you before you've done anything, it's quite upsetting. And there's the Sump, if you'd sooner not get any older."`],
-        [`What are you going to do with all of that?`, `"It was going to be for a party. But people have started coming down here and putting in a button and not saying anything at all. I think it's for luck. I don't like to stop them."`],
+        { if: STRIKE, q: `What are you going to do with all of that?`, a: `"It was going to be for a party. But people have started coming down here and putting in a button and not saying anything at all. I think it's for luck. I don't like to stop them."` },
       ],
       bye: [`I won't say it.`, `(Put a button in the box.)`],
       when: [
-        { if: WON, text: `"You can say it now! Go on. Third day. Third day, third day!" He has no need for the box, and he's holding it in both arms. "It came and it went, and we were sat down for the whole of it. I'm keeping this."` },
-        { if: F('nb_strike_outcome', 'broken'), text: `"Nobody says it now," he tells you. He's wearing the box on a string round his neck, under the strap. "It came round, like they said, and we stood up. You could hear everybody's knees. You owe it a button. We all do."` },
+        { if: WON, text: `"You can say it now! Go on. Third day. Third day, third day!" He has no need for the box, and he's holding it in both arms. "It came and it went, and we were sat down for the whole of it. I'm keeping this."`, then: `"It's empty," he says, and he holds the box upside down to prove it. "We had the party. Somebody said 'third day' all the way through the speeches, and there was nobody had the heart to make him pay."`, after: `He puts the box down beside him, carefully, the right way up. "You can say whatever you like," he says. "It's very odd."` },
+        { if: F('nb_strike_outcome', 'broken'), text: `"Nobody says it now," he tells you. He's wearing the box on a string round his neck, under the strap. "It came round, like they said, and we stood up. You could hear everybody's knees. You owe it a button. We all do."`, then: `"There's a button gone in this morning," he says. He gives the box on his chest a tap. "Nobody had said anything. I expect that she'd only *thought* it."`, after: `"Walk along with me," he says. "If I stop, then it gets heavy."` },
       ],
     },
     { // a woman of forty-six, a porter
@@ -55,7 +55,7 @@ export const NINEBRIDGE = place('ninebridge', {
       asks: [
         [`Has it really?`, `"It's got the same number of ribs in it that it had when I was a girl. So it's either me or it's the ramp. And I've known the ramp for longer."`],
         [`What do you do for your knees?`, `"Voss straps his, and I swear at mine. Mine get up quicker."`],
-        [`What would you do with a tenth?`, `"Sit down with it. I would! I'd work out what a tenth of a day comes to, and I'd go and find a chair that somebody else had carried up here, and I'd sit in it for that long."`],
+        { if: STRIKE, q: `What would you do with a tenth?`, a: `"Sit down with it. I would! I'd work out what a tenth of a day comes to, and I'd go and find a chair that somebody else had carried up here, and I'd sit in it for that long."` },
       ],
       bye: [`I'll come up slower next time.`, `I hope that it's a good chair.`],
       when: [{ if: WON, text: `She's in a chair. It is in the middle of the camp, with nothing round it. "It's a tenth of a day. I'm not to be talked to for another..." She looks at the sun. "Go on. But quietly. I'm paid up to here."` }],
@@ -147,10 +147,11 @@ export const OPENFIELD = place('openfield', {
       asks: [
         { if: GREEN, q: `What do you grow here?`, a: `"Millet, beans, squash. And glass. You turn up a bit with every fork, and you put it in the bucket; and you get to the end of your row, and there's more come up out of the bucket than there is in the row."` },
         { if: ILL, q: `What's wrong with those rows?`, a: `"It's every third one. Not the ones in between, ever. I said to the Elder, 'It can count.' I only meant it for a joke, and he went and sat down."` },
-        [`Is there somewhere for a stranger to sleep?`, `"The common hall. There's a blanket for whoever turns up. They'll get you up at dawn to look at the sky, but that's all it is, it's looking. You can do it lying down, if you're by the door."`],
+        { if: GREEN, q: `Is there somewhere for a stranger to sleep?`, a: `"The common hall. There's a blanket for whoever turns up. They'll get you up at dawn to look at the sky, but that's all it is, it's looking. You can do it lying down, if you're by the door."` },
+        { if: BURNED, q: `What'll you do now?`, a: `"Dig. It's what they did the last time, and there were fewer of them, and they'd not got a bucket." She sits back on her heels. "It's good for it, you know. Ash is. I said that out loud, at breakfast, and I could have bitten my tongue off."` },
       ],
       bye: [`(Step over the millet.)`, `I'll go round by the path.`],
-      when: [{ if: BURNED, text: `She's on her knees in the black, with a bucket, and there is nothing in the row at all. "It's the best time to get the glass out," she says. Her voice isn't quite up to it. "You can see it, now. I've never been able to see it."` }],
+      when: [{ if: BURNED, text: `She's on her knees in the black, with a bucket, and there is nothing in the row at all. "It's the best time to get the glass out," she says. Her voice isn't quite up to it. "You can see it, now. I've never been able to see it."`, then: `She has a row marked out with string, and nothing in it but holes. "There's squash seed," she says. "It was in somebody's *hat*. He'd put it there to dry, and he'd forgotten. So mind where you tread. You're to imagine it."` }],
     },
     { // a woman of twenty-five, who used to have a number
       open: `"I used to have a number," she says. "I'm not going to tell you it. It's only that I was hoeing, and I got to the end of a row, and I found that I'd been hoeing in time to it."`,
@@ -279,7 +280,7 @@ export const SUMP = place('sump', {
         [`What's down the hole?`, `"Drains. I've washed those men's shirts for six years. I don't need anybody to tell me what's down there."`],
       ],
       bye: [`I'm not looking.`, `Tell her to keep warm.`],
-      when: [{ if: UNITED, text: `There are two of them. They have the same nose, and they're sitting on the one crate, not speaking. "All that time I'd been saving things up to tell her," says the one with the cloth, "and I've done it all by dinner time." The other one blows the nose.` }],
+      when: [{ if: UNITED, text: `There are two of them. They have the same nose, and they're sitting on the one crate, not speaking. "All that time I'd been saving things up to tell her," says the one with the cloth, "and I've done it all by dinner time." The other one blows the nose.`, then: `"She's been stopping with me," she says. "She folds it wrong. She's always folded it wrong. I'd forgotten." She shakes the cloth out over the edge, for no reason; and there's nobody over there to do it back, and she laughs.`, after: `"I'm only folding," she says. "There's twice as much of it, with two. What did you want?"` }],
     },
     { // a man of twenty-one, on watch
       open: `"That's three today," he says, and makes a mark on a post. "There was you, there was a crow, and then there was you again, only closer."`,
@@ -326,7 +327,7 @@ export const SUMP = place('sump', {
         { if: FEUD, q: `Have you tried talking to them?`, a: `"I shouted good morning. I did! It went all the way over there, and I could see them passing it along the rim to try and work out what I'd meant by it."` },
       ],
       bye: [`(Lean back.)`, `Good morning to both sides.`],
-      when: [{ if: UNITED, text: `"I shook hands with one of them. It's just a hand," he says. He's sitting on the edge with his legs over it, where anybody could see him. "I'd thought that there'd be more to it."` }],
+      when: [{ if: UNITED, text: `"I shook hands with one of them. It's just a hand," he says. He's sitting on the edge with his legs over it, where anybody could see him. "I'd thought that there'd be more to it."`, then: `"They've asked us over for our dinner," he says. He's got a clean shirt on, and he isn't happy in it. "What do you *say* to them? I've only ever shouted."`, after: `"I'm not keeping an eye on anything," he says, surprised. "I'm just looking. What was it?"` }],
     },
   ],
 });

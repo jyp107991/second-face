@@ -79,6 +79,23 @@ game's AI on both sides. The band it asserts on normal: no fight under 25% (larg
 thinking for, none over 30 rounds, 5–12 rounds on average, and the late world's fights with three or more costing 12–45% of the
 party's health. Before it, everything after the first valley was won unhurt.
 
+### Implants and Drift, measured (`FightsDayTests`, 2026-12-22; the AI plays both sides)
+Days of three story fights drawn from one part of the story, Drift carried from fight to fight, wounds mended between. On hard, 1,152
+fights a row over the middle and end of Act 2 and Act 3:
+
+| The player has | won | cost in the party's health | rounds | Drift at the day's end | episodes a day | Overclock: turns / fights |
+|---|---|---|---|---|---|---|
+| nothing | 89% | 23% | 10.1 | 0 | 0 | - |
+| Kick Wiring, used for an attack the turn would not have had | 90% | 21% | 9.4 | 41 | 0.03 | 19% / 66% |
+| the same, pressed whenever it brings no chance of an episode | 89% | 22% | 9.8 | 69 | 0 | 39% / 64% |
+| the same, pressed every turn | 89% | 21% | 9.6 | 81 | 6.4 | 93% / 97% |
+| three (wiring, scope, legs), used with judgement | 92% | 19% | 8.4 | 71 | 1.6 | 17% / 67% |
+| the same three, Overclock every turn | 91% | 19% | 8.7 | 86 | 8.3 | 90% / 97% |
+
+So +6 Drift is a real price and Overclock keeps one price for every use: pressed every turn it wins no more than pressed when it buys an
+attack, and brings six episodes a day. An episode costs about half a point of the party's health and 0.1 of a round. Three implants help without
+making the late fights a walk.
+
 ## Work packages (order)
 1. **Rules and AI in Core** (C1–C7, C9–C10, D1–D6): pure C#, EditMode tests and simulations. (Side worktree.)
 2. **Animation set** (A1–A8; sourced and staged 2026-11-17: 69 clips, 13 weapons, `docs/COMBAT_ASSETS.md`): retarget, weapon props, Animator states, gate states for aim/fire/melee/hit/

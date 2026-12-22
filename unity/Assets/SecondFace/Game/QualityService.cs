@@ -31,6 +31,14 @@ namespace SecondFace.Game
         private int _heat, _vsync;
         private readonly FrameTiming[] _timing = new FrameTiming[1];
 
+        /// <summary>A machine without a graphics card draws in software, as the tests' do. Its slanted-texture filter has no bound on
+        /// the texels it walks for one dot: four starts in seventy-five stood still for up to six minutes, the game waiting on one
+        /// of its threads (graphics cards take sixteen samples at the most). So there it is off.</summary>
+        public static void InSoftware()
+        {
+            if (SystemInfo.graphicsDeviceName.IndexOf("llvmpipe", System.StringComparison.OrdinalIgnoreCase) >= 0) QualitySettings.anisotropicFiltering = AnisotropicFiltering.Disable;
+        }
+
         public static QualityService Create(Transform parent)
         {
             if (Instance != null) return Instance;

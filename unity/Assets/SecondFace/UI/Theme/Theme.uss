@@ -155,6 +155,7 @@
 
 /* ---- the start card (TitleCard) ---- */
 .sf-title-card { background-color: rgba(14, 12, 9, 0.45); }
+.sf-title-card--start { background-color: rgb(14, 12, 9); }
 .sf-title-card__body { justify-content: center; align-items: center; }
 .sf-title-card__name {
     -unity-font-definition: url("../Fonts/Literata-SemiBold.asset");
@@ -1215,6 +1216,15 @@
 
 /* ---- the title (TitleScreen.cs): a dark band down the left, the world behind ---- */
 .sf-start { flex-direction: row; }
+.sf-start__cover {
+    position: absolute;
+    left: 0; right: 0; top: 0; bottom: 0;
+    background-color: rgb(14, 12, 9);
+    transition-property: opacity;
+    transition-duration: 1.4s;
+    transition-timing-function: ease-in-out;
+}
+.sf-start__cover--clear { opacity: 0; }
 .sf-start__band {
     width: 44%;
     flex-grow: 0;
@@ -1251,7 +1261,7 @@
 .sf-start__choice:enabled:hover { background-color: rgba(242, 234, 219, 0.08); border-color: var(--ochre); }
 .sf-start__choice:enabled:active { background-color: rgba(242, 234, 219, 0.16); }
 .sf-start__choice:enabled:focus { border-color: var(--ochre); }
-.sf-start__choice:disabled { opacity: 0.4; }
+.sf-start__choice:disabled { opacity: 0.4; background-color: rgba(0, 0, 0, 0); border-color: rgba(0, 0, 0, 0); }
 .sf-start__choice-text {
     -unity-font-definition: url("../Fonts/Barlow-SemiBold.asset");
     font-size: var(--fs-32);
@@ -1303,7 +1313,7 @@
 .sf-pause__choice:enabled:hover { background-color: rgba(242, 234, 219, 0.14); }
 .sf-pause__choice:enabled:active { background-color: rgba(242, 234, 219, 0.22); }
 .sf-pause__choice:enabled:focus { border-width: 3px; border-color: var(--ochre); }
-.sf-pause__choice:disabled { opacity: 0.4; }
+.sf-pause__choice:disabled { opacity: 0.4; background-color: rgba(0, 0, 0, 0); border-color: rgba(0, 0, 0, 0); }
 
 /* ---- a question (ConfirmScreen) ---- */
 .sf-confirm__row { flex-direction: row; justify-content: flex-end; margin-top: 22px; }

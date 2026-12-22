@@ -145,7 +145,7 @@ export const LANTERN = place('md_lantern', {
       asks: [
         [`Were you good?`, `"I was slow. But I was hard to get off." She smacks a small fist into her other palm. "I'd a left that my own mother wouldn't stand near. I fought a man over a bed, once, and I won it, and I've still got it. I've still got him."`],
         [`Is it all fixed?`, `"The first one's a play. It always was, it's to get your coats off. But you watch the big lad after. He's never been fixed. He'd not know how. Somebody's going to put him down one of these nights, and he'll be so pleased."`],
-        [`How do I beat him?`, `"Don't get hit." She has a good wheeze at that. "Carry something for your knuckles. And get in *under*. Everybody stands back from a big one, where he's got the reach. Get in close and annoy him. You've the face for it."`],
+        { if: NIGHTS, q: `How do I beat him?`, a: `"Don't get hit." She has a good wheeze at that. "Carry something for your knuckles. And get in *under*. Everybody stands back from a big one, where he's got the reach. Get in close and annoy him. You've the face for it."` },
       ],
       bye: [`(Move your thumb.)`, `I'll annoy him.`],
       when: [{ if: F('lr_bout_won'), text: `The old lady on the rail has got hold of your wrist and she isn't letting go of it. "I saw that," she says. She's seventy, and there are tears running down either side of a nose that's been broken nine times. "I saw it. You got in *under*."` }],
@@ -358,7 +358,7 @@ export const NINE = place('md_stacks_9', {
       back: `"There you are," she says. "I heard you on the stair. You do seven, and stop, and then two quick."`,
       asks: [
         { if: NOT(F('st_flat')), q: `Who lives in 9-14?`, a: `"Nobody. It was the Ostrows. They'd a notice, and they went off to the Ring with it in the middle of the night, to be no trouble. They left the kettle. I hear it, sometimes. I know that I don't, but I do."` },
-        [`What do they say about the roof?`, `"There's Kimani, who's got a can of something, and there's Mama Deel, who's told him what she'll do to him. They don't shout about it. They come down for a cup of tea, and they shut the door, and you can hear them not shouting through two walls."`],
+        { if: THIRST, q: `What do they say about the roof?`, a: `"There's Kimani, who's got a can of something, and there's Mama Deel, who's told him what she'll do to him. They don't shout about it. They come down for a cup of tea, and they shut the door, and you can hear them not shouting through two walls."` },
         [`What do they say about me?`, `"That you've good boots, and you didn't sit down on the stair." She has clearly left something out. She knows that you know it. She gives you a lovely smile.`],
       ],
       bye: [`Seven, and stop, and then two quick.`, `Enjoy the fish. It's only through the wall.`],
@@ -382,13 +382,14 @@ export const NINE = place('md_stacks_9', {
       after: `"It's just soap," he says, to the corridor in general. "What do you want to know?"`,
       back: `"She taught me how to do a tray," he whispers. "You've got to talk to it in numbers. Don't tell my dad."`,
       asks: [
-        [`Who's on twelve?`, `"Nobody. Her name's Ines. She does the bottom row, under the lamps. Her hands are green right up to the wrist, and she's *Twelve*, she's one of them, and she thinks that dirt's unhygienic. I grow *beans*."`],
+        { if: NOT(BURNT), q: `Who's on twelve?`, a: `"Nobody. Her name's Ines. She does the bottom row, under the lamps. Her hands are green right up to the wrist, and she's *Twelve*, she's one of them, and she thinks that dirt's unhygienic. I grow *beans*."` },
         { if: THIRST, q: `Is it as bad as that, with the water?`, a: `"The beds are dust by dinnertime. My dad cried at a marrow. And she's got two little brothers who eat off that deck, and nothing else, and I've seen how thin they are. So whose side is it, then? You tell me. I'd just like to know what to wear."` },
         { if: WET, q: `It's better now, though?`, a: `"There's water in the beds. I went up at six to look at it, and she'd come up to look too. We stood there. She put a finger in the dirt. I thought, well, that's it, I'm going to have to marry you."` },
-        [`Where do you meet her?`, `"On ten and a half. There's a landing with no lamp. We take a stair each, and we stop, and we both say that we were just going past." He checks his sleeve again. "We've been going past since April," he says.`],
+        { if: NOT(BURNT), q: `Where do you meet her?`, a: `"On ten and a half. There's a landing with no lamp. We take a stair each, and we stop, and we both say that we were just going past." He checks his sleeve again. "We've been going past since April," he says.` },
+        { if: BURNT, q: `Did you know that it was going to happen?`, a: `"I knew the *can*. It was by our door. I used to move it, to get at my boots. I thought, it'll be for the stove." He looks at you. "I didn't think that," he says. "I thought about what to wear."` },
       ],
       bye: [`(Sniff. Shake your head.)`, `Bring her a bean.`],
-      when: [{ if: BURNT, text: `He isn't hiding his sleeve. It's black. "I went over and carried trays out," he says. "I thought, they'll see me; and I thought, good. She'd got her brothers by the hand. She looked at me, with the beans in my pocket. She's not on the landing any more."` }],
+      when: [{ if: BURNT, text: `He isn't hiding his sleeve. It's black. "I went over and carried trays out," he says. "I thought, they'll see me; and I thought, good. She'd got her brothers by the hand. She looked at me, with the beans in my pocket. She's not on the landing any more."`, then: `"I still go up to ten and a half," he says. "I'm not *going past*, now. There's nothing to be going past to. I just stand there." He pulls the black sleeve down over his hand. "I'd got a thing all ready to say to her," he says, "about dirt."`, after: `He listens to the stair for a moment, and he lets his breath go. "No. It's nobody," he says. "What did you want to know?"` }],
     },
     { // a man of twenty-one, in the corridor, who can't sleep at two
       open: `"It's nearly got a tune," says the young man. He's got his back to the wall, and he's drumming on it, very lightly, with his fingertips. "It goes at two. The lift does the counting, and then the pump comes in under it. If I could only sleep, I'd miss it."`,
@@ -435,12 +436,13 @@ export const ROOFTOP = place('md_stacks_roof', {
       after: `"Eleven," he says loudly, as someone goes by. Then he winks.`,
       back: `He lifts a lid for you. It's twelve and a half now. "I've been putting it down as two," he says.`,
       asks: [
-        [`Go on. What is it?`, `Behind the last rack there is one that's gone up crooked, and it's a darker green, and it's got a red edge to it. "It just did that," he breathes. "On its own. I've called it Harold. If Latch sees it, he'll have it in a bag."`],
-        [`Who's Latch?`, `"Thursdays. He brings the nutrient and he takes a third. He's got a coat that you could eat your dinner off. He walks along with his hands behind him, and he doesn't say anything, and you find that you're telling him about your mother."`],
-        [`Does it taste of anything?`, `"It tastes of *food*." He's a loyal man. He measures one more. "It's very consistent," he says. "Sixty people eat off this deck, and there's not one of them had the flux since we started. I'd like to see dirt do that."`],
+        { if: NOT(BURNT), q: `Go on. What is it?`, a: `Behind the last rack there is one that's gone up crooked, and it's a darker green, and it's got a red edge to it. "It just did that," he breathes. "On its own. I've called it Harold. If Latch sees it, he'll have it in a bag."` },
+        { if: NOT(BURNT), q: `Who's Latch?`, a: `"Thursdays. He brings the nutrient and he takes a third. He's got a coat that you could eat your dinner off. He walks along with his hands behind him, and he doesn't say anything, and you find that you're telling him about your mother."` },
+        { if: NOT(BURNT), q: `Does it taste of anything?`, a: `"It tastes of *food*." He's a loyal man. He measures one more. "It's very consistent," he says. "Sixty people eat off this deck, and there's not one of them had the flux since we started. I'd like to see dirt do that."` },
+        { if: BURNT, q: `What are people eating?`, a: `"What there is. We buy it by the bowl, down in the market. And there's a woman off Nine who's been leaving a marrow on the stair. She doesn't knock. It's got *dirt* on it." He turns the ruler over. "I washed it," he says. "And then I went and put a bit of the dirt back."` },
       ],
       bye: [`I never saw Harold.`, `Eleven. All of them.`],
-      when: [{ if: BURNT, text: `He's measuring where the racks were. There's a black line on the deck, and he's laid his ruler against it. "I'd got one that was different," says the man. "It was round the back. I went in for that one. I left all the good ones and I went in for that."` }],
+      when: [{ if: BURNT, text: `He's measuring where the racks were. There's a black line on the deck, and he's laid his ruler against it. "I'd got one that was different," says the man. "It was round the back. I went in for that one. I left all the good ones and I went in for that."`, then: `"I found a bit of him," he says. "Harold." It's one leaf, in a jar lid, with wet wool under it, and the edge of it's red. "It's eleven centimetres," he says. He waits, to see if you'll believe that. "It's *four*."`, after: `He lays the ruler down along the black line, and picks it up, and lays it down. "It's the same all the way along," he says. "Go on."` }],
     },
   ],
   settler: [
@@ -463,13 +465,13 @@ export const ROOFTOP = place('md_stacks_roof', {
       after: `"I'm on watch," he says. He's watching the beds. "Say it quietly."`,
       back: `He's got something in his cheek. He looks at you, and he swallows. "Deck's ours," he says, thickly.`,
       asks: [
-        [`What are you guarding?`, `"The trays. There's sixty people have their dinner off that. You can't have folk wandering about with their boots." He shifts the pipe. "It's a very good dinner. It's *green*," he says.`],
+        { if: NOT(BURNT), q: `What are you guarding?`, a: `"The trays. There's sixty people have their dinner off that. You can't have folk wandering about with their boots." He shifts the pipe. "It's a very good dinner. It's *green*," he says.` },
         [`What's over there?`, `He looks to see who's near. "There was a tomato," he says. "It had come through the fence. I only picked it up to throw it back. And I'd bitten it." He has to stop. "I'm thirty-three," he says. "I'd no idea. It was *loud*."`],
-        [`Is there going to be trouble?`, `"There's a lad on Nine with a jerry-can who comes and looks at us. I've got a pipe. I've thought about it, and if he ever came over that line I'd have to hit him. I would, too. And then I'd have to ask him if there was any more of that basil."`],
+        { if: THIRST, q: `Is there going to be trouble?`, a: `"There's a lad on Nine with a jerry-can who comes and looks at us. I've got a pipe. I've thought about it, and if he ever came over that line I'd have to hit him. I would, too. And then I'd have to ask him if there was any more of that basil."` },
       ],
       bye: [`You've got a pip on your chin.`, `I won't tell the trays.`],
       when: [
-        { if: BURNT, text: `There's nothing on the deck to guard, and he's still got the pipe on his shoulder. "I never hit him," says the man. "The lad with the can. I saw him coming. I'd got the pipe, and I was thinking about a tomato, and I let him walk right past me."` },
+        { if: BURNT, text: `There's nothing on the deck to guard, and he's still got the pipe on his shoulder. "I never hit him," says the man. "The lad with the can. I saw him coming. I'd got the pipe, and I was thinking about a tomato, and I let him walk right past me."`, then: `"I stand where I stood," he says. The pipe's leaning on the wall behind him. "The wife says, 'What is it you're guarding?' I said, 'It's my shift.'" He looks across at the other side of the fence. "They sent us over a tomato," he says. "I couldn't."`, after: `"There's nothing to watch but you," he says. "Go on."` },
       ],
     },
     { // a man of thirty-three, at the roof's edge, who points

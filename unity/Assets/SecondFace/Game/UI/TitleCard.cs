@@ -4,8 +4,8 @@ namespace SecondFace.Game.UI
 {
     /// <summary>
     /// The card over the app while it starts (P5 step 3; the title screen proper is P5 step 10): the name in the book
-    /// face, what is loading under it, and a line of detail (what loaded, the screen and the device). It lets the world
-    /// show through as it comes in and takes no touches. The same card carries the story's title cards
+    /// face and how far it is under it, on a dark ground (the world comes in piece by piece behind it, which is not for
+    /// showing). It takes no touches. The same card carries the story's title cards
     /// (<see cref="Chapter"/>, the content's <c>title</c> event: a chapter begins, an act ends): the first line of the
     /// text small and spaced over the rest in the book face, fading in and out over the world.
     /// </summary>
@@ -60,6 +60,7 @@ namespace SecondFace.Game.UI
                 safe.Add(_name);
                 return root;
             }
+            root.AddToClassList("sf-title-card--start");
             Strings.Bind(_name, "title.name");
             safe.Add(_name);
             safe.Add(_status);

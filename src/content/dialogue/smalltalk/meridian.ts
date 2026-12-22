@@ -37,12 +37,12 @@ export const PRECINCT = place('md_precinct', {
       after: `"I'm counting," she says, "but I can count and talk. What?"`,
       back: `"I got as far as the platform," she says. "The doors were open. And I stood there, and I thought, what if it's late coming back? And they shut."`,
       asks: [
-        [`Where are you going?`, `"Lantern Row. I've had this on under my coat every sixth day since the summer. It doesn't get going there till you've got to be home. They've thought of everything, haven't they?"`],
+        { if: NOT(F('lr_bout_won')), q: `Where are you going?`, a: `"Lantern Row. I've had this on under my coat every sixth day since the summer. It doesn't get going there till you've got to be home. They've thought of everything, haven't they?"` },
         [`What happens if you miss the bell?`, `"You're written down. Three times, and it's a night on the station bench, and then your landlord gets told, and he's got to think about whether he knew you. It isn't the bench. It's Mr Aske, thinking."`],
-        [`Why not go early?`, `"It'd be light. I couldn't. I'd have to look at people." She does up the top button. "I'm only going to stand on the bridge," she says. "I just want to see it with all the pink on."`],
+        { if: NOT(F('lr_bout_won')), q: `Why not go early?`, a: `"It'd be light. I couldn't. I'd have to look at people." She does up the top button. "I'm only going to stand on the bridge," she says. "I just want to see it with all the pink on."` },
       ],
       bye: [`The next tram's got doors as well.`, `It's a good colour on you.`],
-      when: [{ if: F('lr_bout_won'), text: `"Was that you? In the pit?" It bursts out of her, and she claps both her hands over it. "I was there! I missed the bell. I've been written down. I've been written down, and I don't care, I shouted till I was sick."` }],
+      when: [{ if: F('lr_bout_won'), text: `"Was that you? In the pit?" It bursts out of her, and she claps both her hands over it. "I was there! I missed the bell. I've been written down. I've been written down, and I don't care, I shouted till I was sick."`, then: `"I've been again," she whispers. "That's two bells I've missed. One more, and it's the bench, and Mr Aske, thinking." She undoes the top button of the grey coat, and does it up again. "It was worth it just for the *hats*," she says.` }],
     },
     { // a woman of twenty-six, in the line outside the gate
       open: `"Are you in the line, or are you walking past it?" she says. "It's just that I've got to know. I'm the one who does the numbers."`,
@@ -50,7 +50,7 @@ export const PRECINCT = place('md_precinct', {
       back: `"You were behind the man with the goose," she says. "He's gone. The goose got in, though. It's got a tag on its leg."`,
       asks: [
         [`How does it work?`, `"You put your face in front of the lens. If it's met you, you're in. If it hasn't, then it's a hearing. That's Tuesdays and Fridays, and there's been a lot of Tuesday. So I chalk a number on your hand, and we're fair about it."`],
-        [`And if I can't wait?`, `"There's the Ring, that's north up the wall, they'll have anybody. There's the docks, south. And there's a drain." She looks at the drain, and away. "I didn't say that. There's a warden goes over the top of it every quarter of an hour."`],
+        { if: NOT(IN), q: `And if I can't wait?`, a: `"There's the Ring, that's north up the wall, they'll have anybody. There's the docks, south. And there's a drain." She looks at the drain, and away. "I didn't say that. There's a warden goes over the top of it every quarter of an hour."` },
         [`What did you leave behind?`, `"A pump. I kept a pump, out in the Sallow, and it went off, and that's that. You'd be amazed what you can carry. I've got the handle. I don't know why I've got the handle."`],
       ],
       bye: [`I'm just walking past.`, `(Hold out your hand for the number.)`],
@@ -132,7 +132,7 @@ export const PRECINCT = place('md_precinct', {
         [`Why come here at all?`, `"There's light. You see it from the last hill, and you think, there's somebody down there who's leaving it on for no reason. I'd walked for eight days. I cried, if you want to know. And then you get closer."`],
       ],
       bye: [`I'll remember you.`, `Put in all the things that you should have done.`],
-      when: [{ if: IN, text: `"You were in front of me," he says, slowly. "You got in. I told them that I knew you, and they said, 'Who?' And I said, 'Exactly!'" He laughs, and after a time he stops. "What did you say to it?"` }],
+      when: [{ if: IN, text: `"You were in front of me," he says, slowly. "You got in. I told them that I knew you, and they said, 'Who?' And I said, 'Exactly!'" He laughs, and after a time he stops. "What did you say to it?"`, then: `"You're the one who got in," he says. He's pleased with himself. "I'd know you anywhere. You see? That's all they've got to *do*. It's not hard."` }],
     },
     { // a woman of thirty-four, in the line, who sells her place in it
       open: `"I'm ninth," she says out of the side of her mouth. "Do you want to be ninth? It's two Tolls, and I'll go round to the back and come up again. I've been ninth six times."`,
@@ -224,7 +224,7 @@ export const MARKET = place('md_market', {
         { if: NOT(KIOSK_GONE), q: `How does it know?`, a: `"There's a wire goes up to the lamp. The boy'll tell you not to pull it. I don't want to know how it works. You don't ask, do you? If it's somebody that you haven't heard from."` },
       ],
       bye: [`Goodbye, Edwin.`, `What's your own name?`],
-      when: [{ if: KIOSK_GONE, text: `"It's stopped," says the man. "That box of the boy's, over on the east side. It used to call me by my brother's name." He looks across at the clean square where it stood. "I'd got two Tolls out ready. I don't know where to put them."` }],
+      when: [{ if: KIOSK_GONE, text: `"It's stopped," says the man. "That box of the boy's, over on the east side. It used to call me by my brother's name." He looks across at the clean square where it stood. "I'd got two Tolls out ready. I don't know where to put them."`, then: `"I said it myself, last night," he says. "'Edwin.' Out loud, in the kitchen, just to see." He rubs his jaw. "It's not the same. I knew who it was."`, after: `"I'm all right," he says. "I've only got the one name to listen for, now. Go on."` }],
     },
     { // a woman of fifty-seven, in the standpipe queue, who counts
       open: `"There's thirty-nine in front, and there's you, if you're stopping," she says. She's sitting on her bucket. "I've done it in beans. I've done it with a bit of string. It always comes out that I go home with my knees wet and that's all."`,
@@ -238,7 +238,7 @@ export const MARKET = place('md_market', {
       ],
       bye: [`I'm not stopping.`, `Keep an eye out for a fourth.`],
       when: [
-        { if: BROKE, text: `"There's no queue," says a woman sitting on an upturned bucket, in the wet, with water going past on both sides of her. "They broke the dial, and it just comes. I've been coming here for forty years. I don't know who I'm behind."` },
+        { if: BROKE, text: `"There's no queue," says a woman sitting on an upturned bucket, in the wet, with water going past on both sides of her. "They broke the dial, and it just comes. I've been coming here for forty years. I don't know who I'm behind."`, then: `"Some of us still come down at the old time," she says. "We stand in a line. It's only so that we can have a talk." She shifts along on the bucket. "You'd be fourth."`, after: `She looks behind her for whoever's next, and there's nobody. "I'm all yours," she says. "I don't know what else I'd be."` },
       ],
     },
   ],
@@ -333,8 +333,8 @@ export const SINK = place('md_sink', {
       ],
       bye: [`I hope that it stays where it is.`, `Sleep a bit higher.`],
       when: [
-        { if: SK_WON, text: `"Look at that. Come here and look!" There's a chalk line on the wall by her bed roll, and there's the water, and there's a hand of dry wall between them. "I keep touching it. It's just wall. Somebody's gone and given us back the pumps."` },
-        { if: SK_FLOOD, text: `There's no chalk line on the wall by her bed roll any more. There isn't a bed roll. "It went over the top of all of them," says the woman. "I'd got next year's drawn in. I thought that I was being gloomy."` },
+        { if: SK_WON, text: `"Look at that. Come here and look!" There's a chalk line on the wall by her bed roll, and there's the water, and there's a hand of dry wall between them. "I keep touching it. It's just wall. Somebody's gone and given us back the pumps."`, then: `"I've drawn next year's in," she tells you, and it's *under* this one. She's put the date, and she's gone over it twice. "I've never had to bend down for it before."` },
+        { if: SK_FLOOD, text: `There's no chalk line on the wall by her bed roll any more. There isn't a bed roll. "It went over the top of all of them," says the woman. "I'd got next year's drawn in. I thought that I was being gloomy."`, then: `"I found the chalk," she says. "It was in my coat. I went all round, looking for a wall." She shows you the place. It's up at the turn of the stair, and it's only the one line, and she'll have had to stand on something.`, after: `"Talk to me about something," she says. "Not that. I'll tell you if I'm not listening."` },
       ],
     },
     { // a woman of twenty-eight, on the landing, in Ocho's queue
@@ -347,7 +347,7 @@ export const SINK = place('md_sink', {
         [`What does the other man do, with the green light?`, `"Teng? He buys." She pulls the scarf a bit tighter. "He came along the queue once, ever so polite, and asked if anybody was thinking of parting with anything. And there was somebody who was."`],
       ],
       bye: [`You can put it down now.`, `Mind the tins.`],
-      when: [{ if: SK_FLOOD, text: `"He did this," says a young woman on the landing, and holds up her hand. There's a neat row of scars in it. "Ocho did. I'd cut it on a tin. It was about the least important thing that happened in here that whole day, and he hummed all the way through it."` }],
+      when: [{ if: SK_FLOOD, text: `"He did this," says a young woman on the landing, and holds up her hand. There's a neat row of scars in it. "Ocho did. I'd cut it on a tin. It was about the least important thing that happened in here that whole day, and he hummed all the way through it."`, then: `"They've chalked him up on the wall," she says, "right at the top. He'd be *cross*. He'd say that there were people who wanted that space." She's turning the hand over, and back. "It's healed," she says. "You can hardly see."`, after: `"I keep on looking at it," she says. "You say something. I'm only looking at my hand."` }],
     },
     { // a man of twenty-eight, on the landing, listening to the pump
       open: `"One, two," says the man, with his head on one side; "one, two." He puts up a finger. "There. That's the third one resting. You stop hearing it after a year or so. I'm trying not to."`,
@@ -405,10 +405,10 @@ export const SINK = place('md_sink', {
       asks: [
         [`Who can't manage a stair?`, `"The old ones, and anybody with the wet in them. They stop, on the fifth step. It's always the fifth. If there's water on it then you've not got time to stop. So I thought, well, I've a back."`],
         [`Where does it come out?`, `"There's two. The one's the Precinct, and you come up right by the square, under the lamps, and they look at you. The other one's the market. I like that one better. There's a smell of soup at the top."`],
-        [`Is there money in it?`, `"They give me what they've got. I got a tooth, once. I practise at night, when there's nobody on it, with sacks. I've got it down to forty seconds. I want it to be thirty, before the spring."`],
+        { if: SK_DRY, q: `Is there money in it?`, a: `"They give me what they've got. I got a tooth, once. I practise at night, when there's nobody on it, with sacks. I've got it down to forty seconds. I want it to be thirty, before the spring."` },
       ],
       bye: [`I'll walk.`, `Go for thirty.`],
-      when: [{ if: SK_FLOOD, text: `The lad has got a chair strapped to his back, and he's sitting on the bottom step with it still on him. "I got nineteen up," he says. "I carry people. I'd practised for it. I'd got it down to thirty seconds. Everyone keeps telling me that it was nineteen."` }],
+      when: [{ if: SK_FLOOD, text: `The lad has got a chair strapped to his back, and he's sitting on the bottom step with it still on him. "I got nineteen up," he says. "I carry people. I'd practised for it. I'd got it down to thirty seconds. Everyone keeps telling me that it was nineteen."`, then: `He's carrying the chair up empty, and he's counting. "Twenty-eight," he says, when he gets to you. "I can do it in twenty-eight. I could have gone down twice more." He turns round, and he starts again from the bottom.`, after: `He's got one hand on the strap. "I can hear you," he says. "I've just got to keep my legs warm."` }],
     },
     { // a woman of twenty, on the walks
       open: `"Hold this, would you?" She has given you the end of a plank before you've said a word. "It's the third one. Everybody says to mind it, and they've been saying it since before I was born. I just thought, I've got a hammer."`,
@@ -441,7 +441,7 @@ export const SINK = place('md_sink', {
       asks: [
         [`What can you tell from feet?`, `"If they've got the rot, or the sugar, or if they walked here. If somebody's drunk. I can tell who's going to say that it's nothing. It's always somebody who's walked a very long way to say so."`],
         [`Do you work here?`, `"They had my husband on the end cot for eleven weeks. I swept up, so as not to sit. And then he went home, he's grand, he's a pain; and I'd got used to the broom."`],
-        [`Is there anything they need?`, `"Water that's been boiled. Bandage. Somebody to tell people to go away. It's that sign, it says 'free', and then it says 'sit', and there's folk who'll come in and do both and they've not a thing wrong with them."`],
+        { if: SK_DRY, q: `Is there anything they need?`, a: `"Water that's been boiled. Bandage. Somebody to tell people to go away. It's that sign, it says 'free', and then it says 'sit', and there's folk who'll come in and do both and they've not a thing wrong with them."` },
       ],
       bye: [`(Take your boots off.)`, `They walked here.`],
       when: [{ if: SK_FLOOD, text: `She's sweeping the clinic step. The water's been over it, and there's mud on it, and she's sweeping that. "He held the door," she says. "Ocho did. So I'm doing the step." She waits, politely, for you to stand somewhere else.` }],
