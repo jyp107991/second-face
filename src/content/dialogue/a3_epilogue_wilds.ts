@@ -161,7 +161,7 @@ const SLIDE_SKIRTS: SlideSpec = {
 
 // ---------------------------------------------------------------- 14. the Line and its halts
 
-const BRODSKY = 'npc_rc_01', HALINA = 'npc_rc_05', CHELA = 'npc_rc_02';
+const BRODSKY = 'npc_rc_01', HALINA = 'npc_rc_05', CHELA = 'npc_rc_02', ABE = 'npc_rc_03';
 const PLATFORM = { place: 'rc_fourways', spot: 'brodsky_platform' };
 /** Chela Ortega still on the Line (every value of `rc_chela` takes her off it). */
 const CHELA_HERE: SlidePerson = { npc: CHELA, if: ALL(NOT({ dead: CHELA }), NOT(F('rc_chela'))) };
@@ -178,18 +178,20 @@ const SLIDE_LINE: SlideSpec = {
   met: MET_LINE,
   lines: [
     {
-      label: 'Abe Mutasa', if: F('rc_abe'), text: [
+      label: 'Abe Mutasa', if: ANY(F('rc_abe'), F('rc_kettle_fight')), text: [
         { if: F('rc_abe', 'hanged'), text: 'He hanged at Kettle Cut for the guard he had shot back at. The gibbet stood all year; West Halt would not take it down, and would not let the guild.' },
-        { if: F('rc_abe', 'dead'), text: 'He was buried at West Halt, nineteen, under the watch board with his peg empty.' },
+        { if: { dead: ABE }, text: 'He was buried at West Halt, by the water tower, nineteen, with his brass tag nailed to the stake.' },
         { if: F('rc_abe', 'exiled'), text: 'Put off the Line for the guard who fired first, he walked south to Openfield, and was still sick most mornings.' },
         { if: F('rc_abe', 'guild'), text: 'He was handed to the guild. Nobody on the Line knew where he went, and nobody at West Halt asked {name}.' },
+        { if: F('rc_kettle_fight'), text: 'He gave up his pistol on the ballast at Kettle, and lived. He had West Halt\'s lamp to look after that year, and slept, he told everybody, like a log.' },
         { text: 'He went out through the watch-house cell one night and was not seen on the Line again.' },
       ],
     },
     {
-      label: 'Chela Ortega', if: NOT({ dead: CHELA }), text: [
-        { if: F('rc_chela', 'dead'), text: 'She was buried at West Halt, under a board that said NOBODY HURT in her own hand.' },
+      label: 'Chela Ortega', text: [
+        { if: { dead: CHELA }, text: 'She was buried at West Halt, under a board that said NOBODY HURT in her own hand.' },
         { if: ANY(F('rc_chela', 'off'), F('rc_chela', 'stocks')), text: 'Put off the Line in what she stood in, she kept West Halt\'s watch from the road, where the timetable could not reach her.' },
+        { if: F('rc_kettle_fight'), text: 'She had given up at Kettle and been let go home, and she kept West Halt\'s length with a plain lamp and nobody behind her, on an eighth of a loaf.' },
         { text: 'She kept West Halt\'s watch, and her rule: nobody hurt.' },
       ],
     },

@@ -1,6 +1,7 @@
 import type { DialogueDef } from '../../engine/dialogue/dialogue';
 import type { Cond, Effect } from '../../engine/world/logic';
-import { A, AMBUSH, ASH, BANDITS, HALTS_PAID, IN, ILYA, KES, NIGHT, NINE, ODILE, TAMSIN, TOLLS, WREN, bye, leave } from './rc_line';
+import { A, ABE_SPARED, AMBUSH, ASH, BANDITS, CHELA_SPARED, HALTS_PAID, IN, ILYA, KES, NIGHT, NINE, ODILE, TAMSIN, TOLLS, WREN, bye, leave } from './rc_line';
+import { yielded } from './yielded';
 import { VOICE, VOICE_USED } from '../chrome/use';
 
 /**
@@ -38,6 +39,7 @@ export const d_rc_chela: DialogueDef = {
   id: 'd_rc_chela', owner: 'npc_rc_02',
   start: [
     { if: { flag: 'rc_stock', eq: 'sold' }, node: 'sold' },
+    { if: yielded({ flag: 'rc_kettle_fight' }, 'npc_rc_02'), node: 'yielded' },
     { if: { all: [{ flag: 'rc_abe_sentenced' }, { not: { flag: 'rc_abe' } }, { not: { knows: 'rc_chela_pleads' } }] }, node: 'plead' },
     { if: { flag: 'rc_chela_met' }, node: 'again' },
     { node: 'intro' },
@@ -68,6 +70,43 @@ export const d_rc_chela: DialogueDef = {
         { id: 'chela.abe', text: 'Who fired at Kettle?', if: { all: [{ knows: 'rc_chela_told' }, { not: { seen: 'chela.abe' } }] }, next: 'abe' },
         bye,
       ],
+    },
+    // after Kettle, when she gave up and was left alive: what the player does with the bounty is what she lives by afterwards
+    yielded: {
+      text: [
+        { if: { flag: 'rc_bounty_left' }, text: `Chela looks up, and moves the other cup over to your side of the table. "There's nothing in it," she says. "It's so you'll sit."` },
+        { if: { flag: 'rc_spared_hidden' }, text: `"I'm told that I'm dead," says Chela. "Kask had it from you. It's been very quiet." She screws the lamp together. "Two hundred, was it? I'd wondered what I'd fetch."` },
+        { if: { flag: 'rc_spared_told' }, text: `"Two hundred," says Chela. She doesn't look up from the lamp. "His clerk was telling it on the platform. He'd got our names, too." She screws it together. "I'll be here. I'm not going to run about in a field."` },
+        { if: { dead: 'npc_rc_03' }, text: `Chela has the lamp in pieces on the table, and the green glass put by on a rag. "Abe's out by the tower," she says. "He was nineteen. I put mine down, and you stopped, so that's me. I've been over it, and I can't make it come out fair."` },
+        { text: `Chela has the lamp in pieces on the table, and the green glass put by on a rag. "You could have gone on," she says. "I'd put mine down, and you stopped. I've been over it. I can't find what you get by it."` },
+      ],
+      again: 'Chela, and the lamp in its pieces.',
+      options: [
+        { id: 'chela.y.leave', text: 'The guild owes me two hundred for Kettle. I won\'t ask for it.', if: { all: [{ not: { flag: 'rc_bounty_paid' } }, { not: { flag: 'rc_bounty_left' } }] }, effects: [
+          { set: 'rc_bounty_left' }, { set: 'rc_hw_trust' }, { trust: { npc: 'npc_rc_02', by: 15 } }, { memory: { npc: 'npc_rc_02', tag: 'left_bounty', valence: 30, strength: 80 } }, { xp: 80 }, A(TAMSIN, 5), A(ASH, 5), A(WREN, 3),
+          { decision: { id: 'rc_bounty', text: 'I left the guild\'s two hundred for Kettle where it was, because Chela Ortega had given up and gone home.' } },
+        ], next: 'y_left' },
+        { id: 'chela.y.brother', text: 'You had a rule: nobody hurt. What broke it?', if: { all: [{ flag: 'rc_bounty_left' }, { not: { flag: 'rc_stock' } }, { not: { seen: 'chela.y.brother' } }] }, next: 'y_brother' },
+        { id: 'chela.y.live', text: 'What does the halt live on now?', if: { not: { seen: 'chela.y.live' } }, next: 'y_live' },
+        bye,
+      ],
+    },
+    y_left: {
+      text: `For a while she doesn't say anything. "That's two hundred Tolls and a pass," she says. "You'd want to be sure." She holds the lamp up and looks at the flame through the plain glass. "Kask'll put it about that you couldn't find us. You'll have to put up with that." And then: "Eamon'll run you on the handcar. I'll tell him to. I know that it isn't two hundred Tolls."`,
+      again: `"I'll tell Eamon," says Chela.`,
+      options: [{ text: 'Something else.', next: 'yielded' }],
+    },
+    y_brother: {
+      text: `"They put my brother in a stock car," she says. "For the tower. We'd had it mended, and we couldn't pay, so they took Joaquin." She gets up, and takes a key off the nail behind the board, and puts it by your cup. "He's up there now, with eleven more. You'll hear them, if you stand still under it. I'd got as far as opening the car. I hadn't got any further than that. If you can think of anything, I'd be glad."`,
+      again: `The key, by the cup. "Up the ladder," says Chela.`,
+      effects: [{ learn: 'rc_joaquin_known' }, { learn: 'rc_stock_known' }, { learn: 'rc_chela_told' }, { lead: 'l_rc_tower' }, { set: 'rc_tower_leave' }, { quest: 'q_rc_stock', start: true }],
+      options: [{ text: 'Something else.', next: 'yielded' }],
+    },
+    y_live: {
+      text: `"Socorro cuts the loaf in eight. It was six." She fits the wick. "There were the cars, and now there aren't. They pay us for a train that stops, and it doesn't stop. So we'll keep the length, and we'll see." She turns the flame down. "I'm not saying it to make you feel anything. You asked."`,
+      again: `"In eight," says Chela.`,
+      effects: [{ lead: 'l_rc_length' }],
+      options: [{ text: 'Something else.', next: 'yielded' }],
     },
     watch: { text: '"The length. Forty miles of it, every bolt. The tower. The flag." She puts the lamp down. "And the halt, from anybody who thinks a halt nobody stops at is a halt nobody will miss."', again: '"The length, the tower, the flag."', options: [{ text: 'Something else.', next: 'again' }] },
     kettle: {
@@ -107,8 +146,22 @@ export const d_rc_chela: DialogueDef = {
 };
 
 export const d_rc_abe: DialogueDef = {
-  id: 'd_rc_abe', owner: 'npc_rc_03', start: [{ node: 'hi' }],
+  id: 'd_rc_abe', owner: 'npc_rc_03', start: [{ if: yielded({ flag: 'rc_kettle_fight' }, 'npc_rc_03'), node: 'yielded' }, { node: 'hi' }],
   nodes: {
+    yielded: {
+      text: [
+        { if: { flag: 'rc_spared_told' }, text: `Abe has his boots on, and his coat, and a bundle on his knees. "Chela says to stay put," he says. "She says that they'll only find us somewhere colder." He holds on to the bundle. "Did you *have* to tell him?"` },
+        { if: { dead: 'npc_rc_02' }, text: `"She said, 'Put it down, Abe,' and I put it down," says Abe. "She hadn't put *hers* down. I looked round, and she hadn't." He has his hands nearly in the fire. "I go and stand on the platform for the seven o'clock. Somebody's got to."` },
+        { text: `Abe has his hands nearly in the fire. "I'd got you right in front of it," he says, "and I put it down. And then *you* didn't, either." He looks round at you. "I slept, last night. All the way through. I don't think that's right, is it?"` },
+      ],
+      again: 'Abe, and the fire barrel.',
+      options: [
+        { id: 'abe.y.gorse', text: 'What happened to the guard, at Kettle?', if: { not: { knows: 'rc_abe_story' } }, next: 'kettle' },
+        { id: 'abe.y.keep', text: 'It\'s right. Go on sleeping.', if: { all: [{ not: { flag: 'rc_spared_told' } }, { not: { seen: 'abe.y.keep' } }] }, effects: [{ memory: { npc: 'npc_rc_03', tag: 'spared_kindly', valence: 15, strength: 50 } }, A(ASH, 3)], next: 'y_keep' },
+        bye,
+      ],
+    },
+    y_keep: { text: `"All right," says Abe. He seems to be trying it, the way that you'd try a plank. "She's got me on the lamp," he says. "Just the lamp."`, again: `"Just the lamp," says Abe.`, options: [bye] },
     hi: {
       text: 'A boy of nineteen by the fire barrel in his watch orange, a pistol in his belt he keeps touching as if to check it is still there. "I\'m all right," he says, before you have asked him anything. "It\'s fine."',
       again: 'Abe, by the fire barrel, touching the pistol.',
@@ -324,6 +377,8 @@ export const d_rc_tagboard: DialogueDef = {
   nodes: {
     look: {
       text: [
+        { if: { all: [{ flag: 'rc_watch_gone' }, CHELA_SPARED, ABE_SPARED, { not: { flag: 'rc_chela' } }, { not: { flag: 'rc_abe' } }] }, text: 'West Halt\'s watch board. Two of the brass tags are back on their pegs, WH 1 and WH 6, and rubbed clean. The other pegs are bare.' },
+        { if: { all: [{ flag: 'rc_watch_gone' }, { any: [{ all: [CHELA_SPARED, { not: { flag: 'rc_chela' } }] }, { all: [ABE_SPARED, { not: { flag: 'rc_abe' } }] }] }] }, text: 'West Halt\'s watch board. One brass tag is back on its peg, and rubbed clean. The other pegs are bare.' },
         { if: { flag: 'rc_watch_gone' }, text: 'West Halt\'s watch board, its pegs all empty. Somebody has chalked a line through the board, top to bottom.' },
         { if: { knows: 'rc_tag_returned' }, text: 'West Halt\'s watch board: brass tags on pegs, WH 1 to WH 9, every peg full.' },
         { text: 'West Halt\'s watch board: brass tags on pegs, WH 1 to WH 9, one for each of the watch, so the halt knows who is out on the length. The peg for WH 4 is empty, and there is a pale ring on the wood where the tag usually hangs.' },

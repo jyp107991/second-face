@@ -54,7 +54,7 @@ const OPEN_NIGHT: Cond = { not: F('ln_done') };
 interface Muster { id: string; alliances: string[]; cond: Cond; by: number; against?: boolean; news?: string }
 const MUSTER: Muster[] = [
   // for the Choir
-  { id: 'halts', alliances: ['choir'], cond: { all: [{ any: [F('rc_line', 'halts'), F('rc_line', 'shared')] }, { not: F('rc_chela', 'dead') }, { not: F('rc_chela', 'off') }] }, by: 1, news: 'West Halt\'s watch walked south to Openfield for its Long Night' },
+  { id: 'halts', alliances: ['choir'], cond: { all: [{ any: [F('rc_line', 'halts'), F('rc_line', 'shared')] }, { not: { dead: 'npc_rc_02' } }, { not: F('rc_chela', 'off') }] }, by: 1, news: 'West Halt\'s watch walked south to Openfield for its Long Night' },
   { id: 'twelve', alliances: ['choir'], cond: F('rc_stock', 'openfield'), by: 1 },
   { id: 'four', alliances: ['choir'], cond: F('tm_shift', 'joined'), by: 1, news: 'miners from Number Four came down to Openfield for its Long Night' },
   { id: 'shift', alliances: ['choir'], cond: { all: [F('hs_shift', 'won'), F('ks_maren', 'lives')] }, by: 1, news: 'the Shift sent a committee from the Skirts to Openfield' },

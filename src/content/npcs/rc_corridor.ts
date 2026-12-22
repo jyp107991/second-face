@@ -11,8 +11,9 @@ const FW = { team: 'neutral', settlement: 'fourways' } as const;
 const HW = { team: 'neutral', settlement: 'west_halt' } as const;
 const HE = { team: 'neutral', settlement: 'east_halt' } as const;
 const YD = { team: 'neutral', settlement: 'yard_nine' } as const;
-/** West Halt's watch: the halt's own militia. They turn on whoever opens fire on them at Kettle or on the road. */
-const WATCH = { team: 'west_halt', settlement: 'west_halt', hostileIf: { flag: 'rc_kettle_fight' }, courage: 70 } as const;
+/** West Halt's watch: the halt's own militia. They turn on whoever opens fire on them at Kettle or on
+ * the road, until they have given up: whoever did is at home afterwards, and nobody's enemy. */
+const watch = (id: string) => ({ team: 'west_halt', settlement: 'west_halt', courage: 70, hostileIf: { all: [{ flag: 'rc_kettle_fight' }, { not: { out: id } }] } });
 /** The guild's guards on Four Ways' platform. */
 const guild = { team: 'tollmen', settlement: 'fourways', faction: 'tollmen', role: 'guard' as const, hostileIf: { flag: 'rc_fw_fight' }, courage: 60, minor: true };
 
@@ -60,7 +61,7 @@ export const CORRIDOR_NPCS: NpcDef[] = [
   {
     // West Halt's watch captain; the hold-ups at Kettle are hers
     id: 'npc_rc_02', name: 'Chela Ortega', look: { seed: 5102, frame: 'narrow', age: 36, ancestry: 'latin_american', over: { hair: { style: 'elvs_unkempt_french_braid', color: 0x120e0b }, weathering: 0.55, scars: ['chin_nick'] } }, role: 'guard',
-    level: 7, ...WATCH, dialogue: 'd_rc_chela', attrs: { reflex: 8, senses: 7, grit: 7, presence: 7 }, skills: { firearms: 60, stealth: 45, survival: 45, speech: 40 }, tolls: 40,
+    level: 7, ...watch('npc_rc_02'), dialogue: 'd_rc_chela', attrs: { reflex: 8, senses: 7, grit: 7, presence: 7 }, skills: { firearms: 60, stealth: 45, survival: 45, speech: 40 }, tolls: 40,
     equip: ['w_bolt308'], inventory: [['a_308', 12], ['c_water', 1]],
     schedule: [{ from: 6, to: 12, spot: 'chela_platform', activity: 'idle' }, { from: 12, to: 23, spot: 'chela', activity: 'work' }, sleep('chela_sleep', 23, 6)],
     barks: ['Nobody hurt. That was the rule.', 'The through doesn\'t blow for us. We don\'t wave.', 'You want the seven o\'clock, the flag\'s there.'],
@@ -68,7 +69,7 @@ export const CORRIDOR_NPCS: NpcDef[] = [
   {
     // of West Halt's watch; shot the guild's guard at Kettle
     id: 'npc_rc_03', name: 'Abe Mutasa', look: { seed: 5103, frame: 'broad', age: 19, ancestry: 'east_african', over: { hair: { style: 'paint_buzz', color: 0x120e0b }, weathering: 0.3 } }, role: 'guard',
-    level: 4, ...WATCH, courage: 40, dialogue: 'd_rc_abe', attrs: { reflex: 7, brawn: 6 }, skills: { firearms: 40, survival: 30 }, tolls: 3,
+    level: 4, ...watch('npc_rc_03'), courage: 40, dialogue: 'd_rc_abe', attrs: { reflex: 7, brawn: 6 }, skills: { firearms: 40, survival: 30 }, tolls: 3,
     equip: ['w_pistol9'], inventory: [['a_9mm', 8]],
     schedule: [{ from: 7, to: 20, spot: 'abe_sit', activity: 'idle' }, sleep('abe', 20, 7)],
     barks: ['I\'m all right.', 'He fired first. Didn\'t he? He fired first.', 'I don\'t sleep much. It\'s fine.'],
@@ -100,8 +101,8 @@ export const CORRIDOR_NPCS: NpcDef[] = [
     barks: ['Somebody had to go. I\'m the one who could.', 'Chela shouldn\'t have. Don\'t tell her I said that.', 'The tank\'s fixed now. That\'s something.'],
   },
   // West Halt's watch at Kettle by night (the run) and on the road
-  { id: 'npc_rc_g3', name: 'Watch', look: { seed: 5123, frame: 'broad', age: 41, ancestry: 'north_european', over: { hair: { style: 'cut_crop', color: 0x46301f }, facialHair: 'stubble_heavy' } }, ...WATCH, role: 'guard', minor: true, level: 4, dialogue: 'd_rc_kettle_night', equip: ['w_pump'], inventory: [['a_12ga', 6]], barks: ['Quiet.', 'Lamp down.'] },
-  { id: 'npc_rc_g4', name: 'Watch', look: { seed: 5124, frame: 'narrow', age: 28, ancestry: 'mediterranean', over: { hair: { style: 'ponytail01', color: 0x2b1d14 } } }, ...WATCH, role: 'guard', minor: true, level: 4, dialogue: 'd_rc_kettle_night', equip: ['w_revolver38'], inventory: [['a_38', 6]], barks: ['Handcar\'s ready.', 'Nobody hurt.'] },
+  { id: 'npc_rc_g3', name: 'Watch', look: { seed: 5123, frame: 'broad', age: 41, ancestry: 'north_european', over: { hair: { style: 'cut_crop', color: 0x46301f }, facialHair: 'stubble_heavy' } }, ...watch('npc_rc_g3'), role: 'guard', minor: true, level: 4, dialogue: 'd_rc_kettle_night', equip: ['w_pump'], inventory: [['a_12ga', 6]], barks: ['Quiet.', 'Lamp down.'] },
+  { id: 'npc_rc_g4', name: 'Watch', look: { seed: 5124, frame: 'narrow', age: 28, ancestry: 'mediterranean', over: { hair: { style: 'ponytail01', color: 0x2b1d14 } } }, ...watch('npc_rc_g4'), role: 'guard', minor: true, level: 4, dialogue: 'd_rc_kettle_night', equip: ['w_revolver38'], inventory: [['a_38', 6]], barks: ['Handcar\'s ready.', 'Nobody hurt.'] },
 
   // ---------------------------------------------------------------- East Halt
   {

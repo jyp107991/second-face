@@ -1,6 +1,6 @@
 import type { DialogueDef } from '../../engine/dialogue/dialogue';
 import type { Cond, Effect } from '../../engine/world/logic';
-import { A, ASH, BANDITS, IN, ILYA, KES, KETTLE_OPEN, NIGHT, NINE, ODILE, TAMSIN, TOLLS, WREN, bye, leave } from './rc_line';
+import { ABE_SPARED, CHELA_SPARED, A, ASH, BANDITS, IN, ILYA, KES, KETTLE_OPEN, NIGHT, NINE, ODILE, TAMSIN, TOLLS, WREN, bye, leave } from './rc_line';
 import { payFirst } from './first';
 
 /**
@@ -41,6 +41,11 @@ const PAID: Effect[] = [
   { decision: { id: 'rc_bandits', text: 'I took the stationmaster\'s hundred and twenty and a pass, and said nothing about Kettle. The hold-ups go on; the guild has put a levy on every fare.' } },
   { news: { tag: 'rc_levy', text: 'the guild has put a Kettle levy on every fare on the Line; the hold-ups go on', valence: -1, size: 5, at: 'fourways' } },
 ];
+/** The bounty for the band that was broken at Kettle; and whether any of them lived to go home. */
+const BOUNTY: Effect[] = [{ set: 'rc_bounty_paid' }, { give: 'tolls', count: 200 }, { give: 'k_rc_pass' }, { xp: 100 }];
+const SOME_SPARED: Cond = { any: [CHELA_SPARED, ABE_SPARED] };
+/** (nobody pays for a fight that was run from: the two of them have to be out of it) */
+const CLAIM_OPEN: Cond = { all: [BANDITS('ambush'), { out: 'npc_rc_02' }, { out: 'npc_rc_03' }, { not: { flag: 'rc_bounty_paid' } }, { not: { flag: 'rc_bounty_left' } }] };
 /** Abe Mutasa's ends under Brodsky's law. */
 const ABE = (v: string, text: string, extra: Effect[] = []): Effect[] => [{ set: 'rc_abe', value: v }, ...extra, { decision: { id: 'rc_abe', text } }];
 
@@ -52,7 +57,7 @@ export const d_rc_brodsky: DialogueDef = {
   id: 'd_rc_brodsky', owner: 'npc_rc_01',
   start: [
     { if: ABE_OPEN, node: 'sentenced' },
-    { if: { all: [OUTCOME_SETTLED, { not: { flag: 'rc_abe' } }, { not: { flag: 'rc_abe_sentenced' } }, { not: { flag: 'rc_chela', eq: 'dead' } }] }, node: 'sentence' },
+    { if: { all: [OUTCOME_SETTLED, { not: { flag: 'rc_abe' } }, { not: { flag: 'rc_abe_sentenced' } }] }, node: 'sentence' },
     { if: { flag: 'rc_brodsky_met' }, node: 'again' },
     { node: 'intro' },
   ],
@@ -237,7 +242,8 @@ export const d_rc_kask: DialogueDef = {
         { id: 'kask.bounty', text: 'I\'ll take your bounty.', if: { all: [KETTLE_OPEN, { not: { flag: 'rc_bounty_taken' } }, { seen: 'kask.reward' }] }, effects: [{ set: 'rc_bounty_taken' }, { set: 'rc_kettle_run' }, { learn: 'loc_lm_rc_kettle' }], next: 'bounty' },
         { id: 'kask.expose', text: 'The band at Kettle is West Halt\'s own watch, on the stationmaster\'s release.', if: { all: [{ knows: 'rc_watch_known' }, KETTLE_OPEN] }, next: 'proof' },
         { id: 'kask.deal', text: 'Pay the halts for the trains that don\'t stop, and Kettle goes quiet.', if: { all: [{ flag: 'rc_deal_open' }, KETTLE_OPEN, { not: { flag: 'rc_deal_failed' } }] }, next: 'deal' },
-        { id: 'kask.claim', text: 'Kettle is done. West Halt\'s watch is broken.', if: { all: [BANDITS('ambush'), { not: { flag: 'rc_bounty_paid' } }] }, effects: [{ set: 'rc_bounty_paid' }, { give: 'tolls', count: 200 }, { give: 'k_rc_pass' }, { xp: 100 }], next: 'claimed' },
+        { id: 'kask.claim', text: 'Kettle is done. West Halt\'s watch is broken.', if: { all: [CLAIM_OPEN, { not: SOME_SPARED }] }, effects: BOUNTY, next: 'claimed' },
+        { id: 'kask.claim.some', text: 'Kettle is done. The band is broken.', if: { all: [CLAIM_OPEN, SOME_SPARED] }, next: 'claim_who' },
         { id: 'kask.abe', text: 'The one who shot Gorse is in Four Ways\' watch house: Abe Mutasa, of West Halt.', if: ABE_OPEN, effects: [{ set: 'rc_abe', value: 'guild' }, { give: 'tolls', count: 100 }, A(ASH, -15), A(TAMSIN, -10), A(WREN, -10), { decision: { id: 'rc_abe', text: 'I gave Abe Mutasa to the guild for a hundred Tolls. The guild hanged him at Kettle for Hamish Gorse.' } }], next: 'abe' },
         bye,
       ],
@@ -301,6 +307,24 @@ export const d_rc_kask: DialogueDef = {
       effects: [{ set: 'rc_deal_failed' }],
       options: [{ text: 'Something else.', next: 'again' }],
     },
+    claim_who: {
+      text: '"Broken." He uncaps the pen. "Whose band was it, and how many of them walked away? I have to write something."',
+      again: 'Kask, with the pen uncapped.',
+      options: [
+        { id: 'kask.claim.told', text: 'West Halt\'s watch. Whoever gave up went home.', effects: [
+          ...BOUNTY, { set: 'rc_spared_told' }, A(ASH, -10), A(TAMSIN, -10), A(WREN, -10), { memory: { npc: 'npc_rc_02', tag: 'told_kask', valence: -60, strength: 90 } },
+          { decision: { id: 'rc_bounty', text: 'I took the guild\'s two hundred for Kettle, and told its factor that whoever had given up there was home at West Halt.' } },
+        ], next: 'claim_told' },
+        { id: 'kask.claim.hide', text: 'Nobody walked away, and nobody told me their name.', if: { not: { flag: 'rc_claim_doubted' } }, check: { skill: 'speech', dc: 40, mods: [{ if: { item: 'k_rc_tag' }, dc: -15, why: 'a watchman\'s brass tag, put down on his desk' }, { if: IN(ILYA), dc: -5, why: 'Ilya nods, once, and people believe Ilya' }] }, effects: [
+          ...BOUNTY, { set: 'rc_spared_hidden' }, A(WREN, 5),
+          { decision: { id: 'rc_bounty', text: 'I took the guild\'s two hundred for Kettle, and told its factor that nobody had walked away from it. Somebody had.' } },
+        ], next: 'claim_hidden', fail: 'claim_doubt' },
+        { text: 'I\'ll come back.', next: 'again' },
+      ],
+    },
+    claim_told: { text: '"Went home." He writes it. "West Halt." He writes that, too, and looks at it, and counts out two hundred and a pass. "My riders go west at dawn. It was a guild guard. You will understand that I cannot leave it at *went home*."', again: '"My riders go west at dawn."', options: [{ text: 'Something else.', next: 'again' }] },
+    claim_hidden: { text: '"Nobody." He writes it down, and draws a line under it, and seems glad of the line. Two hundred, counted, and a pass. "Then I need not send anybody anywhere," says Kask. "That is worth something by itself."', again: '"I need not send anybody anywhere."', options: [{ text: 'Something else.', next: 'again' }] },
+    claim_doubt: { text: 'He caps the pen. "My clerk was at West Halt yesterday, over the tank," he says. "He was given a cup of water. He says that there was somebody on watch." He waits. "I pay for what I can write down."', again: '"I pay for what I can write down."', effects: [{ set: 'rc_claim_doubted' }], options: [{ text: 'Something else.', next: 'again' }] },
     claimed: { text: 'He counts out two hundred and writes a pass without looking up. "The guild pays its debts." A pause. "West Halt\'s keeper came to ask where her niece was. I told her Kettle. It seemed the least I could do."', again: '"The guild pays its debts."', options: [{ text: 'Something else.', next: 'again' }] },
     abe: { text: 'A hundred, counted, and two riders sent across the platform before you have put it away. "The guild thanks you," Kask says. By the evening the boy has been taken to Kettle on the guild\'s handcar, and by the morning there is a rope on the signal post there.', again: '"The guild thanks you."', options: [{ text: 'Something else.', next: 'again' }] },
   },
@@ -605,7 +629,7 @@ export const d_rc_chela_off: DialogueDef = {
   id: 'd_rc_chela_off', owner: 'npc_rc_02', start: [{ node: 'stocks' }],
   nodes: {
     stocks: {
-      text: 'Chela Ortega at the platform\'s end, where the four rules are, let out of the stocks to stand a while, with her braid cut off and her boots taken. She looks at you and keeps looking. "They hanged Abe at Kettle at dawn," she says. "On the signal post. Kask watched. I\'m to go west on the next seven o\'clock in what I stand in, which isn\'t much." She looks at your boots. "You came in on your own feet. Remember that."',
+      text: [{ if: { dead: 'npc_rc_03' }, text: 'Chela Ortega at the platform\'s end, where the four rules are, let out of the stocks to stand a while, with her braid cut off and her boots taken. She looks at you and keeps looking. "They wanted Abe for the signal post," she says. "I said that he was buried, and they went and looked. I\'m to go west on the next seven o\'clock in what I stand in." She looks at your boots. "You came in on your own feet. Remember that."' }, { text: 'Chela Ortega at the platform\'s end, where the four rules are, let out of the stocks to stand a while, with her braid cut off and her boots taken. She looks at you and keeps looking. "They hanged Abe at Kettle at dawn," she says. "On the signal post. Kask watched. I\'m to go west on the next seven o\'clock in what I stand in, which isn\'t much." She looks at your boots. "You came in on your own feet. Remember that."' }],
       again: 'Chela, by the stocks, looking at you.',
       effects: [{ set: 'rc_chela', value: 'off' }, { memory: { npc: 'npc_rc_02', tag: 'exposed_her', valence: -60, strength: 90 } }],
       interject: [{ companion: WREN, text: 'Wren goes to the stocks with her water bottle and holds it to Chela\'s mouth without a word, and Chela drinks, and neither of them looks at you.', effects: [A(WREN, -5)] }],
