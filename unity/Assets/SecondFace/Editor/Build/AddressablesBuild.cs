@@ -26,6 +26,7 @@ namespace SecondFace.EditorTools
             ("kits-frontier", "Assets/SecondFace/Kits/Frontier", "kit"),
             ("kits-trees", "Assets/SecondFace/Kits/Trees", "tree"),
             ("kits-furnish", "Assets/SecondFace/Kits/Furnish", "kit"),
+            ("kits-regions", "Assets/SecondFace/Kits/Regions", "kit"),
             ("nature", "Assets/SecondFace/Models/Nature", "nature"),
         };
 

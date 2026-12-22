@@ -255,14 +255,16 @@ namespace SecondFace.Game.Sound
                     WeatherKind.Clear => 0, _ => 1,
                 };
             }
-            var here = Walkabout == null ? null : Walkabout.Telling ? Walkabout.Closing.Place : Walkabout.Here();
-            if (here != null && here.Contains(at.x, at.z, 12f))
+            var telling = Walkabout != null && Walkabout.Telling;
+            var here = Walkabout == null ? null : telling ? Walkabout.Closing.Place : Walkabout.Here();
+            var cell = !telling && !string.IsNullOrEmpty(Walkabout?.Game?.MapId) ? Walkabout.Game.MapId : null;
+            if (here != null && (cell != null || here.Contains(at.x, at.z, 12f)))
             {
                 e.Map = string.IsNullOrEmpty(here.Map) ? here.Id : here.Map;
                 var room = Room(here.Id);
                 e.Inside = room != null;
-                // under the ground is a place of its own (a shelter beneath its mouth)
-                if (room != null && room.Underground && Below(here.Id) is { } below) e.Map = below;
+                // a room, a storey, what lies under the ground is a place of its own (a shelter beneath its mouth)
+                if (cell != null) e.Map = cell;
                 if (Registry.Maps.TryGetValue(e.Map, out var map)) { e.Settlement = map.Settlement; e.Inside |= map.Interior == true; }
                 e.Company = e.Inside && Walkabout.People != null && Near(Walkabout.People.StandingPeople, 7f) >= 4;
             }
@@ -273,21 +275,6 @@ namespace SecondFace.Game.Sound
         {
             var go = Stage.Streamer != null && Stage.Streamer.PlaceSpawner != null ? Stage.Streamer.PlaceSpawner.Instance(place) : null;
             return go != null && go.TryGetComponent<PlaceInteriors>(out var i) ? i.Inside : null;
-        }
-
-        /// <summary>The map under a place's ground (its markers carry the map they come from).</summary>
-        private string Below(string place)
-        {
-            var go = Stage.Streamer.PlaceSpawner.Instance(place);
-            var y = _ears.position.y - 1.6f;
-            string best = null; var d = float.MaxValue;
-            foreach (var m in go.GetComponentsInChildren<PlaceMarker>())
-            {
-                if (string.IsNullOrEmpty(m.Map) || Mathf.Abs(m.transform.position.y - y) > 2.5f) continue;
-                var to = (m.transform.position - _ears.position).sqrMagnitude;
-                if (to < d) { d = to; best = m.Map; }
-            }
-            return best;
         }
 
         private int Near(IEnumerable<Townsperson> people, float within)

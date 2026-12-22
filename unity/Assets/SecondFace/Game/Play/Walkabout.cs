@@ -93,6 +93,10 @@ namespace SecondFace.Game.Play
         /// <summary>Fights (P6.4) and the maps' area triggers (P7), made with the walker.</summary>
         public Combat Combat { get; private set; }
         public Triggers Triggers { get; private set; }
+        /// <summary>The ways between the maps a place holds.</summary>
+        public Exits Exits { get; private set; }
+        /// <summary>A line for the HUD.</summary>
+        public void Say(string line) => Said?.Invoke(line);
         /// <summary>The player lost a fight.</summary>
         public event System.Action Defeated;
         /// <summary>A conversation, a trade, a table (Dust, the surgeon's), a fight or a move to another place is under way:
@@ -333,6 +337,7 @@ namespace SecondFace.Game.Play
                 Combat.Starting += () => Milestone?.Invoke();
             }
             if (Triggers == null) { Triggers = gameObject.AddComponent<Triggers>(); Triggers.Walkabout = this; }
+            if (Exits == null) { Exits = gameObject.AddComponent<Exits>(); Exits.Walkabout = this; }
             if (Pad == null)
             {
                 Pad = gameObject.AddComponent<PadInput>();
@@ -399,6 +404,7 @@ namespace SecondFace.Game.Play
         {
             var layout = Stage?.World?.Layout;
             if (layout == null || string.IsNullOrEmpty(map)) return null;
+            if (PlaceCells.For(map) is { } cell) return cell.Place;   // (an interior, a storey, what lies under the ground)
             foreach (var p in layout.Places.Values) if (p.Map == map) return p.Id;
             return layout.Places.ContainsKey(map) ? map : null;
         }
@@ -418,7 +424,8 @@ namespace SecondFace.Game.Play
             ClockToGame();
             Game.Minutes += order.Minutes;
             if (Stage.Clock != null) { Stage.Clock.Minutes = Game.Minutes; if (Stage.Sky != null) Stage.Sky.Apply(); }
-            Game.LocationId = target.Place;
+            // (the map is walked on, and known to have been, from now: what waits for either need not wait for the landing)
+            if (Core.World.Here.Enter(Game, target.Place, target.Map.Id) | Discoveries.Visit(Game, Quests, target.Map.Id)) Quests.Update();
             Game.Spot = null;
             _arriving = target;
             LastMove = target;
@@ -584,8 +591,8 @@ namespace SecondFace.Game.Play
             if (!force && Indoors() && !NearFire()) { Said?.Invoke(Strings.Get("camp.not_here")); return null; }
             var at = WorldOrigin.ToWorld(Walker.transform.position);   // (the world's own: the places, the biomes, the snares)
             var place = Here();
-            var inPlace = place != null && place.Contains(at.x, at.z);
-            var mapId = inPlace ? (string.IsNullOrEmpty(place.Map) ? place.Id : place.Map) : null;
+            var inPlace = place != null && (place.Contains(at.x, at.z) || !string.IsNullOrEmpty(Game.MapId));
+            var mapId = inPlace ? Core.World.Here.Map(Game) : null;
             var map = mapId != null && Registry.Maps.TryGetValue(mapId, out var md) ? md : null;
             var world = Stage != null ? Stage.World : null;
             var biome = "";
@@ -678,12 +685,27 @@ namespace SecondFace.Game.Play
             return best;
         }
 
+        /// <summary>The cell a point of the world is in (an interior, a storey or what lies under the ground, standing clear of
+        /// its place), or null.</summary>
+        private PlaceCells.Cell Cell(Vector3 at)
+        {
+            foreach (var place in Stage.World.Layout.Places.Values)
+            {
+                if (place.Centre == null || !PlaceCells.Of(place.Id).Any()) continue;
+                var c = Stage.World.PlaceCentreWorld(place.Id);
+                var map = PlaceCells.CellAt(place.Id, at.x - c.x, at.y - c.y, at.z - c.z, id => Registry.Maps.TryGetValue(id, out var m) ? m : null);
+                if (map != null) return PlaceCells.For(map);
+            }
+            return null;
+        }
+
         /// <summary>The place the walker is nearest (null before they are set down, or with no world laid out).</summary>
         public PlaceInfo Here()
         {
             var layout = Stage != null && Stage.World != null ? Stage.World.Layout : null;
             if (layout == null || Walker == null) return null;
             var at = WorldOrigin.ToWorld(Walker.transform.position);
+            if (Cell(at) is { } cell) return layout.Places[cell.Place];
             PlaceInfo best = null;
             var d2 = float.MaxValue;
             foreach (var p in layout.Places.Values)
@@ -1560,14 +1582,14 @@ namespace SecondFace.Game.Play
                 Core.Quest.Ruins.Leave(Game, _ruin);
                 _ruin = null;
             }
+            var cell = Cell(at);
             foreach (var p in layout.Places.Values)
             {
-                if (p.Centre == null || p.Size == null || !p.Contains(at.x, at.z, 4f)) continue;
+                if (p.Centre == null || p.Size == null || !(cell != null ? cell.Place == p.Id : p.Contains(at.x, at.z, 4f))) continue;
                 if (Core.Quest.Ruins.Site(p.Id) != null) _ruin = p.Id;
-                var changed = false;
-                if (Game.LocationId != p.Id) { Game.LocationId = p.Id; changed = true; }
+                var changed = Core.World.Here.Enter(Game, p.Id, cell?.Map);
                 if (!Game.World.KnownLocations.Contains(p.Id)) { Game.World.KnownLocations.Add(p.Id); changed = true; }
-                changed |= Discoveries.Visit(Game, Quests, p.Map, p.Id);
+                changed |= cell != null ? Discoveries.Visit(Game, Quests, cell.Map) : Discoveries.Visit(Game, Quests, p.Map, p.Id);
                 if (changed) { Quests.Update(); Party?.Sync(); People?.Refresh(); }
                 return;
             }

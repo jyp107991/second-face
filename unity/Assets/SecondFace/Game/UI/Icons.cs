@@ -9,7 +9,7 @@ namespace SecondFace.Game.UI
     /// </summary>
     public static class Icons
     {
-        public static readonly string[] Names = { "notebook", "map", "pack", "talk", "look", "take", "use", "steal", "give", "attack", "trade", "menu", "open", "camp", "sit", "sneak", "eye", "heal", "reload", "end_turn", "aim_head", "aim_legs", "burst",
+        public static readonly string[] Names = { "notebook", "map", "pack", "talk", "look", "take", "use", "steal", "give", "attack", "trade", "menu", "open", "go", "camp", "sit", "sneak", "eye", "heal", "reload", "end_turn", "aim_head", "aim_legs", "burst",
             // the fight's (COMBAT.md B4–B10): actions, marks over fighters, statuses
             "overwatch", "cover_fire", "suppress", "throw", "stance", "stand", "crouch", "prone", "swap", "undo", "take_prisoner", "demand", "heal_ally",
             "shield_half", "shield_full", "flanked", "intent", "caught", "surprised", "watching",
@@ -55,6 +55,13 @@ namespace SecondFace.Game.UI
                     p.ClosePath();
                     p.MoveTo(P(0.16f, 0.66f)); p.LineTo(P(0.84f, 0.66f));   // a board across
                     p.MoveTo(P(0.16f, 0.46f)); p.LineTo(P(0.30f, 0.16f)); p.LineTo(P(0.92f, 0.28f)); p.LineTo(P(0.84f, 0.46f));   // the lid
+                    p.Stroke();
+                    break;
+                case "go":   // a doorway, an arrow through it
+                    p.BeginPath();
+                    p.MoveTo(P(0.44f, 0.88f)); p.LineTo(P(0.44f, 0.14f)); p.LineTo(P(0.84f, 0.14f)); p.LineTo(P(0.84f, 0.88f));
+                    p.MoveTo(P(0.12f, 0.54f)); p.LineTo(P(0.66f, 0.54f));
+                    p.MoveTo(P(0.54f, 0.42f)); p.LineTo(P(0.67f, 0.54f)); p.LineTo(P(0.54f, 0.66f));
                     p.Stroke();
                     break;
                 case "sit":   // a chair seen from the side

@@ -122,6 +122,23 @@ namespace SecondFace.Core.World
         public static float Linear(float c) => c <= 0.04045f ? c / 12.92f : (float)Math.Pow((c + 0.055) / 1.055, 2.4);
         public static Rgb Linear(Rgb c) => new(Linear(c.R), Linear(c.G), Linear(c.B));
 
+        /// <summary>Under the ground, at any hour and in any weather: a little light down the shafts, the rest from the lamps that
+        /// burn there (the night's: the city's windows and signs are lit). <paramref name="lit"/> 0..1: how well lit the rooms are,
+        /// a shelter's or a mine's at 0, a clinic's at 1.</summary>
+        public static SkyLook Below(float lit)
+        {
+            Rgb L(int dim, int bright) => Rgb.Lerp(Linear(H(dim)), Linear(H(bright)), lit);
+            var dark = Linear(H(0x0c0d10));
+            var (x, y, z) = Direction(70f, 215f);
+            return new SkyLook
+            {
+                LightX = x, LightY = y, LightZ = z, LightColour = L(0xb4c0cc, 0xf4f2ec), LightIntensity = 0.35f + 0.55f * lit, ShadowStrength = 0.6f,
+                SunX = 0f, SunY = -1f, SunZ = 0f, Zenith = dark, Horizon = dark, Ground = dark, SunGlow = new Rgb(0, 0, 0), CloudColour = dark,
+                AmbientSky = L(0x666a72, 0xb4bcc6), AmbientEquator = L(0x5a554f, 0xb0aca4), AmbientGround = L(0x2b2722, 0x5c5852),
+                Fog = L(0x15161a, 0x2a2c30), FogDensity = 0.0008f,
+            };
+        }
+
         /// <summary>The look at an hour (0..24) in a weather. Colours come back linear.</summary>
         public static SkyLook At(double hour, WeatherKind weather)
         {

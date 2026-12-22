@@ -111,6 +111,8 @@ verb.steal	Steal
 verb.give	Give
 verb.attack	Attack
 verb.open	Open
+verb.go	Go through
+way.shut	It is shut.
 loot.take_all	Take all
 loot.steal_all	Steal all
 loot.whose	{0}'s

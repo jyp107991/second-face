@@ -153,6 +153,26 @@ namespace SecondFace.EditorTools
             PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.Android, false);
             if (string.IsNullOrEmpty(PlayerSettings.GetApplicationIdentifier(NamedBuildTarget.Android)) || PlayerSettings.GetApplicationIdentifier(NamedBuildTarget.Android).StartsWith("com.DefaultCompany"))
                 PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, "com.secondface.game");
+            EnsureIcons();
+        }
+
+        /// <summary>The app's icon (tools/unity/icon draws it): one picture everywhere, and Android's own two layers, which each
+        /// phone's launcher cuts to its own shape.</summary>
+        private static void EnsureIcons()
+        {
+            const string dir = "Assets/SecondFace/UI/AppIcon";
+            var whole = AssetDatabase.LoadAssetAtPath<Texture2D>(dir + "/icon.png");
+            var back = AssetDatabase.LoadAssetAtPath<Texture2D>(dir + "/icon_back.png");
+            var front = AssetDatabase.LoadAssetAtPath<Texture2D>(dir + "/icon_front.png");
+            if (whole == null || back == null || front == null) { Debug.LogWarning($"Second Face: no icon in {dir}"); return; }
+            PlayerSettings.SetIcons(NamedBuildTarget.Unknown, new[] { whole }, IconKind.Any);
+            foreach (var kind in PlayerSettings.GetSupportedIconKinds(NamedBuildTarget.Android))
+            {
+                var icons = PlayerSettings.GetPlatformIcons(NamedBuildTarget.Android, kind);
+                foreach (var i in icons)
+                    if (i.minLayerCount >= 2) i.SetTextures(back, front); else i.SetTextures(whole);
+                PlayerSettings.SetPlatformIcons(NamedBuildTarget.Android, kind, icons);
+            }
         }
 
         private static void EnsureBootScene()

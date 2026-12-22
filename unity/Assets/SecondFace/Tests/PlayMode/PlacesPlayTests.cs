@@ -1,0 +1,412 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using NUnit.Framework;
+using SecondFace.Core.Content;
+using SecondFace.Core.Scene;
+using SecondFace.Core.World;
+using SecondFace.Game;
+using SecondFace.Game.Play;
+using SecondFace.Game.UI;
+using SecondFace.Game.World;
+using Unity.Profiling;
+using UnityEngine;
+using UnityEngine.AI;
+using UnityEngine.Rendering;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+using UnityEngine.UIElements;
+#if UNITY_EDITOR
+using UnityEditor;
+#endif
+using Object = UnityEngine.Object;
+
+namespace SecondFace.Tests
+{
+    /// <summary>
+    /// Every place of the story and every map it holds (Core <see cref="PlaceWorks.Ids"/>, <see cref="PlaceCells"/>), and the
+    /// ruins, as they were built (Second Face/Build places) and stand in the streamed world: each map's spawns are on the game's
+    /// NavMesh and everything the story puts on it is walked to, what the map says it is (<see cref="PlaceCells.MapAt"/>), and
+    /// what lies under the ground takes the surface away. Each is captured by the game's own camera (28°, over the arrival and
+    /// over the middle of its life as far back as the rig goes) at noon and at night (`place_&lt;map&gt;_&lt;view&gt;_&lt;hour&gt;.jpg`),
+    /// and measured into `places.csv` beside the captures: draws, batches and triangles of the view, the walkable area, the
+    /// prefab's size and the seconds it took to build (built.json). SF_PLACES_SHOTS narrows it to the places it names.
+    ///
+    /// And the ways between a place's maps, in the game itself: walking into one goes to the map it leads to, once.
+    /// </summary>
+    public class PlacesPlayTests : IPrebuildSetup
+    {
+        /// <summary>What the tour stands on, in one launch: the ground, the sky, what grows, the places that changed,
+        /// what the game reads of the world and its words.</summary>
+        public void Setup()
+        {
+#if UNITY_EDITOR
+            EditorApplication.ExecuteMenuItem("Second Face/Build terrain layers");
+            EditorApplication.ExecuteMenuItem("Second Face/Build sky assets");
+            EditorApplication.ExecuteMenuItem("Second Face/Build scatter catalog");
+            EditorApplication.ExecuteMenuItem("Second Face/Build detail meshes");
+            EditorApplication.ExecuteMenuItem("Second Face/Build places");
+            EditorApplication.ExecuteMenuItem("Second Face/Build world assets");
+            EditorApplication.ExecuteMenuItem("Second Face/Build localization");
+#endif
+        }
+
+        /// <summary>What cannot be reached on purpose (a cage; as Core's own walk has it).</summary>
+        private static readonly HashSet<string> Shut = new() { "overpass spot cage", "overpass npc npc_sh_07", "wheel spot ring_b_sit" };
+
+        [UnitySetUp]
+        public IEnumerator Clean() => BootTests.Clear();
+
+        [UnityTearDown]
+        public IEnumerator TearDown()
+        {
+            foreach (var w in Object.FindObjectsByType<WorldNav>(FindObjectsSortMode.None)) Object.Destroy(w.gameObject);
+            yield return BootTests.Clear();
+        }
+
+        [UnityTest, Timeout(14400000)]
+        public IEnumerator EveryPlaceOfTheStoryStandsAndIsCaptured() => Tour(false);
+
+        [UnityTest, Timeout(7200000)]
+        public IEnumerator EveryRuinStandsAndIsCaptured() => Tour(true);
+
+        private static IEnumerator Tour(bool ruins)
+        {
+#if UNITY_EDITOR
+            var layers = AssetDatabase.LoadAssetAtPath<BiomeLayerSet>("Assets/SecondFace/Terrain/BiomeLayers.asset");
+            var profile = AssetDatabase.LoadAssetAtPath<SkyProfile>("Assets/SecondFace/Sky/SkyProfile.asset");
+            var catalog = AssetDatabase.LoadAssetAtPath<ScatterCatalog>("Assets/SecondFace/World/ScatterCatalog.asset");
+            var details = AssetDatabase.LoadAssetAtPath<DetailSet>("Assets/SecondFace/World/DetailSet.asset");
+            var places = AssetDatabase.LoadAssetAtPath<PlaceSet>("Assets/SecondFace/World/PlaceSet.asset");
+            const string manifest = "Assets/SecondFace/Prefabs/places/built.json";
+            var built = File.Exists(manifest) ? Newtonsoft.Json.Linq.JObject.Parse(File.ReadAllText(manifest)) : new Newtonsoft.Json.Linq.JObject();
+#else
+            BiomeLayerSet layers = null; SkyProfile profile = null; ScatterCatalog catalog = null; DetailSet details = null; PlaceSet places = null;
+            var built = new Newtonsoft.Json.Linq.JObject();
+#endif
+            Assert.That(places, Is.Not.Null, "the place set (Second Face/Build places)");
+            var world = new GameObject("World").AddComponent<WorldService>();
+            yield return world.Load();
+            Assert.That(world.Ready, Is.True, world.Error);
+            yield return ContentLoaded();
+            var streamer = new GameObject("Streamer").AddComponent<WorldStreamer>();
+            streamer.World = world; streamer.Layers = layers; streamer.Catalog = catalog; streamer.Details = details; streamer.Places = places;
+            yield return streamer.Prewarm();
+            var skyGo = new GameObject("Sky");
+            var clock = skyGo.AddComponent<TimeService>(); clock.Paused = true; clock.SetHour(13);
+            var sky = skyGo.AddComponent<SkyController>();
+            sky.Clock = clock; sky.World = world; sky.Profile = profile; sky.Force = WeatherKind.Clear;
+            var cam = new GameObject("Main Camera").AddComponent<Camera>();
+            cam.tag = "MainCamera"; cam.fieldOfView = 28f; cam.nearClipPlane = 0.3f; cam.farClipPlane = 3000f;
+            cam.clearFlags = CameraClearFlags.Skybox;
+            var nav = new GameObject("WorldNav").AddComponent<WorldNav>();
+            var middle = new GameObject("NavCentre").transform;
+
+            var only = (Environment.GetEnvironmentVariable("SF_PLACES_SHOTS") ?? "").Split(new[] { ',', ' ' }, StringSplitOptions.RemoveEmptyEntries);
+            var ids = (ruins ? PlaceWorks.Ruins(world.Layout) : PlaceWorks.Ids).Where(id => only.Length == 0 || only.Contains(id)).ToList();
+            if (ids.Count == 0) { Assert.Ignore("none of the places asked for is in this set"); yield break; }
+            var wrong = new List<string>();
+            using var draws = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Draw Calls Count");
+            using var batches = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Batches Count");
+            using var passes = ProfilerRecorder.StartNew(ProfilerCategory.Render, "SetPass Calls Count");
+            using var tris = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Triangles Count");
+            var csv = Path.Combine(ScreenshotTests.OutDir(), ruins ? "places_ruins.csv" : "places.csv");
+            File.WriteAllText(csv, "place,map,kind,view,hour,draws,batches,setpass,triangles,seen_renderers,seen_submeshes,seen_triangles,seen_lights,nav_m2,nav_s,markers,unreached,prefab_mb,prefab_triangles,prefab_renderers,build_s\n");
+
+            foreach (var id in ids)
+            {
+                if (places.AddressOf(id) == null) { wrong.Add($"{id}: not in the place set"); continue; }
+                var info = world.Layout.Places[id];
+                var centre = world.PlaceCentre(id);
+                world.Focus = centre;
+                var t0 = Time.realtimeSinceStartup;
+                while (Time.realtimeSinceStartup - t0 < 240f && !(Ground(streamer, centre, info.Size) && streamer.PlaceSpawner != null && streamer.PlaceSpawner.IsShown(id) && streamer.Spawner != null && streamer.Spawner.Idle)) yield return null;
+                var place = streamer.PlaceSpawner?.Instance(id);
+                if (place == null) { wrong.Add($"{id}: did not come in"); continue; }
+                var interiors = place.GetComponent<PlaceInteriors>();
+                var made = built[id];
+                var maps = new List<(string Map, string Kind, Vector3 At, bool Below)> { (info.Map, "surface", Vector3.zero, false) };
+                maps.AddRange(PlaceCells.Of(id).Select(c => (c.Map, c.Kind.ToString().ToLowerInvariant(), new Vector3(c.X, c.Y, c.Z), c.Below)));
+                foreach (var (mapId, kind, at, below) in maps)
+                {
+                    var map = Registry.Maps[mapId];
+                    var origin = place.transform.position + at;
+                    var markers = place.GetComponentsInChildren<PlaceMarker>().Where(m => m.Map == mapId).ToList();
+                    var spawns = markers.Where(m => m.Kind == "spawn").ToList();
+                    if (markers.Count == 0) { wrong.Add($"{mapId}: nothing of it stands in {id}"); continue; }
+                    var arrive = (spawns.FirstOrDefault(m => m.Id == "start") ?? spawns.FirstOrDefault() ?? markers[0]).transform.position;
+                    // the NavMesh as the game builds it, over the map
+                    world.Focus = arrive;
+                    for (var i = 0; i < 3; i++) yield return null;
+                    var (w, d) = PlaceCells.Size(map);
+                    nav.Size = Mathf.Max(w, d) + 24f; nav.Margin = 0f;
+                    middle.position = origin;
+                    var n0 = Time.realtimeSinceStartup;
+                    var before = nav.Builds;
+                    if (nav.Target == null) nav.Target = middle; else nav.Rebuild(origin);
+                    while (nav.Builds == before && Time.realtimeSinceStartup - n0 < 180f) yield return null;
+                    var navS = Time.realtimeSinceStartup - n0;
+                    var area = Area(origin, w, d);
+                    if (WorldView.Underground != below) wrong.Add($"{mapId}: the surface is {(WorldView.Underground ? "gone" : "drawn")}");
+                    foreach (var m in spawns)
+                    {
+                        var p = m.transform.position - place.transform.position;
+                        var said = PlaceCells.MapAt(id, info.Map, p.x, p.y + 0.2f, p.z, k => Registry.Maps.TryGetValue(k, out var x) ? x : null);
+                        if (said != mapId) wrong.Add($"{mapId}: at its spawn {m.Id} the game would say {said ?? "nowhere"}");
+                    }
+                    var unreached = Unreached(markers, spawns, mapId);
+                    foreach (var u in unreached) wrong.Add($"{mapId}: {u}");
+
+                    // over the arrival as the game shows it, and over the middle of the map's life from as far as the rig goes
+                    var life = markers.Where(m => m.Kind is "npc" or "talk" or "container").Select(m => m.transform.position).ToList();
+                    var heart = life.Count > 0 ? life.Aggregate(Vector3.zero, (a, b) => a + b) / life.Count : origin;
+                    heart.y = arrive.y;
+                    var to = heart - arrive; to.y = 0f;
+                    var yaw = to.sqrMagnitude > 16f ? Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg : 30f;
+                    var views = new List<(string Name, Vector3 At, float Pitch, float Yaw, float Distance)> { ("arrival", arrive, 50f, yaw + 20f, 20f) };
+                    if (!ruins) views.Add(("heart", heart, 55f, 30f, OrbitRig.MaxDistance));
+                    foreach (var (hour, name) in ruins ? new[] { (12.0, "noon") } : new[] { (12.0, "noon"), (22.5, "night") })
+                    {
+                        clock.SetHour(hour); sky.Apply();
+                        foreach (var v in views)
+                        {
+                            world.Focus = v.At;   // (in a room, its building stands open)
+                            cam.transform.rotation = Quaternion.Euler(v.Pitch, v.Yaw, 0f);
+                            cam.transform.position = v.At + Vector3.up * 1.2f - cam.transform.rotation * Vector3.forward * v.Distance;
+                            for (var i = 0; i < 4; i++) yield return null;
+                            interiors.Refresh(); sky.Apply();
+                            Shot(cam, $"place_{mapId}_{v.Name}_{name}");
+                            yield return null;   // (the counters are the last frame's: the one with the shot in it)
+                            var (renderers, submeshes, triangles, lights) = Seen(cam, place);
+                            string N(double x) => x.ToString("0.##", CultureInfo.InvariantCulture);
+                            File.AppendAllText(csv, string.Join(",", id, mapId, kind, v.Name, name, draws.LastValue, batches.LastValue, passes.LastValue, tris.LastValue, renderers, submeshes, triangles, lights,
+                                N(area), N(navS), markers.Count, unreached.Count, N((double?)made?["Bytes"] / 1048576.0 ?? 0), (int?)made?["Triangles"] ?? 0, (int?)made?["Renderers"] ?? 0, N((double?)made?["Seconds"] ?? 0)) + "\n");
+                        }
+                    }
+                    Debug.Log($"PlacesPlayTests: {mapId} ({id}, {kind}): {markers.Count} markers, {unreached.Count} not reached, {area:0} m² walkable, NavMesh in {navS:0.0} s");
+                }
+                world.Focus = centre;
+                for (var i = 0; i < 3; i++) yield return null;
+            }
+            Debug.Log($"PlacesPlayTests: {ids.Count} places measured into {csv}; wrong: {(wrong.Count == 0 ? "nothing" : string.Join("; ", wrong))}");
+            Assert.That(wrong, Is.Empty);
+        }
+
+        /// <summary>The content's registries, as the game loads them.</summary>
+        private static IEnumerator ContentLoaded()
+        {
+            var db = new ContentDb();
+            foreach (var name in ContentDb.Registries)
+            {
+                var path = Path.Combine(Application.streamingAssetsPath, "content", name + ".json");
+                if (File.Exists(path)) db.Load(name, File.ReadAllText(path));
+            }
+            Registry.Load(db);
+            yield return null;
+        }
+
+        /// <summary>All the ground under a place's footprint is in.</summary>
+        private static bool Ground(WorldStreamer streamer, Vector3 centre, float[] size)
+        {
+            var at = WorldOrigin.ToWorld(centre);
+            float hx = Mathf.Max(64f, (size?[0] ?? 0) / 2 + 12f), hz = Mathf.Max(64f, (size?[1] ?? 0) / 2 + 12f);
+            for (var x = -hx; x <= hx + 1f; x += 32f)
+                for (var z = -hz; z <= hz + 1f; z += 32f)
+                {
+                    var (cx, cz) = WorldGrid.ChunkAt(at.x + Mathf.Min(x, hx), at.z + Mathf.Min(z, hz));
+                    if (!streamer.IsBuilt(cx, cz)) return false;
+                }
+            return true;
+        }
+
+        /// <summary>What of a map no spawn of it leads to on foot: a person's post and a spot are stood on, a thing is reached
+        /// from beside it, an area is stepped into.</summary>
+        private static List<string> Unreached(List<PlaceMarker> markers, List<PlaceMarker> spawns, string map)
+        {
+            var from = new List<Vector3>(); var list = new List<string>();
+            foreach (var s in spawns)
+                if (NavMesh.SamplePosition(s.transform.position, out var a, 1.5f, NavMesh.AllAreas) && Mathf.Abs(a.position.y - s.transform.position.y) < 0.8f) from.Add(a.position);
+                else list.Add($"spawn {s.Id} is off the NavMesh");
+            var path = new NavMeshPath();
+            foreach (var m in markers.Where(m => m.Kind != "spawn" && !Shut.Contains($"{map} {m.Kind} {m.Id}")))
+            {
+                var rings = m.Kind is "npc" or "spot" ? new[] { 0f, 0.8f, 1.4f } : m.Kind is "exit" or "trigger" ? new[] { 0f, 0.8f, 1.4f, Mathf.Max(m.Size.x, m.Size.y) / 2 } : new[] { 0.9f, 1.4f, 2f };
+                var reached = false;
+                foreach (var r in rings)
+                    for (var k = 0; k < (r == 0f ? 1 : 12) && !reached; k++)
+                    {
+                        var q = m.transform.position + Quaternion.Euler(0f, k * 30f, 0f) * Vector3.forward * r;
+                        if (!NavMesh.SamplePosition(q, out var h, 0.8f, NavMesh.AllAreas) || Mathf.Abs(h.position.y - q.y) > 0.8f) continue;
+                        reached = from.Any(a => NavMesh.CalculatePath(a, h.position, NavMesh.AllAreas, path) && path.status == NavMeshPathStatus.PathComplete);
+                    }
+                if (!reached) list.Add($"{m.Kind} {m.Id} is not reached");
+            }
+            return list;
+        }
+
+        /// <summary>The walkable ground of a map, m² (the NavMesh within its edges and a storey of its floor).</summary>
+        private static float Area(Vector3 origin, float w, float d)
+        {
+            var t = NavMesh.CalculateTriangulation();
+            var sum = 0f;
+            for (var k = 0; k + 2 < t.indices.Length; k += 3)
+            {
+                Vector3 a = t.vertices[t.indices[k]], b = t.vertices[t.indices[k + 1]], c = t.vertices[t.indices[k + 2]];
+                var m = (a + b + c) / 3f - origin;
+                if (Mathf.Abs(m.x) > w / 2 || Mathf.Abs(m.z) > d / 2 || Mathf.Abs(m.y) > 2.5f) continue;
+                sum += Vector3.Cross(b - a, c - a).magnitude / 2f;
+            }
+            return sum;
+        }
+
+        /// <summary>What of the place itself the camera has in its frame (its own count: no batching, no terrain, no people).</summary>
+        private static (int Renderers, int Submeshes, long Triangles, int Lights) Seen(Camera cam, GameObject place)
+        {
+            var planes = GeometryUtility.CalculateFrustumPlanes(cam);
+            int n = 0, subs = 0; long tris = 0;
+            var lower = new HashSet<Renderer>(place.GetComponentsInChildren<LODGroup>().SelectMany(g => g.GetLODs().Skip(1)).SelectMany(l => l.renderers).Where(r => r != null));
+            foreach (var r in place.GetComponentsInChildren<MeshRenderer>())
+            {
+                if (!r.enabled || r.forceRenderingOff || r.shadowCastingMode == ShadowCastingMode.ShadowsOnly || lower.Contains(r) || !GeometryUtility.TestPlanesAABB(planes, r.bounds)) continue;
+                var mesh = r.TryGetComponent<MeshFilter>(out var f) ? f.sharedMesh : null;
+                if (mesh == null) continue;
+                n++; subs += mesh.subMeshCount;
+                for (var s = 0; s < mesh.subMeshCount; s++) tris += mesh.GetIndexCount(s) / 3;
+            }
+            var lights = place.GetComponentsInChildren<Light>().Count(l => l.enabled && GeometryUtility.TestPlanesAABB(planes, new Bounds(l.transform.position, Vector3.one * l.range * 2f)));
+            return (n, subs, tris, lights);
+        }
+
+        /// <summary>The camera's frame as a picture (jpg: there are hundreds).</summary>
+        private static void Shot(Camera cam, string name, int width = 1280, int height = 720)
+        {
+            cam.transform.rotation = cam.transform.rotation.normalized;
+            var rt = RenderTexture.GetTemporary(width, height, 24, RenderTextureFormat.ARGB32);
+            var request = new RenderPipeline.StandardRequest { destination = rt };
+            if (RenderPipeline.SupportsRenderRequest(cam, request)) RenderPipeline.SubmitRenderRequest(cam, request);
+            else { var prev = cam.targetTexture; cam.targetTexture = rt; cam.Render(); cam.targetTexture = prev; }
+            var tex = new Texture2D(width, height, TextureFormat.RGB24, false);
+            var active = RenderTexture.active;
+            RenderTexture.active = rt;
+            tex.ReadPixels(new Rect(0, 0, width, height), 0, 0);
+            tex.Apply();
+            RenderTexture.active = active;
+            RenderTexture.ReleaseTemporary(rt);
+            File.WriteAllBytes(Path.Combine(ScreenshotTests.OutDir(), name + ".jpg"), tex.EncodeToJPG(88));
+            Object.Destroy(tex);
+        }
+
+        // ---- the ways, in the game -------------------------------------------------------------------------------
+
+        private static IEnumerator Until(Func<bool> done, float seconds) { var t = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup - t < seconds && !done()) yield return null; }
+
+        /// <summary>A new game at Shale, from the title through creation, until the walker stands on the NavMesh.</summary>
+        private static IEnumerator Boot(Action<Bootstrap> done)
+        {
+            var saves = Path.Combine(Application.temporaryCachePath, "places-saves");
+            if (Directory.Exists(saves)) Directory.Delete(saves, true);
+            Bootstrap.MakeSession = () => new Session(new Core.Save.DirectoryBackend(saves));
+            var start = Walkabout.StartAt;
+            Walkabout.StartAt = "shale";
+            SceneManager.LoadScene("Boot");
+            yield return null;
+            var boot = Object.FindAnyObjectByType<Bootstrap>();
+            Assert.That(boot, Is.Not.Null, "the Boot scene's Bootstrap");
+            yield return Until(() => boot.Title != null, 120f);
+            Assert.That(boot.Title, Is.Not.Null, "the title");
+            for (var i = 0; i < 2; i++) yield return null;
+            BootTests.Press(boot.Title.NewButton);
+            var creation = boot.UI.Top as CreationScreen;
+            Assert.That(creation, Is.Not.Null, "character creation");
+            for (var i = 0; i < 3; i++) yield return null;
+            BootTests.Press(creation.Content.Q<Button>("origin-" + Core.Stats.Creation.Origins()[0].Id));
+            creation.Content.Q<TextField>("name").value = "Ash Corran";
+            Assert.That(creation.Finish(), Is.True);
+            yield return Until(() => boot.Walkabout != null && boot.Walkabout.Ready && boot.Walkabout.Placed, 420f);
+            Walkabout.StartAt = start;
+            Assert.That(boot.Walkabout.Ready, Is.True, $"set down ({boot.Walkabout.Line()})");
+            done(boot);
+        }
+
+        /// <summary>The Stacks: down their stair to the ninth floor, up to the roof, and out again. Each way takes the walker
+        /// once, the game says which map they are on, the surface goes and comes back with it, and a save made on a floor
+        /// begins there; a street the story keeps shut is shut by a gate, and open without it.</summary>
+        [UnityTest, Timeout(1800000)]
+        public IEnumerator TheWaysBetweenMapsTakeTheWalker()
+        {
+            Bootstrap boot = null;
+            yield return Boot(b => boot = b);
+            var walk = boot.Walkabout;
+            bool Down() => walk.Placed && walk.Ready;
+            IEnumerator Quiet() { for (var i = 0; i < 5; i++) { if (walk.Conversation != null && walk.Conversation.IsOpen) walk.Conversation.Close(); yield return null; } }
+            Assert.That(walk.Move(new GotoOrder { Location = "md_stacks" }), Is.True);
+            yield return null;
+            yield return Until(Down, 300f);
+            yield return Quiet();
+            Assert.That(Down(), Is.True, "set down in the Stacks");
+            Assert.That(Here.Map(walk.Game), Is.EqualTo("md_stacks"));
+
+            IEnumerator Through(string from, string to)
+            {
+                var exits = PlaceExits.Of(Registry.Maps[from]).Where(a => a.Exit.To.Location == to).ToList();
+                Assert.That(exits, Is.Not.Empty, $"{from} has a way to {to}");
+                var marker = boot.Stage.Streamer.PlaceSpawner.Instance(walk.Game.LocationId).GetComponentsInChildren<PlaceMarker>().First(m => m.Kind == "exit" && m.Map == from && m.Ref == to);
+                var thing = marker.GetComponent<Interactable>();
+                Assert.That(thing != null && !string.IsNullOrEmpty(thing.Title), Is.True, $"{exits[0].Key} has its name on it");
+                yield return Until(() => walk.Nav.Settled, 120f);
+                var moved = false; void Moving(string _) => moved = true;
+                walk.Moving += Moving;
+                thing.Choose("go");
+                yield return Until(() => moved, 90f);
+                walk.Moving -= Moving;
+                Assert.That(moved, Is.True, $"walking to {exits[0].Key} goes through it (at {walk.Walker.transform.position}, it at {marker.transform.position})");
+                yield return null;
+                yield return Until(Down, 300f);
+                yield return Quiet();
+                Assert.That(Here.Map(walk.Game), Is.EqualTo(to), "the game says the map walked on");
+                Assert.That(walk.Game.Flags.ContainsKey("visited_" + to), Is.True, "and that it is visited");
+                Assert.That(WorldView.Underground, Is.EqualTo(PlaceCells.For(to) is { Below: true }), "what is under the ground takes the surface away, and nothing else does");
+                // set down in the mouth of the way back, they are not taken back
+                var spot = walk.Walker.transform.position; moved = false; walk.Moving += Moving;
+                yield return Until(() => moved, 3f);
+                walk.Moving -= Moving;
+                Assert.That(moved, Is.False, $"taken on again from {spot} without a step");
+                Assert.That(walk.Walker.Agent.isOnNavMesh, Is.True, $"on the floor of {to}");
+            }
+            yield return Through("md_stacks", "md_stacks_9");
+            yield return Through("md_stacks_9", "md_stacks_roof");
+            // a game saved on the roof begins on the roof
+            var state = walk.Snapshot();
+            Assert.That(state.MapId, Is.EqualTo("md_stacks_roof"));
+            walk.Begin(state);
+            yield return null;
+            yield return Until(Down, 300f);
+            yield return Until(() => false, 1f);
+            Assert.That(Here.Map(walk.Game), Is.EqualTo("md_stacks_roof"), "after a load");
+            yield return Through("md_stacks_roof", "md_stacks_9");
+            yield return Through("md_stacks_9", "md_stacks");
+
+            // the street between two districts: a gate while the story keeps it shut
+            Assert.That(walk.Move(new GotoOrder { Location = "md_precinct" }), Is.True);
+            yield return null;
+            yield return Until(Down, 300f);
+            yield return Quiet();
+            var gates = boot.Stage.Streamer.PlaceSpawner.Instance(walk.Game.LocationId).GetComponentsInChildren<PlaceGate>(true);
+            Assert.That(gates, Is.Not.Empty, "the street to the Market has a gate");
+            foreach (var g in gates)
+            {
+                var exit = PlaceExits.Of(Registry.Maps[g.Way.Substring(0, g.Way.IndexOf('#'))]).First(a => a.Key == g.Way).Exit;
+                yield return Until(() => false, 0.5f);
+                Assert.That(g.gameObject.activeSelf, Is.EqualTo(!Logic.Test(exit.If, walk.Game)), $"{g.Way}'s gate");
+                var flag = (string)exit.If?["flag"];
+                if (flag == null) continue;
+                walk.Game.Flags[flag] = true;
+                yield return Until(() => !g.gameObject.activeSelf, 2f);
+                Assert.That(g.gameObject.activeSelf, Is.False, $"{g.Way}'s gate is gone when {flag} holds");
+            }
+        }
+    }
+}

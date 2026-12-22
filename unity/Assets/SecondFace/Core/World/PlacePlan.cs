@@ -125,6 +125,18 @@ namespace SecondFace.Core.World
         public string[] Ground;
         /// <summary>The room per tile (−1 outside), row-major from the north-west.</summary>
         public int[] RoomAt;
+        /// <summary>The tiles that part the rooms: walls, and the doorways in them.</summary>
+        public bool[] Parts;
+        /// <summary>The legend's floor of every tile that is not wall, in the rooms too (null: a wall, or no floor at all).</summary>
+        public string[] Floors;
+        /// <summary>Water per tile: 0 none, 1 shallow (waded), 2 deep (the legend blocks it).</summary>
+        public byte[] Water;
+        /// <summary>The legend's tiles with no floor at all: the open air beside a roof, a drop.</summary>
+        public bool[] Void;
+
+        /// <summary>How a map is read, beyond the frontier's towns: a cave keeps the rock round its edge (nothing stands open
+        /// there), and a fence is a fence however high it is drawn (a yard's mesh closes no room).</summary>
+        [Flags] public enum Reads { Town = 0, Rim = 1, HighFences = 2 }
 
         /// <summary>A tile's centre in place metres.</summary>
         public (float X, float Z) Centre(double i, double j) => ((float)((i + 0.5) * Tile - Width / 2), (float)(Depth / 2 - (j + 0.5) * Tile));
@@ -138,10 +150,103 @@ namespace SecondFace.Core.World
             return ((float)((i + 0.5) * Tile - cols * Tile / 2), (float)(rows * Tile / 2 - (j + 0.5) * Tile));
         }
 
+        /// <summary>The tile at a point in metres (−1 off the map).</summary>
+        public int TileAt(float x, float z)
+        {
+            int i = (int)Math.Floor((x + Width / 2) / Tile), j = (int)Math.Floor((Depth / 2 - z) / Tile);
+            return i < 0 || j < 0 || i >= Columns || j >= Rows ? -1 : j * Columns + i;
+        }
+
         public int RoomOf(double i, double j)
         {
             int ii = (int)Math.Floor(i), jj = (int)Math.Floor(j);
             return ii < 0 || jj < 0 || ii >= Columns || jj >= Rows ? -1 : RoomAt[jj * Columns + ii];
+        }
+
+        /// <summary>The rectangles a room stands on, out to its walls' centrelines: its box when it is one, else (an L, a hall
+        /// with rooms cut out of it) its own tiles and the near halves of the walls round them, joined. No two rooms' overlap.</summary>
+        public List<(float X0, float Z0, float X1, float Z1)> Area(Room room)
+        {
+            var list = new List<(float, float, float, float)>();
+            if (room.Rectangular) { list.Add((room.X0, room.Z0, room.X1, room.Z1)); return list; }
+            var tiles = Halves(room);
+            return Join(tiles.Select(k => k >= 0).ToArray());
+        }
+
+        /// <summary>A room's floor as the map lays it: the same rectangles, each of one kind (lanes of tile through rough ground,
+        /// a grating beside a pit). Where water stands in the room there is "water" and no floor; a dry edge goes round it at the
+        /// walls, of what the rest of the room is floored with.</summary>
+        public List<(string Floor, float X0, float Z0, float X1, float Z1)> Floored(Room room)
+        {
+            var list = new List<(string, float, float, float, float)>();
+            var own = Enumerable.Range(0, RoomAt.Length).Where(k => RoomAt[k] == room.Index).ToList();
+            string Of(int k) => Water[k] > 0 ? "water" : Floors[k] ?? room.Floor;
+            var dry = own.Select(Of).Where(f => f != "water").GroupBy(f => f).OrderByDescending(g => g.Count()).ThenBy(g => g.Key, StringComparer.Ordinal).FirstOrDefault()?.Key ?? "concrete";
+            if (own.All(k => Of(k) == room.Floor && Water[k] == 0))
+            {
+                foreach (var (x0, z0, x1, z1) in Area(room)) list.Add((room.Floor, x0, z0, x1, z1));
+                return list;
+            }
+            var tiles = Halves(room);
+            var w = Columns * 2;
+            var kind = new string[tiles.Length];
+            for (var c = 0; c < kind.Length; c++)
+            {
+                if (tiles[c] < 0)
+                {
+                    // (a pillar in a room that is a box has its floor under it)
+                    float hx = -Width / 2 + (c % w + 0.5f) * Tile / 2, hz = Depth / 2 - (c / w + 0.5f) * Tile / 2;
+                    if (room.Rectangular && hx > room.X0 && hx < room.X1 && hz > room.Z0 && hz < room.Z1) kind[c] = dry;
+                    continue;
+                }
+                kind[c] = Of(tiles[c]);
+                // (the half under a wall is not the pool's)
+                if (kind[c] == "water" && tiles[c] != c / w / 2 * Columns + c % w / 2) kind[c] = dry;
+            }
+            foreach (var f in kind.Where(f => f != null).Distinct().OrderBy(f => f, StringComparer.Ordinal).ToList())
+                foreach (var (x0, z0, x1, z1) in Join(kind.Select(o => o == f).ToArray())) list.Add((f, x0, z0, x1, z1));
+            return list;
+        }
+
+        /// <summary>By half tiles, the room's tile each belongs to (−1 none): a wall's (or a doorway's) go to the room on their
+        /// side of it.</summary>
+        private int[] Halves(Room room)
+        {
+            int At(int i, int j) => i < 0 || j < 0 || i >= Columns || j >= Rows || RoomAt[j * Columns + i] < 0 ? -1 : j * Columns + i;
+            int w = Columns * 2, h = Rows * 2;
+            var tiles = new int[w * h];
+            for (var q = 0; q < h; q++)
+                for (var p = 0; p < w; p++)
+                {
+                    int i = p / 2, j = q / 2, at = At(i, j);
+                    if (at < 0 && Parts[j * Columns + i])
+                    {
+                        int ni = i + (p % 2 == 0 ? -1 : 1), nj = j + (q % 2 == 0 ? -1 : 1);
+                        at = At(ni, j) >= 0 ? At(ni, j) : At(i, nj) >= 0 ? At(i, nj) : At(ni, nj);
+                    }
+                    tiles[q * w + p] = at >= 0 && RoomAt[at] == room.Index ? at : -1;
+                }
+            return tiles;
+        }
+
+        /// <summary>Half tiles joined into rectangles.</summary>
+        private List<(float X0, float Z0, float X1, float Z1)> Join(bool[] own)
+        {
+            var list = new List<(float, float, float, float)>();
+            int w = Columns * 2, h = Rows * 2;
+            const float half = Tile / 2;
+            for (var q = 0; q < h; q++)
+                for (var p = 0; p < w; p++)
+                {
+                    if (!own[q * w + p]) continue;
+                    int e = p, d = q;
+                    while (e + 1 < w && own[q * w + e + 1]) e++;
+                    bool Row(int r) { for (var x = p; x <= e; x++) if (!own[r * w + x]) return false; return true; }
+                    while (d + 1 < h && Row(d + 1)) d++;
+                    for (var r = q; r <= d; r++) for (var x = p; x <= e; x++) own[r * w + x] = false;
+                    list.Add((-Width / 2 + p * half, Depth / 2 - (d + 1) * half, -Width / 2 + (e + 1) * half, Depth / 2 - q * half));
+                }
+            return list;
         }
 
         // --- reading a map ---------------------------------------------------------------------------------------------
@@ -165,12 +270,12 @@ namespace SecondFace.Core.World
         }
 
         /// <summary>Reads a map. <paramref name="seed"/> picks the windows (the map's own seed when 0).</summary>
-        public static PlacePlan Build(MapDef map, int seed = 0)
+        public static PlacePlan Build(MapDef map, int seed = 0, Reads reads = Reads.Town)
         {
             if (map?.Layout == null || map.Layout.Count == 0) throw new ArgumentException("a map with a layout");
             var plan = new PlacePlan { Id = map.Id, Rows = map.Layout.Count, Columns = map.Layout.Max(r => r.Length) };
             if (seed == 0) seed = (int)(map.Seed ?? 1909);
-            var g = Read(map, plan.Columns, plan.Rows);
+            var g = Read(map, plan.Columns, plan.Rows, reads);
             var doorways = Doorways(g, Cell.High);
             var gates = Doorways(g, Cell.Low);
             FindRooms(plan, g, doorways);
@@ -183,7 +288,7 @@ namespace SecondFace.Core.World
             return plan;
         }
 
-        private static Grid Read(MapDef map, int n, int m)
+        private static Grid Read(MapDef map, int n, int m, Reads reads)
         {
             var g = new Grid { N = n, M = m, Defs = new TileDef[n * m], Cells = new Cell[n * m], Kinds = new string[n * m], Heights = new float[n * m] };
             for (var j = 0; j < m; j++)
@@ -197,11 +302,12 @@ namespace SecondFace.Core.World
                     g.Defs[j * n + i] = d;
                     if (d?.Wall == null) continue;
                     // the rock rim is the web map's edge, not a wall
-                    if (d.Wall == "rock" && (i == 0 || j == 0 || i == n - 1 || j == m - 1)) continue;
+                    if (d.Wall == "rock" && (reads & Reads.Rim) == 0 && (i == 0 || j == 0 || i == n - 1 || j == m - 1)) continue;
                     var h = (float)(d.WallHeight ?? 2.6);
                     g.Kinds[j * n + i] = d.Wall;
-                    g.Cells[j * n + i] = h < FenceHeight ? Cell.Low : Cell.High;
-                    g.Heights[j * n + i] = h < FenceHeight ? h : Math.Max(h, Storey);
+                    var low = h < FenceHeight || (d.Wall == "fence" && (reads & Reads.HighFences) != 0);
+                    g.Cells[j * n + i] = low ? Cell.Low : Cell.High;
+                    g.Heights[j * n + i] = low ? h : Math.Max(h, Storey);
                 }
             }
             // an exit to another place goes through the wall beside it (a shelter's vault door is drawn as wall): the
@@ -387,6 +493,7 @@ namespace SecondFace.Core.World
                 });
             }
             plan.RoomAt = region.Select(r => r >= 0 ? r : -1).ToArray();
+            plan.Parts = g.Cells.Select((c, k) => c == Cell.High || g.Threshold[k]).ToArray();
         }
 
         /// <summary>Solid masses: every rock tile, and building-wall tiles in a 2 × 2 block of building wall (a wall two
@@ -589,8 +696,13 @@ namespace SecondFace.Core.World
         {
             var n = g.N;
             plan.Ground = new string[n * g.M];
+            plan.Floors = new string[n * g.M]; plan.Water = new byte[n * g.M]; plan.Void = new bool[n * g.M];
             for (var k = 0; k < n * g.M; k++)
             {
+                var f = g.Defs[k];
+                plan.Void[k] = f?.Empty == true;
+                if (g.Cells[k] == Cell.Open && !plan.Void[k]) plan.Floors[k] = f?.Floor ?? "sand";
+                if (plan.Floors[k] == "water") plan.Water[k] = (byte)(f.Blocks == true ? 2 : 1);
                 if (g.Cells[k] == Cell.High || plan.RoomAt[k] >= 0) continue;
                 var d = g.Defs[k];
                 plan.Ground[k] = d?.Empty == true ? null : d?.Floor ?? "sand";
@@ -638,7 +750,14 @@ namespace SecondFace.Core.World
             }
             foreach (var s in map.Spawns ?? new List<SpawnDef>()) Point("spawn", s.Id, s.X, s.Y, s.Facing);
             foreach (var e in map.Exits ?? new List<ExitDef>()) Area("exit", e.Label, e.X, e.Y, e.W ?? 1, e.H ?? 1, e.To?.Location);
-            foreach (var t in map.Triggers ?? new List<TriggerDef>()) Area("trigger", t.Id, t.X, t.Y, t.W ?? 1, t.H ?? 1);
+            // (a trigger drawn on a fence or a wall is come up to, not stood in: it reaches a tile past it all round)
+            bool Walled(int i, int j) => j >= 0 && j < plan.Rows && i >= 0 && i < map.Layout[j].Length && map.Legend.TryGetValue(map.Layout[j][i].ToString(), out var d) && d?.Wall != null;
+            foreach (var t in map.Triggers ?? new List<TriggerDef>())
+            {
+                int w = t.W ?? 1, h = t.H ?? 1;
+                var on = Enumerable.Range(0, w * h).All(k => Walled(t.X + k % w, t.Y + k / w));
+                if (on) Area("trigger", t.Id, t.X - 1, t.Y - 1, w + 2, h + 2); else Area("trigger", t.Id, t.X, t.Y, w, h);
+            }
             foreach (var (id, t) in map.Spots ?? new Dictionary<string, Npc.Tile>()) Point("spot", id, t.X, t.Y);
             foreach (var p in map.Npcs ?? new List<NpcPlacement>()) Point("npc", p.Id ?? p.Def, p.X, p.Y, p.Facing, p.Def);
             foreach (var id in (map.Talk?.Keys ?? Enumerable.Empty<string>()).Concat(map.Containers?.Keys ?? Enumerable.Empty<string>()))
