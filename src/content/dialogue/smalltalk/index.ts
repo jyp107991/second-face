@@ -1,0 +1,11 @@
+import type { DialogueDef } from '../../../engine/dialogue/dialogue';
+import { NINEBRIDGE, OPENFIELD, SUMP } from './glass';
+import { KNOCK } from './knock';
+import { OVERPASS, ORCHARD, SALTPAN, TOLLHOUSE, WHEEL, WINDPUMPS } from './sallow';
+import { SHALE } from './shale';
+
+/** What the ordinary people of each place say, a conversation each (see lib.ts). */
+export const SMALLTALK_DIALOGUES: DialogueDef[] = [
+  ...KNOCK, ...SHALE, ...OVERPASS, ...TOLLHOUSE, ...WINDPUMPS, ...SALTPAN, ...ORCHARD, ...WHEEL,
+  ...NINEBRIDGE, ...OPENFIELD, ...SUMP,
+];
