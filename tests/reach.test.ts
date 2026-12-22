@@ -132,9 +132,35 @@ describe('what is written can be come to', () => {
     expect(Object.keys(NEVER_WRITTEN).filter((f) => !used.has(f))).toEqual([]);
   });
 
+  it('a question that can be put at two moments opens the same things after either', () => {
+    // (asked at the first meeting it is one answer, asked later its twin: a line that waits for the first alone is shut to whoever waited)
+    const twins = new Map<string, string[]>(), hides = (c: any, id: string): boolean => { let h = false; walk(c, (x) => { if (x?.not?.seen === id) h = true; }); return h; };
+    for (const t of Object.values(DIALOGUES)) {
+      const all = Object.values(t.nodes).flatMap((n) => n.options).filter((o) => o.id && o.next);
+      for (const a of all) for (const b of all) if (a.id !== b.id && a.next === b.next && a.fail === b.fail && hides(b.if, a.id!)) twins.set(a.id!, [...(twins.get(a.id!) ?? []), b.id!]);
+    }
+    const shut: string[] = [];
+    const read = (c: any, at: string, self: string | undefined, beside: string[]): void => {
+      if (Array.isArray(c)) { for (const x of c) read(x, at, self, beside); return; }
+      if (!c || typeof c !== 'object') return;
+      if (typeof c.seen === 'string') for (const b of twins.get(c.seen) ?? []) if (b !== self && !beside.includes(b)) shut.push(`${at}: ${c.seen}, but not ${b}`);
+      if (c.all) read(c.all, at, self, beside);
+      if (c.any) read(c.any, at, self, [...beside, ...c.any.map((x: any) => x?.seen).filter(Boolean)]);
+    };
+    for (const t of Object.values(DIALOGUES)) {
+      for (const s of t.start) read(s.if, `${t.id} > ${s.node}`, undefined, []);
+      for (const [k, n] of Object.entries(t.nodes)) for (const o of n.options) read(o.if, `${t.id}/${k}/${o.id ?? o.text}`, o.id, []);
+    }
+    expect(twins.size).toBeGreaterThan(100);
+    expect(shut).toEqual([]);
+  });
+
   it('what the content leaves to the game, the game does write', () => {
     for (const w of WRITTEN_BY_THE_GAME) if (existsSync(w.file)) expect(readFileSync(w.file, 'utf8').includes(w.line), `${w.file}: ${w.line} (${w.why})`).toBe(true);
     // (the fire\'s flag is a name in the game; it has to be raised, too, by whoever starts the talk)
+    // (what is known by putting leads together is written by whoever puts them together, and the notebook is where the player does)
+    const book = 'unity/Assets/SecondFace/Game/UI/NotebookScreen.cs';
+    if (existsSync(book)) expect(readFileSync(book, 'utf8')).toMatch(/Frontier\.PutTogether\(/);
     const play = 'unity/Assets/SecondFace/Game/Play/Walkabout.cs';
     if (existsSync(play)) expect(readFileSync(play, 'utf8')).toMatch(/Camp\.Fireside\([^)]*true\)/);
   });

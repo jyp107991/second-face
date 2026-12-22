@@ -588,7 +588,7 @@ export const d_dr_haverty: DialogueDef = {
       interject: [{ companion: ODILE, text: 'Odile reads the open page upside down in the time it takes him to smile. "That book has been written backwards," she says. "The odds are the result. The race is the formality." Haverty inclines his head to her as to a colleague. "Madam."', effects: [{ learn: 'dr_book_backwards' }] }],
       options: [
         { id: 'hav.book', text: 'What\'s in the book?', next: 'book', once: true },
-        { id: 'hav.offer', text: 'You need Bello not to finish.', if: { all: [FINAL_OPEN, { seen: 'hav.book' }, { not: { knows: 'dr_haverty_offer' } }] }, next: 'offer' },
+        { id: 'hav.offer', text: 'You need Bello not to finish.', if: { all: [FINAL_OPEN, { any: [{ seen: 'hav.book' }, { seen: 'hav.book.again' }] }, { not: { knows: 'dr_haverty_offer' } }] }, next: 'offer' },
         { id: 'hav.card', text: '(Sell him the card back. 150 Tolls)', if: { all: [{ item: 'k_dr_card' }, { not: { flag: 'dr_haverty', eq: 'barred' } }] }, next: 'card' },
         bye,
       ],
@@ -598,7 +598,7 @@ export const d_dr_haverty: DialogueDef = {
       again: 'Haverty, the good coat, the pen that has never been dropped.',
       options: [
         { id: 'hav.book.again', text: 'What\'s in the book?', if: { not: { seen: 'hav.book' } }, next: 'book' },
-        { id: 'hav.offer.again', text: 'You need Bello not to finish.', if: { all: [FINAL_OPEN, { seen: 'hav.book' }, { not: { knows: 'dr_haverty_offer' } }] }, next: 'offer' },
+        { id: 'hav.offer.again', text: 'You need Bello not to finish.', if: { all: [FINAL_OPEN, { any: [{ seen: 'hav.book' }, { seen: 'hav.book.again' }] }, { not: { knows: 'dr_haverty_offer' } }] }, next: 'offer' },
         { id: 'hav.card.again', text: '(Sell him the card back. 150 Tolls)', if: { all: [{ item: 'k_dr_card' }, { not: { flag: 'dr_haverty', eq: 'barred' } }] }, next: 'card' },
         bye,
       ],

@@ -391,8 +391,7 @@ const d_sq_keren: DialogueDef = {
       options: [
         ask('keren.waiting2', 'What were you waiting for?', 'custom', NOT({ seen: 'keren.waiting' })),
         ask('keren.who2', 'Who was he?', 'who', NOT({ seen: 'keren.who' })),
-        { id: 'keren.take', text: `I'll ask your questions.`, if: ALL({ quest: TOW, status: 'none' }, { seen: 'keren.waiting' }), effects: [{ quest: TOW, start: true }], next: 'take' },
-        { id: 'keren.take2', text: `I'll ask your questions.`, if: ALL({ quest: TOW, status: 'none' }, { seen: 'keren.waiting2' }), effects: [{ quest: TOW, start: true }], next: 'take' },
+        { id: 'keren.take', text: `I'll ask your questions.`, if: ALL({ quest: TOW, status: 'none' }, { any: [{ seen: 'keren.waiting' }, { seen: 'keren.waiting2' }, { seen: 'keren.waiting3' }] }), effects: [{ quest: TOW, start: true }], next: 'take' },
         ask('keren.drink', 'Did your father drink?', 'drink', Q(TOW)),
         ask('keren.thursdays', 'Where did he go at night?', 'thursdays', Q(TOW)),
         ask('keren.tell', `(Sit down on the next bollard, and tell her where he went on Thursdays.)`, 'told', ALL(Q(TOW), ROUTE)),

@@ -1,4 +1,5 @@
 import type { DialogueDef, NodeDef } from '../../engine/dialogue/dialogue';
+import type { Cond, Effect } from '../../engine/world/logic';
 import { yielded } from './yielded';
 import { LINK, LINK_USED } from '../chrome/use';
 
@@ -21,7 +22,7 @@ export const d_th_gate: DialogueDef = {
   start: [{ if: { flag: 'th_passed' }, node: 'stamped' }, { if: { all: [{ flag: 'rd_raid_agreed' }, { not: { flag: 'th_raided' } }] }, node: 'raid_intro' }, { if: NIGHT, node: 'night' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'The sergeant comes out from behind the sandbags with a shotgun held the easy way, pointed at the ground. "Tollhouse 9. Rates are posted. Bearer, twenty; goods by the measure; animals, we\'ll look. Pass, contract, or coin — pick one and we\'ll both have a nice day."',
+      text: 'The sergeant comes out from behind the sandbags with a shotgun held the easy way, pointed at the ground. "Tollhouse 9. Rates are posted. Bearer, twenty; goods by the measure; animals, we\'ll look. Pass, contract, or coin — pick one and we\'ll both have a nice day. Contracts are the clerk\'s; ask at the booth."',
       again: 'The sergeant hasn\'t moved from the sandbags. "Rates are still posted. Pass, contract, or coin."',
       passives: [
         { attr: 'senses', dc: 7, text: 'The guard on the tower has a rifle. The one by the far posts has a stamp on a chain round his neck.', effects: [{ learn: 'th_stamp_far_posts' }] },
@@ -139,6 +140,16 @@ export const d_th_sergeant: DialogueDef = {
   },
 };
 
+/** The packet for the Exchange is still to be had: one's own toll paid or not, till the Exchange has nobody left to sign for it. */
+const PACKET_WAITS: Cond = { all: [{ not: { flag: 'th_contract' } }, { not: { out: 'npc_nb_01' } }, { not: { flag: 'a3_summoned' } }] };
+const PASSED: Cond = { flag: 'th_passed' };
+/** Taken before the gate it is one's pass as well; after it, only the errand. */
+const CARRY = (id: string, text: string, when: Cond[] = []) => [
+  { id, text, if: { all: [...when, PACKET_WAITS, { not: PASSED }] }, next: 'contract_yes' },
+  { id: `${id}.passed`, text, if: { all: [...when, PACKET_WAITS, PASSED] }, next: 'contract_paid' },
+];
+const COURIER: Effect[] = [{ give: 'k_packet' }, { set: 'th_contract' }, { set: 'th_contract_day' }, { decision: { id: 'th_took_contract', text: 'I took a guild courier contract: a sealed packet to the Exchange at Ninebridge, unopened.' } }, { lead: 'l_packet' }];
+
 export const d_th_clerk: DialogueDef = {
   id: 'd_th_clerk', owner: 'npc_th_02',
   start: [{ if: { flag: 'th_fight' }, node: 'hostile' }, { if: { flag: 'th_clerk_met' }, node: 'again' }, { node: 'intro' }],
@@ -158,7 +169,7 @@ export const d_th_clerk: DialogueDef = {
     again: { text: '"As before. Stamps, contracts, complaints."', again: 'The pen has not stopped. "Stamps, contracts, complaints. In that order, preferably."', options: [
       { id: 'clerk.stamp.again', text: 'A stamp. (Pay. 20 Tolls)', if: { all: [{ item: 'tolls', count: 20 }, { not: { flag: 'th_passed' } }] }, effects: [{ take: 'tolls', count: 20 }, { give: 'k_pass_stamped' }, ...PASS_EFFECTS('paid', 'I bought a stamp at the Tollhouse 9 booth: twenty Tolls.'), { rep: { faction: 'tollmen', respect: 3 } }], next: 'stamped' },
       { id: 'clerk.contract.again', text: 'The courier contract.', if: { all: [{ not: { seen: 'clerk.contract' } }, { not: { flag: 'th_contract' } }] }, next: 'contract' },
-      { id: 'clerk.take', text: 'I\'ll take the packet.', if: { all: [{ seen: 'clerk.contract' }, { not: { flag: 'th_contract' } }, { not: { flag: 'th_passed' } }] }, next: 'contract_yes' },
+      ...CARRY('clerk.take', 'I\'ll take the packet.', [{ any: [{ seen: 'clerk.contract' }, { seen: 'clerk.contract.again' }] }]),
       { id: 'clerk.forged.again', text: '(Put the forged pass on the counter with ten Tolls under it.)', if: { all: [{ item: 'k_pass_forged' }, { item: 'tolls', count: 10 }, { not: { seen: 'clerk.forged' } }] }, check: { skill: 'barter', dc: 40 }, next: 'forged_stamp', fail: 'forged_no' },
       bye,
     ] },
@@ -167,13 +178,14 @@ export const d_th_clerk: DialogueDef = {
       again: '"The packet is still on offer." He turns the page back toward you. "The terms have not improved. They never do."',
       passives: [{ skill: 'barter', dc: 40, text: 'Free passage on the highway is worth more than twenty Tolls. Which means the packet is worth more than that to them.', effects: [{ learn: 'packet_worth_more' }] }],
       options: [
-        { id: 'clerk.contract.yes', text: 'I\'ll carry it.', if: { not: { flag: 'th_passed' } }, next: 'contract_yes' },
+        ...CARRY('clerk.contract.yes', 'I\'ll carry it.'),
         { id: 'clerk.contract.what', text: 'What\'s in it?', next: 'contract_what', once: true },
         { text: 'Not today.', next: 'again' },
       ],
     },
-    contract_what: { text: '"Paper. The Exchange buys and sells paper; this is some." He does not smile. "If the seal is broken at Ninebridge the bearer owes the face value, and the face value is not written on the outside. People find that very motivating."', effects: [{ learn: 'packet_penalty' }], options: [{ id: 'clerk.contract.yes2', text: 'I\'ll carry it.', if: { not: { flag: 'th_passed' } }, next: 'contract_yes' }, { text: 'Not today.', next: 'again' }] },
-    contract_yes: { text: 'He writes your description — not your name, you notice — in a column, stamps a pass, and hands you the packet. It is lighter than it looks. "The Exchange signs for it. Until it does, you are the guild\'s, as per."', effects: [{ give: 'k_packet' }, { give: 'k_pass_stamped' }, { set: 'th_contract' }, { set: 'th_contract_day' }, { decision: { id: 'th_took_contract', text: 'I took a guild courier contract: a sealed packet to the Exchange at Ninebridge, unopened.' } }, { lead: 'l_packet' }], options: [{ text: '(Take it.)', exit: true }] },
+    contract_what: { text: '"Paper. The Exchange buys and sells paper; this is some." He does not smile. "If the seal is broken at Ninebridge the bearer owes the face value, and the face value is not written on the outside. People find that very motivating."', effects: [{ learn: 'packet_penalty' }], options: [...CARRY('clerk.contract.yes2', 'I\'ll carry it.'), { text: 'Not today.', next: 'again' }] },
+    contract_yes: { text: 'He writes your description — not your name, you notice — in a column, stamps a pass, and hands you the packet. It is lighter than it looks. "The Exchange signs for it. Until it does, you are the guild\'s, as per."', effects: [{ give: 'k_pass_stamped' }, ...COURIER], options: [{ text: '(Take it.)', exit: true }] },
+    contract_paid: { text: 'He finds your stamp in one column, writes your description in another — not your name, you notice — and hands you the packet. It is lighter than it looks. "You have paid once. While you carry this you will not be asked again." The pen goes back in its stand. "The Exchange signs for it. Until it does, you are the guild\'s, as per."', effects: COURIER, options: [{ text: '(Take it.)', exit: true }] },
     complaint: { text: 'The pen stops. "The road between posts is insured for guild custom. Was the deceased guild custom?" He waits exactly long enough. "Then there is nothing to record." The pen starts again, on something else.', interject: [{ companion: TAMSIN, text: 'Tamsin leans on the counter until he has to look at her. "He was a person," she says. "Put that in a column." He does not.' }], effects: [{ learn: 'th_clerk_stonewalled' }, { lead: 'l_outriders' }], options: [bye] },
     forged_stamp: { text: 'The ten Tolls go somewhere and the stamp comes down without the pass ever being looked at. "Bearer and goods." He is already writing the next line.', effects: [{ take: 'tolls', count: 10 }, { take: 'k_pass_forged' }, { give: 'k_pass_stamped' }, ...PASS_EFFECTS('forged', 'The clerk stamped my forged pass for ten Tolls he did not write down.'), { memory: { npc: 'npc_th_02', tag: 'took_bribe', valence: 5, strength: 60 } }], options: [{ text: '(Take it.)', exit: true }] },
     forged_no: { text: 'He looks at the pass, and then at the ten Tolls, and slides both back. "The hand is wrong and I am not that cheap." He does not call anyone. That, you understand, costs extra.', effects: [{ memory: { npc: 'npc_th_02', tag: 'refused_bribe', valence: -5 } }], options: [bye] },

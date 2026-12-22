@@ -90,10 +90,10 @@ export const q_an_board: QuestDef = {
   ],
   stages: {
     shed: {
-      journal: 'In Kelso\'s old engine shed an army yard engine has a board in it that the Concern never made: pre-war, pre-Scald, with nobody in it. Yard Nine\'s Dorcas is cold on her pit for want of a board like that.',
+      journal: 'In Kelso\'s old engine shed an army yard engine has a board in it that the Concern never made: pre-war, pre-Scald, with nobody in it. Yard Nine\'s Dorcas wants a board like that: without one she is cold on her pit, or she runs with the Concern\'s in her.',
       objectives: [
         { id: 'pull', text: 'Pull the board out of the shunter', at: { map: 'an_kelso' }, done: { any: [{ item: 'k_an_board' }, { flag: 'an_board' }] } },
-        { id: 'end', text: 'Decide where it goes: Dorcas on her pit at Yard Nine, or somebody else who is cold without one', done: { flag: 'an_board' } },
+        { id: 'end', text: 'Decide where it goes: Dorcas, at Yard Nine, or somebody else who has gone without one', done: { flag: 'an_board' } },
       ],
       next: BOARD_ENDS,
     },
@@ -101,7 +101,7 @@ export const q_an_board: QuestDef = {
     sold: { journal: 'I sold the army board out of Kelso\'s shed to the Concern\'s contractor, who will keep it in a drawer.', end: 'done' },
     spindle: { journal: 'Spindle\'s well pump runs on the army board out of Kelso\'s shed. The water there comes up clean.', end: 'done' },
     // Act 3 (B6d): the board can go into the head box of Signal Hill's mast instead
-    mast: { journal: 'The army board out of Kelso\'s shed went into the head box of Signal Hill\'s mast, in place of the city\'s controller. Dorcas is still cold on her pit.', end: 'done' },
+    mast: { journal: 'The army board out of Kelso\'s shed went into the head box of Signal Hill\'s mast, in place of the city\'s controller. Dorcas went without.', end: 'done' },
   },
 };
 

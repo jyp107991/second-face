@@ -500,6 +500,9 @@ const S4: Cond = { all: [{ flag: 'nine_deed' }, { not: { flag: 'nine_stance' } }
 const FORGEABLE: Cond = { all: [{ flag: 'nine_title_read' }, { not: { flag: 'nine_deed_made' } }, { not: { seen: 'nine.forge' } }] };
 const DEED_DECISION = (how: string, text: string) => ({ decision: { id: `nine_deed_${how}`, text } });
 
+/** Ilya's envelope, on the desk of the one office in the city that has to read whatever is put in front of it. */
+const STRAND_LETTER: Cond = { all: [{ inParty: 'npc_sh_17' }, { knows: 'ilya_letter_seen' }, { not: { flag: 'ilya_letter_read' } }] };
+
 export const d_md_nine: DialogueDef = {
   id: 'd_md_nine', owner: 'npc_md_nine',
   start: [
@@ -536,6 +539,7 @@ export const d_md_nine: DialogueDef = {
       options: [
         { id: 'nine.file.again', once: true, text: 'The lens called me a magistrate.', if: { all: [{ knows: 'md_magistrate_designate' }, { not: { seen: 'nine.file' } }] }, next: 'file' },
         { id: 'nine.exam.again', text: 'The exam.', if: { all: [{ knows: 'md_exam_heard' }, { not: { flag: 'md_exam_passed' } }] }, next: 'exam_offer' },
+        { id: 'nine.strand', text: '(Ilya takes the envelope out of his jacket, and puts it on the desk himself.)', if: STRAND_LETTER, next: 'strand' },
         { id: 'nine.diary.again', text: '(Put the Cistern 4 diary on the desk.)', if: { item: 'k_c4_diary' }, next: 'diary' },
         { id: 'nine.order.again', once: true, text: '(Put the Cistern 4 order on the desk.)', if: { all: [{ item: 'k_c4_order' }, { not: { seen: 'nine.order' } }] }, next: 'order' },
         { id: 'nine.ledger.again', text: 'The other ledger.', if: { all: [{ knows: 'nine_two_ledgers' }, { not: { seen: 'nine.ledger' } }] }, next: 'ledger' },
@@ -576,6 +580,12 @@ export const d_md_nine: DialogueDef = {
       options: [{ text: '(Take the pass.)', exit: true }],
     },
     file: { text: '"Clause 40 forbids me to read a citizen their own forecast." A pause. "You are not yet a citizen in the sense the clause intends, and I am an assessor, not a magistrate, and so I will say this much: the file calls you something it has called nobody else, and the date on it is nineteen years off, and I have never seen the Plan prepare a chair so far ahead." The lens clicks. "I find that interesting. I am not permitted to find things interesting."', effects: [{ learn: 'nine_designate_view' }, { trust: { npc: 'npc_md_nine', by: 5 } }, { lead: 'l_cal_r49' }], options: [bye] },
+    strand: {
+      text: 'The lens clicks twice. "A notice under clause 31. Variance correction." It does not take it at once. "This desk is public, Mr Strand. Shall I read it aloud?" There are three people in the queue behind you. "Aloud," Ilya says. "Right." Nine reads in the voice it keeps for clauses. "SHALE. STRAND, A. HEALER. Growth variance: ahead of plan; water-bearing population four-tenths over schedule. Relocation to the Precinct offered; no response constitutes refusal. Variance correction scheduled: spring, the dark of the moon, by the local instrument. Thank you for your continuity." The queue has found somewhere else to look. "It is signed by nobody," says the assessor. "They are all signed by nobody."',
+      again: 'The envelope, squared to the edge of the desk.',
+      effects: [{ set: 'ilya_letter_read' }, { learn: 'ilya_raid_scheduled' }, { inc: 'ilya_sober_days', by: 20 }, { approval: { companion: 'npc_sh_17', by: 5 } }, { decision: { id: 'ilya_letter_read', text: 'Ilya Strand\'s letter was read aloud at the city\'s own records desk: the raid that killed his family was on its schedule.' } }],
+      options: [{ id: 'nine.strand.out', text: '(He puts it back in his jacket, and goes out ahead of you. Let him.)', exit: true }],
+    },
     diary: {
       text: 'It reads the whole of it, every page, at the speed a machine reads, and then it reads the last page again at the speed a person does. "*Note that we complied. Note it somewhere that is read.*" The lens clicks. "The city\'s ledger is read by the city, which wrote the order. I will note it there, because the clause requires it." It opens the other ledger, the one under its hand, and writes for a long time. "And there. That one is read by me."',
       interject: [{ companion: TAMSIN, text: '"A fridge with a pen," Tamsin mutters. But she watches it write in the second ledger for a long time, and doesn\'t say anything else.' }],

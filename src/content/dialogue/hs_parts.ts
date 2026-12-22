@@ -13,6 +13,8 @@ import { LINK as GRID_LINK } from '../chrome/use';
 const PARTS_OPEN: Cond = { not: { flag: 'hs_parts' } };
 const EXPOSED: Cond = { flag: 'hs_parts', eq: 'exposed' };
 const SCRIP_OPEN: Cond = { not: { flag: 'hs_scrip' } };
+/** What the guild takes scrip at: he said so, or his ledger does. */
+const PAR_READ: Cond = { any: [{ knows: 'hs_par' }, { item: 'k_hs_ratebook' }] };
 /** Kes's own quest (Slack) is open and she is here. */
 const KES_Q: Cond = { all: [KES_IN, { flag: 'kes_s3' }, { not: { flag: 'kes_link' } }] };
 const GRID_CHROME: Cond = GRID_LINK;
@@ -406,15 +408,15 @@ export const d_hs_vulpe: DialogueDef = {
       again: 'Vulpe, and his board.',
       options: [
         { id: 'vulpe.who2', text: 'Who sets the rate?', if: { not: { seen: 'vulpe.who' } }, next: 'who' },
-        { id: 'vulpe.book', text: 'Show me your ledger.', if: { not: { knows: 'hs_par' } }, check: { skill: 'barter', dc: 40, mods: [{ if: { knows: 'odile_spread' }, dc: -10, why: 'Odile knows what a changer\'s book looks like' }] }, next: 'book', fail: 'book_no', once: true },
+        { id: 'vulpe.book', text: 'Show me your ledger.', if: { not: PAR_READ }, check: { skill: 'barter', dc: 40, mods: [{ if: { knows: 'odile_spread' }, dc: -10, why: 'Odile knows what a changer\'s book looks like' }] }, next: 'book', fail: 'book_no' },
         { id: 'vulpe.par', text: 'Change Ama Owusu\'s tin at par.', if: { all: [{ knows: 'hs_ama_story' }, SCRIP_OPEN] }, check: { skill: 'barter', dc: 50, mods: [{ if: { knows: 'hs_par' }, dc: -10, why: 'you know his book has a par column' }, { if: { item: 'k_hs_ratebook' }, dc: -15, why: 'his own ledger, open on his counter' }, { if: { inParty: ODILE }, dc: -15, why: 'Odile reads him his own par column, line by line' }] }, effects: SCRIP_PAR('barter'), next: 'par', fail: 'par_no' },
-        { id: 'vulpe.threat', text: 'Change it at par, or the Shift reads your par column on the wall on Cascade.', if: { all: [{ knows: 'hs_ama_story' }, { knows: 'hs_par' }, SCRIP_OPEN] }, check: { skill: 'speech', dc: 45, mods: [{ if: SHIFT_WON, dc: -10, why: 'the Shift has just won a claim against the Concern' }, { if: { flag: 'hs_shift', eq: 'broken' }, dc: 15, why: 'the Shift is broken and he knows it' }] }, effects: SCRIP_PAR('threat'), next: 'par', fail: 'par_no' },
-        { id: 'vulpe.cut', text: 'What would you pay me to send travellers your way?', if: { all: [{ knows: 'hs_par' }, SCRIP_OPEN] }, next: 'cut' },
+        { id: 'vulpe.threat', text: 'Change it at par, or the Shift reads your par column on the wall on Cascade.', if: { all: [{ knows: 'hs_ama_story' }, PAR_READ, SCRIP_OPEN] }, check: { skill: 'speech', dc: 45, mods: [{ if: SHIFT_WON, dc: -10, why: 'the Shift has just won a claim against the Concern' }, { if: { flag: 'hs_shift', eq: 'broken' }, dc: 15, why: 'the Shift is broken and he knows it' }] }, effects: SCRIP_PAR('threat'), next: 'par', fail: 'par_no' },
+        { id: 'vulpe.cut', text: 'What would you pay me to send travellers your way?', if: { all: [{ knows: 'hs_ama_story' }, PAR_READ, SCRIP_OPEN] }, next: 'cut' },
         bye,
       ],
     },
     who: {
-      text: '"The board comes up the Line every week from Ninebridge, under the Exchange\'s seal." He turns it so you can see the wax. "Scrip is the Concern\'s; Tolls are the guild\'s; I\'m the hole in the fence between them." He shrugs. "I\'m on a guild ticket. I owe them more than you\'d think."',
+      text: '"The board comes up the Line every week from Ninebridge, under the Exchange\'s seal." He turns it so you can see the wax. "Scrip is the Concern\'s; Tolls are the guild\'s; I\'m the hole in the fence between them." He shrugs. "I\'m on a guild ticket. I owe them more than you\'d think." He pats the cash box. "It\'s all in the book: what I give for it, and what they give me."',
       again: '"The Exchange\'s seal."',
       effects: [{ learn: 'hs_seal' }, { lead: 'l_hs_seal' }],
       options: [{ text: 'Something else.', next: 'again' }],
@@ -458,7 +460,7 @@ export const d_hs_rates: DialogueDef = {
       ],
     },
     forged: { speaker: 'narrator', text: 'In the morning the board says PAR under the Exchange\'s own seal, and by noon there is a line from the booth to the Lodge. Ama Owusu changes her hundred first. Vulpe changes until the box is empty and then sits down. The next Line brings a guild man with a cane, who takes the board, the box and Vulpe\'s ticket, and goes back down on the seven o\'clock. Provision\'s prices go up the same afternoon.', again: 'A line from the booth to the Lodge.', options: [leave] },
-    forge_no: { text: 'The seal\'s wax cracks under your thumb in the wrong place. You put the glass back before anyone looks. It will not take a second try.', again: 'The cracked seal.', options: [leave] },
+    forge_no: { text: 'The seal\'s wax cracks under your thumb in the wrong place. You put the glass back before anyone looks, and turn the crack to the wall. Whoever does this needs to know more about wax than you do tonight.', again: 'The cracked seal.', options: [leave] },
   },
 };
 

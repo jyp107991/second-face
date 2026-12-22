@@ -222,7 +222,7 @@ export const q_hs_scrip: QuestDef = {
       journal: 'Ama Owusu at the changer\'s booth on Two-Twelve, with two children asleep on the bags and a tea tin of a hundred scrip saved over two years. Three fares down the Line to Meridian are seventy-five Tolls. Cosmin Vulpe changes scrip at six to one, which is sixteen.',
       objectives: [
         { id: 'rate', text: 'Find out who sets the rate', done: { knows: 'hs_seal' }, optional: true },
-        { id: 'par', text: 'Find out what the rate should be', done: { knows: 'hs_par' }, optional: true },
+        { id: 'par', text: 'Find out what the rate should be: it is in the changer\'s ledger', done: { any: [{ knows: 'hs_par' }, { item: 'k_hs_ratebook' }] }, optional: true },
         { id: 'fare', text: 'Get Ama\'s family down the Line, or don\'t', done: { flag: 'hs_scrip' } },
       ],
       next: [

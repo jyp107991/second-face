@@ -343,7 +343,7 @@ export const d_an_ingmar: DialogueDef = {
       again: 'Ingmar, the scope on his back.',
       options: [
         { id: 'ingmar.kites', text: 'Tell me about the kites.', if: { not: { seen: 'ingmar.ok' } }, next: 'kites' },
-        { id: 'ingmar.east', text: 'Where do they go at dusk?', if: { all: [{ seen: 'ingmar.ok' }, { not: { seen: 'ingmar.east' } }] }, next: 'east' },
+        { id: 'ingmar.east', text: 'Where do they go at dusk?', if: { all: [{ any: [{ seen: 'ingmar.ok' }, { seen: 'ingmar.kites' }] }, { not: { seen: 'ingmar.east' } }] }, next: 'east' },
         { id: 'ingmar.boy', text: 'Can Kwesi be got back?', if: KITE_DAY, next: 'boy' },
         bye,
       ],

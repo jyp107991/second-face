@@ -57,7 +57,7 @@ export const d_rd_gate: DialogueDef = {
         { id: 'gate.teo', text: 'I\'ve come about Teo Marsh.', if: { knows: 'teo_prisoner' }, effects: [{ set: 'rd_admitted' }, { learn: 'teo_seen' }], next: 'in_teo' },
         { id: 'gate.ada', text: 'Sheriff Vey sent me.', if: { knows: 'ada_saw_stranger' }, effects: [{ set: 'rd_admitted' }, { set: 'rd_said_ada' }, { memory: { npc: 'npc_rd_01', tag: 'came_from_vey', valence: -5 } }], next: 'in_ada' },
         { id: 'gate.presence', text: '(Look at him until he moves.)', if: { attr: 'presence', gte: 7 }, effects: [{ set: 'rd_admitted' }, { memory: { npc: 'npc_rd_06', tag: 'stared_down', valence: -10 } }], next: 'in_stare' },
-        { id: 'overpass.gate.fight', text: 'Try and stop me.', effects: [{ set: 'rustdogs_hostile' }, { event: 'combat' }], exit: true },
+        { id: 'overpass.gate.fight', text: '(Draw.) Try and stop me.', effects: [{ set: 'rustdogs_hostile' }, { event: 'combat' }], exit: true },
       ],
     },
     in: { text: 'Everyone is. Walk slow. The hall\'s the coach under the deck. Don\'t touch the dogs, don\'t touch the tank, don\'t touch Vasha.', options: [{ text: '(Walk slow.)', exit: true }] },
@@ -962,9 +962,9 @@ export const d_rd_cage: DialogueDef = {
     locked: {
       text: [{ if: NIGHT, text: 'The cage gate: a chain and a padlock that Sallow Jack made from two other padlocks. The fires are down; the nearest Dog is asleep against the pier.' }, { text: 'The cage gate: a chain and a padlock that Sallow Jack made from two other padlocks. Lute is watching you from the pens, and Brindle from the gate.' }],
       options: [
-        { id: 'cage.pick', text: '(Pick the lock.)', if: NIGHT, check: { skill: 'security', dc: 40 }, effects: [{ set: 'teo_freed' }, { set: 'teo_freed_picked' }, { decision: { id: 'teo_freed_picked', text: 'I picked the cage open in the night and let Teo Marsh walk.' } }, { news: { tag: 'cage_opened', text: 'the trader walked out of the Dogs\' cage in the night', valence: -5, size: 5, at: 'rustdogs' } }, { xp: 40 }], next: 'picked', fail: 'pick_fail' },
+        { id: 'cage.pick', text: '(Pick the lock, at night, when the fires are down.)', if: NIGHT, showLocked: true, check: { skill: 'security', dc: 40 }, effects: [{ set: 'teo_freed' }, { set: 'teo_freed_picked' }, { decision: { id: 'teo_freed_picked', text: 'I picked the cage open in the night and let Teo Marsh walk.' } }, { news: { tag: 'cage_opened', text: 'the trader walked out of the Dogs\' cage in the night', valence: -5, size: 5, at: 'rustdogs' } }, { xp: 40 }], next: 'picked', fail: 'pick_fail' },
         { id: 'cage.arm', text: '(Take the chain in the arm\'s fist, close to the lock, and turn it like a cloth. Drift +4)', if: { all: [ARM, NIGHT] }, effects: [ARM_USED, { set: 'teo_freed' }, { set: 'teo_freed_picked' }, { decision: { id: 'teo_freed_broken', text: 'I broke the cage\'s chain with my hand in the night and let Teo Marsh walk.' } }, { news: { tag: 'cage_opened', text: 'the trader walked out of the Dogs\' cage in the night', valence: -5, size: 5, at: 'rustdogs' } }, { xp: 40 }], next: 'wrung' },
-        { id: 'cage.day', text: '(Try the lock anyway.)', if: { not: NIGHT }, effects: [{ set: 'rustdogs_hostile' }, { decision: { id: 'cage_in_daylight', text: 'I went at the cage lock in front of the Dogs.' } }, { event: 'combat' }], exit: true },
+        { id: 'cage.day', text: '(Go at the lock now, in front of them. Every Dog on the highway will be your enemy from then on.)', if: { not: NIGHT }, effects: [{ set: 'rustdogs_hostile' }, { decision: { id: 'cage_in_daylight', text: 'I went at the cage lock in front of the Dogs.' } }, { event: 'combat' }], exit: true },
         { text: '(Leave it.)', exit: true },
       ],
     },

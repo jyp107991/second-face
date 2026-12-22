@@ -1342,7 +1342,7 @@ export const d_dk_espe: DialogueDef = {
       options: [
         { id: 'dk.espe.trade2', text: 'Soup.', if: NOT(GIRL('returned')), effects: [{ event: 'barter' }], exit: true, repeat: true },
         { id: 'dk.espe.girl2', text: 'Who\'s the girl at the back?', if: ALL(GIRL_OPEN, NOT(F('dk_mirela_known')), NOT(SEEN('dk.espe.girl'))), once: true, next: 'girl' },
-        { id: 'dk.espe.truth', text: 'The Bond has lost a returnable. I think she washes your pots.', if: ALL(GIRL_OPEN, NOT(F('dk_mirela_known')), ANY({ lead: 'l_dk_returnable' }, SEEN('dk.espe.girl'))), check: { skill: 'speech', dc: 35, mods: [
+        { id: 'dk.espe.truth', text: 'The Bond has lost a returnable. I think she washes your pots.', if: ALL(GIRL_OPEN, NOT(F('dk_mirela_known')), ANY({ lead: 'l_dk_returnable' }, SEEN('dk.espe.girl'), SEEN('dk.espe.girl2'))), check: { skill: 'speech', dc: 35, mods: [
           { if: F('dk_connie_vouch'), dc: -15, why: 'Connie said you could be told' },
           { if: IN(TAMSIN), dc: -5, why: 'Tamsin is already at the back, drying pots' },
           { if: IN(KES), dc: -5, why: 'Kes talks to the girl about the Skirts\' terraces' },
@@ -1766,7 +1766,7 @@ export const d_dk_abena: DialogueDef = {
       again: 'Abena.',
       options: [
         { id: 'dk.ab.book2', text: 'The crew books.', if: NOT(SEEN('dk.ab.book')), once: true, next: 'book' },
-        { id: 'dk.ab.borrow', text: 'Could I take the Star\'s book up the steps to the Harbour court?', if: ALL(HULLS_OPEN, SEEN('dk.ab.book'), NOT({ item: 'k_dk_crewbook' })), once: true, effects: [{ give: 'k_dk_crewbook' }], next: 'borrow' },
+        { id: 'dk.ab.borrow', text: 'Could I take the Star\'s book up the steps to the Harbour court?', if: ALL(HULLS_OPEN, ANY(SEEN('dk.ab.book'), SEEN('dk.ab.book2')), NOT({ item: 'k_dk_crewbook' })), once: true, effects: [{ give: 'k_dk_crewbook' }], next: 'borrow' },
         { id: 'dk.ab.signed2', text: 'Who signed Vane\'s papers?', if: NOT(SEEN('dk.ab.signed')), once: true, next: 'signed' },
         { id: 'dk.ab.city2', text: 'What is it like, over there?', if: NOT(SEEN('dk.ab.city')), once: true, next: 'city' },
         { id: 'dk.ab.over', text: '(Over to Bridgeward\'s drop. 5 Tolls)', if: ALL(DARK, CRADLE_RUNS, TOLLS(5)), effects: [{ take: 'tolls', count: 5 }, { learn: 'dk_cradle_known' }, { set: 'dk_cradle_ridden' }, { event: 'goto', data: { location: 'md_bridgeward', spawn: 'bridge', minutes: 20 } }], exit: true, repeat: true },

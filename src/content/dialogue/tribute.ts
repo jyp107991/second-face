@@ -142,9 +142,9 @@ export const d_rd_truck: DialogueDef = {
         { text: 'A pre-Burn flatbed kept alive by Sallow Jack and spite: the Dogs\' truck, the one that carries the tithe. Lute is twenty paces off, watching the pens — and you.' },
       ],
       options: [
-        { id: 'truck.mech', text: '(Cut the fuel line where it won\'t show.)', if: { hour: { from: 22, to: 5 } }, check: { skill: 'mechanics', dc: 40 }, effects: [{ set: 'truck_sabotaged' }, { decision: { id: 'truck_sabotaged', text: 'I cut the Dogs\' truck in the night so they would come to Shale on foot.' } }, { xp: 40 }], next: 'done', fail: 'fail' },
-        { id: 'truck.locks', text: '(Pull the distributor cap and the rotor, and pocket them.)', if: { hour: { from: 22, to: 5 } }, check: { skill: 'security', dc: 35 }, effects: [{ set: 'truck_sabotaged' }, { decision: { id: 'truck_sabotaged', text: 'I pulled the Dogs\' truck apart in the night so they would come to Shale on foot.' } }, { xp: 40 }], next: 'done', fail: 'fail' },
-        { id: 'truck.day', text: '(Do it anyway, with them looking on.)', if: { not: { hour: { from: 22, to: 5 } } }, effects: [{ set: 'rustdogs_hostile' }, { decision: { id: 'truck_in_daylight', text: 'I went at the Dogs\' truck in front of them.' } }, { event: 'combat' }], exit: true },
+        { id: 'truck.mech', text: '(Cut the fuel line where it won\'t show. A night\'s work, when the fires are down.)', if: { hour: { from: 22, to: 5 } }, showLocked: true, check: { skill: 'mechanics', dc: 40 }, effects: [{ set: 'truck_sabotaged' }, { decision: { id: 'truck_sabotaged', text: 'I cut the Dogs\' truck in the night so they would come to Shale on foot.' } }, { xp: 40 }], next: 'done', fail: 'fail' },
+        { id: 'truck.locks', text: '(Pull the distributor cap and the rotor, and pocket them. After dark.)', if: { hour: { from: 22, to: 5 } }, showLocked: true, check: { skill: 'security', dc: 35 }, effects: [{ set: 'truck_sabotaged' }, { decision: { id: 'truck_sabotaged', text: 'I pulled the Dogs\' truck apart in the night so they would come to Shale on foot.' } }, { xp: 40 }], next: 'done', fail: 'fail' },
+        { id: 'truck.day', text: '(Cut the fuel line now, with them looking on. Every Dog on the highway will be your enemy from then on.)', if: { not: { hour: { from: 22, to: 5 } } }, effects: [{ set: 'rustdogs_hostile' }, { decision: { id: 'truck_in_daylight', text: 'I went at the Dogs\' truck in front of them.' } }, { event: 'combat' }], exit: true },
         { text: '(Leave it.)', exit: true },
       ],
     },

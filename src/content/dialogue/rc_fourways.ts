@@ -189,7 +189,7 @@ export const d_rc_brodsky: DialogueDef = {
           { if: { knows: 'rc_chela_pleads' }, dc: -5, why: 'Chela Ortega asked you to speak for him' },
           { if: IN(ILYA), dc: -5, why: 'Ilya reads the cases like a page' },
         ] }, effects: ABE('exiled', 'I argued before Brodsky that the guard fired first. He did not hang Abe Mutasa; he put him off the Line, in what he stood in.', [{ set: 'rc_abe_where', value: 'openfield' }, { xp: 120 }, A(ASH, 10), A(TAMSIN, 5)]), next: 'exiled', fail: 'argue_no' },
-        { id: 'brodsky.cases', text: '(Put the guard\'s five cases and the boy\'s one on his desk.)', if: { all: [{ seen: 'brodsky.argue' }, { item: 'k_rc_casings' }, { not: { seen: 'brodsky.cases' } }] }, effects: ABE('exiled', 'I put the guard\'s five spent cases on Brodsky\'s desk beside the boy\'s one. He did not hang Abe Mutasa; he put him off the Line.', [{ set: 'rc_abe_where', value: 'openfield' }, { xp: 100 }, A(ASH, 10)]), next: 'exiled' },
+        { id: 'brodsky.cases', text: '(Put the guard\'s five cases and the boy\'s one on his desk.)', if: { all: [{ any: [{ seen: 'brodsky.argue' }, { seen: 'brodsky.argue2' }] }, { item: 'k_rc_casings' }, { not: { seen: 'brodsky.cases' } }] }, effects: ABE('exiled', 'I put the guard\'s five spent cases on Brodsky\'s desk beside the boy\'s one. He did not hang Abe Mutasa; he put him off the Line.', [{ set: 'rc_abe_where', value: 'openfield' }, { xp: 100 }, A(ASH, 10)]), next: 'exiled' },
         bye,
       ],
     },
@@ -239,7 +239,7 @@ export const d_rc_kask: DialogueDef = {
       options: [
         { id: 'kask.reward2', text: 'The reward. Tell me about Kettle.', if: { all: [{ not: { seen: 'kask.reward' } }, KETTLE_OPEN] }, next: 'reward' },
         { id: 'kask.through2', text: 'What is through-running?', if: { not: { seen: 'kask.through' } }, next: 'through' },
-        { id: 'kask.bounty', text: 'I\'ll take your bounty.', if: { all: [KETTLE_OPEN, { not: { flag: 'rc_bounty_taken' } }, { seen: 'kask.reward' }] }, effects: [{ set: 'rc_bounty_taken' }, { set: 'rc_kettle_run' }, { learn: 'loc_lm_rc_kettle' }], next: 'bounty' },
+        { id: 'kask.bounty', text: 'I\'ll take your bounty.', if: { all: [KETTLE_OPEN, { not: { flag: 'rc_bounty_taken' } }, { any: [{ seen: 'kask.reward' }, { seen: 'kask.reward2' }] }] }, effects: [{ set: 'rc_bounty_taken' }, { set: 'rc_kettle_run' }, { learn: 'loc_lm_rc_kettle' }], next: 'bounty' },
         { id: 'kask.expose', text: 'The band at Kettle is West Halt\'s own watch, on the stationmaster\'s release.', if: { all: [{ knows: 'rc_watch_known' }, KETTLE_OPEN] }, next: 'proof' },
         { id: 'kask.deal', text: 'Pay the halts for the trains that don\'t stop, and Kettle goes quiet.', if: { all: [{ flag: 'rc_deal_open' }, KETTLE_OPEN, { not: { flag: 'rc_deal_failed' } }] }, next: 'deal' },
         { id: 'kask.claim', text: 'Kettle is done. West Halt\'s watch is broken.', if: { all: [CLAIM_OPEN, { not: SOME_SPARED }] }, effects: BOUNTY, next: 'claimed' },
@@ -550,7 +550,7 @@ export const d_rc_nuno: DialogueDef = {
       options: [
         { id: 'nuno.trade2', text: '(Buy something.)', effects: [{ event: 'barter' }], exit: true, repeat: true },
         { id: 'nuno.gorse2', text: 'The guard who was killed at Kettle.', if: { not: { seen: 'nuno.gorse' } }, next: 'gorse' },
-        { id: 'nuno.stock', text: 'What do people say about Kettle?', if: { all: [{ seen: 'nuno.gorse' }, { not: { seen: 'nuno.stock' } }] }, next: 'talk' },
+        { id: 'nuno.stock', text: 'What do people say about Kettle?', if: { all: [{ any: [{ seen: 'nuno.gorse' }, { seen: 'nuno.gorse2' }] }, { not: { seen: 'nuno.stock' } }] }, next: 'talk' },
         bye,
       ],
     },

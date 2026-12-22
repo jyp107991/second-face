@@ -128,7 +128,7 @@ export const q_rc_engine: QuestDef = {
     },
     leashed: {
       journal: 'Dorcas did not die. Her board is the Concern\'s, and it was switched off from far away the night after the yard sent the Concern\'s first letter back unsigned.',
-      objectives: [{ id: 'run', text: 'Get Dorcas running', done: { flag: 'rc_engine' } }],
+      objectives: [{ id: 'run', text: 'Get Dorcas running: Ida will know where there is a board', done: { flag: 'rc_engine' } }],
       next: [{ if: E('contract'), stage: 'contract' }, { if: E('dark'), stage: 'dark' }, { if: E('spare'), stage: 'spare' }, { if: E('ashlands'), stage: 'ashlands' }],
     },
     contract: { journal: 'Ida signed the Concern\'s exclusive and Whitlock fitted a new board. Dorcas runs, on the Concern\'s board and the Concern\'s terms: twenty years of its freight first on every path.', end: 'done' },

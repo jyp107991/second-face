@@ -352,6 +352,8 @@ export const d_nb_berth_b: DialogueDef = {
 const OD_IN: Cond = { inParty: ODILE };
 const OD_FLOOR: Cond = { approval: { companion: ODILE, lte: -30 } };
 const OD_BAND = (gte: number): Cond => ({ approval: { companion: ODILE, gte } });
+/** Her opinion of the player falls short of what the next talk asks. */
+const OD_SHORT = (lte: number): Cond => ({ approval: { companion: ODILE, lte } });
 /** Her sheet is still in the paper room and she is with you to fetch it. */
 const ROOM_ASK: Cond = { all: [OD_IN, { flag: 'odile_quest' }, { not: { flag: 'odile_room_done' } }] };
 /** The Grand Factor sleeps in her chair (her schedule: 21 to 8); the night route waits for her to be well under. */
@@ -547,6 +549,10 @@ export const d_nb_odile: DialogueDef = {
         { id: 'odile.camp.more', text: '(Read on.)', if: { all: [{ knows: 'odile_read_two' }, { not: { seen: 'odile.camp.more' } }] }, next: 'read_more' },
         { id: 'odile.camp.trade', text: 'The trade. Tell me now.', if: { not: { knows: 'odile_trade_told' } }, next: 'camp_trade' },
         { id: 'odile.camp.hand', text: 'The back of the sheet. You haven\'t said a word about it.', if: { all: [{ flag: 'odile_sheet_held' }, { not: { flag: 'odile_s2_done' } }, OD_BAND(15)] }, next: 'hand' },
+        // (what is wanting is her opinion of the player: she says so, and it can be mended)
+        { id: 'odile.camp.hand.cold', text: 'The back of the sheet. You haven\'t said a word about it.', if: { all: [{ flag: 'odile_sheet_held' }, { not: { flag: 'odile_s2_done' } }, OD_SHORT(14)] }, next: 'account_short' },
+        { id: 'odile.camp.city.cold', text: 'You\'ve read the city\'s paper now. What is the sheet for?', if: { all: [{ flag: 'odile_s2_done' }, { flag: 'a2_precinct_done' }, { not: { flag: 'odile_sheet' } }, OD_SHORT(19)] }, next: 'account_short' },
+        { id: 'odile.camp.price.cold', text: 'You said once you had a price.', if: { all: [{ flag: 'odile_sheet' }, MD_LINE, { not: { flag: 'odile_price' } }, OD_SHORT(24)] }, next: 'price_short' },
         { id: 'odile.camp.city', text: 'You\'ve read the city\'s paper now. What is the sheet for?', if: { all: [{ flag: 'odile_s2_done' }, { flag: 'a2_precinct_done' }, { not: { flag: 'odile_sheet' } }, OD_BAND(20)] }, next: 'city' },
         { id: 'odile.camp.price', text: 'You said once you had a price.', if: { all: [{ flag: 'odile_sheet' }, MD_LINE, { not: { flag: 'odile_price' } }, OD_BAND(25)] }, next: 'her_price' },
         { id: 'odile.camp.shale.sold', text: 'Shale. You asked at the Span whether it was still there.', if: { all: [{ flag: 'dw_sold' }, { not: { flag: 'odile_shale_done' } }] }, next: 'shale_sold' },
@@ -569,6 +575,16 @@ export const d_nb_odile: DialogueDef = {
     read_more: { text: '"The next blocks are further on: names from the farms and the city, and I\'d rather read them with the places under our feet; the notation leans on the place." She closes the glasses. "Get us along, my dear. I\'ll read as we go."', again: '"Along," she says again, and keeps the glasses folded.', options: [{ text: 'On, then.', exit: true }] },
 
     // Stage 1 (she has joined): the trade, told once, and her line opened.
+    account_short: {
+      text: 'The paper goes back inside her coat. "I keep an account of you, my dear. I keep one of everybody; it\'s the only hobby I have." She turns a page of something else. "You\'re a little short on it. I would like to see how you deal with one or two more people, before I show you what I\'m afraid of. Ask me again."',
+      again: '"Still a little short," says Odile, not unkindly.',
+      options: [{ text: 'Rest your eyes.', exit: true }],
+    },
+    price_short: {
+      text: '"I have." She takes her glasses off to look at you. "One quotes to customers one expects to see again. You and I have not agreed about much lately, have we? Let that improve, and ask me."',
+      again: '"Let it improve," says Odile, from behind the glasses.',
+      options: [{ text: 'Rest your eyes.', exit: true }],
+    },
     camp_trade: {
       text: '"I shorted Shale." She takes the glasses off to say it, which is how you know it costs. "Wrote a sheet that says the town fails by a date — its water, its debts, its roofs — and sold it to the floor, who bought it for a client and never told me who. A sheet like that is a deed to a ruin, my dear. Whoever holds it gets the town at a dead town\'s price, the day the date comes round."',
       again: 'She has the glasses folded in the chrome hand. "Shale," she says again, as if you might have misheard the price.',
@@ -873,6 +889,7 @@ export const d_nb_office_door: DialogueDef = {
         { id: 'office.ticket', text: '(Knock.) Ticket-holder, with business.', if: { member: 'tollmen' }, effects: [{ set: 'nb_office_ok' }], next: 'open' },
         { id: 'office.rook', text: '(Knock.) The clerk sent me up.', if: { flag: 'nb_rook_vouch' }, effects: [{ set: 'nb_office_ok' }], next: 'open' },
         { id: 'office.talk', text: '(Knock.) I\'ve something to sell that she\'ll want to buy.', check: { skill: 'speech', dc: 45, mods: [{ if: { knows: 'odile_history' }, dc: -10, why: 'you can drop a name she has not heard in years' }] }, next: 'talk_ok', fail: 'talk_no' },
+        { id: 'office.pay', text: '(Knock, and put forty Tolls under the door.) An appointment, then. (40 Tolls)', if: { all: [{ seen: 'office.talk' }, { item: 'tolls', count: 40 }] }, showLocked: true, effects: [{ take: 'tolls', count: 40 }, { set: 'nb_office_ok' }], next: 'pay_ok' },
         { id: 'office.voice', text: '(Knock, and say it in the floor clerk\'s voice. Drift +3) A seller, Factor. I\'d hear this one.', if: { all: [VOICE, { flag: 'nb_rook_met' }] }, effects: [VOICE_USED, { set: 'nb_office_ok' }, { xp: 30 }], next: 'voice_ok' },
         { text: '(Leave it.)', exit: true },
       ],
@@ -880,7 +897,8 @@ export const d_nb_office_door: DialogueDef = {
     open: { text: '"Come." The pen does not stop.', options: [{ text: '(In.)', exit: true }] },
     talk_ok: { text: 'A pause in the pen. "Everything is for sale. Come in and name it."', effects: [{ set: 'nb_office_ok' }, { xp: 30 }], options: [{ text: '(In.)', exit: true }] },
     voice_ok: { text: '"Would you, Amity." The pen does not stop. "Then send them in, and go back down; the board does not watch itself." Below, on the floor, the clerk is watching the board.', options: [{ text: '(In.)', exit: true }] },
-    talk_no: { text: '"Not at that price." The pen goes on.', options: [{ text: '(Leave it.)', exit: true }] },
+    pay_ok: { text: 'The pen stops. The forty go away from the gap under the door, one at a time, as if somebody were counting them with a fingernail. "That is a price," says the voice. "Come."', options: [{ text: '(In.)', exit: true }] },
+    talk_no: { text: '"Not at that price." The pen goes on. Down on the floor the clerk has looked up at the knocker. She looks at you, and at the door, and rubs her thumb over two inky fingers: on this span even a knock is a lot, and has a price.', options: [{ text: '(Leave it.)', exit: true }] },
   },
 };
 
