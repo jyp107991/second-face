@@ -423,7 +423,11 @@ namespace SecondFace.EditorTools
             // the ground outside: streets of beaten earth and rubble, blurred into the country round them; paving in whole tiles
             var ground = Child(parent, "ground");
             foreach (var floor in plan.Ground.Where(g => g != null && g != "water").Distinct().OrderBy(g => g, StringComparer.Ordinal))
+            {
                 GroundPatch(ground, plan, region, dress, cell != null, floor, $"{meshDir}/{prefix}ground_{floor}.asset", stored, rng);
+                // (the maps draw a railway as grating: it lies on ballast)
+                if (floor == "grate" && region != null && region.Tracks.Count > 0) GroundPatch(ground, plan, region, dress, cell != null, floor, $"{meshDir}/{prefix}ground_ballast.asset", stored, rng, true);
+            }
             Indoors(ground, plan, dress, (region?.Look.Damp ?? 0f) * 0.6f, meshDir, prefix, stored);
 
             // props
@@ -1117,14 +1121,21 @@ namespace SecondFace.EditorTools
 
         /// <summary>One floor of the open ground: a region's in its look's surface, the Sallow's as it was drawn. Natural ground
         /// is blurred into the country round it (in a cell there is none: whole tiles), paving is whole tiles.</summary>
-        private static void GroundPatch(Transform ground, PlacePlan plan, RegionKit.Region region, PlaceDress dress, bool cell, string floor, string path, HashSet<string> stored, Hasher rng)
+        private static void GroundPatch(Transform ground, PlacePlan plan, RegionKit.Region region, PlaceDress dress, bool cell, string floor, string path, HashSet<string> stored, Hasher rng, bool ballast = false)
         {
             var natural = floor is "dirt" or "rubble" or "sand" || (region == null && floor == "concrete");
             string key;
             if (region != null) { if (!region.Look.Ground.TryGetValue(floor, out key) || key == null) return; }
             else if (floor == "sand" && !cell) return;   // (the desert's own)
             else if (!CityGroundKeys.TryGetValue(floor, out key)) return;
-            bool Not(int k) => plan.RoomAt[k] >= 0 || plan.Void[k] || (region != null && (region.Wet[k] || region.Deck[k]));
+            bool Rails(int k)
+            {
+                if (floor != "grate" || region == null) return false;
+                var (x, z) = plan.Centre(k % plan.Columns, k / plan.Columns);
+                return region.Tracks.Any(t => CityKit.SegDist(x, z, t.Ax, t.Az, t.Bx, t.Bz) < 2.2f);
+            }
+            if (ballast) key = "gravel";
+            bool Not(int k) => plan.RoomAt[k] >= 0 || plan.Void[k] || (region != null && (region.Wet[k] || region.Deck[k])) || Rails(k) != ballast;
             Mesh mesh;
             var fields = Fields(plan, dress, region == null ? 0f : region.Look.Damp, rng);
             if (cell || !natural) mesh = TilePatch(plan, floor, fields, Not);
@@ -1133,7 +1144,7 @@ namespace SecondFace.EditorTools
             if (mesh == null) return;
             var mat = Surface(key, floor switch { "concrete" => region == null ? 0.5f : 0.3f, "rubble" when region != null => 0.2f, "asphalt" => 0.25f, _ => 0f });
             if (mat == null) return;
-            var go = Child(ground, $"ground_{floor}").gameObject;
+            var go = Child(ground, ballast ? "ground_ballast" : $"ground_{floor}").gameObject;
             go.AddComponent<MeshFilter>().sharedMesh = Store(path, mesh, stored);
             var mr = go.AddComponent<MeshRenderer>();
             mr.sharedMaterial = mat;

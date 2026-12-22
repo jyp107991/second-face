@@ -61,7 +61,7 @@ LIBRARY = {
     'brick':       ('brick_wall_02',          2.0, 'surface', 'brick'),
     'planks':      ('weathered_planks',       2.0, 'surface', 'weathered timber'),
     'wood_floor':  ('wood_floor_worn',        2.0, 'surface', 'worn wooden floors'),
-    'tiles':       ('floor_tiles_06',         1.5, 'surface', 'tiled floors'),
+    'tiles':       ('large_floor_tiles_02',   3.0, 'surface', 'tiled floors: worn and broken (floor_tiles_06 before it was a chessboard)'),
     'grate':       ('rusty_metal_grid',       1.0, 'surface', 'grating'),
     'canvas':      ('terlenka',               1.0, 'surface', 'canvas and tarps: a bleached plain weave (the blue denim read as new jeans)'),
     'burlap':      ('hessian_230',            0.8, 'surface', 'sacking: sandbags, mattresses, sacks'),

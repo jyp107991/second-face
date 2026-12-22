@@ -14,25 +14,28 @@ namespace SecondFace.EditorTools
         /// steel 3 %) to what the thing reflects outdoors.</summary>
         private readonly struct Use
         {
-            public readonly float Slab, Joint, Lift, Calm, Turn, Cracks, Stains, Patches, Weeds;
-            public Use(float slab, float joint, float lift, float calm, float turn, float cracks, float stains, float patches, float weeds) { Slab = slab; Joint = joint; Lift = lift; Calm = calm; Turn = turn; Cracks = cracks; Stains = stains; Patches = patches; Weeds = weeds; }
+            public readonly float Slab, Joint, Lift, Calm, Turn, Cracks, Stains, Patches, Weeds, Path, Dust, Grey;
+            public Use(float slab, float joint, float lift, float calm, float turn, float cracks, float stains, float patches, float weeds, float path, float dust, float grey = 0f)
+            {
+                Slab = slab; Joint = joint; Lift = lift; Calm = calm; Turn = turn; Cracks = cracks; Stains = stains; Patches = patches; Weeds = weeds; Path = path; Dust = dust; Grey = grey;
+            }
         }
 
         private static readonly Dictionary<string, Use> Uses = new()
         {
-            //                       slab  joint  lift  calm  turn  cracks stains patches weeds
-            ["concrete"] = new(3.2f, 0.05f, 2.6f, 0.0f, 1.0f, 0.85f, 0.55f, 0.34f, 0.7f),
-            ["concrete_wall"] = new(3.2f, 0.05f, 1.6f, 0.0f, 1.0f, 0.85f, 0.55f, 0.34f, 0.7f),
-            ["tiles"] = new(0f, 0f, 1.15f, 0.62f, 0f, 0.55f, 0.55f, 0.32f, 0.3f),
-            ["asphalt"] = new(0f, 0f, 1.35f, 0.25f, 1.0f, 0.8f, 0.55f, 0.4f, 0.6f),
-            ["metal_plate"] = new(2.4f, 0.03f, 3.2f, 0.15f, 0f, 0f, 0.6f, 0.3f, 0f),
-            ["grate"] = new(0f, 0f, 0.85f, 0.35f, 0f, 0f, 0.5f, 0.3f, 0f),
-            ["planks"] = new(0f, 0f, 2.6f, 0f, 0f, 0f, 0.45f, 0.35f, 0.2f),
-            ["wood_floor"] = new(0f, 0f, 1.3f, 0.2f, 0f, 0f, 0.45f, 0.35f, 0f),
-            ["gravel"] = new(0f, 0f, 2.6f, 0f, 1.0f, 0f, 0.3f, 0.4f, 0.4f),
-            ["mud"] = new(0f, 0f, 1.7f, 0f, 1.0f, 0f, 0.3f, 0.4f, 0.4f),
+            //                       slab  joint  lift  calm  turn  cracks stains patches weeds  path  dust  grey
+            ["concrete"] = new(3.2f, 0.05f, 2.6f, 0.0f, 1.0f, 0.85f, 0.55f, 0.34f, 0.7f, 0.35f, 0.8f),
+            ["concrete_wall"] = new(3.2f, 0.05f, 1.6f, 0.0f, 1.0f, 0.85f, 0.55f, 0.34f, 0.7f, 0.35f, 0.8f),
+            ["tiles"] = new(0f, 0f, 1.6f, 0f, 0f, 0.55f, 0.55f, 0.32f, 0.3f, 0.2f, 0.7f),
+            ["asphalt"] = new(0f, 0f, 1.35f, 0.25f, 1.0f, 0.8f, 0.55f, 0.4f, 0.6f, 0.35f, 0.9f),
+            ["metal_plate"] = new(2.4f, 0.03f, 3.2f, 0.15f, 0f, 0f, 0.6f, 0.3f, 0f, 0.2f, 0.55f),
+            ["grate"] = new(0f, 0f, 0.85f, 0.35f, 0f, 0f, 0.5f, 0.3f, 0f, 0f, 0.3f),
+            ["planks"] = new(0f, 0f, 2.6f, 0f, 0f, 0f, 0.45f, 0.35f, 0.2f, 0.3f, 0.4f, 0.2f),
+            ["wood_floor"] = new(0f, 0f, 0.95f, 0.1f, 0f, 0f, 0.45f, 0.35f, 0f, 0.4f, 0.5f, 0.62f),
+            ["gravel"] = new(0f, 0f, 2.6f, 0f, 1.0f, 0f, 0.3f, 0.4f, 0.4f, 0.9f, 0f),
+            ["mud"] = new(0f, 0f, 1.7f, 0f, 1.0f, 0f, 0.3f, 0.4f, 0.4f, 0.9f, 0f),
         };
-        private static readonly Use Natural = new(0f, 0f, 1f, 0f, 1f, 0.12f, 0.25f, 0.35f, 0.5f);
+        private static readonly Use Natural = new(0f, 0f, 1f, 0f, 1f, 0.12f, 0.25f, 0.35f, 0.5f, 0.85f, 0f);
 
         /// <summary>A ground surface's material on SecondFace/Ground from the library key and how much of it is gone;
         /// <paramref name="raise"/> 0 for a floor laid in its place, indoors and in a cell: it writes its depth (the sky is drawn
@@ -60,6 +63,7 @@ namespace SecondFace.EditorTools
             m.SetFloat("_Lift", u.Lift); m.SetFloat("_Calm", u.Calm); m.SetFloat("_Turn", u.Turn);
             m.SetFloat("_Slab", u.Slab); m.SetFloat("_Joint", u.Joint); m.SetFloat("_Cracks", u.Cracks);
             m.SetFloat("_Stains", u.Stains); m.SetFloat("_Patches", u.Patches); m.SetFloat("_Weeds", raise > 0f ? u.Weeds : 0f);
+            m.SetFloat("_Path", u.Path); m.SetFloat("_Dust", u.Dust); m.SetFloat("_Grey", u.Grey);
             EditorUtility.SetDirty(m);
             return m;
         }

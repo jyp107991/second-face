@@ -30,7 +30,7 @@ namespace SecondFace.Core.World
         {
             new("planks", 1.6f, 0.75f), new("wood_floor", 1.6f, 0.85f), new("bark_brown", 1.2f, 0.5f), new("rust", 1.4f, 0f, 0.35f, 0.7f), new("tin", 1f, 0.8f, 0.55f, 0.8f),
             new("scrap", 1.5f, 0f, 0.4f, 0.8f), new("steel", 1.5f, 0.8f, 0.7f), new("steel_painted", 1.5f, 1f, 0.1f), new("concrete", 1.6f, 0.9f), new("brick", 2f, 0.5f),
-            new("canvas", 0.8f, 1f), new("burlap", 0.7f, 0.7f), new("tiles", 1.5f, 0.6f), new("scrub_soil", 3f, 0.8f), new("rubble", 2.4f, 0.8f), new("adobe", 1.6f, 0.9f),
+            new("canvas", 0.8f, 1f), new("burlap", 0.7f, 0.7f), new("tiles", 3f, 0.6f), new("scrub_soil", 3f, 0.8f), new("rubble", 2.4f, 0.8f), new("adobe", 1.6f, 0.9f),
             new(null, 1f, 1f, 0, 1), new(null, 1f, 1f), new(null, 0.8f, 1f), new(null, 0.6f, 1f), new(null, 1f, 1f), new(null, 1f, 1f),
         };
 

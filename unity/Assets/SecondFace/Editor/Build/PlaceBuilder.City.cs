@@ -45,7 +45,7 @@ namespace SecondFace.EditorTools
             ["canvas"] = ("canvas", 0.3f, 0.2f, 0.2f, 0f, 0.6f, 0.8f, 0.448f),
             ["planks"] = ("planks", 0.45f, 0.3f, 0.3f, 1f, 1f, 0f, 0.061f),
             ["grate"] = ("grate", 0.3f, 0.3f, 0.2f, 1f, 1f, 0f, 0.203f),
-            ["tiles"] = ("tiles", 0.25f, 0.1f, 0.25f, 1f, 1f, 0f, 0.175f),
+            ["tiles"] = ("tiles", 0.25f, 0.1f, 0.25f, 1f, 1f, 0f, 0.184f),
             ["soil"] = ("grass", 0.1f, 0f, 0f, 0f, 0.5f, 0.7f, 0.124f),
             ["light"] = (null, 0.3f, 0.2f, 0.1f, 0f, 1f, 0f, 0.2f),
         };
