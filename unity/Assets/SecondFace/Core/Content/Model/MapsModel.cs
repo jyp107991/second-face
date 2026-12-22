@@ -83,6 +83,10 @@ namespace SecondFace.Core.Scene
         [JsonProperty("label")] public string Label;
         /// <summary>Usable only while this holds (a hatch you have opened, a gate you are allowed through).</summary>
         [JsonProperty("if")] public JObject If;
+        /// <summary>What sort of way it is (door, hatch, gate, tunnel, stair; a road when not given), for the line said of it while it is
+        /// shut; and the place's own line for that, where it has a reason to give.</summary>
+        [JsonProperty("kind")] public string Kind;
+        [JsonProperty("shut")] public string Shut;
         /// <summary>Applied when taken (flags such as "left home").</summary>
         [JsonProperty("effects")] public JArray Effects;
     }

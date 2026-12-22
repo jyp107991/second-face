@@ -39,7 +39,7 @@ export const rc_halt_w: MapDef = {
     "RddddddddddddddddddddddddddddddddddddddddddddddR",
     "RddddddddddddddddddddddddddddddddddddddddddddddR",
     "RddddddddddddddddddddddddddddddddddddddddddddddR",
-    "RddddddddddddddddddddddddddddddddddddddddddddddR",
+    "RdddddddddddddddddddddddddddddddggggggggggggggdR",
     "RddddddddddddddddddddddddddddddddddddddddddddddR",
     "RddddddddddddddddddddddddddddddddddddddddddddddR",
     "RRRRRRRRRRRRRRRRRRRRRRRRddRRRRRRRRRRRRRRRRRRRRRR"
@@ -243,6 +243,12 @@ export const rc_halt_w: MapDef = {
       id: "rc_hw_crate"
     },
     {
+      kind: "debris",
+      x: 37,
+      y: 31,
+      id: "rc_hw_ballast"
+    },
+    {
       kind: "sign",
       x: 26,
       y: 31,
@@ -403,6 +409,10 @@ export const rc_halt_w: MapDef = {
     rc_hw_south: {
       dialogue: "d_rc_south",
       name: "The track south"
+    },
+    rc_hw_ballast: {
+      dialogue: "d_sq_ballast",
+      name: "Number Two Road"
     },
     jobs_board: {
       dialogue: "d_jobs_west_halt",

@@ -251,7 +251,7 @@ export const AMBUSH = (where: string): Effect[] => [
   { set: 'rc_kettle_fight' }, { set: 'rc_bandits', value: 'ambush' }, { set: 'rc_line', value: 'guild' }, { set: 'rc_halts', value: 'starving' },
   { set: 'rc_chela', value: 'dead' }, { set: 'rc_abe', value: 'dead' }, { set: 'rc_watch_gone' },
   { rep: { faction: 'tollmen', respect: 10 } }, A(ASH, -10), A(TAMSIN, -5), A(ILYA, 3),
-  { decision: { id: 'rc_bandits', text: `You opened fire on West Halt's watch ${where}. Chela Ortega and Abe Mutasa did not go home. The guild owes you its bounty.` } },
+  { decision: { id: 'rc_bandits', text: `I opened fire on West Halt's watch ${where}. Chela Ortega and Abe Mutasa did not go home. The guild owes me its bounty.` } },
   { news: { tag: 'rc_ambush', text: 'the band that stopped trains at Kettle was shot to pieces on the Line; it was West Halt\'s own watch', valence: -2, size: 7, at: 'west_halt' } },
   { event: 'combat' },
 ];

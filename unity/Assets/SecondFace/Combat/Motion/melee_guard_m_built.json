@@ -1,0 +1,232 @@
+{
+ "name": "melee_guard_m_built",
+ "src": "ACCAD Male2_E2_JabRight",
+ "loop": true,
+ "speed": 0.0,
+ "root": false,
+ "hip": 0.9082,
+ "fps": 30,
+ "frames": 33,
+ "src_fps": 30.0,
+ "sex": "m",
+ "sex_source": "ACCAD names its subjects by sex (Male2)",
+ "set": "m",
+ "licence": "ACCAD Open Motion Project (Ohio State University), CC BY 3.0",
+ "source": "https://accad.osu.edu/research/motion-lab/mocap-system-and-data (Male2_bvh.zip: Male2_E2_JabRight.bvh)",
+ "state": "S1e",
+ "gate": "guard",
+ "kind": "one-handed weapon's guard, held (a man; built on ACCAD Male2_E2_JabRight's still guard before the jab: forward and back, eased at the turns)",
+ "weapon": "melee1",
+ "two_hands": false,
+ "source_kind": "built",
+ "authoring": "built on capture ACCAD Male2_E2_JabRight (feet planted)",
+ "evidence": [],
+ "range": [
+  0.0,
+  0.57
+ ],
+ "facing": "mean",
+ "travel_m": [
+  0.0,
+  0.0
+ ],
+ "root_note": "in place",
+ "closed": false,
+ "resolved": true,
+ "floor_shift_m": 0.0,
+ "mirrored": false,
+ "humanoid": {
+  "mapping": {
+   "Hips": "Hips",
+   "Spine": "Spine",
+   "Chest": "Chest",
+   "UpperChest": "UpperChest",
+   "Neck": "Neck",
+   "Head": "Head",
+   "LeftShoulder": "LeftShoulder",
+   "LeftUpperArm": "LeftUpperArm",
+   "LeftLowerArm": "LeftLowerArm",
+   "LeftHand": "LeftHand",
+   "LeftUpperLeg": "LeftUpperLeg",
+   "LeftLowerLeg": "LeftLowerLeg",
+   "LeftFoot": "LeftFoot",
+   "LeftToes": "LeftToes",
+   "RightShoulder": "RightShoulder",
+   "RightUpperArm": "RightUpperArm",
+   "RightLowerArm": "RightLowerArm",
+   "RightHand": "RightHand",
+   "RightUpperLeg": "RightUpperLeg",
+   "RightLowerLeg": "RightLowerLeg",
+   "RightFoot": "RightFoot",
+   "RightToes": "RightToes"
+  },
+  "inbetween": [],
+  "rule": "explicit: each Humanoid bone is the bone of its own name (LeftHand/RightHand are the hands); every other bone is in-between (the wrist twist bones, Neck2, the hip joints, 100STYLE's Chest3), held at its rest under convention D (docs/MOTION_ROOT_CAUSE.md \u00a77, motion v6.1)"
+ },
+ "replaces": [
+  "fist_guard_accad"
+ ],
+ "stature_est_m": 1.366,
+ "root_basis": "take",
+ "chain": "guard_e2_m",
+ "frame": {
+  "yaw_deg": 123.838,
+  "origin_m": [
+   0.2851,
+   1.0688
+  ],
+  "ref": "melee_guard_m_built",
+  "note": "origin: its first-key centre of mass on the ground; +Z its body orientation there (Unity)",
+  "front": {
+   "by": "body",
+   "clip": "melee_guard_m_built"
+  }
+ },
+ "plant_record": {
+  "stances": {
+   "Left": [
+    [
+     0,
+     32
+    ]
+   ],
+   "Right": [
+    [
+     0,
+     32
+    ]
+   ]
+  },
+  "held_keys": 66,
+  "max_shift_cm": 0.21,
+  "out_of_reach_keys": 0,
+  "foot_pitched_keys": 0,
+  "foot_pitched_max_deg": 0.0,
+  "pivots": {
+   "Left": {
+    "0-32": {
+     "u": 0.0,
+     "reach_cm": 0.2
+    }
+   },
+   "Right": {
+    "0-32": {
+     "u": 0.3,
+     "reach_cm": 0.21
+    }
+   }
+  },
+  "second_pass": {
+   "stances": {
+    "Left": [
+     [
+      0,
+      32
+     ]
+    ],
+    "Right": [
+     [
+      0,
+      32
+     ]
+    ]
+   },
+   "held_keys": 66,
+   "max_shift_cm": 0.0,
+   "out_of_reach_keys": 0,
+   "foot_pitched_keys": 0,
+   "foot_pitched_max_deg": 0.0,
+   "pivots": {
+    "Left": {
+     "0-32": {
+      "u": 0.0,
+      "reach_cm": 0.0,
+      "from_capture": true
+     }
+    },
+    "Right": {
+     "0-32": {
+      "u": 0.3,
+      "reach_cm": 0.0,
+      "from_capture": true
+     }
+    }
+   }
+  },
+  "third_pass": {
+   "stances": {
+    "Left": [
+     [
+      0,
+      32
+     ]
+    ],
+    "Right": [
+     [
+      0,
+      32
+     ]
+    ]
+   },
+   "held_keys": 66,
+   "max_shift_cm": 0.0,
+   "out_of_reach_keys": 0,
+   "foot_pitched_keys": 0,
+   "foot_pitched_max_deg": 0.0,
+   "pivots": {
+    "Left": {
+     "0-32": {
+      "u": 0.0,
+      "reach_cm": 0.0,
+      "from_capture": true
+     }
+    },
+    "Right": {
+     "0-32": {
+      "u": 0.3,
+      "reach_cm": 0.0,
+      "from_capture": true
+     }
+    }
+   }
+  }
+ },
+ "collar": {
+  "db": "accad",
+  "set": "m",
+  "R": [
+   -12.8,
+   -0.7
+  ],
+  "mirrored": false,
+  "flags": {
+   "L0": true,
+   "anchor": true,
+   "rhythm": true
+  },
+  "subject": "Male2",
+  "take": "Male2_A1_Stand.bvh",
+  "S": {
+   "Left": [
+    -29.469,
+    9.224
+   ],
+   "Right": [
+    -36.79,
+    10.175
+   ]
+  },
+  "offset": {
+   "Left": [
+    16.669,
+    -9.924
+   ],
+   "Right": [
+    23.99,
+    -10.875
+   ]
+  },
+  "anchor_applied": true
+ },
+ "stance_width": {"schema": "b107.stance.v1", "source": "own-actor playback (StanceWidthBuild.Capture, Unity 6000.3.27f1): Assets/SecondFace/Combat/Motion/melee_guard_m_built.fbx, .fbx 37afee88535f61d3, .meta f4eeacd7e9f13009, 33 keys; weight: own hipsN, B79 (1) band", "humanScale_own": 1.01312983, "tn": [0.0, 0.03125, 0.0625, 0.09375, 0.125, 0.15625, 0.1875, 0.21875, 0.25, 0.28125, 0.3125, 0.34375, 0.375, 0.40625, 0.4375, 0.46875, 0.5, 0.53125, 0.5625, 0.59375, 0.625, 0.65625, 0.6875, 0.71875, 0.75, 0.78125, 0.8125, 0.84375, 0.875, 0.90625, 0.9375, 0.96875, 1.0], "wL": [0.2172334, 0.2173881, 0.2176215, 0.2189157, 0.2200761, 0.2199627, 0.2199737, 0.2200316, 0.2201172, 0.2201422, 0.2206771, 0.2209873, 0.2209538, 0.2219697, 0.2236894, 0.2249612, 0.2255182, 0.2247951, 0.223513, 0.2220126, 0.2207172, 0.2205806, 0.2202936, 0.2198486, 0.2198604, 0.2199031, 0.2196452, 0.2195846, 0.2197646, 0.2188777, 0.2177632, 0.2174631, 0.2172345], "wR": [-0.2821908, -0.2820683, -0.2825611, -0.2824268, -0.2822996, -0.2818264, -0.2815532, -0.2813584, -0.2812573, -0.2807073, -0.2807105, -0.2800127, -0.27955, -0.2779288, -0.2757824, -0.2746995, -0.2739884, -0.2745002, -0.2757264, -0.2779839, -0.2794866, -0.2798395, -0.2804895, -0.2804951, -0.2810731, -0.2813707, -0.2813255, -0.2815279, -0.2819725, -0.2820979, -0.2823286, -0.281971, -0.2821896], "w": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]}
+}

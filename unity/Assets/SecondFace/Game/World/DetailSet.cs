@@ -33,18 +33,23 @@ namespace SecondFace.Game.World
 
         private readonly List<AsyncOperationHandle<GameObject>> _handles = new();
 
+        /// <summary>How long the whole set may take (s): well over what a slow phone needs, and never for ever.</summary>
+        public const float Patience = 45f;
+
         /// <summary>Loads every prototype's prefab by address and builds the terrain's prototypes.</summary>
         public IEnumerator Load()
         {
             if (Prototypes != null) yield break;
             var protos = new DetailPrototype[Entries.Length];
+            var t0 = Time.realtimeSinceStartup;
             for (var i = 0; i < Entries.Length; i++)
             {
                 var e = Entries[i];
                 var h = Addressables.LoadAssetAsync<GameObject>(e.Address);
                 _handles.Add(h);
-                yield return h;
-                if (h.Status != AsyncOperationStatus.Succeeded) { Debug.LogWarning($"DetailSet: {e.Address} did not load"); continue; }
+                // (grass is never worth the game: a prefab that does not come is gone without, once the set has had its time)
+                while (!h.IsDone && Time.realtimeSinceStartup - t0 < Patience) yield return null;
+                if (!h.IsDone || h.Status != AsyncOperationStatus.Succeeded) { Debug.LogWarning($"DetailSet: {e.Address} did not load"); continue; }
                 protos[i] = new DetailPrototype
                 {
                     prototype = h.Result,

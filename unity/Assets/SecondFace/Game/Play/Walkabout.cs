@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.Linq;
 using SecondFace.Core.Combat;
 using SecondFace.Core.Content;
@@ -62,6 +63,13 @@ namespace SecondFace.Game.Play
         public event System.Action<string> Said;
         /// <summary>The same for a line that takes some reading, with how long it stands (ms).</summary>
         public event System.Action<string, long> Told;
+        /// <summary>What a place says as the player comes into it (null: the game ended, nothing of it is left to read).</summary>
+        public event System.Action<string> Described;
+        /// <summary>Somebody near says something in passing: whose head it is said over, and the words.</summary>
+        public event System.Action<Transform, string> Spoke;
+        internal void SpeakUp(Transform head, string line) => Spoke?.Invoke(head, line);
+        /// <summary>The people about saying things as the player goes by.</summary>
+        public Chatter Chatter { get; private set; }
         /// <summary>The container open now (null when none).</summary>
         public LootScreen Loot { get; private set; }
         /// <summary>Things on the ground: the bundles in the world (P6.1).</summary>
@@ -114,10 +122,11 @@ namespace SecondFace.Game.Play
         /// <summary>A map trigger fires: its line said, its effects applied, the quests and the people brought up to date.</summary>
         public void Fire(Core.Scene.TriggerDef def)
         {
-            if (!string.IsNullOrEmpty(def.Text)) Said?.Invoke(def.Text);
+            if (!string.IsNullOrEmpty(def.Text)) Described?.Invoke(def.Text);
             if (Stage != null && Stage.Clock != null) Game.Minutes = Stage.Clock.Minutes;
             var before = Game.Minutes;
-            if (def.Effects != null) Logic.Apply(def.Effects, Game, new Host(this));
+            // (by the quests, as a conversation's are: a trigger or a way that begins, moves or ends one did nothing by the plain host)
+            if (def.Effects != null) Logic.Apply(def.Effects, Game, Quests);
             if (Stage != null && Stage.Clock != null && Game.Minutes != before) Stage.Clock.Minutes += Game.Minutes - before;
             Quests.Update();
             if (Party != null) Party.Sync();
@@ -138,6 +147,8 @@ namespace SecondFace.Game.Play
         }
         /// <summary>The story moved on (a conversation closed, a fight is about to start): a moment to keep (the auto slot).</summary>
         public event System.Action Milestone;
+        /// <summary>A fight is about to start: nothing of it has happened yet.</summary>
+        public event System.Action FightStarting;
 
         /// <summary>The barter table open now (null when none).</summary>
         public BarterScreen Trade { get; private set; }
@@ -245,6 +256,7 @@ namespace SecondFace.Game.Play
         public void End()
         {
             Begun = false;
+            Described?.Invoke(null);
             Drop();
             WorldOrigin.Keeper.Leader = null;
             _arriving = null;
@@ -344,6 +356,7 @@ namespace SecondFace.Game.Play
                 Input = gameObject.AddComponent<TouchInput>();
                 Input.Rig = Rig; Input.Camera = Stage.Camera;
                 Input.Tapped += OnTapped;
+                Input.GroundHeld += at => { if (Wayfinder.Mark(this, at)) Said?.Invoke(Strings.Get("hud.marked")); };
             }
             Input.Walker = Walker;
             if (Combat == null)
@@ -351,8 +364,9 @@ namespace SecondFace.Game.Play
                 Combat = gameObject.AddComponent<Combat>();
                 Combat.Walkabout = this;
                 Combat.Ended += outcome => { if (outcome == "defeat") Defeated?.Invoke(); else Settle(); };
-                Combat.Starting += () => Milestone?.Invoke();
+                Combat.Starting += () => { FightStarting?.Invoke(); Milestone?.Invoke(); };
             }
+            if (Chatter == null) { Chatter = gameObject.AddComponent<Chatter>(); Chatter.Walkabout = this; }
             if (Triggers == null) { Triggers = gameObject.AddComponent<Triggers>(); Triggers.Walkabout = this; }
             if (Exits == null) { Exits = gameObject.AddComponent<Exits>(); Exits.Walkabout = this; }
             if (Pad == null)
@@ -379,9 +393,30 @@ namespace SecondFace.Game.Play
             _arriving = null;
             if (Company.Owed(Game)) StartCoroutine(WhoWaits());   // (a game saved with the question still to be asked)
             SetDown?.Invoke();
+            if (spot != null) StartCoroutine(Footed(ticket));
             // a game closed on one of the closing pages goes on with the next
             if (Registry.Dialogues.TryGetValue(Epilogue.Tree, out var pages) && Epilogue.Interrupted(Game, pages))
                 StartCoroutine(TreeAfter(Epilogue.Tree, () => OpenTree(Epilogue.Tree, "")));
+        }
+
+        /// <summary>A saved spot that nobody can stand on any more (a newer build of the game put a wall there, or a file was tampered
+        /// with) does not leave the player stuck: they go to the nearest ground on the same level, or to the place's own
+        /// spawn.</summary>
+        private IEnumerator Footed(int ticket)
+        {
+            while (ticket == _placing && Walker != null && (Nav == null || !Nav.Ready || !Nav.Settled)) yield return null;
+            for (var i = 0; i < 20; i++) yield return null;   // (the walker finds the mesh within its own reach by itself)
+            if (ticket != _placing || Walker == null || Ready || Combat != null && Combat.Active) yield break;
+            var at = Walker.transform.position;
+            if (UnityEngine.AI.NavMesh.SamplePosition(at, out var hit, 10f, UnityEngine.AI.NavMesh.AllAreas) && Mathf.Abs(hit.position.y - at.y) < 1.5f && Walker.Agent.Warp(hit.position))
+            {
+                Debug.LogWarning($"Walkabout: nobody can stand where the game was saved; set down {Vector3.Distance(at, hit.position):0.0} m off");
+                yield break;
+            }
+            Debug.LogWarning("Walkabout: nobody can stand where the game was saved, nor near it; set down at the place's own spawn");
+            Game.Spot = null;
+            Moving?.Invoke(Registry.Maps.TryGetValue(Game.LocationId ?? "", out var map) && !string.IsNullOrEmpty(map.Name) ? map.Name : "");
+            StartCoroutine(Place());
         }
 
         /// <summary>A place is built (it has a prefab to show; the rest stand as bare pads until their kits are made).</summary>
@@ -507,6 +542,10 @@ namespace SecondFace.Game.Play
             if (Walker != null) Walker.Sneak(!Walker.Sneaking);
         }
 
+        private readonly Dictionary<string, Interactable> _things = new();
+        /// <summary>One of a map's things to look at or to open, by its key there (null: not standing in the world now).</summary>
+        public Interactable Thing(string map, string key) => map != null && key != null && _things.TryGetValue(map + "/" + key, out var it) && it != null && it.isActiveAndEnabled ? it : null;
+
         /// <summary>The place's things (P6.1): its containers open (a lock first), its talking props say their piece, its
         /// fires are somewhere to camp.</summary>
         private void Equip(GameObject place, string placeId)
@@ -533,6 +572,7 @@ namespace SecondFace.Game.Play
                 }
                 var it = Interactable.Add(m.gameObject, m.Id, title, 0.5f, 1.2f, verb);
                 it.Chosen += (thing, v) => StartCoroutine(Use(thing, v, map?.Id ?? placeId, map));
+                if (verb is "look" or "open") _things[(map?.Id ?? placeId) + "/" + m.Id] = it;
                 n++;
             }
             _equipped[place] = n;
@@ -835,6 +875,9 @@ namespace SecondFace.Game.Play
                     Closing.Show(SlideOrder.From(data));
                     break;
                 case "credits": EndPages(); break;
+                // (both are refused, or lie under the page, while it is open: the yes that asks for them is still being said)
+                case Journey.GoOnEvent:
+                case "map": StartCoroutine(AfterTalk(() => Asked?.Invoke(name, data))); break;
                 default: Asked?.Invoke(name, data); break;
             }
         }
@@ -852,7 +895,7 @@ namespace SecondFace.Game.Play
                     yield return null;
                     if (!Placed || Paused || Busy || _provoking > 0 || (Combat != null && Combat.Active) || Conversation is { IsOpen: true } || UIService.Instance is { Top: not null }) continue;
                     var line = _news.Dequeue();
-                    var ms = 2000 + 55L * line.Length;
+                    var ms = (long)(Reading.Seconds(line) * 1000);
                     Told?.Invoke(line, ms);
                     yield return new WaitForSeconds(ms / 1000f);
                 }
@@ -1231,7 +1274,7 @@ namespace SecondFace.Game.Play
             var runner = new DialogueRunner(def, Game, Quests);
             if (runner.Ended) return false;
             _speaking = null;
-            var panel = new DialoguePanel(runner, _ => talk.Name);
+            var panel = new DialoguePanel(runner, _ => talk.Name) { Thing = true };
             TimeFollows(panel);
             Conversation = ui.Open(panel);
             return true;
@@ -1353,7 +1396,13 @@ namespace SecondFace.Game.Play
             }
             else if (verb == "trade" && OpenTrade(who))
                 while (Trade != null && Trade.IsOpen) yield return null;
-            else yield return new WaitForSeconds(6f);
+            else
+            {
+                // (no conversation with them, or none now: they still answer, or it is said that they do not)
+                var answered = verb == "talk" && Chatter != null && Chatter.Answer(who.GetComponent<Townsperson>());
+                if (verb == "talk" && !answered) Said?.Invoke(Strings.Get("people.no_words", string.IsNullOrEmpty(who.Title) ? Strings.Get("people.someone") : who.Title));
+                yield return new WaitForSeconds(answered ? 4f : verb == "talk" ? 1.5f : 6f);
+            }
             if (gaze != null && gaze.Target == walkerHead) gaze.Target = null;
             if (walkerGaze != null && walkerGaze.Target == head) walkerGaze.Target = null;
         }
@@ -1411,7 +1460,7 @@ namespace SecondFace.Game.Play
             var face = who.GetComponentInChildren<Animator>() != null ? who.gameObject : null;
             var panel = new DialoguePanel(runner,
                 id => Registry.Npcs.TryGetValue(id, out var n) && !string.IsNullOrEmpty(n.Name) ? n.Name : who.Title,
-                id => id == who.Id && face != null ? Portraits.Of(face) : null);
+                id => id == who.Id && face != null ? FacePictures.Of(face) : null);
             // the conversation view (CLAUDE.md §2, overhead always): the game view eases closer over the two of them and
             // stays there, line after line; no cuts, never eye level
             if (Stage.Camera != null && Walker != null)
@@ -1435,7 +1484,7 @@ namespace SecondFace.Game.Play
             Trade = ui.Open(new BarterScreen(new BarterModel
             {
                 Game = Game, MerchantId = npc.Id, Def = npc.Merchant, Name = string.IsNullOrEmpty(npc.Name) ? who.Title : npc.Name,
-                Settlement = string.IsNullOrEmpty(npc.Settlement) ? "shale" : npc.Settlement, Face = face != null ? Portraits.Of(face) : null,
+                Settlement = string.IsNullOrEmpty(npc.Settlement) ? "shale" : npc.Settlement, Face = face != null ? FacePictures.Of(face) : null,
             }));
             return true;
         }
@@ -1463,7 +1512,7 @@ namespace SecondFace.Game.Play
             var screen = ui.Open(new SurgeryScreen(new SurgeryModel
             {
                 Game = Game, SurgeonId = npc.Id, Def = npc, Name = string.IsNullOrEmpty(npc.Name) ? who.Title : npc.Name,
-                Face = face != null ? Portraits.Of(face) : null,
+                Face = face != null ? FacePictures.Of(face) : null,
                 Now = ClockNow, Then = ClockTo,
                 Said = line => Said?.Invoke(line),
             }));
@@ -1507,7 +1556,7 @@ namespace SecondFace.Game.Play
             _with = who;
             var screen = ui.Open(new DustScreen(new DustModel
             {
-                Game = Game, Npc = npc, Name = name, Face = face != null ? Portraits.Of(face) : null, Terms = terms, Host = Quests,
+                Game = Game, Npc = npc, Name = name, Face = face != null ? FacePictures.Of(face) : null, Terms = terms, Host = Quests,
                 Said = line => Said?.Invoke(line),
                 Settled = () => Quests.Update(),
             }));

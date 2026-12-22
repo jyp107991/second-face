@@ -89,6 +89,7 @@ namespace SecondFace.Game.Play
     {
         private readonly Transform _parent;
         private LineRenderer _tracer, _arc;
+        private static Material _look;
         private Light _flash;
 
         public CombatFx(Transform parent) { _parent = parent; }
@@ -97,7 +98,8 @@ namespace SecondFace.Game.Play
         {
             var lr = new GameObject(name).AddComponent<LineRenderer>();
             lr.transform.SetParent(_parent, false);
-            lr.material = new Material(Shader.Find("Sprites/Default"));
+            if (_look == null) _look = new Material(Shader.Find("Sprites/Default")) { name = "fight lines" };
+            lr.sharedMaterial = _look;   // (the colour is the line's own)
             lr.startColor = lr.endColor = c; lr.startWidth = lr.endWidth = width;
             lr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             lr.receiveShadows = false;

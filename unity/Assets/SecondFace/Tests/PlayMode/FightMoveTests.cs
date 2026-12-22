@@ -1329,7 +1329,7 @@ namespace SecondFace.Tests
         /// OnlyTheFightMoves... the first, AnAppliedClipsEnd... the second; each logged at its fight's start.</summary>
         private static readonly uint[] TributeSeeds = { 7u, 20261202u };
 
-        private static IEnumerator TributeFight(System.Action<Walkabout> done, bool weak = true, uint? seed = null, string who = null)
+        internal static IEnumerator TributeFight(System.Action<Walkabout> done, bool weak = true, uint? seed = null, string who = null)
         {
             Bootstrap boot = null;
             yield return BootTests.Boot(x => boot = x);
@@ -1799,7 +1799,9 @@ namespace SecondFace.Tests
                 // (the next move was decided while the body still walked, and could not be walked on into (its end turn begun, or a shot held for it): the battle took
                 // its goal at the decision (F3), before the last move's end, and it begins in the frame of that end. The place read there is
                 // then this move's goal, and this move starts from the last one's: both to 1 cm, else the end is read as any other)
-                else goneOn += goalChecks.RemoveAll(x => x.U == u && x.Frame == Time.frameCount && x.Off > 0.01f && FlatTo(x.Place, goal) <= 0.01f && FlatTo(from, x.Goal) <= 0.01f);
+                // (or in the frame after it: a body that stops after the waiting move has looked in its frame has its end said in that frame's
+                // LateUpdate, Combat.RaiseEnds, and the move goes on in the next: npc_rd_t2 at 1500.0 mm, its next move's one AP, 2026-12-22)
+                else goneOn += goalChecks.RemoveAll(x => x.U == u && Time.frameCount - x.Frame <= 1 && x.Off > 0.01f && FlatTo(x.Place, goal) <= 0.01f && FlatTo(from, x.Goal) <= 0.01f);
             }
             void MoveEnd(BattleUnit u, Transform body, Vector3 goal, int move)
             {
@@ -1841,8 +1843,9 @@ namespace SecondFace.Tests
                         var off = PlaceOff(r.Unit, r.Body);
                         if (off > 0.01f && bad.Count < 30) bad.Add($"{r.Unit.C.Id}: a frame after its {r.Why} shift, its place {off * 1000f:0.0} mm from its body");
                     }
-                    // (c) each move's last end: the unit's place is its goal (the frame after: a next leg begins at the joint, in the same frame)
-                    foreach (var x in goalChecks.Where(x => Time.frameCount > x.Frame).ToList())
+                    // (c) each move's last end: the unit's place is its goal (read once the frame after is over, by when a next leg has begun at the
+                    // joint and a move that waited has gone on; what is read is the place as the move ended, kept then)
+                    foreach (var x in goalChecks.Where(x => Time.frameCount > x.Frame + 1).ToList())
                     {
                         goalChecks.Remove(x); goalsRead++;
                         var off = x.Off;

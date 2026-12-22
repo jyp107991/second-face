@@ -129,6 +129,101 @@ namespace SecondFace.Tests
                 .OrderBy(p => Flat(p.transform.position, at)).FirstOrDefault();
         }
 
+        /// <summary>What the world says to a player who walks through it: a place's words stand under the objective until they are read,
+        /// people say their piece as the player comes near and when spoken to with nothing more to give, and the compass points at the
+        /// one the objective names.</summary>
+        [UnityTest, Timeout(1800000)]
+        public IEnumerator TheTownSpeaksAndTheCompassPoints()
+        {
+            Bootstrap boot = null;
+            yield return Boot(b => boot = b);
+            var walk = boot.Walkabout;
+            yield return Quiet(walk);
+            var t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < 30f && boot.Hud == null) yield return null;
+            var card = boot.Hud.Place;
+            while (card.Showing != null) card.Next();   // (what was said as the walk began)
+            var arrive = Registry.Maps["shale"].Triggers.First(t => !string.IsNullOrEmpty(t.Text));
+            walk.Fire(new SecondFace.Core.Scene.TriggerDef { Id = "t_say", Text = arrive.Text });
+            Assert.That(arrive.Text, Does.StartWith(card.Showing), "the place's words are on its card");
+            t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < 30f && !card.On) yield return null;
+            Assert.That(card.On, Is.True, "and in sight");
+            yield return new WaitForSecondsRealtime(3f);
+            Assert.That(card.Showing, Is.Not.Null, "still there after three seconds (it was gone after 2.4)");
+            while (card.Showing != null) card.Next();
+
+            // somebody near says their piece
+            Assert.That(walk.Chatter, Is.Not.Null);
+            var them = walk.People.StandingPeople.Where(p => p.Def?.Barks != null && p.Def.Barks.Count > 0 && !p.Inside && p.Agent != null && p.Agent.enabled)
+                .OrderBy(p => Flat(p.transform.position, walk.Walker.transform.position)).FirstOrDefault();
+            Assert.That(them, Is.Not.Null, "someone with something to say stands near");
+            string line = null; Transform over = null;
+            void Heard(Transform head, string said) { over = head; line = said; }
+            walk.Spoke += Heard;
+            var beside = them.transform.position + them.transform.forward * 1.5f;
+            if (UnityEngine.AI.NavMesh.SamplePosition(beside, out var hit, 3f, UnityEngine.AI.NavMesh.AllAreas)) walk.Walker.Agent.Warp(hit.position);
+            t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < 40f && line == null) yield return null;
+            Assert.That(line, Is.Not.Null, "a word as the player comes near");
+            Assert.That(over, Is.Not.Null);
+            var speaker = over.GetComponentInParent<Townsperson>();
+            Assert.That(speaker.Def.Barks, Does.Contain(line), "one of their own");
+            yield return null; yield return null;
+            Assert.That(boot.Hud.Bark.Showing, Is.EqualTo(line), "over their head");
+            line = null;
+            Assert.That(walk.Chatter.Answer(speaker), Is.True, "spoken to, they answer at once");
+            Assert.That(line, Is.Not.Null.And.Not.Empty);
+            walk.Spoke -= Heard;
+
+            // the compass points at whoever the objective names, and at a known place from another
+            var way = Wayfinder.Bearing(walk, new SecondFace.Core.Quest.ObjectivePlace { Map = "shale", Npc = them.Def.Id });
+            var d = them.transform.position - walk.Walker.transform.position;
+            if (d.x * d.x + d.z * d.z > 9f)
+            {
+                Assert.That(way, Is.Not.Null, "a bearing to them");
+                Assert.That(Mathf.Abs(Mathf.DeltaAngle(way.Value, Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg)), Is.LessThan(5f));
+            }
+            walk.Game.World.KnownLocations.Remove("tollhouse"); walk.Game.World.Knowledge.Remove("loc_tollhouse");
+            Assert.That(Wayfinder.Place(walk, new SecondFace.Core.Quest.ObjectivePlace { Map = "tollhouse" }), Is.Null, "a place not known of is not pointed at");
+            walk.Game.World.KnownLocations.Add("tollhouse");
+            Assert.That(Wayfinder.Place(walk, new SecondFace.Core.Quest.ObjectivePlace { Map = "tollhouse" }), Is.EqualTo("tollhouse"));
+            var to = boot.Stage.World.Layout.Places["tollhouse"].Centre;
+            var at = SecondFace.Game.World.WorldOrigin.ToWorld(walk.Walker.transform.position);
+            way = Wayfinder.Bearing(walk, new SecondFace.Core.Quest.ObjectivePlace { Map = "tollhouse" });
+            Assert.That(Mathf.Abs(Mathf.DeltaAngle(way.Value, Mathf.Atan2(to[0] - at.x, to[1] - at.z) * Mathf.Rad2Deg)), Is.LessThan(1f), "the way to it");
+        }
+
+        /// <summary>A quest that a map's trigger or a way between maps begins is in the notebook once it has fired, and one it ends is
+        /// ended (every one of the content's, each on its own).</summary>
+        [Test]
+        public void WhatATriggerSaysOfAQuestIsDone()
+        {
+            UiTests.Content();
+            var go = new GameObject("the walk");
+            go.SetActive(false);
+            var walk = go.AddComponent<Walkabout>();
+            var wrong = new List<string>(); var n = 0;
+            foreach (var map in Registry.Maps.Values)
+            {
+                var all = (map.Triggers ?? new()).Select(t => (t.Id, t.Effects)).Concat((map.Exits ?? new()).Select((e, k) => (Id: $"exit {k}", e.Effects)));
+                foreach (var (id, effects) in all)
+                    foreach (var e in effects?.OfType<JObject>().Where(e => e["quest"] != null) ?? Enumerable.Empty<JObject>())
+                    {
+                        n++;
+                        var q = (string)e["quest"]; var ends = e["done"] != null || e["fail"] != null;
+                        walk.Game.World.Quests.Clear();
+                        if (ends) walk.Quests.QuestStart(q);
+                        walk.Fire(new SecondFace.Core.Scene.TriggerDef { Id = id, Effects = new JArray { e.DeepClone() } });
+                        walk.Game.World.Quests.TryGetValue(q, out var now);
+                        if (now == null || (ends && now.Status == "active")) wrong.Add($"{map.Id} {id} {q}: {now?.Status ?? "not begun"}");
+                    }
+            }
+            Object.DestroyImmediate(go);
+            Assert.That(n, Is.GreaterThan(30), "the maps' quests");
+            Assert.That(wrong, Is.Empty);
+        }
+
         /// <summary>Someone standing near who keeps the table the content names (the content's own when they stand, else the
         /// nearest person lent its terms for the test, given back after).</summary>
         private IEnumerator Keeper(Walkabout walk, string id, System.Func<SecondFace.Core.Npc.NpcDef, bool> keeps, System.Action<SecondFace.Core.Npc.NpcDef> lend, System.Action<Townsperson> done)

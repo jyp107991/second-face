@@ -25,7 +25,7 @@ export const q_a3_order: QuestDef = {
   stages: {
     post: {
       journal: 'The post found me the morning after Openfield\'s night: a letter from Maud, a slip out of the Cistern\'s hatch tray, and a sealed order from the city, carried by hand and signed for.',
-      objectives: [{ id: 'read', text: 'Read the city\'s order', done: ORDER_READ }],
+      objectives: [{ id: 'read', text: 'Read the city\'s order: it is in my pack', done: ORDER_READ }],
       next: [{ if: ORDER_READ, stage: 'read' }],
     },
     read: { journal: 'The city has issued its fourth order for the Cistern, and it will not carry it out until I am standing at the door. Knock is under a column of wardens. I am going home.', end: 'done' },
@@ -49,8 +49,8 @@ export const q_a3_recall: QuestDef = {
     notice: {
       journal: 'A Precinct notice for Nine, in the city\'s post: DISPOSAL — AS SCHEDULED — R31 BROUGHT FORWARD. The city wants its unit back before the year it had written down.',
       objectives: [
-        { id: 'gate', text: 'Hear the recall wardens out at the Precinct gate', done: { any: [F('a3_recall_met'), F('a3_recall')] }, optional: true },
-        { id: 'answer', text: 'Answer the city\'s recall of Unit 9', done: F('a3_recall') },
+        { id: 'gate', text: 'Hear the recall wardens out at the Precinct gate', at: { map: 'md_precinct' }, done: { any: [F('a3_recall_met'), F('a3_recall')] }, optional: true },
+        { id: 'answer', text: 'Answer the city\'s recall of Unit 9', at: { map: 'md_precinct' }, done: F('a3_recall') },
       ],
       next: [
         { if: RECALL('declined'), stage: 'declined' }, { if: RECALL('stayed'), stage: 'stayed' }, { if: RECALL('court'), stage: 'court' },
@@ -88,8 +88,8 @@ export const q_a3_return: QuestDef = {
     west: {
       journal: 'The city\'s column is camped at Knock by the stand, waiting for me, and the hatch is shut. It is a long road east to the Sallow, and there is more than one way to travel it. Some people owe me; some would come to Knock if I wrote.',
       objectives: [
-        { id: 'sallow', text: 'Get back to the Sallow', done: { any: [IN_SALLOW, AT_KNOCK] } },
-        { id: 'muster', text: 'Write to the people who might stand with me at Knock', done: { any: ALLIES_AT_KNOCK.map(ALLY) }, optional: true },
+        { id: 'sallow', text: 'Get back to the Sallow', at: { map: 'shale' }, done: { any: [IN_SALLOW, AT_KNOCK] } },
+        { id: 'muster', text: 'Write to the people who might stand with me at Knock, wherever letters are taken', done: { any: ALLIES_AT_KNOCK.map(ALLY) }, optional: true },
         { id: 'knock', text: 'Go home to Knock', done: AT_KNOCK },
       ],
       next: [{ if: AT_KNOCK, stage: 'knock' }, { if: IN_SALLOW, stage: 'sallow' }],
@@ -97,7 +97,7 @@ export const q_a3_return: QuestDef = {
     sallow: {
       journal: 'I am back in the Sallow, under its white sky. Knock is a day\'s walk up the track from Shale.',
       objectives: [
-        { id: 'muster', text: 'Write to the people who might stand with me at Knock', done: { any: ALLIES_AT_KNOCK.map(ALLY) }, optional: true },
+        { id: 'muster', text: 'Write to the people who might stand with me at Knock, wherever letters are taken', done: { any: ALLIES_AT_KNOCK.map(ALLY) }, optional: true },
         { id: 'knock', text: 'Go home to Knock', done: AT_KNOCK },
       ],
       next: [{ if: AT_KNOCK, stage: 'knock' }],
@@ -215,7 +215,7 @@ export const q_a3_cistern: QuestDef = {
         { id: 'maud', text: 'Go home to Maud, at the hatch', done: F('a3_maud_home'), optional: true },
         { id: 'lowe', text: 'Hear the column\'s captain out', done: F('a3_lowe_heard'), optional: true },
         { id: 'grille', text: 'Speak at the Grille', done: { knows: 'a3_mother_named' }, optional: true },
-        { id: 'water', text: 'See that Knock has water while the hatch is shut', done: KNOCK_WATERED, optional: true },
+        { id: 'water', text: 'See that Knock has water while the hatch is shut', at: { map: 'c9_mouth' }, done: KNOCK_WATERED, optional: true },
         { id: 'in', text: 'Find a way into the Cistern', done: F('a3_inside') },
       ],
       next: [...C9_ENDS, { if: F('a3_in_how', 'door'), stage: 'door' }, { if: F('a3_inside'), stage: 'inside' }],
@@ -261,7 +261,7 @@ export const q_a3_unwritten: QuestDef = {
       ],
       next: [{ if: UW('with_you'), stage: 'with_you' }, { if: UW('gone'), stage: 'gone' }, { if: UW('stopped'), stage: 'stopped' }, { if: UW('burning'), stage: 'burning' }],
     },
-    with_you: { journal: 'The Unwritten will not burn the Cistern\'s count. They are coming east with me, to the city.', end: 'done' },
+    with_you: { journal: 'The Unwritten will not burn the Cistern\'s count. They are coming with me, to the city.', end: 'done' },
     gone: { journal: 'The Unwritten went home from Knock without lighting anything.', end: 'done' },
     stopped: { journal: 'I stopped the Unwritten\'s burning party at the apron in the dark.', end: 'done' },
     burning: { journal: 'I let the Unwritten have their night at Knock.', end: 'failed' },
@@ -347,51 +347,51 @@ export const q_a3_spire: QuestDef = {
  * The engine keeps an objective ticked once done: a thing given back stays on the page; the gates read the live state. */
 const ALLY_LINES: { id: Ally; text: string; done?: Cond }[] = [
   { id: 'shale', text: 'Shale\'s militia will come' }, { id: 'dogs', text: 'The Rust Dogs will ride' }, { id: 'choir', text: 'The Choir will come' },
-  { id: 'wheel', text: 'The Wheel will carry word' }, { id: 'shift', text: 'The Shift has sent powder' }, { id: 'stand', text: 'Carrick\'s dockers stand with you' },
-  { id: 'boats', text: 'The shore\'s boats are yours to call' }, { id: 'barges', text: 'The Wet\'s barges are yours to call' }, { id: 'gangs', text: 'The chain\'s holders will keep their streets' },
+  { id: 'wheel', text: 'The Wheel will carry word' }, { id: 'shift', text: 'The Shift has sent powder' }, { id: 'stand', text: 'Carrick\'s dockers stand with me' },
+  { id: 'boats', text: 'The shore\'s boats are mine to call' }, { id: 'barges', text: 'The Wet\'s barges are mine to call' }, { id: 'gangs', text: 'The chain\'s holders will keep their streets' },
   // the two readers, with what makes them readers (their own need, which the muster letter already asked)
-  { id: 'saints', text: 'The Saints will read for you', done: { all: [ALLY('saints'), ALLY_NEEDS.saints] } },
-  { id: 'seventeen', text: 'An assessor of the Wet will read for you', done: { all: [ALLY('seventeen'), ALLY_NEEDS.seventeen] } },
+  { id: 'saints', text: 'The Saints will read for me', done: { all: [ALLY('saints'), ALLY_NEEDS.saints] } },
+  { id: 'seventeen', text: 'An assessor of the Wet will read for me', done: { all: [ALLY('seventeen'), ALLY_NEEDS.seventeen] } },
 ];
 const HELD_ITEMS: { id: string; text: string }[] = [
   { id: 'k_ar_refusals', text: 'The copy of the Cistern\'s replies' }, { id: 'k_ar_warrant', text: 'The designate\'s warrant' },
-  { id: 'k_a3_first_letter', text: 'The letter MOTHER kept for you' }, { id: 'k_a3_transfer', text: 'The Concern\'s paper' },
+  { id: 'k_a3_first_letter', text: 'The letter MOTHER kept for me' }, { id: 'k_a3_transfer', text: 'The Concern\'s paper' },
   { id: 'k_a3_charge', text: 'A charge, made up and wired' }, { id: 'k_an_core', text: 'The core out of Kelso\'s rack' },
 ];
 const PLACES: { id: string; text: string }[] = [
-  { id: 'cistern9', text: 'Knock thinks well of you' }, { id: 'shale', text: 'Shale thinks well of you' },
-  { id: 'openfield', text: 'Openfield thinks well of you' }, { id: 'meridian', text: 'Meridian thinks well of you' },
+  { id: 'cistern9', text: 'Knock thinks well of me' }, { id: 'shale', text: 'Shale thinks well of me' },
+  { id: 'openfield', text: 'Openfield thinks well of me' }, { id: 'meridian', text: 'Meridian thinks well of me' },
 ];
 /** What the player holds toward the gates' keys, by source (first person on the page is "you", as the other lines). */
 const KEY_LINES: { id: string; text: string; done: Cond }[] = [
   // people who would go where the player goes, and something that would bring a roof down
-  { id: 'key_unwritten', text: 'The Unwritten came east with you, for the book', done: F('a3_unwritten', 'with_you') },
-  { id: 'key_choir_night', text: 'The Choir stood with you on the Long Night', done: LN('choir') },
-  { id: 'key_ash', text: 'Ash walks with you, his orders refused', done: { all: [IN(ASH), ASH_REFUSED] } },
-  { id: 'key_bram', text: 'Bram Coyle told you how the city\'s core is fed, and you have the hands to cut it', done: { all: [F('a3_bram_cut'), { skill: 'mechanics', gte: 50 }] } },
+  { id: 'key_unwritten', text: 'The Unwritten came with me, for the book', done: F('a3_unwritten', 'with_you') },
+  { id: 'key_choir_night', text: 'The Choir stood with me on the Long Night', done: LN('choir') },
+  { id: 'key_ash', text: 'Ash walks with me, his orders refused', done: { all: [IN(ASH), ASH_REFUSED] } },
+  { id: 'key_bram', text: 'Bram Coyle told me how the city\'s core is fed, and I have the hands to cut it', done: { all: [F('a3_bram_cut'), { skill: 'mechanics', gte: 50 }] } },
   // someone who would buy what is under the Spire
-  { id: 'key_board', text: 'Halcyon\'s Board offered you a seat at its table', done: C_BUYER_B4B },
-  { id: 'key_guild_night', text: 'You stood with the guild and the Concern on the Long Night', done: LN('guild') },
-  { id: 'key_terms', text: 'You told the Concern\'s officer yes', done: F('a3_concern_terms', 'accepted') },
+  { id: 'key_board', text: 'Halcyon\'s Board offered me a seat at its table', done: C_BUYER_B4B },
+  { id: 'key_guild_night', text: 'I stood with the guild and the Concern on the Long Night', done: LN('guild') },
+  { id: 'key_terms', text: 'I told the Concern\'s officer yes', done: F('a3_concern_terms', 'accepted') },
   // a voice that reaches every radio, and its keeper
   { id: 'key_mast', text: 'Signal Hill speaks to every radio in the Reach, and its switch is kept', done: F('a3_mast', 'raised') },
   // someone who can read the record aloud
-  { id: 'key_nine_reads', text: 'Nine walks with you, and reads the record as it is written', done: { all: [IN(NINE), { any: [NINE_CONSCIENCE, F('nine_log_given')] }] } },
-  { id: 'key_clerk', text: 'You learned the city\'s hand as an archive clerk', done: { origin: 'archive_clerk' } },
-  { id: 'key_science', text: 'You can read the city\'s record yourself, every line of it', done: { skill: 'science', gte: 65 } },
+  { id: 'key_nine_reads', text: 'Nine walks with me, and reads the record as it is written', done: { all: [IN(NINE), { any: [NINE_CONSCIENCE, F('nine_log_given')] }] } },
+  { id: 'key_clerk', text: 'I learned the city\'s hand as an archive clerk', done: { origin: 'archive_clerk' } },
+  { id: 'key_science', text: 'I can read the city\'s record myself, every line of it', done: { skill: 'science', gte: 65 } },
   // people to carry it
-  { id: 'key_sibling', text: 'The Choir counts you one of its own', done: { member: 'choir', rank: 'sibling' } },
-  { id: 'key_openfield', text: 'Openfield would walk out under any sky behind you', done: { standing: { settlement: 'openfield', gte: 20 } } },
+  { id: 'key_sibling', text: 'The Choir counts me one of its own', done: { member: 'choir', rank: 'sibling' } },
+  { id: 'key_openfield', text: 'Openfield would walk out under any sky behind me', done: { standing: { settlement: 'openfield', gte: 20 } } },
   { id: 'key_calla', text: 'Sister Calla is free', done: CALLA_FREE },
-  { id: 'key_reserve_out', text: 'The Cistern\'s people are out of their door, and would stand with you', done: { all: [F('a3_c9', 'opened'), { standing: { settlement: 'cistern9', gte: 20 } }] } },
+  { id: 'key_reserve_out', text: 'The Cistern\'s people are out of their door, and would stand with me', done: { all: [F('a3_c9', 'opened'), { standing: { settlement: 'cistern9', gte: 20 } }] } },
   // what the Cistern kept
   { id: 'key_archive', text: 'The Cistern\'s Archive is open', done: F('a3_archive', 'open') },
   { id: 'key_door_open', text: 'The Cistern\'s door stands open', done: F('a3_c9', 'opened') },
   { id: 'key_copies', text: 'MOTHER\'s replies and Tamsin\'s count, side by side', done: { all: [{ item: 'k_ar_refusals' }, F('tam_why')] } },
   // the file, the rulings, the register
-  { id: 'key_contested', text: 'The Ledger wrote CONTESTED on your file', done: F('ar_verdict', 'contested') },
-  { id: 'key_agreed', text: 'The Ledger wrote AGREED on your file', done: F('ar_verdict', 'agreed') },
-  { id: 'key_precedents', text: 'Two rulings or more in the city\'s courts are yours', done: E_PREC },
+  { id: 'key_contested', text: 'The Ledger wrote CONTESTED on my file', done: F('ar_verdict', 'contested') },
+  { id: 'key_agreed', text: 'The Ledger wrote AGREED on my file', done: F('ar_verdict', 'agreed') },
+  { id: 'key_precedents', text: 'Two rulings or more in the city\'s courts are mine', done: E_PREC },
   { id: 'key_register', text: 'The Court\'s register is in the Court\'s keeping', done: { not: F('prec_register', 'catalogued') } },
   { id: 'key_register_back', text: 'The Court\'s register is back on its desk under the bench', done: F('a3_register_back') },
 ];
@@ -423,7 +423,7 @@ export const q_a3_hold: QuestDef = {
       journal: 'Before the steps: who came, what I hold, what I carry, and what the places I have been think of me. The ones who came can be asked for the night after at the works\' trestle by the fire. I go up from the lamp at the foot of the steps, where the photograph was made, and once I go up there is no coming back down to finish anything.',
       objectives: [
         ...HOLD_LINES.map((l) => ({ id: l.id, text: l.text, done: l.done, hidden: true, optional: true })),
-        { id: 'up', text: 'Climb the steps when you are ready', done: PNR },
+        { id: 'up', text: 'Climb the steps when I am ready', done: PNR },
       ],
       next: [{ if: PNR, stage: 'climbed' }],
     },

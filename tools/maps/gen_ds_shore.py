@@ -195,7 +195,7 @@ props = [
     # the Ebb Steps
     {'kind': 'sign', 'x': 39, 'y': 54, 'rot': 2, 'id': 'ds_ebb'}, {'kind': 'debris', 'x': 36, 'y': 53}, {'kind': 'lamp_post', 'x': 42, 'y': 52},
     # the Jesty: the lantern hook on the parapet, the wreck's broken hold
-    {'kind': 'sign', 'x': 8, 'y': 47, 'rot': 1, 'id': 'ds_jesty'}, {'kind': 'debris', 'x': 10, 'y': 50}, {'kind': 'debris', 'x': 14, 'y': 53}, {'kind': 'crate', 'x': 18, 'y': 48},
+    {'kind': 'sign', 'x': 8, 'y': 47, 'rot': 1, 'id': 'ds_jesty'}, {'kind': 'debris', 'x': 10, 'y': 50}, {'kind': 'debris', 'x': 14, 'y': 53}, {'kind': 'crate', 'x': 18, 'y': 48}, {'kind': 'lamp_post', 'x': 12, 'y': 47, 'id': 'ds_bell'},
     {'kind': 'sign', 'x': 24, 'y': 50, 'rot': 3, 'id': 'ds_wreck'}, {'kind': 'crate', 'x': 26, 'y': 49}, {'kind': 'barrel_rust', 'x': 26, 'y': 53}, {'kind': 'debris', 'x': 23, 'y': 53},
     # the sea wall
     {'kind': 'sign', 'x': 78, 'y': 33, 'rot': 1, 'id': 'ds_seawall'}, {'kind': 'debris', 'x': 75, 'y': 34},
@@ -231,6 +231,7 @@ npcs = [
     {'def': 'npc_ds_07', 'x': 16, 'y': 35, 'facing': 2, 'if': NOT(F('ds_rui', 'put_off'))},
     {'def': 'npc_ds_08', 'x': 66, 'y': 11, 'facing': 2},
     {'def': 'npc_ds_09', 'x': 47, 'y': 7, 'facing': 2},
+    {'def': 'npc_sq_06', 'x': 63, 'y': 12, 'facing': 2},   # the tide boat's ropes (P13)
     {'def': 'npc_ds_14', 'x': 63, 'y': 47, 'facing': 2, 'if': NOT(ANY(F('ds_coker_dead'), F('ds_coker_off')))},
     {'def': 'npc_ds_14', 'id': 'npc_ds_14_alone', 'x': 64, 'y': 49, 'facing': 2, 'schedule': [], 'if': F('ds_coker_dead')},
     {'def': 'npc_ds_15', 'x': 57, 'y': 48, 'facing': 1},
@@ -253,6 +254,7 @@ TALK = {
     'ds_curlew': ('d_ds_curlew', 'The Curlew'), 'ds_loft': ('d_ds_loft', 'A cabin to let'), 'ds_loft_bed': ('d_ds_loft', 'The cabin'),
     'ds_dive_stage': ('d_ds_dive', 'The dive ladder'), 'ds_sow': ('d_ds_dive', 'The Sow'), 'ds_ebb': ('d_ds_ebb', 'The Ebb Steps'),
     'ds_jesty': ('d_ds_jesty', 'The parapet'), 'ds_wreck': ('d_ds_wreck', 'The salt barge'), 'ds_seawall': ('d_ds_seawall', 'The sea wall'),
+    'ds_bell': ('d_sq_bell', 'The Jesty\'s ridge'),
 }
 
 ds_stilts = {
@@ -367,6 +369,7 @@ npcs = [
     {'def': 'npc_ds_10', 'x': 44, 'y': 12, 'facing': 2, 'if': ALL(NOT(F('ds_hamid', 'left')), NOT(F('ds_hamid', 'dead')))},
     {'def': 'npc_ds_11', 'x': 31, 'y': 13, 'facing': 2, 'if': NOT(F('ds_hamid', 'left'))},
     {'def': 'npc_ds_12', 'x': 7, 'y': 17, 'facing': 2, 'if': NOT(F('ds_ewan_dead'))},
+    {'def': 'npc_sq_07', 'x': 8, 'y': 16, 'facing': 3, 'if': NOT(F('ds_hamid', 'left'))},   # the lamp girl (P13)
     {'def': 'npc_ds_13', 'x': 29, 'y': 43, 'facing': 0, 'if': NOT(F('ds_hamid', 'left'))},
     # Mateo off the court, if the Book was kept as written: Hum takes anyone who can carry
     {'def': 'npc_ds_05', 'id': 'npc_ds_05_rig', 'x': 34, 'y': 25, 'facing': 2, 'schedule': [], 'if': F('ds_court', 'written')},

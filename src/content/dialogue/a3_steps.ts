@@ -171,7 +171,7 @@ const BLADE_MODS = [
   { if: B_MEANS, dc: -10, why: 'he can see what you are carrying down' },
   { if: SIGN_FRIENDLY, dc: -10, why: 'he heard what you said you would sign first' },
   { if: ASH_BETWEEN, dc: -10, why: 'a brother is standing in his way' },
-  { if: UW_EAST, dc: -5, why: 'they came east for the book, not for you' },
+  { if: UW_EAST, dc: -5, why: 'they came for the book, not for you' },
   { if: F('ar_verdict', 'agreed'), dc: 10, why: 'you agreed with the record once, at the top of its stair' },
 ];
 

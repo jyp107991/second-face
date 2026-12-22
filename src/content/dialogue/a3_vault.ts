@@ -562,8 +562,8 @@ const LEDGER_NODES: Record<string, NodeDef> = {
     passives: [
       P('what you brought down', DOWN_CHARGE, 'The charge in your pack, wired, wrapped in sacking.'),
       P('what you brought down', DOWN_COUPLING, 'Bram\'s page forty-one: the first coupling, under load. You know which wheel.'),
-      P('what you brought down', ALL(F('a3_unwritten', 'with_you'), NOT(PETRA_DEAD)), 'Petra\'s people at the top of the stair, with their oil. They came east for this.'),
-      P('what you brought down', ALL(F('a3_unwritten', 'with_you'), PETRA_DEAD), 'Juniper\'s people at the top of the stair, with their oil. They came east for this.'),
+      P('what you brought down', ALL(F('a3_unwritten', 'with_you'), NOT(PETRA_DEAD)), 'Petra\'s people at the top of the stair, with their oil. They came for this.'),
+      P('what you brought down', ALL(F('a3_unwritten', 'with_you'), PETRA_DEAD), 'Juniper\'s people at the top of the stair, with their oil. They came for this.'),
       P('what you brought down', ALL(IN(ASH), ASH_REFUSED), 'Ash beside you, his orders burned, his hands free. He knows how the Unwritten burn a thing.'),
       P('what you brought down', ALL(LN('choir'), NOT(F('a3_unwritten', 'with_you'))), 'The Choir, who stood with you at Openfield, and whose people know what oil is for.'),
     ],

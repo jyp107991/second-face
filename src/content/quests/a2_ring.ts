@@ -24,8 +24,8 @@ export const q_dr_clover: QuestDef = {
     slate: {
       journal: 'Outside the Wall, at the Loop\'s last halt, the Ring races buggies round the ramps of an old cloverleaf: Clover. Dorota Wilk drops the flag at dusk and keeps the slate; it is twenty to run, and the races are the only law the Ring keeps. Emil Sorensen hires out a buggy called the Mule for ten a heat.',
       objectives: [
-        { id: 'buggy', text: 'Get something to race in', done: { any: [{ flag: 'dr_hired' }, { flag: 'dr_buggy' }, { flag: 'dr_heats', gte: 1 }] }, optional: true },
-        { id: 'heat', text: 'Run a heat at dusk', done: { flag: 'dr_heats', gte: 1 } },
+        { id: 'buggy', text: 'Get something to race in', at: { map: 'md_ring' }, done: { any: [{ flag: 'dr_hired' }, { flag: 'dr_buggy' }, { flag: 'dr_heats', gte: 1 }] }, optional: true },
+        { id: 'heat', text: 'Run a heat at dusk', at: { map: 'md_ring' }, done: { flag: 'dr_heats', gte: 1 } },
       ],
       next: [{ if: { flag: 'dr_heats', gte: 1 }, stage: 'rival' }],
     },
@@ -34,7 +34,7 @@ export const q_dr_clover: QuestDef = {
       objectives: [
         { id: 'meet', text: 'Talk to Bello in the pits', done: { flag: 'dr_bello_met' }, optional: true },
         { id: 'why', text: 'Find out what she is racing for', done: { knows: 'dr_bello_why' }, optional: true },
-        { id: 'again', text: 'Race her again', done: { flag: 'dr_heats', gte: 2 } },
+        { id: 'again', text: 'Race her again', at: { map: 'md_ring' }, done: { flag: 'dr_heats', gte: 2 } },
       ],
       next: [{ if: { flag: 'dr_heats', gte: 2 }, stage: 'final' }],
     },
@@ -53,7 +53,7 @@ export const q_dr_clover: QuestDef = {
       ],
     },
     card: {
-      journal: 'You won the final at Clover. Two hundred, and in your pocket a Crown envelope with a citizen card in it, blank on the name line. Bello is sitting on the Heron\'s bonnet in the pits, not looking at it.',
+      journal: 'I won the final at Clover. Two hundred, and in my pocket a Crown envelope with a citizen card in it, blank on the name line. Bello is sitting on the Heron\'s bonnet in the pits, not looking at it.',
       objectives: [{ id: 'card', text: 'Decide what is written in the card', done: { any: [{ flag: 'dr_card' }, BELLO('inside')] } }],
       next: [{ if: BELLO('inside'), stage: 'inside' }, { if: { flag: 'dr_card' }, stage: 'champion' }],
     },
@@ -63,11 +63,11 @@ export const q_dr_clover: QuestDef = {
       next: [{ if: BELLO('inside'), stage: 'inside' }],
     },
     inside: {
-      journal: 'Nkechi Bello is on the right side of the gate. On Fridays now her brother stands on the same side of it as she does. The Heron is in Emil\'s pits with the seat bolted low, and it is yours.',
+      journal: 'Nkechi Bello is on the right side of the gate. On Fridays now her brother stands on the same side of it as she does. The Heron is in Emil\'s pits with the seat bolted low, and it is mine.',
       end: 'done',
     },
     champion: {
-      journal: 'You won Clover\'s final and kept what it paid. Bello is still in the pits, under the Heron, and she does not come out when you pass.',
+      journal: 'I won Clover\'s final and kept what it paid. Bello is still in the pits, under the Heron, and she does not come out when I pass.',
       end: 'done',
     },
     crippled: {
@@ -98,7 +98,7 @@ export const q_dr_leven: QuestDef = {
       objectives: [
         { id: 'why', text: 'Hear what Ruben has to say for it', done: { knows: 'dr_ruben_why' }, optional: true },
         { id: 'boy', text: 'Hear the boy out', done: { knows: 'dr_sami_told' }, optional: true },
-        { id: 'book', text: 'The yard\'s own book', done: { any: [{ item: 'k_dr_yardbook' }, { knows: 'dr_yard_road' }] }, optional: true },
+        { id: 'book', text: 'The yard\'s own book', at: { map: 'md_ring' }, done: { any: [{ item: 'k_dr_yardbook' }, { knows: 'dr_yard_road' }] }, optional: true },
         { id: 'settle', text: 'Settle what happens to Leven', done: { flag: 'dr_leven' } },
       ],
       next: [{ if: LEVEN('barred'), stage: 'barred' }, { if: LEVEN('stripped'), stage: 'stripped' }, { if: LEVEN('paid'), stage: 'paid' }],
@@ -112,7 +112,7 @@ export const q_dr_leven: QuestDef = {
       end: 'done',
     },
     paid: {
-      journal: 'You took sixty Tolls from Ruben Iturbe to look the other way. The chalk on Leven\'s door is back, darker than before.',
+      journal: 'I took sixty Tolls from Ruben Iturbe to look the other way. The chalk on Leven\'s door is back, darker than before.',
       next: [{ if: { flag: 'dr_leven_burned' }, stage: 'burned' }],
     },
     burned: {

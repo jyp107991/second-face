@@ -58,6 +58,8 @@ export interface NpcDef {
   musters?: boolean;
   /** 0..100 */
   courage?: number;
+  /** Fights to the end: never gives up, never runs, hears no parley (somebody whose end the story tells as a death). */
+  noQuarter?: boolean;
   /** Creature attack when unarmed. */
   natural?: WeaponDef;
   /** Leader of their team (morale hit when they fall). */

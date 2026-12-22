@@ -506,7 +506,7 @@ describe('Bridgeward: the night the Dogs come back for the bridge', () => {
   it('without any raid, Vasha can be walked up to at the booth at night', () => {
     const { g, q } = inCity('md_bridgeward', 1);
     g.flags.a2_spire_done = true;
-    talk('d_rd_vasha', g, q, ['Who hired you?', 'Noted.', '(Wait until the Rustmouths have gone in', '(Lower your gun.) Go.', '(Go.)']);
+    talk('d_rd_vasha', g, q, ['Who hired you?', 'A month\'s take.', '(Wait until the Rustmouths have gone in', '(Lower your gun.) Go.', '(Go.)']);
     expect(g.world.knowledge.vasha_hired).toBe(true);
     expect(g.flags.vasha_cornered).toBe(true);
     expect(g.flags.vasha_fate).toBe('spared');

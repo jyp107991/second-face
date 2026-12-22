@@ -526,7 +526,7 @@ export const overpass: MapDef = {
       to: {
         worldMap: true
       },
-      label: "The road south"
+      label: "The track to Shale"
     },
     {
       x: 58,
@@ -536,7 +536,7 @@ export const overpass: MapDef = {
       to: {
         worldMap: true
       },
-      label: "The track north-east"
+      label: "The track up to the highway"
     }
   ],
   talk: {
@@ -716,9 +716,27 @@ export const overpass: MapDef = {
       y: 20,
       facing: 3,
       if: {
-        not: {
-          flag: "a2_spire_done"
-        }
+        all: [
+          {
+            not: {
+              flag: "a2_spire_done"
+            }
+          },
+          {
+            not: {
+              all: [
+                {
+                  flag: "tribute_day"
+                },
+                {
+                  not: {
+                    flag: "tribute_resolved"
+                  }
+                }
+              ]
+            }
+          }
+        ]
       }
     },
     {
@@ -787,6 +805,30 @@ export const overpass: MapDef = {
       x: 13,
       y: 21,
       facing: 1
+    },
+    {
+      def: "npc_sq_26",
+      x: 21,
+      y: 27,
+      facing: 1,
+      if: {
+        all: [
+          {
+            flag: "a3_open"
+          },
+          {
+            not: {
+              dead: "npc_rd_05"
+            }
+          },
+          {
+            not: {
+              flag: "a3_table",
+              eq: "away"
+            }
+          }
+        ]
+      }
     },
     {
       def: "npc_rd_g4",

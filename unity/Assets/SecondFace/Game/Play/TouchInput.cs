@@ -36,6 +36,8 @@ namespace SecondFace.Game.Play
         public event Action<Interactable, Vector2> Tapped;
         /// <summary>While set (a fight), a tap on the ground goes here instead of walking the walker there.</summary>
         public Func<Vector3, bool> GroundTap;
+        /// <summary>The ground was held under a finger (Unity's point).</summary>
+        public Action<Vector3> GroundHeld;
         /// <summary>The last point a tap sent the walker to (tests read it).</summary>
         public Vector3? LastTap { get; private set; }
 
@@ -99,6 +101,13 @@ namespace SecondFace.Game.Play
                 if (CameraOnly || OnWalker(d.x, d.y)) Rig.Recentre(); else Send(d.x, d.y);
             }
             if (g.Tap is { } t && !CameraOnly) Tap(new Vector2(t.x, t.y));
+            if (g.LongPress is { } l && !CameraOnly && GroundHeld != null && GroundTap == null && Walker != null)
+            {
+                var ray = Camera.ScreenPointToRay(new Vector3(l.x, l.y, 0));
+                if (Interactable.Under(Camera, new Vector2(l.x, l.y), Walker.transform) != null) return;   // (a person or a thing, held a moment)
+                if (Interactable.Ground(ray, out var hit)) GroundHeld(hit.point);
+                else if (new Plane(Vector3.up, Walker.transform.position).Raycast(ray, out var e)) GroundHeld(ray.GetPoint(e));
+            }
         }
 
         /// <summary>A tap: on a person or thing it is theirs (<see cref="Tapped"/>), on the ground the walker goes there.</summary>
@@ -131,7 +140,7 @@ namespace SecondFace.Game.Play
             if (Walker == null) return false;
             var ray = Camera.ScreenPointToRay(new Vector3(x, y, 0));
             Vector3 point;
-            if (Physics.Raycast(ray, out var hit, 2000f, PlaceCovers.Seen, QueryTriggerInteraction.Ignore)) point = hit.point;
+            if (Interactable.Ground(ray, out var hit)) point = hit.point;
             else
             {
                 var plane = new Plane(Vector3.up, Walker.transform.position);

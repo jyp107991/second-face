@@ -101,6 +101,7 @@ namespace SecondFace.EditorTools
             ScatterCatalogBuilder.Build();   // the world's props name these addresses
             DetailMeshes.Build();            // the terrain's small scatter: its own group, "details"
             PlaceBuilder.Build();            // the built places: places-<region>, after the kits they nest
+            LocalizationBuild.Build();       // the words, from their source: a table left behind shows its errors on the screen
             return n;
         }
 

@@ -356,7 +356,7 @@ export const windpumps: MapDef = {
       to: {
         worldMap: true
       },
-      label: "East, along the ruts"
+      label: "Along the ruts"
     }
   ],
   talk: {
@@ -448,6 +448,181 @@ export const windpumps: MapDef = {
           dead: "windpumps/npc_wp_01"
         }
       }
+    },
+    {
+      def: "npc_sq_19",
+      x: 31,
+      y: 21,
+      facing: 1,
+      if: {
+        all: [
+          {
+            flag: "a3_open"
+          },
+          {
+            not: {
+              flag: "a3_forty",
+              eq: "shale"
+            }
+          },
+          {
+            not: {
+              flag: "a3_forty",
+              eq: "stops"
+            }
+          }
+        ]
+      }
+    },
+    {
+      def: "npc_sq_20",
+      x: 37,
+      y: 17,
+      facing: 2,
+      if: {
+        all: [
+          {
+            flag: "a3_open"
+          },
+          {
+            not: {
+              flag: "a3_forty",
+              eq: "shale"
+            }
+          },
+          {
+            not: {
+              flag: "a3_forty",
+              eq: "stops"
+            }
+          }
+        ]
+      }
+    },
+    {
+      def: "npc_sq_21",
+      x: 23,
+      y: 16,
+      facing: 0,
+      if: {
+        all: [
+          {
+            flag: "a3_open"
+          },
+          {
+            not: {
+              flag: "a3_forty",
+              eq: "shale"
+            }
+          },
+          {
+            not: {
+              flag: "a3_forty",
+              eq: "stops"
+            }
+          }
+        ]
+      }
+    },
+    {
+      def: "npc_sq_22",
+      x: 29,
+      y: 23,
+      facing: 1,
+      if: {
+        all: [
+          {
+            flag: "a3_open"
+          },
+          {
+            not: {
+              flag: "a3_forty",
+              eq: "shale"
+            }
+          },
+          {
+            not: {
+              flag: "a3_forty",
+              eq: "stops"
+            }
+          }
+        ]
+      }
+    },
+    {
+      def: "npc_sq_23",
+      x: 32,
+      y: 23,
+      facing: 1,
+      if: {
+        all: [
+          {
+            flag: "a3_open"
+          },
+          {
+            not: {
+              flag: "a3_forty",
+              eq: "shale"
+            }
+          },
+          {
+            not: {
+              flag: "a3_forty",
+              eq: "stops"
+            }
+          }
+        ]
+      }
+    },
+    {
+      def: "npc_sq_24",
+      x: 33,
+      y: 24,
+      facing: 1,
+      if: {
+        all: [
+          {
+            flag: "a3_open"
+          },
+          {
+            not: {
+              flag: "a3_forty",
+              eq: "shale"
+            }
+          },
+          {
+            not: {
+              flag: "a3_forty",
+              eq: "stops"
+            }
+          }
+        ]
+      }
+    },
+    {
+      def: "npc_sq_25",
+      x: 35,
+      y: 23,
+      facing: 1,
+      if: {
+        all: [
+          {
+            flag: "a3_open"
+          },
+          {
+            not: {
+              flag: "a3_forty",
+              eq: "shale"
+            }
+          },
+          {
+            not: {
+              flag: "a3_forty",
+              eq: "stops"
+            }
+          }
+        ]
+      }
     }
   ],
   triggers: [
@@ -486,7 +661,7 @@ export const windpumps: MapDef = {
       y: 18,
       w: 6,
       h: 4,
-      text: "Cart ruts, many and deep, going east off the pan toward a long low hill. Horse dung, not old. Something with a lot of wheels camps that way.",
+      text: "Cart ruts, many and deep, going off the pan toward a long low hill. Horse dung, not old. Something with a lot of wheels camps that way.",
       effects: [
         {
           learn: "wheel_tracks"

@@ -13,7 +13,7 @@ import {
  * side round the fire barrel (their own trees; B6n–B6o's fire), and:
  * - **The Concern's officer** (`d_a3_quill`): Director Pilar Soto if the player met her at Halcyon (B4b), else Mr Quill. The
  *   Board's paper, the instrument of transfer for the city's forecasting core, which only the chair's first act can make the
- *   Ledger keep. Always offered, its terms said truthfully (worse for a designate the Shift marked and the Clean's gate shut
+ *   Ledger keep. Always offered, its terms said truthfully (worse for a designate the Shift marked and the greys' gate shut
  *   on). Taken to sign at the core, carried with no promise, or refused (`a3_concern_terms`, item `k_a3_transfer`). Refused
  *   once, the officer does not ask again; the Grand Factor at Ninebridge holds the guild's copy (`SARR_*`, spread into
  *   `d_nb_sarr`).
@@ -84,8 +84,8 @@ export const d_a3_close: DialogueDef = {
         {
           if: UW_CLOSE, label: 'the Unwritten',
           text: [
-            { if: PETRA_DEAD, text: 'At the west end of the close, on the cold stone with their hoods down and their faces bare to the city\'s lamps: Juniper Lowry and the two who came with her from Knock. They said they would come east for the book, and came.' },
-            { text: 'At the west end of the close, on the cold stone with their hoods down and their faces bare to the city\'s lamps: Petra Mason and two of her people. They said they would come east for the book, and came.' },
+            { if: PETRA_DEAD, text: 'At the west end of the close, on the cold stone with their hoods down and their faces bare to the city\'s lamps: Juniper Lowry and the two who came with her from Knock. They said they would come for the book, and came.' },
+            { text: 'At the west end of the close, on the cold stone with their hoods down and their faces bare to the city\'s lamps: Petra Mason and two of her people. They said they would come for the book, and came.' },
           ],
         },
         { if: ALLY('choir'), label: 'the Choir', text: 'Below the planters, a sister of the Choir in undyed homespun, and behind her a dozen more on the stone in a loose ring. Two of them are singing under their breath. The wardens at the lane post keep looking at them.' },
@@ -207,7 +207,7 @@ const QUILL_NODES: Record<string, NodeDef> = {
   },
   q_me: {
     text: [
-      { if: TERMS_WORSE, text: '"Less than there was." He takes no pleasure in it, which is worse. "The Board has read the Skirts\' file. The Shift marked you, and the Clean shut the gate on you, and the Board has a long memory for the people who stood in its gate. The seat is withdrawn." A figure, arrived at somewhere behind his eyes. "What remains is a sum: an annuity, paid at Ninebridge, for life, and the Concern\'s clinics at the end of it, which are the best in the Reach. And your life kept on file, which is a kindness you will not understand until you are old."' },
+      { if: TERMS_WORSE, text: '"Less than there was." He takes no pleasure in it, which is worse. "The Board has read the Skirts\' file. The Shift marked you, and the greys shut the gate on you, and the Board has a long memory for the people who stood in its gate. The seat is withdrawn." A figure, arrived at somewhere behind his eyes. "What remains is a sum: an annuity, paid at Ninebridge, for life, and the Concern\'s clinics at the end of it, which are the best in the Reach. And your life kept on file, which is a kindness you will not understand until you are old."' },
       { if: TERRACE_YES, text: '"The seat. You have the card." He does not need to look at it. "A seat at the Board\'s table on the terrace, a contract that is a citizenship, the gardens under glass, and the Board\'s season, which is longer than other people\'s. Considerably." He waits for you to ask what that means, and when you do not, he looks almost approving. "Nobody up there looks their age. You would not either."' },
       { text: '"A seat at the Board\'s table." He says it the way other men say bread. "A contract that is a citizenship on the terrace above the Skirts, rooms with real wood on the walls, the gardens under glass, and the Board\'s season, which is longer than other people\'s. Considerably." He waits for you to ask what that means, and when you do not, he looks almost approving. "Nobody up there looks their age. You would not either."' },
     ],
@@ -311,7 +311,7 @@ const SOTO_NODES: Record<string, NodeDef> = Object.fromEntries(Object.entries({
   },
   s_me: {
     text: [
-      { if: TERMS_WORSE, text: '"Less than I asked for." She does not look away. "Captain Saar read the Skirts\' file to the Board, every page. The Shift marked you, and the gate was shut on you, and the Board will not seat a person its own Clean shut out. I argued. I lost." Plainly: "An annuity, at Ninebridge, for life. Care at the end, in our clinics, which are the best there are. That is all I could get you. It is more than they wanted to give."' },
+      { if: TERMS_WORSE, text: '"Less than I asked for." She does not look away. "Captain Saar read the Skirts\' file to the Board, every page. The Shift marked you, and the gate was shut on you, and the Board will not seat a person its own greys shut out. I argued. I lost." Plainly: "An annuity, at Ninebridge, for life. Care at the end, in our clinics, which are the best there are. That is all I could get you. It is more than they wanted to give."' },
       { text: '"A seat." Plainly. "At the Board\'s table on the terrace, a contract that makes you a citizen of the hill, rooms with real wood, the gardens. And the season." She does not look away. "You know what the season is. I have been forty for eighty years. You could be twenty-five for as long as you liked, and you would sign the Board\'s papers for all of it."' },
     ],
     again: 'Soto waits. She has said the price; she will not say it twice.',
@@ -697,8 +697,8 @@ const uwNodes = (p: 'p' | 'j', who: string): Record<string, NodeDef> => {
   const nodes: Record<string, NodeDef> = {
     [`${p}_intro`]: {
       text: p === 'p'
-        ? 'Petra Mason on the cold stone at the west end of the close, her hood down and her face bare to the city\'s lamps, which may be the bravest thing anybody has done on this square in ninety years. Thaddeus is beside her with the machete across his knees, not sharpened, only out; Rhoda has her back to the Spire. "We came east," Petra says. "Not for you. For the book." She looks up the steps to the doors, and down to the steel door in the Spire\'s foot. "It\'s under there. Everybody in the Reach is in it, a season early. And you\'re the only one it\'s going to open for."'
-        : 'Juniper Lowry on the cold stone at the west end of the close, hood down, her face bare to the lamps, which she has never got used to and faces anyway. Thaddeus beside her with the machete across his knees; Rhoda with her back to the Spire. "We came east. For the book." She says the next name the way the Unwritten say names, once, so that it stays said. "Petra would have." She looks down at the steel door in the Spire\'s foot. "It\'s under there. You\'re the only one it opens for."',
+        ? 'Petra Mason on the cold stone at the west end of the close, her hood down and her face bare to the city\'s lamps, which may be the bravest thing anybody has done on this square in ninety years. Thaddeus is beside her with the machete across his knees, not sharpened, only out; Rhoda has her back to the Spire. "We came," Petra says. "Not for you. For the book." She looks up the steps to the doors, and down to the steel door in the Spire\'s foot. "It\'s under there. Everybody in the Reach is in it, a season early. And you\'re the only one it\'s going to open for."'
+        : 'Juniper Lowry on the cold stone at the west end of the close, hood down, her face bare to the lamps, which she has never got used to and faces anyway. Thaddeus beside her with the machete across his knees; Rhoda with her back to the Spire. "We came. For the book." She says the next name the way the Unwritten say names, once, so that it stays said. "Petra would have." She looks down at the steel door in the Spire\'s foot. "It\'s under there. You\'re the only one it opens for."',
       again: `${lead}, on the stone, her face to the lamps.`,
       effects: [{ learn: 'a3_uw_close_met' }],
       options: uwTopics(p, false),

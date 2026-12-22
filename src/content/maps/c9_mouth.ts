@@ -1315,14 +1315,30 @@ export const c9_mouth: MapDef = {
       if: {
         all: [
           {
-            any: [
+            all: [
               {
-                not: {
-                  flag: "kn_linnet_away"
-                }
+                any: [
+                  {
+                    not: {
+                      flag: "kn_linnet_away"
+                    }
+                  },
+                  {
+                    flag: "kn_linnet_home"
+                  }
+                ]
               },
               {
-                flag: "kn_linnet_home"
+                not: {
+                  all: [
+                    {
+                      flag: "c9_left"
+                    },
+                    {
+                      flag: "kn_linnet_to_shale"
+                    }
+                  ]
+                }
               }
             ]
           },
@@ -3516,6 +3532,34 @@ export const c9_mouth: MapDef = {
       ]
     },
     {
+      id: "road_leave_two",
+      x: 24,
+      y: 0,
+      w: 8,
+      h: 2,
+      if: {
+        all: [
+          {
+            flag: "kn_free_to_leave"
+          },
+          {
+            flag: "kn_linnet_to_shale"
+          },
+          {
+            not: {
+              flag: "c9_left"
+            }
+          }
+        ]
+      },
+      text: "The salt cart is at the stand, going north, with one place on the tailboard. Linnet has it, with her bag in her lap, before you have finished asking. \"Mags's,\" she says. \"I'll be there. I'll be *working*.\" You look back once, at the black frame of the post-house and the door in the rock. She doesn't.",
+      effects: [
+        {
+          set: "c9_left"
+        }
+      ]
+    },
+    {
       id: "road_leave",
       x: 24,
       y: 0,
@@ -3525,6 +3569,11 @@ export const c9_mouth: MapDef = {
         all: [
           {
             flag: "kn_free_to_leave"
+          },
+          {
+            not: {
+              flag: "kn_linnet_to_shale"
+            }
           },
           {
             not: {
@@ -4321,20 +4370,20 @@ export const c9_mouth: MapDef = {
                       {
                         any: [
                           {
-                            dead: "npc_a3_g3"
+                            out: "npc_a3_g3"
                           },
                           {
-                            dead: "npc_a3_g3_apron"
+                            out: "npc_a3_g3_apron"
                           }
                         ]
                       },
                       {
                         any: [
                           {
-                            dead: "npc_a3_g4"
+                            out: "npc_a3_g4"
                           },
                           {
-                            dead: "npc_a3_g4_apron"
+                            out: "npc_a3_g4_apron"
                           }
                         ]
                       }
@@ -4345,20 +4394,20 @@ export const c9_mouth: MapDef = {
                       {
                         any: [
                           {
-                            dead: "npc_a3_g3"
+                            out: "npc_a3_g3"
                           },
                           {
-                            dead: "npc_a3_g3_apron"
+                            out: "npc_a3_g3_apron"
                           }
                         ]
                       },
                       {
                         any: [
                           {
-                            dead: "npc_a3_g5"
+                            out: "npc_a3_g5"
                           },
                           {
-                            dead: "npc_a3_g5_apron"
+                            out: "npc_a3_g5_apron"
                           }
                         ]
                       }
@@ -4369,20 +4418,20 @@ export const c9_mouth: MapDef = {
                       {
                         any: [
                           {
-                            dead: "npc_a3_g3"
+                            out: "npc_a3_g3"
                           },
                           {
-                            dead: "npc_a3_g3_apron"
+                            out: "npc_a3_g3_apron"
                           }
                         ]
                       },
                       {
                         any: [
                           {
-                            dead: "npc_a3_g6"
+                            out: "npc_a3_g6"
                           },
                           {
-                            dead: "npc_a3_g6_apron"
+                            out: "npc_a3_g6_apron"
                           }
                         ]
                       }
@@ -4393,20 +4442,20 @@ export const c9_mouth: MapDef = {
                       {
                         any: [
                           {
-                            dead: "npc_a3_g4"
+                            out: "npc_a3_g4"
                           },
                           {
-                            dead: "npc_a3_g4_apron"
+                            out: "npc_a3_g4_apron"
                           }
                         ]
                       },
                       {
                         any: [
                           {
-                            dead: "npc_a3_g5"
+                            out: "npc_a3_g5"
                           },
                           {
-                            dead: "npc_a3_g5_apron"
+                            out: "npc_a3_g5_apron"
                           }
                         ]
                       }
@@ -4417,20 +4466,20 @@ export const c9_mouth: MapDef = {
                       {
                         any: [
                           {
-                            dead: "npc_a3_g4"
+                            out: "npc_a3_g4"
                           },
                           {
-                            dead: "npc_a3_g4_apron"
+                            out: "npc_a3_g4_apron"
                           }
                         ]
                       },
                       {
                         any: [
                           {
-                            dead: "npc_a3_g6"
+                            out: "npc_a3_g6"
                           },
                           {
-                            dead: "npc_a3_g6_apron"
+                            out: "npc_a3_g6_apron"
                           }
                         ]
                       }
@@ -4441,20 +4490,20 @@ export const c9_mouth: MapDef = {
                       {
                         any: [
                           {
-                            dead: "npc_a3_g5"
+                            out: "npc_a3_g5"
                           },
                           {
-                            dead: "npc_a3_g5_apron"
+                            out: "npc_a3_g5_apron"
                           }
                         ]
                       },
                       {
                         any: [
                           {
-                            dead: "npc_a3_g6"
+                            out: "npc_a3_g6"
                           },
                           {
-                            dead: "npc_a3_g6_apron"
+                            out: "npc_a3_g6_apron"
                           }
                         ]
                       }
@@ -4598,20 +4647,20 @@ export const c9_mouth: MapDef = {
                       {
                         any: [
                           {
-                            dead: "npc_a3_g3"
+                            out: "npc_a3_g3"
                           },
                           {
-                            dead: "npc_a3_g3_apron"
+                            out: "npc_a3_g3_apron"
                           }
                         ]
                       },
                       {
                         any: [
                           {
-                            dead: "npc_a3_g4"
+                            out: "npc_a3_g4"
                           },
                           {
-                            dead: "npc_a3_g4_apron"
+                            out: "npc_a3_g4_apron"
                           }
                         ]
                       }
@@ -4622,20 +4671,20 @@ export const c9_mouth: MapDef = {
                       {
                         any: [
                           {
-                            dead: "npc_a3_g3"
+                            out: "npc_a3_g3"
                           },
                           {
-                            dead: "npc_a3_g3_apron"
+                            out: "npc_a3_g3_apron"
                           }
                         ]
                       },
                       {
                         any: [
                           {
-                            dead: "npc_a3_g5"
+                            out: "npc_a3_g5"
                           },
                           {
-                            dead: "npc_a3_g5_apron"
+                            out: "npc_a3_g5_apron"
                           }
                         ]
                       }
@@ -4646,20 +4695,20 @@ export const c9_mouth: MapDef = {
                       {
                         any: [
                           {
-                            dead: "npc_a3_g3"
+                            out: "npc_a3_g3"
                           },
                           {
-                            dead: "npc_a3_g3_apron"
+                            out: "npc_a3_g3_apron"
                           }
                         ]
                       },
                       {
                         any: [
                           {
-                            dead: "npc_a3_g6"
+                            out: "npc_a3_g6"
                           },
                           {
-                            dead: "npc_a3_g6_apron"
+                            out: "npc_a3_g6_apron"
                           }
                         ]
                       }
@@ -4670,20 +4719,20 @@ export const c9_mouth: MapDef = {
                       {
                         any: [
                           {
-                            dead: "npc_a3_g4"
+                            out: "npc_a3_g4"
                           },
                           {
-                            dead: "npc_a3_g4_apron"
+                            out: "npc_a3_g4_apron"
                           }
                         ]
                       },
                       {
                         any: [
                           {
-                            dead: "npc_a3_g5"
+                            out: "npc_a3_g5"
                           },
                           {
-                            dead: "npc_a3_g5_apron"
+                            out: "npc_a3_g5_apron"
                           }
                         ]
                       }
@@ -4694,20 +4743,20 @@ export const c9_mouth: MapDef = {
                       {
                         any: [
                           {
-                            dead: "npc_a3_g4"
+                            out: "npc_a3_g4"
                           },
                           {
-                            dead: "npc_a3_g4_apron"
+                            out: "npc_a3_g4_apron"
                           }
                         ]
                       },
                       {
                         any: [
                           {
-                            dead: "npc_a3_g6"
+                            out: "npc_a3_g6"
                           },
                           {
-                            dead: "npc_a3_g6_apron"
+                            out: "npc_a3_g6_apron"
                           }
                         ]
                       }
@@ -4718,20 +4767,20 @@ export const c9_mouth: MapDef = {
                       {
                         any: [
                           {
-                            dead: "npc_a3_g5"
+                            out: "npc_a3_g5"
                           },
                           {
-                            dead: "npc_a3_g5_apron"
+                            out: "npc_a3_g5_apron"
                           }
                         ]
                       },
                       {
                         any: [
                           {
-                            dead: "npc_a3_g6"
+                            out: "npc_a3_g6"
                           },
                           {
-                            dead: "npc_a3_g6_apron"
+                            out: "npc_a3_g6_apron"
                           }
                         ]
                       }
@@ -4858,6 +4907,65 @@ export const c9_mouth: MapDef = {
           decision: {
             id: "a3_hale",
             text: "At Knock I killed Brannick Hale, the outrider who burned the post-house, on the guild's own ground."
+          }
+        }
+      ]
+    },
+    {
+      id: "a3_hale_spared",
+      x: 1,
+      y: 1,
+      w: 54,
+      h: 44,
+      once: false,
+      if: {
+        all: [
+          {
+            all: [
+              {
+                flag: "a3_hale_fight"
+              },
+              {
+                not: {
+                  flag: "a3_hale"
+                }
+              }
+            ]
+          },
+          {
+            all: [
+              {
+                out: "npc_kn_out_lead_a3"
+              },
+              {
+                not: {
+                  dead: "npc_kn_out_lead_a3"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      text: "Brannick Hale's revolver is lying on the guild's ground east of the stand, and Brannick Hale is not. He is a long way up the toll road already, on foot, with one arm held in the other and no hat. The hat is on the saddle where he put it. The handlers have their leads wrapped twice round their fists and have not moved. Orme comes out from behind her counter and looks up the road after him, and goes back in.",
+      effects: [
+        {
+          set: "a3_hale",
+          value: "gone"
+        },
+        {
+          rep: {
+            faction: "tollmen",
+            respect: -5,
+            fear: 5
+          }
+        },
+        {
+          xp: 60
+        },
+        {
+          decision: {
+            id: "a3_hale",
+            text: "At Knock I beat Brannick Hale, the outrider who burned the post-house, on the guild's own ground, and he left it on foot."
           }
         }
       ]

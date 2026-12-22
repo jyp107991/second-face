@@ -66,6 +66,8 @@ namespace SecondFace.Core.World
             new Tip { Id = "arm", When = f => f.Free && f.Walked > 30 && HasWeapon(f) && f.Game.Pc.Inventory.EquippedAt("primary") == null },
             new Tip { Id = "companion", When = f => f.Free && f.Game.World.Party.Count > 0 },
             new Tip { Id = "chrome", When = f => f.Free && Pc(f).Chrome != null && Pc(f).Chrome.Values.Any(c => c?.UpkeepDue != null) },
+            // (the first place whose people sleep on what the player wants)
+            new Tip { Id = "night", When = f => f.Free && f.Walked > 20 && f.Game.FlagTruthy("visited_overpass") },
             new Tip { Id = "map", When = f => f.Free && f.Game.World.KnownLocations.Count > 2 && f.Walked > 60 },
         };
 

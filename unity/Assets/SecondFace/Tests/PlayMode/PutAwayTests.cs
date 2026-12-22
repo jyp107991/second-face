@@ -1,0 +1,164 @@
+using System.Collections;
+using System.Linq;
+using NUnit.Framework;
+using SecondFace.Core.World;
+using SecondFace.Game;
+using SecondFace.Game.Play;
+using SecondFace.Game.UI;
+using UnityEngine;
+using UnityEngine.TestTools;
+using UnityEngine.UIElements;
+
+namespace SecondFace.Tests
+{
+    /// <summary>
+    /// The phone puts the game away in the middle of things (docs/QA.md, pass two): in a fight, in a conversation; and a save whose spot
+    /// is no longer ground. What is taken up again is a game that goes on.
+    /// </summary>
+    public class PutAwayTests : IPrebuildSetup
+    {
+        public void Setup() => new PlacesPlayTests().Setup();
+
+        [UnityTearDown]
+        public IEnumerator CleanUp() { Time.timeScale = 1f; Combat.Pace = null; yield return BootTests.Clear(); }
+
+        private static float Now => Time.realtimeSinceStartup;
+
+        private static IEnumerator Loaded(Bootstrap boot, string slot)
+        {
+            Assert.That(boot.Load(slot), Is.True, slot + " loaded");
+            yield return null;
+            var t0 = Now;
+            while (Now - t0 < 300f && (boot.Walkabout == null || !boot.Walkabout.Ready || !boot.Walkabout.Placed)) yield return null;
+            Assert.That(boot.Walkabout.Ready, Is.True, $"set down ({boot.Walkabout.Line()})");
+        }
+
+        /// <summary>In a fight every save, the one the phone's putting the game away makes too, holds the game as it stood when the fight was
+        /// about to start: nobody hurt, nobody dead, the fight still to come.</summary>
+        [UnityTest, Timeout(1800000)]
+        public IEnumerator AGamePutAwayInAFightIsTakenUpBeforeIt()
+        {
+            using var heard = new StoryErrors();
+            Walkabout walk = null;
+            yield return FightMoveTests.TributeFight(w => walk = w, weak: true, seed: 7);
+            var boot = Object.FindAnyObjectByType<Bootstrap>();
+            var g = walk.Game;
+            var hp = g.Pc.Sheet.Hp;
+            var downs = 0;
+            void Count(string msg, string st, LogType lt) { if (msg.StartsWith("Combat log:") && msg.Contains(" is down")) downs++; }
+            Application.logMessageReceived += Count;
+            var t0 = Now;
+            while (Now - t0 < 240f && walk.Combat.Active && downs == 0) { if (walk.Combat.PlayersTurn) yield return walk.Combat.PlayerTurnByAi(); yield return null; }
+            Application.logMessageReceived -= Count;
+            Assert.That(downs, Is.GreaterThan(0), "someone fell before the game was put away (else this proves nothing)");
+            Assert.That(walk.Combat.Active, Is.True, "the fight still on");
+            boot.SendMessage("OnApplicationPause", true);
+            boot.SendMessage("OnApplicationPause", false);
+            Assert.That(boot.Save("slot1"), Is.Not.Null, "and saved by hand");
+            foreach (var slot in new[] { "auto", "slot1" })
+            {
+                var f = boot.Session.Read(slot);
+                Assert.That(f, Is.Not.Null, slot);
+                Assert.That(f.Meta.Title, Is.EqualTo(Strings.Get("saves.before_fight")), $"{slot} says what it is");
+                Assert.That(f.State.Npcs.Where(n => n.Value.Dead == true).Select(n => n.Key), Is.Empty, $"{slot}: nobody dead yet");
+                Assert.That(f.State.Pc.Sheet.Hp, Is.GreaterThanOrEqualTo(hp), $"{slot}: the player not hurt yet");
+                Assert.That(f.State.Flag("tribute_fight"), Is.Not.Null, $"{slot}: the fight is still to come");
+            }
+            yield return Loaded(boot, "auto");
+            walk = boot.Walkabout;
+            t0 = Now;
+            while (Now - t0 < 60f && !walk.Combat.Active) { PartyTests.Quiet(walk); yield return null; }
+            Assert.That(walk.Combat.Active, Is.True, "the fight comes again: a load is no way out of it");
+            heard.None();
+        }
+
+        /// <summary>A fight lost: the player chooses what to go on from; the game that is over is not saved over the one before it, and the
+        /// moment before the fight is there to be taken up.</summary>
+        [UnityTest, Timeout(1800000)]
+        public IEnumerator AFightLostIsTakenUpBeforeIt()
+        {
+            using var heard = new StoryErrors();
+            Walkabout walk = null;
+            yield return FightMoveTests.TributeFight(w => walk = w, weak: false, seed: 11);
+            var boot = Object.FindAnyObjectByType<Bootstrap>();
+            var hp = walk.Game.Pc.Sheet.Hp;
+            Combat.Pace = () => new SecondFace.Core.Combat.CombatPace(2f, true);
+            var t0 = Now;
+            while (Now - t0 < 900f && walk.Combat.Active)
+            {
+                walk.Game.Pc.Sheet.Hp = Mathf.Min(1, walk.Game.Pc.Sheet.Hp);   // (one more blow is the last)
+                if (walk.Combat.PlayersTurn) { var end = boot.UI.Root.Q<Button>("combat-end_turn"); if (end != null && end.enabledInHierarchy) BootTests.Press(end); }
+                yield return null;
+            }
+            t0 = Now;
+            while (Now - t0 < 30f && !(boot.UI.Top is FellScreen)) yield return null;
+            Assert.That(boot.UI.Top, Is.TypeOf<FellScreen>(), "what a lost fight leaves to choose");
+            Assert.That(boot.Save("slot2"), Is.Null, "a game that is over is not saved");
+            boot.SendMessage("OnApplicationPause", true);
+            boot.SendMessage("OnApplicationPause", false);
+            Assert.That(boot.Session.Read("auto").State.Pc.Sheet.Hp, Is.GreaterThan(1), "nor over the one before it");
+            for (var i = 0; i < 3; i++) yield return null;
+            yield return ScreenshotTests.CaptureWithUi("fell", 1920, 1080);
+            boot.UI.Root.Query<Button>().ForEach(b => { if (b.name.StartsWith("fell-")) Assert.That(b.worldBound.height, Is.GreaterThanOrEqualTo(48f), b.name + " is a finger's target"); });
+            BootTests.Press(boot.UI.Root.Q<Button>("fell-again"));
+            yield return null;
+            t0 = Now;
+            while (Now - t0 < 300f && (!boot.Walkabout.Ready || !boot.Walkabout.Placed)) yield return null;
+            Assert.That(boot.Walkabout.Ready, Is.True, $"set down ({boot.Walkabout.Line()})");
+            Assert.That(boot.Walkabout.Game.Pc.Sheet.Hp, Is.EqualTo(hp), "as they were before the fight");
+            Assert.That(Time.timeScale, Is.EqualTo(1f), "the world goes on");
+            t0 = Now;
+            while (Now - t0 < 60f && !walk.Combat.Active) { PartyTests.Quiet(walk); yield return null; }
+            Assert.That(walk.Combat.Active, Is.True, "and the fight comes again");
+            heard.None();
+        }
+
+        /// <summary>Put away in the middle of a conversation, the game taken up has no page open, and the same person can be spoken to.</summary>
+        [UnityTest, Timeout(1200000)]
+        public IEnumerator AGamePutAwayInAConversationGoesOn()
+        {
+            Bootstrap boot = null;
+            yield return BootTests.Boot(b => boot = b);
+            var walk = boot.Walkabout;
+            yield return BootTests.TownSettled(() => walk.Townsfolk, "the town's people");
+            PartyTests.Quiet(walk); yield return null;
+            Townsperson Near() => walk.People.StandingPeople.Where(p => p.Def?.Dialogue != null && !p.Inside && p.GetComponent<Interactable>() != null)
+                .OrderBy(p => (p.transform.position - walk.Walker.transform.position).sqrMagnitude).FirstOrDefault();
+            var who = Near();
+            Assert.That(who, Is.Not.Null, "someone to talk to");
+            Assert.That(walk.OpenConversation(who.GetComponent<Interactable>()), Is.True, "a conversation");
+            for (var i = 0; i < 30; i++) yield return null;
+            Assert.That(walk.Conversation.IsOpen, Is.True);
+            boot.SendMessage("OnApplicationPause", true);
+            boot.SendMessage("OnApplicationPause", false);
+            Assert.That(walk.Conversation.IsOpen, Is.True, "still talking when it is taken out of the pocket");
+            Assert.That(boot.Session.Read("auto"), Is.Not.Null, "and saved");
+            yield return Loaded(boot, "auto");
+            Assert.That(walk.Conversation == null || !walk.Conversation.IsOpen, Is.True, "no page left from before");
+            Assert.That(Time.timeScale, Is.EqualTo(1f), "the world goes on");
+            yield return BootTests.TownSettled(() => walk.Townsfolk, "the town's people");
+            PartyTests.Quiet(walk); yield return null;
+            who = Near();
+            Assert.That(who, Is.Not.Null, "someone to talk to");
+            Assert.That(walk.OpenConversation(who.GetComponent<Interactable>()), Is.True, "spoken to again");
+        }
+
+        /// <summary>A game saved where nobody can stand any more is not a game lost.</summary>
+        [UnityTest, Timeout(1200000)]
+        public IEnumerator ASpotThatIsNoLongerGroundIsLeft()
+        {
+            Bootstrap boot = null;
+            yield return BootTests.Boot(b => boot = b);
+            var walk = boot.Walkabout;
+            Assert.That(boot.Save("slot1"), Is.Not.Null);
+            var f = boot.Session.Read("slot1");
+            f.State.Spot.Y += 60f;   // (in the air over the town: no ground within reach, as inside a wall)
+            boot.Session.Write("slot1", f.State, f.Meta);
+            yield return Loaded(boot, "slot1");
+            var at = walk.Walker.transform.position;
+            Assert.That(Mathf.Abs(at.y - boot.Stage.Ground(at, at.y)), Is.LessThan(1.5f), "on the ground");
+            for (var i = 0; i < 5; i++) yield return null;
+            Assert.That(walk.Walker.GoTo(at + walk.Walker.transform.forward * 3f) || walk.Walker.GoTo(at - walk.Walker.transform.forward * 3f), Is.True, "and walks");
+        }
+    }
+}

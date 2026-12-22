@@ -71,7 +71,7 @@ export const d_sh_tent_b: DialogueDef = {
       again: 'Her good hand is still on the edge of the cot. "Please," she says again, smaller.',
       interject: [{ companion: WREN, text: '"Kessler lets the ones who fall off the deck stay fallen," Wren says, low, from the flap. "Vasha keeps a list."' }],
       options: [
-        { id: 'tent_b.keep', text: 'I didn\'t see anything.', effects: [{ learn: 'pip_kept' }, { decision: { id: 'pip_kept', text: 'You kept a Rust Dog child\'s secret in the Choir tent.' } }, { memory: { npc: 'npc_sh_21', tag: 'kept', valence: 1, strength: 2 } }], next: 'kept' },
+        { id: 'tent_b.keep', text: 'I didn\'t see anything.', effects: [{ learn: 'pip_kept' }, { decision: { id: 'pip_kept', text: 'I kept a Rust Dog child\'s secret in the Choir tent.' } }, { memory: { npc: 'npc_sh_21', tag: 'kept', valence: 1, strength: 2 } }], next: 'kept' },
         { id: 'tent_b.warn', text: 'The sheriff will hear it from somebody. Better it\'s from me, with you ready.', next: 'warned' },
         { text: '(Say nothing.)', next: 'cot' },
       ],
@@ -133,7 +133,7 @@ export const d_sh_hesper: DialogueDef = {
       ],
     },
     truth: { text: 'She sits down on the edge of the trough and writes on the back of his letter, slowly, stopping twice. "That she kept it. The thing he sent before. That she talked about the door." She gives you the sheet. "That she\'s gone, and I\'m here. He can do what he likes with the rest."', effects: [{ give: 'k_hesper_reply' }, { learn: 'bram_reply_truth' }, { trust: { npc: 'npc_sh_14', by: 8 } }], options: [{ text: 'I\'ll carry it.', exit: true }] },
-    kind: { text: '"I won\'t lie in her hand." But she tells you, in pieces, what her mother used to say, and how she said it, and you write it down in a hand that is nobody\'s, and when you read it back to her she turns away. "Give him that, then. God help you both."', effects: [{ give: 'k_hesper_reply_forged' }, { learn: 'bram_reply_forged' }, { decision: { id: 'forged_edda', text: 'You wrote Bram a letter from a dead woman.' } }, { trust: { npc: 'npc_sh_14', by: -4 } }], options: [{ text: 'I\'ll carry it.', exit: true }] },
+    kind: { text: '"I won\'t lie in her hand." But she tells you, in pieces, what her mother used to say, and how she said it, and you write it down in a hand that is nobody\'s, and when you read it back to her she turns away. "Give him that, then. God help you both."', effects: [{ give: 'k_hesper_reply_forged' }, { learn: 'bram_reply_forged' }, { decision: { id: 'forged_edda', text: 'I wrote Bram a letter from a dead woman.' } }, { trust: { npc: 'npc_sh_14', by: -4 } }], options: [{ text: 'I\'ll carry it.', exit: true }] },
     kind_no: { text: '"No." Flat. "She\'s dead. Either tell him or tell him nothing. I won\'t help you make her say things."', options: [{ id: 'hesper.truth2', text: 'Then the truth. Kindly.', next: 'truth' }, { id: 'hesper.tell2', text: 'I\'ll tell him myself.', next: 'tell' }] },
     tell: { text: '"Then tell him." She keeps the letter. "Tell him she kept the other one. Tell him I\'m called Hesper. He\'ll know why."', effects: [{ learn: 'bram_tell' }, { trust: { npc: 'npc_sh_14', by: 4 } }], options: [{ text: 'I will.', exit: true }] },
   },

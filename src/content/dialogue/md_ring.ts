@@ -260,13 +260,13 @@ export const d_dr_slate: DialogueDef = {
     nobuggy: { text: '"With what?" Not unkindly. "Emil hires the Mule for ten a heat. He\'ll want to look at your hands first. Crash her and you owe him for it."', again: '"Emil," she says. "Ten a heat."', options: [{ text: '(Back.)', next: 'again' }] },
     coat: {
       text: 'She turns the length of brake line over in her fingers, and the strip of grey silk round it, the kind the Crown ties its invitations with. For a long moment she is not in the booth at all. Then she stands, which she does not do, and walks to the top of the stands with the line in her fist and the flag under her arm, and says to the man in the good coat, so that everyone at Clover hears it: "Off my Ring." He goes. He takes his book. The young ones on the car roofs laugh, uncertainly, and then less.',
-      effects: [{ set: 'dr_haverty', value: 'barred' }, { take: 'k_dr_line' }, { xp: 80 }, { memory: { npc: 'npc_dr_01', tag: 'cut_line_brought', valence: 30, strength: 90 } }, { decision: { id: 'dr_haverty_barred', text: 'You brought Dorota the Heron\'s cut line, and she put the Crown\'s bookman off the Ring.' } }],
+      effects: [{ set: 'dr_haverty', value: 'barred' }, { take: 'k_dr_line' }, { xp: 80 }, { memory: { npc: 'npc_dr_01', tag: 'cut_line_brought', valence: 30, strength: 90 } }, { decision: { id: 'dr_haverty_barred', text: 'I brought Dorota the Heron\'s cut line, and she put the Crown\'s bookman off the Ring.' } }],
       interject: [{ companion: NINE, text: '"A rule," Nine says, "enforced by the person the rule is for." It sounds, for Nine, nearly pleased.', effects: [A(NINE, 2)] }],
       options: [{ text: '(Back.)', next: 'again' }],
     },
     leven: {
       text: 'She reads it standing up, the way she read your hands. At dusk, before the flag, she stands on the booth\'s step and reads it again, aloud, to everybody at Clover: the towers, the tonnage, the mark, the road. Nobody says anything. Then a woman on a car roof says, "Not from Ruben, then," and somebody else says it, and by the time the flag drops it is the Ring\'s law: nobody sells Ruben\'s yard a pound of anything, and nobody buys a ton.',
-      effects: [{ set: 'dr_leven', value: 'barred' }, { xp: 120 }, { decision: { id: 'dr_leven_barred', text: 'You put the yard\'s chalking in front of Dorota\'s slate, and the Ring stopped trading with Ruben Iturbe. Leven stands.' } }, { news: { tag: 'dr_yard_barred', text: 'the Ring has stopped buying from the salvage yard that chalks towers before they burn', valence: 3, size: 4, at: 'meridian' } }],
+      effects: [{ set: 'dr_leven', value: 'barred' }, { xp: 120 }, { decision: { id: 'dr_leven_barred', text: 'I put the yard\'s chalking in front of Dorota\'s slate, and the Ring stopped trading with Ruben Iturbe. Leven stands.' } }, { news: { tag: 'dr_yard_barred', text: 'the Ring has stopped buying from the salvage yard that chalks towers before they burn', valence: 3, size: 4, at: 'meridian' } }],
       interject: [{ companion: ASH, text: '"Sixty families in that yard," Ash says, when it is done. "And ninety in the tower." He doesn\'t say which number he would have chosen. "The boy, too. Somebody should find the boy something."' }],
       options: [{ text: '(Back.)', next: 'again' }],
     },
@@ -298,7 +298,7 @@ export const d_dr_slate: DialogueDef = {
       ],
       again: 'Over the line, and the flag coming down.',
       options: [
-        { id: 'heat.won', text: '(Collect the purse.)', if: { all: [{ flag: 'dr_pos', lte: 1 }, { not: { flag: 'dr_wins', gte: 3 } }] }, effects: [{ give: 'tolls', count: 70 }, { inc: 'dr_wins' }, ...HEAT_END, { decision: { id: 'dr_first_win', text: 'You won a heat at Clover against the Ring\'s champion.' } }], next: 'won', repeat: true },
+        { id: 'heat.won', text: '(Collect the purse.)', if: { all: [{ flag: 'dr_pos', lte: 1 }, { not: { flag: 'dr_wins', gte: 3 } }] }, effects: [{ give: 'tolls', count: 70 }, { inc: 'dr_wins' }, ...HEAT_END, { decision: { id: 'dr_first_win', text: 'I won a heat at Clover against the Ring\'s champion.' } }], next: 'won', repeat: true },
         { id: 'heat.won.short', text: '(Collect the purse.)', if: { all: [{ flag: 'dr_pos', lte: 1 }, { flag: 'dr_wins', gte: 3 }] }, effects: [{ give: 'tolls', count: 45 }, { inc: 'dr_wins' }, ...HEAT_END], next: 'won_short', repeat: true },
         { id: 'heat.second', text: '(Collect for second.)', if: { flag: 'dr_pos', eq: 2 }, effects: [{ give: 'tolls', count: 30 }, ...HEAT_END], next: 'second', repeat: true },
         { id: 'heat.back', text: '(Walk back to the slate.)', if: { flag: 'dr_pos', gte: 3 }, effects: HEAT_END, next: 'back', repeat: true },
@@ -353,13 +353,13 @@ export const d_dr_slate: DialogueDef = {
         { text: 'Dorota pays it out of the Crown\'s purse, two hundred, and then, from inside her coat, the card in its envelope with the Crown\'s grey ribbon, and puts it in your hand and closes your fingers on it with her own. "Write in it," she says, "or don\'t. It\'s yours." Across the pits Bello is sitting on the Heron\'s bonnet with her helmet in her lap, looking at the envelope and not at you.' },
       ],
       again: '"It\'s yours," Dorota says.',
-      effects: [{ give: 'tolls', count: 200 }, { give: 'k_dr_card' }, { set: 'dr_final', value: 'won' }, { set: 'dr_hired', value: false }, { inc: 'dr_heats' }, { xp: 150 }, { decision: { id: 'dr_final', text: 'You won the final at Clover, and the Crown\'s blank citizen card with it.' } }, { news: { tag: 'dr_final_won', text: 'a stranger in Emil\'s Mule won the final at Clover, and the Crown\'s card with it', valence: 2, size: 5, at: 'meridian' } }],
+      effects: [{ give: 'tolls', count: 200 }, { give: 'k_dr_card' }, { set: 'dr_final', value: 'won' }, { set: 'dr_hired', value: false }, { inc: 'dr_heats' }, { xp: 150 }, { decision: { id: 'dr_final', text: 'I won the final at Clover, and the Crown\'s blank citizen card with it.' } }, { news: { tag: 'dr_final_won', text: 'a stranger in Emil\'s Mule won the final at Clover, and the Crown\'s card with it', valence: 2, size: 5, at: 'meridian' } }],
       options: [{ text: '(Step back from the booth.)', exit: true }],
     },
     f_bello_second: {
       text: 'Sixty for second, out of the Crown\'s purse. Bello has the envelope already; she is writing in the card on the Heron\'s bonnet with a pencil stub, slowly, and does not look up until she has finished her name. Then she looks across the pits and lifts one hand to you, and keeps it there.',
       again: 'Bello, writing her name on the Heron\'s bonnet.',
-      effects: [{ give: 'tolls', count: 60 }, { set: 'dr_final', value: 'bello' }, { set: 'dr_hired', value: false }, { inc: 'dr_heats' }, { xp: 100 }, { decision: { id: 'dr_final', text: 'Nkechi Bello won the final at Clover, and the Crown\'s card with it. You came second.' } }],
+      effects: [{ give: 'tolls', count: 60 }, { set: 'dr_final', value: 'bello' }, { set: 'dr_hired', value: false }, { inc: 'dr_heats' }, { xp: 100 }, { decision: { id: 'dr_final', text: 'Nkechi Bello won the final at Clover, and the Crown\'s card with it. I came second.' } }],
       options: [{ text: '(Step back from the booth.)', exit: true }],
     },
     f_bello: {
@@ -435,14 +435,14 @@ export const d_dr_bello: DialogueDef = {
     },
     court: {
       text: 'She listens all the way through without moving. "The rail. Anybody can stand at it." She says it to the Heron. "And it reads what\'s put on it. My notice. My stall that wasn\'t." She is quiet a while. "I\'ll race the final. I\'ve earned the final. Then I\'ll go to the rail, whatever the flag says." She looks up. "Thank you. I don\'t say that at Clover."',
-      effects: [{ set: 'dr_bello_court' }, { learn: 'dr_bello_court' }, { xp: 60 }, { trust: { npc: 'npc_dr_02', by: 20 } }, { decision: { id: 'dr_bello_court', text: 'You told Nkechi Bello the Court of Accounts had voided forecast fines; she means to contest her own.' } }],
+      effects: [{ set: 'dr_bello_court' }, { learn: 'dr_bello_court' }, { xp: 60 }, { trust: { npc: 'npc_dr_02', by: 20 } }, { decision: { id: 'dr_bello_court', text: 'I told Nkechi Bello the Court of Accounts had voided forecast fines; she means to contest her own.' } }],
       interject: [{ companion: TAMSIN, text: '"It reads what\'s on the rail," Tamsin says. "That\'s all it reads. Put him on it too. Your brother. Put everything on it."', effects: [A(TAMSIN, 3)] }],
       options: [{ text: '(Back.)', next: 'again' }],
     },
     told: {
       text: 'She is under the Heron before you have finished the sentence. When she comes out she has the rear line in her hand, a length of it, cut most of the way through and tied off with a strip of grey silk so that it would hold until it was asked to stop hard. "The cloverleaf," she says. "At the cloverleaf." She has gone grey under the oil. "Who."',
       again: 'Bello, the cut length of line in her hand.',
-      effects: [{ set: 'dr_line', value: 'told' }, { give: 'k_dr_line' }, { learn: 'dr_line_seen' }, { trust: { npc: 'npc_dr_02', by: 25 } }, { xp: 60 }, { decision: { id: 'dr_line', text: 'You warned Nkechi Bello about the Heron\'s brake line before the final.' } }],
+      effects: [{ set: 'dr_line', value: 'told' }, { give: 'k_dr_line' }, { learn: 'dr_line_seen' }, { trust: { npc: 'npc_dr_02', by: 25 } }, { xp: 60 }, { decision: { id: 'dr_line', text: 'I warned Nkechi Bello about the Heron\'s brake line before the final.' } }],
       interject: [{ companion: WREN, text: '"Somebody paid for that," Wren says. "Somebody always pays for that." She looks at the stands, where the good coat sits in the evenings.', effects: [A(WREN, 3)] }],
       options: [
         { id: 'told.coat', text: 'The Crown\'s bookman. Take it to Dorota.', next: 'told_coat' },
@@ -470,7 +470,7 @@ export const d_dr_bello: DialogueDef = {
     given: {
       text: 'She takes the envelope as if it might go off. She writes in the card on the Heron\'s bonnet with a pencil stub, NKECHI BELLO, slowly, and looks at it for a long time. Then she puts a bent nail on a wire in your hand: the Heron\'s key. "She\'s yours. Lean before the bend." She goes up the halt with her jacket over her shoulder and does not look back at the Ring once, which is how you know what it costs her.',
       again: 'The Heron\'s key, a bent nail on a wire, in your hand.',
-      effects: [{ take: 'k_dr_card' }, { set: 'dr_card', value: 'given' }, ...BELLO_SETTLE('card'), { set: 'dr_buggy', value: 'heron' }, { xp: 80 }, { decision: { id: 'dr_card', text: 'You gave Nkechi Bello the card you won at Clover. She went in to her brother, and left you the Heron.' } }, { news: { tag: 'dr_bello_inside', text: 'Clover\'s champion went in through the gate with a card the Crown put up for its own amusement', valence: 4, size: 5, at: 'meridian' } }],
+      effects: [{ take: 'k_dr_card' }, { set: 'dr_card', value: 'given' }, ...BELLO_SETTLE('card'), { set: 'dr_buggy', value: 'heron' }, { xp: 80 }, { decision: { id: 'dr_card', text: 'I gave Nkechi Bello the card I won at Clover. She went in to her brother, and left me the Heron.' } }, { news: { tag: 'dr_bello_inside', text: 'Clover\'s champion went in through the gate with a card the Crown put up for its own amusement', valence: 4, size: 5, at: 'meridian' } }],
       interject: [
         { companion: WREN, text: '"That\'s keeping a promise you never made," Wren says, watching her go up the halt. It is, from Wren, the highest thing there is.', effects: [A(WREN, 5)] },
         { companion: TAMSIN, text: 'Tamsin watches her all the way up the halt. "Fridays," she says. "On the same side." She has to look away.', effects: [A(TAMSIN, 5)] },
@@ -481,14 +481,14 @@ export const d_dr_bello: DialogueDef = {
     kept: {
       text: '"It\'s yours." She slides back under the Heron on her board. Nothing else. The spanner starts again, steady, and does not stop while you are standing there.',
       again: 'The spanner under the Heron, steady.',
-      effects: [{ set: 'dr_card', value: 'kept' }, { set: 'dr_bello', value: 'stays' }, { set: 'dr_bello_settled' }, { decision: { id: 'dr_card', text: 'You kept the card you won at Clover. Nkechi Bello stayed in the Ring.' } }],
+      effects: [{ set: 'dr_card', value: 'kept' }, { set: 'dr_bello', value: 'stays' }, { set: 'dr_bello_settled' }, { decision: { id: 'dr_card', text: 'I kept the card I won at Clover. Nkechi Bello stayed in the Ring.' } }],
       interject: [{ companion: WREN, text: '"Fair," Wren says, later, on the road, in Kessler\'s voice, and then nothing else about it at all.', effects: [A(WREN, -3)] }],
       options: [bye],
     },
     gone: {
       text: 'She goes up the halt with her jacket over her shoulder. At the turnstile the lens looks at her for a long time and goes green, and she stands there a moment longer than she needs to, letting it.',
       again: 'The turnstile, gone green.',
-      effects: [{ set: 'dr_buggy', value: 'heron' }, { decision: { id: 'dr_bello_inside', text: 'Nkechi Bello went in through the gate, and left you the Heron.' } }],
+      effects: [{ set: 'dr_buggy', value: 'heron' }, { decision: { id: 'dr_bello_inside', text: 'Nkechi Bello went in through the gate, and left me the Heron.' } }],
       options: [bye],
     },
     crippled: {
@@ -515,9 +515,9 @@ const emilOptions = (sfx: string): OptionDef[] => [
   { id: `emil.tuneself${sfx}`, text: '(Tune it yourself on his bench.)', if: { all: [HAS_A_BUGGY, { not: { flag: 'dr_tuned' } }, { not: { flag: 'dr_buggy_hurt' } }] }, check: { skill: 'mechanics', dc: 45 }, effects: [{ set: 'dr_tuned' }, { time: 90 }], next: 'tuned_self', fail: 'tune_no', failEffects: [{ time: 60 }] },
   { id: `emil.repair${sfx}`, text: '(Pay for the repairs. 25 Tolls)', if: { all: [{ flag: 'dr_buggy_hurt' }, TOLLS(25)] }, effects: [{ take: 'tolls', count: 25 }, { set: 'dr_buggy_hurt', value: false }, { time: 120 }], next: 'repaired', repeat: true },
   { id: `emil.heron${sfx}`, text: 'Who\'s been at the Heron at night?', if: { all: [FINAL_OPEN, { not: { flag: 'dr_line' } }, { not: { knows: 'dr_coat_seen' } }] }, next: 'heron_who' },
-  { id: `emil.fix${sfx}`, text: '(Pay him to look at the Heron\'s brake line. 20 Tolls)', if: { all: [FINAL_OPEN, { any: [{ knows: 'dr_line_seen' }, { knows: 'dr_coat_seen' }] }, { not: { flag: 'dr_line' } }, TOLLS(20)] }, effects: [{ take: 'tolls', count: 20 }, { set: 'dr_line', value: 'fixed' }, { give: 'k_dr_line' }, { learn: 'dr_line_seen' }, { decision: { id: 'dr_line', text: 'Emil mended the Heron\'s cut brake line before the final, on your money.' } }], next: 'fixed' },
+  { id: `emil.fix${sfx}`, text: '(Pay him to look at the Heron\'s brake line. 20 Tolls)', if: { all: [FINAL_OPEN, { any: [{ knows: 'dr_line_seen' }, { knows: 'dr_coat_seen' }] }, { not: { flag: 'dr_line' } }, TOLLS(20)] }, effects: [{ take: 'tolls', count: 20 }, { set: 'dr_line', value: 'fixed' }, { give: 'k_dr_line' }, { learn: 'dr_line_seen' }, { decision: { id: 'dr_line', text: 'Emil mended the Heron\'s cut brake line before the final, on my money.' } }], next: 'fixed' },
   { id: `emil.sami${sfx}`, text: 'There\'s a boy who chalks towers for the yard. He needs work that isn\'t chalk.', if: { all: [{ knows: 'dr_sami_told' }, { not: { flag: 'dr_sami' } }] }, check: { skill: 'speech', dc: 35, mods: [{ if: { inParty: ASH }, dc: -10, why: 'Ash speaks for the boy' }, { if: { flag: 'dr_beat_bello' }, dc: -5, why: 'you have won at Clover; Emil listens to winners' }] }, next: 'sami_ok', fail: 'sami_no' },
-  { id: `emil.buy${sfx}`, text: '(Buy the Mule. 120 Tolls)', if: { all: [{ flag: 'dr_final' }, { not: { flag: 'dr_buggy' } }, TOLLS(120)] }, effects: [{ take: 'tolls', count: 120 }, { set: 'dr_buggy', value: 'mule' }, { set: 'dr_hired', value: false }, { decision: { id: 'dr_buggy', text: 'You bought Emil\'s Mule.' } }], next: 'bought' },
+  { id: `emil.buy${sfx}`, text: '(Buy the Mule. 120 Tolls)', if: { all: [{ flag: 'dr_final' }, { not: { flag: 'dr_buggy' } }, TOLLS(120)] }, effects: [{ take: 'tolls', count: 120 }, { set: 'dr_buggy', value: 'mule' }, { set: 'dr_hired', value: false }, { decision: { id: 'dr_buggy', text: 'I bought Emil\'s Mule.' } }], next: 'bought' },
   { text: 'Parts.', effects: [{ event: 'barter' }], exit: true, repeat: true },
   bye,
 ];
@@ -544,7 +544,7 @@ export const d_dr_emil: DialogueDef = {
     repaired: { text: 'Two hours, a new door, a roll bar straightened over his knee. "Twenty-five," he says, though you have paid it. "Everybody pays twenty-five once. Some of them pay it every week."', again: '"Everybody pays twenty-five once."', options: [{ text: '(Back.)', next: 'again' }] },
     heron_who: { text: '"The Coat." He doesn\'t look up. "Two nights back, with a lamp, at the Heron, when he thought I was asleep." He looks at his hands. "I am, mostly. Not that night."', effects: [{ learn: 'dr_coat_seen' }, { lead: 'l_dr_coat' }], options: [{ text: '(Back.)', next: 'again' }] },
     fixed: { text: 'He is under the Heron for a quarter of an hour, and comes out with a length of brake line cut most of the way through and tied off with a strip of grey silk. He puts it in your hand. "Crown ribbon," he says. "They tie their invitations with it." He goes back to the bench and does not weld anything for a long time.', again: 'The cut line, the grey silk. Emil not welding.', options: [{ text: '(Back.)', next: 'again' }] },
-    sami_ok: { text: '"A boy." He thinks about it with his whole face. "My hands shake. A boy\'s don\'t." He looks at the Mule. "Send him. Water, a cot in the shed, a tenth of what I make on the Mule. He chalks nothing for anybody."', effects: [{ set: 'dr_sami', value: 'pits' }, { xp: 50 }, { decision: { id: 'dr_sami', text: 'You got Sami work in Emil\'s pits instead of chalking towers for the yard.' } }], interject: [{ companion: ASH, text: '"Thank you," Ash says to the old man, as if it were his own boy. Afterwards, on the road, he says nothing for a mile, and then: "That\'s how it\'s done. Not the sermon. The cot."', effects: [A(ASH, 5)] }], options: [{ text: '(Back.)', next: 'again' }] },
+    sami_ok: { text: '"A boy." He thinks about it with his whole face. "My hands shake. A boy\'s don\'t." He looks at the Mule. "Send him. Water, a cot in the shed, a tenth of what I make on the Mule. He chalks nothing for anybody."', effects: [{ set: 'dr_sami', value: 'pits' }, { xp: 50 }, { decision: { id: 'dr_sami', text: 'I got Sami work in Emil\'s pits instead of chalking towers for the yard.' } }], interject: [{ companion: ASH, text: '"Thank you," Ash says to the old man, as if it were his own boy. Afterwards, on the road, he says nothing for a mile, and then: "That\'s how it\'s done. Not the sermon. The cot."', effects: [A(ASH, 5)] }], options: [{ text: '(Back.)', next: 'again' }] },
     sami_no: { text: '"I\'ve had boys." He doesn\'t look up. "They steal the fuel."', again: '"They steal the fuel," Emil says.', options: [{ text: '(Back.)', next: 'again' }] },
     bought: { text: 'He takes the money and paints, very small, under ONE MORE SEASON on her bonnet: AND ANOTHER. "She\'s yours. She pulls left."', again: '"She pulls left."', options: [{ text: '(Back.)', next: 'again' }] },
   },
@@ -562,7 +562,7 @@ export const d_dr_heron: DialogueDef = {
       passives: [{ skill: 'mechanics', dc: 55, if: LINE_CUT, text: 'The rear brake line has been cut most of the way through and tied off with a strip of grey silk, neatly, by somebody who wanted it to hold until it was asked to stop hard.', effects: [{ learn: 'dr_line_seen' }] }],
       options: [
         { id: 'heron.line', text: '(Look at the brake lines.)', if: { all: [LINE_CUT, { not: { knows: 'dr_line_seen' } }] }, check: { skill: 'mechanics', dc: 40, mods: [{ if: { knows: 'dr_coat_seen' }, dc: -10, why: 'you know somebody was at it at night' }] }, next: 'line_cut', fail: 'line_no' },
-        { id: 'heron.fix', text: '(Mend the cut line yourself.)', if: { all: [LINE_CUT, { knows: 'dr_line_seen' }] }, check: { skill: 'mechanics', dc: 40 }, effects: [{ set: 'dr_line', value: 'fixed' }, { give: 'k_dr_line' }, { time: 60 }, { xp: 60 }, { decision: { id: 'dr_line', text: 'You mended the Heron\'s cut brake line before the final.' } }], next: 'fixed', fail: 'fix_no' },
+        { id: 'heron.fix', text: '(Mend the cut line yourself.)', if: { all: [LINE_CUT, { knows: 'dr_line_seen' }] }, check: { skill: 'mechanics', dc: 40 }, effects: [{ set: 'dr_line', value: 'fixed' }, { give: 'k_dr_line' }, { time: 60 }, { xp: 60 }, { decision: { id: 'dr_line', text: 'I mended the Heron\'s cut brake line before the final.' } }], next: 'fixed', fail: 'fix_no' },
         leave,
       ],
     },
@@ -612,7 +612,7 @@ export const d_dr_haverty: DialogueDef = {
       text: '"I need the book to balance." He doesn\'t lower his voice; nobody on the stands is listening to a man in a good coat. "A hundred and fifty, for the Heron not finishing. You needn\'t touch it. You need only say nothing about anything you see in the pits between now and the flag." He slides a purse half out of his coat, and leaves it there.',
       effects: [{ learn: 'dr_haverty_offer' }],
       options: [
-        { id: 'offer.take', text: '(Take it.)', effects: [{ give: 'tolls', count: 150 }, { set: 'dr_paid' }, { memory: { npc: 'npc_dr_04', tag: 'took_the_book', valence: 20 } }, { decision: { id: 'dr_paid', text: 'You took the Crown\'s bookman\'s money to say nothing about the Heron before the final.' } }], next: 'taken' },
+        { id: 'offer.take', text: '(Take it.)', effects: [{ give: 'tolls', count: 150 }, { set: 'dr_paid' }, { memory: { npc: 'npc_dr_04', tag: 'took_the_book', valence: 20 } }, { decision: { id: 'dr_paid', text: 'I took the Crown\'s bookman\'s money to say nothing about the Heron before the final.' } }], next: 'taken' },
         { id: 'offer.no', text: 'No.', next: 'refused' },
       ],
     },
@@ -630,7 +630,7 @@ export const d_dr_haverty: DialogueDef = {
     refused: { text: '"Then you have seen nothing either way," he says, as pleasantly as before, and the purse goes back into his coat. "It comes to the same, you know. It nearly always does." He writes something in the book.', again: '"It comes to the same," Haverty says.', options: [{ text: '(Back.)', next: 'again' }] },
     card: {
       text: 'He looks at the envelope and his whole face changes, briefly, into somebody\'s who has been let off. "A hundred and fifty." He counts it out of a different purse. "It will go back up the Loop and be given to somebody\'s cook, who will be very grateful, and say so, and be a citizen." He tucks it into his coat. "Thank you. You have saved me a conversation."',
-      effects: [{ take: 'k_dr_card' }, { give: 'tolls', count: 150 }, { set: 'dr_card', value: 'sold' }, { set: 'dr_bello', value: 'stays' }, { set: 'dr_bello_settled' }, { decision: { id: 'dr_card', text: 'You sold the Crown\'s card back to its bookman for a hundred and fifty.' } }],
+      effects: [{ take: 'k_dr_card' }, { give: 'tolls', count: 150 }, { set: 'dr_card', value: 'sold' }, { set: 'dr_bello', value: 'stays' }, { set: 'dr_bello_settled' }, { decision: { id: 'dr_card', text: 'I sold the Crown\'s card back to its bookman for a hundred and fifty.' } }],
       interject: [
         { companion: ODILE, text: '"Above its value to him," Odile says, when you are down off the stands. "He would have paid two hundred. Still. Clean." She does not look at the pits.', effects: [A(ODILE, 3)] },
         { companion: WREN, text: 'Wren looks at the pits, where the Heron is, and then at you, and says nothing about it, then or after.', effects: [A(WREN, -3)] },
@@ -642,7 +642,7 @@ export const d_dr_haverty: DialogueDef = {
 
 // ---------------------------------------------------------------- Leven
 
-const STRIP_FX: Effect[] = [{ set: 'dr_leven', value: 'stripped' }, { set: 'dr_steel_sold' }, { give: 'tolls', count: 30 }, { xp: 120 }, { decision: { id: 'dr_leven_stripped', text: 'You brokered a deal: Leven\'s people stripped their own empty upper floors and sold the steel to the yard. The tower stands, open to the sky.' } }];
+const STRIP_FX: Effect[] = [{ set: 'dr_leven', value: 'stripped' }, { set: 'dr_steel_sold' }, { give: 'tolls', count: 30 }, { xp: 120 }, { decision: { id: 'dr_leven_stripped', text: 'I brokered a deal: Leven\'s people stripped their own empty upper floors and sold the steel to the yard. The tower stands, open to the sky.' } }];
 
 export const d_dr_leven_door: DialogueDef = {
   id: 'd_dr_leven_door', owner: 'narrator',
@@ -841,7 +841,7 @@ export const d_dr_ruben: DialogueDef = {
       text: '"Sixty." He doesn\'t even have to think about it, which tells you how often he has said it. "I wasn\'t going to ask anybody\'s leave. But I\'d rather you were paid than talking."',
       again: '"Sixty," Ruben says. "I wasn\'t going to ask leave."',
       options: [
-        { id: 'price.take', text: '(Take it.)', effects: [{ give: 'tolls', count: 60 }, { set: 'dr_leven', value: 'paid' }, { decision: { id: 'dr_leven_paid', text: 'You took sixty Tolls from Ruben Iturbe to look away from Leven.' } }], next: 'paid' },
+        { id: 'price.take', text: '(Take it.)', effects: [{ give: 'tolls', count: 60 }, { set: 'dr_leven', value: 'paid' }, { decision: { id: 'dr_leven_paid', text: 'I took sixty Tolls from Ruben Iturbe to look away from Leven.' } }], next: 'paid' },
         { id: 'price.no', text: 'No.', next: 'again' },
       ],
     },

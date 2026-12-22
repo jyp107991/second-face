@@ -228,7 +228,7 @@ namespace SecondFace.Game.Play
             for (var i = 0; i < set.Count; i++)
             {
                 var p = at + new Vector3(set[i].X, 0f, set[i].Z);
-                if (walkable != null) { if (NavMesh.SamplePosition(p, out var h, 1.5f, NavMesh.AllAreas)) p.y = h.position.y; }
+                if (walkable != null) { if (NavMesh.SamplePosition(p, out var h, 1.5f, NavMesh.AllAreas)) p = Flat(h.position, p) < PlaceNav.AgentRadius ? h.position : new Vector3(p.x, h.position.y, p.z); }
                 else p.y = marker != null ? at.y : stage.Ground(p, at.y);
                 var body = who[i] == "pc" ? Player(o.Years ?? 0, p, set[i].Yaw) : Person(who[i], p, set[i].Yaw, who.Count > 1);
                 if (body == null) { Debug.LogWarning($"ClosingPages: no body for {who[i]}"); continue; }
@@ -257,6 +257,8 @@ namespace SecondFace.Game.Play
             _making = null;
             Reveal();
         }
+
+        private static float Flat(Vector3 a, Vector3 b) => new Vector2(a.x - b.x, a.z - b.z).magnitude;
 
         /// <summary>The words may be read.</summary>
         private void Uphold()
@@ -586,6 +588,31 @@ namespace SecondFace.Game.Play
             // (one alone stands in more of their place than a crowd does)
             _distance = Mathf.Max(Stand(half), _bodies.Count == 1 ? Nearest + 1f : Nearest);
             _anchor.position = middle;
+            // nor is anybody cut by the picture's edge, whichever way the group is deep, from one end of the drift to the other
+            while (_distance < Furthest + 6f && !(Whole(_yaw - Drift) && Whole(_yaw) && Whole(_yaw + Drift))) _distance += 0.25f;
+        }
+
+        /// <summary>Everyone from their soles to over their heads, and an arm's breadth to each side, inside the part of the screen left
+        /// free, seen from there.</summary>
+        private bool Whole(float yaw)
+        {
+            const float edge = 0.035f;
+            var cam = Walkabout.Stage.Camera;
+            var eye = Eye(yaw, _pitch);
+            var back = Quaternion.Inverse(ConversationCamera.Aim(cam, eye, _anchor.position + Vector3.up * _lift, Frame, Line));
+            var tall = Mathf.Tan(ConversationCamera.FieldOfView * 0.5f * Mathf.Deg2Rad);
+            var wide = tall * (cam != null && cam.aspect > 0f ? cam.aspect : 16f / 9f);
+            var side = Quaternion.Euler(0f, yaw, 0f) * Vector3.right * 0.35f;
+            var near = Quaternion.Euler(0f, yaw, 0f) * Vector3.back * 0.25f;
+            foreach (var (_, b) in _bodies)
+                foreach (var p in new[] { near, Vector3.up * 1.95f, Vector3.up * 1.4f + side, Vector3.up * 1.4f - side })
+                {
+                    var q = back * (b.transform.position + p - eye);
+                    if (q.z <= 0.1f) return false;
+                    float x = 0.5f + 0.5f * q.x / (q.z * wide), y = 0.5f + 0.5f * q.y / (q.z * tall);
+                    if (x < edge * 0.5f || x > Frame - edge * 0.25f || y < edge || y > 1f - edge) return false;
+                }
+            return true;
         }
 
         private Vector3 Eye(float yaw, float pitch) => _anchor.position + Vector3.up * _lift - Quaternion.Euler(pitch, yaw, 0f) * Vector3.forward * _distance;

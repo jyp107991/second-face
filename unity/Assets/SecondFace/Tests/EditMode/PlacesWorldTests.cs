@@ -34,7 +34,7 @@ namespace SecondFace.Tests
 
         /// <summary>Shut on purpose: a locked cage and the man in it. And one seat the map sets on the very tile of a crate (the
         /// map's to put right: whoever sits there stands beside it).</summary>
-        private static readonly HashSet<string> Shut = new() { "overpass spot:cage", "overpass npc:npc_sh_07", "wheel spot:ring_b_sit" };
+        private static readonly HashSet<string> Shut = new() { "overpass spot:cage", "overpass npc:npc_sh_07" };
 
         private static IEnumerable<MapDef> Story() => Registry.Maps.Values.Where(m => !Country.Contains(m.Id)).OrderBy(m => m.Id, StringComparer.Ordinal);
         private static MapDef Map(string id) => Registry.Maps.TryGetValue(id, out var m) ? m : null;

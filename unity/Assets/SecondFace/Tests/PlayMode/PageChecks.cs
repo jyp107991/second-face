@@ -75,18 +75,25 @@ namespace SecondFace.Tests
         }
 
         /// <summary>How well an element's words are told from what is behind them (WCAG's ratio, 1 to 21); -1 when what is behind them is
-        /// not a plain colour (the world, a picture).</summary>
+        /// not a plain colour (the world, a picture), or a question asked over the page covers them.</summary>
         private static float Contrast(VisualElement e)
         {
+            var middle = e.worldBound.center;
+            // (a line more than half under the foot or the head of what scrolls is not being read yet: it is read when it is scrolled to)
+            for (var p = e.hierarchy.parent; p != null; p = p.hierarchy.parent)
+                if (p is ScrollView page && page.contentViewport.Contains(e) && !page.contentViewport.worldBound.Contains(middle)) return -1f;
+            var top = e.panel.Pick(middle);
+            if (top != null && top != e && !top.Contains(e) && !e.Contains(top)) return -1f;
             var layers = new List<Color>();
             var opacity = 1f; var solid = false;
             for (var p = e; p != null; p = p.hierarchy.parent)
             {
+                if (p is Image shown && shown != e && (shown.image != null || shown.sprite != null) && p.worldBound.Contains(middle)) return -1f;
                 var image = p.resolvedStyle.backgroundImage;
                 if (image.texture != null || image.sprite != null || image.renderTexture != null || image.vectorImage != null) return -1f;
                 var c = p.resolvedStyle.backgroundColor;
                 opacity *= p.resolvedStyle.opacity;
-                if (c.a <= 0f) continue;
+                if (c.a <= 0f || !p.worldBound.Contains(middle)) continue;   // (a label may hang below what holds it)
                 layers.Add(c);
                 if (c.a > 0.995f) { solid = true; break; }
             }

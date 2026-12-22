@@ -75,6 +75,7 @@ namespace SecondFace.Tests
         [UnityTest, Timeout(1200000)]
         public IEnumerator TheOpeningPlaysAtHome()
         {
+            using var heard = new StoryErrors();
             Bootstrap boot = null;
             yield return NewGame(b => boot = b, Capture: true);
             var walk = boot.Walkabout;
@@ -179,6 +180,8 @@ namespace SecondFace.Tests
             Assert.That(order, Is.Not.Null, "the turn order is up");
             var units = order.Children().Count(c => c.resolvedStyle.display == DisplayStyle.Flex);
             Assert.That(units, Is.GreaterThanOrEqualTo(3), "the turn order holds the player and the riders");
+            foreach (var p in walk.People.StandingPeople.Where(p => p.Held && p.Def != null))
+                Assert.That(p.gameObject.activeInHierarchy && !p.Inside, Is.True, $"{p.Def.Id} is in the fight, out of doors");
             var bars = ui.Root.Q("combat-bars").Children().Count(c => c.resolvedStyle.display == DisplayStyle.Flex);
             Assert.That(bars, Is.GreaterThanOrEqualTo(1), "health over the heads of those in view (the camera follows one rider)");
             Assert.That(ui.Root.Q<Button>("combat-end_turn"), Is.Not.Null, "the end-turn button");
@@ -204,6 +207,7 @@ namespace SecondFace.Tests
             yield return Wait(0.3f);
             Assert.That(UIService.Instance.Root.Q("combat-hud"), Is.Null, "the fight's HUD is gone after it");
             Assert.That(UIService.Instance.Root.Q("hud-actions").resolvedStyle.display, Is.EqualTo(DisplayStyle.Flex), "the walkabout's buttons are back");
+            heard.None();
         }
     }
 }

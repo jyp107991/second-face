@@ -1330,7 +1330,7 @@ export const openfield: MapDef = {
       to: {
         worldMap: true
       },
-      label: "The track west"
+      label: "The track to Ninebridge"
     },
     {
       x: 63,
@@ -1340,7 +1340,7 @@ export const openfield: MapDef = {
       to: {
         worldMap: true
       },
-      label: "The track east"
+      label: "The track on, to the city"
     }
   ],
   talk: {
@@ -2558,7 +2558,7 @@ export const openfield: MapDef = {
       y: 24,
       w: 6,
       h: 8,
-      text: "Openfield, from the east: a burial ground of cairns under a dead windpump, and past it the green rows the Choir has coaxed out of the glass.",
+      text: "Openfield, from the city side: a burial ground of cairns under a dead windpump, and past it the green rows the Choir has coaxed out of the glass.",
       effects: [
         {
           learn: "seen_openfield"
@@ -2814,13 +2814,13 @@ export const openfield: MapDef = {
                   {
                     all: [
                       {
-                        dead: "npc_ln_r1"
+                        out: "npc_ln_r1"
                       },
                       {
-                        dead: "npc_ln_r2"
+                        out: "npc_ln_r2"
                       },
                       {
-                        dead: "npc_ln_r3"
+                        out: "npc_ln_r3"
                       }
                     ]
                   }
@@ -2834,13 +2834,13 @@ export const openfield: MapDef = {
                   {
                     all: [
                       {
-                        dead: "npc_ln_w1"
+                        out: "npc_ln_w1"
                       },
                       {
-                        dead: "npc_ln_w2"
+                        out: "npc_ln_w2"
                       },
                       {
-                        dead: "npc_ln_w3"
+                        out: "npc_ln_w3"
                       }
                     ]
                   }

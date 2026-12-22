@@ -3,7 +3,7 @@ import type { Cond, Effect } from '../../engine/world/logic';
 import { A, ASH, IN, ILYA, KES, NINE, ODILE, TAMSIN, TOLLS, WREN, bye, leave } from './nw_river';
 
 /**
- * Number Four (B5c): the free pit on the Teeth's south face. Taken on the Path (`q_tm_path`: the runaways the Clean take at
+ * Number Four (B5c): the free pit on the Teeth's south face. Taken on the Path (`q_tm_path`: the runaways the greys take at
  * the switchback below the col, the family the Shift sends over, the winchwoman's arrangement and its four ends), The Digger
  * (`q_tm_digger`: the machine in the old level), the face and the trap lines (activities), the bunkhouse, the bucket line,
  * the old drift. Story notes: story/B5c_NOTES_SECRET.md.
@@ -15,7 +15,7 @@ import { A, ASH, IN, ILYA, KES, NINE, ODILE, TAMSIN, TOLLS, WREN, bye, leave } f
 export const RUNNING: Cond = { not: { any: [{ flag: 'tm_four', eq: 'exposed' }, { flag: 'tm_four', eq: 'ended' }, { flag: 'tm_four', eq: 'fought' }] } };
 const SETTLED: Cond = { flag: 'tm_four' };
 const OPEN: Cond = { not: SETTLED };
-/** The player knows somebody at Four tells the Clean, and that it is the boss. */
+/** The player knows somebody at Four tells the greys, and that it is the boss. */
 const KNOWS_BOSS: Cond = { any: [{ knows: 'tm_radio_known' }, { knows: 'tm_arrangement_known' }] };
 const PARTS: Cond = { knows: 'tm_parts_known' };
 const CARD: Cond = { item: 'k_tm_requests' };
@@ -45,10 +45,10 @@ export const FOUR_KEPT: Effect[] = FOUR('kept', 'I kept Ragna Holm\'s secret for
   { give: 'tolls', count: 120 }, { set: 'tm_next_season' }, { xp: 40 },
   A(KES, -20), A(WREN, -20), A(ASH, -15), A(TAMSIN, -10), A(ILYA, -5),
 ]);
-export const FOUR_FOUGHT: Effect[] = FOUR('fought', 'I fought the Clean at the switchback below the col. The Concern ended its arrangement with Number Four itself, the next morning, by stopping the money.', [
+export const FOUR_FOUGHT: Effect[] = FOUR('fought', 'I fought the greys at the switchback below the col. The Concern ended its arrangement with Number Four itself, the next morning, by stopping the money.', [
   { set: 'tm_clean_fight' }, { set: 'tm_clean_fought' }, { set: 'tm_price_cut' }, { set: 'tm_marked' }, { rep: { faction: 'concern', respect: -15, fear: 5 } }, { xp: 120 },
   A(ILYA, 3), A(ASH, -3),
-  { news: { tag: 'tm_clean_fought', text: 'the Concern\'s Clean were shot on the col above Number Four', valence: 2, size: 6, at: 'number_four' } },
+  { news: { tag: 'tm_clean_fought', text: 'the Concern\'s greys were shot on the col above Number Four', valence: 2, size: 6, at: 'number_four' } },
   { event: 'combat' },
 ]);
 
@@ -59,8 +59,8 @@ const FAMILY_PATH: Effect[] = FAMILY('path', [{ time: 90 }, { xp: 80 }, A(ASH, 3
 const FAMILY_ADIT: Effect[] = FAMILY('adit', [{ time: 150 }, { xp: 100 }, A(ASH, 3), A(WREN, 3)]);
 const FAMILY_TAKEN: Effect[] = FAMILY('taken', [
   { xp: 20 }, A(KES, -10), A(WREN, -10), A(ASH, -10), A(TAMSIN, -10),
-  { decision: { id: 'tm_chinwe_taken', text: 'I stood aside on the switchback, and the Clean took Chinwe Nnadi up the col. I brought her boy down to Number Four alone.' } },
-  { news: { tag: 'tm_chinwe_taken', text: 'another runaway was taken by the Clean on the col above Number Four', valence: -4, size: 4, at: 'number_four' } },
+  { decision: { id: 'tm_chinwe_taken', text: 'I stood aside on the switchback, and the greys took Chinwe Nnadi up the col. I brought her boy down to Number Four alone.' } },
+  { news: { tag: 'tm_chinwe_taken', text: 'another runaway was taken by the greys on the col above Number Four', valence: -4, size: 4, at: 'number_four' } },
 ]);
 const FAMILY_ESCORTED: Effect[] = [{ set: 'tm_family_in', value: 'escorted' }, ...FOUR_FOUGHT];
 
@@ -269,18 +269,18 @@ export const d_tm_ragna: DialogueDef = {
         { id: 'ragna.board2', text: 'The names under the line on the board.', if: { not: { seen: 'ragna.board' } }, next: 'board' },
         { id: 'ragna.bucket', text: 'Can I ride the bucket line down?', if: { not: { flag: 'tm_bucket_leave' } }, effects: [{ set: 'tm_bucket_leave' }], next: 'bucket' },
         { id: 'ragna.set', text: 'Every dawn you talk into that set.', if: { all: [OPEN, { not: KNOWS_BOSS }, { not: { seen: 'ragna.set' } }] }, next: 'set' },
-        { id: 'ragna.confront', text: 'You tell the Clean who\'s coming over the col.', if: { all: [OPEN, KNOWS_BOSS, RAGNA_HERE] }, next: 'confess' },
+        { id: 'ragna.confront', text: 'You tell the greys who\'s coming over the col.', if: { all: [OPEN, KNOWS_BOSS, RAGNA_HERE] }, next: 'confess' },
         bye,
       ],
     },
     four: {
-      text: '"Fifteen winters ago I walked twelve people out of the Skirts over the col in the snow, because the Window had written us all over the line." She eases a lever. "We found this. Dead seventy years. We pumped the top level by hand. We got the engine turning on the stream. We smelt tin in a furnace Gaspard built out of the clay in the stream bed." She nods at the board through the wall. "Sixty now. No paper. No scrip. No Window. Nobody\'s arm switched off for a missed shift." For a moment she looks proud, and then only tired.',
+      text: '"Fifteen winters ago I walked twelve people out of the Skirts over the col in the snow, because the pay office had written us all over the line." She eases a lever. "We found this. Dead seventy years. We pumped the top level by hand. We got the engine turning on the stream. We smelt tin in a furnace Gaspard built out of the clay in the stream bed." She nods at the board through the wall. "Sixty now. No paper. No scrip. No pay office. Nobody\'s arm switched off for a missed shift." For a moment she looks proud, and then only tired.',
       again: '"Sixty now. No paper."',
       effects: [{ learn: 'tm_four_history' }],
       options: [{ text: 'Something else.', next: 'again' }],
     },
     board: {
-      text: '"Three this year." She says it to the drum. "The Clean sit on the switchback some nights and take whoever comes down. We bury what they leave, which is nothing." She looks at you, and away. "I count the tags every night. Sixty. Sixty. Sixty. One night it\'ll be fifty-nine and it\'ll be one of mine, from inside, and I\'ll know I didn\'t count right." It is a strange thing to say, and she hears herself say it, and says nothing else.',
+      text: '"Three this year." She says it to the drum. "The greys sit on the switchback some nights and take whoever comes down. We bury what they leave, which is nothing." She looks at you, and away. "I count the tags every night. Sixty. Sixty. Sixty. One night it\'ll be fifty-nine and it\'ll be one of mine, from inside, and I\'ll know I didn\'t count right." It is a strange thing to say, and she hears herself say it, and says nothing else.',
       again: '"I count the tags every night."',
       effects: [{ lead: 'l_tm_taken' }],
       passives: [{ attr: 'senses', dc: 7, text: 'Her eyes go, when she says the switchback, to the field set on the bench. Only for a moment.', effects: [{ learn: 'tm_ragna_glance' }] }],
@@ -289,11 +289,11 @@ export const d_tm_ragna: DialogueDef = {
     bucket: { text: '"Anybody goes down the bucket line. It\'s up you ring for." She jerks her head at the station. "Tell the guild\'s man at the bottom Ragna says you\'re clean. He\'ll not ask you for paper."', again: '"It\'s up you ring for."', options: [{ text: 'Something else.', next: 'again' }] },
     set: { text: '"Weather." She says it at once. "Snow on the col, wind on the ridge. There are trappers out on the mountain who\'d be dead without it." She puts her hand flat on the bench beside the set, not on the log under it. "Four\'s the only set on this side of the Teeth that still speaks. I keep it speaking."', again: '"Weather."', options: [{ text: 'Something else.', next: 'again' }] },
     confess: {
-      text: 'For a long time she only winds. Then she sets the brake, and the drum stops, and the cage hangs in the shaft wherever it is. "The first winter," she says, "they came up the path for the twelve of us. Forty of them in white. I went down to the switchback alone with a rag on a stick, and a man in a clean coat was there with them who knew my name. He said a way over the col was cheaper than a Window on fire. He said the Concern would let Four stand and buy our tin through the guild, at a good price. He said that now and again the Concern would want somebody back, somebody who came over, and I would say so on the set, and nobody would come up the path for the rest." She looks at you straight. "One a season. Never more. Fifteen winters. Sixty people. You tell me the sum comes out different."',
+      text: 'For a long time she only winds. Then she sets the brake, and the drum stops, and the cage hangs in the shaft wherever it is. "The first winter," she says, "they came up the path for the twelve of us. Forty of them in white. I went down to the switchback alone with a rag on a stick, and a man in a clean coat was there with them who knew my name. He said a way over the col was cheaper than a pay office on fire. He said the Concern would let Four stand and buy our tin through the guild, at a good price. He said that now and again the Concern would want somebody back, somebody who came over, and I would say so on the set, and nobody would come up the path for the rest." She looks at you straight. "One a season. Never more. Fifteen winters. Sixty people. You tell me the sum comes out different."',
       again: '"One a season. Never more."',
       effects: [{ learn: 'tm_arrangement_known' }, { learn: 'tm_ragna_told' }, { lead: 'l_tm_radio' }, { quest: 'q_tm_path', start: true }],
       interject: [
-        { companion: KES, text: 'Kes has gone very still. "Somebody back," she says. "You thought they went back to the Window? To their paper?" She laughs, and it is not a laugh. "Nobody goes back to their paper."' },
+        { companion: KES, text: 'Kes has gone very still. "Somebody back," she says. "You thought they went back to the pay office? To their paper?" She laughs, and it is not a laugh. "Nobody goes back to their paper."' },
         { companion: ODILE, text: '"It does come out the same," Odile says quietly. "That is the trouble with it, my dear. It always does."' },
       ],
       options: [
@@ -340,7 +340,7 @@ export const d_tm_desmond: DialogueDef = {
   nodes: {
     intro: {
       text: [
-        { if: { any: [{ flag: 'hs_shift', eq: 'revolt' }, { flag: 'hs_gate_shut' }] }, text: 'A broad man in a quilted jacket with the Shift\'s lamp-mark stitched on the shoulder, watching the col. "Achebe. The Shift\'s." He does not offer a hand. "Since the cable house went up the Clean are doubled on the gate and doubled on the col. Cascade\'s burned out to the third terrace. People come over every night they can stand." He looks at the path. "Not many of them get down it."' },
+        { if: { any: [{ flag: 'hs_shift', eq: 'revolt' }, { flag: 'hs_gate_shut' }] }, text: 'A broad man in a quilted jacket with the Shift\'s lamp-mark stitched on the shoulder, watching the col. "Achebe. The Shift\'s." He does not offer a hand. "Since the cable house went up the greys are doubled on the gate and doubled on the col. Cascade\'s burned out to the third terrace. People come over every night they can stand." He looks at the path. "Not many of them get down it."' },
         { if: { flag: 'ks_maren', eq: 'hanged' }, text: 'A broad man in a quilted jacket with the Shift\'s lamp-mark stitched on the shoulder and a strip of black cloth sewn over it. "Achebe. The Shift\'s. What\'s left of it." He watches the col. "They hanged Maren at Footgate. You\'ll have heard. What\'s left of the Shift comes over the mountain to here, when it can. When the path lets it."' },
         { if: { flag: 'hs_shift', eq: 'won' }, text: 'A broad man in a quilted jacket with the Shift\'s lamp-mark stitched on the shoulder. "Achebe. The Shift\'s." He almost smiles. "Maren won. You\'ll have heard. Lamps down again, a steward\'s stop." The smile goes. "There\'s still paper the win didn\'t touch. People still come over the col with it. Some of them get down."' },
         { text: 'A broad man in a quilted jacket with the Shift\'s lamp-mark stitched on the shoulder, watching the path down from the col. "Achebe. The Shift\'s runner here." He does not offer a hand. "The Shift\'s out. No lamps down. The ones the strike can\'t feed, I bring over the col to Four." He looks at the path. "Bring. Lately I just wait."' },
@@ -364,19 +364,19 @@ export const d_tm_desmond: DialogueDef = {
       options: [
         { id: 'desmond.taken2', text: 'The names on the board.', if: { not: { seen: 'desmond.taken' } }, next: 'taken' },
         { id: 'desmond.family2', text: 'Who are you waiting for?', if: { all: [{ not: { seen: 'desmond.family' } }, { not: FAMILY_IN }] }, next: 'family' },
-        { id: 'desmond.word', text: 'If I make the one who\'s been telling the Clean stop, will you stand by them?', if: { all: [KNOWS_BOSS, OPEN, { not: { knows: 'tm_desmond_word' } }] }, next: 'word' },
+        { id: 'desmond.word', text: 'If I make the one who\'s been telling the greys stop, will you stand by them?', if: { all: [KNOWS_BOSS, OPEN, { not: { knows: 'tm_desmond_word' } }] }, next: 'word' },
         bye,
       ],
     },
     taken: {
-      text: '"Kowalczyk, the lathe hand. Pira, who had a cough. Abasi, from Nursery." He rubs his face. "All three cut clean by Tova, all three down the path at night with me ahead of them, and all three times the Clean were sitting on the switchback like they\'d had a letter. I walked into them myself the last time. They let me go. They didn\'t want me." He says it as if that were the worst of it.',
+      text: '"Kowalczyk, the lathe hand. Pira, who had a cough. Abasi, from Nursery." He rubs his face. "All three cut clean by Tova, all three down the path at night with me ahead of them, and all three times the greys were sitting on the switchback like they\'d had a letter. I walked into them myself the last time. They let me go. They didn\'t want me." He says it as if that were the worst of it.',
       again: '"They didn\'t want me."',
       effects: [{ lead: 'l_tm_taken' }, { learn: 'tm_desmond_taken' }],
-      interject: [{ companion: KES, text: '"Abasi," Kes says. "From Nursery. He sold lamp oil by the cup and gave short measure to the Clean." She almost smiles, and doesn\'t. She walks away from both of you and stands by the board.' }],
+      interject: [{ companion: KES, text: '"Abasi," Kes says. "From Nursery. He sold lamp oil by the cup and gave short measure to the greys." She almost smiles, and doesn\'t. She walks away from both of you and stands by the board.' }],
       options: [{ text: 'Something else.', next: 'again' }],
     },
     family: {
-      text: '"A woman and her boy. Chinwe Nnadi. The Window wrote her over the line and she went to the Weighhouse to be weighed and came out and ran." He looks up the path. "The Shift\'s sending her over the col. She\'ll be in the hut on the saddle by night, and she won\'t come down to anyone but me, and I can\'t bring her: the Clean know my face, and they know the path. I need somebody they don\'t know." He looks at you. "Nobody\'s come down alive this year."',
+      text: '"A woman and her boy. Chinwe Nnadi. The pay office wrote her over the line and she went to the Weighhouse to be weighed and came out and ran." He looks up the path. "The Shift\'s sending her over the col. She\'ll be in the hut on the saddle by night, and she won\'t come down to anyone but me, and I can\'t bring her: the greys know my face, and they know the path. I need somebody they don\'t know." He looks at you. "Nobody\'s come down alive this year."',
       again: '"Nobody\'s come down alive this year."',
       options: [
         { id: 'desmond.family.yes', text: 'I\'ll bring them down.', effects: [{ set: 'tm_family_due' }, { set: 'tm_desmond_asked' }, A(ASH, 2)], next: 'yes' },
@@ -416,8 +416,8 @@ export const d_tm_tova: DialogueDef = {
       ],
     },
     taken: {
-      text: '"I cut all three." No hesitation. "Kowalczyk\'s arm. Abasi\'s port. Pira had a cough lattice, cheap, in his chest. I cut it out and he coughed better for a week." She puts the stone down. "Nothing in any of them could have said where they were. I keep what I take out in that jar so I can count it." She does not look at the jar. "Whatever told the Clean, it wasn\'t in them."',
-      again: '"Whatever told the Clean, it wasn\'t in them."',
+      text: '"I cut all three." No hesitation. "Kowalczyk\'s arm. Abasi\'s port. Pira had a cough lattice, cheap, in his chest. I cut it out and he coughed better for a week." She puts the stone down. "Nothing in any of them could have said where they were. I keep what I take out in that jar so I can count it." She does not look at the jar. "Whatever told the greys, it wasn\'t in them."',
+      again: '"Whatever told the greys, it wasn\'t in them."',
       effects: [{ lead: 'l_tm_cut' }],
       options: [{ text: 'Something else.', next: 'again' }],
     },
@@ -522,14 +522,14 @@ export const d_tm_sachiko: DialogueDef = {
       ],
     },
     col: {
-      text: '"Better than anyone." She works the pelt. "The morning before they took Pira, I was on the col line at first light. The Clean were already on the switchback. Two of them, no lamp, sitting, the way you sit when you\'ve been told to be somewhere and you\'re early." She looks up. "They weren\'t hunting. Hunters move. They were waiting for an hour somebody had given them."',
+      text: '"Better than anyone." She works the pelt. "The morning before they took Pira, I was on the col line at first light. The greys were already on the switchback. Two of them, no lamp, sitting, the way you sit when you\'ve been told to be somewhere and you\'re early." She looks up. "They weren\'t hunting. Hunters move. They were waiting for an hour somebody had given them."',
       again: '"Waiting for an hour somebody had given them."',
       effects: [{ lead: 'l_tm_waiting' }],
       options: [{ text: 'Something else.', next: 'again' }],
     },
     adit: {
-      text: 'She stops working the pelt. "There\'s the old drift. The pre-war men drove an adit up from the old level to the col, to air the workings. It comes out in the rock behind the hut, under a slab." She goes back to the pelt. "Ninety years old. Wet. Dark as a pocket. I use it when the snow\'s bad on the path." A pause. "The Clean don\'t know it. Nobody comes down it but me."',
-      again: '"The Clean don\'t know it."',
+      text: 'She stops working the pelt. "There\'s the old drift. The pre-war men drove an adit up from the old level to the col, to air the workings. It comes out in the rock behind the hut, under a slab." She goes back to the pelt. "Ninety years old. Wet. Dark as a pocket. I use it when the snow\'s bad on the path." A pause. "The greys don\'t know it. Nobody comes down it but me."',
+      again: '"The greys don\'t know it."',
       effects: [{ learn: 'tm_adit_known' }],
       interject: [{ companion: WREN, text: '"A back door," Wren says. "There\'s always a back door." She looks at Sachiko with something like respect. "You don\'t tell people about yours."' }],
       options: [{ text: 'Something else.', next: 'again' }],
@@ -547,7 +547,7 @@ export const d_tm_set: DialogueDef = {
     day: {
       text: 'The field set on the winding house bench: a pre-war military radio in a steel case, its handset on a hook, a crank for its battery, and under the operator\'s hand a log book. Ragna works the levers a yard away and keeps one eye on you while you look.',
       again: 'The set, and Ragna\'s eye on you.',
-      interject: [{ companion: KES, if: { not: { lead: 'l_tm_radio' } }, text: 'Kes leans close to the set\'s dial and listens to the hiss with her head on one side. "That\'s not a weather net," she says, low, so only you hear. "That\'s the Clean\'s band. I\'d know it in my sleep. I do know it in my sleep." Ragna\'s hands go still on the levers, and then go on.', effects: [{ lead: 'l_tm_radio' }, A(KES, 2)] }],
+      interject: [{ companion: KES, if: { not: { lead: 'l_tm_radio' } }, text: 'Kes leans close to the set\'s dial and listens to the hiss with her head on one side. "That\'s not a weather net," she says, low, so only you hear. "That\'s the greys\' band. I\'d know it in my sleep. I do know it in my sleep." Ragna\'s hands go still on the levers, and then go on.', effects: [{ lead: 'l_tm_radio' }, A(KES, 2)] }],
       options: [
         { id: 'set.tune', text: '(Look at where it\'s tuned.)', if: { not: { lead: 'l_tm_radio' } }, check: { skill: 'science', dc: 40 }, effects: [{ lead: 'l_tm_radio' }], next: 'tuned', fail: 'hiss' },
         { id: 'set.log', text: '(Read the log over her hand.)', if: { not: { lead: 'l_tm_radio' } }, check: { attr: 'senses', dc: 7 }, effects: [{ lead: 'l_tm_radio' }], next: 'log', fail: 'hiss' },
@@ -562,7 +562,7 @@ export const d_tm_set: DialogueDef = {
         leave,
       ],
     },
-    tuned: { text: 'Not a weather band. The dial has a scratch on it at a point well off the trappers\' net, and the needle sits on the scratch. A Concern frequency: you have seen the same number painted on the Clean\'s posts at Footgate.', again: 'The dial on its scratch.', options: [leave] },
+    tuned: { text: 'Not a weather band. The dial has a scratch on it at a point well off the trappers\' net, and the needle sits on the scratch. A Concern frequency: you have seen the same number painted on the greys\' posts at Footgate.', again: 'The dial on its scratch.', options: [leave] },
     log: { text: 'The log, in a winchwoman\'s square hand, a line every dawn for fifteen years: FOUR — CLEAR — SNOW ON THE COL. FOUR — CLEAR — WIND ON THE RIDGE. And on three mornings this year, and on one morning a season every year back to the first page, a different line: FOUR — CLEAR — VISITORS.', again: 'FOUR — CLEAR — VISITORS.', options: [leave] },
     hiss: { text: 'A steel box, a dial, a hiss. You learn nothing from it except that Ragna has stopped working the levers to watch you.', again: 'The hiss, and Ragna watching.', options: [leave] },
     woke: { text: 'A board creaks. Ragna is up on one elbow, looking at you across the stove in the dark. "Looking for something?" she says. Not loudly. You say no. She lies down again, and does not turn her face back to the wall.', again: '"Looking for something?"', options: [leave] },
@@ -588,7 +588,7 @@ export const d_tm_col: DialogueDef = {
   nodes: {
     look: {
       text: [
-        { if: { any: [{ flag: 'hs_car_down' }, { flag: 'hs_gate_shut' }] }, text: 'A cairn on the saddle with a pole in it. North, down the far slope, the Skirts in their smoke, and you can see from here the black stump where the cable house stood at Footgate and the funicular\'s line going up the rim with no car on it. The Clean\'s lamps are doubled at the gate. South, below you, Four\'s lamps in their bowl.' },
+        { if: { any: [{ flag: 'hs_car_down' }, { flag: 'hs_gate_shut' }] }, text: 'A cairn on the saddle with a pole in it. North, down the far slope, the Skirts in their smoke, and you can see from here the black stump where the cable house stood at Footgate and the funicular\'s line going up the rim with no car on it. The greys\' lamps are doubled at the gate. South, below you, Four\'s lamps in their bowl.' },
         { if: { flag: 'ks_maren', eq: 'hanged' }, text: 'A cairn on the saddle with a pole in it. North, down the far slope, the Skirts in their smoke, and at Footgate the post where they hanged the Shift\'s woman, with something still on it that the crows have not finished. South, below you, Four\'s lamps in their bowl.' },
         { text: 'A cairn on the saddle with a pole in it, and the wind trying to take the pole. North, down the far slope, the Skirts lie in their smoke at the foot of Halcyon\'s caldera, the funicular\'s line going up the rim, the gardens glowing over it. South, below you, the path drops through the rock to Number Four\'s lamps in their bowl.' },
       ],
@@ -658,7 +658,7 @@ export const d_tm_family: DialogueDef = {
         { id: 'family.down', text: '(Down to the lamps.)', if: { not: CLEAN_ON_PATH }, effects: FAMILY_PATH, exit: true },
       ],
     },
-    back: { speaker: 'narrator', text: 'You back up the path with the woman and the boy behind you, and the Clean do not follow. They sit down again under the overhang, and hood their lamp, and wait. They can wait longer than you can.', again: 'The Clean, sitting down again.', options: [{ text: '(Leave it for now.)', exit: true }] },
+    back: { speaker: 'narrator', text: 'You back up the path with the woman and the boy behind you, and the greys do not follow. They sit down again under the overhang, and hood their lamp, and wait. They can wait longer than you can.', again: 'The greys, sitting down again.', options: [{ text: '(Leave it for now.)', exit: true }] },
     taken: {
       speaker: 'narrator',
       text: 'You step aside. Chinwe looks at you once, and then she kneels in the snow and holds the boy\'s face in her hands and says something to him in a language you do not have, and stands up and walks to them. They put a cord on her wrists and go up the path toward the col, and she does not look back, and the boy does not make a sound. You bring him down to the lamps alone.',
@@ -681,7 +681,7 @@ export const d_tm_clean: DialogueDef = {
   start: [{ node: 'stop' }],
   nodes: {
     stop: {
-      text: 'Two of the Clean under the overhang at the switchback, white capes over grey, carbines across their chests, sitting on their packs. One stands up as you come down. "Concern business," he says, pleasantly enough. "Go on down. We\'re not here for you."',
+      text: 'Two of the greys under the overhang at the switchback, white capes over grey, carbines across their chests, sitting on their packs. One stands up as you come down. "Concern business," he says, pleasantly enough. "Go on down. We\'re not here for you."',
       again: '"We\'re not here for you."',
       effects: [{ lead: 'l_tm_waiting' }, { learn: 'tm_clean_seen' }],
       options: [
@@ -700,7 +700,7 @@ export const d_tm_chinwe: DialogueDef = {
   nodes: {
     intro: {
       text: [
-        { if: { flag: 'hs_parts', eq: 'exposed' }, text: 'Chinwe on a cot in the bunkhouse with the boy asleep across her knees. "The crowd shut the Weighhouse," she says. "You\'ll have heard. They nailed its door. And the Window wrote my paper over the line anyway, and there\'s a new door at the Clinic\'s freight." She strokes the boy\'s hair. "There\'s always a door."' },
+        { if: { flag: 'hs_parts', eq: 'exposed' }, text: 'Chinwe on a cot in the bunkhouse with the boy asleep across her knees. "The crowd shut the Weighhouse," she says. "You\'ll have heard. They nailed its door. And the pay office wrote my paper over the line anyway, and there\'s a new door at the Clinic\'s freight." She strokes the boy\'s hair. "There\'s always a door."' },
         { text: 'Chinwe on a cot in the bunkhouse with the boy asleep across her knees. "They weighed me," she says, as if continuing a conversation you were not part of. "At the Weighhouse. On a scale, like flour. A doctor wrote on a card. Then she said there was a service I could do that would clear my paper and feed him." She looks at the boy. "I ran that night."' },
       ],
       again: 'Chinwe, the boy asleep on her knees.',

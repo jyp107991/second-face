@@ -218,7 +218,7 @@ const GIVEN: Laid[] = [
     id: 'soto.tenure', faction: 'concern', rank: 'tenure',
     when: ALL(NEXT('concern', 'tenure', 'contract'), F('hc_offer', 'accepted')),
     ask: 'A seat in waiting. What is it while it waits?',
-    says: '"Tenure." She has the paper ready, which tells you how long she has had it ready. "No term, no renewal. The Clean answer to you as they answer to me, the Chair\'s door is not locked to you, and nor is anybody\'s pass, if you ask me for it. In the Skirts they will spit when you go by. I would, if I were them."',
+    says: '"Tenure." She has the paper ready, which tells you how long she has had it ready. "No term, no renewal. The greys answer to you as they answer to me, the Chair\'s door is not locked to you, and nor is anybody\'s pass, if you ask me for it. In the Skirts they will spit when you go by. I would, if I were them."',
     take: '(Sign.)',
     then: 'She reads your name upside down as you write it, and puts the cap back on her own pen. "Colleague," she says, and does not seem to like how easily it comes.',
   }),
@@ -278,7 +278,7 @@ const rides = (tree: string, node: string, from: string, says: string): Laid => 
 
 const TICKET: Effect[] = [
   { give: 'k_pass_stamped' }, { set: 'th_admitted' }, { set: 'th_passed' },
-  { decision: { id: 'th_ticket', text: 'You passed Tollhouse 9 on a guild ticket.' } }, { xp: 60 },
+  { decision: { id: 'th_ticket', text: 'I passed Tollhouse 9 on a guild ticket.' } }, { xp: 60 },
 ];
 
 const OPENED: Laid[] = [
@@ -286,7 +286,7 @@ const OPENED: Laid[] = [
   {
     at: { d_th_gate: ['intro', 'night'] },
     options: [{ id: 'gate.ticket', text: '(Show the guild\'s ticket.)', if: { access: 'toll_gate' }, effects: TICKET, next: 'ticket_ok' }],
-    nodes: { ticket_ok: { text: '"Guild." She turns the ticket over, because she turns everything over, and the stamp comes down without a word about twenty Tolls. The highway runs on east.', options: [{ text: '(Go through.)', exit: true }] } },
+    nodes: { ticket_ok: { text: '"Guild." She turns the ticket over, because she turns everything over, and the stamp comes down without a word about twenty Tolls. The highway runs on.', options: [{ text: '(Go through.)', exit: true }] } },
   },
   { at: { d_of_petra: ['again'] }, options: [REST('petra.bed', '(Sleep in the halls. Rest, mend, write.)', { access: 'openfield_halls' })] },
   healed({ d_sh_calla: ['menu'] }, 'calla.rite', ALL({ ability: 'sky_rite' }, F('calla_healed_today')), 'Again, Sister. All of us.',

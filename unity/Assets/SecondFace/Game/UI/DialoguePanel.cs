@@ -29,8 +29,9 @@ namespace SecondFace.Game.UI
         private readonly Func<string, string> _nameOf;
         private readonly Func<string, Texture> _portraitOf;
         private ScrollView _scroll;
-        private VisualElement _log, _passives, _options, _face;
+        private VisualElement _log, _passives, _options, _head, _face;
         private Label _speaker, _line, _initial;
+        private VisualElement _below;
         private string _full = "";
         private float _shown;
         private IVisualElementScheduledItem _reveal;
@@ -66,6 +67,8 @@ namespace SecondFace.Game.UI
         private bool _held;
 
         public NodeView View => _view;
+        /// <summary>The conversation's id in the content.</summary>
+        public string Tree => _runner.Def.Id;
         /// <summary>Whether an answer on the page asks for a skill or an attribute.</summary>
         public bool Checks => _view != null && _view.Options.Exists(o => o.CheckLabel != null);
         /// <summary>The line is still being written out.</summary>
@@ -73,6 +76,8 @@ namespace SecondFace.Game.UI
         public VisualElement Options => _options;
         public VisualElement Log => _log;
         public Label Line => _line;
+        /// <summary>A thing speaks (a sign, a hatch): its name without a face.</summary>
+        public bool Thing { get; set; }
         public ScrollView Scroll => _scroll;
 
         protected internal override VisualElement Build()
@@ -89,7 +94,7 @@ namespace SecondFace.Game.UI
             safe.AddToClassList(UIService.SafeNoLeftClass);
             page.Add(safe);
 
-            var head = new VisualElement();
+            var head = _head = new VisualElement();
             head.AddToClassList("sf-dialogue__head");
             _face = new VisualElement { pickingMode = PickingMode.Ignore };
             _face.AddToClassList("sf-dialogue__face");
@@ -109,7 +114,14 @@ namespace SecondFace.Game.UI
                 touchScrollBehavior = ScrollView.TouchScrollBehavior.Clamped,
             };
             _scroll.AddToClassList("sf-dialogue__scroll");
-            safe.Add(_scroll);
+            var body = new VisualElement();
+            body.AddToClassList("sf-dialogue__body");
+            body.Add(_scroll);
+            body.Add(_below = Below(page));
+            safe.Add(body);
+            _scroll.verticalScroller.valueChanged += _ => LookBelow();
+            _scroll.contentContainer.RegisterCallback<GeometryChangedEvent>(_ => LookBelow());
+            _scroll.contentViewport.RegisterCallback<GeometryChangedEvent>(_ => LookBelow());
             _log = new VisualElement { name = "dialogue-log" };
             _log.AddToClassList("sf-dialogue__log");
             _scroll.Add(_log);
@@ -156,6 +168,9 @@ namespace SecondFace.Game.UI
             var face = _portraitOf(speaker);
             _initial.text = string.IsNullOrEmpty(name) ? "" : name.Substring(0, 1).ToUpperInvariant();
             _initial.style.display = face == null ? DisplayStyle.Flex : DisplayStyle.None;
+            // (nobody speaks: no empty frame over the words)
+            _head.style.display = face == null && string.IsNullOrEmpty(name) ? DisplayStyle.None : DisplayStyle.Flex;
+            _face.style.display = Thing ? DisplayStyle.None : DisplayStyle.Flex;
             _face.style.backgroundImage = face switch
             {
                 RenderTexture rt => new StyleBackground(Background.FromRenderTexture(rt)),
@@ -296,6 +311,58 @@ namespace SecondFace.Game.UI
             Append("— " + o.Text, "sf-dialogue__logged-choice");
             _runner.Choose(optionId);
             Present();
+        }
+
+        // ---- what is still below the foot of the page --------------------------------------------------------------------------------
+
+        /// <summary>Something on the page is below its foot (an answer the player would not know of): the arrow shows.</summary>
+        public bool More => _below != null && _below.style.display == DisplayStyle.Flex;
+        /// <summary>The arrow at the page's foot (a tap turns the page on by most of its height).</summary>
+        public VisualElement MoreButton => _below?.Q<Button>("dialogue-more");
+
+        /// <summary>The page's foot while it goes on below: the paper closing over the last line, and an arrow.</summary>
+        private VisualElement Below(VisualElement page)
+        {
+            var foot = new VisualElement { name = "dialogue-below", pickingMode = PickingMode.Ignore };
+            foot.AddToClassList("sf-dialogue__below");
+            foot.generateVisualContent += c =>
+            {
+                var r = foot.contentRect;
+                if (r.width <= 0 || r.height <= 0) return;
+                Color paper = page.resolvedStyle.backgroundColor, clear = paper;
+                clear.a = 0f;
+                var m = c.Allocate(6, 12);
+                var mid = r.height * 0.6f;
+                m.SetAllVertices(new[]
+                {
+                    new Vertex { position = new Vector3(0, 0, Vertex.nearZ), tint = clear }, new Vertex { position = new Vector3(r.width, 0, Vertex.nearZ), tint = clear },
+                    new Vertex { position = new Vector3(0, mid, Vertex.nearZ), tint = paper }, new Vertex { position = new Vector3(r.width, mid, Vertex.nearZ), tint = paper },
+                    new Vertex { position = new Vector3(0, r.height, Vertex.nearZ), tint = paper }, new Vertex { position = new Vector3(r.width, r.height, Vertex.nearZ), tint = paper },
+                });
+                m.SetAllIndices(new ushort[] { 0, 1, 2, 1, 3, 2, 2, 3, 4, 3, 5, 4 });
+            };
+            var b = new Button(() => _scroll.scrollOffset += new Vector2(0, _scroll.contentViewport.layout.height * 0.7f)) { name = "dialogue-more" };
+            b.AddToClassList("sf-dialogue__more");
+            b.generateVisualContent += c =>
+            {
+                var r = b.contentRect;
+                var p = c.painter2D;
+                p.strokeColor = b.resolvedStyle.color;
+                p.lineWidth = 4f; p.lineCap = LineCap.Round; p.lineJoin = LineJoin.Round;
+                p.BeginPath();
+                p.MoveTo(new Vector2(r.center.x - 13f, r.center.y - 6f)); p.LineTo(new Vector2(r.center.x, r.center.y + 7f)); p.LineTo(new Vector2(r.center.x + 13f, r.center.y - 6f));
+                p.Stroke();
+            };
+            foot.Add(b);
+            foot.style.display = DisplayStyle.None;
+            return foot;
+        }
+
+        private void LookBelow()
+        {
+            var left = _scroll.contentContainer.layout.height - _scroll.contentViewport.layout.height - _scroll.scrollOffset.y;
+            // (the page's own margin at its foot is nothing to read)
+            _below.style.display = !float.IsNaN(left) && left > 30f ? DisplayStyle.Flex : DisplayStyle.None;
         }
 
         private void Append(string text, string cls)

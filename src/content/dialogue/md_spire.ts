@@ -417,7 +417,7 @@ export const d_ar_keeper: DialogueDef = {
           id: 'keeper.book.sell', text: '(Sell it. 150 Tolls.)',
           effects: [
             { take: 'k_ca_copybook' }, { give: 'tolls', count: 150 }, { set: 'ca_squatter', value: 'catalogued' }, { set: 'prec_register', value: 'catalogued' },
-            { decision: { id: 'ca_squatter_catalogued', text: 'You sold Comfort Asamoah\'s book of the Court\'s rulings to the catalogue; she left the copy room for the Sink.' } },
+            { decision: { id: 'ca_squatter_catalogued', text: 'I sold Comfort Asamoah\'s book of the Court\'s rulings to the catalogue; she left the copy room for the Sink.' } },
             { news: { tag: 'ca_catalogued', text: 'the Court of Accounts reads its register from the catalogue now; an old copyist was seen going down the Sink stair', valence: -4, size: 5, at: 'meridian' } },
           ],
           next: 'sold',
@@ -466,11 +466,11 @@ export const d_ar_catalogue: DialogueDef = {
 const UP = (how: string, text: string): Effect[] => [{ set: 'ar_up' }, { set: 'ar_entry', value: how }, { xp: 60 }, { decision: { id: 'ar_up', text } }];
 const CLIMB: OptionDef = { text: '(Climb.)', effects: [GOTO_TOP], exit: true };
 const STAIR_ROUTES = (sfx: string): OptionDef[] => [
-  { id: `stair.slip${sfx}`, text: '(Give him the reading slip.)', if: { item: 'k_ar_slip' }, effects: [{ take: 'k_ar_slip' }, ...UP('slip', 'You went up the Archive Spire\'s stair on a reading slip.')], next: 'slip_up' },
-  { id: `stair.lens${sfx}`, text: '(Face the lens on the post.)', if: { knows: 'md_magistrate_designate' }, effects: UP('designate', 'You went up the Archive Spire\'s stair on your own file, as the Magistrate-designate.'), next: 'lens_up' },
-  { id: `stair.nine${sfx}`, text: 'Nine. Make a records request.', if: { inParty: NINE }, effects: [...UP('nine', 'Assessor Nine took you up the Archive Spire\'s stair on a records request under clause 40.'), A(NINE, 5)], next: 'nine_up' },
-  { id: `stair.pay${sfx}`, text: '(Put fifty Tolls on the desk.)', if: { item: 'tolls', count: 50 }, effects: [{ take: 'tolls', count: 50 }, ...UP('paid', 'You paid the porter at the foot of the Archive Spire\'s stair to look the other way.')], next: 'paid_up' },
-  { id: `stair.lift${sfx}`, text: '(Think at the dead service lift.)', if: { chrome: 'ch_neural_link' }, effects: UP('lift', 'You called the Archive Spire\'s dead service lift through your link and rode it up.'), next: 'lift_up' },
+  { id: `stair.slip${sfx}`, text: '(Give him the reading slip.)', if: { item: 'k_ar_slip' }, effects: [{ take: 'k_ar_slip' }, ...UP('slip', 'I went up the Archive Spire\'s stair on a reading slip.')], next: 'slip_up' },
+  { id: `stair.lens${sfx}`, text: '(Face the lens on the post.)', if: { knows: 'md_magistrate_designate' }, effects: UP('designate', 'I went up the Archive Spire\'s stair on my own file, as the Magistrate-designate.'), next: 'lens_up' },
+  { id: `stair.nine${sfx}`, text: 'Nine. Make a records request.', if: { inParty: NINE }, effects: [...UP('nine', 'Assessor Nine took me up the Archive Spire\'s stair on a records request under clause 40.'), A(NINE, 5)], next: 'nine_up' },
+  { id: `stair.pay${sfx}`, text: '(Put fifty Tolls on the desk.)', if: { item: 'tolls', count: 50 }, effects: [{ take: 'tolls', count: 50 }, ...UP('paid', 'I paid the porter at the foot of the Archive Spire\'s stair to look the other way.')], next: 'paid_up' },
+  { id: `stair.lift${sfx}`, text: '(Think at the dead service lift.)', if: { chrome: 'ch_neural_link' }, effects: UP('lift', 'I called the Archive Spire\'s dead service lift through my link and rode it up.'), next: 'lift_up' },
 ];
 
 export const d_ar_stair: DialogueDef = {
@@ -491,7 +491,7 @@ export const d_ar_stair: DialogueDef = {
       text: 'The porter is asleep at his desk with his chin on his chest and his lamp turned down to a bead. Behind him the stair goes up into the dark, landing lamps glowing faintly one above another until they stop being lamps and become a rumour. The lens on its post watches the desk, not the stair.',
       again: 'The porter, asleep. The stair, dark. The lens, watching the wrong thing.',
       options: [
-        { id: 'stair.sneak', text: '(Up the stair past him, in the dark.)', check: { skill: 'stealth', dc: 45, mods: [{ if: { lead: 'l_rev_spire' }, dc: -10, why: 'you have climbed this stair before, in a dead man\'s memory' }, { if: { inParty: WREN }, dc: -5, why: 'Wren goes first and tells you where the treads talk' }] }, effects: UP('stair', 'You went up the Archive Spire\'s stair in the dark, past the sleeping porter.'), next: 'sneak_up', fail: 'woke', failEffects: [{ rep: { faction: 'wardens', respect: -2 } }] },
+        { id: 'stair.sneak', text: '(Up the stair past him, in the dark.)', check: { skill: 'stealth', dc: 45, mods: [{ if: { lead: 'l_rev_spire' }, dc: -10, why: 'you have climbed this stair before, in a dead man\'s memory' }, { if: { inParty: WREN }, dc: -5, why: 'Wren goes first and tells you where the treads talk' }] }, effects: UP('stair', 'I went up the Archive Spire\'s stair in the dark, past the sleeping porter.'), next: 'sneak_up', fail: 'woke', failEffects: [{ rep: { faction: 'wardens', respect: -2 } }] },
         ...STAIR_ROUTES('.night'),
         { text: '(Leave him sleeping.)', exit: true },
       ],
@@ -628,7 +628,7 @@ export const d_ar_list: DialogueDef = {
       })(),
       effects: [
         { learn: 'name10_decoded' }, { learn: 'name11_decoded' }, { learn: 'name12_decoded' }, { learn: 'ar_cast_list' }, { lead: 'l_ar_cast_list' }, { xp: 100 },
-        { decision: { id: 'ar_cast_list', text: 'You read the list the stranger carried, in full, under glass at the top of the Archive Spire. Your name is the first line.' } },
+        { decision: { id: 'ar_cast_list', text: 'I read the list the stranger carried, in full, under glass at the top of the Archive Spire. My name is the first line.' } },
       ],
       interject: [{ companion: NINE, text: '"Assets are not on the docket," Nine says. "Assets are scheduled." The lens stays on the glass. "I find I would rather be on a list. A list can be wrong."' }],
       options: [
@@ -771,7 +771,7 @@ export const d_ar_hearing: DialogueDef = {
       options: BACK_TO_SIT,
     },
     man: {
-      text: '"A man who kept no likeness." For the first time something in the voice slows, the way a reader slows at a word they do not know. "I could not see him on the stair. I saw him by what was missing from it, which is how I see you now. He took twelve faces and a docket down ninety-one landings, and a guild rider met him on the road, which I did not order and did not prevent." A pause. "He went west to a door I could not open. You were behind it. He was a variance. He did not live to see what he varied."',
+      text: '"A man who kept no likeness." For the first time something in the voice slows, the way a reader slows at a word they do not know. "I could not see him on the stair. I saw him by what was missing from it, which is how I see you now. He took twelve faces and a docket down ninety-one landings, and a guild rider met him on the road, which I did not order and did not prevent." A pause. "He went to a door I could not open. You were behind it. He was a variance. He did not live to see what he varied."',
       options: BACK_TO_SIT,
     },
     want: {
@@ -783,7 +783,7 @@ export const d_ar_hearing: DialogueDef = {
       text: '"Do you agree with the record?"',
       again: '"Do you agree with the record?" The same words, the same level. It will ask until you answer or go.',
       options: [
-        { id: 'hear.agree', text: 'I agree. When the chair is mine, I\'ll sit in it.', effects: VERDICT('agreed', 'You told the Ledger at the top of the Archive Spire that you agree with the record.', [{ give: 'k_ar_warrant' }, { rep: { faction: 'wardens', respect: 10 } }, { learn: 'ar_agreed' }]), next: 'agreed' },
+        { id: 'hear.agree', text: 'I agree. When the chair is mine, I\'ll sit in it.', effects: VERDICT('agreed', 'I told the Ledger at the top of the Archive Spire that I agree with the record.', [{ give: 'k_ar_warrant' }, { rep: { faction: 'wardens', respect: 10 } }, { learn: 'ar_agreed' }]), next: 'agreed' },
         {
           id: 'hear.contest', text: 'I contest it. A forecast isn\'t a fact, and your record has been wrong before.',
           check: { skill: 'speech', dc: 55, mods: [
@@ -797,11 +797,11 @@ export const d_ar_hearing: DialogueDef = {
             { if: { flag: 'cr_concern', eq: 'exposed' }, dc: 10, why: 'you played the Crown a room it was not in, and it remembers' },
             { if: { flag: 'md_forged' }, dc: 10, why: 'you edited its file at the gate' },
           ] },
-          effects: VERDICT('contested', 'You contested your own file to the Ledger at the top of the Archive Spire, and it wrote CONTESTED on it.', [{ learn: 'ar_contested' }]), next: 'contested',
-          fail: 'noted', failEffects: VERDICT('noted', 'You argued with the Ledger at the top of the Archive Spire, and it heard you out, unpersuaded.'),
+          effects: VERDICT('contested', 'I contested my own file to the Ledger at the top of the Archive Spire, and it wrote CONTESTED on it.', [{ learn: 'ar_contested' }]), next: 'contested',
+          fail: 'noted', failEffects: VERDICT('noted', 'I argued with the Ledger at the top of the Archive Spire, and it heard me out, unpersuaded.'),
         },
-        { id: 'hear.refuse', text: 'No.', effects: VERDICT('refused', 'You told the Ledger no, at the top of the Archive Spire.', [{ rep: { faction: 'wardens', respect: -10 } }, { learn: 'ar_refused' }]), next: 'refused' },
-        { id: 'hear.silent', text: '(Say nothing. Get up, and go.)', effects: VERDICT('silent', 'You sat through your hearing at the top of the Archive Spire and gave the Ledger no answer.'), next: 'silent' },
+        { id: 'hear.refuse', text: 'No.', effects: VERDICT('refused', 'I told the Ledger no, at the top of the Archive Spire.', [{ rep: { faction: 'wardens', respect: -10 } }, { learn: 'ar_refused' }]), next: 'refused' },
+        { id: 'hear.silent', text: '(Say nothing. Get up, and go.)', effects: VERDICT('silent', 'I sat through my hearing at the top of the Archive Spire and gave the Ledger no answer.'), next: 'silent' },
       ],
     },
     agreed: {

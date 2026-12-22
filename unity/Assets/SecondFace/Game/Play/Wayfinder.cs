@@ -1,0 +1,69 @@
+using SecondFace.Core.Quest;
+using SecondFace.Core.World;
+using SecondFace.Game.World;
+using UnityEngine;
+
+namespace SecondFace.Game.Play
+{
+    /// <summary>
+    /// Where the tracked objective is met, for the compass, the HUD and the map: the place that holds its map, and once the player
+    /// is there, the person its words name. A place the player does not know of yet is not pointed at (finding it is the quest),
+    /// nor is anything inside the place but a person who stands there, or a thing its words name.
+    /// </summary>
+    public static class Wayfinder
+    {
+        /// <summary>The world's place an objective is met in (null: not said, not in the world, or not known to the player).</summary>
+        public static string Place(Walkabout w, ObjectivePlace at)
+        {
+            if (w?.Game == null || at?.Map == null || w.Stage?.World?.Layout is not { } layout) return null;
+            var id = w.PlaceOf(at.Map) ?? Goto.Resolve(at.Map, null, w.PlaceOf)?.Place;
+            return id != null && layout.Places.ContainsKey(id) && (id == w.Game.LocationId || Journey.Known(w.Game, id)) ? id : null;
+        }
+
+        /// <summary>The bearing to it from where the player stands, degrees clockwise from north (null: nothing to point at).</summary>
+        public static float? Bearing(Walkabout w, ObjectivePlace at)
+        {
+            if (Place(w, at) is not { } id || w.Walker == null) return null;
+            var from = WorldOrigin.ToWorld(w.Walker.transform.position);
+            Vector3 to;
+            if (id != w.Game.LocationId)
+            {
+                var c = w.Stage.World.Layout.Places[id].Centre;
+                if (c == null) return null;
+                to = new Vector3(c[0], from.y, c[1]);
+            }
+            else
+            {
+                var p = at.Npc != null ? w.People?.Of(at.Npc) : null;
+                if (p != null && !p.Inside && p.gameObject.activeInHierarchy) to = WorldOrigin.ToWorld(p.transform.position);
+                else if (at.Thing != null && w.Thing(at.Map, at.Thing) is { } thing) to = WorldOrigin.ToWorld(thing.transform.position);
+                else return null;
+            }
+            float x = to.x - from.x, z = to.z - from.z;
+            return x * x + z * z < 4f ? null : Mathf.Repeat(Mathf.Atan2(x, z) * Mathf.Rad2Deg, 360f);
+        }
+
+        /// <summary>How near the player's own mark is reached, metres: it has done its work and goes.</summary>
+        public const float Reached = 8f;
+
+        /// <summary>The bearing to the player's own mark (null: none); one come to is taken off.</summary>
+        public static float? Marked(Walkabout w)
+        {
+            if (w?.Game?.Mark is not { Length: 2 } m || w.Walker == null) return null;
+            var from = WorldOrigin.ToWorld(w.Walker.transform.position);
+            float x = m[0] - from.x, z = m[1] - from.z;
+            if (x * x + z * z < Reached * Reached) { w.Game.Mark = null; return null; }
+            return Mathf.Repeat(Mathf.Atan2(x, z) * Mathf.Rad2Deg, 360f);
+        }
+
+        /// <summary>Marks a point of the ground (Unity's): false when the player as good as stands on it.</summary>
+        public static bool Mark(Walkabout w, Vector3 ground)
+        {
+            if (w?.Game == null || w.Walker == null) return false;
+            var at = WorldOrigin.ToWorld(ground); var from = WorldOrigin.ToWorld(w.Walker.transform.position);
+            if (new Vector2(at.x - from.x, at.z - from.z).magnitude < Reached) return false;
+            w.Game.Mark = new[] { at.x, at.z };
+            return true;
+        }
+    }
+}

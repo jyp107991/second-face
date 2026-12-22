@@ -109,11 +109,14 @@ namespace SecondFace.Core.Combat
             // ---- nerve: surrender, flight ------------------------------------------------------------------------------
             // (the player's own body never gives up or runs on the AI's say: an auto-turn fights or holds)
             var steadied = !u.Hostile && !u.C.IsPlayer && _b.Player is BattleUnit pl && pl.InFight && Sheet.HasFlag(pl.C.Sheet, "inspire");
-            if (!u.C.IsPlayer && !p.NoMorale && !steadied)
+            if (!u.C.IsPlayer && !p.NoMorale && !u.C.NoQuarter && !steadied)
             {
                 var breakAt = 20 / Math.Max(0.3, p.Nerve);
-                if (!p.Instinct && u.C.Morale < breakAt * 0.5 && x.HpFrac < 0.35) acts.Add(new AiStep { Kind = "surrender", Score = 120 });
-                if (u.Fleeing || u.C.Morale < breakAt || (p.FleeHp > 0 && x.HpFrac < p.FleeHp))
+                var runs = u.Fleeing || u.C.Morale < breakAt || (p.FleeHp > 0 && x.HpFrac < p.FleeHp);
+                // (a bout in the pit: nobody runs from the ring, and whose nerve goes gives it up; run from, a bout was called off and
+                // neither its win nor its loss came of it)
+                if (!p.Instinct && (u.C.Morale < breakAt * 0.5 && x.HpFrac < 0.35 || runs && _b.Pit)) acts.Add(new AiStep { Kind = "surrender", Score = 120 });
+                if (runs && !_b.Pit)
                 {
                     var (fx, fz) = FleePoint(x);
                     acts.Add(new AiStep { Kind = "flee", X = fx, Z = fz, Score = 100 });

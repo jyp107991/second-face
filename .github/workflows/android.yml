@@ -25,6 +25,10 @@ on:
         description: "A development build (the debug overlay's counters, the profiler)"
         type: boolean
         default: false
+      emulator:
+        description: "The app for the emulated phone (a PC's processor), not for a real one"
+        type: boolean
+        default: false
       package:
         description: "The app to install (apk) or the store's bundle (store)"
         type: choice
@@ -106,7 +110,7 @@ jobs:
           versioning: Semantic
           # the app as it is released, unless a development build is asked for: the debug overlay's draw-call and memory
           # counters (BUILD_PLAN §7.4) need one; game-ci's default build script ORs in every BuildOptions name passed here
-          customParameters: ${{ inputs.development && '-Development' || '' }}
+          customParameters: ${{ inputs.development && '-Development' || '' }} ${{ inputs.emulator && '-Emulator' || '' }}
           # the owner's key once it is among the repository's secrets; till then the debug key every Android project shares
           # (tools/unity/debug.keystore), always the same one, so that a newer build installs over an older and its saves stay
           androidKeystoreName: signing.keystore
@@ -136,7 +140,7 @@ jobs:
           versioning: Semantic
           # the app as it is released, unless a development build is asked for: the debug overlay's draw-call and memory
           # counters (BUILD_PLAN §7.4) need one; game-ci's default build script ORs in every BuildOptions name passed here
-          customParameters: ${{ inputs.development && '-Development' || '' }}
+          customParameters: ${{ inputs.development && '-Development' || '' }} ${{ inputs.emulator && '-Emulator' || '' }}
           # the owner's key once it is among the repository's secrets; till then the debug key every Android project shares
           # (tools/unity/debug.keystore), always the same one, so that a newer build installs over an older and its saves stay
           androidKeystoreName: signing.keystore
@@ -165,7 +169,7 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: SecondFace-Android-APK
+          name: ${{ inputs.emulator && 'SecondFace-Emulator-APK' || 'SecondFace-Android-APK' }}
           path: build/Android
           retention-days: 30
 
@@ -233,6 +237,7 @@ jobs:
               'play': full('BootTests KnockTests KnockPlaythroughTests ChapterOneTests ContentEventsTests PartyTests RoadPlayTests EpilogueTests'),
               'fight': full('CombatMotionPlayTests CombatQolTests FightMoveTests'),
               'places': full('PlacesPlayTests PlacePlayTests'),
+              'hour': full('FirstHourTests'),
           }
           pick = os.environ['FILTER']
           if pick: out = [{'name': 'picked', 'filter': pick}]

@@ -98,6 +98,16 @@ describe('Ninebridge: the toll, the floor, the Grand Factor', () => {
     expect(countItem(g.pc.inventory, 'k_exchange_line')).toBe(1);
     expect(g.world.quests.q_a2_ninebridge.status).toBe('done');
   });
+
+  it('whoever drew on the bridge, with no hand for a lock or a keyboard, reads the ledgers nobody minds', () => {
+    for (const hour of [2, 11]) {
+      const { g, q } = atNinebridge(hour);
+      g.pc.inventory.tolls = 0;
+      g.flags.nb_fight = true;
+      talk('d_nb_ledgers', g, q, ['(Turn over the lower one.)', '(Put it back.)']);
+      expect(g.world.quests.q_a2_ninebridge.status).toBe('done');
+    }
+  });
 });
 
 describe('Ninebridge: Odile', () => {
@@ -231,7 +241,7 @@ describe('Openfield: every third row', () => {
     expect(g.world.quests.q_of_rite.status).toBe('done');
     g.flags.a2_openfield_done = true;
     talk('d_of_ash', g, q, ['Whose grave?', 'That\'s all.']);
-    talk('d_of_ash', g, q, ['Come east.', '(Go.)']);
+    talk('d_of_ash', g, q, ['Come with me.', '(Go.)']);
     expect(g.world.party).toContain('npc_of_03');
     expect(g.flags.ash_joined).toBe(true);
   });

@@ -1470,7 +1470,7 @@ export const hc_terrace: MapDef = {
     },
     hc_roadpost: {
       dialogue: "d_hc_roadpost",
-      name: "The Clean's post"
+      name: "The greys' post"
     },
     hc_tunnel: {
       dialogue: "d_hc_tunnel",
@@ -1924,7 +1924,7 @@ export const hc_terrace: MapDef = {
       y: 36,
       w: 6,
       h: 9,
-      text: "The road comes up the last bend and through a cut in the rim, and there is the Clean's post: a lamp, a board, two of them in grey with nothing on their boots. Past them, a yard of sheds and barrows and compost, and the white screen of Halcyon running along the rim, and through it, green.",
+      text: "The road comes up the last bend and through a cut in the rim, and there is the greys' post: a lamp, a board, two of them in grey with nothing on their boots. Past them, a yard of sheds and barrows and compost, and the white screen of Halcyon running along the rim, and through it, green.",
       effects: [
         {
           learn: "hc_road_seen"
@@ -1973,7 +1973,7 @@ export const hc_terrace: MapDef = {
       y: 34,
       w: 30,
       h: 9,
-      text: "The concourse inside the arch: white floor, benches nobody sits on, two of the Clean, and on an easel a card in a frame: THE BOARD'S BALL \u2014 THE SEASON'S RENEWAL \u2014 ON THE BOARD'S FLOOR, WHEN THE DESIGNATE IS PLEASED TO ATTEND.",
+      text: "The concourse inside the arch: white floor, benches nobody sits on, two of the greys, and on an easel a card in a frame: THE BOARD'S BALL \u2014 THE SEASON'S RENEWAL \u2014 ON THE BOARD'S FLOOR, WHEN THE DESIGNATE IS PLEASED TO ATTEND.",
       effects: [
         {
           set: "hc_inside"
@@ -2186,7 +2186,7 @@ export const hc_terrace: MapDef = {
       },
       barks: [
         "Face to the lens. Then boots. Then mouths.",
-        "Day pass, one scrip. They take it off the Window.",
+        "Day pass, one scrip. They take it off your balance.",
         "If you're not on the list, you're not on the list."
       ]
     },

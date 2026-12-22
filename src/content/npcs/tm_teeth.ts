@@ -3,12 +3,12 @@ import type { NpcDef } from '../../engine/npc/defs';
 /**
  * The Teeth mines (B5c): Number Four, the free pit on the Teeth's south face, and the people who come over the col to it.
  * Miners' wear is the Skirts' left behind: company grey cut down and re-dyed every colour a smelter's rag will take, quilted
- * against the cold, patched with hide; nobody at Four wears the Concern's grey as it came. The Clean on the col wear it as
+ * against the cold, patched with hide; nobody at Four wears the Concern's grey as it came. The greys on the col wear it as
  * it came. Story notes: story/B5c_NOTES_SECRET.md.
  */
 const sleep = (spot: string, from = 22, to = 6) => ({ from, to, spot, activity: 'sleep' as const });
 const FOUR = { team: 'neutral', settlement: 'number_four' } as const;
-/** The Clean's collection party on the col: they fire on anyone who fires on them. */
+/** The greys' collection party on the col: they fire on anyone who fires on them. */
 const clean = { team: 'concern', settlement: 'number_four', faction: 'concern', role: 'corp' as const, hostileIf: { flag: 'tm_clean_fight' }, courage: 65, minor: true };
 
 export const TEETH_NPCS: NpcDef[] = [
@@ -64,7 +64,7 @@ export const TEETH_NPCS: NpcDef[] = [
     schedule: [{ from: 7, to: 21, spot: 'ikenna_bunk', activity: 'idle' }, sleep('ikenna_bunk', 21, 7)],
     barks: ['Is it always this cold?', 'I saw the gardens from the top. They glow.', 'Mum says don\'t talk to anyone. You\'re anyone.'],
   },
-  // the Clean's collection party at the switchback
+  // the greys' collection party at the switchback
   { id: 'npc_tm_g1', name: 'Guard', look: { seed: 5321, frame: 'broad', age: 36, ancestry: 'north_european', over: { hair: { style: 'paint_buzz', color: 0x46301f } } }, ...clean, level: 6, dialogue: 'd_tm_clean', equip: ['w_carbine556', 'r_riot'], inventory: [['a_556', 20]], barks: ['Stand aside.', 'Concern business.'] },
   { id: 'npc_tm_g2', name: 'Guard', look: { seed: 5322, frame: 'narrow', age: 31, ancestry: 'south_asian', over: { hair: { style: 'ponytail01', color: 0x16120e } } }, ...clean, level: 6, dialogue: 'd_tm_clean', equip: ['w_smg9', 'r_riot'], inventory: [['a_9mm', 20]], barks: ['One name. That\'s all we\'re here for.', 'Keep your hands where I can see them.'] },
   // the Teeth's trails

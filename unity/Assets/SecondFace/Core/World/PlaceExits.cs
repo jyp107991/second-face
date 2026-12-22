@@ -43,6 +43,11 @@ namespace SecondFace.Core.World
             return list;
         }
 
+        /// <summary>What is said of a way while it is shut: the place's own line, or the line of its kind (<paramref name="told"/> reads the
+        /// app's strings).</summary>
+        public static string ShutLine(ExitDef e, Func<string, string> told) =>
+            !string.IsNullOrEmpty(e?.Shut) ? e.Shut : told("way.shut." + (string.IsNullOrEmpty(e?.Kind) ? "road" : e.Kind));
+
         /// <summary>The areas the walker was set down in, or has gone through: quiet until they step out.</summary>
         private readonly HashSet<string> _quiet = new();
 

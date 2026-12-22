@@ -340,7 +340,7 @@ namespace SecondFace.Core.Combat
                 need = Math.Max(0, Num.RoundInt(them.Average(f => f.C.Morale) - ParleyHurt * hurt) + (Knows(u, "m_speech_lastword") ? 0 : ParleyOver) - (fewer ? ParleyFewer : 0));
             }
             var why = !Parleys(u) || Pit || !u.InFight || them.Count == 0 || u.C.Used.Contains("parley") ? "Not now"
-                : them.Any(f => ProfileOf(f) is { } p && (p.NoMorale || p.Instinct)) ? "They do not listen"
+                : them.Any(f => f.C.NoQuarter || ProfileOf(f) is { } p && (p.NoMorale || p.Instinct)) ? "They do not listen"
                 : Sheet.Skill(u.C.Sheet, "speech") < need ? $"Needs Speech {need}" : u.C.Ap < cost ? $"Needs {cost} AP" : null;
             return (why == null, why, need);
         }

@@ -36,7 +36,7 @@ export const d_c9_pell: DialogueDef = {
       ],
     },
     cause: {
-      text: 'Thirst, mostly. A rifle wound in the hip that went bad weeks ago. He walked on it a long way — boots worn through on the outer edge, sunburn down one side of his face only. West-bound, into the afternoon sun, for a long time.',
+      text: 'Thirst, mostly. A rifle wound in the hip that went bad weeks ago. He walked on it a long way — boots worn through on the outer edge, sunburn down one side of his face only. East-bound, with the sun on his right hand, for a long time.',
       effects: [{ learn: 'stranger_walked_west' }, { lead: 'l_walked_west' }],
       options: [backToPell],
     },
@@ -144,7 +144,7 @@ export const d_c9_ines: DialogueDef = {
       ],
     },
     notebook: {
-      text: 'You read a line aloud before you understand it: "Road east of the salt. Sell the map to the dog-men if you must, but keep the face." Ines goes very still. "Where did a stranger learn the hand our records are kept in?"',
+      text: 'You read a line aloud before you understand it: "Road past the salt. Sell the map to the dog-men if you must, but keep the face." Ines goes very still. "Where did a stranger learn the hand our records are kept in?"',
       effects: [{ learn: 'notebook_read' }, { learn: 'map_sold' }, { lead: 'l_record_hand' }, { memory: { npc: 'npc_c9_01', tag: 'player_read_notebook', valence: -10, strength: 90 } }],
       options: [{ text: 'You tell me.', next: 'notebook_deflect' }],
     },
@@ -160,15 +160,15 @@ export const d_c9_ines: DialogueDef = {
       ],
     },
     hiding_yes: {
-      text: 'She is quiet for a long time. "There are records in there older than me, and MOTHER doesn\'t like them read. I read one, once, when I was young and certain. I have been less certain since." She smiles without much in it. "Bring me back the truth and I\'ll show you the door. Not before."',
-      effects: [{ learn: 'archive_promise' }, { trust: { npc: 'npc_c9_01', by: 10 } }, { decision: { id: 'c9_archive_promise', text: 'Elder Ines promised to open the Archive for you if you return with the truth.' } }],
+      text: 'She doesn\'t answer at once. "There are records in there older than me, and MOTHER doesn\'t like them read. I read one, once, when I was young and certain. I have been less certain since." She smiles without much in it. "Bring me back the truth and I\'ll show you the door. Not before."',
+      effects: [{ learn: 'archive_promise' }, { trust: { npc: 'npc_c9_01', by: 10 } }, { decision: { id: 'c9_archive_promise', text: 'Elder Ines promised to open the Archive for me if I return with the truth.' } }],
       options: [{ text: 'I\'ll hold you to that.', next: 'council' }],
     },
     hiding_no: { text: 'Then you\'ll have to forgive me for the things I keep. Most of them are only sad.', effects: [{ trust: { npc: 'npc_c9_01', by: -5 } }], options: [{ text: 'Fine.', next: 'council' }] },
     refuse: { text: 'Then I\'ll send Tamsin. She volunteered before the body was cold, and she\'ll go whether I send her or not.', options: [{ text: 'No. I\'ll go.', next: 'go' }, { id: 'ines.refuse.send', text: 'Send her, then.', next: 'refuse_send' }] },
     refuse_send: {
       text: 'Ines nods slowly. "I will. And when she doesn\'t come back, you\'ll go after her, and you\'ll have lost a day you didn\'t need to lose." She is already writing the order.',
-      effects: [{ set: 'c9_tamsin_sent_alone' }, { decision: { id: 'c9_tamsin_alone', text: 'You let Tamsin go outside alone.' } }, { approval: { companion: 'npc_c9_03', by: -15 } }],
+      effects: [{ set: 'c9_tamsin_sent_alone' }, { decision: { id: 'c9_tamsin_alone', text: 'I let Tamsin go outside alone.' } }, { approval: { companion: 'npc_c9_03', by: -15 } }],
       options: [{ text: '…Give me the order. I\'ll go after her.', next: 'go' }],
     },
     go: {
@@ -176,7 +176,7 @@ export const d_c9_ines: DialogueDef = {
         { if: { flag: 'c9_tamsin_sent_alone' }, text: 'Then hurry. Take this to Bram — he won\'t open the door for anyone else. And {name}: write. The caravans carry letters if you pay them in something they want.' },
         { text: 'Then go with my word, not behind my back. Take this to Bram; he won\'t open the door for anyone else. And write — the caravans carry letters if you pay them in something they want.' },
       ],
-      effects: [{ give: 'k_door_order' }, { set: 'c9_council_done' }, { memory: { npc: 'npc_c9_01', tag: 'player_volunteered', valence: 20 } }, { decision: { id: 'c9_went_for_council', text: 'You agreed to go outside for the council.' } }],
+      effects: [{ give: 'k_door_order' }, { set: 'c9_council_done' }, { memory: { npc: 'npc_c9_01', tag: 'player_volunteered', valence: 20 } }, { decision: { id: 'c9_went_for_council', text: 'I agreed to go outside for the council.' } }],
       options: [
         { id: 'ines.armoury', text: 'If I\'m going, I\'m going armed. Open the armoury.', check: { skill: 'speech', dc: 45, mods: [{ if: { trust: { npc: 'npc_c9_01', gte: 10 } }, dc: -10, why: 'Ines trusts you' }] }, next: 'armed', fail: 'armed_no', once: true },
         { id: 'ines.armoury.presence', text: '(Hold her gaze.) You know I\'ll need it.', if: { attr: 'presence', gte: 7 }, next: 'armed', once: true },
@@ -200,7 +200,7 @@ export const d_c9_ines: DialogueDef = {
         { text: 'Forget I asked.', exit: true },
       ],
     },
-    seed_yes: { text: 'She unlocks the vault herself and chooses the case the way you choose a word. "Tomato, bean, squash, millet." She puts it in your hands, cold. "For the sky. Not for a ledger. I am trusting you with the difference."', effects: [{ give: 'k_seed_case' }, { learn: 'seed_from_ines' }, { trust: { npc: 'npc_c9_01', by: 5 } }], options: [{ text: 'For the sky.', exit: true }] },
+    seed_yes: { text: 'She unlocks the vault herself and chooses the case, and it takes her a while. "Tomato, bean, squash, millet." She puts it in your hands, cold. "For the sky. Not for a ledger. I am trusting you with the difference."', effects: [{ give: 'k_seed_case' }, { learn: 'seed_from_ines' }, { trust: { npc: 'npc_c9_01', by: 5 } }], options: [{ text: 'For the sky.', exit: true }] },
     seed_no: { text: '"No." The word is final in the way doors are. "Not to the guild, and not through you to the guild. The vault stays locked."', effects: [{ learn: 'seed_refused' }], options: [{ text: 'All right.', exit: true }] },
   },
 };
@@ -237,7 +237,7 @@ const JONAH_DONE: Cond = { any: [{ flag: 'jonah_dead' }, { flag: 'jonah_lived' }
 const RESERVE_ORDERS: Cond = { any: [{ knows: 'md_reserves_list' }, { concluded: 'c_cisterns_city' }, { concluded: 'c_mother_answers' }] };
 const NOT_WRITTEN = [{ set: 'tam_s3' }, { set: 'tam_uncounted' }, { quest: 'q_comp_tamsin', start: true }, { decision: { id: 'tam_no_entry', text: 'Tamsin asked Meridian\'s records office for her own entry. There is none.' } }];
 const TAM_BACK = [{ text: 'Something else.', next: 'camp' }, { text: 'Sleep.', exit: true }];
-const JOIN = [{ join: TAM }, { set: 'tam_joined' }, { decision: { id: 'tam_joined', text: 'Tamsin came out of the Cistern, the first in living memory, and came on the road with you.' } }];
+const JOIN = [{ join: TAM }, { set: 'tam_joined' }, { decision: { id: 'tam_joined', text: 'Tamsin came out of the Cistern, the first in living memory, and came on the road with me.' } }];
 const SECRET = (v: string, text: string) => [{ set: 'tam_secret', value: v }, { decision: { id: 'tam_secret', text } }];
 const LIE = [{ inc: 'tam_lies' }];
 
@@ -280,10 +280,10 @@ export const d_c9_tamsin: DialogueDef = {
     },
     meet_out: {
       text: [
-        { if: { flag: 'tam_asked' }, text: '"You asked." She says it fast, like ripping off a bandage. "Eighteen years and you finally asked. So: hatch day, six o\'clock, and the hatch just — stayed open, and the panel said VARIANCE, and I climbed. The fridge held the hatch for me. I\'ll think about what that means tomorrow." She looks past you at the door, the street, the white sky over it. "Today there\'s a sky."' },
-        { text: '"I said I was coming out. I don\'t say things I don\'t do." She says it fast, like ripping off a bandage. "Hatch day, six o\'clock, and the hatch just — stayed open, and the panel said VARIANCE, and I climbed. The fridge held the hatch for me. I\'ll think about what that means tomorrow." She looks past you at the door, the street, the white sky over it. "Today there\'s a sky."' },
+        { if: { flag: 'tam_asked' }, text: '"You asked." She says it fast, like ripping off a bandage. "Eighteen years and you finally asked. So: hatch day, seven o\'clock, and the hatch just stayed open, and the panel said VARIANCE, and I climbed. The fridge held the hatch for me. I\'ll think about what that means tomorrow." She looks past you at the door and the street. "Then I was up in the yard and the post-house was a black frame. We\'d smelled it through the Grille for two days, and nobody inside would say what it was." A breath. "And there was a sky."' },
+        { text: '"I said I was coming out. I don\'t say things I don\'t do." She says it fast, like ripping off a bandage. "Hatch day, seven o\'clock, and the hatch just stayed open, and the panel said VARIANCE, and I climbed. The fridge held the hatch for me. I\'ll think about what that means tomorrow." She looks past you at the door and the street. "Then I was up in the yard and the post-house was a black frame. We\'d smelled it through the Grille for two days, and nobody inside would say what it was." A breath. "And there was a sky."' },
       ],
-      again: '"Today there\'s a sky," she says again, to make sure.',
+      again: '"There\'s a sky," she says again, to make sure.',
       options: [{ text: '(Wait.)', next: 'meet_join' }],
     },
     meet_home: {
@@ -408,7 +408,7 @@ export const d_c9_tamsin: DialogueDef = {
       text: 'She doesn\'t sleep. After a while: "Riddle." She doesn\'t look at you. "I\'ve known you my whole life and I\'d never seen you, and now I can\'t stop looking. What am I?" A pause. "You can say you don\'t know. That\'s allowed. That\'s always allowed."',
       again: '"The riddle\'s still open," she says to the fire.',
       options: [
-        { id: 'tamc.r1.yours', text: 'Yours.', effects: [{ set: 'tam_romance', value: 'open' }, { set: 'romance_partner', value: TAM }, TA(5), { affection: { npc: TAM, by: 10 } }, { decision: { id: 'tam_romance', text: 'You answered Tamsin\'s riddle. Slowly, she said.' } }], next: 'r1_yes' },
+        { id: 'tamc.r1.yours', text: 'Yours.', effects: [{ set: 'tam_romance', value: 'open' }, { set: 'romance_partner', value: TAM }, TA(5), { affection: { npc: TAM, by: 10 } }, { decision: { id: 'tam_romance', text: 'I answered Tamsin\'s riddle. Slowly, she said.' } }], next: 'r1_yes' },
         { id: 'tamc.r1.later', text: 'I don\'t know yet.', effects: [{ set: 'tam_romance', value: 'later' }], next: 'r1_later' },
         { id: 'tamc.r1.no', text: 'Tam. I don\'t — not like that.', effects: [{ set: 'tam_romance', value: 'declined' }], next: 'r1_no' },
       ],
@@ -424,7 +424,7 @@ export const d_c9_tamsin: DialogueDef = {
       text: '"Again?" She grins at the fire. "I\'ve known you my whole life and never seen you, and now I can\'t stop looking. What am I?"',
       again: '"What am I?" she asks the fire.',
       options: [
-        { id: 'tamc.r1b.yours', text: 'Yours.', effects: [{ set: 'tam_romance', value: 'open' }, { set: 'romance_partner', value: TAM }, TA(5), { affection: { npc: TAM, by: 10 } }, { decision: { id: 'tam_romance', text: 'You answered Tamsin\'s riddle, the second time she asked. Slowly, she said.' } }], next: 'r1_yes' },
+        { id: 'tamc.r1b.yours', text: 'Yours.', effects: [{ set: 'tam_romance', value: 'open' }, { set: 'romance_partner', value: TAM }, TA(5), { affection: { npc: TAM, by: 10 } }, { decision: { id: 'tam_romance', text: 'I answered Tamsin\'s riddle, the second time she asked. Slowly, she said.' } }], next: 'r1_yes' },
         { id: 'tamc.r1b.no', text: 'Still don\'t know. Leave it unanswered.', effects: [{ set: 'tam_romance', value: 'declined' }], next: 'r1b_no' },
       ],
     },
@@ -434,7 +434,7 @@ export const d_c9_tamsin: DialogueDef = {
       text: 'Away from the fire the dark is the real kind, and she stands in it with her face up and her eyes shut. It has started to rain, the thin, rare, dusty rain of the flats, and she has never in her life stood in rain. "Tell me what the sky is doing," she says. You tell her: it is raining on her. She laughs, and opens her eyes, and they are on you. "I\'m asking," she says. "I always ask. You can say no, and I\'ll still be here tomorrow, being annoying. Can I?"',
       again: '"I asked," she says, quietly. "You can still say no."',
       options: [
-        { id: 'tamc.r2.yes', text: 'Yes.', effects: [{ set: 'tam_romance', value: 'together' }, TA(5), { affection: { npc: TAM, by: 15 } }, { decision: { id: 'tam_together', text: 'Tamsin asked, in the rain, and you said yes.' } }], next: 'r2_yes' },
+        { id: 'tamc.r2.yes', text: 'Yes.', effects: [{ set: 'tam_romance', value: 'together' }, TA(5), { affection: { npc: TAM, by: 15 } }, { decision: { id: 'tam_together', text: 'Tamsin asked, in the rain, and I said yes.' } }], next: 'r2_yes' },
         { id: 'tamc.r2.not', text: 'Not tonight. Ask me again.', effects: [{ set: 'tam_r2_later' }], next: 'r2_not' },
         { id: 'tamc.r2.no', text: 'No, Tam.', effects: ROM_END('declined'), next: 'r2_no' },
       ],
@@ -443,29 +443,29 @@ export const d_c9_tamsin: DialogueDef = {
     r2_not: { text: '"Okay." And it is; you can hear that it is. "Then you ask me. When it is. I\'ll be here." She tips her face back up into the rain and stays there until she is soaked, laughing at nothing.', again: 'She is still out in the rain, laughing at nothing.', options: [{ text: 'Sleep.', exit: true }] },
     r2_no: { text: '"Okay." She keeps her face up to the rain a while longer, so you can\'t see it. "Thanks for saying it to my face. People mostly don\'t." When she comes back to the fire she is herself again, and she doesn\'t make you pay for it.', again: 'She is herself again.', options: [{ text: 'Sleep.', exit: true }] },
     r2_ask: {
-      text: '"Yeah?" She looks at you across the fire for a long moment. "You\'re sure. You\'re asking. Not me." Then she grins, all teeth. "Yes. Obviously yes. I was going to wait a hundred years."',
+      text: '"Yeah?" The fire cracks, and for once she doesn\'t jump. "You\'re sure. You\'re asking. Not me." Then she grins, all teeth. "Yes. Obviously yes. I was going to wait a hundred years."',
       again: 'She is grinning at you across the fire.',
-      effects: [{ set: 'tam_romance', value: 'together' }, { affection: { npc: TAM, by: 15 } }, { decision: { id: 'tam_together', text: 'You asked Tamsin, when it was time, and she said yes.' } }],
+      effects: [{ set: 'tam_romance', value: 'together' }, { affection: { npc: TAM, by: 15 } }, { decision: { id: 'tam_together', text: 'I asked Tamsin, when it was time, and she said yes.' } }],
       options: [{ text: '(Go round the fire to her.)', next: 'r2_ask_yes' }],
     },
     r2_ask_yes: { text: 'She meets you halfway, because of course she does. Much later, half asleep: "Next time it rains, you\'re telling me what the sky\'s doing. Properly."', again: 'She is asleep.', options: [{ text: '(Sleep.)', exit: true }] },
     quit: {
       text: '"Okay." She doesn\'t argue. If she cries, it isn\'t where you can see. "Thanks for saying it to my face." After a while: "We\'re still the Grille. That doesn\'t stop."',
       again: '"Still the Grille," she says.',
-      effects: [...ROM_END('stopped'), { decision: { id: 'tam_romance_stopped', text: 'You ended it with Tamsin, to her face.' } }],
+      effects: [...ROM_END('stopped'), { decision: { id: 'tam_romance_stopped', text: 'I ended it with Tamsin, to her face.' } }],
       options: [{ text: 'Sleep.', exit: true }],
     },
     // two lies: the list
     listed_r: {
       text: 'She doesn\'t sit down. She has a scrap of paper, folded small and soft with handling, and she unfolds it so you can see: a list of names in her square hand. Ines. Teague. A Tollman whose name she never knew. The last line is fresh, and it is you. "Twice," she says. "I keep a list. I\'ve kept it since I was six." She folds it. "So we\'re done. The other thing. I\'m not leaving the road because of you, but that\'s done."',
       again: 'The list is folded away. She doesn\'t take it out again.',
-      effects: [{ set: 'tam_listed' }, ...ROM_END('ended'), TA(-10), { decision: { id: 'tam_listed', text: 'You lied to Tamsin twice. You are on her list, and what was between you is over.' } }],
+      effects: [{ set: 'tam_listed' }, ...ROM_END('ended'), TA(-10), { decision: { id: 'tam_listed', text: 'I lied to Tamsin twice. I am on her list, and what was between us is over.' } }],
       options: [{ text: '(There is nothing to say.)', exit: true }],
     },
     listed: {
       text: 'She doesn\'t sit down. She has a scrap of paper, folded small and soft with handling, and she unfolds it so you can see: a list of names in her square hand. Ines. Teague. A Tollman whose name she never knew. The last line is fresh, and it is you. "Twice," she says. "I keep a list. I\'ve kept it since I was six." She folds it. "That\'s all. I just wanted you to know where you are."',
       again: 'The list is folded away. She doesn\'t take it out again.',
-      effects: [{ set: 'tam_listed' }, TA(-10), { decision: { id: 'tam_listed', text: 'You lied to Tamsin twice. You are on her list.' } }],
+      effects: [{ set: 'tam_listed' }, TA(-10), { decision: { id: 'tam_listed', text: 'I lied to Tamsin twice. I am on her list.' } }],
       options: [{ text: '(There is nothing to say.)', exit: true }],
     },
 
@@ -489,8 +489,8 @@ export const d_c9_tamsin: DialogueDef = {
       text: '"Then *why*?" Her voice goes up. "It hid me. The fridge. It\'s the only thing in there that keeps the count. It hid me from the count, and the city never noticed, and I\'ve been — what? Not written down. A mistake nobody filed."',
       again: '"A mistake nobody filed," she says again.',
       options: [
-        { id: 'tamc.s3.good', text: 'Maybe it hid you for your own good.', if: { not: TAM_ROMANCE }, effects: [TA(-30), { leave: TAM }, { set: 'tam_broken' }, { decision: { id: 'tam_broken', text: 'You told Tamsin she was hidden for her own good. She went back to Shale.' } }], next: 's3_broken' },
-        { id: 'tamc.s3.good.r', text: 'Maybe it hid you for your own good.', if: TAM_ROMANCE, effects: [TA(-30), { leave: TAM }, { set: 'tam_broken' }, ...ROM_END('ended'), { decision: { id: 'tam_broken', text: 'You told Tamsin she was hidden for her own good. She went back to Shale, and what was between you is over.' } }], next: 's3_broken' },
+        { id: 'tamc.s3.good', text: 'Maybe it hid you for your own good.', if: { not: TAM_ROMANCE }, effects: [TA(-30), { leave: TAM }, { set: 'tam_broken' }, { decision: { id: 'tam_broken', text: 'I told Tamsin she was hidden for her own good. She went back to Shale.' } }], next: 's3_broken' },
+        { id: 'tamc.s3.good.r', text: 'Maybe it hid you for your own good.', if: TAM_ROMANCE, effects: [TA(-30), { leave: TAM }, { set: 'tam_broken' }, ...ROM_END('ended'), { decision: { id: 'tam_broken', text: 'I told Tamsin she was hidden for her own good. She went back to Shale, and what was between us is over.' } }], next: 's3_broken' },
         { id: 'tamc.s3.find', text: 'Then we find out why. Both of us.', effects: [TA(5)], next: 's3_find' },
         { id: 'tamc.s3.yours', text: 'What do you want to do?', effects: [TA(5)], next: 's3_find' },
       ],
@@ -510,12 +510,12 @@ export const d_c9_tamsin: DialogueDef = {
       effects: [{ set: 'tam_why' }, { learn: 'tam_why_nine' }, TA(5), { approval: { companion: NINE, by: 5 } }],
       options: [{ text: '(Wait.)', next: 'why_nine2' }],
     },
-    why_nine2: { text: '"On purpose," Tamsin says. "Every quarter." She looks at Nine a long time. "You knew, fridge. And you never told anyone." "No," Nine says. "Clause 40." It is not the reason, and everyone at the fire knows it.', again: 'Neither of them is looking at the other now.', options: TAM_BACK },
+    why_nine2: { text: '"On purpose," Tamsin says. "Every quarter." She turns right round to look at Nine. "You knew, fridge. And you never told anyone." "No," Nine says. "Clause 40." It is not the reason, and everyone at the fire knows it.', again: 'Neither of them is looking at the other now.', options: TAM_BACK },
     choice: {
       text: '"So the fridge hid me." Tamsin turns it over like a stone she found. "From a box on a form that said I\'d be no use where they were taking everyone. Sang to me so I\'d sleep while it did it." She isn\'t crying; she is past that, somewhere colder. "I could write to it. I could write to Ines and have the whole ring know by supper. Or I could keep it. Keep it till I know what it\'s for."',
       again: '"Write to it, tell Ines, or keep it," she says. "Go on."',
       options: [
-        { id: 'tamc.secret.yours', text: 'It\'s yours. You decide.', effects: [TA(10), ...SECRET('kept', 'Tamsin kept what she learned about her own count. It was hers to decide, and you said so.')], next: 'choice_yours' },
+        { id: 'tamc.secret.yours', text: 'It\'s yours. You decide.', effects: [TA(10), ...SECRET('kept', 'Tamsin kept what she learned about her own count. It was hers to decide, and I said so.')], next: 'choice_yours' },
         { id: 'tamc.secret.mother', text: 'Write to MOTHER. Tell it you know.', effects: SECRET('mother', 'Tamsin wrote to MOTHER, unsigned, to tell it she knows.'), next: 'choice_mother' },
         { id: 'tamc.secret.ines', text: 'Tell Ines. The ring should know what was done to you.', effects: SECRET('ines', 'Tamsin wrote to Elder Ines, and the ring will know what was done.'), next: 'choice_ines' },
         { id: 'tamc.secret.keep', text: 'Keep it. Until it matters.', effects: SECRET('kept', 'Tamsin kept what she learned about her own count, until it matters.'), next: 'choice_keep' },
@@ -528,12 +528,12 @@ export const d_c9_tamsin: DialogueDef = {
 
     // stage 4: the door (after the record, once the city's orders for Reserve 9 are known; 40+)
     s4: {
-      text: '"Three orders." She has been thinking about it for days; you can tell by how little she says. "RESERVE 9 — OUTSTANDING — CARETAKER NON-COMPLIANT — ORDERS 3. The city\'s told the fridge three times to open the door and take everyone, and three times it said no." She looks at you. "It hid me, and it said no. Same machine. Same reason, maybe." A breath. "When they come for the door — and they will — where are you?"',
+      text: '"Three orders." She has been thinking about it for days; you can tell by how little she says. "RESERVE 9 — OUTSTANDING — CARETAKER NON-COMPLIANT — ORDERS 3. The city\'s told the fridge three times to open the door and take everyone, and three times it said no." She pokes the fire. "It hid me, and it said no. Same machine. Same reason, maybe." A breath. "When they come for the door — and they will — where are you?"',
       again: '"Where are you?" she asks again, quieter.',
       options: [
-        { id: 'tamc.s4.with', text: 'At the door. With you.', effects: [TA(10), { set: 'tam_s4' }, { set: 'tam_pledge', value: 'door' }, { decision: { id: 'tam_pledge', text: 'You told Tamsin you would stand at the Cistern\'s door with her when the city comes for it.' } }], next: 's4_with' },
+        { id: 'tamc.s4.with', text: 'At the door. With you.', effects: [TA(10), { set: 'tam_s4' }, { set: 'tam_pledge', value: 'door' }, { decision: { id: 'tam_pledge', text: 'I told Tamsin I would stand at the Cistern\'s door with her when the city comes for it.' } }], next: 's4_with' },
         { id: 'tamc.s4.lives', text: 'Wherever keeps the most people alive.', effects: [{ set: 'tam_s4' }, { set: 'tam_pledge', value: 'lives' }], next: 's4_lives' },
-        { id: 'tamc.s4.city', text: 'Maybe the city\'s right. Sixty people can\'t live in a hole forever.', effects: [TA(-15), { set: 'tam_s4' }, { set: 'tam_pledge', value: 'city' }, { learn: 'tam_redline_warned' }, { decision: { id: 'tam_pledge', text: 'You told Tamsin the city might be right about the Cistern.' } }], next: 's4_city' },
+        { id: 'tamc.s4.city', text: 'Maybe the city\'s right. Sixty people can\'t live in a hole forever.', effects: [TA(-15), { set: 'tam_s4' }, { set: 'tam_pledge', value: 'city' }, { learn: 'tam_redline_warned' }, { decision: { id: 'tam_pledge', text: 'I told Tamsin the city might be right about the Cistern.' } }], next: 's4_city' },
       ],
     },
     s4_with: { text: '"With me." She nods, once, like signing something. "Then I\'ll stand in it, and you stand next to me, and the fridge can sing to both of us." She almost laughs. "I\'m going to protect a machine that hid me in a cupboard for eighteen years. Rust it. Ines would be so proud."', again: 'She has signed something, in her head. You can see it.', options: [{ text: 'Sleep.', exit: true }] },
@@ -548,7 +548,7 @@ export const d_c9_tamsin: DialogueDef = {
 
     // lighter talk
     out: { text: '"Big." She doesn\'t even have to think. "Everything\'s further away than it should be, and it\'s all *on*. The wind. Things move that nobody moved. I followed a lizard for ten minutes yesterday. Don\'t tell anyone." She thinks. "Ask me tomorrow and I\'ll say something different. I\'ll say something different every day for a year."', again: 'She is watching something move that nobody moved.', options: TAM_BACK },
-    maud: { text: '"Maud talked to me through the vent every night for eighteen years. About goats, mostly." She smiles at the fire. "She said the day I came out, one of us would cry. She didn\'t say which." A beat. "It was Corin. Don\'t tell him I told you."', again: '"Goats, mostly," she says, fondly.', options: TAM_BACK },
+    maud: { text: '"Maud talked to me through the vent every night for eighteen years. About goats, mostly." She smiles at the fire. "When I came up she had the leg on a crate and she was running the whole place from it, and she had a *face*. I don\'t know why I was surprised." She thinks about it. "She said the day I came out, one of us would cry. She didn\'t say which." A beat. "It was Corin. Don\'t tell him I told you."', again: '"Goats, mostly," she says, fondly.', options: TAM_BACK },
     nell: { text: '"Nell\'s the first friend I ever made with a face." She grins. "She showed me how to pour without spilling and how to tell when a Tollman\'s lying, which is always. She wants out with the Wheel. I told her the world\'s big. She said she knows." Tamsin shakes her head. "She doesn\'t."', again: '"She doesn\'t know," Tamsin says again, with great authority.', options: TAM_BACK },
     fridge: { text: '"The fridge." She makes a face. "It says thank you for your continuity like it means goodnight. I used to think it was the most boring thing alive." A beat. "It kept the lights on for sixty people for ninety years. I don\'t know what I think about it."', again: '"I don\'t know," she says again, and doesn\'t like not knowing.', options: TAM_BACK },
     meridian: { text: '"They count everyone." She says it with something like awe and something like disgust. "Everyone. The dead in the Sink get a number. The lens at the gate looked at me and didn\'t click." She shrugs. "Story of my life."', again: '"Didn\'t click," she says.', options: TAM_BACK },
@@ -613,7 +613,7 @@ export const d_c9_tamsin: DialogueDef = {
     },
     back: {
       text: '"All of it?" She puts the glass down. "That\'s a lot of wrong." But she is already reaching under the bar for the pack. "Don\'t make me regret it. I\'ve got a list."',
-      effects: [TA(30), { join: TAM }, { set: 'tam_left', value: false }, { decision: { id: 'tam_back', text: 'You asked Tamsin back, at Mags\'s bar, and she came.' } }],
+      effects: [TA(30), { join: TAM }, { set: 'tam_left', value: false }, { decision: { id: 'tam_back', text: 'I asked Tamsin back, at Mags\'s bar, and she came.' } }],
       options: [{ text: '(Go.)', exit: true }],
     },
     back_no: { text: '"You\'re sorry I left. That\'s not the same thing." She picks up another clean glass.', again: 'She picks up another clean glass.', options: [{ text: '(Leave it.)', exit: true }] },
@@ -658,17 +658,17 @@ export const d_c9_tamsin: DialogueDef = {
     },
     come: {
       text: 'She\'s grinning before you finish. "I packed this morning. Don\'t look at me like that — you\'d have asked."',
-      effects: [{ join: 'npc_c9_03' }, { approval: { companion: 'npc_c9_03', by: 10 } }, { set: 'c9_tamsin_decided' }, { decision: { id: 'c9_tamsin_joined', text: 'Tamsin came with you.' } }],
+      effects: [{ join: 'npc_c9_03' }, { approval: { companion: 'npc_c9_03', by: 10 } }, { set: 'c9_tamsin_decided' }, { decision: { id: 'c9_tamsin_joined', text: 'Tamsin came with me.' } }],
       options: [{ text: 'Let\'s go.', exit: true }],
     },
     stay_ok: {
       text: 'She hates it; you can see her hate it. "Fine. I\'ll be your eyes. And if you don\'t write, I\'m coming after you anyway." She hugs you hard enough to hurt.',
-      effects: [{ approval: { companion: 'npc_c9_03', by: 5 } }, { set: 'c9_tamsin_decided' }, { set: 'c9_tamsin_inside' }, { decision: { id: 'c9_tamsin_inside', text: 'Tamsin stayed in the Cistern as your eyes inside.' } }],
+      effects: [{ approval: { companion: 'npc_c9_03', by: 5 } }, { set: 'c9_tamsin_decided' }, { set: 'c9_tamsin_inside' }, { decision: { id: 'c9_tamsin_inside', text: 'Tamsin stayed in the Cistern as my eyes inside.' } }],
       options: [{ text: 'I\'ll write.', exit: true }],
     },
     stay_hurt: {
       text: '"Too dangerous for me. Right." She stands. "You sound like Ines." She doesn\'t look back.',
-      effects: [{ approval: { companion: 'npc_c9_03', by: -10 } }, { set: 'c9_tamsin_decided' }, { set: 'c9_tamsin_inside' }, { decision: { id: 'c9_tamsin_left_behind', text: 'You told Tamsin to stay behind. She took it badly.' } }],
+      effects: [{ approval: { companion: 'npc_c9_03', by: -10 } }, { set: 'c9_tamsin_decided' }, { set: 'c9_tamsin_inside' }, { decision: { id: 'c9_tamsin_left_behind', text: 'I told Tamsin to stay behind. She took it badly.' } }],
       options: [{ text: '(Let her go.)', exit: true }],
     },
     decided: {
@@ -709,7 +709,7 @@ export const d_c9_bram: DialogueDef = {
         { text: 'I\'ll find some.', exit: true },
       ],
     },
-    guilt: { text: 'He stares at the door for a long moment. "…Yeah. All right. Yeah."', options: [{ text: 'Open it.', next: 'open' }] },
+    guilt: { text: 'He stares at the door. "…Yeah. All right. Yeah."', options: [{ text: 'Open it.', next: 'open' }] },
     guilt_fail: { text: '"Then they can knock. That\'s what doors are for."', effects: [{ trust: { npc: 'npc_c9_04', by: -5 } }], options: [{ text: 'Fine.', next: 'intro' }] },
     open: {
       text: 'He keys the panel. Somewhere deep in the walls something heavy turns over, and the great door sighs open on a slice of white daylight. Dust comes in first. Bram doesn\'t look at it. "Stand clear of the yellow. Go on, before I think about it."',
@@ -855,7 +855,7 @@ export const d_c9_shaft: DialogueDef = {
     open: {
       text: 'The wheel turns. Cold air comes up the shaft from somewhere that smells of salt and nothing else. Nobody logged this, and nobody will.',
       interject: [{ companion: TAMSIN, text: '"Nobody logged it," Tamsin says into the cold, delighted. "First thing I\'ve ever done the fridge doesn\'t know about."' }],
-      effects: [{ set: 'c9_shaft_open' }, { xp: 40 }, { learn: 'shaft_way_out' }, { decision: { id: 'c9_shaft', text: 'You opened the pump-run hatch: a way out that nobody in the Cistern knows about.' } }],
+      effects: [{ set: 'c9_shaft_open' }, { xp: 40 }, { learn: 'shaft_way_out' }, { decision: { id: 'c9_shaft', text: 'I opened the pump-run hatch: a way out that nobody in the Cistern knows about.' } }],
       options: [{ text: '(Leave it open.)', exit: true }],
     },
     open_already: { text: 'Open. Cold air moves up the shaft from the surface.', again: 'The shaft breathes. Nobody has closed it.', options: [{ text: '(Step back.)', exit: true }] },

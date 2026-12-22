@@ -199,7 +199,11 @@ namespace SecondFace.Game.Play
         public void End()
         {
             if (Virtual != null) { Virtual.Priority = -1; Virtual.Prioritize(); }
+            if (EndedAt < 0f) EndedAt = Time.time;
             Destroy(gameObject, Blend + 0.1f);
         }
+
+        /// <summary>When it was told to go (the game's seconds; under 0: it has not been).</summary>
+        public float EndedAt { get; private set; } = -1f;
     }
 }

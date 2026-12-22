@@ -265,7 +265,7 @@ describe('B6w: no lockout, §3\'s table row by row, from the hostile game', () =
     // the Court's own count is unchanged; the finding counts once beside it
     expect(a.g.flags.ca_precedents).toBe(1);
     expect(holds(a.g, E_PREC)).toBe(true);
-    expect(a.q.journal().find((j) => j.id === 'q_a3_hold')!.objectives.map((o) => o.text)).toContain('Two rulings or more in the city\'s courts are yours');
+    expect(a.q.journal().find((j) => j.id === 'q_a3_hold')!.objectives.map((o) => o.text)).toContain('Two rulings or more in the city\'s courts are mine');
     summons(a);
     const won = await down(goUp(fork(a.g)), 'worn');
     expect(won.g.flags.a3_file).toBe('contested');
@@ -510,8 +510,8 @@ describe('B6w: all of Act 3, checked whole', () => {
       s.add(o.eq !== undefined ? String(o.eq) : o.gte !== undefined || o.lte !== undefined ? '#num' : '*');
       reads.set(o.flag, s);
     });
-    // written by the runtime, not by content: where the player has been, and the camp
-    const RUNTIME = /^(visited_|at_camp$)/;
+    // written by the runtime, not by content: where the player has been, the camp, and where a camp that moves stands (Elapsed.cs)
+    const RUNTIME = /^(visited_|at_camp$|wheel_near$)/;
     const bad: string[] = [];
     for (const [f, vs] of reads) {
       if (RUNTIME.test(f)) continue;

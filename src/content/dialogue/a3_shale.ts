@@ -49,7 +49,7 @@ export const RIDE_OPEN: Cond = ALL(A3_OPEN, NOT(F('ks_ada')), NOT({ dead: ADA })
 export const BUYOUT_DUE: Effect[] = [{ set: 'a3_buyout' }, { quest: 'q_a3_ride', start: true }];
 /** The guild's hands drawn on, and the street not yet told how it ended. */
 export const FIGHTING: Cond = ALL(F('a3_sh_fight'), NOT(F('a3_sh_after')));
-export const HANDS_DOWN: Cond = ALL({ dead: ESKO }, { dead: TAMAR });
+export const HANDS_DOWN: Cond = ALL({ out: ESKO }, { out: TAMAR });
 const JONAH_ALIVE: Cond = ALL(NOT(F('jonah_dead')), NOT({ dead: JONAH }));
 /** The one case in which Ada dies: shooting in her street, and nobody to keep her standing (the conditions, never chance). */
 export const ADA_FALLS: Cond = ALL(NOT(F('militia_drilled')), ANY(F('jonah_dead'), { dead: JONAH }));
@@ -169,7 +169,7 @@ export const d_a3_notice: DialogueDef = {
       options: [leave],
     },
     notice: {
-      text: 'Over the rota and the rate card, square at eye height on four new nails, a guild notice in a clerk\'s hand: SHALE — CONTRACT OF PROTECTION — ON THE SHERIFF\'S RESIGNATION. On the resignation of the sheriff of Shale the Tollmen, post nine-west, assume the protection of the town, its roads, its water and its office, and the town\'s paper with the guild is settled in full. The sheriff retires on the guild\'s pension, paid at this post. Possession on the sheriff\'s mark. Posted as per. O. Pike, Factor. Under it, the line for the mark, blank.',
+      text: 'Over the rota and the rate card, square at eye height on four new nails, a guild notice in a clerk\'s hand: SHALE — CONTRACT OF PROTECTION — ON THE SHERIFF\'S RESIGNATION. On the resignation of the sheriff of Shale the Tollmen, post nine-south, assume the protection of the town, its roads, its water and its office, and the town\'s paper with the guild is settled in full. The sheriff retires on the guild\'s pension, paid at this post. Possession on the sheriff\'s mark. Posted as per. O. Pike, Factor. Under it, the line for the mark, blank.',
       again: 'SHALE — CONTRACT OF PROTECTION — ON THE SHERIFF\'S RESIGNATION. The line for the mark is still blank.',
       effects: [...BUYOUT_DUE, { learn: 'a3_buyout_notice' }],
       passives: [{ attr: 'senses', dc: 6, text: 'The nails are new and the paper is not: it has been carried folded in a coat for months, waiting for a door.' }],
@@ -306,7 +306,7 @@ export const d_a3_ada: DialogueDef = {
       options: [{ text: '(Go on.)', next: 'desk' }],
     },
     page: {
-      text: '"I did say that." She takes it out of her shirt, where it has been since you gave it to her, folded small and soft as cloth. "Post nine-west. One traveller, westbound, confirmed." She stands and puts her hat on and goes out without the guild\'s paper. Through the window you watch her cross the street to Pike\'s counter at a walk, the whole street watching her do it. She is in there a long time. When she comes back she has the notice off her own door in one hand and the page in the other. "He\'s withdrawn it," she says. "As per. He\'d like his page back." She puts the notice in the stove, and the page back in her shirt. "He isn\'t getting it."',
+      text: '"I did say that." She takes it out of her shirt, where it has been since you gave it to her, folded small and soft as cloth. "Post nine-south. One traveller, southbound, confirmed." She stands and puts her hat on and goes out without the guild\'s paper. Through the window you watch her cross the street to Pike\'s counter at a walk, the whole street watching her do it. She is in there a long time. When she comes back she has the notice off her own door in one hand and the page in the other. "He\'s withdrawn it," she says. "As per. He\'d like his page back." She puts the notice in the stove, and the page back in her shirt. "He isn\'t getting it."',
       again: 'The page back in her shirt, and the notice in the stove.',
       effects: STAYS('exposed', 'Ada Vey laid Post Nine\'s ledger page on Pike\'s counter, and the guild withdrew its contract on Shale.', [{ memory: { npc: PIKE, tag: 'a3_page', valence: -30, strength: 100 } }, { rep: { faction: 'tollmen', respect: -10 } }]),
       interject: [{ companion: WREN, text: '"That\'s how you use a page," Wren says. "You walk it across the street in daylight."', effects: [A(WREN, 5)] }, { companion: ILYA, text: 'Ilya watches her come back across the street. "Right," he says, and this time it sounds like something else.', effects: [A(ILYA, 5)] }],
@@ -703,7 +703,7 @@ export const d_a3_hands: DialogueDef = {
   ],
   nodes: {
     door: {
-      text: '"Afternoon." The older of the two guild hands at the sheriff\'s door touches his hat. He wears a guild coat faded to the colour of the road and holds a shotgun the way a man holds a broom. "Esko Harth, post nine-west, and that\'s Tamar Quaid. We\'re witnesses. When the sheriff makes her mark, we see the office kept." The woman with him says nothing. She is counting the militia on the street, and from her face she has counted them before. "Nobody\'s going anywhere," Harth says. "That\'s the job."',
+      text: '"Afternoon." The older of the two guild hands at the sheriff\'s door touches his hat. He wears a guild coat faded to the colour of the road and holds a shotgun the way a man holds a broom. "Esko Harth, post nine-south, and that\'s Tamar Quaid. We\'re witnesses. When the sheriff makes her mark, we see the office kept." The woman with him says nothing. She is counting the militia on the street, and from her face she has counted them before. "Nobody\'s going anywhere," Harth says. "That\'s the job."',
       again: '"Still witnesses," Harth says. "Still nobody going anywhere."',
       effects: BUYOUT_DUE,
       options: [
@@ -801,7 +801,7 @@ const AFTER_NODES: Record<string, NodeDef> = {
     text: 'Pike comes out of the post when the street is quiet and takes his notice down off her door himself, four nails and all. "No witnesses, no possession," he says, to nobody. "As per." He goes back in. The guild sends no more hands to Shale.',
     again: 'Four nails in the sheriff\'s door.',
     effects: [{ set: 'a3_sh_after' }, ...STAYS('put_off', 'I put the guild\'s hands off Shale\'s street with the militia, and Ada Vey kept the star.', [{ memory: { npc: PIKE, tag: 'a3_put_off', valence: -30, strength: 100 } }])],
-    interject: [{ companion: NINE, text: '"Two dead for a contract that would have executed on a signature," Nine says. "The record will enter it as a breach of the peace. I will enter it as a cost."', effects: [A(NINE, -3)] }],
+    interject: [{ companion: NINE, if: NOT(ALL({ dead: ESKO }, { dead: TAMAR })), text: '"Two people put down in a street for a contract that would have executed on a signature," Nine says. "The record will enter it as a breach of the peace. I will enter it as a cost."', effects: [A(NINE, -3)] }, { companion: NINE, if: ALL({ dead: ESKO }, { dead: TAMAR }), text: '"Two dead for a contract that would have executed on a signature," Nine says. "The record will enter it as a breach of the peace. I will enter it as a cost."', effects: [A(NINE, -3)] }],
     options: [{ text: '(Go on.)', exit: true }],
   },
   fell_free: {

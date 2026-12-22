@@ -15,9 +15,13 @@ namespace SecondFace.Game.UI
         public string Clock = "";
         /// <summary>The tracked quest's title and its next objective (null: nothing pressing).</summary>
         public string Quest, Objective;
+        /// <summary>The place the objective is met in, when the player is not in it (null: here, or not said).</summary>
+        public string Where;
         public List<HudMember> Party = new();
         /// <summary>The objective's bearing from the leader, degrees clockwise from north (null: none to point at).</summary>
         public float? Bearing;
+        /// <summary>The bearing to the player's own mark on the map (null: none).</summary>
+        public float? Mark;
     }
 
     public sealed class HudMember

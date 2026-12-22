@@ -109,7 +109,7 @@ sump = {
     ],
     'exits': [
         {'x': 24, 'y': 39, 'w': 4, 'h': 1, 'to': {'worldMap': True}, 'label': 'The track south'},
-        {'x': 25, 'y': 1, 'w': 2, 'h': 1, 'to': {'location': 'cistern4', 'spawn': 'tunnel'}, 'label': 'The tunnel down', 'if': {'flag': 'sp_tunnel_open'}},
+        {'x': 25, 'y': 1, 'w': 2, 'h': 1, 'to': {'location': 'cistern4', 'spawn': 'tunnel'}, 'label': 'The tunnel down', 'kind': 'tunnel', 'shut': 'The mouth is sandbagged, and both rims keep somebody at it. Nobody goes down on their own say.', 'if': {'flag': 'sp_tunnel_open'}},
     ],
     'talk': {
         'sp_tunnel_sign': {'dialogue': 'd_sp_tunnel_sign', 'name': 'A sign at the mouth'},

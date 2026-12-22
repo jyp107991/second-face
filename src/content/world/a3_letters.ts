@@ -227,8 +227,8 @@ export const A3_WARNINGS: Warn[] = [
   {
     who: 'maren', to: 'npc_hs_02', topic: 'Her line on the city\'s list', days: 6,
     alive: NOT(F('ks_maren', 'hanged')), known: NAME(12),
-    text: 'Maren — The city keeps twelve names under glass at the top of its Spire. Yours is the last: OKAFOR, MAREN — THE SKIRTS — STRIKE BROKEN; HANGED (THE CONCERN). You know the rope better than I do. Before the year is out the list may be read aloud on every radio in the Reach, and the Clean will hear it on theirs. I wanted you to hear it first, from somebody who has been up your hill.',
-    reply: 'I have had a rope with my name on it since I was nineteen and stood up in the canteen at Six. It was never the city\'s. It was the company\'s; the city only copied it out in a better hand. Let them read it. Let the Clean hear it on their sets in the gatehouse. A forecast read aloud is a threat made in public, and a threat made in public is a thing a union can organise against. Thank you. — M. Okafor',
+    text: 'Maren — The city keeps twelve names under glass at the top of its Spire. Yours is the last: OKAFOR, MAREN — THE SKIRTS — STRIKE BROKEN; HANGED (THE CONCERN). You know the rope better than I do. Before the year is out the list may be read aloud on every radio in the Reach, and the greys will hear it on theirs. I wanted you to hear it first, from somebody who has been up your hill.',
+    reply: 'I have had a rope with my name on it since I was nineteen and stood up in the canteen at Six. It was never the city\'s. It was the company\'s; the city only copied it out in a better hand. Let them read it. Let the greys hear it on their sets in the gatehouse. A forecast read aloud is a threat made in public, and a threat made in public is a thing a union can organise against. Thank you. — M. Okafor',
   },
 ];
 

@@ -18,6 +18,9 @@ pause.load	Load
 pause.settings	Settings
 pause.quit	To the title
 pause.photo	Photo mode
+fell.title	You went down
+fell.again	Before the fight
+fell.settings	How hard a fight is
 photo.title	Photo
 photo.hour	Light
 photo.face	Face
@@ -45,6 +48,7 @@ photo.done	Done
 photo.taken	Kept with your photographs.
 photo.not_taken	That one did not keep.
 hud.saved	Saved.
+hud.saved_as	Saved: {0}
 hud.not_saved	Not saved.
 hud.no_quicksave	No quicksave yet.
 menu.back	Back
@@ -73,6 +77,14 @@ settings.volume_music	Music
 settings.volume_ambience	The world around you
 settings.volume_effects	Steps, blows and shots
 settings.volume_off	Off
+settings.look	The look and the battery
+settings.graphics	How much of it
+settings.graphics_auto	As the phone carries
+settings.graphics_low	Less
+settings.graphics_mid	Middling
+settings.graphics_high	All of it
+settings.frames	Pictures a second
+settings.look_note	Less of the look and thirty pictures a second keep the phone cool and the battery longer. When it grows hot the game asks less of it by itself.
 settings.play	Play
 settings.difficulty	Difficulty
 settings.difficulty_story	Story
@@ -92,6 +104,7 @@ saves.minutes	{0} min
 saves.auto	Autosave
 saves.quick	Quicksave
 saves.story	Kept by the story
+saves.before_fight	Before the fight
 saves.finished	The end
 saves.slot	Slot {0}
 saves.overwrite	Save over {0}? What it holds now will be gone.
@@ -102,6 +115,8 @@ hud.map	Map
 hud.pack	Pack
 hud.you	You
 hud.quiet	Nothing pressing. Walk, ask, look.
+hud.quest_where	{0} · {1}
+hud.place_more	Tap for more
 hud.when	Day {0} · {1}
 verb.talk	Talk
 verb.look	Look
@@ -112,7 +127,12 @@ verb.give	Give
 verb.attack	Attack
 verb.open	Open
 verb.go	Go through
-way.shut	It is shut.
+way.shut.door	The door is shut fast, and nothing on this side will move it.
+way.shut.hatch	The hatch is dogged shut. It will not lift.
+way.shut.gate	The gate is barred. It opens for people it has been told about.
+way.shut.tunnel	The way down is blocked. Nobody goes through it as it stands.
+way.shut.stair	The stair is closed off at its foot.
+way.shut.road	The road is closed to you for now.
 loot.take_all	Take all
 loot.steal_all	Steal all
 loot.whose	{0}'s
@@ -127,6 +147,7 @@ loot.locked	Locked. Your Security, {0}%, is not enough: it needs {1}%.
 loot.picked	Lock picked. +{0} XP
 loot.cannot_reach	You cannot get to it from here.
 people.someone	Someone from the town
+people.no_words	{0} has nothing to say to you.
 compass.n	N
 compass.e	E
 compass.s	S
@@ -154,6 +175,8 @@ map.close	Close
 map.here	You are here.
 map.no_way	No known way there yet.
 map.travel	Travel
+map.hold	Hold to leave a mark; tap it to take it up.
+hud.marked	Marked. It is on the compass and the map.
 map.on_foot	on foot
 map.by_ride	by a line you can ride
 map.under_hour	Under an hour
@@ -898,6 +921,7 @@ tip.level	The mark on your portrait means there is something to choose. Tap it.
 tip.sneak	Sneaking is slow and quiet. The eye fills as someone notices you.
 tip.companion	Tap a portrait to see how someone is and what they can do.
 tip.chrome	Chrome needs looking after. Carry the supplies it uses, or it wears out and stops working.
+tip.night	Some doors are easier after dark. Camp, or a bed, passes the hours.
 tip.fight_points	Everything costs action points. Tap the ground to see a walk and its cost, then tap where it ends to go.
 tip.fight_target	Tap someone to see what you can do to them, and your chances.
 tip.fight_cover	Standing behind something makes you harder to hit. It protects you only from that side.

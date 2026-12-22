@@ -132,8 +132,8 @@ CAR_CARRICK = {'all': [{'flag': 'rc_line', 'eq': 'guild'}, {'not': {'flag': 'rc_
 LN_ARRIVE = {'all': [{'flag': 'ln_called'}, {'not': {'flag': 'ln_calla_taken'}}, {'not': {'flag': 'ln_done'}}]}
 CAME = lambda f: {'all': [LN_ON, {'flag': f}]}
 # the night goes on after a fight at midnight once the other side's three are down (the trigger must not reopen the night mid-fight)
-DEAD3 = lambda a, b, c: {'all': [{'dead': a}, {'dead': b}, {'dead': c}]}
-LN_FIGHT_OVER = {'any': [{'not': {'flag': 'ln_midnight_fought'}}, {'all': [{'flag': 'ln_riders_fight'}, DEAD3('npc_ln_r1', 'npc_ln_r2', 'npc_ln_r3')]}, {'all': [{'flag': 'ln_wardens_fight'}, DEAD3('npc_ln_w1', 'npc_ln_w2', 'npc_ln_w3')]}]}
+OUT3 = lambda a, b, c: {'all': [{'out': a}, {'out': b}, {'out': c}]}
+LN_FIGHT_OVER = {'any': [{'not': {'flag': 'ln_midnight_fought'}}, {'all': [{'flag': 'ln_riders_fight'}, OUT3('npc_ln_r1', 'npc_ln_r2', 'npc_ln_r3')]}, {'all': [{'flag': 'ln_wardens_fight'}, OUT3('npc_ln_w1', 'npc_ln_w2', 'npc_ln_w3')]}]}
 LN_ARRIVE_TEXT = 'Openfield, on the eve of its Long Night. On the lane east, the guild\'s wagons drawn up in a line with their beds empty, riders on bikes, and in the lee of them a folding chair with an old woman on it under a rug. At the west end, a line of wardens in the Precinct\'s grey, very straight, and a captain by the well, where a paper with the city\'s seal is nailed to the post. And on the green, as you come, the wardens reading the first name off the paper aloud, CALLA, SISTER, OF SHALE, and two of them walking a woman in a grey scarf out of the shrine with her bag still on her shoulder, toward a cart on the west track. She sees you and shakes her head, once: don\'t. The Choir is sitting down in front of the seed store, the old ones in front.'
 LN_ARRIVE_FX = [{'set': 'ln_calla_taken'}, {'set': 'ln_at_openfield'}, {'quest': 'q_a2_longnight', 'start': True}, {'quest': 'q_ln_calla', 'start': True}, {'learn': 'ln_calla_west'},
                 {'decision': {'id': 'ln_calla_taken_first', 'text': 'At Openfield, on the eve of its Long Night, the city\'s wardens read Sister Calla\'s name off their order first and took her west to the Line.'}}]
@@ -160,8 +160,8 @@ openfield = {
         {'id': 'green', 'x': 32, 'y': 25, 'facing': 0},
     ],
     'exits': [
-        {'x': 0, 'y': 26, 'w': 1, 'h': 4, 'to': {'worldMap': True}, 'label': 'The track west'},
-        {'x': 63, 'y': 26, 'w': 1, 'h': 4, 'to': {'worldMap': True}, 'label': 'The track east'},
+        {'x': 0, 'y': 26, 'w': 1, 'h': 4, 'to': {'worldMap': True}, 'label': 'The track to Ninebridge'},
+        {'x': 63, 'y': 26, 'w': 1, 'h': 4, 'to': {'worldMap': True}, 'label': 'The track on, to the city'},
     ],
     'talk': {
         'of_well': {'dialogue': 'd_of_well', 'name': 'The well'},
@@ -239,7 +239,7 @@ openfield = {
     ],
     'triggers': [
         {'id': 'arrive_w', 'x': 1, 'y': 24, 'w': 6, 'h': 8, 'text': 'Openfield. Rows and rows of green in the glass, which is a thing you have seen once before in your life, on a smaller scale, north of Shale; two long timber halls; a well with a wheel on it; and people in grey scarves bending to the soil who straighten as you come, and look at the sky, and go back to it.', 'effects': [{'learn': 'seen_openfield'}, {'learn': 'loc_openfield'}]},
-        {'id': 'arrive_e', 'x': 57, 'y': 24, 'w': 6, 'h': 8, 'text': 'Openfield, from the east: a burial ground of cairns under a dead windpump, and past it the green rows the Choir has coaxed out of the glass.', 'effects': [{'learn': 'seen_openfield'}, {'learn': 'loc_openfield'}]},
+        {'id': 'arrive_e', 'x': 57, 'y': 24, 'w': 6, 'h': 8, 'text': 'Openfield, from the city side: a burial ground of cairns under a dead windpump, and past it the green rows the Choir has coaxed out of the glass.', 'effects': [{'learn': 'seen_openfield'}, {'learn': 'loc_openfield'}]},
         {'id': 'fields', 'x': 6, 'y': 3, 'w': 51, 'h': 11, 'text': 'The fields. Every third row is grey: leaves curled and spotted, stalks gone soft at the root, the smell of something sweet going wrong. The rows between are green and do not know yet.', 'effects': [{'learn': 'seen_blight'}]},
         {'id': 'burial', 'x': 49, 'y': 12, 'w': 12, 'h': 13, 'text': 'The burial ground: cairns in rows under the open sky, no names on them, a dead windpump turning for nobody. One grave is new.', 'effects': [{'learn': 'seen_burial_ground'}]},
         {'id': 'ln_arrive', 'x': 1, 'y': 18, 'w': 62, 'h': 14, 'if': {'all': [LN_ARRIVE, {'not': CAR_CARRICK}]}, 'text': LN_ARRIVE_TEXT, 'effects': [{'set': 'ln_car', 'value': 'west_halt'}] + LN_ARRIVE_FX},

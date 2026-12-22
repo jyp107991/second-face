@@ -156,7 +156,7 @@ signalhill = {
         {'id': 'camp', 'x': 30, 'y': 34, 'w': 7, 'h': 4, 'once': False, 'if': {'not': {'flag': 'sg_camp_passed'}}, 'effects': [{'event': 'dialogue', 'data': {'tree': 'd_sg_camp', 'name': 'The camp'}}]},
         {'id': 'gully', 'x': 4, 'y': 42, 'w': 3, 'h': 4, 'once': False, 'if': {'not': {'flag': 'sg_camp_passed'}}, 'effects': [{'event': 'dialogue', 'data': {'tree': 'd_sg_gully', 'name': 'The gully'}}]},
         {'id': 'a3_arrive', 'x': 14, 'y': 48, 'w': 21, 'h': 7, 'if': A3, 'text': 'Signal Hill again. The red lamp on the skyline still blinks, slow as a pulse, and on the wind from the top, very faint, a voice is reading something.', 'effects': [{'quest': 'q_a3_mast', 'start': True}]},
-        {'id': 'top', 'x': 8, 'y': 3, 'w': 33, 'h': 12, 'text': 'The top of Signal Hill. The Sallow lies under you like a map of itself: the highway, the salt pans, a line of dead windpumps to the south-east, and far west a grey smear that is Shale.', 'effects': [{'set': 'sg_station'}, {'learn': 'loc_lm_sallow_02'}, {'learn': 'loc_drywells'}, {'lead': 'l_windpumps'}]},
+        {'id': 'top', 'x': 8, 'y': 3, 'w': 33, 'h': 12, 'text': 'The top of Signal Hill. The Sallow lies under you like a map of itself: the highway, the salt pans, a line of dead windpumps to the south-east, and down the road to the south a grey smear that is Shale.', 'effects': [{'set': 'sg_station'}, {'learn': 'loc_lm_sallow_02'}, {'learn': 'loc_drywells'}, {'lead': 'l_windpumps'}]},
     ],
     'ambience': {'indoor': False, 'fogColor': 'hex:0xb0a090', 'fogDensity': 0.016, 'dust': 0.5, 'grade': 0.7, 'mood': 'haze', 'sound': 'wind'},
 }

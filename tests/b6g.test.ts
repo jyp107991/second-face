@@ -153,7 +153,7 @@ describe('B6g: the Unwritten answered', () => {
     go(r, a, ['Burn the real count']);
     expect(a.g.flags.a3_unwritten).toBe('with_you');
     expect(a.g.flags.a3_uw_how).toBe('core');
-    expect(r.view()!.text).toContain('We\'ll come east');
+    expect(r.view()!.text).toContain('We\'ll come with you');
     expect(status(a.g, 'q_a3_unwritten')).toBe('done');
     expect(stage(a.g, 'q_a3_unwritten')).toBe('with_you');
     expect(cond(B_MEANS, a.g)).toBe(true);

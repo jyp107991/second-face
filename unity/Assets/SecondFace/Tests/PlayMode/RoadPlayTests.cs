@@ -27,8 +27,11 @@ namespace SecondFace.Tests
     /// a town is known as walked to wherever the origin has moved; a board's papers open; a ruin's people and salvage are
     /// there when it is come to.
     /// </summary>
-    public class RoadPlayTests
+    public class RoadPlayTests : IPrebuildSetup
     {
+        /// <summary>The places it goes to stand as the app has them.</summary>
+        public void Setup() => new PlacesPlayTests().Setup();
+
         private static string SavesDir => Path.Combine(Application.temporaryCachePath, "road-play-saves");
 
         [UnityTearDown]
@@ -129,7 +132,12 @@ namespace SecondFace.Tests
             }
             Assert.That(w.Road.Stop.Asked, Is.True, "asked whether to go on");
             Assert.That(Journey.Stopped(w.Game).Met, Is.True, "kept in the save: nobody speaks twice");
-            boot.GoOn();
+            // (the yes itself, as a finger gives it: called for directly, the journey was not seen to refuse it, 2026-12-22)
+            yield return Until(() => Talking(w), 5f);
+            Assert.That(Talking(w), Is.True, "the question is there");
+            w.Conversation.Finish();
+            w.Conversation.Choose(w.Conversation.View.Options[0].Id);
+            yield return Until(() => w.Game.LocationId == "tollhouse", 20f);
             yield return Down(boot);
             Assert.That(w.Game.LocationId, Is.EqualTo("tollhouse")); Assert.That(w.Road.Stop, Is.Null);
             Assert.That(Journey.Stopped(w.Game), Is.Null);
