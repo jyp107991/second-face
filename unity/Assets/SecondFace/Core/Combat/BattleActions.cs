@@ -519,6 +519,10 @@ namespace SecondFace.Core.Combat
         /// <summary>The field has somewhere to run to for this unit.</summary>
         public bool HasExits(BattleUnit u) => (Geometry?.Exits(u)?.Count ?? 0) > 0;
 
+        /// <summary>Alive and beaten, now that it is over: gave up, was let go in a parley, or got away while their side lost it (a fight
+        /// somebody ran from ends as "fled", not as a victory).</summary>
+        public bool Beaten(BattleUnit u) => u.Alive && (u.Surrendered || u.Hostile && (Parleyed || Outcome is "victory" or "fled"));
+
         /// <summary>The unit throws down its weapon (out of the fight; the other side may take it prisoner).</summary>
         public void Surrender(BattleUnit u)
         {

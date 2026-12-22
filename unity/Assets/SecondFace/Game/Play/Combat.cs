@@ -600,7 +600,7 @@ namespace SecondFace.Game.Play
                 if (!u.Alive) Deaths.Fell(g, u.C.Id, post, where);
                 // (a parley holds as a surrender does, and who ran from a fight their side lost is beaten too: the story waited for ever for
                 // somebody who got away, 2026-12-22)
-                else if (u.Surrendered || (u.Hostile && (_battle.Parleyed || _battle.Outcome == "victory"))) Deaths.Yielded(g, u.C.Id, post, where);
+                else if (_battle.Beaten(u)) Deaths.Yielded(g, u.C.Id, post, where);
             }
             foreach (var u in _battle.Units) if (_controlled.Contains(u)) OnceADay.Leave(g, u.C);
             _battle.LiftMines();

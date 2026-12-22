@@ -85,7 +85,7 @@ namespace SecondFace.Tests
             foreach (var name in ContentDb.Registries.Where(n => n != "jobs"))
                 foreach (var o in JToken.Parse(File.ReadAllText(Path.Combine(ContentFixture.ContentDir(), name + ".json"))).SelectTokens("$..*").OfType<JObject>())
                 {
-                    if (o["dead"] is JValue { Type: JTokenType.String } d) asked.Add((string)d);
+                    foreach (var how in new[] { "dead", "out" }) if (o[how] is JValue { Type: JTokenType.String } d) asked.Add((string)d);
                     // (those met on the road stand at posts of the encounter's own)
                     if (o["def"] is JValue { Type: JTokenType.String } def && Registry.Npcs.ContainsKey((string)def) && o["id"] is JValue { Type: JTokenType.String } id) met.Add((string)id);
                 }
