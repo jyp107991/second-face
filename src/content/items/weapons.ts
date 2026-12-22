@@ -46,4 +46,9 @@ export const WEAPONS: ItemDef[] = [
     weapon: { skill: 'arc', kind: 'arc', hands: 1, dmg: [14, 24], dmgType: 'energy', ap: 5, range: 16, ammo: 'cell', magazine: 20, durability: 200, noise: 6 } },
   { id: 'w_sabre', held: 'machete', name: 'Duelling Sabre', desc: 'A Crown blade: light, curved, a basket hilt with a house crest filed off. Made for one other person at a time.', category: 'weapon', weight: 1, value: 160,
     weapon: { skill: 'melee', kind: 'melee', hands: 1, dmg: [6, 14], dmgType: 'blade', ap: 3, range: 1, durability: 300, critMult: 2.5 } },
+  // --- What the late world's close fighters carry
+  { id: 'w_filament', held: 'machete', name: 'Filament Blade', desc: 'A cutting edge out of a dead surgery line, one strand wide, reset in a machete grip with tape and good glue. It does not tug.', category: 'weapon', weight: 1, value: 640,
+    weapon: { skill: 'melee', kind: 'melee', hands: 1, dmg: [12, 22], dmgType: 'blade', ap: 4, range: 1, durability: 220, critMult: 2.25 } },
+  { id: 'w_ram', held: 'sledge', name: 'Ram Hammer', desc: 'A pile driver\'s head on a truck axle, with a charge in the face that goes off when it lands. Two people carry it to the bench. One swings it.', category: 'weapon', weight: 9, value: 520,
+    weapon: { skill: 'melee', kind: 'melee', hands: 2, dmg: [22, 38], dmgType: 'blunt', ap: 5, range: 1, durability: 420, minBrawn: 7 } },
 ];

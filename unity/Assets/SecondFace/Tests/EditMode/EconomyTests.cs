@@ -370,7 +370,7 @@ namespace SecondFace.Tests
             if (_runs != null) return _runs;
             ContentFixture.Db();
             _runs = new List<Run>();
-            var seeds = int.TryParse(Environment.GetEnvironmentVariable("ECON_SEEDS"), out var n) ? n : 6;
+            var seeds = int.TryParse(Environment.GetEnvironmentVariable("ECON_SEEDS"), out var n) ? n : 48;
             var clock = System.Diagnostics.Stopwatch.StartNew();
             foreach (var b in Builds()) for (var s = 1; s <= seeds; s++) _runs.Add(Play(b, s));
             TestContext.Out.WriteLine($"{_runs.Count} playthroughs in {clock.Elapsed.TotalSeconds:0.0} s");

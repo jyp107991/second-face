@@ -20,13 +20,28 @@ namespace SecondFace.Tests
     {
         [TearDown] public void Clean() => Jobs.Register(States.NewGame("shale", 1, 1));
 
+        // how long things take somebody playing on a phone; estimates until the owner's own play replaces them (docs/BUILD_PLAN_V1.md §2)
+        // (the walker's own steps are no guide: it goes back and forth and asks everybody everything until something moves)
+        private const double WordsAMinute = 200, WordsAnAnswer = 45, SecondsAnAnswer = 5, MinutesAFight = 10, MinutesAPlace = 12, JourneysAQuest = 2.5, MinutesAJourney = 2.5, Upkeep = 1.12;
+        /// <summary>What a player who takes a reasonable share of the roads' own work adds: half the ruins, thirty jobs, half the meetings.</summary>
+        private const double Ruins = 26, MinutesARuin = 14, JobsDone = 30, MinutesAJob = 14, Meetings = 39, MinutesAMeeting = 4;
+
+        /// <summary>Hours of a story: read, answered, fought, looked round and walked, with an eighth on top for packs, trade and the character page.</summary>
+        private static (double Story, double All) Hours(StoryWalk.Tally t)
+        {
+            var story = (t.Words / WordsAMinute + t.Words / WordsAnAnswer * SecondsAnAnswer / 60 + t.Fights * MinutesAFight + t.Places * MinutesAPlace + t.Quests * JourneysAQuest * MinutesAJourney) * Upkeep / 60;
+            return (story, story + (Ruins * MinutesARuin + JobsDone * MinutesAJob + Meetings * MinutesAMeeting) * Upkeep / 60);
+        }
+
+        private static int Middle(List<int> v) => v.OrderBy(x => x).ElementAt(v.Count / 2);
+
         [Test]
         public void TheStoryPlaysToItsEnd()
         {
             ContentFixture.Db();
             var builds = ContentFixture.Db().Table("builds")["reference"].OfType<JObject>().ToList();
             var n = int.TryParse(Environment.GetEnvironmentVariable("PACE_RUNS"), out var k) ? k : builds.Count * 2;
-            var text = new StringBuilder(); var stopped = new List<string>(); var levels = new List<int>();
+            var text = new StringBuilder(); var stopped = new List<string>(); var levels = new List<int>(); var hours = new List<(double Story, double All)>(); var arrived = new Dictionary<string, List<int>>();
             for (var i = 0; i < n; i++)
             {
                 if (Environment.GetEnvironmentVariable("PACE_ONLY") is string only && only != "" && !only.Split(',').Contains((i + 1).ToString())) continue;
@@ -36,13 +51,22 @@ namespace SecondFace.Tests
                 try { w.Play(int.TryParse(Environment.GetEnvironmentVariable("PACE_STEPS"), out var most) ? most : 120000); } catch (Exception e) { error = e.GetType().Name + ": " + e.Message.Split('\n')[0] + " @ " + e.StackTrace?.Split('\n').FirstOrDefault(l => l.Contains("SecondFace"))?.Trim(); }
                 text.AppendLine($"{builds[i % builds.Count]["id"]}/{i + 1}: {(w.Finished ? "finished" : w.Stopped ?? "stopped")} level {w.G.Pc.Sheet.Level} xp {w.G.Pc.Sheet.Xp} steps {w.Steps} {clock.Elapsed.TotalSeconds:0.0} s{(w.Stuck != null ? " STUCK " + w.Stuck : "")}{(error != null ? " ERROR " + error : "")}");
                 void Row(string name, StoryWalk.Tally t) => text.AppendLine($"   {name,-5} lvl {t.Level,2} | places {t.Places,3} quests {t.Quests,3} talks {t.Talks,4} words {t.Words,7} fights {t.Fights,3} ({t.Foes}) | xp {string.Join(", ", t.Xp.Select(x => $"{x.Key} {x.Value:0}"))}");
-                if (w.Finished) levels.Add(w.G.Pc.Sheet.Level); else stopped.Add($"{builds[i % builds.Count]["id"]}/{i + 1}");
+                if (w.Finished) { levels.Add(w.G.Pc.Sheet.Level); hours.Add(Hours(w.Now)); } else stopped.Add($"{builds[i % builds.Count]["id"]}/{i + 1}");
+                foreach (var a in w.Arrived) (arrived.TryGetValue(a.Key, out var at) ? at : arrived[a.Key] = new List<int>()).Add(a.Value);
                 foreach (var a in w.By) Row(a.Key, a.Value);
                 Row("now", w.Now);
                 text.AppendLine("   walked to untold: " + string.Join(", ", w.Walked) + " | never seen: " + string.Join(", ", SecondFace.Core.Content.Registry.Maps.Keys.Where(m => !m.StartsWith("ruin_") && !w.G.Flags.ContainsKey("visited_" + m))));
                 text.AppendLine("   main quests not closed: " + string.Join(", ", SecondFace.Core.Content.Registry.Quests.Values.Where(q => q.Critical == true && !(w.G.World.Quests.TryGetValue(q.Id, out var st) && st.Status != "active")).Select(q => q.Id + (w.G.World.Quests.TryGetValue(q.Id, out var st2) ? "." + st2.Stage : " (never begun)"))));
                 if (!w.Finished) text.AppendLine("   open: " + string.Join(", ", w.G.World.Quests.Where(q => q.Value.Status == "active").Select(q => $"{q.Key}.{q.Value.Stage}").Take(30)));
                 if (Environment.GetEnvironmentVariable("PACE_WHY") != null) text.AppendLine("   flags: " + string.Join(" ", w.G.Flags.Select(x => x.Key + (x.Value is bool ? "" : "=" + x.Value))) + "\n   has: " + string.Join(" ", w.G.Pc.Inventory.Items.Select(i => i.Def)) + "\n   fallen: " + string.Join(" ", w.G.Npcs.Where(x => x.Value.Dead == true).Select(x => x.Key)) + "\n   last: " + string.Join(" ", w.LastRound) + "\n   said: " + string.Join(" ", w.G.World.Seen.Keys));
+            }
+            text.AppendLine("\nlevel at which each place is first come to (least, middle, most):");
+            foreach (var a in arrived.OrderBy(a => Middle(a.Value)).ThenBy(a => a.Key)) text.AppendLine($"  {a.Key,-22} {a.Value.Min(),3} {Middle(a.Value),3} {a.Value.Max(),3}   ({a.Value.Count})");
+            if (hours.Count > 0)
+            {
+                hours.Sort(); var h = hours[hours.Count / 2];
+                text.AppendLine($"\nhours (estimated): the story and what it leads to {hours[0].Story:0}-{hours[^1].Story:0}, middle {h.Story:0}; with half the ruins, thirty jobs and half the meetings {hours[0].All:0}-{hours[^1].All:0}, middle {h.All:0}");
+                text.AppendLine($"   reckoned at {WordsAMinute} words a minute, {SecondsAnAnswer} s an answer (one to {WordsAnAnswer} words), {MinutesAFight} min a fight, {MinutesAPlace} min to look round a place, {JourneysAQuest} journeys a quest of {MinutesAJourney} min, {MinutesARuin} min a ruin, {MinutesAJob} min a job, {MinutesAMeeting} min a meeting, {Upkeep - 1:0%} for packs, trade and the character page");
             }
             TestContext.Out.WriteLine(text.ToString());
             if (Environment.GetEnvironmentVariable("PACE_REPORT") is string to && to != "") File.WriteAllText(to, text.ToString());

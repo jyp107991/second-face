@@ -19,7 +19,7 @@ export const TRAITS: Record<string, TraitDef> = {
   },
   sweet_talker: {
     id: 'sweet_talker', name: 'Sweet-Talker',
-    desc: 'Words come easy. +15 Speech, but people who catch you lying never forget it (lies have harsher consequences).',
+    desc: 'Words come easy: +15 Speech. But a failed Speech check costs you double, and whoever heard it is harder to talk round from then on.',
     mods: [{ target: 'skill:speech', add: 15 }],
     flags: ['harsh_lie_memory'],
   },
@@ -66,7 +66,7 @@ export const TRAITS: Record<string, TraitDef> = {
   },
   scrounger: {
     id: 'scrounger', name: 'Scrounger',
-    desc: 'You find more in every container, but merchants sense your hunger: buying costs 10% more.',
+    desc: 'You find more in places nobody keeps, but merchants sense your hunger: buying costs 10% more.',
     mods: [{ target: 'price_buy', mul: 1.1 }],
     flags: ['more_loot'],
   },

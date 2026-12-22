@@ -234,6 +234,14 @@ at the first step (750) the same stories ended at level 9–11. Without the road
 level 21–26. Kill XP is low; quest/discovery/check XP is high (non-combat builds level at the same pace). Passing a check gives
 XP once per check: 5, and one more for every 5 points of its difficulty.
 
+**How dangerous a place is** belongs to the place and never follows the player (`src/content/npcs/threat.ts`): each place has a
+level, those who can turn on the player are raised to it from what was written for them (their order within the place is kept),
+with the skill, the arms and the perks people need to last there, and rounds for every gun they carry. Coming back stronger to a
+place that once beat you is easy, and going somewhere too early is a real risk. Skill past 30 adds to damage on both sides (one
+per cent a point, seven tenths more at 100), so that fights between seasoned people stay about as long as early ones. `npm run
+fights` plays every story fight with a party of the level at which the player gets there, and asserts the band: nothing a party
+cannot win, no stalemates, and the late world's larger fights costing 12–45% of the party's health.
+
 ### 3.7 Checks
 - **Dialogue / scene checks:** deterministic: `value ≥ DC` passes. Shown as `[Speech 50]`, green when met,
   red when not. Modifiers are explicit: knowledge you've learned (−10/−25 DC), evidence items, companion

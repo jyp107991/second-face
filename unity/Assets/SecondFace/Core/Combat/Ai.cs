@@ -218,7 +218,7 @@ namespace SecondFace.Core.Combat
 
             // ---- a demand to yield, prisoners ----------------------------------------------------------------------------
             if (p.ArrestFirst && !u.C.MinorUsed && !u.C.Used.Contains("shout") && x.Foes.Any(f => f.SeenNow && !f.U.C.IsPlayer && f.Dist <= 15))
-                acts.Add(new AiStep { Kind = "shout", Score = 60, Why = "free" });
+                acts.Add(new AiStep { Kind = "shout", Score = 1000, Why = "free, so always first" });
             var capture = Capture(u, p);
             if (capture != null) acts.Add(capture);
 

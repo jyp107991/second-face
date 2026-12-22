@@ -25,6 +25,9 @@ namespace SecondFace.Tests
     public sealed class StoryWalk
     {
         /// <summary>The story's points, by the quests' own acts, and what has been gained by each.</summary>
+        /// <summary>The level each place was first come to at.</summary>
+        public readonly Dictionary<string, int> Arrived = new();
+
         public sealed class Tally
         {
             public Dictionary<string, double> Xp = new(); public int Words, Answers, Talks, Fights, Foes, Quests, Places, Containers, Journeys; public int Level; public double Days;
@@ -139,7 +142,7 @@ namespace SecondFace.Tests
         {
             if (G.LocationId != place) Now.Journeys++;
             Here.Enter(G, place, map); if (!G.World.KnownLocations.Contains(place)) G.World.KnownLocations.Add(place);
-            if (!G.Flags.ContainsKey("visited_" + map)) Now.Places++;
+            if (!G.Flags.ContainsKey("visited_" + map)) { Now.Places++; Arrived[map] = G.Pc.Sheet.Level; }
             G.Flags["visited_" + map] = true; G.Flags["visited_" + place] = true;
             if (map is not ("cistern9" or "c9_mouth") && !G.Flags.ContainsKey("c9_left")) G.Flags["c9_left"] = true;
             Trail.Add(map); LastRound.Add("> " + map);

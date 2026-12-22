@@ -131,7 +131,7 @@ export const CORRIDOR_NPCS: NpcDef[] = [
     // the depot's foreman fitter; Dorcas's keeper
     id: 'npc_rc_16', name: 'Ida Szalai', look: { seed: 5116, frame: 'narrow', age: 55, ancestry: 'north_european', over: { hair: { style: 'cut_crop', color: 0x8a8782 }, weathering: 0.55, scars: ['burn_left'] } }, role: 'tech',
     level: 4, ...YD, courage: 55, dialogue: 'd_rc_ida', attrs: { wits: 8, grit: 7 }, skills: { mechanics: 70, science: 45 }, tolls: 120,
-    merchant: { buys: ['junk', 'tool', 'weapon', 'ammo'], cash: 360, restockDays: 5, markup: 1.3, stock: [['t_repair', 3], ['j_wiring', 4], ['j_electronics', 2], ['j_scrap', 8], ['u_powercell', 2], ['j_fuel', 3], ['a_38', 24], ['a_12ga', 16], ['a_9mm', 20], ['w_sledge', 1]] },
+    merchant: { buys: ['junk', 'tool', 'weapon', 'ammo'], cash: 360, restockDays: 5, markup: 1.3, stock: [['t_repair', 3], ['j_wiring', 4], ['j_electronics', 2], ['j_scrap', 8], ['u_powercell', 2], ['j_fuel', 3], ['a_38', 24], ['a_12ga', 16], ['a_9mm', 20], ['w_sledge', 1], ['w_ram', 1]] },
     schedule: [{ from: 6, to: 12, spot: 'ida_shed', activity: 'work' }, { from: 12, to: 21, spot: 'ida', activity: 'work' }, sleep('ida_sleep', 21, 6)],
     barks: ['She\'s not dead. She\'s sulking.', 'Grain, still, tank, engine. Break one and the Line stops.', 'Hand me that. No, the other that.'],
   },

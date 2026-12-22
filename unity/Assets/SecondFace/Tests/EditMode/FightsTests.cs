@@ -23,18 +23,26 @@ namespace SecondFace.Tests
     /// Every fight the story can come to, played at the level the player comes to it (`npm run fights`): the people the content
     /// turns hostile, with their own sheets and gear, against a party with what the economy simulation has in its bags on the way
     /// into the place (<see cref="EconomyTests.Kits"/>), companions at the player's pace. The AI plays both sides, so a win rate here is
-    /// that of a player who fights sensibly and does not reload; what each fight should come to is <see cref="Low"/>..<see cref="High"/>.
+    /// that of a player who fights sensibly and does not reload; what fights should come to is asserted at the end (DESIGN §3.6).
     /// </summary>
     public class FightsTests
     {
-        [TearDown] public void Clean() => Jobs.Register(States.NewGame("shale", 1, 1));
+        [TearDown] public void Clean() { Jobs.Register(States.NewGame("shale", 1, 1)); Arena.Forget("w_smoke_t", "w_flash_t"); }
 
         /// <summary>The metres round the player in which whoever has turned joins (Combat.Reach), and the cell size of a map's plan.</summary>
         private const double Reach = 30, Cell = 2;
 
-        /// <summary>The level the player has on the way into a place: the story's points and the places between them.</summary>
-        private static readonly (string Act, int From, int To)[] Levels =
-        { ("Leave Cistern", 1, 2), ("End Chapter One", 2, 4), ("End Act 1", 4, 9), ("Mid Act 2", 9, 14), ("End Act 2", 14, 20), ("Act 3", 20, 24) };
+        /// <summary>The story's points, by which the economy simulation counts what a player has.</summary>
+        private static readonly string[] Acts = { "Leave Cistern", "End Chapter One", "End Act 1", "Mid Act 2", "End Act 2", "Act 3" };
+
+        /// <summary>The level the player comes to a fight at: the place's (content's `place_levels`, measured by `npm run pacing`),
+        /// or the story's where the story brings the fight there later.</summary>
+        private static int LevelAt(string map, string flag)
+        {
+            var t = ContentFixture.Db().Table("place_levels"); var level = (int?)t["places"][map] ?? 1;
+            foreach (var p in ((JObject)t["story"]).Properties()) if (flag.StartsWith(p.Name)) level = Math.Max(level, (int)p.Value);
+            return level;
+        }
 
         /// <summary>Who travels with a player who takes people on, by the story's points (as many as their Presence allows).</summary>
         private static readonly Dictionary<string, string[]> Company = new()
@@ -78,21 +86,19 @@ namespace SecondFace.Tests
                     // the most who can stand within the fight's reach of one of them
                     double D((NpcPlacement p, NpcDef def) a, (NpcPlacement p, NpcDef def) b) => Math.Sqrt(Math.Pow(a.p.X - b.p.X, 2) + Math.Pow(a.p.Y - b.p.Y, 2)) * Cell;
                     var at = turned.OrderByDescending(c => turned.Count(o => D(c, o) < Reach)).ThenByDescending(c => c.def.Level).First();
-                    var them = turned.Where(o => D(at, o) < Reach).ToList();
+                    // (one person has several places in a map, one for each time of the story they stand elsewhere: they fight once)
+                    var them = turned.Where(o => D(at, o) < Reach).OrderBy(o => D(at, o)).GroupBy(o => o.def.Id + (o.p.If == null ? o.p.Id : "")).Select(o => o.First()).ToList();
                     var kit = flag.StartsWith("a3_") ? "Act 3" : kits.FirstOrDefault(k => k.Map == m.Id)?.Act;
                     if (kit == null) continue;
-                    var act = Levels.First(x => x.Act == kit);
-                    var there = kits.Where(k => k.Act == kit).Select(k => k.Map).ToList(); var i = there.IndexOf(m.Id);
-                    var level = i < 0 ? act.To : (int)Math.Round(act.From + (act.To - act.From) * (i + 0.5) / there.Count);
                     l.Add(new Group
                     {
-                        Map = m.Id, Flag = flag, Act = kit, Level = level,
+                        Map = m.Id, Flag = flag, Act = kit, Level = LevelAt(m.Id, flag),
                         Them = them.Select(o => (o.def, (o.p.X - at.p.X) * Cell, (o.p.Y - at.p.Y) * Cell)).ToList(),
-                        With = people.Where(x => x.def.Ally != null && x.def.HostileIf == null && Logic.Test(x.def.Ally, g) && D(at, x) < 80).Select(o => (o.def, (o.p.X - at.p.X) * Cell, (o.p.Y - at.p.Y) * Cell)).ToList(),
+                        With = people.Where(x => x.def.Ally != null && x.def.HostileIf == null && Logic.Test(x.def.Ally, g) && D(at, x) < 80).OrderBy(x => D(at, x)).GroupBy(x => x.def.Id).Select(x => x.First()).Select(o => (o.def, (o.p.X - at.p.X) * Cell, (o.p.Y - at.p.Y) * Cell)).ToList(),
                     });
                 }
             }
-            return l.OrderBy(g => Array.FindIndex(Levels, x => x.Act == g.Act)).ThenBy(g => g.Level).ThenBy(g => g.Key, StringComparer.Ordinal).ToList();
+            return l.OrderBy(g => Array.IndexOf(Acts, g.Act)).ThenBy(g => g.Level).ThenBy(g => g.Key, StringComparer.Ordinal).ToList();
         }
 
         // ---- the player's side
@@ -138,6 +144,9 @@ namespace SecondFace.Tests
 
         private static void Take(List<ItemInst> bags, ItemInst i, int n) { i.Qty -= n; if (i.Qty <= 0) bags.Remove(i); }
 
+        /// <summary>What somebody who fights hand to hand learns first (none of it asks for a skill, so the rule below would miss it).</summary>
+        private static readonly string[] CloseFighter = { "charge", "toughness", "brute", "cleave", "lifegiver", "last_stand" };
+
         private static List<BattleUnit> Party(Group g, JObject build, EconomyTests.Kit kit)
         {
             var s = Sheet.Empty("You");
@@ -150,7 +159,9 @@ namespace SecondFace.Tests
             while (s.PendingPerks > 0)
             {
                 var can = Registry.Perks.Values.Where(p => Sheet.PerkAvailable(s, p.Id)).ToList(); if (can.Count == 0) break;
-                var pick = can.OrderByDescending(p => p.Req?.Skills?.Keys.Any(k => s.Tagged.Contains(k) && k is "firearms" or "melee" or "arc" or "explosives") == true ? 2 : p.Id is "toughness" or "lifegiver" or "last_stand" or "quick_draw" ? 1 : 0).ThenBy(p => p.Id, StringComparer.Ordinal).First();
+                var first = s.Tagged.Contains("melee") ? CloseFighter : Array.Empty<string>();
+                int Rank(string id) => Array.IndexOf(first, id) is var at and >= 0 && s.PerkRank(id) == 0 ? 100 - at : 0;
+                var pick = can.OrderByDescending(p => Rank(p.Id)).ThenByDescending(p => p.Req?.Skills?.Keys.Any(k => s.Tagged.Contains(k) && k is "firearms" or "melee" or "arc" or "explosives") == true ? 2 : p.Id is "toughness" or "lifegiver" or "last_stand" or "quick_draw" ? 1 : 0).ThenBy(p => p.Id, StringComparer.Ordinal).First();
                 if (!Sheet.TakePerk(s, pick.Id)) break;
             }
             foreach (var c in kit.Chrome) Chrome.Install(s, c, 1, 90, 8, 0.99);
@@ -174,7 +185,7 @@ namespace SecondFace.Tests
 
         // ---- a fight
 
-        internal sealed class Result { public bool Won; public int Rounds; public double Hp; public int Down; }
+        internal sealed class Result { public bool Won; public int Rounds; public double Hp, Cost; public int Down; }
 
         private static Result Play(Group g, JObject build, EconomyTests.Kit kit, int n, string difficulty)
         {
@@ -187,10 +198,13 @@ namespace SecondFace.Tests
             foreach (var (d, x, z) in g.Them) { var u = Them(d, d.Id + "#" + k++, true); Stand(field, all, u, 21 + x * 0.5, 14.5 + z * 0.5); all.Add(u); }
             foreach (var (d, x, z) in g.With) { var u = Them(d, d.Id + "#" + k++, false); Stand(field, all, u, 7 + Math.Abs(x) * 0.1, 14.5 + z * 0.4); all.Add(u); }
             var b = Arena.New(field, (uint)(977 * (n + 1) + 13), difficulty);
+            if (Environment.GetEnvironmentVariable("FIGHT_WHO") is string who && who == (string)build["id"])
+                foreach (var u in all) TestContext.Out.WriteLine($"WHO {g.Key} {(u.Hostile ? "foe" : "own")} {u.C.Id} lvl {u.C.Sheet.Level} hp {Sheet.Derived(u.C.Sheet).MaxHp} dt {Sheet.Derived(u.C.Sheet).Dt} dr {Sheet.Derived(u.C.Sheet).Dr} ap {Sheet.Derived(u.C.Sheet).Ap} | {string.Join(" ", new[] { "primary", "secondary" }.Select(x => u.C.Inv.EquippedAt(x)?.Def))} | melee {Sheet.Skill(u.C.Sheet, "melee")} guns {Sheet.Skill(u.C.Sheet, "firearms")} | {string.Join(" ", u.C.Sheet.Perks.Select(p => p.Key + p.Value))}");
             b.Start(all, false, true);
             var st = Arena.Play(b, 40, null, false);
             var pc = ours[0].C.Sheet;
-            return new Result { Won = b.Outcome is "victory" or "fled", Rounds = st.Rounds, Hp = Math.Max(0, pc.Hp) / (double)Sheet.Derived(pc).MaxHp, Down = ours.Count(u => u.C.Sheet.Hp <= 0) };
+            return new Result { Won = b.Outcome is "victory" or "fled", Rounds = st.Rounds, Hp = Math.Max(0, pc.Hp) / (double)Sheet.Derived(pc).MaxHp, Down = ours.Count(u => u.C.Sheet.Hp <= 0),
+                Cost = 1 - ours.Sum(u => Math.Max(0.0, u.C.Sheet.Hp)) / ours.Sum(u => (double)Sheet.Derived(u.C.Sheet).MaxHp) };
         }
 
         private static void Stand(GridField f, List<BattleUnit> all, BattleUnit u, double x, double z)
@@ -208,13 +222,13 @@ namespace SecondFace.Tests
 
         // ---- the report
 
-        private static string Report(int seeds, string difficulty, string only, out List<(Group G, double Win, double Rounds, double Hp, double Down)> rows)
+        private static string Report(int seeds, string difficulty, string only, out List<(Group G, double Win, double Rounds, double Hp, double Down, double Cost)> rows)
         {
             ContentFixture.Db(); Arena.Kit();
             var builds = ContentFixture.Db().Table("builds")["reference"].OfType<JObject>().ToList();
             var kits = builds.ToDictionary(b => (string)b["id"], b => EconomyTests.Kits((string)b["id"], 1));
             var text = new StringBuilder(); rows = new();
-            text.AppendLine($"{difficulty}: {"",-30}{"lvl",4}{"them",6}{"(levels)",9}{"won",6}{"rounds",8}{"hp left",9}{"down",6}  by build");
+            text.AppendLine($"{difficulty}: {"",-30}{"lvl",4}{"them",6}{"(levels)",9}{"won",6}{"rounds",8}{"hp left",9}{"down",6}{"cost",6}  by build");
             foreach (var g in Fights().Where(g => only == null || g.Key.Contains(only)))
             {
                 var by = new Dictionary<string, List<Result>>(); var n = 0;
@@ -225,9 +239,9 @@ namespace SecondFace.Tests
                     for (var s = 0; s < seeds; s++) by[id].Add(Play(g, b, kit, n++, difficulty));
                 }
                 var all = by.Values.SelectMany(x => x).ToList();
-                var row = (g, all.Average(r => r.Won ? 1.0 : 0), all.Average(r => r.Rounds), all.Where(r => r.Won).Select(r => r.Hp).DefaultIfEmpty(0).Average(), all.Average(r => r.Down));
+                var row = (g, all.Average(r => r.Won ? 1.0 : 0), all.Average(r => r.Rounds), all.Where(r => r.Won).Select(r => r.Hp).DefaultIfEmpty(0).Average(), all.Average(r => r.Down), all.Average(r => r.Cost));
                 rows.Add(row);
-                text.AppendLine($"{g.Key,-38}{g.Level,4}{g.Them.Count + (g.With.Count > 0 ? "-" + g.With.Count : ""),6}{g.Them.Min(t => t.Def.Level) + "-" + g.Them.Max(t => t.Def.Level),9}{row.Item2,6:0%}{row.Item3,8:0.0}{row.Item4,9:0%}{row.Item5,6:0.0}  "
+                text.AppendLine($"{g.Key,-38}{g.Level,4}{g.Them.Count + (g.With.Count > 0 ? "-" + g.With.Count : ""),6}{g.Them.Min(t => t.Def.Level) + "-" + g.Them.Max(t => t.Def.Level),9}{row.Item2,6:0%}{row.Item3,8:0.0}{row.Item4,9:0%}{row.Item5,6:0.0}{row.Item6,6:0%}  "
                     + string.Join(" ", by.Select(kv => $"{kv.Key.Substring(0, 3)} {kv.Value.Average(r => r.Won ? 100 : 0):0}")));
             }
             return text.ToString();
@@ -237,11 +251,18 @@ namespace SecondFace.Tests
         public void EveryStoryFightAtTheLevelItIsMet()
         {
             var seeds = int.TryParse(Environment.GetEnvironmentVariable("FIGHT_SEEDS"), out var n) ? n : 2;
-            var clock = Stopwatch.StartNew(); var text = "";
-            foreach (var d in (Environment.GetEnvironmentVariable("FIGHT_DIFFICULTY") ?? "normal").Split(',')) text += Report(seeds, d, Environment.GetEnvironmentVariable("FIGHT_ONLY"), out _) + "\n";
+            var clock = Stopwatch.StartNew(); var text = ""; List<(Group G, double Win, double Rounds, double Hp, double Down, double Cost)> rows = null;
+            foreach (var d in (Environment.GetEnvironmentVariable("FIGHT_DIFFICULTY") ?? "normal").Split(',')) text += Report(seeds, d, Environment.GetEnvironmentVariable("FIGHT_ONLY"), out rows) + "\n";
             text += $"{clock.Elapsed.TotalSeconds:0} s";
             TestContext.Out.WriteLine(text);
             if (Environment.GetEnvironmentVariable("FIGHT_REPORT") is string to && to != "") File.WriteAllText(to, text);
+            if (Environment.GetEnvironmentVariable("FIGHT_ONLY") != null || (Environment.GetEnvironmentVariable("FIGHT_DIFFICULTY") ?? "normal") != "normal") return;
+            // nobody plays it for them, so the odds of a player who thinks and carries more are better than these
+            var wrong = rows.Where(x => x.Win < (x.G.Them.Count >= 4 ? 0.25 : 0.5) - (x.G.Level <= 3 ? 0.25 : 0)).Select(x => $"{x.G.Key} is won {x.Win:0%}").Concat(rows.Where(x => x.Rounds > 30).Select(x => $"{x.G.Key} takes {x.Rounds:0} rounds")).ToList();
+            Assert.That(wrong, Is.Empty, text);
+            // the late world is as dangerous as the first valley: its larger fights cost a party a good part of its health
+            var late = rows.Where(x => x.G.Level >= 12 && x.G.Them.Count >= 3).ToList();
+            Assert.That(late.Average(x => x.Cost), Is.InRange(0.12, 0.45), text); Assert.That(rows.Average(x => x.Rounds), Is.InRange(5, 12), text);
         }
     }
 }

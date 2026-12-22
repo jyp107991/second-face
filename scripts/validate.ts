@@ -5,6 +5,7 @@ import { ACT_LEVEL, REFERENCE_BUILDS } from '../src/content/rules/builds';
 import { JOBS } from '../src/content/jobs';
 import { validateJobs } from '../src/engine/world/jobs';
 import { ROLES } from '../src/engine/data/outfits';
+import { PLACE_LEVEL } from '../src/content/npcs/threat';
 import { RUINS } from '../src/content/ruins';
 import { validateRuins } from '../src/engine/world/ruins';
 import { readdirSync, statSync, existsSync } from 'node:fs';
@@ -24,7 +25,19 @@ function emptyMetas(dir: string): string[] {
   return out;
 }
 
+/** Every place where people can turn on the player says how dangerous it is, and nobody there holds an empty gun. */
+function threats(): string[] {
+  const out: string[] = [];
+  for (const m of Object.values(MAPS)) for (const p of m.npcs ?? []) {
+    const d = NPCS[p.def]; if (!d?.hostileIf || /^(dev|bench|ruin|wild)_/.test(m.id)) continue;
+    if (PLACE_LEVEL[m.id] === undefined) out.push(`threat: ${m.id} has people who can turn (${p.def}) and no level in PLACE_LEVEL`);
+    for (const i of d.equip ?? []) { const a = ITEMS[i]?.weapon?.ammo; if (a && !(d.inventory ?? []).some(([x]) => ITEMS[x]?.ammo?.type === a)) out.push(`threat: ${d.id} carries ${i} and no rounds for it`); }
+  }
+  return [...new Set(out)];
+}
+
 const errs = [
+  ...threats(),
   ...validateContent({ maps: MAPS, items: ITEMS, perks: PERKS, traits: TRAITS, npcs: NPCS, dialogues: DIALOGUES, quests: QUESTS, leads: LEADS, conclusions: CONCLUSIONS, settlements: SETTLEMENTS, chrome: CHROME, regions: REGIONS, worldMap: WORLD_MAP, factions: FACTIONS, letters: LETTERS, families: FAMILIES }),
   ...checkCoverage(QUESTS, REFERENCE_BUILDS, ACT_LEVEL),
   ...validateJobs(JOBS, { settlements: SETTLEMENTS, items: ITEMS, maps: MAPS, factions: FACTIONS, regions: REGIONS, worldMap: WORLD_MAP, roles: ROLES }),

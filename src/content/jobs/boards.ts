@@ -42,5 +42,5 @@ export const ARMS: JobsDef['arms'] = [
   { upTo: 4, kits: [['w_zip38', 'a_38', 8, null], ['w_machete', null, 0, 'r_hood'], ['w_pipe', null, 0, 'r_scrap'], ['w_spear', null, 0, null]] },
   { upTo: 7, kits: [['w_revolver38', 'a_38', 12, 'r_duster'], ['w_sawnoff', 'a_12ga', 8, null], ['w_sledge', null, 0, 'r_scrap'], ['w_pistol9', 'a_9mm', 12, 'r_hood']] },
   { upTo: 10, kits: [['w_pump', 'a_12ga', 10, 'r_duster'], ['w_smg9', 'a_9mm', 30, null], ['w_pistol9', 'a_9mm', 18, 'r_scrap'], ['w_machete', null, 0, 'r_scrap']] },
-  { upTo: 99, kits: [['w_bolt308', 'a_308', 10, 'r_duster'], ['w_smg9', 'a_9mm', 40, 'r_riot'], ['w_pump', 'a_12ga', 12, 'r_riot'], ['w_sledge', null, 0, 'r_riot']] },
+  { upTo: 99, kits: [['w_bolt308', 'a_308', 10, 'r_duster'], ['w_smg9', 'a_9mm', 40, 'r_riot'], ['w_pump', 'a_12ga', 12, 'r_riot'], ['w_ram', null, 0, 'r_riot'], ['w_filament', null, 0, 'r_riot']] },
 ];

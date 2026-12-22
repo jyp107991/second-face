@@ -154,7 +154,7 @@ export const SOUNDS: SoundsDef = {
     w_smg9: { shot: 'shot_smg_', reload: 'reload_rifle' }, w_sawnoff: { shot: 'shot_shotgun_', reload: 'reload_shotgun' },
     w_pump: { shot: 'shot_shotgun_', reload: 'reload_shotgun' }, w_bolt308: { shot: 'shot_rifle_', reload: 'reload_rifle' },
     w_carbine556: { shot: 'shot_rifle_', reload: 'reload_rifle' }, w_arc_pistol: { shot: 'shot_arc_', reload: 'switch_' },
-    w_shiv: { blow: 'hit_blade_' }, w_machete: { blow: 'hit_blade_' }, w_sabre: { blow: 'hit_blade_' }, w_spear: { blow: 'hit_blade_' },
+    w_shiv: { blow: 'hit_blade_' }, w_machete: { blow: 'hit_blade_' }, w_sabre: { blow: 'hit_blade_' }, w_filament: { blow: 'hit_blade_' }, w_ram: { blow: 'hit_blunt_' }, w_spear: { blow: 'hit_blade_' },
     w_knife_throw: { blow: 'hit_blade_' }, w_pipe: { blow: 'hit_blunt_' }, w_sledge: { blow: 'hit_blunt_' }, w_knuckles: { blow: 'hit_fist_' },
     w_molotov: { blow: 'fire_burst' }, w_frag: { blow: 'explosion_' },
   },

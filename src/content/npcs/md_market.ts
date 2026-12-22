@@ -34,7 +34,7 @@ export const MARKET_NPCS: NpcDef[] = [
   {
     id: 'npc_mk_04', name: 'Harlan Galt', look: { seed: 9204, frame: 'broad', age: 49, ancestry: 'north_european', over: { hair: { style: 'cut_crew', color: 0x5a5048 }, facialHair: 'moustache', weathering: 0.5 } }, role: 'trader',
     level: 5, ...MK, courage: 60, dialogue: 'd_mk_galt', attrs: { brawn: 6, wits: 6, presence: 6 }, skills: { firearms: 50, barter: 45, mechanics: 40 }, tolls: 280,
-    merchant: { buys: ['weapon', 'ammo', 'armor'], cash: 600, restockDays: 4, markup: 1.5, stock: [['w_revolver38', 1], ['w_pistol9', 1], ['w_smg9', 1], ['w_bolt308', 1], ['w_pump', 1], ['a_9mm', 40], ['a_38', 30], ['a_12ga', 20], ['a_556', 24], ['a_308', 12], ['a_44', 12], ['a_9mm_hp', 12], ['r_duster', 1], ['r_helmet', 1]] },
+    merchant: { buys: ['weapon', 'ammo', 'armor'], cash: 600, restockDays: 4, markup: 1.5, stock: [['w_revolver38', 1], ['w_pistol9', 1], ['w_smg9', 1], ['w_bolt308', 1], ['w_pump', 1], ['w_filament', 1], ['a_9mm', 40], ['a_38', 30], ['a_12ga', 20], ['a_556', 24], ['a_308', 12], ['a_44', 12], ['a_9mm_hp', 12], ['r_duster', 1], ['r_helmet', 1]] },
     equip: ['w_hand44', 'r_duster'], inventory: [['a_38', 12]],
     schedule: [{ from: 8, to: 20, spot: 'gun_stall', activity: 'trade' }, sleep('gun_back', 20, 8)],
     barks: ['Unlicensed. Everything in Old Market is; that\'s what the wardens count.', 'Guild ammunition, Mender pistols, one rifle I won\'t say where from.', 'Point it at the floor in here.'],

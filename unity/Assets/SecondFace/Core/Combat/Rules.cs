@@ -268,6 +268,16 @@ namespace SecondFace.Core.Combat
             return b;
         }
 
+        /// <summary>
+        /// What practice adds to a hit (DESIGN §3.6): past 30 each point of the weapon's skill is worth one per cent more damage, up to
+        /// seven tenths more at 100. Skill goes on paying once the hit chance is near its top, and since health grows with
+        /// the level, a fight between seasoned people takes about as many rounds as one between beginners.
+        /// </summary>
+        public static double Practised(CharacterSheet s, WeaponDef w, List<Modifier> mods = null) => 1 + Math.Max(0, Math.Min(100, Sheet.Skill(s, w.Skill, mods)) - 30) / 100.0;
+
+        /// <summary>What a strong arm adds to a blow: two for every point of Brawn over 5.</summary>
+        public static int Strength(CharacterSheet s, List<Modifier> mods = null) => 2 * Math.Max(0, Sheet.Attr(s, "brawn", mods) - 5);
+
         /// <summary>The damage one hit would do to this defender after their armour (min, max, a critical's max), as the
         /// UI shows it (COMBAT.md B3).</summary>
         public static (int Min, int Max, int CritMax) DamageRange(Combatant att, Combatant def, AttackOpts opts = null)
@@ -278,9 +288,9 @@ namespace SecondFace.Core.Combat
             var ammo = item?.LoadedAmmo != null && Items.Has(item.LoadedAmmo) ? Items.Def(item.LoadedAmmo).Ammo : null;
             double Raw(double d)
             {
-                if (IsMelee(w)) d = Sheet.ModValue(mods, "dmg_melee", d + Math.Max(0, Sheet.Attr(att.Sheet, "brawn", mods) - 5));
+                if (IsMelee(w)) d = Sheet.ModValue(mods, "dmg_melee", d + Strength(att.Sheet, mods));
                 else { d = Sheet.ModValue(mods, "dmg_ranged", d); if (ammo != null) d *= ammo.DmgMult; }
-                return d * opts.DmgMul;
+                return d * opts.DmgMul * Practised(att.Sheet, w, mods);
             }
             var dd = Sheet.Derived(def.Sheet);
             double dt = Math.Max(0, dd.Dt - (ammo?.DtPen ?? 0)) + (Sheet.HasFlag(def.Sheet, "cover_dt") && (opts.Cover ?? "none") != "none" ? 3 : 0);
@@ -380,7 +390,7 @@ namespace SecondFace.Core.Combat
             var ammo = item?.LoadedAmmo != null ? Items.Def(item.LoadedAmmo).Ammo : null;
             if (IsMelee(w))
             {
-                dmg += Math.Max(0, Sheet.Attr(aSheet, "brawn") - 5);
+                dmg += Strength(aSheet, mods);
                 dmg = Sheet.ModValue(mods, "dmg_melee", dmg);
             }
             else
@@ -388,7 +398,7 @@ namespace SecondFace.Core.Combat
                 dmg = Sheet.ModValue(mods, "dmg_ranged", dmg);
                 if (ammo != null) dmg *= ammo.DmgMult;
             }
-            dmg *= dmgMul;
+            dmg *= dmgMul * Practised(aSheet, w, mods);
             var dd = Sheet.Derived(ds);
             double dt = Math.Max(0, dd.Dt - (ammo?.DtPen ?? 0));
             double dr = Math.Max(0, Math.Min(90, dd.Dr + (ammo?.DrMod ?? 0)));
@@ -454,7 +464,7 @@ namespace SecondFace.Core.Combat
 
         public static int InitialMorale(double courage = 50) => Num.RoundInt(40 + courage * 0.5);
 
-        public const int XpPerKillBase = 10;
+        public const int XpPerKillBase = 3;
         /// <summary>Kill XP is deliberately small: scaled by victim level.</summary>
         public static int KillXp(Combatant victim) => XpPerKillBase * Math.Max(1, victim.Sheet.Level);
     }
