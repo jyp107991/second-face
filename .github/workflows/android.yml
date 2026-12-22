@@ -187,6 +187,7 @@ jobs:
               'pages': full('UiTests CharacterScreenTests TipsPlayTests'),
               'play': full('BootTests KnockTests KnockPlaythroughTests ChapterOneTests ContentEventsTests PartyTests RoadPlayTests EpilogueTests'),
               'fight': full('CombatMotionPlayTests CombatQolTests FightMoveTests'),
+              'places': full('PlacesPlayTests PlacePlayTests'),
           }
           pick = os.environ['FILTER']
           if pick: out = [{'name': 'picked', 'filter': pick}]
