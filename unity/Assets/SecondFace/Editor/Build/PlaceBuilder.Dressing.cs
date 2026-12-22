@@ -30,7 +30,10 @@ namespace SecondFace.EditorTools
             var m = _dress ??= DressMaterials();
             var on = parent.gameObject.AddComponent<PlaceDressing>();
             on.Things = PlaceDress.Pack(dress.Things.OrderBy(t => PlaceDress.CellOf(t.X, t.Z)).ToList());
-            on.Boxes = PlaceDress.Pack(dress.Boxes());
+            var boxes = dress.Boxes(); on.Boxes = PlaceDress.Pack(boxes);
+            // what of it and of the place itself stops a shot (the kits' own models have their colliders)
+            var cover = PlaceCover.Of(p, walk, city, country, PlaceGates.Of(map, p, layout).Where(g => !g.Opens).SelectMany(g => g.Pieces), boxes);
+            parent.gameObject.AddComponent<PlaceCovers>().Boxes = PlaceCover.Pack(cover);
             on.Solid = m.Solid; on.CutOut = m.Cut; on.Marks = m.Marks; on.MarksOn = m.MarksOn; on.Light = m.Light; on.Shade = m.Shade;
             on.Holder = Child(parent, "dressing_cells");
             on.Holder.gameObject.AddComponent<NavMeshModifier>().ignoreFromBuild = true;

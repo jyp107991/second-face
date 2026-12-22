@@ -15,8 +15,8 @@ namespace SecondFace.Game.World
     /// things, ten bytes each, and the cells of it (<see cref="PlaceDress.Cell"/> m) within <see cref="Near"/> of the focus are
     /// made into one mesh each on a worker thread and let go again further off. A cell is at most four draws: the things, what of
     /// them is drawn with holes, the marks on the ground, and at night the light of their lamps. All of the place's shadows from
-    /// it are one mesh of boxes (Shade), and so is what people walk round: that one stands from the first frame, since the NavMesh
-    /// is made of it. The cells themselves are kept out of the NavMesh. One map of a place has one of these; it is drawn while
+    /// it are one mesh of boxes (Shade), and what people walk round is another, never drawn: it stands from the first frame, since the
+    /// NavMesh is made of it. The cells themselves are kept out of the NavMesh. One map of a place has one of these; it is drawn while
     /// that map is (its surface over the ground, a cell while the player is in it).
     /// </summary>
     [DefaultExecutionOrder(-60)]   // before PlaceInteriors, which lists what is under the ground, and WorldNav
@@ -61,21 +61,28 @@ namespace SecondFace.Game.World
                 if (!_things.TryGetValue(cell, out var list)) _things[cell] = list = new List<int>();
                 list.Add(k);
             }
-            ShadeMesh("walked", transform, true);
-            ShadeMesh("over", Holder, false);
+            BoxMesh("walked", transform, true);
+            BoxMesh("shade", Holder, false);
         }
 
-        /// <summary>The boxes as one mesh that only the sun sees: those walked round (the NavMesh takes them in), and the rest.</summary>
-        private void ShadeMesh(string name, Transform parent, bool walked)
+        /// <summary>What the walk's boxes stand to at least, over their foot (m): more than an agent climbs (0.75 m, the project's), or
+        /// the NavMesh went up over every crate and sack.</summary>
+        public const float WalkedTop = 0.95f;
+
+        /// <summary>The boxes as one mesh, twice: what the NavMesh takes in, which nothing draws (those walked round, high enough not
+        /// to be climbed, their tops turned down so nobody stands there), and what only the sun sees (all that is there).</summary>
+        private void BoxMesh(string name, Transform parent, bool walk)
         {
             var v = new List<Vector3>(); var i = new List<int>();
             for (var k = 0; k < Boxes.Length / PlaceDress.SolidBytes; k++)
             {
                 var b = PlaceDress.UnpackSolid(Boxes, k);
-                if (b.Walk != walked) continue;
+                if (walk ? !b.Walk : b.Unseen) continue;
+                if (walk && b.Sy < WalkedTop) { b.Y += (WalkedTop - b.Sy) / 2; b.Sy = WalkedTop; }
                 var turn = Quaternion.Euler(0f, b.Yaw, 0f); var o = v.Count; var c = new Vector3(b.X, b.Y, b.Z);
                 for (var q = 0; q < 8; q++) v.Add(c + turn * new Vector3((q & 1) == 0 ? -b.Sx / 2 : b.Sx / 2, (q & 2) == 0 ? -b.Sy / 2 : b.Sy / 2, (q & 4) == 0 ? -b.Sz / 2 : b.Sz / 2));
                 foreach (var q in Box) i.Add(o + q);
+                if (walk) for (var q = i.Count - 12; q < i.Count - 6; q += 3) (i[q + 1], i[q + 2]) = (i[q + 2], i[q + 1]);
             }
             if (v.Count == 0) return;
             var mesh = new Mesh { name = $"dressing_{name}", indexFormat = v.Count > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16 };
@@ -84,7 +91,7 @@ namespace SecondFace.Game.World
             go.transform.SetParent(parent, false);
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
             var r = go.AddComponent<MeshRenderer>();
-            r.sharedMaterial = Shade; r.shadowCastingMode = ShadowCastingMode.On; r.receiveShadows = false;
+            r.sharedMaterial = Shade; r.shadowCastingMode = walk ? ShadowCastingMode.Off : ShadowCastingMode.On; r.receiveShadows = false;
             r.lightProbeUsage = LightProbeUsage.Off; r.reflectionProbeUsage = ReflectionProbeUsage.Off;
             _shades.Add(mesh);
         }

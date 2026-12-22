@@ -551,7 +551,7 @@ namespace SecondFace.Game.Play
 
         private static bool Blocked(Vector3 from, Vector3 to, PlaceBuilding room)
         {
-            foreach (var h in Physics.RaycastAll(from, (to - from).normalized, Vector3.Distance(from, to) - 0.3f, ~0, QueryTriggerInteraction.Ignore))
+            foreach (var h in Physics.RaycastAll(from, (to - from).normalized, Vector3.Distance(from, to) - 0.3f, PlaceCovers.Seen, QueryTriggerInteraction.Ignore))
             {
                 if (h.collider.GetComponentInParent<Animator>() != null) continue;   // (people move)
                 if (room != null)

@@ -47,8 +47,52 @@ namespace SecondFace.Core.World
             public float Life;
         }
 
-        /// <summary>A box of something solid (turned about y): it casts the shadow and, where <see cref="Walk"/>, is walked round.</summary>
-        public struct Solid { public float X, Y, Z, Sx, Sy, Sz, Yaw; public bool Walk; }
+        /// <summary>A box of something solid (turned about y): it casts the shadow and, where <see cref="Walk"/>, is walked round;
+        /// what is <see cref="Soft"/> (cloth, leaves, net) stops no shot (<see cref="PlaceCover"/>); one <see cref="Unseen"/> casts
+        /// nothing (<see cref="Enclose"/>).</summary>
+        public struct Solid { public float X, Y, Z, Sx, Sy, Sz, Yaw; public bool Walk, Soft, Unseen; }
+
+        /// <summary>Nothing whose top is this high or higher is walked through (m: a knee), unless all of it hangs over
+        /// <see cref="Chest"/>.</summary>
+        public const float Knee = 0.45f, Chest = 1.7f;
+        /// <summary>A person's middle keeps 0.3 m off what is walked round: what stands out from it no further than this is not met.</summary>
+        public const float Spare = 0.2f;
+
+        /// <summary>The rule for every maker alike: whatever of a thing (unturned) is at a knee's height or over it and stands out from
+        /// the boxes it is walked round by gets a box of its own.</summary>
+        public static void Enclose(Made m)
+        {
+            const float C = 0.25f;
+            var top = new Dictionary<(int, int), (float X0, float Z0, float X1, float Z1, float Y)>();
+            foreach (var v in m.V)
+            {
+                if (v.Y < Knee || v.Y > Chest || m.Solids.Exists(s => s.Walk && Off(s, v.X, v.Z) <= Spare)) continue;
+                var at = ((int)Math.Floor(v.X / C), (int)Math.Floor(v.Z / C));
+                top[at] = top.TryGetValue(at, out var b) ? (Math.Min(b.X0, v.X), Math.Min(b.Z0, v.Z), Math.Max(b.X1, v.X), Math.Max(b.Z1, v.Z), Math.Max(b.Y, v.Y)) : (v.X, v.Z, v.X, v.Z, v.Y);
+            }
+            while (top.Count > 0)
+            {
+                // (what lies together, a quarter metre's gap at most, is one box)
+                var order = new List<(int X, int Z)>(top.Keys); order.Sort(); var heap = new Stack<(int X, int Z)>(); heap.Push(order[0]);
+                var all = top[order[0]]; top.Remove(order[0]);
+                while (heap.Count > 0)
+                {
+                    var k = heap.Pop();
+                    for (var dz = -2; dz <= 2; dz++)
+                        for (var dx = -2; dx <= 2; dx++)
+                            if (top.Remove((k.X + dx, k.Z + dz), out var b)) { all = (Math.Min(all.X0, b.X0), Math.Min(all.Z0, b.Z0), Math.Max(all.X1, b.X1), Math.Max(all.Z1, b.Z1), Math.Max(all.Y, b.Y)); heap.Push((k.X + dx, k.Z + dz)); }
+                }
+                m.Solids.Add(new Solid { X = (all.X0 + all.X1) / 2, Y = all.Y / 2, Z = (all.Z0 + all.Z1) / 2, Sx = Math.Max(0.12f, all.X1 - all.X0), Sy = all.Y, Sz = Math.Max(0.12f, all.Z1 - all.Z0), Walk = true, Unseen = true });
+            }
+        }
+
+        /// <summary>How far a point on the ground is from a box (0 in it).</summary>
+        public static float Off(in Solid s, float x, float z)
+        {
+            float c = (float)Math.Cos(s.Yaw * Math.PI / 180), n = (float)Math.Sin(s.Yaw * Math.PI / 180), dx = x - s.X, dz = z - s.Z;
+            float lx = Math.Max(0, Math.Abs(dx * c - dz * n) - s.Sx / 2), lz = Math.Max(0, Math.Abs(dx * n + dz * c) - s.Sz / 2);
+            return (float)Math.Sqrt(lx * lx + lz * lz);
+        }
 
         /// <summary>A stain or a mark on the ground, drawn over it.</summary>
         public struct Blot { public Mark Mark; public float X, Y, Z, Sx, Sz, Yaw; public Rgb Tint; public float A; }
@@ -444,11 +488,13 @@ namespace SecondFace.Core.World
 
             private float Heading => (float)(Math.Atan2(_t.Zx, _t.Zz) * 180 / Math.PI);
 
-            /// <summary>A part that casts a shadow and, between the shin and the waist, is walked round.</summary>
-            private void Solid(float x, float y, float z, float sx, float sy, float sz, float yaw = 0, bool? walk = null)
+            /// <summary>A part that casts a shadow and is walked round: always from the knee up (<see cref="Knee"/>), and lower where
+            /// <paramref name="walk"/> says so (left out: from the shin).</summary>
+            private void Solid(float x, float y, float z, float sx, float sy, float sz, float yaw = 0, bool? walk = null, bool soft = false)
             {
-                var p = _t.Go(x * _scale, y * _scale, z * _scale);
-                _m.Solids.Add(new Solid { X = _x + p.X, Y = _y + p.Y, Z = _z + p.Z, Sx = sx * _scale, Sy = sy * _scale, Sz = sz * _scale, Yaw = Heading + yaw, Walk = walk ?? (y + sy / 2 > 0.3f && y - sy / 2 < 0.5f) });
+                var p = _t.Go(x * _scale, y * _scale, z * _scale); float top = p.Y + sy * _scale / 2, foot = p.Y - sy * _scale / 2;
+                _m.Solids.Add(new Solid { X = _x + p.X, Y = _y + p.Y, Z = _z + p.Z, Sx = sx * _scale, Sy = sy * _scale, Sz = sz * _scale, Yaw = Heading + yaw, Soft = soft,
+                    Walk = (top >= Knee && foot < Chest) || (walk ?? (top > 0.3f && foot < 0.5f)) });
             }
 
             private void Blot(Mark mark, float x, float z, float sx, float sz, Rgb tint, float a, float yaw = float.NaN)

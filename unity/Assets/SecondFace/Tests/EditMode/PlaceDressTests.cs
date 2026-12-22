@@ -199,5 +199,101 @@ namespace SecondFace.Tests
                 }
             Assert.That(wrong.Take(12), Is.Empty);
         }
+
+        [Test]
+        public void NobodyWalksThroughWhatIsKneeHigh()
+        {
+            var wrong = new List<string>();
+            foreach (var kind in DressKit.Kinds.Where(k => !k.StartsWith("m_") && !k.StartsWith("window") && !DressKit.Spans(k)))
+                for (var look = 0; look < PlaceDress.Looks; look++)
+                {
+                    var made = new DressKit.Made(); DressKit.Make(new DressKit.Thing { Kind = kind, Seed = look, Scale = 1 }, made); var round = PlaceDress.FitOf(kind, look).Walked;
+                    foreach (var v in made.V.Where(v => v.Y >= DressKit.Knee && v.Y <= DressKit.Chest))
+                        if (!round.Any(b => DressKit.Off(b, v.X, v.Z) <= DressKit.Spare + 0.01f)) { wrong.Add($"{kind} {look} is walked through at {v.Y:0.00} m"); break; }
+                }
+            Assert.That(wrong.Take(12), Is.Empty);
+        }
+
+        [Test]
+        public void WhatStopsAShotIsWhatIsWalkedRoundAndHighAndWide()
+        {
+            var wrong = new List<string>(); var says = new List<string>();
+            foreach (var (id, (dress, _, _)) in Made)
+            {
+                var walk = PlaceWorks.Walk(Registry.Maps[id], out var plan, out var city, out var country, Region(id), _layout);
+                var boxes = dress.Boxes(); var cover = PlaceCover.Of(plan, walk, city, country, null, boxes); var packed = PlaceCover.Pack(cover);
+                bool At(float x, float z, float y) => cover.Any(c => Math.Abs(y - c.Y) <= c.Sy / 2 + 0.1f && DressKit.Off(c, x, z) < 0.12f);
+                foreach (var c in cover)
+                    if (c.Y + c.Sy / 2 < PlaceCover.High - 0.01f || Math.Max(c.Sx, c.Sz) < PlaceCover.Wide - 0.01f) wrong.Add($"{id}: {c.Sx:0.0} × {c.Sz:0.0} m, {c.Y + c.Sy / 2:0.0} m high, stops a shot at {c.X:0.0}, {c.Z:0.0}");
+                foreach (var b in boxes)
+                {
+                    var stops = b.Walk && !b.Soft && b.Y + b.Sy / 2 >= PlaceCover.High && b.Y - b.Sy / 2 < 1.4f && Math.Max(b.Sx, b.Sz) >= PlaceCover.Wide;
+                    if (stops && !At(b.X, b.Z, Math.Min(b.Y, 1.4f))) wrong.Add($"{id}: a shot goes through a box {b.Sx:0.0} × {b.Sz:0.0} × {b.Sy:0.0} m at {b.X:0.0}, {b.Z:0.0}");
+                }
+                // (a wall between two of its openings stops one too, and a door in it does not)
+                if (city == null)
+                    foreach (var w in plan.Walls.Where(w => w.Length > 3f && w.Height >= 2f))
+                        foreach (var o in w.Openings.Where(o => o.Kind != PlacePlan.OpeningKind.Window))
+                        {
+                            float x = w.Ax + (w.Bx - w.Ax) * o.At / w.Length, z = w.Az + (w.Bz - w.Az) * o.At / w.Length;
+                            if (cover.Any(c => c.Y - c.Sy / 2 < 1.4f && DressKit.Off(c, x, z) < 0.05f)) wrong.Add($"{id}: the door at {x:0.0}, {z:0.0} stops a shot");
+                        }
+                for (var k = 0; k < cover.Count; k++)
+                {
+                    var b = PlaceCover.Unpack(packed, k); var a = cover[k];
+                    if (Math.Abs(a.X - b.X) + Math.Abs(a.Y - b.Y) + Math.Abs(a.Z - b.Z) + Math.Abs(a.Sx - b.Sx) + Math.Abs(a.Sz - b.Sz) > 0.05f) wrong.Add($"{id}: box {k} does not come back as it was");
+                }
+                var most = cover.GroupBy(c => PlaceDress.CellOf(c.X, c.Z)).Select(g => g.Count()).DefaultIfEmpty(0).Max();
+                says.Add($"{id}: {cover.Count} boxes, {most} in the fullest cell");
+                if (cover.Count > 1000 || most > 80) wrong.Add($"{id}: {cover.Count} boxes, {most} in a cell");
+            }
+            TestContext.WriteLine(string.Join("\n", says));
+            Assert.That(wrong.Take(20), Is.Empty);
+        }
+
+        [Test]
+        public void EverybodyWhoMayFightKeepsTheirFootingAndRoomToMove()
+        {
+            var wrong = new List<string>(); var fights = 0;
+            foreach (var (id, (dress, plan, bare)) in Made)
+            {
+                var people = Registry.Maps[id].Npcs; if (people == null) continue;
+                if (people.Any(p => Registry.Npcs.TryGetValue(p.Def, out var d) && (d.HostileIf != null || d.Hostile == true))) fights++;
+                // (anybody may turn, wherever the story has them stand: every one of them, on every map)
+                var after = PlaceWorks.Walk(Registry.Maps[id], out _, Region(id), _layout, dress.Solids);
+                foreach (var m in plan.Markers.Where(m => m.Kind is "npc" or "spot" or "spawn"))
+                {
+                    if (bare.Zone(m.X, m.Z) == 0) continue;
+                    if (after.Zone(m.X, m.Z) == 0) { wrong.Add($"{id}: {m.Kind} {m.Id} has lost the ground they stand on"); continue; }
+                    int had = 0, has = 0; var from = bare.Zone(m.X, m.Z); var to = after.Zone(m.X, m.Z);
+                    for (var z = -6f; z <= 6f; z += 0.5f) for (var x = -6f; x <= 6f; x += 0.5f) if (x * x + z * z <= 36f && bare.Zone(m.X + x, m.Z + z) == from) { had++; if (after.Zone(m.X + x, m.Z + z) == to) has++; }
+                    if (has < had * 0.62f) wrong.Add($"{id}: {m.Kind} {m.Id} has {has / 4f:0} m² of {had / 4f:0} about them");
+                }
+            }
+            TestContext.WriteLine($"{fights} maps with people who turn");
+            Assert.That(wrong, Is.Empty);
+        }
+
+        [Test]
+        public void WhatIsKnownAgainStandsOnceInAViewAndADarkMarkHasItsReason()
+        {
+            var wrong = new List<string>(); var marks = 0;
+            foreach (var (id, (dress, _, _)) in Made)
+            {
+                float Off(DressKit.Thing a, DressKit.Thing b) => (float)Math.Sqrt((a.X - b.X) * (a.X - b.X) + (a.Z - b.Z) * (a.Z - b.Z));
+                foreach (var g in dress.Things.Where(t => PlaceDress.Once.ContainsKey(t.Kind)).GroupBy(t => t.Kind))
+                {
+                    var l = g.ToList();
+                    for (var a = 0; a < l.Count; a++) for (var b = a + 1; b < l.Count; b++) if (Off(l[a], l[b]) < PlaceDress.Once[g.Key] - 0.05f) wrong.Add($"{id}: two {g.Key} {Off(l[a], l[b]):0} m apart at {l[a].X:0}, {l[a].Z:0}");
+                }
+                foreach (var m in dress.Things.Where(t => PlaceDress.Dark(t.Kind)))
+                {
+                    marks++;
+                    if (!dress.Things.Any(t => !t.Kind.StartsWith("m_") && Off(t, m) < 3.5f)) wrong.Add($"{id}: {m.Kind} of nothing at {m.X:0.0}, {m.Z:0.0}");
+                }
+            }
+            TestContext.WriteLine($"{marks} dark marks on {Made.Count} maps");
+            Assert.That(wrong.Take(20), Is.Empty);
+        }
     }
 }

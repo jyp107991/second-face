@@ -29,8 +29,12 @@ namespace SecondFace.Core.World
         public const int CellTriangles = 30000;
         /// <summary>Half the width a way keeps of what is walked round, and of anything at all but what lies flat.</summary>
         public const float WayHalf = 0.8f, CoreHalf = 0.35f;
+        /// <summary>The most of a place's floor that what is walked round takes, with a person's half width about it.</summary>
+        public const float FloorTaken = 0.12f;
         /// <summary>The floor left round what stands free, and before what stands at a wall.</summary>
         public const float Around = 1.2f;
+        /// <summary>The same round a scene's things: the ways are kept bare besides.</summary>
+        public const float Close = 0.9f;
         /// <summary>The turns a thing's look has.</summary>
         public const int Looks = 48;
 
@@ -215,6 +219,8 @@ namespace SecondFace.Core.World
         {
             if (Ruined.Contains(place)) return "ruined_room";
             if (place is "rich" or "clean" or "works" or "shelter" or "mine") return place;
+            // (a covered market, a hall of the docks: no home, however many tables are in it)
+            if (place is "market" or "street" or "slum" or "docks" && plan.Rooms[room].Width * plan.Rooms[room].Depth > 130f) return place;
             var kinds = plan.Items.Where(i => i.Room == room).Select(i => i.Kind).ToList();
             if (kinds.Any(k => k is "bed" or "cot" or "blanket")) return "home";
             if (kinds.Any(k => k is "counter")) return "shop";
@@ -230,7 +236,7 @@ namespace SecondFace.Core.World
         {
             public float X0 = 9, Z0 = 9, X1 = -9, Z1 = -9, Height;
             public int Triangles;
-            public DressKit.Solid[] Walked;
+            public DressKit.Solid[] Walked, Solids;
             public bool Flat;
             /// <summary>All of it over people's heads.</summary>
             public bool Over;
@@ -246,7 +252,8 @@ namespace SecondFace.Core.World
                 if (Fits.TryGetValue((kind, look), out var f)) return f;
                 var m = new DressKit.Made();
                 DressKit.Make(new DressKit.Thing { Kind = kind, Scale = 1, Seed = look }, m);
-                f = new Fit { Triangles = m.Triangles, Walked = m.Solids.Where(s => s.Walk).ToArray(), Lamps = m.Pools.Count };
+                DressKit.Enclose(m);
+                f = new Fit { Triangles = m.Triangles, Solids = m.Solids.ToArray(), Walked = m.Solids.Where(s => s.Walk).ToArray(), Lamps = m.Pools.Count };
                 var low = 9f;
                 foreach (var v in m.V.Concat(m.CutV))
                 {
@@ -306,7 +313,7 @@ namespace SecondFace.Core.World
                 var (x, z) = walk.Middle(k); var tile = plan.TileAt(x, z);
                 _roomAt[k] = tile < 0 ? -1 : plan.RoomAt[tile];
                 // (off the map's edge, over water, on the narrow walks over it, on a railway: nothing lies)
-                if (tile < 0 || plan.Water[tile] > 0 || plan.Void[tile] || (country != null && (country.Wet[tile] || country.Deck[tile] && Narrow(tile))) || (city != null && (city.Wet[tile] || city.Bridge[tile]))) _nothing[k] = true;
+                if (tile < 0 || plan.Water[tile] > 0 || plan.Void[tile] || (country != null && (country.Wet[tile] || country.Deck[tile] && Narrow(tile))) || (city != null && (city.Wet[tile] || city.Bridge[tile] && Narrow(tile)))) _nothing[k] = true;
             }
             foreach (var p in city?.Props ?? new List<CityKit.Prop>()) if (p.Y < 0.6f) Disc(p.X, p.Z, 0.7f, k => _nothing[k] = true);
             foreach (var t in country?.Tracks ?? new List<RegionKit.Track>())
@@ -314,6 +321,7 @@ namespace SecondFace.Core.World
             // (the yards' own scenes and a hall's porch stand already)
             foreach (var y in PlaceWorks.Yards(map, plan, city, country, ruin)) Disc(y.X, y.Z, y.Radius + 0.1f, k => _nothing[k] = _yard[k] = true);
             foreach (var f in PlaceWorks.Fronts(map, plan, country, ruin)) if (f.Porch) Box(f.X + f.OutX * 1.2f, f.Z + f.OutZ * 1.2f, 1.25f + 0.85f * Math.Abs(f.OutZ), 1.25f + 0.85f * Math.Abs(f.OutX), k => _nothing[k] = true);
+            _shut = new bool[_n * _m]; for (var k = 0; k < _shut.Length; k++) if (walk.ZoneAt(k) != 0) _openAll++;
             Keep();
             FindWays();
             Windows();   // (first, so what stands about them keeps to what is left of the cell's triangles)
@@ -324,8 +332,10 @@ namespace SecondFace.Core.World
             Overhead();
             Lamps();
             Mend();
+            Traces();
             Edges();
             Loose();
+            Mend();   // (some of what is loose is walked round too)
         }
 
         private Theme At(int k) => Themes[_roomAt[k] >= 0 ? _rooms.TryGetValue(_roomAt[k], out var t) ? t : _rooms[_roomAt[k]] = RoomTheme(_theme, _plan, _roomAt[k]) : _theme];
@@ -335,7 +345,8 @@ namespace SecondFace.Core.World
         private bool Narrow(int tile)
         {
             int i = tile % _plan.Columns, j = tile / _plan.Columns;
-            bool Deck(int a, int b) => a >= 0 && b >= 0 && a < _plan.Columns && b < _plan.Rows && (!_country.Wet[b * _plan.Columns + a] || _country.Deck[b * _plan.Columns + a]);
+            bool[] wet = _city != null ? _city.Wet : _country.Wet, deck = _city != null ? _city.Bridge : _country.Deck;
+            bool Deck(int a, int b) => a >= 0 && b >= 0 && a < _plan.Columns && b < _plan.Rows && (!wet[b * _plan.Columns + a] && !_plan.Void[b * _plan.Columns + a] && _plan.Water[b * _plan.Columns + a] == 0 || deck[b * _plan.Columns + a]);
             int Run(int di, int dj) { var n = 1; for (var s = 1; s < 4 && Deck(i + di * s, j + dj * s); s++) n++; for (var s = 1; s < 4 && Deck(i - di * s, j - dj * s); s++) n++; return n; }
             return Math.Min(Run(1, 0), Run(0, 1)) <= 2;
         }
@@ -376,7 +387,7 @@ namespace SecondFace.Core.World
         }
 
         /// <summary>A box of a thing in 11 bytes: its place in centimetres, its size in eighths of a decimetre (to 3.2 m; a longer one
-        /// is cut), its turn, whether it is walked round.</summary>
+        /// is cut), its turn, whether it is walked round, soft, unseen.</summary>
         public const int SolidBytes = 11;
 
         public static byte[] Pack(IReadOnlyList<DressKit.Solid> solids)
@@ -387,7 +398,7 @@ namespace SecondFace.Core.World
                 var t = solids[k]; var o = k * SolidBytes;
                 void S(int i, float v) { var n = (short)Math.Clamp((int)Math.Round(v * 100), short.MinValue, short.MaxValue); b[o + i] = (byte)n; b[o + i + 1] = (byte)(n >> 8); }
                 byte Eighth(float v) => (byte)Math.Clamp((int)Math.Round(v * 80), 1, 255);
-                S(0, t.X); S(2, t.Y); S(4, t.Z); b[o + 6] = Eighth(t.Sx); b[o + 7] = Eighth(t.Sy); b[o + 8] = Eighth(t.Sz); b[o + 9] = (byte)((int)Math.Round(t.Yaw / 360 * 256) & 255); b[o + 10] = (byte)(t.Walk ? 1 : 0);
+                S(0, t.X); S(2, t.Y); S(4, t.Z); b[o + 6] = Eighth(t.Sx); b[o + 7] = Eighth(t.Sy); b[o + 8] = Eighth(t.Sz); b[o + 9] = (byte)((int)Math.Round(t.Yaw / 360 * 256) & 255); b[o + 10] = (byte)((t.Walk ? 1 : 0) | (t.Soft ? 2 : 0) | (t.Unseen ? 4 : 0));
             }
             return b;
         }
@@ -395,13 +406,20 @@ namespace SecondFace.Core.World
         public static DressKit.Solid UnpackSolid(byte[] b, int k)
         {
             var o = k * SolidBytes; float S(int i) => (short)(b[o + i] | b[o + i + 1] << 8) / 100f;
-            return new DressKit.Solid { X = S(0), Y = S(2), Z = S(4), Sx = b[o + 6] / 80f, Sy = b[o + 7] / 80f, Sz = b[o + 8] / 80f, Yaw = b[o + 9] * 360f / 256f, Walk = b[o + 10] != 0 };
+            return new DressKit.Solid { X = S(0), Y = S(2), Z = S(4), Sx = b[o + 6] / 80f, Sy = b[o + 7] / 80f, Sz = b[o + 8] / 80f, Yaw = b[o + 9] * 360f / 256f, Walk = (b[o + 10] & 1) != 0, Soft = (b[o + 10] & 2) != 0, Unseen = (b[o + 10] & 4) != 0 };
         }
 
         /// <summary>Every box of what was put down, those that only cast a shadow too.</summary>
         public List<DressKit.Solid> Boxes()
         {
-            var m = new DressKit.Made(); foreach (var t in Things) DressKit.Make(t, m); return m.Solids;
+            var all = new List<DressKit.Solid>();
+            foreach (var t in Things)
+            {
+                // (a span's length is in its colours: its boxes are its own)
+                if (DressKit.Spans(t.Kind)) { var m = new DressKit.Made(); DressKit.Make(t, m); all.AddRange(m.Solids); continue; }
+                foreach (var s in FitOf(t.Kind, t.Seed).Solids) all.Add(Placed(t, s));
+            }
+            return all;
         }
 
         // --- the grid ----------------------------------------------------------------------------------------------------
@@ -571,14 +589,17 @@ namespace SecondFace.Core.World
         public static (int X, int Z) CellOf(float x, float z) => ((int)Math.Floor(x / Cell), (int)Math.Floor(z / Cell));
 
         /// <summary>Puts a thing down where it stands clear, else says no.</summary>
-        private bool Put(string kind, int look, float x, float z, float yaw, int colours, float around, bool atWall = false, bool over = false, bool across = false)
+        private bool Put(string kind, int look, float x, float z, float yaw, int colours, float around, bool atWall = false, bool over = false, bool across = false, bool dry = false)
         {
+            // (a shape the eye knows again comes once in a view)
+            if (Once.TryGetValue(kind, out var alone) && _once.Any(o => o.Kind == kind && (o.X - x) * (o.X - x) + (o.Z - z) * (o.Z - z) < alone * alone)) return false;
             var f = FitOf(kind, look);
             var cell = CellOf(x, z);
             _tris.TryGetValue(cell, out var used);
             if (used + f.Triangles > CellTriangles) return false;
             var mid = _walk.At(x, z); if (mid < 0) return false;
             var room = _roomAt[mid]; var floor = Floor(mid); var blocks = f.Walked.Length > 0;
+            if (blocks && _shutBy > _openAll * FloorTaken) return false;
             // its own ground: bare, of one level, in one room
             if (!Turned(x, z, yaw, f.X0, f.Z0 , f.X1, f.Z1 - (atWall ? 0.12f : 0), k =>
                 !_nothing[k] && _walk.What(k) <= (f.Flat ? PlaceReach.Low : PlaceReach.Floor) && _walk.What(k) != PlaceReach.Drop && (f.Flat || !_noThing[k]) && (over || _used[k] == 0) && _roomAt[k] == room && Math.Abs(Floor(k) - floor) < 0.06f)) return false;
@@ -593,13 +614,21 @@ namespace SecondFace.Core.World
                     : Turned(x, z, yaw, f.X0 - around, f.Z0 - around, f.X1 + around, f.Z1 + around, k => _walk.What(k) < PlaceReach.Thing && (_used[k] < 2 || _own.Contains(k)));
                 if (!free) return false;
             }
+            if (dry) return true;
             Things.Add(new DressKit.Thing { Kind = kind, Seed = look, X = x, Y = floor, Z = z, Yaw = yaw, Scale = 1, Colours = colours });
             _tris[cell] = used + f.Triangles; Triangles += f.Triangles;
             if (!f.Flat || !over) Turned(x, z, yaw, f.X0, f.Z0, f.X1, f.Z1, k => { if (_used[k] == 0) _used[k] = 1; return true; });
             Walked(Things[Things.Count - 1], f);
             if (f.Lamps > 0) _lamps.Add((x, z));
+            if (alone > 0) _once.Add((kind, x, z));
             return true;
         }
+        /// <summary>How far apart the things of one unmistakable shape are kept (m).</summary>
+        public static readonly Dictionary<string, float> Once = new()
+        {
+            ["timbers"] = 26, ["pole_down"] = 34, ["roof_down"] = 15, ["screen_down"] = 16, ["door_lean"] = 14, ["car_door"] = 11, ["mattress"] = 8, ["chopping"] = 14, ["solar"] = 14, ["dish"] = 14, ["wheelset"] = 9, ["boat"] = 9, ["parasol"] = 6, ["handcart"] = 12, ["furniture"] = 10,
+        };
+        private readonly List<(string Kind, float X, float Z)> _once = new();
         /// <summary>What the scene being put down already stands on (its things may touch).</summary>
         private readonly HashSet<int> _own = new();
 
@@ -700,8 +729,28 @@ namespace SecondFace.Core.World
         private void Foot(float x, float z, Theme theme)
         {
             if (theme.Smalls < 3) return;
-            if (_r.Chance(0.5)) Put(theme.Marks[_r.Int(0, theme.Marks.Length - 1)], _r.Int(0, Looks - 1), x, z, R(0, 360), theme.Colours, 0, over: true);
+            if (_r.Chance(0.5)) { var mark = theme.Marks[_r.Int(0, theme.Marks.Length - 1)]; if (!Dark(mark)) Put(mark, _r.Int(0, Looks - 1), x, z, R(0, 360), theme.Colours, 0, over: true); }
             if (_r.Chance(0.35)) Put(One(theme.Green > 8 ? "weeds|litter" : "litter|bottles"), _r.Int(0, Looks - 1), x + R(-0.6f, 0.6f), z + R(-0.4f, 0.4f), R(0, 360), theme.Colours, 0);
+        }
+
+        /// <summary>What was spilt or burnt: only ever where something did it.</summary>
+        public static bool Dark(string mark) => mark is "m_stain" or "m_oil" or "m_splash" or "m_soot" or "m_puddle";
+
+        /// <summary>What drips, leaks, smokes or is wrung out leaves its mark under it.</summary>
+        private void Traces()
+        {
+            for (var t = Things.Count - 1; t >= 0; t--)
+            {
+                var thing = Things[t];
+                var (mark, often) = thing.Kind switch
+                {
+                    "cook" or "brazier" => ("m_soot", 0.8f), "genset" or "wheelset" or "workbench" => ("m_oil", 0.6f), "drums" or "jerrycans" => ("m_oil", 0.2f),
+                    "aircon" or "washing" or "washing_wall" or "hose" => ("m_puddle", 0.45f), "pipe_wall" => ("m_puddle", 0.25f), "noodle" or "fish_rack" => ("m_splash", 0.6f), "stall" => ("m_stain", 0.35f), _ => (null, 0f),
+                };
+                if (mark == null || !_r.Chance(often) || Things.Any(o => o.Kind == mark && (o.X - thing.X) * (o.X - thing.X) + (o.Z - thing.Z) * (o.Z - thing.Z) < 9f)) continue;
+                var f = FitOf(thing.Kind, thing.Seed); float lx = (f.X0 + f.X1) / 2 + R(-0.3f, 0.3f), lz = f.Z0 + R(-0.25f, 0.35f);
+                Put(mark, _r.Int(0, Looks - 1), thing.X + Px(thing.Yaw, lx, lz), thing.Z + Pz(thing.Yaw, lx, lz), R(0, 360), thing.Colours, 0, over: true);
+            }
         }
 
         /// <summary>Cloth or tin out over what stands at a wall, where the wall is high enough for it and it hangs clear of its ends.</summary>
@@ -776,17 +825,38 @@ namespace SecondFace.Core.World
         {
             var clear = Away(k => _walk.What(k) >= PlaceReach.Low || _nothing[k] || _noThing[k] || _used[k] == 2);
             var spots = new List<int>();
-            for (var j = 2; j < _m; j += 2) for (var i = 2; i < _n; i += 2) { var k = j * _n + i; if (clear[k] >= Around && _walk.ZoneAt(k) != 0) spots.Add(k); }
+            for (var j = 2; j < _m; j += 2) for (var i = 2; i < _n; i += 2) { var k = j * _n + i; if (clear[k] >= Close && _walk.ZoneAt(k) != 0) spots.Add(k); }
             for (var k = spots.Count - 1; k > 0; k--) { var o = _r.Int(0, k); (spots[k], spots[o]) = (spots[o], spots[k]); }
             foreach (var near in new[] { true, false })
                 foreach (var spot in spots)
                 {
                     if (near && (_toWay[spot] < 1.7f || _toWay[spot] > 3.6f)) continue;
-                    var (x, z) = _walk.Middle(spot); var theme = At(spot); var least = theme.Apart * (_roomAt[spot] >= 0 ? 1.45f : 1.6f);
+                    var (x, z) = _walk.Middle(spot); var theme = At(spot); var least = theme.Apart * (_roomAt[spot] >= 0 ? 1.45f : 1.4f);
+                    if (!Settled(spot, theme)) continue;
                     if (theme.Scenes.Length == 0 || _middles.Any(m => (m.X - x) * (m.X - x) + (m.Z - z) * (m.Z - z) < least * least)) continue;
                     if (Scene(spot, theme)) _middles.Add((x, z));
                 }
         }
+
+        /// <summary>Whether people have settled on this bit of open ground: things gather about where people are and in some parts
+        /// besides, and leave whole yards of it bare (a market or a back street is full of them, a field is not). Inside,
+        /// everywhere.</summary>
+        private bool Settled(int k, Theme theme)
+        {
+            if (_roomAt[k] >= 0 || !_outside && _city == null) return true;
+            _life ??= Life();
+            var (x, z) = _walk.Middle(k); var s = 0.7f * Smooth(x / 15f, z / 15f, _seed + 71) + 0.3f * Smooth(x / 6f, z / 6f, _seed + 72) + (Ruined.Contains(theme.Id) ? 0 : 0.34f * Math.Max(0, 1.25f - _life[k] / 8f) - 0.06f);
+            return s > (theme.Id is "market" or "slum" ? 0.32f : theme.Id is "street" or "docks" or "shelter" or "works" ? 0.4f : 0.47f);
+        }
+
+        /// <summary>Metres to where somebody of the story stands, sits or keeps something.</summary>
+        private float[] Life()
+        {
+            var on = new HashSet<int>();
+            foreach (var m in _plan.Markers) if (m.Kind is "npc" or "talk" or "seat" or "fire" or "spot" or "container") { var k = _walk.At(m.X, m.Z); if (k >= 0) on.Add(k); }
+            return Away(on.Contains);
+        }
+        private float[] _life;
 
         /// <summary>Half the sides of a thing's box, and its middle from where it is put.</summary>
         private static (float Hx, float Hz, float Cx, float Cz) Size(Fit f) => ((f.X1 - f.X0) / 2, (f.Z1 - f.Z0) / 2, (f.X0 + f.X1) / 2, (f.Z0 + f.Z1) / 2);
@@ -804,11 +874,23 @@ namespace SecondFace.Core.World
 
         private bool Scene(int spot, Theme theme)
         {
+            // (the first of the deck there is room for; one about a mat on the floor only where there is none for the others)
+            for (var n = 0; n < Math.Min(5, theme.Scenes.Length); n++)
+            {
+                var scene = Deal(theme, theme.Scenes, 2); var flat = scene.StartsWith("mat;", StringComparison.Ordinal);
+                if ((!flat || n > 2) && Scene(spot, theme, scene)) return true;
+                _decks[(theme.Id, 2)].Insert(0, scene);
+            }
+            return false;
+        }
+
+        private bool Scene(int spot, Theme theme, string scene)
+        {
             var (x, z) = _walk.Middle(spot); var ruined = Ruined.Contains(theme.Id);
-            var parts = Deal(theme, theme.Scenes, 2).Split(';'); var hero = One(parts[0].Trim()); var look = _r.Int(0, Looks - 1); var first = FitOf(hero, look);
+            var parts = scene.Split(';'); var hero = One(parts[0].Trim()); var look = _r.Int(0, Looks - 1); var first = FitOf(hero, look);
             var inside = _roomAt[spot] >= 0; var yaw = ruined ? R(0, 360) : inside ? (float)Math.Round(Facing(spot) / 90 + 1e-3) * 90 + R(-4, 4) : Facing(spot) + R(-9, 9);
             _own.Clear();
-            if (!Put(hero, look, x, z, yaw, theme.Colours, Around)) return false;
+            if (!Put(hero, look, x, z, yaw, theme.Colours, Close)) return false;
             var stand = new List<(float X, float Z, float Yaw, Fit F)> { (x, z, yaw, first) };
             bool By((float X, float Z, float Yaw, Fit F) to, string kind, float angle, float turned, float more)
             {
@@ -816,7 +898,7 @@ namespace SecondFace.Core.World
                 var d = Touch(to.F, f, angle, turned) + more; var own = to.Yaw + turned;
                 float lx = cx + d * (float)Math.Sin(angle * Math.PI / 180), lz = cz + d * (float)Math.Cos(angle * Math.PI / 180);
                 float px = to.X + Px(to.Yaw, lx, lz) - Px(own, bx, bz), pz = to.Z + Pz(to.Yaw, lx, lz) - Pz(own, bx, bz);
-                if (!Put(kind, o, px, pz, own, theme.Colours, Around)) return false;
+                if (!Put(kind, o, px, pz, own, theme.Colours, Close)) return false;
                 stand.Add((px, pz, own, f)); return true;
             }
             var mirror = _r.Chance(0.5) ? 1 : -1; var next = 0;
@@ -888,9 +970,12 @@ namespace SecondFace.Core.World
                 var l = wall ? (s - 0.5f) * G + 0.15f : most * G; float ex = x + di * l, ez = z + dj * l;
                 if (wall ? Top(ex, ez) < 2.9f : _walk.At(ex, ez) < 0 || _noSolid[_walk.At(ex, ez)]) continue;
                 var half = (float)Math.Round(l * 2) / 4; _own.Clear();
-                if (!Put("post", _r.Int(0, Looks - 1), x, z, 0, theme.Colours, 0.7f)) continue;
-                if (!wall && !Put("post", _r.Int(0, Looks - 1), x + di * half * 2, z + dj * half * 2, 0, theme.Colours, 0.7f)) continue;
-                if (Hang(One(theme.Over == "span_pipe" ? "span_cable" : theme.Over.Replace("|span_pipe", "").Replace("span_pipe|", "")), _r.Int(0, Looks - 1), x + di * half, z + dj * half, di != 0 ? 0 : 90, DressKit.Long(theme.Colours, half * 2))) up.Add((x + di * half, z + dj * half));
+                // (both posts or neither, and none without its line)
+                int one = _r.Int(0, Looks - 1), two = _r.Int(0, Looks - 1); float fx = x + di * half * 2, fz = z + dj * half * 2;
+                if (!Put("post", one, x, z, 0, theme.Colours, 0.7f, dry: true) || !wall && !Put("post", two, fx, fz, 0, theme.Colours, 0.7f, dry: true)) continue;
+                if (!Hang(One(theme.Over == "span_pipe" ? "span_cable" : theme.Over.Replace("|span_pipe", "").Replace("span_pipe|", "")), _r.Int(0, Looks - 1), x + di * half, z + dj * half, di != 0 ? 0 : 90, DressKit.Long(theme.Colours, half * 2))) continue;
+                Put("post", one, x, z, 0, theme.Colours, 0.7f); if (!wall) Put("post", two, fx, fz, 0, theme.Colours, 0.7f);
+                up.Add((x + di * half, z + dj * half));
             }
         }
 
@@ -907,6 +992,7 @@ namespace SecondFace.Core.World
             foreach (var spot in spots)
             {
                 var (x, z) = _walk.Middle(spot); var theme = At(spot); var least = theme.Apart * apart;
+                if (!Settled(spot, theme)) continue;
                 if (theme.Island.Length == 0 || _middles.Any(m => (m.X - x) * (m.X - x) + (m.Z - z) * (m.Z - z) < least * least)) continue;
                 // it faces the nearest way (a stall's front, a bench), or lies as it fell
                 var ruined = Ruined.Contains(theme.Id); var yaw = ruined ? R(0, 360) : Facing(spot) + R(-14, 14);
@@ -1004,7 +1090,7 @@ namespace SecondFace.Core.World
                     Things.RemoveAt(t); Triangles -= f.Triangles; _tris[CellOf(thing.X, thing.Z)] -= f.Triangles;
                 }
                 // what is left, anew
-                Solids.Clear(); Array.Clear(_used, 0, _used.Length);
+                Solids.Clear(); Array.Clear(_used, 0, _used.Length); Array.Clear(_shut, 0, _shut.Length); _shutBy = 0;
                 foreach (var thing in Things)
                 {
                     var f = FitOf(thing.Kind, thing.Seed); var id = thing;
@@ -1014,13 +1100,26 @@ namespace SecondFace.Core.World
             }
         }
 
+        /// <summary>A thing's own box where the thing stands.</summary>
+        private static DressKit.Solid Placed(in DressKit.Thing t, DressKit.Solid s)
+        {
+            float x = t.X + Px(t.Yaw, s.X, s.Z), z = t.Z + Pz(t.Yaw, s.X, s.Z);
+            s.X = x; s.Z = z; s.Y += t.Y; s.Yaw += t.Yaw;
+            return s;
+        }
+
+        /// <summary>The floor nobody can stand on any more, how much of it, and how much there was.</summary>
+        private readonly bool[] _shut; private int _shutBy; private readonly int _openAll;
+
         /// <summary>Marks what of a thing is walked round.</summary>
         private void Walked(in DressKit.Thing t, Fit f)
         {
             foreach (var s in f.Walked)
             {
-                var w = s; w.X = t.X + Px(t.Yaw, s.X, s.Z); w.Z = t.Z + Pz(t.Yaw, s.X, s.Z); w.Y = t.Y + s.Y; w.Yaw = t.Yaw + s.Yaw; Solids.Add(w);
+                var w = Placed(t, s); Solids.Add(w);
                 Turned(w.X, w.Z, w.Yaw, -s.Sx / 2, -s.Sz / 2, s.Sx / 2, s.Sz / 2, k => { _used[k] = 2; _own.Add(k); return true; });
+                const float P = PlaceReach.Radius - 0.05f;
+                Turned(w.X, w.Z, w.Yaw, -s.Sx / 2 - P, -s.Sz / 2 - P, s.Sx / 2 + P, s.Sz / 2 + P, k => { if (!_shut[k] && _walk.ZoneAt(k) != 0) { _shut[k] = true; _shutBy++; } return true; });
             }
         }
 
@@ -1047,7 +1146,7 @@ namespace SecondFace.Core.World
             for (var n = (int)(area * 0.55f); n > 0; n--)
             {
                 var k = free[_r.Int(0, free.Count - 1)]; var (x, z) = _walk.Middle(k); x += R(-0.12f, 0.12f); z += R(-0.12f, 0.12f); var theme = At(k);
-                var by = Math.Max(1f - Math.Min(1f, wall[k] / 2.2f), 0.9f - Math.Min(0.9f, things[k] / 1.8f)) + 0.05f; var patch = Patch(x, z, 5.5f, 11); patch = patch * patch * 2.6f;
+                var by = Math.Max(1f - Math.Min(1f, wall[k] / 2.2f), 0.9f - Math.Min(0.9f, things[k] / 1.8f)) + (Settled(k, theme) ? 0.05f : 0.004f); var patch = Patch(x, z, 5.5f, 11); patch = patch * patch * 2.6f;
                 // (0.55 tries a square metre: a hundred square metres get what the theme says)
                 if (_r.Chance(theme.Smalls / 55f * by * patch * 4f)) Put(theme.Small[_r.Int(0, theme.Small.Length - 1)], _r.Int(0, Looks - 1), x, z, R(0, 360), theme.Colours, Around);
             }
@@ -1065,7 +1164,7 @@ namespace SecondFace.Core.World
                 var k = free[_r.Int(0, free.Count - 1)]; var theme = At(k); if (theme.Marks.Length == 0) continue;
                 var patch = Patch(_walk.Middle(k).X, _walk.Middle(k).Z, 7f, 37);
                 if (!_r.Chance(theme.Marked / 30f * patch * 3f)) continue;
-                var kind = theme.Marks[_r.Int(0, theme.Marks.Length - 1)]; var (x, z) = _walk.Middle(k);
+                var kind = theme.Marks[_r.Int(0, theme.Marks.Length - 1)]; var (x, z) = _walk.Middle(k); if (Dark(kind)) continue;
                 // (painted signs are for somebody: an arrow is on a way and along it, a number by a wall, and none beside another;
                 // painted lines lie square to the walls, ruts along the way)
                 var painted = kind is "m_stripes" or "m_number" or "m_arrow";

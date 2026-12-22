@@ -198,8 +198,8 @@ namespace SecondFace.Core.World
                         Box(0, y, -0.01f, 0.03f, h, 0.03f, Skin.Planks, Wood()); Box(0, y + h * 0.12f, -0.01f, w, 0.03f, 0.03f, Skin.Planks, Wood());
                         Lamp(0, -0.7f, 3.6f, tint, 0.9f, y); break;
                     }
-                    case "m_stain": Blot(Mark.Stain, 0, 0, R(1f, 2.4f), R(0.9f, 2f), C(0x4a4034), R(0.2f, 0.42f)); break;
-                    case "m_oil": Blot(Mark.Oil, 0, 0, R(0.7f, 1.7f), R(0.7f, 1.5f), C(0x241e18), R(0.4f, 0.65f)); break;
+                    case "m_stain": Spilt(Mark.Stain, R(0.8f, 1.7f), C(0x4a4034), R(0.18f, 0.32f)); break;
+                    case "m_oil": Spilt(Mark.Oil, R(0.5f, 1.1f), C(0x241e18), R(0.34f, 0.55f)); break;
                     case "m_soot": Blot(Mark.Soot, 0, 0, R(1.4f, 3.2f), R(1.4f, 3f), C(0x1a1614), R(0.5f, 0.75f)); break;
                     case "m_puddle": Blot(Mark.Puddle, 0, 0, R(1f, 2.8f), R(0.8f, 2.2f), C(0x3a3c3a), 0.75f); break;
                     case "m_cracks": Blot(Mark.Cracks, 0, 0, R(2f, 3.6f), R(2f, 3.4f), C(0x24201c), 0.85f); break;
@@ -209,7 +209,7 @@ namespace SecondFace.Core.World
                     case "m_arrow": Blot(Mark.Arrow, 0, 0, 1f, 2f, C(0xd8d4c8), 0.65f, 0); break;
                     case "m_number": Blot(Mark.Number, 0, 0, 1.5f, 1.5f, Half() ? C(0xd8d4c8) : C(0xc86a3a), 0.6f, 0); break;
                     case "m_leaves": Blot(Mark.Leaves, 0, 0, R(1.4f, 3f), R(1.2f, 2.6f), Pick(C(0x9a7a3a), C(0x8a5a30), C(0x7a7a3a)), 0.95f); break;
-                    case "m_splash": Blot(Mark.Splash, 0, 0, R(0.8f, 1.8f), R(0.7f, 1.6f), C(0x3a342c), 0.45f); break;
+                    case "m_splash": Spilt(Mark.Splash, R(0.6f, 1.2f), C(0x3a342c), 0.36f); break;
                     case "m_track": Blot(Mark.Track, 0, 0, R(2f, 2.4f), R(3f, 5f), C(0x4a3c2c), 0.45f, 0); break;
                     case "m_tread": Blot(Mark.Tread, 0, 0, 2f, R(2f, 4f), C(0x3a3026), 0.45f, 0); break;
                     case "m_moss": Blot(Mark.Moss, 0, 0, R(1f, 2.6f), R(0.8f, 2f), C(0x6a7a38), R(0.5f, 0.8f)); break;
@@ -618,6 +618,13 @@ namespace SecondFace.Core.World
                 if (Half(0.7)) Lantern(R(-0.5f, 0.5f), y - 0.75f, cz - 0.1f, false);
             }
 
+            /// <summary>What was spilt, more than once: one place of it, one or two beside it and drops, no two alike.</summary>
+            private void Spilt(Mark mark, float size, Rgb tint, float a)
+            {
+                Blot(mark, 0, 0, size, size * R(0.55f, 1f), tint, a);
+                for (var k = _r.Int(1, 3); k > 0; k--) { float t = R(0, 6.28f), d = size * R(0.35f, 0.75f), s = size * R(0.22f, 0.6f); Blot(mark, (float)Math.Cos(t) * d, (float)Math.Sin(t) * d, s, s * R(0.5f, 1f), tint, a * R(0.6f, 1f)); }
+            }
+
             /// <summary>A line of washing between two posts, or along a wall.</summary>
             private void Washing(bool posts)
             {
@@ -630,7 +637,7 @@ namespace SecondFace.Core.World
                     float cw = R(0.35f, 0.8f), ch = R(0.45f, 1f); if (x + cw > w / 2 - 0.1f) break;
                     var tint = Half(0.3) ? C(0xe0dccf) : Cloth(); float x0 = x, ph = R(0, 6);
                     Sheet(4, 4, (u, v) => (x0 + u * cw, Y(x0 + u * cw) - v * ch, z + 0.05f * (float)Math.Sin(u * 6 + ph) * v), cw, ch, Skin.Canvas, (u, v) => Shade(tint, v > 0.9f ? 0.9f : 1), (u, v) => -0.07f * v);
-                    Solid(x0 + cw / 2, y - 0.1f - ch / 2, z, cw * 0.9f, ch * 0.9f, 0.03f, 0, false);
+                    Solid(x0 + cw / 2, y - 0.1f - ch / 2, z, cw * 0.9f, ch * 0.9f, 0.03f, 0, false, true);
                     x += cw + R(0.06f, 0.35f);
                 }
             }
@@ -855,7 +862,7 @@ namespace SecondFace.Core.World
             {
                 float s = R(0.5f, 0.95f); var tint = Shade(Pick(C(0x7f8a4c), C(0x948f58), C(0x66804c)), R(0.85f, 1.1f));
                 for (var k = 0; k < 9; k++) { float a = k * 0.7f; Card((float)Math.Cos(a) * s * 0.25f, R(-0.02f, 0.12f), (float)Math.Sin(a) * s * 0.25f, s * R(0.8f, 1.1f), s * R(0.75f, 1.1f), 90 - a * 57.3f, Skin.Leaf, Shade(tint, R(0.8f, 1.15f)), _r.Int(0, 3), R(8, 32)); }
-                Under(0, 0, s * 1.4f, s * 1.4f, 0.5f); Solid(0, s * 0.4f, 0, s * 0.6f, s * 0.6f, s * 0.6f, 0, false);
+                Under(0, 0, s * 1.4f, s * 1.4f, 0.5f); Solid(0, s * 0.4f, 0, s * 0.8f, s * 0.7f, s * 0.8f, 0, true, true);
             }
 
             private void Planter(float x, float z)
@@ -865,7 +872,7 @@ namespace SecondFace.Core.World
                 else Lathe(x, 0, z, new[] { (r * 0.75f, 0f), (r, h) }, 8, Half() ? Skin.Tin : Skin.Plaster, tint, true, 0.03f, C(0x5a4636));
                 var leaf = Shade(Pick(C(0x7a9a48), C(0x5f8a4a), C(0x8fa050)), R(0.85f, 1.1f)); var high = R(0.25f, 0.6f); var c = _r.Int(0, 3); var skin = Half(0.6) ? Skin.Leaf : Skin.Grass;
                 for (var k = 0; k < 3; k++) Card(x, h - 0.02f, z, high * 1.1f, high, k * 60 + R(-10, 10), skin, leaf, c + k, R(-10, 10));
-                Solid(x, h / 2, z, r * 1.5f, h * 0.9f, r * 1.5f, 0, false);
+                Solid(x, (h + high * 0.8f) / 2, z, r * 2f, h + high * 0.8f, r * 2f, 0, true, true);
             }
 
             private void GardenBed()

@@ -131,7 +131,7 @@ namespace SecondFace.Core.World
                 Pole(-L / 2, h, 0, L / 2, h, 0, 0.01f, Skin.Steel, Pale, 3);
                 float from = -L / 2 + 0.04f, to = L / 2 - (Half(0.5) ? 0.04f : R(0.3f, 0.7f)); var folds = R(9, 13); var foot = R(0.1f, 0.3f);
                 Sheet(14, 3, (u, v) => (from + u * (to - from), h - 0.02f - v * (h - foot), (0.05f + 0.03f * v) * (float)Math.Sin(u * folds * 2.2f)), (to - from) * 1.3f, h - foot, Skin.Canvas, (u, v) => Shade(u < 0.5f ? c : other, (float)Math.Cos(u * folds * 2.2f) * 0.1f + (v > 0.95f ? 0.85f : 0.97f)), (u, v) => -0.02f * v);
-                Under(0, 0, L, 0.35f, 0.4f); Solid(0, h / 2, 0, L, h - 0.1f, 0.1f, 0, true);
+                Under(0, 0, L, 0.35f, 0.4f); Solid(0, h / 2, 0, L, h - 0.1f, 0.1f, 0, true, true);
             }
 
             /// <summary>Two and a half metres of shelving, head high, loaded from both sides.</summary>
@@ -193,7 +193,7 @@ namespace SecondFace.Core.World
                             l = Math.Min(l, At(x + w / 2) - 1.95f);   // (over every head)
                             var tint = Half(0.25) ? C(0xe0dccf) : Cloth(); float x0 = x, ph = R(0, 6);
                             Sheet(3, 3, (u, v) => (x0 + u * w, At(x0 + u * w) - v * l, 0.05f * (float)Math.Sin(u * 6 + ph) * v), w, l, Skin.Canvas, (u, v) => Shade(tint, v > 0.9f ? 0.9f : 1), (u, v) => -0.07f * v);
-                            Solid(x0 + w / 2, At(x0 + w / 2) - l / 2, 0, w * 0.92f, l * 0.9f, 0.04f, 0, false);
+                            Solid(x0 + w / 2, At(x0 + w / 2) - l / 2, 0, w * 0.92f, l * 0.9f, 0.04f, 0, false, true);
                             x += w + (Half(0.25) ? R(0.6f, 1.4f) : R(0.05f, 0.25f));
                         }
                         break;

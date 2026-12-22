@@ -131,7 +131,7 @@ namespace SecondFace.Game.Play
             if (Walker == null) return false;
             var ray = Camera.ScreenPointToRay(new Vector3(x, y, 0));
             Vector3 point;
-            if (Physics.Raycast(ray, out var hit, 2000f, ~0, QueryTriggerInteraction.Ignore)) point = hit.point;
+            if (Physics.Raycast(ray, out var hit, 2000f, PlaceCovers.Seen, QueryTriggerInteraction.Ignore)) point = hit.point;
             else
             {
                 var plane = new Plane(Vector3.up, Walker.transform.position);

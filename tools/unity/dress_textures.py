@@ -87,9 +87,9 @@ def marks():
     b = np.maximum(abs(x), abs(y)); box = (1 - smooth(0.45, 0.97, (np.abs(x) ** 4 + np.abs(y) ** 4) ** 0.25)) ** 1.4
     add(half, box)
     add(half, disc(n, SEED + 60, 0.5, 0.5) * (0.5 + 0.5 * broad))                                                # stain
-    oil = disc(n, SEED + 61, 0.6, 0.25); add(half * (0.8 + 0.4 * grain), np.maximum(oil * 0.95, 0.8 * disc(n, SEED + 66, 1.1, 0.3) * (field(n, 4, 12, SEED + 67) > 0.72)))   # oil
+    add(half * (0.8 + 0.4 * grain), disc(n, SEED + 61, 0.3, 0.6) ** 0.8 * (0.7 + 0.3 * broad))   # oil: soaked in, no rim
     add(half, (1 - smooth(0.1, 0.95, r + (broad - 0.5) * 0.4)) * (0.65 + 0.35 * grain))                          # soot
-    pud = disc(n, SEED + 62, 0.75, 0.12); add(half, pud)                                                         # puddle
+    add(half, disc(n, SEED + 62, 0.32, 0.22))                                                         # puddle
     c = cracks(n, 9, SEED + 63, 4.0, 0.8); add(half, np.maximum(c, 0.5 * cracks(n, 34, SEED + 64, 2.5, 0.6)) * (1 - smooth(0.55, 0.95, r)))   # cracks
     add(half * (0.9 + 0.2 * grain), disc(n, SEED + 65, 0.7, 0.7) * smooth(0.25, 0.75, broad * 0.6 + grain * 0.4) * 1.1)   # drift
     # gravel: small stones, thinner towards the edge
@@ -110,7 +110,7 @@ def marks():
         a = rng.random() * 6.283; q = rng.random() ** 0.6 * 1.3 * n; px, py = n * 1.5 + np.cos(a) * q, n * 1.5 + np.sin(a) * q; t = rng.random() * 3.14; s = rng.uniform(12, 24); g = int(rng.uniform(110, 240))
         u, v = np.cos(t), np.sin(t); d.polygon([(px - u * s, py - v * s), (px - v * s * .4, py + u * s * .4), (px + u * s, py + v * s), (px + v * s * .4, py - u * s * .4)], fill=(g, 255))
     q = np.asarray(im.resize((n, n), Image.LANCZOS)) / 255.0; add(q[..., 0], q[..., 1])                           # leaves
-    sp = disc(n, SEED + 72, 0.9, 0.4) * smooth(0.3, 0.5, field(n, 3, 20, SEED + 73, 0.7)); add(half, np.maximum(sp, disc(n, SEED + 74, 1.0, 0.5) * 0.4))   # splash
+    add(half, np.maximum(disc(n, SEED + 72, 0.4, 0.6) * (0.55 + 0.45 * smooth(0.3, 0.6, field(n, 3, 14, SEED + 73, 0.7))), 0) * 0.9)   # splash
     tr = np.maximum(1 - smooth(0.05, 0.16, abs(abs(x) - 0.55)), 0) * (0.5 + 0.5 * grain) * smooth(0.2, 0.5, broad + 0.1); add(half, tr * (1 - smooth(0.7, 0.98, abs(y))))   # track: two ruts
     tread = (1 - smooth(0.20, 0.26, abs(x))) * (((y * 9 + abs(x) * 5) % 1.0) < 0.55); add(half, tread * wear * (1 - smooth(0.7, 0.98, abs(y))))   # tread
     add(half * (0.8 + 0.4 * grain), disc(n, SEED + 75, 0.9, 0.7) * smooth(0.35, 0.65, field(n, 5, 40, SEED + 76, 0.6)))   # moss

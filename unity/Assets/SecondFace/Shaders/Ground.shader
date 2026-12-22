@@ -134,39 +134,47 @@ Shader "SecondFace/Ground"
                 albedo = lerp(albedo, _Mean.rgb, _Calm) * _Tint.rgb * _Lift;
                 albedo = lerp(albedo, dot(albedo, half3(0.2126h, 0.7152h, 0.0722h)) * half3(1.04h, 1.0h, 0.93h), _Grey);
 
-                // slabs: each its own shade, dirt in the joints, a worn arris
+                // slabs: laid by the yard, no two yards the same way (square, long, in bond, or poured whole), each its own shade;
+                // where dust lies the joints are filled with it
+                half filled = close.r * 0.5h + wide.r * 0.5h;
                 half joint = 0, green = 0;
                 UNITY_BRANCH if (_Slab > 0.01)
                 {
-                    float2 q = m / _Slab; float2 cell = floor(q); float2 e = (0.5 - abs(frac(q) - 0.5)) * _Slab;
-                    float d = min(e.x, e.y) + (close.a - 0.5) * 0.02;
+                    float side = _Slab * 4.0; float2 l = m; l.x += floor(m.y / side) * side * 0.37; float2 yard = floor(l / side); l -= yard * side;
+                    half way = Hash(yard + 31.0); float2 size = way < 0.3h ? float2(1.0, 1.0) : way < 0.55h ? float2(1.3333, 1.0) : way < 0.8h ? float2(1.0, 0.5) : float2(4.0, 2.0);
+                    float rim = min(min(l.x, l.y), side - max(l.x, l.y));
+                    if (Hash(yard + 57.0) < 0.5h) l = l.yx;
+                    size *= _Slab; l.x += way > 0.55h && way < 0.8h ? frac(floor(l.y / size.y) * 0.5) * size.x : 0.0;
+                    float2 q = l / size; float2 cell = floor(q) + yard * 7.0; float2 e = (0.5 - abs(frac(q) - 0.5)) * size;
+                    float d = min(min(e.x, e.y), rim) + (close.a - 0.5) * 0.03;
                     float w = fwidth(m.x) + fwidth(m.y);
-                    joint = (half)(1.0 - smoothstep(_Joint * 0.5, _Joint * 0.5 + 0.025 + w * 0.5, d)) * (half)saturate(1.2 - w * 4.0);
+                    joint = (half)(1.0 - smoothstep(_Joint * 0.5, _Joint * 0.5 + 0.025 + w * 0.5, d)) * (half)saturate(1.2 - w * 4.0) * (1.0h - smoothstep(0.40h, 0.56h, filled));
                     half shade = Hash(cell);
-                    albedo *= 0.90h + 0.20h * shade;
+                    albedo *= 0.94h + 0.10h * shade - 0.10h * step(0.9h, shade);
                     nTS.xy *= 1.0h - joint;
                 }
                 // cracks run through slabs and joints alike
                 half crack = saturate(wide.g * 1.3h + close.g * 0.45h * close.b) * _Cracks;
                 half dirt = saturate(max(joint, crack));
-                green = _Weeds * smoothstep(0.45h, 0.75h, close.r + (1.0h - wide.r) * 0.3h);
+                // (green only where it is damp, or in the lee of a wall)
+                green = _Weeds * smoothstep(0.45h, 0.75h, close.r + (1.0h - wide.r) * 0.3h) * saturate(i.fields.y * 1.3h + i.fields.z * 1.5h);
 
                 // broad shade, stains, the walked line and the foot of the walls
                 albedo *= 1.0h + (wide.r - 0.5h) * _Patches + (close.r - 0.5h) * _Patches * 0.45h + (close.a - 0.5h) * 0.10h;
                 // (a way is trodden with a ragged edge; loose ground is flat and pale there, its stones pushed to both sides, and on
                 // laid floors dust lies wherever nobody walks)
                 half wear = saturate((i.fields.x - 0.55h + (close.r - 0.5h) * 0.34h + (wide.r - 0.5h) * 0.22h) * 3.2h);
-                half stain = saturate(wide.b * 0.8h + close.b * 0.35h) * _Stains * (1.0h - wear * 0.5h);
+                half stain = smoothstep(0.0h, 1.0h, wide.b * 0.7h + close.b * 0.2h) * _Stains * (1.0h - wear * 0.5h);
                 albedo *= lerp(half3(1, 1, 1), half3(0.62h, 0.56h, 0.50h), stain);
                 albedo = lerp(albedo, _Mean.rgb * _Tint.rgb * _Lift * half3(1.24h, 1.14h, 1.02h) * (0.86h + 0.28h * close.a), wear * _Path * (1.0h - _Grey));
                 albedo *= 1.0h - wear * (1.0h - wear) * 0.8h * _Path;
                 nTS.xy *= 1.0h - 0.8h * wear * _Path;
-                half dust = _Dust * (1.0h - wear) * smoothstep(0.36h, 0.66h, close.r * 0.5h + wide.r * 0.5h + i.fields.y * 0.25h) * 0.8h;
+                half dust = _Dust * (1.0h - wear) * smoothstep(0.36h, 0.66h, filled + i.fields.y * 0.25h) * 0.8h;
                 albedo = lerp(albedo, half3(0.30h, 0.235h, 0.16h) * (0.75h + 0.5h * close.a), dust);
                 nTS.xy *= 1.0h - 0.6h * dust;
                 half grime = saturate(i.fields.y * 1.25h - 0.35h * close.r - 0.15h);
                 half3 soil = lerp(_Soil.rgb, half3(0.17h, 0.21h, 0.09h), green);
-                albedo = lerp(albedo, soil * (0.75h + 0.5h * close.a), saturate(dirt * 0.8h * (1.0h - wear * 0.3h) + grime * 0.72h));
+                albedo = lerp(albedo, soil * (0.75h + 0.5h * close.a), saturate(max(joint * 0.55h, crack * 0.8h) * (1.0h - wear * 0.3h) + grime * 0.72h));
 
                 // wet: dark, and standing in the low places
                 half wet = saturate(i.fields.z * 1.4h - 0.4h * close.r);

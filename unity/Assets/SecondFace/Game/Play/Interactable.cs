@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using SecondFace.Game.World;
 using UnityEngine;
 
 namespace SecondFace.Game.Play
@@ -51,7 +52,7 @@ namespace SecondFace.Game.Play
         {
             if (cam == null) return null;
             var ray = cam.ScreenPointToRay(new Vector3(screen.x, screen.y, 0));
-            var n = Physics.RaycastNonAlloc(ray, Hits, range, ~0, QueryTriggerInteraction.Collide);
+            var n = Physics.RaycastNonAlloc(ray, Hits, range, PlaceCovers.Seen, QueryTriggerInteraction.Collide);
             Array.Sort(Hits, 0, n, Nearer);
             for (var i = 0; i < n; i++)
             {

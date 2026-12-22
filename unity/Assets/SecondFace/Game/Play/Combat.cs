@@ -1065,13 +1065,7 @@ namespace SecondFace.Game.Play
 
             public double PathLength(BattleUnit u, double x, double z) => Walk(u, x, z, out var length) ? length : double.PositiveInfinity;
 
-            private static bool Clear(Vector3 eye, Vector3 at)
-            {
-                var dir = at - eye;
-                var hits = Physics.RaycastAll(eye, dir.normalized, dir.magnitude - 0.4f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
-                // people's own bodies (their ragdoll colliders, the walker's) do not block a line
-                return hits.All(h => h.collider.GetComponentInParent<Animator>() != null);
-            }
+            private static bool Clear(Vector3 eye, Vector3 at) => PlaceCovers.Open(eye, at);
 
             public bool LineOfSight(BattleUnit a, BattleUnit b) => LineOfSightFrom(a.PX, a.PZ, b, YOf(a));
             public bool LineOfSightFrom(double x, double z, BattleUnit b) => LineOfSightFrom(x, z, b, YOf(b));

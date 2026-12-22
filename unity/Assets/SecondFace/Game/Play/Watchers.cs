@@ -6,7 +6,6 @@ using SecondFace.Core.World;
 using SecondFace.Game.People;
 using SecondFace.Game.World;
 using UnityEngine;
-using UnityEngine.AI;
 
 namespace SecondFace.Game.Play
 {
@@ -16,9 +15,9 @@ namespace SecondFace.Game.Play
     /// unless they are indoors or under the ground; the sky's ambient; the lamps of the places within their range), with
     /// how much of them shows (a sneak, their Stealth, a run) and how far they are heard; then everyone standing within
     /// <see cref="Within"/> m grows more or less aware of them: seen if in their eye and nothing stands between (the
-    /// NavMesh between them is unbroken: walls cut it), heard if near enough. Someone past suspicious turns their head to
-    /// the walker; someone who has seen them is told (<see cref="Noticed"/>). Outdoor shade from walls and props waits for
-    /// the places' colliders (with combat's cover, P6.4).
+    /// fight's own line, <see cref="PlaceCovers.Open"/>: a wall or a stack of crates hides, a crate one looks over does not, but
+    /// for somebody bent down behind it), heard if near enough. Someone past suspicious turns their head to the walker; someone
+    /// who has seen them is told (<see cref="Noticed"/>).
     /// </summary>
     public sealed class Watchers : MonoBehaviour
     {
@@ -87,7 +86,7 @@ namespace SecondFace.Game.Play
                     continue;
                 }
                 var angle = d > 0.01f ? Vector3.Angle(p.transform.forward, off) : 0f;
-                var los = Math.Abs(at.y - from.y) < 2.5f && !NavMesh.Raycast(from, at, out _, NavMesh.AllAreas);
+                var los = Math.Abs(at.y - from.y) < 2.5f && PlaceCovers.Open(from + Vector3.up * 1.5f, at + Vector3.up * (Walker.Sneaking ? 0.8f : 1.1f));
                 var senses = r.Def?.Attrs != null && r.Def.Attrs.TryGetValue("senses", out var s) ? s : 4;
                 var was = p.Awareness;
                 p.Awareness = Stealth.Step(was, dt, d, angle, los, Exposure, senses, Noise);
