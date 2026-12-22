@@ -182,7 +182,8 @@ namespace SecondFace.Game.Play
 
         // ---- the fighters -----------------------------------------------------------------------------------------------
 
-        /// <summary>A living fighter standing: its agent stopped, put on its logical place and turned off, and its carve cut there.</summary>
+        /// <summary>A living fighter standing: its agent stopped, put on its logical place (unless its body has an ordered play still to
+        /// show) and turned off, and its carve cut there.</summary>
         private void Stand(BattleUnit u)
         {
             if (u == null || !u.Alive || _carves.ContainsKey(u) || Shifting(u)) return;
@@ -200,9 +201,15 @@ namespace SecondFace.Game.Play
                     if (ag.isOnNavMesh)
                     {
                         ag.ResetPath(); ag.velocity = Vector3.zero;
-                        var off = Flat(body.position, at);
-                        if (off > PlaceholderUnitView.SettleMax) Debug.LogWarning($"Combat: {u.C.Id} put onto its place from {off:0.000} m as it stands");
-                        ag.Warp(at);
+                        // (a play ordered and not yet begun on the body, a crouch as its turn ends: the battle's place is that play's END already.
+                        // The carve is cut there; the body stays where the play starts, and is put on the end by the play's own end. Put there
+                        // before it, a fighter jumped 4 to 13 cm on and back as his crouch began, 2026-12-22)
+                        if (!Leads(u, out _, out _))
+                        {
+                            var off = Flat(body.position, at);
+                            if (off > PlaceholderUnitView.SettleMax) Debug.LogWarning($"Combat: {u.C.Id} put onto its place from {off:0.000} m as it stands");
+                            ag.Warp(at);
+                        }
                     }
                     ag.enabled = false;
                 }
