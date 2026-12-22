@@ -448,12 +448,15 @@ namespace SecondFace.EditorTools
             var fronts = PlaceWorks.Fronts(map, plan, region, ruin);
             if (fronts.Count > 0)
             {
-                var at = Child(parent, "fronts");
+                var at = Child(parent, "fronts"); var shapes = new Dictionary<string, Mesh>();
                 foreach (var f in fronts)
                 {
-                    var go = Instance(Frontier + (f.Porch ? "porch.fbx" : "awning.fbx"), at);
+                    // (made by the dressing in the place's colours, Core DressKit; here its boxes: what is walked on and round, what casts)
+                    if (!shapes.TryGetValue(f.Kind, out var shape)) shapes[f.Kind] = shape = Store($"{meshDir}/{prefix}{f.Kind}.asset", Boxes(f.Kind), stored);
                     var half = Thickness(plan.Walls.Where(w => w.Exterior && w.Room >= 0).OrderBy(w => Away(w, f.X, f.Z)).First().Kind) / 2;
-                    if (go != null) go.transform.SetLocalPositionAndRotation(new Vector3(f.X + f.OutX * half, 0f, f.Z + f.OutZ * half), Quaternion.LookRotation(new Vector3(-f.OutX, 0f, -f.OutZ), Vector3.up));
+                    var go = Child(at, f.Kind).gameObject;
+                    go.transform.SetLocalPositionAndRotation(new Vector3(f.X + f.OutX * half, 0f, f.Z + f.OutZ * half), Quaternion.LookRotation(new Vector3(-f.OutX, 0f, -f.OutZ), Vector3.up));
+                    go.AddComponent<MeshFilter>().sharedMesh = shape; go.AddComponent<MeshRenderer>(); go.AddComponent<MeshCollider>().sharedMesh = shape;
                 }
             }
             // and the yards between, off the ways people walk: the small scenes a lived-in place is made of (play-ch1 T43)

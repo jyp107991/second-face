@@ -120,10 +120,11 @@ namespace SecondFace.Core.World
         }
 
         /// <summary>What stands before the doors that open onto a street: an awning over it, or, along a timber hall's whole front,
-        /// a porch in lengths of four metres. On a wall's outer face, turned to it.</summary>
-        public static List<(bool Porch, float X, float Z, float OutX, float OutZ)> Fronts(MapDef map, PlacePlan plan, RegionKit.Region country, bool ruin)
+        /// a porch in lengths of four metres, each with what is kept on it (<see cref="DressKit"/> makes them, by their kind). On a
+        /// wall's outer face, turned to it.</summary>
+        public static List<(bool Porch, float X, float Z, float OutX, float OutZ, string Kind)> Fronts(MapDef map, PlacePlan plan, RegionKit.Region country, bool ruin)
         {
-            var list = new List<(bool, float, float, float, float)>();
+            var list = new List<(bool, float, float, float, float, string)>();
             if (ruin || City(map.Id) || PlaceCells.For(map.Id) != null) return list;
             string GroundAt(float x, float z) { var k = plan.TileAt(x, z); return k < 0 || plan.Ground[k] == "water" || plan.Water[k] > 0 || plan.Void[k] ? null : plan.Ground[k]; }
             // (on the narrow walks of a place on piles, and by its track, nothing stands out from a wall)
@@ -144,10 +145,15 @@ namespace SecondFace.Core.World
                         // (laid from the door: a length has a post at each end, and two of them met before the orchard cabin's door)
                         var s0 = o.At; while (s0 - 6f > -0.01f) s0 -= 4f;
                         if (s0 < 1.99f) s0 += 4f;
-                        for (var s = s0; s <= w.Length - 2f + 0.01f; s += 4f) list.Add((true, w.Ax + dx * s, w.Az + dz * s, w.OutX, w.OutZ));
+                        for (var s = s0; s <= w.Length - 2f + 0.01f; s += 4f)
+                        {
+                            // (before a door it is bare, and a step goes up to it; along the rest somebody sits or keeps something)
+                            var at = s; var door = w.Openings.Any(q => q.Kind != PlacePlan.OpeningKind.Window && Math.Abs(q.At - at) < 2f + q.Width / 2);
+                            list.Add((true, w.Ax + dx * s, w.Az + dz * s, w.OutX, w.OutZ, door ? "porch_door" : Hash.Hash2(wi, (int)s, Seed(map) + 5) < 0.5 ? "porch_bench" : "porch_store"));
+                        }
                         break;
                     }
-                    if (w.Kind is "adobe" or "brick" or "scrap" && Hash.Hash2(wi, (int)(o.At * 10), Seed(map)) < 0.6) list.Add((false, x, z, w.OutX, w.OutZ));
+                    if (w.Kind is "adobe" or "brick" or "scrap" && Hash.Hash2(wi, (int)(o.At * 10), Seed(map)) < 0.6) list.Add((false, x, z, w.OutX, w.OutZ, "door_awning"));
                 }
             }
             return list;

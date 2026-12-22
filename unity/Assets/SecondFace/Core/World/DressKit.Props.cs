@@ -17,7 +17,7 @@ namespace SecondFace.Core.World
         /// <summary>The kits' surfaces (the library's keys) as skins here.</summary>
         private static readonly Dictionary<string, Skin> Slots = new()
         {
-            ["planks"] = Skin.Planks, ["wood_floor"] = Skin.Timber, ["bark_brown"] = Skin.Bark, ["bark_pine"] = Skin.Bark, ["rust"] = Skin.Rust, ["tin"] = Skin.Tin, ["scrap"] = Skin.Scrap,
+            ["planks"] = Skin.Planks, ["wood_floor"] = Skin.Timber, ["bark_brown"] = Skin.Bark, ["bark_pine"] = Skin.Bark, ["rust"] = Skin.Steel, ["tin"] = Skin.Tin, ["scrap"] = Skin.Scrap,
             ["steel"] = Skin.Steel, ["metal_plate"] = Skin.Steel, ["steel_painted"] = Skin.Paint, ["painted"] = Skin.Paint, ["concrete"] = Skin.Concrete, ["concrete_wall"] = Skin.Concrete, ["rock"] = Skin.Concrete,
             ["brick"] = Skin.Brick, ["canvas"] = Skin.Canvas, ["burlap"] = Skin.Burlap, ["tiles"] = Skin.Tile, ["scrub_soil"] = Skin.Earth, ["grass_dry"] = Skin.Earth, ["moss"] = Skin.Earth, ["rubble"] = Skin.Rubble,
             ["adobe"] = Skin.Plaster, ["burned"] = Skin.Plain,
@@ -32,9 +32,9 @@ namespace SecondFace.Core.World
         }
 
         /// <summary>Those made here instead of from the kit's model, in its place and its size.</summary>
-        private static readonly HashSet<string> Remade = new() { "tent", "cot" };
+        private static readonly HashSet<string> Remade = new() { "tent", "cot", "porch_door", "porch_bench", "porch_store", "door_awning" };
         /// <summary>Those a place has all of one paint.</summary>
-        private static readonly HashSet<string> Alike = new() { "lamp_post", "fence_post", "fence_wire", "porch", "locker", "pipe_straight", "railing" };
+        private static readonly HashSet<string> Alike = new() { "lamp_post", "fence_post", "fence_wire", "locker", "pipe_straight", "railing" };
 
         /// <summary>Puts a kit's model into a cell: where it stands, its turn, its size along its own axes, and whose colours are here.</summary>
         public static void Stand(Model m, float x, float y, float z, float yaw, float sx, float sy, float sz, int colours, Made into)
@@ -52,6 +52,8 @@ namespace SecondFace.Core.World
                 "planks" or "wood_floor" => Wood(),
                 "canvas" => Shade(Cloth(), 0.9f),
                 "tin" => Shade(Pick(Pale, C(0xb0aca0), C(0xa89c88)), R(0.8f, 1f)),
+                // (the rust sheet is an old white paint half gone: loud on a small thing)
+                "rust" => name.StartsWith("barrel") && Half(0.55) ? Shade(Pick(Drums), R(0.75f, 0.95f)) : Shade(Pick(C(0x8a5a3e), C(0x7a5644), C(0x96684a), C(0x6e5a4e)), R(0.85f, 1.1f)),
                 "steel" or "metal_plate" => Shade(Iron, R(0.85f, 1.25f)),
                 "steel_painted" or "painted" => name is "lamp_post" or "railing" ? Pick(C(0x4a5a50), C(0x5a5852), C(0x3f5260)) : Shade(Pick(Drums), R(0.8f, 1f)),
                 "concrete" or "concrete_wall" => Shade(C(0xaaa598), R(0.88f, 1.05f)), "rock" => C(0x8a7f70),
@@ -132,6 +134,81 @@ namespace SecondFace.Core.World
                 }, 1.05f, W * 1.35f, Skin.Burlap, (u, v) => (int)(u * 6.99f) is 1 or 5 ? c : b);
                 Lump(L / 2 - 0.24f, H + 0.05f, R(-0.04f, 0.04f), 0.14f, 0.07f, 0.24f, R(-8, 8), Skin.Canvas, C(0xc4b89c), 8, 3);
                 Under(0, 0, L, W, 0.6f); Solid(0, H * 0.55f, 0, L * 0.96f, H * 1.05f, W * 0.94f);
+            }
+
+            /// <summary>Four metres of a hall's porch, its wall behind it (+z) and the street before (−z): a deck of boards level with the
+            /// floor inside, on blocks; a post at each end under a beam; a roof of odd tin sheets. Before a door a step up to it and a
+            /// lamp; along the rest a bench somebody sits on, or what is kept dry there.</summary>
+            private void Porch(int what)
+            {
+                const float D = 1.7f, T = 0.3f, High = 2.42f; var wood = Shade(Wood(), 0.92f); var frame = Shade(Wood(), 0.78f);
+                for (var k = 0; k < 8; k++)
+                {
+                    // (a board and what is left of the next, a joint somewhere on it)
+                    float z = -(k + 0.5f) * D / 8, cut = R(-1.2f, 1.2f), y = T - 0.02f + R(-0.004f, 0.004f);
+                    Box((cut - 2f) / 2, y, z, cut + 2f - 0.012f, 0.04f, D / 8 - 0.014f, Skin.Timber, Shade(wood, R(0.82f, 1.1f)), 1, false);
+                    Box((cut + 2f) / 2, y, z, 2f - cut - 0.012f, 0.04f, D / 8 - 0.014f, Skin.Timber, Shade(wood, R(0.82f, 1.1f)), 1, false);
+                }
+                Box(0, T - 0.12f, -D + 0.04f, 4f, 0.15f, 0.05f, Skin.Planks, frame, 1, true);
+                foreach (var x in new[] { -1.9f, 0f, 1.9f }) Box(x, (T - 0.19f) / 2, -D + 0.16f, 0.2f, T - 0.19f, 0.2f, Skin.Concrete, C(0x8f8a7e));
+                foreach (var s in new[] { -1, 1 })
+                {
+                    Box(s * 1.93f, T + (High - T) / 2, -D + 0.14f, 0.12f, High - T, 0.12f, Skin.Planks, Shade(frame, R(0.92f, 1.08f)));
+                    Pole(s * 1.9f, High - 0.45f, -D + 0.14f, s * 1.45f, High + 0.02f, -D + 0.14f, 0.032f, Skin.Planks, frame, 4);
+                    Solid(s * 1.93f, High / 2, -D + 0.14f, 0.14f, High, 0.14f, 0, true);
+                }
+                Box(0, High + 0.06f, -D + 0.14f, 4.1f, 0.13f, 0.1f, Skin.Planks, frame, 1, true);
+                for (var k = 0; k < 5; k++)
+                {
+                    float x = (k - 2) * 0.82f, off = R(-0.05f, 0.05f), up = 0.012f * (k % 2), tilt = R(-0.03f, 0.03f); var old = Half(0.4); var rusty = Pick(C(0x9a6a48), C(0x8a5c44), C(0xa87850));
+                    Sheet(1, 2, (u, v) => (x + (u - 0.5f) * 0.88f + tilt * v, High + 0.14f + up + 0.36f * v + 0.015f * (float)Math.Sin(v * 3 + k), -D - 0.16f + off + (D + 0.18f - off) * v), 0.88f, 1.9f, Skin.Tin,
+                        (u, v) => old ? Shade(rusty, 0.9f + 0.2f * (float)Math.Sin(v * 5 + k * 2)) : Shade(Pale, 0.7f + 0.06f * (k * 3 % 4)), null, true);
+                }
+                if (Half(0.25)) Flat(R(-1.2f, 1.2f), High + 0.4f, -D * 0.5f, 0.7f, 0.8f, R(-12, 12), -11f, Skin.Canvas, Shade(Cloth(), 0.7f));
+                Solid(0, T / 2, -D / 2, 4f, T, D, 0, false); Solid(0, High + 0.32f, -D / 2 - 0.08f, 4.1f, 0.05f, D + 0.1f, 0, false);
+                Under(0, -D / 2, 4f, D, 0.45f);
+                if (what == 0)
+                {
+                    Box(0, 0.13f, -D - 0.16f, 1.5f, 0.04f, 0.3f, Skin.Timber, Shade(wood, 0.95f), 1, false, true);
+                    foreach (var x in new[] { -0.6f, 0.6f }) Box(x, 0.055f, -D - 0.16f, 0.07f, 0.11f, 0.26f, Skin.Planks, frame);
+                    Solid(0, 0.075f, -D - 0.16f, 1.5f, 0.15f, 0.3f, 0, false);
+                    Lantern(1.2f, High - 0.36f, -D + 0.14f, false);
+                    Flat(0.1f, T + 0.012f, -0.42f, 0.95f, 0.6f, R(-5, 5), 0, Skin.Burlap, Shade(Cloth(), 0.8f));
+                    return;
+                }
+                Push(0, T, 0);
+                if (what == 1)
+                {
+                    In(-0.3f, 0, -0.34f, 0, () => Bench(1.5f)); Jar(-1.45f, -0.35f, 0.9f); Bucket(1.05f, -0.4f);
+                    Flat(-0.6f, 0.47f, -0.36f, 0.6f, 0.36f, R(-8, 8), 0, Skin.Canvas, Cloth());
+                }
+                else
+                {
+                    In(-0.9f, 0, -0.42f, R(-8, 8), () => Sacks(4)); Crate(0.45f, 0, -0.4f, 0.62f, 0.42f, 0.5f, 6); Crate(0.5f, 0.42f, -0.42f, 0.5f, 0.32f, 0.42f, -9); Drum(1.3f, -0.42f, false);
+                }
+                Pop();
+                // (what is on it: one box a body goes round, deep enough for all of it)
+                Solid(0, T + 0.45f, -0.4f, 3.2f, 0.9f, 0.76f, 0, true);
+            }
+
+            /// <summary>An awning over a street door: striped cloth from the wall out to two poles set in the ground, sagging between.</summary>
+            private void DoorAwning()
+            {
+                const float W = 3f, D = 2f, Y0 = 2.72f, Y1 = 2.34f; const int N = 8; var a = Cloth(); var b = Half(0.65) ? C(0xe0d4b8) : Shade(a, 0.8f); var pole = Shade(Wood(), 0.85f);
+                for (var k = 0; k < N; k++)
+                {
+                    float u0 = k / (float)N, u1 = (k + 1f) / N; var c = k % 2 == 0 ? a : b;
+                    Sheet(1, 4, (u, v) => { var x = u0 + (u1 - u0) * u; return ((x - 0.5f) * W, Y1 + (Y0 - Y1) * v - 0.12f * (float)(Math.Sin(x * Math.PI) * Math.Sin(v * Math.PI)), -(1 - v) * D); }, W / N, D, Skin.Canvas, (u, v) => Shade(c, 0.94f + 0.06f * v), null, true);
+                    Sheet(1, 1, (u, v) => ((u0 + (u1 - u0) * u - 0.5f) * W, Y1 - v * 0.17f, -D - 0.01f), W / N, 0.17f, Skin.Canvas, (u, v) => Shade(c, 0.92f), (u, v) => -0.03f * v);
+                }
+                foreach (var s in new[] { -1, 1 })
+                {
+                    Pole(s * (W / 2 - 0.06f), 0, -D + 0.03f, s * (W / 2 - 0.05f), Y1 + 0.03f, -D, 0.035f, Skin.Planks, pole);
+                    Tube(new[] { (s * (W / 2 - 0.05f), Y1, -D), (s * (W / 2 + 0.25f), 0.02f, -D - 0.45f) }, 0.007f, 3, Skin.Burlap, Pale);
+                    Solid(s * (W / 2 - 0.06f), Y1 / 2, -D + 0.02f, 0.1f, Y1, 0.1f, 0, true);
+                }
+                Pole(-W / 2, Y1 + 0.01f, -D, W / 2, Y1 + 0.01f, -D, 0.028f, Skin.Planks, pole);
+                Solid(0, (Y0 + Y1) / 2 - 0.04f, -D / 2, W, 0.04f, D, 0, false);
             }
         }
     }

@@ -320,7 +320,7 @@ namespace SecondFace.Core.World
                 Box((t.Ax + t.Bx) / 2, (t.Az + t.Bz) / 2, Math.Abs(t.Bx - t.Ax) / 2 + 1.7f, Math.Abs(t.Bz - t.Az) / 2 + 1.7f, k => _nothing[k] = true);
             // (the yards' own scenes and a hall's porch stand already)
             foreach (var y in PlaceWorks.Yards(map, plan, city, country, ruin)) Disc(y.X, y.Z, y.Radius + 0.1f, k => _nothing[k] = _yard[k] = true);
-            foreach (var f in PlaceWorks.Fronts(map, plan, country, ruin)) if (f.Porch) Box(f.X + f.OutX * 1.2f, f.Z + f.OutZ * 1.2f, 1.25f + 0.85f * Math.Abs(f.OutZ), 1.25f + 0.85f * Math.Abs(f.OutX), k => _nothing[k] = true);
+            foreach (var f in PlaceWorks.Fronts(map, plan, country, ruin)) if (f.Porch) Box(f.X + f.OutX, f.Z + f.OutZ, 1f + 1.05f * Math.Abs(f.OutZ), 1f + 1.05f * Math.Abs(f.OutX), k => _nothing[k] = true);
             _shut = new bool[_n * _m]; for (var k = 0; k < _shut.Length; k++) if (walk.ZoneAt(k) != 0) _openAll++;
             Keep();
             FindWays();

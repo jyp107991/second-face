@@ -41,6 +41,25 @@ namespace SecondFace.EditorTools
             return dress;
         }
 
+        /// <summary>The boxes of one of the dressing's things as a mesh, four corners a face.</summary>
+        private static Mesh Boxes(string kind)
+        {
+            var made = new DressKit.Made(); DressKit.Make(new DressKit.Thing { Kind = kind, Scale = 1 }, made);
+            var v = new List<Vector3>(); var n = new List<Vector3>(); var ix = new List<int>();
+            foreach (var b in made.Solids)
+            {
+                var turn = Quaternion.Euler(0f, b.Yaw, 0f); var c = new Vector3(b.X, b.Y, b.Z); var h = new Vector3(b.Sx, b.Sy, b.Sz) / 2f;
+                foreach (var (a, u) in new[] { (Vector3.up, Vector3.forward), (Vector3.down, Vector3.right), (Vector3.left, Vector3.up), (Vector3.right, Vector3.forward), (Vector3.forward, Vector3.right), (Vector3.back, Vector3.up) })
+                {
+                    var w = Vector3.Cross(a, u); var first = v.Count;   // (clockwise seen from outside)
+                    foreach (var (p, q) in new[] { (-1, -1), (1, -1), (1, 1), (-1, 1) }) { v.Add(c + turn * Vector3.Scale(a + u * p + w * q, h)); n.Add(turn * a); }
+                    ix.AddRange(new[] { first, first + 1, first + 2, first, first + 2, first + 3 });
+                }
+            }
+            var mesh = new Mesh(); mesh.SetVertices(v); mesh.SetNormals(n); mesh.SetTriangles(ix, 0); mesh.RecalculateBounds();
+            return mesh;
+        }
+
         private const string KitDir = "Assets/SecondFace/Kits/";
 
         /// <summary>The story's own small things (the kits' models: props, fences, porches) given to the dressing, which draws them with
@@ -54,17 +73,18 @@ namespace SecondFace.EditorTools
             foreach (var r in parent.GetComponentsInChildren<MeshRenderer>(true))
             {
                 if (!r.TryGetComponent<MeshFilter>(out var f) || f.sharedMesh == null || r.GetComponentInParent<PlaceGate>(true) != null || r.GetComponentInParent<LODGroup>(true) != null) continue;
-                var path = AssetDatabase.GetAssetPath(f.sharedMesh); if (!path.StartsWith(KitDir) || path.StartsWith(KitDir + "Trees/")) continue;
+                var path = AssetDatabase.GetAssetPath(f.sharedMesh); var front = r.transform.parent != null && r.transform.parent.name == "fronts";
+                if (!front && (!path.StartsWith(KitDir) || path.StartsWith(KitDir + "Trees/"))) continue;
                 var loose = true; for (var t = r.transform; t != null && t != parent; t = t.parent) loose &= !apart.Contains(t);
                 var turn = Quaternion.Inverse(parent.rotation) * r.transform.rotation; var scale = r.transform.lossyScale;
                 if (!loose || Vector3.Angle(turn * Vector3.up, Vector3.up) > 0.5f || scale.x <= 0 || scale.y <= 0 || scale.z <= 0) continue;
-                var slots = r.sharedMaterials.Select(m => m == null ? "" : m.name.StartsWith("mat_") ? m.name.Substring(4) : m.name).ToArray(); var b = f.sharedMesh.bounds;
+                var slots = front ? new[] { "planks" } : r.sharedMaterials.Select(m => m == null ? "" : m.name.StartsWith("mat_") ? m.name.Substring(4) : m.name).ToArray(); var b = f.sharedMesh.bounds;
                 if (slots.Length < f.sharedMesh.subMeshCount || !DressKit.Takes(slots, Mathf.Max(b.size.x * scale.x, b.size.z * scale.z), b.max.y * scale.y)) continue;
                 if (!known.TryGetValue(f.sharedMesh, out var k))
                 {
                     if (kits.Count == 255) continue;
                     known[f.sharedMesh] = k = kits.Count;
-                    kits.Add(new PlaceDressing.Kit { Name = Path.GetFileNameWithoutExtension(path), Slots = string.Join(" ", slots), Mesh = f.sharedMesh });
+                    kits.Add(new PlaceDressing.Kit { Name = front ? r.name : Path.GetFileNameWithoutExtension(path), Slots = string.Join(" ", slots), Mesh = f.sharedMesh });
                 }
                 given.Add(r); of.Add((byte)k);
                 r.sharedMaterials = new[] { on.Shade }; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
