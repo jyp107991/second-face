@@ -1,0 +1,193 @@
+import { describe, expect, it } from 'vitest';
+import { DIALOGUES, MAPS, NPCS, QUESTS } from '../src/content';
+import { SIDE_QUESTS } from '../src/content/quests/sides';
+import { newGameState } from '../src/engine/core/state';
+import { DialogueRunner } from '../src/engine/dialogue/dialogue';
+import { QuestEngine } from '../src/engine/quest/quest';
+import { apply, test as cond, type Effect } from '../src/engine/world/logic';
+
+/**
+ * The side quests of the road's second half, each walked to every one of its ends as a player walks it: from the person who
+ * asks, by what is said to people who are standing there to be spoken to, to a journal that closes. The last test holds the
+ * list complete: an end nobody walks to here fails it.
+ */
+
+type G = ReturnType<typeof newGameState>;
+interface Play { g: G; q: QuestEngine }
+const reached = new Set<string>();
+
+function start(opts: { skill?: number; tolls?: number; flags?: Record<string, string | boolean>; party?: string[] } = {}): Play {
+  const g = newGameState('c9', 0, 0);
+  g.minutes = 200 * 1440 + 600;
+  Object.assign(g.flags, { ch1_done: true }, opts.flags ?? {});
+  g.pc.inventory.tolls = opts.tolls ?? 900;
+  const s = opts.skill ?? 100;
+  g.pc.sheet.skillBought = Object.fromEntries(['speech', 'barter', 'medicine', 'mechanics', 'science', 'survival', 'stealth', 'security', 'firearms', 'melee', 'explosives'].map((k) => [k, s])) as never;
+  const q = new QuestEngine(QUESTS, g);
+  for (const p of opts.party ?? []) apply([{ join: p } as Effect], g);
+  return { g, q };
+}
+
+/** Speak to whoever or whatever holds this tree on this map, which has to be there now, and say these things in order. */
+function say(p: Play, map: string, tree: string, ...picks: string[]): DialogueRunner {
+  p.g.locationId = map;
+  const m = MAPS[map];
+  const here = Object.values(m.talk ?? {}).some((t) => t.dialogue === tree)
+    || (m.npcs ?? []).some((n) => (n.dialogue ?? NPCS[n.def].dialogue) === tree && (!n.if || cond(n.if, p.g)));
+  if (!here) throw new Error(`${tree} is nobody to speak to at ${map}`);
+  return words(p, tree, ...picks);
+}
+function words(p: Play, tree: string, ...picks: string[]): DialogueRunner {
+  const r = new DialogueRunner(DIALOGUES[tree], p.g, p.q);
+  r.view();
+  p.q.update();
+  for (const pick of picks) {
+    const v = r.view();
+    if (!v) throw new Error(`${tree}: ended before "${pick}"`);
+    const o = v.options.find((x) => x.text.includes(pick) && !x.locked);
+    if (!o) throw new Error(`${tree}/${r.node}: no option "${pick}" in [${v.options.map((x) => x.text + (x.locked ? ' (locked)' : '')).join(' | ')}]`);
+    r.choose(o.id);
+    r.view();
+    p.q.update();
+  }
+  return r;
+}
+function ends(p: Play, quest: string, stage: string) {
+  expect(p.g.world.quests[quest]?.status, `${quest} closes`).toBe('done');
+  expect(p.g.world.quests[quest]?.stage).toBe(stage);
+  reached.add(`${quest}/${stage}`);
+}
+const sees = (map: string, tree: string, p: Play) => say(p, map, tree).view()!.text;
+
+describe('the Northern Wet', () => {
+  const round = (p: Play) => {
+    say(p, 'nw_sawtown', 'd_sq_marthe', 'What are the sticks', 'What have they got', 'Something else', "I'll ask round", '(Go round');
+    say(p, 'nw_sawtown', 'd_sq_row', 'Knock at the end house', '(Out', 'ash heap', '(Put the board end');
+    say(p, 'nw_sawtown', 'd_nw_berit', 'Does the Row drink');
+    say(p, 'nw_sawtown', 'd_sq_marthe', "It's what they burn", '(Stand the last one', '(Go and find him');
+    expect(p.g.world.quests.q_nw_houses.stage).toBe('fires');
+  };
+  it('Warm Houses: told, owned, and the two quiet ways', () => {
+    let p = start(); round(p);
+    say(p, 'nw_sawtown', 'd_sq_halvard', 'What happens if you', 'And round', 'So what are we', 'Ring the mill bell', '(Wait and see', '(Leave the mill');
+    ends(p, 'q_nw_houses', 'told');
+    expect(sees('nw_sawtown', 'd_sq_halvard', p)).toMatch(/dark and cold/);
+
+    p = start(); round(p);
+    say(p, 'nw_sawtown', 'd_sq_halvard', 'How long have you known', 'You tested', '(Show him the stamp', '(Give him', 'So what are we', 'Not me. You', '(Wait for him', '(Take the tin');
+    ends(p, 'q_nw_houses', 'owned');
+
+    p = start({ skill: 0 }); round(p);
+    // (nobody is talked into it by somebody who cannot talk; the way on stays open)
+    say(p, 'nw_sawtown', 'd_sq_halvard', 'So what are we', 'Not me. You', '(Think of something else', "I'll buy the Row dry wood", '(Ask him about', '(Watch the lamp');
+    ends(p, 'q_nw_houses', 'quiet');
+    expect(p.g.pc.inventory.tolls).toBe(780);
+    expect(sees('nw_landing', 'd_nw_bao', p)).toBeTruthy();
+    say(p, 'nw_landing', 'd_nw_bao', 'Those board ends');
+    expect(cond({ knows: 'sq_bao_told' }, p.g)).toBe(true);
+
+    p = start({ tolls: 0 }); round(p);
+    say(p, 'nw_sawtown', 'd_sq_halvard', 'So what are we', "The west shed isn't guarded", '(Ask him about', '(Watch the lamp');
+    ends(p, 'q_nw_houses', 'quiet');
+  });
+
+  const asked = (p: Play) => say(p, 'nw_landing', 'd_sq_keren', 'Waiting for what', 'Something else', "I'll ask your questions", '(Start with him');
+  const body = (p: Play) => say(p, 'nw_landing', 'd_sq_body', '(His feet', '(Go on', '(His hands', '(Go on', '(The rope', '(Keep a yard', '(His pockets', '(Go on', '(Cover him');
+  const dube = (p: Play) => {
+    say(p, 'nw_landing', 'd_nw_bao', 'You found Jory', 'Something else', 'bread, for six');
+    say(p, 'nw_landing', 'd_sq_lindani', '(Put your own bread', 'Tell me about Thursday', 'But not this', 'What did he shout', 'I have to say how', "don't be here when I say it", '(Let him go');
+  };
+  const verdict = (p: Play, ...picks: string[]) => { say(p, 'nw_landing', 'd_nw_pryce', "I'm ready to say"); return words(p, 'd_sq_verdict', ...picks); };
+  it("Penhallow's Last Tow: drink (knowing, and not), the hawser, and the whole of it", () => {
+    let p = start(); asked(p); body(p);
+    verdict(p, "He'd been drinking", '(Leave the barge');
+    ends(p, 'q_nw_inquest', 'drink_blind');
+    expect(() => say(p, 'nw_landing', 'd_sq_keren')).toThrow();
+
+    p = start(); asked(p); body(p); dube(p);
+    say(p, 'nw_landing', 'd_sq_keren', 'tell her where he went', '(Leave her');
+    verdict(p, "He'd been drinking", '(Go out', '(Take the rope');
+    ends(p, 'q_nw_inquest', 'drink');
+    expect(sees('nw_landing', 'd_sq_keren', p)).toMatch(/Six loaves/);
+
+    p = start(); asked(p); body(p);
+    verdict(p, "The guild's rope killed him", '(Go out');
+    ends(p, 'q_nw_inquest', 'hawser');
+
+    p = start({ skill: 0 }); asked(p); body(p); dube(p);
+    verdict(p, "The guild's rope killed him", '(Take the rope back', 'He went in after a man', '(See what', '(Leave them');
+    ends(p, 'q_nw_inquest', 'truth');
+    expect(sees('nw_landing', 'd_nw_bao', p)).toBeTruthy();
+  });
+});
+
+describe('the Rail Corridor', () => {
+  const asked = (p: Play) => say(p, 'rc_yard', 'd_sq_perrine', 'I can count', 'And who else', "I'll find out", '(Go and ask');
+  const found = (p: Play) => {
+    asked(p);
+    say(p, 'rc_yard', 'd_rc_jide', "You're in the Winter Shares");
+    say(p, 'rc_halt_e', 'd_rc_gerrit', 'You had your Winter Shares out');
+    say(p, 'rc_yard', 'd_sq_perrine', 'Nobody is robbing you');
+    expect(p.g.world.quests.q_rc_shares.stage).toBe('short');
+  };
+  it('Winter Shares: shared, filled, sold, chalked up, left', () => {
+    let p = start({ skill: 0 }); found(p);
+    say(p, 'rc_yard', 'd_rc_jide', 'The Shares are short');
+    say(p, 'rc_fourways', 'd_rc_nuno', 'Perrine Vauclair takes', 'Something else', 'The Shares are short');
+    say(p, 'rc_yard', 'd_sq_perrine', 'forty-two in the hundred', '(Help her', '(Take the cap');
+    ends(p, 'q_rc_shares', 'shared');
+    expect(sees('rc_yard', 'd_rc_jide', p)).toMatch(/Tuesday's guard/);
+
+    p = start({ skill: 0 }); found(p);
+    say(p, 'rc_yard', 'd_sq_perrine', 'talk them into the same loss', '(Not like that', '(Put 660 Tolls', '(Leave her');
+    ends(p, 'q_rc_shares', 'filled');
+    expect(p.g.pc.inventory.tolls).toBe(240);
+
+    p = start({ tolls: 0 }); asked(p);
+    say(p, 'rc_yard', 'd_sq_perrine', 'Let me read the book', '(Close the book', 'Nobody is robbing you', '(Sit with her', 'Sell the book', "(Take the factor's");
+    ends(p, 'q_rc_shares', 'guild');
+
+    p = start(); found(p);
+    say(p, 'rc_yard', 'd_sq_perrine', 'chalk it on the yard board', '(Go over', '(Take it');
+    ends(p, 'q_rc_shares', 'run');
+    expect(() => say(p, 'rc_yard', 'd_sq_perrine')).toThrow();
+    expect(sees('rc_halt_e', 'd_sq_perrine', p)).toMatch(/pegging/);
+
+    p = start(); found(p);
+    say(p, 'rc_yard', 'd_sq_perrine', "That's all I came to say", '(Drink the tea');
+    ends(p, 'q_rc_shares', 'left');
+  });
+
+  const dug = (p: Play) => {
+    say(p, 'rc_halt_w', 'd_rc_eamon', 'What does a line-keeper', 'Something else', "Something's wrong", 'And you lifted it', '(Go and look');
+    say(p, 'rc_halt_w', 'd_sq_ballast', '(Look at their boots', '(Go on', 'round their necks', '(Take the cord', 'how they died', '(Go on', '(Peg the');
+    say(p, 'rc_fourways', 'd_rc_halina', '(Show her the checks', 'And did you', '(Take the book');
+    say(p, 'rc_halt_e', 'd_rc_gerrit', 'West Halt. Number Two', 'Who fired');
+  };
+  it('Number Two Road: named (well and badly), buried, blamed', () => {
+    let p = start(); dug(p);
+    say(p, 'rc_fourways', 'd_rc_nuno', 'No. 24', '(Leave the tag');
+    say(p, 'rc_halt_w', 'd_rc_eamon', 'I know who they are', 'Call the halt out', '(Close the book', '(Leave him');
+    ends(p, 'q_rc_ballast', 'named');
+    expect(p.g.flags.sq_halt_split).toBeFalsy();
+    expect(sees('rc_fourways', 'd_rc_nuno', p)).toMatch(/that's my father/);
+
+    p = start({ skill: 0 }); dug(p);
+    say(p, 'rc_halt_w', 'd_rc_eamon', 'I know who they are', 'Call the halt out', '(Close the book', '(Leave him');
+    ends(p, 'q_rc_ballast', 'named');
+    expect(p.g.flags.sq_halt_split).toBe(true);
+
+    p = start(); dug(p);
+    say(p, 'rc_halt_w', 'd_rc_eamon', 'I know who they are', 'Bury them properly', '(Walk back');
+    ends(p, 'q_rc_ballast', 'quiet');
+
+    p = start(); dug(p);
+    say(p, 'rc_halt_w', 'd_rc_eamon', 'I know who they are', "The bullets have the guild's", '(Leave them');
+    ends(p, 'q_rc_ballast', 'guild');
+  });
+});
+
+it('every end of every side quest has been walked to', () => {
+  const all = SIDE_QUESTS.flatMap((q) => Object.entries(q.stages).filter(([, s]) => s.end).map(([k]) => `${q.id}/${k}`));
+  expect(all.filter((e) => !reached.has(e))).toEqual([]);
+});

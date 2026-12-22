@@ -1,0 +1,9 @@
+import type { ItemDef } from '../../engine/inventory/items';
+
+/** What the side quests of the road's second half put in the player's hands (../quests/sides.ts). */
+export const SIDE_ITEMS: ItemDef[] = [
+  { id: 'k_sq_board', icon: 'scrap', name: 'Half-burned board end', category: 'key', weight: 0.2, value: 0, desc: 'Square, light, a faint green to the grain. An oval stamp on it: GROUND CONTACT — TREATED — DO NOT BURN.' },
+  { id: 'k_sq_hawser', icon: 'scrap', name: 'Yard of towing hawser', category: 'key', weight: 0.8, value: 0, desc: 'Thick as an arm. One end broke, and there is dust where the hemp should be. The other was cut, in a hurry, with a short knife.' },
+  { id: 'k_sq_tags', icon: 'tag', name: 'Eleven brass checks', category: 'key', weight: 0.2, value: 0, desc: 'On one cord. LINE RESTORATION — GANG No. 1, and eleven numbers, and no names.' },
+  { id: 'k_sq_paybook', icon: 'book', name: 'Gang No. 1, pay-book', category: 'key', weight: 0.5, value: 0, desc: 'Forty-four numbers, and against each a name and what the man could do: CARRIES. COOKS, BADLY. ALSO MENDS BOOTS. Behind the last page, a receipt for nine carbines, and nine signatures.' },
+];
