@@ -258,6 +258,7 @@ jobs:
     needs: slices
     strategy:
       fail-fast: false
+      max-parallel: 6   # (one Unity account: a dozen sign-ins together were refused)
       matrix:
         slice: ${{ fromJSON(needs.slices.outputs.list) }}
     runs-on: ubuntu-latest
