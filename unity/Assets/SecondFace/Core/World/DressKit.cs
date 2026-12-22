@@ -56,7 +56,7 @@ namespace SecondFace.Core.World
         /// <summary>The marks, cells of the overlay's sheet (4 × 4).</summary>
         public enum Mark { Contact, Stain, Oil, Soot, Puddle, Cracks, Drift, Gravel, Stripes, Arrow, Number, Leaves, Splash, Track, Tread, Moss }
 
-        /// <summary>Light a lamp lays on the ground at night.</summary>
+        /// <summary>A lamp's light at night: where it is, how far it reaches, its colour and strength.</summary>
         public struct Pool { public float X, Y, Z, R; public Rgb Tint; public float A; }
 
         /// <summary>What a cell of a place is made of.</summary>
@@ -108,7 +108,9 @@ namespace SecondFace.Core.World
         private static readonly Rgb[] Glass = P(0x3f6f4f, 0x6a4a2a, 0x9fb8b0, 0x2f4f6f, 0xc0b890);
         private static readonly Rgb[] Lights = P(0xffb060, 0xffc070, 0xff9a50);
         private static readonly Rgb[] Neons = P(0xff2a8a, 0x20e8ff, 0xa040ff, 0xff5030, 0xffc040, 0x40ff9a);
-        private static readonly Rgb[] Greens = P(0x8f9a4a, 0x7a8f45, 0xa8a055, 0xb8a868, 0x6f8a50);
+        private static readonly Rgb[] Greens = P(0x6f8246, 0x5f7a40, 0x87894a, 0xa3985a, 0x587644);
+        /// <summary>What the wind leaves in the corners, by the same eight: dust, soot and mud.</summary>
+        private static readonly Rgb[] Drifts = P(0xb09468, 0x9c8160, 0xc2ad86, 0x6a5840, 0x857c6e, 0x4c463e, 0x96907f, 0x9a8668);
 
         // --- making ------------------------------------------------------------------------------------------------------
 
@@ -157,6 +159,7 @@ namespace SecondFace.Core.World
             private readonly Rng _r;
             private readonly float _scale;
             private readonly Rgb[] _cloths;
+            private int _n;
             private Turn _t;
             private float _x, _y, _z;
             private readonly Stack<(Turn T, float X, float Y, float Z)> _stack = new();
@@ -166,7 +169,7 @@ namespace SecondFace.Core.World
             public Maker(Made m, in Thing t)
             {
                 _m = m; _r = new Rng(unchecked((uint)t.Seed * 2654435761u + 977u)); _scale = t.Scale <= 0 ? 1 : t.Scale;
-                _cloths = Cloths[t.Colours < 0 ? 0 : t.Colours % Cloths.Length];
+                _n = t.Colours < 0 ? 0 : t.Colours % Cloths.Length; _cloths = Cloths[_n];
                 _t = Turn.Yaw(t.Yaw); _x = t.X; _y = t.Y; _z = t.Z; _ground = t.Y;
             }
 
@@ -302,19 +305,26 @@ namespace SecondFace.Core.World
             private void Sheet(int nu, int nv, Func<float, float, (float X, float Y, float Z)> at, float w, float h, Skin skin, Func<float, float, Rgb> tint, Func<float, float, float> life = null)
             {
                 float m = Skins[(int)skin].Metres, u0 = R(0, 1), v0 = R(0, 1); var cut = CutOut(skin);
-                var first = cut ? _m.CutV.Count : _m.V.Count;
-                for (var j = 0; j <= nv; j++)
-                    for (var i = 0; i <= nu; i++)
-                    {
-                        float u = i / (float)nu, v = j / (float)nv, e = 0.5f / Math.Max(nu, nv);
-                        var p = at(u, v); var a = at(Math.Min(1, u + e), v); var b = at(Math.Max(0, u - e), v); var c = at(u, Math.Min(1, v + e)); var d = at(u, Math.Max(0, v - e));
-                        float ax = a.X - b.X, ay = a.Y - b.Y, az = a.Z - b.Z, bx = c.X - d.X, by = c.Y - d.Y, bz = c.Z - d.Z;
-                        float nx = by * az - bz * ay, ny = bz * ax - bx * az, nz = bx * ay - by * ax, l = (float)Math.Sqrt(nx * nx + ny * ny + nz * nz); if (l < 1e-9f) { l = 1; ny = 1; }
-                        var tl = (float)Math.Sqrt(ax * ax + ay * ay + az * az); if (tl < 1e-9f) { tl = 1; ax = 1; }
-                        V(cut, p.X, p.Y, p.Z, nx / l, ny / l, nz / l, ax / tl, ay / tl, az / tl, u0 + u * w / m, v0 + v * h / m, skin, tint(u, v), 1, life?.Invoke(u, v) ?? 0);
-                    }
-                for (var j = 0; j < nv; j++)
-                    for (var i = 0; i < nu; i++) { var a = first + j * (nu + 1) + i; Quad(cut, a, a + nu + 1, a + nu + 2, a + 1); }
+                // which way it faces: a cloth lies face up; one that hangs is drawn on both sides (nets and leaves always are)
+                var (ma, mb, mc, md) = (at(0.4f, 0.5f), at(0.6f, 0.5f), at(0.5f, 0.4f), at(0.5f, 0.6f));
+                float fx = (md.Y - mc.Y) * (mb.Z - ma.Z) - (md.Z - mc.Z) * (mb.Y - ma.Y), fy = (md.Z - mc.Z) * (mb.X - ma.X) - (md.X - mc.X) * (mb.Z - ma.Z), fz = (md.X - mc.X) * (mb.Y - ma.Y) - (md.Y - mc.Y) * (mb.X - ma.X);
+                var up = fy / Math.Max(1e-9f, (float)Math.Sqrt(fx * fx + fy * fy + fz * fz));
+                for (var side = cut || up > 0.5f ? 1 : -1; side <= (cut || up > -0.5f ? 1 : -1); side += 2)
+                {
+                    var first = cut ? _m.CutV.Count : _m.V.Count;
+                    for (var j = 0; j <= nv; j++)
+                        for (var i = 0; i <= nu; i++)
+                        {
+                            float u = i / (float)nu, v = j / (float)nv, e = 0.5f / Math.Max(nu, nv);
+                            var p = at(u, v); var a = at(Math.Min(1, u + e), v); var b = at(Math.Max(0, u - e), v); var c = at(u, Math.Min(1, v + e)); var d = at(u, Math.Max(0, v - e));
+                            float ax = a.X - b.X, ay = a.Y - b.Y, az = a.Z - b.Z, bx = c.X - d.X, by = c.Y - d.Y, bz = c.Z - d.Z;
+                            float nx = by * az - bz * ay, ny = bz * ax - bx * az, nz = bx * ay - by * ax, l = (float)Math.Sqrt(nx * nx + ny * ny + nz * nz); if (l < 1e-9f) { l = 1; ny = 1; }
+                            var tl = (float)Math.Sqrt(ax * ax + ay * ay + az * az); if (tl < 1e-9f) { tl = 1; ax = 1; }
+                            V(cut, p.X, p.Y, p.Z, side * nx / l, side * ny / l, side * nz / l, ax / tl, ay / tl, az / tl, u0 + u * w / m, v0 + v * h / m, skin, tint(u, v), 1, life?.Invoke(u, v) ?? 0);
+                        }
+                    for (var j = 0; j < nv; j++)
+                        for (var i = 0; i < nu; i++) { var a = first + j * (nu + 1) + i; if (side > 0) Quad(cut, a, a + nu + 1, a + nu + 2, a + 1); else Quad(cut, a, a + 1, a + nu + 2, a + nu + 1); }
+                }
             }
 
             /// <summary>A flat piece lying at a height, turned, one edge a little up; its part of the surface when given.</summary>
@@ -429,10 +439,10 @@ namespace SecondFace.Core.World
             /// <summary>The dark under a thing that stands on the ground.</summary>
             private void Under(float x, float z, float sx, float sz, float a = 0.55f, float yaw = 0) => Blot(Mark.Contact, x, z, sx * 1.35f, sz * 1.35f, new Rgb(0.05f, 0.045f, 0.04f), a, yaw);
 
-            private void Lamp(float x, float z, float r, Rgb tint, float a = 1)
+            private void Lamp(float x, float z, float r, Rgb tint, float a = 1, float h = 1.6f)
             {
                 var p = _t.Go(x * _scale, 0, z * _scale);
-                _m.Pools.Add(new Pool { X = _x + p.X, Y = _ground, Z = _z + p.Z, R = r, Tint = tint, A = a });
+                _m.Pools.Add(new Pool { X = _x + p.X, Y = _ground + h, Z = _z + p.Z, R = r, Tint = tint, A = a });
             }
             private void Glow(float x, float y, float z, float s, Rgb tint, float glow = 1) { var was = _life; _life = glow; Box(x, y, z, s, s, s, Skin.Plain, tint); _life = was; }
         }

@@ -692,7 +692,8 @@ namespace SecondFace.Core.World
             }
         }
 
-        private static (float Chance, float Width, float Sill, float Top) WindowOf(string kind) => kind switch
+        /// <summary>A wall's windows by its kind: how often one stands where it may, its width, its sill and its top over the floor.</summary>
+        public static (float Chance, float Width, float Sill, float Top) WindowOf(string kind) => kind switch
         {
             "adobe" => (0.55f, 0.8f, 1.1f, 1.9f),
             "brick" => (0.7f, 1.0f, 0.9f, 2.0f),

@@ -12,6 +12,9 @@ namespace SecondFace.Core.World
             "mat", "washing", "washing_wall", "signboard", "a_sign", "jersey", "barrier", "cone", "bags", "litter", "weeds", "weeds_line", "shrub", "sandbags", "handcart", "brazier", "lantern", "bulbs", "neon_stand",
             "genset", "aircon", "pole_down", "door_lean", "furniture", "shelf", "locker", "fish_rack", "nets", "crab_pots", "boat", "logs", "chopping", "sleepers", "rails", "wheelset", "ore", "mine_tub",
             "solar", "dish", "desk", "monitors", "planters", "bed_garden", "vines", "stakes", "car_door", "parasol", "noodle", "racks", "bedding", "tools", "gravel", "pit_props", "trolley", "roof_down", "screen_down",
+            "pole_lamp", "tube_lamp", "window_adobe", "window_brick", "window_wood", "window_concrete", "window_scrap", "window_metal",
+            // (what lies on the ground alone: one mark each)
+            "m_stain", "m_oil", "m_soot", "m_puddle", "m_cracks", "m_drift", "m_gravel", "m_stripes", "m_arrow", "m_number", "m_leaves", "m_splash", "m_track", "m_tread", "m_moss",
         };
 
         private sealed partial class Maker
@@ -79,8 +82,8 @@ namespace SecondFace.Core.World
                     case "cone": Cone(0, 0); if (Half(0.4)) { Push(R(0.4f, 0.8f), 0.13f, R(-0.3f, 0.3f), Turn.Yaw(R(0, 360)) * Turn.Pitch(86)); Cone(0, 0); Pop(); } break;
                     case "bags": Bags(_r.Int(3, 7)); break;
                     case "litter": Litter(_r.Int(8, 16), R(0.8f, 1.5f)); break;
-                    case "weeds": Weeds(_r.Int(3, 7), R(0.25f, 0.6f)); break;
-                    case "weeds_line": for (var k = _r.Int(5, 9); k > 0; k--) Weed(R(-1.1f, 1.1f), R(-0.28f, 0f)); break;
+                    case "weeds": Weeds(_r.Int(5, 11), R(0.3f, 0.95f)); break;
+                    case "weeds_line": for (var k = _r.Int(8, 14); k > 0; k--) Weed(R(-1.2f, 1.2f), R(-0.34f, 0.02f)); break;
                     case "shrub": Shrub(); break;
                     case "sandbags": Sandbags(); break;
                     case "handcart": Handcart(); break;
@@ -142,7 +145,7 @@ namespace SecondFace.Core.World
                     case "bedding": Mat(1.8f, 0.7f); In(R(-0.3f, 0.3f), 0, -0.9f, R(-15, 15), () => Mat(1.7f, 0.7f)); In(0.5f, 0, -1.7f, 0, Bedroll); break;
                     case "tools": Tools(); break;
                     case "gravel":
-                        Blot(Mark.Gravel, 0, 0, R(1.6f, 3f), R(1.4f, 2.4f), C(0x9a9184), 0.9f);
+                        Blot(Mark.Gravel, 0, 0, R(1.6f, 3f), R(1.4f, 2.4f), C(0x7e766a), 0.75f);
                         for (var k = 0; k < 7; k++) Chunk(R(-0.9f, 0.9f), 0.03f, R(-0.8f, 0.8f), R(0.06f, 0.15f), R(0.05f, 0.1f), R(0.06f, 0.14f), Skin.Concrete, Shade(C(0x9a9184), R(0.75f, 1.1f)));
                         break;
                     case "pit_props":
@@ -153,6 +156,47 @@ namespace SecondFace.Core.World
                     case "screen_down":
                         Push(0, 0, -0.1f, Turn.Yaw(R(-12, 12)) * Turn.Pitch(R(18, 30))); Box(0, 0.6f, 0, 1.9f, 1.1f, 0.08f, Skin.Steel, Dark); Printed(0, 0.6f, -0.05f, 1.76f, 0.96f, C(0x3a4a5a)); Pop();
                         Under(0, 0.2f, 1.9f, 0.7f); Solid(0, 0.5f, 0.2f, 1.7f, 0.9f, 0.3f); break;
+                    case "pole_lamp":
+                    {
+                        // a salvaged pole, a tin shade on its arm
+                        var y = R(2.5f, 2.9f); var wood = Half(0.6); var tint = Pick(Lights);
+                        Pole(0, 0, 0, 0, y, 0, wood ? 0.045f : 0.035f, wood ? Skin.Bark : Skin.Steel, wood ? C(0x9a7c5c) : Iron, 6); Pole(0, y - 0.12f, 0, 0, y + 0.02f, -0.55f, 0.02f, Skin.Steel, Iron, 4); Pole(0, y - 0.55f, 0, 0, y - 0.05f, -0.4f, 0.012f, Skin.Steel, Iron, 3);
+                        Lathe(0, y - 0.2f, -0.52f, new[] { (0.2f, 0f), (0.06f, 0.16f), (0.03f, 0.22f) }, 9, Half(0.5) ? Skin.Tin : Skin.Paint, Half() ? Pale : Cloth()); Glow(0, y - 0.21f, -0.52f, 0.12f, tint, 2.2f);
+                        Mound(0, 0, 0.2f, 0.2f, 0.12f, Skin.Rubble, C(0xa8a297), 6); Lamp(0, -0.55f, 6f, tint, 1f, 2.3f); Under(0, 0, 0.3f, 0.3f); Solid(0, y / 2, 0, 0.12f, y, 0.12f, 0, true); break;
+                    }
+                    case "tube_lamp":
+                    {
+                        // a strip light on a stand of pipe, its cable trailing
+                        var y = R(1.9f, 2.4f); var tint = Half(0.45) ? Pick(Neons) : Pick(C(0xd8f0ff), C(0xfff0c8), C(0xc8ffe8));
+                        for (var k = 0; k < 3; k++) { var a = k * 2.09f; Pole((float)Math.Cos(a) * 0.26f, 0, (float)Math.Sin(a) * 0.26f, 0, 0.5f, 0, 0.014f, Skin.Steel, Iron, 3); }
+                        Pole(0, 0.45f, 0, 0, y, 0, 0.018f, Skin.Steel, Iron, 4); Box(0, y - 0.45f, -0.05f, 0.11f, 1.1f, 0.05f, Skin.Paint, C(0xb8b4a8)); _life = 2.6f; Box(0, y - 0.45f, -0.09f, 0.04f, 1f, 0.03f, Skin.Plain, tint); _life = 0;
+                        Tube(new[] { (0f, 0.5f, 0.02f), (0.1f, 0.02f, 0.2f), (0.4f, 0.02f, 0.25f), (0.75f, 0.02f, 0.1f) }, 0.012f, 3, Skin.Plain, Dark);
+                        Lamp(0, -0.8f, 4.6f, tint, 1f); Under(0, 0, 0.5f, 0.5f, 0.4f); Solid(0, y / 2, 0, 0.2f, y, 0.2f, 0, true); break;
+                    }
+                    case "window_adobe": case "window_brick": case "window_wood": case "window_concrete": case "window_scrap": case "window_metal":
+                    {
+                        // a curtain in an opening of its wall (its foot at the room's floor), lit from behind when it is dark, and what falls out
+                        var (_, w, sill, top) = PlacePlan.WindowOf(kind.Substring(7)); var y = (sill + top) / 2; var h = top - sill; var tint = Pick(C(0xffc070), C(0xffb060), C(0xffd090), C(0xf0a050));
+                        var drawn = R(0.3f, 0.48f); _life = 1f;
+                        Box(-w / 2 + w * drawn / 2, y, 0.02f, w * drawn, h, 0.02f, Skin.Canvas, Shade(tint, 0.8f)); Box(w / 2 - w * drawn / 2, y, 0.02f, w * drawn, h, 0.02f, Skin.Canvas, Shade(tint, 0.72f)); Box(0, y, 0.05f, w, h, 0.01f, Skin.Plain, tint); _life = 0;
+                        Box(0, y, -0.01f, 0.03f, h, 0.03f, Skin.Planks, Wood()); Box(0, y + h * 0.12f, -0.01f, w, 0.03f, 0.03f, Skin.Planks, Wood());
+                        Lamp(0, -0.7f, 3.6f, tint, 0.9f, y); break;
+                    }
+                    case "m_stain": Blot(Mark.Stain, 0, 0, R(1.2f, 2.8f), R(1f, 2.4f), C(0x3a3228), R(0.35f, 0.6f)); break;
+                    case "m_oil": Blot(Mark.Oil, 0, 0, R(0.8f, 2f), R(0.8f, 1.8f), C(0x1c1712), R(0.55f, 0.8f)); break;
+                    case "m_soot": Blot(Mark.Soot, 0, 0, R(1.4f, 3.2f), R(1.4f, 3f), C(0x1a1614), R(0.5f, 0.75f)); break;
+                    case "m_puddle": Blot(Mark.Puddle, 0, 0, R(1f, 2.8f), R(0.8f, 2.2f), C(0x3a3c3a), 0.75f); break;
+                    case "m_cracks": Blot(Mark.Cracks, 0, 0, R(2f, 3.6f), R(2f, 3.4f), C(0x24201c), 0.85f); break;
+                    case "m_drift": Blot(Mark.Drift, 0, 0, R(1.6f, 4f), R(1.2f, 2.8f), Drifts[_n], R(0.5f, 0.8f)); break;
+                    case "m_gravel": Blot(Mark.Gravel, 0, 0, R(1.4f, 3f), R(1.2f, 2.6f), C(0x847a6e), 0.8f); break;
+                    case "m_stripes": Blot(Mark.Stripes, 0, 0, R(1.6f, 3f), R(0.8f, 1.6f), Half(0.6) ? C(0xd0a030) : C(0xd8d4c8), 0.7f, 0); break;
+                    case "m_arrow": Blot(Mark.Arrow, 0, 0, 1f, 2f, C(0xd8d4c8), 0.65f, 0); break;
+                    case "m_number": Blot(Mark.Number, 0, 0, 1.5f, 1.5f, Half() ? C(0xd8d4c8) : C(0xc86a3a), 0.6f, 0); break;
+                    case "m_leaves": Blot(Mark.Leaves, 0, 0, R(1.4f, 3f), R(1.2f, 2.6f), Pick(C(0x9a7a3a), C(0x8a5a30), C(0x7a7a3a)), 0.95f); break;
+                    case "m_splash": Blot(Mark.Splash, 0, 0, R(1f, 2.2f), R(0.8f, 2f), C(0x2e2a26), 0.6f); break;
+                    case "m_track": Blot(Mark.Track, 0, 0, R(2f, 2.4f), R(3f, 5f), C(0x4a3c2c), 0.45f, 0); break;
+                    case "m_tread": Blot(Mark.Tread, 0, 0, 2f, R(2f, 4f), C(0x3a3026), 0.45f, 0); break;
+                    case "m_moss": Blot(Mark.Moss, 0, 0, R(1f, 2.6f), R(0.8f, 2f), C(0x6a7a38), R(0.5f, 0.8f)); break;
                     default: throw new ArgumentException($"no thing is called {kind}");
                 }
             }
@@ -380,7 +424,7 @@ namespace SecondFace.Core.World
             private void Rubble(float r, int n)
             {
                 var brick = Half(0.35); var tint = brick ? C(0xa0705c) : Shade(C(0xa8a297), R(0.8f, 1.05f));
-                Blot(Mark.Gravel, 0, 0, r * 3.2f, r * 2.8f, Shade(tint, 0.9f), 0.85f);
+                Blot(Mark.Gravel, 0, 0, r * 3.2f, r * 2.8f, Shade(tint, 0.72f), 0.7f);
                 Mound(0, 0, r * 0.85f, r * 0.7f, r * 0.34f, Skin.Rubble, Shade(tint, 0.85f));
                 for (var k = 0; k < n; k++)
                 {
@@ -621,7 +665,7 @@ namespace SecondFace.Core.World
                 for (var k = 0; k < N; k++) { float t0 = k * 6.2832f / N, t1 = (k + 1) * 6.2832f / N; var c = k % 2 == 0 ? a : b; Sheet(1, 2, (u, v) => { var t = t0 + (t1 - t0) * u; return ((float)Math.Cos(t) * Rad * v, y + 0.3f - 0.32f * v * v - (v > 0.99f ? 0.03f : 0), (float)Math.Sin(t) * Rad * v); }, 0.9f, Rad, Skin.Canvas, (u, v) => c, (u, v) => -0.012f * v); }
                 Pop();
                 Cyl(0, 0.7f, 0, 0.42f, 0.035f, 10, Skin.Plain, Pick(C(0xd8d4c8), a)); Lathe(0, 0, 0, new[] { (0.24f, 0f), (0.2f, 0.07f) }, 8, Skin.Concrete, Pale); for (var k = 0; k < 3; k++) Stool((float)Math.Cos(k * 2.1f + 0.4f) * 0.8f, (float)Math.Sin(k * 2.1f + 0.4f) * 0.8f); Bottles(0, 0.735f, 0, 0.18f, 3);
-                Under(0, 0, 0.9f, 0.9f, 0.5f); Solid(0, 0.55f, 0, 0.6f, 0.36f, 0.6f, 0, true); Solid(0, y + 0.1f, 0, 1.55f, 0.05f, 1.55f, 0, false);
+                Under(0, 0, 0.9f, 0.9f, 0.5f); Solid(0, 0.55f, 0, 0.6f, 0.36f, 0.6f, 0, true); Solid(0, y + 0.1f, 0, 1.75f, 0.05f, 1.75f, 0, false); Solid(0, y + 0.1f, 0, 1.75f, 0.05f, 1.75f, 45, false);   // (two squares crossed: a round shadow)
             }
 
             // --- furniture and signs ---------------------------------------------------------------------------------------
@@ -786,7 +830,7 @@ namespace SecondFace.Core.World
 
             private void Weed(float x, float z)
             {
-                float h = R(0.14f, 0.42f), w = h * R(0.9f, 1.5f), yaw = R(0, 180); var c = _r.Int(0, 3); var tint = Shade(Pick(Greens), R(0.8f, 1.1f));
+                float h = R(0.2f, 0.6f), w = h * R(0.9f, 1.4f), yaw = R(0, 180); var c = _r.Int(0, 3); var tint = Shade(Pick(Greens), R(0.8f, 1.1f));
                 Card(x, 0, z, w, h, yaw, Skin.Grass, tint, c, R(-12, 12)); Card(x, 0, z, w, h, yaw + 85, Skin.Grass, tint, c + 1, R(-12, 12));
             }
             private void Weeds(int n, float r) { for (var k = 0; k < n; k++) Weed(R(-r, r), R(-r, r)); if (Half(0.6)) Blot(Mark.Moss, 0, 0, r * 3.2f, r * 2.8f, C(0x6f7a40), 0.5f); }
@@ -972,7 +1016,7 @@ namespace SecondFace.Core.World
                 for (var k = 0; k < 6; k++) { _life = R(0.5f, 1.4f); Chunk(R(-0.16f, 0.16f), 0.55f, R(-0.16f, 0.16f), 0.13f, 0.09f, 0.1f, Skin.Plain, Pick(C(0xff6a1a), C(0xff9030), C(0xff4a10))); }
                 _life = 0;
                 for (var k = 0; k < 3; k++) { Push(R(-0.1f, 0.1f), 0.6f, R(-0.1f, 0.1f), Turn.Yaw(R(0, 360)) * Turn.Roll(R(20, 45))); Box(0, 0, 0, 0.5f, 0.05f, 0.06f, Skin.Planks, C(0x3a2c22)); Pop(); }
-                Blot(Mark.Soot, 0, 0, 1.8f, 1.8f, C(0x1a1614), 0.7f); Lamp(0, 0, 5f, C(0xff8a3a), 1.1f); Under(0, 0, 0.6f, 0.6f); Solid(0, 0.3f, 0, 0.42f, 0.56f, 0.42f);
+                Blot(Mark.Soot, 0, 0, 1.8f, 1.8f, C(0x1a1614), 0.7f); Lamp(0, 0, 5.4f, C(0xff8a3a), 1.1f, 0.9f); Under(0, 0, 0.6f, 0.6f); Solid(0, 0.3f, 0, 0.42f, 0.56f, 0.42f);
             }
 
             private void Lantern(float x, float y, float z, bool ground)
@@ -980,7 +1024,7 @@ namespace SecondFace.Core.World
                 var tint = Pick(Lights);
                 Box(x, y + 0.02f, z, 0.13f, 0.04f, 0.13f, Skin.Steel, Dark); _life = 1.6f; Box(x, y + 0.13f, z, 0.09f, 0.17f, 0.09f, Skin.Plain, tint); _life = 0; Box(x, y + 0.24f, z, 0.14f, 0.05f, 0.14f, Skin.Steel, Dark, 0.4f);
                 if (!ground) Pole(x, y + 0.26f, z, x, y + 0.6f, z, 0.006f, Skin.Steel, Dark, 3);
-                Lamp(x, z, ground ? 2.6f : 4f, tint, 0.8f);
+                Lamp(x, z, ground ? 3.2f : 4.2f, tint, 0.8f, ground ? 0.45f : 1.8f);
             }
 
             /// <summary>Bulbs on a wire between two poles.</summary>
