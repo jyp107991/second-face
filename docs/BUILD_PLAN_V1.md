@@ -2580,9 +2580,18 @@ widest zoom, inside the saloon (opened), the town's edge over the scrub; each vi
 - **A URP renderer made in code has no post-process data** (`UniversalRendererData.postProcessData` null): its cameras
   silently render without tone mapping, grade, bloom or vignette, whatever the camera and volumes ask. The GLES3 tier was
   made so: every editor and CI capture (the editor renders that tier) and GLES3 phones are ungraded. Assigning the package's
-  PostProcessData crashed the editor's software GL driver (a segfault in its draw call, `PeoplesLineup`), so the tier stays
-  as it was and the people's gate grades its portraits on readback (`PeopleGateTests.Studio.Grade`); GLES3 phones are an
-  open decision for a device. Check `postProcessData` on every renderer asset when a look "does nothing".
+  PostProcessData once crashed the editor's software GL driver (a segfault in its draw call, `PeoplesLineup`), so the tier was left
+  without and the people's gate grades its portraits on readback (`PeopleGateTests.Studio.Grade`, a camera of its own that asks for
+  no post-processing, so nothing is graded twice). **Mended 2026-12-22**: the tier has the data, the same lineup draws graded on
+  GitHub's driver, and every picture taken since 6a6b494a is graded; older ones are not, and showed nights grey that a phone draws
+  nearly black. Check `postProcessData` on every renderer asset when a look "does nothing".
+- **A player build leaves out what no material or setting in it names** (2026-12-22, seen on an emulated phone, never in the editor):
+  a quality level whose `excludedTargetPlatforms` names the platform (phones without Vulkan got the Vulkan tier and no world), every
+  kind of haze no scene uses (`m_FogStripping`), every shader feature only code switches on. What code turns on at run time is named
+  by an asset or a setting that ships (`RenderTierTests.ThePhonesBuildCarriesBothTiersAndTheHaze`, `BiomeLayerSet.Passes`).
+- **A bundle carries a copy of every shader its entries use, the pipeline's own included** (2026-12-22): with each library surface a
+  bundle of its own the lit shader lay in memory some hundreds of times (620 shaders, 723 MB on the phone), and was compiled anew
+  for each. `SharedContent` makes every texture, model and shader that the world's bundles use an entry of a shared one.
 - **Compare people with people of the same mix.** A pooled real mean (FairFace's mix of peoples) against ours (another mix)
   hides by-people differences of opposite sign: the eyes' contrast is positive on fair skin and negative on dark skin in
   ours, and the pool read as "no change".
