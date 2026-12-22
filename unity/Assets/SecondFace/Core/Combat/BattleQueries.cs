@@ -136,6 +136,7 @@ namespace SecondFace.Core.Combat
 
         internal bool LosCached(double x, double z, BattleUnit b)
         {
+            if (Outrun(x, z, b.PX, b.PZ)) return false;
             var k = (Pt(x, z), Pt(b.PX, b.PZ));
             if (_los.TryGetValue(k, out var v)) return v;
             if (_los.Count > 50000) _los.Clear();
@@ -144,6 +145,7 @@ namespace SecondFace.Core.Combat
 
         internal bool SightCached(double ax, double az, double bx, double bz)
         {
+            if (Outrun(ax, az, bx, bz)) return false;
             if (Geometry == null) return true;
             var k = (Pt(ax, az), Pt(bx, bz));
             if (_sight.TryGetValue(k, out var v)) return v;
@@ -186,7 +188,7 @@ namespace SecondFace.Core.Combat
             else if (Pit && !melee) why = "No guns in the pit";
             else if (def.Surrendered || def.Fled || !def.Alive) why = "Out of the fight";
             else if (melee && dist > CombatRules.MeleeReach(w)) why = "Out of reach";
-            else if (!melee && !SeesFrom(ax, az, def)) why = "No line of sight";
+            else if (!melee && !SeesFrom(ax, az, def) && !SeesHeat(att, ax, az, def)) why = "No line of sight";
             var opts = OptsAt(att, ax, az, def, def.PX, def.PZ, o.Aimed, burst);
             var bd = CombatRules.Breakdown(att.C, def.C, opts);
             sp.Hit = bd; sp.Chance = bd.Chance; sp.Crit = bd.Crit;

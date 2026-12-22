@@ -106,7 +106,7 @@ namespace SecondFace.Core.Combat
         public bool BypassedArmour;
         /// <summary>The wound bleeds (a blade's crit or deep cut).</summary>
         public bool Bleeding;
-        /// <summary>A perk kept them up (not_today) or shrugged a cripple off (cripple_shrug).</summary>
+        /// <summary>What kept them up (not_today, second_heart) or shrugged a cripple off (cripple_shrug).</summary>
         public string Saved;
         /// <summary>The weapon it was aimed at has jammed: its rounds are out of it, and it has to be loaded again.</summary>
         public bool Jammed;
@@ -159,14 +159,22 @@ namespace SecondFace.Core.Combat
 
         private static double DtIgnored(CharacterSheet s, WeaponDef w, AmmoDef ammo) => (ammo?.DtPen ?? 0) + (w.Skill == "arc" && Sheet.HasFlag(s, "arc_tuned") ? ArcDt : 0);
 
-        /// <summary>Not Today: a killing blow, whatever dealt it, leaves them at 1 health, once a day (<see cref="OnceADay"/> carries it
-        /// from fight to fight).</summary>
-        public static bool Spared(Combatant c)
+        /// <summary>What keeps them up at a killing blow, whatever dealt it, each once a day (<see cref="OnceADay"/> carries it from
+        /// fight to fight): Not Today, at 1 health; a second heart, at <see cref="Wired.HeartHp"/> and its Drift. Null for neither.</summary>
+        public static string SavedBy(Combatant c)
         {
-            if (c.Sheet.Hp > 0 || !Sheet.HasFlag(c.Sheet, "not_today") || !c.Used.Add("not_today")) return false;
-            c.Sheet.Hp = 1;
-            return true;
+            if (c.Sheet.Hp > 0) return null;
+            if (Sheet.HasFlag(c.Sheet, "not_today") && c.Used.Add("not_today")) { c.Sheet.Hp = 1; return "not_today"; }
+            if (Wired.Has(c, Bionics.Heart) && c.Used.Add(Wired.SecondHeart))
+            {
+                c.Sheet.Hp = Wired.HeartHp(c.Sheet);
+                Bionics.Strain(c.Sheet, Wired.DriftOf(c, Bionics.Of(Bionics.Heart)));
+                return Wired.SecondHeart;
+            }
+            return null;
         }
+
+        public static bool Spared(Combatant c) => SavedBy(c) != null;
 
         public static (WeaponDef def, ItemInst item) WeaponOf(Combatant c)
         {
@@ -210,7 +218,7 @@ namespace SecondFace.Core.Combat
             var (def, item) = WeaponOf(c);
             if (item != null && item.Cond != null && item.Cond <= 0) return new Permission { Ok = false, Reason = "Weapon is broken" };
             if (def.Magazine != null && (item?.Loaded ?? 0) < 1) return new Permission { Ok = false, Reason = burst ? "Out of ammo" : "Out of ammo — reload" };
-            if (def.MinBrawn != null && Sheet.Attr(c.Sheet, "brawn") < def.MinBrawn - 2) return new Permission { Ok = false, Reason = "Too heavy to use" };
+            if (def.MinBrawn != null && Sheet.Attr(c.Sheet, "brawn") < def.MinBrawn - 2 && !Wired.Has(c, Bionics.Bearer)) return new Permission { Ok = false, Reason = "Too heavy to use" };
             return new Permission { Ok = true };
         }
 
@@ -277,7 +285,8 @@ namespace SecondFace.Core.Combat
                 }
                 if (att.Stance == Stances.Prone) Add("stance", 10, "prone");
                 else if (att.Stance == Stances.Crouch) Add("stance", 5, "crouch");
-                if (opts.Smoke) Add("smoke", -Tactics.SmokePenalty);
+                // (the heat of a body goes through smoke, and through the dark below)
+                if (opts.Smoke && !Wired.Has(att, Bionics.Scan)) Add("smoke", -Tactics.SmokePenalty);
                 if (opts.Obstructed) Add("obstructed", -Tactics.ObstructedPenalty);
             }
             if (melee)
@@ -287,13 +296,14 @@ namespace SecondFace.Core.Combat
             }
             Add("reflex", -Sheet.Attr(def.Sheet, "reflex"));
             Add("evasion", -def.Evasion);
-            if (w.MinBrawn != null) Add("heavy", -Math.Max(0, w.MinBrawn.Value - Sheet.Attr(s, "brawn", mods)) * 15);
+            if (w.MinBrawn != null && !Wired.Has(att, Bionics.Bearer)) Add("heavy", -Math.Max(0, w.MinBrawn.Value - Sheet.Attr(s, "brawn", mods)) * 15);
             if (opts.Aimed == "weapon") Add("aimed", -AimWeaponPenalty, "weapon");
             else if (opts.Aimed == Fan) Add("fan", -FanPenalty);
             else if (AtPart(opts.Aimed)) Add("aimed", -AimPenalty[opts.Aimed], opts.Aimed);
+            if (Wired.Reads(att, def, opts.Aimed)) b.Reasons.Add(new HitReason { Key = "read", Value = 0 });
             if (opts.Burst) Add("burst", -10);
             var ctx = opts.Ctx;
-            if (ctx != null && ctx.Darkness > 0)
+            if (ctx != null && ctx.Darkness > 0 && !Wired.Has(att, Bionics.Scan))
             {
                 double pen = 25 * ctx.Darkness - Sheet.Attr(s, "senses", mods);
                 if (Inv.CountItem(att.Inv, "t_lamp") > 0) pen *= 0.5;
@@ -349,8 +359,10 @@ namespace SecondFace.Core.Combat
                 return d * opts.DmgMul * Practised(att.Sheet, w, mods) * MadeOf(item, opts.Aimed);
             }
             var dd = Sheet.Derived(def.Sheet);
-            double dt = Math.Max(0, dd.Dt - DtIgnored(att.Sheet, w, ammo)) + (Sheet.HasFlag(def.Sheet, "cover_dt") && (opts.Cover ?? "none") != "none" ? 3 : 0);
-            double dr = Math.Max(0, Math.Min(90, dd.Dr + (ammo?.DrMod ?? 0)));
+            // (read, they are hit where there is least of it)
+            var plate = Wired.Reads(att, def, opts.Aimed) ? Wired.ReadShare : 1;
+            double dt = Math.Max(0, dd.Dt - DtIgnored(att.Sheet, w, ammo)) * plate + (Sheet.HasFlag(def.Sheet, "cover_dt") && (opts.Cover ?? "none") != "none" ? 3 : 0);
+            double dr = Math.Max(0, Math.Min(90, dd.Dr + (ammo?.DrMod ?? 0))) * plate;
             int After(double d, double t) => Math.Max(0, Num.RoundInt((d - t) * (1 - dr / 100)));
             var k = opts.Aimed == "weapon" ? 0.3 : 1;
             var lo = After(Raw(w.Dmg[0]), dt); var hi = After(Raw(w.Dmg[1]), dt);
@@ -370,6 +382,7 @@ namespace SecondFace.Core.Combat
             if (AtPart(opts.Aimed))
             {
                 c += AimCrit[opts.Aimed];
+                if (Wired.Has(att, Bionics.Read)) c += Wired.OpticsCrit;
                 if (Sheet.HasFlag(att.Sheet, "aimed_crit")) c += 5 * Math.Max(1, att.Sheet.PerkRank("sniper_eye"));
             }
             return Math.Max(0, Math.Min(90, c));
@@ -401,6 +414,7 @@ namespace SecondFace.Core.Combat
             int chance = bd.Chance;
             int crit = bd.Crit;
             if (opts.Aimed == DeadEye) att.Used.Add(DeadEye);
+            var plate = Wired.Reads(att, def, opts.Aimed) ? Wired.ReadShare : 1;
             for (int r = 0; r < rounds && def.Sheet.Hp > 0; r++)
             {
                 double roll = rng.Next() * 100;
@@ -413,11 +427,12 @@ namespace SecondFace.Core.Combat
                 }
                 bool isCrit = sure || roll < chance * (crit / 100.0);
                 string part = AtPart(opts.Aimed) ? opts.Aimed : rng.Pick(RandomParts);
-                var h = ApplyHit(rng, att, def, w, item, part, isCrit, opts.Aimed == "weapon", opts.DmgMul * MadeOf(item, opts.Aimed), (opts.Cover ?? "none") != "none");
+                var h = ApplyHit(rng, att, def, w, item, part, isCrit, opts.Aimed == "weapon", opts.DmgMul * MadeOf(item, opts.Aimed), (opts.Cover ?? "none") != "none", plate);
                 res.Hits.Add(h);
                 res.Damage += h.Damage;
                 if (h.Killed) res.Killed = true;
             }
+            if (plate < 1) Status.Remove(def, Status.Read);
             res.RoundsFired = rounds;
             if (w.Magazine != null && item != null) item.Loaded = Math.Max(0, (item.Loaded ?? 0) - rounds);
             if (w.Consumable == true && item != null)
@@ -452,7 +467,7 @@ namespace SecondFace.Core.Combat
             return res;
         }
 
-        private static HitResult ApplyHit(Rng rng, Combatant att, Combatant def, WeaponDef w, ItemInst item, string part, bool isCrit, bool atWeapon, double dmgMul, bool inCover)
+        private static HitResult ApplyHit(Rng rng, Combatant att, Combatant def, WeaponDef w, ItemInst item, string part, bool isCrit, bool atWeapon, double dmgMul, bool inCover, double plate)
         {
             var aSheet = att.Sheet; var ds = def.Sheet;
             var mods = Sheet.AllMods(aSheet);
@@ -470,8 +485,8 @@ namespace SecondFace.Core.Combat
             }
             dmg *= dmgMul * Practised(aSheet, w, mods);
             var dd = Sheet.Derived(ds);
-            double dt = Math.Max(0, dd.Dt - DtIgnored(aSheet, w, ammo));
-            double dr = Math.Max(0, Math.Min(90, dd.Dr + (ammo?.DrMod ?? 0)));
+            double dt = Math.Max(0, dd.Dt - DtIgnored(aSheet, w, ammo)) * plate;
+            double dr = Math.Max(0, Math.Min(90, dd.Dr + (ammo?.DrMod ?? 0))) * plate;
             // (Hold the Line: in cover only, as the perk says; it counted everywhere before 2026-11-17)
             if (inCover && Sheet.HasFlag(ds, "cover_dt")) dt += 3;
             bool bypassed = false, stunned = false, jammed = false;
@@ -519,7 +534,7 @@ namespace SecondFace.Core.Combat
             var bleeding = w.DmgType == "blade" && final > 0 && (isCrit || final >= dd.MaxHp * 0.2);
             if (bleeding) Status.Add(def, Status.Bleeding, 3, isCrit ? 3 : 2, att.Id);
             if (final > 0 && Sheet.HasFlag(ds, "adrenaline")) { var a = Status.Add(def, Status.Adrenaline, 1); a.Power = Math.Min(2, a.Power + 1); }
-            if (Spared(def)) saved = "not_today";
+            saved = SavedBy(def) ?? saved;
             bool killed = ds.Hp <= 0;
             if (killed) ds.Hp = 0;
             return new HitResult { Hit = true, Crit = isCrit, Damage = final, Part = part, Crippled = crippled, Killed = killed, Stunned = stunned, BypassedArmour = bypassed, Bleeding = bleeding, Saved = saved, Jammed = jammed };

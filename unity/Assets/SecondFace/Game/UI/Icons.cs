@@ -17,7 +17,10 @@ namespace SecondFace.Game.UI
             // what the perks add to a fight
             "aim_weapon", "fan", "charge", "shove", "grab", "parley", "hide", "mine", "grabbed", "placing", "hidden",
             // and the masteries
-            "deadeye", "overcharge", "disarm", "plant", "planted" };
+            "deadeye", "overcharge", "disarm", "plant", "planted",
+            // the implants (COMBAT.md C8): their verbs, what they leave on a fighter, an episode's three; the marks at the screen's edge (B12)
+            "bionics", "overclock", "overclocked", "dash", "scan", "scanning", "heat", "read", "link", "linked", "break", "staggered", "shakes", "lockup", "cutout",
+            "aim_body", "next", "edge" };
 
         public static VisualElement Make(string name, float size = 40f)
         {
@@ -231,6 +234,7 @@ namespace SecondFace.Game.UI
                     p.Stroke();
                     break;
                 case "aim_head":   // a head and shoulders, a ring on the head
+                case "aim_body":   // the same, the ring on the body
                 case "aim_legs":   // the same, the ring on the legs
                     p.BeginPath();
                     p.Arc(P(0.50f, 0.24f), r.width * 0.10f, 0f, 360f);
@@ -239,7 +243,7 @@ namespace SecondFace.Game.UI
                     p.MoveTo(P(0.58f, 0.66f)); p.LineTo(P(0.60f, 0.92f));
                     p.Stroke();
                     p.BeginPath();
-                    var at = name == "aim_head" ? P(0.50f, 0.24f) : P(0.50f, 0.80f);
+                    var at = name == "aim_head" ? P(0.50f, 0.24f) : name == "aim_body" ? P(0.50f, 0.55f) : P(0.50f, 0.80f);
                     p.Arc(at, r.width * 0.20f, 0f, 360f);
                     p.Stroke();
                     break;
@@ -547,6 +551,121 @@ namespace SecondFace.Game.UI
                     p.BeginPath();
                     p.MoveTo(P(0.32f, 0.88f)); p.LineTo(P(0.32f, 0.14f)); p.LineTo(P(0.78f, 0.30f)); p.LineTo(P(0.32f, 0.46f));
                     p.Stroke();
+                    break;
+                // ---- the implants (C8) ----
+                case "bionics":   // a chip and its legs
+                case "cutout":    // the same, struck through
+                    p.BeginPath();
+                    p.MoveTo(P(0.30f, 0.30f)); p.LineTo(P(0.70f, 0.30f)); p.LineTo(P(0.70f, 0.70f)); p.LineTo(P(0.30f, 0.70f));
+                    p.ClosePath();
+                    for (var k = 0; k < 3; k++)
+                    {
+                        var q = 0.38f + k * 0.12f;
+                        p.MoveTo(P(q, 0.30f)); p.LineTo(P(q, 0.14f)); p.MoveTo(P(q, 0.70f)); p.LineTo(P(q, 0.86f));
+                        p.MoveTo(P(0.30f, q)); p.LineTo(P(0.14f, q)); p.MoveTo(P(0.70f, q)); p.LineTo(P(0.86f, q));
+                    }
+                    if (name == "cutout") { p.MoveTo(P(0.12f, 0.88f)); p.LineTo(P(0.88f, 0.12f)); }
+                    p.Stroke();
+                    break;
+                case "overclock":   // a dial with its needle past the end
+                case "overclocked":
+                    p.BeginPath();
+                    p.Arc(P(0.50f, 0.60f), r.width * 0.36f, 180f, 360f);
+                    p.MoveTo(P(0.50f, 0.60f)); p.LineTo(P(0.82f, 0.34f));
+                    p.MoveTo(P(0.14f, 0.78f)); p.LineTo(P(0.86f, 0.78f));
+                    p.MoveTo(P(0.90f, 0.12f)); p.LineTo(P(0.90f, 0.26f)); p.MoveTo(P(0.76f, 0.12f)); p.LineTo(P(0.90f, 0.12f));
+                    p.Stroke();
+                    break;
+                case "dash":   // two chevrons and what they leave behind them
+                    p.BeginPath();
+                    p.MoveTo(P(0.44f, 0.22f)); p.LineTo(P(0.66f, 0.50f)); p.LineTo(P(0.44f, 0.78f));
+                    p.MoveTo(P(0.66f, 0.22f)); p.LineTo(P(0.88f, 0.50f)); p.LineTo(P(0.66f, 0.78f));
+                    p.MoveTo(P(0.10f, 0.36f)); p.LineTo(P(0.36f, 0.36f));
+                    p.MoveTo(P(0.16f, 0.50f)); p.LineTo(P(0.44f, 0.50f));
+                    p.MoveTo(P(0.10f, 0.64f)); p.LineTo(P(0.36f, 0.64f));
+                    p.Stroke();
+                    break;
+                case "scan":   // a sweep: rings going out from a point
+                case "scanning":
+                    for (var k = 1; k <= 3; k++) { p.BeginPath(); p.Arc(P(0.20f, 0.80f), r.width * 0.20f * k, 270f, 360f); p.Stroke(); }
+                    p.BeginPath(); p.Arc(P(0.20f, 0.80f), r.width * 0.05f, 0f, 360f); p.Stroke();
+                    break;
+                case "heat":   // a body, the warmth coming off it
+                    p.BeginPath();
+                    p.Arc(P(0.50f, 0.34f), r.width * 0.11f, 0f, 360f);
+                    p.Stroke();
+                    p.BeginPath();
+                    p.MoveTo(P(0.32f, 0.84f)); p.LineTo(P(0.36f, 0.56f)); p.LineTo(P(0.64f, 0.56f)); p.LineTo(P(0.68f, 0.84f));
+                    p.Stroke();
+                    p.BeginPath(); p.Arc(P(0.50f, 0.50f), r.width * 0.42f, 200f, 340f); p.Stroke();
+                    p.BeginPath(); p.Arc(P(0.50f, 0.50f), r.width * 0.42f, 20f, 60f); p.Stroke();
+                    p.BeginPath(); p.Arc(P(0.50f, 0.50f), r.width * 0.42f, 120f, 160f); p.Stroke();
+                    break;
+                case "read":   // a plate, and the thin place in it
+                    p.BeginPath();
+                    p.MoveTo(P(0.20f, 0.16f)); p.LineTo(P(0.80f, 0.16f)); p.LineTo(P(0.80f, 0.60f)); p.LineTo(P(0.50f, 0.88f)); p.LineTo(P(0.20f, 0.60f));
+                    p.ClosePath();
+                    p.MoveTo(P(0.50f, 0.16f)); p.LineTo(P(0.42f, 0.34f)); p.LineTo(P(0.56f, 0.44f)); p.LineTo(P(0.46f, 0.62f));
+                    p.Stroke();
+                    break;
+                case "link":   // two ends, and the signal between them
+                case "linked":
+                    p.BeginPath();
+                    p.Arc(P(0.18f, 0.72f), r.width * 0.10f, 0f, 360f);
+                    p.Stroke();
+                    p.BeginPath();
+                    p.Arc(P(0.82f, 0.28f), r.width * 0.10f, 0f, 360f);
+                    p.Stroke();
+                    p.BeginPath();
+                    p.MoveTo(P(0.26f, 0.64f)); p.LineTo(P(0.44f, 0.60f)); p.LineTo(P(0.52f, 0.36f)); p.LineTo(P(0.74f, 0.34f));
+                    if (name == "linked") { p.MoveTo(P(0.36f, 0.30f)); p.LineTo(P(0.66f, 0.70f)); }
+                    p.Stroke();
+                    break;
+                case "break":   // a wall, cracked from one blow
+                    p.BeginPath();
+                    p.MoveTo(P(0.60f, 0.12f)); p.LineTo(P(0.60f, 0.88f)); p.MoveTo(P(0.88f, 0.12f)); p.LineTo(P(0.88f, 0.88f));
+                    p.MoveTo(P(0.10f, 0.50f)); p.LineTo(P(0.44f, 0.50f)); p.MoveTo(P(0.30f, 0.36f)); p.LineTo(P(0.44f, 0.50f)); p.LineTo(P(0.30f, 0.64f));
+                    p.MoveTo(P(0.60f, 0.50f)); p.LineTo(P(0.72f, 0.40f)); p.LineTo(P(0.76f, 0.24f)); p.MoveTo(P(0.60f, 0.50f)); p.LineTo(P(0.74f, 0.58f)); p.LineTo(P(0.72f, 0.76f));
+                    p.Stroke();
+                    break;
+                case "staggered":   // someone tipping back off their feet
+                    p.BeginPath();
+                    p.Arc(P(0.30f, 0.24f), r.width * 0.10f, 0f, 360f);
+                    p.Stroke();
+                    p.BeginPath();
+                    p.MoveTo(P(0.36f, 0.34f)); p.LineTo(P(0.54f, 0.60f)); p.LineTo(P(0.42f, 0.88f)); p.MoveTo(P(0.54f, 0.60f)); p.LineTo(P(0.76f, 0.80f));
+                    p.MoveTo(P(0.42f, 0.44f)); p.LineTo(P(0.66f, 0.34f));
+                    p.Stroke();
+                    break;
+                case "shakes":   // a line that will not hold still
+                    for (var k = 0; k < 2; k++)
+                    {
+                        var y = 0.36f + k * 0.28f;
+                        p.BeginPath();
+                        p.MoveTo(P(0.10f, y));
+                        for (var j = 1; j <= 8; j++) p.LineTo(P(0.10f + j * 0.10f, y + (j == 8 ? 0f : j % 2 == 0 ? 0.12f : -0.12f)));
+                        p.Stroke();
+                    }
+                    break;
+                case "lockup":   // a joint seized: a ring with a bar through its middle
+                    p.BeginPath();
+                    p.Arc(P(0.50f, 0.50f), r.width * 0.30f, 0f, 360f);
+                    p.MoveTo(P(0.08f, 0.50f)); p.LineTo(P(0.92f, 0.50f));
+                    p.MoveTo(P(0.50f, 0.36f)); p.LineTo(P(0.50f, 0.64f));
+                    p.Stroke();
+                    break;
+                case "next":   // whose turn comes next: an arrow on to a mark
+                    p.BeginPath();
+                    p.MoveTo(P(0.16f, 0.50f)); p.LineTo(P(0.66f, 0.50f)); p.MoveTo(P(0.48f, 0.30f)); p.LineTo(P(0.68f, 0.50f)); p.LineTo(P(0.48f, 0.70f));
+                    p.MoveTo(P(0.84f, 0.22f)); p.LineTo(P(0.84f, 0.78f));
+                    p.Stroke();
+                    break;
+                case "edge":   // a filled point at the right of its space, to be turned toward something
+                    p.BeginPath();
+                    p.MoveTo(P(0.86f, 0.36f)); p.LineTo(P(1.00f, 0.50f)); p.LineTo(P(0.86f, 0.64f));
+                    p.ClosePath();
+                    p.fillColor = colour;
+                    p.Fill();
                     break;
                 default:   // a verb with no icon of its own yet
                     p.BeginPath();

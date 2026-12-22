@@ -56,6 +56,8 @@ namespace SecondFace.Core.Combat
         public ThrowResult Throw;
         /// <summary>(A1) A stance's or a reload's clip, ordered at its resolution.</summary>
         public AppliedPlay Play;
+        /// <summary>An implant used.</summary>
+        public BionicResult Bionic;
     }
 
     public sealed partial class Battle
@@ -583,6 +585,11 @@ namespace SecondFace.Core.Combat
                 case "shout": r.Done = Shout(u); break;
                 case "surrender": Surrender(u); Say($"{u.C.Name} throws down their weapon."); r.Done = true; break;
                 case "flee": Flee(u); r.Done = true; break;
+                case "overclock": case "scan": case "read": case "link": case "break":
+                    r.Bionic = UseBionic(u, a.Kind, a.Target); r.Done = r.Bionic.Done;
+                    if (r.Bionic.Hit != null) r.Hits.Add(r.Bionic.Hit);
+                    break;
+                case "dash": r.Bionic = Dash(u, a.X, a.Z); r.Done = r.Bionic.Done; break;   // (with a body to move the Unity side runs it: BeginDash)
                 case "wait": break;
             }
             return r;

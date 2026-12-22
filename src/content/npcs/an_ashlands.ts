@@ -67,7 +67,7 @@ export const ASHLANDS_NPCS: NpcDef[] = [
     schedule: [{ from: 7, to: 22, spot: 'sorlie', activity: 'work' }, sleep('sorlie_sleep', 22, 7)],
     barks: ['A board recovery. Nothing more exotic.', 'I pay on delivery. I always pay on delivery.', 'Losses are costed to the contract.'],
   },
-  { id: 'npc_an_g1', name: 'Guard', look: { seed: 5821, frame: 'broad', age: 34, ancestry: 'east_asian', over: { hair: { style: 'paint_buzz', color: 0x16120e } } }, ...hired, level: 5, dialogue: 'd_an_hired', equip: ['w_carbine556', 'r_riot'], inventory: [['a_556', 16]], barks: ['Mr Sorlie is busy.', 'Step off.'], schedule: [{ from: 7, to: 22, spot: 'sorlie_g', activity: 'idle' }, sleep('sorlie_g2', 22, 7)] },
+  { id: 'npc_an_g1', name: 'Guard', look: { seed: 5821, frame: 'broad', age: 34, ancestry: 'east_asian', over: { hair: { style: 'paint_buzz', color: 0x16120e } } }, ...hired, level: 5, chrome: ['ch_arm_contract'], dialogue: 'd_an_hired', equip: ['w_carbine556', 'r_riot'], inventory: [['a_556', 16]], barks: ['Mr Sorlie is busy.', 'Step off.'], schedule: [{ from: 7, to: 22, spot: 'sorlie_g', activity: 'idle' }, sleep('sorlie_g2', 22, 7)] },
   { id: 'npc_an_g2', name: 'Guard', look: { seed: 5822, frame: 'narrow', age: 30, ancestry: 'latin_american', over: { hair: { style: 'ponytail01', color: 0x1a1410 } } }, ...hired, level: 5, dialogue: 'd_an_hired', equip: ['w_smg9', 'r_riot'], inventory: [['a_9mm', 16]], barks: ['Contract business.', 'Keep walking.'], schedule: [] },
   // the glass
   {

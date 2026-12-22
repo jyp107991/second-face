@@ -53,7 +53,7 @@ export const q_tm_digger: QuestDef = {
   id: 'q_tm_digger', title: 'What Moved Below Four', act: 'a2', start: 'below', xp: 150,
   routes: [
     { id: 'salvaged', kind: 'tech', label: 'Pull the machine\'s controller', requires: { skill: 'mechanics', gte: 45 } },
-    { id: 'tamed', kind: 'chrome', label: 'Wake it to dig for Number Four, through Kes or a grid link', requires: { any: [{ chrome: 'ch_neural_link' }, { chrome: 'ch_neural_lattice' }] } },
+    { id: 'tamed', kind: 'chrome', label: 'Wake it to dig for Number Four, through Kes or a grid link', requires: { ability: 'chrome_grid_link' } },
     { id: 'drowned', kind: 'survival', label: 'Stop the pumps and let the water back over it' },
   ],
   stages: {

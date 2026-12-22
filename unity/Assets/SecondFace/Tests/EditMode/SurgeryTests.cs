@@ -166,12 +166,33 @@ namespace SecondFace.Tests
         }
 
         [Test]
-        public void WhatAPieceGivesIsReadFromItsModsAndAbilities()
+        public void WhatAPieceGivesIsReadFromItsModsAndWhatItsAbilitiesDoFromTheRules()
         {
             var gives = Surgery.Gives(Registry.Chrome["ch_eye_scope"]);
             Assert.That(gives, Does.Contain(("hit ranged", "+8")));
             Assert.That(gives, Does.Contain(("sightRange", "+4")));
-            Assert.That(gives, Does.Contain(("weakpoint optics", (string)null)));
+            Assert.That(gives.All(g => g.Amount != null), Is.True, "(an ability is not named by its id alone)");
+            string Words(string key, params object[] args) => key + (args.Length > 0 ? "(" + string.Join(",", args) + ")" : "");
+            foreach (var c in Registry.Chrome.Values.Where(c => c.Abilities != null))
+            {
+                var says = SecondFace.Core.Combat.BionicView.OfPiece(c, Words);
+                Assert.That(says.Count, Is.EqualTo(c.Abilities.Count), c.Id + ": a line for each");
+                Assert.That(says.All(x => !string.IsNullOrEmpty(x.Name) && !string.IsNullOrEmpty(x.Does)), Is.True, c.Id);
+            }
+        }
+
+        [Test]
+        public void TheTableSaysWhereDriftWouldSettleBeforeThePieceIsIn()
+        {
+            var s = Sheet.Empty("x"); Chrome.Install(s, "ch_eye_heat", 1, 100, 5, 0.99);
+            var now = Chrome.DriftBaseline(s, 5);
+            foreach (var id in new[] { "ch_neural_reflex", "ch_eye_scope" })
+            {
+                var said = Chrome.DriftBaselineWith(s, Registry.Chrome[id], 5);
+                Assert.That(Chrome.DriftBaseline(s, 5), Is.EqualTo(now), "asking fits nothing");
+                var c = Sheet.Empty("y"); Chrome.Install(c, "ch_eye_heat", 1, 100, 5, 0.99); Chrome.Install(c, id, 1, 100, 5, 0.99);
+                Assert.That(said, Is.EqualTo(Chrome.DriftBaseline(c, 5)), "a piece in the same slot takes the other's place");
+            }
         }
 
         [Test]

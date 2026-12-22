@@ -1,6 +1,7 @@
 import type { DialogueDef } from '../../engine/dialogue/dialogue';
 import type { Cond, Effect } from '../../engine/world/logic';
 import { A, ASH, FREE_NILS, K, KES, KES_IN, NIGHT, NINE, ODILE, PARTS_EXPOSED, SHIFT_WON, TAMSIN, TOLLS, WREN, bye, leave } from './hs_skirts';
+import { LINK as GRID_LINK } from '../chrome/use';
 
 /**
  * The Skirts (B4a), part two: Spare Parts (the Weighhouse, its book, the freight at two, Nils Haber in the ward), Scrip
@@ -14,7 +15,7 @@ const EXPOSED: Cond = { flag: 'hs_parts', eq: 'exposed' };
 const SCRIP_OPEN: Cond = { not: { flag: 'hs_scrip' } };
 /** Kes's own quest (Slack) is open and she is here. */
 const KES_Q: Cond = { all: [KES_IN, { flag: 'kes_s3' }, { not: { flag: 'kes_link' } }] };
-const GRID_CHROME: Cond = { any: [{ chrome: 'ch_neural_link' }, { chrome: 'ch_neural_lattice' }] };
+const GRID_CHROME: Cond = GRID_LINK;
 
 const PARTS_COVERED = (how: string, text: string, more: Effect[] = []): Effect[] => [
   { set: 'hs_parts', value: 'covered' }, { set: 'hs_parts_how', value: how }, K(how === 'paid' ? -10 : -5), { xp: 100 }, { decision: { id: 'hs_parts', text } }, ...more,

@@ -19,16 +19,17 @@ namespace SecondFace.Core.Combat
     /// <summary>A charge before it is made: whether it can be and why not, its AP, the run's metres and where it ends.</summary>
     public sealed class ChargePlan { public bool Ok; public string Reason; public int Ap; public double Metres, X, Z; }
 
-    /// <summary>A perk that works once a day, kept between fights (a fight itself only knows what was used in it).</summary>
+    /// <summary>A perk (or a second heart) that works once a day, kept between fights (a fight itself only knows what was used in it).</summary>
     public static class OnceADay
     {
+        private static readonly string[] Kept = { "not_today", Wired.SecondHeart };
         private static string Flag(string perk, string who) => perk + ":" + who;
         private static double Today(GameState g) => Clock.DayOf(g.Minutes);
 
         /// <summary>Into a fight: what was used up today is used up in it too.</summary>
-        public static void Enter(GameState g, Combatant c) { if (g.Flag(Flag("not_today", c.Id)) is double day && day == Today(g)) c.Used.Add("not_today"); }
+        public static void Enter(GameState g, Combatant c) { foreach (var k in Kept) if (g.Flag(Flag(k, c.Id)) is double day && day == Today(g)) c.Used.Add(k); }
         /// <summary>Out of it: what the fight used up is gone for the day.</summary>
-        public static void Leave(GameState g, Combatant c) { if (c.Used.Contains("not_today")) g.SetFlag(Flag("not_today", c.Id), Today(g)); }
+        public static void Leave(GameState g, Combatant c) { foreach (var k in Kept) if (c.Used.Contains(k)) g.SetFlag(Flag(k, c.Id), Today(g)); }
     }
 
     /// <summary>What the perks let a fighter do besides shooting, striking and throwing: a shove, a hold, a charge, a mine, hiding,

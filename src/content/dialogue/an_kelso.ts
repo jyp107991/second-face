@@ -4,6 +4,7 @@ import {
   A, ASH, CARD_KNOWN, CORE, GRID_CHROME, IN, ILYA, KES, KITE_DARK, KITE_DAY, KITE_LEFT, KITE_SHOT, KITE_WAITED, KELSO_BROKEN, KELSO_HELD, KELSO_SOLD, KELSO_TAKEN,
   NINE, ODILE, RESERVE_KNOWN, TAMSIN, TO_SPINDLE, WREN, bye, leave, on,
 } from './an_spindle';
+import { LINK_USED } from '../chrome/use';
 
 /**
  * The Ashlands' sites (B5d): Kelso, the army's dead depot on the March (the gate, the apron and its patrol, the tower's log,
@@ -161,7 +162,7 @@ export const d_an_hall_door: DialogueDef = {
       options: [
         { id: 'door.crank', text: '(Take the plate off and crank the release.)', check: { skill: 'mechanics', dc: 45, mods: [{ if: { attr: 'brawn', gte: 8 }, dc: -5, why: 'you have the arms for it' }] }, effects: [{ set: 'an_hall_open' }, { time: 40 }], failEffects: [{ time: 40 }], next: 'opened', fail: 'crank_no' },
         { id: 'door.kes', text: '(Kes: open it without waking anything.)', if: IN(KES), effects: [{ set: 'an_hall_open' }, A(KES, 2)], next: 'opened_kes' },
-        { id: 'door.jack', text: '(Go into the door through your own link.)', if: { all: [GRID_CHROME, { not: IN(KES) }] }, check: { skill: 'science', dc: 50 }, effects: [{ set: 'an_hall_open' }], next: 'opened', fail: 'jack_no' },
+        { id: 'door.jack', text: '(Go into the door through your own link. Drift +5)', if: { all: [GRID_CHROME, { not: IN(KES) }] }, check: { skill: 'science', dc: 50 }, effects: [LINK_USED, { set: 'an_hall_open' }], failEffects: [LINK_USED], next: 'opened', fail: 'jack_no' },
         { id: 'door.card', text: '(Hold the white card to the slot.)', if: { item: 'k_an_card' }, effects: [{ set: 'an_kelso_alert' }, { lead: 'l_an_card' }, { learn: 'an_card_tried' }, { time: 30 }], next: 'card' },
         leave,
       ],

@@ -137,7 +137,7 @@ export const DOCKS_NPCS: NpcDef[] = [
   },
   {
     id: 'npc_dk_c1', name: 'Bond guard', look: { seed: 9823, frame: 'broad', age: 29, ancestry: 'east_asian', over: { hair: { style: 'cut_crop', color: 0x16120e }, weathering: 0.1 } }, role: 'corp',
-    level: 6, ...bond, minor: true, attrs: { reflex: 6, senses: 6 }, skills: { firearms: 55, melee: 40 }, tolls: 15,
+    level: 6, chrome: ['ch_arm_contract'], ...bond, minor: true, attrs: { reflex: 6, senses: 6 }, skills: { firearms: 55, melee: 40 }, tolls: 15,
     equip: ['w_smg9', 'r_riot'], inventory: [['a_9mm', 20]], schedule: [{ from: 0, to: 24, spot: 'bond_gate', activity: 'patrol' }],
     barks: ['Please stay outside the line.', 'The Bond is closed to the quay.'],
   },
