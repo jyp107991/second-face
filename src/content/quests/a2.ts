@@ -13,6 +13,7 @@ export const q_a2_ninebridge: QuestDef = {
     { id: 'ledgers', kind: 'stealth', label: 'Read the Exchange ledgers after the floor closes, or under the clerk\'s nose', requires: { skill: 'stealth', gte: 40 } },
     { id: 'board', kind: 'tech', label: 'Pull the protection account off the board', requires: { skill: 'science', gte: 45 } },
     { id: 'odile', kind: 'knowledge', label: 'An old trader at the Span knows what the paper means, and what the packet was' },
+    { id: 'count', kind: 'barter', label: 'Sell the floor a town, as people with no coin do, and take the line for it' },
     { id: 'unminded', kind: 'fight', label: 'Draw on the guild at the toll: nobody minds the ledgers after that, and the guild remembers it' },
   ],
   stages: {
@@ -105,6 +106,7 @@ export const q_a2_openfield: QuestDef = {
     { id: 'survival', kind: 'survival', label: 'Follow the night tracks from the well', requires: { skill: 'survival', gte: 40 } },
     { id: 'talk', kind: 'talk', label: 'Old Benedek saw a light at the well. Get him to say whose', requires: { skill: 'speech', gte: 30 } },
     { id: 'stakeout', kind: 'stealth', label: 'Wait by the well after midnight', requires: { skill: 'stealth', gte: 35 } },
+    { id: 'drink', kind: 'medicine', label: 'Drink from the north trough, and let the healer watch what it does' },
   ],
   stages: {
     rows: {

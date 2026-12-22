@@ -30,9 +30,9 @@ export const q_a2_halcyon: QuestDef = {
   ],
   stages: {
     invite: {
-      journal: 'A letter came for me in the post, on heavy white card with a mark like a closed eye: the Board of the Concern would be pleased to receive the designate at Halcyon. The Line runs east to the Skirts, the town under its mountain; the Contract Office at Footgate has my name. Nobody has to decide anything today, it says.',
+      journal: 'A letter came for me in the post, on heavy white card with a mark like a closed eye: the Board of the Concern would be pleased to receive the designate at Halcyon. The Line runs east to the Skirts, the town under its mountain, and a track goes over the rock to the same place for anybody without the fare; the Contract Office at Footgate has my name. Nobody has to decide anything today, it says.',
       onEnter: [
-        { give: 'k_hc_invitation' }, { learn: 'hc_invited' }, { lead: 'l_hc_invitation' },
+        { give: 'k_hc_invitation' }, { learn: 'hc_invited' }, { learn: 'loc_skirts' }, { lead: 'l_hc_invitation' },
         { post: { from: 'npc_hs_04', text: 'THE BOARD OF THE CONCERN WOULD BE PLEASED TO RECEIVE THE DESIGNATE AT HALCYON. The Line runs to the Skirts. The Contract Office at Footgate has your name. Nobody has to decide anything today. — A. Bell, Contract Office, Footgate.' } },
       ],
       objectives: [{ id: 'skirts', text: 'Take the Line east to the Skirts', at: { map: 'hs_skirts' }, done: ARRIVED }],
