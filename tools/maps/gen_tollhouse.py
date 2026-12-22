@@ -179,7 +179,10 @@ tollhouse = {
         {'id': 'arrive_e', 'x': 58, 'y': 20, 'w': 5, 'h': 8, 'text': 'Tollhouse 9, from the inside. The wall looks the same from both sides, which is the point.', 'effects': [{'learn': 'seen_tollhouse'}]},
         {'id': 'gate', 'x': 30, 'y': 21, 'w': 2, 'h': 6, 'once': False, 'if': {'not': {'flag': 'th_admitted'}}, 'effects': [{'event': 'dialogue', 'data': {'tree': 'd_th_gate', 'name': 'The gate'}}]},
         {'id': 'fence', 'x': 30, 'y': 4, 'w': 2, 'h': 3, 'once': False, 'if': {'not': {'flag': 'th_passed'}}, 'effects': [{'event': 'dialogue', 'data': {'tree': 'd_th_fence', 'name': 'The chain-link'}}]},
-        {'id': 'east_block', 'x': 62, 'y': 22, 'w': 1, 'h': 4, 'once': False, 'if': {'not': {'flag': 'th_passed'}}, 'text': 'The highway runs on east. The guard at the far posts looks for a stamp you do not have.'},
+        # (whoever fought the gate is through: nobody at the far posts is asking for a stamp)
+        {'id': 'east_fought', 'x': 58, 'y': 20, 'w': 5, 'h': 7, 'if': {'all': [{'not': {'flag': 'th_passed'}}, {'flag': 'th_fight'}]}, 'text': 'The far posts. Nobody is standing at them. The stamp is on its string by the empty chair, swinging a little.',
+         'effects': [{'set': 'th_passed'}, {'set': 'th_fought_through'}, {'decision': {'id': 'th_fought_through', 'text': 'You went through Tollhouse 9 without a stamp, over the people who sell them.'}}, {'xp': 60}]},
+        {'id': 'east_block', 'x': 62, 'y': 22, 'w': 1, 'h': 4, 'once': False, 'if': {'all': [{'not': {'flag': 'th_passed'}}, {'not': {'flag': 'th_fight'}}]}, 'text': 'The highway runs on east. The guard at the far posts looks for a stamp you do not have.'},
         {'id': 'yard', 'x': 48, 'y': 29, 'w': 13, 'h': 16, 'text': 'The outriders\' yard: two bikes with the guild\'s half-moon on the tank, a rifle scabbard on one, and the smell of fuel nobody else in the Sallow can buy.', 'effects': [{'learn': 'seen_outrider_bikes'}]},
         {'id': 'cage', 'x': 45, 'y': 7, 'w': 5, 'h': 5, 'text': 'A cage of chain-link inside the warehouse, with a cot in it and a chalk tally on the wall: days, and a sum going down very slowly.', 'effects': [{'learn': 'seen_debt_cage'}]},
     ],

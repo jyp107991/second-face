@@ -96,8 +96,17 @@ namespace SecondFace.Core.Stats
             ["survival"] = new[] { new Mastery { Name = "Tracker", Desc = "Follow tracks on maps and the world map; foresee ambushes.", Flag = "m_surv_tracker" }, new Mastery { Name = "Wasteborn", Desc = "Live off the land: no food or water costs when travelling.", Flag = "m_surv_wasteborn" } },
         };
 
+        /// <summary>
+        /// What the climb costs (§3.6): each level asks this much more than the last. Set from what the content pays,
+        /// measured by playing the whole story (`npm run pacing`), so that people reach the levels the acts are made for.
+        /// </summary>
+        public const int XpStep = 130;
+
         /// <summary>Total XP needed to be level n.</summary>
-        public static int XpForLevel(int n) => 750 * n * (n - 1) / 2;
+        public static int XpForLevel(int n) => XpStep * n * (n - 1) / 2;
+
+        /// <summary>What passing a check teaches, once per check: more for a harder one (a skill's difficulty, 0-100).</summary>
+        public static int CheckXp(int difficulty) => 5 + Math.Max(0, difficulty) / 5;
 
         public const int LevelCap = 30;
         public const int PerkEvery = 2;

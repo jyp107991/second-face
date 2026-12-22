@@ -62,7 +62,7 @@ export const d_sp_ledger: DialogueDef = {
 
 export const d_sp_mouth: DialogueDef = {
   id: 'd_sp_mouth', owner: 'npc_sp_g1',
-  start: [{ if: { any: [{ flag: 'sp_fight_grel' }, { flag: 'sp_fight_tanner' }] }, node: 'fight' }, { if: { flag: 'sp_united' }, node: 'united' }, { if: NIGHT, node: 'night' }, { node: 'intro' }],
+  start: [{ if: { any: [{ flag: 'sp_grel_won' }, { flag: 'sp_tanner_won' }] }, node: 'won' }, { if: { any: [{ flag: 'sp_fight_grel' }, { flag: 'sp_fight_tanner' }] }, node: 'fight' }, { if: { flag: 'sp_united' }, node: 'united' }, { if: NIGHT, node: 'night' }, { node: 'intro' }],
   nodes: {
     intro: {
       text: 'Two men at the sandbags, one from each rim, standing as far apart as the mouth allows. "Nobody goes down," says Grel\'s man. "Nobody," says the Tanner. It is the only thing they have agreed on in a year.',
@@ -94,6 +94,7 @@ export const d_sp_mouth: DialogueDef = {
     drain: { text: 'The drain behind the crane-arm is a pipe a child fits and you nearly do, and it comes out in the throat past the turn, where the chalk ends and the stencils start.', options: [{ text: '(Down.)', exit: true }] },
     in: { text: 'They stand aside, one each way. "Lamp past the turn goes out. Don\'t say we didn\'t say."', options: [{ text: '(Down.)', exit: true }] },
     united: { text: 'The sandbags are still there. The men are not; they are digging together, and the hole is open to anyone the Sump does not mind.', effects: OPEN, options: [{ text: '(Down.)', exit: true }] },
+    won: { text: 'One man at the sandbags now, and a gap beside him where the other one stood. He looks at your gun and then at the gap, and then he moves over into it, and the way down is open.', effects: OPEN, options: [{ text: '(Down.)', exit: true }] },
     fight: { text: 'Nothing.', again: 'Nobody at the sandbags is talking now.', options: [{ text: '(Nothing.)', exit: true }] },
   },
 };
@@ -304,7 +305,7 @@ export const d_c4_diary: DialogueDef = {
   id: 'd_c4_diary', owner: 'narrator',
   start: [{ if: { flag: 'c4_diary_taken' }, node: 'gone' }, { node: 'look' }],
   nodes: {
-    look: { text: 'A clinic ledger on a dormitory table, used as a diary, with a pencil laid across it the way you lay a pencil when you mean to come back.', again: 'The ledger and its pencil, waiting for someone to come back.', options: [{ id: 'diary.take', text: '(Take it.)', effects: [{ give: 'k_c4_diary' }, { set: 'c4_diary_taken' }, { quest: 'q_c4_diary', start: true }, { lead: 'l_c4_diary' }], next: 'taken' }, { text: '(Leave it.)', exit: true }] },
+    look: { text: 'A clinic ledger on a dormitory table, used as a diary, with a pencil laid across it the way you lay a pencil when you mean to come back.', again: 'The ledger and its pencil, waiting for someone to come back.', options: [{ id: 'c4.diary.take', text: '(Take it.)', effects: [{ give: 'k_c4_diary' }, { set: 'c4_diary_taken' }, { quest: 'q_c4_diary', start: true }, { lead: 'l_c4_diary' }], next: 'taken' }, { text: '(Leave it.)', exit: true }] },
     taken: { text: 'Lighter than it should be, for what it is.', options: [{ text: '(Go.)', exit: true }] },
     gone: { text: 'The table. The pencil.', again: 'The pencil, on a table with nothing to write in.', options: [{ text: '(Leave it.)', exit: true }] },
   },

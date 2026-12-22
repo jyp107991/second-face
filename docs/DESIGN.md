@@ -227,9 +227,12 @@ HP = 15 + 2×Brawn + 3×Grit + (Grit/2 per level); AP = 5 + Reflex/2; Carry = 25
 Initiative = 2×Senses + Reflex; Crit% = Fortune; Heal rate; Resistances (rad, poison, fire, physical DR/DT).
 
 ### 3.6 Progression curve (60 h single playthrough)
-XP to level n = 750 × n × (n−1) / 2 (soft curve). Targets: level 5 by end of Chapter One (~4–5 h),
-level 12 mid-Act 1 end, level 20 end Act 2, level 26–30 at the finale. Kill XP is low; quest/discovery/
-check XP is high (non-combat builds level at the same pace). Passing a check gives XP once per check.
+XP to level n = 130 × n × (n−1) / 2 (soft curve; `Rules.XpStep`). Targets: level 5 by end of Chapter One (~4–5 h),
+level 12 at Act 1's end, level 20 at Act 2's end, level 26–30 at the finale. The step is what the content pays, measured by playing
+the whole story sixteen times (`npm run pacing`: two stories of each reference build, one of the two quick to draw), not a wish:
+at the first step (750) the same stories ended at level 9–11. Without the roads' own work (jobs, ruins, meetings) they end at
+level 21–26. Kill XP is low; quest/discovery/check XP is high (non-combat builds level at the same pace). Passing a check gives
+XP once per check: 5, and one more for every 5 points of its difficulty.
 
 ### 3.7 Checks
 - **Dialogue / scene checks:** deterministic: `value ≥ DC` passes. Shown as `[Speech 50]`, green when met,

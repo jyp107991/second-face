@@ -111,7 +111,7 @@ namespace SecondFace.Tests
             var s = Sheet.Empty("T"); Assert.That(SheetDraft.Waiting(s), Is.False);
             s = At(2); Assert.That(SheetDraft.Waiting(s), Is.True);
             s.UnspentSkill = 0; s.PendingPerks = 0; Assert.That(SheetDraft.Waiting(s), Is.False);
-            var (into, of) = SheetDraft.Progress(At(4)); Assert.That(into, Is.EqualTo(0)); Assert.That(of, Is.EqualTo(3000));
+            var (into, of) = SheetDraft.Progress(At(4)); Assert.That(into, Is.EqualTo(0)); Assert.That(of, Is.EqualTo(4 * Rules.XpStep));
         }
 
         // ---- companions ------------------------------------------------------------------------------------------------

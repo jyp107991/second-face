@@ -118,7 +118,7 @@ namespace SecondFace.Core.World
             if (c.TryGetValue("chrome", out var chrome)) return sh.Chrome != null && sh.Chrome.Values.Any(p => p?.Id == (string)chrome);
             if (c.TryGetValue("chromeSlot", out var slot)) return sh.Chrome != null && sh.Chrome.TryGetValue((string)slot, out var p) && p != null;
             if (c.TryGetValue("drift", out var drift)) return InRange(sh.Drift ?? 0, Num(drift["gte"]), Num(drift["lte"]));
-            if (c.TryGetValue("at", out var at)) return g.LocationId == (string)at;
+            if (c.TryGetValue("at", out var at)) return Here.Is(g, (string)at);
             if (c.TryGetValue("wearing", out var wearing)) return g.Pc.Inventory.EquippedAt("body")?.Def == (string)wearing;
             if (c.TryGetValue("member", out var member))
             {

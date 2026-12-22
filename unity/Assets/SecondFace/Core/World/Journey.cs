@@ -98,7 +98,7 @@ namespace SecondFace.Core.World
                     Encounter = e.Id, Map = e.Map, Dialogue = e.Dialogue, Npcs = e.Npcs ?? new List<EncounterNpc>(),
                 };
                 Keep(g, r.Stop);
-                g.LocationId = e.Map;
+                g.LocationId = e.Map; g.MapId = null;
                 return r;
             }
             if (trip.Legs.Count == 0) Live(g, trip.Hours, host);
@@ -220,7 +220,7 @@ namespace SecondFace.Core.World
         private static void Arrive(GameState g, string to)
         {
             g.World.At = to;
-            g.LocationId = to;
+            g.LocationId = to; g.MapId = null;
             g.Spot = null;
             if (!g.World.KnownLocations.Contains(to)) g.World.KnownLocations.Add(to);
         }

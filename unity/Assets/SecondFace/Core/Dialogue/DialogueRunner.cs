@@ -48,13 +48,13 @@ namespace SecondFace.Core.Dialogue
     /// <summary>Hooks a conversation reaches: the quest engine, plus XP for passing a check.</summary>
     public interface IDialogueHost : ILogicHost
     {
-        /// <summary>XP for passing a check (once per option); 0 for none.</summary>
-        int CheckXp { get; }
+        /// <summary>XP for passing a check of this difficulty (once per option); 0 for none.</summary>
+        int CheckXp(int difficulty);
     }
 
     public class DialogueHost : LogicHost, IDialogueHost
     {
-        public virtual int CheckXp => 0;
+        public virtual int CheckXp(int difficulty) => 0;
         public static new readonly DialogueHost None = new();
     }
 
@@ -124,6 +124,9 @@ namespace SecondFace.Core.Dialogue
 
         private int CheckValue(CheckDef c) => c.Skill != null ? Checks.EffectiveSkill(G.Pc.Sheet, G.Pc.Inventory, c.Skill) : Sheet.Attr(G.Pc.Sheet, c.Attr);
 
+        /// <summary>How hard a check is on the skills' scale: an attribute runs to 10 where a skill runs to 100.</summary>
+        private static int Difficulty(CheckDef c) => c.Skill != null ? c.Dc : c.Dc * 10;
+
         private (int dc, List<string> notes) CheckDc(CheckDef c)
         {
             int dc = c.Dc;
@@ -188,10 +191,10 @@ namespace SecondFace.Core.Dialogue
             // (U7: a topic heard to its end closes; a node whose topics are all spent keeps them rather than strand the talk)
             var spent = new HashSet<int>();
             for (int i = 0; i < n.Options.Count; i++)
-                if (Spent(Node, i, new HashSet<string> { Node })) spent.Add(i);
+                if (!Back(n.Options[i].Next) && Spent(Node, i, new HashSet<string> { Node })) spent.Add(i);
             var open = 0;
             for (int i = 0; i < n.Options.Count; i++)
-                if (!spent.Contains(i) && (Logic.Test(n.Options[i].If, G) || n.Options[i].ShowLocked == true)) open++;
+                if (!spent.Contains(i) && (Logic.Test(n.Options[i].If, G) || n.Options[i].ShowLocked == true) && !Asked(i, n.Options[i])) open++;
             if (open == 0) spent.Clear();
             for (int i = 0; i < n.Options.Count; i++)
             {
@@ -200,7 +203,7 @@ namespace SecondFace.Core.Dialogue
                 bool ok = Logic.Test(o.If, G);
                 if (!ok && o.ShowLocked != true) continue;
                 G.World.Seen.TryGetValue(id, out var seen);
-                if (o.Once == true && seen != 0) continue;
+                if (Asked(i, o)) continue;
                 if (spent.Contains(i)) continue;
                 var ov = new OptionView { Id = id, Text = Render(o.Text, G), Locked = !ok, Seen = seen != 0, Exit = o.Exit == true && o.Check == null };
                 if (o.Check != null)
@@ -214,6 +217,22 @@ namespace SecondFace.Core.Dialogue
             }
             return view;
         }
+
+        /// <summary>In this talk, the line each line was first come to from.</summary>
+        private readonly Dictionary<string, string> _from = new();
+
+        /// <summary>That way leads back where this line was come from: not a topic, and never closed ("Not yet" can be said as
+        /// often as one likes).</summary>
+        private bool Back(string to)
+        {
+            if (to == null) return false;
+            var at = Node;
+            for (var i = 0; i < 64 && _from.TryGetValue(at, out at); i++) if (at == to) return true;
+            return false;
+        }
+
+        /// <summary>An answer given once and not offered again.</summary>
+        private bool Asked(int i, OptionDef o, string nodeId = null) => o.Once == true && G.World.Seen.TryGetValue(OptionId(i, o, nodeId ?? Node), out var n) && n != 0;
 
         /// <summary>A companion who travels with the player now (in the party; or joined and neither left waiting somewhere
         /// nor gone from the road).</summary>
@@ -262,7 +281,15 @@ namespace SecondFace.Core.Dialogue
             for (int k = 0; k < n.Options.Count; k++)
             {
                 var o = n.Options[k];
-                if (o.Exit == true || o.Repeat == true || o.Next == null || !Logic.Test(o.If, G)) continue;
+                if (o.Repeat == true || !Logic.Test(o.If, G) || Asked(k, o, nodeId)) continue;
+                // (a way out that does something, not taken yet or able to do it again, is still there to take: "Come with me
+                // now" stays open to somebody who first said "Not yet")
+                if (o.Exit == true || o.Next == null)
+                {
+                    G.World.Seen.TryGetValue(OptionId(k, o, nodeId), out var taken);
+                    if (o.Check != null || o.Effects != null && (taken == 0 || !Harmless(o.Effects))) { path.Remove(nodeId); return false; }
+                    continue;
+                }
                 if (path.Contains(o.Next)) continue;
                 if (!Spent(nodeId, k, path)) { path.Remove(nodeId); return false; }
             }
@@ -290,11 +317,13 @@ namespace SecondFace.Core.Dialogue
             if (passed)
             {
                 Logic.Apply(o.Effects, G, Host);
-                if (o.Check != null && firstTime && Host.CheckXp > 0) Logic.Apply(new JArray { new JObject { ["xp"] = Host.CheckXp } }, G, Host);
+                int learned = o.Check != null && firstTime ? Host.CheckXp(Difficulty(o.Check)) : 0;
+                if (learned > 0) Logic.Apply(new JArray { new JObject { ["xp"] = learned } }, G, Host);
             }
             else Logic.Apply(o.FailEffects, G, Host);
             var next = passed ? o.Next : (o.Fail ?? o.Next);
             if (o.Exit == true || next == null) { Node = null; return passed; }
+            if (next != _openedAt && !_from.ContainsKey(next)) _from[next] = Node;
             Node = next;
             Enter(next);
             return passed;

@@ -71,6 +71,8 @@ namespace SecondFace.Tests
             public readonly List<(int Purse, int Kit, Dictionary<string, double> In, Dictionary<string, double> Out)> At = new();
             public readonly HashSet<string> Chrome = new(); public readonly List<string> Bought = new();
             public readonly HashSet<string> Been = new();
+            /// <summary>What is in the bags on the way into each place (<see cref="Kits"/>).</summary>
+            public readonly List<Kit> Kits = new();
             public double Wear; public int Day => Clock.DayOf(G.Minutes);
             public Inventory Inv => G.Pc.Inventory;
             public void Got(string why, double n) { if (n > 0) In[why] = (In.TryGetValue(why, out var w) ? w : 0) + n; }
@@ -331,6 +333,7 @@ namespace SecondFace.Tests
                 foreach (var map in act.Maps)
                 {
                     var m = Registry.Maps[map];
+                    r.Kits.Add(new Kit { Map = map, Act = act.Point, Items = Kept(r).Select(k => { var i = Inv.MakeItem(k.Key.Def, k.Value, k.Key.Cond); return i; }).ToList(), Chrome = r.Chrome.ToList() });
                     r.Rng = new Rng((uint)Seed($"{who}/{map}/{act.Level}") + 1); r.R = new Random(Seed($"{who}/{map}/{act.Level}"));
                     var here = m.Settlement != null && Registry.Settlements.TryGetValue(m.Settlement, out var s) ? s.Region : region;
                     var last = act.Level >= 24; var again = !r.Been.Add(map);
@@ -354,6 +357,12 @@ namespace SecondFace.Tests
             Jobs.Register(States.NewGame("shale", 1, 1)); Ruins.Register(States.NewGame("shale", 1, 1));
             return r;
         }
+
+        /// <summary>What someone carries on the way into a place, as the simulation has it (FightsTests arms the party with it).</summary>
+        internal sealed class Kit { public string Map, Act; public List<ItemInst> Items; public List<string> Chrome; }
+
+        /// <summary>One playthrough's bags, place by place in the story's order.</summary>
+        internal static List<Kit> Kits(string build, int seed) => Play(Builds().First(b => b.Id == build), seed).Kits;
 
         private static List<Run> _runs;
         private static List<Run> Runs()

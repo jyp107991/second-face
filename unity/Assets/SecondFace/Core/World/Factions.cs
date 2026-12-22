@@ -47,12 +47,14 @@ namespace SecondFace.Core.World
             return expelled;
         }
 
-        /// <summary>Move to another rank (up or down).</summary>
+        /// <summary>Move to another rank (up or down). Someone who never joined, or left, is taken in at it; someone thrown out stays out.</summary>
         public static void SetRank(GameState g, IReadOnlyDictionary<string, FactionDef> defs, string faction, string rank)
         {
             if (!defs.TryGetValue(faction, out var def) || RankIndex(def, rank) < 0) throw new ArgumentException($"Faction {faction}: unknown rank {rank}");
-            var m = Of(g, faction) ?? throw new InvalidOperationException($"Not a member of {faction}");
-            m.Rank = rank;
+            var m = Of(g, faction);
+            if (m != null) { m.Rank = rank; return; }
+            if (g.World.MembershipOf.TryGetValue(faction, out var was) && was.Status == "expelled") return;
+            Enlist(g, defs, faction, rank);
         }
 
         public static bool Expel(GameState g, string faction, string status = "expelled")

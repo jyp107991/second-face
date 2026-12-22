@@ -91,9 +91,12 @@ export interface Derived {
   skillPointsPerLevel: number;
 }
 
-/** XP needed to *reach* level n (n ≥ 1). Level 2 = 750, 3 = 2250, 4 = 4500, ... */
+/** What each level asks more than the last (DESIGN §3.6), set from what the content pays (the port's `Rules.XpStep`). */
+export const XP_STEP = 130;
+
+/** XP needed to *reach* level n (n ≥ 1). Level 2 = 130, 3 = 390, 4 = 780, ... */
 export function xpForLevel(n: number): number {
-  return (750 * n * (n - 1)) / 2;
+  return (XP_STEP * n * (n - 1)) / 2;
 }
 
 export const LEVEL_CAP = 30;

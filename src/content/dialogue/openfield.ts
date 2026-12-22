@@ -236,7 +236,7 @@ export const d_of_petra: DialogueDef = {
       text: 'A woman by the shrine fire with a grey scarf up to her eyes and a machete she does not pretend not to have. "Don\'t look at me long. Don\'t describe me to anyone. That\'s not rudeness; it\'s the religion." She looks at you, though, carefully, and then at the sky, as if checking you against it. "Petra. The Elder\'s. You came from the bridge; you smell of its paper."',
       effects: [{ set: 'petra_met' }, { learn: 'petra_seen' }],
       options: [
-        { id: 'petra.choir', text: 'What is the Choir?', next: 'choir', once: true },
+        { id: 'petra.of.choir', text: 'What is the Choir?', next: 'choir', once: true },
         { id: 'petra.word', text: '"Larkspur."', if: { knows: 'word_larkspur' }, next: 'word', once: true },
         { id: 'petra.door', text: 'Your father says you keep a door.', if: { knows: 'petra_keeps_door' }, next: 'door', once: true },
         { id: 'petra.rite', text: 'The Choir\'s door is a burial, your father says.', if: { not: { flag: 'sky_rite' } }, next: 'rite' },
@@ -248,7 +248,7 @@ export const d_of_petra: DialogueDef = {
       text: [{ if: { flag: 'of_blight_outcome', eq: 'unwritten' }, text: '"My brother is below, being argued with. He may be ours by spring. He may be nothing." She feeds the fire. "You did a harder thing than telling my father. I noticed."' }, { if: { flag: 'unwritten_met' }, text: '"You\'ve seen the board. Don\'t tell me what you think of it yet."' }, { text: '"The sky\'s still up."' }],
       again: 'She feeds the fire a stick, and looks at you over the scarf, and waits.',
       options: [
-        { id: 'petra.choir.again', text: 'What is the Choir?', if: { not: { seen: 'petra.choir' } }, next: 'choir' },
+        { id: 'petra.choir.again', text: 'What is the Choir?', if: { not: { seen: 'petra.of.choir' } }, next: 'choir' },
         { id: 'petra.word.again', text: '"Larkspur."', if: { all: [{ knows: 'word_larkspur' }, { not: { seen: 'petra.word' } }] }, next: 'word' },
         { id: 'petra.door.again', text: 'Your father says you keep a door.', if: { all: [{ knows: 'petra_keeps_door' }, { not: { seen: 'petra.door' } }] }, next: 'door' },
         { id: 'petra.rite.again', text: 'The rite.', if: { not: { flag: 'sky_rite' } }, next: 'rite' },

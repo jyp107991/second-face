@@ -656,7 +656,7 @@ export const d_an_bunk: DialogueDef = {
       ],
       again: 'The room to let.',
       options: [
-        { id: 'bunk.rent', text: '(Take the room. 25 Tolls.)', if: { all: [{ not: { flag: 'an_bunk_rented' } }, TOLLS(25)] }, effects: [{ take: 'tolls', count: 25 }, { set: 'an_bunk_rented' }], next: 'rented' },
+        { id: 'spindle.bunk.rent', text: '(Take the room. 25 Tolls.)', if: { all: [{ not: { flag: 'an_bunk_rented' } }, TOLLS(25)] }, effects: [{ take: 'tolls', count: 25 }, { set: 'an_bunk_rented' }], next: 'rented' },
         { id: 'bunk.rest', text: '(Rest, mend, write.)', if: { flag: 'an_bunk_rented' }, effects: [{ event: 'camp' }], exit: true, repeat: true },
         leave,
       ],
@@ -676,7 +676,7 @@ export const d_an_tower: DialogueDef = {
     look: {
       text: 'The last tower of a pre-war wind farm: a grey steel pin a hundred feet high, its nacelle at the top with no blades on it, a ladder up its inside behind a hatch. A plate at its foot: MARCH GRID — TURBINE 31 — DECOMMISSIONED. The rest of the farm is stumps in the glass, east, as far as you can see.',
       again: 'Turbine 31, bladeless.',
-      options: [{ id: 'tower.climb', text: '(Climb to the nacelle and look east.)', check: { attr: 'grit', dc: 6 }, effects: [{ time: 40 }, { learn: 'loc_lm_ash_01' }, { learn: 'loc_lm_ash_02' }], next: 'top', fail: 'top_no' }, leave],
+      options: [{ id: 'spindle.tower.climb', text: '(Climb to the nacelle and look east.)', check: { attr: 'grit', dc: 6 }, effects: [{ time: 40 }, { learn: 'loc_lm_ash_01' }, { learn: 'loc_lm_ash_02' }], next: 'top', fail: 'top_no' }, leave],
     },
     top: { text: 'A long climb inside a steel tube that hums with wind, and then the nacelle: a tin room on a pin over the world. East, the glass, white to the horizon, and on it a dark grid that is Kelso\'s apron and a shimmer that is Pemberton\'s panels, and beyond both a black ridge like a saddle. Over the ridge, specks, turning.', again: 'The glass, from the nacelle.', options: [leave] },
     top_no: { text: 'Halfway up, the tube sways, and your hands decide for you. You come down. Ingmar does not laugh, which is worse.', again: 'The tube sways.', options: [leave] },

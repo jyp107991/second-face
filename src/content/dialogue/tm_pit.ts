@@ -734,7 +734,7 @@ export const d_tm_bunk: DialogueDef = {
       text: 'The bunkhouse: cots in two rows, a stove, boots drying round it, and in the corner by the window a real bed with a locker, chalked on its post: VISITORS — 20 A WEEK, OR A SHIFT. Gaspard collects.',
       again: 'The bed in the corner, twenty a week.',
       options: [
-        { id: 'bunk.rent', text: '(Pay twenty for the bed.)', if: TOLLS(20), effects: [{ take: 'tolls', count: 20 }, { set: 'tm_bunk_rented' }], next: 'mine' },
+        { id: 'bucket.bunk.rent', text: '(Pay twenty for the bed.)', if: TOLLS(20), effects: [{ take: 'tolls', count: 20 }, { set: 'tm_bunk_rented' }], next: 'mine' },
         leave,
       ],
     },

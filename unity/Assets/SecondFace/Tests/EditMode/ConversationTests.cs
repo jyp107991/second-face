@@ -139,6 +139,40 @@ namespace SecondFace.Tests
             }
         }
 
+        /// <summary>What has been said is remembered by the answer's id over the whole game, so an id belongs to one answer:
+        /// the same words in two conversations may share it (a person met again later), different words never.</summary>
+        [Test]
+        public void AnAnswersIdBelongsToOneAnswer()
+        {
+            var said = new Dictionary<string, (string Tree, string Text)>(); var clash = new List<string>();
+            foreach (var d in Registry.Dialogues.Values)
+                foreach (var o in d.Nodes.Values.SelectMany(n => n.Options).Where(o => o.Id != null))
+                {
+                    var text = o.Text?.ToString() ?? "";
+                    if (!said.TryGetValue(o.Id, out var x)) said[o.Id] = (d.Id, text);
+                    else if (x.Tree != d.Id && x.Text != text) clash.Add($"{o.Id}: {x.Tree} and {d.Id}");
+                }
+            Assert.That(clash, Is.Empty, string.Join("; ", clash));
+        }
+
+        /// <summary>"Not yet" is not "never": what was put off is asked again until it is done.</summary>
+        [Test]
+        public void WhatWasPutOffIsStillThereToDo()
+        {
+            var g = States.NewGame("shale", 0, 0);
+            var t = JObject.Parse(@"{ 'id': 'd_later', 'owner': 'npc_test', 'start': [{ 'node': 'hub' }], 'nodes': {
+                'hub': { 'text': 'Well?', 'options': [ { 'id': 'go', 'text': 'I am ready.', 'next': 'sure' }, { 'text': 'Bye.', 'exit': true } ] },
+                'sure': { 'text': 'You are sure.', 'options': [
+                  { 'id': 'go.now', 'text': 'Now.', 'exit': true, 'effects': [{ 'set': 'went' }] },
+                  { 'id': 'go.wait', 'text': 'Not yet.', 'next': 'hub' } ] } } }").ToObject<DialogueDef>();
+            var r = new DialogueRunner(t, g);
+            for (var i = 0; i < 3; i++) { Pick(r, "I am ready."); Pick(r, "Not yet."); }
+            Assert.That(Options(new DialogueRunner(t, g)), Does.Contain("I am ready."), "nor another day");
+            Pick(r, "I am ready."); Pick(r, "Now.");
+            Assert.That(g.FlagTruthy("went"), Is.True);
+            Assert.That(Options(new DialogueRunner(t, g)), Is.EqualTo(new[] { "Bye." }), "done, it is closed");
+        }
+
         /// <summary>Every conversation in the game, walked at random from a new game (unexplored choices first), never
         /// says a line twice in one conversation, and always offers a way on until it ends.</summary>
         [Test]

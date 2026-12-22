@@ -156,7 +156,7 @@ export const d_st_flat_door: DialogueDef = {
       again: '9-14, and the committee\'s wax over the latch.',
       effects: [{ learn: 'st_flat_seen' }],
       options: [
-        { id: 'door.force', text: '(Break the seal and force the latch.)', check: { skill: 'security', dc: 40, mods: [{ if: NIGHT, dc: -10, why: 'the corridor is asleep' }] }, next: 'forced', fail: 'forced_no' },
+        { id: 'flat.door.force', text: '(Break the seal and force the latch.)', check: { skill: 'security', dc: 40, mods: [{ if: NIGHT, dc: -10, why: 'the corridor is asleep' }] }, next: 'forced', fail: 'forced_no' },
         { text: '(Leave it.)', exit: true },
       ],
     },
