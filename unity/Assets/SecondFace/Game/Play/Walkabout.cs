@@ -1441,6 +1441,33 @@ namespace SecondFace.Game.Play
 
         private IEnumerator Responding(Interactable who, string verb) => RespondingBody(who, verb);
 
+        /// <summary>The player walks up to a person, to a word's distance. The ground is made ready round the walker as they go, and an
+        /// errand is dropped when it changes under them (on an open road it does as they are set down): then it is asked again, where they
+        /// stand (to 2026-12-22 the talk opened from where they were, once fifteen metres off). Ends where the way does.</summary>
+        private IEnumerator Up(Transform person, int era)
+        {
+            const float stand = 1.3f, near = 2.2f, most = 25f;
+            float Off() { var d = Walker.transform.position - person.position; d.y = 0f; return d.magnitude; }
+            var t0 = Time.time;
+            for (var idle = 0; idle < 6 && Time.time - t0 < most;)
+            {
+                var from = Off();
+                var away = Walker.transform.position - person.position; away.y = 0f;
+                var spot = person.position + (away.sqrMagnitude > 0.01f ? away.normalized : person.forward) * stand;
+                var goal = Walker.GoTo(spot) ? Walker.Goal : null;
+                while (Walker != null && person != null && era == _era && Walker.Goal != null && Time.time - t0 < most) yield return null;
+                if (Walker == null || person == null || era != _era) yield break;
+                // there, or as near as the way goes
+                if (Off() <= near) yield break;
+                if (goal is { } g) { g -= Walker.transform.position; g.y = 0f; if (g.magnitude < 0.6f) yield break; }
+                // (a little nearer is on the way: only a stand on one spot counts against it)
+                idle = from - Off() > 0.3f ? 0 : idle + 1;
+                yield return new WaitForSeconds(0.4f);
+                if (Walker == null || person == null || era != _era) yield break;
+            }
+            Debug.Log($"Walkabout: a word from {Off():0.0} m off: no way up to {person.name} (on the walkable ground {Walker.Agent.isOnNavMesh}, path {Walker.Agent.pathStatus})");
+        }
+
         private IEnumerator RespondingBody(Interactable who, string verb)
         {
             if (Walker == null || who == null) yield break;
@@ -1461,14 +1488,7 @@ namespace SecondFace.Game.Play
                 var hold = WorldOrigin.Hold("a word's approach (" + verb + ")", 30f);
                 try
                 {
-                    var away = Walker.transform.position - person.position;
-                    away.y = 0;
-                    var spot = person.position + (away.sqrMagnitude > 0.01f ? away.normalized : person.forward) * 1.3f;
-                    if (Walker.GoTo(spot))
-                    {
-                        var t0 = Time.time;
-                        while (Walker != null && Walker.Goal != null && Time.time - t0 < 10f) yield return null;
-                    }
+                    yield return Up(person, era);
                     if (Walker == null || person == null || era != _era) yield break;
                     yield return Face(person, Walker.transform.position);
                 }

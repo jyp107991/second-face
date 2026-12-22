@@ -47,11 +47,15 @@ namespace SecondFace.Game.World
         public static void Glow(bool on, Volume volume = null)
         {
             _glow = on;
-            if (volume == null)
-                foreach (var v in Object.FindObjectsByType<Volume>(FindObjectsSortMode.None))
-                    if (v.gameObject.name == VolumeName) { volume = v; break; }
-            if (volume == null || volume.sharedProfile == null || (on && !volume.HasInstantiatedProfile())) return;
-            if (volume.profile.TryGet<Bloom>(out var bloom)) bloom.active = on;
+            if (volume != null) { Set(volume); return; }
+            foreach (var v in Object.FindObjectsByType<Volume>(FindObjectsSortMode.None))
+                if (v.gameObject.name == VolumeName) Set(v);
+
+            void Set(Volume v)
+            {
+                if (v.sharedProfile == null || (on && !v.HasInstantiatedProfile())) return;
+                if (v.profile.TryGet<Bloom>(out var bloom)) bloom.active = on;
+            }
         }
     }
 }

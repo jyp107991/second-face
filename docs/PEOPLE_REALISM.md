@@ -414,7 +414,7 @@ the lashes as cards.
 GLES3 tier's renderer (the editor's, CI's and older phones') was made in code without post-process data: every capture since
 the tiers were split rendered ungraded, and so do GLES3 phones. Given the data, the editor's software GL driver crashed
 drawing the people's lineup with the look on (`ScreenshotTests.PeoplesLineup`, a segfault in the driver's draw call), so the
-renderer is left as it was and the gate studio renders linear HDR and grades on readback as the look does (`Studio.Grade`:
+renderer was left as it was (until 2026-12-22: it has the data now and the same lineup draws, BUILD_PLAN_V1's pitfalls) and the gate studio renders linear HDR and grades on readback as the look does (`Studio.Grade`:
 exposure, contrast in LogC, saturation, ACES). **Open**: GLES3 phones ungraded; to decide on a device. Compared by people (FairFace's mix of peoples is not ours; sunglasses left out of the real faces):
 
 | eyes / lips' a* | real women | ours | real men | ours |
