@@ -3104,7 +3104,7 @@ export const md_spire: MapDef = {
       },
       barks: [
         "Don't stand near the scaffold.",
-        "They open in R49. It says so.",
+        "The steps are shut. It says so.",
         "Keep to the left of the steps.",
         "I've got a slip. I've got two."
       ]

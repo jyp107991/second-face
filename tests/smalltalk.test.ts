@@ -14,7 +14,7 @@ import people from './smalltalk_people.json';
  */
 const PEOPLE = people as unknown as Record<string, [role: string, sex: string, age: number][]>;
 const TEST_MAPS = new Set(['bench_crowd']);
-const TO_WRITE = new Set(['md_bridgeward', 'md_crown', 'md_spire', 'md_spire_top', 'md_ring', 'hs_skirts', 'rc_fourways', 'rc_halt_w', 'rc_halt_e', 'rc_yard', 'ds_stilts', 'ds_rigs', 'md_docks', 'tm_pit', 'nw_sawtown', 'nw_landing', 'an_spindle', 'hc_terrace', 'hc_clinic', 'hc_board', 'hc_works']);
+const TO_WRITE = new Set(['hs_skirts', 'rc_fourways', 'rc_halt_w', 'rc_halt_e', 'rc_yard', 'ds_stilts', 'ds_rigs', 'md_docks', 'tm_pit', 'nw_sawtown', 'nw_landing', 'an_spindle', 'hc_terrace', 'hc_clinic', 'hc_board', 'hc_works']);
 const ENOUGH = 12;   // beyond this a place may say the same twice
 const places = Object.values(MAPS).filter((m) => m.extras?.length && !TEST_MAPS.has(m.id));
 const own = new Map(SMALLTALK_DIALOGUES.map((d) => [d.id, d]));
