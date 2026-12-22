@@ -6,7 +6,7 @@
 ground.png   512, tiles: R broad patches, G cracks, B stains, A grit (Shaders/Ground.shader: slabs, cracks, stains, wear)
 marks.png    1024, 4 x 4 cells in the order of Core DressKit.Mark: RGB shade (half grey: the mark's own tint), A shape
 plain, print, carton, net, grass, leaf   512: the slices of the dressing's surfaces no library texture gives
-             (DressBuild lays them with the library's in one array); neutral grey, half linear on average: the vertex
+             (PlaceBuilder.Dressing's DressSlices lays them with the library's in one array); neutral grey, half linear on average: the vertex
              colour tints them; net, grass and leaf are cut out by their alpha (grass, leaf: four plants, 2 x 2)
 Everything comes from the seeds below.
 """
