@@ -34,7 +34,7 @@ namespace SecondFace.Tests
     /// from the game camera (default and closest zoom), the conversation view and human height. Any measure past its
     /// limit fails the gate (S2).
     /// </summary>
-    public class HumanMotionGateTests
+    public partial class HumanMotionGateTests   // TEMP throw8 (m3feet 2026-12-22, branch wip/pick-throw8 only)
     {
         /// <summary>The quick set (every CI run): women and men, slim, broad and heavy, young and old, several peoples and
         /// trades' clothes; the last is made as the player's body.</summary>
@@ -295,6 +295,8 @@ namespace SecondFace.Tests
             // the pistol's aim on the long gun's captured stance: its legs; no stock at the cheek, so the head as standing (§2.1)
             "aim_pistol" => AimLegs.Concat(new[] { AimHead[0], L("H2", -Inf, 30f, -Inf, 45f), L("H3", -Inf, 10f, -Inf, 15f), F1, F4, C1, WG1, WG2 }).ToArray(),
             "crouch" => CrouchLimits.Concat(new[] { F1, F4, C1, WG1, WG2 }).ToArray(),
+            // TEMP pick3: the way up out of cover, read by the crouch's (the reader judges F1, F4, C1, WG1, WG2 and K1's top alone)
+            "cover_up" => CrouchLimits.Concat(new[] { F1, F4, C1, WG1, WG2 }).ToArray(),
             // a reload is a gesture with a weapon (§2.2)
             "reload" => new[] { C1, F1, F2, F4, L("H1", -25f, 15f, -30f, 20f), L("H2", -Inf, 30f, -Inf, 45f), L("S1", -Inf, 10f, -Inf, 10f), WG1 },
             // hands up raises the shoulders as a stretch does (§2.2's stretch)
@@ -321,6 +323,9 @@ namespace SecondFace.Tests
         private static readonly Lim[] ReadyLongFacing = { L("FY1", 14.7f, 39.2f, 14.7f, 39.3f), L("FY2", 7.8f, 41.1f, 7.3f, 41.1f) };
         private static readonly Lim[] StrikeFacing = { L("FY1", -69.5f, 47.6f, -87.2f, 109.5f), L("FY2", -64.4f, 50.4f, -80.3f, 99.0f) };
 
+        // TEMP throw8 (m3feet 2026-12-22, branch wip/pick-throw8 only): F4 and F2 listed, never judged, in every state of the fight whose limits have none (the share over 10 cm/s; F2 low and high)
+        private static IEnumerable<Lim> Listed(string state) => !state.StartsWith("combat:") ? Enumerable.Empty<Lim>()
+            : new[] { new Lim { M = "F4", Over = 10f }, new Lim { M = "F2" } }.Where(l => LimitsFor(state).All(x => x.M != l.M));
         internal static Lim[] LimitsFor(string state)
         {
             if (state.StartsWith("combat:"))
@@ -757,6 +762,7 @@ namespace SecondFace.Tests
             var cat = AssetDatabase.LoadAssetAtPath<RocketboxCatalog>("Assets/SecondFace/People/Rocketbox/RocketboxCatalog.asset");
             var assets = AssetDatabase.LoadAssetAtPath<WorldAssets>("Assets/SecondFace/World/WorldAssets.asset");
             if (cat == null || cat.People.Length == 0 || assets == null || assets.Locomotion == null) { Assert.Ignore("no Rocketbox catalogue or locomotion built"); yield break; }
+            if (Pick3 != null) assets = Pick3.Assets(assets);   // TEMP pick3: this tree's clips, facts and rule
             yield return BootTests.Clear();
             foreach (var c in Object.FindObjectsByType<Camera>(FindObjectsSortMode.None)) { c.enabled = false; c.tag = "Untagged"; }
             var root = new GameObject("motion gate");
@@ -846,6 +852,12 @@ namespace SecondFace.Tests
                 }
             }
 
+            if (Pick3 != null)   // TEMP pick3: the fight alone, with the crouch of every weapon and the way up
+            {
+                foreach (var s in people) { var tr = s.A.gameObject.AddComponent<Pick3Trace>(); tr.Tree = Pick3; tr.Probe = s.Probe; tr.A = s.A; }
+                yield return Fighting(people, root, runner, assets.Combat, false, (st, k) => Record(st, k), Stop, Place);
+                goto pick3Judged;
+            }
             // 0. the pace each gait plays at for this body at the game's speeds, and the cadence it gives (P1, P2)
             foreach (var s in people)
             {
@@ -1102,6 +1114,7 @@ namespace SecondFace.Tests
                 Object.Destroy(cam.gameObject);
             }
 
+            pick3Judged: ;   // TEMP pick3
             // the verdict
             var fails = failures ?? new List<string>();
             var table = new List<Dictionary<string, object>>();
@@ -1129,7 +1142,7 @@ namespace SecondFace.Tests
                 }
                 BuildCm.TryGetValue(s.Id, out var buildE);
                 foreach (var (state, measures) in s.Probe.Samples)
-                    foreach (var lim0 in LimitsFor(state))
+                    foreach (var lim0 in Pick3 != null ? LimitsFor(state).Concat(Listed(state)) : LimitsFor(state))   // TEMP throw8 (m3feet 2026-12-22, branch wip/pick-throw8 only)
                     {
                         // (standing, a man's A1 by his build: A1PerCm)
                         var lim = lim0;
@@ -1288,7 +1301,7 @@ namespace SecondFace.Tests
                 cam.enabled = false;
             }
 
-            foreach (var (item, arms) in new[] { ("w_carbine556", "rifle"), ("w_pistol9", "pistol"), ("w_machete", "melee"), ((string)null, "unarmed"), ("w_sledge", "club2") })
+            foreach (var (item, arms) in Pick3 is { Throws: true } ? System.Array.Empty<(string, string)>() : new[] { ("w_carbine556", "rifle"), ("w_pistol9", "pistol"), ("w_machete", "melee"), ((string)null, "unarmed"), ("w_sledge", "club2") })
             {
                 views.Clear();
                 foreach (var s in people) views.Add(CombatViews.ForBody(GateUnit(s.Id, item), s.Go.transform, runner, fx, set, Female(s.Id), theirs: false));
@@ -1335,11 +1348,13 @@ namespace SecondFace.Tests
                         // down into cover, the crouch held, and up
                         yield return Measure("combat:crouch:rifle", 3.5f, v => Then(() => v.OnStance("crouch"), 0.1f));
                         yield return Shot("crouch_rifle", 0);
+                        if (Pick3 != null) { record("combat:cover_up:rifle", MotionProbe.K.Stand); runner.StartCoroutine(Pick3Up(people, views, "combat:cover_up:rifle")); }   // TEMP pick3: read in place
                         foreach (var v in views) v?.OnStance("stand");
                         // (up through the rise, combat set v4.4, before the next order: as the game's next turn)
                         yield return Wait(0.5f);
                         for (var rise = 0f; rise < 5f && views.Any(v => v != null && v.Fighter.Current != null && v.Fighter.Current.StartsWith("cover_rise")); rise += Time.deltaTime) yield return null;
                         yield return Wait(0.7f);
+                        if (Pick3 != null) stop();   // TEMP pick3
                         yield return Measure("combat:throw:rifle", 0f, Throw);
                         yield return Measure("combat:hit:rifle", 2.5f, v => Then(() => v.OnHit(v.Body.position + ahead, "torso", "crit"), 0.1f));
                     }
@@ -1369,6 +1384,61 @@ namespace SecondFace.Tests
                 place(Vector3.zero, 0f);
                 yield return Wait(0.5f);
             }
+            // the throw with every weapon, TEMP throw8 (m3feet 2026-12-22, branch wip/pick-throw8 only). The long gun's first is the gate's own, order and all: the throw, then the crit's
+            // stagger; every other is read to the throw's end, each person's stance after it under that stance's own limits for 2.5 s
+            IEnumerator ThrowOut(AnimatedUnitView v, string after)
+            {
+                var arc = new List<Vector3>();
+                PlaceholderUnitView.ArcPoints(v.Body.position + Vector3.up * 1.5f, v.Body.position + ahead, arc);
+                bool over = false, seen = false; var left = -1f;
+                IEnumerator Whole() { yield return v.OnThrow(arc, "w_frag"); over = true; }
+                runner.StartCoroutine(Whole());
+                for (var t = 0f; t < 16f && (left < 0f || !over || Time.time < left + 2.5f - 1e-4f); t += Time.deltaTime)
+                {
+                    var on = v.Fighter.Current == "throw"; seen |= on;
+                    if (seen && !on && left < 0f) { left = Time.time; people[views.IndexOf(v)].Probe.State = after; }
+                    yield return null;
+                }
+                Assert.That(left, Is.GreaterThanOrEqualTo(0f), people[views.IndexOf(v)].Id + ": the throw state never ended");
+                people[views.IndexOf(v)].Probe.Kind = null;
+            }
+            if (Pick3 is { Throws: true })
+                foreach (var (item, arms) in Throw8Visits)
+                {
+                    var still = $"combat:{(arms is "unarmed" or "melee" ? "guard" : "ready")}:{arms}";
+                    views.Clear();
+                    foreach (var s in people) views.Add(CombatViews.ForBody(GateUnit(s.Id, item), s.Go.transform, runner, fx, set, Female(s.Id), theirs: false));
+                    yield return Wait(1.2f);
+                    yield return Measure(still, 2.5f, null);
+                    if (arms == "rifle")
+                    {
+                        yield return Measure("combat:throw:rifle", 0f, Throw);
+                        yield return Measure("combat:hit:rifle", 2.5f, v => Then(() => v.OnHit(v.Body.position + ahead, "torso", "crit"), 0.1f));
+                        yield return Wait(2f);
+                    }
+                    var name = arms == "rifle" ? "combat:throw:rifle_2" : $"combat:throw:{arms}";
+                    yield return Measure(name, 0f, v => ThrowOut(v, still + "_thrown"), per: k => people[k].Probe.State);
+                    foreach (var v in views) v?.OnEnd();
+                    yield return Wait(1.5f);
+                    place(Vector3.zero, 0f);
+                    yield return Wait(0.5f);
+                }
+            if (Pick3 is { Throws: false })   // TEMP pick3: after everything the gate plays, so nothing it judges is moved: cover with every other weapon
+                foreach (var (item, arms) in Pick3Visits)
+                {
+                    views.Clear();
+                    foreach (var s in people) views.Add(CombatViews.ForBody(GateUnit(s.Id, item), s.Go.transform, runner, fx, set, Female(s.Id), theirs: false));
+                    yield return Wait(1.2f);
+                    yield return Measure($"combat:crouch:{arms}", 3.5f, v => Then(() => v.OnStance("crouch"), 0.1f));
+                    record($"combat:cover_up:{arms}", MotionProbe.K.Stand);
+                    foreach (var v in views) v?.OnStance("stand");
+                    yield return Pick3Up(people, views, $"combat:cover_up:{arms}");
+                    stop();
+                    foreach (var v in views) v?.OnEnd();
+                    yield return Wait(1.5f);
+                    place(Vector3.zero, 0f);
+                    yield return Wait(0.5f);
+                }
             if (cam != null) Object.Destroy(cam.gameObject);
             foreach (var s in people) s.Probe.FaceTarget = null;
         }
