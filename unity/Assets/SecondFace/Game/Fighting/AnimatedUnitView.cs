@@ -742,6 +742,8 @@ namespace SecondFace.Game.Fighting
             yield return Fighter.Until("throw", release, Mathf.Max(2.5f, Secs(toRelease) + 1f));
             var t = Fighter.Release();
             var flight = Mathf.Max(0.15f, Secs(0.65f));
+            // (the gun's travel) from its sling to the palm, in it as the throw ends
+            if (inHand && Fighter.Held.Arms != Arms.Thrown) { var over = Mathf.Min(flight, Secs(0.55f)); Fighter.BringRound(flight - over, over); }
             if (t != null) yield return Fly(t, arc, flight);
             else yield return _fx.Arc(arc, flight);
             Fighter.EndThrow(inHand && Fighter.Held.Arms != Arms.Thrown);

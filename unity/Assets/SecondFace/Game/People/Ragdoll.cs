@@ -38,6 +38,7 @@ namespace SecondFace.Game.People
         private readonly List<Part> _parts = new();
         private bool _built;
         private readonly List<(Transform t, Vector3 p, Quaternion r)> _snapshot = new();
+        private static readonly HashSet<Transform> _mapped = new();   // (StandUp)
         private float _blendT = -1f;
         private static readonly RaycastHit[] StandHits = new RaycastHit[32];   // (StandUp)
 
@@ -108,7 +109,12 @@ namespace SecondFace.Game.People
             var forward = Vector3.ProjectOnPlane(hips.forward, Vector3.up);
             if (forward.sqrMagnitude < 1e-4f) forward = Vector3.ProjectOnPlane(-hips.up, Vector3.up);
             _snapshot.Clear();
-            foreach (var t in hips.GetComponentsInChildren<Transform>()) _snapshot.Add((t, t.position, t.rotation));
+            // (only the bones the avatar maps: the Animator writes those every frame. A bone it does not write, the face's, kept last frame's
+            // correction and was corrected again, and stayed centimetres off its head for good, 2026-12-22. Physics never moved it against its
+            // parent, so there is nothing to blend)
+            _mapped.Clear();
+            for (var b = HumanBodyBones.Hips; b < HumanBodyBones.LastBone; b++) if (_animator.GetBoneTransform(b) is { } m) _mapped.Add(m);
+            foreach (var t in hips.GetComponentsInChildren<Transform>()) if (_mapped.Contains(t)) _snapshot.Add((t, t.position, t.rotation));
             foreach (var p in _parts) { p.Body.isKinematic = true; p.Body.interpolation = RigidbodyInterpolation.None; p.Collider.enabled = false; }   // (Build) at rest it writes nothing
             transform.SetPositionAndRotation(at, Quaternion.LookRotation(forward.normalized, Vector3.up));
             _animator.enabled = true;
