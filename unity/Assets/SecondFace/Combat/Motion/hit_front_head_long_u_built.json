@@ -1,0 +1,392 @@
+{
+ "name": "hit_front_head_long_u_built",
+ "src": "CMU 79_96",
+ "loop": false,
+ "speed": 0.0,
+ "root": false,
+ "hip": 0.9883,
+ "fps": 30,
+ "frames": 28,
+ "src_fps": 60,
+ "sex": "u",
+ "sex_source": "not recorded (CMU records sex only in a subject title)",
+ "set": "both",
+ "licence": "CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu): free for all uses, may not be resold as data",
+ "source": "http://mocap.cs.cmu.edu/search.php?subjectnumber=79 (trial 79_96)",
+ "state": "S10",
+ "gate": "hit",
+ "kind": "hit from the front, head, a long gun in hand (the set's built flinch layered on the long gun's own ready stance)",
+ "weapon": "long",
+ "two_hands": false,
+ "source_kind": "built",
+ "authoring": "built on capture CMU 79_96 (hit layer; feet planted)",
+ "evidence": [
+  "R19",
+  "R20",
+  "R21",
+  "R22",
+  "B11",
+  "B12",
+  "src B1 (XCOM 2 HurtFront/Back/Left/Right)"
+ ],
+ "range": [
+  0.05,
+  1.6
+ ],
+ "facing": "mean",
+ "travel_m": [
+  -0.0,
+  -0.001
+ ],
+ "root_note": "in place",
+ "closed": false,
+ "inbetween": {
+  "LeftHipJoint": {
+   "rest_lcl_quat": [
+    0.3706283,
+    0.3822406,
+    -0.0,
+    -0.8464791
+   ],
+   "kept": "under the root, never turned: at its rest in the bind and the take"
+  },
+  "RightHipJoint": {
+   "rest_lcl_quat": [
+    0.3614368,
+    0.3992339,
+    0.0,
+    0.8426006
+   ],
+   "kept": "under the root, never turned: at its rest in the bind and the take"
+  },
+  "Neck2": {
+   "rest_lcl_quat": [
+    0.9911064,
+    -0.1314605,
+    0.0001941,
+    -0.0206453
+   ],
+   "mode": "rest",
+   "into": [
+    "Neck",
+    "Head"
+   ],
+   "parent_swung_max_deg": 11.94,
+   "child_joint_moved_max_mm": 1.26
+  },
+  "LeftWristTwist": {
+   "rest_lcl_quat": [
+    1.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "mode": "straight",
+   "into": [
+    "LeftLowerArm",
+    "LeftHand"
+   ],
+   "parent_swung_max_deg": 0.0,
+   "child_joint_moved_max_mm": 0.0
+  },
+  "RightWristTwist": {
+   "rest_lcl_quat": [
+    1.0,
+    0.0,
+    0.0,
+    -0.0
+   ],
+   "mode": "straight",
+   "into": [
+    "RightLowerArm",
+    "RightHand"
+   ],
+   "parent_swung_max_deg": 0.0,
+   "child_joint_moved_max_mm": 0.0
+  }
+ },
+ "resolved": false,
+ "floor_shift_m": 0.0,
+ "mirrored": false,
+ "events": {
+  "impact": [
+   0
+  ],
+  "recovered": [
+   19
+  ]
+ },
+ "events_kind": "hit",
+ "timing": {
+  "what": "impact->onset of the struck part",
+  "lo": 0.0,
+  "hi": 0.1,
+  "src": "R21/R22: startle-driven neck activity within ~0.1 s, the startle reflex within 120 ms",
+  "ref": "hit_onset"
+ },
+ "humanoid": {
+  "mapping": {
+   "Hips": "Hips",
+   "Spine": "Spine",
+   "Chest": "Chest",
+   "UpperChest": "UpperChest",
+   "Neck": "Neck",
+   "Head": "Head",
+   "LeftShoulder": "LeftShoulder",
+   "LeftUpperArm": "LeftUpperArm",
+   "LeftLowerArm": "LeftLowerArm",
+   "LeftHand": "LeftHand",
+   "LeftUpperLeg": "LeftUpperLeg",
+   "LeftLowerLeg": "LeftLowerLeg",
+   "LeftFoot": "LeftFoot",
+   "LeftToes": "LeftToes",
+   "RightShoulder": "RightShoulder",
+   "RightUpperArm": "RightUpperArm",
+   "RightLowerArm": "RightLowerArm",
+   "RightHand": "RightHand",
+   "RightUpperLeg": "RightUpperLeg",
+   "RightLowerLeg": "RightLowerLeg",
+   "RightFoot": "RightFoot",
+   "RightToes": "RightToes"
+  },
+  "inbetween": [
+   "LeftHipJoint",
+   "LeftWristTwist",
+   "Neck2",
+   "RightHipJoint",
+   "RightWristTwist"
+  ],
+  "rule": "explicit: each Humanoid bone is the bone of its own name (LeftHand/RightHand are the hands); every other bone is in-between (the wrist twist bones, Neck2, the hip joints, 100STYLE's Chest3), held at its rest under convention D (docs/MOTION_ROOT_CAUSE.md \u00a77, motion v6.1)"
+ },
+ "replaces": [],
+ "stature_est_m": 1.666,
+ "root_basis": "take",
+ "chain": "long_u",
+ "frame": {
+  "yaw_deg": 176.968,
+  "origin_m": [
+   -0.0264,
+   0.3189
+  ],
+  "ref": "rifle_ready_u_built",
+  "note": "origin: rifle_ready_u_built's first-key centre of mass; +Z: rifle_aim_cmu's gun line",
+  "front": {
+   "by": "gun line",
+   "clip": "rifle_aim_cmu"
+  }
+ },
+ "layer_hit": {
+  "zone": "head",
+  "dir": "front",
+  "push_unity": [
+   0.0,
+   -0.0,
+   -1.0
+  ],
+  "head": 20.0,
+  "neck": 8.0,
+  "chest": 5.0,
+  "spine": 2.0,
+  "yaw": 0.0,
+  "t_on": 0.05,
+  "t_pk": 0.13,
+  "t_end": 0.62
+ },
+ "plant_record": {
+  "stances": {
+   "Left": [
+    [
+     0,
+     27
+    ]
+   ],
+   "Right": [
+    [
+     0,
+     27
+    ]
+   ]
+  },
+  "held_keys": 56,
+  "max_shift_cm": 0.03,
+  "out_of_reach_keys": 0,
+  "foot_pitched_keys": 0,
+  "foot_pitched_max_deg": 0.0,
+  "pivots": {
+   "Left": {
+    "0-27": {
+     "u": 0.8,
+     "reach_cm": 0.02
+    }
+   },
+   "Right": {
+    "0-27": {
+     "u": 1.0,
+     "reach_cm": 0.03
+    }
+   }
+  },
+  "second_pass": {
+   "stances": {
+    "Left": [
+     [
+      0,
+      27
+     ]
+    ],
+    "Right": [
+     [
+      0,
+      27
+     ]
+    ]
+   },
+   "held_keys": 56,
+   "max_shift_cm": 0.0,
+   "out_of_reach_keys": 0,
+   "foot_pitched_keys": 0,
+   "foot_pitched_max_deg": 0.0,
+   "pivots": {
+    "Left": {
+     "0-27": {
+      "u": 0.8,
+      "reach_cm": 0.0,
+      "from_capture": true
+     }
+    },
+    "Right": {
+     "0-27": {
+      "u": 1.0,
+      "reach_cm": 0.0,
+      "from_capture": true
+     }
+    }
+   }
+  },
+  "third_pass": {
+   "stances": {
+    "Left": [
+     [
+      0,
+      27
+     ]
+    ],
+    "Right": [
+     [
+      0,
+      27
+     ]
+    ]
+   },
+   "held_keys": 56,
+   "max_shift_cm": 0.0,
+   "out_of_reach_keys": 0,
+   "foot_pitched_keys": 0,
+   "foot_pitched_max_deg": 0.0,
+   "pivots": {
+    "Left": {
+     "0-27": {
+      "u": 0.8,
+      "reach_cm": 0.0,
+      "from_capture": true
+     }
+    },
+    "Right": {
+     "0-27": {
+      "u": 1.0,
+      "reach_cm": 0.0,
+      "from_capture": true
+     }
+    }
+   }
+  }
+ },
+ "collar": {
+  "db": "cmu",
+  "set": "both",
+  "R": [
+   -13.1,
+   -1.65
+  ],
+  "mirrored": false,
+  "flags": {
+   "L0": true,
+   "anchor": true,
+   "rhythm": true
+  },
+  "subject": "CMU 79",
+  "take": null,
+  "S": {
+   "Left": [
+    0.0,
+    0.0
+   ],
+   "Right": [
+    0.0,
+    0.0
+   ]
+  },
+  "note": "no girdle channel: S = 0 after L0",
+  "l0": {
+   "L": {
+    "before_deg": 23.658,
+    "turned_deg": 8.658
+   },
+   "R": {
+    "before_deg": 26.446,
+    "turned_deg": 11.446
+   }
+  },
+  "rhythm": {
+   "k_deg_per_deg": 0.057143,
+   "ht0_deg": 15.0,
+   "source": "Ludewig et al. 2009, JBJS Am 91(2):378-389"
+  },
+  "offset": {
+   "Left": [
+    -13.1,
+    -1.65
+   ],
+   "Right": [
+    -13.1,
+    -1.65
+   ]
+  },
+  "anchor_applied": true,
+  "rhythm_g": {
+   "Left": {
+    "p50": 0.0,
+    "p98": 0.0
+   },
+   "Right": {
+    "p50": 0.35,
+    "p98": 0.356
+   }
+  },
+  "rhythm_final_hand_shift_cm": {
+   "Left": {
+    "p50": 0.0,
+    "p98": 0.0
+   },
+   "Right": {
+    "p50": 0.0,
+    "p98": 0.0
+   }
+  }
+ },
+ "head_rebase": {
+  "applied": true,
+  "source": "BASE",
+  "rests": [
+   "79_96 0.0-1.5 s"
+  ],
+  "how": "the calibration's own window (combat_states.BASE)",
+  "offset_on_chest_deg": {
+   "pitch": -22.58,
+   "yaw": -7.27,
+   "roll": 4.62
+  },
+  "rule": "Head' = Head B^T, B the head on the UpperChest over the rest(s) (SVD mean), as combat_states.per_frame"
+ },
+ "stance_width": {"schema": "b107.stance.v1", "source": "own-actor dump of the built FBX (m2rifle pick3) (own-actor dump sha256 5535f0174e6cae05cdaa47151601f3910a293264a6ab26b83fbbf53281268642); weight: own hipsN, B79 (1) band", "humanScale_own": 0.995958328, "tn": [0.0, 0.037037, 0.0740741, 0.1111111, 0.1481481, 0.1851852, 0.2222222, 0.2592593, 0.2962963, 0.3333333, 0.3703704, 0.4074074, 0.4444444, 0.4814815, 0.5185185, 0.5555556, 0.5925926, 0.6296296, 0.6666667, 0.7037037, 0.7407407, 0.7777778, 0.8148148, 0.8518519, 0.8888889, 0.9259259, 0.962963, 1.0], "wL": [0.1752575, 0.1753154, 0.1752096, 0.1750858, 0.1752009, 0.1751609, 0.1751955, 0.1751464, 0.1749864, 0.1749139, 0.1748833, 0.1750335, 0.1748978, 0.1747809, 0.1747502, 0.174703, 0.1748639, 0.1748704, 0.174846, 0.1747966, 0.1748447, 0.1748843, 0.1748739, 0.174862, 0.1748166, 0.1749029, 0.1749316, 0.1748274], "wR": [-0.1876677, -0.1876731, -0.1878642, -0.1879172, -0.1877918, -0.1878646, -0.1878607, -0.1878696, -0.1879942, -0.1878544, -0.1879113, -0.1879865, -0.1879335, -0.1881232, -0.1882034, -0.1882378, -0.1880791, -0.1881137, -0.1881285, -0.1882128, -0.1881455, -0.1881738, -0.1881815, -0.1881242, -0.1882013, -0.1880562, -0.1880502, -0.1881373], "w": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]}
+}
