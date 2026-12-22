@@ -1,4 +1,4 @@
-import { F, place } from './lib';
+import { F, NOT, place } from './lib';
 
 /** The Ashlands: Spindle, on the edge of the glass. */
 
@@ -26,10 +26,10 @@ export const SPINDLE = place('an_spindle', {
       asks: [
         [`Does Hester mind?`, `"She weighs, and she ticks. She said to me, 'If you go down out there, then what am I to put?' And I said, 'You put Harold.' She thought about it. She said, 'I'd know.' She's never said it to anybody else. I had to go and stand behind the truck for a bit."`],
         [`Is it dangerous, the edge?`, `"It's boots, mostly. It'll go through a sole like it was cheese. I do mine out of tyre. You stay up this side of the pylon, and you'll have a bit of wire and a cut thumb. It's when a fellow says, 'I'll just go as far as that *shine*.' There's always another shine. They do it on purpose."`],
-        [`Who are you, really?`, `He leans over, and he puts a hand up, and he says it in your ear. It's a very ordinary name. He sits back, and looks out at the glass, and waits. Nothing happens. "There you are," he says, rather shaken. "You've got to look *after* that, now."`],
+        { if: NOT(DOWN), q: `Who are you, really?`, a: `He leans over, and he puts a hand up, and he says it in your ear. It's a very ordinary name. He sits back, and looks out at the glass, and waits. Nothing happens. "There you are," he says, rather shaken. "You've got to look *after* that, now."` },
       ],
       bye: [`Goodbye, Harold.`, `I'll look after it.`],
-      when: [{ if: DOWN, text: `"I've put it *up*," says the picker by the fire. It's on the board, in very small letters. "There's nothing in the sky now. I thought, 'Go on, then.' It's three letters. It took me an hour." He wipes his thumb on his knee. "I went out as me," he says. "I was sick as a dog the whole way. I found a *spoon*."` }],
+      when: [{ if: DOWN, text: `"I've put it *up*," says the picker by the fire. It's on the board, in very small letters. "There's nothing in the sky now. I thought, 'Go on, then.' It's three letters. It took me an hour." He wipes his thumb on his knee. "I went out as me," he says. "I was sick as a dog the whole way. I found a *spoon*."`, then: `"They shouted for me," he says, "right across the yard. My *name*. It was only that I'd left the gate." He's still a bit white. "I'd turned round before I'd thought. And nothing got me. It was Hester. So I went and shut the gate."`, after: `He looks over at the board. "It's still up," he says. "It's a bit crooked. I'm leaving it. What is it?"` }],
     },
     { // a man of twenty-six, in the yard, who grinds spectacles out of the glass
       open: `"Can you see that?" says the man in the yard. He's got a sort of spectacles made of wire, and he's put them on your face. The yard swims, and then there's a crack in the wall, as clear as a word. "It's the *glass*. It takes their eyes, after ten years or so. So I thought that it could give them back."`,
@@ -48,11 +48,11 @@ export const SPINDLE = place('an_spindle', {
       back: `"I did 'moss'," she says, "and 'toad'. And I did 'sun', off Sunniva. I'm only short of about *half*."`,
       asks: [
         [`Who were they?`, `"They went to Kelso. It was in the spring. It was Matei who'd used to tell me what it said. I'd say, 'What's that one?' and he'd say, 'That's Harold.'" She goes over the M again, on the slate. "He does them with a sort of a tail," she says. "I've kept that. I thought that somebody ought to go on *doing* it like that."`],
-        [`Couldn't somebody teach you the rest?`, `"There's Parveen. She knows all of them, she won't say how. She can't hold the chalk. I asked her what comes after D. I'd only asked. She got up and went out." She picks at the slate. "She came back, though," she says. "She said, '*E*.' And she went out again."`],
-        [`What do you want to write?`, `"It's my name. It's only got the two in it, and I haven't got either one." She looks up at the board, all the way to the top, as if there might be something there she'd missed. "I'd have to wait for somebody with a J," she says; and you see her hear it. "I don't mean..." she says. "I can *wait*."`],
+        { if: NOT(F('an_register', 'school')), q: `Couldn't somebody teach you the rest?`, a: `"There's Parveen. She knows all of them, she won't say how. She can't hold the chalk. I asked her what comes after D. I'd only asked. She got up and went out." She picks at the slate. "She came back, though," she says. "She said, '*E*.' And she went out again."` },
+        { if: NOT(F('an_register', 'school')), q: `What do you want to write?`, a: `"It's my name. It's only got the two in it, and I haven't got either one." She looks up at the board, all the way to the top, as if there might be something there she'd missed. "I'd have to wait for somebody with a J," she says; and you see her hear it. "I don't mean..." she says. "I can *wait*."` },
       ],
       bye: [`(Take the nail. Write a J. And an I.)`, `Keep the tail on the M.`],
-      when: [{ if: F('an_register', 'school'), text: `"J," says the girl at the board, and she writes it, as high as she can reach. "*I*." She stands back from it. "It's not to go out with," she says quickly. "It's only so that it's *there*. Miss said to go and put it where I could see it." She looks at it, sideways. "I've put a tail on," she says.` }],
+      when: [{ if: F('an_register', 'school'), text: `"J," says the girl at the board, and she writes it, as high as she can reach. "*I*." She stands back from it. "It's not to go out with," she says quickly. "It's only so that it's *there*. Miss said to go and put it where I could see it." She looks at it, sideways. "I've put a tail on," she says.`, then: `"I've got one with a J in it," she says. "It's 'jam'." She shows you the slate, both sides of it, and there isn't any slate left. "Miss says to do ten. I've done *forty*. I've done it on the truck."`, after: `She turns the slate round. It says JI, eleven times, and there's a tail on every one. "I'm *practising*," she says. "What?"` }],
     },
   ],
   labourer: [
@@ -62,11 +62,11 @@ export const SPINDLE = place('an_spindle', {
       back: `"I nodded off," he says. "I dreamed that I was at the seaside. I woke up, and I said, 'Somebody's got to *do* all that.'"`,
       asks: [
         [`What did you do before the still?`, `"I was a picker. I was good. I'd a partner. And I came in one night, and she'd gone back for her gloves." He gives the fire a poke. "I found that I didn't care to go out again," he says. "But I'd got to do something that'd still be there in the *morning*. It drips. You'd be surprised. It's a great deal of company."`],
-        [`Can the pump not be mended?`, `"It wants an army board, that's what Hester says. There's some in the old engines, there's some out under that. It'd put me out of work." He watches the pipe. "I'd be *glad*," he says. "I think that I'd be glad. I've not looked at it straight on."`],
+        { if: NOT(F('an_well_clean')), q: `Can the pump not be mended?`, a: `"It wants an army board, that's what Hester says. There's some in the old engines, there's some out under that. It'd put me out of work." He watches the pipe. "I'd be *glad*," he says. "I think that I'd be glad. I've not looked at it straight on."` },
         [`What does it taste of?`, `"It doesn't. That's what I'm proud of! I've people come here from Dry Wells, and they have a cup, and they make a face. They say, 'It's got no *taste*.' I say, 'No. I took it out.'" He holds one up to the light, for you to have a look through. "You can have that," he says. "That's an *afternoon*."`],
       ],
       bye: [`(Drink the afternoon. Slowly.)`, `Three thousand nine hundred and ninety-nine.`],
-      when: [{ if: F('an_well_clean'), text: `The old man's sitting by the well with his hands hanging down. The still's cold. There's a child at the pump, and it's coming out clear. "I don't know what to *do* with myself," he says. "I got up at four. There was nothing to light." He has a sip of it. "It's very good," he says. "It's a bit like *mine*."` }],
+      when: [{ if: F('an_well_clean'), text: `The old man's sitting by the well with his hands hanging down. The still's cold. There's a child at the pump, and it's coming out clear. "I don't know what to *do* with myself," he says. "I got up at four. There was nothing to light." He has a sip of it. "It's very good," he says. "It's a bit like *mine*."`, then: `"I've been sitting here since breakfast, being *retired*," he says. He keeps looking round for the drip. "They come by, and they have a cup of it, and they say, 'It's not as good as yours.'" He has a think about that. "It's very kind of them," he says. "It's better."`, after: `He cocks his head for the drip, and there isn't one. "It's very quiet, being finished," he says. "Go on. I've got till Thursday, and then I've got *Friday*."` }],
     },
   ],
   settler: [

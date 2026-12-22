@@ -63,7 +63,7 @@ export const OVERPASS = place('overpass', {
         [`What'll you do when you're old?`, `"I'm forty-nine." He waves an arm at the piers, the smoke, the underside of the road. "This is it. This is me with my feet up."`],
       ],
       bye: [`I like this coat.`, `I'll look out for a better one.`],
-      when: [{ if: FOUGHT, text: `"Some of ours went up to Shale for the water, and you were stood on the other side of it. I used to drink with two of them." He has not raised his voice. "I'm not going to do anything. I'd just like you to know that I thought about it."` }],
+      when: [{ if: FOUGHT, text: `"Some of ours went up to Shale for the water, and you were stood on the other side of it. I used to drink with two of them." He has not raised his voice. "I'm not going to do anything. I'd just like you to know that I thought about it."`, then: `"Sit where I can see you," he says. He has left a place empty on either side of him. "That's not for you. That's where they'd be." He looks at your coat, from habit, and gives it up.` }],
     },
   ],
 });
@@ -150,12 +150,12 @@ export const WINDPUMPS = place('windpumps', {
       after: `It's a bearing. He has decided that you may see it. "Go on, ask. I've got all of them to do before the sun gets round."`,
       back: `"You again. I've had another two since," he says, and he opens a rag to show you, as proud as a hen. "Listen to that spin. Nobody's listened to that for sixty years."`,
       asks: [
-        [`What are you taking?`, `"Bearings. Marit's had the copper, and she'll tell you so herself, from the top of something. She doesn't want anything that's round. The Wheel gives me two Tolls for a good one."`],
+        { if: NOT(F('wp_pumps_freed')), q: `What are you taking?`, a: `"Bearings. Marit's had the copper, and she'll tell you so herself, from the top of something. She doesn't want anything that's round. The Wheel gives me two Tolls for a good one."` },
         [`Whose were they, these pumps?`, `"Farmers'. They went to bed one night with six pumps, and in the morning they'd none, and so they walked off and started Shale. That's sixty years back. There's a hare that comes to this trough every evening and looks in it."`],
         [`Where do you sleep out here?`, `"Under number two. I wouldn't go under number four; it leans. It's leaned ever since I've been coming. But I've never known it to lean back."`],
       ],
       bye: [`It isn't mine.`, `I'll keep out from under number four.`],
-      when: [{ if: F('wp_pumps_freed'), text: `"They were going round!" He is standing well back, with his hat held on. "All six, all at once. I was up there with a spanner in it. I've come down. I want you to see that I've come down."` }],
+      when: [{ if: F('wp_pumps_freed'), text: `"They were going round!" He is standing well back, with his hat held on. "All six, all at once. I was up there with a spanner in it. I've come down. I want you to see that I've come down."`, then: `"I'm living off string," he tells you. "You can't take a bearing out of a thing that's going round. I tried it. I've still got the thumb." He watches them. "It does make a lovely noise, though, when they've all of them got one *in*."`, after: `He has his head on one side, listening to the pumps. "Number four wants grease," he says. "Not that I'd know. Go on, ask."` }],
     },
   ],
   labourer: [
