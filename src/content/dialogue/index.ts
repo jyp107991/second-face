@@ -3,6 +3,7 @@ import { d_dev_guide } from './dev';
 import { ranked } from './ranks';
 import { laidOver } from './side_lib';
 import { LINE_LAYS, LINE_SIDE_DIALOGUES } from './side_line';
+import { SHORE_LAYS, SHORE_SIDE_DIALOGUES } from './side_shore';
 import { WET_LAYS, WET_SIDE_DIALOGUES } from './side_wet';
 import { d_sh_ada, d_sh_calla, d_sh_dov, d_sh_hollis, d_sh_issa, d_sh_jonah, d_sh_mags, d_sh_nell, d_sh_pardo, d_sh_pike, d_sh_pumps, d_sh_room, d_sh_ruth, d_sh_tracks, d_sh_yusra } from './shale';
 import { d_rd_brindle, d_rd_cage, d_rd_chest, d_rd_gate, d_rd_jack, d_rd_kessler, d_rd_perpetua, d_rd_table, d_rd_tank, d_rd_teo, d_rd_vasha, d_rd_wren } from './overpass';
@@ -108,5 +109,5 @@ export const DIALOGUES: Record<string, DialogueDef> = ranked(laidOver(Object.fro
   ...A3_VAULT_DIALOGUES,
   ...A3_END_DIALOGUES,
   ...HC_TERRACE_DIALOGUES, ...HC_CLINIC_DIALOGUES, ...HC_BOARD_DIALOGUES,
-  ...WET_SIDE_DIALOGUES, ...LINE_SIDE_DIALOGUES,
-].map((d) => [d.id, d])), [...WET_LAYS, ...LINE_LAYS]));
+  ...WET_SIDE_DIALOGUES, ...LINE_SIDE_DIALOGUES, ...SHORE_SIDE_DIALOGUES,
+].map((d) => [d.id, d])), [...WET_LAYS, ...LINE_LAYS, ...SHORE_LAYS]));

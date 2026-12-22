@@ -141,5 +141,70 @@ export const q_rc_ballast: QuestDef = {
   },
 };
 
-export const SIDE_QUESTS: QuestDef[] = [q_nw_houses, q_nw_inquest, q_rc_shares, q_rc_ballast];
+// ---------------------------------------------------------------- the Drowned Shore
+
+export const q_ds_bell: QuestDef = {
+  id: 'q_ds_bell', title: 'Port Ellery\'s Bell', act: 'a2', start: 'down', xp: 240,
+  routes: [
+    { id: 'tide', kind: 'survival', label: 'Rope every boat on the Stilts to it at low water, and let the moon lift it' },
+    { id: 'drums', kind: 'tech', label: 'Blow it up on forty of Hum\'s drums, with Hum\'s own air' },
+    { id: 'barge', kind: 'barter', label: 'Hire the salvage barge', requires: { item: 'tolls', count: 180 } },
+  ],
+  stages: {
+    down: {
+      journal: 'Mele Tui, who runs the tide boat, wants the bell of drowned Port Ellery raised and hung on the Jesty, where the swell would ring it. It is three tons, sitting upright in the mud of the high street. She says it is for the fog. She was very particular that I should say it was for the fog.',
+      objectives: [
+        { id: 'seen', text: 'Ask somebody who has been down to it: Ade, at the dive stage', done: K('sq_bell_seen') },
+        { id: 'way', text: 'Find something that will lift three tons: the Stilts\' boats (Oona), Hum\'s air (Leila, on the Rigs), or 180 Tolls', done: ANY(K('sq_bell_boats'), K('sq_bell_drums'), F('sq_bell_up')) },
+        { id: 'lift', text: 'Tell Mele', done: F('sq_bell_up') },
+      ],
+      next: [...ends('ds_bell', 'kept', 'two', 'book'), { if: F('sq_bell_up'), stage: 'up' }],
+    },
+    up: {
+      journal: 'The bell is on the Jesty. Mele took the boat out in the fog and threaded it home between the posts by ear, without touching one. Then she stood up under four good lamps and missed the jetty by a foot.',
+      objectives: [
+        { id: 'girl', text: 'Ask Corrie how long she has been calling the marks', done: K('sq_corrie_told'), optional: true },
+        { id: 'end', text: 'Decide what is said about Mele\'s eyes, and to whom', done: F('ds_bell') },
+      ],
+      next: ends('ds_bell', 'kept', 'two', 'book'),
+    },
+    kept: { journal: 'I said nothing to anyone. She has promised to tell the Book the day she hits something.', end: 'done' },
+    two: { journal: 'Corrie steers in clear weather and Mele in fog. It turned out each of them had known for two years, and neither had said. Oona changed page seven by a word.', end: 'done' },
+    book: { journal: 'I told Oona. It was page seven, and it was fair, and Mele said so herself. She has a cushion on the boat for life. She does not say much to me.', end: 'done' },
+  },
+};
+
+export const q_ds_ear: QuestDef = {
+  id: 'q_ds_ear', title: 'Goodnight, Tray Nine', act: 'a2', start: 'asked', xp: 250,
+  routes: [
+    { id: 'dark', kind: 'medicine', label: 'Have both halves of the ear cut, and let her hear only what is near her' },
+    { id: 'turned', kind: 'tech', label: 'Cut the half that talks, and leave her listening' },
+    { id: 'returned', kind: 'barter', label: 'Send the ear back to the Concern for its price' },
+  ],
+  stages: {
+    asked: {
+      journal: 'Ondine Weir, who is twelve and lives in the lamp room on the Rigs, has a thing behind her ear that lets her hear. Twice a day it also reads her a list: a hundred and sixty-four names, on trays, fit and unfit. She says goodnight to them. Nineteen days ago one of them, Finch, A., tray nine, eleven years old, was not between Fenn and Flood. She wants to know where he has gone.',
+      objectives: [
+        { id: 'where', text: 'Find where the names are read out. Leila, at the turbines, knows what the ear is', done: ANY(K('sq_ear_sends'), K('sq_ear_skirts')), optional: true },
+        { id: 'finch', text: 'Ask about Finch of tray nine at Two-Twelve, in the Skirts: everybody drinks at the Lampblack', done: K('sq_finch_found') },
+        { id: 'tell', text: 'Tell Ondine', done: F('sq_finch_told') },
+      ],
+      next: [...ends('ds_ear', 'dark', 'turned', 'returned'), { if: F('ds_hamid', 'left'), stage: 'gone' }, { if: F('sq_finch_told'), stage: 'halves' }],
+    },
+    halves: {
+      journal: 'Arlo Finch turned twelve. He is on the men\'s list now, at four in the morning, with a lamp. He sent her a fern in a piece of coal. But the ear has two halves, and the other one tells the Concern where it is. They have written to ask for it back.',
+      objectives: [
+        { id: 'sends', text: 'Ask Leila about the ear\'s two halves', done: K('sq_ear_sends') },
+        { id: 'end', text: 'Tell Ondine, and decide with her what is done', done: F('ds_ear') },
+      ],
+      next: [...ends('ds_ear', 'dark', 'turned', 'returned'), { if: F('ds_hamid', 'left'), stage: 'gone' }],
+    },
+    gone: { journal: 'Hum\'s people went off the Rigs in the launch, with a bag each, and Lamp went with them. She left the slate on its nail. Somebody has written on it: WE TOOK HER WITH US. — L.', end: 'failed' },
+    dark: { journal: 'Leila cut both wires, after ten to six. Ondine hears the gulls now. At Two-Twelve a boy says goodnight to nobody at the same time every evening.', end: 'done' },
+    turned: { journal: 'I cut the half that talks. She has both lists now, and the Skirts have her slates. For the first time somebody is reading the Window\'s own book back to it.', end: 'done' },
+    returned: { journal: 'She let me take it off her. She wrote that it was all right. She knows them all by heart.', end: 'done' },
+  },
+};
+
+export const SIDE_QUESTS: QuestDef[] = [q_nw_houses, q_nw_inquest, q_rc_shares, q_rc_ballast, q_ds_bell, q_ds_ear];
 void NOT;

@@ -22,3 +22,14 @@ Rules kept: no time limits, every quest starts from a person or a place that is 
   44; the halt's own nine-man watch shot eleven of them with guild carbines and ate the bread. Eamon's grandfather had the
   watch; Brodsky's mother buried them; Halina's register says SECTION CLEAR; Nuno's father is No. 24. Ends `rc_ballast` =
   named (`sq_halt_split` if badly told) | quiet | guild.
+
+## The Drowned Shore
+- **q_ds_bell, Port Ellery's Bell** (Gull Stilts; Nine, Ilya, Tamsin). Mele Tui is going blind (the middle of her sight) and
+  wants the drowned custom-house bell on the Jesty to steer by; Corrie Straker has called the marks "as a joke" for two
+  years. Lift `sq_bell_by` = tide | drums (peace of a kind with Hum) | barge (strips the drowned town). Ends `ds_bell` =
+  kept | two (Corrie in clear weather, Mele in fog; Oona adds "or ears" to page seven) | book (told, put off the tiller).
+  Nine confesses its dark left lens (`sq_nine_lens`).
+- **q_ds_ear, Goodnight, Tray Nine** (the Rigs, the Skirts; Kes). Ondine Weir's hearing is a dead worker's Concern ear: it
+  receives the Window's roll-call and transmits where it is. Arlo Finch was not lost, he turned twelve. The roll's voice is
+  Kes's, recorded at seventeen (`sq_kes_voice`). Ends `ds_ear` = dark | turned (the Skirts get the roll) | returned; failed
+  only if the player empties the Rigs (`ds_hamid` = left).

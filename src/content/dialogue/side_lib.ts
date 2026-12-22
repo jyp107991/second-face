@@ -58,7 +58,8 @@ export function laidOver(trees: Record<string, DialogueDef>, lays: Lay[]): Recor
       const first = i === 0 && (l.at ?? []).length > 1 ? own.map((o) => (o.id && !o.repeat ? { ...o, if: { all: [...(o.if ? [o.if] : []), ...(l.at ?? []).slice(1).map((_, j): Cond => ({ not: { seen: `${o.id}~${j + 1}` } }))] } as Cond } : o)) : own;
       nodes[k] = { ...n, options: [...n.options.slice(0, end), ...first, ...n.options.slice(end)] };
     });
-    for (const s of l.says ?? []) {
+    // (in the order they are written: the first that holds is what is said)
+    for (const s of [...(l.says ?? [])].reverse()) {
       const n = nodes[s.at];
       if (!n) throw new Error(`side quests: ${l.tree} has no node ${s.at}`);
       nodes[s.at] = { ...n, text: [{ if: s.if, text: s.text }, ...(typeof n.text === 'string' ? [{ text: n.text }] : n.text)] };

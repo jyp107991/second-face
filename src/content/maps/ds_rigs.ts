@@ -631,6 +631,18 @@ export const ds_rigs: MapDef = {
       }
     },
     {
+      def: "npc_sq_07",
+      x: 8,
+      y: 16,
+      facing: 3,
+      if: {
+        not: {
+          flag: "ds_hamid",
+          eq: "left"
+        }
+      }
+    },
+    {
       def: "npc_ds_13",
       x: 29,
       y: 43,

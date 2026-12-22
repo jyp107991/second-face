@@ -607,6 +607,12 @@ export const ds_stilts: MapDef = {
       y: 48
     },
     {
+      kind: "lamp_post",
+      x: 12,
+      y: 47,
+      id: "ds_bell"
+    },
+    {
       kind: "sign",
       x: 24,
       y: 50,
@@ -879,6 +885,10 @@ export const ds_stilts: MapDef = {
     ds_seawall: {
       dialogue: "d_ds_seawall",
       name: "The sea wall"
+    },
+    ds_bell: {
+      dialogue: "d_sq_bell",
+      name: "The Jesty's ridge"
     },
     jobs_board: {
       dialogue: "d_jobs_hamlet_shore",
@@ -1262,6 +1272,12 @@ export const ds_stilts: MapDef = {
       def: "npc_ds_09",
       x: 47,
       y: 7,
+      facing: 2
+    },
+    {
+      def: "npc_sq_06",
+      x: 63,
+      y: 12,
       facing: 2
     },
     {

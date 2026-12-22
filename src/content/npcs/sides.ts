@@ -44,4 +44,17 @@ export const SIDE_NPCS: NpcDef[] = [
     level: 2, ...LINE, settlement: 'yard_nine', courage: 45, dialogue: 'd_sq_perrine', attrs: { presence: 7, wits: 5 }, skills: { speech: 45, barter: 30 }, tolls: 4, schedule: [],
     barks: ['A Toll a week, and there\'s January seen to.', 'I know all their mothers.', 'You can\'t be sorry at somebody out of a tin.'],
   },
+  // ---------------------------------------------------------------- the Drowned Shore
+  {
+    // the tide boat's deckhand: calls the marks, as a joke
+    id: 'npc_sq_06', name: 'Corrie Straker', look: { seed: 6606, frame: 'narrow', age: 17, ancestry: 'north_european', over: { hair: { style: 'cut_crop', color: 0x8a6a42 }, weathering: 0.35 } }, role: 'fisher',
+    level: 2, team: 'neutral', settlement: 'hamlet_shore', courage: 50, dialogue: 'd_sq_corrie', attrs: { reflex: 7, senses: 7 }, skills: { survival: 35 }, tolls: 3, schedule: [],
+    barks: ['Third board from the lamp\'s rotten.', 'Bit to port, Mele!', 'Fares first. She taught me that.'],
+  },
+  {
+    // Lean's lamp girl: hears a list of names twice a night
+    id: 'npc_sq_07', name: 'Ondine Weir', look: { seed: 6607, frame: 'narrow', age: 12, ancestry: 'north_european', over: { hair: { style: 'cut_crop', color: 0x6a4a2e }, weathering: 0.15 } }, role: 'tech',
+    level: 1, team: 'neutral', settlement: 'rigs', courage: 45, dialogue: 'd_sq_ondine', attrs: { wits: 8, senses: 7 }, skills: { science: 20 }, tolls: 0, schedule: [],
+    barks: ['Shh. It\'s the names.', 'I\'m Lamp.', 'She\'s on in a minute.'],
+  },
 ];

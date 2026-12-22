@@ -6,4 +6,5 @@ export const SIDE_ITEMS: ItemDef[] = [
   { id: 'k_sq_hawser', icon: 'scrap', name: 'Yard of towing hawser', category: 'key', weight: 0.8, value: 0, desc: 'Thick as an arm. One end broke, and there is dust where the hemp should be. The other was cut, in a hurry, with a short knife.' },
   { id: 'k_sq_tags', icon: 'tag', name: 'Eleven brass checks', category: 'key', weight: 0.2, value: 0, desc: 'On one cord. LINE RESTORATION — GANG No. 1, and eleven numbers, and no names.' },
   { id: 'k_sq_paybook', icon: 'book', name: 'Gang No. 1, pay-book', category: 'key', weight: 0.5, value: 0, desc: 'Forty-four numbers, and against each a name and what the man could do: CARRIES. COOKS, BADLY. ALSO MENDS BOOTS. Behind the last page, a receipt for nine carbines, and nine signatures.' },
+  { id: 'k_sq_fern', icon: 'scrap', name: 'Fern in coal', category: 'key', weight: 0.1, value: 0, desc: 'A flat piece of coal from the roof of Level Two, and in it a whole fern, every leaf, finer than a drawing. It is from down the bottom. There is a forest.' },
 ];

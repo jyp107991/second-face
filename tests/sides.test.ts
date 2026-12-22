@@ -187,6 +187,73 @@ describe('the Rail Corridor', () => {
   });
 });
 
+describe('the Drowned Shore', () => {
+  const asked = (p: Play) => {
+    say(p, 'ds_stilts', 'd_ds_mele', 'What are you listening for', 'You want it up', '(Go and ask who');
+    say(p, 'ds_stilts', 'd_ds_ade', "There's a bell down there", "I'll leave the Mayor");
+  };
+  const lift = (p: Play, way: string, ...scene: string[]) => {
+    say(p, 'ds_stilts', 'd_ds_mele', "I've found a way", way);
+    words(p, 'd_sq_lift', ...scene, '(Tow it to the Jesty', '(Mele has got hold', '(Hold on', '(Sit down on the jetty');
+    expect(p.g.world.quests.q_ds_bell.stage).toBe('up');
+  };
+  it("Port Ellery's Bell: by tide, by drums, by barge; kept, shared, told", () => {
+    let p = start(); asked(p);
+    say(p, 'ds_stilts', 'd_ds_oona', 'Lend me every boat', 'For the fog', 'Something else');
+    lift(p, 'The moon.', '(Wait for it');
+    words(p, 'd_sq_lift', "I noticed you didn't touch", '(Leave them bickering');
+    ends(p, 'q_ds_bell', 'kept');
+    expect(sees('ds_stilts', 'd_ds_mele', p)).toMatch(/Boots/);
+
+    p = start({ skill: 0 }); asked(p);
+    say(p, 'ds_rigs', 'd_ds_leila', 'Could Hum lift');
+    lift(p, 'The Rigs.', '(Watch the water');
+    // (nobody is talked round who has not asked the girl)
+    words(p, 'd_sq_lift', "That's one good pilot", '(Go and ask the girl');
+    Object.assign(p.g.pc.sheet.skillBought, { speech: 30 });
+    say(p, 'ds_stilts', 'd_sq_corrie', 'You work the boat', 'Something else', 'You keep telling her', 'Something else', 'Could you take the boat');
+    say(p, 'ds_stilts', 'd_ds_mele', '(Sit down on the jetty with her again');
+    words(p, 'd_sq_lift', "That's one good pilot", '(Go with them', '(Leave the ink');
+    ends(p, 'q_ds_bell', 'two');
+    expect(sees('ds_rigs', 'd_ds_leila', p)).toMatch(/gave' it me|gave it me/);
+
+    p = start(); asked(p);
+    lift(p, 'Money.');
+    words(p, 'd_sq_lift', '(Sit there a bit', '(Say something', '(Tell Oona Brack', '(Somebody has to take', '(Go down');
+    ends(p, 'q_ds_bell', 'book');
+    expect(sees('ds_stilts', 'd_ds_ade', p)).toMatch(/hat shop/);
+  });
+
+  const names = (p: Play) => {
+    say(p, 'ds_rigs', 'd_sq_ondine', 'What names', 'how do you hear her', 'Something else', 'You look worried', "I'll find out where", '(Keep the drawing');
+    say(p, 'hs_skirts', 'd_hs_rosa', 'a boy called Finch', '(Tell him that somebody', 'Why do you want to know', '(Put it somewhere');
+    say(p, 'ds_rigs', 'd_sq_ondine', 'He had his birthday', '(Let her have a minute');
+    say(p, 'ds_rigs', 'd_ds_leila', 'The thing behind her ear');
+    expect(p.g.world.quests.q_ds_ear.stage).toBe('halves');
+  };
+  it('Goodnight, Tray Nine: dark, turned, returned, and the Rigs emptied', () => {
+    let p = start(); names(p);
+    say(p, 'ds_rigs', 'd_sq_ondine', 'About those two halves', 'Leila can cut both', '(Leave them the quiet', '(Take it. Go down');
+    ends(p, 'q_ds_ear', 'dark');
+    expect(sees('hs_skirts', 'd_hs_rosa', p)).toMatch(/ten to six/);
+
+    p = start({ skill: 0 }); names(p);
+    say(p, 'ds_rigs', 'd_sq_ondine', 'About those two halves', '(Open it up yourself', '(Put the back on', 'Give it back to them', '(Do it.', '(Climb down');
+    ends(p, 'q_ds_ear', 'returned');
+
+    p = start({ skill: 60 }); names(p);
+    say(p, 'ds_rigs', 'd_ds_leila', 'Show me which wire');
+    say(p, 'ds_rigs', 'd_sq_ondine', 'About those two halves', '(Open it up yourself', "you'd better write it down", 'They can', '(Take it. Go down');
+    ends(p, 'q_ds_ear', 'turned');
+
+    p = start(); names(p);
+    p.g.flags.ds_hamid = 'left'; p.q.update();
+    expect(p.g.world.quests.q_ds_ear.stage).toBe('gone');
+    expect(p.g.world.quests.q_ds_ear.status).toBe('failed');
+    reached.add('q_ds_ear/gone');
+  });
+});
+
 it('every end of every side quest has been walked to', () => {
   const all = SIDE_QUESTS.flatMap((q) => Object.entries(q.stages).filter(([, s]) => s.end).map(([k]) => `${q.id}/${k}`));
   expect(all.filter((e) => !reached.has(e))).toEqual([]);
