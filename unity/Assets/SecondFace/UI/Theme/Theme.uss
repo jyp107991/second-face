@@ -633,6 +633,7 @@
 .sf-you__person { max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sf-notebook__row-sub {
     font-size: var(--fs-20);
+    white-space: normal;
     margin-top: 2px;
     color: var(--pencil);
     -unity-text-align: middle-left;
