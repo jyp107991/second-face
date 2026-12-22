@@ -586,6 +586,31 @@ namespace SecondFace.Game.Play
             // (one alone stands in more of their place than a crowd does)
             _distance = Mathf.Max(Stand(half), _bodies.Count == 1 ? Nearest + 1f : Nearest);
             _anchor.position = middle;
+            // nor is anybody cut by the picture's edge, whichever way the group is deep, from one end of the drift to the other
+            while (_distance < Furthest + 6f && !(Whole(_yaw - Drift) && Whole(_yaw) && Whole(_yaw + Drift))) _distance += 0.25f;
+        }
+
+        /// <summary>Everyone from their soles to over their heads, and an arm's breadth to each side, inside the part of the screen left
+        /// free, seen from there.</summary>
+        private bool Whole(float yaw)
+        {
+            const float edge = 0.035f;
+            var cam = Walkabout.Stage.Camera;
+            var eye = Eye(yaw, _pitch);
+            var back = Quaternion.Inverse(ConversationCamera.Aim(cam, eye, _anchor.position + Vector3.up * _lift, Frame, Line));
+            var tall = Mathf.Tan(ConversationCamera.FieldOfView * 0.5f * Mathf.Deg2Rad);
+            var wide = tall * (cam != null && cam.aspect > 0f ? cam.aspect : 16f / 9f);
+            var side = Quaternion.Euler(0f, yaw, 0f) * Vector3.right * 0.35f;
+            var near = Quaternion.Euler(0f, yaw, 0f) * Vector3.back * 0.25f;
+            foreach (var (_, b) in _bodies)
+                foreach (var p in new[] { near, Vector3.up * 1.95f, Vector3.up * 1.4f + side, Vector3.up * 1.4f - side })
+                {
+                    var q = back * (b.transform.position + p - eye);
+                    if (q.z <= 0.1f) return false;
+                    float x = 0.5f + 0.5f * q.x / (q.z * wide), y = 0.5f + 0.5f * q.y / (q.z * tall);
+                    if (x < edge * 0.5f || x > Frame - edge * 0.25f || y < edge || y > 1f - edge) return false;
+                }
+            return true;
         }
 
         private Vector3 Eye(float yaw, float pitch) => _anchor.position + Vector3.up * _lift - Quaternion.Euler(pitch, yaw, 0f) * Vector3.forward * _distance;

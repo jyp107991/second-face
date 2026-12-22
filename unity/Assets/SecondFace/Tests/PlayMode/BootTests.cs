@@ -44,6 +44,21 @@ namespace SecondFace.Tests
         [UnityTearDown]
         public IEnumerator TearDown() => Clear();
 
+        /// <summary>The next journey is not broken off: the dice are set where the road's own trouble does not come up (for a test
+        /// of where a journey ends; what stops one is RoadPlayTests').</summary>
+        public static void QuietRoad(SecondFace.Core.State.GameState g)
+        {
+            for (uint s = 1; ; s++)
+            {
+                var dice = new SecondFace.Core.Rng(s);
+                var quiet = true;
+                for (var i = 0; i < 8 && quiet; i++) quiet = dice.Next() > 0.6;
+                if (!quiet) continue;
+                g.RngState = s;
+                return;
+            }
+        }
+
         /// <summary>Everything the app made, gone: the bootstrap and the overlay outlive scenes (DontDestroyOnLoad), and a
         /// walkabout left running sets its walker down in a later test's world on a camera that test destroys (CI run 54).</summary>
         public static IEnumerator Clear()

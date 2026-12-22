@@ -3,6 +3,7 @@ using System.Linq;
 using NUnit.Framework;
 using SecondFace.Game;
 using SecondFace.Game.Play;
+using SecondFace.Game.World;
 using UnityEngine;
 using UnityEngine.TestTools;
 
@@ -26,13 +27,15 @@ namespace SecondFace.Tests
         private static IEnumerator SetDown(Bootstrap boot, string place)
         {
             var t0 = Time.realtimeSinceStartup;
+            // (in the world's own metres: the origin moves with the walker)
+            Vector3 At() => WorldOrigin.ToWorld(boot.Walkabout.Walker.transform.position);
             bool There() => boot.Walkabout != null && boot.Walkabout.Ready && boot.Walkabout.Placed && boot.Stage.World.Layout.Places.TryGetValue(place, out var info)
-                            && info.Contains(boot.Walkabout.Walker.transform.position.x, boot.Walkabout.Walker.transform.position.z, 4f);
+                            && info.Contains(At().x, At().z, 4f);
             while (Time.realtimeSinceStartup - t0 < 300f && !There()) yield return null;
             Assert.That(There(), Is.True, $"set down at {place} ({boot.Walkabout.Line()}, at {boot.Walkabout.Walker?.transform.position})");
             yield return Wait(2f);
             boot.Walkabout.Visit();
-            var at = boot.Walkabout.Walker.transform.position;
+            var at = At();
             var info = boot.Stage.World.Layout.Places.TryGetValue(place, out var pi) ? pi : null;
             Debug.Log($"ChapterOne: set down at {at} in {place} (centre {(info != null ? info.Centre[0] + "," + info.Centre[1] : "-")} size {(info != null ? info.Size[0] + "x" + info.Size[1] : "-")}); in: {string.Join(",", boot.Stage.World.Layout.Places.Values.Where(p => p.Centre != null && p.Contains(at.x, at.z, 4f)).Select(p => p.Id))}; visited: {string.Join(",", boot.Walkabout.Game.Flags.Keys.Where(k => k.StartsWith("visited_")))}");
         }
@@ -51,6 +54,7 @@ namespace SecondFace.Tests
                 if (!walk.Busy) break;
             }
             Assert.That(walk.Busy, Is.False, "free to set out");
+            BootTests.QuietRoad(walk.Game);
             boot.TravelTo(here, to);
             Assert.That(walk.Game.LocationId, Is.EqualTo(to), $"set out for {to}");
         }

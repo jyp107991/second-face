@@ -2041,6 +2041,31 @@
 }
 .sf-dust__rules { font-size: var(--fs-18); color: var(--pencil); white-space: normal; margin-top: 6px; flex-shrink: 0; }
 
+/* ---- the closing pages' pictures (StillScreen.cs): the last picture held over the world, and the dark between two ---- */
+.sf-still { background-color: rgba(0, 0, 0, 0); }
+.sf-still__last { -unity-background-scale-mode: scale-and-crop; }
+.sf-still__dark { background-color: #000000; }
+
+/* ---- a photograph just taken (PrintCard.cs): the flash, and the print laid crooked left of the conversation's page ---- */
+.sf-print { flex-direction: row; align-items: center; }
+.sf-print__paper {
+    width: 34%;
+    margin-left: 10%;
+    padding: 14px 14px 46px 14px;
+    background-color: #F1ECE0;
+    border-bottom-width: 2px;
+    border-bottom-color: #CFC7B4;
+    border-right-width: 1px;
+    border-right-color: #DCD5C4;
+    rotate: -3deg;
+}
+.sf-print__picture { width: 100%; }
+.sf-print__flash {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+    background-color: #FFFDF6;
+}
+
 /* ---- the fight in colours every eye tells apart (P13; the values are Core FightColours.Clear, FightColoursTests compares them) ---- */
 .sf-clear .sf-hud__fill { background-color: #6FB4E8; }
 .sf-clear .sf-hud__fill--low { background-color: #F2E6A0; }

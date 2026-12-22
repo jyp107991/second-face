@@ -42,6 +42,43 @@ namespace SecondFace.Tests
             return rows;
         }
 
+        /// <summary>The table the game reads is the source's: every key there, its text the same (223 were not, for a month: their
+        /// tips and buttons read "No translation found"). `python3 tools/unity/strings_table.py` writes it; an app build does too.</summary>
+        [Test]
+        public void TheBuiltTableIsTheSources()
+        {
+            var rows = Source(out _);
+            var dir = Path.Combine(Root, "UI", "Localization", "Tables");
+            var ids = Regex.Matches(File.ReadAllText(Path.Combine(dir, "UI Shared Data.asset")), @"- m_Id: (\d+)\r?\n    m_Key: (.+?)\r?\n").Cast<Match>()
+                .ToDictionary(m => m.Groups[2].Value, m => m.Groups[1].Value);
+            var texts = Regex.Matches(File.ReadAllText(Path.Combine(dir, "UI_en.asset")), @"- m_Id: (\d+)\r?\n    m_Localized: ?((?:.*\r?\n)+?)    m_Metadata:").Cast<Match>()
+                .ToDictionary(m => m.Groups[1].Value, m => m.Groups[2].Value);
+            Assert.That(rows.Keys.Where(k => !ids.ContainsKey(k) || !texts.ContainsKey(ids[k])), Is.Empty, "words the table lacks: python3 tools/unity/strings_table.py");
+            Assert.That(ids.Keys.Where(k => !rows.ContainsKey(k)), Is.Empty, "words gone from the source: python3 tools/unity/strings_table.py");
+            // (letters and digits alone: how a text is quoted and folded is the asset's own affair)
+            static string Bare(string s) => Regex.Replace(Regex.Replace(s, @"\\u[0-9a-fA-F]{4}|\\x[0-9a-fA-F]{2}|\\[nt]", ""), @"[^A-Za-z0-9]", "");
+            Assert.That(rows.Where(kv => Bare(kv.Value) != Bare(texts[ids[kv.Key]])).Select(kv => kv.Key), Is.Empty, "words changed since: python3 tools/unity/strings_table.py");
+        }
+
+        /// <summary>Every class the screens' code gives an element has a rule in the theme (a merge had left the print's and the closing
+        /// pages' out: a photograph then lay over the whole screen). Those named here only mark an element out.</summary>
+        [Test]
+        public void EveryClassGivenHasItsRule()
+        {
+            var marks = new HashSet<string>
+            {
+                "sf-combat", "sf-hud", "sf-layer", "sf-loot", "sf-menu", "sf-screen", "sf-photo", "sf-pack__card", "sf-dialogue__passives",
+                "sf-creation__swatch--none", "sf-surgery__fit", "sf-safe--no-left", "sf-safe--no-right",
+            };
+            var theme = File.ReadAllText(Path.Combine(Root, "UI", "Theme", "Theme.uss"));
+            var ruled = new HashSet<string>(Regex.Matches(theme, @"\.(sf-[a-z0-9_-]+)").Cast<Match>().Select(m => m.Groups[1].Value));
+            var given = Directory.GetFiles(Path.Combine(Root, "Game"), "*.cs", SearchOption.AllDirectories)
+                .SelectMany(f => Regex.Matches(File.ReadAllText(f), @"""(sf-[a-z0-9_-]+)""").Cast<Match>().Select(m => m.Groups[1].Value))
+                .Distinct().Where(c => !c.EndsWith("-")).ToList();
+            Assert.That(given.Count, Is.GreaterThan(200), "the scan found the classes");
+            Assert.That(given.Where(c => !ruled.Contains(c) && !marks.Contains(c)), Is.Empty, "classes with no rule in Theme.uss");
+        }
+
         [Test]
         public void EveryKeyUsedIsInTheTable()
         {

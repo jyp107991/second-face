@@ -835,6 +835,9 @@ namespace SecondFace.Game.Play
                     Closing.Show(SlideOrder.From(data));
                     break;
                 case "credits": EndPages(); break;
+                // (both are refused, or lie under the page, while it is open: the yes that asks for them is still being said)
+                case Journey.GoOnEvent:
+                case "map": StartCoroutine(AfterTalk(() => Asked?.Invoke(name, data))); break;
                 default: Asked?.Invoke(name, data); break;
             }
         }

@@ -175,11 +175,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 14857026256907
-    m_Localized: done
+    m_Localized: "Done"
     m_Metadata:
       m_Items: []
   - m_Id: 14857026256908
-    m_Localized: failed
+    m_Localized: "Failed"
     m_Metadata:
       m_Items: []
   - m_Id: 14857026256909
@@ -1553,7 +1553,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 63062426370053
-    m_Localized: 'Locked. Your Locks, {0}%, are not enough: it needs {1}.'
+    m_Localized: "Locked. Your Security, {0}%, is not enough: it needs {1}%."
     m_Metadata:
       m_Items: []
   - m_Id: 63062426370054
@@ -3222,6 +3222,894 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 6961751300358305
     m_Localized: Show everything
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358306
+    m_Localized: "Colours in a fight"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358307
+    m_Localized: "Standard"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358308
+    m_Localized: "Clearer"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358309
+    m_Localized: "Clearer colours never ask you to tell red from green, or blue from yellow."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358310
+    m_Localized: "Sound"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358311
+    m_Localized: "Everything"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358312
+    m_Localized: "Music"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358313
+    m_Localized: "The world around you"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358314
+    m_Localized: "Steps, blows and shots"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358315
+    m_Localized: "Off"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358316
+    m_Localized: "Kept by the story"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358317
+    m_Localized: "The end"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358318
+    m_Localized: "Go through"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358319
+    m_Localized: "It is shut."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358320
+    m_Localized: "Read"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358321
+    m_Localized: "Not now: there is a fight on."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358322
+    m_Localized: "Off the road you make out {0}, about {1} km away. You mark it on your map."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358323
+    m_Localized: "Keep walking"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358324
+    m_Localized: "Carry on"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358325
+    m_Localized: "{1} of road left to {0}. Go on now?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358326
+    m_Localized: "Go on"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358327
+    m_Localized: "Not yet"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358328
+    m_Localized: "{0}: it has gone too long without upkeep."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358329
+    m_Localized: "Condition"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358330
+    m_Localized: "Skills"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358331
+    m_Localized: "Perks"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358332
+    m_Localized: "Close"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358333
+    m_Localized: "Level {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358334
+    m_Localized: "{0} of {1} XP to the next level"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358335
+    m_Localized: "The highest level there is"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358336
+    m_Localized: "1 point to put in"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358337
+    m_Localized: "{0} points to put in"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358338
+    m_Localized: "1 perk to choose"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358339
+    m_Localized: "{0} perks to choose"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358340
+    m_Localized: "A perk comes with every {0} levels."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358341
+    m_Localized: "You can take these back until you close the page."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358342
+    m_Localized: "{0} levels up with you and chooses for themselves."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358343
+    m_Localized: "Condition"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358344
+    m_Localized: "{0} of {1} health"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358345
+    m_Localized: "Attributes"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358346
+    m_Localized: "Traits"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358347
+    m_Localized: "Chrome"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358348
+    m_Localized: "{0} without gear, chrome and injuries"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358349
+    m_Localized: "Fighting"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358350
+    m_Localized: "Working"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358351
+    m_Localized: "People and the road"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358352
+    m_Localized: "Tagged"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358353
+    m_Localized: "Tagged: each point put in counts twice"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358354
+    m_Localized: "At {0}%: {1}. {2}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358355
+    m_Localized: "You can take"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358356
+    m_Localized: "Taken"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358357
+    m_Localized: "Not yet"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358358
+    m_Localized: "No perks yet."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358359
+    m_Localized: "Rank {0} of {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358360
+    m_Localized: "Taken"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358361
+    m_Localized: "Take this perk"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358362
+    m_Localized: "Take the next rank"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358363
+    m_Localized: "Put it back"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358364
+    m_Localized: "(you have {0})"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358365
+    m_Localized: "Without {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358366
+    m_Localized: "Radiation: {0} rads"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358367
+    m_Localized: "Drift: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358368
+    m_Localized: "{0} off each hit, then {1}%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358369
+    m_Localized: "{0} kg"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358370
+    m_Localized: "Head injury"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358371
+    m_Localized: "Eyes hurt: Senses \u22123"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358372
+    m_Localized: "Body injury"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358373
+    m_Localized: "Left arm crippled: worse aim"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358374
+    m_Localized: "Right arm crippled: worse aim"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358375
+    m_Localized: "Left leg crippled: 1 AP less"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358376
+    m_Localized: "Right leg crippled: 1 AP less"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358377
+    m_Localized: "Groin injury"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358378
+    m_Localized: "Action points"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358379
+    m_Localized: "Initiative"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358380
+    m_Localized: "Critical chance"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358381
+    m_Localized: "Damage stopped, without armour"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358382
+    m_Localized: "Clear sight"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358383
+    m_Localized: "{0} m"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358384
+    m_Localized: "Can carry"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358385
+    m_Localized: "Radiation resisted"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358386
+    m_Localized: "Poison resisted"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358387
+    m_Localized: "Companions at once"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358388
+    m_Localized: "+{0} XP"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358389
+    m_Localized: "+{0} XP. Level {1}: tap your portrait to choose what it gives you."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358390
+    m_Localized: "Tap the ground to walk there. Tap far off to jog."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358391
+    m_Localized: "Drag with one finger to turn the view. Pinch with two to come closer."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358392
+    m_Localized: "Tap a person or a thing to see what you can do."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358393
+    m_Localized: "Some answers need a skill. The number is what they need, and there are no dice: have it, and it works."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358394
+    m_Localized: "The line at the top is what you are doing. Tap it to open your notebook."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358395
+    m_Localized: "You have a weapon but nothing in hand. Open your pack to hold it."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358396
+    m_Localized: "The map shows every place you have heard of. Tap one to see the way there and how long it takes."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358397
+    m_Localized: "You are carrying too much: you cannot jog or set out on a journey. Drop something from your pack, or sell it."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358398
+    m_Localized: "You are hurt. Use something from your pack, or make camp and rest. Sleep heals more with food and water."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358399
+    m_Localized: "Radiation builds up until you treat it. From 200 rads it starts to weaken you."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358400
+    m_Localized: "The mark on your portrait means there is something to choose. Tap it."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358401
+    m_Localized: "Sneaking is slow and quiet. The eye fills as someone notices you."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358402
+    m_Localized: "Tap a portrait to see how someone is and what they can do."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358403
+    m_Localized: "Chrome needs looking after. Carry the supplies it uses, or it wears out and stops working."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358404
+    m_Localized: "Everything costs action points. Tap the ground to see a walk and its cost, then tap where it ends to go."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358405
+    m_Localized: "Tap someone to see what you can do to them, and your chances."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358406
+    m_Localized: "Standing behind something makes you harder to hit. It protects you only from that side."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358407
+    m_Localized: "Tips"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358408
+    m_Localized: "A line the first time something new comes up. Turning them on again starts them over."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358409
+    m_Localized: "Credits"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358410
+    m_Localized: "Credits"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358411
+    m_Localized: "How people move"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358412
+    m_Localized: "How people look"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358413
+    m_Localized: "The land and what is in it"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358414
+    m_Localized: "What is heard"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358415
+    m_Localized: "The letters"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358416
+    m_Localized: "Made with"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358417
+    m_Localized: "Thank you to everyone who gives their work away for others to build on."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358418
+    m_Localized: "You are carrying too much to set out. Drop something, or sell it."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358419
+    m_Localized: "Aim at the weapon"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358420
+    m_Localized: "Fan the hammer"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358421
+    m_Localized: "Charge"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358422
+    m_Localized: "Shove down"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358423
+    m_Localized: "Grab"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358424
+    m_Localized: "Call a parley"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358425
+    m_Localized: "Hide"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358426
+    m_Localized: "Fanning"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358427
+    m_Localized: "Behind someone held"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358428
+    m_Localized: "{0}% condition"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358429
+    m_Localized: "{0}% condition, will jam"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358430
+    m_Localized: "Jammed"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358431
+    m_Localized: "Twists free"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358432
+    m_Localized: "Held"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358433
+    m_Localized: "Placed"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358434
+    m_Localized: "Hidden"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358435
+    m_Localized: "Needs Speech {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358436
+    m_Localized: "Needs a revolver"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358437
+    m_Localized: "Needs a melee weapon in hand"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358438
+    m_Localized: "Already down"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358439
+    m_Localized: "Already held"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358440
+    m_Localized: "Stand up first"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358441
+    m_Localized: "Too close to charge"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358442
+    m_Localized: "Too far to charge"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358443
+    m_Localized: "No clear run"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358444
+    m_Localized: "One lies here already"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358445
+    m_Localized: "They can see you"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358446
+    m_Localized: "They do not listen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358447
+    m_Localized: "Lay {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358448
+    m_Localized: "They lower their guns. It is over."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358449
+    m_Localized: "You live off the land: a rest uses no water and no food."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358450
+    m_Localized: "Set crippled limbs: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358451
+    m_Localized: "An hour with splints and cloth. Everyone can use what they have."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358452
+    m_Localized: "Load ammunition"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358453
+    m_Localized: "Brew"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358454
+    m_Localized: "{0} (takes {1})"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358455
+    m_Localized: "You make {0}."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358456
+    m_Localized: "Strip for parts"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358457
+    m_Localized: "{0} (gives {1})"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358458
+    m_Localized: "No spare weapon or armour to strip."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358459
+    m_Localized: "{0} comes apart: {1}."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358460
+    m_Localized: "There are people on the road ahead. They have not seen you."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358461
+    m_Localized: "Go round them"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358462
+    m_Localized: "Walk on up to them"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358463
+    m_Localized: "You gather what the way offers: {0}."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358464
+    m_Localized: "You cannot keep more than one companion beside you. Who waits here?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358465
+    m_Localized: "You cannot keep more than {0} companions beside you. Who waits here?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358466
+    m_Localized: "{0} waits here"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358467
+    m_Localized: "How they stand"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358468
+    m_Localized: "Trust {0}, affection {1}."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358469
+    m_Localized: "They hold something against you."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358470
+    m_Localized: "They remember something you did for them."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358471
+    m_Localized: "{0} short"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358472
+    m_Localized: "failing costs you"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358473
+    m_Localized: "You may try that once more, and it is {0} easier."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358474
+    m_Localized: "You hold out for more and get it: {0} tolls on top."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358475
+    m_Localized: "They tell you of a place on no map: {0}. You mark it on yours."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358476
+    m_Localized: "They tell you something worth knowing. {0} XP."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358477
+    m_Localized: "Dead eye"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358478
+    m_Localized: "Overcharge"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358479
+    m_Localized: "Strike the weapon away"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358480
+    m_Localized: "Slip a charge on them"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358481
+    m_Localized: "It cannot miss"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358482
+    m_Localized: "Carrying a charge"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358483
+    m_Localized: "Nothing in their hands"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358484
+    m_Localized: "They carry one already"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358485
+    m_Localized: "Disarmed"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358486
+    m_Localized: "Keeps hold"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358487
+    m_Localized: "Burnt out"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358488
+    m_Localized: "The night does for broken limbs too: splinted, and set."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358489
+    m_Localized: "Water each time. Food from three hours on, and twice the usual for a night."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358490
+    m_Localized: "Operate on yourself"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358491
+    m_Localized: "Make charges"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358492
+    m_Localized: "With no kit, {0} scrap mend a thing a little, up to {1}% of its condition."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358493
+    m_Localized: "Rework {0} (takes {1})"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358494
+    m_Localized: "Two hours with a file. {0} hits harder than it was made to."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358495
+    m_Localized: "Worth {0} Tolls"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358496
+    m_Localized: "Locked. Your Science, {0}%, is not enough: it needs {1}."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358497
+    m_Localized: "You take the lock apart: {0}."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358498
+    m_Localized: "The lock holds. You carry something it would not hold against: {0}."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358499
+    m_Localized: "Blow it open"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358500
+    m_Localized: "Leave it"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358501
+    m_Localized: "The lock is gone. +{0} XP"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358502
+    m_Localized: "{1} hours by your own hand, and the body will not have it. The {2} comes out again."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358503
+    m_Localized: "{0} would like it"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358504
+    m_Localized: "{0} would not"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358505
+    m_Localized: "Two people come off the verge and stand in the road. The nearer one gives a name, {0}, as if you should know it. \"You set out in life with things that were not paid for. It has been written down. {1} Tolls, and we have never met.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358506
+    m_Localized: "\"No,\" {0} says. \"All of it.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358507
+    m_Localized: "(Pay the {0} Tolls.)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358508
+    m_Localized: "\"Half, now, and you never have to find me again.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358509
+    m_Localized: "\"Then you will have to take it.\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358510
+    m_Localized: "{0} counts it twice, crosses something out, and stands aside."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358511
+    m_Localized: "{0} looks at the other one, who shrugs. \"Half is more than most people have on them.\" The hand comes out."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358512
+    m_Localized: "\"We are done,\" {0} says."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358513
+    m_Localized: "(Go on.)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358514
+    m_Localized: "The game stopped by itself last time."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358515
+    m_Localized: "Share a report"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358516
+    m_Localized: "Share a report of problems"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358517
+    m_Localized: "What went wrong while the game ran, for you to send to whoever asks for it. Nothing is sent by itself."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358518
+    m_Localized: "Shale pays the bounty: {0} Tolls."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358519
+    m_Localized: "{0}: you are taken in as {1}."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358520
+    m_Localized: "{0}: you are made {1}."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358521
+    m_Localized: "{0}: you are set back to {1}."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358522
+    m_Localized: "{0}: you are thrown out. What the rank gave is gone."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358523
+    m_Localized: "{0}: you have left. What the rank gave is gone."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358524
+    m_Localized: "{0}. {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358525
+    m_Localized: "Next, {0}: {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358526
+    m_Localized: "thrown out"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358527
+    m_Localized: "left"
     m_Metadata:
       m_Items: []
   references:
