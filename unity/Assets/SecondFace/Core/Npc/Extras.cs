@@ -151,7 +151,7 @@ namespace SecondFace.Core.Npc
                     schedule.Add(new ScheduleEntry { From = def.Hours.To, To = def.Hours.From, Activity = "away" });
                 }
                 else schedule.Add(new ScheduleEntry { From = 0, To = 24, Spot = spot, At = at, Activity = activity });
-                var talk = def.Talk ?? $"d_x_{role}";
+                var talk = def.Talk ?? Talk(map.Id, role, taken, index * 31 + k);
                 if (Registry.Dialogues.Count > 0 && !Registry.Dialogues.ContainsKey(talk)) talk = "d_x_settler";
                 var npc = new NpcDef
                 {
@@ -166,6 +166,21 @@ namespace SecondFace.Core.Npc
                 });
             }
             return out_;
+        }
+
+        /// <summary>An ordinary person's words: the place's own for what they do (<c>d_x_&lt;map&gt;_&lt;role&gt;_&lt;n&gt;</c>), then the place's own
+        /// for anyone (<c>_any_</c>), each to one person while they last, so that no two neighbours say the same; a role's words for
+        /// everywhere (<c>d_x_&lt;role&gt;</c>) where the place has none of its own.</summary>
+        public static string Talk(string map, string role, HashSet<string> taken, int turn)
+        {
+            var all = new List<string>();
+            foreach (var stem in new[] { $"d_x_{map}_{role}_", $"d_x_{map}_any_" })
+                for (var n = 0; Registry.Dialogues.ContainsKey(stem + n); n++)
+                {
+                    if (taken != null && taken.Add(stem + n)) return stem + n;
+                    all.Add(stem + n);
+                }
+            return all.Count > 0 ? all[turn % all.Count] : $"d_x_{role}";
         }
 
         /// <summary>What a spot's name says a body does there, as a routine's activity.</summary>

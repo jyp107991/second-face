@@ -82,5 +82,23 @@ namespace SecondFace.Tests
             Assert.That(Extras.SpotActivity("deck_pair_a"), Is.EqualTo("trade"));
             Assert.That(Extras.SpotActivity("row_lean"), Is.EqualTo("idle"));
         }
+
+        [Test]
+        public void NeighboursSayTheirOwnWords()
+        {
+            // a place's own words go to one person each while they last, those for the trade before those for anyone; a place without any
+            // has a trade's words for everywhere
+            var own = new[] { "d_x_nowhere_settler_0", "d_x_nowhere_settler_1", "d_x_nowhere_any_0" };
+            foreach (var id in own) Registry.Dialogues[id] = Registry.Dialogues["d_x_settler"];
+            try
+            {
+                var taken = new System.Collections.Generic.HashSet<string>();
+                Assert.That(Enumerable.Range(0, 3).Select(k => Extras.Talk("nowhere", "settler", taken, k)), Is.EqualTo(own));
+                Assert.That(own, Does.Contain(Extras.Talk("nowhere", "settler", taken, 3)), "spent: said again, the place's still");
+                Assert.That(Extras.Talk("nowhere", "guard", new System.Collections.Generic.HashSet<string>(), 0), Is.EqualTo("d_x_nowhere_any_0"));
+                Assert.That(Extras.Talk("elsewhere", "guard", taken, 0), Is.EqualTo("d_x_guard"));
+            }
+            finally { foreach (var id in own) Registry.Dialogues.Remove(id); }
+        }
     }
 }

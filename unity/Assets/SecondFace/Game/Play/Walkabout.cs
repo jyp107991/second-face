@@ -972,12 +972,24 @@ namespace SecondFace.Game.Play
             var runner = new DialogueRunner(def, Game, Quests);
             if (runner.Ended) return null;
             _speaking = null;
-            var panel = new DialoguePanel(runner, id => SpeakerName(id, def, name));
+            var panel = new DialoguePanel(runner, id => SpeakerName(id, def, name), id => Telling ? null : FaceOf(id));
             TimeFollows(panel);
             Conversation = ui.Open(panel);
             if (Telling) Closing.Page(panel);
             if (tree == OldPrint.Tree) StartCoroutine(OldPrint.Show(this, panel));
             return panel;
+        }
+
+        /// <summary>The face a page shows beside what is said: whoever says it, when they stand here; of an ordinary person's words, which are
+        /// written for whoever has them, the one spoken with (<paramref name="with"/>). Null for the narrator and for who is not here.</summary>
+        private Texture FaceOf(string id, GameObject with = null)
+        {
+            if (with == null)
+                with = string.IsNullOrEmpty(id) || id == "narrator" ? null
+                    : id == "pc" ? Walker != null ? Walker.gameObject : null
+                    : People?.Of(id) is { } p ? p.gameObject
+                    : Party?.Of(id) is { } f ? f.gameObject : null;
+            return with != null && with.GetComponentInChildren<Animator>() != null ? FacePictures.Of(with) : null;
         }
 
         /// <summary>A speaker's name in a conversation with no face: nobody's for the narrator, the player's own, a person's
@@ -1460,7 +1472,7 @@ namespace SecondFace.Game.Play
             var face = who.GetComponentInChildren<Animator>() != null ? who.gameObject : null;
             var panel = new DialoguePanel(runner,
                 id => Registry.Npcs.TryGetValue(id, out var n) && !string.IsNullOrEmpty(n.Name) ? n.Name : who.Title,
-                id => id == who.Id && face != null ? FacePictures.Of(face) : null);
+                id => FaceOf(id, id == who.Id || !Registry.Npcs.ContainsKey(id ?? "") ? face : null));
             // the conversation view (CLAUDE.md §2, overhead always): the game view eases closer over the two of them and
             // stays there, line after line; no cuts, never eye level
             if (Stage.Camera != null && Walker != null)
