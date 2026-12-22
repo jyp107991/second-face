@@ -22,7 +22,7 @@ namespace SecondFace.Game.World
         public SkyController Sky { get; private set; }
         /// <summary>The world's data loaded and the streamer, sky and camera made.</summary>
         public bool Raised { get; private set; }
-        public string Status { get; private set; } = "raising the world…";
+        public string Status { get; private set; } = "";
 
         public IEnumerator Raise()
         {
@@ -67,7 +67,7 @@ namespace SecondFace.Game.World
         {
             while (!Raised && Streamer != null && Streamer.Warm < 1f)
             {
-                Status = $"raising the world… {Mathf.RoundToInt(Streamer.Warm * 100f)}%";
+                Status = $"{SecondFace.Game.UI.Strings.Get("title.raising")} {Mathf.RoundToInt(Streamer.Warm * 100f)}%";
                 yield return null;
             }
         }
@@ -81,10 +81,11 @@ namespace SecondFace.Game.World
             while (Time.realtimeSinceStartup - t0 < timeout)
             {
                 var cw = WorldOrigin.ToWorld(centre);
-                var ground = WorldGrid.Around(cw.x, cw.z, 1).All(c => Streamer.IsBuilt(c.cx, c.cz));
+                var near = WorldGrid.Around(cw.x, cw.z, 1).Count(c => Streamer.IsBuilt(c.cx, c.cz));   // (of nine)
                 var town = place == null || (Streamer.PlaceSpawner != null && Streamer.PlaceSpawner.IsShown(place));
-                if (ground && town && Streamer.Spawner != null && Streamer.Spawner.Idle) break;
-                Status = $"raising the world… {Streamer.Built.Count} chunks{(town && place != null ? ", " + place : "")}";
+                if (near >= 9 && town && Streamer.Spawner != null && Streamer.Spawner.Idle) break;
+                // (what a player reads while they wait: how far it is, never what the parts are called)
+                Status = $"{SecondFace.Game.UI.Strings.Get("title.raising")} {near * 7 + (town ? 27 : 0)}%";
                 yield return null;
             }
             Status = null;

@@ -13,6 +13,8 @@ namespace SecondFace.Game.UI
         public bool AnySave;
         /// <summary>What the world is doing while it comes in (null once it is in).</summary>
         public Func<string> Status;
+        /// <summary>Whether what is behind the title can be seen (null: always); until it can, a dark cover hides it.</summary>
+        public Func<bool> View;
         public Action Continue, NewGame, Load, Settings;
         /// <summary>The game stopped by itself last time: the title says so and offers its report.</summary>
         public bool Stopped;
@@ -21,7 +23,7 @@ namespace SecondFace.Game.UI
 
     /// <summary>
     /// The title (P5.3j, DESIGN_UNITY §6 "menus and settings are plain"): the name in the book face on a dark band down
-    /// the left, the world coming in behind it, and four choices under the thumb: continue (the last save, its person,
+    /// the left, a place of the world behind it once it is in (dark until then), and four choices under the thumb: continue (the last save, its person,
     /// place and day), a new game (character creation), load, settings. While the world is still coming in, a line under
     /// them says so; a game chosen meanwhile begins when it is in.
     /// </summary>
@@ -29,6 +31,7 @@ namespace SecondFace.Game.UI
     {
         private readonly TitleModel _m;
         private Label _status;
+        private VisualElement _cover;
         private IVisualElementScheduledItem _tick;
 
         public TitleScreen(TitleModel model) { _m = model; }
@@ -47,6 +50,12 @@ namespace SecondFace.Game.UI
         {
             var root = new VisualElement();
             root.AddToClassList("sf-start");
+            if (_m.View != null && !_m.View())
+            {
+                _cover = new VisualElement { name = "title-cover", pickingMode = PickingMode.Ignore };
+                _cover.AddToClassList("sf-start__cover");
+                root.Add(_cover);
+            }
             var band = new VisualElement();
             band.AddToClassList("sf-start__band");
             band.AddToClassList(UIService.SafeClass);
@@ -129,6 +138,13 @@ namespace SecondFace.Game.UI
         private void Tick()
         {
             var s = _m.Status?.Invoke();
+            // (the world comes in behind the cover, which clears once and then goes)
+            if (_cover != null && _m.View())
+            {
+                var cover = _cover; _cover = null;
+                cover.AddToClassList("sf-start__cover--clear");
+                cover.schedule.Execute(() => cover.RemoveFromHierarchy()).ExecuteLater(1600);
+            }
             _status.text = s ?? "";
             _status.style.display = string.IsNullOrEmpty(s) ? DisplayStyle.None : DisplayStyle.Flex;
         }
