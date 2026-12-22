@@ -14,7 +14,6 @@ import people from './smalltalk_people.json';
  */
 const PEOPLE = people as unknown as Record<string, [role: string, sex: string, age: number][]>;
 const TEST_MAPS = new Set(['bench_crowd']);
-const TO_WRITE = new Set(['nw_sawtown', 'nw_landing', 'an_spindle', ]);
 const ENOUGH = 12;   // beyond this a place may say the same twice
 const places = Object.values(MAPS).filter((m) => m.extras?.length && !TEST_MAPS.has(m.id));
 const own = new Map(SMALLTALK_DIALOGUES.map((d) => [d.id, d]));
@@ -43,7 +42,7 @@ describe('small talk', () => {
 
   it('gives every person of a place their own words, up to twelve', () => {
     const short: string[] = [];
-    for (const m of places.filter((p) => !TO_WRITE.has(p.id))) {
+    for (const m of places) {
       const has = given(m.id).filter(Boolean).length, wants = Math.min(PEOPLE[m.id].length, ENOUGH);
       if (has < wants) short.push(`${m.id} ${has}/${wants}`);
     }

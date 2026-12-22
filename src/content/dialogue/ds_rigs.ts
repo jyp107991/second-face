@@ -471,23 +471,6 @@ export const d_ds_skiff: DialogueDef = {
   nodes: { s: { text: 'A skiff tied at the jetty with a pair of oars in her and a painted board nailed to her thwart: BORROW HER, BRING HER BACK — M. TUI.', again: 'Mele\'s skiff.', options: [{ id: 'skiff.row', text: '(Row back to Gull Stilts.)', effects: [{ event: 'goto', data: { location: 'ds_stilts', spawn: 'jetty', minutes: 45 } }], exit: true, repeat: true }, leave] } },
 };
 
-export const d_ds_x_crew: DialogueDef = {
-  id: 'd_ds_x_crew', owner: 'narrator', start: [{ node: 'hello' }],
-  nodes: {
-    hello: {
-      text: [{ if: { standing: { settlement: 'rigs', gte: 15 } }, text: '"You again." A crewman with tar to the elbows nods at you as if you were nearly crew. "Don\'t let her stop."' }, { if: F('ds_claim', 'rig'), text: 'A crewman looks at you and then at the Stilts on the horizon, and spits in the sea.' }, { text: '"Off the boat?" A crewman with tar to the elbows. "Mind the steam line. Mind the gas line. Mind everything; it all bites."' }],
-      again: '"Something else?"',
-      options: [
-        { id: 'crew.0', text: 'What do you do out here?', once: true, next: 'a0' },
-        { id: 'crew.1', text: 'What do you think of the Stilts?', once: true, next: 'a1' },
-        { text: 'Take care.', exit: true },
-      ],
-    },
-    a0: { text: '"Cook her oil. Lamp oil off the top of the still, rig diesel off the middle, tar off the bottom for the Stilts\' hulls." A shrug. "Keep the turbine fed. Don\'t let her stop. That\'s the job."', again: '"Don\'t let her stop. That\'s the job."', options: [{ text: 'Thanks.', next: 'hello' }] },
-    a1: { text: '"They buy our tar and spit when the launch comes in. We buy their fish and complain it tastes of us." A grin with gaps in it. "My mother was a Stilts girl. Don\'t tell anyone."', again: '"Don\'t tell anyone."', options: [{ text: 'Thanks.', next: 'hello' }] },
-  },
-};
-
 // ---------------------------------------------------------------- the dike road
 export const d_re_ds_eelers: DialogueDef = {
   id: 'd_re_ds_eelers', owner: 'npc_ds_w_eeler',
@@ -534,6 +517,6 @@ export const d_re_ds_press: DialogueDef = {
 
 export const RIGS_DIALOGUES: DialogueDef[] = [
   d_ds_hamid, d_ds_leila, d_ds_ewan, d_ds_sunhee, d_ds_board, d_ds_leg_hatch, d_ds_launch, d_ds_lean_lamp, d_ds_stump,
-  d_ds_leg_ladder, d_ds_leg_gauge, d_ds_valve, d_ds_hose, d_ds_cap, d_ds_barge, d_ds_silas, d_ds_marek, d_ds_guildhand, d_ds_wall_end, d_ds_skiff, d_ds_x_crew,
+  d_ds_leg_ladder, d_ds_leg_gauge, d_ds_valve, d_ds_hose, d_ds_cap, d_ds_barge, d_ds_silas, d_ds_marek, d_ds_guildhand, d_ds_wall_end, d_ds_skiff,
   d_re_ds_eelers, d_re_ds_press,
 ];
