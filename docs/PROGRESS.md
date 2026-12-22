@@ -30,8 +30,12 @@ branches, which never merge: a trial is a test that measures one change on the w
   (their places were named as maps: Core `Here`). By the pacing table one playthrough is about 57 hours.
 - **Every place is built** (P10): 39 places of the story, 16 rooms and halls inside them, 52 ruins (`PlaceBuilder`, `PlaceWorks`,
   `PlaceCells`, `CityKit`, `RegionKit`). The generated prefabs are not committed: the app's build and `PlacesPlayTests` make what changed.
+  Their first pictures (2026-12-22) are not good enough: bare ground, flat concrete, nights near black, 86 of 272 views over 150 draw
+  calls, 14 markers nobody can walk to. `wip/dress` dresses, lights and thins them, place by place.
 - **Systems that did nothing until now** (P12): levels can be spent (the character page), all perks, masteries, traits and faction
   ranks act, wounds and chems wear off, companions keep pace. A part of the perks needs files the gate covers and waits for a batch.
+- **The day goes on while the player walks** (72 real minutes a day, held in talks, pages and fights) and the weather is the regions' own;
+  until 2026-12-22 the clock stood and the sky was held clear.
 - **P12**: generated work, ruins with something in them, encounters on the road, sound and music everywhere, tips, credits.
 - **P13**: economy and every story fight balanced by simulation (`npm run econ`, `FightsTests`), saves that survive a cut-off write
   (`Saves`), a record of what went wrong that the player can send (`RunRecord`, `Troubles`), clearer fight colours, an icon, one signing
@@ -43,6 +47,7 @@ every page; the profiler pass on the Floor tier; the owner's signing key (GitHub
 
 **GitHub runs Unity** (`.github/workflows/android.yml`, by dispatch): `what` = tests, build or all; `filter` = Unity test names;
 `development` for the profiler; `package` = apk or store. The core's 700 tests run in `core.yml`.
+Every job signs in to the one Unity account, and a dozen at once are refused: start few at a time (jobs take turns and try again by themselves).
 
 ## 1. Where the web game stood (one paragraph)
 Engine is substantial (render, iso camera, turn-based combat + AI, stats/perks/chrome with a surgery screen, inventory,
