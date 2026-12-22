@@ -67,6 +67,7 @@ namespace SecondFace.Game.UI
             "effect" => s.Value > 0 ? $"{s.Kind} · {Strings.Get("stat.min", N(s.Value))}" : s.Kind,
             "mend" => "✓",
             "weight" => Strings.Get("stat.kg", N(s.Value)),
+            "range" => Strings.Get("you.metres", N(s.Value)),
             "value" => Tolls((int)Math.Round(s.Value)),
             _ => N(s.Value),
         };

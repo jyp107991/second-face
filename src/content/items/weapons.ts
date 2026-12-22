@@ -9,7 +9,7 @@ export const WEAPONS: ItemDef[] = [
     weapon: { skill: 'melee', kind: 'melee', hands: 1, dmg: [4, 9], dmgType: 'blunt', ap: 4, range: 1, durability: 400, minBrawn: 4 } },
   { id: 'w_machete', held: 'machete', name: 'Machete', desc: 'A field blade with a chipped edge and a good balance.', category: 'weapon', weight: 1.2, value: 45,
     weapon: { skill: 'melee', kind: 'melee', hands: 1, dmg: [5, 12], dmgType: 'blade', ap: 4, range: 1, durability: 250, critMult: 2 } },
-  { id: 'w_spear', held: 'spear', name: 'Rebar Spear', desc: 'Rebar ground to a point and lashed to a pole. Reaches two tiles.', category: 'weapon', weight: 3, value: 30,
+  { id: 'w_spear', held: 'spear', name: 'Rebar Spear', desc: 'Rebar ground to a point and lashed to a pole. Reaches past the end of anyone\'s bat.', category: 'weapon', weight: 3, value: 30,
     weapon: { skill: 'melee', kind: 'melee', hands: 2, dmg: [6, 13], dmgType: 'blade', ap: 4, range: 2, durability: 180, minBrawn: 5 } },
   { id: 'w_knuckles', held: 'knuckles', name: 'Bolt Knuckles', desc: 'Four hex bolts welded to a steel band.', category: 'weapon', weight: 0.5, value: 25,
     weapon: { skill: 'melee', kind: 'unarmed', hands: 1, dmg: [3, 7], dmgType: 'blunt', ap: 3, range: 1, durability: 500 } },

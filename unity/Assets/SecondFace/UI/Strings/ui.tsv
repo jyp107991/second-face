@@ -143,8 +143,8 @@ notebook.untrack	Stop tracking
 notebook.tracked	Tracked
 notebook.optional	optional
 notebook.day	day {0}
-notebook.done	done
-notebook.failed	failed
+notebook.done	Done
+notebook.failed	Failed
 notebook.conclusion	what it adds up to
 notebook.received	received
 notebook.sent	sent
@@ -823,7 +823,7 @@ dust.won_prize	You win: {0}.
 dust.lost_prize	{0} wins: {1}.
 dust.you_short	You need {0} Tolls to sit down.
 dust.they_short	{0} can't cover the stake.
-you.self	You
+you.self	Condition
 you.skills	Skills
 you.perks	Perks
 you.close	Close
@@ -876,7 +876,8 @@ you.derived.ap	Action points
 you.derived.initiative	Initiative
 you.derived.crit	Critical chance
 you.derived.armour	Damage stopped, without armour
-you.derived.sight	Sight, in tiles
+you.derived.sight	Clear sight
+you.metres	{0} m
 you.derived.carry	Can carry
 you.derived.rads	Radiation resisted
 you.derived.poison	Poison resisted
