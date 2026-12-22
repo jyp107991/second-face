@@ -71,6 +71,7 @@ export const q_a1_signal: QuestDef = {
     { id: 'pay', kind: 'barter', label: 'Pay the Hollow their track toll (or a circuit board)' },
     { id: 'talk', kind: 'talk', label: 'Tell the Hollow the voice is your problem', requires: { skill: 'speech', gte: 40 } },
     { id: 'gully', kind: 'stealth', label: 'Climb the gully past the camp', requires: { skill: 'stealth', gte: 40 } },
+    { id: 'haul', kind: 'survival', label: 'Carry the Hollow\'s copper down to the road with them, two days of it' },
     { id: 'fight', kind: 'fight', label: 'Clear the track' },
     { id: 'relay', kind: 'tech', label: 'Read the relay\'s traffic log', requires: { skill: 'science', gte: 35 } },
     { id: 'grid', kind: 'chrome', label: 'Listen through a grid link', requires: { chrome: 'ch_neural_link' } },
@@ -143,11 +144,17 @@ export const q_a1_jonah: QuestDef = {
         { id: 'day', text: 'The month ends', done: { flag: 'jonah_month_over' } },
       ],
       next: [
+        { if: { dead: 'npc_sh_02' }, stage: 'wells' },
         { if: { all: [{ flag: 'jonah_month_over' }, { not: { flag: 'jonah_fall_blocked' } }] }, stage: 'fell' },
         { if: { all: [{ flag: 'jonah_month_over' }, { not: { flag: 'jonah_fight_blocked' } }] }, stage: 'fought' },
         { if: { all: [{ flag: 'jonah_month_over' }, { not: { flag: 'jonah_fever_blocked' } }] }, stage: 'fevered' },
         { if: { flag: 'jonah_month_over' }, stage: 'lived' },
       ],
+    },
+    wells: {
+      journal: 'Jonah Reese is dead. He was behind the trough on Tribute Day, when Shale fought the Dogs, and Shale fought them because I asked it to. Within the month, the list said, and it did not say how. They buried him behind the sheriff\'s office. The list was right.',
+      end: 'done',
+      onEnter: [{ set: 'jonah_dead' }, { set: 'jonah_death', value: 'wells' }, { set: 'shale_broke' }, { decision: { id: 'jonah_died', text: 'Jonah Reese died before the month was out, as the list said: at the wells, in the fight I asked Shale for.' } }, { news: { tag: 'jonah_dead', text: 'Deputy Reese was killed at the wells when Shale fought the Dogs', valence: -20, size: 9, at: 'shale' } }, { memory: { npc: 'npc_sh_01', tag: 'jonah_died', valence: -20, strength: 100 } }, { memory: { npc: 'npc_sh_09', tag: 'son_died', valence: -40, strength: 100 } }, { event: 'title', data: { text: 'THE MONTH\nTHE LIST WAS RIGHT' } }],
     },
     fell: {
       journal: 'The month was out before I was back. Jonah Reese went up the windpump tower for the vane, the way he did every week, and a rung let go. Shale buried him behind the sheriff\'s office. The militia is four rifles again. The list was right.',

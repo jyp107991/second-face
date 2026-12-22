@@ -163,9 +163,10 @@ namespace SecondFace.Tests
             walk.Spoke += Heard;
             var beside = them.transform.position + them.transform.forward * 1.5f;
             if (UnityEngine.AI.NavMesh.SamplePosition(beside, out var hit, 3f, UnityEngine.AI.NavMesh.AllAreas)) walk.Walker.Agent.Warp(hit.position);
-            t0 = Time.realtimeSinceStartup;
-            while (Time.realtimeSinceStartup - t0 < 40f && line == null) yield return null;
-            Assert.That(line, Is.Not.Null, "a word as the player comes near");
+            // (their quiet is kept in the game's own seconds, of which a slow machine makes few: 40 s of a clock on the wall were not 14 of them)
+            t0 = Time.realtimeSinceStartup; var g0 = Time.time;
+            while (Time.time - g0 < 40f && Time.realtimeSinceStartup - t0 < 400f && line == null) { yield return Quiet(walk); yield return null; }
+            Assert.That(line, Is.Not.Null, $"a word as the player comes near ({them.Def.Id}, {Flat(them.transform.position, walk.Walker.transform.position):0.0} m off after {Time.time - g0:0} s)");
             Assert.That(over, Is.Not.Null);
             var speaker = over.GetComponentInParent<Townsperson>();
             Assert.That(speaker.Def.Barks, Does.Contain(line), "one of their own");

@@ -14,6 +14,10 @@ const ILYA = 'npc_sh_17';
 /** After Tribute Day: each says it once, by how it went (`tribute_outcome`), the next time the player talks to them. */
 const TRIBUTE = (eq: string): Cond => ({ flag: 'tribute_outcome', eq });
 const TRIBUTE_TOLD = (knows: string): Cond => ({ all: [{ flag: 'tribute_resolved' }, { not: { knows } }] });
+/** The deputy is dead: at the wells when Shale fought, or by the end of his month. */
+const JONAH_GONE: Cond = { any: [{ flag: 'jonah_dead' }, { dead: 'npc_sh_02' }] };
+/** The map was left a night with Hollis, and the whole bar heard two names: who has it out with the player over that, once. */
+const READ_OUT = (knows: string): Cond => ({ all: [{ flag: 'hollis_read_out' }, { not: { knows } }] });
 
 export const d_sh_mags: DialogueDef = {
   id: 'd_sh_mags', owner: 'npc_sh_03',
@@ -169,7 +173,7 @@ export const d_sh_nell: DialogueDef = {
         { id: 'nell.wheel', text: 'You mentioned the Wheel.', next: 'wheel', once: true },
         { id: 'nell.leave', text: 'You want to leave Shale.', if: { attr: 'wits', gte: 6 }, next: 'leave', once: true },
         { id: 'nell.mother', text: 'Is it just you and Mags?', next: 'mother', once: true },
-        { id: 'nell.water', text: 'The east cistern\'s gone green. The deputy drinks from it.', if: { all: [{ knows: 'jonah_drinks' }, { not: { flag: 'jonah_fever_blocked' } }] }, next: 'water' },
+        { id: 'nell.water', text: 'The east cistern\'s gone green. The deputy drinks from it.', if: { all: [{ knows: 'jonah_drinks' }, { not: { flag: 'jonah_fever_blocked' } }, { not: JONAH_GONE }] }, next: 'water' },
         bye,
       ],
     },
@@ -192,10 +196,11 @@ export const d_sh_nell: DialogueDef = {
 
 export const d_sh_ada: DialogueDef = {
   id: 'd_sh_ada', owner: 'npc_sh_01',
-  start: [{ if: { all: [{ flag: 'sh_ada_met' }, TRIBUTE_TOLD('ada_tribute_told')] }, node: 'tribute_after' }, { if: { flag: 'sh_ada_met' }, node: 'again' }, { node: 'intro' }],
+  start: [{ if: { all: [{ flag: 'sh_ada_met' }, TRIBUTE_TOLD('ada_tribute_told')] }, node: 'tribute_after' }, { if: { all: [{ flag: 'sh_ada_met' }, READ_OUT('ada_list_told')] }, node: 'list_after' }, { if: { flag: 'sh_ada_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     tribute_after: {
       text: [
+        { if: { all: [TRIBUTE('fought'), JONAH_GONE] }, text: '"One in the ground and one off his feet." She has the militia roll in front of her, and a ruler, and she hasn\'t ruled anything out yet. "Issa says we won. The whole street says it, they keep coming in here to say it to me. So that must be what it was."' },
         { if: TRIBUTE('fought'), text: '"Two of mine are off their feet and none of them are sorry." She turns the cup. "I\'d have paid. I want you to know that. I\'d have paid, and I\'d have been wrong, and I still don\'t know what it costs."' },
         { if: { flag: 'tribute_zero' }, text: '"Tribute Day. Measures given, none." She has it written on the blotter, and she reads it out as if somebody might correct her. "I went and looked at the tanks afterwards. I\'ve been sheriff nine years and I went and looked, in case it wasn\'t true." The cup comes off the letter, and goes back. "She\'ll want something for that. When she comes for it, I\'d like you to be in town."' },
         { if: TRIBUTE('negotiated'), text: '"The north tank\'s at the mark. First time I\'ve written that after a Tribute Day." She looks at the page. "I keep checking it."' },
@@ -207,6 +212,15 @@ export const d_sh_ada: DialogueDef = {
       ],
       effects: [{ learn: 'ada_tribute_told' }],
       options: [{ text: 'There\'s something else.', next: 'again' }, { text: '(Leave her to it.)', exit: true }],
+    },
+    list_after: {
+      text: [
+        { if: JONAH_GONE, text: '"Four months," says the sheriff. She is filling in the roster, and she goes on filling it in. "I had it from Pike, and I had it from the Corporal, and I had it from a man who\'d come in about a goat." She comes to a square with nobody in it and stops. "Dov was in there. He\'d gone in so as not to be at home. If you\'ve got any more of it to read, you read it to me."' },
+        { text: '"Four months," says the sheriff. She is filling in the roster, and she goes on filling it in. "I had it from Pike, and I had it from the Corporal, and I had it from a man who\'d come in about a goat. It was read out in a bar." She writes a name in a square, and looks at it, and it\'s the deputy\'s. "I\'d sooner have had it from you. Him too. Noted?"' },
+      ],
+      effects: [{ learn: 'ada_list_told' }, { trust: { npc: 'npc_sh_01', by: -10 } }],
+      interject: [{ companion: ILYA, text: '"Four months is long," Ilya says from the door. "Ada. It\'s a long time." She doesn\'t look up. "Is it," she says.' }],
+      options: [{ text: 'Noted.', next: 'again' }, { text: '(Leave her to it.)', exit: true }],
     },
     intro: {
       text: 'Sheriff Vey. You\'re new, you\'re armed or you\'re stupid, and you came in on foot, which means the salt cut or the Dogs. Which?',
@@ -236,11 +250,14 @@ export const d_sh_ada: DialogueDef = {
     name: { text: '"He didn\'t, and I asked twice. He had a way of not hearing questions. Pike at the Tollmen post talked to him longer than I did — ask him what it cost."', effects: [{ learn: 'pike_met_stranger' }], options: [{ text: 'What\'s at the overpass?', next: 'overpass' }, { text: 'Thanks.', next: 'rules' }] },
     overpass: { text: '"The Rust Dogs. Forty, fifty of them under a dead highway, with the water they take from us and the people they take from the road. The sign over it still says Exit Fourteen, and so do the maps; everybody here says the overpass. Kessler runs them; he\'s a thief with manners. His lieutenant has none. If you go, go in daylight, hands empty, and don\'t say my name like it\'s a password."', effects: [{ learn: 'overpass_dogs' }, { learn: 'kessler_name' }, { learn: 'loc_rustdogs' }], options: [{ text: 'Daylight, hands empty.', next: 'rules' }] },
     jonah_dead: {
-      text: [{ if: { flag: 'jonah_death', eq: 'fall' }, text: '"The tower." She doesn\'t look up from the desk. "Forty feet. Half the rungs. Everyone knew and I signed nothing." A long breath. "The militia\'s four rifles again. Pike was here this morning with a rate card for protection. I didn\'t throw him out."' }, { if: { flag: 'jonah_death', eq: 'fight' }, text: '"East street. Midnight. Alone, because that\'s how I had it drawn up." She is very still. "They didn\'t even take anything. The militia\'s four rifles again and Pike was here this morning with a rate card for protection. I didn\'t throw him out."' }, { text: '"Fever. From the east cistern, Nell says, and Nell\'s usually right." She looks at her hands. "I wrote the ration. Deputy drinks last. The militia\'s four rifles again and Pike was here this morning with a rate card for protection. I didn\'t throw him out."' }],
+      text: [{ if: { flag: 'jonah_death', eq: 'fall' }, text: '"The tower." She doesn\'t look up from the desk. "Forty feet. Half the rungs. Everyone knew and I signed nothing." A long breath. "The militia\'s four rifles again. Pike was here this morning with a rate card for protection. I didn\'t throw him out."' }, { if: { flag: 'jonah_death', eq: 'wells' }, text: '"I had him on the roof." She has the drawing of it out, the street and the pumps, with a cross for everybody. "He\'d swapped with Issa. He wanted the trough, because you can see the tanks from there." A long breath. "You asked me for a word and I said it. The militia\'s four rifles again. Pike was here this morning with a rate card for protection. I didn\'t throw him out."' }, { if: { flag: 'jonah_death', eq: 'fight' }, text: '"East street. Midnight. Alone, because that\'s how I had it drawn up." She is very still. "They didn\'t even take anything. The militia\'s four rifles again and Pike was here this morning with a rate card for protection. I didn\'t throw him out."' }, { text: '"Fever. From the east cistern, Nell says, and Nell\'s usually right." She looks at her hands. "I wrote the ration. Deputy drinks last. The militia\'s four rifles again and Pike was here this morning with a rate card for protection. I didn\'t throw him out."' }],
       effects: [{ set: 'ada_broke' }, { trust: { npc: 'npc_sh_01', by: -10 } }, { learn: 'ada_pike_protection' }, { lead: 'l_ada_protection' }],
       options: [{ text: 'I\'m sorry.', exit: true }],
     },
-    hound: { text: '"I noticed." She has not sat down since it walked in. "Issa wants to shoot it. Jonah wants to name it. Mags wants to charge people to look at it. I\'ve told all three no." She looks out at the yard, where it sits. "It looked at me once and then it stopped, as if it had decided something. I\'d like to know what." A breath. "Thank you. I think."', effects: [{ set: 'ada_hound_told' }, { trust: { npc: 'npc_sh_01', by: 10 } }, { memory: { npc: 'npc_sh_01', tag: 'hound', valence: 15, strength: 90 } }], options: [{ text: 'I\'d like to know too.', exit: true }] },
+    hound: { text: [
+      { if: JONAH_GONE, text: '"I noticed." She has not sat down since it walked in. "Issa wants to shoot it. Mags wants to charge people to look at it. I\'ve told them both no." She looks out at the yard, where it sits. "Jonah would have had a name for it by now." A breath. "Thank you. I think."' },
+      { text: '"I noticed." She has not sat down since it walked in. "Issa wants to shoot it. Jonah wants to name it. Mags wants to charge people to look at it. I\'ve told all three no." She looks out at the yard, where it sits. "It looked at me once and then it stopped, as if it had decided something. I\'d like to know what." A breath. "Thank you. I think."' },
+    ], effects: [{ set: 'ada_hound_told' }, { trust: { npc: 'npc_sh_01', by: 10 } }, { memory: { npc: 'npc_sh_01', tag: 'hound', valence: 15, strength: 90 } }], options: [{ text: 'I\'d like to know too.', exit: true }] },
     ghosts: {
       text: '"On a tap off my line." She lets that be a sentence by itself. "So the pressure drop has a name and a family, and the family wants a street."',
       options: [
@@ -297,8 +314,14 @@ export const d_sh_ada: DialogueDef = {
       options: [{ text: 'Understood.', exit: true }, { id: 'ada.help', text: 'You look like someone who needs hands.', next: 'help', once: true }],
     },
     help: { text: '"I need water and I need a month without a funeral. If you can get me either, come back." The corner of her mouth moves. "Noted, anyway."', effects: [{ learn: 'ada_needs_hands' }], options: [{ text: 'I\'ll keep it in mind.', exit: true }] },
+    counted: {
+      text: 'She doesn\'t move. You can hear the yard. "Did you get it?" she says. You say you did. "Then it was worth something to somebody." She turns the bill over and writes a number on the back, and lets you read it, because it\'s what the town will pay over the odds until the spring. "That\'s what it was worth to us," Ada says. "I don\'t thank you for telling me. But I\'ve been looking at eleven people all week as if it was them, and now I can stop."',
+      effects: [{ set: 'ada_count_owned' }, { trust: { npc: 'npc_sh_01', by: -20 } }, { memory: { npc: 'npc_sh_01', tag: 'sold_the_count', valence: -30, strength: 100 } }],
+      interject: [{ companion: ILYA, if: { flag: 'ilya_heard_count' }, text: '"I was there," Ilya says from the door. "I heard it done." Ada looks at him, and then writes something else on the back of the bill.' }],
+      options: [{ text: '(Go.)', exit: true }],
+    },
     again: {
-      text: [{ if: { standing: { settlement: 'shale', gte: 15 } }, text: 'People are saying your name without spitting. Keep it up.' }, { if: { standing: { settlement: 'shale', lte: -15 } }, text: 'I hear things. I\'m hearing them about you.' }, { text: 'Sheriff\'s office. Say it quick.' }],
+      text: [{ if: { all: [{ flag: 'nb_shale_sold' }, { not: { flag: 'ada_count_owned' } }] }, text: '"The guild\'s cart came with the price already written on it." She has the bill in front of her, squared to the blotter. "It knew what\'s in my tank to the bucket. It knew what we owe, and that we\'re behind. So somebody who\'s drunk with us sat down somewhere and told it." She looks at you for as long as she has looked at everybody else this week. "What do you want?"' }, { if: { standing: { settlement: 'shale', gte: 15 } }, text: 'People are saying your name without spitting. Keep it up.' }, { if: { standing: { settlement: 'shale', lte: -15 } }, text: 'I hear things. I\'m hearing them about you.' }, { text: 'Sheriff\'s office. Say it quick.' }],
       options: [
         { id: 'ada.stranger.again', text: 'About the man who died at our door.', if: { not: { knows: 'ada_saw_stranger' } }, next: 'cut' },
         { id: 'ada.overpass.again', text: 'Tell me about the overpass.', if: { not: { knows: 'overpass_dogs' } }, next: 'overpass' },
@@ -306,6 +329,7 @@ export const d_sh_ada: DialogueDef = {
         { id: 'ada.terms', text: 'Kessler\'s terms: half of last time, in water. I carried them myself.', if: { all: [{ flag: 'rd_terms_carried' }, { not: { flag: 'tribute_resolved' } }, { not: { flag: 'ada_terms_decided' } }] }, next: 'terms' },
         { id: 'ada.exodus', text: 'Some of the Dogs want out — Wren Calloway and her people. Would Shale have them?', if: { all: [{ any: [{ knows: 'wren_wants_out' }, { knows: 'wren_leaving' }] }, { not: { flag: 'shale_exodus_decided' } }] }, next: 'exodus' },
         { id: 'ada.ledger', text: 'Pike paid the outriders who shot the old man. (Show her the ledger page.)', if: { item: 'k_ledger_page' }, next: 'ledger_page' },
+        { id: 'ada.counted', text: 'It was me. I wanted something off the Exchange, and that was the price.', if: { all: [{ flag: 'nb_shale_sold' }, { not: { flag: 'ada_count_owned' } }] }, next: 'counted' },
         { id: 'ada.jonah.dead', text: 'Jonah.', if: { flag: 'jonah_dead' }, next: 'jonah_dead', once: true },
         { id: 'ada.jonah.lived', text: 'The month\'s out. He\'s alive.', if: { flag: 'jonah_lived' }, next: 'jonah_lived', once: true },
         { id: 'ada.ghosts', text: 'Five people live at Dry Wells, on a tap off your line. Would Shale take them in?', if: { all: [{ knows: 'dw_oriel_would_go' }, { not: { flag: 'ada_ghosts_decided' } }] }, next: 'ghosts' },
@@ -368,7 +392,10 @@ export const d_sh_jonah: DialogueDef = {
       ],
     },
     month: {
-      text: 'He straightens when he sees you, the way he does for everyone, and then a little more. "You\'re the one from the salt cut. The sheriff says you went to the overpass and came back, which nobody does." He waits to be told what to do with that.',
+      text: [
+        { if: { all: [{ flag: 'hollis_read_out' }, { not: { flag: 'jonah_told' } }] }, text: 'He sees you coming, and he does up his top button. "It\'s all right," says the deputy, before you can start. "I heard. Everybody\'s heard. Mrs Durrow gave me my dinner for nothing." He seems more upset about the dinner than about the rest of it. "Is there anything else on it? The map."' },
+        { text: 'He straightens when he sees you, the way he does for everyone, and then a little more. "You\'re the one from the salt cut. The sheriff says you went to the overpass and came back, which nobody does." He waits to be told what to do with that.' },
+      ],
       effects: [{ set: 'jonah_month_met' }],
       options: [
         { id: 'jonah.week', text: 'What does a deputy do with his week?', next: 'week', once: true },
@@ -390,7 +417,10 @@ export const d_sh_jonah: DialogueDef = {
     night: { text: '"Me. East street, midnight to four. The Corporal\'s got nine rifles and four that shoot, and the four sleep." He says it with pride, which is the problem. "If the Dogs come at night, I\'m the one who sees them first."', effects: [{ learn: 'jonah_patrols' }, { lead: 'l_jonah_patrol' }], options: [{ text: 'East street. Midnight to four.', next: 'month_again' }] },
     water: { text: '"East cistern, by the yard. It\'s gone a bit green." A shrug. "The deputy drinks last. Everybody else gets the pumps."', effects: [{ learn: 'jonah_drinks' }, { lead: 'l_jonah_water' }], options: [{ text: 'I\'d drink first, if I were you.', next: 'month_again' }] },
     name: {
-      text: 'He goes very still, and then he laughs, because he is twenty-two. "A list. Of — what, people who are going to —" He doesn\'t finish it. "Who wrote it?" You tell him you don\'t know. "Then it\'s not true till someone makes it true." He puts his hand on the badge without noticing.',
+      text: [
+        { if: { flag: 'hollis_read_out' }, text: '"I know," he says. "Dad told me. He sat on the end of my bed to do it, and he\'s not done that since I was nine." He tries out a laugh. "He said Hollis read it twice, because somebody at the back hadn\'t heard." His hand has gone to the badge. "It\'s only a list, though. It\'s not true till someone makes it true."' },
+        { text: 'He goes very still, and then he laughs, because he is twenty-two. "A list. Of — what, people who are going to —" He doesn\'t finish it. "Who wrote it?" You tell him you don\'t know. "Then it\'s not true till someone makes it true." He puts his hand on the badge without noticing.' },
+      ],
       interject: [
         { companion: WREN, text: '"Don\'t give him a day," Wren says, low, to you. "Give him a road to keep off. A man can keep off a road."' },
         { companion: ILYA, text: '"Somebody wrote it down." Ilya turns his left hand over and looks at the gaps in it. "Somebody always does."' },
@@ -620,6 +650,7 @@ export const d_sh_hollis: DialogueDef = {
         { id: 'hollis.kite', text: 'What\'s a kite day?', next: 'kite', once: true },
         { id: 'hollis.stranger', text: 'An old man sat here three weeks ago. Tall, hurt.', if: { all: [{ quest: 'q_ch1_shale' }, { any: [{ knows: 'hollis_likes_you' }, { trust: { npc: 'npc_sh_06', gte: 10 } }] }] }, next: 'stranger', once: true },
         { id: 'hollis.map', text: '(Show him the map.) Can you read this hand?', if: { all: [{ item: 'k_map' }, { not: { knows: 'hollis_read_map' } }, { any: [{ knows: 'hollis_likes_you' }, { trust: { npc: 'npc_sh_06', gte: 10 } }] }] }, next: 'map' },
+        { id: 'hollis.map.cold', text: '(Show him the map.) Can you read this hand?', if: { all: [{ item: 'k_map' }, { not: { knows: 'hollis_read_map' } }, { not: { knows: 'hollis_likes_you' } }, { trust: { npc: 'npc_sh_06', lte: 9 } }] }, next: 'map_cold' },
         { id: 'hollis.stranger.cold', text: 'An old man sat here three weeks ago.', if: { all: [{ quest: 'q_ch1_shale' }, { not: { knows: 'hollis_likes_you' } }, { trust: { npc: 'npc_sh_06', lte: 9 } }] }, next: 'stranger_cold', once: true },
         bye,
       ],
@@ -644,6 +675,29 @@ export const d_sh_hollis: DialogueDef = {
       effects: [{ learn: 'hollis_read_map' }, { learn: 'name1_decoded' }, { learn: 'name3_decoded' }, { set: 'jonah_named' }, { lead: 'l_name_jonah' }, { lead: 'l_name_vey' }, { xp: 80 }, { trust: { npc: 'npc_sh_06', by: 10 } }, { decision: { id: 'read_first_name', text: 'Hollis Crane read the first names on the stranger\'s map for me: Jonah Reese within the month; Ada Vey in four.' } }, { after: { minutes: 30 * 1440, id: 'jonah_month', effects: [{ set: 'jonah_month_over' }] } }, { quest: 'q_ch1_name', stage: 'read' }],
       options: [{ text: '(Fold the map.)', exit: true }],
     },
+    map_cold: {
+      text: 'He looks to see what you\'ve brought with it, which is nothing. "I don\'t read dry, pup." But his hand has come up off the bench by itself, and it has hold of the corner of the map, and the thumb is going along the marks one at a time. "Leave it with me," says Hollis Crane. "The one night. I\'m not saying I can. I don\'t want to be looked at while I find out."',
+      again: '"The one night," says Hollis. He still has hold of the corner.',
+      passives: [{ attr: 'senses', dc: 5, text: 'He has looked across at the door of the Dry Well twice since you sat down. Somebody in there might stand a man a drink for a map with marks on it.' }],
+      options: [
+        { id: 'hollis.map.leave', text: '(Leave the map with him till morning.)', effects: [{ until: 9 }], next: 'map_left' },
+        { text: '(Take the map back.)', next: 'intro' },
+      ],
+    },
+    map_left: {
+      speaker: 'npc_sh_10',
+      text: [
+        { if: JONAH_GONE, text: 'He isn\'t under the awning. He\'s across two chairs in the Dry Well, asleep, with the map open on the table and nine cups standing round the edge of it to keep it flat. Nell is sweeping. "They stood him one to read it," she says, "and then they stood him one to read it again. *Reese, Jonah. A month.* And we\'d only just buried him." She sweeps the same bit of floor. "*Vey, Ada. Four months.* Dov was in. He\'d come in so as not to be at home."' },
+        { text: 'He isn\'t under the awning. He\'s across two chairs in the Dry Well, asleep, with the map open on the table and nine cups standing round the edge of it to keep it flat. Nell is sweeping. "They stood him one to read it," she says, "and then they stood him one to read it again. *Reese, Jonah. A month. Vey, Ada. Four months.* He did the voice for it and everything." She sweeps the same bit of floor. "Dov was in," she says. "He put his money on the bar and he went home."' },
+      ],
+      interject: [
+        { companion: ILYA, text: 'Ilya goes over and takes the cups off the map, one at a time, and stacks them. "Vey," he says. He has all nine of them stacked before he says anything else. "Does she know?" Nell says that everybody knows.' },
+        { companion: 'npc_c9_03', text: '"You could\'ve told them to shut up," Tamsin says to Nell. "I did," says Nell. "I was doing the drinks, though."' },
+        { companion: WREN, text: '"Nine cups," Wren says. "For a road I\'d have sold you for four." She isn\'t smiling much.' },
+      ],
+      effects: [{ learn: 'hollis_read_map' }, { learn: 'name1_decoded' }, { learn: 'name3_decoded' }, { set: 'jonah_named' }, { set: 'hollis_read_out' }, { lead: 'l_name_jonah' }, { lead: 'l_name_vey' }, { xp: 40 }, { trust: { npc: 'npc_sh_02', by: -5 } }, { memory: { npc: 'npc_sh_09', tag: 'heard_it_in_a_bar', valence: -25, strength: 90 } }, { decision: { id: 'read_first_name', text: 'I left the stranger\'s map with Hollis Crane for a night, and he read two of the names out to the whole of the Dry Well for drinks: Jonah Reese within the month; Ada Vey in four.' } }, { news: { tag: 'map_read_out', text: 'Hollis Crane read a dead man\'s list out in the bar, twice, and the deputy and the sheriff are on it; the map was the salt-cut stranger\'s', valence: -20, size: 8, at: 'shale' } }, { after: { minutes: 30 * 1440, id: 'jonah_month', effects: [{ set: 'jonah_month_over' }] } }, { quest: 'q_ch1_name', stage: 'read' }],
+      options: [{ text: '(Take the map from under him.)', exit: true }],
+    },
     kite: { text: '"Machines, pup. Big wings, no bird in \'em, from before. They come up from the south when the wind\'s wrong and they look at you." He taps his nose. "Smell the air. Ozone. That\'s a kite day."', effects: [{ learn: 'kite_days' }], options: [{ text: 'Right.', next: 'intro' }] },
   },
 };
@@ -660,7 +714,7 @@ export const d_sh_yusra: DialogueDef = {
         { id: 'yusra.trade', text: 'What do you sell?', effects: [{ event: 'barter' }], exit: true, repeat: true },
         { id: 'yusra.fit', text: 'Could you fit something in me?', if: { all: [{ knows: 'yusra_work' }, { not: { knows: 'yusra_fits' } }] }, next: 'fit' },
         { id: 'yusra.table', text: 'I\'ll sit for the work.', if: { knows: 'yusra_fits' }, effects: [{ event: 'surgery' }], exit: true, repeat: true },
-        { id: 'yusra.filter', text: 'The east cistern. Could you build a filter for it?', if: { all: [{ knows: 'jonah_drinks' }, { not: { flag: 'jonah_fever_blocked' } }] }, next: 'filter' },
+        { id: 'yusra.filter', text: 'The east cistern. Could you build a filter for it?', if: { all: [{ knows: 'jonah_drinks' }, { not: { flag: 'jonah_fever_blocked' } }, { not: JONAH_GONE }] }, next: 'filter' },
         bye,
       ],
     },
@@ -678,17 +732,33 @@ export const d_sh_yusra: DialogueDef = {
 
 export const d_sh_dov: DialogueDef = {
   id: 'd_sh_dov', owner: 'npc_sh_09',
-  start: [{ node: 'intro' }],
+  start: [{ if: { all: [JONAH_GONE, { not: { knows: 'dov_son_told' } }] }, node: 'son_gone' }, { if: { all: [READ_OUT('dov_list_told'), { not: JONAH_GONE }, { not: { flag: 'jonah_lived' } }] }, node: 'list_after' }, { node: 'intro' }],
   nodes: {
+    son_gone: {
+      text: '"You\'re in the light," says Dov Reese, and you move. He has the pump in pieces on a cloth, every piece of it, in the order that it goes back, and he isn\'t putting any of it back. "He\'d got as far as chapter six," he says. "The manual. He\'d put a bit of string in it to keep the place." The string is on the cloth too, at the end of the row, after the last bolt. "I don\'t know what I\'m meant to do with that," says Dov.',
+      effects: [{ learn: 'dov_met' }, { learn: 'dov_son_told' }],
+      options: [
+        { id: 'dov.son.stay', text: '(Sit down on the other side of the cloth and pass him the pieces.)', effects: [{ time: 180 }, { trust: { npc: 'npc_sh_09', by: 15 } }, { memory: { npc: 'npc_sh_09', tag: 'passed_the_pieces', valence: 20, strength: 90 } }], exit: true },
+        { text: 'I\'m sorry.', exit: true },
+      ],
+    },
+    list_after: {
+      text: '"I\'d had the one drink," says Dov Reese. You\'re in his light, and for once he hasn\'t said so. "I was going to have the other one." He has a spanner on a nut, and he isn\'t leaning on it. "It\'s forty yards from that bench to my door. You could have come and said it to me."',
+      effects: [{ learn: 'dov_met' }, { learn: 'dov_list_told' }, { trust: { npc: 'npc_sh_09', by: -10 } }],
+      options: [{ text: 'I should have.', next: 'intro' }, { text: '(Go.)', exit: true }],
+    },
     intro: {
-      text: 'You\'re in the light. — Dov Reese. Pumps. If you\'re here about my boy, Ada\'s got him, go ask her what she\'s doing with him.',
+      text: [
+        { if: JONAH_GONE, text: 'You\'re in the light. — Pumps, is it? Go on, if it\'s pumps.' },
+        { text: 'You\'re in the light. — Dov Reese. Pumps. If you\'re here about my boy, Ada\'s got him, go ask her what she\'s doing with him.' },
+      ],
       again: 'Still in my light.',
       effects: [{ learn: 'dov_met' }],
       options: [
         { id: 'dov.pumps', text: 'Who runs the pumps?', next: 'pumps', once: true },
         { id: 'dov.pump_hand', text: 'The pressure on these never changes either, does it?', if: { all: [{ origin: 'pump_hand' }, { knows: 'c9_pressure_constant' }] }, next: 'pressure', once: true },
-        { id: 'dov.jonah', text: 'Your son seems set on the badge.', next: 'jonah', once: true },
-        { id: 'dov.tower', text: 'Stop sending Jonah up the tower.', if: { all: [{ knows: 'jonah_climbs' }, { not: { flag: 'jonah_fall_blocked' } }] }, next: 'tower' },
+        { id: 'dov.jonah', text: 'Your son seems set on the badge.', if: { not: JONAH_GONE }, next: 'jonah', once: true },
+        { id: 'dov.tower', text: 'Stop sending Jonah up the tower.', if: { all: [{ knows: 'jonah_climbs' }, { not: { flag: 'jonah_fall_blocked' } }, { not: JONAH_GONE }] }, next: 'tower' },
         bye,
       ],
     },

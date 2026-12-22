@@ -2,7 +2,9 @@ import type { DialogueDef, OptionDef, Text } from '../../engine/dialogue/dialogu
 import type { Cond, Effect } from '../../engine/world/logic';
 import { COMFORT_TALLY_BACK, COMFORT_WORD_NODES, COMFORT_WORD_OPTION, MARWOOD_BACK_NODES, MARWOOD_BACK_OPTION } from './a3_close';
 import { PNR_NODES, PNR_START } from './a3_ready';
+import { END_TREE } from './a3_ends';
 import { VAULT_DOOR_NODES, VAULT_DOOR_START } from './a3_vault';
+import { REGISTER_WAITS } from '../world/a3_conds';
 
 /**
  * Meridian, the Archive Spire (B3.11): the photograph read from the pack (beat 14, the date), the close and its steps,
@@ -171,8 +173,15 @@ export const d_ar_vault: DialogueDef = {
 };
 
 export const d_ar_plinth: DialogueDef = {
-  id: 'd_ar_plinth', owner: 'narrator', start: [{ node: 'look' }],
-  nodes: { look: { text: 'A plinth in the middle of the close with its bolts polished and nothing on them. A brass plate: MAGISTRATE OF ACCOUNTS — THE LAST BEFORE — and a name chiselled off so carefully the stone is smooth. Somebody has left a cairn stone on the corner, and somebody else has knocked it off, and it has been put back.', again: 'The empty plinth. THE LAST BEFORE, and a smooth place where a name was.', effects: [{ learn: 'ar_plinth_seen' }], options: [{ text: '(Leave it.)', exit: true }] } },
+  id: 'd_ar_plinth', owner: 'narrator', start: [{ if: REGISTER_WAITS, node: 'register' }, { node: 'look' }],
+  nodes: { register: {
+    text: 'The Court\'s register lies on the plinth where you left it, with a cairn stone on it for the wind. Nobody on the close has touched it. A good many of them have come up close enough to read it, and gone back down to tell the others.',
+    again: 'The register on the plinth, under its stone.',
+    options: [
+      { id: 'plinth.register', text: '(Take the stone off it, and go on.)', exit: true, repeat: true, effects: [{ event: 'dialogue', data: END_TREE.amend }] },
+      { text: '(Leave it lying.)', exit: true },
+    ],
+  }, look: { text: 'A plinth in the middle of the close with its bolts polished and nothing on them. A brass plate: MAGISTRATE OF ACCOUNTS — THE LAST BEFORE — and a name chiselled off so carefully the stone is smooth. Somebody has left a cairn stone on the corner, and somebody else has knocked it off, and it has been put back.', again: 'The empty plinth. THE LAST BEFORE, and a smooth place where a name was.', effects: [{ learn: 'ar_plinth_seen' }], options: [{ text: '(Leave it.)', exit: true }] } },
 };
 
 export const d_ar_foreman: DialogueDef = {

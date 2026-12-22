@@ -504,7 +504,7 @@ describe('B6q: every choice, asked twice; every refusal changes nothing', () => 
     ['refused', 'read', ['(Hold the key out to Nine.)'], { a3_reader: 'nine' }],
     ['worn', 'amend', ['(Sit down, and wait for the register.)'], {}],
   ];
-  it('each choice sets the end and its record, finishes the Spire\'s quest, and stands at its threshold for what follows', () => {
+  it('each choice sets the end and its record, begins the Spire\'s last page, and stands at its threshold for what follows', () => {
     for (const [sash, way, confirm, more] of CHOICES) {
       const a = allKeys(sash);
       const tag = `${sash} ${way} ${confirm[0]}`;
@@ -515,8 +515,8 @@ describe('B6q: every choice, asked twice; every refusal changes nothing', () => 
       expect(a.g.flags.a3_end, tag).toBe(END_OF[way]);
       for (const [k, v] of Object.entries(more)) expect(a.g.flags[k], `${tag} ${k}`).toBe(v);
       expect(a.g.world.decisions.filter((d) => d.id === 'a3_end'), tag).toHaveLength(1);
-      expect(stage(a.g, 'q_a3_spire'), tag).toBe('ended');
-      expect(status(a.g, 'q_a3_spire'), tag).toBe('done');
+      expect(stage(a.g, 'q_a3_spire'), tag).toBe('begun');
+      expect(status(a.g, 'q_a3_spire'), tag).toBe('active');
       expect(r.node, tag).toBe(`done_${way}`);
       const go_ = r.view()!.options;
       expect(go_.map((o) => [o.id, o.text, o.exit]), tag).toEqual([[`vault.go.${way}`, '(Go on.)', true]]);
@@ -616,7 +616,7 @@ describe('B6q: no lockout from "Before the steps"', () => {
       r.choose(first.id);
       x.q.update();
       expect(x.g.flags.a3_end, w).toBe(END_OF[w]);
-      expect(stage(x.g, 'q_a3_spire'), w).toBe('ended');
+      expect(stage(x.g, 'q_a3_spire'), w).toBe('begun');
     }
   }
 
@@ -690,7 +690,7 @@ describe('B6q: a save in the vault', () => {
     const m = await saveAndLoad(l.g);
     m.q.update();
     expect(m.g.flags.a3_end).toBe('amendment');
-    expect(stage(m.g, 'q_a3_spire')).toBe('ended');
+    expect(stage(m.g, 'q_a3_spire')).toBe('begun');
     expect(m.g.world.decisions.some((d) => d.id === 'a3_end')).toBe(true);
     expect(new DialogueRunner(DIALOGUES.d_a3_ledger, m.g, m.q).node).toBe('v_after');
   });

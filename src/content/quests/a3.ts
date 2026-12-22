@@ -312,7 +312,7 @@ export const q_a3_spire: QuestDef = {
     close: {
       journal: 'A card from the Ledger, in the post: THE DESIGNATE WILL ATTEND THE STEPS. Everyone who walked with me has come to the Spire\'s close. The steps go up from the lamp where the photograph was made; when I go up them, it ends there, one way or another.',
       objectives: [{ id: 'up', text: 'Climb the Spire\'s steps', done: PNR }],
-      next: [{ if: END, stage: 'ended' }, { if: SASH, stage: 'vault' }, { if: PNR, stage: 'steps' }],
+      next: [{ if: END, stage: 'begun' }, { if: SASH, stage: 'vault' }, { if: PNR, stage: 'steps' }],
     },
     steps: {
       journal: 'The steps of the photograph, the city come up to the foot of them, and the Court\'s unit holding the sash out to me. Below the steps, the steel door in the Spire\'s foot.',
@@ -321,7 +321,7 @@ export const q_a3_spire: QuestDef = {
         // B6p: the second hearing on the steps (E_FILE's third way), shown once it has been had
         { id: 'file', text: 'Be heard on my file again', done: F('a3_file'), optional: true, hidden: true },
       ],
-      next: [{ if: END, stage: 'ended' }, { if: SASH, stage: 'vault' }],
+      next: [{ if: END, stage: 'begun' }, { if: SASH, stage: 'vault' }],
     },
     vault: {
       journal: 'Under the Spire\'s foot, down a stair from the steel door: the Vault of Accounts, the racks that keep them humming one note, and the voice that has been speaking to me since Knock, waiting at the far end of the aisle by an oak desk. It will answer anything. It will wait as long as I like. What I do down here is the end of it.',
@@ -330,7 +330,13 @@ export const q_a3_spire: QuestDef = {
         { id: 'heard', text: 'Hear the Ledger out', done: F('a3_vault_met'), optional: true },
         { id: 'end', text: 'Decide', done: END },
       ],
-      next: [{ if: END, stage: 'ended' }],
+      next: [{ if: END, stage: 'begun' }],
+    },
+    // (every end can be left between its beats: the page stays open, and says where it is gone on with, until the last is played)
+    begun: {
+      journal: 'I have said it, and it is begun, and it does not go on without me. Whatever I leave standing down there or up on the steps will be standing as I left it when I come back. The steel door in the Spire\'s foot is open, and the desk is where I began.',
+      objectives: [{ id: 'through', text: 'Go back to the desk under the Spire, and see it through', at: { map: 'md_vault' }, done: F('a3_climax_done') }],
+      next: [{ if: F('a3_climax_done'), stage: 'ended' }],
     },
     ended: { journal: 'It is done, and the Reach will tell it as it stands.', end: 'done' },
   },

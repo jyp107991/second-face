@@ -28,6 +28,61 @@ namespace SecondFace.Tests
         [UnityTearDown]
         public IEnumerator CleanUp() { yield return BootTests.Clear(); }
 
+        /// <summary>While the main thread stands still for longer than ten seconds: which threads of the editor, and which other programs,
+        /// took the processor in each ten seconds of it (`test-results/starts_stood.txt`), so that what it waits for is seen and not guessed.</summary>
+        private sealed class Onlooker : System.IDisposable
+        {
+            private long _beat = System.Diagnostics.Stopwatch.GetTimestamp();
+            private volatile string _step = "";
+            private volatile bool _done;
+            private readonly string _path;
+            public Onlooker(string path)
+            {
+                _path = path; File.WriteAllText(path, "");
+                new System.Threading.Thread(Look) { IsBackground = true, Name = "Onlooker" }.Start();
+            }
+            public void Beat(string step) { _step = step; System.Threading.Interlocked.Exchange(ref _beat, System.Diagnostics.Stopwatch.GetTimestamp()); }
+            public void Dispose() => _done = true;
+
+            private double Still => (System.Diagnostics.Stopwatch.GetTimestamp() - System.Threading.Interlocked.Read(ref _beat)) / (double)System.Diagnostics.Stopwatch.Frequency;
+
+            private void Look()
+            {
+                while (!_done)
+                {
+                    System.Threading.Thread.Sleep(1000);
+                    if (Still < 10) continue;
+                    try
+                    {
+                        var still = Still; var a = Times();
+                        System.Threading.Thread.Sleep(10000);
+                        var b = Times();
+                        // (hundredths of a second of processor time in the ten seconds; the state is R running, S asleep, D waiting for the disk)
+                        var top = b.Select(k => (Name: k.Key, Ticks: k.Value.Ticks - (a.TryGetValue(k.Key, out var was) ? was.Ticks : 0), k.Value.State))
+                            .Where(x => x.Ticks >= 20 || x.Name.StartsWith("main ")).OrderByDescending(x => x.Ticks).Take(14);
+                        File.AppendAllText(_path, $"after '{_step}', still for {still:0} s: " + string.Join("; ", top.Select(x => $"{x.Name} {x.State} {x.Ticks}")) + "\n");
+                    }
+                    catch (System.Exception e) { File.AppendAllText(_path, e.Message + "\n"); }
+                }
+            }
+
+            private static Dictionary<string, (long Ticks, char State)> Times()
+            {
+                var o = new Dictionary<string, (long, char)>();
+                var me = System.Diagnostics.Process.GetCurrentProcess().Id;
+                void One(string file, string kind)
+                {
+                    string t; try { t = File.ReadAllText(file); } catch { return; }
+                    int l = t.IndexOf('('), r = t.LastIndexOf(')'); if (l < 0 || r < l) return;
+                    var id = t.Substring(0, l).Trim(); var f = t.Substring(r + 2).Split(' ');
+                    o[$"{(kind == "thread" && id == me.ToString() ? "main" : kind)} {t.Substring(l + 1, r - l - 1)}/{id}"] = (long.Parse(f[11]) + long.Parse(f[12]), f[0][0]);
+                }
+                foreach (var d in Directory.GetDirectories($"/proc/{me}/task")) One(d + "/stat", "thread");
+                foreach (var d in Directory.GetDirectories("/proc")) if (int.TryParse(Path.GetFileName(d), out var pid) && pid != me) One(d + "/stat", "program");
+                return o;
+            }
+        }
+
         private const int Starts = 75;
         /// <summary>The longest one frame may be (s): a shared machine with no graphics card draws the first ones slowly.</summary>
         private const float Longest = 30f;
@@ -38,14 +93,16 @@ namespace SecondFace.Tests
             var dir = Path.Combine(Application.temporaryCachePath, "starts-saves");
             var rows = new List<string>(); var wrong = new List<string>();
             var results = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "test-results")); Directory.CreateDirectory(results);
+            using var onlooker = new Onlooker(Path.Combine(results, "starts_stood.txt"));
             for (var n = 0; n < Starts; n++)
             {
+                onlooker.Beat("the last game goes");
                 yield return BootTests.Clear();
                 if (Directory.Exists(dir)) Directory.Delete(dir, true);
                 Bootstrap.MakeSession = () => new Session(new SecondFace.Core.Save.DirectoryBackend(dir));
                 Walkabout.StartAt = "shale";
                 float t0 = Time.realtimeSinceStartup, at = t0, longest = 0f; var where = "";
-                void Tick(string step) { var now = Time.realtimeSinceStartup; if (now - at > longest) { longest = now - at; where = step; } at = now; }
+                void Tick(string step) { onlooker.Beat(step); var now = Time.realtimeSinceStartup; if (now - at > longest) { longest = now - at; where = step; } at = now; }
                 SceneManager.LoadScene("Boot");
                 yield return null; Tick("the scene");
                 var boot = Object.FindAnyObjectByType<Bootstrap>();
