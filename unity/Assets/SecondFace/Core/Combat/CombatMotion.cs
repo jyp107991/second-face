@@ -111,6 +111,12 @@ namespace SecondFace.Core.Combat
         public string Then;
         /// <summary>The crossfade into it (s).</summary>
         public float Fade = 0.2f;
+        /// <summary>The crossfade out of it at its end, for everyone and (when above 0) for women (s): the body's way back to the stance it
+        /// goes on in. A woman's two-handed cut ends bent well over: lifted back in <see cref="CombatMotion.Back"/> her trunk turned at up to
+        /// 239 deg/s, faster than its actor ever moves hers (145), and read as a snap.</summary>
+        public float Back = CombatMotion.Back, BackF;
+        /// <summary>The way back's time for a body.</summary>
+        public float BackFor(bool female) => female && BackF > 0f ? BackF : Back;
         public HandsIk Hands = HandsIk.Clip;
         /// <summary>The motion gate's set it is measured under (docs/PEOPLE_MOTION.md §2.7): guard, strike, aim, aim_pistol,
         /// crouch, reload, yield, hit, throw, rise, carry.</summary>
@@ -143,6 +149,8 @@ namespace SecondFace.Core.Combat
         public const string FullLayer = "Combat", ArmsLayer = "CombatArms";
         public const string ArmsParam = "CombatArms", CrouchParam = "CombatCrouch", RateParam = "CombatRate", SexParam = "Sex";
         public const string None = "none";
+        /// <summary>A one-shot's way back unless its state says otherwise (s).</summary>
+        public const float Back = 0.25f;
         /// <summary>The base layer's state while the fight's stance has the body: the people's locomotion as it is, without
         /// Unity's Foot IK. Unity applies Foot IK by the base layer's state under every layer over it, the fight's too
         /// (whose states are built without it): on the bodies it bent the long gun aim's straight leg from the take's 7.2° to
@@ -287,9 +295,9 @@ namespace SecondFace.Core.Combat
             var l = new List<MotionState>();
             MotionState S(string name, string clip, string clipF = null, bool loop = false, string then = ToIdle, float speed = 1f,
                           float from = 0f, float cut = 1f, float fade = 0.2f, HandsIk hands = HandsIk.Clip, string gate = null, string layer = FullLayer, string only = null,
-                          bool inPlace = false)
+                          bool inPlace = false, float backF = 0f)
             {
-                var s = new MotionState { Name = name, Clip = clip, ClipF = clipF, Loop = loop, Then = loop ? null : then, Speed = speed, From = from, Cut = cut, Fade = fade, Hands = hands, Gate = gate, Layer = layer, Only = only, InPlace = inPlace };
+                var s = new MotionState { Name = name, Clip = clip, ClipF = clipF, Loop = loop, Then = loop ? null : then, Speed = speed, From = from, Cut = cut, Fade = fade, Hands = hands, Gate = gate, Layer = layer, Only = only, InPlace = inPlace, BackF = backF };
                 l.Add(s);
                 return s;
             }
@@ -335,6 +343,9 @@ namespace SecondFace.Core.Combat
             // TEMP melee pick: the same two states with the trial clip for a woman (played only while MeleePick is on)
             S("club2_strike_t", "club_overhead_cmu", "club_cut_f_cmu", fade: 0.15f, cut: 0.9f, hands: HandsIk.OffHand, gate: "strike2");
             S("club2_strike_b_t", "club_overhead_cmu", "club_cut_f_cmu", fade: 0.15f, cut: 0.9f, hands: HandsIk.OffHand, gate: "strike2");
+            // TEMP way back: the same two with the slowed way back (played only while SlowBack is on too)
+            S("club2_strike_s", "club_overhead_cmu", "club_cut_f_cmu", fade: 0.15f, cut: 0.9f, hands: HandsIk.OffHand, gate: "strike2", backF: 0.45f);
+            S("club2_strike_b_s", "club_overhead_cmu", "club_cut_f_cmu", fade: 0.15f, cut: 0.9f, hands: HandsIk.OffHand, gate: "strike2", backF: 0.45f);
             // throws (the woman's captured; the man's a flagged hand-keyed stopgap: no man's throw is captured)
             // (combat set v4.5: from a still stance to a still stance; the action resolves at the release, ResolveAt, and the
             // recovery plays on to the still stance, 0.97, unless a new order blends it out)
@@ -448,6 +459,8 @@ namespace SecondFace.Core.Combat
 
         /// <summary>TEMP melee pick (never to land): on only while MeleePickB runs: a woman's two-handed blow is the trial clip.</summary>
         public static bool MeleePick;
+        /// <summary>TEMP way back (never to land): on only while MeleePickC, the pictures' second blow and WayBackOrders run: her trial blow has the slowed way back.</summary>
+        public static bool SlowBack;
 
         /// <summary>The blow for an attack (<paramref name="n"/>: the fighter's count of blows so far, so they vary).</summary>
         public static string Strike(Arms a, bool female, int n)
@@ -457,7 +470,7 @@ namespace SecondFace.Core.Combat
             {
                 // (the slash's body is a man's captured hook on everyone, flagged: no woman's hook is captured)
                 case Arms.Melee: return n % 3 == 2 ? "melee_strike" : "melee_slash";
-                case Arms.Club2: return (n % 2 == 0 ? "club2_strike" : "club2_strike_b") + (MeleePick && female ? "_t" : "");   // TEMP melee pick: the switch
+                case Arms.Club2: return (n % 2 == 0 ? "club2_strike" : "club2_strike_b") + (MeleePick && female ? SlowBack ? "_s" : "_t" : "");   // TEMP melee pick, TEMP way back: the switches
                 default:
                     var pool = female ? WomenBlows : MenBlows;
                     return pool[n % pool.Length];

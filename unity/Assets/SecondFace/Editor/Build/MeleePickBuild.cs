@@ -55,7 +55,7 @@ namespace SecondFace.EditorTools
             var ctl = set != null ? set.Controller as AnimatorController : null;
             if (ctl == null) throw new InvalidDataException("no set or controller after the build");
             var states = ctl.layers.First(l => l.name == CombatMotion.FullLayer).stateMachine.states.Select(s => s.state).ToDictionary(s => s.name, s => s);
-            foreach (var (state, clip) in new[] { ("club2_strike_f", "club_thrust_f_built"), ("club2_strike_b_f", "club_thrust_f_built"), ("club2_strike_t_f", Trial), ("club2_strike_b_t_f", Trial) })
+            foreach (var (state, clip) in new[] { ("club2_strike_f", "club_thrust_f_built"), ("club2_strike_b_f", "club_thrust_f_built"), ("club2_strike_t_f", Trial), ("club2_strike_b_t_f", Trial), ("club2_strike_s_f", Trial), ("club2_strike_b_s_f", Trial) })
             {
                 var want = CombatAnimatorBuild.Clip(clip);
                 if (want == null || !states.TryGetValue(state, out var s) || s.motion != want) throw new InvalidDataException($"the controller's {state} does not play {clip}");
@@ -64,6 +64,21 @@ namespace SecondFace.EditorTools
                 log.AppendLine(string.Format(CultureInfo.InvariantCulture, "{0}: {1}, {2:0.0000} s, {3} skeletons' turns, beats {4}", state, clip, f.Length, f.Turns.Length,
                     string.Join(" ", f.Events.Select((e, i) => e + "@" + f.Times[i].ToString("0.000", CultureInfo.InvariantCulture)))));
             }
+            // TEMP way back: every one-shot's way out as built, by body: 0.25 s for everyone but the women's trial blow, 0.45 s
+            var ways = 0; var slow = new System.Collections.Generic.List<string>();
+            foreach (var s in CombatMotion.States.Where(s => s.Layer == CombatMotion.FullLayer && !s.Loop))
+                foreach (var female in new[] { false, true })
+                {
+                    if (!states.TryGetValue(s.AnimName(female), out var st)) continue;
+                    foreach (var t in st.transitions)
+                    {
+                        ways++;
+                        if (!t.hasFixedDuration || Mathf.Abs(t.duration - s.BackFor(female)) > 1e-4f) throw new InvalidDataException($"{st.name}'s way back is {t.duration}, not {s.BackFor(female)}");
+                        if (t.duration != CombatMotion.Back && !slow.Contains(st.name)) slow.Add(st.name);
+                    }
+                }
+            log.AppendLine($"ways back: {ways}; not {CombatMotion.Back.ToString(CultureInfo.InvariantCulture)} s: {string.Join(" ", slow.OrderBy(x => x, StringComparer.Ordinal))}");
+            if (slow.Count != 2 || slow.Any(x => !x.EndsWith("_s_f"))) throw new InvalidDataException("the slow ways back are not arm c's two trial blows alone");
             log.AppendLine($"turn stamp {set.TurnStamp}");
         }
 

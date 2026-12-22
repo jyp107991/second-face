@@ -751,6 +751,129 @@ namespace SecondFace.Tests
             Assert.That(measured[0], Is.GreaterThan(0), "TEMP melee pick: nothing was measured");
         }
 
+        // ---------------------------------------------------------------- TEMP way back (m1melee 2026-12-22; never to land)
+        /// <summary>TEMP way back, arm C: arm B again (the trial clip) with the slow way back, 0.45 s; the whole gate on the 25 women. Every two-handed
+        /// blow's way back is read as drawn (TrunkTrace). Read by w8/PREREG16.txt; writes test-results/motion_gate_melee_c.* and way_back_gate.csv.</summary>
+        [UnityTest, Timeout(14400000), PrebuildSetup(typeof(MeleePickSetup))]
+        public IEnumerator MeleePickC()
+        {
+            TrunkTrace.All.Clear(); TrunkTrace.Auto = true; Fighter.Made = f => TrunkTrace.On(f);
+            CombatMotion.SlowBack = true;
+            var inner = Melee(true, "c");
+            try { while (inner.MoveNext()) yield return inner.Current; }
+            finally { TrunkTrace.Auto = false; Fighter.Made = null; CombatMotion.SlowBack = false; }
+            var rows = TrunkTrace.All.Where(w => w.What.StartsWith("back:")).ToList();
+            WayBackCsv("way_back_gate.csv", new[] { "person,state,seconds,frames,peak_deg_s,peak_at_s,tilt_before,tilt_after,closed" }
+                .Concat(rows.Select(w => System.FormattableString.Invariant($"{w.Id},{w.What.Substring(5)},{w.T:0.0000},{w.Frames},{w.Peak:0.00},{w.PeakAt:0.0000},{w.Tilt0:0.00},{w.Tilt1:0.00},{w.Closed}"))));
+            Debug.Log(System.FormattableString.Invariant($"TEMP way back: {rows.Count} ways back of {rows.Select(w => w.Id).Distinct().Count()} people; the fastest trunk {(rows.Count > 0 ? rows.Max(w => w.Peak) : -1f):0.0} deg/s"));
+            Assert.That(rows.Count, Is.GreaterThan(0), "TEMP way back: no way back was seen");
+        }
+
+        private static void WayBackCsv(string name, IEnumerable<string> lines) =>
+            File.WriteAllText(Path.GetFullPath(Path.Combine(Application.dataPath, "..", "test-results", name)), string.Join("\n", lines) + "\n");
+
+        /// <summary>TEMP way back: what is ordered as early as the fight orders it, 0.35 s after the blow's impact (CombatStage's own beat): a walk of 4 m on
+        /// the mesh with a turn at its end, the next blow as the stage gives it (OnAim, then OnStrike), the same at a target 90 deg round, a hard hit,
+        /// a fall; and the walk at twice the pace. The 25 women and two men. For each: the frames a walk or a turn waited, how long until the asked play
+        /// was the fighter's own, and the trunk's speed. It judges nothing (w8/PREREG16.txt does); writes test-results/way_back_orders.csv.</summary>
+        [UnityTest, Timeout(7200000), PrebuildSetup(typeof(MeleePickSetup))]
+        public IEnumerator WayBackOrders() => Fixed(Orders());
+
+        private static IEnumerator Orders()
+        {
+#if UNITY_EDITOR
+            var cat = AssetDatabase.LoadAssetAtPath<RocketboxCatalog>("Assets/SecondFace/People/Rocketbox/RocketboxCatalog.asset");
+            var assets = AssetDatabase.LoadAssetAtPath<WorldAssets>("Assets/SecondFace/World/WorldAssets.asset");
+            Assert.That(cat != null && assets != null && assets.Combat != null, Is.True, "TEMP way back: the catalogue and the set");
+            yield return BootTests.Clear();
+            var root = new GameObject("way back");
+            var runner = root.AddComponent<Runner>();
+            var flat = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            flat.transform.SetParent(root.transform); flat.transform.localScale = new Vector3(60f, 1f, 60f); flat.transform.position = new Vector3(0f, -0.5f, 0f);
+            Physics.SyncTransforms();
+            var settings = PlaceNav.Settings(); settings.overrideVoxelSize = true; settings.voxelSize = 0.15f;
+            var ground = new List<UnityEngine.AI.NavMeshBuildSource> { new() { shape = UnityEngine.AI.NavMeshBuildSourceShape.Box, transform = Matrix4x4.Translate(new Vector3(0f, -0.5f, 0f)), size = new Vector3(60f, 1f, 60f) } };
+            var mesh = UnityEngine.AI.NavMesh.AddNavMeshData(UnityEngine.AI.NavMeshBuilder.BuildNavMeshData(settings, ground, new Bounds(Vector3.zero, new Vector3(64f, 8f, 64f)), Vector3.zero, Quaternion.identity));
+            if (Registry.Items.Count == 0)
+            {
+                var db = new ContentDb();
+                foreach (var name in ContentDb.Registries) db.Load(name, File.ReadAllText(Path.Combine(Application.streamingAssetsPath, "content", name + ".json")));
+                Registry.Load(db);
+            }
+            var fx = new CombatFx(root.transform);
+            var rows = new List<string> { "person,order,pace,impact_s,coming_back,at_bound,walk_waits,turn_waits,wait_frames,own_after_frames,fall_wait_frames,moved_m,peak_deg_s,peak_at_s,tilt_before,tilt_after,done" };
+            CombatMotion.MeleePick = CombatMotion.SlowBack = true;
+            try
+            {
+                foreach (var id in MeleePeople.Concat(new[] { "Business_Male_01", "Male_Adult_05" }))
+                {
+                    var female = Female(id);
+                    var walker = Walker.Create(cat.Get(id), assets.Locomotion, Vector3.zero, 0f, !female);
+                    var go = walker.gameObject; go.name = "gate_" + id; go.transform.SetParent(root.transform);
+                    var p = RbPeople.Of(id);
+                    RbDress.Apply(go, RbPeople.DyesFor(p, "gate_" + id, p?.Roles?.FirstOrDefault() ?? "settler", null));
+                    yield return Wait(1f);
+                    var v = CombatViews.ForBody(GateUnit(id, "w_sledge"), go.transform, runner, fx, assets.Combat, female, theirs: false, walker: walker);
+                    Assert.That(v, Is.Not.Null, "TEMP way back: " + id + "'s view");
+                    var trace = TrunkTrace.On(v.Fighter);
+                    yield return Wait(1.5f);
+                    foreach (var (order, pace) in new[] { ("walk", 1f), ("blow", 1f), ("blow90", 1f), ("hit", 1f), ("walk", 2f), ("fall", 1f) })
+                    {
+                        v.Pace = new CombatPace(pace, false);
+                        double Yaw() => go.transform.eulerAngles.y;
+                        Vector3 Ahead(float m) => go.transform.position + go.transform.forward * m;
+                        var landed = false; var f0 = Time.frameCount;
+                        v.FaceNext(Yaw());
+                        runner.StartCoroutine(Counted(v.OnStrike(Ahead(0.96f), true), () => landed = true));
+                        for (var f = 0; f < Frames(4f) && !landed; f++) yield return null;
+                        var impact = (Time.frameCount - f0) / 60f;
+                        yield return Wait(0.35f / pace);
+                        // the order, as early as the fight gives it
+                        AnimatedUnitView.WalkWaits = AnimatedUnitView.TurnWaits = AnimatedUnitView.WaitMaxFrames = AnimatedUnitView.FallWaitMax = 0;
+                        var bounds = AnimatedUnitView.UnboundAtBound; var coming = v.Fighter.ComingBack; var was = v.Fighter.Current; var from = go.transform.position;
+                        var w = trace.Begin(order, 1.4f);
+                        var done = false; var asked = Time.frameCount; var own = -1;
+                        if (order == "walk")
+                        {
+                            v.FaceWalk(Yaw() + 60.0);
+                            var to = Ahead(4f);
+                            runner.StartCoroutine(Counted(v.OnMove(to, new List<Vector3> { from, to }, true), () => done = true));
+                        }
+                        else if (order == "blow" || order == "blow90")
+                        {
+                            var yaw = Yaw() + (order == "blow90" ? 90.0 : 0.0);
+                            var at = go.transform.position + Quaternion.Euler(0f, (float)yaw, 0f) * Vector3.forward * 0.96f;
+                            IEnumerator Next() { v.FaceNext(yaw); yield return v.OnAim(at); yield return v.OnStrike(at, true); }
+                            runner.StartCoroutine(Counted(Next(), () => done = true));
+                        }
+                        else if (order == "hit") { v.OnHit(Ahead(1f), "torso", "crit"); done = true; }
+                        else { v.OnFall(Ahead(1f)); done = true; }
+                        for (var f = 0; f < Frames(8f) && !(done && w.Closed); f++)
+                        {
+                            var c = v.Fighter.Current;
+                            if (own < 0 && (order == "blow" || order == "blow90" ? c != was && c != null && c.StartsWith("club2_strike") : order == "hit" ? c != was : order == "walk" && (go.transform.position - from).magnitude > 0.01f)) own = Time.frameCount - asked;
+                            yield return null;
+                        }
+                        rows.Add(System.FormattableString.Invariant($"{id},{order},{pace},{impact:0.0000},{coming},{AnimatedUnitView.UnboundAtBound - bounds},{AnimatedUnitView.WalkWaits},{AnimatedUnitView.TurnWaits},{AnimatedUnitView.WaitMaxFrames},{own},{AnimatedUnitView.FallWaitMax},")
+                            + System.FormattableString.Invariant($"{(go.transform.position - from).magnitude:0.00},{w.Peak:0.00},{w.PeakAt:0.0000},{w.Tilt0:0.00},{w.Tilt1:0.00},{done && w.Closed}"));
+                        yield return Wait(1.5f);
+                    }
+                    v.OnEnd();
+                    Object.Destroy(go);
+                    yield return null;
+                }
+            }
+            finally { CombatMotion.MeleePick = CombatMotion.SlowBack = false; UnityEngine.AI.NavMesh.RemoveNavMeshData(mesh); WayBackCsv("way_back_orders.csv", rows); }
+            Debug.Log($"TEMP way back: {rows.Count - 1} orders written");
+            Assert.That(rows.Count, Is.GreaterThan(1), "TEMP way back: nothing was ordered");
+            Object.Destroy(root);
+            yield return null;
+#else
+            Assert.Ignore("editor only");
+            yield break;
+#endif
+        }
+
         /// <summary>TEMP melee pick, pictures only, after both arms: three of the women give today's blow and then the trial's, seen from the game's
         /// camera (unity/Screenshots/melee_pick_*). Nothing is measured and nothing is judged by it. THE GATE IS RED: no picture of it is a pass.</summary>
         [UnityTest, Timeout(3600000), PrebuildSetup(typeof(MeleePickSetup))]
@@ -800,12 +923,12 @@ namespace SecondFace.Tests
                 yield return Wait(1.5f);
                 foreach (var cut in new[] { false, true })
                 {
-                    CombatMotion.MeleePick = cut;
+                    CombatMotion.MeleePick = CombatMotion.SlowBack = cut;
                     try
                     {
                         var done = false;
                         runner.StartCoroutine(Counted(v.OnStrike(go.transform.position + Vector3.forward * 0.96f, true), () => done = true));
-                        for (var f = 0; f <= 72; f++)
+                        for (var f = 0; f <= 108; f++)
                         {
                             if (f % 12 == 0 || f == 42)
                             {
@@ -813,7 +936,7 @@ namespace SecondFace.Tests
                                 cam.enabled = true;
                                 var focus = go.transform.position + Vector3.up * 1.2f; var rot = Quaternion.Euler(50f, 210f, 0f);
                                 cam.transform.SetPositionAndRotation(focus - rot * Vector3.forward * OrbitRig.MinDistance, rot);
-                                yield return ScreenshotTests.Capture($"melee_pick_{(cut ? "b" : "a")}_{id}_{f:00}", 900, 900);
+                                yield return ScreenshotTests.Capture($"melee_pick_{(cut ? "c" : "a")}_{id}_{f:00}", 900, 900);
                                 cam.enabled = false; Time.timeScale = keep;
                             }
                             yield return null;
@@ -821,7 +944,7 @@ namespace SecondFace.Tests
                         for (var f = 0; f < Frames(3f) && !done; f++) yield return null;
                         yield return Wait(1f);
                     }
-                    finally { CombatMotion.MeleePick = false; Time.timeScale = 1f; }
+                    finally { CombatMotion.MeleePick = CombatMotion.SlowBack = false; Time.timeScale = 1f; }
                 }
                 v.OnEnd();
                 Object.Destroy(go);

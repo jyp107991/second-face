@@ -258,6 +258,8 @@ namespace SecondFace.Game.Fighting
 
         // ------------------------------------------------------------------------------------------- making one
 
+        /// <summary>TEMP way back (never to land): a view took this body (the pick's trace goes on it).</summary>
+        public static System.Action<Fighter> Made;
         /// <summary>The fighter on a body's animator (made once; null: no humanoid, no combat layers, no set).</summary>
         public static Fighter Ensure(Animator a, CombatSet set, bool female, Transform body, string who)
         {
@@ -269,6 +271,7 @@ namespace SecondFace.Game.Fighting
             f.StopHandBack();
             f.Set = set; f.Female = female; f.Body = body != null ? body : a.transform; f.Who = who;
             f.Bind();
+            Made?.Invoke(f);   // TEMP way back
             return f;
         }
 
@@ -975,6 +978,20 @@ namespace SecondFace.Game.Fighting
         /// <summary>(S1) The body belongs to an applied play or to its shift: a root-applying play asked and not at its cut, a play still applying
         /// its root, or the hold. The one predicate every writer of the body but the battle's own waits on.</summary>
         public bool Bound => BeforeCut || _applied != null || _bodyHeld;
+        /// <summary>On a slow way back (<see cref="MotionState.BackFor"/> over the usual <see cref="CombatMotion.Back"/>): the one-shot itself or its
+        /// crossfade into the stance. A walk or a turn takes the whole layer away in 0.25 or 0.15 s, so begun now it would lift the body as
+        /// fast as the short way back did; <see cref="AnimatedUnitView"/> starts them once she is up.</summary>
+        public bool ComingBack
+        {
+            get
+            {
+                if (!Ready || _a == null || _full < 0) return false;
+                var c = _a.GetCurrentAnimatorStateInfo(_full);
+                if (!Names.TryGetValue(c.shortNameHash, out var n)) return false;
+                var s = CombatMotion.State(n);
+                return s != null && !s.Loop && s.BackFor(Female) > CombatMotion.Back;
+            }
+        }
         /// <summary>(S1) What binds the body now (logs).</summary>
         public string BoundWhy => BeforeCut ? $"{_rootState} before its cut" : _applied != null ? $"{_applied} applying" : _bodyHeld ? $"held for {_heldFor}'s shift"
             : _deferred != null ? $"{_deferred.Value.State} deferred" : "free";

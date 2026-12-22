@@ -68,6 +68,7 @@ namespace SecondFace.Tests
                         {
                             Assert.That(t.hasExitTime, Is.True, st.name);
                             Assert.That(t.exitTime, Is.EqualTo(Mathf.Min(s.Cut, 0.97f)).Within(1e-4f), st.name + " goes on at its cut");
+                            Assert.That(t.hasFixedDuration && Mathf.Abs(t.duration - s.BackFor(female)) < 1e-4f, Is.True, st.name + "'s way back takes its own time");
                         }
                         // every weapon (and, going to the idle, both stances) has its way on
                         if (s.Then == CombatMotion.ToIdle || s.Then == CombatMotion.ToCover)
