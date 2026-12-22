@@ -127,7 +127,7 @@ namespace SecondFace.Tests
                 catch (System.Exception e) { end = "ERROR " + e; break; }
                 yield return now;
             }
-            _back?.Invoke(); _back = null; LongGunStance.Off = false;
+            _back?.Invoke(); _back = null; LongGunStance.Off = LongGunStance.AimAsClip = false;
             Time.captureDeltaTime = keep;
             Note($"{end}, {Time.realtimeSinceStartup - t0:0} s");
             // (what failed to run fails the test; what the people measured never does)
@@ -138,6 +138,15 @@ namespace SecondFace.Tests
         }
 
         private static System.Action _back;
+        private static float _stepOff;
+        private static readonly Dictionary<string, string> _cells = new(), _frames = new();
+        /// <summary>How many lines of two arms' records differ (their first field, the arm's name, left out).</summary>
+        private static int Unlike(string a, string b)
+        {
+            var x = a.Split('\n'); var y = b.Split('\n'); var n = Mathf.Abs(x.Length - y.Length);
+            for (var i = 0; i < Mathf.Min(x.Length, y.Length); i++) if (x[i].Substring(x[i].IndexOf(',') + 1) != y[i].Substring(y[i].IndexOf(',') + 1)) n++;
+            return n;
+        }
         private static void Note(string s) { Say(s); File.AppendAllText(Path.Combine(Out, "log.txt"), s + "\n"); }
 
 #if UNITY_EDITOR
@@ -177,15 +186,23 @@ namespace SecondFace.Tests
             var ids = cat.People.Where(e => e != null && e.Prefab != null).Select(e => e.Id).OrderBy(s => s).ToArray();
             Note($"{ids.Length} people");
             for (var from = 0; from < ids.Length; from += 10)
-                foreach (var arm in new[] { "A", "B", "A2" })
+                foreach (var arm in new[] { "A", "B", "C", "A2" })
                 {
                     if (Time.realtimeSinceStartup - t0 > Budget) throw new System.InvalidOperationException($"over its {Budget:0} s at person {from}, arm {arm}");
-                    // (A, A2: main as it is, every change behind the one switch; B: the family)
-                    LongGunStance.Off = arm != "B";
-                    if (arm == "B") _back = SwapStates();
-                    yield return Batch(arm, ids.Skip(from).Take(10).ToArray(), cat, assets, arm == "B" ? ours : assets.Locomotion);
+                    // (A, A2: main as it is, every change behind the one switch; B: the family; C: the family with the aim as main has it)
+                    var family = arm is "B" or "C";
+                    LongGunStance.Off = !family; LongGunStance.AimAsClip = arm == "C";
+                    if (family) _back = SwapStates();
+                    yield return Batch(arm, ids.Skip(from).Take(10).ToArray(), cat, assets, family ? ours : assets.Locomotion);
                     _back?.Invoke(); _back = null;
-                    Note($"{arm} {from}-{Mathf.Min(from + 10, ids.Length) - 1} at {Time.realtimeSinceStartup - t0:0} s");
+                    Note($"{arm} {from}-{Mathf.Min(from + 10, ids.Length) - 1} at {Time.realtimeSinceStartup - t0:0} s, step off 1/60 by at most {_stepOff:0.0e0} s");
+                    if (_stepOff > 1e-4f) throw new System.InvalidOperationException("the frames are not 1/60 s: the launch runs on the machine's clock");
+                    if (arm != "A2") continue;
+                    // (the harness's own gate, the coordinator's ruling on pick 4: the same setting twice gives the same numbers, to the last digit, or
+                    // nothing can be read; a first batch that fails it ends the launch, a later one is told and fails the reading)
+                    var off = Unlike(_cells["A"], _cells["A2"]); var offF = Unlike(_frames["A"], _frames["A2"]);
+                    Note($"twins {from}: {off} of {_cells["A"].Count(c => c == '\n')} cells and {offF} of {_frames["A"].Count(c => c == '\n')} frames differ between A and A2");
+                    if (from == 0 && off + offF > 0) throw new System.InvalidOperationException("A and A2 differ in the first batch: the harness is not repeatable, stopped");
                 }
         }
 
@@ -194,7 +211,7 @@ namespace SecondFace.Tests
             yield return BootTests.Clear();
             // (every batch and arm from the same phase of the physics clock, as the gate's hand-over)
             for (var w = 0; w < 6 && !GateClock.Class0(Time.timeAsDouble - Time.fixedTimeAsDouble, 1, Time.fixedDeltaTime, Time.captureDeltaTime); w++) yield return null;
-            Random.InitState(20261222);
+            Random.InitState(20261222); _stepOff = 0f;
             var root = new GameObject("rifle family pick");
             var runner = root.AddComponent<Runner>();
             var flat = GameObject.CreatePrimitive(PrimitiveType.Cube);
@@ -299,6 +316,7 @@ namespace SecondFace.Tests
                         cells.Append(arm).Append(',').Append(s.Id).Append(',').Append(state).Append(',').Append(m).Append(',').Append(vals.Count).Append(',').Append(F(p2)).Append(',').Append(F(p50)).Append(',').Append(F(p98))
                              .Append(',').Append(F(min)).Append(',').Append(F(max)).Append(',').Append(F(mean)).Append(',').Append(asked.Length == 0 ? "" : why.Count == 0 ? "1" : "0").Append(',').Append(string.Join("; ", why).Replace(',', ' ')).Append('\n');
                     }
+            _cells[arm] = cells.ToString(); _frames[arm] = frames.ToString();
             File.AppendAllText(Path.Combine(Out, "cells.csv"), cells.ToString());
             File.AppendAllText(Path.Combine(Out, "frames.csv"), frames.ToString());
             Object.Destroy(root);
@@ -317,6 +335,7 @@ namespace SecondFace.Tests
         /// hand-overs); the turn the fighter laid on (sY, sH).</summary>
         private static void Extra(One p, string state)
         {
+            _stepOff = Mathf.Max(_stepOff, Mathf.Abs(Time.deltaTime - 1f / 60f));
             Vector3 P(HumanBodyBones b) => p.A.GetBoneTransform(b).position;
             var hL = P(HumanBodyBones.LeftUpperLeg); var hR = P(HumanBodyBones.RightUpperLeg); var kL = P(HumanBodyBones.LeftLowerLeg); var kR = P(HumanBodyBones.RightLowerLeg);
             if (p.Probe.Counts(state, "Kb")) Put(p, state, "Kb", Mathf.Max(Vector3.Angle(kL - hL, P(HumanBodyBones.LeftFoot) - kL), Vector3.Angle(kR - hR, P(HumanBodyBones.RightFoot) - kR)));

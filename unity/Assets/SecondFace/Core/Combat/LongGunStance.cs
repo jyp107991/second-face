@@ -25,6 +25,8 @@ namespace SecondFace.Core.Combat
 
         /// <summary>Off: the clips as they are (what measures a clip's own line, AimBladeTableTests, sets it for as long as it measures).</summary>
         public static bool Off;
+        /// <summary>TEMP (wip/pick-rifle5, arm C): the aim left as its clip has it, the rest turned.</summary>
+        public static bool AimAsClip;
 
         public static bool Holds(Arms arms) => arms == Arms.Rifle && !Off;
 
@@ -42,6 +44,7 @@ namespace SecondFace.Core.Combat
             var up = s.Gate != "rise" ? 1.0 : s.Loop ? 0.0 : Through(s, t);
             var aim = AimOnLine + AimBlades.Of("rifle_aim", female);
             double hr = thighsOnSpine ? ReadyHipsOnSpine : ReadyHipsOnPelvis, ha = thighsOnSpine ? AimHipsOnSpine : AimHipsOnPelvis;
+            if (AimAsClip) aim = ha = 0.0;
             yaw = up * (aim + (Ready - aim) * ready);
             hips = up * (ha + (hr - ha) * ready);
         }
