@@ -99,6 +99,9 @@ namespace SecondFace.Game.World
 
         private void Awake() { _root = WorldOrigin.Contain(new GameObject("Terrain")).transform; PlaceNav.WorldGeometry(_root); }   // (the NavMesh's ground)
 
+        /// <summary>How much of the pool <see cref="Prewarm"/> has made (0 to 1).</summary>
+        public float Warm { get; private set; }
+
         /// <summary>Creates the pool of terrains ahead (one a frame, while the title shows): creating a terrain is the
         /// expensive part of a chunk write (~90 ms in the editor against ~10 ms to re-fill a pooled one).</summary>
         public IEnumerator Prewarm(int count = -1)
@@ -107,11 +110,13 @@ namespace SecondFace.Game.World
             if (Details != null) yield return Details.Load();
             while (_pool.Count + _built.Count < count)
             {
+                Warm = (_pool.Count + _built.Count) / (float)count;
                 var t = ChunkTerrain.Create(_root, Layers, Details);
                 ChunkTerrain.Hide(t);
                 _pool.Push(t);
                 yield return null;
             }
+            Warm = 1f;
         }
 
         private void Update()
