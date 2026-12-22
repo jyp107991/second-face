@@ -79,6 +79,9 @@ namespace SecondFace.Tests
         private static float Contrast(VisualElement e)
         {
             var middle = e.worldBound.center;
+            // (a line more than half under the foot or the head of what scrolls is not being read yet: it is read when it is scrolled to)
+            for (var p = e.hierarchy.parent; p != null; p = p.hierarchy.parent)
+                if (p is ScrollView page && page.contentViewport.Contains(e) && !page.contentViewport.worldBound.Contains(middle)) return -1f;
             var top = e.panel.Pick(middle);
             if (top != null && top != e && !top.Contains(e) && !e.Contains(top)) return -1f;
             var layers = new List<Color>();
