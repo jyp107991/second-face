@@ -263,7 +263,7 @@
     position: absolute;
     right: 20px;
     top: 20px;
-    width: 360px;
+    width: 340px;
     height: 52px;
     background-color: var(--plate);
     border-radius: 6px;

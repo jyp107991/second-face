@@ -298,7 +298,8 @@ namespace SecondFace.Game.UI
                 int best = -1; var least = float.MaxValue;
                 for (var i = 0; i < spots.Length && least > 0f; i++)
                 {
-                    var r = new Rect(c + spots[i], new Vector2(w, h));
+                    // (two units clear of the rest: each stands on whole dots of the screen, and two that only touched lay over each other)
+                    var r = new Rect(c + spots[i] - new Vector2(2f, 2f), new Vector2(w + 4f, h + 4f));
                     var over = 0f;
                     for (var k = 0; k < taken.Count; k++)
                     {
