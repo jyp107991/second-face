@@ -6,17 +6,14 @@
 10 shot start
 10 shot start
 10 shot start
-10 shot start
-20 shot start
-20 shot start
-20 shot start
-20 shot start
-20 shot start
-20 shot start
-1 tap 112 522
+1 tap 117 465
 8 shot create
 8 shot create
 8 shot create
 8 shot create
-8 shot create
-8 shot create
+1 tap 790 75
+6 shot begin
+6 shot begin
+1 tap 360 330
+6 shot other
+6 shot other

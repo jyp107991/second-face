@@ -13,7 +13,7 @@ adb shell settings put secure immersive_mode_confirmations confirmed   # (Androi
 P=$($(ls -d $S/build-tools/* | sort -V | tail -1)/aapt2 dump badging app.apk | sed -n "s/^package: name='\([^']*\)'.*/\1/p"); echo "package $P"
 T0=$SECONDS; adb install --no-streaming -r app.apk; echo "installed in $((SECONDS-T0)) s"
 adb logcat -c; adb logcat -G 16M; adb logcat -v time > out/logcat.txt &
-adb shell monkey -p "$P" -c android.intent.category.LAUNCHER 1 > /dev/null
+adb shell am start -n "$P/com.unity3d.player.UnityPlayerActivity" -e unity "'$ARGS'"
 T0=$SECONDS; n=0
 shot() { n=$((n+1)); adb exec-out screencap -p > "out/$(printf %03d $n)_$((SECONDS-T0))s_$1.png"; }
 alive() { [ -n "$(adb shell pidof "$P" | tr -d '\r')" ]; }

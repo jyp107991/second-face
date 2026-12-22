@@ -8,11 +8,12 @@ on:
   workflow_dispatch:
 jobs:
   phone:
-    name: The app on an emulated phone (${{ matrix.android }})
+    name: The app on an emulated phone (${{ matrix.android }} ${{ matrix.args }})
     strategy:
       fail-fast: false
       matrix:
-        android: [35, 36]
+        android: [35]
+        args: ['-force-vulkan', '']
     runs-on: ubuntu-latest
     timeout-minutes: 120
     permissions:
@@ -50,10 +51,12 @@ jobs:
           { echo 'hw.ramSize=8192'; echo 'disk.dataPartition.size=10G'; echo 'hw.cpu.ncore=4'; echo 'hw.gpu.enabled=yes'; echo 'hw.initialOrientation=landscape'; echo 'vm.heapSize=512'; } >> $C
           grep -n "lcd\|ram\|gpu" $C
       - name: Installed, started and played
+        env:
+          ARGS: ${{ matrix.args }}
         run: bash phone/play.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: Phone-${{ matrix.android }}
+          name: Phone-${{ matrix.android }}${{ matrix.args }}
           path: out
           retention-days: 14
