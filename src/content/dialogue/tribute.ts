@@ -144,7 +144,7 @@ export const d_rd_truck: DialogueDef = {
       options: [
         { id: 'truck.mech', text: '(Cut the fuel line where it won\'t show.)', if: { hour: { from: 22, to: 5 } }, check: { skill: 'mechanics', dc: 40 }, effects: [{ set: 'truck_sabotaged' }, { decision: { id: 'truck_sabotaged', text: 'I cut the Dogs\' truck in the night so they would come to Shale on foot.' } }, { xp: 40 }], next: 'done', fail: 'fail' },
         { id: 'truck.locks', text: '(Pull the distributor cap and the rotor, and pocket them.)', if: { hour: { from: 22, to: 5 } }, check: { skill: 'security', dc: 35 }, effects: [{ set: 'truck_sabotaged' }, { decision: { id: 'truck_sabotaged', text: 'I pulled the Dogs\' truck apart in the night so they would come to Shale on foot.' } }, { xp: 40 }], next: 'done', fail: 'fail' },
-        { id: 'truck.day', text: '(Do it anyway, in daylight.)', if: { not: { hour: { from: 22, to: 5 } } }, effects: [{ set: 'rustdogs_hostile' }, { decision: { id: 'truck_in_daylight', text: 'I went at the Dogs\' truck in daylight, in front of them.' } }, { event: 'combat' }], exit: true },
+        { id: 'truck.day', text: '(Do it anyway, with them looking on.)', if: { not: { hour: { from: 22, to: 5 } } }, effects: [{ set: 'rustdogs_hostile' }, { decision: { id: 'truck_in_daylight', text: 'I went at the Dogs\' truck in front of them.' } }, { event: 'combat' }], exit: true },
         { text: '(Leave it.)', exit: true },
       ],
     },

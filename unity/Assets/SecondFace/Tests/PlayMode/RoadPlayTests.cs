@@ -125,6 +125,12 @@ namespace SecondFace.Tests
             // they speak, unasked; then the way is offered; its yes gets there
             yield return Until(() => Talking(w), 25f);
             Assert.That(Talking(w), Is.True, "they come and speak");
+            // (face to face: the first hour, 2026-12-22, had one talk on the road from ten metres off, over bare ground)
+            if (stop.Npcs.FirstOrDefault(n => (n.Dialogue ?? stop.Dialogue) == stop.Dialogue) is { } speaks && w.People.Of(speaks.Id ?? speaks.Def) is { } them)
+            {
+                var gap = them.transform.position - w.Walker.transform.position; gap.y = 0f;
+                Assert.That(gap.magnitude, Is.LessThan(3f), $"the player has walked up to {speaks.Id ?? speaks.Def} (goal {w.Walker.Goal}, on the walkable ground {w.Walker.Agent.isOnNavMesh}, path {w.Walker.Agent.pathStatus})");
+            }
             for (var i = 0; i < 4 && !w.Road.Stop.Asked; i++)
             {
                 if (Talking(w)) w.Conversation.Close();

@@ -964,7 +964,7 @@ export const d_rd_cage: DialogueDef = {
       options: [
         { id: 'cage.pick', text: '(Pick the lock.)', if: NIGHT, check: { skill: 'security', dc: 40 }, effects: [{ set: 'teo_freed' }, { set: 'teo_freed_picked' }, { decision: { id: 'teo_freed_picked', text: 'I picked the cage open in the night and let Teo Marsh walk.' } }, { news: { tag: 'cage_opened', text: 'the trader walked out of the Dogs\' cage in the night', valence: -5, size: 5, at: 'rustdogs' } }, { xp: 40 }], next: 'picked', fail: 'pick_fail' },
         { id: 'cage.arm', text: '(Take the chain in the arm\'s fist, close to the lock, and turn it like a cloth. Drift +4)', if: { all: [ARM, NIGHT] }, effects: [ARM_USED, { set: 'teo_freed' }, { set: 'teo_freed_picked' }, { decision: { id: 'teo_freed_broken', text: 'I broke the cage\'s chain with my hand in the night and let Teo Marsh walk.' } }, { news: { tag: 'cage_opened', text: 'the trader walked out of the Dogs\' cage in the night', valence: -5, size: 5, at: 'rustdogs' } }, { xp: 40 }], next: 'wrung' },
-        { id: 'cage.day', text: '(Try the lock anyway.)', if: { not: NIGHT }, effects: [{ set: 'rustdogs_hostile' }, { decision: { id: 'cage_in_daylight', text: 'I went at the cage lock in daylight, in front of the Dogs.' } }, { event: 'combat' }], exit: true },
+        { id: 'cage.day', text: '(Try the lock anyway.)', if: { not: NIGHT }, effects: [{ set: 'rustdogs_hostile' }, { decision: { id: 'cage_in_daylight', text: 'I went at the cage lock in front of the Dogs.' } }, { event: 'combat' }], exit: true },
         { text: '(Leave it.)', exit: true },
       ],
     },
