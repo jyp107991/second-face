@@ -155,7 +155,7 @@ namespace SecondFace.Tests
 
             // somebody near says their piece
             Assert.That(walk.Chatter, Is.Not.Null);
-            var them = walk.People.StandingPeople.Where(p => p.Def?.Barks != null && p.Def.Barks.Count > 0 && !p.Inside && p.Agent != null && p.Agent.enabled)
+            var them = walk.People.StandingPeople.Where(p => p.Def?.Barks != null && p.Def.Barks.Count > 0 && !p.Inside && !p.Held && !walk.Chatter.Quieted(p) && p.Agent != null && p.Agent.enabled)   // (whoever spoke while the town came in is quiet for two minutes)
                 .OrderBy(p => Flat(p.transform.position, walk.Walker.transform.position)).FirstOrDefault();
             Assert.That(them, Is.Not.Null, "someone with something to say stands near");
             string line = null; Transform over = null;
@@ -166,7 +166,7 @@ namespace SecondFace.Tests
             // (their quiet is kept in the game's own seconds, of which a slow machine makes few: 40 s of a clock on the wall were not 14 of them)
             t0 = Time.realtimeSinceStartup; var g0 = Time.time;
             while (Time.time - g0 < 40f && Time.realtimeSinceStartup - t0 < 400f && line == null) { yield return Quiet(walk); yield return null; }
-            Assert.That(line, Is.Not.Null, $"a word as the player comes near ({them.Def.Id}, {Flat(them.transform.position, walk.Walker.transform.position):0.0} m off after {Time.time - g0:0} s)");
+            Assert.That(line, Is.Not.Null, $"a word as the player comes near ({them.Def.Id}, {Flat(them.transform.position, walk.Walker.transform.position):0.0} m off after {Time.time - g0:0} s; quiet {walk.Chatter.Quieted(them)}, held {them.Held}, busy {walk.Busy}, paused {walk.Paused}, page {boot.UI.Top?.GetType().Name ?? "none"})");
             Assert.That(over, Is.Not.Null);
             var speaker = over.GetComponentInParent<Townsperson>();
             Assert.That(speaker.Def.Barks, Does.Contain(line), "one of their own");

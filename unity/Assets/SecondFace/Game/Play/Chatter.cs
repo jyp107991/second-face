@@ -45,6 +45,9 @@ namespace SecondFace.Game.Play
         /// <summary>One who was spoken to and has no conversation: something of theirs, now (false: they have nothing).</summary>
         public bool Answer(Townsperson p) => p != null && p.Def?.Barks != null && p.Def.Barks.Count > 0 && Speak(p);
 
+        /// <summary>They said something a while ago, and are quiet until it is over.</summary>
+        public bool Quieted(Townsperson p) => p != null && _spoke.TryGetValue(p.Id, out var last) && Time.time - last < Again;
+
         private bool Speak(Townsperson p)
         {
             var barks = p.Def.Barks;
