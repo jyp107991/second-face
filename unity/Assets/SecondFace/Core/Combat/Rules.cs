@@ -36,6 +36,8 @@ namespace SecondFace.Core.Combat
         public bool MinorUsed;
         /// <summary>Once-a-fight perks already used (not_today, cripple_shrug).</summary>
         public HashSet<string> Used = new();
+        /// <summary>Their word is the law here: they may call for a parley without having learnt how (<see cref="World.Ranks.Word"/>).</summary>
+        public bool Lawful;
         /// <summary>It is this fighter's turn (a status put on now is not counted down at its end).</summary>
         public bool InTurn;
         /// <summary>Not seen where they are: an attack from hiding is what Shadow Strike asks for. Their next attack ends it.</summary>

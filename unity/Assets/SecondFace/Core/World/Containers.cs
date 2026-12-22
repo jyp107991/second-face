@@ -38,17 +38,19 @@ namespace SecondFace.Core.World
         public static string Key(string place, string id) => $"{place}/{id}";
         public static string UnlockedFlag(string key) => "unlocked:" + key;
 
-        /// <summary>Whether it is locked to this player now.</summary>
+        /// <summary>Whether it is locked to this player now: not what they have opened before, and not what is theirs to open (a rented
+        /// room's, or a store their rank has the key to).</summary>
         public static bool Locked(GameState g, string place, string id, ContainerDef def) =>
-            def?.Lock is double l && l > 0 && !g.FlagTruthy(UnlockedFlag(Key(place, id)));
+            def?.Lock is double l && l > 0 && !g.FlagTruthy(UnlockedFlag(Key(place, id))) && !(def.YoursIf != null && Logic.Test(def.YoursIf, g));
 
         /// <summary>Tries it: picks the lock if there is one, fills it on its first opening.</summary>
         public static Opened Open(GameState g, string place, string id, ContainerDef def, Rng rng)
         {
             var key = Key(place, id);
             var o = new Opened { Name = def?.Name ?? id };
-            if (def?.Lock is double l && l > 0 && !g.FlagTruthy(UnlockedFlag(key)))
+            if (Locked(g, place, id, def))
             {
+                var l = def.Lock.Value;
                 o.Skill = SkillFor(g);
                 var r = Checks.SkillCheck(g.Pc.Sheet, g.Pc.Inventory, o.Skill, (int)l, rng);
                 g.Minutes += 2;

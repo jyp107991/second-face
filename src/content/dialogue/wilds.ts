@@ -84,7 +84,7 @@ export const d_re_drifter: DialogueDef = {
 export const d_re_scouts: DialogueDef = {
   id: 'd_re_scouts', owner: 'npc_w_scout_a',
   // (Wren's name and the player's own are worth something once: later meetings remember, without paying again)
-  start: [{ if: { flag: 're_scouts_fight' }, node: 'hostile' }, { if: { rep: { faction: 'rust_dogs', respect: 30 } }, node: 'known' }, { if: { all: [{ inParty: 'npc_rd_03' }, { knows: 'scouts_know_wren' }] }, node: 'wren_again' }, { if: { inParty: 'npc_rd_03' }, node: 'wren' }, { if: { knows: 'scouts_let_by' }, node: 'let_by' }, { node: 'halt' }],
+  start: [{ if: { flag: 're_scouts_fight' }, node: 'hostile' }, { if: { any: [{ rep: { faction: 'rust_dogs', respect: 30 } }, { ability: 'dog_safe_passage' }] }, node: 'known' }, { if: { all: [{ inParty: 'npc_rd_03' }, { knows: 'scouts_know_wren' }] }, node: 'wren_again' }, { if: { inParty: 'npc_rd_03' }, node: 'wren' }, { if: { knows: 'scouts_let_by' }, node: 'let_by' }, { node: 'halt' }],
   nodes: {
     halt: {
       text: 'Two of them come up out of the ditch where they were lying in the shade, scrap plates and a sawn-off and a zip gun, and the one with the gun says what they all say. "Water. Then we\'ll see."',

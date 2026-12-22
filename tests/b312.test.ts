@@ -538,17 +538,17 @@ describe('Meridian end to end: the gate, every district on the Loop, the date, t
 
     // the Loop, round every district it reaches, and out to the Ring
     const ride = (board: string, seat: string, to: string) => { talk(board, g, q, [seat]); g.locationId = to; };
-    ride('d_md_loop', 'Old Market. (2 Tolls)', 'md_market');
-    ride('d_mk_loop', 'Lantern Row. (2 Tolls)', 'md_lantern');
-    ride('d_lr_loop', 'The Stacks. (3 Tolls)', 'md_stacks');
-    ride('d_st_loop', 'Bridgeward. (3 Tolls)', 'md_bridgeward');
+    ride('d_md_loop', 'Old Market. (Free to a citizen)', 'md_market');
+    ride('d_mk_loop', 'Lantern Row. (Free to a citizen)', 'md_lantern');
+    ride('d_lr_loop', 'The Stacks. (Free to a citizen)', 'md_stacks');
+    ride('d_st_loop', 'Bridgeward. (Free to a citizen)', 'md_bridgeward');
     apply(MAPS.md_bridgeward.triggers!.find((t) => t.id === 'arrive_loop')!.effects, g, q); q.update();
     expect(g.world.quests.q_bw_turf?.status).toBe('active');
-    ride('d_bw_loop', 'Clover, outside the Wall. (4 Tolls)', 'md_ring');
+    ride('d_bw_loop', 'Clover, outside the Wall. (Free to a citizen)', 'md_ring');
     apply(MAPS.md_ring.triggers!.find((t) => t.id === 'arrive_loop')!.effects, g, q); q.update();
     expect(g.flags.md_ring_open).toBe(true);
     ride('d_dr_loop', 'The Precinct.', 'md_precinct');
-    expect(g.pc.inventory.tolls).toBe(100 - 2 - 2 - 3 - 3 - 4 - 4);
+    expect(g.pc.inventory.tolls).toBe(100); // admitted at the gate: a citizen rides free
 
     // the Spire close: the restoration board gives the date its R, and the beat opens
     g.locationId = 'md_spire'; g.flags.visited_md_spire = true;

@@ -66,7 +66,7 @@ export const SKIRTS_NPCS: NpcDef[] = [
     id: 'npc_hs_08', name: 'Lev Ostrander', look: { seed: 4108, frame: 'broad', age: 61, ancestry: 'north_european', over: { hair: { style: 'none', color: 0xa8a098 }, facialHair: 'full_beard', weathering: 0.7 } }, role: 'medic',
     level: 4, ...SK, courage: 45, dialogue: 'd_hs_lev', attrs: { wits: 8, grit: 6 }, skills: { medicine: 65, mechanics: 50, barter: 40 }, tolls: 90,
     surgeon: { stock: ['ch_arm_breaker', 'ch_eye_heat', 'ch_skin_plate', 'ch_legs_spring'], fee: 30 },
-    merchant: { buys: ['junk', 'tool', 'misc', 'consumable'], cash: 180, restockDays: 6, markup: 1.4, stock: [['u_holdfast', 6], ['u_powercell', 3], ['c_bandage', 4], ['c_stillwater', 2]] },
+    merchant: { faction: 'menders', buys: ['junk', 'tool', 'misc', 'consumable'], cash: 180, restockDays: 6, markup: 1.4, stock: [['u_holdfast', 6], ['u_powercell', 3], ['c_bandage', 4], ['c_stillwater', 2]] },
     schedule: [{ from: 6, to: 23, spot: 'lev', activity: 'work' }, sleep('lev_cot', 23, 6)],
     barks: ['Dark work. No channel, no warranty, no Window.', 'Nine years I carried holdfast up there. I know what a body\'s worth by the piece.', 'Sit still or I charge double.'],
   },
@@ -108,7 +108,7 @@ export const SKIRTS_NPCS: NpcDef[] = [
   {
     id: 'npc_hs_15', name: 'Rosa Iqbal', look: { seed: 4115, frame: 'narrow', age: 46, ancestry: 'south_asian', over: { hair: { style: 'elvs_unkempt_french_braid', color: 0x2a221c }, weathering: 0.45 } }, role: 'trader',
     level: 3, ...SK, courage: 55, dialogue: 'd_hs_rosa', attrs: { presence: 7, wits: 8, fortune: 7 }, skills: { barter: 50, speech: 45 }, tolls: 120,
-    merchant: { buys: ['consumable', 'junk'], cash: 120, restockDays: 3, markup: 1.3, stock: [['c_bitters', 6], ['c_stillwater', 3], ['c_water', 6], ['c_tin', 4]] },
+    merchant: { faction: 'the_shift', buys: ['consumable', 'junk'], cash: 120, restockDays: 3, markup: 1.3, stock: [['c_bitters', 6], ['c_stillwater', 3], ['c_water', 6], ['c_tin', 4]] },
     schedule: [{ from: 14, to: 3, spot: 'rosa', activity: 'trade' }, sleep('rosa', 3, 14)],
     barks: ['Lampblack. Coal dust and a door that shuts.', 'Dust table\'s open. Bring something you\'d miss.', 'Strike pours are half. Everyone else pays.'],
   },

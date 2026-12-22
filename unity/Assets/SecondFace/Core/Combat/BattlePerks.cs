@@ -320,7 +320,7 @@ namespace SecondFace.Core.Combat
         /// <summary>What being fewer than the other side takes off it, and being wounded, all of them (some: their share).</summary>
         public const int ParleyFewer = 30, ParleyHurt = 30;
 
-        public static bool Parleys(BattleUnit u) => Knows(u, "parley") || Knows(u, "m_speech_lastword");
+        public static bool Parleys(BattleUnit u) => u.C.Lawful || Knows(u, "parley") || Knows(u, "m_speech_lastword");
 
         /// <summary>The AP a call for a parley takes: none of one whose word is the last.</summary>
         public static int ParleyCost(BattleUnit u) => Knows(u, "m_speech_lastword") ? 0 : ParleyAp;

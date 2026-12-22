@@ -120,7 +120,7 @@ namespace SecondFace.Core.Inventory
                 Markup = def.Markup ?? 1.5,
                 BuyMul = Sheet.ModValue(mods, "price_buy", 1),
                 SellMul = Sheet.ModValue(mods, "price_sell", 1),
-                Anything = Appraises(g.Pc.Sheet),
+                Anything = Appraises(g.Pc.Sheet) || Ranks.Fences(g, def.Faction),
                 Haggle = ms != null ? HaggleToday(ms, Clock.DayOf(g.Minutes)) : 0,
             };
         }

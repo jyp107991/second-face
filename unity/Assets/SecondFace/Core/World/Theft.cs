@@ -98,6 +98,8 @@ namespace SecondFace.Core.World
                 var r = w.RelationWith(owner);
                 r.Trust = WorldState.Clamp100(r.Trust + (saw ? OwnerSawTrust : OwnerToldTrust));
             }
+            // (whoever saw it knows it; but of one whose name is in nobody's book, word of it does not go round)
+            if (Sheet.HasFlag(g.Pc.Sheet, "unwritten_sworn")) return null;
             var size = Math.Clamp(2 + value / 20.0, 2, 8);
             return Frontier.AddNews(g, Tag, $"A stranger was seen thieving in {settlementName}.", -30, size, settlement, "player");
         }

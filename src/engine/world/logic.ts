@@ -5,7 +5,7 @@ import { attr, addXp, hasFlag, skill } from '../stats/sheet';
 import type { AttributeId, SkillId } from '../stats/rules';
 import { clamp100, relation, rep, type Memory } from './world';
 import { addNews, heard, standing } from './frontier';
-import { enlist, expel, factionDefs, isMember, setRank, syncMembership, type MembershipStatus } from './factions';
+import { enlist, expel, factionDefs, hasAccess, isMember, setRank, syncMembership, type MembershipStatus } from './factions';
 
 /**
  * Conditions and effects: the shared data language of dialogue, quests and triggers.
@@ -43,6 +43,8 @@ export type Cond =
   | { drift: { gte?: number; lte?: number } }
   /** Live member of a faction (at `rank` or higher); or a past member with the given status. */
   | { member: string; rank?: string; status?: MembershipStatus }
+  /** A store, a bed or a gate that a rank in some faction opens (`RankDef.access`; a cover opens them too). */
+  | { access: string }
   /** The player is on this map right now. */
   | { at: string }
   /** The item worn on the body (a disguise, the Velvet's evening clothes). */
@@ -148,6 +150,7 @@ export function test(c: Cond | undefined, g: GameState): boolean {
     if (c.status && c.status !== 'member') return w.membership[c.member]?.status === c.status;
     return isMember(g, factionDefs(), c.member, c.rank);
   }
+  if ('access' in c) return hasAccess(g, factionDefs(), c.access);
   return false;
 }
 

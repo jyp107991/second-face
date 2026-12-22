@@ -130,6 +130,7 @@ namespace SecondFace.Game
             }
             Walkabout.SetDown += SetDown;
             Walkabout.Said += line => _hud?.Note(line);
+            Walkabout.Told += (line, ms) => _hud?.Note(line, ms);
             Walkabout.Learnt += (xp, level) => { if (level > 0) _hud?.Note(Strings.Get("hud.level", xp, level), 6000); else _hud?.Note(Strings.Get("hud.xp", xp)); _hudNext = 0f; };
             // a fight lost: the game ends; the title offers the last save (the autosave is not overwritten by the defeat)
             Walkabout.Defeated += () => { Walkabout?.End(); OpenTitle(); };

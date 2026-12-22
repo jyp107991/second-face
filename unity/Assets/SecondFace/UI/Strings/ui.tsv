@@ -1009,3 +1009,13 @@ title.stopped	The game stopped by itself last time.
 title.share	Share a report
 settings.report	Share a report of problems
 settings.report_note	What went wrong while the game ran, for you to send to whoever asks for it. Nothing is sent by itself.
+combat.bounty	Shale pays the bounty: {0} Tolls.
+rank.joined	{0}: you are taken in as {1}.
+rank.raised	{0}: you are made {1}.
+rank.lowered	{0}: you are set back to {1}.
+rank.expelled	{0}: you are thrown out. What the rank gave is gone.
+rank.left	{0}: you have left. What the rank gave is gone.
+rank.row	{0}. {1}
+rank.next	Next, {0}: {1}
+notebook.expelled	thrown out
+notebook.left	left

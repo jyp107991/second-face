@@ -229,7 +229,7 @@ describe('the Line\'s end and the tide boat\'s landing', () => {
     const { g, q } = onQuay();
     talk('d_dk_tram', g, q, ['Clover, for the Loop. (2 Tolls)']);
     expect(g.pc.inventory.tolls).toBe(798);
-    expect(gotos(DIALOGUES.d_dk_tram)).toEqual([{ location: 'md_ring', spawn: 'loop' }]);
+    expect(new Set(gotos(DIALOGUES.d_dk_tram).map((x) => `${x.location}/${x.spawn}`))).toEqual(new Set(['md_ring/loop'])); // (for the fare, or free to a citizen)
     g.locationId = 'md_ring';
     g.flags.md_inside = false;
     expect(options('d_dr_loop', g, q)).toContain('The quay tram, round the ring road to the Docks. (2 Tolls)');

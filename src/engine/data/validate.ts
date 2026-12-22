@@ -187,6 +187,7 @@ export function validateContent(c: ContentBundle): string[] {
       if (!f) errs.push(`${where}: unknown faction ${o[k]}`);
       else if (typeof o.rank === 'string' && !f.ranks.some((r) => r.id === o.rank)) errs.push(`${where}: faction ${o[k]} has no rank ${o.rank}`);
     }
+    if (typeof o.access === 'string' && c.factions && !Object.values(c.factions).some((f) => f.ranks.some((r) => r.access?.includes(o.access as string)))) errs.push(`${where}: no rank gives access ${o.access}`);
     if (o.promote && typeof o.promote === 'object' && c.factions) {
       const p = o.promote as { faction: string; rank: string };
       if (!c.factions[p.faction]) errs.push(`${where}: unknown faction ${p.faction}`);

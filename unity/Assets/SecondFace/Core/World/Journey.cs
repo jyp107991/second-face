@@ -105,7 +105,7 @@ namespace SecondFace.Core.World
                     LegFrom = leg.From, LegTo = leg.To, Along = along, HoursLeft = leg.Hours * (1 - done),
                     Encounter = e.Id, Map = e.Map, Dialogue = e.Dialogue, Npcs = e.Npcs ?? new List<EncounterNpc>(),
                     // (whoever waits there for work the player took is no ambush)
-                    Spotted = e.Along == null && e.Npcs is { Count: > 0 } && (Sheet.HasFlag(g.Pc.Sheet, "spot_ambush") || Sheet.HasFlag(g.Pc.Sheet, "m_surv_tracker")),
+                    Spotted = e.Along == null && e.Npcs is { Count: > 0 } && (Sheet.HasFlag(g.Pc.Sheet, "spot_ambush") || Sheet.HasFlag(g.Pc.Sheet, "m_surv_tracker") || Ranks.Forewarned(g, m, leg.From, leg.To)),
                 };
                 Forage(g, r, g.Minutes - out0, rng);
                 Keep(g, r.Stop);

@@ -29,7 +29,7 @@ export const BRIDGEWARD_NPCS: NpcDef[] = [
   {
     id: 'npc_bw_03', name: 'Petrov', look: { seed: 9603, frame: 'broad', age: 49, ancestry: 'north_european', over: { hair: { style: 'none', color: 0x202020 }, facialHair: 'full_beard', weathering: 0.5 } }, role: 'tech',
     level: 4, ...BW, courage: 45, dialogue: 'd_bw_petrov', attrs: { wits: 8, mechanics: 8 } as never, skills: { mechanics: 65, barter: 45 }, tolls: 300,
-    merchant: { buys: ['junk', 'tool', 'weapon', 'misc'], cash: 300, restockDays: 4, markup: 1.4, stock: [['t_repair', 3], ['j_electronics', 4], ['j_wiring', 6], ['w_pipe', 2], ['a_38', 24], ['a_9mm', 24], ['w_zip38', 1]] },
+    merchant: { faction: 'rustmouths', buys: ['junk', 'tool', 'weapon', 'misc'], cash: 300, restockDays: 4, markup: 1.4, stock: [['t_repair', 3], ['j_electronics', 4], ['j_wiring', 6], ['w_pipe', 2], ['a_38', 24], ['a_9mm', 24], ['w_zip38', 1]] },
     schedule: [{ from: 7, to: 22, spot: 'chop_counter', activity: 'trade' }, sleep('chop_cot', 22, 7)],
     barks: ['Anything with wheels. Anything that had wheels.', 'I cut cars. The Rustmouths cut me. That\'s the trade.', 'The Dogs left a buggy here once. I still have the seat.'],
   },

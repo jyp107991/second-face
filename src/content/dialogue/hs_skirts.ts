@@ -33,7 +33,7 @@ export const SHIFT_REVOLT: Cond = { flag: 'hs_shift', eq: 'revolt' };
 /** The car runs once the strike is over, unless the cable house is gone. */
 export const CAR_RUNS: Cond = { any: [SHIFT_WON, SHIFT_BROKEN] };
 /** Paper for the car up the hill (B4b): the Board's card, a citizen's contract (earned or forged), a guest's pass, or the Concern's work. */
-export const UP_PAPER: Cond = { any: [{ item: 'k_hc_invitation' }, { item: 'k_hc_contract' }, { item: 'k_hc_contract_forged' }, { item: 'k_hc_guest_pass' }, LEASHED] };
+export const UP_PAPER: Cond = { any: [{ item: 'k_hc_invitation' }, { item: 'k_hc_contract' }, { item: 'k_hc_contract_forged' }, { item: 'k_hc_guest_pass' }, { access: 'halcyon_gate' }, LEASHED] };
 /** A citizen's contract earned at Bell's counter (B4b's Contract line): probationary in the Concern until fitted at the gate. */
 export const CITIZEN = (how: string, text: string): Effect[] => [
   { give: 'k_hc_contract' }, { set: 'hc_contract', value: 'citizen' }, { set: 'hc_contract_how', value: how }, { enlist: 'concern', rank: 'probationary' },

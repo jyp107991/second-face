@@ -89,13 +89,13 @@ export const A3_KNOCK_NPCS: NpcDef[] = [
 export const A3_SLOPE_NPCS: NpcDef[] = [
   {
     // a pump-yard foreman in Shale who joined the militia the spring the Dogs came for the tithe
-    id: 'npc_a3_g15', name: 'Ruta Hesketh', look: { seed: 9401, frame: 'narrow', age: 37, ancestry: 'north_european', over: { hair: { style: 'ponytail01', color: 0x6a5236 }, weathering: 0.55 } }, ...SLOPE_SHALE,
+    id: 'npc_a3_g15', name: 'Ruta Hesketh', look: { seed: 9401, frame: 'narrow', age: 37, ancestry: 'north_european', over: { hair: { style: 'ponytail01', color: 0x6a5236 }, weathering: 0.55 } }, ...SLOPE_SHALE, musters: true,
     level: 5, attrs: { grit: 7, senses: 6 }, skills: { firearms: 45 }, equip: ['w_bolt308', 'r_scrap'], inventory: [['a_308', 10], ['c_water', 1]], tolls: 6,
     barks: ['Ada said be seen. We\'re being seen.', 'Knock\'s water came up our road forty years. Least we can do.', 'Nobody shoots first. Ada said.'],
   },
   {
     // a tanner, the militia's oldest volunteer, who has not been this far down the track since his wedding
-    id: 'npc_a3_g16', name: 'Tobiah Mabry', look: { seed: 9402, frame: 'broad', age: 46, ancestry: 'west_african', over: { hair: { style: 'paint_buzz', color: 0x1a1410 }, facialHair: 'stubble', weathering: 0.6 } }, ...SLOPE_SHALE,
+    id: 'npc_a3_g16', name: 'Tobiah Mabry', look: { seed: 9402, frame: 'broad', age: 46, ancestry: 'west_african', over: { hair: { style: 'paint_buzz', color: 0x1a1410 }, facialHair: 'stubble', weathering: 0.6 } }, ...SLOPE_SHALE, musters: true,
     level: 5, attrs: { brawn: 7, grit: 7 }, skills: { firearms: 40, melee: 35 }, equip: ['w_bolt308', 'r_scrap'], inventory: [['a_308', 8]], tolls: 4,
     barks: ['Grey coats. Polite. I don\'t trust polite.', 'Sheriff\'s compliments, designate.', 'Last time I came down this track I was getting married.'],
   },

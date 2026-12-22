@@ -25,7 +25,7 @@ export const SHALE_NPCS: NpcDef[] = [
   {
     id: 'npc_sh_03', name: 'Mags Durrow', look: { seed: 2103, frame: 'narrow', age: 50, over: { hair: { style: 'elvs_unkempt_french_braid', color: 0x2b1d14 } } }, role: 'trader',
     level: 4, ...SH, courage: 55, dialogue: 'd_sh_mags', attrs: { presence: 8, wits: 7 }, skills: { barter: 40, speech: 35 }, tolls: 90,
-    merchant: { buys: ['consumable', 'junk', 'misc'], cash: 90, restockDays: 3, stock: [['c_bitters', 4], ['c_dirtywater', 6], ['c_water', 2], ['c_jerky', 3], ['c_algae', 2]], markup: 1.4 },
+    merchant: { faction: 'shale_militia', buys: ['consumable', 'junk', 'misc'], cash: 90, restockDays: 3, stock: [['c_bitters', 4], ['c_dirtywater', 6], ['c_water', 2], ['c_jerky', 3], ['c_algae', 2]], markup: 1.4 },
     schedule: [{ from: 9, to: 2, spot: 'bar', activity: 'trade' }, { from: 2, to: 9, spot: 'home_b', activity: 'sleep' }],
     barks: ['Drink\'s on the house, love. Water isn\'t.', 'Teo would\'ve known what to charge you.', 'Mind the floor, it\'s older than you.'],
   },
@@ -55,7 +55,7 @@ export const SHALE_NPCS: NpcDef[] = [
   {
     id: 'npc_sh_08', name: 'Mender Yusra Hadid', look: { seed: 2108, frame: 'narrow', age: 39, over: { hair: { style: 'paint_cornrows', color: 0x120e0b } } }, role: 'medic',
     level: 5, ...SH, courage: 50, dialogue: 'd_sh_yusra', attrs: { wits: 8, reflex: 7 }, skills: { medicine: 60, science: 40, mechanics: 35 }, tolls: 45,
-    merchant: { buys: ['tool', 'junk'], cash: 60, restockDays: 5, markup: 1.3, stock: [['t_repair', 2], ['c_bandage', 3], ['c_splint', 2], ['j_electronics', 2], ['u_holdfast', 1]] },
+    merchant: { faction: 'menders', buys: ['tool', 'junk'], cash: 60, restockDays: 5, markup: 1.3, stock: [['t_repair', 2], ['c_bandage', 3], ['c_splint', 2], ['j_electronics', 2], ['u_holdfast', 1]] },
     surgeon: { stock: ['ch_arm_steady', 'ch_eye_heat'], fee: 40 },
     schedule: [{ from: 7, to: 22, spot: 'mender', activity: 'work' }, home('mender_cot', 22, 7)],
     barks: ['Hold still.', 'The work is the work. Who wears it is your business.', 'Don\'t touch that. It\'s charged.'],
@@ -74,7 +74,7 @@ export const SHALE_NPCS: NpcDef[] = [
   },
   {
     id: 'npc_sh_11', name: 'Corporal Issa Lind', look: { seed: 2111, frame: 'narrow', age: 34, over: { hair: { style: 'paint_fade', color: 0x120e0b } } }, role: 'guard',
-    level: 4, ...SH, faction: 'shale_militia', ally: { any: [{ flag: 'tribute_fight' }, { flag: 'a3_sh_fight' }] }, courage: 85, dialogue: 'd_sh_issa', attrs: { reflex: 7, brawn: 6 }, skills: { firearms: 30, melee: 25 },
+    level: 4, ...SH, faction: 'shale_militia', musters: true, ally: { any: [{ flag: 'tribute_fight' }, { flag: 'a3_sh_fight' }] }, courage: 85, dialogue: 'd_sh_issa', attrs: { reflex: 7, brawn: 6 }, skills: { firearms: 30, melee: 25 },
     equip: ['w_bolt308', 'r_scrap'], inventory: [['a_308', 12]], tolls: 10,
     schedule: [{ from: 6, to: 12, spot: 'yard', activity: 'work' }, { from: 12, to: 18, spot: 'street_w', activity: 'patrol' }, { from: 18, to: 22, spot: 'corporal', activity: 'work' }, home('home_f')],
     barks: ['Eyes up.', 'Jonah\'s a good kid. Kids die first.', 'When the Dogs come we fight. Ada knows it. Ada just hasn\'t said it.'],
@@ -82,7 +82,7 @@ export const SHALE_NPCS: NpcDef[] = [
   {
     id: 'npc_sh_12', name: 'Old Pardo', look: { seed: 2112, frame: 'broad', age: 63, over: { facialHair: 'stubble_heavy', hair: { style: 'none', color: 0x8a8782 } } }, role: 'settler',
     level: 2, ...SH, courage: 30, dialogue: 'd_sh_pardo', attrs: { wits: 7, senses: 7 }, skills: { survival: 35 }, tolls: 15,
-    merchant: { buys: ['junk'], cash: 15, restockDays: 1, markup: 1.2, stock: [['c_dirtywater', 6], ['c_water', 1]] },
+    merchant: { faction: 'shale_militia', buys: ['junk'], cash: 15, restockDays: 1, markup: 1.2, stock: [['c_dirtywater', 6], ['c_water', 1]] },
     schedule: [{ from: 5, to: 21, spot: 'wells', activity: 'trade' }, home('home_g', 21, 5)],
     barks: ['The water comes when it comes.', 'Six, eleven, four, nine. Every day. Count it yourself.', 'Nobody asks the old man. The old man knows the clock.'],
   },
@@ -106,7 +106,7 @@ export const SHALE_NPCS: NpcDef[] = [
     barks: ['Tribute\'s due. Everybody knows it, nobody says it.', 'I carried water for the Dogs once. Once.', 'Pike pays in Tolls. Mags pays in drink. Guess who I work for.'],
   },
   {
-    id: 'npc_sh_16', name: 'Benno Strand', look: { seed: 2116, frame: 'broad', age: 30 }, role: 'guard', level: 3, ...SH, faction: 'shale_militia', ally: { any: [{ flag: 'tribute_fight' }, { flag: 'a3_sh_fight' }] }, courage: 60,
+    id: 'npc_sh_16', name: 'Benno Strand', look: { seed: 2116, frame: 'broad', age: 30 }, role: 'guard', level: 3, ...SH, faction: 'shale_militia', musters: true, ally: { any: [{ flag: 'tribute_fight' }, { flag: 'a3_sh_fight' }] }, courage: 60,
     equip: ['w_zip38'], inventory: [['a_38', 6]],
     schedule: [{ from: 6, to: 14, spot: 'street_e', activity: 'patrol' }, { from: 14, to: 22, spot: 'yard_b', activity: 'work' }, home('home_f', 22, 6)],
     barks: ['Militia. Volunteer. Mostly volunteer.', 'My cousin Ilya shot a bottle off a post at two hundred paces. Then he shot the post.', 'Keep the gun down in town.'],

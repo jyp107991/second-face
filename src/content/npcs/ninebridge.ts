@@ -77,7 +77,7 @@ export const NINEBRIDGE_NPCS: NpcDef[] = [
   {
     id: 'npc_nb_10', name: 'Gunnar Haddow', look: { seed: 6110, frame: 'narrow', age: 61, ancestry: 'north_european', over: { hair: { style: 'none', color: 0x8a8070 }, facialHair: 'goatee', weathering: 0.7 } }, role: 'trader',
     level: 2, ...NB, team: 'neutral', courage: 30, dialogue: 'd_nb_pim', attrs: { presence: 5, wits: 5 }, skills: { barter: 40 }, tolls: 60,
-    merchant: { buys: ['consumable', 'junk', 'misc'], cash: 60, restockDays: 2, markup: 1.4, stock: [['c_water', 6], ['c_jerky', 5], ['c_tin', 3], ['c_algae', 4], ['c_fruit', 2], ['c_bandage', 2], ['c_bitters', 2]] },
+    merchant: { faction: 'tollmen', buys: ['consumable', 'junk', 'misc'], cash: 60, restockDays: 2, markup: 1.4, stock: [['c_water', 6], ['c_jerky', 5], ['c_tin', 3], ['c_algae', 4], ['c_fruit', 2], ['c_bandage', 2], ['c_bitters', 2]] },
     schedule: [{ from: 7, to: 21, spot: 'stall_food', activity: 'trade' }, sleep('stall_blanket_sit', 21, 7)],
     barks: ['Water\'s guild water. Tastes of the bridge.', 'Fruit from Openfield, when the Choir sends it. They haven\'t.', 'Eat something. You look like a forecast.'],
   },

@@ -436,14 +436,17 @@ namespace SecondFace.Core.Quest
 
         // ---- playing
 
-        /// <summary>How many papers a board has up: one more for a name that is good for its contracts.</summary>
-        public static int Papers(GameState g) => Defs.Papers + (Stats.Sheet.HasFlag(g.Pc.Sheet, "m_barter_contracts") ? 1 : 0);
+        /// <summary>How many papers a board has up: one more for a name that is good for its contracts, and one for somebody of rank in
+        /// the faction that keeps it (<see cref="Ranks.Papers"/>).</summary>
+        public static int Papers(GameState g, string board = null) =>
+            Defs.Papers + (Stats.Sheet.HasFlag(g.Pc.Sheet, "m_barter_contracts") ? 1 : 0)
+            + (board != null && Defs.Boards.TryGetValue(board, out var b) ? Ranks.Papers(g, b.Faction) : 0);
 
         /// <summary>What a job pays the one who takes it now, against what is lodged for anybody: a quarter more for asking, a quarter
-        /// more for the name (null: what is lodged).</summary>
-        private static double? RaiseFor(GameState g)
+        /// more for the name, a quarter more where their union sets the rate (null: what is lodged).</summary>
+        private static double? RaiseFor(GameState g, string board)
         {
-            var more = (Stats.Sheet.HasFlag(g.Pc.Sheet, "negotiate") ? Dialogue.Talents.More - 1 : 0) + (Stats.Sheet.HasFlag(g.Pc.Sheet, "m_barter_contracts") ? Dialogue.Talents.More - 1 : 0);
+            var more = Ranks.Raise(g, Defs.Boards.TryGetValue(board, out var b) ? b.Settlement : null) + (Stats.Sheet.HasFlag(g.Pc.Sheet, "negotiate") ? Dialogue.Talents.More - 1 : 0) + (Stats.Sheet.HasFlag(g.Pc.Sheet, "m_barter_contracts") ? Dialogue.Talents.More - 1 : 0);
             return more > 0 ? 1 + more : null;
         }
 
@@ -456,7 +459,7 @@ namespace SecondFace.Core.Quest
             {
                 if (LocationOf(board) == null) continue;
                 if (!g.World.Boards.TryGetValue(board, out var nails)) g.World.Boards[board] = nails = new List<JobNail>();
-                for (var i = 0; i < Papers(g); i++)
+                for (var i = 0; i < Papers(g, board); i++)
                 {
                     if (i >= nails.Count) nails.Add(new JobNail());
                     var n = nails[i];
@@ -464,6 +467,8 @@ namespace SecondFace.Core.Quest
                     n.Paper = Roll(g, board, i, n.Count);
                     if (n.Paper != null) { n.Count++; n.TakenDay = null; }
                 }
+                // (a paper kept up for a rank comes down with it)
+                for (var i = Papers(g, board); i < nails.Count; i++) nails[i].Paper = null;
             }
             Register(g);
         }
@@ -516,11 +521,11 @@ namespace SecondFace.Core.Quest
         /// <summary>Takes a paper down (the <c>job</c> effect). False when it is not on a board.</summary>
         public static bool Take(GameState g, string id)
         {
-            foreach (var nails in g.World.Boards.Values)
-                foreach (var n in nails)
+            foreach (var kv in g.World.Boards)
+                foreach (var n in kv.Value)
                     if (n.Paper != null && n.Paper.Id == id)
                     {
-                        n.Paper.Raise = RaiseFor(g);
+                        n.Paper.Raise = RaiseFor(g, kv.Key);
                         g.World.Jobs[id] = n.Paper;
                         n.Paper = null;
                         n.TakenDay = Clock.DayOf(g.Minutes);

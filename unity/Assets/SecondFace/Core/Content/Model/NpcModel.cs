@@ -162,6 +162,9 @@ namespace SecondFace.Core.Npc
         [JsonProperty("beaten")] public JArray Beaten;
         /// <summary>Fights on your side in encounters on their map while this holds (a town's militia on the day).</summary>
         [JsonProperty("ally")] public JObject Ally;
+        /// <summary>Has a name and yet turns out like rank and file for a player who gives the orders in their faction
+        /// (<see cref="World.Ranks.StandsWith"/>): somebody the story can do without.</summary>
+        [JsonProperty("musters")] public bool? Musters;
         /// <summary>0..100.</summary>
         [JsonProperty("courage")] public int? Courage;
         /// <summary>Creature attack when unarmed.</summary>

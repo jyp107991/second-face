@@ -535,7 +535,7 @@ export const d_rc_nuno: DialogueDef = {
 };
 
 export const d_rc_berth: DialogueDef = {
-  id: 'd_rc_berth', owner: 'narrator', start: [{ if: { flag: 'rc_berth_rented' }, node: 'mine' }, { node: 'let' }],
+  id: 'd_rc_berth', owner: 'narrator', start: [{ if: { any: [{ flag: 'rc_berth_rented' }, { access: 'line_firstclass' }] }, node: 'mine' }, { node: 'let' }],
   nodes: {
     let: {
       text: 'The last sleeper car on the dead siding: a pre-war berth with a bed that folds down, a locker, a window with its glass still in it and a curtain somebody made from a guild flag. A card on the door: BERTH TO LET — ASK BATISTA. Batista asks twenty-five Tolls, and says it is yours as long as the siding stands.',

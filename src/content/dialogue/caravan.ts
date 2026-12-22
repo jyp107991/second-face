@@ -10,14 +10,14 @@ import { NINE, TAMSIN, TOLLS, WREN, leave } from './rc_line';
  */
 const RUN = WORLD_MAP.networks.net_caravan;
 /** Where each stop puts you down. */
-const STOPS: Record<string, { name: string; map: string; spawn: string }> = {
+export const STOPS: Record<string, { name: string; map: string; spawn: string }> = {
   shale: { name: 'Shale', map: 'shale', spawn: 'east' },
   tollhouse: { name: 'the Tollhouse', map: 'tollhouse', spawn: 'start' },
   ninebridge: { name: 'Ninebridge', map: 'ninebridge', spawn: 'start' },
   meridian: { name: 'Meridian', map: 'md_precinct', spawn: 'from_ninebridge' },
 };
 
-function legs(from: string, to: string): { n: number; hours: number } {
+export function legs(from: string, to: string): { n: number; hours: number } {
   const i = RUN.stops.indexOf(from), j = RUN.stops.indexOf(to);
   const a = Math.min(i, j), b = Math.max(i, j);
   return { n: b - a, hours: RUN.legHours.slice(a, b).reduce((t, h) => t + h, 0) };
@@ -54,7 +54,9 @@ function post(here: string): DialogueDef {
     // (a town nobody has told you of is a name on a piece of tin)
     const told: Cond = { knows: `loc_${to}` };
     opts.push(
-      { id: `${id}.${to}.fare`, text: `(${label}. ${fare} Tolls.)`, if: { all: [told, TOLLS(fare)] }, effects: [{ take: 'tolls', count: fare }, wait, { time: L.hours * 60 }], next: `ride_${to}`, repeat: true },
+      // (the guild does not charge its own)
+      { id: `${id}.${to}.free`, text: `(${label}. The guild's own ride free.)`, if: { all: [told, { ability: 'toll_exempt' }] }, effects: [wait, { time: L.hours * 60 }], next: `ride_${to}`, repeat: true },
+      { id: `${id}.${to}.fare`, text: `(${label}. ${fare} Tolls.)`, if: { all: [told, { not: { ability: 'toll_exempt' } }, TOLLS(fare)] }, effects: [{ take: 'tolls', count: fare }, wait, { time: L.hours * 60 }], next: `ride_${to}`, repeat: true },
       { id: `${id}.${to}.work`, text: `(${label}. Work your passage.)`, if: told, effects: [wait, { time: Math.round(L.hours * 75) }], next: `work_${to}`, repeat: true },
     );
     nodes[`ride_${to}`] = on(here, to, false);

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using SecondFace.Core.Content;
 using SecondFace.Core.Quest;
 using SecondFace.Core.State;
@@ -121,7 +122,7 @@ namespace SecondFace.Game.UI
             {
                 "quests" => Notebook.Quests(_g, _quests),
                 "leads" => Notebook.Leads(_g, _leads, _conclusions),
-                "people" => Notebook.People(_g),
+                "people" => Ranks.Entries(_g, Strings.Get).Concat(Notebook.People(_g)).ToList(),   // (who the player is one of, then who they have met)
                 "letters" => Notebook.Letters(_g, _letters),
                 "decisions" => Notebook.Decisions(_g),
                 _ => new List<NoteEntry>(),

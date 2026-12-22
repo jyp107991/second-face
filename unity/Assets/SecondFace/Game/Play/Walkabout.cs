@@ -60,6 +60,8 @@ namespace SecondFace.Game.Play
         private readonly System.Collections.Generic.Dictionary<GameObject, int> _equipped = new();
         /// <summary>A line for the HUD (a lock that held, a lock picked).</summary>
         public event System.Action<string> Said;
+        /// <summary>The same for a line that takes some reading, with how long it stands (ms).</summary>
+        public event System.Action<string, long> Told;
         /// <summary>The container open now (null when none).</summary>
         public LootScreen Loot { get; private set; }
         /// <summary>Things on the ground: the bundles in the world (P6.1).</summary>
@@ -777,6 +779,10 @@ namespace SecondFace.Game.Play
                     var terms = DustTerms.From(data);
                     if (who != null) StartCoroutine(AfterTalk(() => OpenDust(who, terms)));
                     break;
+                case Ranks.Event:
+                    var news = Ranks.Line((string)data?["faction"], (string)data?["rank"], (string)data?["how"], Strings.Get);
+                    if (news != null) { _news.Enqueue(news); if (!_telling) StartCoroutine(TellNews()); }
+                    break;
                 case Company.Full: StartCoroutine(WhoWaits()); break;
                 case Containers.BlowEvent: StartCoroutine(AfterTalk(() => { ClockToGame(); _blow?.Invoke(); })); break;
                 case "photo":
@@ -793,6 +799,29 @@ namespace SecondFace.Game.Play
                 default: Asked?.Invoke(name, data); break;
             }
         }
+
+        /// <summary>A place won or lost in a faction is told once whatever is being said or fought is over, one line after another,
+        /// each for as long as it takes to read.</summary>
+        private IEnumerator TellNews()
+        {
+            _telling = true;
+            try
+            {
+                var game = Game;
+                while (_news.Count > 0 && Game == game)
+                {
+                    yield return null;
+                    if (!Placed || Paused || Busy || _provoking > 0 || (Combat != null && Combat.Active) || Conversation is { IsOpen: true } || UIService.Instance is { Top: not null }) continue;
+                    var line = _news.Dequeue();
+                    var ms = 2000 + 55L * line.Length;
+                    Told?.Invoke(line, ms);
+                    yield return new WaitForSeconds(ms / 1000f);
+                }
+            }
+            finally { _telling = false; _news.Clear(); }
+        }
+        private readonly System.Collections.Generic.Queue<string> _news = new();
+        private bool _telling;
 
         /// <summary>More travel with the player than they can keep together: once whatever is being said or fought is over, they are
         /// asked who waits here, until there are no more than there should be.</summary>

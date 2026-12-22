@@ -53,6 +53,9 @@ export interface NpcDef {
   beaten?: Effect[];
   /** Fights on your side in encounters on their map while this holds (a town's militia on the day). */
   ally?: Cond;
+  /** Has a name and yet turns out like rank and file for a player who gives the orders in their faction (a rank's command flag):
+   *  somebody the story can do without (Unity runtime). */
+  musters?: boolean;
   /** 0..100 */
   courage?: number;
   /** Creature attack when unarmed. */

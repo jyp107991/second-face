@@ -941,9 +941,14 @@ namespace SecondFace.Tests
                     foreach (Group x in m.Groups.Cast<Group>().Skip(1)) if (x.Success) asked.Add(x.Value);
             foreach (var f in Directory.GetFiles(Path.Combine(Root(), "..", "StreamingAssets", "content"), "*.json"))
                 foreach (Match m in Regex.Matches(File.ReadAllText(f), "\"ability\":\\s*\"(\\w+)\"")) asked.Add(m.Groups[1].Value);
+            // (a rank's flag is asked for by faction, or stands in one of the lists of those who give orders and whose word is the law)
+            foreach (var f in Sources("Core", "Game"))
+                foreach (Match m in Regex.Matches(File.ReadAllText(f), "Holds\\(\\w+, [\\w.]+, \"(\\w+)\"\\)")) asked.Add(m.Groups[1].Value);
+            asked.UnionWith(Ranks.Commands); asked.UnionWith(Ranks.Laws);
             Assert.That(asked.Count, Is.GreaterThan(30), "the scan reads the sources");
             var granted = Registry.Perks.Values.Select(p => (p.Id, p.Flags, p.Mods)).Concat(Registry.Traits.Values.Select(t => (t.Id, t.Flags, t.Mods)))
-                .Concat(Rules.Masteries.SelectMany(s => s.Value.Select(m => (Id: s.Key + "/" + m.Name, Flags: new List<string> { m.Flag }, Mods: (List<Modifier>)null)))).ToList();
+                .Concat(Rules.Masteries.SelectMany(s => s.Value.Select(m => (Id: s.Key + "/" + m.Name, Flags: new List<string> { m.Flag }, Mods: (List<Modifier>)null))))
+                .Concat(Registry.Factions.Values.SelectMany(f => f.Ranks.Where(r => r.Flags != null).Select(r => (Id: f.Id + "/" + r.Id, r.Flags, r.Mods)))).ToList();
             Assert.That(Rules.Masteries.Count == Rules.SkillInfos.Count && Rules.Masteries.Values.All(m => m.Length == 2), Is.True, "two masteries a skill");
             var dead = granted.SelectMany(p => (p.Flags ?? new List<string>()).Select(f => (p.Id, Flag: f))).Where(x => !asked.Contains(x.Flag) && !Coming.Contains(x.Flag)).ToList();
             Assert.That(dead, Is.Empty, "granted, and nothing asks for them");

@@ -23,6 +23,12 @@ export interface RankDef {
   access?: string[];
   /** What it takes to be promoted to this rank (a hint for the notebook; content does the promoting). */
   requires?: Cond;
+  /** What the rank gives, in a sentence, as the player reads it when they reach it and in the notebook (Unity runtime). */
+  gives?: string;
+  /** How it is come by, read in the notebook by one who holds the rank below it (Unity runtime). */
+  how?: string;
+  /** A paper and no oath (a guild ticket, a citizen's card): held beside anybody's colours, and costs none (Unity runtime). */
+  paper?: boolean;
 }
 
 export interface FactionDef {

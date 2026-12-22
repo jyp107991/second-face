@@ -122,11 +122,12 @@ import { ROAD_ENCOUNTERS } from './world/encounters';
 import { REGIONS } from './world/regions';
 import { WORLD_MAP } from './world/map';
 import { FACTIONS } from './factions';
+import { stored } from './factions/stores';
 import { LETTERS } from './world/letters';
 import { registerFactions } from '../engine/world/factions';
 
 /** Content registry: the engine looks everything up through here. */
-export const MAPS: Record<string, MapDef> = {
+export const MAPS: Record<string, MapDef> = stored({
   cistern9,
   c9_mouth,
   shale,
@@ -139,7 +140,7 @@ export const MAPS: Record<string, MapDef> = {
   an_spindle, an_kelso, an_hall, an_pemberton, an_saddleback, an_glass,
   hc_terrace, hc_clinic, hc_board, hc_works,
   md_vault,
-};
+});
 
 export const NPCS: Record<string, NpcDef> = threatened(grown(Object.fromEntries([...DEV_NPCS, ...CH1_CISTERN, ...KNOCK, ...SHALE_NPCS, ...RUSTDOG_NPCS, ...TOLLHOUSE_NPCS, ...SIGNALHILL_NPCS, ...DRYWELLS_NPCS, ...WILDS_NPCS, ...LANDMARK_NPCS, ...ORCHARD_NPCS, ...WHEEL_NPCS, ...NINEBRIDGE_NPCS, ...OPENFIELD_NPCS, ...SUMP_NPCS, ...MERIDIAN_NPCS, ...MARKET_NPCS, ...SINK_NPCS, ...LANTERN_NPCS, ...STACKS_NPCS, ...BRIDGEWARD_NPCS, ...CROWN_NPCS, ...SPIRE_NPCS, ...RING_NPCS, ...SKIRTS_NPCS, ...HALCYON_NPCS, ...CORRIDOR_NPCS, ...SHORE_NPCS, ...DOCKS_NPCS, ...TEETH_NPCS, ...WET_NPCS, ...ASHLANDS_NPCS, ...RARE_NPCS, ...LONGNIGHT_NPCS, ...BENCH_NPCS, ...A3_NPCS, ...A3_KNOCK_NPCS, ...A3_SLOPE_NPCS, ...A3_CLOSE_NPCS].map((n) => [n.id, n]))), MAPS);
 

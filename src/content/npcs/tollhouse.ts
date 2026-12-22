@@ -26,7 +26,7 @@ export const TOLLHOUSE_NPCS: NpcDef[] = [
   {
     id: 'npc_th_03', name: 'Quartermaster Dunya Rask', look: { seed: 4103, frame: 'broad', age: 46, ancestry: 'south_asian', over: { hair: { style: 'elvs_unkempt_french_braid', color: 0x2a1c12 } } }, role: 'trader',
     level: 4, ...TH, courage: 50, dialogue: 'd_th_quartermaster', attrs: { presence: 6, wits: 6 }, skills: { barter: 55 }, tolls: 160,
-    merchant: { buys: ['junk', 'weapon', 'armor', 'ammo', 'tool'], cash: 160, restockDays: 4, markup: 1.6, stock: [['a_9mm', 24], ['a_308', 10], ['a_12ga', 12], ['c_water', 6], ['c_tin', 3], ['t_repair', 1], ['j_fuel', 2], ['r_helmet', 1], ['w_pistol9', 1]] },
+    merchant: { faction: 'tollmen', buys: ['junk', 'weapon', 'armor', 'ammo', 'tool'], cash: 160, restockDays: 4, markup: 1.6, stock: [['a_9mm', 24], ['a_308', 10], ['a_12ga', 12], ['c_water', 6], ['c_tin', 3], ['t_repair', 1], ['j_fuel', 2], ['r_helmet', 1], ['w_pistol9', 1]] },
     schedule: [{ from: 8, to: 20, spot: 'counter_w', activity: 'trade' }, bunk('bunk_3', 20, 8)],
     barks: ['Guild prices. Guild water. Guild everything.', 'If it\'s on the shelf it\'s for sale. If it\'s in the cage it\'s been sold.', 'No credit. The guild is credit.'],
   },

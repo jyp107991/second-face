@@ -280,8 +280,8 @@ namespace SecondFace.Game.UI
                 acts.AddToClassList("sf-surgery__acts");
                 var s = slot;
                 if (p.Piece.Condition < 1)
-                    acts.Add(Act("repair-" + slot, Strings.Get("surgery.repair", Surgery.RepairFee(_m.Def, p.Piece.Condition)), () => Repair(s), G.Pc.Inventory.Tolls >= Surgery.RepairFee(_m.Def, p.Piece.Condition)));
-                acts.Add(Act("remove-" + slot, Strings.Get("surgery.remove", Surgery.RemoveFee(_m.Def)), () => Remove(s), G.Pc.Inventory.Tolls >= Surgery.RemoveFee(_m.Def)));
+                    acts.Add(Act("repair-" + slot, Strings.Get("surgery.repair", Surgery.RepairFee(_m.Def, p.Piece.Condition, G)), () => Repair(s), G.Pc.Inventory.Tolls >= Surgery.RepairFee(_m.Def, p.Piece.Condition, G)));
+                acts.Add(Act("remove-" + slot, Strings.Get("surgery.remove", Surgery.RemoveFee(_m.Def, G)), () => Remove(s), G.Pc.Inventory.Tolls >= Surgery.RemoveFee(_m.Def, G)));
                 row.Add(acts);
                 _body.Add(row);
             }

@@ -59,6 +59,12 @@ namespace SecondFace.Core.World
         [JsonProperty("priceMul")] public double? PriceMul;
         [JsonProperty("access")] public List<string> Access;
         [JsonProperty("requires")] public JObject Requires;
+        /// <summary>What the rank gives, in a sentence, as the player reads it when they reach it and in the notebook.</summary>
+        [JsonProperty("gives")] public string Gives;
+        /// <summary>How it is come by, read in the notebook by one who holds the rank below it.</summary>
+        [JsonProperty("how")] public string How;
+        /// <summary>A paper and no oath (a guild ticket, a citizen's card): it is held beside anybody's colours, and costs none.</summary>
+        [JsonProperty("paper")] public bool? Paper;
     }
 
     public sealed class FactionDef

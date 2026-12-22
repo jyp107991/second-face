@@ -42,7 +42,7 @@ export const WILDS_NPCS: NpcDef[] = [
     id: 'npc_w_wheel', name: 'Girma of the Wheel', look: { seed: 7106, frame: 'narrow', age: 51, ancestry: 'east_african', over: { hair: { style: 'coily_twa', color: 0x8a8070 }, facialHair: 'short_beard' } }, role: 'nomad',
     level: 5, ...ROAD, team: 'wheel', faction: 'wheel', courage: 60, dialogue: 'd_re_wheel', attrs: { senses: 8, presence: 6 }, skills: { survival: 60, barter: 45, firearms: 35 }, tolls: 40,
     equip: ['w_bolt308', 'r_duster'], inventory: [['a_308', 10], ['c_water', 4], ['c_jerky', 3]],
-    merchant: { stock: [['c_water', 4], ['c_jerky', 3], ['c_bandage', 2], ['a_308', 10]], buys: ['junk', 'consumable'], cash: 60, restockDays: 7, markup: 1.3 },
+    merchant: { faction: 'wheel', stock: [['c_water', 4], ['c_jerky', 3], ['c_bandage', 2], ['a_308', 10]], buys: ['junk', 'consumable'], cash: 60, restockDays: 7, markup: 1.3 },
     barks: ['The Wheel turns; it doesn\'t stop for anyone.', 'Horses first. Then you.'],
   },
   // A man walking the wrong way at night with his hand on the air.
@@ -57,7 +57,7 @@ export const WILDS_NPCS: NpcDef[] = [
     id: 'npc_w_carter', name: 'Carter Oswin Hebble', look: { seed: 7108, frame: 'broad', age: 47, ancestry: 'caucasian', over: { hair: { style: 'cut_crew', color: 0x6a5a48 }, facialHair: 'moustache' } }, role: 'trader',
     level: 3, ...ROAD, team: 'tollmen', faction: 'tollmen', courage: 35, dialogue: 'd_re_caravan', attrs: { brawn: 6 }, skills: { mechanics: 25, barter: 40 }, tolls: 55,
     inventory: [['c_water', 6], ['c_tin', 3], ['j_scrap', 4]],
-    merchant: { stock: [['c_water', 6], ['c_tin', 3], ['c_bandage', 2]], buys: ['junk'], cash: 40, restockDays: 7, markup: 1.5 },
+    merchant: { faction: 'tollmen', stock: [['c_water', 6], ['c_tin', 3], ['c_bandage', 2]], buys: ['junk'], cash: 40, restockDays: 7, markup: 1.5 },
     barks: ['Axle. Of course it\'s the axle.', 'Guild delivery is guaranteed between posts. This is between posts.'],
   },
   {

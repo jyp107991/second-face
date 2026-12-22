@@ -444,10 +444,13 @@ namespace SecondFace.Game.Play
                 // the party: every companion following the player, under the player's hand
                 if (Walkabout.Party != null)
                     foreach (var (id, body) in Walkabout.Party.Fighters()) units.Add(CompanionUnit(id, body));
-                // allies: anyone near whose ally condition holds
+                // allies: anyone near whose ally condition holds, and the rank and file of those the player gives orders to
+                var against = hostiles.Select(h => h.Def).ToList();
                 foreach (var p in People.StandingPeople)
-                    if (p.Def?.Ally != null && !hostiles.Contains(p) && (wp - p.transform.position).sqrMagnitude < AllyReach * AllyReach && Logic.Test(p.Def.Ally, g) && !Dead(g, p) && !WithPlayer(g, p))
+                    if (p.Def != null && !hostiles.Contains(p) && (wp - p.transform.position).sqrMagnitude < AllyReach * AllyReach
+                        && ((p.Def.Ally != null && Logic.Test(p.Def.Ally, g)) || Ranks.StandsWith(g, p.Def, against)) && !Dead(g, p) && !WithPlayer(g, p))
                         units.Add(UnitOf(p, false));
+                pc.Lawful = Ranks.Word(g);
             }
             _ys.Clear(); _marksAt = null; _ends.Clear(); _legsLeft.Clear(); _queuedTo.Clear();
             _battle = new Battle(new NavField(this), new Rng(g.RngState != 0 ? g.RngState : 7u));
@@ -599,6 +602,8 @@ namespace SecondFace.Game.Play
             var settled = outcome == "victory" || (outcome == "truce" && _battle.Parleyed);
             Core.Quest.Jobs.FightOver(g, they, settled);
             Core.Quest.Ruins.FightOver(g, they, settled);
+            if (settled && Ranks.Bounty(g, _battle.Units.Where(u => u != _player && u.Hostile && (!u.Alive || u.Surrendered)).Select(u => u.C.Id)) is > 0 and var bounty)
+                Say(Strings.Get("combat.bounty", bounty));
             // (a fight that did not end in a win is not taken up again by itself at once: the beaten get up, a truce holds)
             if (outcome != "victory") _quietUntil = System.Math.Max(_quietUntil, Clock + 120.0);
             Say(Strings.Get(outcome == "defeat" || outcome == "beaten" ? "combat.lost" : outcome == "truce" ? _battle.Parleyed ? "combat.parleyed" : "combat.truce" : "combat.won"));

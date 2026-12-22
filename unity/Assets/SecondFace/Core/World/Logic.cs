@@ -131,6 +131,8 @@ namespace SecondFace.Core.World
                 if (status != null && status != "member") return w.MembershipOf.TryGetValue((string)member, out var m) && m.Status == status;
                 return Factions.IsMember(g, Registry.Factions, (string)member, Str(c["rank"]));
             }
+            // a store, a bed or a gate a rank in some faction opens (Ranks; a cover opens them too)
+            if (c.TryGetValue("access", out var access)) return Ranks.Opens(g, (string)access);
             return false;
         }
 
@@ -215,16 +217,33 @@ namespace SecondFace.Core.World
                 else if (e.TryGetValue("event", out var ev)) host.Event((string)ev, e["data"]);
                 else if (e.TryGetValue("enlist", out var enlist))
                 {
-                    var defs = Registry.Factions;
                     var faction = (string)enlist;
-                    foreach (var outF in Factions.Enlist(g, defs, faction, Str(e["rank"]), Str(e["cover"])))
-                        w.Decisions.Add(new Decision { Id = $"expelled_{outF}_for_{faction}", Text = $"Joining {defs[faction].Name} cost you your place with {defs[outF].Name}.", Minutes = g.Minutes });
-                    Factions.SyncMembership(g, defs);
+                    Membership(g, host, faction, () => Factions.Enlist(g, Registry.Factions, faction, Str(e["rank"]), Str(e["cover"])));
                 }
-                else if (e.TryGetValue("promote", out var promote)) { Factions.SetRank(g, Registry.Factions, (string)promote["faction"], (string)promote["rank"]); Factions.SyncMembership(g, Registry.Factions); }
-                else if (e.TryGetValue("expel", out var expel)) { Factions.Expel(g, (string)expel, Str(e["status"]) ?? "expelled"); Factions.SyncMembership(g, Registry.Factions); }
+                else if (e.TryGetValue("promote", out var promote)) Membership(g, host, (string)promote["faction"], () => Factions.SetRank(g, Registry.Factions, (string)promote["faction"], (string)promote["rank"]));
+                else if (e.TryGetValue("expel", out var expel)) Membership(g, host, (string)expel, () => Factions.Expel(g, (string)expel, Str(e["status"]) ?? "expelled"));
                 else if (e.TryGetValue("job", out var job)) { if (Quest.Jobs.Take(g, (string)job)) host.QuestStart((string)job); }
                 else if (e.TryGetValue("post", out var post)) w.PostBag.Add(new Post { From = (string)post["from"], Text = (string)post["text"], Day = Clock.DayOf(g.Minutes) });
+            }
+        }
+
+        /// <summary>A change of the player's place in the factions: made, written into the sheet, and told of (<see cref="Ranks.Event"/>)
+        /// for every faction it touched, those the new colours cost them first.</summary>
+        private static void Membership(GameState g, ILogicHost host, string faction, Action change)
+        {
+            var w = g.World; var defs = Registry.Factions;
+            var was = w.MembershipOf.ToDictionary(kv => kv.Key, kv => (kv.Value.Rank, kv.Value.Status));
+            change();
+            Factions.SyncMembership(g, defs);
+            foreach (var kv in w.MembershipOf.OrderBy(kv => kv.Key == faction).ToList())
+            {
+                var now = kv.Value; var had = was.TryGetValue(kv.Key, out var o); var held = had && o.Status == "member";
+                if (had && o == (now.Rank, now.Status)) continue;
+                var how = now.Status != "member" ? now.Status : !held ? "joined"
+                    : defs.TryGetValue(kv.Key, out var d) && Factions.RankIndex(d, now.Rank) < Factions.RankIndex(d, o.Rank) ? "lowered" : "raised";
+                if (kv.Key != faction && how == "expelled" && defs.ContainsKey(faction) && defs.ContainsKey(kv.Key))
+                    w.Decisions.Add(new Decision { Id = $"expelled_{kv.Key}_for_{faction}", Text = $"Joining {defs[faction].Name} cost you your place with {defs[kv.Key].Name}.", Minutes = g.Minutes });
+                host.Event(Ranks.Event, new JObject { ["faction"] = kv.Key, ["rank"] = now.Rank, ["how"] = how });
             }
         }
 
