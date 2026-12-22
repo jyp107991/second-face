@@ -115,7 +115,7 @@ loot.done	Done
 loot.yours	Your pack · {0}
 loot.empty	Nothing left in it.
 loot.weight	Carrying {0} of {1} kg
-loot.locked	Locked. Your Locks, {0}%, are not enough: it needs {1}.
+loot.locked	Locked. Your Security, {0}%, is not enough: it needs {1}%.
 loot.picked	Lock picked. +{0} XP
 loot.cannot_reach	You cannot get to it from here.
 people.someone	Someone from the town
@@ -873,3 +873,31 @@ you.derived.poison	Poison resisted
 you.derived.companions	Companions at once
 hud.xp	+{0} XP
 hud.level	+{0} XP. Level {1}: tap your portrait to choose what it gives you.
+tip.walk	Tap the ground to walk there. Tap far off to jog.
+tip.turn	Drag with one finger to turn the view. Pinch with two to come closer.
+tip.touch	Tap a person or a thing to see what you can do.
+tip.checks	Some answers need a skill. The number is what they need, and there are no dice: have it, and it works.
+tip.notebook	The line at the top is what you are doing. Tap it to open your notebook.
+tip.arm	You have a weapon but nothing in hand. Open your pack to hold it.
+tip.map	The map shows every place you have heard of. Tap one to see the way there and how long it takes.
+tip.laden	You are carrying too much: you cannot jog or set out on a journey. Drop something from your pack, or sell it.
+tip.hurt	You are hurt. Use something from your pack, or make camp and rest. Sleep heals more with food and water.
+tip.rads	Radiation builds up until you treat it. From 200 rads it starts to weaken you.
+tip.level	The mark on your portrait means there is something to choose. Tap it.
+tip.sneak	Sneaking is slow and quiet. The eye fills as someone notices you.
+tip.companion	Tap a portrait to see how someone is and what they can do.
+tip.chrome	Chrome needs looking after. Carry the supplies it uses, or it wears out and stops working.
+tip.fight_points	Everything costs action points. Tap the ground to see a walk and its cost, then tap where it ends to go.
+tip.fight_target	Tap someone to see what you can do to them, and your chances.
+tip.fight_cover	Standing behind something makes you harder to hit. It protects you only from that side.
+settings.tips	Tips
+settings.tips_note	A line the first time something new comes up. Turning them on again starts them over.
+settings.credits	Credits
+credits.title	Credits
+credits.motion	How people move
+credits.people	How people look
+credits.world	The land and what is in it
+credits.type	The letters
+credits.made	Made with
+credits.thanks	Thank you to everyone who gives their work away for others to build on.
+travel.laden	You are carrying too much to set out. Drop something, or sell it.

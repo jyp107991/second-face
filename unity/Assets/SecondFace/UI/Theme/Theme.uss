@@ -1331,6 +1331,27 @@
     -unity-text-align: middle-center;
 }
 
+/* ---- a one-time tip (TipCard.cs, P12): a plate at the top, off the page while people talk ---- */
+.sf-tip {
+    position: absolute;
+    top: 92px;
+    left: 32%;
+    right: 32%;
+    min-height: 80px;
+    padding: 14px 22px;
+    justify-content: center;
+    border-left-width: 4px;
+    border-left-color: var(--ochre);
+}
+.sf-tip--talk { left: 6%; right: 60%; }
+.sf-tip__text { font-size: var(--fs-24); color: var(--plate-text); white-space: normal; -unity-text-align: middle-left; }
+
+/* ---- the credits (CreditsScreen.cs, P12) ---- */
+.sf-credits__who { -unity-font-definition: url("../Fonts/Literata-SemiBold.asset"); font-size: var(--fs-24); color: var(--ink); white-space: normal; margin-top: 12px; }
+.sf-credits__what { -unity-font-definition: url("../Fonts/Literata-Regular.asset"); font-size: var(--fs-22); color: var(--ink-soft); white-space: normal; }
+.sf-credits__terms { font-size: var(--fs-20); color: var(--pencil); white-space: normal; }
+.sf-credits__thanks { -unity-font-definition: url("../Fonts/Literata-Italic.asset"); font-size: var(--fs-24); color: var(--ink); white-space: normal; margin: 28px 0 20px 0; }
+
 /* ---- the sneak (Hud.Watched, P6.3): the button lit while sneaking; an eye that fills as the people about notice ---- */
 .sf-hud__action.sf-hud__action--on { background-color: rgba(196, 138, 44, 0.42); }
 .sf-hud__action.sf-hud__action--on:enabled:hover { background-color: rgba(196, 138, 44, 0.52); }

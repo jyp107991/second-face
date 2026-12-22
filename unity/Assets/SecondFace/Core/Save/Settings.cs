@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
@@ -38,6 +39,8 @@ namespace SecondFace.Core.Save
         /// <summary>Offer a skip through conversation lines already heard.</summary>
         [JsonProperty("skipSeen")] public bool SkipSeen = true;
         [JsonProperty("tips")] public bool Tips = true;
+        /// <summary>The tips already told on this device (Core <c>Tips</c>).</summary>
+        [JsonProperty("tipsTold")] public List<string> TipsTold = new();
         /// <summary>Save to the auto slot on beginning, on entering a place and when the app goes to the background.</summary>
         [JsonProperty("autosave")] public bool Autosave = true;
 
@@ -58,6 +61,7 @@ namespace SecondFace.Core.Save
         {
             var d = new Settings();
             var s = Clone();
+            s.TipsTold ??= new List<string>();
             s.TextScale = Nearest(TextScales, s.TextScale, d.TextScale);
             s.TurnSpeed = float.IsNaN(s.TurnSpeed) ? d.TurnSpeed : Math.Clamp(s.TurnSpeed, 0.5f, 2f);
             s.CombatSpeed = Nearest(CombatSpeeds, s.CombatSpeed, d.CombatSpeed);
