@@ -20,7 +20,7 @@ export const d_tribute: DialogueDef = {
     intro: {
       text: [
         { if: { flag: 'truck_sabotaged' }, text: 'Sheriff. Twice a year, and you still make me ask.\n\nWe walked. Somebody cut the truck\'s fuel line in the night, so we walked, with a cart, and I am not in a mood.' },
-        { text: 'Sheriff. Twice a year, and you still make me ask.\n\nThe truck comes down when I send for it, and I send for it when the count is right. So I\'m sitting on your step. I\'ve got all day. I\'ve got the day after that.' },
+        { text: 'Sheriff. Twice a year, and you still make me ask.\n\nThe truck comes down when I send for it, and I send for it when the count is right. So I\'m stood on your step. I\'ve got all day. I\'ve got the day after that.' },
       ],
       interject: [
         { companion: ILYA, text: 'Ilya takes his hand off the rifle one finger at a time. "Kade," he says, low, and nothing else for a while. Then: "Not here. Not in Ada\'s street."' },
@@ -56,7 +56,7 @@ export const d_tribute: DialogueDef = {
       ],
     },
     wait: {
-      text: 'Take your time, salt cut. It\'s a warm step. The boy hasn\'t seen a town before, and the sheriff\'s getting older while we sit here, and I don\'t mind watching either.',
+      text: 'Take your time, salt cut. It\'s a warm step. The boy hasn\'t seen a town before, and the sheriff\'s getting older while we stand here, and I don\'t mind watching either.',
       again: 'Go on. Walk about. I\'ll be here.',
       options: [{ text: '(Leave her there.)', exit: true }],
     },

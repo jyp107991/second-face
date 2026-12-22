@@ -210,7 +210,7 @@ CLEAN_WAITING = {'all': [FAMILY_WAITING, RUNNING, {'not': {'flag': 'tm_clean_fou
 FAMILY_IN = {'any': [{'flag': 'tm_family_in', 'eq': 'path'}, {'flag': 'tm_family_in', 'eq': 'adit'}, {'flag': 'tm_family_in', 'eq': 'escorted'}]}
 npcs = [
     {'def': 'npc_tm_01', 'x': 44, 'y': 27, 'facing': 2, 'if': {'not': {'flag': 'tm_ragna', 'eq': 'gone'}}},
-    {'def': 'npc_tm_02', 'x': 35, 'y': 36, 'facing': 2},
+    {'def': 'npc_tm_02', 'x': 35, 'y': 36, 'facing': 2, 'if': {'not': {'all': [{'flag': 'ln_called'}, {'not': {'flag': 'ln_done'}}, {'flag': 'ln_came_four'}]}}},  # gone to Openfield for the Long Night
     {'def': 'npc_tm_03', 'x': 59, 'y': 39, 'facing': 0},
     {'def': 'npc_tm_04', 'x': 15, 'y': 37, 'facing': 2},
     {'def': 'npc_tm_05', 'x': 64, 'y': 26, 'facing': 2},
@@ -270,9 +270,9 @@ tm_pit = {
     ],
     'extras': [
         {'count': 5, 'roles': ['labourer', 'settler'], 'life': 'hard', 'ages': [14, 60], 'area': {'x': 22, 'y': 32, 'w': 26, 'h': 18}, 'spots': ['face_work', 'spoil_work', 'spoil_work_b', 'stream_work', 'yard_pair_a', 'yard_pair_b'], 'hours': {'from': 6, 'to': 20},
-         'barks': ['No paper past the cage.', 'Tin\'s tin. Nobody up the hill gets a say in it.', 'Snow on the col. Anybody coming over will be cold.', 'Mind the spoil. It moves.', 'Six cuts a day out of the pillars. Old men\'s pillars. They left us plenty.']},
+         'barks': ['No paper past the cage.', "Tin's tin.", 'Mind the spoil. It moves.', "Lamp's low. Coming up.", 'Listen. Was that the roof?']},
         {'count': 3, 'roles': ['settler', 'labourer', 'street'], 'life': 'hard', 'ages': [6, 70], 'area': {'x': 3, 'y': 42, 'w': 26, 'h': 10}, 'spots': ['bunk_sit', 'board_sit', 'board_pair_a', 'board_pair_b'],
-         'barks': ['Three this year. Three. Count them on the board.', 'She counts the tags every night. Every single one.', 'The cutter took my arm out. I can\'t lift much. I can lift my own kid.']},
+         'barks': ['Is that the cage?', 'Count them. Count them again.', 'Snow on the col.', "He'll be up in a minute."]},
     ],
     'ambience': {'indoor': False, 'fogColor': 'hex:0xc4ccd6', 'fogDensity': 0.008, 'dust': 0.05, 'grade': 0.25, 'mood': 'peaceful', 'sound': 'wind'},
     'hunting': 0.7,

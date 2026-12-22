@@ -189,7 +189,7 @@ export const d_st_oskar: DialogueDef = {
   start: [{ if: { flag: 'st_roof' }, node: 'after' }, { if: { flag: 'oskar_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A man on a chair by the tank with a log on a chain and the look of someone who has been asked the same question by both sides for three years. "Oskar Rinaldi. I keep the tank. Fills off the main eleven to five, when the main\'s live. After that it\'s politics, and I keep out of politics; I keep the valve."',
+      text: 'A man by the tank with a log on a chain and the look of someone who has been asked the same question by both sides for three years. "Oskar Rinaldi. I keep the tank. Fills off the main eleven to five, when the main\'s live. After that it\'s politics, and I keep out of politics; I keep the valve."',
       effects: [{ set: 'oskar_met' }, { learn: 'oskar_seen' }],
       options: [
         { id: 'oskar.log', text: 'The log. Who takes what, when.', next: 'log', once: true },
@@ -246,7 +246,7 @@ export const d_st_lio: DialogueDef = {
     shared_no: { text: '"Hours." He shakes his head. "Hours are what Nine\'s had for three springs. Residue hours."', options: [bye] },
     ask: { text: '"The committee to say the tank\'s the trays\'. Out loud, in the ledger, so Kimani stops talking about jerry-cans and Nine carries buckets from the laundry like we did before the pump." He wipes his hands. "You\'re not Nine. Gudrun listens to people who aren\'t Nine. Say it for us and there\'s a hundred and twenty in it, and Latch\'s card, which is worth more than the hundred and twenty if you ever want work that pays in Crown coin."', effects: [{ set: 'st_lio_asked' }, { learn: 'latch_heard' }], options: [bye] },
     latch: { text: '"Brings the nutrient. Takes a third of the crop up the Loop in crates with no name on them." He does not lower his voice; there is nobody up here to hear. "Concern. Everyone knows. The trays are Concern-made, the pump\'s Concern-made, and one day the deal\'s going to have a line in it about who owns the deck. I know. I\'ve read it. Sixty people eat."', effects: [{ learn: 'st_latch_concern' }, { lead: 'l_st_latch' }], options: [bye] },
-    after: { text: [{ if: { flag: 'st_roof', eq: 'shared' }, text: '"Two to five." The trays are green and he is counting them. "Latch didn\'t like it. Latch doesn\'t have to."' }, { if: { flag: 'st_roof', eq: 'twelves' }, text: '"Committee-signed." He has the hundred and twenty counted. "And Latch\'s card. He says you\'re the kind he looks for. I\'d take that as a warning." He hands over both.' }, { if: { flag: 'st_roof', eq: 'nines' }, text: '"Pump\'s dead." He is carrying a bucket. "Sixty people. You did the sum and got nine. I\'ll remember the sum."' }, { text: 'The awning is a black frame and the trays are a smell. He does not say anything to you at all.' }], effects: [{ set: 'st_lio_after' }], options: [{ id: 'after.pay', text: '(Take the hundred and twenty, and the card.)', if: { all: [{ flag: 'st_roof', eq: 'twelves' }, { not: { flag: 'st_lio_paid' } }] }, effects: [{ give: 'tolls', count: 120 }, { give: 'k_latch_card' }, { set: 'st_lio_paid' }, { learn: 'concern_card' }], exit: true }, bye] },
+    after: { text: [{ if: { flag: 'st_roof', eq: 'shared' }, text: '"Two to five." The trays are green and he is counting them. "Latch didn\'t like it. Latch doesn\'t have to."' }, { if: { flag: 'st_roof', eq: 'twelves' }, text: '"Committee-signed." He has the hundred and twenty counted. "And Latch\'s card. He says you\'re the kind he looks for. I\'d take that as a warning." He hands over both.' }, { if: { flag: 'st_roof', eq: 'nines' }, text: '"Pump\'s dead." His sleeves are wet from the bucket. "Sixty people. You did the sum and got nine. I\'ll remember the sum."' }, { text: 'The awning is a black frame and the trays are a smell. He does not say anything to you at all.' }], effects: [{ set: 'st_lio_after' }], options: [{ id: 'after.pay', text: '(Take the hundred and twenty, and the card.)', if: { all: [{ flag: 'st_roof', eq: 'twelves' }, { not: { flag: 'st_lio_paid' } }] }, effects: [{ give: 'tolls', count: 120 }, { give: 'k_latch_card' }, { set: 'st_lio_paid' }, { learn: 'concern_card' }], exit: true }, bye] },
     fight: { text: 'Nothing.', again: 'Lio has the wrench now. Nobody on the deck is talking.', options: [{ text: '(Nothing.)', exit: true }] },
   },
 };
@@ -256,14 +256,14 @@ export const d_st_nessa: DialogueDef = {
   start: [{ if: { flag: 'st_fight_twelves' }, node: 'fight' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A woman with her arm in a pump to the shoulder. "Nessa. The pump\'s mine. Don\'t touch the pump." She does not take her arm out. "Two to five. It\'s on the panel. It\'s not a secret; it\'s a schedule."',
+      text: 'A woman with pump grease to the shoulder. "Nessa. The pump\'s mine. Don\'t touch the pump." She does not take her eyes off it. "Two to five. It\'s on the panel. It\'s not a secret; it\'s a schedule."',
       again: '"Don\'t touch the pump," Nessa says, from inside it.',
       effects: [{ learn: 'nessa_seen' }],
       passives: [{ attr: 'senses', dc: 7, text: 'The pump\'s casing has a small moulded mark under the grime, the same mark as on the nutrient crate: a company that is also a word.', effects: [{ learn: 'latch_heard' }] }],
       options: [{ id: 'nessa.why', text: 'Why two?', next: 'why', once: true }, bye],
     },
     why: { text: '"Because the main\'s only live from eleven to five and the lifts eat it till two." She finally takes her arm out. "Everyone thinks we chose two. The Plan chose two. We just stayed up for it."', effects: [{ learn: 'st_power_at_two' }, { lead: 'l_st_tank' }], options: [bye] },
-    fight: { text: 'Nothing.', again: 'Nessa has her arm out of the pump and a pipe in her hand. Nobody is talking.', options: [{ text: '(Nothing.)', exit: true }] },
+    fight: { text: 'Nothing.', again: 'Nessa has her back to the pump and a pipe in her hand. Nobody is talking.', options: [{ text: '(Nothing.)', exit: true }] },
   },
 };
 
@@ -290,7 +290,7 @@ export const d_st_deel: DialogueDef = {
   start: [{ if: { flag: 'st_roof' }, node: 'after' }, { if: { flag: 'deel_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'An old woman on her knees in a bed of dirt, watering a plant with a cup. "Mama Deel. Nine." She does not stop. "Thirty years of buckets. I carried the first one. Tomatoes, the year the lifts stopped; red ones; ask anyone over fifty." The dirt is dry a finger down.',
+      text: 'An old woman by a bed of dirt, with the dirt on both knees and a cup hung at her belt. "Mama Deel. Nine." She does not look round. "Thirty years of buckets. I carried the first one. Tomatoes, the year the lifts stopped; red ones; ask anyone over fifty." The dirt is dry a finger down.',
       interject: [{ companion: ASH, text: 'Ash crouches beside her and puts a hand flat on the bed. "Good dirt," he says. "You can tell by the smell. Thirty years of it." Mama Deel looks at him as if he were the first sensible thing to come up the stair in a year.' }],
       effects: [{ set: 'deel_met' }, { learn: 'deel_seen' }],
       options: [
@@ -299,10 +299,10 @@ export const d_st_deel: DialogueDef = {
         bye,
       ],
     },
-    again: { text: '"Dirt remembers."', again: 'She waters another plant with the cup, and waits.', options: [{ id: 'deel.trays.again', text: 'The trays feed sixty.', if: { not: { seen: 'deel.trays' } }, next: 'trays' }, { id: 'deel.ren.again', text: 'Kimani has a jerry-can.', if: { all: [{ knows: 'st_ren_fuel' }, { not: { seen: 'deel.ren' } }] }, next: 'ren' }, bye] },
+    again: { text: '"Dirt remembers."', again: 'She looks along the plants, counting, and waits.', options: [{ id: 'deel.trays.again', text: 'The trays feed sixty.', if: { not: { seen: 'deel.trays' } }, next: 'trays' }, { id: 'deel.ren.again', text: 'Kimani has a jerry-can.', if: { all: [{ knows: 'st_ren_fuel' }, { not: { seen: 'deel.ren' } }] }, next: 'ren' }, bye] },
     trays: { text: '"They do." She straightens, slowly. "And when Latch stops bringing the nutrient they\'ll feed nobody, and the trays will be plastic, and this will still be dirt." She points the cup at the tree. "I don\'t want the tank. I want two in the morning. Tell Lio: two. Two is all the dirt needs."', effects: [{ learn: 'st_deel_two' }], options: [bye] },
     ren: { text: '"I know what Kimani has." She goes back to her knees. "He\'s twenty-four. At twenty-four I carried a bucket up forty floors every day for a year. He wants to carry a can up once. Tell him dirt remembers. He won\'t listen; tell him anyway."', effects: [{ learn: 'st_deel_no_burn' }], options: [bye] },
-    after: { text: [{ if: { flag: 'st_roof', eq: 'shared' }, text: '"Two in the morning." The dirt is dark a hand down and she has her palm flat on it. "Thirty years. I\'ll have tomatoes by the Long Night, you watch."' }, { if: { flag: 'st_roof', eq: 'nines' }, text: '"Wet at six." She is not happy; she is watering. "Sixty people, Lio says. He\'s right. I\'ll be carrying them water from the laundry by Thursday, you watch."' }, { if: { flag: 'st_roof', eq: 'burned' }, text: 'She is not in the beds. She is on the deck, in the ash, with a cup, watering a tray that is a puddle of plastic, because somebody should.' }, { text: '"The tank\'s theirs." She has a bucket beside her. "Thirty years. I\'ll carry."' }], options: [bye] },
+    after: { text: [{ if: { flag: 'st_roof', eq: 'shared' }, text: '"Two in the morning." The dirt is dark a hand down, and so is her palm. "Thirty years. I\'ll have tomatoes by the Long Night, you watch."' }, { if: { flag: 'st_roof', eq: 'nines' }, text: '"Wet at six." She is not happy; she is watering. "Sixty people, Lio says. He\'s right. I\'ll be carrying them water from the laundry by Thursday, you watch."' }, { if: { flag: 'st_roof', eq: 'burned' }, text: 'She has ash to the elbow. She has been over on the deck, watering a tray that is a puddle of plastic, because somebody should.' }, { text: '"The tank\'s theirs." She has a bucket beside her. "Thirty years. I\'ll carry."' }], options: [bye] },
   },
 };
 
@@ -311,7 +311,7 @@ export const d_st_ren: DialogueDef = {
   start: [{ if: { flag: 'st_fight_twelves' }, node: 'fight' }, { if: { flag: 'st_roof' }, node: 'after' }, { if: { flag: 'ren_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A young man with a hoe he holds like a weapon and a look at the deck he does not hide. "Kimani. Nine. Mama Deel says talk. Mama Deel\'s been saying talk for three springs and the dirt\'s been dry for three springs." He lowers his voice, which is not low. "I\'ve a jerry-can. One night. Trays burn; dirt doesn\'t."',
+      text: 'A young man with a hoe\'s blisters on both palms and a look at the deck he does not hide. "Kimani. Nine. Mama Deel says talk. Mama Deel\'s been saying talk for three springs and the dirt\'s been dry for three springs." He lowers his voice, which is not low. "I\'ve a jerry-can. One night. Trays burn; dirt doesn\'t."',
       effects: [{ set: 'ren_met' }, { learn: 'st_ren_fuel' }],
       options: [
         { id: 'ren.burn', text: 'Then let\'s burn them. Tonight.', if: OPEN, next: 'burn' },
@@ -320,7 +320,7 @@ export const d_st_ren: DialogueDef = {
         bye,
       ],
     },
-    again: { text: '"One night."', again: 'He shifts the hoe in his hands and looks at the deck again.', options: [{ id: 'ren.burn.again', text: 'Then let\'s burn them.', if: { all: [OPEN, { not: { flag: 'st_ren_talked_down' } }] }, next: 'burn' }, { id: 'ren.fight.again', text: 'Not fire. Take the deck.', if: { all: [OPEN, { not: { flag: 'st_ren_talked_down' } }] }, next: 'fight_offer' }, { id: 'ren.no.again', text: 'Dirt remembers.', if: { all: [{ knows: 'st_deel_no_burn' }, { not: { seen: 'ren.no' } }] }, check: { skill: 'speech', dc: 35 }, next: 'no_ok', fail: 'no_no' }, bye] },
+    again: { text: '"One night."', again: 'He rubs his palms and looks at the deck again.', options: [{ id: 'ren.burn.again', text: 'Then let\'s burn them.', if: { all: [OPEN, { not: { flag: 'st_ren_talked_down' } }] }, next: 'burn' }, { id: 'ren.fight.again', text: 'Not fire. Take the deck.', if: { all: [OPEN, { not: { flag: 'st_ren_talked_down' } }] }, next: 'fight_offer' }, { id: 'ren.no.again', text: 'Dirt remembers.', if: { all: [{ knows: 'st_deel_no_burn' }, { not: { seen: 'ren.no' } }] }, check: { skill: 'speech', dc: 35 }, next: 'no_ok', fail: 'no_no' }, bye] },
     burn: { text: '"Tonight." He says it like a man who has said it to himself for a year and never to anyone else. "Two, when the pump\'s loud. You take Nessa\'s side; I take the can."', options: [{ id: 'burn.yes', text: '(Two, then.)', effects: [{ time: 240 }, { set: 'st_roof', value: 'burned' }, { set: 'st_trays_burned' }, { set: 'st_fight_twelves' }, { rep: { faction: 'wardens', respect: 0 } }, { decision: { id: 'st_burned', text: 'I and Kimani Okello burned the Twelves\' trays on the Stacks\' roof.' } }, { trust: { npc: 'npc_st_05', by: -30 } }, { trust: { npc: 'npc_st_01', by: -30 } }, { news: { tag: 'stacks_fire', text: 'the Twelves\' hydroponic deck on Block Seven burned in the night; a stranger was seen on the roof', valence: -12, size: 7, at: 'meridian' } }], next: 'burned' }, { text: 'No.', exit: true }] },
     burned: { text: 'Two in the morning, and the pump loud, and the awning going up faster than either of you thought a thing that wet could, and sixty dinners with it, and Nessa Kord\'s hands when she went in after the pump. Kimani is standing in the beds afterwards with the can still in his hand, not looking at anything. "Dirt doesn\'t," he says. The Twelves are coming across the deck with pipes.', interject: [
       { companion: TAMSIN, text: '"Sixty dinners," Tamsin says. "You — " Then the pipes are coming, and she has to pick a side, and she picks yours, and she will not forgive you for making her.', effects: [{ approval: { companion: TAMSIN, by: -15 } }] },
@@ -331,7 +331,7 @@ export const d_st_ren: DialogueDef = {
     going: { text: 'Across the roof. Lio Brand sees you coming and puts down the tray he is holding, carefully, and picks up the wrench.', options: [{ text: '(Go.)', effects: [{ event: 'combat' }], exit: true }] },
     no_ok: { text: 'He looks at the hoe for a long time. "Sixty dinners." He puts the can — it was behind the shed, where everybody knew it was — on its side, and the fuel goes into the dirt, where Mama Deel will complain about it for a year. "Talk, then. You talk. I\'ve been talking to dirt."', effects: [{ set: 'st_ren_talked_down' }, { trust: { npc: 'npc_st_10', by: 15 } }, { trust: { npc: 'npc_st_05', by: 10 } }, { xp: 50 }], options: [bye] },
     no_no: { text: '"Dirt remembers." He almost spits. "Dirt\'s been remembering for three springs. I\'d like it to forget something."', options: [bye] },
-    after: { text: [{ if: { flag: 'st_roof', eq: 'shared' }, text: '"Two in the morning." He is watering with a hose that runs. "Mama Deel says you talked. I\'d have burned. I know which one I\'d have been proud of." He does not say which.' }, { if: { flag: 'st_roof', eq: 'nines' }, text: '"Wet." He is grinning, and then not. "Lio\'s carrying buckets. I\'ll be carrying them with him by Thursday; Mama Deel\'s already said."' }, { if: { flag: 'st_roof', eq: 'burned' }, text: 'He is sitting in the beds with his back to the deck and the can on its side, empty. He does not look up.' }, { text: '"Theirs." He has the hoe. "Committee said. The committee can carry its own buckets."' }], options: [bye] },
+    after: { text: [{ if: { flag: 'st_roof', eq: 'shared' }, text: '"Two in the morning." There is a hose in the beds behind him, and it runs. "Mama Deel says you talked. I\'d have burned. I know which one I\'d have been proud of." He does not say which.' }, { if: { flag: 'st_roof', eq: 'nines' }, text: '"Wet." He is grinning, and then not. "Lio\'s carrying buckets. I\'ll be carrying them with him by Thursday; Mama Deel\'s already said."' }, { if: { flag: 'st_roof', eq: 'burned' }, text: 'He is standing in the beds with his back to the deck and the can on its side at his feet, empty. He does not look up.' }, { text: '"Theirs." He has the hoe. "Committee said. The committee can carry its own buckets."' }], options: [bye] },
     fight: { text: '"Beside me."', again: '"Beside me," Kimani says again, with the hoe up.', options: [{ text: '(Go.)', exit: true }] },
   },
 };
@@ -341,7 +341,7 @@ export const d_st_latch: DialogueDef = {
   start: [{ if: { flag: 'latch_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A man in a coat that has never been dirty, in a chair under the awning, with a crate at his feet and his hands folded. "Latch. Just Latch." The smile is a tool and he is good with it. "I bring the nutrient; I take a third. The trays feed sixty. You\'ve been asking the floor its arithmetic. Here is mine: nobody has to decide anything today. That is the whole of what I offer, and people find it very restful."',
+      text: 'A man in a coat that has never been dirty, under the awning, with a crate at his feet and all the time in the world. "Latch. Just Latch." The smile is a tool and he is good with it. "I bring the nutrient; I take a third. The trays feed sixty. You\'ve been asking the floor its arithmetic. Here is mine: nobody has to decide anything today. That is the whole of what I offer, and people find it very restful."',
       effects: [{ set: 'latch_met' }, { learn: 'latch_seen' }, { learn: 'latch_heard' }, { learn: 'concern_seen' }],
       options: [
         { id: 'latch.who', text: 'Who do you bring it for?', next: 'who', once: true },
@@ -381,7 +381,7 @@ export const d_st_bo: DialogueDef = {
         bye,
       ],
     },
-    again: { text: '"Two minutes. Timed."', again: 'Bo bounces on the stair\'s edge, already halfway to somewhere else.', options: [{ id: 'bo.flat.again', text: 'The Ostrows.', if: { not: { seen: 'bo.flat' } }, next: 'marrs' }, { id: 'bo.ulla.again', text: 'Ulla.', if: { not: { seen: 'bo.ulla' } }, next: 'ulla' }, { id: 'bo.latch.again', text: 'The man in the clean coat.', if: { not: { seen: 'bo.latch' } }, next: 'latch' }, bye] },
+    again: { text: '"Two minutes. Timed."', again: 'Bo looks at the stair, already halfway to somewhere else.', options: [{ id: 'bo.flat.again', text: 'The Ostrows.', if: { not: { seen: 'bo.flat' } }, next: 'marrs' }, { id: 'bo.ulla.again', text: 'Ulla.', if: { not: { seen: 'bo.ulla' } }, next: 'ulla' }, { id: 'bo.latch.again', text: 'The man in the clean coat.', if: { not: { seen: 'bo.latch' } }, next: 'latch' }, bye] },
     marrs: { text: '"Went to the Ring. Everyone who goes to the Ring goes because of a notice. They left the kettle." He shrugs. "Gudrun sealed the door. Gudrun seals everything; it\'s what Gudrun is."', effects: [{ learn: 'st_marrs' }], options: [bye] },
     ulla: { text: '"She hears the lifts count. Two in the morning, every night, to forty." He is matter-of-fact. "She\'s not wrong. I\'ve heard it. Everyone\'s heard it; she\'s just the only one who sits with it."', effects: [{ learn: 'st_ulla_counts' }], options: [bye] },
     latch: { text: '"Thursdays. Brings a crate up on the Loop and takes three down." Lower: "Lio says don\'t talk to Latch. Lio talks to Latch."', effects: [{ learn: 'latch_heard' }], options: [bye] },
@@ -393,7 +393,7 @@ export const d_st_ulla: DialogueDef = {
   start: [{ if: { flag: 'ulla_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A woman in the shaft room, which is warm, on a cot against the lift\'s wall with her ear near it. "Sit. It\'s warm; it\'s always been warm. The lift doesn\'t run and the shaft is warm, and nobody asks why." She looks at you with the attention of someone who listens for a living. "It counts. Two in the morning. To forty. Then it stops."',
+      text: 'A woman in the shaft room, which is warm, by a cot against the lift\'s wall, with her head tilted toward it. "Sit. It\'s warm; it\'s always been warm. The lift doesn\'t run and the shaft is warm, and nobody asks why." She looks at you with the attention of someone who listens for a living. "It counts. Two in the morning. To forty. Then it stops."',
       effects: [{ set: 'ulla_met' }, { learn: 'ulla_seen' }],
       options: [
         { id: 'ulla.warm', text: 'Why is it warm?', next: 'warm', once: true },
@@ -401,7 +401,7 @@ export const d_st_ulla: DialogueDef = {
         bye,
       ],
     },
-    again: { text: '"It counts."', again: 'She has her ear back near the wall. She waits for you without taking it away.', options: [{ id: 'ulla.warm.again', text: 'Why is it warm?', if: { not: { seen: 'ulla.warm' } }, next: 'warm' }, { id: 'ulla.count.again', text: 'What is it counting?', if: { not: { seen: 'ulla.count' } }, next: 'count' }, bye] },
+    again: { text: '"It counts."', again: 'She has her head tilted to the wall again. She waits for you without taking it away.', options: [{ id: 'ulla.warm.again', text: 'Why is it warm?', if: { not: { seen: 'ulla.warm' } }, next: 'warm' }, { id: 'ulla.count.again', text: 'What is it counting?', if: { not: { seen: 'ulla.count' } }, next: 'count' }, bye] },
     warm: { text: '"Because something in the shaft is on." She puts her palm flat on the wall. "Not the lift. Under the lift. The Plan says the lifts run; the lifts don\'t; but something under them has run every night for forty years on the block\'s whole power for three minutes and the shaft stays warm all day from it." She takes the hand away. "I don\'t know what. I sit with it. Somebody should."', effects: [{ learn: 'st_shaft_warm' }, { lead: 'l_st_tank' }], options: [bye] },
     count: { text: '"Floors, I thought. Forty floors. Then I thought: people. Then I stopped thinking and listened, and it\'s neither. It\'s the same forty every night, in the same order, and one of the numbers is always a little longer than the others, like a name you say carefully." She almost smiles. "Twenty-six. Listen for twenty-six, if you\'re here at two."', interject: [{ companion: ILYA, if: { knows: 'stranger_slept_here' }, text: '"Twenty-six," Ilya says. "The cot on Signal Hill. Twenty-six days in the frame." He counts something under his breath, and stops. "Right."' }], effects: [{ learn: 'st_twenty_six' }], options: [bye] },
   },

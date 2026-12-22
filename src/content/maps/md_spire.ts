@@ -1727,6 +1727,37 @@ export const md_spire: MapDef = {
           },
           {
             not: {
+              all: [
+                {
+                  flag: "a3_c9",
+                  eq: "relocated"
+                },
+                {
+                  any: [
+                    {
+                      flag: "a3_c9_how",
+                      eq: "order"
+                    },
+                    {
+                      flag: "a3_c9_how",
+                      eq: "forced"
+                    },
+                    {
+                      flag: "a3_c9_how",
+                      eq: "consent"
+                    }
+                  ]
+                },
+                {
+                  not: {
+                    flag: "a3_c9_after"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            not: {
               any: [
                 {
                   dead: "npc_md_01"
@@ -1760,6 +1791,37 @@ export const md_spire: MapDef = {
                 }
               }
             ]
+          },
+          {
+            not: {
+              all: [
+                {
+                  flag: "a3_c9",
+                  eq: "relocated"
+                },
+                {
+                  any: [
+                    {
+                      flag: "a3_c9_how",
+                      eq: "order"
+                    },
+                    {
+                      flag: "a3_c9_how",
+                      eq: "forced"
+                    },
+                    {
+                      flag: "a3_c9_how",
+                      eq: "consent"
+                    }
+                  ]
+                },
+                {
+                  not: {
+                    flag: "a3_c9_after"
+                  }
+                }
+              ]
+            }
           },
           {
             any: [
@@ -1889,6 +1951,11 @@ export const md_spire: MapDef = {
                 eq: "with_you"
               }
             ]
+          },
+          {
+            not: {
+              flag: "a3_end"
+            }
           },
           {
             not: {
@@ -2562,6 +2629,11 @@ export const md_spire: MapDef = {
                 }
               }
             ]
+          },
+          {
+            not: {
+              flag: "a3_end"
+            }
           },
           {
             not: {

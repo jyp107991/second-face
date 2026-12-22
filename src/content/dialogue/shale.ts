@@ -33,7 +33,7 @@ export const d_sh_mags: DialogueDef = {
         { if: TRIBUTE('negotiated'), text: '"Water, not drink. That\'s what his terms said, and she kept to them with a face like a boot." There are full bottles behind her, a whole shelf. "First year I\'ve had anything left to sell the night after. I\'d forgotten people drink when they\'re pleased."' },
         { if: TRIBUTE('sabotaged'), text: '"They walked home," Mags says. "Gant had my best barrel on his back, and he had to put it down twice before the ridge. I took a chair out to watch." She pours you a short one. "Once, love. For the chair."' },
         { if: TRIBUTE('uncollected'), text: '"I brewed for them. Every half-year I brew for them, and they come, and it\'s gone." She looks along eleven full bottles as if they had followed her home. "And now it\'s all just standing there. What do people do with it?"' },
-        { if: TRIBUTE('default'), text: '"They cleaned me out, love. And Jonah took one in the face over four measures that weren\'t in the count." She is wiping a bar with nothing on it. "You\'d have liked it. You\'d have hated it. You weren\'t here."' },
+        { if: TRIBUTE('default'), text: '"They cleaned me out, love. And Jonah took one in the face over four measures that weren\'t in the count." She is looking along a bar with nothing on it. "You\'d have liked it. You\'d have hated it. You weren\'t here."' },
         { text: '"Forty measures, and every drop I\'d brewed." The shelf behind her is bare to the wall. She feels under the bar and comes up with a flask. "They don\'t know about this one. You get a finger of it, for standing there while it happened."' },
       ],
       effects: [{ learn: 'mags_tribute_told' }],
@@ -200,10 +200,10 @@ export const d_sh_ada: DialogueDef = {
   nodes: {
     tribute_after: {
       text: [
-        { if: { all: [TRIBUTE('fought'), JONAH_GONE] }, text: '"One in the ground and one off his feet." She has the militia roll in front of her, and a ruler, and she hasn\'t ruled anything out yet. "Issa says we won. The whole street says it, they keep coming in here to say it to me. So that must be what it was."' },
-        { if: TRIBUTE('fought'), text: '"Two of mine are off their feet and none of them are sorry." She turns the cup. "I\'d have paid. I want you to know that. I\'d have paid, and I\'d have been wrong, and I still don\'t know what it costs."' },
-        { if: { flag: 'tribute_zero' }, text: '"Tribute Day. Measures given, none." She has it written on the blotter, and she reads it out as if somebody might correct her. "I went and looked at the tanks afterwards. I\'ve been sheriff nine years and I went and looked, in case it wasn\'t true." The cup comes off the letter, and goes back. "She\'ll want something for that. When she comes for it, I\'d like you to be in town."' },
-        { if: TRIBUTE('negotiated'), text: '"The north tank\'s at the mark. First time I\'ve written that after a Tribute Day." She looks at the page. "I keep checking it."' },
+        { if: { all: [TRIBUTE('fought'), JONAH_GONE] }, text: '"One in the ground and one off his feet." She has been at the militia roll with a ruler since breakfast, and she hasn\'t ruled anything out yet. "Issa says we won. The whole street says it, they keep coming in here to say it to me. So that must be what it was."' },
+        { if: TRIBUTE('fought'), text: '"Two of mine are off their feet and none of them are sorry." She looks at her hands. "I\'d have paid. I want you to know that. I\'d have paid, and I\'d have been wrong, and I still don\'t know what it costs."' },
+        { if: { flag: 'tribute_zero' }, text: '"Tribute Day. Measures given, none." She says it as she wrote it, as if somebody might correct her. "I went and looked at the tanks afterwards. I\'ve been sheriff nine years and I went and looked, in case it wasn\'t true." She stops, and squares her hat. "She\'ll want something for that. When she comes for it, I\'d like you to be in town."' },
+        { if: TRIBUTE('negotiated'), text: '"The north tank\'s at the mark. First time I\'ve written that after a Tribute Day." She nods to herself. "I keep checking it."' },
         { if: TRIBUTE('sabotaged'), text: '"Ten measures. It was all they could lift." She doesn\'t look up. "Somebody killed a truck, a day from here, and I\'m a sheriff. So I\'m not asking where you were, and you\'re not telling me, and that\'s two people who\'ve done their jobs."' },
         { if: { flag: 'tribute_paid_by_you' }, text: '"You paid my town\'s tithe. I haven\'t got a column for that." She has ruled one; you can see it, with one line in it. "If you\'d asked me I\'d have said no. I notice you didn\'t ask."' },
         { if: TRIBUTE('uncollected'), text: '"Nine years, twice a year. And this time nobody." She has four rifles on the roof for a truck that isn\'t coming, and you can hear one of them yawn. She waits for him to finish. "If you know why, don\'t tell me in here. In here I\'d have to write it down."' },
@@ -215,8 +215,8 @@ export const d_sh_ada: DialogueDef = {
     },
     list_after: {
       text: [
-        { if: JONAH_GONE, text: '"Four months," says the sheriff. She is filling in the roster, and she goes on filling it in. "I had it from Pike, and I had it from the Corporal, and I had it from a man who\'d come in about a goat." She comes to a square with nobody in it and stops. "Dov was in there. He\'d gone in so as not to be at home. If you\'ve got any more of it to read, you read it to me."' },
-        { text: '"Four months," says the sheriff. She is filling in the roster, and she goes on filling it in. "I had it from Pike, and I had it from the Corporal, and I had it from a man who\'d come in about a goat. It was read out in a bar." She writes a name in a square, and looks at it, and it\'s the deputy\'s. "I\'d sooner have had it from you. Him too. Noted?"' },
+        { if: JONAH_GONE, text: '"Four months," says the sheriff. She has the roster by heart, and she is going through it under her breath, and she goes on going through it. "I had it from Pike, and I had it from the Corporal, and I had it from a man who\'d come in about a goat." She comes to a square with nobody in it and stops. "Dov was in there. He\'d gone in so as not to be at home. If you\'ve got any more of it to read, you read it to me."' },
+        { text: '"Four months," says the sheriff. She has the roster by heart, and she is going through it under her breath, and she goes on going through it. "I had it from Pike, and I had it from the Corporal, and I had it from a man who\'d come in about a goat. It was read out in a bar." She gets to a name, and stops, and it\'s the deputy\'s. "I\'d sooner have had it from you. Him too. Noted?"' },
       ],
       effects: [{ learn: 'ada_list_told' }, { trust: { npc: 'npc_sh_01', by: -10 } }],
       interject: [{ companion: ILYA, text: '"Four months is long," Ilya says from the door. "Ada. It\'s a long time." She doesn\'t look up. "Is it," she says.' }],
@@ -380,7 +380,7 @@ export const d_sh_jonah: DialogueDef = {
         { if: { flag: 'jonah_beaten' }, text: 'One side of the deputy\'s face is the wrong colour, and he gives you the other side first. "I counted it out loud," he says. "Forty. They took forty-four. Somebody had to say it."' },
         { if: TRIBUTE('fought'), text: 'The deputy has a strip of somebody\'s shirt round his forearm, and he hasn\'t rolled the sleeve down over it. "I was behind the trough," he says. "I fired twice. I don\'t know if —" He leaves that where it is. "Dad hasn\'t said a word about it. He mended my boots."' },
         { if: { any: [{ flag: 'tribute_zero' }, { flag: 'tribute_paid_by_you' }] }, text: '"I had the count ready," the deputy says. "Out loud, every measure, so they couldn\'t take forty-four and call it forty. And then nobody took any." He looks across at the tanks. "I counted them anyway."' },
-        { if: TRIBUTE('uncollected'), text: 'The deputy has shaved, and there is oil on the rifle, and he has plainly been standing on that step since before light. "The Sheriff says stand down," he says. "Nobody\'s coming, she says." He goes on standing there. "I\'ll do one more day."' },
+        { if: TRIBUTE('uncollected'), text: 'The deputy has shaved, and there is oil on the rifle, and he has plainly been on his feet since before light. "The Sheriff says stand down," he says. "Nobody\'s coming, she says." He goes on standing there. "I\'ll do one more day."' },
         { text: '"I counted it out loud," the deputy says. "Every measure. They took what was said and not a cup over. That\'s never happened." He has chalked the number on the tank, where everybody can see it. "It isn\'t much. It\'s what I did."' },
       ],
       effects: [{ learn: 'jonah_tribute_told' }],
@@ -433,7 +433,7 @@ export const d_sh_jonah: DialogueDef = {
     },
     careful: { text: 'He nods, slowly, the way he reads. "Off the tower." It costs him something; you can see it being paid. "I\'ll tell Dad it\'s the sheriff\'s order. He\'ll like that less than the tower."', interject: [{ companion: ILYA, text: 'Ilya watches the boy take his hand off the badge. "Right," he says, and nods to you, once.', effects: [{ approval: { companion: ILYA, by: 5 } }] }, { companion: 'npc_c9_03', text: '"Off the tower," Tamsin says, after. "Good. Brave is for people with spare lives." She says it like a joke and doesn\'t laugh.', effects: [{ approval: { companion: 'npc_c9_03', by: 5 } }] }], effects: [{ set: 'jonah_fall_blocked' }, { decision: { id: 'jonah_off_tower', text: 'I talked Jonah Reese off the windpump tower.' } }, { xp: 40 }], options: [{ text: 'Good.', next: 'month_again' }] },
     careful_no: { text: '"I\'m not going to hide from a list." He stands straighter. It is exactly what the list would want him to say.', options: [{ text: 'It isn\'t the list I\'m worried about.', next: 'month_again' }] },
-    lived: { text: 'He is sitting on the office step with both books open on his knees, alive, and looks up like a man who has heard a door close somewhere far away. "A month." He says it quietly. "Dad counted too. He pretended not to." A breath. "Whatever you did — I don\'t know what you did." He goes back to the books, and then doesn\'t.', again: '"Still here," he says, before you can ask. He sounds as if he is trying the words out.', effects: [{ trust: { npc: 'npc_sh_02', by: 15 } }, { learn: 'jonah_knows_lived' }], options: [{ text: 'Read your books, deputy.', exit: true }] },
+    lived: { text: 'He is alive, and he looks up like a man who has heard a door close somewhere far away. "A month." He says it quietly. "Dad counted too. He pretended not to." A breath. "Whatever you did — I don\'t know what you did." He starts to say something about the books, and then doesn\'t.', again: '"Still here," he says, before you can ask. He sounds as if he is trying the words out.', effects: [{ trust: { npc: 'npc_sh_02', by: 15 } }, { learn: 'jonah_knows_lived' }], options: [{ text: 'Read your books, deputy.', exit: true }] },
     intro: {
       text: [{ if: { pronouns: 'she' }, text: 'Ma\'am. Deputy Reese. Sheriff\'s inside if you need the sheriff. If you need a deputy, that\'s — that\'s me.' }, { if: { pronouns: 'he' }, text: 'Sir. Deputy Reese. Sheriff\'s inside if you need the sheriff. If you need a deputy, that\'s — that\'s me.' }, { text: 'Deputy Reese. Sheriff\'s inside if you need the sheriff. If you need a deputy, that\'s — that\'s me.' }],
       again: 'Anything else? Sheriff\'s still inside, if it\'s sheriff business.',
@@ -456,7 +456,7 @@ export const d_sh_issa: DialogueDef = {
   nodes: {
     tribute_after: {
       text: [
-        { if: TRIBUTE('fought'), text: 'Corporal Lind is cleaning rifles, all nine, laid out in a row along the step. "Four was enough," she says, "with you stood there. It won\'t be next time. Next time they\'ll bring more than five." She holds a rag out to you. "But there\'s a next time, and we get to be in it. Do that one."' },
+        { if: TRIBUTE('fought'), text: 'Corporal Lind has gun oil to the elbows: all nine rifles, stripped and cleaned since morning. "Four was enough," she says, "with you stood there. It won\'t be next time. Next time they\'ll bring more than five." She wipes a hand down her coat. "But there\'s a next time, and we get to be in it. Go and get some oil on you."' },
         { if: { flag: 'tribute_zero' }, text: '"I had Kade in the sight the whole while you were talking." Corporal Lind opens and shuts her right hand, slowly. "I still can\'t feel this finger. Nobody\'s ever sent her home with nothing. Don\'t do that to me twice."' },
         { if: { any: [TRIBUTE('negotiated'), TRIBUTE('sabotaged')] }, text: '"Less," says Corporal Lind. "We gave them less." She tries it over again to see how it sits. "I\'d have given them lead. But I\'ve enough for four rifles, so I\'ll take less, and I\'ll take it to bed with me."' },
         { if: TRIBUTE('uncollected'), text: '"Nobody came." Corporal Lind doesn\'t trust it. "I\'ve had four people up on that roof since the week it was due. They\'ve got sunburn, and that\'s the casualty list. Somebody\'s dead over there, or somebody\'s being clever. I\'d sooner dead."' },
@@ -735,7 +735,7 @@ export const d_sh_dov: DialogueDef = {
   start: [{ if: { all: [JONAH_GONE, { not: { knows: 'dov_son_told' } }] }, node: 'son_gone' }, { if: { all: [READ_OUT('dov_list_told'), { not: JONAH_GONE }, { not: { flag: 'jonah_lived' } }] }, node: 'list_after' }, { node: 'intro' }],
   nodes: {
     son_gone: {
-      text: '"You\'re in the light," says Dov Reese, and you move. He has the pump in pieces on a cloth, every piece of it, in the order that it goes back, and he isn\'t putting any of it back. "He\'d got as far as chapter six," he says. "The manual. He\'d put a bit of string in it to keep the place." The string is on the cloth too, at the end of the row, after the last bolt. "I don\'t know what I\'m meant to do with that," says Dov.',
+      text: '"You\'re in the light," says Dov Reese, and you move. He has had the pump in pieces since first light, every piece of it on a cloth in the order that it goes back, and he isn\'t putting any of it back. "He\'d got as far as chapter six," he says. "The manual. He\'d put a bit of string in it to keep the place." The string is on the cloth too, at the end of the row, after the last bolt. "I don\'t know what I\'m meant to do with that," says Dov.',
       effects: [{ learn: 'dov_met' }, { learn: 'dov_son_told' }],
       options: [
         { id: 'dov.son.stay', text: '(Sit down on the other side of the cloth and pass him the pieces.)', effects: [{ time: 180 }, { trust: { npc: 'npc_sh_09', by: 15 } }, { memory: { npc: 'npc_sh_09', tag: 'passed_the_pieces', valence: 20, strength: 90 } }], exit: true },
@@ -743,7 +743,7 @@ export const d_sh_dov: DialogueDef = {
       ],
     },
     list_after: {
-      text: '"I\'d had the one drink," says Dov Reese. You\'re in his light, and for once he hasn\'t said so. "I was going to have the other one." He has a spanner on a nut, and he isn\'t leaning on it. "It\'s forty yards from that bench to my door. You could have come and said it to me."',
+      text: '"I\'d had the one drink," says Dov Reese. You\'re in his light, and for once he hasn\'t said so. "I was going to have the other one." He has a spanner through his belt, and he hasn\'t touched it. "It\'s forty yards from that bench to my door. You could have come and said it to me."',
       effects: [{ learn: 'dov_met' }, { learn: 'dov_list_told' }, { trust: { npc: 'npc_sh_09', by: -10 } }],
       options: [{ text: 'I should have.', next: 'intro' }, { text: '(Go.)', exit: true }],
     },
@@ -789,7 +789,7 @@ export const d_sh_pardo: DialogueDef = {
   start: [{ node: 'intro' }],
   nodes: {
     intro: {
-      text: 'Water? Two a measure, one if you carry your own cup, nothing if you\'re dying and I believe you. Pardo. I sit here. That\'s the job.',
+      text: 'Water? Two a measure, one if you carry your own cup, nothing if you\'re dying and I believe you. Pardo. I stand here. That\'s the job.',
       again: 'Water? Same price as last time. It\'s always the same price.',
       options: [
         { text: 'Water.', effects: [{ event: 'barter' }], exit: true, repeat: true },
@@ -810,7 +810,7 @@ export const d_sh_ruth: DialogueDef = {
   start: [{ node: 'intro' }],
   nodes: {
     intro: {
-      text: 'Caravan post. Ruth Avel; I ride with the Wheel when they pass and sit here when they don\'t. Goods, ammunition, and letters — a wagon leaves when a wagon leaves. Pay in Tolls or in something a wagon wants.',
+      text: 'Caravan post. Ruth Avel; I ride with the Wheel when they pass and stand here when they don\'t. Goods, ammunition, and letters — a wagon leaves when a wagon leaves. Pay in Tolls or in something a wagon wants.',
       again: 'Wagon\'s not left yet. What do you need?',
       options: [
         { text: 'Let me see your goods.', effects: [{ event: 'barter' }], exit: true, repeat: true },

@@ -213,10 +213,12 @@ spots = {
 
 KES, MAREN = 'npc_hs_01', 'npc_hs_02'
 npcs = [
-    {'def': KES, 'x': 54, 'y': 22, 'facing': 2, 'if': {'not': {'inParty': KES}}},
-    {'def': MAREN, 'x': 36, 'y': 7, 'facing': 2, 'if': {'not': {'flag': 'ks_maren', 'eq': 'hanged'}}},
+    # with the others at the Spire's close, once the city has sent for the player (gen_md_spire.py)
+    {'def': KES, 'x': 54, 'y': 22, 'facing': 2, 'if': {'all': [{'not': {'inParty': KES}}, {'not': {'all': [{'flag': 'a3_summoned'}, {'flag': 'kes_joined'}, {'not': {'flag': 'kes_left'}}]}}]}},
+    {'def': MAREN, 'x': 36, 'y': 7, 'facing': 2, 'if': {'all': [{'not': {'flag': 'ks_maren', 'eq': 'hanged'}}, {'not': {'all': [{'flag': 'ln_called'}, {'not': {'flag': 'ln_done'}}, {'flag': 'ln_came_shift'}]}}]}},
     # Act 3 (B6m): away at the Spire's close with the Shift's powder cases while it gathers (gen_md_spire.py places him there)
-    {'def': 'npc_hs_03', 'x': 41, 'y': 8, 'facing': 2, 'if': {'all': [{'not': {'flag': 'hs_rafe_dead'}}, {'not': {'all': [{'flag': 'a3_summoned'}, {'not': {'flag': 'a3_pnr'}}, {'flag': 'a3_ally_shift'}]}}]}},
+    {'def': 'npc_hs_03', 'x': 41, 'y': 8, 'facing': 2, 'if': {'all': [{'not': {'flag': 'hs_rafe_dead'}}, {'not': {'all': [{'flag': 'a3_summoned'}, {'not': {'flag': 'a3_pnr'}}, {'flag': 'a3_ally_shift'}]}},
+         {'not': {'all': [{'flag': 'ln_called'}, {'not': {'flag': 'ln_done'}}, {'flag': 'ln_came_shift_armed'}]}}]}},
     {'def': 'npc_hs_04', 'x': 52, 'y': 6, 'facing': 2},
     {'def': 'npc_hs_05', 'x': 15, 'y': 5, 'facing': 2, 'if': {'not': {'flag': 'hs_dysart_gone'}}},
     {'def': 'npc_hs_06', 'x': 7, 'y': 10, 'facing': 2},
@@ -323,19 +325,19 @@ hs_skirts = {
     ],
     'extras': [
         {'count': 5, 'roles': ['labourer', 'labourer', 'tech'], 'life': 'hard', 'faction': 'the_shift', 'area': {'x': 6, 'y': 16, 'w': 16, 'h': 3}, 'spots': ['picket_sit', 'picket_pair_a', 'picket_pair_b', 'pithead_work_b'], 'hours': {'from': 6, 'to': 19},
-         'barks': ['No lamps down.', 'Eleven. Say the number.', 'The pay office cut the ration again. Let it.', 'Maren says hold. We hold.', 'The greys don\'t get their boots dirty. Look at them.']},
+         'barks': ['No lamps down.', 'Eleven. Say the number.', 'Whose tin is this?', 'Mind the greys.', 'Hold the line, there.']},
         {'count': 6, 'roles': ['labourer', 'trader', 'street', 'tech'], 'life': 'hard', 'area': {'x': 37, 'y': 20, 'w': 9, 'h': 30}, 'spots': ['market_a', 'market_b', 'market_c', 'market_d', 'market_pair_a', 'market_pair_b', 'market_lean', 'market_sit'], 'hours': {'from': 6, 'to': 22},
-         'barks': ['Scrip only. Tolls at the changer.', 'Turnip, two scrip. Two. It\'s a good turnip.', 'Provision\'s up again. Everybody\'s up again.', 'You can see the gardens from the top of Cascade, at night. Green. Like a lamp left on.', 'Nobody comes back from the Weighhouse. Nobody comes back from the hill. Same thing.']},
+         'barks': ['Scrip only.', "It's a good turnip!", "Up again. Everything's up again.", 'Look at it. Green. All night long.', 'Mind the cart!']},
         {'count': 5, 'roles': ['settler', 'labourer', 'street'], 'life': 'starved', 'ages': [5, 70], 'area': {'x': 1, 'y': 26, 'w': 35, 'h': 18}, 'spots': ['nursery_fire', 'nursery_sit', 'nursery_pair_a', 'nursery_pair_b', 'nursery_work'],
-         'barks': ['Mind the cough. It\'s catching, or it isn\'t. Nobody knows.', 'Cabbage again.', 'My father dug Six for thirty years. Six dug him back.', 'There\'s an orange tree up there. Kes says. Kes has seen it.']},
+         'barks': ['Mind the cough.', 'Cabbage again.', "Shut that door, you're letting it in.", "He's on nights. Keep it down."]},
         {'count': 4, 'roles': ['labourer', 'street', 'drifter'], 'life': 'hard', 'area': {'x': 4, 'y': 47, 'w': 19, 'h': 10}, 'spots': ['pond_sit', 'pond_sit_b', 'pond_lean', 'pond_pair_a', 'pond_pair_b'], 'hours': {'from': 18, 'to': 24},
-         'barks': ['Baek. Baek. Always Baek.', 'No chrome in the Pond. The Pond\'s rule.', 'Two scrip on the stranger. For the colour.']},
+         'barks': ['Baek! Baek!', 'No chrome in the Pond.', "He's still up!", 'Two scrip on the stranger.']},
         {'count': 3, 'roles': ['trader', 'drifter', 'labourer'], 'life': 'hard', 'area': {'x': 26, 'y': 52, 'w': 50, 'h': 5}, 'spots': ['platform_a', 'platform_b', 'platform_lean', 'platform_sit'],
-         'barks': ['The Line\'s late. The Line\'s always late.', 'Six to one at the booth. Six to one.', 'Whatever comes up the Line is for the pay office.']},
+         'barks': ["The Line's late.", 'Listen. Is that it?', 'Stand clear of the edge.', "Six to one. I should've bet."]},
         {'count': 3, 'roles': ['labourer', 'settler'], 'life': 'starved', 'area': {'x': 61, 'y': 28, 'w': 6, 'h': 3}, 'spots': ['weigh_queue', 'weigh_queue_b'], 'hours': {'from': 8, 'to': 20},
-         'barks': ['Over the line. That\'s all. Over the line.', 'They say you go up to the gardens. Service.', 'My paper\'s heavier than I am.']},
+         'barks': ["Over the line. That's all.", 'They called a name. Was it mine?', 'Hold my place.', "My paper's heavier than I am."]},
         {'count': 3, 'roles': ['labourer', 'settler', 'tech'], 'life': 'hard', 'area': {'x': 15, 'y': 12, 'w': 7, 'h': 4}, 'spots': ['lampblack_sit', 'lampblack_pair_a', 'lampblack_pair_b'], 'hours': {'from': 16, 'to': 24},
-         'barks': ['Rosa\'s pour. Rosa\'s rules.', 'Dust\'s for people with something to lose. Deal me in.', 'Six East. Say it again and I\'ll drink to it again.']},
+         'barks': ["Rosa's pour. Rosa's rules.", 'Deal me in.', 'Wash your hands first. Look at them.', "To them that's still down."]},
     ],
     'ambience': {'indoor': False, 'fogColor': 'hex:0x8c949c', 'fogDensity': 0.011, 'dust': 0.2, 'grade': 0.3, 'mood': 'bustling', 'sound': 'wind'},
 }

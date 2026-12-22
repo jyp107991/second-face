@@ -285,15 +285,15 @@ rc_fourways = {
     ],
     'extras': [
         {'count': 6, 'roles': ['trader', 'labourer', 'settler', 'tech'], 'life': 'hard', 'area': {'x': 38, 'y': 35, 'w': 21, 'h': 10}, 'spots': ['canopy_a', 'canopy_b', 'canopy_c', 'canopy_pair_a', 'canopy_pair_b', 'canopy_sit'], 'hours': {'from': 6, 'to': 21},
-         'barks': ['Water by the cup. Clean cup, clean water.', 'Seven o\'clock for Yard Nine and the west. Seven o\'clock.', 'Clock says ten past. Clock\'s right.', 'Bolts by the pound. Rust is extra.', 'The through went by again at two. Didn\'t even blow for us.']},
+         'barks': ['Clean cup, clean water.', 'Bolts by the pound!', "Clock says ten past. Clock's right.", "The through didn't even blow.", 'Mind your heads, on the platform!']},
         {'count': 4, 'roles': ['trader', 'drifter', 'labourer'], 'life': 'hard', 'area': {'x': 2, 'y': 23, 'w': 60, 'h': 4}, 'spots': ['platform_sit', 'platform_lean', 'platform_pair_a', 'platform_pair_b', 'island_sit', 'island_lean'],
-         'barks': ['Twenty-five a leg. Robbery, and they call the others robbers.', 'Don\'t step on the track. The watch counts it.', 'I\'ve waited three days for a wagon to Tollhouse. The Line\'s faster when it runs.']},
+         'barks': ["Don't step on the track.", 'Twenty-five a leg!', 'Is this the platform for the west?', 'Three days, for a wagon.']},
         {'count': 3, 'roles': ['guard', 'labourer'], 'life': 'hard', 'faction': 'tollmen', 'area': {'x': 47, 'y': 15, 'w': 6, 'h': 6}, 'spots': ['bar_sit', 'bar_sit_b', 'bar_pair_a', 'bar_pair_b'], 'hours': {'from': 17, 'to': 1},
-         'barks': ['Batista\'s pour. Watch the clock.', 'Gorse? Good guard. Bad luck. Kettle\'s bad luck.', 'Through-running. Means through your pocket.']},
+         'barks': ['Watch the clock.', 'One more before the whistle.', "That's bad luck, that kettle.", "Who's on nights?"]},
         {'count': 3, 'roles': ['guard', 'settler'], 'life': 'hard', 'area': {'x': 18, 'y': 50, 'w': 19, 'h': 3}, 'spots': ['sprint_sit', 'sprint_pair_a', 'sprint_pair_b'], 'hours': {'from': 17, 'to': 22},
-         'barks': ['Pump, don\'t pray.', 'Two Tolls on the left car.', 'Mind the points at the far end. They bite.']},
+         'barks': ["Pump! Don't pray.", 'Two Tolls on the left car.', 'Mind the points!', "He's wobbling! He's wobbling!"]},
         {'count': 3, 'roles': ['settler', 'labourer', 'street'], 'life': 'hard', 'ages': [6, 70], 'area': {'x': 1, 'y': 1, 'w': 54, 'h': 9}, 'spots': ['street_work', 'street_pair_a', 'street_pair_b'],
-         'barks': ['Bell\'s for the watch. Clock\'s for everybody.', 'My grandmother kept the down line. Before the guild had the tickets.', 'Out of timetable on the track and the watch shoots. Everyone knows that.']},
+         'barks': ["Bell's for the watch.", "The clock's for everybody.", 'Wave. They like it if you wave.', 'I can feel it in the rail.']},
     ],
     'ambience': {'indoor': False, 'fogColor': 'hex:0xb8b0a0', 'fogDensity': 0.006, 'dust': 0.15, 'grade': 0.2, 'mood': 'bustling', 'sound': 'wind'},
 }
@@ -340,13 +340,16 @@ spots = {
 }
 CHELA_HERE = {'all': [{'not': {'dead': 'npc_rc_02'}}, {'not': {'flag': 'rc_chela', 'eq': 'off'}}, {'not': {'flag': 'rc_chela', 'eq': 'stocks'}}, {'not': {'flag': 'rc_chela', 'eq': 'dead'}}]}
 ABE_HERE = {'all': [{'not': {'dead': 'npc_rc_03'}}, {'not': {'flag': 'rc_abe'}}]}
+# the Long Night's line at Openfield (gen_openfield.py), unless her own night at the Kettle is still to come
+CHELA_AT_OPENFIELD = {'all': [{'flag': 'ln_called'}, {'not': {'flag': 'ln_done'}}, {'flag': 'ln_came_halts'}, {'not': {'flag': 'rc_kettle_fight'}},
+                              {'not': {'all': [{'flag': 'rc_kettle_run'}, {'not': {'flag': 'rc_bandits'}}]}}]}
 FREED = {'any': [{'flag': 'rc_stock', 'eq': 'bought'}, {'flag': 'rc_stock', 'eq': 'forged'}]}
 npcs = [
     {'def': 'npc_rc_09', 'x': 13, 'y': 7, 'facing': 2},
-    {'def': 'npc_rc_02', 'x': 24, 'y': 8, 'facing': 2, 'if': CHELA_HERE},
+    {'def': 'npc_rc_02', 'x': 24, 'y': 8, 'facing': 2, 'if': {'all': [CHELA_HERE, {'not': CHELA_AT_OPENFIELD}]}},
     {'def': 'npc_rc_03', 'x': 22, 'y': 9, 'facing': 2, 'if': ABE_HERE},
     {'def': 'npc_rc_10', 'x': 40, 'y': 23, 'facing': 0},
-    {'def': 'npc_rc_11', 'x': 35, 'y': 15, 'facing': 2, 'schedule': [], 'if': FREED},
+    {'def': 'npc_rc_11', 'x': 35, 'y': 15, 'facing': 2, 'schedule': [], 'if': {'all': [FREED, {'not': {'all': [{'flag': 'ln_called'}, {'not': {'flag': 'ln_done'}}, {'flag': 'ln_came_twelve'}]}}]}},
     {'def': 'npc_rc_12', 'x': 22, 'y': 15, 'facing': 2, 'schedule': [], 'if': {'any': [FREED, {'flag': 'rc_joaquin', 'eq': 'home'}]}},
     # the Long Night (B5d): the city's warden car with the order's first name in it, held at the platform road
     {'def': 'npc_sh_05', 'id': 'ln_calla_wh', 'x': 12, 'y': 14, 'facing': 2, 'schedule': [], 'dialogue': 'd_ln_car', 'if': {'all': [{'flag': 'ln_car', 'eq': 'west_halt'}, {'not': {'flag': 'ln_calla'}}]}},
@@ -382,9 +385,9 @@ rc_halt_w = {
     ],
     'extras': [
         {'count': 3, 'roles': ['labourer', 'settler'], 'life': 'starved', 'ages': [8, 70], 'area': {'x': 2, 'y': 19, 'w': 20, 'h': 12}, 'spots': ['south_work', 'south_pair_a', 'south_pair_b'],
-         'barks': ['The through doesn\'t stop. Didn\'t blow, even.', 'Length money. Ask the guild where it went.', 'Bread\'s dear this week. Everything\'s dear.']},
+         'barks': ["The through doesn't stop.", "Bread's dear this week.", 'Put the flag up. Go on.', 'It might stop. You never know.']},
         {'count': 2, 'roles': ['labourer', 'drifter'], 'life': 'hard', 'area': {'x': 8, 'y': 13, 'w': 32, 'h': 4}, 'spots': ['platform_sit', 'platform_lean'],
-         'barks': ['Flag\'s up if you want the seven o\'clock.', 'Openfield\'s a day south. They feed you if you dig.']},
+         'barks': ['Is that smoke? Or is it dust?', "Openfield's a day. They feed you.", 'My ticket says today.', 'I walked it, once.']},
     ],
     'ambience': {'indoor': False, 'fogColor': 'hex:0xb4b0a0', 'fogDensity': 0.006, 'dust': 0.2, 'grade': 0.25, 'mood': 'haze', 'sound': 'wind'},
 }
@@ -453,7 +456,7 @@ rc_halt_e = {
     ],
     'extras': [
         {'count': 2, 'roles': ['settler', 'labourer'], 'life': 'starved', 'ages': [6, 75], 'area': {'x': 2, 'y': 19, 'w': 30, 'h': 12}, 'spots': ['south_work', 'south_sit', 'platform_sit'],
-         'barks': ['Forty-five of us when the stops were stops.', 'The through goes by at two. You can set your teeth by it.', 'Nobody buys water from a halt nobody stops at.']},
+         'barks': ['There used to be a queue.', 'Set your teeth by it.', 'Sweep up. Somebody might come.', 'Water! Clean water! Oh, well.']},
     ],
     'ambience': {'indoor': False, 'fogColor': 'hex:0xa8a89c', 'fogDensity': 0.007, 'dust': 0.25, 'grade': 0.3, 'mood': 'grim', 'sound': 'wind'},
 }
@@ -534,7 +537,7 @@ rc_yard = {
     ],
     'extras': [
         {'count': 4, 'roles': ['tech', 'labourer'], 'life': 'hard', 'faction': 'tollmen', 'area': {'x': 8, 'y': 17, 'w': 50, 'h': 12}, 'spots': ['yard_work', 'yard_work_b', 'yard_pair_a', 'yard_pair_b', 'yard_sit'], 'hours': {'from': 6, 'to': 20},
-         'barks': ['One engine and the through gets every path. You do the sums.', 'Dorcas\'ll go again. Ida says.', 'Grain from Openfield, alcohol from the still, miles from the alcohol. That\'s the Line.']},
+         'barks': ['One engine. One!', 'Pass the hammer. No. The big one.', "She'll go. She'll go.", 'Mind the pit.']},
     ],
     'ambience': {'indoor': False, 'fogColor': 'hex:0xa49c90', 'fogDensity': 0.008, 'dust': 0.2, 'grade': 0.3, 'mood': 'haze', 'sound': 'wind'},
 }

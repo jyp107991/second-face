@@ -309,6 +309,12 @@ export const an_hall: MapDef = {
             not: {
               flag: "an_kelso"
             }
+          },
+          {
+            hour: {
+              from: 7,
+              to: 19
+            }
           }
         ]
       }
@@ -328,6 +334,12 @@ export const an_hall: MapDef = {
           {
             not: {
               flag: "an_kelso"
+            }
+          },
+          {
+            hour: {
+              from: 7,
+              to: 19
             }
           }
         ]

@@ -830,9 +830,33 @@ export const an_spindle: MapDef = {
       y: 7,
       facing: 2,
       if: {
-        not: {
-          flag: "an_sorlie"
-        }
+        all: [
+          {
+            not: {
+              flag: "an_sorlie"
+            }
+          },
+          {
+            not: {
+              all: [
+                {
+                  flag: "an_guiding"
+                },
+                {
+                  not: {
+                    flag: "an_kelso"
+                  }
+                },
+                {
+                  hour: {
+                    from: 7,
+                    to: 19
+                  }
+                }
+              ]
+            }
+          }
+        ]
       }
     },
     {
@@ -842,9 +866,33 @@ export const an_spindle: MapDef = {
       facing: 2,
       schedule: [],
       if: {
-        not: {
-          flag: "an_sorlie"
-        }
+        all: [
+          {
+            not: {
+              flag: "an_sorlie"
+            }
+          },
+          {
+            not: {
+              all: [
+                {
+                  flag: "an_guiding"
+                },
+                {
+                  not: {
+                    flag: "an_kelso"
+                  }
+                },
+                {
+                  hour: {
+                    from: 7,
+                    to: 19
+                  }
+                }
+              ]
+            }
+          }
+        ]
       }
     },
     {

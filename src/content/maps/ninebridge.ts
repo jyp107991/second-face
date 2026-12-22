@@ -1329,7 +1329,31 @@ export const ninebridge: MapDef = {
       def: "npc_nb_01",
       x: 39,
       y: 18,
-      facing: 0
+      facing: 0,
+      if: {
+        all: [
+          {
+            not: {
+              all: [
+                {
+                  flag: "ln_called"
+                },
+                {
+                  not: {
+                    flag: "ln_done"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            not: {
+              flag: "ln_sarr",
+              eq: "dead"
+            }
+          }
+        ]
+      }
     },
     {
       def: "npc_nb_02",

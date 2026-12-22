@@ -171,7 +171,7 @@ cistern9 = {
     'npcs': [
         {'def': 'npc_c9_02', 'x': 5, 'y': 15, 'facing': 1},
         {'def': 'npc_c9_01', 'x': 18, 'y': 16, 'facing': 0},
-        {'def': 'npc_c9_03', 'x': 34, 'y': 4, 'facing': 2},
+        {'def': 'npc_c9_03', 'x': 34, 'y': 4, 'facing': 2, 'if': {'not': {'any': [{'knows': 'tamsin_replied'}, {'flag': 'tam_out'}]}}},
         {'def': 'npc_c9_04', 'x': 18, 'y': 3, 'facing': 0},
         {'def': 'npc_c9_06', 'x': 7, 'y': 26, 'facing': 1},
         {'def': 'npc_c9_r1', 'x': 40, 'y': 5, 'facing': 2},

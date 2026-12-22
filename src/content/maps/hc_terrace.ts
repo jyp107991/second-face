@@ -1858,7 +1858,19 @@ export const hc_terrace: MapDef = {
       dialogue: "d_hc_latch",
       schedule: [],
       if: {
-        knows: "latch_heard"
+        all: [
+          {
+            knows: "latch_heard"
+          },
+          {
+            not: {
+              hour: {
+                from: 17,
+                to: 21
+              }
+            }
+          }
+        ]
       }
     },
     {

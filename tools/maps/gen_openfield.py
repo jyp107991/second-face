@@ -127,7 +127,11 @@ OF_IS = lambda *v: {'any': [{'flag': 'ln_openfield', 'eq': x} for x in v]}
 # after an eviction that took the Choir's people away (relocated on schedule, or removed as property), their houses are empty
 CHOIR_STAYS = {'not': {'any': [{'flag': 'ln_people', 'eq': 'removed'}, {'flag': 'ln_people', 'eq': 'relocated'}]}}
 MASON_HERE = {'all': [{'not': LN_ON}, {'not': {'any': [{'flag': 'ks_mason', 'eq': 'dead'}, {'flag': 'ks_mason', 'eq': 'exiled'}]}}, {'not': OF_IS('evicted', 'guild')}]}
-PETRA_HERE = {'all': [{'not': LN_ON}, {'not': {'flag': 'ln_petra_taken'}}, {'not': OF_IS('evicted', 'guild')}, {'not': {'dead': 'npc_of_02'}}, {'not': {'flag': 'a3_unwritten', 'eq': 'with_you'}}]}  # B6g: not once killed at Knock; B6l: gone east to the Spire once turned
+# as gen_knock.py's UNWRITTEN_HERE: down at Knock's apron with the lamp and the oil, those nights
+UNWRITTEN_AT_KNOCK = {'any': [{'all': [{'flag': 'a3_open'}, {'hour': {'from': 21, 'to': 4}}, {'any': [{'not': {'flag': 'a3_unwritten'}}, {'all': [{'flag': 'a3_unwritten', 'eq': 'burning'}, {'not': {'event': 'a3_burning'}}]}]},
+                                      {'not': {'any': [{'flag': 'a3_c9', 'eq': 'opened'}, {'flag': 'a3_c9', 'eq': 'relocated'}]}}]},
+                              {'all': [{'flag': 'a3_uw_fight'}, {'not': {'flag': 'a3_unwritten'}}]}]}
+PETRA_HERE = {'all': [{'not': LN_ON}, {'not': {'flag': 'ln_petra_taken'}}, {'not': OF_IS('evicted', 'guild')}, {'not': {'dead': 'npc_of_02'}}, {'not': {'flag': 'a3_unwritten', 'eq': 'with_you'}}, {'not': UNWRITTEN_AT_KNOCK}]}  # B6g: not once killed at Knock; B6l: gone east to the Spire once turned
 CAR_CARRICK = {'all': [{'flag': 'rc_line', 'eq': 'guild'}, {'not': {'flag': 'rc_pilot'}}, {'not': {'flag': 'rc_box_nospare'}}]}
 LN_ARRIVE = {'all': [{'flag': 'ln_called'}, {'not': {'flag': 'ln_calla_taken'}}, {'not': {'flag': 'ln_done'}}]}
 CAME = lambda f: {'all': [LN_ON, {'flag': f}]}
@@ -228,7 +232,8 @@ openfield = {
         {'def': 'npc_ln_w1', 'x': 8, 'y': 26, 'facing': 1, 'if': {'any': [LN_ON, OF_IS('evicted')]}},
         {'def': 'npc_ln_w2', 'x': 8, 'y': 28, 'facing': 1, 'if': {'any': [LN_ON, OF_IS('evicted')]}},
         {'def': 'npc_ln_w3', 'x': 9, 'y': 27, 'facing': 1, 'if': LN_ON},
-        {'def': 'npc_rc_02', 'id': 'ln_chela', 'x': 16, 'y': 28, 'facing': 1, 'schedule': [], 'dialogue': 'd_ln_chela', 'if': {'all': [CAME('ln_came_halts'), {'not': {'flag': 'rc_kettle_fight'}}]}},
+        {'def': 'npc_rc_02', 'id': 'ln_chela', 'x': 16, 'y': 28, 'facing': 1, 'schedule': [], 'dialogue': 'd_ln_chela', 'if': {'all': [CAME('ln_came_halts'), {'not': {'flag': 'rc_kettle_fight'}},
+         {'not': {'all': [{'flag': 'rc_kettle_run'}, {'not': {'flag': 'rc_bandits'}}]}}, *[{'not': {'flag': 'rc_chela', 'eq': v}} for v in ('off', 'stocks', 'dead')]]}},
         {'def': 'npc_rc_11', 'id': 'ln_yaw', 'x': 19, 'y': 24, 'facing': 2, 'schedule': [], 'dialogue': 'd_ln_yaw', 'if': CAME('ln_came_twelve')},
         {'def': 'npc_tm_02', 'id': 'ln_desmond', 'x': 24, 'y': 28, 'facing': 0, 'schedule': [], 'dialogue': 'd_ln_desmond', 'if': CAME('ln_came_four')},
         {'def': 'npc_hs_02', 'id': 'ln_maren', 'x': 26, 'y': 27, 'facing': 0, 'schedule': [], 'dialogue': 'd_ln_maren', 'if': CAME('ln_came_shift')},
@@ -254,9 +259,9 @@ openfield = {
         {'id': 'hatch', 'x': 13, 'y': 38, 'w': 2, 'h': 1, 'once': False, 'if': {'not': {'flag': 'of_cellar_open'}}, 'effects': [{'event': 'dialogue', 'data': {'tree': 'd_of_cellar', 'name': 'The hatch'}}]},
     ],
     'extras': [
-        {'count': 4, 'roles': ['pilgrim', 'settler', 'labourer'], 'faction': 'choir', 'area': {'x': 6, 'y': 3, 'w': 51, 'h': 11}, 'spots': ['field_a_work', 'field_b_work', 'field_c_work', 'field_e_work', 'field_lean'], 'hours': {'from': 6, 'to': 19}, 'barks': ['Every third row. We pull it and it comes back.', 'The sky keeps no books.', 'Don\'t drink from the north trough; the Elder says.', 'Sing or don\'t. The soil doesn\'t mind.']},
-        {'count': 3, 'roles': ['pilgrim', 'settler'], 'faction': 'choir', 'ages': [6, 14], 'area': {'x': 26, 'y': 18, 'w': 13, 'h': 8}, 'spots': ['green_pair_a', 'green_pair_b', 'green_sit', 'shrine_sit'], 'hours': {'from': 7, 'to': 20}, 'barks': ['Are you from the bridge? Did you see the planks?', 'Petra says don\'t talk to strangers. You\'re a stranger.', 'I can sing the whole sky-song. All of it.']},
-        {'count': 2, 'roles': ['pilgrim', 'drifter'], 'life': 'hard', 'area': {'x': 50, 'y': 38, 'w': 11, 'h': 11}, 'spots': ['camp_sit', 'camp_fire'], 'barks': ['They feed us first. First! Nobody ever fed us first.', 'Came from the Sump. Don\'t go to the Sump.']},
+        {'count': 4, 'roles': ['pilgrim', 'settler', 'labourer'], 'faction': 'choir', 'area': {'x': 6, 'y': 3, 'w': 51, 'h': 11}, 'spots': ['field_a_work', 'field_b_work', 'field_c_work', 'field_e_work', 'field_lean'], 'hours': {'from': 6, 'to': 19}, 'barks': ["Mind your feet. There's glass.", 'More for the bucket.', "Sing or don't. The beans don't mind.", "Who's got the good hoe?", "It'll be cooler in an hour."]},
+        {'count': 3, 'roles': ['pilgrim', 'settler'], 'faction': 'choir', 'ages': [6, 14], 'area': {'x': 26, 'y': 18, 'w': 13, 'h': 8}, 'spots': ['green_pair_a', 'green_pair_b', 'green_sit', 'shrine_sit'], 'hours': {'from': 7, 'to': 20}, 'barks': ['I can see the planks from here!', "You're standing on a bean.", 'I counted nine lizards.', "It's my go with the bucket!"]},
+        {'count': 2, 'roles': ['pilgrim', 'drifter'], 'life': 'hard', 'area': {'x': 50, 'y': 38, 'w': 11, 'h': 11}, 'spots': ['camp_sit', 'camp_fire'], 'barks': ['They fed us first. First!', 'Is that bread?', 'I could sleep standing up.', "Take your boots off. Nobody'll take them."]},
     ],
     'ambience': {'indoor': False, 'fogColor': 'hex:0xc2c4a6', 'fogDensity': 0.012, 'dust': 0.15, 'grade': 0.4, 'mood': 'peaceful', 'sound': 'birds'},
 }

@@ -613,7 +613,8 @@ export const md_stacks: MapDef = {
         "Has anybody seen a green sock?",
         "Thirty-one floors. For an onion.",
         "Not above twenty. I said.",
-        "They're running to schedule, are they?"
+        "They're running to schedule, are they?",
+        "Committee's sitting. Gudrun's got her pencil out."
       ]
     },
     {
@@ -642,7 +643,8 @@ export const md_stacks: MapDef = {
         "One more flight. That's a lie.",
         "Whose child is this?",
         "Fitch has water. Don't ask whose.",
-        "Hold the door! Oh. There isn't one."
+        "Hold the door! Oh. There isn't one.",
+        "Ask the committee. Ask Gudrun, I mean."
       ]
     }
   ],

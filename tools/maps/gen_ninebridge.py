@@ -198,7 +198,8 @@ ninebridge = {
         'east_fire': {'x': 54, 'y': 27}, 'east_wreck': {'x': 63, 'y': 27},
     },
     'npcs': [
-        {'def': 'npc_nb_01', 'x': 39, 'y': 18, 'facing': 0},
+        # at Openfield while the Long Night is on, and not at her desk once it has killed her
+        {'def': 'npc_nb_01', 'x': 39, 'y': 18, 'facing': 0, 'if': {'all': [{'not': {'all': [{'flag': 'ln_called'}, {'not': {'flag': 'ln_done'}}]}}, {'not': {'flag': 'ln_sarr', 'eq': 'dead'}}]}},
         {'def': 'npc_nb_02', 'x': 55, 'y': 12, 'facing': 2},
         {'def': 'npc_nb_03', 'x': 27, 'y': 17, 'facing': 2, 'if': {'any': [{'not': {'flag': 'odile_joined'}}, {'all': [{'any': [{'flag': 'odile_left'}, {'flag': 'odile_gone'}]}, {'not': {'inParty': 'npc_nb_03'}}]}]}},
         {'def': 'npc_nb_04', 'x': 20, 'y': 21, 'facing': 3},
@@ -223,10 +224,10 @@ ninebridge = {
         {'id': 'camp', 'x': 4, 'y': 30, 'w': 17, 'h': 11, 'text': 'The porters\' camp under the west ramp: tents, a fire, and forty people who carry the bridge\'s goods on their backs when the guild says carry — sitting down, today, with their straps off.', 'effects': [{'learn': 'seen_porters_camp'}]},
     ],
     'extras': [
-        {'count': 4, 'roles': ['trader', 'drifter', 'street', 'settler', 'nomad'], 'area': {'x': 31, 'y': 15, 'w': 14, 'h': 14}, 'spots': ['deck_lean', 'deck_pair_a', 'deck_pair_b', 'stall_blanket_sit'], 'hours': {'from': 6, 'to': 23}, 'barks': ['Paper\'s up again.', 'Twelve for the crossing, and they call it a bridge.', 'Don\'t buy futures from a man who smiles.', 'The ninth span? Fell the year the river stopped.']},
-        {'count': 3, 'roles': ['labourer', 'drifter'], 'life': 'hard', 'area': {'x': 5, 'y': 31, 'w': 14, 'h': 9}, 'spots': ['porters_pair_a', 'porters_pair_b', 'porters_lean', 'camp_stand'], 'barks': ['Straps off. Straps stay off.', 'They forecast we lose. Let them carry it, then.', 'Three days, they said. We can sit three days.']},
-        {'count': 2, 'roles': ['trader', 'settler', 'street'], 'area': {'x': 53, 'y': 14, 'w': 8, 'h': 3}, 'spots': ['crowd_a', 'crowd_b'], 'hours': {'from': 9, 'to': 18}, 'barks': ['Lot four\'s young. That\'ll go high.', 'I came for a cook. They\'ve only got debtors.', 'Fen hates it. He\'s good at it, though.']},
-        {'count': 1, 'roles': ['guard'], 'faction': 'tollmen', 'team': 'tollmen', 'area': {'x': 47, 'y': 18, 'w': 6, 'h': 8}, 'hours': {'from': 0, 'to': 24}, 'barks': ['Mind the planks.', 'Guild deck. Guild rules.']},
+        {'count': 4, 'roles': ['trader', 'drifter', 'street', 'settler', 'nomad'], 'area': {'x': 31, 'y': 15, 'w': 14, 'h': 14}, 'spots': ['deck_lean', 'deck_pair_a', 'deck_pair_b', 'stall_blanket_sit'], 'hours': {'from': 6, 'to': 23}, 'barks': ["Paper's up again.", 'Twelve, to cross a bridge!', 'Never buy from a man who smiles.', 'Hold your hat, on this side.', "Who's reading that? Read it out."]},
+        {'count': 3, 'roles': ['labourer', 'drifter'], 'life': 'hard', 'area': {'x': 5, 'y': 31, 'w': 14, 'h': 9}, 'spots': ['porters_pair_a', 'porters_pair_b', 'porters_lean', 'camp_stand'], 'barks': ['My shoulders have gone home without me.', 'Mind the ramp.', 'Ninety pounds, he says. Ninety!', 'Has anybody got any dry socks?']},
+        {'count': 2, 'roles': ['trader', 'settler', 'street'], 'area': {'x': 53, 'y': 14, 'w': 8, 'h': 3}, 'spots': ['crowd_a', 'crowd_b'], 'hours': {'from': 9, 'to': 18}, 'barks': ["What's he at now?", "That'll go high.", "Don't look at them. Read the paper.", "I can't see. Is it over?"]},
+        {'count': 1, 'roles': ['guard'], 'faction': 'tollmen', 'team': 'tollmen', 'area': {'x': 47, 'y': 18, 'w': 6, 'h': 8}, 'hours': {'from': 0, 'to': 24}, 'barks': ['Single file!', 'Mind the planks.', 'Guild deck. Guild rules.', 'Keep moving, please. Keep moving.']},
     ],
     'ambience': {'indoor': False, 'fogColor': 'hex:0xc8b4a0', 'fogDensity': 0.013, 'dust': 0.4, 'grade': 0.55, 'mood': 'bustling', 'sound': 'wind'},
 }

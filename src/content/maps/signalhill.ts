@@ -706,6 +706,9 @@ export const signalhill: MapDef = {
       if: {
         all: [
           {
+            flag: "a3_open"
+          },
+          {
             all: [
               {
                 flag: "a3_mast",
@@ -762,6 +765,9 @@ export const signalhill: MapDef = {
       ],
       if: {
         all: [
+          {
+            flag: "a3_open"
+          },
           {
             all: [
               {

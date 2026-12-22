@@ -578,8 +578,8 @@ export const d_hc_yaw: DialogueDef = {
   ],
   nodes: {
     intro: {
-      text: 'A broad man in a canvas apron sweeping leaves off a path, though none have fallen; he is taking them off the trees with a long hooked pole before they are ready, and sweeping them before they know. Grey in his beard, earth in the creases of his hands. "Keeper," he says, and keeps sweeping. "Kojo. If you\'re the Board\'s, the beds are mine and the paths are yours. If you\'re not, you\'re standing on a bed."',
-      again: 'Kojo, sweeping leaves before they fall.',
+      text: 'A broad man in a canvas apron with leaves in his collar, though none have fallen; he takes them off the trees with a long hooked pole before they are ready, and sweeps them before they know. Grey in his beard, earth in the creases of his hands. "Keeper," "…" he says, and looks at your boots. "Kojo. If you\'re the Board\'s, the beds are mine and the paths are yours. If you\'re not, you\'re standing on a bed."',
+      again: 'Kojo, picking a leaf out of his collar.',
       effects: [{ set: 'hc_yaw_met' }, { quest: 'q_hc_garden', start: true }],
       options: [
         { id: 'yaw.leaves', text: 'Why take the leaves off before they fall?', next: 'leaves' },
@@ -588,8 +588,8 @@ export const d_hc_yaw: DialogueDef = {
       ],
     },
     again: {
-      text: [{ if: YAW_OK, text: 'Kojo leans the pole on a tree and wipes his hands. "Well," he says, low. "Are we doing it?"' }, { text: 'Kojo keeps sweeping. "Paths are yours, beds are mine."' }],
-      again: 'Kojo, sweeping.',
+      text: [{ if: YAW_OK, text: 'Kojo wipes his hands. "Well," he says, low. "Are we doing it?"' }, { text: 'Kojo looks at the next tree. "Paths are yours, beds are mine."' }],
+      again: 'Kojo, with leaves in his collar.',
       options: [
         { id: 'yaw.leaves2', text: 'Why take the leaves off before they fall?', if: { not: { seen: 'yaw.leaves' } }, next: 'leaves' },
         { id: 'yaw.who2', text: 'You\'re from the Skirts.', if: { not: { seen: 'yaw.who' } }, next: 'who' },
@@ -672,10 +672,10 @@ export const d_hc_yaw: DialogueDef = {
     gone_of: { text: '"Openfield." He nods slowly. "They\'ll save it. They\'re mad, the Choir, but they save everything." He goes back to his pole and his leaves and does not say anything else, and he is smiling.', again: 'Kojo, smiling at the leaves.', options: [{ text: '(Leave him to his leaves.)', exit: true }] },
     after: {
       text: [
-        { if: { flag: 'hc_garden', eq: 'sold' }, text: 'Kojo looks at the bench where the jars were for a long time, and goes back to his leaves, and does not speak to you.' },
-        { text: 'Kojo lifts his pole an inch off the leaves when he sees you, which up here is a wave.' },
+        { if: { flag: 'hc_garden', eq: 'sold' }, text: 'Kojo looks at the bench where the jars were for a long time, and looks at his leaves, and does not speak to you.' },
+        { text: 'Kojo lifts his chin an inch when he sees you, which up here is a wave.' },
       ],
-      again: 'Kojo, at his leaves.',
+      again: 'Kojo, looking at his leaves.',
       options: [bye],
     },
     review: { speaker: 'narrator', text: 'Another man in Kojo\'s apron is sweeping leaves that have already fallen. He has not learned the trick yet.', again: 'A new keeper.', options: [leave] },
@@ -770,7 +770,7 @@ export const d_hc_linh: DialogueDef = {
       options: [{ text: '(Leave.)', exit: true }],
     },
     stayed: {
-      text: 'Linh sits on the bench by the orange tree in her clean grey with her hands in her lap, where the Board walks past at four. "Forty-two up," she says. "None down." Then: "Constance came by. She asked me how I was. I said very well." She looks at you. "I am. It\'s what I\'m for."',
+      text: 'Linh, by the bench with the orange tree, in her clean grey with her hands folded, where the Board walks past at four. "Forty-two up," she says. "None down." Then: "Constance came by. She asked me how I was. I said very well." She looks at you. "I am. It\'s what I\'m for."',
       again: '"None down."',
       options: [bye],
     },
@@ -784,9 +784,9 @@ export const d_hc_mazur: DialogueDef = {
   nodes: {
     intro: {
       text: [
-        { if: CAR_DOWN, text: 'A big man with a shaved head and a week\'s grey stubble, sitting on the step of the brakeman\'s cabin with nothing to brake. "Mazur," he says. "Brake\'s mine. There\'s no car on the end of it. They keep me up here so they can watch me not have a car." He spits off the platform into the rock.' },
-        { if: SHIFT_BROKEN, text: 'A big man with a shaved head and a week\'s grey stubble at the car\'s brake, both hands on it. He does not look at you. "Mazur. Brake\'s mine." Then, flat: "They hanged Maren at the bottom of my track. I brought the car down past her twice a day for a week. Ask your question."' },
-        { text: 'A big man with a shaved head and a week\'s grey stubble at the car\'s brake, both hands on it, a Shift armband on his Concern grey. "Mazur. Brake\'s mine. The car goes down when I say." He looks at you properly. "You\'re the one stood with Maren. The car\'s yours, any hour."' },
+        { if: CAR_DOWN, text: 'A big man with a shaved head and a week\'s grey stubble, outside the brakeman\'s cabin with nothing to brake. "Mazur," he says. "Brake\'s mine. There\'s no car on the end of it. They keep me up here so they can watch me not have a car." He spits off the platform into the rock.' },
+        { if: SHIFT_BROKEN, text: 'A big man with a shaved head and a week\'s grey stubble by the car\'s brake, the lever\'s shine on both his palms. He does not look at you. "Mazur. Brake\'s mine." Then, flat: "They hanged Maren at the bottom of my track. I brought the car down past her twice a day for a week. Ask your question."' },
+        { text: 'A big man with a shaved head and a week\'s grey stubble by the car\'s brake, the lever\'s shine on both his palms, a Shift armband on his Concern grey. "Mazur. Brake\'s mine. The car goes down when I say." He looks at you properly. "You\'re the one stood with Maren. The car\'s yours, any hour."' },
       ],
       again: 'Mazur at his brake.',
       effects: [{ set: 'hc_mazur_met' }],
@@ -796,7 +796,7 @@ export const d_hc_mazur: DialogueDef = {
       ],
     },
     again: {
-      text: [{ if: MAZUR_OK, text: '"Brake\'s mine," Mazur says. "What do you need carried?"' }, { text: 'Mazur at his brake, not looking at you.' }],
+      text: [{ if: MAZUR_OK, text: '"Brake\'s mine," Mazur says. "What do you need carried?"' }, { text: 'Mazur, not looking at you.' }],
       again: 'Mazur at his brake.',
       options: [
         { id: 'maz.freight2', text: 'What goes down on the freight at two?', if: { not: { seen: 'maz.freight' } }, next: 'freight' },
@@ -866,8 +866,8 @@ export const d_hc_arata: DialogueDef = {
   id: 'd_hc_arata', owner: 'npc_hc_09', start: [{ if: { flag: 'hc_arata_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'The gate\'s fitting room: a chair with straps folded neatly on its arms, a lamp on a boom, a tray. The man at the tray is calm and clean and kind about the eyes. "Dr Arata. I fit the citizens." He gestures at the chair as a host gestures at a seat. "A contract is a promise. The implant is how we keep it. Both sides."',
-      again: 'Dr Arata at his tray.',
+      text: 'The gate\'s fitting room: a chair with straps folded neatly on its arms, a lamp on a boom, a tray. The man beside it is calm and clean and kind about the eyes. "Dr Arata. I fit the citizens." He gestures at the chair as a host gestures at a seat. "A contract is a promise. The implant is how we keep it. Both sides."',
+      again: 'Dr Arata, by his chair.',
       effects: [{ set: 'hc_arata_met' }],
       options: [
         { id: 'ara.fit', text: 'Fit something.', effects: [{ event: 'surgery' }], exit: true, repeat: true },
@@ -935,7 +935,7 @@ export const d_hc_gallo: DialogueDef = {
   id: 'd_hc_gallo', owner: 'npc_hc_19', start: [{ if: { flag: 'hc_gallo_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A handsome man at a refectory table peeling an orange with a little silver knife, the peel coming away in one long curl. "The designate! Sit, sit. The orange is from the tree. The only tree. It\'s the season." He offers you a segment. "Lorenzo Gallo. Floor six. Tenure review in the spring; one renews or one is reviewed, ha. You\'ll want to know everything. I know everything."',
+      text: 'A handsome man in the refectory, picking orange pith from under a fingernail, with the peel in front of him in one long curl. "The designate! Sit, sit. The orange is from the tree. The only tree. It\'s the season." He offers you a segment. "Lorenzo Gallo. Floor six. Tenure review in the spring; one renews or one is reviewed, ha. You\'ll want to know everything. I know everything."',
       again: 'Gallo and his orange.',
       effects: [{ set: 'hc_gallo_met' }],
       options: [
@@ -945,8 +945,8 @@ export const d_hc_gallo: DialogueDef = {
       ],
     },
     again: {
-      text: '"Designate!" Another orange. Gallo is always peeling another orange.',
-      again: 'Gallo, peeling.',
+      text: '"Designate!" Another orange. Gallo has orange oil on his cuffs again.',
+      again: 'Gallo, smelling of oranges.',
       options: [
         { id: 'gallo.renews2', text: '"One renews or one is reviewed." What does it mean?', if: { not: { seen: 'gallo.renews' } }, next: 'renews' },
         { id: 'gallo.board', text: 'How old is the Board?', if: { not: { seen: 'gallo.board' } }, next: 'board' },
@@ -984,14 +984,14 @@ export const d_hc_voight: DialogueDef = {
   id: 'd_hc_voight', owner: 'npc_hc_15', start: [{ if: { flag: 'hc_voight_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A heavy, clean-shaven man with a guild ring and a ledger at the refectory\'s quietest table. "Voight. The guild\'s factor on the hill." He doesn\'t get up. "I keep the Concern\'s accounts in Tolls. Somebody has to. The Concern doesn\'t believe in money; it believes in paper."',
+      text: 'A heavy, clean-shaven man with a guild ring and ink on his cuff, by the refectory\'s quietest table. "Voight. The guild\'s factor on the hill." He doesn\'t offer his hand. "I keep the Concern\'s accounts in Tolls. Somebody has to. The Concern doesn\'t believe in money; it believes in paper."',
       again: 'Voight and his ledger.',
       effects: [{ set: 'hc_voight_met' }],
       options: [{ id: 'voi.par', text: 'Scrip goes at six to one in the Skirts.', next: 'par' }, bye],
     },
     again: {
-      text: '"Designate." Voight turns a page.',
-      again: 'Voight, turning a page.',
+      text: '"Designate." Voight adds something up.',
+      again: 'Voight, adding something up.',
       options: [
         { id: 'voi.par2', text: 'Scrip goes at six to one in the Skirts.', if: { not: { seen: 'voi.par' } }, next: 'par' },
         { id: 'voi.jars', text: '(Show him the keeper\'s jars.)', if: { all: [{ item: 'k_hc_jars' }, GARDEN_OPEN] }, next: 'jars' },
@@ -1021,7 +1021,7 @@ export const d_hc_latch: DialogueDef = {
   id: 'd_hc_latch', owner: 'npc_st_09', start: [{ if: { seen: 'latch.hc.why' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'Mr Latch from the Stacks, at a refectory table with a glass of something clear, in a better coat than he wears in Meridian. He folds his hands and smiles exactly the smile he smiles there. "The designate. On the hill at last. I told them you would come; nobody has to decide anything, and everybody comes."',
+      text: 'Mr Latch from the Stacks, in the refectory, in a better coat than he wears in Meridian. He folds his hands and smiles exactly the smile he smiles there. "The designate. On the hill at last. I told them you would come; nobody has to decide anything, and everybody comes."',
       again: 'Mr Latch, hands folded.',
       options: [{ id: 'latch.hc.why', text: 'What are you doing up here?', next: 'why' }, bye],
     },

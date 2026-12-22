@@ -45,7 +45,7 @@ UW_NIGHT = {'all': [A3, {'hour': {'from': 21, 'to': 4}}]}
 UW_WAITING = {'all': [{'any': [{'not': {'flag': 'a3_unwritten'}}, {'all': [{'flag': 'a3_unwritten', 'eq': 'burning'}, {'not': {'event': 'a3_burning'}}]}]},
                       {'not': {'any': [{'flag': 'a3_c9', 'eq': 'opened'}, {'flag': 'a3_c9', 'eq': 'relocated'}]}}]}
 UW_FIGHTING = {'all': [{'flag': 'a3_uw_fight'}, {'not': {'flag': 'a3_unwritten'}}]}
-UNWRITTEN_HERE = {'any': [{'all': [UW_NIGHT, UW_WAITING]}, UW_FIGHTING]}
+UNWRITTEN_HERE = {'all': [{'not': {'flag': 'a3_pnr'}}, {'any': [{'all': [UW_NIGHT, UW_WAITING]}, UW_FIGHTING]}]}
 UW_DOWN = {'all': [{'any': [{'all': [{'flag': 'a3_uw_fight', 'eq': 'petra'}, {'dead': 'npc_of_02'}]}, {'all': [{'flag': 'a3_uw_fight', 'eq': 'juniper'}, {'dead': 'npc_a3_u1'}]}]},
                    {'dead': 'npc_a3_u2'}, {'dead': 'npc_a3_u3'}]}
 HALE_FIGHTING = {'all': [{'flag': 'a3_hale_fight'}, {'not': {'flag': 'a3_hale'}}]}
@@ -227,7 +227,7 @@ A3_NPCS = [
      'schedule': sched((6, 12, 'linnet_hatch', 'work'), (12, 18, 'linnet_square', 'work'), (18, 22, 'linnet_fire', 'idle'), (22, 6, 'linnet_cot', 'sleep')), 'if': {'all': [A3, LINNET_KNOCK]}},
     {'def': 'npc_kn_linnet', 'id': 'npc_kn_linnet_column', 'x': 21, 'y': 7, 'facing': 1, 'dialogue': 'd_a3_linnet',
      'schedule': sched((6, 22, 'cadet_post', 'work'), (22, 6, 'camp_tent_c', 'sleep')), 'if': {'all': [COLUMN_CAMP, LINNET_COLUMN]}},
-    {'def': 'npc_kn_linnet', 'id': 'npc_kn_linnet_dogs', 'x': 47, 'y': 33, 'facing': 3, 'dialogue': 'd_a3_linnet', 'schedule': [], 'if': {'all': [A3, LINNET_DOGS]}},
+    {'def': 'npc_kn_linnet', 'id': 'npc_kn_linnet_dogs', 'x': 47, 'y': 33, 'facing': 3, 'dialogue': 'd_a3_linnet', 'schedule': [], 'if': {'all': [A3, LINNET_DOGS, {'not': {'flag': 'a3_linnet_down'}}]}},
     {'def': 'npc_kn_dace', 'id': 'npc_kn_dace_a3', 'x': 17, 'y': 19, 'facing': 3, 'dialogue': 'd_a3_dace',
      'schedule': sched((7, 14, 'dace_boards', 'work'), (14, 19, 'dace_square', 'idle'), (19, 23, 'dace_shack', 'idle'), (23, 7, 'dace_shack', 'sleep')),
      'if': {'all': [A3, {'not': {'all': [GUILD_IN, {'not': DACE_FREE}]}}]}},
@@ -443,8 +443,8 @@ knock = {
         {'id': 'outriders_seen', 'x': 18, 'y': 12, 'w': 20, 'h': 14, 'once': True, 'if': {'all': [{'flag': 'kn_outriders'}, {'not': {'flag': 'kn_outriders_met'}}]}, 'effects': [{'event': 'talk', 'data': {'npc': 'npc_kn_out_lead'}}]},
     ],
     'extras': [
-        {'count': 5, 'roles': ['settler', 'settler', 'labourer', 'drifter'], 'life': 'hard', 'area': {'x': 17, 'y': 19, 'w': 20, 'h': 8}, 'hours': {'from': 7, 'to': 18}, 'barks': ['Wool for water. Same as my mother did, and hers.', 'MOTHER says thank you. MOTHER always says thank you.', 'Get your goats off the apron, Afua!']},
-        {'count': 2, 'roles': ['settler'], 'ages': [8, 13], 'area': {'x': 12, 'y': 26, 'w': 16, 'h': 10}, 'hours': {'from': 8, 'to': 18}, 'barks': ['I put my ear to the door. It hums.', 'Linnet says she\'s going to the city.', 'Race you to the tank!']},
+        {'count': 5, 'roles': ['settler', 'settler', 'labourer', 'drifter'], 'life': 'hard', 'area': {'x': 17, 'y': 19, 'w': 20, 'h': 8}, 'hours': {'from': 7, 'to': 18}, 'barks': ['Get your goats off the apron, Afua!', 'Where did I put that shuttle?', 'Wool for water. Same as my mother.', "My back's telling me it'll be hot.", "Who's had my good bucket?"]},
+        {'count': 2, 'roles': ['settler'], 'ages': [8, 13], 'area': {'x': 12, 'y': 26, 'w': 16, 'h': 10}, 'hours': {'from': 8, 'to': 18}, 'barks': ['Race you to the tank!', 'Put your ear there. It hums.', "You're it! You're it!", "I'm not tired. I'm not."]},
     ],
     'ambience': {'indoor': False, 'fogColor': 'hex:0xcdb48c', 'fogDensity': 0.012, 'dust': 0.6, 'grade': 0.75, 'mood': 'peaceful', 'sound': 'wind'},
 }

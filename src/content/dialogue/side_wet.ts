@@ -39,7 +39,7 @@ const d_sq_marthe: DialogueDef = {
     },
     again: {
       text: [
-        { if: ALL(Q(ROW, 'fires'), NOT(F('sq_halvard_faced'))), text: `Marthe has put her stove out. She sits by it in her coat with her hands in her armpits. "Go and see Halvard," she says. "I can't. I've known him thirty years and I would hit him or I'd comfort him, and I don't trust either."` },
+        { if: ALL(Q(ROW, 'fires'), NOT(F('sq_halvard_faced'))), text: `Marthe has put her stove out. She stands by it in her coat with her collar up. "Go and see Halvard," she says. "I can't. I've known him thirty years and I would hit him or I'd comfort him, and I don't trust either."` },
         { if: Q(ROW), text: `Marthe at the sail with the forty-one splinters. "Well? What do the well ones do that the sick ones don't? It's one thing. It's always one thing."` },
         { text: `"Mind the Row," says Marthe.` },
       ],
@@ -345,7 +345,7 @@ const d_sq_halvard: DialogueDef = {
       options: [bye],
     },
     after_told: {
-      text: `The mill is dark and cold. Halvard Nygaard is sitting on the bed of his saw with his coat on. "They were right to bury it," he says. "I'd have liked to carry some." He thinks. "They'd have let me, I think, if I'd asked. I didn't like to ask." After a while he says, "Mrs Aune's step wants mending," as if to himself, and looks at the tools on the wall.`,
+      text: `The mill is dark and cold. Halvard Nygaard is standing by his saw with his coat on. "They were right to bury it," he says. "I'd have liked to carry some." He thinks. "They'd have let me, I think, if I'd asked. I didn't like to ask." After a while he says, "Mrs Aune's step wants mending," as if to himself, and looks at the tools on the wall.`,
       again: `"Mrs Aune's step wants mending."`,
       options: [ask('halvard.step', 'Then mend it.', 'step'), bye],
     },

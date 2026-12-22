@@ -292,7 +292,7 @@ export const d_c9_tamsin: DialogueDef = {
       options: [{ text: '(Wait.)', next: 'meet_join' }],
     },
     meet_join: {
-      text: '"So." She drags a pack out from under the stool. It has been packed for a long time; the straps have set in their creases. "I\'ve got a knife, two days\' water and no idea what I\'m doing. Am I coming with you, or am I sitting at Mags\'s bar finding out what everything costs?"',
+      text: '"So." She hooks a pack out with one boot. It has been packed for a long time; the straps have set in their creases. "I\'ve got a knife, two days\' water and no idea what I\'m doing. Am I coming with you, or am I sitting at Mags\'s bar finding out what everything costs?"',
       again: 'The pack, on her knee. The question, still open.',
       options: [
         { id: 'tamc.join', text: 'Come with me.', effects: [TA(10), ...JOIN], next: 'meet_come' },
@@ -302,7 +302,7 @@ export const d_c9_tamsin: DialogueDef = {
     meet_come: { text: '"I packed six years ago," she says. "Don\'t look at me like that. You\'d have asked eventually." She is grinning before she finishes, all teeth, the chipped one too.', options: [{ text: '(Go.)', exit: true }] },
     meet_wait: { text: '"Left behind again." She says it lightly and it isn\'t light. "Fine. Nell says there\'s a cot. I\'ll be here, finding out what everything costs. Don\'t take long. I\'ve done enough waiting for one life."', options: [{ text: '(Go.)', exit: true }] },
     waiting: {
-      text: '"Well?" Tamsin, at Mags\'s bar, the pack under the stool.',
+      text: '"Well?" Tamsin, at Mags\'s bar, the pack by her boots.',
       again: '"Still well?"',
       options: [
         { id: 'tamc.rejoin', text: 'Come on. We\'re going.', effects: JOIN, exit: true },
@@ -320,10 +320,10 @@ export const d_c9_tamsin: DialogueDef = {
     // ---- camp
     camp: {
       text: [
-        { if: { not: { flag: 'tam_s1' } }, text: 'Tamsin is lying on her back with her hands behind her head, not sleeping. "There\'s no ceiling," she says. "Anything could just come down."' },
-        { text: 'Tamsin sits too close to the fire, the way people do who grew up without one. "Go on, then."' },
+        { if: { not: { flag: 'tam_s1' } }, text: 'Tamsin has her head tipped right back, looking up. "There\'s no ceiling," she says. "Anything could just come down."' },
+        { text: 'Tamsin is too close to the fire, the way people are who grew up without one. "Go on, then."' },
       ],
-      again: 'Tamsin pokes the fire with a stick and waits.',
+      again: 'Tamsin watches the fire and waits.',
       options: [
         { id: 'tamc.s1', text: 'Can\'t sleep?', if: { not: { flag: 'tam_s1' } }, next: 's1' },
         { id: 'tamc.s2', text: 'Jonah.', if: { all: [{ flag: 'tam_s1' }, JONAH_DONE, { not: { flag: 'tam_s2' } }, TAM_AT(15)] }, next: 's2' },
@@ -457,13 +457,13 @@ export const d_c9_tamsin: DialogueDef = {
     },
     // two lies: the list
     listed_r: {
-      text: 'She doesn\'t sit down. She has a scrap of paper, folded small and soft with handling, and she unfolds it so you can see: a list of names in her square hand. Ines. Teague. A Tollman whose name she never knew. The last line is fresh, and it is you. "Twice," she says. "I keep a list. I\'ve kept it since I was six." She folds it. "So we\'re done. The other thing. I\'m not leaving the road because of you, but that\'s done."',
+      text: 'She doesn\'t come any closer. She has a scrap of paper, folded small and soft with handling, and she unfolds it so you can see: a list of names in her square hand. Ines. Teague. A Tollman whose name she never knew. The last line is fresh, and it is you. "Twice," she says. "I keep a list. I\'ve kept it since I was six." She folds it. "So we\'re done. The other thing. I\'m not leaving the road because of you, but that\'s done."',
       again: 'The list is folded away. She doesn\'t take it out again.',
       effects: [{ set: 'tam_listed' }, ...ROM_END('ended'), TA(-10), { decision: { id: 'tam_listed', text: 'I lied to Tamsin twice. I am on her list, and what was between us is over.' } }],
       options: [{ text: '(There is nothing to say.)', exit: true }],
     },
     listed: {
-      text: 'She doesn\'t sit down. She has a scrap of paper, folded small and soft with handling, and she unfolds it so you can see: a list of names in her square hand. Ines. Teague. A Tollman whose name she never knew. The last line is fresh, and it is you. "Twice," she says. "I keep a list. I\'ve kept it since I was six." She folds it. "That\'s all. I just wanted you to know where you are."',
+      text: 'She doesn\'t come any closer. She has a scrap of paper, folded small and soft with handling, and she unfolds it so you can see: a list of names in her square hand. Ines. Teague. A Tollman whose name she never knew. The last line is fresh, and it is you. "Twice," she says. "I keep a list. I\'ve kept it since I was six." She folds it. "That\'s all. I just wanted you to know where you are."',
       again: 'The list is folded away. She doesn\'t take it out again.',
       effects: [{ set: 'tam_listed' }, TA(-10), { decision: { id: 'tam_listed', text: 'I lied to Tamsin twice. I am on her list.' } }],
       options: [{ text: '(There is nothing to say.)', exit: true }],
@@ -604,8 +604,8 @@ export const d_c9_tamsin: DialogueDef = {
       options: [{ text: '(Let her go.)', if: { not: TAM_ROMANCE }, exit: true }, { text: '(Let her go.)', if: TAM_ROMANCE, effects: ROM_END('ended'), exit: true }],
     },
     left: {
-      text: '"Oh. It\'s you." Tamsin, behind Mags\'s bar with Nell, wiping a glass that is already clean.',
-      again: 'She wipes the clean glass again.',
+      text: '"Oh. It\'s you." Tamsin, by Mags\'s bar with Nell, her sleeves wet to the elbow.',
+      again: 'She goes back to frowning at the glasses.',
       options: [
         { id: 'tamc.back', text: 'I was wrong, Tam. About all of it. Come back.', check: { skill: 'speech', dc: 45, mods: [{ if: { not: { flag: 'tam_lies', gte: 1 } }, dc: -15, why: 'you have never lied to her' }, { if: { knows: 'tam_clinic_told' }, dc: -10, why: 'she told you the thing she tells nobody' }] }, next: 'back', fail: 'back_no' },
         { text: '(Leave it.)', exit: true },
@@ -620,7 +620,7 @@ export const d_c9_tamsin: DialogueDef = {
     broken: { text: '"Not you," Tamsin says, without looking up from the bar. "Not now."', again: 'She doesn\'t look up.', options: [{ text: '(Leave it.)', exit: true }] },
     a3_red: {
       text: [
-        { if: { flag: 'tam_left', eq: 'reserve' }, text: 'Tamsin, behind Mags\'s bar, wiping a glass that is already clean. She knows you are there; she knew from the door. "They came up the track with it," she says, without looking up. "The Cistern\'s door, open, and the car, and your name on the foot of the paper." She puts the glass down. "I\'m not asking you why. I don\'t want to know what it sounds like when you say it."' },
+        { if: { flag: 'tam_left', eq: 'reserve' }, text: 'Tamsin, by Mags\'s bar, frowning at a row of glasses that are already clean. She knows you are there; she knew from the door. "They came up the track with it," she says, without looking up. "The Cistern\'s door, open, and the car, and your name on the foot of the paper." She moves one of them an inch. "I\'m not asking you why. I don\'t want to know what it sounds like when you say it."' },
         { if: { all: [{ flag: 'a3_c9' }, { not: { flag: 'a3_c9', eq: 'relocated' } }] }, text: '"You said carry on." Tamsin does not look round. "And then you didn\'t. I know. I was there, I was in the door, I heard you not say it." She is quiet a moment. "It doesn\'t go back in, though, does it. The first thing you said. I heard that too."' },
         { text: '"Don\'t." Tamsin does not look round. "Whatever it is. Don\'t."' },
       ],
@@ -631,7 +631,7 @@ export const d_c9_tamsin: DialogueDef = {
     // ---- the retired shelter opening (kept as written; unreachable in the Knock opening)
     intro: {
       text: 'There you are. I\'ve been sitting on the clinic stairs for an hour like a dog waiting for its supper. Is it true? Is it you in the picture?',
-      again: 'Still here. Still on the stairs. Go on, then.',
+      again: 'Still here. I\'m done with the stairs. Go on, then.',
       options: [
         { id: 'tam.photo', text: '(Show her the photograph.)', if: { item: 'k_photo' }, next: 'photo', once: true },
         { id: 'tam.leaving', text: 'I\'m going outside.', if: { flag: 'c9_council_done' }, next: 'leaving' },
@@ -719,7 +719,7 @@ export const d_c9_bram: DialogueDef = {
     },
     open_already: {
       text: [
-        { if: { any: [{ item: 'k_hesper_reply' }, { item: 'k_hesper_reply_forged' }, { knows: 'bram_tell' }] }, text: 'He sees your face before he sees your hands and puts the wrench down. "You found her."' },
+        { if: { any: [{ item: 'k_hesper_reply' }, { item: 'k_hesper_reply_forged' }, { knows: 'bram_tell' }] }, text: 'He sees your face before he sees your hands and stops what he is doing. "You found her."' },
         { text: 'It\'s open. Don\'t make me regret it.' },
       ],
       options: [

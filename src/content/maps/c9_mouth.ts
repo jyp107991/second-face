@@ -1889,6 +1889,11 @@ export const c9_mouth: MapDef = {
                 flag: "a3_ally_dogs"
               }
             ]
+          },
+          {
+            not: {
+              flag: "a3_linnet_down"
+            }
           }
         ]
       }
@@ -2554,73 +2559,82 @@ export const c9_mouth: MapDef = {
       if: {
         all: [
           {
-            any: [
+            all: [
               {
-                all: [
+                not: {
+                  flag: "a3_pnr"
+                }
+              },
+              {
+                any: [
                   {
                     all: [
                       {
-                        flag: "a3_open"
-                      },
-                      {
-                        hour: {
-                          from: 21,
-                          to: 4
-                        }
-                      }
-                    ]
-                  },
-                  {
-                    all: [
-                      {
-                        any: [
+                        all: [
                           {
-                            not: {
-                              flag: "a3_unwritten"
-                            }
+                            flag: "a3_open"
                           },
                           {
-                            all: [
-                              {
-                                flag: "a3_unwritten",
-                                eq: "burning"
-                              },
-                              {
-                                not: {
-                                  event: "a3_burning"
-                                }
-                              }
-                            ]
+                            hour: {
+                              from: 21,
+                              to: 4
+                            }
                           }
                         ]
                       },
                       {
-                        not: {
-                          any: [
-                            {
-                              flag: "a3_c9",
-                              eq: "opened"
-                            },
-                            {
-                              flag: "a3_c9",
-                              eq: "relocated"
+                        all: [
+                          {
+                            any: [
+                              {
+                                not: {
+                                  flag: "a3_unwritten"
+                                }
+                              },
+                              {
+                                all: [
+                                  {
+                                    flag: "a3_unwritten",
+                                    eq: "burning"
+                                  },
+                                  {
+                                    not: {
+                                      event: "a3_burning"
+                                    }
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            not: {
+                              any: [
+                                {
+                                  flag: "a3_c9",
+                                  eq: "opened"
+                                },
+                                {
+                                  flag: "a3_c9",
+                                  eq: "relocated"
+                                }
+                              ]
                             }
-                          ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    all: [
+                      {
+                        flag: "a3_uw_fight"
+                      },
+                      {
+                        not: {
+                          flag: "a3_unwritten"
                         }
                       }
                     ]
-                  }
-                ]
-              },
-              {
-                all: [
-                  {
-                    flag: "a3_uw_fight"
-                  },
-                  {
-                    not: {
-                      flag: "a3_unwritten"
-                    }
                   }
                 ]
               }
@@ -2643,73 +2657,82 @@ export const c9_mouth: MapDef = {
       if: {
         all: [
           {
-            any: [
+            all: [
               {
-                all: [
+                not: {
+                  flag: "a3_pnr"
+                }
+              },
+              {
+                any: [
                   {
                     all: [
                       {
-                        flag: "a3_open"
-                      },
-                      {
-                        hour: {
-                          from: 21,
-                          to: 4
-                        }
-                      }
-                    ]
-                  },
-                  {
-                    all: [
-                      {
-                        any: [
+                        all: [
                           {
-                            not: {
-                              flag: "a3_unwritten"
-                            }
+                            flag: "a3_open"
                           },
                           {
-                            all: [
-                              {
-                                flag: "a3_unwritten",
-                                eq: "burning"
-                              },
-                              {
-                                not: {
-                                  event: "a3_burning"
-                                }
-                              }
-                            ]
+                            hour: {
+                              from: 21,
+                              to: 4
+                            }
                           }
                         ]
                       },
                       {
-                        not: {
-                          any: [
-                            {
-                              flag: "a3_c9",
-                              eq: "opened"
-                            },
-                            {
-                              flag: "a3_c9",
-                              eq: "relocated"
+                        all: [
+                          {
+                            any: [
+                              {
+                                not: {
+                                  flag: "a3_unwritten"
+                                }
+                              },
+                              {
+                                all: [
+                                  {
+                                    flag: "a3_unwritten",
+                                    eq: "burning"
+                                  },
+                                  {
+                                    not: {
+                                      event: "a3_burning"
+                                    }
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            not: {
+                              any: [
+                                {
+                                  flag: "a3_c9",
+                                  eq: "opened"
+                                },
+                                {
+                                  flag: "a3_c9",
+                                  eq: "relocated"
+                                }
+                              ]
                             }
-                          ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    all: [
+                      {
+                        flag: "a3_uw_fight"
+                      },
+                      {
+                        not: {
+                          flag: "a3_unwritten"
                         }
                       }
                     ]
-                  }
-                ]
-              },
-              {
-                all: [
-                  {
-                    flag: "a3_uw_fight"
-                  },
-                  {
-                    not: {
-                      flag: "a3_unwritten"
-                    }
                   }
                 ]
               }
@@ -2734,73 +2757,82 @@ export const c9_mouth: MapDef = {
       facing: 1,
       schedule: [],
       if: {
-        any: [
+        all: [
           {
-            all: [
+            not: {
+              flag: "a3_pnr"
+            }
+          },
+          {
+            any: [
               {
                 all: [
                   {
-                    flag: "a3_open"
-                  },
-                  {
-                    hour: {
-                      from: 21,
-                      to: 4
-                    }
-                  }
-                ]
-              },
-              {
-                all: [
-                  {
-                    any: [
+                    all: [
                       {
-                        not: {
-                          flag: "a3_unwritten"
-                        }
+                        flag: "a3_open"
                       },
                       {
-                        all: [
-                          {
-                            flag: "a3_unwritten",
-                            eq: "burning"
-                          },
-                          {
-                            not: {
-                              event: "a3_burning"
-                            }
-                          }
-                        ]
+                        hour: {
+                          from: 21,
+                          to: 4
+                        }
                       }
                     ]
                   },
                   {
-                    not: {
-                      any: [
-                        {
-                          flag: "a3_c9",
-                          eq: "opened"
-                        },
-                        {
-                          flag: "a3_c9",
-                          eq: "relocated"
+                    all: [
+                      {
+                        any: [
+                          {
+                            not: {
+                              flag: "a3_unwritten"
+                            }
+                          },
+                          {
+                            all: [
+                              {
+                                flag: "a3_unwritten",
+                                eq: "burning"
+                              },
+                              {
+                                not: {
+                                  event: "a3_burning"
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        not: {
+                          any: [
+                            {
+                              flag: "a3_c9",
+                              eq: "opened"
+                            },
+                            {
+                              flag: "a3_c9",
+                              eq: "relocated"
+                            }
+                          ]
                         }
-                      ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                all: [
+                  {
+                    flag: "a3_uw_fight"
+                  },
+                  {
+                    not: {
+                      flag: "a3_unwritten"
                     }
                   }
                 ]
-              }
-            ]
-          },
-          {
-            all: [
-              {
-                flag: "a3_uw_fight"
-              },
-              {
-                not: {
-                  flag: "a3_unwritten"
-                }
               }
             ]
           }
@@ -2814,73 +2846,82 @@ export const c9_mouth: MapDef = {
       facing: 1,
       schedule: [],
       if: {
-        any: [
+        all: [
           {
-            all: [
+            not: {
+              flag: "a3_pnr"
+            }
+          },
+          {
+            any: [
               {
                 all: [
                   {
-                    flag: "a3_open"
-                  },
-                  {
-                    hour: {
-                      from: 21,
-                      to: 4
-                    }
-                  }
-                ]
-              },
-              {
-                all: [
-                  {
-                    any: [
+                    all: [
                       {
-                        not: {
-                          flag: "a3_unwritten"
-                        }
+                        flag: "a3_open"
                       },
                       {
-                        all: [
-                          {
-                            flag: "a3_unwritten",
-                            eq: "burning"
-                          },
-                          {
-                            not: {
-                              event: "a3_burning"
-                            }
-                          }
-                        ]
+                        hour: {
+                          from: 21,
+                          to: 4
+                        }
                       }
                     ]
                   },
                   {
-                    not: {
-                      any: [
-                        {
-                          flag: "a3_c9",
-                          eq: "opened"
-                        },
-                        {
-                          flag: "a3_c9",
-                          eq: "relocated"
+                    all: [
+                      {
+                        any: [
+                          {
+                            not: {
+                              flag: "a3_unwritten"
+                            }
+                          },
+                          {
+                            all: [
+                              {
+                                flag: "a3_unwritten",
+                                eq: "burning"
+                              },
+                              {
+                                not: {
+                                  event: "a3_burning"
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        not: {
+                          any: [
+                            {
+                              flag: "a3_c9",
+                              eq: "opened"
+                            },
+                            {
+                              flag: "a3_c9",
+                              eq: "relocated"
+                            }
+                          ]
                         }
-                      ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                all: [
+                  {
+                    flag: "a3_uw_fight"
+                  },
+                  {
+                    not: {
+                      flag: "a3_unwritten"
                     }
                   }
                 ]
-              }
-            ]
-          },
-          {
-            all: [
-              {
-                flag: "a3_uw_fight"
-              },
-              {
-                not: {
-                  flag: "a3_unwritten"
-                }
               }
             ]
           }
