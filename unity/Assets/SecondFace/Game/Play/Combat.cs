@@ -589,7 +589,8 @@ namespace SecondFace.Game.Play
                 if (u == _player || _companions.Contains(u)) continue;   // (a companion's wounds are on their own sheet)
                 if (!g.Npcs.TryGetValue(u.C.Id, out var save)) g.Npcs[u.C.Id] = save = new NpcSave();
                 save.Hp = u.C.Sheet.Hp;
-                if (!u.Alive) save.Dead = true;
+                // (dead by their own name and by the post they stood at: the story asks for either)
+                if (!u.Alive) Deaths.Fell(g, u.C.Id, _people.TryGetValue(u, out var body) && body != null ? body.Id : null, body != null ? body.Map?.Id : null);
                 if (u.Alive && (u.Surrendered || (_battle.Parleyed && u.Hostile))) save.Yielded = true;   // (a parley holds as a surrender does)
             }
             foreach (var u in _battle.Units) if (_controlled.Contains(u)) OnceADay.Leave(g, u.C);

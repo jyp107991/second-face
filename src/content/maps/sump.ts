@@ -569,6 +569,8 @@ export const sump: MapDef = {
         spawn: "tunnel"
       },
       label: "The tunnel down",
+      kind: "tunnel",
+      shut: "The mouth is sandbagged, and both rims keep somebody at it. Nobody goes down on their own say.",
       if: {
         flag: "sp_tunnel_open"
       }

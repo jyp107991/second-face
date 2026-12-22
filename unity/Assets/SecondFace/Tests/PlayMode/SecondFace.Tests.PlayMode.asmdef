@@ -4,6 +4,7 @@
     "references": [
         "SecondFace.Core",
         "SecondFace.Game",
+        "SecondFace.Tests.Story",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner",
         "Unity.Addressables",

@@ -74,7 +74,7 @@ spots.update({
     'dario_lean': {'x': CX + 7, 'y': CY - 1}, 'dario_fire': {'x': CX + 2, 'y': CY + 2}, 'dario_sleep': {'x': CX + 5, 'y': CY + 5},
     'mirren_horses_work': {'x': 38, 'y': 14}, 'mirren_fire': {'x': CX - 1, 'y': CY + 3}, 'mirren_sleep': {'x': CX + 6, 'y': CY - 2},
     'tulla_stall_work': {'x': 27, 'y': 26}, 'tulla_fire': {'x': CX + 1, 'y': CY + 3}, 'tulla_sleep': {'x': CX - 4, 'y': CY + 5},
-    'ring_a_pair_a': {'x': CX - 3, 'y': CY - 2}, 'ring_a_pair_b': {'x': CX - 4, 'y': CY - 2}, 'ring_b_sit': {'x': CX + 2, 'y': CY + 1},
+    'ring_a_pair_a': {'x': CX - 3, 'y': CY - 2}, 'ring_a_pair_b': {'x': CX - 4, 'y': CY - 2}, 'ring_b_sit': {'x': CX + 2, 'y': CY},
     'ring_c_lean': {'x': CX - 7, 'y': CY + 1}, 'ring_d_work': {'x': CX - 4, 'y': CY - 4},
 })
 

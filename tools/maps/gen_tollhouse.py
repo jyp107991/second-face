@@ -181,7 +181,8 @@ tollhouse = {
         {'id': 'arrive_w', 'x': 1, 'y': 20, 'w': 5, 'h': 8, 'text': 'Tollhouse 9. A wall of poured concrete across the old highway, a tower with a lamp, and a gate with two sets of sandbags. Everything past here is somebody\'s.', 'effects': [{'learn': 'seen_tollhouse'}]},
         {'id': 'arrive_e', 'x': 58, 'y': 20, 'w': 5, 'h': 8, 'text': 'Tollhouse 9, from the inside. The wall looks the same from both sides, which is the point.', 'effects': [{'learn': 'seen_tollhouse'}]},
         {'id': 'gate', 'x': 30, 'y': 21, 'w': 2, 'h': 6, 'once': False, 'if': {'not': {'flag': 'th_admitted'}}, 'effects': [{'event': 'dialogue', 'data': {'tree': 'd_th_gate', 'name': 'The gate'}}]},
-        {'id': 'fence', 'x': 30, 'y': 4, 'w': 2, 'h': 3, 'once': False, 'if': {'not': {'flag': 'th_passed'}}, 'effects': [{'event': 'dialogue', 'data': {'tree': 'd_th_fence', 'name': 'The chain-link'}}]},
+        # (the links are shut ground: either side of them is what is come to)
+        {'id': 'fence', 'x': 29, 'y': 4, 'w': 4, 'h': 3, 'once': False, 'if': {'not': {'flag': 'th_passed'}}, 'effects': [{'event': 'dialogue', 'data': {'tree': 'd_th_fence', 'name': 'The chain-link'}}]},
         # (whoever fought the gate is through: nobody at the far posts is asking for a stamp)
         {'id': 'east_fought', 'x': 58, 'y': 20, 'w': 5, 'h': 7, 'if': {'all': [{'not': {'flag': 'th_passed'}}, {'flag': 'th_fight'}]}, 'text': 'The far posts. Nobody is standing at them. The stamp is on its string by the empty chair, swinging a little.',
          'effects': [{'set': 'th_passed'}, {'set': 'th_fought_through'}, {'decision': {'id': 'th_fought_through', 'text': 'I went through Tollhouse 9 without a stamp, over the people who sell them.'}}, {'xp': 60}]},

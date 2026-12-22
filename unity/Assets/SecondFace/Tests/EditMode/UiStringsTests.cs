@@ -3,6 +3,9 @@ using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
 using NUnit.Framework;
+using SecondFace.Core.Content;
+using SecondFace.Core.Scene;
+using SecondFace.Core.World;
 
 namespace SecondFace.Tests
 {
@@ -103,6 +106,19 @@ namespace SecondFace.Tests
             }
             Assert.That(found, Is.GreaterThan(5), "the scan found the keys in use");
             Assert.That(missing, Is.Empty, "keys used in code but not in UI/Strings/ui.tsv");
+        }
+
+        /// <summary>Every way of every map that can be shut has something to say while it is.</summary>
+        [Test]
+        public void EveryShutWayHasItsLine()
+        {
+            ContentFixture.Db();
+            var rows = Source(out _);
+            var none = (from m in Registry.Maps.Values from e in m.Exits ?? new List<ExitDef>() where e.If != null || e.Kind != null
+                let line = PlaceExits.ShutLine(e, k => rows.TryGetValue(k, out var s) ? s : null) where string.IsNullOrWhiteSpace(line) select $"{m.Id}: {e.Label}").ToList();
+            Assert.That(none, Is.Empty, "ways with nothing to say while they are shut");
+            Assert.That(PlaceExits.ShutLine(new ExitDef { Kind = "hatch", Shut = "Its own." }, k => rows[k]), Is.EqualTo("Its own."), "the place's own line goes first");
+            Assert.That(PlaceExits.ShutLine(new ExitDef(), k => k), Is.EqualTo("way.shut.road"), "a way of no kind given is a road");
         }
     }
 }
