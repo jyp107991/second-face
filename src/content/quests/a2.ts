@@ -56,7 +56,6 @@ export const q_nb_auction: QuestDef = {
       ],
       next: [
         { if: { flag: 'nb_sable_outcome', eq: 'freed' }, stage: 'freed' },
-        { if: { flag: 'nb_sable_outcome', eq: 'bought_free' }, stage: 'freed' },
         { if: { flag: 'nb_sable_outcome', eq: 'kept' }, stage: 'kept' },
         { if: { flag: 'nb_sable_outcome', eq: 'resold' }, stage: 'resold' },
         { if: { flag: 'nb_sable_outcome', eq: 'sold_on' }, stage: 'sold_on' },
@@ -128,7 +127,6 @@ export const q_a2_openfield: QuestDef = {
         { if: { flag: 'of_blight_outcome', eq: 'exposed' }, stage: 'exposed' },
         { if: { flag: 'of_blight_outcome', eq: 'mercy' }, stage: 'mercy' },
         { if: { flag: 'of_blight_outcome', eq: 'unwritten' }, stage: 'unwritten' },
-        { if: { flag: 'of_blight_outcome', eq: 'dead' }, stage: 'dead' },
         { if: { dead: 'openfield/npc_of_04' }, stage: 'dead' },
       ],
     },
@@ -345,6 +343,7 @@ export const q_md_kiosk: QuestDef = {
     { id: 'wire', kind: 'tech', label: 'Follow the wire from the kiosk to where it drinks', requires: { any: [{ skill: 'mechanics', gte: 30 }, { skill: 'science', gte: 30 }] } },
     { id: 'lark', kind: 'talk', label: 'The boy who feeds it knows what it eats' },
     { id: 'sell', kind: 'barter', label: 'A tap on the city\'s wire is worth something to the Broker' },
+    { id: 'report', kind: 'talk', label: 'It is the Precinct\'s wire, and the Precinct has a captain who reads everything' },
   ],
   stages: {
     name: {
@@ -360,7 +359,7 @@ export const q_md_kiosk: QuestDef = {
     cut: { journal: 'The wire is cut where it left the lamp post. The kiosk sells fortunes now out of a memory forty years deep and no newer, and gets everyone\'s name wrong, and the boy says it is happier.', end: 'done', onEnter: [{ decision: { id: 'mk_kiosk_cut', text: 'I cut the kiosk\'s tap on the city\'s wire.' } }] },
     sold: { journal: 'The Broker bought the splice: a tap on the Precinct\'s lamp wire, which is a tap on the file. The kiosk still talks. So, now, does the hatch.', end: 'done', onEnter: [{ decision: { id: 'mk_kiosk_sold', text: 'I sold the Broker a tap on the city\'s file.' } }, { set: 'broker_has_tap' }] },
     left: { journal: 'I left the kiosk talking. It knows my name and the date, and will tell anyone who stands in front of it with two Tolls.', end: 'done' },
-    reported: { journal: 'The wardens took the wire and the kiosk, and the boy, for an hour, and Captain Lowe wrote it up as an unlicensed tap and filed it where the Saints of Static will find it when it is their turn.', end: 'done', onEnter: [{ decision: { id: 'mk_kiosk_reported', text: 'I reported the kiosk\'s tap to the wardens.' } }, { rep: { faction: 'wardens', respect: 5 } }] },
+    reported: { journal: 'Two wardens came with a handcart and took the wire and everything behind the kiosk\'s face. Captain Lowe wrote it up as an unlicensed tap and filed it. Nobody in Old Market has to pay two Tolls now to hear what the city has on them, and nobody can.', end: 'done', onEnter: [{ decision: { id: 'mk_kiosk_reported', text: 'I reported the kiosk\'s tap to the wardens.' } }, { rep: { faction: 'wardens', respect: 5 } }] },
   },
 };
 

@@ -28,8 +28,10 @@ const ANY = (...c: Cond[]): Cond => ({ any: c });
 const NOT = (c: Cond): Cond => ({ not: c });
 const A = (companion: string, by: number): Effect => ({ approval: { companion, by } });
 const TOLLS = (n: number): Cond => ({ item: 'tolls', count: n });
-/** A topic not yet asked, from either of a hub's option sets (`id`, `id.h`). */
-const NOT_ASKED = (id: string): Cond => NOT(ANY({ seen: id }, { seen: `${id}.h` }));
+/** A topic not yet asked. */
+const NOT_ASKED = (id: string): Cond => NOT({ seen: id });
+/** The same, of one that a hub has twice (`id`, and `id.h` at the second). */
+const NOT_ASKED_TWICE = (id: string): Cond => NOT(ANY({ seen: id }, { seen: `${id}.h` }));
 const leave: OptionDef = { text: '(Leave it.)', exit: true };
 
 // ---------------------------------------------------------------- arriving
@@ -709,9 +711,9 @@ export const d_re_a3_trader: DialogueDef = {
       text: 'Teodor with his crystal set, the wire up the dead tree.',
       again: 'Teodor listening.',
       options: [
-        { id: 'ret.listen.h', text: '(Listen.)', if: NOT_ASKED('ret.listen'), next: 'listen' },
-        { id: 'ret.hollow.h', text: 'Who are the Hollow?', if: NOT_ASKED('ret.hollow'), next: 'hollow' },
-        { id: 'ret.far.h', text: 'Who else hears it?', if: NOT_ASKED('ret.far'), next: 'far' },
+        { id: 'ret.listen.h', text: '(Listen.)', if: NOT_ASKED_TWICE('ret.listen'), next: 'listen' },
+        { id: 'ret.hollow.h', text: 'Who are the Hollow?', if: NOT_ASKED_TWICE('ret.hollow'), next: 'hollow' },
+        { id: 'ret.far.h', text: 'Who else hears it?', if: NOT_ASKED_TWICE('ret.far'), next: 'far' },
         { text: '(Go on.)', exit: true },
       ],
     },

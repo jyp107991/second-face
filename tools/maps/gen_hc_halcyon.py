@@ -128,7 +128,7 @@ ON_WARD_DYSART = {'all': [{'flag': 'hs_dysart_gone'}, {'any': [{'not': CLINIC_OU
 # the Saints' Listener in the listening room (an adult, twenty: she went up the hill at nineteen)
 WIRED_LISTENER = {'not': {'flag': 'hc_listener'}}
 UP_LISLE = {'flag': 'hs_lisle_gone'}
-CHAIR_SITS = {'not': {'any': [{'flag': 'hc_chair', 'eq': 'retired'}, {'flag': 'hc_chair', 'eq': 'dead'}]}}
+CHAIR_SITS = {'not': {'flag': 'hc_chair', 'eq': 'retired'}}
 # the ball begins when the designate goes to the Chair in the hall; after it he keeps to his room
 AT_BALL = {'all': [CHAIR_SITS, {'not': {'flag': 'hc_ball'}}]}
 IN_ROOM = {'all': [CHAIR_SITS, {'flag': 'hc_ball'}]}
@@ -245,7 +245,7 @@ npcs = [
     {'def': 'npc_hc_08', 'x': 40, 'y': 46, 'facing': 2},
     {'def': 'npc_hc_09', 'x': 66, 'y': 38, 'facing': 3},
     {'def': 'npc_hc_10', 'x': 30, 'y': 38, 'facing': 2},
-    {'def': 'npc_hc_13', 'x': 42, 'y': 47, 'facing': 3, 'if': {'not': {'flag': 'hc_mazur_gone'}}},
+    {'def': 'npc_hc_13', 'x': 42, 'y': 47, 'facing': 3},
     {'def': 'npc_hc_14', 'x': 34, 'y': 36, 'facing': 2, 'if': {'not': {'flag': 'hc_funicular'}}},
     {'def': 'npc_hc_14', 'id': 'npc_hc_14_stayed', 'x': 32, 'y': 17, 'facing': 3, 'schedule': [{'from': 21, 'to': 6, 'activity': 'away'}], 'if': {'flag': 'hc_funicular', 'eq': 'stayed'}},
     # the Chair retired to the bench by the orange tree; the keeper out of his chair, in the gardens for the first time in forty-one years

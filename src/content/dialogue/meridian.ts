@@ -28,6 +28,8 @@ const RIOT_COUNT: Cond = { all: [{ flag: 'mk_riot_lowe_pending' }, { not: { flag
 /** The Sink's relief schedule, in hand, with the spring still undecided (High Water). */
 const PUMPS_PAPER: Cond = { all: [{ item: 'k_sk_schedule' }, { not: { flag: 'sk_pumps' } }] };
 /** The Saints' girl has been heard and nobody has decided her yet (Static). */
+/** What a kiosk in Old Market is spliced to is known, and nothing has been done about it yet. */
+const KIOSK_TAP: Cond = { all: [{ lead: 'l_kiosk_wire' }, { not: { flag: 'mk_kiosk_outcome' } }] };
 const STATIC_GIRL: Cond = { all: [{ knows: 'bw_immy_heard' }, { not: { flag: 'bw_static' } }] };
 /** The photograph's date, not yet read for what it is (q_a2_calendar, B3.11). */
 const CAL_OPEN: Cond = { all: [{ item: 'k_photo' }, { not: { knows: 'cal_future' } }] };
@@ -309,12 +311,36 @@ export const d_md_lowe: DialogueDef = {
         { id: 'lowe.dial', text: 'The standpipe square. Point eight on the notice, point six on the dial, and forty people who can count.', if: RIOT_COUNT, next: 'dial' },
         { id: 'lowe.pumps', text: '(Put the relief schedule on the desk.) Clause 31 sends the Sink\'s pumps to the Precinct in spring. Clause 14 says the drains come first.', if: PUMPS_PAPER, next: 'pumps' },
         { id: 'lowe.static', text: 'There\'s a girl in Bridgeward who says the Plan\'s own lines out loud. Reserve nine. Point six. Thursday.', if: STATIC_GIRL, next: 'static' },
+        { id: 'lowe.kiosk', text: 'A kiosk in Old Market is spliced to your lamp wire. It reads people their own files, two Tolls a time.', if: KIOSK_TAP, next: 'kiosk' },
         LOWE_DEED('lowe.deed'),
         ...LOWE_SPIRE(''),
         bye,
       ],
     },
-    again: { text: '"Captain." He has stood up again.', again: 'He stays standing, because the charter says to, and waits.', options: [{ id: 'lowe.lawful.again', once: true, text: 'Lawful and right are two words.', if: { not: { seen: 'lowe.lawful' } }, next: 'lawful' }, { id: 'lowe.flag.again', text: 'The lens called me a magistrate.', if: { all: [{ knows: 'md_magistrate_designate' }, { not: { seen: 'lowe.flag' } }] }, next: 'flag' }, { id: 'lowe.ring.again', text: 'The Ring is burning.', if: { not: { seen: 'lowe.ring' } }, next: 'ring' }, { id: 'lowe.water.again', text: 'Your water\'s rationed.', if: { all: [{ any: [{ flag: 'dw_restored' }, { flag: 'dw_freed' }] }, { not: { seen: 'lowe.water' } }] }, next: 'water' }, { id: 'lowe.letter.again', text: '(Hand him the sealed letter.) From the board at Old Market.', if: GIG_LETTER, next: 'letter' }, { id: 'lowe.dial.again', text: 'The standpipe square. Point eight on the notice, point six on the dial.', if: RIOT_COUNT, next: 'dial' }, { id: 'lowe.pumps.again', text: '(Put the relief schedule on the desk.) Clause 31 against clause 14.', if: PUMPS_PAPER, next: 'pumps' }, { id: 'lowe.static.again', text: 'A girl in Bridgeward says the Plan\'s lines out loud.', if: STATIC_GIRL, next: 'static' }, LOWE_DEED('lowe.deed.again'), ...LOWE_SPIRE('.again'), bye] },
+    again: { text: '"Captain." He has stood up again.', again: 'He stays standing, because the charter says to, and waits.', options: [{ id: 'lowe.lawful.again', once: true, text: 'Lawful and right are two words.', if: { not: { seen: 'lowe.lawful' } }, next: 'lawful' }, { id: 'lowe.flag.again', text: 'The lens called me a magistrate.', if: { all: [{ knows: 'md_magistrate_designate' }, { not: { seen: 'lowe.flag' } }] }, next: 'flag' }, { id: 'lowe.ring.again', text: 'The Ring is burning.', if: { not: { seen: 'lowe.ring' } }, next: 'ring' }, { id: 'lowe.water.again', text: 'Your water\'s rationed.', if: { all: [{ any: [{ flag: 'dw_restored' }, { flag: 'dw_freed' }] }, { not: { seen: 'lowe.water' } }] }, next: 'water' }, { id: 'lowe.letter.again', text: '(Hand him the sealed letter.) From the board at Old Market.', if: GIG_LETTER, next: 'letter' }, { id: 'lowe.dial.again', text: 'The standpipe square. Point eight on the notice, point six on the dial.', if: RIOT_COUNT, next: 'dial' }, { id: 'lowe.pumps.again', text: '(Put the relief schedule on the desk.) Clause 31 against clause 14.', if: PUMPS_PAPER, next: 'pumps' }, { id: 'lowe.static.again', text: 'A girl in Bridgeward says the Plan\'s lines out loud.', if: STATIC_GIRL, next: 'static' }, { id: 'lowe.kiosk.again', text: 'A kiosk in Old Market is spliced to your lamp wire.', if: KIOSK_TAP, next: 'kiosk' }, LOWE_DEED('lowe.deed.again'), ...LOWE_SPIRE('.again'), bye] },
+    kiosk: {
+      text: '"Show me where." There is a plan of the lamp line behind his desk. You put a finger on the east street and he counts the posts along from the square and writes down a number. "An unlicensed tap is four lines in the charter. The equipment is held. Whoever keeps it answers for it, for an hour, in that chair." He looks at the chair. "Who keeps it?"',
+      again: 'He has the number of the post, and the pen over the next line. "Who keeps it?"',
+      options: [
+        { id: 'lowe.kiosk.boy', text: 'A boy called Lark. He puts cells in it. Somebody else put the wire up.', effects: [{ set: 'mk_lark_named' }, { set: 'mk_kiosk_outcome', value: 'reported' }, { trust: { npc: 'npc_md_01', by: 5 } }, { xp: 60 }], next: 'kiosk_boy' },
+        { id: 'lowe.kiosk.nobody', text: 'I saw a kiosk and a wire. I didn\'t see a keeper.', effects: [{ set: 'mk_kiosk_outcome', value: 'reported' }, { xp: 60 }], next: 'kiosk_nobody' },
+        { id: 'lowe.kiosk.wait', text: 'Let me think about it.', next: 'kiosk_wait' },
+      ],
+    },
+    kiosk_boy: {
+      text: '"A boy." He writes it. "How old?" You tell him. "The charter says an hour. It does not say anything about bread." He opens a drawer and takes out half a loaf in paper and puts it on the desk, by the chair, and calls two wardens in and tells them to take the handcart and a screwdriver. "A screwdriver," he says again, to the older one. "Not a bar."',
+      interject: [
+        { companion: NINE, text: '"Entered correctly," Nine says. "Read aloud, by a toy, for money. It was untidy." The lens clicks. "The loaf is not in the clause. I looked."', effects: [{ approval: { companion: NINE, by: 3 } }] },
+        { companion: TAMSIN, text: '"You gave him the kid\'s name," Tamsin says, outside the door and not before.', effects: [{ approval: { companion: TAMSIN, by: -5 } }] },
+      ],
+      options: [bye],
+    },
+    kiosk_nobody: {
+      text: 'He waits long enough that you know he has not believed you. "No keeper seen," he says, and writes that, because it is what was said. He calls two wardens in and tells them to take the handcart and a screwdriver, and to leave whoever is standing next to it standing next to it. "I check what I am told," he says to you. "I am not obliged to be told everything."',
+      interject: [{ companion: NINE, text: '"Entered correctly," Nine says. "Read aloud, by a toy, for money. It was untidy." The lens clicks. "One line is short. I have not said so."', effects: [{ approval: { companion: NINE, by: 3 } }] }],
+      options: [bye],
+    },
+    kiosk_wait: { text: '"It has stood there a year. It will stand there tomorrow." He leaves the number on the paper and puts the paper under the lamp. "I have not received a report. You asked me about a street."', options: [bye] },
     static: { text: '"A tap." He does not write it down yet. "An unlicensed tap on the file, in a person. The charter has a clause; it is not a kind one." He looks at the drawer marked AUDIT. "If I know the tower\'s name, I have to go. If I don\'t, I don\'t." He waits, which is the kindest thing he can do.', options: [{ id: 'static.give', text: 'The Saints\' tower. Under the mast.', effects: [{ set: 'bw_static', value: 'silenced' }, { rep: { faction: 'wardens', respect: 6 } }, { rep: { faction: 'saints', respect: -25 } }, { trust: { npc: 'npc_md_01', by: 5 } }, { xp: 80 }, { decision: { id: 'bw_static_silenced', text: 'I gave the warden captain the Saints\' tower, and the girl who hears went to the Precinct\'s cells.' } }], next: 'static_done' }, { text: 'Forget I said it.', exit: true }] },
     static_done: { text: '"Then I know it." He puts on his coat. "She\'ll be in a cell with a blanket and no radio, which the charter calls custody and I call quiet. Lawful." He does not say the other word.', interject: [
       { companion: NINE, text: '"Custody," Nine says. The lens clicks. "The record will call it lawful. I will be noting it elsewhere."', effects: [{ approval: { companion: NINE, by: -5 } }] },

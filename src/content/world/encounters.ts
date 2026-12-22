@@ -55,7 +55,7 @@ export const ROAD_ENCOUNTERS: Record<string, RoadEncounterDef> = Object.fromEntr
   },
   {
     id: 're_scouts', regions: ['sallow'], weight: 3, map: 'wild_track', dialogue: 'd_re_scouts',
-    if: { all: [{ knows: 'overpass_dogs' }, { not: { flag: 'rd_dissolved' } }] },
+    if: { knows: 'overpass_dogs' },
     npcs: [{ def: 'npc_w_scout_a', spot: 'ahead', facing: 3 }, { def: 'npc_w_scout_b', spot: 'side', facing: 3 }],
   },
   {

@@ -15,7 +15,7 @@ const YD = { team: 'neutral', settlement: 'yard_nine' } as const;
  * the road, until they have given up: whoever did is at home afterwards, and nobody's enemy. */
 const watch = (id: string) => ({ team: 'west_halt', settlement: 'west_halt', courage: 70, hostileIf: { all: [{ flag: 'rc_kettle_fight' }, { not: { out: id } }] } });
 /** The guild's guards on Four Ways' platform. */
-const guild = { team: 'tollmen', settlement: 'fourways', faction: 'tollmen', role: 'guard' as const, hostileIf: { flag: 'rc_fw_fight' }, courage: 60, minor: true };
+const guild = { team: 'tollmen', settlement: 'fourways', faction: 'tollmen', role: 'guard' as const, courage: 60, minor: true };
 
 export const CORRIDOR_NPCS: NpcDef[] = [
   // ---------------------------------------------------------------- Four Ways

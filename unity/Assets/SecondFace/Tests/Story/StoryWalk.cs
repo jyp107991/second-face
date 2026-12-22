@@ -51,6 +51,9 @@ namespace SecondFace.Tests
         public bool Penniless;
         /// <summary>One who keeps company: nobody who travels along is sent home again; when there are too many, somebody waits.</summary>
         public bool Keeps;
+        /// <summary>One who thinks it over: an answer that settles a quest which can end in more than one way is put off a few times (or until
+        /// there is nothing else to do anywhere), and is then chosen among all the ways that have opened by then.</summary>
+        public bool Weighs;
         /// <summary>One nobody dies of who would give up: the beaten yield or get away, all but those who fight to the end.</summary>
         public bool Merciful;
         /// <summary>Answers given the first so many times they are offered, by their ids, whatever chance would have had.</summary>
@@ -61,7 +64,7 @@ namespace SecondFace.Tests
         public readonly List<string> Trail = new();
         /// <summary>What the last round of the places did, for finding out why a story stands still.</summary>
         public readonly List<string> LastRound = new();
-        private readonly Random _r; private readonly Rng _rng; private readonly HashSet<string> _fired = new();
+        private readonly int _seed; private readonly Random _r; private readonly Rng _rng; private readonly HashSet<string> _fired = new();
         private readonly Queue<(string Name, JToken Data)> _asked = new();
         private readonly HashSet<string> _refuse;
         private string _source = "talk"; private int _xpBefore;
@@ -79,7 +82,7 @@ namespace SecondFace.Tests
         {
             _world = world;
             Jobs.Register(States.NewGame("shale", 1, 1));   // (the content is loaded: the caller's part)
-            _r = new Random(seed); _rng = new Rng((uint)seed * 7919 + 3);
+            _seed = seed; _r = new Random(seed); _rng = new Rng((uint)seed * 7919 + 3);
             G = States.NewGame("cistern9", 1, 1); G.RngState = (uint)seed * 104729 + 1;
             foreach (var a in ((JObject)build["attrs"]).Properties()) G.Pc.Sheet.BaseAttrs[a.Name] = (int)a.Value;
             G.Pc.Sheet.Tagged = build["tagged"].ToObject<List<string>>(); _tags = G.Pc.Sheet.Tagged.ToArray(); _also = build["also"].ToObject<string[]>();
@@ -322,6 +325,7 @@ namespace SecondFace.Tests
             Count("talk", () => r = new DialogueRunner(def, G, Q));
             if (r.Ended) return false;
             Now.Talks++; LastRound.Add(tree); var beat = Note(new Beat { Kind = kind, Map = here, Tree = tree, Id = who });
+            var held = Weighs ? new HashSet<string>() : null;
             var said = new HashSet<string>(); if (Following && _unasked > 0) _lines = Took(b => b.Tree == tree)?.Said.ToList() ?? new List<string>();
             _left.TryGetValue(tree, out var left);
             var curt = Curt && left < 2;
@@ -353,6 +357,7 @@ namespace SecondFace.Tests
                 if (pick.Count == 0 || fresher.Count == 0 && _r.Next(4) == 0) pick = open;
                 var blows = pick.Where(o => Blows(def, r.Node, o)).ToList();
                 if (blows.Count > 0 && blows.Count < pick.Count) pick = _r.Next(Violent ? 2 : 12) == 0 ? blows : pick.Except(blows).ToList();
+                if (Weighs && _idle == 0 && pick.Any(o => PutOff(def, r.Node, o, held))) pick = pick.Where(o => !PutOff(def, r.Node, o, held)).ToList() is { Count: > 0 } other ? other : open.Where(o => o.Exit && !PutOff(def, r.Node, o, held)).ToList() is { Count: > 0 } off ? off : pick;
                 if (Keeps && pick.Any(o => Leads(def, r.Node, o, Parts))) pick = pick.Where(o => !Leads(def, r.Node, o, Parts)).ToList() is { Count: > 0 } stay ? stay : open.Where(o => o.Exit && !Leads(def, r.Node, o, Parts)).ToList() is { Count: > 0 } bye ? bye : pick;
                 var met = pick.Where(o => o.CheckLabel != "" && o.CheckMet).ToList(); if (met.Count > 0 && _r.Next(3) > 0) pick = met;
                 if (curt && open.Any(o => o.Exit)) pick = open.Where(o => o.Exit).ToList();
@@ -397,6 +402,44 @@ namespace SecondFace.Tests
                 if (o.Once != true && o.Check == null && o.Next != null && Beyond(def, o.Next, depth - 1, been)) return true;
             }
             return false;
+        }
+
+        /// <summary>Whether an answer settles a quest that can end otherwise too, and it is not yet time (once a conversation is one offer).</summary>
+        private bool PutOff(DialogueDef def, string node, OptionView o, HashSet<string> held)
+        {
+            var quest = SettledBy(def, node, o); if (quest == null) return false;
+            if (held.Add(quest)) _offers[quest] = (_offers.TryGetValue(quest, out var n) ? n : 0) + 1;
+            return _offers[quest] <= new Random(_seed * 31 + quest.Sum(ch => ch * 7)).Next(0, 8);
+        }
+
+        private readonly Dictionary<string, int> _offers = new();
+        private string SettledBy(DialogueDef def, string node, OptionView o)
+        {
+            string found = null;
+            Leads(def, node, o, fx =>
+            {
+                foreach (var e in fx?.OfType<JObject>() ?? Enumerable.Empty<JObject>())
+                    if ((string)e["set"] is { } flag && Ends.TryGetValue(flag, out var by))
+                        foreach (var (eq, quest) in by) if (eq == null || eq == (e["value"]?.ToString() ?? "True")) found ??= quest;
+                return found != null;
+            });
+            return found;
+        }
+
+        private static Dictionary<string, List<(string Eq, string Quest)>> _ends;
+        /// <summary>The flags (and their values) by which a quest with more than one ending comes to one of them.</summary>
+        private static Dictionary<string, List<(string Eq, string Quest)>> Ends
+        {
+            get
+            {
+                if (_ends != null) return _ends;
+                var ends = new Dictionary<string, List<(string, string)>>();
+                foreach (var q in Registry.Quests.Values.Where(q => q.Stages.Values.Count(s => s.End != null) > 1))
+                    foreach (var n in q.Stages.Values.Where(s => s.Next != null).SelectMany(s => s.Next).Where(n => q.Stages[n.Stage].End != null && n.If != null))
+                        foreach (var c in JObject.FromObject(n).DescendantsAndSelf().OfType<JObject>().Where(c => c["flag"] != null && !c.Ancestors().OfType<JProperty>().Any(p => p.Name == "not")))
+                            (ends.TryGetValue((string)c["flag"], out var l) ? l : ends[(string)c["flag"]] = new List<(string, string)>()).Add((c["eq"]?.ToString(), q.Id));
+                return _ends = ends;
+            }
         }
 
         private static bool Blows(DialogueDef def, string node, OptionView o) => Leads(def, node, o, Turns);

@@ -38,7 +38,7 @@ describe('Chapter One opening', () => {
     const g = newGameState('c9', 0, 0);
     g.origin = 'pump_hand';
     const q = new QuestEngine(QUESTS, g);
-    talk('d_c9_shaft', g, q, ['You\'ve cycled this hatch', '(Leave it open.)']);
+    talk('d_a3_pumprun', g, q, ['You\'ve cycled this hatch', '(Leave it open.)']);
     expect(g.flags.c9_shaft_open).toBe(true);
     expect(g.world.decisions.map((d) => d.id)).toContain('c9_shaft');
   });
@@ -49,7 +49,7 @@ describe('Chapter One opening', () => {
     g.pc.sheet.baseAttrs.wits = 9;
     g.world.knowledge.stranger_mark = true;
     const q = new QuestEngine(QUESTS, g);
-    talk('d_c9_mother', g, q, ['I have questions', '(Read the log display.)', 'Another question', 'Did he come from the city?', 'Another question']);
+    talk('d_a3_mother', g, q, ['I have questions', '(Read the log display.)', 'Another question', 'Did he come from the city?', 'Another question']);
     expect(g.world.leads.l_mother_sealed).toBe(true);
     expect(g.world.leads.l_mother_city).toBe(true);
   });

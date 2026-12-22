@@ -1783,12 +1783,7 @@ export const hc_terrace: MapDef = {
       def: "npc_hc_13",
       x: 42,
       y: 47,
-      facing: 3,
-      if: {
-        not: {
-          flag: "hc_mazur_gone"
-        }
-      }
+      facing: 3
     },
     {
       def: "npc_hc_14",

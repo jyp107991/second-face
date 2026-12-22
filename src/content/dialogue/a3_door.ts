@@ -1192,7 +1192,7 @@ export const REYES_GO: OptionDef = { id: 'reyes.a3.go', text: 'I\'m ready to att
 // ---------------------------------------------------------------- Knock's hatch and door after the door is settled (knock.ts)
 
 const A3X_CLAIM: Cond = F('a3_claim', 'held');
-export const A3X_NODES: Record<string, NodeDef> = {
+export const A3X_DOOR_NODES: Record<string, NodeDef> = {
   a3x_door: {
     speaker: 'narrator',
     text: [
@@ -1208,6 +1208,8 @@ export const A3X_NODES: Record<string, NodeDef> = {
       { text: '(Leave it.)', exit: true },
     ],
   },
+};
+export const A3X_HATCH_NODES: Record<string, NodeDef> = {
   a3x_hatch: {
     speaker: 'narrator',
     text: [

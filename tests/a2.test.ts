@@ -643,6 +643,23 @@ describe('Old Market: the hatch, the kiosk, the square', () => {
     expect(g.flags.broker_has_tap).toBe(true);
   });
 
+  it('Haunted Kiosk, reported: the captain writes it down, and who kept it is asked', () => {
+    for (const [answer, named] of [['A boy called Lark.', true], ['I saw a kiosk and a wire.', undefined]] as const) {
+      const { g, q } = atMarket();
+      talk('d_mk_kiosk', g, q, ['How do you know my name?', '(Step back.)']);
+      g.locationId = 'md_precinct';
+      expect(talk('d_md_lowe', g, q, []).view()!.options.some((o) => o.text.startsWith('A kiosk in Old Market'))).toBe(false);
+      g.world.leads.l_kiosk_wire = true; q.update();
+      expect(talk('d_md_lowe', g, q, ['A kiosk in Old Market', 'Let me think']).node).toBe('kiosk_wait');
+      expect(g.flags.mk_kiosk_outcome).toBeUndefined();
+      talk('d_md_lowe', g, q, ['A kiosk in Old Market', answer, 'That\'s all.']);
+      expect([g.flags.mk_kiosk_outcome, g.flags.mk_lark_named, g.world.quests.q_md_kiosk.stage]).toEqual(['reported', named, 'reported']);
+      g.locationId = 'md_market';
+      expect(talk('d_mk_kiosk', g, q, []).node).toBe('gone');
+      expect(talk('d_mk_lark', g, q, []).view()!.text.includes('Somebody told him')).toBe(!!named);
+    }
+  });
+
   it('the square: talked down into a petition', () => {
     const { g, q } = atMarket();
     q.questStart('q_md_riot');
@@ -824,6 +841,44 @@ describe('The Sink: high water, the clinic, the Pale', () => {
     talk('d_sk_ocho', g, q, ['(Put the cooler on the table.)', 'The Pale\'s cold store. Off a man who owed them. He\'s alive.', '(The clamp.)', '(Hold it steady.)', '(Wash.)']);
     expect(g.world.knowledge.sk_organ_pale_told).toBe(true);
     expect(g.world.quests.q_sk_organ.stage).toBe('fitted');
+  });
+
+  it('what is taken from the cold store is answered for on the walk: paid, given back, talked round, or fought for', () => {
+    const trigger = (g: ReturnType<typeof newGameState>) => cond(MAPS.md_sink.triggers!.find((t) => t.id === 'pale_store')!.if!, g);
+    const taken = () => {
+      const s = atSink();
+      s.q.questStart('q_sk_organ'); s.g.world.knowledge.sk_organ_needed = true;
+      expect(trigger(s.g)).toBe(false);
+      s.g.flags['unlocked:md_sink/sk_cold'] = true; addItem(s.g.pc.inventory, makeItem('k_sk_heart', 1));
+      expect(trigger(s.g)).toBe(true);
+      return s;
+    };
+    // paid for after the fact, dearer than asking
+    const a = taken(); a.g.pc.inventory.tolls = 120;
+    talk('d_sk_dray', a.g, a.q, ['(Pay for it. 120 Tolls)', 'That\'s all.']);
+    expect(a.g.pc.inventory.tolls).toBe(0);
+    expect([trigger(a.g), countItem(a.g.pc.inventory, 'k_sk_heart'), a.g.flags.sk_fight_pale]).toEqual([false, 1, undefined]);
+    // given back, and asked for afterwards at her price
+    const b = taken(); b.g.pc.inventory.tolls = 80;
+    talk('d_sk_dray', b.g, b.q, ['(Give her the tin.)', 'That\'s all.']);
+    expect([trigger(b.g), countItem(b.g.pc.inventory, 'k_sk_heart')]).toEqual([false, 0]);
+    talk('d_sk_dray', b.g, b.q, ['The heart. I\'m asking', '(Pay. 80 Tolls)', 'That\'s all.']);
+    expect([trigger(b.g), countItem(b.g.pc.inventory, 'k_sk_heart'), b.g.pc.inventory.tolls]).toEqual([false, 1, 0]);
+    // believed; and not believed, with every other way still there
+    const c = taken(); c.g.pc.sheet.skillBought.speech = 90;
+    talk('d_sk_dray', c.g, c.q, ['There\'s a man in the clinic', 'That\'s all.']);
+    expect([trigger(c.g), countItem(c.g.pc.inventory, 'k_sk_heart')]).toEqual([false, 1]);
+    const d = taken(); d.g.pc.sheet.skillBought.speech = -60;
+    expect(talk('d_sk_dray', d.g, d.q, ['There\'s a man in the clinic']).node).toBe('caught_no');
+    talk('d_sk_dray', d.g, d.q, ['(Go through them.)']);
+    // fought: the Pale turn, here and at their hatch; whoever gives up says so, and the pumps can still be settled two ways
+    expect(d.g.flags.sk_fight_pale).toBe(true);
+    for (const id of ['npc_sk_06', 'npc_sk_p1', 'npc_bw_07', 'npc_bw_p1']) expect(cond(NPCS[id].hostileIf!, d.g), id).toBe(true);
+    expect(trigger(d.g)).toBe(false);
+    d.g.npcs.npc_sk_06 = { yielded: true } as never; d.g.npcs.npc_bw_07 = { yielded: true } as never;
+    expect(talk('d_sk_dray', d.g, d.q, []).node).toBe('yielded');
+    expect(talk('d_bw_nell', d.g, d.q, []).node).toBe('yielded');
+    expect(countItem(d.g.pc.inventory, 'k_sk_heart')).toBe(1);
   });
 
   it('the raft crosses for two, and the drowned\'s numbers reach Sato\'s cards', () => {

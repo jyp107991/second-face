@@ -429,7 +429,7 @@ export const d_ln_lowe: DialogueDef = {
     order: { text: ORDER_TERMS.map((t) => ({ ...t, text: `He takes the copy out of its case and reads it to you in full, the way he would read it to the holding, without leaving a word out: the holding returned to the schedule, every claim on its stores void against the city, the stores to Precinct supply. "${t.text}" He folds it. "And the first name to be read. You know whose."` })), again: 'The order, read in full.', options: [{ text: 'Something else.', next: 'hub' }] },
     calla: {
       text: [
-        { if: F('ca_calla_listed'), text: '"She is on the Court of Accounts\' docket. Sedition, listed." He does not look away. "You have seen the docket. The order reads the docket\'s names first, wherever they are found. She was found here."' },
+        { if: { knows: 'ca_calla_listed' }, text: '"She is on the Court of Accounts\' docket. Sedition, listed." He does not look away. "You have seen the docket. The order reads the docket\'s names first, wherever they are found. She was found here."' },
         { text: '"The record holds a sedition docket in her name. The order reads the docket\'s names first, wherever they are found." He does not look away. "She was found here. She is on her way to the city to be heard."' },
       ],
       again: '"She is on her way to the city to be heard."',

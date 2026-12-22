@@ -18,7 +18,7 @@ const on = { text: '(Walk on.)', exit: true };
 export const d_re_patrol: DialogueDef = {
   id: 'd_re_patrol', owner: 'npc_w_outrider_a',
   // (a rider caught skimming does not stop you twice, so the catch is rewarded once; a bluff likewise pays once)
-  start: [{ if: { flag: 're_patrol_hostile' }, node: 'hostile' }, { if: { flag: 'th_raid' }, node: 'raid' }, { if: { flag: 'patrol_caught_skimming' }, node: 'waved' }, { node: 'halt' }],
+  start: [{ if: { flag: 're_patrol_hostile' }, node: 'hostile' }, { if: { flag: 'th_raid_started' }, node: 'raid' }, { if: { flag: 'patrol_caught_skimming' }, node: 'waved' }, { node: 'halt' }],
   nodes: {
     halt: {
       text: 'Two bikes across the track, engines ticking as they cool, and a man with a ledger open on the tank. "Guild road." He does not look up yet. "Papers, or the rate."',

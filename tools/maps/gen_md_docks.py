@@ -251,11 +251,11 @@ DAHL, CONNIE, PLATT, OKSANA, ROUX, IMOGEN, KWABENA, ABENA, MIRELA = (f'npc_dk_{n
 npcs = [
     {'def': DAHL, 'x': 74, 'y': 19, 'facing': 2},
     {'def': CONNIE, 'x': 48, 'y': 37, 'facing': 2},
-    # the night gang-master: put off the quay if the guild hangs the blame on him
-    {'def': PLATT, 'x': 56, 'y': 37, 'facing': 3, 'if': NOT(F('dk_platt', 'off'))},
-    {'def': OKSANA, 'x': 44, 'y': 47, 'facing': 2, 'if': NOT(F('dk_oksana', 'gone'))},
+    # the night gang-master
+    {'def': PLATT, 'x': 56, 'y': 37, 'facing': 3},
+    {'def': OKSANA, 'x': 44, 'y': 47, 'facing': 2},
     # at Openfield with the Grand Factor's wagons while the Long Night is on
-    {'def': ROUX, 'x': 56, 'y': 20, 'facing': 2, 'if': ALL(NOT(F('dk_roux', 'recalled')), NOT(ALL(F('ln_called'), NOT(F('ln_done')))))},
+    {'def': ROUX, 'x': 56, 'y': 20, 'facing': 2, 'if': NOT(ALL(F('ln_called'), NOT(F('ln_done'))))},
     {'def': IMOGEN, 'x': 23, 'y': 25, 'facing': 3, 'if': NOT(F('dk_hulls'))},
     {'def': KWABENA, 'x': 20, 'y': 9, 'facing': 3, 'if': NOT(F('dk_hulls', 'cleared'))},
     {'def': ABENA, 'x': 21, 'y': 7, 'facing': 3, 'if': NOT(F('dk_hulls', 'cleared'))},

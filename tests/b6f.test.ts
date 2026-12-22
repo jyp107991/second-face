@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { CHROME, CONCLUSIONS, DIALOGUES, FACTIONS, FAMILIES, ITEMS, LEADS, LETTERS, MAPS, NPCS, PERKS, QUESTS, REGIONS, SETTLEMENTS, TRAITS, WORLD_MAP } from '../src/content';
 import { A3_FORCES_DIALOGUES } from '../src/content/dialogue/a3_forces';
 import { A3_KNOCK_DIALOGUES } from '../src/content/dialogue/a3_knock';
+import { d_kn_grille } from '../src/content/dialogue/knock';
 import { A3_KNOCK_NPCS } from '../src/content/npcs/a3_knock';
 import {
   GUILD_IN_PLAY, HOUNDS_IN_PLAY, KNOCK_WATER, KNOCK_WATERED, LINNET_AT, LINNET_COLUMN, LINNET_DOGS, LINNET_KNOCK, LOWE, ORDER_READ, REYES, TAMSIN, modValue,
@@ -85,7 +86,7 @@ describe('B6f: Knock before Act 3 is as the opening left it; in Act 3 its people
     for (const flags of states) {
       const { g, q } = at('c9_mouth', 10);
       Object.assign(g.flags, flags);
-      const a = new DialogueRunner(DIALOGUES.d_a3_grille, g, q), b = new DialogueRunner(DIALOGUES.d_kn_grille, g, q);
+      const a = new DialogueRunner(DIALOGUES.d_a3_grille, g, q), b = new DialogueRunner(d_kn_grille, g, q);
       expect(a.node, JSON.stringify(flags)).toBe(b.node);
       expect(a.view()!.text).toBe(b.view()!.text);
       expect(a.view()!.options.map((o) => o.text)).toEqual(b.view()!.options.map((o) => o.text));
@@ -417,7 +418,7 @@ describe('B6f: the Grille in lockdown', () => {
     // before Act 3 it is still the opening's Grille, whole
     const b = game('prepared', { point: 'eve' });
     b.g.flags.a3_open = false;
-    expect(new DialogueRunner(DIALOGUES.d_a3_grille, b.g, b.q).node).toBe(new DialogueRunner(DIALOGUES.d_kn_grille, b.g, b.q).node);
+    expect(new DialogueRunner(DIALOGUES.d_a3_grille, b.g, b.q).node).toBe(new DialogueRunner(d_kn_grille, b.g, b.q).node);
   });
 });
 
@@ -640,7 +641,7 @@ describe('B6f: the trees and the content', () => {
     const speakers = new Set<string>();
     let nodes = 0;
     for (const d of [...A3_KNOCK_DIALOGUES, ...A3_FORCES_DIALOGUES]) {
-      const own = d.id === 'd_a3_grille' ? Object.entries(d.nodes).filter(([nid]) => !DIALOGUES.d_kn_grille.nodes[nid]) : Object.entries(d.nodes);
+      const own = d.id === 'd_a3_grille' ? Object.entries(d.nodes).filter(([nid]) => !d_kn_grille.nodes[nid]) : Object.entries(d.nodes);
       for (const [nid, n] of own) {
         nodes++;
         if (!n.options.every((o) => o.exit)) expect(n.again, `${d.id}/${nid}`).toBeDefined();

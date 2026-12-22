@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CONCLUSIONS, DIALOGUES, FAMILIES, MAPS, NPCS, QUESTS, ROAD_ENCOUNTERS, SETTLEMENTS, WORLD_EVENTS, WORLD_MAP } from '../src/content';
+import { CONCLUSIONS, DIALOGUES, FAMILIES, ITEMS, MAPS, NPCS, QUESTS, ROAD_ENCOUNTERS, SETTLEMENTS, WORLD_EVENTS, WORLD_MAP } from '../src/content';
 import { SITES } from '../src/content/world/sites';
 import { reaches } from '../src/content/dialogue/nw_river';
 import { newGameState } from '../src/engine/core/state';
@@ -242,6 +242,7 @@ describe('Taken on the Path: every way the arrangement ends', () => {
     talk('d_tm_gaspard', g, q, ['Where does the tin go?', 'Something else.', 'What does the guild pay']);
     expect(g.world.leads.l_tm_price).toBe(true);
     apply([{ give: 'k_tm_requests' }], g, q);
+    expect(ITEMS.k_tm_requests.read).toBe('d_tm_card'); // (read out of the pack)
     talk('d_tm_card', g, q);
     talk('d_tm_tova', g, q, ['(Show her the Concern\'s card.)']);
     conclude(g, q, 'c_tm_arrangement');

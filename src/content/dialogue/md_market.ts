@@ -121,7 +121,7 @@ export const d_mk_kiosk: DialogueDef = {
     wire_no: { text: 'Tape, and more tape, and a lamp post you cannot climb in daylight with a warden on the corner.', options: [{ text: '(Step back.)', exit: true }] },
     cut_now: { text: 'The wire parts under the knife with a spark the size of a thought. Inside the hut the cartoon face flickers, and comes back, and looks at you, and says, brightly, "WELCOME, STRANGER! WOULD YOU LIKE TO HEAR YOUR FORTUNE? TWO TOLLS!" It does not know you. Lark, in the doorway, says, "Oh," and then, after a moment, "It sounds happier."', again: 'WELCOME, STRANGER. It has never been so pleased to see anyone.', effects: [{ decision: { id: 'mk_kiosk_cut', text: 'I cut the kiosk\'s tap on the city\'s wire.' } }], options: [{ text: '(Leave it.)', exit: true }] },
     cut: { text: '"WELCOME, STRANGER! TWO TOLLS!" It gets your name wrong three different ways and sells you a fortune from forty years ago in which you are a dentist.', again: '"WELCOME, STRANGER!" Today you are a sailor. Tomorrow, it promises, a dentist again.', options: [{ text: '(Leave it.)', exit: true }] },
-    gone: { text: 'The hut is empty. A square of clean floor where the kiosk stood, and a cut wire taped to the wall with a warden\'s tag on it.', again: 'The clean square of floor, and the tagged wire.', options: [{ text: '(Leave it.)', exit: true }] },
+    gone: { text: 'The cartoon face is dark. The back panel has been unscrewed with care and leaned against the wall, its screws in a twist of paper, and everything behind it is gone. The end of a cut wire is taped to the hut with a warden\'s tag on it: UNLICENSED TAP. HELD.', again: 'The dark face, the empty back, the tagged wire.', options: [{ text: '(Leave it.)', exit: true }] },
   },
 };
 
@@ -142,7 +142,10 @@ export const d_mk_lark: DialogueDef = {
     feeds: { text: '"Cells. I get them from Pinch; Pinch gets them from — " he stops. "And the lamp. It drinks off the lamp. That\'s how it knows names. A woman in grey put the wire up, a year ago, and gave me the first cells, and said feed it and listen to what it says and tell her." He shrugs. "She never came back. I kept feeding it."', effects: [{ learn: 'lark_grey_woman' }], options: [bye] },
     wire_ok: { text: '"A woman in grey. Not a warden — grey like a scarf, not a coat. She said her name was Verity and that the kiosk was a prophet if you listened right." He looks at the lamp post. "She said the lamp knows everything the city knows. She said it like it was a prayer."', effects: [{ lead: 'l_kiosk_wire' }, { learn: 'kiosk_verity' }, { learn: 'saints_heard' }, { xp: 40 }], options: [bye] },
     wire_no: { text: '"Don\'t know. Don\'t pull it." He puts a cell in the slot, pointedly.', options: [bye] },
-    after_reported: { text: 'He is standing on the kiosk\'s clean square of floor with his pocket full of cells and nothing to feed them to. He does not look at you.', again: 'Lark, on the clean floor, his pocket full of cells. He does not look up.', effects: [{ memory: { npc: 'npc_mk_08', tag: 'kiosk_taken', valence: -30, strength: 80 } }], options: [{ text: '(Leave him.)', exit: true }] },
+    after_reported: { text: [
+      { if: { flag: 'mk_lark_named' }, text: '"An hour," says Lark. He is sitting against the dark kiosk with his pocket full of cells. "In a chair. The captain asked me who fed it, and I said I did, and he wrote that down and gave me bread." He takes a cell out and looks at it and puts it back. "He knew already. Somebody told him." He does not look at you.' },
+      { text: 'He is sitting against the dark kiosk with his pocket full of cells and nothing to feed them to. "They had a handcart," says Lark. "They were really careful with it." He does not look at you.' },
+    ], again: 'Lark, against the dark kiosk, his pocket full of cells. He does not look up.', effects: [{ memory: { npc: 'npc_mk_08', tag: 'kiosk_taken', valence: -30, strength: 80 } }], options: [{ text: '(Leave him.)', exit: true }] },
   },
 };
 
@@ -273,7 +276,7 @@ export const d_mk_ferenc: DialogueDef = {
 
 export const d_mk_vell: DialogueDef = {
   id: 'd_mk_vell', owner: 'npc_mk_09',
-  start: [{ if: { flag: 'mk_riot_fight' }, node: 'fight' }, { if: { flag: 'mk_riot_over' }, node: 'after' }, { if: { not: { quest: 'q_md_riot' } }, node: 'quiet' }, { if: { flag: 'vell_met' }, node: 'again' }, { node: 'intro' }],
+  start: [{ if: { flag: 'mk_riot_over' }, node: 'after' }, { if: { not: { quest: 'q_md_riot' } }, node: 'quiet' }, { if: { flag: 'vell_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     quiet: { text: 'A broad man at the standpipe with a pipe-wrench through his belt. "Point eight. Says so. Dial says so." He looks at it suspiciously anyway.', again: 'Vell, the wrench at his belt, watching the dial.', options: [bye] },
     intro: {
@@ -301,7 +304,6 @@ export const d_mk_vell: DialogueDef = {
       { companion: ASH, text: 'Ash stands at the edge of the square with his hands empty. "Friend," he says, and leaves it there, and that is worse than anything he could have put after it.', effects: [{ approval: { companion: ASH, by: -5 } }] },
     ], effects: [{ set: 'mk_riot_outcome', value: 'loot' }, { time: 30 }], options: [{ text: '(Go, before the grey.)', exit: true }] },
     after: { text: [{ if: { flag: 'mk_dial_fixed' }, text: '"Point eight." He checks the dial anyway. "He turned it himself. I watched his hands."' }, { if: { flag: 'mk_riot_outcome', eq: 'talked' }, text: '"They gave us a notice." He holds it up. "It says *under review*. It\'s the first one that\'s said anything."' }, { text: '"It runs." The standpipe does. He has the dial in his pocket.' }], options: [bye] },
-    fight: { text: 'Nothing.', again: 'The wrench is up, and the queue behind it. Nobody is talking.', options: [{ text: '(Nothing.)', exit: true }] },
   },
 };
 
