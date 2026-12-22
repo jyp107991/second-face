@@ -3,6 +3,7 @@ import { d_dev_guide } from './dev';
 import { ranked } from './ranks';
 import { laidOver } from './side_lib';
 import { GLASS_LAYS, GLASS_SIDE_DIALOGUES } from './side_glass';
+import { HOME_LAYS, HOME_SIDE_DIALOGUES } from './side_home';
 import { LINE_LAYS, LINE_SIDE_DIALOGUES } from './side_line';
 import { SALLOW_LAYS, SALLOW_SIDE_DIALOGUES } from './side_sallow';
 import { SHORE_LAYS, SHORE_SIDE_DIALOGUES } from './side_shore';
@@ -112,5 +113,5 @@ export const DIALOGUES: Record<string, DialogueDef> = ranked(laidOver(Object.fro
   ...A3_VAULT_DIALOGUES,
   ...A3_END_DIALOGUES,
   ...HC_TERRACE_DIALOGUES, ...HC_CLINIC_DIALOGUES, ...HC_BOARD_DIALOGUES,
-  ...WET_SIDE_DIALOGUES, ...LINE_SIDE_DIALOGUES, ...SHORE_SIDE_DIALOGUES, ...GLASS_SIDE_DIALOGUES, ...TEETH_SIDE_DIALOGUES, ...SALLOW_SIDE_DIALOGUES,
-].map((d) => [d.id, d])), [...WET_LAYS, ...LINE_LAYS, ...SHORE_LAYS, ...GLASS_LAYS, ...TEETH_LAYS, ...SALLOW_LAYS]));
+  ...WET_SIDE_DIALOGUES, ...LINE_SIDE_DIALOGUES, ...SHORE_SIDE_DIALOGUES, ...GLASS_SIDE_DIALOGUES, ...TEETH_SIDE_DIALOGUES, ...SALLOW_SIDE_DIALOGUES, ...HOME_SIDE_DIALOGUES,
+].map((d) => [d.id, d])), [...WET_LAYS, ...LINE_LAYS, ...SHORE_LAYS, ...GLASS_LAYS, ...TEETH_LAYS, ...SALLOW_LAYS, ...HOME_LAYS]));

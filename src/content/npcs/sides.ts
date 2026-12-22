@@ -9,6 +9,7 @@ const SAW = { team: 'neutral', settlement: 'sawtown' } as const;
 const LINE = { team: 'neutral' } as const;
 const SPN = { team: 'neutral', settlement: 'spindle' } as const;
 const GARNET = { team: 'concern', faction: 'concern', hostileIf: { flag: 'an_keep_fight' } } as const;
+const CAR = { team: 'neutral' } as const;
 const POST = { team: 'post_nine', faction: 'tollmen', settlement: 'tollhouse', hostileIf: { flag: 'a3_pay_fight' } } as const;
 const RING = { team: 'wheel', settlement: 'wheel', faction: 'wheel' } as const;
 const LOW = { team: 'neutral', settlement: 'low_landing' } as const;
@@ -119,4 +120,27 @@ export const SIDE_NPCS: NpcDef[] = [
     level: 6, ...POST, courage: 55, attrs: { brawn: 7, grit: 6 }, skills: { firearms: 40, melee: 35 }, tolls: 2, equip: ['w_pump', 'r_helmet'], inventory: [['a_12ga', 10]], schedule: [],
     barks: ['Sixty-three weeks I\'ve been here. And nine for nothing.', 'You can\'t boil a scarf. I\'ve tried.', 'Seventy, he owes me.'],
   },
+  // ---------------------------------------------------------------- off the Clover car
+  {
+    // conductor, twenty-six years: counts them on and counts them off
+    id: 'npc_sq_19', name: 'Lorna Greaves', look: { seed: 6619, frame: 'broad', age: 54, ancestry: 'north_european', over: { hair: { style: 'bob02', color: 0x6a4a34 }, weathering: 0.45 } }, role: 'labourer',
+    level: 3, ...CAR, courage: 65, dialogue: 'd_sq_lorna', attrs: { presence: 7, senses: 6, grit: 7 }, skills: { speech: 45, survival: 20 }, tolls: 6, schedule: [],
+    barks: ['Move down inside, please.', 'Hold tight.', 'Any more?'],
+  },
+  {
+    // kept the tally at the cold store by ear
+    id: 'npc_sq_20', name: 'Istvan Hollo', look: { seed: 6620, frame: 'narrow', age: 71, ancestry: 'mediterranean', over: { hair: { style: 'cut_sidepart', color: 0xc6c0b6 }, facialHair: 'moustache', weathering: 0.6 } }, role: 'settler',
+    level: 2, ...CAR, courage: 60, dialogue: 'd_sq_hollo', attrs: { senses: 9, wits: 8 }, skills: { science: 30, speech: 35 }, tolls: 3, schedule: [],
+    barks: ['Six poles.', 'Threnody Street.', 'One hears it.'],
+  },
+  {
+    // sluice fitter; sick of being moved
+    id: 'npc_sq_21', name: 'Thessaly Boyd', look: { seed: 6621, frame: 'narrow', age: 26, ancestry: 'west_african', over: { hair: { style: 'paint_cornrows', color: 0x120e0b } } }, role: 'tech',
+    level: 3, ...CAR, courage: 55, dialogue: 'd_sq_thessaly', attrs: { brawn: 6, wits: 7 }, skills: { mechanics: 60 }, tolls: 4, schedule: [],
+    barks: ['Pass us the long one.', 'It\'s not even poorly.', 'Quarter, back.'],
+  },
+  { id: 'npc_sq_22', name: 'Dilys Monk', look: { seed: 6622, frame: 'narrow', age: 52, ancestry: 'north_european', over: { hair: { style: 'cut_crop', color: 0x8a8076 }, weathering: 0.5 } }, role: 'settler', minor: true, level: 1, ...CAR, courage: 40, skills: { medicine: 20 }, tolls: 2, schedule: [], barks: ['He sings if you leave him.', 'I had a corner.', 'Is this us?'] },
+  { id: 'npc_sq_23', name: 'Pascoe Teel', look: { seed: 6623, frame: 'broad', age: 38, ancestry: 'east_african', over: { hair: { style: 'paint_buzz', color: 0x15110e } } }, role: 'labourer', minor: true, level: 2, ...CAR, courage: 45, tolls: 1, schedule: [], barks: ['It\'s my turn for the gloves.', 'He knows it is.'] },
+  { id: 'npc_sq_24', name: 'Yann Teel', look: { seed: 6624, frame: 'broad', age: 35, ancestry: 'east_african', over: { hair: { style: 'coily_twa', color: 0x15110e } } }, role: 'labourer', minor: true, level: 2, ...CAR, courage: 45, tolls: 1, schedule: [], barks: ['It isn\'t.', 'We don\'t talk about it.'] },
+  { id: 'npc_sq_25', name: 'Huw Abbs', look: { seed: 6625, frame: 'narrow', age: 49, ancestry: 'north_european', over: { hair: { style: 'paint_shaved', color: 0x5a4a3a }, facialHair: 'stubble', weathering: 0.5 } }, role: 'labourer', minor: true, level: 2, ...CAR, courage: 60, skills: { mechanics: 30 }, tolls: 2, schedule: [], barks: ['I just went faster.', 'She never rang it.', 'It\'s me knees.'] },
 ];

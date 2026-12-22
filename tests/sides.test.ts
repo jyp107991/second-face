@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { DIALOGUES, MAPS, NPCS, QUESTS } from '../src/content';
 import { GLASS_LAYS, GLASS_SIDE_DIALOGUES } from '../src/content/dialogue/side_glass';
+import { HOME_LAYS, HOME_SIDE_DIALOGUES } from '../src/content/dialogue/side_home';
 import { LINE_LAYS, LINE_SIDE_DIALOGUES } from '../src/content/dialogue/side_line';
 import { SALLOW_LAYS, SALLOW_SIDE_DIALOGUES } from '../src/content/dialogue/side_sallow';
 import { SHORE_LAYS, SHORE_SIDE_DIALOGUES } from '../src/content/dialogue/side_shore';
@@ -462,12 +463,63 @@ describe('the Sallow, once the road has turned home', () => {
     ends(p, 'q_a3_days', 'cord');
     expect(sees('wheel', 'd_sq_zuri', p)).toMatch(/She said Zuri/);
   });
+
+  const row = (p: Play) => {
+    say(p, 'windpumps', 'd_sq_lorna', 'one short', 'through the buffers', 'ran out of rail', "find you one", '(Hold tight');
+    expect(p.g.world.quests.q_a3_forty.status).toBe('active');
+  };
+  it('All Change: the pump (asked for, taken, and heaved), the town by three voices, and each to a stop', () => {
+    let p = start({ flags: HOME }); row(p);
+    say(p, 'windpumps', 'd_sq_hollo', 'How many of you', 'Something else', "didn't ring", 'Something else', 'Is it a stop', 'Something else', 'Where would you');
+    say(p, 'windpumps', 'd_sq_lorna', '(Walk down', "haven't counted the conductor", '(Let them have');
+    say(p, 'windpumps', 'd_sq_thessaly', 'Is it dead', "That's Shale");
+    say(p, 'windpumps', 'd_wp_marit', 'got company', 'Something else', 'seized for sixty', 'A quarter');
+    say(p, 'shale', 'd_sh_dov', 'forty people sitting', 'What do I tell them', 'Right.');
+    say(p, 'windpumps', 'd_sq_thessaly', 'Dov Reese says', '(Get out');
+    words(p, 'd_sq_change', '(Wait till it', '(Get off here');
+    ends(p, 'q_a3_forty', 'pump');
+    expect(sees('shale', 'd_sh_dov', p)).toMatch(/hand's breadth\. To the line/);
+    expect(sees('windpumps', 'd_sq_lorna', p)).toMatch(/One and forty/);
+
+    p = start({ flags: { ...HOME, wp_pumps_freed: true } }); row(p);
+    say(p, 'windpumps', 'd_sq_thessaly', 'Is it dead', "That's Shale", 'Shale can find out', '(Get out');
+    words(p, 'd_sq_change', '(Wait till it', '(Get off here');
+    ends(p, 'q_a3_forty', 'pump');
+    expect(sees('shale', 'd_sh_pardo', p)).toMatch(/Three a measure/);
+    expect(sees('windpumps', 'd_sq_lorna', p)).toMatch(/Set/);
+
+    p = start({ flags: HOME, skill: 0 }); row(p);
+    say(p, 'windpumps', 'd_sq_thessaly', 'Is it dead', "That's Shale", 'Shale can find out', '(Give the four', '(Get out');
+    words(p, 'd_sq_change', '(Wait till it');
+    ends(p, 'q_a3_forty', 'pump');
+
+    const voice = { d_sh_dov: ['forty people sitting', 'What do I tell them'], d_sh_yusra: ['forty people came in'], d_sh_hollis: ['ride the Clover', 'wearing the same cap'], d_sh_nell: ['How many rooms'], d_sh_pardo: ['forty more to sell', '(Wait'] } as const;
+    for (const [three, after] of [[['d_sh_dov', 'd_sh_hollis', 'd_sh_pardo'], /Hollis Crane/], [['d_sh_nell', 'd_sh_yusra', 'd_sh_dov'], /Nell Durrow/]] as const) {
+      p = start({ flags: HOME }); row(p);
+      say(p, 'shale', three[0], ...voice[three[0]]); say(p, 'shale', three[1], ...voice[three[1]]);
+      expect(say(p, 'windpumps', 'd_sq_lorna').view()!.options.map((o) => o.text).join()).not.toMatch(/Shale will have you/);
+      say(p, 'shale', three[2], ...voice[three[2]]);
+      say(p, 'windpumps', 'd_sq_lorna', 'Shale will have you', 'All aboard');
+      expect(words(p, 'd_sq_change', '(Look at the conductor').view()!.text).toMatch(after);
+      ends(p, 'q_a3_forty', 'shale');
+      expect(sees('shale', 'd_sq_lorna', p)).toMatch(/people who are home/);
+      expect(() => say(p, 'windpumps', 'd_sq_lorna')).toThrow(/nobody to speak to/);
+    }
+
+    p = start({ flags: HOME }); row(p);
+    say(p, 'shale', 'd_sh_ruth', 'cards on the board', 'Something else');
+    say(p, 'windpumps', 'd_sq_lorna', 'forty cards', 'let them choose');
+    words(p, 'd_sq_change', '(Hand him up', '(Wait for', '(Watch it');
+    ends(p, 'q_a3_forty', 'stops');
+    expect(sees('rc_halt_e', 'd_rc_kofi', p)).toMatch(/This is my stop/);
+    expect(sees('shale', 'd_sq_hollo', p)).toMatch(/Ten minutes/);
+  });
 });
 
 /** The conversations the side quests are made of: their own, and those they are laid into. */
 const TREES = [...new Set([
-  ...[WET_SIDE_DIALOGUES, LINE_SIDE_DIALOGUES, SHORE_SIDE_DIALOGUES, GLASS_SIDE_DIALOGUES, TEETH_SIDE_DIALOGUES, SALLOW_SIDE_DIALOGUES].flat().map((d) => d.id),
-  ...[WET_LAYS, LINE_LAYS, SHORE_LAYS, GLASS_LAYS, TEETH_LAYS, SALLOW_LAYS].flat().map((l) => l.tree),
+  ...[WET_SIDE_DIALOGUES, LINE_SIDE_DIALOGUES, SHORE_SIDE_DIALOGUES, GLASS_SIDE_DIALOGUES, TEETH_SIDE_DIALOGUES, SALLOW_SIDE_DIALOGUES, HOME_SIDE_DIALOGUES].flat().map((d) => d.id),
+  ...[WET_LAYS, LINE_LAYS, SHORE_LAYS, GLASS_LAYS, TEETH_LAYS, SALLOW_LAYS, HOME_LAYS].flat().map((l) => l.tree),
 ])];
 
 /** Somebody who says anything to anyone in any order: nothing they can say or put off saying may lose them a quest or shut its ends. */

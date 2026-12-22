@@ -83,6 +83,8 @@ def alive(npc):
     return {'not': {'dead': npc}}
 def ada(v):
     return {'flag': 'ks_ada', 'eq': v}
+def forty(v):
+    return {'flag': 'a3_forty', 'eq': v}
 def shale_is(v):
     return {'flag': 'a3_shale', 'eq': v}
 # the buyout open: Act 3, Ada and Pike alive, nothing settled (the guild's two hands keep the sheriff's door)
@@ -228,6 +230,8 @@ shale = {
         {'def': 'npc_sh_03', 'x': 12, 'y': 14, 'facing': 2, 'if': NOT_A3}, {'def': 'npc_sh_10', 'x': 14, 'y': 14, 'facing': 2}, {'def': 'npc_sh_06', 'x': 6, 'y': 23, 'facing': 1},
         {'def': 'npc_sh_04', 'x': 46, 'y': 33, 'facing': 0, 'if': NOT_A3}, {'def': 'npc_sh_05', 'x': 13, 'y': 35, 'facing': 2, 'if': CALLA_HOME}, {'def': 'npc_sh_08', 'x': 57, 'y': 17, 'facing': 2},
         {'def': 'npc_sh_09', 'x': 26, 'y': 9, 'facing': 2}, {'def': 'npc_sh_12', 'x': 30, 'y': 20, 'facing': 1}, {'def': 'npc_sh_13', 'x': 57, 'y': 34, 'facing': 0},
+        # off the Clover car (side quest q_a3_forty): here, or gone on from here
+        {'def': 'npc_sq_19', 'x': 56, 'y': 32, 'facing': 0, 'if': {'any': [forty('shale'), forty('stops')]}}, {'def': 'npc_sq_20', 'x': 7, 'y': 23, 'facing': 1, 'if': forty('shale')}, {'def': 'npc_sq_20', 'id': 'hollo_post', 'x': 59, 'y': 31, 'facing': 0, 'if': forty('stops')},
         # the Choir tent's cots (q_a1_tents): they stay on them until seen to; the girl is gone if reported
         {'def': 'npc_sh_20', 'x': 11, 'y': 36, 'facing': 2}, {'def': 'npc_sh_21', 'x': 14, 'y': 36, 'facing': 2, 'if': {'not': {'knows': 'pip_reported'}}}, {'def': 'npc_sh_22', 'x': 12, 'y': 38, 'facing': 2},
         {'def': 'npc_sh_14', 'x': 12, 'y': 25, 'facing': 1}, {'def': 'npc_sh_07', 'x': 16, 'y': 18, 'facing': 0, 'if': {'flag': 'teo_freed'}},

@@ -1,5 +1,5 @@
 import type { DialogueDef } from '../../engine/dialogue/dialogue';
-import type { Cond, Effect } from '../../engine/world/logic';
+import type { Effect } from '../../engine/world/logic';
 import { A3_OPEN } from '../world/a3_conds';
 import { A, ASH, bye, ILYA, KES, leave, NINE, ODILE, TAMSIN, WREN } from './rc_line';
 import { ALL, ask, back, F, go, KN, type Lay, NOT, offer, pay, Q, TEL } from './side_lib';

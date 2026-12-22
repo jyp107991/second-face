@@ -1,3 +1,4 @@
+import { THREE_VOICES } from '../dialogue/side_home';
 import type { QuestDef } from '../../engine/quest/quest';
 import type { Cond } from '../../engine/world/logic';
 
@@ -373,5 +374,32 @@ export const q_a3_days: QuestDef = {
   },
 };
 
-export const SIDE_QUESTS: QuestDef[] = [q_nw_houses, q_nw_inquest, q_rc_shares, q_rc_ballast, q_ds_bell, q_ds_ear, q_an_register, q_an_keep, q_tm_rope, q_a3_pay, q_a3_days];
+export const q_a3_forty: QuestDef = {
+  id: 'q_a3_forty', title: 'All Change', act: 'a3', start: 'row', xp: 280,
+  routes: [
+    { id: 'pump', kind: 'tech', label: 'Wake the third windpump, and let them stay where they have sat down' },
+    { id: 'shale', kind: 'talk', label: 'Find three people in Shale who would have them' },
+    { id: 'stops', kind: 'knowledge', label: 'Find out where each of them would get off' },
+  ],
+  stages: {
+    row: {
+      journal: 'A tram conductor called Lorna Greaves has walked forty people out from the city, because she did not like the look of the lorry she was told to set them down at. They have sat down at the windpumps. There are six poles in a row, and they think that it is a stop. She counts them every night, and she says that she is one short. She needs somewhere to put them off that has a name on it.',
+      objectives: [
+        { id: 'count', text: 'Walk down the row with her, counting', done: K('sq_count_done'), optional: true },
+        { id: 'one', text: 'Find the one she is short of', done: K('sq_counted'), optional: true, hidden: true },
+        { id: 'hollo', text: 'Talk to the old man holding on to the pole', done: ANY(K('sq_hollo_steps'), K('sq_hollo_off')), optional: true },
+        { id: 'pump', text: 'Ask the boots under the third pump whether it is dead', done: K('sq_forty_well'), optional: true },
+        { id: 'shale', text: 'Ask people in Shale whether they would have them', done: THREE_VOICES, optional: true },
+        { id: 'cards', text: 'Ask Ruth Avel about the cards on her board', done: K('sq_cards'), optional: true, hidden: true },
+        { id: 'end', text: 'Find them a stop', done: F('a3_forty') },
+      ],
+      next: ends('a3_forty', 'pump', 'shale', 'stops'),
+    },
+    pump: { journal: 'The third pump is going. They have a bit of blue enamel off the car nailed up on the pole: ALIGHT. So that is what it is called.', end: 'done' },
+    shale: { journal: 'They walked up the street in Shale two by two. She called the stop, and nobody moved, and then somebody did. There were thirteen more windows lit that night than the night before.', end: 'done' },
+    stops: { journal: 'She stood up on the back of a wagon and called out the names on Ruth\'s cards, and they got off, one after another, until there was nobody left but her. Ruth has given her the wagons to count.', end: 'done' },
+  },
+};
+
+export const SIDE_QUESTS: QuestDef[] = [q_nw_houses, q_nw_inquest, q_rc_shares, q_rc_ballast, q_ds_bell, q_ds_ear, q_an_register, q_an_keep, q_tm_rope, q_a3_pay, q_a3_days, q_a3_forty];
 void NOT;
