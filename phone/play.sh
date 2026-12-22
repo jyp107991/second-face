@@ -40,6 +40,7 @@ while read -r wait what a b c d ms; do
   esac
 done < phone/taps.txt
 shot end; mem
+mkdir -p out/files; adb pull /sdcard/Android/data/$P/files/. out/files 2>&1 | tail -1; find out/files -type f -size +20M -delete
 adb logcat -d -b crash -v time > out/crash.txt
 grep -E "Unity|DEBUG|AndroidRuntime|lowmemorykiller|ActivityManager.*$P" out/logcat.txt > out/unity.txt
 wc -l out/*.txt; head -c 3000 out/crash.txt; tail -40 out/unity.txt; cat out/memory.txt
