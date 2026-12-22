@@ -325,7 +325,7 @@ hs_skirts = {
     ],
     'extras': [
         {'count': 5, 'roles': ['labourer', 'labourer', 'tech'], 'life': 'hard', 'faction': 'the_shift', 'area': {'x': 6, 'y': 16, 'w': 16, 'h': 3}, 'spots': ['picket_sit', 'picket_pair_a', 'picket_pair_b', 'pithead_work_b'], 'hours': {'from': 6, 'to': 19},
-         'barks': ['No lamps down.', 'Eleven. Say the number.', 'Whose tin is this?', 'Mind the greys.', 'Hold the line, there.']},
+         'barks': ['No lamps down.', 'Eleven. Say the number.', 'Whose tin is this?', 'Mind the greys.', 'Hold the line, there.'], 'if': {'not': {'flag': 'hs_shift'}}, 'own': [{'k': 0, 'if': {'not': {'flag': 'hs_shift', 'eq': 'revolt'}}}, {'k': 4, 'if': {'any': [{'not': {'flag': 'hs_shift'}}, {'flag': 'hs_shift', 'eq': 'revolt'}]}}]},
         {'count': 6, 'roles': ['labourer', 'trader', 'street', 'tech'], 'life': 'hard', 'area': {'x': 37, 'y': 20, 'w': 9, 'h': 30}, 'spots': ['market_a', 'market_b', 'market_c', 'market_d', 'market_pair_a', 'market_pair_b', 'market_lean', 'market_sit'], 'hours': {'from': 6, 'to': 22},
          'barks': ['Scrip only.', "It's a good turnip!", "Up again. Everything's up again.", 'Look at it. Green. All night long.', 'Mind the cart!']},
         {'count': 5, 'roles': ['settler', 'labourer', 'street'], 'life': 'starved', 'ages': [5, 70], 'area': {'x': 1, 'y': 26, 'w': 35, 'h': 18}, 'spots': ['nursery_fire', 'nursery_sit', 'nursery_pair_a', 'nursery_pair_b', 'nursery_work'],

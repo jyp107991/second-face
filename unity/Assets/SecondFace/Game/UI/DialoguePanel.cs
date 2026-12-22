@@ -157,6 +157,20 @@ namespace SecondFace.Game.UI
             return false;
         }
 
+        /// <summary>Shows a speaker's face, or their letter while there is none (false).</summary>
+        private bool Faced(string speaker)
+        {
+            var face = _portraitOf(speaker);
+            _initial.style.display = face == null ? DisplayStyle.Flex : DisplayStyle.None;
+            _face.style.backgroundImage = face switch
+            {
+                RenderTexture rt => new StyleBackground(Background.FromRenderTexture(rt)),
+                Texture2D t => new StyleBackground(t),
+                _ => new StyleBackground(StyleKeyword.None),
+            };
+            return face != null;
+        }
+
         /// <summary>Shows the runner's current node (or closes when the conversation has ended).</summary>
         private void Present()
         {
@@ -165,18 +179,13 @@ namespace SecondFace.Game.UI
             var speaker = _view.Speaker ?? "";
             var name = _nameOf(speaker) ?? speaker;
             _speaker.text = name;
-            var face = _portraitOf(speaker);
             _initial.text = string.IsNullOrEmpty(name) ? "" : name.Substring(0, 1).ToUpperInvariant();
-            _initial.style.display = face == null ? DisplayStyle.Flex : DisplayStyle.None;
-            // (nobody speaks: no empty frame over the words)
-            _head.style.display = face == null && string.IsNullOrEmpty(name) ? DisplayStyle.None : DisplayStyle.Flex;
+            _head.style.display = !Faced(speaker) && string.IsNullOrEmpty(name) ? DisplayStyle.None : DisplayStyle.Flex;   // (nobody speaks: no empty frame over the words)
             _face.style.display = Thing ? DisplayStyle.None : DisplayStyle.Flex;
-            _face.style.backgroundImage = face switch
-            {
-                RenderTexture rt => new StyleBackground(Background.FromRenderTexture(rt)),
-                Texture2D t => new StyleBackground(t),
-                _ => new StyleBackground(StyleKeyword.None),
-            };
+            // (someone still being dressed as they are spoken to: their letter, then their face when it is there)
+            var view = _view;
+            if (!Thing && _initial.text != "" && _initial.style.display == DisplayStyle.Flex)
+                _face.schedule.Execute(() => { if (_view == view) Faced(speaker); }).Every(250).Until(() => _view != view || _initial.style.display == DisplayStyle.None);
 
             _passives.Clear();
             // what the last choice came to beyond its words (a second try, more paid, something told)

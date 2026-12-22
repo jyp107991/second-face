@@ -142,7 +142,7 @@ namespace SecondFace.Tests
                 var v = panel.View;
                 _seconds += v.Text.Length / Reading.PerSecond + v.Options.Sum(o => o.Text.Length) / Reading.PerSecond + 1.5;
                 words += v.Text.Split(' ').Length; pages++;
-                if (pages == 1 || panel.More) yield return Shot(pages == 1 ? "talk" : "talk_long");
+                if (pages == 1 || panel.More) { if (pages == 1) yield return Wait(ConversationCamera.Blend + 0.2f); yield return Shot(pages == 1 ? "talk" : "talk_long"); }
                 if (v.Text == last) { if (++same == 3) Row("loop", tree, v.Text); } else same = 0;
                 last = v.Text;
                 var open = v.Options.Where(o => !o.Locked).ToList();

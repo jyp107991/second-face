@@ -497,6 +497,7 @@ namespace SecondFace.Game.Play
             if (People == null)
             {
                 People = gameObject.AddComponent<PeopleService>();
+                Extras.Playing = () => this != null ? Game : null;
                 People.Chosen += (person, verb) => StartCoroutine(Respond(person, verb));
                 if (spawner != null)
                 {
@@ -992,6 +993,13 @@ namespace SecondFace.Game.Play
             if (runner.Ended) return null;
             _speaking = null;
             var panel = new DialoguePanel(runner, id => SpeakerName(id, def, name), id => Telling ? null : FaceOf(id));
+            if (!Telling)
+            {
+                // (whoever speaks first, when they stand near: a word a place or a quest brings is a conversation like any other)
+                var id = runner.View()?.Speaker;
+                var by = string.IsNullOrEmpty(id) || Walker == null ? null : People?.Of(id) is { } p ? p.transform : Party?.Of(id) is { } f ? f.transform : null;
+                Closer(panel, by != null && (by.position - Walker.transform.position).sqrMagnitude < 12f * 12f ? by : null);
+            }
             TimeFollows(panel);
             Conversation = ui.Open(panel);
             if (Telling) Closing.Page(panel);
@@ -1307,6 +1315,7 @@ namespace SecondFace.Game.Play
             if (runner.Ended) return false;
             _speaking = null;
             var panel = new DialoguePanel(runner, _ => talk.Name) { Thing = true };
+            Closer(panel, thing.transform);
             TimeFollows(panel);
             Conversation = ui.Open(panel);
             return true;
@@ -1498,20 +1507,24 @@ namespace SecondFace.Game.Play
             var runner = new DialogueRunner(def, Game, Quests);
             if (runner.Ended) return false;
             _speaking = who;
-            var face = who.GetComponentInChildren<Animator>() != null ? who.gameObject : null;
+            // (whose face it is is asked for each time: a town brought again is still being dressed when they are spoken to)
+            GameObject Face() => who != null && who.GetComponentInChildren<Animator>() != null ? who.gameObject : null;
             var panel = new DialoguePanel(runner,
                 id => Registry.Npcs.TryGetValue(id, out var n) && !string.IsNullOrEmpty(n.Name) ? n.Name : who.Title,
-                id => FaceOf(id, id == who.Id || !Registry.Npcs.ContainsKey(id ?? "") ? face : null));
-            // the conversation view (CLAUDE.md §2, overhead always): the game view eases closer over the two of them and
-            // stays there, line after line; no cuts, never eye level
-            if (Stage.Camera != null && Walker != null)
-            {
-                var shots = ConversationCamera.Begin(Stage.Camera, Walker.transform, who.transform);
-                panel.Ended += () => { if (shots != null) shots.End(); };
-            }
+                id => FaceOf(id, id == who.Id || !Registry.Npcs.ContainsKey(id ?? "") ? Face() : null));
+            Closer(panel, who.transform);
             TimeFollows(panel);
             Conversation = ui.Open(panel);
             return true;
+        }
+
+        /// <summary>The conversation view (CLAUDE.md §2, overhead always): the game view eases closer over the player and who or what the
+        /// page is of, in the part of the screen it leaves free, and stays there, line after line; no cuts, never eye level.</summary>
+        private void Closer(DialoguePanel panel, Transform other)
+        {
+            if (Stage.Camera == null || Walker == null || !Walker.gameObject.activeInHierarchy) return;
+            var shots = ConversationCamera.Begin(Stage.Camera, Walker.transform, other != null ? other : Walker.transform);
+            panel.Ended += () => { if (shots != null) shots.End(); };
         }
 
         /// <summary>Opens a merchant's barter table, their face across it (false when they keep no stall).</summary>

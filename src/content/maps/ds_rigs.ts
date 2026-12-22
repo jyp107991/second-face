@@ -745,7 +745,13 @@ export const ds_rigs: MapDef = {
         "Pressure's down.",
         "Mind that. It's hot. It's all hot.",
         "Hear that? That's a good noise."
-      ]
+      ],
+      if: {
+        not: {
+          flag: "ds_hamid",
+          eq: "left"
+        }
+      }
     },
     {
       count: 3,
@@ -776,7 +782,13 @@ export const ds_rigs: MapDef = {
         "Lovely view. It's the same view.",
         "One tanker a month. One.",
         "It's only the wind. Eat up."
-      ]
+      ],
+      if: {
+        not: {
+          flag: "ds_hamid",
+          eq: "left"
+        }
+      }
     }
   ],
   ambience: {

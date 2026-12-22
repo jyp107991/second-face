@@ -2,6 +2,7 @@ using System.Linq;
 using NUnit.Framework;
 using SecondFace.Core.Content;
 using SecondFace.Core.Npc;
+using SecondFace.Core.State;
 
 namespace SecondFace.Tests
 {
@@ -81,6 +82,37 @@ namespace SecondFace.Tests
             Assert.That(Extras.SpotActivity("stall_0_work"), Is.EqualTo("work"));
             Assert.That(Extras.SpotActivity("deck_pair_a"), Is.EqualTo("trade"));
             Assert.That(Extras.SpotActivity("row_lean"), Is.EqualTo("idle"));
+        }
+
+        [Test]
+        public void ThoseWhosePlaceHasChangedAreGoneAndTheRestAreWhoTheyWere()
+        {
+            var asked = Registry.Maps.Values.Where(m => m.Extras != null && m.Extras.Any(e => e.If != null)).ToList();
+            Assert.That(asked.Select(m => m.Id), Is.SupersetOf(new[] { "md_docks", "ds_rigs", "hs_skirts", "hc_clinic" }));
+            var g = States.NewGame("shale", 0, 0);
+            try
+            {
+                foreach (var (id, flag, value, gone) in new[]
+                         { ("md_docks", "dk_hulls", "cleared", 3), ("md_docks", "dk_hulls", "crewed", 0), ("ds_rigs", "ds_hamid", "left", 7), ("hs_skirts", "hs_shift", "won", 4), ("hs_skirts", "hs_shift", "revolt", 4), ("hc_clinic", "hc_clinic", "closed", 1) })
+                {
+                    var map = Registry.Maps[id];
+                    Extras.Playing = null;
+                    var all = Extras.Of(map);
+                    Extras.Playing = () => g;
+                    g.Flags.Remove(flag);
+                    Assert.That(Extras.Of(map).Count, Is.EqualTo(all.Count), id + ": everybody, before");
+                    g.Flags[flag] = value;
+                    var after = Extras.Of(map);
+                    Assert.That(all.Count - after.Count, Is.EqualTo(gone), $"{id}, {flag} {value}");
+                    foreach (var x in after)
+                    {
+                        var was = all.Single(y => y.Def.Id == x.Def.Id);
+                        Assert.That((x.Def.Name, x.Def.Dialogue, x.Male, x.Def.Look.Age), Is.EqualTo((was.Def.Name, was.Def.Dialogue, was.Male, was.Def.Look.Age)), x.Def.Id);
+                    }
+                    g.Flags.Remove(flag);
+                }
+            }
+            finally { Extras.Playing = null; }
         }
 
         [Test]

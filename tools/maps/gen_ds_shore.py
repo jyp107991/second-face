@@ -408,8 +408,8 @@ ds_rigs = {
         {'id': 'catwalk', 'x': 10, 'y': 20, 'w': 14, 'h': 2, 'text': 'A catwalk over open water to Lean, the dead platform, which lists to the south as if it were listening to something under the sea. A lamp burns in a glass room on its derrick: the shore\'s light, fed by a hose of Hum\'s gas.', 'effects': [{'learn': 'ds_lean_seen'}]},
     ],
     'extras': [
-        {'count': 4, 'roles': ['labourer', 'tech', 'labourer'], 'life': 'hard', 'area': {'x': 26, 'y': 18, 'w': 12, 'h': 9}, 'spots': ['still_work', 'still_work_b'], 'hours': {'from': 6, 'to': 20}, 'barks': ["Don't let her stop.", "Pressure's down.", "Mind that. It's hot. It's all hot.", "Hear that? That's a good noise."]},
-        {'count': 3, 'roles': ['labourer', 'settler', 'tech'], 'life': 'hard', 'area': {'x': 36, 'y': 27, 'w': 9, 'h': 6}, 'spots': ['mess_sit', 'mess_pair_a', 'mess_pair_b', 'deck_lean'], 'hours': {'from': 17, 'to': 23}, 'barks': ['Fish. From the Stilts. Again.', "Lovely view. It's the same view.", 'One tanker a month. One.', "It's only the wind. Eat up."]},
+        {'count': 4, 'roles': ['labourer', 'tech', 'labourer'], 'life': 'hard', 'area': {'x': 26, 'y': 18, 'w': 12, 'h': 9}, 'spots': ['still_work', 'still_work_b'], 'hours': {'from': 6, 'to': 20}, 'barks': ["Don't let her stop.", "Pressure's down.", "Mind that. It's hot. It's all hot.", "Hear that? That's a good noise."], 'if': NOT(F('ds_hamid', 'left'))},
+        {'count': 3, 'roles': ['labourer', 'settler', 'tech'], 'life': 'hard', 'area': {'x': 36, 'y': 27, 'w': 9, 'h': 6}, 'spots': ['mess_sit', 'mess_pair_a', 'mess_pair_b', 'deck_lean'], 'hours': {'from': 17, 'to': 23}, 'barks': ['Fish. From the Stilts. Again.', "Lovely view. It's the same view.", 'One tanker a month. One.', "It's only the wind. Eat up."], 'if': NOT(F('ds_hamid', 'left'))},
     ],
     'ambience': {'indoor': False, 'fogColor': 'hex:0x8e9aa4', 'fogDensity': 0.013, 'dust': 0.04, 'grade': 0.3, 'mood': 'haze', 'sound': 'hum'},
 }
