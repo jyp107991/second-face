@@ -588,7 +588,7 @@ namespace SecondFace.Game
             if (told.Count != had) Session.Change(s => s.TipsTold = new System.Collections.Generic.List<string>(told));
             if (id == null) return;
             if (_tip == null) { _tip = new TipCard(UI); _tip.Gone += () => _tipNext = Time.unscaledTime + SecondFace.Core.World.Tips.Gap; }
-            _tip.Show(id, talk != null);
+            _tip.Show(id, talk != null, fight);
         }
 
         /// <summary>The party strip: the player, then each companion travelling with them (their portrait once their body

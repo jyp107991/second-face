@@ -34,11 +34,13 @@ namespace SecondFace.Game.UI
             ui.Root.Add(_root);
         }
 
-        public void Show(string id, bool talking)
+        /// <summary>Shows a tip: on the walk under the compass, in a conversation off its page, in a fight under the turn order.</summary>
+        public void Show(string id, bool talking, bool fighting = false)
         {
             Showing = id;
             _text.text = Strings.Get("tip." + id);
             _root.EnableInClassList("sf-tip--talk", talking);
+            _root.EnableInClassList("sf-tip--fight", fighting);
             _root.style.display = DisplayStyle.Flex;
             _root.BringToFront();
             _off?.Pause();

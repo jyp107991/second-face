@@ -1384,20 +1384,21 @@
 .sf-hud__note {
     position: absolute;
     top: 20px;
-    left: 38%;
-    right: 38%;
+    left: 46%;
+    right: 30%;
     -unity-font-definition: url("../Fonts/Barlow-SemiBold.asset");
     font-size: var(--fs-22);
     color: var(--plate-text);
+    white-space: normal;
     -unity-text-align: middle-center;
 }
 
 /* ---- a one-time tip (TipCard.cs, P12): a plate at the top, off the page while people talk ---- */
 .sf-tip {
     position: absolute;
-    top: 92px;
-    left: 32%;
-    right: 32%;
+    top: 84px;
+    left: 56%;
+    right: 20px;
     min-height: 80px;
     padding: 14px 22px;
     justify-content: center;
@@ -1405,6 +1406,7 @@
     border-left-color: var(--ochre);
 }
 .sf-tip--talk { left: 6%; right: 60%; }
+.sf-tip--fight { top: 236px; left: 20px; right: 62%; }
 .sf-tip__text { font-size: var(--fs-24); color: var(--plate-text); white-space: normal; -unity-text-align: middle-left; }
 
 /* ---- the credits (CreditsScreen.cs, P12) ---- */
@@ -1419,7 +1421,7 @@
 .sf-hud__action.sf-hud__action--on:enabled:focus { background-color: rgba(196, 138, 44, 0.42); }
 .sf-hud__eye {
     position: absolute;
-    top: 76px;
+    top: 124px;
     left: 46%;
     right: 46%;
     min-width: 96px;

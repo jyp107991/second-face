@@ -322,7 +322,21 @@ namespace SecondFace.Tests
                 Assert.That(card.Root.worldBound.xMax, Is.LessThan(hud.Compass.worldBound.xMin), "and of the compass");
                 Assert.That(card.Root.worldBound.xMax, Is.LessThan(hud.Eye.worldBound.xMin + 1f), "and of the eye");
                 Assert.That(card.Root.worldBound.height, Is.GreaterThanOrEqualTo(48f), "a finger's target");
+                // a tip and a note stand clear of what is read at the left, and of each other
+                var tip = new TipCard(_ui);
+                var longest = SecondFace.Core.World.Tips.All.Select(t => t.Id).OrderByDescending(t => Strings.Get("tip." + t).Length).First();
+                tip.Show(longest, false);
+                hud.Note(Strings.Get("travel.laden"), 60000);
+                for (var i = 0; i < 4; i++) yield return null;
+                var note = hud.Root.Q<Label>(className: "sf-hud__note").worldBound;
+                Assert.That(tip.Root.worldBound.xMin, Is.GreaterThan(card.Root.worldBound.xMax), $"{width}: the tip beside the card");
+                Assert.That(tip.Root.worldBound.xMin, Is.GreaterThan(hud.Eye.worldBound.xMax), $"{width}: and beside the eye");
+                Assert.That(tip.Root.worldBound.yMin, Is.GreaterThan(hud.Compass.worldBound.yMax), $"{width}: under the compass");
+                Assert.That(note.xMin, Is.GreaterThan(hud.Objective.worldBound.xMax), $"{width}: the note beside the objective");
+                Assert.That(note.xMax, Is.LessThan(hud.Compass.worldBound.xMin), $"{width}: and beside the compass");
+                Assert.That(note.yMax, Is.LessThan(hud.Eye.worldBound.yMin + 1f), $"{width}: over the eye");
                 Save(_rt, $"ui_hud_place_{width}");
+                tip.Hide();
                 var first = card.Showing;
                 // nothing counts while a page is up; read, it goes on by itself
                 for (var i = 0; i < 100; i++) card.Tick(1f, false);
