@@ -146,7 +146,8 @@ namespace SecondFace.EditorTools
             PlayerSettings.Android.startInFullscreen = true;
             PlayerSettings.Android.renderOutsideSafeArea = true;
             PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel26;
-            PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
+            // (every phone is ARM64. "-Emulator" on the command line: for the emulated phone of the Phone workflow, which runs on a PC)
+            PlayerSettings.Android.targetArchitectures = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-Emulator") >= 0 ? AndroidArchitecture.X86_64 : AndroidArchitecture.ARM64;
             PlayerSettings.Android.forceSDCardPermission = false;
             PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
             PlayerSettings.SetGraphicsAPIs(BuildTarget.Android, new[] { GraphicsDeviceType.Vulkan, GraphicsDeviceType.OpenGLES3 });
