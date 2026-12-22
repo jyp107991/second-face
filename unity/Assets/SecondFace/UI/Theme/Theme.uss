@@ -10,7 +10,7 @@
     --paper-edge: #C9B994;
     --ink: #24201B;
     --ink-soft: #4B433A;
-    --pencil: #665C49;
+    --pencil: #51483A;
     --rust: #A1402A;
     --ochre: #C48A2C;
     --sage: #5D7354;
@@ -1087,7 +1087,7 @@
     color: var(--ink);
     white-space: normal;
 }
-.sf-creation__choice-sub { font-size: var(--fs-18); color: var(--pencil); white-space: normal; margin-top: 2px; }
+.sf-creation__choice-sub { font-size: var(--fs-20); color: var(--pencil); white-space: normal; margin-top: 2px; -unity-text-align: upper-left; }
 .sf-creation__chip { min-height: 56px; min-width: 0; padding: 4px 12px; margin: 0 8px 8px 0; }
 .sf-creation__chip.sf-creation__choice--on { padding: 3px 11px; }
 .sf-creation__action { margin: 0 10px 10px 0; }
@@ -1197,6 +1197,8 @@
 }
 .sf-start__choice-sub { font-size: var(--fs-21); color: var(--plate-dim); margin-top: 2px; white-space: normal; }
 .sf-start__stopped { flex-direction: row; align-items: center; flex-wrap: wrap; margin-top: 26px; padding-left: 14px; border-left-width: 3px; border-color: var(--ochre); }
+.sf-start__stopped .sf-button--quiet { color: var(--plate-text); border-color: var(--plate-dim); }
+.sf-start__stopped .sf-button--quiet:enabled:hover { background-color: rgba(255, 255, 255, 0.06); }
 .sf-start__stopped-text { font-size: var(--fs-21); color: var(--plate-text); margin-right: 18px; white-space: normal; }
 .sf-start__status {
     position: absolute;
