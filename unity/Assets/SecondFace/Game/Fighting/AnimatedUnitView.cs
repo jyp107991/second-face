@@ -263,16 +263,19 @@ namespace SecondFace.Game.Fighting
         }
 
         /// <summary>(S1, guards 4 and 5) Waits while the body is bound (Fighter.Bound: a root play before its cut or still applying, or held for its
-        /// end's shift) or a play waits in the funnel, before a turn or a walk takes the body; at most the funnel's bound (a failure: logged,
-        /// counted). Counted with the frames waited.</summary>
+        /// end's shift) or a play waits in the funnel, before a turn or a walk takes the body; at most the funnel's bound for each play there (a
+        /// failure: logged, counted; one bound for them all cut a row of dodges in its second, as <see cref="FallAfterChain"/>'s did). Counted
+        /// with the frames waited.</summary>
         private IEnumerator Unbound(string what, System.Func<bool> cancelled = null)
         {
             if (Fighter == null) yield break;
             var f0 = Time.frameCount; var t0 = Time.time; var why = Fighter.BoundWhy;
+            var since = t0; var begun = Fighter.Begun;
             while (Fighter.Bound || Fighter.Deferring)
             {
                 if (Body == null || (cancelled != null && cancelled())) break;
-                if (Time.time - t0 > Fighter.DeferBound)
+                if (Fighter.Begun != begun) { begun = Fighter.Begun; since = Time.time; }
+                if (Time.time - since > Fighter.DeferBound)
                 {
                     UnboundAtBound++;
                     Debug.LogWarning($"Combat view: {Unit?.C?.Id}'s {what} waited {Time.time - t0:0.0} s for its body ({Fighter.BoundWhy}; at its start {why}) and goes on at the bound (S1)");

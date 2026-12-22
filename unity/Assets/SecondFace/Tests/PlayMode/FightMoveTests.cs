@@ -906,6 +906,41 @@ namespace SecondFace.Tests
             Assert.That(bad, Is.Empty, string.Join("\n", bad));
         }
 
+        /// <summary>A walk waits for every dodge of a row before it, and goes on over none of them. (It had one bound of 4 s for the whole row, two
+        /// and a half seconds each: a man struck at three times walked off in his second dodge, his feet let go of in the middle of it.)</summary>
+        [UnityTest, Timeout(900000)]
+        public IEnumerator AWalkWaitsForEveryDodgeOfTheRowBeforeIt()
+        {
+            LogAssert.ignoreFailingMessages = true;
+            Walkabout walk = null;
+            yield return TributeFight(w => walk = w, weak: false, seed: TributeSeeds[0]);
+            var c = walk.Combat; var b = c.Battle;
+            var t0 = Time.realtimeSinceStartup;
+            while (c.Active && !c.PlayersTurn && Time.realtimeSinceStartup - t0 < 300f) yield return null;
+            Assert.That(c.PlayersTurn, Is.True, "the player's turn");
+            yield return Wait(1.5f);
+            var u = ThreeMen(c).First();
+            var v = (SecondFace.Game.Fighting.AnimatedUnitView)typeof(Combat).GetMethod("ViewOf", Np).Invoke(c, new object[] { u });
+            var f = v.Fighter; var body = v.Body;
+            while (Time.realtimeSinceStartup - t0 < 320f && (f.Bound || f.Deferring)) yield return null;
+            Assert.That(f.Bound || f.Deferring, Is.False, "at rest");
+            var atBound = SecondFace.Game.Fighting.AnimatedUnitView.UnboundAtBound; var begun = 0;
+            void Begins(SecondFace.Game.Fighting.Fighter x, string st, string clip) { if (x == f) begun++; }
+            SecondFace.Game.Fighting.Fighter.AppliedRootStarted += Begins;
+            var t = Time.time;
+            try
+            {
+                for (var k = 0; k < 3; k++) v.OnMiss(body.position + body.forward, true, b.OrderPlay(u, k == 2 ? "miss_right" : "miss_left"));
+                yield return walk.StartCoroutine((IEnumerator)typeof(SecondFace.Game.Fighting.AnimatedUnitView).GetMethod("Unbound", Np).Invoke(v, new object[] { "walk", null }));
+            }
+            finally { SecondFace.Game.Fighting.Fighter.AppliedRootStarted -= Begins; }
+            Debug.Log($"A walk waited {Time.time - t:0.0} s for {begun} dodges; {f.BoundWhy}");
+            Assert.That(begun, Is.EqualTo(3), "every dodge of the row begun before the walk");
+            Assert.That(f.Bound || f.Deferring, Is.False, "and over");
+            Assert.That(Time.time - t, Is.GreaterThan(SecondFace.Game.Fighting.Fighter.DeferBound), "a row longer than the bound of one play");
+            Assert.That(SecondFace.Game.Fighting.AnimatedUnitView.UnboundAtBound, Is.EqualTo(atBound), "no walk went on at the bound");
+        }
+
         /// <summary>One who ends his turn on a play the battle ordered is carved at the hand-over like everybody else, on the play's end, so the
         /// next one's way goes round him (two walks of a story's fights went through such a body, and stopped at its hole when the play was
         /// over). In the raiders' fight each of up to three bodies, freed as the one acting is, has a dodge ordered and is stood by the fight's own
