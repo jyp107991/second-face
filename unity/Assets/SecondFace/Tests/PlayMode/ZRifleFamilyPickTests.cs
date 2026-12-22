@@ -41,7 +41,7 @@ namespace SecondFace.Tests
         private static string F(float v) => v.ToString("0.####", CultureInfo.InvariantCulture);
         private static void Say(string s) => Debug.Log(Tag + s);
         private static string BakedPath => Path.GetFullPath(Path.Combine(Application.dataPath, "..", "Temp", "pick5_facts.json"));
-        private static readonly string Out = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "test-results", "riflepick5"));
+        private static readonly string Out = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "test-results", "riflepick6"));
         private static float HoldWeight(Fighter f) => typeof(Fighter).GetField("_holdW", BindingFlags.Instance | BindingFlags.NonPublic)?.GetValue(f) is float v ? v : float.NaN;
         private static int Frames(float s) => Mathf.Max(1, Mathf.RoundToInt(s * 60f));
 
@@ -127,7 +127,7 @@ namespace SecondFace.Tests
                 catch (System.Exception e) { end = "ERROR " + e; break; }
                 yield return now;
             }
-            _back?.Invoke(); _back = null; LongGunStance.Off = LongGunStance.AimAsClip = false;
+            _back?.Invoke(); _back = null; LongGunStance.Off = LongGunStance.NoStandOff = false;
             Time.captureDeltaTime = keep;
             Note($"{end}, {Time.realtimeSinceStartup - t0:0} s");
             // (what failed to run fails the test; what the people measured never does)
@@ -186,16 +186,16 @@ namespace SecondFace.Tests
             var ids = cat.People.Where(e => e != null && e.Prefab != null).Select(e => e.Id).OrderBy(s => s).ToArray();
             Note($"{ids.Length} people");
             for (var from = 0; from < ids.Length; from += 10)
-                foreach (var arm in new[] { "A", "B", "C", "A2" })
+                foreach (var arm in new[] { "A", "B", "D", "A2" })
                 {
                     if (Time.realtimeSinceStartup - t0 > Budget) throw new System.InvalidOperationException($"over its {Budget:0} s at person {from}, arm {arm}");
-                    // (A, A2: main as it is, every change behind the one switch; B: the family; C: the family with the aim as main has it)
-                    var family = arm is "B" or "C";
-                    LongGunStance.Off = !family; LongGunStance.AimAsClip = arm == "C";
+                    // (A, A2: main as it is, every change behind the one switch; B: the family, a walk's start and end spread over two steps; D: with it, the ready stood off the trunk)
+                    var family = arm is "B" or "D";
+                    LongGunStance.Off = !family; LongGunStance.NoStandOff = arm != "D"; LongGunStance.Ticks = LongGunStance.Calls = 0;
                     if (family) _back = SwapStates();
                     yield return Batch(arm, ids.Skip(from).Take(10).ToArray(), cat, assets, family ? ours : assets.Locomotion);
                     _back?.Invoke(); _back = null;
-                    Note($"{arm} {from}-{Mathf.Min(from + 10, ids.Length) - 1} at {Time.realtimeSinceStartup - t0:0} s, step off 1/60 by at most {_stepOff:0.0e0} s");
+                    Note($"{arm} {from}-{Mathf.Min(from + 10, ids.Length) - 1} at {Time.realtimeSinceStartup - t0:0} s, step off 1/60 by at most {_stepOff:0.0e0} s, the turn {LongGunStance.Ticks * 1e6 / System.Diagnostics.Stopwatch.Frequency / System.Math.Max(1, LongGunStance.Calls):0.00} us a person a frame ({LongGunStance.Calls})");
                     if (_stepOff > 1e-4f) throw new System.InvalidOperationException("the frames are not 1/60 s: the launch runs on the machine's clock");
                     if (arm != "A2") continue;
                     // (the harness's own gate, the coordinator's ruling on pick 4: the same setting twice gives the same numbers, to the last digit, or
@@ -344,7 +344,7 @@ namespace SecondFace.Tests
             if (f.OffError >= 0f) Put(p, state, "WG2", f.OffError * 100f);
             float Yaw(Vector3 l, Vector3 r) => Vector3.SignedAngle(Vector3.right, Vector3.ProjectOnPlane(r - l, Vector3.up), Vector3.up);
             float yp = Yaw(hL, hR), ys = Yaw(P(HumanBodyBones.LeftUpperArm), P(HumanBodyBones.RightUpperArm));
-            Put(p, state, "yP", yp); Put(p, state, "yS", ys); Put(p, state, "sY", f.StandYaw); Put(p, state, "sH", f.StandHips);
+            Put(p, state, "yP", yp); Put(p, state, "yS", ys); Put(p, state, "sY", f.StandYaw); Put(p, state, "sH", f.StandHips); Put(p, state, "sL", f.StandLate); Put(p, state, "sO", f.StandOff * 100f);
             // (the first frame of a state is timed against the last frame of the one before it: Extra runs through every recorded state)
             if (p.At != null && Time.frameCount - _lastExtra <= 1) { Put(p, state, "rP", Mathf.Abs(Mathf.DeltaAngle(p.Yp, yp)) * 60f); Put(p, state, "rS", Mathf.Abs(Mathf.DeltaAngle(p.Ys, ys)) * 60f); }
             p.Yp = yp; p.Ys = ys; p.At = state;

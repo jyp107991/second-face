@@ -23,10 +23,18 @@ namespace SecondFace.Core.Combat
         /// thighs hang from the spine (64 of the 79 bodies) the spine's bend and twist carry them; where they hang from the pelvis, hardly.</summary>
         public const double ReadyHipsOnSpine = 2.09, ReadyHipsOnPelvis = 0.43, AimHipsOnSpine = -7.54, AimHipsOnPelvis = 0.06;
 
+        /// <summary>Walking off and stopping: the hips and the trunk come round over two steps (s), while the legs go with the layer. The actor of
+        /// 100STYLE's Swat turns his hips 20-21 degrees as he starts out of the ready at 47 and 65 deg/s at most, and stops at 35; the layer's own
+        /// fade would turn ours 17.7 at 106 and 76. His stride, two steps, is 1.13 s: 24 deg/s.</summary>
+        public const double TwoSteps = 1.13;
+
         /// <summary>Off: the clips as they are (what measures a clip's own line, AimBladeTableTests, sets it for as long as it measures).</summary>
         public static bool Off;
         /// <summary>TEMP (wip/pick-rifle5, arm C): the aim left as its clip has it, the rest turned.</summary>
         public static bool AimAsClip;
+        /// <summary>TEMP (wip/pick-rifle6, arm B): the ready hold as main places it. And the turn's cost, timed.</summary>
+        public static bool NoStandOff;
+        public static long Ticks, Calls;
 
         public static bool Holds(Arms arms) => arms == Arms.Rifle && !Off;
 

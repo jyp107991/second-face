@@ -15,7 +15,7 @@ namespace SecondFace.Game.Fighting
 
         private void LateUpdate()
         {
-            if (Fighter != null && Fighter.isActiveAndEnabled) Fighter.TurnOntoTheActor();
+            if (Fighter != null && Fighter.isActiveAndEnabled) { var t = System.Diagnostics.Stopwatch.GetTimestamp(); Fighter.TurnOntoTheActor(); Core.Combat.LongGunStance.Ticks += System.Diagnostics.Stopwatch.GetTimestamp() - t; Core.Combat.LongGunStance.Calls++; }   // (TEMP, wip/pick-rifle6: its cost)
         }
     }
 }
