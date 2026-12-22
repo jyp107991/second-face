@@ -757,8 +757,16 @@ namespace SecondFace.Tests
         public IEnumerator APoseThatIsNoneIsNeitherDrawnNorSolvedFrom()
         {
             yield return Arena();
-            var refused = new List<string>();
-            void Heard(string s, string trace, LogType type) { if (s.Contains("assign attempt") || s.Contains("Assertion failed") || s.Contains("IndexOutOfRange")) refused.Add(s); }
+            // (the engine takes the bounds of the body as the Animator hands it over, before any script can put it right, and says so: that one
+            // message, in the planted frames alone. How often it does is its own affair, so it is counted here and not expected by number;
+            // every other word against the game, and this one at any other time, fails the test)
+            const string bounds = "Invalid worldAABB. Object is too large or too far away from the origin.";
+            var refused = new List<string>(); var planted = new HashSet<int>(); var said = 0; var bake = new Mesh();
+            void Heard(string s, string trace, LogType type)
+            {
+                if (type is LogType.Log or LogType.Warning) return;
+                if (s == bounds && planted.Contains(Time.frameCount)) said++; else refused.Add($"frame {Time.frameCount}: {s}");
+            }
             Application.logMessageReceived += Heard;
             var graph = PlayableGraph.Create("no pose");
             try
@@ -768,27 +776,45 @@ namespace SecondFace.Tests
                 var bones = System.Enum.GetValues(typeof(HumanBodyBones)).Cast<HumanBodyBones>().Where(b => b != HumanBodyBones.LastBone).Select(a.GetBoneTransform).Where(t => t != null).ToList();
                 var hips = a.GetBoneTransform(HumanBodyBones.Hips);
                 bool Sound() => bones.All(b => { var p = b.position; var s = p.x + p.y + p.z; return !float.IsNaN(s) && !float.IsInfinity(s); });
+                // (and the skin as those bones draw it)
+                string Skin()
+                {
+                    foreach (var r in a.GetComponentsInChildren<SkinnedMeshRenderer>())
+                    {
+                        if (r.sharedMesh == null || !r.enabled) continue;
+                        r.BakeMesh(bake, true);
+                        foreach (var v in bake.vertices) if (!(v.sqrMagnitude < 25f)) return $"{r.name} at {v}";   // (a number, and within five metres of its own place)
+                    }
+                    return null;
+                }
                 var stood = hips.localPosition; var lost = Fighter.LostPoses;
                 Assert.That(Sound(), Is.True, "the body before");
+                Assert.That(Skin(), Is.Null, "its skin before");
                 var output = AnimationPlayableOutput.Create(graph, "no pose", a);
                 output.SetAnimationStreamSource(AnimationStreamSource.PreviousInputs);
                 output.SetSourcePlayable(AnimationScriptPlayable.Create(graph, new NoPose { Hips = a.BindStreamTransform(hips) }));
-                graph.Play();
+                LogAssert.ignoreFailingMessages = true;   // (the listener judges each from here to the last planted frame)
+                graph.Play(); planted.Add(Time.frameCount);
                 for (var i = 0; i < 10 && Fighter.LostPoses < lost + 3; i++)
                 {
+                    planted.Add(Time.frameCount + 1);
                     yield return null;   // (between frames: the bones as the last one drew them)
                     Assert.That(Sound(), Is.True, $"drawn at no number, {Fighter.LostPoses - lost} such pose(s) in");
+                    Assert.That(Skin(), Is.Null, $"its skin drawn from no number, {Fighter.LostPoses - lost} such pose(s) in");
                 }
                 Assert.That(Fighter.LostPoses, Is.GreaterThanOrEqualTo(lost + 3), "the set-up: the Animator's output at no number");
                 graph.Stop();
                 yield return null; yield return null;
+                LogAssert.ignoreFailingMessages = false;
+                Debug.Log($"Lost poses: {Fighter.LostPoses - lost} planted over {planted.Count} frames, the engine's word on the bounds {said} time(s)");
                 var after = Fighter.LostPoses;
                 for (var i = 0; i < 30; i++) { yield return null; Assert.That(Sound(), Is.True, "after it"); }
+                Assert.That(Skin(), Is.Null, "its skin after it");
                 Assert.That(Fighter.LostPoses, Is.EqualTo(after), "its own pose again");
                 Assert.That((hips.localPosition - stood).magnitude, Is.LessThan(0.08f), "the hips where they stood");
                 Assert.That(refused, Is.Empty, string.Join("\n", refused.Distinct()));
             }
-            finally { Application.logMessageReceived -= Heard; if (graph.IsValid()) graph.Destroy(); }
+            finally { LogAssert.ignoreFailingMessages = false; Application.logMessageReceived -= Heard; if (graph.IsValid()) graph.Destroy(); Object.Destroy(bake); }
         }
 
         /// <summary>A fight takes a body in the moment it has stopped dead from a walk: its gait still easing out, its cadence 0 (Pace.Set), the
