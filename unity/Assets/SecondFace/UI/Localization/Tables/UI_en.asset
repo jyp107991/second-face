@@ -1340,8 +1340,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 50241160462367
-    m_Localized: Difficulty changes only how well enemies aim and how hard they hit.
-      What you find, what you can afford and what a check asks of you stay the same.
+    m_Localized: "Difficulty changes how well enemies aim, how hard they hit, how cleverly they fight and how much of what they mean to do you are shown. What you find, what you can afford and what a check asks of you stay the same."
     m_Metadata:
       m_Items: []
   - m_Id: 50241160462368
