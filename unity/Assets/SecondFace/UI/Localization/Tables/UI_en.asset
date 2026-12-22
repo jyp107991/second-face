@@ -4112,6 +4112,22 @@ MonoBehaviour:
     m_Localized: "left"
     m_Metadata:
       m_Items: []
+  - m_Id: 6961751300358528
+    m_Localized: "{0} \u00b7 {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358529
+    m_Localized: "Tap for more"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358530
+    m_Localized: "{0} has nothing to say to you."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358531
+    m_Localized: "Some doors are easier after dark. Camp, or a bed, passes the hours."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

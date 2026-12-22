@@ -28,6 +28,34 @@ namespace SecondFace.Tests
         };
 
         [Test]
+        public void TheHudTracksAQuestThatAsksForSomething()
+        {
+            var g = States.NewGame("shale", 0, 0);
+            var defs = Defs();
+            foreach (var o in defs["q_water"].Stages["s1"].Objectives) o.Done = JObject.Parse(@"{ ""flag"": ""weighed"" }");
+            defs["q_story"] = Q(@"{ ""id"": ""q_story"", ""title"": ""The road"", ""critical"": true, ""start"": ""s1"", ""stages"": { ""s1"": { ""journal"": ""On."", ""objectives"": [ { ""id"": ""go"", ""text"": ""Walk to the overpass"", ""done"": { ""flag"": ""gone"" }, ""at"": { ""map"": ""overpass"" } }, { ""id"": ""may"", ""text"": ""Take water"", ""done"": { ""flag"": ""wet"" }, ""optional"": true } ] } } }");
+            var q = new QuestEngine(defs, g);
+            q.QuestStart("q_story");
+            g.Minutes += 60;
+            q.QuestStart("q_water");
+            g.Minutes += 60;
+            q.QuestStart("q_debt");
+            Assert.That(Notebook.Tracked(g), Is.EqualTo("q_debt"));
+            Assert.That(Notebook.Tracked(g, defs), Is.EqualTo("q_story"), "the story's own first, not the newest with nothing to do");
+            var page = Notebook.Quests(g, defs).Find(e => e.Id == "q_story");
+            Assert.That(Notebook.Next(page).Text, Is.EqualTo("Walk to the overpass"));
+            Assert.That(Notebook.Next(page).At.Map, Is.EqualTo("overpass"), "and where it is");
+            g.SetFlag("gone", true);
+            q.Update();
+            Assert.That(Notebook.Tracked(g, defs), Is.EqualTo("q_water"), "what another needs comes before what the story only allows");
+            page = Notebook.Quests(g, defs).Find(e => e.Id == "q_story");
+            Assert.That(Notebook.Next(page).Text, Is.EqualTo("Take water"), "with nothing needed left, what may be done");
+            Notebook.Pin(g, "q_debt");
+            Assert.That(Notebook.Tracked(g, defs), Is.EqualTo("q_debt"), "the player's own choice stands");
+            Assert.That(Notebook.Next(Notebook.Quests(g, defs).Find(e => e.Id == "q_debt")), Is.Null, "nothing to tick off: its title alone");
+        }
+
+        [Test]
         public void QuestsOpenFirstPinnedOnTop()
         {
             var g = States.NewGame("shale", 0, 0);

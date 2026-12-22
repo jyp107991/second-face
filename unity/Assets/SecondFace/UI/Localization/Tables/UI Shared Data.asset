@@ -4095,6 +4095,22 @@ MonoBehaviour:
     m_Key: notebook.left
     m_Metadata:
       m_Items: []
+  - m_Id: 6961751300358528
+    m_Key: hud.quest_where
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358529
+    m_Key: hud.place_more
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358530
+    m_Key: people.no_words
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358531
+    m_Key: tip.night
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

@@ -4,6 +4,13 @@ using Newtonsoft.Json.Linq;
 
 namespace SecondFace.Core.Quest
 {
+    /// <summary>Where an objective is met: a map, and the person there when its words name one.</summary>
+    public sealed class ObjectivePlace
+    {
+        [JsonProperty("map")] public string Map;
+        [JsonProperty("npc")] public string Npc;
+    }
+
     public sealed class ObjectiveDef
     {
         [JsonProperty("id")] public string Id;
@@ -11,6 +18,8 @@ namespace SecondFace.Core.Quest
         [JsonProperty("done")] public JObject Done;
         [JsonProperty("optional")] public bool? Optional;
         [JsonProperty("hidden")] public bool? Hidden;
+        /// <summary>Where it is met, for the compass and the map (null: that is the player's to find out).</summary>
+        [JsonProperty("at")] public ObjectivePlace At;
     }
 
     public sealed class Transition { [JsonProperty("if")] public JObject If; [JsonProperty("stage")] public string Stage; }

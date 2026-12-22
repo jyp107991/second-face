@@ -131,6 +131,13 @@ namespace SecondFace.Game
             Walkabout.SetDown += SetDown;
             Walkabout.Said += line => _hud?.Note(line);
             Walkabout.Told += (line, ms) => _hud?.Note(line, ms);
+            Walkabout.Described += text =>
+            {
+                if (text == null) { _early.Clear(); _hud?.Place.Clear(); }
+                else if (_hud != null) _hud.Place.Tell(text);
+                else _early.Add(text);   // (said as the walk began, before there was a HUD to say it on)
+            };
+            Walkabout.Spoke += (head, line) => _hud?.Bark.Say(head, line);
             Walkabout.Learnt += (xp, level) => { if (level > 0) _hud?.Note(Strings.Get("hud.level", xp, level), 6000); else _hud?.Note(Strings.Get("hud.xp", xp)); _hudNext = 0f; };
             // a fight lost: the game ends; the title offers the last save (the autosave is not overwritten by the defeat)
             Walkabout.Defeated += () => { Walkabout?.End(); OpenTitle(); };
@@ -490,11 +497,16 @@ namespace SecondFace.Game
                 _hud.Actions(OpenNotebook, () => OpenMap(), () => OpenPack(), () => Walkabout.OpenCamp(), () => Walkabout.ToggleSneak());
                 _hud.Menu(() => OpenPause());
                 _hud.MemberTapped += who => OpenCharacter(who);
-                _hud.ObjectiveTapped += () => OpenNotebook(SecondFace.Core.World.Notebook.Tracked(Walkabout.Game));
+                _hud.ObjectiveTapped += () => OpenNotebook(SecondFace.Core.World.Notebook.Tracked(Walkabout.Game, Registry.Quests));
                 UI.StackChanged += () => _hudNext = 0f;   // a quest tracked in the notebook, or one a conversation began, shows at once
+                foreach (var text in _early) _hud.Place.Tell(text);
+                _early.Clear();
                 _hudState = new HudState { Place = "", Party = { new HudMember { Name = Strings.Get("hud.you"), Hp = 1, MaxHp = 1, Leader = true } } };
             }
             TickTips();
+            var walk = UI.Top == null && !Walkabout.Busy && Time.timeScale > 0f;
+            _hud.Place.Tick(Time.unscaledDeltaTime, walk && (_tip == null || _tip.Showing == null));
+            _hud.Bark.Tick(Time.unscaledDeltaTime, Stage.Camera, walk);
             _hud.Root.style.display = Tour != null ? UnityEngine.UIElements.DisplayStyle.None : UnityEngine.UIElements.DisplayStyle.Flex;
             var cam = Stage.Camera;
             if (cam != null)
@@ -517,16 +529,21 @@ namespace SecondFace.Game
             var me = Walkabout.Walker.gameObject;
             if (_hudFace != me && _hudState.Party.Count > 0) { _hudFace = me; _hudState.Party[0].Portrait = SecondFace.Game.People.Portraits.Of(me); }
             Members(g);
-            var tracked = SecondFace.Core.World.Notebook.Tracked(g);
+            var tracked = SecondFace.Core.World.Notebook.Tracked(g, Registry.Quests);
             var page = tracked == null ? null : SecondFace.Core.World.Notebook.Quests(g, Registry.Quests).Find(e => e.Id == tracked);
             _hudState.Quest = page?.Title;
-            _hudState.Objective = page?.Items.Find(i => !i.Done && !i.Optional)?.Text;
+            var next = SecondFace.Core.World.Notebook.Next(page);
+            _hudState.Objective = next?.Text;
+            var aim = Wayfinder.Place(Walkabout, next?.At);
+            _hudState.Where = aim == null || aim == g.LocationId ? null : PlaceName(aim);
+            _hudState.Bearing = Wayfinder.Bearing(Walkabout, next?.At);
             _hudState.Clock = $"{(int)(minutes % 1440 / 60):00}:{(int)(minutes % 60):00}";
             _hud.Show(_hudState);
         }
 
         // ---- the one-time tips (P12, Core Tips) ----------------------------------------------------------------------
 
+        private readonly System.Collections.Generic.List<string> _early = new();
         private TipCard _tip;
         private float _tipNext;
         private double _walked, _turned;
@@ -560,7 +577,7 @@ namespace SecondFace.Game
             var facts = new SecondFace.Core.World.TipFacts
             {
                 Game = Walkabout.Game, Walked = _walked, Turned = _turned, Sneaking = Walkabout.Walker.Sneaking,
-                Free = !open && !fight && !Walkabout.Busy,
+                Free = !open && !fight && !Walkabout.Busy && _hud.Place.Showing == null,
                 Check = talk != null && talk.Checks,
                 Turn = fight && !open && Walkabout.Combat.PlayersTurn,
             };
@@ -571,7 +588,7 @@ namespace SecondFace.Game
             if (told.Count != had) Session.Change(s => s.TipsTold = new System.Collections.Generic.List<string>(told));
             if (id == null) return;
             if (_tip == null) { _tip = new TipCard(UI); _tip.Gone += () => _tipNext = Time.unscaledTime + SecondFace.Core.World.Tips.Gap; }
-            _tip.Show(id, talk != null);
+            _tip.Show(id, talk != null, fight);
         }
 
         /// <summary>The party strip: the player, then each companion travelling with them (their portrait once their body
@@ -669,6 +686,7 @@ namespace SecondFace.Game
                 Layout = layout,
                 Known = known,
                 Here = here,
+                Aim = Wayfinder.Place(Walkabout, SecondFace.Core.World.Notebook.Next(SecondFace.Core.World.Notebook.Quests(g, Registry.Quests).Find(e => e.Id == SecondFace.Core.World.Notebook.Tracked(g, Registry.Quests)))?.At),
                 Player = new Vector2(at.x, at.z),
                 Heading = Mathf.Atan2(face.x, face.z) * Mathf.Rad2Deg,
                 Plan = to => Journey.Plan(g, Registry.WorldMap, layout, from, to, hour),

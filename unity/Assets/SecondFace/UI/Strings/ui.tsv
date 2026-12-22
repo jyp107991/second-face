@@ -102,6 +102,8 @@ hud.map	Map
 hud.pack	Pack
 hud.you	You
 hud.quiet	Nothing pressing. Walk, ask, look.
+hud.quest_where	{0} · {1}
+hud.place_more	Tap for more
 hud.when	Day {0} · {1}
 verb.talk	Talk
 verb.look	Look
@@ -127,6 +129,7 @@ loot.locked	Locked. Your Security, {0}%, is not enough: it needs {1}%.
 loot.picked	Lock picked. +{0} XP
 loot.cannot_reach	You cannot get to it from here.
 people.someone	Someone from the town
+people.no_words	{0} has nothing to say to you.
 compass.n	N
 compass.e	E
 compass.s	S
@@ -898,6 +901,7 @@ tip.level	The mark on your portrait means there is something to choose. Tap it.
 tip.sneak	Sneaking is slow and quiet. The eye fills as someone notices you.
 tip.companion	Tap a portrait to see how someone is and what they can do.
 tip.chrome	Chrome needs looking after. Carry the supplies it uses, or it wears out and stops working.
+tip.night	Some doors are easier after dark. Camp, or a bed, passes the hours.
 tip.fight_points	Everything costs action points. Tap the ground to see a walk and its cost, then tap where it ends to go.
 tip.fight_target	Tap someone to see what you can do to them, and your chances.
 tip.fight_cover	Standing behind something makes you harder to hit. It protects you only from that side.
