@@ -3276,10 +3276,6 @@ MonoBehaviour:
     m_Localized: "Go through"
     m_Metadata:
       m_Items: []
-  - m_Id: 6961751300358319
-    m_Localized: "It is shut."
-    m_Metadata:
-      m_Items: []
   - m_Id: 6961751300358320
     m_Localized: "Read"
     m_Metadata:
@@ -4178,6 +4174,38 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 6961751300358544
     m_Localized: "How hard a fight is"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358545
+    m_Localized: "The door is shut fast, and nothing on this side will move it."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358546
+    m_Localized: "The hatch is dogged shut. It will not lift."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358547
+    m_Localized: "The gate is barred. It opens for people it has been told about."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358548
+    m_Localized: "The way down is blocked. Nobody goes through it as it stands."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358549
+    m_Localized: "The stair is closed off at its foot."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358550
+    m_Localized: "The road is closed to you for now."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358551
+    m_Localized: "Hold to leave a mark; tap it to take it up."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358552
+    m_Localized: "Marked. It is on the compass and the map."
     m_Metadata:
       m_Items: []
   references:
