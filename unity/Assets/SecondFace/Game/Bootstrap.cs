@@ -60,6 +60,7 @@ namespace SecondFace.Game
             QualityService.InSoftware();
             if (Application.isMobilePlatform) QualityService.Create(transform);   // (as the phone carries it; the settings' choice once they are read)
             if (QualityService.Instance != null) QualityService.Instance.Apply(null);
+            if (Application.isMobilePlatform) Warm.Create(transform);
             Screen.sleepTimeout = SleepTimeout.NeverSleep;
             Screen.fullScreen = true;
             Screen.autorotateToPortrait = false;
