@@ -179,6 +179,8 @@ namespace SecondFace.Tests
             Assert.That(order, Is.Not.Null, "the turn order is up");
             var units = order.Children().Count(c => c.resolvedStyle.display == DisplayStyle.Flex);
             Assert.That(units, Is.GreaterThanOrEqualTo(3), "the turn order holds the player and the riders");
+            foreach (var p in walk.People.StandingPeople.Where(p => p.Held && p.Def != null))
+                Assert.That(p.gameObject.activeInHierarchy && !p.Inside, Is.True, $"{p.Def.Id} is in the fight, out of doors");
             var bars = ui.Root.Q("combat-bars").Children().Count(c => c.resolvedStyle.display == DisplayStyle.Flex);
             Assert.That(bars, Is.GreaterThanOrEqualTo(1), "health over the heads of those in view (the camera follows one rider)");
             Assert.That(ui.Root.Q<Button>("combat-end_turn"), Is.Not.Null, "the end-turn button");
