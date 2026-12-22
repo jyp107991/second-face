@@ -415,7 +415,7 @@ export const d_md_tull: DialogueDef = {
 
 export const d_md_hast: DialogueDef = {
   id: 'd_md_hast', owner: 'npc_md_14', start: [{ node: 'intro' }],
-  nodes: { intro: { text: '"Licensed. It says so on the door." A tall doctor with a careful pen. "Every patient is a line in the file, so I write carefully. What do you need?"', again: 'Dr Hast uncaps the careful pen. "Another line in the file. What is it?"', options: [{ text: 'Patch me up.', effects: [{ event: 'heal' }], exit: true, repeat: true }, { text: 'What have you got?', effects: [{ event: 'barter' }], exit: true, repeat: true }, { id: 'hast.certify', text: 'There\'s a woman in the Spire the record says drowned in R12. Will you certify that she\'s alive?', if: { all: [{ knows: 'ca_comfort_met' }, { not: { item: 'k_ca_certificate' } }, { not: { flag: 'ca_squatter' } }] }, next: 'certify' }, bye] },
+  nodes: { intro: { text: '"Licensed. It says so on the door." A tall doctor with ink down the side of a careful hand. "Every patient is a line in the file, so I write carefully. What do you need?"', again: 'Dr Hast uncaps the careful pen. "Another line in the file. What is it?"', options: [{ text: 'Patch me up.', effects: [{ event: 'heal' }], exit: true, repeat: true }, { text: 'What have you got?', effects: [{ event: 'barter' }], exit: true, repeat: true }, { id: 'hast.certify', text: 'There\'s a woman in the Spire the record says drowned in R12. Will you certify that she\'s alive?', if: { all: [{ knows: 'ca_comfort_met' }, { not: { item: 'k_ca_certificate' } }, { not: { flag: 'ca_squatter' } }] }, next: 'certify' }, bye] },
     certify: {
       text: '"I certify what I examine." She caps the careful pen. "Up the close, behind the court? A visit above the Precinct line is twenty-five; it is a long way up and I am licensed, which costs." She considers you. "And I will write what I find, whatever the record says. That is the only thing the licence is for."',
       again: '"Twenty-five for the visit," Dr Hast says, "and I write what I find."',
@@ -449,7 +449,7 @@ export const d_md_quint: DialogueDef = {
 export const d_md_tess: DialogueDef = {
   id: 'd_md_tess', owner: 'npc_md_17', start: [{ node: 'intro' }],
   nodes: {
-    intro: { text: 'A woman in the line with a boy asleep against her leg. "Third day. They said Tuesday." She looks at the lens. "My face isn\'t on their machine. His is; he was born inside, before the eviction. They\'ll let him in and not me, and he\'s six."', again: [{ if: { seen: 'tess.coin' }, text: 'She shifts so you can see the boy\'s shoe, and the shape of the coin in it. "Tuesday," she says.' }, { text: '"Still Tuesday," she says. The boy sleeps on against her leg.' }], effects: [{ learn: 'tess_seen' }], options: [{ id: 'tess.coin', text: '(Give her ten Tolls for the line.)', if: { all: [{ item: 'tolls', count: 10 }, { not: { seen: 'tess.coin' } }] }, effects: [{ take: 'tolls', count: 10 }, { trust: { npc: 'npc_md_17', by: 20 } }, { rep: { faction: 'wardens', respect: -1 } }], next: 'coin' }, bye] },
+    intro: { text: 'A woman in the line, and a boy asleep behind the sandbags with her coat over him. "Third day. They said Tuesday." She looks at the lens. "My face isn\'t on their machine. His is; he was born inside, before the eviction. They\'ll let him in and not me, and he\'s six."', again: [{ if: { seen: 'tess.coin' }, text: 'She tips her head at the sandbags, where the boy is, and his shoe, and the coin in it. "Tuesday," she says.' }, { text: '"Still Tuesday," she says. The boy sleeps on behind the sandbags.' }], effects: [{ learn: 'tess_seen' }], options: [{ id: 'tess.coin', text: '(Give her ten Tolls for the line.)', if: { all: [{ item: 'tolls', count: 10 }, { not: { seen: 'tess.coin' } }] }, effects: [{ take: 'tolls', count: 10 }, { trust: { npc: 'npc_md_17', by: 20 } }, { rep: { faction: 'wardens', respect: -1 } }], next: 'coin' }, bye] },
     coin: { text: 'She does not thank you; she puts it in the boy\'s shoe, which is where the Ring keeps things. "Tuesday," she says.', options: [bye] },
   },
 };
@@ -598,10 +598,10 @@ export const d_md_nine: DialogueDef = {
     // ---- camp: the arc's four conversations, the deed, a pool of lighter talk, and Brother Ash across the fire
     camp: {
       text: [
-        { if: { flag: 'nine_deed', eq: 'self' }, text: '"Fire. Unlicensed. I have noted it, on my own account." It sits, which it still does badly, with the other ledger on its knee.' },
-        { text: '"Fire. Unlicensed. I have noted it." It sits anyway, which it does badly.' },
+        { if: { flag: 'nine_deed', eq: 'self' }, text: '"Fire. Unlicensed. I have noted it, on my own account." It stands at it as it would at a counter, with the other ledger buckled at its side.' },
+        { text: '"Fire. Unlicensed. I have noted it." It stands at it anyway, as it would at a counter.' },
       ],
-      again: 'It sits by the unlicensed fire, still badly, with the other ledger on its knee.',
+      again: 'It stands by the unlicensed fire as it would at a counter, with the other ledger buckled at its side.',
       options: [
         { id: 'nine.s1', text: 'The other ledger. What was the first thing you wrote in it?', if: S1, next: 's1' },
         { id: 'nine.s2', text: 'You said you would like a deed.', if: S2, next: 's2' },
@@ -688,7 +688,7 @@ export const d_md_nine: DialogueDef = {
 
     // stage 3: the keeper's line (warm at 20+; below that it fills the line itself)
     s3: {
-      text: '"The deed." It holds it the way it holds the ledger, open on its knee. "There was a last line on my entry. You read it." The lens clicks. "The register shows the reader what it shows. Your face showed me the rest." A click, harder than its clicks. "Disposal. Next year."',
+      text: '"The deed." It holds it the way it holds the ledger, flat, at the height of a counter. "There was a last line on my entry. You read it." The lens clicks. "The register shows the reader what it shows. Your face showed me the rest." A click, harder than its clicks. "Disposal. Next year."',
       again: '"Next year," it says again, as if testing whether the words have worn.',
       options: [
         { id: 'nine.s3.true', text: 'Disposal. R31. It was the last line.', effects: [NA(5)], next: 's3_true' },
@@ -759,7 +759,7 @@ export const d_md_nine: DialogueDef = {
         { text: '(Nod.)', if: { not: { flag: 'nine_deed', eq: 'city' } }, effects: [NA(5), { set: 'nine_stance', value: 'conscience' }, { decision: { id: 'nine_stance', text: 'Assessor Nine will answer the city\'s call, and read its orders aloud before it carries them out. It chose that itself.' } }], exit: true },
       ],
     },
-    s4_conscience: { text: '"Aloud." It tries the word the way Lowe tries a word. "The record dislikes things read aloud. It will have to get used to it." The lens clicks. "I have started another ledger. It is empty. It is for what I say when the order is wrong."', again: 'The new ledger lies on its knee, empty.', options: [{ text: 'Rest.', exit: true }] },
+    s4_conscience: { text: '"Aloud." It tries the word the way Lowe tries a word. "The record dislikes things read aloud. It will have to get used to it." The lens clicks. "I have started another ledger. It is empty. It is for what I say when the order is wrong."', again: 'The new ledger is open in front of it, empty.', options: [{ text: 'Rest.', exit: true }] },
     s4_deputy: { text: '"From inside." The lens clicks. "The record suggests that is where I have always been. I will make it lawful, line by line, and I will log the lines I cannot." It closes the other ledger and does not open it again tonight.', again: 'The other ledger stays shut.', options: [{ text: 'Rest.', exit: true }] },
     s4_cold: {
       text: '"I will answer." It does not look up from the city\'s ledger. "You need not ask what I will do. I will do what is lawful."',
@@ -804,13 +804,13 @@ export const d_md_nine: DialogueDef = {
         { id: 'nine.ash.sleep', text: 'Both of you. Sleep.', next: 'ash_sleep' },
       ],
     },
-    ash_count: { speaker: ASH, text: '"Somebody always counts them." Ash looks at the fire a long while. "Never the ones that did it." He gets up and sits again with his back to the light, and the pen stops for a time, and starts again.', again: 'Ash sits with his back to the light.', options: [{ text: 'Rest.', exit: true }] },
+    ash_count: { speaker: ASH, text: '"Somebody always counts them." Ash looks at the fire a long while. "Never the ones that did it." He moves so that his back is to the light, and the pen stops for a time, and starts again.', again: 'Ash has his back to the light.', options: [{ text: 'Rest.', exit: true }] },
     ash_forgive: { text: '"Forgiven by whom?" Nine asks. "The record suggests the forgiver should be named." Nobody names anyone. Ash nods to you, once, and the lens does not turn from him for the rest of the night.', again: 'The lens has not turned from Ash.', options: [{ text: 'Rest.', exit: true }] },
     ash_sleep: { speaker: 'narrator', text: 'Neither of them does. But the pen goes quieter, and after a while Ash stops watching it.', again: 'The pen, quieter.', options: [{ text: 'Rest.', exit: true }] },
 
     // leaving (approval −15 or lower), and asking it back at its desk
     leaving: {
-      text: '"I have filed a notice." It stands, which is a sound like a filing cabinet, and holds out a sheet: WITHDRAWAL OF ASSISTANCE — UNIT 9 — GROUNDS ATTACHED. The grounds run to a second page, each a thing you did and the hour you did it. "The record suggests I am of no further use to you, and you of none to me. I will be at my desk. The drains will need assessing; they always do."',
+      text: '"I have filed a notice." It turns to you, which is a sound like a filing cabinet, and holds out a sheet: WITHDRAWAL OF ASSISTANCE — UNIT 9 — GROUNDS ATTACHED. The grounds run to a second page, each a thing you did and the hour you did it. "The record suggests I am of no further use to you, and you of none to me. I will be at my desk. The drains will need assessing; they always do."',
       again: 'The notice, held out. It does not take it back.',
       effects: [{ leave: 'npc_md_nine' }, { set: 'nine_left' }, { decision: { id: 'nine_left', text: 'Assessor Nine withdrew its assistance, with the grounds attached, and went back to its desk.' } }],
       options: [{ text: '(Take the notice.)', exit: true }],

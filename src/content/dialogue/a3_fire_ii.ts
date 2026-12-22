@@ -482,7 +482,7 @@ const nineMeans: Record<Src, string> = {
   charge: '"The powder in your pack, which I have noted."',
   bram: '"The trunk the Cistern man described: couriers and one power cable. It is in the drawings. Nobody reads the drawings."',
 };
-const NINE_SITS = 'It sits, which it still does badly, with the other ledger on its knee.';
+const NINE_SITS = 'It stands at it as it would at a counter, with the other ledger buckled at its side.';
 const LOG_KEPT: Cond = ALL(F('nine_log_kept'), NOT(F('nine_log_given')));
 
 function nineNodes(kit: FireKit): Record<string, NodeDef> {

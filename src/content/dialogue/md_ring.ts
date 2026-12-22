@@ -208,7 +208,7 @@ export const d_dr_slate: DialogueDef = {
   start: [{ if: { flag: 'dr_slate_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A woman in a booth of sheet metal with a slate, a tin box, and a flag rolled on its pole across her knees, and a face the weather has been working on for fifty years. "Dorota. I drop the flag." She looks at your hands, not your face. "Twenty to run, at dusk. Bring a buggy or hire Emil\'s Mule. No guns on the grid. Jump my flag and you don\'t run here again." She turns the slate round so you can read it. "That\'s the whole of it."',
+      text: 'A woman in a booth of sheet metal with a slate, a tin box, and a flag rolled on its pole in the corner, and a face the weather has been working on for fifty years. "Dorota. I drop the flag." She looks at your hands, not your face. "Twenty to run, at dusk. Bring a buggy or hire Emil\'s Mule. No guns on the grid. Jump my flag and you don\'t run here again." She turns the slate round so you can read it. "That\'s the whole of it."',
       again: [{ if: FINAL_OPEN, text: '"The final\'s on the slate," Dorota says. "It waits for the Mule. Nobody else is in a hurry."' }, { text: '"Dusk," Dorota says, before you ask.' }],
       effects: [{ set: 'dr_slate_met' }, { learn: 'dr_rules_heard' }, { quest: 'q_dr_clover', start: true }],
       interject: [{ companion: ODILE, text: '"A book," Odile says, very quietly, while the woman turns the slate. "Somebody keeps a book on this, and it is not her." Dorota hears it, as she was meant to. "No," she says. "It isn\'t."', effects: [{ learn: 'dr_book_heard' }] }],
@@ -227,7 +227,7 @@ export const d_dr_slate: DialogueDef = {
     },
     again: {
       text: [{ if: FINAL_OPEN, text: '"The final\'s on the slate," Dorota says. "It waits for the Mule. Nobody else is in a hurry."' }, { text: '"Dusk," Dorota says, before you ask.' }],
-      again: 'Dorota rolls the flag a turn tighter on its pole and waits.',
+      again: 'Dorota looks at the flag in its corner, and waits.',
       options: [
         { id: 'dr.why.again', text: 'Why races?', if: { not: { seen: 'dr.why' } }, next: 'why' },
         { id: 'dr.clean.again', text: 'You keep them clean?', if: { all: [{ knows: 'dr_race_law' }, { not: { seen: 'dr.clean' } }] }, next: 'clean' },
@@ -350,7 +350,7 @@ export const d_dr_slate: DialogueDef = {
     f_won: {
       text: [
         { if: { flag: 'dr_bello', eq: 'crippled' }, text: 'Dorota pays it out of the Crown\'s purse, two hundred, and then, from inside her coat, the card in its envelope with the Crown\'s grey ribbon, and puts it in your hand without looking at it. She is looking at the infield, where they have got the Heron off its roof, and off the woman under it.' },
-        { text: 'Dorota pays it out of the Crown\'s purse, two hundred, and then, from inside her coat, the card in its envelope with the Crown\'s grey ribbon, and puts it in your hand and closes your fingers on it with her own. "Write in it," she says, "or don\'t. It\'s yours." Across the pits Bello is sitting on the Heron\'s bonnet with her helmet in her lap, looking at the envelope and not at you.' },
+        { text: 'Dorota pays it out of the Crown\'s purse, two hundred, and then, from inside her coat, the card in its envelope with the Crown\'s grey ribbon, and puts it in your hand and closes your fingers on it with her own. "Write in it," she says, "or don\'t. It\'s yours." Across the pits Bello has hung her helmet on the Heron\'s roll bar, and is looking at the envelope and not at you.' },
       ],
       again: '"It\'s yours," Dorota says.',
       effects: [{ give: 'tolls', count: 200 }, { give: 'k_dr_card' }, { set: 'dr_final', value: 'won' }, { set: 'dr_hired', value: false }, { inc: 'dr_heats' }, { xp: 150 }, { decision: { id: 'dr_final', text: 'I won the final at Clover, and the Crown\'s blank citizen card with it.' } }, { news: { tag: 'dr_final_won', text: 'a stranger in Emil\'s Mule won the final at Clover, and the Crown\'s card with it', valence: 2, size: 5, at: 'meridian' } }],
@@ -392,10 +392,10 @@ export const d_dr_bello: DialogueDef = {
   nodes: {
     intro: {
       text: [
-        { if: { flag: 'dr_heats', gte: 1 }, text: '"The Mule." A woman under the grey-white buggy slides out on a board and sits up, black to the wrists. "You drove it like you meant it to finish. Nobody means the Mule to finish." She wipes a hand on her jacket, which does nothing. "Bello. That\'s the Heron. Don\'t lean on her."' },
-        { text: 'A woman under a grey-white buggy slides out on a board and sits up, black to the wrists, and looks at you the way drivers look at a road. "Not racing?" She wipes a hand on her jacket, which does nothing. "Bello. That\'s the Heron. Don\'t lean on her."' },
+        { if: { flag: 'dr_heats', gte: 1 }, text: '"The Mule." A woman by the grey-white buggy looks you over, black to the wrists. "You drove it like you meant it to finish. Nobody means the Mule to finish." She wipes a hand on her jacket, which does nothing. "Bello. That\'s the Heron. Don\'t lean on her."' },
+        { text: 'A woman by a grey-white buggy, black to the wrists, looks at you the way drivers look at a road. "Not racing?" She wipes a hand on her jacket, which does nothing. "Bello. That\'s the Heron. Don\'t lean on her."' },
       ],
-      again: [{ if: { flag: 'dr_card', eq: 'sold' }, text: '"The Coat\'s got it back," she says to the engine, not to you. "He\'ll sell it upstairs to somebody\'s cook."' }, { if: { flag: 'dr_card', eq: 'kept' }, text: 'She doesn\'t come out from under the Heron.' }, { text: 'She slides out from under the Heron on her board. "Mule."' }],
+      again: [{ if: { flag: 'dr_card', eq: 'sold' }, text: '"The Coat\'s got it back," she says to the engine, not to you. "He\'ll sell it upstairs to somebody\'s cook."' }, { if: { flag: 'dr_card', eq: 'kept' }, text: 'She doesn\'t turn round from the Heron.' }, { text: 'She looks round from the Heron. "Mule."' }],
       effects: [{ set: 'dr_bello_met' }, { learn: 'dr_bello_seen' }],
       interject: [{ companion: WREN, text: '"You lean before the bend," Wren says, "not in it." Bello looks at her properly. "Who taught you that?" "A boy called Brindle, on a buggy with a dog burned into the seat." Bello almost smiles. "Petrov\'s seat, in Bridgeward. I\'ve sat in it."', effects: [{ learn: 'dr_bello_lean' }] }],
       options: [
@@ -408,8 +408,8 @@ export const d_dr_bello: DialogueDef = {
       ],
     },
     again: {
-      text: [{ if: { flag: 'dr_card', eq: 'sold' }, text: '"The Coat\'s got it back," she says to the engine, not to you. "He\'ll sell it upstairs to somebody\'s cook."' }, { if: { flag: 'dr_card', eq: 'kept' }, text: 'She doesn\'t come out from under the Heron.' }, { text: 'She slides out from under the Heron on her board. "Mule."' }],
-      again: 'Bello, under the Heron, a spanner going.',
+      text: [{ if: { flag: 'dr_card', eq: 'sold' }, text: '"The Coat\'s got it back," she says to the engine, not to you. "He\'ll sell it upstairs to somebody\'s cook."' }, { if: { flag: 'dr_card', eq: 'kept' }, text: 'She doesn\'t turn round from the Heron.' }, { text: 'She looks round from the Heron. "Mule."' }],
+      again: 'Bello, by the Heron, black to the wrists.',
       options: [
         { id: 'bello.why.again', text: 'What are you racing for?', if: { not: { seen: 'bello.why' } }, next: 'why' },
         { id: 'bello.heron.again', text: 'The Heron.', if: { not: { seen: 'bello.heron' } }, next: 'heron' },
@@ -449,12 +449,12 @@ export const d_dr_bello: DialogueDef = {
         { id: 'told.mend', text: 'Mend it. Then win.', next: 'told_mend' },
       ],
     },
-    told_coat: { text: '"Dorota." She gives you the length of line back. "You take it. She\'ll believe it more from somebody who didn\'t need it." She goes back under the Heron with a new length of line and does not come out again.', again: 'Bello, under the Heron, a new line going in.', options: [bye] },
-    told_mend: { text: '"Both." A new length of line from Emil\'s box, and her hands steady again by the time it\'s in. "Win, I mean. You\'ll have to beat me for it now." She almost smiles. "Keep that. Somebody should see it."', again: 'Bello, under the Heron, a new line going in.', options: [bye] },
+    told_coat: { text: '"Dorota." She gives you the length of line back. "You take it. She\'ll believe it more from somebody who didn\'t need it." She goes back under the Heron with a new length of line and does not come out again.', again: 'Bello, by the Heron, a new line going in.', options: [bye] },
+    told_mend: { text: '"Both." A new length of line from Emil\'s box, and her hands steady again by the time it\'s in. "Win, I mean. You\'ll have to beat me for it now." She almost smiles. "Keep that. Somebody should see it."', again: 'Bello, by the Heron, a new line going in.', options: [bye] },
     after_final: {
       text: [
         { if: { all: [{ flag: 'dr_final', eq: 'won' }, { flag: 'dr_bello_court' }] }, text: '"You took it." She has her jacket on and her helmet hung on the Heron\'s roll bar. "Good. Keep the card. Give it to somebody the Court can\'t help; there are plenty of those in the line." She puts a bent nail on a wire in your hand: the Heron\'s key. "I\'m going to the rail. She\'s yours. Lean before the bend."' },
-        { if: { flag: 'dr_final', eq: 'won' }, text: '"First." She says it like a verdict, sitting on the Heron\'s bonnet with her helmet in her lap. The envelope is in your pocket and she is not looking at it, carefully. "Write in it, then." She does not ask. She will not ask.' },
+        { if: { flag: 'dr_final', eq: 'won' }, text: '"First." She says it like a verdict, by the Heron, with her helmet hung on its roll bar. The envelope is in your pocket and she is not looking at it, carefully. "Write in it, then." She does not ask. She will not ask.' },
         { if: { flag: 'dr_bello_court' }, text: 'She has her card and her jacket and she is standing by the Heron as if she has forgotten how to leave it. "I don\'t need the rail now," she says. "I\'ll stand at it anyway. For the four." She puts a bent nail on a wire in your hand: the Heron\'s key. "She\'s yours. Lean before the bend."' },
         { text: 'She has the card in her jacket, buttoned in, and her hand on it. "Friday," she says. "I\'ll be on the right side of the gate for once." She puts a bent nail on a wire in your hand: the Heron\'s key. "She\'s yours. You drove her line in the Mule; you\'ll drive it better in her. Lean before the bend."' },
       ],
@@ -480,7 +480,7 @@ export const d_dr_bello: DialogueDef = {
     },
     kept: {
       text: '"It\'s yours." She slides back under the Heron on her board. Nothing else. The spanner starts again, steady, and does not stop while you are standing there.',
-      again: 'The spanner under the Heron, steady.',
+      again: 'Bello, by the Heron, black to the wrists, steady.',
       effects: [{ set: 'dr_card', value: 'kept' }, { set: 'dr_bello', value: 'stays' }, { set: 'dr_bello_settled' }, { decision: { id: 'dr_card', text: 'I kept the card I won at Clover. Nkechi Bello stayed in the Ring.' } }],
       interject: [{ companion: WREN, text: '"Fair," Wren says, later, on the road, in Kessler\'s voice, and then nothing else about it at all.', effects: [A(WREN, -3)] }],
       options: [bye],
@@ -493,10 +493,10 @@ export const d_dr_bello: DialogueDef = {
     },
     crippled: {
       text: [
-        { if: { flag: 'dr_paid' }, text: 'Bello, in a chair in the pits with her leg out straight in a splint of two tyre irons, looking at the Heron on its blocks with its roof stove in. "Somebody cut it," she says. "And somebody was paid. The Coat\'s book paid out on the Heron not finishing; the whole Ring knows it." She doesn\'t look at you. She doesn\'t have to.' },
-        { text: 'Bello, in a chair in the pits with her leg out straight in a splint of two tyre irons, looking at the Heron on its blocks with its roof stove in. "Somebody cut it," she says. "Tied it off with ribbon so it would hold till the cloverleaf." She doesn\'t look away from the buggy. "Emil says I\'ll walk. He says it like a weld he isn\'t sure of."' },
+        { if: { flag: 'dr_paid' }, text: 'Bello, in the pits, one leg strapped straight in a splint of two tyre irons and her weight on the other, looking at the Heron on its blocks with its roof stove in. "Somebody cut it," she says. "And somebody was paid. The Coat\'s book paid out on the Heron not finishing; the whole Ring knows it." She doesn\'t look at you. She doesn\'t have to.' },
+        { text: 'Bello, in the pits, one leg strapped straight in a splint of two tyre irons and her weight on the other, looking at the Heron on its blocks with its roof stove in. "Somebody cut it," she says. "Tied it off with ribbon so it would hold till the cloverleaf." She doesn\'t look away from the buggy. "Emil says I\'ll walk. He says it like a weld he isn\'t sure of."' },
       ],
-      again: 'Bello in the chair, the splint, the Heron on its blocks.',
+      again: 'Bello, the splint, the Heron on its blocks.',
       options: [
         { id: 'crippled.tell', text: '(Tell her you took the Coat\'s money.)', if: { all: [{ flag: 'dr_paid' }, { not: { seen: 'crippled.tell' } }] }, next: 'confess' },
         bye,
@@ -527,13 +527,13 @@ export const d_dr_emil: DialogueDef = {
   start: [{ if: { flag: 'dr_emil_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'An old man at a bench in a scrap shed, welding with a hand that shakes until the arc strikes and then does not. He pushes the mask up. "Emil. I built every buggy in the Ring, or built it twice." He looks at you, then at your hands, for longer. "Ten a heat for the Mule. Crash her and you owe me twenty-five before she runs again. Fifteen and I tune her for you, or you can use my bench if your hands know a bench."',
-      again: [{ if: { flag: 'dr_buggy_hurt' }, text: '"Twenty-five," Emil says, looking at what you brought back. "And a day."' }, { text: '"Hands," Emil says, by way of hello, and goes back to the weld.' }],
+      text: 'An old man at a bench in a scrap shed, a welding mask pushed up on his head, with a hand that shakes until the arc strikes and then does not. "Emil. I built every buggy in the Ring, or built it twice." He looks at you, then at your hands, for longer. "Ten a heat for the Mule. Crash her and you owe me twenty-five before she runs again. Fifteen and I tune her for you, or you can use my bench if your hands know a bench."',
+      again: [{ if: { flag: 'dr_buggy_hurt' }, text: '"Twenty-five," Emil says, looking at what you brought back. "And a day."' }, { text: '"Hands," Emil says, by way of hello, and goes back to his bench.' }],
       effects: [{ set: 'dr_emil_met' }, { learn: 'dr_emil_seen' }],
       options: emilOptions(''),
     },
     again: {
-      text: [{ if: { flag: 'dr_buggy_hurt' }, text: '"Twenty-five," Emil says, looking at what you brought back. "And a day."' }, { text: '"Hands," Emil says, by way of hello, and goes back to the weld.' }],
+      text: [{ if: { flag: 'dr_buggy_hurt' }, text: '"Twenty-five," Emil says, looking at what you brought back. "And a day."' }, { text: '"Hands," Emil says, by way of hello, and goes back to his bench.' }],
       again: 'Emil, the arc going, his hand steady inside it.',
       options: emilOptions('.again'),
     },
@@ -582,8 +582,8 @@ export const d_dr_haverty: DialogueDef = {
   start: [{ if: { flag: 'dr_haverty_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A man in a coat too good for the Ring on a folding chair at the top of the stands, a ledger open on his knee and a pen that has never been dropped. "Haverty." He doesn\'t get up. "I hold the book for some young people who come down on final nights. For the colour." He smiles. "The Ring has a great deal of colour."',
-      again: '"The book is open," Haverty says, turning a page.',
+      text: 'A man in a coat too good for the Ring at the top of the stands, with a pen in its pocket that has never been dropped. "Haverty." He doesn\'t offer you his hand. "I hold the book for some young people who come down on final nights. For the colour." He smiles. "The Ring has a great deal of colour."',
+      again: '"The book is open," Haverty says pleasantly.',
       effects: [{ set: 'dr_haverty_met' }, { learn: 'dr_haverty_seen' }],
       interject: [{ companion: ODILE, text: 'Odile reads the open page upside down in the time it takes him to smile. "That book has been written backwards," she says. "The odds are the result. The race is the formality." Haverty inclines his head to her as to a colleague. "Madam."', effects: [{ learn: 'dr_book_backwards' }] }],
       options: [
@@ -594,8 +594,8 @@ export const d_dr_haverty: DialogueDef = {
       ],
     },
     again: {
-      text: '"The book is open," Haverty says, turning a page.',
-      again: 'Haverty, the ledger on his knee, the pen that has never been dropped.',
+      text: '"The book is open," Haverty says pleasantly.',
+      again: 'Haverty, the good coat, the pen that has never been dropped.',
       options: [
         { id: 'hav.book.again', text: 'What\'s in the book?', if: { not: { seen: 'hav.book' } }, next: 'book' },
         { id: 'hav.offer.again', text: 'You need Bello not to finish.', if: { all: [FINAL_OPEN, { seen: 'hav.book' }, { not: { knows: 'dr_haverty_offer' } }] }, next: 'offer' },
@@ -723,7 +723,7 @@ export const d_dr_haeun: DialogueDef = {
   ],
   nodes: {
     intro: {
-      text: 'A woman at a table at the back of the tower\'s lowest floor, counting in a ledger of sewn pages with a pencil stub, who does not look up until she has finished the line. "Ha-eun. I keep the count." She makes a tick. "Ninety-one. If you\'re staying the night, say your name and it\'s ninety-two."',
+      text: 'A woman at a table at the back of the tower\'s lowest floor, a ledger of sewn pages open in front of her, counting under her breath, who does not look up until she has finished the line. "Ha-eun. I keep the count." She makes a tick. "Ninety-one. If you\'re staying the night, say your name and it\'s ninety-two."',
       again: '"Ninety-one," Ha-eun says, finishing a line before she looks up.',
       effects: [{ set: 'dr_haeun_met' }, { learn: 'dr_count_heard' }],
       interject: [{ companion: TAMSIN, text: 'Tamsin is looking up the stairwell, where people are living on every floor of a building that is open to the weather and has never been sealed. "Ninety-one," she says. "Inside, we were sixty, and we had a machine to count us." She looks at the ledger. "This is better."' }],
@@ -736,7 +736,7 @@ export const d_dr_haeun: DialogueDef = {
     },
     again: {
       text: '"Ninety-one," Ha-eun says, finishing a line before she looks up.',
-      again: 'Ha-eun, the pencil stub, the sewn pages.',
+      again: 'Ha-eun, the table, the sewn pages.',
       options: [
         { id: 'haeun.mark.again', text: 'The chalk on your door.', if: { all: [{ knows: 'dr_mark_seen' }, { not: { seen: 'haeun.mark' } }] }, next: 'mark' },
         { id: 'haeun.count.again', text: 'Why keep a count nobody reads?', if: { not: { seen: 'haeun.count' } }, next: 'count' },
@@ -779,8 +779,8 @@ export const d_dr_haeun: DialogueDef = {
       options: [bye],
     },
     line: {
-      text: 'Ha-eun, in the line outside the Wall, with the sewn ledger under her arm, charred at one corner. "Eighty-nine," she says. "Two on the ninth floor, an old man and his son, who would not leave the stairs. I had their names. I have them still." She doesn\'t look at you. "They\'ll be counted somewhere now, then. That\'s something."',
-      again: 'Ha-eun, in the line, the charred ledger under her arm.',
+      text: 'Ha-eun, in the line outside the Wall, with a charred corner of the sewn ledger showing at her coat. "Eighty-nine," she says. "Two on the ninth floor, an old man and his son, who would not leave the stairs. I had their names. I have them still." She doesn\'t look at you. "They\'ll be counted somewhere now, then. That\'s something."',
+      again: 'Ha-eun, in the line, the charred ledger under her coat.',
       interject: [
         { companion: ASH, text: 'Ash kneels by her in the dust of the line and asks the two names, and says them, both, aloud, the way the Choir says names. Then he gets up and does not look at you for the rest of the day.', effects: [A(ASH, -10)] },
         { companion: TAMSIN, text: '"Eighty-nine," Tamsin says. She knows what you took. "You let them count that."', effects: [A(TAMSIN, -10)] },
@@ -869,7 +869,7 @@ export const d_dr_sami: DialogueDef = {
   ],
   nodes: {
     intro: {
-      text: 'A boy of sixteen or seventeen carrying lengths of pipe across the yard two at a time, with a burn scar across one cheek and his hands bound in rag. He puts the pipe down when you stop in front of him, not because you asked. "Water first," he says. "Then talk."',
+      text: 'A boy of sixteen or seventeen with a burn scar across one cheek, his hands bound in rag, and one shoulder of his jersey worn through from carrying pipe. He squares up when you stop in front of him, not because you asked. "Water first," he says. "Then talk."',
       again: '"Water first," Sami says.',
       effects: [{ set: 'dr_sami_met' }, { learn: 'dr_sami_seen' }],
       options: [
@@ -879,7 +879,7 @@ export const d_dr_sami: DialogueDef = {
     },
     again: {
       text: '"Water first," Sami says.',
-      again: 'Sami, with the pipe on his shoulder, waiting.',
+      again: 'Sami, rubbing his shoulder, waiting.',
       options: [
         { id: 'sami.water.again', text: '(Give him a bottle of water.)', if: { all: [{ item: 'c_water' }, { not: { knows: 'dr_sami_told' } }] }, effects: [{ take: 'c_water' }], next: 'water' },
         bye,
@@ -896,7 +896,7 @@ export const d_dr_sami: DialogueDef = {
     },
     shut: { text: '"Pipe." He walks off with it. "Pipe, at night too."', again: '"Pipe," Sami says.', options: [bye] },
     night: {
-      text: 'Leven\'s step, in the small hours. A boy with a stick of chalk in one hand and a can in the other, making the mark on the door again where somebody rubbed it off, very carefully, the way a child does homework. He hears you and turns, and the can is between you.',
+      text: 'Leven\'s step, in the small hours. A boy with chalk on his fingers, and a can at his feet, and the mark on the door again where somebody rubbed it off, very careful, the way a child does homework. He hears you and turns, and the can is between you.',
       again: 'The boy at Leven\'s door, the chalk, the can.',
       options: [
         { id: 'night.grab', text: '(Get the can off him before he runs.)', check: { attr: 'reflex', dc: 6 }, next: 'told', fail: 'ran' },
@@ -918,8 +918,8 @@ export const d_dr_sami: DialogueDef = {
       options: [bye],
     },
     pits: {
-      text: 'Sami under the Mule on Emil\'s board, a spanner in his rag-bound hand. "Emil says I\'ve got hands." He says it as if it were a thing he had been given and might have to give back.',
-      again: 'Sami, under the Mule, a spanner going.',
+      text: 'Sami by the Mule, black to the elbows, the rag on his hands gone the same colour. "Emil says I\'ve got hands." He says it as if it were a thing he had been given and might have to give back.',
+      again: 'Sami, by the Mule, black to the elbows.',
       options: [
         { id: 'pits.coat', text: 'Seen anyone at the Heron at night?', if: { all: [FINAL_OPEN, { not: { flag: 'dr_line' } }, { not: { knows: 'dr_coat_seen' } }] }, next: 'coat' },
         bye,

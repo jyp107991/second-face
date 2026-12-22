@@ -1697,6 +1697,28 @@ export const shale: MapDef = {
             not: {
               flag: "a3_tamsin_dead"
             }
+          },
+          {
+            not: {
+              all: [
+                {
+                  flag: "a3_summoned"
+                },
+                {
+                  flag: "tam_joined"
+                },
+                {
+                  not: {
+                    flag: "tam_left"
+                  }
+                },
+                {
+                  not: {
+                    flag: "tam_broken"
+                  }
+                }
+              ]
+            }
           }
         ]
       }
@@ -1892,6 +1914,9 @@ export const shale: MapDef = {
       if: {
         all: [
           {
+            flag: "a3_open"
+          },
+          {
             flag: "ks_ada",
             eq: "resigns"
           },
@@ -2022,6 +2047,11 @@ export const shale: MapDef = {
           },
           {
             not: {
+              flag: "a3_shale"
+            }
+          },
+          {
+            not: {
               dead: "npc_sh_01"
             }
           },
@@ -2047,6 +2077,11 @@ export const shale: MapDef = {
           {
             not: {
               flag: "ks_ada"
+            }
+          },
+          {
+            not: {
+              flag: "a3_shale"
             }
           },
           {
@@ -2208,6 +2243,11 @@ export const shale: MapDef = {
               },
               {
                 not: {
+                  flag: "a3_shale"
+                }
+              },
+              {
+                not: {
                   dead: "npc_sh_01"
                 }
               },
@@ -2256,6 +2296,11 @@ export const shale: MapDef = {
               },
               {
                 not: {
+                  flag: "a3_shale"
+                }
+              },
+              {
+                not: {
                   dead: "npc_sh_01"
                 }
               },
@@ -2300,6 +2345,11 @@ export const shale: MapDef = {
               {
                 not: {
                   flag: "ks_ada"
+                }
+              },
+              {
+                not: {
+                  flag: "a3_shale"
                 }
               },
               {

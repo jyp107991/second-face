@@ -128,21 +128,21 @@ const HELD_FX: Effect[] = [
 // ---- text by axis
 
 const CAR: Part[] = [
-  { if: CONSENT, t: 'The relocation car stands backed up to the buffer stop at the end of the freight shed, the way the guild\'s lorries back up to be unloaded: the long grey Precinct lorry with its canvas roof on hoops and RESERVE 9 — PRECINCT SUPPLY — CAPACITY 60 stencilled on the tailboard. The tailboard is down. Nobody has chained it. The people who came in it sit along the platform\'s edge with their bundles on their knees, and on every bundle a name, written in its owner\'s hand.' },
+  { if: CONSENT, t: 'The relocation car stands backed up to the buffer stop at the end of the freight shed, the way the guild\'s lorries back up to be unloaded: the long grey Precinct lorry with its canvas roof on hoops and RESERVE 9 — PRECINCT SUPPLY — CAPACITY 60 stencilled on the tailboard. The tailboard is down. Nobody has chained it. The people who came in it wait along the platform\'s edge with their bundles at their feet, and on every bundle a name, written in its owner\'s hand.' },
   { t: 'The relocation car stands backed up to the buffer stop at the end of the freight shed, the way the guild\'s lorries back up to be unloaded: the long grey Precinct lorry with its canvas roof on hoops and RESERVE 9 — PRECINCT SUPPLY — CAPACITY 60 stencilled on the tailboard. The tailboard is up and chained. Through the slats in its sides, faces, in issued grey, close together, looking up at a roof of iron frames with the glass long gone out of them.' },
 ];
 const CAR_FORCED: Part[] = [{ if: FORCED, t: ' Nobody in the car speaks above a whisper. All of them saw the door.' }, { t: '' }];
 const CAR_LEAD: Part[] = LEAD_P(
-  ' Captain Lowe sits on an upturned crate at the tailboard with his cap on his knee. He has shaved. He stands when he sees you, and uncovers. "Designate."',
+  ' Captain Lowe is at the tailboard. He has shaved. He straightens when he sees you, and uncovers. "Designate."',
   ' Sergeant Reyes stands at the tailboard in Lowe\'s cap with her arms folded, and does not unfold them. "Designate."',
-  ' Warden Kress sits on the tailboard\'s step with the order in both hands and looks up at you as if you might be able to tell him what it says. "Designate."',
+  ' Warden Kress is at the tailboard with the order\'s corner showing at his collar, and looks at you as if you might be able to tell him what it says. "Designate."',
 );
 const CAR_TAM: Part[] = [
-  { if: TAM_AT_BUFFER, t: ' On the concrete beside the car, cross-legged against its back wheel, a woman with copper hair hacked short is talking through the slats in a low voice. She sees your boots, and does not look up.' },
+  { if: TAM_AT_BUFFER, t: ' Close in against the car\'s back wheel a woman with copper hair hacked short is talking through the slats in a low voice. She sees your boots, and does not look up.' },
   { t: '' },
 ];
 const CAR_LIN: Part[] = [
-  { if: LINNET_COLUMN, t: ' Cadet Ferrow sits at the far end of the tailboard with her clipboard on her knees. Every hour, Kress says later, she reads the sheet aloud to the car, every name, so that somebody in the grey has said them that day.' },
+  { if: LINNET_COLUMN, t: ' Cadet Ferrow is at the far end of the tailboard with a clipboard tucked under her belt. Every hour, Kress says later, she reads the sheet aloud to the car, every name, so that somebody in the grey has said them that day.' },
   { t: '' },
 ];
 
@@ -174,7 +174,7 @@ const PLATFORM_NODES: Record<string, NodeDef> = {
   car: {
     speaker: 'narrator',
     text: LEAD(
-      'Lowe at the tailboard, his cap under his arm. "Supply receives on your word, designate," he says. "Not before."',
+      'Lowe at the tailboard, bareheaded. "Supply receives on your word, designate," he says. "Not before."',
       'Reyes at the tailboard, arms folded. "It\'s your word they want," she says. "I\'ll wait for it."',
       'Kress at the tailboard with the order. "They want your name on the receipt," he says. "I\'ll wait. The captain would have waited."',
     ),
@@ -570,8 +570,8 @@ function carrickResident(id: string, owner: string, hi: Text, again: string, top
 }
 export const d_a3_ck_ines = carrickResident('d_a3_ck_ines', INES,
   [
-    { if: BY('cradle'), text: 'Ines Halloran at the Star\'s chart table with the crew book open in front of her, reading the names in it, ninety years of Sundays, slowly. "They signed every week," she says. "To say they were still aboard. We were counted every quarter to say we were still supply." She turns a page. "I prefer their reason."' },
-    { text: 'Ines Halloran on an upturned crate in front of the Boxes with a tin cup of Espe Cardenas\'s soup, watching the cranes. "Nobody here has asked me for a number," she says. "I have been waiting all morning for somebody to. Nobody has." She drinks. "I find I keep standing up when a docker walks past, in case he wants the table."' },
+    { if: BY('cradle'), text: 'Ines Halloran at the Star\'s chart table, reading the names in the crew book, ninety years of Sundays, slowly. "They signed every week," she says. "To say they were still aboard. We were counted every quarter to say we were still supply." She turns a page. "I prefer their reason."' },
+    { text: 'Ines Halloran in front of the Boxes, Espe Cardenas\'s soup on her breath, watching the cranes. "Nobody here has asked me for a number," she says. "I have been waiting all morning for somebody to. Nobody has." She shakes her head. "I find I keep getting out of the way when a docker walks past, in case he wants the table."' },
   ],
   '"Nobody has asked me for a number," Ines says.',
   {
@@ -584,8 +584,8 @@ export const d_a3_ck_ines = carrickResident('d_a3_ck_ines', INES,
   });
 export const d_a3_ck_effie = carrickResident('d_a3_ck_effie', EFFIE,
   [
-    { if: BY('cradle'), text: 'Effie Calder halfway up the Star\'s ladder, as high as she can get without being on the rail. "It\'s a ship," she says, before hello. "Kobby says it floated once. On water. On top of it." She looks down at the dry bed. "I\'m going to see the water it floated on. The Basin. Today. Don\'t tell Teague. Teague isn\'t here. I can tell her myself."' },
-    { text: 'Effie Calder on the quay\'s edge with her boots off and her feet over the Basin, a yard above the water. "It\'s salt," she says, before hello. "I put my finger in it and licked it. Nobody told me it would be salt." She swings her feet. "Connie says I can try the call-on at dawn if I can lift a sack. I can lift a sack. I\'ve been lifting sacks for nineteen years. Nobody ever paid me for it."' },
+    { if: BY('cradle'), text: 'Effie Calder by the Star\'s ladder, which she has been up as high as she can get without being on the rail. "It\'s a ship," she says, before hello. "Kobby says it floated once. On water. On top of it." She looks down at the dry bed. "I\'m going to see the water it floated on. The Basin. Today. Don\'t tell Teague. Teague isn\'t here. I can tell her myself."' },
+    { text: 'Effie Calder on the quay with her trousers wet to the knee. "It\'s salt," she says, before hello. "I put my finger in it and licked it. Nobody told me it would be salt." She licks her lips to check. "Connie says I can try the call-on at dawn if I can lift a sack. I can lift a sack. I\'ve been lifting sacks for nineteen years. Nobody ever paid me for it."' },
   ],
   '"Salt," Effie says, and swings her feet.',
   {

@@ -27,7 +27,7 @@ const d_sq_sabela: DialogueDef = {
   start: [{ if: F('an_register'), node: 'after' }, { if: F('sq_sabela_met'), node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: `A young woman is sitting on a bunk in the west room, cutting one coat into two smaller coats, with pins in her mouth. She has the raw chin of somebody who picks glass by moonlight. Round her on the floor are five children, none of whom look like her, or like each other, and one of whom is wearing a colander. "They're not mine," she says through the pins, before you can be polite about it. "I'm just the one who was standing there."`,
+      text: `A young woman is standing by a bunk in the west room over a coat she is making into two smaller coats, with pins in her mouth. She has the raw chin of somebody who picks glass by moonlight. Round her on the floor are five children, none of whom look like her, or like each other, and one of whom is wearing a colander. "They're not mine," she says through the pins, before you can be polite about it. "I'm just the one who was standing there."`,
       again: `"I'm just the one who was standing there."`,
       effects: [{ set: 'sq_sabela_met' }],
       options: [ask('sabela.whose', 'Whose are they?', 'whose'), back('again', 'You look tired.')],
@@ -82,8 +82,8 @@ const d_sq_sabela: DialogueDef = {
     },
     after: {
       text: [
-        { if: ALL(R('school'), NOT(KN('sq_parveen_yes'))), text: `Sabela Quintero is on her bunk with a card held up to the lamp, moving her lips. She has a shadow under each eye, and somebody has given her a pointer. "H," she says to you. "We're doing it tomorrow. So I'm doing it tonight." She turns the card round. It is a horse. "Ion asked me what comes after Z," says Sabela. "I said that I'd let him know."` },
-        { if: R('school'), text: `Sabela is on her bunk with her feet up. It is so quiet in the west room that you can hear the stove. "They're in lessons," she says, in a whisper, as if it might break. She has a card in her hand with a picture on it. "I go in at the back. I'm the oldest by twenty years. We've got to H." She turns it round to show you. It is a horse. "I've seen one of those," says Sabela.` },
+        { if: ALL(R('school'), NOT(KN('sq_parveen_yes'))), text: `Sabela Quintero is by her bunk, moving her lips. She has a shadow under each eye, and somebody has given her a pointer. "H," she says to you. "We're doing it tomorrow. So I'm doing it tonight." She takes a card out of her apron. It is a horse. "Ion asked me what comes after Z," says Sabela. "I said that I'd let him know."` },
+        { if: R('school'), text: `Sabela is by her bunk with nothing to do. It is so quiet in the west room that you can hear the stove. "They're in lessons," she says, in a whisper, as if it might break. She has a card with a picture on it in her apron. "I go in at the back. I'm the oldest by twenty years. We've got to H." She takes it out to show you. It is a horse. "I've seen one of those," says Sabela.` },
         { if: R('rose'), text: `"I'm Edith Yarrow," says Sabela. "I'm nine. I've a weak chest." She has gained half a stone. "Radu's Timothy Boyce. It told him off on Monday, for his nails." She laughs until she has to hold on to the bunk; and then she wipes her eyes, and looks along the row of cots. "Four of us are down to leave in July," she says. "We'll have turned eleven. It's got it all in the book."` },
         { text: `Sabela has a wall of silver packets round her bunk, and counts them when she thinks you are not looking. "Three thousand and nine," she says. "I've told Tolly it's gone on its holidays. He goes and stands there, anyway. At ten to twelve." She turns a packet over. "He says 'present'. You know. In case."` },
       ],
@@ -121,7 +121,7 @@ const d_sq_tolly: DialogueDef = {
       options: [go('caught', '(Think about that.)')],
     },
     after: { text: `The colander is hanging on a coat peg in the hall. There is a label over the peg, freshly typed: TOLLY. Under it, on a faded one that nobody has taken down, it says ROSE ABBOTT. Tolly comes past at a walk, very fast, because you are not allowed to run. "I'm milk monitor," he says, not stopping.`, again: `"I'm milk monitor."`, options: [leave] },
-    after_else: { text: [{ if: R('rose'), text: `Tolly has his toes on the line. Behind him, in twos, holding hands, are thirty others, and most of them have beards. "No talking," Tolly says to the sky-watcher, severely.` }, { text: `Tolly is standing in front of the shutter. It is open, and behind it there is a dark place with shelves in it. His toes are on the line. "Present, Miss," he says. He waits for a bit. Then he goes and washes his hands.` }], again: `Tolly, with his toes on the line.`, options: [leave] },
+    after_else: { text: [{ if: R('rose'), text: `Tolly has his toes on the line. The rest are inside already, thirty of them, and most of them have beards. "No talking," Tolly calls in to the sky-watcher, severely.` }, { text: `Tolly is standing in front of the shutter. It is open, and behind it there is a dark place with shelves in it. His toes are on the line. "Present, Miss," he says. He waits for a bit. Then he goes and washes his hands.` }], again: `Tolly, with his toes on the line.`, options: [leave] },
   },
 };
 
@@ -357,7 +357,7 @@ const d_sq_garnet: DialogueDef = {
   start: [{ if: F('sq_garnet_met'), node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: `At the side of the road into Spindle somebody has laid a white cloth over the bonnet of a dead car, and squared the corners. Behind it stands a neat grey woman in a Concern coat, buttoned to the neck and exactly the colour of the dust, eating a sandwich with the crusts cut off; and behind her stand two men with nothing in their hands and carbines on their backs. "Good morning," she says. "Would you be from here at all? No? Then I wonder whether I might trouble you. I need somebody to witness a document. It pays twenty."`,
+      text: `At the side of the road into Spindle somebody has laid a white cloth over the bonnet of a dead car, and squared the corners. Behind it stands a neat grey woman in a Concern coat, buttoned to the neck and exactly the colour of the dust, with a sandwich in front of her, its crusts cut off; and behind her stand two men with nothing in their hands and carbines on their backs. "Good morning," she says. "Would you be from here at all? No? Then I wonder whether I might trouble you. I need somebody to witness a document. It pays twenty."`,
       again: `"I need somebody to witness a document."`,
       effects: [{ set: 'sq_garnet_met' }],
       options: [offer('garnet.what', 'What document?', 'writ', KEEP), back('again', 'Who are you?')],
@@ -532,7 +532,7 @@ export const GLASS_LAYS: Lay[] = [
     options: [ask('sq.parveen', 'The school wants a teacher.', 'sq_teach', Q(REG, 'head'))],
     nodes: {
       sq_teach: {
-        text: `"No." It is out before you have finished. She has turned her shoulder to you and to the building behind you. "Who told you? I had two winters of it at Low Landing. I had fourteen of them in a net loft, with one book. I was good." She looks at the fire. "I taught Matei his letters up here. So that he could read the board. So that he could read what it said on that card." The hands lie in her lap like a pair of gloves that belong to someone else. "Ask me what I'd teach them now. Ask me what I've got to hold the chalk with."`,
+        text: `"No." It is out before you have finished. She has turned her shoulder to you and to the building behind you. "Who told you? I had two winters of it at Low Landing. I had fourteen of them in a net loft, with one book. I was good." She looks at the fire. "I taught Matei his letters up here. So that he could read the board. So that he could read what it said on that card." The hands hang in front of her like a pair of gloves that belong to someone else. "Ask me what I'd teach them now. Ask me what I've got to hold the chalk with."`,
         again: `"Ask me what I'd teach them now."`,
         options: [
           {
@@ -544,7 +544,7 @@ export const GLASS_LAYS: Lay[] = [
         ],
       },
       sq_teach_yes: {
-        text: `She does not move for so long that you think she has not heard. "The big one's Ion," says Parveen. "He holds a pencil like a knife. I was going to do something about that." The fire settles. She gets up, in two stages, with her elbows, because she cannot use her hands, and you know better than to help. "Is it true that it rang for them? That was that, this morning?" You say that it was. "I'd sooner go in there than sit here and hear it a second time," says Parveen Rao. "Tell it I'm coming. Tell it I've a temper."`,
+        text: `She does not move for so long that you think she has not heard. "The big one's Ion," says Parveen. "He holds a pencil like a knife. I was going to do something about that." The fire settles. She gets her coat on, in two stages, with her elbows, because she cannot use her hands, and you know better than to help. "Is it true that it rang for them? That was that, this morning?" You say that it was. "I'd sooner go in there than sit here and hear it a second time," says Parveen Rao. "Tell it I'm coming. Tell it I've a temper."`,
         again: `"Tell it I've a temper."`,
         interject: [{ companion: ASH, text: `Ash has said nothing at all; but he has walked round to the side where the wind is, and he stays there, all the way across the yard to the school door, so that it does not blow on her hands.`, effects: [A(ASH, 4)] }],
         options: [{ text: '(Go in ahead of her.)', exit: true }],
@@ -557,8 +557,8 @@ export const GLASS_LAYS: Lay[] = [
       },
     },
     says: [
-      { at: 'after', if: ALL(R('school'), KN('sq_parveen_yes')), text: `There is nobody by the fire. You find Parveen Rao in the hall, in front of nine children and a window, with a long stick strapped to her forearm. "What does it say, Ion?" she is asking, with no patience at all, and tapping the board, the one with the names on. "Not what you think it says. What does it say?"` },
-      { at: 'again', if: ALL(R('school'), KN('sq_parveen_yes')), text: `There is nobody by the fire. You find Parveen Rao in the hall, in front of nine children and a window, with a long stick strapped to her forearm. "Late," she says to you, without turning round.` },
+      { at: 'after', if: ALL(R('school'), KN('sq_parveen_yes')), text: `Parveen Rao by the fire, with a long stick strapped to her forearm, and nine children gabbling in the hall behind her. "What does it say, Ion?" she calls over her shoulder, with no patience at all. "Not what you think it says. What does it say?"` },
+      { at: 'again', if: ALL(R('school'), KN('sq_parveen_yes')), text: `Parveen Rao by the fire, with a long stick strapped to her forearm. "Late," she says to you, without turning round.` },
     ],
   },
   {
@@ -576,7 +576,7 @@ export const GLASS_LAYS: Lay[] = [
     ],
     nodes: {
       sq_yard: {
-        text: `"I know what she's got." He is on the bucket with the shotgun across his knees, and has been there all night, by the look of the frost on it. The hound lies on his feet. "Two of them with carbines. I've six shells and I'm fifty-two." He says it like a man reading out a recipe. "I'm not a fool. I know what she is. She killed people, I should think, when she was new. She doesn't know it and I don't bring it up." His hand is behind the lens, in the worn place. "There was a year when I didn't say one word to anybody but her. I'm not telling you that so you'll be sorry. I'm telling you that so you'll know what the six shells are for."`,
+        text: `"I know what she's got." He is by the bucket with the shotgun on his shoulder, and has been there all night, by the look of the frost on it. The hound lies on his feet. "Two of them with carbines. I've six shells and I'm fifty-two." He says it like a man reading out a recipe. "I'm not a fool. I know what she is. She killed people, I should think, when she was new. She doesn't know it and I don't bring it up." His hand is behind the lens, in the worn place. "There was a year when I didn't say one word to anybody but her. I'm not telling you that so you'll be sorry. I'm telling you that so you'll know what the six shells are for."`,
         again: `"I've six shells, and I'm fifty-two."`,
         effects: [{ learn: 'sq_keep_radu' }],
         interject: [
@@ -586,7 +586,7 @@ export const GLASS_LAYS: Lay[] = [
         options: [back('hub', 'Give me till tomorrow.')],
       },
       sq_feet: {
-        text: `"She's no ears. They went, with the rest." He gets up to show you. He walks from the bucket to the crate, and it goes step, drag, on his bad hip; and the hound's lens follows his boots, and before he has got there she is up and beside him. He sits down again. "It comes up through the ground. She had me by heart inside a week. I can shout till I'm blue, and she'll look at me like a cow at a gate. But I can't get up in the night for a —" He goes a bit red. "She comes along. That's all. Wherever it is. She's just there."`,
+        text: `"She's no ears. They went, with the rest." He shows you. He walks from the bucket to the crate, and it goes step, drag, on his bad hip; and the hound's lens follows his boots, and before he has got there she is up and beside him. He walks back. "It comes up through the ground. She had me by heart inside a week. I can shout till I'm blue, and she'll look at me like a cow at a gate. But I can't get up in the night for a —" He goes a bit red. "She comes along. That's all. Wherever it is. She's just there."`,
         again: `"She's just there."`,
         effects: [{ learn: 'sq_pidge_feet' }],
         options: [back('hub', '(Watch her settle.)')],
@@ -600,7 +600,7 @@ export const GLASS_LAYS: Lay[] = [
     },
     says: [
       { at: 'hub', if: K('bill'), text: `Radu has a paper nailed up on the crate where he can see it from the bucket, with a very small, clear signature. ABANDONED TO THE KEEPER. "She came back, that woman," he says. "Last week. On her own. She brought it a ball." He shakes his head. "Pidge doesn't know balls. She had it under her chin all night."` },
-      { at: 'hub', if: K('walk'), text: `Radu gets up when he sees you, on purpose, and walks to the fence and back: step, drag; and Pidge gets up, and goes with him to the fence, and back. "I just like to do it now," he says.` },
+      { at: 'hub', if: K('walk'), text: `Radu walks to the fence and back when he sees you, on purpose: step, drag; and Pidge gets up, and goes with him to the fence, and back. "I just like to do it now," he says.` },
       { at: 'hub', if: K('bought'), text: `The receipt is in a jar, with the lid soldered on. "I've read it to her," says Radu. "She wasn't very interested."` },
       { at: 'hub', if: K('fight'), text: `Radu has moved the bucket, so that it faces the road. The shotgun is leaning on it. "They'll send more," he says. "You know that? They'll send it down as a loss and then they'll send more." Pidge has her lens on your boots. "Thank you," says Radu. "I didn't want you to. Thank you."` },
     ],
@@ -613,13 +613,13 @@ export const GLASS_LAYS: Lay[] = [
     ],
     nodes: {
       sq_book: {
-        text: `"Why?" says Hester Kwarteng. You tell her why. She does not smile, but she gets down from her stool, and unlocks the cupboard behind the scale, and starts taking out books. There are nineteen. She licks her thumb. "'Cell, one. Cell, one. Cell, one, and grease.' He's told me for twenty years that they were for a radio. I've never seen a radio." She has pulled the lamp over, and is ruling a column. "I'll put in the winter he sold his boots," says Hester. "He thinks I didn't know what that was for. Sit down. It'll take me most of the night. I'm going to do it properly."`,
+        text: `"Why?" says Hester Kwarteng. You tell her why. She does not smile, but she turns round, and unlocks the cupboard behind the scale, and starts taking out books. There are nineteen. She licks her thumb. "'Cell, one. Cell, one. Cell, one, and grease.' He's told me for twenty years that they were for a radio. I've never seen a radio." She has pulled the lamp over, and is ruling a column. "I'll put in the winter he sold his boots," says Hester. "He thinks I didn't know what that was for. Sit down. It'll take me most of the night. I'm going to do it properly."`,
         again: `"I'm going to do it properly."`,
         effects: [{ learn: 'sq_keep_book' }, { xp: 40 }],
         options: [back('hub', '(Rule the columns for her.)')],
       },
       sq_wall: {
-        text: `She leans back, until the chair touches it. "I've sat against that for nineteen years because it's warm." You tell her what is in there. You watch her do the weighing. "Forty people," she says. "Two thin winters. I buried three in the last, that a bowl of something would have kept." She looks across at a boy in a colander. "I'm not going to tell you that I wouldn't. If somebody put a bar in my hand I'd likely do it, and I'd sleep." Her fingers have gone to the board, to the four names, and she takes them off it. "But that's one good year, for forty. And it'd be a dozen years, for nine of them. You've got the open face. You decide."`,
+        text: `She reaches back, until her hand touches it. "I've sat against that for nineteen years because it's warm." You tell her what is in there. You watch her do the weighing. "Forty people," she says. "Two thin winters. I buried three in the last, that a bowl of something would have kept." She looks across at a boy in a colander. "I'm not going to tell you that I wouldn't. If somebody put a bar in my hand I'd likely do it, and I'd sleep." Her fingers have gone to the board, to the four names, and she takes them off it. "But that's one good year, for forty. And it'd be a dozen years, for nine of them. You've got the open face. You decide."`,
         again: `"One good year, for forty."`,
         effects: [{ learn: 'sq_hester_weighs' }],
         options: [back('hub', '(Leave her at the scale.)')],

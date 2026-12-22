@@ -74,7 +74,7 @@ export const d_hc_soto: DialogueDef = {
   start: [{ if: { flag: 'hc_longlived', eq: 'soto' }, node: 'chairs' }, { if: { flag: 'hc_soto_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'An office with real wood on the walls and a window full of the gardens. The woman at the desk is forty, or looks it: dark hair tied back, a plain grey suit with a single lit seam at the collar, a face that has been tired for a long time and slept well last night. She stands, which nobody else up here has done for you. "Pilar Soto. Director. Sit; I would rather talk to you than about you." She waits until you do. "The Board wants to buy something from you. I\'m going to be honest about that, because the Chair is going to be charming about it, and you should hear it plainly from somebody first. We would rather buy than take. Purchase is kinder than war. I have counted the dead after the other kind."',
+      text: 'An office with real wood on the walls and a window full of the gardens. The woman at the desk is forty, or looks it: dark hair tied back, a plain grey suit with a single lit seam at the collar, a face that has been tired for a long time and slept well last night. She comes round it to you, which nobody else up here has done. "Pilar Soto. Director. Sit; I would rather talk to you than about you." She waits until you do. "The Board wants to buy something from you. I\'m going to be honest about that, because the Chair is going to be charming about it, and you should hear it plainly from somebody first. We would rather buy than take. Purchase is kinder than war. I have counted the dead after the other kind."',
       again: 'Soto, at her desk.',
       effects: [{ set: 'hc_soto_met' }, { set: 'hc_clinic_open' }, { learn: 'hc_soto_purchase' }],
       passives: [{ if: { flag: 'hs_marked' }, label: 'the Shift', text: '"You stood with the Shift," she adds. "Good. A partner who keeps faith with people who can\'t pay is a partner who will keep faith with us. Saar disagrees. Saar is from Two-Twelve."' }],
@@ -87,7 +87,7 @@ export const d_hc_soto: DialogueDef = {
     again: {
       text: [
         { if: TO_ANSWER, text: 'Soto looks up from a page. "You heard him." Not a question. "The Board would like its answer. So would I."' },
-        { text: '"Designate." Soto puts her pen down; she always puts her pen down.' },
+        { text: '"Designate." "…" Soto stops what she is doing; she always stops what she is doing.' },
       ],
       again: 'Soto, pen down.',
       options: [
@@ -167,8 +167,8 @@ export const d_hc_soto: DialogueDef = {
     immy_paid: { text: 'Soto stamps a sheet DISCHARGED — BY PURCHASE and hands it to you. "She rides down in the morning. She\'ll be home in three days." Then: "You sold her to us, and you bought her back from us, and the Concern is up on the deal. You see how it works."', again: 'DISCHARGED — BY PURCHASE.', options: [back()] },
     key: { text: 'Soto doesn\'t touch it for a long time. Then she puts it in a drawer and locks the drawer. "The keeper\'s chair is empty," she says. "Now the leash is in my desk." She counts out fifteen hundred. "Thank you. You\'ve made purchase much easier, everywhere."', again: 'The key, in her drawer.', options: [back()] },
     chairs: {
-      text: 'Soto at the head of the Board\'s table now, in the Chair\'s room, with the Chair\'s window. "Designate." She hasn\'t changed the furniture. "The Board is quieter. The orange tree has a new bench-warmer." She looks at you. "We still want the book."',
-      again: 'Soto, in the Chair\'s place.',
+      text: 'Soto in the Chair\'s room now, with the Chair\'s window. "Designate." She hasn\'t changed the furniture. "The Board is quieter. The orange tree has a new bench-warmer." She looks at you. "We still want the book."',
+      again: 'Soto, in the Chair\'s room.',
       options: [
         ...answers('soto.answer2', { yes: 'yes', no: 'no', feign: 'feigned', caught: 'caught' }),
         { id: 'soto.linh2', text: 'Sign a pass down for Linh Hoang.', if: { all: [LINH_OPEN, { not: { item: 'k_hc_linh_pass' } }] }, effects: [{ give: 'k_hc_linh_pass' }], next: 'linh' },
@@ -210,8 +210,8 @@ export const d_hc_chair: DialogueDef = {
     hall: {
       speaker: 'narrator',
       text: [
-        { if: NILS_ON_WARD, text: 'The hall, and the Board in it, laughing quietly; and the Chair by the lectern with a glass, waiting for you without seeming to wait. The ball begins when you go to him. The card on the concourse said it: the Board renews before the ball. On nine, in bed nineteen, Joran Haber\'s boy is reserved for the Chair, whole, before the ball.' },
-        { text: 'The hall, and the Board in it, laughing quietly; and the Chair by the lectern with a glass, waiting for you without seeming to wait. The ball begins when you go to him. The Board renews before the ball.' },
+        { if: NILS_ON_WARD, text: 'The hall, and the Board in it, laughing quietly; and the Chair by the lectern, waiting for you without seeming to wait. The ball begins when you go to him. The card on the concourse said it: the Board renews before the ball. On nine, in bed nineteen, Joran Haber\'s boy is reserved for the Chair, whole, before the ball.' },
+        { text: 'The hall, and the Board in it, laughing quietly; and the Chair by the lectern, waiting for you without seeming to wait. The ball begins when you go to him. The Board renews before the ball.' },
       ],
       again: 'The Chair by the lectern, waiting.',
       options: [
@@ -295,7 +295,7 @@ export const d_hc_chair: DialogueDef = {
     feigned: { text: 'The Chair takes your hand in both of his. "Thank you. Thank you." A clerk appears with a letter on heavy card, SEAT IN WAITING, and the Chair signs it. Across the hall, Soto watches you over her glass and does not applaud.', again: 'SEAT IN WAITING.', options: [{ text: '(Back.)', next: 'ball' }] },
     caught: { text: 'The Chair\'s face empties and fills again, and for a moment something else looks out of it, quite interested. "Ah," he says. "No." Pat, pat. "Then we shall wait. How kind of you to come." The clerk with the letter on heavy card turns round and goes away.', again: '"Ah. No."', options: [{ text: '(Back.)', next: 'ball' }] },
     room: {
-      text: 'The Chair\'s own room behind the hall: a fire in a grate, a window on the dark caldera, a chair by the fire with the Chair in it, and by the window, curled on the carpet like a hound by a hearth, a machine the size and shape of a hound with its lens dark. "How kind of you to come," the Chair says. "Do sit. That is Bramble. She is asleep. They are all asleep, out there, until I tell them otherwise."',
+      text: 'The Chair\'s own room behind the hall: a fire in a grate, a window on the dark caldera, the Chair warming his hands, and by the window, curled on the carpet like a hound by a hearth, a machine the size and shape of a hound with its lens dark. "How kind of you to come," the Chair says. "Do sit. That is Bramble. She is asleep. They are all asleep, out there, until I tell them otherwise."',
       again: 'The Chair by his fire, and the sleeping machine.',
       effects: [{ learn: 'hc_chair_room_seen' }, { learn: 'hc_reserve_hint' }],
       options: [
@@ -306,12 +306,12 @@ export const d_hc_chair: DialogueDef = {
       ],
     },
     room_scald: { text: '"We did. I did." The fire. "Still is so much easier to govern. I am not sorry." Pat, pat, though you are not within reach. "How kind of you to come."', again: '"I am not sorry."', options: [{ text: '(Back.)', next: 'room' }] },
-    room_yes: { text: '"Thank you." He signs the letter on his knee: SEAT IN WAITING. "We were here before," he tells the fire.', again: 'SEAT IN WAITING.', options: [{ text: '(Back.)', next: 'room' }] },
+    room_yes: { text: '"Thank you." He signs the letter against the mantel: SEAT IN WAITING. "We were here before," he tells the fire.', again: 'SEAT IN WAITING.', options: [{ text: '(Back.)', next: 'room' }] },
     room_no: { text: '"Then we shall wait." He looks at the machine by the window. "We have such patient friends."', again: '"Such patient friends."', options: [{ text: '(Back.)', next: 'room' }] },
     room_key: { text: 'He takes the key in his old hands and holds it to his cheek like something warm, and for a moment, for the first time, there is somebody behind his eyes, and the somebody is very pleased. "Mine again," he says. "How kind." He pays you out of a drawer, in notes older than you are.', again: 'The key against his cheek.', options: [{ text: '(Back.)', next: 'room' }] },
     bench: {
-      text: 'The Chair on the bench by the orange tree with FOR THE CHAIR on the brass plate, in a coat too warm for the gardens, his hands on his knees. He looks up at you with real pleasure. "How kind of you to come. We were here before, and we shall be here after." Pat, pat, on his own knee. "How kind of you to come."',
-      again: 'The Chair on his bench.',
+      text: 'The Chair by the bench with the orange tree and FOR THE CHAIR on the brass plate, in a coat too warm for the gardens, his hands folded in front of him. He looks up at you with real pleasure. "How kind of you to come. We were here before, and we shall be here after." Pat, pat, one hand on the other. "How kind of you to come."',
+      again: 'The Chair, by his bench.',
       options: [{ id: 'chair.bench.sit', text: '(Sit with him a while.)', if: { not: { seen: 'chair.bench.sit' } }, next: 'snow' }, leave],
     },
     snow: { text: 'You sit. He watches the gardeners. After a long time he says, in a different voice, an old man\'s voice with nothing courteous in it at all, "There was snow. You won\'t believe me. There was snow on all of it." Then the courtesy comes back over his face like a sheet. "How kind of you to come."', again: '"There was snow on all of it."', options: [leave] },
@@ -324,8 +324,8 @@ export const d_hc_wray: DialogueDef = {
   id: 'd_hc_wray', owner: 'npc_hc_17', start: [{ if: { flag: 'hc_wray_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A slim fair woman in white with lit seams at the wrists, a glass she isn\'t drinking, and a stillness people only have when they have never once been interrupted. "Constance Wray." She doesn\'t offer a hand. "The Chair is the Chair. There is nothing else to say about the Chair, so please don\'t ask me to."',
-      again: 'Constance Wray, not drinking.',
+      text: 'A slim fair woman in white with lit seams at the wrists and a stillness people only have when they have never once been interrupted. "Constance Wray." She doesn\'t offer a hand. "The Chair is the Chair. There is nothing else to say about the Chair, so please don\'t ask me to."',
+      again: 'Constance Wray, perfectly still.',
       effects: [{ set: 'hc_wray_met' }],
       options: [{ id: 'wray.long', text: 'How long have you been on the Board?', next: 'long' }, bye],
     },
@@ -396,8 +396,8 @@ export const d_hc_quill: DialogueDef = {
   nodes: {
     intro: {
       text: [
-        { if: { flag: 'cr_concern', eq: 'exposed' }, text: 'Mr Quill from the Crown, in the Board\'s hall, with a glass. He bows to you exactly as deeply as he did at the Masque, before you played his reel at the lectern. "Designate. The Board remembers Meridian." A small smile. "The Board is also very practical. It has forgiven worse, when worse was useful."' },
-        { text: 'Mr Quill from the Crown, in the Board\'s hall, with a glass. He bows to you exactly as deeply as he did at the Masque. "Designate. The Board was so grateful for your discretion in Meridian. Discretion is the only currency up here that doesn\'t depreciate."' },
+        { if: { flag: 'cr_concern', eq: 'exposed' }, text: 'Mr Quill from the Crown, in the Board\'s hall, in the same coat. He bows to you exactly as deeply as he did at the Masque, before you played his reel at the lectern. "Designate. The Board remembers Meridian." A small smile. "The Board is also very practical. It has forgiven worse, when worse was useful."' },
+        { text: 'Mr Quill from the Crown, in the Board\'s hall, in the same coat. He bows to you exactly as deeply as he did at the Masque. "Designate. The Board was so grateful for your discretion in Meridian. Discretion is the only currency up here that doesn\'t depreciate."' },
       ],
       again: 'Mr Quill, bowing.',
       options: [{ id: 'quill.hc.how', text: 'How long have you worked for them?', next: 'how' }, bye],
@@ -568,7 +568,7 @@ export const d_hc_ono: DialogueDef = {
   id: 'd_hc_ono', owner: 'npc_hc_11', start: [{ if: { flag: 'hc_ono_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A small precise woman in a white coat with a tablet, standing at the gallery glass as if she could hold the line steady by looking at it. "Ono. The line\'s chief." She doesn\'t look away from the glass. "Line three is down a point. Line three is always down a point. What do you want? Be quick; I\'m holding tolerance."',
+      text: 'A small precise woman in a white coat by the gallery glass, watching it as if she could hold the line steady by looking. "Ono. The line\'s chief." She doesn\'t look away from the glass. "Line three is down a point. Line three is always down a point. What do you want? Be quick; I\'m holding tolerance."',
       again: 'Ono, holding tolerance.',
       effects: [{ set: 'hc_ono_met' }],
       options: [{ id: 'ono.line', text: 'Ninety years of the same line.', next: 'line' }, bye],
@@ -634,14 +634,14 @@ export const d_hc_lawal: DialogueDef = {
   ],
   nodes: {
     intro: {
-      text: 'At the end of the aisle of breathing cabinets, a chair like a dentist\'s, and in it a broad grey man of sixty with no hair, in a cardigan, with cables going into the back of his neck and down his spine like roots into a pot. His eyes are open. He is very tired. "Forty-one years in this chair," he says, before you can say anything. "You\'re the designate. Every lens on the hill has been talking about you for a week; it\'s very loud in here." A little smile. "Femi. Mind the cables. They\'re me."',
-      again: 'The keeper, in his chair.',
+      text: 'At the end of the aisle of breathing cabinets, a chair like a dentist\'s, and up against its arm, as far out of it as they let him, a broad grey man of sixty with no hair, in a cardigan, with cables going into the back of his neck and down his spine like roots into a pot. His eyes are open. He is very tired. "Forty-one years in this chair," he says, before you can say anything. "You\'re the designate. Every lens on the hill has been talking about you for a week; it\'s very loud in here." A little smile. "Femi. Mind the cables. They\'re me."',
+      again: 'The keeper, on the end of his cables.',
       effects: [{ set: 'hc_lawal_met' }, { learn: 'hc_lawal_told' }, { learn: 'hc_core_seen' }, { quest: 'q_hc_leash', start: true }],
       options: [{ id: 'lawal.what', text: 'What are you?', next: 'what' }, bye],
     },
     again: {
       text: '"Designate." Femi Lawal doesn\'t move his head; he can\'t, much.',
-      again: 'Femi, in his chair.',
+      again: 'Femi, on the end of his cables.',
       options: [
         { id: 'lawal.what2', text: 'What are you?', if: { not: { seen: 'lawal.what' } }, next: 'what' },
         { id: 'lawal.why', text: 'Why did you sit down?', if: { all: [{ seen: 'lawal.what' }, { not: { seen: 'lawal.why' } }] }, next: 'why' },
@@ -709,7 +709,7 @@ export const d_hc_lawal: DialogueDef = {
       ],
     },
     kes_done: {
-      text: 'It takes all of the night. Across the core the cabinets go dark an aisle at a time, and somewhere far off every door in the Reach loses its voice. When it is done Kes sits back on her heels and laughs, and keeps laughing, and Femi Lawal turns his head in his chair, for the first time in forty-one years further than an inch, to look at her. "Nobody\'s on the string," Kes says. "Nobody. Not me, not him, not Baek\'s arm, not anybody." She wipes her face. "Obviously."',
+      text: 'It takes all of the night. Across the core the cabinets go dark an aisle at a time, and somewhere far off every door in the Reach loses its voice. When it is done Kes sits back on her heels and laughs, and keeps laughing, and Femi Lawal turns his head, for the first time in forty-one years further than an inch, to look at her. "Nobody\'s on the string," Kes says. "Nobody. Not me, not him, not Baek\'s arm, not anybody." She wipes her face. "Obviously."',
       again: 'Kes, laughing on the floor of the dark core.',
       options: afterCut('lawal.kes.done'),
     },
@@ -719,7 +719,7 @@ export const d_hc_lawal: DialogueDef = {
       options: afterCut('lawal.kes.bitten'),
     },
     kes_lost: {
-      text: 'She finds the channel and takes it round him and burns it, and you feel the moment it goes, because the whole core goes dark at once and every door in the Reach loses its voice, and Kes is still on the string when it burns. She doesn\'t make a sound. She sits back on her heels with her two fingers still on her port and her eyes open and something in them goes out, very gently, like a lamp somebody has turned down to save oil. Femi Lawal is crying in his chair. He is free. She did that. She is gone.',
+      text: 'She finds the channel and takes it round him and burns it, and you feel the moment it goes, because the whole core goes dark at once and every door in the Reach loses its voice, and Kes is still on the string when it burns. She doesn\'t make a sound. She sits back on her heels with her two fingers still on her port and her eyes open and something in them goes out, very gently, like a lamp somebody has turned down to save oil. Femi Lawal is crying. He is free. She did that. She is gone.',
       again: 'Kes, on the floor of the dark core.',
       interject: [
         { companion: TAMSIN, text: 'Tamsin kneels by her and closes her eyes, and holds her hand, and doesn\'t say anything, the way they did in the Cistern.', effects: [T(-5)] },
@@ -733,16 +733,16 @@ export const d_hc_lawal: DialogueDef = {
       options: [{ text: '(Help her up.)', exit: true }],
     },
     seized: {
-      text: 'The key is a lattice token the size of a thumb set into the chair behind his head. It comes out with a sound like a tooth. Femi Lawal gasps, and his hands open on the chair\'s arms, and the hum stops, because it is not his any more. It is in your hand, warm, and through it, very faintly, you can feel all of them: every door in the Reach, waiting to be told. He gets up. It takes him a long time. "The gardens," he says. "I\'d like to see the gardens."',
+      text: 'The key is a lattice token the size of a thumb set into the chair behind his head. It comes out with a sound like a tooth. Femi Lawal gasps, and his hands open on the chair\'s arms, and the hum stops, because it is not his any more. It is in your hand, warm, and through it, very faintly, you can feel all of them: every door in the Reach, waiting to be told. He lets go of the chair. It takes him a long time. "The gardens," he says. "I\'d like to see the gardens."',
       again: 'The key in your hand, warm.',
       interject: [{ companion: KES, text: 'Kes looks at the key in your hand for a long moment and doesn\'t say anything. With Kes, that is very loud.' }],
       options: [{ text: '(Put it away.)', exit: true }],
     },
     left: { text: 'Femi closes his eyes. "Yes," he says. "That\'s what everybody decides." The hum goes on.', again: 'The hum, going on.', options: [{ text: '(Leave.)', exit: true }] },
-    after: { text: '"Designate." Femi, in his chair, holding his note. He doesn\'t ask you anything.', again: 'Femi, holding his note.', options: [bye] },
+    after: { text: '"Designate." Femi, the cables hanging off his neck, holding his note. He doesn\'t ask you anything.', again: 'Femi, holding his note.', options: [bye] },
     free: {
       text: [
-        { if: { at: 'hc_terrace' }, text: 'Femi Lawal on a bench in the gardens in his cardigan, with the scars on his neck open to the air, watching the rain come out of the pipes at four. "I could feel it from the chair," he says. "Every day. The citizens walking under it. I never once stood in it." He holds out his hand to the rain.' },
+        { if: { at: 'hc_terrace' }, text: 'Femi Lawal in the gardens in his cardigan, with the scars on his neck open to the air, looking up at the pipes the rain comes out of at four. "I could feel it from the chair," he says. "Every day. The citizens walking under it. I never once stood in it." He holds out his hand as if it were raining.' },
         { text: 'The keeper\'s chair, empty, the cables lying on the seat like something shed.' },
       ],
       again: 'Femi, in the rain.',

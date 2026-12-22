@@ -334,7 +334,7 @@ export const d_an_sorlie_hall: DialogueDef = {
   id: 'd_an_sorlie_hall', owner: 'npc_an_07', start: [{ node: 'stair' }],
   nodes: {
     stair: {
-      text: 'Sorlie at the stair\'s foot in the gallery\'s dark with a hand lamp, his man behind him with the sled. He looks down the gallery at the green lamp at its end the way a man looks at a figure that has finally come right. "There," he says softly. "Show me, and stand aside."',
+      text: 'Sorlie at the stair\'s foot in the gallery\'s dark with a lamp at his belt, his man behind him with the sled. He looks down the gallery at the green lamp at its end the way a man looks at a figure that has finally come right. "There," he says softly. "Show me, and stand aside."',
       again: '"Show me, and stand aside."',
       options: [
         { id: 'sh.yes', text: 'Take it.', if: { not: SETTLED }, effects: KELSO_SOLD, next: 'took' },
@@ -421,7 +421,7 @@ export const d_an_kwesi_pem: DialogueDef = {
   id: 'd_an_kwesi_pem', owner: 'npc_an_02', start: [{ node: 'hut' }],
   nodes: {
     hut: {
-      text: 'Kwesi, flat against the inverter house\'s back wall with his knees up and a sack of cells beside him, his face grey under the dust. "Don\'t open the door wide," he says, before anything. "They see the door. There\'s three. They\'ve been over all day." He is trying very hard not to cry and nearly managing. "I was going to run at noon. Then one stooped on a hare out there and I didn\'t."',
+      text: 'Kwesi, flat against the inverter house\'s back wall with a sack of cells at his feet, his face grey under the dust. "Don\'t open the door wide," he says, before anything. "They see the door. There\'s three. They\'ve been over all day." He is trying very hard not to cry and nearly managing. "I was going to run at noon. Then one stooped on a hare out there and I didn\'t."',
       again: 'Kwesi, against the wall.',
       interject: [
         { companion: TAMSIN, text: 'Tamsin is down on the floor beside him before you\'ve shut the door, her shoulder against his. "We\'re here," she says. "We\'re not leaving you. That\'s decided. Now we just do the how."', effects: [A(TAMSIN, 3)] },

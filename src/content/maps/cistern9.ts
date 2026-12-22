@@ -1201,9 +1201,25 @@ export const cistern9: MapDef = {
       y: 4,
       facing: 2,
       if: {
-        not: {
-          flag: "a3_open"
-        }
+        all: [
+          {
+            not: {
+              any: [
+                {
+                  knows: "tamsin_replied"
+                },
+                {
+                  flag: "tam_out"
+                }
+              ]
+            }
+          },
+          {
+            not: {
+              flag: "a3_open"
+            }
+          }
+        ]
       }
     },
     {

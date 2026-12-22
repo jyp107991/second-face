@@ -71,6 +71,8 @@ fill(48, 29, 60, 44, 'r')
 fill(37, 18, 40, 20, 'm')
 
 rows = [''.join(r) for r in g]
+# the raid on Tollhouse 9 agreed and not yet run (nor made idle by a stamped pass): Vasha and her Dogs wait by the wall, not at the camp
+RAID_ON = {'all': [{'flag': 'rd_raid_agreed'}, {'not': {'flag': 'th_raided'}}, {'not': {'flag': 'th_passed'}}, {'not': {'flag': 'a2_spire_done'}}]}
 PAY = {'all': [{'flag': 'a3_open'}, {'not': {'flag': 'th_fight'}}]}
 
 props = [
@@ -172,10 +174,10 @@ tollhouse = {
         # Act 3: the ones on the west side of the bar (side quest q_a3_pay)
         {'def': 'npc_sq_15', 'x': 28, 'y': 23, 'facing': 3, 'if': PAY}, {'def': 'npc_sq_17', 'x': 27, 'y': 21, 'facing': 3, 'if': PAY}, {'def': 'npc_sq_18', 'x': 27, 'y': 26, 'facing': 3, 'if': PAY},
         # The Dogs, if you brought them: they wait at the west verge until the gate talk turns to a fight.
-        {'def': 'npc_rd_02', 'id': 'raid_vasha', 'schedule': [], 'x': 12, 'y': 21, 'facing': 1, 'if': {'all': [{'flag': 'rd_raid_agreed'}, {'not': {'flag': 'th_raided'}}]}},
-        {'def': 'npc_rd_g2', 'id': 'raid_d1', 'schedule': [], 'x': 11, 'y': 26, 'facing': 1, 'if': {'all': [{'flag': 'rd_raid_agreed'}, {'not': {'flag': 'th_raided'}}]}},
-        {'def': 'npc_rd_g4', 'id': 'raid_d2', 'schedule': [], 'x': 13, 'y': 27, 'facing': 1, 'if': {'all': [{'flag': 'rd_raid_agreed'}, {'not': {'flag': 'th_raided'}}]}},
-        {'def': 'npc_rd_g6', 'id': 'raid_d3', 'schedule': [], 'x': 10, 'y': 20, 'facing': 1, 'if': {'all': [{'flag': 'rd_raid_agreed'}, {'not': {'flag': 'th_raided'}}]}},
+        {'def': 'npc_rd_02', 'id': 'raid_vasha', 'schedule': [], 'x': 12, 'y': 21, 'facing': 1, 'if': RAID_ON},
+        {'def': 'npc_rd_g2', 'id': 'raid_d1', 'schedule': [], 'x': 11, 'y': 26, 'facing': 1, 'if': RAID_ON},
+        {'def': 'npc_rd_g4', 'id': 'raid_d2', 'schedule': [], 'x': 13, 'y': 27, 'facing': 1, 'if': RAID_ON},
+        {'def': 'npc_rd_g6', 'id': 'raid_d3', 'schedule': [], 'x': 10, 'y': 20, 'facing': 1, 'if': RAID_ON},
     ],
     'triggers': [
         {'id': 'arrive_w', 'x': 1, 'y': 20, 'w': 5, 'h': 8, 'text': 'Tollhouse 9. A wall of poured concrete across the old highway, a tower with a lamp, and a gate with two sets of sandbags. Everything past here is somebody\'s.', 'effects': [{'learn': 'seen_tollhouse'}]},

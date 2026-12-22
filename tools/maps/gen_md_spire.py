@@ -135,8 +135,10 @@ SOTO_COMES = ALL(F('hc_soto_met'), NOT({'dead': 'npc_hc_02'}))
 QUILL_COMES = ALL(NOT(SOTO_COMES), NOT({'dead': 'npc_cr_11'}))
 # the column's lead: Lowe while he lives (before the door or on its apron), else Reyes
 LOWE_DEAD = ANY({'dead': 'npc_md_01'}, {'dead': 'npc_md_01_apron'})
-LOWE_CLOSE = ALL(AT_CLOSE, NOT(LOWE_DEAD))
-REYES_CLOSE = ALL(AT_CLOSE, LOWE_DEAD, NOT({'dead': 'npc_md_12'}), NOT({'dead': 'npc_md_12_apron'}))
+# the column's lead stays with the Cistern's people at Carrick's buffer until the designate has been there (gen_md_docks.py)
+AT_BUFFER = ALL(F('a3_c9', 'relocated'), ANY(*[F('a3_c9_how', v) for v in ('order', 'forced', 'consent')]), NOT(F('a3_c9_after')))
+LOWE_CLOSE = ALL(AT_CLOSE, NOT(AT_BUFFER), NOT(LOWE_DEAD))
+REYES_CLOSE = ALL(AT_CLOSE, NOT(AT_BUFFER), LOWE_DEAD, NOT({'dead': 'npc_md_12'}), NOT({'dead': 'npc_md_12_apron'}))
 # the Unwritten turned at Knock to the city's book: Petra, or Juniper Lowry leading if Petra is dead, and the other two
 UW_CLOSE = ALL(AT_CLOSE, F('a3_unwritten', 'with_you'))
 ALLY_CLOSE = lambda a: ALL(AT_CLOSE, F(f'a3_ally_{a}'))
@@ -151,7 +153,7 @@ A3_CLOSE_NPCS = [
     {'def': 'npc_md_12', 'x': 35, 'y': 27, 'facing': 2, 'schedule': [], 'dialogue': 'd_a3_lowe_close', 'if': REYES_CLOSE},
     {'def': 'npc_of_02', 'x': 17, 'y': 41, 'facing': 1, 'schedule': [], 'dialogue': 'd_a3_petra_close', 'if': ALL(UW_CLOSE, NOT({'dead': 'npc_of_02'}))},
     {'def': 'npc_a3_u1', 'x': 17, 'y': 41, 'facing': 1, 'schedule': [], 'dialogue': 'd_a3_petra_close', 'if': ALL(UW_CLOSE, {'dead': 'npc_of_02'}, NOT({'dead': 'npc_a3_u1'}))},
-    {'def': 'npc_a3_u2', 'x': 18, 'y': 42, 'facing': 0, 'schedule': [], 'dialogue': 'd_a3_thaddeus_close', 'if': ALL(UW_CLOSE, NOT({'dead': 'npc_a3_u2'}))},
+    {'def': 'npc_a3_u2', 'x': 18, 'y': 42, 'facing': 0, 'schedule': [], 'dialogue': 'd_a3_thaddeus_close', 'if': ALL(UW_CLOSE, NOT(F('a3_end')), NOT({'dead': 'npc_a3_u2'}))},
     {'def': 'npc_a3_u3', 'x': 16, 'y': 42, 'facing': 1, 'schedule': [], 'dialogue': 'd_a3_rhoda_close', 'if': ALL(UW_CLOSE, NOT({'dead': 'npc_a3_u3'}))},
     # the allies the muster called who count at the close: their envoys, and the two readers in person
     {'def': 'npc_a3_31', 'x': 24, 'y': 33, 'facing': 0, 'schedule': [], 'if': ALLY_CLOSE('choir')},
@@ -205,7 +207,7 @@ A3_STEPS_NPCS = [
      'if': ALL(PNR, LOWE_DEAD, NOT({'dead': 'npc_md_12'}), NOT({'dead': 'npc_md_12_apron'}))},
     # the Unwritten's blade: with the ones who came east from the card on, or out of the crowd once the sash is on and Ash burned his letter
     {'def': 'npc_a3_u2', 'id': 'npc_a3_u2_steps', 'x': 26, 'y': 26, 'facing': 0, 'schedule': [], 'dialogue': 'd_a3_steps',
-     'if': ALL(STEPS_OPEN, NOT(THADDEUS_DEAD), NOT(F('a3_blade', 'wardens')), ANY(F('a3_unwritten', 'with_you'), ALL(BLADE_SENT, STEPS_WORN)))},
+     'if': ALL(STEPS_OPEN, NOT(F('a3_end')), NOT(THADDEUS_DEAD), NOT(F('a3_blade', 'wardens')), ANY(F('a3_unwritten', 'with_you'), ALL(BLADE_SENT, STEPS_WORN)))},
 ]
 A3_STEPS_TRIGGERS = [
     # the steps' scene, if it was ever left before the sash was answered (the point of no return's "(Go up.)" opens it first)

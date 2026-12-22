@@ -59,7 +59,7 @@ export const UW_WAITING: Cond = ALL(
 );
 /** Drawn on: placed at any hour (and hostile) until the after-trigger settles it. `a3_uw_fight` holds who led (petra | juniper). */
 export const UW_FIGHTING: Cond = ALL(F('a3_uw_fight'), NOT(F('a3_unwritten')));
-export const UW_PLACED: Cond = ANY(ALL(UW_NIGHT, UW_WAITING), UW_FIGHTING);
+export const UW_PLACED: Cond = ALL(NOT(F('a3_pnr')), ANY(ALL(UW_NIGHT, UW_WAITING), UW_FIGHTING));
 /** The three who were drawn on are down: whoever led, and the other two. */
 export const UW_DOWN: Cond = ALL(ANY(ALL(F('a3_uw_fight', 'petra'), { dead: PETRA }), ALL(F('a3_uw_fight', 'juniper'), { dead: U1 })), { dead: U2 }, { dead: U3 });
 /** Hale drawn on, until the after-trigger settles it; and down. */

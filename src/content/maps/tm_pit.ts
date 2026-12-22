@@ -951,7 +951,24 @@ export const tm_pit: MapDef = {
       def: "npc_tm_02",
       x: 35,
       y: 36,
-      facing: 2
+      facing: 2,
+      if: {
+        not: {
+          all: [
+            {
+              flag: "ln_called"
+            },
+            {
+              not: {
+                flag: "ln_done"
+              }
+            },
+            {
+              flag: "ln_came_four"
+            }
+          ]
+        }
+      }
     },
     {
       def: "npc_tm_03",

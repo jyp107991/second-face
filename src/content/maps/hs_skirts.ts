@@ -1860,9 +1860,30 @@ export const hs_skirts: MapDef = {
       y: 22,
       facing: 2,
       if: {
-        not: {
-          inParty: "npc_hs_01"
-        }
+        all: [
+          {
+            not: {
+              inParty: "npc_hs_01"
+            }
+          },
+          {
+            not: {
+              all: [
+                {
+                  flag: "a3_summoned"
+                },
+                {
+                  flag: "kes_joined"
+                },
+                {
+                  not: {
+                    flag: "kes_left"
+                  }
+                }
+              ]
+            }
+          }
+        ]
       }
     },
     {
@@ -1871,10 +1892,31 @@ export const hs_skirts: MapDef = {
       y: 7,
       facing: 2,
       if: {
-        not: {
-          flag: "ks_maren",
-          eq: "hanged"
-        }
+        all: [
+          {
+            not: {
+              flag: "ks_maren",
+              eq: "hanged"
+            }
+          },
+          {
+            not: {
+              all: [
+                {
+                  flag: "ln_called"
+                },
+                {
+                  not: {
+                    flag: "ln_done"
+                  }
+                },
+                {
+                  flag: "ln_came_shift"
+                }
+              ]
+            }
+          }
+        ]
       }
     },
     {
@@ -1902,6 +1944,23 @@ export const hs_skirts: MapDef = {
                 },
                 {
                   flag: "a3_ally_shift"
+                }
+              ]
+            }
+          },
+          {
+            not: {
+              all: [
+                {
+                  flag: "ln_called"
+                },
+                {
+                  not: {
+                    flag: "ln_done"
+                  }
+                },
+                {
+                  flag: "ln_came_shift_armed"
                 }
               ]
             }

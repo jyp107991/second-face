@@ -210,7 +210,7 @@ CLEAN_WAITING = {'all': [FAMILY_WAITING, RUNNING, {'not': {'flag': 'tm_clean_fou
 FAMILY_IN = {'any': [{'flag': 'tm_family_in', 'eq': 'path'}, {'flag': 'tm_family_in', 'eq': 'adit'}, {'flag': 'tm_family_in', 'eq': 'escorted'}]}
 npcs = [
     {'def': 'npc_tm_01', 'x': 44, 'y': 27, 'facing': 2, 'if': {'not': {'flag': 'tm_ragna', 'eq': 'gone'}}},
-    {'def': 'npc_tm_02', 'x': 35, 'y': 36, 'facing': 2},
+    {'def': 'npc_tm_02', 'x': 35, 'y': 36, 'facing': 2, 'if': {'not': {'all': [{'flag': 'ln_called'}, {'not': {'flag': 'ln_done'}}, {'flag': 'ln_came_four'}]}}},  # gone to Openfield for the Long Night
     {'def': 'npc_tm_03', 'x': 59, 'y': 39, 'facing': 0},
     {'def': 'npc_tm_04', 'x': 15, 'y': 37, 'facing': 2},
     {'def': 'npc_tm_05', 'x': 64, 'y': 26, 'facing': 2},

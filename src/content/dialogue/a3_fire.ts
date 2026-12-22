@@ -142,7 +142,7 @@ export const WREN_GUILD_NODES: Record<string, NodeDef> = {
 };
 
 const K_GUILD_TEXT = {
-  camp: 'Kes hasn\'t wound the cable all evening. When she speaks it is once, with her hand on the back of her neck. "Openfield. You stood with the guild and the Concern." She doesn\'t cry; she has decided not to. "You handed them the Flats. And everyone on them who signs." She gets up. "I said I\'d stay till I\'d said it to your face. I\'ve said it." She goes north, toward the Line and the Shift.',
+  camp: 'Kes hasn\'t wound the cable all evening. When she speaks it is once, with her hand on the back of her neck. "Openfield. You stood with the guild and the Concern." She doesn\'t cry; she has decided not to. "You handed them the Flats. And everyone on them who signs." She steps back from the fire. "I said I\'d stay till I\'d said it to your face. I\'ve said it." She goes north, toward the Line and the Shift.',
   waiting: 'Kes is where you left her, and she doesn\'t get up to meet you. "I heard about Openfield," she says, with her hand on the back of her neck. "You stood with the guild and the Concern. You handed them the Flats, and everyone on them who signs." She doesn\'t cry; she has decided not to. "I waited so I could say it to your face. I\'ve said it." She goes north, toward the Line, and the Shift.',
   close: 'Kes is at the fire with her hand on the back of her neck, and she doesn\'t look at you when you sit. "I heard about Openfield the day after," she says. "You stood with the guild and the Concern. You handed them the Flats, and everyone on them who signs." She doesn\'t cry; she has decided not to. "I came to the steps to say it to your face. I\'m not going up them with you." She goes off across the close, north, toward the Line.',
 };

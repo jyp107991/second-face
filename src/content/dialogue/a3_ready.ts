@@ -2,7 +2,7 @@ import type { DialogueDef, NodeDef, OptionDef, PassiveDef } from '../../engine/d
 import type { Cond, Effect } from '../../engine/world/logic';
 import { HOLD_LINES, type HoldGroup } from '../quests/a3';
 import {
-  A3_OPEN, ALLY, ALLY_NEEDS, ASH, AT_CLOSE, CHARGE_OPEN, CHARGE_POWDER, ILYA, IN, KES, LOWE, LOWE_CLOSE, NINE, NINE_CONSCIENCE, ODILE, PNR_OPEN, RAFE,
+  A3_OPEN, ALLY, ALLY_NEEDS, ASH, AT_CLOSE, CHARGE_OPEN, CHARGE_POWDER, ILYA, IN, KES, LOWE, LOWE_CLOSE, NINE, NINE_CONSCIENCE, ODILE, PLATFORM_OPEN, PNR_OPEN, RAFE,
   RAFE_WIRES, READY_OPEN, REYES, REYES_CLOSE, SHIFT_CASES, TAMSIN, WITH_YOU, WREN, type Ally,
 } from '../world/a3_conds';
 import { WARN_LEFT } from '../world/a3_letters';
@@ -81,7 +81,7 @@ const ACT_OPTIONS = (x: string): OptionDef[] => [
     effects: [...DONE('lowe', 'I asked Captain Reyes to keep the wardens at their posts the night I went up the steps, whatever the schedule did.'), TRUST(REYES, 3)],
   },
   {
-    id: `a3r.kress${x}`, text: '(Send to the lane post for whoever leads the column now.)', if: ALL(READY_OPEN('lowe'), NOT(LOWE_CLOSE), NOT(REYES_CLOSE)), next: 'r_kress',
+    id: `a3r.kress${x}`, text: '(Send to the lane post for whoever leads the column now.)', if: ALL(READY_OPEN('lowe'), NOT(LOWE_CLOSE), NOT(REYES_CLOSE), NOT(PLATFORM_OPEN)), next: 'r_kress',
     effects: DONE('lowe', 'I asked the column, through its senior warden, to keep the wardens at their posts the night I went up the steps, whatever the schedule did.'),
   },
   {
@@ -292,7 +292,7 @@ function chargeNodes(back: OptionDef): Record<string, NodeDef> {
       options: [back],
     },
     ch_orrin: {
-      text: 'Orrin makes it up on the plank without a word, a handful at a time, tamping with the heel of his palm the way you would bed a pillar, and crimps the cap with a tool he has carried on a string round his neck since before you were born. He tapes the leads back. "Shot-firer\'s rule," he says, handing it over. "You count everybody out before, and you count everybody back after, and if the numbers don\'t match you don\'t go home." He sits back down on the empty cases. "I hope your numbers match."',
+      text: 'Orrin makes it up on the plank without a word, a handful at a time, tamping with the heel of his palm the way you would bed a pillar, and crimps the cap with a tool he has carried on a string round his neck since before you were born. He tapes the leads back. "Shot-firer\'s rule," he says, handing it over. "You count everybody out before, and you count everybody back after, and if the numbers don\'t match you don\'t go home." He goes back to the empty cases. "I hope your numbers match."',
       again: 'Orrin sits on the empty cases, counting something on his fingers.',
       interject: CH_INTERJECT,
       options: [back],

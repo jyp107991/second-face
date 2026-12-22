@@ -660,7 +660,37 @@ export const hc_board: MapDef = {
       dialogue: "d_hc_quill",
       schedule: [],
       if: {
-        flag: "cr_concern"
+        all: [
+          {
+            flag: "cr_concern"
+          },
+          {
+            flag: "cr_chair"
+          },
+          {
+            not: {
+              all: [
+                {
+                  flag: "a3_summoned"
+                },
+                {
+                  not: {
+                    all: [
+                      {
+                        flag: "hc_soto_met"
+                      },
+                      {
+                        not: {
+                          dead: "npc_hc_02"
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
       }
     },
     {

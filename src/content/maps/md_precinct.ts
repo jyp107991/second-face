@@ -1395,6 +1395,63 @@ export const md_precinct: MapDef = {
             },
             {
               dead: "npc_md_01_apron"
+            },
+            {
+              all: [
+                {
+                  flag: "ln_called"
+                },
+                {
+                  not: {
+                    flag: "ln_done"
+                  }
+                }
+              ]
+            },
+            {
+              any: [
+                {
+                  all: [
+                    {
+                      flag: "a3_open"
+                    },
+                    {
+                      not: {
+                        flag: "a3_c9"
+                      }
+                    }
+                  ]
+                },
+                {
+                  all: [
+                    {
+                      flag: "a3_c9",
+                      eq: "relocated"
+                    },
+                    {
+                      any: [
+                        {
+                          flag: "a3_c9_how",
+                          eq: "order"
+                        },
+                        {
+                          flag: "a3_c9_how",
+                          eq: "forced"
+                        },
+                        {
+                          flag: "a3_c9_how",
+                          eq: "consent"
+                        }
+                      ]
+                    },
+                    {
+                      not: {
+                        flag: "a3_c9_after"
+                      }
+                    }
+                  ]
+                }
+              ]
             }
           ]
         }
@@ -1441,7 +1498,56 @@ export const md_precinct: MapDef = {
             {
               all: [
                 {
-                  flag: "a3_summoned"
+                  any: [
+                    {
+                      flag: "a3_summoned"
+                    },
+                    {
+                      any: [
+                        {
+                          all: [
+                            {
+                              flag: "a3_open"
+                            },
+                            {
+                              not: {
+                                flag: "a3_c9"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          all: [
+                            {
+                              flag: "a3_c9",
+                              eq: "relocated"
+                            },
+                            {
+                              any: [
+                                {
+                                  flag: "a3_c9_how",
+                                  eq: "order"
+                                },
+                                {
+                                  flag: "a3_c9_how",
+                                  eq: "forced"
+                                },
+                                {
+                                  flag: "a3_c9_how",
+                                  eq: "consent"
+                                }
+                              ]
+                            },
+                            {
+                              not: {
+                                flag: "a3_c9_after"
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
                 },
                 {
                   any: [
@@ -1548,7 +1654,29 @@ export const md_precinct: MapDef = {
       y: 12,
       facing: 2,
       if: {
-        flag: "a3_open"
+        all: [
+          {
+            flag: "a3_open"
+          },
+          {
+            not: {
+              all: [
+                {
+                  flag: "a3_end",
+                  eq: "concern"
+                },
+                {
+                  flag: "a3_sold_up"
+                },
+                {
+                  not: {
+                    flag: "a3_crates"
+                  }
+                }
+              ]
+            }
+          }
+        ]
       }
     },
     {

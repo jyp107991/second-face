@@ -254,7 +254,8 @@ npcs = [
     # the night gang-master: put off the quay if the guild hangs the blame on him
     {'def': PLATT, 'x': 56, 'y': 37, 'facing': 3, 'if': NOT(F('dk_platt', 'off'))},
     {'def': OKSANA, 'x': 44, 'y': 47, 'facing': 2, 'if': NOT(F('dk_oksana', 'gone'))},
-    {'def': ROUX, 'x': 56, 'y': 20, 'facing': 2, 'if': NOT(F('dk_roux', 'recalled'))},
+    # at Openfield with the Grand Factor's wagons while the Long Night is on
+    {'def': ROUX, 'x': 56, 'y': 20, 'facing': 2, 'if': ALL(NOT(F('dk_roux', 'recalled')), NOT(ALL(F('ln_called'), NOT(F('ln_done')))))},
     {'def': IMOGEN, 'x': 23, 'y': 25, 'facing': 3, 'if': NOT(F('dk_hulls'))},
     {'def': KWABENA, 'x': 20, 'y': 9, 'facing': 3, 'if': NOT(F('dk_hulls', 'cleared'))},
     {'def': ABENA, 'x': 21, 'y': 7, 'facing': 3, 'if': NOT(F('dk_hulls', 'cleared'))},
@@ -292,8 +293,8 @@ CARRIED_WEST = ALL(F('a3_c9', 'relocated'), ANY(F('a3_c9_how', 'order'), F('a3_c
 PLATFORM_OPEN = ALL(CARRIED_WEST, NOT(F('a3_c9_after')))
 WALKED = ALL(CARRIED_WEST, F('a3_c9_after', 'walked'))
 BY_CRADLE = F('a3_buffer_how', 'cradle')
-LED_BY_LOWE = NOT({'dead': 'npc_md_01'})
-LED_BY_REYES = ALL({'dead': 'npc_md_01'}, NOT({'dead': 'npc_md_12'}))
+LED_BY_LOWE = ALL(NOT(F('a3_pnr')), NOT({'dead': 'npc_md_01'}))
+LED_BY_REYES = ALL(NOT(F('a3_pnr')), {'dead': 'npc_md_01'}, NOT({'dead': 'npc_md_12'}))
 WARDEN_UP = lambda i: NOT(ANY({'dead': i}, {'dead': i + '_apron'}))
 TAM_STOOD = ALL(F('tam_left', 'door'), NOT(F('a3_tamsin_dead')))
 B6K_NPCS = [

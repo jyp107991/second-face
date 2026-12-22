@@ -214,7 +214,7 @@ export const d_hs_kes: DialogueDef = {
     s2_keep: { text: '"Good." Something in her shoulders comes down an inch. "Nobody ever says that. They say, think what you could do with it." She looks up the hill. "Rafe would switch off every Concern piece on the slope at once, including Baek\'s arm and half the Shift\'s spines. Somebody up the hill would switch them off one at a time, on purpose." Very level: "If you ever give it to anyone, I\'m gone. That\'s not a threat. It\'s a timetable."', again: '"It\'s a timetable."', effects: [{ set: 'kes_redline_said' }], options: [rest] },
     s2_show: { text: 'She touches the back of her neck and does something you can\'t see, and the night gets a degree quieter, the way a room does when a machine you hadn\'t noticed stops. "There," she says. "Nobody\'s looking. For an hour." She lies back by the fire with her hands under her head. "This is the best hour of the day. Obviously."', again: '"The best hour of the day."', options: [rest] },
     s2_weapon: { text: '"It\'s a door." Sharp. "People keep calling doors weapons. It\'s a door they put in me without asking, and I found the handle." She picks the cable up again. "If you ever give it to anyone, I\'m gone. Remember I said."', again: '"Remember I said."', effects: [{ set: 'kes_redline_said' }], options: [rest] },
-    s2_me: { text: '"Yours is lit up like the gardens." She gets behind you and puts two fingers on the back of your neck, light, and does something. "There. An hour a night. Mine and yours." She sits back down. "Don\'t tell anyone. Obviously."', again: '"An hour a night. Mine and yours."', options: [rest] },
+    s2_me: { text: '"Yours is lit up like the gardens." She gets behind you and puts two fingers on the back of your neck, light, and does something. "There. An hour a night. Mine and yours." She steps back. "Don\'t tell anyone. Obviously."', again: '"An hour a night. Mine and yours."', options: [rest] },
 
     // stage 3 — slack (opens her quest)
     s3: {
@@ -345,7 +345,7 @@ export const d_hs_kes: DialogueDef = {
         { id: 'kes.x.nine.leave', text: '(Leave it between them.)', next: 'x_nine_leave' },
       ],
     },
-    x_nine_report: { text: '"Noted," Nine says, and something behind its lens moves. Kes stands up. "That\'s once," she says, very quietly, to you. "Hand that door to anyone else and I\'m gone." She goes to sit on the far side of the fire.', again: 'Kes, on the far side of the fire.', options: [rest] },
+    x_nine_report: { text: '"Noted," Nine says, and something behind its lens moves. Kes steps back from the fire. "That\'s once," she says, very quietly, to you. "Hand that door to anyone else and I\'m gone." She goes to sit on the far side of the fire.', again: 'Kes, on the far side of the fire.', options: [rest] },
     x_nine_blind: { text: 'Nine considers this for long enough that the fire needs feeding. "I will log it," it says, "as the Plan\'s largest error: a place it cannot see, and a person in it who walks out." Its lens dims, which is the nearest it comes to a smile. "Not her name." Kes grins at it. "Obviously," she says, and passes it the soup.', again: 'Nine and Kes, sharing the soup.', options: [rest] },
     x_nine_leave: { text: 'They leave it. Nine watches the lantern all night. Kes, for once, lets it.', again: 'Nine, watching the lantern.', options: [rest] },
     x_odile: {
