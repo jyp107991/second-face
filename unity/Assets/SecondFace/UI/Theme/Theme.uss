@@ -206,12 +206,43 @@
 
 /* ---- the HUD (Hud.cs): plates over the world inside the safe area ---- */
 .sf-hud__area { flex-grow: 1; }
-.sf-hud__objective {
+.sf-hud__column {
     position: absolute;
     left: 20px;
     top: 20px;
-    max-width: 46%;
-    padding: 10px 18px 12px 18px;
+    max-width: 44%;
+    align-items: flex-start;
+}
+.sf-hud__objective { max-width: 100%; padding: 10px 18px 12px 18px; }
+/* what a place says as the player comes into it (PlaceCard.cs) */
+.sf-hud__place {
+    max-width: 100%;
+    min-height: 48px;
+    margin-top: 10px;
+    padding: 12px 18px;
+    border-left-width: 4px;
+    border-left-color: rgba(242, 234, 219, 0.4);
+}
+.sf-hud__place-text {
+    -unity-font-definition: url("../Fonts/Literata-Regular.asset");
+    font-size: var(--fs-24);
+    color: var(--plate-text);
+    white-space: normal;
+}
+.sf-hud__place-more { font-size: var(--fs-20); color: var(--plate-dim); margin-top: 6px; -unity-text-align: middle-right; }
+/* what somebody says in passing, over their head (BarkLabel.cs) */
+.sf-hud__bark {
+    position: absolute;
+    max-width: 320px;
+    padding: 6px 12px;
+    border-radius: 6px;
+    background-color: var(--plate);
+    -unity-font-definition: url("../Fonts/Literata-Italic.asset");
+    font-size: var(--fs-22);
+    color: var(--plate-text);
+    white-space: normal;
+    -unity-text-align: middle-center;
+    translate: -50% -100%;
 }
 .sf-hud__when {
     -unity-font-definition: url("../Fonts/Barlow-SemiBold.asset");
@@ -420,7 +451,22 @@
     white-space: normal;
     color: var(--ink);
 }
+.sf-dialogue__body { flex-grow: 1; flex-shrink: 1; min-height: 0; }
 .sf-dialogue__scroll { flex-grow: 1; flex-shrink: 1; }
+/* the page goes on below its foot (DialoguePanel.Below) */
+.sf-dialogue__below { position: absolute; left: 0; right: 0; bottom: 0; height: 64px; align-items: center; justify-content: flex-end; }
+.sf-dialogue__more {
+    width: 128px;
+    height: 48px;
+    min-width: 0;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    border-width: 0;
+    background-color: rgba(0, 0, 0, 0);
+    color: var(--ochre);
+}
+.sf-dialogue__more:enabled:hover { background-color: rgba(0, 0, 0, 0.05); }
 .sf-dialogue__scroll .unity-scroll-view__content-container { padding: 4px 24px 24px 24px; }
 .sf-dialogue__log { margin-bottom: 4px; }
 .sf-dialogue__logged-line {
@@ -668,6 +714,17 @@
     border-color: var(--paper);
     background-color: var(--ink);
 }
+.sf-map__ring {
+    position: absolute;
+    left: 14px;
+    top: 14px;
+    width: 36px;
+    height: 36px;
+    border-radius: 18px;
+    border-width: 4px;
+    border-color: var(--rust);
+}
+.sf-map__place--aim .sf-map__dot { background-color: var(--ochre); }
 .sf-map__place--here .sf-map__dot { background-color: var(--rust); }
 .sf-map__place--on .sf-map__dot { border-color: var(--ochre); width: 22px; height: 22px; left: 21px; top: 21px; border-radius: 11px; }
 .sf-map__name {

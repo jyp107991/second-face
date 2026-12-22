@@ -11,6 +11,7 @@ import { SITES } from '../../src/content/world/sites';
 import { JOBS } from '../../src/content/jobs';
 import { SOUNDS } from '../../src/content/world/sound';
 import { RUINS } from '../../src/content/ruins';
+import { withPlaces } from './whither';
 
 const OUT = path.resolve(process.argv[2] ?? 'unity/Assets/StreamingAssets/content');
 fs.mkdirSync(OUT, { recursive: true });
@@ -41,7 +42,7 @@ function dump(name: string, value: unknown): void {
 dump('maps', MAPS);
 dump('npcs', NPCS);
 dump('dialogues', DIALOGUES);
-dump('quests', QUESTS);
+dump('quests', withPlaces({ quests: QUESTS, dialogues: DIALOGUES, npcs: NPCS, maps: MAPS }));
 dump('items', ITEMS);
 dump('perks', PERKS);
 dump('traits', TRAITS);

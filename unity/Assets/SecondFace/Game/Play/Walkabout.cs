@@ -62,6 +62,13 @@ namespace SecondFace.Game.Play
         public event System.Action<string> Said;
         /// <summary>The same for a line that takes some reading, with how long it stands (ms).</summary>
         public event System.Action<string, long> Told;
+        /// <summary>What a place says as the player comes into it (null: the game ended, nothing of it is left to read).</summary>
+        public event System.Action<string> Described;
+        /// <summary>Somebody near says something in passing: whose head it is said over, and the words.</summary>
+        public event System.Action<Transform, string> Spoke;
+        internal void SpeakUp(Transform head, string line) => Spoke?.Invoke(head, line);
+        /// <summary>The people about saying things as the player goes by.</summary>
+        public Chatter Chatter { get; private set; }
         /// <summary>The container open now (null when none).</summary>
         public LootScreen Loot { get; private set; }
         /// <summary>Things on the ground: the bundles in the world (P6.1).</summary>
@@ -114,7 +121,7 @@ namespace SecondFace.Game.Play
         /// <summary>A map trigger fires: its line said, its effects applied, the quests and the people brought up to date.</summary>
         public void Fire(Core.Scene.TriggerDef def)
         {
-            if (!string.IsNullOrEmpty(def.Text)) Said?.Invoke(def.Text);
+            if (!string.IsNullOrEmpty(def.Text)) Described?.Invoke(def.Text);
             if (Stage != null && Stage.Clock != null) Game.Minutes = Stage.Clock.Minutes;
             var before = Game.Minutes;
             if (def.Effects != null) Logic.Apply(def.Effects, Game, new Host(this));
@@ -245,6 +252,7 @@ namespace SecondFace.Game.Play
         public void End()
         {
             Begun = false;
+            Described?.Invoke(null);
             Drop();
             WorldOrigin.Keeper.Leader = null;
             _arriving = null;
@@ -353,6 +361,7 @@ namespace SecondFace.Game.Play
                 Combat.Ended += outcome => { if (outcome == "defeat") Defeated?.Invoke(); else Settle(); };
                 Combat.Starting += () => Milestone?.Invoke();
             }
+            if (Chatter == null) { Chatter = gameObject.AddComponent<Chatter>(); Chatter.Walkabout = this; }
             if (Triggers == null) { Triggers = gameObject.AddComponent<Triggers>(); Triggers.Walkabout = this; }
             if (Exits == null) { Exits = gameObject.AddComponent<Exits>(); Exits.Walkabout = this; }
             if (Pad == null)
@@ -855,7 +864,7 @@ namespace SecondFace.Game.Play
                     yield return null;
                     if (!Placed || Paused || Busy || _provoking > 0 || (Combat != null && Combat.Active) || Conversation is { IsOpen: true } || UIService.Instance is { Top: not null }) continue;
                     var line = _news.Dequeue();
-                    var ms = 2000 + 55L * line.Length;
+                    var ms = (long)(Reading.Seconds(line) * 1000);
                     Told?.Invoke(line, ms);
                     yield return new WaitForSeconds(ms / 1000f);
                 }
@@ -1356,7 +1365,13 @@ namespace SecondFace.Game.Play
             }
             else if (verb == "trade" && OpenTrade(who))
                 while (Trade != null && Trade.IsOpen) yield return null;
-            else yield return new WaitForSeconds(6f);
+            else
+            {
+                // (no conversation with them, or none now: they still answer, or it is said that they do not)
+                var answered = verb == "talk" && Chatter != null && Chatter.Answer(who.GetComponent<Townsperson>());
+                if (verb == "talk" && !answered) Said?.Invoke(Strings.Get("people.no_words", string.IsNullOrEmpty(who.Title) ? Strings.Get("people.someone") : who.Title));
+                yield return new WaitForSeconds(answered ? 4f : verb == "talk" ? 1.5f : 6f);
+            }
             if (gaze != null && gaze.Target == walkerHead) gaze.Target = null;
             if (walkerGaze != null && walkerGaze.Target == head) walkerGaze.Target = null;
         }

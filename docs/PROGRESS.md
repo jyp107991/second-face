@@ -27,7 +27,7 @@ branches, which never merge: a trial is a test that measures one change on the w
 `main` when its Unity tests pass on GitHub. In it:
 - **The whole story can be finished** (P10, P11): a bot plays sixteen characters from the opening to the credits by the game's own
   rules (`StoryWalk`, `PacingTests`), the endings are shown (slides, a photograph, credits), about 20 world events that could never happen now do
-  (their places were named as maps: Core `Here`). By the pacing table one playthrough is about 57 hours.
+  (their places were named as maps: Core `Here`). By the pacing table one playthrough is about 63 hours (60 to 65), with the fourteen side quests of 12-22.
 - **Every place is built** (P10): 39 places of the story, 16 rooms and halls inside them, 52 ruins (`PlaceBuilder`, `PlaceWorks`,
   `PlaceCells`, `CityKit`, `RegionKit`). The generated prefabs are not committed: the app's build and `PlacesPlayTests` make what changed.
   Their first pictures (2026-12-22) are not good enough: bare ground, flat concrete, nights near black, 86 of 272 views over 150 draw
