@@ -343,6 +343,7 @@ namespace SecondFace.Game.People
                     OutF = d.OutF, OutI = d.OutI, OutPushAt = d.PushAt, KeptP = d.KeptP, KeptN = d.KeptN, KeptRot = d.KeptRot, SlotLen = d.SlotLen, Held = d.Held,
                 },
             };
+            HeldIn(d, job.Kernel);   // TEMP held
             return true;
         }
 
@@ -353,6 +354,7 @@ namespace SecondFace.Game.People
             var d = _used;
             _used = null;
             if (d == null) return;
+            HeldDone(d);   // TEMP held
             foreach (var n in ArmBones)
             {
                 var i = d.Named[n];

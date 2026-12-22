@@ -34,7 +34,7 @@ namespace SecondFace.Tests
     /// from the game camera (default and closest zoom), the conversation view and human height. Any measure past its
     /// limit fails the gate (S2).
     /// </summary>
-    public class HumanMotionGateTests
+    public partial class HumanMotionGateTests   // TEMP held (branch wip/pick-held1 only)
     {
         /// <summary>The quick set (every CI run): women and men, slim, broad and heavy, young and old, several peoples and
         /// trades' clothes; the last is made as the player's body.</summary>
@@ -831,8 +831,8 @@ namespace SecondFace.Tests
             Assert.That(people.Count, Is.GreaterThan(0), "no people made");
             yield return Wait(1f);
 
-            void Record(string state, MotionProbe.K? kind) { foreach (var s in people) { s.Probe.State = state; s.Probe.Kind = kind; } }
-            void Stop() { foreach (var s in people) s.Probe.Kind = null; }
+            void Record(string state, MotionProbe.K? kind) { HeldNow(state, kind != null); foreach (var s in people) { s.Probe.State = state; s.Probe.Kind = kind; } }   // TEMP held
+            void Stop() { HeldNow(null, false); foreach (var s in people) s.Probe.Kind = null; }   // TEMP held
             void Place(Vector3 offset, float yaw)
             {
                 foreach (var s in people)
@@ -846,6 +846,13 @@ namespace SecondFace.Tests
                 }
             }
 
+            if (HeldArms != null)   // TEMP held: the fight alone, with the held arms' step recorded
+            {
+                HeldBegin(report, people.Select(s => s.Go));
+                yield return Fighting(people, root, runner, assets.Combat, false, (st, k) => Record(st, k), Stop, Place);
+                HeldEnd();
+                goto heldJudged;
+            }
             // 0. the pace each gait plays at for this body at the game's speeds, and the cadence it gives (P1, P2)
             foreach (var s in people)
             {
@@ -1102,6 +1109,7 @@ namespace SecondFace.Tests
                 Object.Destroy(cam.gameObject);
             }
 
+            heldJudged: ;   // TEMP held
             // the verdict
             var fails = failures ?? new List<string>();
             var table = new List<Dictionary<string, object>>();
@@ -1290,6 +1298,7 @@ namespace SecondFace.Tests
 
             foreach (var (item, arms) in new[] { ("w_carbine556", "rifle"), ("w_pistol9", "pistol"), ("w_machete", "melee"), ((string)null, "unarmed"), ("w_sledge", "club2") })
             {
+                if (HeldArms != null && !HeldArms.Contains(arms)) continue;   // TEMP held
                 views.Clear();
                 foreach (var s in people) views.Add(CombatViews.ForBody(GateUnit(s.Id, item), s.Go.transform, runner, fx, set, Female(s.Id), theirs: false));
                 yield return Wait(1.2f);
