@@ -247,7 +247,7 @@ const d_sq_ballast: DialogueDef = {
       again: `Eleven, side by side.`,
       options: [
         ask('ballast.boots', '(Look at their boots.)', 'boots'), ask('ballast.tags', '(Look at what is round their necks.)', 'tags'), ask('ballast.bones', '(Look at how they died.)', 'bones'),
-        ask('ballast.ash', '(Ash has taken off his robe and folded it.)', 'ash', IN(ASH)),
+        ask('ballast.ash', '(Ash has taken off his coat and folded it.)', 'ash', IN(ASH)),
         { text: '(Peg the tarpaulin down again.)', exit: true },
       ],
     },
@@ -452,7 +452,7 @@ export const LINE_LAYS: Lay[] = [
         again: `"I don't suppose I'll be asked."`,
         effects: [pay(60)],
         interject: [
-          { companion: ASH, text: `Ash has dug as much as anyone. He puts his robe on again over the dirt. "It's better than it was," he says. "They're lying deeper. So is it." He walks ahead of you all the way back to the platform.`, effects: [A(ASH, -5)] },
+          { companion: ASH, text: `Ash has dug as much as anyone. He puts his coat on again over the dirt. "It's better than it was," he says. "They're lying deeper. So is it." He walks ahead of you all the way back to the platform.`, effects: [A(ASH, -5)] },
           { companion: TAMSIN, text: `"So now there's two of us who know, and one of them's him," Tamsin says. "That isn't quiet. That's just him carrying it by himself."`, effects: [A(TAMSIN, -4)] },
         ],
         options: [{ text: '(Walk back in the dark.)', exit: true }],
@@ -479,7 +479,7 @@ export const LINE_LAYS: Lay[] = [
     options: [ask('sq.halina', '(Show her the checks.) Gang Number One. Who were they?', 'sq_gang', ALL(Q(RD), { item: 'k_sq_tags' }))],
     nodes: {
       sq_gang: {
-        text: `She does not touch them. She reads the rims through a glass. Then she goes to the bottom of the cupboard, under the spare fuses, under a folded flag, and brings out a register so old that the guild's name is not in it. "The gang had its own book. Numbers and names and what each man could do, because the paymaster could not tell them apart and was too lazy to learn." She opens it flat. "I was seventeen. I had the lamp-boy's post. It was my first month." She finds the page without looking for it. "Occupation, permanent way, West Halt section. Eleven nights. And then, in the stationmaster's hand: SECTION CLEAR. Pasted in behind it is a receipt: CARBINES, NINE, ON LOAN. Nine signatures, some of them crosses. "I asked him where they had gone, and he said I would do well in signals if I wrote down what happened, and did not ask what it was."`,
+        text: `She does not touch them. She reads the rims through a glass. Then she goes to the bottom of the cupboard, under the spare fuses, under a folded flag, and brings out a register so old that the guild's name is not in it. "The gang had its own book. Numbers and names and what each man could do, because the paymaster could not tell them apart and was too lazy to learn." She opens it flat. "I was seventeen. I had the lamp-boy's post. It was my first month." She finds the page without looking for it. "Occupation, permanent way, West Halt section. Eleven nights." And then, in the stationmaster's hand: SECTION CLEAR. Pasted in behind it is a receipt: CARBINES, NINE, ON LOAN. Nine signatures, some of them crosses. "I asked him where they had gone, and he said I would do well in signals if I wrote down what happened, and did not ask what it was."`,
         again: `SECTION CLEAR.`,
         effects: [{ learn: 'sq_gang_names' }, { give: 'k_sq_paybook' }],
         options: [go('sq_gang2', 'And did you?')],

@@ -435,7 +435,7 @@ const d_sq_keren: DialogueDef = {
       again: `"I'd have made the bread."`,
       effects: [{ learn: 'sq_keren_told' }, { trust: { npc: 'npc_sq_03', by: 20 } }],
       interject: [
-        { companion: ILYA, text: `Ilya takes his cap off his shaved head and stands there holding it. "He took his boots off," he says. It seems to matter to him more than the rest. "You don't, if you fall."`, effects: [A(ILYA, 3)] },
+        { companion: ILYA, text: `Ilya takes his hat off his shaved head and stands there holding it. "He took his boots off," he says. It seems to matter to him more than the rest. "You don't, if you fall."`, effects: [A(ILYA, 3)] },
         { companion: TAMSIN, text: `"You told her," Tamsin says afterwards, and bumps you with her shoulder, hard. "Before the ones in the office. Good. Good."`, effects: [A(TAMSIN, 5)] },
       ],
       options: [{ text: '(Leave her with him.)', exit: true }],
@@ -462,7 +462,7 @@ const d_sq_body: DialogueDef = {
       text: `Jory Penhallow, fifty-odd, a big mild face gone the colour of the river. Somebody has combed his hair. There is a great deal to read, if you can bear to read it.`,
       again: `A big mild face, combed.`,
       options: [
-        ask('body.feet', '(His feet.)', 'feet'), ask('body.hands', '(His hands.)', 'hands'), ask('body.rope', '(The rope.)', 'rope'), ask('body.pockets', '(His pockets.)', 'pockets'),
+        ask('tow.feet', '(His feet.)', 'feet'), ask('tow.hands', '(His hands.)', 'hands'), ask('tow.rope', '(The rope.)', 'rope'), ask('tow.pockets', '(His pockets.)', 'pockets'),
         { text: '(Cover him.)', exit: true },
       ],
     },

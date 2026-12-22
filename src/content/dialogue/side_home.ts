@@ -416,7 +416,7 @@ export const HOME_LAYS: Lay[] = [
         text: `"What's wrong with them?" says Yusra Hadid. It is the first thing she'd ask about anybody. Feet, you say, mostly. A baby with a cold. A man who can't see. "Can any of them sew?" You think of the woman with the birdcage, turning up a hem by firelight in stitches that you couldn't find. "I've the whole of the east street, and one pair of hands," says the mender. "I sat up with four of them last week, and I lost the one I'd gone to sleep on. There's a room behind here with a door. I'd not even ask that she was good; I'd just want somebody to say 'Yusra, wake up.'" She has gone back to her blade. "So, yes. And I'll do the feet. You can say it was me who said so."`,
         again: `"I'd just want somebody to say 'Yusra, wake up.'"`,
         effects: [{ learn: 'sq_v_yusra' }],
-        interject: [{ companion: KES, text: `"I could say it," says Kes. "I mean, not every day. If I was passing." Yusra Hadid looks at her silver hand for a time. "You could do more than that," says the mender. Kes goes pink.`, effects: [A(KES, 5)] }],
+        interject: [{ companion: KES, text: `"I could say it," says Kes. "I mean, not every day. If I was passing." Yusra Hadid looks at her quick, scarred hands for a time. "You could do more than that," says the mender. Kes goes pink.`, effects: [A(KES, 5)] }],
         options: [back('intro')],
       },
     },
