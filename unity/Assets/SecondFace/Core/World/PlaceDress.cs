@@ -805,17 +805,22 @@ namespace SecondFace.Core.World
                 var worn = Math.Min(1f, _toWay[k] / 1.4f);
                 if (_r.Chance(theme.Green / 80f * by * patch * worn * 3.4f)) Put(theme.Green > 14 && _r.Chance(0.16) ? "shrub" : "weeds", _r.Int(0, Looks - 1), x, z, R(0, 360), theme.Colours, 0);
             }
+            var signs = new List<(string Kind, float X, float Z)>();
             for (var n = (int)(area * 0.3f); n > 0; n--)
             {
                 var k = free[_r.Int(0, free.Count - 1)]; var theme = At(k); if (theme.Marks.Length == 0) continue;
                 var patch = Patch(_walk.Middle(k).X, _walk.Middle(k).Z, 7f, 37);
                 if (!_r.Chance(theme.Marked / 30f * patch * 3f)) continue;
                 var kind = theme.Marks[_r.Int(0, theme.Marks.Length - 1)]; var (x, z) = _walk.Middle(k);
-                // (painted lines lie square to the walls, ruts along the way)
-                var yaw = kind is "m_stripes" or "m_number" or "m_arrow" ? _r.Int(0, 3) * 90 : kind is "m_track" or "m_tread" ? Facing(k) + 90 : R(0, 360);
+                // (painted signs are for somebody: an arrow is on a way and along it, a number by a wall, and none beside another;
+                // painted lines lie square to the walls, ruts along the way)
+                var painted = kind is "m_stripes" or "m_number" or "m_arrow";
+                if (painted && signs.Any(s => (s.X - x) * (s.X - x) + (s.Z - z) * (s.Z - z) < (s.Kind == kind ? 324f : 49f))) continue;
+                if (kind is "m_arrow" && _toWay[k] > 0.5f || kind is "m_number" && wall[k] > 2.6f) continue;
+                var yaw = kind is "m_stripes" or "m_number" ? _r.Int(0, 3) * 90 : kind is "m_arrow" or "m_track" or "m_tread" ? Facing(k) + 90 : R(0, 360);
                 if (kind is "m_track" or "m_tread" && _toWay[k] > 2.2f) continue;
                 if (kind is "m_drift" && wall[k] > 2.5f && _r.Chance(0.6)) continue;
-                Put(kind, _r.Int(0, Looks - 1), x, z, yaw, theme.Colours, 0, over: true);
+                if (Put(kind, _r.Int(0, Looks - 1), x, z, yaw, theme.Colours, 0, over: true) && painted) signs.Add((kind, x, z));
             }
         }
 
