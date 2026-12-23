@@ -137,24 +137,9 @@ namespace SecondFace.Tests
             Assert.That(deep, Is.GreaterThan(20)); Assert.That(dry, Is.GreaterThan(20));
 
             // a road straight over the river: its two banks, and the middle of its ford
-            var river = world.Gen.Rivers[0]; (Vector2 a, Vector2 b)? ford = null;
-            foreach (var w in world.Layout.Roads.Where(w => w.Id == "riverdock-meridian"))
-            {
-                Vector2? into = null; var last = Vector2.zero;
-                for (var i = 0; i + 1 < w.Points.Count && ford == null; i++)
-                {
-                    var p = new Vector2(w.Points[i][0], w.Points[i][1]); var q = new Vector2(w.Points[i + 1][0], w.Points[i + 1][1]);
-                    for (var s = 0f; s < Vector2.Distance(p, q); s += 2f)
-                    {
-                        var at = Vector2.MoveTowards(p, q, s); var (d, along, _, _) = river.Nearest(at.x, at.y); var wet = d < river.HalfAt(along) + 14f;
-                        if (wet && into == null) into = last;
-                        if (!wet && into is { } from) { if (Vector2.Distance(from, at) < 200f && d > river.HalfAt(along)) { ford = (from, at); break; } into = null; }
-                        last = at;
-                    }
-                }
-            }
-            Assert.That(ford, Is.Not.Null, "a road over the river");
-            var (a, b) = ford.Value; var mid = (a + b) / 2f;
+            var fords = Fords(world).Where(f => f.Way == "riverdock-meridian" && Vector2.Distance(f.Points[0], f.Points[^1]) < 200f).ToList();
+            Assert.That(fords, Is.Not.Empty, "a road straight over the river");
+            var (a, b) = (fords[0].Points[0], fords[0].Points[^1]); var mid = (a + b) / 2f;
             yield return Ground(world, streamer, nav, walker, mid.x, mid.y);
             Vector3 On(Vector2 p) { Assert.That(NavMesh.SamplePosition(WorldOrigin.ToUnity(new Vector3(p.x, Height(streamer, p.x, p.y), p.y)), out var hit, 4f, NavMesh.AllAreas), Is.True, $"ground at {p}"); return hit.position; }
             var path = new NavMeshPath(); NavMesh.CalculatePath(On(a), On(b), NavMesh.AllAreas, path);
@@ -173,6 +158,90 @@ namespace SecondFace.Tests
                 foreach (var p in new[] { mid + side * off, mid - side * off })
                     if (Under(p.x, p.y) > WorldWater.Wade + 0.6f) { stopped++; Assert.That(DeepWater.Stops(On(a), WorldOrigin.ToUnity(new Vector3(p.x, Height(streamer, p.x, p.y), p.y))), Is.True, $"into the river at {p}"); }
             Assert.That(stopped, Is.GreaterThan(3));
+        }
+
+        /// <summary>Every road and track that goes over the river is walked over it, from the dry ground of one bank to that of the other: on
+        /// the walkable mesh, no deeper than the knees, with no detour, and a tap ahead is a way and not deep water. (The long ones, that go
+        /// down the river's bed, in pieces; all are looked at before the test says no.)</summary>
+        [UnityTest, Timeout(2400000)]
+        public IEnumerator EveryFordIsWalkedFromBankToBank()
+        {
+#if UNITY_EDITOR
+            var layers = AssetDatabase.LoadAssetAtPath<BiomeLayerSet>("Assets/SecondFace/Terrain/BiomeLayers.asset");
+#else
+            BiomeLayerSet layers = null;
+#endif
+            var world = new GameObject("World").AddComponent<WorldService>();
+            yield return world.Load();
+            Assert.That(world.Ready, Is.True, world.Error);
+            var streamer = new GameObject("Streamer").AddComponent<WorldStreamer>();
+            streamer.World = world; streamer.Layers = layers;
+            var nav = new GameObject("WorldNav").AddComponent<WorldNav>();
+            nav.Streamer = streamer; nav.Size = 240f;
+            var walker = new GameObject("Walker").transform; walker.SetParent(nav.transform, true);
+            var fords = Fords(world); var wrong = new System.Collections.Generic.List<string>();
+            Assert.That(fords.Count, Is.GreaterThan(4), "ways over the river");
+            const int Piece = 45;   // (90 m: a piece and the ground to either side of it are on one walkable mesh)
+            foreach (var (way, points) in fords)
+            {
+                float deepest = float.MinValue, walked = 0f; var bad = wrong.Count;
+                for (var k = 0; k < points.Count - 1; k += Piece)
+                {
+                    var end = Mathf.Min(k + Piece, points.Count - 1); var mid = points[(k + end) / 2]; var what = $"{way} at {mid.x:0}, {mid.y:0}";
+                    yield return Ground(world, streamer, nav, walker, mid.x, mid.y);
+                    bool On(Vector2 p, out Vector3 at)
+                    {
+                        var on = NavMesh.SamplePosition(WorldOrigin.ToUnity(new Vector3(p.x, Height(streamer, p.x, p.y), p.y)), out var hit, 3f, NavMesh.AllAreas); at = hit.position; return on;
+                    }
+                    if (!On(points[k], out var from) || !On(points[end], out var to)) { wrong.Add(what + ": the way itself is not walked on"); continue; }
+                    var path = new NavMeshPath(); NavMesh.CalculatePath(from, to, NavMesh.AllAreas, path);
+                    float most = float.MinValue, length = 0f;
+                    for (var i = 0; i + 1 < path.corners.Length; i++)
+                    {
+                        var l = Vector3.Distance(path.corners[i], path.corners[i + 1]); length += l;
+                        for (var s = 0f; s <= l; s += 1f)
+                        {
+                            var w = WorldOrigin.ToWorld(Vector3.MoveTowards(path.corners[i], path.corners[i + 1], s));
+                            most = Mathf.Max(most, world.Water.LevelAt(w.x, w.z).level - Height(streamer, w.x, w.z));
+                        }
+                    }
+                    deepest = Mathf.Max(deepest, most); walked += length;
+                    if (path.status != NavMeshPathStatus.PathComplete) wrong.Add(what + ": no way on");
+                    else if (most > WorldWater.Wade + 0.1f) wrong.Add($"{what}: {most:0.00} m deep");
+                    else if (length > (end - k) * 2f * 1.3f + 6f) wrong.Add($"{what}: {length:0} m round for {(end - k) * 2} m");
+                    else if (DeepWater.Stops(from, to)) wrong.Add(what + ": a tap ahead is answered as too deep");
+                }
+                Debug.Log($"WorldWaterPlayTests: the ford of {way}, {points[0].x:0}, {points[0].y:0} to {points[^1].x:0}, {points[^1].y:0}, {(points.Count - 1) * 2} m: {walked:0} m walked, {deepest:0.00} m deep at most, {wrong.Count - bad} wrong");
+            }
+            Assert.That(wrong, Is.Empty, string.Join("; ", wrong));
+        }
+
+        /// <summary>Where a road or a track goes over the river: the way, and its points every 2 m from the dry ground before the river to that
+        /// after it (one for ways that go over together).</summary>
+        private static System.Collections.Generic.List<(string Way, System.Collections.Generic.List<Vector2> Points)> Fords(WorldService world)
+        {
+            var river = world.Gen.Rivers[0]; var all = new System.Collections.Generic.List<(string Way, System.Collections.Generic.List<Vector2> Points)>();
+            foreach (var w in world.Layout.Roads)
+            {
+                var wade = new System.Collections.Generic.List<Vector2>(); var over = false; var last = new Vector2(w.Points[0][0], w.Points[0][1]);
+                for (var i = 0; i + 1 < w.Points.Count; i++)
+                {
+                    var p = new Vector2(w.Points[i][0], w.Points[i][1]); var q = new Vector2(w.Points[i + 1][0], w.Points[i + 1][1]);
+                    for (var s = 0f; s < Vector2.Distance(p, q); s += 2f)
+                    {
+                        var at = Vector2.MoveTowards(p, q, s); var (d, along, _, _) = river.Nearest(at.x, at.y);
+                        if (d < river.HalfAt(along) + 14f) { if (wade.Count == 0) wade.Add(last); wade.Add(at); over |= d < 3f; }   // (over its middle, not along its bank)
+                        else if (wade.Count > 0)
+                        {
+                            wade.Add(at); var mid = wade[wade.Count / 2];
+                            if (over && !all.Any(f => Vector2.Distance(f.Points[f.Points.Count / 2], mid) < 30f)) all.Add((w.Id, wade));
+                            wade = new System.Collections.Generic.List<Vector2>(); over = false;
+                        }
+                        last = at;
+                    }
+                }
+            }
+            return all;
         }
 
         private static float Height(WorldStreamer streamer, float x, float z)
