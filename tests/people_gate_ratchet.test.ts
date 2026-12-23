@@ -39,7 +39,8 @@ describe('the motion gate ratchet', () => {
 
   it('leaves out a new measure (introduced) while the measures differ, from the keys and the totals; then compares it', () => {
     // (its own spec, not the live file's: the live `introduced` empties once a verdict is committed on the new measure's code, as the file's rule says)
-    const withNew = { ...spec, introduced: { FY1: 'a new measure (test)', FY2: 'a new measure (test)' } };
+    // (and none remeasured: the live file's, while it names one, asks the verdict for that measure's reading before, rule 4)
+    const withNew = { ...spec, remeasured: {}, introduced: { FY1: 'a new measure (test)', FY2: 'a new measure (test)' } };
     const now = { set: 'full', measures: 'm2', date: 'now', byMeasure: { ...base.byMeasure, 'FY1 combat:aim': 30, 'FY2 combat:ready': 9 } };
     expect(worse(base, now, withNew)).toEqual([]);
     const r = judge(base, now, withNew, [], ['before', 'now']);
@@ -111,6 +112,57 @@ describe('the motion gate ratchet', () => {
     it('needs nothing listed when no key is worse', () => {
       const better = { ...now, byMeasure: { W3: 4, A1: 2, 'C1 combat:strike': 10, 'F1 combat:aim': 10 } };
       expect(judge(was, better, spec, [], history).problems).toEqual([]);
+    });
+  });
+
+  describe('a remeasured measure wipes no debt (rule 4, main 2026-12-22: the measure batch of Q7 and Q8)', () => {
+    const re = { ...spec, remeasured: { C1: 'on the drawn surfaces (test)' } };
+    const d0 = '2026-12-20T00:00:00Z', d1 = '2026-12-21T00:00:00Z', d2 = '2026-12-22T00:00:00Z';
+    const was = { set: 'full', measures: 'm1', date: d1, byMeasure: { W3: 4, 'C1 combat:throw': 78, 'C1 combat:rise': 3, 'C1 combat:hit': 27 } };
+    // the batch: C1 on the new reading reads more; its reading before is the verdict before's, cell for cell
+    const now = { set: 'full', measures: 'm2', date: d2, byMeasure: { W3: 4, 'C1 combat:throw': 120, 'C1 combat:rise': 9, 'C1 combat:hit': 40 },
+      oldReadings: { C1: { 'C1 combat:throw': 78, 'C1 combat:rise': 3, 'C1 combat:hit': 27 } } };
+    const throwRow = { key: 'C1 combat:throw', before: 48, after: 78, cause: 'test', fix: 'test', since: d1 };
+    const riseRow = { key: 'C1 combat:rise', before: 2, after: 3, cause: 'test', fix: 'test', since: d0 };
+
+    it('passes a measure batch whose reading before is the verdict before\'s, its open waivers not yet due', () => {
+      expect(judge(was, now, re, [throwRow], [d1, d2]).problems).toEqual([]);
+    });
+
+    it('fails a verdict without the remeasured measure\'s reading before', () => {
+      const bare = { ...now, oldReadings: undefined };
+      expect(judge(was, bare, re, [], [d1, d2]).problems.some((p) => p.includes('no reading before'))).toBe(true);
+    });
+
+    it('fails a key worse on the reading before: the batch moved people', () => {
+      const moved = { ...now, oldReadings: { C1: { ...now.oldReadings.C1, 'C1 combat:hit': 28 } } };
+      expect(judge(was, moved, re, [], [d1, d2]).problems.some((p) => p.includes('C1 combat:hit is worse on its reading before'))).toBe(true);
+    });
+
+    it('keeps an open waiver due as it was, on the reading before, though the new reading would clear it', () => {
+      // the rise row: since d0, two verdicts on (d1, d2), still 3 > 2 on the reading before; the new reading at 1 would pass rule 3
+      const low = { ...now, byMeasure: { ...now.byMeasure, 'C1 combat:rise': 1 } };
+      const pr = judge(was, low, re, [riseRow], [d0, d1, d2]).problems;
+      expect(pr.some((p) => p.includes('C1 combat:rise expired on the reading before'))).toBe(true);
+    });
+
+    it('discharges a waiver at or below its before on the reading before, in its row, and only so', () => {
+      const back = { ...now, oldReadings: { C1: { ...now.oldReadings.C1, 'C1 combat:rise': 2 } } };
+      const was2 = { ...was, byMeasure: { ...was.byMeasure, 'C1 combat:rise': 2 } };
+      // not discharged: fails
+      expect(judge(was2, back, re, [riseRow], [d0, d1, d2]).problems.some((p) => p.includes('discharge it'))).toBe(true);
+      // discharged as the rule says: passes, its baseline the new reading's 9
+      const done = { ...riseRow, before: 9, after: 9, since: d2, discharged: { on: d2, old: 2, before: 2 } };
+      expect(judge(was2, back, re, [done], [d0, d1, d2]).problems).toEqual([]);
+      // discharged with other numbers, or while still over: fails
+      expect(judge(was2, back, re, [{ ...done, after: 12 }], [d0, d1, d2]).problems.some((p) => p.includes('discharged, so its before and after'))).toBe(true);
+      expect(judge(was2, back, re, [{ ...done, discharged: { on: d2, old: 1, before: 2 } }], [d0, d1, d2]).problems.some((p) => p.includes('discharged on a reading before of 1'))).toBe(true);
+      expect(judge(was, now, re, [{ ...done, discharged: { on: d2, old: 3, before: 2 } }], [d0, d1, d2]).problems.some((p) => p.includes('over its before'))).toBe(true);
+    });
+
+    it('asks nothing once the measures\' hash is the same (the next verdict judges the new reading as any other)', () => {
+      const next = { ...now, date: '2026-12-23T00:00:00Z', oldReadings: undefined };
+      expect(judge(now, next, re, [], [d1, d2, next.date]).problems).toEqual([]);
     });
   });
 });

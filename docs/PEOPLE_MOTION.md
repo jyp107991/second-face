@@ -97,7 +97,10 @@ It is binding. It sits beside the face and skin gate (`docs/PEOPLE_QA.md`) and i
    within two batches: still above it two verdicts after `since`, it blocks the batch. (4) Tests, the build and CI stay
    green. Since 2026-11-18 the comparison holds when the gate's own
    code changed too (a change of the measures' code is no exemption: only a measure made stricter, named in the inputs'
-   `remeasured` with its why, is left out until a verdict on the new code is committed); a set the verdict before did not
+   `remeasured` with its why, is left out until a verdict on the new code is committed, and wipes no debt: the verdict carries
+   its reading before (`oldReadings`), on which no key may be worse and on which the open waivers of its keys stay due; one at
+   or below its `before` there is discharged in its row, its new count its baseline: `tools/qa/gate_ratchet.mjs` rule 4, main's
+   ruling of 2026-12-22); a set the verdict before did not
    measure at all is not compared. **A fight's state set introduced after a baseline is compared on the set its states
    were measured under there** (the inputs' `aliases`: each measure's failing cells of the new set summed into the
    baseline set's): introduced with combat set v4, whose two-handed blows went to `strike2` and whose slips and ducks to
@@ -140,6 +143,16 @@ every frame. Angles are degrees, distances centimetres. "Down" and "horizon" are
 | K4 | Hips over the feet | the pelvis's middle past the outer foot across the body (cm, + beyond) | ≤ 2 | 4 | a weight shift brings the hips over the standing foot, not past it: a hip thrown out is a pose (the owner, 2026-11-09) |
 | K5 | A bent knee over its foot | a bent leg's (10° or more) knee, seen from above: where it points (from the middle of its hip and ankle) against whichever of the body's front and its foot's line is further in (+ in): so it may point anywhere between the two and 10° beyond (on a turned-out foot, K5 ≤ F3s + 10 measured on the foot's line) | ≤ 10 | 20 | a resting leg's knee bends the way its toes point [16]; a knee turned in across its foot reads as the owner's 'other knee turned in' (2026-11-09). Measured against the foot's own line (≤ 15, cap 25) until 2026-11-17: a real relaxed knee points ahead while the foot turns out 10–28°, so 8 of 13 real quiet-standing captures failed by their toe-out alone [17] |
 | C1 | Nothing clips | depth of a hand, forearm or lower upper-arm vertex (the upper arm's third nearest the elbow, which hangs clear of the waist; higher, the arm rests on the side of the chest, a contact both soft tissues take) inside the torso, hip or thigh skin, measured as its distance to the drawn surface: the nearest point on the torso's, hips' and thighs' own triangles (since 2026-11-18; baked mesh: found behind the three nearest skin points' planes, and inside by ray parity, two of three level rays crossing the skin an odd number of times; the planes alone call a point beside the top of a shoulder or below a hem inside, and over-read the depth: see the note under this table) | ≤ 0.5 | 1.5 | the owner's rule: arms, hands and clothing never sink into a body (CLAUDE.md §2) |
+
+**C1 reads what is drawn (the owner's Q7 and Q8, delegated 2026-12-22; the measure batch after LAND7).** The torso's and thighs'
+surface is the drawn body as the build files it, by dominant skin weight (RBS6, `Editor/Build/RocketboxLayers.cs`: a vertex is
+the body's when the torso or a thigh holds the most of its weight; a triangle when its three corners are), read from `BodySkin`
+with an identity check against the build's own triangle count; before, the gate's nearest-bone split of the neutral pose filed
+the skin under and behind the armpit as arm, so an arm sinking there read 0. Every worn layer's shell is a surface too (its torso
+and thighs by the same rule on the shell's own weights), and a sleeve's or a wrap's points over a hand, forearm or the elbow's
+third of an upper arm are arm points: before, C1 saw the bare body under the cloth. A point's depth is the deepest it lies under
+any surface it is inside, found and confirmed as below. The reading before is kept beside it as `C1o` (the `_c1v.json` file's
+`old_*` fields and the verdict's `oldReadings.C1`), and a measure batch shows it equal to the verdict before's, cell by cell.
 
 **C1 reads the drawn surface (coordinator's decision, 2026-11-18).** Until then C1 was the least of the three nearest body
 vertices' plane depths. On a convex hip whose vertices stand 4-7 cm apart a point under the chord between two vertices lies
@@ -289,8 +302,8 @@ furthest). Right-handed fighters, as the game's.
 
 | Measure | Aim, long gun (3: CMU 79_96, 80_03, 100STYLE Swat_ID) | Ready, long gun (2: CMU 79_96, 80_03) | Strike (10 takes: ACCAD Male2, CMU 143, 144, 141, 113) |
 |---|---|---|---|
-| FY1 pelvis yaw ° | 38.3 … 57.4 (38.1 … 57.6) since 2026-12-21 (was 45.3 … 60.4 (44.9 … 68.7) on the hands' line) | 14.7 … 39.2 (14.7 … 39.3) since 2026-12-21 (was 22.3 … 42.4 (22.3 … 42.5)) | −69.5 … +47.6 (−87.2 … +109.5) |
-| FY2 chest yaw ° | 53.4 … 66.0 (53.4 … 69.3) since 2026-12-21 (was 56.3 … 76.5 (56.1 … 84.6)) | 7.8 … 41.1 (7.3 … 41.1) since 2026-12-21 (was 15.4 … 44.3 (14.9 … 44.3)) | −64.4 … +50.4 (−80.3 … +99.0) |
+| FY1 pelvis yaw ° | 35.9 … 52.2 (35.7 … 52.4) since 2026-12-22, to the palm (to the wrist 38.3 … 57.4 (38.1 … 57.6); 45.3 … 60.4 (44.9 … 68.7) on the hands' line) | 12.4 … 34.0 (12.4 … 34.1) since 2026-12-22, to the palm (to the wrist 14.7 … 39.2 (14.7 … 39.3); 22.3 … 42.4 (22.3 … 42.5)) | −69.5 … +47.6 (−87.2 … +109.5) |
+| FY2 chest yaw ° | 48.3 … 63.7 (48.1 … 66.7) since 2026-12-22, to the palm (to the wrist 53.4 … 66.0 (53.4 … 69.3); 56.3 … 76.5 (56.1 … 84.6)) | 5.5 … 35.9 (5.0 … 35.9) since 2026-12-22, to the palm (to the wrist 7.8 … 41.1 (7.3 … 41.1); 15.4 … 44.3 (14.9 … 44.3)) | −64.4 … +50.4 (−80.3 … +99.0) |
 
 Held in the sets `aim` (the long gun's aim, shot and burst), `strike` (blows and a block; a one-handed weapon's blows to the
 unarmed fighters', as §8's rule for them) and the long gun's ready (`combat:ready:rifle` only: no pistol's or club's ready

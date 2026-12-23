@@ -359,6 +359,12 @@ each blow's line (upper chest to the striking hand at its furthest, combat_state
   **pelvis 14.7 … 39.2 (14.7 … 39.3), chest 7.8 … 41.1 (7.3 … 41.1)**. The same script reproduces this section's hands' line
   exactly, aim and ready (45.3 … 60.4 (44.9 … 68.7), 56.3 … 76.5 (56.1 … 84.6); 22.3 … 42.4 (22.3 … 42.5), 15.4 … 44.3 (14.9 …
   44.3)) (M1's `fy_q6.py`).
+- **The line ended on the palm (2026-12-22)**: the ruling of 2026-12-21 is the line from the pocket to the supporting hand; the derivation ended it at the
+  hand's WRIST joint, the game lays its gun through the supporting PALM (`Hand.Centre`: 0.55 of the wrist-to-knuckle length along the hand, 0.33 into the
+  palm). Same captures, frames, percentiles and pocket, the palm on the capture's own hand rotation, the length 0.1049 of the actor's hip height (the 79
+  bodies' mean): **aim pelvis 35.9 … 52.2 (35.7 … 52.4), chest 48.3 … 63.7 (48.1 … 66.7); ready pelvis 12.4 … 34.0 (12.4 … 34.1), chest 5.5 … 35.9
+  (5.0 … 35.9)**. The same script gives the wrist's limits above to the digit. With the clip builder's palm (7.5 cm along, 2 cm in) the ready's floors are
+  the same. The ready's floor is CMU 79_96's own rest (p2 12.42, p50 12.51), the actor of the game's ready (`tools/qa/calibration/long_gun_facing.py`).
 - Not measured: a pistol's aim or ready, a two-handed weapon's ready (no capture holds one facing a known line).
 
 ## 12. The owner's answers of 2026-12-16: the crouch held, the working arm, the contact point, the throw's own limits
