@@ -88,6 +88,53 @@ namespace SecondFace.Tests
             Assert.That(w.Do(plan.Deeds[n]), Is.True, "and there now");
         }
 
+        /// <summary>Somebody who stops the player on a road is met in the story too, where the game's dice had it so, and the word with them is told as
+        /// part of the way (it was counted with the deed before, and the play said of it that nothing should have opened).</summary>
+        [Test]
+        public void AWordOnTheRoadIsPartOfTheWay()
+        {
+            ContentFixture.Db();
+            var plan = StoryPlan.Read(File.ReadAllText(PlanPath(1))); var world = Layout(); var from = plan.Stretches[1].From; var w = plan.Until(from, world);
+            for (var n = from; n < plan.Deeds.Count; n++)
+            {
+                var b = plan.Deeds[n];
+                for (var k = 0; k < 24 && b.Map != null && b.Kind is not (Beat.Party or Beat.Read or Beat.Go) && Here.Map(w.G) != b.Map && w.Toward(b.Map) is { } hop; k++)
+                {
+                    if (hop.Exit == null && Here.Map(w.G) != "cistern9")
+                        for (var seed = 1u; seed < 40; seed++)
+                        {
+                            var g = StoryPlan.Copy(w.G); StoryWalk.Lighten(g); var probe = plan.At(world, StoryPlan.Copy(g));
+                            if (Journey.Go(probe.G, Registry.WorldMap, hop.Place, probe.Road(hop), new SecondFace.Core.Rng(seed), probe.Q).Stop is not { Dialogue: { } tree } stop) continue;
+                            var met = plan.At(world, g); met.Mirror = true; met.Do(new Beat { Kind = Beat.Wait, Minutes = 0 });
+                            var mark = met.Mark; met.Heard = new List<Beat> { new() { Kind = Beat.Talk, Map = stop.Map, Tree = tree } };
+                            met.Go(hop, seed);
+                            Assert.That(met.Since(mark).Select(x => x.Tree), Has.Member(tree), $"{hop.Place}, dice {seed}: the word on the road");
+                            Assert.That(Here.Map(met.G), Is.EqualTo(hop.Map), "and on, to where the way led");
+                            Assert.That(met.Unheard, Is.Empty);
+                            return;
+                        }
+                    w.Go(hop);
+                }
+                w.Make(b);
+            }
+            Assert.Fail("nobody on any road of the story");
+        }
+
+        /// <summary>What the story written down has and nobody would say at this hour either is not laid to the sleep of the one it is said to.</summary>
+        [Test]
+        public void SleepIsBlamedForWhatItKeepsAlone()
+        {
+            ContentFixture.Db();
+            var plan = StoryPlan.Read(File.ReadAllText(PlanPath(1))); var world = Layout();
+            var n = plan.Deeds.FindIndex(b => b.Kind == Beat.Talk && b.Id == "npc_ar_04"); var deed = plan.Deeds[n];
+            var w = plan.Until(n, world); Assert.That(w.To(deed.Map), Is.True);
+            w.G.Minutes = Math.Floor(w.G.Minutes / 1440 + 1) * 1440 + 300;
+            var up = w.Up(deed); Assert.That(up, Is.InRange(1, 1439), "asleep at five");
+            Assert.That(plan.Later(world, w.G, deed, up), Is.True);
+            var more = new Beat { Kind = deed.Kind, Map = deed.Map, Id = deed.Id, Tree = deed.Tree, Minutes = deed.Minutes, Said = deed.Said.Append("an answer nobody gives").ToList() };
+            Assert.That(plan.Later(world, w.G, more, up), Is.True, "with an answer that is not to be had at any hour");
+        }
+
         /// <summary>Writes a plan again (SF_STORY_PLAN: 1, or 2, which need not close what the first does), of the run SF_STORY_RUN (1 to 16),
         /// in <see cref="StoryPlan.PathOf"/>; several minutes. Its stretches have about as many ways to go each.</summary>
         [Test, Explicit("writes the plan the play tests play")]
