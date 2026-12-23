@@ -2,13 +2,14 @@
 // path, a throw's footprint, held shots' cones, the pad's cursor. Unlit, alpha-blended, vertex colour (the soft edges are
 // in the vertices' alpha), with fog. Vertices are pulled towards the camera along the view ray by a few centimetres plus
 // 0.4 % of the distance (as the roads are): drawn just over the ground they lie on, never sunk in its LOD mesh, never
-// shifted on screen. In a Resources folder so the player build carries it (Shader.Find).
+// shifted on screen. Drawn after the land, the roads and the buildings and before people and plants, so that pull never lays a
+// mark over the feet standing on it. In a Resources folder so the player build carries it (Shader.Find).
 Shader "SecondFace/Combat Ground"
 {
     Properties { }
     SubShader
     {
-        Tags { "Queue" = "Transparent-20" "RenderType" = "Transparent" "IgnoreProjector" = "True" "RenderPipeline" = "UniversalPipeline" }
+        Tags { "Queue" = "Geometry+445" "RenderType" = "Transparent" "IgnoreProjector" = "True" "RenderPipeline" = "UniversalPipeline" }
         Blend SrcAlpha OneMinusSrcAlpha
         ZWrite Off
         ZTest LEqual

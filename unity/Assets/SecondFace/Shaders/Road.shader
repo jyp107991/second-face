@@ -4,6 +4,7 @@
 // the ground shows through. Vertices are pulled towards the camera along the view ray (no shift on screen) by a few
 // centimetres plus 0.4 % of the distance: the terrain's LOD mesh can sit that far above the true ground far off, and the
 // strip would sink into it.
+// Drawn after the land and the buildings and before people and plants (AlphaTest): the pull would else paint the road over shoes.
 Shader "SecondFace/Road"
 {
     Properties
@@ -17,7 +18,7 @@ Shader "SecondFace/Road"
     }
     SubShader
     {
-        Tags { "Queue" = "Geometry+450" "RenderType" = "Transparent" "RenderPipeline" = "UniversalPipeline" "IgnoreProjector" = "True" }
+        Tags { "Queue" = "Geometry+440" "RenderType" = "Transparent" "RenderPipeline" = "UniversalPipeline" "IgnoreProjector" = "True" }
 
         Pass
         {
