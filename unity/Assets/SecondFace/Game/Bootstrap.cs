@@ -53,6 +53,7 @@ namespace SecondFace.Game
 
         private void Awake()
         {
+            Step("the scene");   // (the clock begins as this is made: what the scene names is read in after it, before this)
             SecondFace.Game.People.AfterPasses.Step += AutosaveAtStep;
             Application.lowMemory += ShortOfMemory;
             RenderTier.Apply();   // the rendering tier by graphics API, before anything renders
