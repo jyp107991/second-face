@@ -179,8 +179,9 @@ namespace SecondFace.Game.Play
                 if (_pending.Count > 0) yield return CarvesSettled();
                 var a = _battle.Choose(u);
                 Debug.Log($"Combat AI: {u.C.Name} ({u.C.Ap} AP) {a} at {Time.realtimeSinceStartup:0.0}s ({_battle.LastDecisionMs:0.0} ms)");
-                // (F3: the next decision is taken while the body may still walk its last move; anything but another move waits for it)
-                if (a.Kind != "move") yield return Arrive(u);
+                // (F3: the next decision is taken while the body may still walk its last move; anything but another move waits for it, and a
+                // blow walks on into its step: AttackUnit)
+                if (a.Kind is not ("move" or "attack" or "break")) yield return Arrive(u);
                 switch (a.Kind)
                 {
                     case "wait": step = 99; break;
@@ -287,6 +288,30 @@ namespace SecondFace.Game.Play
         /// path's corners its walk reads, frame by frame, while the fight goes on (the tests: they stay the move's own, FightMoveTests).</summary>
         public event System.Action<BattleUnit, Transform, IReadOnlyList<Vector3>> WalkUnseen;
 
+        /// <summary>A leg queued onto the walk its unit's body is still walking (F3): walked on through the last goal without braking, its
+        /// MoveEnded and this leg's MoveBegun raised at the joint. False when no walk is under way to join.</summary>
+        private bool WalkOn(BattleUnit u, Vector3 from, Vector3 goal, List<Vector3> corners, float metres, int move, double facing)
+        {
+            var v = ViewOf(u);
+            if (v?.Body == null || !_ends.TryGetValue(u, out var e)) return false;
+            var body = v.Body;
+            // (the goal this leg walks on from: the last leg queued, else the walk's own; ruled 2026-11-29: read from the walk's
+            // end alone, which only a joint moves on, every queued leg's MoveEnded named the walk's first goal, u26)
+            var was = _queuedTo.TryGetValue(u, out var q) ? q : e.Goal;
+            var wasId = _queuedId.TryGetValue(u, out var qi) ? qi : e.Move;   // (B2: the leg this joint ends)
+            if (!v.Queue(goal, corners, () =>
+                {
+                    MoveEnded?.Invoke(u, body, was, wasId);
+                    _ends[u] = (body, goal, move);
+                    if (_legsLeft.TryGetValue(u, out var n)) _legsLeft[u] = System.Math.Max(0, n - 1);
+                    BeginAtJoint = true;
+                    try { MoveBegun?.Invoke(u, body, from, goal, metres, corners, move); }
+                    finally { BeginAtJoint = false; }
+                })) return false;
+            _legsLeft[u] = _legsLeft.GetValueOrDefault(u) + 1; _queuedTo[u] = goal; _queuedId[u] = move; v.FaceWalk(facing);
+            return true;
+        }
+
         private IEnumerator MoveUnit(BattleUnit u, Vector3 to)
         {
             var v = ViewOf(u);
@@ -343,21 +368,7 @@ namespace SecondFace.Game.Play
                 {
                     // nothing to play at its end: walked on while the next decision is taken; the same unit's next move walks on through
                     // this one's goal without braking (its MoveEnded and the next one's MoveBegun as the body turns onto it)
-                    // (the goal this leg walks on from: the last leg queued, else the walk's own; ruled 2026-11-29: read from the walk's
-                    // end alone, which only a joint moves on, every queued leg's MoveEnded named the walk's first goal, u26)
-                    var was = _queuedTo.TryGetValue(u, out var q) ? q : _ends.TryGetValue(u, out var e) ? e.Goal : goal;
-                    var wasId = _queuedId.TryGetValue(u, out var qi) ? qi : _ends.TryGetValue(u, out var e2) ? e2.Move : 0;   // (B2: the leg this joint ends)
-                    if (chained && _ends.ContainsKey(u) && v.Queue(goal, corners, () =>
-                        {
-                            MoveEnded?.Invoke(u, body, was, wasId);
-                            _ends[u] = (body, goal, move);
-                            if (_legsLeft.TryGetValue(u, out var n)) _legsLeft[u] = System.Math.Max(0, n - 1);
-                            BeginAtJoint = true;
-                            try { MoveBegun?.Invoke(u, body, from, goal, metres, corners, move); }
-                            finally { BeginAtJoint = false; }
-                        }))
-                    { _legsLeft[u] = _legsLeft.GetValueOrDefault(u) + 1; _queuedTo[u] = goal; _queuedId[u] = move; v.FaceWalk(moved.Facing); }
-                    else
+                    if (!chained || !WalkOn(u, from, goal, corners, metres, move, moved.Facing))
                     {
                         // (P3: a move begins once the last is done standing, its end turn run)
                         if (chained) yield return Arrive(u);   // (S4: no Stood: the move cancels the end turn)
@@ -397,11 +408,16 @@ namespace SecondFace.Game.Play
                 var wv = ViewOf(r.Attacker);
                 if (wv?.Body == null) continue;
                 var struck = r.Result != null && r.Result.Hits.Any(h => h.Hit);
-                wv.FaceNext(r.Facing);
-                yield return wv.OnAim(body.position);
-                yield return wv.OnFire(body.position + Vector3.up * 1.1f + (struck ? Vector3.zero : Random.insideUnitSphere * 0.9f), struck, 0);
+                var blow = r.Strikes.Count > 0;   // (a guard's: struck, with its step)
+                if (blow) yield return ShowBlow(r);
+                else
+                {
+                    wv.FaceNext(r.Facing);
+                    yield return wv.OnAim(body.position);
+                    yield return wv.OnFire(body.position + Vector3.up * 1.1f + (struck ? Vector3.zero : Random.insideUnitSphere * 0.9f), struck, 0);
+                }
                 if (struck) v.OnHit(wv.Body.position, r.Result.Hits.First(h => h.Hit).Part, "hit");
-                if (struck) Heard?.Struck(r.Attacker, u, body.position + Vector3.up * 1.1f, false); else Heard?.Missed(u, body.position + Vector3.up * 1.1f, false);
+                if (struck) Heard?.Struck(r.Attacker, u, body.position + Vector3.up * 1.1f, blow); else Heard?.Missed(u, body.position + Vector3.up * 1.1f, blow);
                 _events.Clear(); Floats.FromHit(r, _events, Strings.Get); Floats_(_events, shown);
             }
             if (mine && u.InFight && _battle.Trip(u) is { } blast)
@@ -420,7 +436,7 @@ namespace SecondFace.Game.Play
             }
         }
 
-        /// <summary>An attack: the camera frames the two; the shooter aims; the rules resolve it; cover fire that answered it
+        /// <summary>An attack: the camera frames the two; a blow's step is walked (<see cref="Battle.StepIn"/>); the shooter aims; the rules resolve it; cover fire that answered it
         /// plays first; then each round (or the blow) with its hit reaction and number as it lands; a stray, a riposte, a
         /// follow-through; what it left (statuses, falls, a breaking nerve); the camera eases back. <paramref name="strike"/>: the blow
         /// in place of the weapon's (an implant's arm).</summary>
@@ -429,13 +445,24 @@ namespace SecondFace.Game.Play
             var av = ViewOf(att); var dv = ViewOf(def);
             if (av?.Body == null || dv?.Body == null) yield break;
             var theirs = Theirs(att);
-            yield return Arrive(att);
             var a = av.Body; var d = dv.Body;
-            _camera?.Frame(a.position, d.position, theirs);
-            av.FaceNext(_battle.Face(att, def.PX, def.PZ, aims: true));
+            var steps = strike != null ? _battle.PlanBionic(att, "break", def).Ok : CombatRules.IsMelee(CombatRules.WeaponOf(att.C).def) && _battle.Preview(att, def, aimed, burst).Ok;
+            var step = steps ? _battle.StepIn(att, def) : null;
+            var facing = _battle.Face(att, def.PX, def.PZ, aims: true);
+            if (step != null && step.Taken)
+            {
+                _camera?.Frame(WorldOrigin.ToUnity(step.X, a.position.y, step.Z), d.position, theirs);
+                yield return StepUp(att, step, facing);
+            }
+            else
+            {
+                yield return Arrive(att);
+                _camera?.Frame(a.position, d.position, theirs);
+            }
+            av.FaceNext(facing);
             yield return av.OnAim(d.position);
             var pic = Floats.Picture(_battle);
-            var hit = strike != null ? strike() : _battle.Attack(att, def, aimed, burst);
+            var hit = strike != null ? strike() : step != null ? _battle.Struck(step, aimed, burst) : _battle.Attack(att, def, aimed, burst);
             if (hit == null) { _camera?.Release(); yield break; }
             var shown = new Dictionary<BattleUnit, int>();
             // cover fire answered first
@@ -444,11 +471,16 @@ namespace SecondFace.Game.Play
                 var cv = ViewOf(r.Attacker);
                 if (cv?.Body == null) continue;
                 var struck = r.Result != null && r.Result.Hits.Any(h => h.Hit);
-                cv.FaceNext(r.Facing);
-                yield return cv.OnAim(a.position);
-                yield return cv.OnFire(a.position + Vector3.up * 1.1f + (struck ? Vector3.zero : Random.insideUnitSphere * 0.9f), struck, 0);
+                var held = r.Strikes.Count > 0;   // (a guard's blow: struck, with its step)
+                if (held) yield return ShowBlow(r);
+                else
+                {
+                    cv.FaceNext(r.Facing);
+                    yield return cv.OnAim(a.position);
+                    yield return cv.OnFire(a.position + Vector3.up * 1.1f + (struck ? Vector3.zero : Random.insideUnitSphere * 0.9f), struck, 0);
+                }
                 if (struck) av.OnHit(cv.Body.position, "torso", "hit");
-                if (struck) Heard?.Struck(r.Attacker, att, a.position + Vector3.up * 1.1f, false); else Heard?.Missed(att, a.position + Vector3.up * 1.1f, false);
+                if (struck) Heard?.Struck(r.Attacker, att, a.position + Vector3.up * 1.1f, held); else Heard?.Missed(att, a.position + Vector3.up * 1.1f, held);
                 _events.Clear(); Floats.FromHit(r, _events, Strings.Get); Floats_(_events, shown);
             }
             var melee = CombatRules.IsMelee(hit.Weapon);
@@ -494,13 +526,7 @@ namespace SecondFace.Game.Play
             foreach (var f in hit.Followups)
             {
                 var fv = ViewOf(f.Attacker); var tv = ViewOf(f.Defender);
-                if (fv?.Body != null && tv?.Body != null)
-                {
-                    fv.FaceNext(f.Facing);
-                    yield return fv.OnAim(tv.Body.position);
-                    Heard?.Swing(f.Attacker, fv.Body.position + Vector3.up * 1.2f);
-                    yield return fv.OnStrike(tv.Body.position, f.Result != null && f.Result.Hits.Any(x => x.Hit), f.Strikes.Count > 0 ? f.Strikes[0] : null);
-                }
+                if (fv?.Body != null && tv?.Body != null) yield return ShowBlow(f);
                 if (tv?.Body != null && f.Result != null && f.Result.Hits.Any(x => x.Hit)) Heard?.Struck(f.Attacker, f.Defender, tv.Body.position + Vector3.up * 1.1f, true);
                 _events.Clear(); Floats.FromHit(f, _events, Strings.Get); Floats_(_events, shown);
             }
@@ -532,6 +558,7 @@ namespace SecondFace.Game.Play
             if (v?.Body == null || d == null) yield break;
             if (!(shove ? _battle.CanShove(u, t) : _battle.CanGrab(u, t)).Ok) yield break;
             _camera?.Frame(v.Body.position, d.position, false);
+            yield return StepUp(u, _battle.StepIn(u, t, hands: !shove), _battle.Face(u, t.PX, t.PZ));
             v.FaceNext(_battle.Face(u, t.PX, t.PZ));
             yield return v.OnAim(d.position);
             var pic = Floats.Picture(_battle);
@@ -553,6 +580,7 @@ namespace SecondFace.Game.Play
             var v = ViewOf(u); var d = BodyOf(t);
             if (v?.Body == null || d == null || !_battle.CanDisarm(u, t).Ok) yield break;
             _camera?.Frame(v.Body.position, d.position, false);
+            yield return StepUp(u, _battle.StepIn(u, t), _battle.Face(u, t.PX, t.PZ));
             v.FaceNext(_battle.Face(u, t.PX, t.PZ));
             yield return v.OnAim(d.position);
             var pic = Floats.Picture(_battle);
