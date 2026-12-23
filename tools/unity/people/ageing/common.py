@@ -1,4 +1,4 @@
-"""The player's own face, years on: the maps and tables the game bakes it from (Game/Resources/Ageing, Core/Npc/AgeingData.cs).
+"""A person's own face, years on: the maps and tables the game bakes it from (Game/Resources/Ageing, Core/Npc/AgeingData.cs).
 
 Everything comes from Rocketbox's own textures and shapes. In order, each with `python3 -B -I <file>` (numpy, scipy, Pillow, a C compiler;
 the first through Blender), the working files under $SF_AGEING_WORK (default: ageing_work beside the repository):
@@ -11,7 +11,10 @@ the first through Blender), the working files under $SF_AGEING_WORK (default: ag
   keep.py        each head's change of shape, held inside the library's own spread
   gamefiles.py   the game's copies and Core/Npc/AgeingData.cs
 and to look and measure: all.py (every head as shipped, nineteen and forty-one years on, beside a real older one), feat.py, ident.py, print.py.
-heads.txt lists the heads the player can choose (Tests/EditMode/AgeingTests.cs fails when one has no map)."""
+heads.txt lists the heads the player can choose, heads_townspeople.txt the library's others, whom only townspeople wear (AgeingTests.cs
+fails when a head has no map). What the heads share is made from heads.txt alone (effect.py: the shapes' effects; detail.py: the young's mean
+of the library), so a head added to the second list changes no other's map or row: hairmask.py and keep.py take the heads to do after their
+name, and pack.py after its share, and leave the others' files and rows as they are."""
 import numpy as np, glob, os, sys
 from PIL import Image
 HERE=os.path.dirname(os.path.abspath(__file__))+'/'; TOOLS=os.environ.get('SF_PEOPLE_TOOLS',os.path.dirname(HERE[:-1]))+'/'; REPO=os.path.abspath(HERE+'../../../..')+'/'
@@ -21,6 +24,7 @@ R=os.environ.get('SF_ROCKETBOX',GAME+'People/Rocketbox')+'/'
 A=os.environ.get('SF_AGEING_WORK',REPO+'../ageing_work')+'/'
 for d in ('heads','work','out','ship'): os.makedirs(A+d,exist_ok=True)
 SELECT=open(HERE+'heads.txt').read().split()
+TOWN=open(HERE+'heads_townspeople.txt').read().split(); EVERY=SELECT+TOWN
 import re
 P={}
 for m in re.finditer(r'new RbPerson \{ Id = "([^"]+)", Male = (true|false), Age = (\d+), People = "([^"]+)", Style = "([^"]+)"',open(GAME+'Core/Npc/RbPeopleData.cs').read()):
