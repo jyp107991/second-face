@@ -56,6 +56,37 @@ namespace SecondFace.Tests
             Assert.That(w[0].People, Is.EqualTo("west_african"), "their own people first: " + w[0].Id);
         }
 
+        /// <summary>Whatever people and body the player chooses, the faces offered are of that people or of one near it in looks, and
+        /// photographed so: nobody of the peoples of Asia or Africa has light eyes (the one who was filed wrongly did).</summary>
+        [Test]
+        public void ThePlayerIsOfferedOnlyFacesNearTheirPeople()
+        {
+            var far = new Dictionary<string, string[]>
+            {
+                ["east_asian"] = new[] { "north_european", "mediterranean", "west_african", "south_asian" },
+                ["southeast_asian"] = new[] { "north_european", "mediterranean", "west_african" },
+                ["west_african"] = new[] { "north_european", "mediterranean", "east_asian", "southeast_asian" },
+                ["east_african"] = new[] { "north_european", "mediterranean", "east_asian", "southeast_asian" },
+                ["south_asian"] = new[] { "north_european", "east_asian", "west_african" },
+                ["latin_american"] = new[] { "north_european", "east_asian", "west_african" },
+                ["indigenous_american"] = new[] { "north_european", "west_african" },
+                ["mediterranean"] = new[] { "north_european", "east_asian", "west_african" },
+                ["north_european"] = new[] { "east_asian", "west_african", "south_asian" },
+            };
+            foreach (var (id, _) in Bodies.Clusters)
+                foreach (var male in new[] { false, true })
+                {
+                    var c = PlayerPeople.Of(male, id);
+                    var who = $"{(male ? "men" : "women")} of {id}: {string.Join(" ", c.Select(p => p.Id))}";
+                    Assert.That(c, Is.Not.Empty, who);
+                    Assert.That(c.All(p => p.Male == male && p.Face), Is.True, who);
+                    Assert.That(c.Select(p => p.Id), Is.Unique, who);
+                    Assert.That(c.Any(p => far[id].Contains(p.People)), Is.False, who);
+                    if (RbPeople.All.Any(p => p.Male == male && p.Face && p.People == id)) Assert.That(c[0].People, Is.EqualTo(id), "their own first: " + who);
+                }
+            Assert.That(RbPeople.Of("Female_Adult_12").People, Is.EqualTo("north_european"), "blue eyes, red-brown hair");
+        }
+
         [Test]
         public void ApartReadsLightnessAndHue()
         {

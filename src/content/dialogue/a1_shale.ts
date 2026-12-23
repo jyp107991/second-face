@@ -138,9 +138,12 @@ export const d_sh_ilya: DialogueDef = {
         // his arc, one conversation a stage
         { id: 'ilya.c.s1', text: '(Sit. Let him count.)', if: { all: [{ not: { seen: 'ilya.c.s1' } }, iApp(0)] }, next: 's1' },
         { id: 'ilya.c.s2', text: 'You said I\'d had the whole story. I haven\'t.', if: { all: [{ seen: 'ilya.c.s1' }, { not: { seen: 'ilya.c.s2' } }, { any: [{ flag: 'a1_finale' }, { flag: 'visited_ninebridge' }] }, iApp(10)] }, next: 's2' },
+        { id: 'ilya.c.s3cold', text: 'The letter in your jacket.', if: { all: [LETTER_WAITS, { approval: { companion: ILYA, lte: 19 } }] }, next: 's3_cold' },
         { id: 'ilya.c.s3', text: '(Ask Nine to read Ilya\'s letter.)', if: { all: [LETTER_WAITS, { inParty: NINE }, iApp(20)] }, next: 's3_nine' },
         { id: 'ilya.c.s3clerk', text: 'Let me see the letter. I read the city\'s hand.', if: { all: [LETTER_WAITS, { not: { inParty: NINE } }, { origin: 'archive_clerk' }, iApp(20)] }, next: 's3_self' },
         { id: 'ilya.c.s3sci', text: 'Let me try the letter.', if: { all: [LETTER_WAITS, { not: { inParty: NINE } }, { not: { origin: 'archive_clerk' } }, { not: { seen: 'ilya.c.s3sci' } }, iApp(20)] }, check: { skill: 'science', dc: 60, mods: [{ if: { knows: 'nine_two_ledgers' }, dc: -10, why: 'you have watched the assessor write in the city\'s hand' }] }, next: 's3_self', fail: 's3_fail' },
+        // (read at the city's own desk, with a queue behind him: what he makes of it waits for a fire)
+        { id: 'ilya.c.s3desk', text: '(He has the envelope out on his knee again.)', if: { all: [{ flag: 'ilya_letter_read' }, { not: { seen: 'ilya.s3.now' } }, { not: { flag: 'vasha_fate' } }] }, next: 's3_after' },
         { id: 'ilya.c.s4', text: 'Kade.', if: { all: [{ flag: 'vasha_fate' }, { not: { seen: 'ilya.c.s4' } }, iApp(25)] }, next: 's4' },
         // romance: late, quiet, only sober; he asks every step
         { id: 'ilya.c.r1', text: '(Take the second watch with him.)', if: { all: [{ flag: 'ilya_letter_read' }, { not: { flag: 'ilya_rom' } }, I_SOBER, iApp(40), I_ROM_FREE] }, next: 'r1' },
@@ -209,6 +212,7 @@ export const d_sh_ilya: DialogueDef = {
     s2_unread: { text: '"Right." A long pause. "Not this one."', again: 'His hand is still on the jacket.', options: [rest] },
 
     // stage 3 — the letter read (the city): the turning point
+    s3_cold: { text: 'His hand goes flat on the pocket. "Not yet," he says. "I give that to somebody, I\'ve to know what they\'ll do when it gets to the end." He counts something in the fire. "You\'re all right. I just don\'t know it yet. Right."', again: 'His hand is flat on the pocket.', options: [rest] },
     s3_nine: {
       text: 'Nine has been sitting by the fire, badly, with the other ledger on its knee. When Ilya holds out the envelope the lens clicks twice and the assessor does not take it at once. "This is a notice under clause 31. Variance correction." Then it takes it, by the edges, the way a doctor takes off a dressing. "Shall I read it aloud, Mr Strand, or to you alone?" "Aloud," Ilya says. "Right."',
       again: 'The assessor holds the letter by its edges, and waits.',
@@ -219,7 +223,7 @@ export const d_sh_ilya: DialogueDef = {
       again: 'The letter is open in your hands.',
       options: [{ id: 'ilya.s3.readit', text: '(Read it.)', next: 's3_read' }],
     },
-    s3_fail: { text: 'The marks are a shorthand inside a shorthand. You get SHALE, and a date, and nothing in between. "Right," Ilya says, and takes it back, and you watch him decide not to be disappointed. "The city\'s clerks, then."', again: 'The letter is back in his jacket.', options: [rest] },
+    s3_fail: { text: 'The marks are a shorthand inside a shorthand. You get SHALE, and a date, and nothing in between. "Right," Ilya says, and takes it back, and you watch him decide not to be disappointed. "The city\'s clerks, then. There\'s a desk in Meridian where they have to read what you put on it. So people say."', again: 'The letter is back in his jacket.', options: [rest] },
     s3_read: {
       text: [
         { if: { inParty: NINE }, text: 'Nine reads in the voice it keeps for clauses. "SHALE. STRAND, A. HEALER. Growth variance: ahead of plan; water-bearing population four-tenths over schedule. Relocation to the Precinct offered under clause 31; no response constitutes refusal. Variance correction scheduled: spring, the dark of the moon, by the local instrument. Thank you for your continuity." The lens clicks. "It is signed by nobody. They are all signed by nobody."' },

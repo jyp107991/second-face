@@ -67,7 +67,7 @@ export const MARKET_NPCS: NpcDef[] = [
   },
   {
     id: 'npc_mk_09', name: 'Caddo Vell', look: { seed: 9209, frame: 'broad', age: 34, ancestry: 'latin_american', over: { hair: { style: 'cut_messy', color: 0x2a1c12 }, facialHair: 'stubble_heavy', weathering: 0.7 } }, role: 'labourer',
-    level: 4, ...MK, hostileIf: { flag: 'mk_riot_fight' }, courage: 65, dialogue: 'd_mk_vell', attrs: { brawn: 7, presence: 7, grit: 6 }, skills: { melee: 40, speech: 35 }, tolls: 14,
+    level: 4, ...MK, courage: 65, dialogue: 'd_mk_vell', attrs: { brawn: 7, presence: 7, grit: 6 }, skills: { melee: 40, speech: 35 }, tolls: 14,
     equip: ['w_pipe'],
     schedule: [{ from: 6, to: 23, spot: 'square', activity: 'idle' }, sleep('square')],
     barks: ['Point six. They say point eight and the dial says point six.', 'The Precinct drinks what we don\'t. Say it with me.', 'Forty people in this queue and two wardens. Count.'],

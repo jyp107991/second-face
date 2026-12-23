@@ -244,7 +244,7 @@ export const d_lr_reverie: DialogueDef = {
     stair: {
       text: 'A stair. Concrete, lit every landing by a tube that is the city\'s, not the Row\'s: white, steady, counted. The hands are not yours; they are older and the knuckles are scarred, and one of them is pressed flat against the coat over the ribs where something flat and square is carried. Breath, going down. Nobody on the stair. The reel is a season old and the man whose eyes these are is still alive in it, for the length of the reel.',
       again: 'The stair again: the city\'s white tubes, the scarred hands that are not yours, the breath going down. The reel begins where it always begins.',
-      effects: [{ set: 'lr_reel_played' }, { learn: 'rev_stair' }],
+      effects: [{ quest: 'q_lr_reverie', start: true }, { set: 'lr_reel_played' }, { learn: 'rev_stair' }],
       options: [
         { id: 'rev.count', text: '(Listen. He is counting.)', check: { attr: 'wits', dc: 7 }, next: 'count', fail: 'count_no', once: true },
         { id: 'rev.bundle', text: '(Look down, at what the hand is pressing flat.)', check: { attr: 'senses', dc: 7 }, next: 'bundle', fail: 'bundle_no', once: true },

@@ -298,7 +298,7 @@ export const d_st_pump_panel: DialogueDef = {
       again: '02:00–05:00 FULL DRAW, and the unlocked cover over the fuse.',
       effects: [{ learn: 'st_pump_seen' }],
       options: [
-        { id: 'pump.pull', text: '(Pull the fuse and pocket it.)', if: OPEN, check: { skill: 'stealth', dc: 35, mods: [{ if: NIGHT, dc: -15, why: 'the deck sleeps between the pump\'s hours' }, { if: { flag: 'st_pale_leave' }, dc: 0, why: '' }] }, next: 'pulled', fail: 'caught' },
+        { id: 'pump.pull', text: '(Pull the fuse and pocket it.)', if: OPEN, check: { skill: 'stealth', dc: 35, mods: [{ if: NIGHT, dc: -15, why: 'the deck sleeps between the pump\'s hours' }] }, next: 'pulled', fail: 'caught' },
         { text: '(Leave it.)', exit: true },
       ],
     },

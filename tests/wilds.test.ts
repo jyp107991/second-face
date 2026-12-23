@@ -40,7 +40,7 @@ describe('the road: what people on it say', () => {
     s = onRoad(); s.g.pc.sheet.skillBought.speech = 90; s.g.pc.sheet.skillBought.barter = 90;
     talk('d_re_patrol', s.g, s.q, ['There\'s no receipts column', '(Walk on.)']);
     expect(s.g.flags.patrol_caught_skimming).toBe(true);
-    s = onRoad(); s.g.flags.th_raid = true;
+    s = onRoad(); s.g.flags.th_raid_started = true;
     const r = new DialogueRunner(DIALOGUES.d_re_patrol, s.g, s.q);
     expect(r.view()!.text).toContain('with the Dogs');
     expect(s.g.flags.re_patrol_hostile).toBe(true);

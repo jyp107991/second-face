@@ -278,8 +278,11 @@ describe('Kettle Cut: every way the band\'s line ends', () => {
     expect(cond(trigger('rc_kettle', 'night').if, g)).toBe(true);
     expect(MAPS.rc_kettle.npcs!.filter((n) => cond(n.if, g)).length).toBe(4);
     talk('d_rc_kettle_night', g, q, ['(Open fire.)']);
-    expect(g.flags).toMatchObject({ rc_bandits: 'ambush', rc_line: 'guild', rc_halts: 'starving', rc_chela: 'dead', rc_abe: 'dead', rc_kettle_fight: true });
+    expect(g.flags).toMatchObject({ rc_bandits: 'ambush', rc_line: 'guild', rc_halts: 'starving', rc_kettle_fight: true });
     expect(cond(NPCS.npc_rc_02.hostileIf, g)).toBe(true);
+    // nobody is paid for a fight that is still to be had
+    expect(options('d_rc_kask', g, q).filter((t) => t.startsWith('Kettle is done'))).toEqual([]);
+    after(g, { npc_rc_02: 'dead', npc_rc_03: 'dead' });
     expect(stage(g, 'q_rc_kettle')).toBe('ambush');
     expect(status(g, 'q_rc_kettle')).toBe('done');
     g.locationId = 'rc_fourways';
@@ -289,6 +292,84 @@ describe('Kettle Cut: every way the band\'s line ends', () => {
     // West Halt no longer places them
     g.locationId = 'rc_halt_w';
     expect(cond(MAPS.rc_halt_w.npcs!.find((n) => n.def === 'npc_rc_02')!.if, g)).toBe(false);
+  });
+
+  /** How the fight left them, as the game writes it (Deaths.Fell, Deaths.Yielded). */
+  function after(g: G, how: Record<string, 'dead' | 'yielded'>): void {
+    for (const [id, x] of Object.entries(how)) (g.npcs as Record<string, unknown>)[id] = { [x]: true };
+  }
+  const fought = (how: Record<string, 'dead' | 'yielded'>) => {
+    const { g, q } = at('rc_kettle', 1);
+    g.flags.rc_kettle_run = true;
+    talk('d_rc_kettle_night', g, q, ['(Open fire.)']);
+    after(g, how);
+    g.locationId = 'rc_halt_w'; hour(g, 9);
+    const home = (def: string) => cond(MAPS.rc_halt_w.npcs!.find((n) => n.def === def)!.if, g);
+    return { g, q, home };
+  };
+
+  it('ambush, and they give up: they are home at West Halt, nobody\'s enemy, and what was spared is remembered there', () => {
+    const { g, q, home } = fought({ npc_rc_02: 'yielded', npc_rc_03: 'yielded' });
+    expect(home('npc_rc_02') && home('npc_rc_03')).toBe(true);
+    for (const id of ['npc_rc_02', 'npc_rc_03']) expect(cond(NPCS[id].hostileIf, g), id).toBe(false);
+    expect(view('d_rc_tagboard', g, q).text).toMatch(/^West Halt's watch board\. Two/);
+    expect(view('d_rc_abe', g, q).text).toMatch(/slept/);
+    // the bounty left where it is: it costs two hundred and a pass, and the halt gives what it has (the handcar, the tower's key)
+    const tolls = g.pc.inventory.tolls;
+    talk('d_rc_chela', g, q, ['The guild owes me two hundred', 'Something else.', 'You had a rule', 'Something else.', 'What does the halt live on now?', 'Something else.', 'That\'s all.']);
+    expect(g.flags).toMatchObject({ rc_bounty_left: true, rc_hw_trust: true, rc_tower_leave: true });
+    expect(status(g, 'q_rc_stock')).toBe('active');
+    expect(options('d_rc_handcar', g, q)).toContain('(To Kettle Cut.)');
+    g.locationId = 'rc_fourways';
+    expect(options('d_rc_kask', g, q).filter((t) => t.startsWith('Kettle is done'))).toEqual([]);
+    expect(g.pc.inventory.tolls).toBe(tolls);
+    expect(waitFor(g, q, 'rc_fourways', 6).filter((e) => e.startsWith('rc_riders'))).toEqual([]);
+    expect(view('d_rc_chela', g, q).text).toMatch(/other cup/);
+  });
+
+  it('ambush, they give up, and the factor is told: paid, and his riders fetch them at the next dawn at Four Ways', () => {
+    const { g, q, home } = fought({ npc_rc_02: 'yielded', npc_rc_03: 'yielded' });
+    const tolls = g.pc.inventory.tolls;
+    talk('d_rc_kask', g, q, ['That\'s all.']);
+    talk('d_rc_kask', g, q, ['Kettle is done. The band is broken.', 'West Halt\'s watch.']);
+    expect(g.pc.inventory.tolls).toBe(tolls + 200);
+    expect(has(g, 'k_rc_pass')).toBe(true);
+    expect(view('d_rc_abe', g, q).text).toMatch(/bundle/);
+    expect(waitFor(g, q, 'rc_fourways', 6)).toEqual(expect.arrayContaining(['rc_riders_abe', 'rc_riders_chela']));
+    expect(g.flags).toMatchObject({ rc_abe: 'hanged', rc_chela: 'stocks' });
+    expect(home('npc_rc_02') || home('npc_rc_03')).toBe(false);
+    expect(view('d_rc_chela_off', g, q).text).toMatch(/They hanged Abe/);
+  });
+
+  it('ambush, one of them dead: only the living are fetched, and she says so', () => {
+    const { g, q } = fought({ npc_rc_02: 'yielded', npc_rc_03: 'dead' });
+    expect(view('d_rc_chela', g, q).text).toMatch(/He was nineteen/);
+    expect(view('d_rc_tagboard', g, q).text).toMatch(/One brass tag/);
+    talk('d_rc_kask', g, q, ['That\'s all.']);
+    talk('d_rc_kask', g, q, ['Kettle is done. The band is broken.', 'West Halt\'s watch.']);
+    const fired = waitFor(g, q, 'rc_fourways', 6);
+    expect(fired).toContain('rc_riders_chela'); expect(fired).not.toContain('rc_riders_abe');
+    expect(g.flags.rc_abe).toBeUndefined();
+    expect(view('d_rc_chela_off', g, q).text).toMatch(/buried/);
+  });
+
+  it('ambush, they give up, and the factor is lied to: paid, and nobody rides', () => {
+    const { g, q, home } = fought({ npc_rc_02: 'yielded', npc_rc_03: 'yielded' });
+    skills(g, { speech: 90 });
+    talk('d_rc_kask', g, q, ['That\'s all.']);
+    talk('d_rc_kask', g, q, ['Kettle is done. The band is broken.', 'Nobody walked away']);
+    expect(g.flags.rc_spared_hidden).toBe(true);
+    expect(has(g, 'k_rc_pass')).toBe(true);
+    expect(waitFor(g, q, 'rc_fourways', 6).filter((e) => e.startsWith('rc_riders'))).toEqual([]);
+    expect(home('npc_rc_02') && home('npc_rc_03')).toBe(true);
+    expect(view('d_rc_chela', g, q).text).toMatch(/I'm told that I'm dead/);
+    // and a poor liar is not believed, and can still tell the truth or leave it
+    const b = fought({ npc_rc_02: 'yielded', npc_rc_03: 'yielded' });
+    skills(b.g, { speech: -100 });
+    talk('d_rc_kask', b.g, b.q, ['That\'s all.']);
+    talk('d_rc_kask', b.g, b.q, ['Kettle is done. The band is broken.', 'Nobody walked away']);
+    expect(has(b.g, 'k_rc_pass')).toBe(false);
+    expect(options('d_rc_kask', b.g, b.q)).toContain('Kettle is done. The band is broken.');
   });
 
   it('exposed (knowledge): the tag shown to Kask; his riders take the watch at the next dawn at Four Ways', () => {

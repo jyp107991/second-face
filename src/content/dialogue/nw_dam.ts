@@ -232,7 +232,7 @@ export const d_nw_inspect: DialogueDef = {
       again: 'Seventeen, waiting.',
       options: [
         { id: 'inspect.what', text: 'What will you do if the gauge is wrong?', if: { not: { seen: 'inspect.what' } }, next: 'what' },
-        { id: 'inspect.begin', text: 'Begin.', next: 'reads' },
+        { id: 'inspect.begin', text: 'Begin. (It will read the gauge as it stands, and hold the keeper to what it finds.)', next: 'reads' },
         { id: 'inspect.truth', text: 'Before you read anything: there is something the record should hear.', if: LIE, next: 'truth' },
         { id: 'inspect.report', text: 'There\'s a block in the gauge well. I\'ll show you, for the record\'s bounty.', if: { all: [LIE, { not: { flag: 'nw_hidden_ready' } }] }, effects: DAM_EXPOSED_BOUNTY, next: 'taken' },
         { id: 'inspect.fight', text: '(Draw on it.)', effects: DAM_SUNK, exit: true },

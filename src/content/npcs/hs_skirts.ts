@@ -8,8 +8,8 @@ import type { NpcDef } from '../../engine/npc/defs';
  */
 const SK = { team: 'neutral', settlement: 'skirts' } as const;
 const sleep = (spot: string, from = 22, to = 6) => ({ from, to, spot, activity: 'sleep' as const });
-/** The Concern's security. They turn on whoever brings the cable house down, and on anyone their lens reads as a saboteur. */
-const clean = { team: 'concern', settlement: 'skirts', faction: 'concern', role: 'corp' as const, hostileIf: { any: [{ flag: 'hs_shift', eq: 'revolt' }, { flag: 'hs_clean_fight' }] }, courage: 65, minor: true };
+/** The Concern's security. They turn on whoever brings the cable house down. */
+const clean = { team: 'concern', settlement: 'skirts', faction: 'concern', role: 'corp' as const, hostileIf: { flag: 'hs_shift', eq: 'revolt' }, courage: 65, minor: true };
 
 export const SKIRTS_NPCS: NpcDef[] = [
   {

@@ -87,7 +87,7 @@ describe('The opening at Knock', () => {
     expect(countItem(g.pc.inventory, 'k_photo')).toBe(1);
     expect(countItem(g.pc.inventory, 'k_notebook')).toBe(0);
     expect(g.world.quests.q_ch1_outriders.stage).toBe('burned');
-    talk('d_kn_grille', g, q, ['Pell can save her', '(Leave the Grille.)']);
+    talk('d_a3_grille', g, q, ['Pell can save her', '(Leave the Grille.)']);
     talk('d_kn_hatch', g, q, ['Please.', '(Leave it.)']);
     expect(g.flags.kn_maud_scarred).toBe(true);
     talk('d_kn_maud', g, q, ['They came for the stranger', 'I\'ll come home.', 'I\'ll write.']);

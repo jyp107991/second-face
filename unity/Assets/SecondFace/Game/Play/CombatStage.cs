@@ -241,7 +241,7 @@ namespace SecondFace.Game.Play
             if (r.Throw != null && v?.Body != null)
             {
                 var land = WorldOrigin.ToUnity(r.Throw.X, from.y, r.Throw.Z);
-                if (_overlay != null) land.y = _overlay.GroundY(land.x, land.z, from.y);
+                if (_overlay != null) land.y = _overlay.TopY(land.x, land.z, from.y);
                 PlaceholderUnitView.ArcPoints(from + Vector3.up * 1.5f, land, _arc);
                 _camera?.Frame(from, land, theirs);
                 v.FaceNext(r.Throw.Facing);
@@ -607,7 +607,7 @@ namespace SecondFace.Game.Play
             var t = _battle.Throw(u, item, WorldOrigin.WorldX(at.x), WorldOrigin.WorldZ(at.z));
             if (t == null) { _camera?.Release(); yield break; }
             var land = WorldOrigin.ToUnity(t.X, at.y, t.Z);
-            if (_overlay != null) land.y = _overlay.GroundY(land.x, land.z, at.y);
+            if (_overlay != null) land.y = _overlay.TopY(land.x, land.z, at.y);
             PlaceholderUnitView.ArcPoints(from + Vector3.up * 1.5f, land, _arc);
             v.FaceNext(t.Facing);
             Heard?.Moment("throw", from);

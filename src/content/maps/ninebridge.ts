@@ -1362,6 +1362,42 @@ export const ninebridge: MapDef = {
       facing: 2
     },
     {
+      def: "npc_nb_02",
+      id: "npc_nb_02_night",
+      x: 54,
+      y: 27,
+      facing: 2,
+      schedule: [],
+      if: {
+        all: [
+          {
+            hour: {
+              from: 23,
+              to: 6
+            }
+          },
+          {
+            flag: "nb_fen_help"
+          },
+          {
+            not: {
+              flag: "nb_sable_fen"
+            }
+          },
+          {
+            not: {
+              flag: "nb_sable_bought"
+            }
+          },
+          {
+            not: {
+              flag: "nb_sable_settled"
+            }
+          }
+        ]
+      }
+    },
+    {
       def: "npc_nb_03",
       x: 27,
       y: 17,

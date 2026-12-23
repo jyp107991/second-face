@@ -29,6 +29,9 @@ export const IN = (who: string): Cond => ({ inParty: who });
 export const KETTLE_OPEN: Cond = { not: { flag: 'rc_bandits' } };
 export const BANDITS = (v: string): Cond => ({ flag: 'rc_bandits', eq: v });
 /** The guild pays the halts again (pilot working or the deal at Four Ways). */
+/** The fight at Kettle is over and they are alive after it: they gave up, or were let go, or got away. */
+export const SPARED = (id: string): Cond => ({ all: [{ flag: 'rc_kettle_fight' }, { out: id }, { not: { dead: id } }] });
+export const CHELA_SPARED: Cond = SPARED('npc_rc_02'), ABE_SPARED: Cond = SPARED('npc_rc_03');
 export const HALTS_PAID: Cond = { flag: 'rc_halts', eq: 'paid' };
 /** West Halt trusts the player: the twelve helped, or the halts paid again, or the keeper's word. */
 export const HW_TRUST: Cond = { any: [{ flag: 'rc_hw_trust' }, HALTS_PAID] };
@@ -247,13 +250,16 @@ export const d_rc_handcar: DialogueDef = {
 // ---------------------------------------------------------------- the corridor's roads
 
 const on: OptionDef = { text: '(Go on.)', exit: true };
-/** Opening fire on West Halt's watch (at Kettle, or on the road): the band broken, as the guild wants. */
+/**
+ * Opening fire on West Halt's watch (at Kettle, or on the road): the band broken, as the guild wants. Who of them lives is told by
+ * the fight itself (`dead` and `out` of their ids): whoever gave up is home at West Halt afterwards (d_rc_chela, d_rc_abe).
+ */
 export const AMBUSH = (where: string): Effect[] => [
   { set: 'rc_kettle_fight' }, { set: 'rc_bandits', value: 'ambush' }, { set: 'rc_line', value: 'guild' }, { set: 'rc_halts', value: 'starving' },
-  { set: 'rc_chela', value: 'dead' }, { set: 'rc_abe', value: 'dead' }, { set: 'rc_watch_gone' },
+  { set: 'rc_watch_gone' },
   { rep: { faction: 'tollmen', respect: 10 } }, A(ASH, -10), A(TAMSIN, -5), A(ILYA, 3),
-  { decision: { id: 'rc_bandits', text: `I opened fire on West Halt's watch ${where}. Chela Ortega and Abe Mutasa did not go home. The guild owes me its bounty.` } },
-  { news: { tag: 'rc_ambush', text: 'the band that stopped trains at Kettle was shot to pieces on the Line; it was West Halt\'s own watch', valence: -2, size: 7, at: 'west_halt' } },
+  { decision: { id: 'rc_bandits', text: `I opened fire on West Halt's watch ${where}, and the band is broken. The guild owes me its bounty.` } },
+  { news: { tag: 'rc_ambush', text: 'somebody broke the band that stopped trains at Kettle; the guild says it will pay whoever comes to say so', valence: -2, size: 7, at: 'west_halt' } },
   { event: 'combat' },
 ];
 

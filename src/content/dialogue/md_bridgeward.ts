@@ -255,7 +255,7 @@ export const d_bw_jax: DialogueDef = {
 
 export const d_bw_nell: DialogueDef = {
   id: 'd_bw_nell', owner: 'npc_bw_07',
-  start: [{ if: { flag: 'sk_fight_pale' }, node: 'fight' }, { if: { flag: 'nell_met' }, node: 'again' }, { node: 'intro' }],
+  start: [{ if: yielded({ flag: 'sk_fight_pale' }, 'npc_bw_07'), node: 'yielded' }, { if: { flag: 'sk_fight_pale' }, node: 'fight' }, { if: { flag: 'nell_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
       text: 'A woman by a hatch with a machete through her belt and skin the water never saw the sun through. "Kersti. Pale. Show me your hands." You show her. "The hatch is ours. The stair under it is ours. The Sink under the stair is ours. The bridge —" she tilts her head at it — "is nobody\'s. That\'s the only true thing said in Bridgeward."',
@@ -272,6 +272,7 @@ export const d_bw_nell: DialogueDef = {
     sworn: { text: '"Sworn." She paints it on your hand with white from a tin, a palm with a line through it, which will wash off and which everyone in Meridian will have seen by dark. "The Sink\'s open to you. The hatch\'s open to you. Lehto will want to see the hand."', options: [bye] },
     sit: { text: '"The Pale will come to say the bridge is nobody\'s." She does not stand. "We\'ll say it once, and go back down. If the other two hear it, that\'s a thing. They won\'t."', effects: [{ set: 'bw_nell_sitdown' }, { xp: 20 }], options: [bye] },
     hatch: { text: '"Down. A stair, and a tunnel, and the Sink\'s east bank, where Lehto sits." She taps the hatch with the machete\'s flat. "The Rustmouths wanted it once. They stopped wanting it. The Gilt don\'t know it\'s here; the Gilt don\'t know anything that isn\'t gold."', effects: [{ learn: 'bw_hatch_sink' }], options: [bye] },
+    yielded: { text: 'The machete is on the lid beside her and her hands are in her lap where you can see them. "Lehto\'s store," says Kersti. "All this for a lunch tin." She moves her boot off the edge of the hatch and then puts it back. "The bridge is still nobody\'s. Go and stand on it."', again: 'Kersti watches your hands, and keeps hers in her lap.', options: [bye] },
     fight: { text: 'Nothing.', again: 'The machete is up and the hatch is shut. Nobody is talking.', options: [{ text: '(Nothing.)', exit: true }] },
   },
 };

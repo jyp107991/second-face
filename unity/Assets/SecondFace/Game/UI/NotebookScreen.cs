@@ -14,7 +14,8 @@ namespace SecondFace.Game.UI
     /// pages, the sections as tabs along the top (quests, leads, people, letters, decisions), the entries listed on the
     /// left page (open ones first, finished ones dimmed after; the tracked quest marked) and the chosen one written out on
     /// the right: its objectives ticked or open, its journal newest first. A quest can be tracked from here (the HUD shows
-    /// its next objective). The pages come from Core <see cref="Notebook"/>; the words from the UI table.
+    /// its next objective). Leads are picked out on their pages and put together there: those that belong together make a
+    /// conclusion, which opens answers and ways on elsewhere (Core <see cref="Frontier.PutTogether"/>). The pages come from Core <see cref="Notebook"/>; the words from the UI table.
     /// </summary>
     public sealed class NotebookScreen : UIScreen
     {
@@ -33,6 +34,16 @@ namespace SecondFace.Game.UI
         public ScrollView List => _list;
         public ScrollView Detail => _detail;
         public Button Tab(string section) => _tabs.TryGetValue(section, out var b) ? b : null;
+        /// <summary>What a conclusion's effects are told to, and what follows on one having been made (the walkabout's quests brought up to date).</summary>
+        public ILogicHost Host;
+        public System.Action Settled;
+        /// <summary>The leads picked out to be put together.</summary>
+        public readonly List<string> Picked = new();
+        /// <summary>The buttons of a lead's page: picks it out (or puts it back), and puts together what is picked out (null: fewer than two).</summary>
+        public Button PickButton { get; private set; }
+        public Button JoinButton { get; private set; }
+        /// <summary>What came of the last putting together, by its key (null: nothing tried, or it held).</summary>
+        public string Answer { get; private set; }
         /// <summary>The track button on a quest's page (null elsewhere).</summary>
         public Button TrackButton { get; private set; }
 
@@ -55,7 +66,8 @@ namespace SecondFace.Game.UI
         }
 
         /// <summary>The notebook over a game state with the content's definitions.</summary>
-        public static NotebookScreen FromContent(GameState g) => new(g, Registry.Quests, Registry.Leads, Registry.Conclusions, Registry.Letters);
+        public static NotebookScreen FromContent(GameState g, ILogicHost host = null, System.Action settled = null) =>
+            new(g, Registry.Quests, Registry.Leads, Registry.Conclusions, Registry.Letters) { Host = host, Settled = settled };
 
         protected internal override VisualElement Build()
         {
@@ -117,6 +129,7 @@ namespace SecondFace.Game.UI
         public void Show(string section, string entry = null)
         {
             Section = section;
+            Answer = null;
             foreach (var kv in _tabs) kv.Value.EnableInClassList("sf-notebook__tab--on", kv.Key == section);
             _entries = section switch
             {
@@ -144,22 +157,26 @@ namespace SecondFace.Game.UI
                 var title = new Label(e.Title) { pickingMode = PickingMode.Ignore };
                 title.AddToClassList("sf-notebook__row-title");
                 row.Add(title);
-                var sub = Sub(e);
-                if (!string.IsNullOrEmpty(sub))
-                {
-                    var l = new Label(sub) { pickingMode = PickingMode.Ignore };
-                    l.AddToClassList("sf-notebook__row-sub");
-                    row.Add(l);
-                }
+                var sub = new Label { name = "sub", pickingMode = PickingMode.Ignore };
+                sub.AddToClassList("sf-notebook__row-sub");
+                row.Add(sub);
+                Under(sub, e);
                 _list.Add(row);
             }
             Select(entry != null && _entries.Exists(x => x.Id == entry) ? entry : _entries.Count > 0 ? _entries[0].Id : null);
         }
 
-        /// <summary>The line under an entry's title: tracked, its status, where and when.</summary>
-        private static string Sub(NoteEntry e)
+        private void Under(Label l, NoteEntry e)
+        {
+            l.text = Sub(e);
+            l.style.display = string.IsNullOrEmpty(l.text) ? DisplayStyle.None : DisplayStyle.Flex;
+        }
+
+        /// <summary>The line under an entry's title: tracked, picked out, its status, where and when.</summary>
+        private string Sub(NoteEntry e)
         {
             var parts = new List<string>();
+            if (Section == "leads" && Picked.Contains(e.Id)) parts.Add(Strings.Get("notebook.picked"));
             if (e.Pinned) parts.Add(Strings.Get("notebook.tracked"));
             if (!string.IsNullOrEmpty(e.Status)) parts.Add(Strings.Get("notebook." + e.Status));
             if (!string.IsNullOrEmpty(e.Where)) parts.Add(e.Where);
@@ -174,14 +191,44 @@ namespace SecondFace.Game.UI
             Show("quests", questId ?? Selected);
         }
 
+        /// <summary>Picks a lead out to be put together with others, or puts it back; what the pick button does.</summary>
+        public void Pick(string lead)
+        {
+            Answer = null;
+            if (!Picked.Remove(lead)) Picked.Add(lead);
+            Select(lead);
+        }
+
+        /// <summary>Puts together the leads picked out: a conclusion opens at its page; what does not hold says so, and stays picked out.</summary>
+        public void Join()
+        {
+            var fit = Frontier.PutTogether(_g, Picked, _conclusions, out var made, Host);
+            if (made != null)
+            {
+                Picked.Clear();
+                Settled?.Invoke();
+                Show("leads", made.Id);
+                return;
+            }
+            Answer = fit == Frontier.Fit.Part ? "notebook.part" : "notebook.nofit";
+            Select(Selected);
+        }
+
         /// <summary>Writes an entry out on the right page.</summary>
         public void Select(string id)
         {
+            if (id != Selected) Answer = null;
             Selected = id;
             foreach (var row in _list.Query<Button>(className: "sf-notebook__row").ToList())
+            {
                 row.EnableInClassList("sf-notebook__row--on", row.name == "entry-" + id);
+                var of = _entries.Find(x => "entry-" + x.Id == row.name);
+                if (Section == "leads" && of != null) Under(row.Q<Label>("sub"), of);
+            }
             _detail.Clear();
             TrackButton = null;
+            PickButton = null;
+            JoinButton = null;
             var e = _entries.Find(x => x.Id == id);
             if (e == null) return;
             var title = new Label(e.Title);
@@ -222,7 +269,43 @@ namespace SecondFace.Game.UI
                 para.AddToClassList("sf-notebook__para");
                 _detail.Add(para);
             }
+            if (Section == "leads" && _conclusions != null && e.Status != "conclusion") Together(e);
             _detail.scrollOffset = UnityEngine.Vector2.zero;
+        }
+
+        /// <summary>The foot of a lead's page: pick it out or put it back; what is picked out so far; and, from two on, put them together.</summary>
+        private void Together(NoteEntry e)
+        {
+            Button Foot(string name, string key, System.Action does, bool quiet)
+            {
+                var b = new Button(does) { name = name };
+                b.AddToClassList("sf-button");
+                if (quiet) b.AddToClassList("sf-button--quiet");
+                b.AddToClassList("sf-notebook__track");
+                Strings.Bind(b, key);
+                _detail.Add(b);
+                return b;
+            }
+            var on = Picked.Contains(e.Id);
+            PickButton = Foot("pick", on ? "notebook.unpick" : "notebook.pick", () => Pick(e.Id), on || Picked.Count > 1);
+            foreach (var id in Picked)
+            {
+                var row = new VisualElement();
+                row.AddToClassList("sf-notebook__item");
+                var box = new Label("●");
+                box.AddToClassList("sf-notebook__box");
+                row.Add(box);
+                var text = new Label(_entries.Find(x => x.Id == id)?.Title ?? id);
+                text.AddToClassList("sf-notebook__item-text");
+                row.Add(text);
+                _detail.Add(row);
+            }
+            if (Picked.Count > 1) JoinButton = Foot("join", "notebook.join", Join, false);
+            if (Answer == null) return;
+            var said = new Label { name = "answer" };
+            said.AddToClassList("sf-notebook__para");
+            Strings.Bind(said, Answer);
+            _detail.Add(said);
         }
     }
 }

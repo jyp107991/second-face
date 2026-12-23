@@ -33,7 +33,7 @@ namespace SecondFace.Tests
 
         public sealed class Tally
         {
-            public Dictionary<string, double> Xp = new(); public int Words, Answers, Talks, Fights, Foes, Quests, Places, Containers, Journeys; public int Level; public double Days;
+            public Dictionary<string, double> Xp = new(); public int Words, Answers, Talks, Fights, Foes, Quests, Places, Containers, Journeys, Joined; public int Level; public double Days;
             public Tally Copy() { var t = (Tally)MemberwiseClone(); t.Xp = new Dictionary<string, double>(Xp); return t; }
         }
 
@@ -49,6 +49,11 @@ namespace SecondFace.Tests
         public bool Curt;
         /// <summary>One with nothing in their purse, ever.</summary>
         public bool Penniless;
+        /// <summary>One who keeps company: nobody who travels along is sent home again; when there are too many, somebody waits.</summary>
+        public bool Keeps;
+        /// <summary>One who thinks it over: an answer that settles a quest which can end in more than one way is put off a few times (or until
+        /// there is nothing else to do anywhere), and is then chosen among all the ways that have opened by then.</summary>
+        public bool Weighs;
         /// <summary>One nobody dies of who would give up: the beaten yield or get away, all but those who fight to the end.</summary>
         public bool Merciful;
         /// <summary>Answers given the first so many times they are offered, by their ids, whatever chance would have had.</summary>
@@ -59,7 +64,7 @@ namespace SecondFace.Tests
         public readonly List<string> Trail = new();
         /// <summary>What the last round of the places did, for finding out why a story stands still.</summary>
         public readonly List<string> LastRound = new();
-        private readonly Random _r; private readonly Rng _rng; private readonly HashSet<string> _fired = new();
+        private readonly int _seed; private readonly Random _r; private readonly Rng _rng; private readonly HashSet<string> _fired = new();
         private readonly Queue<(string Name, JToken Data)> _asked = new();
         private readonly HashSet<string> _refuse;
         private string _source = "talk"; private int _xpBefore;
@@ -77,7 +82,7 @@ namespace SecondFace.Tests
         {
             _world = world;
             Jobs.Register(States.NewGame("shale", 1, 1));   // (the content is loaded: the caller's part)
-            _r = new Random(seed); _rng = new Rng((uint)seed * 7919 + 3);
+            _seed = seed; _r = new Random(seed); _rng = new Rng((uint)seed * 7919 + 3);
             G = States.NewGame("cistern9", 1, 1); G.RngState = (uint)seed * 104729 + 1;
             foreach (var a in ((JObject)build["attrs"]).Properties()) G.Pc.Sheet.BaseAttrs[a.Name] = (int)a.Value;
             G.Pc.Sheet.Tagged = build["tagged"].ToObject<List<string>>(); _tags = G.Pc.Sheet.Tagged.ToArray(); _also = build["also"].ToObject<string[]>();
@@ -111,14 +116,32 @@ namespace SecondFace.Tests
                 {
                     if (Finished || Steps >= maxSteps) return;
                     if (map != Here.Map(G)) { if (_world == null) Arrive(place, map); else if (!To(map)) continue; }
+                    Camped(); Added();
                     // (taken somewhere by what was said or stepped on: there first)
                     for (var hops = 0; hops < 12 && !Finished; hops++) { var at = Here.Map(G); Look(); for (var watch = 0; _idle > 0 && watch < 3 && !Finished && Here.Map(G) == at; watch++) { Wait(60 * 6); Look(); } Lapse(60 * 3); if (Here.Map(G) == at) break; }
                 }
                 // (a night here and there: some things are only there after dark)
                 Wait(60 * (5 + _r.Next(9)));
-                if (Fingerprint() == before) { if (++_idle >= 6) { Stopped = "nothing left to do"; return; } } else _idle = 0;
+                // (a dozen rounds with nothing new before giving up: a door one may go through or not, in a place with several, can be missed six times running)
+                if (Fingerprint() == before) { if (++_idle >= 12) { Stopped = "nothing left to do"; return; } } else _idle = 0;
             }
             if (!Finished) Stopped = "too long";
+        }
+
+        /// <summary>Once a day, wherever the day has got to, camp is made and those who travel along are talked to by the fire.</summary>
+        private void Camped()
+        {
+            if (G.World.Party.Count == 0 || G.Minutes - _camp < 1440 || Registry.Maps[Here.Map(G)].Interior == true) return;
+            _camp = G.Minutes;
+            foreach (var id in G.World.Party.ToList()) if (Registry.Npcs.TryGetValue(id, out var c)) { if (Finished) return; TalkOut(c.Dialogue, id, Beat.Camp); }
+        }
+        private double _camp;
+
+        /// <summary>What they have noticed, looked over in the notebook now and then (once in three places come to), and put together where it goes together.</summary>
+        private void Added()
+        {
+            if (Luckless || _r.Next(3) > 0) return;
+            foreach (var c in Frontier.Ripe(G, Registry.Conclusions).ToList()) { if (Finished) return; Joined(c); }
         }
 
         /// <summary>Rounds of everywhere in which nothing went on: from the first, one looks at every hour of the day (some of the story waits
@@ -221,7 +244,7 @@ namespace SecondFace.Tests
                     case "fight": Fought(PitTerms.From(data)); break;
                     case "heal": Camp.HealAll(G); break;
                     // (more travel with the player than they can keep together: who waits is asked until there are no more than there should be)
-                    case Company.Full: for (var k = 0; _world != null && k < 8 && Company.Owed(G); k++) { Company.Ask(G, "?", who => who); After(() => Talk(Company.Question)); } break;
+                    case Company.Full: for (var k = 0; k < 8 && Company.Owed(G); k++) { Company.Ask(G, "?", who => who); After(() => Talk(Company.Question)); } break;
                     case "credits": Finished = true; break;
                 }
             }
@@ -282,7 +305,7 @@ namespace SecondFace.Tests
                 if (Finished || Here.Map(G) != map.Id) return;
                 if (p != null)
                 {
-                    if (!Stands(p)) continue;
+                    if (!Stands(p) || !Awake(p)) continue;
                     _last = p.Def; _post = p.Id;
                 }
                 TalkOut(tree, p != null ? p.Id ?? p.Def : thing, p != null ? Beat.Talk : Beat.Look);
@@ -296,6 +319,8 @@ namespace SecondFace.Tests
         /// <summary>Conversations that took one somewhere else.</summary>
         private readonly HashSet<string> _away = new();
         public bool Stands(NpcPlacement p) => !(Dead(p.Id ?? p.Def) || Dead(p.Def) || !Logic.Test(p.If, G) || G.World.Party.Contains(p.Def));
+        /// <summary>Up and about at this hour: whoever is asleep or away is out of sight, and is not there to be talked to.</summary>
+        private bool Awake(NpcPlacement p) => !Routine.Hidden(Routine.Now(p, Registry.Npcs[p.Def], G.Minutes / 60.0));
         private bool Dead(string id) => G.Npcs.TryGetValue(id, out var s) && s.Dead == true;
 
         /// <summary>Talks to someone until they have nothing new to say (a few goes at most in a visit).</summary>
@@ -308,10 +333,18 @@ namespace SecondFace.Tests
         private bool Talk(string tree, string who = null, string kind = Beat.Talk)
         {
             if (tree == null || !Registry.Dialogues.TryGetValue(tree, out var def)) return false;
+            if (kind != Beat.Camp || G.FlagTruthy(Camp.Flag)) return Say(def, tree, who, kind);
+            Camp.Fireside(G, true);
+            try { return Say(def, tree, who, kind); } finally { Camp.Fireside(G, false); }
+        }
+
+        private bool Say(DialogueDef def, string tree, string who, string kind)
+        {
             DialogueRunner r = null; var fresh = 0; var here = Here.Map(G);
             Count("talk", () => r = new DialogueRunner(def, G, Q));
             if (r.Ended) return false;
             Now.Talks++; LastRound.Add(tree); var beat = Note(new Beat { Kind = kind, Map = here, Tree = tree, Id = who });
+            var held = Weighs ? new HashSet<string>() : null;
             var said = new HashSet<string>(); if (Following && _unasked > 0) _lines = Took(b => b.Tree == tree)?.Said.ToList() ?? new List<string>();
             _left.TryGetValue(tree, out var left);
             var curt = Curt && left < 2;
@@ -323,6 +356,7 @@ namespace SecondFace.Tests
                 if (!v.Seen || !v.Returned && v.Text.Length > 0 && !v.Seen) { Words(v.Text); foreach (var p in v.Passives) Words(p.Text); foreach (var i in v.Interjections) Words(i.Text); }
                 var open = v.Options.Where(o => !o.Locked && !(o.CheckLabel != "" && !o.CheckMet && o.Seen)).ToList();
                 if (open.Count == 0) open = v.Options.Where(o => !o.Locked).ToList();
+                foreach (var o in v.Options) if (!o.Locked) Offered[o.Id] = Offered.TryGetValue(o.Id, out var could) && could || o.CheckLabel == "" || o.CheckMet;
                 if (open.Count == 0) { Stuck ??= $"{tree}.{r.Node}"; break; }
                 if (Shuns.Count > 0 && open.Any(o => !Shuns.Contains(o.Id))) open = open.Where(o => !Shuns.Contains(o.Id)).ToList();
                 if (Following)
@@ -343,6 +377,10 @@ namespace SecondFace.Tests
                 if (pick.Count == 0 || fresher.Count == 0 && _r.Next(4) == 0) pick = open;
                 var blows = pick.Where(o => Blows(def, r.Node, o)).ToList();
                 if (blows.Count > 0 && blows.Count < pick.Count) pick = _r.Next(Violent ? 2 : 12) == 0 ? blows : pick.Except(blows).ToList();
+                // (nobody draws on people for want of anything else to say, while there is a way out and something else to do)
+                else if (_idle == 0 && blows.Count > 0 && _r.Next(Violent ? 2 : 12) > 0 && open.Any(o => o.Exit && !blows.Contains(o))) pick = open.Where(o => o.Exit && !blows.Contains(o)).ToList();
+                if (Weighs && _idle == 0 && pick.Any(o => PutOff(def, r.Node, o, held))) pick = pick.Where(o => !PutOff(def, r.Node, o, held)).ToList() is { Count: > 0 } other ? other : open.Where(o => o.Exit && !PutOff(def, r.Node, o, held)).ToList() is { Count: > 0 } off ? off : pick;
+                if (Keeps && pick.Any(o => Leads(def, r.Node, o, Parts))) pick = pick.Where(o => !Leads(def, r.Node, o, Parts)).ToList() is { Count: > 0 } stay ? stay : open.Where(o => o.Exit && !Leads(def, r.Node, o, Parts)).ToList() is { Count: > 0 } bye ? bye : pick;
                 var met = pick.Where(o => o.CheckLabel != "" && o.CheckMet).ToList(); if (met.Count > 0 && _r.Next(3) > 0) pick = met;
                 if (curt && open.Any(o => o.Exit)) pick = open.Where(o => o.Exit).ToList();
                 if (Insists.Count > 0 && open.FirstOrDefault(o => Insists.TryGetValue(o.Id, out var n) && n > 0) is { } wished) { Insists[wished.Id]--; pick = open.Where(o => o.Id == wished.Id).ToList(); }
@@ -360,6 +398,8 @@ namespace SecondFace.Tests
             return moved && Here.Map(G) == here;
         }
 
+        /// <summary>Every answer that stood open to be given, and whether it could ever have gone through (a check met, or none asked).</summary>
+        public readonly Dictionary<string, bool> Offered = new();
         private readonly HashSet<string> _failed = new();
         /// <summary>A conversation that could not be got out of (none is expected).</summary>
         public string Stuck;
@@ -388,11 +428,53 @@ namespace SecondFace.Tests
             return false;
         }
 
-        private static bool Blows(DialogueDef def, string node, OptionView o)
+        /// <summary>Whether an answer settles a quest that can end otherwise too, and it is not yet time (once a conversation is one offer).</summary>
+        private bool PutOff(DialogueDef def, string node, OptionView o, HashSet<string> held)
+        {
+            var quest = SettledBy(def, node, o); if (quest == null) return false;
+            if (held.Add(quest)) _offers[quest] = (_offers.TryGetValue(quest, out var n) ? n : 0) + 1;
+            return _offers[quest] <= new Random(_seed * 31 + quest.Sum(ch => ch * 7)).Next(0, 8);
+        }
+
+        private readonly Dictionary<string, int> _offers = new();
+        private string SettledBy(DialogueDef def, string node, OptionView o)
+        {
+            string found = null;
+            Leads(def, node, o, fx =>
+            {
+                foreach (var e in fx?.OfType<JObject>() ?? Enumerable.Empty<JObject>())
+                    if ((string)e["set"] is { } flag && Ends.TryGetValue(flag, out var by))
+                        foreach (var (eq, quest) in by) if (eq == null || eq == (e["value"]?.ToString() ?? "True")) found ??= quest;
+                return found != null;
+            });
+            return found;
+        }
+
+        private static Dictionary<string, List<(string Eq, string Quest)>> _ends;
+        /// <summary>The flags (and their values) by which a quest with more than one ending comes to one of them.</summary>
+        private static Dictionary<string, List<(string Eq, string Quest)>> Ends
+        {
+            get
+            {
+                if (_ends != null) return _ends;
+                var ends = new Dictionary<string, List<(string, string)>>();
+                foreach (var q in Registry.Quests.Values.Where(q => q.Stages.Values.Count(s => s.End != null) > 1))
+                    foreach (var n in q.Stages.Values.Where(s => s.Next != null).SelectMany(s => s.Next).Where(n => q.Stages[n.Stage].End != null && n.If != null))
+                        foreach (var c in JObject.FromObject(n).DescendantsAndSelf().OfType<JObject>().Where(c => c["flag"] != null && !c.Ancestors().OfType<JProperty>().Any(p => p.Name == "not")))
+                            (ends.TryGetValue((string)c["flag"], out var l) ? l : ends[(string)c["flag"]] = new List<(string, string)>()).Add((c["eq"]?.ToString(), q.Id));
+                return _ends = ends;
+            }
+        }
+
+        private static bool Blows(DialogueDef def, string node, OptionView o) => Leads(def, node, o, Turns);
+        private static bool Parts(JArray fx) => fx != null && fx.OfType<JObject>().Any(e => e["leave"] != null);
+
+        /// <summary>Whether an answer does something at once, or as what is said next begins.</summary>
+        private static bool Leads(DialogueDef def, string node, OptionView o, Func<JArray, bool> does)
         {
             var n = def.Nodes[node];
             for (var i = 0; i < n.Options.Count; i++)
-                if ((n.Options[i].Id ?? $"{def.Id}.{node}.{i}") == o.Id) return Turns(n.Options[i].Effects) || n.Options[i].Next is string to && def.Nodes.TryGetValue(to, out var m) && Turns(m.Effects);
+                if ((n.Options[i].Id ?? $"{def.Id}.{node}.{i}") == o.Id) return does(n.Options[i].Effects) || n.Options[i].Next is string to && def.Nodes.TryGetValue(to, out var m) && does(m.Effects);
             return false;
         }
         private static bool Turns(JArray fx) => fx != null && fx.OfType<JObject>().Any(e => (string)e["event"] is "combat" or "fight" || ((string)e["set"])?.EndsWith("_hostile") == true || ((string)e["set"])?.EndsWith("_fight") == true);

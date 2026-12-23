@@ -4,6 +4,8 @@
 // the ground shows through. Vertices are pulled towards the camera along the view ray (no shift on screen) by a few
 // centimetres plus 0.4 % of the distance: the terrain's LOD mesh can sit that far above the true ground far off, and the
 // strip would sink into it.
+// Drawn straight after the land (Geometry-100) and before a place's ground (-90) and all that stands on either: the pull would else
+// paint the road over shoes, kerbs and the feet of walls.
 Shader "SecondFace/Road"
 {
     Properties

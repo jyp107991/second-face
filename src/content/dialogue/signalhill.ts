@@ -185,7 +185,7 @@ export const d_sg_speaker: DialogueDef = {
       passives: [{ skill: 'science', dc: 30, text: 'The voice is synthesised from a sample. Under it, the carrier hums at the same pitch as the relay\'s green lamp flickers.', effects: [{ learn: 'voice_synthetic' }] }],
       options: [
         { id: 'spk.cut', text: '(Cut the speaker wire.)', check: { skill: 'mechanics', dc: 30 }, next: 'cut', fail: 'cut_no' },
-        { id: 'spk.amp', text: '(Patch the speaker line into the mast feed. Let the Sallow hear it.)', check: { skill: 'science', dc: 45, mods: [{ if: { knows: 'relay_log_read' }, dc: -10, why: 'you have seen how the lines are routed' }] }, next: 'amp', fail: 'amp_no' },
+        { id: 'spk.amp', text: '(Patch the speaker line into the mast feed. Let the Sallow hear it.)', check: { skill: 'science', dc: 45, mods: [{ if: { knows: 'relay_log_read' }, dc: -10, why: 'you have seen how the lines are routed' }, { if: { skill: 'mechanics', gte: 40 }, dc: -10, why: 'you know a feed from an earth' }] }, next: 'amp', fail: 'amp_no' },
         { text: '(Leave it reading.)', exit: true },
       ],
     },
@@ -194,7 +194,7 @@ export const d_sg_speaker: DialogueDef = {
       again: 'The voice reaches the end of its list and begins it again. The overpass. Kessler. Day forty-five.',
       options: [
         { id: 'spk.cut.again', text: '(Cut the speaker wire.)', check: { skill: 'mechanics', dc: 30 }, next: 'cut', fail: 'cut_no' },
-        { id: 'spk.amp.again', text: '(Patch the speaker line into the mast feed.)', check: { skill: 'science', dc: 45, mods: [{ if: { knows: 'relay_log_read' }, dc: -10, why: 'you have seen how the lines are routed' }] }, next: 'amp', fail: 'amp_no' },
+        { id: 'spk.amp.again', text: '(Patch the speaker line into the mast feed.)', check: { skill: 'science', dc: 45, mods: [{ if: { knows: 'relay_log_read' }, dc: -10, why: 'you have seen how the lines are routed' }, { if: { skill: 'mechanics', gte: 40 }, dc: -10, why: 'you know a feed from an earth' }] }, next: 'amp', fail: 'amp_no' },
         { text: '(Leave it reading.)', exit: true },
       ],
     },

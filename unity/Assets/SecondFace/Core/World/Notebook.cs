@@ -21,7 +21,7 @@ namespace SecondFace.Core.World
     {
         public string Id;
         public string Title;
-        /// <summary>What it is now, for the screen to word: "" (open), done, failed, conclusion, received, sent.</summary>
+        /// <summary>What it is now, for the screen to word: "" (open), done, failed, conclusion, ripe (a lead that goes with others one has), received, sent.</summary>
         public string Status = "";
         /// <summary>The day it happened (met, received, sent, decided); 0 when none.</summary>
         public int Day;
@@ -90,6 +90,8 @@ namespace SecondFace.Core.World
         /// <summary>What a quest's page asks for next: the first thing it needs, else the first that may be done (null: nothing).</summary>
         public static NoteItem Next(NoteEntry page) => page?.Items.Find(i => !i.Done && !i.Optional) ?? page?.Items.Find(i => !i.Done);
 
+        /// <summary>The leads: first those that go with something else one has and have not been put together yet (<see cref="Frontier.Ripe"/>), then
+        /// what has been put together, then the rest.</summary>
         public static List<NoteEntry> Leads(GameState g, IReadOnlyDictionary<string, LeadDef> leads, IReadOnlyDictionary<string, ConclusionDef> conclusions)
         {
             var list = new List<NoteEntry>();
@@ -104,10 +106,15 @@ namespace SecondFace.Core.World
                                 e.Items.Add(new NoteItem { Text = string.IsNullOrEmpty(l.Label) ? l.Text : l.Label, Done = true });
                         list.Add(e);
                     }
+            var goes = new HashSet<string>(Frontier.Ripe(g, conclusions).SelectMany(c => c.From));
+            var first = 0;
             if (leads != null)
                 foreach (var id in g.World.Leads)
                     if (leads.TryGetValue(id, out var l))
-                        list.Add(new NoteEntry { Id = id, Title = string.IsNullOrEmpty(l.Label) ? l.Text : l.Label, Body = { l.Text } });
+                    {
+                        var e = new NoteEntry { Id = id, Title = string.IsNullOrEmpty(l.Label) ? l.Text : l.Label, Body = { l.Text } };
+                        if (goes.Contains(id)) { e.Status = "ripe"; list.Insert(first++, e); } else list.Add(e);
+                    }
             return list;
         }
 

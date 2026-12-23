@@ -790,19 +790,19 @@ export const d_tm_digger: DialogueDef = {
   start: [{ if: { flag: 'tm_digger' }, node: 'after' }, { node: 'machine' }],
   nodes: {
     machine: {
-      text: 'The digger: a segmented armoured body the size of a cart lying against the stope\'s face, half in the black water, its cutting head raised on a jointed arm like an animal smelling the air. Rust in plates. The Concern\'s closed eye on its housing under the rust. On its flank a green lamp blinks, pauses, blinks, the way a thing blinks that is waiting to be told something. When you come close its head turns, a degree, toward your light, and stops.',
+      text: 'The digger: a segmented armoured body the size of a cart lying against the stope\'s face, half in the black water, its cutting head raised on a jointed arm like an animal smelling the air. Rust in plates. The Concern\'s closed eye on its housing under the rust. On its flank a green lamp blinks, pauses, blinks, the way a thing blinks that is waiting to be told something. There is no wheel on it, no lever, no seat: whoever told it things did it without hands. When you come close its head turns, a degree, toward your light, and stops.',
       again: 'The digger, its head turned toward you.',
       effects: [{ learn: 'tm_digger_seen' }, { lead: 'l_tm_digger' }, { quest: 'q_tm_digger', start: true }],
       interject: [{ companion: KES, text: 'Kes puts her palm on its housing and shuts her eyes. "Concern lineage. Old, older than my board. It\'s not dead. It was told to wait, so it\'s waiting." She opens her eyes. "Anybody who can talk to it in the Concern\'s voice can tell it to dig. Including the Concern."' }],
       options: [
-        { id: 'digger.pull', text: '(Open the housing and pull its controller.)', check: { skill: 'mechanics', dc: 45, mods: [{ if: { skill: 'science', gte: 45 }, dc: -10, why: 'you can read the board\'s map' }] }, effects: DIGGER_SALVAGED, next: 'pulled', fail: 'pull_no' },
+        { id: 'digger.pull', text: '(Open the housing and pull its controller.)', check: { skill: 'mechanics', dc: 45, mods: [{ if: { skill: 'science', gte: 45 }, dc: -10, why: 'you can read the board\'s map' }, { if: { flag: 'tm_digger_bolt' }, dc: -10, why: 'one bolt is out already, and you know how fast its head comes round' }] }, effects: DIGGER_SALVAGED, next: 'pulled', fail: 'pull_no' },
         { id: 'digger.kes', text: '(Kes: tell it to dig for Four.)', if: IN(KES), effects: DIGGER_TAMED, next: 'tamed' },
         { id: 'digger.jack', text: '(Go into it through your own link and tell it to dig. Drift +5)', if: { all: [GRID_CHROME, { not: IN(KES) }] }, check: { skill: 'science', dc: 55 }, effects: [LINK_USED, ...DIGGER_TAMED], failEffects: [LINK_USED], next: 'tamed', fail: 'jack_no' },
         leave,
       ],
     },
     pulled: { text: 'Six bolts, a seal, a cover plate with the eye on it, and the board inside, potted in black resin, warm. When it comes free the green lamp goes out, and the cutting head sinks slowly down onto the stope floor like an old dog lying down. The level is very quiet after that.', again: 'The head sinking down, the lamp out.', options: [leave] },
-    pull_no: { text: 'The housing\'s bolts are rusted to the plate, and when the first one finally turns the cutting head comes round on its arm, fast, and stops a hand from your face. You step back. The lamp blinks, pauses, blinks.', again: 'The head a hand from your face.', options: [leave] },
+    pull_no: { text: 'The housing\'s bolts are rusted to the plate, and when the first one finally turns the cutting head comes round on its arm, fast, and stops a hand from your face. You step back, with the bolt in your hand. Five left. The lamp blinks, pauses, blinks.', again: 'The head a hand from your face.', effects: [{ set: 'tm_digger_bolt' }], options: [leave] },
     tamed: {
       text: [
         { if: IN(KES), text: 'Kes talks to it. Not aloud; she stands with her palm on its housing and her eyes shut and her lips moving, and her nose bleeds a little, and after a while the green lamp stops blinking and goes steady. The digger draws its legs under it out of the water, and turns its head to the face, and begins, very slowly, to cut. "There," Kes says, wiping her nose. "It thinks I\'m the Concern. Obviously, I\'m not going to tell it otherwise."' },
@@ -828,10 +828,10 @@ export const d_tm_lv_pumps: DialogueDef = {
   id: 'd_tm_lv_pumps', owner: 'narrator', start: [{ if: { flag: 'tm_digger' }, node: 'after' }, { node: 'pumps' }],
   nodes: {
     pumps: {
-      text: 'Gaspard\'s pumps at the sump\'s edge: two pre-war hand pumps rigged to the winding engine by a rod line through the rock, thudding, and the water going down a finger a day. Without them the water would be back over the stope in a week.',
+      text: 'Gaspard\'s pumps at the sump\'s edge: two pre-war hand pumps rigged to the winding engine by a rod line through the rock, thudding, and the water going down a finger a day. Without them the water would be back over the stope in a week, and the tin under it with it.',
       again: 'The pumps, thudding.',
       options: [
-        { id: 'pumps.stop', text: '(Stop the pumps, and let the water back over the machine.)', if: { knows: 'tm_digger_seen' }, effects: DIGGER_DROWNED, next: 'stopped' },
+        { id: 'pumps.stop', text: '(Stop the pumps, and let the water back over the machine, and over the lower level.)', if: { knows: 'tm_digger_seen' }, effects: DIGGER_DROWNED, next: 'stopped' },
         leave,
       ],
     },

@@ -149,7 +149,9 @@ export const PRECINCT = place('md_precinct', {
 });
 
 const FIXED = F('mk_dial_fixed'), BROKE = F('mk_dial_broken'), DRY = NOT(ANY(FIXED, BROKE));
-const KIOSK_GONE = ANY(F('mk_kiosk_outcome', 'cut'), F('mk_kiosk_outcome', 'sold'));
+/** Taken away by the gate (sold, it goes on talking); cut off, it stands there dumb. */
+const KIOSK_GONE = F('mk_kiosk_outcome', 'reported');
+const KIOSK_CUT = F('mk_kiosk_outcome', 'cut');
 
 export const MARKET = place('md_market', {
   settler: [
@@ -221,10 +223,11 @@ export const MARKET = place('md_market', {
       asks: [
         [`And you're not Edwin?`, `"That's my brother. He'd got my card on him, the night he went into the river. We'd swapped, for a joke, so he could get in at the gate. So as far as that thing knows, it's me that's drowned."`],
         [`Couldn't you put it right?`, `"I've been to the gate. They said they'd be glad to. They said that all I had to do was sign for him." He thinks about it. "I couldn't. He's got a very good record. He's never been late once."`],
-        { if: NOT(KIOSK_GONE), q: `How does it know?`, a: `"There's a wire goes up to the lamp. The boy'll tell you not to pull it. I don't want to know how it works. You don't ask, do you? If it's somebody that you haven't heard from."` },
+        { if: NOT(ANY(KIOSK_GONE, KIOSK_CUT)), q: `How does it know?`, a: `"There's a wire goes up to the lamp. The boy'll tell you not to pull it. I don't want to know how it works. You don't ask, do you? If it's somebody that you haven't heard from."` },
       ],
       bye: [`Goodbye, Edwin.`, `What's your own name?`],
-      when: [{ if: KIOSK_GONE, text: `"It's stopped," says the man. "That box of the boy's, over on the east side. It used to call me by my brother's name." He looks across at the clean square where it stood. "I'd got two Tolls out ready. I don't know where to put them."`, then: `"I said it myself, last night," he says. "'Edwin.' Out loud, in the kitchen, just to see." He rubs his jaw. "It's not the same. I knew who it was."`, after: `"I'm all right," he says. "I've only got the one name to listen for, now. Go on."` }],
+      when: [{ if: KIOSK_GONE, text: `"It's stopped," says the man. "That box of the boy's, over on the east side. It used to call me by my brother's name." He looks across at the clean square where it stood. "I'd got two Tolls out ready. I don't know where to put them."`, then: `"I said it myself, last night," he says. "'Edwin.' Out loud, in the kitchen, just to see." He rubs his jaw. "It's not the same. I knew who it was."`, after: `"I'm all right," he says. "I've only got the one name to listen for, now. Go on."` },
+        { if: KIOSK_CUT, text: `"It's stopped," says the man. "That box of the boy's, over on the east side. It used to call me by my brother's name." He looks across at it, standing there with its front dark. "I'd got two Tolls out ready. I don't know where to put them."`, then: `"I said it myself, last night," he says. "'Edwin.' Out loud, in the kitchen, just to see." He rubs his jaw. "It's not the same. I knew who it was."`, after: `"I'm all right," he says. "I've only got the one name to listen for, now. Go on."` }],
     },
     { // a woman of fifty-seven, in the standpipe queue, who counts
       open: `"There's thirty-nine in front, and there's you, if you're stopping," she says. She's sitting on her bucket. "I've done it in beans. I've done it with a bit of string. It always comes out that I go home with my knees wet and that's all."`,

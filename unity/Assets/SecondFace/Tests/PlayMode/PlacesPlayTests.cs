@@ -250,7 +250,7 @@ namespace SecondFace.Tests
                             string N(double x) => x.ToString("0.##", CultureInfo.InvariantCulture);
                             File.AppendAllText(csv, string.Join(",", id, mapId, kind, v.Name, name, whole.Draws, whole.Batches, whole.Passes, whole.Tris, renderers, submeshes, triangles, lights,
                                 N(area), N(navS), markers.Count, unreached.Count, N((double?)made?["Bytes"] / 1048576.0 ?? 0), (int?)made?["Triangles"] ?? 0, (int?)made?["Renderers"] ?? 0, N((double?)made?["Seconds"] ?? 0), atFirst) + "\n");
-                            if (name != "noon" || (whole.Draws <= 130 && whole.Tris <= 350000)) continue;
+                            if (whole.Draws <= (name == "noon" ? 130 : 150) && whole.Tris <= (name == "noon" ? 350000 : 400000)) continue;
                             // what a dear view's calls are made of: the same frame without each part of it in turn
                             var sun = Object.FindObjectsByType<Light>(FindObjectsSortMode.None).Where(l => l.type == LightType.Directional).ToList();
                             var terrains = Object.FindObjectsByType<Terrain>(FindObjectsSortMode.None);
@@ -271,10 +271,10 @@ namespace SecondFace.Tests
                                 Shot(cam, null);
                                 yield return null;
                                 yield return Steady();
-                                File.AppendAllText(parts, string.Join(",", mapId, v.Name, part, cost.Draws, cost.Passes, cost.Tris) + "\n");
+                                File.AppendAllText(parts, string.Join(",", mapId, name == "noon" ? v.Name : $"{v.Name} {name}", part, cost.Draws, cost.Passes, cost.Tris) + "\n");
                                 on();
                             }
-                            File.AppendAllText(parts, string.Join(",", mapId, v.Name, "nothing", whole.Draws, whole.Passes, whole.Tris) + "\n");
+                            File.AppendAllText(parts, string.Join(",", mapId, name == "noon" ? v.Name : $"{v.Name} {name}", "nothing", whole.Draws, whole.Passes, whole.Tris) + "\n");
                         }
                     }
                     Debug.Log($"PlacesPlayTests: {mapId} ({id}, {kind}): {markers.Count} markers, {unreached.Count} not reached, {area:0} m² walkable, NavMesh in {navS:0.0} s");

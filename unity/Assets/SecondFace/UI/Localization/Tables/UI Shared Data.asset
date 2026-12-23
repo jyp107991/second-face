@@ -4511,6 +4511,38 @@ MonoBehaviour:
     m_Key: combat.undo.note.late
     m_Metadata:
       m_Items: []
+  - m_Id: 6961751300358635
+    m_Key: notebook.ripe
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358636
+    m_Key: notebook.picked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358637
+    m_Key: notebook.pick
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358638
+    m_Key: notebook.unpick
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358639
+    m_Key: notebook.join
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358640
+    m_Key: notebook.part
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358641
+    m_Key: notebook.nofit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358642
+    m_Key: tip.leads
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

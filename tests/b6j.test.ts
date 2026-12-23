@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { CHROME, CONCLUSIONS, DIALOGUES, FACTIONS, FAMILIES, ITEMS, LEADS, LETTERS, MAPS, NPCS, PERKS, QUESTS, REGIONS, SETTLEMENTS, TRAITS, WORLD_MAP } from '../src/content';
-import { A3_DOOR_DIALOGUES, A3X_NODES, LOWE_GO_NODES } from '../src/content/dialogue/a3_door';
+import { A3_DOOR_DIALOGUES, A3X_DOOR_NODES, A3X_HATCH_NODES, LOWE_GO_NODES } from '../src/content/dialogue/a3_door';
 import {
   COLUMN_APRON, COMPANIONS, DOOR_BROKEN, DOOR_YIELDS, LED_BY_KRESS, LED_BY_LOWE, LED_BY_REYES, LOWE_DEAD, MOTHER_AFTER, NINE, ON_SIDE, STRUCK_AS, STRUCK_CLAIMED,
   TAMSIN, WREN, modValue,
@@ -803,7 +803,7 @@ describe('B6j: saves, the map, the trees and the content', () => {
 
   it('every node has a line for coming back to it (U7), or only leaves; all seven companions speak', () => {
     const speakers = new Set<string>();
-    const nodes = [...A3_DOOR_DIALOGUES.flatMap((d) => Object.entries(d.nodes)), ...Object.entries(LOWE_GO_NODES), ...Object.entries(A3X_NODES)];
+    const nodes = [...A3_DOOR_DIALOGUES.flatMap((d) => Object.entries(d.nodes)), ...Object.entries(LOWE_GO_NODES), ...Object.entries({ ...A3X_DOOR_NODES, ...A3X_HATCH_NODES })];
     for (const [k, n] of nodes) {
       if (!n.options.every((o) => o.exit)) expect(n.again, k).toBeDefined();
       for (const ij of n.interject ?? []) speakers.add(ij.companion);

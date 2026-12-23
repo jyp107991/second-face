@@ -69,6 +69,20 @@ namespace SecondFace.Tests
             return w;
         }
 
+        /// <summary>Whether the same comes of a deed once the one it is done with is up, <paramref name="up"/> minutes on, as would now: a word that is
+        /// only to be had while they sleep is a fault of the content's (the story written down knows no beds, so its own hour says nothing of
+        /// it). What the story has and nobody would say now either has nothing to do with their sleep.</summary>
+        public bool Later(WorldLayout world, GameState g, Beat b, double up)
+        {
+            List<string> Said(double minutes)
+            {
+                var w = At(world, Copy(g)); w.G.Minutes += minutes;
+                return w.Do(b) ? w.Beats.FindLast(x => x.Kind == b.Kind && x.Id == b.Id)?.Said : null;
+            }
+            // (an answer with no name of its own goes by its place on the page, which changes)
+            return Said(up) is { } then && b.Said.Where(x => b.Tree == null || !x.StartsWith(b.Tree + ".", StringComparison.Ordinal)).Except(then).All(x => Said(0)?.Contains(x) != true);
+        }
+
         public static List<string> Closed(GameState g) => g.World.Quests.Where(q => q.Value.Status != "active").Select(q => q.Key + "." + q.Value.Status).ToList();
 
         // ---- made

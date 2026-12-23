@@ -96,7 +96,7 @@ namespace SecondFace.Tests
             Assert.That(g.World.Quests["q_ch1_outriders"].Stage, Is.EqualTo("square"));
             Talk("d_kn_outriders", g, q, "(Hand over the notebook.)", "What due?", "(Go to Maud.)");
             Assert.That(g.World.Quests["q_ch1_outriders"].Stage, Is.EqualTo("burned"));
-            Talk("d_kn_grille", g, q, "Pell can save her", "(Leave the Grille.)");
+            Talk("d_a3_grille", g, q, "Pell can save her", "(Leave the Grille.)");
             Talk("d_kn_hatch", g, q, "Please.", "(Leave it.)");
             Talk("d_kn_maud", g, q, "They came for the stranger", "I'll come home.", "I'll write.");
             Assert.That(g.World.Quests["q_ch1_outriders"].Stage, Is.EqualTo("leave"));

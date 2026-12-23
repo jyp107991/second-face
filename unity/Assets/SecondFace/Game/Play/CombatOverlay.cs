@@ -15,8 +15,9 @@ namespace SecondFace.Game.Play
     /// its first hazard; a throw's footprint (by kind) and its arc through the air; held shots' cones (or rings, all
     /// round); the pad's cursor. One material (<c>SecondFace/Combat Ground</c>, unlit, vertex alpha; Sprites/Default if
     /// the player lacks it), one mesh per layer (a few draw calls), rebuilt only when what it shows changes, from lists
-    /// kept between builds (no allocation per frame). Heights are the ground's own (a ray down through people and
-    /// triggers), the NavMesh's where there is none.
+    /// kept between builds (no allocation per frame). Heights are the ground's own (a ray down through people,
+    /// triggers and furniture), the NavMesh's where there is none. Drawn after the land, the roads and the buildings and before people
+    /// and plants (<see cref="Queue"/>), so a mark lies under the feet on it and never tints them.
     /// </summary>
     public sealed class CombatOverlay : MonoBehaviour, WorldOrigin.IRebase
     {
@@ -24,6 +25,9 @@ namespace SecondFace.Game.Play
         public void OnRebase(Vector3 d) { for (var i = 0; i < _pts.Count; i++) _pts[i] += d; }
 
         public const float Lift = 0.05f, Line = 0.08f, Soft = 0.06f, Feather = 0.9f;
+        /// <summary>The marks' place in the drawing order: over the roads and a place's ground (from Geometry-95), under people and plants (AlphaTest). The arc
+        /// of a throw flies through the air and is drawn after them.</summary>
+        public const int Queue = 2445, ArcQueue = 2980;
 
         /// <summary>The set of colours the marks are drawn in (the settings' choice, Core <see cref="FightColours"/>).</summary>
         public static FightColours Colours = FightColours.Usual;
@@ -42,13 +46,13 @@ namespace SecondFace.Game.Play
         public static Color32 WatchEdge => Of(Colours.Watch, 120);
         public static readonly Color32 Cursor = new(255, 255, 255, 210);
 
-        private Material _material;
+        private Material _material, _arcMaterial;
         private Layer _reach, _path, _area, _watches, _cursor, _ground, _heat;
         private LineRenderer _arcLine;
         private readonly BandLines _bands = new();
         private readonly List<Vector3> _pts = new();
         private readonly List<Color32> _cols = new();
-        private readonly RaycastHit[] _hits = new RaycastHit[8];
+        private readonly RaycastHit[] _hits = new RaycastHit[16];
 
         /// <summary>What shows now (the tests read it).</summary>
         public bool ReachShown => _reach != null && _reach.Shown;
@@ -100,11 +104,12 @@ namespace SecondFace.Game.Play
             if (_material != null) return;
             var shader = Shader.Find("SecondFace/Combat Ground");
             if (shader == null || !shader.isSupported) shader = Shader.Find("Sprites/Default");
-            _material = new Material(shader) { name = "combat ground", renderQueue = 2980 };
+            _material = new Material(shader) { name = "combat ground", renderQueue = Queue };
+            _arcMaterial = new Material(shader) { name = "combat arc", renderQueue = ArcQueue };
             _reach = Make("combat reach"); _path = Make("combat path"); _area = Make("combat area"); _watches = Make("combat watches"); _cursor = Make("combat cursor"); _ground = Make("combat ground"); _heat = Make("combat heat");
             _arcLine = new GameObject("combat arc").AddComponent<LineRenderer>();
             _arcLine.transform.SetParent(transform, false);
-            _arcLine.sharedMaterial = _material;
+            _arcLine.sharedMaterial = _arcMaterial;
             _arcLine.startWidth = _arcLine.endWidth = 0.05f;
             _arcLine.shadowCastingMode = ShadowCastingMode.Off;
             _arcLine.receiveShadows = false;
@@ -130,20 +135,41 @@ namespace SecondFace.Game.Play
 
         // ---- the ground ----------------------------------------------------------------------------------------------
 
-        /// <summary>The ground's height at a point: the highest solid surface under it within a few metres of the hint (not a
-        /// person, not a trigger), else the NavMesh's, else the hint.</summary>
-        public float GroundY(float x, float z, float hint)
+        /// <summary>Something people walk on: the land, a floor or a plank, or a larger thing with a way over it (a deck, a bridge, a
+        /// rock). A table, a crate, a shelf or a wall is not, however solid: the marks lie under it.</summary>
+        private static bool Floor(in RaycastHit h)
+        {
+            if (h.collider.GetComponent<Terrain>() != null) return true;
+            var s = h.collider.bounds.size;
+            if (s.y <= 0.35f) return true;
+            if (s.y <= 1.5f && Mathf.Max(s.x, s.z) <= 3.2f) return false;
+            return NavMesh.SamplePosition(h.point, out var on, 0.3f, NavMesh.AllAreas) && Mathf.Abs(on.position.y - h.point.y) <= 0.25f
+                && new Vector2(on.position.x - h.point.x, on.position.z - h.point.z).sqrMagnitude <= 0.15f * 0.15f;
+        }
+
+        /// <summary>The height a mark lies at: the highest ground under a point within a few metres of the hint (<see cref="Floor"/>; under
+        /// the furniture where all there is is furniture), else the NavMesh's, else the hint.</summary>
+        public float GroundY(float x, float z, float hint) => Under(x, z, hint, false);
+
+        /// <summary>The height a thrown thing comes down at: the highest solid surface under a point, a table's top too (not a person, not
+        /// a trigger), else the NavMesh's, else the hint.</summary>
+        public float TopY(float x, float z, float hint) => Under(x, z, hint, true);
+
+        private float Under(float x, float z, float hint, bool top)
         {
             var from = new Vector3(x, hint + 3f, z);
             var n = Physics.RaycastNonAlloc(from, Vector3.down, _hits, 8f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
-            var best = float.NegativeInfinity;
+            var best = float.NegativeInfinity; var lowest = float.PositiveInfinity;
             for (var i = 0; i < n; i++)
             {
                 var c = _hits[i].collider;
                 if (c == null || c.attachedRigidbody != null) continue;   // (a person's ragdoll bones)
-                if (_hits[i].point.y > best) best = _hits[i].point.y;
+                var y = _hits[i].point.y;
+                if (y < lowest) lowest = y;
+                if (y > best && (top || Floor(_hits[i]))) best = y;
             }
             if (!float.IsNegativeInfinity(best)) return best + Lift;
+            if (!float.IsPositiveInfinity(lowest)) return lowest + Lift;
             return NavMesh.SamplePosition(new Vector3(x, hint, z), out var hit, 3f, NavMesh.AllAreas) ? hit.position.y + Lift : hint + Lift;
         }
 
@@ -391,6 +417,7 @@ namespace SecondFace.Game.Play
         {
             foreach (var l in new[] { _reach, _path, _area, _watches, _cursor, _ground, _heat }) if (l?.Mesh != null) Destroy(l.Mesh);
             if (_material != null) Destroy(_material);
+            if (_arcMaterial != null) Destroy(_arcMaterial);
         }
 
         // ---- shapes -----------------------------------------------------------------------------------------------------

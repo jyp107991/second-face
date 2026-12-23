@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { DIALOGUES, MAPS, QUESTS, WORLD_EVENTS } from '../src/content';
 import { A3_MAST_DIALOGUES, MAST_OPEN } from '../src/content/dialogue/a3_mast';
+import { DialogueRunner, type DialogueDef } from '../src/engine/dialogue/dialogue';
 import { d_sg_mast, d_sg_speaker } from '../src/content/dialogue/signalhill';
 import { COMPANIONS, COMPANION_KEYS, D_VOICE, KES } from '../src/content/world/a3_conds';
 import { effectiveSkill } from '../src/engine/stats/checks';
@@ -44,8 +45,8 @@ describe('B6d: Signal Hill before and in Act 3', () => {
     expect(here(g)).toEqual(['npc_sg_01', 'npc_sg_02', 'npc_sg_03']);
     expect(MAPS[SG].talk).toMatchObject({ mast_base: { dialogue: 'd_a3_mast' }, speaker: { dialogue: 'd_a3_station' }, mast_crown: { dialogue: 'd_a3_aerial' }, relay_term: { dialogue: 'd_sg_relay' } });
     // (a view enters its node, so each tree is looked at on a fresh hill)
-    const pair = (act3: string, act1: string) => { const a = at(SG), b = at(SG); return [view(act3, a.g, a.q).text, view(act1, b.g, b.q).text]; };
-    for (const [act3, act1] of [['d_a3_mast', 'd_sg_mast'], ['d_a3_station', 'd_sg_speaker']]) { const [x, y] = pair(act3, act1); expect(x).toBe(y); }
+    const pair = (act3: string, act1: DialogueDef) => { const a = at(SG), b = at(SG); return [view(act3, a.g, a.q).text, new DialogueRunner(act1, b.g, b.q).view()!.text]; };
+    for (const [act3, act1] of [['d_a3_mast', d_sg_mast], ['d_a3_station', d_sg_speaker]] as const) { const [x, y] = pair(act3, act1); expect(x).toBe(y); }
     for (const [act3, act1] of [['d_a3_mast', d_sg_mast], ['d_a3_station', d_sg_speaker]] as const) {
       for (const [nid, n] of Object.entries(act1.nodes)) expect(DIALOGUES[act3].nodes[nid], `${act3}/${nid}`).toBe(n);
     }

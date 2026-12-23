@@ -1,10 +1,21 @@
-import type { DialogueDef } from '../../engine/dialogue/dialogue';
+import type { DialogueDef, OptionDef } from '../../engine/dialogue/dialogue';
 import type { Cond } from '../../engine/world/logic';
+import { yielded } from './yielded';
 
 /**
  * The Sink: Meridian's flooded under-city. The tally wall and the spring line, the pump house the Precinct keeps,
  * Ocho's free clinic and the Code, Teng's cold box, the Pale on the east bank.
  */
+
+/** The Pale's cold store was opened without them and what lay in it is in the player's pack, unpaid. */
+const TAKEN: Cond = {
+  all: [
+    { flag: 'unlocked:md_sink/sk_cold' }, { item: 'k_sk_heart' }, { not: { member: 'pale' } },
+    { not: { any: [{ flag: 'sk_heart_bought' }, { flag: 'sk_heart_pale_paid' }, { flag: 'sk_fight_pumps' }, { flag: 'sk_fight_pale' }] } },
+  ],
+};
+/** Given back, and still wanted: the way to buy it stays open. */
+const GAVE_BACK: Cond = { all: [{ flag: 'sk_heart_back' }, { not: { any: [{ flag: 'sk_heart_pale_paid' }, { flag: 'sk_heart_bought' }, { flag: 'sk_organ_fitted' }] } }] };
 
 /** Companions who can go down the stair with the player (U7 interjections). */
 const TAMSIN = 'npc_c9_03';
@@ -393,10 +404,22 @@ export const d_sk_ocho: DialogueDef = {
 
 // ---------------------------------------------------------------- the Pale
 
+/** The three plain ways on when she has caught somebody with it (offered again when her answer to the fourth is no). */
+const CAUGHT_WAYS = (x: string): OptionDef[] => [
+  { id: `dray.caught.pay${x}`, text: '(Pay for it. 120 Tolls)', if: { item: 'tolls', count: 120 }, showLocked: true, effects: [{ take: 'tolls', count: 120 }, { set: 'sk_heart_pale_paid' }, { rep: { faction: 'pale', respect: -2 } }, { xp: 40 }], next: 'caught_paid' },
+  { id: `dray.caught.back${x}`, text: '(Give her the tin.)', effects: [{ take: 'k_sk_heart' }, { set: 'sk_heart_back' }], next: 'caught_back' },
+  {
+    id: `dray.caught.fight${x}`, text: '(Go through them.)', exit: true,
+    effects: [{ set: 'sk_fight_pale' }, { rep: { faction: 'pale', respect: -20, fear: 8 } }, { decision: { id: 'sk_pale_robbed', text: 'I took a heart out of the Pale\'s cold store, and fought them on the walk to keep it.' } }, { event: 'combat' }],
+  },
+];
+
 export const d_sk_dray: DialogueDef = {
   id: 'd_sk_dray', owner: 'npc_sk_06',
   start: [
+    { if: yielded({ flag: 'sk_fight_pale' }, 'npc_sk_06'), node: 'yielded' },
     { if: { flag: 'sk_fight_pale' }, node: 'fight' },
+    { if: TAKEN, node: 'caught' },
     { if: { all: [{ flag: 'sk_fight_pumps' }, { out: 'npc_sk_w1' }, { out: 'npc_sk_w2' }, UNDECIDED] }, node: 'won' },
     { if: { flag: 'sk_pumps', eq: 'seized' }, node: 'held' },
     { if: { flag: 'sk_fight_pumps' }, node: 'fighting' },
@@ -415,7 +438,7 @@ export const d_sk_dray: DialogueDef = {
         bye,
       ],
     },
-    again: { text: '"Hands." You show her. "Good."', again: 'She looks at your hands again without asking, and nods.', options: [{ id: 'dray.pumps.again', text: 'The pumps. Spring.', if: { all: [{ knows: 'sk_schedule_known' }, { not: { seen: 'dray.pumps' } }] }, next: 'pumps' }, { id: 'dray.seize', text: 'With me in front. Now.', if: { all: [{ seen: 'dray.pumps' }, UNDECIDED, { not: { flag: 'sk_fight_pumps' } }] }, next: 'seize' }, { id: 'dray.heart.again', text: 'The heart in your cold store.', if: { all: [{ lead: 'l_pale_harvest' }, { not: { seen: 'dray.heart' } }] }, next: 'heart' }, { id: 'dray.walk.again', text: 'Call yours off the walk.', if: { not: { flag: 'sk_pale_leave' } }, check: { skill: 'speech', dc: 30, mods: [{ if: { chrome: 'ch_arm_steady' }, dc: 40, why: 'she has seen your hand' }, { if: { chromeSlot: 'eyes' }, dc: 40, why: 'she has seen your eyes' }] }, next: 'walk_ok', fail: 'walk_no' }, { id: 'dray.scald.again', text: 'The Scald.', if: { not: { seen: 'dray.scald' } }, next: 'scald' }, bye] },
+    again: { text: '"Hands." You show her. "Good."', again: 'She looks at your hands again without asking, and nods.', options: [{ id: 'dray.heart.ask', text: 'The heart. I\'m asking, this time.', if: GAVE_BACK, next: 'heart_ask' }, { id: 'dray.pumps.again', text: 'The pumps. Spring.', if: { all: [{ knows: 'sk_schedule_known' }, { not: { seen: 'dray.pumps' } }] }, next: 'pumps' }, { id: 'dray.seize', text: 'With me in front. Now.', if: { all: [{ any: [{ seen: 'dray.pumps' }, { seen: 'dray.pumps.again' }] }, UNDECIDED, { not: { flag: 'sk_fight_pumps' } }] }, next: 'seize' }, { id: 'dray.heart.again', text: 'The heart in your cold store.', if: { all: [{ lead: 'l_pale_harvest' }, { not: { seen: 'dray.heart' } }] }, next: 'heart' }, { id: 'dray.walk.again', text: 'Call yours off the walk.', if: { not: { flag: 'sk_pale_leave' } }, check: { skill: 'speech', dc: 30, mods: [{ if: { chrome: 'ch_arm_steady' }, dc: 40, why: 'she has seen your hand' }, { if: { chromeSlot: 'eyes' }, dc: 40, why: 'she has seen your eyes' }] }, next: 'walk_ok', fail: 'walk_no' }, { id: 'dray.scald.again', text: 'The Scald.', if: { not: { seen: 'dray.scald' } }, next: 'scald' }, bye] },
     pumps: { text: '"The pumps are ours by water. The Precinct has them by paper and two guns." She comes a step closer for the first time. "Twelve weeks a year they drown us for a number up the stair. I\'ve nine kin who\'ll go down the walk with me and two who\'ll come back. That\'s the arithmetic. I\'ve been waiting for someone to change it." She looks at your hands again. "You change arithmetic. I can see it on you."', effects: [{ learn: 'dray_wants_pumps' }], options: [{ id: 'dray.pumps.seize', text: 'With me in front. Now.', if: UNDECIDED, next: 'seize' }, { id: 'dray.pumps.other', text: 'There\'s paper that outranks their paper. Let me try it first.', next: 'paper' }, bye] },
     paper: { text: '"Paper." She steps back. "Try it. When it doesn\'t work, I\'m here. The water doesn\'t read."', options: [bye] },
     seize: { text: 'She stands. It is a different thing when she stands. "Then it\'s now." Three kin come off the fire without being called. "Two wardens, two guns, one door. Dagny stays alive; Dagny keeps the pumps. The rest is the walk\'s." She looks at you once more. "In front, you said."', effects: [{ set: 'sk_fight_pumps' }, { rep: { faction: 'pale', respect: 10 } }, { decision: { id: 'sk_pale_rising', text: 'I went down the stilt-walk with the Pale to take the pump house from the Precinct.' } }], options: [{ text: '(Go.)', exit: true }] },
@@ -424,6 +447,35 @@ export const d_sk_dray: DialogueDef = {
     held: { text: '"The house holds." She is on the pump pad now, most days, and the kin have moved the fire. "The Precinct will come. We\'ll be here. So will the water."', again: '"Holds," she says, from the pump pad, and looks at your hands.', options: [bye] },
     heart: { text: '"He owed. He paid. He\'s alive — we\'re not animals; we took what he had two of." No shame in it; it is a ledger. "The box is Teng\'s by dark. This one he hasn\'t had yet." She watches you want it. "Eighty, and you take it from the cold store yourself, and you tell Ocho whatever you like."', options: [{ id: 'dray.heart.pay', text: '(Pay. 80 Tolls)', if: { all: [{ item: 'tolls', count: 80 }, { not: { flag: 'unlocked:md_sink/sk_cold' } }] }, effects: [{ take: 'tolls', count: 80 }, { set: 'unlocked:md_sink/sk_cold' }, { set: 'sk_heart_pale_paid' }, { set: 'sk_pale_leave' }], next: 'heart_paid' }, { id: 'dray.heart.no', text: 'Not from a living man.', effects: [{ rep: { faction: 'pale', respect: -2 } }], next: 'heart_no' }, bye] },
     heart_paid: { text: '"The store\'s open. Take the tin and nothing else." She turns away. "And tell Ocho it was the water. He likes the water."', options: [bye] },
+    /** On the walk, with it in the player's pack. Every way on from here ends it: pay, give it back, be believed, or fight. */
+    caught: {
+      text: [
+        { if: { flag: 'dray_met' }, text: 'Saskia Lehto is on the walk in front of you with her kin behind her, and you did not hear any of them come. She does not ask for your hands. She looks at the tin. "Ice drips," she says. "There\'s a line of it from my store to you." She holds out a hand, flat, and waits.' },
+        { text: 'A woman with skin the colour of the water and hair the colour of bone is on the walk in front of you with her kin behind her, and you did not hear any of them come. "Saskia Lehto. The Pale. That\'s my store." She looks at the tin. "Ice drips," she says. "There\'s a line of it from my door to you." She holds out a hand, flat, and waits.' },
+      ],
+      again: 'The flat hand, and the tin, and the ice going onto the boards a drop at a time.',
+      effects: [{ set: 'dray_met' }, { learn: 'dray_seen' }, { learn: 'pale_seen' }],
+      options: [
+        { id: 'dray.caught.word', text: 'There\'s a man in the clinic with the wet in his heart. Baraka Mwangi. He pumped this place for eleven years.', if: { knows: 'sk_organ_needed' }, check: { skill: 'speech', dc: 45, mods: [{ if: { member: 'menders' }, dc: -10, why: 'even the Pale go to a Mender' }, { if: { flag: 'sk_pale_leave' }, dc: -10, why: 'she has given you the walk already' }] }, effects: [{ set: 'sk_heart_pale_paid' }, { xp: 80 }], next: 'caught_let', fail: 'caught_no' },
+        ...CAUGHT_WAYS(''),
+      ],
+    },
+    caught_no: { text: '"Everybody who goes in my store has a man in the clinic." The hand stays where it is.', again: 'The hand stays where it is.', options: CAUGHT_WAYS('.no') },
+    caught_let: {
+      text: '"Mwangi." She looks south along the water to where the clinic\'s lamp is. "He pumped for the Precinct." She thinks about it. "He pumped." She takes the hand back. "It goes in him. If I hear it\'s beating in anybody else, I\'ll come and get it out." The kin stand to one side of the walk, which is only as wide as one person, so that you have to go past them close.',
+      options: [bye],
+    },
+    caught_paid: { text: '"Eighty was the price, for asking." She counts the money by the lamp, all of it, and hands it behind her without looking. "The forty\'s for my lock." The kin stand to one side.', options: [bye] },
+    caught_back: { text: 'She opens the tin, reads the number under the crossing-out, and closes it. "Eighty. You ask, you pay, you go out by the front." The kin stand to one side, and this time you hear them do it. They are letting you.', options: [bye] },
+    heart_ask: {
+      text: '"Eighty," says Saskia Lehto, and holds out the same hand.',
+      again: '"Eighty."',
+      options: [
+        { id: 'dray.heart.ask.pay', text: '(Pay. 80 Tolls)', if: { item: 'tolls', count: 80 }, showLocked: true, effects: [{ take: 'tolls', count: 80 }, { give: 'k_sk_heart' }, { set: 'sk_heart_pale_paid' }, { set: 'sk_pale_leave' }], next: 'heart_asked' },
+        bye,
+      ],
+    },
+    heart_asked: { text: 'She counts it and nods to the one by the fire, who goes to the store and comes back with the tin and fresh ice in it. "Tell Ocho it was the water. He likes the water."', options: [bye] },
     heart_no: { text: '"Then sit with Baraka while he drowns in his own chest and tell him about living men." She does not move. "Go on. Clinic\'s south."', options: [bye] },
     walk_ok: { text: '"Come and go." She says it to the kin, not to you, and they sit back down. "You\'ve a face the water hasn\'t had. Keep it out of my cold store."', effects: [{ set: 'sk_pale_leave' }, { xp: 40 }], options: [bye] },
     walk_no: { text: '"No." The kin do not sit down. "Walk ends at the sandbags. It always did."', options: [bye] },
@@ -431,6 +483,11 @@ export const d_sk_dray: DialogueDef = {
       { companion: ODILE, text: 'Odile has had her chrome hand in her coat pocket since the walk. She does not take it out now, and she does not say anything at all.' },
       { companion: NINE, text: '"Hold still," Nine repeats. For once the lens does not click. "The record has an entry for that day. It is one line long."' },
     ], effects: [{ learn: 'pale_scald' }, { learn: 'scald_heard' }], options: [bye] },
+    yielded: {
+      text: 'She is sitting down, which nobody down here has seen her do. One arm is strapped across her with a strip off somebody\'s coat. "You carried it out," says Saskia Lehto. "So it\'s yours. Carry it." She looks at the water. "Don\'t come east again. I\'ve told them not to. I can\'t tell them twice."',
+      again: 'Saskia Lehto looks at the water, and not at you.',
+      options: [bye],
+    },
     fight: { text: 'Nothing.', again: 'The kin are up off the fire with what they have. Nobody is talking.', options: [{ text: '(Nothing.)', exit: true }] },
   },
 };

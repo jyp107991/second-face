@@ -30,6 +30,15 @@ namespace SecondFace.Core.World
 
         public static bool IsFire(string kind) => Array.IndexOf(Fires, kind) >= 0;
 
+        /// <summary>The flag the party's talk by the camp's fire goes by: what they say there and nowhere else.</summary>
+        public const string Flag = "at_camp";
+
+        /// <summary>A talk by the fire begins or is over (it stands for as long as the talk goes on, and is never kept with a game).</summary>
+        public static void Fireside(GameState g, bool on)
+        {
+            if (on) g.Flags[Flag] = true; else g.Flags.Remove(Flag);
+        }
+
         /// <summary>How much game the open land has, by its biome (0..1). A place's map says its own (<c>hunting</c>);
         /// out on the land the wet north and the shore are rich, the scrub and the hills fair, the ash and the glass thin,
         /// the megacity's ground bare.</summary>

@@ -65,6 +65,8 @@ namespace SecondFace.Core.World
             new Tip { Id = "level", When = f => f.Free && SheetDraft.Waiting(Pc(f)) },
             new Tip { Id = "sneak", When = f => f.Free && f.Sneaking },
             new Tip { Id = "notebook", When = f => f.Free && Notebook.Tracked(f.Game) != null && f.Walked > 30 },
+            // (the first time that two things one has noticed belong together)
+            new Tip { Id = "leads", When = f => f.Free && Frontier.Ripe(f.Game, Registry.Conclusions).Any(), Known = f => f.Game.World.Conclusions.Count > 0 },
             new Tip { Id = "arm", When = f => f.Free && f.Walked > 30 && HasWeapon(f) && f.Game.Pc.Inventory.EquippedAt("primary") == null },
             new Tip { Id = "companion", When = f => f.Free && f.Game.World.Party.Count > 0 },
             new Tip { Id = "chrome", When = f => f.Free && Pc(f).Chrome != null && Pc(f).Chrome.Values.Any(c => c?.UpkeepDue != null) },

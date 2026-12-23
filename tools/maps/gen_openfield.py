@@ -233,7 +233,7 @@ openfield = {
         {'def': 'npc_ln_w2', 'x': 8, 'y': 28, 'facing': 1, 'if': {'any': [LN_ON, OF_IS('evicted')]}},
         {'def': 'npc_ln_w3', 'x': 9, 'y': 27, 'facing': 1, 'if': LN_ON},
         {'def': 'npc_rc_02', 'id': 'ln_chela', 'x': 16, 'y': 28, 'facing': 1, 'schedule': [], 'dialogue': 'd_ln_chela', 'if': {'all': [CAME('ln_came_halts'), {'not': {'flag': 'rc_kettle_fight'}},
-         {'not': {'all': [{'flag': 'rc_kettle_run'}, {'not': {'flag': 'rc_bandits'}}]}}, *[{'not': {'flag': 'rc_chela', 'eq': v}} for v in ('off', 'stocks', 'dead')]]}},
+         {'not': {'all': [{'flag': 'rc_kettle_run'}, {'not': {'flag': 'rc_bandits'}}]}}, *[{'not': {'flag': 'rc_chela', 'eq': v}} for v in ('off', 'stocks')]]}},
         {'def': 'npc_rc_11', 'id': 'ln_yaw', 'x': 19, 'y': 24, 'facing': 2, 'schedule': [], 'dialogue': 'd_ln_yaw', 'if': CAME('ln_came_twelve')},
         {'def': 'npc_tm_02', 'id': 'ln_desmond', 'x': 24, 'y': 28, 'facing': 0, 'schedule': [], 'dialogue': 'd_ln_desmond', 'if': CAME('ln_came_four')},
         {'def': 'npc_hs_02', 'id': 'ln_maren', 'x': 26, 'y': 27, 'facing': 0, 'schedule': [], 'dialogue': 'd_ln_maren', 'if': CAME('ln_came_shift')},

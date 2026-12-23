@@ -661,6 +661,57 @@ namespace SecondFace.Tests
 
         // ---- B8, B9 ---------------------------------------------------------------------------------------------
 
+        /// <summary>The marks lie on the ground people walk on, under a table, a chair, a shelf and a wall, on a deck; a thrown thing comes
+        /// down on the table; and people and plants are drawn over the marks, which are drawn over the roads (2026-12-23: the reach climbed
+        /// a table, and the feet standing in it were tinted).</summary>
+        [Test]
+        public void TheMarksLieOnTheGroundUnderFurnitureAndFeet()
+        {
+            var at = new Vector3(5000f, 300f, 5000f);
+            var root = new GameObject("marks test");
+            Vector3 Box(string name, float x, float bottom, Vector3 size)
+            {
+                var b = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                b.name = name; b.transform.SetParent(root.transform); b.transform.localScale = size;
+                b.transform.position = at + new Vector3(x, bottom + size.y * 0.5f, 0f);
+                return b.transform.position;
+            }
+            try
+            {
+                Box("ground", 0f, -0.2f, new Vector3(60f, 0.2f, 20f));
+                var things = new[]
+                {
+                    (Name: "table", X: 0f, Bottom: 0f, Size: new Vector3(1.6f, 0.75f, 0.8f), Marks: 0f, Top: 0.75f),
+                    (Name: "chair", X: 4f, Bottom: 0f, Size: new Vector3(0.5f, 0.9f, 0.5f), Marks: 0f, Top: 0.9f),
+                    (Name: "shelf", X: 8f, Bottom: 0f, Size: new Vector3(1f, 2f, 0.4f), Marks: 0f, Top: 2f),
+                    (Name: "wall", X: 14f, Bottom: 0f, Size: new Vector3(5f, 1f, 0.3f), Marks: 0f, Top: 1f),
+                    (Name: "deck", X: 20f, Bottom: 0.9f, Size: new Vector3(2f, 0.1f, 2f), Marks: 1f, Top: 1f),
+                };
+                foreach (var t in things) Box(t.Name, t.X, t.Bottom, t.Size);
+                Physics.SyncTransforms();
+                var o = root.AddComponent<CombatOverlay>();
+                foreach (var t in things)
+                {
+                    Assert.That(o.GroundY(at.x + t.X, at.z, at.y), Is.EqualTo(at.y + t.Marks + CombatOverlay.Lift).Within(0.01f), t.Name + ": the marks");
+                    Assert.That(o.TopY(at.x + t.X, at.z, at.y), Is.EqualTo(at.y + t.Top + CombatOverlay.Lift).Within(0.01f), t.Name + ": a thing thrown on it");
+                }
+                Assert.That(o.GroundY(at.x - 10f, at.z, at.y), Is.EqualTo(at.y + CombatOverlay.Lift).Within(0.01f), "the open ground");
+            }
+            finally { Object.DestroyImmediate(root); }
+
+            foreach (var name in new[] { "SecondFace/Person", "SecondFace/Skin", "SecondFace/Cloth", "SecondFace/Foliage" })
+            {
+                var s = Shader.Find(name);
+                Assert.That(s, Is.Not.Null, name);
+                Assert.That(s.renderQueue, Is.GreaterThan(CombatOverlay.Queue), name + " is drawn over the marks");
+            }
+            var road = Shader.Find("SecondFace/Road");
+            Assert.That(road, Is.Not.Null);
+            var land = Shader.Find("SecondFace/Terrain/Lit");
+            Assert.That(land, Is.Not.Null);
+            Assert.That(road.renderQueue, Is.LessThan(CombatOverlay.Queue).And.GreaterThan(land.renderQueue), "the marks are drawn over the road, and it over the land");
+        }
+
         [UnityTest, Timeout(1200000)]
         public IEnumerator EndTurnAsksAgainAndSkipCutsTheOtherSidesShow()
         {

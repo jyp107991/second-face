@@ -687,7 +687,7 @@ const uwTopics = (p: 'p' | 'j', hub: boolean): OptionDef[] => {
   return [
     { id: `a3uc.do${x}`, text: 'What will you do here?', if: onceOf('a3uc.do', SFX_U), next: `${p}_do` },
     { id: `a3uc.sash${x}`, text: 'And if I come down those steps in their sash?', if: onceOf('a3uc.sash', SFX_U), next: `${p}_sash` },
-    ...(p === 'p' ? [{ id: `a3uc.father${x}`, text: 'Your father.', if: onceOf('a3uc.father', SFX_U), next: 'p_father' }] : []),
+    ...(p === 'p' ? [{ id: `a3uc.father${x}`, text: 'Your father.', if: onceOf('a3uc.father', ['.p', '.p.hub']), next: 'p_father' }] : []),
     leave('(Leave them to the stone.)'),
   ];
 };

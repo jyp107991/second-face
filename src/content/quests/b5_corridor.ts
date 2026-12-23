@@ -46,7 +46,7 @@ export const q_rc_kettle: QuestDef = {
       ],
       next: OUTCOMES,
     },
-    ambush: { journal: 'West Halt\'s watch is broken: shot down on the Line by my hand. The guild owes me its bounty. The halts will have nothing now but the length they keep for nobody.', end: 'done' },
+    ambush: { journal: 'West Halt\'s watch is broken, on the Line and by my hand. The guild owes me its bounty. The halts will have nothing now but the length they keep for nobody.', end: 'done' },
     exposed: { journal: 'I proved to Severin Kask whose watch it was. He paid me and sent his riders west. The guild needs the stationmaster\'s signals, so it will not have heard his name; it will hang whoever shot Gorse.', end: 'done' },
     pilot: { journal: 'Four Ways\' token instrument failed in the night, and Rule 183 says every section is worked by pilot: every train stops at both halts for a pilotman from that halt, and the guild pays him. The hold-ups stopped. Nobody was hanged for them.', end: 'done' },
     deal: { journal: 'Kask signed a sheet at his desk: length money per train passing, request stops at both halts, the through to stop when flagged. The stationmaster stood his watch down. The guild was never told whose watch it was.', end: 'done' },
@@ -128,7 +128,7 @@ export const q_rc_engine: QuestDef = {
     },
     leashed: {
       journal: 'Dorcas did not die. Her board is the Concern\'s, and it was switched off from far away the night after the yard sent the Concern\'s first letter back unsigned.',
-      objectives: [{ id: 'run', text: 'Get Dorcas running', done: { flag: 'rc_engine' } }],
+      objectives: [{ id: 'run', text: 'Get Dorcas running: Ida will know where there is a board', done: { flag: 'rc_engine' } }],
       next: [{ if: E('contract'), stage: 'contract' }, { if: E('dark'), stage: 'dark' }, { if: E('spare'), stage: 'spare' }, { if: E('ashlands'), stage: 'ashlands' }],
     },
     contract: { journal: 'Ida signed the Concern\'s exclusive and Whitlock fitted a new board. Dorcas runs, on the Concern\'s board and the Concern\'s terms: twenty years of its freight first on every path.', end: 'done' },
