@@ -522,6 +522,7 @@ namespace SecondFace.Game.UI
 
         private readonly List<int> _named = new();
         private readonly List<Rect> _taken = new();
+        private readonly List<(double X, double Y, double W, double H)> _over = new();
         /// <summary>The names over heads now (tests read them, with where each stands).</summary>
         public List<(string Name, Rect At)> NamesOverHeads()
         {
@@ -531,12 +532,22 @@ namespace SecondFace.Game.UI
             return l;
         }
 
-        /// <summary>Names never lie over one another, nor under the turn order: the one acting keeps theirs first, then those who
+        /// <summary>Names never lie over one another, nor under the turn order, the plate, the actions or the walkabout's own pieces (whoever
+        /// stands behind one of those has no bar either): the one acting keeps theirs first, then those who
         /// mean something, then the nearer to the viewer (lower on the screen); the others keep their bar, and their portrait in
         /// the order says who they are.</summary>
         private void NamesApart(IReadOnlyList<Fighter> fighters, int count)
         {
             _named.Clear(); _taken.Clear();
+            // (what stands over the world: a name half under the plate or a portrait reads as neither, and a bar shows through)
+            Blocked(_over);
+            foreach (var (x, y, bw, bh) in _over) _taken.Add(new Rect((float)x, (float)y, (float)bw, (float)bh));
+            for (var i = 0; i < count && i < _floating.Count; i++)
+            {
+                var b = _floating[i];
+                if (b.Root.style.display == DisplayStyle.None) continue;
+                foreach (var t in _taken) if (t.Contains(new Vector2(b.At.x, b.At.y - 6f))) { b.Root.style.display = DisplayStyle.None; break; }
+            }
             if (count > 0 && _chips.Count >= count)
             {
                 var a = _bars.WorldToLocal(_chips[0].Root.worldBound); var z = _bars.WorldToLocal(_chips[count - 1].Root.worldBound);

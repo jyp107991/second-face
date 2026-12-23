@@ -186,9 +186,12 @@ namespace SecondFace.Game.UI
             Add(_bionics); Add(_bionicsPanel);
             var hud = _ui?.Hud;
             if (hud == null) return;
-            foreach (var name in HudPieces) Add(hud.Q(name));
+            if (_piecesOf != hud) { _piecesOf = hud; for (var i = 0; i < HudPieces.Length; i++) _pieces[i] = hud.Q(HudPieces[i]); }
+            foreach (var e in _pieces) Add(e);
         }
 
+        private VisualElement _piecesOf;
+        private readonly VisualElement[] _pieces = new VisualElement[HudPieces.Length];
         private static readonly string[] HudPieces = { "hud-objective", "hud-place", "hud-party", "compass", "hud-menu", "hud-note" };
     }
 }

@@ -174,10 +174,16 @@ namespace SecondFace.Tests
                     var fighters = Enumerable.Range(0, many).Select(i => new CombatHud.Fighter
                     {
                         Name = names[i % names.Length], Initials = CombatHud.InitialsOf(names[i % names.Length]), Hostile = i > 0, Player = i == 0, Current = i == 3, Hp = 20, MaxHp = 30,
-                        // (a knot of them round one spot, and two high up, where the order is)
-                        Over = i < 2 ? new Vector3(200f + 60f * i, 70f, 0f) : new Vector3(700f + 34f * (i % 5), 330f + 9f * i, 0f),
+                        // (a knot of them round one spot, two high up, where the order is, and one behind the plate)
+                        Over = i < 2 ? new Vector3(200f + 60f * i, 70f, 0f) : i == 4 ? Vector3.zero : new Vector3(width * 0.36f + 34f * (i % 5), 330f + 9f * i, 0f),
                     }).ToList();
-                    for (var i = 0; i < 4; i++) { hud.Frame(fighters, many, p => new Vector2(p.x, p.y)); yield return null; }
+                    var plate = hud.Root.Q("combat-plate");
+                    for (var i = 0; i < 4; i++)
+                    {
+                        var at = plate.worldBound.center - hud.Root.worldBound.position;
+                        fighters[4].Over = new Vector3(at.x, at.y, 0f);
+                        hud.Frame(fighters, many, p => new Vector2(p.x, p.y)); yield return null;
+                    }
                     UiTests.Save(_rt, "ui_combat_crowd_" + shape);
 
                     Assert.That(walk.Objective.resolvedStyle.display == DisplayStyle.None || walk.Objective.worldBound.height < 1f || float.IsNaN(walk.Objective.worldBound.height) || walk.Objective.parent.resolvedStyle.display == DisplayStyle.None, Is.True, shape + ": the objective gives way");
@@ -188,6 +194,9 @@ namespace SecondFace.Tests
                     var over = hud.NamesOverHeads();
                     Assert.That(over.Select(n => n.Name), Does.Contain("Perpetua").Or.Contain("Dog-mother Perpetua"), shape + ": the one acting is named");
                     Assert.That(over.Any(n => n.Name.Contains("(")), Is.False, "by the name they go by");
+                    Assert.That(over.Any(n => n.Name == "Kessler" && n.At.Overlaps(plate.worldBound)), Is.False, shape + ": whoever stands behind the plate is not named through it");
+                    foreach (var piece in new[] { plate, walk.Party, walk.Compass })
+                        foreach (var n in over) Assert.That(n.At.Overlaps(piece.worldBound), Is.False, $"{shape}: {n.Name} under {piece.name}");
                     var strip = Rect.MinMaxRect(first.xMin, first.yMin, last.xMax, Mathf.Max(first.yMax, last.yMax));
                     for (var i = 0; i < over.Count; i++)
                     {
