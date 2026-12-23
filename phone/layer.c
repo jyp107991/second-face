@@ -1,5 +1,7 @@
 /* A Vulkan layer for the emulated phone only: the phone's graphics are drawn by the server's processor and say so, and Unity passes over a
-   processor-drawn Vulkan. This says "a graphics chip in the phone" and changes nothing else. It is no part of the app. */
+   processor-drawn Vulkan. This says "a graphics chip in the phone". A development build also names its images for debuggers, and the
+   emulator's own driver falls over at the first name (vk_common_SetDebugUtilsObjectNameEXT, run 51218425794): the names go nowhere
+   here. It changes nothing else, and it is no part of the app. */
 #include <stdint.h>
 #include <string.h>
 #define OUT __attribute__((visibility("default")))
@@ -25,6 +27,7 @@ static int32_t create(const void *ci, const void *al, void **out)
   int32_t (*f)(const void*, const void*, void**) = (void*)real(0, "vkCreateInstance");
   int32_t r = f ? f(ci, al, out) : -3; if (r == 0) inst = *out; return r;
 }
+static int32_t nowhere(void) { return 0; }
 OUT int32_t vkEnumerateInstanceLayerProperties(uint32_t *n, LayerProps *p) { if (!p) { *n = 1; return 0; } if (*n < 1) return 5; *n = 1; layer(p); return 0; }
 OUT int32_t vkEnumerateInstanceExtensionProperties(const char *name, uint32_t *n, void *p) { (void)name; (void)p; *n = 0; return 0; }
 OUT Fn vkGetInstanceProcAddr(void *i, const char *n)
@@ -35,5 +38,6 @@ OUT Fn vkGetInstanceProcAddr(void *i, const char *n)
   if (!strcmp(n, "vkEnumerateInstanceExtensionProperties")) return (Fn)vkEnumerateInstanceExtensionProperties;
   if (!strcmp(n, "vkGetPhysicalDeviceProperties")) return (Fn)props;
   if (!strcmp(n, "vkGetPhysicalDeviceProperties2") || !strcmp(n, "vkGetPhysicalDeviceProperties2KHR")) return (Fn)props2;
+  if (strstr(n, "DebugUtilsObject") || strstr(n, "DebugUtilsLabel")) return (Fn)nowhere;
   return real ? real(i, n) : 0;
 }
