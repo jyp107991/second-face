@@ -289,7 +289,16 @@ Shader "SecondFace/City"
                 // dust on what faces up
                 half up = saturate((geomN.y - 0.55h) * 3.0h);
                 half dust = up * _DustAmount * saturate(grimeScale) * saturate(0.35h + (1.0h - mask.b) * 0.8h + (half)Noise(p.xz / 2.3) * 0.4h - 0.3h);
-                albedo.rgb = lerp(albedo.rgb, _Dust.rgb, saturate(dust));
+                // (where it lies deep, snow and ash, the wind has scoured it off in places and blown it into drifts in others: a roof under it was
+                // one white sheet, and all of it past what a surface may be, so that no shade in it showed)
+                half3 lies = _Dust.rgb * 0.38h / max(0.38h, max(_Dust.r, max(_Dust.g, _Dust.b)));
+                UNITY_BRANCH if (_DustAmount > 1.0h && geomN.y > 0.5h)
+                {
+                    half drift = (half)(Noise(p.xz / 3.3 + 7.0) * 0.55 + Noise(p.xz / 0.9) * 0.3 + Noise(p.xz / 0.27) * 0.15);
+                    dust = saturate(dust) * smoothstep(0.27h, 0.43h, drift + (mask.b - 0.5h) * 0.2h);
+                    lies *= 0.72h + 0.42h * drift + 0.05h * (half)Noise(p.xz * 14.0);
+                }
+                albedo.rgb = lerp(albedo.rgb, lies, saturate(dust));
 
                 InputData inputData = (InputData)0;
                 inputData.positionWS = p;

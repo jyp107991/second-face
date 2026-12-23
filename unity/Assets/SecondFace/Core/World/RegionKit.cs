@@ -555,6 +555,28 @@ namespace SecondFace.Core.World
 
             // --- decks -------------------------------------------------------------------------------------------------------
 
+            /// <summary>A steel deck is plates welded edge to edge, some repainted and some gone to rust, with a yellow line round the way that is
+            /// kept clear: one bare slab thirty metres long lay there.</summary>
+            private void Plates(Rectangle a, bool alongX)
+            {
+                float w = a.X1 - a.X0, d = a.Z1 - a.Z0, cx = (a.X0 + a.X1) / 2, cz = (a.Z0 + a.Z1) / 2;
+                float run = alongX ? w : d, wide = alongX ? d : w; int nl = Math.Max(1, (int)Math.Round(run / 4.6f)), nw = Math.Max(1, (int)Math.Round(wide / 2.3f)); float pl = run / nl, pw = wide / nw;
+                void Lay(string key, float s, float t, float along, float across, float y, Rgb tint, float wear) =>
+                    Box(key, alongX ? a.X0 + s : cx - wide / 2 + t, y, alongX ? cz - wide / 2 + t : a.Z0 + s, alongX ? along : across, 0.012f, alongX ? across : along, tint, wear);
+                for (var q = 1; q < nw; q++) Lay("metal", run / 2, q * pw, run, 0.07f, 0.022f, C(0x3a3532), 0.4f);
+                for (var p = 1; p < nl; p++) Lay("metal", p * pl, wide / 2, 0.07f, wide, 0.022f, C(0x3a3532), 0.4f);
+                var paint = new[] { C(0x5c6e5e), C(0x74604e), C(0x4f6672), C(0x8c5a3a), C(0x6a6258) };
+                for (var p = 0; p < nl; p++)
+                    for (var q = 0; q < nw; q++)
+                    {
+                        var u = H(850, (int)(a.X0 + p * 7), (int)(a.Z0 + q * 5)); if (u > 0.36f) continue;
+                        Lay(u < 0.12f ? "rust" : "painted", (p + 0.5f) * pl, (q + 0.5f) * pw, pl - 0.09f, pw - 0.09f, 0.024f, u < 0.12f ? White : paint[(int)(H(851, p, q) * paint.Length) % paint.Length], 1f);
+                    }
+                if (wide < 6f) return;
+                foreach (var side in new[] { 1.25f, wide - 1.25f })
+                    for (var s = 0.6f; s < run - 0.8f; s += 1.1f) if (H(852, (int)(s * 10), (int)side) > 0.25f) Lay("painted", s + 0.4f, side, 0.8f, 0.09f, 0.03f, C(0xb8962e), 1f);
+            }
+
             private void Decks()
             {
                 if (!_over.Any(o => o)) return;
@@ -573,6 +595,7 @@ namespace SecondFace.Core.World
                         var alongX = w >= d;
                         for (var s = 1f; s < (alongX ? w : d); s += 4f)
                             Box(wood ? "planks" : "metal", alongX ? a.X0 + s : cx, -0.36f, alongX ? cz : a.Z0 + s, alongX ? 0.22f : w - 0.2f, 0.26f, alongX ? d - 0.2f : 0.22f, wood ? White : plate, 1f);
+                        if (kind == "metal" && Math.Min(w, d) >= 3.5f) Plates(a, alongX);
                     }
                 // what carries it: piles in pairs under its edges, a hull's side, or a rig's legs
                 foreach (var (alongZ, line, a0, a1, facing) in Edges(k => _over[k], (i, j) => In(i, j) && _water[j * _n + i] > 0))
