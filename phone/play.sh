@@ -49,7 +49,7 @@ done
 begun && echo "the app stood after $((SECONDS-T0)) s" || { echo "the app never came to its title in $((SECONDS-T0)) s"; LATE=1; shot late; mem; }
 while read -r wait what a b c d ms; do
   [ -z "$wait" ] && continue; [ "${wait:0:1}" = "#" ] && continue
-  sleep "$wait"
+  sleep $((wait*${SLOW:-1}))   # (Vulkan here draws a frame in seconds at first: its waits are SLOW times as long)
   if ! alive; then echo "the app is gone after $((SECONDS-T0)) s"; shot gone; GONE=1; break; fi
   case "$what" in
     tap) adb shell input tap $((X*a/1000)) $((Y*b/1000));;
