@@ -59,11 +59,19 @@ Views over the budget: draws 27, lights 16.
 
 ## Memory
 - In the editor, four rounds of the same play (`LongPlayTests`): 2,451, 2,457, 2,463, 2,464 MB. It settles; the editor itself is most of it.
-- On the emulated phone (Android 15, OpenGL ES, 2026-12-22), the title with the world behind it: 1.56 GB, of it the game's own 1.44 GB.
+- On the emulated phone (Android 15, OpenGL ES), the title with the world behind it, all of the app's memory as Android counts it (PSS):
+
+  | Build | Settled | Highest |
+  |---|---|---|
+  | 2026-12-22, before the bundles shared their shaders | 1,994 MB | 2,385 MB |
+  | 2026-12-23 (9305f8b1), after | 1,334 MB | 1,338 MB |
+
+  Unity's own count at the same moment is 1,432 MB (graphics 460 MB, scripts 223 MB); it counts otherwise than Android and is for
+  comparing builds only.
 - Seventy-five starts one after another grew the editor by some 5 MB a start. Open: what is held is not known; `StartsTests` now writes
   what is left with the game gone after 4, 29, 54 and 74 starts (`test-results/starts_memory.txt`).
 - A development build on a phone writes to its log once a minute what the memory holds, by kind and by its heaviest things
-  (`DebugOverlay.Weigh`): the title's 1.44 GB is to be read from it before anything is made smaller.
+  (`DebugOverlay.Weigh`): the title's memory is to be read from it before anything more is made smaller.
 
 ## Starts
 Seventy-five starts from the app's scene to a walk begun (`StartsTests`, 2026-12-22, a server without a graphics card): none stood still.

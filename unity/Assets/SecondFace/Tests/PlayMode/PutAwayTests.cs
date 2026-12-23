@@ -160,7 +160,9 @@ namespace SecondFace.Tests
             var kept = boot.Session.Read("auto");
             Assert.That(kept, Is.Not.Null, "saved");
             Assert.That(kept.State.Spot, Is.Null, "not at the spot left behind");
-            Assert.That(kept.State.MapId, Is.EqualTo("overpass"));
+            // (a place's own map is said by the place alone: MapId is for its other rooms and storeys)
+            Assert.That(kept.State.LocationId, Is.EqualTo("rustdogs"), "the place it was on its way to");
+            Assert.That(SecondFace.Core.World.Here.Map(kept.State), Is.EqualTo("overpass"), "and its map");
             yield return Loaded(boot, "auto");
             walk = boot.Walkabout;
             Assert.That(walk.Game.LocationId, Is.EqualTo("rustdogs"));
