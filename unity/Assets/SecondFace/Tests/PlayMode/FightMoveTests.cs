@@ -3376,6 +3376,7 @@ namespace SecondFace.Tests
             boot.Stage.Clock.SetHour(23.5);
             boot.Stage.Sky.Apply();
             g.SetFlag("tribute_day", true);
+            g.SetFlag("tribute_opened", true);   // (their talk is behind them: until it is, the square calls the player over to it again and again, and no fight begins)
             walk.Settle();
             List<Townsperson> Raiders() => walk.People.StandingPeople.Where(p => p != null && p.Def != null && ids.Contains(p.Def.Id) && !p.Inside).ToList();
             var t0 = Time.realtimeSinceStartup;
