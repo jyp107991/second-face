@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
+using SecondFace.Core.Content;
 using SecondFace.Core.Npc;
 
 namespace SecondFace.Tests
@@ -85,6 +86,20 @@ namespace SecondFace.Tests
                     if (RbPeople.All.Any(p => p.Male == male && p.Face && p.People == id)) Assert.That(c[0].People, Is.EqualTo(id), "their own first: " + who);
                 }
             Assert.That(RbPeople.Of("Female_Adult_12").People, Is.EqualTo("north_european"), "blue eyes, red-brown hair");
+        }
+
+        [Test]
+        public void WhoeverIsOlderThanTheirFaceIsDrawnOlderAndNobodyElse()
+        {
+            var face = RbPeople.All.First(p => p.Age == 30);
+            foreach (var (age, years) in new (double?, int)[] { (null, 0), (17, 0), (30, 0), (35, 0), (36, 6), (64, 34), (81.4, 51) }) Assert.That(Ageing.YearsOn(age, face), Is.EqualTo(years), $"{age}");
+            Assert.That(Ageing.YearsOn(64, null), Is.EqualTo(0));
+            // everybody the content names ends no more than a few years from the age they are
+            foreach (var d in Registry.Npcs.Values.Where(d => d.Look?.Age is >= 16))
+            {
+                var p = RbPeople.Named(d, Routine.Male(d.Look));
+                if (p != null) Assert.That(p.Age + Ageing.YearsOn(d.Look.Age, p), Is.GreaterThanOrEqualTo(d.Look.Age.Value - Ageing.Least), d.Id);
+            }
         }
 
         [Test]
