@@ -29,6 +29,22 @@ namespace SecondFace.Tests
             Assert.That(errors, Is.Empty, string.Join("\n", errors));
         }
 
+        /// <summary>None of our shaders borrows a pass from the render pipeline's own: with the pass comes the whole shader and what that one
+        /// depends on, into the app and into memory (54 MB of the pipeline's ground, never drawn, 2026-12-23).</summary>
+        [Test]
+        public void NoPassIsBorrowedFromThePackage()
+        {
+            var borrowed = new System.Text.RegularExpressions.Regex("^\\s*UsePass\\s+\"([^\"]+)\"", System.Text.RegularExpressions.RegexOptions.Multiline);
+            var amiss = new List<string>(); var seen = 0;
+            foreach (var file in System.IO.Directory.GetFiles("Assets/SecondFace", "*.shader", System.IO.SearchOption.AllDirectories))
+                foreach (System.Text.RegularExpressions.Match m in borrowed.Matches(System.IO.File.ReadAllText(file)))
+                {
+                    seen++;
+                    if (m.Groups[1].Value.Contains("Universal Render Pipeline/")) amiss.Add($"{file}: {m.Groups[1].Value}");
+                }
+            Assert.That(seen, Is.GreaterThan(1)); Assert.That(amiss, Is.Empty, string.Join("\n", amiss));
+        }
+
         /// <summary>A shader the game asks for by its name is one a build carries: ours from a Resources folder, or one of those always
         /// included. Any other is there in the editor and gone, or pink, on a phone (the spent cases, 2026-12-23).</summary>
         [Test]
