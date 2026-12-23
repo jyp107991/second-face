@@ -497,7 +497,7 @@ export const d_rd_wren: DialogueDef = {
       ],
     },
     come_yes: {
-      text: 'She looks along the track once, both ways, the way other people lock a door. Her pack is behind the pier, and from the dust on it, it has been there for weeks. "Kessler counts heads at breakfast," she says. "Let\'s be a long way off by breakfast."',
+      text: 'She looks along the track once, both ways, the way other people lock a door. Her pack is behind the pier, and from the dust on it, it has been there for weeks. "Somebody counts heads at breakfast," she says. "Let\'s be a long way off by breakfast."',
       effects: [{ join: 'npc_rd_03' }, { set: 'wren_joined' }, { approval: { companion: 'npc_rd_03', by: 5 } }, { xp: 40 }, { decision: { id: 'wren_came', text: 'Wren Calloway walked away from the overpass with me. The price was not to ask about the girl.' } }],
       options: [{ text: 'Let\'s go.', exit: true }],
     },
