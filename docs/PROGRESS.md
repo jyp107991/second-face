@@ -65,8 +65,8 @@ others with one to three, mostly the game's clock standing ten minutes behind (m
 
 **The built app is played on an emulated phone** (`wip/phone`: `phone/play.sh`, `phone/taps.txt`; Android 35 and 36 on a server; it says
 whether the app works, not how fast it is). It takes an app built with `emulator` = true (a PC's processor). On 12-23, by OpenGL: title to character
-creation, 1,334 MB (1,994 the day before). By Vulkan it stands at the splash: the emulator unpacks our compressed pictures on the server's
-processor; two other set-ups are being tried.
+creation, 1,334 MB (1,994 the day before); by Vulkan (Android 16, the emulator's lavapipe): title, creation, the world, left and come back
+to, 1,171 MB. The emulator's own SwiftShader does not do for Vulkan: it cannot read our compressed pictures, and the app stands at its splash.
 
 **GitHub runs Unity** (`.github/workflows/android.yml`, by dispatch): `what` = tests, build or all; `filter` = Unity test names;
 `development` for the profiler; `package` = apk or store. The core's 848 tests run in `core.yml`.
