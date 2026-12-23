@@ -1824,6 +1824,41 @@ namespace SecondFace.Core.World
                     }
                     mb.Crest = height + 1.7f;
                 }
+                else Pier(m, height, k, key, tint, faces);
+            }
+
+            /// <summary>A pillar was a blank box six metres high. It is what is left standing of a pier: the joints between its pours, a painted
+            /// foot, bills stuck one over another where people pass, a pipe and a box up one side, and at its broken top the rods and the lumps
+            /// that still hang in them, with what has seeded itself there.</summary>
+            private void Pier(PlacePlan.Mass m, float height, int k, string key, Rgb tint, (float, float, float, float, float, float)[] faces)
+            {
+                float w = m.X1 - m.X0, d = m.Z1 - m.Z0, cx = (m.X0 + m.X1) / 2, cz = (m.Z0 + m.Z1) / 2;
+                for (var y = 2.3f; y < height - 0.6f; y += 2.1f) Free("concrete", cx, y, cz, w + 0.05f, 0.06f, d + 0.05f, 0, Darker(tint, 0.7f), 1f);
+                Free("painted", cx, 0.5f, cz, w + 0.04f, 1.0f, d + 0.04f, 0, Pick(_s.Facades, H(191, k)).Tint, 1f);
+                for (var n = 0; n < faces.Length; n++)
+                {
+                    var (ax, az, bx, bz, nx, nz) = faces[n]; var f = new Frame(ax, az, bx, bz, nx, nz);
+                    if (f.Len < 1.5f || !Exposed(f).Any()) continue;
+                    // (bills: a sheet's thickness each over the last)
+                    var bills = 2 + (int)(H(192, k, n) * 5);
+                    for (var q = 0; q < bills; q++)
+                    {
+                        float s = 0.4f + H(193, k, n * 9 + q) * Math.Max(0f, f.Len - 1.5f), y = 1.15f + H(194, k, n * 9 + q) * 0.9f, bw = 0.42f + 0.3f * H(195, k, n * 9 + q), bh = bw * 1.4f;
+                        On(f, s, s + bw, y, y + bh, 0.012f + q * 0.006f, 0.01f, "painted", Pick(_s.Neon, H(196, k, n * 9 + q)) is var c && H(197, k, n * 9 + q) < 0.5f ? Darker(c, 0.75f) : C(0xd8cfb8), 1f);
+                    }
+                    if (n != (int)(H(198, k) * 4)) continue;
+                    var (px, pz) = f.At(f.Len - 0.45f, 0.08f); Prism("steel", px, 0f, pz, 0.1f, height - 0.4f, C(0x6a6a66), 6);
+                    On(f, f.Len - 0.75f, f.Len - 0.2f, 1.5f, 2.3f, 0.1f, 0.2f, "metal", C(0x8c9088), 1f);
+                    if (H(199, k) < 0.6f) Light(f, f.Len / 2 - 0.35f, f.Len / 2 + 0.35f, 2.7f, 2.78f, 0.12f, 0.1f, Pattern.Tube, Pick(_s.Neon, H(200, k)));
+                }
+                Free("soil", cx, height + 0.1f, cz, w - 0.5f, 0.06f, d - 0.5f, 0, C(0x7c8050), 0.4f);
+                var rods = Math.Min(16, 4 + (int)(w * d * 0.9f));
+                for (var q = 0; q < rods; q++)
+                {
+                    float x = m.X0 + 0.25f + H(201, k, q) * (w - 0.5f), z = m.Z0 + 0.25f + H(202, k, q) * (d - 0.5f), up = 0.35f + 0.9f * H(203, k, q);
+                    Free("rust", x, height + up / 2, z, 0.035f, up, 0.035f, H(204, k, q) * 90f, White, -1, (H(205, k, q) - 0.5f) * 40f);
+                    if (q % 2 == 0) { var lump = 0.2f + 0.45f * H(206, k, q); Free("concrete", x, height + 0.08f + lump * 0.2f, z, lump, lump * 0.5f, lump * 0.8f, H(207, k, q) * 180f, Darker(tint, 0.9f), 0.8f, (H(208, k, q) - 0.5f) * 24f); }
+                }
             }
 
             /// <summary>A mass in a room's walls: inside the room's box on its walls' centrelines grown by most of a tile.</summary>

@@ -813,6 +813,7 @@ namespace SecondFace.Core.World
                     {
                         // under the ground a thick wall is always seen cut: a low block with its cap
                         Box(Body(m.Kind), cx, 0.6f, cz, w, 1.2f, d, Tint(m.Kind), 0.7f);
+                        Box("concrete", cx, 1.21f, cz, w, 0.02f, d, C(0x18181a), 0f);   // (the cut itself: all but black, or half the picture was a bare slab)
                         continue;
                     }
                     if (m.Height >= 10f && m.Kind == "metal") { Lattice(m, _l.Climate == "teeth"); continue; }

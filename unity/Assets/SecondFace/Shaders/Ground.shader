@@ -178,8 +178,10 @@ Shader "SecondFace/Ground"
                 nTS.xy *= 1.0h - 0.6h * dust;
                 // the broad shade lies on all of it, dust and stones (under the dust it was gone); the hollows, where what is blown
                 // and washed off the rest comes to lie, are darker and warmer, and the trodden ways stand out against them
-                albedo *= 1.0h + (wide.r - 0.5h) * _Patches + (close.r - 0.5h) * _Patches * 0.45h + (close.a - 0.5h) * 0.10h;
-                half hollow = smoothstep(0.66h, 0.18h, wide.r * 0.82h + close.r * 0.18h - i.fields.y * 0.15h) * _Hollow * (1.0h - wear * _Path);
+                // (their edges run round the surface's own stones and pores: smooth ones looked like clouds' shadows out of focus)
+                half grain = (mask.b - 0.5h) * 0.34h + (close.a - 0.5h) * 0.22h;
+                albedo *= 1.0h + (smoothstep(0.22h, 0.78h, wide.r + grain) - 0.5h) * _Patches * 0.75h + (close.r - 0.5h) * _Patches * 0.45h + (close.a - 0.5h) * 0.10h;
+                half hollow = smoothstep(0.60h, 0.26h, wide.r * 0.82h + close.r * 0.18h - i.fields.y * 0.15h + grain) * _Hollow * (1.0h - wear * _Path);
                 albedo *= lerp(half3(1, 1, 1), half3(0.68h, 0.59h, 0.49h), hollow);
                 half grime = saturate(i.fields.y * 1.25h - 0.35h * close.r - 0.15h);
                 half3 soil = lerp(_Soil.rgb, half3(0.17h, 0.21h, 0.09h), green);
