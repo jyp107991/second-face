@@ -345,6 +345,44 @@ namespace SecondFace.Tests
             TestContext.WriteLine(string.Join("\n", says)); Assert.That(wrong, Is.Empty);
         }
 
+        /// <summary>The lamps' light is laid over the picture lamp by lamp, each brightening what the last left (Shaders/DressLight). With what each knows of
+        /// those before it that comes to their sum and no more: no ground burns out white where lamps stand together (it did, over a thousand times
+        /// the moon's light at a market's kitchen), and what was lit stays lit.</summary>
+        [Test]
+        public void LampsThatMeetAddUpAndBurnNothingOut()
+        {
+            var wrong = new List<string>(); var says = new List<string>(); var others = new int[PlaceDress.Others];
+            foreach (var (id, (dress, plan, walk)) in Made)
+            {
+                var lamps = PlaceDress.Lamps(plan, dress.Things); var all = PlaceDress.UnpackLamps(PlaceDress.Pack(lamps)); Assert.That(all.Length, Is.EqualTo(lamps.Count));
+                Assert.That(PlaceDress.Pack(PlaceDress.Lamps(plan, dress.Things)), Is.EqualTo(PlaceDress.Pack(lamps)), id);
+                var known = new int[all.Length][]; for (var k = 0; k < all.Length; k++) { PlaceDress.Known(all, k, others); known[k] = (int[])others.Clone(); }
+                var reach = new Dictionary<(int, int), List<int>>();
+                for (var k = 0; k < all.Length; k++) { var p = all[k].P; for (var i = (int)Math.Floor((p.X - p.R) / 4); i <= (int)Math.Floor((p.X + p.R) / 4); i++) for (var j = (int)Math.Floor((p.Z - p.R) / 4); j <= (int)Math.Floor((p.Z + p.R) / 4); j++) { if (!reach.TryGetValue((i, j), out var l)) reach[(i, j)] = l = new List<int>(); l.Add(k); } }
+                int lit = 0, sum = 0; var most = 0f; (float X, float Z) at = default;
+                for (var k = 0; k < walk.Columns * walk.Rows; k += 3)
+                {
+                    if (walk.What(k) >= PlaceReach.Wall) continue; var (x, z) = walk.Middle(k); if (!reach.TryGetValue(((int)Math.Floor(x / 4), (int)Math.Floor(z / 4)), out var near)) continue;
+                    // (in its strongest colour, which goes first)
+                    for (var c = 0; c < 3; c++)
+                    {
+                        float By(int i) { var p = all[i].P; var t = PlaceDress.Linear(p.Tint); return PlaceDress.LitBy(p.R, p.A, p.X - x, p.Y, p.Z - z) * (c == 0 ? t.R : c == 1 ? t.G : t.B); }
+                        float laid = 1, added = 1;
+                        foreach (var i in near)
+                        {
+                            var s = By(i); added += s; if (all[i].Given) { laid *= 1 + s; continue; }
+                            var were = 1f; foreach (var o in known[i]) if (o >= 0) were += By(o); laid *= PlaceDress.Together(were + s) / PlaceDress.Together(were);
+                        }
+                        if (laid > 2) lit++; if (added > 2) sum++; if (laid > most) { most = laid; at = (x, z); }
+                    }
+                }
+                says.Add($"{id}: {all.Length} lamps, the brightest {most:0.0} times the moon");
+                if (most > PlaceDress.MostLight * 1.5f) wrong.Add($"{id}: {most:0.0} times the moon's light at {at.X:0.0}, {at.Z:0.0}");
+                if (Math.Abs(lit - sum) > 20 + sum * 0.05) wrong.Add($"{id}: {lit} spots lit, {sum} by the sum of the lamps");
+            }
+            TestContext.WriteLine(string.Join("\n", says)); Assert.That(wrong, Is.Empty);
+        }
+
         /// <summary>In rooms under the ground nobody of the story stands in the dark: a lamp, a fire or a screen is within six metres of every post
         /// and of where one comes in; and what hangs from a ceiling hangs over every head and is not walked round.</summary>
         [Test]

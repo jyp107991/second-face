@@ -24,6 +24,8 @@ namespace SecondFace.Game.World
     {
         /// <summary>The things and their boxes as <see cref="PlaceDress"/> packs them.</summary>
         [HideInInspector] public byte[] Things = Array.Empty<byte>(), Boxes = Array.Empty<byte>();
+        /// <summary>Its lamps and the map's own lights, in the order in which they know of each other (Core <see cref="PlaceDress.Lamps"/>).</summary>
+        [HideInInspector] public byte[] Lamps = Array.Empty<byte>();
         /// <summary>What of it is walked round, as outlines on the ground (Core <see cref="PlaceRound"/>).</summary>
         [HideInInspector] public byte[] Round = Array.Empty<byte>();
         /// <summary>The kits' models the story's own things are of, each with its surfaces' names (the order of its submeshes), and
@@ -49,11 +51,14 @@ namespace SecondFace.Game.World
         private readonly Dictionary<(int, int), Live> _live = new();
         private readonly List<(int, int)> _gone = new();
         private Material[] _parts;
+        private PlaceDress.LampLight[] _lamps;
+        private readonly Dictionary<(int, int), List<int>> _lampsIn = new();
+        private static readonly int LampAtId = Shader.PropertyToID("_SF_LampAt"), LampTintId = Shader.PropertyToID("_SF_LampTint");
         private bool _lit, _shown = true;
         private float _next;
         private static readonly int NightId = Shader.PropertyToID("_SF_Night");
 
-        private sealed class Live { public Task<Build> Task; public GameObject Go; public Mesh Mesh; public MeshRenderer Renderer; public Material[] Day, Night; public int Solid; }
+        private sealed class Live { public Task<Build> Task; public GameObject Go; public Mesh Mesh; public MeshRenderer Renderer; public Material[] Day, Night; public MaterialPropertyBlock Known; public int Solid; }
 
         /// <summary>One of the story's things as it stands in the place.</summary>
         private struct Stood { public DressKit.Model Model; public Vector3 At, Size; public float Yaw; }
@@ -78,6 +83,14 @@ namespace SecondFace.Game.World
                 var cell = PlaceDress.CellOf(t.X, t.Z);
                 if (!_things.TryGetValue(cell, out var list)) _things[cell] = list = new List<int>();
                 list.Add(k);
+            }
+            _lamps = PlaceDress.UnpackLamps(Lamps);
+            for (var k = 0; k < _lamps.Length; k++)
+            {
+                if (_lamps[k].Given) continue;
+                var cell = PlaceDress.CellOf(_lamps[k].P.X, _lamps[k].P.Z);
+                if (!_lampsIn.TryGetValue(cell, out var list)) _lampsIn[cell] = list = new List<int>();
+                list.Add(k); if (!_things.ContainsKey(cell)) _things[cell] = new List<int>();
             }
             var all = new List<Stood>();
             for (var k = 0; k < Given.Length; k++)
@@ -195,7 +208,7 @@ namespace SecondFace.Game.World
         private void Update()
         {
             var night = Shader.GetGlobalFloat(NightId) > 0.02f;
-            if (night != _lit) { _lit = night; foreach (var l in _live.Values) if (l.Renderer != null) l.Renderer.sharedMaterials = night ? l.Night : l.Day; }
+            if (night != _lit) { _lit = night; foreach (var l in _live.Values) if (l.Renderer != null) Dressed(l); }
             if (_casts is { IsCompleted: true })
             {
                 if (_casts.IsFaulted) Debug.LogException(_casts.Exception);
@@ -216,6 +229,13 @@ namespace SecondFace.Game.World
             if (Time.unscaledTime < _next) return;
             _next = Time.unscaledTime + 0.15f;
             Refresh();
+        }
+
+        /// <summary>By night the lamps' light is the last of its materials, and is told which lamps know of each other.</summary>
+        private void Dressed(Live l)
+        {
+            l.Renderer.sharedMaterials = _lit ? l.Night : l.Day;
+            if (_lit && l.Known != null) l.Renderer.SetPropertyBlock(l.Known, l.Night.Length - 1);
         }
 
         private void Refresh()
@@ -244,8 +264,8 @@ namespace SecondFace.Game.World
                     (int, int) best = default; var least = Near;
                     foreach (var c in _things.Keys) { if (_live.ContainsKey(c)) continue; var d = Off(c); if (d < least) { least = d; best = c; } }
                     if (least >= Near) break;
-                    var list = _things[best]; var bytes = Things; _given.TryGetValue(best, out var given); var palette = Palette;
-                    _live[best] = new Live { Task = Task.Run(() => Make(bytes, list, given, palette)) };
+                    var list = _things[best]; var bytes = Things; _given.TryGetValue(best, out var given); var palette = Palette; var lamps = _lamps; _lampsIn.TryGetValue(best, out var its);
+                    _live[best] = new Live { Task = Task.Run(() => Make(bytes, list, given, palette, lamps, its)) };
                     busy++; wanted = true;
                 }
             Settled = busy == 0 && !wanted && _casts == null;
@@ -277,14 +297,15 @@ namespace SecondFace.Game.World
         };
 
         /// <summary>A cell worked out, in rented arrays.</summary>
-        private sealed class Build { public Vertex[] V; public int Nv; public int[] I; public int Ni; public int[] Starts = new int[6]; public Vector3 Min, Max; }
+        private sealed class Build { public Vertex[] V; public int Nv; public int[] I; public int Ni; public int[] Starts = new int[6]; public Vector3 Min, Max; public Vector4[] LampAt, LampTint; }
 
-        private static Build Make(byte[] bytes, List<int> list, List<Stood> given, int palette)
+        private static Build Make(byte[] bytes, List<int> list, List<Stood> given, int palette, PlaceDress.LampLight[] lamps, List<int> its)
         {
             var m = new DressKit.Made();
             foreach (var k in list) DressKit.Make(PlaceDress.Unpack(bytes, k), m);
             if (given != null) foreach (var s in given) DressKit.Stand(s.Model, s.At.x, s.At.y, s.At.z, s.Yaw, s.Size.x, s.Size.y, s.Size.z, palette, m);
-            var b = new Build { Nv = m.V.Count + m.CutV.Count + m.Blots.Count * 4 + m.Pools.Count * 8, Ni = m.I.Count + m.CutI.Count + m.Blots.Count * 6 + m.Pools.Count * 36 };
+            var shine = its?.Count ?? 0;
+            var b = new Build { Nv = m.V.Count + m.CutV.Count + m.Blots.Count * 4 + shine * 8, Ni = m.I.Count + m.CutI.Count + m.Blots.Count * 6 + shine * 36 };
             b.V = ArrayPool<Vertex>.Shared.Rent(b.Nv); b.I = ArrayPool<int>.Shared.Rent(b.Ni);
             b.Min = Vector3.one * 1e6f; b.Max = Vector3.one * -1e6f;
             int nv = 0, ni = 0;
@@ -326,13 +347,21 @@ namespace SecondFace.Game.World
                 }
                 foreach (var i in Quad) b.I[ni++] = first + i;
             }
-            foreach (var q in m.Pools)
+            if (shine > 0) { b.LampAt = new Vector4[PlaceDress.Named]; b.LampTint = new Vector4[PlaceDress.Named]; }
+            var named = new Dictionary<int, byte>(); var others = new int[PlaceDress.Others];
+            byte Name(int lamp)
             {
-                var first = nv;
+                if (lamp < 0) return 255; if (named.TryGetValue(lamp, out var n)) return n; if (named.Count >= PlaceDress.Named) return 255;
+                var p = lamps[lamp].P; var c = PlaceDress.Linear(p.Tint); n = (byte)named.Count;
+                b.LampAt[n] = new Vector4(p.X, p.Y, p.Z, p.R); b.LampTint[n] = new Vector4(c.R * p.A, c.G * p.A, c.B * p.A, 0); return named[lamp] = n;
+            }
+            for (var j = 0; j < shine; j++)
+            {
+                var q = lamps[its[j]].P; var first = nv; PlaceDress.Known(lamps, its[j], others); byte o0 = Name(others[0]), o1 = Name(others[1]), o2 = Name(others[2]), o3 = Name(others[3]);
                 for (var k = 0; k < 8; k++)
                 {
                     float x = (k & 1) == 0 ? -1 : 1, y = (k & 2) == 0 ? -1 : 1, z = (k & 4) == 0 ? -1 : 1;
-                    b.V[nv++] = new Vertex { X = q.X + x * q.R, Y = q.Y + y * q.R, Z = q.Z + z * q.R, Nx = S(x), Ny = S(y), Nz = S(z), R = U(q.Tint.R), G = U(q.Tint.G), B = U(q.Tint.B), A = U(q.A / 4f), U = Half(q.R), Life = 128 };
+                    b.V[nv++] = new Vertex { X = q.X + x * q.R, Y = q.Y + y * q.R, Z = q.Z + z * q.R, Nx = S(x), Ny = S(y), Nz = S(z), R = U(q.Tint.R), G = U(q.Tint.G), B = U(q.Tint.B), A = U(q.A / 4f), U = Half(q.R), Slice = o0, Life = o1, Metal = o2, Smooth = o3 };
                     Bound(b.V[nv - 1].X, b.V[nv - 1].Y, b.V[nv - 1].Z);
                 }
                 foreach (var i in Box) b.I[ni++] = first + i;
@@ -372,11 +401,11 @@ namespace SecondFace.Game.World
             go.transform.SetParent(Holder, false);
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
             var r = go.AddComponent<MeshRenderer>();
-            r.sharedMaterials = _lit ? l.Night : l.Day;
+            if (b.LampAt != null && parts.Contains(4)) { l.Known = new MaterialPropertyBlock(); l.Known.SetVectorArray(LampAtId, b.LampAt); l.Known.SetVectorArray(LampTintId, b.LampTint); }
             r.shadowCastingMode = ShadowCastingMode.Off;
             r.lightProbeUsage = LightProbeUsage.Off; r.reflectionProbeUsage = ReflectionProbeUsage.BlendProbes;
             r.motionVectorGenerationMode = MotionVectorGenerationMode.ForceNoMotion;
-            l.Go = go; l.Mesh = mesh; l.Renderer = r;
+            l.Go = go; l.Mesh = mesh; l.Renderer = r; Dressed(l);
             l.Solid = b.Starts[2] / 3;   // (counted here: a cell has the parts it needs, one or five)
         }
     }
