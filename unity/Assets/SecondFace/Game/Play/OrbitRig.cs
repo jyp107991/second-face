@@ -265,9 +265,6 @@ namespace SecondFace.Game.Play
             _orbit.Radius = Distance;
             _orbit.HorizontalAxis.Value = Mathf.DeltaAngle(0f, Yaw);
             _orbit.VerticalAxis.Value = Pitch;
-            SecondFace.Game.World.SunReach.See(Distance, Pitch, FieldOfView);
         }
-
-        private void OnDestroy() => SecondFace.Game.World.SunReach.Restore();
     }
 }

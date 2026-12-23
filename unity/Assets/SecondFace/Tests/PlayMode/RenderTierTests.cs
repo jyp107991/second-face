@@ -56,33 +56,21 @@ namespace SecondFace.Tests
             foreach (var p in new[] { vulkan, gles }) Assert.That(((UniversalRendererData)p.rendererDataList[0]).postProcessData, Is.Not.Null, p.name + ": the look's passes");
         }
 
-        /// <summary>The sun's shadows: one map drawn over what the camera sees, a dot of it fine enough for an arm, the grade's reach at the
-        /// most; and the project's own asset is as it was once the camera has gone.</summary>
+        /// <summary>An arm throws a shadow. A thing's shadow is drawn in from its skin on every side by the normal bias times the soft edge
+        /// times a texel: at a bias of one that was 7 cm near by and 23 beyond twenty metres, and arms, legs and rails threw none (seen
+        /// 2026-12-22). At the game's own view an arm of ten centimetres keeps five of them.</summary>
         [Test]
-        public void TheSunsShadowsAreDrawnOverWhatTheCameraSees()
+        public void AnArmThrowsAShadow()
         {
+            const float v = 0.2493f, h = v * 20f / 9f, soft = 2.5f;   // (the game's lens on a 20:9 screen; URP's medium soft shadow, ShadowUtils)
             for (var i = 0; i < 2; i++)
             {
                 var a = (UniversalRenderPipelineAsset)QualitySettings.GetRenderPipelineAssetAt(i);
-                Assert.That(a.shadowCascadeCount, Is.EqualTo(1), a.name + ": two maps halve each one's dots, and the first is spent on the air under the camera");
-                Assert.That(a.cascadeBorder, Is.EqualTo((float)Quality.Fade).Within(1e-4f), a.name);
-                Assert.That(a.shadowNormalBias, Is.LessThanOrEqualTo(0.35f), a.name + ": how far in a limb's shadow is drawn from its skin");
-                Assert.That(a.mainLightShadowmapResolution, Is.GreaterThanOrEqualTo(2048), a.name);
+                Assert.That(a.shadowCascadeCount, Is.EqualTo(1), a.name);
+                var reach = ShadowReach.Of(ShadowReach.Furthest(1.3f + 20f * 0.766f, -0.766f, 0.643f, 0f, v, h), a.shadowDistance, 0f);
+                Assert.That(reach, Is.LessThan(45f), "the game's own view");
+                Assert.That(ShadowReach.Texel(reach, v, h, a.mainLightShadowmapResolution) * soft * a.shadowNormalBias, Is.LessThan(0.025f), a.name);
             }
-            var p = (UniversalRenderPipelineAsset)GraphicsSettings.currentRenderPipeline; var was = p.shadowDistance;
-            try
-            {
-                SunReach.See(20f, 50f, 28f); var near = p.shadowDistance;
-                Assert.That(near, Is.InRange(33f, 40f), "the game's own view");
-                // (the map lies round a ball about what is seen, 1.37 times as wide as the reach; a limb's shadow is drawn in by the bias times the soft edge)
-                Assert.That(near * 1.37f / p.mainLightShadowmapResolution * 2.5f * p.shadowNormalBias, Is.LessThan(0.025f), "an arm of ten centimetres keeps a shadow of five");
-                SunReach.See(20.3f, 49.8f, 28f); Assert.That(p.shadowDistance, Is.EqualTo(near), "and holds while the camera eases");
-                SunReach.See(8f, 50f, 28f); Assert.That(p.shadowDistance, Is.LessThan(17f), "finer from near by");
-                SunReach.See(26f, 35f, 28f); Assert.That(p.shadowDistance, Is.EqualTo(SunReach.Most).Within(3f), "as far as it goes from the farthest");
-                SunReach.See(20f, 15f, 28f); Assert.That(p.shadowDistance, Is.EqualTo(SunReach.Most), "out over the land");
-            }
-            finally { SunReach.Restore(); }
-            Assert.That(p.shadowDistance, Is.EqualTo(was));
         }
 
         /// <summary>What the player chose reaches the renderer, and nothing of it stays behind on the project's own assets (on a phone the
@@ -106,7 +94,7 @@ namespace SecondFace.Tests
                     var p = (UniversalRenderPipelineAsset)GraphicsSettings.currentRenderPipeline; var want = Quality.Of(Quality.Chosen(choice, Grade.Mid));
                     Assert.That(p, Is.Not.SameAs(was.Item1), "the project's own asset is left alone");
                     Assert.That(p.renderScale, Is.EqualTo(want.Scale).Within(0.011f), choice);
-                    Assert.That(p.shadowDistance, Is.EqualTo(want.Shadows)); Assert.That(p.shadowCascadeCount, Is.EqualTo(1));
+                    Assert.That(p.shadowDistance, Is.EqualTo(want.Shadows)); Assert.That(p.shadowCascadeCount, Is.EqualTo(want.Cascades));
                     Assert.That(terrain.detailObjectDensity, Is.EqualTo(want.Growth).Within(0.01f)); Assert.That(terrain.detailObjectDistance, Is.EqualTo(want.GrowthReach));
                     Assert.That(Application.targetFrameRate, Is.EqualTo(want.Frames));
                     Assert.That(look.profile.TryGet<Bloom>(out var glow) && glow.active, Is.EqualTo(want.Glow), choice + ": the glow");
