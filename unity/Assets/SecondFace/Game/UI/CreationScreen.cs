@@ -368,7 +368,7 @@ namespace SecondFace.Game.UI
                 var at = c.FindIndex(p => p.Id == Creation.Look.Rb);
                 Act(who, "create.person_prev", () => { PickPerson(-1); MakeFigure(); Refresh(); }, name: "person-prev");
                 var index = new Label($"{at + 1} / {c.Count}") { name = "person-index" };
-                index.AddToClassList("sf-creation__slider-label");
+                index.AddToClassList("sf-creation__slider-label"); index.AddToClassList("sf-creation__index");
                 who.Add(index);
                 Act(who, "create.person_next", () => { PickPerson(1); MakeFigure(); Refresh(); }, name: "person-next");
             }
