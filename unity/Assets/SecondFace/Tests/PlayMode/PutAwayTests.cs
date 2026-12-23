@@ -160,13 +160,64 @@ namespace SecondFace.Tests
             var kept = boot.Session.Read("auto");
             Assert.That(kept, Is.Not.Null, "saved");
             Assert.That(kept.State.Spot, Is.Null, "not at the spot left behind");
-            Assert.That(kept.State.MapId, Is.EqualTo("overpass"));
+            // (a place's own map is said by the place alone: MapId is for its other rooms and storeys)
+            Assert.That(kept.State.LocationId, Is.EqualTo("rustdogs"), "the place it was on its way to");
+            Assert.That(SecondFace.Core.World.Here.Map(kept.State), Is.EqualTo("overpass"), "and its map");
             yield return Loaded(boot, "auto");
             walk = boot.Walkabout;
             Assert.That(walk.Game.LocationId, Is.EqualTo("rustdogs"));
             var near = boot.Stage.Streamer.PlaceSpawner.Instance("rustdogs").GetComponentsInChildren<SecondFace.Game.World.PlaceMarker>()
                 .Where(m => m.Kind == "spawn" && m.Map == "overpass").Min(m => Vector3.Distance(m.transform.position, walk.Walker.transform.position));
             Assert.That(near, Is.LessThan(4f), "at one of the map's own spawns");
+        }
+
+        /// <summary>Put away with a page open in the middle of something: the save has a theft reckoned and the stakes of a game not decided
+        /// given back, and the game in hand goes on as it was.</summary>
+        [UnityTest, Timeout(1200000)]
+        public IEnumerator AGamePutAwayOverAnOpenPageKeepsNothingHalfDone()
+        {
+            Bootstrap boot = null;
+            yield return BootTests.Boot(b => boot = b);
+            var walk = boot.Walkabout;
+            yield return BootTests.TownSettled(() => walk.Townsfolk, "the town's people");
+            PartyTests.Quiet(walk); yield return null;
+            var g = walk.Game;
+            bool Robbed(SecondFace.Core.State.GameState of) => of.World.Memories.Values.Any(l => l.Any(m => m.Tag == "robbed" || m.Tag == "saw_theft"));
+            var map = SecondFace.Core.Content.Registry.Maps["shale"];
+            g.SetFlag(SecondFace.Core.World.Containers.UnlockedFlag(SecondFace.Core.World.Containers.Key("shale", "bar_shelf")), true);
+            var shelf = Object.FindObjectsByType<Interactable>(FindObjectsSortMode.None).First(i => i.Id == "bar_shelf");
+            var screen = walk.OpenContainer(shelf, "shale", map);
+            Assert.That(screen, Is.Not.Null, "the shelf opens");
+            yield return null;
+            Assert.That(walk.HalfDone, Is.False, "nothing taken yet");
+            screen.Take(0);
+            Assert.That(walk.HalfDone, Is.True);
+            boot.SendMessage("OnApplicationPause", true);
+            boot.SendMessage("OnApplicationPause", false);
+            Assert.That(Robbed(boot.Session.Read("auto").State), Is.True, "saved with the theft reckoned");
+            Assert.That(Robbed(g), Is.False, "in hand the page is still open");
+            Assert.That(screen.IsOpen, Is.True);
+            screen.Close();
+            yield return null;
+            Assert.That(Robbed(g), Is.True, "reckoned as it closes");
+            Assert.That(walk.HalfDone, Is.False);
+
+            var who = walk.People.StandingPeople.First(p => p.Def != null && !p.Inside && p.GetComponent<Interactable>() != null && SecondFace.Core.World.Dust.Purse(g, p.Def) >= 5);
+            g.Pc.Inventory.Tolls = 40;
+            var theirs = SecondFace.Core.World.Dust.Purse(g, who.Def);
+            var table = walk.OpenDust(who.GetComponent<Interactable>(), new SecondFace.Core.World.DustTerms { Stake = 5 });
+            Assert.That(table, Is.Not.Null, "a game of Dust");
+            yield return null;
+            Assert.That(g.Pc.Inventory.Tolls, Is.EqualTo(35), "the stake is in the pot");
+            boot.SendMessage("OnApplicationPause", true);
+            boot.SendMessage("OnApplicationPause", false);
+            var kept = boot.Session.Read("auto").State;
+            Assert.That(kept.Pc.Inventory.Tolls, Is.EqualTo(40), "saved with the stake given back");
+            Assert.That(SecondFace.Core.World.Dust.Purse(kept, who.Def), Is.EqualTo(theirs), "theirs too");
+            Assert.That(g.Pc.Inventory.Tolls, Is.EqualTo(35), "in hand the game goes on");
+            yield return Loaded(boot, "auto");
+            Assert.That(boot.Walkabout.Game.Pc.Inventory.Tolls, Is.EqualTo(40));
+            Assert.That(boot.Walkabout.Busy, Is.False, "no table left open");
         }
 
         /// <summary>A new game does not write over the last one's only save.</summary>

@@ -235,7 +235,7 @@ Shader "Hidden/SecondFace/Terrain/Lit (Base Pass)"
         }
 
         UsePass "Hidden/Nature/Terrain/Utilities/PICKING"
-        UsePass "Universal Render Pipeline/Terrain/Lit/SceneSelectionPass"
+        UsePass "SecondFace/Terrain/Lit/SceneSelectionPass"   // (ours: a pass borrowed from the package's brought all three of its shaders, 54 MB on a phone)
     }
     FallBack "Hidden/Universal Render Pipeline/FallbackError"
     //CustomEditor "LitShaderGUI"

@@ -193,9 +193,26 @@ namespace SecondFace.Game.UI
             _view.RegisterCallback<PointerDownEvent>(OnDown, TrickleDown.TrickleDown);
             _view.RegisterCallback<PointerMoveEvent>(OnMove, TrickleDown.TrickleDown);
             _view.RegisterCallback<PointerUpEvent>(OnUp, TrickleDown.TrickleDown);
-            _view.RegisterCallback<PointerCancelEvent>(e => { _pointers.Remove(e.pointerId); _hold?.Pause(); }, TrickleDown.TrickleDown);
+            _view.RegisterCallback<PointerCancelEvent>(OnCancel, TrickleDown.TrickleDown);
+            foreach (var held in _markers.Values) Held(held);
+            if (_mark != null) Held(_mark);
             _view.RegisterCallback<WheelEvent>(e => ZoomAbout(e.localMousePosition, _zoom * Mathf.Exp(-e.delta.y * 0.08f)));
             return root;
+        }
+
+        /// <summary>A pressed button holds its finger and nobody above it hears of that finger again: what it does next is passed on from the
+        /// button, so that the map can be dragged from a place as from bare paper (2026-12-23).</summary>
+        private void Held(VisualElement button)
+        {
+            button.RegisterCallback<PointerMoveEvent>(e => { if (button.HasPointerCapture(e.pointerId)) OnMove(e); }, TrickleDown.TrickleDown);
+            button.RegisterCallback<PointerUpEvent>(e => { if (button.HasPointerCapture(e.pointerId)) OnUp(e); }, TrickleDown.TrickleDown);
+            button.RegisterCallback<PointerCancelEvent>(e => { if (button.HasPointerCapture(e.pointerId)) OnCancel(e); }, TrickleDown.TrickleDown);
+        }
+
+        private void OnCancel(PointerCancelEvent e)
+        {
+            _pointers.Remove(e.pointerId);
+            _hold?.Pause();
         }
 
         /// <summary>Puts an element at a world point on the sheet (percent of the sheet, centred on the point).</summary>
@@ -360,14 +377,13 @@ namespace SecondFace.Game.UI
 
         private void OnDown(PointerDownEvent e)
         {
-            _pointers[e.pointerId] = e.localPosition;
-            _downAt = e.localPosition;
+            _pointers[e.pointerId] = _downAt = _view.WorldToLocal(e.position);
             _dragging = false;
             _hold?.Pause();
             if (_pointers.Count == 2) StartPinch();
             else if (_pointers.Count == 1 && _m.Marked != null && e.target is not Button)   // (a place held is no bare paper)
             {
-                var at = (Vector2)e.localPosition;
+                var at = _downAt;
                 _hold = _view.schedule.Execute(() => { if (_pointers.Count == 1 && !_dragging) { SetMark(OnSheet(at)); _dragging = true; } })
                     .StartingIn((long)(SecondFace.Core.Input.Gestures.LongPressSeconds * 1000));
             }
@@ -422,7 +438,8 @@ namespace SecondFace.Game.UI
         private void OnMove(PointerMoveEvent e)
         {
             if (!_pointers.TryGetValue(e.pointerId, out var last)) return;
-            _pointers[e.pointerId] = e.localPosition;
+            var now = _view.WorldToLocal(e.position);
+            _pointers[e.pointerId] = now;
             if (_pointers.Count >= 2)
             {
                 var ps = new List<Vector2>(_pointers.Values);
@@ -435,13 +452,13 @@ namespace SecondFace.Game.UI
                 Apply();
                 return;
             }
-            if (!_dragging && Vector2.Distance((Vector2)e.localPosition, _downAt) > 10f)
+            if (!_dragging && Vector2.Distance(now, _downAt) > 10f)
             {
                 _dragging = true;
                 _hold?.Pause();
                 _view.CapturePointer(e.pointerId);   // only once it is a drag: a tap still reaches the place it fell on
             }
-            if (_dragging) { _onPlayer = false; _pan += (Vector2)e.localPosition - last; Apply(); }
+            if (_dragging) { _onPlayer = false; _pan += now - last; Apply(); }
         }
 
         private void OnUp(PointerUpEvent e)

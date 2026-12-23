@@ -231,7 +231,7 @@ namespace SecondFace.Game.UI
                 if (i >= s.Party.Count) { m.Root.style.display = DisplayStyle.None; continue; }
                 var p = s.Party[i];
                 m.Root.style.display = DisplayStyle.Flex;
-                m.Name.text = p.Name ?? "";
+                m.Name.text = CalledBy(p.Name);
                 m.Root.EnableInClassList("sf-hud__member--leader", p.Leader);
                 SetFace(m, p);
                 m.Mark.style.display = p.Mark ? DisplayStyle.Flex : DisplayStyle.None;
@@ -250,6 +250,16 @@ namespace SecondFace.Game.UI
         {
             var f = _members[member].Fill;
             return f.ClassListContains("sf-hud__fill--critical") ? "critical" : f.ClassListContains("sf-hud__fill--low") ? "low" : "";
+        }
+
+        private static readonly HashSet<string> Titles = new() { "Assessor", "Brother", "Sister", "Deputy", "Factor", "Corporal", "Captain", "Sergeant", "Doctor", "Doc", "Old" };
+
+        /// <summary>What a companion is called under their portrait: their first name, or what follows a title (whole names ran into one
+        /// another as soon as two people came along, seen 2026-12-23).</summary>
+        public static string CalledBy(string name)
+        {
+            var words = CombatHud.ShortName(name).Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+            return words.Length == 0 ? "" : words.Length > 1 && Titles.Contains(words[0]) ? words[1] : words[0];
         }
 
         private static void SetFace(Member m, HudMember p)

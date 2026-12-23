@@ -237,8 +237,8 @@ namespace SecondFace.Tests
                 Party =
                 {
                     new HudMember { Name = "Ash", Hp = 34, MaxHp = 40, Leader = true, Portrait = face },
-                    new HudMember { Name = "Pell", Hp = 12, MaxHp = 30 },
-                    new HudMember { Name = "Oro", Hp = 4, MaxHp = 28 },
+                    new HudMember { Name = "Marguerite Featherstone", Hp = 12, MaxHp = 30 },
+                    new HudMember { Name = "Brother Bartholomew", Hp = 4, MaxHp = 28 },
                 },
             });
             hud.Heading(20f);
@@ -253,6 +253,9 @@ namespace SecondFace.Tests
             Assert.That(hud.MapButton.worldBound.yMax, Is.LessThanOrEqualTo(h - inset.w), "the actions clear the gesture bar");
             Assert.That(hud.MapButton.worldBound.height, Is.GreaterThanOrEqualTo(80f), "an action is a thumb's target");
             Assert.That(hud.Party.worldBound.xMax, Is.LessThan(hud.NotebookButton.worldBound.xMin), "the party and the actions do not overlap");
+            var called = hud.Party.Query<Label>(className: "sf-hud__name").ToList();
+            Assert.That(called.Select(l => l.text), Is.EqualTo(new[] { "Ash", "Marguerite", "Bartholomew" }), "what they are called, not a whole name");
+            foreach (var l in called) Assert.That(l.worldBound.xMin >= l.parent.worldBound.xMin && l.worldBound.xMax <= l.parent.worldBound.xMax, Is.True, $"{l.text} stays under its own portrait");
             Assert.That(hud.Filled(0), Is.EqualTo(34f / 40f).Within(0.02f));
             Assert.That(hud.Band(0), Is.EqualTo(""));
             Assert.That(hud.Band(1), Is.EqualTo("low"));
@@ -756,6 +759,23 @@ namespace SecondFace.Tests
             all.Close();
         }
 
+        /// <summary>A name typed on a phone and the keyboard put away with Back: Unity finds the keyboard cancelled, puts the old text back and
+        /// lets go of the keyboard, in that order; the name is given back after it, once, and never again. (Given back at the first look
+        /// that found the keyboard cancelled, it was wiped a moment later, as the emulated phone showed.)</summary>
+        [Test]
+        public void ANamePutAwayWithBackIsKept()
+        {
+            var t = new TypedWord();
+            Assert.IsNull(t.Tick(false, false, null), "nothing typed, nothing to give back");
+            Assert.IsNull(t.Tick(true, true, "Sa"));
+            Assert.IsNull(t.Tick(true, true, "Sam"));
+            Assert.IsNull(t.Tick(true, false, "Sam"), "cancelled, and Unity has not looked yet: it would wipe what is given back now");
+            Assert.AreEqual("Sam", t.Tick(false, false, null), "Unity has let go: the name is given back");
+            Assert.IsNull(t.Tick(false, false, null), "given back once: what the player does next stands");
+            Assert.IsNull(t.Tick(true, true, ""));
+            Assert.AreEqual("", t.Tick(false, false, null), "a name rubbed out stays out");
+        }
+
         /// <summary>A finger that has moved the map can still open a place on it: a marker is a button and keeps its presses to itself.</summary>
         [UnityTest]
         public IEnumerator APlaceOpensAfterTheMapWasDragged()
@@ -782,7 +802,7 @@ namespace SecondFace.Tests
                 Down(from, a); yield return null;
                 for (var i = 1; i <= 4; i++) { Moved(from, a + new Vector2(12f * i, 6f * i)); yield return null; }
                 Up(from, a + new Vector2(48f, 24f)); yield return null; yield return null;
-                Assert.That(Vector2.Distance(map.Marker("cistern9").worldBound.center, was), Is.GreaterThan(15f), "the map moved with the finger");
+                Assert.That(Vector2.Distance(map.Marker("cistern9").worldBound.center, was), Is.GreaterThan(15f), $"the map moved with the finger, put down on {(from == view ? "bare paper" : "a place")}");
                 Assert.That(map.Chosen, Is.Null, "and nothing was opened by it");
                 var m = map.Marker("cistern9");
                 Down(m, m.worldBound.center); yield return null; Up(m, m.worldBound.center); yield return null; yield return null;
@@ -1157,6 +1177,18 @@ namespace SecondFace.Tests
             for (var i = 0; i < 3; i++) yield return null;
             Save(_rt, "ui_create_skills");
 
+            // the name still to be given is given on the last page: the page says it at once, and the button does not move from under the finger
+            screen.Creation.Sheet.Name = "";
+            screen.Show("begin");
+            for (var i = 0; i < 3; i++) yield return null;
+            Assert.That(screen.Creation.Ready, Is.False);
+            var stood = screen.Content.Q<Button>("begin").worldBound.position;
+            Assert.That(screen.Content.Q<Label>("who").text, Is.EqualTo(Strings.Get("create.unnamed")));
+            screen.Content.Q<TextField>("name").value = "Ash Corran";
+            for (var i = 0; i < 3; i++) yield return null;
+            Assert.That(screen.Content.Q<Label>("who").text, Does.StartWith("Ash Corran"));
+            Assert.That(screen.Content.Q<Button>("begin").enabledSelf, Is.True);
+            Assert.That(Vector2.Distance(screen.Content.Q<Button>("begin").worldBound.position, stood), Is.LessThan(1f), "the button stays");
             screen.Show("begin");
             Assert.That(screen.Creation.Ready, Is.True, string.Join(", ", screen.Creation.Missing()));
             Press(screen.Content.Q<Button>("begin"));
