@@ -166,6 +166,13 @@ namespace SecondFace.Tests
                 for (var z = mid.y - 60f; z <= mid.y + 60f; z += 6f)
                     if (Under(x, z) > WorldWater.Wade + 0.6f) { beside++; Assert.That(NavMesh.SamplePosition(WorldOrigin.ToUnity(new Vector3(x, Height(streamer, x, z), z)), out _, 0.6f, NavMesh.AllAreas), Is.False, $"the river's bed is walked on at {x:0}, {z:0}"); }
             Assert.That(beside, Is.GreaterThan(10));
+            // what a tap answers: over the river by the ford there is a way; into the river beside it, the water is too deep
+            Assert.That(DeepWater.Stops(On(a), On(b)), Is.False, "over by the ford");
+            var side = new Vector2(-(b - a).y, (b - a).x).normalized; var stopped = 0;
+            for (var off = 14f; off <= 40f; off += 4f)
+                foreach (var p in new[] { mid + side * off, mid - side * off })
+                    if (Under(p.x, p.y) > WorldWater.Wade + 0.6f) { stopped++; Assert.That(DeepWater.Stops(On(a), WorldOrigin.ToUnity(new Vector3(p.x, Height(streamer, p.x, p.y), p.y))), Is.True, $"into the river at {p}"); }
+            Assert.That(stopped, Is.GreaterThan(3));
         }
 
         private static float Height(WorldStreamer streamer, float x, float z)

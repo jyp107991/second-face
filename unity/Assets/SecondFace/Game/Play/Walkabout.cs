@@ -387,6 +387,7 @@ namespace SecondFace.Game.Play
                 Input.Rig = Rig; Input.Camera = Stage.Camera;
                 Input.Tapped += OnTapped;
                 Input.GroundHeld += at => { if (Wayfinder.Mark(this, at)) Said?.Invoke(Strings.Get("hud.marked")); };
+                Input.TooDeep += () => Said?.Invoke(Strings.Get("hud.too_deep"));
             }
             Input.Walker = Walker;
             if (Combat == null)

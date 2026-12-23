@@ -4607,6 +4607,10 @@ MonoBehaviour:
     m_Localized: "Go on"
     m_Metadata:
       m_Items: []
+  - m_Id: 6961751300358655
+    m_Localized: "The water is too deep to cross here."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -21,6 +21,30 @@ namespace SecondFace.Game.World
         private void OnEnable() => Live.Add(this);
         private void OnDisable() => Live.Remove(this);
 
+        /// <summary>Whether a point lies in water too deep to walk in (<paramref name="under"/>: or stands over it, on a deck or on nothing).</summary>
+        public static bool At(Vector3 p, bool under = false)
+        {
+            foreach (var w in Live)
+            {
+                if (w == null || w.Boxes == null) continue;
+                var q = p - w.transform.position;
+                foreach (var b in w.Boxes) if (q.x >= b.X0 && q.x <= b.X1 && q.z >= b.Z0 && q.z <= b.Z1 && (under || q.y <= b.Top)) return true;
+            }
+            return false;
+        }
+
+        /// <summary>Whether it is deep water that keeps somebody from a point: it lies in it, or the way there ends with deep water between.</summary>
+        public static bool Stops(Vector3 from, Vector3 to)
+        {
+            if (At(to)) return true;
+            if (!NavMesh.SamplePosition(from, out var a, 4f, NavMesh.AllAreas) || !NavMesh.SamplePosition(to, out var b, 4f, NavMesh.AllAreas)) return false;
+            var path = new NavMeshPath();
+            if (NavMesh.CalculatePath(a.position, b.position, NavMesh.AllAreas, path) && path.status == NavMeshPathStatus.PathComplete) return false;
+            var end = path.corners.Length > 0 ? path.corners[^1] : a.position;
+            for (float d = 0f, l = Vector3.Distance(end, b.position); d < l; d += 2f) if (At(Vector3.MoveTowards(end, b.position, d), true)) return true;
+            return false;
+        }
+
         /// <summary>Adds the deep water that meets a volume to a build's sources.</summary>
         public static void AddTo(List<NavMeshBuildSource> sources, Bounds world)
         {
