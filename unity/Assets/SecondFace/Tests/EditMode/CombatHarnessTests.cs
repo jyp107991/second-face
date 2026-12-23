@@ -144,6 +144,10 @@ namespace SecondFace.Tests
             Assert.That(raidersRan, Is.GreaterThanOrEqualTo(n / 3));
         }
 
+        // (172.7 s of the editor's 180 on a GitHub runner, 47.5 here, 2026-12-23: it plays whole fights, no check rests on its time)
+#if UNITY_5_3_OR_NEWER
+        [Timeout(900000)]
+#endif
         [Test]
         public void HarderDifficultyWinsMoreAndPlaysSharper()
         {
@@ -179,6 +183,9 @@ namespace SecondFace.Tests
             Assert.That(p99, Is.LessThan(30), "p99 decision time");
         }
 
+#if UNITY_5_3_OR_NEWER
+        [Timeout(3600000)]
+#endif
         [Test, Category("Heavy")]
         public void ThousandsOfFightsKeepTheHardRules()
         {
