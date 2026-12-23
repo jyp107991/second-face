@@ -105,11 +105,12 @@ jobs:
         with:
           projectPath: unity
           targetPlatform: Android
+          buildMethod: SecondFace.EditorTools.AppBuild.Android
           androidExportType: ${{ inputs.package == 'store' && 'androidAppBundle' || 'androidPackage' }}
           buildName: SecondFace
           versioning: Semantic
           # the app as it is released, unless a development build is asked for: the debug overlay's draw-call and memory
-          # counters (BUILD_PLAN §7.4) need one; game-ci's default build script ORs in every BuildOptions name passed here
+          # counters (BUILD_PLAN §7.4) need one (Editor/Build/AppBuild reads both words)
           customParameters: ${{ inputs.development && '-Development' || '' }} ${{ inputs.emulator && '-Emulator' || '' }}
           # the owner's key once it is among the repository's secrets; till then the debug key every Android project shares
           # (tools/unity/debug.keystore), always the same one, so that a newer build installs over an older and its saves stay
@@ -135,11 +136,12 @@ jobs:
         with:
           projectPath: unity
           targetPlatform: Android
+          buildMethod: SecondFace.EditorTools.AppBuild.Android
           androidExportType: ${{ inputs.package == 'store' && 'androidAppBundle' || 'androidPackage' }}
           buildName: SecondFace
           versioning: Semantic
           # the app as it is released, unless a development build is asked for: the debug overlay's draw-call and memory
-          # counters (BUILD_PLAN §7.4) need one; game-ci's default build script ORs in every BuildOptions name passed here
+          # counters (BUILD_PLAN §7.4) need one (Editor/Build/AppBuild reads both words)
           customParameters: ${{ inputs.development && '-Development' || '' }} ${{ inputs.emulator && '-Emulator' || '' }}
           # the owner's key once it is among the repository's secrets; till then the debug key every Android project shares
           # (tools/unity/debug.keystore), always the same one, so that a newer build installs over an older and its saves stay
@@ -149,6 +151,10 @@ jobs:
           androidKeyaliasName: ${{ secrets.ANDROID_KEYSTORE_BASE64 && secrets.ANDROID_KEYALIAS_NAME || 'androiddebugkey' }}
           androidKeyaliasPass: ${{ secrets.ANDROID_KEYSTORE_BASE64 && secrets.ANDROID_KEYALIAS_PASS || 'android' }}
           allowDirtyBuild: true
+
+      - name: What the Library weighs
+        if: always()
+        run: sudo du -sm unity/Library unity/Library/* 2>/dev/null | sort -rn | head -20
 
       - name: What is in it
         run: |
@@ -379,9 +385,11 @@ jobs:
           checkName: Unity tests (${{ matrix.slice.name }})
 
       # saved whatever the tests did (a cache saved only on success was never saved once the runs began to time out, and
-      # every later run imported from the same old Library)
+      # every later run imported from the same old Library). A run of picked tests saves one only where there was none: each is
+      # over 10 GB, all that GitHub keeps for a repository, and one more pushed the app's own Library out (2026-12-23: a build
+      # that began with nothing was still compiling shaders after an hour and a half)
       - name: Save the Library
-        if: always() && steps.library.outputs.cache-hit != 'true'
+        if: always() && steps.library.outputs.cache-hit != 'true' && (inputs.filter == '' || steps.library.outputs.cache-matched-key == '')
         uses: actions/cache/save@v4
         with:
           path: unity/Library
