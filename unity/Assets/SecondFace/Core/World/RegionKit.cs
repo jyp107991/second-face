@@ -820,6 +820,7 @@ namespace SecondFace.Core.World
                     if (m.Height >= 10f) { Clock(m); continue; }
                     Box(Body(m.Kind), cx, m.Height / 2, cz, w, m.Height, d, Tint(m.Kind), 0.8f);
                     Box("concrete", cx, m.Height + 0.06f, cz, w + 0.2f, 0.12f, d + 0.2f, C(0xb8b3a8), 0.6f);
+                    if (w >= 3.5f && d >= 3.5f && m.Height < 10f) Top(m, q);
                     if (m.Height < 6f || Math.Max(w, d) < 8f) continue;
                     // a great wall: buttresses up its long faces, the lift joints between its pours, damp down it
                     var alongX = w >= d;
@@ -827,6 +828,33 @@ namespace SecondFace.Core.World
                         foreach (var side in new[] { -1f, 1f })
                             Box("concrete", alongX ? m.X0 + s : cx + side * (w / 2 + 0.25f), m.Height * 0.46f, alongX ? cz + side * (d / 2 + 0.25f) : m.Z0 + s, alongX ? 0.9f : 0.5f, m.Height * 0.92f, alongX ? 0.5f : 0.9f, C(0xa8a398), 1f);
                     for (var y = 2.4f; y < m.Height - 1f; y += 2.4f) Box("concrete", cx, y, cz, w + 0.06f, 0.07f, d + 0.06f, C(0x7c776e), 1f);
+                }
+            }
+
+            /// <summary>The top of a block as wide as a house is a roof: felt within a kerb, its seams tarred, and on it what a roof carries. (In the
+            /// ridge's tower it was half the picture, one white slab.)</summary>
+            private void Top(PlacePlan.Mass m, int q)
+            {
+                float x0 = m.X0 + 0.35f, x1 = m.X1 - 0.35f, z0 = m.Z0 + 0.35f, z1 = m.Z1 - 0.35f, y = m.Height + 0.12f, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
+                var felt = _l.Climate == "clean" ? C(0x6c7072) : C(0x5c5a56);
+                Box("concrete", cx, y + 0.01f, cz, x1 - x0, 0.03f, z1 - z0, felt, 0.6f);
+                for (var s = 1.6f + H(840, q); s < x1 - x0 - 0.5f; s += 2.2f) Box("concrete", x0 + s, y + 0.03f, cz, 0.1f, 0.02f, z1 - z0, C(0x3c3b39), 0.3f);
+                var things = Math.Min(12, 1 + (int)((x1 - x0) * (z1 - z0) / 11f)); var taken = new List<(float X, float Z)>();
+                for (var n = 0; n < things; n++)
+                {
+                    float x = x0 + 0.9f + H(841, q, n) * Math.Max(0f, x1 - x0 - 1.8f), z = z0 + 0.9f + H(842, q, n) * Math.Max(0f, z1 - z0 - 1.8f), u = H(843, q, n);
+                    if (taken.Any(t => Math.Abs(t.X - x) < 2f && Math.Abs(t.Z - z) < 2f)) continue; taken.Add((x, z));
+                    if (u < 0.45f)
+                    {
+                        // a cooler on its feet, its fan
+                        Box("metal", x, y + 0.5f, z, 1.2f, 0.8f, 0.9f, C(0xb4b8b4), 0.9f); Post("steel", x, y + 0.9f, z, 0.7f, 0.05f, C(0x26282a), 10, 0.3f);
+                        Box("steel", x, y + 0.06f, z, 1.3f, 0.12f, 0.14f, C(0x4a4c4e));
+                    }
+                    else if (u < 0.65f) { Post("tin", x, y, z, 0.5f, 0.7f, White, 8); Post("tin", x, y + 0.7f, z, 0.8f, 0.08f, White, 8); }
+                    else if (u < 0.82f) Box("metal", x, y + 0.2f, z, 1.5f, 0.4f, 1.1f, C(0x7c8a90), 0.7f);
+                    else Box("tin", x, y + 0.04f, z, 1.7f, 0.03f, 1.1f, White, 0.8f, H(844, q, n) * 14f - 7f);
+                    // a run of pipe to the edge
+                    if (n % 3 == 0) Box("steel", (x + x1) / 2, y + 0.16f, z + 0.3f, x1 - x, 0.1f, 0.1f, C(0x6a6c6a));
                 }
             }
 

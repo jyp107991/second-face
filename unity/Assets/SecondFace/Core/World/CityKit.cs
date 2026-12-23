@@ -1822,6 +1822,22 @@ namespace SecondFace.Core.World
                             if ((int)(s / 8) % 3 == 1) { var (x, z) = f.At(s, -0.1f); Free("metal", x, height + 1.5f, z, 0.25f, 0.2f, 0.4f, f.Yaw, C(0xe0e0dc)); }
                         }
                     }
+                    // (the walk along it: duckboards, some gone, a cable tray, and what a watch keeps up there; it was a bare grey strip a fifth of a picture wide)
+                    var alongX = w >= d; float run = (alongX ? w : d) - 1.4f, deep = Math.Min(w, d);
+                    void Laid(string what, float s, float across, float y, float along, float high, float wide, Rgb c, float turn = 0) =>
+                        Free(what, alongX ? m.X0 + 0.7f + s : cx + across, y, alongX ? cz + across : m.Z0 + 0.7f + s, alongX ? along : wide, high, alongX ? wide : along, turn, c, 0.9f);
+                    if (deep >= 1.6f)
+                    {
+                        for (float s = 1f, q = 0; s < run - 0.5f; s += 2f, q++) if (H(210, k, (int)q) > 0.14f) Laid("planks", s, -deep * 0.06f, height + 0.12f, 1.92f, 0.05f, Math.Min(1f, deep * 0.45f), White, (H(211, k, (int)q) - 0.5f) * 5f);
+                        Laid("metal", run / 2, deep / 2 - 0.42f, height + 0.16f, run, 0.09f, 0.22f, C(0x6e7470));
+                        for (var s = 3f; s < run - 2f; s += 6.5f)
+                        {
+                            var u = H(212, k, (int)s); var turn = (H(213, k, (int)s) - 0.5f) * 30f;
+                            if (u < 0.3f) Laid("planks", s, -deep / 2 + 0.62f, height + 0.36f, 0.8f, 0.55f, 0.55f, White, turn);
+                            else if (u < 0.55f) { Laid("metal", s, -deep / 2 + 0.6f, height + 0.45f, 0.9f, 0.75f, 0.5f, C(0x9aa09a)); Laid("steel", s, -deep / 2 + 0.6f, height + 0.84f, 0.5f, 0.04f, 0.4f, C(0x2a2c2e)); }
+                            else if (u < 0.75f) Laid("tin", s, -deep * 0.05f, height + 0.17f, 1.7f, 0.03f, 0.9f, White, turn);
+                        }
+                    }
                     mb.Crest = height + 1.7f;
                 }
                 else Pier(m, height, k, key, tint, faces);
