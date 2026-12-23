@@ -759,6 +759,23 @@ namespace SecondFace.Tests
             all.Close();
         }
 
+        /// <summary>A name typed on a phone and the keyboard put away with Back: Unity finds the keyboard cancelled, puts the old text back and
+        /// lets go of the keyboard, in that order; the name is given back after it, once, and never again. (Given back at the first look
+        /// that found the keyboard cancelled, it was wiped a moment later, as the emulated phone showed.)</summary>
+        [Test]
+        public void ANamePutAwayWithBackIsKept()
+        {
+            var t = new TypedWord();
+            Assert.IsNull(t.Tick(false, false, null), "nothing typed, nothing to give back");
+            Assert.IsNull(t.Tick(true, true, "Sa"));
+            Assert.IsNull(t.Tick(true, true, "Sam"));
+            Assert.IsNull(t.Tick(true, false, "Sam"), "cancelled, and Unity has not looked yet: it would wipe what is given back now");
+            Assert.AreEqual("Sam", t.Tick(false, false, null), "Unity has let go: the name is given back");
+            Assert.IsNull(t.Tick(false, false, null), "given back once: what the player does next stands");
+            Assert.IsNull(t.Tick(true, true, ""));
+            Assert.AreEqual("", t.Tick(false, false, null), "a name rubbed out stays out");
+        }
+
         /// <summary>A finger that has moved the map can still open a place on it: a marker is a button and keeps its presses to itself.</summary>
         [UnityTest]
         public IEnumerator APlaceOpensAfterTheMapWasDragged()

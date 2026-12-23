@@ -312,15 +312,12 @@ namespace SecondFace.Game.UI
             var field = new TextField { name = "name", value = Creation.Sheet.Name ?? "", maxLength = 28 };
             field.AddToClassList("sf-creation__field");
             field.RegisterValueChangedCallback(e => { Creation.Sheet.Name = e.newValue; _caption.text = e.newValue; changed?.Invoke(); });
-            string typed = null;
+            var typed = new TypedWord();
             field.schedule.Execute(() =>
             {
                 var board = field.touchScreenKeyboard;
-                if (board != null && board.status == TouchScreenKeyboard.Status.Visible) { typed = board.text; return; }
-                if (typed == null) return;
-                var kept = typed;
-                typed = null;
-                if (field.value != kept) field.value = kept;
+                var kept = typed.Tick(board != null, board != null && board.status == TouchScreenKeyboard.Status.Visible, board?.text);
+                if (kept != null && field.value != kept) field.value = kept;
             }).Every(50);
             _page.Add(field);
             return field;
