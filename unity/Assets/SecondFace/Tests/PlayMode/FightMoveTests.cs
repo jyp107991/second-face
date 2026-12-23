@@ -1973,7 +1973,7 @@ namespace SecondFace.Tests
                             if (!inReach) { setupFail ??= $"{def.C.Id} still out of reach after 4 set-up moves"; break; }
                         }
                         attacks++;
-                        yield return (IEnumerator)attackM.Invoke(c, new object[] { att, def, null, false });
+                        yield return (IEnumerator)attackM.Invoke(c, new object[] { att, def, null, false, null });
                     }
                     if (att.Alive) Stand(c, att);
                 }
@@ -2112,7 +2112,7 @@ namespace SecondFace.Tests
                 b.Rng.State = found.Value;
                 b.PlayResolved += Ordered; SecondFace.Game.Fighting.Fighter.AppliedRootEnded += AppliedEnded;
                 n0 = b.History.Count;
-                yield return (IEnumerator)attackM.Invoke(c, new object[] { att, def, null, false });
+                yield return (IEnumerator)attackM.Invoke(c, new object[] { att, def, null, false, null });
                 var t2 = Time.realtimeSinceStartup;
                 while (watch.Frame < 0 && Time.realtimeSinceStartup - t2 < 10f) yield return null;
                 for (var k = 0; k < 30; k++) yield return null;   // (ends read a little past the fall)
@@ -2946,7 +2946,8 @@ namespace SecondFace.Tests
             Assert.That(seen, Is.GreaterThan(0), "some moves were watched");
             Assert.That(bad, Is.Empty, string.Join("\n", bad));
             Assert.That(joints, Is.GreaterThan(0), "some moves walked on through a joint (else the joint checks prove nothing)");
-            Assert.That(goalDiffers, Is.GreaterThan(0), "some mark the goal's place would have shown wrong while the body walked (else the marks check proves nothing)");
+            // (how many marks the goal's place would have got wrong is only logged: it rests on who happens to walk past cover, 1,302, 58 and 0 of them
+            // in three runs of 2026-12-22 and 23; AMoversMarksAreReadFromItsBodyAsItPassesCover arranges such a walk and asks for one)
             Assert.That(yOff, Is.GreaterThan(0), "some walking frame with the body's height more than 2 cm off its place's, a slope or a step (else the height check proves nothing)");
         }
 
@@ -3384,6 +3385,16 @@ namespace SecondFace.Tests
             foreach (var p in them) { p.Held = true; if (p.Agent != null && p.Agent.enabled && p.Agent.isOnNavMesh) p.Agent.ResetPath(); }
             // (farther off than anybody makes out a crouched body under a lamp, and within a fight's reach)
             float Off(Vector3 at) => them.Min(p => Vector3.Distance(p.transform.position, at));
+            // (words open are closed, and said to have been: the world's own events wait for them, a fight too)
+            bool Hushed()
+            {
+                if (walk.Conversation == null || !walk.Conversation.IsOpen) return false;
+                Debug.Log("FightMoveTests CREEP: words opened and are closed");
+                PartyTests.Quiet(walk);
+                return true;
+            }
+            string Standing() => $"busy {walk.Busy}, words {walk.Conversation != null && walk.Conversation.IsOpen}, placed {walk.Placed}, telling {walk.Telling}, settling {walk.People.Settling}, truce {c.TruceSecondsLeft():0} s, "
+                                 + $"sneaking {walk.Walker.Sneaking}, active {c.Active}; " + string.Join("; ", them.Select(p => p == null ? "gone" : $"{p.Def.Id}: aware {p.Awareness:0.00}, hostile {Combat.Hostile(g, p)}, inside {p.Inside}, there {p.gameObject.activeInHierarchy}, {Vector3.Distance(p.transform.position, walk.Walker.transform.position):0.0} m"));
             var mid = them.Aggregate(Vector3.zero, (sum, p) => sum + p.transform.position) / them.Count; Vector3? spot = null;
             for (var k = 0; k < 72 && spot == null; k++)
                 if (UnityEngine.AI.NavMesh.SamplePosition(mid + Quaternion.Euler(0f, k * 15f, 0f) * Vector3.forward * (18f + k / 24 * 3f), out var hit, 3f, UnityEngine.AI.NavMesh.AllAreas) && Off(hit.position) is > 16f and < 26f) spot = hit.position;
@@ -3402,14 +3413,16 @@ namespace SecondFace.Tests
             while (Time.realtimeSinceStartup - t0 < 6f)
             {
                 Assert.That(c.Active, Is.False, $"no fight while nobody has noticed (the most aware: {them.Max(p => p.Awareness):0.00})");
+                if (Hushed()) t0 = Time.realtimeSinceStartup;   // (a fight waits for the words to end: seconds under a page prove nothing)
                 yield return null;
             }
+            Debug.Log($"FightMoveTests CREEP: six seconds near them: {Standing()}");
             var ring = walk.Verbs(them[0].GetComponent<Interactable>()).Select(v => v.Id).ToList();
             Assert.That(ring, Does.Contain("attack"), "the first blow is the player's"); Assert.That(ring, Does.Not.Contain("talk"));
             // one of them notices
             t0 = Time.realtimeSinceStartup;
-            while (Time.realtimeSinceStartup - t0 < 30f && !(c.Active && c.Battle != null)) { them[0].Awareness = SecondFace.Core.World.Stealth.Max; yield return null; }
-            Assert.That(c.Active && c.Battle != null, Is.True, "one has noticed: a fight");
+            while (Time.realtimeSinceStartup - t0 < 30f && !(c.Active && c.Battle != null)) { Hushed(); them[0].Awareness = SecondFace.Core.World.Stealth.Max; yield return null; }
+            Assert.That(c.Active && c.Battle != null, Is.True, $"one has noticed: a fight ({Standing()})");
             var units = c.Battle.Units.Where(u => u.Hostile).ToList();
             Assert.That(units.First(u => u.C.Id == them[0].Def.Id).Surprised, Is.False, "who has noticed is not caught unaware");
             Assert.That(units.Count(u => u.Surprised), Is.GreaterThan(0), "the others are");
