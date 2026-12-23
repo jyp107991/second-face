@@ -2,6 +2,7 @@
 // what pick 10 lands (A) and a control (A2), all 79 people in the gate's batches, order and times. One test a job, so that each can be its own launch:
 //   EveryArm_1 .. _8: the gate's whole fight on ten people, every arm in the one launch, so that all of a person's arms are read against one another
 //   TheFightsFeetWithEveryArm: the fight's feet test itself
+//   HipsApart_1 .. _8, TheFightsFeetHipsApart: the same with the aim's hips only in their own arm; TheRestHipsApart: people 1 to 10's parts after the arms, which their first launch lost
 // It writes measurements, no verdict; PREREG_PICK11.txt says how they are read.
 using System.Collections;
 using System.Collections.Generic;
@@ -141,7 +142,26 @@ namespace SecondFace.Tests
             Assert.That(end, Is.EqualTo("done"));
         }
 
-        private static readonly Dictionary<string, string> _cells = new(), _frames = new();
+        /// <summary>The two states a trace of the physics fall is still in (its way down is not the same twice, and 1.7 s later the body is not back to the last digit): played as they are, written
+        /// to a folder of their own, and in no comparison (amendment 5). The club's ready is read by ClubReady, on bodies that have never fallen.</summary>
+        private static readonly HashSet<string> AfterAFall = new() { "combat:rise:unarmed", "combat:ready:club2" };
+        private const string Fallen = "after_a_fall_not_repeatable";
+        /// <summary>A record's lines, those of the two states apart from the rest (the state is a line's third field, the plays' fourth).</summary>
+        private static (string Kept, string Fell) Apart(string file, string text)
+        {
+            var kept = new StringBuilder(text.Length); var fell = new StringBuilder(); var at = file == "plays" ? 3 : 2;
+            foreach (var line in text.Split('\n')) { if (line.Length == 0) continue; var f = line.Split(','); (f.Length > at && AfterAFall.Contains(f[at]) ? fell : kept).Append(line).Append('\n'); }
+            return (kept.ToString(), fell.ToString());
+        }
+        /// <summary>The states two arms' cells differ in, and how many rows of each.</summary>
+        private static string Which(string a, string b)
+        {
+            static Dictionary<string, string> By(string s) => s.Split('\n').Where(l => l.Length > 0).Select(l => l.Split(new[] { ',' }, 5)).ToDictionary(f => f[1] + "," + f[2] + "," + f[3], f => f[4]);
+            var x = By(a); var y = By(b);
+            return string.Join(", ", x.Keys.Union(y.Keys).Where(k => !x.TryGetValue(k, out var v) || !y.TryGetValue(k, out var w) || v != w).GroupBy(k => k.Split(',')[1]).Select(g => g.Key + " " + g.Count()));
+        }
+
+        private static readonly Dictionary<string, string> _cells = new(), _frames = new(), _fell = new();
         /// <summary>How many lines of two arms' records differ (their first field, the arm's name, left out).</summary>
         private static int Unlike(string a, string b)
         {
@@ -157,6 +177,7 @@ namespace SecondFace.Tests
             Load();
             var ids = _cat.People.Where(e => e != null && e.Prefab != null).Select(e => e.Id).OrderBy(s => s).ToArray();   // (the gate's own order)
             Note($"{ids.Length} people, this job's {ids.Skip(job.From).Take(job.To - job.From).Count()}, arms {string.Join(" ", job.Arms.Select(a => a + "=" + (Parts(a) == "" ? "today" : Parts(a))))}");
+            var broke = new List<string>();
             for (var from = job.From; from < Mathf.Min(ids.Length, job.To); from += 10)
             {
                 var ten = ids.Skip(from).Take(10).ToArray();
@@ -168,24 +189,31 @@ namespace SecondFace.Tests
                     Note($"{arm} {from}-{from + ten.Length - 1} at {Time.realtimeSinceStartup - t0:0} s, step off 1/60 by at most {_stepOff:0.0e0} s");
                     if (_stepOff > 1e-4f) throw new System.InvalidOperationException("the frames are not 1/60 s: the launch runs on the machine's clock");
                     if (arm != "A2") continue;
-                    // (the same setting twice gives the same numbers, to the last digit, or nothing can be read: a first batch that fails it ends the launch)
+                    // (the same setting twice gives the same numbers, to the last digit, or nothing can be read: it fails the job, at its end, when every part is written)
                     var off = Unlike(_cells["A"], _cells["A2"]); var offF = Unlike(_frames["A"], _frames["A2"]);
-                    Note($"twins {from}: {off} of {_cells["A"].Count(c => c == '\n')} cells and {offF} of {_frames["A"].Count(c => c == '\n')} frames differ between A and A2");
-                    if (from == job.From && off + offF > 0) throw new System.InvalidOperationException("A and A2 differ in the first batch: the harness is not repeatable, stopped");
+                    Note($"twins {from}: {off} of {_cells["A"].Count(c => c == '\n')} cells and {offF} of {_frames["A"].Count(c => c == '\n')} frames differ between A and A2; apart from them, after a fall: {Unlike(_fell["A"], _fell["A2"])} of {_fell["A"].Count(c => c == '\n')} cells");
+                    if (off + offF > 0) broke.Add($"A and A2 differ at person {from} ({off} cells: {Which(_cells["A"], _cells["A2"])}; {offF} frames)");
                 }
-                // (on bodies of their own: struck and dodging straight from the aim; the fight's feet test's own count; and, the first ten alone, every other weapon's throw, of which nothing may change)
+                // (on bodies of their own, in this order: the fight's feet test's own count; struck and dodging straight from the aim; the club's ready; and, the first ten alone, every other
+                // weapon's throw, of which nothing may change. What the clock leaves no room for is named, and fails the job at its end)
                 foreach (var (what, arms, plays) in job.More)
                     foreach (var arm in arms)
                     {
                         if (what == "others" && from > 0) continue;
-                        if (Time.realtimeSinceStartup - t0 > Budget) throw new System.InvalidOperationException($"over its {Budget:0} s at person {from}, {what}, arm {arm}");
-                        Switch(arm); _arm = arm; var keep = (_cells["A"], _frames["A"]);
+                        if (Time.realtimeSinceStartup - t0 > Budget) { Note($"NOT PLAYED, over {Budget:0} s: {what} {from} {arm}"); broke.Add($"no time for {what}, arm {arm}, at person {from}"); continue; }
+                        Switch(arm); _arm = arm;
                         yield return Batch(arm, ten, plays);
                         if (what == "others" && arm == "T") Note($"others {from}: {Unlike(_kept, _cells["T"])} of {_kept.Count(c => c == '\n')} cells differ between A and T");
-                        _kept = _cells[arm]; if (arm == "A") (_cells["A"], _frames["A"]) = keep;
+                        if (what == "the club" && arm == "A2")
+                        {
+                            var off = Unlike(_cells["A"], _cells["A2"]); Note($"club twins {from}: {off} of {_cells["A"].Count(c => c == '\n')} cells differ between A and A2");
+                            if (off > 0 || _cells["A"].Length == 0) broke.Add($"the club's ready, A and A2 differ at person {from} ({off} cells: {Which(_cells["A"], _cells["A2"])})");
+                        }
+                        _kept = _cells[arm];
                         Note($"{what} {from} {arm} at {Time.realtimeSinceStartup - t0:0} s");
                     }
             }
+            if (broke.Count > 0) throw new System.InvalidOperationException("every part is written, and the job fails: " + string.Join("; ", broke));
         }
         private static string _kept = "";
 
@@ -279,11 +307,14 @@ namespace SecondFace.Tests
                         cells.Append(arm).Append(',').Append(s.Id).Append(',').Append(state).Append(',').Append(m).Append(',').Append(vals.Count).Append(',').Append(F(p2)).Append(',').Append(F(p50)).Append(',').Append(F(p98))
                              .Append(',').Append(F(min)).Append(',').Append(F(max)).Append(',').Append(F(mean)).Append(',').Append(asked.Length == 0 ? "" : why.Count == 0 ? "1" : "0").Append(',').Append(string.Join("; ", why).Replace(',', ' ')).Append('\n');
                     }
-            _cells[arm] = cells.ToString(); _frames[arm] = _fr.ToString();
-            File.AppendAllText(Path.Combine(Out, "cells.csv"), cells.ToString());
-            if (arm != "A2")   // (the twin's are compared in memory)
-                foreach (var (file, text) in new[] { ("held", HeldRows(people)), ("frames", _fr), ("touch", _touches), ("plays", _plays), ("soles", _soles), ("gun", _gun), ("feet", _feet), ("share", _share) })
-                    File.AppendAllText(Path.Combine(Out, file + ".csv"), text.ToString());
+            foreach (var (file, text) in new[] { ("cells", cells), ("held", HeldRows(people)), ("frames", _fr), ("touch", _touches), ("plays", _plays), ("soles", _soles), ("gun", _gun), ("feet", _feet), ("share", _share) })
+            {
+                var (kept, fell) = Apart(file, text.ToString());
+                if (file == "cells") { _cells[arm] = kept; _fell[arm] = fell; } else if (file == "frames") _frames[arm] = kept;
+                if (arm == "A2" && file != "cells") continue;   // (the twin's are compared in memory)
+                File.AppendAllText(Path.Combine(Out, file + ".csv"), kept);
+                if (fell.Length > 0) File.AppendAllText(Path.Combine(Out, Fallen, file + ".csv"), fell);
+            }
             Object.Destroy(root);
             yield return null;
         }
@@ -467,6 +498,25 @@ namespace SecondFace.Tests
             foreach (var p in people) _share.Append(_who).Append(',').Append(p.Id).Append(',').Append(n[p].Planted).Append(',').Append(n[p].Fast).Append('\n');
         }
 
+        /// <summary>The club's ready on bodies that have never fallen (amendment 5): its length, its time since the club was taken up and its frames of the skin as in the arms, by the gate's limits.
+        /// There 2,753 frames are counted from the walk to it, two since the last reading; a new probe reads its first counted frame, so three put it at the same place. F3w reads the hips across
+        /// 1.5 s to either side of a frame: the wait before it is in the same run, and the club's first blow follows, uncounted, as it does there.</summary>
+        private static IEnumerator ClubReady(List<One> people, Runner runner, CombatFx fx)
+        {
+            IEnumerator For(float s) { for (var n = Frames(s); n > 0; n--) yield return null; }
+            const string name = "combat:ready:club2_fresh";
+            foreach (var s in people) { s.Probe.State = "pick11:count"; s.Probe.Kind = MotionProbe.K.Stand; }
+            for (var n = CountedBefore; n > 0; n--) yield return null;
+            foreach (var s in people) { s.Probe.Kind = null; s.Probe.Samples.Remove("pick11:count"); s.Probe.State = name; s.Probe.FrontBreak(); s.Fine.FrontBreak(); }
+            yield return For(0.5f);
+            foreach (var s in people) Armed(s, runner, fx, "w_sledge");
+            yield return For(1.2f);
+            yield return Stage(people, runner, name, 3f, null);
+            foreach (var s in people) runner.StartCoroutine(s.View.OnStrike(s.View.Body.position + Ahead * 0.12f, true));
+            yield return For(1.6f);
+        }
+        private const int CountedBefore = 3;
+
         private static IEnumerator Others(List<One> people, Runner runner, CombatFx fx)
         {
             foreach (var (item, arms) in new[] { ("w_pistol9", "pistol"), ("w_machete", "melee"), ((string)null, "unarmed"), ("w_sledge", "club2") })
@@ -646,14 +696,17 @@ namespace SecondFace.Tests
         private static IEnumerator Cast(System.Func<object> of)
         {
 #if UNITY_EDITOR
-            var job = (Job)of(); _job = job.Name; Directory.CreateDirectory(Out);
+            var job = (Job)of(); _job = job.Name; Directory.CreateDirectory(Path.Combine(Out, Fallen));
             foreach (var (file, head) in new[] { ("log.txt", ""),   // (the runner may play the launch again: each afresh)
                 ("cells.csv", "arm,person,state,measure,n,p2,p50,p98,min,max,mean,pass,why\n"), ("frames.csv", "arm,person,state,frame,current,fading,t,c1,holdW,yP,yS\n"),
                 ("touch.csv", "arm,person,state,hz,frame,current,fading,t,c1,holdW,what\n"), ("plays.csv", "arm,person,sex,state,plays\n"), ("soles.csv", "arm,person,state,side,frame,f1,f2\n"),
                 ("gun.csv", "arm,person,state,frame,current,fading,gunoff,yP,yS,aL,turnedL,partL,pushL,depthL,aR,turnedR,partR,pushR,depthR\n"),
                 ("feet.csv", "arm,person,state,frame,current,fading,turn,stepL,pinL,soleL,kneeL,xL,zL,stepR,pinR,soleR,kneeR,xR,zR\n"), ("share.csv", "arm,person,planted,fast\n"),
                 ("held.csv", "arm,person,state,n,heldR,shutR,turnR,deepR,heldL,shutL,turnL,deepL,ten,twenty,nOffC,offC50,offC98,offCmax,nMainC,mainC50,mainC98,mainCmax,nOff,off50,off98,offmax,nMain,main50,main98,mainmax\n") })
+            {
                 File.WriteAllText(Path.Combine(Out, file), head);
+                if (head.Length > 0) File.WriteAllText(Path.Combine(Out, Fallen, file), head);
+            }
             yield return Played(job.Name, t0 => Run(job, t0));
 #else
             yield break;
@@ -667,8 +720,19 @@ namespace SecondFace.Tests
         private static IEnumerator EveryArm(int ten) => Tens("ten_", ten, Every);
         private static IEnumerator Tens(string name, int ten, string[] arms) => Cast(() =>
 #if UNITY_EDITOR
-            new Job { Name = name + ten, Whole = true, From = (ten - 1) * 10, To = ten * 10, Arms = arms, More = new (string, string[], System.Func<List<One>, Runner, CombatFx, IEnumerator>)[] {
-                ("from the aim", But(arms, "E", "A2"), FromAim), ("the feet", But(arms, "M", "E", "N", "G", "A2"), Feet), ("others", new[] { "A", "T" }, Others) } });
+            new Job { Name = name + ten, Whole = true, From = (ten - 1) * 10, To = ten * 10, Arms = arms, More = After(arms) });
+#else
+            null);
+#endif
+#if UNITY_EDITOR
+        /// <summary>The parts after the arms, in the order they are wanted: the feet decide the aim's hips; the others last, the first to go if the clock runs short.</summary>
+        private static (string, string[], System.Func<List<One>, Runner, CombatFx, IEnumerator>)[] After(string[] arms) => new (string, string[], System.Func<List<One>, Runner, CombatFx, IEnumerator>)[] {
+            ("the feet", But(arms, "M", "E", "N", "G", "A2"), Feet), ("from the aim", But(arms, "E", "A2"), FromAim), ("the club", arms.Where(a => a is "A" or "A2" || Has(a, 'e')).ToArray(), ClubReady), ("others", new[] { "A", "T" }, Others) };
+#endif
+        /// <summary>People 1 to 10's parts after the arms, alone: their sixteen arms are HipsApart_1's of ea37eb7e, which stopped before these (amendment 5).</summary>
+        [UnityTest, Order(20), Timeout(16200000)] public IEnumerator TheRestHipsApart() => Cast(() =>
+#if UNITY_EDITOR
+            new Job { Name = "apart_1_rest", From = 0, To = 10, Arms = System.Array.Empty<string>(), More = After(NoHips) });
 #else
             null);
 #endif
