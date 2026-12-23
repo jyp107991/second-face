@@ -27,7 +27,7 @@ export const SINK_NPCS: NpcDef[] = [
   {
     id: 'npc_sk_03', name: 'Dagny Roos', look: { seed: 9303, frame: 'narrow', age: 48, ancestry: 'north_european', over: { hair: { style: 'short04', color: 0xb8a890 }, weathering: 0.45, scars: ['cheek_slash'] } }, role: 'tech',
     level: 5, ...SK, courage: 55, dialogue: 'd_sk_dagny', attrs: { wits: 8, senses: 7, grit: 6 }, skills: { mechanics: 65, science: 40, speech: 30 }, tolls: 40,
-    equip: ['w_hand44'], inventory: [['a_38', 6], ['t_repair', 1]],
+    equip: ['w_hand44'], inventory: [['a_44', 6], ['t_repair', 1]],
     schedule: [{ from: 5, to: 22, spot: 'pump_panel', activity: 'work' }, sleep('pump_cot', 22, 5)],
     barks: ['Three pumps. Two run. The schedule says which.', 'I keep them. I don\'t set them. Read the board.', 'Spring\'s a dial, down here. Somebody up there turns it.'],
   },

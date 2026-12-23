@@ -12,7 +12,7 @@ export const NINEBRIDGE_NPCS: NpcDef[] = [
   {
     id: 'npc_nb_01', name: 'Grand Factor Imelda Sarr', look: { seed: 6101, frame: 'narrow', age: 58, ancestry: 'east_african', over: { hair: { style: 'cut_slickback', color: 0x9a9088 } } }, role: 'gilded',
     level: 6, ...NB, courage: 40, dialogue: 'd_nb_sarr', attrs: { wits: 9, presence: 8, senses: 6, brawn: 3 }, skills: { barter: 85, speech: 60, science: 40 }, tolls: 420,
-    equip: ['w_hand44'], inventory: [['a_38', 6], ['c_water', 2]],
+    equip: ['w_hand44'], inventory: [['a_44', 6], ['c_water', 2]],
     schedule: [{ from: 8, to: 21, spot: 'office_chair', activity: 'work' }, sleep('office_chair', 21, 8)],
     barks: ['Not at that price.', 'Everything is for sale. The question is only when.', 'The market is kinder than a plan. A plan cannot be bargained with.'],
   },

@@ -91,6 +91,8 @@ namespace SecondFace.Core.World
         public uint? JobSeed;
         /// <summary>The ruins the player has come to: who and what was in them (P12).</summary>
         public Dictionary<string, Quest.RuinState> Ruins = new();
+        /// <summary>Whoever fell or gave up in a fight and has left something behind (<see cref="Core.World.Fallen"/>).</summary>
+        public List<FallenState> Fallen = new();
 
         public Relation RelationWith(string npc)
         {
