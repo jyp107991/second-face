@@ -31,8 +31,8 @@ merge: a trial is a test that measures one change on the whole cast.
 - **The whole story can be finished** (P10, P11): a bot plays sixteen characters from the opening to the credits by the game's own
   rules (`StoryWalk`, `PacingTests`), the endings are shown (slides, a photograph, credits), about 20 world events that could never happen now do
   (their places were named as maps: Core `Here`). By the pacing table (sixteen simulated players, reading speed and minutes a fight
-  assumed, not measured on a person) one playthrough with two or three companions and their own stories is about 66 hours (62 to 68) with half the
-  ruins, thirty jobs and half the meetings on the road; the story and what it leads to alone, 48 (45 to 51).
+  assumed, not measured on a person) one playthrough with two or three companions and their own stories is about 65 hours (62 to 68) with half the
+  ruins, thirty jobs and half the meetings on the road; the story and what it leads to alone, 47 (45 to 51).
   Three things that held content back were mended on 12-22: nothing told the game that the party was at its fire (no companion's own story
   could begin), nothing let the player put leads together (all 60 conclusions), and three scenes of the night belonged to people the game puts to bed
   (`tests/reach.test.ts` holds all three).
