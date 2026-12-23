@@ -141,7 +141,9 @@ namespace SecondFace.Tests
             IEnumerator Steady()
             {
                 var same = 0; cost = (long.MaxValue, 0, 0, 0); first = draws.LastValue;
-                for (var n = 0; n < 24 && same < 3; n++)
+                // (the least of ten frames at least: the sky's own cube is made again whenever the hour jumps, some ninety little draws a frame for a few
+                // frames, SkyController, and three frames of those agree as well)
+                for (var n = 0; n < 32 && (same < 3 || n < 10); n++)
                 {
                     if (n > 0) { Shot(cam, null); yield return null; }
                     var now = (draws.LastValue, batches.LastValue, passes.LastValue, tris.LastValue);

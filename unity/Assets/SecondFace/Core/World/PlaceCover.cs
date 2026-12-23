@@ -116,7 +116,8 @@ namespace SecondFace.Core.World
                     foreach (var o in Cells(b).SelectMany(c => by.TryGetValue(c, out var l) ? l : Enumerable.Empty<int>()).Distinct().ToList())
                     {
                         if (gone[o]) continue;
-                        if (Within(b, live[o], Slack)) { taken = true; break; }
+                        // (a window's ledge, a hand high, stands out of its wall by ten centimetres: the wall stops what it would)
+                        if (Within(b, live[o], b.Sy < 0.1f ? 0.12f : Slack)) { taken = true; break; }
                         if (!Join(live[o], b, Slack, out var one)) continue;
                         gone[o] = true; b = one; again = true;
                     }

@@ -266,21 +266,28 @@ namespace SecondFace.Core.World
         /// <summary>Along the open edge of a quay or a boardwalk, against its rail: what is tied, dried, stacked or sat on there.</summary>
         private void Quays()
         {
-            var theme = Themes[_theme]; if (theme.Quay.Length == 0) return;
+            var theme = Themes[_theme]; if (theme.Quay.Length == 0) return; var had = new Dictionary<(int, int), int>();
             foreach (var run in Faces(true))
             {
                 var length = run.Len * G; if (length < 2f) continue; var yaw = (float)(Math.Atan2(-run.Nx, -run.Nz) * 180 / Math.PI);
+                // (a quay has a kerb of stone along its edge: what stands there stands behind it, not on it)
+                (float X, float Z) Within(float t)
+                {
+                    int i = run.I + run.Di * (int)(t / G), j = run.J + run.Dj * (int)(t / G);
+                    for (var s = 0; s < 4 && i + run.Nx >= 0 && i + run.Nx < _n && j + run.Nz >= 0 && j + run.Nz < _m && _walk.What(j * _n + i) == PlaceReach.Low; s++) { i += run.Nx; j += run.Nz; }
+                    return _walk.Middle(j * _n + i);
+                }
                 for (var t = R(0.4f, 2f); t < length - 0.6f;)
                 {
                     _own.Clear(); var put = 0;
                     // (a lamp wherever the last one's light has ended)
-                    var (lx, lz) = _walk.Middle((run.J + run.Dj * (int)(t / G)) * _n + run.I + run.Di * (int)(t / G));
+                    var (lx, lz) = Within(t);
                     if (theme.Lamp != null && !_lamps.Concat(_plan.Lamps.Select(l => (l.X, l.Z))).Any(l => (l.X - lx) * (l.X - lx) + (l.Z - lz) * (l.Z - lz) < theme.LampEvery * theme.LampEvery * 0.7f) && Put(theme.Lamp, _r.Int(0, Looks - 1), lx + run.Nx * 0.2f, lz + run.Nz * 0.2f, yaw, theme.Colours, 0, atWall: true, edge: true)) t += 0.6f;
                     foreach (var word in Deal(theme, theme.Quay, 4).Split(' '))
                     {
                         var kind = One(word); var look = _r.Int(0, Looks - 1); var f = FitOf(kind, look); var w = f.X1 - f.X0; if (t + w > length) break;
-                        var (x, z) = _walk.Middle((run.J + run.Dj * (int)((t + w / 2) / G)) * _n + run.I + run.Di * (int)((t + w / 2) / G)); var back = f.Z1 - G / 2 + 0.1f;
-                        if (Put(kind, look, x + run.Nx * back, z + run.Nz * back, yaw + R(-3, 3), theme.Colours, 0, atWall: true, edge: true)) { put++; t += w + R(0.1f, 0.3f); } else t += 0.3f;
+                        var (x, z) = Within(t + w / 2); if (had.GetValueOrDefault(CellOf(x, z)) >= 8) { t += 1f; continue; } var back = f.Z1 - G / 2 + 0.1f;
+                        if (Put(kind, look, x + run.Nx * back, z + run.Nz * back, yaw + R(-3, 3), theme.Colours, 0, atWall: true, edge: true)) { put++; had[CellOf(x, z)] = had.GetValueOrDefault(CellOf(x, z)) + 1; t += w + R(0.1f, 0.3f); } else t += 0.3f;
                     }
                     t += put > 0 ? theme.Id is "slum" or "market" or "docks" or "rich" ? R(0.5f, 1.9f) : R(1.2f, 3.6f) : 0.6f;
                 }
