@@ -572,6 +572,53 @@ namespace SecondFace.Tests
             Assert.That(boot.Hud.NoteText, Is.EqualTo(Strings.Get("hud.saved")));
         }
 
+        /// <summary>A tree a word asks for comes in the frame after it. A trigger underfoot that the same word made true waits till it has been
+        /// read, and does not open it a second time over the first (its first page would count as read, and never be seen).</summary>
+        [UnityTest, Timeout(900000)]
+        public IEnumerator ATriggerWaitsForTheTreeThatIsComing()
+        {
+            Bootstrap boot = null;
+            yield return Boot(b => boot = b);
+            var walk = boot.Walkabout;
+            const System.Reflection.BindingFlags own = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+            var map = SecondFace.Core.Content.Registry.Maps["shale"]; var tree = map.Talk["pump_a"].Dialogue;
+            var asks = Newtonsoft.Json.Linq.JObject.Parse($"{{\"tree\":\"{tree}\",\"name\":\"Test\"}}");
+            var marker = Object.FindObjectsByType<PlaceMarker>(FindObjectsSortMode.None).First(m => m.Kind == "trigger" && m.Map == "shale" && map.Triggers.Exists(t => t.Id == m.Id));
+            var def = map.Triggers.Find(t => t.Id == marker.Id); var (was, once, text, effects) = (def.If, def.Once, def.Text, def.Effects);
+            var fired = 0;
+            void Heard(string m, string id) { if (m == "shale" && id == marker.Id) fired++; }
+            walk.Triggers.Fired += Heard;
+            try
+            {
+                def.If = Newtonsoft.Json.Linq.JObject.Parse("{\"flag\":\"test_ground\"}"); def.Once = false; def.Text = null;
+                def.Effects = Newtonsoft.Json.Linq.JArray.Parse($"[{{\"event\":\"dialogue\",\"data\":{asks}}}]");
+                walk.Walker.Agent.Warp(marker.transform.position);
+                yield return null; yield return null;
+                boot.UI.CloseAll();
+                yield return null;
+                Assert.That(walk.Busy, Is.False, "nothing is under way");
+                // the word: it makes the trigger true, and asks for the tree; the trigger's next look falls in the very next frame
+                walk.Game.Flags["test_ground"] = true;
+                typeof(Walkabout).GetMethod("OnEvent", own).Invoke(walk, new object[] { "dialogue", asks });
+                typeof(Triggers).GetField("_next", own).SetValue(walk.Triggers, 0f);
+                Assert.That(walk.Busy, Is.True, "what is coming is under way");
+                yield return null;
+                var first = walk.Conversation;
+                Assert.That(first is { IsOpen: true } && first.Tree == tree, Is.True, "the tree opens in the frame after it");
+                for (var t = Time.unscaledTime; Time.unscaledTime - t < 1f;) yield return null;
+                Assert.That(fired, Is.Zero, "the trigger waits");
+                Assert.That(walk.Conversation == first && first.IsOpen, Is.True, "the page that opened is the page that is read");
+                first.Close();
+                for (var t = Time.unscaledTime; Time.unscaledTime - t < 2f && fired == 0;) yield return null;
+                Assert.That(fired, Is.EqualTo(1), "it was over: the trigger's turn");
+            }
+            finally
+            {
+                walk.Triggers.Fired -= Heard; def.If = was; def.Once = once; def.Text = text; def.Effects = effects;
+                boot.UI.CloseAll();
+            }
+        }
+
         /// <summary>P6.1: the town's things: a crate is walked to and opened, its water taken and gone the next time; a
         /// locker's lock holds against a new character (said on the HUD, two minutes gone); a talking prop's
         /// conversation opens.</summary>
@@ -616,6 +663,14 @@ namespace SecondFace.Tests
             for (var i = 0; i < 2; i++) yield return null;
             Assert.That(walk.Conversation.IsOpen, Is.True);
             boot.UI.CloseAll();
+            // what is taken moves on the quest that waits for it, as the screen closes and not at the next word with somebody
+            walk.Quests.QuestStart("q_a2_cistern4");
+            Assert.That(walk.Game.World.Quests["q_a2_cistern4"].Stage, Is.EqualTo("sump"));
+            var found = walk.OpenContainer(crate, "shale", map);
+            SecondFace.Core.Inventory.Inv.AddItem(walk.Game.Containers["shale/water_crate"], SecondFace.Core.Inventory.Inv.MakeItem("k_c4_order"));
+            found.TakeAll();
+            found.Close();
+            Assert.That(walk.Game.World.Quests["q_a2_cistern4"].Stage, Is.EqualTo("proof"), "the quest knows of it");
         }
 
         /// <summary>P6.1: the town's fires are somewhere to camp: the walker goes to one, the camp's page opens and a rest

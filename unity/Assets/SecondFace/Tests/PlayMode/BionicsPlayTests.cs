@@ -291,6 +291,10 @@ namespace SecondFace.Tests
                     Assert.That(b.height, Is.GreaterThanOrEqualTo(79f), ids[i]);
                     Assert.That(b.xMin >= all.xMin + ins.x - 0.5f && b.xMax <= all.xMax - ins.z + 0.5f && b.yMin >= all.yMin + ins.y - 0.5f && b.yMax <= all.yMax - ins.w + 0.5f, Is.True, $"{ids[i]} inside the safe area ({b})");
                     for (var j = 0; j < i; j++) Assert.That(Vector2.Distance(b.center, radial.VerbButton(ids[j]).worldBound.center), Is.GreaterThanOrEqualTo(RadialMenu.Button), $"{ids[i]} on {ids[j]}");
+                    // (its words stand in it, whole, and on nobody else's)
+                    var words = radial.VerbButton(ids[i]).Query<Label>().ToList();
+                    foreach (var l in words) Assert.That(l.worldBound.xMin >= b.xMin - 4f && l.worldBound.xMax <= b.xMax + 4f && l.worldBound.yMin >= b.yMin - 1f && l.worldBound.yMax <= b.yMax + 1f, Is.True, $"{width} {text} {ids[i]}: \"{l.text}\" {l.worldBound} in {b}");
+                    Assert.That(Cut(radial.VerbButton(ids[i])), Is.Empty, $"{width} {text} {ids[i]}");
                 }
                 radial.Close();
                 yield return Frames(2);

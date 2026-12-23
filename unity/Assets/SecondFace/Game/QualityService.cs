@@ -62,7 +62,7 @@ namespace SecondFace.Game
         {
             if (Instance == this) Instance = null;
             if (!Application.isEditor) return;
-            QualitySettings.lodBias = _detail; QualitySettings.vSyncCount = _vsync; ChunkTerrain.Grown(1f, ChunkTerrain.DetailDistance);
+            QualitySettings.lodBias = _detail; QualitySettings.vSyncCount = _vsync; ChunkTerrain.Grown(1f, ChunkTerrain.DetailDistance); Look.Glow(true);
             if (_was != null || QualitySettings.renderPipeline == _pipeline) QualitySettings.renderPipeline = _was;
             if (_pipeline != null) Destroy(_pipeline);
         }
@@ -75,6 +75,7 @@ namespace SecondFace.Game
             Pace = new PaceKeeper();
             QualitySettings.lodBias = Steps.Detail;
             ChunkTerrain.Grown(Steps.Growth, Steps.GrowthReach);
+            Look.Glow(Steps.Glow);
             if (_pipeline != null)
             {
                 _pipeline.shadowDistance = Steps.Shadows;

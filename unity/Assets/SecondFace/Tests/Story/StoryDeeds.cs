@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Newtonsoft.Json.Linq;
 using SecondFace.Core.Content;
 using SecondFace.Core.Dialogue;
 using SecondFace.Core.Inventory;
@@ -102,6 +103,16 @@ namespace SecondFace.Tests
                 inv.Items.RemoveAt(i.Value); left = true;
             }
             return left;
+        }
+
+        /// <summary>Somebody who fights has something to fight with: the walk buys nothing, and a story's fights went to bare hands that no
+        /// armour let through. A gun in the hand if there is nothing, and rounds for it.</summary>
+        public static void Arm(GameState g)
+        {
+            var inv = g.Pc.Inventory;
+            if (Inv.ActiveWeapon(inv) == null) inv.Equipped[inv.Active] = Inv.MakeItem("w_revolver38");
+            var rounds = Inv.CountItem(inv, "a_38");
+            if (rounds < 60) Inv.AddItem(inv, Inv.MakeItem("a_38", 60 - rounds));
         }
 
         private void Wait(double minutes) { Expect(); Lapse(minutes); Settle(); }
@@ -300,8 +311,46 @@ namespace SecondFace.Tests
         {
             if (Finished) return false;
             if (b.Map != null && b.Kind is not (Beat.Party or Beat.Read or Beat.Go) && !To(b.Map)) return false;
-            if (hour) Hour(b);
+            if (hour) { Hour(b); if (Due(b) is > 0 and var due) Wait(due); }
             return Do(b);
+        }
+
+        /// <summary>How long it is till somebody the day has asleep or away is up (minutes; a whole day and more: never).</summary>
+        public double Up(Beat b)
+        {
+            if (b.Kind != Beat.Talk || b.Map == null || Post(b) is not { } post || !Registry.Npcs.TryGetValue(post.Def, out var def)) return 0;
+            var hour = G.Minutes / 60 % 24; var up = 0d;
+            while (up < 24 && Routine.Hidden(Routine.Now(post, def, hour + up))) up += 0.5;
+            return up * 60;
+        }
+        private static NpcPlacement Post(Beat b) => Registry.Maps[b.Map].Npcs?.Find(p => (p.Id ?? p.Def) == b.Id);
+
+        /// <summary>How long it is till the day brings what a deed waits for: somebody who comes, a word that is sent, at an hour of the
+        /// clock with the player in the place (minutes; nought: it is so already, or nothing of the kind is on its way). When that is
+        /// hangs on what the player did all day, so a story written down does not say it.</summary>
+        public double Due(Beat b)
+        {
+            if (b.Map == null || b.Map != Here.Map(G)) return 0;
+            var waits = b.Kind == Beat.Talk ? Post(b)?.If : b.Kind == Beat.Step ? Registry.Maps[b.Map].Triggers?.Find(t => t.Id == b.Id)?.If : null;
+            if (waits == null || Logic.Test(waits, G)) return 0;
+            var least = 0d;
+            foreach (var e in Registry.WorldEvents.Values)
+            {
+                if (e.At?.Hour is not { } hour || e.At.Day != null || G.World.Events.ContainsKey(e.Id) || e.At.Where != null && !Here.Is(G, e.At.Where) || e.ArmedIf != null && !Logic.Test(e.ArmedIf, G)) continue;
+                var g = StoryPlan.Copy(G); Logic.Apply(e.Effects, g);
+                if (!Logic.Test(waits, g)) continue;
+                var till = (hour * 60 - G.Minutes % 1440 + 1440) % 1440 + 1;
+                if (least == 0 || till < least) least = till;
+            }
+            return least;
+        }
+
+        /// <summary>What a deed upon a trigger that has fired before its time comes to: the words that were to be said there, with somebody who
+        /// stands there and has the same conversation (null: nobody does).</summary>
+        public Beat Instead(Beat b, Beat talk)
+        {
+            var p = Registry.Maps[b.Map].Npcs?.Find(p => Stands(p) && (p.Dialogue ?? (Registry.Npcs.TryGetValue(p.Def, out var d) ? d.Dialogue : null)) == talk.Tree);
+            return p == null ? null : new Beat { Kind = Beat.Talk, Map = b.Map, Id = p.Id ?? p.Def, Tree = talk.Tree, Minutes = -1, Said = talk.Said, Then = b.Then.Where(t => t != talk).ToList() };
         }
 
         /// <summary>Does one thing of a record again: false when it cannot be done as things stand.</summary>
@@ -335,11 +384,42 @@ namespace SecondFace.Tests
         /// <summary>Waits for the time of day a thing was done at, if it is another now (a night's work is a night's).</summary>
         public void Hour(Beat b) { if (Off(b) > 0) Wait(Off(b)); }
 
-        /// <summary>How long it is till then (minutes; nought when it is near enough that time now, or any time will do).</summary>
+        /// <summary>How long it is till then (minutes; nought when it is near enough that time now, or any time will do). Where the hour is
+        /// asked for by what is done there, near enough is as long as it answers the same.</summary>
         public double Off(Beat b)
         {
-            var off = (b.Minutes - G.Minutes % 1440 + 1440) % 1440;
-            return b.Minutes >= 0 && b.Kind is not (Beat.Wait or Beat.Go or Beat.Far) && off > 180 && off < 1260 ? off : 0;
+            if (b.Minutes < 0 || b.Kind is Beat.Wait or Beat.Go or Beat.Far) return 0;
+            var off = (b.Minutes - G.Minutes % 1440 + 1440) % 1440; var hours = Hours(b);
+            if (hours.Count == 0) return off > 180 && off < 1260 ? off : 0;
+            return hours.Any(h => Within(h, b.Minutes) != Within(h, G.Minutes % 1440)) ? off : 0;
+        }
+        private static bool Within((double From, double To) h, double minutes)
+        {
+            var at = minutes / 60;
+            return h.From <= h.To ? at >= h.From && at < h.To : at >= h.From || at < h.To;
+        }
+
+        /// <summary>The hours of the clock that decide what comes of a deed: those its trigger or its person waits for, those its
+        /// conversations begin otherwise at, and those of the answers it gives.</summary>
+        public static List<(double From, double To)> Hours(Beat b)
+        {
+            var hours = new List<(double, double)>();
+            void Of(JToken t)
+            {
+                if (t is not JObject o) return;
+                foreach (var h in o.DescendantsAndSelf().OfType<JObject>().Select(x => x["hour"]).OfType<JObject>()) hours.Add(((double)h["from"], (double)h["to"]));
+            }
+            if (b.Map != null && b.Kind == Beat.Talk) Of(Post(b)?.If);
+            if (b.Map != null && b.Kind == Beat.Step) Of(Registry.Maps[b.Map].Triggers?.Find(t => t.Id == b.Id)?.If);
+            foreach (var t in b.Then.Prepend(b))
+            {
+                if (t.Tree == null || !Registry.Dialogues.TryGetValue(t.Tree, out var tree)) continue;
+                foreach (var s in tree.Start) Of(s.If);
+                foreach (var n in tree.Nodes)
+                    for (var i = 0; i < n.Value.Options.Count; i++)
+                        if (t.Said.Contains(n.Value.Options[i].Id ?? $"{t.Tree}.{n.Key}.{i}")) Of(n.Value.Options[i].If);
+            }
+            return hours;
         }
 
         /// <summary>Whether somebody, or a thing, is here to be talked to.</summary>
