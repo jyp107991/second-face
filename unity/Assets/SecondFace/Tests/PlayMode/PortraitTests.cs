@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Linq;
 using NUnit.Framework;
+using SecondFace.Core.Combat;
 using SecondFace.Game;
 using SecondFace.Game.People;
 using UnityEngine;
@@ -45,7 +46,15 @@ namespace SecondFace.Tests
                 var head = anim.isHuman ? anim.GetBoneTransform(HumanBodyBones.Head) : null;
                 var root = p.transform.position.y;
                 Debug.Log($"PortraitTests: {p.Def?.Id ?? p.name}: head bone {(head != null ? head.position.y - root : -1):0.00} m, skull top {(top ?? root) - root:0.00} m, camera at {cam.transform.position.y - root:0.00} m, culling {anim.cullingMode}, visible {p.GetComponentsInChildren<Renderer>().Any(r => r.isVisible)}");
-                if (top != null)
+                // (the eyes in the picture's middle, however the head is held; the skull's top too where the head is up and no hand is over it)
+                var eyes = Portraits.BetweenTheEyes(p.gameObject);
+                if (eyes is { } e)
+                {
+                    var v = cam.WorldToViewportPoint(e);
+                    if (v.z <= 0 || v.x < 0.3f || v.x > 0.7f || v.y < 0.4f || v.y > 0.7f) bad.Add($"{p.Def?.Id ?? p.name}: the eyes at ({v.x:0.00}, {v.y:0.00}) of the portrait");
+                }
+                var plain = eyes is not { } y || top != null && Mathf.Abs(top.Value - 0.12f - y.y) < 0.03f;
+                if (top != null && plain)
                 {
                     var face = new Vector3(head != null ? head.position.x : p.transform.position.x, top.Value - 0.13f, head != null ? head.position.z : p.transform.position.z);
                     var v = cam.WorldToViewportPoint(face);
@@ -65,6 +74,103 @@ namespace SecondFace.Tests
             sheet.Apply();
             System.IO.File.WriteAllBytes(System.IO.Path.Combine(ScreenshotTests.OutDir(), "portraits_knock.png"), sheet.EncodeToPNG());
             Assert.That(bad, Is.Empty, "portraits that miss the face:\n" + string.Join("\n", bad));
+        }
+
+        /// <summary>A hand held over the brow, or a head bowed, does not lead the portrait off the face (the first hour's townspeople,
+        /// 2026-12-22: the ground over their heads).</summary>
+        [UnityTest, Timeout(600000)]
+        public IEnumerator AHandOverTheBrowOrABowedHeadKeepsTheFace()
+        {
+            Bootstrap boot = null;
+            yield return KnockTests.NewGame(b => boot = b);
+            yield return Wait(2f);
+            var p = boot.Walkabout.People.StandingPeople.First(x => x.GetComponentInChildren<Animator>() is { isHuman: true });
+            var a = p.GetComponentInChildren<Animator>();
+            var bones = new BonesHeld { A = a };
+            foreach (var pose in new[] { "hand", "bowed" })
+            {
+                bones.Pose = pose;
+                AfterPasses.Step += bones.Hold;
+                try
+                {
+                    // (the pose is held in the same step the portraits are drawn in, before them: this one asked after)
+                    yield return null;
+                    var rt = Portraits.Of(p.gameObject, "test " + pose);
+                    for (var i = 0; i < 5 && !Portraits.Ready(rt); i++) yield return null;
+                    Assert.That(Portraits.Ready(rt), Is.True);
+                    var v = Studio.Camera.WorldToViewportPoint(bones.Eyes);
+                    Debug.Log($"PortraitTests: {pose}: the eyes at ({v.x:0.00}, {v.y:0.00})");
+                    Assert.That(v.x, Is.InRange(0.3f, 0.7f), pose);
+                    Assert.That(v.y, Is.InRange(0.4f, 0.7f), pose);
+                }
+                finally { AfterPasses.Step -= bones.Hold; Portraits.Forget(p.gameObject); }
+            }
+        }
+
+        /// <summary>A portrait asked while its person holds a hand to the chin comes at once, and once more when the hand is down; and what
+        /// they carry to fight with is not in it (2026-12-23: a raider thinking, with a white pole behind her).</summary>
+        [UnityTest, Timeout(600000)]
+        public IEnumerator AHandAtTheChinIsWaitedOutAndTheWeaponIsLeftOut()
+        {
+            Bootstrap boot = null;
+            yield return KnockTests.NewGame(b => boot = b);
+            yield return Wait(2f);
+            var p = boot.Walkabout.People.StandingPeople.First(x => x.GetComponentInChildren<Animator>() is { isHuman: true });
+            var a = p.GetComponentInChildren<Animator>();
+            var bones = new BonesHeld { A = a, Pose = "chin" };
+            AfterPasses.Step += bones.Hold;
+            try
+            {
+                yield return null;
+                var rt = Portraits.Of(p.gameObject, "test chin");
+                for (var i = 0; i < 5 && !Portraits.Ready(rt); i++) yield return null;
+                Assert.That(Portraits.Ready(rt), Is.True, "at once, hand or no hand");
+                Assert.That(bones.Hand, Is.True, "the set-up: a hand at the face");
+                var first = Portraits.DrawnAt(rt);
+                for (var i = 0; i < 10; i++) yield return null;
+                Assert.That(Portraits.DrawnAt(rt), Is.EqualTo(first), "not again while the hand is there");
+                Assert.That(a.cullingMode, Is.EqualTo(AnimatorCullingMode.AlwaysAnimate), "their hand is watched, seen or not");
+                bones.Pose = null;
+                for (var i = 0; i < 30 && Portraits.DrawnAt(rt) == first; i++) yield return null;
+                Assert.That(Portraits.DrawnAt(rt), Is.GreaterThan(first), "again with the hand down");
+            }
+            finally { AfterPasses.Step -= bones.Hold; Portraits.Forget(p.gameObject); }
+
+            var f = SecondFace.Game.Fighting.Fighter.Ensure(a, boot.World.Combat, !SecondFace.Core.Npc.Routine.Male(p.Def.Look), p.transform, "test");
+            Assert.That(f, Is.Not.Null, "the set-up: someone who can fight");
+            f.Equip(new CombatMotion.Held("rifle_auto", 1, Arms.Rifle), true);
+            Assert.That(f.Weapon, Is.Not.Null, "the set-up: a weapon in hand");
+            Assert.That(p.GetComponentsInChildren<Renderer>().Any(r => r.transform.IsChildOf(f.Weapon)), Is.True, "the set-up: it is one of the body's own renderers");
+            var shown = Portraits.Shown(p.gameObject);
+            Assert.That(shown.Any(r => r.transform.IsChildOf(f.Weapon)), Is.False, "the weapon");
+            Assert.That(shown.Any(r => r is SkinnedMeshRenderer), Is.True, "and the person");
+        }
+
+        private sealed class BonesHeld
+        {
+            public Animator A; public string Pose; public Vector3 Eyes; public bool Hand;
+            public void Hold()
+            {
+                var head = A.GetBoneTransform(HumanBodyBones.Head);
+                if (Pose == null) return;
+                if (Pose == "chin")
+                {
+                    // the hand under the mouth
+                    var h = A.GetBoneTransform(HumanBodyBones.RightHand);
+                    var at = (Portraits.BetweenTheEyes(A.gameObject) ?? head.position) + A.transform.forward * 0.05f - Vector3.up * 0.12f;
+                    h.position = at;   // (the wrist itself put there: what is tested is the hand's place, not the arm)
+                    Hand = Portraits.HandAtTheFace(A.gameObject);
+                }
+                else if (Pose == "bowed") head.rotation = Quaternion.AngleAxis(45f, A.transform.right) * head.rotation;
+                else
+                {
+                    // the hand straight over the head: the upper arm and the forearm up
+                    Transform u = A.GetBoneTransform(HumanBodyBones.RightUpperArm), l = A.GetBoneTransform(HumanBodyBones.RightLowerArm), h = A.GetBoneTransform(HumanBodyBones.RightHand);
+                    u.rotation = Quaternion.FromToRotation(l.position - u.position, (Vector3.up * 2f + head.position - u.position).normalized) * u.rotation;
+                    l.rotation = Quaternion.FromToRotation(h.position - l.position, (head.position + Vector3.up * 0.4f - l.position).normalized) * l.rotation;
+                }
+                Eyes = Portraits.BetweenTheEyes(A.gameObject) ?? Eyes;
+            }
         }
 
         /// <summary>The top of the skull as drawn (the largest skinned mesh baked, within 25 cm of the head's line).</summary>
