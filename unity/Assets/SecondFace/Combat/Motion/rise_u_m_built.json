@@ -1,0 +1,396 @@
+{
+ "name": "rise_u_m_built",
+ "src": "ACCAD Male2_D13_CrouchToReady",
+ "loop": false,
+ "speed": 0.0,
+ "root": false,
+ "hip": 0.9082,
+ "fps": 30,
+ "frames": 82,
+ "src_fps": 30.0,
+ "sex": "m",
+ "sex_source": "ACCAD names its subjects by sex (Male2)",
+ "set": "m",
+ "licence": "ACCAD Open Motion Project (Ohio State University), CC BY 3.0",
+ "source": "https://accad.osu.edu/research/motion-lab/mocap-system-and-data (Male2_bvh.zip: Male2_D13_CrouchToReady.bvh)",
+ "state": "S17",
+ "gate": "crouch",
+ "kind": "up from the crouched hold into the bare hands' guard (a man; built on ACCAD Male2_D13, the holds' actor: its feet set on the hold's)",
+ "weapon": "any",
+ "two_hands": false,
+ "source_kind": "built",
+ "authoring": "built on capture ACCAD Male2_D13_CrouchToReady (feet set on crouch_hold_built's, each carried to the capture's landing in its first swing; feet planted; steps lifted, landing on the next stance)",
+ "evidence": [
+  "cal"
+ ],
+ "range": [
+  0.45,
+  3.2
+ ],
+ "facing": "mean",
+ "travel_m": [
+  0.089,
+  -0.058
+ ],
+ "root_note": "in place",
+ "closed": false,
+ "resolved": true,
+ "floor_shift_m": 0.0,
+ "mirrored": false,
+ "timing": {
+  "what": "down or up",
+  "lo": 0.3,
+  "hi": 3.6,
+  "src": "design 0.3-0.8 s; captured crouch-downs 2.6-3.6 s with settling (standard S16)",
+  "ref": "crouch"
+ },
+ "humanoid": {
+  "mapping": {
+   "Hips": "Hips",
+   "Spine": "Spine",
+   "Chest": "Chest",
+   "UpperChest": "UpperChest",
+   "Neck": "Neck",
+   "Head": "Head",
+   "LeftShoulder": "LeftShoulder",
+   "LeftUpperArm": "LeftUpperArm",
+   "LeftLowerArm": "LeftLowerArm",
+   "LeftHand": "LeftHand",
+   "LeftUpperLeg": "LeftUpperLeg",
+   "LeftLowerLeg": "LeftLowerLeg",
+   "LeftFoot": "LeftFoot",
+   "LeftToes": "LeftToes",
+   "RightShoulder": "RightShoulder",
+   "RightUpperArm": "RightUpperArm",
+   "RightLowerArm": "RightLowerArm",
+   "RightHand": "RightHand",
+   "RightUpperLeg": "RightUpperLeg",
+   "RightLowerLeg": "RightLowerLeg",
+   "RightFoot": "RightFoot",
+   "RightToes": "RightToes"
+  },
+  "inbetween": [],
+  "rule": "explicit: each Humanoid bone is the bone of its own name (LeftHand/RightHand are the hands); every other bone is in-between (the wrist twist bones, Neck2, the hip joints, 100STYLE's Chest3), held at its rest under convention D (docs/MOTION_ROOT_CAUSE.md \u00a77, motion v6.1)"
+ },
+ "replaces": [
+  "crouch_to_guard_accad"
+ ],
+ "stature_est_m": 1.366,
+ "root_basis": "take",
+ "chain": "cover_m",
+ "frame": {
+  "yaw_deg": 142.65,
+  "origin_m": [
+   0.0126,
+   -0.5908
+  ],
+  "ref": "crouch_hold_built",
+  "note": "chosen so its first key's feet lie on crouch_hold_built's first key's (chain cover_m), the rest by settle_in",
+  "front": {
+   "by": "fit",
+   "clip": "crouch_hold_built"
+  }
+ },
+ "settle_in": {
+  "from": "crouch_hold_built",
+  "Left": {
+   "stance_ends_s": 0.9,
+   "next_stance_s": 1.333
+  },
+  "Right": {
+   "stance_ends_s": 1.567,
+   "next_stance_s": 1.833
+  },
+  "max_move_cm": 7.03,
+  "max_turn_deg": 17.5
+ },
+ "plant_record": {
+  "stances": {
+   "Left": [
+    [
+     0,
+     28
+    ],
+    [
+     40,
+     60
+    ],
+    [
+     69,
+     81
+    ]
+   ],
+   "Right": [
+    [
+     0,
+     47
+    ],
+    [
+     56,
+     81
+    ]
+   ]
+  },
+  "held_keys": 135,
+  "max_shift_cm": 1.79,
+  "out_of_reach_keys": 0,
+  "foot_pitched_keys": 0,
+  "foot_pitched_max_deg": 0.0,
+  "pivots": {
+   "Left": {
+    "12-27": {
+     "u": 1.0,
+     "reach_cm": 1.79
+    },
+    "40-64": {
+     "u": 0.0,
+     "reach_cm": 1.38
+    },
+    "68-81": {
+     "u": 0.05,
+     "reach_cm": 0.26
+    }
+   },
+   "Right": {
+    "0-47": {
+     "u": 0.0,
+     "reach_cm": 1.22,
+     "rolloff_key": 26,
+     "rolloff_to": "heel"
+    },
+    "55-81": {
+     "u": 0.25,
+     "reach_cm": 0.79
+    }
+   }
+  },
+  "second_pass": {
+   "stances": {
+    "Left": [
+     [
+      0,
+      28
+     ],
+     [
+      40,
+      60
+     ],
+     [
+      69,
+      81
+     ]
+    ],
+    "Right": [
+     [
+      0,
+      47
+     ],
+     [
+      56,
+      81
+     ]
+    ]
+   },
+   "held_keys": 130,
+   "max_shift_cm": 0.0,
+   "out_of_reach_keys": 0,
+   "foot_pitched_keys": 0,
+   "foot_pitched_max_deg": 0.0,
+   "pivots": {
+    "Left": {
+     "12-27": {
+      "u": 1.0,
+      "reach_cm": 0.0,
+      "from_capture": true
+     },
+     "40-64": {
+      "u": 0.0,
+      "reach_cm": 0.0,
+      "from_capture": true
+     },
+     "68-81": {
+      "u": 0.05,
+      "reach_cm": 0.0,
+      "from_capture": true
+     }
+    },
+    "Right": {
+     "0-47": {
+      "u": 0.0,
+      "reach_cm": 0.0,
+      "rolloff_key": 26,
+      "rolloff_to": "heel",
+      "from_capture": true
+     },
+     "55-81": {
+      "u": 0.25,
+      "reach_cm": 0.0,
+      "from_capture": true
+     }
+    }
+   }
+  },
+  "third_pass": {
+   "stances": {
+    "Left": [
+     [
+      0,
+      28
+     ],
+     [
+      40,
+      60
+     ],
+     [
+      69,
+      81
+     ]
+    ],
+    "Right": [
+     [
+      0,
+      47
+     ],
+     [
+      56,
+      81
+     ]
+    ]
+   },
+   "held_keys": 130,
+   "max_shift_cm": 0.0,
+   "out_of_reach_keys": 0,
+   "foot_pitched_keys": 0,
+   "foot_pitched_max_deg": 0.0,
+   "pivots": {
+    "Left": {
+     "12-27": {
+      "u": 1.0,
+      "reach_cm": 0.0,
+      "from_capture": true
+     },
+     "40-64": {
+      "u": 0.0,
+      "reach_cm": 0.0,
+      "from_capture": true
+     },
+     "68-81": {
+      "u": 0.05,
+      "reach_cm": 0.0,
+      "from_capture": true
+     }
+    },
+    "Right": {
+     "0-47": {
+      "u": 0.0,
+      "reach_cm": 0.0,
+      "rolloff_key": 26,
+      "rolloff_to": "heel",
+      "from_capture": true
+     },
+     "55-81": {
+      "u": 0.25,
+      "reach_cm": 0.0,
+      "from_capture": true
+     }
+    }
+   }
+  }
+ },
+ "land_steps": {
+  "Left": {
+   "swings": [
+    {
+     "keys": [
+      28,
+      40
+     ],
+     "lift_m": 0.03,
+     "settled": 47
+    },
+    {
+     "keys": [
+      60,
+      69
+     ],
+     "lift_m": 0.05,
+     "to": {
+      "ankle": [
+       -0.1899,
+       0.1005
+      ],
+      "yaw_deg": -173.46,
+      "at": 78
+     }
+    }
+   ],
+   "held": [
+    0,
+    28
+   ],
+   "keys_changed": 80,
+   "miss_cm": 0.0,
+   "max_move_cm": 10.56
+  },
+  "Right": {
+   "swings": [
+    {
+     "keys": [
+      47,
+      56
+     ],
+     "lift_m": 0.05,
+     "to": {
+      "ankle": [
+       0.126,
+       0.0641
+      ],
+      "yaw_deg": -188.88,
+      "at": 78
+     }
+    }
+   ],
+   "held": null,
+   "keys_changed": 34,
+   "miss_cm": 0.0,
+   "max_move_cm": 26.89
+  }
+ },
+ "collar": {
+  "db": "accad",
+  "set": "m",
+  "R": [
+   -12.8,
+   -0.7
+  ],
+  "mirrored": false,
+  "flags": {
+   "L0": true,
+   "anchor": true,
+   "rhythm": true
+  },
+  "subject": "Male2",
+  "take": "Male2_A1_Stand.bvh",
+  "S": {
+   "Left": [
+    -29.469,
+    9.224
+   ],
+   "Right": [
+    -36.79,
+    10.175
+   ]
+  },
+  "offset": {
+   "Left": [
+    16.669,
+    -9.924
+   ],
+   "Right": [
+    23.99,
+    -10.875
+   ]
+  },
+  "anchor_applied": true
+ }
+}

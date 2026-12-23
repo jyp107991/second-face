@@ -195,10 +195,13 @@ namespace SecondFace.Core.Combat
             C("surrender_enter_slip_m_built", set: "m"), C("surrender_hold_slip_m_built", set: "m"),
             // combat set v4.4 (staging combat/v4_6, as v4.4 made it): up from each crouched hold on the hold's feet, her duck on her guard's take
             C("rise_m_built", y: RootY.Keep, set: "m"), C("rise_f_built", y: RootY.Keep, set: "f"), C("rise_long_m_built", y: RootY.Keep, set: "m"),
+            C("rise_pistol_m_built", y: RootY.Keep, set: "m"), C("rise_blade_m_built", y: RootY.Keep, set: "m"),   // (43)
+            C("rise_u_m_built", y: RootY.Keep, set: "m"), C("rise_long_u_m_built", y: RootY.Keep, set: "m"),   // TEMP getup (m3feet 2026-12-22, branch wip/pick-getup only): the bare hands' and the long rise under names of their own, so that today's two stay for the trees without them
             C("rise_long_f_built", y: RootY.Keep, set: "f"), C("duck_f_built", y: RootY.Keep, set: "f"),
             // combat set v4.5 (staging combat/v4_6, as v4.5 made it): the throws from a still stance to a still stance, resolved at the release
             // (resolve_at), and the break from the crouched hold into a run on the hold's feet (its travel applied in the take's frame)
             C("throw_full_m_cmu", set: "m", resolve: 73), C("throw_full_f_cmu", RootXZ.Apply, set: "f", resolve: 56),
+            C("throw_full_c_f_cmu", set: "f", resolve: 56),   // TEMP getup (m3feet 2026-12-22, branch wip/pick-getup only)
             C("cover_leave_m_built", y: RootY.Keep, set: "m"), C("cover_leave_f_built", RootXZ.Apply, y: RootY.Keep, set: "f"),
             // the re-stance steps (combat sets v4.3 and v4.4, gate "step"): captured from a still stance to the next, played
             // between two states whose stances differ past G13 (ChooseStep), the root by the min-residual rule (docs/COMBAT.md)
@@ -351,6 +354,8 @@ namespace SecondFace.Core.Combat
             S("cover_leave", "cover_leave_m_built", "cover_leave_f_built", then: ToIdle, cut: 0.3f, fade: 0.15f, gate: "crouch");
             // up from a crouched hold (combat set v4.4): the hold's own actor's rise on its feet, then the standing state
             S("cover_rise", "rise_m_built", "rise_f_built", then: ToIdle, cut: 0.97f, fade: 0.15f, gate: "crouch");
+            S("cover_rise_pistol", "rise_pistol_m_built", "rise_f_built", then: ToIdle, cut: 0.97f, fade: 0.15f, gate: "crouch");   // (43)
+            S("cover_rise_blade", "rise_blade_m_built", "rise_f_built", then: ToIdle, cut: 0.97f, fade: 0.15f, gate: "crouch");
             S("cover_rise_long", "rise_long_m_built", "rise_long_f_built", then: ToIdle, cut: 0.97f, fade: 0.15f, hands: HandsIk.Hold, gate: "crouch");
             // heavy hits (with the procedural directional hit on every hit): shoved from behind; from the front a woman's
             // captured stagger, a man's hand-keyed stopgaps (no man's stagger is captured)
@@ -421,7 +426,8 @@ namespace SecondFace.Core.Combat
         /// <summary>The crouch held behind cover (two hands on a long gun or a two-handed club).</summary>
         public static string Cover(Arms a) => a == Arms.Rifle || a == Arms.Club2 ? "cover_hold_long" : "cover_hold";
         /// <summary>Up out of the crouched hold (combat set v4.4): the hold's own actor's rise, then the standing state.</summary>
-        public static string StandUp(Arms a) => a == Arms.Rifle || a == Arms.Club2 ? "cover_rise_long" : "cover_rise";
+        public static bool RiseA;   // TEMP getup (m3feet 2026-12-22, branch wip/pick-getup only): 43 on or off
+        public static string StandUp(Arms a) => a == Arms.Rifle || a == Arms.Club2 ? "cover_rise_long" : !RiseA ? "cover_rise" : a == Arms.Pistol ? "cover_rise_pistol" : a == Arms.Melee ? "cover_rise_blade" : "cover_rise";
 
         /// <summary>The aim hold (null: a melee weapon or fists: the guard is the aim).</summary>
         public static string Aim(Arms a) => a == Arms.Rifle ? "rifle_aim" : a == Arms.Pistol ? "pistol_aim" : null;

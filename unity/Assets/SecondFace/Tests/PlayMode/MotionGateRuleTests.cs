@@ -271,5 +271,35 @@ namespace SecondFace.Tests
             Assert.IsTrue(float.IsNaN(HumanMotionGateTests.AimDelta(15f, 15f)));
             Assert.IsTrue(float.IsNaN(HumanMotionGateTests.AimFlexAt(30f, 1f, 20f)));
         }
+
+        // ---------------------------------------------------------------- a guard after a throw (the coordinator's ruling, 2026-12-22)
+
+        /// <summary>The arms' limits, read from held guards, wait for the crossfade's end in a guard after a throw; nothing else there
+        /// waits, and no other state's reading changes.</summary>
+        [Test]
+        public void AThrownGuardsArmsCountOnceItsCrossfadeIsOver()
+        {
+            foreach (var arms in new[] { "melee", "unarmed" })
+            {
+                var st = $"combat:guard:{arms}_thrown";
+                foreach (var m in new[] { "A1", "A2" }) { Assert.IsFalse(MotionProbe.Counts(st, m, true, false), m + " in the crossfade"); Assert.IsTrue(MotionProbe.Counts(st, m, true, true), m + " after it"); }
+                foreach (var m in new[] { "K1", "Kb", "H1", "F1", "F2", "F3w", "F4", "C1", "A1.first", "A2.first", "GH" }) Assert.IsTrue(MotionProbe.Counts(st, m, true, false), m + ": from the first frame");
+                Assert.That(HumanMotionGateTests.LimitsFor(st).Select(l => l.M), Is.EqualTo(HumanMotionGateTests.LimitsFor($"combat:guard:{arms}").Select(l => l.M).Append("GH")), "the guard's own limits, and the hold's");
+            }
+            foreach (var st in new[] { "combat:guard:melee", "combat:guard:unarmed", "combat:ready:rifle", "combat:ready:rifle_thrown", "combat:crouch:melee", "combat:throw:rifle", "combat:strike:melee", "stand" })
+                foreach (var m in new[] { "A1", "A2", "K1", "F4" })
+                    foreach (var held in new[] { false, true })
+                        Assert.That(MotionProbe.Counts(st, m, held, false), Is.EqualTo(MotionProbe.Counts(st, m, held)), $"{st} {m}: as before");
+        }
+
+        /// <summary>A guard held later than the longest real raise fails on its own line.</summary>
+        [Test]
+        public void AThrownGuardHeldTooLateFails()
+        {
+            Pass("combat:guard:melee_thrown", "GH", new List<float> { 0.23f }, "the arms up as the crossfade ends");
+            Pass("combat:guard:melee_thrown", "GH", new List<float> { 0.8f }, "as slow as the slowest real raise");
+            Fail("combat:guard:melee_thrown", "GH", new List<float> { 0.85f }, "slower than any real raise found");
+            Assert.IsTrue(HumanMotionGateTests.GuardArmsIn(60f, 130f)); Assert.IsFalse(HumanMotionGateTests.GuardArmsIn(20f, 47f), "the arms hanging"); Assert.IsFalse(HumanMotionGateTests.GuardArmsIn(125f, 130f), "an arm past the cap");
+        }
     }
 }
