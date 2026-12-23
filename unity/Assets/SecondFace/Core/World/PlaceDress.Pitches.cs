@@ -251,7 +251,7 @@ namespace SecondFace.Core.World
         /// few: things in life lie where something is done with them. (Not what grows or blows about, nor a post.)</summary>
         public List<DressKit.Thing> Lone(float gap = 0.6f)
         {
-            bool Counts(DressKit.Thing t) => !t.Kind.StartsWith("m_", StringComparison.Ordinal) && !t.Kind.StartsWith("window", StringComparison.Ordinal) && !t.Kind.StartsWith("span_", StringComparison.Ordinal);
+            bool Counts(DressKit.Thing t) => !t.Kind.StartsWith("m_", StringComparison.Ordinal) && !t.Kind.StartsWith("window", StringComparison.Ordinal) && !t.Kind.StartsWith("span_", StringComparison.Ordinal) && !t.Kind.StartsWith("hung_", StringComparison.Ordinal);
             bool Loner(DressKit.Thing t) => Counts(t) && t.Kind is not ("weeds" or "weeds_line" or "shrub" or "litter" or "gravel" or "bottles" or "bricks" or "bulbs" or "awning" or "post" or "kerb" or "kerb_worn" or "edge_broken" or "lantern" or "glow" or "beacon" or "shaft" or "partition" or "curtain" or "trough") && !t.Kind.Contains("lamp") && !t.Kind.Contains("pole") && !t.Kind.Contains("sign") && !DressKit.Hearts.Contains(t.Kind);
             var stands = Away(k => _walk.What(k) >= PlaceReach.Low); var all = Things.Where(Counts).ToList(); var lone = new List<DressKit.Thing>();
             float Half(DressKit.Thing t) { var f = FitOf(t.Kind, t.Seed); return (f.X1 - f.X0 + f.Z1 - f.Z0) / 4; }

@@ -12,7 +12,7 @@ namespace SecondFace.Core.World
             "mat", "washing", "washing_wall", "signboard", "a_sign", "jersey", "barrier", "cone", "bags", "litter", "weeds", "weeds_line", "shrub", "sandbags", "handcart", "brazier", "lantern", "bulbs", "neon_stand",
             "genset", "aircon", "pole_down", "door_lean", "furniture", "shelf", "locker", "fish_rack", "nets", "crab_pots", "boat", "logs", "chopping", "sleepers", "rails", "wheelset", "ore", "mine_tub",
             "solar", "dish", "desk", "monitors", "planters", "bed_garden", "vines", "stakes", "car_door", "parasol", "noodle", "racks", "bedding", "tools", "gravel", "pit_props", "trolley", "roof_down", "screen_down",
-            "pole_lamp", "tube_lamp", "window_adobe", "window_brick", "window_wood", "window_concrete", "window_scrap", "window_metal", "glow",
+            "pole_lamp", "tube_lamp", "window_adobe", "window_brick", "window_wood", "window_concrete", "window_scrap", "window_metal", "glow", "hung_lamp", "hung_light",
             "kerb", "kerb_worn", "edge_broken", "cook", "workbench", "bunk", "partition", "curtain", "rack_row", "post", "awning", "span_cable", "span_cloth", "span_flags", "span_lamps", "span_pipe",
             // (what lies on the ground alone: one mark each)
             "m_stain", "m_oil", "m_soot", "m_puddle", "m_cracks", "m_drift", "m_gravel", "m_stripes", "m_arrow", "m_number", "m_leaves", "m_splash", "m_track", "m_tread", "m_moss",
@@ -233,6 +233,8 @@ namespace SecondFace.Core.World
                         Tube(new[] { (0f, 0.5f, 0.02f), (0.1f, 0.02f, 0.2f), (0.4f, 0.02f, 0.25f), (0.75f, 0.02f, 0.1f) }, 0.012f, 3, Skin.Plain, Dark);
                         Lamp(0, -0.8f, 4.6f, tint, 1f); Under(0, 0, 0.5f, 0.5f, 0.4f); Solid(0, y / 2, 0, 0.2f, y, 0.2f, 0, true); break;
                     }
+                    case "hung_lamp": { var strip = _n == 6 || _n == 4 && Half(0.4); Hung(strip ? Pick(C(0xe8f2ff), C(0xfff2d8), C(0xe4ffec)) : Pick(Lights), 5.2f, strip); break; }
+                    case "hung_light": { var tint = Glows[_look / 4 % Glows.Length]; Hung(tint, 4.2f + _look % 4 * 0.6f, tint.B > tint.R * 0.95f); break; }
                     case "window_adobe": case "window_brick": case "window_wood": case "window_concrete": case "window_scrap": case "window_metal":
                     {
                         // a curtain in an opening of its wall (its foot at the room's floor), lit from behind when it is dark, and what falls out
@@ -1117,6 +1119,41 @@ namespace SecondFace.Core.World
                 Box(x, y + 0.02f, z, 0.13f, 0.04f, 0.13f, Skin.Steel, Dark); _life = 1.6f; Box(x, y + 0.13f, z, 0.09f, 0.17f, 0.09f, Skin.Plain, tint); _life = 0; Box(x, y + 0.24f, z, 0.14f, 0.05f, 0.14f, Skin.Steel, Dark, 0.4f);
                 if (!ground) Pole(x, y + 0.26f, z, x, y + 0.6f, z, 0.006f, Skin.Steel, Dark, 3);
                 Lamp(x, z, ground ? 3.2f : 4.2f, tint, 0.8f, ground ? 0.45f : 1.8f);
+            }
+
+            /// <summary>A light on its flex from a ceiling, over what people do there: a strip light on two chains where there is a mains, else what
+            /// somebody made one of (a cut jug, bottles, a caged work light, a storm lantern). What shines is seen from above: a shade of tin would
+            /// hide it. Nothing of it is lower than a tall man reaches.</summary>
+            private void Hung(Rgb tint, float reach, bool strip)
+            {
+                float top = 2.95f, y = R(2.12f, 2.3f), run = R(0.9f, 1.8f), to = R(0, 6.28f); var dark = Dark;
+                Tube(new[] { (0f, top, 0f), ((float)Math.Cos(to) * run * 0.5f, top - 0.05f, (float)Math.Sin(to) * run * 0.5f), ((float)Math.Cos(to) * run, top, (float)Math.Sin(to) * run) }, 0.012f, 3, Skin.Plain, dark);
+                if (strip)
+                {
+                    var l = R(1.1f, 1.5f); foreach (var s in new[] { -1, 1 }) Pole(s * l * 0.4f, y + 0.05f, 0, s * l * 0.4f, top, 0, 0.007f, Skin.Steel, Iron, 3);
+                    Box(0, y + 0.05f, 0, l, 0.05f, 0.09f, Skin.Paint, Pale); _life = 2.4f; foreach (var z in new[] { -0.085f, 0.085f }) Box(0, y + 0.03f, z, l * 0.94f, 0.045f, 0.045f, Skin.Plain, tint); _life = 0;
+                    Lamp(0, 0, reach * 1.05f, tint, 1f, y); return;
+                }
+                Pole(0, y + 0.2f, 0, 0, top, 0, 0.009f, Skin.Plain, dark, 3);
+                switch (_r.Int(0, 3))
+                {
+                    case 0:   // the upper half of a water jug, the light coming through it
+                        _life = 1.5f; Lathe(0, y, 0, new[] { (0.17f, 0f), (0.16f, 0.1f), (0.07f, 0.19f), (0.045f, 0.24f) }, 9, Skin.Plain, tint); _life = 0; Box(0, y + 0.25f, 0, 0.07f, 0.05f, 0.07f, Skin.Plain, dark); break;
+                    case 1:   // three bottles round a ring, a bulb in each
+                        for (var k = 0; k < 3; k++)
+                        {
+                            var a = k * 2.09f + to; float bx = (float)Math.Cos(a) * 0.13f, bz = (float)Math.Sin(a) * 0.13f, down = R(0f, 0.08f); _life = 1.7f; Cyl(bx, y - down, bz, 0.045f, 0.17f, 6, Skin.Plain, Half(0.7) ? tint : Shade(Pick(C(0xa0ffb0), C(0xffd080)), 0.9f)); _life = 0;
+                            Pole(bx, y + 0.17f - down, bz, 0, y + 0.3f, 0, 0.008f, Skin.Plain, dark, 3);
+                        }
+                        break;
+                    case 2:   // a work light in its cage
+                        _life = 2.2f; Lathe(0, y + 0.02f, 0, new[] { (0.03f, 0f), (0.06f, 0.05f), (0.06f, 0.13f), (0.03f, 0.18f) }, 7, Skin.Plain, tint); _life = 0; Box(0, y + 0.21f, 0, 0.1f, 0.06f, 0.1f, Skin.Paint, C(0xd0a030));
+                        for (var k = 0; k < 4; k++) { var a = k * 1.571f; float cx = (float)Math.Cos(a) * 0.09f, cz = (float)Math.Sin(a) * 0.09f; Pole(cx, y - 0.02f, cz, cx * 0.8f, y + 0.19f, cz * 0.8f, 0.006f, Skin.Steel, Iron, 3); }
+                        break;
+                    default:   // a storm lantern on a hook
+                        Box(0, y, 0, 0.15f, 0.04f, 0.15f, Skin.Steel, dark); _life = 1.8f; Box(0, y + 0.1f, 0, 0.11f, 0.16f, 0.11f, Skin.Plain, tint); _life = 0; Box(0, y + 0.2f, 0, 0.12f, 0.04f, 0.12f, Skin.Steel, dark, 0.5f); break;
+                }
+                Lamp(0, 0, reach, tint, 1f, y);
             }
 
             /// <summary>Bulbs on a wire between two poles.</summary>
