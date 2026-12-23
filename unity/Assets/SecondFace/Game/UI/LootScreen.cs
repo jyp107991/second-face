@@ -22,6 +22,8 @@ namespace SecondFace.Game.UI
         public string Seen;
         /// <summary>It closed with something taken from someone else's: the worth of what was taken, in Tolls.</summary>
         public Action<int> Stolen;
+        /// <summary>The same theft reckoned in another copy of the game (a save made while the page is open).</summary>
+        public Action<GameState, int> StolenIn;
     }
 
     /// <summary>
@@ -121,6 +123,12 @@ namespace SecondFace.Game.UI
             if (_m.Owner != null && Taken > 0) _m.Stolen?.Invoke(Taken);
             Taken = 0;
             _m.Done?.Invoke();
+        }
+
+        /// <summary>In a save's own copy of the game: as if the page had closed now.</summary>
+        public void Closed(GameState saved)
+        {
+            if (_m.Owner != null && Taken > 0) _m.StolenIn?.Invoke(saved, Taken);
         }
 
         /// <summary>Takes a stack from the container.</summary>

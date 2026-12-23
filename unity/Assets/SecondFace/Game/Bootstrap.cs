@@ -428,6 +428,12 @@ namespace SecondFace.Game
             var fighting = Walkabout.Combat != null && Walkabout.Combat.Active && _beforeFight != null;
             var g = fighting ? SaveManager.Parse(_beforeFight).State : Walkabout.Snapshot();
             if (fighting) { g.PlaytimeSec = Walkabout.Game.PlaytimeSec; title ??= Strings.Get("saves.before_fight"); }
+            else if (Walkabout.HalfDone)
+            {
+                // (put right in a copy: the page is still open, and the game goes on from where it is)
+                g = SaveManager.Parse(SaveManager.Serialise(new SaveFile { Version = Migrations.CurrentVersion, Meta = new SaveMeta(), State = g })).State;
+                Walkabout.PutRight(g);
+            }
             var (here, name) = Nearest();
             var meta = new SaveMeta
             {

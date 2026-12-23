@@ -211,6 +211,15 @@ namespace SecondFace.Core.World
             return true;
         }
 
+        /// <summary>The stakes go back to both: a game that will never be decided (saved while it was played, and a game taken up again
+        /// has no table open).</summary>
+        public static void GiveBack(GameState g, NpcDef npc, DustTerms terms)
+        {
+            if (terms.Prize != null || terms.Stake <= 0) return;
+            g.Pc.Inventory.Tolls += terms.Stake;
+            if (npc != null) PurseOf(g, npc).Tolls += terms.Stake;
+        }
+
         /// <summary>The game is decided: the pot to the winner (or the prize's effects), and the count of games and wins.
         /// Does nothing before a winner.</summary>
         public static void Settle(GameState g, NpcDef npc, DustGame s, DustTerms terms, ILogicHost host = null)
