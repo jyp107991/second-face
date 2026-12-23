@@ -653,16 +653,13 @@ namespace SecondFace.Game.Play
             // a chair is sat on from its front (-z at its yaw); anything else is used from the walker's side of it
             var front = thing.transform.rotation * Vector3.back;
             var spot = verb == "sit" ? at + front * 0.75f : at + (away.sqrMagnitude > 0.01f ? away.normalized : thing.transform.forward) * 1.0f;
-            if (Walker.GoTo(spot))
+            var there = Walker.GoTo(spot); var bound = Bound();
+            for (var t0 = Time.time; there && Walker != null && Walker.Goal != null && Time.time - t0 < 30f;)
             {
-                var t0 = Time.time; var goal = Walker.Goal;
-                while (Walker != null && Walker.Goal != null && Time.time - t0 < 30f)
-                {
-                    yield return null;
-                    if (mine != _errand || CalledOff(goal)) yield break;
-                }
+                yield return null;
+                if (mine != _errand || CalledOff(bound)) yield break;
             }
-            if (Walker == null || thing == null || era != _era || mine != _errand || CalledOff(null) || Talking) yield break;
+            if (Walker == null || thing == null || era != _era || mine != _errand || CalledOff(bound) || Talking) yield break;
             var off = at - Walker.transform.position;
             off.y = 0f;
             if (off.magnitude > Reach) { Said?.Invoke(Strings.Get("loot.cannot_reach")); yield break; }
@@ -1490,10 +1487,14 @@ namespace SecondFace.Game.Play
         /// <summary>The player's errand in hand (each has its number), and how many people are on their way to a word of the story's.</summary>
         private int _errand, _called;
 
-        /// <summary>The walker has been sent somewhere else than the errand's <paramref name="goal"/>, or is led by the stick: it is called off.</summary>
-        private bool CalledOff(Vector3? goal)
+        /// <summary>Where the walker is bound, in the world's own terms (the origin moves under a goal on a long way).</summary>
+        private Vector3? Bound() => Walker != null && Walker.Goal is { } g ? WorldOrigin.ToWorld(g) : null;
+
+        /// <summary>The walker has been sent somewhere else than where the errand sent them (<paramref name="bound"/>), or is led by the stick:
+        /// it is called off.</summary>
+        private bool CalledOff(Vector3? bound)
         {
-            if (Walker == null || !(Walker.Steering || Walker.Goal is { } now && goal is { } was && (now - was).sqrMagnitude > 0.04f)) return false;
+            if (Walker == null || !(Walker.Steering || Bound() is { } now && !(bound is { } was && (now - was).sqrMagnitude < 0.04f))) return false;
             _errand++;
             return true;
         }
@@ -1511,13 +1512,13 @@ namespace SecondFace.Game.Play
                 var from = Off();
                 var away = Walker.transform.position - person.position; away.y = 0f;
                 var spot = person.position + (away.sqrMagnitude > 0.01f ? away.normalized : person.forward) * stand;
-                var goal = Walker.GoTo(spot) ? Walker.Goal : null;
+                var goal = Walker.GoTo(spot) ? Walker.Goal : null; var bound = Bound();
                 while (Walker != null && person != null && era == _era && Walker.Goal != null && Time.time - t0 < most)
                 {
                     yield return null;
-                    if (!comes && (mine != _errand || CalledOff(goal))) yield break;
+                    if (!comes && (mine != _errand || CalledOff(bound))) yield break;
                 }
-                if (Walker == null || person == null || era != _era || !comes && (mine != _errand || CalledOff(goal))) yield break;
+                if (Walker == null || person == null || era != _era || !comes && (mine != _errand || CalledOff(bound))) yield break;
                 // there, or as near as the way goes
                 if (Off() <= near) yield break;
                 if (goal is { } g) { g -= Walker.transform.position; g.y = 0f; if (g.magnitude < 0.6f) yield break; }
@@ -1526,7 +1527,7 @@ namespace SecondFace.Game.Play
                 for (var t = Time.time; Time.time - t < 0.4f;)
                 {
                     yield return null;
-                    if (!comes && (mine != _errand || CalledOff(null))) yield break;
+                    if (!comes && (mine != _errand || CalledOff(bound))) yield break;
                 }
                 if (Walker == null || person == null || era != _era) yield break;
             }
