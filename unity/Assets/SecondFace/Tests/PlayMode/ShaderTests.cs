@@ -28,6 +28,25 @@ namespace SecondFace.Tests
             }
             Assert.That(errors, Is.Empty, string.Join("\n", errors));
         }
+
+        /// <summary>A shader the game asks for by its name is one a build carries: ours from a Resources folder, or one of those always
+        /// included. Any other is there in the editor and gone, or pink, on a phone (the spent cases, 2026-12-23).</summary>
+        [Test]
+        public void AShaderAskedForByNameShips()
+        {
+            var asked = new System.Text.RegularExpressions.Regex("Shader\\.Find\\(\"([^\"]+)\"\\)");
+            var amiss = new List<string>(); var seen = 0;
+            foreach (var file in System.IO.Directory.GetFiles("Assets/SecondFace/Game", "*.cs", System.IO.SearchOption.AllDirectories))
+                foreach (System.Text.RegularExpressions.Match m in asked.Matches(System.IO.File.ReadAllText(file)))
+                {
+                    seen++;
+                    var name = m.Groups[1].Value;
+                    if (name == "Sprites/Default") continue;   // (always included: ProjectSettings/GraphicsSettings.asset)
+                    var path = AssetDatabase.GetAssetPath(Shader.Find(name));
+                    if (!path.Contains("/Resources/")) amiss.Add($"{file}: {name} ({path})");
+                }
+            Assert.That(seen, Is.GreaterThan(3)); Assert.That(amiss, Is.Empty, string.Join("\n", amiss));
+        }
     }
 }
 #endif
