@@ -1,5 +1,6 @@
 // TEMP pick 11 (m2rifle, 2026-12-22; wip/pick-rifle11 only, never to land).
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
@@ -40,6 +41,30 @@ namespace SecondFace.EditorTools
             File.WriteAllText(Dir + "/build.txt", (ok ? "OK\n" : "FAILED\n") + log);
             Debug.Log("TEMP pick11, the editor's part: " + (ok ? "OK\n" : "FAILED\n") + log);
         }
+
+        // (names: this block has no Unity in it, so that it runs offline against the same table)
+        /// <summary>What leaves the fight's set in this composition, and nothing else may: the women's throw as main has it, whose state plays Hers here (amendment 4).</summary>
+        private static readonly string[] Leaves = { HersToday };
+        private static string Named(IEnumerable<string> names) => names.Any() ? string.Join(", ", names) : "none";
+
+        /// <summary>The rebuilt set against today's, by name and by the number of skeletons: exactly Leaves leaves it, and no state plays that; exactly the new clips come in, each on as many skeletons as the clip whose place it takes.</summary>
+        private static void SetClips((string Name, int Skeletons)[] today, (string Name, int Skeletons)[] now, StringBuilder log)
+        {
+            string[] Sorted(IEnumerable<string> n) => n.OrderBy(s => s, StringComparer.Ordinal).ToArray(); var had = today.Select(c => c.Name).ToArray(); var has = now.Select(c => c.Name).ToArray();
+            log.AppendLine($"the set: {had.Length} clips today, {has.Length} now");
+            foreach (var (n, which) in new[] { (had, "today's"), (has, "the rebuilt") }) { var twice = Sorted(n.GroupBy(x => x).Where(g => g.Count() > 1).Select(g => g.Key)); Need(twice.Length == 0, $"twice in {which} set: {Named(twice)}"); }
+            var gone = Sorted(had.Except(has)); log.AppendLine($"leave the set: {Named(gone)}; registered: {Named(Leaves)}");
+            Need(gone.SequenceEqual(Sorted(Leaves)), $"other clips leave the set than registered: not registered: {Named(gone.Except(Leaves))}; registered and still there: {Named(Leaves.Except(gone))}");
+            var played = CombatMotion.States.SelectMany(s => new[] { (s.Name, Clip: s.ClipFor(false)), (s.Name, Clip: s.ClipFor(true)) }).Distinct().ToArray();
+            Need(!played.Any(p => Leaves.Contains(p.Clip)), "a clip that leaves is still played: " + Named(played.Where(p => Leaves.Contains(p.Clip)).Select(p => p.Name + " plays " + p.Clip)));
+            Need(played.All(p => has.Contains(p.Clip)), "a state's clip has no facts: " + Named(played.Where(p => !has.Contains(p.Clip)).Select(p => p.Name + " plays " + p.Clip)));
+            var fresh = now.Where(c => !had.Contains(c.Name)).ToArray(); log.AppendLine("new facts: " + Named(fresh.Select(c => $"{c.Name} ({c.Skeletons} skeletons)")));
+            var due = Sorted(States.Select(s => s.Clip).Append(Hers).Where(n => !had.Contains(n)));
+            Need(Sorted(fresh.Select(c => c.Name)).SequenceEqual(due), $"the new facts are not the new clips': not expected: {Named(fresh.Select(c => c.Name).Except(due))}; missing: {Named(due.Except(fresh.Select(c => c.Name)))}");
+            int Should(string n) { var place = n == Hers ? HersToday : Common; Need(had.Contains(place), "not in today's set: " + place); return today.First(c => c.Name == place).Skeletons; }
+            var few = fresh.Where(c => c.Skeletons <= 0 || c.Skeletons != Should(c.Name)).ToArray(); Need(few.Length == 0, "not on every skeleton: " + Named(few.Select(c => $"{c.Name} on {c.Skeletons} of {Should(c.Name)}")));
+        }
+        // (names end)
 
         private static string Fbx(string n) => $"{CombatMotion.Folder}/{n}.fbx";
         private static string Sha(string p) { using var s = System.Security.Cryptography.SHA256.Create(); return string.Concat(s.ComputeHash(File.ReadAllBytes(p)).Select(b => b.ToString("x2"))); }
@@ -92,17 +117,14 @@ namespace SecondFace.EditorTools
             foreach (var (name, clip) in States.Append(("throw", Common)))
             {
                 var st = ctl.layers.First(l => l.name == CombatMotion.FullLayer).stateMachine.states.Select(s => s.state).FirstOrDefault(s => s.name == CombatMotion.State(name).AnimName(false));
-                Need(st != null && st.motion == CombatAnimatorBuild.Clip(clip), $"the controller's {name} does not play {clip}");
+                Need(st != null && st.motion == CombatAnimatorBuild.Clip(clip), $"the controller's {name} does not play {clip}: {(st == null ? "no such state" : st.motion != null ? st.motion.name : "no motion")}");
             }
             // 5. what the build changed beside them: the pools are the record's, so a clip outside it changes no other clip's facts
-            Need(today.Clips.All(c => set.Clips.Any(d => d.Name == c.Name)), "a clip of today's set is gone");
-            var fresh = set.Clips.Where(c => today.Clips.All(d => d.Name != c.Name)).ToArray(); log.AppendLine("new facts: " + string.Join(", ", fresh.Select(c => $"{c.Name} ({c.Turns.Length} skeletons, {N(c.Length)} s)")));
-            var due = States.Select(s => s.Clip).Append(Hers).Where(n => today.Clips.All(c => c.Name != n)).OrderBy(n => n, StringComparer.Ordinal).ToArray();
-            Need(fresh.Select(c => c.Name).OrderBy(n => n, StringComparer.Ordinal).SequenceEqual(due), "the new facts are not the new clips': " + string.Join(", ", due));
-            Need(fresh.All(c => c.Turns.Length > 0 && c.Turns.Length == today.Clips.First(d => d.Name == (c.Name == Hers ? HersToday : Common)).Turns.Length), "not on every skeleton");
+            SetClips(today.Clips.Select(c => (c.Name, c.Turns.Length)).ToArray(), set.Clips.Select(c => (c.Name, c.Turns.Length)).ToArray(), log);
+            log.AppendLine("the new facts' lengths: " + string.Join(", ", set.Clips.Where(c => today.Clips.All(d => d.Name != c.Name)).Select(c => $"{c.Name} {N(c.Length)} s")));
             static float Turned(Quaternion p, Quaternion q) { var d = Quaternion.Inverse(p) * q; return 2f * Mathf.Atan2(new Vector3(d.x, d.y, d.z).magnitude, Mathf.Abs(d.w)) * Mathf.Rad2Deg; }
             int changed = 0, real = 0;
-            foreach (var a in today.Clips)
+            foreach (var a in today.Clips.Where(c => !Leaves.Contains(c.Name)))
             {
                 var b = set.Clips.First(c => c.Name == a.Name); if (JsonUtility.ToJson(a) == JsonUtility.ToJson(b)) continue;
                 changed++; float yaw = 0f, turn = 0f, foot = 0f; var shape = a.Turns.Length != b.Turns.Length || !a.Turns.Select(t => t.Skeleton).SequenceEqual(b.Turns.Select(t => t.Skeleton));
