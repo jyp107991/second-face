@@ -672,7 +672,7 @@ namespace SecondFace.Tests
             rod.transform.localScale = new Vector3(0.1f, 0.85f, 0.1f); var body = rod.GetComponent<MeshRenderer>();
             // (its shadow alone, of the material the places' own shadows are thrown with: it stands in front of nothing)
             var shade = dressings.First(d => d.Shade != null); body.sharedMaterial = shade.Shade; body.shadowCastingMode = ShadowCastingMode.ShadowsOnly; rod.layer = shade.gameObject.layer;
-            var feet = walk.Walker.transform.position; const int across = 1600, high = 900;
+            var feet = walk.Walker.transform.position; const int across = 1600, high = 900; var gains = dressings.ToDictionary(d => d, d => d.Light != null ? d.Light.GetFloat("_Gain") : 0f);
             Color[] Pixels() => PixelsOf(cam, across, high);
             foreach (var time in new[] { "noon", "low", "moon" })
             {
@@ -680,11 +680,13 @@ namespace SecondFace.Tests
                 // (the hour its sun stands some ten degrees over the ground)
                 if (time == "low") for (var h = 15.0; h < 21.0; h += 0.05) { stage.Clock.SetHour(h); stage.Sky.Apply(); if (stage.Sky.Look.LightY < Mathf.Sin(11f * Mathf.Deg2Rad)) break; }
                 var light = new Vector3(stage.Sky.Look.LightX, stage.Sky.Look.LightY, stage.Sky.Look.LightZ); var away = new Vector3(-light.x, 0f, -light.z).normalized;
-                // open ground beside the player with nothing between it and the light
+                foreach (var d in dressings) if (d.Light != null) d.Light.SetFloat("_Gain", time == "moon" ? 0f : gains[d]);   // (by the moon alone)
+                // open ground between the player and the camera (nobody stands before it) with nothing between it and the light
+                var ahead = Quaternion.Euler(0f, 90f, 0f) * away;
                 Vector3? found = null;
                 for (var k = 0; k < 160 && found == null; k++)
                 {
-                    var r = 1.2f + k / 16 * 0.7f; var a = k * 2.399f; var p = feet + new Vector3(Mathf.Cos(a) * r, 0f, Mathf.Sin(a) * r);
+                    var r = 1.2f + k / 16 * 0.7f; var a = k * 2.399f; var p = feet + new Vector3(Mathf.Cos(a) * r, 0f, Mathf.Sin(a) * r); if (Vector3.Dot(p - feet, ahead) > -0.8f) continue;
                     bool Down(Vector3 q, out Vector3 on) { on = q; if (!Physics.Raycast(q + Vector3.up * 1.5f, Vector3.down, out var hit, 3f, ~0, QueryTriggerInteraction.Ignore)) return false; on = hit.point; return true; }
                     if (!Down(p, out var foot) || !Down(p + away * 0.3f, out var next) || !Down(p + away * 0.6f, out var last) || Mathf.Abs(next.y - foot.y) > 0.02f || Mathf.Abs(last.y - foot.y) > 0.03f) continue;
                     if (Physics.Raycast(foot + Vector3.up * 0.1f, light, 60f, ~0, QueryTriggerInteraction.Ignore) || Physics.Raycast(next + Vector3.up * 0.1f, light, 60f, ~0, QueryTriggerInteraction.Ignore) || Physics.CheckSphere(foot + Vector3.up * 0.9f, 0.4f, ~0, QueryTriggerInteraction.Ignore)) continue;
@@ -702,22 +704,50 @@ namespace SecondFace.Tests
                     // (the rod in the middle of the frame, and a frame gone by between each two pictures: what is switched is drawn a frame later)
                     cam.transform.position = found.Value + Vector3.up * 0.4f - cam.transform.rotation * Vector3.forward * distance; cam.aspect = (float)across / high;
                     yield return null; var without = Pixels(); body.enabled = true; yield return null; yield return null; var with = Pixels(); Shot(cam, $"rod_{name}_{time}", across, high);
-                    var begins = -1f; var share = 1f;
-                    for (var d = 0f; d < 0.6f && begins < 0f; d += 0.01f)
+                    // (its line is looked for a hand to either side and is where it is darkest: the ground's shadows once lay 8 cm beside what threw
+                    // them, looked up where the ground is pulled to and not where it lies, and a rod's shadow is only 10 cm wide)
+                    float Left(float d, float off)
                     {
                         var p = found.Value + away * (0.05f + d); if (Physics.Raycast(p + Vector3.up * 0.5f, Vector3.down, out var on, 1f, ~0, QueryTriggerInteraction.Ignore)) p = on.point;
-                        var at = cam.WorldToViewportPoint(p); int x = Mathf.RoundToInt(at.x * across), y = Mathf.RoundToInt(at.y * high);
-                        if (x < 0 || y < 0 || x >= across || y >= high) break;
-                        float lit = without[y * across + x].grayscale, dark = with[y * across + x].grayscale; if (lit < 0.004f) continue;
-                        share = Mathf.Min(share, dark / lit); if (dark / lit < 0.88f) begins = d;
+                        var at = cam.WorldToViewportPoint(p + ahead * off); int x = Mathf.RoundToInt(at.x * across), y = Mathf.RoundToInt(at.y * high);
+                        if (x < 1 || y < 0 || x >= across - 1 || y >= high) return 1f;
+                        float lit = 0f, dark = 0f; for (var i = -1; i <= 1; i++) { lit += without[y * across + x + i].grayscale; dark += with[y * across + x + i].grayscale; }
+                        return lit < 0.012f ? 1f : dark / lit;
                     }
+                    var line = 0f; var least = 9f;
+                    for (var o = -0.2f; o <= 0.2f; o += 0.01f) { var sum = 0f; for (var d = 0.1f; d < 0.55f; d += 0.05f) sum += Left(d, o); if (sum < least) { least = sum; line = o; } }
+                    var begins = -1f; var share = 1f;
+                    for (var d = 0f; d < 0.6f; d += 0.01f) { var left = Left(d, line); share = Mathf.Min(share, left); if (begins < 0f && left < 0.88f) begins = d; }
                     var reach = SunReach.Of(cam, 70f); var tan = Mathf.Tan(cam.fieldOfView * Mathf.Deg2Rad / 2f);
-                    Debug.Log($"PlacesPlayTests: shadows, {name}, {time} (the light {Mathf.Asin(light.y) * Mathf.Rad2Deg:0}° over the ground): reach {reach:0.0} m, a texel {ShadowReach.Texel(reach, tan, tan * cam.aspect) * 100:0.0} cm; the rod's begins {begins * 100:0} cm from its foot (at its darkest {share:0.00} of the light)");
+                    Debug.Log($"PlacesPlayTests: shadows, {name}, {time} (the light {Mathf.Asin(light.y) * Mathf.Rad2Deg:0}° over the ground): reach {reach:0.0} m, a texel {ShadowReach.Texel(reach, tan, tan * cam.aspect) * 100:0.0} cm; the rod's begins {begins * 100:0} cm from its foot (at its darkest {share:0.00} of the light; its line {line * 100:0} cm to the side)");
                     if (begins < 0f) wrong.Add($"{name}, {time}: the rod throws no shadow"); else if (begins > most) wrong.Add($"{name}, {time}: the shadow begins {begins * 100:0} cm from the foot");
+                    if (begins >= 0f && Mathf.Abs(line) > 0.06f) wrong.Add($"{name}, {time}: the shadow lies {line * 100:0} cm beside what throws it");
                 }
             }
+            foreach (var d in dressings) if (d.Light != null) d.Light.SetFloat("_Gain", gains[d]);
             Object.Destroy(rod); Object.Destroy(cam.gameObject);
             Assert.That(wrong, Is.Empty);
+        }
+
+        /// <summary>Something of a place's dressing (a cloth, a table, a stove: none of them has a collider) stands between a spot on the ground and
+        /// the camera.</summary>
+        private static bool Covered(PlaceDressing place, Vector3 spot, Vector3 way)
+        {
+            var o = place.transform.InverseTransformPoint(spot) + Vector3.up * 0.15f; var w = place.transform.InverseTransformDirection(way);
+            for (var k = 0; k < place.Things.Length / PlaceDress.ThingBytes; k++)
+            {
+                var t = PlaceDress.Unpack(place.Things, k); if ((t.X - o.x) * (t.X - o.x) + (t.Z - o.z) * (t.Z - o.z) > 64f || t.Kind.StartsWith("m_")) continue;
+                var m = new DressKit.Made(); DressKit.Make(t, m);
+                foreach (var (v, i) in new[] { (m.V, m.I), (m.CutV, m.CutI) })
+                    for (var n = 0; n < i.Count; n += 3)
+                    {
+                        Vector3 At(int q) => new(v[i[q]].X, v[i[q]].Y, v[i[q]].Z);
+                        Vector3 a = At(n), e = At(n + 1) - a, f = At(n + 2) - a, h = Vector3.Cross(w, f); var det = Vector3.Dot(e, h); if (Mathf.Abs(det) < 1e-9f) continue;
+                        var s = o - a; var u = Vector3.Dot(s, h) / det; if (u < 0f || u > 1f) continue;
+                        var q2 = Vector3.Cross(s, e); var r = Vector3.Dot(w, q2) / det; if (r >= 0f && u + r <= 1f && Vector3.Dot(f, q2) / det > 0f) return true;
+                    }
+            }
+            return false;
         }
 
         /// <summary>What a lamp, a fire or a sign shines on is lit by it at night: the ground a step from each is brighter with the lamps' light
@@ -751,7 +781,7 @@ namespace SecondFace.Tests
                 for (var k = 0; k < 16 && on == null; k++)
                 {
                     var a = k * 0.785f; var r = k < 8 ? 0.7f : 1.2f; if (!Physics.Raycast(new Vector3(at.x + Mathf.Cos(a) * r, at.y + 1f, at.z + Mathf.Sin(a) * r), Vector3.down, out var hit, 6f, ~0, QueryTriggerInteraction.Ignore) || hit.normal.y < 0.95f || at.y - hit.point.y is > 4f or < 0.15f) continue;   // (the ground under it, not the awning or the table it hangs over)
-                    if (!Physics.Raycast(hit.point - cam.transform.forward * 0.05f, -cam.transform.forward, 14f, ~0, QueryTriggerInteraction.Ignore)) on = hit.point;
+                    if (!Physics.Raycast(hit.point - cam.transform.forward * 0.05f, -cam.transform.forward, 14f, ~0, QueryTriggerInteraction.Ignore) && !Covered(d, hit.point, -cam.transform.forward)) on = hit.point;
                 }
                 if (on == null) continue;
                 tried++; cam.transform.position = on.Value - cam.transform.forward * 14f; yield return null;

@@ -17,7 +17,7 @@ namespace SecondFace.Core.World
             // (what lies on the ground alone: one mark each)
             "m_stain", "m_oil", "m_soot", "m_puddle", "m_cracks", "m_drift", "m_gravel", "m_stripes", "m_arrow", "m_number", "m_leaves", "m_splash", "m_track", "m_tread", "m_moss",
             // (in the place of the kits' own: DressKit.Props)
-            "tent", "cot", "porch_door", "porch_bench", "porch_store", "door_awning",
+            "tent", "cot", "blanket", "porch_door", "porch_bench", "porch_store", "door_awning",
             // (what a place gathers round: DressKit.Hearts)
             "bus", "water_tower", "long_table", "hoist", "basin", "car_wreck",
             // (worked ground, quays, the rich quarter: DressKit.Pitches)
@@ -41,6 +41,7 @@ namespace SecondFace.Core.World
                     case "fountain": Fountain(); break;
                     case "tent": Tent(); break;
                     case "cot": Cot(); break;
+                    case "blanket": Blanket(); break;
                     case "porch_door": Porch(0); break;
                     case "porch_bench": Porch(1); break;
                     case "porch_store": Porch(2); break;
@@ -1024,8 +1025,8 @@ namespace SecondFace.Core.World
             private void Nets()
             {
                 var tint = Pick(C(0x3f7f7a), C(0xb0602f), C(0x5a6a4a), C(0x3a5a86)); float r = R(0.6f, 0.9f);
-                Lump(0, 0, 0, r, 0.16f, r * 0.8f, R(0, 360), Skin.Burlap, Shade(tint, 0.7f), 9, 2, 0.14f);
-                Sheet(6, 5, (u, v) => { float x = (u - 0.5f) * 2.3f * r, z = (v - 0.5f) * 1.9f * r, q = x * x / (r * r) + z * z / (r * r * 0.7f); return (x, 0.03f + 0.36f * Math.Max(0, 1 - q * 0.8f) + 0.03f * (float)Math.Sin(u * 9 + v * 8), z); }, 2.3f * r, 1.9f * r, Skin.Net, (u, v) => tint);
+                Lump(0, 0, 0, r, 0.13f, r * 0.8f, R(0, 360), Skin.Burlap, Shade(tint, 0.7f), 9, 2, 0.14f);
+                Sheet(6, 5, (u, v) => { float x = (u - 0.5f) * 2.3f * r, z = (v - 0.5f) * 1.9f * r, q = x * x / (r * r) + z * z / (r * r * 0.7f); return (x, 0.03f + 0.28f * Math.Max(0, 1 - q * 0.8f) + 0.03f * (float)Math.Sin(u * 9 + v * 8), z); }, 2.3f * r, 1.9f * r, Skin.Net, (u, v) => tint);
                 for (var k = _r.Int(4, 8); k > 0; k--) Lump(R(-r, r), R(0.02f, 0.2f), R(-r, r) * 0.7f, 0.08f, 0.055f, 0.08f, 0, Skin.Plain, Pick(C(0xe07a2a), C(0xe8e2d0), C(0xd8b030)), 6, 3);
                 Under(0, 0, r * 2.1f, r * 1.7f); Solid(0, 0.16f, 0, r * 1.3f, 0.3f, r, 0, false);
             }

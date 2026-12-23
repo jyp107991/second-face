@@ -32,7 +32,7 @@ namespace SecondFace.Core.World
         }
 
         /// <summary>Those made here instead of from the kit's model, in its place and its size.</summary>
-        private static readonly HashSet<string> Remade = new() { "tent", "cot", "porch_door", "porch_bench", "porch_store", "door_awning" };
+        private static readonly HashSet<string> Remade = new() { "tent", "cot", "blanket", "porch_door", "porch_bench", "porch_store", "door_awning" };
         /// <summary>Those a place has all of one paint.</summary>
         private static readonly HashSet<string> Alike = new() { "lamp_post", "fence_post", "fence_wire", "locker", "pipe_straight", "railing" };
 
@@ -134,6 +134,28 @@ namespace SecondFace.Core.World
                 }, 1.05f, W * 1.35f, Skin.Burlap, (u, v) => (int)(u * 6.99f) is 1 or 5 ? c : b);
                 Lump(L / 2 - 0.24f, H + 0.05f, R(-0.04f, 0.04f), 0.14f, 0.07f, 0.24f, R(-8, 8), Skin.Canvas, C(0xc4b89c), 8, 3);
                 Under(0, 0, L, W, 0.6f); Solid(0, H * 0.55f, 0, L * 0.96f, H * 1.05f, W * 0.94f);
+            }
+
+            /// <summary>Somebody's bed on the ground, or a pitch to sit at, along x: a woven mat, a blanket on it in its bands, one corner thrown
+            /// back over itself, a roll for the head and what is kept beside it. (Low: it is ground to walk on.)</summary>
+            private void Blanket()
+            {
+                var mat = Pick(C(0xb09a6c), C(0xa08858), C(0x9a8a6a), C(0x8a7450)); var a = Cloth(); var b = Cloth(); var c = Shade(Cloth(), 0.85f); var p = R(0, 6); var back = Half() ? 1 : -1; var set = _r.Int(0, 3);
+                Push(0.03f, 0, 0, Turn.Yaw(R(-5, 5)));
+                Sheet(9, 3, (u, v) => ((u - 0.5f) * 1.86f, 0.016f + 0.005f * (float)Math.Sin(u * 13 + p), (v - 0.5f) * 0.98f), 1.86f, 0.98f, Skin.Burlap, (u, v) => Shade(mat, (int)(u * 8.99f) % 2 == 0 ? 1f : 0.86f));
+                // (bands as wide as the weave has corners: a border at each end and two bands, or a broad middle, or of one colour)
+                Rgb Band(float u) { var k = (int)(u * 12.01f); return k is 0 or 12 ? c : set == 0 ? k is 2 or 3 or 9 or 10 ? b : a : set == 1 ? k is 5 or 6 or 7 ? b : a : a; }
+                Sheet(12, 8, (u, v) =>
+                {
+                    float x = -0.86f + u * 1.42f + 0.05f * (float)Math.Sin(v * 5 + p), z = (v - 0.5f) * (1.02f + 0.05f * (float)Math.Sin(u * 7 + p));
+                    // the corner thrown back
+                    var over = Math.Max(0f, u - 0.62f + (back > 0 ? v : 1 - v) * 0.5f - 0.34f); var lift = 0f;
+                    if (over > 0) { x -= over * 2f * 1.0f; z -= back * over * 0.9f; lift = 0.035f + 0.03f * (float)Math.Sin(Math.Min(1f, over * 4f) * Math.PI); }
+                    return (x, 0.052f + 0.014f * (float)Math.Sin(u * 11 + v * 6 + p) + 0.012f * (float)Math.Sin(v * 9 - u * 4) + lift, z);
+                }, 1.42f, 1.02f, Skin.Canvas, (u, v) => Shade(Band(u), 0.94f + 0.08f * (float)Math.Sin(u * 11 + v * 6 + p)), null, true);
+                Lump(0.74f, 0.08f, R(-0.08f, 0.08f), 0.13f, 0.075f, 0.27f, R(-12, 12), Skin.Canvas, Shade(Cloth(), 1.05f), 8, 3);
+                Pop();
+                Under(0, 0, 1.9f, 1.05f, 0.45f);
             }
 
             /// <summary>Four metres of a hall's porch, its wall behind it (+z) and the street before (−z): a deck of boards level with the

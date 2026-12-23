@@ -881,25 +881,43 @@ namespace SecondFace.EditorTools
             if (room.Roof == "none") return;
             if (room.Roof == "flat")
             {
-                // inside the parapet: a slab, its top 0.35 m under the wall's, laid as patched panels (mud and repairs on
-                // adobe; concrete, painted slabs and tin patches elsewhere) so a roof does not read as one flat sheet
+                // inside the parapet: a slab, its top 0.35 m under the wall's, of mud on adobe, else of tarred felt or bare concrete with
+                // tarred seams; mended with what there was: sheets of tin, boards, mud, laid over each other by no rule. (It was laid in
+                // panels three metres across, one of them of flaked green plaster: a chessboard with a camouflage net on it.)
                 var top = h - (room.Rectangular ? 0.35f : 0.39f);   // (a hall's under those of the rooms cut out of it)
-                float ix0 = x0 + t * 0.45f, ix1 = x1 - t * 0.45f, iz0 = z0 + t * 0.45f, iz1 = z1 - t * 0.45f;
-                var patches = room.Wall == "adobe" ? new[] { "adobe", "adobe", "adobe", "scrub_soil", "adobe", "tin" } : new[] { "concrete", "concrete", "painted", "concrete", "tin", "concrete_wall" };
-                int nx = Mathf.Max(1, Mathf.RoundToInt((ix1 - ix0) / 3.2f)), nz = Mathf.Max(1, Mathf.RoundToInt((iz1 - iz0) / 3.2f));
-                for (var a = 0; a < nx; a++)
-                    for (var b = 0; b < nz; b++)
+                float ix0 = x0 + t * 0.45f, ix1 = x1 - t * 0.45f, iz0 = z0 + t * 0.45f, iz1 = z1 - t * 0.45f; var area = room.Width * room.Depth;
+                var mud = room.Wall == "adobe"; var felt = mud ? "adobe" : rng.Range(90, 0f, 1f) < 0.62f ? "asphalt" : "concrete";
+                var mends = mud ? new[] { "scrub_soil", "scrub_soil", "tin", "planks" } : felt == "concrete" ? new[] { "asphalt", "asphalt", "tin" } : new[] { "tin", "planks", "tin" };
+                if (ruin)
+                {
+                    // a ruin's roof has come down but for a corner or two
+                    int nx = Mathf.Max(1, Mathf.RoundToInt((ix1 - ix0) / 3.2f)), nz = Mathf.Max(1, Mathf.RoundToInt((iz1 - iz0) / 3.2f));
+                    for (var a = 0; a < nx; a++)
+                        for (var b = 0; b < nz; b++)
+                        {
+                            if (rng.Noise(a * 0.45f + 5f, b * 0.45f) < 0.62f) continue;
+                            float px0 = Mathf.Lerp(ix0, ix1, (float)a / nx), px1 = Mathf.Lerp(ix0, ix1, (float)(a + 1) / nx), pz0 = Mathf.Lerp(iz0, iz1, (float)b / nz), pz1 = Mathf.Lerp(iz0, iz1, (float)(b + 1) / nz);
+                            geo.Box(new Vector3((px0 + px1) / 2, top - 0.08f + rng.Range(200 + a * 17 + b, 0f, 0.025f), (pz0 + pz1) / 2), new Vector3(px1 - px0, 0.16f, pz1 - pz0), felt);
+                        }
+                }
+                else
+                {
+                    geo.Box(new Vector3((ix0 + ix1) / 2, top - 0.08f, (iz0 + iz1) / 2), new Vector3(ix1 - ix0, 0.16f, iz1 - iz0), felt);
+                    if (felt == "concrete")
+                        for (float s = 1.7f, n = 0; s < (room.Width >= room.Depth ? ix1 - ix0 : iz1 - iz0) - 0.4f; s += rng.Range(460 + (int)n++, 1.5f, 2.6f))
+                            geo.Box(room.Width >= room.Depth ? new Vector3(ix0 + s, top + 0.002f, (iz0 + iz1) / 2) : new Vector3((ix0 + ix1) / 2, top + 0.002f, iz0 + s),
+                                room.Width >= room.Depth ? new Vector3(0.11f, 0.014f, iz1 - iz0) : new Vector3(ix1 - ix0, 0.014f, 0.11f), "asphalt");
+                    var laid = Mathf.Clamp(Mathf.RoundToInt(area / 9f), 3, 16);
+                    for (var n = 0; n < laid; n++)
                     {
-                        float px0 = Mathf.Lerp(ix0, ix1, (float)a / nx), px1 = Mathf.Lerp(ix0, ix1, (float)(a + 1) / nx);
-                        float pz0 = Mathf.Lerp(iz0, iz1, (float)b / nz), pz1 = Mathf.Lerp(iz0, iz1, (float)(b + 1) / nz);
-                        // a ruin's roof has come down but for a corner or two
-                        if (ruin && rng.Noise(a * 0.45f + 5f, b * 0.45f) < 0.62f) continue;
-                        var k = rng.Int(100 + a * 17 + b, patches.Length);
-                        var lift = rng.Range(200 + a * 17 + b, 0f, 0.025f);
-                        geo.Box(new Vector3((px0 + px1) / 2, top - 0.08f + lift, (pz0 + pz1) / 2), new Vector3(px1 - px0, 0.16f, pz1 - pz0), patches[k]);
+                        var key = mends[rng.Int(400 + n, mends.Length)]; var thin = key is "tin" or "planks";
+                        float w = rng.Range(480 + n, 1f, thin ? 2.4f : 2.9f), d = rng.Range(500 + n, 0.7f, thin ? 1.1f : 2f), reach = Mathf.Max(w, d) / 2 + 0.12f;
+                        if (ix1 - ix0 < reach * 2 || iz1 - iz0 < reach * 2) continue;
+                        geo.Box(new Vector3(rng.Range(520 + n, ix0 + reach, ix1 - reach), top + 0.006f + n * 0.0035f, rng.Range(540 + n, iz0 + reach, iz1 - reach)), new Vector3(w, 0.022f, d), key,
+                            Quaternion.Euler(0, rng.Int(560 + n, 2) * 90f + rng.Range(580 + n, -7f, 7f), 0));
                     }
+                }
                 // what is kept on a flat roof: barrels, crates, a tank on a big roof, a generator, scrap
-                var area = room.Width * room.Depth;
                 var things = Mathf.Clamp(Mathf.RoundToInt(area / 35f), 1, 6);
                 var kinds = new[] { "barrel_rust.fbx", "crate_stack.fbx", "barrel_rust.fbx" };
                 for (var n = 0; n < things; n++)

@@ -43,8 +43,8 @@ Shader "SecondFace/Dress Marks"
                 float3 ws = TransformObjectToWorld(v.positionOS.xyz);
                 float3 toCam = _WorldSpaceCameraPos - ws;
                 float dist = length(toCam);
+                o.positionWS = ws;   // (as SecondFace/Ground: its shadows are looked up where it truly lies)
                 ws += toCam / max(dist, 1e-3) * (0.055 + 0.0055 * dist) * v.more.z;   // (over SecondFace/Ground, which is lifted as much less; indoors neither is)
-                o.positionWS = ws;
                 o.positionCS = TransformWorldToHClip(ws);
                 o.uv = v.uv;
                 o.tint = half4(SRGBToLinear(v.color.rgb), v.color.a);
@@ -63,7 +63,7 @@ Shader "SecondFace/Dress Marks"
                 input.positionCS = i.positionCS;
                 input.normalWS = half3(0, 1, 0);
                 input.viewDirectionWS = GetWorldSpaceNormalizeViewDir(i.positionWS);
-                input.shadowCoord = TransformWorldToShadowCoord(i.positionWS);
+                input.shadowCoord = TransformWorldToShadowCoord(i.positionWS + _MainLightPosition.xyz * (0.01 + 0.0012 * distance(_WorldSpaceCameraPos, i.positionWS)));
                 input.fogCoord = i.wetFog.y;
                 input.bakedGI = SampleSH(half3(0, 1, 0));
                 input.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(i.positionCS);

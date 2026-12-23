@@ -97,8 +97,8 @@ Shader "SecondFace/Ground"
                 float3 ws = TransformObjectToWorld(v.positionOS.xyz);
                 float3 toCam = _WorldSpaceCameraPos - ws;
                 float dist = length(toCam);
+                o.positionWS = ws;   // (where it truly lies: a shadow looked up at the pulled place lay a shoe's width away from the shoe)
                 ws += toCam / max(dist, 1e-3) * (0.04 + 0.004 * dist) * _Raise;   // (as SecondFace/Road: over the terrain's coarse mesh)
-                o.positionWS = ws;
                 o.positionCS = TransformWorldToHClip(ws);
                 VertexNormalInputs n = GetVertexNormalInputs(v.normalOS, v.tangentOS);
                 o.normalWS = n.normalWS;
@@ -187,7 +187,8 @@ Shader "SecondFace/Ground"
 
                 // wet: dark, and standing in the low places
                 half wet = saturate(i.fields.z * 1.4h - 0.4h * close.r);
-                half pool = smoothstep(0.55h, 0.75h, i.fields.z + (0.5h - close.r) * 0.5h + (0.5h - mask.b) * 0.2h);
+                // (in the lowest of them, with a shore of wet ground: it lay over half of a damp street, cut out like a camouflage net)
+                half pool = smoothstep(0.60h, 0.84h, i.fields.z * 0.94h + (0.5h - close.r) * 0.5h + (0.5h - mask.b) * 0.2h);
                 albedo *= 1.0h - 0.45h * max(wet, pool);
                 nTS = normalize(lerp(nTS, half3(0, 0, 1), pool * 0.92h));
 
@@ -199,7 +200,8 @@ Shader "SecondFace/Ground"
                 input.positionCS = i.positionCS;
                 input.normalWS = normalWS;
                 input.viewDirectionWS = GetWorldSpaceNormalizeViewDir(i.positionWS);
-                input.shadowCoord = TransformWorldToShadowCoord(i.positionWS);
+                // (a little up the sun's own ray, which moves no shadow: the terrain under it casts too)
+                input.shadowCoord = TransformWorldToShadowCoord(i.positionWS + _MainLightPosition.xyz * (0.01 + 0.0012 * distance(_WorldSpaceCameraPos, i.positionWS)));
                 input.fogCoord = i.fog;
                 input.bakedGI = SampleSH(normalWS);
                 input.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(i.positionCS);
@@ -211,11 +213,12 @@ Shader "SecondFace/Ground"
                 surface.albedo = saturate(albedo);
                 surface.metallic = mask.r * (1.0h - covered);
                 surface.smoothness = lerp(mask.a * (1.0h - covered * 0.6h) + wear * 0.06h, 0.93h, max(pool, wet * 0.6h));
-                surface.occlusion = mask.g * (1.0h - 0.35h * i.fields.y) * (1.0h - 0.4h * dirt);
+                surface.occlusion = mask.g * (1.0h - 0.35h * i.fields.y) * (1.0h - 0.4h * dirt) * (1.0h - 0.4h * pool);
                 surface.normalTS = nTS;
                 surface.alpha = a;
 
                 half4 colour = UniversalFragmentPBR(input, surface);
+                colour.rgb = lerp(colour.rgb, min(colour.rgb, 0.75h), pool);   // (the sun in a puddle is bright, not a hole in the picture)
                 colour.rgb = MixFog(colour.rgb, i.fog);
                 return half4(colour.rgb, a);
             }

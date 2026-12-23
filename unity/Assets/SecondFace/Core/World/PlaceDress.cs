@@ -993,6 +993,8 @@ namespace SecondFace.Core.World
                 if (_plan.Items.Any(o => o != i && (o.X - i.X) * (o.X - i.X) + (o.Z - i.Z) * (o.Z - i.Z) < 3.2f) || Things.Any(o => !o.Kind.StartsWith("m_", StringComparison.Ordinal) && (o.X - i.X) * (o.X - i.X) + (o.Z - i.Z) * (o.Z - i.Z) < 4f)) continue;
                 // (its own floor: what is walked round of it, from its middle out)
                 _own.Clear(); var reach = 0.3f; Disc(i.X, i.Z, 1.9f, q => { if (_walk.What(q) is PlaceReach.Thing or PlaceReach.Low) { _own.Add(q); var (a, b) = _walk.Middle(q); reach = Math.Max(reach, (float)Math.Sqrt((a - i.X) * (a - i.X) + (b - i.Z) * (b - i.Z))); } });
+                // (what lies on the ground has nothing put down on it)
+                var lies = i.Kind == "blanket" ? 0.35f : 0f; if (lies > 0) reach = Math.Max(reach, 0.9f);
                 var turn = R(0, 360); var n = 0;
                 foreach (var word in words.Split(' '))
                 {
@@ -1002,7 +1004,7 @@ namespace SecondFace.Core.World
                     for (var tries = 0; tries < 14; tries++)
                     {
                         // (all on one side of it or the next: a thing has a front and a back)
-                        var a = turn + n * 52f + tries * 25f * (tries % 2 == 0 ? 1 : -1); var d = 0.25f + half + tries / 5 * 0.18f + Math.Min(reach, 0.35f + tries * 0.12f);
+                        var a = turn + n * 52f + tries * 25f * (tries % 2 == 0 ? 1 : -1); var d = 0.25f + half + tries / 5 * 0.18f + Math.Min(reach, 0.35f + lies + tries * 0.12f);
                         if (Put(kind, look, i.X + Px(a, 0, d), i.Z + Pz(a, 0, d), ruined ? R(0, 360) : kind is "stool" or "bench" ? a : i.Yaw + (_r.Chance(0.7) ? 0 : 90) + R(-9, 9), theme.Colours, Close)) break;
                     }
                     n++;
