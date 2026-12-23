@@ -119,7 +119,7 @@ namespace SecondFace.Game.World
             Inside = found;
             if (Inside != null)
             {
-                Shader.SetGlobalVector(CutMin, new Vector4(cut.min.x, cut.min.y, cut.min.z, 0));
+                Shader.SetGlobalVector(CutMin, new Vector4(cut.min.x, cut.min.y, cut.min.z, Inside.Underground ? 1 : 0));
                 Shader.SetGlobalVector(CutMax, new Vector4(cut.max.x, cut.max.y, cut.max.z, 1));
                 Shader.SetGlobalFloat(CutAt, Inside.WorldBounds.min.y + 0.5f + CutHeight);
                 _owner = this;

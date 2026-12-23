@@ -20,6 +20,8 @@ namespace SecondFace.Core.World
         private readonly bool _inside;
         /// <summary>Every floor lies whole on its own tiles (indoors, in a cell) and what runs out of one is laid over the next: neither goes under the other.</summary>
         public bool Whole;
+        /// <summary>A poured yard in open country breaks off before the map's edge, a slab here and a slab there (a town's street goes on).</summary>
+        public bool Frayed;
 
         /// <param name="wet">The tiles the look puts under water, and <paramref name="deck"/> those under boards (null: none).</param>
         /// <param name="loose">Which floors are loose ground on this map (<see cref="Loose"/>).</param>
@@ -112,10 +114,16 @@ namespace SecondFace.Core.World
         /// at a wall, a quay and where another paving begins.</summary>
         public float PavedAt(string floor, float x, float z)
         {
+            var left = 1f;
+            if (Frayed && floor is ("concrete" or "tiles"))   // (a road or a railway runs on into the country)
+            {
+                var edge = Math.Min(Math.Min(x + _p.Width / 2, _p.Width / 2 - x), Math.Min(z + _p.Depth / 2, _p.Depth / 2 - z));
+                if (edge < 4.2f) left = Smooth((edge - 0.1f - 2.2f * Noise(9, x / 2.9f, z / 2.9f) - 0.7f * Noise(10, x / 1.1f, z / 1.1f)) / 1.1f);
+            }
             var d = To(x, z, 1.3f, (i, j) => !In(i, j) || (!Shut(j * _p.Columns + i) && _loose(_floor[j * _p.Columns + i])));
-            if (d >= 1.3f) return 1f;
+            if (d >= 1.3f) return left;
             var n = Noise(6, x / 2.3f, z / 2.3f);
-            return d < 0.05f ? 0.15f + 0.6f * n : Math.Min(1f, 0.72f + 0.5f * n);
+            return Math.Min(left, d < 0.05f ? 0.15f + 0.6f * n : Math.Min(1f, 0.72f + 0.5f * n));
         }
 
         /// <summary>The dirt along a paving's joint with other ground, 0..1.</summary>

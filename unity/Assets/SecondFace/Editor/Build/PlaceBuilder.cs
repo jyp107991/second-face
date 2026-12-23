@@ -363,6 +363,7 @@ namespace SecondFace.EditorTools
                 if (region != null && region.Masses.Contains(k)) continue;
                 var mass = plan.Masses[k];
                 if (mass.Kind == "rock" && !below) { rocks.Add(mass); continue; }
+                if (!below) { Block(loose, plan, mass, rng.For(8000 + k), ruin); continue; }
                 var size = new Vector3(mass.X1 - mass.X0, mass.Height, mass.Z1 - mass.Z0);
                 var centre = new Vector3((mass.X0 + mass.X1) / 2, mass.Height / 2, (mass.Z0 + mass.Z1) / 2);
                 loose.Box(centre, size, WallMaterial(mass.Kind));
@@ -1026,6 +1027,55 @@ namespace SecondFace.EditorTools
                 }
         }
 
+        /// <summary>A thick wall. It stands on a foot and is ribbed every few metres as a poured wall is, a row of coping stones lies along
+        /// either edge of its top, some shifted and some gone, and between them the earth ninety years of wind have left there, with what has broken
+        /// off and a pipe run along it. (One smooth lid lay on it, two metres wide and as long as the wall.) Where another wall as high stands
+        /// against it, it goes on without a joint.</summary>
+        private static void Block(Geo geo, PlacePlan plan, PlacePlan.Mass m, Hasher rng, bool ruin)
+        {
+            var body = WallMaterial(m.Kind); var h = m.Height; float w = m.X1 - m.X0, d = m.Z1 - m.Z0; var alongX = w >= d; float length = alongX ? w : d, deep = alongX ? d : w;
+            var middle = new Vector3((m.X0 + m.X1) / 2, 0f, (m.Z0 + m.Z1) / 2);
+            Vector3 At(float along, float across, float y) => middle + (alongX ? new Vector3(along, y, across) : new Vector3(across, y, along));
+            Vector3 Of(float along, float across, float high) => alongX ? new Vector3(along, high, across) : new Vector3(across, high, along);
+            bool Joined(Vector3 p) => plan.Masses.Any(o => o != m && p.x > o.X0 && p.x < o.X1 && p.z > o.Z0 && p.z < o.Z1 && (o.Kind != "rock" && o.Height > h - 0.1f));
+            geo.Box(At(0, 0, h / 2), Of(length, deep, h), body);
+            var stone = m.Kind switch { "wood" => "planks", "scrap" or "metal" or "fence" => "rust", "adobe" => "adobe", _ => "concrete" };
+            var wide = Mathf.Min(0.42f, deep * 0.4f);
+            for (var side = -1; side <= 1; side += 2)
+            {
+                var n = side * 40 + 60;
+                for (var s = -length / 2; s < length / 2 - 0.2f; n++)
+                {
+                    var run = Mathf.Min(rng.Range(n, 1.1f, 2.1f), length / 2 - s); if (length / 2 - s - run < 0.5f) run = length / 2 - s;
+                    var at = s + run / 2; s += run;
+                    if (Joined(At(at, side * (deep / 2 + 0.4f), 0)) || rng.Range(n + 100, 0f, 1f) < (ruin ? 0.35f : 0.09f)) continue;
+                    var tall = rng.Range(n + 200, 0.1f, 0.15f);
+                    geo.Box(At(at, side * (deep / 2 + 0.06f - wide / 2 + rng.Range(n + 300, -0.03f, 0.02f)), h + tall / 2), Of(run - 0.025f, wide, tall), stone, Quaternion.Euler(0, rng.Range(n + 400, -1.1f, 1.1f), 0));
+                }
+                // its foot, and the ribs
+                if (Joined(At(0, side * (deep / 2 + 0.4f), 0))) continue;
+                geo.Box(At(0, side * (deep / 2 + 0.03f), 0.17f), Of(length, 0.07f, 0.34f), stone);
+                if (m.Kind is not ("concrete" or "brick" or "adobe") || length < 5f) continue;
+                var ribs = Mathf.RoundToInt(length / 3.6f);
+                for (var k = 1; k < ribs; k++) geo.Box(At((float)k / ribs * length - length / 2, side * (deep / 2 + 0.03f), h * 0.48f), Of(0.46f, 0.09f, h * 0.96f), body);
+            }
+            if (deep < 1.1f) return;
+            geo.Box(At(0, 0, h + 0.02f), Of(length - 0.05f, deep - wide * 2f + 0.16f, 0.07f), deep > 5f && stone == "concrete" ? "asphalt" : "scrub_soil");   // (so wide it carried a road)
+            var bits = Mathf.Min(40, Mathf.CeilToInt(length * deep / 2.6f));
+            for (var k = 0; k < bits; k++)
+            {
+                var size = rng.Range(700 + k, 0.12f, 0.42f);
+                geo.Box(At(rng.Range(1000 + k, -0.48f, 0.48f) * length, rng.Range(1100 + k, -0.5f, 0.5f) * (deep - wide * 2f), h + 0.05f + size * 0.12f), new Vector3(size, size * 0.4f, size * 0.7f), k % 4 == 3 ? "planks" : stone,
+                    Quaternion.Euler(rng.Range(1200 + k, -12f, 12f), rng.Range(1300 + k, 0f, 180f), rng.Range(1400 + k, -12f, 12f)));
+            }
+            if (m.Kind is "concrete" or "brick" && length > 6f)
+            {
+                var off = rng.Range(950, -0.18f, 0.18f) * deep;
+                geo.Box(At(length * 0.04f, off, h + 0.2f), Of(length * 0.92f, 0.1f, 0.1f), "rust");
+                for (var s = -length * 0.4f; s < length * 0.48f; s += 2.4f) geo.Box(At(s, off, h + 0.1f), Of(0.16f, 0.24f, 0.14f), stone);
+            }
+        }
+
         /// <summary>A low wall of concrete, brick or plate with its coping, open at its gates.</summary>
         private static void Parapet(Geo geo, PlacePlan.Fence f)
         {
@@ -1170,7 +1220,7 @@ namespace SecondFace.EditorTools
             bool Not(int k) => plan.RoomAt[k] >= 0 || plan.Void[k] || (region != null && (region.Wet[k] || region.Deck[k])) || Rails(k) != ballast;
             Mesh mesh;
             var fields = Fields(plan, dress, region == null ? 0f : region.Look.Damp, rng);
-            var edge = new GroundEdge(plan, region?.Wet, region?.Deck, f => GroundEdge.Loose(f, region == null)) { Whole = cell };
+            var edge = new GroundEdge(plan, region?.Wet, region?.Deck, f => GroundEdge.Loose(f, region == null)) { Whole = cell, Frayed = !cell };
             if (cell || !natural) mesh = TilePatch(plan, floor, Joined(fields, edge, floor, cell), Not);
             else mesh = Ground(plan, floor, edge, fields, region != null && floor == region.Base ? region.Look.Worn : 1f, region);
             if (mesh == null) return;

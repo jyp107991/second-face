@@ -34,7 +34,7 @@ namespace SecondFace.Tests
         private static (GroundEdge Edge, List<string> Loose) Edge(PlacePlan plan, CityKit.City city, RegionKit.Region country)
         {
             bool Loose(string f) => city != null ? GroundEdge.Loose(f, false, city.Style.Lawns) : GroundEdge.Loose(f, country == null);
-            var edge = new GroundEdge(plan, city != null ? city.Wet : country?.Wet, country?.Deck, Loose);
+            var edge = new GroundEdge(plan, city != null ? city.Wet : country?.Wet, country?.Deck, Loose) { Frayed = city == null };
             return (edge, Enumerable.Range(0, plan.Ground.Length).Where(k => !edge.Shut(k)).Select(edge.Floor).Distinct().Where(Loose).ToList());
         }
 
@@ -50,6 +50,12 @@ namespace SecondFace.Tests
                 {
                     for (var x = -w; x <= w; x += 1f) most = Math.Max(most, Math.Max(edge.LooseAt(f, x, -d), edge.LooseAt(f, x, d)));
                     for (var z = -d; z <= d; z += 1f) most = Math.Max(most, Math.Max(edge.LooseAt(f, -w, z), edge.LooseAt(f, w, z)));
+                }
+                // (nor a yard poured in open country, on a ruler's line)
+                if (city == null) foreach (var f in plan.Ground.Where(f => f is "concrete" or "tiles").Distinct())
+                {
+                    for (var x = -w; x <= w; x += 1f) most = Math.Max(most, Math.Max(edge.PavedAt(f, x, -d), edge.PavedAt(f, x, d)));
+                    for (var z = -d; z <= d; z += 1f) most = Math.Max(most, Math.Max(edge.PavedAt(f, -w, z), edge.PavedAt(f, w, z)));
                 }
                 if (most > 0.02f) wrong.Add($"{id}: {most:0.00}");
             }

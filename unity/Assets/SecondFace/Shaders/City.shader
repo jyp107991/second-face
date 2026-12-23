@@ -183,7 +183,8 @@ Shader "SecondFace/City"
                 half4 albedo = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv);
                 half3 tint = i.color.rgb;
                 // a wall's inside, seen where the cut opens it: a dark cap of the wall's own colour
-                if (!front) return half4(MixFog(albedo.rgb * tint * 0.22h, i.fog), 1);
+                // (under the ground, where _SF_CutMin.w is 1, that is all the rock and wall between the rooms, half the picture: all but black, so the rooms are what is seen)
+                if (!front) return half4(MixFog(_SF_CutMin.w > 0.5 ? min(albedo.rgb * tint * 0.05h, 0.02h) : albedo.rgb * tint * 0.22h, i.fog), 1);
                 half4 mask = SAMPLE_TEXTURE2D(_MaskMap, sampler_BaseMap, i.uv);
                 half3 nTS = UnpackNormal(SAMPLE_TEXTURE2D(_BumpMap, sampler_BaseMap, i.uv));
                 half3 bitangent = cross(i.normalWS, i.tangentWS.xyz) * i.tangentWS.w;
