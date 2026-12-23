@@ -381,6 +381,15 @@ namespace SecondFace.Tests
                 Assert.That(note.yMax, Is.LessThan(hud.Eye.worldBound.yMin + 1f), $"{width}: over the eye");
                 Save(_rt, $"ui_hud_place_{width}");
                 tip.Hide();
+                // a word said behind a page is there when the page closes, and goes when it has been read
+                var page = _ui.Open(new Page());
+                yield return null;
+                hud.Note("Behind the page.", 300);
+                yield return new WaitForSecondsRealtime(1f);
+                Assert.That(hud.NoteText, Is.EqualTo("Behind the page."), $"{width}: nobody has seen it yet");
+                page.Close();
+                yield return new WaitForSecondsRealtime(1.2f);
+                Assert.That(hud.NoteText, Is.Null, $"{width}: read");
                 var first = card.Showing;
                 // nothing counts while a page is up; read, it goes on by itself
                 for (var i = 0; i < 100; i++) card.Tick(1f, false);
@@ -645,6 +654,16 @@ namespace SecondFace.Tests
             Assert.That(nb.Selected, Is.EqualTo("c_stair"), "its page opens"); Assert.That(nb.Picked, Is.Empty);
             nb.Show("people");
             Assert.That(nb.Entries.Select(e => e.Title), Is.EqualTo(new[] { "Ash Corran", "Teller Vos" }));
+            // who the player is one of comes before who they have met: the rank held, what it gives, how the next is come by
+            Content();
+            SecondFace.Core.World.Factions.Enlist(g, Registry.Factions, "shale_militia", "deputy");
+            nb.Show("people");
+            for (var i = 0; i < 3; i++) yield return null;
+            Assert.That(nb.Entries.Count, Is.EqualTo(3)); Assert.That(nb.Entries[0].Id, Is.EqualTo("faction_shale_militia"));
+            nb.Select("faction_shale_militia");
+            for (var i = 0; i < 3; i++) yield return null;
+            Assert.That(nb.Detail.Query(className: "sf-notebook__item").ToList().Count, Is.EqualTo(3), "the two ranks held and the next");
+            Save(_rt, "ui_notebook_people");
             nb.Show("letters");
             Assert.That(nb.Entries.Count, Is.EqualTo(1));
             nb.Show("decisions");
@@ -668,14 +687,14 @@ namespace SecondFace.Tests
             var shale = layout.Places["shale"];
             var known = new HashSet<string> { "shale", "cistern9" };
             var stranger = layout.Places.Keys.First(id => !known.Contains(id));
-            string travelled = null;
+            string travelled = null, held = null;
             Vector2? marked = null;
             var player = new Vector2(shale.Centre[0] + 40f, shale.Centre[1] - 20f);
             var model = new MapModel
             {
                 Sheet = assets.WorldMap, Layout = layout, Known = known, Here = "shale", Player = player, Heading = 60f,
                 Plan = to => to == "cistern9" ? new Trip { Hours = 6, Legs = { new TripLeg { From = "shale", To = "cistern9", Mode = "foot", Hours = 6 } } } : null,
-                Travel = id => travelled = id, Marked = at => marked = at,
+                Travel = id => travelled = id, Marked = at => marked = at, Held = () => held,
             };
             _ui = Offscreen(1600, 720, out _rt);
             _ui.SafeAreaOverride = new Rect(0.05f, 0.04f, 0.95f, 0.96f);
@@ -712,6 +731,13 @@ namespace SecondFace.Tests
             Assert.That(map.CardTrip.text, Is.EqualTo("About 6 hours on foot"));
             Assert.That(map.TravelButton.resolvedStyle.display, Is.EqualTo(DisplayStyle.Flex), "a way there: travel is offered");
             Save(_rt, "ui_map_card");
+            held = Strings.Get("travel.not_yet");
+            map.Choose("cistern9");
+            yield return null; yield return null;
+            Assert.That(map.CardTrip.text, Does.Contain(held), "why not is said where the button was");
+            Assert.That(map.TravelButton.resolvedStyle.display, Is.EqualTo(DisplayStyle.None), "and nothing is offered that does nothing");
+            Save(_rt, "ui_map_held");
+            held = null;
             map.Choose("shale");
             yield return null;
             Assert.That(map.CardTrip.text, Is.EqualTo("You are here."));
@@ -802,7 +828,7 @@ namespace SecondFace.Tests
                 Down(from, a); yield return null;
                 for (var i = 1; i <= 4; i++) { Moved(from, a + new Vector2(12f * i, 6f * i)); yield return null; }
                 Up(from, a + new Vector2(48f, 24f)); yield return null; yield return null;
-                Assert.That(Vector2.Distance(map.Marker("cistern9").worldBound.center, was), Is.GreaterThan(15f), "the map moved with the finger");
+                Assert.That(Vector2.Distance(map.Marker("cistern9").worldBound.center, was), Is.GreaterThan(15f), $"the map moved with the finger, put down on {(from == view ? "bare paper" : "a place")}");
                 Assert.That(map.Chosen, Is.Null, "and nothing was opened by it");
                 var m = map.Marker("cistern9");
                 Down(m, m.worldBound.center); yield return null; Up(m, m.worldBound.center); yield return null; yield return null;
@@ -1177,6 +1203,18 @@ namespace SecondFace.Tests
             for (var i = 0; i < 3; i++) yield return null;
             Save(_rt, "ui_create_skills");
 
+            // the name still to be given is given on the last page: the page says it at once, and the button does not move from under the finger
+            screen.Creation.Sheet.Name = "";
+            screen.Show("begin");
+            for (var i = 0; i < 3; i++) yield return null;
+            Assert.That(screen.Creation.Ready, Is.False);
+            var stood = screen.Content.Q<Button>("begin").worldBound.position;
+            Assert.That(screen.Content.Q<Label>("who").text, Is.EqualTo(Strings.Get("create.unnamed")));
+            screen.Content.Q<TextField>("name").value = "Ash Corran";
+            for (var i = 0; i < 3; i++) yield return null;
+            Assert.That(screen.Content.Q<Label>("who").text, Does.StartWith("Ash Corran"));
+            Assert.That(screen.Content.Q<Button>("begin").enabledSelf, Is.True);
+            Assert.That(Vector2.Distance(screen.Content.Q<Button>("begin").worldBound.position, stood), Is.LessThan(1f), "the button stays");
             screen.Show("begin");
             Assert.That(screen.Creation.Ready, Is.True, string.Join(", ", screen.Creation.Missing()));
             Press(screen.Content.Q<Button>("begin"));

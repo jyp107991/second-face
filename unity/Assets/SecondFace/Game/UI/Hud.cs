@@ -38,6 +38,7 @@ namespace SecondFace.Game.UI
         private readonly Label _when, _quest, _line, _note;
         private readonly VisualElement _eyeFill;
         private IVisualElementScheduledItem _noteOff;
+        private float _noteLeft, _noteAt;
         private readonly VisualElement _actions, _column;
         private readonly List<Member> _members = new();
         private Action _notebook, _map, _pack, _camp, _sneak, _menu;
@@ -191,13 +192,25 @@ namespace SecondFace.Game.UI
         /// <summary>A line for a moment at the top (a quicksave made, a load failed).</summary>
         public void Note(string text) => Note(text, 2400);
 
-        /// <summary>A line at the top for as long as it takes to read.</summary>
+        /// <summary>A line at the top for as long as it takes to read. While a page or a conversation hides the HUD its time does not run:
+        /// what was said behind it is there when it closes (2026-12-23: a refusal given to the open map was over before anyone could see it).</summary>
         public void Note(string text, long ms)
         {
             _note.text = text;
             _note.style.display = DisplayStyle.Flex;
-            _noteOff?.Pause();
-            _noteOff = _note.schedule.Execute(() => _note.style.display = DisplayStyle.None).StartingIn(ms);
+            _noteLeft = ms / 1000f; _noteAt = Time.unscaledTime;
+            if (_noteOff == null) _noteOff = _note.schedule.Execute(CountNote).Every(100); else _noteOff.Resume();
+        }
+
+        private void CountNote()
+        {
+            var now = Time.unscaledTime; var since = Mathf.Min(now - _noteAt, 0.5f);
+            _noteAt = now;
+            for (var e = Root; e != null; e = e.parent) if (e.resolvedStyle.display == DisplayStyle.None) return;
+            _noteLeft -= since;
+            if (_noteLeft > 0f) return;
+            _note.style.display = DisplayStyle.None;
+            _noteOff.Pause();
         }
 
         /// <summary>The line shown now (null when none; tests read it).</summary>

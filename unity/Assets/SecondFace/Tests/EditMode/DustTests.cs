@@ -213,6 +213,21 @@ namespace SecondFace.Tests
         }
 
         [Test]
+        public void AGameLeftUndecidedGivesTheStakesBack()
+        {
+            var g = States.NewGame("shale", 0, 0);
+            var npc = Registry.Npcs.Values.First(n => (n.Tolls ?? 0) >= 20);
+            g.Pc.Inventory.Tolls = 30;
+            var theirs = Dust.Purse(g, npc);
+            var terms = new DustTerms { Stake = 10 };
+            Assert.That(Dust.Ante(g, npc, terms), Is.True);
+            Assert.That(g.Pc.Inventory.Tolls, Is.EqualTo(20));
+            Dust.GiveBack(g, npc, terms);
+            Assert.That(g.Pc.Inventory.Tolls, Is.EqualTo(30), "yours");
+            Assert.That(Dust.Purse(g, npc), Is.EqualTo(theirs), "and theirs");
+        }
+
+        [Test]
         public void EveryDustInTheContentReadsAsTermsWhosePrizesApply()
         {
             var found = new List<JObject>();

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using SecondFace.Core.Dialogue;
@@ -67,8 +68,23 @@ namespace SecondFace.Core.Content
             return JToken.Load(r);
         }
 
-        /// <summary>Install every registry the rules need from the loaded content.</summary>
+        /// <summary>Install every registry the rules need from the loaded content. None of them asks another while it is read, so they are
+        /// read side by side, the longest first (one after another they were five seconds of an emulated phone's start).</summary>
         public static void Load(ContentDb db)
+        {
+            Task.WaitAll(
+                Task.Run(() => Maps = Table<MapDef>(db, "maps")),
+                Task.Run(() => Npcs = Table<NpcDef>(db, "npcs")),
+                Task.Run(() => Quests = Table<QuestDef>(db, "quests")),
+                Task.Run(() => Dialogues = new Conversations(db.File("dialogues"))),
+                Task.Run(() => Ruins = Tree(db, "ruins").ToObject<RuinsDef>(Strict)),
+                Task.Run(() => Jobs = Tree(db, "jobs").ToObject<JobsDef>(Strict)),
+                Task.Run(() => Rest(db)));
+            foreach (var m in Ruins.Maps) Maps[m.Key] = m.Value;   // (a ruin is a place like any other)
+        }
+
+        /// <summary>The small ones, one after another.</summary>
+        private static void Rest(ContentDb db)
         {
             Traits = Table<TraitDef>(db, "traits");
             Perks = Table<PerkDef>(db, "perks");
@@ -81,22 +97,15 @@ namespace SecondFace.Core.Content
             Conclusions = Table<ConclusionDef>(db, "conclusions");
             WorldEvents = Table<WorldEventDef>(db, "world_events");
             Letters = Table<LetterDef>(db, "letters");
-            Dialogues = new Conversations(db.File("dialogues"));
-            Quests = Table<QuestDef>(db, "quests");
             WorldMap = Tree(db, "world_map").ToObject<WorldMap>(Lenient);
             Regions = Table<RegionDef>(db, "regions");
             RoadEncounters = Table<RoadEncounterDef>(db, "road_encounters");
-            Maps = Table<MapDef>(db, "maps");
-            Npcs = Table<NpcDef>(db, "npcs");
             Garments = Table<GarmentDef>(db, "garments");
             GarmentIds = new List<string>(Garments.Keys);   // (as they were read: the file's order)
             var outfits = Tree(db, "outfits");
             OutfitRoles = outfits["roles"].ToObject<Dictionary<string, RoleDef>>(Lenient);
             FactionLooks = outfits["factions"].ToObject<Dictionary<string, FactionLook>>(Lenient);
-            Jobs = Tree(db, "jobs").ToObject<JobsDef>(Strict);
             Sounds = Tree(db, "sounds").ToObject<Sound.SoundsDef>(Strict);
-            Ruins = Tree(db, "ruins").ToObject<RuinsDef>(Strict);
-            foreach (var m in Ruins.Maps) Maps[m.Key] = m.Value;   // (a ruin is a place like any other)
         }
     }
 }

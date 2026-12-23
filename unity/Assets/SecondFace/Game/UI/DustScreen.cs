@@ -184,6 +184,9 @@ namespace SecondFace.Game.UI
             // (left before the end: a game not decided pays nothing back; the stakes are in the pot)
         }
 
+        /// <summary>In a save's own copy of the game: as before the players sat down.</summary>
+        public void Undone(GameState saved) => Dust.GiveBack(saved, _m.Npc, _m.Terms);
+
         /// <summary>The table is left only once the game is decided.</summary>
         protected internal override bool Back() => _s == null || _s.Over;
 

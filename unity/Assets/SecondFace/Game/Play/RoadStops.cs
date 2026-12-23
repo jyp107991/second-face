@@ -112,13 +112,8 @@ namespace SecondFace.Game.Play
         {
             var w = Walkabout;
             if (Stop == null || w == null || w.Walker == null || w.Game == null || !w.Begun) return;
-            // (met once their word is open or the fight is on, or when nobody could come: put away on the way to it, the game had them met)
-            if (_meeting is { } by && by.Stop == Stop && (w.Conversation is { IsOpen: true } || w.Combat != null && w.Combat.Active || Time.time > by.Until))
-            {
-                Stop.Met = true;
-                if (Journey.Stopped(w.Game) != null) Journey.Keep(w.Game, Stop);
-                _meeting = null; _calm = 0f;
-            }
+            // (met once their word is open, Opened, or the fight is on, or when nobody could come: put away on the way to it, the game had them met)
+            if (_meeting is { } by && by.Stop == Stop && (w.Combat != null && w.Combat.Active || Time.time > by.Until)) Met();
             if (!w.Placed || w.Paused || w.Busy || w.Conversation is { IsOpen: true } || UIService.Instance is { Top: not null }) { _calm = 0f; return; }
             if (Place == null || w.Game.World.Trip == null) { Raise(w.Game); return; }
             var off = w.Walker.transform.position - Place.transform.position; off.y = 0f;
@@ -154,6 +149,20 @@ namespace SecondFace.Game.Play
                 Journey.Ask(Strings.Get("road.go_on", PlaceName(Stop.To), Hours(Journey.HoursLeft(w.Game, Registry.WorldMap, Stop))), Strings.Get("road.yes"), Strings.Get("road.no"));
                 w.OpenTree(Journey.Question, "");
             }
+        }
+
+        /// <summary>A talk has opened: when it is the stop's own, the meeting is had (told as it opens, not looked for: one shut again at once
+        /// was not seen, and the way on was offered 45 s later; anybody else's talk near a stop counted as the meeting).</summary>
+        public void Opened(string tree)
+        {
+            if (Stop != null && !Stop.Met && !Stop.Spotted && tree == Stop.Dialogue) Met();
+        }
+
+        private void Met()
+        {
+            Stop.Met = true;
+            if (Journey.Stopped(Walkabout.Game) != null) Journey.Keep(Walkabout.Game, Stop);
+            _meeting = null; _calm = 0f;
         }
 
         /// <summary>A place's name as the player knows it.</summary>

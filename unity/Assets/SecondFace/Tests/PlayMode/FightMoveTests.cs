@@ -2839,7 +2839,7 @@ namespace SecondFace.Tests
                         if (Left(m, m.At[i]) >= 0.5f || i >= end) continue;
                         var prof = Mathf.Min(Mathf.Sqrt(m.V0 * m.V0 + 2f * Walker.Acceleration * gone), Mathf.Sqrt(2f * Arrival.Deceleration * Left(m, m.At[i - 1])));
                         var allow = prof * m.Dt[i] + StepScatter;
-                        if (st > allow) { bad.Add($"{who}: a step of {st * 1000f:0.0} mm in its last half metre, past the stop's profile there ({prof:0.00} m/s x {m.Dt[i] * 1000f:0} ms = {allow * 1000f:0.0} mm)"); break; }
+                        if (st > allow) { bad.Add($"{who}: a step of {st * 1000f:0.0} mm in its last half metre, past the stop's profile there ({prof:0.00} m/s x {m.Dt[i] * 1000f:0} ms = {allow * 1000f:0.0} mm; {(st - allow) * 1e6f:0} thousandths of a mm over, at frame {i} of {end}, {Left(m, m.At[i]) * 1000f:0} mm left)"); break; }
                     }
                     // a rise only after the move's speed peak (ruled 2026-11-28): there it is the defect this was written for, speeding up
                     // again while it should brake. Before the peak a move is still getting up to speed, at the agent's acceleration, which the

@@ -29,6 +29,22 @@ namespace SecondFace.Tests
             Assert.That(errors, Is.Empty, string.Join("\n", errors));
         }
 
+        /// <summary>None of our shaders borrows a pass from the render pipeline's own: with the pass comes the whole shader and what that one
+        /// depends on, into the app and into memory (54 MB of the pipeline's ground, never drawn, 2026-12-23).</summary>
+        [Test]
+        public void NoPassIsBorrowedFromThePackage()
+        {
+            var borrowed = new System.Text.RegularExpressions.Regex("^\\s*UsePass\\s+\"([^\"]+)\"", System.Text.RegularExpressions.RegexOptions.Multiline);
+            var amiss = new List<string>(); var seen = 0;
+            foreach (var file in System.IO.Directory.GetFiles("Assets/SecondFace", "*.shader", System.IO.SearchOption.AllDirectories))
+                foreach (System.Text.RegularExpressions.Match m in borrowed.Matches(System.IO.File.ReadAllText(file)))
+                {
+                    seen++;
+                    if (m.Groups[1].Value.Contains("Universal Render Pipeline/")) amiss.Add($"{file}: {m.Groups[1].Value}");
+                }
+            Assert.That(seen, Is.GreaterThan(1)); Assert.That(amiss, Is.Empty, string.Join("\n", amiss));
+        }
+
         /// <summary>A shader the game asks for by its name is one a build carries: ours from a Resources folder, or one of those always
         /// included. Any other is there in the editor and gone, or pink, on a phone (the spent cases, 2026-12-23).</summary>
         [Test]
@@ -46,6 +62,19 @@ namespace SecondFace.Tests
                     if (!path.Contains("/Resources/")) amiss.Add($"{file}: {name} ({path})");
                 }
             Assert.That(seen, Is.GreaterThan(3)); Assert.That(amiss, Is.Empty, string.Join("\n", amiss));
+        }
+
+        /// <summary>What the engine itself draws our ground with ships too. It takes these three by name while the game runs (how the ground
+        /// slopes, where two pieces of it meet, and the copy of its heights), and a build carries them only when a scene holds ground: ours
+        /// is made while playing. Without them the sun lit no ground at all, on every phone (2026-12-23): black but for the sky's blue.</summary>
+        [Test]
+        public void WhatTheEngineDrawsTheGroundWithShips()
+        {
+            var list = new SerializedObject(UnityEngine.Rendering.GraphicsSettings.GetGraphicsSettings()).FindProperty("m_AlwaysIncludedShaders");
+            var names = new List<string>();
+            for (var i = 0; i < list.arraySize; i++) if (list.GetArrayElementAtIndex(i).objectReferenceValue is Shader s) names.Add(s.name);
+            foreach (var name in new[] { "Hidden/TerrainEngine/GenerateNormalmap", "Hidden/TerrainEngine/CrossBlendNeighbors", "Hidden/TerrainEngine/HeightBlitCopy" })
+                Assert.That(names, Does.Contain(name));
         }
     }
 }

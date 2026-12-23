@@ -53,6 +53,7 @@ namespace SecondFace.Game
 
         private void Awake()
         {
+            Step("the scene");   // (the clock begins as this is made: what the scene names is read in after it, before this)
             SecondFace.Game.People.AfterPasses.Step += AutosaveAtStep;
             Application.lowMemory += ShortOfMemory;
             RenderTier.Apply();   // the rendering tier by graphics API, before anything renders
@@ -428,6 +429,12 @@ namespace SecondFace.Game
             var fighting = Walkabout.Combat != null && Walkabout.Combat.Active && _beforeFight != null;
             var g = fighting ? SaveManager.Parse(_beforeFight).State : Walkabout.Snapshot();
             if (fighting) { g.PlaytimeSec = Walkabout.Game.PlaytimeSec; title ??= Strings.Get("saves.before_fight"); }
+            else if (Walkabout.HalfDone)
+            {
+                // (put right in a copy: the page is still open, and the game goes on from where it is)
+                g = SaveManager.Parse(SaveManager.Serialise(new SaveFile { Version = Migrations.CurrentVersion, Meta = new SaveMeta(), State = g })).State;
+                Walkabout.PutRight(g);
+            }
             var (here, name) = Nearest();
             var meta = new SaveMeta
             {
@@ -850,9 +857,18 @@ namespace SecondFace.Game
                 Heading = Mathf.Atan2(face.x, face.z) * Mathf.Rad2Deg,
                 Plan = to => Journey.Plan(g, Registry.WorldMap, layout, from, to, hour),
                 Travel = to => TravelTo(from, to),
+                Held = () => Held(from),
                 Mark = g.Mark is { Length: 2 } m ? new Vector2(m[0], m[1]) : null,
                 Marked = to => { Walkabout.Game.Mark = to is { } t ? new[] { t.x, t.y } : null; _hudNext = 0f; },
             }));
+        }
+
+        /// <summary>Why nobody sets out from here now (null: they can).</summary>
+        private string Held(string here)
+        {
+            if (Walkabout.Busy) return Strings.Get("travel.busy");
+            if (here == Play.Walkabout.StartPlace && !Walkabout.Snapshot().Flags.ContainsKey("kn_free_to_leave")) return Strings.Get("travel.not_yet");
+            return Walkabout.Laden ? Strings.Get("travel.laden") : null;
         }
 
         /// <summary>Sets out for a known place from the map (P7: the journey as a card while the world streams in, not a
@@ -863,13 +879,7 @@ namespace SecondFace.Game
             var layout = Stage?.World?.Layout;
             if (Walkabout == null || layout == null || to == null || to == here) return;
             var g = Walkabout.Snapshot();
-            if (Walkabout.Busy) return;
-            if (here == Play.Walkabout.StartPlace && !g.Flags.ContainsKey("kn_free_to_leave"))
-            {
-                _hud?.Note(Strings.Get("travel.not_yet"));
-                return;
-            }
-            if (Walkabout.Laden) { _hud?.Note(Strings.Get("travel.laden"), 4000); return; }
+            if (Held(here) is { } why) { _hud?.Note(why, 4000); return; }
             var trip = Journey.Plan(g, Registry.WorldMap, layout, here, to, Clock.HourOf(g.Minutes));
             if (trip == null) { _hud?.Note(Strings.Get("map.no_way")); return; }
             // (the road out of the opening's home is the story's; and a journey is broken off at most once)

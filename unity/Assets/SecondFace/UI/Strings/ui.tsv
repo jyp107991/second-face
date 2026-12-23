@@ -772,6 +772,7 @@ settings.combat_skip	Their turns
 settings.combat_skip_on	Skip the show
 settings.combat_skip_off	Show everything
 travel.not_yet	Not yet. Knock still needs you.
+travel.busy	Not now. Finish what you are in the middle of.
 travel.on_the_road	On the road to {0}
 road.made_out	Off the road you make out {0}, about {1} km away. You mark it on your map.
 road.next	Keep walking

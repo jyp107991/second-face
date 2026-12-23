@@ -267,6 +267,18 @@ namespace SecondFace.Game.Play
             return Game;
         }
 
+        /// <summary>A page is open in the middle of something a save must not keep half done: a game of Dust with the stakes in the pot,
+        /// somebody's things taken and the theft not yet reckoned (that is done as the page closes, and a game taken up again has no page
+        /// open: the stake was lost and the theft was free).</summary>
+        public bool HalfDone => (Table is DustScreen { IsOpen: true, Settled: false }) || (Loot is { IsOpen: true, Taken: > 0 });
+
+        /// <summary>What <see cref="HalfDone"/> says, put right in a save's own copy of the game.</summary>
+        public void PutRight(GameState saved)
+        {
+            if (Table is DustScreen { IsOpen: true, Settled: false } dust) dust.Undone(saved);
+            if (Loot is { IsOpen: true, Taken: > 0 }) Loot.Closed(saved);
+        }
+
         /// <summary>What the last game had queued is dropped as a game begins, loads or ends (2026-11-28): a talk to come, a fight to
         /// provoke, what a closing conversation asked for, a walk to someone or something; and the fight's session timers go back to
         /// their start (<see cref="Combat.Clear"/>). A load returns to the saved moment, not to the last timeline's. Each queued
@@ -1046,6 +1058,7 @@ namespace SecondFace.Game.Play
             }
             TimeFollows(panel);
             Conversation = ui.Open(panel);
+            if (Road != null) Road.Opened(tree);
             if (Telling) Closing.Page(panel);
             if (tree == OldPrint.Tree) StartCoroutine(OldPrint.Show(this, panel));
             return panel;
@@ -1297,9 +1310,10 @@ namespace SecondFace.Game.Play
                 if (Walker != null) seeing.RemoveAll(p => !Theft.Sees(Game.Pc.Sheet, Vector3.Distance(p.transform.position, Walker.transform.position)));
                 var witnesses = seeing.Select(p => p.Def != null ? p.Def.Id : p.Id).ToList();
                 if (seeing.Count > 0) model.Seen = string.Join(", ", seeing.Select(p => NameOf(p.Def != null ? p.Def.Id : p.Id)));
+                model.StolenIn = (g, worth) => Theft.Taken(g, map.Id, map.Name, owner, witnesses, worth);
                 model.Stolen = worth =>
                 {
-                    Theft.Taken(Game, map.Id, map.Name, owner, witnesses, worth);
+                    model.StolenIn(Game, worth);
                     if (seeing.Count > 0) Said?.Invoke(Strings.Get("loot.seen_taking", NameOf(witnesses[0])));
                 };
             }
@@ -1660,6 +1674,7 @@ namespace SecondFace.Game.Play
             TimeFollows(panel);
             Conversation = ui.Open(panel);
             _opened = (tree, Time.frameCount);
+            if (Road != null) Road.Opened(tree);
             return true;
         }
 
