@@ -2442,6 +2442,20 @@ namespace SecondFace.Game.Fighting
             if (r.On) hand.Reach_(r.Centre, r.Palm, r.W, r.Pole);
         }
 
+        // (the holds' weights as laid this frame: never ahead of the body)
+        private float _holdIn, _offIn;
+        /// <summary>How far the body is in a state that holds its weapon, on its way out of one that does not (the full layer's transition; 1 where there is none, and
+        /// between two states that both hold), and whether the off hand comes to the weapon with it (not from a blow: it is on the club already). A hold may not run
+        /// ahead of that: out of a throw she was a third in her guard when the hold had two thirds of its weight, and the arm went through a trunk still turned
+        /// from the throw.</summary>
+        private (float Into, bool OffToo) Entering(MotionState full)
+        {
+            if (full == null || full.Hands != HandsIk.Hold || _full < 0 || !_a.IsInTransition(_full)) return (1f, false);
+            var left = Names.TryGetValue(_a.GetCurrentAnimatorStateInfo(_full).shortNameHash, out var n) ? CombatMotion.State(n) : null;
+            if (left != null && left.Hands == HandsIk.Hold) return (1f, false);
+            return (Mathf.Clamp01(_a.GetAnimatorTransitionInfo(_full).normalizedTime), left == null || left.Hands != HandsIk.OffHand);
+        }
+
         /// <summary>(item 3a, ruled 2026-12-19) The holds' weights and today's targets (the ready hold, the pistol's, the rifle's aim, the
         /// off hand's), made at order 8 after the legs and the trunk's springs and handed to the clearance's batch (9), which solves
         /// the held arms against the body this frame draws (ArmClearance.HeldReq); Hands (30) reaches any it did not solve.</summary>
@@ -2464,15 +2478,17 @@ namespace SecondFace.Game.Fighting
             _fixW = Mathf.MoveTowards(_fixW, weapon && _haveAim && Held.Arms == Arms.Rifle && full != null && full.Gate == "aim" ? Smooth(_fullW) : 0f, step);
             var fists = full != null && (full.Gate == "guard" || full.Gate == "strike") && !weapon ? Smooth(_fullW) : 0f;
             _fistW = Mathf.MoveTowards(_fistW, fists, step);
+            var (into, offToo) = HoldInFade && HerClub ? Entering(full) : (1f, false);
+            _holdIn = Mathf.Min(_holdW, into); _offIn = offToo ? Mathf.Min(_offW, into) : _offW;   // TEMP clubhold (m4after 2026-12-23, branch wip/pick-clubhold only)
             for (var i = 0; i < _req.Length; i++) _req[i] = default;
             _offReqW = 0f; _offReqPole = null;
-            if (_holdW > 0f) ReadyHold(_holdW, full != null && full.Gate == "crouch");
+            if (_holdIn > 0f) ReadyHold(_holdIn, full != null && full.Gate == "crouch");
             if (_pistolW > 0f) PistolAim(_pistolW);
             if (_fixW > 0f) AimHold(_fixW);
-            if (_offW > 0f && _pistolW < 0.99f && _weapon != null && _w != null && _left != null)
+            if (_offIn > 0f && _pistolW < 0.99f && _weapon != null && _w != null && _left != null)
             {
-                _offReqW = _offW * (1f - _pistolW);
-                if (_holdW > 0.5f && _left.Ready) _offReqPole = _left.Upper.position + Vector3.down * 0.3f - RightAx * 0.12f;
+                _offReqW = _offIn * (1f - _pistolW);
+                if (_holdIn > 0.5f && _left.Ready) _offReqPole = _left.Upper.position + Vector3.down * 0.3f - RightAx * 0.12f;
             }
             if (_clear != null)
             {
@@ -2512,18 +2528,18 @@ namespace SecondFace.Game.Fighting
             if (_arcW > 0f) Arc(_arcW, full);
             if (!doneR) Apply(_right, 2);
             if (_fixW > 0f) AimFix(_fixW);
-            if (!doneL && _offReqW > 0f) OffHand(_offReqW, _holdW);
+            if (!doneL && _offReqW > 0f) OffHand(_offReqW, _holdIn);
             // the fingers round what they hold
             var grip = Mathf.Max(Smooth(_fullW), Smooth(_armsW));
             if (weapon) _right.Close(CombatMotion.MainGrip(Held.Model), grip);
             else if (_thrown != null) _right.Close(CombatMotion.HammerGrip, 1f);
-            if (_offW > 0f || _pistolW > 0f) _left.Close(CombatMotion.OffGrip(Held.Model), Mathf.Max(_offW, _pistolW));
+            if (_offIn > 0f || _pistolW > 0f) _left.Close(CombatMotion.OffGrip(Held.Model), Mathf.Max(_offIn, _pistolW));
             if (_fistW > 0f) { _right.Close(CombatMotion.Fist, _fistW); _left.Close(CombatMotion.Fist, _fistW); }
             // what the tests and the gate read: the main grip on the palm, the off hand on its grip
             if (weapon)
             {
                 MainError = (_weapon.transform.position - _right.CentreNow).magnitude;
-                if (_offW > 0.98f || _pistolW > 0.98f) OffError = (OffPoint() - _left.CentreNow).magnitude;
+                if (_offIn > 0.98f || _pistolW > 0.98f) OffError = (OffPoint() - _left.CentreNow).magnitude;
                 if (_aimHoldW > 0.98f && _w.HasButt) { var t = _weapon.transform; ButtError = (t.position + t.rotation * _w.Butt - Pocket()).magnitude; }
             }
         }
@@ -2604,6 +2620,9 @@ namespace SecondFace.Game.Fighting
         /// <summary>What the ready hold did this frame, for the pick's record (nothing in the game reads it): the hips' share, the hold asked, what the off arm's
         /// reach makes of it, the hold laid; the grip's places in the shoulders' frame, m.</summary>
         public static bool HoldRecord;
+        /// <summary>TEMP clubhold: the hold never ahead of the body on its way into the state.</summary>
+        public static bool HoldInFade;
+        public Vector3 HoldWeights => new(_holdW, _holdIn, _offIn);
         public int HoldAt { get; private set; } = -1;
         public float HoldHips { get; private set; }
         public CombatMotion.ReadyHold HoldAsked { get; private set; }

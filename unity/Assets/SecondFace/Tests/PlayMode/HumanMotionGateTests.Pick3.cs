@@ -33,7 +33,7 @@ namespace SecondFace.Tests
         private const int Pick3Min = 330 * 60 * 1000;
         private static string[] LinesOf(string tree) => tree switch
         {
-            "q0" or "tq0" => new[] { "throw_n", "floor" }, "q1" or "tq1" => new[] { "throw_n", "floor", "guard" },   // TEMP clubhold (m4after 2026-12-22, branch wip/pick-clubhold only)
+            "q0" or "tq0" => new[] { "throw_n", "floor" }, "q1" or "tq1" => new[] { "throw_n", "floor", "guard" }, "q2" or "tq2" => new[] { "throw_n", "floor", "guard", "fade" },   // TEMP clubhold (m4after 2026-12-22, branch wip/pick-clubhold only)
             _ => throw new ArgumentException(tree),
         };
 
@@ -230,7 +230,7 @@ namespace SecondFace.Tests
             var ci = A.IsInTransition(_layer) ? A.GetNextAnimatorClipInfo(_layer) : A.GetCurrentAnimatorClipInfo(_layer);   // TEMP clubhold (m4after 2026-12-22, branch wip/pick-clubhold only)
             Tree.Frame(Probe.Person, Probe.State, _f != null ? _f.Current : "", i.normalizedTime, A.IsInTransition(_layer), A, ci.Length > 0 && ci[0].clip != null ? ci[0].clip.length : 0f, i.speed * i.speedMultiplier);
             Tree.Gun(Probe.Person, Probe.State, _f, A);   // TEMP clubhold (m4after 2026-12-22, branch wip/pick-clubhold only)
-            if (Tree.Look) Tree.Picture(Probe.Person, Probe.State, _f != null ? _f.Current : "", i.normalizedTime, A.IsInTransition(_layer), A);
+            if (Tree.Look && !Tree.Throws) Tree.Picture(Probe.Person, Probe.State, _f != null ? _f.Current : "", i.normalizedTime, A.IsInTransition(_layer), A);
         }
     }
 

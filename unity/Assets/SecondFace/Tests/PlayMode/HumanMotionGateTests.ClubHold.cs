@@ -36,6 +36,14 @@ namespace SecondFace.Tests
         [UnityTest, Timeout(Pick3Min), PrebuildSetup(typeof(ClubHoldSetup))] public IEnumerator ClubHoldt_3() => Pick3Run(3, true, "tq0", "tq1");
         [UnityTest, Timeout(Pick3Min), PrebuildSetup(typeof(ClubHoldSetup))] public IEnumerator ClubHold_look() => ClubHoldRun("look", new[] { "Business_Female_01", "Construction_Female_01", "Female_Adult_01", "Female_Adult_07", "Female_Adult_15", "Medical_Female_03" }, "q0", "q1");
 
+        // PREREG_FADERUN: q2, tq2 = q1, tq1 and the hold never ahead of the body on its way out of a state that does not hold
+        [UnityTest, Timeout(Pick3Min), PrebuildSetup(typeof(ClubHoldSetup))] public IEnumerator ClubFade_1() => Pick3Run(1, true, "q0", "q2");
+        [UnityTest, Timeout(Pick3Min), PrebuildSetup(typeof(ClubHoldSetup))] public IEnumerator ClubFade_2() => Pick3Run(2, true, "q0", "q2");
+        [UnityTest, Timeout(Pick3Min), PrebuildSetup(typeof(ClubHoldSetup))] public IEnumerator ClubFade_3() => Pick3Run(3, true, "q0", "q2");
+        [UnityTest, Timeout(Pick3Min), PrebuildSetup(typeof(ClubHoldSetup))] public IEnumerator ClubFadet_1() => Pick3Run(1, true, "tq0", "tq1", "tq2");
+        [UnityTest, Timeout(Pick3Min), PrebuildSetup(typeof(ClubHoldSetup))] public IEnumerator ClubFadet_2() => Pick3Run(2, true, "tq0", "tq1", "tq2");
+        [UnityTest, Timeout(Pick3Min), PrebuildSetup(typeof(ClubHoldSetup))] public IEnumerator ClubFadet_3() => Pick3Run(3, true, "tq0", "tq1", "tq2");
+        [UnityTest, Timeout(Pick3Min), PrebuildSetup(typeof(ClubHoldSetup))] public IEnumerator ClubFade_look() => ClubHoldRun("fadelook", new[] { "Business_Female_01", "Construction_Female_01", "Female_Adult_01", "Female_Adult_07", "Female_Adult_15", "Medical_Female_03" }, "tq0", "tq1", "tq2");
         /// <summary>The weapons a throw is played with: every one the gate's fight carries (one throw state, whatever is held).</summary>
         private static readonly (string Item, string Arms)[] ClubHoldVisits = { ("w_carbine556", "rifle"), ("w_pistol9", "pistol"), ("w_machete", "melee"), (null, "unarmed"), ("w_sledge", "club2") };
 
@@ -57,7 +65,7 @@ namespace SecondFace.Tests
                 try { while (inner.MoveNext()) yield return inner.Current; }
                 finally { shots = Pick3.Shots; Pick3.End(); Pick3 = null; }
                 foreach (var f in new[] { name + ".json", name + "_c1v.json" }) Pick3Tree.Keep(f);
-                if (File.Exists(Path.Combine(Pick3Tree.Dir, name + ".json")) && shots == ids.Length * Pick3Tree.ClubMarks.Length) done++;
+                if (File.Exists(Path.Combine(Pick3Tree.Dir, name + ".json")) && shots == ids.Length * (t.StartsWith("t") ? Pick3Tree.ClubAfter.Length : Pick3Tree.ClubMarks.Length)) done++;
                 Debug.Log($"TEMP pick3: {part} tree {t} done at frame {Time.frameCount}; {shots} pictures");
             }
             Assert.That(done, Is.EqualTo(trees.Length), "TEMP clubhold: the trees done, each with its pictures");
@@ -77,14 +85,14 @@ namespace SecondFace.Tests
         private RuntimeAnimatorController ThrowOn(RuntimeAnimatorController real)
         {
             Fighter.FloorRule = On.Contains("floor"); Fighter.AimDown = On.Contains("aim"); Fighter.RoundOn = On.Contains("round"); Fighter.HeelOn = On.Contains("heel"); Fighter.HeadOn = On.Contains("heading");
-            CombatMotion.HerGuard = On.Contains("guard"); Fighter.HoldJumps = true; Fighter.HoldRecord = true;
+            CombatMotion.HerGuard = On.Contains("guard"); Fighter.HoldJumps = true; Fighter.HoldRecord = true; Fighter.HoldInFade = On.Contains("fade");
             var st = CombatMotion.State("throw"); st.ClipF = ThrowClip;
             if (ThrowClip != ThrowOld) { Assert.That(_rows.TryGetValue(ThrowClip, out var row), Is.True, ThrowClip + ": its root path, measured"); Table()[ThrowClip + "|throw"] = row; }
             return real;
         }
         private static void ThrowOff()
         {
-            Fighter.FloorRule = Fighter.AimDown = Fighter.RoundOn = Fighter.HeelOn = Fighter.HeadOn = CombatMotion.HerGuard = Fighter.HoldJumps = Fighter.HoldRecord = false; CombatMotion.State("throw").ClipF = ThrowOld;
+            Fighter.FloorRule = Fighter.AimDown = Fighter.RoundOn = Fighter.HeelOn = Fighter.HeadOn = CombatMotion.HerGuard = Fighter.HoldJumps = Fighter.HoldRecord = Fighter.HoldInFade = false; CombatMotion.State("throw").ClipF = ThrowOld;
             Table().Remove(ThrowN + "|throw");
         }
 
@@ -106,7 +114,7 @@ namespace SecondFace.Tests
         private string ThrowSaid()
         {
             var st = CombatMotion.State("throw");
-            return FormattableString.Invariant($"throw: women {st.ClipFor(true)}, men {st.ClipFor(false)}, women's length {_set.Length("throw", true):0.0000} s, release {_set.Beat("throw", true, "release"):0.0000}, applied path {AppliedSteps.TryGet(st.ClipFor(true), "throw", out _)}, floor rule {Fighter.FloorRule}, aim {Fighter.AimDown}, heel {Fighter.HeelOn}, held heading {Fighter.HeadOn}, her guard {CombatMotion.HerGuard}, hold jumps {Fighter.HoldJumps}");
+            return FormattableString.Invariant($"throw: women {st.ClipFor(true)}, men {st.ClipFor(false)}, women's length {_set.Length("throw", true):0.0000} s, release {_set.Beat("throw", true, "release"):0.0000}, applied path {AppliedSteps.TryGet(st.ClipFor(true), "throw", out _)}, floor rule {Fighter.FloorRule}, aim {Fighter.AimDown}, heel {Fighter.HeelOn}, held heading {Fighter.HeadOn}, her guard {CombatMotion.HerGuard}, hold jumps {Fighter.HoldJumps}, hold in fade {Fighter.HoldInFade}");
         }
 
         private static readonly Dictionary<string, AppliedSteps.Step> _rows = new();
@@ -191,7 +199,7 @@ namespace SecondFace.Tests
         }
 
         // ---------------------------------------------------------------------- the club's hold, every frame it is in her hands, and C1 on the frames the gate reads it
-        private readonly StringBuilder _hold = new("person,state,measured,f,current,t,fade,hips,k,asked_across,reach_cm,reach_deg,lag_cm,lag_deg,x,y,z,c1\n");
+        private readonly StringBuilder _hold = new("person,state,measured,f,current,t,fade,hips,k,asked_across,reach_cm,reach_deg,lag_cm,lag_deg,x,y,z,c1,weight,laid,off_laid,into\n");
         private readonly Dictionary<string, int> _c1n = new(), _clubFrames = new();
         public static readonly string[] ClubMarks = { "1_ready", "2_down_25", "3_down_50", "4_down_75", "5_held", "6_up_35", "7_up_70", "8_stood" };
         public void Hold(MotionProbe p, Fighter f, Animator a, int layer)
@@ -208,12 +216,21 @@ namespace SecondFace.Tests
                 .Append(N((f.HoldReachedAt - f.HoldAskedAt).magnitude * 100f, "0.000")).Append(',').Append(N((float)CombatMotion.HoldApart(q, f.HoldReached))).Append(',')
                 .Append(N((f.HoldLaidAt - f.HoldReachedAt).magnitude * 100f, "0.000")).Append(',').Append(N((float)CombatMotion.HoldApart(f.HoldReached, f.HoldLaid))).Append(',')
                 .Append(N(f.HoldLaidAt.x * 100f)).Append(',').Append(N(f.HoldLaidAt.y * 100f)).Append(',').Append(N(f.HoldLaidAt.z * 100f)).Append(',');
-            _hold.Append(c1).Append('\n');
+            var hw = f.HoldWeights; _hold.Append(c1).Append(',').Append(N(hw.x, "0.0000")).Append(',').Append(N(hw.y, "0.0000")).Append(',').Append(N(hw.z, "0.0000")).Append(',').Append(fade ? N(a.GetAnimatorTransitionInfo(layer).normalizedTime, "0.0000") : "1").Append('\n');
             if (Look && measured) ClubPicture(p, f.Current, t, fade, a);
         }
+        /// <summary>Frames of the stance after the throw: the fade out of it is the first 14, C1 is read on 4 and 11.</summary>
+        public static readonly int[] ClubAfter = { 1, 4, 7, 11, 30 };
         private void HoldOut() => Gz("_hold.csv.gz", _hold.ToString());
         private void ClubPicture(MotionProbe p, string current, float t, bool fade, Animator a)
         {
+            if (Throws)
+            {
+                if (p.State != "combat:ready:club2_thrown") return;
+                var w = p.Person + p.State; _since.TryGetValue(w, out var m); _since[w] = m + 1; var at = Array.IndexOf(ClubAfter, m);
+                if (at >= 0) Shoot($"{p.Person}_{9 + at:00}_after_throw_{m:00}", w + m, t, a);
+                return;
+            }
             var key = p.Person + p.State + current; _clubFrames.TryGetValue(key, out var n); if (!fade) _clubFrames[key] = n + 1;
             var mark = -1;
             if (p.State == "combat:ready:club2") { if (n == 30) mark = 0; }
