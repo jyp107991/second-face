@@ -97,7 +97,7 @@ namespace SecondFace.EditorTools
             int Count(int s, int level) => data.lodCount > 1 ? (int)data.GetLod(s, level).indexCount : data.GetSubMesh(s).indexCount;
             int Faces(int level) { var c = 0; for (var s = 0; s < data.subMeshCount; s++) if (data.GetSubMesh(s).topology == MeshTopology.Triangles) c += Count(s, level) / 3; return c; }
             var at = 0; while (at + 1 < data.lodCount && Faces(at) > SunLevel) at++;
-            if (r.sharedMaterials.Length <= 1 && Faces(at) > SunOwn) return false;
+            if (r.sharedMaterials.Length <= 1 && Faces(at) > SunOwn && !_parts.Contains(r)) return false;
             var to = parent.worldToLocalMatrix * r.transform.localToWorldMatrix;
             if (Flat.Contains(System.IO.Path.GetFileNameWithoutExtension(AssetDatabase.GetAssetPath(mesh))))
             {

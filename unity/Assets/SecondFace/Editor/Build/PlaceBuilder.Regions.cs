@@ -97,7 +97,7 @@ namespace SecondFace.EditorTools
                 geo.Add(p);
             }
             foreach (var (k, geo) in cells)
-                CityRenderer(country, $"cell_{k}", geo, $"{meshDir}/{prefix}country_{k}.asset", stored, true, key => Regional(key, true));
+                CityRenderers(country, $"cell_{k}", geo, $"{meshDir}/{prefix}country_{k}", stored, true, key => Regional(key, true));
 
             var n = 0;
             foreach (var field in region.Fields)

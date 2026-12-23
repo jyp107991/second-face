@@ -674,15 +674,16 @@ namespace SecondFace.Core.World
         public static int EstimateDraws(City c, int propsPerItem = 3)
         {
             var plan = c.Plan;
-            var keys = new HashSet<string>[c.CellsX * c.CellsZ];
-            for (var k = 0; k < keys.Length; k++) keys[k] = new HashSet<string>();
+            // (each material of a merge cell is a mesh of its own: it costs a draw where its own box is in the view)
+            var boxes = new Dictionary<(int Cell, string Key), (float X0, float Z0, float X1, float Z1)>();
             var sectorKeys = new HashSet<string>[TowerSectors * 2];
             for (var k = 0; k < sectorKeys.Length; k++) sectorKeys[k] = new HashSet<string>();
             foreach (var p in c.Pieces)
             {
-                var set = p.Cell >= 0 ? keys[p.Cell] : sectorKeys[-1 - p.Cell];
-                set.Add(p.Key);
-                if (p.TopKey != null) set.Add(p.TopKey);
+                if (p.Cell < 0) { var set = sectorKeys[-1 - p.Cell]; set.Add(p.Key); if (p.TopKey != null) set.Add(p.TopKey); continue; }
+                var b = p.Bounds();
+                foreach (var key in p.TopKey != null && p.TopKey != p.Key ? new[] { p.Key, p.TopKey } : new[] { p.Key })
+                    boxes[(p.Cell, key)] = boxes.TryGetValue((p.Cell, key), out var o) ? (Math.Min(o.X0, b.X0), Math.Min(o.Z0, b.Z0), Math.Max(o.X1, b.X1), Math.Max(o.Z1, b.Z1)) : (b.X0, b.Z0, b.X1, b.Z1);
             }
             var surfaces = plan.Ground.Where(g => g != null && g != "water").Distinct().Count();
             var props = plan.Items.Where(i => !Overrides.Contains(i.Kind)).Select(i => (i.X, i.Z)).Concat(c.Props.Select(p => (p.X, p.Z)))
@@ -694,13 +695,7 @@ namespace SecondFace.Core.World
                 {
                     float x0 = x - View / 2, x1 = x + View / 2, z0 = z - View / 2, z1 = z + View / 2;
                     var draws = surfaces + (c.Pools.Count > 0 ? 2 : 0);
-                    for (var j = 0; j < c.CellsZ; j++)
-                        for (var i = 0; i < c.CellsX; i++)
-                        {
-                            float cx0 = i * Cell - plan.Width / 2, cz0 = j * Cell - plan.Depth / 2;
-                            if (cx0 > x1 || cx0 + Cell < x0 || cz0 > z1 || cz0 + Cell < z0) continue;
-                            draws += keys[j * c.CellsX + i].Count;
-                        }
+                    foreach (var b in boxes.Values) if (b.X0 <= x1 && b.X1 >= x0 && b.Z0 <= z1 && b.Z1 >= z0) draws++;
                     // the skyline: three of its near ring's groups and one far
                     draws += sectorKeys.Take(TowerSectors).Select(k => k.Count).OrderByDescending(n => n).Take(3).Sum()
                         + sectorKeys.Skip(TowerSectors).Select(k => k.Count).DefaultIfEmpty(0).Max();

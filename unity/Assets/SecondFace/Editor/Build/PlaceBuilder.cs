@@ -227,7 +227,7 @@ namespace SecondFace.EditorTools
             Open(meshDir);
             var stored = new HashSet<string>();
             var unknown = new Dictionary<string, int>();
-            _sun = default; _name = id;
+            _sun = default; _name = id; _parts.Clear();
             var root = new GameObject(id);
             var summary = new List<string>();
             var cells = 0;
