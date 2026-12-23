@@ -724,6 +724,12 @@ namespace SecondFace.Tests
                     }
                 }
                 Debug.Log($"UiTests: the map at {zoom}: {named.Count} of {layout.Places.Count} places named");
+                if (zoom == 1f)
+                {
+                    var seen = all.Sheet.parent.worldBound; var sheet = all.Sheet.worldBound;
+                    Assert.That(seen.Contains(sheet.min) && seen.Contains(sheet.max), Is.True, $"the world seen whole: {sheet} in {seen}");
+                    Assert.That(Vector2.Distance(seen.center, sheet.center), Is.LessThan(2f), "and in the middle");
+                }
                 Assert.That(over, Is.Empty, $"names at zoom {zoom}");
                 Save(_rt, $"ui_map_all_{zoom:0}");
             }

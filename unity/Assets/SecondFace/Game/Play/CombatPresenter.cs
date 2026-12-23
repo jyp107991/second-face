@@ -166,11 +166,7 @@ namespace SecondFace.Game.Play
                 s.layer = 2;
                 s.transform.SetParent(_parent, false);
                 s.transform.localScale = new Vector3(0.012f, 0.014f, 0.012f);
-                if (_brass == null)
-                {
-                    var shader = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
-                    _brass = new Material(shader) { color = new Color(0.72f, 0.55f, 0.25f) };
-                }
+                if (_brass == null) _brass = new Material(Shader.Find("SecondFace/Brass")) { name = "brass" };   // (in Resources: every build carries it)
                 s.GetComponent<Renderer>().sharedMaterial = _brass;
                 s.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 s.AddComponent<Rigidbody>().mass = 0.01f;
