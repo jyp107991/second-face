@@ -338,7 +338,7 @@ spots = {
     'platform_sit': {'x': 31, 'y': 14}, 'platform_lean': {'x': 15, 'y': 15}, 'south_work': {'x': 23, 'y': 29}, 'south_pair_a': {'x': 11, 'y': 21}, 'south_pair_b': {'x': 12, 'y': 21},
     'yaw': {'x': 35, 'y': 15}, 'joaquin': {'x': 22, 'y': 15},
 }
-CHELA_HERE = {'all': [{'not': {'dead': 'npc_rc_02'}}, {'not': {'flag': 'rc_chela', 'eq': 'off'}}, {'not': {'flag': 'rc_chela', 'eq': 'stocks'}}, {'not': {'flag': 'rc_chela', 'eq': 'dead'}}]}
+CHELA_HERE = {'all': [{'not': {'dead': 'npc_rc_02'}}, {'not': {'flag': 'rc_chela', 'eq': 'off'}}, {'not': {'flag': 'rc_chela', 'eq': 'stocks'}}]}
 ABE_HERE = {'all': [{'not': {'dead': 'npc_rc_03'}}, {'not': {'flag': 'rc_abe'}}]}
 # the Long Night's line at Openfield (gen_openfield.py), unless her own night at the Kettle is still to come
 CHELA_AT_OPENFIELD = {'all': [{'flag': 'ln_called'}, {'not': {'flag': 'ln_done'}}, {'flag': 'ln_came_halts'}, {'not': {'flag': 'rc_kettle_fight'}},

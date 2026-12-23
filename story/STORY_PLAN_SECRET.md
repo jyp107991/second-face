@@ -1123,3 +1123,35 @@ days; reads city shorthand; *Copyist*: the toll cards' likenesses go to the city
 Three institutions carry what people would call them, everywhere in the content: the Concern's security are **the greys**
 (were "the Clean"), the counter that pays and cuts is **the pay office** (was "the Window"), and the Contract Office's
 clerk is called by her name, Agnes **Bell** (was "the Letter"). Older notes in `story/` keep the old words.
+
+### As built after the critic's review, part 7 (2026-12-22): the spared, the unreachable, the second ways
+
+**Kettle, when the watch gives up** (`rc_bandits` = ambush, and Chela and Abe are out but not dead). They go home to West
+Halt and stay there. The bounty is then a choice of its own, at Kask's desk or in the tower:
+- *left* (`rc_bounty_left`): told to Chela, the 200 and the pass are given up. West Halt's trust (`rc_hw_trust`), the tower's
+  key and so the stock car's quest, rides on the handcar; she tells what broke her rule.
+- *told* (`rc_spared_told`): Kask pays, and his riders come for both at the next dawn at Four Ways (events `rc_riders_abe`,
+  `rc_riders_chela`). Ash, Tamsin and Wren -10. Chela knows who told (memory `told_kask`).
+- *hidden* (`rc_spared_hidden`): Speech 40 that nobody walked away; paid, and Chela has heard that she is dead. Failing it once
+  leaves `rc_claim_doubted` and the same three ways.
+**The Pale's cold store** (`sk_heart_back`, `sk_heart_pale_paid`, `sk_fight_pale`): whoever robbed it can answer for it at the
+walk: 120 Tolls, or the heart given back and then bought for 80, or Speech 45, or the fight, which nothing used to start.
+**Old Market** `mk_kiosk_outcome` = reported is set by naming Lark to the watch (`mk_lark_named`).
+**Second ways** (endings nobody reached, because the way there closed on a first try or was not told of):
+- Dorcas (`rc_engine`): with the Concern's board in her, the army board can still go in; the contract goes back up the Line
+  (`rc_engine_swapped`; Concern -20, its paths off the Line again).
+- The digger at the pit: a failed pull leaves one bolt out (`tm_digger_bolt`, -10 the next time).
+- Kelso's blast door: a failed crank gives a quarter (`an_crank_moved`, -10); two black powder blow it (`an_kelso_alert`).
+- The Grand Factor's door: turned away once, 40 Tolls under it is an appointment. The courier's packet can be carried after
+  the toll is paid.
+- Ilya's letter: Nine reads it at the records desk with Ilya there (`nine.strand`); what he makes of it waits for the fire.
+- The changer's cut (`hs_scrip` = cut) asks for Ama's story first; his rate book counts as knowing his par.
+- Pike's seed list is seen by anybody on a second visit.
+- Wren comes away with the player whatever way the map was got: asked straight out (`wren.come`), or because the price was a
+  place at the player's side and the deal stands though the map came first (`wren.off.stands`). The exodus can be had with
+  the map already in hand (`exodus_late`: no second map).
+**Who is up at night.** The game puts sleepers out of sight, so a scene kept for the night needs somebody awake in it. Wren
+keeps the night watch at the lookout (sleeps 6 to 11). Kessler sits up in his hall the nights the coup is agreed
+(`npc_rd_01_late`). Fen is by the east fire the nights he has said he will be (`npc_nb_02_night`).
+**Leads.** Every conclusion here is made by the player in the notebook (pick the leads, put them together). A lead that is
+ready for one is listed first; nothing says what it will turn out to be.

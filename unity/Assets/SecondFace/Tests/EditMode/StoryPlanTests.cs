@@ -62,7 +62,7 @@ namespace SecondFace.Tests
                     {
                         var b = plan.Deeds[n];
                         if (seed > 0 && r.Next(3) == 0) Wait(r.Next(20, 420));
-                        if (b.Map != null && b.Kind is not (Beat.Party or Beat.Read or Beat.Go)) w.To(b.Map);
+                        if (b.Map != null && b.Kind is not (Beat.Party or Beat.Camp or Beat.Join or Beat.Read or Beat.Go)) w.To(b.Map);
                         Wait(w.Off(b)); Wait(w.Up(b)); Wait(w.Due(b));
                         if (!w.Finished && !w.Do(b)) not.Add($"clock {seed}, {n} {b}");
                     }

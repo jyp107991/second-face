@@ -110,6 +110,23 @@ export const WORLD_EVENTS: Record<string, WorldEventDef> = {
       { news: { tag: 'rc_riders', text: 'the guild\'s riders broke West Halt\'s watch and hanged a boy at Kettle Cut for the guard', valence: -4, size: 7, at: 'fourways' } },
     ],
   },
+  /** Kettle broken, and the player told the guild's factor that whoever gave up went home: its riders fetch them at the next dawn
+   * the player is at Four Ways, each of them who is still alive. */
+  rc_riders_abe: {
+    id: 'rc_riders_abe', at: { hour: 6, where: 'rc_fourways' }, armedIf: { all: [{ flag: 'rc_spared_told' }, { not: { dead: 'npc_rc_03' } }] },
+    effects: [
+      { set: 'rc_abe', value: 'hanged' }, { approval: { companion: 'npc_of_03', by: -10 } },
+      { decision: { id: 'rc_abe', text: 'The guild\'s riders took Abe Mutasa from West Halt on my word, and hanged him at Kettle for Hamish Gorse.' } },
+      { news: { tag: 'rc_riders', text: 'the guild\'s riders fetched a boy out of West Halt and hanged him at Kettle Cut for the guard', valence: -4, size: 7, at: 'fourways' } },
+    ],
+  },
+  rc_riders_chela: {
+    id: 'rc_riders_chela', at: { hour: 6, where: 'rc_fourways' }, armedIf: { all: [{ flag: 'rc_spared_told' }, { not: { dead: 'npc_rc_02' } }] },
+    effects: [
+      { set: 'rc_chela', value: 'stocks' },
+      { decision: { id: 'rc_chela', text: 'The guild\'s riders took Chela Ortega from West Halt on my word, and put her in the stocks at Four Ways, and off the Line.' } },
+    ],
+  },
   /** Murder hangs (B5a): once the stationmaster has sentenced Abe Mutasa, the boy is hanged at the next dawn the player is at
    * Four Ways, unless the player has settled it first (argued, taken him off, or given him to the guild). */
   rc_abe_rope: {

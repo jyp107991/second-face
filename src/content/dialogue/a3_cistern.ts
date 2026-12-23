@@ -10,7 +10,7 @@ import { INSIDE_AFTER, LOCKDOWN_ONLY, RESIDENT_AFTER } from './a3_after';
  * Inside, for the first time (B6h, Act 3 beat 20c). The player has never been inside the Cistern, and its people have never
  * seen a face from Knock.
  *
- * - **The ways in** (`d_a3_way`, the apron; its nodes are spread into Knock's own hatch and door trees, `d_kn_hatch` and
+ * - **The ways in** (`A3_WAY_NODES`, the apron; its nodes are spread into Knock's own hatch and door trees, `d_kn_hatch` and
  *   `d_kn_door`, which open on them in the lockdown): MOTHER holds the hatch's tray lift (Speech 40, or Science 45 at the
  *   panel's exchange menu; her own slip read back to her, her logged diligence, the time she opened out of turn and Ines's
  *   word at the Grille each lower it) · down the grate and along the pump run (free for a pump hand at the top of the hour,
@@ -402,7 +402,6 @@ export const A3_WAY_NODES: Record<string, NodeDef> = {
 };
 
 /** The ways in, opened from the apron (and from Knock's hatch and door in the lockdown: see `d_kn_hatch`, `d_kn_door`). */
-export const d_a3_way: DialogueDef = { id: 'd_a3_way', owner: MOTHER, start: [{ node: 'a3w_apron' }], nodes: A3_WAY_NODES };
 /** Start entries for Knock's own props (the hatch, the door): in the lockdown they open on the ways in. */
 export const A3_HATCH_START = { if: COLUMN_HERE, node: 'a3w_hatch' };
 export const A3_DOOR_START = { if: COLUMN_HERE, node: 'a3w_door' };
@@ -1217,6 +1216,6 @@ export const MAUD_INSIDE_NODES: Record<string, NodeDef> = {
 };
 
 export const A3_CISTERN_DIALOGUES: DialogueDef[] = [
-  d_a3_way, d_a3_faces, d_a3_tamsin, d_a3_mother, d_a3_first_letter, d_a3_archive, d_a3_ines, d_a3_pell, d_a3_bram, d_a3_teague,
+  d_a3_faces, d_a3_tamsin, d_a3_mother, d_a3_first_letter, d_a3_archive, d_a3_ines, d_a3_pell, d_a3_bram, d_a3_teague,
   d_a3_c9_r1, d_a3_c9_r2, d_a3_c9_r3, d_a3_c9_r4, d_a3_lift, d_a3_pumprun, d_a3_inner_door, d_a3_cot,
 ];

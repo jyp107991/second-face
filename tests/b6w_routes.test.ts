@@ -392,6 +392,7 @@ function played(d: DialogueDef, g0: G): { nodes: Set<string>; stuck: string[]; t
       const gc = structuredClone(g);
       const rc = new DialogueRunner(d, gc, new QuestEngine(QUESTS, gc, host));
       rc.node = node;
+      rc.view();   // (shown before it is answered, as in play: what is noticed on the page may be what opens the answer)
       rc.choose(o.id);
       if (rc.ended) { out.add('#exit'); continue; }
       out.add(rc.node!);

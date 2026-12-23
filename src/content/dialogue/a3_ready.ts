@@ -314,21 +314,25 @@ function chargeNodes(back: OptionDef): Record<string, NodeDef> {
       again: 'The leads, untouched, on the plank.',
       options: [bench],
     },
-    ch_have: {
-      text: [
-        { if: RAFE_WIRES, text: 'Rafe is by the empty cases with his eyes shut. "It\'s in your pack," he says, without opening them. "Leads taped back. Don\'t sit on it."' },
-        { text: 'The charge is in your pack, heavier than it looks, the leads taped back.' },
-      ],
-      again: 'The charge, in your pack.',
-      options: [back],
-    },
-    ch_late: {
-      text: 'Empty powder cases at the end of the trestle, and a coil of fuse nobody wanted.',
-      again: 'Empty cases.',
-      options: [{ text: '(Leave it.)', exit: true }],
-    },
   };
 }
+
+/** What the trestle's own bench says besides: the thing made, or the chance gone. */
+const benchAfter = (back: OptionDef): Record<string, NodeDef> => ({
+  ch_have: {
+    text: [
+      { if: RAFE_WIRES, text: 'Rafe is by the empty cases with his eyes shut. "It\'s in your pack," he says, without opening them. "Leads taped back. Don\'t sit on it."' },
+      { text: 'The charge is in your pack, heavier than it looks, the leads taped back.' },
+    ],
+    again: 'The charge, in your pack.',
+    options: [back],
+  },
+  ch_late: {
+    text: 'Empty powder cases at the end of the trestle, and a coil of fuse nobody wanted.',
+    again: 'Empty cases.',
+    options: [{ text: '(Leave it.)', exit: true }],
+  },
+});
 
 const LEAVE_CASES: OptionDef = { text: '(Leave it.)', exit: true };
 
@@ -339,7 +343,7 @@ export const d_a3_charge: DialogueDef = {
     { if: ANY({ item: 'k_a3_charge' }, F('a3_charge_how')), node: 'ch_have' },
     { node: 'ch_bench' },
   ],
-  nodes: chargeNodes(LEAVE_CASES),
+  nodes: { ...chargeNodes(LEAVE_CASES), ...benchAfter(LEAVE_CASES) },
 };
 
 // ---------------------------------------------------------------- the works' trestle (the readiness hub)
@@ -467,11 +471,11 @@ export const PNR_NODES: Record<string, NodeDef> = {
     again: 'The steps.',
     options: [{ text: '(Go on.)', exit: true }],
   },
-  pnr_none: {
-    text: 'The steps go up to the great doors. Nobody has asked you to climb them.',
-    again: 'The steps.',
-    options: [{ text: '(Leave them.)', exit: true }],
-  },
+};
+const PNR_NONE: NodeDef = {
+  text: 'The steps go up to the great doors. Nobody has asked you to climb them.',
+  again: 'The steps.',
+  options: [{ text: '(Leave them.)', exit: true }],
 };
 /** The start entries the lamp (`d_ar_steps`) and the great doors (`d_ar_doors`) put before their own (md_spire.ts). */
 export const PNR_START: { if: Cond; node: string }[] = [{ if: F('a3_pnr'), node: 'pnr_after' }, { if: PNR_OPEN, node: 'pnr_foot' }];
@@ -479,7 +483,7 @@ export const PNR_START: { if: Cond; node: string }[] = [{ if: F('a3_pnr'), node:
 export const d_a3_pnr: DialogueDef = {
   id: 'd_a3_pnr', owner: 'narrator',
   start: [...PNR_START, { node: 'pnr_none' }],
-  nodes: PNR_NODES,
+  nodes: { ...PNR_NODES, pnr_none: PNR_NONE },
 };
 
 export const A3_READY_DIALOGUES: DialogueDef[] = [d_a3_ready, d_a3_charge, d_a3_pnr];

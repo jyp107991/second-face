@@ -31,6 +31,15 @@ export const ENGINE_ASHLANDS: Effect[] = ENGINE('ashlands', 'Dorcas runs on an a
   { take: 'k_an_board' }, { set: 'an_board', value: 'ida' }, { quest: 'q_an_board', start: true }, { rep: { faction: 'concern', respect: -5 } }, { xp: 200 }, A(NINE, 3), A(KES, 8),
 ]);
 
+/** The same, over a signed contract: the Concern's board comes out of her, and its paths go with it. */
+const ENGINE_SWAPPED: Effect[] = [
+  { set: 'rc_engine', value: 'ashlands' }, { set: 'rc_concern_paths', value: false }, { set: 'rc_concern_marked' }, { take: 'k_an_board' }, { set: 'an_board', value: 'ida' }, { quest: 'q_an_board', start: true },
+  { rep: { faction: 'concern', respect: -20 } }, { xp: 200 }, A(NINE, 3), A(KES, 10), A(WREN, 3),
+  { decision: { id: 'rc_engine_swapped', text: 'I took the Concern\'s board out of Dorcas and fitted an army one out of the Ashlands in its place. The contract went back up the Line in the same box.' } },
+  { news: { tag: 'rc_dorcas_swapped', text: 'Yard Nine has sent the Concern its board back in the box it came in; the Line\'s paths are the Line\'s again', valence: 4, size: 5, at: 'yard_nine' } },
+];
+const LEASHED: Cond = { all: [{ flag: 'rc_engine', eq: 'contract' }, { item: 'k_an_board' }] };
+
 // ---------------------------------------------------------------- Dorcas, Sixty, the slate
 
 export const d_rc_dorcas: DialogueDef = {
@@ -74,8 +83,20 @@ export const d_rc_dorcas: DialogueDef = {
         { text: 'Dorcas on the shed road, warm, ticking, her plate off the floor and the controller housing open to the air because Ida likes to look at it.' },
       ],
       again: 'Dorcas, warm.',
-      options: [leave],
+      options: [
+        { id: 'dorcas.swap', text: '(Take the Concern\'s board out of her, and fit the army\'s.)', if: LEASHED, next: 'swap' },
+        leave,
+      ],
     },
+    swap: {
+      text: 'You have the first of the four bolts out when Ida\'s boots stop beside the pit. She looks at the army board on its rag, the crown and the gear, for some time. "I signed," she says. "Twenty years. They\'ll want their board, and they\'ll want to know who." She holds out a hand for the spanner. "They\'ll have it back in the box it came in. Say so, and I\'ll do it. It should be me."',
+      again: 'Ida, holding out her hand for the spanner.',
+      options: [
+        { id: 'dorcas.swap.yes', text: 'Send it back. (The Concern will not forget it.)', effects: ENGINE_SWAPPED, next: 'swapped' },
+        { id: 'dorcas.swap.no', text: '(Put the bolt back.)', next: 'runs' },
+      ],
+    },
+    swapped: { text: 'She is an hour about it, with strips of ration tin for shims, and swears the whole time in a language you do not know. The green lamp goes out. Then an amber one comes on, and stays on, and Dorcas coughs, and catches, and runs. Ida puts the Concern\'s board in its box, and the contract on top of it, and writes on the lid in chalk, in a fitter\'s capitals: NO.', again: 'The box on the bench: NO.', interject: [{ companion: KES, text: 'Kes puts her ear to the plate for a long time. "Nobody," she says at last, and laughs out loud. "Nobody in there at all. She\'s just an engine."' }], options: [leave] },
   },
 };
 
@@ -123,8 +144,8 @@ export const d_rc_ida: DialogueDef = {
       again: 'Ida, brass filings down her apron.',
       options: [
         { id: 'ida.dorcas2', text: 'What\'s wrong with Dorcas?', if: { not: { seen: 'ida.dorcas' } }, next: 'dorcas' },
-        { id: 'ida.letter', text: 'When did she die?', if: { all: [{ seen: 'ida.dorcas' }, { not: { lead: 'l_rc_timing' } }] }, next: 'letter' },
-        { id: 'ida.other', text: 'Is there a board anywhere with nobody else in it?', if: { all: [{ seen: 'ida.dorcas' }, { not: RUNS }, { not: { seen: 'ida.other' } }] }, next: 'other' },
+        { id: 'ida.letter', text: 'When did she die?', if: { all: [{ any: [{ seen: 'ida.dorcas' }, { seen: 'ida.dorcas2' }] }, { not: { lead: 'l_rc_timing' } }] }, next: 'letter' },
+        { id: 'ida.other', text: 'Is there a board anywhere with nobody else in it?', if: { all: [{ any: [{ seen: 'ida.dorcas' }, { seen: 'ida.dorcas2' }] }, { not: RUNS }, { not: { seen: 'ida.other' } }, { not: { seen: 'ida.sign.other' } }] }, next: 'other' },
         { id: 'ida.sign', text: 'Sign Whitlock\'s paper. The Line needs two engines.', if: { all: [{ item: 'k_rc_offer' }, { not: RUNS }] }, next: 'sign' },
         { id: 'ida.pass', text: 'Dorcas runs.', if: { all: [RUNS, { not: { item: 'k_rc_pass' } }] }, effects: [{ give: 'k_rc_pass' }], next: 'pass' },
         { id: 'ida.trade2', text: '(Buy parts.)', effects: [{ event: 'barter' }], exit: true, repeat: true },
@@ -152,6 +173,7 @@ export const d_rc_ida: DialogueDef = {
       text: 'She looks at the offer for a long time. "Twenty years of the Concern\'s freight on every path, and the guild\'s seven o\'clock whenever it\'s convenient. And a board in her I didn\'t make and can\'t open." She looks out at the shed. "Two engines. The Line does need two engines."',
       again: '"The Line does need two engines."',
       options: [
+        { id: 'ida.sign.other', text: 'Is there a board anywhere with nobody else in it?', if: { all: [{ not: { seen: 'ida.other' } }, { not: { seen: 'ida.sign.other' } }] }, next: 'other' },
         { id: 'ida.sign.yes', text: 'Sign it. Two engines.', effects: [...ENGINE_CONTRACT, { give: 'k_rc_pass' }], next: 'signed' },
         { text: 'No. Not yet.', next: 'again' },
       ],

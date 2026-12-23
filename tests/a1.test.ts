@@ -263,12 +263,12 @@ describe('The Hill with the Mast', () => {
   it('the voice names the second pin; cut it or put it on the mast', () => {
     let s = atSignalHill();
     s.g.pc.sheet.skillBought.mechanics = 90;
-    talk('d_sg_speaker', s.g, s.q, ['(Cut the speaker wire.)', '(Done.)']);
+    talk('d_a3_station', s.g, s.q, ['(Cut the speaker wire.)', '(Done.)']);
     expect(s.g.world.knowledge.name2_heard).toBe(true);
     expect(s.g.world.quests.q_a1_broadcast.stage).toBe('silenced');
     s = atSignalHill();
     s.g.pc.sheet.skillBought.science = 90;
-    talk('d_sg_speaker', s.g, s.q, ['(Patch the speaker line', '(Done.)']);
+    talk('d_a3_station', s.g, s.q, ['(Patch the speaker line', '(Done.)']);
     expect(s.g.flags.broadcast_amplified).toBe(true);
     expect(s.g.world.quests.q_a1_broadcast.status).toBe('done');
     expect(s.g.world.news.some((n) => n.tag === 'broadcast_kessler')).toBe(true);

@@ -373,7 +373,7 @@ export const d_hc_benedetti: DialogueDef = {
       again: 'Benedetti.',
       options: [
         { id: 'bene.split2', text: 'Soto\'s, against whom?', if: { not: { seen: 'bene.split' } }, next: 'split' },
-        { id: 'bene.minutes', text: 'How would anyone prove the Chair isn\'t fit?', if: { all: [{ seen: 'bene.split' }, { not: { seen: 'bene.minutes' } }] }, next: 'minutes' },
+        { id: 'bene.minutes', text: 'How would anyone prove the Chair isn\'t fit?', if: { all: [{ any: [{ seen: 'bene.split' }, { seen: 'bene.split2' }] }, { not: { seen: 'bene.minutes' } }] }, next: 'minutes' },
         bye,
       ],
     },
@@ -644,8 +644,8 @@ export const d_hc_lawal: DialogueDef = {
       again: 'Femi, on the end of his cables.',
       options: [
         { id: 'lawal.what2', text: 'What are you?', if: { not: { seen: 'lawal.what' } }, next: 'what' },
-        { id: 'lawal.why', text: 'Why did you sit down?', if: { all: [{ seen: 'lawal.what' }, { not: { seen: 'lawal.why' } }] }, next: 'why' },
-        { id: 'lawal.stop', text: 'Can it be stopped?', if: { all: [{ seen: 'lawal.what' }, { not: { seen: 'lawal.stop' } }] }, next: 'stop' },
+        { id: 'lawal.why', text: 'Why did you sit down?', if: { all: [{ any: [{ seen: 'lawal.what' }, { seen: 'lawal.what2' }] }, { not: { seen: 'lawal.why' } }] }, next: 'why' },
+        { id: 'lawal.stop', text: 'Can it be stopped?', if: { all: [{ any: [{ seen: 'lawal.what' }, { seen: 'lawal.what2' }] }, { not: { seen: 'lawal.stop' } }] }, next: 'stop' },
         { id: 'lawal.decide', text: 'I\'ve decided what happens to the leash.', if: { all: [{ seen: 'lawal.stop' }, LEASH_OPEN] }, next: 'decide' },
         bye,
       ],

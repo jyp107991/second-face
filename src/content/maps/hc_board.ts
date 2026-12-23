@@ -590,16 +590,8 @@ export const hc_board: MapDef = {
         all: [
           {
             not: {
-              any: [
-                {
-                  flag: "hc_chair",
-                  eq: "retired"
-                },
-                {
-                  flag: "hc_chair",
-                  eq: "dead"
-                }
-              ]
+              flag: "hc_chair",
+              eq: "retired"
             }
           },
           {
@@ -621,16 +613,8 @@ export const hc_board: MapDef = {
         all: [
           {
             not: {
-              any: [
-                {
-                  flag: "hc_chair",
-                  eq: "retired"
-                },
-                {
-                  flag: "hc_chair",
-                  eq: "dead"
-                }
-              ]
+              flag: "hc_chair",
+              eq: "retired"
             }
           },
           {

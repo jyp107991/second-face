@@ -45,7 +45,7 @@ export const CITIZEN = (how: string, text: string): Effect[] => [
 /** The scabs off the Line will not dig: talked round, or their paper bought out. */
 export const SCABS_GONE: Cond = { any: [{ flag: 'hs_scabs', eq: 'turned' }, { flag: 'hs_scabs', eq: 'sent' }] };
 /** Rafe still has his six cases and his plan. */
-export const RAFE_ARMED: Cond = { all: [{ not: { flag: 'hs_rafe_dead' } }, { not: { item: 'k_hs_powder' } }, { not: { any: ['told', 'stood_down', 'disarmed'].map((v) => ({ flag: 'hs_rafe', eq: v })) } }] };
+export const RAFE_ARMED: Cond = { all: [{ not: { flag: 'hs_rafe_dead' } }, { not: { item: 'k_hs_powder' } }, { not: { any: ['told', 'stood_down'].map((v) => ({ flag: 'hs_rafe', eq: v })) } }] };
 /** Anything that tells a reader the gallery was robbed, not fallen. */
 /** Nils Haber has not been taken up the hill: a won strike voids his father's paper and he walks out of the Weighhouse. */
 export const NILS_NOT_UP: Cond = { not: { flag: 'hs_nils', eq: 'up' } };
@@ -750,7 +750,7 @@ export const d_hs_tomas: DialogueDef = {
 };
 
 export const d_hs_clean: DialogueDef = {
-  id: 'd_hs_clean', owner: 'npc_hs_g2', start: [{ if: yielded({ any: [{ flag: 'hs_shift', eq: 'revolt' }, { flag: 'hs_clean_fight' }] }, 'npc_hs_g1', 'npc_hs_g2', 'npc_hs_g3', 'npc_hs_g4', 'npc_hs_g5'), node: 'yielded' }, { node: 'face' }],
+  id: 'd_hs_clean', owner: 'npc_hs_g2', start: [{ if: yielded({ flag: 'hs_shift', eq: 'revolt' }, 'npc_hs_g1', 'npc_hs_g2', 'npc_hs_g3', 'npc_hs_g4', 'npc_hs_g5'), node: 'yielded' }, { node: 'face' }],
   nodes: {
     yielded: {
       text: `"Don't tell the lens," says the guard, and nods at it, on the shoulder. "If it catches me doing nothing it's a day's pay."`,

@@ -908,7 +908,7 @@ export const END_BEGUN: Cond = ALL(F('a3_end'), NOT(F('a3_climax_done')));
  *                            a3_hale_boards, a3_handlers_met / a3_hounds_for / a3_hounds_whose;  memories npc_kn_maud
  *                            a3_judged_hale, npc_kn_factor a3_paper_refused / a3_paper_torn / a3_told_weighhouse, npc_c9_02
  *                            a3_told_burning
- * B6h (built; dialogue/a3_cistern.ts: the ways in (d_a3_way, its nodes spread into Knock's d_kn_hatch and d_kn_door), the faces,
+ * B6h (built; dialogue/a3_cistern.ts: the ways in (A3_WAY_NODES, spread into Knock's d_kn_hatch and d_kn_door), the faces,
  *      MOTHER at her panel and the letter, the Archive, the residents, the inside props; map cistern9 via tools/maps/gen_ch1.py):
  *   a3_inside                true            the player has been inside the Cistern (any way)
  *   a3_in_how                hatch | shaft | door | tamsin | bram   the first way in (never rewritten): MOTHER held the tray lift

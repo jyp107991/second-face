@@ -167,6 +167,13 @@ notebook.day	day {0}
 notebook.done	Done
 notebook.failed	Failed
 notebook.conclusion	what it adds up to
+notebook.ripe	goes with something else you have noticed
+notebook.picked	picked out
+notebook.pick	Pick this out
+notebook.unpick	Put it back
+notebook.join	Put them together
+notebook.part	These belong together, and there is something still missing.
+notebook.nofit	You turn them over for a while. They do not add up to anything you could say aloud.
 notebook.received	received
 notebook.sent	sent
 map.title	Map
@@ -916,6 +923,7 @@ tip.turn	Drag with one finger to turn the view. Pinch with two to come closer.
 tip.touch	Tap a person or a thing to see what you can do.
 tip.checks	Some answers need a skill. The number is what they need, and there are no dice: have it, and it works.
 tip.notebook	The line at the top is what you are doing. Tap it to open your notebook.
+tip.leads	Two things you have noticed belong together. In the notebook, under Leads, pick them out and put them together.
 tip.arm	You have a weapon but nothing in hand. Open your pack to hold it.
 tip.map	The map shows every place you have heard of. Tap one to see the way there and how long it takes.
 tip.laden	You are carrying too much: you cannot jog or set out on a journey. Drop something from your pack, or sell it.

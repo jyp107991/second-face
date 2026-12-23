@@ -1624,11 +1624,6 @@ export const shale: MapDef = {
           },
           {
             not: {
-              flag: "ilya_gone"
-            }
-          },
-          {
-            not: {
               flag: "ilya_recruited"
             }
           }

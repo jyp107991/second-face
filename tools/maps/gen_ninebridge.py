@@ -201,6 +201,8 @@ ninebridge = {
         # at Openfield while the Long Night is on, and not at her desk once it has killed her
         {'def': 'npc_nb_01', 'x': 39, 'y': 18, 'facing': 0, 'if': {'all': [{'not': {'all': [{'flag': 'ln_called'}, {'not': {'flag': 'ln_done'}}]}}, {'not': {'flag': 'ln_sarr', 'eq': 'dead'}}]}},
         {'def': 'npc_nb_02', 'x': 55, 'y': 12, 'facing': 2},
+        # a night he said he would be up: awake by the fire on the east bank, until the thing is settled one way or another
+        {'def': 'npc_nb_02', 'id': 'npc_nb_02_night', 'x': 54, 'y': 27, 'facing': 2, 'schedule': [], 'if': {'all': [{'hour': {'from': 23, 'to': 6}}, {'flag': 'nb_fen_help'}, {'not': {'flag': 'nb_sable_fen'}}, {'not': {'flag': 'nb_sable_bought'}}, {'not': {'flag': 'nb_sable_settled'}}]}},
         {'def': 'npc_nb_03', 'x': 27, 'y': 17, 'facing': 2, 'if': {'any': [{'not': {'flag': 'odile_joined'}}, {'all': [{'any': [{'flag': 'odile_left'}, {'flag': 'odile_gone'}]}, {'not': {'inParty': 'npc_nb_03'}}]}]}},
         {'def': 'npc_nb_04', 'x': 20, 'y': 21, 'facing': 3},
         {'def': 'npc_nb_05', 'x': 10, 'y': 36, 'facing': 1},

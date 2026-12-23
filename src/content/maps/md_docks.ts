@@ -1842,25 +1842,13 @@ export const md_docks: MapDef = {
       def: "npc_dk_03",
       x: 56,
       y: 37,
-      facing: 3,
-      if: {
-        not: {
-          flag: "dk_platt",
-          eq: "off"
-        }
-      }
+      facing: 3
     },
     {
       def: "npc_dk_04",
       x: 44,
       y: 47,
-      facing: 2,
-      if: {
-        not: {
-          flag: "dk_oksana",
-          eq: "gone"
-        }
-      }
+      facing: 2
     },
     {
       def: "npc_dk_05",
@@ -1868,28 +1856,18 @@ export const md_docks: MapDef = {
       y: 20,
       facing: 2,
       if: {
-        all: [
-          {
-            not: {
-              flag: "dk_roux",
-              eq: "recalled"
+        not: {
+          all: [
+            {
+              flag: "ln_called"
+            },
+            {
+              not: {
+                flag: "ln_done"
+              }
             }
-          },
-          {
-            not: {
-              all: [
-                {
-                  flag: "ln_called"
-                },
-                {
-                  not: {
-                    flag: "ln_done"
-                  }
-                }
-              ]
-            }
-          }
-        ]
+          ]
+        }
       }
     },
     {

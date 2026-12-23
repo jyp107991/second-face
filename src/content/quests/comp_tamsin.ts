@@ -1,7 +1,7 @@
 import type { QuestDef } from '../../engine/quest/quest';
 
 /** Tamsin Roe's personal line (U8): Meridian's records office has no entry for her. Started at her camp fire (d_c9_tamsin,
- * stage 3, in Meridian); answered by Pell through the Grille at Knock (d_kn_grille, with her there) or by Nine at the fire
+ * stage 3, in Meridian); answered by Pell through the Grille at Knock (d_a3_grille, with her there) or by Nine at the fire
  * (d_c9_tamsin, with Nine travelling); closed at her fire when she decides what to do with it. Flags: tam_s3, tam_uncounted →
  * tam_why → tam_secret (mother | ines | kept). No day limit. */
 export const q_comp_tamsin: QuestDef = {

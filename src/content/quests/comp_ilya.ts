@@ -15,7 +15,7 @@ export const q_comp_ilya: QuestDef = {
   stages: {
     letter: {
       journal: 'Ilya Strand carries a letter in a city envelope, heavy paper with a tower in a ring on the flap, that came for his wife the spring before the raid. She read it, put it in the medicine store, and never said what it said. Nobody in Shale reads that hand. The city\'s own clerks do.',
-      objectives: [{ id: 'read', text: 'Find someone who reads the city\'s hand: a clerk of theirs, or a unit', done: { flag: 'ilya_letter_read' } }],
+      objectives: [{ id: 'read', text: 'Find someone who reads the city\'s hand: a clerk of theirs, or a unit. There is a records desk in Meridian', done: { flag: 'ilya_letter_read' } }],
       next: [{ if: { flag: 'ilya_letter_read' }, stage: 'why' }],
     },
     why: {

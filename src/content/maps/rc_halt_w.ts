@@ -525,12 +525,6 @@ export const rc_halt_w: MapDef = {
                   flag: "rc_chela",
                   eq: "stocks"
                 }
-              },
-              {
-                not: {
-                  flag: "rc_chela",
-                  eq: "dead"
-                }
               }
             ]
           },

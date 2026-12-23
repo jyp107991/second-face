@@ -1410,6 +1410,58 @@ export const md_sink: MapDef = {
       ]
     },
     {
+      id: "pale_store",
+      x: 54,
+      y: 10,
+      w: 4,
+      h: 16,
+      once: false,
+      if: {
+        all: [
+          {
+            flag: "unlocked:md_sink/sk_cold"
+          },
+          {
+            item: "k_sk_heart"
+          },
+          {
+            not: {
+              member: "pale"
+            }
+          },
+          {
+            not: {
+              any: [
+                {
+                  flag: "sk_heart_bought"
+                },
+                {
+                  flag: "sk_heart_pale_paid"
+                },
+                {
+                  flag: "sk_fight_pumps"
+                },
+                {
+                  flag: "sk_fight_pale"
+                },
+                {
+                  out: "npc_sk_06"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      effects: [
+        {
+          event: "talk",
+          data: {
+            npc: "npc_sk_06"
+          }
+        }
+      ]
+    },
+    {
       id: "pale",
       x: 54,
       y: 10,

@@ -84,6 +84,21 @@ namespace SecondFace.Core.World
             return null;
         }
 
+        /// <summary>What a few leads laid side by side come to: nothing; a part of something, the rest of it still to be found; or the whole.</summary>
+        public enum Fit { None, Part, Whole }
+
+        /// <summary>What of the leads one has adds up already, and has not been put together yet.</summary>
+        public static IEnumerable<ConclusionDef> Ripe(GameState g, IReadOnlyDictionary<string, ConclusionDef> conclusions) =>
+            conclusions == null ? Enumerable.Empty<ConclusionDef>() : conclusions.Values.Where(c => !g.World.Conclusions.Contains(c.Id) && c.From.All(g.World.Leads.Contains));
+
+        /// <summary>Lays the leads picked out side by side (<see cref="TryConclude"/>: ten minutes, whatever comes of it), and says how near it was.</summary>
+        public static Fit PutTogether(GameState g, ICollection<string> picked, IReadOnlyDictionary<string, ConclusionDef> conclusions, out ConclusionDef made, ILogicHost host = null)
+        {
+            made = TryConclude(g, picked, conclusions, host);
+            if (made != null) return Fit.Whole;
+            return picked.Count > 0 && conclusions.Values.Any(c => !g.World.Conclusions.Contains(c.Id) && picked.Count < c.From.Count && picked.All(c.From.Contains)) ? Fit.Part : Fit.None;
+        }
+
         /// <summary>Resolve due events. Each resolves once: world.events[id] = happened | prevented.</summary>
         public static List<string> RunWorldEvents(GameState g, IReadOnlyDictionary<string, WorldEventDef> events, ILogicHost host = null)
         {

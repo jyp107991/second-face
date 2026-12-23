@@ -429,7 +429,7 @@ export const d_ln_lowe: DialogueDef = {
     order: { text: ORDER_TERMS.map((t) => ({ ...t, text: `He takes the copy out of its case and reads it to you in full, the way he would read it to the holding, without leaving a word out: the holding returned to the schedule, every claim on its stores void against the city, the stores to Precinct supply. "${t.text}" He folds it. "And the first name to be read. You know whose."` })), again: 'The order, read in full.', options: [{ text: 'Something else.', next: 'hub' }] },
     calla: {
       text: [
-        { if: F('ca_calla_listed'), text: '"She is on the Court of Accounts\' docket. Sedition, listed." He does not look away. "You have seen the docket. The order reads the docket\'s names first, wherever they are found. She was found here."' },
+        { if: { knows: 'ca_calla_listed' }, text: '"She is on the Court of Accounts\' docket. Sedition, listed." He does not look away. "You have seen the docket. The order reads the docket\'s names first, wherever they are found. She was found here."' },
         { text: '"The record holds a sedition docket in her name. The order reads the docket\'s names first, wherever they are found." He does not look away. "She was found here. She is on her way to the city to be heard."' },
       ],
       again: '"She is on her way to the city to be heard."',
@@ -836,7 +836,7 @@ const CALLA_FREE = (how: string, text: string, extra: Effect[]): Effect[] => [
 /** On Openfield's line with West Halt's watch while the Long Night is on (the condition of `ln_chela` in tools/maps/gen_openfield.py). */
 const CHELA_AT_OPENFIELD: Cond = { all: [F('ln_called'), { not: F('ln_done') }, F('ln_came_halts'), { not: F('rc_kettle_fight') }, { not: { all: [F('rc_kettle_run'), { not: F('rc_bandits') }] } }] };
 /** At West Halt: she and her watch, to be asked (as her placement in tools/maps/gen_rc_corridor.py has it). */
-const CHELA_HERE: Cond = { all: [{ not: { dead: 'npc_rc_02' } }, { not: F('rc_chela', 'off') }, { not: F('rc_chela', 'stocks') }, { not: F('rc_chela', 'dead') }, { not: CHELA_AT_OPENFIELD }] };
+const CHELA_HERE: Cond = { all: [{ not: { dead: 'npc_rc_02' } }, { not: F('rc_chela', 'off') }, { not: F('rc_chela', 'stocks') }, { not: CHELA_AT_OPENFIELD }] };
 
 export const d_ln_car: DialogueDef = {
   id: 'd_ln_car', owner: 'npc_sh_05', start: [{ node: 'car' }],

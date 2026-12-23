@@ -4527,6 +4527,38 @@ MonoBehaviour:
     m_Localized: "Too late"
     m_Metadata:
       m_Items: []
+  - m_Id: 6961751300358635
+    m_Localized: "goes with something else you have noticed"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358636
+    m_Localized: "picked out"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358637
+    m_Localized: "Pick this out"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358638
+    m_Localized: "Put it back"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358639
+    m_Localized: "Put them together"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358640
+    m_Localized: "These belong together, and there is something still missing."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358641
+    m_Localized: "You turn them over for a while. They do not add up to anything you could say aloud."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358642
+    m_Localized: "Two things you have noticed belong together. In the notebook, under Leads, pick them out and put them together."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

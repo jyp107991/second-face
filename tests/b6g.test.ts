@@ -3,6 +3,7 @@ import { CHROME, CONCLUSIONS, DIALOGUES, FACTIONS, FAMILIES, ITEMS, LEADS, LETTE
 import {
   A3_FORCES_DIALOGUES, GRILLE_BURNED_NODES, HALE_DOWN, HALE_FIGHTING, HALE_KILLED, UW_DOWN, UW_FIGHTING, UW_FOUGHT, UW_PLACED,
 } from '../src/content/dialogue/a3_forces';
+import { d_kn_grille } from '../src/content/dialogue/knock';
 import { A3_EVENTS } from '../src/content/world/a3_events';
 import { B_MEANS, D_PEOPLE, GUILD_IN_PLAY, HALE_HERE, PETRA_DEAD } from '../src/content/world/a3_conds';
 import { validateContent } from '../src/engine/data/validate';
@@ -316,7 +317,7 @@ describe('B6g: the Unwritten answered', () => {
     const b = game('prepared', { companions: { tamsin: 'inside' } });
     b.g.flags.a3_mother = 'burned';
     expect(view('d_a3_grille', b.g, b.q).text).toContain('Don\'t say blue');
-    for (const id of Object.keys(GRILLE_BURNED_NODES)) expect(DIALOGUES.d_kn_grille.nodes[id], id).toBeUndefined();
+    for (const id of Object.keys(GRILLE_BURNED_NODES)) expect(d_kn_grille.nodes[id], id).toBeUndefined();
   });
 });
 

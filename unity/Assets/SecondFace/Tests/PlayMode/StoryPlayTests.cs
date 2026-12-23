@@ -386,7 +386,7 @@ namespace SecondFace.Tests
         private IEnumerator Deed(Beat b)
         {
             _trod.Clear();
-            for (var n = 0; n < 24 && b.Map != null && b.Kind is not (Beat.Party or Beat.Read or Beat.Go) && Here.Map(_core.G) != b.Map; n++)
+            for (var n = 0; n < 24 && b.Map != null && b.Kind is not (Beat.Party or Beat.Camp or Beat.Join or Beat.Read or Beat.Go) && Here.Map(_core.G) != b.Map; n++)
             {
                 var hop = _core.Toward(b.Map);
                 if (hop == null) { Row(true, "way", $"{Here.Map(_core.G)} to {b.Map}", "one", "none"); yield break; }
@@ -626,12 +626,27 @@ namespace SecondFace.Tests
                 case Beat.Far: G.World.KnownLocations.Add(b.Place); break;
                 case Beat.Step: yield return Step(b); break;
                 case Beat.Talk: yield return Talk(b); break;
-                case Beat.Party:
+                case Beat.Party: case Beat.Camp:
                 {
                     yield return Until(() => Walk.Party != null && Walk.Party.Of(b.Id) != null, 15f);
                     var one = Walk.Party != null ? Walk.Party.Of(b.Id) : null;
                     if (one == null) { Row(true, "person", b.Id, "travels along", "is not there"); yield break; }
                     yield return Speak(one, b);
+                    break;
+                }
+                // (two or three leads picked out in the notebook and put together there)
+                case Beat.Join:
+                {
+                    _acted = true;
+                    var book = _boot.OpenNotebook(null);
+                    yield return Until(() => book != null && book.IsOpen, 10f);
+                    if (book == null) { Row(true, "notebook", b.Id, "opens", "does not"); yield break; }
+                    book.Show("leads"); yield return null;
+                    foreach (var lead in Registry.Conclusions[b.Id].From) { if (!book.Entries.Any(e => e.Id == lead)) Row(true, "notebook", lead, "is written there", "is not"); book.Pick(lead); yield return null; }
+                    if (book.JoinButton == null) Row(true, "notebook", b.Id, "can be put together", "has no button for it"); else book.Join();
+                    yield return null;
+                    if (!G.World.Conclusions.Contains(b.Id)) Row(true, "notebook", b.Id, "is made", $"is not ({book.Answer})");
+                    book.Close();
                     break;
                 }
                 case Beat.Read:
@@ -667,7 +682,7 @@ namespace SecondFace.Tests
             if (who == null) { Row(!_heard.Any(h => h.Tree == b.Tree), "person", $"{b.Map} {b.Id}", "stays", "left before they were spoken to"); yield break; }
             var heard = _heard.Count;
             Finger(who.GetComponent<Interactable>(), $"{b.Map} {b.Id}");
-            Walk.StartCoroutine(Walk.Respond(who.GetComponent<Interactable>(), "talk"));
+            Walk.StartCoroutine(b.Kind == Beat.Camp ? Walk.Fireside(who.GetComponent<Interactable>()) : Walk.Respond(who.GetComponent<Interactable>(), "talk"));
             yield return Until(() => Asks, 40f);
             if (!Asks) { Row(true, "talk", $"{b.Map} {b.Id} {b.Tree}", "opens", $"did not ({State()})"); yield break; }
             yield return Attend();

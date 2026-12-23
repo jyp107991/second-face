@@ -715,6 +715,28 @@ export const overpass: MapDef = {
       facing: 2
     },
     {
+      def: "npc_rd_01",
+      id: "npc_rd_01_late",
+      x: 25,
+      y: 20,
+      facing: 2,
+      schedule: [],
+      if: {
+        all: [
+          {
+            flag: "vasha_coup_agreed",
+            eq: true
+          },
+          {
+            hour: {
+              from: 22,
+              to: 5
+            }
+          }
+        ]
+      }
+    },
+    {
       def: "npc_rd_02",
       x: 33,
       y: 20,

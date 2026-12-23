@@ -1,6 +1,6 @@
 import type { DialogueDef } from '../../engine/dialogue/dialogue';
 import { A3_DOOR_START, A3_HATCH_START, A3_WAY_NODES } from './a3_cistern';
-import { A3X_DOOR_START, A3X_HATCH_START, A3X_NODES } from './a3_door';
+import { A3X_DOOR_NODES, A3X_DOOR_START, A3X_HATCH_NODES, A3X_HATCH_START } from './a3_door';
 
 /** Knock: the opening (a hatch day, a night watch, the morning after). Flags kn_*; the old opening's flags the later
  * chapters read (c9_examined, c9_council_done, c9_tamsin_*, pell_met) are set here where their meaning still holds. */
@@ -258,7 +258,7 @@ export const d_kn_hatch: DialogueDef = {
       options: [{ text: '(Leave it.)', exit: true }],
     },
     ...A3_WAY_NODES,
-    ...A3X_NODES,
+    ...A3X_HATCH_NODES,
   },
 };
 
@@ -931,7 +931,7 @@ export const d_kn_door: DialogueDef = {
     },
     knock: { speaker: 'narrator', text: 'Your knuckles make no sound at all on it. Somewhere in Knock, someone laughs at you, kindly. Everyone does it once.', options: [{ text: '(Leave it.)', exit: true }] },
     ...A3_WAY_NODES,
-    ...A3X_NODES,
+    ...A3X_DOOR_NODES,
   },
 };
 
