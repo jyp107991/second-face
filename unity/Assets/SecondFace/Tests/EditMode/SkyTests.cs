@@ -75,7 +75,7 @@ namespace SecondFace.Tests
         public void ANightIsNoBrighterForAGuardThanInThePicture()
         {
             var night = Sky.At(23.5, WeatherKind.Clear);
-            Assert.That(night.LightIntensity, Is.LessThan(0.8f), "the moon's, not the sun's");
+            Assert.That(night.LightIntensity, Is.LessThan(0.5f), "the moon's, not the sun's (BootTests asks the same of the light itself)");
             Assert.That(night.EyeLight, Is.LessThanOrEqualTo(night.LightIntensity)); Assert.That(night.EyeSky, Is.LessThanOrEqualTo(night.AmbientSky.Luma), "what the player sees by is never less than what a guard does");
             Assert.That(Stealth.Light(night.EyeLight, false, night.EyeSky, 0), Is.EqualTo(0.12).Within(0.02), "dark enough to sneak");
             var noon = Sky.At(12, WeatherKind.Clear);

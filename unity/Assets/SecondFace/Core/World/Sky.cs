@@ -114,8 +114,8 @@ namespace SecondFace.Core.World
             // (the night and the dusk are set by what a phone shows, which grades the picture: dark tones fall by half there and the darkest go
             // to nothing (SkyTests reckons it so). The ground between the lamps reads by the moon, and in its shadow; at dusk, when neither sun
             // nor moon gives anything, the sky does. The last two: what the people in it see by, which is no more than before)
-            new(-90f, H(0xccd6ec), 0.66f, H(0x0d1830), H(0x263554), H(0x10151e), H(0x000000), H(0x7280aa), H(0x5a6582), H(0x31343e), H(0x243048), 0.32f, 0x3a4a70),
-            new(-14f, H(0xccd6ec), 0.66f, H(0x101d3a), H(0x2c3d5f), H(0x121720), H(0x000000), H(0x7886b0), H(0x5f6a88), H(0x32353f), H(0x28344c), 0.32f, 0x3c4c72),
+            new(-90f, H(0xdde7ff), 0.49f, H(0x0d1830), H(0x263554), H(0x10151e), H(0x000000), H(0x7280aa), H(0x5a6582), H(0x31343e), H(0x243048), 0.32f, 0x3a4a70),
+            new(-14f, H(0xdde7ff), 0.49f, H(0x101d3a), H(0x2c3d5f), H(0x121720), H(0x000000), H(0x7886b0), H(0x5f6a88), H(0x32353f), H(0x28344c), 0.32f, 0x3c4c72),
             new(-6f, H(0x9aa6d0), 0.10f, H(0x24365e), H(0x8a6a78), H(0x1e1c20), H(0x7a4a50), H(0xa6afd2), H(0x928ba4), H(0x3c3a46), H(0x6a5a68), 0.10f, 0x4e5a80),
             new(-1f, H(0xff9a5c), 0.25f, H(0x3a5a8e), H(0xe0906a), H(0x3a3028), H(0xff8a50), H(0xacaeca), H(0xb29686), H(0x443a34), H(0xc0907a), -1, 0x6a7aa0),
             new(4f, H(0xffb47a), 1.1f, H(0x4a74b0), H(0xf0b48a), H(0x5a4a3a), H(0xffa060), H(0x9aa6c8), H(0xbca28c), H(0x463c32), H(0xd8b49a), -1, 0x8496bc),

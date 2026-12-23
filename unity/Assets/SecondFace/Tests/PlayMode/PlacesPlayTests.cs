@@ -685,16 +685,28 @@ namespace SecondFace.Tests
                 foreach (var d in dressings) if (d.Light != null) d.Light.SetFloat("_Gain", time == "moon" ? 0f : gains[d]);   // (by the moon alone)
                 // open ground between the player and the camera (nobody stands before it) with nothing between it and the light
                 var ahead = Quaternion.Euler(0f, 90f, 0f) * away;
-                Vector3? found = null;
+                Vector3? found = null; var tried = 0;
                 for (var k = 0; k < 160 && found == null; k++)
                 {
                     var r = 1.2f + k / 16 * 0.7f; var a = k * 2.399f; var p = feet + new Vector3(Mathf.Cos(a) * r, 0f, Mathf.Sin(a) * r); if (Vector3.Dot(p - feet, ahead) > -0.8f) continue;
                     bool Down(Vector3 q, out Vector3 on) { on = q; if (!Physics.Raycast(q + Vector3.up * 1.5f, Vector3.down, out var hit, 3f, ~0, QueryTriggerInteraction.Ignore)) return false; on = hit.point; return true; }
                     if (!Down(p, out var foot) || !Down(p + away * 0.3f, out var next) || !Down(p + away * 0.6f, out var last) || Mathf.Abs(next.y - foot.y) > 0.02f || Mathf.Abs(last.y - foot.y) > 0.03f) continue;
                     if (Physics.Raycast(foot + Vector3.up * 0.1f, light, 60f, ~0, QueryTriggerInteraction.Ignore) || Physics.Raycast(next + Vector3.up * 0.1f, light, 60f, ~0, QueryTriggerInteraction.Ignore) || Physics.CheckSphere(foot + Vector3.up * 0.9f, 0.4f, ~0, QueryTriggerInteraction.Ignore)) continue;
+                    // (the dressing has no colliders and a low sun throws a pole's shadow thirty metres: the picture says whether the light falls here, the
+                    // same with the sun's shadows as without them)
+                    cam.transform.rotation = Quaternion.Euler(50f, Mathf.Atan2(away.x, away.z) * Mathf.Rad2Deg + 90f, 0f); cam.transform.position = foot + Vector3.up * 0.4f - cam.transform.rotation * Vector3.forward * OrbitRig.MinDistance; cam.aspect = (float)across / high;
+                    var sun = stage.Sky.Sun; var kind = sun.shadows; body.enabled = false; sun.shadows = LightShadows.None; yield return null; yield return null; var open = Pixels();
+                    sun.shadows = kind; yield return null; yield return null; var cast = Pixels(); bool lies = true; tried++;
+                    for (var d = 0.05f; lies && d < 0.65f; d += 0.1f) for (var o = -0.12f; lies && o <= 0.121f; o += 0.06f)
+                    {
+                        var at = cam.WorldToViewportPoint(foot + away * d + ahead * o); int x = Mathf.RoundToInt(at.x * across), y = Mathf.RoundToInt(at.y * high); if (x < 2 || y < 0 || x >= across - 2 || y >= high) { lies = false; break; }
+                        float a0 = 0f, a1 = 0f; for (var i = -2; i <= 2; i++) { a0 += open[y * across + x + i].grayscale; a1 += cast[y * across + x + i].grayscale; }
+                        lies = a1 > a0 * 0.94f;
+                    }
+                    if (!lies) continue;
                     found = foot;
                 }
-                if (found == null) { wrong.Add($"{time}: no open ground near the player"); continue; }
+                if (found == null) { wrong.Add($"{time}: no open ground in the light near the player ({tried} spots looked at)"); continue; }
                 rod.transform.position = found.Value + Vector3.up * 0.85f;
                 foreach (var (name, distance, pitch, most) in new[] { ("near", OrbitRig.MinDistance, 50f, 0.05f), ("far", OrbitRig.MaxDistance, 62f, 0.08f) })
                 {
