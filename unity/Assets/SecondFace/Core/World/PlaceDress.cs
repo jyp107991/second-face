@@ -1474,7 +1474,7 @@ namespace SecondFace.Core.World
             foreach (var k in on) { var (x, z) = _walk.Middle(k); One(x, z, 6.4f); }
         }
 
-        /// <summary>Where one comes in, and where the people are, there are never fewer than three lights in view: what is short of it is put where
+        /// <summary>Where one comes in, and where the people are, there are never fewer than three lights in view, five in a city: what is short of it is put where
         /// it is darkest there; at the end (<paramref name="low"/>) only what nobody walks round, so nothing is shut off by it.</summary>
         private void Seen(bool arrival, bool low = false)
         {
@@ -1485,10 +1485,10 @@ namespace SecondFace.Core.World
                 foreach (var p in m.Pools) if (frame(p.X, p.Y, p.Z) && !lights.Any(o => (o.X - p.X) * (o.X - p.X) + (o.Z - p.Z) * (o.Z - p.Z) < 6f)) lights.Add((p.X, p.Z));
             }
             foreach (var t in Things) Count(t);
-            if (lights.Count >= 3) return;
+            var least = _city != null ? 5 : 3; if (lights.Count >= least) return;
             // (in the frame with a metre to spare, a lamp's height up)
             var free = new List<int>(); for (var k = 0; k < _used.Length; k++) { if ((k % _n + k / _n) % 2 != 0 || _used[k] != 0 || _nothing[k] && !_deck[k] || _walk.What(k) > PlaceReach.Low) continue; var (x, z) = _walk.Middle(k); if (frame(x - 1, 1.7f, z - 1) && frame(x + 1, 1.7f, z + 1) && frame(x + 1, 1.7f, z - 1) && frame(x - 1, 1.7f, z + 1) && frame(x, 2.9f, z)) free.Add(k); }
-            for (var tries = 0; lights.Count < 3 && free.Count > 0 && tries < 6; tries++)
+            for (var tries = 0; lights.Count < least && free.Count > 0 && tries < 6; tries++)
             {
                 // (the darkest first; of two alike the one by a way)
                 var done = false;
