@@ -18,8 +18,9 @@ namespace SecondFace.Tests
     /// women, armed as in a fight, fall twice each (shot from in front as they stand, from the side as they crouch) and lie where
     /// <see cref="LyingDead"/> leaves them. Of each limb the skin's lowest point over the ground is measured, and what is under it: the
     /// ground, the body itself or a thing lying there, within 3 cm. A limb that could still fall about its joint (over 5 cm in the air,
-    /// nothing under its outer part, not hanging down) is held up by nothing but the ragdoll: a fault. All of it, with how far each elbow and
-    /// knee was bent before and after, goes to <c>test-results/dead_weight.csv</c>; the picture is <c>dead_weight</c>.
+    /// nothing under its outer part, not hanging down) is held up by nothing but the ragdoll: a fault. So is an elbow or a knee bent the wrong
+    /// way. All of it, with how far each elbow and knee was bent before and after, goes to <c>test-results/dead_weight.csv</c>; the picture
+    /// is <c>dead_weight</c>.
     /// </summary>
     public class DeadWeightTests
     {
@@ -27,6 +28,8 @@ namespace SecondFace.Tests
         private const float On = 0.03f, Air = 0.05f;
         /// <summary>What holds a limb holds it out here at the least, as a share of its reach from its joint (nearer in, it still falls).</summary>
         private const float Out = 0.35f;
+        /// <summary>An elbow or a knee past straight by more than this bends the wrong way, past the other it is folded through (degrees).</summary>
+        private const float Back = 10f, Folded = 160f;
         private const float Cell = 0.02f;
 
         private enum Part : byte { Trunk, Head, UpperArmL, ForearmL, HandL, UpperArmR, ForearmR, HandR, ThighL, ShinL, FootL, ThighR, ShinR, FootR }
@@ -50,7 +53,8 @@ namespace SecondFace.Tests
             public Animator Animator;
             public SkinnedMeshRenderer Skin;
             public Part[] Parts;
-            public Vector4 Bent;          // elbows and knees as they fell (left, right, left, right)
+            public Vector3[] Hinges;      // what each elbow and knee turns about as it bends, in the space of the bone above it (left, right, left, right)
+            public Vector4 Bent;          // elbows and knees as they fell
         }
 
         [UnityTest, Timeout(1200000)]
@@ -65,7 +69,7 @@ namespace SecondFace.Tests
                     var (id, weapon) = Who[i];
                     var v = _fight.Person(id, new Vector3((i % 6 - 2.5f) * 4f, 0f, (fall * 2 + i / 6 - 1.5f) * 4f), weapon);
                     var a = v.Fighter.Animator;
-                    all.Add(new Fallen { Id = id, Name = $"{id}_{fall}", How = fall == 0 ? "standing, from in front" : "crouched, from the side", View = v, Animator = a, Skin = Skin(v.Body.gameObject), Parts = Parted(id) });
+                    all.Add(new Fallen { Id = id, Name = $"{id}_{fall}", How = fall == 0 ? "standing, from in front" : "crouched, from the side", View = v, Animator = a, Skin = Skin(v.Body.gameObject), Parts = Made(id).Parts, Hinges = Made(id).Hinges });
                     yield return null;
                 }
             yield return Seconds(1f);
@@ -74,7 +78,7 @@ namespace SecondFace.Tests
             for (var i = 0; i < all.Count; i++)
             {
                 var f = all[i];
-                f.Bent = Bent(f.Animator);
+                f.Bent = Bent(f);
                 f.View.Unit.C.Sheet.Hp = 0;
                 f.View.OnFall(f.View.Body.position + (i < Who.Length ? f.View.Body.forward : f.View.Body.right) * 6f);
             }
@@ -89,12 +93,14 @@ namespace SecondFace.Tests
             for (var t = 0f; t < LyingDead.Bound + 4f && all.Any(f => !dead.Still(f.Name)); t += Time.deltaTime) yield return null;
 
             var rows = new List<string> { "who,how,rested,after_s,part,lowest_cm,under_it,gap_cm,held_up,bend_as_they_fell,bend_lying" };
-            var faults = new List<string>(); var skins = new List<string>(); var rested = 0;
+            var faults = new List<string>(); var skins = new List<string>(); var turned = new List<string>(); var rested = 0;
             foreach (var f in all)
             {
                 Assert.That(dead.Still(f.Name), Is.True, f.Name + "'s fall is over");
                 var quiet = dead.Rested(f.Name, out var after); if (quiet) rested++;
                 Measure(f, quiet, after, rows, faults);
+                var bent = Bent(f);
+                for (var k = 0; k < 4; k++) if (bent[k] < -Back || bent[k] > Folded) turned.Add($"{f.Name} ({f.How}): the {(k % 2 == 0 ? "left" : "right")} {(k < 2 ? "elbow" : "knee")} bent {bent[k]:0}°");
                 // (a renderer's shadow is drawn or not by its bounds: the pose it lies in is within them)
                 foreach (var r in f.Animator.GetComponentsInChildren<SkinnedMeshRenderer>())
                 {
@@ -106,7 +112,7 @@ namespace SecondFace.Tests
             }
             var dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "test-results")); Directory.CreateDirectory(dir);
             File.WriteAllText(Path.Combine(dir, "dead_weight.csv"), string.Join("\n", rows) + "\n");
-            Debug.Log($"dead weight: {all.Count} falls, {rested} came to rest themselves, {faults.Count} limbs held up by nothing\n" + string.Join("\n", rows));
+            Debug.Log($"dead weight: {all.Count} falls, {rested} came to rest themselves, {faults.Count} limbs held up by nothing, {turned.Count} elbows and knees the wrong way\n" + string.Join("\n", rows));
 
             var cam = new GameObject("camera").AddComponent<Camera>();
             cam.transform.SetParent(_fight._root.transform);
@@ -115,6 +121,7 @@ namespace SecondFace.Tests
             yield return ScreenshotTests.Capture("dead_weight", 2400, 1600);
 
             Assert.That(skins, Is.Empty, "skins that lie out of their bounds");
+            Assert.That(turned, Is.Empty, "elbows and knees bend one way");
             Assert.That(faults, Is.Empty, "limbs held up by nothing (test-results/dead_weight.csv)");
         }
 
@@ -124,32 +131,52 @@ namespace SecondFace.Tests
             go.GetComponentsInChildren<SkinnedMeshRenderer>(true).FirstOrDefault(r => r.name.StartsWith("Body_") && r.name.Contains("LOD0"))
             ?? go.GetComponentsInChildren<SkinnedMeshRenderer>(true).Where(r => r.sharedMesh != null).OrderByDescending(r => r.sharedMesh.vertexCount).First();
 
-        /// <summary>How far each elbow and knee is bent (left elbow, right, left knee, right; 0: straight), degrees.</summary>
-        private static Vector4 Bent(Animator a)
+        private static readonly (HumanBodyBones Up, HumanBodyBones At, HumanBodyBones End)[] Bends =
         {
-            float At(HumanBodyBones u, HumanBodyBones l, HumanBodyBones e)
+            (HumanBodyBones.LeftUpperArm, HumanBodyBones.LeftLowerArm, HumanBodyBones.LeftHand), (HumanBodyBones.RightUpperArm, HumanBodyBones.RightLowerArm, HumanBodyBones.RightHand),
+            (HumanBodyBones.LeftUpperLeg, HumanBodyBones.LeftLowerLeg, HumanBodyBones.LeftFoot), (HumanBodyBones.RightUpperLeg, HumanBodyBones.RightLowerLeg, HumanBodyBones.RightFoot),
+        };
+
+        /// <summary>How far each elbow and knee is bent (left elbow, right, left knee, right; 0: straight, less: the wrong way), degrees.</summary>
+        private static Vector4 Bent(Fallen f)
+        {
+            var bent = Vector4.zero;
+            for (var k = 0; k < 4; k++)
             {
-                var m = a.GetBoneTransform(l).position;
-                return Vector3.Angle(m - a.GetBoneTransform(u).position, a.GetBoneTransform(e).position - m);
+                var up = f.Animator.GetBoneTransform(Bends[k].Up); var at = f.Animator.GetBoneTransform(Bends[k].At).position;
+                bent[k] = Vector3.SignedAngle(at - up.position, f.Animator.GetBoneTransform(Bends[k].End).position - at, up.rotation * f.Hinges[k]);
             }
-            return new Vector4(At(HumanBodyBones.LeftUpperArm, HumanBodyBones.LeftLowerArm, HumanBodyBones.LeftHand), At(HumanBodyBones.RightUpperArm, HumanBodyBones.RightLowerArm, HumanBodyBones.RightHand),
-                               At(HumanBodyBones.LeftUpperLeg, HumanBodyBones.LeftLowerLeg, HumanBodyBones.LeftFoot), At(HumanBodyBones.RightUpperLeg, HumanBodyBones.RightLowerLeg, HumanBodyBones.RightFoot));
+            return bent;
         }
 
         // ---- the skin, by limb
 
-        private static readonly Dictionary<string, Part[]> Known = new();
+        private static readonly Dictionary<string, (Part[] Parts, Vector3[] Hinges)> Known = new();
 
         /// <summary>Which limb each point of the body's skin belongs to: the nearest bone's, less how thick the limb is, as the body is made
-        /// (its limbs apart). The meshes themselves are not readable; what is baked from them is.</summary>
-        private Part[] Parted(string id)
+        /// (its limbs apart; the meshes themselves are not readable, what is baked from them is). And what its elbows and knees turn about:
+        /// in the Humanoid's neutral pose they are bent.</summary>
+        private (Part[] Parts, Vector3[] Hinges) Made(string id)
         {
             if (Known.TryGetValue(id, out var known)) return known;
             var go = Object.Instantiate(_fight._cat.Get(id), new Vector3(0f, 0f, 60f), Quaternion.identity, _fight._root.transform);
-            var bones = Bones(go.GetComponentInChildren<Animator>());
+            var a = go.GetComponentInChildren<Animator>(); var bones = Bones(a);
             var parts = Baked(Skin(go), out _).Select(p => bones.OrderBy(b => FromLine(p, b.A, b.B) - b.Thick).First().Part).ToArray();
+            using (var hp = new HumanPoseHandler(a.avatar, a.transform))
+            {
+                var pose = new HumanPose();
+                hp.GetHumanPose(ref pose);
+                for (var i = 0; i < pose.muscles.Length; i++) pose.muscles[i] = 0f;
+                hp.SetHumanPose(ref pose);
+            }
+            var hinges = Bends.Select(b =>
+            {
+                var up = a.GetBoneTransform(b.Up); var at = a.GetBoneTransform(b.At).position; var u = at - up.position; var l = a.GetBoneTransform(b.End).position - at;
+                Assert.That(Vector3.Angle(u, l), Is.InRange(40f, 120f), $"{id}: the {b.At} is bent in the neutral pose (else it tells of no hinge)");
+                return Quaternion.Inverse(up.rotation) * Vector3.Cross(u, l).normalized;
+            }).ToArray();
             Object.Destroy(go);
-            return Known[id] = parts;
+            return Known[id] = (parts, hinges);
         }
 
         private static List<(Part Part, Vector3 A, Vector3 B, float Thick)> Bones(Animator a)
@@ -222,7 +249,7 @@ namespace SecondFace.Tests
                     }
             }
             Vector3 J(HumanBodyBones b) => f.Animator.GetBoneTransform(b).position;
-            var bent = Bent(f.Animator);
+            var bent = Bent(f);
             string One(Part part, float low, string under, float gap, bool? held, string was = "", string now = "") =>
                 $"{f.Name},\"{f.How}\",{quiet},{after:0.0},{part},{low * 100f:0.0},{under},{(float.IsInfinity(gap) ? "" : (gap * 100f).ToString("0.0"))},{(held == null ? "" : held.Value ? "in the air" : "no")},{was},{now}";
 
