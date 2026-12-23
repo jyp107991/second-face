@@ -1,7 +1,9 @@
 """What forty years do to each head's shape, held inside what the sculptor allows: the years' shapes at their full, then, for every measured feature that
 ends more than TOL mm past the library's own spread for the sex (the ends the sculptor's sliders stop at; or past the head's own value where that is
 already outside), the shapes that push it that way taken back and the slider that moves it the other way given a little; the old shape itself last.
-A landmark that jumps to another place on the surface (its change far from the one the shapes make on every other head) says nothing and is left out."""
+A landmark that jumps to another place on the surface (its change far from the one the shapes make on every other head) says nothing and is left out.
+With heads after its name it solves those alone and keeps the others' rows. A head whose export carries no shapes (RbPerson.Face false) has nothing to
+solve: a row of noughts, and the years are its lines and its hair alone."""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from bake import *; from rocketbox_features import Face; import warnings; warnings.filterwarnings('ignore')
 e=np.load(A+'work/effect.npz'); FT=[str(x) for x in e['ft']]; EFF={}
@@ -39,7 +41,8 @@ def solve(n):
         if x['aged']<=.2: break
     return x,first,[(round(a,1),k) for a,k,_ in past]
 if __name__=='__main__':
-    R={}
-    for n in SELECT:
+    some=sys.argv[1:]; R=json.load(open(A+'work/years.json')) if some else {}
+    for n in some or EVERY:
+        if 'key_aged' not in np.load(A+'heads/'+n+'.npz').files: R[n]={}; print(n,'has no shapes in its export: nothing of it moves'); continue
         x,a,b=solve(n); R[n]={k:round(float(v),3) for k,v in x.items() if v>1e-3}; print(n,'aged',round(x['aged'],2),'before',a,'after',b,{k:round(v,2) for k,v in R[n].items() if abs(v-X['m' if P[n]['male'] else 'f'].get(k,0))>.01},flush=True)
-    json.dump(R,open(A+'work/years.json','w'),indent=1); v=np.array([r['aged'] for r in R.values()]); print('of',len(v),': the old shape whole on',(v>=.99).sum(),', least',v.min(),', under .6 on',(v<.6).sum())
+    json.dump(R,open(A+'work/years.json','w'),indent=1); v=np.array([r['aged'] for r in R.values() if r]); print('of',len(v),': the old shape whole on',(v>=.99).sum(),', least',v.min(),', under .6 on',(v<.6).sum())
