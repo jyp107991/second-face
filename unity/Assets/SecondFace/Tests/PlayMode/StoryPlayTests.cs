@@ -383,15 +383,6 @@ namespace SecondFace.Tests
 
         // ---- a deed
 
-        /// <summary>Whether the same comes of a deed once the one it is done with is up: a word that is only to be had while they sleep is a fault of
-        /// the content's (the story written down knows no beds, so its own hour says nothing of it).</summary>
-        private bool Later(Beat b, double up)
-        {
-            var w = _plan.At(_layout, StoryPlan.Copy(_core.G)); w.G.Minutes += up;
-            return w.Do(b) && w.Beats.FindLast(x => x.Kind == b.Kind && x.Id == b.Id) is { } done
-                && b.Said.Where(x => b.Tree == null || !x.StartsWith(b.Tree + ".", StringComparison.Ordinal)).All(done.Said.Contains);   // (an answer with no name of its own goes by its place on the page, which changes)
-        }
-
         private IEnumerator Deed(Beat b)
         {
             _trod.Clear();
@@ -407,7 +398,7 @@ namespace SecondFace.Tests
             yield return Let(_core.Off(b), "its time of day");
             if (_core.Up(b) is > 0 and var up)
             {
-                Row(up >= 1440 || !Later(b, up), "hour", b.Id, "about at " + (_core.G.Minutes / 60 % 24).ToString("0.0"), up < 1440 ? $"asleep or away for {up / 60:0.0} h more" : "never about");
+                Row(up >= 1440 || !_plan.Later(_layout, _core.G, b, up), "hour", b.Id, "about at " + (_core.G.Minutes / 60 % 24).ToString("0.0"), up < 1440 ? $"asleep or away for {up / 60:0.0} h more" : "never about");
                 if (up < 1440) yield return Let(up, "somebody to be up");
             }
             if (!(b.Kind == Beat.Step && Trod(b)) && _core.Due(b) is > 0 and var due) { Row(false, "hour", b.Map + " " + b.Id, "so already", $"the day brings it in {due / 60:0.0} h"); yield return Let(due, "what the day is to bring"); }
@@ -475,7 +466,7 @@ namespace SecondFace.Tests
         private IEnumerator Let(double minutes, string why)
         {
             if (minutes <= 0) yield break;
-            yield return Both($"{minutes / 60:0.0} h for {why}", (w, heard) => { w.Heard = heard; return w.Do(new Beat { Kind = Beat.Wait, Minutes = minutes }); }, Pass(minutes));
+            yield return Both($"{minutes / 60:0.0} h for {why}", (w, heard) => { w.Heard = heard; return w.Do(new Beat { Kind = Beat.Wait, Minutes = minutes }); }, Pass(minutes), waited: true);
         }
 
         private readonly List<Beat> _heard = new(), _ahead = new();
@@ -486,7 +477,7 @@ namespace SecondFace.Tests
 
         /// <summary>One thing done in the game and in Core: the game first, with the answers the story has for whatever opens; then the story
         /// with the answers the game gave; then the two compared, and the game put where the story is.</summary>
-        private IEnumerator Both(string what, Func<StoryWalk, List<Beat>, bool> core, IEnumerator engine, Beat deed = null)
+        private IEnumerator Both(string what, Func<StoryWalk, List<Beat>, bool> core, IEnumerator engine, Beat deed = null, bool waited = false)
         {
             var t = Now;
             // (what the story says will come of it)
@@ -510,10 +501,11 @@ namespace SecondFace.Tests
             if (!failed) { yield return Guarded(Quiet(), what + ": what came of it"); failed = _failed; }
 
             // the same in Core, as it went
-            var own = deed is { Kind: Beat.Step } ? deed : null; var before = _core.Beats.Count;
+            var own = deed is { Kind: Beat.Step } ? deed : null; var before = _core.Mark;
             // (walked into on the way: before the deed was begun, or on the last steps to what it is done with, nothing having been said yet)
             var here = Here.Map(_core.G); var its = own != null ? _fired.FindIndex(f => f.Map == own.Map && f.Id == own.Id) : -1;
-            bool Before((string Map, string Id, bool After, int Heard) f) => !f.After || f.Heard == 0 && f.Map == here && (own == null || _fired.IndexOf(f) < its);
+            // (and what fires while one waits, fires at the hour that has come: the story waits first, then treads on it)
+            bool Before((string Map, string Id, bool After, int Heard) f) => !waited && (!f.After || f.Heard == 0 && f.Map == here && (own == null || _fired.IndexOf(f) < its));
             var ways = _fired.Where(f => !(own != null && f.Map == own.Map && f.Id == own.Id)).ToList(); var first = ways.Where(Before).ToList();
             // (each with what was heard till the next, and what has not come up yet)
             var heard = new List<Beat>(); var upto = 0;
@@ -533,7 +525,7 @@ namespace SecondFace.Tests
             foreach (var f in ways.Where(f => !Before(f))) heard = Trodden(f.Map, f.Id, heard);
             Fought(heard);
             // (conversations: those the story had and the game had not, and the other way about)
-            var told = _core.Beats.Skip(before).SelectMany(b => b.Then.Prepend(b)).Where(b => b.Tree != null).Select(b => b.Tree).ToList();
+            var told = _core.Since(before).Where(b => b.Tree != null).Select(b => b.Tree).ToList();
             var opened = _heard.Where(h => h.Tree != null).Select(h => h.Tree).ToList();
             foreach (var x in told.ToList()) if (opened.Remove(x)) told.Remove(x);
             foreach (var x in told) Row(true, "talk", x, "opens", "did not open");

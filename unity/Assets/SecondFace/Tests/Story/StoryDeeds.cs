@@ -69,6 +69,13 @@ namespace SecondFace.Tests
             foreach (var f in G.Flags.Keys) if (f.StartsWith(Trodden, StringComparison.Ordinal)) _fired.Add(Slashed(f.Substring(Trodden.Length)));
         }
 
+        /// <summary>How far the story is told: for <see cref="Since"/>.</summary>
+        public (int Beats, int Then) Mark => (Beats.Count, Beats.Count > 0 ? Beats[Beats.Count - 1].Then.Count : 0);
+        /// <summary>What has been told since: each thing done with what came of it, and what came by itself before the next was (a word on the road
+        /// comes before the way is at its end, so it stands with the deed the way was gone after).</summary>
+        public IEnumerable<Beat> Since((int Beats, int Then) mark) =>
+            (mark.Beats > 0 ? Beats[mark.Beats - 1].Then.Skip(mark.Then) : Enumerable.Empty<Beat>()).Concat(Beats.Skip(mark.Beats).SelectMany(b => b.Then.Prepend(b)));
+
         /// <summary>What the game marks a trigger as trodden with.</summary>
         private const string Trodden = "trg.";
         private static string Slashed(string key) { var i = key.IndexOf('.'); return key.Substring(0, i) + "/" + key.Substring(i + 1); }
