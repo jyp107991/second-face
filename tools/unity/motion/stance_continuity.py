@@ -226,12 +226,15 @@ STATES = {
     'melee_block': ('block_mid_r_accad', None, 0.0, 0.9, False),
     'club2_strike': ('club_overhead_cmu', 'club_thrust_f_built', 0.0, 0.9, False),
     'throw': ('throw_overhand_m_cmu', 'throw_overhand_cmu', 0.0, 0.9, False),
+    'throw_long': ('throw_long_m_cmu', None, 0.0, 0.97, False),   # a man's behind a long gun, ending on its ready
     'cover_down': ('crouch_down_accad', 'crouch_down_f_accad', 0.0, 0.92, False),
     'cover_hold': ('ready_crouch_cmu', 'ready_crouch_cmu', 0.0, 1.0, True),
     'cover_hold_long': ('crouch_rifle_built', 'crouch_rifle_f_built', 0.0, 1.0, True),
     'cover_leave': ('crouch_to_run_accad', 'crouch_to_run_f_accad', 0.0, 0.3, False),
     'hit_front': ('hit_front_torso_built', 'hit_front_torso_f_built', 0.0, 0.9, False),
     'hit_head': ('hit_front_head_built', 'hit_front_head_f_built', 0.0, 0.9, False),
+    'hit_front_long': ('hit_front_torso_long_u_built', 'hit_front_torso_long_u_built', 0.0, 0.9, False),   # a long gun's, on its own ready
+    'hit_head_long': ('hit_front_head_long_u_built', 'hit_front_head_long_u_built', 0.0, 0.9, False),
     'miss_left': ('dodge_l_accad', None, 0.0, 1.0, False),   # (cut 1, as Core CombatMotion plays it; 0.85 until v4.9)
     'miss_right': ('dodge_r_accad', None, 0.0, 0.85, False),
     'miss_duck': ('duck_cmu', 'duck_cmu', 0.0, 0.3, False),
@@ -267,8 +270,9 @@ PAIRS = [
     ('cover_hold_long', 'rifle_aim', 'change', 'OnAim from a crouch (cover exit to fire)'),
     ('cover_hold_long', 'rifle_idle', 'change', 'OnStance stand (cover exit)'),
     ('cover_hold_long', 'cover_leave', 'change', 'OnMove out of cover'),
-    ('rifle_idle', 'hit_front', 'free', 'OnHit crit'), ('hit_front', 'rifle_idle', 'free', 'the hit back to the ready'),
+    ('rifle_idle', 'hit_front_long', 'free', 'OnHit crit'), ('hit_front_long', 'rifle_idle', 'free', 'the hit back to the ready'),
     ('rifle_idle', 'throw', 'free', 'OnThrow'), ('throw', 'rifle_idle', 'free', 'the throw back to the ready'),
+    ('rifle_idle', 'throw_long', 'free', 'OnThrow, a man'), ('throw_long', 'rifle_idle', 'free', 'the throw back to the ready'),
     # the pistol
     ('pistol_idle', 'pistol_aim', 'same', 'OnAim / OnHold'),
     ('pistol_aim', 'pistol_idle', 'same', 'Lower'),

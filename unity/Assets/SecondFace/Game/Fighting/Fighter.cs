@@ -526,7 +526,7 @@ namespace SecondFace.Game.Fighting
         {
             if (!Ready || s == null || _a == null || !_a.isActiveAndEnabled) return false;
             var layer = s.Layer == CombatMotion.ArmsLayer ? _armsLayer : _full;
-            var f = Mathf.Max(0f, fade ?? s.Fade);
+            var f = Mathf.Max(0f, fade ?? HitFade(s, from ?? s.From));
             _a.SetInteger(ArmsId, (int)Held.Arms);
             _a.SetBool(CrouchId, Crouched);
             if (!restart && Is(state) && s.Loop) { Bring(layer, f); return true; }
@@ -542,6 +542,34 @@ namespace SecondFace.Game.Fighting
                 _rootAsked = RootRow(s, state, out _rootCut) ? _plays : -1; _rootState = state; _rootAskedAt = Now;
             }
             else { Carrying = state; _askedArms = Time.frameCount; }
+            return true;
+        }
+
+        /// <summary>A hit's fade behind a long gun, by how far the hips stand from its start now (<see cref="LongGunStance.HitFade"/>); any other
+        /// play's: its own.</summary>
+        private float HitFade(MotionState s, float at)
+        {
+            if (Held.Arms != Arms.Rifle || _fullW < 0.5f || LongGunStance.HitRise(s) <= 0.0 || Set == null || !HipLine(s, at, out var to)) return s.Fade;
+            var info = _a.GetCurrentAnimatorStateInfo(_full);
+            if (!HipLine(info, out var now)) return s.Fade;
+            if (_a.IsInTransition(_full) && HipLine(_a.GetNextAnimatorStateInfo(_full), out var next))
+                now += Mathf.DeltaAngle(now, next) * Mathf.Clamp01(_a.GetAnimatorTransitionInfo(_full).normalizedTime);
+            return (float)LongGunStance.HitFade(s, Mathf.DeltaAngle(now, to));
+        }
+
+        private bool HipLine(AnimatorStateInfo info, out float deg)
+        {
+            deg = 0f;
+            return Names.TryGetValue(info.shortNameHash, out var n) && HipLine(CombatMotion.State(n), info.loop ? info.normalizedTime - Mathf.Floor(info.normalizedTime) : Mathf.Clamp01(info.normalizedTime), out deg);
+        }
+
+        /// <summary>The way a state stands the hip joints' line at its normalized time (degrees about up in the root's frame, + clockwise from
+        /// above); false: no hip joints baked.</summary>
+        private bool HipLine(MotionState s, float t, out float deg)
+        {
+            deg = 0f;
+            if (s == null || !Set.HipsOf(s.ClipFor(Female), _skel, t, out var l, out var r)) return false;
+            deg = Mathf.Atan2(-(r.z - l.z), r.x - l.x) * Mathf.Rad2Deg;
             return true;
         }
 
@@ -1201,12 +1229,16 @@ namespace SecondFace.Game.Fighting
             _handsDue = true;
             // (item 3a, ruled 2026-12-19) the trunk's hit and recoil turns, then the holds' targets, before the clearance's batch (9):
             // it clears the clip's arms and solves the held ones against the trunk and legs this frame draws
+            // (the shoulders as the clip has them, before a blow's spring turns the trunk: what the long gun's ready hold is built on)
+            if (_right != null && _right.Ready) _clipShR = _right.Upper.position;
+            if (_left != null && _left.Ready) _clipShL = _left.Upper.position;
             Springs(dt);
             HeldTargets(dt);
         }
 
         private int _legsFrame = -1;
         private bool _handsDue;
+        private Vector3 _clipShR, _clipShL;
 
         /// <summary>The late pass's second half, at 30: the hit reactions, the hands, the ankles' record (the first half: <see cref="LegsPass"/>).</summary>
         private void LateUpdate()
@@ -2372,7 +2404,10 @@ namespace SecondFace.Game.Fighting
             var h = CombatMotion.Hold(Held.Arms, crouched || Crouched);
             if (h == null || _w == null || !_w.HasOff || !_right.Ready || !_left.Ready) return;
             var hold = h.Value;
-            var sR = _right.Upper.position; var sL = _left.Upper.position;
+            // (a long gun on the shoulders the CLIP has: a blow's spring rocks them back over a belly that stays where it is, and a hold that
+            // rode them drew the gun arm's forearm 1.6 cm into it for the first frames of every hit; 13-29 of 79 people)
+            var lags = Held.Arms == Arms.Rifle;
+            var sR = lags ? _clipShR : _right.Upper.position; var sL = lags ? _clipShL : _left.Upper.position;
             var across = sR - sL; across.y = 0f;
             if (across.sqrMagnitude < 1e-4f) across = RightAx;
             var fwd = Vector3.Cross(across.normalized, Vector3.up);
@@ -2383,6 +2418,13 @@ namespace SecondFace.Game.Fighting
             var (local, line) = CombatMotion.PlaceHold(hold, T(inv * (sL - sR)), _right.Reach, _left.Arm, T(_w.GripOff), T(offPalm));
             var grip = sR + frame * Hand.V(local);
             var weapon = frame * Quaternion.Euler(0f, -(float)line.Across, 0f) * Quaternion.Euler((float)line.Pitch, 0f, 0f);
+            if (lags)
+            {
+                // (the off hand still within PlaceHold's own share of its arm, from the shoulder as drawn)
+                var (wrist, _) = _left.BoneFor(grip + weapon * _w.GripOff, Hand.PalmOn(weapon, CombatMotion.OffGrip(Held.Model)));
+                var gap = _left.Upper.position - wrist; var over = gap.magnitude - 0.95f * _left.Arm;
+                if (over > 0f) grip += gap.normalized * over;
+            }
             HoldGrip = grip;
             Req(0, w, grip, Hand.PalmOn(weapon, CombatMotion.MainGrip(Held.Model)), sR + Vector3.down * 0.3f + frame * Vector3.right * 0.15f - fwd * 0.1f);
         }

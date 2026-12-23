@@ -181,8 +181,9 @@ namespace SecondFace.Core.Combat
             C("crouch_rifle_built", y: RootY.Keep, set: "m"), C("crouch_rifle_f_built", y: RootY.Keep, set: "f"), 
             C("stagger_cmu", RootXZ.Apply, RootY.Keep, dropTurn: true, set: "f"), C("stagger_fwd_cmu", RootXZ.Apply, RootY.Keep),
             C("hit_front_torso_built", RootXZ.Apply, set: "m"), C("hit_front_torso_f_built", RootXZ.Apply, set: "f"), C("hit_front_head_built", RootXZ.Apply, set: "m"),
-            C("hit_front_head_f_built", RootXZ.Apply, set: "f"), C("dodge_l_accad", RootXZ.Apply, set: "m"), C("dodge_r_accad", RootXZ.Apply, set: "m"),
+            C("hit_front_head_f_built", RootXZ.Apply, set: "f"), C("hit_front_torso_long_u_built"), C("hit_front_head_long_u_built"), C("dodge_l_accad", RootXZ.Apply, set: "m"), C("dodge_r_accad", RootXZ.Apply, set: "m"),
             C("duck_cmu", y: RootY.Keep),
+            C("throw_long_m_cmu", set: "m", resolve: 73),   // (throw_full_m_cmu with an authored end on the long gun's ready: the state throw_long)
             C("getup_back_cmu", RootXZ.Apply, RootY.Keep, turn: true), C("getup_front_cmu", RootXZ.Apply, RootY.Keep, turn: true), C("getup_side_cmu", RootXZ.Apply, RootY.Keep, turn: true),
             C("getup_f_cmu", RootXZ.Apply, RootY.Keep, turn: true, set: "f"), C("getup_to_crouch_accad", RootXZ.Apply, RootY.Keep, turn: true, set: "m"), C("getup_to_crouch_f_accad", RootXZ.Apply, RootY.Keep, turn: true, set: "f"),
             C("prone_hold_accad", y: RootY.Keep, set: "m"), C("prone_hold_f_accad", y: RootY.Keep, set: "f"), C("surrender_enter_built", set: "m"),
@@ -357,6 +358,13 @@ namespace SecondFace.Core.Combat
             S("hit_shove", "stagger_fwd_cmu", cut: 0.33f, fade: 0.08f, gate: "hit");
             S("hit_front", "hit_front_torso_built", "hit_front_torso_f_built", cut: 0.9f, fade: 0.06f, gate: "hit");
             S("hit_head", "hit_front_head_built", "hit_front_head_f_built", cut: 0.9f, fade: 0.06f, gate: "hit");
+            // (a long gun's: the same flinch on its own ready, the feet where they stand and both hands on the gun. On the others' stances the feet
+            // closed from 36.8 cm to 27.9 at the median, under the limit on all 25 women, and the hands were the clip's)
+            S("hit_front_long", "hit_front_torso_long_u_built", cut: 0.9f, fade: 0.06f, hands: HandsIk.Hold, gate: "hit");
+            S("hit_head_long", "hit_front_head_long_u_built", cut: 0.9f, fade: 0.06f, hands: HandsIk.Hold, gate: "hit");
+            // (a man's throw from behind a long gun: the common one, his two recovery steps turned 10.85 degrees further round onto the long gun's ready
+            // (authored, from key 97; captured to there). The common end stands his hips 9.7-12.2 degrees off that ready's, this one 1.3)
+            S("throw_long", "throw_long_m_cmu", fade: 0.15f, cut: 0.97f, hands: HandsIk.Free, gate: "throw", only: "m");
             // a blow that misses: slipped (men's captured dodges), or ducked (everyone's captured duck, cut when it is lowest:
             // its take then holds low for seconds)
             S("miss_left", "dodge_l_accad", cut: 1f, fade: 0.08f, gate: "dodge", only: "m");
@@ -490,7 +498,12 @@ namespace SecondFace.Core.Combat
             return clip != null && clip.XZ == RootXZ.Apply && AppliedSteps.TryGet(name, state, out row) && row != null;
         }
 
-        public static string Heavy(bool fromBehind, string zone) => fromBehind ? "hit_shove" : zone == "head" || zone == "eyes" ? "hit_head" : "hit_front";
+        /// <summary>A throw's state, by what it is thrown from behind: a man's from a long gun comes back to the long gun's ready; everyone else's is the common one.</summary>
+        public static string Throw(Arms arms, bool female) => arms == Arms.Rifle && !female ? "throw_long" : "throw";
+
+        /// <summary>A heavy hit's state: a shove from behind; from the front by where it lands, a long gun's own with one in hand.</summary>
+        public static string Heavy(Arms arms, bool fromBehind, string zone) =>
+            fromBehind ? "hit_shove" : (zone == "head" || zone == "eyes" ? "hit_head" : "hit_front") + (arms == Arms.Rifle ? "_long" : "");
 
         /// <summary>The get-up for the side the body lies on (the chest's front against up: 1 face up, -1 face down).</summary>
         public static string Rise(double frontUp, bool toCrouch)
