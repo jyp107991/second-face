@@ -14,6 +14,8 @@ namespace SecondFace.Core.World
     public sealed class FallenState
     {
         public string Who;
+        /// <summary>What they are called (the unnamed of a place are in no register).</summary>
+        public string Name;
         /// <summary>The map they stood on (null on the open road).</summary>
         public string Map;
         /// <summary>Where, in world metres.</summary>
@@ -72,6 +74,13 @@ namespace SecondFace.Core.World
                 else if (Registry.WorldMap?.Locations?.Values.FirstOrDefault(l => l.Map == map || l.Id == map) is { } spot) region = spot.Region;
             }
             return region != null && Registry.Ruins?.Bands != null && Registry.Ruins.Bands.TryGetValue(region, out var band) ? band.Tier : 1;
+        }
+
+        /// <summary>The region the player is in: of the leg they are on when a road's people stopped them, else of the place.</summary>
+        private static string Region(GameState g)
+        {
+            var at = Journey.Stopped(g)?.LegFrom ?? g.LocationId;
+            return at != null && Registry.WorldMap?.Locations != null && Registry.WorldMap.Locations.TryGetValue(at, out var l) ? l.Region : null;
         }
 
         /// <summary>The condition a weapon can come out of a fight in, at a tier.</summary>
@@ -154,7 +163,7 @@ namespace SecondFace.Core.World
         {
             var gave = Gave(g, who);
             if (gave == null || gave.Gave == "all") return null;
-            var had = Has(g, who, left, Tier(map, region));
+            var had = Has(g, who, left, Tier(map, region ?? Region(g)));
             // (somebody who gave up once has laid their weapon down already, whatever they were given to fight with since)
             if (gave.Gave == "weapon") had.Items.RemoveAll(i => Items.Def(i.Def).Weapon != null && !Thrown(i));
             gave.Gave = "all";
@@ -169,7 +178,7 @@ namespace SecondFace.Core.World
             var gave = Gave(g, who);
             if (gave == null || gave.Gave != null) return null;
             gave.Gave = "weapon";
-            return Put(g, who, Weapons(g, who, left, Tier(map, region)), true, map, x, y, z);
+            return Put(g, who, Weapons(g, who, left, Tier(map, region ?? Region(g))), true, map, x, y, z);
         }
 
         private static NpcSave Gave(GameState g, NpcDef who)
@@ -182,7 +191,7 @@ namespace SecondFace.Core.World
         private static FallenState Put(GameState g, NpcDef who, Inventory.Inventory had, bool laid, string map, float x, float y, float z)
         {
             if (Empty(had)) return null;
-            var f = new FallenState { Who = who.Id, Map = map, X = x, Y = y, Z = z, At = g.Minutes, Laid = laid };
+            var f = new FallenState { Who = who.Id, Name = who.Name, Map = map, X = x, Y = y, Z = z, At = g.Minutes, Laid = laid };
             g.Containers[f.Key] = had;
             g.World.Fallen.Add(f);
             return f;

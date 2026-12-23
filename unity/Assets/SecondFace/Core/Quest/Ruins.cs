@@ -60,6 +60,7 @@ namespace SecondFace.Core.Quest
 
         private static void Fill(GameState g, RuinSiteDef def, RuinState r)
         {
+            World.Fallen.Renewed(g, def.Id);
             g.World.JobSeed ??= Jobs.SeedOf(g.RngState, g.Pc.Sheet.Name ?? "", "jobs");
             var rng = new Rng(Jobs.SeedOf(g.World.JobSeed, def.Id, r.Count));
             var band = Defs.Bands[def.Region];

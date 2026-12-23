@@ -9,7 +9,7 @@ namespace SecondFace.Game.UI
     /// </summary>
     public static class Icons
     {
-        public static readonly string[] Names = { "notebook", "map", "pack", "talk", "look", "take", "use", "steal", "give", "attack", "trade", "menu", "open", "go", "camp", "sit", "sneak", "eye", "heal", "reload", "end_turn", "aim_head", "aim_legs", "burst",
+        public static readonly string[] Names = { "notebook", "map", "pack", "talk", "look", "take", "search", "use", "steal", "give", "attack", "trade", "menu", "open", "go", "camp", "sit", "sneak", "eye", "heal", "reload", "end_turn", "aim_head", "aim_legs", "burst",
             // the fight's (COMBAT.md B4–B10): actions, marks over fighters, statuses
             "overwatch", "cover_fire", "suppress", "throw", "stance", "stand", "crouch", "prone", "swap", "undo", "take_prisoner", "demand", "heal_ally",
             "shield_half", "shield_full", "flanked", "intent", "caught", "surprised", "watching",
@@ -164,6 +164,15 @@ namespace SecondFace.Game.UI
                     p.MoveTo(P(0.50f, 0.12f)); p.LineTo(P(0.50f, 0.56f));
                     p.MoveTo(P(0.34f, 0.42f)); p.LineTo(P(0.50f, 0.58f)); p.LineTo(P(0.66f, 0.42f));
                     p.MoveTo(P(0.18f, 0.52f)); p.LineTo(P(0.18f, 0.86f)); p.LineTo(P(0.82f, 0.86f)); p.LineTo(P(0.82f, 0.52f));
+                    p.Stroke();
+                    break;
+                case "search":   // a glass held over something small
+                    p.BeginPath();
+                    p.Arc(P(0.43f, 0.41f), r.width * 0.25f, 0f, 360f);
+                    p.Stroke();
+                    p.BeginPath();
+                    p.MoveTo(P(0.61f, 0.59f)); p.LineTo(P(0.86f, 0.85f));
+                    p.MoveTo(P(0.34f, 0.46f)); p.LineTo(P(0.52f, 0.46f));
                     p.Stroke();
                     break;
                 case "give":   // an arrow up out of an open box

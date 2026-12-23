@@ -76,6 +76,8 @@ namespace SecondFace.Game.Play
         public GroundPiles Piles { get; private set; }
         /// <summary>Those who fell in the fights here, lying where they fell.</summary>
         public LyingDead Dead { get; private set; }
+        /// <summary>The fallen searched: the button when a fight is over, and what they had cleared away in time.</summary>
+        public FallenSearch Search { get; private set; }
         /// <summary>The game being played (<see cref="Begin"/>; a new game at Shale until one is begun): the conversations,
         /// the notebook, the pack and the saves run on it.</summary>
         public GameState Game { get; private set; } = States.NewGame(StartAt, 0, 0);
@@ -429,10 +431,19 @@ namespace SecondFace.Game.Play
                 Piles.Material = assets.Sack;
                 Piles.Chosen += (thing, verb) => StartCoroutine(Use(thing, verb, null, null));
             }
+            if (Dead == null)
+            {
+                Dead = gameObject.AddComponent<LyingDead>(); Dead.Walkabout = this;
+                Dead.Chosen += (thing, verb) => StartCoroutine(Use(thing, verb, null, null));
+                Dead.Changed += () => { if (Piles != null) Piles.Sync(Game); };
+                Piles.WithABody = f => !f.Laid && Dead.Lies(f.Who);
+            }
+            Dead.Clear();
+            if (Search == null) { Search = gameObject.AddComponent<FallenSearch>(); Search.Walkabout = this; }
+            Search.Withdraw();
+            Fallen.Tidy(Game);
             Piles.Clear();
             Piles.Sync(Game);
-            if (Dead == null) { Dead = gameObject.AddComponent<LyingDead>(); Dead.Walkabout = this; }
-            Dead.Clear();
             // a move's map is visited (as the web game's map entry had it): a room not stamped as a place of its own, or
             // under one, is not marked by walking in (Visit)
             if (_arriving != null && Discoveries.Visit(Game, Quests, _arriving.Map.Id)) Quests.Update();
@@ -689,7 +700,7 @@ namespace SecondFace.Game.Play
                 Walker.Sit(SecondFace.Game.People.Pace.Female(Walker.Animator) ? "sit" : "sit_stool", seat, thing.transform.eulerAngles.y + 180f);
                 yield break;
             }
-            if (verb == "take")
+            if (verb == "take" || verb == "search")
             {
                 // stoop to it, and open it as the hands reach the ground
                 var stoop = Walker.PickUp();
@@ -1250,6 +1261,7 @@ namespace SecondFace.Game.Play
             var rng = new Rng(Game.RngState != 0 ? Game.RngState : 1u);
             var o = Containers.Open(Game, placeId, thing.Id, def, rng);
             Game.RngState = rng.State;
+            if (o.Check != null) Spent();
             if (!o.Open)
             {
                 var check = o.Check.GetValueOrDefault();
@@ -1286,7 +1298,7 @@ namespace SecondFace.Game.Play
             var o = thing != null ? open(rng) : null;
             Game.RngState = rng.State;
             if (o == null) return;
-            ClockTo(Game.Minutes);
+            Spent();
             heard?.Invoke(thing.transform.position);
             Said?.Invoke(Strings.Get(said, o.Xp));
             ShowLoot(thing, map, o);
@@ -1352,11 +1364,36 @@ namespace SecondFace.Game.Play
         public LootScreen OpenPile(Interactable thing)
         {
             var ui = UIService.Instance;
+            if (thing != null && Fallen.Of(Game, thing.Id) is { } had) return OpenFallen(new[] { had });
             if (ui == null || thing == null || !Game.Containers.TryGetValue(thing.Id, out var inv) || inv == null) return null;
             Loot = ui.Open(new LootScreen(new LootModel
             {
                 Name = Strings.Get("ground.title"), Container = inv, Pc = Game.Pc,
                 Done = () => { if (Piles != null) Piles.Sync(Game); Took(Game)(); },
+            }));
+            return Loot;
+        }
+
+        /// <summary>What the fallen had, all of <paramref name="them"/> on one page (Core <see cref="Fallen"/>); null when they have nothing left.</summary>
+        public LootScreen OpenFallen(IReadOnlyList<FallenState> them)
+        {
+            var ui = UIService.Instance;
+            var full = them?.Where(f => f != null && Game.Containers.TryGetValue(f.Key, out var i) && i != null && (i.Items.Count > 0 || i.Tolls > 0)).ToList();
+            if (ui == null || full == null || full.Count == 0) return null;
+            var g = Game;
+            Loot = ui.Open(new LootScreen(new LootModel
+            {
+                Name = full.Count == 1 ? FallenSearch.Title(full[0]) : Strings.Get("fallen.all"), Pc = g.Pc,
+                Container = g.Containers[full[0].Key], Also = full.Skip(1).Select(f => g.Containers[f.Key]).ToList(),
+                Note = full.Any(f => !f.Laid) ? Strings.Get("fallen.clothes") : null,
+                Done = () =>
+                {
+                    if (Game != g) return;
+                    Fallen.Tidy(g, _ => true);
+                    if (Dead != null) Dead.Marks();
+                    if (Piles != null) Piles.Sync(g);
+                    Took(g)();
+                },
             }));
             return Loot;
         }
@@ -1709,6 +1746,10 @@ namespace SecondFace.Game.Play
         /// <summary>The world's clock as the tables read it (it leads while walking), and what passing time on it does: the sky
         /// turns now (a table may stop the world), the quests look again.</summary>
         private double ClockNow() => Stage != null && Stage.Clock != null ? Stage.Clock.Minutes : Game.Minutes;
+
+        /// <summary>Something done took its minutes off the game's: the world's clock follows. (It leads, and what it had not been told of was
+        /// lost at its next word.)</summary>
+        public void Spent() => ClockTo(Game.Minutes);
 
         private void ClockTo(double minutes)
         {

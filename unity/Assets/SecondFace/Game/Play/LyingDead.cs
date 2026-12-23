@@ -5,6 +5,7 @@ using SecondFace.Core.Npc;
 using SecondFace.Core.World;
 using SecondFace.Game.Fighting;
 using SecondFace.Game.People;
+using SecondFace.Game.World;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -25,11 +26,15 @@ namespace SecondFace.Game.Play
         private const float About = 1.5f;
 
         public Walkabout Walkabout;
+        /// <summary>A body was tapped and a verb chosen (search).</summary>
+        public event System.Action<Interactable, string> Chosen;
+        /// <summary>A body is gone, or has come to rest: what lies about is to be shown anew.</summary>
+        public event System.Action Changed;
 
         private sealed class One
         {
-            public string Id, Map;
-            public GameObject Body;
+            public string Id, Map, Who;
+            public GameObject Body, Mark, Weapon;
             public Animator Animator;
             public Renderer[] Renderers;
             public double Died;
@@ -62,7 +67,7 @@ namespace SecondFace.Game.Play
             var folk = p.GetComponentInParent<Townsfolk>();
             if (folk != null) folk.People.Remove(p);
             var map = Here.Map(Walkabout.Game);
-            Lay(p.Id, go, p.Animator, map, map != null && Registry.Maps.ContainsKey(map) && !Containers.Wild(map));
+            Lay(p.Id, go, p.Animator, map, map != null && Registry.Maps.ContainsKey(map) && !Containers.Wild(map), p.Def?.Id);
             // (at once: the place's people are looked over in this same frame, and whoever of them has gone is taken out of the world)
             if (p.Agent != null) DestroyImmediate(p.Agent);
             if (go.TryGetComponent<Interactable>(out var it)) DestroyImmediate(it);
@@ -72,9 +77,9 @@ namespace SecondFace.Game.Play
 
         /// <summary>A body that falls or has fallen, on <paramref name="map"/>, which people live in and clear or not
         /// (<paramref name="kept"/>, <see cref="Deaths.Goes"/>).</summary>
-        public void Lay(string id, GameObject body, Animator animator, string map, bool kept)
+        public void Lay(string id, GameObject body, Animator animator, string map, bool kept, string who = null)
         {
-            _lying.Add(new One { Id = id, Map = map, Body = body, Animator = animator, Renderers = body.GetComponentsInChildren<Renderer>(), Died = Minutes, Kept = kept });
+            _lying.Add(new One { Id = id, Map = map, Who = who, Body = body, Animator = animator, Renderers = body.GetComponentsInChildren<Renderer>(), Died = Minutes, Kept = kept });
             body.name = "fallen_" + id;
             body.transform.SetParent(transform, true);
         }
@@ -82,15 +87,67 @@ namespace SecondFace.Game.Play
         /// <summary>Takes every body away (a game left, another loaded, a journey).</summary>
         public void Clear()
         {
-            foreach (var o in _lying) if (o.Body != null) Destroy(o.Body);
+            foreach (var o in _lying) { if (o.Body != null) Destroy(o.Body); if (o.Mark != null) Destroy(o.Mark); }
             _lying.Clear();
             _minutes = double.NaN;
+        }
+
+        /// <summary>Whether somebody's body lies here (by the person, not their post).</summary>
+        public bool Lies(string who) => _lying.Exists(o => o.Who == who && o.Body != null);
+
+        /// <summary>The mark a finger finds on somebody's body (null when they have nothing, or have not come to rest).</summary>
+        public GameObject MarkOf(string who) => _lying.Find(o => o.Who == who)?.Mark;
+
+        /// <summary>A body at rest that still has something can be searched: its mark, over where it lies. The weapon that lies by it goes when
+        /// it has been taken.</summary>
+        public void Marks()
+        {
+            var g = Walkabout != null ? Walkabout.Game : null;
+            if (g == null) return;
+            foreach (var o in _lying)
+            {
+                if (!o.Still || o.Who == null || o.Body == null) continue;
+                var f = Fallen.Of(g, Fallen.Key(o.Who));
+                var inv = f != null && g.Containers.TryGetValue(f.Key, out var had) ? had : null;
+                var left = inv != null && (inv.Items.Count > 0 || inv.Tolls > 0);
+                if (left && o.Mark == null) o.Mark = Mark(o, f);
+                else if (!left && o.Mark != null) { Destroy(o.Mark); o.Mark = null; }
+                if (o.Weapon != null && (inv == null || inv.Items.TrueForAll(i => Core.Inventory.Items.Def(i.Def).Weapon == null))) { Destroy(o.Weapon); o.Weapon = null; }
+            }
+        }
+
+        private GameObject Mark(One o, FallenState f)
+        {
+            // (at the middle of the body as it lies, on the ground: a fall can carry it two metres off the spot. Not on the body, whose
+            // components are all off)
+            var b = new Bounds(o.Body.transform.position, Vector3.zero); var first = true;
+            foreach (var r in o.Renderers) if (r is SkinnedMeshRenderer && r.enabled) { if (first) b = r.bounds; else b.Encapsulate(r.bounds); first = false; }
+            var at = new Vector3(b.center.x, b.min.y, b.center.z);
+            if (NavMesh.SamplePosition(b.center, out var hit, 2f, NavMesh.AllAreas)) at.y = hit.position.y;
+            var mark = new GameObject("search_" + o.Who);
+            mark.transform.SetParent(transform, true);
+            mark.transform.position = at;
+            var it = Interactable.Add(mark, f.Key, FallenSearch.Title(f), Mathf.Clamp(Mathf.Max(b.extents.x, b.extents.z), 0.5f, 0.95f), Mathf.Clamp(b.size.y, 0.45f, 0.8f), "search");
+            it.Chosen += (thing, verb) => Chosen?.Invoke(thing, verb);
+            var w = WorldOrigin.ToWorld(at);
+            f.X = w.x; f.Y = w.y; f.Z = w.z;   // (where their things are to be found once the body is gone)
+            // (the weapon that left their hand as they fell lies by them, nobody's child)
+            var near = About * About * 4f;
+            foreach (var rb in FindObjectsByType<Rigidbody>(FindObjectsSortMode.None))
+            {
+                if (rb.transform.parent != null || !rb.name.StartsWith("held_", System.StringComparison.Ordinal) || _lying.Exists(x => x.Weapon == rb.gameObject)) continue;
+                var d = (rb.position - b.center).sqrMagnitude;
+                if (d < near) { near = d; o.Weapon = rb.gameObject; }
+            }
+            return mark;
         }
 
         private void Update()
         {
             if (_lying.Count == 0) { _minutes = double.NaN; return; }
-            foreach (var o in _lying) if (!o.Still) Settle(o);
+            var rested = false;
+            foreach (var o in _lying) if (!o.Still) { Settle(o); rested |= o.Still; }
+            if (rested) { Marks(); Changed?.Invoke(); }
             if (Time.unscaledTime < _next || Walkabout == null || Walkabout.Game == null || Walkabout.Walker == null) return;
             _next = Time.unscaledTime + Tick;
             var now = Minutes;
@@ -116,7 +173,9 @@ namespace SecondFace.Game.Play
         private void Go(int i)
         {
             Destroy(_lying[i].Body);
+            if (_lying[i].Mark != null) Destroy(_lying[i].Mark);
             _lying.RemoveAt(i);
+            Changed?.Invoke();
         }
 
         private static Bounds Bounds(One o)

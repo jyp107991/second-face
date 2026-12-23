@@ -130,6 +130,7 @@ hud.when	Day {0} · {1}
 verb.talk	Talk
 verb.look	Look
 verb.take	Take
+verb.search	Search
 verb.use	Use
 verb.steal	Steal
 verb.give	Give
@@ -149,6 +150,11 @@ loot.seen	{0} can see you.
 loot.unseen	Nobody is watching.
 loot.seen_taking	{0} saw you take it.
 loot.done	Done
+fallen.search	Search the fallen
+fallen.all	The fallen
+fallen.had	What {0} had
+fallen.left	What {0} laid down
+fallen.clothes	Their clothes stay on them.
 loot.yours	Your pack · {0}
 loot.empty	Nothing left in it.
 loot.weight	Carrying {0} of {1} kg
