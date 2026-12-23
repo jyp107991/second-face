@@ -35,7 +35,7 @@ namespace SecondFace.Core.World
         {
             Grade.High => new QualitySteps { Frames = 60, Scale = 1f, Shadows = 70f, Cascades = 1, Growth = 1f, GrowthReach = 150f, Detail = 1.25f, Glow = true },
             Grade.Mid => new QualitySteps { Frames = 30, Scale = 0.85f, Shadows = 45f, Cascades = 1, Growth = 0.75f, GrowthReach = 130f, Detail = 1f, Glow = true },
-            _ => new QualitySteps { Frames = 30, Scale = 0.7f, Shadows = 30f, Cascades = 1, Growth = 0.45f, GrowthReach = 90f, Detail = 0.7f },
+            _ => new QualitySteps { Frames = 30, Scale = 0.7f, Shadows = 36f, Cascades = 1, Growth = 0.45f, GrowthReach = 90f, Detail = 0.7f },
         };
 
         /// <summary>The grade chosen, or the phone's own.</summary>

@@ -228,7 +228,7 @@ namespace SecondFace.Game.UI
             var h = _view.layout.height;
             if (float.IsNaN(w) || w <= 0 || h <= 0) return;
             var aspect = WorldGrid.Width / WorldGrid.Depth;
-            var s = Mathf.Min(w / aspect, h);
+            var s = Mathf.Min((w - 28f) / aspect, h - 28f);   // (its ruled line in the view too)
             _sw = s * aspect;
             _sh = s;
             _sheet.style.width = _sw;
@@ -247,10 +247,12 @@ namespace SecondFace.Game.UI
             var vw = _view.layout.width; var vh = _view.layout.height;
             var sw = _sw; var sh = _sh;
             if (sw <= 0) return;
-            // keep the sheet over the view, its margin allowed a quarter of the view in (so a place by the edge can be
-            // brought to the centre), never dragged away
-            var maxX = Mathf.Max(0f, (sw * _zoom - vw) * 0.5f) + vw * 0.25f;
-            var maxY = Mathf.Max(0f, (sh * _zoom - vh) * 0.5f) + vh * 0.25f;
+            // keep the sheet over the view, its margin allowed up to a quarter of the view in (so a place by the edge can be
+            // brought to the centre), never dragged away; a side that fits the view whole stands in its middle (the world
+            // seen whole hung off the top with a blank band under it)
+            static float Give(float sheet, float view) { var over = Mathf.Max(0f, sheet - view); return over * 0.5f + Mathf.Min(over, view * 0.25f); }
+            var maxX = Give(sw * _zoom, vw);
+            var maxY = Give(sh * _zoom, vh);
             _pan = new Vector2(Mathf.Clamp(_pan.x, -maxX, maxX), Mathf.Clamp(_pan.y, -maxY, maxY));
             var left = (vw - sw * _zoom) * 0.5f + _pan.x;
             var top = (vh - sh * _zoom) * 0.5f + _pan.y;

@@ -57,6 +57,23 @@ namespace SecondFace.Tests
             foreach (var p in new[] { vulkan, gles }) Assert.That(((UniversalRendererData)p.rendererDataList[0]).postProcessData, Is.Not.Null, p.name + ": the look's passes");
         }
 
+        /// <summary>An arm throws a shadow. A thing's shadow is drawn in from its skin on every side by the normal bias times the soft edge
+        /// times a texel: at a bias of one that was 7 cm near by and 23 beyond twenty metres, and arms, legs and rails threw none (seen
+        /// 2026-12-22). At the game's own view an arm of ten centimetres keeps five of them.</summary>
+        [Test]
+        public void AnArmThrowsAShadow()
+        {
+            const float v = 0.2493f, h = v * 20f / 9f, soft = 2.5f;   // (the game's lens on a 20:9 screen; URP's medium soft shadow, ShadowUtils)
+            for (var i = 0; i < 2; i++)
+            {
+                var a = (UniversalRenderPipelineAsset)QualitySettings.GetRenderPipelineAssetAt(i);
+                Assert.That(a.shadowCascadeCount, Is.EqualTo(1), a.name);
+                var reach = ShadowReach.Of(ShadowReach.Furthest(1.3f + 20f * 0.766f, -0.766f, 0.643f, 0f, v, h), a.shadowDistance, 0f);
+                Assert.That(reach, Is.LessThan(45f), "the game's own view");
+                Assert.That(ShadowReach.Texel(reach, v, h, a.mainLightShadowmapResolution) * soft * a.shadowNormalBias, Is.LessThan(0.025f), a.name);
+            }
+        }
+
         /// <summary>What the player chose reaches the renderer, and nothing of it stays behind on the project's own assets (on a phone the
         /// service is made at the start; here only by a test).</summary>
         [UnityTest]
