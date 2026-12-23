@@ -3,6 +3,7 @@
 S=/usr/local/lib/android/sdk; export PATH=$S/platform-tools:$S/emulator:$PATH
 mkdir -p out; . phone/run.env
 adb() { command adb "$@" < /dev/null; }   # (adb reads what it is given: it had eaten the list of taps)
+{ emulator -help-gpu; ls -la "$(dirname "$(readlink -f "$(command -v emulator)")")"/lib64/vulkan; } > out/emulator_gpu.txt 2>&1 || true
 emulator -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu ${GPU:-swiftshader_indirect} -memory 8192 -cores 4 -partition-size 10240 $EMU > out/emulator.log 2>&1 &
 adb wait-for-device
 for i in $(seq 120); do [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 5; done

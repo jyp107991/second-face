@@ -9,7 +9,8 @@
 2 tap 700 720
 8 text Sam
 4 shot typing
-4 back
+# (the keyboard's own OK; `back` here for an app that holds 8a19a68e or later: the name must stay)
+4 tap 951 278
 6 shot name
 3 tap 505 825
 15 shot opening
