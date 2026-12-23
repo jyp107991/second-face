@@ -120,7 +120,7 @@ namespace SecondFace.Core.Quest
                 Template = c.T.Id, Twist = c.X.Id, Board = board, Region = region,
                 Far = c.T.SettledThere == true ? c.To.Settlement : board,
                 From = from.Id, To = c.To.Id, Along = Math.Round(rng.Range(0.3, 0.7), 3),
-                Pay = In(band.Tolls, hard * Math.Pow(Defs.Thins, done)), Xp = In(band.Xp, hard),
+                Pay = Written(In(band.Tolls, hard * Math.Pow(Defs.Thins, done))), Xp = In(band.Xp, hard),
             };
             var names = new HashSet<string>(Extras.CastNames());
             foreach (var k in known) foreach (var p in k.People.Values) names.Add(p.Name);
@@ -235,6 +235,9 @@ namespace SecondFace.Core.Quest
         private static int DcOf(JobPaper p) => p.Template is Ruins.Kind or Ruins.FindKind ? Registry.Ruins.Bands[p.Region].Dc : Defs.Bands[p.Region].Dc;
 
         internal static JObject Is(string flag, string value) => new() { ["flag"] = flag, ["eq"] = value };
+
+        /// <summary>A sum as somebody writes it on a board: to the nearest five, and from a hundred up to the nearest ten.</summary>
+        public static int Written(int tolls) { var to = tolls < 100 ? 5 : 10; return (int)Math.Round(tolls / (double)to, MidpointRounding.AwayFromZero) * to; }
 
         /// <summary>What a result pays: a share of what was lodged, never outside the region's band, and what the player got them
         /// to add when they took the paper.</summary>
