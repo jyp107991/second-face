@@ -802,7 +802,7 @@ namespace SecondFace.Tests
                 Down(from, a); yield return null;
                 for (var i = 1; i <= 4; i++) { Moved(from, a + new Vector2(12f * i, 6f * i)); yield return null; }
                 Up(from, a + new Vector2(48f, 24f)); yield return null; yield return null;
-                Assert.That(Vector2.Distance(map.Marker("cistern9").worldBound.center, was), Is.GreaterThan(15f), "the map moved with the finger");
+                Assert.That(Vector2.Distance(map.Marker("cistern9").worldBound.center, was), Is.GreaterThan(15f), $"the map moved with the finger, put down on {(from == view ? "bare paper" : "a place")}");
                 Assert.That(map.Chosen, Is.Null, "and nothing was opened by it");
                 var m = map.Marker("cistern9");
                 Down(m, m.worldBound.center); yield return null; Up(m, m.worldBound.center); yield return null; yield return null;
