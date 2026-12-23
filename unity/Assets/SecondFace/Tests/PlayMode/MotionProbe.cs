@@ -16,7 +16,7 @@ namespace SecondFace.Tests
     /// head and chest facing the body's front, upright; limbs apart for telling the mesh's parts).
     /// </summary>
     [DefaultExecutionOrder(10000)]
-    public sealed class MotionProbe : MonoBehaviour
+    public sealed partial class MotionProbe : MonoBehaviour
     {
         public enum K { Stand, Gesture, Turn, Walk }
 
@@ -238,8 +238,38 @@ namespace SecondFace.Tests
         public static bool HeldOnly(string measure) => measure is "K1" or "Kb" or "H1" or "H2" or "H3" or "F2" or "F3w" or "A1" or "A2";
         /// <summary>Whether a frame's sample of <paramref name="measure"/> counts in <paramref name="state"/>.</summary>
         public static bool Counts(string state, string measure, bool held) => held || !Crouch(state) || !HeldOnly(measure);
+        /// <summary>A guard come back to after a throw (<c>combat:guard:…_thrown</c>), a state of the coverage added after the throw's:
+        /// recorded from the first frame of the crossfade out of the throw. Its arms' limits (A1, A2) are the guard's, read from people
+        /// holding a guard (§7: both hands up by the head and still), and the captured throw ends with both arms hanging; real people
+        /// raising their arms into a guard fail them too (8 raises of 8). So the arms count from the crossfade's end on, and every other
+        /// measure from the first frame (the coordinator's ruling, 2026-12-22). No other state is read so.</summary>
+        public static bool ThrownGuard(string state) => state != null && state.StartsWith("combat:guard:") && state.EndsWith("_thrown");
+        /// <summary>How soon that guard must be held (GH, seconds from the state's first frame to the first with the crossfade over and the
+        /// arms within the guard's caps); one that is not fails on this line. 0.80 s is the longest of the real raises found, from the last
+        /// frame with both arms hanging to the calibration's first held guard: 8 raises, 2 actors, both women (CMU 144, 113). BORROWED for
+        /// the men until there are men's raises: 399 takes searched, none by a man into a fighting guard.</summary>
+        public const float GuardHeldWithin = 0.80f;
+        /// <summary>Said in every GH row of the verdict, so that whoever reads the number reads this with it.</summary>
+        public const string GuardHeldNote = "limit 0.80 s, borrowed: the longest of 8 real raises into a guard, 2 actors, both women; no captured raise into a guard by a man exists here, so the limit stays borrowed";
+        /// <summary>The same with a thrown guard's arms: they count once the crossfade is over (<paramref name="arrived"/>).</summary>
+        public static bool Counts(string state, string measure, bool held, bool arrived)
+            => ThrownGuard(state) && (measure is "A1" or "A2") ? arrived : Counts(state, measure, held);
         /// <summary>The same for this person's frame now (the gate's own samples, Kb, ask it).</summary>
-        public bool Counts(string state, string measure) => Counts(state, measure, _held);
+        public bool Counts(string state, string measure) => Counts(state, measure, _held, _arrived);
+        private static readonly int ThrowState = Animator.StringToHash("throw");
+        private string _arriveIn; private bool _arrived = true, _guarded; private float _since; private int _fullLayer = -2;
+        /// <summary>One frame of a guard after a throw, before its arms are sampled: whether the crossfade is over, when the guard is held
+        /// (GH), and the arms from the first frame on as they were read before the ruling (A1.first, A2.first: written beside, never judged).</summary>
+        private void Arrive(float dt, float a1, float a2)
+        {
+            if (State != _arriveIn) { _arriveIn = State; _arrived = !ThrownGuard(State); _guarded = false; _since = 0f; } else _since += dt;
+            if (!ThrownGuard(State)) return;
+            if (_fullLayer == -2) _fullLayer = _a.GetLayerIndex(SecondFace.Core.Combat.CombatMotion.FullLayer);
+            if (!_arrived) _arrived = !_a.IsInTransition(_fullLayer) && _a.GetCurrentAnimatorStateInfo(_fullLayer).shortNameHash != ThrowState;
+            Add("A1.first", a1); Add("A2.first", a2);
+            if (_guarded || !_arrived || !HumanMotionGateTests.GuardArmsIn(a1, a2)) return;
+            _guarded = true; Add("GH", _since);
+        }
         private bool _held = true, _haveHipsH;
         private float _hipsStand, _prevHipsH;
 
@@ -276,7 +306,7 @@ namespace SecondFace.Tests
         /// (as the ankle was before 2026-12-16: a step lifts it off). Since 2026-12-21 (Q1) only while the foot is planted as the
         /// calibration defines a stance (<see cref="Planted"/>): a swinging foot's frames, its lift-off and landing at speed
         /// among them, are not a slide.</summary>
-        public static void F4Samples(IReadOnlyList<Foot> visit, List<float> into, float fps)
+        public static void F4Samples(IReadOnlyList<Foot> visit, List<float> into, float fps, List<(int I, int Side, bool Ball, float V, float Hh, float Bh)> where = null)   // TEMP heel (m4after 2026-12-22, the pick only): where
         {
             float h0 = float.MaxValue, h1 = float.MaxValue, b0 = float.MaxValue, b1 = float.MaxValue;
             foreach (var f in visit)
@@ -285,11 +315,12 @@ namespace SecondFace.Tests
             var at = new int[2];
             foreach (var f in visit)
             {
+                var i = at[f.Side];
                 if (!planted[f.Side][at[f.Side]++]) continue;   // Q1: the swing
                 var ballDown = f.BallH <= (f.Side == 0 ? b0 : b1) + 0.02f && f.BallH <= f.HeelH + 0.02f;
                 var heelDown = f.HeelH <= (f.Side == 0 ? h0 : h1) + 0.02f && f.HeelH <= f.BallH + 0.02f;
                 var v = ContactSlide(ballDown, f.BallV, heelDown, f.HeelV);
-                if (v.HasValue) into.Add(v.Value);
+                if (v.HasValue) { into.Add(v.Value); where?.Add((i, f.Side, ballDown, v.Value, f.HeelH, f.BallH)); }
             }
         }
         /// <summary>A sole point rigid on its foot bone: the ankle and the foot's rotation now, the point's offset in the bind.</summary>
@@ -771,7 +802,7 @@ namespace SecondFace.Tests
         private (List<float> L, int I) AddAt(string measure, float value)
         {
             if (string.IsNullOrEmpty(State)) return (null, -1);
-            if (!Counts(State, measure, _held)) return (null, -1);   // (a crouch's held limits: only once held)
+            if (!Counts(State, measure)) return (null, -1);   // (a crouch's held limits: only once held; a thrown guard's arms: once the crossfade is over)
             if (!Samples.TryGetValue(State, out var m)) Samples[State] = m = new Dictionary<string, List<float>>();
             if (!m.TryGetValue(measure, out var l)) m[measure] = l = new List<float>();
             l.Add(value);
@@ -877,7 +908,7 @@ namespace SecondFace.Tests
                         }
                     }
                 }
-                if (k == K.Stand) ArmSamples(working, a1L, a1R, a2L, a2R, Add);
+                if (k == K.Stand) { Arrive(dt, Mathf.Max(a1L, a1R), Mathf.Max(a2L, a2R)); ArmSamples(working, a1L, a1R, a2L, a2R, Add); }
                 if (k == K.Stand) Fingers();
                 // the shoulders, in the avatar's own muscle space (degrees above its neutral)
                 _hp.GetHumanPose(ref _pose);
@@ -908,7 +939,7 @@ namespace SecondFace.Tests
                 // pivot on the ball are a planted foot; the ball is checked for sliding, not the ankle)
                 if (_minState != State)
                 {
-                    _minState = State; _f4Now.Clear();
+                    F4Keep(); _minState = State; _f4Now.Clear();   // TEMP heel (m4after 2026-12-22, the pick only)
                     _f4Base = State != null && Samples.TryGetValue(State, out var f4Was) && f4Was.TryGetValue("F4", out var f4WasList) ? f4WasList.Count : 0;
                     _soleNow.Clear(); _f4Count[0] = _f4Count[1] = 0;
                     _f1Base = State != null && Samples.TryGetValue(State, out var f1Was) && f1Was.TryGetValue("F1", out var f1WasList) ? f1WasList.Count : 0;
@@ -940,7 +971,7 @@ namespace SecondFace.Tests
                         if (!Samples.TryGetValue(State, out var f4Map)) Samples[State] = f4Map = new Dictionary<string, List<float>>();
                         if (!f4Map.TryGetValue("F4", out var f4List)) f4Map["F4"] = f4List = new List<float>();
                         if (f4List.Count > _f4Base) f4List.RemoveRange(_f4Base, f4List.Count - _f4Base);
-                        F4Samples(_f4Now, f4List, fps);
+                        F4Samples(_f4Now, f4List, fps); _f4Fps = fps;   // TEMP heel (m4after 2026-12-22, the pick only)
                     }
                     if (TracePath != null && State != null && TraceState != null && State.StartsWith(TraceState))
                         System.IO.File.AppendAllText(TracePath, $"{State},{Time.time:0.000},{root.x:0.000},{root.z:0.000},{ankleL.y - GroundY(ankleL) - _ankleSoleL:0.000},{toeL.y - GroundY(toeL) - _toeSoleL:0.000},{ankleL.z:0.000},{ankleR.y - GroundY(ankleR) - _ankleSoleR:0.000},{toeR.y - GroundY(toeR) - _toeSoleR:0.000},{ankleR.z:0.000},{_a.GetFloat("Speed"):0.000},{_hips.position.z - root.z:0.000},{FootDiag()},{_traceA1L:0.0},{_traceA1R:0.0},{ElbowTrace()},{StageTrace()},{HoldTrace()}\n");

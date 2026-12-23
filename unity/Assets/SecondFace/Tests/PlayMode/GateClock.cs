@@ -58,6 +58,7 @@ namespace SecondFace.Tests
             if (args == null || Array.IndexOf(args, "-runTests") < 0) return false;
             var filter = Filter(args);
             if (string.IsNullOrEmpty(filter)) return false;
+            if (filter.IndexOf("HumanMotionGateTests.Debt", StringComparison.Ordinal) >= 0) return true;   // TEMP debt (m4after 2026-12-23, branch wip/pick-debt only)
             foreach (var name in filter.Split(';'))
             {
                 var ok = false;

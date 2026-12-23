@@ -221,7 +221,7 @@ namespace SecondFace.EditorTools
                 {
                     if (!made.TryGetValue(s.AnimName(female), out var from)) continue;
                     if (from.transitions.Length > 0) continue;   // (one sex's state shared by both: done)
-                    var exit = Mathf.Min(s.Cut, 0.97f);
+                    var exit = Mathf.Min(s.CutFor(female), 0.97f);
                     if (s.Then == CombatMotion.None) { Exit(from, none, exit); continue; }
                     if (s.Then != CombatMotion.ToIdle && s.Then != CombatMotion.ToCover)
                     {
@@ -355,7 +355,9 @@ namespace SecondFace.EditorTools
 
         /// <summary>The clips the fight's whole-body layer plays (its states' takes for both sexes).</summary>
         public static List<string> WholeBodyClips() => CombatMotion.States.Where(s => s.Layer == CombatMotion.FullLayer)
-            .SelectMany(s => new[] { s.ClipFor(false), s.ClipFor(true) }).Where(n => n != null).Distinct().OrderBy(n => n, System.StringComparer.Ordinal).ToList();
+            .SelectMany(s => new[] { s.ClipFor(false), s.ClipFor(true) }).Where(n => n != null)
+            // (a recorded pool's member that no state plays is read all the same: the standing reference of a clip cut too short to stand in)
+            .Concat((LoadPoolRecord().Pools ?? new RecordedPool[0]).SelectMany(p => p.Members).Where(n => CombatMotion.Clip(n) != null)).Distinct().OrderBy(n => n, System.StringComparer.Ordinal).ToList();
 
         /// <summary>The turns' inputs: the bake's version, every whole-body clip's file and import settings (the .fbx and its
         /// .meta, as committed: the same on every machine), its sidecar (the .json beside it: its stance curves, which the ankles are
