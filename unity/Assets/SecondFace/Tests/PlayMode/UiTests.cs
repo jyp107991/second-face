@@ -381,6 +381,15 @@ namespace SecondFace.Tests
                 Assert.That(note.yMax, Is.LessThan(hud.Eye.worldBound.yMin + 1f), $"{width}: over the eye");
                 Save(_rt, $"ui_hud_place_{width}");
                 tip.Hide();
+                // a word said behind a page is there when the page closes, and goes when it has been read
+                var page = _ui.Open(new Page());
+                yield return null;
+                hud.Note("Behind the page.", 300);
+                yield return new WaitForSecondsRealtime(1f);
+                Assert.That(hud.NoteText, Is.EqualTo("Behind the page."), $"{width}: nobody has seen it yet");
+                page.Close();
+                yield return new WaitForSecondsRealtime(1.2f);
+                Assert.That(hud.NoteText, Is.Null, $"{width}: read");
                 var first = card.Showing;
                 // nothing counts while a page is up; read, it goes on by itself
                 for (var i = 0; i < 100; i++) card.Tick(1f, false);
@@ -678,14 +687,14 @@ namespace SecondFace.Tests
             var shale = layout.Places["shale"];
             var known = new HashSet<string> { "shale", "cistern9" };
             var stranger = layout.Places.Keys.First(id => !known.Contains(id));
-            string travelled = null;
+            string travelled = null, held = null;
             Vector2? marked = null;
             var player = new Vector2(shale.Centre[0] + 40f, shale.Centre[1] - 20f);
             var model = new MapModel
             {
                 Sheet = assets.WorldMap, Layout = layout, Known = known, Here = "shale", Player = player, Heading = 60f,
                 Plan = to => to == "cistern9" ? new Trip { Hours = 6, Legs = { new TripLeg { From = "shale", To = "cistern9", Mode = "foot", Hours = 6 } } } : null,
-                Travel = id => travelled = id, Marked = at => marked = at,
+                Travel = id => travelled = id, Marked = at => marked = at, Held = () => held,
             };
             _ui = Offscreen(1600, 720, out _rt);
             _ui.SafeAreaOverride = new Rect(0.05f, 0.04f, 0.95f, 0.96f);
@@ -722,6 +731,13 @@ namespace SecondFace.Tests
             Assert.That(map.CardTrip.text, Is.EqualTo("About 6 hours on foot"));
             Assert.That(map.TravelButton.resolvedStyle.display, Is.EqualTo(DisplayStyle.Flex), "a way there: travel is offered");
             Save(_rt, "ui_map_card");
+            held = Strings.Get("travel.not_yet");
+            map.Choose("cistern9");
+            yield return null; yield return null;
+            Assert.That(map.CardTrip.text, Does.Contain(held), "why not is said where the button was");
+            Assert.That(map.TravelButton.resolvedStyle.display, Is.EqualTo(DisplayStyle.None), "and nothing is offered that does nothing");
+            Save(_rt, "ui_map_held");
+            held = null;
             map.Choose("shale");
             yield return null;
             Assert.That(map.CardTrip.text, Is.EqualTo("You are here."));

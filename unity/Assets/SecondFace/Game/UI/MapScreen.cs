@@ -26,6 +26,8 @@ namespace SecondFace.Game.UI
         public Func<string, Trip> Plan;
         /// <summary>Sets out for a place (null: the map offers no travel yet).</summary>
         public Action<string> Travel;
+        /// <summary>Why nobody sets out from here now, in words (null: they can). The place's card says it in the button's stead.</summary>
+        public Func<string> Held;
         /// <summary>The player's own mark (the world's x and z), and what is done when they set one or take it away (null).</summary>
         public Vector2? Mark;
         public Action<Vector2?> Marked;
@@ -485,7 +487,9 @@ namespace SecondFace.Game.UI
                 trip = _m.Plan?.Invoke(id);
                 _cardTrip.text = trip == null ? Strings.Get("map.no_way") : Describe(trip);
             }
-            _travel.style.display = _m.Travel != null && trip != null ? DisplayStyle.Flex : DisplayStyle.None;
+            var held = _m.Travel != null && trip != null ? _m.Held?.Invoke() : null;
+            if (held != null) _cardTrip.text += "\n" + held;
+            _travel.style.display = _m.Travel != null && trip != null && held == null ? DisplayStyle.Flex : DisplayStyle.None;
             _card.style.display = DisplayStyle.Flex;
         }
 
