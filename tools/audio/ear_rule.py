@@ -1,21 +1,24 @@
 """ear_rule.py : the rule by which the library's files are judged by ear.py's two models. Written before any of the game's files was run.
 
 1. Each file is used for something (sounds.json); USES says which kinds of sound (ear_kinds.py) count as right for that use.
-2. For a kind, a file has two scores:
-     tag score   the tagger's highest score among the kind's AudioSet tags, over its highest score of any tag not in GENERIC (log10)
-     text score  the audio-text model's match with the kind's best phrase, against all kinds' phrases (log-softmax, scale SCALE)
-3. The thresholds are not chosen by us: for each kind and score it is the value that only FALSE of the labelled clips of other kinds
-   reach (kinds that sound alike, NEAR, are left out). They are measured on calibration clips that are not the game's (calibrate.py).
-4. A file PASSES when, for any kind of its use, either score reaches its threshold. Otherwise it is a SUSPECT.
-5. The ear can tell a kind only if at least TELL of that kind's own labelled clips pass. A kind below that is CANNOT TELL, and its
-   files are not judged by the models (their numbers still are).
-6. A replacement is taken only when, for the kind of its use, its scores are clearly better: it passes where the old file did not, or
-   both scores are higher; and its numbers (below) are no worse.
+2. For a kind, a file has two scores: the tagger's highest score among the kind's AudioSet tags (log10), and the audio-text model's match
+   with the kind's best phrase against all kinds' phrases (log-softmax, scale SCALE). Each is put in units of its spread over labelled
+   clips of OTHER kinds, and the two are added: the kind's score.
+3. The threshold is not chosen by us: it is the score that only FALSE of the labelled clips of other kinds reach (kinds that sound
+   alike, NEAR, are left out), shared out between the kinds of a use (three kinds: a third of FALSE each). It is measured on labelled
+   recordings that are not the game's (calibrate.py), cut to the length our files of the kind have.
+4. A file PASSES when it reaches the threshold for any kind of its use.
+5. A file that does not is a SUSPECT only if the ear can tell every kind of its use: at least TELL of that kind's own labelled clips
+   pass at that threshold. Otherwise it is NOT JUDGED: the ear misses too many good ones for its silence to mean anything.
+6. A replacement is taken only when, by the same scores, it is clearly better (it passes where the old file did not, or its score is
+   higher by 0.5 or more), or when it mends a fault in the numbers below without scoring lower; its numbers must be no worse.
+(First form of 2-5, committed before the calibration: either score alone at 5 per cent. On the calibration clips the sum of the two told
+39 of 67 kinds, that form 35; changed before any of the game's files was run.)
 Numbers, for every file: silence before a one-shot over 30 ms (35 dB under its peak); a first or last millisecond within 20 dB of the
 peak where the sound does not itself begin at once; 4 or more samples in a row at the peak (clipping) with more than one such run; a
 loop's join over 1.0 (lib.seam); mains hum over 10 dB above its neighbours where no hum is wanted; loudness more than 6 LU from the
 median of its family; and, for shots, rounds per file (the game plays one file for every round of a burst: AnimatedUnitView.OnFire)."""
-FALSE=.05; TELL=.75; SCALE=40.
+FALSE=.10; TELL=.75; SCALE=15.
 GENERIC=('Inside, small room','Inside, large room or hall','Inside, public space','Outside, urban or manmade','Outside, rural or natural','Sound effect','Silence','Environmental noise','Noise','Field recording','Reverberation','Echo','Animal','Domestic animals, pets','Wild animals','Mechanisms','Tools','Vehicle','Water','Liquid','Musical instrument','Percussion')
 NEAR=[set(s.split()) for s in ('gunshot gunburst explosion ricochet','gunmech lock container ratchet click door tap','smallmetal metalhit metalcrash hammer bell rattle','smallmetal lock rattle container','whoosh flame','punch thud stab woodhit door hammer tap','cloth page tear writing','spark static hum','gas static flame','flame fire explosion','explosion thunder','bark farbark growl whimper howl','crow gull hawk','marsh frog cricket village','rain stream waves drip drink','engine fan hum works city servo','murmur city','rocks metalcrash step explosion','creak door container','hum fan static room','wind room village','metalhit metalcrash works hammer door container','alarm trainhorn','click tap writing','whimper goat','saw writing','eat step')]
 def near(a,b): return a==b or any(a in s and b in s for s in NEAR)

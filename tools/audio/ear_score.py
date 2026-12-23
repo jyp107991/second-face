@@ -32,9 +32,9 @@ def scores(out):
     """(tag score, text score) of every kind"""
     global _B
     if _B is None: _B=bank({k:'|'.join(v['say']) for k,v in KINDS.items()})
-    q,e=out; g=[i for i,n in enumerate(NAMES) if n not in GENERIC]; top=q[g].max()
-    t={k:float(np.log10(max(q[IX[n]] for n in v['tags'])+1e-6)-np.log10(top+1e-6)) for k,v in KINDS.items()}
+    q,e=out; t={k:float(np.log10(max(q[IX[n]] for n in v['tags'])+1e-6)) for k,v in KINDS.items()}
     c={k:float((b@e).max()) for k,b in _B.items()}; a=np.array(list(c.values()))*SCALE; z=np.log(np.exp(a-a.max()).sum())+a.max()
     return t,{k:v*SCALE-z for k,v in c.items()}
+def total(s,k,T): return (s[0][k]-T[k]['m0'])/T[k]['s0']+(s[1][k]-T[k]['m1'])/T[k]['s1']
 def toptags(q,n=5): return ', '.join('%s %.2f'%(NAMES[i],q[i]) for i in np.argsort(-q)[:n])
 def topkinds(s,n=3): return ', '.join('%s %.1f'%(k,s[k]) for k in sorted(s,key=lambda k:-s[k])[:n])
