@@ -1177,6 +1177,18 @@ namespace SecondFace.Tests
             for (var i = 0; i < 3; i++) yield return null;
             Save(_rt, "ui_create_skills");
 
+            // the name still to be given is given on the last page: the page says it at once, and the button does not move from under the finger
+            screen.Creation.Sheet.Name = "";
+            screen.Show("begin");
+            for (var i = 0; i < 3; i++) yield return null;
+            Assert.That(screen.Creation.Ready, Is.False);
+            var stood = screen.Content.Q<Button>("begin").worldBound.position;
+            Assert.That(screen.Content.Q<Label>("who").text, Is.EqualTo(Strings.Get("create.unnamed")));
+            screen.Content.Q<TextField>("name").value = "Ash Corran";
+            for (var i = 0; i < 3; i++) yield return null;
+            Assert.That(screen.Content.Q<Label>("who").text, Does.StartWith("Ash Corran"));
+            Assert.That(screen.Content.Q<Button>("begin").enabledSelf, Is.True);
+            Assert.That(Vector2.Distance(screen.Content.Q<Button>("begin").worldBound.position, stood), Is.LessThan(1f), "the button stays");
             screen.Show("begin");
             Assert.That(screen.Creation.Ready, Is.True, string.Join(", ", screen.Creation.Missing()));
             Press(screen.Content.Q<Button>("begin"));

@@ -675,7 +675,8 @@ namespace SecondFace.Game.UI
             var c = Creation;
             Heading("create.summary");
             var origin = c.Origin != null ? Creation.Origins().FirstOrDefault(o => o.Id == c.Origin)?.Name : Strings.Get("create.own");
-            Note(string.IsNullOrWhiteSpace(c.Sheet.Name) ? Strings.Get("create.unnamed") : $"{c.Sheet.Name.Trim()} · {origin} · {Strings.Get("create.pronoun." + c.Pronouns)}");
+            string Who() => string.IsNullOrWhiteSpace(c.Sheet.Name) ? Strings.Get("create.unnamed") : $"{c.Sheet.Name.Trim()} · {origin} · {Strings.Get("create.pronoun." + c.Pronouns)}";
+            var who = Note(Who()); who.name = "who";
             Note(string.Join("  ", Rules.Attributes.Select(a => $"{Strings.Get("attr." + a)} {c.Sheet.BaseAttrs[a]}")));
             if (c.Sheet.Tagged.Count > 0) Note(string.Join(", ", c.Sheet.Tagged.Select(k => Strings.Get("skill." + k))));
             if (c.Sheet.Traits.Count > 0) Note(string.Join(", ", c.Sheet.Traits.Select(t => Registry.Traits.TryGetValue(t, out var d) ? d.Name : t)));
@@ -688,7 +689,8 @@ namespace SecondFace.Game.UI
                 if (m == "name") unnamed = l;
             }
             // (a name still to be given is given here, not looked for on the first page)
-            if (unnamed != null) Named(() => { begin?.SetEnabled(c.Ready); unnamed.style.display = c.Missing().Contains("name") ? DisplayStyle.Flex : DisplayStyle.None; });
+            // (what is missing leaves its line empty when it is given: the button stays where the finger expects it)
+            if (unnamed != null) Named(() => { begin?.SetEnabled(c.Ready); who.text = Who(); unnamed.style.visibility = c.Missing().Contains("name") ? Visibility.Visible : Visibility.Hidden; });
             var row = Row();
             begin = Act(row, "create.begin", () => Finish(), name: "begin");
             begin.AddToClassList("sf-creation__begin");
