@@ -645,6 +645,16 @@ namespace SecondFace.Tests
             Assert.That(nb.Selected, Is.EqualTo("c_stair"), "its page opens"); Assert.That(nb.Picked, Is.Empty);
             nb.Show("people");
             Assert.That(nb.Entries.Select(e => e.Title), Is.EqualTo(new[] { "Ash Corran", "Teller Vos" }));
+            // who the player is one of comes before who they have met: the rank held, what it gives, how the next is come by
+            Content();
+            SecondFace.Core.World.Factions.Enlist(g, Registry.Factions, "shale_militia", "deputy");
+            nb.Show("people");
+            for (var i = 0; i < 3; i++) yield return null;
+            Assert.That(nb.Entries.Count, Is.EqualTo(3)); Assert.That(nb.Entries[0].Id, Is.EqualTo("faction_shale_militia"));
+            nb.Select("faction_shale_militia");
+            for (var i = 0; i < 3; i++) yield return null;
+            Assert.That(nb.Detail.Query(className: "sf-notebook__item").ToList().Count, Is.EqualTo(3), "the two ranks held and the next");
+            Save(_rt, "ui_notebook_people");
             nb.Show("letters");
             Assert.That(nb.Entries.Count, Is.EqualTo(1));
             nb.Show("decisions");
