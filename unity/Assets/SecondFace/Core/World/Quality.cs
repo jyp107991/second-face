@@ -11,8 +11,8 @@ namespace SecondFace.Core.World
     {
         /// <summary>Frames a second aimed at; the world's resolution against the screen's (the words are always drawn at the screen's own).</summary>
         public int Frames; public float Scale;
-        /// <summary>How far the sun's shadows reach (m), in how many steps of sharpness.</summary>
-        public float Shadows; public int Cascades;
+        /// <summary>How far the sun's shadows reach at the most (m). They reach as far as the camera sees (<see cref="Quality.Reach"/>).</summary>
+        public float Shadows;
         /// <summary>How much of the grass and the small growth stands (0..1), how far off it is drawn (m), and how soon things are drawn simpler.</summary>
         public float Growth, GrowthReach, Detail;
         /// <summary>Whether the brightest things glow (bloom: a chain of passes over the whole picture). The colours are graded on every phone.</summary>
@@ -31,10 +31,27 @@ namespace SecondFace.Core.World
 
         public static QualitySteps Of(Grade g) => g switch
         {
-            Grade.High => new QualitySteps { Frames = 60, Scale = 1f, Shadows = 70f, Cascades = 2, Growth = 1f, GrowthReach = 150f, Detail = 1.25f, Glow = true },
-            Grade.Mid => new QualitySteps { Frames = 30, Scale = 0.85f, Shadows = 45f, Cascades = 2, Growth = 0.75f, GrowthReach = 130f, Detail = 1f, Glow = true },
-            _ => new QualitySteps { Frames = 30, Scale = 0.7f, Shadows = 30f, Cascades = 1, Growth = 0.45f, GrowthReach = 90f, Detail = 0.7f },
+            Grade.High => new QualitySteps { Frames = 60, Scale = 1f, Shadows = 70f, Growth = 1f, GrowthReach = 150f, Detail = 1.25f, Glow = true },
+            Grade.Mid => new QualitySteps { Frames = 30, Scale = 0.85f, Shadows = 48f, Growth = 0.75f, GrowthReach = 130f, Detail = 1f, Glow = true },
+            _ => new QualitySteps { Frames = 30, Scale = 0.7f, Shadows = 36f, Growth = 0.45f, GrowthReach = 90f, Detail = 0.7f },
         };
+
+        /// <summary>The widest screen reckoned with (20:9), and the share of the reach over which the shadows fade out at its end
+        /// (the pipelines' cascade border).</summary>
+        public const double Wide = 20.0 / 9.0, Fade = 0.1;
+
+        /// <summary>How far the sun's shadows have to reach (m from the camera) for all the ground it sees to have them: the far corners of
+        /// the screen, for a camera tilted down by so many degrees at a point so far off, through a lens of so many degrees; a little more
+        /// for ground that rises. The most, for a camera that looks out over the land.</summary>
+        public static float Reach(double distance, double pitch, double lens, float most)
+        {
+            const double rad = Math.PI / 180;
+            var half = lens / 2 * rad; var top = pitch * rad - half;   // (how far the screen's upper edge looks down)
+            if (top < 6 * rad) return most;
+            var deep = distance * Math.Sin(pitch * rad) / Math.Sin(top) * Math.Cos(half);
+            var up = Math.Tan(half); var side = up * Wide;
+            return (float)Math.Min(most, deep * Math.Sqrt(1 + up * up + side * side) * 1.05 / (1 - Fade));
+        }
 
         /// <summary>The grade chosen, or the phone's own.</summary>
         public static Grade Chosen(string choice, Grade own) => choice switch { "low" => Grade.Low, "mid" => Grade.Mid, "high" => Grade.High, _ => own };

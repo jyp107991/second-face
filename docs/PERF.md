@@ -8,7 +8,7 @@ file's history; none of its numbers hold for this game.)
 |---|---|---|---|
 | frames a second | 30 | 30 | 60 |
 | the world's resolution against the screen's | 0.70 | 0.85 | 1.00 |
-| the sun's shadows, m (steps) | 30 (1) | 45 (2) | 70 (2) |
+| the sun's shadows, m at the most (they reach as far as the camera sees: `SunReach`; one map) | 36 | 48 | 70 |
 | small growth: how much, how far (m) | 0.45, 90 | 0.75, 130 | 1.00, 150 |
 | how soon things are drawn simpler (LOD bias) | 0.7 | 1.0 | 1.25 |
 
