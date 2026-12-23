@@ -71,6 +71,40 @@ namespace SecondFace.Tests
             Assert.That(not, Is.Empty);
         }
 
+        /// <summary>Whoever a story has a word with at an hour they sleep or are away at says the same once they are up: a word that is only to be
+        /// had while they sleep is a fault of the content's (the play tests report it as one).</summary>
+        [TestCase(1), TestCase(2)]
+        public void WhoeverSleepsSaysTheSameOnceTheyAreUp(int story)
+        {
+            ContentFixture.Db();
+            var plan = StoryPlan.Read(File.ReadAllText(PlanPath(story))); var world = Layout(); var w = plan.Morning(world); var not = new List<string>(); var words = 0;
+            for (var n = 0; n < plan.Deeds.Count && !w.Finished; n++)
+            {
+                var b = plan.Deeds[n];
+                if (b.Kind == Beat.Talk && b.Map != null && w.To(b.Map))
+                {
+                    words++; if (w.Off(b) is > 0 and var off) w.Do(new Beat { Kind = Beat.Wait, Minutes = off });
+                    if (w.Up(b) is > 0 and var up && (up >= 1440 || !plan.Later(world, w.G, b, up))) not.Add($"{n} {b} at {w.G.Minutes / 60 % 24:0.0}, up in {up / 60:0.0} h");
+                }
+                w.Make(b);
+            }
+            Assert.That(words, Is.GreaterThan(40)); Assert.That(not, Is.Empty);
+        }
+
+        /// <summary>The camp of enemies some of the play tests load a game among: there in one of the plans, whichever way they were made, with some
+        /// of its people up at night and more by day.</summary>
+        [Test]
+        public void ACampOfEnemiesIsThereByNightAndByDay()
+        {
+            ContentFixture.Db();
+            var plans = new[] { 1, 2 }.Select(s => StoryPlan.Read(File.ReadAllText(PlanPath(s)))).ToList(); var world = Layout();
+            var night = StoryWalk.AmongEnemies(plans, world); var day = StoryWalk.AmongEnemies(plans, world, 12);
+            Assert.That(night, Is.Not.Null, "no plan has it");
+            Assert.That(night.G.Minutes % 1440, Is.EqualTo(90)); Assert.That(day.G.Minutes % 1440, Is.EqualTo(720));
+            int up = night.Enemies().Count(night.Awake), about = day.Enemies().Count(day.Awake);
+            Assert.That(up, Is.InRange(2, night.Enemies().Count - 1), "a watch, and the rest asleep"); Assert.That(about, Is.GreaterThan(up));
+        }
+
         /// <summary>Somebody the day brings at an hour of the clock, once the player is in the place, is waited for.</summary>
         [Test]
         public void WhoeverTheDayBringsIsWaitedFor()

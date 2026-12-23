@@ -78,7 +78,7 @@ namespace SecondFace.Tests
             for (var k = 0; k < 6; k++)
             {
                 var dark = k % 2 == 0; _at = $"{k} loaded among enemies {(dark ? "at night" : "at noon")}";
-                _core = Camp(dark ? (double?)null : 12);
+                _core = Camp(dark ? 1.5 : 12);
                 Assert.That(_core.Enemies(), Is.Not.Empty, "enemies there");
                 yield return Among();
                 if (!Met) continue;
@@ -91,15 +91,10 @@ namespace SecondFace.Tests
             Assert.That(_logged.Where(LostBodies.Says), Is.Empty, string.Join("\n", _rows));
         }
 
-        /// <summary>The story where a whole camp has just turned on the player and nobody has fallen: at the hour it comes there (past
-        /// midnight: two on watch by the ways in, the yard's own about, the rest in their tents), or at another.</summary>
-        private StoryWalk Camp(double? hour = null)
+        private StoryWalk Camp(double hour)
         {
-            var plan = StoryPlan.Read(File.ReadAllText(StoryPlan.PathOf(1)));
-            var n = plan.Deeds.FindIndex(d => d.Kind == Beat.Step && d.Map == "overpass" && d.Id == "gate");
-            var w = plan.Until(n, _layout); w.Mirror = true;
-            Assert.That(w.To("overpass") && w.Do(plan.Deeds[n]), Is.True, "the plan");
-            if (hour is { } h) { w.G.Minutes = Math.Floor(w.G.Minutes / 1440) * 1440 + 1440 + h * 60; StoryWalk.Arm(w.G); }
+            var w = StoryWalk.AmongEnemies(new[] { 1, 2 }.Select(s => StoryPlan.Read(File.ReadAllText(StoryPlan.PathOf(s)))), _layout, hour);
+            Assert.That(w, Is.Not.Null, "a camp of enemies in one of the plans");
             return w;
         }
 
@@ -125,7 +120,7 @@ namespace SecondFace.Tests
 
         private IEnumerator Night()
         {
-            var own = _core; _core = Camp(); _at = "loaded among enemies at night";
+            var own = _core; _core = Camp(1.5); _at = "loaded among enemies at night";
             yield return Guarded(Among(), _at, 600f);
             if (!Met) Row(true, "fight", "a camp of enemies at night", "the watch falls on the player", _failed ? "given up" : State());
             else { yield return Wait(4f); yield return Shot("by_night"); }
@@ -426,20 +421,23 @@ namespace SecondFace.Tests
         private readonly HashSet<string> _early = new();
 
         /// <summary>The story has whoever turns on the player fall at once; in the game a fight is with those who are near, and it can end
-        /// with some of them away or never come to. They are gone to and fought, as a player would.</summary>
+        /// with some of them away or never come to. They are gone to and fought, as a player would: whoever is about, each twice if it takes that.
+        /// Those asleep in their tents or away cannot be, and are let be.</summary>
         private IEnumerator Enemies()
         {
-            for (var n = 0; n < 8 && !_core.Finished && !(Time.realtimeSinceStartup - _t0 > Budget * 60f); n++)
+            var gone = new Dictionary<string, int>();
+            int Times(NpcPlacement p) => gone.TryGetValue(p.Id ?? p.Def, out var t) ? t : 0;
+            for (var n = 0; n < 12 && !_core.Finished && !(Time.realtimeSinceStartup - _t0 > Budget * 60f); n++)
             {
                 var them = _core.Enemies();
-                if (them.Count == 0) yield break;
-                var ids = string.Join(" ", them.Select(p => p.Id ?? p.Def)); var was = them.Count;
-                yield return Both("whoever is left: " + ids, (w, heard) => { w.Heard = heard; return w.Face(); }, Meet(them[n % them.Count]));
+                if (them.Where(_core.Awake).OrderBy(Times).FirstOrDefault() is not { } next || Times(next) > 1) break;
+                gone[next.Id ?? next.Def] = Times(next) + 1;
+                yield return Both("whoever is left: " + string.Join(" ", them.Select(p => p.Id ?? p.Def)), (w, heard) => { w.Heard = heard; return w.Face(); }, Meet(next));
                 if (_failed) yield break;
-                if (n > 2 && !_core.Finished && _core.Enemies().Count == was) break;
             }
             if (_core.Finished || _core.Enemies() is not { Count: > 0 } left) yield break;
-            Row(true, "fight", Here.Map(_core.G) + " " + string.Join(" ", left.Select(p => p.Id ?? p.Def)), "come to and fought", "still stand");
+            foreach (var up in left.GroupBy(_core.Awake))
+                Row(up.Key, "fight", Here.Map(_core.G) + " " + string.Join(" ", up.Select(p => p.Id ?? p.Def)), "come to and fought", up.Key ? "still stand" : "asleep or away");
             _core.Falls(left.Select(p => p.Id ?? p.Def)); Align();   // (not to be gone to again at every step; the story is planned without them)
         }
 
@@ -939,6 +937,10 @@ namespace SecondFace.Tests
             if (!Walk.Placed || Here.Map(G) != map) { yield return Down(); yield break; }   // (taken on by a way they were set down in)
             yield return Until(() => Walk.Ready, 15f);
             if (!Walk.Ready) Row(true, "reach", "set down within the place", "ground to walk on", "none");
+            // (on the floor they were set down on, and not on another under it: somebody was once seven metres short of a word on a deck, by all
+            // that could be seen of it on the sea bed below)
+            var set = WorldOrigin.ToUnity(world); var stands = Walk.Walker.transform.position;
+            if (Mathf.Abs(stands.y - set.y) > 2f) Row(true, "reach", "set down within the place", $"at a height of {WorldOrigin.ToWorld(set).y:0.0} m", $"at {WorldOrigin.ToWorld(stands).y:0.0} m, {Flat(stands, set):0.0} m off");
             yield return Until(() => Walk.People == null || !Walk.People.Settling, 5f);
         }
 
@@ -969,7 +971,10 @@ namespace SecondFace.Tests
             }
             if (where() is { } last && !NavMesh.SamplePosition(last, out _, 4f, NavMesh.AllAreas)) { Row(true, "reach", $"{Here.Map(G)} {what}", "ground to walk on by it", $"none within 4 m any more, after {Now - t:0} s"); yield break; }
             var path = new NavMeshPath(); NavMesh.CalculatePath(Walk.Walker.transform.position, hit.position, NavMesh.AllAreas, path);
-            Row(true, "reach", $"{Here.Map(G)} {what}", "come to on foot", $"{Flat(Walk.Walker.transform.position, hit.position):0.0} m short of it after {Now - t:0} s (the way: {path.status})");
+            // (what a walk that ends short needs to be understood by: both heights, the agent's own way, who and what stands round them)
+            var me = Walk.Walker.transform.position; var agent = Walk.Walker.Agent; var by = Walk.People == null ? 0 : Walk.People.StandingPeople.Count(p => !p.Inside && Vector3.Distance(p.transform.position, me) < 2f);
+            var carved = UnityEngine.Object.FindObjectsByType<NavMeshObstacle>(FindObjectsSortMode.None).Count(o => o.carving && Vector3.Distance(o.transform.position, me) < 4f);
+            Row(true, "reach", $"{Here.Map(G)} {what}", "come to on foot", $"{Flat(me, hit.position):0.0} m short of it after {Now - t:0} s (the way: {path.status}; from {WorldOrigin.ToWorld(me).y:0.0} m up to {WorldOrigin.ToWorld(hit.position).y:0.0}; the walker's own: {(agent.isOnNavMesh ? $"{agent.pathStatus}, {(agent.hasPath ? $"{agent.remainingDistance:0.0} m left" : "none")}, at {agent.velocity.magnitude:0.0} m/s" : "off the ground")}; {by} people within 2 m, {carved} carved within 4)");
         }
 
         // ---- whatever the game puts before the player

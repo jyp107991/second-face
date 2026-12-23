@@ -323,13 +323,31 @@ namespace SecondFace.Tests
             return false;
         }
 
-        /// <summary>Goes to where a deed was done, waits for its time of day if need be (<paramref name="hour"/>), and does it.</summary>
+        /// <summary>Goes to where a deed was done, waits for its time of day and for whoever is asleep if need be (<paramref name="hour"/>), as the
+        /// game does, and does it.</summary>
         public bool Make(Beat b, bool hour = true)
         {
             if (Finished) return false;
             if (b.Map != null && b.Kind is not (Beat.Party or Beat.Camp or Beat.Join or Beat.Read or Beat.Go) && !To(b.Map)) return false;
-            if (hour) { Hour(b); if (Due(b) is > 0 and var due) Wait(due); }
+            if (hour) { Hour(b); if (Up(b) is > 0 and < 1440 and var up) Wait(up); if (Due(b) is > 0 and var due) Wait(due); }
             return Do(b);
+        }
+
+        /// <summary>A story where a whole camp has just turned on the player and nobody has fallen, at an hour of the night (past midnight two are
+        /// on watch by the ways in, the yard's own about, the rest in their tents) or at another: of the first of <paramref name="plans"/> that has
+        /// such a deed. (It was looked for in one plan, whose next making went another way.)</summary>
+        public static StoryWalk AmongEnemies(IEnumerable<StoryPlan> plans, WorldLayout world, double hour = 1.5)
+        {
+            foreach (var plan in plans)
+            {
+                var n = plan.Deeds.FindIndex(d => d.Kind == Beat.Step && d.Map == "overpass" && d.Id == "gate" && d.Then.Any(t => t.Kind == Beat.Fight));
+                if (n < 0) continue;
+                var w = plan.Until(n, world); w.Mirror = true;
+                if (!w.To("overpass") || !w.Do(plan.Deeds[n])) continue;
+                w.G.Minutes = Math.Floor(w.G.Minutes / 1440) * 1440 + 1440 + hour * 60; Arm(w.G);
+                return w;
+            }
+            return null;
         }
 
         /// <summary>How long it is till somebody the day has asleep or away is up (minutes; a whole day and more: never).</summary>
