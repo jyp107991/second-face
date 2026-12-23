@@ -6,7 +6,7 @@
  "root": true,
  "hip": 0.8747,
  "fps": 30,
- "frames": 72,
+ "frames": 95,
  "src_fps": 30.0,
  "sex": "f",
  "sex_source": "ACCAD names its subjects by sex (Female1)",
@@ -22,14 +22,14 @@
  "authoring": "captured (as captured)",
  "range": [
   1.2,
-  3.6
+  4.37
  ],
  "facing": "last",
  "travel_m": [
-  0.052,
-  0.304
+  -0.066,
+  0.324
  ],
- "root_note": "travels 0.31 m: apply as root motion",
+ "root_note": "travels 0.33 m: apply as root motion",
  "closed": false,
  "resolved": false,
  "floor_shift_m": -0.055,
@@ -66,7 +66,7 @@
    "RightToes": "RightToes"
   },
   "inbetween": [],
-  "rule": "explicit: each Humanoid bone is the bone of its own name (LeftHand/RightHand are the hands); every other bone is in-between (the wrist twist bones, Neck2, the hip joints, 100STYLE's Chest3), held at its rest under convention D (docs/MOTION_ROOT_CAUSE.md \u00a77, motion v6.1)"
+  "rule": "explicit: each Humanoid bone is the bone of its own name (LeftHand/RightHand are the hands); every other bone is in-between (the wrist twist bones, Neck2, the hip joints, 100STYLE's Chest3), held at its rest under convention D (docs/MOTION_ROOT_CAUSE.md §7, motion v6.1)"
  },
  "stature_est_m": 1.726,
  "collar": {
@@ -105,7 +105,7 @@
    ]
   },
   "anchor_applied": true,
-  "facing_yaw_deg": 9.559636,
+  "facing_yaw_deg": -10.25792,
   "facing_read_on": "the source skeleton as the control reads it (no L0, no anchor, no rhythm)"
  }
 }

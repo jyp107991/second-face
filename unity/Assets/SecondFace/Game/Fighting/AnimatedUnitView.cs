@@ -696,13 +696,13 @@ namespace SecondFace.Game.Fighting
             }
             if (stance == "crouch")
             {
-                if (was == "prone") Fighter.Play("rise_crouch");
+                if (was == "prone") Fighter.Play("rise_crouch", CombatMotion.LyingFade(false)); // TEMP lie (m3feet 2026-12-23, branch wip/pick-lie only)
                 else Fighter.Play("cover_down");
             }
-            else if (stance == "prone") Fighter.Play("prone");
+            else if (stance == "prone") Fighter.Play(CombatMotion.LieDown(was == "crouch")); // TEMP lie (m3feet 2026-12-23, branch wip/pick-lie only)
             else
             {
-                if (was == "prone") Fighter.Play("rise_front");
+                if (was == "prone") Fighter.Play("rise_front", CombatMotion.LyingFade(true)); // TEMP lie (m3feet 2026-12-23, branch wip/pick-lie only)
                 else if (was == "crouch" && _host != null && _host.isActiveAndEnabled) _host.StartCoroutine(RiseUnlessMoving(_moves));
                 else Fighter.Play(CombatMotion.Idle(Fighter.Arms), 0.45f);
             }

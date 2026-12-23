@@ -215,6 +215,7 @@ namespace SecondFace.Game.Fighting
         private Vector3 _tipL, _tipR; private bool _haveTipL, _haveTipR;
         // (T3, ruled 2026-12-20) each foot's lowest point of its own skin (SoleSkin), which the feet ground by where the body has it
         private SoleSkin _soles;
+        private BodySkin _bodySkin;   // TEMP lie: the ground rule
         private float _sink;
         /// <summary>(K3, ruled 2026-12-04) Set on a frame the Animator wrote no bones (<see cref="BonesWritten"/>), cleared after the next
         /// frame's passes: on the first frame drawn again every eased state of the fighter's passes starts at its target, never easing from
@@ -334,6 +335,7 @@ namespace SecondFace.Game.Fighting
                 _haveTipL = _haveTipR = false;
                 if (TryGetComponent<BodySkin>(out var skin))
                 {
+                    _bodySkin = skin;   // TEMP lie
                     if (skin.SoleL is { Length: 4 }) { _heelL = skin.SoleL[0]; _ballL = skin.SoleL[2]; _tipL = skin.SoleL[3]; _haveTipL = true; }
                     if (skin.SoleR is { Length: 4 }) { _heelR = skin.SoleR[0]; _ballR = skin.SoleR[2]; _tipR = skin.SoleR[3]; _haveTipR = true; }
                 }
@@ -1238,6 +1240,7 @@ namespace SecondFace.Game.Fighting
             // (item 3a, ruled 2026-12-19) the trunk's hit and recoil turns, then the holds' targets, before the clearance's batch (9):
             // it clears the clip's arms and solves the held ones against the trunk and legs this frame draws
             Springs(dt);
+            Settle(dt);   // TEMP lie: before the clearance's batch, which clears an arm this lifts as it does the clip's own
             HeldTargets(dt);
         }
 
@@ -1462,6 +1465,7 @@ namespace SecondFace.Game.Fighting
             // through a crossfade into cover: the planted leg was drawn straight (1.8 deg, the two-bone solve's reach) and its foot left
             // the floor while the other was in the air (TheFightsFeet)
             var outL = liftL || _fl.Stepping; var outR = liftR || _fr.Stepping;
+            var under = lo;
             if (outL != outR) lo = hi = outL ? eR : eL;
             // (R6, ruled 2026-12-19) both feet out (the take lifts both, or one is lifted while the other is carried or stepped): no foot
             // is on the ground, so nothing sets the hips' height and the sink holds its last value (no contact, no correction). Taken
@@ -1470,6 +1474,10 @@ namespace SecondFace.Game.Fighting
             // stepped foot's sole had before R1, and the take's lifted foot came down to 0.1-0.9 cm while it still moved 141-200 cm/s
             // (yield:unarmed F4, the women)
             var want = outL && outR ? _sink : Mathf.Clamp(-Mathf.Clamp(hi - 0.015f, lo, hi), -0.2f, 0.2f);
+            // (lying; TEMP lie, G-a) a body lying down, lying or getting up is not carried by its feet: whatever of its trunk, its thighs and
+            // its feet is lowest lies on the ground (by the feet alone, one foot in the air brought the hips 9-20 cm down into it)
+            if (CombatMotion.Lies(Current) && _bodySkin != null && _bodySkin.LowestBody(out var bodyLow))
+                want = Mathf.Clamp(-Mathf.Min(bodyLow - GroundAt(_hips.position, root), under), -0.2f, 0.2f);
             // (K3) eased at 25/s from the last frame's; at its target on a foot's first frame and on the first frame drawn after a cull
             _sink = (_fl.HaveWas || _fr.HaveWas) && !_drawnAgain ? Mathf.Lerp(_sink, want, 1f - Mathf.Exp(-25f * dt)) : want;
             _hips.position += Vector3.up * (_sink * w);
@@ -2551,6 +2559,82 @@ namespace SecondFace.Game.Fighting
                 if (_aimHoldW > 0.98f && _w.HasButt) { var t = _weapon.transform; ButtError = (t.position + t.rotation * _w.Butt - Pocket()).magnitude; }
             }
         }
+
+        // (lying; TEMP lie, G-b) ------------------------------------------------------------- the hands of a body on the ground
+        private const float SettleMost = 70f, SettleBack = 1200f, SettleDrop = 1.5f, SettleFade = 0.15f;
+        private float _settleW, _liftL, _liftR; private Quaternion _keptL = Quaternion.identity, _keptR = Quaternion.identity;
+        private readonly System.Collections.Generic.List<Vector3> _rest = new(); private GameObject _boxOf; private readonly System.Collections.Generic.List<(Transform T, Bounds B)> _boxes = new();
+        /// <summary>For the reports: how far each hand is turned (deg; left, right) and lifted (m; left, right) onto the ground.</summary>
+        public Vector4 Settled { get; private set; }
+
+        /// <summary>The captures have no wrist: a hand lies in line with its forearm, so where the actor leans on his palm it stands in the ground
+        /// like a stake, and what it holds goes deeper still. In the lying states each hand, with its weapon, turns at the wrist until its lowest
+        /// point is on the ground, carried on from the last frame's turn (kept in the forearm's frame): under the ground the least turn more, clear of
+        /// it back along its own way; what 70 deg leave, the arm lifts.</summary>
+        private void Settle(float dt)
+        {
+            var on = CombatMotion.Lies(Current) && _fullWant > 0.5f && _bodySkin != null && _bodySkin.Ready && _left != null && _right != null && _left.Ready && _right.Ready;
+            _settleW = Mathf.MoveTowards(_settleW, on ? 1f : 0f, dt / SettleFade);
+            if (_settleW <= 0f || _bodySkin == null) { _keptL = _keptR = Quaternion.identity; _liftL = _liftR = 0f; Settled = Vector4.zero; return; }
+            var l = Settle(_left, ref _keptL, ref _liftL, null, dt); var r = Settle(_right, ref _keptR, ref _liftR, InHand ? _weapon : null, dt);
+            Settled = new Vector4(l, r, _liftL * _settleW, _liftR * _settleW);
+        }
+
+        private float Settle(Hand h, ref Quaternion kept, ref float lift, GameObject held, float dt)
+        {
+            _rest.Clear(); _bodySkin.HandPoints(h.Left, _rest);
+            if (held != null)
+            {
+                if (_boxOf != held) { _boxOf = held; _boxes.Clear(); foreach (var mf in held.GetComponentsInChildren<MeshFilter>(false)) if (mf.sharedMesh != null) _boxes.Add((mf.transform, mf.sharedMesh.bounds)); }
+                foreach (var (t, b) in _boxes)
+                    if (t != null) for (var c = 0; c < 8; c++) _rest.Add(t.TransformPoint(b.center + Vector3.Scale(b.extents, new Vector3((c & 1) == 0 ? -1f : 1f, (c & 2) == 0 ? -1f : 1f, (c & 4) == 0 ? -1f : 1f))));
+            }
+            if (_rest.Count == 0) return 0f;
+            var w = h.Bone.position; var high = w.y - GroundAt(w, Body != null ? Body.position.y : 0f); var arm = h.Lower.rotation;
+            for (var i = 0; i < _rest.Count; i++) _rest[i] -= w;
+            var turn = arm * kept * Quaternion.Inverse(arm); Parts(turn, out var angle, out var axis);
+            if (Lowest(turn, out _) + high >= -1e-4f)
+            {
+                var end = Mathf.Max(0f, angle - SettleBack * dt); var a = angle;
+                if (angle > 1e-3f)
+                    for (var k = 1; k <= 12; k++)
+                    {
+                        var c = Mathf.Lerp(angle, end, k / 12f);
+                        if (Lowest(Quaternion.AngleAxis(c, axis), out _) + high < -1e-4f)
+                        {
+                            float clear = a, under = c;
+                            for (var j = 0; j < 8; j++) { var mid = (clear + under) / 2f; if (Lowest(Quaternion.AngleAxis(mid, axis), out _) + high < -1e-4f) under = mid; else clear = mid; }
+                            a = clear; break;
+                        }
+                        a = c;
+                    }
+                turn = a > 1e-3f ? Quaternion.AngleAxis(a, axis) : Quaternion.identity; angle = a;
+            }
+            else
+                for (var j = 0; j < 6; j++)
+                {
+                    var y = Lowest(turn, out var p); if (y + high >= -1e-4f) break;
+                    float r = p.magnitude, flat = Mathf.Sqrt(p.x * p.x + p.z * p.z); if (r < 1e-4f || flat < 1e-4f) break;
+                    var need = (Mathf.Asin(Mathf.Clamp(-high / r, -1f, 1f)) - Mathf.Asin(Mathf.Clamp(p.y / r, -1f, 1f))) * Mathf.Rad2Deg;
+                    // (about the level axis across the point, p x up: a positive turn about it raises p)
+                    turn = Quaternion.AngleAxis(need, Vector3.Cross(p, Vector3.up).normalized) * turn; Parts(turn, out angle, out axis);
+                    if (angle > SettleMost) { angle = SettleMost; turn = Quaternion.AngleAxis(angle, axis); break; }
+                }
+            lift = Mathf.Max(Mathf.Max(0f, -(Lowest(turn, out _) + high)), lift - SettleDrop * dt);
+            kept = Quaternion.Inverse(arm) * turn * arm;
+            var was = h.Bone.rotation;
+            if (lift * _settleW > 1e-4f) TwoBone.Solve(h.Upper, h.Lower, h.Bone, w + Vector3.up * (lift * _settleW), 1f);
+            h.Bone.rotation = Quaternion.Slerp(Quaternion.identity, turn, _settleW) * was;
+            return angle * _settleW;
+        }
+
+        private float Lowest(Quaternion turn, out Vector3 at)
+        {
+            var y = float.PositiveInfinity; at = default;
+            foreach (var p in _rest) { var q = turn * p; if (q.y < y) { y = q.y; at = q; } }
+            return y;
+        }
+        private static void Parts(Quaternion q, out float angle, out Vector3 axis) { q.ToAngleAxis(out angle, out axis); if (angle > 180f) { angle = 360f - angle; axis = -axis; } if (float.IsNaN(axis.x) || float.IsInfinity(axis.x) || axis.sqrMagnitude < 1e-6f) { angle = 0f; axis = Vector3.right; } }
 
         /// <summary>Where the off hand's palm goes on the weapon now (its grip_off; a pistol's support beside the grip).</summary>
         public Vector3 OffPoint()

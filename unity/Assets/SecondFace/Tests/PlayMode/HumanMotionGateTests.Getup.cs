@@ -86,7 +86,7 @@ namespace SecondFace.Tests
         public const string ThrowOld = "throw_full_f_cmu", ThrowN = "throw_full_c_f_cmu", RiseP = "rise_pistol_m_built", RiseB = "rise_blade_m_built";
         /// <summary>The clips the rises' line plays in today's two's place (the pistol's and the blade's have states of their own).</summary>
         public static readonly (string Was, string Now)[] RiseClips = { ("rise_m_built", "rise_u_m_built"), ("rise_long_m_built", "rise_long_u_m_built") };
-        public static readonly string[] NewClips = { ThrowN, RiseP, RiseB, "rise_u_m_built", "rise_long_u_m_built" };
+        public static readonly string[] NewClips = { ThrowN, RiseP, RiseB, "rise_u_m_built", "rise_long_u_m_built", DownM, DownF, RestF }; // TEMP lie (m3feet 2026-12-23, branch wip/pick-lie only)
         public const string Sets = "Assets/SecondFace/Combat/Pick3", SetToday = Sets + "/CombatSet_today.asset", SetN = Sets + "/CombatSet_n.asset", SetU = Sets + "/CombatSet_u.asset";
         /// <summary>The trees that play the throws alone.</summary>
         public bool Throws => Name.StartsWith("t");
@@ -97,6 +97,7 @@ namespace SecondFace.Tests
         private RuntimeAnimatorController ThrowOn(RuntimeAnimatorController real)
         {
             Fighter.FloorRule = On.Contains("floor"); Fighter.AimDown = On.Contains("aim"); Fighter.RoundOn = On.Contains("round"); Fighter.HeelOn = On.Contains("heel"); Fighter.SoleOn = On.Contains("sole"); Rises(On.Contains("rises"));
+            CombatMotion.Lie = On.Contains("lie1") ? 1 : 0; CombatMotion.Ground = On.Contains("ground"); LieRows(Lies); CombatMotion.State("prone").ClipF = On.Contains("lie1") ? RestF : HoldF; // TEMP lie (m3feet 2026-12-23, branch wip/pick-lie only)
             var st = CombatMotion.State("throw"); st.ClipF = ThrowClip;
             if (ThrowClip != ThrowOld && CombatMotion.Clip(ThrowClip).XZ == RootXZ.Apply) { Assert.That(_rows.TryGetValue(ThrowClip, out var row), Is.True, ThrowClip + ": its root path, measured"); Table()[ThrowClip + "|throw"] = row; }
             return real;
@@ -104,7 +105,7 @@ namespace SecondFace.Tests
         private static void ThrowOff()
         {
             Fighter.FloorRule = Fighter.AimDown = Fighter.RoundOn = Fighter.HeelOn = Fighter.SoleOn = false; CombatMotion.State("throw").ClipF = ThrowOld; Rises(false);
-            Table().Remove(ThrowN + "|throw");
+            Table().Remove(ThrowN + "|throw"); LieRows(false); CombatMotion.State("prone").ClipF = HoldF; // TEMP lie (m3feet 2026-12-23, branch wip/pick-lie only)
         }
         /// <summary>The men's clips of the two rises, and patch 43's choice of a rise by the weapon.</summary>
         public static void Rises(bool on)
@@ -119,7 +120,7 @@ namespace SecondFace.Tests
             if (ThrowClip == ThrowOld) return facts;
             var rises = On.Contains("rises"); var b = AssetDatabase.LoadAssetAtPath<CombatSet>(rises ? SetU : SetN); Assert.That(b, Is.Not.Null, Name + ": its set");
             Assert.That(b.Clips.Where(c => !NewClips.Contains(c.Name)).Select(c => c.Name), Is.EqualTo(facts.Select(c => c.Name)), "the two sets' clips");
-            var made = b.Clips.ToDictionary(c => c.Name);
+            var made = b.Clips.ToDictionary(c => c.Name); if (On.Contains("lie1")) made[RestF] = AssetDatabase.LoadAssetAtPath<CombatSet>(SetU).Clips.Single(c => c.Name == RestF); // TEMP lie (m3feet 2026-12-23, branch wip/pick-lie only)
             for (var i = 0; i < facts.Length; i++)
             {
                 var n = facts[i].Name;
@@ -299,14 +300,14 @@ namespace SecondFace.Tests
             var before = States(ctl); M("CombatAnimatorBuild", "AddLayers").Invoke(null, new object[] { ctl, true }); AssetDatabase.SaveAssets(); var after = States(ctl);
             log["layers"] = new JObject { ["before"] = before.Count, ["after"] = after.Count, ["gone"] = new JArray(before.Except(after)), ["new"] = new JArray(after.Except(before)) };
             // (what is gone or new is the reader's to judge: every tree plays these layers alike)
-            foreach (var n in new[] { "cover_rise_pistol", "cover_rise_blade" }) Assert.That(after.Any(l => l.Split('|')[1] == n), Is.True, n);
+            foreach (var n in new[] { "cover_rise_pistol", "cover_rise_blade", "prone_kneel", "prone_down" }) Assert.That(after.Any(l => l.Split('|')[1] == n), Is.True, n);
             var th = CombatMotion.State("throw"); Assert.That(th.ClipF, Is.EqualTo(Pick3Tree.ThrowOld)); var pool = File.ReadAllBytes(Pool);
             try
             {
                 foreach (var (rises, set) in new[] { (false, Pick3Tree.SetN), (true, Pick3Tree.SetU) })
                 {
                     // (the turns are baked for the clips the states play; with the new rises the trial's standing foot is read from them, as at a landing)
-                    th.ClipF = Pick3Tree.ThrowN; Pick3Tree.Rises(rises); File.WriteAllBytes(Pool, rises ? File.ReadAllBytes(PoolU) : pool);
+                    th.ClipF = Pick3Tree.ThrowN; CombatMotion.State("prone").ClipF = rises ? Pick3Tree.RestF : Pick3Tree.HoldF; Pick3Tree.Rises(rises); File.WriteAllBytes(Pool, rises ? File.ReadAllBytes(PoolU) : pool);
                     M("CombatAnimatorBuild", "RefreshFacts").Invoke(null, null); AssetDatabase.SaveAssets();
                     Copy(set);
                     var a = AssetDatabase.LoadAssetAtPath<CombatSet>(Pick3Tree.SetToday); var b = AssetDatabase.LoadAssetAtPath<CombatSet>(set);
@@ -315,7 +316,7 @@ namespace SecondFace.Tests
                     log["pool_" + (rises ? "u" : "n")] = Sha(Pool);
                 }
             }
-            finally { th.ClipF = Pick3Tree.ThrowOld; Pick3Tree.Rises(false); File.WriteAllBytes(Pool, pool); }
+            finally { th.ClipF = Pick3Tree.ThrowOld; CombatMotion.State("prone").ClipF = Pick3Tree.HoldF; Pick3Tree.Rises(false); File.WriteAllBytes(Pool, pool); }
             Pick3Tree.Out("getup_setup.json", log.ToString());
             Debug.Log("TEMP pick3: setup done: " + log.ToString(Formatting.None));
         }

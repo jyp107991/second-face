@@ -300,6 +300,7 @@ namespace SecondFace.Tests
             "aim_pistol" => AimLegs.Concat(new[] { AimHead[0], L("H2", -Inf, 30f, -Inf, 45f), L("H3", -Inf, 10f, -Inf, 15f), F1, F4, C1, WG1, WG2 }).ToArray(),
             "crouch" => CrouchLimits.Concat(new[] { F1, F4, C1, WG1, WG2 }).ToArray(),
             // TEMP pick3: the way up out of cover, read by the crouch's (the reader judges F1, F4, C1, WG1, WG2 and K1's top alone)
+            "lie_down" or "lie_up" or "lie_down_s" or "lie_up_s" or "lie_hold" => new[] { F1, F4, C1, WG1, CrouchLimits.Single(l => l.M == "A2") }, // TEMP lie (m3feet 2026-12-23, branch wip/pick-lie only): the reader judges by the registration's lines
             "cover_up" => CrouchLimits.Concat(new[] { F1, F4, C1, WG1, WG2 }).ToArray(),
             // a reload is a gesture with a weapon (§2.2)
             "reload" => new[] { C1, F1, F2, F4, L("H1", -25f, 15f, -30f, 20f), L("H2", -Inf, 30f, -Inf, 45f), L("S1", -Inf, 10f, -Inf, 10f), WG1 },
@@ -1329,7 +1330,7 @@ namespace SecondFace.Tests
                 cam.enabled = false;
             }
 
-            foreach (var (item, arms) in Pick3 is { Throws: true } ? System.Array.Empty<(string, string)>() : new[] { ("w_carbine556", "rifle"), ("w_pistol9", "pistol"), ("w_machete", "melee"), ((string)null, "unarmed"), ("w_sledge", "club2") })
+            foreach (var (item, arms) in Pick3 is { Alone: true } ? System.Array.Empty<(string, string)>() : new[] { ("w_carbine556", "rifle"), ("w_pistol9", "pistol"), ("w_machete", "melee"), ((string)null, "unarmed"), ("w_sledge", "club2") })
             {
                 views.Clear();
                 foreach (var s in people) views.Add(CombatViews.ForBody(GateUnit(s.Id, item), s.Go.transform, runner, fx, set, Female(s.Id), theirs: false));
@@ -1451,7 +1452,30 @@ namespace SecondFace.Tests
                     place(Vector3.zero, 0f);
                     yield return Wait(0.5f);
                 }
-            if (Pick3 is { Throws: false })   // TEMP pick3: after everything the gate plays, so nothing it judges is moved: cover with every other weapon
+            if (Pick3 is { Lies: true }) // TEMP lie (m3feet 2026-12-23, branch wip/pick-lie only)
+                foreach (var (item, arms) in GetupVisits)
+                {
+                    views.Clear();
+                    foreach (var s in people) views.Add(CombatViews.ForBody(GateUnit(s.Id, item), s.Go.transform, runner, fx, set, Female(s.Id), theirs: false));
+                    yield return Wait(1.2f);
+                    yield return Measure($"combat:crouch:{arms}", 3.5f, v => Then(() => v.OnStance("crouch"), 0.1f));
+                    foreach (var (to, name, there, after) in new (string, string, System.Func<string, bool>, float)[] { ("prone", "lie_down", Lying, 1.5f), ("crouch", "lie_up", Crouching, 1f), ("stand", null, null, 3f), ("prone", "lie_down_s", Lying, 1.5f), ("stand", "lie_up_s", Upright, 1f) })
+                    {
+                        if (name != null) record($"combat:{name}:{arms}", MotionProbe.K.Stand);
+                        foreach (var v in views) v?.OnStance(to);
+                        if (name == null) { yield return Wait(after); continue; }
+                        yield return LieTill(people, views, $"combat:{name}:{arms}", there, after);
+                        stop();
+                        if (name != "lie_down") continue;
+                        // the hold by itself, over its whole loop (4.07 s), under a name of its own: the way down's cells keep the frames they had
+                        record($"combat:lie_hold:{arms}", MotionProbe.K.Stand); yield return LieTill(people, views, $"combat:lie_hold:{arms}", there, 4.2f); stop();
+                    }
+                    foreach (var v in views) v?.OnEnd();
+                    yield return Wait(1.5f);
+                    place(Vector3.zero, 0f);
+                    yield return Wait(0.5f);
+                }
+            if (Pick3 is { Alone: false })   // TEMP pick3: after everything the gate plays, so nothing it judges is moved: cover with every other weapon
                 foreach (var (item, arms) in Pick3Visits)
                 {
                     views.Clear();

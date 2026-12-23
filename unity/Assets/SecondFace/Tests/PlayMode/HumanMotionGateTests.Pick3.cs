@@ -34,6 +34,7 @@ namespace SecondFace.Tests
         private static readonly string[] GetupBase = { "throw_n", "floor" };   // TEMP getup (m3feet 2026-12-22, branch wip/pick-getup only): batch 3's feet (36 is out)
         private static string[] LinesOf(string tree) => tree switch
         {
+            "p0" => GetupBase, "p1" => GetupBase.Append("lie1").ToArray(), "p2" => GetupBase.Append("lie1").Append("ground").ToArray(), // TEMP lie (m3feet 2026-12-23, branch wip/pick-lie only)
             "u0" or "tu0" => GetupBase, "u1" or "tu1" or "n1" or "m1" or "tn1" or "tm1" => GetupBase.Append("rises").ToArray(), "u2" or "tu2" => GetupBase.Append("rises").Append("heel").ToArray(), "u3" or "tu3" => GetupBase.Append("sole").ToArray(),   // TEMP getup (m3feet 2026-12-22, branch wip/pick-getup only)
             _ => throw new ArgumentException(tree),
         };
@@ -127,6 +128,7 @@ namespace SecondFace.Tests
             var oc = new AnimatorOverrideController(ThrowOn(real.Locomotion)) { name = "Locomotion_pick3_" + Name };
             var said = new List<string>();
             if (ThrowClip != ThrowOld) oc[ClipAt(Motion + ThrowOld + ".fbx")] = ClipAt(Motion + ThrowClip + ".fbx");   // TEMP getup (m3feet 2026-12-22, branch wip/pick-getup only)
+            if (On.Contains("lie1")) oc[ClipAt(Motion + HoldF + ".fbx")] = ClipAt(Motion + RestF + ".fbx"); // TEMP lie (m3feet 2026-12-23, branch wip/pick-lie only)
             if (On.Contains("rises")) foreach (var (was, now) in RiseClips) oc[ClipAt(Motion + was + ".fbx")] = ClipAt(Motion + now + ".fbx");   // TEMP getup (m3feet 2026-12-22, branch wip/pick-getup only)
             _loco = oc;
             var b = AssetDatabase.LoadAssetAtPath<CombatSet>(SetToday); if (b == null) b = AssetDatabase.LoadAssetAtPath<CombatSet>(NewSet); Assert.That(b, Is.Not.Null, NewSet);   // TEMP getup (m3feet 2026-12-22, branch wip/pick-getup only): main's set as it was before the setup's bakes
@@ -143,7 +145,7 @@ namespace SecondFace.Tests
 
         public void End()
         {
-            ThrowOff(); HeelOut(); FloorOut();   // TEMP getup (m3feet 2026-12-22, branch wip/pick-getup only)
+            ThrowOff(); HeelOut(); FloorOut(); LieOut();   // TEMP getup (m3feet 2026-12-22, branch wip/pick-getup only)
             using (var o = File.Create(Path.Combine(Dir, _file + "_frames.csv.gz"))) using (var z = new GZipStream(o, CompressionMode.Compress))
             { var by = Encoding.UTF8.GetBytes(_trace.ToString()); z.Write(by, 0, by.Length); }
             if (_assets != null) Object.Destroy(_assets); if (_set != null) Object.Destroy(_set); if (_loco != null) Object.Destroy(_loco);
@@ -222,6 +224,7 @@ namespace SecondFace.Tests
             if (Tree == null || Probe == null || Probe.State == null) return;
             if (_f == null) { _f = A.GetComponent<Fighter>(); if (_f == null) _f = A.GetComponentInParent<Fighter>(); }
             Tree.Heel(Probe.Person, Probe.State, Probe.Kind != null, _f);   // TEMP heel (m4after 2026-12-22, the pick only)
+            if (Probe.Kind != null && Tree.Lies) { if (_layer == -2) _layer = A.GetLayerIndex(CombatMotion.FullLayer); var li = A.IsInTransition(_layer) ? A.GetNextAnimatorStateInfo(_layer) : A.GetCurrentAnimatorStateInfo(_layer); Tree.LieFrame(Probe.Person, Probe.State, _f, A, _layer); Tree.LiePicture(Probe.Person, Probe.State, _f != null ? _f.Current : "", li.normalizedTime, A); } // TEMP lie (m3feet 2026-12-23, branch wip/pick-lie only)
             Tree.Floor(Probe.Person, Probe.State, Probe.Kind != null, _f);   // TEMP getup (m3feet 2026-12-22, branch wip/pick-getup only): every frame of the fight
             if (Probe.Kind == null || !(Probe.State.StartsWith("combat:crouch:") || Probe.State.StartsWith("combat:cover_up:") || Probe.State.StartsWith("combat:throw:") || Probe.State.EndsWith("_thrown"))) return;
             if (_f == null) { _f = A.GetComponent<Fighter>(); if (_f == null) _f = A.GetComponentInParent<Fighter>(); }

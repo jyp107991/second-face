@@ -195,6 +195,7 @@ namespace SecondFace.Core.Combat
             C("surrender_enter_slip_m_built", set: "m"), C("surrender_hold_slip_m_built", set: "m"),
             // combat set v4.4 (staging combat/v4_6, as v4.4 made it): up from each crouched hold on the hold's feet, her duck on her guard's take
             C("rise_m_built", y: RootY.Keep, set: "m"), C("rise_f_built", y: RootY.Keep, set: "f"), C("rise_long_m_built", y: RootY.Keep, set: "m"),
+            C("prone_down_accad", RootXZ.Apply, RootY.Keep, turn: true, set: "m"), C("prone_down_f_accad", RootXZ.Apply, RootY.Keep, turn: true, set: "f"), C("prone_rest_f_accad", y: RootY.Keep, set: "f"), // TEMP lie (m3feet 2026-12-23, branch wip/pick-lie only)
             C("rise_pistol_m_built", y: RootY.Keep, set: "m"), C("rise_blade_m_built", y: RootY.Keep, set: "m"),   // (43)
             C("rise_u_m_built", y: RootY.Keep, set: "m"), C("rise_long_u_m_built", y: RootY.Keep, set: "m"),   // TEMP getup (m3feet 2026-12-22, branch wip/pick-getup only): the bare hands' and the long rise under names of their own, so that today's two stay for the trees without them
             C("rise_long_f_built", y: RootY.Keep, set: "f"), C("duck_f_built", y: RootY.Keep, set: "f"),
@@ -244,7 +245,7 @@ namespace SecondFace.Core.Combat
             C("peek_aim_l_built"), C("peek_aim_r_built"), C("peek_lean_l_100s"),
             C("peek_lean_l_back_100s"), C("peek_lean_l_hold_100s"), C("peek_lean_r_100s"),
             C("peek_lean_r_back_100s"), C("peek_lean_r_hold_100s"), C("pistol_aim_b_built"),
-            C("prone_down_accad", RootXZ.Apply, RootY.Keep, set: "m"), C("prone_down_f_accad", RootXZ.Apply, RootY.Keep, set: "f"), C("reload_bolt_built", set: "m"),
+            C("reload_bolt_built", set: "m"),
             C("reload_bolt_f_built", set: "f"), C("reload_break_built", set: "m"), C("reload_break_f_built", set: "f"),
             C("reload_revolver_built", set: "m"), C("reload_revolver_f_built", set: "f"), C("rifle_ready_b_built", set: "m"),
             C("rifle_walk_100s"), C("rifle_walk_back_100s"), C("run_to_crouch_accad", RootXZ.Apply, RootY.Keep, set: "m"),
@@ -373,7 +374,10 @@ namespace SecondFace.Core.Combat
             S("rise_front", "getup_front_cmu", speed: 1.3f, cut: 0.96f, fade: 0.05f, gate: "rise");
             S("rise_side", "getup_side_cmu", speed: 1.3f, cut: 0.96f, fade: 0.05f, gate: "rise");
             S("rise_crouch", "getup_to_crouch_accad", "getup_to_crouch_f_accad", then: ToCover, speed: 1.2f, cut: 0.95f, fade: 0.05f, gate: "rise");
-            // prone: the face-down get-up's first frame held (no prone clip is captured)
+            // the way down to lying (S14): from standing through the crouch's own way down, from a crouch at once
+            S("prone_kneel", "crouch_down_accad", "crouch_down_f_accad", then: "prone_down", cut: 0.92f, fade: 0.15f, hands: HandsIk.Hold, gate: "crouch");
+            S("prone_down", "prone_down_accad", "prone_down_f_accad", then: "prone", speed: 1.2f, cut: 0.97f, fade: 0.25f, gate: "rise");
+            // prone: lying, held (ACCAD Male2_A9, Female1_A09)
             S("prone", "prone_hold_accad", "prone_hold_f_accad", loop: true, fade: 0.6f, gate: "rise");
             // hands up
             S("yield_enter", "surrender_enter_built", "surrender_enter_f_built", then: "yield_hold", cut: 0.95f, fade: 0.15f, hands: HandsIk.Free, gate: "yield");
@@ -426,6 +430,14 @@ namespace SecondFace.Core.Combat
         /// <summary>The crouch held behind cover (two hands on a long gun or a two-handed club).</summary>
         public static string Cover(Arms a) => a == Arms.Rifle || a == Arms.Club2 ? "cover_hold_long" : "cover_hold";
         /// <summary>Up out of the crouched hold (combat set v4.4): the hold's own actor's rise, then the standing state.</summary>
+        public static int Lie; // TEMP lie (m3feet 2026-12-23, branch wip/pick-lie only): 0 today, 1 lying down by its capture
+        public static bool Ground; // TEMP lie (m3feet 2026-12-23, branch wip/pick-lie only): the ground rule for a lying body
+        /// <summary>The states a body lies in, goes down to lying by, or gets up from lying by (a way up from a back or a side waits for its own reading).</summary>
+        public static bool Lies(string state) => Ground && state is "prone" or "prone_down" or "rise_crouch" or "rise_front";
+        /// <summary>The state that takes a fighter down to lying from a stance.</summary>
+        public static string LieDown(bool crouched) => Lie == 0 ? "prone" : crouched ? "prone_down" : "prone_kneel";
+        /// <summary>The fade out of the lying hold into a way up (the get-ups' own 0.05 s is the ragdoll's, whose pose is matched first).</summary>
+        public static float? LyingFade(bool stands) => Lie == 0 ? null : stands ? 0.3f : 0.25f;
         public static bool RiseA;   // TEMP getup (m3feet 2026-12-22, branch wip/pick-getup only): 43 on or off
         public static string StandUp(Arms a) => a == Arms.Rifle || a == Arms.Club2 ? "cover_rise_long" : !RiseA ? "cover_rise" : a == Arms.Pistol ? "cover_rise_pistol" : a == Arms.Melee ? "cover_rise_blade" : "cover_rise";
 
