@@ -713,6 +713,38 @@ namespace SecondFace.Tests
         }
 
         [UnityTest, Timeout(1200000)]
+        public IEnumerator AFightLeftInMidWalkLeavesTheNextOnePlayable()
+        {
+            Bootstrap boot = null;
+            yield return Boot(x => boot = x);
+            var walk = boot.Walkabout;
+            yield return Fight(walk, _ => { });
+            yield return MyTurn(walk);
+            var c = walk.Combat; var me = c.Acting;
+            Assert.That(boot.Save("slot3"), Is.Not.Null, "the game before the fight");
+            var t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < 15f && !c.ReachReady) yield return null;
+            var p = c.ReachMap.Points.Where(x => x.Act).OrderByDescending(x => Tactics.Dist(x.X, x.Z, me.PX, me.PZ)).First();
+            var at = Ground(me, c, p.X, p.Z);
+            Assert.That(walk.Input.GroundTap(at), Is.True); yield return null;
+            Assert.That(c.PreviewCard, Is.Not.Null, "a walk previewed");
+            walk.Input.GroundTap(at);
+            yield return null; yield return null;
+            Assert.That(c.PlayersTurn, Is.False, "the walk under way (else this proves nothing)");
+            Assert.That(boot.Load("slot3"), Is.True, "loaded in the middle of it");
+            yield return null;
+            t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < 300f && (!boot.Walkabout.Ready || !boot.Walkabout.Placed)) yield return null;
+            walk = boot.Walkabout;
+            yield return BootTests.TownSettled(() => walk.Townsfolk, "the town's people");
+            t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < 30f && !walk.Combat.Active) yield return null;
+            if (!walk.Combat.Active) yield return Fight(walk, _ => { });
+            yield return MyTurn(walk, 180f);
+            Assert.That(walk.Combat.PlayersTurn, Is.True, "the next fight's turn can be played");
+        }
+
+        [UnityTest, Timeout(1200000)]
         public IEnumerator EndTurnAsksAgainAndSkipCutsTheOtherSidesShow()
         {
             Bootstrap boot = null;

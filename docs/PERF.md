@@ -72,6 +72,10 @@ to the whole town 21 to 24 s (36 s for the first).
 
 ## The app
 847 MB as an APK (2026-12-22, ARM64). Google Play takes the store's package with the game's data beside the app.
+The app for the emulated phone (a PC's processor, development) weighed 848 MB on 12-22, 1,386 MB a day later and 595 MB with the bundles sharing their
+shaders (`SharedContent.cs`, 9305f8b1): each of the 605 bundles had carried its own copy of what it is drawn with. Kinds of shader made for the
+build: 81,908, then 258,990 (a second pipeline and one more kind of fog doubled each copy twice), then 10,010. The world's data: 490, 1,030, 200 MB.
+Read from a build's log: the lines "Compiling shader" and the list of its largest files at the end.
 
 ## Open
 1. Places over the draws' budget and the lights' (the table): the dressing brings them down.

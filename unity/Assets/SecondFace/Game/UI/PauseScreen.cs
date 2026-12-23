@@ -126,7 +126,7 @@ namespace SecondFace.Game.UI
         protected internal override void Hidden() => Time.timeScale = _timeScale;
     }
 
-    /// <summary>A question that must be answered (P5.3j): a line, a yes and a no; the back gesture is the no.</summary>
+    /// <summary>A question that must be answered (P5.3j): a line, a yes and a no; the back gesture is the no. Without a no it is only said.</summary>
     public sealed class ConfirmScreen : UIScreen
     {
         private readonly string _question, _yes, _no;
@@ -151,10 +151,13 @@ namespace SecondFace.Game.UI
             var row = new VisualElement();
             row.AddToClassList("sf-confirm__row");
             card.Add(row);
-            var no = new Button(Close) { name = "confirm-no", text = _no };
-            no.AddToClassList("sf-button");
-            no.AddToClassList("sf-button--quiet");
-            row.Add(no);
+            if (_no != null)
+            {
+                var no = new Button(Close) { name = "confirm-no", text = _no };
+                no.AddToClassList("sf-button");
+                no.AddToClassList("sf-button--quiet");
+                row.Add(no);
+            }
             var yes = new Button(() => { Close(); _then?.Invoke(); }) { name = "confirm-yes", text = _yes };
             yes.AddToClassList("sf-button");
             yes.AddToClassList("sf-confirm__yes");

@@ -12,7 +12,7 @@ namespace SecondFace.Game.Play
         public static RenderTexture Of(GameObject person)
         {
             if (person == null) return null;
-            if (!person.TryGetComponent<FacePictures>(out _)) person.AddComponent<FacePictures>();
+            if (!person.TryGetComponent<FacePictures>(out _)) { person.AddComponent<FacePictures>(); TheirAge.ForPicture(person); }
             return Portraits.Of(person);
         }
 

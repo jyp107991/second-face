@@ -108,6 +108,27 @@ namespace SecondFace.Tests
             Assert.That((await sm.Latest()).Slot, Is.EqualTo("slot1"));
         }
 
+        /// <summary>A game kept in the auto slot alone would be gone with a new game's first save; it is copied as it is, its time with it.</summary>
+        [Test]
+        public async Task TheLastGamesOnlySaveIsKnownAndCopied()
+        {
+            var sm = new SaveManager(new MemoryBackend());
+            var hand = new[] { "slot1", "slot2" };
+            async Task<bool> Only() => SaveManager.OnlyCopy(await sm.List(), "auto", hand);
+            Assert.That(await Only(), Is.False, "nothing saved");
+            Assert.That(await sm.Copy("auto", "slot1"), Is.False);
+            var f = await sm.Write("auto", new SaveMeta { Label = "A" }, States.NewGame("dev_yard", 0, 0));
+            Assert.That(await Only(), Is.True);
+            Assert.That(await sm.Copy("auto", "slot2"), Is.True);
+            var copy = await sm.Read("slot2");
+            Assert.That(copy.Meta.Slot, Is.EqualTo("slot2")); Assert.That(copy.Meta.Label, Is.EqualTo("A")); Assert.That(copy.Meta.Timestamp, Is.EqualTo(f.Meta.Timestamp));
+            Assert.That((await sm.Read("auto")).Meta.Slot, Is.EqualTo("auto"));
+            Assert.That(await Only(), Is.False, "it is in a slot by hand as well");
+            await sm.Write("auto", new SaveMeta { Label = "A", Finished = true }, States.NewGame("dev_yard", 0, 0));
+            await sm.Remove("slot2");
+            Assert.That(await Only(), Is.False, "a game that is over");
+        }
+
         [Test]
         public async Task SavesKeepTheWorldSpotAndSettingsSitBesideTheSlots()
         {

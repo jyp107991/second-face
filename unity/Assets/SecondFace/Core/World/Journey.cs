@@ -85,7 +85,8 @@ namespace SecondFace.Core.World
                 var e = quiet ? Quest.Jobs.On(g, leg) : Roads.Roll(g, m, leg, Registry.RoadEncounters, rng);
                 // (work waits at its own point of the road: not on the part of it left out)
                 double? at = e?.Along is double a ? (e.AlongFrom == leg.To ? 1 - a : a) : null;
-                if (at < leg.Enter || at > leg.Leave) e = null;
+                // (nor again at the very point the player sets off from, having walked away from it)
+                if (at < leg.Enter || at > leg.Leave || leg.Enter > 0 && at - leg.Enter < 1e-6) e = null;
                 if (e != null && e.Once == true) g.World.RoadSeen.Add(e.Id);
                 if (e?.Map == null)
                 {

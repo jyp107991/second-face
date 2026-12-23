@@ -4559,6 +4559,54 @@ MonoBehaviour:
     m_Localized: "Two things you have noticed belong together. In the notebook, under Leads, pick them out and put them together."
     m_Metadata:
       m_Items: []
+  - m_Id: 6961751300358643
+    m_Localized: "Begin a new game? Every slot of your own is full, so its autosaves will take the place of {0}'s, {1} played, which is saved nowhere else."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358644
+    m_Localized: "Begin anew"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358645
+    m_Localized: "Not yet"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358646
+    m_Localized: "The game was not saved. Leave all the same? What you have done since the last save will be gone."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358647
+    m_Localized: "Leave"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358648
+    m_Localized: "Stay"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358649
+    m_Localized: "Your last game is kept in {0}."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358650
+    m_Localized: "The game could not be saved. The phone may have no room left."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358651
+    m_Localized: "Back to the game"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358652
+    m_Localized: "Leave now? The person you are making will not be kept."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358653
+    m_Localized: "Leave"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358654
+    m_Localized: "Go on"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

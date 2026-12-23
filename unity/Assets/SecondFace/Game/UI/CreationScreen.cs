@@ -172,10 +172,22 @@ namespace SecondFace.Game.UI
             _figureImage.MarkDirtyRepaint();
         }
 
+        /// <summary>Back goes a page back, and from the first asks before the person being made is let go.</summary>
+        protected internal override bool Back()
+        {
+            var at = Array.IndexOf(Pages, Page);
+            if (at > 0) { Show(Pages[at - 1]); return false; }
+            if (!_begun && string.IsNullOrWhiteSpace(Creation.Sheet.Name)) return true;
+            UI.Open(new ConfirmScreen(Strings.Get("create.leave"), Strings.Get("create.leave_yes"), Strings.Get("create.leave_no"), Close));
+            return false;
+        }
+        private bool _begun;
+
         /// <summary>Turns to a page.</summary>
         public void Show(string page)
         {
             Page = page;
+            if (page != Pages[0]) _begun = true;
             foreach (var kv in _tabs) kv.Value.EnableInClassList("sf-creation__tab--on", kv.Key == page);
             if (Figure != null)
             {
@@ -300,15 +312,12 @@ namespace SecondFace.Game.UI
             var field = new TextField { name = "name", value = Creation.Sheet.Name ?? "", maxLength = 28 };
             field.AddToClassList("sf-creation__field");
             field.RegisterValueChangedCallback(e => { Creation.Sheet.Name = e.newValue; _caption.text = e.newValue; changed?.Invoke(); });
-            string typed = null;
+            var typed = new TypedWord();
             field.schedule.Execute(() =>
             {
                 var board = field.touchScreenKeyboard;
-                if (board != null && board.status == TouchScreenKeyboard.Status.Visible) { typed = board.text; return; }
-                if (typed == null) return;
-                var kept = typed;
-                typed = null;
-                if (field.value != kept) field.value = kept;
+                var kept = typed.Tick(board != null, board != null && board.status == TouchScreenKeyboard.Status.Visible, board?.text);
+                if (kept != null && field.value != kept) field.value = kept;
             }).Every(50);
             _page.Add(field);
             return field;

@@ -369,7 +369,8 @@ namespace SecondFace.Tests
             Bootstrap boot = null;
             yield return Boot(b => boot = b);
             var assets = boot.Stage.Assets;
-            foreach (var p in AgeingData.Hair.Keys.Select(RbPeople.Of))
+            var offered = new[] { true, false }.SelectMany(m => Bodies.Clusters.SelectMany(a => PlayerPeople.Of(m, a.Item1))).Select(p => p.Id).Distinct();
+            foreach (var p in offered.Select(RbPeople.Of))
             {
                 var pictures = new List<Texture2D>();
                 foreach (var years in new[] { 0, 19, 41 })

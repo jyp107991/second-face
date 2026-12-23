@@ -478,6 +478,8 @@ namespace SecondFace.Core.Quest
         // what of the registries is ours: the papers each came from, and the registry they were put in
         private static readonly Dictionary<string, JobPaper> _put = new();
         private static readonly Dictionary<string, List<JobPaper>> _boards = new();
+        // (how many of a board's papers are taken: taking the first filled nail leaves the same papers in the same order)
+        private static readonly Dictionary<string, int> _taken = new();
         private static object _in;
 
         /// <summary>The definitions of the game's jobs and boards as they stand (<see cref="Sync"/> without new papers). Only what
@@ -491,7 +493,7 @@ namespace SecondFace.Core.Quest
                 Clear(Registry.Npcs.Keys, Registry.Npcs.Remove, Prefix);
                 Clear(Registry.Dialogues.Keys, Registry.Dialogues.Remove, "d_" + Prefix);
                 Clear(Registry.RoadEncounters.Keys, Registry.RoadEncounters.Remove, "re_" + Prefix);
-                _put.Clear(); _boards.Clear(); _in = Registry.Quests;
+                _put.Clear(); _boards.Clear(); _taken.Clear(); _in = Registry.Quests;
             }
             foreach (var kv in _put.Where(kv => !g.World.Jobs.TryGetValue(kv.Key, out var now) || !ReferenceEquals(now, kv.Value)).ToList())
             {
@@ -512,11 +514,12 @@ namespace SecondFace.Core.Quest
             }
             foreach (var b in Defs.Boards.Keys)
             {
-                var on = g.World.Jobs.Values.Where(j => j.Far == b)
-                    .Concat((g.World.Boards.TryGetValue(b, out var nails) ? nails : new List<JobNail>()).Select(n => n.Paper).Where(p => p != null)).ToList();
-                if (_boards.TryGetValue(b, out var was) && was.Count == on.Count && !was.Where((p, i) => !ReferenceEquals(p, on[i])).Any()) continue;
+                var on = g.World.Jobs.Values.Where(j => j.Far == b).ToList();
+                var taken = on.Count;
+                on = on.Concat((g.World.Boards.TryGetValue(b, out var nails) ? nails : new List<JobNail>()).Select(n => n.Paper).Where(p => p != null)).ToList();
+                if (_boards.TryGetValue(b, out var was) && was.Count == on.Count && _taken[b] == taken && !was.Where((p, i) => !ReferenceEquals(p, on[i])).Any()) continue;
                 Registry.Dialogues[BoardTree(b)] = Board(g, b);
-                _boards[b] = on;
+                _boards[b] = on; _taken[b] = taken;
             }
         }
 

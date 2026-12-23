@@ -91,6 +91,26 @@ namespace SecondFace.Tests
             foreach (var f in new[] { "lines_m.png", "lines_f.png" }) Assert.That(File.Exists(Path.Combine(dir, f)), Is.True, f);
         }
 
+        [Test]
+        public void EveryHeadInTheLibraryHasAMapAndItsRows()
+        {
+            var dir = Resources();
+            foreach (var p in RbPeople.All)
+            {
+                Assert.That(File.Exists(Path.Combine(dir, p.Id + ".png")) && File.Exists(Path.Combine(dir, p.Id + ".png.meta")), Is.True, p.Id + ": its map");
+                Assert.That(AgeingData.Hair.ContainsKey(p.Id), Is.True, p.Id);
+                var (head, cards) = AgeingData.HairOf(p.Id);
+                Assert.That(head, Is.InRange(0.001f, 0.6f), p.Id); Assert.That(cards, Is.InRange(0.001f, 0.6f), p.Id);
+                Assert.That(AgeingData.Years.ContainsKey(p.Id), Is.True, p.Id);
+                var years = AgeingData.Years[p.Id];
+                Assert.That(years.Length, Is.EqualTo(AgeingData.Moves.Length + 1), p.Id);
+                // a head whose export carries no shapes is aged by its lines and its hair alone: nothing is asked of a shape it has not
+                if (p.Face) Assert.That(years[0], Is.InRange(0.5f, 1f), p.Id); else Assert.That(years, Is.All.EqualTo(0f), p.Id);
+            }
+            var known = RbPeople.All.Select(p => p.Id).ToHashSet();
+            foreach (var id in AgeingData.Hair.Keys.Concat(AgeingData.Years.Keys)) Assert.That(known, Does.Contain(id), "a row for nobody");
+        }
+
         private static string Resources()
         {
             foreach (var from in new[] { TestContext.CurrentContext.TestDirectory, Directory.GetCurrentDirectory() })

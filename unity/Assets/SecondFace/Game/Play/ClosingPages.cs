@@ -393,11 +393,12 @@ namespace SecondFace.Game.Play
             GameObject model = null;
             RbDyes? dyes = null;
             PlayerLook look = null;
+            RbPerson rb = null;
             var catalog = people.Rocketbox;
             if (catalog != null)
             {
                 var built = catalog.Ids();
-                var rb = RbPeople.Named(def, male);
+                rb = RbPeople.Named(def, male);
                 if (rb == null || !built.Contains(rb.Id))
                 {
                     var avoid = new HashSet<string>(RbPeople.All.Where(q => !built.Contains(q.Id)).Select(q => q.Id));
@@ -410,7 +411,7 @@ namespace SecondFace.Game.Play
             if (model == null) return null;
             var go = Instantiate(model, at, Quaternion.Euler(0f, yaw, 0f), Root);
             go.name = "picture_" + id;
-            if (dyes != null) RbDress.Apply(go, dyes.Value);
+            if (dyes != null) { RbDress.Apply(go, dyes.Value); TheirAge.Put(go, def, rb, TheirAge.Close); }
             else
             {
                 go.transform.localScale = Vector3.one * LookView.Scale(look);
