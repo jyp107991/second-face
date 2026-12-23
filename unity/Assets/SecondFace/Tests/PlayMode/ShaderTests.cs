@@ -63,6 +63,19 @@ namespace SecondFace.Tests
                 }
             Assert.That(seen, Is.GreaterThan(3)); Assert.That(amiss, Is.Empty, string.Join("\n", amiss));
         }
+
+        /// <summary>What the engine itself draws our ground with ships too. It takes these three by name while the game runs (how the ground
+        /// slopes, where two pieces of it meet, and the copy of its heights), and a build carries them only when a scene holds ground: ours
+        /// is made while playing. Without them the sun lit no ground at all, on every phone (2026-12-23): black but for the sky's blue.</summary>
+        [Test]
+        public void WhatTheEngineDrawsTheGroundWithShips()
+        {
+            var list = new SerializedObject(UnityEngine.Rendering.GraphicsSettings.GetGraphicsSettings()).FindProperty("m_AlwaysIncludedShaders");
+            var names = new List<string>();
+            for (var i = 0; i < list.arraySize; i++) if (list.GetArrayElementAtIndex(i).objectReferenceValue is Shader s) names.Add(s.name);
+            foreach (var name in new[] { "Hidden/TerrainEngine/GenerateNormalmap", "Hidden/TerrainEngine/CrossBlendNeighbors", "Hidden/TerrainEngine/HeightBlitCopy" })
+                Assert.That(names, Does.Contain(name));
+        }
     }
 }
 #endif
