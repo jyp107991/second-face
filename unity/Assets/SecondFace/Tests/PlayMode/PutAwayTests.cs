@@ -143,6 +143,76 @@ namespace SecondFace.Tests
             Assert.That(walk.OpenConversation(who.GetComponent<Interactable>()), Is.True, "spoken to again");
         }
 
+        /// <summary>Put away on the way to another map, the game taken up stands on that map, not where the player left from with the way's
+        /// hours spent.</summary>
+        [UnityTest, Timeout(1200000)]
+        public IEnumerator AGamePutAwayOnAMoveGoesOnWhereItWasGoing()
+        {
+            Bootstrap boot = null;
+            yield return ContentEventsTests.BootAtShale(b => boot = b);
+            var walk = boot.Walkabout;
+            yield return BootTests.TownSettled(() => walk.Townsfolk, "the town's people");
+            PartyTests.Quiet(walk); yield return null;
+            Assert.That(walk.Move(new GotoOrder { Location = "overpass", Minutes = 30 }), Is.True, "a move");
+            Assert.That(walk.Placed, Is.False, "under way");
+            boot.SendMessage("OnApplicationPause", true);
+            boot.SendMessage("OnApplicationPause", false);
+            var kept = boot.Session.Read("auto");
+            Assert.That(kept, Is.Not.Null, "saved");
+            Assert.That(kept.State.Spot, Is.Null, "not at the spot left behind");
+            Assert.That(kept.State.MapId, Is.EqualTo("overpass"));
+            yield return Loaded(boot, "auto");
+            walk = boot.Walkabout;
+            Assert.That(walk.Game.LocationId, Is.EqualTo("rustdogs"));
+            var near = boot.Stage.Streamer.PlaceSpawner.Instance("rustdogs").GetComponentsInChildren<SecondFace.Game.World.PlaceMarker>()
+                .Where(m => m.Kind == "spawn" && m.Map == "overpass").Min(m => Vector3.Distance(m.transform.position, walk.Walker.transform.position));
+            Assert.That(near, Is.LessThan(4f), "at one of the map's own spawns");
+        }
+
+        /// <summary>A new game does not write over the last one's only save.</summary>
+        [UnityTest, Timeout(1800000)]
+        public IEnumerator ANewGameKeepsTheLastOne()
+        {
+            Bootstrap boot = null;
+            yield return BootTests.Boot(b => boot = b);
+            var name = boot.Walkabout.Game.Pc.Sheet.Name;
+            foreach (var slot in Session.Manual) boot.Session.Remove(slot);
+            boot.Walkabout.Game.SetFlag("test_last_game", true);
+            boot.QuitToTitle();
+            yield return null;
+            Assert.That(boot.Session.OnlyInAuto(), Is.Not.Null, "the last game is in the auto slot alone");
+            BootTests.Press(boot.Title.NewButton);
+            var creation = boot.UI.Top as CreationScreen;
+            Assert.That(creation, Is.Not.Null, "character creation, a slot being free");
+            for (var i = 0; i < 3; i++) yield return null;
+            creation.Show("face");
+            Assert.That(boot.UI.Back(), Is.True);
+            Assert.That(creation.IsOpen && creation.Page == "who", Is.True, "back is a page back");
+            BootTests.Press(creation.Content.Q<Button>("origin-" + SecondFace.Core.Stats.Creation.Origins()[1].Id));
+            creation.Content.Q<TextField>("name").value = "Another One";
+            Assert.That(boot.UI.Back(), Is.True);
+            Assert.That(boot.UI.Top, Is.InstanceOf<ConfirmScreen>(), "and from the first page a question");
+            boot.UI.Top.Close();
+            Assert.That(creation.Finish(), Is.True);
+            var t0 = Now;
+            while (Now - t0 < 420f && (!boot.Walkabout.Ready || !boot.Walkabout.Placed)) yield return null;
+            Assert.That(boot.Walkabout.Ready, Is.True, "the new game set down");
+            t0 = Now;
+            while (Now - t0 < 60f && boot.Session.Read("auto")?.Meta.Label != "Another One") yield return null;
+            Assert.That(boot.Session.Read("auto").Meta.Label, Is.EqualTo("Another One"), "the new game saves itself");
+            var last = boot.Session.Read("slot1");
+            Assert.That(last, Is.Not.Null, "the last game kept in a free slot");
+            Assert.That(last.State.Pc.Sheet.Name, Is.EqualTo(name));
+            Assert.That(last.State.Flag("test_last_game"), Is.Not.Null);
+            // with every slot full it is asked first
+            for (var i = 1; i < 3; i++) Assert.That(boot.Save(Session.Manual[i]), Is.Not.Null);
+            boot.QuitToTitle();
+            yield return null;
+            Assert.That(boot.Session.OnlyInAuto(), Is.Not.Null);
+            BootTests.Press(boot.Title.NewButton);
+            Assert.That(boot.UI.Top, Is.InstanceOf<ConfirmScreen>(), "asked before the only save goes");
+        }
+
         /// <summary>A game saved where nobody can stand any more is not a game lost.</summary>
         [UnityTest, Timeout(1200000)]
         public IEnumerator ASpotThatIsNoLongerGroundIsLeft()

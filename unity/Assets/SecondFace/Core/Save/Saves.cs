@@ -194,6 +194,25 @@ namespace SecondFace.Core.Save
 
         public Task Remove(string slot) => _backend.Remove(slot);
 
+        /// <summary>Copies a slot's save into another slot as it is, its time with it (false when there was none to copy).</summary>
+        public async Task<bool> Copy(string from, string to)
+        {
+            var f = await Read(from);
+            if (f == null) return false;
+            f.Meta.Slot = to;
+            await _backend.Set(to, Serialise(f));
+            return true;
+        }
+
+        /// <summary>Whether a new game would write over the only save of the one before it: the game that saves itself (<paramref name="auto"/>)
+        /// is not over, and nothing in the slots saved by hand is as new.</summary>
+        public static bool OnlyCopy(IReadOnlyDictionary<string, SaveMeta> saves, string auto, IEnumerable<string> byHand)
+        {
+            if (!saves.TryGetValue(auto, out var own) || own.Finished) return false;
+            foreach (var slot in byHand) if (saves.TryGetValue(slot, out var m) && m.Timestamp >= own.Timestamp) return false;
+            return true;
+        }
+
         /// <summary>The save to go on from: the newest of the games that are not over (after the last page, the one the story
         /// made before its point of no return, or a later one), the newest of all when every one is. Null when there is none.</summary>
         public async Task<SaveMeta> Latest() => Latest((await List()).Values);

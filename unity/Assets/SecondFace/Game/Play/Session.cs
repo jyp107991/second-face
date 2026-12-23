@@ -65,6 +65,29 @@ namespace SecondFace.Game.Play
 
         public void Remove(string slot) => Wait(Saves.Remove(slot));
 
+        /// <summary>The game that is only in the auto slot, and which a new game's own saves would write over (null when none is).</summary>
+        public SaveMeta OnlyInAuto()
+        {
+            var saves = List();
+            return SaveManager.OnlyCopy(saves, Auto, Manual) ? saves[Auto] : null;
+        }
+
+        /// <summary>The first slot by hand that holds nothing (null when all do).</summary>
+        public string FreeSlot()
+        {
+            var saves = List();
+            foreach (var slot in Manual) if (!saves.ContainsKey(slot)) return slot;
+            return null;
+        }
+
+        /// <summary>Keeps the game that saves itself in a slot by hand; that slot (null when it could not).</summary>
+        public string KeepAuto()
+        {
+            var slot = FreeSlot();
+            try { return slot != null && Wait(Saves.Copy(Auto, slot)) ? slot : null; }
+            catch (Exception e) { Debug.LogWarning($"Session: the last game was not kept ({e.Message})"); return null; }
+        }
+
         private static T Wait<T>(Task<T> t) => t.GetAwaiter().GetResult();
         private static void Wait(Task t) => t.GetAwaiter().GetResult();
 

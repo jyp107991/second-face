@@ -172,10 +172,22 @@ namespace SecondFace.Game.UI
             _figureImage.MarkDirtyRepaint();
         }
 
+        /// <summary>Back goes a page back, and from the first asks before the person being made is let go.</summary>
+        protected internal override bool Back()
+        {
+            var at = Array.IndexOf(Pages, Page);
+            if (at > 0) { Show(Pages[at - 1]); return false; }
+            if (!_begun && string.IsNullOrWhiteSpace(Creation.Sheet.Name)) return true;
+            UI.Open(new ConfirmScreen(Strings.Get("create.leave"), Strings.Get("create.leave_yes"), Strings.Get("create.leave_no"), Close));
+            return false;
+        }
+        private bool _begun;
+
         /// <summary>Turns to a page.</summary>
         public void Show(string page)
         {
             Page = page;
+            if (page != Pages[0]) _begun = true;
             foreach (var kv in _tabs) kv.Value.EnableInClassList("sf-creation__tab--on", kv.Key == page);
             if (Figure != null)
             {

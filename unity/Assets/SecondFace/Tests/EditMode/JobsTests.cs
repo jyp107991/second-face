@@ -223,6 +223,28 @@ namespace SecondFace.Tests
             Assert.That(j.Objectives.Single().Done, Is.False);
         }
 
+        /// <summary>However the papers were taken down, whoever hears how a job went waits at its board: the first filled nail's
+        /// job could not be told of until the board next changed (2026-12-23).</summary>
+        [Test]
+        public void ADoneJobIsToldAtItsBoardWhicheverNailItHungOn()
+        {
+            for (var nail = 0; nail < 3; nail++)
+            {
+                var g = Nobody(); Jobs.Sync(g);
+                var board = g.World.Boards.First(b => b.Value.Count > nail && b.Value.All(n => n.Paper != null)
+                    && Jobs.TwistOf(b.Value[nail].Paper).Outcomes.Any(o => o.Value.Result == null) && b.Value[nail].Paper.Far == b.Key).Key;
+                var p = g.World.Boards[board][nail].Paper;
+                var q = new QuestEngine(Registry.Quests, g);
+                Logic.Apply(Logic.Fx($"[{{\"job\":\"{p.Id}\"}}]"), g, q);
+                var o = Jobs.TwistOf(p).Outcomes.First(x => x.Value.Result == null).Key;
+                g.SetFlag(Jobs.Flag(p.Id), o);
+                q.Update();
+                Jobs.Sync(g);
+                var r = new DialogueRunner(Registry.Dialogues[Jobs.BoardTree(board)], g, new TalkThrough.Host(q));
+                Assert.That(r.View().Options.Any(x => x.Id == $"ask_{p.Id}_{o}"), Is.True, $"nail {nail} of {board}: {p.Template}/{p.Twist}");
+            }
+        }
+
         /// <summary>The scene waits on its road, both ways along it, whatever the road's risk, and on no other; once it is played it is gone.</summary>
         [Test]
         public void TheWorkIsWhereThePaperSaid()

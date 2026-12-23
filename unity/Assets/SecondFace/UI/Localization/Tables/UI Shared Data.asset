@@ -4543,6 +4543,54 @@ MonoBehaviour:
     m_Key: tip.leads
     m_Metadata:
       m_Items: []
+  - m_Id: 6961751300358643
+    m_Key: title.new_over
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358644
+    m_Key: title.new_over_yes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358645
+    m_Key: title.new_over_no
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358646
+    m_Key: pause.unsaved
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358647
+    m_Key: pause.unsaved_yes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358648
+    m_Key: pause.unsaved_no
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358649
+    m_Key: hud.last_kept
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358650
+    m_Key: saves.failed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358651
+    m_Key: saves.failed_ok
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358652
+    m_Key: create.leave
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358653
+    m_Key: create.leave_yes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358654
+    m_Key: create.leave_no
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

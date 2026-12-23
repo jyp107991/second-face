@@ -85,7 +85,8 @@ namespace SecondFace.Core.Quest
             }
 
             // whoever is there: the same people if the player never finished with them
-            if (r.Paper == null || GameState.Truthy(g.Flag(Jobs.Flag(r.Paper.Id))))
+            // (or killed them all where no scene of theirs says what follows)
+            if (r.Paper == null || GameState.Truthy(g.Flag(Jobs.Flag(r.Paper.Id))) || r.Paper.People.Count > 0 && r.Paper.People.Keys.All(who => Npc.Deaths.Is(g, Jobs.PersonId(r.Paper, who))))
             {
                 r.Paper = null;
                 var fits = Defs.Tenants.Where(t => (t.Regions == null || t.Regions.Contains(def.Region)) && (t.Plans == null || t.Plans.Contains(map.Plan))).ToList();

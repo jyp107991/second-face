@@ -112,6 +112,22 @@ namespace SecondFace.Tests
             Assert.That(Registry.Maps[r.Stop.Map].Npcs, Is.Empty);
         }
 
+        /// <summary>Work walked away from is not met again a step on, and is there for whoever comes by its road anew.</summary>
+        [Test]
+        public void WorkWalkedAwayFromIsNotMetAgainAtTheSameSpot()
+        {
+            var g = New();
+            Jobs.Sync(g);
+            var paper = g.World.Boards.Values.SelectMany(b => b).Select(n => n.Paper).First(p => p != null);
+            Assert.That(Jobs.Take(g, paper.Id));
+            new QuestEngine(Registry.Quests, g).QuestStart(paper.Id);
+            Trip Way(double enter) => new() { Legs = { new TripLeg { From = paper.From, To = paper.To, Mode = "foot", Hours = 10, Risk = 0, Enter = enter } }, Hours = 10 };
+            var r = Journey.Go(g, Map, paper.To, Way(0), Seed(v => v > 0.99), null, true);
+            Assert.That(r.Stop?.Encounter, Is.EqualTo("re_" + paper.Id));
+            Assert.That(Journey.Go(g, Map, paper.To, Way(r.Stop.Along), Seed(v => v > 0.99), null, true).Stop, Is.Null, "set off again from the scene");
+            Assert.That(Journey.Go(g, Map, paper.To, Way(0), Seed(v => v > 0.99), null, true).Stop?.Encounter, Is.EqualTo("re_" + paper.Id), "by the road anew");
+        }
+
         [Test]
         public void EveryRoadHasDryGroundForAStopAndTheWayOnIsRight()
         {

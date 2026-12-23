@@ -9,6 +9,9 @@ title.failed	CONTENT FAILED
 title.setting_down	SETTING YOU DOWN…
 title.continue	Continue
 title.new	New game
+title.new_over	Begin a new game? Every slot of your own is full, so its autosaves will take the place of {0}'s, {1} played, which is saved nowhere else.
+title.new_over_yes	Begin anew
+title.new_over_no	Not yet
 title.load	Load
 title.settings	Settings
 pause.title	Paused
@@ -17,6 +20,9 @@ pause.save	Save
 pause.load	Load
 pause.settings	Settings
 pause.quit	To the title
+pause.unsaved	The game was not saved. Leave all the same? What you have done since the last save will be gone.
+pause.unsaved_yes	Leave
+pause.unsaved_no	Stay
 pause.photo	Photo mode
 fell.title	You went down
 fell.again	Before the fight
@@ -50,6 +56,7 @@ photo.not_taken	That one did not keep.
 hud.saved	Saved.
 hud.saved_as	Saved: {0}
 hud.not_saved	Not saved.
+hud.last_kept	Your last game is kept in {0}.
 hud.no_quicksave	No quicksave yet.
 menu.back	Back
 settings.title	Settings
@@ -110,6 +117,8 @@ saves.slot	Slot {0}
 saves.overwrite	Save over {0}? What it holds now will be gone.
 saves.overwrite_yes	Save over it
 saves.overwrite_no	Keep it
+saves.failed	The game could not be saved. The phone may have no room left.
+saves.failed_ok	Back to the game
 hud.notebook	Notebook
 hud.map	Map
 hud.pack	Pack
@@ -302,6 +311,9 @@ create.body	Body
 create.attributes	Attributes
 create.skills	Skills
 create.begin	Begin
+create.leave	Leave now? The person you are making will not be kept.
+create.leave_yes	Leave
+create.leave_no	Go on
 create.origin	WHERE YOU COME FROM
 create.own	Someone of your own
 create.own_note	Choose everything yourself.
