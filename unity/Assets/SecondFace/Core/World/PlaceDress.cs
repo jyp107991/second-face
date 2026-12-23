@@ -325,7 +325,7 @@ namespace SecondFace.Core.World
             _was = Was(map); _plan = plan; _walk = walk; _city = city; _country = country; _map = map.Id;
             var cell = PlaceCells.For(map.Id);
             _outside = cell == null || cell.Kind == PlaceCells.Kind.District || cell.Kind == PlaceCells.Kind.Roof;
-            _below = cell is { Below: true };
+            _below = cell is { Below: true }; _hangs = _below && cell.Kind == PlaceCells.Kind.Rooms;
             _open = cell != null;   // (a cell's rooms have no roof over them: what is strung there is seen)
             _theme = ThemeOf(map.Id, city?.Style, country?.Look, ruin);
             _seed = PlaceWorks.Seed(map) * 31 + 7;
@@ -364,7 +364,7 @@ namespace SecondFace.Core.World
             Walls();
             Islands(0.8f, Around);
             Overhead();
-            if (!Lit || Themes[_theme].Lamp != null) Lamps();
+            if (!Lit || Themes[_theme].Lamp != null) Lamps(); else HangLamps();
             Mend();
             Traces();
             Edges();
@@ -377,7 +377,7 @@ namespace SecondFace.Core.World
         private readonly Dictionary<int, string> _rooms = new();
         /// <summary>Somebody keeps lamps burning here, or it is under the ground, where what light there is comes from something.</summary>
         public bool Lit => Themes[_theme].Lamp != null || _below;
-        private readonly bool _below;
+        private readonly bool _below, _hangs;   // (under the ground; under a ceiling there, which a lamp can hang from)
         /// <summary>Whose cloths and paints the place has (<see cref="DressKit.Cloths"/>).</summary>
         public int Palette => Themes[_theme].Colours;
 
@@ -1125,6 +1125,7 @@ namespace SecondFace.Core.World
         private void Overhead()
         {
             var theme = Themes[_theme]; if (theme.OverEvery <= 0) return;
+            var strung = _below && !_hangs ? theme.Over + "|span_lamps|span_lamps" : theme.Over;   // (a street with a deck for its sky is lit from its wires)
             var all = new List<(float X, float Z, float Long, bool AlongX)>();
             for (var j = 1; j < _m; j += 3)
                 for (var i = 1; i < _n; i += 3)
@@ -1147,7 +1148,7 @@ namespace SecondFace.Core.World
             foreach (var (x, z, l, alongX) in all)
             {
                 if (up.Any(u => (u.X - x) * (u.X - x) + (u.Z - z) * (u.Z - z) < theme.OverEvery * theme.OverEvery)) continue;
-                if (Hang(One(theme.Over), _r.Int(0, Looks - 1), x, z, alongX ? 0 : 90, DressKit.Long(theme.Colours, (float)Math.Ceiling(l * 2) / 2))) up.Add((x, z));
+                if (Hang(One(strung), _r.Int(0, Looks - 1), x, z, alongX ? 0 : 90, DressKit.Long(theme.Colours, (float)Math.Ceiling(l * 2) / 2))) up.Add((x, z));
             }
             // and where no second wall is in reach, to a post, or between two
             var free = new List<int>();
@@ -1165,7 +1166,7 @@ namespace SecondFace.Core.World
                 // (both posts or neither, and none without its line)
                 int one = _r.Int(0, Looks - 1), two = _r.Int(0, Looks - 1); float fx = x + di * half * 2, fz = z + dj * half * 2;
                 if (!Put("post", one, x, z, 0, theme.Colours, 0.7f, dry: true) || !wall && !Put("post", two, fx, fz, 0, theme.Colours, 0.7f, dry: true)) continue;
-                if (!Hang(One(theme.Over == "span_pipe" ? "span_cable" : theme.Over.Replace("|span_pipe", "").Replace("span_pipe|", "")), _r.Int(0, Looks - 1), x + di * half, z + dj * half, di != 0 ? 0 : 90, DressKit.Long(theme.Colours, half * 2))) continue;
+                if (!Hang(One(strung == "span_pipe" ? "span_cable" : strung.Replace("|span_pipe", "").Replace("span_pipe|", "")), _r.Int(0, Looks - 1), x + di * half, z + dj * half, di != 0 ? 0 : 90, DressKit.Long(theme.Colours, half * 2))) continue;
                 Put("post", one, x, z, 0, theme.Colours, 0.7f); if (!wall) Put("post", two, fx, fz, 0, theme.Colours, 0.7f);
                 up.Add((x + di * half, z + dj * half));
             }
@@ -1432,9 +1433,11 @@ namespace SecondFace.Core.World
             {
                 _lamps.Add((l.X, l.Z)); var k = _walk.At(l.X, l.Z); if (k < 0) continue;
                 var tint = new Rgb((l.Color >> 16 & 255) / 255f, (l.Color >> 8 & 255) / 255f, (l.Color & 255) / 255f);
-                Things.Add(new DressKit.Thing { Kind = "glow", Seed = DressKit.GlowOf(tint, l.Range * 0.35f), X = l.X, Y = Floor(k), Z = l.Z, Scale = 1, Colours = Themes[_theme].Colours });
+                // (what is not the colour of a screen or a sign, and comes from nothing that stands there, is a lamp somebody hung)
+                var hung = _hangs && Math.Min(tint.R, Math.Min(tint.G, tint.B)) > 0.4f && !_plan.Items.Any(i => (i.X - l.X) * (i.X - l.X) + (i.Z - l.Z) * (i.Z - l.Z) < 0.8f);
+                Things.Add(new DressKit.Thing { Kind = hung ? "hung_light" : "glow", Seed = DressKit.GlowOf(tint, l.Range * 0.35f), X = l.X, Y = Floor(k), Z = l.Z, Scale = 1, Colours = Themes[_theme].Colours });
             }
-            Neon();
+            Neon(); if (Themes[_theme].Lamp != null) HangLamps();
             // along the ways, from what is trodden most: beside them, where the next lamp is too far off
             var beside = new List<int>();
             for (var k = 0; k < _toWay.Length; k++) if (_toWay[k] > WayHalf && _toWay[k] < WayHalf + 0.75f && _walk.What(k) <= PlaceReach.Floor && !_nothing[k] && _used[k] == 0) beside.Add(k);
@@ -1444,11 +1447,31 @@ namespace SecondFace.Core.World
             {
                 // (under the ground where nobody lives, something still burns or the roof has a hole in it)
                 var theme = Themes[_theme]; if (!Lit) return; var left = theme.Lamp == null;
-                var (x, z) = _walk.Middle(k); var room = _roomAt[k] >= 0 && !left; var every = left ? 6.6f : room ? theme.LampEvery * 0.7f : theme.LampEvery;
+                var (x, z) = _walk.Middle(k); var room = _roomAt[k] >= 0 && !left; var every = left ? 6.6f : room || _below ? theme.LampEvery * 0.7f : theme.LampEvery;
                 if (_lamps.Any(l => (l.X - x) * (l.X - x) + (l.Z - z) * (l.Z - z) < every * every)) continue;
                 Put(room ? "lantern" : theme.Lamp ?? One("beacon|beacon|shaft"), _r.Int(0, Looks - 1), x, z, Facing(k), theme.Colours, Around);
             }
             Seen(true); Seen(false);
+        }
+
+        /// <summary>In rooms under the ground a lamp hangs where somebody would have hung one: over whoever has a post there, over a bed, a
+        /// table, a bench to work at, inside the door; and where people live, over the ways as far as one lamp's light goes. It takes no floor.</summary>
+        private void HangLamps()
+        {
+            if (!_hangs) return; var theme = Themes[_theme];
+            void One(float x, float z, float apart)
+            {
+                var k = _walk.At(x, z); if (k < 0 || _nothing[k] && !_yard[k] || _walk.What(k) >= PlaceReach.Wall || _lamps.Any(l => (l.X - x) * (l.X - x) + (l.Z - z) * (l.Z - z) < apart * apart)) return;
+                var look = _r.Int(0, Looks - 1); var t = FitOf("hung_lamp", look).Triangles; _tris.TryGetValue(CellOf(x, z), out var used); if (used + t > CellTriangles) return;
+                Things.Add(new DressKit.Thing { Kind = "hung_lamp", Seed = look, X = x, Y = Floor(k), Z = z, Yaw = _r.Int(0, 3) * 90 + R(-6, 6), Scale = 1, Colours = theme.Colours });
+                _tris[CellOf(x, z)] = used + t; Triangles += t; _lamps.Add((x, z));
+            }
+            foreach (var m in _plan.Markers.Where(m => m.Kind is "npc" or "talk").OrderBy(m => m.X).ThenBy(m => m.Z)) One(m.X, m.Z, 4.4f);
+            foreach (var t in Things.Where(t => t.Kind is "table" or "workbench" or "bunk" or "cot" or "desk" or "mattress" or "cook").ToList()) One(t.X, t.Z, 5f);
+            foreach (var m in _plan.Markers.Where(m => m.Kind is "spawn" or "exit").OrderBy(m => m.X).ThenBy(m => m.Z)) One(m.X, m.Z, 5f);
+            if (theme.Lamp == null) return;
+            var on = Enumerable.Range(0, _toWay.Length).Where(k => _toWay[k] < 0.3f).ToArray(); for (var k = on.Length - 1; k > 0; k--) { var o = _r.Int(0, k); (on[k], on[o]) = (on[o], on[k]); }
+            foreach (var k in on) { var (x, z) = _walk.Middle(k); One(x, z, 6.4f); }
         }
 
         /// <summary>Where one comes in, and where the people are, there are never fewer than three lights in view: what is short of it is put where

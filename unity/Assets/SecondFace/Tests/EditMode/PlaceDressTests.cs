@@ -345,6 +345,32 @@ namespace SecondFace.Tests
             TestContext.WriteLine(string.Join("\n", says)); Assert.That(wrong, Is.Empty);
         }
 
+        /// <summary>In rooms under the ground nobody of the story stands in the dark: a lamp, a fire or a screen is within six metres of every post
+        /// and of where one comes in; and what hangs from a ceiling hangs over every head and is not walked round.</summary>
+        [Test]
+        public void UnderTheGroundALampHangsWherePeopleAre()
+        {
+            var wrong = new List<string>(); int posts = 0, hung = 0;
+            foreach (var cell in PlaceCells.All.Where(c => c.Below && c.Kind == PlaceCells.Kind.Rooms))
+            {
+                var (dress, plan, _) = Made[cell.Map]; var made = new DressKit.Made(); foreach (var t in dress.Things) if (PlaceDress.FitOf(t.Kind, t.Seed).Lamps > 0) DressKit.Make(t, made);
+                hung += dress.Things.Count(t => t.Kind.StartsWith("hung_"));
+                foreach (var m in plan.Markers.Where(m => m.Kind is "npc" or "talk" or "spawn"))
+                {
+                    posts++; var near = made.Pools.Select(p => (float)Math.Sqrt((p.X - m.X) * (p.X - m.X) + (p.Z - m.Z) * (p.Z - m.Z))).DefaultIfEmpty(99f).Min();
+                    if (near > 6f) wrong.Add($"{cell.Map} {m.Kind} {m.Id}: the nearest light is {near:0.0} m off");
+                }
+            }
+            foreach (var kind in new[] { "hung_lamp", "hung_light" })
+                for (var look = 0; look < PlaceDress.Looks; look++)
+                    foreach (var colours in new[] { 0, 4, 6 })
+                    {
+                        var made = new DressKit.Made(); DressKit.Make(new DressKit.Thing { Kind = kind, Seed = look, Scale = 1, Colours = colours }, made);
+                        if (made.V.Min(v => v.Y) < 1.95f || made.Solids.Count > 0 || made.Pools.Count != 1) wrong.Add($"{kind} {look}: lowest {made.V.Min(v => v.Y):0.00} m, {made.Solids.Count} solids, {made.Pools.Count} lights");
+                    }
+            TestContext.WriteLine($"{posts} posts and arrivals, {hung} lamps hung"); Assert.That(hung, Is.GreaterThan(40)); Assert.That(wrong, Is.Empty, string.Join("; ", wrong.Take(20)));
+        }
+
         /// <summary>Two floors a hair apart cut through each other on the screen in great angular patches (the first rooms of the game, a market's
         /// paving): over any half a square metre there is one of them, or the upper is 3 cm over the lower at least.</summary>
         [Test]
