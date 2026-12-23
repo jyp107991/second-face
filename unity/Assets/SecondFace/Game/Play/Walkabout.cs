@@ -1057,6 +1057,7 @@ namespace SecondFace.Game.Play
             }
             TimeFollows(panel);
             Conversation = ui.Open(panel);
+            if (Road != null) Road.Opened(tree);
             if (Telling) Closing.Page(panel);
             if (tree == OldPrint.Tree) StartCoroutine(OldPrint.Show(this, panel));
             return panel;
@@ -1672,6 +1673,7 @@ namespace SecondFace.Game.Play
             TimeFollows(panel);
             Conversation = ui.Open(panel);
             _opened = (tree, Time.frameCount);
+            if (Road != null) Road.Opened(tree);
             return true;
         }
 
