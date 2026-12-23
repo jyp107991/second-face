@@ -211,7 +211,10 @@ namespace SecondFace.Tests
         /// <summary>The story brought up to date, and what it asked for done.</summary>
         private void Settle()
         {
-            Count("quests", () => { Q.Update(); Elapsed.Step(G, Q); Q.Update(); });
+            // (first where a word takes one, then the time that has passed: the game looks at the time once nothing is under way)
+            Count("quests", () => Q.Update());
+            Asked();
+            Count("quests", () => { Elapsed.Step(G, Q); Q.Update(); });
             Spend();
             Asked();
             Turned();

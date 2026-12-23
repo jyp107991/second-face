@@ -628,7 +628,7 @@ namespace SecondFace.Tests
             leads["l_boots"] = new LeadDef { Id = "l_boots", Label = "Grey boots", Text = "Teller Vos's boots are grey to the ankle." };
             conclusions["c_stair"] = new ConclusionDef { Id = "c_stair", Text = "Teller Vos was up the tower at night.", From = { "l_mud", "l_boots" } };
             g.World.Leads.Add("l_mud"); g.World.Leads.Add("l_boots");
-            var settled = 0; nb.Settled = () => settled++;
+            int settled = 0, tried = 0; nb.Settled = () => settled++; nb.Tried = () => tried++;
             nb.Show("leads");
             Assert.That(nb.Entries.Take(2).Select(e => e.Status), Is.EqualTo(new[] { "ripe", "ripe" }), "those that go with something first");
             Assert.That(nb.PickButton, Is.Not.Null); Assert.That(nb.JoinButton, Is.Null, "one lead alone is put together with nothing");
@@ -641,7 +641,7 @@ namespace SecondFace.Tests
             Save(_rt, "ui_notebook_together");
             nb.Join();
             for (var i = 0; i < 3; i++) yield return null;
-            Assert.That(g.World.Conclusions, Does.Contain("c_stair")); Assert.That(settled, Is.EqualTo(1));
+            Assert.That(g.World.Conclusions, Does.Contain("c_stair")); Assert.That(settled, Is.EqualTo(1)); Assert.That(tried, Is.EqualTo(2), "each try takes its time");
             Assert.That(nb.Selected, Is.EqualTo("c_stair"), "its page opens"); Assert.That(nb.Picked, Is.Empty);
             nb.Show("people");
             Assert.That(nb.Entries.Select(e => e.Title), Is.EqualTo(new[] { "Ash Corran", "Teller Vos" }));

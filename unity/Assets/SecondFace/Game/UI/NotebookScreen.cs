@@ -37,6 +37,8 @@ namespace SecondFace.Game.UI
         /// <summary>What a conclusion's effects are told to, and what follows on one having been made (the walkabout's quests brought up to date).</summary>
         public ILogicHost Host;
         public System.Action Settled;
+        /// <summary>Leads were laid side by side, whatever came of it: it took its time (the game's minutes have it).</summary>
+        public System.Action Tried;
         /// <summary>The leads picked out to be put together.</summary>
         public readonly List<string> Picked = new();
         /// <summary>The buttons of a lead's page: picks it out (or puts it back), and puts together what is picked out (null: fewer than two).</summary>
@@ -203,6 +205,7 @@ namespace SecondFace.Game.UI
         public void Join()
         {
             var fit = Frontier.PutTogether(_g, Picked, _conclusions, out var made, Host);
+            Tried?.Invoke();
             if (made != null)
             {
                 Picked.Clear();

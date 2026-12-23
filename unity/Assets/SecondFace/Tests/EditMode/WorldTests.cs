@@ -76,6 +76,63 @@ namespace SecondFace.Tests
             Assert.That(Frontier.RunWorldEvents(g, ev), Is.EqualTo(new[] { "visit" }));
         }
 
+        /// <summary>A night waited out in a place is lived there, whatever takes the player off in the morning; what comes after they have gone
+        /// waits for them.</summary>
+        [Test]
+        public void WhatHappensInAPlaceWhileThePlayerWaitsThereHappens()
+        {
+            var was = Registry.WorldEvents;
+            try
+            {
+                Registry.WorldEvents = new Dictionary<string, WorldEventDef>
+                {
+                    ["night"] = new WorldEventDef { Id = "night", At = new EventAt { Hour = 2, Where = "shale" }, ArmedIf = J("{\"flag\":\"lit\"}"), Effects = Fx("[{\"set\":\"burned\"}]") },
+                    ["morning"] = new WorldEventDef { Id = "morning", At = new EventAt { Hour = 9, Where = "shale" }, Effects = Fx("[{\"set\":\"visited\"}]") },
+                    ["anywhere"] = new WorldEventDef { Id = "anywhere", At = new EventAt { Hour = 3 }, Effects = Fx("[{\"set\":\"told\"}]") },
+                };
+                var g = States.NewGame("shale", 0, 0); g.Minutes = 1440 + 20 * 60;
+                // (lit and waited in one breath: the hour comes round for it all the same)
+                Logic.Apply(Fx("[{\"set\":\"lit\"},{\"until\":6},{\"time\":480}]"), g);
+                Assert.That(g.Minutes, Is.EqualTo(2 * 1440 + 14 * 60));
+                Assert.That(g.Flags.ContainsKey("burned"), Is.True, "two o'clock came while they waited for six");
+                Assert.That(g.Flags.ContainsKey("visited"), Is.False, "nine came on the way, and the place waits for them");
+                Assert.That(g.Flags.ContainsKey("told"), Is.False, "what is no place's is looked at with the rest of the time that has passed");
+                g.LocationId = "cistern9";
+                Assert.That(Frontier.RunWorldEvents(g, Registry.WorldEvents), Is.Empty);
+                g.LocationId = "shale";
+                Assert.That(Frontier.RunWorldEvents(g, Registry.WorldEvents), Is.EqualTo(new[] { "morning" }));
+            }
+            finally { Registry.WorldEvents = was; }
+        }
+
+        /// <summary>Whoever has set out is no longer where they set out from: what waits there for them waits on, though the hour comes while
+        /// they are on the road; what is no place's comes to them there.</summary>
+        [Test]
+        public void WhatWaitsInAPlaceWaitsForWhoeverIsOnTheRoad()
+        {
+            var was = Registry.WorldEvents;
+            try
+            {
+                Registry.WorldEvents = new Dictionary<string, WorldEventDef>
+                {
+                    ["night"] = new WorldEventDef { Id = "night", At = new EventAt { Hour = 2, Where = "shale" }, Effects = Fx("[{\"set\":\"burned\"}]") },
+                    ["anywhere"] = new WorldEventDef { Id = "anywhere", At = new EventAt { Hour = 2 }, Effects = Fx("[{\"set\":\"told\"}]") },
+                };
+                var g = States.NewGame("shale", 0, 0); g.Minutes = 1440 + 100;
+                Elapsed.Step(g);
+                var to = Registry.WorldMap.Routes.Where(r => r.A == "shale" || r.B == "shale").Select(r => r.A == "shale" ? r.B : r.A).First();
+                var trip = new Trip { Legs = new List<TripLeg> { new() { From = "shale", To = to, Mode = "foot", Hours = 6 } }, Hours = 6 };
+                Journey.Go(g, Registry.WorldMap, to, trip, new Core.Rng(1), null, true);
+                Assert.That(g.LocationId, Is.EqualTo(to)); Assert.That(g.Minutes, Is.GreaterThan(1440 + 120));
+                Assert.That(g.Flags.ContainsKey("told"), Is.True, "two o'clock came on the road");
+                Assert.That(g.Flags.ContainsKey("burned"), Is.False, "and nobody was there to see it");
+                g.LocationId = "shale"; g.MapId = null;
+                Elapsed.Step(g);
+                Assert.That(g.Flags.ContainsKey("burned"), Is.True, "it waited for them");
+            }
+            finally { Registry.WorldEvents = was; }
+        }
+
         [Test]
         public void JoiningGrantsRankPerksThatAccumulateUpTheLadder()
         {

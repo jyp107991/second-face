@@ -252,7 +252,7 @@ namespace SecondFace.Core.World
             // (one the waste has made mends on the road as others do lying down, and so does whoever goes with them)
             if (Sheet.HasFlag(g.Pc.Sheet, "m_surv_wasteborn")) foreach (var s in Traits.Together(g)) Camp.Heal(s, hours);
             g.Minutes += Math.Round(hours * 60);
-            Elapsed.Step(g, host);
+            Elapsed.Step(g, host, road: true);
         }
 
         private static void Arrive(GameState g, string to)
