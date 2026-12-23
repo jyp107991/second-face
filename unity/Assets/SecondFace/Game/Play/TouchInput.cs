@@ -14,7 +14,7 @@ namespace SecondFace.Game.Play
     /// the walker there and a tap on a person or thing (<see cref="Interactable"/>) is <see cref="Tapped"/> (the radial
     /// opens there), a double tap on the walker brings the camera back to them, two fingers pinch the distance and
     /// pan the view over the ground. A touch that begins on the interface (<see cref="UIService.Covers"/>) or the debug
-    /// overlay is theirs. With a mouse (the editor,
+    /// overlay is theirs. A finger that came and went between two frames is a tap too (a phone that hitches loses none). With a mouse (the editor,
     /// a desktop): the left button is a finger, the wheel zooms, the right button pans.
     /// </summary>
     public sealed class TouchInput : MonoBehaviour, WorldOrigin.IRebase
@@ -25,7 +25,7 @@ namespace SecondFace.Game.Play
         public OrbitRig Rig;
         public Walker Walker;
         public Camera Camera;
-        /// <summary>How near a tap must fall to the walker on screen to be a tap on them, pixels.</summary>
+        /// <summary>How near a tap must fall to the walker on screen to be a tap on them, pixels of a screen 720 high.</summary>
         public float OnWalkerPixels = 70f;
         /// <summary>Gestures move the camera only: a tap neither walks nor opens anything (photo mode, P5.3l).</summary>
         public bool CameraOnly;
@@ -43,24 +43,55 @@ namespace SecondFace.Game.Play
 
         private readonly List<Finger> _down = new();
         private readonly HashSet<int> _ignored = new();
+        // the finger last looked at in each of the screen's slots, and the taps that began and ended since the last frame
+        private readonly List<int> _met = new();
+        private readonly List<Vector2> _quick = new();
+        private Touchscreen _screen;
         private bool _wasDragging, _mouseIgnored;
         private Vector2? _rightLast;
 
+        private void OnEnable() => Meet();
+
+        /// <summary>The fingers of before are not taps of now.</summary>
+        private void Meet()
+        {
+            _screen = Touchscreen.current; _met.Clear();
+            if (_screen != null) foreach (var t in _screen.touches) _met.Add(t.touchId.ReadValue());
+        }
+
+        /// <summary>The fingers down now go to <see cref="_down"/>; a touch that is over and was never seen down goes to
+        /// <see cref="_quick"/> if it stood still (<c>wasPressedThisFrame</c> would miss the first of a screen just found, by its own words).</summary>
+        private void Fingers(Touchscreen screen)
+        {
+            if (screen != _screen) { _screen = screen; _met.Clear(); }   // (a screen found since: all its touches are new)
+            var touches = screen.touches;
+            while (_met.Count < touches.Count) _met.Add(0);
+            for (var i = 0; i < touches.Count; i++)
+            {
+                var t = touches[i]; var id = t.touchId.ReadValue();
+                var met = _met[i] == id; _met[i] = id;
+                var p = t.position.ReadValue();
+                if (!t.press.isPressed)
+                {
+                    _ignored.Remove(id);
+                    if (met || t.phase.ReadValue() != UnityEngine.InputSystem.TouchPhase.Ended) continue;
+                    var from = t.startPosition.ReadValue();
+                    // the button under it may have closed its page already: what a finger did there is not a tap on the world behind
+                    var page = UIService.Instance != null && Time.frameCount - UIService.Instance.ChangedFrame <= 1;
+                    if (!page && (p - from).magnitude <= Gestures.MovePixels * Gestures.Scale && !Covered(from)) _quick.Add(p);
+                    continue;
+                }
+                if (!met && Covered(p)) _ignored.Add(id);
+                if (!_ignored.Contains(id)) _down.Add(new Finger(id, p.x, p.y));
+            }
+        }
+
         private void Update()
         {
-            if (Rig == null || Camera == null) return;
-            _down.Clear();
-            var screen = Touchscreen.current;
-            if (screen != null)
-                foreach (var t in screen.touches)
-                {
-                    var id = t.touchId.ReadValue();
-                    if (!t.press.isPressed) { _ignored.Remove(id); continue; }
-                    var p = t.position.ReadValue();
-                    if (t.press.wasPressedThisFrame && Covered(p)) _ignored.Add(id);
-                    if (_ignored.Contains(id)) continue;
-                    _down.Add(new Finger(id, p.x, p.y));
-                }
+            if (Rig == null || Camera == null) { Meet(); return; }
+            _down.Clear(); _quick.Clear();
+            Gestures.Scale = Camera.pixelHeight / 720f;
+            if (Touchscreen.current is { } screen) Fingers(screen);
             var mouse = Mouse.current;
             if (_down.Count == 0 && mouse != null)
             {
@@ -78,6 +109,15 @@ namespace SecondFace.Game.Play
             }
             Gestures.Update(Time.unscaledTime, _down);
             Apply();
+            if (_down.Count > 0) return;
+            foreach (var q in _quick)
+            {
+                _down.Add(new Finger(int.MaxValue, q.x, q.y));
+                Gestures.Update(Time.unscaledTime, _down);
+                _down.Clear();
+                Gestures.Update(Time.unscaledTime, _down);
+                Apply();
+            }
         }
 
         /// <summary>Whether a finger coming down here belongs to the interface or the debug overlay.</summary>
@@ -87,7 +127,8 @@ namespace SecondFace.Game.Play
         private void Apply()
         {
             var g = Gestures;
-            if (g.Dragging) Rig.Orbit(g.DragX, g.DragY, Time.unscaledDeltaTime);
+            // the same swipe turns the view as far on every screen
+            if (g.Dragging) Rig.Orbit(g.DragX / g.Scale, g.DragY / g.Scale, Time.unscaledDeltaTime);
             else if (_wasDragging) Rig.Release();
             _wasDragging = g.Dragging;
             if (_down.Count >= 2)
@@ -131,7 +172,7 @@ namespace SecondFace.Game.Play
         {
             if (Walker == null) return false;
             var s = Camera.WorldToScreenPoint(Walker.transform.position + Vector3.up * 1.0f);
-            return s.z > 0 && Vector2.Distance(new Vector2(s.x, s.y), new Vector2(x, y)) <= OnWalkerPixels;
+            return s.z > 0 && Vector2.Distance(new Vector2(s.x, s.y), new Vector2(x, y)) <= OnWalkerPixels * Gestures.Scale;
         }
 
         /// <summary>A tap on the ground: the walker goes to the walkable point nearest where the ray meets the ground.</summary>

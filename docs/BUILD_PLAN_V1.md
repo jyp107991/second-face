@@ -1719,8 +1719,13 @@ Collision: `CinemachineDeoccluder` against `Occluder` layer only (walls, large r
 - Double tap on the leader: recentre. A compass button recentres yaw to north.
 Gamepad: right stick orbit, left stick move, triggers zoom, bumpers rotate 90°.
 
+*Changed 2026-12-23 (found by playing on an emulated phone).* The pixels above are those of a screen 720 high, scaled to
+the phone's (a finer screen neither spoils taps nor turns the view faster); a finger may drift 14 of them (Android's 8 dp);
+every still touch shorter than a long press is a tap (between 220 and 450 ms it was nothing); a touch that begins and ends
+between two frames counts; Back is an input action, so the first one of a session is heard.
+
 *As built (step 25).* Core `Input.Gestures` (pure, `GesturesTests`): fed the fingers each frame, it reports drag
-(after 12 px), tap (< 220 ms, still), double tap (≤ 300 ms, ≤ 40 px), long press (450 ms, once), pinch ratio and
+(after 14 px), tap (still, under 450 ms), double tap (≤ 300 ms, ≤ 40 px), long press (450 ms, once), pinch ratio and
 centroid pan (two fingers; such a touch never taps). `Game.Play.TouchInput` reads `Touchscreen.current` (a mouse in
 the editor: left = finger, wheel = zoom, right = pan), skips touches that begin on the debug overlay, and drives
 `OrbitRig` (Cinemachine 3: `CinemachineCamera` + `CinemachineOrbitalFollow` in world-space binding +

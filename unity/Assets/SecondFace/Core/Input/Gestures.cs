@@ -14,16 +14,21 @@ namespace SecondFace.Core.Input
     /// <summary>
     /// The touch gestures (BUILD_PLAN §6.F.2), pure so they can be tested without a screen: fed every frame with the
     /// time and the fingers down, it reports what they did this frame. One finger moved past <see cref="MovePixels"/>
-    /// drags (<see cref="DragX"/>, <see cref="DragY"/>: the camera's orbit); one finger lifted within
-    /// <see cref="TapSeconds"/> without moving taps (a second tap near the first within <see cref="DoubleTapSeconds"/>
-    /// is a <see cref="DoubleTap"/> instead); one finger held still past <see cref="LongPressSeconds"/> long-presses
-    /// (once). Two fingers pinch (<see cref="Pinch"/>, the ratio of their spread to the last frame's) and pan
+    /// drags (<see cref="DragX"/>, <see cref="DragY"/>: the camera's orbit); one finger lifted without moving, before it
+    /// was a long press, taps (a second tap near the first within <see cref="DoubleTapSeconds"/> is a
+    /// <see cref="DoubleTap"/> instead); one finger held still past <see cref="LongPressSeconds"/> long-presses (once). So
+    /// every still touch is one or the other, however slow the frame it falls in. Two fingers pinch (<see cref="Pinch"/>, the ratio of their spread to the last frame's) and pan
     /// (<see cref="PanX"/>, <see cref="PanY"/>: the centroid's move); a touch that ever had two fingers never taps.
     /// Three or more fingers are left to the debug overlay.
     /// </summary>
     public sealed class Gestures
     {
-        public const float MovePixels = 12f, TapSeconds = 0.22f, LongPressSeconds = 0.45f, DoubleTapSeconds = 0.3f, DoubleTapPixels = 40f;
+        /// <summary>The distances are for a screen 720 pixels high (14 of them are Android's own 8 dp for a finger that stands still):
+        /// see <see cref="Scale"/>.</summary>
+        public const float MovePixels = 14f, LongPressSeconds = 0.45f, DoubleTapSeconds = 0.3f, DoubleTapPixels = 40f;
+
+        /// <summary>The screen's height over 720: a finger drifts over more pixels on a finer screen, not further.</summary>
+        public float Scale = 1f;
 
         // this frame's results
         public float DragX { get; private set; }
@@ -51,7 +56,7 @@ namespace SecondFace.Core.Input
             var n = down.Count;
             if (n == 0)
             {
-                if (_lastCount == 1 && _id >= 0 && !_moved && !_multi && !_pressed && time - _startTime <= TapSeconds) Release(time);
+                if (_lastCount == 1 && _id >= 0 && !_moved && !_multi && !_pressed) Release(time);
                 _id = -1; _moved = _multi = _pressed = false; Dragging = false;
             }
             else if (n == 1)
@@ -63,7 +68,7 @@ namespace SecondFace.Core.Input
                     if (_lastCount == 0) { _multi = false; _moved = false; _pressed = false; _startTime = time; _startX = f.X; _startY = f.Y; }
                     _id = f.Id; _lastX = f.X; _lastY = f.Y;
                 }
-                if (!_moved && Dist(f.X - _startX, f.Y - _startY) > MovePixels) _moved = true;
+                if (!_moved && Dist(f.X - _startX, f.Y - _startY) > MovePixels * Scale) _moved = true;
                 if (_moved && !_multi)
                 {
                     Dragging = true;
@@ -90,7 +95,7 @@ namespace SecondFace.Core.Input
 
         private void Release(float time)
         {
-            if (time - _tapTime <= DoubleTapSeconds && Dist(_lastX - _tapX, _lastY - _tapY) <= DoubleTapPixels)
+            if (time - _tapTime <= DoubleTapSeconds && Dist(_lastX - _tapX, _lastY - _tapY) <= DoubleTapPixels * Scale)
             {
                 DoubleTap = (_lastX, _lastY);
                 _tapTime = -10f;

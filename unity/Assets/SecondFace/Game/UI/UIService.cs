@@ -43,6 +43,8 @@ namespace SecondFace.Game.UI
         public event Action StackChanged;
         /// <summary>The back gesture with no screen open (the open world: the pause opens).</summary>
         public event Action BackUnhandled;
+        /// <summary>The frame in which a page last opened or closed.</summary>
+        public int ChangedFrame { get; private set; } = -10;
 
         /// <summary>A safe area to use instead of the screen's (normalised, origin bottom-left, as Screen.safeArea): tests
         /// and the notch preview.</summary>
@@ -57,6 +59,9 @@ namespace SecondFace.Game.UI
         private Rect? _override;
         private Rect _area = new(0, 0, 1, 1);
         private bool _insetsDirty = true;
+        // Android's back comes as Escape, down and up at once. An action hears every change of a key; asking the key (wasPressedThisFrame)
+        // misses the first press of a keyboard just found, and Android's is found with its first key: the first Back of a session did nothing
+        private InputAction _back;
 
         public IReadOnlyList<UIScreen> Stack => _stack;
         public UIScreen Top => _stack.Count > 0 ? _stack[^1] : null;
@@ -95,10 +100,14 @@ namespace SecondFace.Game.UI
         {
             if (Instance == this) Instance = null;
             if (Panel != null) Destroy(Panel);
+            _back?.Dispose();
         }
 
         private void Build()
         {
+            _back = new InputAction("back", InputActionType.Button, "<Keyboard>/escape");
+            _back.AddBinding("<Gamepad>/buttonEast");
+            _back.Enable();
             Root = Document.rootVisualElement;
             Root.pickingMode = PickingMode.Ignore;
             Root.AddToClassList("sf-root");
@@ -130,7 +139,7 @@ namespace SecondFace.Game.UI
             var area = _override ?? ScreenSafeArea();
             if (area != _area) { _area = area; _insetsDirty = true; }
             if (_insetsDirty) ApplyInsets();
-            if (BackPressed() && !Back()) BackUnhandled?.Invoke();
+            if (_back.WasPressedThisFrame() && !Back()) BackUnhandled?.Invoke();
         }
 
         private Rect ScreenSafeArea()
@@ -172,15 +181,6 @@ namespace SecondFace.Game.UI
             e.style.paddingTop = Insets.y;
             e.style.paddingRight = e.ClassListContains(SafeNoRightClass) ? 0f : Insets.z;
             e.style.paddingBottom = Insets.w;
-        }
-
-        private static bool BackPressed()
-        {
-            // Android's back arrives as Escape
-            var k = Keyboard.current;
-            if (k != null && k.escapeKey.wasPressedThisFrame) return true;
-            var g = Gamepad.current;
-            return g != null && g.buttonEast.wasPressedThisFrame;
         }
 
         /// <summary>Opens a screen on top of the stack (built on its first opening).</summary>
@@ -259,6 +259,7 @@ namespace SecondFace.Game.UI
         /// it (a conversation): nothing hidden is drawn.</summary>
         private void Refresh()
         {
+            ChangedFrame = Time.frameCount;
             var covered = false;
             var hud = true;
             for (var i = _stack.Count - 1; i >= 0; i--)
