@@ -25,6 +25,8 @@ namespace SecondFace.Game.World
             public WorldDetails.Result Details;
             /// <summary>The chunk's sea and river water (null where it has none, or without a water builder).</summary>
             public WorldWater.Sheet Water;
+            /// <summary>Where that water is too deep to walk in.</summary>
+            public System.Collections.Generic.List<WorldWater.Box> Deep;
             public long Milliseconds;
         }
 
@@ -38,7 +40,7 @@ namespace SecondFace.Game.World
             var props = scatter != null && variants != null ? scatter.Props(cx, cz, heights, biomes, variants) : null;
             var small = details?.Build(cx, cz, heights, biomes);
             var sheet = water?.Build(cx, cz, heights);
-            return new Prepared { Cx = cx, Cz = cz, Biome = TerrainPaint.DominantBiome(control, cx, cz), Heights = heights, Paint = paint, Roads = strips, Props = props, Details = small, Water = sheet, Milliseconds = sw.ElapsedMilliseconds };
+            return new Prepared { Cx = cx, Cz = cz, Biome = TerrainPaint.DominantBiome(control, cx, cz), Heights = heights, Paint = paint, Roads = strips, Props = props, Details = small, Water = sheet, Deep = WorldWater.Deep(sheet), Milliseconds = sw.ElapsedMilliseconds };
         });
 
         /// <summary>A chunk of the loaded world; with a catalog its props are placed too.</summary>
@@ -201,7 +203,7 @@ namespace SecondFace.Game.World
             var go = root.Find(WaterName)?.gameObject;
             if (p.Water == null || layers == null || layers.Water == null)
             {
-                if (go != null) go.GetComponent<MeshRenderer>().enabled = false;
+                if (go != null) { go.GetComponent<MeshRenderer>().enabled = false; go.GetComponent<DeepWater>().Boxes = null; }
                 return;
             }
             if (go == null)
@@ -215,8 +217,9 @@ namespace SecondFace.Game.World
                 r.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off;
                 r.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.BlendProbesAndSkybox;
                 go.AddComponent<Unity.AI.Navigation.NavMeshModifier>().ignoreFromBuild = true;   // nobody walks on the water
+                go.AddComponent<DeepWater>();   // nor on the ground deep under it
             }
-            var s = p.Water;
+            var s = p.Water; go.GetComponent<DeepWater>().Boxes = p.Deep;
             var mesh = go.GetComponent<MeshFilter>().sharedMesh;
             _rv.Clear(); _wd.Clear(); _wf.Clear(); _wn.Clear();
             for (var v = 0; v < s.VertexCount; v++)

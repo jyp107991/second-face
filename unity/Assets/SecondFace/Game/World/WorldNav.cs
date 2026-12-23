@@ -157,7 +157,9 @@ namespace SecondFace.Game.World
             // the data, world bounds built the walker's surroundings that far off, MRC §19.3)
             Far = Reach();
             var local = new Bounds(_pending.center - _data.position, _pending.size);
-            _build = NavMeshBuilder.UpdateNavMeshDataAsync(_data, settings, PlaceNav.Collect(_pending), local);
+            var sources = PlaceNav.Collect(_pending);
+            DeepWater.AddTo(sources, _pending);
+            _build = NavMeshBuilder.UpdateNavMeshDataAsync(_data, settings, sources, local);
         }
     }
 }

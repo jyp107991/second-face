@@ -162,6 +162,75 @@ namespace SecondFace.Tests
             Assert.That(wet, Is.EqualTo(0), "plants in the river's water");
         }
 
+        /// <summary>The boxes nobody walks in hold the ground too deep under the sea and the river, and none a person could wade over.</summary>
+        [Test]
+        public void TheDeepIsWhatNobodyCouldWade()
+        {
+            var m = Water() != null ? _layout.Places["meridian"] : null; var x = 0f;
+            while (_gen.Natural(x, m.Centre[1]) < 0) x += 16f;
+            foreach (var (cx, cz) in new[] { WorldGrid.ChunkAt(300f, 8000f), WorldGrid.ChunkAt(x, m.Centre[1]), RiverChunk(2000f), RiverChunk(7000f) })
+            {
+                var h = _gen.Heights(cx, cz); var (x0, z0) = WorldGrid.Origin(cx, cz); var boxes = WorldWater.Deep(Water().Build(cx, cz, h)); int deep = 0;
+                Assert.That(boxes.Count, Is.InRange(1, 600), $"boxes of chunk {cx}, {cz}");
+                var probe = Water().Near(x0, z0, WorldGrid.Chunk);
+                for (var j = 1; j < 256; j += 3)
+                    for (var i = 1; i < 256; i += 3)
+                    {
+                        var at = h[j * TerrainGen.Resolution + i]; var under = probe.Level(x0 + i * TerrainGen.Step, z0 + j * TerrainGen.Step).level - at; float mx = i * TerrainGen.Step, mz = j * TerrainGen.Step;
+                        var held = boxes.Any(b => mx >= b.X0 && mx <= b.X1 && mz >= b.Z0 && mz <= b.Z1 && at <= b.Top && at >= b.Bottom);
+                        if (under > WorldWater.Wade + 0.7f) { deep++; Assert.That(held, Is.True, $"{under:0.0} m of water to be walked in at {x0 + mx}, {z0 + mz}"); }
+                        if (under < WorldWater.Wade - 0.05f) Assert.That(held, Is.False, $"closed at {x0 + mx}, {z0 + mz}, {under:0.0} m deep");
+                    }
+                Assert.That(deep, Is.GreaterThan(20));
+            }
+        }
+
+        /// <summary>No road, track or rail is lost under a river: where one meets it, it goes through by a ford a person can wade.</summary>
+        [Test]
+        public void EveryWayGoesThroughARiverByAFord()
+        {
+            var r = River(); var heights = new System.Collections.Generic.Dictionary<(int, int), float[]>(); var wet = 0;
+            foreach (var w in _layout.Roads.Concat(_layout.Rails))
+                for (var i = 0; i + 1 < w.Points.Count; i++)
+                {
+                    float ax = w.Points[i][0], az = w.Points[i][1], bx = w.Points[i + 1][0], bz = w.Points[i + 1][1], l = (float)Math.Sqrt((bx - ax) * (bx - ax) + (bz - az) * (bz - az));
+                    for (var s = 0f; s < l; s += 8f)
+                    {
+                        float x = ax + (bx - ax) * s / l, z = az + (bz - az) * s / l; var (d, along, _, _) = r.Nearest(x, z);
+                        if (d > r.HalfAt(along) + 12f || _layout.PlaceAt(x, z)?.Offshore == true) continue;
+                        var c = WorldGrid.ChunkAt(x, z); if (!heights.TryGetValue(c, out var h)) heights[c] = h = _gen.Heights(c.cx, c.cz);
+                        var (x0, z0) = WorldGrid.Origin(c.cx, c.cz); var under = Water().LevelAt(x, z).level - h[(int)Math.Round((z - z0) / TerrainGen.Step) * TerrainGen.Resolution + (int)Math.Round((x - x0) / TerrainGen.Step)];
+                        if (under > 0) wet++;
+                        Assert.That(under, Is.LessThan(WorldWater.Wade), $"{w.Id} {under:0.0} m under the river at {x:0}, {z:0}");
+                    }
+                }
+            Assert.That(wet, Is.GreaterThan(30), "ways that meet the river");
+        }
+
+        /// <summary>By the sea and the river too, a place's own ground and what lies round it is no deeper under water than a person wades
+        /// (but for those that stand in the sea on their legs, whose floors are over it).</summary>
+        [Test]
+        public void NoPlaceStandsInTheDeep()
+        {
+            var r = River(); var by = 0;
+            foreach (var p in _layout.Places.Values)
+            {
+                var (d, _, _, _) = r.Nearest(p.Centre[0], p.Centre[1]);
+                if (p.Offshore) { Assert.That(p.Elevation, Is.GreaterThan(_layout.SeaLevel + WorldWater.Wade), p.Id); continue; }
+                if (p.Elevation > _layout.SeaLevel + 4f && d > 300f) continue;
+                by++; var (x0, z0) = (p.Centre[0] - p.Size[0] / 2, p.Centre[1] - p.Size[1] / 2);
+                var heights = new System.Collections.Generic.Dictionary<(int, int), float[]>();
+                for (var x = x0; x <= x0 + p.Size[0]; x += 8f)
+                    for (var z = z0; z <= z0 + p.Size[1]; z += 8f)
+                    {
+                        var c = WorldGrid.ChunkAt(x, z); if (!heights.TryGetValue(c, out var h)) heights[c] = h = _gen.Heights(c.cx, c.cz);
+                        var (ox, oz) = WorldGrid.Origin(c.cx, c.cz); var at = h[(int)Math.Round((z - oz) / TerrainGen.Step) * TerrainGen.Resolution + (int)Math.Round((x - ox) / TerrainGen.Step)];
+                        Assert.That(Water().LevelAt(x, z).level - at, Is.LessThan(WorldWater.Wade), $"{p.Id} at {x:0}, {z:0}");
+                    }
+            }
+            Assert.That(by, Is.GreaterThan(3), "places by the water");
+        }
+
         [Test]
         public void DryLandHasNoWater()
         {

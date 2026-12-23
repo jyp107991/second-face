@@ -4,6 +4,7 @@ using NUnit.Framework;
 using SecondFace.Core.World;
 using SecondFace.Game.World;
 using UnityEngine;
+using UnityEngine.AI;
 using UnityEngine.TestTools;
 #if UNITY_EDITOR
 using UnityEditor;
@@ -97,6 +98,94 @@ namespace SecondFace.Tests
             Assert.That(water.All(r => !r.enabled), Is.True, "water drawn under the ground");
             WorldView.SetUnderground(false);
             Assert.That(water.All(r => r.enabled), Is.True, "water back with the surface");
+        }
+
+        /// <summary>Nobody walks where the water is over their knees: from a shore there is no way out onto the sea's bed, and across the river
+        /// one goes by the road's ford and not beside it.</summary>
+        [UnityTest, Timeout(1200000)]
+        public IEnumerator NobodyWalksUnderTheWater()
+        {
+#if UNITY_EDITOR
+            var layers = AssetDatabase.LoadAssetAtPath<BiomeLayerSet>("Assets/SecondFace/Terrain/BiomeLayers.asset");
+#else
+            BiomeLayerSet layers = null;
+#endif
+            var world = new GameObject("World").AddComponent<WorldService>();
+            yield return world.Load();
+            Assert.That(world.Ready, Is.True, world.Error);
+            var streamer = new GameObject("Streamer").AddComponent<WorldStreamer>();
+            streamer.World = world; streamer.Layers = layers;
+            var nav = new GameObject("WorldNav").AddComponent<WorldNav>();
+            nav.Streamer = streamer; nav.Size = 240f;
+            var walker = new GameObject("Walker").transform; walker.SetParent(nav.transform, true);
+            float Under(float x, float z) => world.Water.LevelAt(x, z).level - Height(streamer, x, z);
+
+            // the shore west of the city: dry ground, and the bed well out
+            var city = world.Layout.Places["meridian"];
+            float sz = city.Centre[1] + 300f, sx = 0f;
+            while (world.Gen.Natural(sx, sz) < 1f) sx += 2f;
+            yield return Ground(world, streamer, nav, walker, sx, sz);
+            int deep = 0, dry = 0;
+            for (var x = sx - 60f; x < sx + 30f; x += 3f)
+                for (var z = sz - 45f; z <= sz + 45f; z += 9f)
+                {
+                    var under = Under(x, z); var on = NavMesh.SamplePosition(WorldOrigin.ToUnity(new Vector3(x, Height(streamer, x, z), z)), out _, 0.6f, NavMesh.AllAreas);
+                    if (under > WorldWater.Wade + 0.6f) { deep++; Assert.That(on, Is.False, $"the bed {under:0.0} m under the sea is walked on at {x:0}, {z:0}"); }
+                    if (under < 0f && on) dry++;
+                }
+            Debug.Log($"WorldWaterPlayTests: the shore at {sx:0}, {sz:0}: {deep} points of the deep, none walked on; {dry} of the land are");
+            Assert.That(deep, Is.GreaterThan(20)); Assert.That(dry, Is.GreaterThan(20));
+
+            // a road straight over the river: its two banks, and the middle of its ford
+            var river = world.Gen.Rivers[0]; (Vector2 a, Vector2 b)? ford = null;
+            foreach (var w in world.Layout.Roads.Where(w => w.Id == "riverdock-meridian"))
+            {
+                Vector2? into = null; var last = Vector2.zero;
+                for (var i = 0; i + 1 < w.Points.Count && ford == null; i++)
+                {
+                    var p = new Vector2(w.Points[i][0], w.Points[i][1]); var q = new Vector2(w.Points[i + 1][0], w.Points[i + 1][1]);
+                    for (var s = 0f; s < Vector2.Distance(p, q); s += 2f)
+                    {
+                        var at = Vector2.MoveTowards(p, q, s); var (d, along, _, _) = river.Nearest(at.x, at.y); var wet = d < river.HalfAt(along) + 14f;
+                        if (wet && into == null) into = last;
+                        if (!wet && into is { } from) { if (Vector2.Distance(from, at) < 200f && d > river.HalfAt(along)) { ford = (from, at); break; } into = null; }
+                        last = at;
+                    }
+                }
+            }
+            Assert.That(ford, Is.Not.Null, "a road over the river");
+            var (a, b) = ford.Value; var mid = (a + b) / 2f;
+            yield return Ground(world, streamer, nav, walker, mid.x, mid.y);
+            Vector3 On(Vector2 p) { Assert.That(NavMesh.SamplePosition(WorldOrigin.ToUnity(new Vector3(p.x, Height(streamer, p.x, p.y), p.y)), out var hit, 4f, NavMesh.AllAreas), Is.True, $"ground at {p}"); return hit.position; }
+            var path = new NavMeshPath(); NavMesh.CalculatePath(On(a), On(b), NavMesh.AllAreas, path);
+            Assert.That(path.status, Is.EqualTo(NavMeshPathStatus.PathComplete), $"over the river from {a} to {b}");
+            var most = 0f; foreach (var c in path.corners) { var w = WorldOrigin.ToWorld(c); most = Mathf.Max(most, Under(w.x, w.z)); }
+            Assert.That(most, Is.LessThan(WorldWater.Wade + 0.3f), "by the ford");
+            var beside = 0;
+            for (var x = mid.x - 60f; x <= mid.x + 60f; x += 6f)
+                for (var z = mid.y - 60f; z <= mid.y + 60f; z += 6f)
+                    if (Under(x, z) > WorldWater.Wade + 0.6f) { beside++; Assert.That(NavMesh.SamplePosition(WorldOrigin.ToUnity(new Vector3(x, Height(streamer, x, z), z)), out _, 0.6f, NavMesh.AllAreas), Is.False, $"the river's bed is walked on at {x:0}, {z:0}"); }
+            Assert.That(beside, Is.GreaterThan(10));
+        }
+
+        private static float Height(WorldStreamer streamer, float x, float z)
+        {
+            var (cx, cz) = WorldGrid.ChunkAt(x, z); var t = streamer.TerrainAt(cx, cz); var at = WorldOrigin.ToUnity(new Vector3(x, 0f, z));
+            return WorldOrigin.ToWorld(new Vector3(at.x, t.SampleHeight(at) + t.transform.position.y, at.z)).y;
+        }
+
+        /// <summary>The world's ground and the walkable mesh made round a point.</summary>
+        private static IEnumerator Ground(WorldService world, WorldStreamer streamer, WorldNav nav, Transform walker, float x, float z)
+        {
+            world.Focus = WorldOrigin.ToUnity(new Vector3(x, 0f, z));
+            var t0 = Time.realtimeSinceStartup;
+            while (!WorldGrid.Around(x, z, 1).All(c => streamer.IsBuilt(c.cx, c.cz)) && Time.realtimeSinceStartup - t0 < 240f) yield return null;
+            Assert.That(WorldGrid.Around(x, z, 1).All(c => streamer.IsBuilt(c.cx, c.cz)), Is.True, "the ground built");
+            walker.position = WorldOrigin.ToUnity(new Vector3(x, Height(streamer, x, z), z));
+            nav.Target = walker;
+            yield return null; yield return null;
+            while (!nav.Settled && Time.realtimeSinceStartup - t0 < 240f) yield return null;
+            Assert.That(nav.Settled, Is.True, "the walkable mesh built");
         }
 
         private static IEnumerator Visit(WorldService world, WorldStreamer streamer, Camera cam, SkyController sky, string name, Vector3 at)

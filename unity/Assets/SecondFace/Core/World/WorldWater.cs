@@ -212,6 +212,51 @@ namespace SecondFace.Core.World
             public int VertexCount => Depths.Count;
         }
 
+        /// <summary>How deep water anybody walks through (m): up to the knee. Where it is deeper nobody walks (<see cref="Deep"/>).</summary>
+        public const float Wade = 0.5f;
+
+        /// <summary>A box of a chunk (its own metres, heights above the sea) that holds ground too deep under water to walk on: from
+        /// <see cref="Wade"/> under the water down to just under the bed. What stands over it (a deck, a pier) is not in it, nor what lies
+        /// further down (a cellar).</summary>
+        public struct Box { public float X0, Z0, X1, Z1, Top, Bottom; }
+
+        /// <summary>The boxes of a sheet's deep water: its quads with a corner that deep, those side by side at one level laid together.</summary>
+        public static List<Box> Deep(Sheet s)
+        {
+            var cells = new Dictionary<(int, int), Box>(); var all = new List<Box>();
+            for (var t = 0; s != null && t + 5 < s.Triangles.Count; t += 6)
+            {
+                // (a quad's first corner is its least, its third its most)
+                int a = s.Triangles[t], b = s.Triangles[t + 1], c = s.Triangles[t + 2], d = s.Triangles[t + 5];
+                var most = Math.Max(Math.Max(s.Depths[a], s.Depths[b]), Math.Max(s.Depths[c], s.Depths[d]));
+                if (most <= Wade) continue;
+                float lo = float.MaxValue, bed = float.MaxValue;
+                foreach (var v in new[] { a, b, c, d }) { lo = Math.Min(lo, s.Positions[v * 3 + 1]); bed = Math.Min(bed, s.Positions[v * 3 + 1] - s.Depths[v]); }
+                var box = new Box { X0 = s.Positions[a * 3], Z0 = s.Positions[a * 3 + 2], X1 = s.Positions[c * 3], Z1 = s.Positions[c * 3 + 2], Top = lo - Wade, Bottom = bed - 1f };
+                // (a block of open sea says how deep it is at its corners alone, and is deeper between them)
+                if (box.X1 - box.X0 > Cell + 0.1f) { box.Bottom -= 9f; all.Add(box); } else cells[((int)Math.Round(box.Z0 / Cell), (int)Math.Round(box.X0 / Cell))] = box;
+            }
+            // along the rows, and then row on row
+            bool Level(Box p, Box q) => Math.Abs(p.Top - q.Top) < 0.15f;
+            Box Both(Box p, Box q) => new() { X0 = Math.Min(p.X0, q.X0), Z0 = Math.Min(p.Z0, q.Z0), X1 = Math.Max(p.X1, q.X1), Z1 = Math.Max(p.Z1, q.Z1), Top = Math.Min(p.Top, q.Top), Bottom = Math.Min(p.Bottom, q.Bottom) };
+            var over = new List<Box>();
+            for (var j = 0; j < Cells; j++)
+            {
+                var row = new List<Box>();
+                for (var i = 0; i < Cells; i++)
+                    if (cells.TryGetValue((j, i), out var box))
+                        if (row.Count > 0 && row[^1].X1 > box.X0 - 0.1f && Level(row[^1], box)) row[^1] = Both(row[^1], box); else row.Add(box);
+                for (var k = 0; k < row.Count; k++)
+                {
+                    var n = over.FindIndex(o => Math.Abs(o.X0 - row[k].X0) < 0.1f && Math.Abs(o.X1 - row[k].X1) < 0.1f && Level(o, row[k]));
+                    if (n >= 0) { row[k] = Both(over[n], row[k]); over.RemoveAt(n); }
+                }
+                all.AddRange(over); over = row;
+            }
+            all.AddRange(over);
+            return all;
+        }
+
         private readonly TerrainGen _gen;
         private readonly float _sea;
 
