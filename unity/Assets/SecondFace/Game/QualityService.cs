@@ -76,7 +76,11 @@ namespace SecondFace.Game
             QualitySettings.lodBias = Steps.Detail;
             ChunkTerrain.Grown(Steps.Growth, Steps.GrowthReach);
             Look.Glow(Steps.Glow);
-            if (_pipeline != null) _pipeline.shadowDistance = Steps.Shadows;   // (at the most: the game's camera draws it in, SunReach)
+            if (_pipeline != null)
+            {
+                _pipeline.shadowDistance = Steps.Shadows;
+                _pipeline.shadowCascadeCount = Steps.Cascades;
+            }
             Lay();
         }
 
