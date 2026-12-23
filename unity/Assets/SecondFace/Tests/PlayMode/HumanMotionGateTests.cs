@@ -583,6 +583,45 @@ namespace SecondFace.Tests
 
         private static bool Around;   // TEMP fists pick: Fighting's last part
 
+        // ---------------------------------------------------------------- TEMP feet trace (m3feet 2026-12-23, branch wip/trace-feet; never to land)
+        // Why does the ball reach the floor before a carried foot's travel and turn are finished, and why may its path cross the standing foot: every
+        // frame of the two feet as Place leaves them, as Hold leaves them and as drawn, and each choice Carries makes. Nothing is judged by it.
+        // (the women the gate's crouch:rifle F4 fails, 14; six men in the trial guard: four who fail the yield or the crouch there, two who pass the yield)
+        private static bool Landings;
+        private static readonly string[] LandPeople =
+        {
+            "Business_Female_01", "Business_Female_02", "Business_Female_03", "Construction_Female_01", "Female_Adult_02", "Female_Adult_04", "Female_Adult_05",
+            "Female_Adult_08", "Female_Adult_11", "Female_Adult_13", "Female_Adult_14", "Female_Adult_15", "Medical_Female_03", "Sports_Female_02",
+            "Gardener_Male_01", "cap_Police_Male_03n", "Male_Adult_01", "rel_MA15s", "Business_Male_01", "Male_Adult_12"
+        };
+        private static readonly string[] LandStates = { "combat:crouch:rifle", "combat:strike:unarmed_block", "combat:yield:unarmed", "combat:crouch:unarmed", "combat:guard:unarmed_up", "combat:rise:unarmed_b", "combat:guard:unarmed_risen" };
+        private static void LandSays(string state)
+        {
+            if (!Landings) return;
+            if (state != null && !LandStates.Contains(state)) { Fighter.FeetLog = null; return; }
+            if (state != null) Fighter.FeetLog = _land;
+            _land.Append("#,").Append(Time.frameCount).Append(',').Append(state ?? "stop").Append('\n');
+            if (state == null) Fighter.FeetLog = null;
+        }
+        private static readonly System.Text.StringBuilder _land = new();
+
+        /// <summary>TEMP feet trace: the fight alone, rifle and bare hands, for 20 people; writes test-results/land_trace.csv.gz and motion_gate_land.json, never a verdict.</summary>
+        [UnityTest, Timeout(14400000), PrebuildSetup(typeof(MeleePickSetup))]
+        public IEnumerator LandTrace()
+        {
+            LogAssert.ignoreFailingMessages = true;   // (an error line is counted by the reader, never the end of the run)
+            PickBuilt(); _land.Clear();
+            var measured = new int[1]; var failed = new List<string>();
+            var inner = Fixed(Gate(LandPeople, "motion_gate_land", captures: false, failures: failed, assert: false, measured: measured));
+            Around = Landings = true;
+            try { while (inner.MoveNext()) yield return inner.Current; }
+            finally { Around = Landings = false; Fighter.FeetLog = null; }
+            var path = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "test-results", "land_trace.csv.gz")); Directory.CreateDirectory(Path.GetDirectoryName(path));
+            using (var o = File.Create(path)) using (var z = new System.IO.Compression.GZipStream(o, System.IO.Compression.CompressionMode.Compress)) { var by = System.Text.Encoding.UTF8.GetBytes(_land.ToString()); z.Write(by, 0, by.Length); }
+            Debug.Log($"TEMP feet trace: {_land.Length} characters, {measured[0]} measures, {failed.Count} past their limits");
+            Assert.That(measured[0], Is.GreaterThan(0), "TEMP feet trace: nothing was measured"); Assert.That(_land.Length, Is.GreaterThan(1000000), "TEMP feet trace: the trace is short");
+        }
+
         /// <summary>TEMP fists pick: writes test-results/motion_gate_kyo_1 and _2, never a verdict; each passes when its people were measured, whatever the measures say.</summary>
         [UnityTest, Timeout(14400000), PrebuildSetup(typeof(MeleePickSetup))]
         public IEnumerator MenPickK1() => Melee("1", 0);
@@ -1011,6 +1050,7 @@ namespace SecondFace.Tests
                 }
             }
 
+            if (Landings) { yield return Fighting(people, root, runner, assets.Combat, false, (st, k) => Record(st, k), Stop, Place); goto landed; }   // TEMP feet trace: the fight alone
             // 0. the pace each gait plays at for this body at the game's speeds, and the cadence it gives (P1, P2)
             foreach (var s in people)
             {
@@ -1267,6 +1307,7 @@ namespace SecondFace.Tests
                 Object.Destroy(cam.gameObject);
             }
 
+            landed: ;   // TEMP feet trace
             // the verdict
             var fails = failures ?? new List<string>();
             var table = new List<Dictionary<string, object>>();
@@ -1402,7 +1443,7 @@ namespace SecondFace.Tests
             // `per` names a person's state, else everyone's is `state`)
             IEnumerator Measure(string state, float hold, System.Func<AnimatedUnitView, IEnumerator> act, MotionProbe.K kind = MotionProbe.K.Stand, System.Func<int, string> per = null)
             {
-                record(state, kind);
+                record(state, kind); LandSays(state);   // TEMP feet trace
                 if (per != null) for (var k = 0; k < people.Count; k++) people[k].Probe.State = per(k);
                 var running = 0;
                 if (act != null)
@@ -1417,7 +1458,7 @@ namespace SecondFace.Tests
                     yield return null;
                     for (var k = 0; k < people.Count && k < views.Count; k++) Grips(people[k], views[k], per != null ? per(k) : state);
                 }
-                stop();
+                stop(); LandSays(null);   // TEMP feet trace
             }
             // the set a person's state is measured under: the gate of the state the table plays for them
             string SetOf(int k, string state, string otherwise) => CombatMotion.State(state)?.Gate ?? otherwise;
@@ -1453,7 +1494,7 @@ namespace SecondFace.Tests
                 cam.enabled = false;
             }
 
-            foreach (var (item, arms) in new[] { ("w_carbine556", "rifle"), ("w_pistol9", "pistol"), ("w_machete", "melee"), ((string)null, "unarmed"), ("w_sledge", "club2") })
+            foreach (var (item, arms) in Landings ? new[] { ("w_carbine556", "rifle"), ((string)null, "unarmed") } : new[] { ("w_carbine556", "rifle"), ("w_pistol9", "pistol"), ("w_machete", "melee"), ((string)null, "unarmed"), ("w_sledge", "club2") })   // TEMP feet trace
             {
                 views.Clear();
                 foreach (var s in people) views.Add(CombatViews.ForBody(GateUnit(s.Id, item), s.Go.transform, runner, fx, set, Female(s.Id), theirs: false));

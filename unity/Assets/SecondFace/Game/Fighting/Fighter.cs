@@ -206,6 +206,20 @@ namespace SecondFace.Game.Fighting
             public bool Hurry, Carry, HaveBall, HeelFirst, Leave, HaveTo; public Vector3 CarryTo, BallOff, To; public float CarryT0, CarryT1;
             public Vector3 BallAt, Loose; public bool HaveAt, Locked, Down, Freed; public float DownFrom, FreedFor, Clear; }   // (K1; R3; P1b': Leave, this frame's prediction, for traces; item 4: To)
         private Foot _fl, _fr;
+        // TEMP (trace, crouch:rifle F4): a test sets FeetLog; nothing else reads or writes it, and nothing here changes the feet
+        public static System.Text.StringBuilder FeetLog;
+        private static string Tn(float v) => v.ToString("0.#####", System.Globalization.CultureInfo.InvariantCulture);
+        private static string Tv(Vector3 v) => Tn(v.x) + " " + Tn(v.y) + " " + Tn(v.z);
+        private void TraceFoot(string at, in Foot f, char side, string more)
+        {
+            var u = f.Carry ? Mathf.InverseLerp(f.CarryT0, f.CarryT1, Now) : f.Stepping ? Mathf.Clamp01(f.T) : -1f;
+            var info = _full >= 0 ? _a.GetCurrentAnimatorStateInfo(_full) : default; var fade = _full >= 0 && _a.IsInTransition(_full) ? _a.GetAnimatorTransitionInfo(_full).normalizedTime : -1f;
+            FeetLog.Append(name).Append(',').Append(Time.frameCount).Append(',').Append(side).Append(',').Append(at).Append(',').Append(Tn(Now)).Append(',').Append(Tn(Rate)).Append(',')
+                .Append(info.shortNameHash).Append(',').Append(Tn(info.normalizedTime)).Append(',').Append(Tn(fade)).Append(',')
+                .Append(f.Pinned ? 1 : 0).Append(f.Stepping ? 1 : 0).Append(f.Carry ? 1 : 0).Append(f.Down ? 1 : 0).Append(f.HeelFirst ? 1 : 0).Append(f.Locked ? 1 : 0).Append(f.HaveAt ? 1 : 0).Append(f.HaveTo ? 1 : 0).Append(f.Hurry ? 1 : 0).Append(f.Freed ? 1 : 0).Append(',')
+                .Append(Tn(u)).Append(',').Append(Tn(u < 0f ? -1f : Travel(u))).Append(',').Append(Tn(f.CarryT0)).Append(',').Append(Tn(f.CarryT1)).Append(',').Append(Tn(f.W)).Append(',').Append(Tn(f.LiftH)).Append(',').Append(Tn(f.LiftB)).Append(',')
+                .Append(Tv(f.From)).Append(',').Append(Tv(f.Pin)).Append(',').Append(Tv(f.Carry ? f.CarryTo : f.To)).Append(',').Append(Tv(f.BallAt)).Append(',').Append(more).Append('\n');
+        }
         private bool _turning;
         // each foot's sole in its bone's frame (the heel's and the ball's contact, from the bind with the feet flat; the body's
         // own mesh soles where BodySkin has them), and how far the hips are moved to put the soles on the ground
@@ -1489,6 +1503,7 @@ namespace SecondFace.Game.Fighting
             var soonL = !liftL && RecordDown(true, ahead) == false; var soonR = !liftR && RecordDown(false, ahead) == false;
             var drawn = _drawnAt == Time.frameCount - 1 && !_drawnAgain;
             // (H2 (b), ruled 2026-12-19) each held foot's place at the height Place sets it (its sole on its ground where the clip has it down)
+            var logged = FeetLog != null;
             var pastL = Past(_fl, _upL, _loL, _footL, _heelL, _ballL, _footL.position.y - eL * (liftL ? 0f : Mathf.Clamp01((0.04f - eL) / 0.02f)));
             var pastR = Past(_fr, _upR, _loR, _footR, _heelR, _ballR, _footR.position.y - eR * (liftR ? 0f : Mathf.Clamp01((0.04f - eR) / 0.02f)));
             // (item 4, ruled 2026-12-19 on p72d6w) a step begun in the full layer's crossfade into a state that pins goes to that state's plant at
@@ -1496,6 +1511,7 @@ namespace SecondFace.Game.Fighting
             var fadeTo = FadePlants(out var fadeToL, out var fadeToR, out var fadeLeft);
             var wantL = Place(ref _fl, ref _fr, _footL.position, eL, dt, pin, k, liftL, liftR, _loadedL, waitL, soonL, BallOff(_footL, _ballL), drawn, _drawnAnkL, pastL, leaveL, fadeTo, fadeToL, fadeLeft, liftL ? UntilDown(true) : 0f);
             var wantR = Place(ref _fr, ref _fl, _footR.position, eR, dt, pin, k, liftR, liftL, !_loadedL, waitR, soonR, BallOff(_footR, _ballR), drawn, _drawnAnkR, pastR, leaveR, fadeTo, fadeToR, fadeLeft, liftR ? UntilDown(false) : 0f);
+            if (logged) { TraceFoot("place", _fl, 'L', $"lift {(liftL ? 1 : 0)} over {Tn(eL)} clip {Tv(_footL.position)} yaw {Tn(_footL.eulerAngles.y)} want {Tv(wantL)}"); TraceFoot("place", _fr, 'R', $"lift {(liftR ? 1 : 0)} over {Tn(eR)} clip {Tv(_footR.position)} yaw {Tn(_footR.eulerAngles.y)} want {Tv(wantR)}"); }
             // (K1 b (2); item 1, 2026-12-04) the crossfade's carry is decided once both feet are held, after this frame's pins are set: decided
             // before them, a crossfade from a state that does not pin (a blow into its idle) found no pin, carried nothing and never looked again
             if (pin) Carries(k);
@@ -1504,7 +1520,9 @@ namespace SecondFace.Game.Fighting
             // (the take-pitch rule, ruled 2026-12-19) each pinned foot at the take's own pitch of it, then a stepped or carried foot's shape
             Level(ref _fl, pitchL, _footL, _toeL, _tipL, _haveTipL, _upL, _loL, _heelL, _ballL, gL, dt, ref wantL, ref rotL, ref toeL);
             Level(ref _fr, pitchR, _footR, _toeR, _tipR, _haveTipR, _upR, _loR, _heelR, _ballR, gR, dt, ref wantR, ref rotR, ref toeR);
+            var hadL = _fl.Locked; var hadR = _fr.Locked; var asL = wantL; var asR = wantR;
             Hold(ref _fl, _footL, _ballL, drawn, _drawnBallL, ref wantL, rotL); Hold(ref _fr, _footR, _ballR, drawn, _drawnBallR, ref wantR, rotR);
+            if (logged) { TraceFoot("hold", _fl, 'L', $"was {(hadL ? 1 : 0)} moved {Tv(wantL - asL)}"); TraceFoot("hold", _fr, 'R', $"was {(hadR ? 1 : 0)} moved {Tv(wantR - asR)}"); }
             Shape(_fl, _footL, _heelL, _ballL, ref wantL, ref rotL); Shape(_fr, _footR, _heelR, _ballR, ref wantR, ref rotR);
             // (item 1) a held foot is solved whole while the stance comes in or holds, whatever the layer's fade (the standing foot plant let it
             // go on the stance's first frame: at the layer's weight it followed the base layer's feet, 8-16 cm in one frame going into a pistol's
@@ -1525,6 +1543,11 @@ namespace SecondFace.Game.Fighting
             if (_toeL != null && (_fl.LiftH > _fl.LiftB || rollL)) _toeL.rotation = toeL;
             if (_toeR != null && (_fr.LiftH > _fr.LiftB || rollR)) _toeR.rotation = toeR;
             SoleOver = new Vector2(SoleLow(_footL, _heelL, _ballL) - gL, SoleLow(_footR, _heelR, _ballR) - gR);
+            if (logged)
+            {
+                Vector3 hl = _footL.TransformPoint(_heelL), bl = _footL.TransformPoint(_ballL), hr = _footR.TransformPoint(_heelR), br = _footR.TransformPoint(_ballR);
+                TraceFoot("drawn", _fl, 'L', $"heel {Tv(hl)} {Tn(hl.y - gL)} ball {Tv(bl)} {Tn(bl.y - gL)} yaw {Tn(_footL.eulerAngles.y)}"); TraceFoot("drawn", _fr, 'R', $"heel {Tv(hr)} {Tn(hr.y - gR)} ball {Tv(br)} {Tn(br.y - gR)} yaw {Tn(_footR.eulerAngles.y)}");
+            }
             Planted = new Vector2(_fl.Pinned && !_fl.Stepping ? 1f : 0f, _fr.Pinned && !_fr.Stepping ? 1f : 0f);
         }
 
@@ -2164,6 +2187,7 @@ namespace SecondFace.Game.Fighting
             if (Set.HipsOf(s.ClipFor(Female), _skel, tEnd, out var hl, out var hr)) { rL = Reach(_fl, hl, pl, _upL, _loL, _footL); rR = Reach(_fr, hr, pr, _upR, _loR, _footR); }
             var leftFirst = rL > 1f || rR > 1f ? rL >= rR : dL >= dR;
             var liftL = dL > hold && leftFirst; var liftR = dR > hold && !liftL;
+            if (FeetLog != null) { var how = $"into {name} left {Tn(left)} tEnd {Tn(tEnd)} far {Tn(dL)} {Tn(dR)} reach {Tn(rL)} {Tn(rR)} hold {Tn(hold)} lift {(liftL ? 'L' : liftR ? 'R' : '-')} plant {Tv(toL)} {Tv(toR)}"; TraceFoot("carries", _fl, 'L', how); TraceFoot("carries", _fr, 'R', how); }
             if (liftL) Carry(ref _fl, toL, Now + Mathf.Max(left, StepTime), BallOff(_footL, _ballL));
             if (liftR) Carry(ref _fr, toR, Now + Mathf.Max(left, StepTime), BallOff(_footR, _ballR));
         }
