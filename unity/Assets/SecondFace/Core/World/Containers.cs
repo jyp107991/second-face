@@ -149,7 +149,7 @@ namespace SecondFace.Core.World
         }
 
         /// <summary>A place nobody keeps: no town's, or a town's that nobody lives in.</summary>
-        private static bool Wild(string place) => Registry.Maps.TryGetValue(place, out var m) && (m.Settlement == null || m.Npcs == null || m.Npcs.Count == 0);
+        public static bool Wild(string place) => Registry.Maps.TryGetValue(place, out var m) && (m.Settlement == null || m.Npcs == null || m.Npcs.Count == 0);
 
         /// <summary>What others leave in a ruin, for one who knows where to look (<c>more_loot</c>): some scrap, and most times a few
         /// rounds of the common kinds or the powder to load them with.</summary>

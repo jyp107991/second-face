@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using SecondFace.Core.Stats;
 
 namespace SecondFace.Core.World
@@ -84,6 +86,10 @@ namespace SecondFace.Core.World
             if (gain <= 0) return Math.Max(0, awareness - Decay * dt);
             return Math.Min(Max, awareness + gain * dt);
         }
+
+        /// <summary>Whether the enemies near fall on the player now, by what each has made of them: at once on one who comes upright; past
+        /// one in a sneak only when somebody has noticed (then all of them, whoever had not caught unaware).</summary>
+        public static bool Fallen(bool sneaking, IEnumerable<double> awareness) => !sneaking || awareness.Any(a => a >= Noticed);
 
         private static double Clamp01(double v) => v < 0 ? 0 : v > 1 ? 1 : v;
     }

@@ -1,3 +1,4 @@
+using System;
 using NUnit.Framework;
 using SecondFace.Core.Save;
 using SecondFace.Core.World;
@@ -28,6 +29,30 @@ namespace SecondFace.Tests
 
         [Test]
         public void WithoutVulkanTheLeastIsAsked() => Assert.That(Quality.Pick("Adreno (TM) 750", 11000, false), Is.EqualTo(Grade.Low));
+
+        /// <summary>The shadows' reach against the rays through the screen's corners, worked out one by one: every corner of a flat ground has
+        /// its shadows whole, and little is spent beyond.</summary>
+        [Test]
+        public void TheShadowsReachTheScreensCorners()
+        {
+            double Tan(double d) => Math.Tan(d * Math.PI / 180); double Sin(double d) => Math.Sin(d * Math.PI / 180); double Cos(double d) => Math.Cos(d * Math.PI / 180);
+            foreach (var pitch in new[] { 35.0, 42, 50, 62 })
+                foreach (var far in new[] { 8.0, 14, 20, 26 })
+                {
+                    var height = far * Sin(pitch); double most = 0;
+                    foreach (var (sx, sy) in new[] { (-1, 1), (1, 1), (1, -1), (-1, -1) })
+                    {
+                        // the ray through the corner: forward, up and right of the camera
+                        double up = sy * Tan(14), right = sx * Tan(14) * 20 / 9;
+                        var down = Sin(pitch) - up * Cos(pitch);
+                        most = Math.Max(most, height / down * Math.Sqrt(1 + up * up + right * right));
+                    }
+                    var reach = Quality.Reach(far, pitch, 28, 1000f);
+                    Assert.That(reach * 0.9, Is.GreaterThan(most), $"{pitch} degrees, {far} m"); Assert.That(reach, Is.LessThan(most * 1.25), $"{pitch} degrees, {far} m");
+                }
+            Assert.That(Quality.Reach(20, 50, 28, 30f), Is.EqualTo(30f), "the grade's at the most");
+            Assert.That(Quality.Reach(20, 15, 28, 70f), Is.EqualTo(70f), "a camera that looks out over the land");
+        }
 
         [Test]
         public void ThePlayersChoiceStandsOverThePhones()

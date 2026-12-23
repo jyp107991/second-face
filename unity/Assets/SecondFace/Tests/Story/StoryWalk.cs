@@ -238,7 +238,7 @@ namespace SecondFace.Tests
                         if ((string)data?["location"] is string to && Registry.Maps.ContainsKey(to) && to != Here.Map(G)) { After(() => Arrive(PlaceOf(to), to)); if (!Following) Look(false); }
                         break;
                     case "dialogue": case "reverie": if ((string)data?["tree"] is string tree) After(() => Talk(tree)); break;
-                    case "talk": if ((string)data?["npc"] is string who && Registry.Npcs.TryGetValue(who, out var d) && d.Dialogue != null && !Dead(who)) After(() => Talk(d.Dialogue, who)); break;
+                    case "talk": if ((string)data?["npc"] is string who && Comes(who) is { } word) After(() => Talk(word, who)); break;
                     case "combat": Turned(); break;
                     case "dust": Dust(data); break;
                     case "fight": Fought(PitTerms.From(data)); break;
@@ -249,6 +249,15 @@ namespace SecondFace.Tests
                 }
             }
             Q.Update();
+        }
+
+        /// <summary>What somebody who comes to talk has to say (null: nobody comes): a person, or whoever has the post of that name here, as the
+        /// game looks for them (Walkabout.Comes).</summary>
+        private string Comes(string who)
+        {
+            if (Registry.Npcs.TryGetValue(who, out var d)) return Dead(who) ? null : d.Dialogue;
+            var post = Registry.Maps[Here.Map(G)].Npcs?.Find(p => p.Id == who);
+            return post != null && Registry.Npcs.TryGetValue(post.Def, out d) && Stands(post) ? post.Dialogue ?? d.Dialogue : null;
         }
 
         /// <summary>A game of Dust, won half the time.</summary>
@@ -296,7 +305,7 @@ namespace SecondFace.Tests
                 if (Finished || Here.Map(G) != map.Id) return;
                 if (p != null)
                 {
-                    if (!Stands(p)) continue;
+                    if (!Stands(p) || !Awake(p)) continue;
                     _last = p.Def; _post = p.Id;
                 }
                 TalkOut(tree, p != null ? p.Id ?? p.Def : thing, p != null ? Beat.Talk : Beat.Look);
@@ -309,8 +318,9 @@ namespace SecondFace.Tests
         private string _last, _post;
         /// <summary>Conversations that took one somewhere else.</summary>
         private readonly HashSet<string> _away = new();
-        /// <summary>There to be talked to: alive, in their place as the story has it, and neither asleep nor away at this hour.</summary>
-        private bool Stands(NpcPlacement p) => !(Dead(p.Id ?? p.Def) || Dead(p.Def) || !Logic.Test(p.If, G) || G.World.Party.Contains(p.Def) || Routine.Hidden(Routine.Now(p, Registry.Npcs[p.Def], G.Minutes / 60.0)));
+        public bool Stands(NpcPlacement p) => !(Dead(p.Id ?? p.Def) || Dead(p.Def) || !Logic.Test(p.If, G) || G.World.Party.Contains(p.Def));
+        /// <summary>Up and about at this hour: whoever is asleep or away is out of sight, and is not there to be talked to.</summary>
+        private bool Awake(NpcPlacement p) => !Routine.Hidden(Routine.Now(p, Registry.Npcs[p.Def], G.Minutes / 60.0));
         private bool Dead(string id) => G.Npcs.TryGetValue(id, out var s) && s.Dead == true;
 
         /// <summary>Talks to someone until they have nothing new to say (a few goes at most in a visit).</summary>

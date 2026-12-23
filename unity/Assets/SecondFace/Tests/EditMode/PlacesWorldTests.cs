@@ -151,6 +151,34 @@ namespace SecondFace.Tests
             Assert.That(PlaceCells.MapAt("skirts", "hs_skirts", 0, -24, 240, Map), Is.EqualTo("hs_six"));
         }
 
+        /// <summary>Between two places side by side whoever stands on the one's ground is in that one, however near the line (the first of
+        /// the two in the list was taken within four metres of it), and somebody just outside is in the nearest.</summary>
+        [Test]
+        public void WhoeverStandsByTheLineIsInThePlaceTheyStandIn()
+        {
+            var lines = 0;
+            foreach (var a in _layout.Places.Values)
+            {
+                float x = a.Centre[0], z = a.Centre[1], hx = a.Size[0] / 2, hz = a.Size[1] / 2;
+                Assert.That(_layout.PlaceAt(x, z)?.Id, Is.EqualTo(a.Id));
+                foreach (var (dx, dz) in new[] { (1, 0), (-1, 0), (0, 1), (0, -1) })
+                    for (var along = -0.9f; along <= 0.9f; along += 0.1f)
+                    {
+                        (float X, float Z) At(float off) => (x + (dx != 0 ? dx * (hx + off) : along * hx), z + (dz != 0 ? dz * (hz + off) : along * hz));
+                        var (ix, iz) = At(-1f); var (ox, oz) = At(1f);
+                        Assert.That(_layout.PlaceAt(ix, iz, 4f)?.Id, Is.EqualTo(a.Id), "a step inside");
+                        var other = _layout.Places.Values.FirstOrDefault(p => p != a && p.Contains(ox, oz));
+                        if (other != null) lines++;
+                        var there = _layout.PlaceAt(ox, oz, 4f);
+                        if (other != null) Assert.That(there?.Id, Is.EqualTo(other.Id), "a step over the line");
+                        else Assert.That(there != null && there.Contains(ox, oz, 1.01f), Is.True, "a step outside, by the nearest");
+                    }
+            }
+            Assert.That(lines, Is.GreaterThan(20), "places side by side");
+            var (ax, az) = (_layout.Places.Values.Max(p => p.Centre[0] + p.Size[0] / 2) + 5f, 0f);
+            Assert.That(_layout.PlaceAt(ax, az, 4f), Is.Null, "in the open country it is nobody's");
+        }
+
         /// <summary>The floors: every tile of a room lies on its own room's floor and on no other's (two in one plane flicker).</summary>
         [Test]
         public void EveryRoomStandsOnItsOwnFloor()

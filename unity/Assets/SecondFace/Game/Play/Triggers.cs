@@ -57,6 +57,7 @@ namespace SecondFace.Game.Play
                     if (once) g.Flags[flag] = true;
                     Fired?.Invoke(m.Map, m.Id);
                     Walkabout.Fire(def);
+                    if (Walkabout.Busy) return;   // (it brought something: another one here waits for its end, as for any conversation's)
                 }
             }
         }

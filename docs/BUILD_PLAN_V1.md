@@ -2589,6 +2589,10 @@ widest zoom, inside the saloon (opened), the town's edge over the scrub; each vi
   a quality level whose `excludedTargetPlatforms` names the platform (phones without Vulkan got the Vulkan tier and no world), every
   kind of haze no scene uses (`m_FogStripping`), every shader feature only code switches on. What code turns on at run time is named
   by an asset or a setting that ships (`RenderTierTests.ThePhonesBuildCarriesBothTiersAndTheHaze`, `BiomeLayerSet.Passes`).
+- **Two shadow maps are worse than one under an overhead camera** (2026-12-22): each is half as fine, and the first is spent on the air
+  between the camera and the ground. A caster is drawn in from its skin by the normal bias times a dot of the map times the soft
+  edge (2.5): at 70 m that was 7 cm near and 23 cm beyond 21 m, so arms, legs and rails threw no shadow. Now one map over what the
+  camera sees (`SunReach`, Core `Quality.Reach`), biases 0.5 and 0.3 (the pipeline's own slope bias keeps slopes clean).
 - **A bundle carries a copy of every shader its entries use, the pipeline's own included** (2026-12-22): with each library surface a
   bundle of its own the lit shader lay in memory some hundreds of times (620 shaders, 723 MB on the phone), and was compiled anew
   for each. `SharedContent` makes every texture, model and shader that the world's bundles use an entry of a shared one.

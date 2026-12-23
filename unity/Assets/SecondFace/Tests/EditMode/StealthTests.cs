@@ -61,5 +61,29 @@ namespace SecondFace.Tests
             Assert.That(half, Is.LessThan(full), "the edge of the eye sees slower");
             Assert.That(Watch(20, 30, 10, true, 0, 0, 1.0), Is.LessThan(Stealth.Suspicious), "out of sight it fades");
         }
+
+        /// <summary>A camp's watch at night can be crept past, not walked past; by day it cannot be crept past either. (An enemy within a
+        /// fight's reach began one whatever they had made of the player.)</summary>
+        [Test]
+        public void AWatchIsCreptPastAtNight()
+        {
+            // past the front of somebody on their feet, from fifteen metres one side of them to fifteen the other
+            bool Fight(double key, double ambient, double off, bool sneaking)
+            {
+                double a = 0; var speed = sneaking ? Stealth.SneakSpeed : 1.4;
+                var shows = Stealth.Exposure(Stealth.Light(key, false, ambient, 0), sneaking, 20, speed); var heard = Stealth.Noise(speed, sneaking, 20);
+                for (var x = -15.0; x <= 15; x += speed * 0.2)
+                {
+                    a = Stealth.Step(a, 0.2, System.Math.Sqrt(x * x + off * off), System.Math.Abs(System.Math.Atan2(x, off)) * 180 / System.Math.PI, true, shows, 4, heard);
+                    if (Stealth.Fallen(sneaking, new[] { 0, a })) return true;
+                }
+                return false;
+            }
+            Assert.That(Fight(Night, NightAmbient, 7, true), Is.False, "in a sneak at night, seven metres off");
+            Assert.That(Fight(Night, NightAmbient, 2, true), Is.True, "right under their nose");
+            Assert.That(Fight(Night, NightAmbient, 7, false), Is.True, "upright");
+            Assert.That(Fight(Noon, NoonAmbient, 7, true), Is.True, "in a sneak by day");
+            Assert.That(Stealth.Fallen(true, new double[0]), Is.False); Assert.That(Stealth.Fallen(true, new[] { 0.9, 0.2 }), Is.False, "wary is not seen");
+        }
     }
 }

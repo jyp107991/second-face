@@ -247,8 +247,9 @@ A3_NPCS = [
      'if': {'all': [COLUMN_CAMP, LOWE_DEAD, {'not': {'dead': 'npc_md_12'}}]}},
     {'def': 'npc_a3_g3', 'x': 19, 'y': 4, 'facing': 1, 'schedule': sched((6, 22, 'ward_camp', 'work'), (22, 6, 'camp_tent_b', 'sleep')), 'if': COLUMN_CAMP},
     {'def': 'npc_a3_g4', 'x': 31, 'y': 5, 'facing': 3, 'schedule': sched((6, 22, 'ward_stand', 'work'), (22, 6, 'camp_tent_b', 'sleep')), 'if': COLUMN_CAMP},
-    {'def': 'npc_a3_g5', 'x': 24, 'y': 9, 'facing': 2, 'schedule': sched((6, 22, 'ward_road', 'patrol'), (22, 6, 'camp_tent_c', 'sleep')), 'if': COLUMN_CAMP},
-    {'def': 'npc_a3_g6', 'x': 34, 'y': 40, 'facing': 0, 'schedule': sched((6, 22, 'ward_apron', 'work'), (22, 6, 'camp_tent_a', 'sleep')), 'if': COLUMN_CAMP},
+    # (two keep the watch at night: one on the road in, one at the door)
+    {'def': 'npc_a3_g5', 'x': 24, 'y': 9, 'facing': 2, 'schedule': sched((14, 6, 'ward_road', 'patrol'), (6, 14, 'camp_tent_c', 'sleep')), 'if': COLUMN_CAMP},
+    {'def': 'npc_a3_g6', 'x': 34, 'y': 40, 'facing': 0, 'schedule': sched((14, 6, 'ward_apron', 'work'), (6, 14, 'camp_tent_a', 'sleep')), 'if': COLUMN_CAMP},
     # the guild's party when the guild is in play: Hale if he lives, the handlers when it brought hounds (the hounds are the
     # runtime's stand-ins until a live hound exists)
     {'def': 'npc_kn_out_lead', 'id': 'npc_kn_out_lead_a3', 'x': 42, 'y': 2, 'facing': 2, 'dialogue': 'd_a3_hale', 'schedule': [], 'if': {'all': [A3, GUILD_IN, HALE_HERE, {'not': HALE_ANSWERED}, {'not': {'all': [SOLD_WALKED, {'not': {'flag': 'a3_hale'}}]}}]}},

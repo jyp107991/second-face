@@ -74,6 +74,8 @@ namespace SecondFace.Game.Play
         public LootScreen Loot { get; private set; }
         /// <summary>Things on the ground: the bundles in the world (P6.1).</summary>
         public GroundPiles Piles { get; private set; }
+        /// <summary>Those who fell in the fights here, lying where they fell.</summary>
+        public LyingDead Dead { get; private set; }
         /// <summary>The game being played (<see cref="Begin"/>; a new game at Shale until one is begun): the conversations,
         /// the notebook, the pack and the saves run on it.</summary>
         public GameState Game { get; private set; } = States.NewGame(StartAt, 0, 0);
@@ -112,11 +114,15 @@ namespace SecondFace.Game.Play
         public void Say(string line) => Said?.Invoke(line);
         /// <summary>The player lost a fight.</summary>
         public event System.Action Defeated;
-        /// <summary>A conversation, a trade, a table (Dust, the surgeon's), a fight or a move to another place is under way:
-        /// the world's own events wait.</summary>
+        /// <summary>A conversation, a trade, a table (Dust, the surgeon's), a fight or a move to another place is under way, or asked for and
+        /// about to be: the world's own events wait.</summary>
         public bool Busy => (Conversation != null && Conversation.IsOpen) || (Trade != null && Trade.IsOpen) || (Table != null && Table.IsOpen)
-                            || (Combat != null && Combat.Active) || _responding > 0 || (Begun && !Placed) || Telling;
+                            || (Combat != null && Combat.Active) || _responding > 0 || _coming > 0 || (Begun && !Placed) || Telling;
         private int _responding;
+        /// <summary>What a word or a trigger asked for (a tree, a move, a table) and comes in the next frame. (Between the two nothing was open:
+        /// a trigger that waited on the same word fired just then, closed the page that had this moment opened and began it again, with its
+        /// first page counted as read; a way out underfoot could be taken by one who was to be somewhere else.)</summary>
+        private int _coming;
         /// <summary>The closing pages' pictures (null until the first is asked for).</summary>
         public ClosingPages Closing { get; private set; }
         /// <summary>The story's closing pages are being read: the walk is laid by, and the clock and the game's own moment with it.</summary>
@@ -284,6 +290,7 @@ namespace SecondFace.Game.Play
             if (Pad != null) Pad.Walker = null;
             if (Rig != null) Rig.Leader = null;
             if (Piles != null) Piles.Clear();
+            if (Dead != null) Dead.Clear();
         }
 
         private bool _raised;
@@ -403,6 +410,8 @@ namespace SecondFace.Game.Play
             }
             Piles.Clear();
             Piles.Sync(Game);
+            if (Dead == null) { Dead = gameObject.AddComponent<LyingDead>(); Dead.Walkabout = this; }
+            Dead.Clear();
             // a move's map is visited (as the web game's map entry had it): a room not stamped as a place of its own, or
             // under one, is not marked by walking in (Visit)
             if (_arriving != null && Discoveries.Visit(Game, Quests, _arriving.Map.Id)) Quests.Update();
@@ -1185,7 +1194,8 @@ namespace SecondFace.Game.Play
         private IEnumerator TreeAfter(string tree, System.Func<DialoguePanel> open)
         {
             var era = _era;
-            yield return null;
+            _coming++;
+            try { yield return null; } finally { _coming--; }
             if (era != _era) yield break;
             if (Conversation != null && Conversation.IsOpen) Conversation.Close();
             var fought = false;
@@ -1200,7 +1210,8 @@ namespace SecondFace.Game.Play
         private IEnumerator AfterTalk(System.Action then)
         {
             var era = _era;
-            yield return null;
+            _coming++;
+            try { yield return null; } finally { _coming--; }
             if (era != _era) yield break;
             if (Conversation != null && Conversation.IsOpen) Conversation.Close();
             then();
@@ -1265,7 +1276,7 @@ namespace SecondFace.Game.Play
         {
             var ui = UIService.Instance;
             // someone else's (P6.3): whose it is, who is watching as it opens; what is taken from it is a theft, seen or not
-            var model = new LootModel { Name = o.Name, Container = o.Inv, Pc = Game.Pc };
+            var model = new LootModel { Name = o.Name, Container = o.Inv, Pc = Game.Pc, Done = Took(Game) };
             var owner = Owners.Now(Game, map, thing.Id, OwnersOf(map));
             if (owner != null)
             {
@@ -1284,6 +1295,16 @@ namespace SecondFace.Game.Play
             Loot = ui.Open(new LootScreen(model));
             return Loot;
         }
+
+        /// <summary>What was taken may be what a quest was waiting for: the quests and the people brought up to date as the screen closes
+        /// (they stood still till the next word with somebody). Not when it closed because the game it was open in was left.</summary>
+        private System.Action Took(GameState g) => () =>
+        {
+            if (Game != g) return;
+            Quests.Update();
+            if (Party != null) Party.Sync();
+            if (People != null) People.Refresh();
+        };
 
         private readonly System.Collections.Generic.Dictionary<string, System.Collections.Generic.Dictionary<string, string>> _owners = new();
 
@@ -1310,7 +1331,7 @@ namespace SecondFace.Game.Play
             Loot = ui.Open(new LootScreen(new LootModel
             {
                 Name = Strings.Get("ground.title"), Container = inv, Pc = Game.Pc,
-                Done = () => { if (Piles != null) Piles.Sync(Game); },
+                Done = () => { if (Piles != null) Piles.Sync(Game); Took(Game)(); },
             }));
             return Loot;
         }
@@ -1416,8 +1437,16 @@ namespace SecondFace.Game.Play
             var ui = UIService.Instance;
             Registry.Dialogues.Ahead(TreeOf(it));   // (what they may say is read while the hand chooses and the walker comes over)
             if (ui == null) { it.Choose(it.Verbs.FirstOrDefault()); return; }
-            var verbs = it.Verbs.Select(v => new RadialVerb(v, !it.Closed.Contains(v))).ToList();
-            ui.Open(new RadialMenu(ui.ToPanel(screen), it.Title, verbs, it.Choose));
+            ui.Open(new RadialMenu(ui.ToPanel(screen), it.Title, Verbs(it), v => { if (v == "attack") Combat.Begin(); else it.Choose(v); }));
+        }
+
+        /// <summary>What the radial offers over someone (or something): an enemy who has not noticed the player's sneak is looked at or
+        /// fallen upon, not talked to.</summary>
+        public List<RadialVerb> Verbs(Interactable it)
+        {
+            var verbs = it.Verbs.Select(v => new RadialVerb(v, !it.Closed.Contains(v)));
+            if (Combat == null || !Combat.Unaware(it.GetComponent<Townsperson>())) return verbs.ToList();
+            return verbs.Where(v => v.Id is not ("talk" or "trade")).Prepend(new RadialVerb("attack")).ToList();
         }
 
         /// <summary>The townsfolk answer a verb: talk brings the walker over and the person turns and talks; look has
@@ -1785,16 +1814,13 @@ namespace SecondFace.Game.Play
                 _ruin = null;
             }
             var cell = Cell(at);
-            foreach (var p in layout.Places.Values)
-            {
-                if (p.Centre == null || p.Size == null || !(cell != null ? cell.Place == p.Id : p.Contains(at.x, at.z, 4f))) continue;
-                if (Core.Quest.Ruins.Site(p.Id) != null) _ruin = p.Id;
-                var changed = Core.World.Here.Enter(Game, p.Id, cell?.Map);
-                if (!Game.World.KnownLocations.Contains(p.Id)) { Game.World.KnownLocations.Add(p.Id); changed = true; }
-                changed |= cell != null ? Discoveries.Visit(Game, Quests, cell.Map) : Discoveries.Visit(Game, Quests, p.Map, p.Id);
-                if (changed) { Quests.Update(); Party?.Sync(); People?.Refresh(); }
-                return;
-            }
+            var p = cell != null ? layout.Places.TryGetValue(cell.Place, out var holds) ? holds : null : layout.PlaceAt(at.x, at.z, 4f);
+            if (p == null) return;
+            if (Core.Quest.Ruins.Site(p.Id) != null) _ruin = p.Id;
+            var changed = Core.World.Here.Enter(Game, p.Id, cell?.Map);
+            if (!Game.World.KnownLocations.Contains(p.Id)) { Game.World.KnownLocations.Add(p.Id); changed = true; }
+            changed |= cell != null ? Discoveries.Visit(Game, Quests, cell.Map) : Discoveries.Visit(Game, Quests, p.Map, p.Id);
+            if (changed) { Quests.Update(); Party?.Sync(); People?.Refresh(); }
         }
 
         /// <summary>Hands the camera to someone else (the measuring tour) or takes it back.</summary>

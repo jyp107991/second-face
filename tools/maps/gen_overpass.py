@@ -21,6 +21,11 @@ def ts(obj):
     return s
 
 
+def watch(post, does, way, bed):
+    """The night's watch: up from the afternoon to the morning (their day's post, then a way in), asleep between."""
+    return [{'from': 14, 'to': 22, 'spot': post, 'activity': does}, {'from': 22, 'to': 6, 'spot': way, 'activity': 'patrol'}, {'from': 6, 'to': 14, 'spot': bed, 'activity': 'sleep'}]
+
+
 g = [['.'] * W for _ in range(H)]
 
 
@@ -143,7 +148,7 @@ overpass = {
     'spots': {
         'hall': {'x': 25, 'y': 20}, 'hall_door': {'x': 25, 'y': 24}, 'hall_cot': {'x': 22, 'y': 18},
         'vasha': {'x': 33, 'y': 20}, 'vasha_fire': {'x': 37, 'y': 21},
-        'lookout': {'x': 29, 'y': 34}, 'lookout_b': {'x': 13, 'y': 11}, 'gate': {'x': 29, 'y': 36},
+        'lookout': {'x': 29, 'y': 34}, 'lookout_b': {'x': 13, 'y': 11}, 'gate': {'x': 29, 'y': 36}, 'track': {'x': 54, 'y': 22},
         'pens': {'x': 11, 'y': 26}, 'pens_b': {'x': 21, 'y': 27}, 'bench': {'x': 43, 'y': 19}, 'tank': {'x': 49, 'y': 26},
         'fire_a': {'x': 26, 'y': 28}, 'fire_b': {'x': 13, 'y': 21}, 'fire_c': {'x': 35, 'y': 6}, 'tent_a': {'x': 11, 'y': 6}, 'tent_b': {'x': 23, 'y': 6}, 'tent_c': {'x': 41, 'y': 6},
         'cage': {'x': 34, 'y': 25},
@@ -161,10 +166,12 @@ overpass = {
         {'def': 'npc_rd_06', 'x': 29, 'y': 36, 'facing': 2},
         {'def': 'npc_rd_07', 'x': 43, 'y': 19, 'facing': 2},
         {'def': 'npc_sh_07', 'x': 34, 'y': 25, 'facing': 2, 'if': {'not': {'flag': 'teo_freed'}}},
-        {'def': 'npc_rd_g1', 'x': 49, 'y': 26, 'facing': 3}, {'def': 'npc_rd_g2', 'x': 26, 'y': 28, 'facing': 0, 'if': {'not': RAID_ON}}, {'def': 'npc_rd_g3', 'x': 13, 'y': 21, 'facing': 1},
+        {'def': 'npc_rd_g1', 'x': 49, 'y': 26, 'facing': 3}, {'def': 'npc_rd_g2', 'x': 26, 'y': 28, 'facing': 0, 'if': {'not': RAID_ON}},
+        # two keep the watch at night, one at each way in (a camp of enemies is never all asleep)
+        {'def': 'npc_rd_g3', 'x': 13, 'y': 21, 'facing': 1, 'schedule': watch('fire_b', 'idle', 'track', 'tent_b')},
         # Act 3: a Dog with a wedding coat to let out (side quest q_a3_table), until she has gone up the Line
         {'def': 'npc_sq_26', 'x': 21, 'y': 27, 'facing': 1, 'if': {'all': [{'flag': 'a3_open'}, {'not': {'dead': 'npc_rd_05'}}, {'not': {'flag': 'a3_table', 'eq': 'away'}}]}},
-        {'def': 'npc_rd_g4', 'x': 35, 'y': 6, 'facing': 2, 'if': {'not': RAID_ON}}, {'def': 'npc_rd_g5', 'x': 13, 'y': 11, 'facing': 2}, {'def': 'npc_rd_g6', 'x': 23, 'y': 6, 'facing': 2, 'if': {'not': RAID_ON}},
+        {'def': 'npc_rd_g4', 'x': 35, 'y': 6, 'facing': 2, 'if': {'not': RAID_ON}}, {'def': 'npc_rd_g5', 'x': 13, 'y': 11, 'facing': 2, 'schedule': watch('lookout_b', 'patrol', 'gate', 'tent_a')}, {'def': 'npc_rd_g6', 'x': 23, 'y': 6, 'facing': 2, 'if': {'not': RAID_ON}},
     ],
     'triggers': [
         {'id': 'gate', 'x': 26, 'y': 36, 'w': 7, 'h': 2, 'if': {'not': {'flag': 'rd_admitted'}}, 'effects': [{'event': 'dialogue', 'data': {'tree': 'd_rd_gate', 'name': 'The gate'}}]},
