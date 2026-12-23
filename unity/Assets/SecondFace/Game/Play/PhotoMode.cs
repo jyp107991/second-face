@@ -52,7 +52,7 @@ namespace SecondFace.Game.Play
             Time.timeScale = 0f;
             Walkabout.Walker.Steer(Vector3.zero, 0f);
             var clock = Clock;
-            if (clock != null) { _minutes = clock.Minutes; _clockPaused = clock.Paused; clock.Paused = true; Hour = (float)clock.Hour; }
+            if (clock != null) { _minutes = clock.Minutes; _clockPaused = clock.Paused; clock.Paused = true; Hour = (float)clock.Hour; Walkabout.HourOfGame = _minutes; }
             var brain = Walkabout.Stage.Camera != null ? Walkabout.Stage.Camera.GetComponent<CinemachineBrain>() : null;
             if (brain != null) { _brainIgnored = brain.IgnoreTimeScale; brain.IgnoreTimeScale = true; }
             _fov = Rig.FieldOfView;
@@ -182,6 +182,7 @@ namespace SecondFace.Game.Play
             if (!Active) return;
             Active = false;
             var clock = Clock;
+            if (Walkabout != null) Walkabout.HourOfGame = null;
             if (clock != null) { clock.Minutes = _minutes; clock.Paused = _clockPaused; Relight(); }
             if (Walkabout != null && Walkabout.Walker != null) FaceExpression.Set(Walkabout.Walker.gameObject, "still");
             var rig = Rig;

@@ -210,6 +210,19 @@ namespace SecondFace.Tests
         }
 
         [Test]
+        public void TheDeadDoNotKeepARuin()
+        {
+            var (g, site) = With(Nobody, r => r.Paper != null && r.Paper.People.Count > 0);
+            var p = g.World.Ruins[site].Paper;
+            foreach (var who in p.People.Keys) SecondFace.Core.Npc.Deaths.Fell(g, Jobs.PersonId(p, who));
+            foreach (var h in Registry.Ruins.Maps[site].Holds.Keys) { g.Containers[Containers.Key(site, h)].Items.Clear(); g.Containers[Containers.Key(site, h)].Tolls = 0; }
+            Ruins.Leave(g, site);
+            g.Minutes += 1440 * 40;
+            Assert.That(Ruins.Arrive(g, site), Is.True);
+            Assert.That(g.World.Ruins[site].Paper?.Id, Is.Not.EqualTo(p.Id));
+        }
+
+        [Test]
         public void TheSameGameHasTheSameRuinsAndASaveKeepsThem()
         {
             GameState Tour(uint seed) { var g = Nobody(seed); foreach (var s in Registry.Ruins.Sites) Ruins.Arrive(g, s.Id); return g; }

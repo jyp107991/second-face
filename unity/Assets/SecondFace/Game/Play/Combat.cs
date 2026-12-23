@@ -155,6 +155,8 @@ namespace SecondFace.Game.Play
         /// down as <see cref="Finish"/> does, without the results; no <see cref="Ended"/> is raised (what follows is the load's).</summary>
         public void Abandon()
         {
+            // (a walk or a shot stopped half done never says it is over: the next fight's turn could not be played, nor ended, 2026-12-23)
+            _busy = false; _walkingNow = null;
             if (!Active) return;
             StopAllCoroutines();
             foreach (var h in _holds) WorldOrigin.Release(h);
@@ -454,7 +456,7 @@ namespace SecondFace.Game.Play
             // gives the view to the fight's from the first turn (ruled 2026-11-28; no conversation opens during a fight, Walkabout)
             if (Walkabout.Conversation != null && Walkabout.Conversation.IsOpen) Walkabout.Conversation.Close();
             _bodies.Clear(); _people.Clear(); _controlled.Clear(); _companions.Clear(); _fallen.Clear(); _views.Clear(); _portraits.Clear(); _intents.Clear();
-            _acting = null;
+            _acting = null; _busy = false; _walkingNow = null;
             _pit = pit;
             _undo = null;
             LastSummary = null;
@@ -609,6 +611,9 @@ namespace SecondFace.Game.Play
             _camera?.End();
             // (the fight's carves go first: their clears are verified alongside the end's beat, then the agents come back, then the routines)
             ClearCarves();
+            // (the game's dice go on from where the fight left them: two fights running began on the same rolls; what was used up today stays so)
+            g.RngState = _battle.Rng.State;
+            foreach (var u in _battle.Units) if (_controlled.Contains(u)) OnceADay.Leave(g, u.C);
             if (_pit != null) { yield return FinishBout(g); yield break; }
             // what the fight did to the world: the dead stay dead, the living keep their wounds; who surrendered and lives has yielded
             // (no fight with them starts by itself again, Turned)
@@ -624,7 +629,6 @@ namespace SecondFace.Game.Play
                 // somebody who got away, 2026-12-22)
                 else if (_battle.Beaten(u)) Deaths.Yielded(g, u.C.Id, post, where);
             }
-            foreach (var u in _battle.Units) if (_controlled.Contains(u)) OnceADay.Leave(g, u.C);
             _battle.LiftMines();
             // companions who went down get up wounded, never dead
             if (Walkabout.Party != null) Walkabout.Party.AfterFight((int)g.Minutes);
@@ -649,13 +653,14 @@ namespace SecondFace.Game.Play
             }
             // whoever of a job's or a ruin's people were in it: that is settled now (P12)
             var they = _battle.Units.Where(u => u != _player && u.Hostile).Select(u => u.C.Id).ToList();
-            var settled = outcome == "victory" || (outcome == "truce" && _battle.Parleyed);
+            // ("fled" is won: nobody of the other side stands, and one of them got away)
+            var settled = outcome is "victory" or "fled" || (outcome == "truce" && _battle.Parleyed);
             Core.Quest.Jobs.FightOver(g, they, settled);
             Core.Quest.Ruins.FightOver(g, they, settled);
             if (settled && Ranks.Bounty(g, _battle.Units.Where(u => u != _player && u.Hostile && (!u.Alive || u.Surrendered)).Select(u => u.C.Id)) is > 0 and var bounty)
                 Say(Strings.Get("combat.bounty", bounty));
             // (a fight that did not end in a win is not taken up again by itself at once: the beaten get up, a truce holds)
-            if (outcome != "victory") _quietUntil = System.Math.Max(_quietUntil, Clock + 120.0);
+            if (outcome is not ("victory" or "fled")) _quietUntil = System.Math.Max(_quietUntil, Clock + 120.0);
             Say(Strings.Get(outcome == "defeat" || outcome == "beaten" ? "combat.lost" : outcome == "truce" ? _battle.Parleyed ? "combat.parleyed" : "combat.truce" : "combat.won"));
             // (B11: how it ended, in words: the dead, the prisoners, those who got away, the XP)
             LastSummary = FightSummary.Of(_battle, Strings.Get, outcome);

@@ -23,6 +23,7 @@ Shader "Hidden/SecondFace/Aged Face"
         float4 _Frame;                  // the lines' place in the layout: its corner and its size
         float4 _Tint;                   // the colour the lines take
         float _Skin, _White, _HairLum;  // how much of the lines; the share gone white; the hair's own middle luminance (linear)
+        float _Lod;                     // the photograph's mip that is as small as what is drawn
 
         float3 Lines(float2 uv)
         {
@@ -50,7 +51,7 @@ Shader "Hidden/SecondFace/Aged Face"
             #pragma fragment Frag
             float4 Frag(v2f_img i) : SV_Target
             {
-                float4 c = tex2Dlod(_MainTex, float4(i.uv, 0, 0));
+                float4 c = tex2Dlod(_MainTex, float4(i.uv, 0, _Lod));
                 float hair = tex2Dlod(_Hair, float4(i.uv, 0, 0)).r;
                 c.rgb *= exp(Lines(i.uv).r * _Tint.rgb * (1.0 - hair));
                 return float4(Whitened(c.rgb, hair), c.a);
@@ -68,7 +69,7 @@ Shader "Hidden/SecondFace/Aged Face"
             {
                 // read and written as the platform keeps its normal maps (the render pipeline's UnpackNormal, in its order), so
                 // the people's shader reads this one as it does the imported ones
-                float4 p = tex2Dlod(_MainTex, float4(i.uv, 0, 0));
+                float4 p = tex2Dlod(_MainTex, float4(i.uv, 0, _Lod));
                 float3 n;
                 #if defined(UNITY_ASTC_NORMALMAP_ENCODING)
                 n.xy = p.ag * 2.0 - 1.0; n.z = sqrt(max(1e-4, 1.0 - saturate(dot(n.xy, n.xy))));
@@ -97,7 +98,7 @@ Shader "Hidden/SecondFace/Aged Face"
             #pragma fragment Frag
             float4 Frag(v2f_img i) : SV_Target
             {
-                float4 c = tex2Dlod(_MainTex, float4(i.uv, 0, 0));
+                float4 c = tex2Dlod(_MainTex, float4(i.uv, 0, _Lod));
                 return float4(Whitened(c.rgb, tex2Dlod(_Hair, float4(i.uv, 0, 0)).g), c.a);
             }
             ENDCG

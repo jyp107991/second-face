@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
+using SecondFace.Core.Content;
 using SecondFace.Core.Npc;
 
 namespace SecondFace.Tests
@@ -54,6 +55,51 @@ namespace SecondFace.Tests
                 }
             var w = RbPeople.PlayerChoices(false, "west_african");
             Assert.That(w[0].People, Is.EqualTo("west_african"), "their own people first: " + w[0].Id);
+        }
+
+        /// <summary>Whatever people and body the player chooses, the faces offered are of that people or of one near it in looks, and
+        /// photographed so: nobody of the peoples of Asia or Africa has light eyes (the one who was filed wrongly did).</summary>
+        [Test]
+        public void ThePlayerIsOfferedOnlyFacesNearTheirPeople()
+        {
+            var far = new Dictionary<string, string[]>
+            {
+                ["east_asian"] = new[] { "north_european", "mediterranean", "west_african", "south_asian" },
+                ["southeast_asian"] = new[] { "north_european", "mediterranean", "west_african" },
+                ["west_african"] = new[] { "north_european", "mediterranean", "east_asian", "southeast_asian" },
+                ["east_african"] = new[] { "north_european", "mediterranean", "east_asian", "southeast_asian" },
+                ["south_asian"] = new[] { "north_european", "east_asian", "west_african" },
+                ["latin_american"] = new[] { "north_european", "east_asian", "west_african" },
+                ["indigenous_american"] = new[] { "north_european", "west_african" },
+                ["mediterranean"] = new[] { "north_european", "east_asian", "west_african" },
+                ["north_european"] = new[] { "east_asian", "west_african", "south_asian" },
+            };
+            foreach (var (id, _) in Bodies.Clusters)
+                foreach (var male in new[] { false, true })
+                {
+                    var c = PlayerPeople.Of(male, id);
+                    var who = $"{(male ? "men" : "women")} of {id}: {string.Join(" ", c.Select(p => p.Id))}";
+                    Assert.That(c, Is.Not.Empty, who);
+                    Assert.That(c.All(p => p.Male == male && p.Face), Is.True, who);
+                    Assert.That(c.Select(p => p.Id), Is.Unique, who);
+                    Assert.That(c.Any(p => far[id].Contains(p.People)), Is.False, who);
+                    if (RbPeople.All.Any(p => p.Male == male && p.Face && p.People == id)) Assert.That(c[0].People, Is.EqualTo(id), "their own first: " + who);
+                }
+            Assert.That(RbPeople.Of("Female_Adult_12").People, Is.EqualTo("north_european"), "blue eyes, red-brown hair");
+        }
+
+        [Test]
+        public void WhoeverIsOlderThanTheirFaceIsDrawnOlderAndNobodyElse()
+        {
+            var face = RbPeople.All.First(p => p.Age == 30);
+            foreach (var (age, years) in new (double?, int)[] { (null, 0), (17, 0), (30, 0), (35, 0), (36, 6), (64, 34), (81.4, 51) }) Assert.That(Ageing.YearsOn(age, face), Is.EqualTo(years), $"{age}");
+            Assert.That(Ageing.YearsOn(64, null), Is.EqualTo(0));
+            // everybody the content names ends no more than a few years from the age they are
+            foreach (var d in Registry.Npcs.Values.Where(d => d.Look?.Age is >= 16))
+            {
+                var p = RbPeople.Named(d, Routine.Male(d.Look));
+                if (p != null) Assert.That(p.Age + Ageing.YearsOn(d.Look.Age, p), Is.GreaterThanOrEqualTo(d.Look.Age.Value - Ageing.Least), d.Id);
+            }
         }
 
         [Test]

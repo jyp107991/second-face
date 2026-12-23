@@ -35,6 +35,18 @@ namespace SecondFace.Core.Npc
             "west_african" or "caribbean" => 15, "east_asian" or "southeast_asian" or "south_asian" => 8, _ => 0,
         };
 
+        /// <summary>The fewest years a person is drawn older by: less than this is not seen on a face.</summary>
+        public const int Least = 6;
+
+        /// <summary>The years between a person and the face that stands for them, when they are older than it (0: they are not, or
+        /// hardly). The library is young, with one woman past forty and nobody past sixty, and the frontier is not.</summary>
+        public static int YearsOn(double? age, RbPerson face)
+        {
+            if (age is not { } a || face == null) return 0;
+            var y = (int)Math.Round(a) - face.Age;
+            return y >= Least ? y : 0;
+        }
+
         private const double Deepest = 1.9;
 
         /// <summary>How lined a people's skin is at an age, in the lines of the library's own sixty-year-old (1.25 there).</summary>

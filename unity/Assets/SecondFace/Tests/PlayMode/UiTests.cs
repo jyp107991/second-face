@@ -756,6 +756,44 @@ namespace SecondFace.Tests
             all.Close();
         }
 
+        /// <summary>A finger that has moved the map can still open a place on it: a marker is a button and keeps its presses to itself.</summary>
+        [UnityTest]
+        public IEnumerator APlaceOpensAfterTheMapWasDragged()
+        {
+            string World(string f) => File.ReadAllText(Path.Combine(Application.streamingAssetsPath, "world", f));
+            var layout = WorldLayout.Read(World("places.json"), World("roads.json"));
+            var shale = layout.Places["shale"];
+            Vector2? marked = null;
+            _ui = Offscreen(1600, 720, out _rt);
+            var map = _ui.Open(new MapScreen(new MapModel
+            {
+                Sheet = Assets().WorldMap, Layout = layout, Known = new HashSet<string> { "shale", "cistern9" }, Here = "shale", Player = new Vector2(shale.Centre[0], shale.Centre[1]),
+                Marked = at => marked = at,
+            }));
+            for (var i = 0; i < 6; i++) yield return null;
+            var view = map.Sheet.parent;
+            void Down(VisualElement on, Vector2 at) { using var e = PointerDownEvent.GetPooled(new Event { type = EventType.MouseDown, mousePosition = at, button = 0 }); e.target = on; on.SendEvent(e); }
+            void Moved(VisualElement on, Vector2 at) { using var e = PointerMoveEvent.GetPooled(new Event { type = EventType.MouseDrag, mousePosition = at, button = 0 }); e.target = on; on.SendEvent(e); }
+            void Up(VisualElement on, Vector2 at) { using var e = PointerUpEvent.GetPooled(new Event { type = EventType.MouseUp, mousePosition = at, button = 0 }); e.target = on; on.SendEvent(e); }
+            foreach (var from in new[] { view, (VisualElement)map.Marker("cistern9") })
+            {
+                var was = map.Marker("cistern9").worldBound.center;
+                var a = from == view ? view.worldBound.center + new Vector2(150f, 90f) : was;
+                Down(from, a); yield return null;
+                for (var i = 1; i <= 4; i++) { Moved(from, a + new Vector2(12f * i, 6f * i)); yield return null; }
+                Up(from, a + new Vector2(48f, 24f)); yield return null; yield return null;
+                Assert.That(Vector2.Distance(map.Marker("cistern9").worldBound.center, was), Is.GreaterThan(15f), "the map moved with the finger");
+                Assert.That(map.Chosen, Is.Null, "and nothing was opened by it");
+                var m = map.Marker("cistern9");
+                Down(m, m.worldBound.center); yield return null; Up(m, m.worldBound.center); yield return null; yield return null;
+                Assert.That(map.Chosen, Is.EqualTo("cistern9"), "a place opens to a tap");
+                _ui.Back(); yield return null;   // (its card)
+                Assert.That(map.IsOpen, Is.True);
+                Assert.That(map.Chosen, Is.Null);
+            }
+            Assert.That(marked, Is.Null, "no mark was put down on the way");
+        }
+
         /// <summary>The exported content in the registry (the pack and barter read items and merchants from it).</summary>
         public static void Content()
         {

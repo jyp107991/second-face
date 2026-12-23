@@ -98,6 +98,19 @@ namespace SecondFace.Tests
         }
 
         [Test]
+        public void ThePieceTakenOutComesBackEvenWhenTheNewOneIsItsLike()
+        {
+            var npc = Registry.Npcs[Surgeon];
+            var g = Patient(5000);
+            Chrome.Install(g.Pc.Sheet, "ch_eye_heat", 1, 100, 5, 0.99);
+            var o = Surgery.Offers(g, Surgeon, npc).FirstOrDefault(x => x.Def.Id == "ch_eye_heat");
+            if (o == null) Assert.Pass("not offered over its like");
+            var r = Surgery.Perform(g, Surgeon, npc, o, 3, 0.99);
+            Assert.That(r.Boxed?.Id, Is.EqualTo("ch_eye_heat"));
+            Assert.That(Inv.CountItem(g.Pc.Inventory, "ci_ch_eye_heat"), Is.EqualTo(1));
+        }
+
+        [Test]
         public void ARejectedPieceCostsTheFeeAndABoughtOneIsRefunded()
         {
             var npc = Registry.Npcs[Surgeon];

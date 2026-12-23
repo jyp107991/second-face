@@ -156,7 +156,7 @@ namespace SecondFace.Core.World
                 return r;
             }
             if (o.Source == "stock") g.SetFlag(SoldFlag(npcId, o.Def.Id), true);
-            if (old != null && old.Id != o.Def.Id && Box(inv, old.Id)) r.Boxed = Chrome.Def(old.Id);
+            if (old != null && Box(inv, old.Id)) r.Boxed = Chrome.Def(old.Id);
             return r;
         }
 

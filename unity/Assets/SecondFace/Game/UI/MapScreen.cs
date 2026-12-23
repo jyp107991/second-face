@@ -188,10 +188,12 @@ namespace SecondFace.Game.UI
             _view.Add(_card);
 
             _view.RegisterCallback<GeometryChangedEvent>(_ => Fit());
-            _view.RegisterCallback<PointerDownEvent>(OnDown);
-            _view.RegisterCallback<PointerMoveEvent>(OnMove);
-            _view.RegisterCallback<PointerUpEvent>(OnUp);
-            _view.RegisterCallback<PointerCancelEvent>(e => { _pointers.Remove(e.pointerId); _hold?.Pause(); });
+            // (on the way down: a place's marker is a button and keeps its presses to itself, and after a drag every place on the map was dead
+            // to the finger, 2026-12-23)
+            _view.RegisterCallback<PointerDownEvent>(OnDown, TrickleDown.TrickleDown);
+            _view.RegisterCallback<PointerMoveEvent>(OnMove, TrickleDown.TrickleDown);
+            _view.RegisterCallback<PointerUpEvent>(OnUp, TrickleDown.TrickleDown);
+            _view.RegisterCallback<PointerCancelEvent>(e => { _pointers.Remove(e.pointerId); _hold?.Pause(); }, TrickleDown.TrickleDown);
             _view.RegisterCallback<WheelEvent>(e => ZoomAbout(e.localMousePosition, _zoom * Mathf.Exp(-e.delta.y * 0.08f)));
             return root;
         }
@@ -363,7 +365,7 @@ namespace SecondFace.Game.UI
             _dragging = false;
             _hold?.Pause();
             if (_pointers.Count == 2) StartPinch();
-            else if (_pointers.Count == 1 && _m.Marked != null)
+            else if (_pointers.Count == 1 && _m.Marked != null && e.target is not Button)   // (a place held is no bare paper)
             {
                 var at = (Vector2)e.localPosition;
                 _hold = _view.schedule.Execute(() => { if (_pointers.Count == 1 && !_dragging) { SetMark(OnSheet(at)); _dragging = true; } })

@@ -193,6 +193,7 @@ namespace SecondFace.Game.UI
             _initial.text = Initial(name);
             _head.style.display = !Faced(speaker) && string.IsNullOrEmpty(name) ? DisplayStyle.None : DisplayStyle.Flex;   // (nobody speaks: no empty frame over the words)
             _face.style.display = Thing ? DisplayStyle.None : DisplayStyle.Flex;
+            _speaker.style.marginLeft = Thing ? 0f : new StyleLength(StyleKeyword.Null);   // (a thing's name stands over its words, not a face's gap in)
             // (someone still being dressed as they are spoken to: their letter, then their face when it is there)
             var view = _view;
             if (!Thing && _initial.text != "" && _initial.style.display == DisplayStyle.Flex)

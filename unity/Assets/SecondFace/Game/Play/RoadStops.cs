@@ -104,10 +104,21 @@ namespace SecondFace.Game.Play
             }
         }
 
+        /// <summary>The meeting under way (its stop, and when it is given up), until it is one.</summary>
+        private (RoadStop Stop, float Until)? _meeting;
+        private const float MeetWithin = 45f;
+
         private void Update()
         {
             var w = Walkabout;
             if (Stop == null || w == null || w.Walker == null || w.Game == null || !w.Begun) return;
+            // (met once their word is open or the fight is on, or when nobody could come: put away on the way to it, the game had them met)
+            if (_meeting is { } by && by.Stop == Stop && (w.Conversation is { IsOpen: true } || w.Combat != null && w.Combat.Active || Time.time > by.Until))
+            {
+                Stop.Met = true;
+                if (Journey.Stopped(w.Game) != null) Journey.Keep(w.Game, Stop);
+                _meeting = null; _calm = 0f;
+            }
             if (!w.Placed || w.Paused || w.Busy || w.Conversation is { IsOpen: true } || UIService.Instance is { Top: not null }) { _calm = 0f; return; }
             if (Place == null || w.Game.World.Trip == null) { Raise(w.Game); return; }
             var off = w.Walker.transform.position - Place.transform.position; off.y = 0f;
@@ -132,10 +143,8 @@ namespace SecondFace.Game.Play
             }
             else if (!Stop.Met)
             {
-                if (_calm < Breath) return;
-                Stop.Met = true;
-                Journey.Keep(w.Game, Stop);
-                _calm = 0f;
+                if (_calm < Breath || _meeting?.Stop == Stop) return;
+                _meeting = (Stop, Time.time + MeetWithin);
                 w.Meet(Stop);
             }
             else if (!Stop.Asked && _calm > Quiet)

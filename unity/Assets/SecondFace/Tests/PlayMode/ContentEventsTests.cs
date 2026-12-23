@@ -52,6 +52,8 @@ namespace SecondFace.Tests
         private static float Flat(Vector3 a, Vector3 b) { a.y = 0; b.y = 0; return Vector3.Distance(a, b); }
 
         /// <summary>A new game at Shale, from the title through creation, until the walker stands on the NavMesh.</summary>
+        internal static IEnumerator BootAtShale(System.Action<Bootstrap> done) => Boot(done);
+
         private static IEnumerator Boot(System.Action<Bootstrap> done)
         {
             if (Directory.Exists(SavesDir)) Directory.Delete(SavesDir, true);
@@ -259,6 +261,48 @@ namespace SecondFace.Tests
         /// <summary>The place opens somebody's talk itself while the player is still on the way to them for a word (the outriders in
         /// Knock's square, 2026-12-22: their second page, "We're done talking", lay over the first): one page, and none again after it.
         /// And a page laid out again keeps the line being said in view.</summary>
+        /// <summary>One errand at a time: of two people asked in turn the second is spoken to and no other page comes over theirs; and a tap on
+        /// the ground calls a word off.</summary>
+        [UnityTest, Timeout(1200000)]
+        public IEnumerator TheLastErrandIsTheOneThatIsDone()
+        {
+            Bootstrap boot = null;
+            yield return Boot(b => boot = b);
+            var walk = boot.Walkabout;
+            yield return BootTests.TownSettled(() => walk.Townsfolk, "the town's people");
+            yield return Quiet(walk);
+            string TreeOf(Townsperson p) => p.Placement?.Dialogue ?? p.Def.Dialogue;
+            var two = walk.People.StandingPeople
+                .Where(p => p.Def != null && !p.Inside && p.GetComponent<Interactable>() != null && Registry.Dialogues.ContainsKey(TreeOf(p) ?? "") && Flat(p.transform.position, walk.Walker.transform.position) > 5f)
+                .GroupBy(TreeOf).Select(g => g.OrderBy(p => Flat(p.transform.position, walk.Walker.transform.position)).First())
+                .OrderBy(p => Flat(p.transform.position, walk.Walker.transform.position)).Take(2).ToList();
+            Assert.That(two.Count, Is.EqualTo(2), "two people to walk up to");
+            var a = two[1].GetComponent<Interactable>(); var b = two[0].GetComponent<Interactable>();
+            walk.StartCoroutine(walk.Respond(a, "talk"));
+            yield return new WaitForSeconds(0.6f);
+            walk.StartCoroutine(walk.Respond(b, "talk"));
+            var t0 = Time.time; var c0 = Time.realtimeSinceStartup;
+            while (Time.time - t0 < 30f && Time.realtimeSinceStartup - c0 < 240f && (walk.Conversation == null || !walk.Conversation.IsOpen)) yield return null;
+            Assert.That(walk.Conversation != null && walk.Conversation.IsOpen, Is.True, "one of them talks");
+            var page = walk.Conversation;
+            Assert.That(page.Tree, Is.EqualTo(TreeOf(two[0])), "the one asked last");
+            t0 = Time.time;
+            while (Time.time - t0 < 6f && Time.realtimeSinceStartup - c0 < 400f) { Assert.That(walk.Conversation, Is.SameAs(page), "no page over theirs"); yield return null; }
+            page.Close();
+            t0 = Time.time;
+            while (Time.time - t0 < 10f && walk.Busy) yield return null;
+            Assert.That(walk.Busy, Is.False, "nothing left in hand");
+            // called off
+            var off = walk.Walker.transform.position - two[1].transform.position; off.y = 0f;
+            walk.StartCoroutine(walk.Respond(a, "talk"));
+            yield return new WaitForSeconds(0.6f);
+            walk.Walker.GoTo(walk.Walker.transform.position + off.normalized * 3f);
+            t0 = Time.time;
+            while (Time.time - t0 < 1.5f) yield return null;
+            Assert.That(walk.Busy, Is.False, "the word is called off");
+            while (Time.time - t0 < 8f) { Assert.That(walk.Conversation == null || !walk.Conversation.IsOpen, Is.True, "nobody talks"); yield return null; }
+        }
+
         [UnityTest, Timeout(1200000)]
         public IEnumerator ATalkThePlaceOpensIsNotOpenedAgainOnArriving()
         {

@@ -150,8 +150,8 @@ namespace SecondFace.Game.UI
         /// <summary>Saves to a slot and shows it saved.</summary>
         public void SaveTo(string slot)
         {
-            if (_m.Save?.Invoke(slot) == null) return;
-            Fill();
+            if (_m.Save?.Invoke(slot) == null) UI.Open(new ConfirmScreen(Strings.Get("saves.failed"), Strings.Get("saves.failed_ok"), null, null));
+            else Fill();
         }
 
         private void Forget()

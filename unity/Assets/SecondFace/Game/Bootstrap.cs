@@ -246,7 +246,7 @@ namespace SecondFace.Game
                 Status = () => Stage == null || Stage.Status == null ? null : Stage.Status.Length > 0 ? Stage.Status : Strings.Get("title.raising"),
                 View = () => _view == null || _view.In,
                 Continue = () => { if (latest != null) Load(latest.Slot); },
-                NewGame = () => OpenCreation(),
+                NewGame = NewGame,
                 Load = () => OpenSaves(false),
                 Settings = () => OpenSettings(),
                 Stopped = Troubles.Record?.Stopped != null,
@@ -255,6 +255,17 @@ namespace SecondFace.Game
             Troubles.Record?.Told();
             return Title;
         }
+
+        /// <summary>A new game asked for. The last one's own save, when it is the only one it has, goes into a free slot as the new one begins
+        /// (<see cref="OpenCreation"/>); with no slot free the player is asked first.</summary>
+        private void NewGame()
+        {
+            var last = Session?.OnlyInAuto();
+            if (last == null || Session.FreeSlot() != null) { OpenCreation(); return; }
+            UI.Open(new ConfirmScreen(Strings.Get("title.new_over", string.IsNullOrEmpty(last.Label) ? "?" : last.Label, SavesScreen.Played(last.PlaytimeSec)),
+                Strings.Get("title.new_over_yes"), Strings.Get("title.new_over_no"), () => OpenCreation()));
+        }
+        private string _kept;
 
         /// <summary>Character creation; its begin starts a new game with the person made.</summary>
         public CreationScreen OpenCreation()
@@ -268,6 +279,7 @@ namespace SecondFace.Game
                 {
                     var g = States.NewGame(Play.Walkabout.StartAt, 0, 0, pc);
                     g.Origin = origin;
+                    _kept = Session?.OnlyInAuto() != null ? Session.KeepAuto() : null;
                     Begin(g, true);
                 },
             }));
@@ -304,6 +316,8 @@ namespace SecondFace.Game
             WirePad();
             if (_autosaveOnSetDown) StartCoroutine(AutosaveSoon());
             _autosaveOnSetDown = false;
+            if (_kept != null) _hud?.Note(Strings.Get("hud.last_kept", SavesScreen.SlotName(_kept)), 6000);
+            _kept = null;
             TellTheWay();
             _hudNext = 0f;
         }
@@ -362,6 +376,7 @@ namespace SecondFace.Game
         private void AutosaveAtStep()
         {
             if (!_autosaveDue || this == null) return;
+            if (Walkabout != null && Walkabout.Begun && !Walkabout.Placed) return;   // (once the player stands where they are going)
             _autosaveDue = false;
             Autosave();
         }
@@ -398,6 +413,7 @@ namespace SecondFace.Game
         {
             var f = Session?.Read(slot);
             if (f == null) return false;
+            _told.Clear();   // (what another game's journey showed)
             Begin(f.State);
             return true;
         }
@@ -522,7 +538,14 @@ namespace SecondFace.Game
         /// <summary>Back to the title: the game is saved to the auto slot, the walker goes, the title opens.</summary>
         public void QuitToTitle()
         {
-            Autosave();
+            // (not saved, the setting off or the phone full: it is theirs to say. Not yet set down, there is nothing to lose)
+            if (Autosave() == null && UI != null && Walkabout != null && Walkabout.Walker != null && !_over)
+                UI.Open(new ConfirmScreen(Strings.Get("pause.unsaved"), Strings.Get("pause.unsaved_yes"), Strings.Get("pause.unsaved_no"), Leave));
+            else Leave();
+        }
+
+        private void Leave()
+        {
             Walkabout?.End();
             OpenTitle();
         }
@@ -869,6 +892,7 @@ namespace SecondFace.Game
         private void SetOut(GameState g, string to, System.Func<SecondFace.Core.Rng, JourneyResult> walk)
         {
             var rng = new SecondFace.Core.Rng(g.RngState != 0 ? g.RngState : 1u);
+            Walkabout.LeaveRuin();
             var r = walk(rng);
             _told.Clear();
             for (; r != null; r = Journey.GoOn(g, Registry.WorldMap, rng, Walkabout.Quests))
@@ -879,6 +903,7 @@ namespace SecondFace.Game
                 if (r.Stop == null) break;
                 g.Spot = Play.RoadStops.Spot(Stage != null ? Stage.World : null, r.Stop);
                 if (g.Spot != null) break;   // (no dry ground by that road to stand on: the journey goes on)
+                g.World.RoadSeen.Remove(r.Stop.Encounter);   // (and nobody was met there: what happens once is still to come)
             }
             g.RngState = rng.State;
             UI?.CloseAll();
