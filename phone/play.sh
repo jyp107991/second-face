@@ -11,6 +11,8 @@ echo "booted after $SECONDS s"; adb shell getprop ro.product.cpu.abilist; adb sh
 adb shell settings put system accelerometer_rotation 0; adb shell settings put system user_rotation 1
 adb shell settings put global window_animation_scale 0; adb shell svc power stayon true
 adb shell settings put global hide_error_dialogs 1
+# (Android's own Photos timed out on the slow phone; its fall took the storage service with it, and that ends every app with a file open there: ours)
+for q in com.google.android.apps.photos com.google.android.googlequicksearchbox com.google.android.adservices.api; do adb shell pm disable-user --user 0 $q | head -1; done
 # (drawn in software: a third of the dots, so that a frame does not take a second)
 adb shell wm size ${SIZE:-540x1200}; adb shell wm density ${DENSITY:-210}
 adb shell settings put secure immersive_mode_confirmations confirmed   # (Android's own 'viewing full screen' card)
@@ -39,10 +41,10 @@ stacks() {
   adb root > /dev/null; sleep 3; adb wait-for-device
   { echo "== $((SECONDS-T0)) s"; adb shell top -H -b -n 1 -p "$p" | head -25; adb shell "debuggerd -b $p"; } > "out/stacks_$1.txt" 2>&1
 }
-# the taps mean nothing until the title stands: waited for five minutes, and said if it never comes
-for i in $(seq 30); do
+# the taps mean nothing until the title stands: waited for ten minutes (the emulated Vulkan unpacks our pictures on the processor), or for WAIT times ten seconds, and said if it never comes
+for i in $(seq ${WAIT:-60}); do
   sleep 10; begun && break; alive || break
-  [ $i = 6 ] && { shot waiting; mem; stacks 1; }; [ $i = 12 ] && stacks 2; [ $i = 28 ] && { shot waiting; mem; stacks 3; }
+  [ $((i % 12)) = 6 ] && { shot waiting; mem; }; [ $i = 24 ] && stacks 1; [ $i = 58 ] && stacks 2
 done
 begun && echo "the app stood after $((SECONDS-T0)) s" || { echo "the app never came to its title in $((SECONDS-T0)) s"; LATE=1; shot late; mem; }
 while read -r wait what a b c d ms; do
