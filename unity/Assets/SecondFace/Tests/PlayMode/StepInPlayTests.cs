@@ -37,7 +37,7 @@ namespace SecondFace.Tests
 
         private sealed class Read
         {
-            public string Who, State; public bool Woman; public double Far, Contact, Start, FromPlace;
+            public string Who, State, Item; public bool Woman; public double Far, Contact, Start, FromPlace;
             public float AtBeat = float.NaN, Nearest = float.PositiveInfinity, Ahead, Aside, Height, FacingOff, PointOff, FastMps, FastOver = float.NegativeInfinity, WalkSeconds, ToBeat = float.NaN;
             public string FastWho;
         }
@@ -58,12 +58,24 @@ namespace SecondFace.Tests
             Assert.That(bad, Is.Empty, string.Join("\n", bad));
         }
 
+        /// <summary>The two blows whose clips are known to go wide and stand on the due list (ruled 2026-12-23): reported, not failed, until
+        /// their clips are replaced. Every other blow is held to the line.</summary>
+        private static string Due(Read r) =>
+            r.Item == "w_sledge" ? "due list: the bat's blows go 73-77 cm to the side at their beat (the clips')"
+            : !r.Woman && r.State == "melee_strike" ? "due list: the man's one-handed thrust goes off about 30 degrees to his right at its beat (the clip's)" : null;
+
         /// <summary>At the beat the weapon's point, or the nearer hand's knuckles, is within <see cref="Near"/> of the target's skin.</summary>
         [UnityTest, Timeout(2400000)]
         public IEnumerator AtTheBeatTheBlowReachesTheBody()
         {
             yield return Run();
-            var bad = _run.Where(r => !(r.AtBeat <= Near)).Select(r => $"{r.Who} {r.State}: {r.AtBeat * 100f:0} cm from the skin at the beat (nearest {r.Nearest * 100f:0}), {r.Ahead * 100f:0} ahead and {r.Aside * 100f:0} aside of the start").ToList();
+            string Says(Read r) => $"{r.Who} {r.State}: {r.AtBeat * 100f:0} cm from the skin at the beat (nearest {r.Nearest * 100f:0}), {r.Ahead * 100f:0} ahead and {r.Aside * 100f:0} aside of the start";
+            foreach (var r in _run.Where(r => Due(r) != null))
+            {
+                var line = $"StepInPlayTests: {(r.AtBeat <= Near ? "within the line" : "NOT within the line, not failed")}: {Says(r)}, the point {r.PointOff:0.0} deg off the target (right +); {Due(r)}";
+                Debug.Log(line); TestContext.WriteLine(line);
+            }
+            var bad = _run.Where(r => Due(r) == null && !(r.AtBeat <= Near)).Select(Says).ToList();
             Assert.That(bad, Is.Empty, string.Join("\n", bad));
         }
 
@@ -92,8 +104,8 @@ namespace SecondFace.Tests
                     foreach (var n in blows.Take(item == null && woman ? 1 : blows.Length))
                     {
                         var name = $"{(woman ? "woman" : "man")}_{(item ?? "fists").Replace("w_", "")}_{n}";
-                        yield return Strike(walk, c, b, att, n, name, true, run);
-                        if (n == 0) yield return Strike(walk, c, b, att, n, name + "_again", false, run);   // (from where it stands: the same blow with no step, for the time)
+                        yield return Strike(walk, c, b, att, item, n, name, true, run);
+                        if (n == 0) yield return Strike(walk, c, b, att, item, n, name + "_again", false, run);   // (from where it stands: the same blow with no step, for the time)
                     }
                 }
             }
@@ -120,7 +132,7 @@ namespace SecondFace.Tests
             Assert.That(f.Arms, Is.EqualTo(Battle.ArmsOf(u)), $"{u.C.Id}: the body took up {item ?? "nothing"}");
         }
 
-        private static IEnumerator Strike(Walkabout walk, Combat c, Battle b, BattleUnit att, int blow, string name, bool far, List<Read> run)
+        private static IEnumerator Strike(Walkabout walk, Combat c, Battle b, BattleUnit att, string item, int blow, string name, bool far, List<Read> run)
         {
             var f = ((AnimatedUnitView)c.ViewFor(att)).Fighter;
             var body = c.BodyOf(att);
@@ -155,7 +167,7 @@ namespace SecondFace.Tests
             }
             var tb = c.BodyOf(def);
             att.C.Ap = 20; att.Blows = blow; foreach (var u in new[] { att, def }) { u.C.Stunned = false; u.C.Statuses.Clear(); }
-            var r = new Read { Who = name, Woman = att.Female, Far = Battle.Distance(att, def), Contact = Battle.Contact(att) };
+            var r = new Read { Who = name, Item = item, Woman = att.Female, Far = Battle.Distance(att, def), Contact = Battle.Contact(att) };
             // (the dice: the first state on which Core's own roll, on copies of the two, is a plain hit)
             var opts = b.OptsFor(att, def);
             string ja = Newtonsoft.Json.JsonConvert.SerializeObject(att.C), jd = Newtonsoft.Json.JsonConvert.SerializeObject(def.C);

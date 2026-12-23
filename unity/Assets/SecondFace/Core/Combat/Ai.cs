@@ -588,7 +588,10 @@ namespace SecondFace.Core.Combat
                 var c = TheirChance(x, f, px, pz, out var open);
                 if (c <= 0) continue;
                 // (a walk first leaves them one shot)
-                var shots = Tactics.Dist(px, pz, f.U.PX, f.U.PZ) > Math.Min(f.Range, f.Sight + 4) ? 1 : f.Shots;
+                double shots = Tactics.Dist(px, pz, f.U.PX, f.U.PZ) > Math.Min(f.Range, f.Sight + 4) ? 1 : f.Shots;
+                // (hand to hand a step back takes no blow from them, only the AP to follow: what their further blows would do is a reason to
+                // draw back as far as one is hurt, and none to strike and walk off unhurt)
+                if (x.Melee && f.Melee) shots = 1 + (shots - 1) * (1 - Math.Min(1, x.HpFrac));
                 t += c * f.Avg * shots * f.Rounds * 2 + (open && !f.Melee ? 2 : 0);
             }
             return t;

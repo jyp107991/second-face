@@ -13,7 +13,7 @@ namespace SecondFace.Core.Combat
     public sealed class BlowStep
     {
         public BattleUnit Unit, Target;
-        public double FromX, FromZ, X, Z;
+        public double FromX, FromZ, X, Z, TargetX, TargetZ;
         /// <summary>Metres stepped (0: struck from where they stood).</summary>
         public double Metres;
         public double Contact, Distance;
@@ -75,7 +75,7 @@ namespace SecondFace.Core.Combat
         {
             var far = Distance(u, t);
             var want = Contact(u, hands);
-            var s = new BlowStep { Unit = u, Target = t, FromX = u.PX, FromZ = u.PZ, X = u.PX, Z = u.PZ, Contact = want, Distance = far };
+            var s = new BlowStep { Unit = u, Target = t, FromX = u.PX, FromZ = u.PZ, X = u.PX, Z = u.PZ, TargetX = t.PX, TargetZ = t.PZ, Contact = want, Distance = far };
             if (far <= Touches(u, hands)) return s;
             if (u.C.HeldBy != null || u.C.Stance == Stances.Prone) { s.Reason = u.C.HeldBy != null ? "held" : "on the ground"; return s; }
             var hold = u.C.Holds != null ? Units.FirstOrDefault(o => o.C == u.C.Holds) : null;
@@ -112,18 +112,19 @@ namespace SecondFace.Core.Combat
                 if (Tactics.SegmentDistance(u.PX, u.PZ, x, z, o.PX, o.PZ, out _) < Math.Min(0.6, now) - 1e-6) return InTheirWay;
             }
             IReadOnlyList<(double X, double Z)> way = new[] { (u.PX, u.PZ), (x, z) };
-            if (Geometry is ICellField cells) { if (!cells.LineOpen(u.PX, u.PZ, x, z)) return "no way"; }
+            if (Geometry is ICellField cells) { if (!cells.LineOpen(u.PX, u.PZ, x, z)) return "a wall or low cover between"; }
             else if (Geometry != null)
             {
                 way = Geometry.Path(u, x, z);
                 if (way == null || way.Count < 2 || Tactics.Dist(way[way.Count - 1].X, way[way.Count - 1].Z, x, z) > 0.02) return "no way";
                 var len = 0.0;
                 for (var i = 1; i < way.Count; i++) len += Tactics.Dist(way[i - 1].X, way[i - 1].Z, way[i].X, way[i].Z);
-                if (len > most) return "no way";
+                if (len > most) return "only a long way round";
             }
             if (Surfaces.HazardOn(way) != null) return "a hazard";
             if (!double.IsPositiveInfinity(ToMine(u, way))) return "a mine";
-            if (Geometry != null && (!Geometry.Standable(u, x, z, out _, out _) || !Geometry.SightBetween(x, z, t.PX, t.PZ))) return "no way";
+            if (Geometry != null && !Geometry.Standable(u, x, z, out _, out _)) return "no footing";
+            if (Geometry != null && !Geometry.SightBetween(x, z, t.PX, t.PZ)) return "a wall or low cover between";
             return null;
         }
 
@@ -190,7 +191,7 @@ namespace SecondFace.Core.Combat
             if (r == null || r.Strikes.Count > 0 || !CombatRules.IsMelee(r.Weapon) || !r.Attacker.Alive) return;
             var w = r.Attacker; var t = r.Defender;
             if (Distance(w, t) <= CombatRules.MeleeReach(r.Weapon)) { StepIn(w, t); r.Facing = Face(w, t.PX, t.PZ, aims: true); }
-            else StepsIn.Add(new BlowStep { Unit = w, Target = t, FromX = w.PX, FromZ = w.PZ, X = w.PX, Z = w.PZ, Contact = Contact(w), Distance = Distance(w, t), Reason = "gone by" });
+            else StepsIn.Add(new BlowStep { Unit = w, Target = t, FromX = w.PX, FromZ = w.PZ, X = w.PX, Z = w.PZ, TargetX = t.PX, TargetZ = t.PZ, Contact = Contact(w), Distance = Distance(w, t), Reason = "gone by" });
             r.Strikes.Add(OrderPlay(w, CombatMotion.Strike(ArmsOf(w), w.Female, w.Blows++)));
         }
 

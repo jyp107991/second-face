@@ -96,7 +96,7 @@ namespace SecondFace.Tests
             Assert.That(mine.Mines.Count, Is.EqualTo(1), "not trodden on");
             var wall = Make(new GridField(30, 20).Rect(11, 6, 11, 14, GridField.Low), out var a3, out var t3);
             t3.Place(12.1, 10.5); a3.Place(10.4, 10.5);
-            Stays(wall, a3, t3, "no way");
+            Stays(wall, a3, t3, "a wall or low cover between");
         }
 
         [Test]
@@ -278,6 +278,100 @@ namespace SecondFace.Tests
                     Assert.That(two.Course, Is.EqualTo(one.Course), $"{w ?? "bare hands"}, seed {seed}");
                     Assert.That(one.Blows, Is.GreaterThan(5)); Assert.That(one.Stepped, Is.GreaterThan(0));
                 }
+        }
+
+        /// <summary>A hand-to-hand fighter who struck and is not hurt does not walk off with what AP are left: the foe's further blows were
+        /// weighed at contact and not a step back, though they follow for an AP and strike as often (2026-12-23: 41 % of blows with the
+        /// fists were followed by a walk off, 9 % before there was a step to contact).</summary>
+        [Test]
+        public void WhoeverStruckAndIsNotHurtStaysInTheFight()
+        {
+            foreach (var w in new[] { null, "w_knuckles", "w_shiv" })
+                foreach (var who in new[] { Archetypes.Raider, Archetypes.Companion })
+                {
+                    int blows = 0, off = 0;
+                    for (uint seed = 1; seed <= 12; seed++)
+                    {
+                        var a = Arena.Unit("a", 10.5, 10.5, who == Archetypes.Raider, w, skill: 60, archetype: who); var t = Arena.Unit("t", 12.2, 10.5 + seed % 4 * 0.1, who != Archetypes.Raider, w, skill: 60);
+                        var b = Start(new GridField(30, 20), seed, a, t);
+                        for (var round = 0; round < 3; round++)
+                        {
+                            a.C.Ap = 7;
+                            while (a.C.Ap > 0)
+                            {
+                                foreach (var u in new[] { a, t }) u.C.Sheet.Hp = Sheet.Derived(u.C.Sheet).MaxHp;
+                                var s = b.Choose(a);
+                                if (s.Kind == "move" && s.Why == "close in") { b.WalkTo(a, s.X, s.Z); continue; }
+                                if (s.Kind == "move" && Battle.Distance(a, t) <= Reach(a)) off++;
+                                if (s.Kind != "attack") break;
+                                Assert.That(b.Execute(a, s).Done, Is.True);
+                                blows++;
+                            }
+                        }
+                    }
+                    Assert.That(blows, Is.GreaterThan(30), $"{who}, {w ?? "bare hands"}: blows struck");
+                    TestContext.WriteLine($"{who}, {w ?? "bare hands"}: {blows} blows, {off} walks off after them");
+                    Assert.That(off, Is.Zero, $"{who}, {w ?? "bare hands"}: walked off after {blows} blows");
+                }
+        }
+
+        /// <summary>They still leave for a reason: badly hurt, or the ground burning under them.</summary>
+        [Test]
+        public void WhoeverIsBadlyHurtOrStandsInFireStillDrawsBack()
+        {
+            AiStep Next(double hp, bool fire, uint seed)
+            {
+                var a = Arena.Unit("a", 10.5, 10.5, false, null); var t = Arena.Unit("t", 11.3, 10.5, true, null, skill: 90);
+                var b = Start(new GridField(30, 20), seed, a, t);
+                t.C.Sheet.Hp = Sheet.Derived(t.C.Sheet).MaxHp;
+                a.C.Sheet.Hp = Math.Max(1, (int)(Sheet.Derived(a.C.Sheet).MaxHp * hp)); a.C.Ap = 2;
+                if (fire) b.Surfaces.At(10, 10).Fire = 3;
+                return b.Choose(a);
+            }
+            for (uint seed = 1; seed <= 6; seed++)
+            {
+                Assert.That(Next(1, false, seed).Kind, Is.Not.EqualTo("move"), "unhurt, on good ground: stays");
+                Assert.That(Next(0.15, false, seed).Kind, Is.EqualTo("move"), "badly hurt");
+                Assert.That(Next(1, true, seed).Kind, Is.EqualTo("move"), "in a fire");
+            }
+        }
+
+        /// <summary>What stops blows short of contact, by weapon and reason, in the output: people crowding round, or cover that is really there
+        /// (read again here off the field by points 2 cm apart, not by the step's own line).</summary>
+        [Test]
+        public void WhatStopsABlowShortOfContactIsCountedAndIsReallyThere()
+        {
+            var bad = new List<string>(); var all = new List<BlowStep>();
+            foreach (var w in new[] { null, "w_shiv", "w_pipe", "w_machete", "w_spear", "w_sledge" })
+            {
+                var steps = new List<BlowStep>();
+                foreach (var name in Arena.Fields)
+                    for (uint seed = 1; seed <= 6; seed++)
+                    {
+                        var us = new List<BattleUnit>();
+                        for (var i = 0; i < 3; i++) { us.Add(At($"p{i}", 12.5, 10.5 + 4 * i, false, w, i == 1)); us.Add(At($"h{i}", 28.5, 10.5 + 4 * i, true, w, i == 2)); }
+                        us[0].C.IsPlayer = true;
+                        var g = Arena.Field(name); var b = new Battle(g, new Rng(seed));
+                        b.Start(us);
+                        Arena.Play(b, 40, null, false);
+                        steps.AddRange(b.StepsIn);
+                        foreach (var s in b.StepsIn.Where(s => s.Reason == "a wall or low cover between"))
+                        {
+                            double d = Tactics.Dist(s.FromX, s.FromZ, s.TargetX, s.TargetZ), far = d - s.Contact; var open = true;
+                            bool Ground(double x, double z) => g.CellAt((int)Math.Floor(x), (int)Math.Floor(z)) == GridField.Open;
+                            for (var m = 0.0; m <= d && open; m += 0.02)
+                                open = Ground(s.FromX + (s.TargetX - s.FromX) * m / d, s.FromZ + (s.TargetZ - s.FromZ) * m / d) || m > far && m > d - 0.05;
+                            if (open) bad.Add($"{w ?? "bare hands"}, {name}, seed {seed}: {s}");
+                        }
+                    }
+                var shorts = steps.Where(s => s.Distance > Battle.Touches(s.Unit) + 1e-6).ToList();
+                bad.AddRange(shorts.Where(s => s.Reason == null).Select(s => $"no reason: {s}"));
+                all.AddRange(shorts);
+                TestContext.WriteLine($"{w ?? "bare hands"}: {steps.Count} blows, {shorts.Count / (double)steps.Count:0.0%} struck from beyond contact: "
+                                      + string.Join(", ", shorts.GroupBy(s => s.Reason).OrderByDescending(r => r.Count()).Select(r => $"{r.Key} {r.Count() / (double)steps.Count:0.0%}")));
+            }
+            TestContext.WriteLine("all: " + string.Join(", ", all.GroupBy(s => s.Reason).OrderByDescending(r => r.Count()).Select(r => $"{r.Key} {r.Count() / (double)all.Count:0%}")));
+            Assert.That(bad, Is.Empty, string.Join("\n", bad.Take(10)));
         }
 
         [Test]
