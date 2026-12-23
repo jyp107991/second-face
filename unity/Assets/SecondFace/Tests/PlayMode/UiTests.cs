@@ -237,8 +237,8 @@ namespace SecondFace.Tests
                 Party =
                 {
                     new HudMember { Name = "Ash", Hp = 34, MaxHp = 40, Leader = true, Portrait = face },
-                    new HudMember { Name = "Pell", Hp = 12, MaxHp = 30 },
-                    new HudMember { Name = "Oro", Hp = 4, MaxHp = 28 },
+                    new HudMember { Name = "Marguerite Featherstone", Hp = 12, MaxHp = 30 },
+                    new HudMember { Name = "Brother Bartholomew", Hp = 4, MaxHp = 28 },
                 },
             });
             hud.Heading(20f);
@@ -253,6 +253,9 @@ namespace SecondFace.Tests
             Assert.That(hud.MapButton.worldBound.yMax, Is.LessThanOrEqualTo(h - inset.w), "the actions clear the gesture bar");
             Assert.That(hud.MapButton.worldBound.height, Is.GreaterThanOrEqualTo(80f), "an action is a thumb's target");
             Assert.That(hud.Party.worldBound.xMax, Is.LessThan(hud.NotebookButton.worldBound.xMin), "the party and the actions do not overlap");
+            var called = hud.Party.Query<Label>(className: "sf-hud__name").ToList();
+            Assert.That(called.Select(l => l.text), Is.EqualTo(new[] { "Ash", "Marguerite", "Bartholomew" }), "what they are called, not a whole name");
+            foreach (var l in called) Assert.That(l.worldBound.xMin >= l.parent.worldBound.xMin && l.worldBound.xMax <= l.parent.worldBound.xMax, Is.True, $"{l.text} stays under its own portrait");
             Assert.That(hud.Filled(0), Is.EqualTo(34f / 40f).Within(0.02f));
             Assert.That(hud.Band(0), Is.EqualTo(""));
             Assert.That(hud.Band(1), Is.EqualTo("low"));

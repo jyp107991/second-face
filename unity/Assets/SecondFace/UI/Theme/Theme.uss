@@ -327,6 +327,10 @@
     margin-top: 4px;
     color: var(--plate-text);
     -unity-text-align: upper-center;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 .sf-hud__bar {
     align-self: stretch;
