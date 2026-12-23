@@ -86,16 +86,14 @@ namespace SecondFace.Tests
             yield return Wait(2f);
             var p = boot.Walkabout.People.StandingPeople.First(x => x.GetComponentInChildren<Animator>() is { isHuman: true });
             var a = p.GetComponentInChildren<Animator>();
-            var bones = new BonesHeld { A = a };
+            var bones = BonesHeld.On(a);
             foreach (var pose in new[] { "hand", "bowed" })
             {
-                bones.Pose = pose;
-                AfterPasses.Step += bones.Hold;
                 try
                 {
-                    // (the pose is held in the same step the portraits are drawn in, before them: this one asked after)
-                    yield return null;
+                    // (asked first: from then on the Animator writes the bones every frame, so the pose is laid on a fresh one, never on itself)
                     var rt = Portraits.Of(p.gameObject, "test " + pose);
+                    bones.Pose = pose;
                     for (var i = 0; i < 5 && !Portraits.Ready(rt); i++) yield return null;
                     Assert.That(Portraits.Ready(rt), Is.True);
                     var v = Studio.Camera.WorldToViewportPoint(bones.Eyes);
@@ -103,7 +101,7 @@ namespace SecondFace.Tests
                     Assert.That(v.x, Is.InRange(0.3f, 0.7f), pose);
                     Assert.That(v.y, Is.InRange(0.4f, 0.7f), pose);
                 }
-                finally { AfterPasses.Step -= bones.Hold; Portraits.Forget(p.gameObject); }
+                finally { bones.Pose = null; Portraits.Forget(p.gameObject); }
             }
         }
 
@@ -117,12 +115,11 @@ namespace SecondFace.Tests
             yield return Wait(2f);
             var p = boot.Walkabout.People.StandingPeople.First(x => x.GetComponentInChildren<Animator>() is { isHuman: true });
             var a = p.GetComponentInChildren<Animator>();
-            var bones = new BonesHeld { A = a, Pose = "chin" };
-            AfterPasses.Step += bones.Hold;
+            var bones = BonesHeld.On(a);
             try
             {
-                yield return null;
                 var rt = Portraits.Of(p.gameObject, "test chin");
+                bones.Pose = "chin";
                 for (var i = 0; i < 5 && !Portraits.Ready(rt); i++) yield return null;
                 Assert.That(Portraits.Ready(rt), Is.True, "at once, hand or no hand");
                 Assert.That(bones.Hand, Is.True, "the set-up: a hand at the face");
@@ -134,7 +131,7 @@ namespace SecondFace.Tests
                 for (var i = 0; i < 30 && Portraits.DrawnAt(rt) == first; i++) yield return null;
                 Assert.That(Portraits.DrawnAt(rt), Is.GreaterThan(first), "again with the hand down");
             }
-            finally { AfterPasses.Step -= bones.Hold; Portraits.Forget(p.gameObject); }
+            finally { bones.Pose = null; Portraits.Forget(p.gameObject); }
 
             var f = SecondFace.Game.Fighting.Fighter.Ensure(a, boot.World.Combat, !SecondFace.Core.Npc.Routine.Male(p.Def.Look), p.transform, "test");
             Assert.That(f, Is.Not.Null, "the set-up: someone who can fight");
@@ -146,10 +143,14 @@ namespace SecondFace.Tests
             Assert.That(shown.Any(r => r is SkinnedMeshRenderer), Is.True, "and the person");
         }
 
-        private sealed class BonesHeld
+        /// <summary>Holds a pose on the bones after every pass that corrects them and before the step the portraits are drawn in (held in
+        /// that same step it came after the draw whenever the game itself had asked for a portrait first, 2026-12-23).</summary>
+        [DefaultExecutionOrder(32000)]
+        private sealed class BonesHeld : MonoBehaviour
         {
             public Animator A; public string Pose; public Vector3 Eyes; public bool Hand;
-            public void Hold()
+            public static BonesHeld On(Animator a) { var b = a.gameObject.AddComponent<BonesHeld>(); b.A = a; return b; }
+            private void LateUpdate()
             {
                 var head = A.GetBoneTransform(HumanBodyBones.Head);
                 if (Pose == null) return;
