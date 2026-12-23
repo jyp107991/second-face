@@ -15,7 +15,7 @@ jobs:
         include:
           # the phone's graphics by the server's processor: the newest OpenGL the emulator gives, and Vulkan inside the phone
           - { name: gl31, android: 35, gpu: swangle_indirect, emu: '-feature GLESDynamicVersion', args: '' }
-          - { name: vk36, android: 36, gpu: swangle_indirect, emu: '-feature Vulkan,GLESDynamicVersion', args: '-force-vulkan' }
+          - { name: vk36, android: 36, gpu: swangle_indirect, emu: '-feature Vulkan,GLESDynamicVersion', args: '-force-vulkan', layer: 1 }
     runs-on: ubuntu-latest
     timeout-minutes: 120
     permissions:
@@ -52,6 +52,12 @@ jobs:
           C=$ANDROID_AVD_HOME/phone.avd/config.ini
           { echo 'hw.ramSize=8192'; echo 'disk.dataPartition.size=10G'; echo 'hw.cpu.ncore=4'; echo 'hw.gpu.enabled=yes'; echo 'hw.initialOrientation=landscape'; echo 'vm.heapSize=512'; } >> $C
           grep -n "lcd\|ram\|gpu" $C
+      - name: The layer that has Unity take the emulated phone's Vulkan
+        if: matrix.layer == 1
+        run: |
+          N=${ANDROID_NDK_LATEST_HOME:-$ANDROID_NDK}; ls -d "$N"
+          "$N"/toolchains/llvm/prebuilt/linux-x86_64/bin/x86_64-linux-android29-clang -shared -fPIC -fvisibility=hidden -Wl,-soname,libVkLayer_SF_chip.so -o libVkLayer_SF_chip.so phone/layer.c
+          ls -l libVkLayer_SF_chip.so
       - name: Installed, started and played
         env:
           ARGS: ${{ matrix.args }}

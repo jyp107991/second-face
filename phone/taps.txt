@@ -7,16 +7,15 @@
 15 shot start
 1 tap 117 465
 12 shot create
-# the name, on the first page
-2 tap 720 965
+# the last page, the name typed there, and its button
+4 tap 770 80
+8 shot begin
+2 tap 700 720
 8 text Sam
-4 shot name
+4 shot typing
 4 back
 6 shot name
-# the last page and its button
-4 tap 790 75
-8 shot begin
-3 tap 540 625
+3 tap 505 825
 15 shot opening
 15 shot opening
 15 shot opening
