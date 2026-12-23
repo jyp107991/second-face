@@ -751,8 +751,20 @@ namespace SecondFace.Tests
             public void ProcessAnimation(AnimationStream stream) => Hips.SetLocalPosition(stream, new Vector3(float.NaN, float.NaN, float.NaN));
         }
 
-        /// <summary>A frame the Animator hands over with its hips at no number is not drawn so, nothing is solved from it, and the body is as it was
-        /// when the next one comes (<see cref="Fighter.LostPoses"/>: one run had such a frame, as a fight took a body just loaded).</summary>
+        /// <summary>The bones of a person that stand at no number, the first of them with where they stand in their own terms and in the world (null: none).</summary>
+        private static string NoNumber(Animator a)
+        {
+            static bool Is(Vector3 p) { var s = p.x + p.y + p.z; return !float.IsNaN(s) && !float.IsInfinity(s); }
+            static bool Turn(Quaternion r) { var s = r.x + r.y + r.z + r.w; return !float.IsNaN(s) && !float.IsInfinity(s); }
+            var bones = System.Enum.GetValues(typeof(HumanBodyBones)).Cast<HumanBodyBones>().Where(b => b != HumanBodyBones.LastBone).Select(b => (b, t: a.GetBoneTransform(b))).Where(x => x.t != null).ToList();
+            var own = bones.Where(x => !Is(x.t.localPosition) || !Turn(x.t.localRotation)).ToList(); var none = own.Concat(bones.Where(x => !own.Contains(x) && !Is(x.t.position))).ToList();
+            return none.Count == 0 ? null : $"{none.Count} of {bones.Count} bones at no number, {own.Count} of them in their own terms: "
+                + string.Join("; ", none.Take(3).Select(x => $"{x.b} at {x.t.localPosition}, turned {x.t.localRotation}, in the world {x.t.position} (under {x.t.parent.name} at {x.t.parent.localPosition})"));
+        }
+
+        /// <summary>A frame the Animator hands over with its hips at no number is not drawn so, nothing is solved from it, and the body is as last
+        /// drawn, every bone of it, until the next one comes (<see cref="Fighter.LostPoses"/>: a fight that took a body just stopped from a walk
+        /// had such frames).</summary>
         [UnityTest, Timeout(300000)]
         public IEnumerator APoseThatIsNoneIsNeitherDrawnNorSolvedFrom()
         {
@@ -775,7 +787,6 @@ namespace SecondFace.Tests
                 yield return Wait(2f);
                 var bones = System.Enum.GetValues(typeof(HumanBodyBones)).Cast<HumanBodyBones>().Where(b => b != HumanBodyBones.LastBone).Select(a.GetBoneTransform).Where(t => t != null).ToList();
                 var hips = a.GetBoneTransform(HumanBodyBones.Hips);
-                bool Sound() => bones.All(b => { var p = b.position; var s = p.x + p.y + p.z; return !float.IsNaN(s) && !float.IsInfinity(s); });
                 // (and the skin as those bones draw it)
                 string Skin()
                 {
@@ -788,7 +799,10 @@ namespace SecondFace.Tests
                     return null;
                 }
                 var stood = hips.localPosition; var lost = Fighter.LostPoses;
-                Assert.That(Sound(), Is.True, "the body before");
+                // (the trunk and the limbs as last drawn; the face and the fingers have lives of their own)
+                var body = bones.Where(t => t != a.GetBoneTransform(HumanBodyBones.LeftEye) && t != a.GetBoneTransform(HumanBodyBones.RightEye) && t != a.GetBoneTransform(HumanBodyBones.Jaw) && !t.name.Contains("Finger")).ToList();
+                var drawn = body.Select(t => (t.localPosition, t.localRotation)).ToList();
+                Assert.That(NoNumber(a), Is.Null, "the body before");
                 Assert.That(Skin(), Is.Null, "its skin before");
                 var output = AnimationPlayableOutput.Create(graph, "no pose", a);
                 output.SetAnimationStreamSource(AnimationStreamSource.PreviousInputs);
@@ -799,8 +813,13 @@ namespace SecondFace.Tests
                 {
                     planted.Add(Time.frameCount + 1);
                     yield return null;   // (between frames: the bones as the last one drew them)
-                    Assert.That(Sound(), Is.True, $"drawn at no number, {Fighter.LostPoses - lost} such pose(s) in");
+                    Assert.That(NoNumber(a), Is.Null, $"drawn at no number, {Fighter.LostPoses - lost} such pose(s) in");
                     Assert.That(Skin(), Is.Null, $"its skin drawn from no number, {Fighter.LostPoses - lost} such pose(s) in");
+                    if (Fighter.LostPoses > lost)
+                        for (var k = 0; k < body.Count; k++)
+                            Assert.That(Quaternion.Angle(body[k].localRotation, drawn[k].localRotation) < 1f && (body[k].localPosition - drawn[k].localPosition).magnitude < 0.01f, Is.True,
+                                $"{body[k].name} is not as last drawn, {Fighter.LostPoses - lost} such pose(s) in: {Quaternion.Angle(body[k].localRotation, drawn[k].localRotation):0.0} degrees and {(body[k].localPosition - drawn[k].localPosition).magnitude * 100f:0.0} cm off");
+                    else drawn = body.Select(t => (t.localPosition, t.localRotation)).ToList();
                 }
                 Assert.That(Fighter.LostPoses, Is.GreaterThanOrEqualTo(lost + 3), "the set-up: the Animator's output at no number");
                 graph.Stop();
@@ -808,7 +827,7 @@ namespace SecondFace.Tests
                 LogAssert.ignoreFailingMessages = false;
                 Debug.Log($"Lost poses: {Fighter.LostPoses - lost} planted over {planted.Count} frames, the engine's word on the bounds {said} time(s)");
                 var after = Fighter.LostPoses;
-                for (var i = 0; i < 30; i++) { yield return null; Assert.That(Sound(), Is.True, "after it"); }
+                for (var i = 0; i < 30; i++) { yield return null; Assert.That(NoNumber(a), Is.Null, "after it"); }
                 Assert.That(Skin(), Is.Null, "its skin after it");
                 Assert.That(Fighter.LostPoses, Is.EqualTo(after), "its own pose again");
                 Assert.That((hips.localPosition - stood).magnitude, Is.LessThan(0.08f), "the hips where they stood");
@@ -863,6 +882,10 @@ namespace SecondFace.Tests
             yield return null; yield return null;
             var to = g.Animator.IsInTransition(0) ? g.Animator.GetNextAnimatorStateInfo(0) : g.Animator.GetCurrentAnimatorStateInfo(0);
             Assert.That(float.IsNaN(to.normalizedTime) || float.IsInfinity(to.normalizedTime), Is.True, $"the fault itself: the state entered at {to.normalizedTime}");
+            // (and what the guard makes of the real one: whatever the Animator hands over, no bone is drawn at no number; the log has which it lost)
+            var before = Fighter.LostPoses;
+            for (var n = 0; n < 30; n++) { yield return null; Assert.That(NoNumber(g.Animator), Is.Null, $"the fault itself, {n} frames on, {Fighter.LostPoses - before} pose(s) lost"); }
+            Debug.Log($"The fault itself: {Fighter.LostPoses - before} pose(s) lost in 30 frames");
         }
 
         /// <summary>The fight clips' turn back onto their actors (CombatSet.ClipTurn, docs/COMBAT_ROOT_CAUSE.md 19) comes in with

@@ -462,3 +462,9 @@ NaN, its length infinite, its speed multiplier 0, with "LocoRate" 0 and "Speed" 
 Removed at its source: the state begins at its start when the length is none (the legs stand still in those frames). Test, with the old crossfade
 on a second body as its control: `CombatMotionPlayTests.ABodyStoppedDeadIsTakenByAFightWithItsPose` (compiled; its first run still to come).
 `Fighter.PoseLost` stays, for a cause not yet met, and warns with every layer's state.
+
+**28. A pose at no number is lost whole, not at the hips alone** (run 51201640918: the hips put back, and human bones still at no number to the
+end of the frame). The Animator hands such a frame over with the hips' turn at (0, 0, 0, 1), which no clip gives them (they stand turned by 120
+degrees in the skeleton): the engine solves the whole body from the hips and the rest goes with them. So the guard keeps every bone the Animator
+writes (each human bone and what stands between it and the body, as last drawn, read once a frame; the skin's other bones as the body was bound)
+and puts them all back; the frame is the one before, held. The test names the bones; the warning names them of the Animator's own.

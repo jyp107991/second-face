@@ -299,7 +299,7 @@ namespace SecondFace.Game.Fighting
             _loco = _a.HasState(0, LocomotionId) ? LocomotionId : 0;
             _right = new Hand(_a, false); _left = new Hand(_a, true);
             _hips = _a.GetBoneTransform(HumanBodyBones.Hips);
-            if (_hips != null && !float.IsNaN(_hips.position.sqrMagnitude)) { _keptAt = _hips.localPosition; _keptTurn = _hips.localRotation; _kept = true; }   // (PoseLost: before the first frame's own)
+            PoseBones();   // (PoseLost: before the first frame's own)
             // the body's skeleton (the fight clips' turns back onto their actors are baked per skeleton) and the component that
             // turns it first in the frame
             _skel = CombatSet.SkeletonKey(_a);
@@ -1237,6 +1237,7 @@ namespace SecondFace.Game.Fighting
             // (item 1) each ankle where this frame draws it (the last of the people's passes): a pin set next frame starts there
             if (_footL != null && _footR != null) { _drawnAnkL = _footL.position; _drawnAnkR = _footR.position; _drawnBallL = Flat(_footL.TransformPoint(_ballL)); _drawnBallR = Flat(_footR.TransformPoint(_ballR)); _drawnAt = Time.frameCount; }
             _drawnAgain = false;   // (K3)
+            KeepPose();
         }
 
         // ------------------------------------------------------------------------------------------- the clip's actor
@@ -1267,20 +1268,24 @@ namespace SecondFace.Game.Fighting
 
         /// <summary>Frames on which the Animator wrote a pose that is none (<see cref="PoseLost"/>): 0 expected.</summary>
         public static int LostPoses { get; private set; }
-        private Vector3 _keptAt; private Quaternion _keptTurn; private bool _kept;
 
-        /// <summary>The Animator's pose has its hips at no number: seen twice, each time as a fight took a body, and traced the second time to
-        /// the base's crossfade (<see cref="Base"/>), where it is mended; this is for a cause not yet met. What followed was: the hips' moves refused, the legs solved from nothing, and the arms' clearance
-        /// reading its tables at the index such a number casts to (caught by the editor's bounds, which a phone's build has not). So the hips
-        /// are put back where they last were, the frame counts as one with no pose written (<see cref="Drawn.Lost"/>), and the state the
-        /// Animator was in is said for whoever looks for the cause.</summary>
+        /// <summary>The Animator's pose is at no number: seen twice, each time as a fight took a body, and traced the second time to the base's
+        /// crossfade (<see cref="Base"/>), where it is mended; this is for a cause not yet met. What followed was: the hips' moves refused, the
+        /// legs solved from nothing, and the arms' clearance reading its tables at the index such a number casts to (caught by the editor's
+        /// bounds, which a phone's build has not). The hips are not lost alone: the Animator solves the whole body from them, and with only the
+        /// hips put back other bones stood at no number to the end of the frame. So every bone it writes is put back as last drawn
+        /// (<see cref="KeepPose"/>), the frame counts as one with no pose written (<see cref="Drawn.Lost"/>), and the state the Animator was in
+        /// is said, with the bones, for whoever looks for the cause.</summary>
         private bool PoseLost()
         {
-            if (_hips == null || _a == null || !BonesWritten) return false;
-            var at = _hips.localPosition; var turn = _hips.localRotation; var world = _hips.position;
-            var sum = at.x + at.y + at.z + turn.x + turn.y + turn.z + turn.w + world.x + world.y + world.z;   // (a number only when each of them is)
-            if (!float.IsNaN(sum) && !float.IsInfinity(sum)) { _keptAt = at; _keptTurn = turn; _kept = true; return false; }
+            if (_hips == null || _a == null || _poseOf == null || !BonesWritten) return false;
+            var at = _hips.localPosition; var turn = _hips.localRotation;
+            // (a number only when each of them is: the hips, and the end of each limb in the world, which every bone on the way to it moves)
+            var sum = Sum(at, turn);
+            foreach (var t in _ends) sum += Sum(t.position, Quaternion.identity);
+            if (!float.IsNaN(sum) && !float.IsInfinity(sum)) return false;
             LostPoses++;
+            var none = _poseOf.Concat(_restOf).Where(t => !Sound(t)).Select(t => t.name).ToList();
             string Layer(int l)
             {
                 if (l < 0 || l >= _a.layerCount) return "none";
@@ -1288,12 +1293,62 @@ namespace SecondFace.Game.Fighting
                 return $"{s.shortNameHash} at {s.normalizedTime:0.000} of {s.length:0.000} s x{s.speed * s.speedMultiplier:0.00}, weight {_a.GetLayerWeight(l):0.000}"
                        + (_a.IsInTransition(l) ? $", to {n.shortNameHash} at {n.normalizedTime:0.000} of {n.length:0.000} s, {_a.GetAnimatorTransitionInfo(l).normalizedTime:0.000} through" : "");
             }
-            Debug.LogWarning($"Fighter: {name}'s Animator wrote no pose (hips {at}, turned {turn}; the body at {(Body != null ? Body.position : _a.transform.position)}): the hips {(_kept ? "kept where they were" : "at the bind")}, the frame's passes left out; "
+            Debug.LogWarning($"Fighter: {name}'s Animator wrote no pose ({none.Count} of {_poseOf.Length + _restOf.Length} bones at no number{(none.Count > 0 ? ": " + string.Join(", ", none.Take(3)) : "")}; hips {at}, turned {turn}; the body at {(Body != null ? Body.position : _a.transform.position)}): {(_kept ? "kept as last drawn" : "put as the avatar stands")}, the frame's passes left out; "
                 + $"playing {Current ?? "nothing"}, frame {Time.frameCount}; base {Layer(0)}; whole body {Layer(_full)}; arms {Layer(_armsLayer)}");
-            _hips.localPosition = _kept ? _keptAt : Vector3.zero;
-            _hips.localRotation = _kept ? _keptTurn : Quaternion.identity;
+            var stands = _kept ? null : _a.avatar.humanDescription.skeleton;
+            for (var i = 0; i < _poseOf.Length; i++)
+            {
+                if (_kept) { _poseOf[i].SetLocalPositionAndRotation(_poseAt[i], _poseTurn[i]); continue; }
+                var b = System.Array.FindIndex(stands, x => x.name == _poseOf[i].name);
+                if (b >= 0) _poseOf[i].SetLocalPositionAndRotation(stands[b].position, stands[b].rotation);
+            }
+            for (var i = 0; i < _restOf.Length; i++) if (!Sound(_restOf[i])) _restOf[i].SetLocalPositionAndRotation(_restAt[i], _restTurn[i]);
             Drawn.Lost(_a);
             return true;
+        }
+
+        // the body as last drawn: each human bone and what stands between it and the body, with what the frame before is read into; the skin's
+        // other bones (the face's, the twists') as the body was bound; and the ends of the limbs
+        private Transform[] _poseOf, _restOf = System.Array.Empty<Transform>(), _ends;
+        private Vector3[] _poseAt, _nextAt, _restAt; private Quaternion[] _poseTurn, _nextTurn, _restTurn; private bool _kept;
+
+        private static float Sum(Vector3 p, Quaternion r) => p.x + p.y + p.z + r.x + r.y + r.z + r.w;
+        private static bool Sound(Transform t)
+        {
+            t.GetLocalPositionAndRotation(out var p, out var r);
+            var s = Sum(p, r);
+            return !float.IsNaN(s) && !float.IsInfinity(s);
+        }
+
+        private void PoseBones()
+        {
+            Transform Of(HumanBodyBones b) => _a.GetBoneTransform(b);
+            var human = new List<Transform>();
+            for (var b = (HumanBodyBones)0; b < HumanBodyBones.LastBone; b++)
+                for (var t = Of(b); t != null && t != _a.transform && !human.Contains(t); t = t.parent) human.Add(t);
+            _poseOf = human.ToArray();
+            _poseAt = new Vector3[_poseOf.Length]; _nextAt = new Vector3[_poseOf.Length];
+            _poseTurn = new Quaternion[_poseOf.Length]; _nextTurn = new Quaternion[_poseOf.Length];
+            _restOf = GetComponentsInChildren<SkinnedMeshRenderer>(true).SelectMany(r => r.bones).Where(t => t != null && t.IsChildOf(_a.transform) && t != _a.transform).Distinct().Except(human).Where(Sound).ToArray();
+            _restAt = _restOf.Select(t => t.localPosition).ToArray(); _restTurn = _restOf.Select(t => t.localRotation).ToArray();
+            _ends = new[]
+            {
+                Of(HumanBodyBones.Head),
+                Of(HumanBodyBones.LeftMiddleDistal) ?? Of(HumanBodyBones.LeftHand), Of(HumanBodyBones.RightMiddleDistal) ?? Of(HumanBodyBones.RightHand),
+                Of(HumanBodyBones.LeftToes) ?? Of(HumanBodyBones.LeftFoot), Of(HumanBodyBones.RightToes) ?? Of(HumanBodyBones.RightFoot),
+            }.Where(t => t != null).ToArray();
+            _kept = false;
+            KeepPose();
+        }
+
+        /// <summary>The bones as this frame draws them, for <see cref="PoseLost"/> (some fifty turns and places read, once a frame).</summary>
+        private void KeepPose()
+        {
+            if (_poseOf == null || _hips == null) return;
+            var sum = 0f;
+            for (var i = 0; i < _poseOf.Length; i++) { _poseOf[i].GetLocalPositionAndRotation(out var p, out var r); _nextAt[i] = p; _nextTurn[i] = r; sum += Sum(p, r); }
+            if (float.IsNaN(sum) || float.IsInfinity(sum)) return;
+            (_poseAt, _nextAt) = (_nextAt, _poseAt); (_poseTurn, _nextTurn) = (_nextTurn, _poseTurn); _kept = true;
         }
 
         /// <summary>The turn and shift put on the hips this frame (degrees, m in the world): tests read them.</summary>
