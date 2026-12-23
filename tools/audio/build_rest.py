@@ -3,7 +3,7 @@ import sys,os; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from cutter import *
 D='designers-choice-complete'; S={}
 A='SSE_Library_AIR|'
-S['gas_release_1']=('oneshot',[(A+'Carbon dioxide fire extinguisher; long',1.08,2.08,dict(hpf=180,sh=3,shf=3000,tl=-40,fade=.35))],'title: carbon dioxide extinguisher, long blast')
+S['gas_release_1']=('oneshot',[(A+'Carbon dioxide fire extinguisher; long',3.24,1.32,dict(hpf=180,sh=3,shf=3000,tl=-40,fade=.35,lim=6,fin=.02))],'title: carbon dioxide extinguisher; the second blast, without the bang the first opens with')
 S['gas_release_2']=('oneshot',[(A+'Steam or fire extinguisher',20.67,2.3,dict(hpf=180,sh=3,shf=3000,tl=-40,fade=.35))],'title: steam or fire extinguisher blasts')
 DR='Red_Library_Doors|'; DS='SSE_Library_DOORS|'; O='oneshot'
 def d(sub): return D+'|'+sub
@@ -17,8 +17,8 @@ S['lock_fail']=(O,[(d('DOORHdwr-Samsung Galaxy Smartphone_Doorknob, Rattling'),7
 T='Toolbox, Unlatch'
 S['crate_open']=(O,[(d(T),0.0,1.95,dict(sh=4))],'title: toolbox, unlatch, open')
 S['crate_close']=(O,[(d(T),3.74,1.5,dict())],'title: toolbox, close, latch')
-S['coins_1']=(O,[(d('Money Bag'),20.64,.45,dict())],'title: money bag, shaking')
-S['coins_2']=(O,[(d('Money Bag'),13.50,.55,dict())],'title: money bag')
+S['coins_1']=(O,[('fsd:349275',.05,.8,dict(nr=0))],'title: coin on coins')
+S['coins_2']=(O,[('Red_Library_Foley_Props_1|R15-81',1.40,.6,dict())],'title: metal clanking coins')
 S['coins_3']=(O,[(d('Penny, Drop, Spin 04'),0.0,.65,dict(hpf=250))],'title: penny, drop, spin')
 S['eat']=(O,[(d('Apple, Bite, Chewing'),.10,.85,dict())],'title: apple, bite; only the crunch of the first two bites, no breath')
 J='Jacket, Put On'
@@ -27,24 +27,24 @@ S['pills']=(O,[(d('Pill Bottle 03'),.18,.6,dict())],'title: pill bottle, shaken 
 B_='OBJBook-Blue Snowball Microphone_'
 S['page_1']=(O,[(d(B_+'Book, Page, Turn 01'),.13,.75,dict())],'title: book, page, turn')
 S['page_2']=(O,[(d(B_+'Book, Page, Turn 05'),.51,.7,dict(nr=14))],'title: book, page, turn')
-S['page_3']=(O,[(d(B_+'Comic Book, Page, Turn 01'),.28,.8,dict(nr=14))],'title: comic book, page, turn')
+S['page_3']=(O,[(d(B_+'Book, Page, Turn 06'),.5,.95,dict())],'title: book, page, turn')
 S['tool_ratchet']=(O,[(d('MECHRtch-Blue Snowball Microphone, CU_Wrench'),6.93,1.3,dict())],'title: ratchet wrench')
 CAN='Can, Tin, Pick'; LB='Lunchbox, Metal, Pick'; F2='Red_Library_Foley_Props_2|'; DG='Red_Library_Animals_Dogs|'
 S['pickup_1']=(O,[(d(CAN),7.59,.3,dict())],'title: tin can, picked up, put down')
 S['pickup_2']=(O,[(d(LB),4.93,.5,dict(sh=3))],'title: metal lunchbox, picked up')
 S['pickup_3']=(O,[(d(CAN),2.67,.25,dict(gain=-5,delay=.10)),(d(LB),16.95,.5,dict(sh=3))],'titles: metal lunchbox picked up; tin can')
-S['cloth_1']=(O,[(F2+'R18-05',2.37,.82,dict(sh=3))],'title: put on and take off coat')
+S['cloth_1']=(O,[(F2+'R18-05',8.10,.85,dict(sh=3))],'title: put on and take off coat')
 S['cloth_2']=(O,[(F2+'R18-05',14.36,.85,dict(sh=3))],'title: put on and take off coat')
 S['cloth_3']=(O,[(F2+'R21-42',10.98,.8,dict(sh=5,low=-4))],'title: heavy fabric rustling')
 S['drink']=(O,[('Red_Library_Water_1|R23-22',2.62,1.35,dict())],'title: water poured from bottle; three gulps of the bottle, no mouth')
 P_='Rolling Ball Pen'
 S['pen_1']=(O,[(d(P_),2.28,.78,dict(hpf=450,nr=18,sh=6,shf=1500))],'title: rolling ball pen, writing')
-S['pen_2']=(O,[(d(P_),11.9,.6,dict(hpf=450,nr=18,sh=6,shf=1500))],'title: rolling ball pen, writing')
+S['pen_2']=(O,[(d(P_),11.9,.68,dict(hpf=450,nr=18,sh=6,shf=1500,th=-30))],'title: rolling ball pen, writing')
 S['switch_1']=(O,[(d('CU_Light Switch, Button'),3.43,.12,dict(sh=-4,shf=6000,tl=-40))],'title: light switch, button')
 S['switch_2']=(O,[(d('Plastic, Clicking, Flash'),.23,.14,dict(tl=-40))],'title: flashlight, clicking')
 S['spark_1']=(O,[('SSE_Library_ELECTRICITY|SPARKS/ELECSprk_Huge',.17,.75,dict(fade=.15))],'title: huge hissing electric sparks nearby')
 S['spark_2']=(O,[('SSE_Library_ELECTRICITY|SPARKS/ELECSprk_Huge',2.87,.55,dict(fade=.15))],'title: huge hissing electric sparks nearby')
-S['spark_3']=(O,[(d('CU_Tesla Coil, Sparking'),2.46,.31,dict(hpf=150))],'title: tesla coil, sparking, bursts')
+S['spark_3']=(O,[('SSE_Library_ELECTRICITY|SPARKS/ELECSprk_Huge',3.75,.45,dict(fade=.15))],'title: huge hissing electric sparks nearby')
 S['dog_growl_1']=(O,[(DG+'R11-45',9.80,1.42,dict(sh=3,fade=.2))],'title: growling dog')
 S['dog_growl_2']=(O,[(DG+'R11-45',18.0,1.2,dict(sh=3,fade=.2))],'title: growling dog')
 S['dog_bark_1']=(O,[(DG+'R01-52',.97,.38,dict(sh=3))],'title: large dog barking')
@@ -79,8 +79,8 @@ S['spot_bell_far_1']=(O,[(BL+'R05-01',.26,3.3,dict(hpf=150,lpf=3500,fade=1.2))],
 S['spot_bell_far_2']=(O,[(BL+'R05-01',8.96,3.4,dict(hpf=150,lpf=3500,fade=1.2))],'title: metal bell')
 S['spot_bell_far_3']=(O,[(BL+'R04-59',5.06,4.2,dict(hpf=120,lpf=2500,nr=8,fade=1.4))],'title: short bell tolls; three strokes')
 S['spot_creak_1']=(O,[(CK+'R04-51',2.84,1.65,dict(fade=.2))],'title: creaky wood')
-S['spot_creak_2']=(O,[(CK+'R17-09',5.36,1.25,dict(fade=.15))],'title: wood creak and buzz')
-S['spot_creak_3']=(O,[(CK+'R04-51',4.42,2.2,dict(fade=.4))],'title: creaky wood')
+S['spot_creak_2']=(O,[(CK+'R23-02',5.94,1.1,dict(fade=.2))],'title: creaky wooden floor')
+S['spot_creak_3']=(O,[(CK+'R23-02',7.88,1.7,dict(fade=.3))],'title: creaky wooden floor')
 for k,(t,q) in enumerate(((1.61,.4),(3.22,.4),(12.80,.38)),1): S['spot_drip_%d'%k]=(O,[(d('Bathtub Dripping'),t,q,dict(hpf=150,fade=.08))],'title: bathtub dripping; one drop')
 GD='SSE_Library_WIND|Gusty desert'
 S['spot_gust_1']=(O,[(GD,3.4,5.2,dict(hpf=60,nr=0,sh=5,shf=700,fin=1.2,fade=2.2))],'title: gusty desert wind; one swell')

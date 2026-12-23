@@ -15,7 +15,8 @@
 (First form of 2-5, committed before the calibration: either score alone at 5 per cent. On the calibration clips the sum of the two told
 39 of 67 kinds, that form 35; changed before any of the game's files was run.)
 Numbers, for every file: silence before a one-shot over 30 ms (35 dB under its peak); a first or last millisecond within 20 dB of the
-peak where the sound does not itself begin at once; 4 or more samples in a row at the peak (clipping) with more than one such run; a
+peak where the sound does not itself begin at once; 4 or more samples in a row at the peak where the wave is cut flat (clipping: the first
+form of this count took the round tops of low notes for clipping, and was mended after the first run); a
 loop's join over 1.0 (lib.seam); mains hum over 10 dB above its neighbours where no hum is wanted; loudness more than 6 LU from the
 median of its family; and, for shots, rounds per file (the game plays one file for every round of a burst: AnimatedUnitView.OnFire)."""
 FALSE=.10; TELL=.75; SCALE=15.

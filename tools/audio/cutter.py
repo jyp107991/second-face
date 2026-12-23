@@ -5,12 +5,14 @@ from scan import find
 import sb
 _c={}
 def source(s):
-    """'item|substr' (archive.org) or 'sb:slug' -> samples, src dict"""
+    """'item|substr' (archive.org), 'sb:slug' or 'fsd:id' -> samples, src dict"""
     if s in _c: return _c[s]
     if s.startswith('nps:'):
         f=s[4:]; p=os.path.join(RAW,'nps',f+'.mp3')
         if not os.path.exists(p): fetch('https://www.nps.gov/nps-audiovideo/legacy/mp3/imr/avElement/%s.mp3'%f,p)
         r=dict(title='Coyotes Howling, near Blacktail Pond (%s)'%f,author='National Park Service & MSU Acoustic Atlas / Jennifer Jerrett',page='https://www.nps.gov/yell/learn/photosmultimedia/sounds-coyote.htm',lic='Public domain (National Park Service)',licurl='https://www.nps.gov/yell/learn/photosmultimedia/soundlibrary.htm')
+    elif s.startswith('fsd:'):
+        import fsd; p,r=fsd.get_fsd(s[4:])
     elif s.startswith('sb:'):
         r=sb.src_sb(s[3:]); p=sb.get_sb(s[3:])[0]
     else:
@@ -46,6 +48,8 @@ def make(name,kind,parts,note='',maxd=None,fadeend=None):
     n=max(len(y)+int(dl*SR) for y,dl in ys); z=np.zeros(n)
     for y,dl in ys: k=int(dl*SR); z[k:k+len(y)]+=y
     if maxd: z=z[:int(maxd*SR)]; z=fadeout(z,fadeend or min(.15,maxd/3)); chs.append('shortened to %.2f s'%maxd)
+    f=sorted({q[0][4:] for q in parts if q[0].startswith('fsd:')})
+    if f: note+='; the recording taken from the FSD50K dataset (doi 10.5281/zenodo.4060432), clip '+', '.join(f)
     src=dict(srcs[0]); ti=[]; [ti.append(r['title']) for r in srcs if r['title'] not in ti]
     assert len({r['lic'] for r in srcs})==1,(name,srcs); au=[]; [au.append(r['author']) for r in srcs if r['author'] not in au]; src['author']=' ; '.join(au)
     pg=[]; [pg.append(r['page']) for r in srcs if r['page'] not in pg]; src['title']=' + '.join(ti); src['page']=' ; '.join(pg)

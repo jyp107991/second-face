@@ -73,10 +73,10 @@ Creative Commons Attribution 4.0 International, https://creativecommons.org/lice
   Licensed under Creative Commons: By Attribution 4.0 License  
   http://creativecommons.org/licenses/by/4.0/  
   Source: https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1900018 (used as mus_tense_1)
-- "Static Motion" Kevin MacLeod (incompetech.com)  
+- "Man Down" Kevin MacLeod (incompetech.com)  
   Licensed under Creative Commons: By Attribution 4.0 License  
   http://creativecommons.org/licenses/by/4.0/  
-  Source: https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1200062 (used as mus_tense_2)
+  Source: https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1700086 (used as mus_tense_2)
 
 ### Music: Jason Shaw
 
@@ -111,6 +111,13 @@ From SoundBible.com, Creative Commons Attribution 3.0, https://creativecommons.o
   Source: https://soundbible.com/1262-10-Guage-Shotgun.html (used in shot_shotgun_2)
 - "Bullet Whizzing By" by Mike Koenig, CC BY 3.0  
   Source: https://soundbible.com/1875-Bullet-Whizzing-By.html (used in whizz_1)
+
+### Sound effects: recordists of the FSD50K dataset
+
+Taken from FSD50K (E. Fonseca, X. Favory, J. Pons, F. Font, X. Serra, 2020, https://doi.org/10.5281/zenodo.4060432), a published dataset of Freesound recordings in which each keeps the licence its recordist gave it. Creative Commons Attribution 3.0, https://creativecommons.org/licenses/by/3.0/
+
+- "Uzi-serial-fire_96kHz-24bit" by ermfilm, CC BY 3.0  
+  Source: https://freesound.org/s/162436/ (used in shot_smg_1/2/3)
 
 ## 2. With thanks (no attribution required)
 
@@ -175,6 +182,11 @@ From SoundBible.com, Creative Commons Attribution 3.0, https://creativecommons.o
 - Kibblesbob: "Sniper Rifle"  
   https://soundbible.com/1788-Sniper-Rifle.html (shot_heavy_1/3)
 
+### FSD50K, recordings given to the public domain (CC0 1.0)
+
+- Adam_N: "Coin on coins_03"  
+  https://freesound.org/s/349275/ (coins_1)
+
 ### CC0 1.0 libraries on archive.org
 
 - USC School of Cinematic Arts and the Sunset Editorial collection, given to the Internet Archive
@@ -187,7 +199,7 @@ From SoundBible.com, Creative Commons Attribution 3.0, https://creativecommons.o
   - https://archive.org/details/Red_Library_Explosions (explosion_1/2)
   - https://archive.org/details/Red_Library_Fights (body_fall_3, hit_blade_1/2/3, hit_fist_1/2/3)
   - https://archive.org/details/Red_Library_Fire (loop_fire)
-  - https://archive.org/details/Red_Library_Foley_Props_1 (draw_weapon)
+  - https://archive.org/details/Red_Library_Foley_Props_1 (coins_2, draw_weapon)
   - https://archive.org/details/Red_Library_Foley_Props_2 (cloth_1/2/3)
   - https://archive.org/details/Red_Library_Foley_Props_3 (throw)
   - https://archive.org/details/Red_Library_Footsteps_1 (step_wood_1/2/3/4/5)
@@ -196,7 +208,7 @@ From SoundBible.com, Creative Commons Attribution 3.0, https://creativecommons.o
   - https://archive.org/details/Red_Library_Footsteps_4 (step_dirt_1/2/3/4/5)
   - https://archive.org/details/Red_Library_Guns_Misc (shot_heavy_2)
   - https://archive.org/details/Red_Library_Machines_1 (loop_engine)
-  - https://archive.org/details/Red_Library_Metal (machine_hurt_2)
+  - https://archive.org/details/Red_Library_Metal (armour_hit_1/2, machine_hurt_2)
   - https://archive.org/details/Red_Library_Water_1 (drink)
   - https://archive.org/details/Red_Library_Weapons_Swords (draw_weapon, hit_blade_1/2/3, swing_1/2/3/4)
   - https://archive.org/details/SSE_Library_AIR (gas_release_1/2)
@@ -204,21 +216,21 @@ From SoundBible.com, Creative Commons Attribution 3.0, https://creativecommons.o
   - https://archive.org/details/SSE_Library_BULLETS (ricochet_1/2/3)
   - https://archive.org/details/SSE_Library_DIRT_SAND (spot_rockfall_1/3)
   - https://archive.org/details/SSE_Library_DOORS (door_metal_close, door_metal_open)
-  - https://archive.org/details/SSE_Library_ELECTRICITY (machine_hurt_1/2, spark_1/2)
+  - https://archive.org/details/SSE_Library_ELECTRICITY (machine_hurt_1/2, spark_1/2/3)
   - https://archive.org/details/SSE_Library_FIGHT (body_fall_1/2, hit_blunt_1/2/3)
   - https://archive.org/details/SSE_Library_FIRE (fire_burst)
   - https://archive.org/details/SSE_Library_GLASS (step_glass_1/2/3/4/5)
-  - https://archive.org/details/SSE_Library_GUNS (dry_fire, reload_rifle, shot_revolver_1/2/3, shot_smg_1/2/3)
+  - https://archive.org/details/SSE_Library_GUNS (dry_fire, reload_rifle, shot_revolver_1/2/3)
   - https://archive.org/details/SSE_Library_MACHINES (loop_generator)
   - https://archive.org/details/SSE_Library_METAL (machine_down, machine_hurt_1/2, machine_step_1/2/3, spot_hammer_far_3, trap_snap)
   - https://archive.org/details/SSE_Library_NATURAL_DISASTER (spot_rockfall_2)
   - https://archive.org/details/SSE_Library_WATER (loop_steam, loop_stream)
-  - https://archive.org/details/SSE_Library_WEAPONS (armour_hit_1/2, hit_flesh_1/2/3, whizz_2/3)
+  - https://archive.org/details/SSE_Library_WEAPONS (hit_flesh_1/2/3, whizz_2/3)
   - https://archive.org/details/SSE_Library_WEATHER (spot_thunder_1/2/3)
   - https://archive.org/details/SSE_Library_WIND (spot_gust_1/2)
   - https://archive.org/details/SSE_Library_WOOD (trap_snap)
 - Nicholas A. Judy, The Designer's Choice
-  - https://archive.org/details/designers-choice-complete (bandage, coins_1/2/3, crate_close, crate_open, eat, hit_metal_1/2/3, hit_wood_1/2/3, lock_fail, lock_open, loop_fan, loop_saw, machine_down, machine_hurt_1, machine_step_1/2/3, page_1/2/3, pen_1/2, pickup_1/2/3, pills, shot_arc_1/2/3, spark_3, spot_crow_1/2/3, spot_drip_1/2/3, spot_hammer_far_1/2, step_concrete_1/2/3/4/5, step_glass_1/2/3/4/5, step_grass_1/2/3/4/5, step_snow_1/2/3/4/5, step_water_1/2/3/4/5, switch_1/2, tool_ratchet, ui_back, ui_close, ui_confirm, ui_deny, ui_lead, ui_level, ui_open, ui_quest, ui_save, ui_tap_1/2/3)
+  - https://archive.org/details/designers-choice-complete (bandage, coins_3, crate_close, crate_open, eat, hit_metal_1/2/3, hit_wood_1/2/3, lock_fail, lock_open, loop_fan, loop_saw, machine_down, machine_hurt_1, machine_step_1/2/3, page_1/2/3, pen_1/2, pickup_1/2/3, pills, shot_arc_1/2/3, spot_crow_1/2/3, spot_drip_1/2/3, spot_hammer_far_1/2, step_concrete_1/2/3/4/5, step_glass_1/2/3/4/5, step_grass_1/2/3/4/5, step_snow_1/2/3/4/5, step_water_1/2/3/4/5, switch_1/2, tool_ratchet, ui_back, ui_close, ui_confirm, ui_deny, ui_lead, ui_level, ui_open, ui_quest, ui_save, ui_tap_1/2/3)
 - Ayetherah
   - https://archive.org/details/ayetherah-dust-grass-v1 (hit_dirt_1/2/3)
   - https://archive.org/details/wood-hit-1 (hit_wood_1/2/3)
