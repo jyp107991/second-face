@@ -132,11 +132,19 @@ namespace SecondFace.Game.UI
             Figure = null;
         }
 
+        /// <summary>The figure after the people may have changed (each origin brings one): someone of it, where the one shown is not. (Choosing
+        /// an origin left the person before it under the new people's name.)</summary>
+        private void Follow()
+        {
+            if (_m.Rocketbox != null && (Creation.Look.Rb == null || !Offered(Creation.Look.Rb))) MakeFigure();
+            else Restyle();
+        }
+
         private void MakeFigure()
         {
             Figure?.Dispose();
             // (and on the first figure: a person of another people than the one shown chosen is replaced by the first of it)
-            if (_m.Rocketbox != null && (Creation.Look.Rb == null || _m.Rocketbox.Get(Creation.Look.Rb) == null || !OfPeople(Creation.Look.Rb))) { Creation.Look.Rb = null; PickPerson(0); }
+            if (_m.Rocketbox != null && (Creation.Look.Rb == null || _m.Rocketbox.Get(Creation.Look.Rb) == null || !Offered(Creation.Look.Rb))) { Creation.Look.Rb = null; PickPerson(0); }
             var prefab = PlayerBody.Base(Creation.Look, _m.BodyF, _m.BodyM, _m.Rocketbox);
             Figure = Figure.Create(prefab, _m.Idle, 720, 800);   // about the stage's own shape: nothing cropped
             if (Figure == null) return;
@@ -269,9 +277,9 @@ namespace SecondFace.Game.UI
             foreach (var o in Creation.Origins())
             {
                 var id = o.Id;
-                grid.Add(Choice(o.Name, Creation.Origin == id, () => { Creation.Choose(id); Restyle(); Refresh(); }, "origin-" + id, o.Blurb));
+                grid.Add(Choice(o.Name, Creation.Origin == id, () => { Creation.Choose(id); Follow(); Refresh(); }, "origin-" + id, o.Blurb));
             }
-            grid.Add(Choice(Strings.Get("create.own"), Creation.Origin == null, () => { Creation.Custom(); Refresh(); }, "origin-own", Strings.Get("create.own_note")));
+            grid.Add(Choice(Strings.Get("create.own"), Creation.Origin == null, () => { Creation.Custom(); Follow(); Refresh(); }, "origin-own", Strings.Get("create.own_note")));
 
             Named();
 
@@ -310,17 +318,13 @@ namespace SecondFace.Game.UI
 
         private bool Rb => _m.Rocketbox != null && Creation.Look.Rb != null;
 
-        /// <summary>The Rocketbox people this player may be (their sex, their people first).</summary>
+        /// <summary>The Rocketbox people this player may be (their sex; their people, and those nearest it where it has too few).</summary>
         private List<RbPerson> Choices() =>
-            RbPeople.PlayerChoices(Creation.Look.Body == "m", Creation.Look.Heritage).Where(p => _m.Rocketbox != null && _m.Rocketbox.Get(p.Id) != null).ToList();
+            PlayerPeople.Of(Creation.Look.Body == "m", Creation.Look.Heritage).Where(p => _m.Rocketbox != null && _m.Rocketbox.Get(p.Id) != null).ToList();
 
-        /// <summary>Whether a person is of the people chosen, or none of it is among the choices (then any will do).</summary>
-        private bool OfPeople(string rb)
-        {
-            var c = Choices();
-            var own = c.Where(p => p.People == Creation.Look.Heritage).ToList();
-            return own.Count == 0 || own.Any(p => p.Id == rb);
-        }
+        /// <summary>Whether a person is one of those offered for the people chosen. (Only the people's own counted: the step to a neighbour's
+        /// face went back to the first.)</summary>
+        private bool Offered(string rb) => Choices().Any(p => p.Id == rb);
 
         /// <summary>Steps to the next (or previous) person; 0 keeps the current one if it is still a choice, else the first.
         /// A new person starts from their own photographed face.</summary>
