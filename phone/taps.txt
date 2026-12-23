@@ -1,10 +1,6 @@
 # title
 15 shot start
 15 shot start
-15 shot start
-15 shot start
-15 shot start
-15 shot start
 1 tap 117 465
 12 shot create
 # the last page, the name typed there, and its button

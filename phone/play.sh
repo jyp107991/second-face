@@ -31,6 +31,19 @@ mem() { adb shell dumpsys meminfo "$P" 2>/dev/null | grep -E "TOTAL( PSS|:)|TOTA
 # lines: "<seconds from the last line> <what> [x y [x2 y2 ms]]", x and y in thousandths of the screen
 W=$(adb shell wm size | grep -o '[0-9]*x[0-9]*' | tail -1); A=${W%x*}; B=${W#*x}; [ "$A" -gt "$B" ] && { X=$A; Y=$B; } || { X=$B; Y=$A; }
 echo "screen $X x $Y"
+begun() { grep -q "Bootstrap: started" out/logcat.txt; }
+# where the app's threads stand and which of them work (twice, so that a slow one can be told from a stuck one)
+stacks() {
+  local p; p=$(adb shell pidof "$P" | tr -d '\r'); [ -n "$p" ] || return 0
+  adb root > /dev/null; sleep 3; adb wait-for-device
+  { echo "== $((SECONDS-T0)) s"; adb shell top -H -b -n 1 -p "$p" | head -25; adb shell "debuggerd -b $p"; } > "out/stacks_$1.txt" 2>&1
+}
+# the taps mean nothing until the title stands: waited for five minutes, and said if it never comes
+for i in $(seq 30); do
+  sleep 10; begun && break; alive || break
+  [ $i = 6 ] && { shot waiting; mem; stacks 1; }; [ $i = 12 ] && stacks 2; [ $i = 28 ] && { shot waiting; mem; stacks 3; }
+done
+begun && echo "the app stood after $((SECONDS-T0)) s" || { echo "the app never came to its title in $((SECONDS-T0)) s"; LATE=1; shot late; mem; }
 while read -r wait what a b c d ms; do
   [ -z "$wait" ] && continue; [ "${wait:0:1}" = "#" ] && continue
   sleep "$wait"
@@ -44,11 +57,11 @@ while read -r wait what a b c d ms; do
     text) adb shell input text "$a";;
     shot) shot "${a:-look}"; mem;;
   esac
-done < phone/taps.txt
+done < <([ -n "$LATE" ] || cat phone/taps.txt)
 shot end; mem
 mkdir -p out/files; adb pull /sdcard/Android/data/$P/files/. out/files 2>&1 | tail -1; find out/files -type f -size +20M -delete
 adb logcat -d -b crash -v time > out/crash.txt
 grep -E "Unity|DEBUG|AndroidRuntime|lowmemorykiller|ActivityManager.*$P" out/logcat.txt > out/unity.txt
 wc -l out/*.txt; head -c 3000 out/crash.txt; tail -40 out/unity.txt; cat out/memory.txt
 adb emu kill || true
-[ -z "$GONE" ] || exit 1
+[ -z "$GONE$LATE" ] || exit 1
