@@ -16,14 +16,18 @@ from here without guessing. Story-sensitive detail lives only in `story/` (never
 5. Render QA scripts (Playwright, node) are in the session scratchpad and may be gone — recreate from
    `tools/qa/` (committed copies, see §4) when needed.
 
-## 1a. NOW (2026-12-22): two lanes to v1 — read this first
+## 1a. NOW (2026-12-23): two lanes to v1 — read this first
 **Lane 1, the people (the motion gate).** `main` holds the official verdict: red, 720 failing cells of 55,845 (3,351 on 11-28, 1,172
 before batch 2), all of them in the fight; the everyday states are at 0. What is left, by state: the rifle's ready 171 (its line to the
 supporting hand, and the shoulders), the club's second blow for men 212, the bare fists 108, the rifle's hit 53, the rifle's throw 36, the
 rest under 30 each. **Next: the measure batch** (the owner's answers of 12-21 to how four things are read; it goes with the throw's mend
-and lands by LAND8, whose verdict comes from GitHub), **then batch 3** (parts that can be switched on one by one as each wins its trial: the
-men's club, the rifle's ready and hits, the crouch, the women's club). Trials run on GitHub from `wip/pick-*` branches, which never
-merge: a trial is a test that measures one change on the whole cast.
+and lands by LAND8, whose verdict comes from GitHub: running since 12-23 00:27Z on `wip/land8`), **then this branch into `main`, then
+batch 3**: 23 parts that can be switched on one by one, joined and compiled together on 12-23. Won so far: the rifle's hits and throw
+(720 to about 682), the men's club, the limbs of the dead, a lost pose, portraits, people's marks. On trial: the rifle's ready (some 280
+cells, the largest), the men's fists (108), the getting up, the women's club guard. Trials run on GitHub from `wip/pick-*` branches,
+which never merge: a trial is a test that measures one change on the whole cast.
+**After batch 3** the fight's states the gate does not yet judge join it with a baseline of their own (cover, other weapons in the crouch,
+what follows a throw, bare-hand kicks, lying down): the count will rise by over a thousand that day and then only fall.
 
 **Lane 2, the game (`wip/v1-int`).** Everything of P10–P13 that touches no file the gate's verdict covers
 (`docs/qa/gates/motion_gate_inputs.json`; check with `git diff --name-only main...wip/v1-int` before a merge). It is merged into
@@ -40,7 +44,8 @@ merge: a trial is a test that measures one change on the whole cast.
   `PlaceCells`, `CityKit`, `RegionKit`). The generated prefabs are not committed: the app's build and `PlacesPlayTests` make what changed.
   Their first pictures (2026-12-22) are not good enough: bare ground, flat concrete, nights near black, 86 of 272 views over 150 draw
   calls, 14 markers nobody can walk to. `wip/dress` dresses, lights and thins them, place by place (worked groups in place of strewn
-  things; its Unity run on ff045f58 is to be read before it is merged).
+  things). On 12-23 59 of its 67 tests passed; two of the rest are its own (shadows at the feet, the light a sneaker hides in) and are being
+  mended before it is merged. The story's places (`wip/camps`) come in the same way: deep water closed, fords built, the fallen searched.
 - **Systems that did nothing until now** (P12): levels can be spent (the character page), all perks, masteries, traits and faction
   ranks act, wounds and chems wear off, companions keep pace. A part of the perks needs files the gate covers and waits for a batch.
 - **The day goes on while the player walks** (72 real minutes a day, held in talks, pages and fights) and the weather is the regions' own;
@@ -50,15 +55,21 @@ merge: a trial is a test that measures one change on the whole cast.
   (`Saves`), a record of what went wrong that the player can send (`RunRecord`, `Troubles`), clearer fight colours, an icon, one signing
   key, a store bundle on demand, the old bodies left out of the app (`RetiredBodies`).
 
-**Left for v1**: the gate green; `wip/v1-int` proven in Unity and merged; the interior and city views looked at; touch sizes on
-every page; the profiler pass on the Floor tier; the owner's signing key (GitHub secrets `ANDROID_KEYSTORE_BASE64`,
+**The story plays through in Unity** (`StoryPlayTests`, two plans in ten stretches, each played once by 12-23): five without a difference, the
+others with one to three, mostly the game's clock standing ten minutes behind (mended). All ten are to pass on one commit.
+
+**Quality** is kept in `docs/qa/v1.md`: each thing found, how bad, and where its mend stands. Both code reviews of 12-23 are worked in.
+
+**Left for v1**: the gate green; `wip/v1-int` proven in Unity and merged; the dressed places looked at; the profiler pass on a phone; the owner's signing key (GitHub secrets `ANDROID_KEYSTORE_BASE64`,
 `ANDROID_KEYSTORE_PASS`, `ANDROID_KEYALIAS_NAME`, `ANDROID_KEYALIAS_PASS`); a full play-through by `docs/QA.md`; the tag.
 
 **The built app is played on an emulated phone** (`wip/phone`: `phone/play.sh`, `phone/taps.txt`; Android 35 and 36 on a server; it says
-whether the app works, not how fast it is). It takes an app built with `emulator` = true (a PC's processor).
+whether the app works, not how fast it is). It takes an app built with `emulator` = true (a PC's processor). On 12-23, by OpenGL: title to character
+creation, 1,334 MB (1,994 the day before). By Vulkan it stands at the splash: the emulator unpacks our compressed pictures on the server's
+processor; two other set-ups are being tried.
 
 **GitHub runs Unity** (`.github/workflows/android.yml`, by dispatch): `what` = tests, build or all; `filter` = Unity test names;
-`development` for the profiler; `package` = apk or store. The core's 700 tests run in `core.yml`.
+`development` for the profiler; `package` = apk or store. The core's 848 tests run in `core.yml`.
 Every job signs in to the one Unity account, and a dozen at once are refused: start few at a time (jobs take turns and try again by themselves).
 
 ## 1. Where the web game stood (one paragraph)
