@@ -37,3 +37,12 @@ A FIFTH BODY, ADDED 2026-12-26 17:00Z, before anything of this trial was read by
 N COUNTED BY ITSELF (2026-12-26 17:50Z; wip/pick-shares, runs 51972485893 and 51972692831 as it was, 51972901508 and 51973102840 with N; all 79 people in the gate's own places, the everyday states,
 33,692 cells): 209 failing to 185. 29 close, all C1 (Construction_Male_07 12, cap_Police_Male_04n 7, rel_MA19k 6, four others one each), and 5 open by a hair (0.49 to 0.51 cm against 0.5 four times;
 Female_Adult_08's turn 0.46 to 0.59). So some 24 of what the batch closes at rest is a reading put right and nobody looking better; the batch's report says so beside its count.
+
+RULE 3 FAILS (read 2026-12-26 22:30Z on run 51983730816, the batch's second rehearsal: 70 of the 79 people, the same code and bodies at rest as the running verdict's; read against run 51910150996):
+ the upper arm hangs further out, standing idle, by more than 2.5 degrees on five men in one of the two idles, and on four of them over both: cap_Police_Male_05n 13.5 to 18.6 (5.1), cap_Military_Male_03n 13.4 to 17.5
+ (4.1), Male_Adult_10 13.6 to 17.2 (3.6), Male_Adult_16 (3.3 in idle1), Male_Adult_06 11.4 to 14.0 (2.7 over both). All stay within a hanging arm's limit; the rule asked for more than that, and it is not loosened.
+ For the record, rules 1 and 2 held there: 198 of 213 closed (170 asked), 1 everyday cell opened, of C1.
+ Rule 4's pictures (run 52013616737) were seen before this and not yet judged: the arms hang on all three; one man shows a sliver of his inner shirt at the armpit, one woman her shirt through the back of her jacket and in the armpit.
+ The same three people before the batch are being pictured. It no longer decides anything here; it goes with the next form.
+C0 AND S4 ARE OUT OF BATCH 3, and G and E with them, which go in only together with C0 (docs/qa/batch3_rules.md). N stays, as it was written. The verdict that is running (51992488879) is of the tree with them in and lands nothing.
+All of it stands on wip/pick-cloth3 (ef163c14). A next form has to say what holds the five men's arms out once nothing of the clothes is given, and take that away.
