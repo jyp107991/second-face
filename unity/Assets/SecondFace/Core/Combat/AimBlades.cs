@@ -15,8 +15,8 @@ namespace SecondFace.Core.Combat
 
         private static readonly Dictionary<string, double> Table = new()
         {
-            ["rifle_aim/f"] = 1.87,   // rifle_aim_cmu
-            ["rifle_aim/m"] = 1.156,   // rifle_aim_cmu
+            ["rifle_aim/f"] = 1.95,   // rifle_aim_cmu
+            ["rifle_aim/m"] = 1.045,   // rifle_aim_cmu
         };
     }
 }
