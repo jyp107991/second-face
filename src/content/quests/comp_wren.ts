@@ -1,4 +1,5 @@
 import type { QuestDef } from '../../engine/quest/quest';
+import { WREN_GONE } from './gone';
 
 /**
  * Wren Calloway's personal line (U8). It opens at a fire once she knows her name is on the city's list, and resolves
@@ -24,6 +25,7 @@ export const q_comp_wren: QuestDef = {
         { if: { flag: 'wren_bridge', eq: 'stood_down' }, stage: 'stood_down' },
         { if: { flag: 'wren_bridge', eq: 'raid' }, stage: 'raid' },
         { if: { flag: 'wren_bridge', eq: 'alone' }, stage: 'alone' },
+        { if: WREN_GONE, stage: 'parted' },
       ],
     },
     raid: {
@@ -36,6 +38,7 @@ export const q_comp_wren: QuestDef = {
         { if: { flag: 'bw_raid', eq: 'won' }, stage: 'walked' },
         { if: { flag: 'bw_raid', eq: 'lost' }, stage: 'hanged' },
         { if: { flag: 'wren_bridge', eq: 'stood_down' }, stage: 'stood_down' },
+        { if: WREN_GONE, stage: 'parted' },
       ],
     },
     alone: {
@@ -45,6 +48,7 @@ export const q_comp_wren: QuestDef = {
         { if: { flag: 'bw_raid', eq: 'won' }, stage: 'walked' },
         { if: { flag: 'bw_raid', eq: 'lost' }, stage: 'hanged' },
         { if: { flag: 'wren_bridge', eq: 'raid' }, stage: 'raid' },
+        { if: WREN_GONE, stage: 'parted' },
       ],
     },
     stood_down: {
@@ -57,6 +61,7 @@ export const q_comp_wren: QuestDef = {
       end: 'done',
       onEnter: [{ set: 'wren_rope', value: 'broken' }, { set: 'forecast_broken' }, { decision: { id: 'wren_rope', text: 'Wren took the bridge on her own night, and walked off it.' } }],
     },
+    parted: { journal: 'Wren is gone, and whatever she does about the bridge she will not do with me.', end: 'failed' },
     hanged: {
       journal: 'The raid went wrong, and the city had its example the way it wrote it. They left her on the booth a day, for the street to see.',
       end: 'failed',

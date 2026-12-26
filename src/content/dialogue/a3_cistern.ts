@@ -1153,7 +1153,8 @@ export const d_a3_pumprun: DialogueDef = {
 export const d_a3_inner_door: DialogueDef = {
   id: 'd_a3_inner_door', owner: 'narrator',
   start: [
-    { if: ALL({ flag: 'a3_open' }, DOOR_OPEN), node: 'a3_open' },
+    { if: ANY(F('a3_c9', 'opened'), F('a3_c9', 'relocated')), node: 'a3_settled' },
+    { if: ALL({ flag: 'a3_open' }, DOOR_OPEN, NOT(F('a3_c9', 'sealed'))), node: 'a3_open' },
     { if: { flag: 'a3_open' }, node: 'a3_shut' },
     ...d_c9_great_door.start,
   ],
@@ -1163,6 +1164,11 @@ export const d_a3_inner_door: DialogueDef = {
       text: 'The great door stands open on the apron\'s light, its weld torn along the seam like a seam in cloth. Out there, Knock in its doorways; at the yellow line, the column, waiting in its grey.',
       again: 'The open door. The light. The line.',
       options: [{ id: 'a3d.out', text: '(Go out onto the apron.)', effects: [{ event: 'goto', data: { location: 'c9_mouth', spawn: 'door' } }], exit: true, repeat: true }, { text: '(Step back.)', exit: true }],
+    },
+    a3_settled: {
+      text: 'The great door stands open, swung out over its white arc, and the apron is bright beyond it.',
+      again: 'The open door. The light.',
+      options: [{ id: 'a3d.out.settled', text: '(Go out onto the apron.)', effects: [{ event: 'goto', data: { location: 'c9_mouth', spawn: 'door' } }], exit: true, repeat: true }, { text: '(Step back.)', exit: true }],
     },
     a3_shut: {
       text: 'The great door from inside: ninety years of paint, and along the seam, grey and lumpy, the bead of Elspeth Halloran\'s weld, laid by hand. The wheel is locked out; the panel beside it is dark. Bram keeps the key.',

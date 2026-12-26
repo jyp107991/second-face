@@ -1,4 +1,5 @@
 import type { QuestDef } from '../../engine/quest/quest';
+import { NINE_GONE } from './gone';
 
 /** Assessor Nine's personal line (U8): a deed for a municipal unit nobody signed for. Started at Nine's camp fire
  * (d_md_nine, stage 2); its conversations are the records terminal, the desk warden and Captain Lowe (dialogue/meridian.ts)
@@ -20,7 +21,7 @@ export const q_comp_nine: QuestDef = {
         { id: 'read', text: 'Read Nine\'s entry in the asset register', done: { flag: 'nine_title_read' } },
         { id: 'deed', text: 'Get a deed made: witnessed by the captain, bought at the desk, or written', at: { map: 'md_precinct' }, done: { flag: 'nine_deed_made' } },
       ],
-      next: [{ if: { flag: 'nine_deed_made' }, stage: 'name' }],
+      next: [{ if: NINE_GONE, stage: 'parted' }, { if: { flag: 'nine_deed_made' }, stage: 'name' }],
     },
     name: {
       journal: 'A deed for Nine, with the keeper\'s line empty. The entry said its title lapsed with the department that issued it, and gave a date for its disposal: next year. Nine would like my advice on the name. It has not promised to take it.',
@@ -29,8 +30,10 @@ export const q_comp_nine: QuestDef = {
         { if: { flag: 'nine_deed', eq: 'self' }, stage: 'self' },
         { if: { flag: 'nine_deed', eq: 'player' }, stage: 'player' },
         { if: { flag: 'nine_deed', eq: 'city' }, stage: 'city' },
+        { if: NINE_GONE, stage: 'parted' },
       ],
     },
+    parted: { journal: 'Nine is gone, and the keeper\'s line on its deed stays blank.', end: 'failed' },
     self: { journal: 'Keeper: Unit 9. A thing that owns itself, under a clause nobody wrote. When the date comes, the schedule will find an asset with a keeper, and the keeper will decline.', end: 'done' },
     player: { journal: 'Keeper: me. Nine is owned by someone who reads, it says, and will take lawful orders and note the others. When the date comes, the city will have to ask me.', end: 'done' },
     city: { journal: 'Keeper: the city. Lawful, and what the schedule expects. Nine put the deed in the city\'s ledger and said it would finish the file before the date.', end: 'done' },

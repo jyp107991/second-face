@@ -1,5 +1,6 @@
 import type { QuestDef, StageDef } from '../../engine/quest/quest';
 import type { Cond } from '../../engine/world/logic';
+import { KES_GONE } from './gone';
 
 /**
  * Act 2, B4b: Halcyon, the arcology on the rim above the Skirts. Beat 16 inside the gate (the stages of `q_a2_halcyon`
@@ -254,7 +255,11 @@ export const q_hc_kes: QuestDef = {
         { id: 'keeper', text: 'Whoever holds the job now', at: { map: 'hc_works' }, done: { knows: 'hc_lawal_told' }, optional: true },
         { id: 'answer', text: 'Kes decides', done: { flag: 'hc_kes_contract' } },
       ],
-      next: [{ if: KESC('refused'), stage: 'refused' }, { if: KESC('turned'), stage: 'turned' }, { if: KESC('urged'), stage: 'urged' }],
+      next: [{ if: KESC('refused'), stage: 'refused' }, { if: KESC('turned'), stage: 'turned' }, { if: KESC('urged'), stage: 'urged' }, { if: KES_GONE, stage: 'parted' }],
+    },
+    parted: {
+      journal: 'Kes left before she gave the Concern its answer. If she ever did, I was not there to hear it.',
+      end: 'failed',
     },
     refused: {
       journal: 'Kes tore the Concern\'s contract into strips, slowly, on the Board\'s own carpet, and put the strips in her jacket "for the stove". Then she laughed until she had to sit down. "Obviously," she said. "Obviously."',

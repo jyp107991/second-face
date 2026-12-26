@@ -853,7 +853,29 @@ export const cistern9: MapDef = {
       if: {
         all: [
           {
-            flag: "a3_door_cycled"
+            any: [
+              {
+                all: [
+                  {
+                    flag: "a3_door_cycled"
+                  },
+                  {
+                    not: {
+                      flag: "a3_c9",
+                      eq: "sealed"
+                    }
+                  }
+                ]
+              },
+              {
+                flag: "a3_c9",
+                eq: "opened"
+              },
+              {
+                flag: "a3_c9",
+                eq: "relocated"
+              }
+            ]
           },
           {
             not: {
@@ -1575,7 +1597,14 @@ export const cistern9: MapDef = {
       ],
       if: {
         not: {
-          flag: "a3_door_cycled"
+          any: [
+            {
+              flag: "a3_door_cycled"
+            },
+            {
+              flag: "a3_c9"
+            }
+          ]
         }
       }
     },

@@ -19,6 +19,8 @@ namespace SecondFace.Game.UI
         public VisualElement Objective { get; }
         /// <summary>What a place says as the player comes into it, under the objective.</summary>
         public PlaceCard Place { get; }
+        /// <summary>How far down the picture what a place says may reach (share of its height).</summary>
+        public const float ReadsTo = 0.46f;
         /// <summary>What people say as the player goes by, over their heads.</summary>
         public BarkLabel Bark { get; }
         public VisualElement Party { get; }
@@ -73,7 +75,13 @@ namespace SecondFace.Game.UI
             column.AddToClassList("sf-hud__column");
             _column = column;
             column.Add(Objective);
-            Place = new PlaceCard(column, () => Party.childCount > 0 && Party.worldBound.height > 0f ? Party.worldBound.yMin : ui.Root.worldBound.yMax);
+            Place = new PlaceCard(column, () =>
+            {
+                // (over the middle of the picture, where the player stands and who is spoken to beside them: a longer text comes in more pieces.
+                // Half-way down it lies over who stands to the player's left, and a finger put on them turns its page)
+                var all = ui.Root.worldBound; var end = all.yMin + all.height * ReadsTo;
+                return Party.childCount > 0 && Party.worldBound.height > 0f ? Math.Min(Party.worldBound.yMin, end) : end;
+            });
             area.Add(column);
 
             Compass = new Compass();

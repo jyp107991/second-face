@@ -361,6 +361,7 @@ namespace SecondFace.Tests
                 Assert.That(card.On, Is.True);
                 Assert.That(card.Root.worldBound.yMin, Is.GreaterThanOrEqualTo(hud.Objective.worldBound.yMax), "under the objective");
                 Assert.That(card.Root.worldBound.yMax, Is.LessThan(hud.Party.worldBound.yMin), $"{width}: clear of the party");
+                Assert.That(card.Root.worldBound.yMax, Is.LessThanOrEqualTo(_ui.Root.worldBound.height * Hud.ReadsTo + 1f), $"{width}: over the middle, where people stand");
                 Assert.That(card.Root.worldBound.xMax, Is.LessThan(hud.Compass.worldBound.xMin), "and of the compass");
                 Assert.That(card.Root.worldBound.xMax, Is.LessThan(hud.Eye.worldBound.xMin + 1f), "and of the eye");
                 Assert.That(card.Root.worldBound.height, Is.GreaterThanOrEqualTo(48f), "a finger's target");
@@ -397,9 +398,16 @@ namespace SecondFace.Tests
                 Assert.That(card.On, Is.False);
                 card.Tick((float)SecondFace.Core.World.Reading.Seconds(first) + 0.1f, true);
                 Assert.That(card.Showing, Is.Not.Null.And.Not.EqualTo(first), "the next part");
-                var parts = 1;
-                while (card.Showing != null && parts++ < 9) card.Next();
+                // (each part laid out before the next is asked for: what is over is cut then, and nothing of it is lost)
+                var parts = 1; var read = first;
+                while (card.Showing != null && parts++ < 12)
+                {
+                    for (var i = 0; i < 4; i++) { card.Tick(0.02f, true); yield return null; }
+                    Assert.That(card.Root.worldBound.yMax, Is.LessThanOrEqualTo(_ui.Root.worldBound.height * Hud.ReadsTo + 1f), $"{width}: part {parts} over the middle");
+                    read += " " + card.Showing; card.Next();
+                }
                 Assert.That(card.Showing, Is.Null, "tapped through to its end");
+                Assert.That(read, Is.EqualTo(passage), $"{width}: every word of it, once");
                 Object.Destroy(_ui.gameObject);
                 _rt.Release(); Object.Destroy(_rt);
                 _ui = null; _rt = null;

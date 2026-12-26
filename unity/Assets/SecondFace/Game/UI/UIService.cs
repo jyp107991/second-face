@@ -296,5 +296,16 @@ namespace SecondFace.Game.UI
             for (var e = Root; e != null; e = e.parent) if (picked == e) return false;   // the root and the panel's own
             return true;
         }
+
+        /// <summary>What of the interface lies over a point of the screen, by name, with where it stands (tests say it); null: nothing.</summary>
+        public string Over(Vector2 screen)
+        {
+            var panel = Root?.panel;
+            if (panel == null || !Covers(screen)) return null;
+            var picked = panel.Pick(ToPanel(screen)); var named = picked;
+            while (named.parent != null && named != Root && string.IsNullOrEmpty(named.name)) named = named.parent;
+            var b = named.worldBound; var r = Root.worldBound;
+            return $"{named.name} ({string.Join(" ", named.GetClasses())}) {b.xMin:0} to {b.xMax:0} of {r.width:0}, {b.yMin:0} to {b.yMax:0} of {r.height:0}";
+        }
     }
 }

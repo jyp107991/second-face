@@ -250,6 +250,7 @@ namespace SecondFace.Tests
             LogAssert.ignoreFailingMessages = true;
             Application.logMessageReceived += Logged;
             _t0 = Now;
+            yield return PhoneShape.Take();
             yield return KnockTests.NewGame(b => _boot = b);
             _seconds = 120;   // (the title, and making somebody of their own)
             var most = 0f; var since = 0.0; var stuck = false;

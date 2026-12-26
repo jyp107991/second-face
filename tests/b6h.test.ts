@@ -208,6 +208,23 @@ describe('B6h: the grate and the pump run', () => {
   });
 });
 
+describe('B6h: the great door is open from both its sides or from neither', () => {
+  it('however it came to stand as it does, turned from outside or settled', () => {
+    const out = (g: G) => C9().exits!.some((e) => e.x === 5 && e.y === 1 && cond(e.if, g));
+    for (const [flags, open] of [
+      [{ a3_door_cycled: true }, true], [{}, false],
+      [{ a3_c9: 'opened', a3_c9_how: 'ines' }, true], [{ a3_c9: 'relocated' }, true], [{ a3_c9: 'opened', a3_door_cycled: true }, true],
+      [{ a3_c9: 'sealed', a3_c9_how: 'welded' }, false], [{ a3_c9: 'sealed', a3_door_cycled: true }, false],
+    ] as [Record<string, string | boolean>, boolean][]) {
+      const a = inside('truce', { flags }, 'shaft');
+      expect(out(a.g), `the way out, ${JSON.stringify(flags)}`).toBe(open);
+      expect(opts(talk('d_a3_inner_door', a.g, a.q)).includes('(Go out onto the apron.)'), `the door from inside, ${JSON.stringify(flags)}`).toBe(open);
+      const b = game('truce', { flags: { ...flags, a3_inside: true } });
+      expect(opts(talk('d_kn_door', b.g, b.q)).includes('(Walk in.)'), `the door from outside, ${JSON.stringify(flags)}`).toBe(open);
+    }
+  });
+});
+
 describe('B6h: the great door\'s manual cycle', () => {
   it('Mechanics 50: the plate, the warning, the door open for everybody; the column comes down and holds at the line; the door stage at once', () => {
     const a = game();

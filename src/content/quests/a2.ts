@@ -1,5 +1,6 @@
 import type { QuestDef } from '../../engine/quest/quest';
 import type { Cond } from '../../engine/world/logic';
+import { NINE_GONE, PETRA_SILENT } from './gone';
 
 /** Act 2, part 1: the road east — Ninebridge. */
 
@@ -186,8 +187,9 @@ export const q_of_rite: QuestDef = {
     asked: {
       journal: 'The Choir\'s door is a burial: raise a cairn in the ground under the windpump for someone I have lost, with Petra Mason saying the words, and I am a sister or brother of the Open Sky — which opens the long halls, and other doors.',
       objectives: [{ id: 'cairn', text: 'Raise a cairn at the burial ground', done: { flag: 'sky_rite' } }],
-      next: [{ if: { flag: 'sky_rite' }, stage: 'done' }],
+      next: [{ if: { flag: 'sky_rite' }, stage: 'done' }, { if: PETRA_SILENT, stage: 'unsaid' }],
     },
+    unsaid: { journal: 'There is nobody at Openfield who will say the words for me now. The stones stay in the glass-crust.', end: 'failed' },
     done: { journal: 'A cairn under the windpump with no name on it, and a stone from it in my pack. Sister, or brother, of the Open Sky. The Choir\'s halls are open to me from Shale to the city.', end: 'done', onEnter: [{ decision: { id: 'sky_rite', text: 'I raised a cairn under the open sky at Openfield and took the Choir\'s second vow.' } }] },
   },
 };
@@ -261,8 +263,9 @@ export const q_c4_diary: QuestDef = {
     carry: {
       journal: 'The last doctor of Cistern 4 wrote the end of it in a clinic ledger, and addressed the last page to whoever came from Meridian. Nobody came. I have it. The city is west, over the glass.',
       objectives: [{ id: 'deliver', text: 'Put the diary in front of someone in Meridian who should read it', at: { map: 'md_precinct' }, done: { flag: 'c4_diary_delivered' } }],
-      next: [{ if: { flag: 'c4_diary_delivered' }, stage: 'delivered' }],
+      next: [{ if: { flag: 'c4_diary_delivered' }, stage: 'delivered' }, { if: NINE_GONE, stage: 'unread' }],
     },
+    unread: { journal: 'The one desk in the Precinct that would have read it is empty. The ledger stays in my pack, still addressed to whoever comes.', end: 'failed' },
     delivered: { journal: 'Read, in the city it was written to. What that changes is the city\'s to decide.', end: 'done' },
   },
 };
@@ -312,8 +315,9 @@ export const q_md_exam: QuestDef = {
     sit: {
       journal: 'The records office sets an exam for provisional residents: five questions on the charter, the drains and the Restoration Calendar. Three right and the card is mine. The assessor says the questions are the same every year; it has filed a complaint about that.',
       objectives: [{ id: 'pass', text: 'Pass the exam', at: { map: 'md_precinct' }, done: { flag: 'md_exam_passed' } }],
-      next: [{ if: { flag: 'md_exam_passed' }, stage: 'passed' }],
+      next: [{ if: { flag: 'md_exam_passed' }, stage: 'passed' }, { if: NINE_GONE, stage: 'unmarked' }],
     },
+    unmarked: { journal: 'The assessor\'s desk is empty, and nobody else in the records office has ever set the exam. My card stays provisional.', end: 'failed' },
     passed: { journal: 'Three of five, or better. A citizen of the Precinct, by examination, which the assessor says is the only lawful way and the least used.', end: 'done' },
   },
 };

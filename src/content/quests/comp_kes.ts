@@ -1,5 +1,6 @@
 import type { QuestDef } from '../../engine/quest/quest';
 import type { Cond } from '../../engine/world/logic';
+import { KES_GONE } from './gone';
 
 /**
  * Kes Oyelaran's personal line (U8): Slack. It opens at her stage-3 fire (d_hs_kes) once both of the Skirts' lines are
@@ -33,12 +34,14 @@ export const q_comp_kes: QuestDef = {
         { if: LINK('cut'), stage: 'free' },
         { if: LINK('dark'), stage: 'dark' },
         { if: LINK('kept'), stage: 'kept' },
+        { if: KES_GONE, stage: 'parted' },
       ],
     },
     free: { journal: 'Lev Ostrander cut the port out of Kes\'s neck while I held the channel, and dropped it in a dish: a coin with a wire tail. "It\'s quiet," she said. "It\'s so quiet." She is blind on the grid now, and free of it.', end: 'done' },
     fits: { journal: 'Lev cut the port out of Kes\'s neck, and the channel jumped under my hands halfway through. She lives. She has fits now, at night, and says it was worth it, and asks me to ask her again tomorrow.', end: 'done' },
     dark: { journal: 'In the pay office\'s exchange at night Kes turned the Concern\'s door on her own port for good. Nobody on the hill can see her, and she keeps her sight on the grid. "Nobody\'s looking," she said. "For good."', end: 'done' },
     kept: { journal: 'Kes kept the port in her neck. She knows what it is now, she says, and that is different from not knowing. An hour a night is hers; the rest she will fight for.', end: 'done' },
+    parted: { journal: 'Kes is gone, and the port in her neck went with her. What she does about it now is hers.', end: 'failed' },
     sold: { journal: 'I sold the door in the Concern\'s chrome to the Contract Office, and Kes\'s name with it. Agnes Bell put a watch on every port in the Skirts. Kes is gone.', end: 'failed' },
   },
 };

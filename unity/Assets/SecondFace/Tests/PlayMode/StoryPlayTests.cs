@@ -41,7 +41,7 @@ namespace SecondFace.Tests
         public void Setup() => new PlacesPlayTests().Setup();
 
         [UnitySetUp]
-        public IEnumerator Clean() => BootTests.Clear();
+        public IEnumerator Clean() { yield return PhoneShape.Take(); yield return BootTests.Clear(); }
 
         [UnityTearDown]
         public IEnumerator CleanUp()
@@ -696,7 +696,7 @@ namespace SecondFace.Tests
             var at = cam.WorldToScreenPoint(it.transform.position + Vector3.up * 0.9f); var me = Walk.Walker.transform;
             string met;
             if (at.z <= 0f || at.x < 0f || at.y < 0f || at.x > cam.pixelWidth || at.y > cam.pixelHeight) met = $"off the screen ({at.x:0}, {at.y:0} of {cam.pixelWidth} by {cam.pixelHeight})";
-            else if (UIService.Instance != null && UIService.Instance.Covers(at)) met = "the interface lies over it";
+            else if (UIService.Instance != null && UIService.Instance.Covers(at)) met = "the interface lies over it: " + UIService.Instance.Over(at);
             else
             {
                 var found = Interactable.Near(cam, at, me);
