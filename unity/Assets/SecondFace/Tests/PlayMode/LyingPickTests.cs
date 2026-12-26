@@ -147,24 +147,28 @@ namespace SecondFace.Tests
         /// limb is about it; and of each part's points the outermost in 128 directions (a hand's 64, and each finger bone's 12 apart), in the bone's own space.</summary>
         private static void Measure(RocketboxCatalog cat, string id, Transform root)
         {
-            var go = Object.Instantiate(cat.Get(id), new Vector3(0f, 0f, 12f), Quaternion.identity, root); var fingers = new Dictionary<Transform, HumanBodyBones>();
+            var go = Object.Instantiate(cat.Get(id), new Vector3(0f, 0f, 12f), Quaternion.identity, root); var fingers = new List<(HumanBodyBones Hand, HumanBodyBones Bone, Vector3 A, Vector3 B)>();
             Dress(go, id);   // (what they wear is laid on here: bare, a pouch or a coat was missing from the shape and from the parts, the first run)
             var a = go.GetComponentInChildren<Animator>(); var bones = Bones(a); var by = new Dictionary<HumanBodyBones, List<Vector3>>(); var parts = Parts[id] = new Dictionary<string, HumanBodyBones[]>();
             var baked = new Mesh();
-            for (var b = HumanBodyBones.LeftThumbProximal; b <= HumanBodyBones.RightLittleDistal; b++) if (a.GetBoneTransform(b) is { } f && f != null) fingers[f] = b;
+            foreach (var (hand, first) in new[] { (HumanBodyBones.LeftHand, HumanBodyBones.LeftThumbProximal), (HumanBodyBones.RightHand, HumanBodyBones.RightThumbProximal) })
+                for (var k = 0; k < 15; k += 3)   // (five fingers of three bones; the last bone's end as far on as three quarters of the one before it; the palm to each root)
+                {
+                    if (a.GetBoneTransform(hand) is not { } h || a.GetBoneTransform(first + k) is not { } x || a.GetBoneTransform(first + k + 1) is not { } y || a.GetBoneTransform(first + k + 2) is not { } z) continue;
+                    fingers.Add((hand, hand, h.position, x.position)); fingers.Add((hand, first + k, x.position, y.position)); fingers.Add((hand, first + k + 1, y.position, z.position));
+                    fingers.Add((hand, first + k + 2, z.position, z.position + (z.position - y.position) * 0.75f));
+                }
             foreach (var r in Skins(go))
             {
                 r.BakeMesh(baked, true); var v = baked.vertices; var use = Solid(r, baked); var m = Matrix4x4.TRS(r.transform.position, r.transform.rotation, Vector3.one); var of = parts[r.name] = new HumanBodyBones[v.Length];
-                var weights = r.sharedMesh.boneWeights; var rig = r.bones;
-                Assert.That(weights.Length, Is.EqualTo(v.Length), id + " " + r.name + ": the skin's weights can be read");
                 for (var i = 0; i < v.Length; i++)
                 {
                     var p = m.MultiplyPoint3x4(v[i]); var best = float.MaxValue;
                     foreach (var (bone, x, y, thick) in bones) { var d = FromLine(p, x, y) - thick; if (d < best) { best = d; of[i] = bone; } }
                     if (!use[i]) continue;
-                    var to = of[i];   // (a hand's points by the finger bone that moves them)
+                    var to = of[i]; var near = float.MaxValue;   // (a hand's points by the finger bone nearest to them)
                     if (to == HumanBodyBones.LeftHand || to == HumanBodyBones.RightHand)
-                        for (var t = weights.Length == v.Length && rig[weights[i].boneIndex0] is { } w ? w : null; t != null; t = t.parent) if (fingers.TryGetValue(t, out var finger)) { to = finger; break; }
+                        foreach (var (hand, bone, x, y) in fingers) if (hand == of[i]) { var d = FromLine(p, x, y); if (d < near) { near = d; to = bone; } }
                     if (!by.TryGetValue(to, out var l)) by[to] = l = new List<Vector3>(); l.Add(p);
                 }
             }
