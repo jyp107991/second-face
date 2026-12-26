@@ -788,20 +788,21 @@ namespace SecondFace.Tests
         // the fight alone, every weapon, the women (the take is theirs alone) in three parts, three arms: A batch 3 as it is; K the feet set down as they
         // will stand (Fighter.Settle); A2 as A. Rules: docs/qa/picks/feet5.txt
         private static bool FightAlone;
-        private static IEnumerator FeetArms(HumanMotionGateTests on, int part)
+        private static IEnumerator FeetArms(HumanMotionGateTests on, int part, string trace = null)
         {
 #if UNITY_EDITOR
             LogAssert.ignoreFailingMessages = true;   // (an error line is counted by the reader, never the end of the run)
             var cat = AssetDatabase.LoadAssetAtPath<RocketboxCatalog>("Assets/SecondFace/People/Rocketbox/RocketboxCatalog.asset");
             var ids = cat.People.Where(e => e != null && e.Prefab != null && RbPeople.Of(e.Id) is { Male: false }).Select(e => e.Id).OrderBy(s => s).Where((_, i) => i % 3 == part - 1).ToArray();
             var all = 0;
-            foreach (var arm in new[] { "A", "K", "A2" })
+            var was = System.Environment.GetEnvironmentVariable("GATE_TRACE"); if (trace != null) System.Environment.SetEnvironmentVariable("GATE_TRACE", trace);
+            foreach (var arm in trace != null ? new[] { "A", "K" } : new[] { "A", "K", "A2" })
             {
                 var measured = new int[1]; var failed = new List<string>();
                 Fighter.PickSettle = arm == "K"; FightAlone = true;
                 var inner = Fixed(on.Gate(ids, $"motion_gate_feet5_{part}_{arm}", captures: false, failures: failed, assert: false, measured: measured));
                 try { while (inner.MoveNext()) yield return inner.Current; }
-                finally { FightAlone = Fighter.PickSettle = false; }
+                finally { FightAlone = Fighter.PickSettle = false; if (trace != null && arm == "K") System.Environment.SetEnvironmentVariable("GATE_TRACE", was); }
                 all += measured[0];
                 Debug.Log($"TEMP feet pick 5: part {part}, arm {arm}: {ids.Length} people, {measured[0]} measures, {failed.Count} past their limits");
             }
@@ -813,6 +814,9 @@ namespace SecondFace.Tests
         [UnityTest, Timeout(18000000)] public IEnumerator FeetFive1() => FeetArms(this, 1);
         [UnityTest, Timeout(18000000)] public IEnumerator FeetFive2() => FeetArms(this, 2);
         [UnityTest, Timeout(18000000)] public IEnumerator FeetFive3() => FeetArms(this, 3);
+        /// <summary>The two women whose knee or foot K opened, among the same people as then, their frames kept: a look for the cause; no rule is read by it.</summary>
+        [UnityTest, Timeout(18000000)] public IEnumerator FeetFiveTrace3() => FeetArms(this, 3, "Female_Adult_12");
+        [UnityTest, Timeout(18000000)] public IEnumerator FeetFiveTrace1() => FeetArms(this, 1, "Female_Adult_17");
 
         // ---------------------------------------------------------------- TEMP the picks' pictures (never to land)
         /// <summary>What a pick does to the eye: each scene once an arm, a picture every tenth of a second from the game's camera at its closest (its middle, enlarged): unity/Screenshots/

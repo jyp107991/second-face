@@ -27,3 +27,5 @@ READ, 2026-12-26 (runs FeetFive1..3 over all 25 women, FeetFiveSeen 51935605578 
  K GOES INTO BATCH 4, for good and without the switch, once batch 3 is in (it stands on batch 3's crouch).
  Opened, to be listed as waivers then if they are still there: Kb of Female_Adult_12 in six states (149 to 152 against 148), her C1 cover:club2,
  C1 rise:unarmed 2, C1 cover:pistol 1, F4 cover_up:rifle 1, C1 crouch:rifle 1.
+ LOOKED INTO AFTER THE READING (2026-12-26): batch 4's own line for this part (docs/qa/batch4_rules.md) allows no F1, F2, F4, K1 or Kb cell opened on anybody, and seven of the twelve
+ are of those. So K as it is would miss it. FeetFiveTrace3 and _1 play the same people again and keep the two women's frames, to find the cause. No rule above is read by them.
