@@ -101,6 +101,10 @@ namespace SecondFace.Game.People
             Apply();
         }
 
+        /// <summary>The grey that the years in <see cref="Aged"/> bring by themselves, by the one greying there is (<see cref="Ageing.Grey"/>:
+        /// none before 55): a face nineteen years on is forty-three, and its hair is not grey yet.</summary>
+        private float GreyOfYears => (float)Ageing.Grey(Ageing.MadeAt + Aged * Ageing.ShapeYears);
+
         /// <summary>Writes the weights to every driven renderer.</summary>
         public void Apply()
         {
@@ -131,24 +135,24 @@ namespace SecondFace.Game.People
                     var c = BeardColour;
                     c.a = 1f;
                     _block.SetColor(RecolourId, c);
-                    _block.SetFloat(GreyId, Mathf.Clamp01(Mathf.Max(BeardGrey, Aged * 0.9f)));
+                    _block.SetFloat(GreyId, Mathf.Clamp01(Mathf.Max(BeardGrey, GreyOfYears)));
                     r.SetPropertyBlock(_block);
                 }
                 else if (r.name.Contains("Hair_") && HairColour.a > 0.001f && m.HasProperty(RecolourId))   // own or a piece
                 {
-                    // the chosen colour, its strands greying with age (the photograph is fully aged)
+                    // the chosen colour, its strands greying with the years
                     r.GetPropertyBlock(_block);
                     var c = HairColour;
                     c.a = 1f;
                     _block.SetColor(RecolourId, c);
-                    _block.SetFloat(GreyId, Mathf.Clamp01(Mathf.Max(HairGrey, Aged * 0.85f)));
+                    _block.SetFloat(GreyId, Mathf.Clamp01(Mathf.Max(HairGrey, GreyOfYears)));
                     r.SetPropertyBlock(_block);
                 }
                 else if (AgedHair != null && r.name.StartsWith("Hair_") && m.HasProperty(BaseMapId))
                 {
-                    // the hair greys with the face (a texture swap past halfway: the photograph is fully aged)
+                    // the hair greys with the years (a texture swap, once an eighth of it would be white)
                     r.GetPropertyBlock(_block);
-                    _block.SetTexture(BaseMapId, Aged >= 0.5f ? AgedHair : m.GetTexture(BaseMapId));
+                    _block.SetTexture(BaseMapId, GreyOfYears >= 0.12f ? AgedHair : m.GetTexture(BaseMapId));
                     r.SetPropertyBlock(_block);
                 }
             }
