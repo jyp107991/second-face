@@ -42,10 +42,10 @@ what follows a throw, bare-hand kicks, lying down): the count will rise by over 
   (`tests/reach.test.ts` holds all three).
 - **Every place is built** (P10): 39 places of the story, 16 rooms and halls inside them, 52 ruins (`PlaceBuilder`, `PlaceWorks`,
   `PlaceCells`, `CityKit`, `RegionKit`). The generated prefabs are not committed: the app's build and `PlacesPlayTests` make what changed.
-  Their first pictures (2026-12-22) are not good enough: bare ground, flat concrete, nights near black, 86 of 272 views over 150 draw
-  calls, 14 markers nobody can walk to. `wip/dress` dresses, lights and thins them, place by place (worked groups in place of strewn
-  things). On 12-23 59 of its 67 tests passed; two of the rest are its own (shadows at the feet, the light a sneaker hides in) and are being
-  mended before it is merged. The story's places (`wip/camps`) come in the same way: deep water closed, fords built, the fallen searched.
+  They are dressed, lit and thinned place by place (`PlaceDress`, `DressKit`; worked groups in place of strewn things, lamps that light the ground
+  round them). Seen on 2026-12-26: 228 views, the middle one 82 draw calls and none over 133 (86 of 272 were over 150), every marker reached,
+  the arrivals and the ruins looked at by day and by night. What stands before the player dissolves in every region (V61). The fallen can be
+  searched, deep water is closed, fords are built.
 - **Systems that did nothing until now** (P12): levels can be spent (the character page), all perks, masteries, traits and faction
   ranks act, wounds and chems wear off, companions keep pace. A part of the perks needs files the gate covers and waits for a batch.
 - **The day goes on while the player walks** (72 real minutes a day, held in talks, pages and fights) and the weather is the regions' own;
@@ -60,7 +60,7 @@ others with one to three, mostly the game's clock standing ten minutes behind (m
 
 **Quality** is kept in `docs/qa/v1.md`: each thing found, how bad, and where its mend stands. Both code reviews of 12-23 are worked in.
 
-**Left for v1**: the gate green; `wip/v1-int` proven in Unity and merged; the dressed places looked at; the profiler pass on a phone; the owner's signing key (GitHub secrets `ANDROID_KEYSTORE_BASE64`,
+**Left for v1**: the gate green; `wip/v1-int` proven in Unity and merged; the profiler pass on a phone; the owner's signing key (GitHub secrets `ANDROID_KEYSTORE_BASE64`,
 `ANDROID_KEYSTORE_PASS`, `ANDROID_KEYALIAS_NAME`, `ANDROID_KEYALIAS_PASS`); a full play-through by `docs/QA.md`; the tag.
 
 **The built app is played on an emulated phone** (`wip/phone`: `phone/play.sh`, `phone/taps.txt`; Android 35 and 36 on a server; it says
