@@ -28,3 +28,12 @@ where it went. The man's comes to rest a little further across his belly. (Comin
 RULE 5, HOW IT IS READ (written 2026-12-26 21:44Z, before any of its runs and before the numbers): as way pick 2 read its own (way2.txt), because pick 1's sixty turns proved too short to tell: 240 turns, two launches, one beginning
 with each arm (ElbowCostFightT, ElbowCostFightK), a person's first 60 frames in the rule left out, the two launches together. The line is the one above: no more than 5 in 100 over T. The arms held on a weapon are counted beside it:
 K costs only where an arm is held, and a fight in which few are would prove little; under one held arm for every four people a frame it is read again in a fight of people with rifles and clubs before anything goes in.
+
+K IS OUT BY RULE 2 (its first part, run 52009420647: 20 people, 9,680 cells; written 2026-12-26 22:12Z). 334 failing to 325: 14 closed, 5 opened, where 1 may open for every 8 that close, and two of the five are A1, where none may.
+ Rule 1 held (9 of the women's 16 with the club closed), rule 3 held (406 frames over 1077 degrees a second to 293; the plane's own jumps of 15 degrees and more 524 to 0), rule 4 held. No line is changed; the other three parts and
+ the two cost runs are read for what they say of the causes, not for K.
+ The five, frame by frame:
+  strike2:club2 A1, Female_Adult_01 119.9 to 122.5 and Female_Adult_15 119.8 to 125.2 (122.5 allowed): the elbow is looked for past 30 degrees in the blow itself. An aim was kept to 30 and a blow was not.
+  after_throw:club2 C1 cap_Fire_Male_07n 0.33 to 1.00, cover:club2 C1 cap_Military_Male_05n (1.55 at the most, 1.5 allowed) and Male_Adult_02 (1.00 to 1.95): one frame each, the left arm in the trunk, and the rule itself says it has
+  no clear plane there: the elbow is on its way to one, at 7.3 degrees a frame (440 a second). K knows where it must go and is not there yet. Whether the hand goes faster than 2 m/s in those frames, where the fighters' elbows swing
+  at 728 a second and not 442, the record does not say: not proved.
