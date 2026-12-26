@@ -22,3 +22,8 @@ All hold: S goes into batch 4. One fails: it is out in this form.
 
 THE PICTURES (rule 4), run 51990844951, looked at on 2026-12-26: HOLDS. Three women, every 0.1 s. In A she first stands up for some 0.6 s and then goes down over some 1.4 s; in S she goes straight down in some 0.6 s.
 In S the rear foot steps once, then the front foot once; no foot jumps. Construction_Female_01's right hand hops round her knee for single pictures, in A and in S alike: an older fault (V75), on trial in way1.txt.
+
+READ IN PART on 2026-12-26 (8 of the 25 women, run 51990635544): S IS OUT IN THIS FORM. Rule 2 fails whatever the other parts say: crouch:rifle's F4 opens on 5 women and a knee's fold (Kb) on 3 or 4 in every weapon's cover (2 at most
+were allowed). Rule 1 stands at 11 of 19. The numbers: every foot reading in cover falls (its mean by 0.1 to 0.5 cm/s), and most stay a hair over; she is down 0.7 s sooner, so the gate's 3.5 s hold more of the settled crouch, whose knees fold
+to 147.5 to 148.8 degrees on eight women with or without S (148 is the limit): S shows it, it does not make it.
+Next (pick 11): the frames that still slide, one by one (DownWatch: A, S and S with the hips as high as the knees need, KneeRoom), four women; then a form with rules of its own.
