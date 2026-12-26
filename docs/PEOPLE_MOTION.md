@@ -281,7 +281,7 @@ standing's (§2.1) and walking's (§2.4) limits are never loosened by them.
 | F2 heel lift, cm | ≤ 9.8 (14.4) | ≤ 13.2 (14.7) | ≤ 15.1 (15.3) | ≤ 1.8 (1.9) | ≤ 6.6 (10.5) | ≤ 17.1 (17.2) |
 | F3w stance width, cm | 21.2 … 70.4 (3.9 … 79.2) | 16.4 … 83.2 (1.3 … 90.5) | 23.1 … 66.0 (22.1 … 66.4) | 23.4 … 44.7 (23.3 … 44.7) | 13.2 … 110.8 (7.1 … 139.8) | 18.9 … 50.6 (16.0 … 51.0) |
 | A1 upper arm from hanging ° | ≤ 103 (119) | ≤ 88.5 (112) | ≤ 122.5 (129.4) | 54.8 … 86.2 (50.2 … 90.5) | (thrown about) | ≤ 134 (135) |
-| A2 elbow bend ° | 112.8 … 146.9 (109.3 … 149.9) | 83.9 … 140.5 (41.1 … 145.7) | 13.8 … 128.6 (11.6 … 135.2) | 100.3 … 135.7 (100.3 … 135.7), moved per body | (thrown about) | ≤ 140.7 (141.5) |
+| A2 elbow bend ° | 112.8 … 146.9 (109.3 … 149.9) | 100.4 … 149.3 (41.1 … 161.3), since 2026-12-26 (calibration §15) | 13.8 … 128.6 (11.6 … 135.2) | 100.3 … 135.7 (100.3 … 135.7), moved per body | (thrown about) | ≤ 140.7 (141.5) |
 
 **The owner's answers of 2026-12-16 (binding).** *The working arm*: a fight's A1 and A2 are judged per frame by the working arm, max(L, R) each, as §7 and §8 calibrated them (`combat_states.per_frame`); standing's stay pooled, as §3.1 calibrated them. *The crouch held*: the Crouch / cover column counts a frame only once the crouch is held, exactly as the calibration defines its crouch (§7: "hips ≤ 0.70 h0, hips moving under 0.2 m/s, both feet down"): the hips at or below 0.70 of their standing height (the bind pose's, over the soles), their height over the ground changing under 0.2 m/s, and each foot's lower sole point (heel or ball; on the foot's skin since 2026-12-21) under 3 cm over the ground; C1, F1, F4, WG1 and WG2 hold over the whole state, the way down included, and a crouch never held fails its held limits. *The throw*: its own limits, PROVISIONAL, from real stepping throws judged on their motion (`docs/qa/motion_calibration.md` §12; three takes, three actors, one woman), in place of the strike's borrowed ones: K1 ≤ 60.4 (63.3), Kb ≤ 105.1 (113.1), H1 −10.5 … +9.1 (−13.0 … +9.5), H2 ≤ 111.9 (115.8), H3 ≤ 8.7 (9.2), F2 ≤ 7.1 (11.3), F3w 4.8 … 88.7 (0.2 … 90.4). *The aim's elbow* (ruled 2026-12-18): the long gun's aim A2 from real shooters at the shot (Wan Din & Rambely 2012, the trigger elbow, 118 ± 8.63°): 100.3 … 135.7, caps the same, for the paper's actor; each body's band moved by its own arm at the paper's shoulder-to-grip distance, and the game holds the butt in each body's own shoulder pocket (`docs/qa/motion_calibration.md` §13). *The feet*: F1 and F4 as §2.1 (the point that bears the weight). `MotionGateRuleTests` holds each on synthetic motion: the pattern the owner named passes, the real faults (a sliding ball, an arm through the body, a clipping hold, a throw past its band) fail.
 
@@ -369,6 +369,19 @@ the ground, the head on the target.
     and wear; not padded, inflated, rubbery or painted on; lore-bound (the wardrobe rule).
 
 ## 4. Changes to this gate
+
+2026-12-26, the owner: "apply best practice", said when three questions about the measures had been put in full (`docs/qa/new_states.md`). Read by the main session as
+its leave to decide each on real people and published practice; decided the same day, before any run of the game was read by them, and landed as a batch of their own
+that changes no person and no motion. (What the game reads by the old limits was known when they were decided: the men's bare-handed blows 142.4 to 143.7 at the 98th
+percentile, a step's landing about 4 frames of a 150-frame state. So the numbers here are taken from the people measured, at the stricter end where there was a choice.) The verdict carries every failing cell by the reading before beside the new one (`oldReadings`, "2026-12-26").
+- **How far the elbow is bent in a blow** (§2.7, A2): 100.4 … 149.3 (41.1 … 161.3), until then 83.9 … 140.5 (41.1 … 145.7). Twelve of fourteen more real fighters bend it past 140.5
+  (`docs/qa/motion_calibration.md` §15). Its lower end is stricter than it was. How high the arm is raised (A1) was read on the same people and stays.
+- **A step's landing and lifting off** (F4, in a fight's states only): the first 5 frames of a sixtieth after a foot lands from a step and the last 3 before it lifts into one are
+  not a standing foot's, and leave F4. They are the medians of what real feet take (the same §15). A step is a foot that leaves the floor and comes down over 8 cm away. The limit stays.
+- **The frames between two moves** (a fight's K1, Kb, H1, H2, H3, F3w, A1, A2): each frame is held to the limits of the moves the animator shows in it. While it shows another move than the
+  state's name says, alone or blending with it, a value within that move's own p2 to p98 counts as within. A value neither allows fails as before, no limit is widened, and as many frames are
+  judged. **No real people were measured for this one**: it rests on what the frames are, read from the animator itself (its state, and `Animator.IsInTransition`), never from a time chosen by us.
+  Contact (C1), the soles (F1, F2), the slide (F4) and the hands on the weapon (WG1, WG2) are held to the state's own limits in every frame.
 
 2026-12-21, the owner's answers of 2026-12-21 (binding; asked as multiple choice, the questions as put to the owner):
 - Q3, "The next batch can't land: three waived foot measures from 11-27 must reach 0 failures at the next whole-cast verdict, and on today's measures they can't. One is stance width in the combat crouch. It is measured across the body root's sideways direction, which misreads crouches: all 15 test people fail it. Which direction should stance width be measured across?" The owner: "Across the hips (Recommended)".
