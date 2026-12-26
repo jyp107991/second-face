@@ -11,3 +11,11 @@ The rules for H, unchanged:
 4. pictures of four people, three falls each, before and after: no limb held in the air, nobody folded wrongly.
 All four: H goes into batch 4, with the points written once into a table of the build and a test that they fit the bodies. Otherwise out: there is no third form, and the depth stays as a
 known finding (V29).
+
+READ 2026-12-26 (run 51957225051, 237 falls an arm): H IS OUT, by rule 4.
+Rule 1 holds: deepest point 0.58 cm at the median, 1.51 at 95 in 100 (A: 6.14 and 9.11), worst 3.04. Rule 2 holds: nobody over the ground, the hips no higher than in A (2.3 against 3.7),
+rest after 3.40 s against 4.65, 39 falls that never rest against 57. Rule 3 holds: 2.5 ms against 0.6.
+Rule 4 does not: of the twelve pictures of H one shows a limb held in the air. Male_Adult_04, fallen on his side, lies at rest with a knee folded and that shin upright, the boot some 30 cm up by its
+shadow (judged from the picture; not measured). The other eleven are sound: no body folded wrongly, hands and feet on the ground and not in it.
+As written, there is no third form: the depth stays as a known finding (V29). What stands in the way is not the shapes but how a limb comes to rest (the knee's stiffness and the body's going to
+sleep), which A has too and no rule measured: the height of each hand and foot over the ground at rest is what a later trial would have to read on both arms, and it would be a new one, said openly to be so.
