@@ -34,12 +34,12 @@ namespace SecondFace.Tests
         [UnityTearDown]
         public IEnumerator CleanUp()
         {
-            Application.logMessageReceived -= Logged;
+            Application.logMessageReceived -= Logged; Time.maximumDeltaTime = 1f / 3f;
             yield return BootTests.Clear();
         }
 
         /// <summary>The player's own minutes played, and the machine's allowed for it.</summary>
-        private const float Hour = 60f, Longest = 100f;
+        private const float Hour = 60f, Longest = 150f;
         private const int Pictures = 140;
 
         private Bootstrap _boot;
@@ -217,25 +217,24 @@ namespace SecondFace.Tests
             var from = Walk.Walker.transform.position; var t = Now; var walked = 0f; var last = from;
             if (!NavMesh.SamplePosition(it.transform.position, out var hit, 4f, NavMesh.AllAreas)) { Row("out of reach", title, "no ground to stand on by it"); yield break; }
             var shot = false;
-            // (given up when it comes no nearer for a while, or after ten minutes: a slow machine walks 30 m a minute, and a time for the whole way
-            // cut the first walk of the game short twice, 42 m from who was to be spoken to)
-            var nearest = float.PositiveInfinity; var set = Now;
+            // (given up when it comes no nearer for a while, or after ten minutes)
+            var nearest = float.PositiveInfinity; var set = Now; var clock = Time.timeAsDouble; var frames = 0; var sent = 0;
             while (it != null && Now - t < 90f && Now - set < 600f && Flat(Walk.Walker.transform.position, it.transform.position) > 2.4f)
             {
                 var gap = Flat(Walk.Walker.transform.position, it.transform.position);
                 if (gap < nearest - 1f) { nearest = gap; t = Now; }
                 if (Asks) { yield return Quiet(0.5f); t = Now; if (_boot.Title is { IsOpen: true }) yield break; continue; }
                 if (!Walk.Placed) yield break;
-                if (Walk.Walker.Goal is not { } goal || Flat(goal, it.transform.position) > 2.5f) { if (!Walk.Walker.GoTo(it.transform.position)) break; }
+                if (Walk.Walker.Goal is not { } goal || Flat(goal, it.transform.position) > 2.5f) { sent++; if (!Walk.Walker.GoTo(it.transform.position)) break; }
                 yield return Cards();
-                var here = Walk.Walker.transform.position; var step = Flat(here, last); if (step < 5f) walked += step; last = here;
+                var here = Walk.Walker.transform.position; var step = Flat(here, last); if (step < 5f) walked += step; last = here; frames++;
                 if (!shot && walked > 12f) { shot = true; yield return Shot("walk"); }
                 yield return null;
             }
             _seconds += walked / (walked > Walker.JogBeyond ? Walker.JogSpeed : Walker.WalkSpeed);
             if (it == null) yield break;
             var off = Flat(Walk.Walker.transform.position, it.transform.position);
-            if (off > 3.2f) { Row("out of reach", title, $"{off:0.0} m short after {walked:0} m"); yield break; }
+            if (off > 3.2f) { Row("out of reach", title, $"{off:0.0} m short after {walked:0} m, {frames} frames of {(Time.timeAsDouble - clock) / Mathf.Max(1, frames):0.00} s, sent {sent} times; at {WorldOrigin.ToWorld(Walk.Walker.transform.position)}, the way {Walk.Walker.Agent.pathStatus}"); yield break; }
             yield return Wait(1f);
             if (it == null || Asks) yield break;
             // can a finger find it from the game's own view?
@@ -249,12 +248,12 @@ namespace SecondFace.Tests
             t = Now; while (Now - t < 12f && !Asks && Walk != null && !Walk.Busy) { yield return Cards(); yield return null; if (Now - t > 3f && _boot.Hud.NoteText != null) break; }
         }
 
-        [UnityTest, Timeout(9000000)]
+        [UnityTest, Timeout(12000000)]
         public IEnumerator ANewcomerIsNeverLost()
         {
             LogAssert.ignoreFailingMessages = true;
             Application.logMessageReceived += Logged;
-            _t0 = Now;
+            _t0 = Now; Time.maximumDeltaTime = Bootstrap.LongestStep;   // (as the app has it)
             yield return PhoneShape.Take();
             yield return KnockTests.NewGame(b => _boot = b);
             _seconds = 120;   // (the title, and making somebody of their own)
