@@ -30,3 +30,7 @@ In A every bone goes over by its own place, so the neck goes the straight way.
 
 THE NUMBERS, part 1 of 4 (20 people; run 51995467041, read 2026-12-26 20:11Z; it is out by rule 5 already): S: rule 1 fails (43 falls against 15), 2 fails (65 falls under 1 cm, the lowest -11.7 cm; the head and the fingers),
  3 fails (50 m/s against 43; 88 falls over 10 m/s against 93), 4 holds (0 falls against 80). SM the same. The cause of 1 and 3: getup4.txt.
+
+ALL FOUR PARTS, 79 people, 632 falls an arm (runs 51995467041, 51996081674, 51996298106, 51996505044; read 2026-12-26 20:20Z):
+ falls that fail C1: A 56, S 172, SM 186 (rule 1: at most 28) FAILS; a joint under 1 cm: A 473, S 227, SM 253 (rule 2: at most 32) FAILS; over 10 m/s: A 435, S 363, SM 361, the 98th in 100 at 45, 51 and 53 m/s (rule 3: 109 and 22) FAILS;
+ from there to the end: A 274, S 0, SM 0 under 1 cm: rule 4 holds, so what keeps the take's own arms over the ground works and stays in what follows.
