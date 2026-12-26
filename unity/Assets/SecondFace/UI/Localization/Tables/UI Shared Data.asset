@@ -4623,6 +4623,18 @@ MonoBehaviour:
     m_Key: hud.too_deep
     m_Metadata:
       m_Items: []
+  - m_Id: 6961751300358663
+    m_Key: hud.waits
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358664
+    m_Key: hud.asleep
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358665
+    m_Key: hud.away
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

@@ -82,6 +82,9 @@ namespace SecondFace.Game.UI
                 var all = ui.Root.worldBound; var end = all.yMin + all.height * ReadsTo;
                 return Party.childCount > 0 && Party.worldBound.height > 0f ? Math.Min(Party.worldBound.yMin, end) : end;
             });
+            // (while the place speaks the objective is its quest's name alone: with a company and a long objective there was room for two lines
+            // of what the place says, and it came in eight pieces)
+            Place.Turned += Line;
             area.Add(column);
 
             Compass = new Compass();
@@ -234,6 +237,8 @@ namespace SecondFace.Game.UI
         /// <summary>Where the camera looks, degrees clockwise from north.</summary>
         public void Heading(float degrees) => Compass.Heading = degrees;
 
+        private void Line() => _line.style.display = _line.text.Length > 0 && !(Place.On && _quest.text.Length > 0) ? DisplayStyle.Flex : DisplayStyle.None;
+
         public void Show(HudState s)
         {
             var when = Strings.Get("hud.when", s.Day, s.Clock);
@@ -241,8 +246,8 @@ namespace SecondFace.Game.UI
             _quest.text = string.IsNullOrEmpty(s.Where) ? s.Quest ?? "" : Strings.Get("hud.quest_where", s.Quest, s.Where);
             _quest.style.display = string.IsNullOrEmpty(s.Quest) ? DisplayStyle.None : DisplayStyle.Flex;
             // (a quest with nothing to tick off now is its title; "nothing pressing" is said only when nothing is open)
-            _line.text = !string.IsNullOrEmpty(s.Objective) ? s.Objective : string.IsNullOrEmpty(s.Quest) ? Strings.Get("hud.quiet") : "";
-            _line.style.display = _line.text.Length > 0 ? DisplayStyle.Flex : DisplayStyle.None;
+            _line.text = !string.IsNullOrEmpty(s.Objective) ? string.IsNullOrEmpty(s.Waits) ? s.Objective : Strings.Get("hud.waits", s.Objective, s.Waits) : string.IsNullOrEmpty(s.Quest) ? Strings.Get("hud.quiet") : "";
+            Line();
             Compass.Pin = s.Bearing;
             Compass.Mark = s.Mark;
             while (_members.Count < s.Party.Count) _members.Add(NewMember());

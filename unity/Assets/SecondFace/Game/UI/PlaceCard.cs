@@ -23,6 +23,9 @@ namespace SecondFace.Game.UI
         public string Showing { get; private set; }
         /// <summary>It is on the screen now.</summary>
         public bool On => Showing != null && Root.style.display == DisplayStyle.Flex;
+        /// <summary>It came onto the screen, or left it.</summary>
+        public event Action Turned;
+        private bool _was;
         /// <summary>Pieces still to come.</summary>
         public int Waiting => _waiting.Count;
 
@@ -71,7 +74,7 @@ namespace SecondFace.Game.UI
         /// <summary>The next piece, or nothing more to read.</summary>
         public void Next()
         {
-            if (_waiting.Count == 0) { Showing = null; Root.style.display = DisplayStyle.None; return; }
+            if (_waiting.Count == 0) { Showing = null; Root.style.display = DisplayStyle.None; Turn(); return; }
             var piece = _waiting.First.Value; _waiting.RemoveFirst();
             Say(piece);
         }
@@ -90,6 +93,7 @@ namespace SecondFace.Game.UI
         public void Tick(float seconds, bool view)
         {
             Root.style.display = Showing != null && view ? DisplayStyle.Flex : DisplayStyle.None;
+            Turn();
             if (Showing == null || !view) return;
             _left -= seconds;
             if (_left <= 0f) Next();
@@ -100,6 +104,14 @@ namespace SecondFace.Game.UI
             _waiting.Clear();
             Showing = null;
             Root.style.display = DisplayStyle.None;
+            Turn();
+        }
+
+        private void Turn()
+        {
+            if (_was == On) return;
+            _was = On;
+            Turned?.Invoke();
         }
     }
 }
