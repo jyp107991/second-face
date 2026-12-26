@@ -28,3 +28,9 @@ THE RECORD READ, all 79 people, on 2026-12-26 19:34Z (runs 51994441131, 51994648
   M: 1,748 jumps in 111 stances, the furthest 40.0 cm: 1 FAILS. M is out.
   W: none, the furthest a hand goes in a frame 2.2 cm: 1 and 2 hold.
 So W goes on to the gate (WayGate1..8, the verdict's own tens, A and W in one launch), to its pictures (WaySeen: Business_Female_02, Female_Adult_02, cap_Military_Male_03n, crouched and on guard) and its cost (WayCost).
+
+THE PICTURES (run 51998254674, three people crouched bare-handed and on guard with a pistol or bare-handed, 41 pictures each of A and W, 0.1 s apart; read 2026-12-26 20:00Z, before the gate's numbers). Rule 5 HOLDS.
+ Crouched, Business_Female_02: in A the right hand is between the knees, at picture 28 out on the far side of the right one, back at 32, out again at 36 (eleven sudden changes between pictures 27 and 40); in W it stays between them.
+ Crouched, Female_Adult_02: in A the right arm goes over to the outside at 20 and the left goes through her skirt from 24 to 40; in W both hands stay in front of the knee, together, and nothing goes through the cloth.
+ Crouched, cap_Military_Male_03n: the same in both. On guard: nothing jumps in either; the soldier's off hand is nearer his chest in W, and still.
+Left: rules 3 and 4 (WayGate1..8) and 6 (WayCost).
