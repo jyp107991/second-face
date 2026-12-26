@@ -34,3 +34,10 @@ rules there hold (docs/qa/picks/feet5.txt on wip/pick-feet5), and is then read h
 Read on 2026-12-26, before the batch was run: **K, the women's feet set down in the crouch as they will stand** (`Fighter.Settle`), holds its trial's four rules (70 cells closed, 12 opened) and is
 in the code. Seven of the twelve are of the measures the line above allows none in: Kb of Female_Adult_12 in six states (149 to 152 degrees against 148) and one F4 in cover_up:rifle. **As it is, K
 misses this line.** The line stays as it was written: either the cause of those seven is mended before the batch is run, or K comes out of it.
+
+Moved on 2026-12-26: **G and E are batch 3's now** (its everyday failures had to fall for it to land), with their lines as they stand above; they are read in batch 3's verdict (`docs/qa/batch3_rules.md`).
+What they leave here is only the build: every person's data on this branch is of the same cut.
+
+Read on 2026-12-26: **J, a landed foot stands a quarter of a second before it steps again or turns with the take, and W, no foot sets off for a stance the body will not come to** (`Fighter.StandLeast`,
+`Fighter.Passing`) hold feet pick 6's five rules over all 79 people (W closes none and opens 2; J with it closes 32 and opens 4; men giving up in a slip slide in 0 frames at the median, from 3) and are in
+the code. They were tried with K in every arm. Their line here is the trial's own: against batch 3's verdict no more than 5 cells of the feet and knees open that K's, K2's or the shoes' lines do not already count.
