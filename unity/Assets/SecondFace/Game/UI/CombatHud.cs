@@ -91,7 +91,6 @@ namespace SecondFace.Game.UI
 
             _bars = new VisualElement { name = "combat-bars", pickingMode = PickingMode.Ignore };
             _bars.style.position = Position.Absolute; _bars.style.left = 0; _bars.style.right = 0; _bars.style.top = 0; _bars.style.bottom = 0;
-            Root.Add(_bars);
 
             // (the safe padding moves only children in flow: the placed pieces sit in a filler, as the HUD's do; what is
             // placed over the world is in the panel's own coordinates and stays outside it)
@@ -169,8 +168,16 @@ namespace SecondFace.Game.UI
                 _shields.Add(s);
             }
 
-            ui.Hud.Add(Root);
+            Open(ui);
             ui.Pad(Root);
+        }
+
+        /// <summary>On the screen. What stands over the world (bars, numbers, shields, the point's card) lies under every other piece of the
+        /// interface, the player's own card and the compass too: the bar of somebody at the screen's edge lay across that card.</summary>
+        public void Open(UIService ui)
+        {
+            ui.Hud.Insert(0, _bars);
+            ui.Hud.Add(Root);
         }
 
         private static VisualElement Plate(string name, string cls, VisualElement parent)
@@ -706,6 +713,6 @@ namespace SecondFace.Game.UI
             return a > 0 && z > a + 1 ? name.Substring(a + 1, z - a - 1).Trim() : name;
         }
 
-        public void Close() => Root.RemoveFromHierarchy();
+        public void Close() { Root.RemoveFromHierarchy(); _bars.RemoveFromHierarchy(); }
     }
 }

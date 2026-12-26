@@ -210,6 +210,7 @@ namespace SecondFace.Tests
                 Assert.That(p.gameObject.activeInHierarchy && !p.Inside, Is.True, $"{p.Def.Id} is in the fight, out of doors");
             var bars = ui.Root.Q("combat-bars").Children().Count(c => c.resolvedStyle.display == DisplayStyle.Flex);
             Assert.That(bars, Is.GreaterThanOrEqualTo(1), "health over the heads of those in view (the camera follows one rider)");
+            Assert.That(ui.Hud.IndexOf(ui.Root.Q("combat-bars")), Is.EqualTo(0), "what stands over the world lies under every piece of the interface");
             Assert.That(ui.Root.Q<Button>("combat-end_turn"), Is.Not.Null, "the end-turn button");
             var plate = ui.Root.Q("combat-plate").worldBound;
             var party = ui.Root.Q("hud-party").worldBound;

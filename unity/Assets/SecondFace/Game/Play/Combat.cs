@@ -751,7 +751,7 @@ namespace SecondFace.Game.Play
                     _hud.BionicPressed += OnBionic;
                     _hud.EdgeTapped += OnPortrait;
                 }
-                if (_hud.Root.parent == null) ui.Hud.Add(_hud.Root);
+                if (_hud.Root.parent == null) _hud.Open(ui);
                 _hud.HideSummary(); _hud.HideCard(); _hud.HidePoint();
                 _lines.Clear();
                 Refresh();
@@ -775,7 +775,8 @@ namespace SecondFace.Game.Play
             var status = !mine ? Strings.Get("combat.their_turn", cur?.C.Name ?? "")
                 : cur == _player ? Strings.Get("combat.ap", cur.C.Ap, CombatRules.MaxAp(cur.C))
                 : $"{cur.C.Name} · {Strings.Get("combat.ap", cur.C.Ap, CombatRules.MaxAp(cur.C))}";
-            _hud.Status(status, string.Join("\n", _lines));
+            // (whose turn it is stands over the lines: the line that says the same is not read twice)
+            _hud.Status(status, string.Join("\n", mine ? _lines : _lines.FindAll(l => l != status)));
             _hud.Mine(mine && !_busy);
             if (cur != null) _hud.Pips(cur.C.Ap, CombatRules.MaxAp(cur.C), mine ? _spend : 0);
             if (mine) _hud.Actions(CombatActions.For(_battle, cur, _undo?.Record, Strings.Get));
