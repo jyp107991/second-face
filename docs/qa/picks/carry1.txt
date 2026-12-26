@@ -15,3 +15,6 @@ The rule for K3:
    percentile for every person, and at most 1 mm at its largest for all but 2.
 All three: it goes into the batch after batch 3, with its number in the grade (three on every grade). If 2 or 3 is missed it stays out, and is not tried
 again with another number: the cost is then taken by distance from the camera.
+
+ALSO READ, no rule of this trial (added 2026-12-26 09:58Z, before any run): what the clearance adds to each wrist, and by how much that changes from one frame to the next (K0's fix
+columns: 99th percentile, largest, frames over 5, 10 and 20 mm). It says how often a hand jumps for one frame (docs/qa/v1.md V75) over the 79, before a mend is chosen.

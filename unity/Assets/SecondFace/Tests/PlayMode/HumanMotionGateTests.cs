@@ -817,9 +817,19 @@ namespace SecondFace.Tests
         // ---------------------------------------------------------------- TEMP carry pick (2026-12-26, branch wip/pick-carry; never to land)
         // everyday states alone, the whole cast in four parts, two arms: K0 every frame worked out (as now); K3 a calm person's correction carried
         // three frames (ArmClearance.CarryFrames). Rules: docs/qa/picks/carry1.txt
+        // (the wrists as they are when the arms' clearance is about to work: what it adds to them is the difference afterwards)
+        [DefaultExecutionOrder(8)]
+        private sealed class WristsBefore : MonoBehaviour
+        {
+            public Transform H; public Transform[] W; public readonly Vector3[] P = new Vector3[2]; public int At = -1;
+            private void LateUpdate() { if (W == null) return; for (var s = 0; s < 2; s++) P[s] = H.InverseTransformPoint(W[s].position) * H.lossyScale.y; At = Time.frameCount; }
+        }
         [DefaultExecutionOrder(9999)]
         private sealed class WristSteps : MonoBehaviour
         {
+            private WristsBefore _b; private readonly Vector3[] _f1 = new Vector3[2];
+            /// <summary>By how much what the clearance adds to a wrist changes from one frame to the next (mm): V75's hand jumps.</summary>
+            public readonly List<float> Fix = new();
             private Animator _a; private Transform _h; private Transform[] _w;
             private readonly Vector3[] _p1 = new Vector3[2], _p2 = new Vector3[2]; private int _n; private bool _speed;
             public readonly List<float> Mm = new(); public string Id;
@@ -828,6 +838,7 @@ namespace SecondFace.Tests
                 _a = GetComponent<Animator>(); _h = _a.GetBoneTransform(HumanBodyBones.Hips);
                 _w = new[] { _a.GetBoneTransform(HumanBodyBones.LeftHand), _a.GetBoneTransform(HumanBodyBones.RightHand) };
                 _speed = _a.runtimeAnimatorController != null && _a.parameters.Any(x => x.name == "Speed");
+                _b = gameObject.AddComponent<WristsBefore>(); _b.H = _h; _b.W = _w;
             }
             // (standing, in one state: how far each wrist strays, against the hips, from where its last two frames were taking it)
             private void LateUpdate()
@@ -838,6 +849,9 @@ namespace SecondFace.Tests
                     var p = _h.InverseTransformPoint(_w[s].position) * _h.lossyScale.y;
                     if (_n >= 2) Mm.Add((p - 2f * _p1[s] + _p2[s]).magnitude * 1000f);
                     _p2[s] = _p1[s]; _p1[s] = p;
+                    if (_b == null || _b.At != Time.frameCount) continue;
+                    var f = p - _b.P[s]; if (_n >= 2) Fix.Add((f - _f1[s]).magnitude * 1000f);
+                    _f1[s] = f;
                 }
                 _n++;
             }
@@ -850,7 +864,7 @@ namespace SecondFace.Tests
             LogAssert.ignoreFailingMessages = true;
             var cat = AssetDatabase.LoadAssetAtPath<RocketboxCatalog>("Assets/SecondFace/People/Rocketbox/RocketboxCatalog.asset");
             var ids = cat.People.Where(e => e != null && e.Prefab != null).Select(e => e.Id).OrderBy(s => s).Where((_, i) => i % 4 == part - 1).ToArray();
-            var all = 0; var steps = new System.Text.StringBuilder("arm,person,frames,p50mm,p99mm,maxmm\n");
+            var all = 0; var steps = new System.Text.StringBuilder("arm,person,frames,p50mm,p99mm,maxmm,fixp99mm,fixmaxmm,fixover5,fixover10,fixover20\n");
             foreach (var (arm, frames) in new[] { ("K0", 0), ("K3", 3) })
             {
                 for (int at = 0, k = 0; at < ids.Length; at += 10, k++)
@@ -866,7 +880,9 @@ namespace SecondFace.Tests
                     foreach (var w in WristsOn)
                     {
                         var v = w.Mm.OrderBy(x => x).ToArray(); if (v.Length == 0) continue;
-                        steps.Append(System.FormattableString.Invariant($"{arm},{w.Id},{v.Length},{v[v.Length / 2]:0.000},{v[(int)(v.Length * 0.99f)]:0.000},{v[v.Length - 1]:0.000}\n"));
+                        steps.Append(System.FormattableString.Invariant($"{arm},{w.Id},{v.Length},{v[v.Length / 2]:0.000},{v[(int)(v.Length * 0.99f)]:0.000},{v[v.Length - 1]:0.000},"));
+                        var x = w.Fix.OrderBy(q => q).ToArray();
+                        steps.Append(x.Length == 0 ? ",,,,\n" : System.FormattableString.Invariant($"{x[(int)(x.Length * 0.99f)]:0.000},{x[x.Length - 1]:0.000},{x.Count(q => q > 5f)},{x.Count(q => q > 10f)},{x.Count(q => q > 20f)}\n"));
                     }
                     Debug.Log($"TEMP carry pick: part {part}.{k}, arm {arm}: {ten.Length} people, {measured[0]} measures, {failed.Count} past their limits, {ArmClearance.CarriedSteps - c0} steps carried, {ArmClearance.JobSkinSteps + ArmClearance.JobSectionSteps - s0} worked out");
                 }
