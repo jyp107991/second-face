@@ -222,15 +222,15 @@ namespace SecondFace.Game.Fighting
 
         private struct Foot { public bool Pinned, Stepping; public Vector3 Pin, From; public float T, TU, W, LiftH, LiftB, Lay, Pitch; public Vector3 Was; public bool HaveWas;
             public bool Hurry, Carry, HaveBall, HeelFirst, Leave, HaveTo; public Vector3 CarryTo, BallOff, To; public float CarryT0, CarryT1;
-            public Vector3 BallAt, HeelAt, Loose; public bool HaveAt, OnHeel, Locked, Down, Freed; public float DownFrom, FreedFor, Clear;
+            public Vector3 BallAt, Loose; public bool HaveAt, Locked, Down, Freed; public float DownFrom, FreedFor, Clear;
             public float Head, Head0, HeadClip, HeadDrawn; public bool HaveHead, HeadPinned, HeadStepped, Keep; }   // (K1; R3; P1b': Leave, this frame's prediction, for traces; item 4: To)
         private Foot _fl, _fr;
         /// <summary>TEMP feet pick 5 (2026-12-26): K, <see cref="Settle"/>.</summary>
         public static bool PickSettle;
         /// <summary>TEMP feet pick 7 (2026-12-26): K2, with it each foot is at the place it ends at too, not only at its heading.</summary>
         public static bool PickSettlePlace;
-        /// <summary>TEMP feet pick 9 (2026-12-26): H, a foot that stands on its heel, its toes up, is held by its heel (<see cref="Hold"/>).</summary>
-        public static bool PickHeel;
+        /// <summary>TEMP feet pick 9 (2026-12-26): N, a foot a throw leaves on the ground keeps its heading (<see cref="Heading"/>) until it steps.</summary>
+        public static bool PickThrown;
         /// <summary>TEMP feet pick 8 (2026-12-26): R, <see cref="KneeRoom"/>.</summary>
         public static bool PickRoom;
         /// <summary>The furthest a knee folds (degrees from straight): a person's calf meets the thigh there.</summary>
@@ -292,7 +292,7 @@ namespace SecondFace.Game.Fighting
         private float _leaveSince = -1f; private bool _leaveDone;
         // (K1 b (2)) the full layer's crossfade the feet were last carried for
         private int _carriedFor;
-        private Vector3 _drawnAnkL, _drawnAnkR, _drawnBallL, _drawnBallR, _drawnHeelL, _drawnHeelR;   // (the ball, the heel: Hold)
+        private Vector3 _drawnAnkL, _drawnAnkR, _drawnBallL, _drawnBallR;   // (the ball: Hold)
         private int _drawnAt = -1;
 
         // ------------------------------------------------------------------------------------------- making one
@@ -1320,7 +1320,7 @@ namespace SecondFace.Game.Fighting
             var dt = Time.deltaTime;
             Hands(dt);
             // (item 1) each ankle where this frame draws it (the last of the people's passes): a pin set next frame starts there
-            if (_footL != null && _footR != null) { _drawnAnkL = _footL.position; _drawnAnkR = _footR.position; _drawnBallL = Flat(_footL.TransformPoint(_ballL)); _drawnBallR = Flat(_footR.TransformPoint(_ballR)); _drawnHeelL = Flat(_footL.TransformPoint(_heelL)); _drawnHeelR = Flat(_footR.TransformPoint(_heelR)); _drawnAt = Time.frameCount; }
+            if (_footL != null && _footR != null) { _drawnAnkL = _footL.position; _drawnAnkR = _footR.position; _drawnBallL = Flat(_footL.TransformPoint(_ballL)); _drawnBallR = Flat(_footR.TransformPoint(_ballR)); _drawnAt = Time.frameCount; }
             _drawnAgain = false;   // (K3)
             KeepPose();
         }
@@ -1810,7 +1810,7 @@ namespace SecondFace.Game.Fighting
             // (the take-pitch rule, ruled 2026-12-19) each pinned foot at the take's own pitch of it, then a stepped or carried foot's shape
             Level(ref _fl, pitchL, _footL, _toeL, _tipL, _haveTipL, _upL, _loL, _heelL, _ballL, gL, dt, ref wantL, ref rotL, ref toeL, _soles?.FootL, _soles?.ToesL);
             Level(ref _fr, pitchR, _footR, _toeR, _tipR, _haveTipR, _upR, _loR, _heelR, _ballR, gR, dt, ref wantR, ref rotR, ref toeR, _soles?.FootR, _soles?.ToesR);
-            Hold(ref _fl, _footL, _heelL, _ballL, drawn, _drawnHeelL, _drawnBallL, ref wantL, rotL); Hold(ref _fr, _footR, _heelR, _ballR, drawn, _drawnHeelR, _drawnBallR, ref wantR, rotR);
+            Hold(ref _fl, _footL, _ballL, drawn, _drawnBallL, ref wantL, rotL); Hold(ref _fr, _footR, _ballR, drawn, _drawnBallR, ref wantR, rotR);
             Shape(_fl, _footL, _heelL, _ballL, ref wantL, ref rotL); Shape(_fr, _footR, _heelR, _ballR, ref wantR, ref rotR);
             // (item 1) a held foot is solved whole while the stance comes in or holds, whatever the layer's fade (the standing foot plant let it
             // go on the stance's first frame: at the layer's weight it followed the base layer's feet, 8-16 cm in one frame going into a pistol's
@@ -2221,29 +2221,18 @@ namespace SecondFace.Game.Fighting
         /// landing on its ball, comes down on the spot the ball is over once <see cref="LandAt"/> of the travel is done. The pin was the
         /// ankle's (K1 a turned the loaded foot only, by the take's baked yaw only, while F4 read the ankle): the drawn foot's yaw of 0.5-2
         /// degrees a frame about a still ankle swept the ball at 10-27 cm/s (29.5 held frames of the women's crouch, 10.9 of the men's).</summary>
-        private void Hold(ref Foot f, Transform foot, Vector3 heel, Vector3 ball, bool haveDrawn, Vector3 drawnHeel, Vector3 drawnBall, ref Vector3 want, Quaternion rot)
+        private void Hold(ref Foot f, Transform foot, Vector3 ball, bool haveDrawn, Vector3 drawnBall, ref Vector3 want, Quaternion rot)
         {
-            if (foot == null || !f.Pinned || f.W < 1f) { f.HaveAt = f.OnHeel = false; f.Locked = false; return; }
+            if (foot == null || !f.Pinned || f.W < 1f) { f.HaveAt = false; f.Locked = false; return; }
             var b = Flat(want + Off(foot, ball, rot));
-            var have = f.HaveAt || haveDrawn; var at = f.HaveAt ? f.BallAt : drawnBall; var wasOnHeel = f.OnHeel;
+            var have = f.HaveAt || haveDrawn; var at = f.HaveAt ? f.BallAt : drawnBall;
             if (!f.Stepping && !f.Carry)
             {
                 f.Locked = false;
-                // (H, feet pick 9) a foot whose toes are up stands on its heel, and turns about it: the heel stays where it is, not the ball over the floor.
-                // From the ball a centimetre up until it is half a centimetre from the floor again; each end is taken up where it was drawn the frame before
-                f.OnHeel = PickHeel && (Off(foot, ball, rot) - Off(foot, heel, rot)).y > (f.OnHeel ? 0.005f : 0.01f) && (f.OnHeel || haveDrawn);
-                if (f.OnHeel)
-                {
-                    var h = Flat(want + Off(foot, heel, rot)); var stands = wasOnHeel ? f.HeelAt : drawnHeel;
-                    if ((stands - h).sqrMagnitude < 0.0025f) { want += stands - h; f.Pin += stands - h; h = stands; }
-                    f.HeelAt = h; f.BallAt = Flat(want + Off(foot, ball, rot)); f.HaveAt = true;
-                    return;
-                }
                 if (have && (at - b).sqrMagnitude < 0.0025f) { want += at - b; f.Pin += at - b; b = at; }
                 f.BallAt = b; f.HaveAt = true;
                 return;
             }
-            f.OnHeel = false;
             var u = f.Carry ? Mathf.InverseLerp(f.CarryT0, f.CarryT1, Now) : Mathf.Clamp01(f.T);
             if (f.Down)
             {
@@ -2695,6 +2684,9 @@ namespace SecondFace.Game.Fighting
             if (leftFirst != takes) { leftFirst = takes; _fl.Keep = _fr.Keep = true; _fl.HaveHead = _fr.HaveHead = false; }
             // (settled) nor does the standing foot turn on the floor as the crossfade brings in a stance whose feet have their last heading at once
             if (PickSettle && Settles.ContainsKey(s.ClipFor(Female) ?? "")) { _fl.Keep = _fr.Keep = true; _fl.HaveHead = _fr.HaveHead = false; }
+            // (N, feet pick 9) nor the foot a throw leaves her standing on: its heading is 45 degrees and more from the guard's, and the crossfade back turned it there on the
+            // floor in a quarter of a second, its heel sweeping at 50-60 cm/s, before it stepped. It stays as it stands, and turns in the air with its step
+            if (PickThrown && Names.TryGetValue(_a.GetCurrentAnimatorStateInfo(_full).shortNameHash, out var was) && CombatMotion.State(was)?.Gate == "throw") { _fl.Keep = _fr.Keep = true; _fl.HaveHead = _fr.HaveHead = false; }
             var liftL = dL > hold && leftFirst; var liftR = dR > hold && !liftL;
             if (liftL) Carry(ref _fl, toL, Now + Mathf.Max(left, StepTime), BallOff(_footL, _ballL));
             if (liftR) Carry(ref _fr, toR, Now + Mathf.Max(left, StepTime), BallOff(_footR, _ballR));

@@ -897,11 +897,12 @@ namespace SecondFace.Tests
 
         // ---------------------------------------------------------------- TEMP feet pick 9 (2026-12-26, branch wip/pick-feet9; never to land)
         // the fight alone, every weapon, on batch 3's own people. C: the women's throw is left in the middle of the stretch in which both her feet stand after the release (HerCutSetup);
-        // H: a foot on its heel is held by its heel (Fighter.PickHeel). The women A, C, H, CH; the men A, H (the cut is the women's). Rules: docs/qa/picks/feet9.txt
+        // N: a foot a throw leaves on the ground keeps its heading until it steps (Fighter.PickThrown). The women A, C, N, CN, A2; the men A, N, A2 (the cut is the women's). Rules:
+        // docs/qa/picks/feet9.txt
         private static WorldAssets _heldAssets;
         private static void FeetNineArm(string arm)
         {
-            Fighter.PickHeel = arm.Contains('H'); var cut = arm[0] == 'C';
+            Fighter.PickThrown = arm.Contains('N'); var cut = arm[0] == 'C';
             CombatMotion.State("throw").CutF = cut ? HerCutSetup.Cut : 0f;
 #if UNITY_EDITOR
             var assets = AssetDatabase.LoadAssetAtPath<WorldAssets>("Assets/SecondFace/World/WorldAssets.asset");
@@ -917,7 +918,7 @@ namespace SecondFace.Tests
             var cat = AssetDatabase.LoadAssetAtPath<RocketboxCatalog>("Assets/SecondFace/People/Rocketbox/RocketboxCatalog.asset");
             var ids = cat.People.Where(e => e != null && e.Prefab != null && RbPeople.Of(e.Id) is { } who && who.Male == men).Select(e => e.Id).OrderBy(s => s).Where((_, i) => i % parts == part - 1).ToArray();
             var all = 0;
-            foreach (var arm in men ? new[] { "A", "H" } : new[] { "A", "C", "H", "CH" })
+            foreach (var arm in men ? new[] { "A", "N", "A2" } : new[] { "A", "C", "N", "CN", "A2" })
             {
                 var measured = new int[1]; var failed = new List<string>();
                 FeetNineArm(arm); FightAlone = true;
@@ -936,9 +937,10 @@ namespace SecondFace.Tests
         [UnityTest, Timeout(18000000), PrebuildSetup(typeof(HerCutSetup))] public IEnumerator FeetNineWomen2() => FeetNine(this, false, 2, 4);
         [UnityTest, Timeout(18000000), PrebuildSetup(typeof(HerCutSetup))] public IEnumerator FeetNineWomen3() => FeetNine(this, false, 3, 4);
         [UnityTest, Timeout(18000000), PrebuildSetup(typeof(HerCutSetup))] public IEnumerator FeetNineWomen4() => FeetNine(this, false, 4, 4);
-        [UnityTest, Timeout(18000000), PrebuildSetup(typeof(HerCutSetup))] public IEnumerator FeetNineMen1() => FeetNine(this, true, 1, 3);
-        [UnityTest, Timeout(18000000), PrebuildSetup(typeof(HerCutSetup))] public IEnumerator FeetNineMen2() => FeetNine(this, true, 2, 3);
-        [UnityTest, Timeout(18000000), PrebuildSetup(typeof(HerCutSetup))] public IEnumerator FeetNineMen3() => FeetNine(this, true, 3, 3);
+        [UnityTest, Timeout(18000000), PrebuildSetup(typeof(HerCutSetup))] public IEnumerator FeetNineMen1() => FeetNine(this, true, 1, 4);
+        [UnityTest, Timeout(18000000), PrebuildSetup(typeof(HerCutSetup))] public IEnumerator FeetNineMen2() => FeetNine(this, true, 2, 4);
+        [UnityTest, Timeout(18000000), PrebuildSetup(typeof(HerCutSetup))] public IEnumerator FeetNineMen3() => FeetNine(this, true, 3, 4);
+        [UnityTest, Timeout(18000000), PrebuildSetup(typeof(HerCutSetup))] public IEnumerator FeetNineMen4() => FeetNine(this, true, 4, 4);
 
         // ---------------------------------------------------------------- TEMP the picks' pictures (never to land)
         /// <summary>What a pick does to the eye: each scene once an arm, a picture every tenth of a second from the game's camera at its closest (its middle, enlarged): unity/Screenshots/
@@ -1126,7 +1128,7 @@ namespace SecondFace.Tests
             yield return v.OnThrow(arc, "w_frag");
         }
         [UnityTest, Timeout(3600000), PrebuildSetup(typeof(HerCutSetup))]
-        public IEnumerator FeetNineSeen() => Fixed(Seen("feet9", new (string, System.Action)[] { ("A", () => FeetNineArm("A")), ("CH", () => FeetNineArm("CH")) },
+        public IEnumerator FeetNineSeen() => Fixed(Seen("feet9", new (string, System.Action)[] { ("A", () => FeetNineArm("A")), ("CN", () => FeetNineArm("CN")) },
             new (string, string, string, float, System.Func<AnimatedUnitView, Runner, IEnumerator>)[] {
                 ("throw", "Business_Female_02", null, 6f, (v, r) => Thrown(v)), ("throw", "Female_Adult_12", "w_pistol9", 6f, (v, r) => Thrown(v)), ("throw", "Female_Adult_01", "w_carbine556", 6f, (v, r) => Thrown(v)) }));
 
@@ -1140,7 +1142,7 @@ namespace SecondFace.Tests
             yield return BootTests.Clear();
             foreach (var c in Object.FindObjectsByType<Camera>(FindObjectsSortMode.None)) { c.enabled = false; c.tag = "Untagged"; }
             var root = new GameObject("motion gate");
-            Debug.Log($"TEMP feet pick 9: {report}: states from {AssetDatabase.GetAssetPath(assets.Locomotion)}, her cut {CombatMotion.State("throw").CutFor(true):0.0000}, heel {Fighter.PickHeel}");
+            Debug.Log($"TEMP feet pick 9: {report}: states from {AssetDatabase.GetAssetPath(assets.Locomotion)}, her cut {CombatMotion.State("throw").CutFor(true):0.0000}, heading kept {Fighter.PickThrown}");
             var runner = root.AddComponent<Runner>();
             // the ground: flat, and a 10° slope beyond it
             var flat = GameObject.CreatePrimitive(PrimitiveType.Cube);
