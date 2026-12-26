@@ -599,6 +599,55 @@ namespace SecondFace.Tests
 
         // (4 h: with the skin's points filled in, the whole cast ran past 2 h and the test was stopped in its last batch,
         // 2026-11-08)
+        // rule 4's pictures: three at ease from the game's camera at its closest, from four sides, standing. Nothing is judged by it. THE GATE IS RED: no picture of it is a pass
+        [UnityTest, Timeout(3600000)] public IEnumerator EaseSeen() => Fixed(EasePictures());
+        private static IEnumerator EasePictures()
+        {
+#if UNITY_EDITOR
+            LogAssert.ignoreFailingMessages = true;
+            var cat = AssetDatabase.LoadAssetAtPath<RocketboxCatalog>("Assets/SecondFace/People/Rocketbox/RocketboxCatalog.asset");
+            var assets = AssetDatabase.LoadAssetAtPath<WorldAssets>("Assets/SecondFace/World/WorldAssets.asset");
+            Assert.That(cat != null && assets != null, Is.True, "TEMP pictures: the catalogue and the set");
+            yield return BootTests.Clear();
+            foreach (var c in Object.FindObjectsByType<Camera>(FindObjectsSortMode.None)) { c.enabled = false; c.tag = "Untagged"; }
+            var root = new GameObject("seen");
+            var runner = root.AddComponent<Runner>();
+            var flat = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            flat.transform.SetParent(root.transform); flat.transform.localScale = new Vector3(60f, 1f, 60f); flat.transform.position = new Vector3(0f, -0.5f, 0f);
+            flat.GetComponent<Renderer>().sharedMaterial.color = new Color(0.58f, 0.55f, 0.5f);
+            Physics.SyncTransforms();
+            var sun = new GameObject("sun").AddComponent<Light>();
+            sun.transform.SetParent(root.transform); sun.type = LightType.Directional; sun.intensity = 1.6f; sun.shadows = LightShadows.Soft;
+            sun.transform.rotation = Quaternion.Euler(45f, 150f, 0f);
+            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat; RenderSettings.ambientLight = new Color(0.55f, 0.56f, 0.6f);
+            var cam = new GameObject("seen camera") { tag = "MainCamera" }.AddComponent<Camera>(); cam.transform.SetParent(root.transform);
+            cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = new Color(0.7f, 0.75f, 0.8f); cam.fieldOfView = 15f; cam.enabled = false; var taken = 0;
+            foreach (var who in new[] { "cap_Military_Male_03n", "cap_Police_Male_01n", "Female_Adult_15" })
+            {
+                var p = RbPeople.Of(who); var go = Object.Instantiate(cat.Get(who), Vector3.zero, Quaternion.identity, root.transform); go.name = "gate_" + who;
+                RbDress.Apply(go, RbPeople.DyesFor(p, "gate_" + who, p?.Roles?.FirstOrDefault() ?? "settler", null));
+                var a = go.GetComponentInChildren<Animator>(); var amb = PeopleService.Animate(a, assets.Locomotion, who, p?.Male ?? false);
+                if (amb != null) amb.MinGap = amb.MaxGap = 1e6f;
+                a.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+                yield return Wait(3f);
+                for (var side = 0; side < 4; side++)
+                {
+                    var rot = Quaternion.Euler(45f, 215f + 90f * side, 0f);
+                    for (var n = 0; n < 2; n++)
+                    {
+                        cam.transform.SetPositionAndRotation(Vector3.up * 0.9f - rot * Vector3.forward * OrbitRig.MinDistance, rot);
+                        PlacesPlayTests.Shot(cam, $"ease0_{who}_{side}_{n}", 960, 1200); taken++;
+                        yield return Wait(0.7f);
+                    }
+                }
+                Object.Destroy(go); yield return Wait(0.3f);
+            }
+            Object.Destroy(root); Assert.That(taken, Is.EqualTo(24));
+#else
+            yield break;
+#endif
+        }
+
         [UnityTest, Timeout(14400000), Category("Heavy")]
         public IEnumerator EveryPersonStandsAndMovesLikePeople() => Fixed(EveryPerson());
 
