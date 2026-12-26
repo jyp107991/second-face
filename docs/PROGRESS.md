@@ -30,14 +30,16 @@ half a centimetre into a sleeve, a coat or a bag): real faults nothing had read,
 **Next: batch 3** on `wip/batch3`, rehearsed over the whole cast on 2026-12-26 (run 51910150996): of the states main already judges 356 failing cells close and
 15 open, 961 to 620; the states nothing had judged (cover with every weapon, coming up from it, more throws, the guard after one, lowering a long gun) bring
 853 of their own, by cause in `docs/qa/new_states.md` there. Its data is rebuilt, and no two people who look alike meet in one place any more (`RbCastData`,
-`tools/unity/people/cast_faces.py`: run it again whenever people are added). **What is left of it, in order:** (1) the men's two-handed club, crouched: club pick 2
-(`wip/pick-club2`) decides between its forms, pick 1's form B if neither reaches its line; the landing form is `docs/qa/picks/club_apply.py <tree> <T|B|BT>`; (2) a waiver row for every
-key worse than main's verdict; (3) the whole-cast verdict of that tree, alone on the runners until it has signed in; (4) `new_states.md`'s numbers; (5) land it
-by `gate_ratchet.mjs`.
-**Then batch 4** on `wip/flat-shoes`, by `docs/qa/batch4_rules.md` there: flat shoes, the garments' cut, and what these trials let in (each has its rules and its reader in
-`docs/qa/picks/` on its own branch): the women's crouch set down where it will stand (`wip/pick-feet7`, K2), a landed foot that stands (`wip/pick-feet6`, J and W), the
-long gun's ready turned onto its actor on those feet (`wip/pick-rifle15`: 158 cells), a man upright with the club (`wip/pick-club3`), the seats (`wip/pick-even`), the lying
-(`wip/pick-lying`), one man's sleeve (`wip/pick-sleeve`, 53 cells).
+`tools/unity/people/cast_faces.py`: run it again whenever people are added). **Its landing was rehearsed too** (the ratchet's own code on that verdict): the
+total falls, but a batch that needs a waiver has to bring the everyday failures down as well, and they stood at 213 both times. So the garments' cut and edges, built
+for batch 4, are in it now, with the men's club held higher in a crouch (form B; lines for all three in `docs/qa/batch3_rules.md` there). **What is left of it, in order:**
+(1) its people built again (LAND8 generate) and the data committed; (2) the long gun's crouch: three women's gun arm lies 0.6 to 0.9 cm in the thigh, and that waiver has to
+be at 0 now (crouch pick 4, branch `wip/pick-crouch12`, rules in `docs/qa/picks/crouch4.txt` there: the form that holds them goes in); (3) a waiver row for every key worse
+than main's verdict; (4) the whole-cast verdict of that tree, alone on the runners until it has signed in; (5) `new_states.md`'s numbers; (6) land it by `gate_ratchet.mjs`.
+**Then batch 4** on `wip/flat-shoes`, by `docs/qa/batch4_rules.md` there: flat shoes, and what these trials let in (each has its rules and its reader in
+`docs/qa/picks/` on its own branch): a landed foot that stands (`wip/pick-feet6`, J and W: held all five rules), the women's crouch set down where it will stand
+(`wip/pick-feet7`, K2), the long gun's ready turned onto its actor on those feet (`wip/pick-rifle15`: 158 cells), a man upright with the club (`wip/pick-club3`), the seats
+(`wip/pick-even`), the lying (`wip/pick-lying`), one man's sleeve (`wip/pick-sleeve`, 53 cells).
 **Three questions about how things are read wait for the owner** (some 700 cells hang on them; nothing is changed before they answer): the elbow in a punch, a step's first and last frames, and
 the moments in which one move goes over into the next.
 
