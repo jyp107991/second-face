@@ -83,6 +83,17 @@ Shader "SecondFace/Person"
         // half a triangle, as the skin's hidden mask does)
         half Covered(float2 baseIndex) { return SAMPLE_TEXTURE2D_LOD(_CoverMask, sampler_cover_point_clamp, (floor(baseIndex + 0.5) + 0.5) / 128.0, 0).r; }
 
+        // The library lays each lock of hair twice, back to back, both drawn (a few are single), and the inner copy's first row keeps the scalp's own
+        // normals: turned over with the rest of that copy, the row was lit from inside the head, a hard near-black strip along the top of a fringe
+        // (V33, nearly every head, 2026-12-26). A lock is lit by the side of it that is seen: where its normal stands against the surface there, or
+        // has no length (half way down such a row), the surface's own takes over.
+        half3 LockNormal(half3 n, float3 positionWS)
+        {
+            float3 g = cross(ddx(positionWS), ddy(positionWS));
+            g = SafeNormalize(dot(g, GetWorldSpaceViewDir(positionWS)) < 0.0 ? -g : g);
+            return (half3)lerp(g, (float3)n, saturate(dot((float3)n, g) * 1.5 - 0.25));
+        }
+
         // a cheap value noise (for the grime's patches)
         float Hash(float3 p) { p = frac(p * 0.3183099 + 0.1); p *= 17.0; return frac(p.x * p.y * p.z * (p.x + p.y + p.z)); }
         float Noise(float3 x)
@@ -274,6 +285,7 @@ Shader "SecondFace/Person"
                 }
                 half3 normalTS = UnpackNormalScale(SAMPLE_TEXTURE2D(_BumpMap, sampler_BumpMap, i.uv), _BumpScale);
                 half3 nrm = IS_FRONT_VFACE(face, i.normalWS, -i.normalWS);
+                if (_HairSheen > 0.001h) nrm = LockNormal(nrm, i.positionWS);
                 half3 bitangent = i.tangentWS.w * cross(nrm, i.tangentWS.xyz);
                 half3 normalWS = NormalizeNormalPerPixel(TransformTangentToWorld(normalTS, half3x3(i.tangentWS.xyz, bitangent, nrm)));
                 if (hair > 0.001h)
@@ -428,13 +440,14 @@ Shader "SecondFace/Person"
             #pragma multi_compile_instancing
             #pragma multi_compile_fragment _ _GBUFFER_NORMALS_OCT
 
-            struct Varyings { float4 positionCS : SV_POSITION; float2 uv : TEXCOORD0; half3 normalWS : TEXCOORD1; half cover : TEXCOORD2; };
+            struct Varyings { float4 positionCS : SV_POSITION; float2 uv : TEXCOORD0; half3 normalWS : TEXCOORD1; half cover : TEXCOORD2; float3 positionWS : TEXCOORD3; };
 
             Varyings Vert(Attributes v)
             {
                 UNITY_SETUP_INSTANCE_ID(v);
                 Varyings o;
-                o.positionCS = TransformObjectToHClip(Inflated(v));
+                o.positionWS = TransformObjectToWorld(Inflated(v));
+                o.positionCS = TransformWorldToHClip(o.positionWS);
                 o.uv = TRANSFORM_TEX(v.uv, _BaseMap);
                 o.normalWS = TransformObjectToWorldNormal(v.normalOS);
                 o.cover = Covered(v.baseIndex);
@@ -444,7 +457,8 @@ Shader "SecondFace/Person"
             half4 Frag(Varyings i, FRONT_FACE_TYPE face : FRONT_FACE_SEMANTIC) : SV_Target
             {
                 clip(min(Cut(i.uv), 0.5h - i.cover));
-                float3 n = normalize(IS_FRONT_VFACE(face, i.normalWS, -i.normalWS));
+                float3 n = IS_FRONT_VFACE(face, i.normalWS, -i.normalWS);
+                n = normalize(_HairSheen > 0.001h ? LockNormal((half3)n, i.positionWS) : n);
                 #if defined(_GBUFFER_NORMALS_OCT)
                     float2 oct = PackNormalOctQuadEncode(n);
                     return half4(PackFloat2To888(saturate(oct * 0.5 + 0.5)), 0);
