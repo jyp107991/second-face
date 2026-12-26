@@ -400,8 +400,10 @@ namespace SecondFace.Tests
                         var label = $"{(control ? "control (both managed)" : "managed against the job")}, traces {(trace ? "on" : "off")}, {what}";
                         long skinN = ArmClearance.JobSkinSteps - skin0, secN = ArmClearance.JobSectionSteps - sec0;
                         report.Add(w.Note(label) + $"; the job's steps: {skinN} on the skin, {secN} on the sections");
-                        // (each way taken where it should be: the no-skin twin on the sections throughout, everyone far off)
-                        if (!control && (secN < w.Frames || (what != "town past the skin's range" && skinN == 0) || (what == "town past the skin's range" && skinN > 0)))
+                        // (each way taken where it should be: the no-skin twin on the sections throughout, everyone far off. w.Frames counts every pair's
+                        // frames, and near by only one pair of them is without its skin)
+                        var bySections = what == "town past the skin's range" ? w.Frames : w.Frames / pairs.Count;
+                        if (!control && (secN < bySections || (what != "town past the skin's range" && skinN == 0) || (what == "town past the skin's range" && skinN > 0)))
                             wrong.Add($"{label}: the job's ways not as Step forks: {skinN} skin steps, {secN} sections steps over {w.Frames} frames");
                         foreach (var line in PartedLog) report.Add("  " + line);
                         PartedLog.Clear(); FirstParted.Clear();
