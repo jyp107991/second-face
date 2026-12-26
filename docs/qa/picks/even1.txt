@@ -19,3 +19,11 @@ The rule for E1:
 All three: into batch 4, for everybody. If 2 fails and the cells that opened are the fight's alone (at most 2 open in the everyday states), it goes in for
 people who are not in a fight, and the fight's is traced. Otherwise it stays out. When it is in, ClearanceJobTests.TheJobStepsAsTheManagedStepDoes, red
 for this cause, is to pass as it stands; its tolerance is not touched.
+
+READ 2026-12-26 on 40 of the 79 people (parts 1 and 2, runs 51938286706 and 51938472774): E1 IS OUT, for everybody and for those who are not in a fight.
+Rule 2 cannot be met whatever the other 39 do: 649 cells open and 7 close, and more than 2 of them are everyday ones (13 in part 2 alone: turning, jogging, walking, two gestures). Parts 3 and 4
+(51938658058, 51938845195) were stopped for that reason and are not read.
+Rule 1 fails on these 40 (129,110 frames over 10 mm to 131,996), and it asked the wrong thing: 7 frames in 100 change by more than 10 mm because the correction follows an arm that itself moves
+fast. In a fight the off hand came off the weapon for all 40 (WG2), and in a turn or a jog the bounded correction came late and the arm went into the body.
+Rule 3 holds on the 40 and says why the matter is still worth mending: standing, how far a wrist strays from where it was going falls for every one of them, by 3.6 mm or more at the 99th
+percentile. The bound is right for an arm that is still and wrong for one that moves.
