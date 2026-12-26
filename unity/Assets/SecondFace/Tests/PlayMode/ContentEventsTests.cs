@@ -303,6 +303,53 @@ namespace SecondFace.Tests
             while (Time.time - t0 < 8f) { Assert.That(walk.Conversation == null || !walk.Conversation.IsOpen, Is.True, "nobody talks"); yield return null; }
         }
 
+        /// <summary>Whoever crosses the square goes round two people who are talking, not between them (V62).</summary>
+        [UnityTest, Timeout(1200000)]
+        public IEnumerator NobodyWalksBetweenTwoWhoTalk()
+        {
+            Bootstrap boot = null;
+            yield return Boot(b => boot = b);
+            var walk = boot.Walkabout;
+            yield return BootTests.TownSettled(() => walk.Townsfolk, "the town's people");
+            yield return Quiet(walk);
+            var me = walk.Walker.transform;
+            var who = walk.People.StandingPeople
+                .Where(p => p.Def != null && !p.Inside && p.GetComponent<Interactable>() != null && Registry.Dialogues.ContainsKey(p.Placement?.Dialogue ?? p.Def.Dialogue ?? "") && p.Agent != null && p.Agent.enabled)
+                .OrderBy(p => Flat(p.transform.position, me.position)).First();
+            walk.StartCoroutine(walk.Respond(who.GetComponent<Interactable>(), "talk"));
+            var t0 = Time.time; var c0 = Time.realtimeSinceStartup;
+            while (Time.time - t0 < 40f && Time.realtimeSinceStartup - c0 < 300f && (walk.Conversation == null || !walk.Conversation.IsOpen)) yield return null;
+            Assert.That(walk.Conversation != null && walk.Conversation.IsOpen, Is.True, "they talk");
+            Vector3 from = me.position, to = who.transform.position, mid = (from + to) * 0.5f, across = Vector3.Cross(Vector3.up, to - from).normalized;
+            Vector3 On(Vector3 at) => UnityEngine.AI.NavMesh.SamplePosition(at, out var h, 0.6f, UnityEngine.AI.NavMesh.AllAreas) ? h.position : Vector3.positiveInfinity;
+            var ends = (A: On(mid + across * 2.6f), B: On(mid - across * 2.6f));
+            if (float.IsInfinity(ends.A.x) || float.IsInfinity(ends.B.x) || UnityEngine.AI.NavMesh.Raycast(ends.A, ends.B, out _, UnityEngine.AI.NavMesh.AllAreas)) Assert.Inconclusive("no open ground on both sides of them here");
+            var go = new GameObject("a passer-by"); go.transform.position = ends.A;
+            var agent = go.AddComponent<UnityEngine.AI.NavMeshAgent>();
+            agent.radius = 0.28f; agent.height = 1.8f; agent.speed = 1.25f; agent.acceleration = 6f; agent.angularSpeed = 360f; agent.stoppingDistance = 0.4f; agent.avoidancePriority = 60;
+            agent.obstacleAvoidanceType = UnityEngine.AI.ObstacleAvoidanceType.LowQualityObstacleAvoidance;
+            agent.SetDestination(ends.B);
+            // (which side of the line between the two they are on, and where along it they cross)
+            float Side(Vector3 p) => Vector3.Dot(p - mid, across);
+            float Along(Vector3 p) => Vector3.Dot(p - from, (to - from).normalized) / Flat(from, to);
+            var was = go.transform.position; float? crossed = null; var nearest = float.MaxValue; t0 = Time.time;
+            while (Time.time - t0 < 14f && Flat(go.transform.position, ends.B) > 0.6f)
+            {
+                yield return null;
+                var now = go.transform.position; nearest = Mathf.Min(nearest, Flat(now, mid));
+                if (Side(was) > 0f && Side(now) <= 0f) crossed = Along(now);
+                was = now;
+            }
+            Debug.Log($"[between] the two {Flat(from, to):0.00} m apart; a passer-by crossed at {crossed:0.00} of the way, nearest the middle {nearest:0.00} m, {Flat(go.transform.position, ends.B):0.00} m short of the far side");
+            Object.Destroy(go);
+            Assert.That(Flat(from, me.position), Is.LessThan(0.25f), "the player is not pushed off their spot");
+            Assert.That(crossed is > 0.1f and < 0.9f, Is.False, "nobody goes between them");
+            walk.Conversation.Close();
+            t0 = Time.time;
+            while (Time.time - t0 < 10f && walk.Busy) yield return null;
+            Assert.That(GameObject.Find("between them"), Is.Null, "the ground is anyone's again");
+        }
+
         [UnityTest, Timeout(1200000)]
         public IEnumerator ATalkThePlaceOpensIsNotOpenedAgainOnArriving()
         {
