@@ -27,3 +27,6 @@ THE PICTURES (run 51995675088, four falls, 61 pictures each of A, S and SM; read
 Rule 5 FAILS, for S and for SM. BOTH FORMS ARE OUT, whatever the numbers say; those are read all the same, to know what the next form keeps.
 Cause, read from the code: OverGround lifts the elbow, the hand, the knee and the foot. Nothing holds the trunk: the hips' turn goes over by its share a frame and carries the chest and the shoulders with it, through the ground.
 In A every bone goes over by its own place, so the neck goes the straight way.
+
+THE NUMBERS, part 1 of 4 (20 people; run 51995467041, read 2026-12-26 20:11Z; it is out by rule 5 already): S: rule 1 fails (43 falls against 15), 2 fails (65 falls under 1 cm, the lowest -11.7 cm; the head and the fingers),
+ 3 fails (50 m/s against 43; 88 falls over 10 m/s against 93), 4 holds (0 falls against 80). SM the same. The cause of 1 and 3: getup4.txt.

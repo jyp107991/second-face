@@ -1,0 +1,17 @@
+GET-UP PICK 4: THE ARMS GO WITH THE TRUNK, AND KEEP THE WAY ROUND IT THEY TOOK (written 2026-12-26 20:11Z; a record first, its trial after)
+
+What get-up pick 2's numbers say (part 1 of 4: 20 people, 160 falls an arm; run 51995467041), and pick 3 has the same arms:
+ the fastest joint is a hand, at 40 to 50 m/s: 70 cm from one frame to the next, in A in 93 falls of 160 and in S in 88 (over 10 m/s); C1 fails in A in 15 falls, in S in 43.
+The cause, read in the gate's own trace of the arms' clearance (two people a ten): while the lying pose goes over into the take, the arm goes THROUGH the trunk, 5 to 14 cm deep. The clearance pushes it out along the
+ nearest way, which is one side of the body in one frame and the other in the next: its turn at the shoulder changes by 20 to 60 degrees in a frame, the upper arm by up to 148. So two things:
+ 1. An upper arm's way was taken in the world (pick 2, so that it could be kept over the ground) while the trunk turned over under it. On a real body the arm hangs from the trunk and turns with it.
+ 2. The clearance knows nothing of the side it pushed to a frame before (way pick 1's own finding, of a hand and a knee).
+
+A    as it is.
+U    pick 3's: every bone goes on from where it was, limbs and trunk over the ground.
+UW   U with way pick 1's W in the arms' clearance (an arm goes on from where it was put last frame), which starts anew as the body begins to rise.
+VW   UW, and an upper arm's way is taken against the bone it hangs from (Ragdoll.PickBlend 2).
+VWM  VW, and a body on its left side gets up by the mirror image of the take.
+
+THE RECORD: GetUpFourWhy1 and 2, ten people each, eight falls each, all five arms. Nothing is judged by it; it says which one form goes on trial.
+THE TRIAL: that form on all 79 against A, by get-up pick 3's rules 1 to 7 as they stand there (docs/qa/picks/getup3.txt), 6 only if it is VWM; nothing in them is changed for it.

@@ -374,6 +374,13 @@ namespace SecondFace.Game.People
             FlankShapes(wl, wr);
         }
 
+        /// <summary>TEMP way pick 1 (docs/qa/picks/way1.txt): how a free arm in a move keeps to the way out of the body it took: 0 as it is (chosen anew every frame); 1 (M) the side once taken stays until the other
+        /// leaves the arm <see cref="PickWayKeep"/> (m) less deep; 2 (W) every frame goes on from last frame's answer.</summary>
+        public static int PickWay; public static float PickWayKeep = 0.003f;
+        private int _wayL, _wayR; private float4 _warmL, _warmR;
+        /// <summary>(get-up pick 4) The body is where it was put, not where it moved to: what the arms were turned by last frame is forgotten.</summary>
+        public void Forget() { _angleL = _angleR = 0f; _wayL = _wayR = 0; _warmL = _warmR = default; }
+
         private Settings SettingsNow() => new()
         {
             RestGap = RestGap, RestMax = RestMax, RestRate = RestRate, Margin = Margin,
@@ -385,7 +392,7 @@ namespace SecondFace.Game.People
             ElbowRest = ElbowRest, UpperAim = UpperAim, PoleIn = PoleIn, UpperMax = UpperMax, RestFrontMax = RestFrontMax, FrontRate = FrontRate,
             ClothGive = ClothGive, SleeveGive = SleeveGive, GiveMost = GiveMost, UpperGive = UpperGive, SwingSoft = SwingSoft, SwingKeep = SwingKeep, PushRetry = PushRetry,
             OutRetryIn = OutRetryIn, PalmMax = PalmMax, PalmRate = PalmRate, MoveElbowMax = MoveElbowMax, ElbowHandGrow = ElbowHandGrow,
-            ElbowMargin = ElbowMargin, RestCap = RestCap,
+            ElbowMargin = ElbowMargin, RestCap = RestCap, Way = PickWay, WayKeep = PickWayKeep,
             SwingFirst = SwingFirst ? 1 : 0, StrideEnd = StrideEnd ? 1 : 0, OutRetry = OutRetry ? 1 : 0, RestOutRetry = RestOutRetry ? 1 : 0,
             KeepHand = KeepHand ? 1 : 0, ElbowFirst = ElbowFirst ? 1 : 0, ElbowForearm = ElbowForearm ? 1 : 0, TraceStages = TraceStages ? 1 : 0,
         };
@@ -398,7 +405,7 @@ namespace SecondFace.Game.People
             AngleL = _angleL, AngleR = _angleR, AxisL = F(_axisL), AxisR = F(_axisR), NeedDepth = _needDepth, FirstDepth = _firstDepth, PushFwd = _pushFwd,
             CarryL = _carryL, CarryR = _carryR, ElbowTurnedL = _elbowTurnedL ? 1 : 0, ElbowTurnedR = _elbowTurnedR ? 1 : 0, GapArm = _gapArm, GapBody = _gapBody,
             NeedAt = _needAt, NeedFirst = _needFirst, PushMode = _pushMode, DiagResting = DiagResting ? 1 : 0,
-            RestL = _restL, RestR = _restR, RestAxisL = F(_restAxisL), RestAxisR = F(_restAxisR),
+            RestL = _restL, RestR = _restR, RestAxisL = F(_restAxisL), RestAxisR = F(_restAxisR), WayL = _wayL, WayR = _wayR, WarmL = _warmL, WarmR = _warmR,
         };
 
         private void FromState(State s)
@@ -409,7 +416,7 @@ namespace SecondFace.Game.People
             _angleL = s.AngleL; _angleR = s.AngleR; _axisL = (Vector3)s.AxisL; _axisR = (Vector3)s.AxisR; _needDepth = s.NeedDepth; _firstDepth = s.FirstDepth; _pushFwd = s.PushFwd;
             _carryL = s.CarryL; _carryR = s.CarryR; _elbowTurnedL = s.ElbowTurnedL != 0; _elbowTurnedR = s.ElbowTurnedR != 0; _gapArm = s.GapArm; _gapBody = s.GapBody;
             _needAt = s.NeedAt; _needFirst = s.NeedFirst; _pushMode = s.PushMode; DiagResting = s.DiagResting != 0;
-            _restL = s.RestL; _restR = s.RestR; _restAxisL = (Vector3)s.RestAxisL; _restAxisR = (Vector3)s.RestAxisR;
+            _restL = s.RestL; _restR = s.RestR; _restAxisL = (Vector3)s.RestAxisL; _restAxisR = (Vector3)s.RestAxisR; _wayL = s.WayL; _wayR = s.WayR; _warmL = s.WarmL; _warmR = s.WarmR;
         }
 
         // the reports and traces: what the job does not write this frame stays as it was (as the managed step leaves it)

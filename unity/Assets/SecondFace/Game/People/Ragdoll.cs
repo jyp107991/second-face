@@ -132,12 +132,15 @@ namespace SecondFace.Game.People
             Fallen = false;
             _blendT = 0f;
             if (PickBlend == 1) { if (_over == null && !TryGetComponent(out _over)) _over = gameObject.AddComponent<OverGround>(); _over.Begin(at, normal); Lying(); }
+            // (get-up pick 4) the arms' clearance starts anew: what it had turned them by before the fall is no answer for a body on the ground
+            if ((PickBlend == 2 || ArmClearance.PickWay != 0) && TryGetComponent<ArmClearance>(out var arms)) arms.Forget();
         }
 
-        /// <summary>TEMP get-up pick 2 (docs/qa/picks/getup2.txt): 0 as it is, every bone's place and turn by itself; 1 <see cref="Stepped"/> over the ground (<see cref="OverGround"/>).</summary>
+        /// <summary>TEMP get-up pick 2 (docs/qa/picks/getup2.txt): 0 as it is, every bone's place and turn by itself; 1 <see cref="Stepped"/> over the ground (<see cref="OverGround"/>); 2 (get-up pick 4, docs/qa/picks/getup4.txt) the same, and the arms go with the trunk: an upper arm's way is taken against the
+        /// bone it hangs from. Held in the world while the trunk turned over under it, it went through the chest, 5-14 cm deep, and the clearance threw it out on one side and then on the other.</summary>
         public static int PickBlend;
         private readonly List<int> _before = new(); private readonly List<Quaternion> _to = new(), _now = new(); private float _wWas; private Vector3 _hipsNow; private OverGround _over;
-        private struct Shoulder { public int I; public Transform Lower; public float Side; public Quaternion To; public Vector3 Dir, Want; }
+        private struct Shoulder { public int I; public Transform Lower; public float Side; public Quaternion To; public Vector3 Dir, Want; public Transform Up; public Quaternion Held, ToUp; }
         private readonly Shoulder[] _shoulders = new Shoulder[2];
 
         /// <summary>The way back begins at the lying pose: every bone's turn against the bone before it, the upper arms' in the world.</summary>
@@ -157,6 +160,7 @@ namespace SecondFace.Game.People
                 _shoulders[k] = new Shoulder { I = i >= 0 && j >= 0 ? i : -1, Lower = lower, Side = k == 0 ? -1f : 1f };
                 if (_shoulders[k].I < 0) continue;
                 _shoulders[k].Dir = (_snapshot[j].p - _snapshot[i].p).normalized; _now[i] = _snapshot[i].r;
+                if (_before[i] >= 0) { _shoulders[k].Up = _snapshot[_before[i]].t; _shoulders[k].Held = _snapshot[_before[i]].r; }
             }
         }
 
@@ -167,7 +171,7 @@ namespace SecondFace.Game.People
         {
             var k = _wWas >= 1f ? 1f : Mathf.Clamp01((w - _wWas) / (1f - _wWas)); _wWas = w;
             _to.Clear(); foreach (var (t, _, _) in _snapshot) _to.Add(t != null ? t.rotation : Quaternion.identity);
-            for (var n = 0; n < 2; n++) if (_shoulders[n].I >= 0) { _shoulders[n].To = _to[_shoulders[n].I]; _shoulders[n].Want = (_shoulders[n].Lower.position - _snapshot[_shoulders[n].I].t.position).normalized; }
+            for (var n = 0; n < 2; n++) if (_shoulders[n].I >= 0) { _shoulders[n].To = _to[_shoulders[n].I]; _shoulders[n].Want = (_shoulders[n].Lower.position - _snapshot[_shoulders[n].I].t.position).normalized; if (_shoulders[n].Up != null) _shoulders[n].ToUp = _shoulders[n].Up.rotation; }
             for (var i = 0; i < _snapshot.Count; i++)
             {
                 var t = _snapshot[i].t; var b = _before[i]; if (t == null) continue;
@@ -181,6 +185,12 @@ namespace SecondFace.Game.People
 
         private void Shouldered(ref Shoulder s, Transform t, float k)
         {
+            if (PickBlend == 2 && s.Up != null)
+            {
+                // (with the trunk: where it was last frame goes along with the bone it hangs from, and where it is to go is where the take has it against that bone)
+                var hung = s.Up.rotation; var along = hung * Quaternion.Inverse(s.Held); s.Dir = along * s.Dir; _now[s.I] = along * _now[s.I]; s.Held = hung;
+                var over = hung * Quaternion.Inverse(s.ToUp); s.Want = over * s.Want; s.To = over * s.To;
+            }
             var want = s.Want; var far = Vector3.Angle(s.Dir, want);
             if (far > 90f && k < 1f)
             {

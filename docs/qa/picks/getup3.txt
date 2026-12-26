@@ -17,3 +17,7 @@ Rules, U and UM each against A (1 to 6 as get-up pick 2 had them, the trunk's jo
  7. The trunk (neck, both shoulders, chest, hips, head): from the first frame to the last its lowest joint is under 3 cm over the ground in at most 1 fall in 20.
 UM holds all: UM into batch 4. UM fails and U holds 1 to 5 and 7: U. Both fail: out. No line is changed after its result is known.
 Not covered here, as before: a fighter told to come up into a crouch gets the take that lies face down (rise_crouch) however the body lies; nobody in these falls crouches.
+
+WITHDRAWN 2026-12-26 20:11Z, before any number of it was seen: its number runs (GetUpThree1..4) were stopped while they waited. Get-up pick 2's numbers came in and its arms are this pick's: C1 fails in 43 falls of 160
+ against A's 15 (rule 1 allows 7) and a hand goes at 50 m/s against 43 (rule 3 allows 21). Pick 3 changed the trunk alone and could not have held them. It is out in this form; the pictures are still taken, for the trunk.
+ The arms' cause and what comes next: docs/qa/picks/getup4.txt.
