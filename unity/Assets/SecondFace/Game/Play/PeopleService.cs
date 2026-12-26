@@ -123,7 +123,7 @@ namespace SecondFace.Game.Play
             var main = World != null && World.Layout.Places.TryGetValue(id, out var info) && !string.IsNullOrEmpty(info.Map) ? info.Map : id;
             var folk = WorldOrigin.Contain(new GameObject("people_" + id)).AddComponent<Townsfolk>();
             folk.transform.SetParent(transform, false);
-            folk.Clock = Clock;
+            folk.Clock = Clock; folk.Focus = () => Focus;
             folk.Bind(place, main);
             var town = new Group { Id = id, Place = place, Folk = folk };
             Fill(town, place, main);

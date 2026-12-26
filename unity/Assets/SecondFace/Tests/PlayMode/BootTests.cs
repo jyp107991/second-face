@@ -903,6 +903,13 @@ namespace SecondFace.Tests
                 var dyed = p.GetComponentsInChildren<Renderer>().Any(r => r.sharedMaterials.Any(m => m != null && m.HasProperty("_DyeOn") && m.GetFloat("_DyeOn") > 0.5f));
                 Assert.That((w != null && (w.Wearing.ContainsKey("full") || w.Wearing.ContainsKey("top"))) || dyed, Is.True, $"{p.Id}: dressed");
             }
+            // nobody stands in somebody else, nor in the walker, who was on the plaza's spot before them
+            var about = town.People.Where(p => p != null && !p.Inside && p.gameObject.activeInHierarchy).Select(p => (p.Id, At: p.transform.position))
+                .Append(("the walker", walk.Walker.transform.position)).ToList();
+            var into = (from a in Enumerable.Range(0, about.Count) from b in Enumerable.Range(a + 1, about.Count - a - 1)
+                let d = new Vector2(about[a].Item2.x - about[b].Item2.x, about[a].Item2.z - about[b].Item2.z).magnitude where d < 0.35f
+                select $"{about[a].Item1} and {about[b].Item1} {d:0.00} m").ToList();
+            Assert.That(into, Is.Empty, "in one another: " + string.Join("; ", into));
             // a look over the plaza
             walk.Rig.Follow(walk.Walker.transform);
             walk.Rig.View(30f, 50f, 16f);
