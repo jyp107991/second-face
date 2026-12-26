@@ -179,6 +179,7 @@ namespace SecondFace.Game.People
             _upL = B(HumanBodyBones.LeftUpperLeg); _loL = B(HumanBodyBones.LeftLowerLeg); _footL = B(HumanBodyBones.LeftFoot); _toeL = B(HumanBodyBones.LeftToes);
             _upR = B(HumanBodyBones.RightUpperLeg); _loR = B(HumanBodyBones.RightLowerLeg); _footR = B(HumanBodyBones.RightFoot); _toeR = B(HumanBodyBones.RightToes);
             _ready = _hips != null && _upL != null && _loL != null && _footL != null && _upR != null && _loR != null && _footR != null;
+            Standstill.Watch(_animator);   // (while no time passes this rule cannot run: the pose last drawn stands)
             if (!_ready) return;
             // at rest, before any clip: the body stands on its root, feet flat
             if (_toeL != null) _toeRestL = _toeL.localRotation;

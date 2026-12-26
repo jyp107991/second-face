@@ -620,11 +620,23 @@ namespace SecondFace.Tests
         }
 
         // (4 h: with the skin's points filled in, the whole cast ran past 2 h and the test was stopped in its last batch,
-        // 2026-11-08)
-        [UnityTest, Timeout(14400000), Category("Heavy")]
+        // 2026-11-08; 4 h 50 min: with the fight's new states a slow machine was stopped at 4 h with nine people to go, 2026-12-26)
+        [UnityTest, Timeout(17400000), Category("Heavy")]
         public IEnumerator EveryPersonStandsAndMovesLikePeople() => Fixed(EveryPerson());
 
-        private IEnumerator EveryPerson()
+        // The same cast a part at a time, each on a machine of its own (docs/PEOPLE_MOTION.md §1.9): a part measures its ten people as
+        // the whole run does and leaves their result under the tree's hash; the whole run, given every part's, writes the one verdict
+        [UnityTest, Timeout(7200000), Category("Heavy")] public IEnumerator EveryPersonPart1() => Fixed(EveryPerson(0));
+        [UnityTest, Timeout(7200000), Category("Heavy")] public IEnumerator EveryPersonPart2() => Fixed(EveryPerson(1));
+        [UnityTest, Timeout(7200000), Category("Heavy")] public IEnumerator EveryPersonPart3() => Fixed(EveryPerson(2));
+        [UnityTest, Timeout(7200000), Category("Heavy")] public IEnumerator EveryPersonPart4() => Fixed(EveryPerson(3));
+        [UnityTest, Timeout(7200000), Category("Heavy")] public IEnumerator EveryPersonPart5() => Fixed(EveryPerson(4));
+        [UnityTest, Timeout(7200000), Category("Heavy")] public IEnumerator EveryPersonPart6() => Fixed(EveryPerson(5));
+        [UnityTest, Timeout(7200000), Category("Heavy")] public IEnumerator EveryPersonPart7() => Fixed(EveryPerson(6));
+        [UnityTest, Timeout(7200000), Category("Heavy")] public IEnumerator EveryPersonPart8() => Fixed(EveryPerson(7));
+
+        /// <summary>The whole cast in chunks of ten; or one of them alone (<paramref name="only"/>), which leaves its result and no verdict.</summary>
+        private IEnumerator EveryPerson(int only = -1)
         {
 #if UNITY_EDITOR
             var cat = AssetDatabase.LoadAssetAtPath<RocketboxCatalog>("Assets/SecondFace/People/Rocketbox/RocketboxCatalog.asset");
@@ -650,6 +662,7 @@ namespace SecondFace.Tests
             Debug.Log($"HumanMotionGate whole cast: {batches.Length} chunks, {batches.Length - plan.ToRun.Count} already measured under this tree's hash, {plan.ToRun.Count} to run");
             foreach (var k in plan.ToRun)
             {
+                if (only >= 0 && k != only) continue;
                 var failed = new List<string>();
                 var measured = new int[1];
                 BuildCm.Clear(); BuildTop.Clear();
@@ -662,6 +675,13 @@ namespace SecondFace.Tests
                     Build = BuildCm.Where(kv => kv.Value > 0f).ToDictionary(kv => kv.Key, kv => kv.Value),
                     Top = BuildTop.ToDictionary(kv => kv.Key, kv => kv.Value),
                 });
+            }
+            if (only >= 0)
+            {
+                var part = Chunks.Load(ChunkPath(only));
+                Assert.That(part != null && part.Hash == hash && part.Measured > 0, Is.True, $"part {only + 1} of the whole cast was not measured to its end under the tree's hash");
+                Debug.Log($"HumanMotionGate whole cast: part {only + 1}: {part.Ids.Length} people, {part.Measured} measures, {part.Failures.Count} past their limits; no verdict (the whole run writes it)");
+                yield break;
             }
             // one verdict for the whole cast, only when every chunk is there under the tree's hash (the lock counts the gate
             // green only on it: docs/PEOPLE_MOTION.md §1.9; a run stopped in its last batch once wrote 70 of 79 as the cast's)
@@ -710,14 +730,15 @@ namespace SecondFace.Tests
             public static void Save(string path, Result r) => File.WriteAllText(path, JsonConvert.SerializeObject(r, Formatting.Indented));
 
             /// <summary>Which chunks stand (measured under <paramref name="hash"/>, of the same people) and which are to run
-            /// (missing, of another tree, or of other people); complete only when none is to run.</summary>
+            /// (missing, of another tree, of other people, or with nothing measured: a chunk cut off by the test's time limit leaves
+            /// such a one, and it was once counted as nine people without a fault, 2026-12-26); complete only when none is to run.</summary>
             public static Plan Assemble(string[][] batches, Result[] found, string hash)
             {
                 var plan = new Plan();
                 for (var k = 0; k < batches.Length; k++)
                 {
                     var r = k < found.Length ? found[k] : null;
-                    if (r == null || r.Hash != hash || r.Ids == null || !r.Ids.SequenceEqual(batches[k])) { plan.ToRun.Add(k); continue; }
+                    if (r == null || r.Hash != hash || r.Measured <= 0 || r.Ids == null || !r.Ids.SequenceEqual(batches[k])) { plan.ToRun.Add(k); continue; }
                     plan.Results.Add(r);
                     plan.Failures.AddRange(r.Failures ?? new List<string>());
                     plan.OldFailures.AddRange(r.OldFailures ?? new List<string>());
@@ -748,6 +769,9 @@ namespace SecondFace.Tests
             // a chunk of other people (the catalogue changed): run again
             var other = Chunks.Assemble(batches, new[] { R("h", new[] { "a", "z" }), R("h", batches[1]) }, "h");
             Assert.That(other.ToRun, Is.EqualTo(new[] { 0 }));
+            // a chunk cut off before it measured anything: run again, never a verdict
+            var cut = Chunks.Assemble(batches, new[] { R("h", batches[0]), new Chunks.Result { Hash = "h", Ids = batches[1] } }, "h");
+            Assert.That(cut.Complete, Is.False); Assert.That(cut.ToRun, Is.EqualTo(new[] { 1 }));
             // fewer files than chunks
             Assert.That(Chunks.Assemble(batches, new[] { R("h", batches[0]) }, "h").ToRun, Is.EqualTo(new[] { 1 }));
         }
@@ -786,7 +810,7 @@ namespace SecondFace.Tests
         // a crouched held arm on the top of a thigh: A at its surface, as before; T with the air it keeps from every other place of the body. The fight alone, every weapon, the whole cast in
         // four parts, on batch 3's own people. Rules: docs/qa/picks/crouch7.txt
         private static bool FightAlone;
-        private static void CrouchSevenArm(string arm) { ArmClearance.PickThigh = arm == "A" ? 0f : 0.009f; ArmClearance.PickFar = arm.Contains('E'); Fighter.PickClubOut = arm.Contains('S'); ArmClearance.PickKeep = arm.Contains('K'); }   // (elbow pick 1's arms: T, E, S, ES, all with crouch pick 7's T)
+        private static void ElbowArm(string arm) => ArmClearance.PickKeep = arm == "KB";   // (elbow pick 2, docs/qa/picks/elbow2.txt: T what batch 4 has; KB the elbow's plane kept)
         [DefaultExecutionOrder(10002)] private sealed class EveryFrame : MonoBehaviour { public System.Action Do; private void LateUpdate() => Do?.Invoke(); }
         /// <summary>TEMP elbow pick 1: how fast a held elbow swings about the line from shoulder to wrist, every frame: against the chest, the line's own turn taken out, where the elbow stands 5 cm and more off the line (as
         /// tools/qa/calibration/swivel.py reads real fighters), and how far its plane moves off the natural one.</summary>
@@ -820,7 +844,7 @@ namespace SecondFace.Tests
             {
                 var ids = mine.Skip(at).Take(10).ToArray(); var measured = new int[1]; var failed = new List<string>();
                 var clears = new Dictionary<MotionProbe, ArmClearance>(); var last = new Dictionary<(string, int), (int Frame, float Deg)>();
-                CrouchSevenArm(arm); FightAlone = true;
+                ElbowArm(arm); FightAlone = true;
                 MotionProbe.Why = (pr, depth, p, vertex, mesh, under) =>
                 {
                     if (!clears.TryGetValue(pr, out var c)) clears[pr] = c = pr.transform.root.GetComponentsInChildren<ArmClearance>(true).FirstOrDefault(q => q.transform.IsChildOf(pr.transform) || pr.transform.IsChildOf(q.transform));
@@ -891,17 +915,17 @@ namespace SecondFace.Tests
                         }
                     }
                 };
-                var inner = Fixed(on.Gate(ids, $"motion_gate_crouch7_{part}{k}_{arm}", captures: false, failures: failed, assert: false, measured: measured));
+                var inner = Fixed(on.Gate(ids, $"motion_gate_elbow2_{part}{k}_{arm}", captures: false, failures: failed, assert: false, measured: measured));
                 try { while (inner.MoveNext()) yield return inner.Current; }
-                finally { CrouchSevenArm("A"); FightAlone = false; MotionProbe.Why = null; if (every != null) Object.Destroy(every.gameObject); }
+                finally { ElbowArm("T"); FightAlone = false; MotionProbe.Why = null; if (every != null) Object.Destroy(every.gameObject); }
                 all += measured[0];
-                File.WriteAllLines(Path.Combine(dir, $"crouch7_{part}_why.csv"), why);
-                File.WriteAllLines(Path.Combine(dir, $"crouch7_{part}_hops.csv"), hops.Select(h => System.FormattableString.Invariant($"{h.Key.Item1},{h.Key.Item2},{h.Value.N},{h.Value.None},{h.Value.Hops}")).Prepend("arm,person,arm_frames,none_clear,hops15"));
-                File.WriteAllLines(Path.Combine(dir, $"crouch7_{part}_swings.csv"), swings.Select(h => { var v = h.Value.Select(q => q.V).OrderBy(q => q).ToList(); float P(float q) => v[Mathf.Min(v.Count - 1, (int)(q * v.Count))];
+                File.WriteAllLines(Path.Combine(dir, $"elbow2_{part}_why.csv"), why);
+                File.WriteAllLines(Path.Combine(dir, $"elbow2_{part}_hops.csv"), hops.Select(h => System.FormattableString.Invariant($"{h.Key.Item1},{h.Key.Item2},{h.Value.N},{h.Value.None},{h.Value.Hops}")).Prepend("arm,person,arm_frames,none_clear,hops15"));
+                File.WriteAllLines(Path.Combine(dir, $"elbow2_{part}_swings.csv"), swings.Select(h => { var v = h.Value.Select(q => q.V).OrderBy(q => q).ToList(); float P(float q) => v[Mathf.Min(v.Count - 1, (int)(q * v.Count))];
                     return System.FormattableString.Invariant($"{h.Key.Item1},{h.Key.Item2},{h.Key.Item3},{v.Count},{P(0.5f):0},{P(0.98f):0},{v[v.Count - 1]:0},{v.Count(q => q > 728f)},{v.Count(q => q > 1077f)},{h.Value.Count(q => q.Step >= 14.9f)},{h.Value.Max(q => q.Step):0.0}"); }).Prepend("arm,person,state,n,p50,p98,max,over728,over1077,planes15,plane_max"));
-                Debug.Log($"TEMP crouch pick 7: part {part}.{k}, arm {arm}: {ids.Length} people, {measured[0]} measures, {failed.Count} past their limits");
+                Debug.Log($"TEMP elbow pick 2: part {part}.{k}, arm {arm}: {ids.Length} people, {measured[0]} measures, {failed.Count} past their limits");
             }
-            Assert.That(all, Is.GreaterThan(0), "TEMP crouch pick 7: nothing was measured");
+            Assert.That(all, Is.GreaterThan(0), "TEMP elbow pick 2: nothing was measured");
 #else
             yield break;
 #endif
@@ -911,58 +935,28 @@ namespace SecondFace.Tests
         private static bool ArmLow(BodySkin sk, int i) => SkinLow.GetValue(sk) is not byte[] low || (i < low.Length && low[i] != 0);
         // TEMP elbow pick 1's record: the arms the held rule finds no clear way for (docs/qa/picks/elbow1.txt)
         [UnityTest, Timeout(18000000)]
-        public IEnumerator ElbowPick1() => ElbowPick("elbow1");
-        [UnityTest, Timeout(18000000)] public IEnumerator ElbowPick2() => ElbowPick("elbow2");
-        [UnityTest, Timeout(18000000)] public IEnumerator ElbowPick3() => ElbowPick("elbow3");
-        [UnityTest, Timeout(18000000)] public IEnumerator ElbowPick4() => ElbowPick("elbow4");
-        // (T what batch 3 has; K the elbow looked for to 75 degrees, its plane kept and moved no faster than a real one's. Rules: docs/qa/picks/elbow1.txt)
+        public IEnumerator ElbowTwo1() => ElbowPick("1");
+        [UnityTest, Timeout(18000000)] public IEnumerator ElbowTwo2() => ElbowPick("2");
+        [UnityTest, Timeout(18000000)] public IEnumerator ElbowTwo3() => ElbowPick("3");
+        [UnityTest, Timeout(18000000)] public IEnumerator ElbowTwo4() => ElbowPick("4");
+        // (T what batch 4 has; KB the elbow looked for to 75 degrees, to 30 in a blow, an aim as before, its plane kept and moved no faster than a real one's. Rules: docs/qa/picks/elbow2.txt)
         private IEnumerator ElbowPick(string part)
         {
             MotionProbe.WhyIn = s => s != null && (s.EndsWith(":club2") || s.EndsWith(":rifle") || s.StartsWith("combat:aim") || s.StartsWith("combat:lower"));
 #if UNITY_EDITOR
             var cat = AssetDatabase.LoadAssetAtPath<RocketboxCatalog>("Assets/SecondFace/People/Rocketbox/RocketboxCatalog.asset"); var q = part[part.Length - 1] - '1';
             var mine = cat.People.Where(e => e != null && e.Prefab != null).Select(e => e.Id).OrderBy(s => s).Where((_, i) => i % 4 == q).ToArray();
-            try { var all = CrouchSeven(this, part, mine, new[] { "T", "K" }); while (all.MoveNext()) yield return all.Current; }
+            try { var all = CrouchSeven(this, part, mine, new[] { "T", "KB" }); while (all.MoveNext()) yield return all.Current; }
             finally { MotionProbe.WhyIn = null; }
 #else
             yield break;
 #endif
         }
-        // TEMP: the hand's speed in the frames elbow pick 1 opened (docs/qa/picks/elbow1.txt). Nothing is judged by it
-        [UnityTest, Timeout(18000000)]
-        public IEnumerator ElbowHands()
-        {
-            MotionProbe.WhyIn = s => s != null && s.EndsWith(":club2");
-            _handLog = new List<string> { "arm,person,state,t,side,hand_ms,hand_to_chest_ms,tried,plane,found,deep_cm" };
-            try { var all = CrouchSeven(this, "hands", new[] { "cap_Fire_Male_07n", "cap_Military_Male_05n", "Female_Adult_01", "Female_Adult_15", "Male_Adult_02" }, new[] { "T", "K" }); while (all.MoveNext()) yield return all.Current; }
-            finally { MotionProbe.WhyIn = null; File.WriteAllLines(Path.GetFullPath(Path.Combine(Application.dataPath, "..", "test-results", "elbow1_hand_speeds.csv")), _handLog); _handLog = null; }
-        }
         [UnityTest, Timeout(3600000)]
-        public IEnumerator ElbowSeen() => Fixed(Seen("elbow1", new[] { "T", "K" }.Select(m => (m, (System.Action)(() => CrouchSevenArm(m)))).ToArray(),
+        public IEnumerator ElbowSeen() => Fixed(Seen("elbow2", new[] { "T", "KB" }.Select(m => (m, (System.Action)(() => ElbowArm(m)))).ToArray(),
             new (string, string, string, float, System.Func<AnimatedUnitView, Runner, IEnumerator>)[] {
                 ("down", "Medical_Female_03", "w_sledge", 6f, (v, r) => DownAndUp(v, 3f)), ("down", "Female_Adult_04", "w_sledge", 6f, (v, r) => DownAndUp(v, 3f)),
                 ("down", "rel_MA15s", "w_carbine556", 6f, (v, r) => DownAndUp(v, 3f)), ("down", "Male_Adult_05", "w_sledge", 6f, (v, r) => DownAndUp(v, 3f)) }));
-        [UnityTest, Timeout(18000000)]
-        public IEnumerator ElbowWhy()
-        {
-            MotionProbe.WhyIn = s => s != null && (s.EndsWith(":club2") || s.EndsWith(":rifle"));
-            try { var all = CrouchSeven(this, "elbow", new[] { "Business_Female_03", "Female_Adult_01", "Female_Adult_02", "Female_Adult_04", "Female_Adult_15", "Male_Adult_05", "Medical_Female_03", "Sports_Female_02", "cap_Fire_Male_07n", "rel_MA15s" }, new[] { "T", "E", "S", "ES" }); while (all.MoveNext()) yield return all.Current; }
-            finally { MotionProbe.WhyIn = null; }
-        }
-        // TEMP: the arm contacts nobody has a mend for yet: the women's cover without a long gun, the bare-handed guard, the rifle's ready and hit
-        [UnityTest, Timeout(18000000)]
-        public IEnumerator CoverWhy()
-        {
-            MotionProbe.WhyIn = s => s != null && (s.StartsWith("combat:cover") || s == "combat:guard:unarmed" || s == "combat:ready:rifle" || s == "combat:hit:rifle" || s == "combat:strike:unarmed" || s.StartsWith("combat:after_throw"));
-            try { var all = CrouchSeven(this, "cover", new[] { "Business_Female_03", "Construction_Male_05", "Female_Adult_02", "Female_Adult_11", "Female_Adult_15", "Male_Adult_05", "Medical_Female_03", "cap_Fire_Male_07n", "cap_Military_Male_03n", "rel_MA15s" }, new[] { "T" }); while (all.MoveNext()) yield return all.Current; }
-            finally { MotionProbe.WhyIn = null; }
-        }
-        [UnityTest, Timeout(18000000)] public IEnumerator CrouchWhy() => CrouchSeven(this, "why", new[] { "Business_Female_02", "Female_Adult_04", "Female_Adult_15", "Male_Adult_03", "Medical_Female_03", "Sports_Female_02" }, new[] { "A", "T" });
-        [UnityTest, Timeout(18000000)] public IEnumerator CrouchSeven1() => CrouchSeven(this, "1", null, new[] { "A", "T" });
-        [UnityTest, Timeout(18000000)] public IEnumerator CrouchSeven2() => CrouchSeven(this, "2", null, new[] { "A", "T" });
-        [UnityTest, Timeout(18000000)] public IEnumerator CrouchSeven3() => CrouchSeven(this, "3", null, new[] { "A", "T" });
-        [UnityTest, Timeout(18000000)] public IEnumerator CrouchSeven4() => CrouchSeven(this, "4", null, new[] { "A", "T" });
-
         // ---------------------------------------------------------------- TEMP the picks' pictures (never to land)
         /// <summary>What a pick does to the eye: each scene once an arm, a picture every tenth of a second from the game's camera at its closest (its middle, enlarged): unity/Screenshots/
         /// seen_&lt;pick&gt;_&lt;scene&gt;_&lt;person&gt;_&lt;arm&gt;_&lt;frame&gt;. Nothing is judged by it. THE GATE IS RED: no picture of it is a pass.</summary>
@@ -1037,11 +1031,6 @@ namespace SecondFace.Tests
 #endif
         }
         private static IEnumerator DownAndUp(AnimatedUnitView v, float held) { v.OnStance("crouch"); yield return Wait(held); v.OnStance("stand"); }
-        [UnityTest, Timeout(3600000)]
-        public IEnumerator CrouchSevenSeen() => Fixed(Seen("crouch7", new[] { "A", "T" }.Select(m => (m, (System.Action)(() => CrouchSevenArm(m)))).ToArray(),
-            new (string, string, string, float, System.Func<AnimatedUnitView, Runner, IEnumerator>)[] {
-                ("down", "Female_Adult_04", "w_carbine556", 5f, (v, r) => DownAndUp(v, 3f)), ("down", "Business_Female_02", "w_carbine556", 5f, (v, r) => DownAndUp(v, 3f)),
-                ("down", "Medical_Female_03", "w_carbine556", 5f, (v, r) => DownAndUp(v, 3f)), ("down", "cap_Fire_Male_07n", "w_carbine556", 5f, (v, r) => DownAndUp(v, 3f)) }));
 
         private static readonly List<string> OldC1Fails = new();
         private IEnumerator Gate(string[] ids, string report, bool captures, List<string> failures = null, bool assert = true, int[] measured = null)

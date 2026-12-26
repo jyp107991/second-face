@@ -1,0 +1,22 @@
+ELBOW PICK 2: AS PICK 1, WITH AN AIM LEFT ALONE, A BLOW KEPT NEAR ITS OWN ELBOW, AND A FAST HAND'S ELBOW AS FAST AS A REAL ONE'S (registered 2026-12-26, before any run of KB)
+
+Pick 1's K (elbow1.txt) closed 62 cells and opened 11 on 79 people and is out by its rule 2. What it opened, and what the record of the hand's speed says (ElbowHands, run 52018129842: five people, every frame with a two-handed club):
+ six of the eleven were A1: three women's upper arm in the blow with the two-handed club, looked for past 30 degrees; one man's in his rifle's aim, where the plane was kept off the natural one.
+ one frame each, the left arm in the trunk while the elbow was on its way at 440 degrees a second: Male_Adult_02 and cap_Military_Male_05n going into cover, the hand at 2.0 to 2.2 m/s; cap_Fire_Male_07n after a throw, the hand at
+ 2 to 11 m/s. A real fighter's elbow swings at 728 there.
+
+KB  K, and
+    an aim (a long gun's aim hold on the arm) is altogether as before K; the elbow comes to it from the plane it was kept in no faster than an elbow swings;
+    in a blow the elbow is looked for to 30 degrees, as before K (the blow closed 19 contacts with K and opened three upper arms, so it is not left alone);
+    while the hand moves faster than 2 m/s the elbow swings at up to 728 degrees a second, not 440: the 98th percentile of the same fourteen fighters over that speed.
+
+All 79 people, every fight state, T (what batch 4 has) and KB, on batch 4's own people, in four parts (ElbowTwo1 to 4), and the elbows' swing read every frame.
+
+Rules, pick 1's own, none looser:
+ 1. Of the women's C1 cells failing with the club at least half close; and of everybody's C1 cells failing in ready, cover_up, hit and after_throw with the rifle at least 3 in 4.
+ 2. Over all measures no more than one cell opens for every eight that close, in no one state and measure on more than 2 people, and no A1 or A2 cell on anybody.
+ 3. The held elbows swing faster than 1077 degrees a second (the fighters' 99.9th percentile) in fewer frames with KB than with T, over all.
+ 4. Three people with a club and one with a rifle seen going down and coming up (every 0.1 s, the game's camera, time running): no elbow stands out like a wing, none jerks, the hands stay on the haft.
+ 5. Before it goes in: a fight's arms cost no more than 5 % more with it, in a fight of people with rifles and two-handed clubs (pick 1's own launch held no arm in any frame and said nothing).
+All hold: KB goes into the batch after. One of 1 to 4 fails: it is out. Only 5 fails: a cheaper search is written and only the cost and the cells' identity are read again.
+No line is changed after its result is known. A third form would need a cause this one does not have.

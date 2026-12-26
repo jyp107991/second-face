@@ -24,7 +24,7 @@ namespace SecondFace.Tests
     /// Read as way pick 2's: 240 turns of 20 frames in one fight, T K K T, the first 4 of each left out and a person's first 60 in the rule; two launches, one beginning with each arm.</summary>
     public class ElbowCostPlayTests
     {
-        [UnityTearDown] public IEnumerator TearDown() { ArmClearance.PickKeep = false; ArmClearance.PickThigh = 0f; yield return null; }
+        [UnityTearDown] public IEnumerator TearDown() { ArmClearance.PickKeep = false; yield return null; }
         [UnityTest, Timeout(7200000)] public IEnumerator ElbowCostFightT() => CostFight(new[] { 0, 1, 1, 0 }, 240, 60);
         [UnityTest, Timeout(7200000)] public IEnumerator ElbowCostFightK() => CostFight(new[] { 1, 0, 0, 1 }, 240, 60);
         private static IEnumerator CostFight(int[] turns, int most, int settled)
@@ -47,7 +47,7 @@ namespace SecondFace.Tests
             while (Time.realtimeSinceStartup - t0 < 60f && !walk.Combat.Active) { PartyTests.Quiet(walk); if (!walk.Busy) walk.Combat.Check(true); yield return null; }
             Assert.That(walk.Combat.Active, Is.True, "the fight began");
             var driving = false; IEnumerator Drive() { driving = true; yield return walk.Combat.PlayerTurnByAi(); driving = false; }
-            ArmClearance.PickThigh = 0.009f; var held = new long[2]; var ms = new double[2]; var n = new long[2]; var blocks = new int[2]; var frames = 0;
+            var held = new long[2]; var ms = new double[2]; var n = new long[2]; var blocks = new int[2]; var frames = 0;
             for (var b = 0; b < most && walk.Combat.Active; b++)
             {
                 var arm = turns[b % 4]; ArmClearance.PickKeep = arm == 1;
@@ -64,7 +64,7 @@ namespace SecondFace.Tests
                 ms[arm] += m; n[arm] += c; blocks[arm]++;
                 Debug.Log($"TEMP elbow pick 1: the fight, block {b}, arm {(arm == 1 ? "K" : "T")}: {(c > 0 ? m / c : 0):0.0000} ms a person a frame over {c} person-frames");
             }
-            ArmClearance.PickKeep = false; ArmClearance.PickThigh = 0f;
+            ArmClearance.PickKeep = false;
             Debug.Log($"TEMP elbow pick 1: the fight in all: T {ms[0] / System.Math.Max(1, n[0]):0.0000} ms ({blocks[0]} blocks, {n[0]} person-frames, {held[0]} held arms), K {ms[1] / System.Math.Max(1, n[1]):0.0000} ms ({blocks[1]} blocks, {n[1]} person-frames, {held[1]} held arms), {frames} frames");
             Assert.That(System.Math.Min(blocks[0], blocks[1]), Is.GreaterThanOrEqualTo(6), "both were read often enough");
         }

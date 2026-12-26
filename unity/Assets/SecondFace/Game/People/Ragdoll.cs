@@ -61,6 +61,7 @@ namespace SecondFace.Game.People
             var fell = Fallen;
             Fallen = true;
             Others(false);
+            Standstill.Forget(_animator);
             _animator.enabled = false;
             if (!fell) Join();
             foreach (var r in GetComponentsInChildren<SkinnedMeshRenderer>()) r.updateWhenOffscreen = true;   // bounds follow the body
@@ -124,6 +125,7 @@ namespace SecondFace.Game.People
                 if (p.Joint != null) { Destroy(p.Joint); p.Joint = null; }   // (made anew at the next fall)
             }
             transform.SetPositionAndRotation(at, Quaternion.LookRotation(forward.normalized, Vector3.up));
+            Standstill.Forget(_animator);
             _animator.enabled = true;
             _animator.Rebind();
             _animator.Update(0f);
@@ -135,7 +137,7 @@ namespace SecondFace.Game.People
         private bool _blendSkipped;   // (L4) the blend skipped frames the Animator did not write
         private void LateUpdate()
         {
-            if (_blendT < 0f) return;
+            if (_blendT < 0f || Standstill.Holds(_animator)) return;   // (no time passes: the blend waits, the pose it drew stands)
             _blendT += Time.deltaTime;
             // (L4, ruled 2026-12-04) the bones the Animator did not write this frame (its body out of sight, its transforms' update culled) keep
             // the pose last drawn: corrected again, the correction piled up (Drawn): the blend's time runs on unwritten; the first frame drawn again is at its target (the Animator's pose)

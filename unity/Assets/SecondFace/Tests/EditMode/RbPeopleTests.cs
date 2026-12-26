@@ -109,9 +109,10 @@ namespace SecondFace.Tests
         public void NobodyMeetsTheirDoubleWhereTheyStand()
         {
             var none = new List<string>();
+            var twins = new List<string>();
             foreach (var map in Registry.Maps.Values.Where(m => m.Npcs != null))
             {
-                var by = new Dictionary<string, string>();
+                var by = new Dictionary<string, string>(); var faces = new Dictionary<string, string>();
                 foreach (var id in map.Npcs.Where(p => p.Def != null && Registry.Npcs.ContainsKey(p.Def)).Select(p => p.Def).Distinct())
                 {
                     var d = Registry.Npcs[id];
@@ -120,8 +121,14 @@ namespace SecondFace.Tests
                     Assert.That(RbPeople.Named(d, Routine.Male(d.Look)).Id, Is.EqualTo(face), id);
                     if (by.TryGetValue(face, out var other)) Assert.Fail($"{id} and {other} of {map.Id} are both {face}");
                     by[face] = id;
+                    // (nor two bodies with one face: the library's 79 have 53)
+                    if (faces.TryGetValue(RbCastData.FaceOf(face), out other)) twins.Add($"{id} and {other} of {map.Id}"); else faces[RbCastData.FaceOf(face)] = id;
                 }
             }
+            // (twenty women stand in one place, and the library has nineteen women's faces)
+            Assert.That(twins.Count, Is.LessThanOrEqualTo(2), "one face in one place: " + string.Join("; ", twins));
+            foreach (var e in Registry.RoadEncounters.Values.Where(e => e.Npcs != null))
+                none.AddRange(e.Npcs.Select(n => n.Def).Where(n => n != null && Registry.Npcs.TryGetValue(n, out var d) && (d.Look?.Age ?? 35.0) >= 16 && !RbCastData.Face.ContainsKey(n)));
             Assert.That(none, Is.Empty, "no face in the table for them (run tools/unity/people/cast_faces.py)");
         }
 
