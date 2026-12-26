@@ -16,9 +16,9 @@ The final verdict of the batch replaces these numbers; the groups and their caus
 | `lower` C1 | 70 | 14 women, 54 men (68 with the long gun) | The left arm goes through the trunk as the gun is let down | Mend L, batch 4 |
 | `cover` C1 | 69 | 8 women, 49 men (56 with the club) | One hold of the club for standing and crouching: a crouching man's thighs are where it is held | Club pick 1 |
 | `cover_up` A2 | 52 | 52 men, bare hands | The last half second is the guard already, its elbow (142.3, allowed there) judged by the rise's provisional 140.7 | The question about the instants between two states |
-| `after_throw` C1 | 19 | 6 women, 9 men | Not traced | After the club |
+| `after_throw` C1 | 19 | 6 women, 9 men | 16 of the 19 are the same person's own ready or guard stance, held after the throw, at the same depth as there (club 6, rifle 3, bare hands 7). The other three: Construction_Male_03 with the pistol (0.55 cm), Male_Adult_04 bare-handed (1.37), cap_Police_Male_04n with a blade (2.58) | The stances' own mends (the club's hold, the rifle, the guard); the last of the three with his sleeve, below |
 | `throw_more` F2 | 14 | 5 women | Heel 7.2 to 7.8 cm over the ball against 7.1, as in `throw` | With the throw's own three cells |
-| `throw_more` C1 | 6 | 2 men | One man's throw, all weapons, about 5 cm | Not traced |
+| `throw_more` C1 | 6 | 2 men | Five are cap_Police_Male_04n, about 5 cm: the slack under his jacket's sleeve, half way down the upper arm, goes into his own vest. The arm rule holds no point of his arm above 0.66 of its length there. The same points are most of his 53 failing contacts over all states. The sixth is cap_Fire_Male_07n with the pistol (0.53) | His sleeve, being measured (wip/pick-sleeve) |
 | `cover` Kb | 2 | 1 woman | Knee folded to 148.4 against 148 | With `crouch` Kb |
 
 **Three questions about the measures are the owner's**, and nothing is changed until they are answered: whether a step's lifting off and
