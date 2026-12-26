@@ -2729,6 +2729,7 @@ namespace SecondFace.Game.Fighting
             var solved = _clear != null && _clear.HeldSolvedFrame == Time.frameCount;
             var doneR = solved && _clear.HeldSolvedR; var doneL = solved && _clear.HeldSolvedL;
             if (doneR || doneL) ClearanceSystem.NoteHeld(Current, _clear.HeldOut, doneR, doneL);
+            if (doneR) PickLog?.Invoke(this, _clear);   // TEMP crouch pick 6
             if (!doneR) { Apply(_right, 0); Apply(_right, 1); }
             if (!doneL) Apply(_left, 3);
             if (_arcW > 0f) Arc(_arcW, full);
@@ -2841,6 +2842,8 @@ namespace SecondFace.Game.Fighting
         /// <summary>How much further ahead of the shoulders the long gun's ready stands for this body's trunk and clothes (m; standing, crouched), at
         /// most: the most any of the 79 needs is 4.5 cm.</summary>
         private readonly float[] _standOff = new float[2];
+        /// <summary>TEMP crouch pick 6: who is told of every held gun arm solved.</summary>
+        public static System.Action<Fighter, ArmClearance> PickLog;
         private const float StandOffMost = 0.05f, StandOffRate = 0.05f;
         public float StandOff => _standOff[Crouched ? 1 : 0];
 

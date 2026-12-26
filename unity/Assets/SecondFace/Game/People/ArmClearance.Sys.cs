@@ -388,6 +388,7 @@ namespace SecondFace.Game.People
             ElbowMargin = ElbowMargin, RestCap = RestCap,
             SwingFirst = SwingFirst ? 1 : 0, StrideEnd = StrideEnd ? 1 : 0, OutRetry = OutRetry ? 1 : 0, RestOutRetry = RestOutRetry ? 1 : 0,
             KeepHand = KeepHand ? 1 : 0, ElbowFirst = ElbowFirst ? 1 : 0, ElbowForearm = ElbowForearm ? 1 : 0, TraceStages = TraceStages ? 1 : 0,
+            PickAir = PickAir ? 1 : 0,
         };
 
         private State ToState() => new()
@@ -431,6 +432,8 @@ namespace SecondFace.Game.People
         /// <summary>(3a) This frame, each side (right 0-3, left 4-7): the planes tried, the plane taken (degrees off the natural one),
         /// whether it cleared (1) and its worst excess past the margin (cm).</summary>
         [System.NonSerialized] public float[] HeldOut = new float[8];
+        /// <summary>TEMP crouch pick 6 (docs/qa/picks/crouch6.txt): with no way clear, the one least short of air, as before.</summary>
+        public static bool PickAir;
         private static float3 F3(Vector3 v) => new(v.x, v.y, v.z);
         private static float4 Q4(Quaternion q) => new(q.x, q.y, q.z, q.w);
         /// <summary>(3a) This frame's held arms start (none): call before <see cref="HoldArm"/>.</summary>

@@ -30,6 +30,7 @@ namespace SecondFace.Game.People
                 SetMax, HandInMax, HandInGap, BendFloor, HangMax, PoleOut, FlexMore, ElbowRest, UpperAim, PoleIn, UpperMax, RestFrontMax, FrontRate,
                 ClothGive, SleeveGive, GiveMost, UpperGive, SwingSoft, SwingKeep, PushRetry, OutRetryIn, PalmMax, PalmRate, MoveElbowMax, ElbowHandGrow, ElbowMargin, RestCap;
             public int SwingFirst, StrideEnd, OutRetry, RestOutRetry, KeepHand, ElbowFirst, ElbowForearm, TraceStages;
+            public int PickAir;   // TEMP crouch pick 6
         }
 
         internal struct State
@@ -296,7 +297,7 @@ namespace SecondFace.Game.People
                     // (none clear: the way least in the body itself, and of those alike the one least short of air. The air alone weighed a forearm
                     // 0.8 cm in the thigh the same as one 0.1 cm off the trunk; docs/qa/picks/crouch4.txt)
                     into = CM.Max(0f, into);
-                    if (into < bestIn - 1e-5f || (into <= bestIn + 1e-5f && deep < best)) { best = deep; bestDeg = deg; bestIn = into; }
+                    if (S.PickAir != 0 ? deep < best : into < bestIn - 1e-5f || (into <= bestIn + 1e-5f && deep < best)) { best = deep; bestDeg = deg; bestIn = into; }
                 }
                 if (!found)
                 {
