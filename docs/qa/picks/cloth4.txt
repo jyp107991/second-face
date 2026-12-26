@@ -4,3 +4,12 @@ Cloth pick 3 (cloth3.txt): with nothing of the clothes given to an arm at rest (
 What is known: the arm rule turns those arms out to its own bound (17 degrees of 17) or near it. cap_Police_Male_05n (run 51973624198, the frames over 17.5 degrees): his left upper arm on one place of his side, 28 cm over the pelvis and 18 cm out, in 546 of 801 frames.
 THE RECORD (FiveMenAtEase): the five men, the everyday states, every tenth frame: the point of the arm and the point of the body that hold each other off, and how thick the clothes lie on each. A place that is gear or a sleeve's fold is a fault of that body and is
 mended there, as the soldier's pouch was; a place that is the man himself is not.
+
+CLOTH PICK 3'S PICTURES BESIDE MAIN'S (its rule 4's open question; before: run 52016306371 on main; after: run ease3 on wip/pick-cloth3b; three people at ease from four sides, one picture a side read closely for two of them; written 2026-12-26 22:38Z)
+ cap_Police_Male_01n  the green of his inner shirt at the left armpit: in main's pictures too, in the same place. An old fault, V90, not cloth pick 3's.
+                      The two straps of his harness end square on the shoulder, and a loose dark piece stands up behind it. In main's they run over the shoulder. NEW, and a fault.
+ Female_Adult_15      the blue of her shirt through a hole in the cape at the shoulder blade and under the arm: not in main's. NEW: it is the opening G cuts for the arm, seen from behind.
+                      Her hood is gone and her collar and hair show instead: the hood is in main's.
+ All the new ones came with G (the garments' new cut), read off the garments' own files: without G both people's are main's byte for byte (wip/batch3, ca4ec756).
+SO G DOES NOT COME BACK AS IT WAS. Before it is built again: its cut about the neck leaves gear (straps, belts) and a hood alone; the cape's opening lies under the arm, where nobody sees it from behind; and the pictures of every person whose
+ garments it changes are laid beside main's before any number of it is read.
