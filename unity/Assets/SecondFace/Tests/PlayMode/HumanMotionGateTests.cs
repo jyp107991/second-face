@@ -1033,6 +1033,7 @@ namespace SecondFace.Tests
                     yield return null;
                 }
                 on = false; written++;
+                Directory.CreateDirectory(Path.Combine(Application.dataPath, "..", "test-results"));   // (a fresh machine has none yet)
                 File.WriteAllLines(Path.Combine(Application.dataPath, "..", "test-results", $"athrow_{who}_{arms}.csv"), lines);
                 view.OnEnd(); Object.Destroy(go);
                 yield return Wait(0.5f);
