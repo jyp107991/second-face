@@ -20,3 +20,10 @@ Rules, K against A over all the women (pick 4's, unchanged):
  3. No other measure opens more than 5 cells in all.
  4. Two women seen going down (every 0.1 s, the game's camera, before and after): no foot jumps, neither knee folds inward.
 All hold: K goes into batch 4. 1 to 3 hold and 4 does not, or 1 or 2 fails: out, and the crouch's cells stay as they are, named, for a better take.
+
+READ, 2026-12-26 (runs FeetFive1..3 over all 25 women, FeetFiveSeen 51935605578 for the pictures).
+ A 544 failing cells, K 484: K closes 70 and opens 12. Rules 1 to 3 hold.
+ 4. Female_Adult_11 and _12 seen every 0.1 s going down and coming up, before and after: no foot jumps, neither knee folds inward. HOLDS.
+ K GOES INTO BATCH 4, for good and without the switch, once batch 3 is in (it stands on batch 3's crouch).
+ Opened, to be listed as waivers then if they are still there: Kb of Female_Adult_12 in six states (149 to 152 against 148), her C1 cover:club2,
+ C1 rise:unarmed 2, C1 cover:pistol 1, F4 cover_up:rifle 1, C1 crouch:rifle 1.
