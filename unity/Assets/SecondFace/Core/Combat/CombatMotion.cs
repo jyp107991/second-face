@@ -790,15 +790,20 @@ namespace SecondFace.Core.Combat
         /// <summary>The hips over the ground as a share of the body's humanScale (as <c>StanceWidth</c> weighs them): the lowest of the 25 women in the ready's
         /// loop and the highest in the held crouch's, as the gate recorded them. Between them the hold goes from the one to the other.</summary>
         public const double ClubHipsReadyF = 0.8815, ClubHipsCrouchF = 0.3294;
+        /// <summary>A man crouched with the two-handed club: the grip at the long gun's crouched height and reach, the club's own line. One hold for
+        /// standing and crouching held the hands at his knees, and in cover the forearm lay in the thigh of 49 of 54 men (club pick 1, 2026-12-26:
+        /// 40 of those 49 close, none opens). He goes over to it by how high his hips are, as she does to hers.</summary>
+        public static readonly ReadyHold ClubCrouchedM = new(-60, -20, (-0.25, -0.30, 0.42));
 
-        /// <summary>The hold a body wants now, by how high its hips are (<paramref name="hips"/>, a share of its humanScale). He stood upright: his guard
-        /// says nothing of a crouch, where the hold stays as it was. How fast a hold goes over is <see cref="HoldTowards"/>'s alone.</summary>
+        /// <summary>The hold a body wants now, by how high its hips are (<paramref name="hips"/>, a share of its humanScale). The swordsman stood upright:
+        /// his guard says nothing of a crouch, where a woman's hold stays the common one. How fast a hold goes over is <see cref="HoldTowards"/>'s alone.</summary>
         public static ReadyHold? Hold(Arms a, bool crouched, bool female, double hips)
         {
             var h = Hold(a, crouched);
-            if (!female || a != Arms.Club2 || h is not { } low) return h;
+            if (a != Arms.Club2 || h is not { } common) return h;
+            var (low, up) = female ? (common, ClubReadyF) : (ClubCrouchedM, common);
             var k = Math.Max(0.0, Math.Min(1.0, (hips - ClubHipsCrouchF) / (ClubHipsReadyF - ClubHipsCrouchF)));
-            return new ReadyHold(low.Pitch + (ClubReadyF.Pitch - low.Pitch) * k, low.Across + (ClubReadyF.Across - low.Across) * k, Add(low.Grip, Mul(Sub(ClubReadyF.Grip, low.Grip), k)));
+            return new ReadyHold(low.Pitch + (up.Pitch - low.Pitch) * k, low.Across + (up.Across - low.Across) * k, Add(low.Grip, Mul(Sub(up.Grip, low.Grip), k)));
         }
 
         /// <summary>A direction in the weapon's frame turned into the shoulders' frame by a hold's line (Unity's turns:
