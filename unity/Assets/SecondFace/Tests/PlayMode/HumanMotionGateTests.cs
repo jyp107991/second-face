@@ -873,11 +873,11 @@ namespace SecondFace.Tests
                     {
                         if (frame % 6 == 0)
                         {
-                            var keep = Time.timeScale; Time.timeScale = 0f;   // the frame held while it is captured, as the gate's walk captures are
-                            cam.enabled = true;
+                            // (drawn at once, before the animator's next pass: the bones as the last frame left them. In a frame with the time stopped the feet's rules do not run, and
+                            // what was pictured until 2026-12-26 had the recording's own feet, and the hips over them)
                             cam.transform.SetPositionAndRotation(Vector3.up * 0.75f - rot * Vector3.forward * OrbitRig.MinDistance, rot);
-                            yield return ScreenshotTests.Capture($"seen_{pick}_{scene.Name}_{scene.Who}_{arm.Name}_{frame:000}", 480, 600);
-                            cam.enabled = false; Time.timeScale = keep; taken++;
+                            PlacesPlayTests.Shot(cam, $"seen_{pick}_{scene.Name}_{scene.Who}_{arm.Name}_{frame:000}", 480, 600);
+                            taken++;
                         }
                         yield return null;
                     }
