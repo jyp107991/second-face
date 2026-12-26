@@ -1,0 +1,13 @@
+Lying pick 2 (2026-12-26, wip/pick-lying). Written before it was run. The one second form lying pick 1 allows (docs/qa/picks/lying1.txt), by the same rules.
+
+Arms: A as it is in batch 3; H each part's shape is the person's own, as in pick 1, with the three things its reading named: a hand's shape has its fingers as they are when the body falls
+(each finger bone's own points, where that bone is then); no point is left out as stray; 128 directions in place of 64. All 79 people, from in front, from behind and from the side: 237 falls an arm.
+
+The rules for H, unchanged:
+1. the deepest point of the skin under the ground: median at most 1.0 cm, 95 in 100 falls at most 2.0 cm;
+2. nobody lies over the ground (lowest point more than 0.5 cm above it), and nobody is thrown by their own parts: the hips go no higher over where they stood
+   than 5 cm more than in any fall of A; the median time to rest is no more than 0.5 s longer, and no more falls than in A never rest;
+3. the fall's first frame costs at most 5 ms more at the median in the test editor;
+4. pictures of four people, three falls each, before and after: no limb held in the air, nobody folded wrongly.
+All four: H goes into batch 4, with the points written once into a table of the build and a test that they fit the bodies. Otherwise out: there is no third form, and the depth stays as a
+known finding (V29).

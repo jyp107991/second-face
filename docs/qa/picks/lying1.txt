@@ -19,3 +19,8 @@ are named and the same rules stand for one second form. Otherwise out.
 
 (Run 51939424663 read nothing: the test measured each person before what they wear was laid on them, and stopped at the first pouch. No fall of H was seen, the rules stand
 as written; sent again with everybody measured as they fall, dressed.)
+
+READ, 2026-12-26 (run 51949675405, 237 falls an arm). The deepest point under the ground: A 6.08 cm at the median, 8.70 in 95 of 100, 13.03 at most; H 1.92, 3.02 and 3.79. Rule 1 FAILS
+(1.0 and 2.0 asked). Rule 2 holds (nobody over the ground, the hips no higher than in A, at rest in 3.1 s against 4.7), rule 3 holds (2.9 ms against 0.9). Only 1 misses, so the parts that
+miss are named and the rules stand for one second form (lying2.txt): the hands (the deepest part in 163 of 237 falls: their shape was made of the open hand, and a hand that falls is half shut),
+then the hips and the chest (1.5 cm where they are the deepest: 3 points in 1,000 of each part were left out of its shape as stray, and 64 directions leave a big part's round side short).

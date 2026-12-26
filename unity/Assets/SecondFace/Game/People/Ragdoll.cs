@@ -343,6 +343,17 @@ namespace SecondFace.Game.People
             return (t.position - Bone(HumanBodyBones.Hips).position).normalized;
         }
 
+        /// <summary>TEMP lying pick 2: a hand's shape with its fingers as they are when the body falls (closed on what it held, open, half shut): each
+        /// finger bone's own points where that bone is now. Made of the open hand alone, the closed fingers stood 2 to 3 cm out of it into the ground.</summary>
+        private Vector3[] WithFingers(Transform hand, HumanBodyBones bone, Vector3[] palm)
+        {
+            var all = new List<Vector3>(palm); var first = bone == HumanBodyBones.LeftHand ? HumanBodyBones.LeftThumbProximal : HumanBodyBones.RightThumbProximal;
+            for (var k = 0; k < 15; k++)
+                if (_animator.GetBoneTransform(first + k) is { } f && f != null && _own.TryGetValue(first + k, out var own))
+                    foreach (var p in own) all.Add(hand.InverseTransformPoint(f.TransformPoint(p)));
+            return all.ToArray();
+        }
+
         private Collider Hull(Transform t, Vector3[] skin)
         {
             var m = new Mesh { name = "fall shape", vertices = skin }; var tris = new int[(skin.Length - 2) * 3];   // (any that use every point: only the hull counts)
@@ -354,7 +365,7 @@ namespace SecondFace.Game.People
 
         private Collider Collider(Transform t, HumanBodyBones bone, HumanBodyBones child, float radius)
         {
-            if (_own != null && _own.TryGetValue(bone, out var skin) && skin.Length >= 8) return Hull(t, skin);
+            if (_own != null && _own.TryGetValue(bone, out var skin) && skin.Length >= 8) return Hull(t, bone == HumanBodyBones.LeftHand || bone == HumanBodyBones.RightHand ? WithFingers(t, bone, skin) : skin);
             var scale = Mathf.Max(1e-4f, t.lossyScale.x);
             if (bone == HumanBodyBones.Head)
             {

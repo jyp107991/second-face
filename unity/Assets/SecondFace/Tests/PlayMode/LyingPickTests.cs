@@ -13,8 +13,8 @@ using UnityEditor;
 
 namespace SecondFace.Tests
 {
-    /// <summary>TEMP lying pick 1 (docs/qa/picks/lying1.txt), never to land: everybody falls three ways with the ragdoll's capsules of one thickness (A) and
-    /// with the shapes of their own dressed skin (H); how deep each then lies in the ground. test-results/lying1.csv, Screenshots/lying1_*.</summary>
+    /// <summary>TEMP lying pick 2 (docs/qa/picks/lying2.txt), never to land: everybody falls three ways with the ragdoll's capsules of one thickness (A) and
+    /// with the shapes of their own dressed skin (H); how deep each then lies in the ground. test-results/lying2.csv, Screenshots/lying2_*.</summary>
     public class LyingPickTests
     {
         private const float Rest = 0.5f, Bound = 8f;   // (LyingDead's)
@@ -30,7 +30,7 @@ namespace SecondFace.Tests
         private static readonly Dictionary<string, Dictionary<string, HumanBodyBones[]>> Parts = new();
 
         [UnityTest, Timeout(14400000)]
-        public IEnumerator LyingOne()
+        public IEnumerator LyingTwo()
         {
 #if UNITY_EDITOR
             LogAssert.ignoreFailingMessages = true;
@@ -103,7 +103,7 @@ namespace SecondFace.Tests
                         if (!Seen.Contains(b.Id)) continue;
                         var mid = b.A.GetBoneTransform(HumanBodyBones.Hips).position; mid.y = 0.2f;
                         cam.enabled = true; cam.transform.SetPositionAndRotation(mid - rot * Vector3.forward * 9f, rot);
-                        yield return ScreenshotTests.Capture($"lying1_{b.Id}_{way}_{arm}", 640, 480); cam.enabled = false;
+                        yield return ScreenshotTests.Capture($"lying2_{b.Id}_{way}_{arm}", 640, 480); cam.enabled = false;
                     }
                     foreach (var b in all) Object.Destroy(b.Go);
                     Write(rows); yield return null; yield return null;
@@ -124,7 +124,7 @@ namespace SecondFace.Tests
         private static void Write(List<string> rows)
         {
             var dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "test-results")); Directory.CreateDirectory(dir);
-            File.WriteAllText(Path.Combine(dir, "lying1.csv"), string.Join("\n", rows) + "\n");
+            File.WriteAllText(Path.Combine(dir, "lying2.csv"), string.Join("\n", rows) + "\n");
         }
 
         private static void Dress(GameObject go, string id) { var p = RbPeople.Of(id); RbDress.Apply(go, RbPeople.DyesFor(p, "gate_" + id, p?.Roles?.FirstOrDefault() ?? "settler", null)); }
@@ -144,37 +144,44 @@ namespace SecondFace.Tests
         }
 
         /// <summary>A person's parts as their body is made, its limbs apart: every point of the dressed skin goes with the nearest bone, less how thick the
-        /// limb is about it; and of each part's points the outermost in sixty-four directions, in the bone's own space.</summary>
+        /// limb is about it; and of each part's points the outermost in 128 directions (a hand's 64, and each finger bone's 12 apart), in the bone's own space.</summary>
         private static void Measure(RocketboxCatalog cat, string id, Transform root)
         {
-            var go = Object.Instantiate(cat.Get(id), new Vector3(0f, 0f, 12f), Quaternion.identity, root);
+            var go = Object.Instantiate(cat.Get(id), new Vector3(0f, 0f, 12f), Quaternion.identity, root); var fingers = new Dictionary<Transform, HumanBodyBones>();
             Dress(go, id);   // (what they wear is laid on here: bare, a pouch or a coat was missing from the shape and from the parts, the first run)
             var a = go.GetComponentInChildren<Animator>(); var bones = Bones(a); var by = new Dictionary<HumanBodyBones, List<Vector3>>(); var parts = Parts[id] = new Dictionary<string, HumanBodyBones[]>();
             var baked = new Mesh();
+            for (var b = HumanBodyBones.LeftThumbProximal; b <= HumanBodyBones.RightLittleDistal; b++) if (a.GetBoneTransform(b) is { } f && f != null) fingers[f] = b;
             foreach (var r in Skins(go))
             {
                 r.BakeMesh(baked, true); var v = baked.vertices; var use = Solid(r, baked); var m = Matrix4x4.TRS(r.transform.position, r.transform.rotation, Vector3.one); var of = parts[r.name] = new HumanBodyBones[v.Length];
+                var weights = r.sharedMesh.boneWeights; var rig = r.bones;
+                Assert.That(weights.Length, Is.EqualTo(v.Length), id + " " + r.name + ": the skin's weights can be read");
                 for (var i = 0; i < v.Length; i++)
                 {
                     var p = m.MultiplyPoint3x4(v[i]); var best = float.MaxValue;
                     foreach (var (bone, x, y, thick) in bones) { var d = FromLine(p, x, y) - thick; if (d < best) { best = d; of[i] = bone; } }
                     if (!use[i]) continue;
-                    if (!by.TryGetValue(of[i], out var l)) by[of[i]] = l = new List<Vector3>(); l.Add(p);
+                    var to = of[i];   // (a hand's points by the finger bone that moves them)
+                    if (to == HumanBodyBones.LeftHand || to == HumanBodyBones.RightHand)
+                        for (var t = weights.Length == v.Length && rig[weights[i].boneIndex0] is { } w ? w : null; t != null; t = t.parent) if (fingers.TryGetValue(t, out var finger)) { to = finger; break; }
+                    if (!by.TryGetValue(to, out var l)) by[to] = l = new List<Vector3>(); l.Add(p);
                 }
             }
             var shape = Shapes[id] = new Dictionary<HumanBodyBones, Vector3[]>();
             foreach (var (bone, l) in by)
             {
-                var t = a.GetBoneTransform(bone); var skip = Mathf.FloorToInt(l.Count * 0.003f); var on = new HashSet<int>(); var dots = new float[l.Count]; var order = new int[l.Count];
-                for (var k = 0; k < 64; k++)
+                var t = a.GetBoneTransform(bone); var ways = bone >= HumanBodyBones.LeftThumbProximal && bone <= HumanBodyBones.RightLittleDistal ? 12 : bone is HumanBodyBones.LeftHand or HumanBodyBones.RightHand ? 64 : 128; var on = new HashSet<int>(); var dots = new float[l.Count]; var order = new int[l.Count];
+                for (var k = 0; k < ways; k++)
                 {
-                    float y = 1f - (k + 0.5f) / 32f, s = Mathf.Sqrt(1f - y * y), f = k * 2.39996323f; var dir = new Vector3(Mathf.Cos(f) * s, y, Mathf.Sin(f) * s);
+                    float y = 1f - (k + 0.5f) / (ways * 0.5f), s = Mathf.Sqrt(1f - y * y), f = k * 2.39996323f; var dir = new Vector3(Mathf.Cos(f) * s, y, Mathf.Sin(f) * s);
                     for (var i = 0; i < l.Count; i++) { dots[i] = -Vector3.Dot(l[i], dir); order[i] = i; }
-                    System.Array.Sort(dots, order); on.Add(order[Mathf.Min(skip, l.Count - 1)]);
+                    System.Array.Sort(dots, order); on.Add(order[0]);
                 }
                 shape[bone] = on.Select(i => t.InverseTransformPoint(l[i])).ToArray();
             }
-            Debug.Log($"lying1: {id}: " + string.Join(", ", shape.Select(s => $"{s.Key} {s.Value.Length}")));
+            Assert.That(shape.Keys.Count(b => b >= HumanBodyBones.LeftThumbProximal && b <= HumanBodyBones.RightLittleDistal), Is.GreaterThan(15), id + ": the fingers' own points");
+            Debug.Log($"lying2: {id}: " + string.Join(", ", shape.Select(s => $"{s.Key} {s.Value.Length}")));
             Object.Destroy(baked); Object.Destroy(go);
         }
 
