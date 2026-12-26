@@ -18,6 +18,17 @@ describe('where an objective is met', () => {
     expect(at({ text: 'Find the key', done: { item: 'k_key' } })).toEqual({ map: 'road' });
     expect(at({ text: 'Reach Shale', done: { flag: 'visited_town' } })).toEqual({ map: 'town' });
   });
+  it('is the one person who can settle it, when its words send the player to speak with somebody', () => {
+    expect(at({ text: 'Talk to the widow', done: { flag: 'told' } })).toEqual({ map: 'town', npc: 'n1' });
+    expect(at({ text: 'Ask the corporal why', done: { flag: 'told' } })).toEqual({ map: 'town', npc: 'n1' });
+    // (who it is, is the task)
+    expect(at({ text: 'Talk to whoever speaks for them', done: { flag: 'told' } })).toEqual({ map: 'town' });
+    expect(at({ text: 'Find out who told', done: { flag: 'told' } })).toEqual({ map: 'town' });
+    // (a town given by hand is kept, and the one person of it marked)
+    expect(at({ text: 'Talk to the widow', done: { knows: 'both' }, at: { map: 'town' } })).toEqual({ map: 'town', npc: 'n1' });
+    // (two could: nobody is picked for the player)
+    expect(at({ text: 'Talk to the widow', done: { knows: 'both' } })).toBeUndefined();
+  });
   it('is the thing that settles it, when its words name it and no other as well', () => {
     const m = { ...world, maps: { yard: { id: 'yard', name: 'The Yard', talk: { pump: { name: 'The windpump', dialogue: 'd3' }, old: { name: 'The old pump', dialogue: 'd3' } }, containers: { tin: { name: 'Blue Tin', items: [['k_tin', 1]] } } } }, dialogues: { ...world.dialogues, d3: { nodes: { a: { effects: [{ set: 'mended' }] } } } } };
     const on = (o: any) => whither({ ...m, quests: quest([{ id: 'o', ...o }]) } as any).get('q/s/o');
@@ -30,6 +41,16 @@ describe('where an objective is met', () => {
     expect(at({ text: 'Learn it', done: { knows: 'both' } })).toBeUndefined();
     expect(at({ text: 'Learn it at the Fourways', done: { knows: 'both' } })).toEqual({ map: 'road' });
     expect(at({ text: 'Learn it', done: { knows: 'nobody_teaches_this' } })).toBeUndefined();
+  });
+  it('is several people of one place, when its words name each of them', () => {
+    const two = { ...world, maps: { ...world.maps, town: { ...world.maps.town, npcs: [{ def: 'n1' }, { def: 'n2' }] } } };
+    const on = (o: any) => whither({ ...two, quests: quest([{ id: 'o', ...o }]) } as any).get('q/s/o');
+    expect(on({ text: 'Ask Mags or Pike', done: { knows: 'both' } })).toEqual({ map: 'town', among: ['n1', 'n2'] });
+    expect(on({ text: 'Ask Mags', done: { knows: 'both' } })).toEqual({ map: 'town', npc: 'n1' });
+    const faults = (among: string[]) => validatePlaces({ ...two, quests: quest([{ id: 'o', text: 'Ask at the bar, and at the counter', done: { flag: 'told' }, at: { map: 'town', among } }]) } as any, {});
+    expect(faults(['n1'])).toEqual([]);
+    expect(faults(['n1', 'n2'])).toHaveLength(1);
+    expect(faults(['n1', 'n3'])).toHaveLength(1);
   });
   it('is the content\'s own word where it is given', () => {
     expect(at({ text: 'Learn it', done: { knows: 'both' }, at: { map: 'town' } })).toEqual({ map: 'town' });
@@ -46,6 +67,7 @@ describe('where an objective is met', () => {
     for (const [k, v] of w) {
       expect((MAPS as any)[v.map], k).toBeDefined();
       if (v.npc) expect((MAPS as any)[v.map].npcs.some((n: any) => n.def === v.npc), k).toBe(true);
+      for (const n of v.among ?? []) expect((MAPS as any)[v.map].npcs.some((x: any) => x.def === n), k).toBe(true);
       if (v.thing) expect((MAPS as any)[v.map].talk?.[v.thing] ?? (MAPS as any)[v.map].containers?.[v.thing], k).toBeDefined();
     }
   });

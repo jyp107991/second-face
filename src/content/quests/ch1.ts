@@ -17,7 +17,7 @@ export const q_ch1_shale: QuestDef = {
       journal: 'He walked for weeks on a wound that should have killed him, and he came to our door on purpose. Shale is the only town for a day in any direction. Someone there will have seen an old man with a bad hip.',
       objectives: [
         { id: 'shale', text: 'Reach Shale', done: { flag: 'visited_shale' } },
-        { id: 'seen', text: 'Ask who saw him: at the pumps, the saloon, the store', at: { map: 'shale' }, done: { any: [{ knows: 'ada_saw_stranger' }, { knows: 'pardo_has_ring' }, { knows: 'hollis_saw_stranger' }, { knows: 'mags_saw_stranger' }, { knows: 'pike_saw_stranger' }, { knows: 'tracks_read' }] } },
+        { id: 'seen', text: 'Ask who saw him: at the pumps, the saloon, the store', at: { map: 'shale', among: ['npc_sh_12', 'npc_sh_03', 'npc_sh_04'] }, done: { any: [{ knows: 'ada_saw_stranger' }, { knows: 'pardo_has_ring' }, { knows: 'hollis_saw_stranger' }, { knows: 'mags_saw_stranger' }, { knows: 'pike_saw_stranger' }, { knows: 'tracks_read' }] } },
         { id: 'where', text: 'Learn where he went from here', at: { map: 'shale' }, done: { any: [{ knows: 'ada_saw_stranger' }, { knows: 'kessler_has_map' }, { knows: 'map_sold' }, { knows: 'tracks_read' }] } },
         { id: 'carried', text: 'Learn what he carried', at: { map: 'shale' }, done: { any: [{ knows: 'kessler_has_map' }, { knows: 'map_sold' }] }, optional: true },
         { id: 'ring', text: 'Buy back his ring', done: { item: 'k_ring' }, optional: true },

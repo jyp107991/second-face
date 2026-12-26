@@ -16,18 +16,25 @@ from here without guessing. Story-sensitive detail lives only in `story/` (never
 5. Render QA scripts (Playwright, node) are in the session scratchpad and may be gone — recreate from
    `tools/qa/` (committed copies, see §4) when needed.
 
-## 1a. NOW (2026-12-23): two lanes to v1 — read this first
-**Lane 1, the people (the motion gate).** `main` holds the official verdict: red, 720 failing cells of 55,845 (3,351 on 11-28, 1,172
-before batch 2), all of them in the fight; the everyday states are at 0. What is left, by state: the rifle's ready 171 (its line to the
-supporting hand, and the shoulders), the club's second blow for men 212, the bare fists 108, the rifle's hit 53, the rifle's throw 36, the
-rest under 30 each. **Next: the measure batch** (the owner's answers of 12-21 to how four things are read; it goes with the throw's mend
-and lands by LAND8, whose verdict comes from GitHub: running since 12-23 00:27Z on `wip/land8`), **then this branch into `main`, then
-batch 3**: 23 parts that can be switched on one by one, joined and compiled together on 12-23. Won so far: the rifle's hits and throw
-(720 to about 682), the men's club, the limbs of the dead, a lost pose, portraits, people's marks. On trial: the rifle's ready (some 280
-cells, the largest), the men's fists (108), the getting up, the women's club guard. Trials run on GitHub from `wip/pick-*` branches,
-which never merge: a trial is a test that measures one change on the whole cast.
-**After batch 3** the fight's states the gate does not yet judge join it with a baseline of their own (cover, other weapons in the crouch,
-what follows a throw, bare-hand kicks, lying down): the count will rise by over a thousand that day and then only fall.
+## 1a. NOW (2026-12-26): two lanes to v1 — read this first
+**The machine was replaced on 2026-12-26.** Whatever had not been pushed is gone: Unity with its licence, Blender, the helpers' folders, the
+lane logs. Everything on GitHub is safe, and Unity runs there only: `gh api -X POST .../actions/workflows/<id>/dispatches` with
+`inputs[what]=tests|build|all`, `inputs[filter]=...` (docs/PORT.md). Push every step the hour it is made.
+
+**Lane 1, the people (the motion gate).** `main` holds the official verdict of 2026-12-26: red, 961 failing cells of 55,845; 669 by the reading the
+verdict before used (720 before this batch, 1,172 before batch 2, 3,351 on 11-28). This was **the measure batch**: the owner's answers of 12-21 to how
+things are read (clothes count as body; a knee bending backwards is a fault; the rifle's line is read to the palm that supports it; bare arms' first
+limits left out until they are derived again), and the women's new recorded throw. A measure that changed starts from a baseline of its own and only
+falls from there. **By the reading before, everyday states are at 0; with clothes counted as body 213 everyday cells fail** (an arm that sinks more than
+half a centimetre into a sleeve, a coat or a bag): real faults nothing had read, to be listed by person and garment and mended.
+**Next: batch 3** on `wip/batch3`: the rifle's hits and throw, its aim's air, hold and stand-off, an arm of a hold on its way kept out of the body (picks
+11 to 13 read: these close 161 cells and open none; the ready's turn is out and waits for the crouch's feet), both sexes' two-handed club blows, the
+men's four ways up, the women's ready with the club, planted feet read by the whole sole, a pose of no numbers, dead limbs, portraits, company's
+gestures, townspeople who keep off one another; and the states the gate had never judged (cover with every weapon, coming up from it, more throws, the
+guard after one, lowering a long gun), counted apart from a baseline of their own: the total will rise by them. Before its verdict: `land=generate` on
+that branch (its skin stamps are stale), main merged in, `remeasured` emptied. **Then batch 4** on `wip/flat-shoes`, by docs/qa/batch4_rules.md there.
+**Then** the men's bare-hand blows (108 cells): the recorded punch closes them all; the longer guard it stands in costs one more step in four short
+states, and a step's own first and last frames are read as a slide (docs/qa/picks on `wip/pick-fists2`).
 
 **Lane 2, the game (`wip/v1-int`).** Everything of P10–P13 that touches no file the gate's verdict covers
 (`docs/qa/gates/motion_gate_inputs.json`; check with `git diff --name-only main...wip/v1-int` before a merge). It is merged into
