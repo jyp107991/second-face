@@ -784,6 +784,43 @@ namespace SecondFace.Tests
         /// nobody, and its open waivers are held to the reading they were made on (tools/qa/gate_ratchet.mjs).</summary>
         private static readonly List<string> OldC1Fails = new();
 
+        // ---------------------------------------------------------------- TEMP cloth pick 3, before its verdict (2026-12-26, branch wip/pick-cloth3b; never to land)
+        // the ten whose arms hang nearest their limit or whose bodies changed, everyday states alone; beside the gate's cells, what holds each upper arm out (the arm rule's own trace), every tenth frame
+        private static bool EverydayAlone;
+        [DefaultExecutionOrder(9000)]
+        private sealed class HangWatch : MonoBehaviour
+        {
+            public string Id; public Animator A; public ArmClearance C; public List<string> Log;
+            private void LateUpdate()
+            {
+                if (A == null || C == null || Time.frameCount % 10 != 0) return;
+                var hips = A.GetBoneTransform(HumanBodyBones.Hips); var turn = Quaternion.Inverse(A.transform.rotation);
+                for (var k = 0; k < 2; k++)
+                {
+                    var up = A.GetBoneTransform(k == 0 ? HumanBodyBones.LeftUpperArm : HumanBodyBones.RightUpperArm); var lo = A.GetBoneTransform(k == 0 ? HumanBodyBones.LeftLowerArm : HumanBodyBones.RightLowerArm);
+                    var a1 = Vector3.Angle(lo.position - up.position, Vector3.down); if (a1 < 17.5f || a1 > 35f) continue;
+                    var at = turn * (C.PushAt[k] - hips.position) * 100f; var el = turn * (lo.position - hips.position) * 100f;
+                    Log.Add(System.FormattableString.Invariant($"{Id},{Time.frameCount},{(k == 0 ? "L" : "R")},{a1:0.00},{C.PushDeg[k]:0.00},{C.PushPart[k]},{C.PushDepth[k]:0.00},{at.x:0.0},{at.y:0.0},{at.z:0.0},{C.RestDeg[k]:0.00},{C.RestPart[k]},{C.RestDepth[k]:0.00},{C.RestBody[k]},{C.RestBodyY[k]:0.0},{el.x:0.0},{el.y:0.0},{el.z:0.0}"));
+                }
+            }
+        }
+        private static List<string> _hangLog;
+        [UnityTest, Timeout(18000000)]
+        public IEnumerator BroadMenAtEase()
+        {
+            LogAssert.ignoreFailingMessages = true;
+            var ids = new[] { "Construction_Male_03", "Construction_Male_06", "Construction_Male_07", "Female_Adult_02", "Female_Adult_04", "Male_Adult_03", "cap_Military_Male_03n", "cap_Police_Male_01n", "cap_Police_Male_05n", "cap_Security_Male_01n" };
+            _hangLog = new List<string> { "person,frame,side,a1,push,pushpart,pushdepth,x,y,z,rest,restpart,restdepth,restbody,restbodyy,ex,ey,ez" };
+            var measured = new int[1]; var failed = new List<string>(); EverydayAlone = true;
+            var inner = Fixed(Gate(ids, "motion_gate_ease3", captures: false, failures: failed, assert: false, measured: measured));
+            try { while (inner.MoveNext()) yield return inner.Current; }
+            finally { EverydayAlone = false; }
+            var dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "test-results")); Directory.CreateDirectory(dir);
+            File.WriteAllLines(Path.Combine(dir, "ease3_hang.csv"), _hangLog);
+            Debug.Log($"TEMP cloth pick 3 at ease: {measured[0]} measures, {failed.Count} past their limits\n" + string.Join("\n", failed));
+            Assert.That(measured[0], Is.GreaterThan(0));
+        }
+
         private IEnumerator Gate(string[] ids, string report, bool captures, List<string> failures = null, bool assert = true, int[] measured = null)
         {
             OldC1Fails.Clear();
@@ -860,6 +897,7 @@ namespace SecondFace.Tests
                 var mark = new GameObject("mark_" + ids[i]).transform;
                 mark.SetParent(root.transform);
                 // (the player's body has no Ambient in the game: it neither idles by a hash nor gestures)
+                if (EverydayAlone) { var hw = a.gameObject.AddComponent<HangWatch>(); hw.Id = ids[i]; hw.A = a; hw.C = a.GetComponent<ArmClearance>(); hw.C.TraceStages = true; hw.Log = _hangLog; }   // TEMP cloth pick 3
                 people.Add(new Subject { Id = ids[i], Go = go, A = a, Ambient = amb, Gaze = a.GetComponent<Gaze>(), Probe = probe, Mark = mark, Home = home });
             }
             Assert.That(people.Count, Is.GreaterThan(0), "no people made");
@@ -1089,7 +1127,8 @@ namespace SecondFace.Tests
             Stop();
 
             // 8. fighting (§2.7)
-            if (assets.Combat != null && people.Count > 0 && Fighter.HasLayers(people[0].A))
+            if (EverydayAlone) { }   // TEMP cloth pick 3
+            else if (assets.Combat != null && people.Count > 0 && Fighter.HasLayers(people[0].A))
                 yield return Fighting(people, root, runner, assets.Combat, captures, (st, k) => Record(st, k), Stop, Place);
             else Debug.LogWarning("HumanMotionGate: the fight's motion is not built: its states are not measured (Second Face/Build the fight's motion and weapons)");
 
