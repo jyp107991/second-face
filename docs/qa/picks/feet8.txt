@@ -1,0 +1,23 @@
+FEET PICK 8: THE WOMEN'S FEET SET DOWN IN THE CROUCH WHERE THEY WILL STAND, AND THE HIPS AS HIGH AS THE KNEES NEED (registered 2026-12-26 16:17Z, before any run)
+
+Pick 7 (feet7.txt; 16 of the 25 women read, runs 51962455175 and 51962649958): K2 closes all 7 of the feet that crept in crouch:rifle and 50 cells of feet and knees in all, and is out by its rule 2:
+on five women a knee folds to 148.0 to 149.1 degrees in the held crouch, where 148 is the line; 147.0 to 148.4 without it. K was out by the same rule (six cells of one woman, 149 to 152).
+The cause: with the feet where the take ends, the hips the take gives these bodies stand 0.2 to 1.5 cm lower over the ankles than their knees have room for. Nothing in the fight's feet looks at how far
+a knee folds: the hips' height is set by the soles alone (Fighter, the legs' pass).
+
+R  (Fighter.KneeRoom) After each foot has its place, the hips stand as much higher, and no more, as the leg that has the least room needs to fold no further than 147 degrees from straight. A foot the
+   take itself lifts asks for nothing. Up at once with the need, back down at 10 cm/s at the most.
+K3 K2 with R.
+
+On batch 3's own people (d8da09a7), the fight alone, every weapon. The 25 women in three parts: A, K3, A2 as A (a cell that differs between A and A2 is left out). The 54 men in four: A and R, for the take
+is the women's and R is everybody's.
+
+Rules, K3 against A (as pick 7's, K3 in K2's place):
+ 1. At least 10 in 14 of the F4 cells failing in crouch:rifle close.
+ 2. In the measures of feet and knees (F1, F2, F3w, F4, K1, Kb) it opens nothing on anybody, in any state.
+ 3. No other measure opens more than 5 cells in all.
+ 4. Two women seen going down (every 0.1 s, the game's camera, before and after, time running): no foot jumps, neither knee folds inward, the hips do not hop.
+R against A on the men:
+ 5. It opens nothing in the measures of feet and knees, and not more than 5 cells in all.
+1 to 4 hold: K3 goes into batch 4 in K's place, with R for everybody if 5 holds and for the women's fight alone if it does not. One of 1 to 4 fails: K, K2 and K3 are out and K comes out of batch 4; the
+crouch's cells stay as they are, named, for a better take.

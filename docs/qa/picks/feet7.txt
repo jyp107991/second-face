@@ -22,3 +22,7 @@ All hold: K2 goes into batch 4 in K's place. Any fails: K comes out of batch 4, 
 
 PICTURES, corrected 2026-12-26 16:00Z: this trial's pictures were taken with the game's time stopped. In a frame in which no time passes the Animator writes the recording's pose and the rules of the
 feet do not run, so they show the recording's feet and hips in every arm, and not what is tried here (found when two arms' pictures of feet pick 7 came out the same to the byte). The first ones (run 51962843663) say nothing for rule 4; they are taken again with the time running (747dab34).
+
+READ AS FAR AS PARTS 2 AND 3 (16 of the 25 women, runs 51962455175 and 51962649958, 2026-12-26 16:15Z): K2 and K are both out by rule 2, whatever part 1 says.
+ 1. crouch:rifle's F4: 7 of 7 close in both. 2. K2 closes 50 cells of feet and knees and opens 22, all Kb in the held crouch on five women, 148.0 to 149.1 against 148; K closes 45 and opens 6, all Kb of
+ Female_Adult_12. FAILS for both. 3. One C1 cell opened by K2, two by K. By its last line K comes out of batch 4, unless pick 8 (feet8.txt), which takes the cause of these cells away, holds its rules.

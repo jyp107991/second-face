@@ -229,6 +229,19 @@ namespace SecondFace.Game.Fighting
         public static bool PickSettle;
         /// <summary>TEMP feet pick 7 (2026-12-26): K2, with it each foot is at the place it ends at too, not only at its heading.</summary>
         public static bool PickSettlePlace;
+        /// <summary>TEMP feet pick 8 (2026-12-26): R, <see cref="KneeRoom"/>.</summary>
+        public static bool PickRoom;
+        /// <summary>The furthest a knee folds (degrees from straight): a person's calf meets the thigh there.</summary>
+        public const float FoldMost = 147f;
+        private float _room;
+        /// <summary>How much higher the hips stand so that the leg set to <paramref name="want"/> folds no further than <see cref="FoldMost"/> (m).</summary>
+        private static float KneeRoom(Transform hip, Transform knee, Transform foot, Vector3 want)
+        {
+            float a = Vector3.Distance(hip.position, knee.position), b = Vector3.Distance(knee.position, foot.position);
+            var least = a * a + b * b + 2f * a * b * Mathf.Cos(FoldMost * Mathf.Deg2Rad);
+            var to = hip.position - want; var flat = to.x * to.x + to.z * to.z;
+            return flat >= least ? 0f : Mathf.Clamp(Mathf.Sqrt(least - flat) - to.y, 0f, 0.05f);
+        }
         private bool _turning;
         // each foot's sole in its bone's frame (the heel's and the ball's contact, from the bind with the feet flat; the body's
         // own mesh soles where BodySkin has them), and how far the hips are moved to put the soles on the ground
@@ -1808,6 +1821,14 @@ namespace SecondFace.Game.Fighting
             var rollL = false; var rollR = false;
             if (_fl.Pinned && !_fl.Stepping) { var r = rotL; Roll(_upL, _loL, _footL, _heelL, _ballL, ref wantL, ref r); rollL = Quaternion.Angle(r, rotL) > 1e-3f; rotL = Quaternion.Slerp(rotL, r, wl); }
             if (_fr.Pinned && !_fr.Stepping) { var r = rotR; Roll(_upR, _loR, _footR, _heelR, _ballR, ref wantR, ref r); rollR = Quaternion.Angle(r, rotR) > 1e-3f; rotR = Quaternion.Slerp(rotR, r, wr); }
+            // (feet pick 8) the hips as high as the knees need to fold no further than a person's; a foot the take itself lifts asks for nothing. Up at once, back down at 10 cm/s
+            // (a foot that lifts takes its need with it)
+            if (PickRoom)
+            {
+                var ask = Mathf.Max(liftL ? 0f : KneeRoom(_upL, _loL, _footL, wantL), liftR ? 0f : KneeRoom(_upR, _loR, _footR, wantR));
+                _room = Mathf.Max(ask, drawn ? _room - 0.1f * dt : 0f);
+                _hips.position += Vector3.up * (_room * w);
+            }
             TwoBone.Solve(_upL, _loL, _footL, wantL, wl, _loL.position + Front * 0.3f);
             TwoBone.Solve(_upR, _loR, _footR, wantR, wr, _loR.position + Front * 0.3f);
             _footL.rotation = rotL; _footR.rotation = rotR;
