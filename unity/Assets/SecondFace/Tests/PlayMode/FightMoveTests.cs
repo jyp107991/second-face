@@ -871,7 +871,9 @@ namespace SecondFace.Tests
             try
             {
                 for (var k = 0; k < 3; k++) v.OnMiss(body.position + body.forward, true, b.OrderPlay(u, k == 2 ? "miss_right" : "miss_left"));
-                yield return walk.StartCoroutine((IEnumerator)typeof(SecondFace.Game.Fighting.AnimatedUnitView).GetMethod("Unbound", Np).Invoke(v, new object[] { "walk", null }));
+                // (what else it can be asked, as it stands by itself)
+                var unbound = typeof(SecondFace.Game.Fighting.AnimatedUnitView).GetMethod("Unbound", Np);
+                yield return walk.StartCoroutine((IEnumerator)unbound.Invoke(v, unbound.GetParameters().Select((arg, at) => at == 0 ? "walk" : arg.DefaultValue).ToArray()));
             }
             finally { SecondFace.Game.Fighting.Fighter.AppliedRootStarted -= Begins; }
             Debug.Log($"A walk waited {Time.time - t:0.0} s for {begun} dodges; {f.BoundWhy}");
