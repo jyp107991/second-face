@@ -339,7 +339,7 @@ namespace SecondFace.EditorTools
             var meshScale = Mathf.Max(1e-4f, smr.transform.lossyScale.y);
             var invRoot = Quaternion.Inverse(root.rotation);
 
-            var keeps = new List<bool[]>();
+            var keeps = new List<bool[]>(); var covers = new List<bool[]>();
             // the flank correctives (BodyCorrectives) the body's mesh has: the shells cut from it take them too
             var (flL, flR) = BodyCorrectives.ReadFor(AssetDatabase.GetAssetPath(mesh), pos.Length);
             using var ms = new MemoryStream();
@@ -357,7 +357,7 @@ namespace SecondFace.EditorTools
                     var keep = new bool[pos.Length];
                     for (var i = 0; i < pos.Length; i++) keep[i] = def.Lines != null ? def.Lines.Any(part => part.All(line => line(V[i], j) > 0f)) : def.Keep(V[i], j);
                     keeps.Add(keep);
-                    var kept = new List<int>();
+                    var kept = new List<int>(); var beyond = new List<(int Cut, int Out)>();   // (a cut past the middle of its edge, and the vertex left out behind it)
                     // the border: a triangle the layer's line crosses is cut along it (each crossing edge halved against the layer's
                     // own rule), not dropped whole: whole triangles left necklines, cuffs and hems in stair-steps across the throat
                     // and the arms (T30, 2026-11-16)
@@ -373,7 +373,7 @@ namespace SecondFace.EditorTools
                         k = xPos.Count;
                         xPos.Add(Vector3.Lerp(pos[a], pos[b], t)); xNor.Add(Vector3.Lerp(nor[a], nor[b], t).normalized); xBw.Add(MixWeights(bw[a], bw[b], t)); xV.Add(Mix(V[a], V[b], t));
                         if (xL != null && xR != null) { xL.Add(Vector3.Lerp(flL[a], flL[b], t)); xR.Add(Vector3.Lerp(flR[a], flR[b], t)); }
-                        cuts[(a, b)] = k;
+                        cuts[(a, b)] = k; if (t > 0.5f) beyond.Add((k, b));
                         return k;
                     }
                     // a garment of lines: each part is the body's triangles cut by one line after another, so where two lines meet the
@@ -397,7 +397,7 @@ namespace SecondFace.EditorTools
                             xPos.Add(Vector3.Lerp(xPos[a], xPos[b], lo)); xNor.Add(Vector3.Lerp(xNor[a], xNor[b], lo).normalized);
                             xBw.Add(MixWeights(xBw[a], xBw[b], lo)); xV.Add(Mix(xV[a], xV[b], lo));
                             if (xL != null && xR != null) { xL.Add(Vector3.Lerp(xL[a], xL[b], lo)); xR.Add(Vector3.Lerp(xR[a], xR[b], lo)); }
-                            made[(a, b)] = k;
+                            made[(a, b)] = k; if (lo > 0.5f && b < pos.Length) beyond.Add((k, b));
                             return k;
                         }
                         for (var t = 0; t + 2 < of.Count; t += 3)
@@ -439,6 +439,14 @@ namespace SecondFace.EditorTools
                             kept.Add(b); kept.Add(ca); kept.Add(ba);
                         }
                     }
+                    // where the arm rule reads this garment on the trunk and the thighs: a vertex the hem all but reaches counts as under it.
+                    // The rule's surface runs straight from a covered vertex (the cloth's thickness out) to a bare one (the skin); with the hem
+                    // cut close to the bare one, the hem stood 1.2 to 3 cm outside that surface, and arms and wrapped wrists rested in a
+                    // jacket's or a belt's edge (C1, Male_Adult_04, 2026-12-26)
+                    var used = new HashSet<int>(kept); var hem = new HashSet<(int, int, int)>();
+                    (int, int, int) Spot(Vector3 q) => (Mathf.RoundToInt(q.x * 10000f), Mathf.RoundToInt(q.y * 10000f), Mathf.RoundToInt(q.z * 10000f));
+                    foreach (var (cut, bare) in beyond) if (used.Contains(cut)) hem.Add(Spot(pos[bare]));
+                    covers.Add(keep.Select((k, i) => k || hem.Contains(Spot(pos[i]))).ToArray());
                     WriteLayer(w, def, kept, xPos.ToArray(), xNor.ToArray(), xBw.ToArray(), xV.ToArray(), j, meshScale, xL?.ToArray(), xR?.ToArray(), out var nv, out var yMin, out var yMax);
                     report.Add($"{def.Id} {nv}");
                 }
@@ -452,7 +460,7 @@ namespace SecondFace.EditorTools
             set.BareLegs = bareLegs; set.BareArms = bareArms;
             set.Fabrics = cloths;
             set.Built = RbLayerSet.Version;
-            Skin(go, anim, smr, dir, id, keeps, flL, flR);
+            Skin(go, anim, smr, dir, id, keeps, covers, flL, flR);
             return true;
         }
 
@@ -521,7 +529,7 @@ namespace SecondFace.EditorTools
             return r;
         }
 
-        private static void Skin(GameObject go, Animator anim, SkinnedMeshRenderer smr, string dir, string id, List<bool[]> keeps, Vector3[] flL, Vector3[] flR)
+        private static void Skin(GameObject go, Animator anim, SkinnedMeshRenderer smr, string dir, string id, List<bool[]> keeps, List<bool[]> covers, Vector3[] flL, Vector3[] flR)
         {
             var mesh = smr.sharedMesh;
             var root = anim.transform;
@@ -589,8 +597,8 @@ namespace SecondFace.EditorTools
                 {
                     var n1 = n0 + fillOf.Count;
                     Array.Resize(ref pos, n1); Array.Resize(ref nor, n1); Array.Resize(ref bw, n1); Array.Resize(ref world, n1);
-                    var keepsX = new List<bool[]>();
-                    foreach (var kp in keeps) { var x = new bool[n1]; Array.Copy(kp, x, Mathf.Min(kp.Length, n0)); keepsX.Add(x); }
+                    List<bool[]> Longer(List<bool[]> of) => of.Select(kp => { var x = new bool[n1]; Array.Copy(kp, x, Mathf.Min(kp.Length, n0)); return x; }).ToList();
+                    var keepsX = Longer(keeps); var coversX = Longer(covers);
                     Vector3[] flLx = flL != null ? new Vector3[n1] : null, flRx = flR != null ? new Vector3[n1] : null;
                     if (flLx != null) Array.Copy(flL, flLx, Mathf.Min(flL.Length, n0));
                     if (flRx != null) Array.Copy(flR, flRx, Mathf.Min(flR.Length, n0));
@@ -607,11 +615,11 @@ namespace SecondFace.EditorTools
                         nor[i] = FaceNormal(pos[a], pos[b], pos[c], nor[a] + nor[b] + nor[c]);
                         bw[i] = BlendWeights(bw[a], u, bw[b], v, bw[c], w);
                         world[i] = (bones[bw[i].boneIndex0].localToWorldMatrix * bp[bw[i].boneIndex0]).MultiplyPoint3x4(pos[i]);
-                        foreach (var x in keepsX) x[i] = (x[a] ? 1 : 0) + (x[b] ? 1 : 0) + (x[c] ? 1 : 0) >= 2;
+                        foreach (var x in keepsX.Concat(coversX)) x[i] = (x[a] ? 1 : 0) + (x[b] ? 1 : 0) + (x[c] ? 1 : 0) >= 2;
                         if (flLx != null) flLx[i] = flL[a] * u + flL[b] * v + flL[c] * w;
                         if (flRx != null) flRx[i] = flR[a] * u + flR[b] * v + flR[c] * w;
                     }
-                    keeps = keepsX; flL = flLx; flR = flRx;
+                    keeps = keepsX; covers = coversX; flL = flLx; flR = flRx;
                 }
             }
             // the parts told apart where the gate tells them apart (MotionProbe.Calibrate): in the Humanoid's neutral pose,
@@ -972,7 +980,8 @@ namespace SecondFace.EditorTools
                         var low = p <= (int)SkinPart.ThighR && y < hipsY + 0.15f && y > hipsY - 0.45f;
                         w.Write((byte)(low ? BodySkin.LowFlag : 0));
                         uint mask = 0;
-                        for (var k = 0; k < keeps.Count && k < 32; k++) if (keeps[k][i]) mask |= 1u << k;
+                        var over = p <= (int)SkinPart.ThighR ? covers : keeps;
+                        for (var k = 0; k < over.Count && k < 32; k++) if (over[k][i]) mask |= 1u << k;
                         w.Write(mask);
                         // how far it faces sideways, in the body's frame (where layers thin under the arms)
                         var nw = (bones[b.boneIndex0].localToWorldMatrix * bp[b.boneIndex0]).MultiplyVector(nor[i]);
@@ -1018,7 +1027,7 @@ namespace SecondFace.EditorTools
                         w.Write((byte)ws.Length);
                         foreach (var (b, wt) in ws) { w.Write((byte)b); w.Write(wt); }
                         uint mask = 0;
-                        for (var k = 0; k < keeps.Count && k < 32; k++) if (keeps[k][v]) mask |= 1u << k;
+                        for (var k = 0; k < covers.Count && k < 32; k++) if (covers[k][v]) mask |= 1u << k;
                         w.Write(mask);
                         var b0 = bw[v].boneIndex0;
                         var nw = (bones[b0].localToWorldMatrix * bp[b0]).MultiplyVector(nor[v]);
