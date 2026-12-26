@@ -39,6 +39,10 @@ rules there hold (docs/qa/picks/feet5.txt on wip/pick-feet5), and is then read h
 Read on 2026-12-26, before the batch was run: **K, the women's feet set down in the crouch as they will stand** (`Fighter.Settle`), holds its trial's four rules (70 cells closed, 12 opened) and is
 in the code. Seven of the twelve are of the measures the line above allows none in: Kb of Female_Adult_12 in six states (149 to 152 degrees against 148) and one F4 in cover_up:rifle. **As it is, K
 misses this line.** The line stays as it was written: either the cause of those seven is mended before the batch is run, or K comes out of it.
+**Taken out on 2026-12-26: K comes out of the batch.** Two mends of it were tried by themselves, each with its rules written before its runs: the foot at its last place as well (feet pick 7, K2) and with it
+the hips as high as the knees need (feet pick 8, K3). K3 closed all 8 creeping crouch:rifle feet of the 17 women read and 54 cells in all, folded nobody's knee past 147 degrees, and opened two cells of the
+feet in throws (Female_Adult_11 throw_more:rifle F2 6.94 to 7.26, rel_FA06k throw_more:pistol F2 6.58 to 7.12; the line is 7.1), where its rule allowed none (docs/qa/picks/feet8.txt on wip/pick-feet8). The
+women's feet that creep as they go down into the crouch stay as they are, a named item for a better take.
 
 Moved on 2026-12-26: **G and E are batch 3's now** (its everyday failures had to fall for it to land), with their lines as they stand above; they are read in batch 3's verdict (`docs/qa/batch3_rules.md`).
 What they leave here is only the build: every person's data on this branch is of the same cut.
