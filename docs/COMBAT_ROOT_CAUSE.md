@@ -450,7 +450,7 @@ stances are normal for a captured library, and the slide where they meet is the 
 
 ## 2026-12-26: a hold on its way
 
-**27. The way between two clear poses is not itself clear.** The first check of the measure batch read five women's left upper arms
+**29. The way between two clear poses is not itself clear.** The first check of the measure batch read five women's left upper arms
 1.5 to 2.5 cm in their sides in the long gun's throw, each in one frame read. The rifle trials had read that throw in every frame
 (pick 12, `frames.csv`; the same women, the same depths): the contact lasts two to four frames, just after the throw, when the
 thrower takes the long gun back and the hold comes on (its weight 0.11 to 0.44; clear from 0.55 on). The arm's pose is then a blend
