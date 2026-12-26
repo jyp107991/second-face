@@ -185,12 +185,13 @@ namespace SecondFace.Tests
         {
             var facts = CombatAnimatorBuild.Facts();
             Assert.That(facts.Select(f => f.Name), Is.EquivalentTo(CombatMotion.Clips.Where(c => File.Exists($"{CombatMotion.Folder}/{c.Name}.json")).Select(c => c.Name)));
-            // (a beat at its sidecar's frame over the clip's length: the impact of the men's first bare blow the table plays)
-            var blowName = CombatMotion.State(CombatMotion.Strike(Arms.Unarmed, false, 0)).ClipFor(false);
-            var blow = facts.First(f => f.Name == blowName);
-            var blowSide = Newtonsoft.Json.Linq.JObject.Parse(File.ReadAllText($"{CombatMotion.Folder}/{blowName}.json"));
-            Assert.That(blow.Times.Zip(blow.Events, (t, e) => (t, e)).First(x => x.e == "impact").t,
-                Is.EqualTo((float)blowSide["events"]["impact"][0] / ((int)blowSide["frames"] - 1)).Within(0.02f));
+            // (a beat at its sidecar's frame over the clip's length: the jab's impact; the men's jab the table plays, CMU's since
+            // combat set v4, the ACCAD take a spare)
+            var jabName = CombatMotion.State(CombatMotion.Strike(Arms.Unarmed, false, 0)).ClipFor(false);
+            var jab = facts.First(f => f.Name == jabName);
+            var jabSide = Newtonsoft.Json.Linq.JObject.Parse(File.ReadAllText($"{CombatMotion.Folder}/{jabName}.json"));
+            Assert.That(jab.Times.Zip(jab.Events, (t, e) => (t, e)).First(x => x.e == "impact").t,
+                Is.EqualTo((float)jabSide["events"]["impact"][0] / ((int)jabSide["frames"] - 1)).Within(0.02f));
             foreach (var f in facts)
             {
                 Assert.That(f.Length, Is.GreaterThan(0.1f), f.Name);
@@ -271,7 +272,7 @@ namespace SecondFace.Tests
             var world = AssetDatabase.LoadAssetAtPath<SecondFace.Game.World.WorldAssets>(CombatAnimatorBuild.WorldAssetsPath);
             if (world != null) Assert.That(world.Combat, Is.SameAs(set), "the game's fights use it");
             Assert.That(set.WeaponOf("rifle_auto"), Is.Not.Null);
-            Assert.That(set.Beat("unarmed_onetwo", false, "impact"), Is.GreaterThan(0f).And.LessThan(1f));
+            Assert.That(set.Beat("unarmed_jab", false, "impact"), Is.GreaterThan(0f).And.LessThan(1f));
         }
 
         /// <summary>The whole-body clips' turns onto their actors (CombatSet.ClipTurn, docs/COMBAT_ROOT_CAUSE.md 19) were baked
