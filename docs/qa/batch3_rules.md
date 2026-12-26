@@ -22,3 +22,7 @@ a fault mended. G and E go in only together with C0: E without it had already fa
 
 Added on 2026-12-26, before any run of it on these people: **crouch pick 6** (`docs/qa/picks/crouch6.txt`), a held gun arm that finds no way clear takes the one least in the body itself (R). Its rules are read in its own
 trial on this batch's people, over all 79; the batch's verdict is run with it in at the same time, and is void if it falls.
+Read on 2026-12-26 at 18:10Z: it fell (rules 1 and 2). R is out of the batch and the run 51983730816 is no verdict, a rehearsal only. The one crouched cell still past its limit waits for crouch pick 7.
+
+Added on 2026-12-26 at 18:45Z, before any run of it on the whole cast: **crouch pick 7** (`docs/qa/picks/crouch7.txt`), a crouched held arm keeps the same 9 mm over the top of a thigh as everywhere else on the body (T). Its rules are read in its own
+four parts beside this batch's verdict; if T falls there, the verdict is void.
