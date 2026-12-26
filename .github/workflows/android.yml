@@ -732,6 +732,12 @@ jobs:
           python3 -m pip install --quiet pillow numpy
           python3 tools/unity/assets.py
 
+      # the tables' scripts run isolated (python3 -I), which does not see a package installed for the user alone (run 51894603127: no numpy)
+      - name: The tables' numpy, for every user
+        run: |
+          python3 -I -c 'import numpy' 2>/dev/null || sudo python3 -m pip install --quiet --break-system-packages numpy
+          python3 -I -c 'import numpy; print("numpy", numpy.__version__)'
+
       - name: Restore the Library
         id: library
         uses: actions/cache/restore@v4
