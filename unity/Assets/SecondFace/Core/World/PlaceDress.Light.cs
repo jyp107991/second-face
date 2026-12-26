@@ -74,7 +74,46 @@ namespace SecondFace.Core.World
                     all[one] = new LampLight { P = new DressKit.Pool { X = p.X + (w.X - p.X) * a, Y = p.Y + (w.Y - p.Y) * a, Z = p.Z + (w.Z - p.Z) * a, R = Math.Max(w.R, p.R), Tint = p.Tint * (1 - a) + w.Tint * a, A = Math.Min(1.4f, w.A + p.A) } };
                 }
             }
-            return all;
+            return Kept(all);
+        }
+
+        private const float Bears = MostLight * 1.25f, Every = 0.5f;
+
+        /// <summary>The same lamps, each no brighter than the ground under it bears: one knows of four before it, and where a dozen shine over one another (a
+        /// rich man's terrace) those it does not know of were laid on top, to 19 times the moon. In their order each is dimmed until no spot in its reach
+        /// comes over <see cref="Bears"/>, and one that would even at a fifth of itself burns and lights nothing.</summary>
+        private static List<LampLight> Kept(List<LampLight> all)
+        {
+            var kept = new List<LampLight>(all.Count); var laid = new Dictionary<(int, int), Rgb>(); var others = new int[Others]; var spots = new List<((int, int) At, Rgb Now)>();
+            foreach (var lamp in all)
+            {
+                var p = lamp.P; var tint = Linear(p.Tint); kept.Add(lamp); Known(kept, kept.Count - 1, others);
+                for (var full = p.A; ; p.A *= 0.75f)
+                {
+                    if (p.A < full * 0.2f) { kept.RemoveAt(kept.Count - 1); spots.Clear(); break; }
+                    spots.Clear(); var most = 0f;
+                    for (var i = (int)Math.Ceiling((p.X - p.R) / Every); i * Every <= p.X + p.R; i++)
+                    for (var j = (int)Math.Ceiling((p.Z - p.R) / Every); j * Every <= p.Z + p.R; j++)
+                    {
+                        float x = i * Every, z = j * Every, s = LitBy(p.R, p.A, p.X - x, p.Y, p.Z - z); if (s <= 0) continue;
+                        if (!laid.TryGetValue((i, j), out var was)) was = new Rgb(1, 1, 1);
+                        Rgb now;
+                        if (lamp.Given) now = new Rgb(was.R * (1 + s * tint.R), was.G * (1 + s * tint.G), was.B * (1 + s * tint.B));
+                        else
+                        {
+                            float r = 1, g = 1, b = 1;
+                            foreach (var o in others) if (o >= 0) { var q = kept[o].P; var by = LitBy(q.R, q.A, q.X - x, q.Y, q.Z - z); if (by <= 0) continue; var t = Linear(q.Tint); r += by * t.R; g += by * t.G; b += by * t.B; }
+                            now = new Rgb(was.R * Together(r + s * tint.R) / Together(r), was.G * Together(g + s * tint.G) / Together(g), was.B * Together(b + s * tint.B) / Together(b));
+                        }
+                        spots.Add(((i, j), now)); float whole = Math.Max(now.R, Math.Max(now.G, now.B)), before = Math.Max(was.R, Math.Max(was.G, was.B));
+                        if (whole > before * 1.02f) most = Math.Max(most, whole);   // (a spot that is as bright without it is not its doing)
+                    }
+                    // (the map's own lights are the engine's: they stay as they are, and what comes after them makes room)
+                    if (lamp.Given || most <= Bears) { kept[kept.Count - 1] = new LampLight { Given = lamp.Given, P = p }; break; }
+                }
+                foreach (var (at, now) in spots) laid[at] = now;
+            }
+            return kept;
         }
 
         /// <summary>The lamps before one that count most where it shines (−1: none).</summary>

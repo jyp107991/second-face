@@ -275,5 +275,5 @@ ui_tap_1,ui,ui_tap,tap click,click,1.13,PASS,"click -1.8, tap -1.8, gunmech -1.9
 ui_tap_2,ui,ui_tap,tap click,click,1.11,PASS,"gunmech -2.0, click -2.1, tap -2.1","Knock 0.24, Sound effect 0.10, Silence 0.05, Typewriter 0.05, Clock 0.05",,,
 ui_tap_3,ui,ui_tap,tap click,click,1.26,PASS,"punch -2.1, click -2.2, hammer -2.4","Chop 0.13, Clock 0.10, Tick 0.10, Wood block 0.06, Sound effect 0.04",,,
 whizz_1,rounds past,whizz,whoosh ricochet,ricochet,2.03,PASS,"ricochet -1.4, whoosh -2.8, spark -2.8","Sound effect 0.52, Echo 0.24, Whack, thwack 0.10, Music 0.10, Whoosh, swoosh, swish 0.07",,,
-whizz_2,rounds past,whizz,whoosh ricochet,whoosh,1.31,PASS,"whoosh -1.2, tear -1.7, cloth -2.4","Music 0.13, Gunshot, gunfire 0.06, Cap gun 0.06, Whoosh, swoosh, swish 0.05, Silence 0.03",,,
-whizz_3,rounds past,whizz,whoosh ricochet,whoosh,1.24,PASS,"cloth -0.9, whoosh -1.6, tear -2.8","Music 0.28, Scratching (performance technique) 0.14, Electronic music 0.11, Whoosh, swoosh, swish 0.10, Sound effect 0.08",,,
+whizz_2,rounds past,whizz,whoosh ricochet,whoosh,1.31,REPLACED SINCE,"whoosh -1.2, tear -1.7, cloth -2.4","Music 0.13, Gunshot, gunfire 0.06, Cap gun 0.06, Whoosh, swoosh, swish 0.05, Silence 0.03",,,
+whizz_3,rounds past,whizz,whoosh ricochet,whoosh,1.24,REPLACED SINCE,"cloth -0.9, whoosh -1.6, tear -2.8","Music 0.28, Scratching (performance technique) 0.14, Electronic music 0.11, Whoosh, swoosh, swish 0.10, Sound effect 0.08",,,
