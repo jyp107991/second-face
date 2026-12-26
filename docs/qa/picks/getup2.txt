@@ -19,3 +19,11 @@ Rules, S and SM each against A:
  6. For SM alone: of the falls that lie on the left side, no more fail C1 than in S, and their fastest joint's middle one is no faster than in S.
 SM holds all: SM into batch 4. SM fails and S holds 1 to 5: S. Both fail: out. No line is changed after its result is known.
 Not covered here: a fighter told to come up into a crouch gets the take that lies face down (rise_crouch) however the body lies; nobody in these falls crouches.
+
+THE PICTURES (run 51995675088, four falls, 61 pictures each of A, S and SM; read 2026-12-26 19:45Z, before any of the numbers). Picture 25 of every fall is the camera's own fault and is left out, as in getup1.
+ Ahead, left, right: in A a hand goes into the ground and is gone for three or four pictures (28 to 30); in S and SM it goes over it, and the legs come round over it too. One movement, nobody rolls over for no reason.
+ Behind (a woman who gets up from her front): in S from picture 26 to 30 and in SM from 28 to 30 her neck and both upper arms are IN THE GROUND: the head and the forearms lie there cut off from the body.
+ In A one forearm goes under and the trunk does not.
+Rule 5 FAILS, for S and for SM. BOTH FORMS ARE OUT, whatever the numbers say; those are read all the same, to know what the next form keeps.
+Cause, read from the code: OverGround lifts the elbow, the hand, the knee and the foot. Nothing holds the trunk: the hips' turn goes over by its share a frame and carries the chest and the shoulders with it, through the ground.
+In A every bone goes over by its own place, so the neck goes the straight way.
