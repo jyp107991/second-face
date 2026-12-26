@@ -791,11 +791,20 @@ namespace SecondFace.Core.Combat
         /// loop and the highest in the held crouch's, as the gate recorded them. Between them the hold goes from the one to the other.</summary>
         public const double ClubHipsReadyF = 0.8815, ClubHipsCrouchF = 0.3294;
 
+        /// <summary>TEMP club pick 1 (2026-12-26, never to land): 0 the common hold, 1 and 2 a man's crouched hold (docs/qa/picks/club1.txt).</summary>
+        public static int PickClubLow;
+        public static readonly ReadyHold ClubLowM1 = new(-60, -20, (-0.25, -0.30, 0.42)), ClubLowM2 = new(-60, -20, (-0.25, -0.25, 0.55));
+
         /// <summary>The hold a body wants now, by how high its hips are (<paramref name="hips"/>, a share of its humanScale). He stood upright: his guard
         /// says nothing of a crouch, where the hold stays as it was. How fast a hold goes over is <see cref="HoldTowards"/>'s alone.</summary>
         public static ReadyHold? Hold(Arms a, bool crouched, bool female, double hips)
         {
             var h = Hold(a, crouched);
+            if (a == Arms.Club2 && !female && PickClubLow > 0)   // TEMP club pick 1: a man's crouched hold, up from it by how high his hips are, as hers
+            {
+                var c = PickClubLow == 1 ? ClubLowM1 : ClubLowM2; var kk = Math.Max(0.0, Math.Min(1.0, (hips - ClubHipsCrouchF) / (ClubHipsReadyF - ClubHipsCrouchF)));
+                return new ReadyHold(c.Pitch + (ClubReady.Pitch - c.Pitch) * kk, c.Across + (ClubReady.Across - c.Across) * kk, Add(c.Grip, Mul(Sub(ClubReady.Grip, c.Grip), kk)));
+            }
             if (!female || a != Arms.Club2 || h is not { } low) return h;
             var k = Math.Max(0.0, Math.Min(1.0, (hips - ClubHipsCrouchF) / (ClubHipsReadyF - ClubHipsCrouchF)));
             return new ReadyHold(low.Pitch + (ClubReadyF.Pitch - low.Pitch) * k, low.Across + (ClubReadyF.Across - low.Across) * k, Add(low.Grip, Mul(Sub(ClubReadyF.Grip, low.Grip), k)));

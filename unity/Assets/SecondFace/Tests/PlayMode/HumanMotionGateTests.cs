@@ -784,6 +784,61 @@ namespace SecondFace.Tests
         /// nobody, and its open waivers are held to the reading they were made on (tools/qa/gate_ratchet.mjs).</summary>
         private static readonly List<string> OldC1Fails = new();
 
+        // ---------------------------------------------------------------- TEMP club pick 1 (2026-12-26, branch wip/pick-club; never to land)
+        // the two-handed club's states alone, the men (her hold is not read) in three parts, four arms: A batch 3 as it is; B and C a crouched hold
+        // (CombatMotion.ClubLowM1, ClubLowM2); A2 as A. Rules: docs/qa/picks/club1.txt. A trace of every frame in cover and up from it.
+        private static bool ClubAlone;
+        private static System.IO.StreamWriter _club; private static string _clubArm;
+        private static readonly Dictionary<(string, string), int> _clubHad = new();
+        private static IEnumerator ClubArms(HumanMotionGateTests on, int part)
+        {
+#if UNITY_EDITOR
+            LogAssert.ignoreFailingMessages = true;   // (an error line is counted by the reader, never the end of the run)
+            var cat = AssetDatabase.LoadAssetAtPath<RocketboxCatalog>("Assets/SecondFace/People/Rocketbox/RocketboxCatalog.asset");
+            var ids = cat.People.Where(e => e != null && e.Prefab != null && RbPeople.Of(e.Id) is { Male: true }).Select(e => e.Id).OrderBy(s => s).Where((_, i) => i % 3 == part - 1).ToArray();
+            var all = 0; var dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "test-results")); Directory.CreateDirectory(dir);
+            using (_club = new System.IO.StreamWriter(Path.Combine(dir, $"club1_{part}_frames.csv")))
+            {
+                _club.WriteLine("arm,person,state,frame,current,hips,lean,c1,standing,triedR,degR,foundR,deepR,triedL,degL,foundL,deepL,gx,gy,gz,srx,sry,srz,slx,sly,slz,elx,ely,elz,wlx,wly,wlz,erx,ery,erz,wrx,wry,wrz");
+                foreach (var arm in new[] { "A", "B", "C", "A2" })
+                {
+                    var measured = new int[1]; var failed = new List<string>();
+                    CombatMotion.PickClubLow = arm == "B" ? 1 : arm == "C" ? 2 : 0; ClubAlone = true; _clubArm = arm; _clubHad.Clear();
+                    var inner = Fixed(on.Gate(ids, $"motion_gate_club1_{part}_{arm}", captures: false, failures: failed, assert: false, measured: measured));
+                    try { while (inner.MoveNext()) yield return inner.Current; }
+                    finally { ClubAlone = false; CombatMotion.PickClubLow = 0; }
+                    all += measured[0];
+                    Debug.Log($"TEMP club pick 1: part {part}, arm {arm}: {ids.Length} people, {measured[0]} measures, {failed.Count} past their limits");
+                    _club.Flush();
+                }
+            }
+            _club = null;
+            Assert.That(all, Is.GreaterThan(0), "TEMP club pick 1: nothing was measured");
+#else
+            yield break;
+#endif
+        }
+        [UnityTest, Timeout(18000000)] public IEnumerator ClubOne1() => ClubArms(this, 1);
+        [UnityTest, Timeout(18000000)] public IEnumerator ClubOne2() => ClubArms(this, 2);
+        [UnityTest, Timeout(18000000)] public IEnumerator ClubOne3() => ClubArms(this, 3);
+
+        /// <summary>TEMP club pick 1: one frame of a man in cover or up from it, in his root's frame (the pose as last drawn, as <see cref="Grips"/> reads it).</summary>
+        private static void ClubFrame(Subject s, AnimatedUnitView v, string state)
+        {
+            if (_club == null || v?.Fighter == null || !(state.StartsWith("combat:cover") || state.StartsWith("combat:ready"))) return;
+            var c = System.Globalization.CultureInfo.InvariantCulture; var a = s.A; var root = s.Go.transform; var clear = s.Go.GetComponentInChildren<ArmClearance>();
+            Transform B(HumanBodyBones b) => a.GetBoneTransform(b);
+            string P(Vector3 w) { var l = root.InverseTransformPoint(w) * 100f; return string.Format(c, "{0:0.0},{1:0.0},{2:0.0}", l.x, l.y, l.z); }
+            var hips = (B(HumanBodyBones.Hips).position.y - root.position.y) / Mathf.Max(0.5f, a.humanScale * a.transform.lossyScale.y);
+            var trunk = B(HumanBodyBones.Neck).position - B(HumanBodyBones.Hips).position;
+            var c1 = ""; var key = (s.Id, state); _clubHad.TryGetValue(key, out var had);
+            if (s.Probe.Samples.TryGetValue(state, out var by) && by.TryGetValue("C1", out var l1) && l1.Count > had) { _clubHad[key] = l1.Count; c1 = l1[^1].ToString("0.00", c); }
+            var h = clear != null ? clear.HeldOut : new float[8];
+            _club.WriteLine(string.Join(",", _clubArm, s.Id, state, Time.frameCount, v.Fighter.Current, hips.ToString("0.000", c), Vector3.Angle(trunk, Vector3.up).ToString("0.0", c), c1,
+                v.Fighter.StandOff.ToString("0.000", c), string.Join(",", h.Select(x => x.ToString("0.00", c))), P(v.Fighter.HoldGrip), P(B(HumanBodyBones.RightUpperArm).position), P(B(HumanBodyBones.LeftUpperArm).position),
+                P(B(HumanBodyBones.LeftLowerArm).position), P(B(HumanBodyBones.LeftHand).position), P(B(HumanBodyBones.RightLowerArm).position), P(B(HumanBodyBones.RightHand).position)));
+        }
+
         private IEnumerator Gate(string[] ids, string report, bool captures, List<string> failures = null, bool assert = true, int[] measured = null)
         {
             OldC1Fails.Clear();
@@ -880,6 +935,7 @@ namespace SecondFace.Tests
                 }
             }
 
+            if (ClubAlone) { yield return Fighting(people, root, runner, assets.Combat, false, (st, k) => Record(st, k), Stop, Place); goto fought; }   // TEMP club pick 1
             // 0. the pace each gait plays at for this body at the game's speeds, and the cadence it gives (P1, P2)
             foreach (var s in people)
             {
@@ -1136,6 +1192,7 @@ namespace SecondFace.Tests
                 Object.Destroy(cam.gameObject);
             }
 
+            fought: ;   // TEMP club pick 1
             // the verdict
             var fails = failures ?? new List<string>();
             var table = new List<Dictionary<string, object>>();
@@ -1397,6 +1454,7 @@ namespace SecondFace.Tests
 
             foreach (var (item, arms) in new[] { ("w_carbine556", "rifle"), ("w_pistol9", "pistol"), ("w_machete", "melee"), ((string)null, "unarmed"), ("w_sledge", "club2") })
             {
+                if (ClubAlone && arms != "club2") continue;   // TEMP club pick 1
                 views.Clear();
                 foreach (var s in people) views.Add(CombatViews.ForBody(GateUnit(s.Id, item), s.Go.transform, runner, fx, set, Female(s.Id), theirs: false));
                 yield return Wait(1.2f);
@@ -1483,6 +1541,7 @@ namespace SecondFace.Tests
             // (batch 3) after everything the gate played before, so that nothing it judged is moved: cover and the throw with every other weapon
             foreach (var (item, arms) in new[] { ("w_carbine556", "rifle"), ("w_pistol9", "pistol"), ("w_machete", "melee"), ((string)null, "unarmed"), ("w_sledge", "club2") })
             {
+                if (ClubAlone && arms != "club2") continue;   // TEMP club pick 1
                 views.Clear();
                 foreach (var s in people) views.Add(CombatViews.ForBody(GateUnit(s.Id, item), s.Go.transform, runner, fx, set, Female(s.Id), theirs: false));
                 yield return Wait(1.2f);
@@ -1534,7 +1593,7 @@ namespace SecondFace.Tests
         /// grip, cm) for one person this frame.</summary>
         private static void Grips(Subject s, AnimatedUnitView v, string state)
         {
-            var a = s.A;
+            var a = s.A; if (ClubAlone) ClubFrame(s, v, state);   // TEMP club pick 1
             var hipL = a.GetBoneTransform(HumanBodyBones.LeftUpperLeg).position; var hipR = a.GetBoneTransform(HumanBodyBones.RightUpperLeg).position;
             var kneeL = a.GetBoneTransform(HumanBodyBones.LeftLowerLeg).position; var kneeR = a.GetBoneTransform(HumanBodyBones.RightLowerLeg).position;
             var ankleL = a.GetBoneTransform(HumanBodyBones.LeftFoot).position; var ankleR = a.GetBoneTransform(HumanBodyBones.RightFoot).position;

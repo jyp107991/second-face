@@ -1,0 +1,21 @@
+CLUB PICK 1: A CROUCHED HOLD FOR THE TWO-HANDED CLUB (registered 2026-12-26, before any run)
+
+What was read (feet pick 4's baseline, batch 3's code, 59 of the 79 people, 41 of them men): in cover with the two-handed club 37 of 41 men have the gun arm's
+forearm in the right thigh, 1.8 cm deep at the median and 5.2 at the most, at 0.43-0.52 m over the ground; coming up from it 39 of 41 fail, 27 of them by the
+left upper arm in the trunk (2.2 cm at the median), 9 by the forearm in the thigh.
+The cause of the first: the long gun has a hold of its own for the crouch (CombatMotion.LongGunCrouched, the grip 0.30 of the arm under the shoulder); the club
+has one hold for standing and crouching (ClubReady, 0.48 under), and a crouching man's thighs are there. The clearance turns the elbow about the hand and the
+shoulder and cannot help: the hand itself is held at the knee. Of the second the cause is not known; every frame of it is recorded here.
+
+The mend tried: a man's crouched hold, gone over to by how high his hips are, by the law the women's hold already follows (ClubHipsCrouchF, ClubHipsReadyF; the
+men's crouch stands at the same height, hip joints 0.34-0.36 m).
+ B: the long gun's crouched height and reach (-0.25, -0.30, 0.42), the club's own line. C: higher and further out (-0.25, -0.25, 0.55).
+Arms: A batch 3 as it is (a0662a4b); B; C; A2 as A (a cell that differs between A and A2 is left out). The club's states alone, all 54 men in three parts.
+
+Rules, each of B and C against A:
+ 1. Of the C1 cells failing in cover:club2 at least 3 in 4 close.
+ 2. Over every state and measure of the club it closes at least five times what it opens, and opens nothing for more than 2 men in any one state and measure.
+ 3. cover_up:club2 C1 fails for no more men than in A.
+ 4. Two men seen crouched and coming up, before and after, at the game's camera: the club is held as one would hold it, no hand off it.
+Both hold: the one with fewer cells failing; within 3 of each other, B (nearer to the hold there is). One holds: that one. None: out, and no other height is tried
+without the trace's saying why. It goes into batch 3 if that batch's last whole-cast check has not begun, else into batch 4.
