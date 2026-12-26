@@ -214,13 +214,14 @@ Shader "SecondFace/Ground"
                 albedo *= 0.38h / max(0.38h, max(albedo.r, max(albedo.g, albedo.b)));
                 surface.albedo = saturate(albedo);
                 surface.metallic = mask.r * (1.0h - covered);
-                surface.smoothness = lerp(mask.a * (1.0h - covered * 0.6h) + wear * 0.06h, 0.93h, max(pool, wet * 0.6h));
+                surface.smoothness = lerp(mask.a * (1.0h - covered * 0.6h) + wear * 0.06h, 0.93h, max(pool, wet * 0.3h));
                 surface.occlusion = mask.g * (1.0h - 0.35h * i.fields.y) * (1.0h - 0.4h * dirt) * (1.0h - 0.4h * pool);
                 surface.normalTS = nTS;
                 surface.alpha = a;
 
                 half4 colour = UniversalFragmentPBR(input, surface);
-                colour.rgb = lerp(colour.rgb, min(colour.rgb, 0.75h), pool);   // (the sun in a puddle is bright, not a hole in the picture)
+                // (the sun in a puddle is bright, not a hole in the picture; nor on the damp ground round it, whose broad shine stood white about a dark puddle)
+                colour.rgb = lerp(colour.rgb, min(colour.rgb, 0.75h), max(pool, wet));
                 colour.rgb = MixFog(colour.rgb, i.fog);
                 return half4(colour.rgb, a);
             }
