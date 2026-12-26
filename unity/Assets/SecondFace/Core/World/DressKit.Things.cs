@@ -930,7 +930,7 @@ namespace SecondFace.Core.World
 
             private void Shrub()
             {
-                float s = R(0.5f, 0.95f); var tint = Shade(Pick(C(0x7f8a4c), C(0x948f58), C(0x66804c)), R(0.85f, 1.1f));
+                float s = R(0.5f, 0.95f); var tint = Shade(Pick(C(0x77794f), C(0x8c8459), C(0x5f6e48)), R(0.85f, 1.1f));
                 // (sprays out of one root, the lowest nearly flat: from above, where the camera is, a crown and not a ring)
                 foreach (var (n, low, high, y, w, h) in new[] { (5, 60f, 76f, 0.03f, 0.75f, 0.8f), (5, 34f, 50f, 0.06f, 0.75f, 0.85f), (4, 8f, 22f, 0.1f, 0.65f, 0.85f) })
                     for (var k = 0; k < n; k++) { float a = (k + n * 0.13f) * 6.283f / n + R(-0.3f, 0.3f); Card((float)Math.Cos(a) * s * 0.06f, y, (float)Math.Sin(a) * s * 0.06f, s * w * R(0.85f, 1.15f), s * h * R(0.85f, 1.15f), 90 - a * 57.3f, Skin.Leaf, Shade(tint, (low > 50 ? 0.82f : low > 20 ? 1f : 1.18f) * R(0.88f, 1.12f)), _r.Int(0, 3), R(low, high)); }

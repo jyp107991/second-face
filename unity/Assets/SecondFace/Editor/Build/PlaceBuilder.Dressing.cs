@@ -125,7 +125,7 @@ namespace SecondFace.EditorTools
         public const string Name = "slices.png";
         private const int Side = 512, Across = 4, Down = 6;
 
-        public override uint GetVersion() => 1;
+        public override uint GetVersion() => 2;
 
         private void OnPreprocessTexture()
         {
@@ -133,7 +133,7 @@ namespace SecondFace.EditorTools
             var imp = (TextureImporter)assetImporter;
             var s = new TextureImporterSettings(); imp.ReadTextureSettings(s);
             s.textureShape = TextureImporterShape.Texture2DArray; s.flipbookColumns = Across; s.flipbookRows = Down;
-            s.sRGBTexture = true; s.alphaIsTransparency = false; s.mipmapEnabled = true; s.wrapMode = TextureWrapMode.Repeat; s.aniso = 4; s.npotScale = TextureImporterNPOTScale.None; s.mipMapsPreserveCoverage = true; s.alphaTestReferenceValue = 0.42f;
+            s.sRGBTexture = true; s.alphaIsTransparency = false; s.mipmapEnabled = true; s.wrapMode = TextureWrapMode.Repeat; s.aniso = 4; s.npotScale = TextureImporterNPOTScale.None; s.mipMapsPreserveCoverage = false;   // (Dress.shader keeps what is thin)
             imp.SetTextureSettings(s);
             imp.maxTextureSize = 4096;
             var android = imp.GetPlatformTextureSettings("Android");

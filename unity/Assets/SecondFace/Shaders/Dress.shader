@@ -59,6 +59,15 @@ Shader "SecondFace/Dress"
             float fade = 1.0 - smoothstep(radius * 0.65, radius, length(d - dir * along));
             if (fade > frac(52.9829189 * frac(dot(positionCS.xy, float2(0.06711056, 0.00583715))))) clip(-1);
         }
+
+        // Whether a leaf, a blade or a cord is here. A smaller copy of the picture has its holes averaged in, so what is thin falls under the cut and
+        // is lost with the distance: its alpha is raised a little for every copy down. (The importer's own mend, coverage kept, is measured over the
+        // whole sheet, most of it solid: it filled the leaves in, and a shrub was a cabbage.)
+        void Holes(half a, float2 uv)
+        {
+            float2 x = ddx(uv) * 512.0, y = ddy(uv) * 512.0;
+            clip(a * (1.0 + 0.09 * max(0.0, log2(max(1e-6, max(dot(x, x), dot(y, y)))))) - 0.42);
+        }
         ENDHLSL
 
         Pass
@@ -107,7 +116,7 @@ Shader "SecondFace/Dress"
                 Cut(i.positionWS, i.positionCS);
                 half4 t = SAMPLE_TEXTURE2D_ARRAY(_Slices, sampler_Slices, i.uv.xy, i.uv.z);
                 #if defined(_CUT)
-                    clip(t.a - 0.42h);
+                    Holes(t.a, i.uv.xy);
                     half3 normalWS = normalize(i.normalWS);
                 #else
                     half3 normalWS = normalize(i.normalWS) * (front ? 1.0h : -1.0h);
@@ -174,7 +183,7 @@ Shader "SecondFace/Dress"
             {
                 Cut(i.positionWS, i.positionCS);
                 #if defined(_CUT)
-                    clip(SAMPLE_TEXTURE2D_ARRAY(_Slices, sampler_Slices, i.uv.xy, i.uv.z).a - 0.42h);
+                    Holes(SAMPLE_TEXTURE2D_ARRAY(_Slices, sampler_Slices, i.uv.xy, i.uv.z).a, i.uv.xy);
                 #endif
                 return i.positionCS.z;
             }
@@ -212,7 +221,7 @@ Shader "SecondFace/Dress"
             {
                 Cut(i.positionWS, i.positionCS);
                 #if defined(_CUT)
-                    clip(SAMPLE_TEXTURE2D_ARRAY(_Slices, sampler_Slices, i.uv.xy, i.uv.z).a - 0.42h);
+                    Holes(SAMPLE_TEXTURE2D_ARRAY(_Slices, sampler_Slices, i.uv.xy, i.uv.z).a, i.uv.xy);
                 #endif
                 float3 n = normalize(i.normalWS);
                 #if defined(_GBUFFER_NORMALS_OCT)

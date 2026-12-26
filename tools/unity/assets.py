@@ -222,7 +222,7 @@ def write_meta(path, text):
         f.write(text)
 
 
-# Colour grades for terrain albedos, applied after flattening (in linear light): saturation, value, tint. The palette
+# Colour grades for albedos, applied after flattening (in linear light): saturation, value, tint. The palette
 # is harmonised by eye in contact sheets (step 17): the Sallow is pale and straw-coloured, not orange; colour contrast
 # between neighbouring layers stays small, so the layers read as one ground that varies, not as camouflage.
 GRADE = {
@@ -233,6 +233,8 @@ GRADE = {
     'rock': (0.7, 1.0, (1.0, 1.0, 1.0)),
     'grass_dry': (0.9, 1.0, (1.0, 1.0, 1.0)),
     'coast': (0.8, 1.0, (1.0, 1.0, 1.0)),
+    'grass': (0.6, 0.95, (0.76, 1.08, 0.8)),        # the scan is mustard: under the sun it lay on the Wet like spilt paint
+    'rust': (0.66, 0.72, (1.04, 0.96, 0.87)),       # and so is this one's rust: on roofs and fences it was orange camouflage
 }
 
 
@@ -295,8 +297,8 @@ def process(key, phid, force):
     base = imgs['d'].convert('RGB').resize((SIZE, SIZE), Image.LANCZOS)
     if LIBRARY[key][2] == 'terrain':
         base = flatten(base)
-        if key in GRADE:
-            base = grade(base, *GRADE[key])
+    if key in GRADE:
+        base = grade(base, *GRADE[key])
     base.save(outs['d'], 'JPEG', quality=90, subsampling=0)
     nor = imgs['n'].convert('RGB').resize((SIZE, SIZE), Image.LANCZOS)
     nor.save(outs['n'], 'PNG', optimize=True)
