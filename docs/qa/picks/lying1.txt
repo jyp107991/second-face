@@ -1,0 +1,18 @@
+Lying pick 1 (2026-12-26, wip/pick-lying, on batch 3 2ddb2730). Written before it was run.
+
+Why. The dead and the knocked down lie some centimetres in the ground (docs/qa/v1.md V29; a woman 5.5 cm at the deepest). The ragdoll's parts are capsules
+round the bones, of one thickness for everybody: 13 cm at the hips, 5 at the arm, 7.5 at the thigh. A back, a buttock, a heel or a sleeve that stands further
+from its bone than that goes into the ground by the difference. No measure of the gate reads it.
+
+Arms: A as it is in batch 3; H each part's shape is the person's own: the outermost points of their dressed skin (hair left out) in 64 directions, as one convex
+body on the bone. Parts that stand in each other as the body is made do not push each other. All 79 people, shot from in front, from behind and from the side
+with the fight's own push, on flat ground: 237 falls an arm. Read when the body rests (LyingDead's rule) or after 8 s.
+
+The rules for H:
+1. the deepest point of the skin under the ground: median at most 1.0 cm, 95 in 100 falls at most 2.0 cm;
+2. nobody lies over the ground (lowest point more than 0.5 cm above it), and nobody is thrown by their own parts: the hips go no higher over where they stood
+   than 5 cm more than in any fall of A; the median time to rest is no more than 0.5 s longer, and no more falls than in A never rest;
+3. the fall's first frame costs at most 5 ms more at the median in the test editor;
+4. pictures of four people, three falls each, before and after: no limb held in the air, nobody folded wrongly.
+All four: H goes into batch 4, with the points written once into a table of the build and a test that they fit the bodies. If only 1 misses, the parts that miss
+are named and the same rules stand for one second form. Otherwise out.

@@ -49,7 +49,14 @@ namespace SecondFace.Game.People
         public Rigidbody Hips => _parts.Count > 0 ? _parts[0].Body : null;
         public IReadOnlyList<Rigidbody> Bodies { get { var l = new List<Rigidbody>(); foreach (var p in _parts) l.Add(p.Body); return l; } }
 
+        /// <summary>TEMP lying pick 1 (2026-12-26): the person's own shape, part by part, in each bone's own space (their dressed skin's
+        /// outermost points), in place of capsules of one thickness for everybody.</summary>
+        public static System.Func<Animator, IReadOnlyDictionary<HumanBodyBones, Vector3[]>> PickShapes;
+        private IReadOnlyDictionary<HumanBodyBones, Vector3[]> _own;
+        private readonly List<Mesh> _hulls = new();
+
         private void Awake() => _animator = GetComponent<Animator>();
+        private void OnDestroy() { foreach (var m in _hulls) if (m != null) Destroy(m); }
 
         /// <summary>Gives the body to physics, pushed by <paramref name="impulse"/> (N·s) at a point (the nearest part takes it).</summary>
         public void Fall(Vector3 impulse, Vector3 at)
@@ -214,6 +221,7 @@ namespace SecondFace.Game.People
             if (_built) return;
             _built = true;
             if (_animator == null || !_animator.isHuman) return;
+            _own = PickShapes?.Invoke(_animator);
             var shares = 0f;
             foreach (var l in Layout) shares += l.share;
             foreach (var (bone, child, share, radius) in Layout)
@@ -230,6 +238,7 @@ namespace SecondFace.Game.People
                 body.collisionDetectionMode = CollisionDetectionMode.ContinuousSpeculative;
                 body.solverIterations = 12;   // (a chain of sixteen: a hand hangs from the chest by three joints)
                 body.angularDamping = 1f;     // (no joint of a body swings on by itself: limp, it is at rest in some three seconds)
+                if (_own != null) body.maxDepenetrationVelocity = 1f;   // (an arm at one's side touches it: moved off, never thrown off)
                 var c = Collider(t, bone, child, radius);
                 c.enabled = false;
                 _parts.Add(new Part { Bone = bone, T = t, Body = body, Collider = c });
@@ -255,6 +264,19 @@ namespace SecondFace.Game.People
             Middle();
             Physics.SyncTransforms();
             var across = Across;
+            // (two parts that are not each other's neighbours and stand in each other as the body is made, thigh and thigh, belly and thigh, never
+            // push each other off; off with the colliders, so said again at each fall)
+            if (_own != null)
+            {
+                foreach (var p in _parts) p.Collider.enabled = true;
+                Physics.SyncTransforms();
+                for (var i = 0; i < _parts.Count; i++)
+                    for (var k = i + 1; k < _parts.Count; k++)
+                    {
+                        Part p = _parts[i], q = _parts[k]; if (p.Up == q.Body || q.Up == p.Body) continue;
+                        if (Physics.ComputePenetration(p.Collider, p.T.position, p.T.rotation, q.Collider, q.T.position, q.T.rotation, out _, out _)) Physics.IgnoreCollision(p.Collider, q.Collider, true);
+                    }
+            }
             foreach (var p in _parts)
             {
                 if (p.Up == null) continue;
@@ -321,8 +343,18 @@ namespace SecondFace.Game.People
             return (t.position - Bone(HumanBodyBones.Hips).position).normalized;
         }
 
+        private Collider Hull(Transform t, Vector3[] skin)
+        {
+            var m = new Mesh { name = "fall shape", vertices = skin }; var tris = new int[(skin.Length - 2) * 3];   // (any that use every point: only the hull counts)
+            for (var i = 0; i + 2 < skin.Length; i++) { tris[i * 3] = i; tris[i * 3 + 1] = i + 1; tris[i * 3 + 2] = i + 2; }
+            m.triangles = tris; _hulls.Add(m);
+            var c = t.gameObject.AddComponent<MeshCollider>(); c.convex = true; c.sharedMesh = m;
+            return c;
+        }
+
         private Collider Collider(Transform t, HumanBodyBones bone, HumanBodyBones child, float radius)
         {
+            if (_own != null && _own.TryGetValue(bone, out var skin) && skin.Length >= 8) return Hull(t, skin);
             var scale = Mathf.Max(1e-4f, t.lossyScale.x);
             if (bone == HumanBodyBones.Head)
             {
