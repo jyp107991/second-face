@@ -170,7 +170,9 @@ namespace SecondFace.Tests
         private static float _stood, _frameAt;
         private static int _frame = -10;
         private static IEnumerator Wait(float seconds) { var t = Now; while (Now - t < seconds) yield return null; }
-        private static IEnumerator Until(Func<bool> so, float seconds) { var t = Now; while (Now - t < seconds && !so()) yield return null; }
+        /// <summary>Waits for it, at most so long; and where the game has to walk and turn first, at least so many frames of it too. (A runner that
+        /// draws a frame in 1.2 s gave a talk up after 33 of them, 2026-12-26: it opened a little later.)</summary>
+        private static IEnumerator Until(Func<bool> so, float seconds, int frames = 0) { var t = Now; var f = Time.frameCount; while ((Now - t < seconds || Time.frameCount - f < frames) && !so()) yield return null; }
         private static float Flat(Vector3 a, Vector3 b) { a.y = 0f; b.y = 0f; return Vector3.Distance(a, b); }
 
         private IEnumerator Play(int which, int story = 1)
@@ -679,7 +681,7 @@ namespace SecondFace.Tests
             var heard = _heard.Count;
             Finger(who.GetComponent<Interactable>(), $"{b.Map} {b.Id}");
             Walk.StartCoroutine(b.Kind == Beat.Camp ? Walk.Fireside(who.GetComponent<Interactable>()) : Walk.Respond(who.GetComponent<Interactable>(), "talk"));
-            yield return Until(() => Asks, 40f);
+            yield return Until(() => Asks, 40f, 150);
             if (!Asks) { Row(true, "talk", $"{b.Map} {b.Id} {b.Tree}", "opens", $"did not ({State()})"); yield break; }
             yield return Attend();
             if (_heard.Count > heard && _heard[heard].Tree != b.Tree) Row(false, "talk", b.Id, b.Tree, _heard[heard].Tree);
@@ -721,7 +723,7 @@ namespace SecondFace.Tests
             try
             {
                 it.Choose(b.Kind == Beat.Look ? "look" : "open");
-                yield return Until(() => Asks || said != null, 40f);
+                yield return Until(() => Asks || said != null, 40f, 150);
             }
             finally { if (Walk != null) Walk.Said -= Said; }
             if (Asks) yield return Attend();
