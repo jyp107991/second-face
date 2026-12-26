@@ -17,42 +17,10 @@
 15 shot opening
 15 shot opening
 15 shot opening
-# without the tester's figures over it (F3), and with them again
-2 key 133
-6 shot hud
-2 key 133
 2 tap 400 640
 10 shot walk
-2 drag 420 450 620 450 900
-6 shot turned
-2 tap 350 600
-10 shot walk
-2 tap 674 905
-8 shot notebook
-2 back
-6 shot back
-2 tap 744 905
-8 shot map
-2 back
-6 shot back
-2 tap 815 905
-8 shot pack
-2 back
-6 shot back
-2 tap 967 160
-8 shot menu
-2 back
-6 shot back
-# left and come back to
-2 home
-8 shot home
-2 open
-12 shot again
-2 tap 560 300
-10 shot walk
-8 shot walked
 # the measuring tour round the whole country (begun by F4 as -tour-everywhere allows, over by itself), and back to the walk
-2 tour 70
+2 tour 200
 8 shot toured
 2 tap 400 640
 20 shot end

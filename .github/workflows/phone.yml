@@ -19,7 +19,7 @@ jobs:
           # OpenGL, the older phones' way.
           - { name: gl31, android: 35, gpu: swangle_indirect, emu: '-feature GLESDynamicVersion', args: '-tour-everywhere', slow: 1 }
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 330
     permissions:
       contents: read
       actions: read

@@ -63,7 +63,9 @@ while read -r wait what a b c d ms; do
     text) adb shell input text "$a";;
     shot) shot "${a:-look}"; mem;;
     # the measuring tour gone round the whole country (asked for by the argument -tour-everywhere): waited for, at most <a> minutes, a look every two
-    tour) for i in $(seq 20); do adb shell input keyevent 134; sleep 10; grep -q "MeasureTour: begun" out/logcat.txt && break; done
+    # minutes (the key is held two seconds: pressed and let go within one frame of a seventh of a second the game never saw it down, and the first
+    # tour stood 70 minutes in the first yard, 12-26)
+    tour) for i in $(seq 20); do adb shell input keyevent --duration 2000 134 2>&1 | grep -qi "error\|usage\|exception\|unknown" && adb shell input keyevent --longpress 134; sleep 10; grep -q "MeasureTour: begun" out/logcat.txt && break; done
       for i in $(seq $((a*6))); do
         sleep 10; grep -q "MeasureTour: went round" out/logcat.txt && { echo "went round the country after $((SECONDS-T0)) s"; break; }; alive || break
         [ $((i % 12)) = 0 ] && { shot tour; mem; }
