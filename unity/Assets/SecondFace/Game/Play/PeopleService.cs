@@ -224,8 +224,14 @@ namespace SecondFace.Game.Play
                     var avoid = new HashSet<string>(used);
                     // (nor a body of one of the place's named who may come in later: they would be given another's)
                     if (!named) avoid.UnionWith(mine);
+                    // (first somebody whose face none of them has: the 79 bodies have 53. A big place has more people than that, and then the body alone
+                    // is their own; nor are the clothes of their trade given up for it)
+                    var worn = new HashSet<string>(avoid.Select(RbCastData.FaceOf));
                     foreach (var q in RbPeople.All) if (!built.Contains(q.Id)) avoid.Add(q.Id);
-                    p = RbPeople.Pick(r.Id, r.Male, r.Def.Look?.Age ?? 35.0, r.Def.Role, r.Def.Look?.Ancestry, avoid);
+                    var apart = new HashSet<string>(RbPeople.All.Select(q => q.Id).Where(q => avoid.Contains(q) || worn.Contains(RbCastData.FaceOf(q))));
+                    p = RbPeople.Pick(r.Id, r.Male, r.Def.Look?.Age ?? 35.0, r.Def.Role, r.Def.Look?.Ancestry, apart);
+                    if (p == null || apart.Contains(p.Id) || r.Def.Role != null && System.Array.IndexOf(p.Roles, r.Def.Role) < 0)
+                        p = RbPeople.Pick(r.Id, r.Male, r.Def.Look?.Age ?? 35.0, r.Def.Role, r.Def.Look?.Ancestry, avoid);
                     if (p != null && avoid.Contains(p.Id) && (named || used.Contains(p.Id) || !built.Contains(p.Id))) p = null;
                 }
                 if (p == null) continue;
