@@ -19,3 +19,7 @@ women are the shoes', G cells the garments').
 - H moves the club in the main hand, so WG1 (the main hand on its grip) is read where the hand is meant to hold, that far up the haft; the limit
   (and WG2's for the off hand) is as it was.
 - The batch as a whole then goes by the waiver policy (CLAUDE.md) like any other.
+
+Added on 2026-12-26, before the batch was run: **V, a blow is struck at its target's line** (`Core/Combat/BlowTurns.cs`, one line of `Battle.Face`). No measure of the gate reads it, for the gate plays
+its blows at nobody; the batch's verdict must be the same with it. It is judged by `StepInPlayTests.AtTheBeatTheBlowReachesTheBody`: every blow's point within 8 degrees of the line to its target at the beat
+(the man's thrust was 37 off, the woman's thrust and cross 24), and no blow farther from the skin than before.
