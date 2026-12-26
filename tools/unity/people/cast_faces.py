@@ -1,0 +1,145 @@
+#!/usr/bin/env python3
+"""Who of the library stands for each named person: worked out once for the whole cast and written as a table.
+
+The library holds 79 people and the story names some 460 who stand somewhere, so faces repeat. Drawn one place at a time (RbPeople.Pick,
+each apart from the people of their own map only), 55 of the 60 people who say most had somebody with their very face within three levels of
+them, and three pairs met in the first hour (2026-12-26). Here everybody is weighed together: what a face costs its person (their trade's
+clothes, their people, their years: RbPeople.Pick's own weights, and a face much too old, which no ageing undoes) against what it costs that
+somebody else wears it, by how near the two are in the story (data place_levels.json: the level a place is met at) and how much they say.
+
+    python3 -I tools/unity/people/cast_faces.py [--again | --check]
+
+Writes unity/Assets/SecondFace/Core/Npc/RbCastData.cs. Whoever has a face keeps it: a run gives one to those who are new, and another to those
+who stand in one map with their double. --again weighs everybody anew (a face held is worth KEEP); --check writes nothing and fails when
+somebody has none. Prints counts only (names and places are the story's)."""
+import collections, json, os, random, re, sys
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..'))
+C = os.path.join(ROOT, 'unity/Assets/StreamingAssets/content/')
+NPC = os.path.join(ROOT, 'unity/Assets/SecondFace/Core/Npc/')
+OUT = NPC + 'RbCastData.cs'
+SAME, NEAR, MID, FAR = 200.0, 2.0, 1.0, 0.12     # two of one face: in one map, met within a level, within three, further off
+MOST, MOST_BOTH, PRINCIPALS = 3.0, 8.0, 60       # and one of them, or both, among those who say most
+WITH, BOTH_WITH = 3.0, 40.0                      # one of them a companion, who goes wherever the player goes; two companions
+OPENING, EARLY = 6, 3.0                          # and both met by this level: every player meets them, in the first hours
+KEEP = 0.7
+
+def load(n):
+    d = json.load(open(C + n, encoding='utf-8'))
+    return {x['id']: x for x in (d if isinstance(d, list) else d.values())}
+
+def library():
+    out = []
+    for l in open(NPC + 'RbPeopleData.cs', encoding='utf-8'):
+        m = re.search(r'Id = "(\w+)", Male = (\w+), Age = ([\d.]+), People = "(\w+)", Style = "(\w+)", Roles = (.*?), Own', l)
+        if m: out.append(dict(id=m[1], male=m[2] == 'true', age=float(m[3]), people=m[4], style=m[5], roles=re.findall(r'"(\w+)"', m[6])))
+        elif 'new RbPerson' in l: sys.exit('not read: ' + l[:120])
+    return [p for p in out if p['roles']]
+
+ALIAS = {'caucasian': 'north_european', 'european': 'north_european', 'african': 'west_african', 'asian': 'east_asian'}
+GROUP = {'west_african': 'africa', 'east_african': 'africa', 'caribbean': 'africa', 'east_asian': 'east', 'southeast_asian': 'east',
+         'north_european': 'europe', 'mediterranean': 'europe', 'south_asian': 'south', 'latin_american': 'americas', 'indigenous_american': 'americas'}
+def kin(a, b):   # RbPeople.Kin
+    if a is None or b is None: return 0.5
+    if a == b: return 1.0
+    x, y = GROUP.get(a, a), GROUP.get(b, b)
+    if x == y: return 0.6
+    return 0.3 if (x == 'europe' and y in ('south', 'americas')) or (y == 'europe' and x in ('south', 'americas')) else 0.0
+
+def male(n):     # Routine.Male
+    l = n.get('look') or {}; beard = (l.get('over') or {}).get('facialHair')
+    return True if beard and beard != 'none' else l.get('frame') == 'broad'
+
+def words(o):
+    if isinstance(o, dict): return sum(words(v) for k, v in o.items() if k != 'id')
+    if isinstance(o, list): return sum(map(words, o))
+    return len(o.split()) if isinstance(o, str) and ' ' in o else 0
+
+def main():
+    npcs, maps, lib = load('npcs.json'), load('maps.json'), library()
+    levels = json.load(open(C + 'place_levels.json', encoding='utf-8'))['places']
+    said = {i: words(d) for i, d in load('dialogues.json').items()}
+    def level(k):
+        if k in levels: return levels[k]
+        s = maps[k].get('settlement')
+        if s in levels: return levels[s]
+        return next((levels[p] for p in sorted(levels, key=len, reverse=True) if k.startswith(p)), None)
+    at = collections.defaultdict(list)
+    for k in sorted(maps):
+        for p in maps[k].get('npcs') or []:
+            if p.get('def') in npcs and k not in at[p['def']]: at[p['def']].append(k)
+    who = [i for i in sorted(npcs) if at.get(i) and float((npcs[i].get('look') or {}).get('age') or 35) >= 16]
+    lv = {i: [l for l in map(level, at[i]) if l is not None] for i in who}
+    say = {i: said.get(npcs[i].get('dialogue') or '', 0) for i in who}
+    first = set(sorted(who, key=lambda i: (-say[i], i))[:PRINCIPALS])
+    beside = set(re.findall(r'"inParty": ?"(\w+)"', open(C + 'dialogues.json', encoding='utf-8').read())) & set(who)
+    held = dict(re.findall(r'\["(\w+)"\] = "(\w+)"', open(OUT, encoding='utf-8').read())) if os.path.exists(OUT) else {}
+
+    def loss(i):
+        n = npcs[i]; l = n.get('look') or {}; m, age, role = male(n), float(l.get('age') or 35), n.get('role'); ppl = ALIAS.get(l.get('ancestry'), l.get('ancestry')); o = {}
+        for p in lib:
+            if p['male'] != m: continue
+            fits = role is None or role in p['roles']
+            if not fits and p['style'] in ('formal', 'medic'): continue          # never office or hospital wear out of its trade
+            old = p['age'] - age - 8
+            o[p['id']] = (0 if fits else 5) - 4 * kin(ppl, p['people']) + abs(age - p['age']) / 9 + max(0, old) / 1.5 - (KEEP if held.get(i) == p['id'] else 0)
+        b = min(o.values()); return {k: v - b for k, v in o.items()}
+    base = {i: loss(i) for i in who}
+    def pair(a, b):
+        if set(at[a]) & set(at[b]): return SAME
+        if a in beside and b in beside: return BOTH_WITH
+        g = min((abs(x - y) for x in lv[a] for y in lv[b]), default=99)
+        early = EARLY if lv[a] and lv[b] and min(lv[a]) <= OPENING and min(lv[b]) <= OPENING else 1
+        return max(WITH if a in beside or b in beside else 0, NEAR if g <= 1 else MID if g <= 3 else FAR) * (MOST_BOTH if a in first and b in first else MOST if a in first or b in first else 1) * early
+    P = {}
+    for x, a in enumerate(who):
+        for b in who[:x]:
+            if male(npcs[a]) == male(npcs[b]): P.setdefault(a, {})[b] = P.setdefault(b, {})[a] = pair(a, b)
+    def settle(face, order):
+        moved = True
+        while moved:
+            moved = False
+            for i in order:
+                c = collections.defaultdict(float)
+                for o, w in P[i].items():
+                    if o in face: c[face[o]] += w
+                b = min(sorted(base[i]), key=lambda k: base[i][k] + c[k])
+                if face.get(i) is None or base[i][b] + c[b] < base[i][face[i]] + c[face[i]] - 1e-9: face[i] = b; moved = True
+        return face
+    def total(face): return sum(base[i][face[i]] for i in who) + sum(w for i in who for o, w in P[i].items() if o < i and face[o] == face[i])
+    rng = random.Random(20261226); order = sorted(who, key=lambda i: (-say[i], i))
+    best = {i: held[i] for i in who if held.get(i) in base[i]}
+    for i in order:
+        if i in best and any(best.get(o) == best[i] and w >= SAME for o, w in P[i].items()): del best[i]
+    new = [i for i in order if i not in best]
+    if '--check' in sys.argv:
+        alike = len(beside) - len({best.get(i, i) for i in beside})
+        sys.exit(f'{len(new)} people have no face of their own in their place, {alike} companions have another\'s: run cast_faces.py' if new or alike else 0)
+    again = '--again' in sys.argv or not held
+    best = settle({} if again else best, order if again else new); low = total(best)
+    for _ in range(400 if again else 0):                                         # shaken loose a tenth at a time, kept when better
+        f = {i: b for i, b in best.items() if rng.random() > 0.1}; o = order[:]; rng.shuffle(o); f = settle(f, o); t = total(f)
+        if t < low - 1e-9: best, low = f, t
+
+    L = {p['id']: p for p in lib}; by = collections.Counter(best.values()); n = collections.Counter()
+    for x, a in enumerate(who):
+        for b in who[:x]:
+            if best[a] == best[b]:
+                g = 0 if set(at[a]) & set(at[b]) else min((abs(p - q) for p in lv[a] for q in lv[b]), default=99)
+                n['one map' if set(at[a]) & set(at[b]) else 'a level apart' if g <= 1 else 'two or three' if g <= 3 else 'further'] += 1
+                if a in first and b in first: n['both of those who say most'] += 1
+                if lv[a] and lv[b] and max(min(lv[a]), min(lv[b])) <= OPENING: n['both in the opening'] += 1
+    others = [sum(best[o] == best[i] for o in P[i]) for i in beside]
+    near = sum(any(best[o] == best[i] and P[i][o] >= MID * MOST for o in P[i]) for i in first)
+    anc = [(kin(ALIAS.get(a, a), L[best[i]]['people'])) for i in who if (a := (npcs[i].get('look') or {}).get('ancestry'))]
+    age = [float((npcs[i].get('look') or {}).get('age') or 35) - L[best[i]]['age'] for i in who]
+    print(f'{len(who)} people, {len(by)} faces, the most used {max(by.values())} times; pairs alike: {dict(n)}; of the {PRINCIPALS} who say most, {near} have somebody alike within three levels; the {len(beside)} companions have {sum(others)} doubles, the most {max(others, default=0)}')
+    print(f'of their own people {sum(k == 1 for k in anc) / len(anc):.0%}, kin {sum(k == .6 for k in anc) / len(anc):.0%}; clothes of their trade {sum(npcs[i].get("role") is None or npcs[i]["role"] in L[best[i]]["roles"] for i in who) / len(who):.0%}; '
+          f'years off {sum(map(abs, age)) / len(age):.1f}, a face eight years too old or more {sum(a <= -8 for a in age)}')
+    text = ('// Generated by tools/unity/people/cast_faces.py from the content. Do not edit.\nusing System.Collections.Generic;\n\nnamespace SecondFace.Core.Npc\n{\n'
+            '    /// <summary>The library\'s person who stands for each named person, worked out for the whole cast at once so that two who look alike are\n    /// far from one another in the story (<see cref="RbPeople.Named"/>).</summary>\n'
+            '    public static class RbCastData\n    {\n        public static readonly Dictionary<string, string> Face = new()\n        {\n'
+            + ''.join(f'            ["{i}"] = "{best[i]}",\n' for i in who) + '        };\n    }\n}\n')
+    open(OUT + '.tmp', 'w', encoding='utf-8').write(text); os.replace(OUT + '.tmp', OUT)
+
+if __name__ == '__main__': main()

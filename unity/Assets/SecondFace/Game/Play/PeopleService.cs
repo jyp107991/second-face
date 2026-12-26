@@ -207,7 +207,11 @@ namespace SecondFace.Game.Play
             var built = Rocketbox.Ids();
             var used = new HashSet<string>(town.Residents.Where(r => r.Rb != null).Select(r => r.Rb.Id));
             var mine = new HashSet<string>(town.Residents.Select(r => r.Map).Distinct().SelectMany(m => m?.Npcs ?? new List<NpcPlacement>()).Where(n => n.Def != null)
-                .Select(n => Registry.Npcs.TryGetValue(n.Def, out var d) ? RbPeople.Named(d, Routine.Male(d.Look))?.Id : null).Where(x => x != null));
+                .Select(n => n.Def)
+                // (and those who walk with the player, wherever that is)
+                .Concat(_game?.World?.Party ?? Enumerable.Empty<string>())
+                .Select(n => Registry.Npcs.TryGetValue(n, out var d) ? RbPeople.Named(d, Routine.Male(d.Look))?.Id : null).Where(x => x != null));
+            var names = new HashSet<string>(town.Residents.Select(r => r.Def.Name).Where(n => n != null));
             foreach (var r in town.Residents.Where(r => r.Rb == null).OrderBy(r => Registry.Npcs.ContainsKey(r.Def.Id) ? 0 : 1))
             {
                 var named = Registry.Npcs.ContainsKey(r.Def.Id);
@@ -228,6 +232,12 @@ namespace SecondFace.Game.Play
                 used.Add(p.Id);
                 r.Rb = p;
                 r.Dyes = RbPeople.DyesFor(p, r.Def.Id, r.Def.Role, r.Def.Faction);
+                // (the crowd's names are of their people, and so is the face: a fair man was called Nam, played 2026-12-26)
+                if (!named && r.Def.Look?.Ancestry != null && RbPeople.Kin(r.Def.Look.Ancestry, p.People) < 0.5 && Extras.NameFor(p.People, r.Male, r.Id, names) is { } name)
+                {
+                    names.Remove(r.Def.Name); names.Add(name);
+                    r.Def.Name = name; r.Def.Look.Ancestry = p.People;
+                }
             }
         }
 
