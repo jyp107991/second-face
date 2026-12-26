@@ -426,9 +426,11 @@ namespace SecondFace.Game.UI
                 // (a mark just chosen is turned to the eye)
                 void Turn(string mark) { if (Rb && Figure != null && FaceMarks.Known(mark)) Figure.Yaw = FaceMarks.Turn(mark); }
                 Heading("create.scar");
+                // (a mark their hair lies over is not to be chosen, and one chosen with another face comes off)
+                if (FaceMarks.Under(look.Tattoo, look.Rb)) look.Tattoo = null;
                 Marks("scar", Looks.Scars, look.Scar, v => { look.Scar = v; Turn(v); Show(); Refresh(); });
                 Heading("create.tattoo");
-                Marks("tattoo", Looks.Tattoos, look.Tattoo, v => { look.Tattoo = v; Turn(v); Show(); Refresh(); });
+                Marks("tattoo", Looks.Tattoos.Where(t => !FaceMarks.Under(t, look.Rb)), look.Tattoo, v => { look.Tattoo = v; Turn(v); Show(); Refresh(); });
             }
             if (Rb)
             {
@@ -499,7 +501,7 @@ namespace SecondFace.Game.UI
             return sw;
         }
 
-        private void Marks(string kind, string[] ids, string current, Action<string> set)
+        private void Marks(string kind, IEnumerable<string> ids, string current, Action<string> set)
         {
             var row = Row("sf-creation__chips");
             var none = Choice(Strings.Get("create.none"), current == null, () => set(null), kind + "-none");

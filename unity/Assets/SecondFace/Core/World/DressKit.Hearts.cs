@@ -225,32 +225,6 @@ namespace SecondFace.Core.World
                 Blot(Mark.Leaves, 0.6f, -0.5f, 3.4f, 3f, C(0x8a7a44), 0.55f); Under(0, 0, B * 2, B * 2, 0.7f); Blot(Mark.Contact, 0, 0, 4.2f, 4.2f, C(0x2a2a1c), 0.28f);
                 Solid(0, 0.25f, 0, B * 1.75f, 0.5f, B * 1.75f, 0, true); Solid(0, 0.25f, 0, B * 1.75f, 0.5f, B * 1.75f, 45, true); Solid(tx * 0.5f, 1f, tz * 0.5f, 0.18f, 1.2f, 0.18f, 0, true); Solid(tx, 2.25f, tz, 1.5f, 0.5f, 1.5f, 0, false, true);
             }
-
-            /// <summary>A car where it stopped: stripped, sunk on its rims, weeds up through it.</summary>
-            private void CarWreck()
-            {
-                const float L = 4.1f, W = 1.62f; var burnt = Half(0.35); var paint = burnt ? C(0x7a5444) : Shade(Pick(Drums), R(0.6f, 0.85f)); var rust = Shade(C(0x86583f), R(0.85f, 1.15f)); var van = Half(0.25); var glass = C(0x20282a);
-                Push(0, R(-0.03f, 0.02f), 0, Turn.Roll(R(-2.5f, 2.5f)) * Turn.Pitch(R(-1.5f, 1.5f)));
-                // sills, wings and doors in one, then bonnet and boot, then the cabin with its posts
-                Box(0, 0.42f, 0, L, 0.4f, W, Skin.Paint, paint); Box(0, 0.7f, 0, L - 0.08f, 0.18f, W, Skin.Paint, Shade(paint, 0.96f), 0.95f); Box(0, 0.25f, 0, L - 0.3f, 0.12f, W - 0.2f, Skin.Steel, Dark);
-                float c0 = van ? -L / 2 + 0.1f : -L / 2 + 0.75f, c1 = L / 2 - (van ? 1.05f : 1.3f), high = van ? 0.98f : 0.6f, cm = (c0 + c1) / 2, cl = c1 - c0;
-                Box(cm, 0.78f + high / 2, 0, cl - 0.12f, high - 0.06f, W - 0.16f, Skin.Plain, glass, 0.85f); Box(cm, 0.78f + high, 0, cl * 0.86f, 0.06f, (W - 0.1f) * 0.87f, Skin.Paint, burnt ? rust : Shade(paint, 1.05f));
-                foreach (var s in new[] { -1, 1 }) foreach (var e in new[] { -1f, 0f, 1f }) Pole(cm + e * (cl / 2 - 0.05f), 0.76f, s * (W / 2 - 0.06f), cm + e * (cl / 2 - 0.05f) * 0.86f, 0.78f + high, s * (W / 2 - 0.06f) * 0.86f, 0.035f, Skin.Paint, paint, 4);
-                for (var k = 0; k < 5; k++) { var s = Half() ? 1 : -1; Box(R(-L / 2 + 0.4f, L / 2 - 0.4f), R(0.35f, 0.6f), s * (W / 2 + 0.003f), R(0.3f, 0.7f), R(0.14f, 0.3f), 0.015f, Skin.Paint, Shade(rust, R(0.85f, 1.15f))); }
-                // the bonnet: shut and rusted, or up with nothing under it
-                if (Half(0.45)) { Box((c1 + L / 2) / 2, 0.76f, 0, L / 2 - c1 - 0.16f, 0.05f, W - 0.3f, Skin.Plain, Dark); Push(c1 + 0.06f, 0.82f, 0, Turn.Roll(58)); Box((L / 2 - c1) / 2, 0, 0, L / 2 - c1 - 0.05f, 0.03f, W - 0.2f, Skin.Paint, rust, 1, false, true); Pop(); }
-                else Flat((c1 + L / 2) / 2, 0.797f, 0, L / 2 - c1 - 0.2f, W - 0.35f, 0, 0, Skin.Paint, Shade(rust, 1.05f));
-                foreach (var s in new[] { -1, 1 }) { Box(s * (L / 2 + 0.03f), 0.42f, 0, 0.08f, 0.13f, W - 0.06f, Skin.Steel, Iron); foreach (var z in new[] { -1, 1 }) Box(s * (L / 2 + 0.005f), 0.62f, z * (W / 2 - 0.22f), 0.02f, 0.13f, 0.22f, Skin.Plain, s > 0 ? C(0x5a5a52) : C(0x6a2a20)); }
-                foreach (var x in new[] { -L / 2 + 0.78f, L / 2 - 0.8f }) foreach (var s in new[] { -1, 1 })
-                { Box(x, 0.36f, s * (W / 2 + 0.004f), 0.74f, 0.4f, 0.015f, Skin.Plain, Dark, 0.7f); if (Half(0.4)) Tyre(x, 0.27f, s * (W / 2 - 0.09f), Turn.Pitch(90)); else { Push(x, 0.22f, s * (W / 2 - 0.06f), Turn.Pitch(90)); Cyl(0, -0.05f, 0, 0.19f, 0.1f, 9, Skin.Steel, C(0x7a5a48)); Pop(); } }
-                Pop();
-                // what came off it, and what grew
-                Tyre(R(-1.2f, 1.2f), 0.11f, -W / 2 - 0.5f, Turn.None); if (Half(0.6)) { Push(R(-0.8f, 0.8f), 0.06f, W / 2 + 0.55f, Turn.Yaw(R(0, 360)) * Turn.Pitch(4)); Box(0, 0, 0, 0.95f, 0.05f, 0.6f, Skin.Paint, Shade(paint, 0.9f), 0.92f); Pop(); }
-                for (var k = 0; k < 9; k++) { var s = Half() ? 1 : -1; Weed(R(-L / 2 - 0.2f, L / 2 + 0.2f), s * (W / 2 + R(0.02f, 0.3f))); }
-                for (var k = 0; k < 6; k++) Chunk(R(-L / 2, L / 2), 0.02f, R(-1f, 1f) * (W / 2 + 0.4f), R(0.04f, 0.1f), 0.03f, R(0.04f, 0.1f), Skin.Plain, C(0x9ab0ac));
-                Blot(Mark.Drift, 0.3f, W / 2 + 0.2f, 3.2f, 1.6f, C(0xb8a07c), 0.7f); if (burnt) Blot(Mark.Soot, 0, 0, L + 0.8f, W + 1.2f, C(0x1a1614), 0.55f); Under(0, 0, L, W, 0.85f);
-                Solid(0, 0.42f, 0, L, 0.78f, W, 0, true); Solid(cm, 0.8f + high / 2, 0, cl * 0.92f, high, W * 0.88f, 0, true);
-            }
         }
     }
 }

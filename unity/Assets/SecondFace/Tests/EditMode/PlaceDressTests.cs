@@ -685,10 +685,10 @@ namespace SecondFace.Tests
             Assert.That(made.V.Average(q => q.X), Is.EqualTo(10f).Within(0.01f)); Assert.That(made.V.Average(q => q.Z), Is.EqualTo(19f).Within(0.01f), "+x turns to −z");
             Assert.That(made.V.Max(q => q.Y), Is.EqualTo(1.8f).Within(0.01f)); Assert.That(made.V.All(q => q.Ny > 0.99f), Is.True);
             Assert.That(made.V.Select(q => (int)q.Slice).Distinct(), Is.EquivalentTo(new[] { (int)DressKit.Skin.Planks, (int)DressKit.Skin.Tin }));
-            foreach (var remade in new[] { "tent", "cot", "blanket" })
+            foreach (var remade in new[] { "tent", "cot", "blanket", "car_wreck" })
             {
                 var one = new DressKit.Made(); DressKit.Stand(new DressKit.Model { Name = remade, Slots = m.Slots, V = m.V, I = m.I }, 0, 0, 0, 0, 1, 1, 1, 0, one);
-                Assert.That(one.Triangles, Is.InRange(100, 1500), remade);
+                Assert.That(one.Triangles, Is.InRange(100, remade == "car_wreck" ? 2600 : 1500), remade);
             }
         }
     }

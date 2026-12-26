@@ -447,11 +447,12 @@ namespace SecondFace.Core.World
                 Under(0, 0, l, row * r * 2.2f); Solid(0, r * 2, 0, l * 0.92f, r * 4, row * r * 1.7f, 0, r * 4 > 0.3f);
             }
 
-            private void Tyre(float x, float y, float z, Turn turn)
+            /// <summary>A tyre lying on its side; one <paramref name="on"/> a wheel is only what is seen of it, its outer side up.</summary>
+            private void Tyre(float x, float y, float z, Turn turn, bool on = false)
             {
                 Push(x, y, z, turn);
                 var tint = Shade(C(0x34322f), R(0.85f, 1.2f)); const int N = 11;
-                var ring = new[] { (0.2f, -0.08f), (0.31f, -0.1f), (0.335f, 0f), (0.31f, 0.1f), (0.2f, 0.08f), (0.19f, -0.08f) };
+                var ring = on ? new[] { (0.31f, -0.1f), (0.335f, 0f), (0.31f, 0.1f), (0.2f, 0.08f) } : new[] { (0.2f, -0.08f), (0.31f, -0.1f), (0.335f, 0f), (0.31f, 0.1f), (0.2f, 0.08f), (0.19f, -0.08f) };
                 var prev = -1;
                 for (var k = 0; k < ring.Length; k++)
                 {
