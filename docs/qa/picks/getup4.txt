@@ -19,8 +19,9 @@ THE TRIAL: that form on all 79 against A, by get-up pick 3's rules 1 to 7 as the
 THE CAUSE TRIED ON OTHER PEOPLE (get-up pick 2's part 4, run 51996505044, read 2026-12-26 20:12Z; the trace of four people, 96 falls over the three arms): the upper arm jumps by more than 20 degrees in a frame in 37 falls, and in every
  one of them the arm had gone more than 4 cm into the trunk; in the 21 falls where it had not, it never jumps. Parts 1 and 4 of pick 2 together (39 people, 312 falls an arm): C1 fails in 26 falls in A, 84 in S, 91 in SM.
 
-THE RECORD'S FIRST RUN IS HALF A RECORD (52011049341, part 2: ten people, 80 falls an arm; read 2026-12-26 22:10Z). VW and VWM never ran: the object that holds the bones over the ground was made for form 1 alone, so form 2 threw at its first
+THE RECORD'S FIRST RUN IS HALF A RECORD (52011049341, part 2: ten people, 80 falls an arm; read 2026-12-26 22:08Z). VW and VWM never ran: the object that holds the bones over the ground was made for form 1 alone, so form 2 threw at its first
  frame and nobody got up. Their gate rows say "0 past their limits" because there was nothing to measure. Mended (Ragdoll.GetUp), the test now fails when somebody does not get up, and UW, VW and VWM are run again together; A and U stand.
  A   joints under 1 cm over the ground while the lying pose goes over: 64 falls of 80, 65 cm at the worst; the fastest joint's middle 19.0 m/s, 98th 46.4, over 10 m/s in 54; the trunk under 3 cm in 40
  U   14 falls, 0.9 cm under at the worst; 16.6 and 51.6 m/s, 46; the trunk in 4
- UW  13 falls, 0.6 cm; 6.2 and 19.3 m/s, 18; the trunk in 2. C1 and the rest: 27 rows past their limits, against A's 6 and U's 19
+ UW  13 falls, 0.6 cm; 6.2 and 19.3 m/s, 18; the trunk in 2
+ C1 (one reading a fall): fails in 6 falls of 80 in A, 19 in U, 27 in UW. The way kept (W) halves the jumps and does not take the arm out of the trunk; that is what V is for.
