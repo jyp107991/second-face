@@ -1540,17 +1540,22 @@ namespace SecondFace.Game.Play
             }
             _responding++; if (comes) _called++;
             try { yield return Responding(who, verb, mine, comes); }
-            finally { _responding--; if (comes) _called--; if (mine == _errand) Between(null); }
+            finally { _responding--; if (comes) _called--; if (mine == _betweenFor) Between(null); }
             if (townsperson != null) townsperson.Held = false;
             if (era == _era) Settle();
         }
 
         /// <summary>The ground between the walker and who they talk with is theirs: the place's people go round it, not through (V62).
-        /// Narrow enough to touch neither; nothing is cut out of the walkable ground. (null: it is anyone's again.)</summary>
-        private void Between(Transform other)
+        /// Narrow enough to touch neither; nothing is cut out of the walkable ground. And who is spoken with holds their ground: two of the
+        /// same rank share the way round one another, and one who stands gives none, so a passer-by went 8 cm past their middle
+        /// (2026-12-26). (null: it is anyone's again; <paramref name="errand"/>: whose, which gives it back.)</summary>
+        private void Between(Transform other, int errand = 0)
         {
             if (_between != null) { Destroy(_between); _between = null; }
+            if (_stands != null) _stands.avoidancePriority = _stoodAt;
+            _stands = null; _betweenFor = errand;
             if (other == null || Walker == null) return;
+            if (other.TryGetComponent(out _stands)) { _stoodAt = _stands.avoidancePriority; _stands.avoidancePriority = Mathf.Min(_stoodAt, StandsFirm); }
             var way = other.position - Walker.transform.position; way.y = 0f;
             if (way.magnitude < 1.1f || way.magnitude > 2.6f) return;
             _between = new GameObject("between them");
@@ -1561,6 +1566,10 @@ namespace SecondFace.Game.Play
             o.carving = false;
         }
         private GameObject _between;
+        private int _betweenFor, _stoodAt;
+        private UnityEngine.AI.NavMeshAgent _stands;
+        /// <summary>The rank in the way (0 the first, the player's 50, the town's 60) of somebody in the middle of a talk.</summary>
+        private const int StandsFirm = 20;
 
         private IEnumerator Responding(Interactable who, string verb, int mine, bool comes) => RespondingBody(who, verb, mine, comes);
 
@@ -1644,7 +1653,7 @@ namespace SecondFace.Game.Play
                 if (!comes && mine != _errand) yield break;
             }
             if (person == null || era != _era) yield break;
-            if (verb == "talk" || verb == "trade") Between(person);
+            if (verb == "talk" || verb == "trade") Between(person, mine);
             if (gaze != null) gaze.Target = walkerHead;
             if (walkerGaze != null) walkerGaze.Target = head;
             if (ambient != null) ambient.Gesture(verb == "talk" ? "talk" : "wave");   // not ?. on a component

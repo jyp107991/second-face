@@ -85,6 +85,17 @@ namespace SecondFace.Tests
             yield return null;
         }
 
+        /// <summary>The town a test before left standing gone, scene and all: a page's test drew it behind its page, a frame in fifteen seconds
+        /// where one takes a tenth (2026-12-26).</summary>
+        internal static IEnumerator Nothing()
+        {
+            var town = SceneManager.GetSceneByName("Boot");
+            if (!town.isLoaded) yield break;
+            yield return Clear();
+            SceneManager.SetActiveScene(SceneManager.CreateScene("after the town " + Time.frameCount));
+            yield return SceneManager.UnloadSceneAsync(town);
+        }
+
         /// <summary>The saves of a test's app, apart from the device's (emptied first).</summary>
         public static string SavesDir => Path.Combine(Application.temporaryCachePath, "boot-saves-test");
 
