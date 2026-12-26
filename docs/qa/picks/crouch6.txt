@@ -15,3 +15,10 @@ Rules, R against A, over all 79:
  4. The pictures: judged and held in pick 4 (the same rule; its arms and hands are drawn in a held frame as they are in play).
 All hold: R is batch 3's. Any fails: R is out for good, and batch 3 waits for another mend of that arm.
 To lose no hours, the batch's whole-cast verdict is run with R in it at the same time. If R falls here, that verdict is void.
+
+Read 2026-12-26 18:10Z, all four parts, 79 people (runs 51978255599, 51978456347, 51978662305, 51978859037):
+ 1. FAILS: one woman's cell (0.63 cm, limit 0.5) fails in both arms. Her values are the same to the last digit in both arms of the trial, so R, which only chooses
+    among ways that are not clear, never comes into it (her gun arm is clear by its own reckoning in all 210 frames; the other arm was not written down). The other woman passes in both on batch 3's bodies (R 0.14 cm, A 0.39).
+ 2. FAILS: closes nothing, opens nothing.  3. holds (hops 0.148 % both).
+R is out for good, and out of batch 3 and batch 4. The whole-cast run 51983730816 on wip/batch3 11d8389e, which has R in it, is void as a verdict and is read as a rehearsal only.
+What is left is another fault, read next (crouch pick 7): which arm it is, and what the arm's rule reads where the drawn sleeve is 0.6 cm in the body.

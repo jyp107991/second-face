@@ -50,6 +50,7 @@ FA_CAP = [(0.0, 0.062), (0.3, 0.068), (1.0, 0.040)]           # forearm r 5.8 cm
 # drawn in to the side's own smooth line plus a thin layer, as real kit is worn clear of the flanks (pouches front and back)
 FLANK_LAYER = 0.010     # what may stand on the flank's own line (a belt flat on the side), m
 FLANK_KEEP = 0.25       # the share of the gear's excess kept (its shape, folds and texture, only flatter)
+FLANK_MOST = 0.020      # m: gear that still stands this far over the line once drawn in is drawn in again, by the same rule (2026-12-26, docs/qa/picks/cloth3.txt)
 FLANK_BAND = (-0.12, 0.12)  # the band, m, about the hanging elbow's height (the forearm's top to the elbow's)
 FLANK_FADE = 0.04
 FADE = {'ua': (0.12, 0.25), 'fa_end': (0.85, 0.97)}           # left alone: the shoulder's cap, the cuff over the hand
@@ -293,6 +294,12 @@ def main(dump_dir, out_dir, ids):
         if id_ in BASES:
             Df, flank = flanks(body, bones, D)
             D = D + Df
+            for _ in range(4):
+                Df, left = flanks(body, bones, D)
+                Df[:, 0] *= np.array([left.get('-x', {}).get('gear_cm_max', 0) >= FLANK_MOST * 100, left.get('+x', {}).get('gear_cm_max', 0) >= FLANK_MOST * 100])[(body['P'][:, 0] > bones['Bip01 Pelvis'][0]).astype(int)]
+                if not Df.any(): break
+                D = D + Df
+            flank = {k: {**v, 'left_cm_max': flanks(body, bones, D)[1].get(k, {}).get('gear_cm_max')} for k, v in flank.items()}
         tmp = os.path.join(out_dir, '_audit'); os.makedirs(tmp, exist_ok=True)
         audit_npz(meshes, bones, None, os.path.join(tmp, id_ + '_before.npz'))
         audit_npz(meshes, bones, D, os.path.join(tmp, id_ + '_after.npz'))

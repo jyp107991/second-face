@@ -335,7 +335,8 @@ namespace SecondFace.Game.People
             /// the body's drawn surface (BodySkin's depth: the torso's and thighs' own triangles, RBS6, the gate's).
             /// <paramref name="withHand"/> false at the hold's full weight: ReachArm then puts the hand on its target whatever the
             /// plane, so no plane moves it (its depth is the target's, a hold's). Crouched, a point on a thigh's top (its normal up
-            /// past 0.5) may sit at the surface (the triceps on the knee).</summary>
+            /// past 0.5) keeps the skin's and the movement's margin, taking aim too: let sit at the surface (until 2026-12-26, the triceps
+            /// on the knee) the forearm was called clear and drawn up to 1.2 cm in the thigh (docs/qa/picks/crouch7.txt).</summary>
             private float Deep(BodySkin.Part first, bool crouched, bool withHand)
             {
                 int from = Sk.Begin(first), to = withHand ? Sk.End(first + 2) : Sk.Begin(first + 2), fore = Sk.Begin(first + 1);
@@ -346,7 +347,7 @@ namespace SecondFace.Game.People
                     if (i < fore && (Sk.Flags[i] & BodySkin.ArmLowFlag) == 0) continue;
                     if (!Sk.Got(i, out var d, out var n)) continue;
                     var limit = -HeldAir;
-                    if (crouched && n.y > 0.5f) { var bp = Sk.PartOf(Sk.Near); if (bp == BodySkin.Part.ThighL || bp == BodySkin.Part.ThighR) limit = 0f; }
+                    if (crouched && n.y > 0.5f) { var bp = Sk.PartOf(Sk.Near); if (bp == BodySkin.Part.ThighL || bp == BodySkin.Part.ThighR) limit = -(S.SkinMargin + S.MoveMargin); }
                     if (d - limit > worst) worst = d - limit;
                 }
                 return worst == float.MinValue ? -1f : worst;
