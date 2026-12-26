@@ -13,3 +13,8 @@ Rules:
  1. The line is way pick 1's: W's mean is no more than a tenth over A's, the two launches together. Nothing else is left out, whatever a turn reads.
  2. Way pick 1's rules 3 and 4 over all eight parts of the gate, by their own lines (its rules 1, 2 and 5 held).
 Both hold: W goes into batch 4. One fails: W is out for good in this shape, and V75 stays named. There is no third reading.
+
+RULE 1 READ (runs 52009817272, begun with A, and 52010015303, begun with W; 240 turns each; 2026-12-26 21:32Z): A 1.606 ms a person a frame over 4,322 person-frames, W 1.481 over 4,306: 7.8 in 100 less. RULE 1 HOLDS.
+(By launch: 1.615 and 1.495; 1.597 and 1.466.) The dear turn is the sixth in both launches, 8.17 ms and 8.14, and falls to whichever arm is on: it is of that moment of the fight, not of W. It is not a person's set-up either,
+as was thought likely above: those frames were left out here and it is still there.
+Left: rule 2 (way pick 1's rules 3 and 4 over the gate's eight parts; 40 people read, both hold so far).
