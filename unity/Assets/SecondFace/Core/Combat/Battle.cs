@@ -614,13 +614,14 @@ namespace SecondFace.Core.Combat
 
         /// <summary>The unit turned to a place for an action (ruled 2026-12-03, the determinism fix): its <see cref="BattleUnit.Facing"/>
         /// from the logical places alone; for an aim, the heading less the blade of the aim its weapon holds (<see cref="AimBlades"/>: the
-        /// gun, not the chest, points at the place). Unchanged when the place is its own. Returns the facing (the action records it).</summary>
+        /// gun, not the chest, points at the place) or, with no gun, less where its coming blow lands (<see cref="BlowTurns"/>). Unchanged when the place is its own. Returns the facing (the action records it).</summary>
         public double Face(BattleUnit u, double x, double z, bool aims = false)
         {
             if (u == null) return double.NaN;
             if (Tactics.Dist(u.PX, u.PZ, x, z) < 1e-6) return u.Facing;
             var h = Heading(u.PX, u.PZ, x, z);
-            if (aims) h = Wrap(h - AimBlades.Of(AimState(u), u.Female));
+            // (a gun by the blade of its aim; a blow by where the coming one's clip lands: V50)
+            if (aims) h = Wrap(h - (AimState(u) is string aim ? AimBlades.Of(aim, u.Female) : BlowTurns.Of(CombatMotion.Strike(ArmsOf(u), u.Female, u.Blows), u.Female)));
             return u.Facing = h;
         }
 
