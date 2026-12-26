@@ -50,4 +50,9 @@
 12 shot again
 2 tap 560 300
 10 shot walk
+8 shot walked
+# the measuring tour round the whole country (begun by F4 as -tour-everywhere allows, over by itself), and back to the walk
+2 tour 70
+8 shot toured
+2 tap 400 640
 20 shot end

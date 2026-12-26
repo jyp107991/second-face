@@ -15,11 +15,11 @@ jobs:
         include:
           # Vulkan inside the phone. SwiftShader cannot read our ASTC pictures and the emulator then unpacks each by a compute shader on
           # the processor: the app stood on its splash (12-23). By Mesa's lavapipe it gets through, in some three minutes.
-          - { name: vk36lvp, android: 36, gpu: lavapipe, emu: '-feature Vulkan,GLESDynamicVersion', args: '-force-vulkan', layer: 1, slow: 4 }
+          - { name: vk36lvp, android: 36, gpu: lavapipe, emu: '-feature Vulkan,GLESDynamicVersion', args: '-force-vulkan -tour-everywhere', layer: 1, slow: 4 }
           # OpenGL, the older phones' way.
-          - { name: gl31, android: 35, gpu: swangle_indirect, emu: '-feature GLESDynamicVersion', args: '', slow: 1 }
+          - { name: gl31, android: 35, gpu: swangle_indirect, emu: '-feature GLESDynamicVersion', args: '-tour-everywhere', slow: 1 }
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 180
     permissions:
       contents: read
       actions: read

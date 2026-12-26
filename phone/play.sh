@@ -62,6 +62,12 @@ while read -r wait what a b c d ms; do
     open) adb shell monkey -p "$P" -c android.intent.category.LAUNCHER 1 > /dev/null;;
     text) adb shell input text "$a";;
     shot) shot "${a:-look}"; mem;;
+    # the measuring tour gone round the whole country (asked for by the argument -tour-everywhere): waited for, at most <a> minutes, a look every two
+    tour) for i in $(seq 20); do adb shell input keyevent 134; sleep 10; grep -q "MeasureTour: begun" out/logcat.txt && break; done
+      for i in $(seq $((a*6))); do
+        sleep 10; grep -q "MeasureTour: went round" out/logcat.txt && { echo "went round the country after $((SECONDS-T0)) s"; break; }; alive || break
+        [ $((i % 12)) = 0 ] && { shot tour; mem; }
+      done; grep -q "MeasureTour: went round" out/logcat.txt || { echo "the tour did not come to its end in $a minutes"; LATE=1; };;
   esac
 done < <([ -n "$LATE" ] || cat phone/taps.txt)
 shot end; mem
