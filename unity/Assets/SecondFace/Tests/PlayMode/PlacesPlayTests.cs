@@ -427,7 +427,7 @@ namespace SecondFace.Tests
         /// <summary>The camera's frame as the screen shows it. Drawn into a target with room above white, as the game's own frame has: into one of
         /// 8 bits, where nothing is graded after, every light laid over the ground stopped at its double, channel by channel, and a warm lamp was a
         /// grey disc in a yellow ring in a red one (the night pictures to 2026-12-22).</summary>
-        private static Color[] PixelsOf(Camera cam, int across, int high)
+        internal static Color[] PixelsOf(Camera cam, int across, int high)
         {
             cam.transform.rotation = cam.transform.rotation.normalized;
             var rt = RenderTexture.GetTemporary(across, high, 24, RenderTextureFormat.ARGBHalf, RenderTextureReadWrite.Linear);
