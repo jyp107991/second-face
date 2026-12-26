@@ -28,3 +28,8 @@ Up: in all three arms alike she shoots up and hangs half-way. The frames of run 
 trunk leans forward, then up to 87 to 94. That is not one movement. Neither form touches it and A has it too, but the rule is about what is seen, and what is seen is wrong. (Pick 11's pictures show the same and were passed; corrected there.)
 The cause is the take, rise_f_built (CMU 114_05): it begins with the hips 62 cm up and 40 cm behind the feet, a woman getting up as from a seat; the crouch she holds has them at 34 cm and 14 cm behind.
 By the last lines of the rules both are out in this form, whatever their numbers. Those are read when they come, for the record and as the comparison for feet pick 15, which tries both forms with a way up from the crouch she holds.
+
+THE NUMBERS, FOR THE RECORD (runs 52008518560, 52008720915, 52008922163; all 25 women, 12,007 cells; read 2026-12-26 22:01Z). Neither form goes in: rule 5 has failed for both.
+ SR:  closes 46, opens 19. Rule 2 fails (40 of 63), rule 3 fails (15 women open F4 in crouch:rifle). Out by the numbers too.
+ ESR: closes 112 (F4 106, C1 3, Kb 3), opens 3, all C1 with a pistol (Female_Adult_15 going down 0.48 to 2.88 cm, rel_FA06k 0.72 and Medical_Female_02 0.84 coming up). Rule 1 holds, 43 of 46 in cover_up; rule 2, 63 of 63;
+      rule 3, none of 109 against; rule 4, 3 of 5. So what is wrong with ESR is the way up's take and nothing else, and that is what feet pick 15 changes.
