@@ -19,3 +19,6 @@ Rules, K2 against A:
  3. No other measure opens more than 5 cells in all.
  4. Two women seen going down (every 0.1 s, the game's camera, before and after): no foot jumps, neither knee folds inward, the legs are a person's as the feet are set down.
 All hold: K2 goes into batch 4 in K's place. Any fails: K comes out of batch 4, and the crouch's cells stay as they are, named, for a better take.
+
+PICTURES, corrected 2026-12-26 16:00Z: this trial's pictures were taken with the game's time stopped. In a frame in which no time passes the Animator writes the recording's pose and the rules of the
+feet do not run, so they show the recording's feet and hips in every arm, and not what is tried here (found when two arms' pictures of feet pick 7 came out the same to the byte). The first ones (run 51962843663) say nothing for rule 4; they are taken again with the time running (747dab34).
