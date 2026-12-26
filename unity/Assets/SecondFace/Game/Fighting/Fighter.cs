@@ -2649,7 +2649,7 @@ namespace SecondFace.Game.Fighting
             if (PickDuckNow && _duckedFor != next.fullPathHash)
             {
                 _duckedFor = next.fullPathHash;
-                if (Names.TryGetValue(_a.GetCurrentAnimatorStateInfo(_full).shortNameHash, out var from) && (s.Gate == "crouch") != (CombatMotion.State(from)?.Gate == "crouch"))
+                if (Names.TryGetValue(_a.GetCurrentAnimatorStateInfo(_full).shortNameHash, out var came) && (s.Gate == "crouch") != (CombatMotion.State(came)?.Gate == "crouch"))
                 {
                     if (_fl.Pinned && !_fl.Keep) { _fl.Keep = true; _fl.HaveHead = false; }
                     if (_fr.Pinned && !_fr.Keep) { _fr.Keep = true; _fr.HaveHead = false; }
