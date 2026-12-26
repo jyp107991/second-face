@@ -79,6 +79,8 @@ rec sw; python3 -I -B tools/unity/motion/stance_sidecar.py --root "$PWD" --captu
 say "sw: $(tail -1 "$OUT/stance/make.txt" | cut -c1-200); stance_sidecar.py --check exit $? (reported)"
 ul si run SecondFace.EditorTools.StanceWidthBuild.Reimport
 ul r run SecondFace.EditorTools.CombatAnimatorBuild.Rebuild
+# (every body's layers, skin points and soles, recorded: the garments' cut changed for everybody, not for the women with a slim alone)
+ul s run SecondFace.EditorTools.DerivedAssets.BuildSkins
 ul b run SecondFace.EditorTools.CombatAnimatorBuild.RefreshFacts
 ul k run SecondFace.EditorTools.DerivedAssets.Check
 ul t1 test playmode SecondFace.Tests.RootMotionTableTests.WriteTheRootMotionStepTable
