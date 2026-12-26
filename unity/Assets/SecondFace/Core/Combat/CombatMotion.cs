@@ -103,6 +103,10 @@ namespace SecondFace.Core.Combat
         public float Speed = 1f;
         /// <summary>Where it is entered (normalized time; a raise played from its second half).</summary>
         public float From;
+        /// <summary>The women's own <see cref="From"/> (0: the same; no state that has one plays a clip with a <see cref="MotionClip.Resolve"/> key).</summary>
+        public float FromF;
+        /// <summary>Where it is entered on a body of that sex.</summary>
+        public float FromFor(bool female) => female && FromF > 0f ? FromF : From;
         /// <summary>Where the fight leaves it, crossfading on (normalized; 1: its end). A long cover transition is cut at its
         /// first full stride.</summary>
         public float Cut = 1f;
@@ -208,7 +212,7 @@ namespace SecondFace.Core.Combat
             // v4.9: a man's hands up where his slip leaves him (built on ACCAD Male2_E19_DodgeLeft's own end stance)
             C("surrender_enter_slip_m_built", set: "m"), C("surrender_hold_slip_m_built", set: "m"),
             // combat set v4.4 (staging combat/v4_6, as v4.4 made it): up from each crouched hold on the hold's feet, her duck on her guard's take
-            C("rise_m_built", y: RootY.Keep, set: "m"), C("rise_f_built", y: RootY.Keep, set: "f"), C("rise_long_m_built", y: RootY.Keep, set: "m"),
+            C("rise_m_built", y: RootY.Keep, set: "m"), C("rise_f_built", y: RootY.Keep, set: "f"), C("rise_f2_built", y: RootY.Keep, set: "f"), C("rise_long_m_built", y: RootY.Keep, set: "m"),
             C("rise_pistol_m_built", y: RootY.Keep, set: "m"), C("rise_blade_m_built", y: RootY.Keep, set: "m"),   // (each lands its steps on its own weapon's stance)
             C("rise_long_f_built", y: RootY.Keep, set: "f"), C("duck_f_built", y: RootY.Keep, set: "f"),
             // combat set v4.5 (staging combat/v4_6, as v4.5 made it): the throws from a still stance to a still stance, resolved at the release
@@ -309,9 +313,9 @@ namespace SecondFace.Core.Combat
             var l = new List<MotionState>();
             MotionState S(string name, string clip, string clipF = null, bool loop = false, string then = ToIdle, float speed = 1f,
                           float from = 0f, float cut = 1f, float fade = 0.2f, HandsIk hands = HandsIk.Clip, string gate = null, string layer = FullLayer, string only = null,
-                          bool inPlace = false, float backF = 0f)
+                          bool inPlace = false, float backF = 0f, float fromF = 0f)
             {
-                var s = new MotionState { Name = name, Clip = clip, ClipF = clipF, Loop = loop, Then = loop ? null : then, Speed = speed, From = from, Cut = cut, Fade = fade, Hands = hands, Gate = gate, Layer = layer, Only = only, InPlace = inPlace, BackF = backF };
+                var s = new MotionState { Name = name, Clip = clip, ClipF = clipF, Loop = loop, Then = loop ? null : then, Speed = speed, From = from, Cut = cut, Fade = fade, Hands = hands, Gate = gate, Layer = layer, Only = only, InPlace = inPlace, BackF = backF, FromF = fromF };
                 l.Add(s);
                 return s;
             }
@@ -365,15 +369,19 @@ namespace SecondFace.Core.Combat
             // ACCAD's unarmed crouches, and with the clip's hands the off hand let go of a long gun for the whole crouch
             // (2.4 s, a woman's 3.3 s), the gun hanging from one straight arm, the hold ramping back in once crouched (the
             // crouched elbows CombatMotionPlayTests measured at 15-43° and 2-6°, 2026-11-17)
-            S("cover_down", "crouch_down_accad", "crouch_down_f_accad", then: ToCover, cut: 0.92f, fade: 0.15f, hands: HandsIk.Hold, gate: "crouch");
+            // (S, feet pick 11, 2026-12-26: docs/qa/picks/feet11.txt) the woman of ACCAD Female1 A07 stands up straight and turns on the balls of both feet for 0.67 s before she goes down: her
+            // take is entered where she begins to go down (key 20 of 107)
+            S("cover_down", "crouch_down_accad", "crouch_down_f_accad", then: ToCover, cut: 0.92f, fade: 0.15f, hands: HandsIk.Hold, gate: "crouch", fromF: 20f / 107f);
             S("cover_hold", "crouch_hold_built", "crouch_hold_f_built", loop: true, fade: 0.3f, gate: "crouch");
             S("cover_hold_long", "crouch_rifle_built", "crouch_rifle_f_built", loop: true, fade: 0.3f, hands: HandsIk.Hold, gate: "crouch");
             S("cover_leave", "cover_leave_m_built", "cover_leave_f_built", then: ToIdle, cut: 0.3f, fade: 0.15f, gate: "crouch");
             // up from a crouched hold (combat set v4.4): the hold's own actor's rise on its feet, then the standing state
-            S("cover_rise", "rise_m_built", "rise_f_built", then: ToIdle, cut: 0.97f, fade: 0.15f, gate: "crouch");
-            S("cover_rise_pistol", "rise_pistol_m_built", "rise_f_built", then: ToIdle, cut: 0.97f, fade: 0.15f, gate: "crouch");
-            S("cover_rise_blade", "rise_blade_m_built", "rise_f_built", then: ToIdle, cut: 0.97f, fade: 0.15f, gate: "crouch");
-            S("cover_rise_long", "rise_long_m_built", "rise_long_f_built", then: ToIdle, cut: 0.97f, fade: 0.15f, hands: HandsIk.Hold, gate: "crouch");
+            // (U, feet pick 15, 2026-12-26: docs/qa/picks/feet15.txt) a woman comes up from the crouch she holds: her own way down backwards (tools/unity/motion/way_up.py). rise_f_built begins as
+            // from a seat, hips 62 cm up: she shot up to it, hung there for a second and only then rose
+            S("cover_rise", "rise_m_built", "rise_f2_built", then: ToIdle, cut: 0.97f, fade: 0.15f, gate: "crouch");
+            S("cover_rise_pistol", "rise_pistol_m_built", "rise_f2_built", then: ToIdle, cut: 0.97f, fade: 0.15f, gate: "crouch");
+            S("cover_rise_blade", "rise_blade_m_built", "rise_f2_built", then: ToIdle, cut: 0.97f, fade: 0.15f, gate: "crouch");
+            S("cover_rise_long", "rise_long_m_built", "rise_f2_built", then: ToIdle, cut: 0.97f, fade: 0.15f, hands: HandsIk.Hold, gate: "crouch");
             // heavy hits (with the procedural directional hit on every hit): shoved from behind; from the front a woman's
             // captured stagger, a man's hand-keyed stopgaps (no man's stagger is captured)
             S("hit_shove", "stagger_fwd_cmu", cut: 0.33f, fade: 0.08f, gate: "hit");

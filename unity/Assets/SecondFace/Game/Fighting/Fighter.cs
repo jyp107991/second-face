@@ -289,7 +289,7 @@ namespace SecondFace.Game.Fighting
         /// (or than the stance it goes to is wide, where that is narrower), at most <see cref="WideMost"/> outside its own place there; it stays so much wider until it next steps.</summary>
         public static bool PickWide;
         public const float WideLeast = 0.235f, WideMost = 0.08f;
-        private int _carriedFor;
+        private int _carriedFor, _duckedFor;
         private Vector3 _drawnAnkL, _drawnAnkR, _drawnBallL, _drawnBallR;   // (the ball: Hold)
         private int _drawnAt = -1;
 
@@ -584,19 +584,19 @@ namespace SecondFace.Game.Fighting
         {
             if (!Ready || s == null || !Standstill.On(_a)) return false;
             var layer = s.Layer == CombatMotion.ArmsLayer ? _armsLayer : _full;
-            var f = Mathf.Max(0f, fade ?? HitFade(s, from ?? s.From));
+            var f = Mathf.Max(0f, fade ?? HitFade(s, from ?? s.FromFor(Female)));
             _a.SetInteger(ArmsId, (int)Held.Arms);
             _a.SetBool(CrouchId, Crouched);
             if (!restart && Is(state) && s.Loop) { Bring(layer, f); return true; }
             var length = Set != null ? Set.Length(state, Female) : 1f;
             var same = layer == _full && SameState(s);
-            _a.CrossFadeInFixedTime(s.AnimName(Female), f, layer, (from ?? s.From) * length);
+            _a.CrossFadeInFixedTime(s.AnimName(Female), f, layer, (from ?? s.FromFor(Female)) * length);
             Bring(layer, f);
             if (layer == _full)
             {
                 Current = state; _askedFull = late ? Time.frameCount + 1 : Time.frameCount; _plays++;
                 // (S1, the restart fix) a play of the state the layer is in or crossfading into is a new instance: its time is read from it alone
-                if (same) { _restartPlay = _plays; _restartT0 = from ?? s.From; _restartJudged = false; } else _restartPlay = -1;
+                if (same) { _restartPlay = _plays; _restartT0 = from ?? s.FromFor(Female); _restartJudged = false; } else _restartPlay = -1;
                 _rootAsked = RootRow(s, state, out _rootCut) ? _plays : -1; _rootState = state; _rootAskedAt = Now;
                 Ordered = ordered;
             }
@@ -702,7 +702,7 @@ namespace SecondFace.Game.Fighting
             // (Q2) a get-up off the ragdoll plays at once: the fall has taken the body from any play; nothing deferred outlives it
             DropDeferred("PlayNow " + state);
             EndHold("a get-up");   // (S1)
-            _a.Play(s.AnimName(Female), _full, s.From);
+            _a.Play(s.AnimName(Female), _full, s.FromFor(Female));
             _fullW = _fullWant = _standW = 1f; _standSlow = false; _armsW = _armsWant = 0f;
             _a.SetLayerWeight(_full, 1f); _a.SetLayerWeight(_armsLayer, 0f);
             Current = state; _plays++;
@@ -1843,6 +1843,14 @@ namespace SecondFace.Game.Fighting
             var rollL = false; var rollR = false;
             if (_fl.Pinned && !_fl.Stepping) { var r = rotL; Roll(_upL, _loL, _footL, _heelL, _ballL, ref wantL, ref r); rollL = Quaternion.Angle(r, rotL) > 1e-3f; rotL = Quaternion.Slerp(rotL, r, wl); }
             if (_fr.Pinned && !_fr.Stepping) { var r = rotR; Roll(_upR, _loR, _footR, _heelR, _ballR, ref wantR, ref r); rollR = Quaternion.Angle(r, rotR) > 1e-3f; rotR = Quaternion.Slerp(rotR, r, wr); }
+            // (R, feet picks 8 and 11, 2026-12-26) her hips as high as her knees need to fold no further than a person's: her way down is entered as she goes down, her feet still where the stance
+            // before had them; a foot the take itself lifts asks for nothing. Up at once, back down at 10 cm/s
+            if (Female)
+            {
+                var ask = Mathf.Max(liftL ? 0f : KneeRoom(_upL, _loL, _footL, wantL), liftR ? 0f : KneeRoom(_upR, _loR, _footR, wantR));
+                _room = Mathf.Max(ask, drawn ? _room - 0.1f * dt : 0f);
+                _hips.position += Vector3.up * (_room * w);
+            }
             TwoBone.Solve(_upL, _loL, _footL, wantL, wl, _loL.position + Front * 0.3f);
             TwoBone.Solve(_upR, _loR, _footR, wantR, wr, _loR.position + Front * 0.3f);
             _footL.rotation = rotL; _footR.rotation = rotR;
@@ -2551,6 +2559,18 @@ namespace SecondFace.Game.Fighting
         /// <summary>(K1 a) A foot's ball from its ankle, flat, as the clip has the foot now.</summary>
         private static Vector3 BallOff(Transform foot, Vector3 ball) => Flat(foot.TransformPoint(ball) - foot.position);
 
+        /// <summary>The furthest a knee folds (degrees from straight): a person's calf meets the thigh there.</summary>
+        private const float FoldMost = 147f;
+        private float _room;
+        /// <summary>How much higher the hips stand so that the leg set to <paramref name="want"/> folds no further than <see cref="FoldMost"/> (m).</summary>
+        private static float KneeRoom(Transform hip, Transform knee, Transform foot, Vector3 want)
+        {
+            float a = Vector3.Distance(hip.position, knee.position), b = Vector3.Distance(knee.position, foot.position);
+            var least = a * a + b * b + 2f * a * b * Mathf.Cos(FoldMost * Mathf.Deg2Rad);
+            var to = hip.position - want; var flat = to.x * to.x + to.z * to.z;
+            return flat >= least ? 0f : Mathf.Clamp(Mathf.Sqrt(least - flat) - to.y, 0f, 0.05f);
+        }
+
         /// <summary>(K1 b (2), ruled 2026-12-04) Once both feet are held in the full layer's crossfade into a state that pins, each pinned foot is
         /// carried over the crossfade to where the incoming clip has it when the crossfade ends (its own plant, baked beside its turn on
         /// this skeleton: <see cref="CombatSet.PlantOf"/>, at the incoming state's normalized time then). (N1 a, ruled 2026-12-04) A foot
@@ -2565,13 +2585,24 @@ namespace SecondFace.Game.Fighting
         /// reach (with both so left, the one left further out of it); with neither, the farther as before.</summary>
         private void Carries(float k)
         {
-            if (_full < 0 || !_a.IsInTransition(_full)) { _carriedFor = 0; return; }
+            if (_full < 0 || !_a.IsInTransition(_full)) { _carriedFor = 0; _duckedFor = 0; return; }
             if (Passing) return;   // (W) (asked again next frame, of the state the play goes to)
             var next = _a.GetNextAnimatorStateInfo(_full);
             if (next.fullPathHash == _carriedFor) return;
             if (!Names.TryGetValue(next.shortNameHash, out var name)) { _carriedFor = next.fullPathHash; return; }
             var s = CombatMotion.State(name);
             if (s == null || !Pins(s.Gate) || Set == null || _skel == null) { _carriedFor = next.fullPathHash; return; }
+            // (E, feet pick 15, 2026-12-26: docs/qa/picks/feet15.txt) a woman's feet into a crouch and out of one: the foot she stands on keeps its heading from the crossfade's first frame, whatever the
+            // other does then, and a foot already stepping turns in the air with that step
+            if (Female && _duckedFor != next.fullPathHash)
+            {
+                _duckedFor = next.fullPathHash;
+                if (Names.TryGetValue(_a.GetCurrentAnimatorStateInfo(_full).shortNameHash, out var came) && (s.Gate == "crouch") != (CombatMotion.State(came)?.Gate == "crouch"))
+                {
+                    if (_fl.Pinned && !_fl.Keep) { _fl.Keep = true; _fl.HaveHead = false; }
+                    if (_fr.Pinned && !_fr.Keep) { _fr.Keep = true; _fr.HaveHead = false; }
+                }
+            }
             // (item 1) decided on the first frame both feet are down and held (never both off the ground, K1 b (1)); until then asked again
             var ground = _fl.Pinned && !_fl.Stepping && _fr.Pinned && !_fr.Stepping;
             if (!ground) return;
@@ -2614,7 +2645,7 @@ namespace SecondFace.Game.Fighting
             // the crossfade's blend of two stances and slid its ball (F4: Medical_Female_01's left foot, 42 cm/s), which no foot on the ground does. Only
             // these two, not every held foot of the fight: that costs a new failing F4 in the yield, which this rule does not
             // touch (combat:yield:unarmed, Male_Adult_20, cap_Military_Male_02n and _03n, cap_Police_Male_01n: worst 52.6 cm/s to 88-93, the foot pick)
-            if (leftFirst != takes) { leftFirst = takes; _fl.Keep = _fr.Keep = true; _fl.HaveHead = _fr.HaveHead = false; }
+            if (leftFirst != takes) { leftFirst = takes; if (!Female || !_fl.Keep) _fl.HaveHead = false; if (!Female || !_fr.Keep) _fr.HaveHead = false; _fl.Keep = _fr.Keep = true; }
             // the state the crossfade leaves
             var leaves = Names.TryGetValue(_a.GetCurrentAnimatorStateInfo(_full).shortNameHash, out var gone) ? CombatMotion.State(gone)?.Gate : null;
             // (N, feet pick 9, 2026-12-26: docs/qa/picks/feet9.txt) nor does the foot a throw leaves someone standing on: its heading is 45 degrees and more from the guard's, and the crossfade back
