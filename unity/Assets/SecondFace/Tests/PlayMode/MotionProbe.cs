@@ -36,6 +36,7 @@ namespace SecondFace.Tests
         /// report: the gate's nearest hand and body vertices, and what the game's skin read then).</summary>
         public readonly Dictionary<string, (float, string)> WorstHand = new();
         private float _traceA4L = -1f, _traceA4R = -1f;   // the hands' last sampled gaps (cm), for the trace
+        private Vector3 _traceAcross, _traceFront;   // TEMP (feet pick 5's look): from the right ankle to the left one, and the pelvis's front, for the trace alone
         private float _traceOutL, _traceFwdL, _traceOutR, _traceFwdR;   // the upper arms' lean out and forward (degrees), for the trace
         private string _traceK = ",,,";   // the knees' bend and their turn in (degrees), for the trace
 
@@ -1255,6 +1256,7 @@ namespace SecondFace.Tests
                     var rt = Vector3.Cross(Vector3.up, fwd);
                     // F3w (the owner, 2026-12-21, "Across the hips"): across the pelvis's front smoothed over 3 s, as the calibration reads
                     // it (measures.body_front 'stand'), not the root's; written now and rewritten until its window is whole (FrontStep)
+                    _traceAcross = ankleL - ankleR; _traceFront = _frontX.Count > 1 ? new Vector3((float)(_frontX[^1] - _frontX[^2]), 0f, (float)(_frontZ[^1] - _frontZ[^2])) : Vector3.zero;
                     var f3w = AddAt("F3w", StanceWidth(ankleL - ankleR, Smoothed(_frontX, _frontZ, _frontX.Count - 2, _frontX.Count - 1, FrontFrames(fps))));
                     if (f3w.L != null) _f3wOpen.Add((f3w.L, f3w.I, _frontX.Count - 2, ankleL - ankleR));
                     Add("F3a", Mathf.Abs(Vector3.Dot(ankleL - ankleR, fwd)) * 100f);
@@ -1455,6 +1457,7 @@ namespace SecondFace.Tests
         {
             var sk = GetComponent<SecondFace.Game.People.BodySkin>();
             var a4 = $",{_traceA4L:0.0},{_traceA4R:0.0},{(sk != null ? sk.FlankL : -1f):0.00},{(sk != null ? sk.FlankR : -1f):0.00},{_traceOutL:0.0},{_traceFwdL:0.0},{_traceOutR:0.0},{_traceFwdR:0.0}," + (_ac != null && _ac.StageA1 != null ? string.Join(",", _ac.StageA1.Select(x => x.ToString("0.0"))) + $",{_ac.HoldFlank[0]:0.00},{_ac.HoldFlank[1]:0.00}" : ",,,,,,,,,,,,,,,") + "," + _traceK + $",{(_fp != null ? _fp.Sink * 100f : 0f):0.0}" + (_ac != null ? $",{_ac.PushPart[0]},{_ac.PushDeg[0]:0.0},{_ac.PushPart[1]},{_ac.PushDeg[1]:0.0},{_ac.RestPart[0]},{_ac.RestDepth[0]:0.00},{_ac.RestBody[0]},{_ac.RestBodyY[0]:0.0},{_ac.RestDeg[0]:0.0},{_ac.RestPart[1]},{_ac.RestDepth[1]:0.00},{_ac.RestBody[1]},{_ac.RestBodyY[1]:0.0},{_ac.RestDeg[1]:0.0},{_ac.PushDepth[0]:0.00},{_ac.PushDepth[1]:0.00}" : ",,,,,,,,,,,,,,,,");
+            a4 += $",{_traceAcross.x:0.0000},{_traceAcross.z:0.0000},{_traceFront.x:0.000},{_traceFront.z:0.000}";
             if (_ac == null || _ac.Hold == null || _ac.Hold.Length < 8) return ",,,,,,," + a4;
             return string.Join(",", _ac.Hold.Select(x => x.ToString("0.00"))) + a4;
         }
