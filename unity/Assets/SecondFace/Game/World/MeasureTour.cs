@@ -1,9 +1,12 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
 using System.Linq;
 using System.Text;
 using Unity.Profiling;
 using UnityEngine;
+using UnityEngine.Profiling;
 
 namespace SecondFace.Game.World
 {
@@ -14,6 +17,11 @@ namespace SecondFace.Game.World
     /// the town's edge with the scrub. Each view's frames after <see cref="SettleSeconds"/> are measured (mean, 95th
     /// percentile, worst; mean draw calls) and the last lap is shown on the <see cref="DebugOverlay"/>, so a screenshot of
     /// the overlay is the measurement. Run from the overlay's button while walking (step 25), or on its own.
+    /// Asked for when the app is started (the argument <see cref="Everywhere"/>, which only the emulated phone gives: it shows every place of
+    /// the story, and a player must not see them by a button), it goes round the whole country once after its first lap (P13): every place there is, by day and by night, each with a line in
+    /// tour.csv on the phone's own storage (how long it took to come in, its frames, its draw calls, the memory held), and back to Shale,
+    /// where the memory is read again: what it holds more than at the start was kept from places left behind. In a development build the
+    /// record of what the graphics chip had to draw (<see cref="Warm"/>) covers the country with it.
     /// </summary>
     public sealed class MeasureTour : MonoBehaviour, WorldOrigin.IRebase
     {
@@ -24,6 +32,21 @@ namespace SecondFace.Game.World
         public float ViewSeconds = 20f, SettleSeconds = 3f;
         /// <summary>How long the world may take to come in round Shale before the tour starts anyway.</summary>
         public float LoadTimeout = 180f;
+
+        /// <summary>The argument that asks for the way round (adb shell am start ... -e unity "-tour-everywhere").</summary>
+        public const string Everywhere = "-tour-everywhere";
+        /// <summary>The way round is gone after the first lap.</summary>
+        public bool GoesRound = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), Everywhere) >= 0;
+        /// <summary>The way round: how long a place is looked at by day and again by night (s), and how long one is waited for (s).</summary>
+        public float PlaceSeconds = 4f, PlaceTimeout = 60f;
+        /// <summary>The places the way round goes to (null: every one that is built).</summary>
+        public System.Func<string, bool> Goes;
+        /// <summary>Where the way round looks (the people and their ground are brought to it), and whether they are there (null: nobody is waited for).</summary>
+        public Transform Eye;
+        public System.Func<bool> Peopled;
+        /// <summary>The way round's lines so far, its header first, and whether it was gone to its end.</summary>
+        public readonly List<string> Lines = new() { "place,hour,came_in_s,mean_ms,worst_ms,draws,memory_mb,graphics_mb,managed_mb" };
+        public bool WentRound { get; private set; }
 
         /// <summary>The ground, the props and the town are in round Shale and the tour is running.</summary>
         public bool Ready { get; private set; }
@@ -45,7 +68,13 @@ namespace SecondFace.Game.World
         private ProfilerRecorder _draws;
 
         private void OnEnable() => _draws = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Draw Calls Count");
-        private void OnDisable() { _draws.Dispose(); Ready = false; Current = null; }
+        private void OnDisable()
+        {
+            _draws.Dispose(); Ready = false; Current = null;
+            if (_was is { } minutes && Stage != null && Stage.Clock != null) Stage.Clock.Minutes = minutes;   // (the game's own hour, if it was stopped on the way)
+            _was = null;
+        }
+        private double? _was;
 
         private IEnumerator Start()
         {
@@ -85,7 +114,65 @@ namespace SecondFace.Game.World
                     v.Result = Summary(v);
                 }
                 Laps++;
+                if (GoesRound && !WentRound) yield return GoRound();
             }
+        }
+
+        /// <summary>Every place once, the nearest next, by day and by night; then Shale again. The clock goes back to the game's hour.</summary>
+        private IEnumerator GoRound()
+        {
+            var world = Stage.World; var clock = Stage.Clock;
+            var left = Stage.Streamer.Places.Entries.Select(e => e.Id).Where(id => world.Layout.Places.ContainsKey(id) && (Goes == null || Goes(id))).Distinct().ToList();
+            left.Remove("shale");
+            _was = clock.Minutes;
+            yield return LookAt("shale");
+            for (var here = "shale"; left.Count > 0;)
+            {
+                var from = world.Layout.Places[here].Centre;
+                here = left.OrderBy(id => { var c = world.Layout.Places[id].Centre; double dx = c[0] - from[0], dz = c[1] - from[1]; return dx * dx + dz * dz; }).ThenBy(id => id, System.StringComparer.Ordinal).First();
+                left.Remove(here);
+                yield return LookAt(here);
+            }
+            yield return LookAt("shale");
+            clock.Minutes = _was.Value; _was = null;
+            WentRound = true;
+            Debug.Log($"MeasureTour: went round {Lines.Count / 2 - 2} places and back");
+        }
+
+        private IEnumerator LookAt(string id)
+        {
+            var world = Stage.World;
+            WorldOrigin.Rebase(WorldOrigin.ShiftFor(world.PlaceCentre(id)));
+            yield return null;
+            Current = id;
+            var t0 = Time.realtimeSinceStartup;
+            var turned = 35f;
+            Look(world.PlaceCentre(id), 45f, turned, 26f);
+            yield return Stage.WaitAround(world.PlaceCentre(id), id, PlaceTimeout);
+            var came = Time.realtimeSinceStartup - t0;
+            var aside = (Stage.Heart(id) ?? world.PlaceCentre(id)) - world.PlaceCentre(id);   // (from the centre: the world may be moved meanwhile)
+            if (Eye != null) Eye.position = world.PlaceCentre(id) + aside;
+            t0 = Time.realtimeSinceStartup;
+            for (var i = 0; i < 5 || Peopled != null && !Peopled() && Time.realtimeSinceStartup - t0 < 20f; i++) yield return null;
+            foreach (var hour in new[] { 13, 22 })
+            {
+                Stage.Clock.SetHour(hour);
+                var v = new View();
+                for (var t = 0f; t < PlaceSeconds || v.Frames.Count < 3; t += Time.unscaledDeltaTime)
+                {
+                    var at = world.PlaceCentre(id) + aside;
+                    world.Focus = at;
+                    Look(at, 45f, turned += 20f * Mathf.Min(Time.unscaledDeltaTime, 0.1f), 26f);
+                    yield return null;
+                    if (t < PlaceSeconds * 0.25f && v.Frames.Count == 0) continue;
+                    v.Frames.Add(Time.unscaledDeltaTime * 1000f);
+                    if (_draws.Valid) v.Draws += _draws.LastValue;
+                }
+                const double mb = 1024.0 * 1024.0;
+                Lines.Add(string.Format(CultureInfo.InvariantCulture, "{0},{1},{2:0.0},{3:0.0},{4:0.0},{5:0},{6:0},{7:0},{8:0}", id, hour, came, v.Frames.Average(), v.Frames.Max(), v.Draws / v.Frames.Count,
+                    Profiler.GetTotalAllocatedMemoryLong() / mb, Profiler.GetAllocatedMemoryForGraphicsDriver() / mb, Profiler.GetMonoUsedSizeLong() / mb));
+            }
+            File.WriteAllLines(Path.Combine(Application.persistentDataPath, "tour.csv"), Lines);
         }
 
         private void Look(Vector3 at, float pitch, float yaw, float distance)
@@ -114,6 +201,7 @@ namespace SecondFace.Game.World
             if (_views.Count == 0 || _views.All(v => v.Result == null)) return null;
             var sb = new StringBuilder($"tour lap {Laps} ({ViewSeconds:0} s a view, after {SettleSeconds:0} s):");
             foreach (var v in _views) sb.Append($"\n  {v.Name,-7} {v.Result ?? "…"}");
+            if (Lines.Count > 1) sb.Append($"\n  {(WentRound ? "the way round" : "on the way round")}: {Lines.Count - 1} looks");
             return sb.ToString();
         }
     }
