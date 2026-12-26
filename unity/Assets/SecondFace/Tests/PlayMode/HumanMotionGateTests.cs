@@ -837,6 +837,58 @@ namespace SecondFace.Tests
         [UnityTest, Timeout(18000000)] public IEnumerator AtEase1() => AtEase(this, 0);
         [UnityTest, Timeout(18000000)] public IEnumerator AtEase2() => AtEase(this, 1);
 
+        // rule 4's pictures: everybody who wears a cape in the gate, and cap_Police_Male_05n, at ease from the game's camera at its closest, from four sides. Nothing is judged by it here. THE GATE IS RED: no picture of it is a pass
+        [UnityTest, Timeout(3600000)] public IEnumerator EaseSeen() => Fixed(EasePictures());
+        private static IEnumerator EasePictures()
+        {
+#if UNITY_EDITOR
+            LogAssert.ignoreFailingMessages = true;
+            var cat = AssetDatabase.LoadAssetAtPath<RocketboxCatalog>("Assets/SecondFace/People/Rocketbox/RocketboxCatalog.asset");
+            var assets = AssetDatabase.LoadAssetAtPath<WorldAssets>("Assets/SecondFace/World/WorldAssets.asset");
+            Assert.That(cat != null && assets != null, Is.True, "TEMP pictures: the catalogue and the set");
+            yield return BootTests.Clear();
+            foreach (var c in Object.FindObjectsByType<Camera>(FindObjectsSortMode.None)) { c.enabled = false; c.tag = "Untagged"; }
+            var root = new GameObject("seen");
+            var runner = root.AddComponent<Runner>();
+            var flat = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            flat.transform.SetParent(root.transform); flat.transform.localScale = new Vector3(60f, 1f, 60f); flat.transform.position = new Vector3(0f, -0.5f, 0f);
+            flat.GetComponent<Renderer>().sharedMaterial.color = new Color(0.58f, 0.55f, 0.5f);
+            Physics.SyncTransforms();
+            var sun = new GameObject("sun").AddComponent<Light>();
+            sun.transform.SetParent(root.transform); sun.type = LightType.Directional; sun.intensity = 1.6f; sun.shadows = LightShadows.Soft;
+            sun.transform.rotation = Quaternion.Euler(45f, 150f, 0f);
+            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat; RenderSettings.ambientLight = new Color(0.55f, 0.56f, 0.6f);
+            var cam = new GameObject("seen camera") { tag = "MainCamera" }.AddComponent<Camera>(); cam.transform.SetParent(root.transform);
+            cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = new Color(0.7f, 0.75f, 0.8f); cam.fieldOfView = 15f; cam.enabled = false; var taken = 0;
+            RbDyes Of(string id) { var q = RbPeople.Of(id); return RbPeople.DyesFor(q, "gate_" + id, q?.Roles?.FirstOrDefault() ?? "settler", null); }
+            var seen = cat.People.Where(e => e != null && e.Prefab != null).Select(e => e.Id).OrderBy(s => s).Where(id => id == "cap_Police_Male_05n" || (Of(id).Layers?.Contains("cape") ?? false)).ToArray();
+            Debug.Log($"TEMP cloth pick 4's pictures: {seen.Length} people: {string.Join(" ", seen)}");
+            foreach (var who in seen)
+            {
+                var p = RbPeople.Of(who); var go = Object.Instantiate(cat.Get(who), Vector3.zero, Quaternion.identity, root.transform); go.name = "gate_" + who;
+                RbDress.Apply(go, RbPeople.DyesFor(p, "gate_" + who, p?.Roles?.FirstOrDefault() ?? "settler", null));
+                var a = go.GetComponentInChildren<Animator>(); var amb = PeopleService.Animate(a, assets.Locomotion, who, p?.Male ?? false);
+                if (amb != null) amb.MinGap = amb.MaxGap = 1e6f;
+                a.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+                yield return Wait(3f);
+                for (var side = 0; side < 4; side++)
+                {
+                    var rot = Quaternion.Euler(45f, 215f + 90f * side, 0f);
+                    for (var n = 0; n < 1; n++)
+                    {
+                        cam.transform.SetPositionAndRotation(Vector3.up * 0.9f - rot * Vector3.forward * OrbitRig.MinDistance, rot);
+                        PlacesPlayTests.Shot(cam, $"ease4_{who}_{side}", 960, 1200); taken++;
+                        yield return Wait(0.7f);
+                    }
+                }
+                Object.Destroy(go); yield return Wait(0.3f);
+            }
+            Object.Destroy(root); Assert.That(taken, Is.EqualTo(4 * seen.Length));
+#else
+            yield break;
+#endif
+        }
+
         private IEnumerator Gate(string[] ids, string report, bool captures, List<string> failures = null, bool assert = true, int[] measured = null)
         {
             OldC1Fails.Clear();
