@@ -3,7 +3,7 @@ import sys, json, glob, os, re, collections
 D = sys.argv[1]; FEET = {'F1', 'F2', 'F3w', 'F4', 'K1', 'Kb'}
 T = collections.defaultdict(dict); parts = collections.Counter()
 for f in glob.glob(os.path.join(D, 'feet1[15]_w*', '**', 'motion_gate_feet1[15]_w*.json'), recursive=True):
-    m = re.search(r'motion_gate_feet1[14]_([w])(\d)_(A2|A|SRU|ESRU)\.json$', f)
+    m = re.search(r'motion_gate_feet1[15]_([w])(\d)_(A2|A|SRU|ESRU)\.json$', f)
     if not m: continue
     parts[m[1] + m[3]] += 1
     for r in json.load(open(f)):
