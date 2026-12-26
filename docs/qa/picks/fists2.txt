@@ -30,3 +30,30 @@ RULE 4, JUDGED ON THE PICTURES OF RUN 51918559636 (2026-12-26 09:00Z, before any
  Not this capture's fault: the thumb stands out of every fist, the struck man's too (V72, mended in batch 4).
  To be done with the set if it lands: it is a long blow. At 1.0 m the cross ends 37 cm beyond the face's plane, at 1.3 m 7 cm; the step before the blow ends at
  BlowReach's distance for fists, which has to be read again for it.
+
+THE HANDS UP, JUDGED ON THE PICTURES OF RUN 51925299262 (2026-12-26): from the captured guard both hands rise, open, to either side of the head in about 0.7 s, the
+ feet still; three men. Holds. Rule 4 holds.
+
+READ ON K1 (runs 51916833178 A, 51916659989 B; 27 of the 54 men; K2 stopped, it could change nothing):
+ 1. all 54 of the A1 and A2 cells of 27 men close. Holds so far.
+ 2. FAILS: 93 cells open, all F4, all in the fight: cover_up 27, after_throw 27, yield 25, cover 7 (and the guard after a rise, 3).
+ 3. FAILS: the guard after a rise 27 of 27 (A: 0).
+So the clips are not touched, no other take is tried, and the cells are traced to their cause in the feet:
+
+THE CAUSE: one step more in a short state, and what a step's own first and last frames are read as.
+ The captured guard stands 47 cm long, today's 16 cm (the trace of the guard after a rise, ankles along the body: B 0.84 and 0.37 m, A 0.28 and 0.44 m). The states
+ around the guard still end in today's short stance (the rise, the cover, the hands up, the throw), so entering the captured guard the front foot goes 21 cm
+ further: one step of 0.3 s that A does not take. No foot slides: before and after the step both stand still to the millimetre.
+ The gate counts a foot as planted while its lowest point is under 2.5 cm and its ankle under 1 m/s, as the calibration defines a stance. A step's first and last
+ frames meet both while the foot is already, or still, going: 2.5 to 4 frames of each step are read as a planted foot over 10 cm/s (the game's own step worked out
+ frame by frame: 2.3 at 14 cm, 2.7 at 20, 3.0 at 36; heel first up to 3.8). A state of 162 foot-frames may hold three (2 %). So one step passes and two fail.
+ IS THE GAME'S STEP WORSE THAN A PERSON'S? No. The 40 swings of 5 cm or more in the 34 recorded steps the game holds (step_*, sidestep_*; CMU and ACCAD), read by the
+ same rule at 60 a second: 6 to 9 such frames a step (5-10 cm: 6.8; 10-15: 6.4; 15-25: 8.3; 25-40: 8.9; longer: 4.3). The game's step is already two to three
+ times cleaner than the captures', so making it cleaner still would be tuning to the number, away from life. It is not done.
+WHAT IS LEFT, and whose it is:
+ a. the states before the guard end where the guard stands (their own takes' last steps, as recorded, chosen or cut so that the feet arrive at 47 cm): a piece of work
+    on four takes, after the batches that are ready;
+ b. or the owner says that a step's lift-off and landing are the step's and not a slide (their answer of 12-21, "leave them out", was about the swinging foot; the
+    calibration's 1 m/s leaves these few frames in). To be asked with the numbers above, not acted on.
+ Until one of the two, the captured punches stay out and the 108 cells stay.
+ (The step's frames: fists2_tracks.mjs reads the recorded steps, fists2_steps.py counts.)
