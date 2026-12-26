@@ -34,7 +34,7 @@ main's own verdict, person by person):
   is read on every few frames, and its first frame fell elsewhere. Construction_Male_05's contact was there before at the same depth (its
   largest 1.42 cm, now 1.43) and fell outside the 98 in 100. So the contacts are real and were always there: they are owed a mend, and
   the waiver's cause says so.
-- **Three are the men's new rise**: C1 `rise:unarmed` (Business_Male_07 2.8 cm, cap_Police_Male_03n 1.0, Construction_Male_07 1.0); one other man's closes.
+- **Three are the men's new rise**: C1 `rise:unarmed` (Business_Male_07 2.8 cm, cap_Police_Male_03n 1.0, Construction_Male_07 1.0); one other person's closes.
 - **Two are the reload** (`reload:pistol`: cap_Fire_Male_07n 0.9, Sports_Female_02 0.8) and **two the bare-handed parry**
-  (`dodge:unarmed_block`: Medical_Female_03 0.58, Sports_Female_02 0.51): their timing changed by a frame or two with this batch's queue;
-  whether the contact is new or newly met is not known.
+  (`dodge:unarmed_block`: Medical_Female_03 0.58, Sports_Female_02 0.51): each is read on one frame more than before; whether the contact is
+  new or newly met is not known.
