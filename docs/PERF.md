@@ -77,6 +77,10 @@ Views over the budget: draws 27, lights 16.
   them by 1 MB and keeps four such packs of each unpacked (Player settings, shader variant loading); what that saves is to be read on the next
   run. Of the meshes about 270 MB are the 79 people's bodies, all in memory from the start because the catalogue names them directly: to be
   loaded as they are met (a gate-hashed file: with a later batch).
+- The same on Vulkan (Android 16, the emulator's software driver, 2026-12-26): 3,037 MB of textures for the 1,298 that are 335 MB on OpenGL ES. One
+  picture of 1024 px, 0.6 MB as ASTC 6x6, is told as 5.9: what it takes unpacked (5.3) and its packed copy together, and the shared slices as
+  35.9 against 3.6. So the engine unpacks them there, though the driver lists ASTC (`vkjson.txt`); why is not known. Phones' own chips read ASTC, so
+  335 MB is what is expected of one, but Vulkan is what a phone runs: this line is to be read on the first real phone.
 - The measuring tour round the whole country (`-tour-everywhere`, the emulated phone alone) writes tour.csv: every place by day and by night
   with its people, the memory at each, and Shale's before and after.
 
