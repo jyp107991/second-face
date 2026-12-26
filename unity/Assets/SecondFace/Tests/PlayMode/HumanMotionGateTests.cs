@@ -954,6 +954,96 @@ namespace SecondFace.Tests
             yield break;
 #endif
         }
+        /// <summary>TEMP (2026-12-26): what the feet's rules decide in every frame after a throw, for the cause of F4 and F3w in the women's after_throw. Judges nothing:
+        /// unity/test-results/athrow_&lt;person&gt;_&lt;weapon&gt;.csv.</summary>
+        [DefaultExecutionOrder(7)] private sealed class Before : MonoBehaviour { public System.Action Do; private void LateUpdate() => Do?.Invoke(); }
+        [DefaultExecutionOrder(10001)] private sealed class After : MonoBehaviour { public System.Action Do; private void LateUpdate() => Do?.Invoke(); }
+        [UnityTest, Timeout(3600000)]
+        public IEnumerator AfterThrowWatch() => Fixed(ThrowWatch());
+        private static IEnumerator ThrowWatch()
+        {
+#if UNITY_EDITOR
+            LogAssert.ignoreFailingMessages = true;
+            var cat = AssetDatabase.LoadAssetAtPath<RocketboxCatalog>("Assets/SecondFace/People/Rocketbox/RocketboxCatalog.asset");
+            var assets = AssetDatabase.LoadAssetAtPath<WorldAssets>("Assets/SecondFace/World/WorldAssets.asset");
+            Assert.That(cat != null && assets != null && assets.Combat != null, Is.True, "the catalogue and the set");
+            yield return BootTests.Clear();
+            var root = new GameObject("watch"); var runner = root.AddComponent<Runner>();
+            var flat = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            flat.transform.SetParent(root.transform); flat.transform.localScale = new Vector3(60f, 1f, 60f); flat.transform.position = new Vector3(0f, -0.5f, 0f);
+            Physics.SyncTransforms();
+            if (Registry.Items.Count == 0)
+            {
+                var db = new ContentDb();
+                foreach (var name in ContentDb.Registries) db.Load(name, File.ReadAllText(Path.Combine(Application.streamingAssetsPath, "content", name + ".json")));
+                Registry.Load(db);
+            }
+            var fx = new CombatFx(root.transform);
+            const System.Reflection.BindingFlags Np = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+            var inv = System.Globalization.CultureInfo.InvariantCulture; var written = 0;
+            foreach (var who in new[] { "Business_Female_02", "Female_Adult_01", "Female_Adult_12", "Male_Adult_03" })
+            foreach (var (item, arms) in new[] { ((string)null, "unarmed"), ("w_pistol9", "pistol"), ("w_carbine556", "rifle") })
+            {
+                var p = RbPeople.Of(who);
+                var go = Object.Instantiate(cat.Get(who), Vector3.zero, Quaternion.identity, root.transform); go.name = "gate_" + who;
+                var a = go.GetComponentInChildren<Animator>();
+                var amb = PeopleService.Animate(a, assets.Locomotion, who, p?.Male ?? false);
+                if (amb != null) amb.MinGap = amb.MaxGap = 1e6f;
+                a.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+                yield return Wait(1f);
+                var view = CombatViews.ForBody(GateUnit(who, item), go.transform, runner, fx, assets.Combat, Female(who), theirs: false);
+                yield return Wait(1.5f);
+                var f = view.Fighter; var T = typeof(Fighter);
+                object Get(string n) => T.GetField(n, Np).GetValue(f);
+                var full = (int)Get("_full");
+                var feet = new[] { ((Transform)Get("_footL"), (Vector3)Get("_heelL"), (Vector3)Get("_ballL"), "_fl"), ((Transform)Get("_footR"), (Vector3)Get("_heelR"), (Vector3)Get("_ballR"), "_fr") };
+                var hips = a.GetBoneTransform(HumanBodyBones.Hips);
+                var names = new Dictionary<int, string>(); foreach (var st in CombatMotion.States) foreach (var fem in new[] { false, true }) names[Animator.StringToHash(st.AnimName(fem))] = st.Name;
+                string N(int h) => names.TryGetValue(h, out var n) ? n : "-";
+                var lines = new List<string> { "t,current,state,nt,next,nnt,fade," + string.Join(",", new[] { "L", "R" }.SelectMany(q => "cheelx cheely cheelz cballx cbally cballz heelx heely heelz ballx bally ballz Pinned Stepping Carry Hurry Keep Leave W T Lay Pitch Head HeadClip pinx pinz tox toz".Split(' ').Select(c => q + c))) + ",hipx,hipy,hipz" };
+                var clip = new Vector3[4]; var on = false;
+                var before = go.AddComponent<Before>(); before.Do = () => { for (var i = 0; i < 2; i++) { clip[2 * i] = feet[i].Item1.TransformPoint(feet[i].Item2); clip[2 * i + 1] = feet[i].Item1.TransformPoint(feet[i].Item3); } };
+                var after = go.AddComponent<After>(); after.Do = () =>
+                {
+                    if (!on) return;
+                    var c = a.GetCurrentAnimatorStateInfo(full); var x = a.GetNextAnimatorStateInfo(full); var tr = a.IsInTransition(full);
+                    var o = new List<string> { Time.time.ToString("0.0000", inv), f.Current ?? "-", N(c.shortNameHash), c.normalizedTime.ToString("0.000", inv), tr ? N(x.shortNameHash) : "-", tr ? x.normalizedTime.ToString("0.000", inv) : "0", tr ? a.GetAnimatorTransitionInfo(full).normalizedTime.ToString("0.000", inv) : "0" };
+                    void V(Vector3 v) { o.Add(v.x.ToString("0.0000", inv)); o.Add(v.y.ToString("0.0000", inv)); o.Add(v.z.ToString("0.0000", inv)); }
+                    for (var i = 0; i < 2; i++)
+                    {
+                        V(clip[2 * i]); V(clip[2 * i + 1]); V(feet[i].Item1.TransformPoint(feet[i].Item2)); V(feet[i].Item1.TransformPoint(feet[i].Item3));
+                        var foot = Get(feet[i].Item4); object G(string n) => foot.GetType().GetField(n).GetValue(foot);
+                        foreach (var n in new[] { "Pinned", "Stepping", "Carry", "Hurry", "Keep", "Leave" }) o.Add((bool)G(n) ? "1" : "0");
+                        foreach (var n in new[] { "W", "T", "Lay", "Pitch", "Head", "HeadClip" }) o.Add(((float)G(n)).ToString("0.000", inv));
+                        var pin = (Vector3)G("Pin"); var to = (bool)G("Carry") ? (Vector3)G("CarryTo") : (Vector3)G("To");
+                        foreach (var q in new[] { pin.x, pin.z, to.x, to.z }) o.Add(q.ToString("0.0000", inv));
+                    }
+                    V(hips.position);
+                    lines.Add(string.Join(",", o));
+                };
+                var arc = new List<Vector3>();
+                PlaceholderUnitView.ArcPoints(Vector3.up * 1.5f, Vector3.forward * 8f, arc);
+                on = true; var over = false; var left = -1f; var seen = false;
+                IEnumerator Whole() { yield return view.OnThrow(arc, "w_frag"); over = true; }
+                runner.StartCoroutine(Whole());
+                for (var t = 0f; t < 16f && (left < 0f || !over || Time.time < left + 2.5f); t += Time.deltaTime)
+                {
+                    var thrown = f.Current != null && f.Current.StartsWith("throw"); seen |= thrown;
+                    if (seen && !thrown && left < 0f) left = Time.time;
+                    yield return null;
+                }
+                on = false; written++;
+                File.WriteAllLines(Path.Combine(Application.dataPath, "..", "test-results", $"athrow_{who}_{arms}.csv"), lines);
+                view.OnEnd(); Object.Destroy(go);
+                yield return Wait(0.5f);
+            }
+            Object.Destroy(root);
+            Assert.That(written, Is.EqualTo(12));
+#else
+            yield break;
+#endif
+        }
+
         private static IEnumerator DownAndUp(AnimatedUnitView v, float held) { v.OnStance("crouch"); yield return Wait(held); v.OnStance("stand"); }
         [UnityTest, Timeout(3600000)]
         public IEnumerator FeetFiveSeen() => Fixed(Seen("feet5", new (string, System.Action)[] { ("A", () => Fighter.PickSettle = false), ("K", () => Fighter.PickSettle = true) },
