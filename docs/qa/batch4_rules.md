@@ -29,3 +29,7 @@ Taken out on 2026-12-26, before the batch was run: **F, a held foot stands on it
 docs/qa/picks/feet4.txt on wip/pick-feet4; 59 of 79 people read when it was decided), it closed 21 cells and opened 21, nine of them crouch:rifle's F4 and the rest of the feet in cover:
 its line here was to open none. That was its last trial. The women's F4 in the crouch is feet pick 5's (the feet set down as they will stand, `Fighter.Settle`): it joins the batch if its
 rules there hold (docs/qa/picks/feet5.txt on wip/pick-feet5), and is then read here by the line F had.
+
+Read on 2026-12-26, before the batch was run: **K, the women's feet set down in the crouch as they will stand** (`Fighter.Settle`), holds its trial's four rules (70 cells closed, 12 opened) and is
+in the code. Seven of the twelve are of the measures the line above allows none in: Kb of Female_Adult_12 in six states (149 to 152 degrees against 148) and one F4 in cover_up:rifle. **As it is, K
+misses this line.** The line stays as it was written: either the cause of those seven is mended before the batch is run, or K comes out of it.
