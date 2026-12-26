@@ -4,8 +4,9 @@ D = sys.argv[1]; J = collections.defaultdict(lambda: [0, 0.0, 0]); who = set()
 for f in glob.glob(os.path.join(D, 'way3t_[12]', '**', 'way1_[12].csv'), recursive=True):
     for r in csv.DictReader(open(f)):
         n = int(r['jumps_r']) + int(r['jumps_l']); j = J[r['arm']]; j[0] += n; j[1] = max(j[1], float(r['most_cm'])); j[2] += n > 0; who.add(r['person'])
+if not who: print('the held stances: NOTHING READ, rules 1 and 2 are not judged')
 print('the held stances:', len(who), 'people' + ('' if len(who) == 79 else ' NOT ALL READ'))
-for a in ('A', 'WM'):
+for a in ('A', 'WM') if who else ():
     n, far, st = J[a]
     print(f'  {a}: {n} jumps in {st} stances, the furthest {far:.1f} cm', '' if a == 'A' else ('1 ' + ('holds' if n * 10 <= J["A"][0] else 'FAILS') + ', 2 ' + ('holds' if far <= J["A"][1] else 'FAILS')))
 T = collections.defaultdict(dict)
@@ -15,6 +16,7 @@ for f in glob.glob(os.path.join(D, 'way3_g[1-8]', '**', 'motion_gate_way3_*.json
         for r in json.load(open(f)):
             if 'measure' in r: T[m[1]][r['person'], r['state'], r['measure']] = r
 A, W = T['A'], T['WM']; keys = [k for k in A if k in W]
+if not keys: print('the gate: NOTHING READ, rules 3 and 4 are not judged')
 if keys:
     P = len({k[0] for k in keys}); cl = [k for k in keys if not A[k]['pass'] and W[k]['pass']]; op = [k for k in keys if A[k]['pass'] and not W[k]['pass']]
     print('the gate:', P, 'people' + ('' if P == 79 else ' NOT ALL READ'), len(keys), 'cells, only in one', len(A) + len(W) - 2 * len(keys), '; failing', sum(not A[k]['pass'] for k in keys), '->', sum(not W[k]['pass'] for k in keys))
