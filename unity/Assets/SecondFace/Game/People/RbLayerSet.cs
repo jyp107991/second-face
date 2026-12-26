@@ -52,6 +52,7 @@ namespace SecondFace.Game.People
         /// <summary>What this body can wear (read once, shared).</summary>
         public IReadOnlyDictionary<string, Layer> Layers => Read(Data);
 
+        public static bool PickWhole;   // TEMP: the shares of a point come to one (one arm a run: Read keeps what it read)
         public static Dictionary<string, Layer> Read(TextAsset data)
         {
             if (data == null) return new Dictionary<string, Layer>();
@@ -82,10 +83,13 @@ namespace SecondFace.Game.People
                         pos[i] = new Vector3(r.ReadSingle(), r.ReadSingle(), r.ReadSingle());
                         nor[i] = new Vector3(r.ReadSingle(), r.ReadSingle(), r.ReadSingle());
                         uv[i] = new Vector2(r.ReadSingle(), r.ReadSingle());
+                        int b0 = r.ReadByte(), b1 = r.ReadByte(), b2 = r.ReadByte(), b3 = r.ReadByte();
+                        int w0 = r.ReadByte(), w1 = r.ReadByte(), w2 = r.ReadByte(), w3 = r.ReadByte();
+                        var sum = PickWhole ? Mathf.Max(1, w0 + w1 + w2 + w3) : 255;   // TEMP
                         bw[i] = new BoneWeight
                         {
-                            boneIndex0 = r.ReadByte(), boneIndex1 = r.ReadByte(), boneIndex2 = r.ReadByte(), boneIndex3 = r.ReadByte(),
-                            weight0 = r.ReadByte() / 255f, weight1 = r.ReadByte() / 255f, weight2 = r.ReadByte() / 255f, weight3 = r.ReadByte() / 255f,
+                            boneIndex0 = b0, boneIndex1 = b1, boneIndex2 = b2, boneIndex3 = b3,
+                            weight0 = w0 / (float)sum, weight1 = w1 / (float)sum, weight2 = w2 / (float)sum, weight3 = w3 / (float)sum,
                         };
                     }
                     var nt = r.ReadInt32();
