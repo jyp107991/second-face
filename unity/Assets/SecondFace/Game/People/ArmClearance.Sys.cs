@@ -230,6 +230,57 @@ namespace SecondFace.Game.People
         }
 
         private static readonly int[] ArmBones = { NLU, NLL, NLH, NRU, NRL, NRH };
+
+        // ------------------------------------------------------------------------- the correction, never thrown to and fro
+        /// <summary>
+        /// How far what this step adds to an arm may turn in a sixtieth of a second (degrees; 0: no bound). The step looks for the deepest contact
+        /// anew in every frame, and of two nearly as deep a hundred-thousandth of a degree chooses: the hand then stood 4.6 cm away for one frame
+        /// and came back (docs/qa/v1.md V75). A turn beyond the bound is first waited out for a frame (what came and went is never seen), and if it
+        /// stays it is come to at the bound's pace. The arm's own motion is the clip's and is not touched: only the correction on it is bounded.
+        /// </summary>
+        public static float MostTurn = 0f;
+        /// <summary>The frames, an arm each, in which a correction was waited out or came at the bound's pace (tests).</summary>
+        public static long EvenedArms;
+        private int _evenFrame = -1;
+        private readonly int[] _late = new int[2];
+        private readonly Quaternion[] _posed = new Quaternion[6], _wanted = new Quaternion[6], _shown = new Quaternion[6];
+        private Transform ArmBone(int k) => k switch { 0 => _lu, 1 => _ll, 2 => _lh, 3 => _ru, 4 => _rl, _ => _rh };
+
+        /// <summary>The arms as the frame has them, before the step.</summary>
+        private void Posed()
+        {
+            if (MostTurn <= 0f) return;
+            for (var k = 0; k < 6; k++) if (ArmBone(k) is { } b && b != null) _posed[k] = b.localRotation;
+        }
+
+        /// <summary>After the step: each arm's correction brought to what may be shown of it this frame.</summary>
+        private void Even()
+        {
+            if (MostTurn <= 0f) return;
+            var on = _evenFrame == Time.frameCount - 1 && !_again;
+            _evenFrame = Time.frameCount;
+            for (var side = 0; side < 2; side++)
+            {
+                var far = 0f;
+                for (var k = side * 3; k < side * 3 + 3; k++)
+                {
+                    var b = ArmBone(k);
+                    if (b == null) continue;
+                    _wanted[k] = b.localRotation * Quaternion.Inverse(_posed[k]);
+                    if (on) far = Mathf.Max(far, Quaternion.Angle(_shown[k], _wanted[k]));
+                }
+                var most = MostTurn * 60f * Time.deltaTime;
+                var way = !on || far <= most ? 1f : _late[side] == 0 ? 0f : most / far;
+                if (way >= 1f) _late[side] = 0; else { _late[side]++; EvenedArms++; }
+                for (var k = side * 3; k < side * 3 + 3; k++)
+                {
+                    var b = ArmBone(k);
+                    if (b == null) continue;
+                    _shown[k] = way >= 1f ? _wanted[k] : Quaternion.Slerp(_shown[k], _wanted[k], way);
+                    if (way < 1f) b.localRotation = _shown[k] * _posed[k];
+                }
+            }
+        }
         private static float3 F(Vector3 v) => new(v.x, v.y, v.z);
         private static float4 Q(Quaternion q) => new(q.x, q.y, q.z, q.w);
 
@@ -273,6 +324,7 @@ namespace SecondFace.Game.People
         /// <summary>The frame's inputs (what Striding, Resting, Flank and the sections read) and the rig's bones as they stand.</summary>
         private void Gather(JobData d)
         {
+            Posed();
             if (_gestureLayer == -2 && _animator.runtimeAnimatorController != null)
             {
                 _gestureLayer = _animator.GetLayerIndex(Ambient.GestureLayer);
@@ -361,6 +413,7 @@ namespace SecondFace.Game.People
                 d.Bones[i].localRotation = new Quaternion(r.LR.x, r.LR.y, r.LR.z, r.LR.w);
             }
             FromState(d.State[0]);
+            Even();
             CopyOutputsOut(d);
             // (3a) the held arms the batch solved (the torso sections' step solves none)
             HeldSolvedFrame = Time.frameCount; HeldSolvedR = d.OutI[IHeld] != 0; HeldSolvedL = d.OutI[IHeld + 1] != 0;

@@ -321,7 +321,9 @@ namespace SecondFace.Game.People
             if (!Drawn.Written(_animator)) return;
             _again = Drawn.Again(_animator);
             _cost.Restart();
+            Posed();
             Step();
+            Even();
             CostMs += _cost.Elapsed.TotalMilliseconds; CostFrames++;
         }
 
